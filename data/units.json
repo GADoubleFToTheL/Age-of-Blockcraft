@@ -10,7 +10,7 @@
 		"carry_capacity": 10,
 		"trained_in": "hut",
 		"mining_speed": 0.7,
-		"reach": 4.0,
+		"reach": 5.0,
 		"color": "#d9b38c",
 		"jobs": {
 			"wood": {

@@ -1,0 +1,295 @@
+class_name Villager
+extends CharacterBody3D
+## Dorfbewohner: sucht sich Arbeit, läuft hin, baut ab, bringt alles zum Lager, fängt von vorn an.
+## Keine echte Wegsuche: läuft gerade aufs Ziel zu, springt über 1 Block hohe Stufen, baut alles andere im Weg ab.
+
+enum State { FIND, WALK, MINE, RETURN, WAIT }
+enum Step { NONE, JUMP, MINE_FRONT_HEAD, MINE_FRONT_ABOVE, MINE_CEILING }
+
+const JUMP_VELOCITY: float = 5.0
+const STUCK_SECONDS: float = 3.0
+const TREE_SEARCH_RADIUS: int = 48
+const WAIT_SECONDS: float = 2.0
+const ARRIVE_DISTANCE: float = 1.2  ## so nah (waagrecht) muss er an Baum oder Lager heran
+
+var job: String = ""
+var carried: Dictionary = {}  ## Gegenstand -> Anzahl
+
+var _data: Dictionary
+var _world: WorldAccess
+var _village: Village
+var _method: String
+var _speed: float
+var _capacity: int
+var _mining_speed: float
+var _reach: float
+var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
+
+var _state: State = State.FIND
+var _goal: Vector3  ## wohin er gerade läuft
+var _target: Vector3i  ## Block, den er abbauen will
+var _mine_cell: Vector3i  ## Block, der gerade abgebaut wird (Ziel oder Hindernis)
+var _mine_progress: float = 0.0
+var _resume: State = State.WALK  ## wohin es nach dem Abbauen eines Hindernisses weitergeht
+var _wait_left: float = 0.0
+var _stuck_time: float = 0.0
+var _best_distance: float = INF
+var _ignored: Dictionary = {}  ## Ziele, bei denen er nicht weiterkam
+
+
+func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, village: Village) -> void:
+	_data = unit_data
+	job = job_id
+	_world = world
+	_village = village
+	_method = String(unit_data.get("jobs", {}).get(job_id, {}).get("method", ""))
+	_speed = float(unit_data.get("speed", 4.0))
+	_capacity = int(unit_data.get("carry_capacity", 10))
+	_mining_speed = float(unit_data.get("mining_speed", 1.0))
+	_reach = float(unit_data.get("reach", 5.0))
+	var material := StandardMaterial3D.new()
+	material.albedo_color = Color.html(String(unit_data.get("color", "#ffffff")))
+	($Body as MeshInstance3D).material_override = material
+
+
+func carried_total() -> int:
+	var total: int = 0
+	for item_id: String in carried:
+		total += int(carried[item_id])
+	return total
+
+
+## Was tun vor einem Hindernis? Eingaben: Blöcke vor ihm auf Fuß-, Kopf- und darüber-Höhe, und über dem eigenen Kopf.
+static func step_action(front_feet: bool, front_head: bool, front_above: bool, ceiling: bool) -> Step:
+	if front_head:
+		return Step.MINE_FRONT_HEAD
+	if not front_feet:
+		return Step.NONE
+	if front_above:
+		return Step.MINE_FRONT_ABOVE  # sonst stößt er nach der Stufe mit dem Kopf an
+	if ceiling:
+		return Step.MINE_CEILING  # kein Platz zum Springen
+	return Step.JUMP
+
+
+## Nächster Baum um center, dessen Stamm noch steht: unterster Stammblock, oder null.
+## is_log(pos) prüft den echten Block; ignored enthält Fußpunkte von Bäumen, die übersprungen werden sollen.
+static func find_tree(generator: WorldGenerator, center: Vector3, radius: int, is_log: Callable, ignored: Dictionary) -> Variant:
+	var cell_radius: int = ceili(radius / float(WorldGenerator.TREE_CELL))
+	var center_cell := Vector2i(floori(center.x / WorldGenerator.TREE_CELL), floori(center.z / WorldGenerator.TREE_CELL))
+	var trees: Array[Dictionary] = []
+	for dz: int in range(-cell_radius, cell_radius + 1):
+		for dx: int in range(-cell_radius, cell_radius + 1):
+			var tree: Dictionary = generator.tree_in_cell(center_cell.x + dx, center_cell.y + dz)
+			if tree.is_empty() or ignored.has(tree["base"]):
+				continue
+			var base: Vector3i = tree["base"]
+			var distance: float = Vector2(base.x + 0.5 - center.x, base.z + 0.5 - center.z).length()
+			if distance <= radius:
+				tree["distance"] = distance
+				trees.append(tree)
+	trees.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["distance"] < b["distance"])
+	for tree: Dictionary in trees:
+		for y: int in int(tree["height"]):
+			var pos: Vector3i = tree["base"] + Vector3i(0, y, 0)
+			if is_log.call(pos):
+				return pos
+	return null
+
+
+func _physics_process(delta: float) -> void:
+	if _world == null or not _world.is_loaded(Vector3i(global_position.floor())):
+		velocity = Vector3.ZERO
+		return  # Gelände nicht geladen: stehen bleiben statt durchzufallen
+	if not is_on_floor():
+		velocity.y -= _gravity * delta
+	velocity.x = 0.0
+	velocity.z = 0.0
+	match _state:
+		State.FIND:
+			_find_work()
+		State.WAIT:
+			_wait_left -= delta
+			if _wait_left <= 0.0:
+				_state = State.FIND
+		State.WALK, State.RETURN:
+			_walk(delta)
+		State.MINE:
+			_mine(delta)
+	move_and_slide()
+
+
+func _find_work() -> void:
+	if carried_total() >= _capacity:
+		_start_return()
+		return
+	var target: Variant = null
+	if _method == "trees":
+		var home: Vector3 = _home_position()
+		target = find_tree(_world.generator, home, TREE_SEARCH_RADIUS,
+			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log", _ignored)
+	if target == null:
+		_state = State.WAIT
+		_wait_left = WAIT_SECONDS
+		return
+	_target = target
+	_goal = Vector3(_target) + Vector3(0.5, 0.0, 0.5)
+	_start_walk(State.WALK)
+
+
+func _start_return() -> void:
+	var dropoff: Building = _nearest_dropoff()
+	if dropoff == null:
+		_state = State.WAIT
+		_wait_left = WAIT_SECONDS
+		return
+	_goal = dropoff.get_aabb().get_center()
+	_start_walk(State.RETURN)
+
+
+func _start_walk(state: State) -> void:
+	_state = state
+	_stuck_time = 0.0
+	_best_distance = INF
+
+
+func _walk(delta: float) -> void:
+	var to_goal := Vector2(_goal.x - global_position.x, _goal.z - global_position.z)
+	if _state == State.RETURN:
+		var dropoff: Building = _nearest_dropoff()
+		if dropoff != null and _distance_to_box(dropoff.get_aabb()) < ARRIVE_DISTANCE:
+			_deposit()
+			return
+	elif to_goal.length() < ARRIVE_DISTANCE + 1.0 and _can_reach(_target):
+		_begin_mining(_target, State.WALK)
+		return
+	# Hängt er fest (kein Fortschritt seit STUCK_SECONDS), gibt er dieses Ziel auf.
+	if to_goal.length() < _best_distance - 0.3:
+		_best_distance = to_goal.length()
+		_stuck_time = 0.0
+	else:
+		_stuck_time += delta
+		if _stuck_time > STUCK_SECONDS:
+			_give_up()
+			return
+	var direction: Vector2 = to_goal.normalized()
+	if _handle_obstacle(direction):
+		return
+	velocity.x = direction.x * _speed
+	velocity.z = direction.y * _speed
+	rotation.y = atan2(-direction.x, -direction.y)
+
+
+func _give_up() -> void:
+	if _state == State.WALK:
+		_ignored[_tree_base_of(_target)] = true  # diesen Baum nicht mehr versuchen
+		_state = State.FIND
+	else:
+		_state = State.WAIT  # auf dem Rückweg: kurz warten, dann neuer Anlauf zum Lager
+		_wait_left = WAIT_SECONDS
+
+
+## Prüft den Block vor ihm; gibt true zurück, wenn er stattdessen abbaut (dann nicht weiterlaufen).
+func _handle_obstacle(direction: Vector2) -> bool:
+	var feet := Vector3i((global_position + Vector3(0.0, 0.1, 0.0)).floor())
+	var front := Vector3i((global_position + Vector3(direction.x, 0.0, direction.y) * 0.7 + Vector3(0.0, 0.1, 0.0)).floor())
+	if front.x == feet.x and front.z == feet.z:
+		return false
+	var action: Step = step_action(_world.is_solid(front), _world.is_solid(front + Vector3i.UP),
+		_world.is_solid(front + Vector3i.UP * 2), _world.is_solid(feet + Vector3i.UP * 2))
+	match action:
+		Step.JUMP:
+			if is_on_floor():
+				velocity.y = JUMP_VELOCITY
+		Step.MINE_FRONT_HEAD:
+			_begin_mining(front + Vector3i.UP, _state)
+			return true
+		Step.MINE_FRONT_ABOVE:
+			_begin_mining(front + Vector3i.UP * 2, _state)
+			return true
+		Step.MINE_CEILING:
+			_begin_mining(feet + Vector3i.UP * 2, _state)
+			return true
+	return false
+
+
+func _begin_mining(cell: Vector3i, resume: State) -> void:
+	_mine_cell = cell
+	_mine_progress = 0.0
+	_resume = resume
+	_state = State.MINE
+
+
+func _mine(delta: float) -> void:
+	var block_name: String = _world.block_at(_mine_cell)
+	if block_name.is_empty():
+		_after_mining()
+		return
+	var duration: float = BlockInteraction.mining_time(float(_world.blocks.get(block_name, {}).get("hardness", 0.0)), _mining_speed)
+	_mine_progress += delta / maxf(duration, 0.05)
+	if _mine_progress < 1.0:
+		return
+	_world.remove(_mine_cell)
+	var drop: Dictionary = BlockInteraction.get_drop(_world.blocks.get(block_name, {}))
+	if not drop.is_empty():
+		carried[drop["item"]] = int(carried.get(drop["item"], 0)) + int(drop["amount"])
+	_after_mining()
+
+
+func _after_mining() -> void:
+	if _mine_cell != _target:
+		_start_walk(_resume)  # Hindernis weg: weiterlaufen
+		return
+	if carried_total() >= _capacity:
+		_start_return()
+		return
+	# Stamm von unten nach oben fällen
+	var above: Vector3i = _target + Vector3i.UP
+	if _method == "trees" and _world.block_at(above) == "log" and _can_reach(above):
+		_target = above
+		_begin_mining(above, State.WALK)
+		return
+	_state = State.FIND
+
+
+func _deposit() -> void:
+	for item_id: String in carried:
+		_village.add_stock(item_id, int(carried[item_id]))
+	carried.clear()
+	_state = State.FIND
+
+
+func _can_reach(cell: Vector3i) -> bool:
+	var eye: Vector3 = global_position + Vector3(0.0, 1.5, 0.0)
+	return eye.distance_to(Vector3(cell) + Vector3(0.5, 0.5, 0.5)) <= _reach
+
+
+func _home_position() -> Vector3:
+	var dropoff: Building = _nearest_dropoff()
+	return dropoff.get_aabb().get_center() if dropoff != null else global_position
+
+
+func _nearest_dropoff() -> Building:
+	var best: Building = null
+	var best_distance: float = INF
+	for node: Node3D in _village.buildings:
+		var building := node as Building
+		if building != null and building.is_dropoff():
+			var distance: float = _distance_to_box(building.get_aabb())
+			if distance < best_distance:
+				best_distance = distance
+				best = building
+	return best
+
+
+## Waagrechter Abstand vom Dorfbewohner zum Rand eines Kastens.
+func _distance_to_box(box: AABB) -> float:
+	var nearest := Vector2(clampf(global_position.x, box.position.x, box.end.x), clampf(global_position.z, box.position.z, box.end.z))
+	return nearest.distance_to(Vector2(global_position.x, global_position.z))
+
+
+## Fußpunkt des Baums, zu dem ein Stammblock gehört (der unterste Stamm liegt auf dem Gras).
+func _tree_base_of(cell: Vector3i) -> Vector3i:
+	var tree: Dictionary = _world.generator.tree_in_cell(floori(cell.x / float(WorldGenerator.TREE_CELL)),
+		floori(cell.z / float(WorldGenerator.TREE_CELL)))
+	return tree.get("base", cell)
