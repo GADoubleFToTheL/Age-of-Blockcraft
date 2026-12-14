@@ -59,6 +59,7 @@ func set_active(enabled: bool) -> void:
 		return
 	active = enabled
 	_ghost.visible = enabled
+	_problem = "Zeig auf den Boden"  # erst nach der ersten Prüfung in _process darf gebaut werden
 	_shown_hint = ""
 	if not enabled:
 		hint.emit("", 0.0)
@@ -77,6 +78,11 @@ static func cells_to_clear(origin: Vector3i, size: Vector3i) -> Array[Vector3i]:
 ## Blöcke unter dem Gebäude, die aufgefüllt werden, falls dort Luft ist.
 static func cells_to_fill(origin: Vector3i, size: Vector3i, depth: int) -> Array[Vector3i]:
 	return _cells(origin - Vector3i(0, depth, 0), Vector3i(size.x, depth, size.z))
+
+
+## Alles, was beim Bauen verändert wird: aufgefüllter Boden darunter, Gebäude, Luftlage darüber.
+static func edit_area(origin: Vector3i, size: Vector3i) -> AABB:
+	return AABB(Vector3(origin - Vector3i(0, FILL_DEPTH, 0)), Vector3(size + Vector3i(0, FILL_DEPTH + 1, 0)))
 
 
 ## Kosten als Text, z. B. „20 Holz, 5 Stein“.
@@ -121,13 +127,16 @@ func _find_problem(data: Dictionary, size: Vector3i) -> String:
 	var lacking: Dictionary = _village.missing(data.get("cost", {}), _inventory)
 	if not lacking.is_empty():
 		return "Es fehlen: " + cost_text(lacking, _items)
-	var box := AABB(Vector3(_origin), Vector3(size))
-	if box.intersects(_player.get_body_aabb()):
+	var area: AABB = edit_area(_origin, size)
+	if area.intersects(_player.get_body_aabb()):
 		return "Du stehst im Weg"
+	for unit: Node3D in _village.units:
+		if area.intersects((unit as Villager).get_body_aabb()):
+			return "Ein Dorfbewohner steht im Weg"
 	for building: Node3D in _village.buildings:
-		if box.intersects((building as Building).get_aabb()):
+		var other := building as Building
+		if area.intersects(edit_area(other.origin, other.size)):
 			return "Hier steht schon etwas"
-	var area := AABB(Vector3(_origin - Vector3i(0, FILL_DEPTH, 0)), Vector3(size + Vector3i(0, FILL_DEPTH + 1, 0)))
 	if not _tool.is_area_editable(area):
 		return "Gelände lädt noch"
 	return ""

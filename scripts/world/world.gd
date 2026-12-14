@@ -60,19 +60,32 @@ func _ready() -> void:
 ## shortcut: jedes Lager bringt Dorfbewohner mit; ersetzen, sobald die Hütte Einheiten ausbildet.
 func _on_building_placed(building: Building) -> void:
 	var spawns: Array = building.data.get("spawns", [])
+	var free: Array[Vector3] = _spawn_positions(building)
 	for i: int in spawns.size():
 		if not _village.has_room_for_unit():
 			return
 		var spawn: Dictionary = spawns[i]
-		var cell := Vector2i(building.origin.x + building.size.x, building.origin.z + i)  # in einer Reihe an der Seite
-		var y: int = _world_access.ground_y(cell.x, cell.y, building.origin.y + 8, 24)
-		if y < -999:
-			y = building.origin.y
 		var villager: Villager = VILLAGER_SCENE.instantiate()
 		_units_root.add_child(villager)
-		villager.global_position = Vector3(cell.x + 0.5, y, cell.y + 0.5)
+		# kein freier Platz rundherum: aufs Dach, von dort läuft er herunter
+		var roof := Vector3(building.get_aabb().get_center().x, building.origin.y + building.size.y, building.get_aabb().get_center().z)
+		villager.global_position = free[i] if i < free.size() else roof
 		villager.setup(_units_data.get(String(spawn.get("unit", "")), {}), String(spawn.get("job", "")), _world_access, _village)
 		_village.units.append(villager)
+
+
+## Freie Stehplätze rund ums Gebäude: Boden darunter, 2 Blöcke Luft, in keinem anderen Gebäude.
+func _spawn_positions(building: Building) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	for cell: Vector2i in Building.ring_cells(building.origin, building.size):
+		var y: int = _world_access.ground_y(cell.x, cell.y, building.origin.y + 8, 24)
+		if y < -999 or _world_access.is_solid(Vector3i(cell.x, y, cell.y)) or _world_access.is_solid(Vector3i(cell.x, y + 1, cell.y)):
+			continue
+		var space := AABB(Vector3(cell.x, y, cell.y), Vector3(1, 2, 1))
+		if _village.buildings.any(func(other: Building) -> bool: return other.get_aabb().intersects(space)):
+			continue
+		result.append(Vector3(cell.x + 0.5, y, cell.y + 0.5))
+	return result
 
 
 ## ID eines Blocks aus blocks.json; meldet einen Fehler, wenn der Block dort fehlt.

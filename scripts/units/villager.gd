@@ -15,6 +15,9 @@ const ARRIVE_DISTANCE: float = 1.2  ## so nah (waagrecht) muss er an Baum oder L
 const QUARRY_DIRECTIONS: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(-1, 0, 0), Vector3i(0, 0, -1)]
 const QUARRY_DISTANCE: int = 6  ## so weit vom Lager beginnt die Treppe
 const QUARRY_MAX_STEPS: int = 10  ## danach eine neue Treppe
+const QUARRY_TRIES: int = 3  ## so oft versucht er eine Treppe erneut, bevor er sie aufgibt
+const BODY_RADIUS: float = 0.3
+const BODY_HEIGHT: float = 1.7
 
 var job: String = ""
 var carried: Dictionary = {}  ## Gegenstand -> Anzahl
@@ -43,6 +46,7 @@ var _quarry_origin: Vector3i  ## erster freier Block über dem Boden am Treppena
 var _quarry_direction: Vector3i
 var _quarry_step: int = 0  ## 0 = noch keine Treppe angelegt
 var _quarry_count: int = 0
+var _quarry_fails: int = 0
 
 
 func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, village: Village) -> void:
@@ -58,6 +62,11 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, village: V
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color.html(String(unit_data.get("color", "#ffffff")))
 	($Body as MeshInstance3D).material_override = material
+
+
+func get_body_aabb() -> AABB:
+	return AABB(global_position - Vector3(BODY_RADIUS, 0.0, BODY_RADIUS),
+		Vector3(BODY_RADIUS * 2.0, BODY_HEIGHT, BODY_RADIUS * 2.0))
 
 
 func carried_total() -> int:
@@ -87,6 +96,13 @@ static func quarry_step_blocks(origin: Vector3i, direction: Vector3i, step: int)
 	var floor_y: int = origin.y - step
 	return [Vector3i(column.x, floor_y + 2, column.z), Vector3i(column.x, floor_y + 1, column.z),
 		Vector3i(column.x, floor_y, column.z)]
+
+
+## Raum, den eine ganze Treppe frei macht: von der obersten Lage der 1. Stufe bis zum Boden der letzten.
+static func quarry_area(origin: Vector3i, direction: Vector3i) -> AABB:
+	var first: Vector3i = quarry_step_blocks(origin, direction, 1)[0]
+	var last: Vector3i = quarry_step_blocks(origin, direction, QUARRY_MAX_STEPS)[2]
+	return AABB(Vector3(first), Vector3.ONE).merge(AABB(Vector3(last), Vector3.ONE))
 
 
 ## Nächster Baum um center, dessen Stamm noch steht: unterster Stammblock, oder null.
@@ -147,11 +163,16 @@ func _find_work() -> void:
 			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log", _ignored)
 		if target != null:
 			_goal = Vector3(target) + Vector3(0.5, 0.0, 0.5)
+		else:
+			_ignored.clear()  # nichts mehr gefunden: beim nächsten Mal auch die übersprungenen Bäume wieder versuchen
 	elif _method == "quarry":
 		target = _next_quarry_block()
 		if target != null:  # hinstellen auf die Stufe davor
 			_goal = Vector3(_quarry_origin + _quarry_direction * (_quarry_step - 1)) + Vector3(0.5, 0.0, 0.5)
 	if target == null:
+		if carried_total() > 0:
+			_start_return()  # keine Arbeit: wenigstens das Getragene abliefern
+			return
 		_state = State.WAIT
 		_wait_left = WAIT_SECONDS
 		return
@@ -183,10 +204,16 @@ func _start_quarry() -> bool:
 	var side := Vector3i(-direction.z, 0, direction.x)
 	var center := Vector3i(dropoff.get_aabb().get_center().floor())
 	var start: Vector3i = center + direction * (QUARRY_DISTANCE + round_number * 2) + side * (round_number * 3)
-	var y: int = _world.ground_y(start.x, start.z, center.y + 10, 40)
+	var y: int = _world.ground_y(start.x, start.z, center.y + 20, 60)
 	if y < -999 or not _world.is_loaded(Vector3i(start.x, y, start.z), 3):
 		return false
+	var area: AABB = quarry_area(Vector3i(start.x, y, start.z), direction)
+	for building: Node3D in _village.buildings:
+		var other := building as Building
+		if area.intersects(BuildMode.edit_area(other.origin, other.size)):
+			return false  # würde unter einem Gebäude graben; beim nächsten Mal andere Richtung
 	_quarry_origin = Vector3i(start.x, y, start.z)
+	_quarry_fails = 0
 	_quarry_direction = direction
 	_quarry_step = 1
 	return true
@@ -240,7 +267,9 @@ func _give_up() -> void:
 		if _method == "trees":
 			_ignored[_tree_base_of(_target)] = true  # diesen Baum nicht mehr versuchen
 		else:
-			_quarry_step = 0  # neue Treppe anfangen
+			_quarry_fails += 1  # vielleicht stand nur kurz jemand im Weg: erst nach mehreren Versuchen aufgeben
+			if _quarry_fails >= QUARRY_TRIES:
+				_quarry_step = 0  # neue Treppe anfangen
 		_state = State.FIND
 	else:
 		_state = State.WAIT  # auf dem Rückweg: kurz warten, dann neuer Anlauf zum Lager
@@ -289,6 +318,8 @@ func _mine(delta: float) -> void:
 		return
 	_world.remove(_mine_cell)
 	var drop: Dictionary = BlockInteraction.get_drop(_world.blocks.get(block_name, {}))
+	# Bewusst auch über carry_capacity: lieber etwas mehr tragen, als Abgebautes wegzuwerfen.
+	# Volle Dorfbewohner bauen nur noch Hindernisse auf dem Rückweg ab, das bleibt wenig.
 	if not drop.is_empty():
 		carried[drop["item"]] = int(carried.get(drop["item"], 0)) + int(drop["amount"])
 	_after_mining()
@@ -301,6 +332,7 @@ func _after_mining() -> void:
 		else:
 			_start_walk(_resume)  # Hindernis weg: weiterlaufen
 		return
+	_quarry_fails = 0  # es geht voran
 	if carried_total() >= _capacity:
 		_start_return()
 		return

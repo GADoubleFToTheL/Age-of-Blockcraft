@@ -36,9 +36,18 @@ func is_loaded(pos: Vector3i, radius: int = 2) -> bool:
 	return _tool.is_area_editable(AABB(Vector3(pos - Vector3i.ONE * radius), Vector3.ONE * (radius * 2 + 1)))
 
 
-## Höhe (y) des ersten freien Blocks über dem Boden, von oben gesucht. -1000, wenn nichts gefunden.
+## Boden = fester Block, der keine Pflanze ist ("plant" in blocks.json, z. B. Stamm und Laub).
+func is_ground(pos: Vector3i) -> bool:
+	var block_name: String = block_at(pos)
+	return not block_name.is_empty() and not bool(blocks.get(block_name, {}).get("plant", false))
+
+
+## Höhe (y) des ersten Blocks über dem Boden, von oben gesucht; Bäume zählen nicht als Boden.
+## -1000, wenn nichts gefunden oder schon from_y im Boden liegt (dann wäre die Stelle in einem Hügel).
 func ground_y(x: int, z: int, from_y: int, depth: int = 64) -> int:
-	for y: int in range(from_y, from_y - depth, -1):
-		if is_solid(Vector3i(x, y, z)):
+	if is_ground(Vector3i(x, from_y, z)):
+		return -1000
+	for y: int in range(from_y - 1, from_y - depth, -1):
+		if is_ground(Vector3i(x, y, z)):
 			return y + 1
 	return -1000

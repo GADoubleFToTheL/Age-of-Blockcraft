@@ -33,6 +33,13 @@ func test_world_blocks_exist() -> void:
 		assert_bool(_blocks.has(block_id)).override_failure_message("Block '%s' fehlt in blocks.json" % block_id).is_true()
 
 
+func test_tree_blocks_are_plants() -> void:
+	# Dorfbewohner suchen Boden unter Bäumen; Stamm und Laub dürfen nicht als Boden zählen.
+	for block_id: String in ["log", "leaves"]:
+		assert_bool(bool(_blocks[block_id].get("plant", false))).override_failure_message("%s ohne plant" % block_id).is_true()
+	assert_bool(bool(_blocks["grass"].get("plant", false))).is_false()
+
+
 func test_colors_are_valid() -> void:
 	for data: Dictionary in _blocks.values() + _items.values():
 		assert_bool(Color.html_is_valid(String(data.get("color", "")))).override_failure_message(

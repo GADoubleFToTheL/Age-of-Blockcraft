@@ -33,6 +33,20 @@ func is_dropoff() -> bool:
 	return bool(data.get("dropoff", false))
 
 
+## Spalten (x, z) im Ring direkt um die Grundfläche, ohne Ecken; Seite für Seite, zuerst die in +x-Richtung.
+static func ring_cells(corner: Vector3i, building_size: Vector3i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for z: int in building_size.z:
+		cells.append(Vector2i(corner.x + building_size.x, corner.z + z))
+	for x: int in building_size.x:
+		cells.append(Vector2i(corner.x + x, corner.z + building_size.z))
+	for z: int in building_size.z:
+		cells.append(Vector2i(corner.x - 1, corner.z + z))
+	for x: int in building_size.x:
+		cells.append(Vector2i(corner.x + x, corner.z - 1))
+	return cells
+
+
 static func size_of(building_data: Dictionary) -> Vector3i:
 	var s: Array = building_data.get("size", [1, 1, 1])
 	return Vector3i(int(s[0]), int(s[1]), int(s[2]))

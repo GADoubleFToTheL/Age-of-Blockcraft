@@ -84,3 +84,15 @@ func test_quarry_steps_leave_room_to_walk_up() -> void:
 		var action: Villager.Step = Villager.step_action(is_solid.call(front), is_solid.call(front + Vector3i.UP),
 			is_solid.call(front + Vector3i.UP * 2), is_solid.call(feet + Vector3i.UP * 2))
 		assert_int(action).override_failure_message("Stufe %d: %s" % [k, Villager.Step.keys()[action]]).is_equal(Villager.Step.JUMP)
+
+
+func test_quarry_area_covers_whole_staircase() -> void:
+	var origin := Vector3i(10, 5, 0)
+	var direction := Vector3i(1, 0, 0)
+	var area: AABB = Villager.quarry_area(origin, direction)
+	for step: int in range(1, Villager.QUARRY_MAX_STEPS + 1):
+		for cell: Vector3i in Villager.quarry_step_blocks(origin, direction, step):
+			assert_bool(area.has_point(Vector3(cell) + Vector3.ONE * 0.5)).override_failure_message("%s fehlt" % cell).is_true()
+	# Ein Gebäude am Treppenanfang wird erkannt, eines daneben nicht.
+	assert_bool(area.intersects(BuildMode.edit_area(Vector3i(12, 3, -1), Vector3i(3, 2, 3)))).is_true()
+	assert_bool(area.intersects(BuildMode.edit_area(Vector3i(12, 3, 1), Vector3i(3, 2, 3)))).is_false()

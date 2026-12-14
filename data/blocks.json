@@ -41,6 +41,7 @@
 			"item": "wood",
 			"amount": 1
 		},
+		"plant": true,
 		"color": "#6b4a2b"
 	},
 	"leaves": {
@@ -49,6 +50,7 @@
 		"hardness": 0.2,
 		"required_tool": "none",
 		"drop": null,
+		"plant": true,
 		"color": "#2f6b26"
 	},
 	"clay": {
