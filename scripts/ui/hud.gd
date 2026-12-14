@@ -1,6 +1,6 @@
 class_name Hud
 extends CanvasLayer
-## Anzeige im Spiel: Fadenkreuz, Abbau-Fortschritt, kurze Hinweise und die Schnellleiste.
+## Anzeige im Spiel: Fadenkreuz, Abbau-Fortschritt, kurze Hinweise, Schnellleiste und Inventar-Fenster.
 
 const HINT_SECONDS: float = 2.0
 
@@ -12,6 +12,7 @@ var _hint_time_left: float = 0.0
 @onready var _mining_bar: ProgressBar = $MiningBar
 @onready var _hint: Label = $Hint
 @onready var _hotbar: HBoxContainer = $Hotbar
+@onready var inventory_window: InventoryWindow = $InventoryWindow
 
 
 func setup(inventory: Inventory, items: Dictionary) -> void:
@@ -23,6 +24,7 @@ func setup(inventory: Inventory, items: Dictionary) -> void:
 		_slots.append(slot)
 	inventory.changed.connect(_refresh)
 	_refresh()
+	inventory_window.setup(inventory, items)
 
 
 func set_mining_progress(progress: float) -> void:

@@ -53,6 +53,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_head.rotation.x = clampf(_head.rotation.x - deg_to_rad(motion.y), deg_to_rad(-89.0), deg_to_rad(89.0))
 	elif captured and inventory != null and _handle_hotbar_input(event):
 		get_viewport().set_input_as_handled()
+	elif inventory != null and (event.is_action_pressed("inventory")
+			or (event.is_action_pressed("release_mouse") and _hud.inventory_window.visible)):
+		_set_inventory_open(not _hud.inventory_window.visible)
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("toggle_view"):
 		_set_third_person(_spring_arm.spring_length == 0.0)
 	elif event.is_action_pressed("release_mouse"):
@@ -93,6 +97,16 @@ func _handle_hotbar_input(event: InputEvent) -> bool:
 			inventory.select(i)
 			return true
 	return false
+
+
+## Bei offenem Inventar ist die Maus frei; damit sind Umschauen, Abbauen und Platzieren aus.
+func _set_inventory_open(open: bool) -> void:
+	if open:
+		_hud.inventory_window.open()
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	else:
+		_hud.inventory_window.close()
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 ## Der Platz, den die Figur einnimmt (für „kein Block in der Figur").
