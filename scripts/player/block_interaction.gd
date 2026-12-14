@@ -11,7 +11,7 @@ var _cursor: MeshInstance3D
 
 @onready var _player: Player = get_parent()
 @onready var _head: Node3D = get_parent().get_node("Head")
-@onready var _camera: Camera3D = get_parent().get_node("Head/SpringArm3D/Camera3D")
+@onready var _camera: Camera3D = get_parent().get_node("Head/ShoulderArm/SpringArm3D/Camera3D")
 
 
 func setup(terrain: VoxelTerrain, place_block_id: int) -> void:
@@ -20,7 +20,6 @@ func setup(terrain: VoxelTerrain, place_block_id: int) -> void:
 	_place_block_id = place_block_id
 	_cursor = MeshInstance3D.new()
 	_cursor.mesh = _create_wirecube_mesh()
-	_cursor.scale = Vector3.ONE * 1.01
 	_cursor.visible = false
 	terrain.add_child(_cursor)
 
@@ -63,6 +62,8 @@ static func _create_wirecube_mesh() -> ArrayMesh:
 	var corners := PackedVector3Array([
 		Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 1), Vector3(0, 0, 1),
 		Vector3(0, 1, 0), Vector3(1, 1, 0), Vector3(1, 1, 1), Vector3(0, 1, 1)])
+	for i: int in corners.size():
+		corners[i] = corners[i] * 1.01 - Vector3.ONE * 0.005  # rundum minimal größer, sonst verschwinden Kanten in der Blockfläche
 	var edges := PackedInt32Array([0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7])
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)

@@ -4,7 +4,7 @@ extends CharacterBody3D
 ## Blick-Logik angelehnt an Zylann/voxelgame (MIT), siehe CREDITS.md.
 
 const THIRD_PERSON_DISTANCE: float = 4.0
-const SHOULDER_OFFSET := Vector3(0.6, 0.4, 0.0)  ## Kamera über der rechten Schulter, damit die Figur das Ziel nicht verdeckt
+const SHOULDER_DISTANCE: float = 0.6  ## Kamera seitlich über der rechten Schulter, damit die Figur das Ziel nicht verdeckt
 const BODY_RADIUS: float = 0.35
 const BODY_HEIGHT: float = 1.8
 
@@ -16,11 +16,15 @@ var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _ground_loaded: bool = false
 
 @onready var _head: Node3D = $Head
-@onready var _spring_arm: SpringArm3D = $Head/SpringArm3D
+## Zwei Teleskopstangen: erst vom Kopf zur Schulter, dann nach hinten. Beide fahren bei Wänden ein,
+## so landet die Kamera nie im Fels (auch nicht in engen Tunneln).
+@onready var _shoulder_arm: SpringArm3D = $Head/ShoulderArm
+@onready var _spring_arm: SpringArm3D = $Head/ShoulderArm/SpringArm3D
 @onready var _body: MeshInstance3D = $Body
 
 
 func _ready() -> void:
+	_shoulder_arm.add_excluded_object(get_rid())
 	_spring_arm.add_excluded_object(get_rid())
 	_set_third_person(false)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
@@ -67,7 +71,7 @@ func get_body_aabb() -> AABB:
 
 func _set_third_person(enabled: bool) -> void:
 	_spring_arm.spring_length = THIRD_PERSON_DISTANCE if enabled else 0.0
-	_spring_arm.position = SHOULDER_OFFSET if enabled else Vector3.ZERO
+	_shoulder_arm.spring_length = SHOULDER_DISTANCE if enabled else 0.0
 	_body.visible = enabled
 
 

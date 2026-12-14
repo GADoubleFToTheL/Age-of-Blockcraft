@@ -25,10 +25,17 @@ mesh = SubResource("CapsuleMesh_qlg0r")
 [node name="Head" type="Node3D" parent="." unique_id=285311624]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 
-[node name="SpringArm3D" type="SpringArm3D" parent="Head" unique_id=1886196551]
+[node name="ShoulderArm" type="SpringArm3D" parent="Head" unique_id=1886196552]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
+spring_length = 0.0
 margin = 0.2
 
-[node name="Camera3D" type="Camera3D" parent="Head/SpringArm3D" unique_id=1373450301]
+[node name="SpringArm3D" type="SpringArm3D" parent="Head/ShoulderArm" unique_id=1886196551]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
+spring_length = 0.0
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="Head/ShoulderArm/SpringArm3D" unique_id=1373450301]
 fov = 80.0
 
 [node name="VoxelViewer" type="VoxelViewer" parent="." unique_id=1462942738]
