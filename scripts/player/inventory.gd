@@ -15,8 +15,8 @@ var _slots: Array[Dictionary] = []
 func _init(items: Dictionary, hotbar_slots: int, inventory_slots: int) -> void:
 	_items = items
 	hotbar_size = hotbar_slots
-	_slots.resize(hotbar_slots + inventory_slots)
-	_slots.fill({})
+	for i: int in hotbar_slots + inventory_slots:
+		_slots.append({})  # jedes Feld ein eigenes leeres Dictionary, nicht alle dasselbe
 
 
 func size() -> int:

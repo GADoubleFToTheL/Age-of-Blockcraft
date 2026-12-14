@@ -17,6 +17,9 @@ var _inventory: Inventory
 var _mining_speed: float = 1.0
 var _mining_target: Vector3i
 var _mining_progress: float = 0.0
+## Abbauen gesperrt, bis die Taste losgelassen wird: nach dem Einfangen der Maus (der Klick soll nichts abbauen)
+## und nach einem Block ohne Härte (sonst gräbt Halten einen Tunnel im Bildtakt).
+var _mine_locked: bool = false
 var _cursor: MeshInstance3D
 
 @onready var _player: Player = get_parent()
@@ -51,6 +54,11 @@ static func mining_time(hardness: float, mining_speed: float) -> float:
 	return hardness / maxf(mining_speed, 0.001)
 
 
+## true, wenn der Drop ins Inventar passt (kein Drop passt immer).
+static func has_room_for_drop(inventory: Inventory, drop: Dictionary) -> bool:
+	return drop.is_empty() or inventory.free_space_for(drop["item"]) >= int(drop["amount"])
+
+
 ## Was ein Block beim Abbauen fallen lässt: {} oder {"item": ..., "amount": ...}.
 static func get_drop(block_data: Dictionary) -> Dictionary:
 	var drop: Variant = block_data.get("drop")
@@ -67,7 +75,11 @@ func _process(delta: float) -> void:
 	if hit != null:
 		_cursor.position = Vector3(hit.position)
 
-	if hit == null or not Input.is_action_pressed("mine") or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		_mine_locked = true
+	elif not Input.is_action_pressed("mine"):
+		_mine_locked = false
+	if hit == null or _mine_locked or not Input.is_action_pressed("mine"):
 		_set_progress(0.0)
 		return
 	if hit.position != _mining_target:
@@ -79,7 +91,7 @@ func _process(delta: float) -> void:
 func _mine_step(position: Vector3i, delta: float) -> void:
 	var block: Dictionary = _blocks.get(_block_name_at(position), {})
 	var drop: Dictionary = get_drop(block)
-	if not drop.is_empty() and _inventory.free_space_for(drop["item"]) < drop["amount"]:
+	if not has_room_for_drop(_inventory, drop):
 		hint.emit("Inventar voll")
 		_set_progress(0.0)
 		return
@@ -90,6 +102,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		if not drop.is_empty():
 			_inventory.add(drop["item"], drop["amount"])
 		_set_progress(0.0)
+		_mine_locked = duration <= 0.0
 
 
 func _unhandled_input(event: InputEvent) -> void:

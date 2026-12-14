@@ -28,8 +28,10 @@ func test_grass_drops_dirt() -> void:
 	assert_dict(BlockInteraction.get_drop(blocks["grass"])).is_equal({"item": "dirt", "amount": 1})
 
 
-func test_full_inventory_has_no_room_for_drop() -> void:
-	# Genau diese Prüfung macht das Abbauen, bevor ein Block entfernt wird.
-	var inv := Inventory.new({"dirt": {"stack_size": 1}, "stone": {"stack_size": 1}}, 1, 0)
-	inv.add("stone", 1)
-	assert_int(inv.free_space_for("dirt")).is_less(1)
+func test_has_room_for_drop() -> void:
+	var inv := Inventory.new({"dirt": {"stack_size": 1}, "stone": {"stack_size": 1}}, 1, 1)
+	var drop: Dictionary = {"item": "dirt", "amount": 1}
+	assert_bool(BlockInteraction.has_room_for_drop(inv, drop)).is_true()
+	inv.add("stone", 2)  # jetzt voll
+	assert_bool(BlockInteraction.has_room_for_drop(inv, drop)).is_false()
+	assert_bool(BlockInteraction.has_room_for_drop(inv, {})).is_true()  # Block ohne Drop geht immer
