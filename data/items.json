@@ -11,6 +11,23 @@
 		"color": "#808080",
 		"places_block": "stone"
 	},
+	"wood": {
+		"name": "Holz",
+		"stack_size": 64,
+		"color": "#6b4a2b",
+		"places_block": "log"
+	},
+	"clay": {
+		"name": "Lehm",
+		"stack_size": 64,
+		"color": "#b8935a",
+		"places_block": "clay"
+	},
+	"flint": {
+		"name": "Feuerstein",
+		"stack_size": 64,
+		"color": "#3f4650"
+	},
 	"leather_pouch": {
 		"name": "Lederbeutel",
 		"stack_size": 1,

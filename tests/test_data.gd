@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Prüft die JSON-Dateien auf Tippfehler und fehlende Verweise.
 
-const WORLD_BLOCKS: Array[String] = ["grass", "dirt", "stone"]  ## Blöcke, die world.gd braucht
+const WORLD_BLOCKS: Array[String] = ["grass", "dirt", "stone", "log", "leaves", "clay", "flint"]  ## Blöcke, die world.gd braucht
 
 var _blocks: Dictionary
 var _items: Dictionary

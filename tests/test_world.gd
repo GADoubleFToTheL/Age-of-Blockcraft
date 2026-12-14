@@ -40,3 +40,99 @@ func test_block_overlaps_body() -> void:
 	assert_bool(BlockInteraction.block_overlaps_body(Vector3i(0, 11, 0), body)).is_true()  # Kopfhöhe
 	assert_bool(BlockInteraction.block_overlaps_body(Vector3i(0, 9, 0), body)).is_false()  # unter den Füßen
 	assert_bool(BlockInteraction.block_overlaps_body(Vector3i(1, 10, 0), body)).is_false()  # daneben
+
+
+const IDS: Dictionary = {"stone": 1, "dirt": 2, "grass": 3, "log": 4, "leaves": 5, "clay": 6, "flint": 7}
+
+
+func _generator() -> WorldGenerator:
+	var g := WorldGenerator.new()
+	g.stone_id = IDS["stone"]
+	g.dirt_id = IDS["dirt"]
+	g.grass_id = IDS["grass"]
+	g.log_id = IDS["log"]
+	g.leaves_id = IDS["leaves"]
+	g.clay_id = IDS["clay"]
+	g.flint_id = IDS["flint"]
+	return g
+
+
+func _generate(g: WorldGenerator, origin: Vector3i, size: int) -> VoxelBuffer:
+	var buffer := VoxelBuffer.new()
+	buffer.create(size, size, size)
+	g._generate_block(buffer, origin, 0)
+	return buffer
+
+
+func _first_tree(g: WorldGenerator) -> Dictionary:
+	for cell: int in 100:
+		var tree: Dictionary = g.tree_in_cell(cell, 0)
+		if not tree.is_empty():
+			return tree
+	return {}
+
+
+## Ein Baum muss gleich aussehen, egal wie das Gelände in Blöcke zerschnitten wird.
+func test_trees_match_across_block_borders() -> void:
+	var g := _generator()
+	var tree: Dictionary = _first_tree(g)
+	assert_dict(tree).is_not_empty()
+	var origin: Vector3i = tree["base"] - Vector3i(8, 8, 8)
+	var whole := _generate(g, origin, 32)
+	var logs: int = 0
+	for offset: Vector3i in [Vector3i(0, 0, 0), Vector3i(16, 0, 0), Vector3i(8, 8, 8), Vector3i(5, 3, 11), Vector3i(13, 16, 2)]:
+		var part := _generate(g, origin + offset, 16)
+		for x: int in 16:
+			for y: int in 16:
+				for z: int in 16:
+					var expected: int = whole.get_voxel(x + offset.x, y + offset.y, z + offset.z, 0)
+					var actual: int = part.get_voxel(x, y, z, 0)
+					if actual != expected:
+						fail("Unterschied bei %s: %d statt %d" % [origin + offset + Vector3i(x, y, z), actual, expected])
+						return
+					if actual == IDS["log"]:
+						logs += 1
+	assert_int(logs).is_greater(0)  # sonst wäre der Test wertlos
+
+
+func test_tree_has_trunk_and_leaves() -> void:
+	var g := _generator()
+	var tree: Dictionary = _first_tree(g)
+	var base: Vector3i = tree["base"]
+	var height: int = tree["height"]
+	assert_int(height).is_between(WorldGenerator.TREE_MIN_HEIGHT, WorldGenerator.TREE_MAX_HEIGHT)
+	var origin: Vector3i = base - Vector3i(8, 4, 8)
+	var buffer := _generate(g, origin, 16)
+	var local: Vector3i = base - origin
+	assert_int(buffer.get_voxel(local.x, local.y - 1, local.z, 0)).is_equal(IDS["grass"])  # steht auf Gras
+	assert_int(buffer.get_voxel(local.x, local.y, local.z, 0)).is_equal(IDS["log"])
+	assert_int(buffer.get_voxel(local.x, local.y + height - 1, local.z, 0)).is_equal(IDS["log"])
+	assert_int(buffer.get_voxel(local.x, local.y + height, local.z, 0)).is_equal(IDS["leaves"])  # Krone oben drauf
+
+
+## Feuerstein nur im Stein, Lehm nur in der Erdschicht direkt unter dem Gras.
+func test_flint_and_clay_layers() -> void:
+	var g := _generator()
+	var found: Dictionary = {IDS["flint"]: 0, IDS["clay"]: 0}
+	for bx: int in range(-4, 4):
+		for bz: int in range(-4, 4):
+			for by: int in range(-3, 2):
+				var origin := Vector3i(bx * 16, by * 16, bz * 16)
+				var buffer := _generate(g, origin, 16)
+				for x: int in 16:
+					for z: int in 16:
+						var height: int = g.get_height(origin.x + x, origin.z + z)
+						for y: int in 16:
+							var id: int = buffer.get_voxel(x, y, z, 0)
+							if not found.has(id):
+								continue
+							found[id] += 1
+							var depth: int = height - (origin.y + y)  # 1 = direkt unter dem Gras
+							if id == IDS["flint"] and depth <= WorldGenerator.DIRT_DEPTH:
+								fail("Feuerstein außerhalb des Steins bei %s" % (origin + Vector3i(x, y, z)))
+								return
+							if id == IDS["clay"] and (depth < 1 or depth > WorldGenerator.DIRT_DEPTH):
+								fail("Lehm außerhalb der Erdschicht bei %s" % (origin + Vector3i(x, y, z)))
+								return
+	assert_int(found[IDS["flint"]]).is_greater(0)
+	assert_int(found[IDS["clay"]]).is_greater(0)

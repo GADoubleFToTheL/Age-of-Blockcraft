@@ -18,6 +18,10 @@ func _ready() -> void:
 	generator.grass_id = _block_id(library, "grass")
 	generator.dirt_id = _block_id(library, "dirt")
 	generator.stone_id = _block_id(library, "stone")
+	generator.log_id = _block_id(library, "log")
+	generator.leaves_id = _block_id(library, "leaves")
+	generator.clay_id = _block_id(library, "clay")
+	generator.flint_id = _block_id(library, "flint")
 
 	_terrain.mesher = mesher
 	_terrain.generator = generator

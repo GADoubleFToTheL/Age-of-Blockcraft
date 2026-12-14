@@ -31,5 +31,46 @@
 			"amount": 1
 		},
 		"color": "#4f9a3a"
+	},
+	"log": {
+		"name": "Baumstamm",
+		"age": 1,
+		"hardness": 1.5,
+		"required_tool": "none",
+		"drop": {
+			"item": "wood",
+			"amount": 1
+		},
+		"color": "#6b4a2b"
+	},
+	"leaves": {
+		"name": "Laub",
+		"age": 1,
+		"hardness": 0.2,
+		"required_tool": "none",
+		"drop": null,
+		"color": "#2f6b26"
+	},
+	"clay": {
+		"name": "Lehm",
+		"age": 1,
+		"hardness": 0.8,
+		"required_tool": "none",
+		"drop": {
+			"item": "clay",
+			"amount": 1
+		},
+		"color": "#b8935a"
+	},
+	"flint": {
+		"name": "Feuerstein",
+		"age": 1,
+		"hardness": 2.5,
+		"required_tool": "none",
+		"drop": {
+			"item": "flint",
+			"amount": 1
+		},
+		"color": "#3f4650"
 	}
 }
