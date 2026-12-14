@@ -1,0 +1,19 @@
+# Godot 4: Cache/Import-Ordner (wird automatisch neu erzeugt)
+.godot/
+/android/
+
+# Export-Einstellungen können Passwörter enthalten
+export_presets.cfg
+export_credentials.cfg
+
+# Exportierte Spiele
+/build/
+*.exe
+*.pck
+*.zip
+
+# Sonstiges
+*.tmp
+*.translation
+.DS_Store
+Thumbs.db

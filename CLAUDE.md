@@ -1,0 +1,56 @@
+# CLAUDE.md – Projektregeln
+
+Das Spielkonzept steht in `GAME_DESIGN.md`. Lies es vor jeder größeren Aufgabe.
+
+## Über mich
+Ich bin kein Programmierer, sondern Elektriker. Erkläre Entscheidungen kurz und verständlich auf Deutsch.
+Sag mir ehrlich, wenn etwas eine schlechte Idee oder viel Aufwand ist.
+
+## Technik
+- Engine: **Godot 4** – Version **4.7.2 + Voxel Tools 1.7** (godot_voxel Release v1.7)
+- Sprache: **GDScript mit Typangaben** (`var speed: float = 5.0`)
+- Voxel-Welt: Zylann **godot_voxel** (vorkompilierte Godot-Version von der Releases-Seite)
+- Godot-MCP ist eingerichtet: Projekt selbst starten und Fehlerausgabe lesen, bevor du "fertig" sagst.
+
+## Plattform: PC (Windows)
+- Ziel ist ein PC-Spiel mit Maus und Tastatur. Kein Handy-Export, keine Touch-Steuerung.
+- Renderer: "Forward+".
+- **Jede Eingabe über Godot-Input-Actions** (`InputMap`), nie direkt auf Tasten oder Mausbuttons prüfen
+  (damit Tasten belegbar sind und später ein Gamepad dazukommen kann).
+- Grafik-Einstellungen (Sichtweite, Einheitenlimit, Effekte) in `data/settings.json`, nicht fest im Code.
+
+## Grundregel: Inhalte sind Daten, nicht Code
+Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
+- `data/blocks.json` – Blöcke (Zeitalter, Härte, benötigtes Werkzeug, Drop)
+- `data/ages.json` – Zeitalter und Aufstiegskosten
+- `data/techs.json` – Forschungen (Kosten, Voraussetzungen, Effekte)
+- `data/units.json`, `data/buildings.json`
+- `data/enchantments.json` – Verzauberungen (für welche Gegenstände, Stufen, Effekte, Kosten)
+- `data/settings.json` – Grafik-Einstellungen (Sichtweite, Einheitenlimit, Effekte)
+
+Neue Inhalte (Block, Forschung, Zeitalter, Verzauberung) = **nur Daten ergänzen**.
+Wenn dafür Code geändert werden muss, sag mir vorher warum.
+
+Effekte von Forschung und Verzauberung werden einheitlich als Werte-Änderungen beschrieben, z. B.
+`{"stat": "mining_speed", "op": "mul", "value": 1.25}` – so braucht nicht jede neue Forschung eigenen Code.
+
+## Ordnerstruktur
+```
+data/        Spielinhalte (JSON)
+scenes/      .tscn Szenen
+scripts/     GDScript, nach Bereich: world/, player/, units/, buildings/, research/, magic/, ui/, ai/
+assets/      Modelle, Texturen, Sounds
+tests/       Selbsttests
+```
+
+## Arbeitsweise
+- Eine Aufgabe nach der anderen, kleine Schritte. Nach jedem Schritt muss das Spiel starten.
+- Vor größeren Änderungen: kurzen Plan zeigen und auf mein OK warten.
+- Keine Features einbauen, die ich nicht verlangt habe. Ideen als Vorschlag am Ende nennen.
+- Neue Logik (z. B. Forschungsbaum, Verzauberung, Rohstoffe) bekommt einen kleinen Test in `tests/`.
+- Am Ende jeder Aufgabe: kurz sagen, was geändert wurde und wie ich es im Spiel ausprobiere.
+- Git-Commit-Nachricht auf Deutsch vorschlagen.
+
+## Nicht verwenden
+Keine Namen, Grafiken, Sounds oder Texte aus Minecraft oder Age of Empires.
+Nur Assets mit freier Lizenz (z. B. Kenney, CC0) und Code mit MIT-/ähnlicher Lizenz übernehmen.

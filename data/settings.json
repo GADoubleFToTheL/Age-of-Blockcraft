@@ -1,0 +1,9 @@
+{
+	"view_distance": 128,
+	"unit_limit": 200,
+	"effects": {
+		"shadows": true,
+		"ssao": false,
+		"glow": false
+	}
+}

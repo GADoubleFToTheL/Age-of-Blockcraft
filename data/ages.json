@@ -1,0 +1,8 @@
+{
+	"stone_age": {
+		"name": "Steinzeit",
+		"number": 1,
+		"advance_cost": { "wood": 0, "stone": 0 },
+		"required_techs": []
+	}
+}

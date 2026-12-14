@@ -1,0 +1,13 @@
+{
+	"stone_tools": {
+		"name": "Steinwerkzeug",
+		"category": "tools",
+		"age": 1,
+		"cost": { "wood": 20, "stone": 10 },
+		"research_time": 30.0,
+		"requires": [],
+		"effects": [
+			{ "stat": "mining_speed", "op": "mul", "value": 1.25 }
+		]
+	}
+}

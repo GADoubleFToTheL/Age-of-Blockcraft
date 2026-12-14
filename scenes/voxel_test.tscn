@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_ii60v"]
+
+[sub_resource type="VoxelGeneratorNoise2D" id="VoxelGeneratorNoise2D_eimrp"]
+channel = 0
+height_start = -10.0
+height_range = 30.0
+noise = SubResource("FastNoiseLite_ii60v")
+
+[sub_resource type="VoxelBlockyModelEmpty" id="VoxelBlockyModelEmpty_v60j4"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1gnmp"]
+vertex_color_use_as_albedo = true
+
+[sub_resource type="VoxelBlockyModelCube" id="VoxelBlockyModelCube_0ofnc"]
+color = Color(0.5019608, 0.5019608, 0.5019608, 1)
+material_override_0 = SubResource("StandardMaterial3D_1gnmp")
+
+[sub_resource type="VoxelBlockyLibrary" id="VoxelBlockyLibrary_e4sue"]
+models = Array[VoxelBlockyModel]([SubResource("VoxelBlockyModelEmpty_v60j4"), SubResource("VoxelBlockyModelCube_0ofnc")])
+
+[sub_resource type="VoxelMesherBlocky" id="VoxelMesherBlocky_hskak"]
+library = SubResource("VoxelBlockyLibrary_e4sue")
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_esfec"]
+
+[sub_resource type="Sky" id="Sky_8m8ri"]
+sky_material = SubResource("ProceduralSkyMaterial_esfec")
+
+[sub_resource type="Environment" id="Environment_xv6ng"]
+background_mode = 2
+sky = SubResource("Sky_8m8ri")
+
+[node name="VoxelTest" type="Node3D" unique_id=454405299]
+
+[node name="VoxelTerrain" type="VoxelTerrain" parent="." unique_id=1601374369]
+generator = SubResource("VoxelGeneratorNoise2D_eimrp")
+mesher = SubResource("VoxelMesherBlocky_hskak")
+
+[node name="Sun" type="DirectionalLight3D" parent="." unique_id=1661923784]
+transform = Transform3D(0.8660254, -0.38302222, 0.32139382, 0, 0.64278764, 0.76604444, -0.5, -0.66341394, 0.5566704, 0, 0, 0)
+shadow_enabled = true
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1050659889]
+environment = SubResource("Environment_xv6ng")
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=1037753121]
+transform = Transform3D(1, 0, 0, 0, 0.81915206, 0.57357645, 0, -0.57357645, 0.81915206, 0, 40, 40)
+far = 500.0
+
+[node name="VoxelViewer" type="VoxelViewer" parent="Camera3D" unique_id=72930617]

@@ -1,0 +1,12 @@
+{
+	"efficiency": {
+		"name": "Effizienz",
+		"applies_to": ["tool"],
+		"magic_tier": "rune_lore",
+		"levels": [
+			{ "level": 1, "cost": { "mana": 10, "crystal": 1 }, "effects": [{ "stat": "mining_speed", "op": "mul", "value": 1.2 }] },
+			{ "level": 2, "cost": { "mana": 25, "crystal": 2 }, "effects": [{ "stat": "mining_speed", "op": "mul", "value": 1.4 }] },
+			{ "level": 3, "cost": { "mana": 50, "crystal": 4 }, "effects": [{ "stat": "mining_speed", "op": "mul", "value": 1.6 }] }
+		]
+	}
+}

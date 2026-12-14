@@ -1,0 +1,134 @@
+# Spielkonzept – Voxel-Aufbau-Strategiespiel (Arbeitstitel)
+
+Mischung aus Minecraft und Age of Empires: Klötzchenwelt, die man abbauen und bebauen kann,
+kombiniert mit Volksaufbau, Forschung, Zeitaltern und Kämpfen gegen KI-Gegner.
+
+## 1. Ansicht und Steuerung
+
+- **Figur-Ansicht (Standard):** Du spielst als Anführer in 1st oder 3rd Person (Taste `V` schaltet um).
+  Laufen, springen, Blöcke abbauen und platzieren, selbst kämpfen – wie Minecraft.
+- **Kartenansicht (Taste `Tab`):** Kamera fährt nach oben, Spiel läuft weiter (optional langsamer).
+  Einheiten mit Auswahlrechteck markieren, Rechtsklick = Befehl (bewegen, abbauen, angreifen, bauen).
+  Gebäude-Platzierung und Forschungsmenü sind hier am bequemsten.
+- **Dorfbewohner** arbeiten nach einem Befehl selbstständig weiter (Baum fällen → zum Lager → nächster Baum).
+- **Soldaten** steuerst du über die Kartenansicht. In der Figur-Ansicht folgen dir ausgewählte Einheiten
+  (Taste `F` = „folgt mir", `G` = „greift an, worauf ich ziele").
+
+## 1b. Plattformen
+
+Ziel ist ein **PC-Spiel (Windows)** als eigenständige Anwendung. Steuerung mit Maus und Tastatur,
+Gamepad eventuell später. Kein Handy-Spiel geplant.
+
+Eine Handy-Version wird nicht von vornherein ausgeschlossen, aber auch nicht eingeplant:
+alle Eingaben laufen über Godot-Input-Actions, damit später Gamepad oder Touch ergänzt werden könnten.
+
+## 1c. Geld verdienen (später)
+
+Erst ab einer spielbaren Version, die Spaß macht. Am PC üblich und fair:
+- Verkauf über **Steam** oder **itch.io** (einmaliger Kaufpreis, eventuell Early Access)
+- Später Erweiterungen (DLC): zusätzliche Völker, Kampagnen, Kosmetik
+
+**Kein Pay-to-Win.** Vorher klären: Steuer / Gewerbe in Österreich.
+
+## 2. Kern-Ablauf
+
+Blöcke abbauen → Rohstoffe → Gebäude → Einheiten → Forschung → nächstes Zeitalter
+→ neue Blöcke, Gebäude, Einheiten, Verzauberungen → stärkere Gegner → …
+
+## 3. Zwei Fortschrittswege
+
+Der Fortschritt hat **zwei Säulen**, die beide zum Sieg führen können:
+
+- **Technik** – das klassische Zeitalter-System, endet in der Raketen-/Raumfahrtforschung.
+- **Magie** – ein eigener Forschungsbaum ab der Eisenzeit, mit eigener Ressource (Mana) und Verzauberungen.
+
+Man muss nicht beides voll ausbauen. Wer stark auf Magie geht, ist in Technik langsamer und umgekehrt
+(gemeinsame Ressourcen und Forschungszeit). Das gibt unterschiedliche Spielweisen.
+
+## 4. Zeitalter (Technik)
+
+| # | Zeitalter | Neue Blöcke | Gebäude / Einheiten | Schlüssel-Forschungen |
+|---|---|---|---|---|
+| 1 | Steinzeit | Holz, Stein, Erde, Lehm, Feuerstein | Hütte, Lager; Sammler, Keulenkämpfer | Steinwerkzeug, Feuer |
+| 2 | Bronzezeit | Kupfererz, Zinnerz, Bronze, Ziegel | Schmelze, Kaserne; Speerträger | Bronzewerkzeug, Ziegelbau |
+| 3 | Eisenzeit | Eisenerz, Bruchsteinmauer, **Kristallerz** | Schmiede, Turm; Schwertkämpfer, Bogenschütze | Eisenwerkzeug, Mauerbau, *Magie freischalten* |
+| 4 | Mittelalter | Stahl, Burgstein, Glas | Burg, Belagerungswerkstatt; Ritter, Katapult | Stahl, Rammbock, Armbrust |
+| 5 | Renaissance | Schwefel, Salpeter, Schießpulver, Messing | Pulvermühle, Hafen; Musketier, Kanone | Schießpulver, Feuerwerk *(erste Rakete!)* |
+| 6 | Industrie | Kohle, Koks, Gusseisen, Beton | Fabrik, Kraftwerk, Schienen; Gewehrschütze, Dampfpanzer | Dampfkraft, Elektrizität |
+| 7 | Moderne | Aluminium, Kunststoff, Stahlbeton, Kupferkabel | Raffinerie, Flugfeld; Soldat, Panzer, Flugzeug | Treibstoff, Funk, Raketentechnik |
+| 8 | Raumfahrt | Titan, Verbundstoff, Solarpaneel | Raketenwerk, Startrampe; Drohne, Raketenwerfer | Raketenantrieb, Satellit, **Raketenstart** |
+
+**Raketenforschung** zieht sich als roter Faden durch: Feuerwerk (5) → Kriegsraketen (6) → Flüssigtreibstoff (7)
+→ Orbitalrakete (8). Siegbedingung „Technik": eine Rakete erfolgreich starten.
+
+## 5. Magie
+
+**Ressource:** Kristallerz (ab Eisenzeit abbaubar, liegt tief) → im *Kristallschrein* zu **Mana** verarbeitet.
+
+**Magie-Stufen** (eigener Baum, braucht jeweils ein Mindest-Zeitalter):
+
+| Stufe | Ab Zeitalter | Gebäude / Einheiten | Inhalt |
+|---|---|---|---|
+| Runenkunde | 3 | Kristallschrein, Runentisch | Erste Verzauberungen (Stufe I), Runenblöcke |
+| Elementarmagie | 4 | Magierturm; Feuermagier, Frostmagier | Verzauberungen Stufe II, Zauber für die Figur |
+| Beschwörung | 5 | Beschwörungskreis; Golem, Elementar | Beschworene Einheiten, magische Mauern |
+| Arkane Technik | 6 | Arkanes Labor | Magie + Technik kombiniert (z. B. verzauberte Kanonen, Mana-Generator) |
+| Hohe Magie | 7 | Turm der Sterne | Verzauberungen Stufe III, Portal |
+
+Siegbedingung „Magie": das Große Portal bauen und aktivieren.
+
+### Verzauberungen
+
+Am **Runentisch** werden Werkzeuge, Waffen und Rüstungen verzaubert. Kosten: Mana + Kristall
+(+ höhere Stufen brauchen Forschung). Jeder Gegenstand hat **Slots** (Bronze 1, Eisen 2, Stahl 3, …).
+
+| Verzauberung | Für | Wirkung |
+|---|---|---|
+| Effizienz I–III | Werkzeug | schneller abbauen |
+| Glück I–III | Werkzeug | Chance auf doppelte Rohstoffe |
+| Weitsicht | Werkzeug | auch härtere Blöcke abbaubar (eine Stufe über dem Material) |
+| Schärfe I–III | Waffe | mehr Schaden |
+| Feuer | Waffe | Brandschaden, zündet Holzblöcke an |
+| Frost | Waffe | verlangsamt Gegner |
+| Blitz | Waffe | springt auf nahe Gegner über |
+| Schutz I–III | Rüstung | weniger Schaden |
+| Dornen | Rüstung | Angreifer nimmt Schaden |
+| Leichtfuß | Rüstung | schneller laufen |
+
+Verzauberungen gibt es für die **eigene Figur** und (ab Elementarmagie) als **Forschung für ganze
+Einheitentypen** („alle Schwertkämpfer: Schärfe I").
+
+## 6. Forschung & Aufrüstungen – Kategorien
+
+- **Werkzeuge:** Abbau-Tempo, welche Blöcke abbaubar sind (Eisenerz braucht Bronzewerkzeug usw.)
+- **Militär:** Waffen, Rüstung, Reichweite, neue Einheiten
+- **Bau:** Blockhärte, neue Gebäude, Mauern, Zeitalter-Aufstieg
+- **Wirtschaft:** Tragekapazität, Lager, Bevölkerungslimit
+- **Magie:** eigener Baum (siehe oben)
+- **Raketen:** roter Faden durch die Technik-Zeitalter
+
+## 7. Gegner
+
+KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mit Technik- oder Magie-Schwerpunkt.
+
+## 8. Umfang – ehrlich
+
+Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
+
+- **Version 0.1 (Ziel):** Zeitalter 1–3, Runenkunde mit 4 Verzauberungen, 1 KI-Gegner.
+- Alles andere kommt **nur als Daten** dazu, sobald 0.1 Spaß macht.
+- Grafik am Anfang: einfarbige Würfel und Kapseln. Schöne Modelle zuletzt.
+- Kein Multiplayer vor Version 1.0.
+- Name, Grafiken und Sounds müssen vor einer Veröffentlichung vollständig eigen oder frei lizenziert sein.
+
+## 9. Etappen
+
+1. Setup: Godot (mit godot_voxel), Git, CLAUDE.md, Godot-MCP
+2. Voxel-Welt + Spielfigur (laufen, springen, abbauen, platzieren, 1st/3rd Person)
+3. Inventar, Rohstoffe, Block-Daten aus `data/blocks.json`
+4. Erstes Gebäude + Dorfbewohner, der selbst sammelt
+5. Kartenansicht + Befehle an Einheiten
+6. Forschung + Zeitalter-Aufstieg aus Daten
+7. Verzauberungen (Runentisch, Mana)
+8. Gegner-KI + Kampf
+→ **Version 0.1**

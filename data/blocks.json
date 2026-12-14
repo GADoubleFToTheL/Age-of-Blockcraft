@@ -1,0 +1,10 @@
+{
+	"stone": {
+		"name": "Stein",
+		"age": 1,
+		"hardness": 2.0,
+		"required_tool": "none",
+		"drop": { "item": "stone", "amount": 1 },
+		"color": "#808080"
+	}
+}
