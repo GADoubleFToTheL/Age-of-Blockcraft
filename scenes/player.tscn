@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_g2els"]
+[ext_resource type="Script" path="res://scripts/player/block_interaction.gd" id="2_qhqgy"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dqkch"]
+radius = 0.35
+height = 1.8
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_qlg0r"]
+radius = 0.35
+height = 1.8
+
+[node name="Player" type="CharacterBody3D" unique_id=945022828]
+script = ExtResource("1_g2els")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=859443373]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_dqkch")
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=476781082]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+mesh = SubResource("CapsuleMesh_qlg0r")
+
+[node name="Head" type="Node3D" parent="." unique_id=285311624]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="SpringArm3D" type="SpringArm3D" parent="Head" unique_id=1886196551]
+margin = 0.2
+
+[node name="Camera3D" type="Camera3D" parent="Head/SpringArm3D" unique_id=1373450301]
+fov = 80.0
+
+[node name="VoxelViewer" type="VoxelViewer" parent="." unique_id=1462942738]
+
+[node name="BlockInteraction" type="Node" parent="." unique_id=453827422]
+script = ExtResource("2_qhqgy")
+
+[node name="Crosshair" type="CanvasLayer" parent="." unique_id=1563530591]
+
+[node name="Center" type="CenterContainer" parent="Crosshair" unique_id=1974183336]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Plus" type="Label" parent="Crosshair/Center" unique_id=206928851]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "+"

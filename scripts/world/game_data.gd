@@ -1,0 +1,14 @@
+class_name GameData
+extends RefCounted
+## Liest die JSON-Dateien aus data/.
+
+const BLOCKS_PATH: String = "res://data/blocks.json"
+const SETTINGS_PATH: String = "res://data/settings.json"
+
+
+static func load_json(path: String) -> Dictionary:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if data is Dictionary:
+		return data
+	push_error("Datei fehlt oder ist kein gültiges JSON-Objekt: %s" % path)
+	return {}
