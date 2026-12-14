@@ -44,3 +44,22 @@ func test_player_values() -> void:
 	assert_int(int(player.get("hotbar_slots", 0))).is_between(1, 9)  # Tasten 1–9
 	assert_int(int(player.get("inventory_slots", -1))).is_greater_equal(0)
 	assert_float(float(player.get("mining_speed", 0.0))).is_greater(0.0)
+
+
+func test_buildings_reference_known_things() -> void:
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	assert_bool(buildings.has(BuildMode.BUILDING_ID)).is_true()
+	for building_id: String in buildings:
+		var data: Dictionary = buildings[building_id]
+		for item_id: String in data.get("cost", {}):
+			if not _items.has(item_id) and item_id != "food":  # shortcut: Nahrung gibt es noch nicht als Gegenstand
+				fail("Gebäude '%s' kostet '%s', das fehlt in items.json" % [building_id, item_id])
+		var foundation: String = data.get("foundation", "")
+		if not foundation.is_empty():
+			assert_bool(_blocks.has(foundation)).override_failure_message("Fundament '%s' fehlt in blocks.json" % foundation).is_true()
+		for spawn: Dictionary in data.get("spawns", []):
+			var unit: Dictionary = units.get(spawn.get("unit", ""), {})
+			assert_bool(unit.is_empty()).override_failure_message("Einheit '%s' fehlt in units.json" % spawn.get("unit", "")).is_false()
+			assert_bool(unit.get("jobs", {}).has(spawn.get("job", ""))) \
+				.override_failure_message("Aufgabe '%s' fehlt bei Einheit '%s'" % [spawn.get("job", ""), spawn.get("unit", "")]).is_true()

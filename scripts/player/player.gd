@@ -23,19 +23,27 @@ var _ground_loaded: bool = false
 @onready var _body: MeshInstance3D = $Body
 @onready var _interaction: BlockInteraction = $BlockInteraction
 @onready var _hud: Hud = $HUD
+@onready var _build_mode: BuildMode = $BuildMode
 
 var inventory: Inventory
 
 
 ## Wird von der Welt aufgerufen, sobald Blöcke und Daten geladen sind.
 func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionary, items: Dictionary,
-		player_data: Dictionary) -> void:
+		player_data: Dictionary, village: Village, buildings: Dictionary, buildings_root: Node3D) -> void:
 	inventory = Inventory.new(items, int(player_data.get("hotbar_slots", 9)), int(player_data.get("inventory_slots", 18)))
 	_interaction.reach = float(player_data.get("reach", 10.0))
 	_interaction.setup(terrain, library, blocks, items, inventory, float(player_data.get("mining_speed", 1.0)))
 	_hud.setup(inventory, items)
 	_interaction.mining_progress_changed.connect(_hud.set_mining_progress)
 	_interaction.hint.connect(_hud.show_hint)
+	_build_mode.setup(terrain, library, village, buildings, items, inventory, buildings_root)
+	_build_mode.hint.connect(_hud.show_hint)
+	_hud.show_village(village)
+
+
+func is_building() -> bool:
+	return _build_mode.active
 
 
 func _ready() -> void:
@@ -56,6 +64,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif inventory != null and (event.is_action_pressed("inventory")
 			or (event.is_action_pressed("release_mouse") and _hud.inventory_window.visible)):
 		_set_inventory_open(not _hud.inventory_window.visible)
+		get_viewport().set_input_as_handled()
+	elif captured and inventory != null and event.is_action_pressed("build"):
+		_build_mode.set_active(not _build_mode.active)
+		get_viewport().set_input_as_handled()
+	elif _build_mode.active and event.is_action_pressed("release_mouse"):
+		_build_mode.set_active(false)
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("toggle_view"):
 		_set_third_person(_spring_arm.spring_length == 0.0)
@@ -102,6 +116,7 @@ func _handle_hotbar_input(event: InputEvent) -> bool:
 ## Bei offenem Inventar ist die Maus frei; damit sind Umschauen, Abbauen und Platzieren aus.
 func _set_inventory_open(open: bool) -> void:
 	if open:
+		_build_mode.set_active(false)
 		_hud.inventory_window.open()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:

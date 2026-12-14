@@ -72,6 +72,31 @@ func remove_from_slot(index: int, amount: int = 1) -> void:
 	changed.emit()
 
 
+## Wie viele Stück dieses Gegenstands insgesamt im Inventar sind.
+func count(item_id: String) -> int:
+	var total: int = 0
+	for slot: Dictionary in _slots:
+		if not slot.is_empty() and slot["item"] == item_id:
+			total += int(slot["count"])
+	return total
+
+
+## Nimmt Gegenstände aus beliebigen Feldern (hinten zuerst, damit die Schnellleiste möglichst bleibt).
+## Gibt zurück, wie viele tatsächlich entnommen wurden.
+func remove_item(item_id: String, amount: int) -> int:
+	var removed: int = 0
+	for i: int in range(_slots.size() - 1, -1, -1):
+		var slot: Dictionary = _slots[i]
+		if removed >= amount or slot.is_empty() or slot["item"] != item_id:
+			continue
+		var taken: int = mini(int(slot["count"]), amount - removed)
+		var rest: int = int(slot["count"]) - taken
+		_slots[i] = {} if rest <= 0 else {"item": item_id, "count": rest}
+		removed += taken
+	changed.emit()
+	return removed
+
+
 func swap(a: int, b: int) -> void:
 	var temp: Dictionary = _slots[a]
 	_slots[a] = _slots[b]

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_g2els"]
 [ext_resource type="Script" path="res://scripts/player/block_interaction.gd" id="2_qhqgy"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
+[ext_resource type="Script" path="res://scripts/buildings/build_mode.gd" id="4_build"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dqkch"]
 radius = 0.35
@@ -43,5 +44,8 @@ fov = 80.0
 
 [node name="BlockInteraction" type="Node" parent="." unique_id=453827422]
 script = ExtResource("2_qhqgy")
+
+[node name="BuildMode" type="Node" parent="."]
+script = ExtResource("4_build")
 
 [node name="HUD" parent="." unique_id=1563530591 instance=ExtResource("3_hud")]

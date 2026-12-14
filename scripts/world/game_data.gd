@@ -5,6 +5,8 @@ extends RefCounted
 const BLOCKS_PATH: String = "res://data/blocks.json"
 const SETTINGS_PATH: String = "res://data/settings.json"
 const ITEMS_PATH: String = "res://data/items.json"
+const BUILDINGS_PATH: String = "res://data/buildings.json"
+const UNITS_PATH: String = "res://data/units.json"
 const PLAYER_PATH: String = "res://data/player.json"
 
 

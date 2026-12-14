@@ -66,3 +66,14 @@ func test_unknown_item_stacks_to_one() -> void:
 	var inv := _inventory()
 	assert_int(inv.add("unknown", 2)).is_equal(0)
 	assert_dict(inv.get_slot(1)).is_equal({"item": "unknown", "count": 1})
+
+
+func test_count_and_remove_item_across_slots() -> void:
+	var inv := _inventory(2, 2)
+	inv.add("dirt", 70)  # Feld 0: 64, Feld 1: 6
+	assert_int(inv.count("dirt")).is_equal(70)
+	assert_int(inv.remove_item("dirt", 10)).is_equal(10)  # hinten zuerst: Feld 1 leer, Feld 0 = 60
+	assert_dict(inv.get_slot(1)).is_empty()
+	assert_dict(inv.get_slot(0)).is_equal({"item": "dirt", "count": 60})
+	assert_int(inv.remove_item("dirt", 100)).is_equal(60)  # mehr verlangt als da
+	assert_int(inv.count("dirt")).is_equal(0)

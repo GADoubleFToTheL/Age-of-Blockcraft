@@ -70,12 +70,12 @@ static func get_drop(block_data: Dictionary) -> Dictionary:
 func _process(delta: float) -> void:
 	if _terrain_tool == null:
 		return
-	var hit: VoxelRaycastResult = _pointed_voxel()
+	var hit: VoxelRaycastResult = pointed_voxel() if not _player.is_building() else null
 	_cursor.visible = hit != null
 	if hit != null:
 		_cursor.position = Vector3(hit.position)
 
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or _player.is_building():
 		_mine_locked = true
 	elif not Input.is_action_pressed("mine"):
 		_mine_locked = false
@@ -106,7 +106,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _terrain_tool == null or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+	if _terrain_tool == null or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or _player.is_building():
 		return
 	if event.is_action_pressed("place"):
 		_place_selected()
@@ -121,7 +121,7 @@ func _place_selected() -> void:
 	if block_id < 0:
 		hint.emit("Das lässt sich nicht platzieren")
 		return
-	var hit: VoxelRaycastResult = _pointed_voxel()
+	var hit: VoxelRaycastResult = pointed_voxel()
 	if hit == null or block_overlaps_body(hit.previous_position, _player.get_body_aabb()):
 		return
 	_terrain_tool.set_voxel(hit.previous_position, block_id)
@@ -140,9 +140,11 @@ func _set_progress(value: float) -> void:
 
 
 ## Strahl von der Kamera aus, damit er in 1st und 3rd Person genau durchs Fadenkreuz geht.
-func _pointed_voxel() -> VoxelRaycastResult:
+## Reichweite ab dem Kopf; ohne Angabe die normale Reichweite der Figur.
+func pointed_voxel(distance: float = -1.0) -> VoxelRaycastResult:
 	var camera_distance: float = _camera.global_position.distance_to(_head.global_position)
-	return _terrain_tool.raycast(_camera.global_position, -_camera.global_basis.z, reach + camera_distance)
+	return _terrain_tool.raycast(_camera.global_position, -_camera.global_basis.z,
+		(reach if distance < 0.0 else distance) + camera_distance)
 
 
 ## Drahtwürfel als Markierung für den anvisierten Block.

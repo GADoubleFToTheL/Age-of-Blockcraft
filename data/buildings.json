@@ -2,9 +2,37 @@
 	"hut": {
 		"name": "Hütte",
 		"age": 1,
-		"cost": { "wood": 30 },
+		"cost": {
+			"wood": 30
+		},
 		"health": 200.0,
 		"population": 5,
 		"build_time": 20.0
+	},
+	"storehouse": {
+		"name": "Lager",
+		"age": 1,
+		"cost": {
+			"wood": 20
+		},
+		"health": 300.0,
+		"size": [
+			3,
+			2,
+			3
+		],
+		"color": "#a07850",
+		"foundation": "dirt",
+		"dropoff": true,
+		"spawns": [
+			{
+				"unit": "gatherer",
+				"job": "wood"
+			},
+			{
+				"unit": "gatherer",
+				"job": "stone"
+			}
+		]
 	}
 }

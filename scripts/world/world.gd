@@ -35,7 +35,12 @@ func _ready() -> void:
 	_environment.ssao_enabled = bool(effects.get("ssao", false))
 	_environment.glow_enabled = bool(effects.get("glow", false))
 
-	_player.setup(_terrain, library, blocks, GameData.load_json(GameData.ITEMS_PATH), GameData.load_json(GameData.PLAYER_PATH))
+	var village := Village.new(int(settings.get("unit_limit", 200)))
+	var buildings_root := Node3D.new()
+	buildings_root.name = "Buildings"
+	add_child(buildings_root)
+	_player.setup(_terrain, library, blocks, GameData.load_json(GameData.ITEMS_PATH), GameData.load_json(GameData.PLAYER_PATH),
+		village, GameData.load_json(GameData.BUILDINGS_PATH), buildings_root)
 
 
 ## ID eines Blocks aus blocks.json; meldet einen Fehler, wenn der Block dort fehlt.
