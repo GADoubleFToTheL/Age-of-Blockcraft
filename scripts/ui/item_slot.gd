@@ -1,0 +1,52 @@
+class_name ItemSlot
+extends PanelContainer
+## Ein Feld der Schnellleiste bzw. des Inventars: Farbfeld des Gegenstands, Anzahl, Name als Tooltip.
+
+const SLOT_SIZE: Vector2 = Vector2(48, 48)
+const BORDER_NORMAL: Color = Color(0.3, 0.3, 0.3)
+const BORDER_SELECTED: Color = Color.WHITE
+
+var _swatch: ColorRect
+var _count: Label
+var _style: StyleBoxFlat
+
+
+func _init() -> void:
+	custom_minimum_size = SLOT_SIZE
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_style = StyleBoxFlat.new()
+	_style.bg_color = Color(0, 0, 0, 0.5)
+	_style.border_color = BORDER_NORMAL
+	_style.set_border_width_all(2)
+	add_theme_stylebox_override("panel", _style)
+
+	_swatch = ColorRect.new()
+	_swatch.custom_minimum_size = Vector2(28, 28)
+	_swatch.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_swatch)
+
+	_count = Label.new()
+	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_count.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_count.add_theme_constant_override("outline_size", 4)
+	_count.add_theme_color_override("font_outline_color", Color.BLACK)
+	_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_count)
+
+
+func show_slot(slot: Dictionary, items: Dictionary) -> void:
+	_swatch.visible = not slot.is_empty()
+	if slot.is_empty():
+		_count.text = ""
+		tooltip_text = ""
+		return
+	var data: Dictionary = items.get(slot["item"], {})
+	_swatch.color = Color.html(String(data.get("color", "#ff00ff")))
+	_count.text = str(slot["count"]) if int(slot["count"]) > 1 else ""
+	tooltip_text = String(data.get("name", slot["item"]))
+
+
+func set_highlighted(highlighted: bool) -> void:
+	_style.border_color = BORDER_SELECTED if highlighted else BORDER_NORMAL

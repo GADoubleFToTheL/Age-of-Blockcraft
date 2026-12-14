@@ -21,6 +21,21 @@ var _ground_loaded: bool = false
 @onready var _shoulder_arm: SpringArm3D = $Head/ShoulderArm
 @onready var _spring_arm: SpringArm3D = $Head/ShoulderArm/SpringArm3D
 @onready var _body: MeshInstance3D = $Body
+@onready var _interaction: BlockInteraction = $BlockInteraction
+@onready var _hud: Hud = $HUD
+
+var inventory: Inventory
+
+
+## Wird von der Welt aufgerufen, sobald Blöcke und Daten geladen sind.
+func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionary, items: Dictionary,
+		player_data: Dictionary) -> void:
+	inventory = Inventory.new(items, int(player_data.get("hotbar_slots", 9)), int(player_data.get("inventory_slots", 18)))
+	_interaction.reach = float(player_data.get("reach", 10.0))
+	_interaction.setup(terrain, library, blocks, items, inventory, float(player_data.get("mining_speed", 1.0)))
+	_hud.setup(inventory, items)
+	_interaction.mining_progress_changed.connect(_hud.set_mining_progress)
+	_interaction.hint.connect(_hud.show_hint)
 
 
 func _ready() -> void:
@@ -36,6 +51,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		var motion: Vector2 = (event as InputEventMouseMotion).relative * mouse_sensitivity
 		rotate_y(deg_to_rad(-motion.x))
 		_head.rotation.x = clampf(_head.rotation.x - deg_to_rad(motion.y), deg_to_rad(-89.0), deg_to_rad(89.0))
+	elif captured and inventory != null and _handle_hotbar_input(event):
+		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("toggle_view"):
 		_set_third_person(_spring_arm.spring_length == 0.0)
 	elif event.is_action_pressed("release_mouse"):
@@ -61,6 +78,21 @@ func _physics_process(delta: float) -> void:
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	move_and_slide()
+
+
+## Schnellleiste: Mausrad und Tasten 1–9. Gibt true zurück, wenn die Eingabe dazu gehörte.
+func _handle_hotbar_input(event: InputEvent) -> bool:
+	if event.is_action_pressed("hotbar_next"):
+		inventory.select(inventory.selected + 1)
+		return true
+	if event.is_action_pressed("hotbar_prev"):
+		inventory.select(inventory.selected - 1)
+		return true
+	for i: int in inventory.hotbar_size:
+		if event.is_action_pressed("hotbar_%d" % (i + 1)):
+			inventory.select(i)
+			return true
+	return false
 
 
 ## Der Platz, den die Figur einnimmt (für „kein Block in der Figur").

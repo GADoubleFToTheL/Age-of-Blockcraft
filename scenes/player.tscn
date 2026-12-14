@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_g2els"]
 [ext_resource type="Script" path="res://scripts/player/block_interaction.gd" id="2_qhqgy"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dqkch"]
 radius = 0.35
@@ -43,15 +44,4 @@ fov = 80.0
 [node name="BlockInteraction" type="Node" parent="." unique_id=453827422]
 script = ExtResource("2_qhqgy")
 
-[node name="Crosshair" type="CanvasLayer" parent="." unique_id=1563530591]
-
-[node name="Center" type="CenterContainer" parent="Crosshair" unique_id=1974183336]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-mouse_filter = 2
-
-[node name="Plus" type="Label" parent="Crosshair/Center" unique_id=206928851]
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "+"
+[node name="HUD" parent="." unique_id=1563530591 instance=ExtResource("3_hud")]

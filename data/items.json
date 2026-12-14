@@ -1,0 +1,26 @@
+{
+	"dirt": {
+		"name": "Erde",
+		"stack_size": 64,
+		"color": "#7a5230",
+		"places_block": "dirt"
+	},
+	"stone": {
+		"name": "Stein",
+		"stack_size": 64,
+		"color": "#808080",
+		"places_block": "stone"
+	},
+	"leather_pouch": {
+		"name": "Lederbeutel",
+		"stack_size": 1,
+		"color": "#8b5a2b",
+		"extra_slots": 9
+	},
+	"backpack": {
+		"name": "Rucksack",
+		"stack_size": 1,
+		"color": "#6b4423",
+		"extra_slots": 18
+	}
+}

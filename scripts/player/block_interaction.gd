@@ -1,12 +1,22 @@
 class_name BlockInteraction
 extends Node
-## Abbauen (Linksklick) und Platzieren (Rechtsklick) per Zielstrahl durch das Fadenkreuz.
+## Abbauen (Maustaste halten, Dauer nach Härte) und Platzieren (Rechtsklick, Block aus der Schnellleiste)
+## per Zielstrahl durch das Fadenkreuz.
 ## Angepasst aus Zylann/voxelgame (MIT), siehe CREDITS.md.
 
-const REACH: float = 10.0  ## Reichweite ab dem Kopf der Figur
+signal mining_progress_changed(progress: float)  ## 0.0 … 1.0
+signal hint(text: String)
+
+var reach: float = 10.0  ## Reichweite ab dem Kopf der Figur
 
 var _terrain_tool: VoxelTool
-var _place_block_id: int = 0
+var _library: VoxelBlockyLibrary
+var _blocks: Dictionary
+var _items: Dictionary
+var _inventory: Inventory
+var _mining_speed: float = 1.0
+var _mining_target: Vector3i
+var _mining_progress: float = 0.0
 var _cursor: MeshInstance3D
 
 @onready var _player: Player = get_parent()
@@ -14,10 +24,15 @@ var _cursor: MeshInstance3D
 @onready var _camera: Camera3D = get_parent().get_node("Head/ShoulderArm/SpringArm3D/Camera3D")
 
 
-func setup(terrain: VoxelTerrain, place_block_id: int) -> void:
+func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionary, items: Dictionary,
+		inventory: Inventory, mining_speed: float) -> void:
 	_terrain_tool = terrain.get_voxel_tool()
 	_terrain_tool.channel = VoxelBuffer.CHANNEL_TYPE
-	_place_block_id = place_block_id
+	_library = library
+	_blocks = blocks
+	_items = items
+	_inventory = inventory
+	_mining_speed = mining_speed
 	_cursor = MeshInstance3D.new()
 	_cursor.mesh = _create_wirecube_mesh()
 	_cursor.visible = false
@@ -29,7 +44,22 @@ static func block_overlaps_body(block_position: Vector3i, body: AABB) -> bool:
 	return AABB(Vector3(block_position), Vector3.ONE).intersects(body)
 
 
-func _process(_delta: float) -> void:
+## Abbaudauer in Sekunden: Härte ÷ Abbau-Tempo. Härte 0 = sofort.
+static func mining_time(hardness: float, mining_speed: float) -> float:
+	if hardness <= 0.0:
+		return 0.0
+	return hardness / maxf(mining_speed, 0.001)
+
+
+## Was ein Block beim Abbauen fallen lässt: {} oder {"item": ..., "amount": ...}.
+static func get_drop(block_data: Dictionary) -> Dictionary:
+	var drop: Variant = block_data.get("drop")
+	if drop is Dictionary and not String(drop.get("item", "")).is_empty() and int(drop.get("amount", 0)) > 0:
+		return {"item": String(drop["item"]), "amount": int(drop["amount"])}
+	return {}
+
+
+func _process(delta: float) -> void:
 	if _terrain_tool == null:
 		return
 	var hit: VoxelRaycastResult = _pointed_voxel()
@@ -37,24 +67,69 @@ func _process(_delta: float) -> void:
 	if hit != null:
 		_cursor.position = Vector3(hit.position)
 
+	if hit == null or not Input.is_action_pressed("mine") or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		_set_progress(0.0)
+		return
+	if hit.position != _mining_target:
+		_mining_target = hit.position
+		_set_progress(0.0)
+	_mine_step(hit.position, delta)
+
+
+func _mine_step(position: Vector3i, delta: float) -> void:
+	var block: Dictionary = _blocks.get(_block_name_at(position), {})
+	var drop: Dictionary = get_drop(block)
+	if not drop.is_empty() and _inventory.free_space_for(drop["item"]) < drop["amount"]:
+		hint.emit("Inventar voll")
+		_set_progress(0.0)
+		return
+	var duration: float = mining_time(float(block.get("hardness", 0.0)), _mining_speed)
+	_set_progress(1.0 if duration <= 0.0 else _mining_progress + delta / duration)
+	if _mining_progress >= 1.0:
+		_terrain_tool.set_voxel(position, BlockLibrary.AIR_ID)
+		if not drop.is_empty():
+			_inventory.add(drop["item"], drop["amount"])
+		_set_progress(0.0)
+
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _terrain_tool == null or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
 		return
-	if event.is_action_pressed("mine"):
-		var hit: VoxelRaycastResult = _pointed_voxel()
-		if hit != null:
-			_terrain_tool.set_voxel(hit.position, BlockLibrary.AIR_ID)
-	elif event.is_action_pressed("place"):
-		var hit: VoxelRaycastResult = _pointed_voxel()
-		if hit != null and not block_overlaps_body(hit.previous_position, _player.get_body_aabb()):
-			_terrain_tool.set_voxel(hit.previous_position, _place_block_id)
+	if event.is_action_pressed("place"):
+		_place_selected()
+
+
+func _place_selected() -> void:
+	var slot: Dictionary = _inventory.get_selected()
+	if slot.is_empty():
+		return
+	var block_name: String = _items.get(slot["item"], {}).get("places_block", "")
+	var block_id: int = _library.get_model_index_from_resource_name(block_name) if not block_name.is_empty() else -1
+	if block_id < 0:
+		hint.emit("Das lässt sich nicht platzieren")
+		return
+	var hit: VoxelRaycastResult = _pointed_voxel()
+	if hit == null or block_overlaps_body(hit.previous_position, _player.get_body_aabb()):
+		return
+	_terrain_tool.set_voxel(hit.previous_position, block_id)
+	_inventory.remove_from_slot(_inventory.selected)
+
+
+func _block_name_at(position: Vector3i) -> String:
+	var id: int = _terrain_tool.get_voxel(position)
+	return _library.models[id].resource_name if id > 0 and id < _library.models.size() else ""
+
+
+func _set_progress(value: float) -> void:
+	if value != _mining_progress:
+		_mining_progress = value
+		mining_progress_changed.emit(minf(value, 1.0))
 
 
 ## Strahl von der Kamera aus, damit er in 1st und 3rd Person genau durchs Fadenkreuz geht.
 func _pointed_voxel() -> VoxelRaycastResult:
 	var camera_distance: float = _camera.global_position.distance_to(_head.global_position)
-	return _terrain_tool.raycast(_camera.global_position, -_camera.global_basis.z, REACH + camera_distance)
+	return _terrain_tool.raycast(_camera.global_position, -_camera.global_basis.z, reach + camera_distance)
 
 
 ## Drahtwürfel als Markierung für den anvisierten Block.

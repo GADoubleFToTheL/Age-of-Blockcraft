@@ -17,3 +17,6 @@ export_credentials.cfg
 *.translation
 .DS_Store
 Thumbs.db
+
+# Test-Berichte von gdUnit4
+/reports/

@@ -1,17 +1,16 @@
 extends Node3D
 ## Baut beim Start Block-Bibliothek und Gelände aus den Daten und wendet die Grafik-Einstellungen an.
 
-const PLACE_BLOCK: String = "dirt"  # shortcut: fester Block zum Platzieren, Auswahl kommt mit dem Inventar (Etappe 3)
-
 @onready var _terrain: VoxelTerrain = $VoxelTerrain
 @onready var _sun: DirectionalLight3D = $Sun
 @onready var _environment: Environment = $WorldEnvironment.environment
 @onready var _viewer: VoxelViewer = $Player/VoxelViewer
-@onready var _interaction: BlockInteraction = $Player/BlockInteraction
+@onready var _player: Player = $Player
 
 
 func _ready() -> void:
-	var library: VoxelBlockyLibrary = BlockLibrary.build(GameData.load_json(GameData.BLOCKS_PATH))
+	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
 	var mesher := VoxelMesherBlocky.new()
 	mesher.library = library
 
@@ -32,7 +31,7 @@ func _ready() -> void:
 	_environment.ssao_enabled = bool(effects.get("ssao", false))
 	_environment.glow_enabled = bool(effects.get("glow", false))
 
-	_interaction.setup(_terrain, _block_id(library, PLACE_BLOCK))
+	_player.setup(_terrain, library, blocks, GameData.load_json(GameData.ITEMS_PATH), GameData.load_json(GameData.PLAYER_PATH))
 
 
 ## ID eines Blocks aus blocks.json; meldet einen Fehler, wenn der Block dort fehlt.

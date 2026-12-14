@@ -27,6 +27,8 @@ Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
 - `data/units.json`, `data/buildings.json`
 - `data/enchantments.json` – Verzauberungen (für welche Gegenstände, Stufen, Effekte, Kosten)
 - `data/settings.json` – Grafik-Einstellungen (Sichtweite, Einheitenlimit, Effekte)
+- `data/items.json` – Gegenstände (Name, Stapelgröße, Farbe, welcher Block gesetzt wird, Rucksack-Felder)
+- `data/player.json` – Grundwerte der Figur (Felder in Schnellleiste/Inventar, Abbau-Tempo, Reichweite)
 
 Neue Inhalte (Block, Forschung, Zeitalter, Verzauberung) = **nur Daten ergänzen**.
 Wenn dafür Code geändert werden muss, sag mir vorher warum.

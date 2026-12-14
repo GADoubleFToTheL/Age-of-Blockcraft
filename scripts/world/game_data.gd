@@ -4,6 +4,8 @@ extends RefCounted
 
 const BLOCKS_PATH: String = "res://data/blocks.json"
 const SETTINGS_PATH: String = "res://data/settings.json"
+const ITEMS_PATH: String = "res://data/items.json"
+const PLAYER_PATH: String = "res://data/player.json"
 
 
 static func load_json(path: String) -> Dictionary:

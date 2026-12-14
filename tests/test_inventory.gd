@@ -1,0 +1,68 @@
+extends GdUnitTestSuite
+## Inventar: Stapeln, Überlauf, Entnehmen, Tauschen, Auswahl.
+
+const ITEMS: Dictionary = {
+	"dirt": {"stack_size": 64},
+	"tool": {"stack_size": 1},
+}
+
+
+func _inventory(hotbar: int = 2, extra: int = 1) -> Inventory:
+	return Inventory.new(ITEMS, hotbar, extra)
+
+
+func test_stacks_up_to_stack_size_then_uses_next_slot() -> void:
+	var inv := _inventory()
+	assert_int(inv.add("dirt", 70)).is_equal(0)
+	assert_dict(inv.get_slot(0)).is_equal({"item": "dirt", "count": 64})
+	assert_dict(inv.get_slot(1)).is_equal({"item": "dirt", "count": 6})
+	inv.add("dirt", 3)
+	assert_dict(inv.get_slot(1)).is_equal({"item": "dirt", "count": 9})  # füllt erst den angefangenen Stapel
+
+
+func test_returns_rest_when_full() -> void:
+	var inv := _inventory()
+	assert_int(inv.add("tool", 5)).is_equal(2)  # 3 Felder, Stapelgröße 1
+	assert_int(inv.free_space_for("tool")).is_equal(0)
+	assert_int(inv.free_space_for("dirt")).is_equal(0)
+
+
+func test_free_space_counts_partial_stacks() -> void:
+	var inv := _inventory()
+	inv.add("dirt", 60)
+	assert_int(inv.free_space_for("dirt")).is_equal(4 + 64 + 64)
+
+
+func test_remove_from_slot_empties_at_zero() -> void:
+	var inv := _inventory()
+	inv.add("dirt", 2)
+	inv.remove_from_slot(0)
+	assert_dict(inv.get_slot(0)).is_equal({"item": "dirt", "count": 1})
+	inv.remove_from_slot(0)
+	assert_dict(inv.get_slot(0)).is_empty()
+	inv.remove_from_slot(0)  # leeres Feld: nichts passiert
+	assert_dict(inv.get_slot(0)).is_empty()
+
+
+func test_swap() -> void:
+	var inv := _inventory()
+	inv.add("dirt", 1)
+	inv.swap(0, 2)
+	assert_dict(inv.get_slot(0)).is_empty()
+	assert_dict(inv.get_slot(2)).is_equal({"item": "dirt", "count": 1})
+
+
+func test_select_wraps_around_hotbar() -> void:
+	var inv := _inventory(9, 18)
+	inv.select(-1)
+	assert_int(inv.selected).is_equal(8)
+	inv.select(9)
+	assert_int(inv.selected).is_equal(0)
+	inv.select(3)
+	assert_int(inv.selected).is_equal(3)
+
+
+func test_unknown_item_stacks_to_one() -> void:
+	var inv := _inventory()
+	assert_int(inv.add("unknown", 2)).is_equal(0)
+	assert_dict(inv.get_slot(1)).is_equal({"item": "unknown", "count": 1})
