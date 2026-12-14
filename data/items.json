@@ -14,7 +14,7 @@
 	"wood": {
 		"name": "Holz",
 		"stack_size": 64,
-		"color": "#6b4a2b",
+		"color": "#d1a26a",
 		"places_block": "log"
 	},
 	"clay": {
