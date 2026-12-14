@@ -51,3 +51,36 @@ func test_find_tree_none_in_range() -> void:
 	var g := WorldGenerator.new()
 	var no_logs: Callable = func(_pos: Vector3i) -> bool: return false
 	assert_that(Villager.find_tree(g, Vector3.ZERO, 48, no_logs, {})).is_null()
+
+
+func test_quarry_steps_go_one_further_and_one_deeper() -> void:
+	var origin := Vector3i(10, 5, 0)
+	var direction := Vector3i(1, 0, 0)
+	assert_array(Villager.quarry_step_blocks(origin, direction, 1)).is_equal(
+		[Vector3i(11, 6, 0), Vector3i(11, 5, 0), Vector3i(11, 4, 0)])
+	var seen: Dictionary = {}
+	for step: int in range(1, Villager.QUARRY_MAX_STEPS + 1):
+		var cells: Array[Vector3i] = Villager.quarry_step_blocks(origin, direction, step)
+		assert_int(cells.size()).is_equal(3)
+		assert_int(cells[2].y).is_equal(origin.y - step)  # Boden der Stufe
+		assert_int(cells[0].x).is_equal(origin.x + step)
+		for cell: Vector3i in cells:
+			assert_bool(seen.has(cell)).override_failure_message("Block %s doppelt" % cell).is_false()
+			seen[cell] = true
+
+
+func test_quarry_steps_leave_room_to_walk_up() -> void:
+	# Auf Stufe k stehend: vorne (Stufe k-1) Fußblock fest, darüber 2 frei, über dem Kopf frei -> springen.
+	var origin := Vector3i(0, 0, 0)
+	var direction := Vector3i(0, 0, 1)
+	var cleared: Dictionary = {}
+	for step: int in range(1, 6):
+		for cell: Vector3i in Villager.quarry_step_blocks(origin, direction, step):
+			cleared[cell] = true
+	var is_solid: Callable = func(cell: Vector3i) -> bool: return not cleared.has(cell) and cell.y < origin.y
+	for k: int in range(2, 6):
+		var feet := Vector3i(0, origin.y - k, k)
+		var front: Vector3i = feet - direction  # Richtung Lager = Treppe hoch
+		var action: Villager.Step = Villager.step_action(is_solid.call(front), is_solid.call(front + Vector3i.UP),
+			is_solid.call(front + Vector3i.UP * 2), is_solid.call(feet + Vector3i.UP * 2))
+		assert_int(action).override_failure_message("Stufe %d: %s" % [k, Villager.Step.keys()[action]]).is_equal(Villager.Step.JUMP)

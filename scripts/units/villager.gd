@@ -1,6 +1,7 @@
 class_name Villager
 extends CharacterBody3D
 ## Dorfbewohner: sucht sich Arbeit, läuft hin, baut ab, bringt alles zum Lager, fängt von vorn an.
+## Aufgaben (method in units.json): "trees" = Bäume fällen, "quarry" = Treppe in den Boden graben (Stein).
 ## Keine echte Wegsuche: läuft gerade aufs Ziel zu, springt über 1 Block hohe Stufen, baut alles andere im Weg ab.
 
 enum State { FIND, WALK, MINE, RETURN, WAIT }
@@ -11,6 +12,9 @@ const STUCK_SECONDS: float = 3.0
 const TREE_SEARCH_RADIUS: int = 48
 const WAIT_SECONDS: float = 2.0
 const ARRIVE_DISTANCE: float = 1.2  ## so nah (waagrecht) muss er an Baum oder Lager heran
+const QUARRY_DIRECTIONS: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(-1, 0, 0), Vector3i(0, 0, -1)]
+const QUARRY_DISTANCE: int = 6  ## so weit vom Lager beginnt die Treppe
+const QUARRY_MAX_STEPS: int = 10  ## danach eine neue Treppe
 
 var job: String = ""
 var carried: Dictionary = {}  ## Gegenstand -> Anzahl
@@ -34,7 +38,11 @@ var _resume: State = State.WALK  ## wohin es nach dem Abbauen eines Hindernisses
 var _wait_left: float = 0.0
 var _stuck_time: float = 0.0
 var _best_distance: float = INF
-var _ignored: Dictionary = {}  ## Ziele, bei denen er nicht weiterkam
+var _ignored: Dictionary = {}  ## Bäume, bei denen er nicht weiterkam
+var _quarry_origin: Vector3i  ## erster freier Block über dem Boden am Treppenanfang
+var _quarry_direction: Vector3i
+var _quarry_step: int = 0  ## 0 = noch keine Treppe angelegt
+var _quarry_count: int = 0
 
 
 func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, village: Village) -> void:
@@ -70,6 +78,15 @@ static func step_action(front_feet: bool, front_head: bool, front_above: bool, c
 	if ceiling:
 		return Step.MINE_CEILING  # kein Platz zum Springen
 	return Step.JUMP
+
+
+## Blöcke, die für Treppenstufe step (ab 1) frei werden: eine Spalte weiter, eine Lage tiefer, 3 Blöcke hoch.
+## Reihenfolge von oben nach unten, so wie man sich hinunterarbeitet.
+static func quarry_step_blocks(origin: Vector3i, direction: Vector3i, step: int) -> Array[Vector3i]:
+	var column: Vector3i = origin + direction * step
+	var floor_y: int = origin.y - step
+	return [Vector3i(column.x, floor_y + 2, column.z), Vector3i(column.x, floor_y + 1, column.z),
+		Vector3i(column.x, floor_y, column.z)]
 
 
 ## Nächster Baum um center, dessen Stamm noch steht: unterster Stammblock, oder null.
@@ -128,13 +145,51 @@ func _find_work() -> void:
 		var home: Vector3 = _home_position()
 		target = find_tree(_world.generator, home, TREE_SEARCH_RADIUS,
 			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log", _ignored)
+		if target != null:
+			_goal = Vector3(target) + Vector3(0.5, 0.0, 0.5)
+	elif _method == "quarry":
+		target = _next_quarry_block()
+		if target != null:  # hinstellen auf die Stufe davor
+			_goal = Vector3(_quarry_origin + _quarry_direction * (_quarry_step - 1)) + Vector3(0.5, 0.0, 0.5)
 	if target == null:
 		_state = State.WAIT
 		_wait_left = WAIT_SECONDS
 		return
 	_target = target
-	_goal = Vector3(_target) + Vector3(0.5, 0.0, 0.5)
 	_start_walk(State.WALK)
+
+
+## Nächster feste Block der Treppe; legt bei Bedarf eine neue Treppe an. null, wenn keine Treppe möglich ist.
+func _next_quarry_block() -> Variant:
+	for i: int in (QUARRY_MAX_STEPS + 1) * 2:
+		if _quarry_step == 0 or _quarry_step > QUARRY_MAX_STEPS:
+			if not _start_quarry():
+				return null
+		for cell: Vector3i in quarry_step_blocks(_quarry_origin, _quarry_direction, _quarry_step):
+			if _world.is_solid(cell):
+				return cell
+		_quarry_step += 1  # Stufe schon frei (z. B. alte Treppe): weiter
+	return null
+
+
+## Neue Treppe: abwechselnd in alle vier Richtungen vom Lager weg, jede Runde etwas weiter und versetzt.
+func _start_quarry() -> bool:
+	var dropoff: Building = _nearest_dropoff()
+	if dropoff == null:
+		return false
+	var direction: Vector3i = QUARRY_DIRECTIONS[_quarry_count % QUARRY_DIRECTIONS.size()]
+	var round_number: int = floori(_quarry_count / float(QUARRY_DIRECTIONS.size()))
+	_quarry_count += 1
+	var side := Vector3i(-direction.z, 0, direction.x)
+	var center := Vector3i(dropoff.get_aabb().get_center().floor())
+	var start: Vector3i = center + direction * (QUARRY_DISTANCE + round_number * 2) + side * (round_number * 3)
+	var y: int = _world.ground_y(start.x, start.z, center.y + 10, 40)
+	if y < -999 or not _world.is_loaded(Vector3i(start.x, y, start.z), 3):
+		return false
+	_quarry_origin = Vector3i(start.x, y, start.z)
+	_quarry_direction = direction
+	_quarry_step = 1
+	return true
 
 
 func _start_return() -> void:
@@ -182,7 +237,10 @@ func _walk(delta: float) -> void:
 
 func _give_up() -> void:
 	if _state == State.WALK:
-		_ignored[_tree_base_of(_target)] = true  # diesen Baum nicht mehr versuchen
+		if _method == "trees":
+			_ignored[_tree_base_of(_target)] = true  # diesen Baum nicht mehr versuchen
+		else:
+			_quarry_step = 0  # neue Treppe anfangen
 		_state = State.FIND
 	else:
 		_state = State.WAIT  # auf dem Rückweg: kurz warten, dann neuer Anlauf zum Lager
@@ -238,7 +296,10 @@ func _mine(delta: float) -> void:
 
 func _after_mining() -> void:
 	if _mine_cell != _target:
-		_start_walk(_resume)  # Hindernis weg: weiterlaufen
+		if _resume == State.WALK and carried_total() >= _capacity:
+			_start_return()  # das Hindernis hat ihn voll gemacht
+		else:
+			_start_walk(_resume)  # Hindernis weg: weiterlaufen
 		return
 	if carried_total() >= _capacity:
 		_start_return()
