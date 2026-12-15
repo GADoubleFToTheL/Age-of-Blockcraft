@@ -72,3 +72,28 @@ func test_long_lines_go_around_boxes() -> void:
 			assert_bool(middle_box.has_point(p) or Rect2(Vector2(step.x * 2, 0), ResearchTree.NODE_SIZE).has_point(p)) \
 				.override_failure_message("Linie läuft bei %s durch ein Kästchen" % p).is_false()
 	assert_that(points[points.size() - 1]).is_equal(Vector2(step.x * 3, ResearchTree.NODE_SIZE.y / 2.0))
+
+
+## Änderungen (z. B. ein Dorfbewohner liefert ab) dürfen die Kästchen nicht neu bauen, sonst geht ein Klick verloren.
+func test_refresh_updates_buttons_in_place() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var research := Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	var village := Village.new(5)
+	village.research = research
+	var inventory := Inventory.new(items, 9, 18)
+	var tree: ResearchTree = auto_free(ResearchTree.new())
+	add_child(tree)
+	tree.setup(village, inventory, items)
+	tree.open()
+	var button: Button = tree._buttons["stone_tools"]
+	assert_bool(button.disabled).is_true()  # noch keine Punkte
+	research.points = 50.0
+	village.stock = {"wood": 20, "stone": 10}
+	tree._refresh()
+	assert_object(tree._buttons["stone_tools"]).is_same(button)
+	assert_bool(button.disabled).is_false()
+	assert_bool(research.research("stone_tools", village, inventory)).is_true()
+	tree._refresh()
+	assert_object(tree._buttons["stone_tools"]).is_same(button)
+	assert_that(button.modulate).is_equal(ResearchTree.COLOR_DONE)
+	assert_bool(button.disabled).is_true()

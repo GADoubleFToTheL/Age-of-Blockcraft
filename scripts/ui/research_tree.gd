@@ -23,6 +23,8 @@ var _advance_label: Label
 var _canvas: Control  ## Fläche mit den Kästchen; zeichnet die Linien
 var _info: Label
 var _positions: Dictionary = {}  ## id -> Position des Kästchens auf der Fläche
+var _buttons: Dictionary = {}  ## id -> Kästchen
+var _infos: Dictionary = {}  ## id -> Text für die Info-Zeile (Beschreibung und Grund einer Sperre)
 var _refresh_queued: bool = false
 
 
@@ -158,8 +160,16 @@ func _refresh() -> void:
 		_advance_button.text = "Aufsteigen: %s (%s)" % [String(next.get("name", "?")), cost]
 		_advance_button.disabled = not problem.is_empty()
 	_advance_label.text = "%s – %s" % [_research.age_name(_research.age), problem if not problem.is_empty() else "bereit zum Aufstieg"]
-	for child: Node in _canvas.get_children():
-		child.queue_free()
+	if _buttons.is_empty():
+		_build_nodes()
+	for id: String in _buttons:
+		_update_node(id)
+	_canvas.queue_redraw()
+
+
+## Kästchen und Überschriften nur einmal anlegen: Ein Neubau mitten im Klick (z. B. weil gerade ein Dorfbewohner
+## abliefert) würde den Klick verschlucken. Danach ändert _update_node nur Farbe, Sperre und Info-Text.
+func _build_nodes() -> void:
 	var techs: Dictionary = _research.get_techs()
 	var cells: Dictionary = layout(techs)
 	var size_cells := Vector2i.ZERO
@@ -174,24 +184,31 @@ func _refresh() -> void:
 		header.text = _research.age_name(age)
 		header.position = Vector2(int(first_column[age]) * (NODE_SIZE.x + GAP.x), 0)
 		_canvas.add_child(header)
-	_positions.clear()
 	for id: String in cells:
 		var cell: Vector2i = cells[id]
-		var position_on_canvas := Vector2(cell.x * (NODE_SIZE.x + GAP.x), HEADER_HEIGHT + cell.y * (NODE_SIZE.y + GAP.y))
-		_positions[id] = position_on_canvas
-		_canvas.add_child(_make_node(id, techs[id], position_on_canvas))
+		var at := Vector2(cell.x * (NODE_SIZE.x + GAP.x), HEADER_HEIGHT + cell.y * (NODE_SIZE.y + GAP.y))
+		_positions[id] = at
+		var button := Button.new()
+		button.text = node_text(techs[id], _items)
+		button.position = at
+		button.size = NODE_SIZE
+		button.focus_mode = Control.FOCUS_NONE
+		button.mouse_entered.connect(func() -> void: _info.text = _infos.get(id, HELP))
+		button.mouse_exited.connect(func() -> void: _info.text = HELP)
+		button.pressed.connect(func() -> void: _research.research(id, _village, _inventory))
+		_buttons[id] = button
+		_canvas.add_child(button)
 	_canvas.custom_minimum_size = Vector2(size_cells.x * (NODE_SIZE.x + GAP.x) - GAP.x,
 		HEADER_HEIGHT + size_cells.y * (NODE_SIZE.y + GAP.y) - GAP.y)
-	_canvas.queue_redraw()
 
 
-func _make_node(id: String, tech: Dictionary, at: Vector2) -> Button:
-	var button := Button.new()
-	button.text = node_text(tech, _items)
-	button.position = at
-	button.size = NODE_SIZE
-	button.focus_mode = Control.FOCUS_NONE
+## Farbe: erforscht grün, gesperrt grau, möglich hell. Der Info-Text nennt den Grund einer Sperre.
+func _update_node(id: String) -> void:
+	var button: Button = _buttons[id]
+	var tech: Dictionary = _research.get_techs()[id]
 	var problem: String = _research.research_problem(id, _village, _inventory)
+	button.modulate = Color.WHITE
+	button.remove_theme_color_override("font_disabled_color")
 	if _research.researched.has(id):
 		button.modulate = COLOR_DONE
 		button.add_theme_color_override("font_disabled_color", Color.WHITE)  # gut lesbar grün statt dunkelgrau
@@ -202,10 +219,9 @@ func _make_node(id: String, tech: Dictionary, at: Vector2) -> Button:
 	var info: String = "%s: %s" % [String(tech.get("name", id)), String(tech.get("description", ""))]
 	if not problem.is_empty():
 		info += " (" + problem + ")"
-	button.mouse_entered.connect(func() -> void: _info.text = info)
-	button.mouse_exited.connect(func() -> void: _info.text = HELP)
-	button.pressed.connect(func() -> void: _research.research(id, _village, _inventory))
-	return button
+	_infos[id] = info
+	if button.is_hovered():
+		_info.text = info
 
 
 func _draw_lines() -> void:
