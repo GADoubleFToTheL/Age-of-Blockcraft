@@ -92,7 +92,7 @@ func _process(delta: float) -> void:
 		return
 	if site != null:
 		_building_hold = true
-		site.add_work(delta)
+		site.add_work(delta * _stat("build_speed", 1.0))
 		_mining_target = NO_CELL  # angefangener Block zählt danach nicht weiter
 		_set_progress(site.progress)
 		if site.is_finished():
@@ -119,7 +119,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		hint.emit("Inventar voll")
 		_set_progress(0.0)
 		return
-	var duration: float = mining_time(float(block.get("hardness", 0.0)), _mining_speed)
+	var duration: float = mining_time(float(block.get("hardness", 0.0)), _stat("mining_speed", _mining_speed))
 	_set_progress(1.0 if duration <= 0.0 else _mining_progress + delta / duration)
 	if _mining_progress >= 1.0:
 		_terrain_tool.set_voxel(position, BlockLibrary.AIR_ID)
@@ -150,6 +150,11 @@ func _place_selected() -> void:
 		return
 	_terrain_tool.set_voxel(hit.previous_position, block_id)
 	_inventory.remove_from_slot(_inventory.selected)
+
+
+## Grundwert der Figur, mit der Forschung des Dorfes verrechnet (wirkt sofort).
+func _stat(stat_name: String, base: float) -> float:
+	return base if _village == null else _village.stat(stat_name, base)
 
 
 func _block_name_at(position: Vector3i) -> String:

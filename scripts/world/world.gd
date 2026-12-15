@@ -42,7 +42,9 @@ func _ready() -> void:
 	_environment.ssao_enabled = bool(effects.get("ssao", false))
 	_environment.glow_enabled = bool(effects.get("glow", false))
 
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	_village = Village.new(int(settings.get("unit_limit", 200)))
+	_village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
 	_units_data = GameData.load_json(GameData.UNITS_PATH)
 	var buildings_root := Node3D.new()
@@ -51,7 +53,7 @@ func _ready() -> void:
 	_units_root = Node3D.new()
 	_units_root.name = "Units"
 	add_child(_units_root)
-	_player.setup(_terrain, library, blocks, GameData.load_json(GameData.ITEMS_PATH), GameData.load_json(GameData.PLAYER_PATH),
+	_player.setup(_terrain, library, blocks, items, GameData.load_json(GameData.PLAYER_PATH),
 		_village, GameData.load_json(GameData.BUILDINGS_PATH), buildings_root,
 		_world_access, settings.get("map_camera", {}), float(view_distance - 32))
 	_player.get_node("BuildMode").building_placed.connect(_on_building_placed)
@@ -65,7 +67,7 @@ func _on_building_placed(building: Building) -> void:
 		building.finished.connect(_spawn_units.bind(building), CONNECT_ONE_SHOT)
 
 
-## Dorfbewohner aus "spawns" neben das Gebäude stellen (solange unit_limit nicht erreicht ist).
+## Dorfbewohner aus "spawns" neben das Gebäude stellen (solange im Dorf Platz ist).
 ## shortcut: jedes Lager bringt Dorfbewohner mit; ersetzen, sobald die Hütte Einheiten ausbildet.
 func _spawn_units(building: Building) -> void:
 	var spawns: Array = building.data.get("spawns", [])

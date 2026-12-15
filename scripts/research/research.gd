@@ -1,0 +1,154 @@
+class_name Research
+extends RefCounted
+## Forschung des Dorfes: Zeitalter, erforschte Techniken, Forschungspunkte und die Werte, die sich dadurch ändern.
+## Alle Inhalte kommen aus data/techs.json und data/ages.json.
+
+signal changed
+
+## Werte, die Forschung ändern kann ("stat" in techs.json).
+const STATS: Array[String] = ["mining_speed", "carry_capacity", "unit_speed", "population", "build_speed"]
+
+var age: int = 1  ## Nummer des aktuellen Zeitalters
+var points: float = 0.0  ## Forschungspunkte
+var researched: Dictionary = {}  ## id -> true
+
+var _techs: Dictionary
+var _ages: Dictionary
+var _items: Dictionary
+
+
+func _init(techs: Dictionary, ages: Dictionary, items: Dictionary) -> void:
+	_techs = techs
+	_ages = ages
+	_items = items
+
+
+func get_techs() -> Dictionary:
+	return _techs
+
+
+## Daten des Zeitalters mit dieser Nummer; {} wenn es keins gibt.
+func age_data(number: int) -> Dictionary:
+	for age_id: String in _ages:
+		if int(_ages[age_id].get("number", 0)) == number:
+			return _ages[age_id]
+	return {}
+
+
+func age_name(number: int) -> String:
+	return String(age_data(number).get("name", "Zeitalter %d" % number))
+
+
+func next_age() -> Dictionary:
+	return age_data(age + 1)
+
+
+## Warum diese Forschung (noch) nicht geht; leer = sie geht.
+func research_problem(id: String, village: Village, inventory: Inventory) -> String:
+	var tech: Dictionary = _techs.get(id, {})
+	if tech.is_empty():
+		return "Unbekannte Forschung"
+	if researched.has(id):
+		return "Schon erforscht"
+	if int(tech.get("age", 1)) > age:
+		return "Ab " + age_name(int(tech.get("age", 1)))
+	for required: String in tech.get("requires", []):
+		if not researched.has(required):
+			return "Braucht " + _tech_name(required)
+	var lacking_points: float = float(tech.get("points", 0)) - points
+	if lacking_points > 0.0:
+		return "Noch %d Forschungspunkte" % ceili(lacking_points)
+	return _cost_problem(tech.get("cost", {}), village, inventory)
+
+
+## Erforscht sofort: zieht Punkte ab und bezahlt (erst Dorf-Vorrat, dann Inventar). false, wenn es nicht geht.
+func research(id: String, village: Village, inventory: Inventory) -> bool:
+	if not research_problem(id, village, inventory).is_empty():
+		return false
+	var tech: Dictionary = _techs[id]
+	village.pay(tech.get("cost", {}), inventory)
+	points -= float(tech.get("points", 0))
+	researched[id] = true
+	changed.emit()
+	return true
+
+
+## Warum der Aufstieg ins nächste Zeitalter (noch) nicht geht; leer = er geht.
+func advance_problem(village: Village, inventory: Inventory) -> String:
+	var next: Dictionary = next_age()
+	if next.is_empty():
+		return "Letztes Zeitalter erreicht"
+	for required: String in next.get("required_techs", []):
+		if not researched.has(required):
+			return "Braucht " + _tech_name(required)
+	return _cost_problem(next.get("advance_cost", {}), village, inventory)
+
+
+func advance(village: Village, inventory: Inventory) -> bool:
+	if not advance_problem(village, inventory).is_empty():
+		return false
+	village.pay(next_age().get("advance_cost", {}), inventory)
+	age += 1
+	changed.emit()
+	return true
+
+
+## Wert nach allen erforschten Effekten: erst alle "add" dazu, dann mit allen "mul" malnehmen.
+func stat(stat_name: String, base: float) -> float:
+	var effects: Array = []
+	for id: String in researched:
+		effects.append_array(_techs.get(id, {}).get("effects", []))
+	return apply_effects(effects, stat_name, base)
+
+
+static func apply_effects(effects: Array, stat_name: String, base: float) -> float:
+	var added: float = 0.0
+	var factor: float = 1.0
+	for effect: Dictionary in effects:
+		if effect.get("stat", "") != stat_name:
+			continue
+		match String(effect.get("op", "")):
+			"add":
+				added += float(effect.get("value", 0.0))
+			"mul":
+				factor *= float(effect.get("value", 1.0))
+	return (base + added) * factor
+
+
+## Platz für Dorfbewohner ohne Gebäude: "population" des höchsten Zeitalters bis jetzt, das einen Wert hat.
+func base_population() -> int:
+	for number: int in range(age, 0, -1):
+		if age_data(number).has("population"):
+			return int(age_data(number)["population"])
+	return 0
+
+
+## Warum dieser Block noch nicht abbaubar ist; leer = er ist es.
+func mine_problem(block_data: Dictionary) -> String:
+	var block_age: int = int(block_data.get("age", 1))
+	if block_age > age:
+		return "Ab " + age_name(block_age)
+	var tool: String = String(block_data.get("required_tool", "none"))
+	if tool != "none" and not researched.has(tool):
+		return "Braucht " + _tech_name(tool)
+	return ""
+
+
+## Warum dieses Gebäude noch nicht gebaut werden kann; leer = es geht.
+func building_problem(building_data: Dictionary) -> String:
+	var building_age: int = int(building_data.get("age", 1))
+	if building_age > age:
+		return "Ab " + age_name(building_age)
+	var tech: String = String(building_data.get("requires_tech", ""))
+	if not tech.is_empty() and not researched.has(tech):
+		return "Braucht " + _tech_name(tech)
+	return ""
+
+
+func _tech_name(id: String) -> String:
+	return String(_techs.get(id, {}).get("name", id))
+
+
+func _cost_problem(cost: Dictionary, village: Village, inventory: Inventory) -> String:
+	var lacking: Dictionary = village.missing(cost, inventory)
+	return "" if lacking.is_empty() else "Es fehlen: " + BuildMode.cost_text(lacking, _items)

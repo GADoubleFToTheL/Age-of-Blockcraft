@@ -3,11 +3,70 @@
 		"name": "Steinwerkzeug",
 		"category": "tools",
 		"age": 1,
-		"cost": { "wood": 20, "stone": 10 },
-		"research_time": 30.0,
+		"points": 10,
+		"cost": { "wood": 10, "stone": 5 },
 		"requires": [],
+		"description": "Figur und Dorfbewohner bauen 25 % schneller ab.",
 		"effects": [
 			{ "stat": "mining_speed", "op": "mul", "value": 1.25 }
+		]
+	},
+	"fire": {
+		"name": "Feuer",
+		"category": "building",
+		"age": 1,
+		"points": 10,
+		"cost": { "wood": 10, "flint": 3 },
+		"requires": [],
+		"description": "Voraussetzung für die Bronzezeit.",
+		"effects": []
+	},
+	"paths": {
+		"name": "Trampelpfade",
+		"category": "economy",
+		"age": 1,
+		"points": 15,
+		"cost": { "stone": 15 },
+		"requires": [],
+		"description": "Dorfbewohner laufen 20 % schneller.",
+		"effects": [
+			{ "stat": "unit_speed", "op": "mul", "value": 1.2 }
+		]
+	},
+	"baskets": {
+		"name": "Tragekörbe",
+		"category": "economy",
+		"age": 1,
+		"points": 15,
+		"cost": { "wood": 20 },
+		"requires": ["stone_tools"],
+		"description": "Dorfbewohner tragen 5 Stück mehr.",
+		"effects": [
+			{ "stat": "carry_capacity", "op": "add", "value": 5 }
+		]
+	},
+	"scaffolding": {
+		"name": "Baugerüst",
+		"category": "building",
+		"age": 1,
+		"points": 15,
+		"cost": { "wood": 20 },
+		"requires": ["stone_tools"],
+		"description": "Baustellen werden 50 % schneller fertig.",
+		"effects": [
+			{ "stat": "build_speed", "op": "mul", "value": 1.5 }
+		]
+	},
+	"community": {
+		"name": "Dorfgemeinschaft",
+		"category": "economy",
+		"age": 1,
+		"points": 25,
+		"cost": { "wood": 30, "clay": 10 },
+		"requires": ["fire"],
+		"description": "Platz für 5 Dorfbewohner mehr.",
+		"effects": [
+			{ "stat": "population", "op": "add", "value": 5 }
 		]
 	}
 }

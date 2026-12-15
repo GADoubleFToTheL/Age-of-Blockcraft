@@ -2,7 +2,14 @@
 	"stone_age": {
 		"name": "Steinzeit",
 		"number": 1,
-		"advance_cost": { "wood": 0, "stone": 0 },
+		"population": 4,
+		"advance_cost": {},
 		"required_techs": []
+	},
+	"bronze_age": {
+		"name": "Bronzezeit",
+		"number": 2,
+		"advance_cost": { "wood": 100, "stone": 60, "flint": 5 },
+		"required_techs": ["stone_tools", "fire"]
 	}
 }

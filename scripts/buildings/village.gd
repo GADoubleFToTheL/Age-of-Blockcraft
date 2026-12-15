@@ -7,7 +7,8 @@ signal changed
 var stock: Dictionary = {}  ## Gegenstand (id aus items.json) -> Anzahl
 var buildings: Array[Node3D] = []
 var units: Array[Node3D] = []
-var unit_limit: int
+var unit_limit: int  ## Leistungsgrenze aus settings.json
+var research: Research  ## null in Tests ohne Forschung
 
 
 func _init(max_units: int) -> void:
@@ -49,5 +50,21 @@ func pay(cost: Dictionary, inventory: Inventory) -> bool:
 	return true
 
 
+## Wert nach der Forschung (z. B. mining_speed); ohne Forschung unverändert.
+func stat(stat_name: String, base: float) -> float:
+	return base if research == null else research.stat(stat_name, base)
+
+
+## Platz für Dorfbewohner: Start-Platz des Zeitalters, "population" der fertigen Gebäude, dazu Forschung.
+func population_limit() -> int:
+	var total: int = 0 if research == null else research.base_population()
+	for building: Node3D in buildings:
+		if (building as Building).is_finished():
+			total += int((building as Building).data.get("population", 0))
+	return int(stat("population", total))
+
+
 func has_room_for_unit() -> bool:
-	return units.size() < unit_limit
+	if research == null:
+		return units.size() < unit_limit
+	return units.size() < mini(unit_limit, population_limit())

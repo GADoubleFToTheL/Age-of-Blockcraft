@@ -240,7 +240,7 @@ func _physics_process(delta: float) -> void:
 			if not is_instance_valid(_site) or _site.is_finished():
 				_state = State.FIND
 			elif _distance_to_box(_site.get_aabb()) < ARRIVE_DISTANCE:
-				_site.add_work(delta)
+				_site.add_work(delta * _stat("build_speed", 1.0))
 			else:
 				_walk(delta)
 		State.WALK, State.RETURN, State.MOVE:
@@ -251,7 +251,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _find_work() -> void:
-	if carried_total() >= _capacity:
+	if carried_total() >= _carry_limit():
 		_start_return()
 		return
 	var target: Variant = null
@@ -368,8 +368,9 @@ func _walk(delta: float) -> void:
 	var direction: Vector2 = to_goal.normalized()
 	if _handle_obstacle(direction):
 		return
-	velocity.x = direction.x * _speed
-	velocity.z = direction.y * _speed
+	var speed: float = _stat("unit_speed", _speed)
+	velocity.x = direction.x * speed
+	velocity.z = direction.y * speed
 	rotation.y = atan2(-direction.x, -direction.y)
 
 
@@ -427,13 +428,13 @@ func _mine(delta: float) -> void:
 	if block_name.is_empty():
 		_after_mining()
 		return
-	var duration: float = BlockInteraction.mining_time(float(_world.blocks.get(block_name, {}).get("hardness", 0.0)), _mining_speed)
+	var duration: float = mining_duration(float(_world.blocks.get(block_name, {}).get("hardness", 0.0)))
 	_mine_progress += delta / maxf(duration, 0.05)
 	if _mine_progress < 1.0:
 		return
 	_world.remove(_mine_cell)
 	var drop: Dictionary = BlockInteraction.get_drop(_world.blocks.get(block_name, {}))
-	if not drop.is_empty() and picks_up(_resume, carried_total(), _capacity):
+	if not drop.is_empty() and picks_up(_resume, carried_total(), _carry_limit()):
 		carried[drop["item"]] = int(carried.get(drop["item"], 0)) + int(drop["amount"])
 	_after_mining()
 
@@ -445,15 +446,29 @@ static func picks_up(resume: State, carried_now: int, capacity: int) -> bool:
 	return resume == State.WALK or resume == State.RETURN or carried_now < capacity
 
 
+## Abbauzeit für diese Härte, mit dem Abbau-Tempo aus der Forschung (wirkt sofort, auch auf schon vorhandene Dorfbewohner).
+func mining_duration(hardness: float) -> float:
+	return BlockInteraction.mining_time(hardness, _stat("mining_speed", _mining_speed))
+
+
+func _carry_limit() -> int:
+	return int(_stat("carry_capacity", _capacity))
+
+
+## Grundwert aus units.json, mit der Forschung des Dorfes verrechnet.
+func _stat(stat_name: String, base: float) -> float:
+	return base if _village == null else _village.stat(stat_name, base)
+
+
 func _after_mining() -> void:
 	if _resume != State.WALK or _mine_cell != _target:  # Hindernis (auch bei einem Befehl): danach weiter wie vorher
-		if _resume == State.WALK and carried_total() >= _capacity:
+		if _resume == State.WALK and carried_total() >= _carry_limit():
 			_start_return()  # das Hindernis hat ihn voll gemacht
 		else:
 			_start_walk(_resume)  # Hindernis weg: weiterlaufen
 		return
 	_quarry_fails = 0  # es geht voran
-	if carried_total() >= _capacity:
+	if carried_total() >= _carry_limit():
 		_start_return()
 		return
 	# Stamm von unten nach oben fällen

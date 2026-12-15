@@ -117,3 +117,39 @@ func test_buildings_reference_known_things() -> void:
 			assert_bool(unit.is_empty()).override_failure_message("Einheit '%s' fehlt in units.json" % spawn.get("unit", "")).is_false()
 			assert_bool(unit.get("jobs", {}).has(spawn.get("job", ""))) \
 				.override_failure_message("Aufgabe '%s' fehlt bei Einheit '%s'" % [spawn.get("job", ""), spawn.get("unit", "")]).is_true()
+
+
+func test_research_data_references() -> void:
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	var ages: Dictionary = GameData.load_json(GameData.AGES_PATH)
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	for tech_id: String in techs:
+		var tech: Dictionary = techs[tech_id]
+		assert_str(String(tech.get("name", ""))).override_failure_message("Forschung '%s' ohne Name" % tech_id).is_not_empty()
+		assert_float(float(tech.get("points", -1))).override_failure_message("Forschung '%s': points fehlt" % tech_id).is_greater_equal(0.0)
+		for required: String in tech.get("requires", []):
+			assert_bool(techs.has(required)).override_failure_message("'%s' braucht unbekannte Forschung '%s'" % [tech_id, required]).is_true()
+			assert_int(int(techs.get(required, {}).get("age", 1))).override_failure_message(
+				"'%s' braucht '%s' aus einem späteren Zeitalter" % [tech_id, required]).is_less_equal(int(tech.get("age", 1)))
+		for item_id: String in tech.get("cost", {}):
+			assert_bool(_items.has(item_id)).override_failure_message("Forschung '%s' kostet unbekanntes '%s'" % [tech_id, item_id]).is_true()
+		for effect: Dictionary in tech.get("effects", []):
+			assert_bool(Research.STATS.has(effect.get("stat", ""))).override_failure_message("Unbekannter Wert '%s' in '%s'" % [effect.get("stat", ""), tech_id]).is_true()
+			assert_bool(effect.get("op", "") in ["add", "mul"]).override_failure_message("op muss add oder mul sein ('%s')" % tech_id).is_true()
+	var numbers: Array[int] = []
+	for age_id: String in ages:
+		var age: Dictionary = ages[age_id]
+		numbers.append(int(age.get("number", 0)))
+		for required: String in age.get("required_techs", []):
+			assert_bool(techs.has(required)).override_failure_message("Zeitalter '%s' braucht unbekannte Forschung '%s'" % [age_id, required]).is_true()
+		for item_id: String in age.get("advance_cost", {}):
+			assert_bool(_items.has(item_id)).override_failure_message("Aufstieg '%s' kostet unbekanntes '%s'" % [age_id, item_id]).is_true()
+	numbers.sort()
+	for i: int in numbers.size():
+		assert_int(numbers[i]).override_failure_message("Zeitalter-Nummern müssen 1, 2, 3 … ohne Lücke sein").is_equal(i + 1)
+	for block_id: String in _blocks:
+		var tool: String = String(_blocks[block_id].get("required_tool", "none"))
+		assert_bool(tool == "none" or techs.has(tool)).override_failure_message("Block '%s': required_tool '%s' ist keine Forschung" % [block_id, tool]).is_true()
+	for building_id: String in buildings:
+		var tech_id: String = String(buildings[building_id].get("requires_tech", ""))
+		assert_bool(tech_id.is_empty() or techs.has(tech_id)).override_failure_message("Gebäude '%s' braucht unbekannte Forschung '%s'" % [building_id, tech_id]).is_true()

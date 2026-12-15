@@ -1,0 +1,109 @@
+extends GdUnitTestSuite
+## Forschung: Werte-Rechnung, Voraussetzungen, Punkte, Kosten, Zeitalter-Aufstieg, Sperren, Einwohner-Limit.
+
+var _research: Research
+var _village: Village
+var _inventory: Inventory
+
+
+func before_test() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	_research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	_village = Village.new(200)
+	_village.research = _research
+	_inventory = Inventory.new(items, 9, 18)
+
+
+func test_apply_effects_add_before_mul() -> void:
+	var effects: Array = [
+		{"stat": "carry_capacity", "op": "mul", "value": 2.0},
+		{"stat": "carry_capacity", "op": "add", "value": 5},
+		{"stat": "mining_speed", "op": "mul", "value": 10.0},  # anderer Wert: zählt nicht
+	]
+	assert_float(Research.apply_effects(effects, "carry_capacity", 10.0)).is_equal(30.0)  # (10 + 5) × 2
+	assert_float(Research.apply_effects(effects, "unit_speed", 4.0)).is_equal(4.0)
+	assert_float(Research.apply_effects([], "mining_speed", 1.0)).is_equal(1.0)
+
+
+func test_research_needs_points_cost_and_requirements() -> void:
+	assert_str(_research.research_problem("baskets", _village, _inventory)).is_equal("Braucht Steinwerkzeug")
+	assert_str(_research.research_problem("stone_tools", _village, _inventory)).is_equal("Noch 10 Forschungspunkte")
+	_research.points = 12.0
+	assert_str(_research.research_problem("stone_tools", _village, _inventory)).starts_with("Es fehlen: ")
+	assert_bool(_research.research("stone_tools", _village, _inventory)).is_false()
+	_village.add_stock("wood", 4)
+	_inventory.add("wood", 20)
+	_inventory.add("stone", 5)
+	assert_bool(_research.research("stone_tools", _village, _inventory)).is_true()
+	assert_float(_research.points).is_equal(2.0)
+	assert_int(_village.get_stock("wood")).is_equal(0)  # erst aus dem Vorrat
+	assert_int(_inventory.count("wood")).is_equal(14)
+	assert_int(_inventory.count("stone")).is_equal(0)
+	assert_str(_research.research_problem("stone_tools", _village, _inventory)).is_equal("Schon erforscht")
+	assert_float(_research.stat("mining_speed", 1.0)).is_equal(1.25)
+	_research.points = 100.0
+	assert_str(_research.research_problem("baskets", _village, _inventory)).is_equal("Es fehlen: 6 Holz")  # Voraussetzung erfüllt
+	_inventory.add("wood", 6)
+	assert_str(_research.research_problem("baskets", _village, _inventory)).is_empty()
+
+
+func test_unknown_and_later_age() -> void:
+	assert_str(_research.research_problem("does_not_exist", _village, _inventory)).is_equal("Unbekannte Forschung")
+	var research := Research.new({"later": {"name": "Später", "age": 2}}, GameData.load_json(GameData.AGES_PATH), {})
+	assert_str(research.research_problem("later", _village, _inventory)).is_equal("Ab Bronzezeit")
+
+
+func test_advance_to_bronze_age() -> void:
+	assert_int(_research.age).is_equal(1)
+	assert_str(_research.advance_problem(_village, _inventory)).is_equal("Braucht Steinwerkzeug")
+	_research.researched = {"stone_tools": true, "fire": true}
+	assert_str(_research.advance_problem(_village, _inventory)).starts_with("Es fehlen: ")
+	for item: String in ["wood", "stone", "flint"]:
+		_village.add_stock(item, 100)
+	assert_bool(_research.advance(_village, _inventory)).is_true()
+	assert_int(_research.age).is_equal(2)
+	assert_str(_research.age_name(_research.age)).is_equal("Bronzezeit")
+	assert_int(_village.get_stock("wood")).is_equal(0)
+	assert_str(_research.advance_problem(_village, _inventory)).is_equal("Letztes Zeitalter erreicht")
+
+
+func test_mine_and_building_problems() -> void:
+	var ore := {"age": 2, "required_tool": "stone_tools"}
+	assert_str(_research.mine_problem(ore)).is_equal("Ab Bronzezeit")
+	_research.age = 2
+	assert_str(_research.mine_problem(ore)).is_equal("Braucht Steinwerkzeug")
+	_research.researched["stone_tools"] = true
+	assert_str(_research.mine_problem(ore)).is_empty()
+	assert_str(_research.mine_problem({"age": 1, "required_tool": "none"})).is_empty()
+	assert_str(_research.building_problem({"age": 3})).starts_with("Ab ")
+	assert_str(_research.building_problem({"age": 2, "requires_tech": "fire"})).is_equal("Braucht Feuer")
+	assert_str(_research.building_problem({"age": 1})).is_empty()
+
+
+func test_population_limit() -> void:
+	assert_int(_village.population_limit()).is_equal(4)  # Start-Platz aus ages.json
+	for i: int in 4:
+		_village.units.append(auto_free(Node3D.new()))
+	assert_bool(_village.has_room_for_unit()).is_false()
+	_research.researched["community"] = true
+	assert_int(_village.population_limit()).is_equal(9)
+	assert_bool(_village.has_room_for_unit()).is_true()
+	var hut: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	hut.setup("hut", GameData.load_json(GameData.BUILDINGS_PATH)["hut"], Vector3i.ZERO, true)
+	_village.buildings.append(hut)
+	assert_int(_village.population_limit()).is_equal(9)  # Baustelle zählt noch nicht
+	hut.add_work(hut.build_time())
+	assert_int(_village.population_limit()).is_equal(14)
+	_village.unit_limit = 5  # Leistungsgrenze aus settings.json gilt trotzdem
+	_village.units.append(auto_free(Node3D.new()))
+	assert_bool(_village.has_room_for_unit()).is_false()
+
+
+func test_existing_villager_gets_research_at_once() -> void:
+	var villager: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	villager.setup(GameData.load_json(GameData.UNITS_PATH)["gatherer"], "stone", null, _village)
+	var before: float = villager.mining_duration(1.0)
+	var capacity: int = villager._carry_limit()
+	_research.researched = {"stone_tools": true, "baskets": true}
+	assert_float(villager.mining_duration(1.0)).is_equal_approx(before / 1.25, 0.0001)
+	assert_int(villager._carry_limit()).is_equal(capacity + 5)
