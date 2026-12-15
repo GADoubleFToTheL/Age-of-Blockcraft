@@ -2,8 +2,15 @@ class_name MapView
 extends Node3D
 ## Kartenansicht (Taste Tab): Kamera schräg von oben. W A S D verschieben, Mausrad zoomen, Q/E drehen.
 ## Dieser Knoten ist der Drehpunkt am Boden; die Kamera hängt schräg darüber und schaut auf ihn.
+## Linke Maustaste ziehen/klicken wählt Dorfbewohner aus, Rechtsklick gibt einen Befehl.
+
+signal hint(text: String, seconds: float)
+
+const CLICK_GROW: float = 8.0  ## ein einfacher Klick zählt als kleines Rechteck um den Mauszeiger
+const COMMAND_REACH: float = 400.0
 
 var active: bool = false
+var selected: Array[Villager] = []
 
 var _world: WorldAccess
 var _village: Village
@@ -16,9 +23,12 @@ var _zoom_step: float = 5.0
 var _zoom_start: float = 35.0
 var _distance: float = 35.0
 var _pan_limit: float = 96.0
+var _drag_from: Vector2
+var _dragging: bool = false
 
 @onready var _player: Player = get_parent()
 @onready var _camera: Camera3D = $Camera
+@onready var _hud: Hud = get_parent().get_node("HUD")
 
 
 func setup(world: WorldAccess, village: Village, cam: Dictionary, pan_limit: float) -> void:
@@ -46,6 +56,8 @@ func set_active(on: bool) -> void:
 		_camera.make_current()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
+		_dragging = false
+		_hud.show_selection_box(Rect2())
 		(_player.get_node("Head/ShoulderArm/SpringArm3D/Camera3D") as Camera3D).make_current()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -61,9 +73,47 @@ static func clamp_to_radius(center: Vector2, pos: Vector2, radius: float) -> Vec
 	return center + (pos - center).limit_length(radius)
 
 
+## Auswahlrechteck zwischen zwei Mauspunkten, in jede Zugrichtung; ein Klick ergibt ein kleines Quadrat.
+static func drag_rect(a: Vector2, b: Vector2) -> Rect2:
+	return Rect2(a, b - a).abs().grow(CLICK_GROW)
+
+
+## Welche Bildschirmpunkte im Rechteck liegen; Punkte hinter der Kamera (visible false) zählen nicht.
+static func indices_in_rect(points: Array[Vector2], visible: Array[bool], rect: Rect2) -> Array[int]:
+	var result: Array[int] = []
+	for i: int in points.size():
+		if visible[i] and rect.has_point(points[i]):
+			result.append(i)
+	return result
+
+
+## Block unter dem Mauszeiger (Strahl von der Kartenkamera); null ohne Treffer.
+func pointed_voxel() -> VoxelRaycastResult:
+	var mouse: Vector2 = get_viewport().get_mouse_position()
+	return _world.raycast(_camera.project_ray_origin(mouse), _camera.project_ray_normal(mouse), COMMAND_REACH)
+
+
+## Taste F: ausgewählte Dorfbewohner folgen der Figur; folgen schon alle, bleiben sie stehen. Gibt den Hinweis zurück.
+func toggle_follow(leader: Node3D) -> String:
+	_drop_invalid()
+	if selected.is_empty():
+		return "Niemand ausgewählt – in der Kartenansicht (Tab) auswählen"
+	if selected.all(func(v: Villager) -> bool: return v.is_following()):
+		for villager: Villager in selected:
+			villager.order_stop()
+		return "%d bleiben stehen" % selected.size()
+	for villager: Villager in selected:
+		villager.order_follow(leader)
+	return "%d folgen dir" % selected.size()
+
+
 func _process(delta: float) -> void:
 	if not active:
 		return
+	if _dragging:
+		_hud.show_selection_box(drag_rect(_drag_from, get_viewport().get_mouse_position()))
+		if not Input.is_action_pressed("map_select"):  # Loslassen hier prüfen: kommt auch an, wenn die Oberfläche das Ereignis schluckt
+			_finish_selection()
 	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var move: Vector3 = Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, rotation.y) * _pan_speed * delta
 	rotation.y += Input.get_axis("map_rotate_left", "map_rotate_right") * deg_to_rad(_rotate_speed) * delta
@@ -78,7 +128,12 @@ func _process(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not active:
 		return
-	if event.is_action_pressed("map_zoom_in"):
+	if event.is_action_pressed("map_select") and not _player.is_building():
+		_drag_from = get_viewport().get_mouse_position()
+		_dragging = true
+	elif event.is_action_pressed("map_command") and not _player.is_building():
+		_command()
+	elif event.is_action_pressed("map_zoom_in"):
 		_distance = clampf(_distance - _zoom_step, _zoom_min, _zoom_max)
 	elif event.is_action_pressed("map_zoom_out"):
 		_distance = clampf(_distance + _zoom_step, _zoom_min, _zoom_max)
@@ -86,6 +141,62 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	_place_camera()
 	get_viewport().set_input_as_handled()
+
+
+func _finish_selection() -> void:
+	_dragging = false
+	var rect: Rect2 = drag_rect(_drag_from, get_viewport().get_mouse_position())
+	_hud.show_selection_box(Rect2())
+	var units: Array[Villager] = []
+	var points: Array[Vector2] = []
+	var visible_flags: Array[bool] = []
+	for node: Node3D in _village.units:
+		var villager := node as Villager
+		if villager == null or not is_instance_valid(villager):
+			continue
+		var middle: Vector3 = villager.global_position + Vector3.UP * 0.9
+		units.append(villager)
+		points.append(_camera.unproject_position(middle))
+		visible_flags.append(not _camera.is_position_behind(middle))
+	for villager: Villager in selected:
+		if is_instance_valid(villager):
+			villager.set_selected(false)
+	selected.clear()
+	for i: int in indices_in_rect(points, visible_flags, rect):
+		selected.append(units[i])
+		units[i].set_selected(true)
+	if not selected.is_empty():
+		hint.emit("%d ausgewählt – Rechtsklick: Befehl" % selected.size(), 2.0)
+
+
+## Rechtsklick: Block einer Aufgabe (units.json "blocks") = dort arbeiten, sonst hingehen.
+func _command() -> void:
+	_drop_invalid()
+	if selected.is_empty():
+		hint.emit("Erst Dorfbewohner auswählen (linke Maustaste ziehen)", 2.0)
+		return
+	var hit: VoxelRaycastResult = pointed_voxel()
+	if hit == null:
+		hint.emit("Dort ist kein Gelände geladen", 2.0)
+		return
+	var block_name: String = _world.block_at(hit.position)
+	var text: String = "Hingehen"
+	for villager: Villager in selected:
+		var jobs: Dictionary = villager.get_jobs()
+		var job_id: String = Villager.job_for_block(jobs, block_name)
+		if job_id.is_empty():
+			villager.order_move(Vector3(hit.position) + Vector3(0.5, 1.0, 0.5))
+		elif villager.order_work(job_id, hit.position):
+			text = String(jobs[job_id].get("name", job_id))
+		else:
+			text = "Hier kann nicht gegraben werden"
+	hint.emit(text, 2.0)
+
+
+func _drop_invalid() -> void:
+	for i: int in range(selected.size() - 1, -1, -1):
+		if not is_instance_valid(selected[i]):
+			selected.remove_at(i)
 
 
 func _place_camera() -> void:

@@ -15,11 +15,21 @@
 		"jobs": {
 			"wood": {
 				"name": "Holzfäller",
-				"method": "trees"
+				"method": "trees",
+				"blocks": [
+					"log",
+					"leaves"
+				]
 			},
 			"stone": {
 				"name": "Steinhauer",
-				"method": "quarry"
+				"method": "quarry",
+				"blocks": [
+					"stone",
+					"dirt",
+					"clay",
+					"flint"
+				]
 			}
 		}
 	}

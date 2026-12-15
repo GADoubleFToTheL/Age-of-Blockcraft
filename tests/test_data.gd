@@ -58,8 +58,22 @@ func test_map_camera_values() -> void:
 
 func test_input_actions_exist() -> void:
 	# Jede Eingabe läuft über eine Input-Action (CLAUDE.md); fehlt eine, reagiert die Taste stumm nicht.
-	for action: String in ["map_view", "map_rotate_left", "map_rotate_right", "map_zoom_in", "map_zoom_out"]:
+	for action: String in ["map_view", "map_rotate_left", "map_rotate_right", "map_zoom_in", "map_zoom_out",
+			"map_select", "map_command", "follow"]:
 		assert_bool(InputMap.has_action(action)).override_failure_message("Input-Action '%s' fehlt" % action).is_true()
+
+
+func test_job_blocks_are_known_and_unique() -> void:
+	var seen: Dictionary = {}
+	for unit: Dictionary in GameData.load_json(GameData.UNITS_PATH).values():
+		var owner: Dictionary = {}
+		for job_id: String in unit.get("jobs", {}):
+			for block: String in unit["jobs"][job_id].get("blocks", []):
+				assert_bool(_blocks.has(block)).override_failure_message("Aufgabe '%s': Block '%s' fehlt" % [job_id, block]).is_true()
+				assert_bool(owner.has(block)).override_failure_message("Block '%s' gehört zu zwei Aufgaben" % block).is_false()
+				owner[block] = job_id
+		seen.merge(owner)
+	assert_bool(seen.is_empty()).is_false()
 
 
 func test_player_values() -> void:

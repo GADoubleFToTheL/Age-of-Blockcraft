@@ -27,6 +27,11 @@ func is_solid(pos: Vector3i) -> bool:
 	return _tool.get_voxel(pos) != BlockLibrary.AIR_ID
 
 
+## Strahl durch die Blockwelt (z. B. von der Kartenkamera durch den Mauszeiger); null ohne Treffer.
+func raycast(from: Vector3, direction: Vector3, max_distance: float) -> VoxelRaycastResult:
+	return _tool.raycast(from, direction, max_distance)
+
+
 func remove(pos: Vector3i) -> void:
 	_tool.set_voxel(pos, BlockLibrary.AIR_ID)
 

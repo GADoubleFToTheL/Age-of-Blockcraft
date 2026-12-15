@@ -41,6 +41,14 @@ func show_hint(text: String, seconds: float = HINT_SECONDS) -> void:
 	_hint_time_left = seconds if _hint.visible else 0.0
 
 
+## Auswahlrahmen in der Kartenansicht; leeres Rechteck blendet ihn aus.
+func show_selection_box(rect: Rect2) -> void:
+	var box: ReferenceRect = $SelectionBox
+	box.visible = rect.has_area()
+	box.position = rect.position
+	box.size = rect.size
+
+
 ## Kartenansicht: Fadenkreuz und Schnellleiste aus, Bedienung als Hinweis.
 func set_map_mode(on: bool) -> void:
 	$Crosshair.visible = not on

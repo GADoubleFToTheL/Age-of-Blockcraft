@@ -3,8 +3,9 @@ extends CharacterBody3D
 ## Dorfbewohner: sucht sich Arbeit, läuft hin, baut ab, bringt alles zum Lager, fängt von vorn an.
 ## Aufgaben (method in units.json): "trees" = Bäume fällen, "quarry" = Treppe in den Boden graben (Stein).
 ## Keine echte Wegsuche: läuft gerade aufs Ziel zu, springt über 1 Block hohe Stufen, baut alles andere im Weg ab.
+## Befehle aus der Kartenansicht: order_move (hingehen, warten), order_work (Arbeit an einer Stelle), order_follow, order_stop.
 
-enum State { FIND, WALK, MINE, RETURN, WAIT }
+enum State { FIND, WALK, MINE, RETURN, WAIT, MOVE, IDLE, FOLLOW }
 enum Step { NONE, JUMP, MINE_FRONT_HEAD, MINE_FRONT_ABOVE, MINE_CEILING }
 
 const JUMP_VELOCITY: float = 5.0
@@ -18,6 +19,8 @@ const QUARRY_MAX_STEPS: int = 10  ## danach eine neue Treppe
 const QUARRY_TRIES: int = 3  ## so oft versucht er eine Treppe erneut, bevor er sie aufgibt
 const BODY_RADIUS: float = 0.3
 const BODY_HEIGHT: float = 1.7
+const MOVE_ARRIVE: float = 0.6  ## so nah muss er an den befohlenen Punkt
+const FOLLOW_DISTANCE: float = 2.5  ## so weit bleibt er hinter der Figur
 
 var job: String = ""
 var carried: Dictionary = {}  ## Gegenstand -> Anzahl
@@ -47,14 +50,16 @@ var _quarry_direction: Vector3i
 var _quarry_step: int = 0  ## 0 = noch keine Treppe angelegt
 var _quarry_count: int = 0
 var _quarry_fails: int = 0
+var _leader: Node3D  ## wem er folgt
+var _work_center: Vector3  ## Mittelpunkt für die Arbeitssuche, wenn ihm eine Stelle befohlen wurde
+var _has_work_center: bool = false
 
 
 func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, village: Village) -> void:
 	_data = unit_data
-	job = job_id
 	_world = world
 	_village = village
-	_method = String(unit_data.get("jobs", {}).get(job_id, {}).get("method", ""))
+	set_job(job_id)
 	_speed = float(unit_data.get("speed", 4.0))
 	_capacity = int(unit_data.get("carry_capacity", 10))
 	_mining_speed = float(unit_data.get("mining_speed", 1.0))
@@ -62,6 +67,78 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, village: V
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color.html(String(unit_data.get("color", "#ffffff")))
 	($Body as MeshInstance3D).material_override = material
+
+
+func set_job(job_id: String) -> void:
+	job = job_id
+	_method = String(_data.get("jobs", {}).get(job_id, {}).get("method", ""))
+
+
+## Aufgaben dieses Dorfbewohners aus units.json ("jobs").
+func get_jobs() -> Dictionary:
+	return _data.get("jobs", {})
+
+
+func set_selected(on: bool) -> void:
+	($SelectionRing as MeshInstance3D).visible = on
+
+
+func is_following() -> bool:
+	return _state == State.FOLLOW
+
+
+## Hingehen und dort warten.
+func order_move(point: Vector3) -> void:
+	_goal = point
+	_start_walk(State.MOVE)
+
+
+func order_stop() -> void:
+	_state = State.IDLE
+
+
+func order_follow(leader: Node3D) -> void:
+	_leader = leader
+	_start_walk(State.FOLLOW)
+
+
+## Arbeit an dieser Stelle: Baum fällen bzw. Treppe genau hier beginnen; danach weiter rund um diese Stelle.
+## false, wenn hier kein Steinbruch angelegt werden darf (z. B. unter einem Gebäude).
+func order_work(job_id: String, cell: Vector3i) -> bool:
+	var method: String = String(_data.get("jobs", {}).get(job_id, {}).get("method", ""))
+	if method == "quarry":
+		var direction: Vector3i = axis_direction(global_position, Vector3(cell))
+		var origin: Vector3i = cell + Vector3i.UP - direction  # so liegt der Boden von Stufe 1 genau auf dem geklickten Block
+		if _quarry_blocked(origin, direction):
+			return false
+		_quarry_origin = origin
+		_quarry_direction = direction
+		_quarry_step = 1
+		_quarry_fails = 0
+	set_job(job_id)
+	_work_center = Vector3(cell)
+	_has_work_center = true
+	_ignored.clear()
+	_state = State.FIND  # Getragenes behält er und liefert es wie gewohnt ab
+	return true
+
+
+## Erster Auftrag, zu dem dieser Block gehört ("blocks" in units.json), sonst "".
+static func job_for_block(jobs: Dictionary, block_name: String) -> String:
+	for job_id: String in jobs:
+		if block_name in (jobs[job_id].get("blocks", []) as Array):
+			return job_id
+	return ""
+
+
+## Waagrechte Hauptrichtung von from nach to (nur x oder z); bei gleicher Stelle +x.
+static func axis_direction(from: Vector3, to: Vector3) -> Vector3i:
+	var d: Vector3 = to - from
+	if is_zero_approx(d.x) and is_zero_approx(d.z):
+		return Vector3i(1, 0, 0)
+	if absf(d.x) >= absf(d.z):
+		return Vector3i(int(signf(d.x)), 0, 0)
+	return Vector3i(0, 0, int(signf(d.z)))
 
 
 func get_body_aabb() -> AABB:
@@ -145,7 +222,13 @@ func _physics_process(delta: float) -> void:
 			_wait_left -= delta
 			if _wait_left <= 0.0:
 				_state = State.FIND
-		State.WALK, State.RETURN:
+		State.FOLLOW:
+			if not is_instance_valid(_leader):
+				_state = State.IDLE
+			else:
+				_goal = _leader.global_position
+				_walk(delta)
+		State.WALK, State.RETURN, State.MOVE:
 			_walk(delta)
 		State.MINE:
 			_mine(delta)
@@ -158,7 +241,7 @@ func _find_work() -> void:
 		return
 	var target: Variant = null
 	if _method == "trees":
-		var home: Vector3 = _home_position()
+		var home: Vector3 = _work_center if _has_work_center else _home_position()
 		target = find_tree(_world.generator, home, TREE_SEARCH_RADIUS,
 			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log", _ignored)
 		if target != null:
@@ -196,27 +279,33 @@ func _next_quarry_block() -> Variant:
 ## Neue Treppe: abwechselnd in alle vier Richtungen vom Lager weg, jede Runde etwas weiter und versetzt.
 func _start_quarry() -> bool:
 	var dropoff: Building = _nearest_dropoff()
-	if dropoff == null:
+	if dropoff == null and not _has_work_center:
 		return false
 	var direction: Vector3i = QUARRY_DIRECTIONS[_quarry_count % QUARRY_DIRECTIONS.size()]
 	var round_number: int = floori(_quarry_count / float(QUARRY_DIRECTIONS.size()))
 	_quarry_count += 1
 	var side := Vector3i(-direction.z, 0, direction.x)
-	var center := Vector3i(dropoff.get_aabb().get_center().floor())
+	var center := Vector3i((_work_center if _has_work_center else dropoff.get_aabb().get_center()).floor())
 	var start: Vector3i = center + direction * (QUARRY_DISTANCE + round_number * 2) + side * (round_number * 3)
 	var y: int = _world.ground_y(start.x, start.z, center.y + 20, 60)
 	if y < -999 or not _world.is_loaded(Vector3i(start.x, y, start.z), 3):
 		return false
-	var area: AABB = quarry_area(Vector3i(start.x, y, start.z), direction)
-	for building: Node3D in _village.buildings:
-		var other := building as Building
-		if area.intersects(BuildMode.edit_area(other.origin, other.size)):
-			return false  # würde unter einem Gebäude graben; beim nächsten Mal andere Richtung
+	if _quarry_blocked(Vector3i(start.x, y, start.z), direction):
+		return false  # würde unter einem Gebäude graben; beim nächsten Mal andere Richtung
 	_quarry_origin = Vector3i(start.x, y, start.z)
 	_quarry_fails = 0
 	_quarry_direction = direction
 	_quarry_step = 1
 	return true
+
+
+func _quarry_blocked(origin: Vector3i, direction: Vector3i) -> bool:
+	var area: AABB = quarry_area(origin, direction)
+	for building: Node3D in _village.buildings:
+		var other := building as Building
+		if area.intersects(BuildMode.edit_area(other.origin, other.size)):
+			return true
+	return false
 
 
 func _start_return() -> void:
@@ -242,8 +331,15 @@ func _walk(delta: float) -> void:
 		if dropoff != null and _distance_to_box(dropoff.get_aabb()) < ARRIVE_DISTANCE:
 			_deposit()
 			return
-	elif to_goal.length() < ARRIVE_DISTANCE + 1.0 and _can_reach(_target):
+	elif _state == State.WALK and to_goal.length() < ARRIVE_DISTANCE + 1.0 and _can_reach(_target):
 		_begin_mining(_target, State.WALK)
+		return
+	elif _state == State.MOVE and to_goal.length() < MOVE_ARRIVE:
+		_state = State.IDLE
+		return
+	elif _state == State.FOLLOW and to_goal.length() < FOLLOW_DISTANCE:
+		_stuck_time = 0.0  # nah genug: stehen bleiben, das ist kein Feststecken
+		_best_distance = INF
 		return
 	# Hängt er fest (kein Fortschritt seit STUCK_SECONDS), gibt er dieses Ziel auf.
 	if to_goal.length() < _best_distance - 0.3:
@@ -263,7 +359,11 @@ func _walk(delta: float) -> void:
 
 
 func _give_up() -> void:
-	if _state == State.WALK:
+	if _state == State.MOVE:
+		_state = State.IDLE  # kommt nicht hin: bleibt stehen, wo er ist
+	elif _state == State.FOLLOW:
+		_start_walk(State.FOLLOW)  # weiter versuchen
+	elif _state == State.WALK:
 		if _method == "trees":
 			_ignored[_tree_base_of(_target)] = true  # diesen Baum nicht mehr versuchen
 		else:
@@ -326,7 +426,7 @@ func _mine(delta: float) -> void:
 
 
 func _after_mining() -> void:
-	if _mine_cell != _target:
+	if _resume != State.WALK or _mine_cell != _target:  # Hindernis (auch bei einem Befehl): danach weiter wie vorher
 		if _resume == State.WALK and carried_total() >= _capacity:
 			_start_return()  # das Hindernis hat ihn voll gemacht
 		else:

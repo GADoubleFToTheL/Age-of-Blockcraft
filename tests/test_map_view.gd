@@ -15,3 +15,21 @@ func test_clamp_to_radius() -> void:
 	assert_vector(MapView.clamp_to_radius(center, Vector2(13, 14), 20.0)).is_equal(Vector2(13, 14))  # drinnen: bleibt
 	var outside: Vector2 = MapView.clamp_to_radius(center, Vector2(10, 110), 20.0)
 	assert_vector(outside).is_equal_approx(Vector2(10, 30), Vector2.ONE * 0.001)  # auf den Rand, gleiche Richtung
+
+
+func test_drag_rect_any_direction_and_click() -> void:
+	var expected := Rect2(10, 20, 30, 40).grow(MapView.CLICK_GROW)
+	assert_that(MapView.drag_rect(Vector2(10, 20), Vector2(40, 60))).is_equal(expected)
+	assert_that(MapView.drag_rect(Vector2(40, 60), Vector2(10, 20))).is_equal(expected)
+	assert_that(MapView.drag_rect(Vector2(40, 20), Vector2(10, 60))).is_equal(expected)
+	assert_that(MapView.drag_rect(Vector2(10, 60), Vector2(40, 20))).is_equal(expected)
+	var click: Rect2 = MapView.drag_rect(Vector2(100, 100), Vector2(100, 100))  # einfacher Klick
+	assert_that(click.size).is_equal(Vector2.ONE * MapView.CLICK_GROW * 2.0)
+	assert_bool(click.has_point(Vector2(105, 96))).is_true()
+
+
+func test_indices_in_rect() -> void:
+	var points: Array[Vector2] = [Vector2(5, 5), Vector2(50, 50), Vector2(6, 6)]
+	var visible: Array[bool] = [true, true, false]  # der dritte steht hinter der Kamera
+	assert_array(MapView.indices_in_rect(points, visible, Rect2(0, 0, 20, 20))).is_equal([0])
+	assert_array(MapView.indices_in_rect(points, visible, Rect2(100, 100, 5, 5))).is_empty()

@@ -13,6 +13,14 @@ height = 1.7
 [sub_resource type="BoxMesh" id="BoxMesh_nose"]
 size = Vector3(0.2, 0.2, 0.3)
 
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+inner_radius = 0.4
+outer_radius = 0.5
+
+[sub_resource type="StandardMaterial3D" id="Mat_ring"]
+shading_mode = 0
+albedo_color = Color(1, 0.9, 0.1, 1)
+
 [node name="Villager" type="CharacterBody3D"]
 script = ExtResource("1_vil")
 
@@ -27,3 +35,9 @@ mesh = SubResource("CapsuleMesh_vil")
 [node name="Nose" type="MeshInstance3D" parent="Body"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.3)
 mesh = SubResource("BoxMesh_nose")
+
+[node name="SelectionRing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0)
+visible = false
+mesh = SubResource("TorusMesh_ring")
+surface_material_override/0 = SubResource("Mat_ring")

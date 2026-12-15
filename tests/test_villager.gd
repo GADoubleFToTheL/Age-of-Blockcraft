@@ -96,3 +96,60 @@ func test_quarry_area_covers_whole_staircase() -> void:
 	# Ein Gebäude am Treppenanfang wird erkannt, eines daneben nicht.
 	assert_bool(area.intersects(BuildMode.edit_area(Vector3i(12, 3, -1), Vector3i(3, 2, 3)))).is_true()
 	assert_bool(area.intersects(BuildMode.edit_area(Vector3i(12, 3, 1), Vector3i(3, 2, 3)))).is_false()
+
+
+func _villager() -> Villager:
+	var villager: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	villager.setup(GameData.load_json(GameData.UNITS_PATH)["gatherer"], "wood", null, Village.new(5))
+	return villager
+
+
+func test_job_for_block_uses_units_json() -> void:
+	var jobs: Dictionary = GameData.load_json(GameData.UNITS_PATH)["gatherer"]["jobs"]
+	assert_str(Villager.job_for_block(jobs, "log")).is_equal("wood")
+	assert_str(Villager.job_for_block(jobs, "leaves")).is_equal("wood")  # von oben klickt man aufs Laub
+	assert_str(Villager.job_for_block(jobs, "stone")).is_equal("stone")
+	assert_str(Villager.job_for_block(jobs, "dirt")).is_equal("stone")
+	assert_str(Villager.job_for_block(jobs, "grass")).is_empty()  # Gras = hingehen
+	assert_str(Villager.job_for_block(jobs, "")).is_empty()
+
+
+func test_axis_direction() -> void:
+	assert_that(Villager.axis_direction(Vector3.ZERO, Vector3(5, 0, 1))).is_equal(Vector3i(1, 0, 0))
+	assert_that(Villager.axis_direction(Vector3.ZERO, Vector3(-5, 3, 1))).is_equal(Vector3i(-1, 0, 0))
+	assert_that(Villager.axis_direction(Vector3.ZERO, Vector3(1, 0, 4))).is_equal(Vector3i(0, 0, 1))
+	assert_that(Villager.axis_direction(Vector3.ZERO, Vector3(1, 0, -4))).is_equal(Vector3i(0, 0, -1))
+	assert_that(Villager.axis_direction(Vector3.ONE, Vector3(1, 7, 1))).is_equal(Vector3i(1, 0, 0))
+
+
+func test_ordered_quarry_starts_at_clicked_block() -> void:
+	var cell := Vector3i(4, -2, 7)
+	for direction: Vector3i in Villager.QUARRY_DIRECTIONS:
+		var origin: Vector3i = cell + Vector3i.UP - direction  # so legt order_work den Treppenanfang fest
+		assert_that(Villager.quarry_step_blocks(origin, direction, 1)[2]).is_equal(cell)
+
+
+func test_orders_set_state() -> void:
+	var villager: Villager = _villager()
+	villager.order_move(Vector3(3, 0, 3))
+	assert_int(villager._state).is_equal(Villager.State.MOVE)
+	var leader: Node3D = auto_free(Node3D.new())
+	villager.order_follow(leader)
+	assert_bool(villager.is_following()).is_true()
+	villager.order_stop()
+	assert_int(villager._state).is_equal(Villager.State.IDLE)
+	assert_bool(villager.order_work("stone", Vector3i(5, 0, 0))).is_true()
+	assert_str(villager.job).is_equal("stone")
+	assert_int(villager._state).is_equal(Villager.State.FIND)
+	villager.set_selected(true)
+	assert_bool(villager.get_node("SelectionRing").visible).is_true()
+
+
+func test_mined_obstacle_keeps_order() -> void:
+	# Ein Befehl darf nicht verloren gehen, nur weil das abgebaute Hindernis zufällig das alte Arbeitsziel war.
+	var villager: Villager = _villager()
+	villager.order_move(Vector3(9, 0, 9))
+	villager._target = Vector3i(1, 1, 1)
+	villager._begin_mining(Vector3i(1, 1, 1), Villager.State.MOVE)
+	villager._after_mining()
+	assert_int(villager._state).is_equal(Villager.State.MOVE)

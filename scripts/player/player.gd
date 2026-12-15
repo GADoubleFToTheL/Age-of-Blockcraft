@@ -43,6 +43,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_build_mode.hint.connect(_hud.show_hint)
 	_hud.show_village(village)
 	_map_view.setup(world, village, map_camera, map_pan_limit)
+	_map_view.hint.connect(_hud.show_hint)
 
 
 func is_building() -> bool:
@@ -84,6 +85,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif _build_mode.active and event.is_action_pressed("release_mouse"):
 		_build_mode.set_active(false)
 		get_viewport().set_input_as_handled()
+	elif captured and event.is_action_pressed("follow"):
+		_hud.show_hint(_map_view.toggle_follow(self))
 	elif event.is_action_pressed("toggle_view"):
 		_set_third_person(_spring_arm.spring_length == 0.0)
 	elif event.is_action_pressed("release_mouse"):

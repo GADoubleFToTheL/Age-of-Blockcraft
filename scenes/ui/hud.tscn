@@ -72,6 +72,13 @@ grow_vertical = 0
 mouse_filter = 2
 alignment = 1
 
+[node name="SelectionBox" type="ReferenceRect" parent="."]
+visible = false
+mouse_filter = 2
+border_color = Color(1, 1, 1, 1)
+border_width = 2.0
+editor_only = false
+
 [node name="InventoryWindow" type="Control" parent="."]
 visible = false
 anchors_preset = 15
