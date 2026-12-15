@@ -3,6 +3,7 @@ extends Control
 ## Forschungsbaum (Taste R): ein Kästchen je Forschung, Linien von den Voraussetzungen, Spalten nach Zeitalter.
 ## Klick auf ein Kästchen erforscht es; oben der Knopf zum Aufstieg ins nächste Zeitalter.
 ## Die Anordnung kommt automatisch aus data/techs.json (siehe layout).
+## Mit magic = true ist es das Magie-Fenster (Taste M): nur Magie-Forschungen, kein Aufstieg, oben Mana und Kristall.
 
 const NODE_SIZE := Vector2(220, 58)
 const GAP := Vector2(46, 16)
@@ -11,7 +12,9 @@ const COLOR_DONE := Color(0.45, 0.85, 0.45)
 const COLOR_LOCKED := Color(1, 1, 1, 0.45)
 const LINE_COLOR := Color(1, 1, 1, 0.35)
 const LINE_DONE := Color(0.45, 0.85, 0.45, 0.9)
-const HELP: String = "Kästchen anklicken = erforschen · R oder Esc: schließen"
+const HELP: String = "Kästchen anklicken = erforschen · %s oder Esc: schließen"
+
+@export var magic: bool = false
 
 var _village: Village
 var _inventory: Inventory
@@ -27,6 +30,7 @@ var _positions: Dictionary = {}  ## id -> Position des Kästchens auf der Fläch
 var _buttons: Dictionary = {}  ## id -> Kästchen
 var _infos: Dictionary = {}  ## id -> Text für die Info-Zeile (Beschreibung und Grund einer Sperre)
 var _refresh_queued: bool = false
+var _help: String
 
 
 func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
@@ -34,6 +38,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	_research = village.research
 	_inventory = inventory
 	_items = items
+	_help = HELP % ("M" if magic else "R")
 	var background := ColorRect.new()
 	background.color = Color(0, 0, 0, 0.6)
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -56,12 +61,13 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	var top := HBoxContainer.new()
 	box.add_child(top)
 	var title := Label.new()
-	title.text = "Forschung"
+	title.text = "Magie" if magic else "Forschung"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
 	_points_label = Label.new()
 	top.add_child(_points_label)
 	var age_row := HBoxContainer.new()
+	age_row.visible = not magic  # Aufsteigen nur im Forschungsbaum
 	box.add_child(age_row)
 	_advance_button = Button.new()
 	_advance_button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
@@ -77,7 +83,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	box.add_child(_scroll)
 	box.add_child(HSeparator.new())
 	_info = Label.new()
-	_info.text = HELP
+	_info.text = _help
 	box.add_child(_info)
 	_research.changed.connect(_queue_refresh)
 	village.changed.connect(_queue_refresh)
@@ -86,7 +92,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 
 func open() -> void:
 	visible = true
-	_info.text = HELP
+	_info.text = _help
 	_refresh()
 
 
@@ -104,7 +110,7 @@ static func filter_techs(techs: Dictionary, magic: bool) -> Dictionary:
 
 
 func _techs() -> Dictionary:
-	return filter_techs(_research.get_techs(), false)
+	return filter_techs(_research.get_techs(), magic)
 
 
 ## Spalte und Zeile je Forschung: rechts von der spätesten Voraussetzung, Zeitalter von links nach rechts.
@@ -156,6 +162,11 @@ static func node_text(tech: Dictionary, items: Dictionary) -> String:
 	return "%s\n%s" % [String(tech.get("name", "?")), price if cost.is_empty() else price + " · " + cost]
 
 
+## Wie viel davon im Dorf-Vorrat und im Inventar ist (so wird auch bezahlt).
+func _have(item_id: String) -> int:
+	return _village.get_stock(item_id) + _inventory.count(item_id)
+
+
 ## Mehrere Änderungen in einem Bild (z. B. Bezahlen) bauen den Baum nur einmal neu, und nie mitten im Knopfdruck.
 func _queue_refresh() -> void:
 	if visible and not _refresh_queued:
@@ -168,9 +179,11 @@ func _refresh() -> void:
 	if not visible:
 		return
 	_points_label.text = "%d Forschungspunkte" % floori(_research.points)
+	if magic:
+		_points_label.text += " · Mana %d · Kristall %d" % [_have("mana"), _have("crystal")]
 	var next: Dictionary = _research.next_age()
 	var problem: String = _research.advance_problem(_village, _inventory)
-	_advance_button.visible = not next.is_empty()
+	_advance_button.visible = not next.is_empty() and not magic
 	if not next.is_empty():
 		var cost: String = BuildMode.cost_text(next.get("advance_cost", {}), _items)
 		_advance_button.text = "Aufsteigen: %s (%s)" % [String(next.get("name", "?")), cost]
@@ -209,8 +222,8 @@ func _build_nodes() -> void:
 		button.position = at
 		button.size = NODE_SIZE
 		button.focus_mode = Control.FOCUS_NONE
-		button.mouse_entered.connect(func() -> void: _info.text = _infos.get(id, HELP))
-		button.mouse_exited.connect(func() -> void: _info.text = HELP)
+		button.mouse_entered.connect(func() -> void: _info.text = _infos.get(id, _help))
+		button.mouse_exited.connect(func() -> void: _info.text = _help)
 		button.pressed.connect(func() -> void: _research.research(id, _village, _inventory))
 		_buttons[id] = button
 		_canvas.add_child(button)

@@ -68,6 +68,22 @@ func tick_recipe(delta: float, village: Village, inventory: Inventory) -> bool:
 
 
 ## Baufortschritt nach seconds Arbeit; mehrere Arbeiter rufen das jeder für sich auf.
+## Umwandeln per Knopf ("convert": input, output in buildings.json), z. B. Kristallschrein: 1 Kristall → 10 Mana.
+## Bis zu times-mal (times < 0 = so oft es geht); bezahlt wie beim Bauen, Ergebnis in den Dorf-Vorrat.
+## Gibt zurück, wie oft umgewandelt wurde.
+func convert_items(times: int, village: Village, inventory: Inventory) -> int:
+	var recipe: Dictionary = data.get("convert", {})
+	var input: Dictionary = recipe.get("input", {})
+	if not is_finished() or input.is_empty():
+		return 0  # ohne Eingabe würde "so oft es geht" nie enden
+	var done: int = 0
+	while (times < 0 or done < times) and village.pay(input, inventory):
+		for item_id: String in recipe.get("output", {}):
+			village.add_stock(item_id, int(recipe["output"][item_id]))
+		done += 1
+	return done
+
+
 static func progress_after(current: float, seconds: float, time_needed: float) -> float:
 	if time_needed <= 0.0:
 		return 1.0

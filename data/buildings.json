@@ -139,5 +139,32 @@
 		"color": "#4b4f57",
 		"foundation": "stone",
 		"opens": "crafting"
+	},
+	"crystal_shrine": {
+		"name": "Kristallschrein",
+		"age": 3,
+		"requires_tech": "rune_lore",
+		"cost": {
+			"stone": 40,
+			"iron": 5
+		},
+		"health": 300.0,
+		"build_time": 15.0,
+		"size": [
+			2,
+			2,
+			2
+		],
+		"color": "#6a5acd",
+		"foundation": "stone",
+		"opens": "convert",
+		"convert": {
+			"input": {
+				"crystal": 1
+			},
+			"output": {
+				"mana": 10
+			}
+		}
 	}
 }

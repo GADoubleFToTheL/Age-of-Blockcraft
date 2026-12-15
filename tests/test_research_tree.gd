@@ -103,3 +103,27 @@ func test_tech_tree_and_magic_are_separate() -> void:
 	var techs: Dictionary = {"a": {"category": "tools"}, "b": {}, "m": {"category": "magic"}}
 	assert_array(ResearchTree.filter_techs(techs, false).keys()).contains_exactly(["a", "b"])
 	assert_array(ResearchTree.filter_techs(techs, true).keys()).contains_exactly(["m"])
+
+
+func test_magic_window_shows_only_magic() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var village := Village.new(5)
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	var inventory := Inventory.new(items, 9, 18)
+	var trees: Array[ResearchTree] = []
+	for magic: bool in [false, true]:
+		var tree: ResearchTree = auto_free(ResearchTree.new())
+		tree.magic = magic
+		add_child(tree)
+		tree.setup(village, inventory, items)
+		tree.open()
+		trees.append(tree)
+	assert_bool(trees[0]._buttons.has("stone_tools")).is_true()
+	assert_bool(trees[0]._buttons.has("rune_lore")).is_false()
+	assert_array(trees[1]._buttons.keys()).contains_exactly_in_any_order(["rune_lore", "rune_lore_2", "rune_mastery"])
+	assert_bool(trees[1]._advance_button.visible).is_false()  # Aufsteigen nur im Forschungsbaum
+	village.stock = {"mana": 7}
+	inventory.add("crystal", 2)
+	trees[1]._refresh()
+	assert_str(trees[1]._points_label.text).ends_with("Mana 7 · Kristall 2")
+	assert_str(trees[1]._infos["rune_lore"]).contains("(Ab Eisenzeit)")

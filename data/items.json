@@ -228,5 +228,11 @@
 			},
 			"requires_tech": "iron_tools"
 		}
+	},
+	"mana": {
+		"name": "Mana",
+		"stack_size": 64,
+		"color": "#8a6cff",
+		"research_value": 0.0
 	}
 }

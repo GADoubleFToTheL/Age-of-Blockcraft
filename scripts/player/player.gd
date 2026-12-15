@@ -101,6 +101,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_window(_hud.research_tree, "research")  # in beiden Ansichten
 		get_viewport().set_input_as_handled()
 		return
+	if inventory != null and event.is_action_pressed("magic"):
+		_set_window(_hud.magic_tree, "magic")  # in beiden Ansichten
+		get_viewport().set_input_as_handled()
+		return
 	if _map_view.active:
 		return  # in der Kartenansicht steuert MapView; kein Umschauen, keine Schnellleiste, Klick fängt die Maus nicht ein
 	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
@@ -196,6 +200,9 @@ func _use_building(building: Building) -> void:
 		"crafting":
 			_hud.crafting_window.show_building(building.building_id, String(building.data.get("name", "?")))
 			_set_window(_hud.crafting_window, "interact")
+		"convert":
+			_hud.convert_window.show_building(building)
+			_set_window(_hud.convert_window, "interact")
 
 
 ## Gewählter Gegenstand als farbiger Kasten in der Hand (nur Ich-Sicht); Werkzeug und Waffe länglich.
@@ -215,7 +222,7 @@ func _update_held() -> void:
 		return
 	var box := BoxMesh.new()
 	var long: bool = Equipment.slot_type(slot["item"], _items) in ["tool", "weapon"]
-	box.size = Vector3(0.05, 0.05, 0.4) if long else Vector3(0.14, 0.14, 0.14)
+	box.size = Vector3(0.05, 0.05, 0.4) if long else Vector3(0.1, 0.1, 0.1)
 	_held.mesh = box
 	(_held.material_override as StandardMaterial3D).albedo_color = Color.html(String(_items.get(slot["item"], {}).get("color", "#ff00ff")))
 

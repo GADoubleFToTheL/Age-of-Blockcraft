@@ -78,5 +78,13 @@
 			"id": "crystal"
 		},
 		"points": 20
+	},
+	"first_mana": {
+		"name": "Erstes Mana",
+		"trigger": {
+			"type": "item",
+			"id": "mana"
+		},
+		"points": 10
 	}
 }

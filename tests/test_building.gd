@@ -158,3 +158,38 @@ func test_smelter_site_and_other_buildings_make_nothing() -> void:
 	store.setup("storehouse", GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"], Vector3i.ZERO)
 	assert_bool(store.tick_recipe(20.0, village, inventory)).is_false()  # kein Rezept
 	assert_int(village.get_stock("bronze")).is_equal(0)
+
+
+func _shrine(as_site: bool) -> Building:
+	var shrine: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	shrine.setup("crystal_shrine", GameData.load_json(GameData.BUILDINGS_PATH)["crystal_shrine"], Vector3i.ZERO, as_site)
+	return shrine
+
+
+func test_shrine_converts_one_or_all_crystal() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var village := Village.new(5)
+	village.research = Research.new({}, {}, items, GameData.load_json(GameData.MILESTONES_PATH))
+	var inventory := Inventory.new(items, 9, 18)
+	village.stock = {"crystal": 1}
+	inventory.add("crystal", 2)  # Kristall bleibt im Inventar, bis man umwandelt
+	var shrine := _shrine(false)
+	assert_int(shrine.convert_items(1, village, inventory)).is_equal(1)
+	assert_int(village.get_stock("crystal")).is_equal(0)  # erst aus dem Dorf-Vorrat
+	assert_int(inventory.count("crystal")).is_equal(2)
+	assert_int(village.get_stock("mana")).is_equal(10)
+	assert_bool(village.research.reached.has("first_mana")).is_true()
+	assert_int(shrine.convert_items(-1, village, inventory)).is_equal(2)  # „Alle umwandeln“
+	assert_int(inventory.count("crystal")).is_equal(0)
+	assert_int(village.get_stock("mana")).is_equal(30)
+
+
+func test_shrine_without_crystal_or_unfinished_does_nothing() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var village := Village.new(5)
+	var inventory := Inventory.new(items, 9, 18)
+	assert_int(_shrine(false).convert_items(-1, village, inventory)).is_equal(0)
+	assert_int(village.get_stock("mana")).is_equal(0)
+	inventory.add("crystal", 1)
+	assert_int(_shrine(true).convert_items(1, village, inventory)).is_equal(0)  # noch Baustelle
+	assert_int(inventory.count("crystal")).is_equal(1)

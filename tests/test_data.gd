@@ -59,7 +59,7 @@ func test_map_camera_values() -> void:
 func test_input_actions_exist() -> void:
 	# Jede Eingabe läuft über eine Input-Action (CLAUDE.md); fehlt eine, reagiert die Taste stumm nicht.
 	for action: String in ["map_view", "map_rotate_left", "map_rotate_right", "map_zoom_in", "map_zoom_out",
-			"map_select", "map_command", "follow", "research", "interact"]:
+			"map_select", "map_command", "follow", "research", "interact", "magic"]:
 		assert_bool(InputMap.has_action(action)).override_failure_message("Input-Action '%s' fehlt" % action).is_true()
 
 
@@ -230,4 +230,9 @@ func test_equipment_and_crafting_references() -> void:
 			assert_bool(_items.has(cost_id)).override_failure_message("'%s' kostet unbekanntes '%s'" % [item_id, cost_id]).is_true()
 	for building_id: String in buildings:
 		var opens: String = buildings[building_id].get("opens", "")
-		assert_bool(opens in ["", "crafting"]).override_failure_message("Unbekanntes Fenster '%s' bei '%s'" % [opens, building_id]).is_true()
+		assert_bool(opens in ["", "crafting", "convert"]).override_failure_message("Unbekanntes Fenster '%s' bei '%s'" % [opens, building_id]).is_true()
+		var conversion: Dictionary = buildings[building_id].get("convert", {})
+		assert_bool(opens != "convert" or not conversion.get("input", {}).is_empty()) \
+			.override_failure_message("'%s' wandelt nichts um" % building_id).is_true()
+		for item_id: String in conversion.get("input", {}).keys() + conversion.get("output", {}).keys():
+			assert_bool(_items.has(item_id)).override_failure_message("'%s' wandelt unbekanntes '%s' um" % [building_id, item_id]).is_true()

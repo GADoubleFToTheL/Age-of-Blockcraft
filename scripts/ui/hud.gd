@@ -22,6 +22,8 @@ var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 @onready var inventory_window: InventoryWindow = $InventoryWindow
 @onready var research_tree: ResearchTree = $ResearchTree
 @onready var crafting_window: CraftingWindow = $CraftingWindow
+@onready var magic_tree: ResearchTree = $MagicTree
+@onready var convert_window: ConvertWindow = $ConvertWindow
 @onready var _interact_hint: Label = $InteractHint
 
 
@@ -88,9 +90,11 @@ func show_village(village: Village) -> void:
 		village.research.changed.connect(_refresh_village)
 		village.research.changed.connect(_rebuild_build_bar)
 		research_tree.setup(village, _inventory, _items)
+		magic_tree.setup(village, _inventory, _items)
 		village.research.milestone.connect(func(title: String, points: int) -> void:
 			show_hint("Meilenstein: %s! +%d Forschungspunkte" % [title, points], 4.0))
 	crafting_window.setup(village, _inventory, _items)
+	convert_window.setup(village, _inventory, _items)
 	_refresh_village()
 	_rebuild_build_bar()
 
