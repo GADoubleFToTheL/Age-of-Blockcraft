@@ -40,7 +40,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_hud.building_chosen.connect(func(id: String) -> void: _build_mode.set_active(true, id))
 	_interaction.mining_progress_changed.connect(_hud.set_mining_progress)
 	_interaction.hint.connect(_hud.show_hint)
-	_build_mode.setup(terrain, library, village, buildings, items, inventory, buildings_root)
+	_build_mode.setup(terrain, library, village, buildings, items, inventory, buildings_root, world)
 	_build_mode.hint.connect(_hud.show_hint)
 	_hud.show_village(village)
 	_map_view.setup(world, village, map_camera, map_pan_limit)

@@ -70,7 +70,7 @@ static func camera_offset(pitch_deg: float, distance: float) -> Vector3:
 
 ## Punkt pos höchstens radius von center entfernt halten (gleiche Richtung).
 static func clamp_to_radius(center: Vector2, pos: Vector2, radius: float) -> Vector2:
-	return center + (pos - center).limit_length(radius)
+	return center + (pos - center).limit_length(maxf(radius, 0.0))  # kleine Sichtweite: nicht verschieben statt hin und her springen
 
 
 ## Auswahlrechteck zwischen zwei Mauspunkten, in jede Zugrichtung; ein Klick ergibt ein kleines Quadrat.
@@ -120,7 +120,9 @@ func _process(delta: float) -> void:
 	# shortcut: Kamera nur im geladenen Umkreis der Figur; erweitern, wenn eine Karte der ganzen Welt gebraucht wird
 	var flat: Vector2 = clamp_to_radius(Vector2(_player.global_position.x, _player.global_position.z),
 		Vector2(global_position.x + move.x, global_position.z + move.z), _pan_limit)
-	var ground: int = _world.ground_y(floori(flat.x), floori(flat.y), floori(global_position.y) + 40, 80)
+	# Von über dem höchsten Gelände suchen: so landet der Drehpunkt auch nach einem tiefen Schacht auf der Oberfläche.
+	var from_y: int = maxi(floori(global_position.y) + 40, ceili(WorldGenerator.HEIGHT_AMPLITUDE) + WorldGenerator.TREE_MAX_HEIGHT + 40)
+	var ground: int = _world.ground_y(floori(flat.x), floori(flat.y), from_y, from_y - floori(global_position.y) + 40)
 	var y: float = global_position.y if ground < -999 else lerpf(global_position.y, float(ground), minf(1.0, delta * 5.0))
 	global_position = Vector3(flat.x, y, flat.y)
 

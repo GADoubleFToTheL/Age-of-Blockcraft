@@ -19,6 +19,7 @@ var active: bool = false
 var building_id: String = DEFAULT_ID
 
 var _tool: VoxelTool
+var _world: WorldAccess
 var _library: VoxelBlockyLibrary
 var _village: Village
 var _buildings: Dictionary
@@ -37,7 +38,8 @@ var _shown_hint: String = ""
 
 
 func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, village: Village, buildings: Dictionary,
-		items: Dictionary, inventory: Inventory, root: Node3D) -> void:
+		items: Dictionary, inventory: Inventory, root: Node3D, world: WorldAccess) -> void:
+	_world = world
 	_tool = terrain.get_voxel_tool()
 	_tool.channel = VoxelBuffer.CHANNEL_TYPE
 	_library = library
@@ -95,6 +97,17 @@ static func edit_area(origin: Vector3i, size: Vector3i) -> AABB:
 	return AABB(Vector3(origin - Vector3i(0, FILL_DEPTH, 0)), Vector3(size + Vector3i(0, FILL_DEPTH + 1, 0)))
 
 
+## Wilde Pflanze (z. B. Laub): als Pflanze markiert und von keinem Gegenstand setzbar.
+## Selbst gesetztes Holz ist derselbe Block wie ein Stamm, darauf darf aber gebaut werden.
+static func is_wild_plant(block_name: String, blocks: Dictionary, items: Dictionary) -> bool:
+	if not bool(blocks.get(block_name, {}).get("plant", false)):
+		return false
+	for item: Dictionary in items.values():
+		if item.get("places_block", "") == block_name:
+			return false
+	return true
+
+
 ## Kosten als Text, z. B. „20 Holz, 5 Stein“.
 static func cost_text(cost: Dictionary, items: Dictionary) -> String:
 	var parts: PackedStringArray = []
@@ -115,7 +128,8 @@ func _process(_delta: float) -> void:
 	else:
 		_origin = footprint_origin(hit.position, size)
 		_ghost.position = Vector3(_origin) + Vector3(size) / 2.0
-		_problem = _find_problem(data, size)
+		var wild: bool = is_wild_plant(_world.block_at(hit.position), _world.blocks, _items)
+		_problem = "Nicht auf Bäumen bauen" if wild else _find_problem(data, size)
 	_material.albedo_color = COLOR_OK if _problem.is_empty() else COLOR_BAD
 	var text: String = "%s bauen (%s) – Linksklick: bauen, %s: abbrechen" % [
 		String(data.get("name", building_id)), cost_text(data.get("cost", {}), _items),
@@ -179,8 +193,11 @@ func _place() -> void:
 	set_active(false)
 	building_placed.emit(building)
 	if not building.is_finished():
-		hint.emit("Baustelle gesetzt – Dorfbewohner auswählen, Rechtsklick auf die Baustelle" if _map_view.active
-			else "Baustelle gesetzt – linke Maustaste darauf halten zum Bauen", 4.0)
+		var text: String = "Baustelle gesetzt – linke Maustaste darauf halten zum Bauen"
+		if _map_view.active:
+			text = "Baustelle gesetzt – Tab drücken, dann linke Maustaste darauf halten zum Bauen" if _village.units.is_empty() \
+				else "Baustelle gesetzt – Dorfbewohner auswählen, Rechtsklick auf die Baustelle"
+		hint.emit(text, 4.0)
 
 
 static func _cells(origin: Vector3i, size: Vector3i) -> Array[Vector3i]:

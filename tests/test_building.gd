@@ -110,3 +110,12 @@ func test_build_button_text() -> void:
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	assert_str(Hud.build_button_text(buildings["storehouse"], items)).is_equal("Lager (20 Holz)")
+
+
+func test_no_building_on_wild_plants_only() -> void:
+	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	assert_bool(BuildMode.is_wild_plant("leaves", blocks, items)).is_true()  # Baumkrone von oben
+	assert_bool(BuildMode.is_wild_plant("log", blocks, items)).is_false()  # Holzboden, selbst gesetzt
+	assert_bool(BuildMode.is_wild_plant("grass", blocks, items)).is_false()
+	assert_bool(BuildMode.is_wild_plant("stone", blocks, items)).is_false()

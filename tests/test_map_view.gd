@@ -15,6 +15,9 @@ func test_clamp_to_radius() -> void:
 	assert_vector(MapView.clamp_to_radius(center, Vector2(13, 14), 20.0)).is_equal(Vector2(13, 14))  # drinnen: bleibt
 	var outside: Vector2 = MapView.clamp_to_radius(center, Vector2(10, 110), 20.0)
 	assert_vector(outside).is_equal_approx(Vector2(10, 30), Vector2.ONE * 0.001)  # auf den Rand, gleiche Richtung
+	# Sichtweite 32 oder kleiner ergibt Umkreis 0 oder weniger: Kamera bleibt über der Figur, springt nicht hin und her.
+	assert_vector(MapView.clamp_to_radius(center, Vector2(13, 14), 0.0)).is_equal(center)
+	assert_vector(MapView.clamp_to_radius(center, Vector2(13, 14), -8.0)).is_equal(center)
 
 
 func test_drag_rect_any_direction_and_click() -> void:

@@ -22,6 +22,7 @@ var _mining_progress: float = 0.0
 ## Abbauen gesperrt, bis die Taste losgelassen wird: nach dem Einfangen der Maus (der Klick soll nichts abbauen)
 ## und nach einem Block ohne Härte (sonst gräbt Halten einen Tunnel im Bildtakt).
 var _mine_locked: bool = false
+var _building_hold: bool = false  ## dieses Halten baut gerade eine Baustelle
 var _cursor: MeshInstance3D
 var _village: Village
 
@@ -85,16 +86,22 @@ func _process(delta: float) -> void:
 		_mine_locked = true
 	elif not Input.is_action_pressed("mine"):
 		_mine_locked = false
+		_building_hold = false
 	if _mine_locked or not Input.is_action_pressed("mine"):
 		_set_progress(0.0)
 		return
 	if site != null:
+		_building_hold = true
 		site.add_work(delta)
 		_mining_target = NO_CELL  # angefangener Block zählt danach nicht weiter
 		_set_progress(site.progress)
 		if site.is_finished():
 			_mine_locked = true  # sonst baut weiter Halten gleich den Boden darunter ab
 			_set_progress(0.0)
+		return
+	if _building_hold:  # Baustelle ist fertig (auch durch Dorfbewohner) oder nicht mehr im Blick: erst loslassen
+		_mine_locked = true
+		_set_progress(0.0)
 		return
 	if hit == null:
 		_set_progress(0.0)

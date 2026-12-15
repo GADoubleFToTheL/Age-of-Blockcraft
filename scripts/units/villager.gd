@@ -85,7 +85,7 @@ func set_selected(on: bool) -> void:
 
 
 func is_following() -> bool:
-	return _state == State.FOLLOW
+	return _state == State.FOLLOW or (_state == State.MINE and _resume == State.FOLLOW)  # auch beim Wegräumen eines Hindernisses
 
 
 ## Hingehen und dort warten.
@@ -376,8 +376,8 @@ func _walk(delta: float) -> void:
 func _give_up() -> void:
 	if _state == State.MOVE:
 		_state = State.IDLE  # kommt nicht hin: bleibt stehen, wo er ist
-	elif _state == State.FOLLOW:
-		_start_walk(State.FOLLOW)  # weiter versuchen
+	elif _state == State.FOLLOW or _state == State.BUILD:
+		_start_walk(_state)  # Befehl nicht vergessen: weiter versuchen
 	elif _state == State.WALK:
 		if _method == "trees":
 			_ignored[_tree_base_of(_target)] = true  # diesen Baum nicht mehr versuchen
@@ -433,11 +433,16 @@ func _mine(delta: float) -> void:
 		return
 	_world.remove(_mine_cell)
 	var drop: Dictionary = BlockInteraction.get_drop(_world.blocks.get(block_name, {}))
-	# Bewusst auch über carry_capacity: lieber etwas mehr tragen, als Abgebautes wegzuwerfen.
-	# Volle Dorfbewohner bauen nur noch Hindernisse auf dem Rückweg ab, das bleibt wenig.
-	if not drop.is_empty():
+	if not drop.is_empty() and picks_up(_resume, carried_total(), _capacity):
 		carried[drop["item"]] = int(carried.get(drop["item"], 0)) + int(drop["amount"])
 	_after_mining()
+
+
+## Hebt er ein abgebautes Hindernis auf? Bei der Arbeit und auf dem Rückweg immer (lieber etwas mehr tragen,
+## das bleibt wenig). Bei Befehlen (Hingehen, Folgen, Bauen) nur, solange Platz ist: Ein Weg quer durch einen Berg
+## würde sonst unbegrenzt einsammeln. Was nicht mehr passt, bleibt nicht liegen, es geht verloren.
+static func picks_up(resume: State, carried_now: int, capacity: int) -> bool:
+	return resume == State.WALK or resume == State.RETURN or carried_now < capacity
 
 
 func _after_mining() -> void:

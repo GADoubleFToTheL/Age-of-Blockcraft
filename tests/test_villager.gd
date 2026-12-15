@@ -167,3 +167,33 @@ func test_build_order_and_no_delivery_to_site() -> void:
 	assert_int(villager._state).is_equal(Villager.State.BUILD)
 	site.add_work(site.build_time())
 	assert_object(villager._nearest_dropoff()).is_same(site)
+
+
+func test_follower_clearing_obstacle_still_follows() -> void:
+	# Sonst hält ein F-Druck, während einer ein Hindernis wegräumt, die Gruppe nicht an.
+	var villager: Villager = _villager()
+	villager.order_follow(auto_free(Node3D.new()))
+	villager._begin_mining(Vector3i(1, 1, 1), villager._state)
+	assert_bool(villager.is_following()).is_true()
+	villager._begin_mining(Vector3i(1, 1, 1), Villager.State.MOVE)
+	assert_bool(villager.is_following()).is_false()
+
+
+func test_stuck_builder_keeps_build_order() -> void:
+	var village := Village.new(5)
+	var villager: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	villager.setup(GameData.load_json(GameData.UNITS_PATH)["gatherer"], "wood", null, village)
+	var site: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	site.setup("storehouse", GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"], Vector3i.ZERO, true)
+	villager.order_build(site)
+	villager._give_up()
+	assert_int(villager._state).is_equal(Villager.State.BUILD)
+	assert_object(villager._site).is_same(site)
+
+
+func test_obstacles_on_orders_respect_capacity() -> void:
+	for resume: Villager.State in [Villager.State.WALK, Villager.State.RETURN]:
+		assert_bool(Villager.picks_up(resume, 30, 10)).is_true()  # Arbeit und Rückweg: wie bisher
+	for resume: Villager.State in [Villager.State.MOVE, Villager.State.FOLLOW, Villager.State.BUILD]:
+		assert_bool(Villager.picks_up(resume, 9, 10)).is_true()
+		assert_bool(Villager.picks_up(resume, 10, 10)).is_false()
