@@ -119,3 +119,42 @@ func test_no_building_on_wild_plants_only() -> void:
 	assert_bool(BuildMode.is_wild_plant("log", blocks, items)).is_false()  # Holzboden, selbst gesetzt
 	assert_bool(BuildMode.is_wild_plant("grass", blocks, items)).is_false()
 	assert_bool(BuildMode.is_wild_plant("stone", blocks, items)).is_false()
+
+
+func _smelter(as_site: bool) -> Building:
+	var smelter: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	smelter.setup("smelter", GameData.load_json(GameData.BUILDINGS_PATH)["smelter"], Vector3i.ZERO, as_site)
+	return smelter
+
+
+func test_smelter_makes_bronze_every_ten_seconds() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var village := Village.new(5)
+	var inventory := Inventory.new(items, 9, 18)
+	village.stock = {"copper_ore": 1, "tin_ore": 2, "wood": 5}
+	inventory.add("copper_ore", 1)  # der Rest kommt aus dem Inventar der Figur
+	var smelter: Building = _smelter(false)
+	for i: int in 99:
+		assert_bool(smelter.tick_recipe(0.1, village, inventory)).is_false()  # 9,9 s
+	assert_bool(smelter.tick_recipe(0.11, village, inventory)).is_true()  # 0,11 statt 0,1: 100 × 0,1 ist beim Rechnen knapp unter 10
+	assert_int(village.get_stock("bronze")).is_equal(2)
+	assert_int(village.get_stock("copper_ore")).is_equal(0)  # erst aus dem Vorrat
+	assert_int(village.get_stock("wood")).is_equal(4)
+	assert_int(inventory.count("copper_ore")).is_equal(1)
+	assert_bool(smelter.tick_recipe(10.0, village, inventory)).is_true()  # zweiter Durchgang mit dem Erz der Figur
+	assert_int(inventory.count("copper_ore")).is_equal(0)
+	assert_int(village.get_stock("bronze")).is_equal(4)
+	assert_bool(smelter.tick_recipe(10.0, village, inventory)).is_false()  # Erz alle: wartet
+	assert_int(village.get_stock("bronze")).is_equal(4)
+
+
+func test_smelter_site_and_other_buildings_make_nothing() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var village := Village.new(5)
+	var inventory := Inventory.new(items, 9, 18)
+	village.stock = {"copper_ore": 5, "tin_ore": 5, "wood": 5}
+	assert_bool(_smelter(true).tick_recipe(20.0, village, inventory)).is_false()  # Baustelle
+	var store: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	store.setup("storehouse", GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"], Vector3i.ZERO)
+	assert_bool(store.tick_recipe(20.0, village, inventory)).is_false()  # kein Rezept
+	assert_int(village.get_stock("bronze")).is_equal(0)

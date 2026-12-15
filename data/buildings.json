@@ -60,5 +60,35 @@
 		"color": "#7d6fb0",
 		"foundation": "dirt",
 		"research_per_second": 0.2
+	},
+	"smelter": {
+		"name": "Schmelze",
+		"age": 2,
+		"requires_tech": "smelting",
+		"cost": {
+			"stone": 40,
+			"wood": 20,
+			"clay": 10
+		},
+		"health": 300.0,
+		"build_time": 20.0,
+		"size": [
+			2,
+			2,
+			2
+		],
+		"color": "#8a3b2b",
+		"foundation": "stone",
+		"recipe": {
+			"input": {
+				"copper_ore": 1,
+				"tin_ore": 1,
+				"wood": 1
+			},
+			"output": {
+				"bronze": 2
+			},
+			"seconds": 10.0
+		}
 	}
 }

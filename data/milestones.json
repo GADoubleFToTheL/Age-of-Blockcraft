@@ -46,5 +46,13 @@
 			"id": "tin_ore"
 		},
 		"points": 10
+	},
+	"first_bronze": {
+		"name": "Erste Bronze",
+		"trigger": {
+			"type": "item",
+			"id": "bronze"
+		},
+		"points": 15
 	}
 }

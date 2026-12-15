@@ -109,6 +109,9 @@ func test_buildings_reference_known_things() -> void:
 		for item_id: String in data.get("cost", {}):
 			if not _items.has(item_id) and item_id != "food":  # shortcut: Nahrung gibt es noch nicht als Gegenstand
 				fail("Gebäude '%s' kostet '%s', das fehlt in items.json" % [building_id, item_id])
+		var recipe: Dictionary = data.get("recipe", {})
+		for item_id: String in recipe.get("input", {}).keys() + recipe.get("output", {}).keys():
+			assert_bool(_items.has(item_id)).override_failure_message("Rezept von '%s' nennt unbekanntes '%s'" % [building_id, item_id]).is_true()
 		var foundation: String = data.get("foundation", "")
 		if not foundation.is_empty():
 			assert_bool(_blocks.has(foundation)).override_failure_message("Fundament '%s' fehlt in blocks.json" % foundation).is_true()

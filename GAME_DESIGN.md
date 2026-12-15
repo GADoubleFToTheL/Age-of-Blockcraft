@@ -107,6 +107,24 @@ Einheitentypen** („alle Schwertkämpfer: Schärfe I").
 - **Magie:** eigener Baum (siehe oben)
 - **Raketen:** roter Faden durch die Technik-Zeitalter
 
+**Forschungsbaum (Taste R):** Forschungen kosten **Forschungspunkte (FP)** und etwas Rohstoffe und wirken sofort.
+Punkte gibt es durch:
+- **Forschungsgebäude** (Denkerhütte): Punkte pro Sekunde
+- **Sammeln:** jeder Rohstoff, der im Dorf-Vorrat ankommt, bringt etwas (`research_value` in `items.json`)
+- **Meilensteine** (`data/milestones.json`): einmalige Punkte, z. B. erstes Lager, erstes Kupfer, Bronzezeit erreicht
+
+Der Baum ordnet sich selbst aus `techs.json` an (Voraussetzungen links, Zeitalter als Spaltengruppen).
+
+## 6b. Spielmodi (vorgemerkt, nach Etappe 8)
+
+- **Schnell:** kurze Partie, schnellere Punkte und Bauzeiten, kleines Ziel
+- **Normal**
+- **Lang:** langsamerer Fortschritt, große Ziele
+- **Endlose Welt:** die eigene Welt bleibt gespeichert, das Spiel ist nie „aus“
+
+Braucht Siegbedingungen und Speichern. Weil Kosten, Punkte und Raten in den Daten stehen, kann ein Modus sie
+später mit einer eigenen Datei verstärken oder abschwächen.
+
 ## 7. Gegner
 
 KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mit Technik- oder Magie-Schwerpunkt.
@@ -132,3 +150,4 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 7. Verzauberungen (Runentisch, Mana)
 8. Gegner-KI + Kampf
 → **Version 0.1**
+9. Spielmodi + Speichern (siehe 6b)

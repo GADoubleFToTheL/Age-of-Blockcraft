@@ -64,6 +64,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _village != null:
 		_village.research.add_points(_village.research_per_second() * delta)
+		for building: Node3D in _village.buildings:
+			(building as Building).tick_recipe(delta, _village, _player.inventory)
 
 
 ## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".

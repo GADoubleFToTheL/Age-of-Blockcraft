@@ -68,5 +68,27 @@
 		"effects": [
 			{ "stat": "population", "op": "add", "value": 5 }
 		]
+	},
+	"smelting": {
+		"name": "Schmelzen",
+		"category": "economy",
+		"age": 2,
+		"points": 20,
+		"cost": { "stone": 20, "clay": 10 },
+		"requires": ["fire"],
+		"description": "Schaltet die Schmelze frei: Sie macht aus Kupfer- und Zinnerz Bronze.",
+		"effects": []
+	},
+	"bronze_tools": {
+		"name": "Bronzewerkzeug",
+		"category": "tools",
+		"age": 2,
+		"points": 30,
+		"cost": { "bronze": 10, "wood": 10 },
+		"requires": ["stone_tools", "smelting"],
+		"description": "Figur und Dorfbewohner bauen noch einmal 25 % schneller ab.",
+		"effects": [
+			{ "stat": "mining_speed", "op": "mul", "value": 1.25 }
+		]
 	}
 }

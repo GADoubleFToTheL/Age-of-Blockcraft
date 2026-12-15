@@ -214,7 +214,18 @@ func _draw_lines() -> void:
 		for required: String in techs[id].get("requires", []):
 			if not _positions.has(required):
 				continue
-			var from: Vector2 = _positions[required] + Vector2(NODE_SIZE.x, NODE_SIZE.y / 2.0)
-			var to: Vector2 = _positions[id] + Vector2(0.0, NODE_SIZE.y / 2.0)
 			var done: bool = _research.researched.has(required)
-			_canvas.draw_line(from, to, LINE_DONE if done else LINE_COLOR, 2.0, true)
+			_canvas.draw_polyline(line_points(_positions[required], _positions[id]), LINE_DONE if done else LINE_COLOR, 2.0, true)
+
+
+## Linie zwischen zwei Kästchen (linke obere Ecken). Nachbarspalten: gerade. Überspringt sie Spalten,
+## läuft sie im Zwischenraum unter der Zielzeile, damit sie nicht durch andere Kästchen geht.
+static func line_points(from_corner: Vector2, to_corner: Vector2) -> PackedVector2Array:
+	var from: Vector2 = from_corner + Vector2(NODE_SIZE.x, NODE_SIZE.y / 2.0)
+	var to: Vector2 = to_corner + Vector2(0.0, NODE_SIZE.y / 2.0)
+	if to.x - from.x <= GAP.x + 1.0:
+		return PackedVector2Array([from, to])
+	var lane: float = to_corner.y + NODE_SIZE.y + GAP.y / 2.0
+	var out_x: float = from.x + GAP.x / 2.0
+	var in_x: float = to.x - GAP.x / 2.0
+	return PackedVector2Array([from, Vector2(out_x, from.y), Vector2(out_x, lane), Vector2(in_x, lane), Vector2(in_x, to.y), to])

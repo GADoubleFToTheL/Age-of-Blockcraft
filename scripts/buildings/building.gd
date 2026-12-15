@@ -14,6 +14,7 @@ var size: Vector3i
 var progress: float = 1.0  ## 0 = gerade begonnen, 1 = fertig
 
 var _material: StandardMaterial3D
+var _recipe_time: float = 0.0  ## Sekunden seit Beginn des laufenden Durchgangs
 
 
 func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: bool = false) -> void:
@@ -42,6 +43,28 @@ func build_time() -> float:
 
 func is_finished() -> bool:
 	return progress >= 1.0
+
+
+## Rezept aus buildings.json ("recipe": input, output, seconds), z. B. Schmelze: Erz + Holz → Bronze.
+## Läuft nur, wenn das Gebäude fertig ist und alles da ist (erst Dorf-Vorrat, dann Inventar der Figur);
+## sonst wartet es. Ergebnis kommt in den Dorf-Vorrat. true = ein Durchgang ist fertig geworden.
+func tick_recipe(delta: float, village: Village, inventory: Inventory) -> bool:
+	var recipe: Dictionary = data.get("recipe", {})
+	if recipe.is_empty() or not is_finished():
+		return false
+	var input: Dictionary = recipe.get("input", {})
+	if not village.missing(input, inventory).is_empty():
+		_recipe_time = 0.0
+		return false
+	_recipe_time += delta
+	if _recipe_time < float(recipe.get("seconds", 10.0)):
+		return false
+	_recipe_time = 0.0
+	village.pay(input, inventory)
+	var output: Dictionary = recipe.get("output", {})
+	for item_id: String in output:
+		village.add_stock(item_id, int(output[item_id]))
+	return true
 
 
 ## Baufortschritt nach seconds Arbeit; mehrere Arbeiter rufen das jeder für sich auf.

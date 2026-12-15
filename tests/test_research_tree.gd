@@ -58,3 +58,17 @@ func test_build_bar_shows_only_unlocked_buildings() -> void:
 	research.age = 2
 	assert_array(Hud.buildable_ids(buildings, research)).contains_exactly(["hut", "later", "needs_fire"])
 	assert_array(Hud.buildable_ids(buildings, null)).contains_exactly(["hut", "later", "needs_fire"])  # ohne Forschung alles
+
+
+## Eine Linie über mehrere Spalten darf nicht durch die Kästchen dazwischen laufen.
+func test_long_lines_go_around_boxes() -> void:
+	var step := ResearchTree.NODE_SIZE + ResearchTree.GAP
+	assert_int(ResearchTree.line_points(Vector2.ZERO, Vector2(step.x, step.y)).size()).is_equal(2)  # Nachbarspalte: gerade
+	var points: PackedVector2Array = ResearchTree.line_points(Vector2.ZERO, Vector2(step.x * 3, 0))
+	var middle_box := Rect2(Vector2(step.x, 0), ResearchTree.NODE_SIZE)
+	for i: int in points.size() - 1:
+		for t: float in [0.1, 0.5, 0.9]:
+			var p: Vector2 = points[i].lerp(points[i + 1], t)
+			assert_bool(middle_box.has_point(p) or Rect2(Vector2(step.x * 2, 0), ResearchTree.NODE_SIZE).has_point(p)) \
+				.override_failure_message("Linie läuft bei %s durch ein Kästchen" % p).is_false()
+	assert_that(points[points.size() - 1]).is_equal(Vector2(step.x * 3, ResearchTree.NODE_SIZE.y / 2.0))

@@ -56,5 +56,11 @@
 		"stack_size": 64,
 		"color": "#b9bcc8",
 		"research_value": 0.5
+	},
+	"bronze": {
+		"name": "Bronze",
+		"stack_size": 64,
+		"color": "#cd7f32",
+		"research_value": 1.0
 	}
 }
