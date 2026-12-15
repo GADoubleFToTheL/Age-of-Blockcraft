@@ -176,6 +176,15 @@ func _command() -> void:
 		hint.emit("Erst Dorfbewohner auswählen (linke Maustaste ziehen)", 2.0)
 		return
 	var hit: VoxelRaycastResult = pointed_voxel()
+	var mouse: Vector2 = get_viewport().get_mouse_position()
+	var from: Vector3 = _camera.project_ray_origin(mouse)
+	var site: Building = Building.pick(_village.buildings, from, _camera.project_ray_normal(mouse),
+		from.distance_to(Vector3(hit.position)) if hit != null else COMMAND_REACH)
+	if site != null and not site.is_finished():
+		for villager: Villager in selected:
+			villager.order_build(site)
+		hint.emit("Bauen", 2.0)
+		return
 	if hit == null:
 		hint.emit("Dort ist kein Gelände geladen", 2.0)
 		return

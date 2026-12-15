@@ -153,3 +153,17 @@ func test_mined_obstacle_keeps_order() -> void:
 	villager._begin_mining(Vector3i(1, 1, 1), Villager.State.MOVE)
 	villager._after_mining()
 	assert_int(villager._state).is_equal(Villager.State.MOVE)
+
+
+func test_build_order_and_no_delivery_to_site() -> void:
+	var village := Village.new(5)
+	var villager: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	villager.setup(GameData.load_json(GameData.UNITS_PATH)["gatherer"], "wood", null, village)
+	var site: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	site.setup("storehouse", GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"], Vector3i.ZERO, true)
+	village.buildings.append(site)
+	assert_object(villager._nearest_dropoff()).is_null()  # an eine Baustelle wird nichts geliefert
+	villager.order_build(site)
+	assert_int(villager._state).is_equal(Villager.State.BUILD)
+	site.add_work(site.build_time())
+	assert_object(villager._nearest_dropoff()).is_same(site)

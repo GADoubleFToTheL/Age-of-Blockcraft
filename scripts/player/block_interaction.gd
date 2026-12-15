@@ -1,11 +1,13 @@
 class_name BlockInteraction
 extends Node
 ## Abbauen (Maustaste halten, Dauer nach Härte) und Platzieren (Rechtsklick, Block aus der Schnellleiste)
-## per Zielstrahl durch das Fadenkreuz.
+## per Zielstrahl durch das Fadenkreuz. Zielt man auf eine Baustelle, baut Halten sie stattdessen auf.
 ## Angepasst aus Zylann/voxelgame (MIT), siehe CREDITS.md.
 
 signal mining_progress_changed(progress: float)  ## 0.0 … 1.0
 signal hint(text: String)
+
+const NO_CELL: Vector3i = Vector3i(0, -100000, 0)
 
 var reach: float = 10.0  ## Reichweite ab dem Kopf der Figur
 
@@ -21,6 +23,7 @@ var _mining_progress: float = 0.0
 ## und nach einem Block ohne Härte (sonst gräbt Halten einen Tunnel im Bildtakt).
 var _mine_locked: bool = false
 var _cursor: MeshInstance3D
+var _village: Village
 
 @onready var _player: Player = get_parent()
 @onready var _head: Node3D = get_parent().get_node("Head")
@@ -28,7 +31,8 @@ var _cursor: MeshInstance3D
 
 
 func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionary, items: Dictionary,
-		inventory: Inventory, mining_speed: float) -> void:
+		inventory: Inventory, mining_speed: float, village: Village) -> void:
+	_village = village
 	_terrain_tool = terrain.get_voxel_tool()
 	_terrain_tool.channel = VoxelBuffer.CHANNEL_TYPE
 	_library = library
@@ -72,7 +76,8 @@ func _process(delta: float) -> void:
 		return
 	var aiming: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not _player.is_building()
 	var hit: VoxelRaycastResult = pointed_voxel() if aiming else null  # ohne gefangene Maus (Karte, Inventar) kein Zielwürfel
-	_cursor.visible = hit != null
+	var site: Building = _pointed_site(hit) if aiming else null
+	_cursor.visible = hit != null and site == null
 	if hit != null:
 		_cursor.position = Vector3(hit.position)
 
@@ -80,7 +85,18 @@ func _process(delta: float) -> void:
 		_mine_locked = true
 	elif not Input.is_action_pressed("mine"):
 		_mine_locked = false
-	if hit == null or _mine_locked or not Input.is_action_pressed("mine"):
+	if _mine_locked or not Input.is_action_pressed("mine"):
+		_set_progress(0.0)
+		return
+	if site != null:
+		site.add_work(delta)
+		_mining_target = NO_CELL  # angefangener Block zählt danach nicht weiter
+		_set_progress(site.progress)
+		if site.is_finished():
+			_mine_locked = true  # sonst baut weiter Halten gleich den Boden darunter ab
+			_set_progress(0.0)
+		return
+	if hit == null:
 		_set_progress(0.0)
 		return
 	if hit.position != _mining_target:
@@ -146,6 +162,21 @@ func pointed_voxel(distance: float = -1.0) -> VoxelRaycastResult:
 	var camera_distance: float = _camera.global_position.distance_to(_head.global_position)
 	return _terrain_tool.raycast(_camera.global_position, -_camera.global_basis.z,
 		(reach if distance < 0.0 else distance) + camera_distance)
+
+
+## Unfertige Baustelle im Fadenkreuz, wenn sie näher ist als der anvisierte Block; sonst null.
+func _pointed_site(hit: VoxelRaycastResult) -> Building:
+	if _village == null:
+		return null
+	var from: Vector3 = _camera.global_position
+	var direction: Vector3 = -_camera.global_basis.z
+	var max_distance: float = reach + from.distance_to(_head.global_position)
+	if hit != null:
+		var entry: Variant = AABB(Vector3(hit.position), Vector3.ONE).intersects_ray(from, direction)
+		if entry != null:
+			max_distance = minf(max_distance, from.distance_to(entry))
+	var site: Building = Building.pick(_village.buildings, from, direction, max_distance)
+	return site if site != null and not site.is_finished() else null
 
 
 ## Drahtwürfel als Markierung für den anvisierten Block.

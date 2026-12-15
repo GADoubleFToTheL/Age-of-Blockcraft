@@ -1,14 +1,22 @@
 class_name Building
 extends StaticBody3D
-## Ein fertiges Gebäude: einfacher Kasten mit Kollision. Größe und Farbe aus data/buildings.json.
+## Ein Gebäude: einfacher Kasten mit Kollision. Größe, Farbe und Bauzeit aus data/buildings.json.
+## Als Baustelle (as_site) ist es erst halb durchsichtig und wächst mit dem Baufortschritt von unten nach oben.
+
+signal finished
+
+const SITE_ALPHA: float = 0.4
 
 var building_id: String
 var data: Dictionary
 var origin: Vector3i  ## untere Ecke (kleinstes x, y, z) in Block-Koordinaten
 var size: Vector3i
+var progress: float = 1.0  ## 0 = gerade begonnen, 1 = fertig
+
+var _material: StandardMaterial3D
 
 
-func setup(id: String, building_data: Dictionary, corner: Vector3i) -> void:
+func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: bool = false) -> void:
 	building_id = id
 	data = building_data
 	origin = corner
@@ -16,21 +24,71 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i) -> void:
 	position = Vector3(origin) + Vector3(size) / 2.0
 	var box := BoxMesh.new()
 	box.size = Vector3(size)
-	var material := StandardMaterial3D.new()
-	material.albedo_color = Color.html(String(building_data.get("color", "#ffffff")))
-	box.material = material
+	_material = StandardMaterial3D.new()
+	_material.albedo_color = Color.html(String(building_data.get("color", "#ffffff")))
+	box.material = _material
 	($Mesh as MeshInstance3D).mesh = box
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(size)
 	($Collision as CollisionShape3D).shape = shape
+	progress = 0.0 if as_site and build_time() > 0.0 else 1.0
+	_show_progress()
 
+
+## Sekunden, die ein Arbeiter allein zum Bauen braucht (0 = sofort fertig).
+func build_time() -> float:
+	return float(data.get("build_time", 0.0))
+
+
+func is_finished() -> bool:
+	return progress >= 1.0
+
+
+## Baufortschritt nach seconds Arbeit; mehrere Arbeiter rufen das jeder für sich auf.
+static func progress_after(current: float, seconds: float, time_needed: float) -> float:
+	if time_needed <= 0.0:
+		return 1.0
+	return minf(1.0, current + seconds / time_needed)
+
+
+func add_work(seconds: float) -> void:
+	if is_finished():
+		return
+	progress = progress_after(progress, seconds, build_time())
+	_show_progress()
+	if is_finished():
+		finished.emit()
+
+
+## Nächstes Gebäude, das der Strahl innerhalb von max_distance trifft, sonst null.
+static func pick(candidates: Array[Node3D], from: Vector3, direction: Vector3, max_distance: float) -> Building:
+	var best: Building = null
+	var best_distance: float = max_distance
+	for node: Node3D in candidates:
+		var building := node as Building
+		if building == null:
+			continue
+		var hit: Variant = building.get_aabb().intersects_ray(from, direction)
+		if hit != null and from.distance_to(hit) <= best_distance:
+			best_distance = from.distance_to(hit)
+			best = building
+	return best
 
 func get_aabb() -> AABB:
 	return AABB(Vector3(origin), Vector3(size))
 
 
+## Nur fertige Gebäude nehmen Rohstoffe an.
 func is_dropoff() -> bool:
-	return bool(data.get("dropoff", false))
+	return bool(data.get("dropoff", false)) and is_finished()
+
+
+func _show_progress() -> void:
+	var mesh: MeshInstance3D = $Mesh
+	_material.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED if is_finished() else BaseMaterial3D.TRANSPARENCY_ALPHA
+	_material.albedo_color.a = 1.0 if is_finished() else SITE_ALPHA
+	mesh.scale.y = maxf(progress, 0.05)
+	mesh.position.y = -size.y * (1.0 - mesh.scale.y) / 2.0  # wächst vom Boden nach oben
 
 
 ## Spalten (x, z) im Ring direkt um die Grundfläche, ohne Ecken; Seite für Seite, zuerst die in +x-Richtung.

@@ -5,7 +5,7 @@ extends CharacterBody3D
 ## Keine echte Wegsuche: läuft gerade aufs Ziel zu, springt über 1 Block hohe Stufen, baut alles andere im Weg ab.
 ## Befehle aus der Kartenansicht: order_move (hingehen, warten), order_work (Arbeit an einer Stelle), order_follow, order_stop.
 
-enum State { FIND, WALK, MINE, RETURN, WAIT, MOVE, IDLE, FOLLOW }
+enum State { FIND, WALK, MINE, RETURN, WAIT, MOVE, IDLE, FOLLOW, BUILD }
 enum Step { NONE, JUMP, MINE_FRONT_HEAD, MINE_FRONT_ABOVE, MINE_CEILING }
 
 const JUMP_VELOCITY: float = 5.0
@@ -53,6 +53,7 @@ var _quarry_fails: int = 0
 var _leader: Node3D  ## wem er folgt
 var _work_center: Vector3  ## Mittelpunkt für die Arbeitssuche, wenn ihm eine Stelle befohlen wurde
 var _has_work_center: bool = false
+var _site: Building  ## Baustelle, an der er baut
 
 
 func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, village: Village) -> void:
@@ -91,6 +92,13 @@ func is_following() -> bool:
 func order_move(point: Vector3) -> void:
 	_goal = point
 	_start_walk(State.MOVE)
+
+
+## Zur Baustelle gehen und bauen, bis sie fertig ist; danach zurück an die eigene Arbeit.
+func order_build(site: Building) -> void:
+	_site = site
+	_goal = site.get_aabb().get_center()
+	_start_walk(State.BUILD)
 
 
 func order_stop() -> void:
@@ -227,6 +235,13 @@ func _physics_process(delta: float) -> void:
 				_state = State.IDLE
 			else:
 				_goal = _leader.global_position
+				_walk(delta)
+		State.BUILD:
+			if not is_instance_valid(_site) or _site.is_finished():
+				_state = State.FIND
+			elif _distance_to_box(_site.get_aabb()) < ARRIVE_DISTANCE:
+				_site.add_work(delta)
+			else:
 				_walk(delta)
 		State.WALK, State.RETURN, State.MOVE:
 			_walk(delta)

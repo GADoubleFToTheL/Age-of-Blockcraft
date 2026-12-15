@@ -35,7 +35,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 		world: WorldAccess, map_camera: Dictionary, map_pan_limit: float) -> void:
 	inventory = Inventory.new(items, int(player_data.get("hotbar_slots", 9)), int(player_data.get("inventory_slots", 18)))
 	_interaction.reach = float(player_data.get("reach", 10.0))
-	_interaction.setup(terrain, library, blocks, items, inventory, float(player_data.get("mining_speed", 1.0)))
+	_interaction.setup(terrain, library, blocks, items, inventory, float(player_data.get("mining_speed", 1.0)), village)
 	_hud.setup(inventory, items)
 	_interaction.mining_progress_changed.connect(_hud.set_mining_progress)
 	_interaction.hint.connect(_hud.show_hint)

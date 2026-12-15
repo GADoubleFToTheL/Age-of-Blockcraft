@@ -57,9 +57,17 @@ func _ready() -> void:
 	_player.get_node("BuildMode").building_placed.connect(_on_building_placed)
 
 
-## Neues Gebäude: die Dorfbewohner aus "spawns" erscheinen daneben (solange unit_limit nicht erreicht ist).
-## shortcut: jedes Lager bringt Dorfbewohner mit; ersetzen, sobald die Hütte Einheiten ausbildet.
+## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".
 func _on_building_placed(building: Building) -> void:
+	if building.is_finished():
+		_spawn_units(building)
+	else:
+		building.finished.connect(_spawn_units.bind(building), CONNECT_ONE_SHOT)
+
+
+## Dorfbewohner aus "spawns" neben das Gebäude stellen (solange unit_limit nicht erreicht ist).
+## shortcut: jedes Lager bringt Dorfbewohner mit; ersetzen, sobald die Hütte Einheiten ausbildet.
+func _spawn_units(building: Building) -> void:
 	var spawns: Array = building.data.get("spawns", [])
 	var free: Array[Vector3] = _spawn_positions(building)
 	for i: int in spawns.size():

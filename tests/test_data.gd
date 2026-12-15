@@ -76,6 +76,12 @@ func test_job_blocks_are_known_and_unique() -> void:
 	assert_bool(seen.is_empty()).is_false()
 
 
+func test_build_times() -> void:
+	for data: Dictionary in GameData.load_json(GameData.BUILDINGS_PATH).values():
+		if data.has("build_time"):
+			assert_float(float(data["build_time"])).override_failure_message("build_time bei %s" % data.get("name", "?")).is_greater_equal(0.0)
+
+
 func test_player_values() -> void:
 	var player: Dictionary = GameData.load_json(GameData.PLAYER_PATH)
 	assert_int(int(player.get("hotbar_slots", 0))).is_between(1, 9)  # Tasten 1–9

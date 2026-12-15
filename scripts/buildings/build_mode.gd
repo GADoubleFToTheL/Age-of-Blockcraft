@@ -156,10 +156,12 @@ func _place() -> void:
 		_tool.set_voxel(cell, BlockLibrary.AIR_ID)
 	var building: Building = BUILDING_SCENE.instantiate()
 	_root.add_child(building)
-	building.setup(BUILDING_ID, data, _origin)
+	building.setup(BUILDING_ID, data, _origin, true)
 	_village.buildings.append(building)
 	set_active(false)
 	building_placed.emit(building)
+	if not building.is_finished():
+		hint.emit("Baustelle gesetzt – linke Maustaste darauf halten zum Bauen", 4.0)
 
 
 static func _cells(origin: Vector3i, size: Vector3i) -> Array[Vector3i]:

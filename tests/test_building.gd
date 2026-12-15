@@ -66,3 +66,41 @@ func test_ring_cells_surround_footprint() -> void:
 	for cell: Vector2i in cells:
 		var inside: bool = cell.x >= 0 and cell.x < 3 and cell.y >= 0 and cell.y < 3
 		assert_bool(inside).is_false()
+
+
+func _storehouse(corner: Vector3i, as_site: bool) -> Building:
+	var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	building.setup("storehouse", GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"], corner, as_site)
+	return building
+
+
+func test_progress_after() -> void:
+	assert_float(Building.progress_after(0.0, 5.0, 10.0)).is_equal_approx(0.5, 0.0001)
+	assert_float(Building.progress_after(0.9, 5.0, 10.0)).is_equal(1.0)  # nie über fertig hinaus
+	assert_float(Building.progress_after(0.0, 1.0, 0.0)).is_equal(1.0)  # ohne Bauzeit sofort fertig
+
+
+func test_site_is_built_step_by_step() -> void:
+	var site: Building = _storehouse(Vector3i.ZERO, true)
+	var count: Array[int] = [0]
+	site.finished.connect(func() -> void: count[0] += 1)
+	assert_bool(site.is_finished()).is_false()
+	assert_bool(site.is_dropoff()).is_false()  # Baustelle nimmt nichts an
+	var half: float = site.build_time() / 2.0
+	site.add_work(half)
+	assert_float(site.progress).is_equal_approx(0.5, 0.0001)
+	site.add_work(half)
+	site.add_work(half)
+	assert_bool(site.is_finished()).is_true()
+	assert_bool(site.is_dropoff()).is_true()
+	assert_int(count[0]).is_equal(1)  # "fertig" nur einmal gemeldet
+	assert_bool(_storehouse(Vector3i.ZERO, false).is_finished()).is_true()  # ohne Baustelle sofort fertig
+
+
+func test_pick_nearest_building_on_ray() -> void:
+	var near: Building = _storehouse(Vector3i(5, 0, 0), false)
+	var far: Building = _storehouse(Vector3i(15, 0, 0), false)
+	var list: Array[Node3D] = [far, near]
+	assert_object(Building.pick(list, Vector3(0, 1, 1), Vector3.RIGHT, 100.0)).is_same(near)
+	assert_object(Building.pick(list, Vector3(0, 1, 1), Vector3.LEFT, 100.0)).is_null()  # daneben
+	assert_object(Building.pick(list, Vector3(0, 1, 1), Vector3.RIGHT, 3.0)).is_null()  # zu weit weg
