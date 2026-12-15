@@ -12,23 +12,22 @@ var _items: Dictionary
 var _slots: Array[ItemSlot] = []
 var _hint_time_left: float = 0.0
 var _village: Village
+var _buildings: Dictionary
+var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 
 @onready var _mining_bar: ProgressBar = $MiningBar
 @onready var _hint: Label = $Hint
 @onready var _hotbar: HBoxContainer = $Hotbar
 @onready var _village_label: Label = $Village
 @onready var inventory_window: InventoryWindow = $InventoryWindow
+@onready var research_tree: ResearchTree = $ResearchTree
 
 
 func setup(inventory: Inventory, items: Dictionary, buildings: Dictionary) -> void:
-	for building_id: String in buildings:
-		var button := Button.new()
-		button.text = build_button_text(buildings[building_id], items)
-		button.focus_mode = Control.FOCUS_NONE  # sonst schluckt der Knopf Tab und Leertaste
-		button.pressed.connect(func() -> void: building_chosen.emit(building_id))
-		$BuildBar.add_child(button)
 	_inventory = inventory
 	_items = items
+	_buildings = buildings
+	_rebuild_build_bar()
 	for i: int in inventory.hotbar_size:
 		var slot := ItemSlot.new()
 		_hotbar.add_child(slot)
@@ -77,9 +76,37 @@ func show_village(village: Village) -> void:
 	village.changed.connect(_refresh_village)
 	if village.research != null:
 		village.research.changed.connect(_refresh_village)
+		village.research.changed.connect(_rebuild_build_bar)
+		research_tree.setup(village, _inventory, _items)
 		village.research.milestone.connect(func(title: String, points: int) -> void:
 			show_hint("Meilenstein: %s! +%d Forschungspunkte" % [title, points], 4.0))
 	_refresh_village()
+	_rebuild_build_bar()
+
+
+## Gebäude, die gerade gebaut werden dürfen (Zeitalter und Forschung), in der Reihenfolge von buildings.json.
+static func buildable_ids(buildings: Dictionary, research: Research) -> Array[String]:
+	var ids: Array[String] = []
+	for building_id: String in buildings:
+		if research == null or research.building_problem(buildings[building_id]).is_empty():
+			ids.append(building_id)
+	return ids
+
+
+## Ein Knopf je baubarem Gebäude; neu nur, wenn sich die Auswahl ändert (z. B. nach dem Aufstieg).
+func _rebuild_build_bar() -> void:
+	var ids: Array[String] = buildable_ids(_buildings, _village.research if _village != null else null)
+	if ids == _shown_buildings:
+		return
+	_shown_buildings = ids
+	for child: Node in $BuildBar.get_children():
+		child.queue_free()
+	for building_id: String in ids:
+		var button := Button.new()
+		button.text = build_button_text(_buildings[building_id], _items)
+		button.focus_mode = Control.FOCUS_NONE  # sonst schluckt der Knopf Tab und Leertaste
+		button.pressed.connect(func() -> void: building_chosen.emit(building_id))
+		$BuildBar.add_child(button)
 
 
 ## Vorrat als Text, z. B. „Dorf: Holz 12 · Stein 5“.

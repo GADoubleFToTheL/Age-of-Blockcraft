@@ -59,7 +59,7 @@ func test_map_camera_values() -> void:
 func test_input_actions_exist() -> void:
 	# Jede Eingabe läuft über eine Input-Action (CLAUDE.md); fehlt eine, reagiert die Taste stumm nicht.
 	for action: String in ["map_view", "map_rotate_left", "map_rotate_right", "map_zoom_in", "map_zoom_out",
-			"map_select", "map_command", "follow"]:
+			"map_select", "map_command", "follow", "research"]:
 		assert_bool(InputMap.has_action(action)).override_failure_message("Input-Action '%s' fehlt" % action).is_true()
 
 
@@ -147,6 +147,15 @@ func test_research_data_references() -> void:
 	numbers.sort()
 	for i: int in numbers.size():
 		assert_int(numbers[i]).override_failure_message("Zeitalter-Nummern müssen 1, 2, 3 … ohne Lücke sein").is_equal(i + 1)
+	for tech_id: String in techs:  # kein Kreis: eine Forschung darf nicht (über Umwege) sich selbst brauchen
+		var todo: Array = techs[tech_id].get("requires", []).duplicate()
+		var seen: Dictionary = {}
+		while not todo.is_empty():
+			var required: String = todo.pop_back()
+			assert_str(required).override_failure_message("Forschung '%s' braucht über Umwege sich selbst" % tech_id).is_not_equal(tech_id)
+			if required != tech_id and not seen.has(required):
+				seen[required] = true
+				todo.append_array(techs.get(required, {}).get("requires", []))
 	for block_id: String in _blocks:
 		var tool: String = String(_blocks[block_id].get("required_tool", "none"))
 		assert_bool(tool == "none" or techs.has(tool)).override_failure_message("Block '%s': required_tool '%s' ist keine Forschung" % [block_id, tool]).is_true()

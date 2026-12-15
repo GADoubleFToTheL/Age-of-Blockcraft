@@ -24,7 +24,7 @@
 		"points": 5
 	},
 	"bronze_age": {
-		"name": "Bronzezeit",
+		"name": "Bronzezeit erreicht",
 		"trigger": {
 			"type": "age",
 			"id": "bronze_age"

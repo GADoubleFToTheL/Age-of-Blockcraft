@@ -63,12 +63,17 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if inventory != null and event.is_action_pressed("map_view") and not _hud.inventory_window.visible:
+	if inventory != null and event.is_action_pressed("map_view") and not _hud.inventory_window.visible and not _hud.research_tree.visible:
 		_set_map_view(not _map_view.active)
 		get_viewport().set_input_as_handled()
 		return
 	if _build_mode.active and event.is_action_pressed("release_mouse"):
 		_build_mode.set_active(false)  # Esc bricht das Bauen ab, in beiden Ansichten
+		get_viewport().set_input_as_handled()
+		return
+	if inventory != null and not _hud.inventory_window.visible and (event.is_action_pressed("research")
+			or (event.is_action_pressed("release_mouse") and _hud.research_tree.visible)):
+		_set_research_open(not _hud.research_tree.visible)  # in beiden Ansichten
 		get_viewport().set_input_as_handled()
 		return
 	if _map_view.active:
@@ -80,7 +85,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_head.rotation.x = clampf(_head.rotation.x - deg_to_rad(motion.y), deg_to_rad(-89.0), deg_to_rad(89.0))
 	elif captured and inventory != null and _handle_hotbar_input(event):
 		get_viewport().set_input_as_handled()
-	elif inventory != null and (event.is_action_pressed("inventory")
+	elif inventory != null and not _hud.research_tree.visible and (event.is_action_pressed("inventory")
 			or (event.is_action_pressed("release_mouse") and _hud.inventory_window.visible)):
 		_set_inventory_open(not _hud.inventory_window.visible)
 		get_viewport().set_input_as_handled()
@@ -149,6 +154,18 @@ func _set_inventory_open(open: bool) -> void:
 	else:
 		_hud.inventory_window.close()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Forschungsbaum: Maus frei; beim Schließen wird sie nur in der Figur-Ansicht wieder eingefangen.
+func _set_research_open(open: bool) -> void:
+	if open:
+		_build_mode.set_active(false)
+		_hud.research_tree.open()
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	else:
+		_hud.research_tree.close()
+		if not _map_view.active:
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 ## Der Platz, den die Figur einnimmt (für „kein Block in der Figur").

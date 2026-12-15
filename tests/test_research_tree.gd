@@ -1,0 +1,60 @@
+extends GdUnitTestSuite
+## Forschungsbaum: Anordnung aus den Daten, Kästchen-Text, Gebäudeleiste nach Zeitalter und Forschung.
+
+
+func test_layout_puts_requirements_left_and_ages_in_order() -> void:
+	var techs: Dictionary = {
+		"a": {"age": 1},
+		"b": {"age": 1, "requires": ["a"]},
+		"c": {"age": 1, "requires": ["b", "a"]},
+		"d": {"age": 1},
+		"e": {"age": 2, "requires": ["a"]},
+		"f": {"age": 2, "requires": ["e", "c"]},
+	}
+	var cells: Dictionary = ResearchTree.layout(techs)
+	assert_int(cells.size()).is_equal(techs.size())
+	for id: String in techs:
+		for required: String in techs[id].get("requires", []):
+			assert_int(cells[required].x).override_failure_message("%s muss links von %s stehen" % [required, id]).is_less(cells[id].x)
+	assert_int(cells["e"].x).is_greater(cells["c"].x)  # Bronzezeit-Spalten erst nach allen Steinzeit-Spalten
+	assert_int(cells["a"].x).is_equal(0)
+	assert_int(cells["d"].x).is_equal(0)
+	var seen: Dictionary = {}
+	for id: String in cells:
+		assert_bool(seen.has(cells[id])).override_failure_message("zwei Kästchen auf %s" % cells[id]).is_false()
+		seen[cells[id]] = true
+
+
+func test_layout_survives_a_circle() -> void:
+	var cells: Dictionary = ResearchTree.layout({"a": {"requires": ["b"]}, "b": {"requires": ["a"]}})
+	assert_int(cells.size()).is_equal(2)
+
+
+func test_layout_of_real_data_has_no_overlaps() -> void:
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	var cells: Dictionary = ResearchTree.layout(techs)
+	assert_int(cells.size()).is_equal(techs.size())
+	assert_int(cells["baskets"].x).is_greater(cells["stone_tools"].x)
+
+
+func test_node_text() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var text: String = ResearchTree.node_text({"name": "Feuer", "points": 10, "cost": {"wood": 10}}, items)
+	assert_str(text).is_equal("Feuer\n10 FP · 10 Holz")
+	assert_str(ResearchTree.node_text({"name": "Nichts", "points": 3}, items)).is_equal("Nichts\n3 FP")
+
+
+func test_build_bar_shows_only_unlocked_buildings() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var research := Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	var buildings: Dictionary = {
+		"hut": {"age": 1},
+		"later": {"age": 2},
+		"needs_fire": {"age": 1, "requires_tech": "fire"},
+	}
+	assert_array(Hud.buildable_ids(buildings, research)).contains_exactly(["hut"])
+	research.researched["fire"] = true
+	assert_array(Hud.buildable_ids(buildings, research)).contains_exactly(["hut", "needs_fire"])
+	research.age = 2
+	assert_array(Hud.buildable_ids(buildings, research)).contains_exactly(["hut", "later", "needs_fire"])
+	assert_array(Hud.buildable_ids(buildings, null)).contains_exactly(["hut", "later", "needs_fire"])  # ohne Forschung alles
