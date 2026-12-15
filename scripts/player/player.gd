@@ -47,7 +47,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	inventory = Inventory.new(items, int(player_data.get("hotbar_slots", 9)), int(player_data.get("inventory_slots", 18)))
 	_interaction.reach = float(player_data.get("reach", 10.0))
 	_interaction.setup(terrain, library, blocks, items, inventory, float(player_data.get("mining_speed", 1.0)), village)
-	_hud.setup(inventory, items, buildings)
+	_hud.setup(inventory, items, buildings, enchantments)
 	_hud.building_chosen.connect(func(id: String) -> void: _build_mode.set_active(true, id))
 	_interaction.mining_progress_changed.connect(_hud.set_mining_progress)
 	_interaction.hint.connect(_hud.show_hint)
@@ -203,6 +203,8 @@ func _use_building(building: Building) -> void:
 		"convert":
 			_hud.convert_window.show_building(building)
 			_set_window(_hud.convert_window, "interact")
+		"enchanting":
+			_set_window(_hud.enchant_window, "interact")
 
 
 ## Gewählter Gegenstand als farbiger Kasten in der Hand (nur Ich-Sicht); Werkzeug und Waffe länglich.

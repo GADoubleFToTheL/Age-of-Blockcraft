@@ -6,6 +6,8 @@ extends RefCounted
 
 signal changed
 
+const ARMOR: int = -2  ## Nummer des Rüstungsfelds für slot_at und set_enchantment (die normalen Felder zählen ab 0)
+
 var hotbar_size: int
 var selected: int = 0  ## gewähltes Feld der Schnellleiste
 ## Rüstungsfeld; liegt außerhalb der normalen Felder, damit add, count und remove_item es nie benutzen
@@ -29,6 +31,26 @@ func size() -> int:
 
 func get_slot(index: int) -> Dictionary:
 	return _slots[index]
+
+
+## Feld nach Nummer, auch das Rüstungsfeld (ARMOR).
+func slot_at(index: int) -> Dictionary:
+	return armor if index == ARMOR else _slots[index]
+
+
+## Setzt die Stufe einer Verzauberung auf dem Gegenstand in diesem Feld (auch im Rüstungsfeld).
+func set_enchantment(index: int, enchantment_id: String, level: int) -> void:
+	var slot: Dictionary = slot_at(index).duplicate(true)
+	if slot.is_empty():
+		return
+	var on_item: Dictionary = slot.get("enchantments", {})
+	on_item[enchantment_id] = level
+	slot["enchantments"] = on_item
+	if index == ARMOR:
+		armor = slot
+	else:
+		_slots[index] = slot
+	changed.emit()
 
 
 func get_selected() -> Dictionary:

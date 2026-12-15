@@ -25,6 +25,7 @@ var _mining_progress: float = 0.0
 ## und nach einem Block ohne Härte (sonst gräbt Halten einen Tunnel im Bildtakt).
 var _mine_locked: bool = false
 var _building_hold: bool = false  ## dieses Halten baut gerade eine Baustelle
+var _lucky: bool = false  ## Glück-Wurf für den Block, der gerade abgebaut wird
 var _cursor: MeshInstance3D
 var _village: Village
 
@@ -64,6 +65,11 @@ static func mining_time(hardness: float, mining_speed: float) -> float:
 ## true, wenn der Drop ins Inventar passt (kein Drop passt immer).
 static func has_room_for_drop(inventory: Inventory, drop: Dictionary) -> bool:
 	return drop.is_empty() or inventory.free_space_for(drop["item"]) >= int(drop["amount"])
+
+
+## Glück: Mit der Wahrscheinlichkeit luck (0 … 1) gibt es die doppelte Menge; roll ist eine Zufallszahl 0 … 1.
+static func drop_amount(amount: int, luck: float, roll: float) -> int:
+	return amount * 2 if roll < luck else amount
 
 
 ## Was ein Block beim Abbauen fallen lässt: {} oder {"item": ..., "amount": ...}.
@@ -127,6 +133,12 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		_set_progress(0.0)
 		return
 	var drop: Dictionary = get_drop(block)
+	if not drop.is_empty() and _mining_progress == 0.0:
+		_lucky = drop_amount(drop["amount"], _stat("luck", 0.0), randf()) > drop["amount"]  # einmal je Block würfeln
+	if _lucky and not drop.is_empty():
+		var doubled: Dictionary = {"item": drop["item"], "amount": drop["amount"] * 2}
+		if has_room_for_drop(_inventory, doubled):
+			drop = doubled  # passt das Doppelte nicht mehr, gibt es die einfache Menge statt „Inventar voll“
 	if not has_room_for_drop(_inventory, drop):
 		hint.emit("Inventar voll")
 		_set_progress(0.0)

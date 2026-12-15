@@ -44,12 +44,13 @@ func stock_added(item_id: String, amount: int) -> void:
 	notice("item", item_id)
 
 
-## Meldet ein Ereignis (type "item", "building" oder "age"). Passende Meilensteine zählen genau einmal.
+## Meldet ein Ereignis (type "item", "building", "age" oder "enchant"). Passende Meilensteine zählen genau einmal.
+## Ein Auslöser ohne "id" passt zu jedem Ereignis dieser Art (z. B. „Erste Verzauberung“).
 func notice(type: String, id: String) -> void:
 	for milestone_id: String in _milestones:
 		var entry: Dictionary = _milestones[milestone_id]
 		var trigger: Dictionary = entry.get("trigger", {})
-		if reached.has(milestone_id) or trigger.get("type", "") != type or String(trigger.get("id", "")) != id:
+		if reached.has(milestone_id) or trigger.get("type", "") != type or String(trigger.get("id", id)) != id:
 			continue
 		reached[milestone_id] = true
 		var gained: int = int(entry.get("points", 0))

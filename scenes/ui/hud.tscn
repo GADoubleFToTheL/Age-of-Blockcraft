@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/ui/research_tree.gd" id="3_tree"]
 [ext_resource type="Script" path="res://scripts/ui/crafting_window.gd" id="4_craft"]
 [ext_resource type="Script" path="res://scripts/ui/convert_window.gd" id="5_convert"]
+[ext_resource type="Script" path="res://scripts/ui/enchant_window.gd" id="6_enchant"]
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -157,3 +158,12 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("5_convert")
+
+[node name="EnchantWindow" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("6_enchant")

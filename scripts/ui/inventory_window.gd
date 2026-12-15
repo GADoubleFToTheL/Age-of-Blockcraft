@@ -5,18 +5,20 @@ extends Control
 ## Darunter das Rüstungsfeld: Es nimmt nur Rüstung an (sonst bleibt alles, wie es ist).
 
 const COLUMNS: int = 9
-const ARMOR: int = -2  ## Nummer des Rüstungsfelds für click_slot (die normalen Felder zählen ab 0)
+const ARMOR: int = Inventory.ARMOR  ## Nummer des Rüstungsfelds für click_slot
 
 var _inventory: Inventory
 var _items: Dictionary
+var _enchantments: Dictionary
 var _slots: Array[ItemSlot] = []
 var _marked: int = -1  ## markiertes Feld, -1 = keins
 var _armor_slot: ItemSlot
 
 
-func setup(inventory: Inventory, items: Dictionary) -> void:
+func setup(inventory: Inventory, items: Dictionary, enchantments: Dictionary = {}) -> void:
 	_inventory = inventory
 	_items = items
+	_enchantments = enchantments
 	var background := ColorRect.new()  # dunkelt das Spiel ab; die Klicks fängt das Fenster selbst
 	background.color = Color(0, 0, 0, 0.5)
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -101,9 +103,9 @@ func _add_grid(parent: Control) -> GridContainer:
 
 func _refresh() -> void:
 	for i: int in _slots.size():
-		_slots[i].show_slot(_inventory.get_slot(i), _items)
+		_slots[i].show_slot(_inventory.get_slot(i), _items, _enchantments)
 		_slots[i].set_highlighted(i == _marked)
-	_armor_slot.show_slot(_inventory.armor, _items)
+	_armor_slot.show_slot(_inventory.armor, _items, _enchantments)
 	_armor_slot.set_highlighted(_marked == ARMOR)
 	if _inventory.armor.is_empty():
 		_armor_slot.tooltip_text = "Rüstungsfeld: Rüstung hier hineinlegen"

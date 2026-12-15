@@ -172,6 +172,7 @@ func test_milestones_reference_known_things() -> void:
 		"item": _items,
 		"building": GameData.load_json(GameData.BUILDINGS_PATH),
 		"age": GameData.load_json(GameData.AGES_PATH),
+		"enchant": GameData.load_json(GameData.ENCHANTMENTS_PATH),
 	}
 	var milestones: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
 	assert_bool(milestones.is_empty()).is_false()
@@ -179,7 +180,7 @@ func test_milestones_reference_known_things() -> void:
 		var trigger: Dictionary = milestones[milestone_id].get("trigger", {})
 		var type: String = trigger.get("type", "")
 		assert_bool(known.has(type)).override_failure_message("Meilenstein '%s': unbekannte Art '%s'" % [milestone_id, type]).is_true()
-		assert_bool(known.get(type, {}).has(trigger.get("id", ""))).override_failure_message(
+		assert_bool(not trigger.has("id") or known.get(type, {}).has(trigger.get("id", ""))).override_failure_message(  # ohne id: jedes
 			"Meilenstein '%s': '%s' gibt es nicht" % [milestone_id, trigger.get("id", "")]).is_true()
 		assert_int(int(milestones[milestone_id].get("points", 0))).is_greater(0)
 	for item_id: String in _items:
@@ -230,9 +231,32 @@ func test_equipment_and_crafting_references() -> void:
 			assert_bool(_items.has(cost_id)).override_failure_message("'%s' kostet unbekanntes '%s'" % [item_id, cost_id]).is_true()
 	for building_id: String in buildings:
 		var opens: String = buildings[building_id].get("opens", "")
-		assert_bool(opens in ["", "crafting", "convert"]).override_failure_message("Unbekanntes Fenster '%s' bei '%s'" % [opens, building_id]).is_true()
+		assert_bool(opens in ["", "crafting", "convert", "enchanting"]).override_failure_message("Unbekanntes Fenster '%s' bei '%s'" % [opens, building_id]).is_true()
 		var conversion: Dictionary = buildings[building_id].get("convert", {})
 		assert_bool(opens != "convert" or not conversion.get("input", {}).is_empty()) \
 			.override_failure_message("'%s' wandelt nichts um" % building_id).is_true()
 		for item_id: String in conversion.get("input", {}).keys() + conversion.get("output", {}).keys():
 			assert_bool(_items.has(item_id)).override_failure_message("'%s' wandelt unbekanntes '%s' um" % [building_id, item_id]).is_true()
+
+
+func test_enchantments_reference_known_things() -> void:
+	var enchantments: Dictionary = GameData.load_json(GameData.ENCHANTMENTS_PATH)
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	assert_bool(enchantments.is_empty()).is_false()
+	for id: String in enchantments:
+		var enchantment: Dictionary = enchantments[id]
+		assert_bool(enchantment.get("applies_to", []).is_empty()).override_failure_message("'%s' passt zu nichts" % id).is_false()
+		for kind: String in enchantment.get("applies_to", []):
+			assert_bool(kind in ["tool", "weapon", "armor"]).override_failure_message("'%s': unbekannte Art '%s'" % [id, kind]).is_true()
+		var levels: Array = enchantment.get("levels", [])
+		assert_bool(levels.is_empty()).override_failure_message("'%s' hat keine Stufen" % id).is_false()
+		for i: int in levels.size():
+			var step: Dictionary = levels[i]
+			assert_int(int(step.get("level", 0))).override_failure_message("'%s': Stufen nicht lückenlos" % id).is_equal(i + 1)
+			assert_bool(techs.has(step.get("requires_tech", ""))).override_failure_message("'%s' braucht unbekannte Forschung" % id).is_true()
+			assert_bool(step.get("cost", {}).is_empty()).override_failure_message("'%s' Stufe %d kostet nichts" % [id, i + 1]).is_false()
+			for item_id: String in step.get("cost", {}):
+				assert_bool(_items.has(item_id)).override_failure_message("'%s' kostet unbekanntes '%s'" % [id, item_id]).is_true()
+			for effect: Dictionary in step.get("effects", []):
+				assert_bool(Research.STATS.has(effect.get("stat", ""))).override_failure_message("Unbekannter Wert in '%s'" % id).is_true()
+				assert_bool(effect.get("op", "") in ["add", "mul"]).override_failure_message("op muss add oder mul sein ('%s')" % id).is_true()

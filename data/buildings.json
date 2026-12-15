@@ -166,5 +166,25 @@
 				"mana": 10
 			}
 		}
+	},
+	"rune_table": {
+		"name": "Runentisch",
+		"age": 3,
+		"requires_tech": "rune_lore",
+		"cost": {
+			"wood": 20,
+			"stone": 10,
+			"iron": 5
+		},
+		"health": 200.0,
+		"build_time": 10.0,
+		"size": [
+			2,
+			1,
+			2
+		],
+		"color": "#3f3a6b",
+		"foundation": "stone",
+		"opens": "enchanting"
 	}
 }

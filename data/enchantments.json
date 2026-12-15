@@ -1,12 +1,188 @@
 {
 	"efficiency": {
 		"name": "Effizienz",
-		"applies_to": ["tool"],
-		"magic_tier": "rune_lore",
+		"applies_to": [
+			"tool"
+		],
+		"description": "Schneller abbauen, solange das Werkzeug in der Hand ist.",
 		"levels": [
-			{ "level": 1, "cost": { "mana": 10, "crystal": 1 }, "effects": [{ "stat": "mining_speed", "op": "mul", "value": 1.2 }] },
-			{ "level": 2, "cost": { "mana": 25, "crystal": 2 }, "effects": [{ "stat": "mining_speed", "op": "mul", "value": 1.4 }] },
-			{ "level": 3, "cost": { "mana": 50, "crystal": 4 }, "effects": [{ "stat": "mining_speed", "op": "mul", "value": 1.6 }] }
+			{
+				"level": 1,
+				"requires_tech": "rune_lore",
+				"cost": {
+					"mana": 10,
+					"crystal": 1
+				},
+				"effects": [
+					{
+						"stat": "mining_speed",
+						"op": "mul",
+						"value": 1.2
+					}
+				]
+			},
+			{
+				"level": 2,
+				"requires_tech": "rune_lore_2",
+				"cost": {
+					"mana": 25,
+					"crystal": 2
+				},
+				"effects": [
+					{
+						"stat": "mining_speed",
+						"op": "mul",
+						"value": 1.4
+					}
+				]
+			},
+			{
+				"level": 3,
+				"requires_tech": "rune_mastery",
+				"cost": {
+					"mana": 50,
+					"crystal": 4
+				},
+				"effects": [
+					{
+						"stat": "mining_speed",
+						"op": "mul",
+						"value": 1.6
+					}
+				]
+			}
+		]
+	},
+	"luck": {
+		"name": "Glück",
+		"applies_to": [
+			"tool"
+		],
+		"description": "Chance auf doppelten Ertrag beim Abbauen.",
+		"levels": [
+			{
+				"level": 1,
+				"requires_tech": "rune_lore",
+				"cost": {
+					"mana": 10,
+					"crystal": 1
+				},
+				"effects": [
+					{
+						"stat": "luck",
+						"op": "add",
+						"value": 0.15
+					}
+				]
+			},
+			{
+				"level": 2,
+				"requires_tech": "rune_lore_2",
+				"cost": {
+					"mana": 25,
+					"crystal": 2
+				},
+				"effects": [
+					{
+						"stat": "luck",
+						"op": "add",
+						"value": 0.3
+					}
+				]
+			},
+			{
+				"level": 3,
+				"requires_tech": "rune_mastery",
+				"cost": {
+					"mana": 50,
+					"crystal": 4
+				},
+				"effects": [
+					{
+						"stat": "luck",
+						"op": "add",
+						"value": 0.45
+					}
+				]
+			}
+		]
+	},
+	"light_foot": {
+		"name": "Leichtfuß",
+		"applies_to": [
+			"armor"
+		],
+		"description": "Schneller laufen, solange die Rüstung angezogen ist.",
+		"levels": [
+			{
+				"level": 1,
+				"requires_tech": "rune_lore",
+				"cost": {
+					"mana": 20,
+					"crystal": 2
+				},
+				"effects": [
+					{
+						"stat": "move_speed",
+						"op": "mul",
+						"value": 1.2
+					}
+				]
+			}
+		]
+	},
+	"sharpness": {
+		"name": "Schärfe",
+		"applies_to": [
+			"weapon"
+		],
+		"description": "Mehr Schaden (wirkt ab dem Kampf in Etappe 8).",
+		"levels": [
+			{
+				"level": 1,
+				"requires_tech": "rune_lore",
+				"cost": {
+					"mana": 10,
+					"crystal": 1
+				},
+				"effects": [
+					{
+						"stat": "damage",
+						"op": "mul",
+						"value": 1.2
+					}
+				]
+			},
+			{
+				"level": 2,
+				"requires_tech": "rune_lore_2",
+				"cost": {
+					"mana": 25,
+					"crystal": 2
+				},
+				"effects": [
+					{
+						"stat": "damage",
+						"op": "mul",
+						"value": 1.4
+					}
+				]
+			},
+			{
+				"level": 3,
+				"requires_tech": "rune_mastery",
+				"cost": {
+					"mana": 50,
+					"crystal": 4
+				},
+				"effects": [
+					{
+						"stat": "damage",
+						"op": "mul",
+						"value": 1.6
+					}
+				]
+			}
 		]
 	}
 }

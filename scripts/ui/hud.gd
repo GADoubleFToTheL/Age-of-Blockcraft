@@ -9,6 +9,7 @@ const HINT_SECONDS: float = 2.0
 
 var _inventory: Inventory
 var _items: Dictionary
+var _enchantments: Dictionary
 var _slots: Array[ItemSlot] = []
 var _hint_time_left: float = 0.0
 var _village: Village
@@ -24,12 +25,14 @@ var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 @onready var crafting_window: CraftingWindow = $CraftingWindow
 @onready var magic_tree: ResearchTree = $MagicTree
 @onready var convert_window: ConvertWindow = $ConvertWindow
+@onready var enchant_window: EnchantWindow = $EnchantWindow
 @onready var _interact_hint: Label = $InteractHint
 
 
-func setup(inventory: Inventory, items: Dictionary, buildings: Dictionary) -> void:
+func setup(inventory: Inventory, items: Dictionary, buildings: Dictionary, enchantments: Dictionary = {}) -> void:
 	_inventory = inventory
 	_items = items
+	_enchantments = enchantments
 	_buildings = buildings
 	_rebuild_build_bar()
 	for i: int in inventory.hotbar_size:
@@ -38,7 +41,7 @@ func setup(inventory: Inventory, items: Dictionary, buildings: Dictionary) -> vo
 		_slots.append(slot)
 	inventory.changed.connect(_refresh)
 	_refresh()
-	inventory_window.setup(inventory, items)
+	inventory_window.setup(inventory, items, enchantments)
 
 
 func set_mining_progress(progress: float) -> void:
@@ -95,6 +98,7 @@ func show_village(village: Village) -> void:
 			show_hint("Meilenstein: %s! +%d Forschungspunkte" % [title, points], 4.0))
 	crafting_window.setup(village, _inventory, _items)
 	convert_window.setup(village, _inventory, _items)
+	enchant_window.setup(village, _inventory, _items, _enchantments)
 	_refresh_village()
 	_rebuild_build_bar()
 
@@ -150,5 +154,5 @@ func _refresh_village() -> void:
 
 func _refresh() -> void:
 	for i: int in _slots.size():
-		_slots[i].show_slot(_inventory.get_slot(i), _items)
+		_slots[i].show_slot(_inventory.get_slot(i), _items, _enchantments)
 		_slots[i].set_highlighted(i == _inventory.selected)

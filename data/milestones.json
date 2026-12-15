@@ -86,5 +86,12 @@
 			"id": "mana"
 		},
 		"points": 10
+	},
+	"first_enchant": {
+		"name": "Erste Verzauberung",
+		"trigger": {
+			"type": "enchant"
+		},
+		"points": 20
 	}
 }
