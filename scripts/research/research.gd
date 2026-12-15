@@ -7,7 +7,9 @@ signal changed  ## nicht bei jedem Bruchteil eines Punkts, erst wenn sich die ga
 signal milestone(title: String, points: int)
 
 ## Werte, die Forschung ändern kann ("stat" in techs.json).
-const STATS: Array[String] = ["mining_speed", "carry_capacity", "unit_speed", "population", "build_speed"]
+## luck, move_speed, damage und armor kommen bisher nur von Ausrüstung und Verzauberungen (data/items.json, data/enchantments.json).
+const STATS: Array[String] = ["mining_speed", "carry_capacity", "unit_speed", "population", "build_speed",
+	"luck", "move_speed", "damage", "armor"]
 
 var age: int = 1  ## Nummer des aktuellen Zeitalters
 var points: float = 0.0  ## Forschungspunkte

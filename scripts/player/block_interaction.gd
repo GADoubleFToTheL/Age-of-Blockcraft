@@ -6,10 +6,12 @@ extends Node
 
 signal mining_progress_changed(progress: float)  ## 0.0 … 1.0
 signal hint(text: String)
+signal usable_building_changed(building: Building)  ## null = kein benutzbares Gebäude mehr im Fadenkreuz
 
 const NO_CELL: Vector3i = Vector3i(0, -100000, 0)
 
 var reach: float = 10.0  ## Reichweite ab dem Kopf der Figur
+var usable_building: Building  ## fertiges Gebäude mit Fenster ("opens" in buildings.json) im Fadenkreuz, sonst null
 
 var _terrain_tool: VoxelTool
 var _library: VoxelBlockyLibrary
@@ -77,7 +79,12 @@ func _process(delta: float) -> void:
 		return
 	var aiming: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not _player.is_building()
 	var hit: VoxelRaycastResult = pointed_voxel() if aiming else null  # ohne gefangene Maus (Karte, Inventar) kein Zielwürfel
-	var site: Building = _pointed_site(hit) if aiming else null
+	var aimed: Building = pointed_building(hit) if aiming else null
+	var site: Building = aimed if aimed != null and not aimed.is_finished() else null
+	var usable: Building = aimed if aimed != null and aimed.is_finished() and aimed.data.has("opens") else null
+	if usable != usable_building:
+		usable_building = usable
+		usable_building_changed.emit(usable)
 	_cursor.visible = hit != null and site == null
 	if hit != null:
 		_cursor.position = Vector3(hit.position)
@@ -159,9 +166,9 @@ func _place_selected() -> void:
 	_inventory.remove_from_slot(_inventory.selected)
 
 
-## Grundwert der Figur, mit der Forschung des Dorfes verrechnet (wirkt sofort).
+## Grundwert der Figur, mit Forschung und Ausrüstung verrechnet (wirkt sofort).
 func _stat(stat_name: String, base: float) -> float:
-	return base if _village == null else _village.stat(stat_name, base)
+	return _player.stat(stat_name, base)
 
 
 func _block_name_at(position: Vector3i) -> String:
@@ -183,8 +190,8 @@ func pointed_voxel(distance: float = -1.0) -> VoxelRaycastResult:
 		(reach if distance < 0.0 else distance) + camera_distance)
 
 
-## Unfertige Baustelle im Fadenkreuz, wenn sie näher ist als der anvisierte Block; sonst null.
-func _pointed_site(hit: VoxelRaycastResult) -> Building:
+## Gebäude oder Baustelle im Fadenkreuz, wenn es näher ist als der anvisierte Block; sonst null.
+func pointed_building(hit: VoxelRaycastResult) -> Building:
 	if _village == null:
 		return null
 	var from: Vector3 = _camera.global_position
@@ -194,8 +201,7 @@ func _pointed_site(hit: VoxelRaycastResult) -> Building:
 		var entry: Variant = AABB(Vector3(hit.position), Vector3.ONE).intersects_ray(from, direction)
 		if entry != null:
 			max_distance = minf(max_distance, from.distance_to(entry))
-	var site: Building = Building.pick(_village.buildings, from, direction, max_distance)
-	return site if site != null and not site.is_finished() else null
+	return Building.pick(_village.buildings, from, direction, max_distance)
 
 
 ## Drahtwürfel als Markierung für den anvisierten Block.

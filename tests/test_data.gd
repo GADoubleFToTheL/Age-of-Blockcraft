@@ -59,7 +59,7 @@ func test_map_camera_values() -> void:
 func test_input_actions_exist() -> void:
 	# Jede Eingabe läuft über eine Input-Action (CLAUDE.md); fehlt eine, reagiert die Taste stumm nicht.
 	for action: String in ["map_view", "map_rotate_left", "map_rotate_right", "map_zoom_in", "map_zoom_out",
-			"map_select", "map_command", "follow", "research"]:
+			"map_select", "map_command", "follow", "research", "interact"]:
 		assert_bool(InputMap.has_action(action)).override_failure_message("Input-Action '%s' fehlt" % action).is_true()
 
 
@@ -205,3 +205,29 @@ func test_magic_starts_in_iron_age() -> void:
 	for tech_id: String in techs:
 		if String(techs[tech_id].get("category", "")) == "magic":
 			assert_int(int(techs[tech_id].get("age", 1))).override_failure_message("Magie '%s' vor der Eisenzeit" % tech_id).is_greater_equal(3)
+
+
+func test_equipment_and_crafting_references() -> void:
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	for item_id: String in _items:
+		var equipment: Dictionary = _items[item_id].get("equipment", {})
+		if not equipment.is_empty():
+			assert_bool(equipment.get("slot", "") in ["tool", "weapon", "armor"]).override_failure_message("'%s': unbekannte Art" % item_id).is_true()
+			assert_int(int(_items[item_id].get("stack_size", 0))).override_failure_message("'%s' muss einzeln sein" % item_id).is_equal(1)
+			assert_int(int(equipment.get("enchant_slots", -1))).is_greater_equal(0)
+			for effect: Dictionary in equipment.get("effects", []):
+				assert_bool(Research.STATS.has(effect.get("stat", ""))).override_failure_message("Unbekannter Wert in '%s'" % item_id).is_true()
+				assert_bool(effect.get("op", "") in ["add", "mul"]).override_failure_message("op muss add oder mul sein ('%s')" % item_id).is_true()
+		var recipe: Dictionary = _items[item_id].get("craft", {})
+		if recipe.is_empty():
+			continue
+		assert_bool(buildings.has(recipe.get("at", ""))).override_failure_message("'%s' wird an unbekanntem Gebäude hergestellt" % item_id).is_true()
+		var tech: String = recipe.get("requires_tech", "")
+		assert_bool(tech.is_empty() or techs.has(tech)).override_failure_message("'%s' braucht unbekannte Forschung" % item_id).is_true()
+		assert_bool(recipe.get("cost", {}).is_empty()).override_failure_message("'%s' kostet nichts" % item_id).is_false()
+		for cost_id: String in recipe.get("cost", {}):
+			assert_bool(_items.has(cost_id)).override_failure_message("'%s' kostet unbekanntes '%s'" % [item_id, cost_id]).is_true()
+	for building_id: String in buildings:
+		var opens: String = buildings[building_id].get("opens", "")
+		assert_bool(opens in ["", "crafting"]).override_failure_message("Unbekanntes Fenster '%s' bei '%s'" % [opens, building_id]).is_true()

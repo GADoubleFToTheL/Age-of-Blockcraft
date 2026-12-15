@@ -21,6 +21,8 @@ var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 @onready var _village_label: Label = $Village
 @onready var inventory_window: InventoryWindow = $InventoryWindow
 @onready var research_tree: ResearchTree = $ResearchTree
+@onready var crafting_window: CraftingWindow = $CraftingWindow
+@onready var _interact_hint: Label = $InteractHint
 
 
 func setup(inventory: Inventory, items: Dictionary, buildings: Dictionary) -> void:
@@ -49,6 +51,13 @@ func show_hint(text: String, seconds: float = HINT_SECONDS) -> void:
 	_hint_time_left = seconds if _hint.visible else 0.0
 
 
+## Kleiner Hinweis unter dem Fadenkreuz, z. B. „E: Schmiede benutzen“; leer blendet ihn aus.
+## Eigenes Label, damit er Meilenstein-Meldungen im normalen Hinweis nicht überschreibt.
+func show_interact_hint(text: String) -> void:
+	_interact_hint.text = text
+	_interact_hint.visible = not text.is_empty()
+
+
 ## Auswahlrahmen in der Kartenansicht; leeres Rechteck blendet ihn aus.
 func show_selection_box(rect: Rect2) -> void:
 	var box: ReferenceRect = $SelectionBox
@@ -67,6 +76,7 @@ func set_map_mode(on: bool) -> void:
 	$Crosshair.visible = not on
 	_hotbar.visible = not on
 	$BuildBar.visible = on
+	show_interact_hint("")
 	set_mining_progress(0.0)
 	show_hint("Kartenansicht – W A S D: verschieben, Mausrad: zoomen, Q/E: drehen, Tab: zurück" if on else "", 4.0)
 
@@ -80,6 +90,7 @@ func show_village(village: Village) -> void:
 		research_tree.setup(village, _inventory, _items)
 		village.research.milestone.connect(func(title: String, points: int) -> void:
 			show_hint("Meilenstein: %s! +%d Forschungspunkte" % [title, points], 4.0))
+	crafting_window.setup(village, _inventory, _items)
 	_refresh_village()
 	_rebuild_build_bar()
 

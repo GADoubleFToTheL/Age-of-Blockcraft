@@ -45,7 +45,19 @@ func show_slot(slot: Dictionary, items: Dictionary) -> void:
 	var data: Dictionary = items.get(slot["item"], {})
 	_swatch.color = Color.html(String(data.get("color", "#ff00ff")))
 	_count.text = str(slot["count"]) if int(slot["count"]) > 1 else ""
-	tooltip_text = String(data.get("name", slot["item"]))
+	tooltip_text = tooltip(slot, items)
+
+
+## Name, bei Ausrüstung mit Art und Plätzen für Verzauberungen, z. B. „Bronze-Spitzhacke (Werkzeug, 1 Platz)“.
+static func tooltip(slot: Dictionary, items: Dictionary) -> String:
+	var data: Dictionary = items.get(slot["item"], {})
+	var text: String = String(data.get("name", slot["item"]))
+	var equipment: Dictionary = data.get("equipment", {})
+	if equipment.is_empty():
+		return text
+	var places: int = int(equipment.get("enchant_slots", 0))
+	return "%s (%s, %d %s)" % [text, Equipment.SLOT_NAMES.get(equipment.get("slot", ""), "?"), places,
+		"Platz" if places == 1 else "Plätze"]
 
 
 func set_highlighted(highlighted: bool) -> void:

@@ -1,12 +1,14 @@
 class_name Player
 extends CharacterBody3D
 ## Spielfigur: laufen, springen, Mausblick, Wechsel 1st/3rd Person (Taste V).
+## Verwaltet auch die Fenster (Inventar, Forschung, Schmiede …): immer nur eins offen, Esc schließt es.
 ## Blick-Logik angelehnt an Zylann/voxelgame (MIT), siehe CREDITS.md.
 
 const THIRD_PERSON_DISTANCE: float = 4.0
 const SHOULDER_DISTANCE: float = 0.6  ## Kamera seitlich über der rechten Schulter, damit die Figur das Ziel nicht verdeckt
 const BODY_RADIUS: float = 0.35
 const BODY_HEIGHT: float = 1.8
+const HELD_POSITION := Vector3(0.32, -0.28, -0.55)  ## Gegenstand in der Hand, unten rechts vor der Kamera
 
 @export var speed: float = 5.0
 @export var jump_velocity: float = 5.0
@@ -27,12 +29,21 @@ var _ground_loaded: bool = false
 @onready var _map_view: MapView = $MapView
 
 var inventory: Inventory
+var _items: Dictionary
+var _enchantments: Dictionary
+var _village: Village
+var _window: Control  ## gerade offenes Fenster, sonst null
+var _window_action: String = ""  ## Taste, die dieses Fenster auch wieder schließt
+var _held: MeshInstance3D  ## Anzeige des gewählten Gegenstands in der Ich-Sicht (schlichter Platzhalter)
 
 
 ## Wird von der Welt aufgerufen, sobald Blöcke und Daten geladen sind.
 func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionary, items: Dictionary,
 		player_data: Dictionary, village: Village, buildings: Dictionary, buildings_root: Node3D,
-		world: WorldAccess, map_camera: Dictionary, map_pan_limit: float) -> void:
+		world: WorldAccess, map_camera: Dictionary, map_pan_limit: float, enchantments: Dictionary = {}) -> void:
+	_items = items
+	_enchantments = enchantments
+	_village = village
 	inventory = Inventory.new(items, int(player_data.get("hotbar_slots", 9)), int(player_data.get("inventory_slots", 18)))
 	_interaction.reach = float(player_data.get("reach", 10.0))
 	_interaction.setup(terrain, library, blocks, items, inventory, float(player_data.get("mining_speed", 1.0)), village)
@@ -45,6 +56,15 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_hud.show_village(village)
 	_map_view.setup(world, village, map_camera, map_pan_limit)
 	_map_view.hint.connect(_hud.show_hint)
+	_interaction.usable_building_changed.connect(func(building: Building) -> void:
+		_hud.show_interact_hint("" if building == null else "E: %s benutzen" % String(building.data.get("name", "?"))))
+	inventory.changed.connect(_update_held)
+	_update_held()
+
+
+## Wert der Figur (z. B. "mining_speed"): Grundwert mit Forschung des Dorfes und getragener Ausrüstung verrechnet.
+func stat(stat_name: String, base: float) -> float:
+	return Equipment.player_stat(stat_name, base, _village, inventory, _items, _enchantments)
 
 
 func is_building() -> bool:
@@ -63,7 +83,13 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if inventory != null and event.is_action_pressed("map_view") and not _hud.inventory_window.visible and not _hud.research_tree.visible:
+	if inventory != null and _window != null:
+		# Ein Fenster ist offen: Esc oder seine eigene Taste schließt es, alles andere (Tab, I, R, Bauen …) ist gesperrt.
+		if event.is_action_pressed("release_mouse") or event.is_action_pressed(_window_action):
+			_set_window(null)
+			get_viewport().set_input_as_handled()
+		return
+	if inventory != null and event.is_action_pressed("map_view"):
 		_set_map_view(not _map_view.active)
 		get_viewport().set_input_as_handled()
 		return
@@ -71,9 +97,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_build_mode.set_active(false)  # Esc bricht das Bauen ab, in beiden Ansichten
 		get_viewport().set_input_as_handled()
 		return
-	if inventory != null and not _hud.inventory_window.visible and (event.is_action_pressed("research")
-			or (event.is_action_pressed("release_mouse") and _hud.research_tree.visible)):
-		_set_research_open(not _hud.research_tree.visible)  # in beiden Ansichten
+	if inventory != null and event.is_action_pressed("research"):
+		_set_window(_hud.research_tree, "research")  # in beiden Ansichten
 		get_viewport().set_input_as_handled()
 		return
 	if _map_view.active:
@@ -85,9 +110,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		_head.rotation.x = clampf(_head.rotation.x - deg_to_rad(motion.y), deg_to_rad(-89.0), deg_to_rad(89.0))
 	elif captured and inventory != null and _handle_hotbar_input(event):
 		get_viewport().set_input_as_handled()
-	elif inventory != null and not _hud.research_tree.visible and (event.is_action_pressed("inventory")
-			or (event.is_action_pressed("release_mouse") and _hud.inventory_window.visible)):
-		_set_inventory_open(not _hud.inventory_window.visible)
+	elif inventory != null and event.is_action_pressed("inventory"):
+		_set_window(_hud.inventory_window, "inventory")
+		get_viewport().set_input_as_handled()
+	elif captured and inventory != null and event.is_action_pressed("interact") and _interaction.usable_building != null:
+		_use_building(_interaction.usable_building)
 		get_viewport().set_input_as_handled()
 	elif captured and inventory != null and event.is_action_pressed("build"):
 		_build_mode.set_active(not _build_mode.active)
@@ -118,8 +145,9 @@ func _physics_process(delta: float) -> void:
 	if not _map_view.active:  # in der Kartenansicht verschieben W A S D die Kamera, die Figur bleibt stehen
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction: Vector3 = (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
-	velocity.x = direction.x * speed
-	velocity.z = direction.z * speed
+	var move_speed: float = stat("move_speed", speed)
+	velocity.x = direction.x * move_speed
+	velocity.z = direction.z * move_speed
 	move_and_slide()
 
 
@@ -143,29 +171,53 @@ func _set_map_view(open: bool) -> void:
 	_map_view.set_active(open)
 	_hud.set_map_mode(open)
 	_body.visible = open or _spring_arm.spring_length > 0.0  # in der Karte sieht man die eigene Figur
+	_update_held()
 
 
-## Bei offenem Inventar ist die Maus frei; damit sind Umschauen, Abbauen und Platzieren aus.
-func _set_inventory_open(open: bool) -> void:
-	if open:
+## Öffnet ein Fenster (null = schließen). Bei offenem Fenster ist die Maus frei, damit sind Umschauen, Abbauen
+## und Platzieren aus; beim Schließen wird sie nur in der Figur-Ansicht wieder eingefangen.
+## close_action: die Taste, die dieses Fenster auch wieder schließt (z. B. "inventory" für I).
+func _set_window(window: Control, close_action: String = "") -> void:
+	if _window != null:
+		_window.call("close")  # alle Fenster haben open() und close()
+	_window = window
+	_window_action = close_action
+	if window != null:
 		_build_mode.set_active(false)
-		_hud.inventory_window.open()
+		window.call("open")
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	else:
-		_hud.inventory_window.close()
+	elif not _map_view.active:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-## Forschungsbaum: Maus frei; beim Schließen wird sie nur in der Figur-Ansicht wieder eingefangen.
-func _set_research_open(open: bool) -> void:
-	if open:
-		_build_mode.set_active(false)
-		_hud.research_tree.open()
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	else:
-		_hud.research_tree.close()
-		if not _map_view.active:
-			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+## E auf ein fertiges Gebäude: öffnet das Fenster nach "opens" in buildings.json.
+func _use_building(building: Building) -> void:
+	match String(building.data.get("opens", "")):
+		"crafting":
+			_hud.crafting_window.show_building(building.building_id, String(building.data.get("name", "?")))
+			_set_window(_hud.crafting_window, "interact")
+
+
+## Gewählter Gegenstand als farbiger Kasten in der Hand (nur Ich-Sicht); Werkzeug und Waffe länglich.
+func _update_held() -> void:
+	if _held == null:
+		_held = MeshInstance3D.new()
+		var material := StandardMaterial3D.new()
+		material.no_depth_test = true  # immer vor der Wand, auch wenn man direkt davor steht
+		material.render_priority = 10
+		_held.material_override = material
+		_held.position = HELD_POSITION
+		_held.rotation_degrees = Vector3(-20.0, 15.0, 0.0)
+		_spring_arm.get_node("Camera3D").add_child(_held)
+	var slot: Dictionary = inventory.get_selected()
+	_held.visible = not slot.is_empty() and _spring_arm.spring_length == 0.0 and not _map_view.active
+	if slot.is_empty():
+		return
+	var box := BoxMesh.new()
+	var long: bool = Equipment.slot_type(slot["item"], _items) in ["tool", "weapon"]
+	box.size = Vector3(0.05, 0.05, 0.4) if long else Vector3(0.14, 0.14, 0.14)
+	_held.mesh = box
+	(_held.material_override as StandardMaterial3D).albedo_color = Color.html(String(_items.get(slot["item"], {}).get("color", "#ff00ff")))
 
 
 ## Der Platz, den die Figur einnimmt (für „kein Block in der Figur").
@@ -178,6 +230,8 @@ func _set_third_person(enabled: bool) -> void:
 	_spring_arm.spring_length = THIRD_PERSON_DISTANCE if enabled else 0.0
 	_shoulder_arm.spring_length = SHOULDER_DISTANCE if enabled else 0.0
 	_body.visible = enabled
+	if inventory != null:
+		_update_held()
 
 
 func _is_ground_below() -> bool:

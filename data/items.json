@@ -80,5 +80,153 @@
 		"stack_size": 64,
 		"color": "#7fd6e8",
 		"research_value": 2.0
+	},
+	"bronze_pickaxe": {
+		"name": "Bronze-Spitzhacke",
+		"stack_size": 1,
+		"color": "#cd7f32",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "tool",
+			"enchant_slots": 1,
+			"effects": [
+				{
+					"stat": "mining_speed",
+					"op": "mul",
+					"value": 1.5
+				}
+			]
+		},
+		"craft": {
+			"at": "smithy",
+			"cost": {
+				"bronze": 3,
+				"wood": 2
+			},
+			"requires_tech": "bronze_tools"
+		}
+	},
+	"iron_pickaxe": {
+		"name": "Eisen-Spitzhacke",
+		"stack_size": 1,
+		"color": "#a7adb4",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "tool",
+			"enchant_slots": 2,
+			"effects": [
+				{
+					"stat": "mining_speed",
+					"op": "mul",
+					"value": 2.0
+				}
+			]
+		},
+		"craft": {
+			"at": "smithy",
+			"cost": {
+				"iron": 3,
+				"wood": 2
+			},
+			"requires_tech": "iron_tools"
+		}
+	},
+	"bronze_sword": {
+		"name": "Bronzeschwert",
+		"stack_size": 1,
+		"color": "#d99a4e",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "weapon",
+			"enchant_slots": 1,
+			"effects": [
+				{
+					"stat": "damage",
+					"op": "add",
+					"value": 4
+				}
+			]
+		},
+		"craft": {
+			"at": "smithy",
+			"cost": {
+				"bronze": 4,
+				"wood": 1
+			},
+			"requires_tech": "bronze_tools"
+		}
+	},
+	"iron_sword": {
+		"name": "Eisenschwert",
+		"stack_size": 1,
+		"color": "#c3c9d0",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "weapon",
+			"enchant_slots": 2,
+			"effects": [
+				{
+					"stat": "damage",
+					"op": "add",
+					"value": 7
+				}
+			]
+		},
+		"craft": {
+			"at": "smithy",
+			"cost": {
+				"iron": 4,
+				"wood": 1
+			},
+			"requires_tech": "iron_tools"
+		}
+	},
+	"bronze_armor": {
+		"name": "Bronzerüstung",
+		"stack_size": 1,
+		"color": "#a8652a",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "armor",
+			"enchant_slots": 1,
+			"effects": [
+				{
+					"stat": "armor",
+					"op": "add",
+					"value": 2
+				}
+			]
+		},
+		"craft": {
+			"at": "smithy",
+			"cost": {
+				"bronze": 8
+			},
+			"requires_tech": "bronze_tools"
+		}
+	},
+	"iron_armor": {
+		"name": "Eisenrüstung",
+		"stack_size": 1,
+		"color": "#8a9098",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "armor",
+			"enchant_slots": 2,
+			"effects": [
+				{
+					"stat": "armor",
+					"op": "add",
+					"value": 4
+				}
+			]
+		},
+		"craft": {
+			"at": "smithy",
+			"cost": {
+				"iron": 8
+			},
+			"requires_tech": "iron_tools"
+		}
 	}
 }

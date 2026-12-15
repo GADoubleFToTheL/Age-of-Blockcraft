@@ -1,12 +1,16 @@
 class_name Inventory
 extends RefCounted
 ## Gegenstände der Figur. Die ersten Felder sind die Schnellleiste, danach kommt das Inventar.
-## Ein Feld ist leer ({}) oder {"item": "<id aus items.json>", "count": <Anzahl>}.
+## Ein Feld ist leer ({}) oder {"item": "<id aus items.json>", "count": <Anzahl>}, bei Ausrüstung evtl. mit
+## "enchantments": {id: Stufe}. Dazu kommt das Rüstungsfeld (armor), das nicht zu den normalen Feldern zählt.
 
 signal changed
 
 var hotbar_size: int
 var selected: int = 0  ## gewähltes Feld der Schnellleiste
+## Rüstungsfeld; liegt außerhalb der normalen Felder, damit add, count und remove_item es nie benutzen
+## (keine abgebauten Blöcke darin, und die Rüstung wird nie zum Bezahlen genommen).
+var armor: Dictionary = {}
 
 var _items: Dictionary
 var _slots: Array[Dictionary] = []
@@ -102,6 +106,18 @@ func swap(a: int, b: int) -> void:
 	_slots[a] = _slots[b]
 	_slots[b] = temp
 	changed.emit()
+
+
+## Tauscht das Rüstungsfeld mit einem Feld. Angenommen wird nur Rüstung (equipment.slot "armor") oder ein leeres Feld.
+## Gibt false zurück, wenn der Gegenstand keine Rüstung ist.
+func swap_armor(index: int) -> bool:
+	var slot: Dictionary = _slots[index]
+	if not slot.is_empty() and String(_items.get(slot["item"], {}).get("equipment", {}).get("slot", "")) != "armor":
+		return false
+	_slots[index] = armor
+	armor = slot
+	changed.emit()
+	return true
 
 
 func select(index: int) -> void:
