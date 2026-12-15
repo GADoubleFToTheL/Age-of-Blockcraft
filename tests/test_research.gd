@@ -8,7 +8,8 @@ var _inventory: Inventory
 
 func before_test() -> void:
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
-	_research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	_research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items,
+		GameData.load_json(GameData.MILESTONES_PATH))
 	_village = Village.new(200)
 	_village.research = _research
 	_inventory = Inventory.new(items, 9, 18)
@@ -31,7 +32,7 @@ func test_research_needs_points_cost_and_requirements() -> void:
 	_research.points = 12.0
 	assert_str(_research.research_problem("stone_tools", _village, _inventory)).starts_with("Es fehlen: ")
 	assert_bool(_research.research("stone_tools", _village, _inventory)).is_false()
-	_village.add_stock("wood", 4)
+	_village.stock["wood"] = 4  # direkt, ohne Punkte durchs Abliefern
 	_inventory.add("wood", 20)
 	_inventory.add("stone", 5)
 	assert_bool(_research.research("stone_tools", _village, _inventory)).is_true()
@@ -59,7 +60,7 @@ func test_advance_to_bronze_age() -> void:
 	_research.researched = {"stone_tools": true, "fire": true}
 	assert_str(_research.advance_problem(_village, _inventory)).starts_with("Es fehlen: ")
 	for item: String in ["wood", "stone", "flint"]:
-		_village.add_stock(item, 100)
+		_village.stock[item] = 100
 	assert_bool(_research.advance(_village, _inventory)).is_true()
 	assert_int(_research.age).is_equal(2)
 	assert_str(_research.age_name(_research.age)).is_equal("Bronzezeit")
@@ -107,3 +108,43 @@ func test_existing_villager_gets_research_at_once() -> void:
 	_research.researched = {"stone_tools": true, "baskets": true}
 	assert_float(villager.mining_duration(1.0)).is_equal_approx(before / 1.25, 0.0001)
 	assert_int(villager._carry_limit()).is_equal(capacity + 5)
+
+
+func test_points_from_stock_and_signal_only_on_whole_points() -> void:
+	var counter: Array[int] = [0]
+	_research.changed.connect(func() -> void: counter[0] += 1)
+	_village.add_stock("wood", 5)  # 5 × 0,1 = 0,5
+	assert_float(_research.points).is_equal_approx(0.5, 0.0001)
+	assert_int(counter[0]).is_equal(0)  # noch kein ganzer Punkt: die Anzeige muss nicht neu
+	_village.add_stock("flint", 2)  # +2, dazu Meilenstein „Erster Feuerstein“ +5
+	assert_float(_research.points).is_equal_approx(7.5, 0.0001)
+	assert_int(counter[0]).is_greater(0)
+
+
+func test_milestone_counts_once() -> void:
+	var seen: Array[String] = []
+	_research.milestone.connect(func(title: String, points: int) -> void: seen.append("%s %d" % [title, points]))
+	_research.notice("building", "storehouse")
+	_research.notice("building", "storehouse")
+	_research.notice("building", "nothing")
+	_research.notice("item", "storehouse")  # falsche Art
+	assert_array(seen).is_equal(["Erstes Lager 10"])
+	assert_float(_research.points).is_equal(10.0)
+
+
+func test_age_milestone_on_advance() -> void:
+	_research.researched = {"stone_tools": true, "fire": true}
+	for item: String in ["wood", "stone", "flint"]:
+		_village.stock[item] = 100  # direkt, ohne Punkte durchs Abliefern
+	var before: float = _research.points
+	_research.advance(_village, _inventory)
+	assert_float(_research.points - before).is_equal(20.0)
+
+
+func test_research_buildings_only_when_finished() -> void:
+	var study: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	study.setup("study", GameData.load_json(GameData.BUILDINGS_PATH)["study"], Vector3i.ZERO, true)
+	_village.buildings.append(study)
+	assert_float(_village.research_per_second()).is_equal(0.0)  # Baustelle
+	study.add_work(study.build_time())
+	assert_float(_village.research_per_second()).is_equal(0.2)  # 12 pro Minute

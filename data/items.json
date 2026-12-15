@@ -3,30 +3,35 @@
 		"name": "Erde",
 		"stack_size": 64,
 		"color": "#7a5230",
-		"places_block": "dirt"
+		"places_block": "dirt",
+		"research_value": 0.05
 	},
 	"stone": {
 		"name": "Stein",
 		"stack_size": 64,
 		"color": "#808080",
-		"places_block": "stone"
+		"places_block": "stone",
+		"research_value": 0.1
 	},
 	"wood": {
 		"name": "Holz",
 		"stack_size": 64,
 		"color": "#d1a26a",
-		"places_block": "log"
+		"places_block": "log",
+		"research_value": 0.1
 	},
 	"clay": {
 		"name": "Lehm",
 		"stack_size": 64,
 		"color": "#b8935a",
-		"places_block": "clay"
+		"places_block": "clay",
+		"research_value": 0.2
 	},
 	"flint": {
 		"name": "Feuerstein",
 		"stack_size": 64,
-		"color": "#3f4650"
+		"color": "#3f4650",
+		"research_value": 1.0
 	},
 	"leather_pouch": {
 		"name": "Lederbeutel",

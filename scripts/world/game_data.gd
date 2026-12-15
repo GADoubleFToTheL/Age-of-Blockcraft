@@ -10,6 +10,7 @@ const UNITS_PATH: String = "res://data/units.json"
 const PLAYER_PATH: String = "res://data/player.json"
 const TECHS_PATH: String = "res://data/techs.json"
 const AGES_PATH: String = "res://data/ages.json"
+const MILESTONES_PATH: String = "res://data/milestones.json"
 
 
 static func load_json(path: String) -> Dictionary:

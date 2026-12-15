@@ -1,0 +1,34 @@
+{
+	"first_storehouse": {
+		"name": "Erstes Lager",
+		"trigger": {
+			"type": "building",
+			"id": "storehouse"
+		},
+		"points": 10
+	},
+	"first_flint": {
+		"name": "Erster Feuerstein",
+		"trigger": {
+			"type": "item",
+			"id": "flint"
+		},
+		"points": 5
+	},
+	"first_study": {
+		"name": "Erste Denkerhütte",
+		"trigger": {
+			"type": "building",
+			"id": "study"
+		},
+		"points": 5
+	},
+	"bronze_age": {
+		"name": "Bronzezeit",
+		"trigger": {
+			"type": "age",
+			"id": "bronze_age"
+		},
+		"points": 20
+	}
+}

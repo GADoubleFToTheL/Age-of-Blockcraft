@@ -42,5 +42,23 @@
 				"job": "stone"
 			}
 		]
+	},
+	"study": {
+		"name": "Denkerhütte",
+		"age": 1,
+		"cost": {
+			"wood": 40,
+			"stone": 10
+		},
+		"health": 200.0,
+		"build_time": 15.0,
+		"size": [
+			3,
+			2,
+			3
+		],
+		"color": "#7d6fb0",
+		"foundation": "dirt",
+		"research_per_second": 0.2
 	}
 }

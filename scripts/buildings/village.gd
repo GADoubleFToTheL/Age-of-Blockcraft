@@ -24,6 +24,8 @@ func add_stock(item_id: String, amount: int) -> void:
 		return
 	stock[item_id] = get_stock(item_id) + amount
 	changed.emit()
+	if research != null:
+		research.stock_added(item_id, amount)
 
 
 ## Was zum Bezahlen fehlt (Gegenstand -> Anzahl), wenn Vorrat und Inventar zusammen nicht reichen.
@@ -62,6 +64,15 @@ func population_limit() -> int:
 		if (building as Building).is_finished():
 			total += int((building as Building).data.get("population", 0))
 	return int(stat("population", total))
+
+
+## Forschungspunkte pro Sekunde aus fertigen Gebäuden ("research_per_second", z. B. Denkerhütte).
+func research_per_second() -> float:
+	var total: float = 0.0
+	for building: Node3D in buildings:
+		if (building as Building).is_finished():
+			total += float((building as Building).data.get("research_per_second", 0.0))
+	return total
 
 
 func has_room_for_unit() -> bool:

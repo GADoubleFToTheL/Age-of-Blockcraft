@@ -125,6 +125,8 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		_terrain_tool.set_voxel(position, BlockLibrary.AIR_ID)
 		if not drop.is_empty():
 			_inventory.add(drop["item"], drop["amount"])
+			if _village != null and _village.research != null:
+				_village.research.notice("item", drop["item"])  # Meilenstein, z. B. erster Feuerstein
 		_set_progress(0.0)
 		_mine_locked = duration <= 0.0
 

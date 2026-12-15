@@ -153,3 +153,22 @@ func test_research_data_references() -> void:
 	for building_id: String in buildings:
 		var tech_id: String = String(buildings[building_id].get("requires_tech", ""))
 		assert_bool(tech_id.is_empty() or techs.has(tech_id)).override_failure_message("Gebäude '%s' braucht unbekannte Forschung '%s'" % [building_id, tech_id]).is_true()
+
+
+func test_milestones_reference_known_things() -> void:
+	var known: Dictionary = {
+		"item": _items,
+		"building": GameData.load_json(GameData.BUILDINGS_PATH),
+		"age": GameData.load_json(GameData.AGES_PATH),
+	}
+	var milestones: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
+	assert_bool(milestones.is_empty()).is_false()
+	for milestone_id: String in milestones:
+		var trigger: Dictionary = milestones[milestone_id].get("trigger", {})
+		var type: String = trigger.get("type", "")
+		assert_bool(known.has(type)).override_failure_message("Meilenstein '%s': unbekannte Art '%s'" % [milestone_id, type]).is_true()
+		assert_bool(known.get(type, {}).has(trigger.get("id", ""))).override_failure_message(
+			"Meilenstein '%s': '%s' gibt es nicht" % [milestone_id, trigger.get("id", "")]).is_true()
+		assert_int(int(milestones[milestone_id].get("points", 0))).is_greater(0)
+	for item_id: String in _items:
+		assert_float(float(_items[item_id].get("research_value", 0.0))).is_greater_equal(0.0)

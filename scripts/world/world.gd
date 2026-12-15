@@ -44,7 +44,8 @@ func _ready() -> void:
 
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	_village = Village.new(int(settings.get("unit_limit", 200)))
-	_village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	_village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items,
+		GameData.load_json(GameData.MILESTONES_PATH))
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
 	_units_data = GameData.load_json(GameData.UNITS_PATH)
 	var buildings_root := Node3D.new()
@@ -59,12 +60,22 @@ func _ready() -> void:
 	_player.get_node("BuildMode").building_placed.connect(_on_building_placed)
 
 
+func _process(delta: float) -> void:
+	if _village != null:
+		_village.research.add_points(_village.research_per_second() * delta)
+
+
 ## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".
 func _on_building_placed(building: Building) -> void:
 	if building.is_finished():
-		_spawn_units(building)
+		_on_building_finished(building)
 	else:
-		building.finished.connect(_spawn_units.bind(building), CONNECT_ONE_SHOT)
+		building.finished.connect(_on_building_finished.bind(building), CONNECT_ONE_SHOT)
+
+
+func _on_building_finished(building: Building) -> void:
+	_village.research.notice("building", building.building_id)
+	_spawn_units(building)
 
 
 ## Dorfbewohner aus "spawns" neben das Gebäude stellen (solange im Dorf Platz ist).

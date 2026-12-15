@@ -1,9 +1,10 @@
 class_name Research
 extends RefCounted
 ## Forschung des Dorfes: Zeitalter, erforschte Techniken, Forschungspunkte und die Werte, die sich dadurch ändern.
-## Alle Inhalte kommen aus data/techs.json und data/ages.json.
+## Alle Inhalte kommen aus data/techs.json, data/ages.json und data/milestones.json.
 
-signal changed
+signal changed  ## nicht bei jedem Bruchteil eines Punkts, erst wenn sich die ganze Zahl ändert
+signal milestone(title: String, points: int)
 
 ## Werte, die Forschung ändern kann ("stat" in techs.json).
 const STATS: Array[String] = ["mining_speed", "carry_capacity", "unit_speed", "population", "build_speed"]
@@ -11,16 +12,48 @@ const STATS: Array[String] = ["mining_speed", "carry_capacity", "unit_speed", "p
 var age: int = 1  ## Nummer des aktuellen Zeitalters
 var points: float = 0.0  ## Forschungspunkte
 var researched: Dictionary = {}  ## id -> true
+var reached: Dictionary = {}  ## Meilenstein-id -> true
 
 var _techs: Dictionary
 var _ages: Dictionary
 var _items: Dictionary
+var _milestones: Dictionary
 
 
-func _init(techs: Dictionary, ages: Dictionary, items: Dictionary) -> void:
+func _init(techs: Dictionary, ages: Dictionary, items: Dictionary, milestones: Dictionary = {}) -> void:
 	_techs = techs
 	_ages = ages
 	_items = items
+	_milestones = milestones
+
+
+func add_points(amount: float) -> void:
+	if amount <= 0.0:
+		return
+	var before: int = floori(points)
+	points += amount
+	if floori(points) != before:
+		changed.emit()
+
+
+## Etwas ist im Dorf-Vorrat angekommen: "research_value" je Stück aus items.json als Punkte.
+func stock_added(item_id: String, amount: int) -> void:
+	add_points(float(_items.get(item_id, {}).get("research_value", 0.0)) * amount)
+	notice("item", item_id)
+
+
+## Meldet ein Ereignis (type "item", "building" oder "age"). Passende Meilensteine zählen genau einmal.
+func notice(type: String, id: String) -> void:
+	for milestone_id: String in _milestones:
+		var entry: Dictionary = _milestones[milestone_id]
+		var trigger: Dictionary = entry.get("trigger", {})
+		if reached.has(milestone_id) or trigger.get("type", "") != type or String(trigger.get("id", "")) != id:
+			continue
+		reached[milestone_id] = true
+		var gained: int = int(entry.get("points", 0))
+		add_points(gained)
+		milestone.emit(String(entry.get("name", milestone_id)), gained)
+		changed.emit()
 
 
 func get_techs() -> Dictionary:
@@ -29,10 +62,7 @@ func get_techs() -> Dictionary:
 
 ## Daten des Zeitalters mit dieser Nummer; {} wenn es keins gibt.
 func age_data(number: int) -> Dictionary:
-	for age_id: String in _ages:
-		if int(_ages[age_id].get("number", 0)) == number:
-			return _ages[age_id]
-	return {}
+	return _ages.get(age_id(number), {})
 
 
 func age_name(number: int) -> String:
@@ -90,7 +120,16 @@ func advance(village: Village, inventory: Inventory) -> bool:
 	village.pay(next_age().get("advance_cost", {}), inventory)
 	age += 1
 	changed.emit()
+	notice("age", age_id(age))
 	return true
+
+
+## id des Zeitalters (Schlüssel in ages.json) mit dieser Nummer; leer, wenn es keins gibt.
+func age_id(number: int) -> String:
+	for id: String in _ages:
+		if int(_ages[id].get("number", 0)) == number:
+			return id
+	return ""
 
 
 ## Wert nach allen erforschten Effekten: erst alle "add" dazu, dann mit allen "mul" malnehmen.

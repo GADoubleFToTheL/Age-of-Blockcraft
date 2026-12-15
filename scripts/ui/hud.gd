@@ -75,6 +75,10 @@ func set_map_mode(on: bool) -> void:
 func show_village(village: Village) -> void:
 	_village = village
 	village.changed.connect(_refresh_village)
+	if village.research != null:
+		village.research.changed.connect(_refresh_village)
+		village.research.milestone.connect(func(title: String, points: int) -> void:
+			show_hint("Meilenstein: %s! +%d Forschungspunkte" % [title, points], 4.0))
 	_refresh_village()
 
 
@@ -95,7 +99,11 @@ func _process(delta: float) -> void:
 
 
 func _refresh_village() -> void:
-	_village_label.text = stock_text(_village.stock, _items)
+	var text: String = stock_text(_village.stock, _items)
+	if _village.research != null:
+		var research: Research = _village.research
+		text = "%s · %d FP · %s" % [research.age_name(research.age), floori(research.points), text]
+	_village_label.text = text
 
 
 func _refresh() -> void:
