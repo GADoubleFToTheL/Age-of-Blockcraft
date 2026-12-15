@@ -24,13 +24,15 @@ var _ground_loaded: bool = false
 @onready var _interaction: BlockInteraction = $BlockInteraction
 @onready var _hud: Hud = $HUD
 @onready var _build_mode: BuildMode = $BuildMode
+@onready var _map_view: MapView = $MapView
 
 var inventory: Inventory
 
 
 ## Wird von der Welt aufgerufen, sobald Blöcke und Daten geladen sind.
 func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionary, items: Dictionary,
-		player_data: Dictionary, village: Village, buildings: Dictionary, buildings_root: Node3D) -> void:
+		player_data: Dictionary, village: Village, buildings: Dictionary, buildings_root: Node3D,
+		world: WorldAccess, map_camera: Dictionary, map_pan_limit: float) -> void:
 	inventory = Inventory.new(items, int(player_data.get("hotbar_slots", 9)), int(player_data.get("inventory_slots", 18)))
 	_interaction.reach = float(player_data.get("reach", 10.0))
 	_interaction.setup(terrain, library, blocks, items, inventory, float(player_data.get("mining_speed", 1.0)))
@@ -40,10 +42,15 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_build_mode.setup(terrain, library, village, buildings, items, inventory, buildings_root)
 	_build_mode.hint.connect(_hud.show_hint)
 	_hud.show_village(village)
+	_map_view.setup(world, village, map_camera, map_pan_limit)
 
 
 func is_building() -> bool:
 	return _build_mode.active
+
+
+func is_map_view() -> bool:
+	return _map_view.active
 
 
 func _ready() -> void:
@@ -54,6 +61,12 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if inventory != null and event.is_action_pressed("map_view") and not _hud.inventory_window.visible:
+		_set_map_view(not _map_view.active)
+		get_viewport().set_input_as_handled()
+		return
+	if _map_view.active:
+		return  # in der Kartenansicht steuert MapView; kein Umschauen, keine Schnellleiste, Klick fängt die Maus nicht ein
 	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and captured:
 		var motion: Vector2 = (event as InputEventMouseMotion).relative * mouse_sensitivity
@@ -88,10 +101,12 @@ func _physics_process(delta: float) -> void:
 
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
-	elif Input.is_action_pressed("jump"):
+	elif Input.is_action_pressed("jump") and not _map_view.active:
 		velocity.y = jump_velocity
 
-	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	var input: Vector2 = Vector2.ZERO
+	if not _map_view.active:  # in der Kartenansicht verschieben W A S D die Kamera, die Figur bleibt stehen
+		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction: Vector3 = (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
@@ -111,6 +126,12 @@ func _handle_hotbar_input(event: InputEvent) -> bool:
 			inventory.select(i)
 			return true
 	return false
+
+
+func _set_map_view(open: bool) -> void:
+	_build_mode.set_active(false)
+	_map_view.set_active(open)
+	_hud.set_map_mode(open)
 
 
 ## Bei offenem Inventar ist die Maus frei; damit sind Umschauen, Abbauen und Platzieren aus.

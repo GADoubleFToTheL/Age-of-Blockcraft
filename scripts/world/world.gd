@@ -52,7 +52,8 @@ func _ready() -> void:
 	_units_root.name = "Units"
 	add_child(_units_root)
 	_player.setup(_terrain, library, blocks, GameData.load_json(GameData.ITEMS_PATH), GameData.load_json(GameData.PLAYER_PATH),
-		_village, GameData.load_json(GameData.BUILDINGS_PATH), buildings_root)
+		_village, GameData.load_json(GameData.BUILDINGS_PATH), buildings_root,
+		_world_access, settings.get("map_camera", {}), float(view_distance - 32))
 	_player.get_node("BuildMode").building_placed.connect(_on_building_placed)
 
 

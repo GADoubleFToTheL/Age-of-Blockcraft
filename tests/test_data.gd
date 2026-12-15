@@ -46,6 +46,22 @@ func test_colors_are_valid() -> void:
 			"Ungültige Farbe bei '%s'" % data.get("name", "?")).is_true()
 
 
+func test_map_camera_values() -> void:
+	var cam: Dictionary = GameData.load_json(GameData.SETTINGS_PATH).get("map_camera", {})
+	for key: String in ["pitch", "pan_speed", "rotate_speed", "zoom_min", "zoom_max", "zoom_step", "zoom_start"]:
+		assert_bool(cam.has(key)).override_failure_message("map_camera.%s fehlt in settings.json" % key).is_true()
+	assert_float(float(cam["pitch"])).is_between(10.0, 89.0)
+	assert_float(float(cam["zoom_min"])).is_less(float(cam["zoom_max"]))
+	assert_float(float(cam["zoom_start"])).is_between(float(cam["zoom_min"]), float(cam["zoom_max"]))
+	assert_float(float(cam["pan_speed"])).is_greater(0.0)
+
+
+func test_input_actions_exist() -> void:
+	# Jede Eingabe läuft über eine Input-Action (CLAUDE.md); fehlt eine, reagiert die Taste stumm nicht.
+	for action: String in ["map_view", "map_rotate_left", "map_rotate_right", "map_zoom_in", "map_zoom_out"]:
+		assert_bool(InputMap.has_action(action)).override_failure_message("Input-Action '%s' fehlt" % action).is_true()
+
+
 func test_player_values() -> void:
 	var player: Dictionary = GameData.load_json(GameData.PLAYER_PATH)
 	assert_int(int(player.get("hotbar_slots", 0))).is_between(1, 9)  # Tasten 1–9

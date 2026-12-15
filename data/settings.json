@@ -5,5 +5,14 @@
 		"shadows": true,
 		"ssao": false,
 		"glow": false
+	},
+	"map_camera": {
+		"pitch": 55.0,
+		"pan_speed": 25.0,
+		"rotate_speed": 90.0,
+		"zoom_min": 10.0,
+		"zoom_max": 80.0,
+		"zoom_step": 5.0,
+		"zoom_start": 35.0
 	}
 }

@@ -41,6 +41,14 @@ func show_hint(text: String, seconds: float = HINT_SECONDS) -> void:
 	_hint_time_left = seconds if _hint.visible else 0.0
 
 
+## Kartenansicht: Fadenkreuz und Schnellleiste aus, Bedienung als Hinweis.
+func set_map_mode(on: bool) -> void:
+	$Crosshair.visible = not on
+	_hotbar.visible = not on
+	set_mining_progress(0.0)
+	show_hint("Kartenansicht – W A S D: verschieben, Mausrad: zoomen, Q/E: drehen, Tab: zurück" if on else "", 4.0)
+
+
 func show_village(village: Village) -> void:
 	_village = village
 	village.changed.connect(_refresh_village)

@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/player/block_interaction.gd" id="2_qhqgy"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
 [ext_resource type="Script" path="res://scripts/buildings/build_mode.gd" id="4_build"]
+[ext_resource type="Script" path="res://scripts/player/map_view.gd" id="5_map"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dqkch"]
 radius = 0.35
@@ -47,5 +48,13 @@ script = ExtResource("2_qhqgy")
 
 [node name="BuildMode" type="Node" parent="."]
 script = ExtResource("4_build")
+
+[node name="MapView" type="Node3D" parent="."]
+top_level = true
+script = ExtResource("5_map")
+
+[node name="Camera" type="Camera3D" parent="MapView"]
+fov = 60.0
+far = 600.0
 
 [node name="HUD" parent="." unique_id=1563530591 instance=ExtResource("3_hud")]

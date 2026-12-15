@@ -70,7 +70,8 @@ static func get_drop(block_data: Dictionary) -> Dictionary:
 func _process(delta: float) -> void:
 	if _terrain_tool == null:
 		return
-	var hit: VoxelRaycastResult = pointed_voxel() if not _player.is_building() else null
+	var aiming: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not _player.is_building()
+	var hit: VoxelRaycastResult = pointed_voxel() if aiming else null  # ohne gefangene Maus (Karte, Inventar) kein Zielwürfel
 	_cursor.visible = hit != null
 	if hit != null:
 		_cursor.position = Vector3(hit.position)
