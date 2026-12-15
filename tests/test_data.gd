@@ -82,6 +82,17 @@ func test_build_times() -> void:
 			assert_float(float(data["build_time"])).override_failure_message("build_time bei %s" % data.get("name", "?")).is_greater_equal(0.0)
 
 
+func test_buildings_have_size_and_color() -> void:
+	# Jedes Gebäude erscheint als Knopf in der Gebäude-Leiste und muss sich bauen lassen.
+	for building_id: String in GameData.load_json(GameData.BUILDINGS_PATH):
+		var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)[building_id]
+		var size: Array = data.get("size", [])
+		assert_int(size.size()).override_failure_message("%s: size braucht 3 Zahlen" % building_id).is_equal(3)
+		for n: Variant in size:
+			assert_int(int(n)).override_failure_message("%s: size muss > 0 sein" % building_id).is_greater(0)
+		assert_bool(Color.html_is_valid(String(data.get("color", "")))).override_failure_message("%s: Farbe" % building_id).is_true()
+
+
 func test_player_values() -> void:
 	var player: Dictionary = GameData.load_json(GameData.PLAYER_PATH)
 	assert_int(int(player.get("hotbar_slots", 0))).is_between(1, 9)  # Tasten 1–9
@@ -92,7 +103,7 @@ func test_player_values() -> void:
 func test_buildings_reference_known_things() -> void:
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
-	assert_bool(buildings.has(BuildMode.BUILDING_ID)).is_true()
+	assert_bool(buildings.has(BuildMode.DEFAULT_ID)).is_true()
 	for building_id: String in buildings:
 		var data: Dictionary = buildings[building_id]
 		for item_id: String in data.get("cost", {}):

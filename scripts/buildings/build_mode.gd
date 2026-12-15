@@ -1,12 +1,14 @@
 class_name BuildMode
 extends Node
-## Bau-Modus (Taste B): ein halb durchsichtiger Kasten zeigt den Bauplatz, grün = geht, rot = geht nicht.
-## Linksklick baut, B oder Esc bricht ab. Der Boden unter dem Gebäude wird aufgefüllt, darüber freigeräumt.
+## Bau-Modus (Taste B für das Lager, oder ein Knopf der Gebäude-Leiste in der Kartenansicht):
+## ein halb durchsichtiger Kasten zeigt den Bauplatz, grün = geht, rot = geht nicht.
+## Linksklick setzt die Baustelle; B, Esc oder (in der Karte) Rechtsklick bricht ab.
+## Der Boden unter dem Gebäude wird aufgefüllt, darüber freigeräumt.
 
 signal building_placed(building: Building)
 signal hint(text: String, seconds: float)
 
-const BUILDING_ID: String = "storehouse"  # shortcut: nur das Lager; Gebäude-Auswahl kommt mit der Kartenansicht (Etappe 5)
+const DEFAULT_ID: String = "storehouse"  ## Taste B baut das Lager
 const BUILDING_SCENE: PackedScene = preload("res://scenes/buildings/building.tscn")
 const FILL_DEPTH: int = 3  ## so tief wird unter dem Gebäude aufgefüllt
 const BUILD_REACH: float = 20.0
@@ -14,6 +16,7 @@ const COLOR_OK: Color = Color(0.2, 0.9, 0.3, 0.35)
 const COLOR_BAD: Color = Color(0.9, 0.2, 0.2, 0.35)
 
 var active: bool = false
+var building_id: String = DEFAULT_ID
 
 var _tool: VoxelTool
 var _library: VoxelBlockyLibrary
@@ -30,6 +33,7 @@ var _shown_hint: String = ""
 
 @onready var _player: Player = get_parent()
 @onready var _interaction: BlockInteraction = get_parent().get_node("BlockInteraction")
+@onready var _map_view: MapView = get_parent().get_node("MapView")
 
 
 func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, village: Village, buildings: Dictionary,
@@ -46,7 +50,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, village: Village,
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	var box := BoxMesh.new()
-	box.size = Vector3(Building.size_of(_buildings.get(BUILDING_ID, {})))
+	box.size = Vector3(Building.size_of(_buildings.get(building_id, {})))
 	box.material = _material
 	_ghost = MeshInstance3D.new()
 	_ghost.mesh = box
@@ -54,8 +58,14 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, village: Village,
 	root.add_child(_ghost)
 
 
-func set_active(enabled: bool) -> void:
-	if _tool == null or enabled == active:
+func set_active(enabled: bool, id: String = DEFAULT_ID) -> void:
+	if _tool == null:
+		return
+	if enabled and _buildings.has(id):  # vor der Prüfung unten, damit ein anderer Knopf das Gebäude wechselt
+		building_id = id
+		(_ghost.mesh as BoxMesh).size = Vector3(Building.size_of(_buildings[id]))
+		_shown_hint = ""
+	if enabled == active:
 		return
 	active = enabled
 	_ghost.visible = enabled
@@ -96,9 +106,9 @@ static func cost_text(cost: Dictionary, items: Dictionary) -> String:
 func _process(_delta: float) -> void:
 	if not active:
 		return
-	var data: Dictionary = _buildings.get(BUILDING_ID, {})
+	var data: Dictionary = _buildings.get(building_id, {})
 	var size: Vector3i = Building.size_of(data)
-	var hit: VoxelRaycastResult = _interaction.pointed_voxel(BUILD_REACH)
+	var hit: VoxelRaycastResult = _map_view.pointed_voxel() if _map_view.active else _interaction.pointed_voxel(BUILD_REACH)
 	_ghost.visible = hit != null
 	if hit == null:
 		_problem = "Zeig auf den Boden"
@@ -107,8 +117,9 @@ func _process(_delta: float) -> void:
 		_ghost.position = Vector3(_origin) + Vector3(size) / 2.0
 		_problem = _find_problem(data, size)
 	_material.albedo_color = COLOR_OK if _problem.is_empty() else COLOR_BAD
-	var text: String = "%s bauen (%s) – Linksklick: bauen, B: abbrechen" % [
-		String(data.get("name", BUILDING_ID)), cost_text(data.get("cost", {}), _items)]
+	var text: String = "%s bauen (%s) – Linksklick: bauen, %s: abbrechen" % [
+		String(data.get("name", building_id)), cost_text(data.get("cost", {}), _items),
+		"Rechtsklick/Esc" if _map_view.active else "B/Esc"]
 	if not _problem.is_empty():
 		text += "\n" + _problem
 	if text != _shown_hint:
@@ -117,10 +128,17 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if active and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and event.is_action_pressed("mine"):
+	if not active:
+		return
+	var place: bool = event.is_action_pressed("map_select") if _map_view.active \
+		else Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and event.is_action_pressed("mine")
+	if place:
 		get_viewport().set_input_as_handled()
 		if _problem.is_empty() and _ghost.visible:
 			_place()
+	elif _map_view.active and event.is_action_pressed("map_command"):
+		get_viewport().set_input_as_handled()
+		set_active(false)
 
 
 func _find_problem(data: Dictionary, size: Vector3i) -> String:
@@ -143,7 +161,7 @@ func _find_problem(data: Dictionary, size: Vector3i) -> String:
 
 
 func _place() -> void:
-	var data: Dictionary = _buildings[BUILDING_ID]
+	var data: Dictionary = _buildings[building_id]
 	if not _village.pay(data.get("cost", {}), _inventory):
 		return
 	var size: Vector3i = Building.size_of(data)
@@ -156,12 +174,13 @@ func _place() -> void:
 		_tool.set_voxel(cell, BlockLibrary.AIR_ID)
 	var building: Building = BUILDING_SCENE.instantiate()
 	_root.add_child(building)
-	building.setup(BUILDING_ID, data, _origin, true)
+	building.setup(building_id, data, _origin, true)
 	_village.buildings.append(building)
 	set_active(false)
 	building_placed.emit(building)
 	if not building.is_finished():
-		hint.emit("Baustelle gesetzt – linke Maustaste darauf halten zum Bauen", 4.0)
+		hint.emit("Baustelle gesetzt – Dorfbewohner auswählen, Rechtsklick auf die Baustelle" if _map_view.active
+			else "Baustelle gesetzt – linke Maustaste darauf halten zum Bauen", 4.0)
 
 
 static func _cells(origin: Vector3i, size: Vector3i) -> Array[Vector3i]:

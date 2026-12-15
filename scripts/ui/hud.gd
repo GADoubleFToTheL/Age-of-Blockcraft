@@ -1,6 +1,9 @@
 class_name Hud
 extends CanvasLayer
 ## Anzeige im Spiel: Fadenkreuz, Abbau-Fortschritt, kurze Hinweise, Schnellleiste, Dorf-Vorrat und Inventar-Fenster.
+## In der Kartenansicht: Gebäude-Leiste (ein Knopf je Eintrag in buildings.json) und Auswahlrahmen.
+
+signal building_chosen(id: String)
 
 const HINT_SECONDS: float = 2.0
 
@@ -17,7 +20,13 @@ var _village: Village
 @onready var inventory_window: InventoryWindow = $InventoryWindow
 
 
-func setup(inventory: Inventory, items: Dictionary) -> void:
+func setup(inventory: Inventory, items: Dictionary, buildings: Dictionary) -> void:
+	for building_id: String in buildings:
+		var button := Button.new()
+		button.text = build_button_text(buildings[building_id], items)
+		button.focus_mode = Control.FOCUS_NONE  # sonst schluckt der Knopf Tab und Leertaste
+		button.pressed.connect(func() -> void: building_chosen.emit(building_id))
+		$BuildBar.add_child(button)
 	_inventory = inventory
 	_items = items
 	for i: int in inventory.hotbar_size:
@@ -49,10 +58,16 @@ func show_selection_box(rect: Rect2) -> void:
 	box.size = rect.size
 
 
-## Kartenansicht: Fadenkreuz und Schnellleiste aus, Bedienung als Hinweis.
+## Text eines Bau-Knopfs, z. B. „Lager (20 Holz)“.
+static func build_button_text(data: Dictionary, items: Dictionary) -> String:
+	return "%s (%s)" % [String(data.get("name", "?")), BuildMode.cost_text(data.get("cost", {}), items)]
+
+
+## Kartenansicht: Fadenkreuz und Schnellleiste aus, Gebäude-Leiste an, Bedienung als Hinweis.
 func set_map_mode(on: bool) -> void:
 	$Crosshair.visible = not on
 	_hotbar.visible = not on
+	$BuildBar.visible = on
 	set_mining_progress(0.0)
 	show_hint("Kartenansicht – W A S D: verschieben, Mausrad: zoomen, Q/E: drehen, Tab: zurück" if on else "", 4.0)
 

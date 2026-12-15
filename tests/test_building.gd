@@ -104,3 +104,9 @@ func test_pick_nearest_building_on_ray() -> void:
 	assert_object(Building.pick(list, Vector3(0, 1, 1), Vector3.RIGHT, 100.0)).is_same(near)
 	assert_object(Building.pick(list, Vector3(0, 1, 1), Vector3.LEFT, 100.0)).is_null()  # daneben
 	assert_object(Building.pick(list, Vector3(0, 1, 1), Vector3.RIGHT, 3.0)).is_null()  # zu weit weg
+
+
+func test_build_button_text() -> void:
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	assert_str(Hud.build_button_text(buildings["storehouse"], items)).is_equal("Lager (20 Holz)")

@@ -36,7 +36,8 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	inventory = Inventory.new(items, int(player_data.get("hotbar_slots", 9)), int(player_data.get("inventory_slots", 18)))
 	_interaction.reach = float(player_data.get("reach", 10.0))
 	_interaction.setup(terrain, library, blocks, items, inventory, float(player_data.get("mining_speed", 1.0)), village)
-	_hud.setup(inventory, items)
+	_hud.setup(inventory, items, buildings)
+	_hud.building_chosen.connect(func(id: String) -> void: _build_mode.set_active(true, id))
 	_interaction.mining_progress_changed.connect(_hud.set_mining_progress)
 	_interaction.hint.connect(_hud.show_hint)
 	_build_mode.setup(terrain, library, village, buildings, items, inventory, buildings_root)
@@ -66,6 +67,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_map_view(not _map_view.active)
 		get_viewport().set_input_as_handled()
 		return
+	if _build_mode.active and event.is_action_pressed("release_mouse"):
+		_build_mode.set_active(false)  # Esc bricht das Bauen ab, in beiden Ansichten
+		get_viewport().set_input_as_handled()
+		return
 	if _map_view.active:
 		return  # in der Kartenansicht steuert MapView; kein Umschauen, keine Schnellleiste, Klick fängt die Maus nicht ein
 	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
@@ -81,9 +86,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif captured and inventory != null and event.is_action_pressed("build"):
 		_build_mode.set_active(not _build_mode.active)
-		get_viewport().set_input_as_handled()
-	elif _build_mode.active and event.is_action_pressed("release_mouse"):
-		_build_mode.set_active(false)
 		get_viewport().set_input_as_handled()
 	elif captured and event.is_action_pressed("follow"):
 		_hud.show_hint(_map_view.toggle_follow(self))
@@ -135,6 +137,7 @@ func _set_map_view(open: bool) -> void:
 	_build_mode.set_active(false)
 	_map_view.set_active(open)
 	_hud.set_map_mode(open)
+	_body.visible = open or _spring_arm.spring_length > 0.0  # in der Karte sieht man die eigene Figur
 
 
 ## Bei offenem Inventar ist die Maus frei; damit sind Umschauen, Abbauen und Platzieren aus.
