@@ -148,3 +148,65 @@ func test_research_buildings_only_when_finished() -> void:
 	assert_float(_village.research_per_second()).is_equal(0.0)  # Baustelle
 	study.add_work(study.build_time())
 	assert_float(_village.research_per_second()).is_equal(0.2)  # 12 pro Minute
+
+
+## Testwelt nur aus einer Liste von Blöcken, ohne echtes Gelände.
+class FakeWorld extends WorldAccess:
+	var cells: Dictionary = {}
+
+	func _init(terrain: VoxelTerrain) -> void:
+		super(terrain, null, GameData.load_json(GameData.BLOCKS_PATH), null)
+
+	func block_at(pos: Vector3i) -> String:
+		return cells.get(pos, "")
+
+	func remove(pos: Vector3i) -> void:
+		cells.erase(pos)
+
+
+func _stonecutter(world: WorldAccess) -> Villager:
+	var villager: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	villager.setup(GameData.load_json(GameData.UNITS_PATH)["gatherer"], "stone", world, _village)
+	return villager
+
+
+func test_stonecutter_skips_locked_ore_and_starts_new_staircase() -> void:
+	var world := FakeWorld.new(auto_free(VoxelTerrain.new()))
+	var cell := Vector3i(3, -2, 0)
+	world.cells[cell] = "copper_ore"
+	var villager: Villager = _stonecutter(world)
+	villager._target = cell
+	villager._quarry_step = 3
+	villager._begin_mining(cell, Villager.State.WALK)
+	villager._mine(100.0)
+	assert_str(world.block_at(cell)).is_equal("copper_ore")  # bleibt für die Bronzezeit liegen
+	assert_int(villager._quarry_step).is_equal(0)
+	assert_int(villager._state).is_equal(Villager.State.FIND)
+	assert_dict(villager.carried).is_empty()
+
+
+func test_locked_obstacle_is_cleared_without_yield() -> void:
+	var world := FakeWorld.new(auto_free(VoxelTerrain.new()))
+	var cell := Vector3i(1, 0, 0)
+	world.cells[cell] = "tin_ore"
+	var villager: Villager = _stonecutter(world)
+	villager.order_move(Vector3(9, 0, 0))
+	villager._begin_mining(cell, Villager.State.MOVE)
+	villager._mine(0.01)
+	assert_str(world.block_at(cell)).is_empty()
+	assert_dict(villager.carried).is_empty()
+	assert_int(villager._state).is_equal(Villager.State.MOVE)  # Befehl geht weiter
+
+
+func test_ore_minable_in_bronze_age_with_stone_tools() -> void:
+	var world := FakeWorld.new(auto_free(VoxelTerrain.new()))
+	var cell := Vector3i(3, -2, 0)
+	world.cells[cell] = "copper_ore"
+	var villager: Villager = _stonecutter(world)
+	_research.age = 2
+	_research.researched["stone_tools"] = true
+	villager._target = cell
+	villager._begin_mining(cell, Villager.State.WALK)
+	villager._mine(100.0)
+	assert_str(world.block_at(cell)).is_empty()
+	assert_dict(villager.carried).is_equal({"copper_ore": 1})

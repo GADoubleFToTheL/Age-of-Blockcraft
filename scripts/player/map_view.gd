@@ -191,6 +191,11 @@ func _command() -> void:
 		hint.emit("Dort ist kein Gelände geladen", 2.0)
 		return
 	var block_name: String = _world.block_at(hit.position)
+	var block: Dictionary = _world.blocks.get(block_name, {})
+	var problem: String = "" if _village.research == null else _village.research.mine_problem(block)
+	if not problem.is_empty():
+		hint.emit("%s: %s" % [String(block.get("name", "?")), problem], 2.0)
+		return
 	var text: String = "Hingehen"
 	for villager: Villager in selected:
 		var jobs: Dictionary = villager.get_jobs()

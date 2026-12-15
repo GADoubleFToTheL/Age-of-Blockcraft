@@ -25,6 +25,8 @@ var log_id: int = 0
 var leaves_id: int = 0
 var clay_id: int = 0
 var flint_id: int = 0
+## Erze aus blocks.json ("ore"), siehe ores_from_blocks: {id, min_depth, max_depth, threshold, noise}
+var ores: Array[Dictionary] = []
 
 var _noise := FastNoiseLite.new()
 var _clay_noise := FastNoiseLite.new()
@@ -77,6 +79,7 @@ func _generate_block(buffer: VoxelBuffer, origin: Vector3i, _lod: int) -> void:
 			_fill(buffer, x, z, size.y, surface - DIRT_DEPTH, surface, under_grass)
 			_fill(buffer, x, z, size.y, surface, surface + 1, grass_id)
 			_add_flint(buffer, origin, x, z, surface - DIRT_DEPTH)
+			_add_ores(buffer, origin, x, z, surface - DIRT_DEPTH)
 	_add_trees(buffer, origin)
 
 
@@ -93,6 +96,33 @@ func _add_flint(buffer: VoxelBuffer, origin: Vector3i, x: int, z: int, stone_top
 	for y: int in range(maxi(stone_top - FLINT_DEPTH, 0), mini(stone_top, buffer.get_size().y)):
 		if _flint_noise.get_noise_3d(origin.x + x, origin.y + y, origin.z + z) > FLINT_THRESHOLD:
 			buffer.set_voxel(flint_id, x, y, z, CHANNEL)
+
+
+## Erze aus den Block-Daten: "ore": {min_depth, max_depth (Blöcke unter der Steinoberkante), size (Adergröße), threshold
+## (höher = seltener)}. id_of wandelt den Blocknamen in die Nummer im Gelände um.
+static func ores_from_blocks(blocks: Dictionary, id_of: Callable) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for block_id: String in blocks:
+		var ore: Dictionary = blocks[block_id].get("ore", {})
+		if ore.is_empty():
+			continue
+		var noise := FastNoiseLite.new()
+		noise.seed = hash(block_id)  # jedes Erz eigene Adern, bei jedem Start gleich
+		noise.frequency = 1.0 / float(ore.get("size", 5.0))
+		noise.fractal_type = FastNoiseLite.FRACTAL_NONE
+		result.append({"id": int(id_of.call(block_id)), "min_depth": int(ore.get("min_depth", 1)),
+			"max_depth": int(ore.get("max_depth", 8)), "threshold": float(ore.get("threshold", 0.7)), "noise": noise})
+	return result
+
+
+## Erz ersetzt nur Stein (Feuerstein bleibt), im eigenen Tiefenbereich unter der Steinoberkante.
+func _add_ores(buffer: VoxelBuffer, origin: Vector3i, x: int, z: int, stone_top: int) -> void:
+	for ore: Dictionary in ores:
+		var noise: FastNoiseLite = ore["noise"]
+		for y: int in range(maxi(stone_top - int(ore["max_depth"]), 0), mini(stone_top - int(ore["min_depth"]) + 1, buffer.get_size().y)):
+			if buffer.get_voxel(x, y, z, CHANNEL) == stone_id \
+					and noise.get_noise_3d(origin.x + x, origin.y + y, origin.z + z) > float(ore["threshold"]):
+				buffer.set_voxel(int(ore["id"]), x, y, z, CHANNEL)
 
 
 ## Setzt alle Bäume, die diesen Block berühren. Laub nur in Luft, damit Hänge nicht überschrieben werden.

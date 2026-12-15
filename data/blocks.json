@@ -74,5 +74,39 @@
 			"amount": 1
 		},
 		"color": "#3f4650"
+	},
+	"copper_ore": {
+		"name": "Kupfererz",
+		"age": 2,
+		"hardness": 3.0,
+		"required_tool": "stone_tools",
+		"drop": {
+			"item": "copper_ore",
+			"amount": 1
+		},
+		"color": "#b5703f",
+		"ore": {
+			"min_depth": 1,
+			"max_depth": 8,
+			"size": 5.0,
+			"threshold": 0.7
+		}
+	},
+	"tin_ore": {
+		"name": "Zinnerz",
+		"age": 2,
+		"hardness": 3.0,
+		"required_tool": "stone_tools",
+		"drop": {
+			"item": "tin_ore",
+			"amount": 1
+		},
+		"color": "#b9bcc8",
+		"ore": {
+			"min_depth": 3,
+			"max_depth": 12,
+			"size": 4.0,
+			"threshold": 0.8
+		}
 	}
 }

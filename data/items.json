@@ -44,5 +44,17 @@
 		"stack_size": 1,
 		"color": "#6b4423",
 		"extra_slots": 18
+	},
+	"copper_ore": {
+		"name": "Kupfererz",
+		"stack_size": 64,
+		"color": "#b5703f",
+		"research_value": 0.5
+	},
+	"tin_ore": {
+		"name": "Zinnerz",
+		"stack_size": 64,
+		"color": "#b9bcc8",
+		"research_value": 0.5
 	}
 }

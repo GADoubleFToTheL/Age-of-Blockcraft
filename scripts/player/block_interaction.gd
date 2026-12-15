@@ -114,6 +114,11 @@ func _process(delta: float) -> void:
 
 func _mine_step(position: Vector3i, delta: float) -> void:
 	var block: Dictionary = _blocks.get(_block_name_at(position), {})
+	var problem: String = "" if _village == null or _village.research == null else _village.research.mine_problem(block)
+	if not problem.is_empty():
+		hint.emit("%s: %s" % [String(block.get("name", "?")), problem])  # z. B. „Kupfererz: Ab Bronzezeit“
+		_set_progress(0.0)
+		return
 	var drop: Dictionary = get_drop(block)
 	if not has_room_for_drop(_inventory, drop):
 		hint.emit("Inventar voll")

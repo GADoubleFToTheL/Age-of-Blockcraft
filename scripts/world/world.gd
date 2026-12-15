@@ -29,6 +29,7 @@ func _ready() -> void:
 	generator.leaves_id = _block_id(library, "leaves")
 	generator.clay_id = _block_id(library, "clay")
 	generator.flint_id = _block_id(library, "flint")
+	generator.ores = WorldGenerator.ores_from_blocks(blocks, func(block_name: String) -> int: return _block_id(library, block_name))
 
 	_terrain.mesher = mesher
 	_terrain.generator = generator

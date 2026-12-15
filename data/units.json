@@ -28,7 +28,9 @@
 					"stone",
 					"dirt",
 					"clay",
-					"flint"
+					"flint",
+					"copper_ore",
+					"tin_ore"
 				]
 			}
 		}

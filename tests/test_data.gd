@@ -181,3 +181,16 @@ func test_milestones_reference_known_things() -> void:
 		assert_int(int(milestones[milestone_id].get("points", 0))).is_greater(0)
 	for item_id: String in _items:
 		assert_float(float(_items[item_id].get("research_value", 0.0))).is_greater_equal(0.0)
+
+
+## Erz, das ein Dorfbewohner abbauen soll, muss so flach liegen, dass seine Treppe hinkommt.
+func test_ores_in_jobs_are_reachable() -> void:
+	var reach: int = Villager.QUARRY_MAX_STEPS - WorldGenerator.DIRT_DEPTH - 1  # Stufen minus Gras und Erde
+	for unit: Dictionary in GameData.load_json(GameData.UNITS_PATH).values():
+		for job: Dictionary in unit.get("jobs", {}).values():
+			for block_id: String in job.get("blocks", []):
+				var ore: Dictionary = _blocks.get(block_id, {}).get("ore", {})
+				if ore.is_empty():
+					continue
+				assert_int(int(ore.get("min_depth", 1))).override_failure_message("Erz '%s' liegt zu tief für die Treppe" % block_id).is_less_equal(reach)
+				assert_int(int(ore.get("max_depth", 1))).is_greater_equal(int(ore.get("min_depth", 1)))

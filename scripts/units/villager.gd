@@ -428,6 +428,8 @@ func _mine(delta: float) -> void:
 	if block_name.is_empty():
 		_after_mining()
 		return
+	if _mine_locked(block_name):
+		return
 	var duration: float = mining_duration(float(_world.blocks.get(block_name, {}).get("hardness", 0.0)))
 	_mine_progress += delta / maxf(duration, 0.05)
 	if _mine_progress < 1.0:
@@ -437,6 +439,24 @@ func _mine(delta: float) -> void:
 	if not drop.is_empty() and picks_up(_resume, carried_total(), _carry_limit()):
 		carried[drop["item"]] = int(carried.get(drop["item"], 0)) + int(drop["amount"])
 	_after_mining()
+
+
+## Gesperrter Block (z. B. Erz vor der Bronzezeit): Arbeitsziel überspringen, Hindernis ohne Ertrag wegräumen.
+## Ohne das würde er endlos davor stehen. true = erledigt, nicht weiter abbauen.
+func _mine_locked(block_name: String) -> bool:
+	if _village == null or _village.research == null \
+			or _village.research.mine_problem(_world.blocks.get(block_name, {})).is_empty():
+		return false
+	if _resume == State.WALK and _mine_cell == _target:
+		if _method == "trees":
+			_ignored[_tree_base_of(_target)] = true
+		else:
+			_quarry_step = 0  # neue Treppe anfangen
+		_state = State.FIND
+	else:
+		_world.remove(_mine_cell)
+		_after_mining()
+	return true
 
 
 ## Hebt er ein abgebautes Hindernis auf? Bei der Arbeit und auf dem Rückweg immer (lieber etwas mehr tragen,

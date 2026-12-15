@@ -42,7 +42,8 @@ func test_block_overlaps_body() -> void:
 	assert_bool(BlockInteraction.block_overlaps_body(Vector3i(1, 10, 0), body)).is_false()  # daneben
 
 
-const IDS: Dictionary = {"stone": 1, "dirt": 2, "grass": 3, "log": 4, "leaves": 5, "clay": 6, "flint": 7}
+const IDS: Dictionary = {"stone": 1, "dirt": 2, "grass": 3, "log": 4, "leaves": 5, "clay": 6, "flint": 7,
+	"copper_ore": 8, "tin_ore": 9}
 
 
 func _generator() -> WorldGenerator:
@@ -54,6 +55,7 @@ func _generator() -> WorldGenerator:
 	g.leaves_id = IDS["leaves"]
 	g.clay_id = IDS["clay"]
 	g.flint_id = IDS["flint"]
+	g.ores = WorldGenerator.ores_from_blocks(GameData.load_json(GameData.BLOCKS_PATH), func(block_name: String) -> int: return IDS[block_name])
 	return g
 
 
@@ -136,3 +138,42 @@ func test_flint_and_clay_layers() -> void:
 								return
 	assert_int(found[IDS["flint"]]).is_greater(0)
 	assert_int(found[IDS["clay"]]).is_greater(0)
+
+
+## Erz liegt nur dort, wo sonst Stein wäre, und nur im Tiefenbereich aus blocks.json; Zinn ist seltener.
+func test_ores_replace_stone_in_their_depth() -> void:
+	var with_ores := _generator()
+	var without := _generator()
+	without.ores = []
+	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	var found: Dictionary = {"copper_ore": 0, "tin_ore": 0}
+	var shallow: Dictionary = {"copper_ore": 0, "tin_ore": 0}  # bis 6 tief: so weit gräbt ein Steinhauer
+	for bx: int in range(-3, 3):
+		for bz: int in range(-3, 3):
+			for by: int in range(-3, 2):
+				var origin := Vector3i(bx * 16, by * 16, bz * 16)
+				var a := _generate(with_ores, origin, 16)
+				var b := _generate(without, origin, 16)
+				for x: int in 16:
+					for z: int in 16:
+						var stone_top: int = with_ores.get_height(origin.x + x, origin.z + z) - WorldGenerator.DIRT_DEPTH
+						for y: int in 16:
+							var id: int = a.get_voxel(x, y, z, 0)
+							if id == b.get_voxel(x, y, z, 0):
+								continue
+							var ore: String = "copper_ore" if id == IDS["copper_ore"] else ("tin_ore" if id == IDS["tin_ore"] else "")
+							var depth: int = stone_top - (origin.y + y)  # 1 = oberste Steinschicht
+							var where := origin + Vector3i(x, y, z)
+							if ore.is_empty() or b.get_voxel(x, y, z, 0) != IDS["stone"]:
+								fail("Erz hat bei %s etwas anderes als Stein ersetzt" % where)
+								return
+							var range_data: Dictionary = blocks[ore]["ore"]
+							if depth < int(range_data["min_depth"]) or depth > int(range_data["max_depth"]):
+								fail("%s in Tiefe %d bei %s" % [ore, depth, where])
+								return
+							found[ore] += 1
+							if depth <= 6:
+								shallow[ore] += 1
+	assert_int(shallow["copper_ore"]).is_greater(0)
+	assert_int(shallow["tin_ore"]).is_greater(0)
+	assert_int(found["tin_ore"]).is_less(found["copper_ore"])

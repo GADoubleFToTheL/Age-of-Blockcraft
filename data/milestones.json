@@ -30,5 +30,21 @@
 			"id": "bronze_age"
 		},
 		"points": 20
+	},
+	"first_copper": {
+		"name": "Erstes Kupfer",
+		"trigger": {
+			"type": "item",
+			"id": "copper_ore"
+		},
+		"points": 10
+	},
+	"first_tin": {
+		"name": "Erstes Zinn",
+		"trigger": {
+			"type": "item",
+			"id": "tin_ore"
+		},
+		"points": 10
 	}
 }
