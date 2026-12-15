@@ -135,7 +135,7 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 
 - **Version 0.1 (Ziel):** Zeitalter 1–3, Runenkunde mit 4 Verzauberungen, 1 KI-Gegner.
 - Alles andere kommt **nur als Daten** dazu, sobald 0.1 Spaß macht.
-- Grafik am Anfang: einfarbige Würfel und Kapseln. Schöne Modelle zuletzt.
+- Grafik am Anfang: einfarbige Würfel und Kapseln. Schöne Modelle zuletzt: eigene Optik-Etappe direkt nach Version 0.1.
 - Kein Multiplayer vor Version 1.0.
 - Name, Grafiken und Sounds müssen vor einer Veröffentlichung vollständig eigen oder frei lizenziert sein.
 
@@ -150,4 +150,12 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 7. Verzauberungen (Runentisch, Mana)
 8. Gegner-KI + Kampf
 → **Version 0.1**
-9. Spielmodi + Speichern (siehe 6b)
+9. Optik: Welt und Blöcke (Texturen), Gebäude und Figuren (Modelle),
+   Fenster und Anzeigen (einheitlicher Stil), Gesamteindruck
+10. Spielmodi + Speichern (siehe 6b)
+
+**Merkliste Optik-Etappe:**
+- Nur freie Lizenzen (z. B. Kenney, CC0), keine Namen, Grafiken oder Sounds aus bekannten Spielen.
+- Stil vorher abstimmen (Auswahl mit Beispielbildern).
+- Grafik-Einstellungen bleiben in `data/settings.json`.
+- Bis dahin bleiben neue Fenster (Etappe 7 und 8) bewusst schlicht.
