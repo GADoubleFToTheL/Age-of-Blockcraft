@@ -197,3 +197,11 @@ func test_ores_in_jobs_are_reachable() -> void:
 					continue
 				assert_int(int(ore.get("min_depth", 1))).override_failure_message("Erz '%s' liegt zu tief für die Treppe" % block_id).is_less_equal(reach)
 				assert_int(int(ore.get("max_depth", 1))).is_greater_equal(int(ore.get("min_depth", 1)))
+
+
+## Magie gibt es laut Konzept erst ab der Eisenzeit.
+func test_magic_starts_in_iron_age() -> void:
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	for tech_id: String in techs:
+		if String(techs[tech_id].get("category", "")) == "magic":
+			assert_int(int(techs[tech_id].get("age", 1))).override_failure_message("Magie '%s' vor der Eisenzeit" % tech_id).is_greater_equal(3)

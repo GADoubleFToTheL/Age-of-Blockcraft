@@ -90,5 +90,34 @@
 			},
 			"seconds": 10.0
 		}
+	},
+	"bloomery": {
+		"name": "Rennofen",
+		"age": 3,
+		"requires_tech": "iron_working",
+		"cost": {
+			"stone": 40,
+			"wood": 20,
+			"clay": 10
+		},
+		"health": 300.0,
+		"build_time": 20.0,
+		"size": [
+			2,
+			2,
+			2
+		],
+		"color": "#5a4a44",
+		"foundation": "stone",
+		"recipe": {
+			"input": {
+				"iron_ore": 2,
+				"wood": 2
+			},
+			"output": {
+				"iron": 1
+			},
+			"seconds": 12.0
+		}
 	}
 }

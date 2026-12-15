@@ -90,5 +90,27 @@
 		"effects": [
 			{ "stat": "mining_speed", "op": "mul", "value": 1.25 }
 		]
+	},
+	"iron_working": {
+		"name": "Eisenverhüttung",
+		"category": "economy",
+		"age": 3,
+		"points": 30,
+		"cost": { "stone": 20, "bronze": 10 },
+		"requires": ["smelting"],
+		"description": "Schaltet den Rennofen frei: Er macht aus Eisenerz Eisen.",
+		"effects": []
+	},
+	"iron_tools": {
+		"name": "Eisenwerkzeug",
+		"category": "tools",
+		"age": 3,
+		"points": 40,
+		"cost": { "iron": 10, "wood": 10 },
+		"requires": ["bronze_tools", "iron_working"],
+		"description": "Figur und Dorfbewohner bauen noch einmal 25 % schneller ab. Nötig für Kristallerz.",
+		"effects": [
+			{ "stat": "mining_speed", "op": "mul", "value": 1.25 }
+		]
 	}
 }

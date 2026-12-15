@@ -62,5 +62,23 @@
 		"stack_size": 64,
 		"color": "#cd7f32",
 		"research_value": 1.0
+	},
+	"iron_ore": {
+		"name": "Eisenerz",
+		"stack_size": 64,
+		"color": "#8c6f5e",
+		"research_value": 0.5
+	},
+	"iron": {
+		"name": "Eisen",
+		"stack_size": 64,
+		"color": "#a7adb4",
+		"research_value": 1.0
+	},
+	"crystal": {
+		"name": "Kristall",
+		"stack_size": 64,
+		"color": "#7fd6e8",
+		"research_value": 2.0
 	}
 }

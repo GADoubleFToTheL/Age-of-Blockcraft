@@ -11,5 +11,11 @@
 		"number": 2,
 		"advance_cost": { "wood": 100, "stone": 60, "flint": 5 },
 		"required_techs": ["stone_tools", "fire"]
+	},
+	"iron_age": {
+		"name": "Eisenzeit",
+		"number": 3,
+		"advance_cost": { "wood": 150, "stone": 100, "bronze": 20 },
+		"required_techs": ["bronze_tools"]
 	}
 }

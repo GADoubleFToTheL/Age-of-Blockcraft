@@ -108,5 +108,39 @@
 			"size": 4.0,
 			"threshold": 0.8
 		}
+	},
+	"iron_ore": {
+		"name": "Eisenerz",
+		"age": 3,
+		"hardness": 4.0,
+		"required_tool": "bronze_tools",
+		"drop": {
+			"item": "iron_ore",
+			"amount": 1
+		},
+		"color": "#8c6f5e",
+		"ore": {
+			"min_depth": 2,
+			"max_depth": 10,
+			"size": 5.0,
+			"threshold": 0.72
+		}
+	},
+	"crystal_ore": {
+		"name": "Kristallerz",
+		"age": 3,
+		"hardness": 5.0,
+		"required_tool": "iron_tools",
+		"drop": {
+			"item": "crystal",
+			"amount": 1
+		},
+		"color": "#7fd6e8",
+		"ore": {
+			"min_depth": 9,
+			"max_depth": 16,
+			"size": 3.0,
+			"threshold": 0.75
+		}
 	}
 }

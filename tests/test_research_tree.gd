@@ -97,3 +97,9 @@ func test_refresh_updates_buttons_in_place() -> void:
 	assert_object(tree._buttons["stone_tools"]).is_same(button)
 	assert_that(button.modulate).is_equal(ResearchTree.COLOR_DONE)
 	assert_bool(button.disabled).is_true()
+
+
+func test_tech_tree_and_magic_are_separate() -> void:
+	var techs: Dictionary = {"a": {"category": "tools"}, "b": {}, "m": {"category": "magic"}}
+	assert_array(ResearchTree.filter_techs(techs, false).keys()).contains_exactly(["a", "b"])
+	assert_array(ResearchTree.filter_techs(techs, true).keys()).contains_exactly(["m"])

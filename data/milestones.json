@@ -54,5 +54,29 @@
 			"id": "bronze"
 		},
 		"points": 15
+	},
+	"iron_age": {
+		"name": "Eisenzeit erreicht",
+		"trigger": {
+			"type": "age",
+			"id": "iron_age"
+		},
+		"points": 25
+	},
+	"first_iron": {
+		"name": "Erstes Eisen",
+		"trigger": {
+			"type": "item",
+			"id": "iron"
+		},
+		"points": 15
+	},
+	"first_crystal": {
+		"name": "Erster Kristall",
+		"trigger": {
+			"type": "item",
+			"id": "crystal"
+		},
+		"points": 20
 	}
 }

@@ -21,6 +21,7 @@ var _points_label: Label
 var _advance_button: Button
 var _advance_label: Label
 var _canvas: Control  ## Fläche mit den Kästchen; zeichnet die Linien
+var _scroll: ScrollContainer  ## Rollbalken, wenn der Baum größer als das Fenster ist
 var _info: Label
 var _positions: Dictionary = {}  ## id -> Position des Kästchens auf der Fläche
 var _buttons: Dictionary = {}  ## id -> Kästchen
@@ -71,7 +72,9 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	box.add_child(HSeparator.new())
 	_canvas = Control.new()
 	_canvas.draw.connect(_draw_lines)
-	box.add_child(_canvas)
+	_scroll = ScrollContainer.new()
+	_scroll.add_child(_canvas)
+	box.add_child(_scroll)
 	box.add_child(HSeparator.new())
 	_info = Label.new()
 	_info.text = HELP
@@ -89,6 +92,19 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
+
+
+## Nur Technik-Forschungen; Magie (category "magic") hat ihr eigenes Fenster.
+static func filter_techs(techs: Dictionary, magic: bool) -> Dictionary:
+	var result: Dictionary = {}
+	for id: String in techs:
+		if (String(techs[id].get("category", "")) == "magic") == magic:
+			result[id] = techs[id]
+	return result
+
+
+func _techs() -> Dictionary:
+	return filter_techs(_research.get_techs(), false)
 
 
 ## Spalte und Zeile je Forschung: rechts von der spätesten Voraussetzung, Zeitalter von links nach rechts.
@@ -170,7 +186,7 @@ func _refresh() -> void:
 ## Kästchen und Überschriften nur einmal anlegen: Ein Neubau mitten im Klick (z. B. weil gerade ein Dorfbewohner
 ## abliefert) würde den Klick verschlucken. Danach ändert _update_node nur Farbe, Sperre und Info-Text.
 func _build_nodes() -> void:
-	var techs: Dictionary = _research.get_techs()
+	var techs: Dictionary = _techs()
 	var cells: Dictionary = layout(techs)
 	var size_cells := Vector2i.ZERO
 	var first_column: Dictionary = {}  # Zeitalter -> erste Spalte, für die Überschrift
@@ -200,12 +216,15 @@ func _build_nodes() -> void:
 		_canvas.add_child(button)
 	_canvas.custom_minimum_size = Vector2(size_cells.x * (NODE_SIZE.x + GAP.x) - GAP.x,
 		HEADER_HEIGHT + size_cells.y * (NODE_SIZE.y + GAP.y) - GAP.y)
+	# Ein ScrollContainer meldet die Größe seines Inhalts nicht weiter: selbst setzen, höchstens 90 % des Fensters.
+	var room: Vector2 = get_viewport_rect().size * Vector2(0.9, 0.6)
+	_scroll.custom_minimum_size = Vector2(minf(_canvas.custom_minimum_size.x, room.x), minf(_canvas.custom_minimum_size.y + 12.0, room.y))
 
 
 ## Farbe: erforscht grün, gesperrt grau, möglich hell. Der Info-Text nennt den Grund einer Sperre.
 func _update_node(id: String) -> void:
 	var button: Button = _buttons[id]
-	var tech: Dictionary = _research.get_techs()[id]
+	var tech: Dictionary = _techs()[id]
 	var problem: String = _research.research_problem(id, _village, _inventory)
 	button.modulate = Color.WHITE
 	button.remove_theme_color_override("font_disabled_color")
@@ -225,7 +244,7 @@ func _update_node(id: String) -> void:
 
 
 func _draw_lines() -> void:
-	var techs: Dictionary = _research.get_techs()
+	var techs: Dictionary = _techs()
 	for id: String in _positions:
 		for required: String in techs[id].get("requires", []):
 			if not _positions.has(required):
