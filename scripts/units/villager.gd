@@ -2,7 +2,8 @@ class_name Villager
 extends CharacterBody3D
 ## Dorfbewohner: sucht sich Arbeit, läuft hin, baut ab, bringt alles zum Lager, fängt von vorn an.
 ## Aufgaben (method in units.json): "trees" = Bäume fällen, "quarry" = Treppe in den Boden graben (Stein).
-## Keine echte Wegsuche: läuft gerade aufs Ziel zu, springt über 1 Block hohe Stufen, baut alles andere im Weg ab.
+## Läuft mit Wegsuche (Pathfinder) um Hindernisse herum. Nur wenn es keinen Weg gibt (z. B. rundum zugemauert),
+## geht er gerade aufs Ziel zu und baut ab, was im Weg ist.
 ## Befehle aus der Kartenansicht: order_move (hingehen, warten), order_work (Arbeit an einer Stelle), order_follow, order_stop.
 
 enum State { FIND, WALK, MINE, RETURN, WAIT, MOVE, IDLE, FOLLOW, BUILD }
@@ -21,6 +22,9 @@ const BODY_RADIUS: float = 0.3
 const BODY_HEIGHT: float = 1.7
 const MOVE_ARRIVE: float = 0.6  ## so nah muss er an den befohlenen Punkt
 const FOLLOW_DISTANCE: float = 2.5  ## so weit bleibt er hinter der Figur
+const REPLAN_SECONDS: float = 1.0  ## so oft plant er höchstens neu (Ziel bewegt sich, Weg zu Ende)
+const REPLAN_GOAL_MOVED: float = 1.5  ## ab so viel Zielbewegung lohnt ein neuer Weg
+const WAYPOINT_RADIUS: float = 0.25  ## so nah an der Zellenmitte gilt ein Wegpunkt als erreicht
 
 var job: String = ""
 var carried: Dictionary = {}  ## Gegenstand -> Anzahl
@@ -54,6 +58,11 @@ var _leader: Node3D  ## wem er folgt
 var _work_center: Vector3  ## Mittelpunkt für die Arbeitssuche, wenn ihm eine Stelle befohlen wurde
 var _has_work_center: bool = false
 var _site: Building  ## Baustelle, an der er baut
+var _path: Array[Vector3i] = []  ## Zellen, die er der Reihe nach abläuft
+var _path_goal: Vector3  ## Ziel, für das der Weg geplant wurde
+var _path_planned: bool = false
+var _path_complete: bool = true  ## der Weg führt bis ans Ziel; false = am Ende durchgraben (Notfall)
+var _replan_left: float = 0.0
 
 
 func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, village: Village) -> void:
@@ -260,13 +269,13 @@ func _find_work() -> void:
 		target = find_tree(_world.generator, home, TREE_SEARCH_RADIUS,
 			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log", _ignored)
 		if target != null:
-			_goal = Vector3(target) + Vector3(0.5, 0.0, 0.5)
+			_goal = Vector3(target.x + 0.5, _tree_base_of(target).y, target.z + 0.5)  # er steht am Fuß, auch wenn unten schon gefällt ist
 		else:
 			_ignored.clear()  # nichts mehr gefunden: beim nächsten Mal auch die übersprungenen Bäume wieder versuchen
 	elif _method == "quarry":
 		target = _next_quarry_block()
-		if target != null:  # hinstellen auf die Stufe davor
-			_goal = Vector3(_quarry_origin + _quarry_direction * (_quarry_step - 1)) + Vector3(0.5, 0.0, 0.5)
+		if target != null:  # hinstellen auf die Stufe davor (jede Stufe liegt eine Lage tiefer)
+			_goal = Vector3(_quarry_origin + _quarry_direction * (_quarry_step - 1)) + Vector3(0.5, 1.0 - _quarry_step, 0.5)
 	if target == null:
 		if carried_total() > 0:
 			_start_return()  # keine Arbeit: wenigstens das Getragene abliefern
@@ -337,6 +346,48 @@ func _start_walk(state: State) -> void:
 	_state = state
 	_stuck_time = 0.0
 	_best_distance = INF
+	_path.clear()
+	_path_planned = false
+	_path_complete = true  # bis der erste Weg geplant ist, wird nicht gegraben
+
+
+## Wohin der Weg führen soll: Kasten (ein Punkt ist ein Kasten ohne Größe) und wie nah er heran muss.
+func _path_target() -> Array:
+	match _state:
+		State.RETURN:
+			var dropoff: Building = _nearest_dropoff()
+			if dropoff != null:
+				return [dropoff.get_aabb(), 1.0]
+		State.BUILD:
+			return [_site.get_aabb(), 1.0]
+		State.WALK:
+			return [AABB(_goal, Vector3.ZERO), 1.5]
+		State.FOLLOW:
+			return [AABB(_goal, Vector3.ZERO), 2.0]
+	return [AABB(_goal, Vector3.ZERO), 0.8]
+
+
+func _plan_path() -> void:
+	var target: Array = _path_target()
+	var start := Vector3i((global_position + Vector3(0.0, 0.1, 0.0)).floor())
+	_path = Pathfinder.find_path(start, target[0], target[1], _world.is_solid, Building.blocked_columns(_village.all_buildings()))
+	_path_complete = Pathfinder.is_arrived(start if _path.is_empty() else _path[-1], target[0], target[1])
+	_path_goal = _goal
+	_path_planned = true
+	_replan_left = REPLAN_SECONDS
+	_stuck_time = 0.0
+	_best_distance = INF
+
+
+## Nächster Wegpunkt (Zelle) oder null; erreichte Wegpunkte werden abgehakt.
+func _next_waypoint() -> Variant:
+	while not _path.is_empty():
+		var cell: Vector3i = _path[0]
+		var offset := Vector2(cell.x + 0.5 - global_position.x, cell.z + 0.5 - global_position.z)
+		if offset.length() > WAYPOINT_RADIUS or absf(global_position.y - cell.y) > 0.6:
+			return cell
+		_path.remove_at(0)
+	return null
 
 
 func _walk(delta: float) -> void:
@@ -356,17 +407,31 @@ func _walk(delta: float) -> void:
 		_stuck_time = 0.0  # nah genug: stehen bleiben, das ist kein Feststecken
 		_best_distance = INF
 		return
+	# Weg planen: beim Loslaufen, und danach höchstens alle REPLAN_SECONDS, wenn der Weg zu Ende ist oder das Ziel wandert.
+	_replan_left -= delta
+	var outdated: bool = _path.is_empty() or _path_goal.distance_to(_goal) > REPLAN_GOAL_MOVED
+	if (not _path_planned or (outdated and _replan_left <= 0.0)) and Pathfinder.take_slot():
+		_plan_path()
+	var direction: Vector2 = to_goal.normalized()
+	var remaining: float = to_goal.length()
+	var waypoint: Variant = _next_waypoint()
+	if waypoint != null:
+		var to_waypoint := Vector2(waypoint.x + 0.5 - global_position.x, waypoint.z + 0.5 - global_position.z)
+		direction = to_waypoint.normalized() if to_waypoint.length() > 0.05 else Vector2.ZERO  # genau darüber: fallen lassen
+		remaining = _path.size() + to_waypoint.length()
+		if waypoint.y > floori(global_position.y + 0.1) and is_on_floor():
+			velocity.y = JUMP_VELOCITY
 	# Hängt er fest (kein Fortschritt seit STUCK_SECONDS), gibt er dieses Ziel auf.
-	if to_goal.length() < _best_distance - 0.3:
-		_best_distance = to_goal.length()
+	if remaining < _best_distance - 0.3:
+		_best_distance = remaining
 		_stuck_time = 0.0
 	else:
 		_stuck_time += delta
 		if _stuck_time > STUCK_SECONDS:
 			_give_up()
 			return
-	var direction: Vector2 = to_goal.normalized()
-	if _handle_obstacle(direction):
+	# Ohne Wegpunkt (Weg zu Ende oder keiner gefunden) geradeaus; graben nur, wenn kein Weg bis ans Ziel führt.
+	if waypoint == null and _handle_obstacle(direction, not _path_complete):
 		return
 	var speed: float = _stat("unit_speed", _speed)
 	velocity.x = direction.x * speed
@@ -393,13 +458,16 @@ func _give_up() -> void:
 
 
 ## Prüft den Block vor ihm; gibt true zurück, wenn er stattdessen abbaut (dann nicht weiterlaufen).
-func _handle_obstacle(direction: Vector2) -> bool:
+## may_dig = false: nur springen, nichts abbauen.
+func _handle_obstacle(direction: Vector2, may_dig: bool) -> bool:
 	var feet := Vector3i((global_position + Vector3(0.0, 0.1, 0.0)).floor())
 	var front := Vector3i((global_position + Vector3(direction.x, 0.0, direction.y) * 0.7 + Vector3(0.0, 0.1, 0.0)).floor())
 	if front.x == feet.x and front.z == feet.z:
 		return false
 	var action: Step = step_action(_world.is_solid(front), _world.is_solid(front + Vector3i.UP),
 		_world.is_solid(front + Vector3i.UP * 2), _world.is_solid(feet + Vector3i.UP * 2))
+	if action != Step.JUMP and not may_dig:
+		return false
 	match action:
 		Step.JUMP:
 			if is_on_floor():

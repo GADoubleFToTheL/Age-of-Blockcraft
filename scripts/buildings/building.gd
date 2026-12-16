@@ -119,6 +119,17 @@ func get_aabb() -> AABB:
 	return AABB(Vector3(origin), Vector3(size))
 
 
+## Spalten (x, z), in denen ein Gebäude steht -> Vector2i(unterste Höhe, oberste Höhe + 1). Für die Wegsuche.
+static func blocked_columns(buildings: Array[Node3D]) -> Dictionary:
+	var columns: Dictionary = {}
+	for node: Node3D in buildings:
+		var building := node as Building
+		for x: int in building.size.x:
+			for z: int in building.size.z:
+				columns[Vector2i(building.origin.x + x, building.origin.z + z)] = Vector2i(building.origin.y, building.origin.y + building.size.y)
+	return columns
+
+
 ## Nur fertige Gebäude nehmen Rohstoffe an.
 func is_dropoff() -> bool:
 	return bool(data.get("dropoff", false)) and is_finished()

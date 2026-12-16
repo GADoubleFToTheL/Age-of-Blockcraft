@@ -197,3 +197,14 @@ func test_obstacles_on_orders_respect_capacity() -> void:
 	for resume: Villager.State in [Villager.State.MOVE, Villager.State.FOLLOW, Villager.State.BUILD]:
 		assert_bool(Villager.picks_up(resume, 9, 10)).is_true()
 		assert_bool(Villager.picks_up(resume, 10, 10)).is_false()
+
+
+func test_path_target_depends_on_order() -> void:
+	var villager: Villager = _villager()
+	villager.order_move(Vector3(3, 1, 3))
+	assert_that(villager._path_target()).is_equal([AABB(Vector3(3, 1, 3), Vector3.ZERO), 0.8])
+	var site: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	site.setup("storehouse", GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"], Vector3i(8, 0, 8), true)
+	villager.order_build(site)
+	assert_that(villager._path_target()).is_equal([site.get_aabb(), 1.0])  # bis an den Rand der Baustelle
+	assert_bool(villager._path_complete).is_true()  # ohne geplanten Weg wird nicht gegraben
