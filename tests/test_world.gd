@@ -74,6 +74,23 @@ func _first_tree(g: WorldGenerator) -> Dictionary:
 	return {}
 
 
+## Mehr Bäume (data/world.json): die bisherigen bleiben, wo sie sind, es kommen nur welche dazu.
+func test_denser_forest_keeps_the_old_trees() -> void:
+	var sparse := _generator()
+	var dense := _generator()
+	dense.tree_chance = 0.6
+	var counts: Array[int] = [0, 0]
+	for cell_x: int in 30:
+		for cell_z: int in 30:
+			var old: Dictionary = sparse.tree_in_cell(cell_x, cell_z)
+			var new: Dictionary = dense.tree_in_cell(cell_x, cell_z)
+			counts[0] += int(not old.is_empty())
+			counts[1] += int(not new.is_empty())
+			if not old.is_empty():
+				assert_dict(new).is_equal(old)
+	assert_int(counts[1]).is_between(int(counts[0] * 1.7), int(counts[0] * 2.3))  # etwa doppelt so viele
+
+
 ## Ein Baum muss gleich aussehen, egal wie das Gelände in Blöcke zerschnitten wird.
 func test_trees_match_across_block_borders() -> void:
 	var g := _generator()

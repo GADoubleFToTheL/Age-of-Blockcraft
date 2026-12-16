@@ -31,6 +31,7 @@ Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
 - `data/player.json` – Grundwerte der Figur (Felder in Schnellleiste/Inventar, Abbau-Tempo, Reichweite)
 - `data/ai.json` – das Gegner-Volk (Name, Farbe, Lage des Dorfes, Start-Gebäude)
 - `data/work.json` – wie freie Dorfbewohner entscheiden (Wunsch-Vorrat, Suchumkreis, Treppentiefe, Flucht)
+- `data/world.json` – die Welt (wie dicht Bäume stehen, wie schnell sie nachwachsen)
 
 Neue Inhalte (Block, Forschung, Zeitalter, Verzauberung) = **nur Daten ergänzen**.
 Wenn dafür Code geändert werden muss, sag mir vorher warum.

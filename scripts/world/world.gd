@@ -36,6 +36,8 @@ func _ready() -> void:
 	generator.clay_id = _block_id(library, "clay")
 	generator.flint_id = _block_id(library, "flint")
 	generator.ores = WorldGenerator.ores_from_blocks(blocks, func(block_name: String) -> int: return _block_id(library, block_name))
+	var trees: Dictionary = GameData.load_json(GameData.WORLD_PATH).get("trees", {})
+	generator.tree_chance = float(trees.get("chance", generator.tree_chance))
 
 	_terrain.stream = VoxelStreamMemory.new()  # merkt sich Gegrabenes und Gebautes, auch wenn die Gegend entladen wird
 	_terrain.mesher = mesher

@@ -353,6 +353,14 @@ func test_ai_data() -> void:
 		assert_bool(_items.has(item_id)).is_true()
 
 
+## Welt: Baum-Dichte und Nachwachsen.
+func test_world_data() -> void:
+	var trees: Dictionary = GameData.load_json(GameData.WORLD_PATH).get("trees", {})
+	assert_float(float(trees.get("chance", 0.0))).is_between(0.01, 1.0)
+	for key: String in ["regrow_seconds", "grow_seconds", "village_clearance"]:
+		assert_float(float(trees.get(key, 0.0))).override_failure_message("world.json: '%s' fehlt" % key).is_greater(0.0)
+
+
 ## Regeln der freien Dorfbewohner: Alles Genannte muss es geben und von einem Dorfbewohner abbaubar sein.
 func test_work_data() -> void:
 	var work: Dictionary = GameData.load_json(GameData.WORK_PATH)

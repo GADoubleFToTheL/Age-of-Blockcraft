@@ -8,7 +8,6 @@ const HEIGHT_AMPLITUDE: float = 24.0
 const DIRT_DEPTH: int = 3
 
 const TREE_CELL: int = 8  ## höchstens ein Baum pro 8×8-Feld
-const TREE_CHANCE: float = 0.3
 const TREE_MIN_HEIGHT: int = 4
 const TREE_MAX_HEIGHT: int = 6
 const LEAF_RADIUS: int = 2  ## Stamm steht 2–5 im Feld, so bleibt das Laub im eigenen Feld
@@ -18,6 +17,7 @@ const CLAY_THRESHOLD: float = 0.2
 const FLINT_DEPTH: int = 12  ## Feuerstein nur in den obersten Steinschichten
 const FLINT_THRESHOLD: float = 0.65
 
+var tree_chance: float = 0.3  ## Anteil der Felder mit Baum (data/world.json)
 var grass_id: int = 0
 var dirt_id: int = 0
 var stone_id: int = 0
@@ -57,7 +57,7 @@ func get_height(x: int, z: int) -> int:
 func tree_in_cell(cell_x: int, cell_z: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash(Vector2i(cell_x, cell_z))
-	if rng.randf() >= TREE_CHANCE:
+	if rng.randf() >= tree_chance:
 		return {}
 	var x: int = cell_x * TREE_CELL + rng.randi_range(LEAF_RADIUS, TREE_CELL - 1 - LEAF_RADIUS)
 	var z: int = cell_z * TREE_CELL + rng.randi_range(LEAF_RADIUS, TREE_CELL - 1 - LEAF_RADIUS)
