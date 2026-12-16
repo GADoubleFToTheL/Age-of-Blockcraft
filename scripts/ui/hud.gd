@@ -6,6 +6,7 @@ extends CanvasLayer
 signal building_chosen(id: String)
 
 const HINT_SECONDS: float = 2.0
+const THEME_PATH: String = "res://assets/ui/theme.tres"  ## gemeinsames Aussehen aller Fenster, Knöpfe und Balken
 
 var _inventory: Inventory
 var _items: Dictionary
@@ -31,6 +32,20 @@ var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 @onready var train_window: TrainWindow = $TrainWindow
 var end_window: EndWindow  ## Spielende; baut sich selbst auf
 @onready var _interact_hint: Label = $InteractHint
+
+
+## Ein Aussehen für alles, was die Anzeige enthält – auch für später angehängte Fenster.
+## Erst hier geladen (nicht als Projekt-Einstellung), damit das Projekt beim allerersten Öffnen ohne Fehler startet.
+func _ready() -> void:
+	var look := load(THEME_PATH) as Theme
+	for child: Node in get_children():
+		_apply_look(child, look)
+	child_entered_tree.connect(_apply_look.bind(look))
+
+
+func _apply_look(child: Node, look: Theme) -> void:
+	if child is Control:
+		(child as Control).theme = look
 
 
 func setup(inventory: Inventory, items: Dictionary, buildings: Dictionary, enchantments: Dictionary = {}) -> void:

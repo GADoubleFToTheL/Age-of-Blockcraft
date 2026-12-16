@@ -89,7 +89,15 @@ func test_every_item_picture_in_the_data_exists() -> void:
 
 
 func test_all_windows_share_one_look() -> void:
-	var theme := load(String(ProjectSettings.get_setting("gui/theme/custom"))) as Theme
-	assert_object(theme).is_not_null()
+	var hud: Hud = auto_free((load("res://scenes/ui/hud.tscn") as PackedScene).instantiate())
+	add_child(hud)
+	var look := (hud.get_node("InventoryWindow") as Control).theme
+	assert_object(look).is_not_null()
 	for kind: String in ["PanelContainer", "Button", "ProgressBar"]:
-		assert_bool(theme.get_stylebox_list(kind).size() > 0).override_failure_message("Aussehen für %s fehlt" % kind).is_true()
+		assert_bool(look.get_stylebox_list(kind).size() > 0).override_failure_message("Aussehen für %s fehlt" % kind).is_true()
+	for child: Node in hud.get_children():
+		if child is Control:
+			assert_object((child as Control).theme).override_failure_message("%s ohne Aussehen" % child.name).is_same(look)
+	var later := Control.new()  # z. B. das Spielende-Fenster: kommt erst später dazu
+	hud.add_child(later)
+	assert_object(later.theme).is_same(look)
