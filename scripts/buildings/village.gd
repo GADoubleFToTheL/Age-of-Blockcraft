@@ -47,6 +47,18 @@ func all_units() -> Array[Node3D]:
 	return result
 
 
+## Zerstörtes Gebäude austragen. War es das Hauptlager, rückt das nächste fertige Lager nach (sonst keins).
+func remove_building(building: Building) -> void:
+	buildings.erase(building)
+	if main_building == building:
+		main_building = null
+		for other: Node3D in buildings:
+			if (other as Building).is_dropoff():
+				main_building = other
+				break
+	changed.emit()
+
+
 ## Was zum Bezahlen fehlt (Gegenstand -> Anzahl), wenn Vorrat und Inventar zusammen nicht reichen.
 ## inventory = null: nur der Vorrat zählt (Gegner-Volk ohne Figur).
 func missing(cost: Dictionary, inventory: Inventory) -> Dictionary:

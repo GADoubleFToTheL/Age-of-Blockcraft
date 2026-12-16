@@ -98,6 +98,14 @@ func test_player_values() -> void:
 	assert_int(int(player.get("hotbar_slots", 0))).is_between(1, 9)  # Tasten 1–9
 	assert_int(int(player.get("inventory_slots", -1))).is_greater_equal(0)
 	assert_float(float(player.get("mining_speed", 0.0))).is_greater(0.0)
+	for key: String in ["health", "damage", "attack_cooldown", "attack_reach", "health_regen_delay"]:
+		assert_float(float(player.get(key, 0.0))).is_greater(0.0)
+	assert_float(float(player.get("health_regen", -1.0))).is_greater_equal(0.0)
+	assert_float(float(player["attack_reach"])).is_less_equal(float(player["reach"]))  # der Zielstrahl reicht nur so weit
+	for building: Dictionary in GameData.load_json(GameData.BUILDINGS_PATH).values():
+		assert_float(float(building.get("health", 0.0))).is_greater(0.0)
+	for unit: Dictionary in GameData.load_json(GameData.UNITS_PATH).values():
+		assert_float(float(unit.get("health", 0.0))).is_greater(0.0)
 
 
 func test_buildings_reference_known_things() -> void:

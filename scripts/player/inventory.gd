@@ -142,6 +142,14 @@ func swap_armor(index: int) -> bool:
 	return true
 
 
+## Leert alle Felder außer Ausrüstung (Werkzeug, Waffe, Rüstung). Das Rüstungsfeld bleibt, wie es ist.
+func drop_resources() -> void:
+	for i: int in _slots.size():
+		if not _slots[i].is_empty() and not (_items.get(_slots[i]["item"], {}) as Dictionary).has("equipment"):
+			_slots[i] = {}
+	changed.emit()
+
+
 func select(index: int) -> void:
 	selected = posmod(index, hotbar_size)
 	changed.emit()

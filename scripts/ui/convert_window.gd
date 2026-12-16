@@ -46,12 +46,12 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	box.add_child(row)
 	_once = Button.new()
 	_once.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
-	_once.pressed.connect(func() -> void: _building.convert_items(1, _village, _inventory))
+	_once.pressed.connect(func() -> void: _convert(1))
 	row.add_child(_once)
 	_all = Button.new()
 	_all.text = "Alle umwandeln"
 	_all.focus_mode = Control.FOCUS_NONE
-	_all.pressed.connect(func() -> void: _building.convert_items(-1, _village, _inventory))
+	_all.pressed.connect(func() -> void: _convert(-1))
 	row.add_child(_all)
 	box.add_child(HSeparator.new())
 	var help := Label.new()
@@ -59,6 +59,11 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	box.add_child(help)
 	village.changed.connect(_queue_refresh)
 	inventory.changed.connect(_queue_refresh)
+
+
+func _convert(times: int) -> void:
+	if is_instance_valid(_building):  # das Gebäude kann inzwischen zerstört sein
+		_building.convert_items(times, _village, _inventory)
 
 
 func show_building(building: Building) -> void:
@@ -86,7 +91,7 @@ func _queue_refresh() -> void:
 
 func _refresh() -> void:
 	_refresh_queued = false
-	if not visible or _building == null:
+	if not visible or not is_instance_valid(_building):
 		return
 	var recipe: Dictionary = _building.data.get("convert", {})
 	var parts: PackedStringArray = []

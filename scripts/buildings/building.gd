@@ -4,6 +4,7 @@ extends StaticBody3D
 ## Als Baustelle (as_site) ist es erst halb durchsichtig und wächst mit dem Baufortschritt von unten nach oben.
 
 signal finished
+signal destroyed
 
 const SITE_ALPHA: float = 0.4
 
@@ -13,9 +14,12 @@ var origin: Vector3i  ## untere Ecke (kleinstes x, y, z) in Block-Koordinaten
 var size: Vector3i
 var progress: float = 1.0  ## 0 = gerade begonnen, 1 = fertig
 var village: Village  ## wem es gehört (null in Tests)
+var health: float = 1.0
+var max_health: float = 1.0
 
 var _material: StandardMaterial3D
 var _recipe_time: float = 0.0  ## Sekunden seit Beginn des laufenden Durchgangs
+var _health_bar: MeshInstance3D
 
 
 func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: bool = false, owner_village: Village = null) -> void:
@@ -36,6 +40,24 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	($Collision as CollisionShape3D).shape = shape
 	progress = 0.0 if as_site and build_time() > 0.0 else 1.0
 	_show_progress()
+	max_health = float(building_data.get("health", 100.0))
+	health = max_health
+	_health_bar = Combat.make_health_bar(size.x)
+	_health_bar.position.y = size.y / 2.0 + 0.5
+	add_child(_health_bar)
+
+
+## Treffer (auch auf Baustellen). Bei 0 Leben verschwindet das Gebäude; was es dem Dorf brachte, entfällt.
+func take_damage(amount: float, _attacker: Node3D = null) -> void:
+	if health <= 0.0:
+		return
+	health -= Combat.damage_after_armor(amount, 0.0)
+	Combat.show_health(_health_bar, health / max_health)
+	if health <= 0.0:
+		if village != null:
+			village.remove_building(self)
+		destroyed.emit()
+		queue_free()
 
 
 ## Sekunden, die ein Arbeiter allein zum Bauen braucht (0 = sofort fertig).

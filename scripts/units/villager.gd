@@ -6,6 +6,8 @@ extends CharacterBody3D
 ## geht er gerade aufs Ziel zu und baut ab, was im Weg ist.
 ## Befehle aus der Kartenansicht: order_move (hingehen, warten), order_work (Arbeit an einer Stelle), order_follow, order_stop.
 
+signal died
+
 enum State { FIND, WALK, MINE, RETURN, WAIT, MOVE, IDLE, FOLLOW, BUILD }
 enum Step { NONE, JUMP, MINE_FRONT_HEAD, MINE_FRONT_ABOVE, MINE_CEILING }
 
@@ -28,10 +30,13 @@ const WAYPOINT_RADIUS: float = 0.25  ## so nah an der Zellenmitte gilt ein Wegpu
 
 var job: String = ""
 var carried: Dictionary = {}  ## Gegenstand -> Anzahl
+var village: Village
+var health: float = 1.0
+var max_health: float = 1.0
 
 var _data: Dictionary
 var _world: WorldAccess
-var _village: Village
+var _health_bar: MeshInstance3D
 var _method: String
 var _speed: float
 var _capacity: int
@@ -65,10 +70,15 @@ var _path_complete: bool = true  ## der Weg führt bis ans Ziel; false = am Ende
 var _replan_left: float = 0.0
 
 
-func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, village: Village) -> void:
+func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_village: Village) -> void:
 	_data = unit_data
 	_world = world
-	_village = village
+	village = owner_village
+	max_health = float(unit_data.get("health", 25.0))
+	health = max_health
+	_health_bar = Combat.make_health_bar(0.8)
+	_health_bar.position.y = BODY_HEIGHT + 0.35
+	add_child(_health_bar)
 	set_job(job_id)
 	_speed = float(unit_data.get("speed", 4.0))
 	_capacity = int(unit_data.get("carry_capacity", 10))
@@ -87,6 +97,19 @@ func set_job(job_id: String) -> void:
 ## Aufgaben dieses Dorfbewohners aus units.json ("jobs").
 func get_jobs() -> Dictionary:
 	return _data.get("jobs", {})
+
+
+## Treffer: Rüstung aus units.json zieht ab. Bei 0 Leben verschwindet die Einheit (Getragenes geht verloren).
+func take_damage(amount: float, _attacker: Node3D = null) -> void:
+	if health <= 0.0:
+		return  # schon besiegt, wird in diesem Bild entfernt
+	health -= Combat.damage_after_armor(amount, float(_data.get("armor", 0.0)))
+	Combat.show_health(_health_bar, health / max_health)
+	if health <= 0.0:
+		if village != null:
+			village.units.erase(self)
+		died.emit()
+		queue_free()
 
 
 func set_selected(on: bool) -> void:
@@ -325,7 +348,7 @@ func _start_quarry() -> bool:
 
 func _quarry_blocked(origin: Vector3i, direction: Vector3i) -> bool:
 	var area: AABB = quarry_area(origin, direction)
-	for building: Node3D in _village.all_buildings():
+	for building: Node3D in village.all_buildings():
 		var other := building as Building
 		if area.intersects(BuildMode.edit_area(other.origin, other.size)):
 			return true
@@ -370,7 +393,7 @@ func _path_target() -> Array:
 func _plan_path() -> void:
 	var target: Array = _path_target()
 	var start := Vector3i((global_position + Vector3(0.0, 0.1, 0.0)).floor())
-	_path = Pathfinder.find_path(start, target[0], target[1], _world.is_solid, Building.blocked_columns(_village.all_buildings()))
+	_path = Pathfinder.find_path(start, target[0], target[1], _world.is_solid, Building.blocked_columns(village.all_buildings()))
 	_path_complete = Pathfinder.is_arrived(start if _path.is_empty() else _path[-1], target[0], target[1])
 	_path_goal = _goal
 	_path_planned = true
@@ -512,8 +535,8 @@ func _mine(delta: float) -> void:
 ## Gesperrter Block (z. B. Erz vor der Bronzezeit): Arbeitsziel überspringen, Hindernis ohne Ertrag wegräumen.
 ## Ohne das würde er endlos davor stehen. true = erledigt, nicht weiter abbauen.
 func _mine_locked(block_name: String) -> bool:
-	if _village == null or _village.research == null \
-			or _village.research.mine_problem(_world.blocks.get(block_name, {})).is_empty():
+	if village == null or village.research == null \
+			or village.research.mine_problem(_world.blocks.get(block_name, {})).is_empty():
 		return false
 	if _resume == State.WALK and _mine_cell == _target:
 		if _method == "trees":
@@ -545,7 +568,7 @@ func _carry_limit() -> int:
 
 ## Grundwert aus units.json, mit der Forschung des Dorfes verrechnet.
 func _stat(stat_name: String, base: float) -> float:
-	return base if _village == null else _village.stat(stat_name, base)
+	return base if village == null else village.stat(stat_name, base)
 
 
 func _after_mining() -> void:
@@ -570,7 +593,7 @@ func _after_mining() -> void:
 
 func _deposit() -> void:
 	for item_id: String in carried:
-		_village.add_stock(item_id, int(carried[item_id]))
+		village.add_stock(item_id, int(carried[item_id]))
 	carried.clear()
 	_state = State.FIND
 
@@ -588,7 +611,7 @@ func _home_position() -> Vector3:
 func _nearest_dropoff() -> Building:
 	var best: Building = null
 	var best_distance: float = INF
-	for node: Node3D in _village.buildings:
+	for node: Node3D in village.buildings:
 		var building := node as Building
 		if building != null and building.is_dropoff():
 			var distance: float = _distance_to_box(building.get_aabb())

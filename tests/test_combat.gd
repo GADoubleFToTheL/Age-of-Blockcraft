@@ -1,0 +1,127 @@
+extends GdUnitTestSuite
+## Kampf-Grundlagen: Schadensregel, Lebenspunkte, Tod von Einheiten und Gebäuden, Verlust beim Tod der Figur.
+
+const ITEMS: Dictionary = {
+	"wood": {"stack_size": 64}, "stone": {"stack_size": 64},
+	"sword": {"stack_size": 1, "equipment": {"slot": "weapon"}}, "armor": {"stack_size": 1, "equipment": {"slot": "armor"}},
+}
+
+
+func _unit(village: Village, data: Dictionary = {"health": 25.0}) -> Villager:
+	var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	add_child(unit)
+	unit.setup(data, "", null, village)
+	village.units.append(unit)
+	return unit
+
+
+func _building(village: Village, id: String, corner: Vector3i, as_site: bool = false) -> Building:
+	var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(building)
+	building.setup(id, GameData.load_json(GameData.BUILDINGS_PATH)[id], corner, as_site, village)
+	village.buildings.append(building)
+	return building
+
+
+func test_damage_after_armor() -> void:
+	assert_float(Combat.damage_after_armor(7.0, 2.0)).is_equal(5.0)
+	assert_float(Combat.damage_after_armor(4.0, 4.0)).is_equal(1.0)  # jeder Treffer zählt mindestens 1
+	assert_float(Combat.damage_after_armor(2.0, 9.0)).is_equal(1.0)
+	assert_float(Combat.damage_after_armor(0.0, 0.0)).is_equal(0.0)  # wer keinen Schaden macht (Sammler), macht auch nicht 1
+
+
+func test_unit_loses_health_and_dies() -> void:
+	var village := Village.new(5)
+	var unit: Villager = _unit(village)
+	var deaths: Array[int] = [0]
+	unit.died.connect(func() -> void: deaths[0] += 1)
+	unit.take_damage(10.0)
+	assert_float(unit.health).is_equal(15.0)
+	assert_bool(unit._health_bar.visible).is_true()  # Balken erst nach dem ersten Treffer
+	assert_array(village.units).contains_exactly([unit])
+	unit.take_damage(15.0)
+	assert_array(village.units).is_empty()  # sofort ausgetragen, nicht erst am Bildende
+	assert_bool(unit.is_queued_for_deletion()).is_true()
+	unit.take_damage(5.0)  # Treffer auf einen schon Besiegten zählt nicht doppelt
+	assert_int(deaths[0]).is_equal(1)
+
+
+func test_unit_armor_reduces_damage() -> void:
+	var unit: Villager = _unit(Village.new(5), {"health": 60.0, "armor": 3.0})
+	unit.take_damage(7.0)
+	assert_float(unit.health).is_equal(56.0)
+	unit.take_damage(2.0)
+	assert_float(unit.health).is_equal(55.0)
+
+
+func test_destroyed_building_no_longer_counts() -> void:
+	var village := Village.new(50)
+	village.research = Research.new({}, {"stone": {"number": 1, "population": 2}}, {})
+	var storehouse: Building = _building(village, "storehouse", Vector3i.ZERO)
+	var second: Building = _building(village, "storehouse", Vector3i(10, 0, 0))
+	var hut: Building = _building(village, "hut", Vector3i(20, 0, 0))
+	village.main_building = storehouse
+	var with_hut: int = village.population_limit()
+	assert_float(hut.health).is_equal(float(hut.data["health"]))
+	hut.take_damage(hut.max_health - 1.0)
+	assert_array(village.buildings).contains([hut])  # 1 Leben übrig
+	assert_bool(hut._health_bar.visible).is_true()
+	hut.take_damage(1.0)
+	assert_array(village.buildings).contains_exactly([storehouse, second])
+	assert_int(village.population_limit()).is_equal(with_hut - int(hut.data["population"]))
+	assert_bool(hut.is_queued_for_deletion()).is_true()
+	storehouse.take_damage(9999.0)
+	assert_object(village.main_building).is_same(second)  # das nächste Lager rückt nach
+	second.take_damage(9999.0)
+	assert_object(village.main_building).is_null()
+	assert_array(village.buildings).is_empty()
+
+
+func test_site_can_be_destroyed_and_is_no_main_building() -> void:
+	var village := Village.new(5)
+	var main: Building = _building(village, "storehouse", Vector3i.ZERO)
+	var site: Building = _building(village, "storehouse", Vector3i(10, 0, 0), true)
+	village.main_building = main
+	main.take_damage(9999.0)
+	assert_object(village.main_building).is_null()  # eine Baustelle ist noch kein Lager
+	site.take_damage(9999.0)
+	assert_array(village.buildings).is_empty()
+
+
+func test_pick_nearest_target_on_ray() -> void:
+	var village := Village.new(5)
+	var near: Villager = _unit(village)
+	near.global_position = Vector3(5.0, 0.0, 0.0)
+	var far: Building = _building(village, "storehouse", Vector3i(9, 0, -1))
+	var villages: Array[Village] = [village]
+	var targets: Array[Node3D] = Combat.targets_of(villages)
+	assert_array(targets).contains_exactly([near, far])
+	var from := Vector3(0.0, 1.0, 0.0)
+	assert_object(Combat.pick(targets, from, Vector3.RIGHT, 20.0)).is_same(near)
+	assert_object(Combat.pick(targets, from, Vector3.RIGHT, 3.0)).is_null()  # außer Reichweite
+	assert_object(Combat.pick(targets, from, Vector3.LEFT, 20.0)).is_null()
+	near.global_position = Vector3(5.0, 0.0, 3.0)  # zur Seite getreten: jetzt trifft der Strahl das Gebäude
+	assert_object(Combat.pick(targets, from, Vector3.RIGHT, 20.0)).is_same(far)
+	assert_float(Combat.ray_distance(far, from, Vector3.RIGHT)).is_equal(9.0)
+
+
+func test_player_death_keeps_only_equipment() -> void:
+	var inventory := Inventory.new(ITEMS, 3, 3)
+	inventory.add("wood", 70)
+	inventory.add("sword", 1)
+	inventory.add("stone", 5)
+	inventory.add("armor", 1)
+	inventory.swap_armor(inventory._slots.find({"item": "armor", "count": 1}))
+	inventory.add("armor", 1)
+	inventory.drop_resources()
+	assert_int(inventory.count("wood")).is_equal(0)
+	assert_int(inventory.count("stone")).is_equal(0)
+	assert_int(inventory.count("sword")).is_equal(1)
+	assert_int(inventory.count("armor")).is_equal(1)  # die zweite Rüstung im Rucksack
+	assert_str(String(inventory.armor.get("item", ""))).is_equal("armor")  # die getragene bleibt
+
+
+func test_regeneration_starts_after_delay() -> void:
+	assert_float(Player.regenerated(50.0, 100.0, 3.0, 8.0, 1.0, 0.5)).is_equal(50.0)  # Treffer ist erst 3 s her
+	assert_float(Player.regenerated(50.0, 100.0, 8.0, 8.0, 1.0, 0.5)).is_equal(50.5)
+	assert_float(Player.regenerated(99.8, 100.0, 20.0, 8.0, 1.0, 0.5)).is_equal(100.0)  # nie über das Höchstmaß

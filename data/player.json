@@ -2,5 +2,11 @@
 	"hotbar_slots": 9,
 	"inventory_slots": 18,
 	"mining_speed": 1.0,
-	"reach": 10.0
+	"reach": 10.0,
+	"health": 100.0,
+	"health_regen": 1.0,
+	"health_regen_delay": 8.0,
+	"damage": 2.0,
+	"attack_cooldown": 0.6,
+	"attack_reach": 3.0
 }

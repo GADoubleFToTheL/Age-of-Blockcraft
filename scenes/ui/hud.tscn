@@ -7,6 +7,9 @@
 [ext_resource type="Script" path="res://scripts/ui/convert_window.gd" id="5_convert"]
 [ext_resource type="Script" path="res://scripts/ui/enchant_window.gd" id="6_enchant"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health"]
+bg_color = Color(0.8, 0.15, 0.12, 1)
+
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
 
@@ -90,6 +93,23 @@ offset_bottom = 60.0
 mouse_filter = 2
 theme_override_constants/outline_size = 4
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+
+[node name="HealthBar" type="ProgressBar" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -120.0
+offset_top = -84.0
+offset_right = 120.0
+offset_bottom = -72.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_health")
+step = 0.0
+show_percentage = false
 
 [node name="Hotbar" type="HBoxContainer" parent="."]
 anchors_preset = 12

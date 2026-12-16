@@ -21,6 +21,7 @@ var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 @onready var _hotbar: HBoxContainer = $Hotbar
 @onready var _village_label: Label = $Village
 @onready var _enemy_label: Label = $Enemy
+@onready var _health_bar: ProgressBar = $HealthBar
 @onready var inventory_window: InventoryWindow = $InventoryWindow
 @onready var research_tree: ResearchTree = $ResearchTree
 @onready var crafting_window: CraftingWindow = $CraftingWindow
@@ -43,6 +44,11 @@ func setup(inventory: Inventory, items: Dictionary, buildings: Dictionary, encha
 	inventory.changed.connect(_refresh)
 	_refresh()
 	inventory_window.setup(inventory, items, enchantments)
+
+
+func set_health(health: float, max_health: float) -> void:
+	_health_bar.max_value = max_health
+	_health_bar.value = health
 
 
 func set_mining_progress(progress: float) -> void:

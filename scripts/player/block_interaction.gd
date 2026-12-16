@@ -1,7 +1,8 @@
 class_name BlockInteraction
 extends Node
 ## Abbauen (Maustaste halten, Dauer nach Härte) und Platzieren (Rechtsklick, Block aus der Schnellleiste)
-## per Zielstrahl durch das Fadenkreuz. Zielt man auf eine Baustelle, baut Halten sie stattdessen auf.
+## per Zielstrahl durch das Fadenkreuz. Zielt man auf eine Baustelle, baut Halten sie stattdessen auf;
+## zielt man aus der Nähe auf einen Feind (Einheit oder Gebäude), schlägt Halten zu.
 ## Angepasst aus Zylann/voxelgame (MIT), siehe CREDITS.md.
 
 signal mining_progress_changed(progress: float)  ## 0.0 … 1.0
@@ -11,6 +12,9 @@ signal usable_building_changed(building: Building)  ## null = kein benutzbares G
 const NO_CELL: Vector3i = Vector3i(0, -100000, 0)
 
 var reach: float = 10.0  ## Reichweite ab dem Kopf der Figur
+var attack_damage: float = 2.0  ## Schaden ohne Waffe (player.json); Schwert und Schärfe kommen über die Ausrüstung dazu
+var attack_cooldown: float = 0.6  ## Sekunden zwischen zwei Schlägen
+var attack_reach: float = 3.0  ## so nah muss der Feind sein
 var usable_building: Building  ## fertiges Gebäude mit Fenster ("opens" in buildings.json) im Fadenkreuz, sonst null
 
 var _terrain_tool: VoxelTool
@@ -24,7 +28,8 @@ var _mining_progress: float = 0.0
 ## Abbauen gesperrt, bis die Taste losgelassen wird: nach dem Einfangen der Maus (der Klick soll nichts abbauen)
 ## und nach einem Block ohne Härte (sonst gräbt Halten einen Tunnel im Bildtakt).
 var _mine_locked: bool = false
-var _building_hold: bool = false  ## dieses Halten baut gerade eine Baustelle
+var _building_hold: bool = false  ## dieses Halten baut eine Baustelle oder kämpft: danach erst loslassen, bevor abgebaut wird
+var _attack_left: float = 0.0  ## Sekunden bis zum nächsten Schlag
 var _lucky: bool = false  ## Glück-Wurf für den Block, der gerade abgebaut wird
 var _cursor: MeshInstance3D
 var _village: Village
@@ -85,13 +90,16 @@ func _process(delta: float) -> void:
 		return
 	var aiming: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not _player.is_building()
 	var hit: VoxelRaycastResult = pointed_voxel() if aiming else null  # ohne gefangene Maus (Karte, Inventar) kein Zielwürfel
-	var aimed: Building = pointed_building(hit) if aiming else null
+	var thing: Node3D = pointed_thing(hit) if aiming else null
+	var aimed: Building = thing as Building if thing is Building and (thing as Building).village == _village else null
+	var foe: Node3D = thing if thing != null and aimed == null and _in_attack_reach(thing) else null
 	var site: Building = aimed if aimed != null and not aimed.is_finished() else null
 	var usable: Building = aimed if aimed != null and aimed.is_finished() and aimed.data.has("opens") else null
 	if usable != usable_building:
 		usable_building = usable
 		usable_building_changed.emit(usable)
-	_cursor.visible = hit != null and site == null
+	_cursor.visible = hit != null and thing == null
+	_attack_left = maxf(0.0, _attack_left - delta)
 	if hit != null:
 		_cursor.position = Vector3(hit.position)
 
@@ -102,6 +110,14 @@ func _process(delta: float) -> void:
 		_building_hold = false
 	if _mine_locked or not Input.is_action_pressed("mine"):
 		_set_progress(0.0)
+		return
+	if foe != null:
+		_building_hold = true
+		_mining_target = NO_CELL
+		_set_progress(0.0)
+		if _attack_left <= 0.0:
+			_attack_left = attack_cooldown
+			foe.call("take_damage", _stat("damage", attack_damage), _player)
 		return
 	if site != null:
 		_building_hold = true
@@ -116,7 +132,7 @@ func _process(delta: float) -> void:
 		_mine_locked = true
 		_set_progress(0.0)
 		return
-	if hit == null:
+	if hit == null or thing != null:  # ein Gebäude oder Feind verdeckt den Block dahinter
 		_set_progress(0.0)
 		return
 	if hit.position != _mining_target:
@@ -202,8 +218,9 @@ func pointed_voxel(distance: float = -1.0) -> VoxelRaycastResult:
 		(reach if distance < 0.0 else distance) + camera_distance)
 
 
-## Gebäude oder Baustelle im Fadenkreuz, wenn es näher ist als der anvisierte Block; sonst null.
-func pointed_building(hit: VoxelRaycastResult) -> Building:
+## Was im Fadenkreuz steht und näher ist als der anvisierte Block: eigenes Gebäude, Baustelle
+## oder etwas vom Feind (Einheit, Gebäude); sonst null.
+func pointed_thing(hit: VoxelRaycastResult) -> Node3D:
 	if _village == null:
 		return null
 	var from: Vector3 = _camera.global_position
@@ -213,7 +230,12 @@ func pointed_building(hit: VoxelRaycastResult) -> Building:
 		var entry: Variant = AABB(Vector3(hit.position), Vector3.ONE).intersects_ray(from, direction)
 		if entry != null:
 			max_distance = minf(max_distance, from.distance_to(entry))
-	return Building.pick(_village.buildings, from, direction, max_distance)
+	return Combat.pick(_village.buildings + Combat.targets_of(_village.enemies), from, direction, max_distance)
+
+
+func _in_attack_reach(target: Node3D) -> bool:
+	var from: Vector3 = _camera.global_position
+	return Combat.ray_distance(target, from, -_camera.global_basis.z) <= attack_reach + from.distance_to(_head.global_position)
 
 
 ## Drahtwürfel als Markierung für den anvisierten Block.

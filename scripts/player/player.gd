@@ -31,7 +31,13 @@ var _ground_loaded: bool = false
 var inventory: Inventory
 var _items: Dictionary
 var _enchantments: Dictionary
-var _village: Village
+var village: Village
+var health: float = 1.0
+var max_health: float = 1.0
+var _regen: float = 0.0  ## Leben pro Sekunde
+var _regen_delay: float = 0.0  ## Sekunden ohne Treffer, bevor die Erholung beginnt
+var _since_hit: float = 0.0
+var _spawn_point: Vector3
 var _window: Control  ## gerade offenes Fenster, sonst null
 var _window_action: String = ""  ## Taste, die dieses Fenster auch wieder schließt
 var _held: MeshInstance3D  ## Anzeige des gewählten Gegenstands in der Ich-Sicht (schlichter Platzhalter)
@@ -39,13 +45,21 @@ var _held: MeshInstance3D  ## Anzeige des gewählten Gegenstands in der Ich-Sich
 
 ## Wird von der Welt aufgerufen, sobald Blöcke und Daten geladen sind.
 func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionary, items: Dictionary,
-		player_data: Dictionary, village: Village, buildings: Dictionary, buildings_root: Node3D,
+		player_data: Dictionary, own_village: Village, buildings: Dictionary, buildings_root: Node3D,
 		world: WorldAccess, map_camera: Dictionary, map_pan_limit: float, enchantments: Dictionary = {}) -> void:
 	_items = items
 	_enchantments = enchantments
-	_village = village
+	village = own_village
+	max_health = float(player_data.get("health", 100.0))
+	health = max_health
+	_regen = float(player_data.get("health_regen", 1.0))
+	_regen_delay = float(player_data.get("health_regen_delay", 8.0))
+	_spawn_point = global_position
 	inventory = Inventory.new(items, int(player_data.get("hotbar_slots", 9)), int(player_data.get("inventory_slots", 18)))
 	_interaction.reach = float(player_data.get("reach", 10.0))
+	_interaction.attack_damage = float(player_data.get("damage", 2.0))
+	_interaction.attack_cooldown = float(player_data.get("attack_cooldown", 0.6))
+	_interaction.attack_reach = float(player_data.get("attack_reach", 3.0))
 	_interaction.setup(terrain, library, blocks, items, inventory, float(player_data.get("mining_speed", 1.0)), village)
 	_hud.setup(inventory, items, buildings, enchantments)
 	_hud.building_chosen.connect(func(id: String) -> void: _build_mode.set_active(true, id))
@@ -60,11 +74,39 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 		_hud.show_interact_hint("" if building == null else "E: %s benutzen" % String(building.data.get("name", "?"))))
 	inventory.changed.connect(_update_held)
 	_update_held()
+	_hud.set_health(health, max_health)
+
+
+## Treffer: die getragene Rüstung zieht ab. Bei 0 Leben geht es am Hauptlager weiter (siehe _die).
+func take_damage(amount: float, _attacker: Node3D = null) -> void:
+	health -= Combat.damage_after_armor(amount, stat("armor", 0.0))
+	_since_hit = 0.0
+	if health <= 0.0:
+		_die()
+	_hud.set_health(health, max_health)
+
+
+## Besiegt: Die Figur steht mit vollem Leben wieder auf dem Hauptlager (ohne Lager am Startpunkt).
+## Rohstoffe im Inventar sind weg; Werkzeug, Waffe und Rüstung bleiben.
+func _die() -> void:
+	inventory.drop_resources()
+	_set_window(null)
+	health = max_health
+	velocity = Vector3.ZERO
+	var home: Building = village.main_building
+	global_position = _spawn_point if home == null \
+		else Vector3(home.get_aabb().get_center().x, home.get_aabb().end.y + 0.1, home.get_aabb().get_center().z)
+	_hud.show_hint("Du wurdest besiegt – die Rohstoffe aus dem Inventar sind verloren", 5.0)
+
+
+## Leben nach delta Sekunden: erholt sich erst, wenn delay Sekunden kein Treffer kam.
+static func regenerated(current: float, maximum: float, since_hit: float, delay: float, rate: float, delta: float) -> float:
+	return current if since_hit < delay else minf(maximum, current + rate * delta)
 
 
 ## Wert der Figur (z. B. "mining_speed"): Grundwert mit Forschung des Dorfes und getragener Ausrüstung verrechnet.
 func stat(stat_name: String, base: float) -> float:
-	return Equipment.player_stat(stat_name, base, _village, inventory, _items, _enchantments)
+	return Equipment.player_stat(stat_name, base, village, inventory, _items, _enchantments)
 
 
 func is_building() -> bool:
@@ -139,6 +181,10 @@ func _physics_process(delta: float) -> void:
 	if not _ground_loaded:
 		_ground_loaded = _is_ground_below()
 		return  # nicht fallen, bevor das Gelände (mit Kollision) geladen ist
+	_since_hit += delta
+	if health < max_health:
+		health = regenerated(health, max_health, _since_hit, _regen_delay, _regen, delta)
+		_hud.set_health(health, max_health)
 
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
