@@ -1,12 +1,15 @@
 class_name Building
 extends StaticBody3D
-## Ein Gebäude: einfacher Kasten mit Kollision. Größe, Farbe und Bauzeit aus data/buildings.json.
+## Ein Gebäude: Kasten mit Kollision. Größe, Farbe und Bauzeit aus data/buildings.json.
+## Aussehen: "model" nennt Teile aus assets/buildings/ – {"part", "at" (Blöcke ab Mitte der Grundfläche),
+## "scale" (Zahl oder [x, y, z]), "turn" (Grad)}. Ohne "model" bleibt der einfarbige Kasten.
 ## Als Baustelle (as_site) ist es erst halb durchsichtig und wächst mit dem Baufortschritt von unten nach oben.
 
 signal finished
 signal destroyed
 
 const SITE_ALPHA: float = 0.4
+const PART_DIR: String = "res://assets/buildings/"
 
 var building_id: String
 var data: Dictionary
@@ -20,6 +23,7 @@ var max_health: float = 1.0
 var train_queue: Array[String] = []  ## Einheiten (id aus units.json), die noch ausgebildet werden; bezahlt sind sie schon
 
 var _material: StandardMaterial3D
+var _model: Node3D  ## Teile aus "model"; null = einfarbiger Kasten
 var _train_time: float = 0.0  ## Sekunden Ausbildung der vordersten Einheit
 var _recipe_time: float = 0.0  ## Sekunden seit Beginn des laufenden Durchgangs
 var _health_bar: MeshInstance3D
@@ -38,6 +42,12 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	_material.albedo_color = Color.html(String(building_data.get("color", "#ffffff"))) * (Color.WHITE if village == null else village.tint)
 	box.material = _material
 	($Mesh as MeshInstance3D).mesh = box
+	_model = build_model(building_data.get("model", []))
+	if _model != null:
+		($Mesh as MeshInstance3D).visible = false
+		_model.position.y = -size.y / 2.0  # die Teile stehen auf dem Boden, der Kasten hängt um seine Mitte
+		Models.tint(_model, Color.WHITE if village == null else village.tint)
+		add_child(_model)
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(size)
 	($Collision as CollisionShape3D).shape = shape
@@ -46,7 +56,7 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	max_health = float(building_data.get("health", 100.0))
 	health = max_health
 	_health_bar = Combat.make_health_bar(size.x)
-	_health_bar.position.y = size.y / 2.0 + 0.5
+	_health_bar.position.y = (size.y if _model == null else maxf(size.y, Models.bounds_of(_model).end.y)) - size.y / 2.0 + 0.5
 	add_child(_health_bar)
 
 
@@ -216,7 +226,32 @@ func is_dropoff() -> bool:
 	return bool(data.get("dropoff", false)) and is_finished()
 
 
+## Setzt die Teile aus "model" zusammen. null, wenn nichts genannt ist oder ein Teil fehlt.
+static func build_model(parts: Array) -> Node3D:
+	if parts.is_empty():
+		return null
+	var model := Node3D.new()
+	for part: Dictionary in parts:
+		var path := PART_DIR + String(part.get("part", "")) + ".glb"
+		if not ResourceLoader.exists(path):
+			model.free()
+			return null
+		var piece := (load(path) as PackedScene).instantiate() as Node3D
+		var at: Array = part.get("at", [0, 0, 0])
+		piece.position = Vector3(at[0], at[1], at[2])
+		var scale_by: Variant = part.get("scale", 1.0)
+		piece.scale = Vector3(scale_by[0], scale_by[1], scale_by[2]) if scale_by is Array else Vector3.ONE * float(scale_by)
+		piece.rotation_degrees.y = float(part.get("turn", 0.0))
+		model.add_child(piece)
+	return model
+
+
 func _show_progress() -> void:
+	if _model != null:
+		_model.scale.y = maxf(progress, 0.05)  # wächst vom Boden nach oben
+		for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
+			mesh.transparency = 0.0 if is_finished() else 1.0 - SITE_ALPHA
+		return
 	var mesh: MeshInstance3D = $Mesh
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED if is_finished() else BaseMaterial3D.TRANSPARENCY_ALPHA
 	_material.albedo_color.a = 1.0 if is_finished() else SITE_ALPHA

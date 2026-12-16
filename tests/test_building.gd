@@ -231,3 +231,52 @@ func test_site_problem_sees_buildings_and_units_of_all_villages() -> void:
 	assert_str(BuildMode.site_problem(Vector3i(10, 0, 10), size, village, null)).is_equal("Jemand steht im Weg")
 	enemy.leader = null
 	village.enemies.clear()
+
+
+func test_model_parts_are_placed_as_the_data_says() -> void:
+	var model: Node3D = auto_free(Building.build_model([
+		{"part": "survival/tent-canvas", "scale": 5.0},
+		{"part": "survival/barrel", "at": [1, 0.5, -2], "scale": [1, 2, 3], "turn": 90},
+	]))
+	assert_int(model.get_child_count()).is_equal(2)
+	var tent := model.get_child(0) as Node3D
+	assert_that(tent.position).is_equal(Vector3.ZERO)
+	assert_that(tent.scale).is_equal(Vector3(5, 5, 5))
+	var barrel := model.get_child(1) as Node3D
+	assert_that(barrel.position).is_equal(Vector3(1, 0.5, -2))
+	# Drehen und Strecken zusammen: die drei Achsen sind 1, 2 und 3 lang, um 90 Grad gedreht.
+	assert_float(barrel.rotation_degrees.y).is_equal_approx(90.0, 0.01)
+	assert_that(barrel.transform.basis.get_scale()).is_equal_approx(Vector3(1, 2, 3), Vector3.ONE * 0.001)
+
+
+func test_no_model_or_missing_part_keeps_the_box() -> void:
+	assert_object(Building.build_model([])).is_null()
+	assert_object(Building.build_model([{"part": "survival/tent-canvas"}, {"part": "gibt/es-nicht"}])).is_null()
+	var plain: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	plain.setup("x", {"size": [2, 2, 2], "color": "#ff0000"}, Vector3i.ZERO)
+	assert_bool((plain.get_node("Mesh") as MeshInstance3D).visible).is_true()
+
+
+func test_building_with_model_hides_the_box_and_stands_on_the_ground() -> void:
+	var data: Dictionary = {"size": [3, 2, 3], "build_time": 10.0, "model": [{"part": "survival/tent-canvas", "scale": 5.0}]}
+	var site: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	site.setup("hut", data, Vector3i(4, 10, 4), true)
+	assert_bool((site.get_node("Mesh") as MeshInstance3D).visible).is_false()
+	assert_float(site.position.y + site._model.position.y).is_equal_approx(10.0, 0.001)
+	var mesh := site._model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
+	# Baustelle: durchsichtig und erst ein Stück hoch; fertig: voll da.
+	assert_float(mesh.transparency).is_greater(0.0)
+	assert_float(site._model.scale.y).is_less(0.1)
+	site.add_work(10.0)
+	assert_float(mesh.transparency).is_equal(0.0)
+	assert_float(site._model.scale.y).is_equal(1.0)
+
+
+func test_every_building_part_in_the_data_exists() -> void:
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	for id: String in buildings:
+		for part: Dictionary in buildings[id].get("model", []):
+			assert_bool(ResourceLoader.exists(Building.PART_DIR + String(part.get("part", "")) + ".glb")).override_failure_message(
+				"Teil '%s' von '%s' fehlt in assets/buildings/" % [part.get("part", ""), id]).is_true()
+		if buildings[id].has("model"):
+			assert_object(auto_free(Building.build_model(buildings[id]["model"]))).is_not_null()

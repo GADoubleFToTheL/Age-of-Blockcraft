@@ -31,6 +31,10 @@ Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
 - `assets/blocks/` – aus „Voxel Pack“ (https://opengameart.org/content/voxel-pack).
   Farben von Gras, Laub, Erde, Stamm und Lehm wurden angepasst.
 - `assets/units/` – aus „Blocky Characters“ 2.0 (https://opengameart.org/content/blocky-characters), unverändert.
+- `assets/buildings/survival/` – aus „Survival Kit“ (https://opengameart.org/content/survival-kit), unverändert.
+- `assets/buildings/castle/` – aus „Castle Kit“ (https://opengameart.org/content/castle-kit), unverändert.
+- `assets/buildings/town/` – aus „Fantasy Town Kit“ 2.0 (https://opengameart.org/content/fantasy-town-kit), unverändert.
+  Die Gebäude des Spiels sind aus diesen Teilen zusammengesetzt (siehe `"model"` in `data/buildings.json`).
 
 ## gdUnit4 (Test-Werkzeug)
 

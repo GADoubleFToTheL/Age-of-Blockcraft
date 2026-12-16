@@ -14,6 +14,9 @@
 			3
 		],
 		"color": "#c9a46e",
+		"model": [
+			{"part": "survival/tent-canvas", "scale": 5.3}
+		],
 		"foundation": "dirt"
 	},
 	"storehouse": {
@@ -30,6 +33,12 @@
 			3
 		],
 		"color": "#a07850",
+		"model": [
+			{"part": "survival/structure-canvas", "scale": 5.7},
+			{"part": "survival/box-large", "at": [-0.55, 0, 0.35], "scale": 3.2},
+			{"part": "survival/barrel", "at": [0.65, 0, -0.5], "scale": 3.2},
+			{"part": "survival/chest", "at": [0.6, 0, 0.6], "scale": 3.0, "turn": -20}
+		],
 		"foundation": "dirt",
 		"dropoff": true,
 		"spawns": [
@@ -58,6 +67,11 @@
 			3
 		],
 		"color": "#7d6fb0",
+		"model": [
+			{"part": "survival/structure-roof", "scale": 5.3},
+			{"part": "survival/workbench", "at": [-0.4, 0, -0.3], "scale": 3.0},
+			{"part": "survival/bedroll", "at": [0.7, 0.15, 0.3], "scale": 3.0}
+		],
 		"foundation": "dirt",
 		"research_per_second": 0.2
 	},
@@ -78,6 +92,10 @@
 			2
 		],
 		"color": "#8a3b2b",
+		"model": [
+			{"part": "castle/tower-hexagon-base", "scale": [2.1, 1.15, 2.4]},
+			{"part": "survival/campfire-pit", "at": [0, 1.5, 0], "scale": 3.5}
+		],
 		"foundation": "stone",
 		"recipe": {
 			"input": {
@@ -108,6 +126,10 @@
 			2
 		],
 		"color": "#5a4a44",
+		"model": [
+			{"part": "castle/tower-base", "scale": [1.9, 0.9, 1.9]},
+			{"part": "castle/tower-base", "at": [0, 1.15, 0], "scale": [1.2, 1.0, 1.2]}
+		],
 		"foundation": "stone",
 		"recipe": {
 			"input": {
@@ -137,6 +159,11 @@
 			3
 		],
 		"color": "#4b4f57",
+		"model": [
+			{"part": "survival/structure-metal-roof", "scale": 5.3},
+			{"part": "survival/workbench-anvil", "at": [-0.5, 0, 0.2], "scale": 3.2},
+			{"part": "survival/workbench-grind", "at": [0.6, 0, -0.3], "scale": 3.2}
+		],
 		"foundation": "stone",
 		"opens": "crafting"
 	},
@@ -156,6 +183,10 @@
 			2
 		],
 		"color": "#6a5acd",
+		"model": [
+			{"part": "town/fountain-round-detail", "scale": [1.0, 1.3, 1.0]},
+			{"part": "castle/tower-hexagon-roof", "at": [0, 0.5, 0], "scale": [1.3, 2.0, 1.3]}
+		],
 		"foundation": "stone",
 		"opens": "convert",
 		"convert": {
@@ -184,6 +215,9 @@
 			2
 		],
 		"color": "#3f3a6b",
+		"model": [
+			{"part": "survival/workbench", "scale": 5.6}
+		],
 		"foundation": "stone",
 		"opens": "enchanting"
 	},
@@ -202,6 +236,11 @@
 			3
 		],
 		"color": "#7a4b3a",
+		"model": [
+			{"part": "town/wall-wood-block", "scale": [3.8, 1.5, 2.8]},
+			{"part": "town/roof-high-gable", "at": [0, 1.5, 0], "scale": [3.6, 1.3, 2.6]},
+			{"part": "town/banner-red", "at": [1.1, 0.1, 0.78], "scale": 1.6, "turn": -90}
+		],
 		"foundation": "dirt",
 		"opens": "training"
 	}

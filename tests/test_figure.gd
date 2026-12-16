@@ -19,7 +19,7 @@ func test_model_is_scaled_to_body_height_and_knows_its_moves() -> void:
 	var figure: Figure = auto_free(Figure.create("character-a", 1.7, Color.WHITE))
 	assert_object(figure).is_not_null()
 	var model := figure.get_child(0) as Node3D
-	assert_float(Figure.bounds_of(model).size.y * model.scale.y).is_equal_approx(1.7, 0.01)
+	assert_float(Models.bounds_of(model).size.y * model.scale.y).is_equal_approx(1.7, 0.01)
 	for move: String in ["idle", "walk", "interact-right", "attack-melee-right"]:
 		assert_bool(figure._animations.has_animation(move)).override_failure_message("Bewegung '%s' fehlt" % move).is_true()
 
