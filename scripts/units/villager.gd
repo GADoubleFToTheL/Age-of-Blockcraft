@@ -50,6 +50,7 @@ var max_health: float = 1.0
 var _data: Dictionary
 var _world: WorldAccess
 var _health_bar: MeshInstance3D
+var _figure: Figure  ## Modell aus units.json "model"; null = schlichte Kapsel
 var _method: String
 var _speed: float
 var _capacity: int
@@ -128,8 +129,14 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	_ranged = unit_data.get("ranged", {})
 	if get_jobs().is_empty():
 		_state = State.IDLE  # Soldat: keine Arbeit suchen
+	var tint: Color = Color.WHITE if village == null else village.tint
+	_figure = Figure.create(String(unit_data.get("model", "")), BODY_HEIGHT, tint)
+	if _figure != null:
+		($Body as MeshInstance3D).visible = false
+		add_child(_figure)
+		return
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color.html(String(unit_data.get("color", "#ffffff"))) * (Color.WHITE if village == null else village.tint)
+	material.albedo_color = Color.html(String(unit_data.get("color", "#ffffff"))) * tint
 	($Body as MeshInstance3D).material_override = material
 
 
@@ -450,6 +457,9 @@ func _physics_process(delta: float) -> void:
 			_walk(delta)
 		State.MINE:
 			_mine(delta)
+	if _figure != null:
+		_figure.play(Figure.animation_for(Vector2(velocity.x, velocity.z).length() > 0.1,
+			_state == State.MINE or _state == State.BUILD, _state == State.ATTACK))
 	move_and_slide()
 
 

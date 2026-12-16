@@ -10,5 +10,6 @@
 	"damage": 2.0,
 	"attack_cooldown": 0.6,
 	"attack_reach": 3.0,
-	"order_reach": 60.0
+	"order_reach": 60.0,
+	"model": "character-k"
 }

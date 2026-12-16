@@ -30,6 +30,7 @@ Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
 
 - `assets/blocks/` – aus „Voxel Pack“ (https://opengameart.org/content/voxel-pack).
   Farben von Gras, Laub, Erde, Stamm und Lehm wurden angepasst.
+- `assets/units/` – aus „Blocky Characters“ 2.0 (https://opengameart.org/content/blocky-characters), unverändert.
 
 ## gdUnit4 (Test-Werkzeug)
 

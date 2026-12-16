@@ -12,6 +12,7 @@
 		"mining_speed": 0.7,
 		"reach": 5.0,
 		"color": "#d9b38c",
+		"model": "character-a",
 		"jobs": {
 			"wood": {
 				"name": "Holzfäller",
@@ -53,7 +54,8 @@
 		"speed": 4.0,
 		"mining_speed": 0.3,
 		"reach": 5.0,
-		"color": "#8c6a4a"
+		"color": "#8c6a4a",
+		"model": "character-c"
 	},
 	"spearman": {
 		"name": "Speerträger",
@@ -74,7 +76,8 @@
 		"speed": 4.0,
 		"mining_speed": 0.3,
 		"reach": 5.0,
-		"color": "#c9a227"
+		"color": "#c9a227",
+		"model": "character-m"
 	},
 	"swordsman": {
 		"name": "Schwertkämpfer",
@@ -95,7 +98,8 @@
 		"speed": 4.0,
 		"mining_speed": 0.3,
 		"reach": 5.0,
-		"color": "#9aa3ad"
+		"color": "#9aa3ad",
+		"model": "character-p"
 	},
 	"archer": {
 		"name": "Bogenschütze",
@@ -120,6 +124,7 @@
 		"speed": 4.0,
 		"mining_speed": 0.3,
 		"reach": 5.0,
-		"color": "#4f7a3a"
+		"color": "#4f7a3a",
+		"model": "character-r"
 	}
 }

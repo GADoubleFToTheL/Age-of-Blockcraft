@@ -44,6 +44,7 @@ var _spawn_point: Vector3
 var _order_reach: float = 60.0  ## so weit reicht der Angriffsbefehl (Taste G)
 var _window: Control  ## gerade offenes Fenster, sonst null
 var _window_action: String = ""  ## Taste, die dieses Fenster auch wieder schließt
+var _figure: Figure  ## Modell aus player.json "model"; null = schlichte Kapsel
 var _held: MeshInstance3D  ## Anzeige des gewählten Gegenstands in der Ich-Sicht (schlichter Platzhalter)
 
 
@@ -60,6 +61,11 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_regen_delay = float(player_data.get("health_regen_delay", 8.0))
 	_protection = float(player_data.get("respawn_protection", 8.0))
 	_spawn_point = global_position
+	_figure = Figure.create(String(player_data.get("model", "")), BODY_HEIGHT, Color.WHITE)
+	if _figure != null:
+		_body.mesh = null  # der Knoten bleibt: er schaltet die Figur in der Ich-Sicht aus
+		_figure.position.y = -_body.position.y
+		_body.add_child(_figure)
 	_order_reach = float(player_data.get("order_reach", 60.0))
 	inventory = Inventory.new(items, int(player_data.get("hotbar_slots", 9)), int(player_data.get("inventory_slots", 18)))
 	_interaction.reach = float(player_data.get("reach", 10.0))
@@ -219,6 +225,9 @@ func _physics_process(delta: float) -> void:
 	var move_speed: float = stat("move_speed", speed)
 	velocity.x = direction.x * move_speed
 	velocity.z = direction.z * move_speed
+	if _figure != null:
+		_figure.play(Figure.animation_for(direction != Vector3.ZERO,
+			Input.is_action_pressed("mine") and not _map_view.active and _window == null, false))
 	move_and_slide()
 
 
