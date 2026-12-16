@@ -98,7 +98,8 @@ func take_damage(amount: float, _attacker: Node3D = null) -> void:
 ## Rohstoffe im Inventar sind weg; Werkzeug, Waffe und Rüstung bleiben.
 func _die() -> void:
 	inventory.drop_resources()
-	_set_window(null)
+	if _window != _hud.end_window:  # "Gewonnen"/"Verloren" bleibt stehen, sonst wäre "Neues Spiel" weg
+		_set_window(null)
 	health = max_health
 	velocity = Vector3.ZERO
 	_ground_loaded = false  # am neuen Ort erst fallen, wenn das Gelände dort geladen ist

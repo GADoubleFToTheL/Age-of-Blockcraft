@@ -18,7 +18,7 @@ var _units_root: Node3D
 var _ai: AiVillage
 var _had_storehouse: bool = false  ## der Spieler hatte schon ein fertiges Lager (vorher kann er nicht verlieren)
 var _enemy_main_destroyed: bool = false
-var _ended: bool = false  ## Sieg oder Niederlage wurde schon gemeldet
+var _reported: String = ""  ## zuletzt gemeldetes Spielende ("won"/"lost"); jedes wird nur einmal gemeldet
 
 
 func _ready() -> void:
@@ -147,12 +147,10 @@ func _on_building_finished(building: Building) -> void:
 
 ## Sieg oder Niederlage (EndWindow.outcome) einmal melden. Danach kann man weiterspielen; das besiegte Volk plant nicht mehr.
 func _check_end() -> void:
-	if _ended:
-		return
 	var result: String = EndWindow.outcome(_enemy_main_destroyed, _had_storehouse, _village.main_building != null)
-	if result.is_empty():
-		return
-	_ended = true
+	if result.is_empty() or result == _reported:
+		return  # wer nach "Verloren" weiterspielt, kann noch gewinnen
+	_reported = result
 	if result == "won":
 		_ai.set_process(false)
 	_player.show_end(result)
