@@ -1,13 +1,16 @@
 class_name ItemSlot
 extends PanelContainer
-## Ein Feld der Schnellleiste bzw. des Inventars: Farbfeld des Gegenstands, Anzahl, Name als Tooltip.
+## Ein Feld der Schnellleiste bzw. des Inventars: Bild des Gegenstands, Anzahl, Name als Tooltip.
+## Das Bild nennt items.json als "icon" (Datei unter assets/, ohne .png); ohne Bild bleibt das Farbfeld.
 
 const SLOT_SIZE: Vector2 = Vector2(48, 48)
-const BORDER_NORMAL: Color = Color(0.3, 0.3, 0.3)
+const ICON_DIR: String = "res://assets/"
+const BORDER_NORMAL: Color = Color(0.3, 0.19, 0.1)
 const BORDER_SELECTED: Color = Color.WHITE
 const BORDER_ENCHANTED: Color = Color(0.65, 0.4, 1.0)  ## violett: Gegenstand ist verzaubert
 
 var _swatch: ColorRect
+var _icon: TextureRect
 var _count: Label
 var _style: StyleBoxFlat
 var _enchanted: bool = false
@@ -18,9 +21,11 @@ func _init() -> void:
 	custom_minimum_size = SLOT_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_style = StyleBoxFlat.new()
-	_style.bg_color = Color(0, 0, 0, 0.5)
+	_style.bg_color = Color(0.12, 0.08, 0.05, 0.75)
 	_style.border_color = BORDER_NORMAL
 	_style.set_border_width_all(2)
+	_style.set_corner_radius_all(4)
+	_style.set_content_margin_all(4.0)
 	add_theme_stylebox_override("panel", _style)
 
 	_swatch = ColorRect.new()
@@ -29,6 +34,12 @@ func _init() -> void:
 	_swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_swatch)
+
+	_icon = TextureRect.new()
+	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_icon)
 
 	_count = Label.new()
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -40,7 +51,8 @@ func _init() -> void:
 
 
 func show_slot(slot: Dictionary, items: Dictionary, enchantments: Dictionary = {}) -> void:
-	_swatch.visible = not slot.is_empty()
+	_icon.texture = null if slot.is_empty() else icon_of(items.get(slot["item"], {}))
+	_swatch.visible = not slot.is_empty() and _icon.texture == null
 	_enchanted = not slot.get("enchantments", {}).is_empty()
 	_update_border()
 	if slot.is_empty():
@@ -51,6 +63,12 @@ func show_slot(slot: Dictionary, items: Dictionary, enchantments: Dictionary = {
 	_swatch.color = Color.html(String(data.get("color", "#ff00ff")))
 	_count.text = str(slot["count"]) if int(slot["count"]) > 1 else ""
 	tooltip_text = tooltip(slot, items, enchantments)
+
+
+## Bild eines Gegenstands aus items.json "icon"; null, wenn keins genannt ist oder die Datei fehlt.
+static func icon_of(item: Dictionary) -> Texture2D:
+	var path := ICON_DIR + String(item.get("icon", "")) + ".png"
+	return load(path) as Texture2D if item.has("icon") and ResourceLoader.exists(path) else null
 
 
 ## Name, bei Ausrüstung mit Art und Plätzen für Verzauberungen, z. B. „Bronze-Spitzhacke (Werkzeug, 1 Platz)“.

@@ -30,6 +30,9 @@ Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
 
 - `assets/blocks/` – aus „Voxel Pack“ (https://opengameart.org/content/voxel-pack).
   Farben von Gras, Laub, Erde, Stamm und Lehm wurden angepasst.
+- `assets/items/` – ebenfalls aus „Voxel Pack“; `ingot_iron.png` ist der gelbe Klumpen in Grau umgefärbt.
+- `assets/ui/` – aus „UI Pack - Adventure“ (https://opengameart.org/content/ui-pack-adventure), unverändert.
+  `theme.tres` (gemeinsames Aussehen der Fenster) ist eigene Arbeit auf Basis dieser Bilder.
 - `assets/units/` – aus „Blocky Characters“ 2.0 (https://opengameart.org/content/blocky-characters), unverändert.
 - `assets/buildings/survival/` – aus „Survival Kit“ (https://opengameart.org/content/survival-kit), unverändert.
 - `assets/buildings/castle/` – aus „Castle Kit“ (https://opengameart.org/content/castle-kit), unverändert.

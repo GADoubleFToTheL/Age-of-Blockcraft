@@ -27,7 +27,7 @@ Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
 - `data/units.json`, `data/buildings.json` (Aussehen: `"model"` nennt ein Modell aus `assets/units/` bzw. `assets/buildings/`)
 - `data/enchantments.json` – Verzauberungen (für welche Gegenstände, Stufen, Effekte, Kosten)
 - `data/settings.json` – Grafik-Einstellungen (Sichtweite, Einheitenlimit, Effekte)
-- `data/items.json` – Gegenstände (Name, Stapelgröße, Farbe, welcher Block gesetzt wird, Rucksack-Felder)
+- `data/items.json` – Gegenstände (Name, Stapelgröße, Farbe, Bild, welcher Block gesetzt wird, Rucksack-Felder)
 - `data/player.json` – Grundwerte der Figur (Felder in Schnellleiste/Inventar, Abbau-Tempo, Reichweite, Modell)
 - `data/ai.json` – das Gegner-Volk (Name, Farbe, Lage des Dorfes, Start-Gebäude)
 - `data/work.json` – wie freie Dorfbewohner entscheiden (Wunsch-Vorrat, Suchumkreis, Treppentiefe, Flucht)

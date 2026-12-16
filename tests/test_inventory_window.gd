@@ -57,3 +57,39 @@ func test_armor_slot_takes_only_armor() -> void:
 	assert_str(_inventory.armor["item"]).is_equal("coat")
 	assert_dict(_inventory.get_slot(1)).is_empty()
 	assert_int(_window.get_marked()).is_equal(-1)
+
+
+func test_slot_shows_the_picture_from_the_data_or_the_colour() -> void:
+	var items: Dictionary = {
+		"stone": {"name": "Stein", "color": "#808080", "icon": "blocks/stone"},
+		"pouch": {"name": "Beutel", "color": "#8b5a2b"},
+		"broken": {"name": "Kaputt", "color": "#ff0000", "icon": "gibt/es-nicht"},
+	}
+	var slot: ItemSlot = auto_free(ItemSlot.new())
+	slot.show_slot({"item": "stone", "count": 3}, items)
+	assert_object(slot._icon.texture).is_not_null()
+	assert_bool(slot._swatch.visible).is_false()
+	slot.show_slot({"item": "pouch", "count": 1}, items)
+	assert_object(slot._icon.texture).is_null()
+	assert_bool(slot._swatch.visible).is_true()
+	slot.show_slot({"item": "broken", "count": 1}, items)  # fehlendes Bild: Farbfeld statt Absturz
+	assert_object(slot._icon.texture).is_null()
+	assert_bool(slot._swatch.visible).is_true()
+	slot.show_slot({}, items)
+	assert_object(slot._icon.texture).is_null()
+	assert_bool(slot._swatch.visible).is_false()
+
+
+func test_every_item_picture_in_the_data_exists() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	for id: String in items:
+		if items[id].has("icon"):
+			assert_object(ItemSlot.icon_of(items[id])).override_failure_message(
+				"Bild '%s.png' von '%s' fehlt in assets/" % [items[id]["icon"], id]).is_not_null()
+
+
+func test_all_windows_share_one_look() -> void:
+	var theme := load(String(ProjectSettings.get_setting("gui/theme/custom"))) as Theme
+	assert_object(theme).is_not_null()
+	for kind: String in ["PanelContainer", "Button", "ProgressBar"]:
+		assert_bool(theme.get_stylebox_list(kind).size() > 0).override_failure_message("Aussehen für %s fehlt" % kind).is_true()

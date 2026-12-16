@@ -36,11 +36,6 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, enchantmen
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	var panel := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.12, 0.12, 0.14, 0.97)
-	style.set_content_margin_all(16.0)
-	style.set_corner_radius_all(4)
-	panel.add_theme_stylebox_override("panel", style)
 	center.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)

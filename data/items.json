@@ -3,6 +3,7 @@
 		"name": "Erde",
 		"stack_size": 64,
 		"color": "#7a5230",
+		"icon": "blocks/dirt",
 		"places_block": "dirt",
 		"research_value": 0.05
 	},
@@ -10,6 +11,7 @@
 		"name": "Stein",
 		"stack_size": 64,
 		"color": "#808080",
+		"icon": "blocks/stone",
 		"places_block": "stone",
 		"research_value": 0.1
 	},
@@ -17,6 +19,7 @@
 		"name": "Holz",
 		"stack_size": 64,
 		"color": "#d1a26a",
+		"icon": "blocks/trunk_side",
 		"places_block": "log",
 		"research_value": 0.1
 	},
@@ -24,6 +27,7 @@
 		"name": "Lehm",
 		"stack_size": 64,
 		"color": "#b8935a",
+		"icon": "blocks/redsand",
 		"places_block": "clay",
 		"research_value": 0.2
 	},
@@ -31,6 +35,7 @@
 		"name": "Feuerstein",
 		"stack_size": 64,
 		"color": "#3f4650",
+		"icon": "items/ore_coal",
 		"research_value": 1.0
 	},
 	"leather_pouch": {
@@ -49,42 +54,49 @@
 		"name": "Kupfererz",
 		"stack_size": 64,
 		"color": "#b5703f",
+		"icon": "items/ore_ironAlt",
 		"research_value": 0.5
 	},
 	"tin_ore": {
 		"name": "Zinnerz",
 		"stack_size": 64,
 		"color": "#b9bcc8",
+		"icon": "items/ore_silver",
 		"research_value": 0.5
 	},
 	"bronze": {
 		"name": "Bronze",
 		"stack_size": 64,
 		"color": "#cd7f32",
+		"icon": "items/ore_gold",
 		"research_value": 1.0
 	},
 	"iron_ore": {
 		"name": "Eisenerz",
 		"stack_size": 64,
 		"color": "#8c6f5e",
+		"icon": "items/ore_ruby",
 		"research_value": 0.5
 	},
 	"iron": {
 		"name": "Eisen",
 		"stack_size": 64,
 		"color": "#a7adb4",
+		"icon": "items/ingot_iron",
 		"research_value": 1.0
 	},
 	"crystal": {
 		"name": "Kristall",
 		"stack_size": 64,
 		"color": "#7fd6e8",
+		"icon": "items/ore_diamond",
 		"research_value": 2.0
 	},
 	"bronze_pickaxe": {
 		"name": "Bronze-Spitzhacke",
 		"stack_size": 1,
 		"color": "#cd7f32",
+		"icon": "items/pick_bronze",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",
@@ -110,6 +122,7 @@
 		"name": "Eisen-Spitzhacke",
 		"stack_size": 1,
 		"color": "#a7adb4",
+		"icon": "items/pick_iron",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",
@@ -135,6 +148,7 @@
 		"name": "Bronzeschwert",
 		"stack_size": 1,
 		"color": "#d99a4e",
+		"icon": "items/sword_bronze",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "weapon",
@@ -160,6 +174,7 @@
 		"name": "Eisenschwert",
 		"stack_size": 1,
 		"color": "#c3c9d0",
+		"icon": "items/sword_iron",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "weapon",
