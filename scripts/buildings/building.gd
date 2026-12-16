@@ -198,6 +198,19 @@ static func blocked_columns(buildings: Array[Node3D]) -> Dictionary:
 	return columns
 
 
+## Ein Punkt im Grundriss eines Gebäudes ist für Einheiten unerreichbar: stattdessen der nächste Punkt vor einer Wand.
+static func beside(point: Vector3, buildings: Array[Node3D]) -> Vector3:
+	for node: Node3D in buildings:
+		var box: AABB = (node as Building).get_aabb()
+		if point.x <= box.position.x or point.x >= box.end.x or point.z <= box.position.z or point.z >= box.end.z:
+			continue
+		var out: Array[Vector3] = [Vector3(box.position.x - 0.5, point.y, point.z), Vector3(box.end.x + 0.5, point.y, point.z),
+			Vector3(point.x, point.y, box.position.z - 0.5), Vector3(point.x, point.y, box.end.z + 0.5)]
+		out.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_to(point) < b.distance_to(point))
+		return out[0]
+	return point
+
+
 ## Nur fertige Gebäude nehmen Rohstoffe an.
 func is_dropoff() -> bool:
 	return bool(data.get("dropoff", false)) and is_finished()

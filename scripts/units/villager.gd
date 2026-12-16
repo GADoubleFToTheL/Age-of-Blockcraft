@@ -96,6 +96,7 @@ var _after_attack: State = State.IDLE  ## was er nach dem Kampf wieder tut
 var _attack_left: float = 0.0  ## Sekunden bis zum nächsten Schlag
 var _scan_left: float = 0.0
 var _spot: Variant = null  ## freies Feld (Vector3), auf das er gerade ausweicht
+var _detour: Vector2 = Vector2.ZERO  ## Richtung, in der er gerade an einem Gebäude entlanggeht (Notfall-Graben)
 var _spot_time: float = 0.0
 var _room_left: float = 0.0
 var _ordered: bool = false  ## hat einen Befehl des Spielers: entscheidet nicht selbst
@@ -201,7 +202,7 @@ func _take_order() -> void:
 ## Hingehen und dort warten.
 func order_move(point: Vector3) -> void:
 	_take_order()
-	_goal = point
+	_goal = point if village == null else Building.beside(point, village.all_buildings())
 	_start_walk(State.MOVE)
 
 
@@ -848,7 +849,9 @@ func _walk(delta: float) -> void:
 	# Ohne Wegpunkt (Weg zu Ende oder keiner gefunden) geradeaus; graben nur, wenn kein Weg bis ans Ziel führt.
 	if waypoint == null:
 		if not _path_complete:
-			direction = around_building(global_position, direction, Building.blocked_columns(village.all_buildings()))
+			var turn: Vector2 = around_building(global_position, direction, Building.blocked_columns(village.all_buildings()), _detour)
+			_detour = Vector2.ZERO if turn == direction else turn
+			direction = turn
 		if _handle_obstacle(direction, not _path_complete):
 			return
 	var speed: float = _stat("unit_speed", _speed)
@@ -878,11 +881,16 @@ func _give_up() -> void:
 
 
 ## Richtung fürs Notfall-Graben: nie in ein Gebäude hinein (im Fundament käme er unter dem Haus nicht mehr hoch).
-## Steht eines direkt vor ihm, seitlich daran entlang (links, sonst rechts, sonst zurück). blocked: Building.blocked_columns.
-static func around_building(from: Vector3, direction: Vector2, blocked: Dictionary) -> Vector2:
-	for turn: Vector2 in [direction, Vector2(direction.y, -direction.x), Vector2(-direction.y, direction.x), -direction]:
+## Steht eines direkt vor ihm, gleitet er an der Wand entlang: zuerst weiter wie im letzten Bild (last, sonst pendelt er),
+## dann in die Richtung, die dem Ziel näher kommt, sonst die anderen. blocked: Building.blocked_columns.
+static func around_building(from: Vector3, direction: Vector2, blocked: Dictionary, last: Vector2 = Vector2.ZERO) -> Vector2:
+	var along_x := Vector2(1.0 if direction.x >= 0.0 else -1.0, 0.0)
+	var along_z := Vector2(0.0, 1.0 if direction.y >= 0.0 else -1.0)
+	var near: Vector2 = along_x if absf(direction.x) >= absf(direction.y) else along_z
+	var other: Vector2 = along_z if near == along_x else along_x
+	for turn: Vector2 in [direction, last, near, other, -other, -near]:
 		var ahead: Vector3 = from + Vector3(turn.x, 0.0, turn.y) * 0.7
-		if not blocked.has(Vector2i(floori(ahead.x), floori(ahead.z))):
+		if turn != Vector2.ZERO and not blocked.has(Vector2i(floori(ahead.x), floori(ahead.z))):
 			return turn
 	return direction
 

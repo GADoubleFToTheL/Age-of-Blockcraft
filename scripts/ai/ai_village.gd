@@ -208,7 +208,8 @@ func think() -> void:
 		village.add_stock(item_id, int(gifts[item_id]))
 	var step: Dictionary = next_step(_plan, plan_state())
 	_work_on(step)
-	_command_soldiers(step.has("train"))
+	# Auf Nachschub wartet der Angriff höchstens eine Pause lang; fehlt der Rohstoff länger, ziehen die los, die da sind.
+	_command_soldiers(step.has("train") and _time < _next_attack + float(_attack.get("pause", 240.0)))
 
 
 func _try_start() -> void:
@@ -290,7 +291,8 @@ func _train(unit_id: String) -> bool:
 ## Verteidigen, Angriff beginnen, laufenden Angriff weiterführen. more_coming: es werden gerade Soldaten ausgebildet.
 func _command_soldiers(more_coming: bool) -> void:
 	var foes: Array[Node3D] = Combat.targets_of(village.enemies)
-	_raid = _raid.filter(func(soldier: Villager) -> bool: return Combat.is_alive(soldier))
+	# Ohne Typ: Gefallene sind hier schon gelöscht, und Gelöschtes darf nicht in einen Parameter mit Typ.
+	_raid = _raid.filter(func(soldier: Variant) -> bool: return Combat.is_alive(soldier))
 	var home: Array[Villager] = []  # Soldaten im Dorf, die gerade nicht kämpfen
 	for node: Node3D in village.units:
 		var soldier := node as Villager

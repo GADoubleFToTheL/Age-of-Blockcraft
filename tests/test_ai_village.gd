@@ -186,6 +186,7 @@ func test_brain_attacks_after_the_grace_period_and_grows() -> void:
 	assert_bool(soldiers[2].is_attacking()).is_false()  # nur zwei ziehen los, einer bleibt daheim
 	soldiers[0].take_damage(999.0)
 	soldiers[1].take_damage(999.0)
+	await get_tree().process_frame  # im Spiel sind Gefallene bis zur nächsten Denk-Runde schon gelöscht
 	ai._time = 130.0
 	ai.think()  # Angriff vorbei: 50 s Pause, der nächste braucht 3
 	assert_float(ai._next_attack).is_equal(180.0)
@@ -194,6 +195,22 @@ func test_brain_attacks_after_the_grace_period_and_grows() -> void:
 	ai.think()
 	assert_object(soldiers[2].foe()).is_same(target)  # mehr werden es nicht: der eine zieht allein los
 	village.enemies.clear()
+
+
+func test_brain_waits_one_pause_for_more_soldiers_then_goes_anyway() -> void:
+	# Der Plan will fünf Keulenkämpfer, aber es fehlt das Holz dafür (und es kommt keins).
+	var ai: AiVillage = _brain([{"train": "clubman", "count": 5}], {"first_after": 100.0, "size": 2, "pause": 50.0, "defend_radius": 30.0})
+	var player_village := Village.new(10)
+	ai.village.enemies = [player_village]
+	var target: Building = _building(player_village, "hut", Vector3i(200, 0, 0))
+	var soldier: Villager = _soldier(ai.village, Vector3(5, 0, 5))
+	ai._time = 149.0
+	ai.think()
+	assert_bool(soldier.is_attacking()).is_false()  # einer von zweien: er wartet noch auf den zweiten
+	ai._time = 150.0
+	ai.think()
+	assert_object(soldier.foe()).is_same(target)  # eine Pause lang gewartet: jetzt zieht er allein los
+	ai.village.enemies.clear()
 
 
 func test_brain_defends_its_village() -> void:

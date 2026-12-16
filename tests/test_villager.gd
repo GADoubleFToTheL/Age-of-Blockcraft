@@ -17,13 +17,42 @@ func test_emergency_digging_goes_around_buildings() -> void:
 	var east := Vector2(1, 0)
 	var house: Dictionary = {Vector2i(1, 0): Vector2i(0, 2)}  # Gebäude direkt östlich
 	assert_vector(Villager.around_building(from, east, {})).is_equal(east)  # nichts im Weg: geradeaus
-	assert_vector(Villager.around_building(from, east, house)).is_equal(Vector2(0, -1))  # sonst links daran entlang
-	house[Vector2i(0, -1)] = Vector2i(0, 2)
-	assert_vector(Villager.around_building(from, east, house)).is_equal(Vector2(0, 1))  # links auch zu: rechts
+	assert_vector(Villager.around_building(from, east, house)).is_equal(Vector2(0, 1))  # sonst an der Wand entlang
+	assert_vector(Villager.around_building(from, east, house, Vector2(0, -1))).is_equal(Vector2(0, -1))  # weiter wie zuletzt
 	house[Vector2i(0, 1)] = Vector2i(0, 2)
+	assert_vector(Villager.around_building(from, east, house)).is_equal(Vector2(0, -1))  # dort auch zu: andere Seite
+	house[Vector2i(0, -1)] = Vector2i(0, 2)
 	assert_vector(Villager.around_building(from, east, house)).is_equal(Vector2(-1, 0))  # sonst zurück
 	house[Vector2i(-1, 0)] = Vector2i(0, 2)
 	assert_vector(Villager.around_building(from, east, house)).is_equal(east)  # rundum zu: wie bisher
+
+
+## Läuft in kleinen Schritten wie im Spiel; true, wenn er am Ziel ankommt (statt an der Wand zu pendeln).
+func _gets_around(from: Vector3, goal: Vector3, blocked: Dictionary) -> bool:
+	var last := Vector2.ZERO
+	for i: int in 400:
+		var to_goal := Vector2(goal.x - from.x, goal.z - from.z)
+		if to_goal.length() < 0.5:
+			return true
+		var turn: Vector2 = Villager.around_building(from, to_goal.normalized(), blocked, last)
+		last = Vector2.ZERO if turn == to_goal.normalized() else turn
+		from += Vector3(turn.x, 0.0, turn.y) * 0.07
+	return false
+
+
+func test_emergency_digging_does_not_swing_at_a_wall() -> void:
+	var house := Building.new()
+	house.origin = Vector3i.ZERO
+	house.size = Vector3i(3, 2, 3)
+	var blocked: Dictionary = Building.blocked_columns([house])
+	assert_bool(_gets_around(Vector3(-0.4, 0, 0.69), Vector3(5, 0, 4), blocked)).is_true()  # Ziel schräg hinter dem Haus
+	assert_bool(_gets_around(Vector3(-0.5, 0, 1.5), Vector3(5, 0, 1.5), blocked)).is_true()  # Ziel genau dahinter
+	assert_bool(_gets_around(Vector3(1.5, 0, 5), Vector3(1.4, 0, -3), blocked)).is_true()
+	# ein Ziel im Haus wird schon beim Befehl vor die nächste Wand gelegt
+	assert_vector(Building.beside(Vector3(0.4, 1, 1.5), [house])).is_equal(Vector3(-0.5, 1, 1.5))
+	assert_vector(Building.beside(Vector3(1.5, 1, 2.8), [house])).is_equal(Vector3(1.5, 1, 3.5))
+	assert_vector(Building.beside(Vector3(5, 1, 5), [house])).is_equal(Vector3(5, 1, 5))
+	house.free()
 
 
 func _trees_near_origin(g: WorldGenerator) -> Array[Dictionary]:
