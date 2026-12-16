@@ -13,6 +13,7 @@ var name: String = ""
 var tint: Color = Color.WHITE  ## färbt Gebäude und Einheiten dieses Volkes (Weiß = unverändert)
 var main_building: Building  ## erstes fertiges Lager
 var enemies: Array[Village] = []  ## die anderen Völker der Welt
+var planner: WorkPlanner  ## Entscheidungen der freien Dorfbewohner; null in Tests ohne (dann arbeiten sie nur ihre Aufgabe ab)
 
 
 func _init(max_units: int) -> void:

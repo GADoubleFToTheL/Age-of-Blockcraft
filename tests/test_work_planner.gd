@@ -1,0 +1,294 @@
+extends GdUnitTestSuite
+## Entscheidungen freier Dorfbewohner: Rohstoff wählen, Vorkommen finden, Treppentiefe, Baustellen-Zuteilung.
+
+const WANTED: Dictionary = {"wood": 60, "stone": 40, "clay": 20}
+const ALL: Array = ["wood", "stone", "clay"]
+## Sammler, der nur graben kann, und Regeln, nach denen nur Lehm (offen liegend) und Stein (Treppe) gefragt sind.
+const DIGGER: Dictionary = {"health": 25.0, "carry_capacity": 10, "jobs": {"stone": {"method": "quarry", "blocks": ["stone", "dirt", "clay"]},
+	"wood": {"method": "trees", "blocks": ["log"]}}}
+const SOLDIER: Dictionary = {"health": 40.0, "damage": 4.0}
+const WORK: Dictionary = {"wanted_stock": {"clay": 20}, "follow_veins_of": ["clay"], "dig_stairs_for": ["stone"], "builders_per_site": 2,
+	"flee_radius": 10.0, "calm_seconds": 2.0}
+const BLOCKS: Dictionary = {
+	"stone": {"drop": {"item": "stone", "amount": 1}},
+	"dirt": {"drop": {"item": "dirt", "amount": 1}},
+	"grass": {"drop": {"item": "dirt", "amount": 1}},
+	"log": {"drop": {"item": "wood", "amount": 1}, "plant": true},
+	"leaves": {"drop": null, "plant": true},
+	"clay": {"drop": {"item": "clay", "amount": 1}},
+	"tin_ore": {"age": 2, "required_tool": "stone_tools", "drop": {"item": "tin_ore", "amount": 1}, "ore": {"min_depth": 3, "max_depth": 12}},
+}
+
+
+## Testwelt aus einzelnen Blöcken; alles andere ist Luft.
+class BlockWorld extends WorldAccess:
+	var cells: Dictionary = {}
+
+	func _init(terrain: VoxelTerrain, block_data: Dictionary) -> void:
+		super(terrain, null, block_data, null)
+
+	func block_at(pos: Vector3i) -> String:
+		return cells.get(pos, "")
+
+	func is_solid(pos: Vector3i) -> bool:
+		return cells.has(pos)
+
+	func remove(pos: Vector3i) -> void:
+		cells.erase(pos)
+
+	func has_collision(_pos: Vector3i) -> bool:
+		return true
+
+
+func test_pick_item_takes_what_is_furthest_below_its_wish() -> void:
+	assert_str(WorkPlanner.pick_item(WANTED, {"wood": 30, "stone": 10, "clay": 15}, {}, {}, 10, ALL)).is_equal("stone")  # 25 % voll
+	assert_str(WorkPlanner.pick_item(WANTED, {"wood": 6, "stone": 10, "clay": 15}, {}, {}, 10, ALL)).is_equal("wood")
+	assert_str(WorkPlanner.pick_item(WANTED, {}, {}, {}, 10, ["stone", "dirt"])).is_equal("stone")  # Erde ist nicht gewünscht
+	assert_str(WorkPlanner.pick_item(WANTED, {}, {}, {}, 10, ["dirt"])).is_empty()
+	# alles über dem Wunsch: trotzdem weiterarbeiten, am wenigsten Überfüllten zuerst
+	assert_str(WorkPlanner.pick_item(WANTED, {"wood": 600, "stone": 80, "clay": 100}, {}, {}, 10, ALL)).is_equal("stone")
+
+
+func test_pick_item_spreads_workers() -> void:
+	var stock: Dictionary = {"wood": 30, "stone": 10, "clay": 15}
+	assert_str(WorkPlanner.pick_item(WANTED, stock, {}, {"stone": 2}, 10, ALL)).is_equal("wood")  # 2 holen schon Stein: 30 von 40 so gut wie da
+	assert_str(WorkPlanner.pick_item(WANTED, stock, {}, {"stone": 2, "wood": 3}, 10, ALL)).is_equal("stone")
+
+
+func test_pick_item_puts_the_next_project_first() -> void:
+	var stock: Dictionary = {"wood": 0, "stone": 0, "clay": 20}
+	assert_str(WorkPlanner.pick_item(WANTED, stock, {"clay": 10}, {}, 10, ALL)).is_equal("clay")  # fehlt fürs Vorhaben, obwohl der Wunsch erfüllt ist
+	assert_str(WorkPlanner.pick_item(WANTED, stock, {"clay": 10}, {"clay": 1}, 10, ALL)).is_equal("wood")  # einer holt die 10 schon
+	assert_str(WorkPlanner.pick_item(WANTED, stock, {"clay": 10, "stone": 30}, {"clay": 1}, 10, ALL)).is_equal("stone")
+	assert_str(WorkPlanner.pick_item(WANTED, stock, {"tin_ore": 5}, {}, 10, ALL)).is_equal("wood")  # was er nicht holen darf, wählt er nicht
+
+
+func test_gatherable_follows_jobs_drops_and_research() -> void:
+	var jobs: Dictionary = {"wood": {"blocks": ["log", "leaves"]}, "stone": {"blocks": ["stone", "dirt", "clay", "tin_ore"]}}
+	assert_dict(WorkPlanner.gatherable(jobs, BLOCKS, null)).is_equal({"wood": "wood", "stone": "stone", "dirt": "stone", "clay": "stone", "tin_ore": "stone"})
+	var research := Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), {})
+	assert_bool(WorkPlanner.gatherable(jobs, BLOCKS, research).has("tin_ore")).is_false()  # Steinzeit: Erz ist gesperrt
+	research.age = 2
+	research.researched["stone_tools"] = true
+	assert_bool(WorkPlanner.gatherable(jobs, BLOCKS, research).has("tin_ore")).is_true()
+	assert_array(WorkPlanner.blocks_dropping("dirt", BLOCKS)).contains_exactly(["dirt", "grass"])
+
+
+func test_stair_steps_reach_the_ore() -> void:
+	assert_int(WorkPlanner.stair_steps("stone", BLOCKS, 3, 10, 16)).is_equal(10)
+	assert_int(WorkPlanner.stair_steps("tin_ore", BLOCKS, 3, 10, 16)).is_equal(16)  # 3 Erde + 12 tief + 1
+	assert_int(WorkPlanner.stair_steps("tin_ore", BLOCKS, 3, 10, 12)).is_equal(12)  # Obergrenze
+
+
+func test_scan_remembers_top_blocks_and_finds_nearest_deposit() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	for x: int in range(-3, 4):
+		for z: int in range(-3, 4):
+			world.cells[Vector3i(x, 0, z)] = "grass"
+			world.cells[Vector3i(x, -1, z)] = "clay" if x == 2 else "dirt"
+			world.cells[Vector3i(x, -2, z)] = "tin_ore"  # zu tief: wird nicht gesehen
+	world.cells[Vector3i(-3, 1, -3)] = "log"  # Baum zählt nicht als Boden
+	var planner := WorkPlanner.new({"search_radius": 3, "search_depth": 2})
+	for i: int in ceili(49.0 / WorkPlanner.COLUMNS_PER_FRAME):
+		planner.scan(world, Vector3i.ZERO)
+	assert_int(planner.known.size()).is_equal(49)
+	assert_array(planner.known[Vector2i(-3, -3)]).contains_exactly([[Vector3i(-3, 0, -3), "grass"], [Vector3i(-3, -1, -3), "dirt"]])
+	var nowhere := func(_cell: Vector3i) -> bool: return false
+	assert_that(WorkPlanner.nearest_deposit(planner.known, ["clay"], Vector3(0.5, 1, 1.5), 24.0, nowhere)).is_equal(Vector3i(2, -1, 1))
+	assert_that(WorkPlanner.nearest_deposit(planner.known, ["tin_ore"], Vector3.ZERO, 24.0, nowhere)).is_null()
+	assert_that(WorkPlanner.nearest_deposit(planner.known, ["clay"], Vector3(-30, 0, 0), 24.0, nowhere)).is_null()  # zu weit
+	var not_here := func(cell: Vector3i) -> bool: return cell == Vector3i(2, -1, 1)
+	assert_that(WorkPlanner.nearest_deposit(planner.known, ["clay"], Vector3(0.5, 1, 1.5), 24.0, not_here)).is_not_equal(Vector3i(2, -1, 1))
+	world.cells.erase(Vector3i(2, 0, 1))  # abgebaut: die nächste Runde merkt es
+	world.cells.erase(Vector3i(2, -1, 1))
+	for i: int in ceili(49.0 / WorkPlanner.COLUMNS_PER_FRAME):
+		planner.scan(world, Vector3i.ZERO)
+	assert_array(planner.known[Vector2i(2, 1)]).contains_exactly([[Vector3i(2, -2, 1), "tin_ore"]])
+
+
+func test_site_needing_builder() -> void:
+	var village := Village.new(5)
+	var sites: Array[Node3D] = []
+	for x: int in [10, 30]:
+		var site: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+		add_child(site)
+		site.setup("hut", {"size": [3, 2, 3], "build_time": 20.0}, Vector3i(x, 0, 0), true, village)
+		sites.append(site)
+	assert_object(WorkPlanner.site_needing_builder(sites, {}, 2, Vector3.ZERO)).is_same(sites[0])
+	assert_object(WorkPlanner.site_needing_builder(sites, {sites[0]: 2}, 2, Vector3.ZERO)).is_same(sites[1])  # die nahe hat genug Leute
+	assert_object(WorkPlanner.site_needing_builder(sites, {sites[0]: 2, sites[1]: 2}, 2, Vector3.ZERO)).is_null()
+	(sites[0] as Building).add_work(100.0)
+	assert_object(WorkPlanner.site_needing_builder(sites, {}, 2, Vector3.ZERO)).is_same(sites[1])  # fertige Gebäude brauchen niemanden
+
+
+func test_vein_neighbor_finds_more_of_the_same() -> void:
+	var cells: Dictionary = {Vector3i(1, 0, 0): "clay", Vector3i(0, -1, 0): "dirt", Vector3i(0, 1, 0): "clay"}
+	var block_at := func(cell: Vector3i) -> String: return cells.get(cell, "")
+	var nowhere := func(_cell: Vector3i) -> bool: return false
+	assert_that(WorkPlanner.vein_neighbor(Vector3i.ZERO, ["clay"], block_at, nowhere)).is_equal(Vector3i(1, 0, 0))  # Seite vor oben
+	assert_that(WorkPlanner.vein_neighbor(Vector3i.ZERO, ["clay"], block_at,
+		func(cell: Vector3i) -> bool: return cell == Vector3i(1, 0, 0))).is_equal(Vector3i(0, 1, 0))
+	assert_that(WorkPlanner.vein_neighbor(Vector3i.ZERO, ["stone"], block_at, nowhere)).is_null()
+	assert_that(WorkPlanner.vein_neighbor(Vector3i(5, 5, 5), ["clay"], block_at, nowhere)).is_null()  # nur direkte Nachbarn
+
+
+func _village(world_config: Dictionary = WORK) -> Village:
+	var village := Village.new(10)
+	village.planner = WorkPlanner.new(world_config)
+	return village
+
+
+func _unit(village: Village, data: Dictionary, at: Vector3, world: WorldAccess) -> Villager:
+	var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	add_child(unit)
+	unit.global_position = at
+	unit.setup(data, "stone", world, village)
+	village.units.append(unit)
+	return unit
+
+
+func _building(village: Village, at: Vector3i, as_site: bool) -> Building:
+	var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(building)
+	building.setup("storehouse", {"size": [3, 2, 3], "build_time": 20.0, "dropoff": true}, at, as_site, village)
+	village.buildings.append(building)
+	return building
+
+
+func test_free_villagers_share_out_the_work() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	var village: Village = _village({"wanted_stock": {"wood": 60, "stone": 40}})
+	var first: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
+	var second: Villager = _unit(village, DIGGER, Vector3(2, 0, 0), world)
+	first._choose_item({})
+	second._choose_item({})
+	assert_str(first.wanted_item()).is_equal("stone")
+	assert_str(second.wanted_item()).is_equal("wood")  # Stein holt schon einer
+	assert_str(second.job).is_equal("wood")
+	second._choose_item({"wood": true})  # findet er kein Holz, nimmt er das Nächste
+	assert_str(second.wanted_item()).is_equal("stone")
+	village.planner.needs = {"wood": 30}
+	first._choose_item({})
+	assert_str(first.wanted_item()).is_equal("wood")  # fehlt fürs Vorhaben: geht vor
+
+
+func test_an_order_stops_own_decisions_until_release() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	var village: Village = _village()
+	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
+	var other: Villager = _unit(village, DIGGER, Vector3(2, 0, 0), world)
+	_building(village, Vector3i(10, 0, 0), true)
+	unit._choose_item({})
+	assert_bool(unit.is_ordered()).is_false()
+	unit.order_move(Vector3(5, 0, 0))
+	assert_bool(unit.is_ordered()).is_true()
+	assert_str(unit.wanted_item()).is_empty()  # zählt nicht mehr als "holt schon Lehm"
+	unit._find_work()
+	assert_object(unit.building_site()).is_null()  # mit Befehl geht er nicht von selbst zur Baustelle
+	other._find_work()
+	assert_object(other.building_site()).is_not_null()
+	unit.release()
+	assert_bool(unit.is_ordered()).is_false()
+	unit._find_work()
+	assert_object(unit.building_site()).is_not_null()
+	var soldier: Villager = _unit(village, SOLDIER, Vector3(4, 0, 0), world)
+	soldier.order_move(Vector3(5, 0, 0))
+	soldier.release()
+	assert_int(soldier._state).is_equal(Villager.State.MOVE)  # Soldaten laufen weiter, wohin sie sollten
+
+
+func test_free_villagers_build_sites_two_per_site() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	var village: Village = _village()
+	var site: Building = _building(village, Vector3i(10, 0, 0), true)
+	var units: Array[Villager] = []
+	for x: int in 3:
+		units.append(_unit(village, DIGGER, Vector3(x * 2, 0, 0), world))
+		units[x]._find_work()
+	assert_object(units[0].building_site()).is_same(site)
+	assert_object(units[1].building_site()).is_same(site)
+	assert_object(units[2].building_site()).is_null()  # zwei reichen: der dritte sucht sich Arbeit
+	assert_bool(units[0].is_ordered()).is_false()  # Bauen aus eigenem Antrieb ist kein Befehl
+	site.add_work(100.0)
+	units[0]._physics_process(0.1)
+	assert_object(units[0].building_site()).is_null()  # fertig: zurück an die eigene Arbeit
+
+
+func test_free_villager_digs_up_a_known_deposit() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	world.cells = {Vector3i(5, -1, 0): "grass", Vector3i(5, -2, 0): "clay", Vector3i(5, -2, 1): "clay", Vector3i(5, 0, 0): "log"}
+	var village: Village = _village()
+	village.planner.known = {Vector2i(5, 0): [[Vector3i(5, -1, 0), "grass"], [Vector3i(5, -2, 0), "clay"]]}
+	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
+	unit._choose_item({})
+	assert_str(unit.wanted_item()).is_equal("clay")
+	assert_that(unit._find_target()).is_equal(Vector3i(5, -1, 0))  # erst das Gras darüber (der Stamm zählt nicht als Deckschicht)
+	world.cells.erase(Vector3i(5, -1, 0))
+	assert_that(unit._find_target()).is_equal(Vector3i(5, -2, 0))
+	var store: Building = _building(village, Vector3i(4, 0, -1), false)  # jetzt steht ein Gebäude darüber
+	assert_that(unit._find_target()).is_null()  # Lehm gibt es nur offen: keine Treppe dafür
+	village.buildings.erase(store)
+	world.cells.erase(Vector3i(5, -2, 0))  # abgebaut, der Planer weiß es noch nicht
+	assert_that(unit._find_target()).is_null()
+
+
+func test_gatherers_flee_to_the_storehouse_until_it_is_calm() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	var village: Village = _village()
+	var foes: Village = _village()
+	village.enemies = [foes]
+	foes.enemies = [village]
+	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
+	var soldier: Villager = _unit(foes, SOLDIER, Vector3(50, 0, 0), world)
+	_unit(foes, DIGGER, Vector3(3, 0, 0), world)  # ein fremder Sammler ist keine Gefahr
+	assert_bool(Villager.soldier_near([foes], unit.global_position, 10.0)).is_false()
+	unit.take_damage(1.0)
+	assert_int(unit._state).is_not_equal(Villager.State.FLEE)  # ohne Lager weiß er nicht wohin
+	_building(village, Vector3i(-2, 0, -1), false)
+	soldier.global_position = Vector3(8, 0, 0)
+	assert_bool(Villager.soldier_near([foes], unit.global_position, 10.0)).is_true()
+	unit._physics_process(0.6)
+	assert_int(unit._state).is_equal(Villager.State.FLEE)
+	for i: int in 10:
+		unit._physics_process(0.6)
+	assert_int(unit._state).is_equal(Villager.State.FLEE)  # der Feind ist noch da
+	soldier.global_position = Vector3(50, 0, 0)
+	for i: int in 3:
+		unit._physics_process(0.6)
+	assert_int(unit._state).is_equal(Villager.State.FLEE)  # erst nach 2 ruhigen Sekunden
+	for i: int in 3:
+		unit._physics_process(0.6)
+	assert_int(unit._state).is_not_equal(Villager.State.FLEE)
+	var leader: Node3D = auto_free(Node3D.new())
+	add_child(leader)
+	unit.order_follow(leader)
+	unit.take_damage(1.0)
+	assert_bool(unit.is_following()).is_true()  # wer der Figur folgt, bleibt bei ihr
+	unit.order_stop()
+	unit.take_damage(1.0)
+	assert_int(unit._state).is_equal(Villager.State.FLEE)  # ein Treffer reicht, auch ohne Soldat in der Nähe
+	soldier.take_damage(1.0)
+	assert_int(soldier._state).is_equal(Villager.State.IDLE)  # Soldaten fliehen nicht
+
+
+func test_free_villagers_leave_unwanted_blocks_behind() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	var village: Village = _village()
+	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
+	for cell: Vector3i in [Vector3i(1, 0, 0), Vector3i(2, 0, 0), Vector3i(3, 0, 0), Vector3i(4, 0, 0)]:
+		world.cells[cell] = "clay" if cell.x == 2 else "dirt"
+	var mine := func(cell: Vector3i) -> void:
+		unit._begin_mining(cell, Villager.State.RETURN)
+		unit._mine(100.0)
+	mine.call(Vector3i(1, 0, 0))
+	assert_dict(unit.carried).is_empty()  # Erde will das Dorf nicht (kein Wunsch-Vorrat)
+	assert_bool(world.cells.has(Vector3i(1, 0, 0))).is_false()  # abgebaut ist sie trotzdem
+	mine.call(Vector3i(2, 0, 0))
+	assert_dict(unit.carried).is_equal({"clay": 1})
+	village.planner.needs = {"dirt": 5}
+	mine.call(Vector3i(3, 0, 0))
+	assert_dict(unit.carried).is_equal({"clay": 1, "dirt": 1})  # fehlt dem Dorf gerade: mitnehmen
+	village.planner.needs = {}
+	unit.order_stop()
+	mine.call(Vector3i(4, 0, 0))
+	assert_dict(unit.carried).is_equal({"clay": 1, "dirt": 2})  # mit Befehl sammelt er wie bisher alles

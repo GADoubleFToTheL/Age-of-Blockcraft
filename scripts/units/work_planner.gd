@@ -1,0 +1,144 @@
+class_name WorkPlanner
+extends RefCounted
+## Wie freie Dorfbewohner entscheiden (Werte aus data/work.json, je Dorf ein Planer):
+## welchen Rohstoff sie als Nächstes holen, wo er liegt und welche Baustelle Hilfe braucht.
+## Der Planer erkundet reihum die Gegend ums Hauptlager (scan) und merkt sich, was dicht unter der Oberfläche liegt.
+## Feste Regeln, nichts Gelerntes.
+
+const COLUMNS_PER_FRAME: int = 16  ## so viele Spalten erkundet scan pro Bild (klein halten, sonst ruckelt es)
+const SCAN_ABOVE: int = 4  ## so weit über der ursprünglichen Geländehöhe beginnt die Suche nach dem Boden
+const SCAN_BELOW: int = 24  ## so tief darunter wird der Boden noch gefunden (Gruben)
+
+var config: Dictionary
+var needs: Dictionary = {}  ## was dem Dorf für sein nächstes Vorhaben fehlt (Gegenstand -> Anzahl); geht vor dem Wunsch-Vorrat
+var known: Dictionary = {}  ## erkundete Spalte (Vector2i) -> [[Zelle (Vector3i), Blockname], ...], oberste Bodenblöcke
+
+var _cursor: int = 0
+
+
+func _init(work_config: Dictionary) -> void:
+	config = work_config
+
+
+## Rohstoff, den ein freier Dorfbewohner als Nächstes holen soll ("" = nichts davon ist gefragt).
+## wanted: Wunsch-Vorrat; stock: Vorrat des Dorfes; village_needs: was für das nächste Vorhaben fehlt (geht vor);
+## busy: wie viele andere gerade welchen Rohstoff holen; carry: Tragkraft; allowed: was er holen kann und darf.
+## Gewählt wird, was am weitesten unter seinem Soll liegt; was andere schon holen, zählt als fast da.
+static func pick_item(wanted: Dictionary, stock: Dictionary, village_needs: Dictionary, busy: Dictionary, carry: int,
+		allowed: Array) -> String:
+	var best: String = ""
+	var best_fill: float = INF
+	var best_urgent: bool = false
+	for item_id: String in allowed:
+		var coming: int = int(busy.get(item_id, 0)) * carry
+		var need: int = int(village_needs.get(item_id, 0))
+		var target: float = float(wanted.get(item_id, 0))
+		if need > 0:
+			target = maxf(target, float(stock.get(item_id, 0)) + need)
+		if target <= 0.0:
+			continue  # weder gewünscht noch gebraucht (z. B. Erde)
+		var urgent: bool = need > coming
+		var fill: float = (int(stock.get(item_id, 0)) + coming) / target
+		if (urgent and not best_urgent) or (urgent == best_urgent and fill < best_fill):
+			best = item_id
+			best_fill = fill
+			best_urgent = urgent
+	return best
+
+
+## Was ein Dorfbewohner holen kann: Gegenstand -> Aufgabe (job-id). Aus den Blöcken seiner Aufgaben (units.json),
+## die etwas fallen lassen und die das Dorf schon abbauen darf (Zeitalter, Werkzeug).
+static func gatherable(jobs: Dictionary, blocks: Dictionary, research: Research) -> Dictionary:
+	var result: Dictionary = {}
+	for job_id: String in jobs:
+		for block_name: String in jobs[job_id].get("blocks", []):
+			var block: Dictionary = blocks.get(block_name, {})
+			var drop: Dictionary = BlockInteraction.get_drop(block)
+			if drop.is_empty() or result.has(drop["item"]) or (research != null and not research.mine_problem(block).is_empty()):
+				continue
+			result[drop["item"]] = job_id
+	return result
+
+
+## Blöcke, die diesen Gegenstand fallen lassen (blocks.json "drop").
+static func blocks_dropping(item_id: String, blocks: Dictionary) -> Array[String]:
+	var result: Array[String] = []
+	for block_name: String in blocks:
+		if BlockInteraction.get_drop(blocks[block_name]).get("item", "") == item_id:
+			result.append(block_name)
+	return result
+
+
+## Nächster erkundeter Block mit einem dieser Namen, höchstens max_distance von from; null = keiner bekannt.
+## skip(cell) = true überspringt eine Stelle (z. B. unter einem Gebäude).
+static func nearest_deposit(known_columns: Dictionary, names: Array[String], from: Vector3, max_distance: float, skip: Callable) -> Variant:
+	var best: Variant = null
+	var best_distance: float = max_distance
+	for entries: Array in known_columns.values():
+		for entry: Array in entries:
+			var cell: Vector3i = entry[0]
+			var distance: float = from.distance_to(Vector3(cell) + Vector3(0.5, 0.5, 0.5))
+			if distance <= best_distance and entry[1] in names and not skip.call(cell):
+				best_distance = distance
+				best = cell
+	return best
+
+
+## Nachbarblock von cell (unten, Seiten, oben) mit einem dieser Namen, sonst null: so folgt der Abbau einer Ader.
+## block_at(Zelle) liefert den Blocknamen; skip(Zelle) = true überspringt eine Stelle.
+static func vein_neighbor(cell: Vector3i, names: Array[String], block_at: Callable, skip: Callable) -> Variant:
+	for offset: Vector3i in [Vector3i.DOWN, Vector3i.RIGHT, Vector3i.LEFT, Vector3i.BACK, Vector3i.FORWARD, Vector3i.UP]:
+		if block_at.call(cell + offset) in names and not skip.call(cell + offset):
+			return cell + offset
+	return null
+
+
+## Stufen einer Treppe, damit sie die Tiefe dieses Rohstoffs erreicht ("ore.max_depth" in blocks.json, gezählt ab dem Stein);
+## ohne solche Angabe default_steps, nie mehr als limit.
+static func stair_steps(item_id: String, blocks: Dictionary, dirt_depth: int, default_steps: int, limit: int) -> int:
+	var steps: int = default_steps
+	for block_name: String in blocks_dropping(item_id, blocks):
+		var ore: Dictionary = blocks[block_name].get("ore", {})
+		if not ore.is_empty():
+			steps = maxi(steps, dirt_depth + int(ore.get("max_depth", 0)) + 1)
+	return mini(steps, limit)
+
+
+## Baustelle, die noch Arbeiter braucht und from am nächsten liegt; null = keine.
+## builders: Baustelle -> wie viele schon dort bauen oder hingehen.
+static func site_needing_builder(buildings: Array[Node3D], builders: Dictionary, per_site: int, from: Vector3) -> Building:
+	var best: Building = null
+	var best_distance: float = INF
+	for node: Node3D in buildings:
+		var site := node as Building
+		if site == null or site.is_finished() or int(builders.get(site, 0)) >= per_site:
+			continue
+		var distance: float = from.distance_to(site.get_aabb().get_center())
+		if distance < best_distance:
+			best_distance = distance
+			best = site
+	return best
+
+
+## Erkundet ein paar Spalten weiter, reihum im Umkreis "search_radius" um center (das Hauptlager).
+## Gemerkt werden die obersten "search_depth" Bodenblöcke jeder Spalte (also auch, was direkt unter dem Gras liegt).
+func scan(world: WorldAccess, center: Vector3i) -> void:
+	var radius: int = int(config.get("search_radius", 24))
+	var side: int = radius * 2 + 1
+	for i: int in COLUMNS_PER_FRAME:
+		var x: int = center.x - radius + _cursor % side
+		var z: int = center.z - radius + floori(_cursor / float(side))
+		_cursor = (_cursor + 1) % (side * side)
+		var from_y: int = (center.y if world.generator == null else world.generator.get_height(x, z)) + SCAN_ABOVE
+		var top: int = world.ground_y(x, z, from_y, SCAN_ABOVE + SCAN_BELOW)
+		var entries: Array = []
+		if top > -999:
+			for depth: int in int(config.get("search_depth", 2)):
+				var cell := Vector3i(x, top - 1 - depth, z)
+				var block_name: String = world.block_at(cell)
+				if not block_name.is_empty():
+					entries.append([cell, block_name])
+		if entries.is_empty():
+			known.erase(Vector2i(x, z))
+		else:
+			known[Vector2i(x, z)] = entries

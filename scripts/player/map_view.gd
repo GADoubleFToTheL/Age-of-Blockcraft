@@ -119,6 +119,16 @@ func order_attack(target: Node3D) -> String:
 	return "%d greifen an" % count if count > 0 else "Nur Soldaten können angreifen"
 
 
+## Taste X: Ausgewählte entscheiden wieder selbst (ihr Befehl ist aufgehoben). Gibt den Hinweis zurück.
+func release() -> String:
+	_drop_invalid()
+	if selected.is_empty():
+		return "Niemand ausgewählt – in der Kartenansicht (Tab) auswählen"
+	for villager: Villager in selected:
+		villager.release()
+	return "%d entscheiden wieder selbst" % selected.size()
+
+
 func _process(delta: float) -> void:
 	if not active:
 		return
@@ -147,6 +157,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_dragging = true
 	elif event.is_action_pressed("map_command") and not _player.is_building():
 		_command()
+	elif event.is_action_pressed("release_units"):
+		hint.emit(release(), 2.0)
 	elif event.is_action_pressed("map_zoom_in"):
 		_distance = clampf(_distance - _zoom_step, _zoom_min, _zoom_max)
 	elif event.is_action_pressed("map_zoom_out"):
@@ -180,7 +192,9 @@ func _finish_selection() -> void:
 		selected.append(units[i])
 		units[i].set_selected(true)
 	if not selected.is_empty():
-		hint.emit("%d ausgewählt – Rechtsklick: Befehl" % selected.size(), 2.0)
+		var ordered: int = selected.filter(func(v: Villager) -> bool: return v.is_ordered()).size()
+		hint.emit("%d ausgewählt (%d frei, %d mit Befehl) – Rechtsklick: Befehl, X: freigeben" % [
+			selected.size(), selected.size() - ordered, ordered], 3.0)
 
 
 ## Rechtsklick: Feind = angreifen, Baustelle = bauen, Block einer Aufgabe (units.json "blocks") = dort arbeiten, sonst hingehen.

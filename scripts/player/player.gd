@@ -172,6 +172,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif captured and event.is_action_pressed("attack_target"):
 		var foe: Node3D = _interaction.pointed_foe(_order_reach)
 		_hud.show_hint("Kein Gegner im Fadenkreuz" if foe == null else _map_view.order_attack(foe))
+	elif captured and event.is_action_pressed("release_units"):
+		_hud.show_hint(_map_view.release())
 	elif event.is_action_pressed("toggle_view"):
 		_set_third_person(_spring_arm.spring_length == 0.0)
 	elif event.is_action_pressed("release_mouse"):

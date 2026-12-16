@@ -5,6 +5,9 @@ extends CharacterBody3D
 ## Läuft mit Wegsuche (Pathfinder) um Hindernisse herum. Nur wenn es keinen Weg gibt (z. B. rundum zugemauert),
 ## geht er gerade aufs Ziel zu und baut ab, was im Weg ist.
 ## Befehle aus der Kartenansicht: order_move (hingehen, warten), order_work (Arbeit an einer Stelle), order_follow, order_stop.
+## Ohne Befehl entscheidet ein Sammler selbst (WorkPlanner, Werte aus data/work.json): welcher Rohstoff dem Dorf am meisten
+## fehlt, wo er dicht unter der Oberfläche liegt (sonst Treppe), welche Baustelle Hilfe braucht. Ein Befehl gilt, bis release().
+## Sammler fliehen vor feindlichen Soldaten zum nächsten Lager (FLEE), außer sie folgen der Figur.
 ## Einheiten stoßen nicht aneinander (eigene Kollisions-Ebene 2): so versperrt keiner dem anderen den Weg.
 ## Wer auf dem Fleck eines anderen stehen bleibt, rückt auf ein freies Nachbarfeld (_make_room).
 ## Soldaten (units.json: "damage" > 0, keine "jobs") arbeiten nicht: Sie stehen bereit, greifen Feinde in Sichtweite
@@ -12,7 +15,7 @@ extends CharacterBody3D
 
 signal died
 
-enum State { FIND, WALK, MINE, RETURN, WAIT, MOVE, IDLE, FOLLOW, BUILD, ATTACK }
+enum State { FIND, WALK, MINE, RETURN, WAIT, MOVE, IDLE, FOLLOW, BUILD, ATTACK, FLEE }
 enum Step { NONE, JUMP, MINE_FRONT_HEAD, MINE_FRONT_ABOVE, MINE_CEILING }
 
 const JUMP_VELOCITY: float = 5.0
@@ -22,7 +25,7 @@ const WAIT_SECONDS: float = 2.0
 const ARRIVE_DISTANCE: float = 1.2  ## so nah (waagrecht) muss er an Baum oder Lager heran
 const QUARRY_DIRECTIONS: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(-1, 0, 0), Vector3i(0, 0, -1)]
 const QUARRY_DISTANCE: int = 6  ## so weit vom Lager beginnt die Treppe
-const QUARRY_MAX_STEPS: int = 10  ## danach eine neue Treppe
+const QUARRY_MAX_STEPS: int = 10  ## danach eine neue Treppe (für tiefer liegende Rohstoffe mehr, siehe WorkPlanner.stair_steps)
 const QUARRY_TRIES: int = 3  ## so oft versucht er eine Treppe erneut, bevor er sie aufgibt
 const BODY_RADIUS: float = 0.3
 const BODY_HEIGHT: float = 1.7
@@ -90,6 +93,12 @@ var _scan_left: float = 0.0
 var _spot: Variant = null  ## freies Feld (Vector3), auf das er gerade ausweicht
 var _spot_time: float = 0.0
 var _room_left: float = 0.0
+var _ordered: bool = false  ## hat einen Befehl des Spielers: entscheidet nicht selbst
+var _wanted_item: String = ""  ## Rohstoff, den er sich selbst ausgesucht hat
+var _stair_steps: int = QUARRY_MAX_STEPS  ## so tief gräbt er die Treppe für diesen Rohstoff
+var _target_is_deposit: bool = false  ## das Ziel ist ein gefundenes Vorkommen, kein Baum und keine Treppenstufe
+var _calm_left: float = 0.0  ## Sekunden ohne Feind in der Nähe, bis die Flucht endet
+var _after_flee: State = State.FIND
 
 
 func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_village: Village) -> void:
@@ -139,6 +148,8 @@ func take_damage(amount: float, _attacker: Node3D = null) -> void:
 			village.units.erase(self)
 		died.emit()
 		queue_free()
+	elif _flees():
+		_flee()
 
 
 func set_selected(on: bool) -> void:
@@ -149,8 +160,40 @@ func is_following() -> bool:
 	return _state == State.FOLLOW or (_state == State.MINE and _resume == State.FOLLOW)  # auch beim Wegräumen eines Hindernisses
 
 
+func is_ordered() -> bool:
+	return _ordered
+
+
+func wanted_item() -> String:
+	return _wanted_item
+
+
+## Baustelle, an der er gerade baut oder zu der er unterwegs ist; sonst null.
+func building_site() -> Building:
+	var busy: bool = _state == State.BUILD or (_state == State.MINE and _resume == State.BUILD)
+	return _site if busy and is_instance_valid(_site) else null
+
+
+## Befehl aufheben (Taste X): Der Sammler entscheidet wieder selbst. Soldaten ändert das nicht.
+func release() -> void:
+	_ordered = false
+	if get_jobs().is_empty():
+		return
+	_has_work_center = false
+	_quarry_step = 0  # nicht an der befohlenen Treppe weitergraben
+	if _state != State.FLEE:
+		_state = State.FIND
+
+
+## Ein Befehl des Spielers: ab jetzt entscheidet er nicht mehr selbst.
+func _take_order() -> void:
+	_ordered = true
+	_wanted_item = ""
+
+
 ## Hingehen und dort warten.
 func order_move(point: Vector3) -> void:
+	_take_order()
 	_goal = point
 	_start_walk(State.MOVE)
 
@@ -163,6 +206,7 @@ func order_build(site: Building) -> void:
 
 
 func order_stop() -> void:
+	_take_order()
 	_state = State.IDLE
 
 
@@ -170,6 +214,7 @@ func order_stop() -> void:
 func order_attack(target: Node3D) -> bool:
 	if _damage <= 0.0:
 		return false
+	_take_order()
 	_attack(target, State.IDLE)
 	return true
 
@@ -185,6 +230,7 @@ func _attack(target: Node3D, afterwards: State) -> void:
 
 
 func order_follow(leader: Node3D) -> void:
+	_take_order()
 	_leader = leader
 	_start_walk(State.FOLLOW)
 
@@ -202,6 +248,8 @@ func order_work(job_id: String, cell: Vector3i) -> bool:
 		_quarry_direction = direction
 		_quarry_step = 1
 		_quarry_fails = 0
+	_take_order()
+	_stair_steps = QUARRY_MAX_STEPS
 	set_job(job_id)
 	_work_center = Vector3(cell)
 	_has_work_center = true
@@ -263,9 +311,9 @@ static func quarry_step_blocks(origin: Vector3i, direction: Vector3i, step: int)
 
 
 ## Raum, den eine ganze Treppe frei macht: von der obersten Lage der 1. Stufe bis zum Boden der letzten.
-static func quarry_area(origin: Vector3i, direction: Vector3i) -> AABB:
+static func quarry_area(origin: Vector3i, direction: Vector3i, steps: int = QUARRY_MAX_STEPS) -> AABB:
 	var first: Vector3i = quarry_step_blocks(origin, direction, 1)[0]
-	var last: Vector3i = quarry_step_blocks(origin, direction, QUARRY_MAX_STEPS)[2]
+	var last: Vector3i = quarry_step_blocks(origin, direction, steps)[2]
 	return AABB(Vector3(first), Vector3.ONE).merge(AABB(Vector3(last), Vector3.ONE))
 
 
@@ -310,9 +358,23 @@ func _physics_process(delta: float) -> void:
 			var foe: Node3D = Combat.nearest(Combat.targets_of(village.enemies), global_position, _sight)
 			if foe != null:
 				_attack(foe, _state)
+	elif _flees():
+		_scan_left -= delta
+		if _scan_left <= 0.0:
+			_scan_left = SCAN_SECONDS
+			if soldier_near(village.enemies, global_position, float(village.planner.config.get("flee_radius", 10.0))):
+				_flee()
+			elif _state == State.FLEE:
+				_calm_left -= SCAN_SECONDS
+				if _calm_left <= 0.0:
+					_state = _after_flee
 	match _state:
 		State.FIND:
 			_find_work()
+		State.FLEE:
+			var refuge: Building = _nearest_dropoff()
+			if refuge != null and _distance_to_box(refuge.get_aabb()) >= ARRIVE_DISTANCE:
+				_walk(delta)  # am Lager angekommen bleibt er stehen, bis es ruhig ist
 		State.IDLE:
 			_make_room(delta, func(_point: Vector3) -> bool: return true)
 		State.WAIT:
@@ -369,18 +431,23 @@ func _find_work() -> void:
 		_start_return()
 		return
 	var target: Variant = null
-	if _method == "trees":
-		var home: Vector3 = _work_center if _has_work_center else _home_position()
-		target = find_tree(_world.generator, home, TREE_SEARCH_RADIUS,
-			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log", _ignored)
-		if target != null:
-			_goal = Vector3(target.x + 0.5, _tree_base_of(target).y, target.z + 0.5)  # er steht am Fuß, auch wenn unten schon gefällt ist
-		else:
-			_ignored.clear()  # nichts mehr gefunden: beim nächsten Mal auch die übersprungenen Bäume wieder versuchen
-	elif _method == "quarry":
-		target = _next_quarry_block()
-		if target != null:  # hinstellen auf die Stufe davor (jede Stufe liegt eine Lage tiefer)
-			_goal = Vector3(_quarry_origin + _quarry_direction * (_quarry_step - 1)) + Vector3(0.5, 1.0 - _quarry_step, 0.5)
+	if not _is_free():
+		target = _find_target()
+	else:
+		var site: Building = WorkPlanner.site_needing_builder(village.buildings, _builders(),
+			int(village.planner.config.get("builders_per_site", 2)), global_position)
+		if site != null:
+			order_build(site)  # kein Befehl: nach der Baustelle entscheidet er wieder selbst
+			return
+		var skipped: Dictionary = {}  # Rohstoffe, von denen er gerade nichts findet
+		if carried_total() == 0 or _wanted_item.is_empty():  # eine angefangene Ladung macht er mit demselben Rohstoff voll
+			_choose_item(skipped)
+		while not _wanted_item.is_empty():
+			target = _find_target()
+			if target != null:
+				break
+			skipped[_wanted_item] = true
+			_choose_item(skipped)
 	if target == null:
 		if carried_total() > 0:
 			_start_return()  # keine Arbeit: wenigstens das Getragene abliefern
@@ -392,10 +459,132 @@ func _find_work() -> void:
 	_start_walk(State.WALK)
 
 
+## Nächster Block seiner Arbeit (setzt auch _goal, wo er sich dafür hinstellt); null = gerade nichts zu finden.
+func _find_target() -> Variant:
+	var target: Variant = null
+	_target_is_deposit = false
+	if _method == "trees":
+		var home: Vector3 = _work_center if _has_work_center else _home_position()
+		target = find_tree(_world.generator, home, TREE_SEARCH_RADIUS,
+			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log", _ignored)
+		if target != null:
+			_goal = Vector3(target.x + 0.5, _tree_base_of(target).y, target.z + 0.5)  # er steht am Fuß, auch wenn unten schon gefällt ist
+		else:
+			_ignored.clear()  # nichts mehr gefunden: beim nächsten Mal auch die übersprungenen Bäume wieder versuchen
+	elif _method == "quarry":
+		if _is_free():
+			if _wanted_item in (village.planner.config.get("follow_veins_of", []) as Array):
+				target = _find_deposit()
+				if target != null:
+					_target_is_deposit = true
+					_goal = Vector3(target) + Vector3(0.5, 1.0, 0.5)
+					return target
+			if not _wanted_item in (village.planner.config.get("dig_stairs_for", []) as Array):
+				return null  # liegt nur offen oder gar nicht (z. B. Lehm): keine Treppe dafür
+		target = _next_quarry_block()
+		if target != null:  # hinstellen auf die Stufe davor (jede Stufe liegt eine Lage tiefer)
+			_goal = Vector3(_quarry_origin + _quarry_direction * (_quarry_step - 1)) + Vector3(0.5, 1.0 - _quarry_step, 0.5)
+	return target
+
+
+## Entscheidet er selbst? Nur Sammler ohne Befehl, in einem Dorf mit Planer.
+func _is_free() -> bool:
+	return not _ordered and village != null and village.planner != null and not get_jobs().is_empty()
+
+
+## Sucht sich den Rohstoff aus, der dem Dorf am meisten fehlt (WorkPlanner.pick_item), und die Aufgabe dazu.
+## skipped: Rohstoffe, die er in dieser Runde schon vergeblich gesucht hat.
+func _choose_item(skipped: Dictionary) -> void:
+	var planner: WorkPlanner = village.planner
+	var jobs_by_item: Dictionary = WorkPlanner.gatherable(get_jobs(), _world.blocks, village.research)
+	var allowed: Array = jobs_by_item.keys().filter(func(item_id: String) -> bool: return not skipped.has(item_id))
+	var busy: Dictionary = {}
+	for node: Node3D in village.units:
+		var other := node as Villager
+		if other != null and other != self and not other._wanted_item.is_empty():
+			busy[other._wanted_item] = int(busy.get(other._wanted_item, 0)) + 1
+	_wanted_item = WorkPlanner.pick_item(planner.config.get("wanted_stock", {}), village.stock, planner.needs, busy,
+		_carry_limit(), allowed)
+	if not _wanted_item.is_empty():
+		set_job(String(jobs_by_item[_wanted_item]))
+		_stair_steps = WorkPlanner.stair_steps(_wanted_item, _world.blocks, WorldGenerator.DIRT_DEPTH, QUARRY_MAX_STEPS, _stair_limit())
+
+
+## Nächstes erkundetes Vorkommen seines Rohstoffs; liegt Erde darüber, zuerst die Deckschicht. null = keins bekannt.
+func _find_deposit() -> Variant:
+	var names: Array[String] = WorkPlanner.blocks_dropping(_wanted_item, _world.blocks)
+	var found: Variant = WorkPlanner.nearest_deposit(village.planner.known, names, global_position, INF,
+		func(cell: Vector3i) -> bool: return _deposit_blocked(cell) or not _world.block_at(cell) in names)  # Gemerktes kann veraltet sein
+	if found == null:
+		return null
+	var cell: Vector3i = found
+	for i: int in 3:
+		var above: String = _world.block_at(cell + Vector3i.UP)
+		if above.is_empty() or bool(_world.blocks.get(above, {}).get("plant", false)):
+			break
+		cell += Vector3i.UP
+	return cell
+
+
+## Stelle, an der er nicht abbauen soll: daran schon gescheitert, oder unter einem Gebäude.
+func _deposit_blocked(cell: Vector3i) -> bool:
+	if _ignored.has(cell):
+		return true
+	for building: Node3D in village.all_buildings():
+		var other := building as Building
+		if BuildMode.edit_area(other.origin, other.size).grow(1.0).has_point(Vector3(cell) + Vector3(0.5, 0.5, 0.5)):
+			return true
+	return false
+
+
+## Wie viele andere an welcher Baustelle bauen (oder dorthin unterwegs sind).
+func _builders() -> Dictionary:
+	var result: Dictionary = {}
+	for node: Node3D in village.units:
+		var other := node as Villager
+		var site: Building = null if other == null or other == self else other.building_site()
+		if site != null:
+			result[site] = int(result.get(site, 0)) + 1
+	return result
+
+
+func _stair_limit() -> int:
+	return QUARRY_MAX_STEPS if village == null or village.planner == null \
+		else int(village.planner.config.get("max_stair_steps", QUARRY_MAX_STEPS))
+
+
+## Flieht dieser Dorfbewohner vor Gefahr? Sammler ja (in einem Dorf mit Planer), Soldaten und Folger nicht.
+func _flees() -> bool:
+	return _damage <= 0.0 and village != null and village.planner != null and not is_following()
+
+
+## Zum nächsten eigenen Lager laufen und dort warten, bis "calm_seconds" lang kein Feind in der Nähe war.
+func _flee() -> void:
+	_calm_left = float(village.planner.config.get("calm_seconds", 6.0))
+	if _state == State.FLEE or (_state == State.MINE and _resume == State.FLEE):
+		return
+	var refuge: Building = _nearest_dropoff()
+	if refuge == null:
+		return  # kein Lager: er arbeitet weiter
+	_after_flee = State.IDLE if _ordered and not _has_work_center else State.FIND  # nur wer warten sollte, wartet danach wieder
+	_goal = refuge.get_aabb().get_center()
+	_start_walk(State.FLEE)
+
+
+## Ist ein kampffähiger Gegner (Einheit mit Schaden) dieser Völker näher als radius?
+static func soldier_near(villages: Array[Village], from: Vector3, radius: float) -> bool:
+	for other_village: Village in villages:
+		for node: Node3D in other_village.units:
+			var unit := node as Villager
+			if unit != null and unit._damage > 0.0 and unit.global_position.distance_to(from) < radius:
+				return true
+	return false
+
+
 ## Nächster feste Block der Treppe; legt bei Bedarf eine neue Treppe an. null, wenn keine Treppe möglich ist.
 func _next_quarry_block() -> Variant:
-	for i: int in (QUARRY_MAX_STEPS + 1) * 2:
-		if _quarry_step == 0 or _quarry_step > QUARRY_MAX_STEPS:
+	for i: int in (_stair_steps + 1) * 2:
+		if _quarry_step == 0 or _quarry_step > _stair_steps:
 			if not _start_quarry():
 				return null
 		for cell: Vector3i in quarry_step_blocks(_quarry_origin, _quarry_direction, _quarry_step):
@@ -429,7 +618,7 @@ func _start_quarry() -> bool:
 
 
 func _quarry_blocked(origin: Vector3i, direction: Vector3i) -> bool:
-	var area: AABB = quarry_area(origin, direction)
+	var area: AABB = quarry_area(origin, direction, _stair_limit())
 	for building: Node3D in village.all_buildings():
 		var other := building as Building
 		if area.intersects(BuildMode.edit_area(other.origin, other.size)):
@@ -459,7 +648,7 @@ func _start_walk(state: State) -> void:
 ## Wohin der Weg führen soll: Kasten (ein Punkt ist ein Kasten ohne Größe) und wie nah er heran muss.
 func _path_target() -> Array:
 	match _state:
-		State.RETURN:
+		State.RETURN, State.FLEE:
 			var dropoff: Building = _nearest_dropoff()
 			if dropoff != null:
 				return [dropoff.get_aabb(), 1.0]
@@ -624,10 +813,12 @@ func _walk(delta: float) -> void:
 func _give_up() -> void:
 	if _state == State.MOVE:
 		_state = State.IDLE  # kommt nicht hin: bleibt stehen, wo er ist
-	elif _state == State.FOLLOW or _state == State.BUILD or _state == State.ATTACK:
+	elif _state == State.FOLLOW or _state == State.BUILD or _state == State.ATTACK or _state == State.FLEE:
 		_start_walk(_state)  # Befehl nicht vergessen: weiter versuchen
 	elif _state == State.WALK:
-		if _method == "trees":
+		if _target_is_deposit:
+			_ignored[_target] = true  # an dieses Vorkommen kommt er nicht heran
+		elif _method == "trees":
 			_ignored[_tree_base_of(_target)] = true  # diesen Baum nicht mehr versuchen
 		else:
 			_quarry_fails += 1  # vielleicht stand nur kurz jemand im Weg: erst nach mehreren Versuchen aufgeben
@@ -686,7 +877,7 @@ func _mine(delta: float) -> void:
 		return
 	_world.remove(_mine_cell)
 	var drop: Dictionary = BlockInteraction.get_drop(_world.blocks.get(block_name, {}))
-	if not drop.is_empty() and picks_up(_resume, carried_total(), _carry_limit()):
+	if not drop.is_empty() and _wants(drop["item"]) and picks_up(_resume, carried_total(), _carry_limit()):
 		carried[drop["item"]] = int(carried.get(drop["item"], 0)) + int(drop["amount"])
 	_after_mining()
 
@@ -707,6 +898,13 @@ func _mine_locked(block_name: String) -> bool:
 		_world.remove(_mine_cell)
 		_after_mining()
 	return true
+
+
+## Freie Dorfbewohner heben nur auf, was das Dorf haben will (Wunsch-Vorrat oder aktueller Bedarf): Erde über einem
+## Vorkommen würde sonst ihre Tragkraft füllen. Mit Befehl sammeln sie wie bisher alles.
+func _wants(item_id: String) -> bool:
+	return not _is_free() or (village.planner.config.get("wanted_stock", {}) as Dictionary).has(item_id) \
+		or village.planner.needs.has(item_id)
 
 
 ## Hebt er ein abgebautes Hindernis auf? Bei der Arbeit und auf dem Rückweg immer (lieber etwas mehr tragen,
@@ -747,6 +945,19 @@ func _after_mining() -> void:
 		_target = above
 		_begin_mining(above, State.WALK)
 		return
+	# Ader: liegt neben dem abgebauten Block mehr vom gesuchten Rohstoff, dort weiter
+	if _is_free() and _wanted_item in (village.planner.config.get("follow_veins_of", []) as Array):
+		var vein: Variant = WorkPlanner.vein_neighbor(_target, WorkPlanner.blocks_dropping(_wanted_item, _world.blocks),
+			_world.block_at, _deposit_blocked)
+		if vein != null:
+			_target = vein
+			_target_is_deposit = true
+			if _can_reach(vein):
+				_begin_mining(vein, State.WALK)
+			else:
+				_goal = Vector3(vein) + Vector3(0.5, 1.0, 0.5)
+				_start_walk(State.WALK)
+			return
 	_state = State.FIND
 
 

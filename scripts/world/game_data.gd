@@ -13,6 +13,7 @@ const AGES_PATH: String = "res://data/ages.json"
 const MILESTONES_PATH: String = "res://data/milestones.json"
 const ENCHANTMENTS_PATH: String = "res://data/enchantments.json"
 const AI_PATH: String = "res://data/ai.json"
+const WORK_PATH: String = "res://data/work.json"
 
 
 static func load_json(path: String) -> Dictionary:

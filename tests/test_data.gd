@@ -59,7 +59,7 @@ func test_map_camera_values() -> void:
 func test_input_actions_exist() -> void:
 	# Jede Eingabe läuft über eine Input-Action (CLAUDE.md); fehlt eine, reagiert die Taste stumm nicht.
 	for action: String in ["map_view", "map_rotate_left", "map_rotate_right", "map_zoom_in", "map_zoom_out",
-			"map_select", "map_command", "follow", "research", "interact", "magic"]:
+			"map_select", "map_command", "follow", "research", "interact", "magic", "attack_target", "release_units"]:
 		assert_bool(InputMap.has_action(action)).override_failure_message("Input-Action '%s' fehlt" % action).is_true()
 
 
@@ -311,3 +311,25 @@ func test_ai_data() -> void:
 	assert_str(String(ai.get("name", ""))).is_not_empty()
 	assert_float(float(ai.get("distance", 0.0))).is_greater(float(settings["village_view_distance"]))  # nicht im eigenen Dorf
 	assert_int(int(settings["village_view_distance"])).is_between(32, int(settings["view_distance"]))
+
+
+## Regeln der freien Dorfbewohner: Alles Genannte muss es geben und von einem Dorfbewohner abbaubar sein.
+func test_work_data() -> void:
+	var work: Dictionary = GameData.load_json(GameData.WORK_PATH)
+	var gatherable: Dictionary = {}
+	for unit: Dictionary in GameData.load_json(GameData.UNITS_PATH).values():
+		gatherable.merge(WorkPlanner.gatherable(unit.get("jobs", {}), _blocks, null))
+	assert_dict(work.get("wanted_stock", {})).is_not_empty()
+	for item_id: String in (work["wanted_stock"] as Dictionary).keys() + work.get("follow_veins_of", []) + work.get("dig_stairs_for", []):
+		assert_bool(gatherable.has(item_id)).override_failure_message("work.json: '%s' kann kein Dorfbewohner holen" % item_id).is_true()
+	for item_id: String in work["wanted_stock"]:
+		assert_int(int(work["wanted_stock"][item_id])).is_greater(0)
+		var reachable: bool = gatherable[item_id] == "wood" or item_id in work.get("follow_veins_of", []) or item_id in work.get("dig_stairs_for", [])
+		assert_bool(reachable).override_failure_message("work.json: für '%s' steht nicht da, wie man es findet" % item_id).is_true()
+	for item_id: String in work.get("dig_stairs_for", []):  # die Treppe muss bis zum Rohstoff reichen dürfen
+		for block_id: String in WorkPlanner.blocks_dropping(item_id, _blocks):
+			var deepest: int = int(_blocks[block_id].get("ore", {}).get("min_depth", 0))
+			assert_int(WorldGenerator.DIRT_DEPTH + deepest + 1).override_failure_message("'%s' liegt tiefer als max_stair_steps" % block_id) \
+				.is_less_equal(int(work.get("max_stair_steps", 0)))
+	for key: String in ["search_radius", "search_depth", "builders_per_site", "flee_radius", "calm_seconds"]:
+		assert_float(float(work.get(key, 0.0))).override_failure_message("work.json: '%s' fehlt" % key).is_greater(0.0)

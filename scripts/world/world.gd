@@ -85,6 +85,7 @@ func _new_village(settings: Dictionary, items: Dictionary) -> Village:
 	var village := Village.new(int(settings.get("unit_limit", 200)))
 	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items,
 		GameData.load_json(GameData.MILESTONES_PATH))
+	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
 	_villages.append(village)
 	return village
 
@@ -102,6 +103,8 @@ func _add_anchor(at: Vector3) -> void:
 func _process(delta: float) -> void:
 	for village: Village in _villages:
 		village.research.add_points(village.research_per_second() * delta)
+		if village.main_building != null:  # die Gegend ums Hauptlager erkunden, ein paar Spalten pro Bild
+			village.planner.scan(_world_access, Vector3i(village.main_building.get_aabb().get_center().floor()))
 		for building: Node3D in village.buildings:
 			(building as Building).tick_recipe(delta, village, _player.inventory if village == _village else null)
 			var trained: String = (building as Building).tick_training(delta, _units_data)

@@ -65,6 +65,8 @@ func set_active(enabled: bool, id: String = DEFAULT_ID) -> void:
 		return
 	active = enabled
 	_ghost.visible = enabled
+	if not enabled and _village.planner != null:
+		_village.planner.needs = {}
 	_problem = "Zeig auf den Boden"  # erst nach der ersten Prüfung in _process darf gebaut werden
 	_shown_hint = ""
 	if not enabled:
@@ -151,6 +153,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _find_problem(data: Dictionary, size: Vector3i) -> String:
 	var lacking: Dictionary = _village.missing(data.get("cost", {}), _inventory)
+	if _village.planner != null:
+		_village.planner.needs = lacking  # was fehlt, holen die freien Dorfbewohner zuerst
 	if not lacking.is_empty():
 		return "Es fehlen: " + cost_text(lacking, _items)
 	if edit_area(_origin, size).intersects(_player.get_body_aabb()):
@@ -204,7 +208,7 @@ func _place() -> void:
 		var text: String = "Baustelle gesetzt – linke Maustaste darauf halten zum Bauen"
 		if _map_view.active:
 			text = "Baustelle gesetzt – Tab drücken, dann linke Maustaste darauf halten zum Bauen" if _village.units.is_empty() \
-				else "Baustelle gesetzt – Dorfbewohner auswählen, Rechtsklick auf die Baustelle"
+				else "Baustelle gesetzt – freie Dorfbewohner bauen sie von selbst"
 		hint.emit(text, 4.0)
 
 
