@@ -51,6 +51,10 @@ func _ready() -> void:
 	_sun.shadow_enabled = bool(effects.get("shadows", true))
 	_environment.ssao_enabled = bool(effects.get("ssao", false))
 	_environment.glow_enabled = bool(effects.get("glow", false))
+	_environment.fog_enabled = bool(effects.get("fog", true))
+	var fog: Vector2 = fog_range(view_distance)
+	_environment.fog_depth_begin = fog.x
+	_environment.fog_depth_end = fog.y
 
 	_village_view_distance = int(settings.get("village_view_distance", 96))
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
@@ -94,6 +98,11 @@ func _exit_tree() -> void:
 	for village: Village in _villages:
 		village.enemies.clear()  # sonst halten sich die Völker gegenseitig fest und werden nie freigegeben
 		village.leader = null
+
+
+## Dunst: beginnt bei 55 % der Sichtweite und ist kurz vor ihrem Ende dicht – so sieht man den Rand der Welt nicht.
+static func fog_range(view_distance: int) -> Vector2:
+	return Vector2(view_distance * 0.55, view_distance * 0.95)
 
 
 func _new_village(settings: Dictionary, items: Dictionary) -> Village:

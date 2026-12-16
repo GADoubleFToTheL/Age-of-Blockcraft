@@ -189,3 +189,12 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 - Stil vorher abstimmen (Auswahl mit Beispielbildern).
 - Grafik-Einstellungen bleiben in `data/settings.json`.
 - Bis dahin bleiben neue Fenster (Etappe 7 und 8) bewusst schlicht.
+
+**Stand Etappe 9 (umgesetzt):** Stil „freie Asset-Pakete“ – alles von Kenney (CC0), Quellen in `CREDITS.md`.
+- Blöcke: Bilder in `assets/blocks/`, Zuordnung als `"texture"` in `data/blocks.json`.
+- Einheiten und Spielfigur: Modelle in `assets/units/`, Zuordnung als `"model"` in `data/units.json` / `data/player.json`.
+- Gebäude: aus Einzelteilen in `assets/buildings/` zusammengesetzt, Liste als `"model"` in `data/buildings.json`.
+- Gegenstände: Bilder als `"icon"` in `data/items.json`. Fenster: ein gemeinsames Aussehen in `assets/ui/theme.tres`.
+- Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"` in `data/settings.json`.
+- Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).
+- Offen (Vorschläge): Waffen/Werkzeug in der Hand, Bilder für Rüstung/Beutel/Mana, Sounds, eigene Schrift.

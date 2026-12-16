@@ -237,3 +237,12 @@ func test_ores_replace_stone_in_their_depth() -> void:
 	assert_int(found["tin_ore"]).is_less(found["copper_ore"])
 	for ore: String in found:
 		assert_int(found[ore]).override_failure_message("%s kommt nie vor" % ore).is_greater(0)
+
+
+func test_fog_hides_the_edge_of_the_loaded_world() -> void:
+	var fog: Vector2 = preload("res://scripts/world/world.gd").fog_range(128)
+	assert_float(fog.x).is_greater(128 * 0.4)  # in der Nähe klare Sicht
+	assert_float(fog.y).is_less(128.0)  # dicht, bevor das geladene Gelände endet
+	assert_float(fog.x).is_less(fog.y)
+	var settings: Dictionary = GameData.load_json(GameData.SETTINGS_PATH)
+	assert_bool(settings["effects"].has("fog")).is_true()
