@@ -15,7 +15,7 @@ class EmptyWorld extends WorldAccess:
 	func _init(terrain: VoxelTerrain) -> void:
 		super(terrain, null, {}, null)
 
-	func is_loaded(_pos: Vector3i, _radius: int = 2) -> bool:
+	func has_collision(_pos: Vector3i) -> bool:
 		return true
 
 	func block_at(_pos: Vector3i) -> String:
@@ -132,3 +132,27 @@ func test_nearest_target() -> void:
 	assert_object(Combat.nearest(targets, Vector3.ZERO, 12.0)).is_same(far)  # Besiegte zählen nicht
 	assert_float(Combat.distance_to_box(Vector3(3, 1, 0), AABB(Vector3.ZERO, Vector3(1, 2, 1)))).is_equal(2.0)
 	assert_float(Combat.distance_to_box(Vector3(0.5, 1, 0.5), AABB(Vector3.ZERO, Vector3(1, 2, 1)))).is_equal(0.0)
+
+
+## Findet die Wegsuche nichts, zählt die Zeit des Feststeckens weiter (sonst gäbe er nie auf: er plant jede Sekunde neu).
+func test_empty_path_does_not_reset_stuck_time() -> void:
+	var world := EmptyWorld.new(auto_free(VoxelTerrain.new()))  # kein Boden: kein Weg
+	var soldier: Villager = _unit(Village.new(5), "club", Vector3.ZERO, world)
+	soldier.order_move(Vector3(10, 0, 0))
+	soldier._stuck_time = 2.0
+	soldier._plan_path()
+	assert_array(soldier._path).is_empty()
+	assert_float(soldier._stuck_time).is_equal(2.0)
+
+
+## Wer schon am Ziel steht, ist für nachrückende Angreifer ein Hindernis; Laufende, das Ziel und man selbst nicht.
+func test_standing_units_block_the_path_of_attackers() -> void:
+	var village := Village.new(9)
+	var me: Villager = _unit(village, "club", Vector3(0.5, 0, 0.5))
+	var standing: Villager = _unit(village, "club", Vector3(2.5, 3, 0.5))
+	var walking: Villager = _unit(village, "club", Vector3(3.5, 0, 0.5))
+	walking.velocity = Vector3(4, 0, 0)
+	var foe: Villager = _unit(village, "gatherer", Vector3(4.5, 0, 0.5))
+	_unit(village, "club", Vector3(30.5, 0, 0.5))  # zu weit weg
+	var columns: Dictionary = Villager.standing_columns(village.units, me, foe, me.global_position, 6.0)
+	assert_dict(columns).is_equal({Vector2i(2, 0): Vector2i(3, 5)})

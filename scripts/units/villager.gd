@@ -30,6 +30,7 @@ const REPLAN_SECONDS: float = 1.0  ## so oft plant er höchstens neu (Ziel beweg
 const REPLAN_GOAL_MOVED: float = 1.5  ## ab so viel Zielbewegung lohnt ein neuer Weg
 const WAYPOINT_RADIUS: float = 0.25  ## so nah an der Zellenmitte gilt ein Wegpunkt als erreicht
 const SCAN_SECONDS: float = 0.5  ## so oft hält ein Soldat nach Feinden Ausschau
+const CROWD_RADIUS: float = 6.0  ## so weit um sich weicht ein Angreifer stehenden Einheiten aus
 
 var job: String = ""
 var carried: Dictionary = {}  ## Gegenstand -> Anzahl
@@ -283,9 +284,9 @@ static func find_tree(generator: WorldGenerator, center: Vector3, radius: int, i
 
 
 func _physics_process(delta: float) -> void:
-	if _world == null or not _world.is_loaded(Vector3i(global_position.floor())):
+	if _world == null or not _world.has_collision(Vector3i(global_position.floor())):
 		velocity = Vector3.ZERO
-		return  # Gelände nicht geladen: stehen bleiben statt durchzufallen
+		return  # Gelände (oder seine Kollision) noch nicht geladen: stehen bleiben statt durchzufallen
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	velocity.x = 0.0
@@ -452,13 +453,31 @@ func _path_target() -> Array:
 func _plan_path() -> void:
 	var target: Array = _path_target()
 	var start := Vector3i((global_position + Vector3(0.0, 0.1, 0.0)).floor())
-	_path = Pathfinder.find_path(start, target[0], target[1], _world.is_solid, Building.blocked_columns(village.all_buildings()))
+	var blocked: Dictionary = Building.blocked_columns(village.all_buildings())
+	if _state == State.ATTACK:
+		blocked.merge(standing_columns(village.all_units(), self, _foe, global_position, CROWD_RADIUS))
+	_path = Pathfinder.find_path(start, target[0], target[1], _world.is_solid, blocked)
 	_path_complete = Pathfinder.is_arrived(start if _path.is_empty() else _path[-1], target[0], target[1])
 	_path_goal = _goal
 	_path_planned = true
 	_replan_left = REPLAN_SECONDS
-	_stuck_time = 0.0
-	_best_distance = INF
+	if not _path.is_empty():  # ein leerer Weg ist kein Neuanfang: sonst gäbe er nie auf (jede Sekunde wird neu geplant)
+		_stuck_time = 0.0
+		_best_distance = INF
+
+
+## Spalten, in denen nahe Einheiten stehen bleiben (z. B. schon am Ziel kämpfen), im Format von Building.blocked_columns.
+## Angreifer planen um sie herum und verteilen sich so rund ums Ziel, statt hinter dem Vordermann zu hängen.
+static func standing_columns(units: Array[Node3D], me: Node3D, foe: Node3D, center: Vector3, radius: float) -> Dictionary:
+	var columns: Dictionary = {}
+	for node: Node3D in units:
+		var other := node as Villager
+		if other == null or other == me or other == foe or other.global_position.distance_to(center) > radius \
+				or Vector2(other.velocity.x, other.velocity.z).length() > 0.1:
+			continue
+		var cell := Vector3i((other.global_position + Vector3(0.0, 0.1, 0.0)).floor())
+		columns[Vector2i(cell.x, cell.z)] = Vector2i(cell.y, cell.y + 2)
+	return columns
 
 
 ## Nächster Wegpunkt (Zelle) oder null; erreichte Wegpunkte werden abgehakt.

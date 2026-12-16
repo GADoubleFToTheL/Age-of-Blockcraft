@@ -6,10 +6,12 @@ var generator: WorldGenerator
 var blocks: Dictionary
 
 var _tool: VoxelTool
+var _terrain: VoxelTerrain
 var _library: VoxelBlockyLibrary
 
 
 func _init(terrain: VoxelTerrain, library: VoxelBlockyLibrary, block_data: Dictionary, world_generator: WorldGenerator) -> void:
+	_terrain = terrain
 	_tool = terrain.get_voxel_tool()
 	_tool.channel = VoxelBuffer.CHANNEL_TYPE
 	_library = library
@@ -50,6 +52,12 @@ func is_area_loaded(area: AABB) -> bool:
 ## true, wenn das Gelände rund um diese Stelle geladen ist (sonst nicht bewegen, nicht abbauen).
 func is_loaded(pos: Vector3i, radius: int = 2) -> bool:
 	return is_area_loaded(AABB(Vector3(pos - Vector3i.ONE * radius), Vector3.ONE * (radius * 2 + 1)))
+
+
+## Trägt der Boden hier schon? Geladene Daten allein reichen nicht: die Kollision entsteht erst etwas später
+## und reicht einen Block-Abschnitt weniger weit. Ohne diese Prüfung fallen Einheiten dort durch den Boden.
+func has_collision(pos: Vector3i) -> bool:
+	return _terrain.is_area_meshed(AABB(Vector3(pos) - Vector3(1, 2, 1), Vector3(3, 4, 3)))
 
 
 ## Boden = fester Block, der keine Pflanze ist ("plant" in blocks.json, z. B. Stamm und Laub).
