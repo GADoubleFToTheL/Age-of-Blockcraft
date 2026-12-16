@@ -36,3 +36,14 @@ func test_indices_in_rect() -> void:
 	var visible: Array[bool] = [true, true, false]  # der dritte steht hinter der Kamera
 	assert_array(MapView.indices_in_rect(points, visible, Rect2(0, 0, 20, 20))).is_equal([0])
 	assert_array(MapView.indices_in_rect(points, visible, Rect2(100, 100, 5, 5))).is_empty()
+
+
+func test_map_camera_sees_without_fog() -> void:
+	var misty := Environment.new()
+	misty.fog_enabled = true
+	misty.ambient_light_energy = 0.55
+	var clear: Environment = MapView.clear_view(misty)
+	assert_bool(clear.fog_enabled).is_false()
+	assert_float(clear.ambient_light_energy).is_equal_approx(0.55, 0.001)  # sonst dieselbe Stimmung
+	assert_bool(misty.fog_enabled).is_true()  # die Figur-Ansicht behält ihren Dunst
+	assert_object(MapView.clear_view(null)).is_null()

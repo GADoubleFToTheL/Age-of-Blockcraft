@@ -24,6 +24,7 @@ var train_queue: Array[String] = []  ## Einheiten (id aus units.json), die noch 
 
 var _material: StandardMaterial3D
 var _model: Node3D  ## Teile aus "model"; null = einfarbiger Kasten
+var _top: float  ## sichtbare Höhe über dem Boden
 var _train_time: float = 0.0  ## Sekunden Ausbildung der vordersten Einheit
 var _recipe_time: float = 0.0  ## Sekunden seit Beginn des laufenden Durchgangs
 var _health_bar: MeshInstance3D
@@ -42,7 +43,8 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	_material.albedo_color = Color.html(String(building_data.get("color", "#ffffff"))) * (Color.WHITE if village == null else village.tint)
 	box.material = _material
 	($Mesh as MeshInstance3D).mesh = box
-	_model = build_model(building_data.get("model", []))
+	var parts: Variant = building_data.get("model")
+	_model = build_model(parts if parts is Array else [])
 	if _model != null:
 		($Mesh as MeshInstance3D).visible = false
 		_model.position.y = -size.y / 2.0  # die Teile stehen auf dem Boden, der Kasten hängt um seine Mitte
@@ -56,7 +58,8 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	max_health = float(building_data.get("health", 100.0))
 	health = max_health
 	_health_bar = Combat.make_health_bar(size.x)
-	_health_bar.position.y = (size.y if _model == null else maxf(size.y, Models.bounds_of(_model).end.y)) - size.y / 2.0 + 0.5
+	_top = size.y if _model == null else maxf(size.y, Models.bounds_of(_model).end.y)
+	_health_bar.position.y = _top - size.y / 2.0 + 0.5
 	add_child(_health_bar)
 
 
@@ -187,7 +190,7 @@ static func pick(candidates: Array[Node3D], from: Vector3, direction: Vector3, m
 		var building := node as Building
 		if building == null:
 			continue
-		var hit: Variant = building.get_aabb().intersects_ray(from, direction)
+		var hit: Variant = building.get_aim_aabb().intersects_ray(from, direction)
 		if hit != null and from.distance_to(hit) <= best_distance:
 			best_distance = from.distance_to(hit)
 			best = building
@@ -195,6 +198,11 @@ static func pick(candidates: Array[Node3D], from: Vector3, direction: Vector3, m
 
 func get_aabb() -> AABB:
 	return AABB(Vector3(origin), Vector3(size))
+
+
+## Kasten zum Zielen: so hoch wie das, was man sieht (ein Modell kann höher sein als "size").
+func get_aim_aabb() -> AABB:
+	return AABB(Vector3(origin), Vector3(size.x, _top, size.z))
 
 
 ## Spalten (x, z), in denen ein Gebäude steht -> Vector2i(unterste Höhe, oberste Höhe + 1). Für die Wegsuche.
@@ -231,8 +239,8 @@ static func build_model(parts: Array) -> Node3D:
 	if parts.is_empty():
 		return null
 	var model := Node3D.new()
-	for part: Dictionary in parts:
-		var path := PART_DIR + String(part.get("part", "")) + ".glb"
+	for part: Variant in parts:
+		var path := PART_DIR + (String(part.get("part", "")) if part is Dictionary else "") + ".glb"
 		if not ResourceLoader.exists(path):
 			model.free()
 			return null

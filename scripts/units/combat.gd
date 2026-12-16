@@ -61,7 +61,8 @@ static func has_sight(world: WorldAccess, from: Vector3, to: Vector3) -> bool:
 
 ## Entfernung, in der der Strahl das Ziel trifft; INF, wenn er vorbeigeht.
 static func ray_distance(target: Node3D, from: Vector3, direction: Vector3) -> float:
-	var hit: Variant = box_of(target).intersects_ray(from, direction)
+	var box: AABB = (target as Building).get_aim_aabb() if target is Building else box_of(target)
+	var hit: Variant = box.intersects_ray(from, direction)
 	return INF if hit == null else from.distance_to(hit)
 
 

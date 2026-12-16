@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## Aussehen: "texture" in blocks.json nennt Bilder aus assets/blocks/ (ohne .png) –
 ## entweder ein Name für alle Seiten oder {"top": .., "side": .., "bottom": ..}.
-## Ohne "texture" bleibt der Block einfarbig ("color").
+## Ohne "texture" – oder wenn ein genanntes Bild fehlt – bleibt der Block einfarbig ("color").
 
 const AIR_ID: int = 0
 const TILE_DIR: String = "res://assets/blocks/"
@@ -17,9 +17,18 @@ const TILE_PIXELS: int = 128
 static func faces_of(block: Dictionary) -> Array[String]:
 	var texture: Variant = block.get("texture", "")
 	if texture is Dictionary:
-		var side := String(texture.get("side", ""))
-		return [String(texture.get("top", side)), side, String(texture.get("bottom", side))]
-	return [String(texture), String(texture), String(texture)]
+		var side := _name(texture.get("side"))
+		return [_name(texture.get("top", side)), side, _name(texture.get("bottom", side))]
+	return [_name(texture), _name(texture), _name(texture)]
+
+
+## Gibt es alle drei Bilder des Blocks? Sonst zeigt er seine Farbe statt eines weißen Würfels.
+static func is_textured(block: Dictionary) -> bool:
+	return faces_of(block).all(func(tile_name: String) -> bool: return ResourceLoader.exists(TILE_DIR + tile_name + ".png"))
+
+
+static func _name(value: Variant) -> String:
+	return value if value is String else ""  # null oder eine Zahl in den Daten = kein Bild
 
 
 ## Alle Bilder des Texturblatts. Platz 0 ist ein weißes Feld für einfarbige Blöcke.
@@ -43,16 +52,18 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
 	material.albedo_texture = _atlas(names, columns)
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	# "Anisotropic": schräg gesehene Flächen (ferne Wiesen) bleiben scharf, statt zu einem Mischton aller Bilder zu verlaufen.
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS_ANISOTROPIC
 
 	var air := VoxelBlockyModelEmpty.new()
 	air.resource_name = "air"
 	var models: Array[VoxelBlockyModel] = [air]
 	for block_id: String in blocks:
 		var faces := faces_of(blocks[block_id])
+		var textured := is_textured(blocks[block_id])
 		var cube := VoxelBlockyModelCube.new()
 		cube.resource_name = block_id
-		cube.color = Color.WHITE if faces[1] != "" else Color(blocks[block_id].get("color", "#ff00ff"))
+		cube.color = Color.WHITE if textured else Color(blocks[block_id].get("color", "#ff00ff"))
 		cube.atlas_size_in_tiles = Vector2i(columns, columns)
 		for side: int in VoxelBlockyModel.SIDE_COUNT:
 			var face := 1
@@ -60,7 +71,7 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 				face = 0
 			elif side == VoxelBlockyModel.SIDE_NEGATIVE_Y:
 				face = 2
-			var index := names.find(faces[face])
+			var index := names.find(faces[face]) if textured else 0  # Feld 0 ist weiß
 			cube.set_tile(side, Vector2i(index % columns, index / columns))
 		cube.set_material_override(0, material)
 		models.append(cube)

@@ -53,6 +53,7 @@ func set_active(on: bool) -> void:
 		rotation = Vector3(0.0, _player.rotation.y, 0.0)
 		_distance = clampf(_zoom_start, _zoom_min, _zoom_max)
 		_place_camera()
+		_camera.environment = clear_view(_camera.get_world_3d().environment)
 		_camera.make_current()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
@@ -243,6 +244,15 @@ func _drop_invalid() -> void:
 	for i: int in range(selected.size() - 1, -1, -1):
 		if not is_instance_valid(selected[i]):
 			selected.remove_at(i)
+
+
+## Dieselbe Stimmung ohne Dunst: Die Kartenkamera steht so weit weg, dass sonst die halbe Karte im Dunst läge.
+static func clear_view(environment: Environment) -> Environment:
+	if environment == null:
+		return null
+	var clear := environment.duplicate() as Environment
+	clear.fog_enabled = false
+	return clear
 
 
 func _place_camera() -> void:

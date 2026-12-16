@@ -252,9 +252,31 @@ func test_model_parts_are_placed_as_the_data_says() -> void:
 func test_no_model_or_missing_part_keeps_the_box() -> void:
 	assert_object(Building.build_model([])).is_null()
 	assert_object(Building.build_model([{"part": "survival/tent-canvas"}, {"part": "gibt/es-nicht"}])).is_null()
+	assert_object(Building.build_model(["survival/tent-canvas"])).is_null()  # Tippfehler: Text statt {...}
+	var typo: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	typo.setup("x", {"size": [2, 2, 2], "model": "survival/tent-canvas"}, Vector3i.ZERO)  # Text statt Liste
+	assert_bool((typo.get_node("Mesh") as MeshInstance3D).visible).is_true()
+	assert_float(typo.max_health).is_equal(100.0)  # setup lief bis zum Ende
 	var plain: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 	plain.setup("x", {"size": [2, 2, 2], "color": "#ff0000"}, Vector3i.ZERO)
 	assert_bool((plain.get_node("Mesh") as MeshInstance3D).visible).is_true()
+
+
+func test_aiming_at_the_visible_top_of_a_model_hits_the_building() -> void:
+	# Ein Tisch: für das Spiel 1 Block hoch, zu sehen ist er höher.
+	var table: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	table.setup("t", {"size": [2, 1, 2], "model": [{"part": "survival/workbench", "scale": 5.6}]}, Vector3i(0, 10, 0))
+	var top: float = table.get_aim_aabb().end.y
+	assert_float(top).is_greater(11.3)
+	assert_that(table.get_aabb().end.y).is_equal(11.0)  # Kollision und Bauplatz bleiben beim Kasten
+	var from := Vector3(1.0, top - 0.1, -5.0)  # waagrecht knapp unter der sichtbaren Oberkante
+	var targets: Array[Node3D] = [table]
+	assert_object(Building.pick(targets, from, Vector3(0, 0, 1), 10.0)).is_same(table)
+	assert_object(Combat.pick(targets, from, Vector3(0, 0, 1), 10.0)).is_same(table)
+	assert_object(Building.pick(targets, Vector3(1.0, top + 0.2, -5.0), Vector3(0, 0, 1), 10.0)).is_null()
+	var plain: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	plain.setup("p", {"size": [2, 1, 2]}, Vector3i(0, 10, 0))
+	assert_that(plain.get_aim_aabb()).is_equal(plain.get_aabb())
 
 
 func test_building_with_model_hides_the_box_and_stands_on_the_ground() -> void:

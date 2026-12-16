@@ -11,9 +11,27 @@ func test_library_matches_blocks_json() -> void:
 	for block_id: String in blocks:
 		assert_int(library.get_model_index_from_resource_name(block_id)).is_equal(expected_id)
 		var model: VoxelBlockyModel = library.models[expected_id]
-		var textured: bool = blocks[block_id].has("texture")
+		var textured: bool = BlockLibrary.is_textured(blocks[block_id])
 		assert_that(model.color).is_equal(Color.WHITE if textured else Color(blocks[block_id]["color"]))
 		expected_id += 1
+
+
+func test_block_without_picture_keeps_its_colour() -> void:
+	var blocks: Dictionary = {
+		"plain": {"color": "#ff0000"},
+		"typo": {"color": "#00ff00", "texture": "gibt_es_nicht"},  # Bild fehlt: nicht weiß, sondern die Farbe
+		"half": {"color": "#0000ff", "texture": {"top": "gibt_es_nicht", "side": "stone"}},
+		"none": {"color": "#ffff00", "texture": null},
+		"stone": {"color": "#888888", "texture": "stone"},
+	}
+	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
+	for id: String in ["plain", "typo", "half", "none"]:
+		var cube := library.models[library.get_model_index_from_resource_name(id)] as VoxelBlockyModelCube
+		assert_that(cube.color).override_failure_message("%s hat nicht seine Farbe" % id).is_equal(Color(blocks[id]["color"]))
+		assert_that(cube.get_tile(VoxelBlockyModel.SIDE_POSITIVE_Y)).is_equal(Vector2i.ZERO)  # das weiße Feld
+	var stone := library.models[library.get_model_index_from_resource_name("stone")] as VoxelBlockyModelCube
+	assert_that(stone.color).is_equal(Color.WHITE)
+	assert_that(stone.get_tile(VoxelBlockyModel.SIDE_POSITIVE_Y)).is_not_equal(Vector2i.ZERO)
 
 
 func test_block_faces_come_from_the_data() -> void:
@@ -21,6 +39,8 @@ func test_block_faces_come_from_the_data() -> void:
 	assert_array(BlockLibrary.faces_of({"texture": {"top": "a", "side": "b", "bottom": "c"}})).is_equal(["a", "b", "c"])
 	assert_array(BlockLibrary.faces_of({"texture": {"side": "b"}})).is_equal(["b", "b", "b"])
 	assert_array(BlockLibrary.faces_of({"color": "#ff0000"})).is_equal(["", "", ""])
+	assert_array(BlockLibrary.faces_of({"texture": null})).is_equal(["", "", ""])
+	assert_array(BlockLibrary.faces_of({"texture": 5})).is_equal(["", "", ""])
 
 
 func test_texture_sheet_has_one_field_per_picture() -> void:
