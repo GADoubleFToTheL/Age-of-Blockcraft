@@ -52,8 +52,10 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	var material := StandardMaterial3D.new()
 	material.vertex_color_use_as_albedo = true
 	material.albedo_texture = _atlas(names, columns)
-	# "Anisotropic": schräg gesehene Flächen (ferne Wiesen) bleiben scharf, statt zu einem Mischton aller Bilder zu verlaufen.
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS_ANISOTROPIC
+	# shortcut: ganz flach gesehene ferne Flächen (ab etwa 45 Blöcken) verlaufen leicht zu einem Mischton, weil die kleinsten
+	# Verkleinerungen des Blatts mehrere Bilder mischen. Der anisotrope Filter hilft nicht: er zieht helle Linien an jede Blockkante.
+	# Wenn es stört: eigener Shader, der die Verkleinerung auf ein Bild je Feld begrenzt.
+	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
 
 	var air := VoxelBlockyModelEmpty.new()
 	air.resource_name = "air"

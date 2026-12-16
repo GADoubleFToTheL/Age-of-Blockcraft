@@ -18,11 +18,12 @@ var _buildings: Dictionary
 var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 
 @onready var _mining_bar: ProgressBar = $MiningBar
-@onready var _hint: Label = $Hint
-@onready var _hotbar: HBoxContainer = $Hotbar
+@onready var _hint: Label = $Bottom/Hint
+@onready var _hotbar: HBoxContainer = $Bottom/Hotbar
+@onready var _build_bar: HFlowContainer = $Bottom/BuildBar  ## bricht um, wenn die Knöpfe nicht in eine Zeile passen
 @onready var _village_label: Label = $Village
 @onready var _enemy_label: Label = $Enemy
-@onready var _health_bar: ProgressBar = $HealthBar
+@onready var _health_bar: ProgressBar = $Bottom/HealthBar
 @onready var inventory_window: InventoryWindow = $InventoryWindow
 @onready var research_tree: ResearchTree = $ResearchTree
 @onready var crafting_window: CraftingWindow = $CraftingWindow
@@ -104,7 +105,7 @@ static func build_button_text(data: Dictionary, items: Dictionary) -> String:
 func set_map_mode(on: bool) -> void:
 	$Crosshair.visible = not on
 	_hotbar.visible = not on
-	$BuildBar.visible = on
+	_build_bar.visible = on
 	show_interact_hint("")
 	set_mining_progress(0.0)
 	show_hint("Kartenansicht – W A S D: verschieben, Mausrad: zoomen, Q/E: drehen, Tab: zurück" if on else "", 4.0)
@@ -145,14 +146,14 @@ func _rebuild_build_bar() -> void:
 	if ids == _shown_buildings:
 		return
 	_shown_buildings = ids
-	for child: Node in $BuildBar.get_children():
+	for child: Node in _build_bar.get_children():
 		child.queue_free()
 	for building_id: String in ids:
 		var button := Button.new()
 		button.text = build_button_text(_buildings[building_id], _items)
 		button.focus_mode = Control.FOCUS_NONE  # sonst schluckt der Knopf Tab und Leertaste
 		button.pressed.connect(func() -> void: building_chosen.emit(building_id))
-		$BuildBar.add_child(button)
+		_build_bar.add_child(button)
 
 
 ## Vorrat als Text, z. B. „Dorf: Holz 12 · Stein 5“.

@@ -5,9 +5,9 @@
 [ext_resource type="Texture2D" path="res://assets/ui/panel_brown_dark.png" id="3_lvrds"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_im0sm"]
-content_margin_left = 14.0
+content_margin_left = 8.0
 content_margin_top = 6.0
-content_margin_right = 14.0
+content_margin_right = 8.0
 content_margin_bottom = 6.0
 texture = ExtResource("1_fenpc")
 texture_margin_left = 8.0
@@ -19,9 +19,9 @@ modulate_color = Color(0.75, 0.75, 0.75, 1)
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_7h6bm"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_86uey"]
-content_margin_left = 14.0
+content_margin_left = 8.0
 content_margin_top = 6.0
-content_margin_right = 14.0
+content_margin_right = 8.0
 content_margin_bottom = 6.0
 texture = ExtResource("2_omlnh")
 texture_margin_left = 8.0
@@ -31,9 +31,9 @@ texture_margin_bottom = 8.0
 modulate_color = Color(1, 0.93, 0.72, 1)
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_5jbdf"]
-content_margin_left = 14.0
+content_margin_left = 8.0
 content_margin_top = 6.0
-content_margin_right = 14.0
+content_margin_right = 8.0
 content_margin_bottom = 6.0
 texture = ExtResource("2_omlnh")
 texture_margin_left = 8.0
@@ -42,9 +42,9 @@ texture_margin_right = 8.0
 texture_margin_bottom = 8.0
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_unkgg"]
-content_margin_left = 14.0
+content_margin_left = 8.0
 content_margin_top = 6.0
-content_margin_right = 14.0
+content_margin_right = 8.0
 content_margin_bottom = 6.0
 texture = ExtResource("2_omlnh")
 texture_margin_left = 8.0

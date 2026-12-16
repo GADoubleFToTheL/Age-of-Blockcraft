@@ -98,6 +98,40 @@ func test_all_windows_share_one_look() -> void:
 	for child: Node in hud.get_children():
 		if child is Control:
 			assert_object((child as Control).theme).override_failure_message("%s ohne Aussehen" % child.name).is_same(look)
+	# Die Fenster bauen sich erst mit Dorf und Inventar auf – keines darf wieder einen eigenen Rahmen mitbringen.
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var village := Village.new(10)
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	hud.setup(Inventory.new(items, 9, 27), items, GameData.load_json(GameData.BUILDINGS_PATH), GameData.load_json(GameData.ENCHANTMENTS_PATH))
+	hud.show_village(village)
+	var panels: Array[Node] = hud.find_children("*", "PanelContainer", true, false)
+	assert_int(panels.size()).is_greater_equal(7)  # Inventar, Forschung, Magie, Schmiede, Schrein, Runentisch, Kaserne, Spielende
+	for panel: Node in panels:
+		# Die Felder haben bewusst ihren eigenen kleinen Rahmen; Rollflächen bringen ein Hilfsteil von Godot mit.
+		if not panel is ItemSlot and not panel.get_parent() is ScrollContainer:
+			assert_bool((panel as Control).has_theme_stylebox_override("panel")).override_failure_message(
+				"%s hat wieder einen eigenen Rahmen" % panel.get_path()).is_false()
 	var later := Control.new()  # z. B. das Spielende-Fenster: kommt erst später dazu
 	hud.add_child(later)
 	assert_object(later.theme).is_same(look)
+
+
+func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
+	var window: SubViewport = auto_free(SubViewport.new())  # so groß wie das Spielfenster beim Start
+	window.size = Vector2i(1152, 648)
+	add_child(window)
+	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	window.add_child(hud)
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	hud.setup(Inventory.new(items, 9, 27), items, buildings)  # ohne Dorf: alle Gebäude
+	hud.set_map_mode(true)
+	await await_idle_frame()
+	await await_idle_frame()
+	var screen: Rect2 = hud.get_viewport().get_visible_rect()
+	var bar := hud.get_node("Bottom/BuildBar") as Control
+	assert_int(bar.get_child_count()).is_equal(buildings.size())
+	assert_float(bar.size.x).is_less_equal(screen.size.x)
+	for button: Control in bar.get_children():
+		assert_bool(screen.encloses(button.get_global_rect())).override_failure_message(
+			"Knopf %s liegt außerhalb des Fensters: %s" % [(button as Button).text, button.get_global_rect()]).is_true()

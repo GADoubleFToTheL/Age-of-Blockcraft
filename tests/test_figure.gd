@@ -42,3 +42,20 @@ func test_every_model_in_the_data_exists() -> void:
 		if model != "":
 			assert_bool(ResourceLoader.exists(Figure.MODEL_DIR + model + ".glb")).override_failure_message(
 				"Modell '%s' von '%s' fehlt in assets/units/" % [model, id]).is_true()
+
+
+func test_figure_stands_straight_again_after_walking() -> void:
+	# Jede Bewegung muss alle Körperteile führen, sonst bleiben z. B. die Beine im Schritt stehen.
+	var figure: Figure = auto_free(Figure.create("character-a", 1.7, Color.WHITE))
+	add_child(figure)
+	figure._animations.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	var leg := figure.find_child("leg-left", true, false) as Node3D
+	var straight: Quaternion = leg.quaternion
+	figure.play("walk")
+	for frame: int in 3:
+		figure._animations.advance(0.05)
+	assert_float(rad_to_deg(leg.quaternion.angle_to(straight))).is_greater(20.0)  # mitten im Schritt
+	figure.play("idle")
+	for frame: int in 8:
+		figure._animations.advance(0.05)
+	assert_float(rad_to_deg(leg.quaternion.angle_to(straight))).is_less(1.0)

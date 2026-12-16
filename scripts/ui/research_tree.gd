@@ -5,7 +5,7 @@ extends Control
 ## Die Anordnung kommt automatisch aus data/techs.json (siehe layout).
 ## Mit magic = true ist es das Magie-Fenster (Taste M): nur Magie-Forschungen, kein Aufstieg, oben Mana und Kristall.
 
-const NODE_SIZE := Vector2(220, 58)
+const NODE_SIZE := Vector2(236, 58)
 const GAP := Vector2(46, 16)
 const HEADER_HEIGHT: float = 26.0
 const COLOR_DONE := Color(0.45, 0.85, 0.45)
