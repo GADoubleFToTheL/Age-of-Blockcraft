@@ -15,6 +15,10 @@ var _village_view_distance: int
 var _world_access: WorldAccess
 var _units_data: Dictionary
 var _units_root: Node3D
+var _ai: AiVillage
+var _had_storehouse: bool = false  ## der Spieler hatte schon ein fertiges Lager (vorher kann er nicht verlieren)
+var _enemy_main_destroyed: bool = false
+var _ended: bool = false  ## Sieg oder Niederlage wurde schon gemeldet
 
 
 func _ready() -> void:
@@ -70,13 +74,14 @@ func _ready() -> void:
 		_world_access, settings.get("map_camera", {}), float(view_distance - 32),
 		GameData.load_json(GameData.ENCHANTMENTS_PATH))
 	_player.get_node("BuildMode").building_placed.connect(_on_building_placed)
-	var ai := AiVillage.new()
-	ai.name = "AiVillage"
-	add_child(ai)
-	ai.configure(enemy, ai_config, GameData.load_json(GameData.BUILDINGS_PATH), _units_data, items)
-	ai.setup(_world_access, buildings_root, _player.global_position)
-	ai.building_placed.connect(_on_building_placed)
-	_add_anchor(ai.center)
+	_ai = AiVillage.new()
+	_ai.name = "AiVillage"
+	add_child(_ai)
+	_ai.configure(enemy, ai_config, GameData.load_json(GameData.BUILDINGS_PATH), _units_data, items)
+	_ai.setup(_world_access, buildings_root, _player.global_position)
+	_ai.building_placed.connect(_on_building_placed)
+	_add_anchor(_ai.center)
+	_village.changed.connect(_check_end)  # ein zerstörtes Gebäude meldet das Dorf als Änderung
 
 
 func _exit_tree() -> void:
@@ -131,8 +136,26 @@ func _on_building_finished(building: Building) -> void:
 	if village.main_building == null and building.is_dropoff():
 		village.main_building = building
 		if village == _village:
+			_had_storehouse = true
 			_add_anchor(building.get_aabb().get_center())  # das Gegner-Dorf hat seinen Anker schon seit dem Start
+		else:  # Hauptlager des Gegners: fällt es, ist das Spiel gewonnen (auch wenn er noch andere Lager hat)
+			building.destroyed.connect(func() -> void:
+				_enemy_main_destroyed = true
+				_check_end())
 	_spawn_units(building)
+
+
+## Sieg oder Niederlage (EndWindow.outcome) einmal melden. Danach kann man weiterspielen; das besiegte Volk plant nicht mehr.
+func _check_end() -> void:
+	if _ended:
+		return
+	var result: String = EndWindow.outcome(_enemy_main_destroyed, _had_storehouse, _village.main_building != null)
+	if result.is_empty():
+		return
+	_ended = true
+	if result == "won":
+		_ai.set_process(false)
+	_player.show_end(result)
 
 
 ## Dorfbewohner aus "spawns" neben das Gebäude stellen (solange im Dorf Platz ist).

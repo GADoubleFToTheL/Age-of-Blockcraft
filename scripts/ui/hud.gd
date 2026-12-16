@@ -29,6 +29,7 @@ var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 @onready var convert_window: ConvertWindow = $ConvertWindow
 @onready var enchant_window: EnchantWindow = $EnchantWindow
 @onready var train_window: TrainWindow = $TrainWindow
+var end_window: EndWindow  ## Spielende; baut sich selbst auf
 @onready var _interact_hint: Label = $InteractHint
 
 
@@ -108,6 +109,8 @@ func show_village(village: Village) -> void:
 	convert_window.setup(village, _inventory, _items)
 	enchant_window.setup(village, _inventory, _items, _enchantments)
 	train_window.setup(village, _inventory, _items, GameData.load_json(GameData.UNITS_PATH))
+	end_window = EndWindow.new()
+	add_child(end_window)
 	_refresh_village()
 	_rebuild_build_bar()
 

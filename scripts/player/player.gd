@@ -259,6 +259,12 @@ func _set_window(window: Control, close_action: String = "") -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+## Spielende anzeigen: "won" oder "lost" (EndWindow.outcome). Esc schließt das Fenster wieder.
+func show_end(result: String) -> void:
+	_hud.end_window.show_result(result)
+	_set_window(_hud.end_window, "release_mouse")
+
+
 ## E auf ein fertiges Gebäude: öffnet das Fenster nach "opens" in buildings.json.
 func _use_building(building: Building) -> void:
 	match String(building.data.get("opens", "")):
