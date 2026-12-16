@@ -1,0 +1,116 @@
+class_name Forest
+extends Node
+## Gefällte Bäume wachsen nach (data/world.json): nach einer Pause der Stamm Block für Block, zuletzt die Krone.
+## Nur Bäume der Welt (WorldGenerator.tree_in_cell), nicht nahe an Gebäuden, nicht in Einheiten hinein.
+
+const RETRY_SECONDS: float = 10.0  ## neuer Versuch, wenn etwas im Weg steht oder das Gelände gerade nicht geladen ist
+
+var _world: WorldAccess
+var _village: Village  ## irgendein Dorf: es kennt über enemies auch alle anderen
+var _regrow: float = 240.0
+var _grow: float = 20.0
+var _clearance: float = 6.0
+var _left: Dictionary = {}  ## Fußpunkt (Vector3i) -> Sekunden bis zum nächsten Schritt
+
+
+func setup(world: WorldAccess, village: Village, config: Dictionary) -> void:
+	_world = world
+	_village = village
+	_regrow = float(config.get("regrow_seconds", _regrow))
+	_grow = float(config.get("grow_seconds", _grow))
+	_clearance = float(config.get("village_clearance", _clearance))
+	world.removed.connect(_on_removed)
+
+
+## Fußpunkt des Welt-Baums, zu dessen Stamm dieser Block gehört; null, wenn hier kein Stamm vorgesehen ist.
+static func trunk_base(generator: WorldGenerator, pos: Vector3i) -> Variant:
+	var tree: Dictionary = generator.tree_in_cell(floori(pos.x / float(WorldGenerator.TREE_CELL)), floori(pos.z / float(WorldGenerator.TREE_CELL)))
+	if tree.is_empty():
+		return null
+	var base: Vector3i = tree["base"]
+	return base if pos.x == base.x and pos.z == base.z and pos.y >= base.y and pos.y < base.y + int(tree["height"]) else null
+
+
+## Was als Nächstes wächst: {"log": Zelle} = unterster fehlender Stammblock, {"crown": true} = Stamm steht,
+## {} = aufgeben (kein Boden mehr darunter, oder an der Stelle wurde etwas anderes gebaut). block_at(pos) -> Name.
+static func next_step(tree: Dictionary, block_at: Callable) -> Dictionary:
+	var base: Vector3i = tree["base"]
+	if String(block_at.call(base + Vector3i.DOWN)).is_empty():
+		return {}
+	for y: int in int(tree["height"]):
+		var block: String = block_at.call(base + Vector3i(0, y, 0))
+		if block.is_empty() or block == "leaves":
+			return {"log": base + Vector3i(0, y, 0)}
+		if block != "log":
+			return {}
+	return {"crown": true}
+
+
+## Steht ein Gebäude näher als clearance am Stamm (waagrecht gemessen)? So bleibt das Dorf frei.
+static func too_close(base: Vector3i, boxes: Array[AABB], clearance: float) -> bool:
+	var trunk := Vector2(base.x + 0.5, base.z + 0.5)
+	for box: AABB in boxes:
+		var nearest := Vector2(clampf(trunk.x, box.position.x, box.end.x), clampf(trunk.y, box.position.z, box.end.z))
+		if nearest.distance_to(trunk) < clearance:
+			return true
+	return false
+
+
+func _on_removed(pos: Vector3i, block_name: String) -> void:
+	if block_name != "log":
+		return
+	var base: Variant = trunk_base(_world.generator, pos)
+	if base != null:
+		_left[base] = _regrow  # jeder gefällte Block startet die Pause neu
+		_world.growing_trees.erase(base)  # was noch steht, dürfen die Sammler holen
+
+
+func _process(delta: float) -> void:
+	for base: Vector3i in _left.keys():
+		_left[base] -= delta
+		if _left[base] <= 0.0:
+			_step(base)
+
+
+func _step(base: Vector3i) -> void:
+	var tree: Dictionary = _world.generator.tree_in_cell(floori(base.x / float(WorldGenerator.TREE_CELL)), floori(base.z / float(WorldGenerator.TREE_CELL)))
+	var height: int = int(tree["height"])
+	var reach: int = WorldGenerator.LEAF_RADIUS
+	_left[base] = RETRY_SECONDS
+	if not _world.is_area_loaded(AABB(Vector3(base) - Vector3(reach, 1, reach), Vector3(2 * reach + 1, height + 3, 2 * reach + 1))):
+		return
+	var step: Dictionary = next_step(tree, _world.block_at)
+	if step.is_empty():
+		_done(base)
+		return
+	var boxes: Array[AABB] = []
+	for building: Node3D in _village.all_buildings():
+		boxes.append((building as Building).get_aabb())
+	# Platz, der jetzt fest wird: ein Stammblock oder die ganze Krone.
+	var space: AABB = AABB(Vector3(step["log"]), Vector3.ONE) if step.has("log") \
+		else AABB(Vector3(base) + Vector3(-reach, height - 3, -reach), Vector3(2 * reach + 1, 4, 2 * reach + 1))
+	if too_close(base, boxes, _clearance) or _someone_in(space):
+		return
+	if step.has("log"):
+		_world.set_block(step["log"], "log")
+		_world.growing_trees[base] = true  # bis er fertig ist, lassen ihn die Sammler stehen
+		_left[base] = _grow
+		return
+	for offset: Vector3i in WorldGenerator.crown_offsets(height):
+		if _world.block_at(base + offset).is_empty():
+			_world.set_block(base + offset, "leaves")
+	_done(base)
+
+
+func _someone_in(space: AABB) -> bool:
+	var villages: Array[Village] = [_village]
+	villages.append_array(_village.enemies)
+	for body: Node3D in Combat.targets_of(villages, false):
+		if is_instance_valid(body) and space.intersects(Combat.box_of(body)):
+			return true
+	return false
+
+
+func _done(base: Vector3i) -> void:
+	_left.erase(base)
+	_world.growing_trees.erase(base)

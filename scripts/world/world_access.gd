@@ -2,8 +2,11 @@ class_name WorldAccess
 extends RefCounted
 ## Gemeinsamer Zugriff auf die Blockwelt für Dorfbewohner: Block lesen, abbauen, prüfen ob geladen.
 
+signal removed(pos: Vector3i, block_name: String)  ## ein Block wurde abgebaut (für den Wald: Bäume wachsen nach)
+
 var generator: WorldGenerator
 var blocks: Dictionary
+var growing_trees: Dictionary = {}  ## Fußpunkte nachwachsender Bäume (pflegt Forest); Sammler lassen sie stehen
 
 var _tool: VoxelTool
 var _terrain: VoxelTerrain
@@ -35,7 +38,9 @@ func raycast(from: Vector3, direction: Vector3, max_distance: float) -> VoxelRay
 
 
 func remove(pos: Vector3i) -> void:
+	var block_name: String = block_at(pos)
 	_tool.set_voxel(pos, BlockLibrary.AIR_ID)
+	removed.emit(pos, block_name)
 
 
 ## Setzt einen Block aus blocks.json; unbekannter Name = nichts.

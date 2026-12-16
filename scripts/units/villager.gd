@@ -500,7 +500,7 @@ func _find_target() -> Variant:
 	if _method == "trees":
 		var home: Vector3 = _work_center if _has_work_center else _home_position()
 		target = find_tree(_world.generator, home, TREE_SEARCH_RADIUS,
-			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log", _ignored)
+			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log", _ignored.merged(_world.growing_trees))
 		if target != null:
 			_goal = Vector3(target.x + 0.5, _tree_base_of(target).y, target.z + 0.5)  # er steht am Fuß, auch wenn unten schon gefällt ist
 		else:

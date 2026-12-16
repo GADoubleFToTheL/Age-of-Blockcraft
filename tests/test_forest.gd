@@ -1,0 +1,181 @@
+extends GdUnitTestSuite
+## Nachwachsende Bäume: Stamm erkennen, Reihenfolge des Wachsens, Abstand zum Dorf, Pause und Hindernisse.
+
+const CONFIG: Dictionary = {"regrow_seconds": 100.0, "grow_seconds": 10.0, "village_clearance": 6.0}
+
+
+## Blockwelt aus einem Wörterbuch; abgebaut und gesetzt wird wie im Spiel (mit Meldung an den Wald).
+class TreeWorld extends WorldAccess:
+	var cells: Dictionary = {}
+
+	func _init(terrain: VoxelTerrain) -> void:
+		super(terrain, null, {}, WorldGenerator.new())
+
+	func block_at(pos: Vector3i) -> String:
+		return cells.get(pos, "")
+
+	func remove(pos: Vector3i) -> void:
+		var block_name: String = block_at(pos)
+		cells.erase(pos)
+		removed.emit(pos, block_name)
+
+	func set_block(pos: Vector3i, block_name: String) -> void:
+		cells[pos] = block_name
+
+	func is_area_loaded(_area: AABB) -> bool:
+		return true
+
+
+func _first_tree(g: WorldGenerator) -> Dictionary:
+	for cell: int in 100:
+		var tree: Dictionary = g.tree_in_cell(cell, 0)
+		if not tree.is_empty():
+			return tree
+	return {}
+
+
+## Wald mit einem gewachsenen Baum (Boden, Stamm, Krone) in einer Test-Welt.
+func _forest(village: Village) -> Array:
+	var world := TreeWorld.new(auto_free(VoxelTerrain.new()))
+	var tree: Dictionary = _first_tree(world.generator)
+	var base: Vector3i = tree["base"]
+	world.cells[base + Vector3i.DOWN] = "grass"
+	for y: int in int(tree["height"]):
+		world.cells[base + Vector3i(0, y, 0)] = "log"
+	var forest: Forest = auto_free(Forest.new())
+	forest.setup(world, village, CONFIG)
+	return [forest, world, tree]
+
+
+func _logs(world: TreeWorld, tree: Dictionary) -> int:
+	var count: int = 0
+	for y: int in int(tree["height"]):
+		count += int(world.block_at(tree["base"] + Vector3i(0, y, 0)) == "log")
+	return count
+
+
+func test_trunk_base_knows_the_trees_of_the_world() -> void:
+	var g := WorldGenerator.new()
+	var tree: Dictionary = _first_tree(g)
+	var base: Vector3i = tree["base"]
+	var height: int = tree["height"]
+	assert_that(Forest.trunk_base(g, base)).is_equal(base)
+	assert_that(Forest.trunk_base(g, base + Vector3i(0, height - 1, 0))).is_equal(base)
+	assert_that(Forest.trunk_base(g, base + Vector3i(0, height, 0))).is_null()  # über dem Stamm
+	assert_that(Forest.trunk_base(g, base + Vector3i.DOWN)).is_null()
+	assert_that(Forest.trunk_base(g, base + Vector3i(1, 0, 0))).is_null()  # daneben: ein selbst gesetzter Stamm zählt nicht
+
+
+func test_next_step_grows_from_the_bottom_then_the_crown() -> void:
+	var tree: Dictionary = {"base": Vector3i(4, 1, 4), "height": 3}
+	var blocks: Dictionary = {Vector3i(4, 0, 4): "grass"}
+	var block_at: Callable = func(pos: Vector3i) -> String: return blocks.get(pos, "")
+	assert_dict(Forest.next_step(tree, block_at)).is_equal({"log": Vector3i(4, 1, 4)})
+	blocks[Vector3i(4, 1, 4)] = "log"
+	blocks[Vector3i(4, 3, 4)] = "log"  # oben steht noch ein Rest: die Lücke darunter kommt zuerst
+	blocks[Vector3i(4, 2, 4)] = "leaves"  # altes Laub im Weg wird Stamm
+	assert_dict(Forest.next_step(tree, block_at)).is_equal({"log": Vector3i(4, 2, 4)})
+	blocks[Vector3i(4, 2, 4)] = "log"
+	assert_dict(Forest.next_step(tree, block_at)).is_equal({"crown": true})
+	blocks[Vector3i(4, 2, 4)] = "stone"
+	assert_dict(Forest.next_step(tree, block_at)).is_empty()  # dort wurde gebaut: aufgeben
+	blocks[Vector3i(4, 2, 4)] = "log"
+	blocks.erase(Vector3i(4, 0, 4))
+	assert_dict(Forest.next_step(tree, block_at)).is_empty()  # kein Boden mehr darunter
+
+
+func test_too_close_keeps_the_village_free() -> void:
+	var house: Array[AABB] = [AABB(Vector3(10, 0, 10), Vector3(3, 2, 3))]
+	assert_bool(Forest.too_close(Vector3i(5, 0, 11), house, 6.0)).is_true()  # 4,5 Blöcke vor der Wand
+	assert_bool(Forest.too_close(Vector3i(2, 0, 11), house, 6.0)).is_false()  # 7,5 Blöcke
+	assert_bool(Forest.too_close(Vector3i(5, 0, 5), house, 6.0)).is_false()  # schräg: 4,5 und 4,5 = 6,4
+	assert_bool(Forest.too_close(Vector3i(11, 9, 11), house, 6.0)).is_true()  # die Höhe zählt nicht
+	assert_bool(Forest.too_close(Vector3i(5, 0, 11), [], 6.0)).is_false()
+
+
+func test_felled_tree_grows_back_block_by_block() -> void:
+	var parts: Array = _forest(Village.new(5))
+	var forest: Forest = parts[0]
+	var world: TreeWorld = parts[1]
+	var tree: Dictionary = parts[2]
+	var base: Vector3i = tree["base"]
+	var height: int = tree["height"]
+	world.remove(base + Vector3i(1, 0, 0))  # kein Stamm dieses Baums: nichts vorgemerkt
+	assert_dict(forest._left).is_empty()
+	for y: int in height:
+		world.remove(base + Vector3i(0, y, 0))
+		forest._process(60.0)  # jeder gefällte Block startet die Pause (100 s) neu
+	assert_int(_logs(world, tree)).is_equal(0)
+	assert_bool(world.growing_trees.has(base)).is_false()  # in der Pause dürften Sammler einen Rest noch holen
+	forest._process(41.0)
+	assert_int(_logs(world, tree)).is_equal(1)  # Pause um: der erste Block steht
+	assert_str(world.block_at(base)).is_equal("log")
+	assert_bool(world.growing_trees.has(base)).is_true()  # ab jetzt lassen ihn die Sammler stehen
+	forest._process(9.0)
+	assert_int(_logs(world, tree)).is_equal(1)
+	forest._process(1.0)
+	assert_int(_logs(world, tree)).is_equal(2)  # alle 10 s ein Block
+	for i: int in height - 2:
+		forest._process(10.0)
+	assert_int(_logs(world, tree)).is_equal(height)
+	assert_str(world.block_at(base + Vector3i(0, height, 0))).is_empty()  # die Krone kommt erst im nächsten Schritt
+	forest._process(10.0)
+	for offset: Vector3i in WorldGenerator.crown_offsets(height):
+		if offset.x != 0 or offset.z != 0 or offset.y >= height:
+			assert_str(world.block_at(base + offset)).is_equal("leaves")
+	assert_dict(forest._left).is_empty()  # fertig: wieder ein ganz normaler Baum
+	assert_bool(world.growing_trees.has(base)).is_false()
+
+
+func test_cutting_a_growing_tree_starts_the_pause_again() -> void:
+	var parts: Array = _forest(Village.new(5))
+	var forest: Forest = parts[0]
+	var world: TreeWorld = parts[1]
+	var base: Vector3i = parts[2]["base"]
+	for y: int in int(parts[2]["height"]):
+		world.remove(base + Vector3i(0, y, 0))
+	forest._process(100.0)
+	assert_str(world.block_at(base)).is_equal("log")
+	world.remove(base)  # die Figur fällt den Schössling
+	assert_bool(world.growing_trees.has(base)).is_false()
+	forest._process(99.0)
+	assert_str(world.block_at(base)).is_empty()
+	forest._process(1.0)
+	assert_str(world.block_at(base)).is_equal("log")
+
+
+func test_nothing_grows_near_buildings_or_into_someone() -> void:
+	var village := Village.new(5)
+	var parts: Array = _forest(village)
+	var forest: Forest = parts[0]
+	var world: TreeWorld = parts[1]
+	var base: Vector3i = parts[2]["base"]
+	world.remove(base)
+	var house := Building.new()
+	house.origin = base + Vector3i(4, 0, 0)
+	house.size = Vector3i(3, 2, 3)
+	village.buildings.append(house)
+	forest._process(100.0)
+	assert_str(world.block_at(base)).is_empty()  # 3,5 Blöcke neben einem Gebäude: das Dorf bleibt frei
+	village.buildings.clear()
+	house.free()
+	var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	add_child(unit)
+	unit.global_position = Vector3(base) + Vector3(0.5, 0.0, 0.5)
+	village.units.append(unit)
+	forest._process(Forest.RETRY_SECONDS)
+	assert_str(world.block_at(base)).is_empty()  # jemand steht auf dem Stumpf: warten
+	unit.global_position += Vector3(3.0, 0.0, 0.0)
+	forest._process(Forest.RETRY_SECONDS)
+	assert_str(world.block_at(base)).is_equal("log")  # Platz frei: jetzt wächst er
+	village.units.clear()
+
+
+func test_gatherers_leave_growing_trees_alone() -> void:
+	var g := WorldGenerator.new()
+	var tree: Dictionary = _first_tree(g)
+	var base: Vector3i = tree["base"]
+	var is_log: Callable = func(pos: Vector3i) -> bool: return pos.x == base.x and pos.z == base.z
+	var center := Vector3(base) + Vector3(0.5, 0.0, 0.5)
+	assert_that(Villager.find_tree(g, center, 4, is_log, {})).is_equal(base)
+	assert_that(Villager.find_tree(g, center, 4, is_log, {}.merged({base: true}))).is_null()  # so übergibt es der Sammler

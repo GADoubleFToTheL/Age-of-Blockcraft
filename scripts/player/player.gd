@@ -66,6 +66,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_interaction.attack_damage = float(player_data.get("damage", 2.0))
 	_interaction.attack_cooldown = float(player_data.get("attack_cooldown", 0.6))
 	_interaction.attack_reach = float(player_data.get("attack_reach", 3.0))
+	_interaction.world = world
 	_interaction.setup(terrain, library, blocks, items, inventory, float(player_data.get("mining_speed", 1.0)), village)
 	_hud.setup(inventory, items, buildings, enchantments)
 	_hud.building_chosen.connect(func(id: String) -> void: _build_mode.set_active(true, id))

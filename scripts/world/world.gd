@@ -76,6 +76,10 @@ func _ready() -> void:
 		_world_access, settings.get("map_camera", {}), float(view_distance - 32),
 		GameData.load_json(GameData.ENCHANTMENTS_PATH))
 	_player.get_node("BuildMode").building_placed.connect(_on_building_placed)
+	var forest := Forest.new()
+	forest.name = "Forest"
+	add_child(forest)
+	forest.setup(_world_access, _village, trees)
 	_ai = AiVillage.new()
 	_ai.name = "AiVillage"
 	add_child(_ai)

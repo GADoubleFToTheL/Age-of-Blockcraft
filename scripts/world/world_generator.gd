@@ -137,14 +137,22 @@ func _add_trees(buffer: VoxelBuffer, origin: Vector3i) -> void:
 			var height: int = tree["height"]
 			for y: int in height:
 				_set_if_inside(buffer, base + Vector3i(0, y, 0), log_id, false)
-			var top: int = height - 1
-			for dy: int in range(-2, 2):
-				var radius: int = LEAF_RADIUS if dy < 0 else 1
-				for dz: int in range(-radius, radius + 1):
-					for dx: int in range(-radius, radius + 1):
-						if absi(dx) == radius and absi(dz) == radius and radius > 1:
-							continue  # Ecken weglassen, damit die Krone rund wirkt
-						_set_if_inside(buffer, base + Vector3i(dx, top + dy, dz), leaves_id, true)
+			for offset: Vector3i in crown_offsets(height):
+				_set_if_inside(buffer, base + offset, leaves_id, true)
+
+
+## Laub-Zellen einer Krone, gemessen vom Fußpunkt des Stamms (auch für nachwachsende Bäume, siehe Forest).
+static func crown_offsets(height: int) -> Array[Vector3i]:
+	var result: Array[Vector3i] = []
+	var top: int = height - 1
+	for dy: int in range(-2, 2):
+		var radius: int = LEAF_RADIUS if dy < 0 else 1
+		for dz: int in range(-radius, radius + 1):
+			for dx: int in range(-radius, radius + 1):
+				if absi(dx) == radius and absi(dz) == radius and radius > 1:
+					continue  # Ecken weglassen, damit die Krone rund wirkt
+				result.append(Vector3i(dx, top + dy, dz))
+	return result
 
 
 func _set_if_inside(buffer: VoxelBuffer, pos: Vector3i, block: int, only_air: bool) -> void:

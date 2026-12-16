@@ -17,6 +17,7 @@ var attack_cooldown: float = 0.6  ## Sekunden zwischen zwei Schlägen
 var attack_reach: float = 3.0  ## so nah muss der Feind sein
 var usable_building: Building  ## fertiges Gebäude mit Fenster ("opens" in buildings.json) im Fadenkreuz, sonst null
 
+var world: WorldAccess  ## setzt die Figur: abgebaut wird darüber, damit der Wald es mitbekommt
 var _terrain_tool: VoxelTool
 var _library: VoxelBlockyLibrary
 var _blocks: Dictionary
@@ -162,7 +163,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	var duration: float = mining_time(float(block.get("hardness", 0.0)), _stat("mining_speed", _mining_speed))
 	_set_progress(1.0 if duration <= 0.0 else _mining_progress + delta / duration)
 	if _mining_progress >= 1.0:
-		_terrain_tool.set_voxel(position, BlockLibrary.AIR_ID)
+		world.remove(position)
 		if not drop.is_empty():
 			_inventory.add(drop["item"], drop["amount"])
 			if _village != null and _village.research != null:
