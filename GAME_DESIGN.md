@@ -142,6 +142,20 @@ später mit einer eigenen Datei verstärken oder abschwächen.
 
 KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mit Technik- oder Magie-Schwerpunkt.
 
+**Stand Version 0.1 (Etappe 8):**
+- Ein Gegner-Volk („Rotes Volk“, `data/ai.json`) mit denselben Regeln wie der Spieler: Eigene Dorfbewohner sammeln und bauen,
+  es forscht, steigt auf und bildet Soldaten aus. Es arbeitet eine feste Liste ab (`plan`) – feste Regeln, nichts Gelerntes.
+- Erster Angriff frühestens nach 20 Minuten, danach wird jeder Angriff größer (`attack`).
+- Soldaten aus der Kaserne: Keulenkämpfer (Steinzeit), Speerträger (Bronzezeit), Schwertkämpfer und Bogenschütze (Eisenzeit).
+- Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind.
+
+**Bewusste Abweichungen vom ursprünglichen Konzept:**
+- Die Kaserne gibt es schon in der Steinzeit (sonst gäbe es den Keulenkämpfer nie).
+- Soldaten kosten Holz, Bronze und Eisen. Nahrung gibt es noch nicht.
+- Die KI nutzt keine Magie.
+- Die KI bekommt 12 Holz pro Minute geschenkt (`help_per_minute`): Rund um ein Dorf stehen nur etwa 140 Baumstämme,
+  und Bäume wachsen nicht nach. Erze findet sie nur mit Glück beim Graben, die Eisenzeit erreicht sie deshalb spät.
+
 ## 8. Umfang – ehrlich
 
 Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
