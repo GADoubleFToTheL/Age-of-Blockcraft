@@ -67,6 +67,10 @@ var _wait_left: float = 0.0
 var _stuck_time: float = 0.0
 var _best_distance: float = INF
 var _ignored: Dictionary = {}  ## Bäume, bei denen er nicht weiterkam
+## Vorkommen (Zelle des Rohstoffs, nicht der Deckschicht), an die er nicht herankam oder über denen Gesperrtes liegt.
+## shortcut: bleibt für diesen Sammler gesperrt, auch wenn das Erz darüber später erlaubt wird; bei Bedarf nach einer Forschung leeren.
+var _bad_deposits: Dictionary = {}
+var _deposit_cell: Vector3i  ## Vorkommen, zu dem _target gehört (_target kann die Deckschicht darüber sein)
 var _quarry_origin: Vector3i  ## erster freier Block über dem Boden am Treppenanfang
 var _quarry_direction: Vector3i
 var _quarry_step: int = 0  ## 0 = noch keine Treppe angelegt
@@ -182,6 +186,7 @@ func release() -> void:
 		return
 	_has_work_center = false
 	_quarry_step = 0  # nicht an der befohlenen Treppe weitergraben
+	_after_flee = State.FIND  # wird er mitten in der Flucht freigegeben, arbeitet er danach wieder
 	if _state != State.FLEE:
 		_state = State.FIND
 
@@ -190,6 +195,7 @@ func release() -> void:
 func _take_order() -> void:
 	_ordered = true
 	_wanted_item = ""
+	_has_work_center = false  # eine alte Arbeitsstelle gilt nicht mehr (order_work setzt die neue danach)
 
 
 ## Hingehen und dort warten.
@@ -450,7 +456,8 @@ func _find_work() -> void:
 	if get_jobs().is_empty():
 		_state = State.IDLE  # Soldat (z. B. nach dem Mitbauen): bereit stehen, sonst hielte er nie wieder Ausschau
 		return
-	if carried_total() >= _carry_limit():
+	var full: bool = carried_total() >= _carry_limit()
+	if full and (not _is_free() or _nearest_dropoff() != null):
 		_start_return()
 		return
 	var target: Variant = null
@@ -461,6 +468,9 @@ func _find_work() -> void:
 			int(village.planner.config.get("builders_per_site", 2)), global_position)
 		if site != null:
 			order_build(site)  # kein Befehl: nach der Baustelle entscheidet er wieder selbst
+			return
+		if full:
+			_start_return()  # voll und kein Lager: warten (eine Lager-Baustelle hätte er oben trotzdem gebaut)
 			return
 		var skipped: Dictionary = {}  # Rohstoffe, von denen er gerade nichts findet
 		if carried_total() == 0 or _wanted_item.is_empty():  # eine angefangene Ladung macht er mit demselben Rohstoff voll
@@ -541,6 +551,7 @@ func _find_deposit() -> Variant:
 	if found == null:
 		return null
 	var cell: Vector3i = found
+	_deposit_cell = cell
 	for i: int in 3:
 		var above: String = _world.block_at(cell + Vector3i.UP)
 		if above.is_empty() or bool(_world.blocks.get(above, {}).get("plant", false)):
@@ -551,7 +562,7 @@ func _find_deposit() -> Variant:
 
 ## Stelle, an der er nicht abbauen soll: daran schon gescheitert, oder unter einem Gebäude.
 func _deposit_blocked(cell: Vector3i) -> bool:
-	if _ignored.has(cell):
+	if _bad_deposits.has(cell):
 		return true
 	for building: Node3D in village.all_buildings():
 		var other := building as Building
@@ -571,6 +582,8 @@ func _builders() -> Dictionary:
 	return result
 
 
+## shortcut: Treppen ab 14 Stufen findet die Wegsuche (300 Zellen) nur vom Treppenanfang aus. Kommt er von der Seite,
+## gibt er sie nach drei Versuchen auf und beginnt eine neue; bei Bedarf zuerst zum Treppenanfang laufen lassen.
 func _stair_limit() -> int:
 	return QUARRY_MAX_STEPS if village == null or village.planner == null \
 		else int(village.planner.config.get("max_stair_steps", QUARRY_MAX_STEPS))
@@ -808,6 +821,7 @@ func _walk(delta: float) -> void:
 		_best_distance = INF
 		_make_room(delta, func(point: Vector3) -> bool: return follow_spot_ok(point, _goal))
 		return
+	_spot = null  # er läuft wirklich weiter: ein altes Ausweichfeld gilt am nächsten Halt nicht mehr
 	# Weg planen: beim Loslaufen, und danach höchstens alle REPLAN_SECONDS, wenn der Weg zu Ende ist oder das Ziel wandert.
 	_replan_left -= delta
 	var outdated: bool = _path.is_empty() or _path_goal.distance_to(_goal) > REPLAN_GOAL_MOVED
@@ -850,7 +864,7 @@ func _give_up() -> void:
 		_start_walk(_state)  # Befehl nicht vergessen: weiter versuchen
 	elif _state == State.WALK:
 		if _target_is_deposit:
-			_ignored[_target] = true  # an dieses Vorkommen kommt er nicht heran
+			_bad_deposits[_deposit_cell] = true  # an dieses Vorkommen kommt er nicht heran
 		elif _method == "trees":
 			_ignored[_tree_base_of(_target)] = true  # diesen Baum nicht mehr versuchen
 		else:
@@ -932,7 +946,9 @@ func _mine_locked(block_name: String) -> bool:
 			or village.research.mine_problem(_world.blocks.get(block_name, {})).is_empty():
 		return false
 	if _resume == State.WALK and _mine_cell == _target:
-		if _method == "trees":
+		if _target_is_deposit:
+			_bad_deposits[_deposit_cell] = true  # Gesperrtes liegt darüber: sonst liefe er endlos wieder hin
+		elif _method == "trees":
 			_ignored[_tree_base_of(_target)] = true
 		else:
 			_quarry_step = 0  # neue Treppe anfangen
@@ -946,8 +962,9 @@ func _mine_locked(block_name: String) -> bool:
 ## Freie Dorfbewohner heben nur auf, was das Dorf haben will (Wunsch-Vorrat oder aktueller Bedarf): Erde über einem
 ## Vorkommen würde sonst ihre Tragkraft füllen. Mit Befehl sammeln sie wie bisher alles.
 func _wants(item_id: String) -> bool:
-	return not _is_free() or (village.planner.config.get("wanted_stock", {}) as Dictionary).has(item_id) \
-		or village.planner.needs.has(item_id)
+	var config: Dictionary = village.planner.config if _is_free() else {}
+	return not _is_free() or (config.get("wanted_stock", {}) as Dictionary).has(item_id) \
+		or item_id in (config.get("also_pick_up", []) as Array) or village.planner.needs.has(item_id)  # z. B. Kristall aus der Treppe
 
 
 ## Hebt er ein abgebautes Hindernis auf? Bei der Arbeit und auf dem Rückweg immer (lieber etwas mehr tragen,
@@ -994,6 +1011,7 @@ func _after_mining() -> void:
 			_world.block_at, _deposit_blocked)
 		if vein != null:
 			_target = vein
+			_deposit_cell = vein
 			_target_is_deposit = true
 			if _can_reach(vein):
 				_begin_mining(vein, State.WALK)

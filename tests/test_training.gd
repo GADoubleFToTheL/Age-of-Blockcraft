@@ -196,3 +196,11 @@ func test_new_order_forgets_the_old_free_spot() -> void:
 	soldier._spot = Vector3(1.5, 0, 0.5)
 	soldier.order_move(Vector3(40, 0, 0))
 	assert_that(soldier._spot).is_null()
+	# auch wer beim Folgen weiterläuft (kein neuer Befehl), vergisst es
+	var leader: Node3D = auto_free(Node3D.new())
+	add_child(leader)
+	leader.global_position = Vector3(30, 0, 0)
+	soldier.order_follow(leader)
+	soldier._spot = Vector3(1.5, 0, 0.5)
+	soldier._physics_process(0.1)
+	assert_that(soldier._spot).is_null()

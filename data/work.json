@@ -8,6 +8,7 @@
 		"tin_ore": 10,
 		"iron_ore": 15
 	},
+	"also_pick_up": ["crystal"],
 	"search_radius": 24,
 	"search_depth": 2,
 	"follow_veins_of": ["clay", "flint", "copper_ore", "tin_ore", "iron_ore"],

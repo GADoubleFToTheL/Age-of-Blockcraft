@@ -232,6 +232,57 @@ func test_free_villager_digs_up_a_known_deposit() -> void:
 	assert_that(unit._find_target()).is_null()
 
 
+func test_free_villager_skips_a_deposit_he_cannot_get() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	world.cells = {Vector3i(5, -1, 0): "tin_ore", Vector3i(5, -2, 0): "clay", Vector3i(-5, -1, 0): "grass", Vector3i(-5, -2, 0): "clay"}
+	var village: Village = _village()
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), {})
+	village.planner.known = {Vector2i(5, 0): [[Vector3i(5, -1, 0), "tin_ore"], [Vector3i(5, -2, 0), "clay"]],
+		Vector2i(-5, 0): [[Vector3i(-5, -1, 0), "grass"], [Vector3i(-5, -2, 0), "clay"]]}
+	var unit: Villager = _unit(village, DIGGER, Vector3(1, 0, 0), world)
+	unit._choose_item({})
+	# Über dem nächsten Lehm liegt Zinnerz, das in der Steinzeit gesperrt ist: einmal versuchen, dann nie wieder
+	unit._target = unit._find_target()
+	assert_that(unit._target).is_equal(Vector3i(5, -1, 0))
+	unit._begin_mining(unit._target, Villager.State.WALK)
+	unit._mine(0.1)
+	assert_str(world.block_at(Vector3i(5, -1, 0))).is_equal("tin_ore")  # das Erz bleibt liegen
+	unit._target = unit._find_target()
+	assert_that(unit._target).is_equal(Vector3i(-5, -1, 0))  # der andere Lehm, zuerst das Gras darüber
+	# Kommt er an den nicht heran, merkt er sich den Lehm (nicht das Gras) und sucht ihn nicht wieder
+	unit._state = Villager.State.WALK
+	unit._give_up()
+	assert_that(unit._find_target()).is_null()
+
+
+func test_orders_and_release_decide_what_happens_after_fleeing() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	var village: Village = _village()
+	_building(village, Vector3i(-2, 0, -1), false)
+	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
+	assert_bool(unit.order_work("stone", Vector3i(8, -1, 0))).is_true()
+	unit.order_move(Vector3(1, 0, 0))  # zurückgeholt: der Befehl "dort warten" gilt, die alte Arbeitsstelle nicht mehr
+	unit.take_damage(1.0)
+	assert_int(unit._state).is_equal(Villager.State.FLEE)
+	assert_int(unit._after_flee).is_equal(Villager.State.IDLE)
+	unit.release()  # mitten in der Flucht freigegeben: danach arbeitet er wieder
+	assert_int(unit._state).is_equal(Villager.State.FLEE)
+	assert_int(unit._after_flee).is_equal(Villager.State.FIND)
+
+
+func test_full_villagers_still_build_when_there_is_no_storehouse() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	var village: Village = _village()
+	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
+	unit.carried = {"clay": 10}
+	unit._find_work()
+	assert_int(unit._state).is_equal(Villager.State.WAIT)  # voll und kein Lager: warten
+	var site: Building = _building(village, Vector3i(4, 0, 0), true)
+	unit._find_work()
+	assert_object(unit.building_site()).is_same(site)  # das neue Lager baut er trotzdem
+	assert_int(unit.carried_total()).is_equal(10)
+
+
 func test_gatherers_flee_to_the_storehouse_until_it_is_calm() -> void:
 	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
 	var village: Village = _village()
@@ -289,6 +340,11 @@ func test_free_villagers_leave_unwanted_blocks_behind() -> void:
 	mine.call(Vector3i(3, 0, 0))
 	assert_dict(unit.carried).is_equal({"clay": 1, "dirt": 1})  # fehlt dem Dorf gerade: mitnehmen
 	village.planner.needs = {}
+	village.planner.config = WORK.merged({"also_pick_up": ["stone"]})  # z. B. Kristall: nie gezielt geholt, aber mitgenommen
+	world.cells[Vector3i(5, 0, 0)] = "stone"
+	mine.call(Vector3i(5, 0, 0))
+	assert_int(int(unit.carried.get("stone", 0))).is_equal(1)
+	unit.carried.erase("stone")
 	unit.order_stop()
 	mine.call(Vector3i(4, 0, 0))
 	assert_dict(unit.carried).is_equal({"clay": 1, "dirt": 2})  # mit Befehl sammelt er wie bisher alles

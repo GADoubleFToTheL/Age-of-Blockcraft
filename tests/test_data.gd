@@ -362,6 +362,8 @@ func test_work_data() -> void:
 	assert_dict(work.get("wanted_stock", {})).is_not_empty()
 	for item_id: String in (work["wanted_stock"] as Dictionary).keys() + work.get("follow_veins_of", []) + work.get("dig_stairs_for", []):
 		assert_bool(gatherable.has(item_id)).override_failure_message("work.json: '%s' kann kein Dorfbewohner holen" % item_id).is_true()
+	for item_id: String in work.get("also_pick_up", []):
+		assert_bool(_items.has(item_id)).override_failure_message("work.json: Gegenstand '%s' gibt es nicht" % item_id).is_true()
 	for item_id: String in work["wanted_stock"]:
 		assert_int(int(work["wanted_stock"][item_id])).is_greater(0)
 		var reachable: bool = gatherable[item_id] == "wood" or item_id in work.get("follow_veins_of", []) or item_id in work.get("dig_stairs_for", [])
