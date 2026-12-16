@@ -11,6 +11,7 @@ kombiniert mit Volksaufbau, Forschung, Zeitaltern und Kämpfen gegen KI-Gegner.
   Einheiten mit Auswahlrechteck markieren, Rechtsklick = Befehl (bewegen, abbauen, angreifen, bauen).
   Gebäude-Platzierung und Forschungsmenü sind hier am bequemsten.
 - **Dorfbewohner** arbeiten nach einem Befehl selbstständig weiter (Baum fällen → zum Lager → nächster Baum).
+  Ohne Befehl entscheiden sie selbst (siehe 2b). Ein Befehl gilt, bis du sie wieder freigibst (Taste `X`).
 - **Soldaten** steuerst du über die Kartenansicht. In der Figur-Ansicht folgen dir ausgewählte Einheiten
   (Taste `F` = „folgt mir", `G` = „greift an, worauf ich ziele").
 
@@ -34,6 +35,13 @@ Erst ab einer spielbaren Version, die Spaß macht. Am PC üblich und fair:
 
 Blöcke abbauen → Rohstoffe → Gebäude → Einheiten → Forschung → nächstes Zeitalter
 → neue Blöcke, Gebäude, Einheiten, Verzauberungen → stärkere Gegner → …
+
+## 2b. Kluge Dorfbewohner (Etappe 8)
+
+Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir genauso wie beim Gegner-Volk:
+- **Aufgabe selbst wählen:** Sie sammeln, was dem Dorf am meisten fehlt (Wunsch-Vorrat in `data/work.json`).
+- **Klüger abbauen:** nächstes offen liegendes Vorkommen suchen, einer Ader folgen, nur wenn nötig eine Treppe graben.
+- **Baustellen selbst bauen** und **bei Gefahr zum Lager fliehen**.
 
 ## 3. Zwei Fortschrittswege
 
@@ -114,6 +122,11 @@ Punkte gibt es durch:
 - **Meilensteine** (`data/milestones.json`): einmalige Punkte, z. B. erstes Lager, erstes Kupfer, Bronzezeit erreicht
 
 Der Baum ordnet sich selbst aus `techs.json` an (Voraussetzungen links, Zeitalter als Spaltengruppen).
+
+**Vorgemerkt – Schusswaffen zum Herstellen (eigene Etappe nach Version 0.1):**
+Pistole, Gewehr, Maschinengewehr und Raketenwerfer für die eigene Figur und passende Einheiten, passend zu den
+Zeitaltern 5–7 (Schießpulver, Industrie, Moderne). Baut auf den Waffen aus der Schmiede und dem Fernkampf aus
+Etappe 8 auf. Neu dafür: Schießen mit der Figur, Munition, Dauerfeuer, Explosionen (Flächenschaden, zerstörte Blöcke).
 
 ## 6b. Spielmodi (vorgemerkt, nach Etappe 8)
 
