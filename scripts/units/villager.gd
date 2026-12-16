@@ -40,6 +40,7 @@ const SAME_SPOT: float = 0.45  ## näher beieinander stehen zwei Einheiten "auf 
 const ROOM_SECONDS: float = 0.5  ## so oft prüft ein Stehender, ob er Platz machen muss
 const ROOM_TRY_SECONDS: float = 2.0  ## so lange versucht er, das freie Feld zu erreichen
 
+var unit_id: String = ""  ## id aus units.json (setzt, wer die Einheit erzeugt)
 var job: String = ""
 var carried: Dictionary = {}  ## Gegenstand -> Anzahl
 var village: Village
@@ -221,6 +222,25 @@ func order_attack(target: Node3D) -> bool:
 
 func is_attacking() -> bool:
 	return _state == State.ATTACK or (_state == State.MINE and _resume == State.ATTACK)
+
+
+## Steht sie bereit (kein Befehl in Arbeit, kein Kampf)?
+func is_idle() -> bool:
+	return _state == State.IDLE
+
+
+## Kämpft diese Einheit (Soldat)? Sammler nicht.
+func can_fight() -> bool:
+	return _damage > 0.0
+
+
+func sight() -> float:
+	return _sight
+
+
+## Wen sie gerade angreift; null, wenn niemanden (oder das Ziel schon besiegt ist).
+func foe() -> Node3D:
+	return _foe if is_attacking() and Combat.is_alive(_foe) else null
 
 
 func _attack(target: Node3D, afterwards: State) -> void:
@@ -812,8 +832,11 @@ func _walk(delta: float) -> void:
 			_give_up()
 			return
 	# Ohne Wegpunkt (Weg zu Ende oder keiner gefunden) geradeaus; graben nur, wenn kein Weg bis ans Ziel führt.
-	if waypoint == null and _handle_obstacle(direction, not _path_complete):
-		return
+	if waypoint == null:
+		if not _path_complete:
+			direction = around_building(global_position, direction, Building.blocked_columns(village.all_buildings()))
+		if _handle_obstacle(direction, not _path_complete):
+			return
 	var speed: float = _stat("unit_speed", _speed)
 	velocity.x = direction.x * speed
 	velocity.z = direction.y * speed
@@ -838,6 +861,16 @@ func _give_up() -> void:
 	else:
 		_state = State.WAIT  # auf dem Rückweg: kurz warten, dann neuer Anlauf zum Lager
 		_wait_left = WAIT_SECONDS
+
+
+## Richtung fürs Notfall-Graben: nie in ein Gebäude hinein (im Fundament käme er unter dem Haus nicht mehr hoch).
+## Steht eines direkt vor ihm, seitlich daran entlang (links, sonst rechts, sonst zurück). blocked: Building.blocked_columns.
+static func around_building(from: Vector3, direction: Vector2, blocked: Dictionary) -> Vector2:
+	for turn: Vector2 in [direction, Vector2(direction.y, -direction.x), Vector2(-direction.y, direction.x), -direction]:
+		var ahead: Vector3 = from + Vector3(turn.x, 0.0, turn.y) * 0.7
+		if not blocked.has(Vector2i(floori(ahead.x), floori(ahead.z))):
+			return turn
+	return direction
 
 
 ## Prüft den Block vor ihm; gibt true zurück, wenn er stattdessen abbaut (dann nicht weiterlaufen).

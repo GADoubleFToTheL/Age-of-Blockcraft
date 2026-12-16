@@ -16,18 +16,23 @@ static func box_of(target: Node3D) -> AABB:
 	return (target as Building).get_aabb() if target is Building else target.call("get_body_aabb")
 
 
-## Einheiten und Gebäude dieser Völker.
-static func targets_of(villages: Array[Village]) -> Array[Node3D]:
+## Einheiten und Gebäude dieser Völker, dazu ihre Figur (leader), wenn sie eine haben.
+static func targets_of(villages: Array[Village], with_buildings: bool = true) -> Array[Node3D]:
 	var result: Array[Node3D] = []
 	for village: Village in villages:
 		result.append_array(village.units)
-		result.append_array(village.buildings)
+		if with_buildings:
+			result.append_array(village.buildings)
+		if is_instance_valid(village.leader):
+			result.append(village.leader)
 	return result
 
 
 ## Lebt das Ziel noch (nicht besiegt, nicht gelöscht)? Ohne Typ, weil ein schon gelöschtes Ziel sonst nicht übergeben werden darf.
+## Die Figur zählt kurz nach ihrem Tod nicht als Ziel ("untargetable").
 static func is_alive(target: Variant) -> bool:
-	return is_instance_valid(target) and not target.is_queued_for_deletion() and float(target.get("health")) > 0.0
+	return is_instance_valid(target) and not target.is_queued_for_deletion() and float(target.get("health")) > 0.0 \
+		and target.get("untargetable") != true
 
 
 ## Abstand von einem Punkt zum Rand eines Kastens (0 = im Kasten).

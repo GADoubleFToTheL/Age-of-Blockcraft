@@ -98,7 +98,7 @@ func test_player_values() -> void:
 	assert_int(int(player.get("hotbar_slots", 0))).is_between(1, 9)  # Tasten 1–9
 	assert_int(int(player.get("inventory_slots", -1))).is_greater_equal(0)
 	assert_float(float(player.get("mining_speed", 0.0))).is_greater(0.0)
-	for key: String in ["health", "damage", "attack_cooldown", "attack_reach", "health_regen_delay"]:
+	for key: String in ["health", "damage", "attack_cooldown", "attack_reach", "health_regen_delay", "respawn_protection"]:
 		assert_float(float(player.get(key, 0.0))).is_greater(0.0)
 	assert_float(float(player.get("health_regen", -1.0))).is_greater_equal(0.0)
 	assert_float(float(player["attack_reach"])).is_less_equal(float(player["reach"]))  # der Zielstrahl reicht nur so weit
@@ -311,6 +311,46 @@ func test_ai_data() -> void:
 	assert_str(String(ai.get("name", ""))).is_not_empty()
 	assert_float(float(ai.get("distance", 0.0))).is_greater(float(settings["village_view_distance"]))  # nicht im eigenen Dorf
 	assert_int(int(settings["village_view_distance"])).is_between(32, int(settings["view_distance"]))
+	# Der Plan darf nur nennen, was es gibt, und muss in dieser Reihenfolge machbar sein (Zeitalter, Forschung, Gebäude).
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	var age: int = 1
+	var researched: Dictionary = {}
+	var built: Dictionary = {String(ai["start_building"]): true}
+	assert_array(ai.get("plan", [])).is_not_empty()
+	for step: Dictionary in ai["plan"]:
+		var what: Dictionary = {}
+		if step.has("build"):
+			what = buildings.get(step["build"], {})
+			built[step["build"]] = true
+		elif step.has("train"):
+			what = units.get(step["train"], {})
+			assert_bool(built.has(String(what.get("trained_in", "")))).override_failure_message("Plan: Gebäude für '%s' fehlt davor" % step["train"]).is_true()
+			assert_float(float(what.get("damage", 0.0))).is_greater(0.0)
+		elif step.has("research"):
+			what = techs.get(step["research"], {})
+			for required: String in what.get("requires", []):
+				assert_bool(researched.has(required)).override_failure_message("Plan: '%s' braucht vorher '%s'" % [step["research"], required]).is_true()
+			researched[step["research"]] = true
+		elif step.has("advance"):
+			assert_int(int(step["advance"])).is_equal(age + 1)
+			for id: String in GameData.load_json(GameData.AGES_PATH):
+				var next: Dictionary = GameData.load_json(GameData.AGES_PATH)[id]
+				if int(next["number"]) == age + 1:
+					for required: String in next.get("required_techs", []):
+						assert_bool(researched.has(required)).override_failure_message("Plan: Aufstieg braucht vorher '%s'" % required).is_true()
+			age += 1
+			continue
+		assert_dict(what).override_failure_message("Plan: unbekannter Schritt %s" % str(step)).is_not_empty()
+		assert_int(int(what.get("age", 1))).override_failure_message("Plan: %s kommt vor seinem Zeitalter" % str(step)).is_less_equal(age)
+		var tech: String = String(what.get("requires_tech", ""))
+		assert_bool(tech.is_empty() or researched.has(tech)).override_failure_message("Plan: %s braucht vorher '%s'" % [str(step), tech]).is_true()
+	var attack: Dictionary = ai.get("attack", {})
+	for key: String in ["first_after", "size", "pause", "defend_radius"]:
+		assert_float(float(attack.get(key, 0.0))).override_failure_message("ai.json attack: '%s' fehlt" % key).is_greater(0.0)
+	assert_float(float(ai.get("think_seconds", 0.0))).is_greater(0.0)
+	for item_id: String in ai.get("help_per_minute", {}):
+		assert_bool(_items.has(item_id)).is_true()
 
 
 ## Regeln der freien Dorfbewohner: Alles Genannte muss es geben und von einem Dorfbewohner abbaubar sein.

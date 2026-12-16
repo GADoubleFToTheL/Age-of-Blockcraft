@@ -125,3 +125,29 @@ func test_regeneration_starts_after_delay() -> void:
 	assert_float(Player.regenerated(50.0, 100.0, 3.0, 8.0, 1.0, 0.5)).is_equal(50.0)  # Treffer ist erst 3 s her
 	assert_float(Player.regenerated(50.0, 100.0, 8.0, 8.0, 1.0, 0.5)).is_equal(50.5)
 	assert_float(Player.regenerated(99.8, 100.0, 20.0, 8.0, 1.0, 0.5)).is_equal(100.0)  # nie über das Höchstmaß
+
+
+## Die Figur (leader) ist für Gegner ein Ziel, außer kurz nach ihrem Tod.
+class Leader extends Node3D:
+	var health: float = 100.0
+	var untargetable: bool = false
+
+	func get_body_aabb() -> AABB:
+		return AABB(global_position, Vector3(0.6, 1.8, 0.6))
+
+
+func test_leader_is_a_target_unless_protected() -> void:
+	var village := Village.new(5)
+	var leader: Leader = auto_free(Leader.new())
+	add_child(leader)
+	village.leader = leader
+	var unit: Villager = _unit(village)
+	assert_array(Combat.targets_of([village])).contains_exactly([unit, leader])
+	assert_array(Combat.targets_of([village], false)).contains_exactly([unit, leader])
+	unit.global_position = Vector3(50, 0, 0)
+	assert_object(Combat.nearest(Combat.targets_of([village]), Vector3(1, 0, 0), 10.0)).is_same(leader)
+	leader.untargetable = true  # gerade besiegt: Angreifer lassen ab
+	assert_bool(Combat.is_alive(leader)).is_false()
+	assert_object(Combat.nearest(Combat.targets_of([village]), Vector3(1, 0, 0), 10.0)).is_null()
+	assert_bool(Combat.is_alive(unit)).is_true()  # Einheiten kennen den Schutz nicht
+	village.leader = null

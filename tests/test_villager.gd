@@ -12,6 +12,20 @@ func test_step_action() -> void:
 	assert_int(Villager.step_action(true, false, false, true)).is_equal(Villager.Step.MINE_CEILING)  # kein Platz zum Springen
 
 
+func test_emergency_digging_goes_around_buildings() -> void:
+	var from := Vector3(0.5, 0.0, 0.5)
+	var east := Vector2(1, 0)
+	var house: Dictionary = {Vector2i(1, 0): Vector2i(0, 2)}  # Gebäude direkt östlich
+	assert_vector(Villager.around_building(from, east, {})).is_equal(east)  # nichts im Weg: geradeaus
+	assert_vector(Villager.around_building(from, east, house)).is_equal(Vector2(0, -1))  # sonst links daran entlang
+	house[Vector2i(0, -1)] = Vector2i(0, 2)
+	assert_vector(Villager.around_building(from, east, house)).is_equal(Vector2(0, 1))  # links auch zu: rechts
+	house[Vector2i(0, 1)] = Vector2i(0, 2)
+	assert_vector(Villager.around_building(from, east, house)).is_equal(Vector2(-1, 0))  # sonst zurück
+	house[Vector2i(-1, 0)] = Vector2i(0, 2)
+	assert_vector(Villager.around_building(from, east, house)).is_equal(east)  # rundum zu: wie bisher
+
+
 func _trees_near_origin(g: WorldGenerator) -> Array[Dictionary]:
 	var trees: Array[Dictionary] = []
 	for cz: int in range(-6, 7):

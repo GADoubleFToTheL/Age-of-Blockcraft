@@ -53,8 +53,10 @@ func _ready() -> void:
 	var enemy: Village = _new_village(settings, items)
 	enemy.name = String(ai_config.get("name", "Gegner"))
 	enemy.tint = Color.html(String(ai_config.get("color", "#ff7a6a")))
+	enemy.unit_limit = mini(enemy.unit_limit, int(ai_config.get("unit_limit", enemy.unit_limit)))
 	_village.enemies = [enemy]
 	enemy.enemies = [_village]
+	_village.leader = _player  # gegnerische Soldaten greifen auch die Figur an
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
 	_units_data = GameData.load_json(GameData.UNITS_PATH)
 	var buildings_root := Node3D.new()
@@ -71,7 +73,8 @@ func _ready() -> void:
 	var ai := AiVillage.new()
 	ai.name = "AiVillage"
 	add_child(ai)
-	ai.setup(enemy, ai_config, GameData.load_json(GameData.BUILDINGS_PATH), _world_access, buildings_root, _player.global_position)
+	ai.configure(enemy, ai_config, GameData.load_json(GameData.BUILDINGS_PATH), _units_data, items)
+	ai.setup(_world_access, buildings_root, _player.global_position)
 	ai.building_placed.connect(_on_building_placed)
 	_add_anchor(ai.center)
 
@@ -79,6 +82,7 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	for village: Village in _villages:
 		village.enemies.clear()  # sonst halten sich die Völker gegenseitig fest und werden nie freigegeben
+		village.leader = null
 
 
 func _new_village(settings: Dictionary, items: Dictionary) -> Village:
@@ -148,6 +152,7 @@ func _spawn_unit(building: Building, unit_id: String, job: String) -> void:
 	# kein freier Platz rundherum: aufs Dach, von dort läuft er herunter
 	var roof := Vector3(building.get_aabb().get_center().x, building.origin.y + building.size.y, building.get_aabb().get_center().z)
 	villager.global_position = roof if free.is_empty() else free[0]
+	villager.unit_id = unit_id
 	villager.setup(_units_data.get(unit_id, {}), job, _world_access, building.village)
 	building.village.units.append(villager)
 

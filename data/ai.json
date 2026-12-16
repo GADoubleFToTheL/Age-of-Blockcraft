@@ -3,5 +3,40 @@
 	"color": "#ff7a6a",
 	"distance": 160,
 	"direction_degrees": 90,
-	"start_building": "storehouse"
+	"start_building": "storehouse",
+	"unit_limit": 40,
+	"think_seconds": 2.0,
+	"build_radius": 20,
+	"help_per_minute": { "wood": 12 },
+	"plan": [
+		{ "build": "hut" },
+		{ "build": "storehouse", "count": 2 },
+		{ "research": "stone_tools" },
+		{ "build": "study" },
+		{ "build": "barracks" },
+		{ "train": "clubman", "count": 3 },
+		{ "research": "fire" },
+		{ "build": "hut", "count": 2 },
+		{ "build": "storehouse", "count": 3 },
+		{ "advance": 2 },
+		{ "research": "smelting" },
+		{ "build": "smelter" },
+		{ "research": "bronze_tools" },
+		{ "train": "spearman", "count": 4 },
+		{ "build": "hut", "count": 3 },
+		{ "advance": 3 },
+		{ "research": "iron_working" },
+		{ "build": "bloomery" },
+		{ "research": "iron_tools" },
+		{ "train": "swordsman", "count": 4 },
+		{ "build": "hut", "count": 4 },
+		{ "train": "archer", "count": 3 }
+	],
+	"attack": {
+		"first_after": 1200,
+		"size": 3,
+		"growth": 2,
+		"pause": 240,
+		"defend_radius": 30
+	}
 }

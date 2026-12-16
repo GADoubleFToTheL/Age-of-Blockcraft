@@ -36,6 +36,9 @@ var health: float = 1.0
 var max_health: float = 1.0
 var _regen: float = 0.0  ## Leben pro Sekunde
 var _regen_delay: float = 0.0  ## Sekunden ohne Treffer, bevor die Erholung beginnt
+var untargetable: bool = false  ## kurz nach dem Tod: Gegner lassen von der Figur ab (Combat.is_alive), Treffer zählen nicht
+var _protection: float = 0.0  ## so lange hält dieser Schutz (player.json "respawn_protection")
+var _protected_left: float = 0.0
 var _since_hit: float = 0.0
 var _spawn_point: Vector3
 var _order_reach: float = 60.0  ## so weit reicht der Angriffsbefehl (Taste G)
@@ -55,6 +58,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	health = max_health
 	_regen = float(player_data.get("health_regen", 1.0))
 	_regen_delay = float(player_data.get("health_regen_delay", 8.0))
+	_protection = float(player_data.get("respawn_protection", 8.0))
 	_spawn_point = global_position
 	_order_reach = float(player_data.get("order_reach", 60.0))
 	inventory = Inventory.new(items, int(player_data.get("hotbar_slots", 9)), int(player_data.get("inventory_slots", 18)))
@@ -81,6 +85,8 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 
 ## Treffer: die getragene Rüstung zieht ab. Bei 0 Leben geht es am Hauptlager weiter (siehe _die).
 func take_damage(amount: float, _attacker: Node3D = null) -> void:
+	if untargetable:
+		return
 	health -= Combat.damage_after_armor(amount, stat("armor", 0.0))
 	_since_hit = 0.0
 	if health <= 0.0:
@@ -95,6 +101,9 @@ func _die() -> void:
 	_set_window(null)
 	health = max_health
 	velocity = Vector3.ZERO
+	_ground_loaded = false  # am neuen Ort erst fallen, wenn das Gelände dort geladen ist
+	untargetable = true  # sonst würden die Angreifer sie am Lager gleich wieder besiegen
+	_protected_left = _protection
 	var home: Building = village.main_building
 	global_position = _spawn_point if home == null \
 		else Vector3(home.get_aabb().get_center().x, home.get_aabb().end.y + 0.1, home.get_aabb().get_center().z)
@@ -189,6 +198,9 @@ func _physics_process(delta: float) -> void:
 		_ground_loaded = _is_ground_below()
 		return  # nicht fallen, bevor das Gelände (mit Kollision) geladen ist
 	_since_hit += delta
+	_protected_left -= delta
+	if _protected_left <= 0.0:
+		untargetable = false
 	if health < max_health:
 		health = regenerated(health, max_health, _since_hit, _regen_delay, _regen, delta)
 		_hud.set_health(health, max_health)

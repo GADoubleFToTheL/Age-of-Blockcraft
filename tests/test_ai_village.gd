@@ -21,3 +21,191 @@ func test_flattest_origin_prefers_level_ground_then_nearest() -> void:
 	# nichts Ebenes in Reichweite: der Platz mit dem kleinsten Höhenunterschied, Gebäude auf dem höchsten Block
 	var origin: Vector3i = AiVillage.flattest_origin(func(x: int, _z: int) -> int: return x * 2, Vector2i(0, 0), size, 1)
 	assert_int(origin.y).is_equal((origin.x + 2) * 2 + 1)
+
+
+const PLAN: Array = [{"build": "hut"}, {"research": "stone_tools"}, {"build": "barracks"}, {"train": "clubman", "count": 2}, {"advance": 2}]
+
+
+func test_next_step_is_the_first_open_one() -> void:
+	var state: Dictionary = {"buildings": {}, "units": {}, "researched": {}, "age": 1}
+	assert_dict(AiVillage.next_step(PLAN, state)).is_equal({"build": "hut"})
+	state["buildings"] = {"hut": 1}
+	assert_dict(AiVillage.next_step(PLAN, state)).is_equal({"research": "stone_tools"})
+	state["researched"] = {"stone_tools": true}
+	state["buildings"] = {"hut": 1, "barracks": 1}
+	assert_dict(AiVillage.next_step(PLAN, state)).is_equal({"train": "clubman", "count": 2})
+	state["units"] = {"clubman": 1, "gatherer": 5}
+	assert_dict(AiVillage.next_step(PLAN, state)).is_equal({"train": "clubman", "count": 2})  # einer reicht nicht
+	state["units"] = {"clubman": 2}
+	assert_dict(AiVillage.next_step(PLAN, state)).is_equal({"advance": 2})
+	state["age"] = 2
+	assert_dict(AiVillage.next_step(PLAN, state)).is_empty()  # alles erledigt
+	state["units"] = {"clubman": 1}  # einer ist gefallen: nachbilden geht vor
+	assert_dict(AiVillage.next_step(PLAN, state)).is_equal({"train": "clubman", "count": 2})
+	state["buildings"] = {"hut": 1}  # Kaserne zerstört: erst wieder bauen
+	assert_dict(AiVillage.next_step(PLAN, state)).is_equal({"build": "barracks"})
+	assert_bool(AiVillage.step_done({"build": "hut", "count": 2}, {"buildings": {"hut": 1}})).is_false()
+
+
+func test_raw_needs_replace_crafted_items_by_ingredients() -> void:
+	var buildings: Dictionary = {"smelter": {"recipe": {"input": {"copper_ore": 1, "tin_ore": 1, "wood": 1}, "output": {"bronze": 2}}}}
+	assert_dict(AiVillage.raw_needs({"wood": 20, "stone": 5}, buildings)).is_equal({"wood": 20, "stone": 5})
+	# 5 Bronze = 3 Durchgänge (je 2): 3 Kupfererz, 3 Zinnerz, 3 Holz dazu
+	assert_dict(AiVillage.raw_needs({"wood": 20, "bronze": 5}, buildings)).is_equal({"wood": 23, "copper_ore": 3, "tin_ore": 3})
+	assert_dict(AiVillage.raw_needs({}, buildings)).is_empty()
+	# Kupfererz liegt schon genug im Vorrat: nur noch Zinn (und das fehlende Holz) holen
+	assert_dict(AiVillage.raw_needs({"bronze": 5}, buildings, {"copper_ore": 40, "wood": 1})).is_equal({"tin_ore": 3, "wood": 2})
+
+
+func test_help_due_gives_whole_pieces_over_time() -> void:
+	var help: Dictionary = {"wood": 30, "clay": 1}
+	assert_dict(AiVillage.help_due(help, 0.0, 2.0)).is_equal({"wood": 1})  # 30 pro Minute = alle 2 s eins
+	assert_dict(AiVillage.help_due(help, 58.0, 60.0)).is_equal({"wood": 1, "clay": 1})
+	assert_dict(AiVillage.help_due({}, 0.0, 600.0)).is_empty()  # leer = fair
+	var total: int = 0
+	for i: int in 300:  # 10 Minuten in Denk-Schritten: es darf nichts verloren gehen oder doppelt kommen
+		total += int(AiVillage.help_due(help, i * 2.0, i * 2.0 + 2.0).get("wood", 0))
+	assert_int(total).is_equal(300)
+
+
+func test_site_wishes_are_a_grid_nearest_first() -> void:
+	var wishes: Array[Vector2i] = AiVillage.site_wishes(Vector2i(100, 50), 10, 5)
+	assert_int(wishes.size()).is_equal(12)  # 5x5-Raster ohne Mitte, ohne die Ecken (weiter als 10) ... 24 - 4 Ecken - 8 Randfelder
+	assert_bool(wishes.has(Vector2i(100, 50))).is_false()
+	assert_int((wishes[0] - Vector2i(100, 50)).length_squared()).is_equal(25)
+	assert_int((wishes[-1] - Vector2i(100, 50)).length_squared()).is_equal(100)
+	for wish: Vector2i in wishes:
+		assert_float(Vector2(wish - Vector2i(100, 50)).length()).is_less_equal(10.0)
+
+
+func test_raid_size_waits_for_soldiers_in_training() -> void:
+	assert_int(AiVillage.raid_size(5, 3, false)).is_equal(3)  # der Rest bleibt zur Verteidigung
+	assert_int(AiVillage.raid_size(2, 3, true)).is_equal(0)  # es kommen noch welche: warten
+	assert_int(AiVillage.raid_size(2, 3, false)).is_equal(2)  # mehr werden es gerade nicht: mit dem angreifen, was da ist
+	assert_int(AiVillage.raid_size(0, 3, false)).is_equal(0)
+
+
+const BUILDINGS: Dictionary = {
+	"storehouse": {"size": [3, 2, 3], "dropoff": true},
+	"hut": {"size": [3, 2, 3], "cost": {"wood": 30}, "population": 5},
+	"barracks": {"size": [4, 2, 3], "opens": "training"},
+}
+const UNITS: Dictionary = {"clubman": {"trained_in": "barracks", "cost": {"wood": 25}, "train_time": 15.0, "health": 40.0, "damage": 4.0, "sight": 12.0}}
+const ITEMS: Dictionary = {"wood": {"name": "Holz"}, "stone": {"name": "Stein"}, "flint": {"name": "Feuerstein"}}
+
+
+func _brain(plan: Array, attack: Dictionary = {}) -> AiVillage:
+	var village := Village.new(40)
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), ITEMS)
+	village.planner = WorkPlanner.new({})
+	var ai: AiVillage = auto_free(AiVillage.new())
+	ai.configure(village, {"plan": plan, "attack": attack, "think_seconds": 2.0}, BUILDINGS, UNITS, ITEMS)
+	_building(village, "storehouse", Vector3i(0, 0, 0))
+	village.main_building = village.buildings[0]
+	ai.center = Vector3(1.5, 0, 1.5)
+	return ai
+
+
+func _building(village: Village, id: String, corner: Vector3i) -> Building:
+	var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(building)
+	building.setup(id, BUILDINGS[id], corner, false, village)
+	village.buildings.append(building)
+	return building
+
+
+func _soldier(village: Village, at: Vector3) -> Villager:
+	var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	add_child(unit)
+	unit.global_position = at
+	unit.unit_id = "clubman"
+	unit.setup(UNITS["clubman"], "", null, village)
+	village.units.append(unit)
+	return unit
+
+
+func test_brain_says_what_is_missing_then_pays_and_moves_on() -> void:
+	var ai: AiVillage = _brain([{"research": "stone_tools"}, {"advance": 2}])
+	var village: Village = ai.village
+	village.research.points = 100.0
+	village.add_stock("wood", 4)
+	ai.think()
+	assert_dict(village.planner.needs).is_equal({"wood": 6, "stone": 5})  # Steinwerkzeug: 10 Holz, 5 Stein
+	assert_bool(village.research.researched.has("stone_tools")).is_false()
+	village.add_stock("wood", 6)
+	village.add_stock("stone", 5)
+	ai.think()
+	assert_bool(village.research.researched.has("stone_tools")).is_true()
+	assert_int(village.get_stock("wood")).is_equal(0)  # bezahlt wie der Spieler
+	assert_dict(village.planner.needs).is_empty()
+	ai.think()
+	assert_dict(village.planner.needs).is_equal({"wood": 100, "stone": 60, "flint": 5})  # Aufstieg in die Bronzezeit
+	village.main_building = null  # besiegt: plant nicht mehr
+	village.planner.needs = {}
+	ai.think()
+	assert_dict(village.planner.needs).is_empty()
+
+
+func test_brain_trains_soldiers_and_asks_for_a_house_when_full() -> void:
+	var ai: AiVillage = _brain([{"train": "clubman", "count": 2}])
+	var village: Village = ai.village
+	var barracks: Building = _building(village, "barracks", Vector3i(10, 0, 0))
+	village.add_stock("wood", 60)
+	ai.think()
+	ai.think()
+	assert_array(barracks.train_queue).contains_exactly(["clubman", "clubman"])
+	assert_int(village.get_stock("wood")).is_equal(10)
+	ai.think()
+	assert_array(barracks.train_queue).has_size(2)  # die zwei in Ausbildung zählen schon: kein dritter
+	var full: AiVillage = _brain([{"train": "clubman", "count": 5}])
+	_building(full.village, "barracks", Vector3i(10, 0, 0))
+	full.village.add_stock("wood", 25)
+	for i: int in 4:  # Steinzeit: Platz für 4
+		_soldier(full.village, Vector3(5 + i, 0, 5))
+	full.think()
+	assert_dict(full.village.planner.needs).is_equal({"wood": 5})  # kein Platz: erst eine Hütte (30 Holz, 25 sind da)
+	assert_int(full.village.get_stock("wood")).is_equal(25)  # und kein Soldat, für den kein Platz wäre
+
+
+func test_brain_attacks_after_the_grace_period_and_grows() -> void:
+	var ai: AiVillage = _brain([], {"first_after": 100.0, "size": 2, "growth": 1, "pause": 50.0, "defend_radius": 30.0})
+	var village: Village = ai.village
+	var player_village := Village.new(10)
+	village.enemies = [player_village]
+	var target: Building = _building(player_village, "hut", Vector3i(200, 0, 0))
+	var soldiers: Array[Villager] = []
+	for i: int in 3:
+		soldiers.append(_soldier(village, Vector3(5 + i, 0, 5)))
+	ai._time = 99.0
+	ai.think()
+	assert_bool(soldiers[0].is_attacking()).is_false()  # Schonfrist
+	ai._time = 100.0
+	ai.think()
+	assert_object(soldiers[0].foe()).is_same(target)
+	assert_object(soldiers[1].foe()).is_same(target)
+	assert_bool(soldiers[2].is_attacking()).is_false()  # nur zwei ziehen los, einer bleibt daheim
+	soldiers[0].take_damage(999.0)
+	soldiers[1].take_damage(999.0)
+	ai._time = 130.0
+	ai.think()  # Angriff vorbei: 50 s Pause, der nächste braucht 3
+	assert_float(ai._next_attack).is_equal(180.0)
+	assert_int(ai._attack_size).is_equal(3)
+	ai._time = 181.0
+	ai.think()
+	assert_object(soldiers[2].foe()).is_same(target)  # mehr werden es nicht: der eine zieht allein los
+	village.enemies.clear()
+
+
+func test_brain_defends_its_village() -> void:
+	var ai: AiVillage = _brain([], {"first_after": 1000.0, "size": 3, "defend_radius": 30.0})
+	var village: Village = ai.village
+	var player_village := Village.new(10)
+	village.enemies = [player_village]
+	var guard: Villager = _soldier(village, Vector3(5, 0, 5))
+	var far: Villager = _soldier(player_village, Vector3(60, 0, 0))
+	ai.think()
+	assert_bool(guard.is_attacking()).is_false()  # weit weg: kein Grund
+	far.global_position = Vector3(25, 0, 0)
+	ai.think()
+	assert_object(guard.foe()).is_same(far)  # weiter weg als seine Sichtweite, aber im Schutzkreis des Dorfes
+	village.enemies.clear()
