@@ -3,6 +3,7 @@ extends RefCounted
 ## Gemeinsamer Zugriff auf die Blockwelt für Dorfbewohner: Block lesen, abbauen, prüfen ob geladen.
 
 signal removed(pos: Vector3i, block_name: String)  ## ein Block wurde abgebaut (für den Wald: Bäume wachsen nach)
+signal placed(pos: Vector3i)  ## ein Block wurde von Hand gesetzt (für den Wald: dort wächst nichts nach)
 
 var generator: WorldGenerator
 var blocks: Dictionary
@@ -48,6 +49,12 @@ func set_block(pos: Vector3i, block_name: String) -> void:
 	var id: int = _library.get_model_index_from_resource_name(block_name)
 	if id > 0:
 		_tool.set_voxel(pos, id)
+
+
+## Von Hand gesetzter Block (Figur): wie set_block, und der Wald erfährt davon.
+func place(pos: Vector3i, block_name: String) -> void:
+	set_block(pos, block_name)
+	placed.emit(pos)
 
 
 func is_area_loaded(area: AABB) -> bool:

@@ -20,11 +20,17 @@ func setup(world: WorldAccess, village: Village, config: Dictionary) -> void:
 	_grow = float(config.get("grow_seconds", _grow))
 	_clearance = float(config.get("village_clearance", _clearance))
 	world.removed.connect(_on_removed)
+	world.placed.connect(_on_placed)
+
+
+## Der Welt-Baum des 8×8-Feldes, in dem diese Zelle liegt ({} = keiner).
+static func tree_of(generator: WorldGenerator, pos: Vector3i) -> Dictionary:
+	return generator.tree_in_cell(floori(pos.x / float(WorldGenerator.TREE_CELL)), floori(pos.z / float(WorldGenerator.TREE_CELL)))
 
 
 ## Fußpunkt des Welt-Baums, zu dessen Stamm dieser Block gehört; null, wenn hier kein Stamm vorgesehen ist.
 static func trunk_base(generator: WorldGenerator, pos: Vector3i) -> Variant:
-	var tree: Dictionary = generator.tree_in_cell(floori(pos.x / float(WorldGenerator.TREE_CELL)), floori(pos.z / float(WorldGenerator.TREE_CELL)))
+	var tree: Dictionary = tree_of(generator, pos)
 	if tree.is_empty():
 		return null
 	var base: Vector3i = tree["base"]
@@ -65,6 +71,19 @@ func _on_removed(pos: Vector3i, block_name: String) -> void:
 		_world.growing_trees.erase(base)  # was noch steht, dürfen die Sammler holen
 
 
+## Von Hand gesetzter Block im Platz eines Baums (Stamm und Krone): dort wird gebaut, der Baum wächst nicht nach.
+## shortcut: gilt nur für schon gefällte Bäume; wer um einen stehenden Baum baut und ihn danach fällt, bekommt ihn
+## wieder. Bei Bedarf gesperrte Fußpunkte merken.
+func _on_placed(pos: Vector3i) -> void:
+	var tree: Dictionary = tree_of(_world.generator, pos)
+	if tree.is_empty():
+		return
+	var base: Vector3i = tree["base"]
+	var reach: int = WorldGenerator.LEAF_RADIUS
+	if absi(pos.x - base.x) <= reach and absi(pos.z - base.z) <= reach and pos.y >= base.y and pos.y <= base.y + int(tree["height"]):
+		_done(base)
+
+
 func _process(delta: float) -> void:
 	for base: Vector3i in _left.keys():
 		_left[base] -= delta
@@ -73,7 +92,7 @@ func _process(delta: float) -> void:
 
 
 func _step(base: Vector3i) -> void:
-	var tree: Dictionary = _world.generator.tree_in_cell(floori(base.x / float(WorldGenerator.TREE_CELL)), floori(base.z / float(WorldGenerator.TREE_CELL)))
+	var tree: Dictionary = tree_of(_world.generator, base)
 	var height: int = int(tree["height"])
 	var reach: int = WorldGenerator.LEAF_RADIUS
 	_left[base] = RETRY_SECONDS
@@ -89,7 +108,10 @@ func _step(base: Vector3i) -> void:
 	# Platz, der jetzt fest wird: ein Stammblock oder die ganze Krone.
 	var space: AABB = AABB(Vector3(step["log"]), Vector3.ONE) if step.has("log") \
 		else AABB(Vector3(base) + Vector3(-reach, height - 3, -reach), Vector3(2 * reach + 1, 4, 2 * reach + 1))
-	if too_close(base, boxes, _clearance) or _someone_in(space):
+	if too_close(base, boxes, _clearance):
+		_world.growing_trees.erase(base)  # im Dorf wächst er nicht weiter: was schon steht, dürfen die Sammler holen
+		return
+	if _someone_in(space):
 		return
 	if step.has("log"):
 		_world.set_block(step["log"], "log")

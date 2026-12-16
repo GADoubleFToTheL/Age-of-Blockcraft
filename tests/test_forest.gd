@@ -100,7 +100,8 @@ func test_felled_tree_grows_back_block_by_block() -> void:
 	var tree: Dictionary = parts[2]
 	var base: Vector3i = tree["base"]
 	var height: int = tree["height"]
-	world.remove(base + Vector3i(1, 0, 0))  # kein Stamm dieses Baums: nichts vorgemerkt
+	world.cells[base + Vector3i(1, 0, 0)] = "log"
+	world.remove(base + Vector3i(1, 0, 0))  # selbst gesetztes Holz neben dem Stamm: nichts vorgemerkt
 	assert_dict(forest._left).is_empty()
 	for y: int in height:
 		world.remove(base + Vector3i(0, y, 0))
@@ -158,7 +159,17 @@ func test_nothing_grows_near_buildings_or_into_someone() -> void:
 	forest._process(100.0)
 	assert_str(world.block_at(base)).is_empty()  # 3,5 Blöcke neben einem Gebäude: das Dorf bleibt frei
 	village.buildings.clear()
+	forest._process(Forest.RETRY_SECONDS)
+	assert_str(world.block_at(base)).is_equal("log")  # Gebäude weg: er wächst
+	assert_bool(world.growing_trees.has(base)).is_true()
+	village.buildings.append(house)  # während er wächst, wird daneben gebaut
+	forest._process(CONFIG["grow_seconds"])
+	assert_str(world.block_at(base + Vector3i(0, int(parts[2]["height"]), 0))).is_empty()  # er wächst nicht weiter (keine Krone)
+	assert_bool(world.growing_trees.has(base)).is_false()  # und die Sammler dürfen den Stumpf wegräumen
+	village.buildings.clear()
 	house.free()
+	world.remove(base)
+	forest._process(CONFIG["regrow_seconds"] - Forest.RETRY_SECONDS)
 	var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
 	add_child(unit)
 	unit.global_position = Vector3(base) + Vector3(0.5, 0.0, 0.5)
@@ -171,11 +182,28 @@ func test_nothing_grows_near_buildings_or_into_someone() -> void:
 	village.units.clear()
 
 
+func test_nothing_grows_where_the_player_builds() -> void:
+	var parts: Array = _forest(Village.new(5))
+	var forest: Forest = parts[0]
+	var world: TreeWorld = parts[1]
+	var base: Vector3i = parts[2]["base"]
+	world.remove(base)
+	world.place(base + Vector3i(0, int(parts[2]["height"]) + 1, 0), "stone")  # über der Krone: ohne Folgen
+	assert_dict(forest._left).has_size(1)
+	world.place(base + Vector3i(2, 1, -1), "log")  # eine Wand im Platz der Krone
+	assert_dict(forest._left).is_empty()
+	forest._process(100.0)
+	assert_str(world.block_at(base)).is_empty()  # dieser Baum kommt nicht wieder
+
+
 func test_gatherers_leave_growing_trees_alone() -> void:
-	var g := WorldGenerator.new()
-	var tree: Dictionary = _first_tree(g)
-	var base: Vector3i = tree["base"]
-	var is_log: Callable = func(pos: Vector3i) -> bool: return pos.x == base.x and pos.z == base.z
-	var center := Vector3(base) + Vector3(0.5, 0.0, 0.5)
-	assert_that(Villager.find_tree(g, center, 4, is_log, {})).is_equal(base)
-	assert_that(Villager.find_tree(g, center, 4, is_log, {}.merged({base: true}))).is_null()  # so übergibt es der Sammler
+	var parts: Array = _forest(Village.new(5))
+	var world: TreeWorld = parts[1]
+	var base: Vector3i = parts[2]["base"]
+	var gatherer: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	add_child(gatherer)
+	gatherer.global_position = Vector3(base) + Vector3(1.5, 0.0, 0.5)
+	gatherer.setup(GameData.load_json(GameData.UNITS_PATH)["gatherer"], "wood", world, Village.new(5))
+	assert_that(gatherer._find_target()).is_equal(base)
+	world.growing_trees[base] = true
+	assert_that(gatherer._find_target()).is_null()  # der einzige Baum weit und breit wächst gerade

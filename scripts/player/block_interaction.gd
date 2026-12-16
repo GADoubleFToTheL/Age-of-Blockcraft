@@ -191,7 +191,7 @@ func _place_selected() -> void:
 	var hit: VoxelRaycastResult = pointed_voxel()
 	if hit == null or block_overlaps_body(hit.previous_position, _player.get_body_aabb()):
 		return
-	_terrain_tool.set_voxel(hit.previous_position, block_id)
+	world.place(hit.previous_position, block_name)
 	_inventory.remove_from_slot(_inventory.selected)
 
 
