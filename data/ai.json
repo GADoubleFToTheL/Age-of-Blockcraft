@@ -7,7 +7,7 @@
 	"unit_limit": 40,
 	"think_seconds": 2.0,
 	"build_radius": 20,
-	"help_per_minute": { "wood": 12 },
+	"help_per_minute": {},
 	"plan": [
 		{ "build": "hut" },
 		{ "build": "storehouse", "count": 2 },

@@ -153,8 +153,11 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Die Kaserne gibt es schon in der Steinzeit (sonst gäbe es den Keulenkämpfer nie).
 - Soldaten kosten Holz, Bronze und Eisen. Nahrung gibt es noch nicht.
 - Die KI nutzt keine Magie.
-- Die KI bekommt 12 Holz pro Minute geschenkt (`help_per_minute`): Rund um ein Dorf stehen nur etwa 140 Baumstämme,
-  und Bäume wachsen nicht nach. Erze findet sie nur mit Glück beim Graben, die Eisenzeit erreicht sie deshalb spät.
+- Die KI bekommt nichts geschenkt (`help_per_minute` ist leer). Erze findet sie nur mit Glück beim Graben,
+  die Eisenzeit erreicht sie deshalb spät.
+
+**Wald (`data/world.json`):** Gefällte Bäume wachsen nach: nach einer Pause der Stamm Block für Block, zuletzt die
+Krone. Nahe an Gebäuden und dort, wo von Hand gebaut wird, wächst nichts nach. So geht das Holz keinem Volk aus.
 
 ## 8. Umfang – ehrlich
 
