@@ -170,3 +170,29 @@ func test_free_spot_is_nearest_standable_and_allowed() -> void:
 	assert_that(Villager.free_spot(Vector3(0.5, 0, 0.5), solid, {}, func(_point: Vector3) -> bool: return false)).is_null()
 	var hole := func(cell: Vector3i) -> bool: return cell.y < -1  # Boden überall eine Stufe tiefer: dort darf er hin
 	assert_float((Villager.free_spot(Vector3(0.5, 0, 0.5), hole, {}, everywhere) as Vector3).y).is_equal(-1.0)
+
+
+func test_soldier_stands_ready_again_after_building() -> void:
+	var village := Village.new(5)
+	var site: Building = _barracks(village, true)
+	var soldier: Villager = _unit(village, "club", Vector3(18, 0, 1), EmptyWorld.new(auto_free(VoxelTerrain.new())))
+	soldier.order_build(site)
+	site.add_work(100.0)
+	for i: int in 3:
+		soldier._physics_process(0.1)
+	assert_int(soldier._state).is_equal(Villager.State.IDLE)  # nicht "Arbeit suchen": dort hält er nicht nach Feinden Ausschau
+
+
+func test_follower_only_steps_aside_within_stopping_distance() -> void:
+	var leader := Vector3(0.5, 0, 0.5)
+	assert_bool(Villager.follow_spot_ok(Vector3(2.5, 0, 0.5), leader)).is_true()
+	assert_bool(Villager.follow_spot_ok(Vector3(2.5, -3, 0.5), leader)).is_true()  # die Höhe zählt nicht, wie beim Anhalten
+	assert_bool(Villager.follow_spot_ok(Vector3(3.5, 0, 0.5), leader)).is_false()  # von dort liefe er sofort wieder los
+
+
+func test_new_order_forgets_the_old_free_spot() -> void:
+	var village := Village.new(5)
+	var soldier: Villager = _unit(village, "club", Vector3.ZERO, EmptyWorld.new(auto_free(VoxelTerrain.new())))
+	soldier._spot = Vector3(1.5, 0, 0.5)
+	soldier.order_move(Vector3(40, 0, 0))
+	assert_that(soldier._spot).is_null()

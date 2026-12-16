@@ -427,6 +427,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _find_work() -> void:
+	if get_jobs().is_empty():
+		_state = State.IDLE  # Soldat (z. B. nach dem Mitbauen): bereit stehen, sonst hielte er nie wieder Ausschau
+		return
 	if carried_total() >= _carry_limit():
 		_start_return()
 		return
@@ -643,6 +646,7 @@ func _start_walk(state: State) -> void:
 	_path.clear()
 	_path_planned = false
 	_path_complete = true  # bis der erste Weg geplant ist, wird nicht gegraben
+	_spot = null  # ein altes Ausweichfeld gilt am neuen Ort nicht mehr
 
 
 ## Wohin der Weg führen soll: Kasten (ein Punkt ist ein Kasten ohne Größe) und wie nah er heran muss.
@@ -716,6 +720,12 @@ static func free_spot(from: Vector3, is_solid: Callable, taken: Dictionary, keep
 	return best
 
 
+## Darf ein Folger auf dieses Feld ausweichen? Nur, wenn er dort noch nah genug am Anführer steht, um stehen zu bleiben;
+## sonst liefe er gleich wieder zurück (Hin und Her).
+static func follow_spot_ok(point: Vector3, leader: Vector3) -> bool:
+	return Vector2(point.x - leader.x, point.z - leader.z).length() < FOLLOW_DISTANCE - 0.1
+
+
 ## Steht er auf demselben Fleck wie ein anderer Stehender, rückt er auf ein freies Nachbarfeld, für das keep gilt
 ## (z. B. „noch in Schlagweite“). Von zweien weicht nur der später Entstandene aus, sonst liefen beide zum selben Feld.
 func _make_room(delta: float, keep: Callable) -> void:
@@ -776,7 +786,7 @@ func _walk(delta: float) -> void:
 	elif _state == State.FOLLOW and to_goal.length() < FOLLOW_DISTANCE:
 		_stuck_time = 0.0  # nah genug: stehen bleiben, das ist kein Feststecken
 		_best_distance = INF
-		_make_room(delta, func(point: Vector3) -> bool: return point.distance_to(_goal) < FOLLOW_DISTANCE + 2.0)
+		_make_room(delta, func(point: Vector3) -> bool: return follow_spot_ok(point, _goal))
 		return
 	# Weg planen: beim Loslaufen, und danach höchstens alle REPLAN_SECONDS, wenn der Weg zu Ende ist oder das Ziel wandert.
 	_replan_left -= delta
