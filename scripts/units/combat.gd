@@ -49,6 +49,11 @@ static func nearest(targets: Array[Node3D], from: Vector3, max_distance: float) 
 	return best
 
 
+## Freie Schussbahn von from nach to? (kein Block dazwischen)
+static func has_sight(world: WorldAccess, from: Vector3, to: Vector3) -> bool:
+	return from.is_equal_approx(to) or world.raycast(from, from.direction_to(to), from.distance_to(to)) == null
+
+
 ## Entfernung, in der der Strahl das Ziel trifft; INF, wenn er vorbeigeht.
 static func ray_distance(target: Node3D, from: Vector3, direction: Vector3) -> float:
 	var hit: Variant = box_of(target).intersects_ray(from, direction)

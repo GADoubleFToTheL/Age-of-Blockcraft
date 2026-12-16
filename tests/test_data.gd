@@ -152,6 +152,9 @@ func test_trained_units() -> void:
 		for key: String in ["train_time", "attack_range", "attack_cooldown", "sight", "speed", "mining_speed"]:
 			assert_float(float(unit.get(key, 0.0))).override_failure_message("'%s': '%s' fehlt" % [unit_id, key]).is_greater(0.0)
 		assert_bool(unit.has("jobs")).is_false()  # Soldaten arbeiten nicht
+		if unit.has("ranged"):  # Fernkämpfer: Geschoss-Tempo und Trefferbreite
+			assert_float(float(unit["ranged"].get("projectile_speed", 0.0))).is_greater(0.0)
+			assert_float(float(unit["ranged"].get("hit_radius", 0.0))).is_greater(0.0)
 	assert_int(soldiers).is_greater_equal(3)
 	assert_float(float(GameData.load_json(GameData.PLAYER_PATH).get("order_reach", 0.0))).is_greater(0.0)
 

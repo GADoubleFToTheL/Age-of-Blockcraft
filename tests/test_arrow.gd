@@ -1,0 +1,94 @@
+extends GdUnitTestSuite
+## Fernkampf: Pfeil (Flug, Treffer, Ausweichen), Schussbahn und der Bogenschütze.
+
+const ARCHER: Dictionary = {"health": 45.0, "damage": 6.0, "attack_range": 12.0, "attack_cooldown": 1.8, "sight": 14.0,
+	"ranged": {"projectile_speed": 20.0, "hit_radius": 0.8}}
+const TARGET: Dictionary = {"health": 25.0, "armor": 1.0, "jobs": {"wood": {"method": "trees"}}}
+
+
+## Welt ohne Gelände; mit wall = true steht überall ein Block in der Schussbahn.
+class WallWorld extends WorldAccess:
+	var wall: bool = false
+
+	func _init(terrain: VoxelTerrain) -> void:
+		super(terrain, null, {}, null)
+
+	func has_collision(_pos: Vector3i) -> bool:
+		return true
+
+	func block_at(_pos: Vector3i) -> String:
+		return ""
+
+	func is_solid(_pos: Vector3i) -> bool:
+		return false
+
+	func raycast(_from: Vector3, _direction: Vector3, _max_distance: float) -> VoxelRaycastResult:
+		return VoxelRaycastResult.new() if wall else null
+
+
+func _unit(village: Village, data: Dictionary, at: Vector3, world: WorldAccess = null) -> Villager:
+	var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	add_child(unit)
+	unit.global_position = at
+	unit.setup(data, "", world, village)
+	village.units.append(unit)
+	return unit
+
+
+func test_arrow_hits_only_what_is_still_there() -> void:
+	var box := AABB(Vector3(10, 0, 0), Vector3(0.6, 1.7, 0.6))
+	assert_bool(Arrow.hits(box.get_center(), box, 0.8)).is_true()
+	assert_bool(Arrow.hits(box.get_center() + Vector3(1.0, 0, 0), box, 0.8)).is_true()  # knapp daneben zählt noch
+	assert_bool(Arrow.hits(box.get_center() + Vector3(3.0, 0, 0), box, 0.8)).is_false()
+
+
+func test_arrow_flies_then_damages() -> void:
+	var target: Villager = _unit(Village.new(5), TARGET, Vector3(10, 0, 0))
+	var arrow: Arrow = Arrow.shoot(self, Vector3(0, 0.85, 0), target, 6.0, ARCHER["ranged"], null)
+	arrow._process(0.25)  # 5 von 10 Blöcken
+	assert_float(target.health).is_equal(25.0)
+	assert_float(arrow.global_position.x).is_equal_approx(5.0, 0.01)
+	arrow._process(0.3)
+	assert_float(target.health).is_equal(20.0)  # 6 Schaden minus 1 Rüstung
+	assert_bool(arrow.is_queued_for_deletion()).is_true()
+
+
+func test_moving_target_dodges_building_does_not() -> void:
+	var target: Villager = _unit(Village.new(5), TARGET, Vector3(10, 0, 0))
+	var arrow: Arrow = Arrow.shoot(self, Vector3(0, 0.85, 0), target, 6.0, ARCHER["ranged"], null)
+	target.global_position = Vector3(10, 0, 4)  # läuft weiter
+	arrow._process(1.0)
+	assert_float(target.health).is_equal(25.0)
+	assert_bool(arrow.is_queued_for_deletion()).is_true()
+	var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(building)
+	building.setup("hut", {"size": [3, 2, 3], "health": 200.0}, Vector3i(20, 0, 0))
+	Arrow.shoot(self, Vector3(0, 1, 0), building, 6.0, ARCHER["ranged"], null)._process(5.0)
+	assert_float(building.health).is_equal(194.0)
+
+
+func test_archer_shoots_only_with_free_line() -> void:
+	var world := WallWorld.new(auto_free(VoxelTerrain.new()))
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var target: Villager = _unit(enemy, TARGET, Vector3(8, 0, 0))
+	var archer: Villager = _unit(village, ARCHER, Vector3.ZERO, world)
+	var arrows := func() -> int: return get_children().filter(func(child: Node) -> bool: return child is Arrow and not child.is_queued_for_deletion()).size()
+	assert_bool(Combat.has_sight(world, Vector3.ZERO, Vector3(8, 0, 0))).is_true()
+	world.wall = true
+	assert_bool(Combat.has_sight(world, Vector3.ZERO, Vector3(8, 0, 0))).is_false()
+	archer.order_attack(target)
+	archer._physics_process(0.1)
+	assert_int(arrows.call()).is_equal(0)  # Block in der Schussbahn: nicht schießen, näher heran
+	assert_bool(archer._sight_blocked).is_true()
+	world.wall = false
+	archer._physics_process(0.1)
+	assert_int(arrows.call()).is_equal(1)
+	assert_float(target.health).is_equal(25.0)  # der Pfeil ist erst unterwegs
+	archer._physics_process(0.5)
+	assert_int(arrows.call()).is_equal(1)  # Pause zwischen zwei Schüssen
+	village.enemies.clear()
+	for child: Node in get_children():
+		if child is Arrow:
+			child.queue_free()

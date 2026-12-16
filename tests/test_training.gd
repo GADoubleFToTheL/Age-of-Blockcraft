@@ -154,5 +154,19 @@ func test_standing_units_block_the_path_of_attackers() -> void:
 	walking.velocity = Vector3(4, 0, 0)
 	var foe: Villager = _unit(village, "gatherer", Vector3(4.5, 0, 0.5))
 	_unit(village, "club", Vector3(30.5, 0, 0.5))  # zu weit weg
+	_unit(village, "club", Vector3(0.2, 0, 0.8))  # steht im selben Feld wie ich: mein Startfeld bleibt frei
 	var columns: Dictionary = Villager.standing_columns(village.units, me, foe, me.global_position, 6.0)
 	assert_dict(columns).is_equal({Vector2i(2, 0): Vector2i(3, 5)})
+
+
+## Ausweichfeld: das nächste mit festem Boden und Platz für den Körper, nicht besetzt, und nur wo keep es erlaubt.
+func test_free_spot_is_nearest_standable_and_allowed() -> void:
+	var solid := func(cell: Vector3i) -> bool: return cell.y < 0 or cell == Vector3i(1, 0, 0) or (cell.x == 0 and cell.z == 1 and cell.y == 1)
+	var everywhere := func(_point: Vector3) -> bool: return true
+	# +x ist ein Block, +z hat keinen Platz für den Kopf, -x ist besetzt: bleibt -z
+	assert_that(Villager.free_spot(Vector3(0.5, 0, 0.5), solid, {Vector2i(-1, 0): true}, everywhere)).is_equal(Vector3(0.5, 0, -0.5))
+	var only_far := func(point: Vector3) -> bool: return point.x > 2.0
+	assert_that(Villager.free_spot(Vector3(0.5, 0, 0.5), solid, {}, only_far)).is_equal(Vector3(2.5, 0, 0.5))
+	assert_that(Villager.free_spot(Vector3(0.5, 0, 0.5), solid, {}, func(_point: Vector3) -> bool: return false)).is_null()
+	var hole := func(cell: Vector3i) -> bool: return cell.y < -1  # Boden überall eine Stufe tiefer: dort darf er hin
+	assert_float((Villager.free_spot(Vector3(0.5, 0, 0.5), hole, {}, everywhere) as Vector3).y).is_equal(-1.0)

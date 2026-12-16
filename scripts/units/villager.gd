@@ -5,8 +5,10 @@ extends CharacterBody3D
 ## Läuft mit Wegsuche (Pathfinder) um Hindernisse herum. Nur wenn es keinen Weg gibt (z. B. rundum zugemauert),
 ## geht er gerade aufs Ziel zu und baut ab, was im Weg ist.
 ## Befehle aus der Kartenansicht: order_move (hingehen, warten), order_work (Arbeit an einer Stelle), order_follow, order_stop.
+## Einheiten stoßen nicht aneinander (eigene Kollisions-Ebene 2): so versperrt keiner dem anderen den Weg.
+## Wer auf dem Fleck eines anderen stehen bleibt, rückt auf ein freies Nachbarfeld (_make_room).
 ## Soldaten (units.json: "damage" > 0, keine "jobs") arbeiten nicht: Sie stehen bereit, greifen Feinde in Sichtweite
-## von selbst an und folgen order_attack.
+## von selbst an und folgen order_attack. Mit dem Block "ranged" in units.json schießen sie (Arrow), sonst schlagen sie zu.
 
 signal died
 
@@ -31,6 +33,9 @@ const REPLAN_GOAL_MOVED: float = 1.5  ## ab so viel Zielbewegung lohnt ein neuer
 const WAYPOINT_RADIUS: float = 0.25  ## so nah an der Zellenmitte gilt ein Wegpunkt als erreicht
 const SCAN_SECONDS: float = 0.5  ## so oft hält ein Soldat nach Feinden Ausschau
 const CROWD_RADIUS: float = 6.0  ## so weit um sich weicht ein Angreifer stehenden Einheiten aus
+const SAME_SPOT: float = 0.45  ## näher beieinander stehen zwei Einheiten "auf demselben Fleck"
+const ROOM_SECONDS: float = 0.5  ## so oft prüft ein Stehender, ob er Platz machen muss
+const ROOM_TRY_SECONDS: float = 2.0  ## so lange versucht er, das freie Feld zu erreichen
 
 var job: String = ""
 var carried: Dictionary = {}  ## Gegenstand -> Anzahl
@@ -76,10 +81,15 @@ var _damage: float = 0.0  ## Schaden je Schlag; 0 = kämpft nicht (Sammler)
 var _attack_range: float = 1.6
 var _attack_cooldown: float = 1.0
 var _sight: float = 12.0
+var _ranged: Dictionary = {}  ## Werte des Schusses aus units.json ("ranged"); leer = Nahkämpfer
+var _sight_blocked: bool = false  ## Schütze: ein Block ist in der Schussbahn, er muss näher heran
 var _foe: Node3D  ## wen er angreift
 var _after_attack: State = State.IDLE  ## was er nach dem Kampf wieder tut
 var _attack_left: float = 0.0  ## Sekunden bis zum nächsten Schlag
 var _scan_left: float = 0.0
+var _spot: Variant = null  ## freies Feld (Vector3), auf das er gerade ausweicht
+var _spot_time: float = 0.0
+var _room_left: float = 0.0
 
 
 func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_village: Village) -> void:
@@ -100,6 +110,7 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	_attack_range = float(unit_data.get("attack_range", 1.6))
 	_attack_cooldown = float(unit_data.get("attack_cooldown", 1.0))
 	_sight = float(unit_data.get("sight", 12.0))
+	_ranged = unit_data.get("ranged", {})
 	if get_jobs().is_empty():
 		_state = State.IDLE  # Soldat: keine Arbeit suchen
 	var material := StandardMaterial3D.new()
@@ -302,6 +313,8 @@ func _physics_process(delta: float) -> void:
 	match _state:
 		State.FIND:
 			_find_work()
+		State.IDLE:
+			_make_room(delta, func(_point: Vector3) -> bool: return true)
 		State.WAIT:
 			_wait_left -= delta
 			if _wait_left <= 0.0:
@@ -326,13 +339,24 @@ func _physics_process(delta: float) -> void:
 			else:
 				var box: AABB = Combat.box_of(_foe)
 				_goal = box.get_center()
-				if Combat.distance_to_box(global_position + Vector3(0.0, BODY_HEIGHT / 2.0, 0.0), box) > _attack_range:
+				var eye: Vector3 = global_position + Vector3(0.0, BODY_HEIGHT - 0.2, 0.0)
+				var in_range: bool = Combat.distance_to_box(global_position + Vector3(0.0, BODY_HEIGHT / 2.0, 0.0), box) <= _attack_range
+				var blocked: bool = in_range and not _ranged.is_empty() and not Combat.has_sight(_world, eye, _goal)
+				if blocked != _sight_blocked:
+					_sight_blocked = blocked
+					_path_planned = false  # das Ziel des Wegs ändert sich: bis auf Schussweite oder ganz heran
+				if not in_range or blocked:
 					_walk(delta)
 				else:
+					_make_room(delta, func(point: Vector3) -> bool:
+						return Combat.distance_to_box(point + Vector3(0.0, BODY_HEIGHT / 2.0, 0.0), box) <= _attack_range - 0.1)
 					rotation.y = atan2(global_position.x - _goal.x, global_position.z - _goal.z)
 					if _attack_left <= 0.0:
 						_attack_left = _attack_cooldown
-						_foe.call("take_damage", _stat("damage", _damage), self)
+						if _ranged.is_empty():
+							_foe.call("take_damage", _stat("damage", _damage), self)
+						else:
+							Arrow.shoot(get_parent(), eye, _foe, _stat("damage", _damage), _ranged, self)
 		State.WALK, State.RETURN, State.MOVE:
 			_walk(delta)
 		State.MINE:
@@ -442,7 +466,7 @@ func _path_target() -> Array:
 		State.BUILD:
 			return [_site.get_aabb(), 1.0]
 		State.ATTACK:
-			return [Combat.box_of(_foe), maxf(0.8, _attack_range - 0.6)]
+			return [Combat.box_of(_foe), 1.0 if _sight_blocked else maxf(0.8, _attack_range - 0.6)]
 		State.WALK:
 			return [AABB(_goal, Vector3.ZERO), 1.5]
 		State.FOLLOW:
@@ -477,7 +501,63 @@ static func standing_columns(units: Array[Node3D], me: Node3D, foe: Node3D, cent
 			continue
 		var cell := Vector3i((other.global_position + Vector3(0.0, 0.1, 0.0)).floor())
 		columns[Vector2i(cell.x, cell.z)] = Vector2i(cell.y, cell.y + 2)
+	columns.erase(Vector2i(floori(center.x), floori(center.z)))  # das eigene Feld nie sperren, auch wenn dort noch jemand steht
 	return columns
+
+
+## Nächstes freie Feld (Mitte, auf dem Boden) um from, höchstens 2 Felder weit und nicht höher: fester Boden,
+## zwei Blöcke Luft, nicht in taken (Spalten mit stehenden Einheiten oder Gebäuden), und keep(Feld) ist erfüllt.
+static func free_spot(from: Vector3, is_solid: Callable, taken: Dictionary, keep: Callable) -> Variant:
+	var cell := Vector3i((from + Vector3(0.0, 0.1, 0.0)).floor())
+	var best: Variant = null
+	var best_distance: float = INF
+	for dx: int in range(-2, 3):
+		for dz: int in range(-2, 3):
+			if (dx == 0 and dz == 0) or taken.has(Vector2i(cell.x + dx, cell.z + dz)):
+				continue
+			for dy: int in [0, -1]:
+				var c: Vector3i = cell + Vector3i(dx, dy, dz)
+				var point := Vector3(c.x + 0.5, c.y, c.z + 0.5)
+				if is_solid.call(c) or is_solid.call(c + Vector3i.UP) or not is_solid.call(c + Vector3i.DOWN) or not keep.call(point):
+					continue
+				if from.distance_to(point) < best_distance:
+					best_distance = from.distance_to(point)
+					best = point
+				break
+	return best
+
+
+## Steht er auf demselben Fleck wie ein anderer Stehender, rückt er auf ein freies Nachbarfeld, für das keep gilt
+## (z. B. „noch in Schlagweite“). Von zweien weicht nur der später Entstandene aus, sonst liefen beide zum selben Feld.
+func _make_room(delta: float, keep: Callable) -> void:
+	if _spot != null:
+		var to := Vector2(_spot.x - global_position.x, _spot.z - global_position.z)
+		_spot_time += delta
+		if to.length() < 0.15 or _spot_time > ROOM_TRY_SECONDS:
+			_spot = null
+		else:
+			var speed: float = _stat("unit_speed", _speed)
+			velocity.x = to.normalized().x * speed
+			velocity.z = to.normalized().y * speed
+		return
+	_room_left -= delta
+	if _room_left > 0.0:
+		return
+	_room_left = ROOM_SECONDS
+	var crowded: bool = false
+	for node: Node3D in village.all_units():
+		var other := node as Villager
+		if other != null and other != self and other.get_instance_id() < get_instance_id() and other._spot == null \
+				and Vector2(other.velocity.x, other.velocity.z).length() < 0.1 \
+				and other.global_position.distance_to(global_position) < SAME_SPOT:
+			crowded = true
+			break
+	if not crowded:
+		return
+	var taken: Dictionary = Building.blocked_columns(village.all_buildings())
+	taken.merge(standing_columns(village.all_units(), self, null, global_position, 4.0))
+	_spot = free_spot(global_position, _world.is_solid, taken, keep)
+	_spot_time = 0.0
 
 
 ## Nächster Wegpunkt (Zelle) oder null; erreichte Wegpunkte werden abgehakt.
@@ -507,6 +587,7 @@ func _walk(delta: float) -> void:
 	elif _state == State.FOLLOW and to_goal.length() < FOLLOW_DISTANCE:
 		_stuck_time = 0.0  # nah genug: stehen bleiben, das ist kein Feststecken
 		_best_distance = INF
+		_make_room(delta, func(point: Vector3) -> bool: return point.distance_to(_goal) < FOLLOW_DISTANCE + 2.0)
 		return
 	# Weg planen: beim Loslaufen, und danach höchstens alle REPLAN_SECONDS, wenn der Weg zu Ende ist oder das Ziel wandert.
 	_replan_left -= delta

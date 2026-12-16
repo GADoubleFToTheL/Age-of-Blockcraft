@@ -96,5 +96,30 @@
 		"mining_speed": 0.3,
 		"reach": 5.0,
 		"color": "#9aa3ad"
+	},
+	"archer": {
+		"name": "Bogenschütze",
+		"age": 3,
+		"requires_tech": "iron_working",
+		"cost": {
+			"wood": 30,
+			"iron": 3
+		},
+		"train_time": 25.0,
+		"trained_in": "barracks",
+		"health": 45.0,
+		"damage": 6.0,
+		"armor": 0.0,
+		"attack_range": 12.0,
+		"attack_cooldown": 1.8,
+		"ranged": {
+			"projectile_speed": 20.0,
+			"hit_radius": 0.8
+		},
+		"sight": 14.0,
+		"speed": 4.0,
+		"mining_speed": 0.3,
+		"reach": 5.0,
+		"color": "#4f7a3a"
 	}
 }
