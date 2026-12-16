@@ -29,6 +29,7 @@ Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
 - `data/settings.json` – Grafik-Einstellungen (Sichtweite, Einheitenlimit, Effekte)
 - `data/items.json` – Gegenstände (Name, Stapelgröße, Farbe, welcher Block gesetzt wird, Rucksack-Felder)
 - `data/player.json` – Grundwerte der Figur (Felder in Schnellleiste/Inventar, Abbau-Tempo, Reichweite)
+- `data/ai.json` – das Gegner-Volk (Name, Farbe, Lage des Dorfes, Start-Gebäude)
 
 Neue Inhalte (Block, Forschung, Zeitalter, Verzauberung) = **nur Daten ergänzen**.
 Wenn dafür Code geändert werden muss, sag mir vorher warum.

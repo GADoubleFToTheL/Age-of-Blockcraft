@@ -9,7 +9,9 @@ extends Node3D
 
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/units/villager.tscn")
 
-var _village: Village
+var _village: Village  ## das Dorf des Spielers
+var _villages: Array[Village] = []  ## alle Völker
+var _village_view_distance: int
 var _world_access: WorldAccess
 var _units_data: Dictionary
 var _units_root: Node3D
@@ -31,6 +33,7 @@ func _ready() -> void:
 	generator.flint_id = _block_id(library, "flint")
 	generator.ores = WorldGenerator.ores_from_blocks(blocks, func(block_name: String) -> int: return _block_id(library, block_name))
 
+	_terrain.stream = VoxelStreamMemory.new()  # merkt sich Gegrabenes und Gebautes, auch wenn die Gegend entladen wird
 	_terrain.mesher = mesher
 	_terrain.generator = generator
 
@@ -43,10 +46,15 @@ func _ready() -> void:
 	_environment.ssao_enabled = bool(effects.get("ssao", false))
 	_environment.glow_enabled = bool(effects.get("glow", false))
 
+	_village_view_distance = int(settings.get("village_view_distance", 96))
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
-	_village = Village.new(int(settings.get("unit_limit", 200)))
-	_village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items,
-		GameData.load_json(GameData.MILESTONES_PATH))
+	var ai_config: Dictionary = GameData.load_json(GameData.AI_PATH)
+	_village = _new_village(settings, items)
+	var enemy: Village = _new_village(settings, items)
+	enemy.name = String(ai_config.get("name", "Gegner"))
+	enemy.tint = Color.html(String(ai_config.get("color", "#ff7a6a")))
+	_village.enemies = [enemy]
+	enemy.enemies = [_village]
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
 	_units_data = GameData.load_json(GameData.UNITS_PATH)
 	var buildings_root := Node3D.new()
@@ -60,13 +68,42 @@ func _ready() -> void:
 		_world_access, settings.get("map_camera", {}), float(view_distance - 32),
 		GameData.load_json(GameData.ENCHANTMENTS_PATH))
 	_player.get_node("BuildMode").building_placed.connect(_on_building_placed)
+	var ai := AiVillage.new()
+	ai.name = "AiVillage"
+	add_child(ai)
+	ai.setup(enemy, ai_config, GameData.load_json(GameData.BUILDINGS_PATH), _world_access, buildings_root, _player.global_position)
+	ai.building_placed.connect(_on_building_placed)
+	_add_anchor(ai.center)
+
+
+func _exit_tree() -> void:
+	for village: Village in _villages:
+		village.enemies.clear()  # sonst halten sich die Völker gegenseitig fest und werden nie freigegeben
+
+
+func _new_village(settings: Dictionary, items: Dictionary) -> Village:
+	var village := Village.new(int(settings.get("unit_limit", 200)))
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items,
+		GameData.load_json(GameData.MILESTONES_PATH))
+	_villages.append(village)
+	return village
+
+
+## Hält das Gelände um diese Stelle geladen (nur Kollision, keine Darstellung), damit ein Dorf weiterarbeitet,
+## auch wenn die Figur weit weg ist.
+func _add_anchor(at: Vector3) -> void:
+	var anchor := VoxelViewer.new()
+	anchor.view_distance = _village_view_distance
+	anchor.requires_visuals = false
+	_terrain.add_child(anchor)
+	anchor.global_position = at
 
 
 func _process(delta: float) -> void:
-	if _village != null:
-		_village.research.add_points(_village.research_per_second() * delta)
-		for building: Node3D in _village.buildings:
-			(building as Building).tick_recipe(delta, _village, _player.inventory)
+	for village: Village in _villages:
+		village.research.add_points(village.research_per_second() * delta)
+		for building: Node3D in village.buildings:
+			(building as Building).tick_recipe(delta, village, _player.inventory if village == _village else null)
 
 
 ## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".
@@ -78,7 +115,12 @@ func _on_building_placed(building: Building) -> void:
 
 
 func _on_building_finished(building: Building) -> void:
-	_village.research.notice("building", building.building_id)
+	var village: Village = building.village
+	village.research.notice("building", building.building_id)
+	if village.main_building == null and building.is_dropoff():
+		village.main_building = building
+		if village == _village:
+			_add_anchor(building.get_aabb().get_center())  # das Gegner-Dorf hat seinen Anker schon seit dem Start
 	_spawn_units(building)
 
 
@@ -88,7 +130,7 @@ func _spawn_units(building: Building) -> void:
 	var spawns: Array = building.data.get("spawns", [])
 	var free: Array[Vector3] = _spawn_positions(building)
 	for i: int in spawns.size():
-		if not _village.has_room_for_unit():
+		if not building.village.has_room_for_unit():
 			return
 		var spawn: Dictionary = spawns[i]
 		var villager: Villager = VILLAGER_SCENE.instantiate()
@@ -96,8 +138,8 @@ func _spawn_units(building: Building) -> void:
 		# kein freier Platz rundherum: aufs Dach, von dort läuft er herunter
 		var roof := Vector3(building.get_aabb().get_center().x, building.origin.y + building.size.y, building.get_aabb().get_center().z)
 		villager.global_position = free[i] if i < free.size() else roof
-		villager.setup(_units_data.get(String(spawn.get("unit", "")), {}), String(spawn.get("job", "")), _world_access, _village)
-		_village.units.append(villager)
+		villager.setup(_units_data.get(String(spawn.get("unit", "")), {}), String(spawn.get("job", "")), _world_access, building.village)
+		building.village.units.append(villager)
 
 
 ## Freie Stehplätze rund ums Gebäude: Boden darunter, 2 Blöcke Luft, in keinem anderen Gebäude.
@@ -108,7 +150,7 @@ func _spawn_positions(building: Building) -> Array[Vector3]:
 		if y < -999 or _world_access.is_solid(Vector3i(cell.x, y, cell.y)) or _world_access.is_solid(Vector3i(cell.x, y + 1, cell.y)):
 			continue
 		var space := AABB(Vector3(cell.x, y, cell.y), Vector3(1, 2, 1))
-		if _village.buildings.any(func(other: Building) -> bool: return other.get_aabb().intersects(space)):
+		if _village.all_buildings().any(func(other: Building) -> bool: return other.get_aabb().intersects(space)):
 			continue
 		result.append(Vector3(cell.x + 0.5, y, cell.y + 0.5))
 	return result

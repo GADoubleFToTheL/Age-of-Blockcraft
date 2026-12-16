@@ -36,9 +36,20 @@ func remove(pos: Vector3i) -> void:
 	_tool.set_voxel(pos, BlockLibrary.AIR_ID)
 
 
+## Setzt einen Block aus blocks.json; unbekannter Name = nichts.
+func set_block(pos: Vector3i, block_name: String) -> void:
+	var id: int = _library.get_model_index_from_resource_name(block_name)
+	if id > 0:
+		_tool.set_voxel(pos, id)
+
+
+func is_area_loaded(area: AABB) -> bool:
+	return _tool.is_area_editable(area)
+
+
 ## true, wenn das Gelände rund um diese Stelle geladen ist (sonst nicht bewegen, nicht abbauen).
 func is_loaded(pos: Vector3i, radius: int = 2) -> bool:
-	return _tool.is_area_editable(AABB(Vector3(pos - Vector3i.ONE * radius), Vector3.ONE * (radius * 2 + 1)))
+	return is_area_loaded(AABB(Vector3(pos - Vector3i.ONE * radius), Vector3.ONE * (radius * 2 + 1)))
 
 
 ## Boden = fester Block, der keine Pflanze ist ("plant" in blocks.json, z. B. Stamm und Laub).

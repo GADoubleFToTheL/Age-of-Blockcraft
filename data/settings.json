@@ -1,5 +1,6 @@
 {
 	"view_distance": 128,
+	"village_view_distance": 96,
 	"unit_limit": 200,
 	"effects": {
 		"shadows": true,

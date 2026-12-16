@@ -1,0 +1,7 @@
+{
+	"name": "Rotes Volk",
+	"color": "#ff7a6a",
+	"distance": 160,
+	"direction_degrees": 90,
+	"start_building": "storehouse"
+}

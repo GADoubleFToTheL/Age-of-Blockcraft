@@ -260,3 +260,16 @@ func test_enchantments_reference_known_things() -> void:
 			for effect: Dictionary in step.get("effects", []):
 				assert_bool(Research.STATS.has(effect.get("stat", ""))).override_failure_message("Unbekannter Wert in '%s'" % id).is_true()
 				assert_bool(effect.get("op", "") in ["add", "mul"]).override_failure_message("op muss add oder mul sein ('%s')" % id).is_true()
+
+
+func test_ai_data() -> void:
+	var ai: Dictionary = GameData.load_json(GameData.AI_PATH)
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var settings: Dictionary = GameData.load_json(GameData.SETTINGS_PATH)
+	var start: Dictionary = buildings.get(String(ai.get("start_building", "")), {})
+	assert_bool(bool(start.get("dropoff", false))).is_true()  # ohne Lager könnten die Dorfbewohner nichts abliefern
+	assert_array(start.get("spawns", [])).is_not_empty()  # ohne Dorfbewohner arbeitet niemand
+	assert_bool(Color.html_is_valid(String(ai.get("color", "")))).is_true()
+	assert_str(String(ai.get("name", ""))).is_not_empty()
+	assert_float(float(ai.get("distance", 0.0))).is_greater(float(settings["village_view_distance"]))  # nicht im eigenen Dorf
+	assert_int(int(settings["village_view_distance"])).is_between(32, int(settings["view_distance"]))

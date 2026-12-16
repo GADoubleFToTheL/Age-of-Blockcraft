@@ -18,9 +18,7 @@ const COLOR_BAD: Color = Color(0.9, 0.2, 0.2, 0.35)
 var active: bool = false
 var building_id: String = DEFAULT_ID
 
-var _tool: VoxelTool
 var _world: WorldAccess
-var _library: VoxelBlockyLibrary
 var _village: Village
 var _buildings: Dictionary
 var _items: Dictionary
@@ -37,12 +35,8 @@ var _shown_hint: String = ""
 @onready var _map_view: MapView = get_parent().get_node("MapView")
 
 
-func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, village: Village, buildings: Dictionary,
-		items: Dictionary, inventory: Inventory, root: Node3D, world: WorldAccess) -> void:
+func setup(village: Village, buildings: Dictionary, items: Dictionary, inventory: Inventory, root: Node3D, world: WorldAccess) -> void:
 	_world = world
-	_tool = terrain.get_voxel_tool()
-	_tool.channel = VoxelBuffer.CHANNEL_TYPE
-	_library = library
 	_village = village
 	_buildings = buildings
 	_items = items
@@ -61,7 +55,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, village: Village,
 
 
 func set_active(enabled: bool, id: String = DEFAULT_ID) -> void:
-	if _tool == null:
+	if _world == null:
 		return
 	if enabled and _buildings.has(id):  # vor der Prüfung unten, damit ein anderer Knopf das Gebäude wechselt
 		building_id = id
@@ -159,37 +153,51 @@ func _find_problem(data: Dictionary, size: Vector3i) -> String:
 	var lacking: Dictionary = _village.missing(data.get("cost", {}), _inventory)
 	if not lacking.is_empty():
 		return "Es fehlen: " + cost_text(lacking, _items)
-	var area: AABB = edit_area(_origin, size)
-	if area.intersects(_player.get_body_aabb()):
+	if edit_area(_origin, size).intersects(_player.get_body_aabb()):
 		return "Du stehst im Weg"
-	for unit: Node3D in _village.units:
-		if area.intersects((unit as Villager).get_body_aabb()):
+	return site_problem(_origin, size, _village, _world)
+
+
+## Was dem Bauplatz im Weg ist (Einheiten und Gebäude aller Völker, ungeladenes Gelände); leer = frei.
+## Gilt für die Figur genauso wie für das Gegner-Volk.
+static func site_problem(origin: Vector3i, size: Vector3i, village: Village, world: WorldAccess) -> String:
+	var area: AABB = edit_area(origin, size)
+	for unit: Node3D in village.all_units():
+		if is_instance_valid(unit) and area.intersects((unit as Villager).get_body_aabb()):
 			return "Ein Dorfbewohner steht im Weg"
-	for building: Node3D in _village.buildings:
+	for building: Node3D in village.all_buildings():
 		var other := building as Building
 		if area.intersects(edit_area(other.origin, other.size)):
 			return "Hier steht schon etwas"
-	if not _tool.is_area_editable(area):
+	if world != null and not world.is_area_loaded(area):
 		return "Gelände lädt noch"
 	return ""
 
 
-func _place() -> void:
-	var data: Dictionary = _buildings[building_id]
-	if not _village.pay(data.get("cost", {}), _inventory):
-		return
+## Setzt ein Gebäude für dieses Dorf: bezahlen, Boden darunter auffüllen, Platz freiräumen.
+## null (und nichts bezahlt), wenn es nicht reicht. inventory = null: nur aus dem Dorf-Vorrat.
+static func place(id: String, data: Dictionary, origin: Vector3i, village: Village, inventory: Inventory,
+		world: WorldAccess, root: Node3D, as_site: bool = true) -> Building:
+	if not village.pay(data.get("cost", {}), inventory):
+		return null
 	var size: Vector3i = Building.size_of(data)
-	var foundation: int = _library.get_model_index_from_resource_name(String(data.get("foundation", "")))
-	if foundation > 0:
-		for cell: Vector3i in cells_to_fill(_origin, size, FILL_DEPTH):
-			if _tool.get_voxel(cell) == BlockLibrary.AIR_ID:
-				_tool.set_voxel(cell, foundation)
-	for cell: Vector3i in cells_to_clear(_origin, size):
-		_tool.set_voxel(cell, BlockLibrary.AIR_ID)
+	if world != null:
+		for cell: Vector3i in cells_to_fill(origin, size, FILL_DEPTH):
+			if not world.is_solid(cell):
+				world.set_block(cell, String(data.get("foundation", "")))
+		for cell: Vector3i in cells_to_clear(origin, size):
+			world.remove(cell)
 	var building: Building = BUILDING_SCENE.instantiate()
-	_root.add_child(building)
-	building.setup(building_id, data, _origin, true)
-	_village.buildings.append(building)
+	root.add_child(building)
+	building.setup(id, data, origin, as_site, village)
+	village.buildings.append(building)
+	return building
+
+
+func _place() -> void:
+	var building: Building = place(building_id, _buildings[building_id], _origin, _village, _inventory, _world, _root)
+	if building == null:
+		return
 	set_active(false)
 	building_placed.emit(building)
 	if not building.is_finished():

@@ -9,6 +9,10 @@ var buildings: Array[Node3D] = []
 var units: Array[Node3D] = []
 var unit_limit: int  ## Leistungsgrenze aus settings.json
 var research: Research  ## null in Tests ohne Forschung
+var name: String = ""
+var tint: Color = Color.WHITE  ## färbt Gebäude und Einheiten dieses Volkes (Weiß = unverändert)
+var main_building: Building  ## erstes fertiges Lager
+var enemies: Array[Village] = []  ## die anderen Völker der Welt
 
 
 func _init(max_units: int) -> void:
@@ -28,11 +32,27 @@ func add_stock(item_id: String, amount: int) -> void:
 		research.stock_added(item_id, amount)
 
 
+## Gebäude aller Völker (eigene und fremde), z. B. als Hindernis beim Bauen.
+func all_buildings() -> Array[Node3D]:
+	var result: Array[Node3D] = buildings.duplicate()
+	for other: Village in enemies:
+		result.append_array(other.buildings)
+	return result
+
+
+func all_units() -> Array[Node3D]:
+	var result: Array[Node3D] = units.duplicate()
+	for other: Village in enemies:
+		result.append_array(other.units)
+	return result
+
+
 ## Was zum Bezahlen fehlt (Gegenstand -> Anzahl), wenn Vorrat und Inventar zusammen nicht reichen.
+## inventory = null: nur der Vorrat zählt (Gegner-Volk ohne Figur).
 func missing(cost: Dictionary, inventory: Inventory) -> Dictionary:
 	var result: Dictionary = {}
 	for item_id: String in cost:
-		var lacking: int = int(cost[item_id]) - get_stock(item_id) - inventory.count(item_id)
+		var lacking: int = int(cost[item_id]) - get_stock(item_id) - (0 if inventory == null else inventory.count(item_id))
 		if lacking > 0:
 			result[item_id] = lacking
 	return result
@@ -47,7 +67,8 @@ func pay(cost: Dictionary, inventory: Inventory) -> bool:
 		stock[item_id] = get_stock(item_id) - from_stock
 		if stock[item_id] == 0:
 			stock.erase(item_id)
-		inventory.remove_item(item_id, int(cost[item_id]) - from_stock)
+		if inventory != null:
+			inventory.remove_item(item_id, int(cost[item_id]) - from_stock)
 	changed.emit()
 	return true
 

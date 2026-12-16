@@ -66,7 +66,7 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, village: V
 	_mining_speed = float(unit_data.get("mining_speed", 1.0))
 	_reach = float(unit_data.get("reach", 5.0))
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color.html(String(unit_data.get("color", "#ffffff")))
+	material.albedo_color = Color.html(String(unit_data.get("color", "#ffffff"))) * (Color.WHITE if village == null else village.tint)
 	($Body as MeshInstance3D).material_override = material
 
 
@@ -316,7 +316,7 @@ func _start_quarry() -> bool:
 
 func _quarry_blocked(origin: Vector3i, direction: Vector3i) -> bool:
 	var area: AABB = quarry_area(origin, direction)
-	for building: Node3D in _village.buildings:
+	for building: Node3D in _village.all_buildings():
 		var other := building as Building
 		if area.intersects(BuildMode.edit_area(other.origin, other.size)):
 			return true

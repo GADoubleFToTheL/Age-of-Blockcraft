@@ -55,3 +55,39 @@ func test_stock_text() -> void:
 	assert_str(Hud.stock_text({}, {})).is_equal("Dorf: noch leer")
 	assert_str(Hud.stock_text({"wood": 12, "stone": 5}, {"wood": {"name": "Holz"}, "stone": {"name": "Stein"}})) \
 		.is_equal("Dorf: Holz 12 · Stein 5")
+
+
+func test_village_without_inventory_pays_from_stock_only() -> void:
+	_village.add_stock("wood", 25)  # Gegner-Volk: keine Figur, kein Inventar
+	assert_dict(_village.missing({"wood": 30, "stone": 2}, null)).is_equal({"wood": 5, "stone": 2})
+	assert_bool(_village.pay({"wood": 30}, null)).is_false()
+	assert_bool(_village.pay({"wood": 20}, null)).is_true()
+	assert_int(_village.get_stock("wood")).is_equal(5)
+
+
+func test_villages_keep_separate_stock_but_see_each_others_buildings() -> void:
+	var enemy := Village.new(2)
+	_village.enemies = [enemy]
+	enemy.enemies = [_village]
+	enemy.add_stock("wood", 50)
+	assert_int(_village.get_stock("wood")).is_equal(0)
+	assert_bool(_village.pay({"wood": 10}, _inventory)).is_false()  # fremder Vorrat zählt nicht
+	var own: Node3D = auto_free(Node3D.new())
+	var foreign: Node3D = auto_free(Node3D.new())
+	_village.buildings.append(own)
+	enemy.buildings.append(foreign)
+	assert_array(_village.all_buildings()).contains_exactly([own, foreign])
+	assert_array(enemy.all_buildings()).contains_exactly([foreign, own])
+	assert_array(_village.buildings).contains_exactly([own])  # die eigene Liste bleibt unverändert
+	_village.enemies.clear()
+	enemy.enemies.clear()
+
+
+func test_direction_text_is_relative_to_view() -> void:
+	var north := Vector3(0, 0, -1)  # Blick nach −z
+	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(0, 0, -152))).is_equal("152 Blöcke, vorne")
+	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(100, 30, 0))).is_equal("100 Blöcke, rechts")  # Höhe zählt nicht
+	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(-50, 0, 0))).is_equal("50 Blöcke, links")
+	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(0, 0, 80))).is_equal("80 Blöcke, hinten")
+	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(30, 0, -40))).is_equal("50 Blöcke, rechts vorne")
+	assert_str(Hud.direction_text(Vector3(10, 5, 10), Vector3(1, -0.5, 0), Vector3(10, 0, 30))).is_equal("20 Blöcke, rechts")

@@ -12,12 +12,14 @@ var data: Dictionary
 var origin: Vector3i  ## untere Ecke (kleinstes x, y, z) in Block-Koordinaten
 var size: Vector3i
 var progress: float = 1.0  ## 0 = gerade begonnen, 1 = fertig
+var village: Village  ## wem es gehört (null in Tests)
 
 var _material: StandardMaterial3D
 var _recipe_time: float = 0.0  ## Sekunden seit Beginn des laufenden Durchgangs
 
 
-func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: bool = false) -> void:
+func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: bool = false, owner_village: Village = null) -> void:
+	village = owner_village
 	building_id = id
 	data = building_data
 	origin = corner
@@ -26,7 +28,7 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	var box := BoxMesh.new()
 	box.size = Vector3(size)
 	_material = StandardMaterial3D.new()
-	_material.albedo_color = Color.html(String(building_data.get("color", "#ffffff")))
+	_material.albedo_color = Color.html(String(building_data.get("color", "#ffffff"))) * (Color.WHITE if village == null else village.tint)
 	box.material = _material
 	($Mesh as MeshInstance3D).mesh = box
 	var shape := BoxShape3D.new()
@@ -67,7 +69,6 @@ func tick_recipe(delta: float, village: Village, inventory: Inventory) -> bool:
 	return true
 
 
-## Baufortschritt nach seconds Arbeit; mehrere Arbeiter rufen das jeder für sich auf.
 ## Umwandeln per Knopf ("convert": input, output in buildings.json), z. B. Kristallschrein: 1 Kristall → 10 Mana.
 ## Bis zu times-mal (times < 0 = so oft es geht); bezahlt wie beim Bauen, Ergebnis in den Dorf-Vorrat.
 ## Gibt zurück, wie oft umgewandelt wurde.
@@ -84,6 +85,7 @@ func convert_items(times: int, village: Village, inventory: Inventory) -> int:
 	return done
 
 
+## Baufortschritt nach seconds Arbeit; mehrere Arbeiter rufen das jeder für sich auf.
 static func progress_after(current: float, seconds: float, time_needed: float) -> float:
 	if time_needed <= 0.0:
 		return 1.0

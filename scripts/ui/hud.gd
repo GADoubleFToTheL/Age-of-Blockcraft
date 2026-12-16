@@ -20,6 +20,7 @@ var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 @onready var _hint: Label = $Hint
 @onready var _hotbar: HBoxContainer = $Hotbar
 @onready var _village_label: Label = $Village
+@onready var _enemy_label: Label = $Enemy
 @onready var inventory_window: InventoryWindow = $InventoryWindow
 @onready var research_tree: ResearchTree = $ResearchTree
 @onready var crafting_window: CraftingWindow = $CraftingWindow
@@ -142,6 +143,19 @@ func _process(delta: float) -> void:
 	if _hint_time_left > 0.0:
 		_hint_time_left -= delta
 		_hint.visible = _hint_time_left > 0.0
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var enemy: Building = null if _village == null or _village.enemies.is_empty() else _village.enemies[0].main_building
+	_enemy_label.visible = camera != null and is_instance_valid(enemy)
+	if _enemy_label.visible:
+		_enemy_label.text = "Gegner-Dorf: " + direction_text(camera.global_position, -camera.global_basis.z, enemy.global_position)
+
+
+## Entfernung und Richtung relativ zur Blickrichtung, z. B. „152 Blöcke, rechts vorne“.
+static func direction_text(from: Vector3, forward: Vector3, to: Vector3) -> String:
+	const SIDES: Array[String] = ["vorne", "rechts vorne", "rechts", "rechts hinten", "hinten", "links hinten", "links", "links vorne"]
+	var offset := Vector2(to.x - from.x, to.z - from.z)
+	var angle: float = Vector2(forward.x, forward.z).angle_to(offset)
+	return "%d Blöcke, %s" % [roundi(offset.length()), SIDES[posmod(roundi(angle / (PI / 4.0)), 8)]]
 
 
 func _refresh_village() -> void:

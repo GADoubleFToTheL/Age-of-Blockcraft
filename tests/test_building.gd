@@ -193,3 +193,37 @@ func test_shrine_without_crystal_or_unfinished_does_nothing() -> void:
 	inventory.add("crystal", 1)
 	assert_int(_shrine(true).convert_items(1, village, inventory)).is_equal(0)  # noch Baustelle
 	assert_int(inventory.count("crystal")).is_equal(1)
+
+
+func test_place_pays_registers_and_marks_owner() -> void:
+	var village := Village.new(5)
+	village.tint = Color(1.0, 0.5, 0.5)
+	var root: Node3D = auto_free(Node3D.new())
+	var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"]
+	assert_object(BuildMode.place("storehouse", data, Vector3i.ZERO, village, null, null, root)).is_null()  # kein Holz
+	assert_array(village.buildings).is_empty()
+	village.add_stock("wood", 25)
+	var building: Building = BuildMode.place("storehouse", data, Vector3i(4, 0, 4), village, null, null, root)
+	assert_int(village.get_stock("wood")).is_equal(5)
+	assert_array(village.buildings).contains_exactly([building])
+	assert_object(building.village).is_same(village)
+	assert_bool(building.is_finished()).is_false()  # Baustelle
+	assert_that(building.origin).is_equal(Vector3i(4, 0, 4))
+	assert_float(building._material.albedo_color.g).is_less(Color.html(String(data["color"])).g)  # in der Dorf-Farbe getönt
+
+
+func test_site_problem_sees_buildings_and_units_of_all_villages() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var size := Vector3i(3, 2, 3)
+	assert_str(BuildMode.site_problem(Vector3i.ZERO, size, village, null)).is_empty()
+	enemy.buildings.append(_storehouse(Vector3i(2, 0, 2), false))  # fremdes Gebäude überlappt
+	assert_str(BuildMode.site_problem(Vector3i.ZERO, size, village, null)).is_equal("Hier steht schon etwas")
+	assert_str(BuildMode.site_problem(Vector3i(10, 0, 10), size, village, null)).is_empty()
+	var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	add_child(unit)
+	unit.global_position = Vector3(11.5, 0.0, 11.5)
+	enemy.units.append(unit)
+	assert_str(BuildMode.site_problem(Vector3i(10, 0, 10), size, village, null)).is_equal("Ein Dorfbewohner steht im Weg")
+	village.enemies.clear()
