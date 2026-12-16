@@ -104,6 +104,10 @@ func _process(delta: float) -> void:
 		village.research.add_points(village.research_per_second() * delta)
 		for building: Node3D in village.buildings:
 			(building as Building).tick_recipe(delta, village, _player.inventory if village == _village else null)
+			var trained: String = (building as Building).tick_training(delta, _units_data)
+			if not trained.is_empty():
+				_spawn_unit(building as Building, trained, "")
+				village.research.notice("unit", trained)
 
 
 ## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".
@@ -127,22 +131,25 @@ func _on_building_finished(building: Building) -> void:
 ## Dorfbewohner aus "spawns" neben das Gebäude stellen (solange im Dorf Platz ist).
 ## shortcut: jedes Lager bringt Dorfbewohner mit; ersetzen, sobald die Hütte Einheiten ausbildet.
 func _spawn_units(building: Building) -> void:
-	var spawns: Array = building.data.get("spawns", [])
-	var free: Array[Vector3] = _spawn_positions(building)
-	for i: int in spawns.size():
+	for spawn: Dictionary in building.data.get("spawns", []):
 		if not building.village.has_room_for_unit():
 			return
-		var spawn: Dictionary = spawns[i]
-		var villager: Villager = VILLAGER_SCENE.instantiate()
-		_units_root.add_child(villager)
-		# kein freier Platz rundherum: aufs Dach, von dort läuft er herunter
-		var roof := Vector3(building.get_aabb().get_center().x, building.origin.y + building.size.y, building.get_aabb().get_center().z)
-		villager.global_position = free[i] if i < free.size() else roof
-		villager.setup(_units_data.get(String(spawn.get("unit", "")), {}), String(spawn.get("job", "")), _world_access, building.village)
-		building.village.units.append(villager)
+		_spawn_unit(building, String(spawn.get("unit", "")), String(spawn.get("job", "")))
 
 
-## Freie Stehplätze rund ums Gebäude: Boden darunter, 2 Blöcke Luft, in keinem anderen Gebäude.
+## Stellt eine Einheit (id aus units.json) neben das Gebäude; sie gehört dessen Dorf.
+func _spawn_unit(building: Building, unit_id: String, job: String) -> void:
+	var villager: Villager = VILLAGER_SCENE.instantiate()
+	_units_root.add_child(villager)
+	var free: Array[Vector3] = _spawn_positions(building)
+	# kein freier Platz rundherum: aufs Dach, von dort läuft er herunter
+	var roof := Vector3(building.get_aabb().get_center().x, building.origin.y + building.size.y, building.get_aabb().get_center().z)
+	villager.global_position = roof if free.is_empty() else free[0]
+	villager.setup(_units_data.get(unit_id, {}), job, _world_access, building.village)
+	building.village.units.append(villager)
+
+
+## Freie Stehplätze rund ums Gebäude: Boden darunter, 2 Blöcke Luft, in keinem anderen Gebäude, keine Einheit dort.
 func _spawn_positions(building: Building) -> Array[Vector3]:
 	var result: Array[Vector3] = []
 	for cell: Vector2i in Building.ring_cells(building.origin, building.size):
@@ -151,6 +158,8 @@ func _spawn_positions(building: Building) -> Array[Vector3]:
 			continue
 		var space := AABB(Vector3(cell.x, y, cell.y), Vector3(1, 2, 1))
 		if _village.all_buildings().any(func(other: Building) -> bool: return other.get_aabb().intersects(space)):
+			continue
+		if _village.all_units().any(func(unit: Villager) -> bool: return unit.get_body_aabb().intersects(space)):
 			continue
 		result.append(Vector3(cell.x + 0.5, y, cell.y + 0.5))
 	return result

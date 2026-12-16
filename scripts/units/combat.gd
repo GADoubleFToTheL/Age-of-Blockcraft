@@ -25,6 +25,30 @@ static func targets_of(villages: Array[Village]) -> Array[Node3D]:
 	return result
 
 
+## Lebt das Ziel noch (nicht besiegt, nicht gelöscht)? Ohne Typ, weil ein schon gelöschtes Ziel sonst nicht übergeben werden darf.
+static func is_alive(target: Variant) -> bool:
+	return is_instance_valid(target) and not target.is_queued_for_deletion() and float(target.get("health")) > 0.0
+
+
+## Abstand von einem Punkt zum Rand eines Kastens (0 = im Kasten).
+static func distance_to_box(point: Vector3, box: AABB) -> float:
+	return point.distance_to(point.clamp(box.position, box.end))
+
+
+## Nächstes lebendes Ziel im Umkreis max_distance, sonst null.
+static func nearest(targets: Array[Node3D], from: Vector3, max_distance: float) -> Node3D:
+	var best: Node3D = null
+	var best_distance: float = max_distance
+	for target: Node3D in targets:
+		if not is_alive(target):
+			continue
+		var distance: float = distance_to_box(from, box_of(target))
+		if distance <= best_distance:
+			best_distance = distance
+			best = target
+	return best
+
+
 ## Entfernung, in der der Strahl das Ziel trifft; INF, wenn er vorbeigeht.
 static func ray_distance(target: Node3D, from: Vector3, direction: Vector3) -> float:
 	var hit: Variant = box_of(target).intersects_ray(from, direction)

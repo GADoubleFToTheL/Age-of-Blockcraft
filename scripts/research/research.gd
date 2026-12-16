@@ -44,7 +44,7 @@ func stock_added(item_id: String, amount: int) -> void:
 	notice("item", item_id)
 
 
-## Meldet ein Ereignis (type "item", "building", "age" oder "enchant"). Passende Meilensteine zählen genau einmal.
+## Meldet ein Ereignis (type "item", "building", "age", "enchant" oder "unit" = ausgebildete Einheit). Passende Meilensteine zählen genau einmal.
 ## Ein Auslöser ohne "id" passt zu jedem Ereignis dieser Art (z. B. „Erste Verzauberung“).
 func notice(type: String, id: String) -> void:
 	for milestone_id: String in _milestones:

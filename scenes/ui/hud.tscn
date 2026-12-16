@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/ui/crafting_window.gd" id="4_craft"]
 [ext_resource type="Script" path="res://scripts/ui/convert_window.gd" id="5_convert"]
 [ext_resource type="Script" path="res://scripts/ui/enchant_window.gd" id="6_enchant"]
+[ext_resource type="Script" path="res://scripts/ui/train_window.gd" id="7_train"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health"]
 bg_color = Color(0.8, 0.15, 0.12, 1)
@@ -197,3 +198,12 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("6_enchant")
+
+[node name="TrainWindow" type="Control" parent="."]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("7_train")

@@ -93,5 +93,20 @@
 			"type": "enchant"
 		},
 		"points": 20
+	},
+	"first_barracks": {
+		"name": "Erste Kaserne",
+		"trigger": {
+			"type": "building",
+			"id": "barracks"
+		},
+		"points": 10
+	},
+	"first_soldier": {
+		"name": "Erster Soldat",
+		"trigger": {
+			"type": "unit"
+		},
+		"points": 10
 	}
 }

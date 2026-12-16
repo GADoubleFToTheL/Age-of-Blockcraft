@@ -5,10 +5,12 @@ extends CharacterBody3D
 ## Läuft mit Wegsuche (Pathfinder) um Hindernisse herum. Nur wenn es keinen Weg gibt (z. B. rundum zugemauert),
 ## geht er gerade aufs Ziel zu und baut ab, was im Weg ist.
 ## Befehle aus der Kartenansicht: order_move (hingehen, warten), order_work (Arbeit an einer Stelle), order_follow, order_stop.
+## Soldaten (units.json: "damage" > 0, keine "jobs") arbeiten nicht: Sie stehen bereit, greifen Feinde in Sichtweite
+## von selbst an und folgen order_attack.
 
 signal died
 
-enum State { FIND, WALK, MINE, RETURN, WAIT, MOVE, IDLE, FOLLOW, BUILD }
+enum State { FIND, WALK, MINE, RETURN, WAIT, MOVE, IDLE, FOLLOW, BUILD, ATTACK }
 enum Step { NONE, JUMP, MINE_FRONT_HEAD, MINE_FRONT_ABOVE, MINE_CEILING }
 
 const JUMP_VELOCITY: float = 5.0
@@ -27,6 +29,7 @@ const FOLLOW_DISTANCE: float = 2.5  ## so weit bleibt er hinter der Figur
 const REPLAN_SECONDS: float = 1.0  ## so oft plant er höchstens neu (Ziel bewegt sich, Weg zu Ende)
 const REPLAN_GOAL_MOVED: float = 1.5  ## ab so viel Zielbewegung lohnt ein neuer Weg
 const WAYPOINT_RADIUS: float = 0.25  ## so nah an der Zellenmitte gilt ein Wegpunkt als erreicht
+const SCAN_SECONDS: float = 0.5  ## so oft hält ein Soldat nach Feinden Ausschau
 
 var job: String = ""
 var carried: Dictionary = {}  ## Gegenstand -> Anzahl
@@ -68,6 +71,14 @@ var _path_goal: Vector3  ## Ziel, für das der Weg geplant wurde
 var _path_planned: bool = false
 var _path_complete: bool = true  ## der Weg führt bis ans Ziel; false = am Ende durchgraben (Notfall)
 var _replan_left: float = 0.0
+var _damage: float = 0.0  ## Schaden je Schlag; 0 = kämpft nicht (Sammler)
+var _attack_range: float = 1.6
+var _attack_cooldown: float = 1.0
+var _sight: float = 12.0
+var _foe: Node3D  ## wen er angreift
+var _after_attack: State = State.IDLE  ## was er nach dem Kampf wieder tut
+var _attack_left: float = 0.0  ## Sekunden bis zum nächsten Schlag
+var _scan_left: float = 0.0
 
 
 func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_village: Village) -> void:
@@ -84,6 +95,12 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	_capacity = int(unit_data.get("carry_capacity", 10))
 	_mining_speed = float(unit_data.get("mining_speed", 1.0))
 	_reach = float(unit_data.get("reach", 5.0))
+	_damage = float(unit_data.get("damage", 0.0))
+	_attack_range = float(unit_data.get("attack_range", 1.6))
+	_attack_cooldown = float(unit_data.get("attack_cooldown", 1.0))
+	_sight = float(unit_data.get("sight", 12.0))
+	if get_jobs().is_empty():
+		_state = State.IDLE  # Soldat: keine Arbeit suchen
 	var material := StandardMaterial3D.new()
 	material.albedo_color = Color.html(String(unit_data.get("color", "#ffffff"))) * (Color.WHITE if village == null else village.tint)
 	($Body as MeshInstance3D).material_override = material
@@ -135,6 +152,24 @@ func order_build(site: Building) -> void:
 
 func order_stop() -> void:
 	_state = State.IDLE
+
+
+## Angreifen, bis das Ziel besiegt ist. false: diese Einheit kämpft nicht (Sammler).
+func order_attack(target: Node3D) -> bool:
+	if _damage <= 0.0:
+		return false
+	_attack(target, State.IDLE)
+	return true
+
+
+func is_attacking() -> bool:
+	return _state == State.ATTACK or (_state == State.MINE and _resume == State.ATTACK)
+
+
+func _attack(target: Node3D, afterwards: State) -> void:
+	_foe = target
+	_after_attack = afterwards
+	_start_walk(State.ATTACK)
 
 
 func order_follow(leader: Node3D) -> void:
@@ -255,6 +290,14 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= _gravity * delta
 	velocity.x = 0.0
 	velocity.z = 0.0
+	_attack_left -= delta
+	if _damage > 0.0 and (_state == State.IDLE or _state == State.FOLLOW):
+		_scan_left -= delta
+		if _scan_left <= 0.0:  # nicht jedes Bild suchen
+			_scan_left = SCAN_SECONDS
+			var foe: Node3D = Combat.nearest(Combat.targets_of(village.enemies), global_position, _sight)
+			if foe != null:
+				_attack(foe, _state)
 	match _state:
 		State.FIND:
 			_find_work()
@@ -275,6 +318,20 @@ func _physics_process(delta: float) -> void:
 				_site.add_work(delta * _stat("build_speed", 1.0))
 			else:
 				_walk(delta)
+		State.ATTACK:
+			if not Combat.is_alive(_foe):
+				_foe = null
+				_start_walk(_after_attack)
+			else:
+				var box: AABB = Combat.box_of(_foe)
+				_goal = box.get_center()
+				if Combat.distance_to_box(global_position + Vector3(0.0, BODY_HEIGHT / 2.0, 0.0), box) > _attack_range:
+					_walk(delta)
+				else:
+					rotation.y = atan2(global_position.x - _goal.x, global_position.z - _goal.z)
+					if _attack_left <= 0.0:
+						_attack_left = _attack_cooldown
+						_foe.call("take_damage", _stat("damage", _damage), self)
 		State.WALK, State.RETURN, State.MOVE:
 			_walk(delta)
 		State.MINE:
@@ -383,6 +440,8 @@ func _path_target() -> Array:
 				return [dropoff.get_aabb(), 1.0]
 		State.BUILD:
 			return [_site.get_aabb(), 1.0]
+		State.ATTACK:
+			return [Combat.box_of(_foe), maxf(0.8, _attack_range - 0.6)]
 		State.WALK:
 			return [AABB(_goal, Vector3.ZERO), 1.5]
 		State.FOLLOW:
@@ -465,7 +524,7 @@ func _walk(delta: float) -> void:
 func _give_up() -> void:
 	if _state == State.MOVE:
 		_state = State.IDLE  # kommt nicht hin: bleibt stehen, wo er ist
-	elif _state == State.FOLLOW or _state == State.BUILD:
+	elif _state == State.FOLLOW or _state == State.BUILD or _state == State.ATTACK:
 		_start_walk(_state)  # Befehl nicht vergessen: weiter versuchen
 	elif _state == State.WALK:
 		if _method == "trees":

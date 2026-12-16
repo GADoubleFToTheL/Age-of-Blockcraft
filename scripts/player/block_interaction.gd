@@ -233,6 +233,14 @@ func pointed_thing(hit: VoxelRaycastResult) -> Node3D:
 	return Combat.pick(_village.buildings + Combat.targets_of(_village.enemies), from, direction, max_distance)
 
 
+## Feind im Fadenkreuz bis max_distance (weiter als die eigene Reichweite, für Befehle an Soldaten), sonst null.
+func pointed_foe(max_distance: float) -> Node3D:
+	var hit: VoxelRaycastResult = pointed_voxel(max_distance)
+	var from: Vector3 = _camera.global_position
+	return Combat.pick(Combat.targets_of(_village.enemies), from, -_camera.global_basis.z,
+		max_distance + from.distance_to(_head.global_position) if hit == null else hit.distance)
+
+
 func _in_attack_reach(target: Node3D) -> bool:
 	var from: Vector3 = _camera.global_position
 	return Combat.ray_distance(target, from, -_camera.global_basis.z) <= attack_reach + from.distance_to(_head.global_position)

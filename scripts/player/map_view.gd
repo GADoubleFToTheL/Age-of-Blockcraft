@@ -107,6 +107,18 @@ func toggle_follow(leader: Node3D) -> String:
 	return "%d folgen dir" % selected.size()
 
 
+## Ausgewählte Soldaten greifen target an (Rechtsklick in der Karte, Taste G in der Figur-Ansicht). Gibt den Hinweis zurück.
+func order_attack(target: Node3D) -> String:
+	_drop_invalid()
+	if selected.is_empty():
+		return "Niemand ausgewählt – in der Kartenansicht (Tab) auswählen"
+	var count: int = 0
+	for villager: Villager in selected:
+		if villager.order_attack(target):
+			count += 1
+	return "%d greifen an" % count if count > 0 else "Nur Soldaten können angreifen"
+
+
 func _process(delta: float) -> void:
 	if not active:
 		return
@@ -171,7 +183,7 @@ func _finish_selection() -> void:
 		hint.emit("%d ausgewählt – Rechtsklick: Befehl" % selected.size(), 2.0)
 
 
-## Rechtsklick: Block einer Aufgabe (units.json "blocks") = dort arbeiten, sonst hingehen.
+## Rechtsklick: Feind = angreifen, Baustelle = bauen, Block einer Aufgabe (units.json "blocks") = dort arbeiten, sonst hingehen.
 func _command() -> void:
 	_drop_invalid()
 	if selected.is_empty():
@@ -180,8 +192,12 @@ func _command() -> void:
 	var hit: VoxelRaycastResult = pointed_voxel()
 	var mouse: Vector2 = get_viewport().get_mouse_position()
 	var from: Vector3 = _camera.project_ray_origin(mouse)
-	var site: Building = Building.pick(_village.buildings, from, _camera.project_ray_normal(mouse),
-		from.distance_to(Vector3(hit.position)) if hit != null else COMMAND_REACH)
+	var max_distance: float = from.distance_to(Vector3(hit.position)) if hit != null else COMMAND_REACH
+	var foe: Node3D = Combat.pick(Combat.targets_of(_village.enemies), from, _camera.project_ray_normal(mouse), max_distance)
+	if foe != null:
+		hint.emit(order_attack(foe), 2.0)
+		return
+	var site: Building = Building.pick(_village.buildings, from, _camera.project_ray_normal(mouse), max_distance)
 	if site != null and not site.is_finished():
 		for villager: Villager in selected:
 			villager.order_build(site)

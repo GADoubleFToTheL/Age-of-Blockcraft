@@ -17,7 +17,10 @@ var village: Village  ## wem es gehört (null in Tests)
 var health: float = 1.0
 var max_health: float = 1.0
 
+var train_queue: Array[String] = []  ## Einheiten (id aus units.json), die noch ausgebildet werden; bezahlt sind sie schon
+
 var _material: StandardMaterial3D
+var _train_time: float = 0.0  ## Sekunden Ausbildung der vordersten Einheit
 var _recipe_time: float = 0.0  ## Sekunden seit Beginn des laufenden Durchgangs
 var _health_bar: MeshInstance3D
 
@@ -105,6 +108,49 @@ func convert_items(times: int, village: Village, inventory: Inventory) -> int:
 			village.add_stock(item_id, int(recipe["output"][item_id]))
 		done += 1
 	return done
+
+
+## Warum diese Einheit hier (noch) nicht ausgebildet werden kann; leer = es geht.
+## Gilt für Gebäude mit "opens": "training" und Einheiten, deren "trained_in" dieses Gebäude ist.
+func train_problem(unit_id: String, units: Dictionary, items: Dictionary, inventory: Inventory) -> String:
+	var unit: Dictionary = units.get(unit_id, {})
+	if not is_finished() or String(data.get("opens", "")) != "training" or String(unit.get("trained_in", "")) != building_id:
+		return "Wird hier nicht ausgebildet"
+	if village.research != null:
+		var locked: String = village.research.building_problem(unit)  # gleiche Angaben: "age" und "requires_tech"
+		if not locked.is_empty():
+			return locked
+	if not village.has_room_for_unit():
+		return "Kein Platz (%d von %d)" % [village.units.size() + village.queued_units(), village.unit_capacity()]
+	var lacking: Dictionary = village.missing(unit.get("cost", {}), inventory)
+	return "" if lacking.is_empty() else "Es fehlen: " + BuildMode.cost_text(lacking, items)
+
+
+## Bezahlt (wie beim Bauen) und reiht die Einheit ein. false (und nichts bezahlt), wenn es nicht geht.
+func train(unit_id: String, units: Dictionary, items: Dictionary, inventory: Inventory) -> bool:
+	if not train_problem(unit_id, units, items, inventory).is_empty():
+		return false
+	train_queue.append(unit_id)  # vor dem Bezahlen: wer auf "changed" hört, sieht den Platz schon vergeben
+	village.pay(units[unit_id].get("cost", {}), inventory)
+	return true
+
+
+## Bildet die vorderste Einheit weiter aus. Gibt ihre id zurück, sobald sie fertig ist (sonst "").
+func tick_training(delta: float, units: Dictionary) -> String:
+	if train_queue.is_empty():
+		return ""
+	_train_time += delta
+	if train_seconds_left(units) > 0.0:
+		return ""
+	_train_time = 0.0
+	return train_queue.pop_front()
+
+
+## Sekunden, bis die vorderste Einheit fertig ist (0 ohne Warteschlange).
+func train_seconds_left(units: Dictionary) -> float:
+	if train_queue.is_empty():
+		return 0.0
+	return maxf(0.0, float(units.get(train_queue[0], {}).get("train_time", 10.0)) - _train_time)
 
 
 ## Baufortschritt nach seconds Arbeit; mehrere Arbeiter rufen das jeder für sich auf.

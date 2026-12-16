@@ -186,5 +186,23 @@
 		"color": "#3f3a6b",
 		"foundation": "stone",
 		"opens": "enchanting"
+	},
+	"barracks": {
+		"name": "Kaserne",
+		"age": 1,
+		"cost": {
+			"wood": 40,
+			"stone": 20
+		},
+		"health": 400.0,
+		"build_time": 20.0,
+		"size": [
+			4,
+			2,
+			3
+		],
+		"color": "#7a4b3a",
+		"foundation": "dirt",
+		"opens": "training"
 	}
 }

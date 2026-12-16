@@ -38,6 +38,7 @@ var _regen: float = 0.0  ## Leben pro Sekunde
 var _regen_delay: float = 0.0  ## Sekunden ohne Treffer, bevor die Erholung beginnt
 var _since_hit: float = 0.0
 var _spawn_point: Vector3
+var _order_reach: float = 60.0  ## so weit reicht der Angriffsbefehl (Taste G)
 var _window: Control  ## gerade offenes Fenster, sonst null
 var _window_action: String = ""  ## Taste, die dieses Fenster auch wieder schließt
 var _held: MeshInstance3D  ## Anzeige des gewählten Gegenstands in der Ich-Sicht (schlichter Platzhalter)
@@ -55,6 +56,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_regen = float(player_data.get("health_regen", 1.0))
 	_regen_delay = float(player_data.get("health_regen_delay", 8.0))
 	_spawn_point = global_position
+	_order_reach = float(player_data.get("order_reach", 60.0))
 	inventory = Inventory.new(items, int(player_data.get("hotbar_slots", 9)), int(player_data.get("inventory_slots", 18)))
 	_interaction.reach = float(player_data.get("reach", 10.0))
 	_interaction.attack_damage = float(player_data.get("damage", 2.0))
@@ -167,6 +169,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif captured and event.is_action_pressed("follow"):
 		_hud.show_hint(_map_view.toggle_follow(self))
+	elif captured and event.is_action_pressed("attack_target"):
+		var foe: Node3D = _interaction.pointed_foe(_order_reach)
+		_hud.show_hint("Kein Gegner im Fadenkreuz" if foe == null else _map_view.order_attack(foe))
 	elif event.is_action_pressed("toggle_view"):
 		_set_third_person(_spring_arm.spring_length == 0.0)
 	elif event.is_action_pressed("release_mouse"):
@@ -251,6 +256,9 @@ func _use_building(building: Building) -> void:
 			_set_window(_hud.convert_window, "interact")
 		"enchanting":
 			_set_window(_hud.enchant_window, "interact")
+		"training":
+			_hud.train_window.show_building(building)
+			_set_window(_hud.train_window, "interact")
 
 
 ## Gewählter Gegenstand als farbiger Kasten in der Hand (nur Ich-Sicht); Werkzeug und Waffe länglich.

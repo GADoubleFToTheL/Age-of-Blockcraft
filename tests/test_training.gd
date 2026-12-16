@@ -1,0 +1,134 @@
+extends GdUnitTestSuite
+## Kaserne und Soldaten: Ausbilden (Sperren, Bezahlen, Platz, Warteschlange) und der Angriff der Einheiten.
+
+const UNITS: Dictionary = {
+	"club": {"name": "Keule", "trained_in": "barracks", "cost": {"wood": 25}, "train_time": 10.0, "health": 40.0, "damage": 4.0,
+		"attack_range": 1.6, "attack_cooldown": 1.0, "sight": 12.0},
+	"spear": {"name": "Speer", "trained_in": "barracks", "age": 2, "requires_tech": "bronze_tools", "cost": {"wood": 20}, "train_time": 5.0},
+	"gatherer": {"name": "Sammler", "trained_in": "hut", "health": 25.0, "jobs": {"wood": {"method": "trees"}}},
+}
+const ITEMS: Dictionary = {"wood": {"name": "Holz", "stack_size": 64}}
+
+
+## Welt ohne Gelände: alles geladen, nirgends ein Block.
+class EmptyWorld extends WorldAccess:
+	func _init(terrain: VoxelTerrain) -> void:
+		super(terrain, null, {}, null)
+
+	func is_loaded(_pos: Vector3i, _radius: int = 2) -> bool:
+		return true
+
+	func block_at(_pos: Vector3i) -> String:
+		return ""
+
+	func is_solid(_pos: Vector3i) -> bool:
+		return false
+
+
+func _barracks(village: Village, as_site: bool = false) -> Building:
+	var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(building)
+	building.setup("barracks", {"name": "Kaserne", "size": [4, 2, 3], "build_time": 20.0, "opens": "training"}, Vector3i(20, 0, 0), as_site, village)
+	village.buildings.append(building)
+	return building
+
+
+func _unit(village: Village, unit_id: String, at: Vector3, world: WorldAccess = null) -> Villager:
+	var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	add_child(unit)
+	unit.global_position = at
+	unit.setup(UNITS[unit_id], "", world, village)
+	village.units.append(unit)
+	return unit
+
+
+func test_train_problem_names_the_reason() -> void:
+	var village := Village.new(2)
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), ITEMS)
+	village.unit_limit = 2
+	var barracks: Building = _barracks(village)
+	assert_str(barracks.train_problem("gatherer", UNITS, ITEMS, null)).is_equal("Wird hier nicht ausgebildet")
+	assert_str(barracks.train_problem("spear", UNITS, ITEMS, null)).starts_with("Ab ")
+	village.research.age = 2
+	assert_str(barracks.train_problem("spear", UNITS, ITEMS, null)).starts_with("Braucht ")
+	assert_str(barracks.train_problem("club", UNITS, ITEMS, null)).is_equal("Es fehlen: 25 Holz")
+	village.add_stock("wood", 100)
+	assert_str(barracks.train_problem("club", UNITS, ITEMS, null)).is_empty()
+	assert_str(_barracks(village, true).train_problem("club", UNITS, ITEMS, null)).is_equal("Wird hier nicht ausgebildet")  # Baustelle
+
+
+func test_training_pays_and_reserves_the_place() -> void:
+	var village := Village.new(2)  # ohne Forschung zählt nur die Leistungsgrenze: 2 Plätze
+	var barracks: Building = _barracks(village)
+	village.add_stock("wood", 100)
+	assert_bool(barracks.train("club", UNITS, ITEMS, null)).is_true()
+	assert_int(village.get_stock("wood")).is_equal(75)
+	assert_bool(barracks.train("club", UNITS, ITEMS, null)).is_true()
+	assert_bool(village.has_room_for_unit()).is_false()  # beide Plätze sind schon vergeben
+	assert_str(barracks.train_problem("club", UNITS, ITEMS, null)).is_equal("Kein Platz (2 von 2)")
+	assert_bool(barracks.train("club", UNITS, ITEMS, null)).is_false()
+	assert_int(village.get_stock("wood")).is_equal(50)  # der dritte wurde nicht bezahlt
+
+
+func test_queue_trains_one_after_the_other() -> void:
+	var village := Village.new(5)
+	var barracks: Building = _barracks(village)
+	village.add_stock("wood", 100)
+	barracks.train("club", UNITS, ITEMS, null)
+	barracks.train("club", UNITS, ITEMS, null)
+	assert_str(barracks.tick_training(6.0, UNITS)).is_empty()
+	assert_float(barracks.train_seconds_left(UNITS)).is_equal(4.0)
+	assert_str(TrainWindow.queue_text(barracks.train_queue, 4.0, UNITS)).is_equal("In Ausbildung: Keule – noch 4 s · 1 weitere warten")
+	assert_str(barracks.tick_training(4.0, UNITS)).is_equal("club")
+	assert_str(barracks.tick_training(6.0, UNITS)).is_empty()  # der zweite beginnt von vorn
+	assert_str(barracks.tick_training(4.0, UNITS)).is_equal("club")
+	assert_str(barracks.tick_training(100.0, UNITS)).is_empty()
+	assert_str(TrainWindow.queue_text(barracks.train_queue, 0.0, UNITS)).is_equal("Niemand in Ausbildung")
+	assert_array(TrainWindow.units_at("barracks", UNITS)).contains_exactly(["club", "spear"])
+
+
+func test_only_soldiers_take_the_attack_order() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	var foe: Villager = _unit(enemy, "gatherer", Vector3(50, 0, 0))
+	var gatherer: Villager = _unit(village, "gatherer", Vector3.ZERO)
+	var soldier: Villager = _unit(village, "club", Vector3.ZERO)
+	assert_int(soldier._state).is_equal(Villager.State.IDLE)  # Soldaten suchen keine Arbeit
+	assert_bool(gatherer.order_attack(foe)).is_false()
+	assert_bool(gatherer.is_attacking()).is_false()
+	assert_bool(soldier.order_attack(foe)).is_true()
+	assert_bool(soldier.is_attacking()).is_true()
+
+
+func test_soldier_strikes_in_range_with_pause() -> void:
+	var world := EmptyWorld.new(auto_free(VoxelTerrain.new()))
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var foe: Villager = _unit(enemy, "gatherer", Vector3(1.2, 0, 0))
+	var soldier: Villager = _unit(village, "club", Vector3.ZERO, world)
+	soldier._physics_process(0.6)  # sieht den Feind von selbst (ohne Befehl)
+	assert_bool(soldier.is_attacking()).is_true()
+	soldier._physics_process(0.1)
+	assert_float(foe.health).is_equal(21.0)
+	soldier._physics_process(0.5)  # Pause von 1 s noch nicht um
+	assert_float(foe.health).is_equal(21.0)
+	soldier._physics_process(0.6)
+	assert_float(foe.health).is_equal(17.0)
+	foe.take_damage(100.0)
+	soldier._physics_process(0.1)
+	assert_int(soldier._state).is_equal(Villager.State.IDLE)  # Ziel besiegt: wieder bereit
+	village.enemies.clear()
+
+
+func test_nearest_target() -> void:
+	var enemy := Village.new(5)
+	var near: Villager = _unit(enemy, "gatherer", Vector3(5, 0, 0))
+	var far: Villager = _unit(enemy, "gatherer", Vector3(9, 0, 0))
+	var targets: Array[Node3D] = Combat.targets_of([enemy])
+	assert_object(Combat.nearest(targets, Vector3.ZERO, 12.0)).is_same(near)
+	assert_object(Combat.nearest(targets, Vector3.ZERO, 3.0)).is_null()  # außer Sichtweite
+	near.health = 0.0
+	assert_object(Combat.nearest(targets, Vector3.ZERO, 12.0)).is_same(far)  # Besiegte zählen nicht
+	assert_float(Combat.distance_to_box(Vector3(3, 1, 0), AABB(Vector3.ZERO, Vector3(1, 2, 1)))).is_equal(2.0)
+	assert_float(Combat.distance_to_box(Vector3(0.5, 1, 0.5), AABB(Vector3.ZERO, Vector3(1, 2, 1)))).is_equal(0.0)

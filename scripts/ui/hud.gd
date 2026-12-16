@@ -28,6 +28,7 @@ var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 @onready var magic_tree: ResearchTree = $MagicTree
 @onready var convert_window: ConvertWindow = $ConvertWindow
 @onready var enchant_window: EnchantWindow = $EnchantWindow
+@onready var train_window: TrainWindow = $TrainWindow
 @onready var _interact_hint: Label = $InteractHint
 
 
@@ -106,6 +107,7 @@ func show_village(village: Village) -> void:
 	crafting_window.setup(village, _inventory, _items)
 	convert_window.setup(village, _inventory, _items)
 	enchant_window.setup(village, _inventory, _items, _enchantments)
+	train_window.setup(village, _inventory, _items, GameData.load_json(GameData.UNITS_PATH))
 	_refresh_village()
 	_rebuild_build_bar()
 

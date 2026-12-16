@@ -108,7 +108,18 @@ func research_per_second() -> float:
 	return total
 
 
+## Einheiten, die gerade ausgebildet werden; ihr Platz ist schon vergeben.
+func queued_units() -> int:
+	var total: int = 0
+	for building: Node3D in buildings:
+		total += (building as Building).train_queue.size()
+	return total
+
+
+## So viele Einheiten darf das Dorf haben: Platz im Dorf, höchstens die Leistungsgrenze.
+func unit_capacity() -> int:
+	return unit_limit if research == null else mini(unit_limit, population_limit())
+
+
 func has_room_for_unit() -> bool:
-	if research == null:
-		return units.size() < unit_limit
-	return units.size() < mini(unit_limit, population_limit())
+	return units.size() + queued_units() < unit_capacity()

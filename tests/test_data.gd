@@ -130,6 +130,32 @@ func test_buildings_reference_known_things() -> void:
 				.override_failure_message("Aufgabe '%s' fehlt bei Einheit '%s'" % [spawn.get("job", ""), spawn.get("unit", "")]).is_true()
 
 
+## Einheiten zum Ausbilden: Gebäude mit "opens": "training", bekannte Kosten und Forschung, vollständige Kampfwerte.
+func test_trained_units() -> void:
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	for building_id: String in buildings:
+		if String(buildings[building_id].get("opens", "")) == "training":
+			assert_array(TrainWindow.units_at(building_id, units)).override_failure_message("In '%s' wird niemand ausgebildet" % building_id).is_not_empty()
+	var soldiers: int = 0
+	for unit_id: String in units:
+		var unit: Dictionary = units[unit_id]
+		if float(unit.get("damage", 0.0)) <= 0.0:
+			continue
+		soldiers += 1
+		assert_str(String(buildings.get(unit.get("trained_in", ""), {}).get("opens", ""))).override_failure_message("'%s': Gebäude zum Ausbilden fehlt" % unit_id).is_equal("training")
+		for item_id: String in unit.get("cost", {}):
+			assert_bool(_items.has(item_id)).override_failure_message("'%s' kostet unbekanntes '%s'" % [unit_id, item_id]).is_true()
+		if unit.has("requires_tech"):
+			assert_bool(techs.has(unit["requires_tech"])).override_failure_message("'%s' braucht unbekannte Forschung" % unit_id).is_true()
+		for key: String in ["train_time", "attack_range", "attack_cooldown", "sight", "speed", "mining_speed"]:
+			assert_float(float(unit.get(key, 0.0))).override_failure_message("'%s': '%s' fehlt" % [unit_id, key]).is_greater(0.0)
+		assert_bool(unit.has("jobs")).is_false()  # Soldaten arbeiten nicht
+	assert_int(soldiers).is_greater_equal(3)
+	assert_float(float(GameData.load_json(GameData.PLAYER_PATH).get("order_reach", 0.0))).is_greater(0.0)
+
+
 func test_research_data_references() -> void:
 	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
 	var ages: Dictionary = GameData.load_json(GameData.AGES_PATH)
@@ -181,6 +207,7 @@ func test_milestones_reference_known_things() -> void:
 		"building": GameData.load_json(GameData.BUILDINGS_PATH),
 		"age": GameData.load_json(GameData.AGES_PATH),
 		"enchant": GameData.load_json(GameData.ENCHANTMENTS_PATH),
+		"unit": GameData.load_json(GameData.UNITS_PATH),
 	}
 	var milestones: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
 	assert_bool(milestones.is_empty()).is_false()
@@ -239,7 +266,7 @@ func test_equipment_and_crafting_references() -> void:
 			assert_bool(_items.has(cost_id)).override_failure_message("'%s' kostet unbekanntes '%s'" % [item_id, cost_id]).is_true()
 	for building_id: String in buildings:
 		var opens: String = buildings[building_id].get("opens", "")
-		assert_bool(opens in ["", "crafting", "convert", "enchanting"]).override_failure_message("Unbekanntes Fenster '%s' bei '%s'" % [opens, building_id]).is_true()
+		assert_bool(opens in ["", "crafting", "convert", "enchanting", "training"]).override_failure_message("Unbekanntes Fenster '%s' bei '%s'" % [opens, building_id]).is_true()
 		var conversion: Dictionary = buildings[building_id].get("convert", {})
 		assert_bool(opens != "convert" or not conversion.get("input", {}).is_empty()) \
 			.override_failure_message("'%s' wandelt nichts um" % building_id).is_true()
