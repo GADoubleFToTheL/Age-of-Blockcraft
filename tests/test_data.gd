@@ -28,6 +28,13 @@ func test_every_places_block_is_a_block() -> void:
 				"Gegenstand '%s' setzt Block '%s', der fehlt in blocks.json" % [item_id, block]).is_true()
 
 
+func test_block_textures_exist() -> void:
+	for tile_name: String in BlockLibrary.tile_names(_blocks):
+		if tile_name != "":
+			assert_bool(ResourceLoader.exists(BlockLibrary.TILE_DIR + tile_name + ".png")).override_failure_message(
+				"Bild '%s.png' fehlt in assets/blocks/" % tile_name).is_true()
+
+
 func test_world_blocks_exist() -> void:
 	for block_id: String in WORLD_BLOCKS:
 		assert_bool(_blocks.has(block_id)).override_failure_message("Block '%s' fehlt in blocks.json" % block_id).is_true()

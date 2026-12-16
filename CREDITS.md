@@ -22,6 +22,15 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ```
 
+## Grafiken von Kenney (CC0)
+
+Alle Grafiken stammen von Kenney (www.kenney.nl), Lizenz **Creative Commons Zero (CC0)** –
+frei verwendbar, auch verändert, Namensnennung freiwillig.
+Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
+
+- `assets/blocks/` – aus „Voxel Pack“ (https://opengameart.org/content/voxel-pack).
+  Farben von Gras, Laub, Erde, Stamm und Lehm wurden angepasst.
+
 ## gdUnit4 (Test-Werkzeug)
 
 Quelle: https://github.com/godot-gdunit-labs/gdUnit4, Version v6.2.3, Lizenz: MIT.

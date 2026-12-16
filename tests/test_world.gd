@@ -11,8 +11,43 @@ func test_library_matches_blocks_json() -> void:
 	for block_id: String in blocks:
 		assert_int(library.get_model_index_from_resource_name(block_id)).is_equal(expected_id)
 		var model: VoxelBlockyModel = library.models[expected_id]
-		assert_that(model.color).is_equal(Color(blocks[block_id]["color"]))
+		var textured: bool = blocks[block_id].has("texture")
+		assert_that(model.color).is_equal(Color.WHITE if textured else Color(blocks[block_id]["color"]))
 		expected_id += 1
+
+
+func test_block_faces_come_from_the_data() -> void:
+	assert_array(BlockLibrary.faces_of({"texture": "stone"})).is_equal(["stone", "stone", "stone"])
+	assert_array(BlockLibrary.faces_of({"texture": {"top": "a", "side": "b", "bottom": "c"}})).is_equal(["a", "b", "c"])
+	assert_array(BlockLibrary.faces_of({"texture": {"side": "b"}})).is_equal(["b", "b", "b"])
+	assert_array(BlockLibrary.faces_of({"color": "#ff0000"})).is_equal(["", "", ""])
+
+
+func test_texture_sheet_has_one_field_per_picture() -> void:
+	var blocks: Dictionary = {
+		"plain": {"color": "#ff0000"},
+		"grass": {"texture": {"top": "grass_top", "side": "dirt_grass", "bottom": "dirt"}},
+		"dirt": {"texture": "dirt"},
+	}
+	# Platz 0 bleibt weiß für einfarbige Blöcke, jedes Bild kommt nur einmal vor.
+	assert_array(BlockLibrary.tile_names(blocks)).is_equal(["", "grass_top", "dirt_grass", "dirt"])
+	assert_int(BlockLibrary.atlas_columns(4)).is_equal(2)
+	assert_int(BlockLibrary.atlas_columns(5)).is_equal(4)
+	assert_int(BlockLibrary.atlas_columns(17)).is_equal(8)
+
+
+func test_grass_shows_three_different_pictures() -> void:
+	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
+	var grass := library.models[library.get_model_index_from_resource_name("grass")] as VoxelBlockyModelCube
+	var top: Vector2i = grass.get_tile(VoxelBlockyModel.SIDE_POSITIVE_Y)
+	var side: Vector2i = grass.get_tile(VoxelBlockyModel.SIDE_POSITIVE_X)
+	var bottom: Vector2i = grass.get_tile(VoxelBlockyModel.SIDE_NEGATIVE_Y)
+	assert_that(top).is_not_equal(side)
+	assert_that(side).is_not_equal(bottom)
+	assert_that(grass.get_tile(VoxelBlockyModel.SIDE_NEGATIVE_Z)).is_equal(side)
+	var dirt := library.models[library.get_model_index_from_resource_name("dirt")] as VoxelBlockyModelCube
+	assert_that(dirt.get_tile(VoxelBlockyModel.SIDE_POSITIVE_Y)).is_equal(bottom)
 
 
 func test_generator_layers() -> void:

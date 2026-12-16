@@ -21,7 +21,7 @@ Sag mir ehrlich, wenn etwas eine schlechte Idee oder viel Aufwand ist.
 
 ## Grundregel: Inhalte sind Daten, nicht Code
 Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
-- `data/blocks.json` – Blöcke (Zeitalter, Härte, benötigtes Werkzeug, Drop)
+- `data/blocks.json` – Blöcke (Zeitalter, Härte, benötigtes Werkzeug, Drop, Textur aus `assets/blocks/`)
 - `data/ages.json` – Zeitalter und Aufstiegskosten
 - `data/techs.json` – Forschungen (Kosten, Voraussetzungen, Effekte)
 - `data/units.json`, `data/buildings.json`

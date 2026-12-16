@@ -8,7 +8,8 @@
 			"item": "stone",
 			"amount": 1
 		},
-		"color": "#808080"
+		"color": "#808080",
+		"texture": "stone"
 	},
 	"dirt": {
 		"name": "Erde",
@@ -19,7 +20,8 @@
 			"item": "dirt",
 			"amount": 1
 		},
-		"color": "#7a5230"
+		"color": "#7a5230",
+		"texture": "dirt"
 	},
 	"grass": {
 		"name": "Gras",
@@ -30,7 +32,12 @@
 			"item": "dirt",
 			"amount": 1
 		},
-		"color": "#4f9a3a"
+		"color": "#4f9a3a",
+		"texture": {
+			"top": "grass_top",
+			"side": "dirt_grass",
+			"bottom": "dirt"
+		}
 	},
 	"log": {
 		"name": "Baumstamm",
@@ -42,7 +49,12 @@
 			"amount": 1
 		},
 		"plant": true,
-		"color": "#6b4a2b"
+		"color": "#6b4a2b",
+		"texture": {
+			"top": "trunk_top",
+			"side": "trunk_side",
+			"bottom": "trunk_top"
+		}
 	},
 	"leaves": {
 		"name": "Laub",
@@ -51,7 +63,8 @@
 		"required_tool": "none",
 		"drop": null,
 		"plant": true,
-		"color": "#2f6b26"
+		"color": "#2f6b26",
+		"texture": "leaves"
 	},
 	"clay": {
 		"name": "Lehm",
@@ -62,7 +75,8 @@
 			"item": "clay",
 			"amount": 1
 		},
-		"color": "#b8935a"
+		"color": "#b8935a",
+		"texture": "redsand"
 	},
 	"flint": {
 		"name": "Feuerstein",
@@ -73,7 +87,8 @@
 			"item": "flint",
 			"amount": 1
 		},
-		"color": "#3f4650"
+		"color": "#3f4650",
+		"texture": "stone_coal"
 	},
 	"copper_ore": {
 		"name": "Kupfererz",
@@ -85,6 +100,7 @@
 			"amount": 1
 		},
 		"color": "#b5703f",
+		"texture": "stone_browniron",
 		"ore": {
 			"min_depth": 1,
 			"max_depth": 8,
@@ -102,6 +118,7 @@
 			"amount": 1
 		},
 		"color": "#b9bcc8",
+		"texture": "stone_silver",
 		"ore": {
 			"min_depth": 3,
 			"max_depth": 12,
@@ -119,6 +136,7 @@
 			"amount": 1
 		},
 		"color": "#8c6f5e",
+		"texture": "greystone_ruby",
 		"ore": {
 			"min_depth": 2,
 			"max_depth": 10,
@@ -136,6 +154,7 @@
 			"amount": 1
 		},
 		"color": "#7fd6e8",
+		"texture": "stone_diamond",
 		"ore": {
 			"min_depth": 9,
 			"max_depth": 16,
