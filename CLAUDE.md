@@ -26,12 +26,17 @@ Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
 - `data/techs.json` – Forschungen (Kosten, Voraussetzungen, Effekte)
 - `data/units.json`, `data/buildings.json` (Aussehen: `"model"` nennt ein Modell aus `assets/units/` bzw. `assets/buildings/`)
 - `data/enchantments.json` – Verzauberungen (für welche Gegenstände, Stufen, Effekte, Kosten)
-- `data/settings.json` – Grafik-Einstellungen (Sichtweite, Einheitenlimit, Effekte)
+- `data/settings.json` – Grafik-Einstellungen (Sichtweite, Einheitenlimit, Effekte), Abstand des automatischen Speicherns
 - `data/items.json` – Gegenstände (Name, Stapelgröße, Farbe, Bild, welcher Block gesetzt wird, Rucksack-Felder)
 - `data/player.json` – Grundwerte der Figur (Felder in Schnellleiste/Inventar, Abbau-Tempo, Reichweite, Modell)
 - `data/ai.json` – das Gegner-Volk (Name, Farbe, Lage des Dorfes, Start-Gebäude)
 - `data/work.json` – wie freie Dorfbewohner entscheiden (Wunsch-Vorrat, Suchumkreis, Treppentiefe, Flucht)
 - `data/world.json` – die Welt (wie dicht Bäume stehen, wie schnell sie nachwachsen)
+- `data/modes.json` – Spielmodi (Name, Ziel, Tempo-Faktoren, mit oder ohne Gegner)
+
+Spielstände liegen nicht im Projekt, sondern im Benutzerordner (`user://saves/`, drei Plätze).
+Neue Blöcke in `blocks.json` **immer ans Ende** setzen: das Gelände merkt sich Blöcke als Nummer in dieser Reihenfolge,
+umsortierte oder gelöschte Blöcke machen alte Spielstände unbrauchbar (sie werden dann mit Meldung abgelehnt).
 
 Neue Inhalte (Block, Forschung, Zeitalter, Verzauberung) = **nur Daten ergänzen**.
 Wenn dafür Code geändert werden muss, sag mir vorher warum.

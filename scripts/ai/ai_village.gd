@@ -56,6 +56,29 @@ func configure(ai_village: Village, config: Dictionary, buildings: Dictionary, u
 	_attack_size = int(_attack.get("size", 3))
 
 
+## Für den Spielstand: die Uhr des Dorfes und der laufende Angriff (Soldaten als Platz in village.units).
+func save_state() -> Dictionary:
+	var raid: Array[int] = []
+	for soldier: Variant in _raid:
+		if Combat.is_alive(soldier):
+			raid.append(village.units.find(soldier))
+	return {"started": _started, "time": _time, "next_attack": _next_attack, "attack_size": _attack_size,
+		"raiding": _raiding, "raid": raid}
+
+
+## Nach configure() und nachdem Gebäude und Einheiten des Dorfes wieder stehen.
+func load_state(state: Dictionary) -> void:
+	_started = bool(state.get("started", false))  # sonst stellt es ein zweites Start-Lager hin
+	_time = float(state.get("time", 0.0))
+	_next_attack = float(state.get("next_attack", _next_attack))
+	_attack_size = int(state.get("attack_size", _attack_size))
+	_raiding = bool(state.get("raiding", false))
+	_raid.clear()
+	for index: int in state.get("raid", []):
+		if index >= 0 and index < village.units.size():
+			_raid.append(village.units[index] as Villager)  # ihr Ziel bekommen sie beim nächsten Denk-Schritt wieder
+
+
 func setup(world: WorldAccess, root: Node3D, player_start: Vector3) -> void:
 	_world = world
 	_root = root

@@ -140,6 +140,38 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	($Body as MeshInstance3D).material_override = material
 
 
+## Für den Spielstand: Art, Ort, Leben, Getragenes und der Befehl des Spielers.
+## Was er gerade mitten im Tun war (Weg, halb abgebauter Block, Angriffsziel), wird nicht gespeichert:
+## nach dem Laden sucht er sich das neu.
+func save_state() -> Dictionary:
+	var order: String = ""
+	if _ordered and is_following():
+		order = "follow"
+	elif _ordered and _has_work_center:
+		order = "work"
+	elif _ordered:
+		order = "stay"
+	return {"id": unit_id, "position": global_position, "health": health, "carried": carried.duplicate(), "job": job,
+		"order": order, "center": _work_center}
+
+
+## Nach setup(). leader: die Figur, der er folgt (Befehl "follow").
+func load_state(state: Dictionary, leader: Node3D) -> void:
+	health = clampf(float(state.get("health", max_health)), 1.0, max_health)
+	Combat.show_health(_health_bar, health / max_health)
+	carried = (state.get("carried", {}) as Dictionary).duplicate()
+	match String(state.get("order", "")):
+		"follow":
+			if leader != null:
+				order_follow(leader)
+		"stay":
+			order_stop()
+		"work":  # arbeitet rund um die befohlene Stelle weiter; eine Treppe beginnt er dort neu
+			_take_order()
+			_work_center = state.get("center", global_position)
+			_has_work_center = true
+
+
 func set_job(job_id: String) -> void:
 	job = job_id
 	_method = String(_data.get("jobs", {}).get(job_id, {}).get("method", ""))

@@ -7,6 +7,7 @@ extends Node3D
 @onready var _viewer: VoxelViewer = $Player/VoxelViewer
 @onready var _player: Player = $Player
 
+const MENU_SCENE: String = "res://scenes/menu.tscn"
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/units/villager.tscn")
 
 var _village: Village  ## das Dorf des Spielers
@@ -19,11 +20,20 @@ var _ai: AiVillage  ## null im Modus ohne Gegner
 var _had_storehouse: bool = false  ## der Spieler hatte schon ein fertiges Lager (vorher kann er nicht verlieren)
 var _enemy_main_destroyed: bool = false
 var _reported: String = ""
+var _buildings_data: Dictionary
+var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände (für den Spielstand)
+var _forest: Forest
+var _play_time: float = 0.0  ## Sekunden, die in dieser Welt schon gespielt wurden
+var _autosave_seconds: float = 0.0  ## Abstand des automatischen Speicherns (0 = aus)
+var _autosave_left: float = 0.0
+var _saving: bool = false
 var _mode: Dictionary  ## gewählter Spielmodus (data/modes.json): Ziel und ob es einen Gegner gibt  ## zuletzt gemeldetes Spielende ("won"/"lost"); jedes wird nur einmal gemeldet
 
 
 func _ready() -> void:
 	_mode = GameData.mode()
+	# Laden: der Startbildschirm hat geprüft, dass der Stand lesbar ist. Ist er es doch nicht, beginnt ein neues Spiel.
+	var saved: Dictionary = SaveGame.read(GameSession.slot) if GameSession.load_save and GameSession.slot > 0 else {}
 	var blocks: Dictionary = GameData.load_game(GameData.BLOCKS_PATH)
 	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
 	var mesher := VoxelMesherBlocky.new()
@@ -41,7 +51,9 @@ func _ready() -> void:
 	var trees: Dictionary = GameData.load_game(GameData.WORLD_PATH).get("trees", {})
 	generator.tree_chance = float(trees.get("chance", generator.tree_chance))
 
-	_terrain.stream = VoxelStreamMemory.new()  # merkt sich Gegrabenes und Gebautes, auch wenn die Gegend entladen wird
+	# Der Zwischenspeicher merkt sich Gegrabenes und Gebautes, auch wenn die Gegend entladen wird.
+	# Beim Laden liegen die geänderten Abschnitte aus dem Spielstand schon darin.
+	_terrain.stream = WorldAccess.stream_with(saved.get("terrain", {}))
 	_terrain.mesher = mesher
 	_terrain.generator = generator
 
@@ -72,6 +84,10 @@ func _ready() -> void:
 		enemy.enemies = [_village]
 	_village.leader = _player  # gegnerische Soldaten greifen auch die Figur an
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
+	for section: Vector3i in saved.get("terrain", {}):
+		_world_access.changed_sections[section] = true  # bleiben geändert, auch wenn dort nichts Neues passiert
+	_block_names = WorldAccess.block_names(blocks)
+	_buildings_data = GameData.load_game(GameData.BUILDINGS_PATH)
 	_units_data = GameData.load_game(GameData.UNITS_PATH)
 	var buildings_root := Node3D.new()
 	buildings_root.name = "Buildings"
@@ -80,22 +96,28 @@ func _ready() -> void:
 	_units_root.name = "Units"
 	add_child(_units_root)
 	_player.setup(_terrain, library, blocks, items, GameData.load_game(GameData.PLAYER_PATH),
-		_village, GameData.load_game(GameData.BUILDINGS_PATH), buildings_root,
+		_village, _buildings_data, buildings_root,
 		_world_access, settings.get("map_camera", {}), float(view_distance - 32),
 		GameData.load_game(GameData.ENCHANTMENTS_PATH))
 	_player.get_node("BuildMode").building_placed.connect(_on_building_placed)
-	var forest := Forest.new()
-	forest.name = "Forest"
-	add_child(forest)
-	forest.setup(_world_access, _village, trees)
+	_forest = Forest.new()
+	_forest.name = "Forest"
+	add_child(_forest)
+	_forest.setup(_world_access, _village, trees)
 	if enemy != null:
 		_ai = AiVillage.new()
 		_ai.name = "AiVillage"
 		add_child(_ai)
-		_ai.configure(enemy, ai_config, GameData.load_game(GameData.BUILDINGS_PATH), _units_data, items)
+		_ai.configure(enemy, ai_config, _buildings_data, _units_data, items)
 		_ai.setup(_world_access, buildings_root, _player.global_position)
 		_ai.building_placed.connect(_on_building_placed)
 		_add_anchor(_ai.center)
+	if not saved.is_empty():
+		_restore(saved)  # vor den Verbindungen unten: das Wiederaufbauen soll kein Spielende melden
+	_autosave_seconds = float(settings.get("autosave_minutes", 5.0)) * 60.0
+	_autosave_left = _autosave_seconds
+	_player.menu_chosen.connect(_on_menu_chosen)
+	get_tree().auto_accept_quit = GameSession.slot <= 0  # mit Speicherplatz: erst speichern, dann schließen
 	for village: Village in _villages:
 		village.changed.connect(_check_end)  # ein zerstörtes Gebäude meldet das Dorf als Änderung
 		village.research.changed.connect(_check_end)  # Ziel "Zeitalter erreichen"
@@ -103,6 +125,7 @@ func _ready() -> void:
 
 
 func _exit_tree() -> void:
+	get_tree().auto_accept_quit = true
 	for village: Village in _villages:
 		village.enemies.clear()  # sonst halten sich die Völker gegenseitig fest und werden nie freigegeben
 		village.leader = null
@@ -133,6 +156,12 @@ func _add_anchor(at: Vector3) -> void:
 
 
 func _process(delta: float) -> void:
+	_play_time += delta
+	if _autosave_seconds > 0.0:
+		_autosave_left -= delta
+		if _autosave_left <= 0.0:
+			_autosave_left = _autosave_seconds
+			save_game()
 	for village: Village in _villages:
 		village.research.add_points(village.research_per_second() * delta)
 		if village.main_building != null:  # die Gegend ums Hauptlager erkunden, ein paar Spalten pro Bild
@@ -157,15 +186,19 @@ func _on_building_finished(building: Building) -> void:
 	var village: Village = building.village
 	village.research.notice("building", building.building_id)
 	if village.main_building == null and building.is_dropoff():
-		village.main_building = building
-		if village == _village:
-			_had_storehouse = true
-			_add_anchor(building.get_aabb().get_center())  # das Gegner-Dorf hat seinen Anker schon seit dem Start
-		else:  # Hauptlager des Gegners: fällt es, ist das Spiel gewonnen (auch wenn er noch andere Lager hat)
-			building.destroyed.connect(func() -> void:
-				_enemy_main_destroyed = true
-				_check_end())
+		_set_main(village, building)
 	_spawn_units(building)
+
+
+func _set_main(village: Village, building: Building) -> void:
+	village.main_building = building
+	if village == _village:
+		_had_storehouse = true
+		_add_anchor(building.get_aabb().get_center())  # das Gegner-Dorf hat seinen Anker schon seit dem Start
+	else:  # Hauptlager des Gegners: fällt es, ist das Spiel gewonnen (je nach Ziel des Modus)
+		building.destroyed.connect(func() -> void:
+			_enemy_main_destroyed = true
+			_check_end())
 
 
 ## Sieg oder Niederlage nach dem Ziel des Spielmodus (GameMode.outcome) einmal melden.
@@ -205,15 +238,20 @@ func _spawn_units(building: Building) -> void:
 
 ## Stellt eine Einheit (id aus units.json) neben das Gebäude; sie gehört dessen Dorf.
 func _spawn_unit(building: Building, unit_id: String, job: String) -> void:
-	var villager: Villager = VILLAGER_SCENE.instantiate()
-	_units_root.add_child(villager)
 	var free: Array[Vector3] = _spawn_positions(building)
 	# kein freier Platz rundherum: aufs Dach, von dort läuft er herunter
 	var roof := Vector3(building.get_aabb().get_center().x, building.origin.y + building.size.y, building.get_aabb().get_center().z)
-	villager.global_position = roof if free.is_empty() else free[0]
+	_add_unit(building.village, unit_id, job, roof if free.is_empty() else free[0])
+
+
+func _add_unit(village: Village, unit_id: String, job: String, at: Vector3) -> Villager:
+	var villager: Villager = VILLAGER_SCENE.instantiate()
+	_units_root.add_child(villager)
+	villager.global_position = at
 	villager.unit_id = unit_id
-	villager.setup(_units_data.get(unit_id, {}), job, _world_access, building.village)
-	building.village.units.append(villager)
+	villager.setup(_units_data.get(unit_id, {}), job, _world_access, village)
+	village.units.append(villager)
+	return villager
 
 
 ## Freie Stehplätze rund ums Gebäude: Boden darunter, 2 Blöcke Luft, in keinem anderen Gebäude, keine Einheit dort.
@@ -239,3 +277,100 @@ func _block_id(library: VoxelBlockyLibrary, block_name: String) -> int:
 		push_error("Block '%s' fehlt in data/blocks.json" % block_name)
 		return BlockLibrary.AIR_ID
 	return id
+
+
+## Schreibt den Spielstand auf den gewählten Platz (ohne Platz: nichts). Als Hintergrund-Aufgabe: sie wartet,
+## bis das Gelände seine Änderungen herausgegeben hat (await). true = gespeichert.
+func save_game() -> bool:
+	if GameSession.slot <= 0:
+		return false
+	if _saving:  # es läuft schon ein Speichern (z. B. das automatische): dessen Ende abwarten genügt
+		while _saving:
+			await get_tree().process_frame
+		return true
+	_saving = true
+	var terrain: Dictionary = await _world_access.save_terrain()
+	var now: Dictionary = Time.get_datetime_dict_from_system()
+	var header: Dictionary = {"mode": GameSession.mode_id, "play_time": _play_time, "block_names": _block_names,
+		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
+	var state: Dictionary = {"terrain": terrain, "play_time": _play_time, "player": _player.save_state(),
+		"villages": _villages.map(_village_state), "forest": _forest.save_state(),
+		"ai": {} if _ai == null else _ai.save_state(),
+		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported}}
+	var ok: bool = SaveGame.write(GameSession.slot, header, state)
+	_saving = false
+	_player.show_message("Gespeichert" if ok else "Speichern fehlgeschlagen!", 3.0)
+	return ok
+
+
+## Ein Dorf für den Spielstand. Das Hauptlager als Platz in der Gebäude-Liste (-1 = keins).
+func _village_state(village: Village) -> Dictionary:
+	return {"stock": village.stock.duplicate(), "research": village.research.save_state(),
+		"main": village.buildings.find(village.main_building),
+		"buildings": village.buildings.map(func(building: Building) -> Dictionary: return building.save_state()),
+		"units": village.units.map(func(unit: Villager) -> Dictionary: return unit.save_state())}
+
+
+## Baut die Welt aus dem Spielstand wieder auf. Das Gelände steckt schon im Zwischenspeicher (siehe _ready).
+## Die Reihenfolge zählt: erst die Dörfer mit Gebäuden und Einheiten, dann die Figur (die Lage des Gegner-Dorfes
+## wurde vorher aus ihrem Startpunkt berechnet), zuletzt die Uhr des Gegners (sie braucht seine Einheiten).
+func _restore(saved: Dictionary) -> void:
+	_play_time = float(saved.get("play_time", 0.0))
+	var end: Dictionary = saved.get("end", {})
+	_had_storehouse = bool(end.get("had_storehouse", false))
+	_enemy_main_destroyed = bool(end.get("enemy_main_destroyed", false))
+	_reported = String(end.get("reported", ""))
+	var villages: Array = saved.get("villages", [])
+	for i: int in mini(villages.size(), _villages.size()):
+		_restore_village(_villages[i], villages[i])
+	_player.load_state(saved.get("player", {}))
+	_forest.load_state(saved.get("forest", {}))
+	if _ai != null:
+		_ai.load_state(saved.get("ai", {}))
+
+
+## Gebäude und Einheiten entstehen ohne Bezahlen, ohne Meilensteine und ohne die Start-Dorfbewohner eines Lagers.
+func _restore_village(village: Village, state: Dictionary) -> void:
+	village.stock = (state.get("stock", {}) as Dictionary).duplicate()
+	village.research.load_state(state.get("research", {}))
+	var buildings: Array = state.get("buildings", [])
+	for i: int in buildings.size():
+		var id: String = String(buildings[i].get("id", ""))
+		if not _buildings_data.has(id):
+			continue  # dieses Gebäude gibt es in buildings.json nicht mehr
+		var building: Building = BuildMode.BUILDING_SCENE.instantiate()
+		$Buildings.add_child(building)
+		building.setup(id, _buildings_data[id], buildings[i]["origin"], true, village)
+		building.load_state(buildings[i])
+		village.buildings.append(building)
+		if not building.is_finished():
+			building.finished.connect(_on_building_finished.bind(building), CONNECT_ONE_SHOT)
+		if i == int(state.get("main", -1)):
+			_set_main(village, building)
+	for unit: Dictionary in state.get("units", []):
+		var id: String = String(unit.get("id", ""))
+		if _units_data.has(id):
+			_add_unit(village, id, String(unit.get("job", "")), unit["position"]).load_state(unit, _player)
+	village.changed.emit()
+
+
+## Aus dem Esc-Menü: speichern, zum Startbildschirm oder beenden (vorher wird gespeichert).
+func _on_menu_chosen(action: String) -> void:
+	if action == "save":
+		save_game()
+	else:
+		_leave(action == "menu")
+
+
+func _leave(to_menu: bool) -> void:
+	await save_game()
+	if to_menu:
+		get_tree().change_scene_to_file(MENU_SCENE)
+	else:
+		get_tree().quit()
+
+
+## Fenster schließen (X oder Alt+F4): erst speichern.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and GameSession.slot > 0:
+		_leave(false)

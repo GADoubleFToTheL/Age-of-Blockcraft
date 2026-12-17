@@ -35,7 +35,9 @@ func _ready() -> void:
 	var button := Button.new()
 	button.text = "Neues Spiel"
 	button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
-	button.pressed.connect(func() -> void: get_tree().reload_current_scene())
+	button.pressed.connect(func() -> void:
+		GameSession.load_save = false  # gleicher Platz, gleicher Modus, aber von vorn
+		get_tree().reload_current_scene())
 	box.add_child(button)
 	var help := Label.new()
 	help.text = "Esc: weiterspielen"

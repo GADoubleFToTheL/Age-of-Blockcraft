@@ -29,6 +29,18 @@ func _init(techs: Dictionary, ages: Dictionary, items: Dictionary, milestones: D
 	_milestones = milestones
 
 
+func save_state() -> Dictionary:
+	return {"age": age, "points": points, "researched": researched.duplicate(), "reached": reached.duplicate()}
+
+
+func load_state(state: Dictionary) -> void:
+	age = int(state.get("age", 1))
+	points = float(state.get("points", 0.0))
+	researched = (state.get("researched", {}) as Dictionary).duplicate()
+	reached = (state.get("reached", {}) as Dictionary).duplicate()
+	changed.emit()
+
+
 func add_points(amount: float) -> void:
 	if amount <= 0.0:
 		return

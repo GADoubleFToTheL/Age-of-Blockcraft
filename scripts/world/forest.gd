@@ -23,6 +23,24 @@ func setup(world: WorldAccess, village: Village, config: Dictionary) -> void:
 	world.placed.connect(_on_placed)
 
 
+## Für den Spielstand: welche Bäume gerade nachwachsen und wie lange es bis zum nächsten Schritt dauert.
+func save_state() -> Dictionary:
+	return {"left": _left.duplicate(), "growing": _world.growing_trees.duplicate()}
+
+
+## Fußpunkte, an denen die Welt (nach geänderten Daten) keinen Baum mehr vorsieht, bleiben weg.
+func load_state(state: Dictionary) -> void:
+	_left.clear()
+	_world.growing_trees.clear()
+	var left: Dictionary = state.get("left", {})
+	for base: Vector3i in left:
+		if tree_of(_world.generator, base).get("base") == base:
+			_left[base] = float(left[base])
+	for base: Vector3i in state.get("growing", {}):
+		if _left.has(base):
+			_world.growing_trees[base] = true
+
+
 ## Der Welt-Baum des 8×8-Feldes, in dem diese Zelle liegt ({} = keiner).
 static func tree_of(generator: WorldGenerator, pos: Vector3i) -> Dictionary:
 	return generator.tree_in_cell(floori(pos.x / float(WorldGenerator.TREE_CELL)), floori(pos.z / float(WorldGenerator.TREE_CELL)))

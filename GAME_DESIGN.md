@@ -128,15 +128,27 @@ Pistole, Gewehr, Maschinengewehr und Raketenwerfer für die eigene Figur und pas
 Zeitaltern 5–7 (Schießpulver, Industrie, Moderne). Baut auf den Waffen aus der Schmiede und dem Fernkampf aus
 Etappe 8 auf. Neu dafür: Schießen mit der Figur, Munition, Dauerfeuer, Explosionen (Flächenschaden, zerstörte Blöcke).
 
-## 6b. Spielmodi (vorgemerkt, nach Etappe 8)
+## 6b. Spielmodi und Speichern
 
 - **Schnell:** kurze Partie, schnellere Punkte und Bauzeiten, kleines Ziel
 - **Normal**
 - **Lang:** langsamerer Fortschritt, große Ziele
 - **Endlose Welt:** die eigene Welt bleibt gespeichert, das Spiel ist nie „aus“
 
-Braucht Siegbedingungen und Speichern. Weil Kosten, Punkte und Raten in den Daten stehen, kann ein Modus sie
-später mit einer eigenen Datei verstärken oder abschwächen.
+**Stand Etappe 10 (umgesetzt):**
+- Startbildschirm mit drei Speicherplätzen: „Weiterspielen“ oder „Neues Spiel“ mit Wahl des Modus.
+- Modi stehen in `data/modes.json`. Jeder hat ein Ziel (`goal`) und Tempo-Faktoren (`factors`), die beim Einlesen auf
+  Zahlen der anderen Dateien wirken (Bauzeit, Ausbildung, Schmelzen, Forschungspunkte, Nachwachsen, Angriffs-Uhr).
+  - Schnell: alles doppelt so schnell; wer zuerst die Bronzezeit erreicht, gewinnt (Hauptlager zerstören zählt auch).
+  - Normal: Hauptlager des Gegners zerstören.
+  - Lang: langsamer; alle Gebäude des Gegners zerstören.
+  - Endlose Welt: kein Spielende, mit Gegner. Endlose Welt, friedlich: ohne Gegner (`"enemy": false`).
+- Gespeichert wird automatisch alle 5 Minuten (`autosave_minutes` in `data/settings.json`), beim Beenden und von Hand
+  im Menü (Esc). Im Spielstand: geändertes Gelände, Figur mit Inventar, beide Dörfer (Vorrat, Gebäude, Baustellen,
+  Warteschlangen, Forschung), Einheiten, Angriffs-Uhr des Gegners, nachwachsende Bäume, Spielende, Spielzeit.
+- Bewusst einfach: Einheiten merken sich Ort, Leben, Getragenes und den Befehl des Spielers – nicht, was sie in dem
+  Augenblick gerade taten. Fliegende Pfeile gehen verloren. Die Landschaft ist in jedem neuen Spiel dieselbe.
+- Offen (Vorschläge): Pause im Menü, zufällige Landschaft je Spiel, Spielstand löschen/umbenennen.
 
 ## 7. Gegner
 
@@ -182,7 +194,7 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 → **Version 0.1**
 9. Optik: Welt und Blöcke (Texturen), Gebäude und Figuren (Modelle),
    Fenster und Anzeigen (einheitlicher Stil), Gesamteindruck
-10. Spielmodi + Speichern (siehe 6b)
+10. Spielmodi + Speichern (siehe 6b) – umgesetzt
 
 **Merkliste Optik-Etappe:**
 - Nur freie Lizenzen (z. B. Kenney, CC0), keine Namen, Grafiken oder Sounds aus bekannten Spielen.

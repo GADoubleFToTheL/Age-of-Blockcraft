@@ -2,7 +2,10 @@ class_name Player
 extends CharacterBody3D
 ## Spielfigur: laufen, springen, Mausblick, Wechsel 1st/3rd Person (Taste V).
 ## Verwaltet auch die Fenster (Inventar, Forschung, Schmiede …): immer nur eins offen, Esc schließt es.
+## Ohne offenes Fenster öffnet Esc das Menü (PauseMenu).
 ## Blick-Logik angelehnt an Zylann/voxelgame (MIT), siehe CREDITS.md.
+
+signal menu_chosen(action: String)  ## aus dem Esc-Menü: "save", "menu" oder "quit" – die Welt führt es aus
 
 const THIRD_PERSON_DISTANCE: float = 4.0
 const SHOULDER_DISTANCE: float = 0.6  ## Kamera seitlich über der rechten Schulter, damit die Figur das Ziel nicht verdeckt
@@ -81,6 +84,10 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_build_mode.setup(village, buildings, items, inventory, buildings_root, world)
 	_build_mode.hint.connect(_hud.show_hint)
 	_hud.show_village(village)
+	_hud.pause_menu.chosen.connect(func(action: String) -> void:
+		_set_window(null)
+		if action != "resume":
+			menu_chosen.emit(action))
 	_map_view.setup(world, village, map_camera, map_pan_limit)
 	_map_view.hint.connect(_hud.show_hint)
 	_interaction.usable_building_changed.connect(func(building: Building) -> void:
@@ -88,6 +95,24 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	inventory.changed.connect(_update_held)
 	_update_held()
 	_hud.set_health(health, max_health)
+
+
+## Für den Spielstand: Ort, Blick, Leben, Ansicht und Inventar.
+func save_state() -> Dictionary:
+	return {"position": global_position, "yaw": rotation.y, "pitch": _head.rotation.x, "health": health,
+		"third_person": _spring_arm.spring_length > 0.0, "inventory": inventory.save_state()}
+
+
+## Nach setup(): stellt die Figur an ihren gespeicherten Ort. Sie fällt erst, wenn das Gelände dort trägt.
+func load_state(state: Dictionary) -> void:
+	global_position = state.get("position", global_position)
+	rotation.y = float(state.get("yaw", 0.0))
+	_head.rotation.x = float(state.get("pitch", 0.0))
+	health = clampf(float(state.get("health", max_health)), 1.0, max_health)
+	_hud.set_health(health, max_health)
+	_ground_loaded = false
+	inventory.load_state(state.get("inventory", {}))
+	_set_third_person(bool(state.get("third_person", false)))
 
 
 ## Treffer: die getragene Rüstung zieht ab. Bei 0 Leben geht es am Hauptlager weiter (siehe _die).
@@ -156,6 +181,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _build_mode.active and event.is_action_pressed("release_mouse"):
 		_build_mode.set_active(false)  # Esc bricht das Bauen ab, in beiden Ansichten
+		get_viewport().set_input_as_handled()
+		return
+	if inventory != null and event.is_action_pressed("release_mouse"):
+		_set_window(_hud.pause_menu, "release_mouse")  # Esc ohne offenes Fenster: Menü, in beiden Ansichten
 		get_viewport().set_input_as_handled()
 		return
 	if inventory != null and event.is_action_pressed("research"):
@@ -334,6 +363,10 @@ func _set_third_person(enabled: bool) -> void:
 
 
 func _is_ground_below() -> bool:
-	var query := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.DOWN * 500.0)
+	# Der Strahl beginnt über den Füßen: steht die Figur schon genau auf dem Boden (nach dem Laden), träfe er sonst nichts.
+	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, global_position + Vector3.DOWN * 500.0)
 	query.exclude = [get_rid()]
-	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
+		return false
+	# Der Strahl trifft auch eine Einheit unter der Figur (z. B. im Schacht): dann trägt der Boden vielleicht noch nicht.
+	return _interaction.world == null or _interaction.world.has_collision(Vector3i(global_position.floor()))

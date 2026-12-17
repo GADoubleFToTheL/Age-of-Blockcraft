@@ -25,6 +25,25 @@ func _init(items: Dictionary, hotbar_slots: int, inventory_slots: int) -> void:
 		_slots.append({})  # jedes Feld ein eigenes leeres Dictionary, nicht alle dasselbe
 
 
+## Für den Spielstand: alle Felder, das Rüstungsfeld und das gewählte Feld.
+func save_state() -> Dictionary:
+	return {"slots": _slots.duplicate(true), "armor": armor.duplicate(true), "selected": selected}
+
+
+## Gegenstände, die es in items.json nicht mehr gibt, bleiben weg (leeres Feld).
+func load_state(state: Dictionary) -> void:
+	var slots: Array = state.get("slots", [])
+	for i: int in _slots.size():
+		_slots[i] = _known(slots[i]) if i < slots.size() else {}
+	armor = _known(state.get("armor", {}))
+	selected = posmod(int(state.get("selected", 0)), hotbar_size)
+	changed.emit()
+
+
+func _known(slot: Variant) -> Dictionary:
+	return (slot as Dictionary).duplicate(true) if slot is Dictionary and _items.has(slot.get("item", "")) else {}
+
+
 func size() -> int:
 	return _slots.size()
 

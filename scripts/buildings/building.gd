@@ -63,6 +63,23 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	add_child(_health_bar)
 
 
+## Für den Spielstand: was sich an einem Gebäude ändert (alles andere steht in buildings.json).
+func save_state() -> Dictionary:
+	return {"id": building_id, "origin": origin, "progress": progress, "health": health,
+		"queue": train_queue.duplicate(), "train_time": _train_time, "recipe_time": _recipe_time}
+
+
+## Nach setup(): Baufortschritt, Leben und Warteschlange aus dem Spielstand.
+func load_state(state: Dictionary) -> void:
+	progress = clampf(float(state.get("progress", 1.0)), 0.0, 1.0)
+	health = clampf(float(state.get("health", max_health)), 1.0, max_health)
+	train_queue.assign(state.get("queue", []))
+	_train_time = float(state.get("train_time", 0.0))
+	_recipe_time = float(state.get("recipe_time", 0.0))
+	_show_progress()
+	Combat.show_health(_health_bar, health / max_health)
+
+
 ## Treffer (auch auf Baustellen). Bei 0 Leben verschwindet das Gebäude; was es dem Dorf brachte, entfällt.
 func take_damage(amount: float, _attacker: Node3D = null) -> void:
 	if health <= 0.0:

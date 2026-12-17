@@ -2,12 +2,17 @@ class_name WorldAccess
 extends RefCounted
 ## Gemeinsamer Zugriff auf die Blockwelt für Dorfbewohner: Block lesen, abbauen, prüfen ob geladen.
 
+const SECTION: int = 16  ## Kantenlänge eines Gelände-Abschnitts (Vorgabe von VoxelTerrain)
+
 signal removed(pos: Vector3i, block_name: String)  ## ein Block wurde abgebaut (für den Wald: Bäume wachsen nach)
 signal placed(pos: Vector3i)  ## ein Block wurde von Hand gesetzt (für den Wald: dort wächst nichts nach)
 
 var generator: WorldGenerator
 var blocks: Dictionary
 var growing_trees: Dictionary = {}  ## Fußpunkte nachwachsender Bäume (pflegt Forest); Sammler lassen sie stehen
+
+## Abschnitte des Geländes (16 Blöcke Kantenlänge), in denen etwas abgebaut oder gesetzt wurde: nur sie kommen in den Spielstand.
+var changed_sections: Dictionary = {}
 
 var _tool: VoxelTool
 var _terrain: VoxelTerrain
@@ -41,6 +46,7 @@ func raycast(from: Vector3, direction: Vector3, max_distance: float) -> VoxelRay
 func remove(pos: Vector3i) -> void:
 	var block_name: String = block_at(pos)
 	_tool.set_voxel(pos, BlockLibrary.AIR_ID)
+	changed_sections[_terrain.voxel_to_data_block(Vector3(pos))] = true
 	removed.emit(pos, block_name)
 
 
@@ -49,12 +55,44 @@ func set_block(pos: Vector3i, block_name: String) -> void:
 	var id: int = _library.get_model_index_from_resource_name(block_name)
 	if id > 0:
 		_tool.set_voxel(pos, id)
+		changed_sections[_terrain.voxel_to_data_block(Vector3(pos))] = true
 
 
 ## Von Hand gesetzter Block (Figur): wie set_block, und der Wald erfährt davon.
 func place(pos: Vector3i, block_name: String) -> void:
 	set_block(pos, block_name)
 	placed.emit(pos)
+
+
+## Namen der Blöcke in der Reihenfolge ihrer Nummern im Gelände (ohne Luft), für SaveGame.problem.
+static func block_names(block_data: Dictionary) -> Array:
+	return block_data.keys()
+
+
+## Für den Spielstand: jeder geänderte Abschnitt als gepackte Bytes (Abschnitt -> PackedByteArray).
+## Wartet (await), bis das Gelände seine Änderungen in den Zwischenspeicher (VoxelStreamMemory) geschrieben hat.
+func save_terrain() -> Dictionary:
+	var tracker: VoxelSaveCompletionTracker = _terrain.save_modified_blocks()
+	while not tracker.is_complete():
+		await _terrain.get_tree().process_frame
+	var result: Dictionary = {}
+	for section: Vector3i in changed_sections:
+		var buffer := VoxelBuffer.new()
+		buffer.create(SECTION, SECTION, SECTION)
+		if _terrain.stream.load_voxel_block(buffer, section, 0) == VoxelStream.RESULT_BLOCK_FOUND:
+			result[section] = VoxelBlockSerializer.serialize_to_byte_array(buffer, VoxelBlockSerializer.COMPRESSION_LZ4)
+	return result
+
+
+## Zwischenspeicher fürs Gelände, in dem die Abschnitte aus dem Spielstand schon liegen.
+## Muss dem Gelände zugewiesen werden, bevor es etwas lädt (ein späterer Wechsel verwirft alles Geladene).
+static func stream_with(sections: Dictionary) -> VoxelStreamMemory:
+	var stream := VoxelStreamMemory.new()
+	for section: Vector3i in sections:
+		var buffer := VoxelBuffer.new()
+		VoxelBlockSerializer.deserialize_from_byte_array(sections[section], buffer, true)
+		stream.save_voxel_block(buffer, section, 0)
+	return stream
 
 
 func is_area_loaded(area: AABB) -> bool:
