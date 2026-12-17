@@ -15,14 +15,16 @@ var _village_view_distance: int
 var _world_access: WorldAccess
 var _units_data: Dictionary
 var _units_root: Node3D
-var _ai: AiVillage
+var _ai: AiVillage  ## null im Modus ohne Gegner
 var _had_storehouse: bool = false  ## der Spieler hatte schon ein fertiges Lager (vorher kann er nicht verlieren)
 var _enemy_main_destroyed: bool = false
-var _reported: String = ""  ## zuletzt gemeldetes Spielende ("won"/"lost"); jedes wird nur einmal gemeldet
+var _reported: String = ""
+var _mode: Dictionary  ## gewählter Spielmodus (data/modes.json): Ziel und ob es einen Gegner gibt  ## zuletzt gemeldetes Spielende ("won"/"lost"); jedes wird nur einmal gemeldet
 
 
 func _ready() -> void:
-	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	_mode = GameData.mode()
+	var blocks: Dictionary = GameData.load_game(GameData.BLOCKS_PATH)
 	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
 	var mesher := VoxelMesherBlocky.new()
 	mesher.library = library
@@ -36,14 +38,14 @@ func _ready() -> void:
 	generator.clay_id = _block_id(library, "clay")
 	generator.flint_id = _block_id(library, "flint")
 	generator.ores = WorldGenerator.ores_from_blocks(blocks, func(block_name: String) -> int: return _block_id(library, block_name))
-	var trees: Dictionary = GameData.load_json(GameData.WORLD_PATH).get("trees", {})
+	var trees: Dictionary = GameData.load_game(GameData.WORLD_PATH).get("trees", {})
 	generator.tree_chance = float(trees.get("chance", generator.tree_chance))
 
 	_terrain.stream = VoxelStreamMemory.new()  # merkt sich Gegrabenes und Gebautes, auch wenn die Gegend entladen wird
 	_terrain.mesher = mesher
 	_terrain.generator = generator
 
-	var settings: Dictionary = GameData.load_json(GameData.SETTINGS_PATH)
+	var settings: Dictionary = GameData.load_game(GameData.SETTINGS_PATH)
 	var view_distance: int = int(settings.get("view_distance", 128))
 	_terrain.max_view_distance = view_distance
 	_viewer.view_distance = view_distance
@@ -57,41 +59,47 @@ func _ready() -> void:
 	_environment.fog_depth_end = fog.y
 
 	_village_view_distance = int(settings.get("village_view_distance", 96))
-	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
-	var ai_config: Dictionary = GameData.load_json(GameData.AI_PATH)
+	var items: Dictionary = GameData.load_game(GameData.ITEMS_PATH)
+	var ai_config: Dictionary = GameData.load_game(GameData.AI_PATH)
 	_village = _new_village(settings, items)
-	var enemy: Village = _new_village(settings, items)
-	enemy.name = String(ai_config.get("name", "Gegner"))
-	enemy.tint = Color.html(String(ai_config.get("color", "#ff7a6a")))
-	enemy.unit_limit = mini(enemy.unit_limit, int(ai_config.get("unit_limit", enemy.unit_limit)))
-	_village.enemies = [enemy]
-	enemy.enemies = [_village]
+	var enemy: Village = null
+	if bool(_mode.get("enemy", true)):
+		enemy = _new_village(settings, items)
+		enemy.name = String(ai_config.get("name", "Gegner"))
+		enemy.tint = Color.html(String(ai_config.get("color", "#ff7a6a")))
+		enemy.unit_limit = mini(enemy.unit_limit, int(ai_config.get("unit_limit", enemy.unit_limit)))
+		_village.enemies = [enemy]
+		enemy.enemies = [_village]
 	_village.leader = _player  # gegnerische Soldaten greifen auch die Figur an
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
-	_units_data = GameData.load_json(GameData.UNITS_PATH)
+	_units_data = GameData.load_game(GameData.UNITS_PATH)
 	var buildings_root := Node3D.new()
 	buildings_root.name = "Buildings"
 	add_child(buildings_root)
 	_units_root = Node3D.new()
 	_units_root.name = "Units"
 	add_child(_units_root)
-	_player.setup(_terrain, library, blocks, items, GameData.load_json(GameData.PLAYER_PATH),
-		_village, GameData.load_json(GameData.BUILDINGS_PATH), buildings_root,
+	_player.setup(_terrain, library, blocks, items, GameData.load_game(GameData.PLAYER_PATH),
+		_village, GameData.load_game(GameData.BUILDINGS_PATH), buildings_root,
 		_world_access, settings.get("map_camera", {}), float(view_distance - 32),
-		GameData.load_json(GameData.ENCHANTMENTS_PATH))
+		GameData.load_game(GameData.ENCHANTMENTS_PATH))
 	_player.get_node("BuildMode").building_placed.connect(_on_building_placed)
 	var forest := Forest.new()
 	forest.name = "Forest"
 	add_child(forest)
 	forest.setup(_world_access, _village, trees)
-	_ai = AiVillage.new()
-	_ai.name = "AiVillage"
-	add_child(_ai)
-	_ai.configure(enemy, ai_config, GameData.load_json(GameData.BUILDINGS_PATH), _units_data, items)
-	_ai.setup(_world_access, buildings_root, _player.global_position)
-	_ai.building_placed.connect(_on_building_placed)
-	_add_anchor(_ai.center)
-	_village.changed.connect(_check_end)  # ein zerstörtes Gebäude meldet das Dorf als Änderung
+	if enemy != null:
+		_ai = AiVillage.new()
+		_ai.name = "AiVillage"
+		add_child(_ai)
+		_ai.configure(enemy, ai_config, GameData.load_game(GameData.BUILDINGS_PATH), _units_data, items)
+		_ai.setup(_world_access, buildings_root, _player.global_position)
+		_ai.building_placed.connect(_on_building_placed)
+		_add_anchor(_ai.center)
+	for village: Village in _villages:
+		village.changed.connect(_check_end)  # ein zerstörtes Gebäude meldet das Dorf als Änderung
+		village.research.changed.connect(_check_end)  # Ziel "Zeitalter erreichen"
+	_player.show_message(String(_mode.get("goal_text", "")), 8.0)
 
 
 func _exit_tree() -> void:
@@ -107,9 +115,9 @@ static func fog_range(view_distance: int) -> Vector2:
 
 func _new_village(settings: Dictionary, items: Dictionary) -> Village:
 	var village := Village.new(int(settings.get("unit_limit", 200)))
-	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items,
-		GameData.load_json(GameData.MILESTONES_PATH))
-	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
+	village.research = Research.new(GameData.load_game(GameData.TECHS_PATH), GameData.load_game(GameData.AGES_PATH), items,
+		GameData.load_game(GameData.MILESTONES_PATH))
+	village.planner = WorkPlanner.new(GameData.load_game(GameData.WORK_PATH))
 	_villages.append(village)
 	return village
 
@@ -160,15 +168,30 @@ func _on_building_finished(building: Building) -> void:
 	_spawn_units(building)
 
 
-## Sieg oder Niederlage (EndWindow.outcome) einmal melden. Danach kann man weiterspielen; das besiegte Volk plant nicht mehr.
+## Sieg oder Niederlage nach dem Ziel des Spielmodus (GameMode.outcome) einmal melden.
+## Danach kann man weiterspielen; das besiegte Volk plant nicht mehr.
 func _check_end() -> void:
-	var result: String = EndWindow.outcome(_enemy_main_destroyed, _had_storehouse, _village.main_building != null)
+	var enemy: Village = null if _village.enemies.is_empty() else _village.enemies[0]
+	var result: String = GameMode.outcome(_mode, _enemy_main_destroyed, 0 if enemy == null else enemy.buildings.size(),
+		_had_storehouse, _village.main_building != null, _village.research.age, 1 if enemy == null else enemy.research.age)
 	if result.is_empty() or result == _reported:
 		return  # wer nach "Verloren" weiterspielt, kann noch gewinnen
 	_reported = result
-	if result == "won":
+	if result == "won" and _ai != null:
 		_ai.set_process(false)
-	_player.show_end(result)
+	_player.show_end(result, _end_text(result))
+
+
+## Ein Satz, warum das Spiel so ausging.
+func _end_text(result: String) -> String:
+	var age_name: String = _village.research.age_name(int(_mode.get("goal_age", 2)))
+	if result == "won":
+		if not _enemy_main_destroyed:
+			return "Du hast die %s zuerst erreicht." % age_name
+		return "Alle Gebäude des Gegners sind zerstört." if String(_mode.get("goal", "")) == "all_buildings" \
+			else "Das Hauptlager des Gegners ist zerstört."
+	return "Dein letztes Lager ist zerstört." if _had_storehouse and _village.main_building == null \
+		else "Der Gegner hat die %s zuerst erreicht." % age_name
 
 
 ## Dorfbewohner aus "spawns" neben das Gebäude stellen (solange im Dorf Platz ist).

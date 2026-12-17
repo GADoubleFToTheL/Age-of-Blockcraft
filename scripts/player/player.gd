@@ -270,9 +270,14 @@ func _set_window(window: Control, close_action: String = "") -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-## Spielende anzeigen: "won" oder "lost" (EndWindow.outcome). Esc schließt das Fenster wieder.
-func show_end(result: String) -> void:
-	_hud.end_window.show_result(result)
+## Kurze Meldung unten, z. B. das Ziel des Spielmodus beim Start.
+func show_message(text: String, seconds: float) -> void:
+	_hud.show_hint(text, seconds)
+
+
+## Spielende anzeigen: "won" oder "lost" (GameMode.outcome). Esc schließt das Fenster wieder.
+func show_end(result: String, text: String) -> void:
+	_hud.end_window.show_result(result, text)
 	_set_window(_hud.end_window, "release_mouse")
 
 

@@ -1,0 +1,53 @@
+{
+	"fast": {
+		"name": "Schnell",
+		"description": "Kurze Partie: Bauen, Ausbilden und Forschen gehen doppelt so schnell, der Gegner greift früher an.",
+		"goal": "age",
+		"goal_age": 2,
+		"goal_text": "Ziel: Erreiche vor dem Gegner die Bronzezeit – oder zerstöre sein Hauptlager.",
+		"factors": {
+			"build_time": 0.5,
+			"train_time": 0.5,
+			"recipe_time": 0.5,
+			"research_points": 2.0,
+			"regrow_time": 0.5,
+			"first_attack": 0.5,
+			"attack_pause": 0.5
+		}
+	},
+	"normal": {
+		"name": "Normal",
+		"description": "Das Spiel, wie es gedacht ist. Erster Angriff frühestens nach 20 Minuten.",
+		"goal": "main_building",
+		"goal_text": "Ziel: Zerstöre das Hauptlager des Gegners.",
+		"factors": {}
+	},
+	"long": {
+		"name": "Lang",
+		"description": "Lange Partie: Bauen, Ausbilden und Forschen dauern länger, der Gegner lässt dir mehr Zeit.",
+		"goal": "all_buildings",
+		"goal_text": "Ziel: Zerstöre alle Gebäude des Gegners.",
+		"factors": {
+			"build_time": 1.5,
+			"train_time": 1.5,
+			"recipe_time": 1.5,
+			"research_points": 0.5,
+			"first_attack": 1.5
+		}
+	},
+	"endless": {
+		"name": "Endlose Welt",
+		"description": "Kein Sieg, keine Niederlage: Deine Welt läuft einfach weiter. Der Gegner ist da und greift an.",
+		"goal": "none",
+		"goal_text": "Endlose Welt: Es gibt kein Spielende.",
+		"factors": {}
+	},
+	"endless_peaceful": {
+		"name": "Endlose Welt, friedlich",
+		"description": "Kein Gegner, kein Spielende: in Ruhe bauen, forschen und ausprobieren.",
+		"goal": "none",
+		"goal_text": "Friedliche Welt: kein Gegner, kein Spielende.",
+		"enemy": false,
+		"factors": {}
+	}
+}

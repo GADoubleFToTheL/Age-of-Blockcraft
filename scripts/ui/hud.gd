@@ -124,7 +124,7 @@ func show_village(village: Village) -> void:
 	crafting_window.setup(village, _inventory, _items)
 	convert_window.setup(village, _inventory, _items)
 	enchant_window.setup(village, _inventory, _items, _enchantments)
-	train_window.setup(village, _inventory, _items, GameData.load_json(GameData.UNITS_PATH))
+	train_window.setup(village, _inventory, _items, GameData.load_game(GameData.UNITS_PATH))
 	end_window = EndWindow.new()
 	add_child(end_window)
 	_refresh_village()

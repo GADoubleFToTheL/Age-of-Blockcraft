@@ -7,14 +7,6 @@ var _title: Label
 var _text: Label
 
 
-## Wie steht das Spiel? "won": das Hauptlager des Gegners ist zerstört. "lost": es gab eigene Lager und keines
-## steht mehr. "" = es läuft noch. Wer nie ein Lager gebaut hat, kann nicht verlieren.
-static func outcome(enemy_main_destroyed: bool, had_storehouse: bool, has_storehouse: bool) -> String:
-	if enemy_main_destroyed:
-		return "won"
-	return "lost" if had_storehouse and not has_storehouse else ""
-
-
 func _ready() -> void:
 	visible = false
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -51,10 +43,10 @@ func _ready() -> void:
 	box.add_child(help)
 
 
-## result: "won" oder "lost" (siehe outcome).
-func show_result(result: String) -> void:
+## result: "won" oder "lost" (GameMode.outcome); text: ein Satz, warum.
+func show_result(result: String, text: String) -> void:
 	_title.text = "Gewonnen!" if result == "won" else "Verloren"
-	_text.text = "Das Hauptlager des Gegners ist zerstört." if result == "won" else "Dein letztes Lager ist zerstört."
+	_text.text = text
 
 
 func open() -> void:

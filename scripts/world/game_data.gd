@@ -14,6 +14,7 @@ const MILESTONES_PATH: String = "res://data/milestones.json"
 const ENCHANTMENTS_PATH: String = "res://data/enchantments.json"
 const AI_PATH: String = "res://data/ai.json"
 const WORK_PATH: String = "res://data/work.json"
+const MODES_PATH: String = "res://data/modes.json"
 const WORLD_PATH: String = "res://data/world.json"
 
 
@@ -23,3 +24,13 @@ static func load_json(path: String) -> Dictionary:
 		return data
 	push_error("Datei fehlt oder ist kein gültiges JSON-Objekt: %s" % path)
 	return {}
+
+
+## Der gewählte Spielmodus aus data/modes.json (ohne Startbildschirm: "normal").
+static func mode() -> Dictionary:
+	return load_json(MODES_PATH).get(GameSession.mode_id, {})
+
+
+## Wie load_json, aber mit dem Tempo des gewählten Spielmodus verrechnet (GameMode). So liest das Spiel seine Daten.
+static func load_game(path: String) -> Dictionary:
+	return GameMode.scaled(path, load_json(path), mode().get("factors", {}))

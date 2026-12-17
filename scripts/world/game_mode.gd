@@ -1,0 +1,61 @@
+class_name GameMode
+extends RefCounted
+## Spielmodus (data/modes.json): Ziel und Tempo einer Partie.
+## Das Tempo sind Faktoren ("factors"), die beim Einlesen auf Zahlen der anderen Daten-Dateien wirken –
+## so braucht kein Modus eigene Kopien von buildings.json und Co.
+
+## Faktor -> Datei und Weg zur Zahl ("*" = jeder Eintrag).
+const RULES: Array = [
+	["build_time", GameData.BUILDINGS_PATH, ["*", "build_time"]],
+	["recipe_time", GameData.BUILDINGS_PATH, ["*", "recipe", "seconds"]],
+	["research_points", GameData.BUILDINGS_PATH, ["*", "research_per_second"]],
+	["train_time", GameData.UNITS_PATH, ["*", "train_time"]],
+	["research_points", GameData.MILESTONES_PATH, ["*", "points"]],
+	["research_points", GameData.ITEMS_PATH, ["*", "research_value"]],
+	["regrow_time", GameData.WORLD_PATH, ["trees", "regrow_seconds"]],
+	["regrow_time", GameData.WORLD_PATH, ["trees", "grow_seconds"]],
+	["first_attack", GameData.AI_PATH, ["attack", "first_after"]],
+	["attack_pause", GameData.AI_PATH, ["attack", "pause"]],
+]
+const GOALS: Array[String] = ["main_building", "all_buildings", "age", "none"]
+
+
+## Kopie von data, in der die Zahlen dieser Datei mit den Faktoren des Modus malgenommen sind.
+static func scaled(path: String, data: Dictionary, factors: Dictionary) -> Dictionary:
+	var result: Dictionary = data.duplicate(true)
+	for rule: Array in RULES:
+		if rule[1] == path and factors.has(rule[0]):
+			_scale(result, rule[2], float(factors[rule[0]]))
+	return result
+
+
+static func _scale(node: Variant, keys: Array, factor: float) -> void:
+	if not node is Dictionary:
+		return
+	var key: String = keys[0]
+	if keys.size() > 1:
+		for child: Variant in (node.keys() if key == "*" else [key]):
+			_scale(node.get(child), keys.slice(1), factor)
+	elif node.has(key):
+		node[key] = float(node[key]) * factor
+
+
+## Spielende nach dem Ziel des Modus ("goal"): "won", "lost" oder "" (läuft noch).
+## - "main_building": Sieg, wenn das Hauptlager des Gegners zerstört ist.
+## - "all_buildings": Sieg erst, wenn der Gegner gar kein Gebäude mehr hat.
+## - "age": Sieg, wer zuerst das Zeitalter "goal_age" erreicht (das Hauptlager zu zerstören zählt auch).
+## - "none": kein Spielende.
+## Niederlage (außer bei "none"): alle eigenen Lager zerstört – ohne je eins gebaut zu haben, kann man nicht verlieren.
+static func outcome(mode: Dictionary, enemy_main_destroyed: bool, enemy_buildings: int, had_storehouse: bool,
+		has_storehouse: bool, age: int = 1, enemy_age: int = 1) -> String:
+	var goal: String = String(mode.get("goal", "main_building"))
+	var goal_age: int = int(mode.get("goal_age", 2))
+	if goal == "none":
+		return ""
+	if enemy_main_destroyed and (goal != "all_buildings" or enemy_buildings == 0):
+		return "won"
+	if goal == "age" and age >= goal_age:
+		return "won"
+	if goal == "age" and enemy_age >= goal_age:
+		return "lost"
+	return "lost" if had_storehouse and not has_storehouse else ""
