@@ -47,6 +47,39 @@ func test_empty_or_broken_slot_reads_as_nothing() -> void:
 	assert_dict(SaveGame.read(3)).is_empty()
 
 
+func test_broken_file_is_not_offered_but_still_counts_as_occupied() -> void:
+	assert_str(SaveGame.slot_problem(2, BLOCKS, MODES)).is_equal(SaveGame.NO_SAVE)
+	assert_bool(SaveGame.exists(2)).is_false()
+	var header: Dictionary = {"mode": "normal", "block_names": BLOCKS}
+	SaveGame.write(3, header, {"a": 1})
+	assert_str(SaveGame.slot_problem(3, BLOCKS, MODES)).is_empty()
+	var file := FileAccess.open(SaveGame.path(3), FileAccess.WRITE)
+	file.store_var(header)  # Kopfdaten heil, der Stand fehlt
+	file.close()
+	assert_str(SaveGame.slot_problem(3, BLOCKS, MODES)).is_equal(SaveGame.BROKEN)
+	file = FileAccess.open(SaveGame.path(3), FileAccess.WRITE)
+	file.store_string("x")  # gar nicht lesbar: trotzdem belegt, damit vor dem Überschreiben gewarnt wird
+	file.close()
+	assert_str(SaveGame.slot_problem(3, BLOCKS, MODES)).is_equal(SaveGame.BROKEN)
+	assert_bool(SaveGame.exists(3)).is_true()
+	assert_str(MainMenu.slot_text(3, {}, MODES, SaveGame.BROKEN)).contains("nicht ladbar")
+
+
+func test_failed_write_keeps_the_old_save() -> void:
+	SaveGame.write(1, {"mode": "normal"}, {"wood": 5})
+	DirAccess.make_dir_absolute(SaveGame.path(1) + ".tmp")  # so lässt sich die Zwischendatei nicht anlegen
+	assert_bool(SaveGame.write(1, {"mode": "normal"}, {"wood": 6})).is_false()
+	DirAccess.remove_absolute(SaveGame.path(1) + ".tmp")
+	assert_int(SaveGame.read(1)["wood"]).is_equal(5)
+
+
+func test_finished_temp_file_is_used_when_the_save_is_missing() -> void:
+	SaveGame.write(1, {"mode": "normal"}, {"wood": 5})
+	DirAccess.rename_absolute(SaveGame.path(1), SaveGame.path(1) + ".tmp")  # Absturz zwischen Löschen und Verschieben
+	assert_int(SaveGame.read(1)["wood"]).is_equal(5)
+	assert_bool(FileAccess.file_exists(SaveGame.path(1))).is_true()
+
+
 func test_problem_tells_why_a_save_cannot_be_loaded() -> void:
 	var good: Dictionary = {"version": SaveGame.VERSION, "mode": "normal", "block_names": BLOCKS}
 	assert_str(SaveGame.problem(good, BLOCKS, MODES)).is_empty()

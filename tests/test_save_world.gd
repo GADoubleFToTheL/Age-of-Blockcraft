@@ -120,3 +120,18 @@ func test_unreadable_save_starts_a_new_game() -> void:
 	add_child(world)
 	assert_int(world._village.buildings.size()).is_equal(0)
 	assert_float(world._play_time).is_equal(0.0)
+
+
+func test_failed_save_does_not_leave_the_game() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	DirAccess.make_dir_recursive_absolute(SaveGame.path(1) + ".tmp")  # so scheitert das Schreiben
+	world._saving = true  # als liefe gerade ein Speichern, das gleich scheitert
+	get_tree().create_timer(0.05).timeout.connect(func() -> void: world._saving = false)
+	assert_bool(await world.save_game()).is_false()  # der wartende Aufruf meldet das Ergebnis des laufenden
+	await world._leave(true)
+	DirAccess.remove_absolute(SaveGame.path(1) + ".tmp")
+	assert_bool(world.is_inside_tree()).is_true()
+	assert_bool(world._leave_unsaved).is_true()  # die zweite Wahl geht dann ohne Speichern
+	world.free()

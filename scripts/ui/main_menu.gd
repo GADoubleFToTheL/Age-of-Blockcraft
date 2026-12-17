@@ -50,7 +50,7 @@ func _ready() -> void:
 ## Zeile eines Speicherplatzes, z. B. „Platz 1 – Normal · 42 min · 17.12.2026 14:03“.
 ## problem: warum er nicht geladen werden kann (SaveGame.problem), leer = er kann.
 static func slot_text(slot: int, header: Dictionary, modes: Dictionary, problem: String) -> String:
-	if header.is_empty():
+	if problem == SaveGame.NO_SAVE:
 		return "Platz %d – leer" % slot
 	if not problem.is_empty():
 		return "Platz %d – nicht ladbar: %s" % [slot, problem]
@@ -63,7 +63,7 @@ func _show_slots() -> void:
 	_clear(_slots_box)
 	for slot: int in range(1, SaveGame.SLOTS + 1):
 		var header: Dictionary = SaveGame.read_header(slot)
-		var problem: String = SaveGame.problem(header, _block_names, _modes)
+		var problem: String = SaveGame.slot_problem(slot, _block_names, _modes)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		_slots_box.add_child(row)
@@ -74,7 +74,7 @@ func _show_slots() -> void:
 		row.add_child(label)
 		if problem.is_empty():
 			_add_button(row, "Weiterspielen", _start.bind(slot, String(header["mode"]), true))
-		_add_button(row, "Neues Spiel", _show_modes.bind(slot, not header.is_empty()))
+		_add_button(row, "Neues Spiel", _show_modes.bind(slot, SaveGame.exists(slot)))
 	_add_button(_slots_box, "Beenden", func() -> void: get_tree().quit())
 
 

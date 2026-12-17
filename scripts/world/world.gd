@@ -27,6 +27,8 @@ var _play_time: float = 0.0  ## Sekunden, die in dieser Welt schon gespielt wurd
 var _autosave_seconds: float = 0.0  ## Abstand des automatischen Speicherns (0 = aus)
 var _autosave_left: float = 0.0
 var _saving: bool = false
+var _last_save_ok: bool = false
+var _leave_unsaved: bool = false  ## das Speichern beim Verlassen ist schon einmal gescheitert: die nächste Wahl geht ohne
 var _mode: Dictionary  ## gewählter Spielmodus (data/modes.json): Ziel und ob es einen Gegner gibt  ## zuletzt gemeldetes Spielende ("won"/"lost"); jedes wird nur einmal gemeldet
 
 
@@ -288,7 +290,7 @@ func save_game() -> bool:
 	if _saving:  # es läuft schon ein Speichern (z. B. das automatische): dessen Ende abwarten genügt
 		while _saving:
 			await get_tree().process_frame
-		return true
+		return _last_save_ok
 	_saving = true
 	var terrain: Dictionary = await _world_access.save_terrain()
 	var now: Dictionary = Time.get_datetime_dict_from_system()
@@ -300,6 +302,7 @@ func save_game() -> bool:
 		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported}}
 	var ok: bool = SaveGame.write(GameSession.slot, header, state)
 	_saving = false
+	_last_save_ok = ok
 	_player.show_message("Gespeichert" if ok else "Speichern fehlgeschlagen!", 3.0)
 	return ok
 
@@ -365,8 +368,13 @@ func _on_menu_chosen(action: String) -> void:
 		_leave(action == "menu")
 
 
+## Scheitert das Speichern, bleibt das Spiel offen (sonst wäre der Fortschritt ohne Warnung weg). Erst die zweite
+## Wahl verlässt es dann ohne Speichern.
 func _leave(to_menu: bool) -> void:
-	await save_game()
+	if GameSession.slot > 0 and not await save_game() and not _leave_unsaved:
+		_leave_unsaved = true
+		_player.show_message("Speichern fehlgeschlagen! Noch einmal wählen, um ohne Speichern zu gehen.", 10.0)
+		return
 	if to_menu:
 		get_tree().change_scene_to_file(MENU_SCENE)
 	else:

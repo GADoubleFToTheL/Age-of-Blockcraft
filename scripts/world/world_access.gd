@@ -73,9 +73,11 @@ static func block_names(block_data: Dictionary) -> Array:
 ## Wartet (await), bis das Gelände seine Änderungen in den Zwischenspeicher (VoxelStreamMemory) geschrieben hat.
 func save_terrain() -> Dictionary:
 	var tracker: VoxelSaveCompletionTracker = _terrain.save_modified_blocks()
-	while not tracker.is_complete():
+	while is_instance_valid(_terrain) and not tracker.is_complete():
 		await _terrain.get_tree().process_frame
 	var result: Dictionary = {}
+	if not is_instance_valid(_terrain):  # die Welt wurde inzwischen verlassen
+		return result
 	for section: Vector3i in changed_sections:
 		var buffer := VoxelBuffer.new()
 		buffer.create(SECTION, SECTION, SECTION)

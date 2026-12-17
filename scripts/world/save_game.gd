@@ -5,6 +5,8 @@ extends RefCounted
 
 const VERSION: int = 1  ## erhöhen, wenn sich der Aufbau des Spielstands ändert: ältere Stände werden dann abgelehnt
 const SLOTS: int = 3
+const NO_SAVE: String = "Kein Spielstand"
+const BROKEN: String = "Die Datei ist beschädigt"
 
 static var dir: String = "user://saves"  ## Tests schreiben woanders hin
 
@@ -13,17 +15,37 @@ static func path(slot: int) -> String:
 	return "%s/slot_%d.sav" % [dir, slot]
 
 
-## Schreibt erst in eine zweite Datei und benennt sie dann um: ein Absturz mitten im Schreiben lässt den alten Stand heil.
+## Schreibt erst in eine zweite Datei, liest sie zur Probe und benennt sie dann um: ein Absturz oder ein volles
+## Laufwerk mitten im Schreiben lässt den alten Stand heil.
 static func write(slot: int, header: Dictionary, state: Dictionary) -> bool:
 	DirAccess.make_dir_recursive_absolute(dir)
-	var file := FileAccess.open(path(slot) + ".tmp", FileAccess.WRITE)
+	_recover(slot)
+	var tmp: String = path(slot) + ".tmp"
+	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:
 		return false
 	header["version"] = VERSION
 	file.store_var(header)
 	file.store_var(state)
 	file.close()
-	return DirAccess.rename_absolute(path(slot) + ".tmp", path(slot)) == OK
+	# Probe: ein volles Laufwerk fällt beim Schreiben nicht auf, erst die Datei ist dann zu kurz.
+	if _read_file(tmp, 2).size() != state.size() or DirAccess.rename_absolute(tmp, path(slot)) != OK:
+		DirAccess.remove_absolute(tmp)
+		return false
+	return true
+
+
+## Windows ersetzt eine Datei beim Umbenennen in zwei Schritten (alte löschen, neue verschieben). Stürzt der Rechner
+## genau dazwischen ab, liegt der fertige Stand noch unter dem Zwischennamen: dann nimm den.
+static func _recover(slot: int) -> void:
+	if not FileAccess.file_exists(path(slot)) and FileAccess.file_exists(path(slot) + ".tmp"):
+		DirAccess.rename_absolute(path(slot) + ".tmp", path(slot))
+
+
+## Liegt auf dem Platz eine Datei (auch eine unlesbare)?
+static func exists(slot: int) -> bool:
+	_recover(slot)
+	return FileAccess.file_exists(path(slot))
 
 
 ## Kopfdaten des Platzes: Modus, Spielzeit, Datum, Block-Namen ({} = leer oder unlesbar).
@@ -37,7 +59,12 @@ static func read(slot: int) -> Dictionary:
 
 
 static func _read(slot: int, index: int) -> Dictionary:
-	var file := FileAccess.open(path(slot), FileAccess.READ)
+	_recover(slot)
+	return _read_file(path(slot), index)
+
+
+static func _read_file(file_path: String, index: int) -> Dictionary:
+	var file := FileAccess.open(file_path, FileAccess.READ)
 	var value: Variant = null
 	for i: int in index:
 		if file == null or file.get_position() >= file.get_length():
@@ -52,7 +79,7 @@ static func _read(slot: int, index: int) -> Dictionary:
 ## umsortierte oder entfernte machen alte Stände unbrauchbar.
 static func problem(header: Dictionary, block_names: Array, modes: Dictionary) -> String:
 	if header.is_empty():
-		return "Kein Spielstand"
+		return NO_SAVE
 	if int(header.get("version", 0)) != VERSION:
 		return "Stammt aus einer anderen Spielversion"
 	if not modes.has(header.get("mode", "")):
@@ -61,6 +88,15 @@ static func problem(header: Dictionary, block_names: Array, modes: Dictionary) -
 	if saved.size() > block_names.size() or saved != block_names.slice(0, saved.size()):
 		return "Passt nicht mehr zu den Blöcken des Spiels"
 	return ""
+
+
+## Wie problem, aber für die Datei des Platzes: prüft auch, ob der ganze Stand lesbar ist (nicht nur die Kopfdaten).
+static func slot_problem(slot: int, block_names: Array, modes: Dictionary) -> String:
+	if not exists(slot):
+		return NO_SAVE
+	if read(slot).is_empty():
+		return BROKEN
+	return problem(read_header(slot), block_names, modes)
 
 
 ## Spielzeit als Text, z. B. „1:05 h“ oder „12 min“.
