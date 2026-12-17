@@ -121,7 +121,8 @@ func _ready() -> void:
 	for village: Village in _villages:
 		village.changed.connect(_check_end)  # ein zerstörtes Gebäude meldet das Dorf als Änderung
 		village.research.changed.connect(_check_end)  # Ziel "Zeitalter erreichen"
-	_player.show_message(String(_mode.get("goal_text", "")), 8.0)
+	_player.show_message("Der Spielstand war nicht lesbar – ein neues Spiel beginnt" if GameSession.load_save and saved.is_empty() \
+		else String(_mode.get("goal_text", "")), 8.0)
 
 
 func _exit_tree() -> void:
@@ -320,6 +321,8 @@ func _restore(saved: Dictionary) -> void:
 	_had_storehouse = bool(end.get("had_storehouse", false))
 	_enemy_main_destroyed = bool(end.get("enemy_main_destroyed", false))
 	_reported = String(end.get("reported", ""))
+	if _reported == "won" and _ai != null:
+		_ai.set_process(false)  # wie nach dem Sieg: das besiegte Volk plant nicht mehr
 	var villages: Array = saved.get("villages", [])
 	for i: int in mini(villages.size(), _villages.size()):
 		_restore_village(_villages[i], villages[i])
@@ -350,7 +353,7 @@ func _restore_village(village: Village, state: Dictionary) -> void:
 	for unit: Dictionary in state.get("units", []):
 		var id: String = String(unit.get("id", ""))
 		if _units_data.has(id):
-			_add_unit(village, id, String(unit.get("job", "")), unit["position"]).load_state(unit, _player)
+			_add_unit(village, id, String(unit.get("job", "")), unit["position"]).load_state(unit, village.leader)
 	village.changed.emit()
 
 
