@@ -303,7 +303,10 @@ func save_game() -> bool:
 	var ok: bool = SaveGame.write(GameSession.slot, header, state)
 	_saving = false
 	_last_save_ok = ok
-	_player.show_message("Gespeichert" if ok else "Speichern fehlgeschlagen!", 3.0)
+	if ok:
+		_leave_unsaved = false  # der nächste Fehlschlag beim Verlassen warnt wieder
+	if not ok or not _player.is_building():  # im Bau-Modus steht dort der Bau-Hinweis: den lässt das automatische Speichern stehen
+		_player.show_message("Gespeichert" if ok else "Speichern fehlgeschlagen!", 3.0)
 	return ok
 
 

@@ -220,6 +220,9 @@ func test_unit_keeps_health_load_and_order() -> void:
 	fighter.order_follow(leader)
 	fighter._attack(leader, Villager.State.FOLLOW)
 	assert_bool(_reloaded(fighter, leader).is_following()).is_true()
+	follower.release()  # X: ein Soldat folgt trotzdem weiter – also auch nach dem Laden
+	assert_bool(follower.is_following()).is_true()
+	assert_bool(_reloaded(follower, leader).is_following()).is_true()
 
 	var worker: Villager = _unit("gatherer", "wood", village)
 	worker.order_work("wood", Vector3i(20, 3, 9))

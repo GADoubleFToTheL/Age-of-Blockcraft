@@ -145,8 +145,8 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 ## nach dem Laden sucht er sich das neu.
 func save_state() -> Dictionary:
 	var order: String = ""
-	if _ordered and (is_following() or (is_attacking() and _after_attack == State.FOLLOW)):
-		order = "follow"  # auch mitten im Kampf: danach folgt er wieder
+	if is_following() or (is_attacking() and _after_attack == State.FOLLOW):
+		order = "follow"  # auch mitten im Kampf (danach folgt er wieder) und nach X: ein Soldat folgt dann weiter
 	elif _ordered and _has_work_center:
 		order = "work"
 	elif _ordered:

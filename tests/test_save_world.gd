@@ -149,4 +149,10 @@ func test_failed_save_does_not_leave_the_game() -> void:
 	DirAccess.remove_absolute(SaveGame.path(1) + ".tmp")
 	assert_bool(world.is_inside_tree()).is_true()
 	assert_bool(world._leave_unsaved).is_true()  # die zweite Wahl geht dann ohne Speichern
+	world._player._build_mode.active = true
+	world._player.show_message("Bau-Hinweis", 99.0)
+	assert_bool(await world.save_game()).is_true()
+	assert_bool(world._leave_unsaved).is_false()  # nach gelungenem Speichern warnt der nächste Fehlschlag wieder
+	assert_str(world._player._hud._hint.text).is_equal("Bau-Hinweis")  # „Gespeichert“ überschreibt ihn nicht
+	world._player._build_mode.active = false
 	world.free()

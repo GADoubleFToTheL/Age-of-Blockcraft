@@ -29,8 +29,13 @@ static func write(slot: int, header: Dictionary, state: Dictionary) -> bool:
 	file.store_var(state)
 	file.close()
 	# Probe: ein volles Laufwerk fällt beim Schreiben nicht auf, erst die Datei ist dann zu kurz.
-	if _read_file(tmp, 2).size() != state.size() or DirAccess.rename_absolute(tmp, path(slot)) != OK:
+	if _read_file(tmp, 2).size() != state.size():
 		DirAccess.remove_absolute(tmp)
+		return false
+	if DirAccess.rename_absolute(tmp, path(slot)) != OK:
+		# Windows kann die alte Datei schon gelöscht haben: dann ist die Zwischendatei der einzige Stand und bleibt liegen
+		if FileAccess.file_exists(path(slot)):
+			DirAccess.remove_absolute(tmp)
 		return false
 	return true
 
