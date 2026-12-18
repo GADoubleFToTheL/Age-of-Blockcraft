@@ -148,7 +148,8 @@ Etappe 8 auf. Neu dafür: Schießen mit der Figur, Munition, Dauerfeuer, Explosi
   Warteschlangen, Forschung), Einheiten, Angriffs-Uhr des Gegners, nachwachsende Bäume, Spielende, Spielzeit.
 - Bewusst einfach: Einheiten merken sich Ort, Leben, Getragenes und den Befehl des Spielers – nicht, was sie in dem
   Augenblick gerade taten. Fliegende Pfeile gehen verloren. Die Landschaft ist in jedem neuen Spiel dieselbe.
-- Offen (Vorschläge): Pause im Menü, zufällige Landschaft je Spiel, Spielstand löschen/umbenennen.
+- Solange das Menü (Esc) offen ist, steht das Spiel still.
+- Offen (Vorschläge): zufällige Landschaft je Spiel, Spielstand löschen/umbenennen.
 
 ## 7. Gegner
 

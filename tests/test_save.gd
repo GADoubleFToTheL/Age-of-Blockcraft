@@ -80,6 +80,17 @@ func test_finished_temp_file_is_used_when_the_save_is_missing() -> void:
 	assert_bool(FileAccess.file_exists(SaveGame.path(1))).is_true()
 
 
+func test_pause_menu_stops_the_game_while_open() -> void:
+	var menu: PauseMenu = auto_free(PauseMenu.new())
+	add_child(menu)
+	menu.open()
+	assert_bool(get_tree().paused).is_true()
+	menu.close()
+	var still_paused: bool = get_tree().paused
+	get_tree().paused = false  # bliebe es angehalten, hinge der ganze Testlauf
+	assert_bool(still_paused).is_false()
+
+
 func test_problem_tells_why_a_save_cannot_be_loaded() -> void:
 	var good: Dictionary = {"version": SaveGame.VERSION, "mode": "normal", "block_names": BLOCKS}
 	assert_str(SaveGame.problem(good, BLOCKS, MODES)).is_empty()

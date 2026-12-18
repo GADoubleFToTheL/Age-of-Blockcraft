@@ -129,6 +129,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	get_tree().auto_accept_quit = true
+	get_tree().paused = false  # falls die Welt mit offenem Esc-Menü verlassen wird
 	for village: Village in _villages:
 		village.enemies.clear()  # sonst halten sich die Völker gegenseitig fest und werden nie freigegeben
 		village.leader = null

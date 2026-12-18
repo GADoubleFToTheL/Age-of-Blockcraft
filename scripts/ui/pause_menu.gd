@@ -1,6 +1,7 @@
 class_name PauseMenu
 extends Control
-## Menü im Spiel (Esc): weiterspielen, speichern, zum Startbildschirm, beenden. Das Spiel läuft dabei weiter.
+## Menü im Spiel (Esc): weiterspielen, speichern, zum Startbildschirm, beenden. Solange es offen ist, steht das Spiel
+## still (alles außer diesem Menü ist angehalten) – deshalb schließt es sich mit Esc auch selbst.
 ## Vor dem Verlassen wird gespeichert, wenn ein Speicherplatz gewählt ist (GameSession.slot).
 
 signal chosen(action: String)  ## "resume", "save", "menu" oder "quit"
@@ -8,6 +9,7 @@ signal chosen(action: String)  ## "resume", "save", "menu" oder "quit"
 
 func _ready() -> void:
 	visible = false
+	process_mode = Node.PROCESS_MODE_ALWAYS  # das Menü selbst muss im angehaltenen Spiel weiter reagieren
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var background := ColorRect.new()
 	background.color = Color(0, 0, 0, 0.6)
@@ -48,7 +50,15 @@ func _add_button(box: VBoxContainer, text: String, action: String) -> Button:
 
 func open() -> void:
 	visible = true
+	get_tree().paused = true
 
 
 func close() -> void:
 	visible = false
+	get_tree().paused = false
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("release_mouse"):  # die Figur ist angehalten und hört Esc gerade nicht
+		get_viewport().set_input_as_handled()
+		chosen.emit("resume")
