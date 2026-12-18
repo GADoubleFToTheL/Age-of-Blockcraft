@@ -75,8 +75,10 @@ func load_state(state: Dictionary) -> void:
 	_raiding = bool(state.get("raiding", false))
 	_raid.clear()
 	for index: int in state.get("raid", []):
-		if index >= 0 and index < village.units.size():
-			_raid.append(village.units[index] as Villager)  # ihr Ziel bekommen sie beim nächsten Denk-Schritt wieder
+		# Nur Kämpfer: fehlt nach einer Daten-Änderung eine Einheit, verrutschen die Plätze, und ein Sammler im Trupp
+		# würde den Angriff nie enden lassen. Ihr Ziel bekommen sie beim nächsten Denk-Schritt wieder.
+		if index >= 0 and index < village.units.size() and (village.units[index] as Villager).can_fight():
+			_raid.append(village.units[index] as Villager)
 
 
 func setup(world: WorldAccess, root: Node3D, player_start: Vector3) -> void:

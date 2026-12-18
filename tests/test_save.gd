@@ -215,6 +215,12 @@ func test_unit_keeps_health_load_and_order() -> void:
 	loaded = _reloaded(follower, leader)
 	assert_bool(loaded.is_following()).is_true()
 
+	# Mitten im Kampf gespeichert: nach dem Laden folgt er wieder, statt stehen zu bleiben.
+	var fighter: Villager = _unit("clubman", "", village)
+	fighter.order_follow(leader)
+	fighter._attack(leader, Villager.State.FOLLOW)
+	assert_bool(_reloaded(fighter, leader).is_following()).is_true()
+
 	var worker: Villager = _unit("gatherer", "wood", village)
 	worker.order_work("wood", Vector3i(20, 3, 9))
 	loaded = _reloaded(worker, leader)
@@ -247,13 +253,18 @@ func test_enemy_clock_and_raid_come_back() -> void:
 	ai._raid = [soldiers[2], soldiers[0]]
 	var loaded: AiVillage = auto_free(AiVillage.new())
 	loaded.configure(village, config, {}, UNITS, ITEMS)
-	loaded.load_state(ai.save_state())
+	var state: Dictionary = ai.save_state()
+	loaded.load_state(state)
 	assert_bool(loaded._started).is_true()  # sonst stellt es ein zweites Start-Lager hin
 	assert_float(loaded._time).is_equal(1500.0)
 	assert_float(loaded._next_attack).is_equal(1740.0)  # nicht wieder die Schonfrist vom Anfang
 	assert_int(loaded._attack_size).is_equal(5)
 	assert_bool(loaded._raiding).is_true()
 	assert_array(loaded._raid).is_equal([soldiers[2], soldiers[0]])
+	# Nach einer Daten-Änderung können die Plätze verrutschen: ein Sammler kommt nie in den Trupp.
+	village.units[0] = _unit("gatherer", "wood", village)
+	loaded.load_state(state)
+	assert_array(loaded._raid).is_equal([soldiers[2]])
 	village.units.clear()
 
 

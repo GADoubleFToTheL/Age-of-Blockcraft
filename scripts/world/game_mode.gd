@@ -44,6 +44,7 @@ static func _scale(node: Variant, keys: Array, factor: float) -> void:
 ## - "main_building": Sieg, wenn das Hauptlager des Gegners zerstört ist.
 ## - "all_buildings": Sieg erst, wenn der Gegner gar kein Gebäude mehr hat.
 ## - "age": Sieg, wer zuerst das Zeitalter "goal_age" erreicht (das Hauptlager zu zerstören zählt auch).
+##   Haben es beide erreicht, entscheidet das Zeitalter nichts mehr: es bleibt bei dem, was zuerst gemeldet wurde.
 ## - "none": kein Spielende.
 ## Niederlage (außer bei "none"): alle eigenen Lager zerstört – ohne je eins gebaut zu haben, kann man nicht verlieren.
 static func outcome(mode: Dictionary, enemy_main_destroyed: bool, enemy_buildings: int, had_storehouse: bool,
@@ -54,8 +55,6 @@ static func outcome(mode: Dictionary, enemy_main_destroyed: bool, enemy_building
 		return ""
 	if enemy_main_destroyed and (goal != "all_buildings" or enemy_buildings == 0):
 		return "won"
-	if goal == "age" and age >= goal_age:
-		return "won"
-	if goal == "age" and enemy_age >= goal_age:
-		return "lost"
+	if goal == "age" and (age >= goal_age) != (enemy_age >= goal_age):
+		return "won" if age >= goal_age else "lost"
 	return "lost" if had_storehouse and not has_storehouse else ""

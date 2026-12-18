@@ -29,6 +29,8 @@ func test_goal_age() -> void:
 	assert_str(GameMode.outcome(AGE, false, 1, true, true, 2, 1)).is_equal("won")  # zuerst in der Bronzezeit
 	assert_str(GameMode.outcome(AGE, false, 1, true, true, 1, 2)).is_equal("lost")  # der Gegner war schneller
 	assert_str(GameMode.outcome(AGE, true, 0, true, true, 1, 1)).is_equal("won")  # Hauptlager zerstören zählt auch
+	assert_str(GameMode.outcome(AGE, false, 1, true, true, 2, 2)).is_empty()  # beide da: wer zuerst war, steht schon fest
+	assert_str(GameMode.outcome(AGE, true, 0, true, true, 2, 2)).is_equal("won")  # auch dann zählt das Hauptlager noch
 	assert_str(GameMode.outcome(AGE, false, 1, true, false, 1, 1)).is_equal("lost")
 
 

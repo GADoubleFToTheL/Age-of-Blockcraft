@@ -175,6 +175,8 @@ func _process(delta: float) -> void:
 		_hint.visible = _hint_time_left > 0.0
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var enemy: Building = null if _village == null or _village.enemies.is_empty() else _village.enemies[0].main_building
+	if enemy == null and _village != null and not _village.enemies.is_empty() and not _village.enemies[0].buildings.is_empty():
+		enemy = _village.enemies[0].buildings[0]  # kein Lager mehr, aber es steht noch etwas (Ziel „alle Gebäude“)
 	_enemy_label.visible = camera != null and is_instance_valid(enemy)
 	if _enemy_label.visible:
 		_enemy_label.text = "Gegner-Dorf: " + direction_text(camera.global_position, -camera.global_basis.z, enemy.global_position)

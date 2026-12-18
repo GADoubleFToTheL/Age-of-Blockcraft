@@ -1,7 +1,9 @@
 class_name EndWindow
 extends Control
-## Spielende: „Gewonnen“ oder „Verloren“ mit dem Knopf „Neues Spiel“ (lädt die Welt neu).
-## Esc schließt das Fenster, dann geht das Spiel einfach weiter.
+## Spielende: „Gewonnen“ oder „Verloren“ mit dem Knopf „Zum Startbildschirm“ (dort beginnt man ein neues Spiel –
+## mit Warnung, bevor ein Spielstand überschrieben wird). Esc schließt das Fenster, dann geht das Spiel einfach weiter.
+
+signal menu_requested
 
 var _title: Label
 var _text: Label
@@ -33,11 +35,9 @@ func _ready() -> void:
 	_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_text)
 	var button := Button.new()
-	button.text = "Neues Spiel"
+	button.text = "Speichern und zum Startbildschirm"
 	button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
-	button.pressed.connect(func() -> void:
-		GameSession.load_save = false  # gleicher Platz, gleicher Modus, aber von vorn
-		get_tree().reload_current_scene())
+	button.pressed.connect(func() -> void: menu_requested.emit())
 	box.add_child(button)
 	var help := Label.new()
 	help.text = "Esc: weiterspielen"

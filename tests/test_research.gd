@@ -133,6 +133,12 @@ func test_points_from_stock_and_signal_only_on_whole_points() -> void:
 	assert_int(counter[0]).is_greater(0)
 
 
+func test_half_milestone_points_are_rounded_up() -> void:
+	_research._milestones = {"half": {"points": 2.5, "trigger": {"type": "item", "id": "x"}}}  # z. B. Modus „Lang“: 5 × 0,5
+	_research.notice("item", "x")
+	assert_float(_research.points).is_equal(3.0)
+
+
 func test_milestone_counts_once() -> void:
 	var seen: Array[String] = []
 	_research.milestone.connect(func(title: String, points: int) -> void: seen.append("%s %d" % [title, points]))

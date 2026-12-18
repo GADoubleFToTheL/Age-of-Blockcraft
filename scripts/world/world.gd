@@ -348,6 +348,8 @@ func _restore_village(village: Village, state: Dictionary) -> void:
 		$Buildings.add_child(building)
 		building.setup(id, _buildings_data[id], buildings[i]["origin"], true, village)
 		building.load_state(buildings[i])
+		# Einheiten, die es in units.json nicht mehr gibt, fliegen aus der Warteschlange
+		building.train_queue.assign(building.train_queue.filter(func(unit_id: String) -> bool: return _units_data.has(unit_id)))
 		village.buildings.append(building)
 		if not building.is_finished():
 			building.finished.connect(_on_building_finished.bind(building), CONNECT_ONE_SHOT)

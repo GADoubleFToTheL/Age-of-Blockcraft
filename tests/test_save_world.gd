@@ -113,6 +113,21 @@ func test_lost_game_is_not_reported_again() -> void:
 	assert_str(GameMode.outcome(loaded._mode, false, 1, loaded._had_storehouse, false)).is_equal("lost")
 
 
+func test_unit_that_no_longer_exists_leaves_the_training_queue() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	var barracks: Building = _place(world, world._village, "barracks", Vector3i(30, 20, 10), true)
+	barracks.train_queue.assign(["clubman", "gone_unit"])
+	assert_bool(await world.save_game()).is_true()
+	world.free()
+
+	GameSession.load_save = true
+	var loaded: Node = auto_free(WORLD.instantiate())
+	add_child(loaded)
+	assert_array((loaded._village.buildings[0] as Building).train_queue).is_equal(["clubman"])
+
+
 func test_unreadable_save_starts_a_new_game() -> void:
 	DirAccess.remove_absolute(SaveGame.path(1))
 	GameSession.load_save = true

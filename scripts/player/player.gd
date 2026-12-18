@@ -88,6 +88,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 		_set_window(null)
 		if action != "resume":
 			menu_chosen.emit(action))
+	_hud.end_window.menu_requested.connect(func() -> void: menu_chosen.emit("menu"))
 	_map_view.setup(world, village, map_camera, map_pan_limit)
 	_map_view.hint.connect(_hud.show_hint)
 	_interaction.usable_building_changed.connect(func(building: Building) -> void:
@@ -130,7 +131,7 @@ func take_damage(amount: float, _attacker: Node3D = null) -> void:
 ## Rohstoffe im Inventar sind weg; Werkzeug, Waffe und Rüstung bleiben.
 func _die() -> void:
 	inventory.drop_resources()
-	if _window != _hud.end_window:  # "Gewonnen"/"Verloren" bleibt stehen, sonst wäre "Neues Spiel" weg
+	if _window != _hud.end_window:  # "Gewonnen"/"Verloren" bleibt stehen, sonst wäre der Knopf zum Startbildschirm weg
 		_set_window(null)
 	health = max_health
 	velocity = Vector3.ZERO

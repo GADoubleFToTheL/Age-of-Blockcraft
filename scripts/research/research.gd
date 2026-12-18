@@ -65,7 +65,7 @@ func notice(type: String, id: String) -> void:
 		if reached.has(milestone_id) or trigger.get("type", "") != type or String(trigger.get("id", id)) != id:
 			continue
 		reached[milestone_id] = true
-		var gained: int = int(entry.get("points", 0))
+		var gained: int = ceili(float(entry.get("points", 0)))  # ein Modus-Faktor kann halbe Punkte ergeben: aufrunden
 		add_points(gained)
 		milestone.emit(String(entry.get("name", milestone_id)), gained)
 		changed.emit()
