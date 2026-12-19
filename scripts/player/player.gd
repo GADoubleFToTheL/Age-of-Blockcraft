@@ -75,6 +75,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_interaction.attack_damage = float(player_data.get("damage", 2.0))
 	_interaction.attack_cooldown = float(player_data.get("attack_cooldown", 0.6))
 	_interaction.attack_reach = float(player_data.get("attack_reach", 3.0))
+	_interaction.no_harvest_speed = float(player_data.get("no_harvest_speed", 0.3))
 	_interaction.world = world
 	_interaction.setup(terrain, library, blocks, items, inventory, float(player_data.get("mining_speed", 1.0)), village)
 	_hud.setup(inventory, items, buildings, enchantments)
@@ -150,8 +151,9 @@ static func regenerated(current: float, maximum: float, since_hit: float, delay:
 
 
 ## Wert der Figur (z. B. "mining_speed"): Grundwert mit Forschung des Dorfes und getragener Ausrüstung verrechnet.
-func stat(stat_name: String, base: float) -> float:
-	return Equipment.player_stat(stat_name, base, village, inventory, _items, _enchantments)
+## with_held = false: ohne das Stück in der Hand (siehe Equipment.worn_effects).
+func stat(stat_name: String, base: float, with_held: bool = true) -> float:
+	return Equipment.player_stat(stat_name, base, village, inventory, _items, _enchantments, with_held)
 
 
 func is_building() -> bool:

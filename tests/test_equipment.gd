@@ -138,3 +138,38 @@ func test_tooltip_names_kind_and_places() -> void:
 	assert_str(ItemSlot.tooltip({"item": "bronze_pickaxe", "count": 1}, _items)).is_equal("Bronze-Spitzhacke (Werkzeug, 1 Platz)")
 	assert_str(ItemSlot.tooltip({"item": "iron_armor", "count": 1}, _items)).is_equal("Eisenrüstung (Rüstung, 2 Plätze)")
 	assert_str(ItemSlot.tooltip({"item": "dirt", "count": 3}, _items)).is_equal("Erde")
+
+
+func test_tool_must_match_the_block() -> void:
+	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	var pickaxe: Dictionary = {"item": "wood_pickaxe", "count": 1}
+	assert_bool(Equipment.tool_fits(pickaxe, blocks["stone"], _items)).is_true()
+	assert_bool(Equipment.tool_fits(pickaxe, blocks["log"], _items)).is_false()  # Holz will die Axt
+	assert_bool(Equipment.tool_fits({"item": "wood_sword", "count": 1}, blocks["stone"], _items)).is_false()
+	assert_bool(Equipment.tool_fits({}, blocks["stone"], _items)).is_false()
+	assert_bool(Equipment.tool_fits(pickaxe, blocks["leaves"], _items)).is_false()  # Laub kennt kein Werkzeug
+
+
+func test_harvest_needs_the_tool_level() -> void:
+	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	assert_bool(Equipment.can_harvest({}, blocks["log"], _items)).is_true()  # Holz geht mit der Hand
+	assert_bool(Equipment.can_harvest({}, blocks["stone"], _items)).is_false()
+	assert_bool(Equipment.can_harvest({"item": "wood_axe", "count": 1}, blocks["stone"], _items)).is_false()
+	assert_bool(Equipment.can_harvest({"item": "wood_pickaxe", "count": 1}, blocks["stone"], _items)).is_true()
+	assert_bool(Equipment.can_harvest({"item": "wood_pickaxe", "count": 1}, blocks["copper_ore"], _items)).is_false()
+	assert_bool(Equipment.can_harvest({"item": "stone_pickaxe", "count": 1}, blocks["copper_ore"], _items)).is_true()
+	assert_bool(Equipment.can_harvest({"item": "bronze_pickaxe", "count": 1}, blocks["crystal_ore"], _items)).is_false()
+	assert_bool(Equipment.can_harvest({"item": "iron_pickaxe", "count": 1}, blocks["crystal_ore"], _items)).is_true()
+	assert_str(Equipment.needed_tool_name(blocks["stone"], _items)).is_equal("Holz-Spitzhacke")
+	assert_str(Equipment.needed_tool_name(blocks["iron_ore"], _items)).is_equal("Bronze-Spitzhacke")
+
+
+func test_wrong_tool_counts_like_the_bare_hand() -> void:
+	_inventory.add("iron_pickaxe", 1)
+	_inventory.get_slot(0)["enchantments"] = {"efficiency": 1}
+	var enchantments: Dictionary = GameData.load_json(GameData.ENCHANTMENTS_PATH)
+	assert_float(Equipment.player_stat("mining_speed", 1.0, _village, _inventory, _items, enchantments)).is_greater(2.5)
+	assert_float(Equipment.player_stat("mining_speed", 1.0, _village, _inventory, _items, enchantments, false)).is_equal(1.0)
+	_inventory.add("iron_armor", 1)
+	_inventory.swap_armor(1)  # die Rüstung zählt weiter
+	assert_float(Equipment.player_stat("armor", 0.0, _village, _inventory, _items, enchantments, false)).is_equal(4.0)

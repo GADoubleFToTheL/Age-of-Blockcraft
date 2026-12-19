@@ -178,12 +178,12 @@ func base_population() -> int:
 
 
 ## Warum dieser Block noch nicht abbaubar ist; leer = er ist es.
-func mine_problem(block_data: Dictionary) -> String:
+func mine_problem(block_data: Dictionary, needs_tech: bool = true) -> String:
 	var block_age: int = int(block_data.get("age", 1))
 	if block_age > age:
 		return "Ab " + age_name(block_age)
 	var tool: String = String(block_data.get("required_tool", "none"))
-	if tool != "none" and not researched.has(tool):
+	if needs_tech and tool != "none" and not researched.has(tool):
 		return "Braucht " + _tech_name(tool)
 	return ""
 

@@ -1,7 +1,8 @@
 class_name BlockInteraction
 extends Node
 ## Abbauen (Maustaste halten, Dauer nach Härte) und Platzieren (Rechtsklick, Block aus der Schnellleiste)
-## per Zielstrahl durch das Fadenkreuz. Zielt man auf eine Baustelle, baut Halten sie stattdessen auf;
+## per Zielstrahl durch das Fadenkreuz. Das Werkzeug in der Hand zählt: die passende Art (blocks.json "tool")
+## baut schneller ab, und Blöcke mit "tool_level" geben nur mit einem Werkzeug ab dieser Stufe etwas her. Zielt man auf eine Baustelle, baut Halten sie stattdessen auf;
 ## zielt man aus der Nähe auf einen Feind (Einheit oder Gebäude), schlägt Halten zu.
 ## Angepasst aus Zylann/voxelgame (MIT), siehe CREDITS.md.
 
@@ -15,6 +16,7 @@ var reach: float = 10.0  ## Reichweite ab dem Kopf der Figur
 var attack_damage: float = 2.0  ## Schaden ohne Waffe (player.json); Schwert und Schärfe kommen über die Ausrüstung dazu
 var attack_cooldown: float = 0.6  ## Sekunden zwischen zwei Schlägen
 var attack_reach: float = 3.0  ## so nah muss der Feind sein
+var no_harvest_speed: float = 0.3  ## Abbau-Tempo-Faktor, wenn der Block mit diesem Werkzeug nichts hergibt
 var usable_building: Building  ## fertiges Gebäude mit Fenster ("opens" in buildings.json) im Fadenkreuz, sonst null
 
 var world: WorldAccess  ## setzt die Figur: abgebaut wird darüber, damit der Wald es mitbekommt
@@ -144,14 +146,20 @@ func _process(delta: float) -> void:
 
 func _mine_step(position: Vector3i, delta: float) -> void:
 	var block: Dictionary = _blocks.get(_block_name_at(position), {})
-	var problem: String = "" if _village == null or _village.research == null else _village.research.mine_problem(block)
+	# Für die Figur zählt das Zeitalter und das Werkzeug in der Hand – die Werkzeug-Forschung nur für Dorfbewohner.
+	var problem: String = "" if _village == null or _village.research == null else _village.research.mine_problem(block, false)
 	if not problem.is_empty():
 		hint.emit("%s: %s" % [String(block.get("name", "?")), problem])  # z. B. „Kupfererz: Ab Bronzezeit“
 		_set_progress(0.0)
 		return
-	var drop: Dictionary = get_drop(block)
+	var held: Dictionary = _inventory.get_selected()
+	var fits: bool = Equipment.tool_fits(held, block, _items)  # falsches Werkzeug zählt wie die bloße Hand
+	var harvest: bool = Equipment.can_harvest(held, block, _items)
+	var drop: Dictionary = get_drop(block) if harvest else {}
+	if not harvest and _mining_progress == 0.0:
+		hint.emit("%s: gibt nur mit %s oder besser etwas her" % [String(block.get("name", "?")), Equipment.needed_tool_name(block, _items)])
 	if not drop.is_empty() and _mining_progress == 0.0:
-		_lucky = drop_amount(drop["amount"], _stat("luck", 0.0), randf()) > drop["amount"]  # einmal je Block würfeln
+		_lucky = drop_amount(drop["amount"], _player.stat("luck", 0.0, fits), randf()) > drop["amount"]  # einmal je Block würfeln
 	if _lucky and not drop.is_empty():
 		var doubled: Dictionary = {"item": drop["item"], "amount": drop["amount"] * 2}
 		if has_room_for_drop(_inventory, doubled):
@@ -160,7 +168,8 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		hint.emit("Inventar voll")
 		_set_progress(0.0)
 		return
-	var duration: float = mining_time(float(block.get("hardness", 0.0)), _stat("mining_speed", _mining_speed))
+	var duration: float = mining_time(float(block.get("hardness", 0.0)),
+		_player.stat("mining_speed", _mining_speed, fits) * (1.0 if harvest else no_harvest_speed))
 	_set_progress(1.0 if duration <= 0.0 else _mining_progress + delta / duration)
 	if _mining_progress >= 1.0:
 		world.remove(position)
