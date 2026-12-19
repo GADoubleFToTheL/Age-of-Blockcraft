@@ -3,7 +3,6 @@
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://scripts/ui/inventory_window.gd" id="2_inv"]
 [ext_resource type="Script" path="res://scripts/ui/research_tree.gd" id="3_tree"]
-[ext_resource type="Script" path="res://scripts/ui/crafting_window.gd" id="4_craft"]
 [ext_resource type="Script" path="res://scripts/ui/convert_window.gd" id="5_convert"]
 [ext_resource type="Script" path="res://scripts/ui/enchant_window.gd" id="6_enchant"]
 [ext_resource type="Script" path="res://scripts/ui/train_window.gd" id="7_train"]
@@ -144,15 +143,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("3_tree")
-
-[node name="CraftingWindow" type="Control" parent="."]
-visible = false
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-script = ExtResource("4_craft")
 
 [node name="MagicTree" type="Control" parent="."]
 visible = false

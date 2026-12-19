@@ -3,16 +3,22 @@ extends RefCounted
 ## Gegenstände der Figur. Die ersten Felder sind die Schnellleiste, danach kommt das Inventar.
 ## Ein Feld ist leer ({}) oder {"item": "<id aus items.json>", "count": <Anzahl>}, bei Ausrüstung evtl. mit
 ## "enchantments": {id: Stufe}. Dazu kommt das Rüstungsfeld (armor), das nicht zu den normalen Feldern zählt.
+## Nur bei offenem Inventar-Fenster gebraucht: das Raster zum Herstellen (grid) und der Stapel am Mauszeiger (hand).
 
 signal changed
 
 const ARMOR: int = -2  ## Nummer des Rüstungsfelds für slot_at und set_enchantment (die normalen Felder zählen ab 0)
+const GRID: int = 100  ## Nummern der Raster-Felder: GRID … GRID + 8 (zeilenweise, Crafting.SIZE breit)
 
 var hotbar_size: int
 var selected: int = 0  ## gewähltes Feld der Schnellleiste
 ## Rüstungsfeld; liegt außerhalb der normalen Felder, damit add, count und remove_item es nie benutzen
 ## (keine abgebauten Blöcke darin, und die Rüstung wird nie zum Bezahlen genommen).
 var armor: Dictionary = {}
+## Raster zum Herstellen und Stapel am Mauszeiger. Beide zählen nicht zum Inventar: add, count und remove_item
+## lassen sie in Ruhe; beim Schließen des Fensters wandert ihr Inhalt zurück in die Felder (stow).
+var grid: Array[Dictionary] = []
+var hand: Dictionary = {}
 
 var _items: Dictionary
 var _slots: Array[Dictionary] = []
@@ -23,11 +29,14 @@ func _init(items: Dictionary, hotbar_slots: int, inventory_slots: int) -> void:
 	hotbar_size = hotbar_slots
 	for i: int in hotbar_slots + inventory_slots:
 		_slots.append({})  # jedes Feld ein eigenes leeres Dictionary, nicht alle dasselbe
+	for i: int in Crafting.SIZE * Crafting.SIZE:
+		grid.append({})
 
 
-## Für den Spielstand: alle Felder, das Rüstungsfeld und das gewählte Feld.
+## Für den Spielstand: alle Felder, das Rüstungsfeld, das gewählte Feld, Raster und Hand.
 func save_state() -> Dictionary:
-	return {"slots": _slots.duplicate(true), "armor": armor.duplicate(true), "selected": selected}
+	return {"slots": _slots.duplicate(true), "armor": armor.duplicate(true), "selected": selected,
+		"grid": grid.duplicate(true), "hand": hand.duplicate(true)}
 
 
 ## Gegenstände, die es in items.json nicht mehr gibt, bleiben weg (leeres Feld).
@@ -36,6 +45,10 @@ func load_state(state: Dictionary) -> void:
 	for i: int in _slots.size():
 		_slots[i] = _known(slots[i]) if i < slots.size() else {}
 	armor = _known(state.get("armor", {}))
+	var cells: Array = state.get("grid", [])  # fehlt in älteren Spielständen: leer
+	for i: int in grid.size():
+		grid[i] = _known(cells[i]) if i < cells.size() else {}
+	hand = _known(state.get("hand", {}))
 	selected = posmod(int(state.get("selected", 0)), hotbar_size)
 	changed.emit()
 
@@ -52,9 +65,110 @@ func get_slot(index: int) -> Dictionary:
 	return _slots[index]
 
 
-## Feld nach Nummer, auch das Rüstungsfeld (ARMOR).
+## Feld nach Nummer, auch das Rüstungsfeld (ARMOR) und die Raster-Felder (ab GRID).
 func slot_at(index: int) -> Dictionary:
-	return armor if index == ARMOR else _slots[index]
+	if index == ARMOR:
+		return armor
+	return grid[index - GRID] if index >= GRID else _slots[index]
+
+
+func _put(index: int, slot: Dictionary) -> void:
+	if index == ARMOR:
+		armor = slot
+	elif index >= GRID:
+		grid[index - GRID] = slot
+	else:
+		_slots[index] = slot
+
+
+## Klick auf ein Feld bei offenem Inventar-Fenster.
+## Ganzer Klick: mit leerer Hand den Stapel aufnehmen; sonst ablegen, einen gleichen Stapel auffüllen oder tauschen.
+## one = true: nur ein Stück ablegen; mit leerer Hand die Hälfte aufnehmen.
+## Das Rüstungsfeld nimmt nur Rüstung an.
+func click(index: int, one: bool = false) -> void:
+	var slot: Dictionary = slot_at(index)
+	if hand.is_empty():
+		if slot.is_empty():
+			return
+		var taken: int = ceili(int(slot["count"]) / 2.0) if one else int(slot["count"])
+		hand = _part(slot, taken)
+		_put(index, _part(slot, int(slot["count"]) - taken))
+	elif index == ARMOR and String(_items.get(hand["item"], {}).get("equipment", {}).get("slot", "")) != "armor":
+		return
+	elif slot.is_empty() or _stacks(slot, hand):
+		var count: int = 0 if slot.is_empty() else int(slot["count"])
+		var moved: int = mini(1 if one else int(hand["count"]), _stack_size(hand["item"]) - count)
+		if moved <= 0:
+			return
+		_put(index, _part(hand, count + moved))
+		hand = _part(hand, int(hand["count"]) - moved)
+	else:
+		_put(index, hand)
+		hand = slot
+	changed.emit()
+
+
+## Dasselbe Feld mit anderer Anzahl (0 = leer). Verzauberungen und Haltbarkeit bleiben dran.
+static func _part(slot: Dictionary, count: int) -> Dictionary:
+	if count <= 0:
+		return {}
+	var copy: Dictionary = slot.duplicate(true)
+	copy["count"] = count
+	return copy
+
+
+## Dürfen die beiden auf einen Stapel? Nur schlichte Gegenstände (ohne Verzauberung oder Haltbarkeit) derselben Art.
+static func _stacks(a: Dictionary, b: Dictionary) -> bool:
+	return a["item"] == b["item"] and a.size() == 2 and b.size() == 2
+
+
+## Was in den Raster-Feldern liegt, als Gegenstand-ids ("" = leer) – so, wie Crafting.find es braucht.
+func grid_items() -> Array:
+	return grid.map(func(cell: Dictionary) -> String: return String(cell.get("item", "")))
+
+
+## Nach dem Herstellen: aus jedem belegten Raster-Feld ein Stück weg.
+func use_grid() -> void:
+	for i: int in grid.size():
+		if not grid[i].is_empty():
+			grid[i] = _part(grid[i], int(grid[i]["count"]) - 1)
+	changed.emit()
+
+
+## Nimmt hergestellte Gegenstände in die Hand. false = die Hand hält etwas anderes oder der Stapel würde zu groß.
+func take_to_hand(item_id: String, amount: int) -> bool:
+	var fresh: Dictionary = {"item": item_id, "count": amount}
+	if not hand.is_empty() and (not _stacks(hand, fresh) or int(hand["count"]) + amount > _stack_size(item_id)):
+		return false
+	fresh["count"] = amount + (0 if hand.is_empty() else int(hand["count"]))
+	hand = fresh
+	changed.emit()
+	return true
+
+
+## Fenster zu: Hand und Raster wandern zurück in die Felder. Was nicht mehr hineinpasst, bleibt liegen
+## (und ist beim nächsten Öffnen wieder da). Gibt true zurück, wenn alles untergebracht ist.
+func stow() -> bool:
+	hand = _stowed(hand)
+	var done: bool = hand.is_empty()
+	for i: int in grid.size():
+		grid[i] = _stowed(grid[i])
+		done = done and grid[i].is_empty()
+	changed.emit()
+	return done
+
+
+## Legt ein ganzes Feld ins Inventar zurück; gibt den Rest zurück, der keinen Platz fand.
+func _stowed(slot: Dictionary) -> Dictionary:
+	if slot.is_empty():
+		return {}
+	if slot.size() == 2:
+		return _part(slot, add(String(slot["item"]), int(slot["count"])))
+	var free: int = _slots.find({})  # Ausrüstung mit Verzauberung oder Haltbarkeit: als Ganzes in ein leeres Feld
+	if free == -1:
+		return slot
+	_slots[free] = slot
+	return {}
 
 
 ## Setzt die Stufe einer Verzauberung auf dem Gegenstand in diesem Feld (auch im Rüstungsfeld).
@@ -65,10 +179,7 @@ func set_enchantment(index: int, enchantment_id: String, level: int) -> void:
 	var on_item: Dictionary = slot.get("enchantments", {})
 	on_item[enchantment_id] = level
 	slot["enchantments"] = on_item
-	if index == ARMOR:
-		armor = slot
-	else:
-		_slots[index] = slot
+	_put(index, slot)
 	changed.emit()
 
 
@@ -161,12 +272,19 @@ func swap_armor(index: int) -> bool:
 	return true
 
 
-## Leert alle Felder außer Ausrüstung (Werkzeug, Waffe, Rüstung). Das Rüstungsfeld bleibt, wie es ist.
+## Leert alle Felder außer Ausrüstung (Werkzeug, Waffe, Rüstung) – auch Raster und Hand. Das Rüstungsfeld bleibt, wie es ist.
 func drop_resources() -> void:
-	for i: int in _slots.size():
-		if not _slots[i].is_empty() and not (_items.get(_slots[i]["item"], {}) as Dictionary).has("equipment"):
-			_slots[i] = {}
+	for slots: Array[Dictionary] in [_slots, grid]:
+		for i: int in slots.size():
+			if not _is_equipment(slots[i]):
+				slots[i] = {}
+	if not _is_equipment(hand):
+		hand = {}
 	changed.emit()
+
+
+func _is_equipment(slot: Dictionary) -> bool:
+	return not slot.is_empty() and (_items.get(slot["item"], {}) as Dictionary).has("equipment")
 
 
 func select(index: int) -> void:

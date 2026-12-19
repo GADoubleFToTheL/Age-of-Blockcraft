@@ -68,14 +68,37 @@ static func find(cells: Array, width: int, recipes: Dictionary) -> String:
 
 
 ## Warum dieses Rezept hier (noch) nicht geht; leer = es geht.
-## station: id des Gebäudes, an dem man steht ("" = Raster im Inventar); buildings: data/buildings.json für den Namen.
+## station: id des Gebäudes, an dem man steht ("" = kleines Raster im Inventar); buildings: data/buildings.json für die Namen.
 static func problem(recipe: Dictionary, station: String, research: Research, buildings: Dictionary) -> String:
 	var at: String = String(recipe.get("at", ""))
 	if not at.is_empty() and at != station:
 		return "Geht nur hier: " + String(buildings.get(at, {}).get("name", at))
+	if station.is_empty() and not fits(recipe, SMALL):
+		return "Braucht das große Raster: " + bench_name(buildings)
 	if research != null:
 		return research.building_problem({"requires_tech": recipe.get("requires_tech", "")})
 	return ""
+
+
+## Name des ersten Gebäudes mit großem Raster ("opens": "crafting" in buildings.json), z. B. „Werkbank“.
+static func bench_name(buildings: Dictionary) -> String:
+	for building_id: String in buildings:
+		if String(buildings[building_id].get("opens", "")) == "crafting":
+			return String(buildings[building_id].get("name", building_id))
+	return "?"
+
+
+## Stellt her, was im Raster des Inventars liegt: Ergebnis in die Hand, aus jedem Feld ein Stück weg.
+## Gibt false zurück (und verbraucht nichts), wenn kein Rezept liegt, es hier nicht geht oder die Hand belegt ist.
+static func craft(inventory: Inventory, recipes: Dictionary, station: String, research: Research, buildings: Dictionary) -> bool:
+	var recipe_id: String = find(inventory.grid_items(), SIZE, recipes)
+	if recipe_id.is_empty() or not problem(recipes[recipe_id], station, research, buildings).is_empty():
+		return false
+	var result: Dictionary = recipes[recipe_id]["result"]
+	if not inventory.take_to_hand(String(result["item"]), int(result.get("count", 1))):
+		return false
+	inventory.use_grid()
+	return true
 
 
 ## Passt das Muster in ein Raster dieser Kantenlänge?

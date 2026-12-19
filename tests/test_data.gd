@@ -253,9 +253,8 @@ func test_magic_starts_in_iron_age() -> void:
 			assert_int(int(techs[tech_id].get("age", 1))).override_failure_message("Magie '%s' vor der Eisenzeit" % tech_id).is_greater_equal(3)
 
 
-func test_equipment_and_crafting_references() -> void:
+func test_equipment_and_building_windows() -> void:
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
-	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
 	for item_id: String in _items:
 		var equipment: Dictionary = _items[item_id].get("equipment", {})
 		if not equipment.is_empty():
@@ -265,15 +264,6 @@ func test_equipment_and_crafting_references() -> void:
 			for effect: Dictionary in equipment.get("effects", []):
 				assert_bool(Research.STATS.has(effect.get("stat", ""))).override_failure_message("Unbekannter Wert in '%s'" % item_id).is_true()
 				assert_bool(effect.get("op", "") in ["add", "mul"]).override_failure_message("op muss add oder mul sein ('%s')" % item_id).is_true()
-		var recipe: Dictionary = _items[item_id].get("craft", {})
-		if recipe.is_empty():
-			continue
-		assert_bool(buildings.has(recipe.get("at", ""))).override_failure_message("'%s' wird an unbekanntem Gebäude hergestellt" % item_id).is_true()
-		var tech: String = recipe.get("requires_tech", "")
-		assert_bool(tech.is_empty() or techs.has(tech)).override_failure_message("'%s' braucht unbekannte Forschung" % item_id).is_true()
-		assert_bool(recipe.get("cost", {}).is_empty()).override_failure_message("'%s' kostet nichts" % item_id).is_false()
-		for cost_id: String in recipe.get("cost", {}):
-			assert_bool(_items.has(cost_id)).override_failure_message("'%s' kostet unbekanntes '%s'" % [item_id, cost_id]).is_true()
 	for building_id: String in buildings:
 		var opens: String = buildings[building_id].get("opens", "")
 		assert_bool(opens in ["", "crafting", "convert", "enchanting", "training"]).override_failure_message("Unbekanntes Fenster '%s' bei '%s'" % [opens, building_id]).is_true()

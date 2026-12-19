@@ -77,3 +77,15 @@ func test_count_and_remove_item_across_slots() -> void:
 	assert_dict(inv.get_slot(0)).is_equal({"item": "dirt", "count": 60})
 	assert_int(inv.remove_item("dirt", 100)).is_equal(60)  # mehr verlangt als da
 	assert_int(inv.count("dirt")).is_equal(0)
+
+
+func test_stow_keeps_enchanted_item_whole_or_leaves_it_in_the_hand() -> void:
+	var inv := _inventory(1, 0)
+	inv.add("dirt", 1)
+	inv.hand = {"item": "tool", "count": 1, "enchantments": {"sharp": 1}}
+	assert_bool(inv.stow()).is_false()  # kein Feld frei: bleibt am Mauszeiger, geht nicht verloren
+	assert_dict(inv.hand).is_equal({"item": "tool", "count": 1, "enchantments": {"sharp": 1}})
+	inv.remove_from_slot(0)
+	assert_bool(inv.stow()).is_true()
+	assert_dict(inv.get_slot(0)).is_equal({"item": "tool", "count": 1, "enchantments": {"sharp": 1}})
+	assert_dict(inv.hand).is_empty()

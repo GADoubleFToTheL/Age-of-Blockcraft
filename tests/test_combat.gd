@@ -113,7 +113,12 @@ func test_player_death_keeps_only_equipment() -> void:
 	inventory.add("armor", 1)
 	inventory.swap_armor(inventory._slots.find({"item": "armor", "count": 1}))
 	inventory.add("armor", 1)
+	inventory.grid[0] = {"item": "wood", "count": 2}  # auch was im Raster und am Mauszeiger liegt, geht verloren
+	inventory.grid[1] = {"item": "sword", "count": 1}
+	inventory.hand = {"item": "stone", "count": 1}
 	inventory.drop_resources()
+	assert_array(inventory.grid_items().slice(0, 2)).is_equal(["", "sword"])
+	assert_dict(inventory.hand).is_empty()
 	assert_int(inventory.count("wood")).is_equal(0)
 	assert_int(inventory.count("stone")).is_equal(0)
 	assert_int(inventory.count("sword")).is_equal(1)

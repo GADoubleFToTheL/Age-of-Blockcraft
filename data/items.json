@@ -125,14 +125,6 @@
 					"value": 2.0
 				}
 			]
-		},
-		"craft": {
-			"at": "smithy",
-			"cost": {
-				"bronze": 3,
-				"wood": 2
-			},
-			"requires_tech": "bronze_tools"
 		}
 	},
 	"iron_pickaxe": {
@@ -154,14 +146,6 @@
 					"value": 2.5
 				}
 			]
-		},
-		"craft": {
-			"at": "smithy",
-			"cost": {
-				"iron": 3,
-				"wood": 2
-			},
-			"requires_tech": "iron_tools"
 		}
 	},
 	"bronze_sword": {
@@ -181,14 +165,6 @@
 					"value": 4
 				}
 			]
-		},
-		"craft": {
-			"at": "smithy",
-			"cost": {
-				"bronze": 4,
-				"wood": 1
-			},
-			"requires_tech": "bronze_tools"
 		}
 	},
 	"iron_sword": {
@@ -208,14 +184,6 @@
 					"value": 7
 				}
 			]
-		},
-		"craft": {
-			"at": "smithy",
-			"cost": {
-				"iron": 4,
-				"wood": 1
-			},
-			"requires_tech": "iron_tools"
 		}
 	},
 	"bronze_armor": {
@@ -233,13 +201,6 @@
 					"value": 2
 				}
 			]
-		},
-		"craft": {
-			"at": "smithy",
-			"cost": {
-				"bronze": 8
-			},
-			"requires_tech": "bronze_tools"
 		}
 	},
 	"iron_armor": {
@@ -257,13 +218,6 @@
 					"value": 4
 				}
 			]
-		},
-		"craft": {
-			"at": "smithy",
-			"cost": {
-				"iron": 8
-			},
-			"requires_tech": "iron_tools"
 		}
 	},
 	"mana": {

@@ -1,62 +1,174 @@
 extends GdUnitTestSuite
-## Inventar-Fenster: Tauschen durch Anklicken von zwei Feldern.
+## Inventar-Fenster: Stapel mit der Maus umlegen, Herstellen im Raster, Aussehen der Felder.
+
+const RECIPES: Dictionary = {
+	"pile": {"pattern": ["D"], "key": {"D": "dirt"}, "result": {"item": "stone", "count": 2}},
+	"wall": {"pattern": ["SSS"], "key": {"S": "stone"}, "result": {"item": "dirt", "count": 1}},
+	"anvil": {"pattern": ["S"], "key": {"S": "stone"}, "result": {"item": "coat", "count": 1}, "at": "smithy"},
+}
+const BUILDINGS: Dictionary = {"bench": {"name": "Werkbank", "opens": "crafting"}, "smithy": {"name": "Schmiede", "opens": "crafting"}}
+const ITEMS: Dictionary = {"dirt": {"stack_size": 64}, "stone": {"stack_size": 64},
+	"coat": {"stack_size": 1, "equipment": {"slot": "armor"}}}
 
 var _inventory: Inventory
 var _window: InventoryWindow
 
 
 func before_test() -> void:
-	_inventory = Inventory.new({"dirt": {"stack_size": 64}, "stone": {"stack_size": 64}}, 2, 2)
+	_inventory = Inventory.new(ITEMS, 2, 2)
 	_inventory.add("dirt", 5)
 	_inventory.add("stone", 64)
 	_inventory.add("stone", 1)  # Feld 0 Erde, Feld 1 Stein ×64, Feld 2 Stein ×1, Feld 3 leer
 	_window = auto_free(InventoryWindow.new())
-	_window.setup(_inventory, {})
+	_window.setup(_inventory, ITEMS)
+	_window.setup_crafting(RECIPES, BUILDINGS, null)
+	_window.open()
 
 
-func test_two_clicks_swap_slots() -> void:
+func test_click_picks_up_and_puts_down() -> void:
 	_window.click_slot(0)
-	assert_int(_window.get_marked()).is_equal(0)
-	_window.click_slot(3)
+	assert_dict(_inventory.hand).is_equal({"item": "dirt", "count": 5})
 	assert_dict(_inventory.get_slot(0)).is_empty()
+	assert_bool(_window._hand.visible).is_true()
+	_window.click_slot(3)
 	assert_dict(_inventory.get_slot(3)).is_equal({"item": "dirt", "count": 5})
-	assert_int(_window.get_marked()).is_equal(-1)
+	assert_dict(_inventory.hand).is_empty()
+	assert_bool(_window._hand.visible).is_false()
 
 
-func test_same_slot_twice_unmarks() -> void:
+func test_click_on_other_item_swaps_and_on_same_item_fills_up() -> void:
+	_window.click_slot(0)
+	_window.click_slot(2)  # Erde in der Hand, im Feld liegt Stein: tauschen
+	assert_dict(_inventory.get_slot(2)).is_equal({"item": "dirt", "count": 5})
+	assert_dict(_inventory.hand).is_equal({"item": "stone", "count": 1})
+	_window.click_slot(1)  # voller Stapel Stein: nichts passt mehr dazu
+	assert_dict(_inventory.hand).is_equal({"item": "stone", "count": 1})
+	_inventory.remove_from_slot(1, 10)
 	_window.click_slot(1)
-	_window.click_slot(1)
-	assert_int(_window.get_marked()).is_equal(-1)
-	assert_dict(_inventory.get_slot(1)).is_equal({"item": "stone", "count": 64})
+	assert_dict(_inventory.get_slot(1)).is_equal({"item": "stone", "count": 55})
+	assert_dict(_inventory.hand).is_empty()
 
 
-func test_close_forgets_mark() -> void:
-	_window.click_slot(1)
+func test_right_click_takes_half_and_puts_one() -> void:
+	_window.click_slot(0, true)  # 5 Erde: 3 in die Hand, 2 bleiben
+	assert_dict(_inventory.hand).is_equal({"item": "dirt", "count": 3})
+	assert_dict(_inventory.get_slot(0)).is_equal({"item": "dirt", "count": 2})
+	_window.click_slot(3, true)
+	_window.click_slot(3, true)
+	assert_dict(_inventory.get_slot(3)).is_equal({"item": "dirt", "count": 2})
+	assert_dict(_inventory.hand).is_equal({"item": "dirt", "count": 1})
+
+
+func test_close_puts_hand_and_grid_back() -> void:
+	_window.click_slot(0)
+	_window.click_slot(Inventory.GRID, true)  # 1 Erde ins Raster, 4 bleiben in der Hand
 	_window.close()
-	_window.click_slot(2)  # markiert neu, tauscht nicht
-	assert_dict(_inventory.get_slot(1)).is_equal({"item": "stone", "count": 64})
-	assert_int(_window.get_marked()).is_equal(2)
+	assert_dict(_inventory.hand).is_empty()
+	assert_int(_inventory.count("dirt")).is_equal(5)
+	assert_array(_inventory.grid_items()).is_equal(["", "", "", "", "", "", "", "", ""])
+
+
+func test_full_inventory_keeps_the_rest_in_the_grid() -> void:
+	var hints: Array[String] = []
+	_window.hint.connect(func(text: String) -> void: hints.append(text))
+	_window.click_slot(1, true)  # Stein teilen: 32 in der Hand
+	_window.click_slot(3)  # … ins letzte freie Feld
+	_window.click_slot(0)
+	_window.click_slot(Inventory.GRID)  # 5 Erde ins Raster
+	_inventory.add("stone", 191)  # währenddessen füllt sich das Inventar bis zum Rand
+	_window.close()
+	assert_dict(_inventory.grid[0]).is_equal({"item": "dirt", "count": 5})
+	assert_array(hints).is_equal(["Inventar voll – der Rest bleibt im Raster liegen"])
+
+
+func test_crafting_takes_one_from_each_cell_into_the_hand() -> void:
+	_window.click_slot(0)
+	_window.click_slot(Inventory.GRID + 4)  # liegt irgendwo im Raster
+	assert_str(_window._result_slot.tooltip_text).is_equal("stone")
+	_window.click_slot(InventoryWindow.RESULT)
+	assert_dict(_inventory.hand).is_equal({"item": "stone", "count": 2})
+	assert_dict(_inventory.grid[4]).is_equal({"item": "dirt", "count": 4})
+	_window.click_slot(InventoryWindow.RESULT)  # gleiche Sorte in der Hand: kommt dazu
+	assert_dict(_inventory.hand).is_equal({"item": "stone", "count": 4})
+	assert_dict(_inventory.grid[4]).is_equal({"item": "dirt", "count": 3})
+
+
+func test_crafting_refuses_when_the_hand_holds_something_else() -> void:
+	_window.click_slot(0)
+	_window.click_slot(Inventory.GRID, true)  # 1 Erde im Raster, 4 Erde noch in der Hand: das Ergebnis (Stein) passt nicht dazu
+	_window.click_slot(InventoryWindow.RESULT)
+	assert_dict(_inventory.hand).is_equal({"item": "dirt", "count": 4})
+	assert_dict(_inventory.grid[0]).is_equal({"item": "dirt", "count": 1})
+
+
+func test_small_grid_shows_four_cells_and_refuses_big_patterns() -> void:
+	assert_int(_window._grid_slots.filter(func(slot: ItemSlot) -> bool: return slot.visible).size()).is_equal(4)
+	_window.click_slot(1)
+	for cell: int in 3:
+		_window.click_slot(Inventory.GRID + cell, true)  # drei Stein nebeneinander: zu breit für unterwegs
+	assert_str(_window._problem.text).is_equal("Braucht das große Raster: Werkbank")
+	_window.click_slot(3)  # Hand leeren
+	_window.click_slot(InventoryWindow.RESULT)
+	assert_dict(_inventory.hand).is_empty()
+	# Es liegt etwas außerhalb der vier Felder: das ganze Raster bleibt sichtbar.
+	assert_int(_window._grid_slots.filter(func(slot: ItemSlot) -> bool: return slot.visible).size()).is_equal(9)
+	_window.close()
+	_window.show_station("bench")
+	_window.open()
+	assert_str(_window._title.text).is_equal("Werkbank")
+	assert_int(_window._grid_slots.filter(func(slot: ItemSlot) -> bool: return slot.visible).size()).is_equal(9)
+	_window.click_slot(3)
+	for cell: int in 3:
+		_window.click_slot(Inventory.GRID + 3 + cell, true)
+	assert_str(_window._problem.text).is_empty()
+	_window.click_slot(3)  # Rest Stein ablegen
+	_window.click_slot(InventoryWindow.RESULT)
+	assert_dict(_inventory.hand).is_equal({"item": "dirt", "count": 1})
+
+
+func test_recipe_only_at_its_building() -> void:
+	_window.click_slot(2)
+	_window.click_slot(Inventory.GRID)
+	assert_str(_window._problem.text).is_equal("Geht nur hier: Schmiede")
+	_window.click_slot(InventoryWindow.RESULT)
+	assert_dict(_inventory.hand).is_empty()
+	_window.close()
+	_window.show_station("smithy")
+	_window.open()
+	_window.click_slot(2)
+	_window.click_slot(Inventory.GRID)
+	_window.click_slot(InventoryWindow.RESULT)
+	assert_dict(_inventory.hand).is_equal({"item": "coat", "count": 1})
+	_window.close()
+	_window.open()  # close() vergisst das Gebäude: wieder das kleine Raster
+	assert_str(_window._title.text).is_equal("Inventar")
+
+
+func test_recipe_list_explains_the_selected_recipe() -> void:
+	assert_int(_window._recipe_list.item_count).is_equal(RECIPES.size())
+	_window._recipe_list.select(2)
+	_window._recipe_list.item_selected.emit(2)
+	assert_str(_window._pattern.text).is_equal("[S]\nS = stone\nGeht nur hier: Schmiede")
 
 
 func test_window_shows_all_slots() -> void:
-	assert_int(_window.find_children("*", "ItemSlot", true, false).size()).is_equal(_inventory.size() + 1)  # + Rüstungsfeld
+	# Inventar-Felder, Rüstungsfeld, 9 Raster-Felder, Ergebnisfeld und der Stapel am Mauszeiger
+	assert_int(_window.find_children("*", "ItemSlot", true, false).size()).is_equal(_inventory.size() + 1 + 9 + 1 + 1)
 
 
 func test_armor_slot_takes_only_armor() -> void:
-	var items: Dictionary = {"dirt": {"stack_size": 64}, "coat": {"stack_size": 1, "equipment": {"slot": "armor"}}}
-	_inventory = Inventory.new(items, 2, 0)
-	_inventory.add("dirt", 1)
-	_inventory.add("coat", 1)
-	_window = auto_free(InventoryWindow.new())
-	_window.setup(_inventory, items)
+	_inventory.add("coat", 1)  # Feld 3
 	_window.click_slot(0)
-	_window.click_slot(InventoryWindow.ARMOR)  # Erde: abgelehnt
+	_window.click_slot(InventoryWindow.ARMOR)  # Erde: abgelehnt, bleibt in der Hand
 	assert_dict(_inventory.armor).is_empty()
+	assert_dict(_inventory.hand).is_equal({"item": "dirt", "count": 5})
+	_window.click_slot(0)
+	_window.click_slot(3)
 	_window.click_slot(InventoryWindow.ARMOR)
-	_window.click_slot(1)  # andersherum markiert geht auch
 	assert_str(_inventory.armor["item"]).is_equal("coat")
-	assert_dict(_inventory.get_slot(1)).is_empty()
-	assert_int(_window.get_marked()).is_equal(-1)
+	assert_dict(_inventory.hand).is_empty()
+	_window.click_slot(InventoryWindow.ARMOR)  # und wieder herausnehmen
+	assert_dict(_inventory.armor).is_empty()
 
 
 func test_slot_shows_the_picture_from_the_data_or_the_colour() -> void:

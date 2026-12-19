@@ -85,42 +85,53 @@ func test_enchantment_effects_are_added() -> void:
 		.is_equal_approx(2.0 * 1.4, 0.0001)  # Stufe II ersetzt Stufe I
 
 
+## Legt die Zutaten eines Rezepts so ins Raster, wie das Muster es zeigt (Zutaten kommen aus dem Nichts).
+func _lay(recipe_id: String) -> Dictionary:
+	var recipe: Dictionary = GameData.load_json(GameData.RECIPES_PATH)[recipe_id]
+	var rows: Array = recipe["pattern"]
+	for y: int in rows.size():
+		for x: int in String(rows[y]).length():
+			if rows[y][x] != " ":
+				_inventory.grid[y * Crafting.SIZE + x] = {"item": recipe["key"][rows[y][x]], "count": 1}
+	return recipe
+
+
+func _craft(station: String) -> bool:
+	return Crafting.craft(_inventory, GameData.load_json(GameData.RECIPES_PATH), station, _research, GameData.load_json(GameData.BUILDINGS_PATH))
+
+
 func test_crafting_is_locked_without_tech() -> void:
-	_village.add_stock("bronze", 10)
-	_village.add_stock("wood", 10)
-	assert_str(CraftingWindow.problem("bronze_pickaxe", _items, _village, _inventory)).is_equal("Braucht Bronzewerkzeug")
-	assert_bool(CraftingWindow.craft("bronze_pickaxe", _items, _village, _inventory)).is_false()
-	assert_int(_village.get_stock("bronze")).is_equal(10)
+	var recipe: Dictionary = _lay("bronze_pickaxe")
+	assert_str(Crafting.problem(recipe, "smithy", _research, {})).is_equal("Braucht Bronzewerkzeug")
+	assert_bool(_craft("smithy")).is_false()
+	assert_str(_inventory.grid[1]["item"]).is_equal("bronze")  # nichts verbraucht
 
 
-func test_crafting_pays_and_adds_item() -> void:
+func test_crafting_uses_the_grid_and_gives_the_item() -> void:
 	_research.researched["bronze_tools"] = true
-	assert_str(CraftingWindow.problem("bronze_pickaxe", _items, _village, _inventory)).starts_with("Es fehlen: ")
-	_village.add_stock("bronze", 2)
-	_inventory.add("bronze", 1)
-	_inventory.add("wood", 2)
-	assert_bool(CraftingWindow.craft("bronze_pickaxe", _items, _village, _inventory)).is_true()
-	assert_int(_village.get_stock("bronze")).is_equal(0)
-	assert_int(_inventory.count("bronze")).is_equal(0)
-	assert_int(_inventory.count("wood")).is_equal(0)
-	assert_int(_inventory.count("bronze_pickaxe")).is_equal(1)
+	_lay("bronze_pickaxe")
+	assert_bool(_craft("workbench")).is_false()  # Bronze nur an der Schmiede
+	assert_bool(_craft("smithy")).is_true()
+	assert_dict(_inventory.hand).is_equal({"item": "bronze_pickaxe", "count": 1})
+	assert_array(_inventory.grid_items()).is_equal(["", "", "", "", "", "", "", "", ""])
+	_lay("bronze_pickaxe")
+	assert_bool(_craft("smithy")).is_false()  # die Hand hält noch die erste Spitzhacke
+	assert_str(_inventory.grid[1]["item"]).is_equal("bronze")
 
 
-func test_crafting_with_full_inventory_pays_nothing() -> void:
-	_research.researched["bronze_tools"] = true
-	_inventory = Inventory.new(_items, 1, 0)
-	_inventory.add("dirt", 1)
-	_village.add_stock("bronze", 3)
-	_village.add_stock("wood", 2)
-	assert_str(CraftingWindow.problem("bronze_pickaxe", _items, _village, _inventory)).is_equal("Inventar voll")
-	assert_bool(CraftingWindow.craft("bronze_pickaxe", _items, _village, _inventory)).is_false()
-	assert_int(_village.get_stock("bronze")).is_equal(3)
+func test_first_tools_need_no_research_but_the_big_grid() -> void:
+	_inventory.grid[0] = {"item": "wood", "count": 2}
+	assert_bool(_craft("")).is_true()  # Bretter gehen unterwegs
+	assert_dict(_inventory.hand).is_equal({"item": "planks", "count": 4})
+	assert_dict(_inventory.grid[0]).is_equal({"item": "wood", "count": 1})
+	_inventory.hand = {}
+	_inventory.grid[0] = {}
+	var recipe: Dictionary = _lay("wood_pickaxe")
+	assert_str(Crafting.problem(recipe, "", _research, GameData.load_json(GameData.BUILDINGS_PATH))).is_equal("Braucht das große Raster: Werkbank")
+	assert_bool(_craft("")).is_false()
+	assert_bool(_craft("workbench")).is_true()
+	assert_dict(_inventory.hand).is_equal({"item": "wood_pickaxe", "count": 1})
 
-
-func test_smithy_lists_its_items() -> void:
-	var at_smithy: Array[String] = CraftingWindow.recipes_at("smithy", _items)
-	assert_array(at_smithy).contains(["bronze_pickaxe", "iron_pickaxe", "bronze_sword", "iron_sword", "bronze_armor", "iron_armor"])
-	assert_array(CraftingWindow.recipes_at("storehouse", _items)).is_empty()
 
 
 func test_tooltip_names_kind_and_places() -> void:

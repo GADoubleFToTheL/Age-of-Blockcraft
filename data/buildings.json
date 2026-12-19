@@ -52,6 +52,26 @@
 			}
 		]
 	},
+	"workbench": {
+		"name": "Werkbank",
+		"age": 1,
+		"cost": {
+			"planks": 4
+		},
+		"health": 80.0,
+		"build_time": 3.0,
+		"size": [
+			1,
+			1,
+			1
+		],
+		"color": "#a07850",
+		"model": [
+			{"part": "survival/workbench", "scale": 2.8}
+		],
+		"foundation": "dirt",
+		"opens": "crafting"
+	},
 	"study": {
 		"name": "Denkerhütte",
 		"age": 1,

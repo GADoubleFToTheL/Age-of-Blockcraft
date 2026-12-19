@@ -120,6 +120,8 @@ func test_inventory_comes_back() -> void:
 	inv.add("coat", 1)
 	inv.swap_armor(3)
 	inv.select(1)
+	inv.grid[4] = {"item": "wood", "count": 3}  # lag beim Speichern noch im Raster bzw. am Mauszeiger
+	inv.hand = {"item": "axe", "count": 1}
 	var state: Dictionary = inv.save_state()
 	inv.remove_item("wood", 5)  # der Stand ist eine Kopie: spätere Änderungen wirken nicht hinein
 	var loaded := Inventory.new(ITEMS, 2, 2)
@@ -129,10 +131,18 @@ func test_inventory_comes_back() -> void:
 	assert_dict(loaded.get_slot(2)).is_equal({"item": "axe", "count": 1, "enchantments": {"sharp": 2}})
 	assert_dict(loaded.armor).is_equal({"item": "coat", "count": 1})
 	assert_int(loaded.selected).is_equal(1)
+	assert_dict(loaded.grid[4]).is_equal({"item": "wood", "count": 3})
+	assert_dict(loaded.hand).is_equal({"item": "axe", "count": 1})
+	state.erase("grid")  # ältere Spielstände kennen Raster und Hand nicht
+	state.erase("hand")
+	loaded.load_state(state)
+	assert_dict(loaded.grid[4]).is_empty()
+	assert_dict(loaded.hand).is_empty()
 	# Was es nicht mehr gibt, bleibt weg; ein kleineres Inventar nimmt, was hineinpasst.
 	var smaller := Inventory.new({"wood": {"stack_size": 64}}, 2, 0)
-	smaller.load_state(state)
-	assert_int(smaller.count("wood")).is_equal(70)
+	smaller.load_state(inv.save_state())
+	assert_int(smaller.count("wood")).is_equal(65)
+	assert_dict(smaller.hand).is_empty()  # die Axt gibt es dort nicht
 	assert_dict(smaller.armor).is_empty()
 	loaded.load_state({})  # leerer Stand: leeres Inventar statt Absturz
 	assert_int(loaded.count("wood")).is_equal(0)

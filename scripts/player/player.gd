@@ -315,8 +315,8 @@ func show_end(result: String, text: String) -> void:
 func _use_building(building: Building) -> void:
 	match String(building.data.get("opens", "")):
 		"crafting":
-			_hud.crafting_window.show_building(building.building_id, String(building.data.get("name", "?")))
-			_set_window(_hud.crafting_window, "interact")
+			_hud.inventory_window.show_station(building.building_id)  # dasselbe Fenster mit dem großen Raster
+			_set_window(_hud.inventory_window, "interact")
 		"convert":
 			_hud.convert_window.show_building(building)
 			_set_window(_hud.convert_window, "interact")
