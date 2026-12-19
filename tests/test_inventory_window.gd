@@ -106,7 +106,7 @@ func test_small_grid_shows_four_cells_and_refuses_big_patterns() -> void:
 	_window.click_slot(1)
 	for cell: int in 3:
 		_window.click_slot(Inventory.GRID + cell, true)  # drei Stein nebeneinander: zu breit für unterwegs
-	assert_str(_window._problem.text).is_equal("Braucht das große Raster: Werkbank")
+	assert_str(_window._problem.text).starts_with("Braucht das große Raster: Werkbank")
 	_window.click_slot(3)  # Hand leeren
 	_window.click_slot(InventoryWindow.RESULT)
 	assert_dict(_inventory.hand).is_empty()

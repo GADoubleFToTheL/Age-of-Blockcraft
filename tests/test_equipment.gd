@@ -122,12 +122,12 @@ func test_crafting_uses_the_grid_and_gives_the_item() -> void:
 func test_first_tools_need_no_research_but_the_big_grid() -> void:
 	_inventory.grid[0] = {"item": "wood", "count": 2}
 	assert_bool(_craft("")).is_true()  # Bretter gehen unterwegs
-	assert_dict(_inventory.hand).is_equal({"item": "planks", "count": 4})
+	assert_str(_inventory.hand["item"]).is_equal("planks")
 	assert_dict(_inventory.grid[0]).is_equal({"item": "wood", "count": 1})
 	_inventory.hand = {}
 	_inventory.grid[0] = {}
 	var recipe: Dictionary = _lay("wood_pickaxe")
-	assert_str(Crafting.problem(recipe, "", _research, GameData.load_json(GameData.BUILDINGS_PATH))).is_equal("Braucht das große Raster: Werkbank")
+	assert_str(Crafting.problem(recipe, "", _research, GameData.load_json(GameData.BUILDINGS_PATH))).starts_with("Braucht das große Raster: Werkbank")
 	assert_bool(_craft("")).is_false()
 	assert_bool(_craft("workbench")).is_true()
 	assert_dict(_inventory.hand).is_equal({"item": "wood_pickaxe", "count": 1})

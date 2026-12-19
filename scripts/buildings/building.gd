@@ -81,10 +81,10 @@ func load_state(state: Dictionary) -> void:
 
 
 ## Treffer (auch auf Baustellen). Bei 0 Leben verschwindet das Gebäude; was es dem Dorf brachte, entfällt.
-func take_damage(amount: float, _attacker: Node3D = null) -> void:
+func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0) -> void:
 	if health <= 0.0:
 		return
-	health -= Combat.damage_after_armor(amount, 0.0)
+	health -= Combat.damage_after_armor(amount, 0.0, strength)
 	Combat.show_health(_health_bar, health / max_health)
 	if health <= 0.0:
 		if village != null:

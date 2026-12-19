@@ -47,6 +47,8 @@ var _spawn_point: Vector3
 var _order_reach: float = 60.0  ## so weit reicht der Angriffsbefehl (Taste G)
 var _window: Control  ## gerade offenes Fenster, sonst null
 var _window_action: String = ""  ## Taste, die dieses Fenster auch wieder schließt
+var _used_building: Building  ## Gebäude, zu dem das offene Fenster gehört (wird es zerstört, geht das Fenster zu)
+var _uses_building: bool = false  ## eigener Merker: ein zerstörtes Gebäude sieht für Godot aus wie "keins"
 var _figure: Figure  ## Modell aus player.json "model"; null = schlichte Kapsel
 var _held: MeshInstance3D  ## Anzeige des gewählten Gegenstands in der Ich-Sicht (schlichter Platzhalter)
 
@@ -120,10 +122,10 @@ func load_state(state: Dictionary) -> void:
 
 
 ## Treffer: die getragene Rüstung zieht ab. Bei 0 Leben geht es am Hauptlager weiter (siehe _die).
-func take_damage(amount: float, _attacker: Node3D = null) -> void:
+func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0) -> void:
 	if untargetable:
 		return
-	health -= Combat.damage_after_armor(amount, stat("armor", 0.0))
+	health -= Combat.damage_after_armor(amount, stat("armor", 0.0), strength)
 	_since_hit = 0.0
 	if health <= 0.0:
 		_die()
@@ -239,6 +241,8 @@ func _physics_process(delta: float) -> void:
 	if not _ground_loaded:
 		_ground_loaded = _is_ground_below()
 		return  # nicht fallen, bevor das Gelände (mit Kollision) geladen ist
+	if _uses_building and not Combat.is_alive(_used_building):
+		_set_window(null)  # das Gebäude wurde zerstört: sein Fenster geht zu
 	_since_hit += delta
 	_protected_left -= delta
 	if _protected_left <= 0.0:
@@ -292,6 +296,7 @@ func _set_map_view(open: bool) -> void:
 ## und Platzieren aus; beim Schließen wird sie nur in der Figur-Ansicht wieder eingefangen.
 ## close_action: die Taste, die dieses Fenster auch wieder schließt (z. B. "inventory" für I).
 func _set_window(window: Control, close_action: String = "") -> void:
+	_uses_building = false
 	if _window != null:
 		_window.call("close")  # alle Fenster haben open() und close()
 	_window = window
@@ -331,6 +336,8 @@ func _use_building(building: Building) -> void:
 		"training":
 			_hud.train_window.show_building(building)
 			_set_window(_hud.train_window, "interact")
+	_used_building = building
+	_uses_building = _window != null
 
 
 ## Gewählter Gegenstand als farbiger Kasten in der Hand (nur Ich-Sicht); Werkzeug und Waffe länglich.

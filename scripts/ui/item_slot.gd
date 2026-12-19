@@ -83,7 +83,7 @@ func show_slot(slot: Dictionary, items: Dictionary, enchantments: Dictionary = {
 		return
 	var data: Dictionary = items.get(slot["item"], {})
 	_swatch.color = Color.html(String(data.get("color", "#ff00ff")))
-	_count.text = str(slot["count"]) if int(slot["count"]) > 1 else ""
+	_count.text = str(int(slot["count"])) if int(slot["count"]) > 1 else ""
 	tooltip_text = tooltip(slot, items, enchantments)
 
 

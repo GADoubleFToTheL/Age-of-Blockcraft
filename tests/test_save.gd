@@ -127,12 +127,13 @@ func test_inventory_comes_back() -> void:
 	var loaded := Inventory.new(ITEMS, 2, 2)
 	loaded.load_state(state)
 	assert_dict(loaded.get_slot(0)).is_equal({"item": "wood", "count": 64})
-	assert_dict(loaded.get_slot(1)).is_equal({"item": "wood", "count": 6})
+	assert_dict(loaded.get_slot(1)).is_equal({"item": "wood", "count": 9})  # 6 und die 3 aus dem Raster
 	assert_dict(loaded.get_slot(2)).is_equal({"item": "axe", "count": 1, "enchantments": {"sharp": 2}})
 	assert_dict(loaded.armor).is_equal({"item": "coat", "count": 1})
 	assert_int(loaded.selected).is_equal(1)
-	assert_dict(loaded.grid[4]).is_equal({"item": "wood", "count": 3})
-	assert_dict(loaded.hand).is_equal({"item": "axe", "count": 1})
+	assert_dict(loaded.get_slot(3)).is_equal({"item": "axe", "count": 1})  # hing am Mauszeiger: liegt wieder im Inventar
+	assert_dict(loaded.grid[4]).is_empty()  # das Fenster ist nach dem Laden zu, also liegt dort nichts mehr
+	assert_dict(loaded.hand).is_empty()
 	state.erase("grid")  # ältere Spielstände kennen Raster und Hand nicht
 	state.erase("hand")
 	loaded.load_state(state)
@@ -141,7 +142,7 @@ func test_inventory_comes_back() -> void:
 	# Was es nicht mehr gibt, bleibt weg; ein kleineres Inventar nimmt, was hineinpasst.
 	var smaller := Inventory.new({"wood": {"stack_size": 64}}, 2, 0)
 	smaller.load_state(inv.save_state())
-	assert_int(smaller.count("wood")).is_equal(65)
+	assert_int(smaller.count("wood")).is_equal(68)  # 65 in den Feldern und die 3 aus dem Raster
 	assert_dict(smaller.hand).is_empty()  # die Axt gibt es dort nicht
 	assert_dict(smaller.armor).is_empty()
 	loaded.load_state({})  # leerer Stand: leeres Inventar statt Absturz

@@ -32,6 +32,7 @@ var _items: Dictionary
 var _inventory: Inventory
 var _mining_speed: float = 1.0
 var _mining_target: Vector3i
+var _mining_slot: int = -1  ## Feld der Schnellleiste, mit dem der Block angefangen wurde
 var _mining_progress: float = 0.0
 ## Abbauen gesperrt, bis die Taste losgelassen wird: nach dem Einfangen der Maus (der Klick soll nichts abbauen)
 ## und nach einem Block ohne Härte (sonst gräbt Halten einen Tunnel im Bildtakt).
@@ -133,7 +134,7 @@ func _process(delta: float) -> void:
 		_mining_target = NO_CELL
 		_set_progress(0.0)
 		if _charge >= attack_cooldown or Input.is_action_just_pressed("mine"):  # Halten wartet auf volle Kraft, ein neuer Klick nicht
-			foe.call("take_damage", _stat("damage", attack_damage) * attack_strength(_charge, attack_cooldown, attack_min_strength), _player)
+			foe.call("take_damage", _stat("damage", attack_damage), _player, attack_strength(_charge, attack_cooldown, attack_min_strength))
 			_charge = 0.0
 			attack_charge_changed.emit(0.0)
 			_wear_held()
@@ -154,8 +155,9 @@ func _process(delta: float) -> void:
 	if hit == null or thing != null:  # ein Gebäude oder Feind verdeckt den Block dahinter
 		_set_progress(0.0)
 		return
-	if hit.position != _mining_target:
+	if hit.position != _mining_target or _inventory.selected != _mining_slot:
 		_mining_target = hit.position
+		_mining_slot = _inventory.selected  # anderes Werkzeug gewählt: der Block fängt von vorn an
 		_set_progress(0.0)
 	_mine_step(hit.position, delta)
 
@@ -174,8 +176,8 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	var drop: Dictionary = get_drop(block) if harvest else {}
 	if not harvest and _mining_progress == 0.0:
 		hint.emit("%s: gibt nur mit %s oder besser etwas her" % [String(block.get("name", "?")), Equipment.needed_tool_name(block, _items)])
-	if not drop.is_empty() and _mining_progress == 0.0:
-		_lucky = drop_amount(drop["amount"], _player.stat("luck", 0.0, fits), randf()) > drop["amount"]  # einmal je Block würfeln
+	if _mining_progress == 0.0:  # einmal je Block würfeln
+		_lucky = not drop.is_empty() and drop_amount(drop["amount"], _player.stat("luck", 0.0, fits), randf()) > drop["amount"]
 	if _lucky and not drop.is_empty():
 		var doubled: Dictionary = {"item": drop["item"], "amount": drop["amount"] * 2}
 		if has_room_for_drop(_inventory, doubled):
@@ -193,10 +195,10 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 			_inventory.add(drop["item"], drop["amount"])
 			if _village != null and _village.research != null:
 				_village.research.notice("item", drop["item"])  # Meilenstein, z. B. erster Feuerstein
-		if duration > 0.0:
-			_wear_held()
 		_set_progress(0.0)
 		_mine_locked = duration <= 0.0
+		if duration > 0.0:
+			_wear_held()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -216,17 +218,19 @@ func _place_selected() -> void:
 		hint.emit("Das lässt sich nicht platzieren")
 		return
 	var hit: VoxelRaycastResult = pointed_voxel()
-	if hit == null or block_overlaps_body(hit.previous_position, _player.get_body_aabb()):
-		return
+	if hit == null or pointed_thing(hit) != null or block_overlaps_body(hit.previous_position, _player.get_body_aabb()):
+		return  # nichts im Blick, ein Gebäude oder Feind steht davor, oder die Figur steht selbst dort
 	world.place(hit.previous_position, block_name)
 	_inventory.remove_from_slot(_inventory.selected)
 
 
-## Das Stück in der Hand hat einmal gearbeitet; zerbricht es, kommt eine Meldung.
+## Das Stück in der Hand hat einmal gearbeitet; zerbricht es, kommt eine Meldung
+## und es geht erst nach dem Loslassen weiter (sonst gräbt Halten unbemerkt mit der bloßen Hand weiter).
 func _wear_held() -> void:
 	var held_name: String = String(_items.get(_inventory.get_selected().get("item", ""), {}).get("name", "?"))
 	if _inventory.wear_selected():
 		hint.emit(held_name + " ist zerbrochen")
+		_mine_locked = true
 
 
 ## Grundwert der Figur, mit Forschung und Ausrüstung verrechnet (wirkt sofort).

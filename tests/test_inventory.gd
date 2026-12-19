@@ -125,3 +125,9 @@ func test_slot_shows_durability_bar_only_when_used() -> void:
 	assert_str(slot.tooltip_text).contains("Haltbarkeit: 4 von 10")
 	slot.show_slot({}, items)
 	assert_bool(slot._wear.visible).is_false()
+
+
+func test_slot_writes_the_count_as_a_whole_number() -> void:
+	var slot: ItemSlot = auto_free(ItemSlot.new())
+	slot.show_slot({"item": "dirt", "count": 3.0}, {"dirt": {"name": "Erde", "stack_size": 64}})  # so kommt die Zahl aus einem Rezept
+	assert_str(slot._count.text).is_equal("3")

@@ -145,13 +145,16 @@ Etappe 8 auf. Neu dafür: Schießen mit der Figur, Munition, Dauerfeuer, Explosi
 - Jeder Block nennt in `blocks.json` seine Werkzeug-Art (`tool`) und die nötige Stufe (`tool_level`).
 - Die passende Art baut schneller ab. Stein und Erz geben nur mit einer Spitzhacke ab der nötigen Stufe etwas her;
   sonst dauert es lange und es gibt nichts.
+- Wer mitten im Abbauen ein anderes Feld der Schnellleiste wählt, fängt den Block von vorn an.
 - Für die Figur zählt das Werkzeug in der Hand. Für Dorfbewohner und das Gegner-Volk zählt weiter die Forschung.
 
 **Haltbarkeit.** Jeder abgebaute Block und jeder Schlag nutzt das Stück in der Hand ab (`durability` in
-`items.json`). Ein Balken am Feld zeigt den Rest; am Ende zerbricht es. Rüstung hält ewig.
+`items.json`). Ein Balken am Feld zeigt den Rest; am Ende zerbricht es (weiter geht es erst nach dem Loslassen
+der Taste). Rüstung hält ewig.
 
 **Schlag-Aufladung.** Ein Schlag trifft erst nach kurzer Pause voll (`attack_cooldown` in `player.json`).
-Halten schlägt im Takt mit voller Kraft; wer schneller klickt, trifft schwächer. Anzeige über dem Fadenkreuz.
+Halten schlägt im Takt mit voller Kraft; wer schneller klickt, trifft schwächer. Die Rüstung des Gegners zählt
+zuerst, dann die Aufladung. Anzeige über dem Fadenkreuz.
 
 Offen (Vorschläge): Bretter als setzbarer Block, mehrere Stücke auf einmal herstellen, Rezept per Klick ins Raster
 legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.

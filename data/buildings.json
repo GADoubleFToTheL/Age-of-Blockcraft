@@ -57,7 +57,7 @@
 		"name": "Werkbank",
 		"age": 1,
 		"cost": {
-			"planks": 4
+			"planks": 6
 		},
 		"health": 80.0,
 		"build_time": 3.0,

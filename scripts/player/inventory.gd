@@ -50,7 +50,7 @@ func load_state(state: Dictionary) -> void:
 		grid[i] = _known(cells[i]) if i < cells.size() else {}
 	hand = _known(state.get("hand", {}))
 	selected = posmod(int(state.get("selected", 0)), hotbar_size)
-	changed.emit()
+	stow()  # das Fenster ist nach dem Laden zu: was in Hand oder Raster lag, kommt zurück in die Felder (meldet "changed")
 
 
 func _known(slot: Variant) -> Dictionary:

@@ -27,8 +27,9 @@ func test_damage_after_armor() -> void:
 	assert_float(Combat.damage_after_armor(7.0, 2.0)).is_equal(5.0)
 	assert_float(Combat.damage_after_armor(4.0, 4.0)).is_equal(1.0)  # jeder Treffer zählt mindestens 1
 	assert_float(Combat.damage_after_armor(2.0, 9.0)).is_equal(1.0)
-	assert_float(Combat.damage_after_armor(0.4, 0.0)).is_equal(0.4)  # ein schwacher Schlag bleibt schwach
-	assert_float(Combat.damage_after_armor(0.4, 3.0)).is_equal(0.4)
+	assert_float(Combat.damage_after_armor(4.0, 0.0, 0.5)).is_equal(2.0)  # halb aufgeladener Schlag: halber Schaden
+	assert_float(Combat.damage_after_armor(4.0, 3.0, 0.5)).is_equal(0.5)  # die Rüstung zählt zuerst, dann die Aufladung
+	assert_float(Combat.damage_after_armor(2.0, 9.0, 0.1)).is_equal(0.1)  # auch der Mindest-Treffer wird nicht voll gewertet
 	assert_float(Combat.damage_after_armor(0.0, 0.0)).is_equal(0.0)  # wer keinen Schaden macht (Sammler), macht auch nicht 1
 
 

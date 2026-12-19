@@ -8,12 +8,11 @@
 		},
 		"result": {
 			"item": "planks",
-			"count": 4
+			"count": 3
 		}
 	},
 	"stick": {
 		"pattern": [
-			"P",
 			"P"
 		],
 		"key": {
@@ -21,7 +20,7 @@
 		},
 		"result": {
 			"item": "stick",
-			"count": 4
+			"count": 2
 		}
 	},
 	"wood_pickaxe": {
