@@ -153,7 +153,8 @@ func _add_crafting(parent: Control) -> void:
 	_recipe_list.item_selected.connect(func(_index: int) -> void: _refresh())
 	book.add_child(_recipe_list)
 	_pattern = Label.new()
-	_pattern.custom_minimum_size.y = 135.0  # fünf Zeilen: das Fenster soll beim Anklicken nicht springen
+	_pattern.custom_minimum_size.y = 162.0  # sechs Zeilen: das Fenster soll beim Anklicken nicht springen
+	_pattern.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # ein langer Hinweis bricht um, statt das Fenster breiter zu machen
 	book.add_child(_pattern)
 
 
