@@ -112,7 +112,7 @@ func test_names_and_summary() -> void:
 	assert_str(Enchanting.level_name(_enchantments["light_foot"], 1)).is_equal("Leichtfuß")
 	var slot: Dictionary = {"item": "iron_pickaxe", "count": 1, "enchantments": {"efficiency": 2, "luck": 1}}
 	assert_str(Enchanting.summary(slot, _enchantments)).is_equal("Effizienz II, Glück I")
-	assert_str(ItemSlot.tooltip(slot, _items, _enchantments)).is_equal("Eisen-Spitzhacke (Werkzeug, 2 Plätze)\nVerzaubert: Effizienz II, Glück I")
+	assert_str(ItemSlot.tooltip(slot, _items, _enchantments)).is_equal("Eisen-Spitzhacke (Werkzeug, 2 Plätze)\nHaltbarkeit: 300 von 300\nVerzaubert: Effizienz II, Glück I")
 
 
 func test_window_lists_only_enchantable_items() -> void:

@@ -2,7 +2,8 @@ class_name BlockInteraction
 extends Node
 ## Abbauen (Maustaste halten, Dauer nach Härte) und Platzieren (Rechtsklick, Block aus der Schnellleiste)
 ## per Zielstrahl durch das Fadenkreuz. Das Werkzeug in der Hand zählt: die passende Art (blocks.json "tool")
-## baut schneller ab, und Blöcke mit "tool_level" geben nur mit einem Werkzeug ab dieser Stufe etwas her. Zielt man auf eine Baustelle, baut Halten sie stattdessen auf;
+## baut schneller ab, und Blöcke mit "tool_level" geben nur mit einem Werkzeug ab dieser Stufe etwas her.
+## Jeder abgebaute Block und jeder Schlag nutzt das Stück in der Hand ab, bis es zerbricht. Zielt man auf eine Baustelle, baut Halten sie stattdessen auf;
 ## zielt man aus der Nähe auf einen Feind (Einheit oder Gebäude), schlägt Halten zu.
 ## Angepasst aus Zylann/voxelgame (MIT), siehe CREDITS.md.
 
@@ -121,6 +122,7 @@ func _process(delta: float) -> void:
 		if _attack_left <= 0.0:
 			_attack_left = attack_cooldown
 			foe.call("take_damage", _stat("damage", attack_damage), _player)
+			_wear_held()
 		return
 	if site != null:
 		_building_hold = true
@@ -177,6 +179,8 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 			_inventory.add(drop["item"], drop["amount"])
 			if _village != null and _village.research != null:
 				_village.research.notice("item", drop["item"])  # Meilenstein, z. B. erster Feuerstein
+		if duration > 0.0:
+			_wear_held()
 		_set_progress(0.0)
 		_mine_locked = duration <= 0.0
 
@@ -202,6 +206,13 @@ func _place_selected() -> void:
 		return
 	world.place(hit.previous_position, block_name)
 	_inventory.remove_from_slot(_inventory.selected)
+
+
+## Das Stück in der Hand hat einmal gearbeitet; zerbricht es, kommt eine Meldung.
+func _wear_held() -> void:
+	var held_name: String = String(_items.get(_inventory.get_selected().get("item", ""), {}).get("name", "?"))
+	if _inventory.wear_selected():
+		hint.emit(held_name + " ist zerbrochen")
 
 
 ## Grundwert der Figur, mit Forschung und Ausrüstung verrechnet (wirkt sofort).

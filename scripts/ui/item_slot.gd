@@ -1,6 +1,7 @@
 class_name ItemSlot
 extends PanelContainer
 ## Ein Feld der Schnellleiste bzw. des Inventars: Bild des Gegenstands, Anzahl, Name als Tooltip.
+## Benutztes Werkzeug zeigt unten einen Balken: wie viel Haltbarkeit noch übrig ist.
 ## Das Bild nennt items.json als "icon" (Datei unter assets/, ohne .png); ohne Bild bleibt das Farbfeld.
 
 const SLOT_SIZE: Vector2 = Vector2(48, 48)
@@ -12,6 +13,8 @@ const BORDER_ENCHANTED: Color = Color(0.65, 0.4, 1.0)  ## violett: Gegenstand is
 var _swatch: ColorRect
 var _icon: TextureRect
 var _count: Label
+var _wear: ProgressBar  ## Haltbarkeit; nur sichtbar, wenn das Stück schon benutzt ist
+var _wear_fill: StyleBoxFlat
 var _style: StyleBoxFlat
 var _enchanted: bool = false
 var _highlighted: bool = false
@@ -49,12 +52,31 @@ func _init() -> void:
 	_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_count)
 
+	_wear = ProgressBar.new()
+	_wear.show_percentage = false
+	_wear.custom_minimum_size.y = 4.0
+	_wear.size_flags_vertical = Control.SIZE_SHRINK_END
+	_wear.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_wear.visible = false
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0, 0, 0, 0.8)
+	_wear.add_theme_stylebox_override("background", back)
+	_wear_fill = StyleBoxFlat.new()
+	_wear.add_theme_stylebox_override("fill", _wear_fill)
+	add_child(_wear)
+
 
 func show_slot(slot: Dictionary, items: Dictionary, enchantments: Dictionary = {}) -> void:
 	_icon.texture = null if slot.is_empty() else icon_of(items.get(slot["item"], {}))
 	_swatch.visible = not slot.is_empty() and _icon.texture == null
 	_enchanted = not slot.get("enchantments", {}).is_empty()
 	_update_border()
+	var full: int = Equipment.durability_of(slot, items)
+	_wear.visible = full > 0 and int(slot.get("durability", full)) < full
+	if _wear.visible:
+		_wear.max_value = full
+		_wear.value = int(slot["durability"])
+		_wear_fill.bg_color = Color.RED.lerp(Color.GREEN, _wear.value / full)  # voll = grün, fast kaputt = rot
 	if slot.is_empty():
 		_count.text = ""
 		tooltip_text = ""
@@ -82,6 +104,9 @@ static func tooltip(slot: Dictionary, items: Dictionary, enchantments: Dictionar
 	var places: int = int(equipment.get("enchant_slots", 0))
 	text = "%s (%s, %d %s)" % [text, Equipment.SLOT_NAMES.get(equipment.get("slot", ""), "?"), places,
 		"Platz" if places == 1 else "Plätze"]
+	var full: int = Equipment.durability_of(slot, items)
+	if full > 0:
+		text += "\nHaltbarkeit: %d von %d" % [int(slot.get("durability", full)), full]
 	var magic: String = Enchanting.summary(slot, enchantments)
 	return text if magic.is_empty() else text + "\nVerzaubert: " + magic
 

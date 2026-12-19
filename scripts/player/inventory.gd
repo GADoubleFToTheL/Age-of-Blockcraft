@@ -2,7 +2,7 @@ class_name Inventory
 extends RefCounted
 ## Gegenstände der Figur. Die ersten Felder sind die Schnellleiste, danach kommt das Inventar.
 ## Ein Feld ist leer ({}) oder {"item": "<id aus items.json>", "count": <Anzahl>}, bei Ausrüstung evtl. mit
-## "enchantments": {id: Stufe}. Dazu kommt das Rüstungsfeld (armor), das nicht zu den normalen Feldern zählt.
+## "enchantments": {id: Stufe} und "durability" (wie oft es noch benutzt werden kann; fehlt = wie neu). Dazu kommt das Rüstungsfeld (armor), das nicht zu den normalen Feldern zählt.
 ## Nur bei offenem Inventar-Fenster gebraucht: das Raster zum Herstellen (grid) und der Stapel am Mauszeiger (hand).
 
 signal changed
@@ -251,6 +251,20 @@ func remove_item(item_id: String, amount: int) -> int:
 		removed += taken
 	changed.emit()
 	return removed
+
+
+## Nutzt das gewählte Stück einmal ab – nur Gegenstände mit "durability" in items.json ("equipment").
+## Gibt true zurück, wenn es dabei zerbricht (das Feld ist dann leer).
+func wear_selected() -> bool:
+	var slot: Dictionary = get_selected()
+	var full: int = Equipment.durability_of(slot, _items)
+	if full <= 0:
+		return false
+	var worn: Dictionary = slot.duplicate(true)
+	worn["durability"] = int(slot.get("durability", full)) - 1
+	_slots[selected] = {} if worn["durability"] <= 0 else worn
+	changed.emit()
+	return worn["durability"] <= 0
 
 
 func swap(a: int, b: int) -> void:

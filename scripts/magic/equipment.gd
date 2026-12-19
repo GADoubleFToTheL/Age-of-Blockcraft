@@ -11,6 +11,11 @@ static func slot_type(item_id: String, items: Dictionary) -> String:
 	return String(items.get(item_id, {}).get("equipment", {}).get("slot", ""))
 
 
+## Wie oft dieses Stück neu benutzt werden kann ("durability" in items.json); 0 = hält ewig (z. B. Rüstung, Rohstoffe).
+static func durability_of(slot: Dictionary, items: Dictionary) -> int:
+	return 0 if slot.is_empty() else int(items.get(slot["item"], {}).get("equipment", {}).get("durability", 0))
+
+
 ## Alle Werte-Änderungen eines Feldes ({"stat", "op", "value"}).
 static func effects_of(slot: Dictionary, items: Dictionary, enchantments: Dictionary) -> Array:
 	if slot.is_empty():

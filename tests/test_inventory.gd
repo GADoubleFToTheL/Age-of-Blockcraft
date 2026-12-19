@@ -89,3 +89,39 @@ func test_stow_keeps_enchanted_item_whole_or_leaves_it_in_the_hand() -> void:
 	assert_bool(inv.stow()).is_true()
 	assert_dict(inv.get_slot(0)).is_equal({"item": "tool", "count": 1, "enchantments": {"sharp": 1}})
 	assert_dict(inv.hand).is_empty()
+
+
+func test_tool_wears_out_and_breaks() -> void:
+	var items: Dictionary = {"pick": {"stack_size": 1, "equipment": {"slot": "tool", "durability": 3}}, "dirt": {"stack_size": 64},
+		"coat": {"stack_size": 1, "equipment": {"slot": "armor"}}}
+	var inv := Inventory.new(items, 3, 0)
+	inv.add("pick", 1)
+	inv.add("dirt", 5)
+	inv.add("coat", 1)
+	inv.set_enchantment(0, "sharp", 1)
+	assert_bool(inv.wear_selected()).is_false()
+	assert_dict(inv.get_slot(0)).is_equal({"item": "pick", "count": 1, "enchantments": {"sharp": 1}, "durability": 2})
+	assert_bool(inv.wear_selected()).is_false()
+	assert_bool(inv.wear_selected()).is_true()  # dritter Einsatz: zerbrochen
+	assert_dict(inv.get_slot(0)).is_empty()
+	assert_bool(inv.wear_selected()).is_false()  # leere Hand
+	inv.select(1)
+	assert_bool(inv.wear_selected()).is_false()  # Erde nutzt sich nicht ab
+	assert_dict(inv.get_slot(1)).is_equal({"item": "dirt", "count": 5})
+	inv.select(2)
+	assert_bool(inv.wear_selected()).is_false()  # Rüstung ohne "durability" hält ewig
+	assert_dict(inv.get_slot(2)).is_equal({"item": "coat", "count": 1})
+
+
+func test_slot_shows_durability_bar_only_when_used() -> void:
+	var items: Dictionary = {"pick": {"name": "Hacke", "stack_size": 1, "equipment": {"slot": "tool", "durability": 10}}}
+	var slot: ItemSlot = auto_free(ItemSlot.new())
+	slot.show_slot({"item": "pick", "count": 1}, items)
+	assert_bool(slot._wear.visible).is_false()  # wie neu: kein Balken
+	assert_str(slot.tooltip_text).contains("Haltbarkeit: 10 von 10")
+	slot.show_slot({"item": "pick", "count": 1, "durability": 4}, items)
+	assert_bool(slot._wear.visible).is_true()
+	assert_float(slot._wear.value / slot._wear.max_value).is_equal_approx(0.4, 0.001)
+	assert_str(slot.tooltip_text).contains("Haltbarkeit: 4 von 10")
+	slot.show_slot({}, items)
+	assert_bool(slot._wear.visible).is_false()
