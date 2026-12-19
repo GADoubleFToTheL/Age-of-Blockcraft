@@ -108,7 +108,8 @@ Einheitentypen** („alle Schwertkämpfer: Schärfe I").
 
 ## 6. Forschung & Aufrüstungen – Kategorien
 
-- **Werkzeuge:** Abbau-Tempo, welche Blöcke abbaubar sind (Eisenerz braucht Bronzewerkzeug usw.)
+- **Werkzeuge:** Abbau-Tempo, welche Blöcke Dorfbewohner abbauen können (Eisenerz braucht Bronzewerkzeug usw.);
+  schaltet außerdem die Rezepte für Stein-, Bronze- und Eisenwerkzeug frei (siehe 6a)
 - **Militär:** Waffen, Rüstung, Reichweite, neue Einheiten
 - **Bau:** Blockhärte, neue Gebäude, Mauern, Zeitalter-Aufstieg
 - **Wirtschaft:** Tragekapazität, Lager, Bevölkerungslimit
@@ -127,6 +128,33 @@ Der Baum ordnet sich selbst aus `techs.json` an (Voraussetzungen links, Zeitalte
 Pistole, Gewehr, Maschinengewehr und Raketenwerfer für die eigene Figur und passende Einheiten, passend zu den
 Zeitaltern 5–7 (Schießpulver, Industrie, Moderne). Baut auf den Waffen aus der Schmiede und dem Fernkampf aus
 Etappe 8 auf. Neu dafür: Schießen mit der Figur, Munition, Dauerfeuer, Explosionen (Flächenschaden, zerstörte Blöcke).
+
+## 6a. Herstellen, Werkzeug und Waffen der Figur
+
+**Herstellen im Raster.** Das Inventar (Taste I) hat ein Raster mit 2×2 Feldern, **Werkbank** und **Schmiede**
+(Taste E) eines mit 3×3. Man legt Rohstoffe in einem Muster hinein und nimmt das Ergebnis heraus.
+- Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte.
+- Die Muster stehen in `data/recipes.json` (eigene Rezepte); die Liste im Fenster zeigt jedes Rezept und warum es
+  gerade nicht geht. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
+- Stein-Werkzeug braucht die Forschung Steinwerkzeug. Bronze und Eisen gehen nur an der Schmiede und nach der
+  passenden Forschung.
+- Bezahlt wird nur aus dem Inventar. Am **Lager** (Taste E) nimmt man Rohstoffe aus dem Dorf-Vorrat heraus.
+- Reihenfolge am Anfang: Holz mit der Hand → Bretter → Stöcke → Werkbank → Holz-Spitzhacke → Stein.
+
+**Werkzeug in der Hand.** Spitzhacke, Axt und Schaufel gibt es in Holz, Stein, Bronze und Eisen (Stufe 1–4).
+- Jeder Block nennt in `blocks.json` seine Werkzeug-Art (`tool`) und die nötige Stufe (`tool_level`).
+- Die passende Art baut schneller ab. Stein und Erz geben nur mit einer Spitzhacke ab der nötigen Stufe etwas her;
+  sonst dauert es lange und es gibt nichts.
+- Für die Figur zählt das Werkzeug in der Hand. Für Dorfbewohner und das Gegner-Volk zählt weiter die Forschung.
+
+**Haltbarkeit.** Jeder abgebaute Block und jeder Schlag nutzt das Stück in der Hand ab (`durability` in
+`items.json`). Ein Balken am Feld zeigt den Rest; am Ende zerbricht es. Rüstung hält ewig.
+
+**Schlag-Aufladung.** Ein Schlag trifft erst nach kurzer Pause voll (`attack_cooldown` in `player.json`).
+Halten schlägt im Takt mit voller Kraft; wer schneller klickt, trifft schwächer. Anzeige über dem Fadenkreuz.
+
+Offen (Vorschläge): Bretter als setzbarer Block, mehrere Stücke auf einmal herstellen, Rezept per Klick ins Raster
+legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 
 ## 6b. Spielmodi und Speichern
 
@@ -196,6 +224,7 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 9. Optik: Welt und Blöcke (Texturen), Gebäude und Figuren (Modelle),
    Fenster und Anzeigen (einheitlicher Stil), Gesamteindruck
 10. Spielmodi + Speichern (siehe 6b) – umgesetzt
+11. Herstellen im Raster, Werkzeug-Stufen, Haltbarkeit, Schlag-Aufladung (siehe 6a) – umgesetzt
 
 **Merkliste Optik-Etappe:**
 - Nur freie Lizenzen (z. B. Kenney, CC0), keine Namen, Grafiken oder Sounds aus bekannten Spielen.
