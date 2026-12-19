@@ -10,7 +10,7 @@
 	"respawn_protection": 8.0,
 	"damage": 2.0,
 	"attack_cooldown": 0.6,
-	"attack_min_strength": 0.2,
+	"attack_min_strength": 0.1,
 	"attack_reach": 3.0,
 	"order_reach": 60.0,
 	"model": "character-k"

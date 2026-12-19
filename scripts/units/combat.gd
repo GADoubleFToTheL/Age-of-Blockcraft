@@ -7,8 +7,9 @@ const BAR_HEIGHT: float = 0.12
 
 
 ## Schaden nach Abzug der Rüstung: mindestens 1, damit jeder Treffer zählt. Ohne Schaden (z. B. Sammler) bleibt es 0.
+## Ein Schlag, der selbst schwächer ist als 1 (nicht aufgeladen), wird nicht auf 1 angehoben – sonst lohnte sich Dauerklicken.
 static func damage_after_armor(damage: float, armor: float) -> float:
-	return 0.0 if damage <= 0.0 else maxf(1.0, damage - armor)
+	return 0.0 if damage <= 0.0 else maxf(minf(1.0, damage), damage - armor)
 
 
 ## Der Platz, den ein Ziel einnimmt (Gebäude, Einheit oder Figur).

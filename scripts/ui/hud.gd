@@ -18,6 +18,7 @@ var _buildings: Dictionary
 var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 
 @onready var _mining_bar: ProgressBar = $MiningBar
+@onready var _attack_bar: ProgressBar = $AttackBar
 @onready var _hint: Label = $Bottom/Hint
 @onready var _hotbar: HBoxContainer = $Bottom/Hotbar
 @onready var _build_bar: HFlowContainer = $Bottom/BuildBar  ## bricht um, wenn die Knöpfe nicht in eine Zeile passen
@@ -75,6 +76,12 @@ func set_mining_progress(progress: float) -> void:
 	_mining_bar.value = progress
 
 
+## Kleine Anzeige unter dem Fadenkreuz, während sich der nächste Schlag auflädt (1.0 = volle Kraft: ausgeblendet).
+func set_attack_charge(charge: float) -> void:
+	_attack_bar.visible = charge < 1.0
+	_attack_bar.value = charge
+
+
 ## Hinweis unten einblenden; seconds = INF bleibt stehen, leerer Text blendet aus.
 func show_hint(text: String, seconds: float = HINT_SECONDS) -> void:
 	_hint.text = text
@@ -109,6 +116,7 @@ func set_map_mode(on: bool) -> void:
 	_build_bar.visible = on
 	show_interact_hint("")
 	set_mining_progress(0.0)
+	set_attack_charge(1.0)
 	show_hint("Kartenansicht – W A S D: verschieben, Mausrad: zoomen, Q/E: drehen, Tab: zurück" if on else "", 4.0)
 
 

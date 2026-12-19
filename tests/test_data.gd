@@ -108,6 +108,8 @@ func test_player_values() -> void:
 	for key: String in ["health", "damage", "attack_cooldown", "attack_reach", "health_regen_delay", "respawn_protection"]:
 		assert_float(float(player.get(key, 0.0))).is_greater(0.0)
 	assert_float(float(player.get("health_regen", -1.0))).is_greater_equal(0.0)
+	assert_float(float(player.get("attack_min_strength", -1.0))).is_between(0.0, 1.0)
+	assert_float(float(player.get("no_harvest_speed", 0.0))).is_between(0.01, 1.0)
 	assert_float(float(player["attack_reach"])).is_less_equal(float(player["reach"]))  # der Zielstrahl reicht nur so weit
 	for building: Dictionary in GameData.load_json(GameData.BUILDINGS_PATH).values():
 		assert_float(float(building.get("health", 0.0))).is_greater(0.0)

@@ -27,6 +27,8 @@ func test_damage_after_armor() -> void:
 	assert_float(Combat.damage_after_armor(7.0, 2.0)).is_equal(5.0)
 	assert_float(Combat.damage_after_armor(4.0, 4.0)).is_equal(1.0)  # jeder Treffer zählt mindestens 1
 	assert_float(Combat.damage_after_armor(2.0, 9.0)).is_equal(1.0)
+	assert_float(Combat.damage_after_armor(0.4, 0.0)).is_equal(0.4)  # ein schwacher Schlag bleibt schwach
+	assert_float(Combat.damage_after_armor(0.4, 3.0)).is_equal(0.4)
 	assert_float(Combat.damage_after_armor(0.0, 0.0)).is_equal(0.0)  # wer keinen Schaden macht (Sammler), macht auch nicht 1
 
 
@@ -156,3 +158,24 @@ func test_leader_is_a_target_unless_protected() -> void:
 	assert_object(Combat.nearest(Combat.targets_of([village]), Vector3(1, 0, 0), 10.0)).is_null()
 	assert_bool(Combat.is_alive(unit)).is_true()  # Einheiten kennen den Schutz nicht
 	village.leader = null
+
+
+func test_attack_strength_grows_with_the_pause() -> void:
+	assert_float(BlockInteraction.attack_strength(0.0, 0.6, 0.2)).is_equal_approx(0.2, 0.0001)  # sofort wieder: schwach
+	assert_float(BlockInteraction.attack_strength(0.3, 0.6, 0.2)).is_equal_approx(0.4, 0.0001)  # halbe Pause: erst ein Viertel des Zuwachses
+	assert_float(BlockInteraction.attack_strength(0.6, 0.6, 0.2)).is_equal_approx(1.0, 0.0001)
+	assert_float(BlockInteraction.attack_strength(5.0, 0.6, 0.2)).is_equal_approx(1.0, 0.0001)  # mehr als voll gibt es nicht
+	assert_float(BlockInteraction.attack_strength(0.0, 0.0, 0.2)).is_equal_approx(1.0, 0.0001)  # ohne Pause in den Daten: immer voll
+
+
+## Mit den echten Werten: wer schneller klickt als die Pause, macht in derselben Zeit nie mehr Schaden als mit vollen Schlägen.
+func test_fast_clicking_never_beats_full_hits() -> void:
+	var player: Dictionary = GameData.load_json(GameData.PLAYER_PATH)
+	var pause: float = float(player["attack_cooldown"])
+	for clicks_per_second: int in [2, 3, 5, 8, 10]:
+		var gap: float = 1.0 / clicks_per_second
+		if gap >= pause:
+			continue
+		var per_second: float = BlockInteraction.attack_strength(gap, pause, float(player["attack_min_strength"])) / gap
+		assert_float(per_second).override_failure_message("%d Klicks je Sekunde bringen mehr als volle Schläge" % clicks_per_second) \
+			.is_less(1.0 / pause)

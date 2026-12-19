@@ -5,17 +5,21 @@ extends Node
 ## baut schneller ab, und Blöcke mit "tool_level" geben nur mit einem Werkzeug ab dieser Stufe etwas her.
 ## Jeder abgebaute Block und jeder Schlag nutzt das Stück in der Hand ab, bis es zerbricht. Zielt man auf eine Baustelle, baut Halten sie stattdessen auf;
 ## zielt man aus der Nähe auf einen Feind (Einheit oder Gebäude), schlägt Halten zu.
+## Schläge laden sich auf: erst nach attack_cooldown Sekunden Pause trifft ein Schlag voll. Halten schlägt immer
+## mit voller Kraft; wer schneller klickt, schlägt öfter, aber schwächer (attack_strength).
 ## Angepasst aus Zylann/voxelgame (MIT), siehe CREDITS.md.
 
 signal mining_progress_changed(progress: float)  ## 0.0 … 1.0
 signal hint(text: String)
 signal usable_building_changed(building: Building)  ## null = kein benutzbares Gebäude mehr im Fadenkreuz
+signal attack_charge_changed(charge: float)  ## 0.0 (gerade zugeschlagen) … 1.0 (volle Kraft)
 
 const NO_CELL: Vector3i = Vector3i(0, -100000, 0)
 
 var reach: float = 10.0  ## Reichweite ab dem Kopf der Figur
 var attack_damage: float = 2.0  ## Schaden ohne Waffe (player.json); Schwert und Schärfe kommen über die Ausrüstung dazu
-var attack_cooldown: float = 0.6  ## Sekunden zwischen zwei Schlägen
+var attack_cooldown: float = 0.6  ## Sekunden Pause, bis ein Schlag wieder voll trifft
+var attack_min_strength: float = 0.1  ## Anteil des Schadens bei einem Schlag direkt nach dem letzten
 var attack_reach: float = 3.0  ## so nah muss der Feind sein
 var no_harvest_speed: float = 0.3  ## Abbau-Tempo-Faktor, wenn der Block mit diesem Werkzeug nichts hergibt
 var usable_building: Building  ## fertiges Gebäude mit Fenster ("opens" in buildings.json) im Fadenkreuz, sonst null
@@ -33,7 +37,7 @@ var _mining_progress: float = 0.0
 ## und nach einem Block ohne Härte (sonst gräbt Halten einen Tunnel im Bildtakt).
 var _mine_locked: bool = false
 var _building_hold: bool = false  ## dieses Halten baut eine Baustelle oder kämpft: danach erst loslassen, bevor abgebaut wird
-var _attack_left: float = 0.0  ## Sekunden bis zum nächsten Schlag
+var _charge: float = 1000.0  ## Sekunden seit dem letzten Schlag (am Anfang längst aufgeladen)
 var _lucky: bool = false  ## Glück-Wurf für den Block, der gerade abgebaut wird
 var _cursor: MeshInstance3D
 var _village: Village
@@ -71,6 +75,13 @@ static func mining_time(hardness: float, mining_speed: float) -> float:
 	return hardness / maxf(mining_speed, 0.001)
 
 
+## Wie stark ein Schlag trifft, wenn der letzte charge Sekunden her ist: 1 = voll (ab cooldown Sekunden),
+## direkt danach nur min_strength. Dazwischen steigt die Kraft erst langsam, dann schnell.
+static func attack_strength(charge: float, cooldown: float, min_strength: float) -> float:
+	var loaded: float = 1.0 if cooldown <= 0.0 else clampf(charge / cooldown, 0.0, 1.0)
+	return lerpf(min_strength, 1.0, loaded * loaded)
+
+
 ## true, wenn der Drop ins Inventar passt (kein Drop passt immer).
 static func has_room_for_drop(inventory: Inventory, drop: Dictionary) -> bool:
 	return drop.is_empty() or inventory.free_space_for(drop["item"]) >= int(drop["amount"])
@@ -103,7 +114,9 @@ func _process(delta: float) -> void:
 		usable_building = usable
 		usable_building_changed.emit(usable)
 	_cursor.visible = hit != null and thing == null
-	_attack_left = maxf(0.0, _attack_left - delta)
+	if _charge < attack_cooldown:
+		_charge += delta
+		attack_charge_changed.emit(clampf(_charge / attack_cooldown, 0.0, 1.0))
 	if hit != null:
 		_cursor.position = Vector3(hit.position)
 
@@ -119,9 +132,10 @@ func _process(delta: float) -> void:
 		_building_hold = true
 		_mining_target = NO_CELL
 		_set_progress(0.0)
-		if _attack_left <= 0.0:
-			_attack_left = attack_cooldown
-			foe.call("take_damage", _stat("damage", attack_damage), _player)
+		if _charge >= attack_cooldown or Input.is_action_just_pressed("mine"):  # Halten wartet auf volle Kraft, ein neuer Klick nicht
+			foe.call("take_damage", _stat("damage", attack_damage) * attack_strength(_charge, attack_cooldown, attack_min_strength), _player)
+			_charge = 0.0
+			attack_charge_changed.emit(0.0)
 			_wear_held()
 		return
 	if site != null:
