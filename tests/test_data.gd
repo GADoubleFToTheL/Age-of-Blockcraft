@@ -266,7 +266,7 @@ func test_equipment_and_building_windows() -> void:
 				assert_bool(effect.get("op", "") in ["add", "mul"]).override_failure_message("op muss add oder mul sein ('%s')" % item_id).is_true()
 	for building_id: String in buildings:
 		var opens: String = buildings[building_id].get("opens", "")
-		assert_bool(opens in ["", "crafting", "convert", "enchanting", "training"]).override_failure_message("Unbekanntes Fenster '%s' bei '%s'" % [opens, building_id]).is_true()
+		assert_bool(opens in ["", "crafting", "convert", "enchanting", "training", "stock"]).override_failure_message("Unbekanntes Fenster '%s' bei '%s'" % [opens, building_id]).is_true()
 		var conversion: Dictionary = buildings[building_id].get("convert", {})
 		assert_bool(opens != "convert" or not conversion.get("input", {}).is_empty()) \
 			.override_failure_message("'%s' wandelt nichts um" % building_id).is_true()

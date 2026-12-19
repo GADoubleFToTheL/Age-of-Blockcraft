@@ -322,6 +322,8 @@ func _use_building(building: Building) -> void:
 			_set_window(_hud.convert_window, "interact")
 		"enchanting":
 			_set_window(_hud.enchant_window, "interact")
+		"stock":
+			_set_window(_hud.stock_window, "interact")
 		"training":
 			_hud.train_window.show_building(building)
 			_set_window(_hud.train_window, "interact")

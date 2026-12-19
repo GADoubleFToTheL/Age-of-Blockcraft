@@ -41,6 +41,7 @@
 		],
 		"foundation": "dirt",
 		"dropoff": true,
+		"opens": "stock",
 		"spawns": [
 			{
 				"unit": "gatherer",
