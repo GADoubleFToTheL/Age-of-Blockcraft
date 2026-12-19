@@ -38,6 +38,20 @@
 		"icon": "items/ore_coal",
 		"research_value": 1.0
 	},
+	"planks": {
+		"name": "Bretter",
+		"stack_size": 64,
+		"color": "#c58b4a",
+		"icon": "items/planks",
+		"research_value": 0.0
+	},
+	"stick": {
+		"name": "Stock",
+		"stack_size": 64,
+		"color": "#96622f",
+		"icon": "items/stick",
+		"research_value": 0.0
+	},
 	"leather_pouch": {
 		"name": "Lederbeutel",
 		"stack_size": 1,
@@ -96,16 +110,19 @@
 		"name": "Bronze-Spitzhacke",
 		"stack_size": 1,
 		"color": "#cd7f32",
-		"icon": "items/pick_bronze",
+		"icon": "items/pick_gold",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",
+			"tool": "pickaxe",
+			"level": 3,
+			"durability": 200,
 			"enchant_slots": 1,
 			"effects": [
 				{
 					"stat": "mining_speed",
 					"op": "mul",
-					"value": 1.5
+					"value": 2.0
 				}
 			]
 		},
@@ -122,16 +139,19 @@
 		"name": "Eisen-Spitzhacke",
 		"stack_size": 1,
 		"color": "#a7adb4",
-		"icon": "items/pick_iron",
+		"icon": "items/pick_silver",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",
+			"tool": "pickaxe",
+			"level": 4,
+			"durability": 300,
 			"enchant_slots": 2,
 			"effects": [
 				{
 					"stat": "mining_speed",
 					"op": "mul",
-					"value": 2.0
+					"value": 2.5
 				}
 			]
 		},
@@ -148,10 +168,11 @@
 		"name": "Bronzeschwert",
 		"stack_size": 1,
 		"color": "#d99a4e",
-		"icon": "items/sword_bronze",
+		"icon": "items/sword_gold",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "weapon",
+			"durability": 200,
 			"enchant_slots": 1,
 			"effects": [
 				{
@@ -174,10 +195,11 @@
 		"name": "Eisenschwert",
 		"stack_size": 1,
 		"color": "#c3c9d0",
-		"icon": "items/sword_iron",
+		"icon": "items/sword_silver",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "weapon",
+			"durability": 300,
 			"enchant_slots": 2,
 			"effects": [
 				{
@@ -249,5 +271,273 @@
 		"stack_size": 64,
 		"color": "#8a6cff",
 		"research_value": 0.0
+	},
+	"wood_pickaxe": {
+		"name": "Holz-Spitzhacke",
+		"stack_size": 1,
+		"color": "#b8793c",
+		"icon": "items/pick_bronze",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "tool",
+			"tool": "pickaxe",
+			"level": 1,
+			"durability": 60,
+			"enchant_slots": 0,
+			"effects": [
+				{
+					"stat": "mining_speed",
+					"op": "mul",
+					"value": 1.3
+				}
+			]
+		}
+	},
+	"wood_axe": {
+		"name": "Holzaxt",
+		"stack_size": 1,
+		"color": "#b8793c",
+		"icon": "items/axe_bronze",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "tool",
+			"tool": "axe",
+			"level": 1,
+			"durability": 60,
+			"enchant_slots": 0,
+			"effects": [
+				{
+					"stat": "mining_speed",
+					"op": "mul",
+					"value": 1.3
+				},
+				{
+					"stat": "damage",
+					"op": "add",
+					"value": 1
+				}
+			]
+		}
+	},
+	"wood_shovel": {
+		"name": "Holzschaufel",
+		"stack_size": 1,
+		"color": "#b8793c",
+		"icon": "items/shovel_bronze",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "tool",
+			"tool": "shovel",
+			"level": 1,
+			"durability": 60,
+			"enchant_slots": 0,
+			"effects": [
+				{
+					"stat": "mining_speed",
+					"op": "mul",
+					"value": 1.3
+				}
+			]
+		}
+	},
+	"wood_sword": {
+		"name": "Holzschwert",
+		"stack_size": 1,
+		"color": "#b8793c",
+		"icon": "items/sword_bronze",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "weapon",
+			"durability": 60,
+			"enchant_slots": 0,
+			"effects": [
+				{
+					"stat": "damage",
+					"op": "add",
+					"value": 2
+				}
+			]
+		}
+	},
+	"stone_pickaxe": {
+		"name": "Stein-Spitzhacke",
+		"stack_size": 1,
+		"color": "#7d8088",
+		"icon": "items/pick_iron",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "tool",
+			"tool": "pickaxe",
+			"level": 2,
+			"durability": 130,
+			"enchant_slots": 0,
+			"effects": [
+				{
+					"stat": "mining_speed",
+					"op": "mul",
+					"value": 1.6
+				}
+			]
+		}
+	},
+	"stone_axe": {
+		"name": "Steinaxt",
+		"stack_size": 1,
+		"color": "#7d8088",
+		"icon": "items/axe_iron",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "tool",
+			"tool": "axe",
+			"level": 2,
+			"durability": 130,
+			"enchant_slots": 0,
+			"effects": [
+				{
+					"stat": "mining_speed",
+					"op": "mul",
+					"value": 1.6
+				},
+				{
+					"stat": "damage",
+					"op": "add",
+					"value": 2
+				}
+			]
+		}
+	},
+	"stone_shovel": {
+		"name": "Steinschaufel",
+		"stack_size": 1,
+		"color": "#7d8088",
+		"icon": "items/shovel_iron",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "tool",
+			"tool": "shovel",
+			"level": 2,
+			"durability": 130,
+			"enchant_slots": 0,
+			"effects": [
+				{
+					"stat": "mining_speed",
+					"op": "mul",
+					"value": 1.6
+				}
+			]
+		}
+	},
+	"stone_sword": {
+		"name": "Steinschwert",
+		"stack_size": 1,
+		"color": "#7d8088",
+		"icon": "items/sword_iron",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "weapon",
+			"durability": 130,
+			"enchant_slots": 0,
+			"effects": [
+				{
+					"stat": "damage",
+					"op": "add",
+					"value": 3
+				}
+			]
+		}
+	},
+	"bronze_axe": {
+		"name": "Bronzeaxt",
+		"stack_size": 1,
+		"color": "#d9a441",
+		"icon": "items/axe_gold",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "tool",
+			"tool": "axe",
+			"level": 3,
+			"durability": 200,
+			"enchant_slots": 1,
+			"effects": [
+				{
+					"stat": "mining_speed",
+					"op": "mul",
+					"value": 2.0
+				},
+				{
+					"stat": "damage",
+					"op": "add",
+					"value": 3
+				}
+			]
+		}
+	},
+	"bronze_shovel": {
+		"name": "Bronzeschaufel",
+		"stack_size": 1,
+		"color": "#d9a441",
+		"icon": "items/shovel_gold",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "tool",
+			"tool": "shovel",
+			"level": 3,
+			"durability": 200,
+			"enchant_slots": 1,
+			"effects": [
+				{
+					"stat": "mining_speed",
+					"op": "mul",
+					"value": 2.0
+				}
+			]
+		}
+	},
+	"iron_axe": {
+		"name": "Eisenaxt",
+		"stack_size": 1,
+		"color": "#c3c9d0",
+		"icon": "items/axe_silver",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "tool",
+			"tool": "axe",
+			"level": 4,
+			"durability": 300,
+			"enchant_slots": 2,
+			"effects": [
+				{
+					"stat": "mining_speed",
+					"op": "mul",
+					"value": 2.5
+				},
+				{
+					"stat": "damage",
+					"op": "add",
+					"value": 4
+				}
+			]
+		}
+	},
+	"iron_shovel": {
+		"name": "Eisenschaufel",
+		"stack_size": 1,
+		"color": "#c3c9d0",
+		"icon": "items/shovel_silver",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "tool",
+			"tool": "shovel",
+			"level": 4,
+			"durability": 300,
+			"enchant_slots": 2,
+			"effects": [
+				{
+					"stat": "mining_speed",
+					"op": "mul",
+					"value": 2.5
+				}
+			]
+		}
 	}
 }

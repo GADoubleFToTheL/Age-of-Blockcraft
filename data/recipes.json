@@ -1,0 +1,315 @@
+{
+	"planks": {
+		"pattern": [
+			"W"
+		],
+		"key": {
+			"W": "wood"
+		},
+		"result": {
+			"item": "planks",
+			"count": 4
+		}
+	},
+	"stick": {
+		"pattern": [
+			"P",
+			"P"
+		],
+		"key": {
+			"P": "planks"
+		},
+		"result": {
+			"item": "stick",
+			"count": 4
+		}
+	},
+	"wood_pickaxe": {
+		"pattern": [
+			" M ",
+			"MSM",
+			" S "
+		],
+		"key": {
+			"M": "planks",
+			"S": "stick"
+		},
+		"result": {
+			"item": "wood_pickaxe",
+			"count": 1
+		}
+	},
+	"wood_axe": {
+		"pattern": [
+			"M ",
+			"MS",
+			" S"
+		],
+		"key": {
+			"M": "planks",
+			"S": "stick"
+		},
+		"result": {
+			"item": "wood_axe",
+			"count": 1
+		}
+	},
+	"wood_shovel": {
+		"pattern": [
+			"M",
+			"S"
+		],
+		"key": {
+			"M": "planks",
+			"S": "stick"
+		},
+		"result": {
+			"item": "wood_shovel",
+			"count": 1
+		}
+	},
+	"wood_sword": {
+		"pattern": [
+			" M ",
+			"SMS",
+			" S "
+		],
+		"key": {
+			"M": "planks",
+			"S": "stick"
+		},
+		"result": {
+			"item": "wood_sword",
+			"count": 1
+		}
+	},
+	"stone_pickaxe": {
+		"pattern": [
+			" M ",
+			"MSM",
+			" S "
+		],
+		"key": {
+			"M": "stone",
+			"S": "stick"
+		},
+		"result": {
+			"item": "stone_pickaxe",
+			"count": 1
+		},
+		"requires_tech": "stone_tools"
+	},
+	"stone_axe": {
+		"pattern": [
+			"M ",
+			"MS",
+			" S"
+		],
+		"key": {
+			"M": "stone",
+			"S": "stick"
+		},
+		"result": {
+			"item": "stone_axe",
+			"count": 1
+		},
+		"requires_tech": "stone_tools"
+	},
+	"stone_shovel": {
+		"pattern": [
+			"M",
+			"S"
+		],
+		"key": {
+			"M": "stone",
+			"S": "stick"
+		},
+		"result": {
+			"item": "stone_shovel",
+			"count": 1
+		},
+		"requires_tech": "stone_tools"
+	},
+	"stone_sword": {
+		"pattern": [
+			" M ",
+			"SMS",
+			" S "
+		],
+		"key": {
+			"M": "stone",
+			"S": "stick"
+		},
+		"result": {
+			"item": "stone_sword",
+			"count": 1
+		},
+		"requires_tech": "stone_tools"
+	},
+	"bronze_pickaxe": {
+		"pattern": [
+			" M ",
+			"MSM",
+			" S "
+		],
+		"key": {
+			"M": "bronze",
+			"S": "stick"
+		},
+		"result": {
+			"item": "bronze_pickaxe",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "bronze_tools"
+	},
+	"bronze_axe": {
+		"pattern": [
+			"M ",
+			"MS",
+			" S"
+		],
+		"key": {
+			"M": "bronze",
+			"S": "stick"
+		},
+		"result": {
+			"item": "bronze_axe",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "bronze_tools"
+	},
+	"bronze_shovel": {
+		"pattern": [
+			"M",
+			"S"
+		],
+		"key": {
+			"M": "bronze",
+			"S": "stick"
+		},
+		"result": {
+			"item": "bronze_shovel",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "bronze_tools"
+	},
+	"bronze_sword": {
+		"pattern": [
+			" M ",
+			"SMS",
+			" S "
+		],
+		"key": {
+			"M": "bronze",
+			"S": "stick"
+		},
+		"result": {
+			"item": "bronze_sword",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "bronze_tools"
+	},
+	"bronze_armor": {
+		"pattern": [
+			"M M",
+			"MMM",
+			" M "
+		],
+		"key": {
+			"M": "bronze"
+		},
+		"result": {
+			"item": "bronze_armor",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "bronze_tools"
+	},
+	"iron_pickaxe": {
+		"pattern": [
+			" M ",
+			"MSM",
+			" S "
+		],
+		"key": {
+			"M": "iron",
+			"S": "stick"
+		},
+		"result": {
+			"item": "iron_pickaxe",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "iron_tools"
+	},
+	"iron_axe": {
+		"pattern": [
+			"M ",
+			"MS",
+			" S"
+		],
+		"key": {
+			"M": "iron",
+			"S": "stick"
+		},
+		"result": {
+			"item": "iron_axe",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "iron_tools"
+	},
+	"iron_shovel": {
+		"pattern": [
+			"M",
+			"S"
+		],
+		"key": {
+			"M": "iron",
+			"S": "stick"
+		},
+		"result": {
+			"item": "iron_shovel",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "iron_tools"
+	},
+	"iron_sword": {
+		"pattern": [
+			" M ",
+			"SMS",
+			" S "
+		],
+		"key": {
+			"M": "iron",
+			"S": "stick"
+		},
+		"result": {
+			"item": "iron_sword",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "iron_tools"
+	},
+	"iron_armor": {
+		"pattern": [
+			"M M",
+			"MMM",
+			" M "
+		],
+		"key": {
+			"M": "iron"
+		},
+		"result": {
+			"item": "iron_armor",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "iron_tools"
+	}
+}

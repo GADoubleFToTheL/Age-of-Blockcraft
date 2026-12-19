@@ -411,3 +411,62 @@ func test_modes_data() -> void:
 		for factor: String in mode.get("factors", {}):
 			assert_bool(factor in factor_names).override_failure_message("Modus '%s': Faktor '%s' kennt das Spiel nicht" % [mode_id, factor]).is_true()
 			assert_float(float(mode["factors"][factor])).is_greater(0.0)
+
+
+func test_recipes_reference_known_things() -> void:
+	var recipes: Dictionary = GameData.load_json(GameData.RECIPES_PATH)
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	assert_bool(recipes.is_empty()).is_false()
+	var seen: Dictionary = {}  # Muster -> Rezept: zwei Rezepte mit demselben Muster wären nicht zu unterscheiden
+	for recipe_id: String in recipes:
+		var recipe: Dictionary = recipes[recipe_id]
+		var rows: Array = Crafting.rows_of(recipe)
+		assert_bool(not rows.is_empty() and Crafting.fits(recipe, Crafting.SIZE)).override_failure_message(
+			"Rezept '%s': Muster leer oder größer als 3×3" % recipe_id).is_true()
+		for row: Array in rows:
+			for item_id: String in row:
+				assert_bool(item_id.is_empty() or _items.has(item_id)).override_failure_message(
+					"Rezept '%s' braucht '%s', das fehlt in items.json" % [recipe_id, item_id]).is_true()
+		for line: String in recipe.get("pattern", []):
+			for letter: String in line:
+				assert_bool(letter == " " or (recipe.get("key", {}) as Dictionary).has(letter)).override_failure_message(
+					"Rezept '%s': Zeichen '%s' steht nicht in \"key\"" % [recipe_id, letter]).is_true()
+		var result: Dictionary = recipe.get("result", {})
+		assert_bool(_items.has(result.get("item", ""))).override_failure_message(
+			"Rezept '%s' ergibt '%s', das fehlt in items.json" % [recipe_id, result.get("item", "")]).is_true()
+		assert_int(int(result.get("count", 0))).is_between(1, int(_items.get(result.get("item", ""), {}).get("stack_size", 1)))
+		var at: String = recipe.get("at", "")
+		assert_bool(at.is_empty() or String(buildings.get(at, {}).get("opens", "")) == "crafting").override_failure_message(
+			"Rezept '%s': an '%s' kann man nichts herstellen" % [recipe_id, at]).is_true()
+		var tech: String = recipe.get("requires_tech", "")
+		assert_bool(tech.is_empty() or techs.has(tech)).override_failure_message(
+			"Rezept '%s' braucht die Forschung '%s', die fehlt in techs.json" % [recipe_id, tech]).is_true()
+		var mirrored: Array = rows.map(func(row: Array) -> Array:
+			var copy: Array = row.duplicate()
+			copy.reverse()
+			return copy)
+		for shape: Array in [rows, mirrored]:
+			assert_bool(seen.get(shape, recipe_id) == recipe_id).override_failure_message(
+				"Rezepte '%s' und '%s' haben dasselbe Muster" % [recipe_id, seen.get(shape, "")]).is_true()
+			seen[shape] = recipe_id
+
+
+## Jeder Block, der ein Werkzeug verlangt, muss mit einem herstellbaren Werkzeug dieser Art und Stufe abbaubar sein.
+func test_block_tools_can_be_crafted() -> void:
+	var recipes: Dictionary = GameData.load_json(GameData.RECIPES_PATH)
+	var craftable: Dictionary = {}
+	for recipe_id: String in recipes:
+		craftable[recipes[recipe_id]["result"]["item"]] = true
+	for block_id: String in _blocks:
+		var kind: String = _blocks[block_id].get("tool", "")
+		var level: int = int(_blocks[block_id].get("tool_level", 0))
+		if kind.is_empty():
+			assert_int(level).is_equal(0)
+			continue
+		var found: bool = false
+		for item_id: String in craftable:
+			var equipment: Dictionary = _items[item_id].get("equipment", {})
+			found = found or (equipment.get("tool", "") == kind and int(equipment.get("level", 0)) >= maxi(level, 1))
+		assert_bool(found).override_failure_message(
+			"Block '%s' braucht Werkzeug '%s' ab Stufe %d, das lässt sich nicht herstellen" % [block_id, kind, level]).is_true()

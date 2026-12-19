@@ -4,6 +4,8 @@
 		"age": 1,
 		"hardness": 2.0,
 		"required_tool": "none",
+		"tool": "pickaxe",
+		"tool_level": 1,
 		"drop": {
 			"item": "stone",
 			"amount": 1
@@ -16,6 +18,8 @@
 		"age": 1,
 		"hardness": 0.5,
 		"required_tool": "none",
+		"tool": "shovel",
+		"tool_level": 0,
 		"drop": {
 			"item": "dirt",
 			"amount": 1
@@ -28,6 +32,8 @@
 		"age": 1,
 		"hardness": 0.6,
 		"required_tool": "none",
+		"tool": "shovel",
+		"tool_level": 0,
 		"drop": {
 			"item": "dirt",
 			"amount": 1
@@ -44,6 +50,8 @@
 		"age": 1,
 		"hardness": 1.5,
 		"required_tool": "none",
+		"tool": "axe",
+		"tool_level": 0,
 		"drop": {
 			"item": "wood",
 			"amount": 1
@@ -71,6 +79,8 @@
 		"age": 1,
 		"hardness": 0.8,
 		"required_tool": "none",
+		"tool": "shovel",
+		"tool_level": 0,
 		"drop": {
 			"item": "clay",
 			"amount": 1
@@ -83,6 +93,8 @@
 		"age": 1,
 		"hardness": 2.5,
 		"required_tool": "none",
+		"tool": "pickaxe",
+		"tool_level": 1,
 		"drop": {
 			"item": "flint",
 			"amount": 1
@@ -95,6 +107,8 @@
 		"age": 2,
 		"hardness": 3.0,
 		"required_tool": "stone_tools",
+		"tool": "pickaxe",
+		"tool_level": 2,
 		"drop": {
 			"item": "copper_ore",
 			"amount": 1
@@ -113,6 +127,8 @@
 		"age": 2,
 		"hardness": 3.0,
 		"required_tool": "stone_tools",
+		"tool": "pickaxe",
+		"tool_level": 2,
 		"drop": {
 			"item": "tin_ore",
 			"amount": 1
@@ -131,6 +147,8 @@
 		"age": 3,
 		"hardness": 4.0,
 		"required_tool": "bronze_tools",
+		"tool": "pickaxe",
+		"tool_level": 3,
 		"drop": {
 			"item": "iron_ore",
 			"amount": 1
@@ -149,6 +167,8 @@
 		"age": 3,
 		"hardness": 5.0,
 		"required_tool": "iron_tools",
+		"tool": "pickaxe",
+		"tool_level": 4,
 		"drop": {
 			"item": "crystal",
 			"amount": 1

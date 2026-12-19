@@ -80,7 +80,7 @@ func test_armor_slot_can_be_enchanted_and_light_foot_speeds_up() -> void:
 func test_efficiency_works_only_in_hand() -> void:
 	_inventory.add("bronze_pickaxe", 1)
 	_enchant(0, "efficiency")
-	assert_float(Equipment.player_stat("mining_speed", 1.0, _village, _inventory, _items, _enchantments)).is_equal_approx(1.5 * 1.2, 0.0001)
+	assert_float(Equipment.player_stat("mining_speed", 1.0, _village, _inventory, _items, _enchantments)).is_equal_approx(2.0 * 1.2, 0.0001)
 	_inventory.select(1)
 	assert_float(Equipment.player_stat("mining_speed", 1.0, _village, _inventory, _items, _enchantments)).is_equal_approx(1.0, 0.0001)
 

@@ -16,6 +16,7 @@ const AI_PATH: String = "res://data/ai.json"
 const WORK_PATH: String = "res://data/work.json"
 const MODES_PATH: String = "res://data/modes.json"
 const WORLD_PATH: String = "res://data/world.json"
+const RECIPES_PATH: String = "res://data/recipes.json"
 
 
 static func load_json(path: String) -> Dictionary:

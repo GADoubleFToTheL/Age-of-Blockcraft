@@ -1,0 +1,99 @@
+class_name Crafting
+extends RefCounted
+## Herstellen im Raster. Rezepte stehen in data/recipes.json: ein Muster ("pattern", Zeilen von oben nach unten;
+## jedes Zeichen steht über "key" für einen Gegenstand, ein Leerzeichen für ein leeres Feld) und ein Ergebnis ("result").
+## Das Muster darf im Raster beliebig verschoben und seitlich gespiegelt liegen.
+## "at" nennt ein Gebäude, an dem es nur geht (z. B. die Schmiede), "requires_tech" eine nötige Forschung.
+
+const SIZE: int = 3  ## Kantenlänge des großen Rasters (Werkbank, Schmiede)
+const SMALL: int = 2  ## Kantenlänge des kleinen Rasters im Inventar
+
+
+## Das Muster eines Rezepts als Zeilen von Gegenstand-ids ("" = leer).
+static func rows_of(recipe: Dictionary) -> Array:
+	var key: Dictionary = recipe.get("key", {})
+	var rows: Array = []
+	for line: String in recipe.get("pattern", []):
+		var row: Array = []
+		for letter: String in line:
+			row.append(String(key.get(letter, "")))
+		rows.append(row)
+	return trimmed(rows)
+
+
+## Schneidet leere Ränder weg: übrig bleibt das belegte Rechteck (leeres Raster = keine Zeile).
+static func trimmed(rows: Array) -> Array:
+	var top: int = rows.size()
+	var bottom: int = -1
+	var left: int = SIZE * SIZE
+	var right: int = -1
+	for y: int in rows.size():
+		for x: int in (rows[y] as Array).size():
+			if not String(rows[y][x]).is_empty():
+				top = mini(top, y)
+				bottom = maxi(bottom, y)
+				left = mini(left, x)
+				right = maxi(right, x)
+	var result: Array = []
+	for y: int in range(top, bottom + 1):
+		var row: Array = []
+		for x: int in range(left, right + 1):
+			row.append(String(rows[y][x]) if x < (rows[y] as Array).size() else "")
+		result.append(row)
+	return result
+
+
+## Zeilen aus den Feldern eines Rasters (Gegenstand-ids zeilenweise, width Spalten).
+static func rows_from_cells(cells: Array, width: int) -> Array:
+	var rows: Array = []
+	for start: int in range(0, cells.size(), width):
+		rows.append(cells.slice(start, start + width))
+	return rows
+
+
+## Welches Rezept liegt im Raster? Gibt seine id zurück, "" = keins.
+static func find(cells: Array, width: int, recipes: Dictionary) -> String:
+	var laid: Array = trimmed(rows_from_cells(cells, width))
+	if laid.is_empty():
+		return ""
+	var mirrored: Array = laid.map(func(row: Array) -> Array:
+		var copy: Array = row.duplicate()
+		copy.reverse()
+		return copy)
+	for recipe_id: String in recipes:
+		var wanted: Array = rows_of(recipes[recipe_id])
+		if wanted == laid or wanted == mirrored:
+			return recipe_id
+	return ""
+
+
+## Warum dieses Rezept hier (noch) nicht geht; leer = es geht.
+## station: id des Gebäudes, an dem man steht ("" = Raster im Inventar); buildings: data/buildings.json für den Namen.
+static func problem(recipe: Dictionary, station: String, research: Research, buildings: Dictionary) -> String:
+	var at: String = String(recipe.get("at", ""))
+	if not at.is_empty() and at != station:
+		return "Geht nur hier: " + String(buildings.get(at, {}).get("name", at))
+	if research != null:
+		return research.building_problem({"requires_tech": recipe.get("requires_tech", "")})
+	return ""
+
+
+## Passt das Muster in ein Raster dieser Kantenlänge?
+static func fits(recipe: Dictionary, size: int) -> bool:
+	var rows: Array = rows_of(recipe)
+	return rows.size() <= size and (rows.is_empty() or (rows[0] as Array).size() <= size)
+
+
+## Das Muster zum Nachlesen, z. B. „[ ][B][ ] / [B][S][B] / [ ][S][ ] – B = Bretter, S = Stock“.
+static func pattern_text(recipe: Dictionary, items: Dictionary) -> String:
+	var lines: Array[String] = []
+	for line: String in recipe.get("pattern", []):
+		var text: String = ""
+		for letter: String in line:
+			text += "[%s]" % letter
+		lines.append(text)
+	var legend: Array[String] = []
+	var key: Dictionary = recipe.get("key", {})
+	for letter: String in key:
+		legend.append("%s = %s" % [letter, String(items.get(key[letter], {}).get("name", key[letter]))])
+	return "\n".join(lines) + "\n" + ", ".join(legend)

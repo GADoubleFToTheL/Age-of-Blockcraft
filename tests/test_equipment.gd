@@ -22,7 +22,7 @@ func _stat(stat_name: String, base: float = 1.0) -> float:
 func test_pickaxe_in_hand_speeds_up_mining() -> void:
 	assert_float(_stat("mining_speed")).is_equal_approx(1.0, 0.0001)
 	_inventory.add("bronze_pickaxe", 1)  # landet im gewählten Feld 0
-	assert_float(_stat("mining_speed")).is_equal_approx(1.5, 0.0001)
+	assert_float(_stat("mining_speed")).is_equal_approx(2.0, 0.0001)
 	_inventory.select(1)  # Spitzhacke nicht mehr in der Hand
 	assert_float(_stat("mining_speed")).is_equal_approx(1.0, 0.0001)
 
@@ -30,7 +30,7 @@ func test_pickaxe_in_hand_speeds_up_mining() -> void:
 func test_pickaxe_stacks_with_research() -> void:
 	_research.researched["stone_tools"] = true  # Abbau ×1,25 laut techs.json
 	_inventory.add("iron_pickaxe", 1)
-	assert_float(_stat("mining_speed")).is_equal_approx(1.25 * 2.0, 0.0001)
+	assert_float(_stat("mining_speed")).is_equal_approx(1.25 * 2.5, 0.0001)
 
 
 func test_sword_in_hand_does_not_change_mining() -> void:
@@ -82,7 +82,7 @@ func test_enchantment_effects_are_added() -> void:
 		{"effects": [{"stat": "mining_speed", "op": "mul", "value": 1.4}]}]}}
 	var slot: Dictionary = {"item": "bronze_pickaxe", "count": 1, "enchantments": {"efficiency": 2}}
 	assert_float(Research.apply_effects(Equipment.effects_of(slot, _items, enchantments), "mining_speed", 1.0)) \
-		.is_equal_approx(1.5 * 1.4, 0.0001)  # Stufe II ersetzt Stufe I
+		.is_equal_approx(2.0 * 1.4, 0.0001)  # Stufe II ersetzt Stufe I
 
 
 func test_crafting_is_locked_without_tech() -> void:
