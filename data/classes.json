@@ -66,7 +66,7 @@
 					"ability": {
 						"icon": "fire_chunk", "color": "#ff5a2b", "sound": "fire_big",
 						"slot": 3, "kind": "shot", "energy": 60, "cooldown": 30,
-						"damage": 40, "radius": 4, "edge_damage": 0.4, "crater": 0, "range": 30, "projectile_speed": 14,
+						"damage": 28, "radius": 4, "edge_damage": 0.4, "crater": 0, "range": 30, "projectile_speed": 14,
 						"ball": 0.7
 					}
 				},
@@ -74,18 +74,18 @@
 					"name": "Flächenbrand",
 					"level": 4,
 					"requires": ["fireball"],
-					"description": "Der Umkreis der Feuerkugel wächst um 2,5 Blöcke. (Nur im Kampf)",
+					"description": "Der Umkreis der Feuerkugel wächst um 1,5 Blöcke. (Nur im Kampf)",
 					"effects": [
-						{ "stat": "fireball.radius", "op": "add", "value": 2.5 }
+						{ "stat": "fireball.radius", "op": "add", "value": 1.5 }
 					]
 				},
 				"fire_lance": {
 					"name": "Feuerlanze",
 					"level": 4,
 					"requires": ["fireball"],
-					"description": "Die Feuerkugel macht 60 % mehr Schaden und fliegt schneller. (Nur im Kampf)",
+					"description": "Die Feuerkugel macht 40 % mehr Schaden und fliegt schneller. (Nur im Kampf)",
 					"effects": [
-						{ "stat": "fireball.damage", "op": "mul", "value": 1.6 },
+						{ "stat": "fireball.damage", "op": "mul", "value": 1.4 },
 						{ "stat": "fireball.projectile_speed", "op": "mul", "value": 1.6 }
 					]
 				},
@@ -137,7 +137,7 @@
 					"ability": {
 						"icon": "healing_ring", "color": "#7bea7b", "sound": "heal",
 						"slot": 1, "kind": "circle", "energy": 25, "cooldown": 5,
-						"radius": 6, "heal": 18, "damage": 0, "seconds": 30,
+						"radius": 6, "heal": 12, "damage": 0, "seconds": 30,
 						"own": [
 							{ "stat": "mining_speed", "op": "mul", "value": 1.25 },
 							{ "stat": "unit_speed", "op": "mul", "value": 1.15 },
@@ -192,9 +192,9 @@
 					"name": "Weiter Kreis",
 					"level": 4,
 					"requires": ["healing_ring"],
-					"description": "Der Heilkreis heilt 50 % mehr und reicht 4 Blöcke weiter.",
+					"description": "Der Heilkreis heilt 30 % mehr und reicht 4 Blöcke weiter.",
 					"effects": [
-						{ "stat": "healing_ring.heal", "op": "mul", "value": 1.5 },
+						{ "stat": "healing_ring.heal", "op": "mul", "value": 1.3 },
 						{ "stat": "healing_ring.radius", "op": "add", "value": 4 }
 					]
 				},
@@ -202,9 +202,9 @@
 					"name": "Brennendes Licht",
 					"level": 4,
 					"requires": ["healing_ring"],
-					"description": "Der Heilkreis macht außerdem 10 Schaden an Gegnern, mit jeder Stufe mehr. (Nur im Kampf)",
+					"description": "Der Heilkreis macht außerdem 6 Schaden an Gegnern, mit jeder Stufe mehr. (Nur im Kampf)",
 					"effects": [
-						{ "stat": "healing_ring.damage", "op": "add", "value": 10 }
+						{ "stat": "healing_ring.damage", "op": "add", "value": 6 }
 					]
 				},
 				"steady_blessing": {
@@ -242,7 +242,7 @@
 			"model": "character-o",
 			"combat": true,
 			"effects": [
-				{ "stat": "max_health", "op": "mul", "value": 1.3 },
+				{ "stat": "max_health", "op": "mul", "value": 1.2 },
 				{ "stat": "energy_regen", "op": "mul", "value": 0.6 },
 				{ "stat": "energy_on_hit", "op": "add", "value": 6 }
 			],
@@ -269,7 +269,7 @@
 					"ability": {
 						"icon": "whirl", "color": "#ff9a8a", "sound": "whirl",
 						"slot": 2, "kind": "circle", "energy": 25, "cooldown": 3,
-						"radius": 3.5, "damage": 10
+						"radius": 3.5, "damage": 7
 					}
 				},
 				"light_legs": {
@@ -309,10 +309,10 @@
 				"rock": {
 					"name": "Fels in der Brandung",
 					"level": 4,
-					"description": "1 Schaden weniger je Treffer, 30 Leben mehr und doppelt so schnelle Erholung.",
+					"description": "1 Schaden weniger je Treffer, 20 Leben mehr und doppelt so schnelle Erholung.",
 					"effects": [
 						{ "stat": "armor", "op": "add", "value": 1 },
-						{ "stat": "max_health", "op": "add", "value": 30 },
+						{ "stat": "max_health", "op": "add", "value": 20 },
 						{ "stat": "health_regen", "op": "mul", "value": 2.0 }
 					]
 				},
@@ -385,7 +385,7 @@
 					"description": "Sprengt ein Loch in den Block im Fadenkreuz. Was du auch von Hand abbauen könntest, landet im Rucksack. Gegner daneben nehmen {damage} Schaden.",
 					"ability": {
 						"icon": "blast_charge", "color": "#ff9f40",
-						"slot": 2, "kind": "blast", "energy": 40, "cooldown": 8,
+						"slot": 2, "kind": "blast", "energy": 40, "cooldown": 12,
 						"damage": 15, "radius": 3, "edge_damage": 0.5, "crater": 2.2
 					}
 				},

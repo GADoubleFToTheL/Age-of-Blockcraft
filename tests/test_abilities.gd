@@ -88,23 +88,25 @@ func test_buffs_run_out_and_do_not_add_up() -> void:
 func test_ability_costs_energy_and_has_to_wait() -> void:
 	var player: Player = _player("healer", false)
 	var abilities: Abilities = player.abilities
+	var ring: Dictionary = player.hero.ability("healing_ring")
 	assert_float(abilities.energy).is_equal(100.0)
 	assert_str(abilities.use(2)).is_equal("Schutzsegen: erst im Klassenbaum lernen (K)")
 	player.health = 50.0
 	assert_str(abilities.use(1)).is_empty()
-	assert_float(player.health).is_equal(68.0)
-	assert_float(abilities.energy).is_equal(75.0)
+	assert_float(player.health).is_equal(50.0 + ring["heal"])
+	assert_float(abilities.energy).is_equal(100.0 - ring["energy"])
 	assert_float(abilities.wait_share("healing_ring")).is_equal(1.0)
 	abilities.use(1)  # noch nicht wieder bereit: kostet auch nichts
-	assert_float(player.health).is_equal(68.0)
-	assert_float(abilities.energy).is_equal(75.0)
-	abilities.tick(2.5)
-	assert_float(abilities.wait_left("healing_ring")).is_equal(2.5)
+	assert_float(player.health).is_equal(50.0 + ring["heal"])
+	assert_float(abilities.energy).is_equal(100.0 - ring["energy"])
+	var half: float = ring["cooldown"] / 2.0
+	abilities.tick(half)
+	assert_float(abilities.wait_left("healing_ring")).is_equal(half)
 	assert_float(abilities.wait_share("healing_ring")).is_equal(0.5)
-	assert_float(abilities.energy).is_equal(87.5)  # 5 je Sekunde
-	abilities.tick(2.5)
+	assert_float(abilities.energy).is_equal(100.0 - ring["energy"] + half * player.hero.base("energy_regen"))
+	abilities.tick(half)
 	assert_float(abilities.wait_left("healing_ring")).is_equal(0.0)
-	abilities.energy = 24.0
+	abilities.energy = ring["energy"] - 1.0
 	assert_str(abilities.use(1)).is_equal("Zu wenig Energie")
 	assert_float(abilities.wait_left("healing_ring")).is_equal(0.0)
 	abilities.tick(60.0)
@@ -132,7 +134,7 @@ func test_healing_ring_reaches_own_people_only_nearby() -> void:
 	for target: Node3D in [near, far, foe, hut]:
 		target.set("health", 60.0)
 	player.abilities.use(1)
-	assert_float(near.health).is_equal(78.0)
+	assert_float(near.health).is_equal(60.0 + player.hero.ability("healing_ring")["heal"])
 	assert_float(near.mining_duration(2.5)).is_equal_approx(2.0, 0.001)  # arbeitet 25 % schneller
 	assert_float(player.stat("move_speed", 5.0)).is_equal_approx(5.75, 0.001)
 	assert_float(far.health).is_equal(60.0)
@@ -188,8 +190,8 @@ func test_whirl_hits_everyone_around() -> void:
 	player.hero.researched["whirl"] = true
 	var foes: Array[Villager] = []
 	for at: Vector3 in [Vector3(3, 0, 0), Vector3(-3, 0, 0), Vector3(0, 0, 3), Vector3(6, 0, 0)]:
-		foes.append(_unit(_enemy, at, {"health": 10.0}))
-	player.abilities.energy = 25.0
+		foes.append(_unit(_enemy, at, {"health": player.hero.ability("whirl")["damage"]}))
+	player.abilities.energy = player.hero.ability("whirl")["energy"]
 	player.abilities.use(2)  # drei fallen auf einmal: die Liste des Dorfes wird dabei kürzer
 	assert_array(_enemy.units).contains_exactly([foes[3]])
 	assert_float(player.abilities.energy).is_equal(0.0)  # Energie gibt es nur für Schläge mit der Hand oder Waffe
