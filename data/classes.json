@@ -1,0 +1,559 @@
+{
+	"experience": { "block": 1.0, "building": 2.0, "milestone": 4.0, "enemy": 1.0, "enemy_building": 0.25 },
+	"levels": [0, 120, 450, 1000, 2000, 3600, 6000, 10000],
+	"per_level": [
+		{ "stat": "ability_power", "op": "add", "value": 0.1 }
+	],
+	"respec_cost": { "wood": 10, "stone": 10 },
+	"energy": 100.0,
+	"energy_regen": 5.0,
+	"classes": {
+		"mage": {
+			"name": "Magier",
+			"description": "Kämpft aus der Ferne mit Feuer und Frost. Seine Energie lädt schneller, dafür hält er wenig aus.",
+			"model": "character-n",
+			"effects": [
+				{ "stat": "max_health", "op": "mul", "value": 0.8 },
+				{ "stat": "energy_regen", "op": "mul", "value": 1.4 }
+			],
+			"tree": {
+				"fireball": {
+					"name": "Feuerkugel",
+					"level": 1,
+					"free": true,
+					"description": "Fliegt {range} Blöcke weit und macht {damage} Schaden im Umkreis von {radius} Blöcken.",
+					"ability": {
+						"slot": 1, "kind": "shot", "energy": 20, "cooldown": 1.5,
+						"damage": 8, "radius": 1.5, "edge_damage": 0.5, "crater": 0, "range": 20, "projectile_speed": 24
+					}
+				},
+				"frost_ring": {
+					"name": "Frostkreis",
+					"level": 1,
+					"description": "Gegner im Umkreis von {radius} Blöcken laufen {seconds} Sekunden lang nicht einmal halb so schnell und schlagen halb so oft zu.",
+					"ability": {
+						"slot": 2, "kind": "circle", "energy": 30, "cooldown": 12,
+						"radius": 5, "seconds": 4,
+						"foes": [
+							{ "stat": "unit_speed", "op": "mul", "value": 0.4 },
+							{ "stat": "attack_cooldown", "op": "mul", "value": 2.0 }
+						]
+					}
+				},
+				"hot_ovens": {
+					"name": "Heiße Öfen",
+					"level": 1,
+					"description": "Schmelze, Rennofen und Pulvermühle in deinem Dorf arbeiten 50 % schneller.",
+					"effects": [
+						{ "stat": "recipe_speed", "op": "mul", "value": 1.5 }
+					]
+				},
+				"molten_rock": {
+					"name": "Gesteinsglut",
+					"level": 1,
+					"description": "Die Feuerkugel bricht Blöcke heraus, die du auch von Hand abbauen könntest. Sie landen im Rucksack.",
+					"effects": [
+						{ "stat": "fireball.crater", "op": "add", "value": 1.5 }
+					]
+				},
+				"fire_chunk": {
+					"name": "Feuerbrocken",
+					"level": 4,
+					"description": "Langsames, schweres Geschoss: {damage} Schaden im Umkreis von {radius} Blöcken.",
+					"ability": {
+						"slot": 3, "kind": "shot", "energy": 60, "cooldown": 30,
+						"damage": 40, "radius": 4, "edge_damage": 0.4, "crater": 0, "range": 30, "projectile_speed": 14
+					}
+				},
+				"wildfire": {
+					"name": "Flächenbrand",
+					"level": 4,
+					"requires": ["fireball"],
+					"description": "Der Umkreis der Feuerkugel wächst um 2,5 Blöcke. (Nur im Kampf)",
+					"effects": [
+						{ "stat": "fireball.radius", "op": "add", "value": 2.5 }
+					]
+				},
+				"fire_lance": {
+					"name": "Feuerlanze",
+					"level": 4,
+					"requires": ["fireball"],
+					"description": "Die Feuerkugel macht 60 % mehr Schaden und fliegt schneller. (Nur im Kampf)",
+					"effects": [
+						{ "stat": "fireball.damage", "op": "mul", "value": 1.6 },
+						{ "stat": "fireball.projectile_speed", "op": "mul", "value": 1.6 }
+					]
+				},
+				"deep_frost": {
+					"name": "Tiefer Frost",
+					"level": 4,
+					"requires": ["frost_ring"],
+					"description": "Der Frostkreis reicht 2 Blöcke weiter und hält 3 Sekunden länger. (Nur im Kampf)",
+					"effects": [
+						{ "stat": "frost_ring.radius", "op": "add", "value": 2 },
+						{ "stat": "frost_ring.seconds", "op": "add", "value": 3 }
+					]
+				},
+				"great_impact": {
+					"name": "Großer Einschlag",
+					"level": 6,
+					"requires": ["fire_chunk"],
+					"description": "Der Feuerbrocken ist 12 Sekunden früher wieder bereit und trifft 1,5 Blöcke weiter. (Nur im Kampf)",
+					"effects": [
+						{ "stat": "fire_chunk.cooldown", "op": "add", "value": -12 },
+						{ "stat": "fire_chunk.radius", "op": "add", "value": 1.5 }
+					]
+				},
+				"wide_mind": {
+					"name": "Weiter Geist",
+					"level": 6,
+					"description": "50 Energie mehr, und sie lädt 30 % schneller.",
+					"effects": [
+						{ "stat": "energy", "op": "add", "value": 50 },
+						{ "stat": "energy_regen", "op": "mul", "value": 1.3 }
+					]
+				}
+			}
+		},
+		"healer": {
+			"name": "Heiler",
+			"description": "Heilt sich, seine Leute und Gebäude und lässt das Dorf schneller arbeiten. Erholt sich dreimal so schnell.",
+			"model": "character-i",
+			"tint": "#dbdbd6",
+			"effects": [
+				{ "stat": "health_regen", "op": "mul", "value": 3.0 }
+			],
+			"tree": {
+				"healing_ring": {
+					"name": "Heilkreis",
+					"level": 1,
+					"free": true,
+					"description": "Heilt dich und deine Leute im Umkreis von {radius} Blöcken um {heal} Leben. Danach arbeiten alle {seconds} Sekunden lang 25 % schneller und laufen 15 % schneller.",
+					"ability": {
+						"slot": 1, "kind": "circle", "energy": 25, "cooldown": 5,
+						"radius": 6, "heal": 18, "damage": 0, "seconds": 30,
+						"own": [
+							{ "stat": "mining_speed", "op": "mul", "value": 1.25 },
+							{ "stat": "unit_speed", "op": "mul", "value": 1.15 },
+							{ "stat": "move_speed", "op": "mul", "value": 1.15 }
+						]
+					}
+				},
+				"blessing": {
+					"name": "Schutzsegen",
+					"level": 1,
+					"description": "Du und deine Leute im Umkreis von {radius} Blöcken nehmen {seconds} Sekunden lang 2 Schaden weniger je Treffer.",
+					"ability": {
+						"slot": 2, "kind": "circle", "energy": 35, "cooldown": 16,
+						"radius": 8, "seconds": 8,
+						"own": [
+							{ "stat": "armor", "op": "add", "value": 2 }
+						]
+					}
+				},
+				"long_blessing": {
+					"name": "Langer Segen",
+					"level": 1,
+					"description": "Nach dem Heilkreis arbeiten und laufen alle 30 Sekunden länger schneller.",
+					"effects": [
+						{ "stat": "healing_ring.seconds", "op": "add", "value": 30 }
+					]
+				},
+				"tough_heart": {
+					"name": "Zähes Herz",
+					"level": 1,
+					"description": "30 Leben mehr, und die Erholung beginnt schon nach 4 statt 8 Sekunden.",
+					"effects": [
+						{ "stat": "max_health", "op": "add", "value": 30 },
+						{ "stat": "health_regen_delay", "op": "mul", "value": 0.5 }
+					]
+				},
+				"great_healing": {
+					"name": "Große Heilung",
+					"level": 4,
+					"description": "Im Umkreis von {radius} Blöcken: {heal} Leben für dich und deine Leute, {repair} für Gebäude. {seconds} Sekunden lang tragen Dorfbewohner 5 Stück mehr.",
+					"ability": {
+						"slot": 3, "kind": "circle", "energy": 70, "cooldown": 45,
+						"radius": 14, "heal": 60, "repair": 60, "seconds": 60,
+						"own": [
+							{ "stat": "carry_capacity", "op": "add", "value": 5 }
+						]
+					}
+				},
+				"wide_ring": {
+					"name": "Weiter Kreis",
+					"level": 4,
+					"requires": ["healing_ring"],
+					"description": "Der Heilkreis heilt 50 % mehr und reicht 4 Blöcke weiter.",
+					"effects": [
+						{ "stat": "healing_ring.heal", "op": "mul", "value": 1.5 },
+						{ "stat": "healing_ring.radius", "op": "add", "value": 4 }
+					]
+				},
+				"burning_light": {
+					"name": "Brennendes Licht",
+					"level": 4,
+					"requires": ["healing_ring"],
+					"description": "Der Heilkreis macht außerdem 10 Schaden an Gegnern, mit jeder Stufe mehr. (Nur im Kampf)",
+					"effects": [
+						{ "stat": "healing_ring.damage", "op": "add", "value": 10 }
+					]
+				},
+				"steady_blessing": {
+					"name": "Steter Schutz",
+					"level": 4,
+					"requires": ["blessing"],
+					"description": "Der Schutzsegen hält 6 Sekunden länger. (Nur im Kampf)",
+					"effects": [
+						{ "stat": "blessing.seconds", "op": "add", "value": 6 }
+					]
+				},
+				"new_dawn": {
+					"name": "Neuer Morgen",
+					"level": 6,
+					"requires": ["great_healing"],
+					"description": "Die Große Heilung ist 20 Sekunden früher wieder bereit und repariert Gebäude um 90 Leben mehr.",
+					"effects": [
+						{ "stat": "great_healing.cooldown", "op": "add", "value": -20 },
+						{ "stat": "great_healing.repair", "op": "add", "value": 90 }
+					]
+				},
+				"inner_calm": {
+					"name": "Innere Ruhe",
+					"level": 6,
+					"description": "Deine Energie lädt 50 % schneller.",
+					"effects": [
+						{ "stat": "energy_regen", "op": "mul", "value": 1.5 }
+					]
+				}
+			}
+		},
+		"warrior": {
+			"name": "Krieger",
+			"description": "Hält viel aus und schlägt rundum zu. Treffer geben ihm Energie. Macht eigene Soldaten stärker.",
+			"model": "character-o",
+			"combat": true,
+			"effects": [
+				{ "stat": "max_health", "op": "mul", "value": 1.3 },
+				{ "stat": "energy_regen", "op": "mul", "value": 0.6 },
+				{ "stat": "energy_on_hit", "op": "add", "value": 6 }
+			],
+			"tree": {
+				"storm_run": {
+					"name": "Sturmlauf",
+					"level": 1,
+					"free": true,
+					"description": "{seconds} Sekunden lang läufst du 70 % schneller und springst höher.",
+					"ability": {
+						"slot": 1, "kind": "circle", "energy": 25, "cooldown": 8,
+						"radius": 0, "seconds": 4,
+						"own": [
+							{ "stat": "move_speed", "op": "mul", "value": 1.7 },
+							{ "stat": "jump", "op": "mul", "value": 1.3 }
+						]
+					}
+				},
+				"whirl": {
+					"name": "Rundumschlag",
+					"level": 1,
+					"description": "Trifft alle Gegner im Umkreis von {radius} Blöcken: {damage} Schaden.",
+					"ability": {
+						"slot": 2, "kind": "circle", "energy": 25, "cooldown": 3,
+						"radius": 3.5, "damage": 10
+					}
+				},
+				"light_legs": {
+					"name": "Leichte Beine",
+					"level": 1,
+					"description": "Du springst immer höher, und der Sturmlauf kostet 10 Energie weniger und ist 3 Sekunden früher wieder bereit.",
+					"effects": [
+						{ "stat": "jump", "op": "mul", "value": 1.3 },
+						{ "stat": "storm_run.energy", "op": "add", "value": -10 },
+						{ "stat": "storm_run.cooldown", "op": "add", "value": -3 }
+					]
+				},
+				"strong_arms": {
+					"name": "Starke Arme",
+					"level": 1,
+					"description": "Du baust 25 % schneller ab und machst 15 % mehr Schaden.",
+					"effects": [
+						{ "stat": "mining_speed", "op": "mul", "value": 1.25 },
+						{ "stat": "damage", "op": "mul", "value": 1.15 }
+					]
+				},
+				"horn_call": {
+					"name": "Hornstoß",
+					"level": 4,
+					"description": "Du und deine Leute im Umkreis von {radius} Blöcken machen {seconds} Sekunden lang 40 % mehr Schaden und laufen 20 % schneller.",
+					"ability": {
+						"slot": 3, "kind": "circle", "energy": 50, "cooldown": 30,
+						"radius": 14, "seconds": 12, "heal": 0,
+						"own": [
+							{ "stat": "damage", "op": "mul", "value": 1.4 },
+							{ "stat": "unit_speed", "op": "mul", "value": 1.2 },
+							{ "stat": "move_speed", "op": "mul", "value": 1.2 }
+						]
+					}
+				},
+				"rock": {
+					"name": "Fels in der Brandung",
+					"level": 4,
+					"description": "1 Schaden weniger je Treffer, 30 Leben mehr und doppelt so schnelle Erholung.",
+					"effects": [
+						{ "stat": "armor", "op": "add", "value": 1 },
+						{ "stat": "max_health", "op": "add", "value": 30 },
+						{ "stat": "health_regen", "op": "mul", "value": 2.0 }
+					]
+				},
+				"quick_blade": {
+					"name": "Flinke Klinge",
+					"level": 4,
+					"description": "Deine Schläge laden sich 30 % schneller auf. (Nur im Kampf)",
+					"effects": [
+						{ "stat": "attack_cooldown", "op": "mul", "value": 0.7 }
+					]
+				},
+				"wide_whirl": {
+					"name": "Weiter Hieb",
+					"level": 4,
+					"requires": ["whirl"],
+					"description": "Der Rundumschlag reicht 1,5 Blöcke weiter und kostet 10 Energie weniger. (Nur im Kampf)",
+					"effects": [
+						{ "stat": "whirl.radius", "op": "add", "value": 1.5 },
+						{ "stat": "whirl.energy", "op": "add", "value": -10 }
+					]
+				},
+				"far_call": {
+					"name": "Weiter Ruf",
+					"level": 6,
+					"requires": ["horn_call"],
+					"description": "Der Hornstoß wirkt 8 Sekunden länger und heilt alle um 25 Leben, mit jeder Stufe mehr.",
+					"effects": [
+						{ "stat": "horn_call.seconds", "op": "add", "value": 8 },
+						{ "stat": "horn_call.heal", "op": "add", "value": 25 }
+					]
+				},
+				"second_wind": {
+					"name": "Zweite Luft",
+					"level": 6,
+					"description": "Deine Energie lädt doppelt so schnell, und du hast 20 Leben mehr.",
+					"effects": [
+						{ "stat": "energy_regen", "op": "mul", "value": 2.0 },
+						{ "stat": "max_health", "op": "add", "value": 20 }
+					]
+				}
+			}
+		},
+		"builder": {
+			"name": "Baumeister",
+			"description": "Baut doppelt so schnell und sprengt Gestein in den Rucksack. Treibt seine Leute an. Abbauen gibt ihm Energie.",
+			"model": "character-b",
+			"effects": [
+				{ "stat": "build_speed", "op": "mul", "value": 2.0 },
+				{ "stat": "energy_on_block", "op": "add", "value": 2 }
+			],
+			"tree": {
+				"work_rush": {
+					"name": "Arbeitsrausch",
+					"level": 1,
+					"free": true,
+					"description": "{seconds} Sekunden lang baust du doppelt so schnell ab und auf.",
+					"ability": {
+						"slot": 1, "kind": "circle", "energy": 35, "cooldown": 15,
+						"radius": 0, "seconds": 8,
+						"own": [
+							{ "stat": "mining_speed", "op": "mul", "value": 2.0 },
+							{ "stat": "build_speed", "op": "mul", "value": 2.0 }
+						]
+					}
+				},
+				"blast_charge": {
+					"name": "Sprengladung",
+					"level": 1,
+					"description": "Sprengt ein Loch in den Block im Fadenkreuz. Was du auch von Hand abbauen könntest, landet im Rucksack. Gegner daneben nehmen {damage} Schaden.",
+					"ability": {
+						"slot": 2, "kind": "blast", "energy": 40, "cooldown": 8,
+						"damage": 15, "radius": 3, "edge_damage": 0.5, "crater": 2.2
+					}
+				},
+				"tool_care": {
+					"name": "Werkzeugpflege",
+					"level": 1,
+					"description": "Deine Werkzeuge und Waffen halten doppelt so lang.",
+					"effects": [
+						{ "stat": "wear", "op": "mul", "value": 0.5 }
+					]
+				},
+				"second_shift": {
+					"name": "Zweite Schicht",
+					"level": 1,
+					"description": "Der Arbeitsrausch hält 4 Sekunden länger.",
+					"effects": [
+						{ "stat": "work_rush.seconds", "op": "add", "value": 4 }
+					]
+				},
+				"all_hands": {
+					"name": "Alle anpacken",
+					"level": 4,
+					"description": "Im Umkreis von {radius} Blöcken: Alle arbeiten {seconds} Sekunden lang 60 % schneller und laufen 20 % schneller, Gebäude werden um {repair} Leben repariert.",
+					"ability": {
+						"slot": 3, "kind": "circle", "energy": 60, "cooldown": 45,
+						"radius": 14, "seconds": 25, "repair": 100,
+						"own": [
+							{ "stat": "mining_speed", "op": "mul", "value": 1.6 },
+							{ "stat": "build_speed", "op": "mul", "value": 1.6 },
+							{ "stat": "unit_speed", "op": "mul", "value": 1.2 }
+						]
+					}
+				},
+				"foreman": {
+					"name": "Vorarbeiter",
+					"level": 4,
+					"requires": ["work_rush"],
+					"description": "Der Arbeitsrausch wirkt auch auf deine Leute im Umkreis von 10 Blöcken.",
+					"effects": [
+						{ "stat": "work_rush.radius", "op": "add", "value": 10 }
+					]
+				},
+				"big_charge": {
+					"name": "Große Ladung",
+					"level": 4,
+					"requires": ["blast_charge"],
+					"description": "Die Sprengladung reißt ein größeres Loch und kostet 15 Energie weniger.",
+					"effects": [
+						{ "stat": "blast_charge.crater", "op": "add", "value": 0.8 },
+						{ "stat": "blast_charge.energy", "op": "add", "value": -15 }
+					]
+				},
+				"long_arm": {
+					"name": "Langer Arm",
+					"level": 4,
+					"description": "Beim Abbauen und Bauen reichst du 4 Blöcke weiter.",
+					"effects": [
+						{ "stat": "reach", "op": "add", "value": 4 }
+					]
+				},
+				"overtime": {
+					"name": "Überstunden",
+					"level": 6,
+					"requires": ["all_hands"],
+					"description": "„Alle anpacken“ wirkt 15 Sekunden länger und ist 15 Sekunden früher wieder bereit.",
+					"effects": [
+						{ "stat": "all_hands.seconds", "op": "add", "value": 15 },
+						{ "stat": "all_hands.cooldown", "op": "add", "value": -15 }
+					]
+				},
+				"reserves": {
+					"name": "Kraftreserve",
+					"level": 6,
+					"description": "Deine Energie lädt 50 % schneller.",
+					"effects": [
+						{ "stat": "energy_regen", "op": "mul", "value": 1.5 }
+					]
+				}
+			}
+		},
+		"archer": {
+			"name": "Schütze",
+			"description": "Macht mit Bogen und Schusswaffen mehr Schaden, weicht aus und lässt Pfeile regnen. Hält etwas weniger aus.",
+			"model": "character-f",
+			"combat": true,
+			"effects": [
+				{ "stat": "max_health", "op": "mul", "value": 0.9 },
+				{ "stat": "ranged_damage", "op": "mul", "value": 1.2 },
+				{ "stat": "energy_on_shot", "op": "add", "value": 4 }
+			],
+			"tree": {
+				"dodge": {
+					"name": "Ausweichsprung",
+					"level": 1,
+					"free": true,
+					"description": "Ein flacher Satz über {distance} Blöcke in Laufrichtung. Im Stehen springst du zurück.",
+					"ability": {
+						"slot": 1, "kind": "leap", "energy": 20, "cooldown": 4,
+						"distance": 7
+					}
+				},
+				"arrow_fan": {
+					"name": "Pfeilfächer",
+					"level": 1,
+					"description": "{count} Pfeile auf einmal, je {damage} Schaden. Braucht keine Munition.",
+					"ability": {
+						"slot": 2, "kind": "shot", "energy": 30, "cooldown": 6,
+						"damage": 8, "count": 5, "fan_degrees": 6, "range": 25, "projectile_speed": 30
+					}
+				},
+				"thrifty": {
+					"name": "Sparsam",
+					"level": 1,
+					"description": "4 von 10 Schüssen kosten keine Munition.",
+					"effects": [
+						{ "stat": "ammo_saved", "op": "add", "value": 0.4 }
+					]
+				},
+				"sharp_eye": {
+					"name": "Scharfes Auge",
+					"level": 1,
+					"description": "Beim Abbauen gibt es in 15 von 100 Fällen die doppelte Menge.",
+					"effects": [
+						{ "stat": "luck", "op": "add", "value": 0.15 }
+					]
+				},
+				"arrow_rain": {
+					"name": "Pfeilregen",
+					"level": 4,
+					"description": "Auf die Stelle im Fadenkreuz regnen {seconds} Sekunden lang Pfeile: jede halbe Sekunde {damage} Schaden im Umkreis von {radius} Blöcken.",
+					"ability": {
+						"slot": 3, "kind": "rain", "energy": 60, "cooldown": 30,
+						"damage": 8, "radius": 4, "seconds": 3, "range": 40
+					}
+				},
+				"wind_runner": {
+					"name": "Windläufer",
+					"level": 4,
+					"requires": ["dodge"],
+					"description": "Der Ausweichsprung kostet 10 Energie weniger und ist 2 Sekunden früher wieder bereit.",
+					"effects": [
+						{ "stat": "dodge.energy", "op": "add", "value": -10 },
+						{ "stat": "dodge.cooldown", "op": "add", "value": -2 }
+					]
+				},
+				"dense_fan": {
+					"name": "Dichter Fächer",
+					"level": 4,
+					"requires": ["arrow_fan"],
+					"description": "Der Pfeilfächer hat 3 Pfeile mehr. (Nur im Kampf)",
+					"effects": [
+						{ "stat": "arrow_fan.count", "op": "add", "value": 3 }
+					]
+				},
+				"quick_hands": {
+					"name": "Schnelle Hände",
+					"level": 4,
+					"description": "Bogen und Schusswaffen sind 25 % schneller wieder schussbereit. (Nur im Kampf)",
+					"effects": [
+						{ "stat": "ranged_cooldown", "op": "mul", "value": 0.75 }
+					]
+				},
+				"cloudburst": {
+					"name": "Wolkenbruch",
+					"level": 6,
+					"requires": ["arrow_rain"],
+					"description": "Der Pfeilregen dauert 2 Sekunden länger und ist 12 Sekunden früher wieder bereit. (Nur im Kampf)",
+					"effects": [
+						{ "stat": "arrow_rain.seconds", "op": "add", "value": 2 },
+						{ "stat": "arrow_rain.cooldown", "op": "add", "value": -12 }
+					]
+				},
+				"master_archer": {
+					"name": "Meisterschütze",
+					"level": 6,
+					"description": "Bogen und Schusswaffen machen 30 % mehr Schaden. (Nur im Kampf)",
+					"effects": [
+						{ "stat": "ranged_damage", "op": "mul", "value": 1.3 }
+					]
+				}
+			}
+		}
+	}
+}

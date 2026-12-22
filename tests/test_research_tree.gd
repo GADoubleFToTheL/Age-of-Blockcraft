@@ -138,3 +138,41 @@ func test_every_box_is_wide_enough() -> void:
 	for id: String in techs:
 		button.text = ResearchTree.node_text(techs[id], items)
 		assert_float(button.get_minimum_size().x).override_failure_message("'%s' ist zu breit" % id).is_less_equal(ResearchTree.NODE_SIZE.x)
+
+
+## Klassenbaum (Taste K): lernen, umlernen, und das Fenster passt auch bei der kleinsten Bildgröße ohne Rollbalken.
+func test_class_window_learns_and_resets() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var config: Dictionary = GameData.load_json(GameData.CLASSES_PATH)
+	var village := Village.new(5)
+	village.research = Research.new({}, {}, items)
+	var inventory := Inventory.new(items, 9, 18)
+	for class_id: String in config["classes"]:
+		var hero := Hero.new(config, class_id, items)
+		var tree: ResearchTree = auto_free(ResearchTree.new())
+		add_child(tree)
+		tree.setup(village, inventory, items, hero)
+		tree.open()
+		assert_int(tree._buttons.size()).is_equal(10)
+		assert_vector(tree._canvas.custom_minimum_size).is_less_equal(Vector2(1152 * 0.9, 648 * 0.6 - 12.0))
+		for id: String in tree._buttons:
+			assert_float((tree._buttons[id] as Button).get_minimum_size().x).override_failure_message("'%s' ist zu breit" % id).is_less_equal(ResearchTree.NODE_SIZE.x)
+		assert_str(tree._points_label.text).is_equal("Freie Klassenpunkte: 0")
+		assert_bool(tree._respec_button.disabled).is_true()
+		hero.gain("block", 10000.0)
+		tree._refresh()
+		assert_str(tree._points_label.text).is_equal("Freie Klassenpunkte: 7")
+		var upgrade: String = hero.get_techs().keys().filter(func(id: String) -> bool: return hero.ability(id).is_empty())[0]
+		(tree._buttons[upgrade] as Button).pressed.emit()
+		tree._refresh()
+		assert_bool(hero.researched.has(upgrade)).is_true()
+		assert_str(tree._infos[upgrade]).ends_with("(gelernt)")
+		assert_str(tree._respec_button.text).is_equal("Punkte neu verteilen (10 Holz, 10 Stein)")
+		assert_bool(tree._respec_button.disabled).is_true()  # noch nichts zum Bezahlen da
+		village.stock = {"wood": 10, "stone": 10}
+		tree._refresh()
+		assert_bool(tree._respec_button.disabled).is_false()
+		tree._respec_button.pressed.emit()
+		tree._refresh()
+		assert_str(tree._points_label.text).is_equal("Freie Klassenpunkte: 7")
+		assert_bool(tree._advance_button.visible).is_false()

@@ -122,7 +122,11 @@ func _process(delta: float) -> void:
 	_cursor.visible = hit != null and thing == null
 	_charge += delta
 	var gun: Dictionary = Equipment.ranged_of(_inventory.get_selected(), _items)
-	_show_charge(attack_cooldown if gun.is_empty() else float(gun.get("cooldown", 0.5)))
+	var pause: float = _stat("attack_cooldown", attack_cooldown)
+	if not gun.is_empty():
+		gun = gun.duplicate()
+		gun["cooldown"] = _stat("ranged_cooldown", float(gun.get("cooldown", 0.5)))
+	_show_charge(pause if gun.is_empty() else gun["cooldown"])
 	if hit != null:
 		_cursor.position = Vector3(hit.position)
 
@@ -145,12 +149,12 @@ func _process(delta: float) -> void:
 		_building_hold = true
 		_mining_target = NO_CELL
 		_set_progress(0.0)
-		if _charge >= attack_cooldown or Input.is_action_just_pressed("mine"):  # Halten wartet auf volle Kraft, ein neuer Klick nicht
+		if _charge >= pause or Input.is_action_just_pressed("mine"):  # Halten wartet auf volle Kraft, ein neuer Klick nicht
 			Sounds.ui("strike")
 			_player.swing()
-			foe.call("take_damage", _stat("damage", attack_damage), _player, attack_strength(_charge, attack_cooldown, attack_min_strength))
+			foe.call("take_damage", _stat("damage", attack_damage), _player, attack_strength(_charge, pause, attack_min_strength))
 			_charge = 0.0
-			_show_charge(attack_cooldown)
+			_show_charge(pause)
 			_wear_held()
 		return
 	_player.swing()  # Abbauen, Bauen oder ins Leere: im gleichen Takt, solange die Taste gedrückt ist
@@ -218,11 +222,12 @@ func _shoot(gun: Dictionary) -> void:
 	if (in_way != null and in_way != foe) or not Combat.has_sight(world, _head.global_position, muzzle) or _head.global_position.distance_to(aim) < 1.5 \
 			or not Combat.has_sight(world, muzzle, aim.move_toward(muzzle, 0.1)):
 		muzzle = _head.global_position
-	Arrow.fire(_player.get_parent(), muzzle, aim, _stat("damage", float(gun.get("damage", 1.0))), gun, _player, world, _village)
+	Arrow.fire(_player.get_parent(), muzzle, aim, _stat("ranged_damage", _stat("damage", float(gun.get("damage", 1.0)))), gun,
+		_player, world, _village)
 	_player.flash(float(gun.get("flash", 0.0)))
 	_charge = 0.0
 	_show_charge(float(gun.get("cooldown", 0.5)))
-	if not ammo.is_empty():
+	if not ammo.is_empty() and randf() >= _stat("ammo_saved", 0.0):
 		_inventory.remove_item(ammo, 1)
 	_wear_held()
 
@@ -270,6 +275,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		world.remove(position)
 		if not drop.is_empty():
 			_inventory.add(drop["item"], drop["amount"])
+			_player.hero.gain("block", float(block.get("hardness", 0.0)))
 			if _village != null and _village.research != null:
 				_village.research.notice("item", drop["item"])  # Meilenstein, z. B. erster Feuerstein
 		_set_progress(0.0)
@@ -304,6 +310,8 @@ func _place_selected() -> void:
 ## Das Stück in der Hand hat einmal gearbeitet; zerbricht es, kommt eine Meldung
 ## und es geht erst nach dem Loslassen weiter (sonst gräbt Halten unbemerkt mit der bloßen Hand weiter).
 func _wear_held() -> void:
+	if randf() > _stat("wear", 1.0):
+		return
 	var held_name: String = String(_items.get(_inventory.get_selected().get("item", ""), {}).get("name", "?"))
 	if _inventory.wear_selected():
 		Sounds.ui("tool_broken")
@@ -332,7 +340,7 @@ func _set_progress(value: float) -> void:
 func pointed_voxel(distance: float = -1.0) -> VoxelRaycastResult:
 	var camera_distance: float = _camera.global_position.distance_to(_head.global_position)
 	return _terrain_tool.raycast(_camera.global_position, -_camera.global_basis.z,
-		(reach if distance < 0.0 else distance) + camera_distance)
+		(_stat("reach", reach) if distance < 0.0 else distance) + camera_distance)
 
 
 ## Was im Fadenkreuz steht und näher ist als der anvisierte Block: eigenes Gebäude, Baustelle
@@ -342,7 +350,7 @@ func pointed_thing(hit: VoxelRaycastResult) -> Node3D:
 		return null
 	var from: Vector3 = _camera.global_position
 	var direction: Vector3 = -_camera.global_basis.z
-	var max_distance: float = reach + from.distance_to(_head.global_position)
+	var max_distance: float = _stat("reach", reach) + from.distance_to(_head.global_position)
 	if hit != null:
 		var entry: Variant = AABB(Vector3(hit.position), Vector3.ONE).intersects_ray(from, direction)
 		if entry != null:

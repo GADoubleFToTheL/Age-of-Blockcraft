@@ -4,6 +4,7 @@ extends Control
 ## Klick auf ein Kästchen erforscht es; oben der Knopf zum Aufstieg ins nächste Zeitalter.
 ## Die Anordnung kommt automatisch aus data/techs.json (siehe layout).
 ## Mit magic = true ist es das Magie-Fenster (Taste M): nur Magie-Forschungen, kein Aufstieg, oben Mana und Kristall.
+## Mit hero ist es der Klassenbaum (Taste K, data/classes.json): Spalten nach Stufe, statt des Aufstiegs das Umlernen.
 
 const NODE_SIZE := Vector2(280, 58)  ## breit genug für den längsten Preis (test_research_tree prüft es)
 const GAP := Vector2(46, 16)
@@ -12,7 +13,7 @@ const COLOR_DONE := Color(0.45, 0.85, 0.45)
 const COLOR_LOCKED := Color(1, 1, 1, 0.45)
 const LINE_COLOR := Color(1, 1, 1, 0.35)
 const LINE_DONE := Color(0.45, 0.85, 0.45, 0.9)
-const HELP: String = "Kästchen anklicken = erforschen · %s oder Esc: schließen"
+const HELP: String = "Kästchen anklicken = %s · %s oder Esc: schließen"
 
 @export var magic: bool = false
 
@@ -20,6 +21,8 @@ var _village: Village
 var _inventory: Inventory
 var _items: Dictionary
 var _research: Research
+var _hero: Hero  ## null im Forschungs- und im Magie-Fenster
+var _respec_button: Button  ## nur im Klassenbaum
 var _points_label: Label
 var _advance_button: Button
 var _advance_label: Label
@@ -33,12 +36,13 @@ var _refresh_queued: bool = false
 var _help: String
 
 
-func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
+func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero = null) -> void:
 	_village = village
-	_research = village.research
+	_hero = hero
+	_research = village.research if hero == null else hero
 	_inventory = inventory
 	_items = items
-	_help = HELP % ("M" if magic else "R")
+	_help = HELP % (["lernen", "K"] if hero != null else ["erforschen", "M" if magic else "R"])
 	var background := ColorRect.new()
 	background.color = Color(0, 0, 0, 0.6)
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -56,7 +60,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	var top := HBoxContainer.new()
 	box.add_child(top)
 	var title := Label.new()
-	title.text = "Magie" if magic else "Forschung"
+	title.text = "Klasse: " + String(hero.info("name", "?")) if hero != null else "Magie" if magic else "Forschung"
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(title)
 	_points_label = Label.new()
@@ -72,6 +76,14 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	age_row.add_child(_advance_button)
 	_advance_label = Label.new()
 	age_row.add_child(_advance_label)
+	if hero != null:
+		_advance_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_respec_button = Button.new()
+		_respec_button.focus_mode = Control.FOCUS_NONE
+		_respec_button.pressed.connect(func() -> void:
+			if hero.respec(village, inventory):
+				Sounds.ui("enchant"))
+		age_row.add_child(_respec_button)
 	box.add_child(HSeparator.new())
 	_canvas = Control.new()
 	_canvas.draw.connect(_draw_lines)
@@ -161,6 +173,13 @@ static func node_text(tech: Dictionary, items: Dictionary) -> String:
 	return "%s\n%s" % [String(tech.get("name", "?")), price if cost.is_empty() else price + " · " + cost]
 
 
+## Dasselbe im Klassenbaum: Name, darunter Taste und Energie einer Fähigkeit; alles andere ist eine Verbesserung.
+static func hero_text(hero: Hero, id: String) -> String:
+	var ability: Dictionary = hero.ability(id)
+	return "%s\n%s" % [String(hero.get_techs()[id].get("name", "?")), "Verbesserung" if ability.is_empty() \
+		else "Fähigkeit %s · %d Energie" % [Hero.KEYS[int(ability["slot"]) - 1], roundi(ability["energy"])]]
+
+
 ## Wie viel davon im Dorf-Vorrat und im Inventar ist (so wird auch bezahlt).
 func _have(item_id: String) -> int:
 	return _village.get_stock(item_id) + _inventory.count(item_id)
@@ -177,7 +196,7 @@ func _refresh() -> void:
 	_refresh_queued = false
 	if not visible:
 		return
-	_points_label.text = "%d Forschungspunkte" % floori(_research.points)
+	_points_label.text = ("%d Forschungspunkte" if _hero == null else "Freie Klassenpunkte: %d") % floori(_research.points)
 	if magic:
 		_points_label.text += " · Mana %d · Kristall %d" % [_have("mana"), _have("crystal")]
 	var next: Dictionary = _research.next_age()
@@ -188,6 +207,13 @@ func _refresh() -> void:
 		_advance_button.text = "Aufsteigen: %s (%s)" % [String(next.get("name", "?")), cost]
 		_advance_button.disabled = not problem.is_empty()
 	_advance_label.text = "%s – %s" % [_research.age_name(_research.age), problem if not problem.is_empty() else "bereit zum Aufstieg"]
+	if _hero != null:
+		_advance_label.text = "%s – %s" % [_hero.age_name(_hero.age), problem]
+		var respec_problem: String = _hero.respec_problem(_village, _inventory)
+		var price: String = BuildMode.cost_text(_hero.respec_cost(), _items)
+		_respec_button.text = "Punkte neu verteilen (%s)" % (price if respec_problem != "Noch nichts gelernt" else respec_problem)
+		_respec_button.disabled = not respec_problem.is_empty()
+		_respec_button.tooltip_text = respec_problem
 	if _buttons.is_empty():
 		_build_nodes()
 	for id: String in _buttons:
@@ -217,7 +243,7 @@ func _build_nodes() -> void:
 		var at := Vector2(cell.x * (NODE_SIZE.x + GAP.x), HEADER_HEIGHT + cell.y * (NODE_SIZE.y + GAP.y))
 		_positions[id] = at
 		var button := Button.new()
-		button.text = node_text(techs[id], _items)
+		button.text = node_text(techs[id], _items) if _hero == null else hero_text(_hero, id)
 		button.position = at
 		button.size = NODE_SIZE
 		button.focus_mode = Control.FOCUS_NONE
@@ -245,11 +271,11 @@ func _update_node(id: String) -> void:
 	if _research.researched.has(id):
 		button.modulate = COLOR_DONE
 		button.add_theme_color_override("font_disabled_color", Color.WHITE)  # gut lesbar grün statt dunkelgrau
-		problem = "erforscht"
+		problem = "erforscht" if _hero == null else "gelernt"
 	elif not problem.is_empty():
 		button.modulate = COLOR_LOCKED
 	button.disabled = not problem.is_empty()
-	var info: String = "%s: %s" % [String(tech.get("name", id)), String(tech.get("description", ""))]
+	var info: String = "%s: %s" % [String(tech.get("name", id)), String(tech.get("description", "")) if _hero == null else _hero.description(id)]
 	if not problem.is_empty():
 		info += " (" + problem + ")"
 	_infos[id] = info

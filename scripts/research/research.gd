@@ -102,7 +102,7 @@ func research_problem(id: String, village: Village, inventory: Inventory) -> Str
 			return "Braucht " + _tech_name(required)
 	var lacking_points: float = float(tech.get("points", 0)) - points
 	if lacking_points > 0.0:
-		return "Noch %d Forschungspunkte" % ceili(lacking_points)
+		return _points_problem(lacking_points)
 	return _cost_problem(tech.get("cost", {}), village, inventory)
 
 
@@ -197,6 +197,10 @@ func building_problem(building_data: Dictionary) -> String:
 	if not tech.is_empty() and not researched.has(tech):
 		return "Braucht " + _tech_name(tech)
 	return ""
+
+
+func _points_problem(lacking: float) -> String:
+	return "Noch %d Forschungspunkte" % ceili(lacking)
 
 
 func _tech_name(id: String) -> String:

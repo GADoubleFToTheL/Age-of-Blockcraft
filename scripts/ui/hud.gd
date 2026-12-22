@@ -24,10 +24,13 @@ var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 @onready var _build_bar: HFlowContainer = $Bottom/BuildBar  ## bricht um, wenn die Knöpfe nicht in eine Zeile passen
 @onready var _village_label: Label = $Village
 @onready var _enemy_label: Label = $Enemy
+@onready var _hero_label: Label = $Hero
+@onready var _level_label: Label = $LevelUp
 @onready var _health_bar: ProgressBar = $Bottom/HealthBar
 @onready var inventory_window: InventoryWindow = $InventoryWindow
 @onready var research_tree: ResearchTree = $ResearchTree
 @onready var magic_tree: ResearchTree = $MagicTree
+@onready var class_tree: ResearchTree = $ClassTree
 @onready var convert_window: ConvertWindow = $ConvertWindow
 @onready var enchant_window: EnchantWindow = $EnchantWindow
 @onready var train_window: TrainWindow = $TrainWindow
@@ -35,6 +38,7 @@ var end_window: EndWindow  ## Spielende; baut sich selbst auf
 var pause_menu: PauseMenu  ## Esc-Menü; baut sich selbst auf
 var _ammo_label: Label  ## Munition der Schusswaffe in der Hand
 var stock_window: StockWindow  ## Dorf-Vorrat am Lager; baut sich selbst auf
+var _level_fade: Tween  ## blendet die Meldung über den Aufstieg wieder aus
 @onready var _interact_hint: Label = $InteractHint
 
 
@@ -154,6 +158,30 @@ func show_village(village: Village) -> void:
 	add_child(pause_menu)
 	_refresh_village()
 	_rebuild_build_bar()
+
+
+## Klasse der Figur: Zeile oben links, Fenster (Taste K) und die Meldung beim Aufstieg. Nach show_village aufrufen.
+func show_hero(hero: Hero) -> void:
+	if hero.class_id.is_empty():
+		return
+	class_tree.setup(_village, _inventory, _items, hero)
+	_hero_label.visible = true
+	_hero_label.text = hero.status_text()
+	hero.changed.connect(func() -> void: _hero_label.text = hero.status_text())
+	hero.level_up.connect(_show_level_up)
+
+
+## Eigene Zeile statt show_hint: ein Meilenstein bringt oft Meldung und Aufstieg im selben Augenblick.
+func _show_level_up(level: int) -> void:
+	Sounds.ui("level_up")
+	_level_label.text = "Stufe %d erreicht! Neuer Klassenpunkt (Taste K)" % level
+	_level_label.modulate.a = 1.0
+	_level_label.visible = true
+	if _level_fade != null:
+		_level_fade.kill()
+	_level_fade = create_tween()
+	_level_fade.tween_property(_level_label, "modulate:a", 0.0, 1.0).set_delay(5.0)
+	_level_fade.tween_callback(_level_label.hide)
 
 
 ## Gebäude, die gerade gebaut werden dürfen (Zeitalter und Forschung), in der Reihenfolge von buildings.json.

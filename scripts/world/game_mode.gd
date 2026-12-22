@@ -12,6 +12,10 @@ const RULES: Array = [
 	["train_time", GameData.UNITS_PATH, ["*", "train_time"]],
 	["research_points", GameData.MILESTONES_PATH, ["*", "points"]],
 	["research_points", GameData.ITEMS_PATH, ["*", "research_value"]],
+	["research_points", GameData.CLASSES_PATH, ["experience", "block"]],  # "milestone" nicht: dessen Punkte sind schon verrechnet
+	["research_points", GameData.CLASSES_PATH, ["experience", "building"]],
+	["research_points", GameData.CLASSES_PATH, ["experience", "enemy"]],
+	["research_points", GameData.CLASSES_PATH, ["experience", "enemy_building"]],
 	["regrow_time", GameData.WORLD_PATH, ["trees", "regrow_seconds"]],
 	["regrow_time", GameData.WORLD_PATH, ["trees", "grow_seconds"]],
 	["first_attack", GameData.AI_PATH, ["attack", "first_after"]],

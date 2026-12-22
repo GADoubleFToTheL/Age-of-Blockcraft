@@ -1,14 +1,17 @@
 class_name MainMenu
 extends Control
-## Startbildschirm: drei Speicherplätze (weiterspielen oder neues Spiel mit Wahl des Spielmodus) und Beenden.
+## Startbildschirm: drei Speicherplätze (weiterspielen oder neues Spiel mit Wahl von Spielmodus und Klasse) und Beenden.
 ## Die Wahl geht über GameSession an die Welt.
 
 const WORLD_SCENE: String = "res://scenes/world.tscn"
+const CARD_SIZE := Vector2i(190, 190)  ## Bild einer Klasse; fünf nebeneinander passen in das kleinste Fenster (1152 breit)
+const WARNING_COLOR := Color("#ffb060")
 
 var _modes: Dictionary
+var _classes: Dictionary
 var _block_names: Array
 var _slots_box: VBoxContainer  ## Seite 1: die Speicherplätze
-var _mode_box: VBoxContainer  ## Seite 2: Spielmodus wählen
+var _mode_box: VBoxContainer  ## Seite 2 und 3: Spielmodus, dann Klasse wählen
 var _status: Label
 
 
@@ -18,6 +21,7 @@ func _ready() -> void:
 	theme = load(Hud.THEME_PATH) as Theme
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_modes = GameData.load_json(GameData.MODES_PATH)
+	_classes = GameData.load_json(GameData.CLASSES_PATH).get("classes", {})
 	_block_names = WorldAccess.block_names(GameData.load_json(GameData.BLOCKS_PATH))
 	var background := ColorRect.new()
 	background.color = Color("#2f3b2a")
@@ -48,14 +52,16 @@ func _ready() -> void:
 	_show_slots()
 
 
-## Zeile eines Speicherplatzes, z. B. „Platz 1 – Normal · 42 min · 17.12.2026 14:03“.
+## Zeile eines Speicherplatzes, z. B. „Platz 1 – Normal · Magier, Stufe 3 · 42 min · 17.12.2026 14:03“.
 ## problem: warum er nicht geladen werden kann (SaveGame.problem), leer = er kann.
-static func slot_text(slot: int, header: Dictionary, modes: Dictionary, problem: String) -> String:
+static func slot_text(slot: int, header: Dictionary, modes: Dictionary, problem: String, classes: Dictionary = {}) -> String:
 	if problem == SaveGame.NO_SAVE:
 		return "Platz %d – leer" % slot
 	if not problem.is_empty():
 		return "Platz %d – nicht ladbar: %s" % [slot, problem]
-	return "Platz %d – %s · %s · %s" % [slot, String(modes[header["mode"]].get("name", header["mode"])),
+	var hero: Dictionary = classes.get(header.get("class", ""), {})
+	return "Platz %d – %s%s · %s · %s" % [slot, String(modes[header["mode"]].get("name", header["mode"])),
+		"" if hero.is_empty() else " · %s, Stufe %d" % [String(hero.get("name", "?")), int(header.get("level", 1))],
 		SaveGame.play_time_text(float(header.get("play_time", 0.0))), String(header.get("saved_at", ""))]
 
 
@@ -69,31 +75,34 @@ func _show_slots() -> void:
 		row.add_theme_constant_override("separation", 8)
 		_slots_box.add_child(row)
 		var label := Label.new()
-		label.text = slot_text(slot, header, _modes, problem)
+		label.text = slot_text(slot, header, _modes, problem, _classes)
 		label.custom_minimum_size.x = 420
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(label)
 		if problem.is_empty():
-			_add_button(row, "Weiterspielen", _start.bind(slot, String(header["mode"]), true))
+			var class_id: String = String(header.get("class", ""))
+			_add_button(row, "Weiterspielen", _start.bind(slot, String(header["mode"]), true, class_id) if _classes.has(class_id) \
+				else _show_classes.bind(slot, String(header["mode"]), true))  # Stand von früher: die Klasse nachträglich wählen
 		_add_button(row, "Neues Spiel", _show_modes.bind(slot, SaveGame.exists(slot)))
 	_add_button(_slots_box, "Beenden", func() -> void: get_tree().quit())
 
 
 func _show_modes(slot: int, occupied: bool) -> void:
 	_clear(_slots_box)
+	_clear(_mode_box)
 	var title := Label.new()
 	title.text = "Neues Spiel auf Platz %d – wähle einen Spielmodus" % slot
 	_mode_box.add_child(title)
 	if occupied:
 		var warning := Label.new()
 		warning.text = "Achtung: Der vorhandene Spielstand auf diesem Platz wird überschrieben."
-		warning.add_theme_color_override("font_color", Color("#ffb060"))
+		warning.add_theme_color_override("font_color", WARNING_COLOR)
 		_mode_box.add_child(warning)
 	for mode_id: String in _modes:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		_mode_box.add_child(row)
-		_add_button(row, String(_modes[mode_id].get("name", mode_id)), _start.bind(slot, mode_id, false)).custom_minimum_size.x = 230
+		_add_button(row, String(_modes[mode_id].get("name", mode_id)), _show_classes.bind(slot, mode_id, false)).custom_minimum_size.x = 230
 		var text := Label.new()
 		text.text = String(_modes[mode_id].get("description", ""))
 		text.custom_minimum_size.x = 520
@@ -102,9 +111,70 @@ func _show_modes(slot: int, occupied: bool) -> void:
 	_add_button(_mode_box, "Zurück", _show_slots)
 
 
-func _start(slot: int, mode_id: String, load_save: bool) -> void:
+## Klasse wählen: bei einem neuen Spiel nach dem Modus, sonst einmalig beim Weiterspielen eines Stands ohne Klasse.
+func _show_classes(slot: int, mode_id: String, load_save: bool) -> void:
+	_clear(_slots_box)
+	_clear(_mode_box)
+	var title := Label.new()
+	title.text = ("Dieser Spielstand hat noch keine Klasse. " if load_save else "") + "Wähle deine Klasse – sie bleibt für die ganze Partie."
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_mode_box.add_child(title)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	_mode_box.add_child(row)
+	for class_id: String in _classes:
+		var card := VBoxContainer.new()
+		row.add_child(card)
+		card.add_child(_figure_view(_classes[class_id]))
+		_add_button(card, String(_classes[class_id].get("name", class_id)), _start.bind(slot, mode_id, load_save, class_id))
+		_add_text(card, String(_classes[class_id].get("description", "")))
+		if bool(_classes[class_id].get("combat", false)) and not bool(_modes[mode_id].get("enemy", true)):
+			_add_text(card, "Ohne Gegner bringt diese Klasse wenig.").add_theme_color_override("font_color", WARNING_COLOR)
+	_add_button(_mode_box, "Zurück", _show_slots if load_save else _show_modes.bind(slot, SaveGame.exists(slot)))
+
+
+## Die Figur einer Klasse auf einer eigenen kleinen Bühne, von vorn und in Bewegung.
+func _figure_view(entry: Dictionary) -> SubViewportContainer:
+	var stage := SubViewport.new()
+	stage.size = CARD_SIZE
+	stage.own_world_3d = true
+	stage.transparent_bg = true
+	stage.msaa_3d = Viewport.MSAA_4X
+	var figure: Figure = Figure.create(String(entry.get("model", "")), Player.BODY_HEIGHT, Color.html(String(entry.get("tint", "#ffffff"))))
+	if figure != null:
+		figure.rotation_degrees.y = 20.0
+		stage.add_child(figure)
+		figure.play("idle")
+	var camera := Camera3D.new()
+	camera.fov = 40.0
+	camera.position = Vector3(0.0, 1.1, -3.1)
+	camera.rotation_degrees = Vector3(-3.0, 180.0, 0.0)  # die Figur schaut nach -Z
+	camera.environment = Environment.new()
+	camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	camera.environment.ambient_light_color = Color.WHITE
+	camera.environment.ambient_light_energy = 0.5
+	stage.add_child(camera)
+	var light := DirectionalLight3D.new()
+	light.rotation_degrees = Vector3(-35.0, 150.0, 0.0)
+	stage.add_child(light)
+	var view := SubViewportContainer.new()
+	view.add_child(stage)
+	return view
+
+
+func _add_text(card: Control, content: String) -> Label:
+	var text := Label.new()
+	text.text = content
+	text.custom_minimum_size.x = CARD_SIZE.x
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	card.add_child(text)
+	return text
+
+
+func _start(slot: int, mode_id: String, load_save: bool, class_id: String) -> void:
 	GameSession.slot = slot
 	GameSession.mode_id = mode_id
+	GameSession.class_id = class_id
 	GameSession.load_save = load_save
 	_clear(_slots_box)
 	_clear(_mode_box)

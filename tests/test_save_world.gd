@@ -16,6 +16,7 @@ func after() -> void:
 	SaveGame.dir = "user://saves"
 	GameSession.slot = 0
 	GameSession.load_save = false
+	GameSession.class_id = ""
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -94,6 +95,52 @@ func test_world_comes_back_as_it_was() -> void:
 	(enemy.main_building as Building).take_damage(99999.0)
 	assert_bool(loaded._enemy_main_destroyed).is_true()
 	assert_str(loaded._reported).is_equal("won")
+
+
+## Klasse: Leben und Aussehen gelten vom Start an, Bauen, Meilensteine und besiegte Gegner geben Erfahrung, alles steht im Spielstand.
+func test_class_earns_experience_and_comes_back() -> void:
+	GameSession.load_save = false
+	GameSession.class_id = "warrior"
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	var player: Player = world._player
+	var hero: Hero = player.hero
+	assert_float(player.max_health).is_equal(130.0)
+	assert_float(player.health).is_equal(130.0)
+	var enemy: Village = world._village.enemies[0]
+	_place(world, enemy, "storehouse", Vector3i(160, 20, 0), true)
+	assert_float(hero.xp).is_equal(0.0)  # was der Gegner baut, zählt nicht
+	var given: Dictionary = hero._config["experience"]
+	var store: Dictionary = world._buildings_data["storehouse"]
+	_place(world, world._village, "storehouse", Vector3i(10, 20, 10), true)
+	var expected: float = store["build_time"] * given["building"] + GameData.load_json(GameData.MILESTONES_PATH)["first_storehouse"]["points"] * given["milestone"]
+	assert_float(hero.xp).is_equal_approx(expected, 0.01)
+	(enemy.units[0] as Villager).take_damage(9999.0)
+	expected += world._units_data["gatherer"]["health"] * given["enemy"]
+	assert_float(hero.xp).is_equal_approx(expected, 0.01)
+	(world._village.units[0] as Villager).take_damage(9999.0)  # eigene Verluste zählen nicht
+	assert_float(hero.xp).is_equal_approx(expected, 0.01)
+	hero.gain("block", 5000.0)
+	hero.research("rock", world._village, player.inventory)
+	assert_float(player.max_health).is_equal(169.0)  # (100 + 30) × 1,3
+	assert_float(player.health).is_equal(169.0)
+	assert_float(player.stat("armor", 0.0)).is_equal(1.0)
+	assert_bool(await world.save_game()).is_true()
+	assert_str(SaveGame.read_header(1)["class"]).is_equal("warrior")
+	assert_int(SaveGame.read_header(1)["level"]).is_equal(hero.age)
+	var before_state: Dictionary = player.save_state()
+	world.free()
+
+	GameSession.load_save = true
+	var loaded: Node = auto_free(WORLD.instantiate())
+	add_child(loaded)
+	assert_dict(loaded._player.save_state()).is_equal(before_state)
+	assert_float(loaded._player.max_health).is_equal(169.0)
+	enemy = loaded._village.enemies[0]
+	var before_xp: float = loaded._player.hero.xp
+	enemy.buildings[0].take_damage(99999.0)  # auch geladene Gegner zählen
+	assert_float(loaded._player.hero.xp).is_equal_approx(before_xp + store["health"] * given["enemy_building"], 0.01)
+	GameSession.class_id = ""
 
 
 func test_lost_game_is_not_reported_again() -> void:

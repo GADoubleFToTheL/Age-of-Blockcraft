@@ -102,6 +102,7 @@ func _ready() -> void:
 	_units_root = Node3D.new()
 	_units_root.name = "Units"
 	add_child(_units_root)
+	_player.hero = Hero.new(GameData.load_game(GameData.CLASSES_PATH), GameSession.class_id, items)
 	_player.setup(_terrain, library, blocks, items, GameData.load_game(GameData.PLAYER_PATH),
 		_village, _buildings_data, buildings_root,
 		_world_access, settings.get("map_camera", {}), float(view_distance - 32),
@@ -119,6 +120,7 @@ func _ready() -> void:
 		_ai.setup(_world_access, buildings_root, _player.global_position)
 		_ai.building_placed.connect(_on_building_placed)
 		_add_anchor(_ai.center)
+	_village.research.milestone.connect(func(_title: String, points: int) -> void: _player.hero.gain("milestone", points))
 	if not saved.is_empty():
 		_restore(saved)  # vor den Verbindungen unten: das Wiederaufbauen soll kein Spielende melden
 	_autosave_seconds = float(settings.get("autosave_minutes", 5.0)) * 60.0
@@ -171,12 +173,14 @@ func _process(delta: float) -> void:
 		if _autosave_left <= 0.0:
 			_autosave_left = _autosave_seconds
 			save_game()
+	var oven_speed: float = _player.stat("recipe_speed", 1.0)
 	for village: Village in _villages:
 		village.research.add_points(village.research_per_second() * delta)
 		if village.main_building != null:  # die Gegend ums Hauptlager erkunden, ein paar Spalten pro Bild
 			village.planner.scan(_world_access, Vector3i(village.main_building.get_aabb().get_center().floor()))
 		for building: Node3D in village.buildings:
-			if (building as Building).tick_recipe(delta, village, _player.inventory if village == _village else null):
+			if (building as Building).tick_recipe(delta * (oven_speed if village == _village else 1.0), village,
+					_player.inventory if village == _village else null):
 				Sounds.at(String((building as Building).data.get("sound", "")), building.global_position)
 			var trained: String = (building as Building).tick_training(delta, _units_data)
 			if not trained.is_empty():
@@ -188,6 +192,7 @@ func _process(delta: float) -> void:
 
 ## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".
 func _on_building_placed(building: Building) -> void:
+	_watch_enemy(building.village, building.destroyed, "enemy_building", building.max_health)
 	if building.is_finished():
 		_on_building_finished(building)
 	else:
@@ -198,10 +203,17 @@ func _on_building_finished(building: Building) -> void:
 	var village: Village = building.village
 	if village == _village:
 		Sounds.ui("building_done")
+		_player.hero.gain("building", building.build_time())
 	village.research.notice("building", building.building_id)
 	if village.main_building == null and building.is_dropoff():
 		_set_main(village, building)
 	_spawn_units(building)
+
+
+## Erfahrung für die Klasse, wenn etwas vom Gegner fällt – egal, ob durch die Figur oder ihre Soldaten.
+func _watch_enemy(village: Village, fallen: Signal, kind: String, health: float) -> void:
+	if village != _village:
+		fallen.connect(_player.hero.gain.bind(kind, health))
 
 
 func _set_main(village: Village, building: Building) -> void:
@@ -265,6 +277,7 @@ func _add_unit(village: Village, unit_id: String, job: String, at: Vector3) -> V
 	villager.unit_id = unit_id
 	villager.setup(_units_data.get(unit_id, {}), job, _world_access, village)
 	village.units.append(villager)
+	_watch_enemy(village, villager.died, "enemy", villager.max_health)
 	return villager
 
 
@@ -305,7 +318,8 @@ func save_game() -> bool:
 	_saving = true
 	var terrain: Dictionary = await _world_access.save_terrain()
 	var now: Dictionary = Time.get_datetime_dict_from_system()
-	var header: Dictionary = {"mode": GameSession.mode_id, "play_time": _play_time, "block_names": _block_names,
+	var header: Dictionary = {"mode": GameSession.mode_id, "class": _player.hero.class_id, "level": _player.hero.age,
+		"play_time": _play_time, "block_names": _block_names,
 		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
 	var state: Dictionary = {"terrain": terrain, "play_time": _play_time, "player": _player.save_state(),
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(),
@@ -362,6 +376,7 @@ func _restore_village(village: Village, state: Dictionary) -> void:
 		$Buildings.add_child(building)
 		building.setup(id, _buildings_data[id], buildings[i]["origin"], true, village)
 		building.load_state(buildings[i])
+		_watch_enemy(village, building.destroyed, "enemy_building", building.max_health)
 		# Einheiten, die es in units.json nicht mehr gibt, fliegen aus der Warteschlange
 		building.train_queue.assign(building.train_queue.filter(func(unit_id: String) -> bool: return _units_data.has(unit_id)))
 		village.buildings.append(building)

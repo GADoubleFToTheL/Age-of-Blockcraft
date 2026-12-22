@@ -66,7 +66,7 @@ func test_map_camera_values() -> void:
 func test_input_actions_exist() -> void:
 	# Jede Eingabe läuft über eine Input-Action (CLAUDE.md); fehlt eine, reagiert die Taste stumm nicht.
 	for action: String in ["map_view", "map_rotate_left", "map_rotate_right", "map_zoom_in", "map_zoom_out",
-			"map_select", "map_command", "follow", "research", "interact", "magic", "attack_target", "release_units"]:
+			"map_select", "map_command", "follow", "research", "interact", "magic", "attack_target", "release_units", "class_tree"]:
 		assert_bool(InputMap.has_action(action)).override_failure_message("Input-Action '%s' fehlt" % action).is_true()
 
 
@@ -211,6 +211,46 @@ func test_research_data_references() -> void:
 	for building_id: String in buildings:
 		var tech_id: String = String(buildings[building_id].get("requires_tech", ""))
 		assert_bool(tech_id.is_empty() or techs.has(tech_id)).override_failure_message("Gebäude '%s' braucht unbekannte Forschung '%s'" % [building_id, tech_id]).is_true()
+
+
+## Klassen der Figur: Modell, Gegenstände, bekannte Werte; Verbesserungen dürfen nur Zahlen ändern, die ihre Fähigkeit hat.
+func test_classes_reference_known_things() -> void:
+	var config: Dictionary = GameData.load_json(GameData.CLASSES_PATH)
+	for i: int in range(1, config["levels"].size()):
+		assert_float(config["levels"][i]).override_failure_message("Stufen müssen steigen").is_greater(config["levels"][i - 1])
+	for item_id: String in config["respec_cost"]:
+		assert_bool(_items.has(item_id)).override_failure_message("Umlernen kostet unbekanntes '%s'" % item_id).is_true()
+	assert_bool(config["classes"].is_empty()).is_false()
+	for class_id: String in config["classes"]:
+		var entry: Dictionary = config["classes"][class_id]
+		var tree: Dictionary = entry["tree"]
+		assert_bool(ResourceLoader.exists(Figure.MODEL_DIR + String(entry["model"]) + ".glb")).override_failure_message("'%s': Modell fehlt" % class_id).is_true()
+		for item_id: String in entry.get("start_items", {}):
+			assert_bool(_items.has(item_id)).override_failure_message("'%s' startet mit unbekanntem '%s'" % [class_id, item_id]).is_true()
+		var hero := Hero.new(config, class_id, _items)
+		var slots: Array = []
+		var effects: Array = entry["effects"].duplicate()
+		for id: String in tree:
+			effects.append_array(tree[id].get("effects", []))
+			for required: String in tree[id].get("requires", []):
+				assert_bool(tree.has(required) and tree[required]["level"] < tree[id]["level"]).override_failure_message(
+					"'%s' braucht '%s' aus einer früheren Stufe (sonst wird der Baum zu breit)" % [id, required]).is_true()
+			assert_str(hero.description(id)).override_failure_message("'%s': in der Beschreibung fehlt eine Zahl" % id).not_contains("{").is_not_empty()
+			var ability: Dictionary = tree[id].get("ability", {})
+			assert_bool(ability.is_empty() != tree[id].get("effects", []).is_empty()).override_failure_message("'%s': Fähigkeit oder Verbesserung" % id).is_true()
+			if not ability.is_empty():
+				slots.append(int(ability["slot"]))
+				assert_float(ability["energy"]).is_between(1.0, config["energy"])
+				assert_float(ability["cooldown"]).is_greater(0.0)
+				effects.append_array(ability.get("own", []) + ability.get("foes", []))
+		slots.sort()
+		assert_array(slots).override_failure_message("'%s': je Taste genau eine Fähigkeit" % class_id).is_equal([1, 2, 3])
+		for effect: Dictionary in effects + config["per_level"]:
+			var parts: PackedStringArray = String(effect["stat"]).split(".")
+			var known: bool = tree.get(parts[0], {}).get("ability", {}).get(parts[1]) is float if parts.size() == 2 \
+				else effect["stat"] in Research.STATS + Hero.HERO_STATS
+			assert_bool(known).override_failure_message("'%s': unbekannter Wert '%s'" % [class_id, effect["stat"]]).is_true()
+			assert_bool(effect["op"] in ["add", "mul"]).is_true()
 
 
 func test_milestones_reference_known_things() -> void:

@@ -34,6 +34,7 @@
 	"enchant": {"files": ["enchant"], "volume": -4},
 	"research_done": {"files": ["research_done"], "volume": -5},
 	"milestone": {"files": ["milestone"], "volume": -6},
+	"level_up": {"files": ["level_up"], "volume": -5},
 	"new_age": {"files": ["new_age"], "volume": -2},
 	"won": {"files": ["won"], "volume": -3, "stops_music": true},
 	"lost": {"files": ["lost"], "volume": -3, "stops_music": true}

@@ -41,8 +41,10 @@ var inventory: Inventory
 var _items: Dictionary
 var _enchantments: Dictionary
 var village: Village
+var hero := Hero.new()  ## Klasse der Figur; die Welt setzt sie vor setup(), ohne sie ändert sich nichts
 var health: float = 1.0
 var max_health: float = 1.0
+var _base_health: float = 1.0  ## Leben, Erholung und Pause davor aus player.json, noch ohne Klasse
 var _regen: float = 0.0  ## Leben pro Sekunde
 var _regen_delay: float = 0.0  ## Sekunden ohne Treffer, bevor die Erholung beginnt
 var untargetable: bool = false  ## kurz nach dem Tod: Gegner lassen von der Figur ab (Combat.is_alive), Treffer zählen nicht
@@ -72,13 +74,13 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_items = items
 	_enchantments = enchantments
 	village = own_village
-	max_health = float(player_data.get("health", 100.0))
-	health = max_health
+	_base_health = float(player_data.get("health", 100.0))
 	_regen = float(player_data.get("health_regen", 1.0))
 	_regen_delay = float(player_data.get("health_regen_delay", 8.0))
 	_protection = float(player_data.get("respawn_protection", 8.0))
 	_spawn_point = global_position
-	_figure = Figure.create(String(player_data.get("model", "")), BODY_HEIGHT, Color.WHITE)
+	_figure = Figure.create(String(hero.info("model", player_data.get("model", ""))), BODY_HEIGHT,
+		Color.html(String(hero.info("tint", "#ffffff"))))
 	if _figure != null:
 		_body.mesh = null  # der Knoten bleibt: er schaltet die Figur in der Ich-Sicht aus
 		_figure.position.y = -_body.position.y
@@ -101,6 +103,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_build_mode.setup(village, buildings, items, inventory, buildings_root, world)
 	_build_mode.hint.connect(_hud.show_hint)
 	_hud.show_village(village)
+	_hud.show_hero(hero)
 	_hud.pause_menu.chosen.connect(func(action: String) -> void:
 		_set_window(null)
 		if action != "resume":
@@ -112,12 +115,23 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 		_hud.show_interact_hint("" if building == null else "E: %s benutzen" % String(building.data.get("name", "?"))))
 	inventory.changed.connect(_update_held)
 	_update_held()
+	hero.changed.connect(_update_max_health)
+	_update_max_health()
+	health = max_health
 	_hud.set_health(health, max_health)
 
 
-## Für den Spielstand: Ort, Blick, Leben, Ansicht und Inventar.
+## Höchstes Leben nach der Klasse. Ein Zuwachs kommt gleich zum Leben dazu; sinkt es (Umlernen), wird nur gekappt.
+func _update_max_health() -> void:
+	var before: float = max_health
+	max_health = stat("max_health", _base_health)
+	health = minf(health + maxf(0.0, max_health - before), max_health)
+	_hud.set_health(health, max_health)
+
+
+## Für den Spielstand: Ort, Blick, Leben, Klasse, Ansicht und Inventar.
 func save_state() -> Dictionary:
-	return {"position": global_position, "yaw": rotation.y, "pitch": _head.rotation.x, "health": health,
+	return {"position": global_position, "yaw": rotation.y, "pitch": _head.rotation.x, "health": health, "hero": hero.save_state(),
 		"third_person": _spring_arm.spring_length > 0.0, "inventory": inventory.save_state()}
 
 
@@ -126,10 +140,11 @@ func load_state(state: Dictionary) -> void:
 	global_position = state.get("position", global_position)
 	rotation.y = float(state.get("yaw", 0.0))
 	_head.rotation.x = float(state.get("pitch", 0.0))
-	health = clampf(float(state.get("health", max_health)), 1.0, max_health)
-	_hud.set_health(health, max_health)
 	_ground_loaded = false
+	hero.load_state(state.get("hero", {}))
 	inventory.load_state(state.get("inventory", {}))
+	health = clampf(float(state.get("health", max_health)), 1.0, max_health)  # erst jetzt steht das höchste Leben fest
+	_hud.set_health(health, max_health)
 	_set_third_person(bool(state.get("third_person", false)))
 
 
@@ -168,10 +183,10 @@ static func regenerated(current: float, maximum: float, since_hit: float, delay:
 	return current if since_hit < delay else minf(maximum, current + rate * delta)
 
 
-## Wert der Figur (z. B. "mining_speed"): Grundwert mit Forschung des Dorfes und getragener Ausrüstung verrechnet.
+## Wert der Figur (z. B. "mining_speed"): Grundwert, dann Forschung des Dorfes, getragene Ausrüstung und zuletzt die Klasse.
 ## with_held = false: ohne das Stück in der Hand (siehe Equipment.worn_effects).
 func stat(stat_name: String, base: float, with_held: bool = true) -> float:
-	return Equipment.player_stat(stat_name, base, village, inventory, _items, _enchantments, with_held)
+	return hero.stat(stat_name, Equipment.player_stat(stat_name, base, village, inventory, _items, _enchantments, with_held))
 
 
 func is_building() -> bool:
@@ -214,6 +229,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if inventory != null and event.is_action_pressed("magic"):
 		_set_window(_hud.magic_tree, "magic")  # in beiden Ansichten
+		get_viewport().set_input_as_handled()
+		return
+	if inventory != null and not hero.class_id.is_empty() and event.is_action_pressed("class_tree"):
+		_set_window(_hud.class_tree, "class_tree")  # in beiden Ansichten
 		get_viewport().set_input_as_handled()
 		return
 	if _map_view.active:
@@ -262,13 +281,13 @@ func _physics_process(delta: float) -> void:
 	if _protected_left <= 0.0:
 		untargetable = false
 	if health < max_health:
-		health = regenerated(health, max_health, _since_hit, _regen_delay, _regen, delta)
+		health = regenerated(health, max_health, _since_hit, stat("health_regen_delay", _regen_delay), stat("health_regen", _regen), delta)
 		_hud.set_health(health, max_health)
 
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	elif Input.is_action_pressed("jump") and not _map_view.active:
-		velocity.y = jump_velocity
+		velocity.y = stat("jump", jump_velocity)
 
 	var input: Vector2 = Vector2.ZERO
 	if not _map_view.active:  # in der Kartenansicht verschieben W A S D die Kamera, die Figur bleibt stehen
