@@ -39,6 +39,8 @@ const CROWD_RADIUS: float = 6.0  ## so weit um sich weicht ein Angreifer stehend
 const SAME_SPOT: float = 0.45  ## näher beieinander stehen zwei Einheiten "auf demselben Fleck"
 const ROOM_SECONDS: float = 0.5  ## so oft prüft ein Stehender, ob er Platz machen muss
 const ROOM_TRY_SECONDS: float = 2.0  ## so lange versucht er, das freie Feld zu erreichen
+const DIG_MAX_FALL: int = 20  ## Notfall-Graben: so tief schaut er in ein Loch hinunter
+const DIG_UNDER_BUILDING: float = 20.0  ## ... so viele Felder Umweg sind besser, als unter ein Gebäude zu graben
 
 var unit_id: String = ""  ## id aus units.json (setzt, wer die Einheit erzeugt)
 var job: String = ""
@@ -98,7 +100,9 @@ var _after_attack: State = State.IDLE  ## was er nach dem Kampf wieder tut
 var _attack_left: float = 0.0  ## Sekunden bis zum nächsten Schlag
 var _scan_left: float = 0.0
 var _spot: Variant = null  ## freies Feld (Vector3), auf das er gerade ausweicht
-var _detour: Vector2 = Vector2.ZERO  ## Richtung, in der er gerade an einem Gebäude entlanggeht (Notfall-Graben)
+var _dig_from: Variant = null  ## Notfall-Graben: Feld (Vector3i), für das er sich zuletzt entschieden hat; null = neu entscheiden
+var _dig_to: Vector3i  ## ... und das Nachbarfeld, in das er sich von dort vorarbeitet
+var _dig_seen: Dictionary = {}  ## ... Feld -> wie oft er schon dort war oder hinwollte
 var _spot_time: float = 0.0
 var _room_left: float = 0.0
 var _ordered: bool = false  ## hat einen Befehl des Spielers: entscheidet nicht selbst
@@ -548,7 +552,7 @@ func _find_work() -> void:
 			_start_return()  # keine Arbeit: wenigstens das Getragene abliefern
 			return
 		_state = State.WAIT
-		_wait_left = WAIT_SECONDS
+		_wait_left = WAIT_SECONDS * randf_range(0.75, 1.25)  # gestreut: sonst suchen alle Wartenden im selben Bild (ruckelt)
 		return
 	_target = target
 	_start_walk(State.WALK)
@@ -782,6 +786,11 @@ func _plan_path() -> void:
 		blocked.merge(standing_columns(village.all_units(), self, _foe, global_position, CROWD_RADIUS))
 	_path = Pathfinder.find_path(start, target[0], target[1], _world.is_solid, blocked)
 	_path_complete = Pathfinder.is_arrived(start if _path.is_empty() else _path[-1], target[0], target[1])
+	if _path_complete or _path_goal.distance_to(_goal) > REPLAN_GOAL_MOVED:
+		_dig_seen.clear()  # nicht mehr graben oder ein neues Ziel: von vorn entscheiden
+		_dig_from = null
+	elif not _path.is_empty() and _dig_seen.has(_path[-1]):
+		_path.clear()  # von dort kam er beim Graben schon einmal nicht weiter: nicht zurück, sondern weitergraben
 	_path_goal = _goal
 	_path_planned = true
 	_replan_left = REPLAN_SECONDS
@@ -921,11 +930,17 @@ func _walk(delta: float) -> void:
 			return
 	# Ohne Wegpunkt (Weg zu Ende oder keiner gefunden) geradeaus; graben nur, wenn kein Weg bis ans Ziel führt.
 	if waypoint == null:
-		if not _path_complete:
-			var turn: Vector2 = around_building(global_position, direction, Building.blocked_columns(village.all_buildings()), _detour)
-			_detour = Vector2.ZERO if turn == direction else turn
-			direction = turn
-		if _handle_obstacle(direction, not _path_complete):
+		var may_dig: bool = not _path_complete
+		if may_dig:
+			# Neu entscheiden nur in einem neuen Feld und am Boden: im Sprung oder nach jedem Block finge er sonst überall an.
+			var feet := Vector3i((global_position + Vector3(0.0, 0.1, 0.0)).floor())
+			if _dig_from == null or (feet != _dig_from and is_on_floor()):
+				_dig_from = feet
+				_dig_to = dig_cell(feet, _path_target()[0], _world.is_solid, Building.blocked_columns(village.all_buildings()), _dig_seen)
+			may_dig = feet == _dig_from  # schon über dem nächsten Feld: erst landen
+			# zur Feldmitte: am Rand stieße er beim Springen an die Blöcke daneben
+			direction = Vector2(_dig_to.x + 0.5 - global_position.x, _dig_to.z + 0.5 - global_position.z).normalized()
+		if _handle_obstacle(direction, may_dig):
 			return
 	var speed: float = _stat("unit_speed", _speed)
 	velocity.x = direction.x * speed
@@ -934,6 +949,7 @@ func _walk(delta: float) -> void:
 
 
 func _give_up() -> void:
+	_dig_from = null  # beim Graben neu entscheiden, sonst liefe er wieder gegen dasselbe Hindernis
 	if _state == State.MOVE:
 		_state = State.IDLE  # kommt nicht hin: bleibt stehen, wo er ist
 	elif _state == State.FOLLOW or _state == State.BUILD or _state == State.ATTACK or _state == State.FLEE:
@@ -953,19 +969,31 @@ func _give_up() -> void:
 		_wait_left = WAIT_SECONDS
 
 
-## Richtung fürs Notfall-Graben: nie in ein Gebäude hinein (im Fundament käme er unter dem Haus nicht mehr hoch).
-## Steht eines direkt vor ihm, gleitet er an der Wand entlang: zuerst weiter wie im letzten Bild (last, sonst pendelt er),
-## dann in die Richtung, die dem Ziel näher kommt, sonst die anderen. blocked: Building.blocked_columns.
-static func around_building(from: Vector3, direction: Vector2, blocked: Dictionary, last: Vector2 = Vector2.ZERO) -> Vector2:
-	var along_x := Vector2(1.0 if direction.x >= 0.0 else -1.0, 0.0)
-	var along_z := Vector2(0.0, 1.0 if direction.y >= 0.0 else -1.0)
-	var near: Vector2 = along_x if absf(direction.x) >= absf(direction.y) else along_z
-	var other: Vector2 = along_z if near == along_x else along_x
-	for turn: Vector2 in [direction, last, near, other, -other, -near]:
-		var ahead: Vector3 = from + Vector3(turn.x, 0.0, turn.y) * 0.7
-		if turn != Vector2.ZERO and not blocked.has(Vector2i(floori(ahead.x), floori(ahead.z))):
-			return turn
-	return direction
+## Notfall-Graben: das Nachbarfeld, das ihn dem Ziel am nächsten bringt, gemessen wie in der Wegsuche. Wo Stein ist, zählt die
+## Stufe darauf, über einem Loch der Boden darunter. Nur gerade: über Eck passt er zwischen zwei Blöcken nicht durch.
+## seen (Feld -> wie oft er schon dort war oder hinwollte, wird hier weitergezählt) zählt wie ein Umweg, so läuft er nicht
+## endlos im Kreis. Unter Gebäude (blocked: Building.blocked_columns) nur im Notfall: im Fundament käme er nicht hoch.
+static func dig_cell(from: Vector3i, goal: AABB, is_solid: Callable, blocked: Dictionary, seen: Dictionary) -> Vector3i:
+	var best: Vector3i = from
+	var best_distance: float = INF
+	for direction: Vector3i in QUARRY_DIRECTIONS:
+		var cell: Vector3i = from + direction
+		if is_solid.call(cell):
+			cell += Vector3i.UP
+		else:
+			for i: int in DIG_MAX_FALL:
+				if is_solid.call(cell + Vector3i.DOWN):
+					break
+				cell += Vector3i.DOWN
+		var distance: float = Pathfinder.goal_distance(cell, goal) + int(seen.get(cell, 0))
+		if blocked.has(Vector2i(cell.x, cell.z)):
+			distance += DIG_UNDER_BUILDING
+		if distance < best_distance:
+			best_distance = distance
+			best = cell
+	for cell: Vector3i in [from, best]:
+		seen[cell] = int(seen.get(cell, 0)) + 1
+	return best
 
 
 ## Prüft den Block vor ihm; gibt true zurück, wenn er stattdessen abbaut (dann nicht weiterlaufen).

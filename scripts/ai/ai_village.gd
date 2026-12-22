@@ -12,6 +12,7 @@ signal building_placed(building: Building)
 
 const SITE_SEARCH_RADIUS: int = 12  ## so weit um den Wunschort wird nach ebenem Boden fürs Start-Lager gesucht
 const SITE_STEP: int = 5  ## Raster der Bauplätze ums Hauptlager
+const RAID_PAUSES: float = 3.0  ## so viele Pausen ("pause" bei "attack") dauert ein Angriff höchstens
 
 var village: Village
 var center: Vector3  ## Mitte des Dorfes (Bauplatz des Start-Lagers)
@@ -33,7 +34,7 @@ var _build_radius: int
 var _started: bool = false
 var _think_left: float = 0.0
 var _time: float = 0.0  ## Sekunden seit dem Start des Dorfes
-var _next_attack: float
+var _next_attack: float  ## frühestens dann der nächste Angriff; während eines Angriffs: dann endet er spätestens
 var _attack_size: int
 var _raid: Array[Villager] = []  ## Soldaten, die gerade angreifen
 var _raiding: bool = false
@@ -371,7 +372,7 @@ func _command_soldiers(more_coming: bool) -> void:
 		if target != null and (soldier.foe() == null or (near != null and near != soldier.foe() \
 				and Combat.distance_to_box(soldier.global_position, Combat.box_of(soldier.foe())) > soldier.sight())):
 			soldier.order_attack(target)
-	if foes.is_empty():  # nichts mehr anzugreifen: zurück ins Dorf
+	if foes.is_empty() or _time > _next_attack:  # nichts mehr anzugreifen oder Zeit um: zurück ins Dorf
 		for soldier: Villager in _raid:
 			soldier.order_move(center)
 		_raid.clear()
@@ -395,5 +396,7 @@ func _command_soldiers(more_coming: bool) -> void:
 		return
 	_raid = home.slice(0, size)
 	_raiding = true
+	# Spätestes Ende: Kommt einer unterwegs nicht weiter, darf das nicht alle weiteren Angriffe aufhalten.
+	_next_attack = _time + RAID_PAUSES * float(_attack.get("pause", 240.0))
 	for soldier: Villager in _raid:
 		soldier.order_attack(first)

@@ -59,7 +59,8 @@ static func _height_distance(cell: Vector3i, goal: AABB) -> float:
 	return absf(cell.y - clampf(cell.y, goal.position.y, goal.end.y))
 
 
-static func _distance(cell: Vector3i, goal: AABB) -> float:
+## Wie weit das Feld vom Ziel weg ist: waagrecht plus Höhenunterschied.
+static func goal_distance(cell: Vector3i, goal: AABB) -> float:
 	return _flat_distance(cell, goal) + _height_distance(cell, goal)
 
 
@@ -100,7 +101,7 @@ func _search(start: Vector3i, goal: AABB, arrive: float, max_nodes: int) -> Arra
 	var open_keys := PackedFloat32Array([0.0])
 	var open_cells: Array[Vector3i] = [from]
 	var best: Vector3i = from
-	var best_distance: float = _distance(from, goal) - 0.5  # ein Teilweg muss wirklich näher heranführen
+	var best_distance: float = goal_distance(from, goal) - 0.5  # ein Teilweg muss wirklich näher heranführen
 	while not open_cells.is_empty() and done.size() < max_nodes:
 		var cell: Vector3i = open_cells.pop_back()
 		open_keys.remove_at(open_keys.size() - 1)
@@ -110,7 +111,7 @@ func _search(start: Vector3i, goal: AABB, arrive: float, max_nodes: int) -> Arra
 		if is_arrived(cell, goal, arrive):
 			best = cell
 			break
-		var distance: float = _distance(cell, goal)
+		var distance: float = goal_distance(cell, goal)
 		if distance < best_distance:
 			best_distance = distance
 			best = cell
@@ -145,7 +146,7 @@ func _search(start: Vector3i, goal: AABB, arrive: float, max_nodes: int) -> Arra
 				continue
 			cost[next] = new_cost
 			came_from[next] = cell
-			var key: float = -(new_cost + _distance(next, goal) * HEURISTIC_WEIGHT)
+			var key: float = -(new_cost + goal_distance(next, goal) * HEURISTIC_WEIGHT)
 			var at: int = open_keys.bsearch(key)
 			open_keys.insert(at, key)
 			open_cells.insert(at, next)

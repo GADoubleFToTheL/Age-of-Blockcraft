@@ -251,6 +251,30 @@ func test_brain_attacks_after_the_grace_period_and_grows() -> void:
 	village.enemies.clear()
 
 
+func test_brain_ends_a_raid_that_never_arrives() -> void:
+	var ai: AiVillage = _brain([], {"first_after": 100.0, "size": 1, "growth": 1, "pause": 50.0, "defend_radius": 30.0})
+	var player_village := Village.new(10)
+	ai.village.enemies = [player_village]
+	var target: Building = _building(player_village, "hut", Vector3i(200, 0, 0))
+	var soldiers: Array[Villager] = []
+	for i: int in 3:
+		soldiers.append(_soldier(ai.village, Vector3(5 + i, 0, 5)))
+	ai._time = 100.0
+	ai.think()
+	assert_object(soldiers[0].foe()).is_same(target)  # zieht los, kommt aber nie an und stirbt nicht
+	ai._time = 250.0
+	ai.think()
+	assert_object(soldiers[0].foe()).is_same(target)
+	assert_bool(soldiers[1].is_attacking()).is_false()  # der Angriff läuft noch
+	ai._time = 251.0
+	ai.think()  # nach drei Pausen ist Schluss: zurück ins Dorf
+	assert_bool(soldiers[0].is_attacking()).is_false()
+	ai._time = 301.0
+	ai.think()  # und nach der Pause der nächste, wie sonst auch mit einem mehr
+	assert_int(soldiers.filter(func(s: Villager) -> bool: return s.foe() == target).size()).is_equal(2)
+	ai.village.enemies.clear()
+
+
 func test_brain_keeps_a_guard_at_home() -> void:
 	var ai: AiVillage = _brain([], {"first_after": 100.0, "size": 3, "guard": 2, "defend_radius": 30.0})
 	var player_village := Village.new(10)

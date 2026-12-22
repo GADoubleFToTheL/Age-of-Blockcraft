@@ -2,6 +2,17 @@ extends GdUnitTestSuite
 ## Dorfbewohner: Entscheidung an Hindernissen und Baumsuche.
 
 
+## Kleine Mine: unter y = 0 ist alles Stein, außer was in dug steht.
+class Mine extends WorldAccess:
+	var dug: Dictionary = {}
+
+	func _init(terrain: VoxelTerrain) -> void:
+		super(terrain, null, {}, null)
+
+	func is_solid(pos: Vector3i) -> bool:
+		return pos.y < 0 and not dug.has(pos)
+
+
 func test_step_action() -> void:
 	# Eingaben: vorne Fuß, vorne Kopf, vorne darüber, über dem eigenen Kopf
 	assert_int(Villager.step_action(false, false, false, false)).is_equal(Villager.Step.NONE)  # frei
@@ -12,47 +23,129 @@ func test_step_action() -> void:
 	assert_int(Villager.step_action(true, false, false, true)).is_equal(Villager.Step.MINE_CEILING)  # kein Platz zum Springen
 
 
-func test_emergency_digging_goes_around_buildings() -> void:
-	var from := Vector3(0.5, 0.0, 0.5)
-	var east := Vector2(1, 0)
+func test_emergency_digging_takes_the_cell_nearest_to_the_goal() -> void:
+	var mine := Mine.new(auto_free(VoxelTerrain.new()))
+	var goal := AABB(Vector3(9.5, 0, 0.5), Vector3.ZERO)
 	var house: Dictionary = {Vector2i(1, 0): Vector2i(0, 2)}  # Gebäude direkt östlich
-	assert_vector(Villager.around_building(from, east, {})).is_equal(east)  # nichts im Weg: geradeaus
-	assert_vector(Villager.around_building(from, east, house)).is_equal(Vector2(0, 1))  # sonst an der Wand entlang
-	assert_vector(Villager.around_building(from, east, house, Vector2(0, -1))).is_equal(Vector2(0, -1))  # weiter wie zuletzt
-	house[Vector2i(0, 1)] = Vector2i(0, 2)
-	assert_vector(Villager.around_building(from, east, house)).is_equal(Vector2(0, -1))  # dort auch zu: andere Seite
-	house[Vector2i(0, -1)] = Vector2i(0, 2)
-	assert_vector(Villager.around_building(from, east, house)).is_equal(Vector2(-1, 0))  # sonst zurück
-	house[Vector2i(-1, 0)] = Vector2i(0, 2)
-	assert_vector(Villager.around_building(from, east, house)).is_equal(east)  # rundum zu: wie bisher
+	var top := Vector3i.ZERO
+	assert_that(Villager.dig_cell(top, goal, mine.is_solid, {}, {})).is_equal(Vector3i(1, 0, 0))  # nichts im Weg: geradeaus
+	assert_that(Villager.dig_cell(top, goal, mine.is_solid, house, {})).is_equal(Vector3i(0, 0, 1))  # sonst an der Wand entlang
+	assert_that(Villager.dig_cell(top, goal, mine.is_solid, house, {Vector3i(0, 0, 1): 1})).is_equal(Vector3i(0, 0, -1))  # dort war er schon
+	var deep := Vector3i(0, -5, 0)
+	assert_that(Villager.dig_cell(deep, goal, mine.is_solid, {}, {})).is_equal(Vector3i(1, -4, 0))  # im Stein: eine Stufe hinauf
+	for y: int in range(-9, -4):
+		mine.dug[Vector3i(1, y, 0)] = true
+	assert_that(Villager.dig_cell(deep, goal, mine.is_solid, {}, {})).is_equal(Vector3i(0, -4, 1))  # nicht ins Loch hinunter
+	var seen: Dictionary = {}
+	Villager.dig_cell(deep, goal, mine.is_solid, {}, seen)
+	assert_dict(seen).is_equal({deep: 1, Vector3i(0, -4, 1): 1})
 
 
-## Läuft in kleinen Schritten wie im Spiel; true, wenn er am Ziel ankommt (statt an der Wand zu pendeln).
-func _gets_around(from: Vector3, goal: Vector3, blocked: Dictionary) -> bool:
-	var last := Vector2.ZERO
-	for i: int in 400:
-		var to_goal := Vector2(goal.x - from.x, goal.z - from.z)
-		if to_goal.length() < 0.5:
-			return true
-		var turn: Vector2 = Villager.around_building(from, to_goal.normalized(), blocked, last)
-		last = Vector2.ZERO if turn == to_goal.normalized() else turn
-		from += Vector3(turn.x, 0.0, turn.y) * 0.07
-	return false
+## Gräbt wie im Spiel Feld für Feld. Ergebnis: nach so vielen Feldern ist er am Ziel; -1 = er kommt nicht an.
+func _dig_route(mine: Mine, from: Vector3i, goal: AABB, blocked: Dictionary) -> int:
+	var seen: Dictionary = {}
+	for steps: int in 60:
+		if Pathfinder.is_arrived(from, goal, 1.0):
+			return steps
+		var to: Vector3i = Villager.dig_cell(from, goal, mine.is_solid, blocked, seen)
+		for cell: Vector3i in [to, to + Vector3i.UP] + ([from + Vector3i.UP * 2] if to.y > from.y else []):
+			mine.dug[cell] = true
+		from = to
+	return -1
 
 
-func test_emergency_digging_does_not_swing_at_a_wall() -> void:
+func test_emergency_digging_always_gets_out() -> void:
+	var mine := Mine.new(auto_free(VoxelTerrain.new()))
 	var house := Building.new()
 	house.origin = Vector3i.ZERO
 	house.size = Vector3i(3, 2, 3)
 	var blocked: Dictionary = Building.blocked_columns([house])
-	assert_bool(_gets_around(Vector3(-0.4, 0, 0.69), Vector3(5, 0, 4), blocked)).is_true()  # Ziel schräg hinter dem Haus
-	assert_bool(_gets_around(Vector3(-0.5, 0, 1.5), Vector3(5, 0, 1.5), blocked)).is_true()  # Ziel genau dahinter
-	assert_bool(_gets_around(Vector3(1.5, 0, 5), Vector3(1.4, 0, -3), blocked)).is_true()
-	# ein Ziel im Haus wird schon beim Befehl vor die nächste Wand gelegt
+	for way: Array in [[Vector3i(-1, 0, 0), Vector3(5.5, 0, 4.5)],  # Ziel schräg hinter dem Haus
+			[Vector3i(-1, 0, 1), Vector3(5.5, 0, 1.5)],  # Ziel genau dahinter
+			[Vector3i(1, 0, 5), Vector3(1.5, 0, -2.5)]]:
+		assert_int(_dig_route(mine, way[0], AABB(way[1], Vector3.ZERO), blocked)).is_between(1, 14)
+	# Das Haus selbst ist das Ziel, und er ist tief darunter: Er muss zur Seite hinaus und rundherum nach oben.
+	for size: Vector3i in [Vector3i(3, 2, 3), Vector3i(5, 2, 3), Vector3i(5, 2, 5)]:
+		house.size = size
+		mine.dug.clear()
+		assert_int(_dig_route(mine, Vector3i(1, -9, 1), house.get_aabb(), Building.blocked_columns([house]))).is_between(8, 20)
+	# Gasse zwischen zwei Häusern, der Boden links und rechts von ihm ist schon weg: Er muss erst ein Stück hinunter und weiter.
+	var street: Dictionary = {}
+	for x: int in range(-4, 5):
+		street[Vector2i(x, 0)] = Vector2i(0, 2)
+		street[Vector2i(x, -2)] = Vector2i(0, 2)
+		for y: int in range(-5, -2):
+			if x != 0 or y > -5:
+				mine.dug[Vector3i(x, y, -1)] = true
+	assert_int(_dig_route(mine, Vector3i(0, -4, -1), AABB(Vector3.ZERO, Vector3(3, 2, 3)), street)).is_between(4, 40)
+	house.free()
+
+
+func test_goal_inside_a_building_moves_to_its_wall() -> void:
+	var house := Building.new()
+	house.size = Vector3i(3, 2, 3)
 	assert_vector(Building.beside(Vector3(0.4, 1, 1.5), [house])).is_equal(Vector3(-0.5, 1, 1.5))
 	assert_vector(Building.beside(Vector3(1.5, 1, 2.8), [house])).is_equal(Vector3(1.5, 1, 3.5))
 	assert_vector(Building.beside(Vector3(5, 1, 5), [house])).is_equal(Vector3(5, 1, 5))
 	house.free()
+
+
+## Sammler ohne Weg zum Ziel in dieser Mine.
+func _digger(mine: Mine, at: Vector3, goal: Vector3) -> Villager:
+	var villager: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	add_child(villager)
+	villager.setup(GameData.load_json(GameData.UNITS_PATH)["gatherer"], "wood", mine, Village.new(5))
+	villager.global_position = at
+	villager._start_walk(Villager.State.MOVE)
+	villager._goal = goal
+	return villager
+
+
+func test_emergency_digging_does_not_return_to_a_dead_end() -> void:
+	var mine := Mine.new(auto_free(VoxelTerrain.new()))
+	var villager: Villager = _digger(mine, Vector3(0.5, 0, 0.5), Vector3(6.5, -9, 0.5))  # das Ziel liegt tief im Stein
+	villager._plan_path()
+	assert_bool(villager._path_complete).is_false()
+	var nearest: Vector3i = villager._path[-1]
+	villager._dig_seen[nearest] = 1  # dort war er schon und kam nicht weiter
+	villager._plan_path()
+	assert_array(villager._path).is_empty()
+	villager._dig_from = Vector3i.ZERO
+	villager._plan_path()
+	assert_that(villager._dig_from).is_equal(Vector3i.ZERO)  # gleiches Ziel: die angefangene Stufe fertig graben
+	villager._goal = Vector3(-6.5, -9, 0.5)
+	villager._plan_path()
+	assert_that(villager._dig_from).is_null()  # neuer Befehl: sofort neu entscheiden
+	villager._dig_seen[nearest] = 1
+	villager._goal = Vector3(6.5, 0, 0.5)  # dieses Ziel ist frei: normal laufen, alles vergessen
+	villager._plan_path()
+	assert_bool(villager._path_complete).is_true()
+	assert_array(villager._path).is_not_empty()
+	assert_dict(villager._dig_seen).is_empty()
+
+
+func test_emergency_digging_goes_straight_and_through_the_middle() -> void:
+	var mine := Mine.new(auto_free(VoxelTerrain.new()))
+	for cell: Vector3i in [Vector3i(0, -5, 0), Vector3i(0, -4, 0), Vector3i(0, -3, 0), Vector3i(-1, -4, -1), Vector3i(-1, -3, -1)]:
+		mine.dug[cell] = true  # enger Schacht, nur über Eck liegt eine freie Stufe: da passt er nicht durch
+	var villager: Villager = _digger(mine, Vector3(0.3, -5.0, 0.3), Vector3(-13.0, 0.0, -13.2))
+	villager._path_planned = true
+	villager._path_complete = false  # kein Weg: graben
+	villager._replan_left = 10.0
+	villager._walk(0.1)
+	assert_int(villager._state).is_equal(Villager.State.MINE)  # gräbt geradeaus, statt über Eck auf der Stelle zu springen
+	assert_that(villager._mine_cell).is_equal(Vector3i(0, -4, -1))
+	mine.dug[Vector3i(0, -4, -1)] = true
+	mine.dug[Vector3i(0, -3, -1)] = true
+	villager._state = Villager.State.MOVE
+	villager.global_position = Vector3(0.04, -5.0, 0.3)  # am Rand stieße er beim Springen an die Decke des Nachbarfelds
+	villager._walk(0.1)
+	assert_int(villager._state).is_equal(Villager.State.MOVE)
+	assert_float(villager.velocity.x).is_greater(0.0)  # erst zur Mitte ...
+	assert_float(villager.velocity.z).is_less(0.0)  # ... und dabei auf die Stufe
+	villager.global_position = Vector3(0.5, -3.9, -0.4)  # im Sprung schon über der Stufe: erst landen, nicht gleich weitergraben
+	villager._walk(0.1)
+	assert_int(villager._state).is_equal(Villager.State.MOVE)
 
 
 func _trees_near_origin(g: WorldGenerator) -> Array[Dictionary]:
