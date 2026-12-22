@@ -26,13 +26,13 @@ Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
 - `data/ages.json` – Zeitalter und Aufstiegskosten
 - `data/techs.json` – Forschungen (Kosten, Voraussetzungen, Effekte)
 - `data/units.json`, `data/buildings.json` (Aussehen: `"model"` nennt ein Modell aus `assets/units/` bzw. `assets/buildings/`;
-  Fernkampf: `"ranged"`, Waffe in der Hand: `"weapon"` aus `assets/weapons/`)
+  Fernkampf: `"ranged"`, Waffe in der Hand: `"weapon"` aus `assets/weapons/`, Größe des Mündungsfeuers: `"flash"` bei `"ranged"`)
 - `data/enchantments.json` – Verzauberungen (für welche Gegenstände, Stufen, Effekte, Kosten)
 - `data/settings.json` – Grafik-Einstellungen (Sichtweite, Einheitenlimit, Effekte), Abstand des automatischen Speicherns,
   Vorgaben für Lautstärke und Musik
 - `data/sounds.json` – Töne (Dateien aus `assets/sounds/`, Lautstärke, Tonhöhe, Hörweite, Mindestabstand)
 - `data/items.json` – Gegenstände (Name, Stapelgröße, Farbe, Bild, welcher Block gesetzt wird, Rucksack-Felder;
-  bei Werkzeug und Waffen: Art, Stufe, Haltbarkeit, Wirkung; bei Schusswaffen `"ranged"`: Munition, Schaden, Pause,
+  bei Werkzeug und Waffen: Art, Stufe, Haltbarkeit, Wirkung, Modell in der Hand aus `assets/weapons/`; bei Schusswaffen `"ranged"`: Munition, Schaden, Pause,
   Dauerfeuer, Reichweite, Explosion)
 - `data/recipes.json` – Rezepte zum Herstellen (Muster im Raster, Ergebnis, nötiges Gebäude, nötige Forschung)
 - `data/player.json` – Grundwerte der Figur (Felder in Schnellleiste/Inventar, Abbau-Tempo, Reichweite, Modell)

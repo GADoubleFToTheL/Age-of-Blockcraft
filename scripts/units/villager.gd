@@ -132,7 +132,7 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	var tint: Color = Color.WHITE if village == null else village.tint
 	_figure = Figure.create(String(unit_data.get("model", "")), BODY_HEIGHT, tint)
 	if _figure != null:
-		_figure.hold(String(unit_data.get("weapon", "")))
+		_figure.hold(String(unit_data.get("weapon", "")), Color.WHITE, not _ranged.is_empty())
 		($Body as MeshInstance3D).visible = false
 		add_child(_figure)
 		return
@@ -488,6 +488,8 @@ func _physics_process(delta: float) -> void:
 							_foe.call("take_damage", _stat("damage", _damage), self)
 						else:
 							Arrow.shoot(get_parent(), eye, _foe, _stat("damage", _damage), _ranged, self, _world)
+							if _figure != null:
+								_figure.flash(float(_ranged.get("flash", 0.0)))
 		State.WALK, State.RETURN, State.MOVE:
 			_walk(delta)
 		State.MINE:

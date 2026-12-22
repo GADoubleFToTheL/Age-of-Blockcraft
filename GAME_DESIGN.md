@@ -196,6 +196,7 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
   Gebäuden und Bäumen bleibt stehen. Gesprengte Blöcke geben nichts her.
 - **Einheiten:** Pistolenschütze, MG-Schütze und Raketenschütze aus der Kaserne. Sie kosten Eisen und Schießpulver,
   brauchen danach aber keine Munition (wie der Bogenschütze). Auch das Gegner-Volk steigt so weit auf.
+- **Mündungsfeuer:** kurzer Lichtblitz an der Waffe bei jedem Schuss, bei der Figur und bei allen Schützen (`"flash"` = Größe in Blöcken).
 - **Daten:** Waffe der Figur = Block `"ranged"` bei `"equipment"` in `items.json`, Einheit = `"ranged"` in `units.json`,
   Explosion = `"explosion": {radius, edge_damage, crater}`. Eine weitere Schusswaffe braucht nur Daten.
 
@@ -256,6 +257,7 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 11. Herstellen im Raster, Werkzeug-Stufen, Haltbarkeit, Schlag-Aufladung (siehe 6a) – umgesetzt
 12. Pulverzeit und Schusswaffen: Pistole, Maschinengewehr, Raketenwerfer (siehe 6c) – umgesetzt
 13. Töne, Musik und Lautstärke-Regler (siehe 6d) – umgesetzt
+14. Modelle für Werkzeug und Schwerter in der Hand, Mündungsfeuer – umgesetzt
 
 **Merkliste Optik-Etappe:**
 - Nur freie Lizenzen (z. B. Kenney, CC0), keine Namen, Grafiken oder Sounds aus bekannten Spielen.
@@ -270,4 +272,6 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 - Gegenstände: Bilder als `"icon"` in `data/items.json`. Fenster: ein gemeinsames Aussehen in `assets/ui/theme.tres`.
 - Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"` in `data/settings.json`.
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).
-- Offen (Vorschläge): Werkzeug und Schwerter als Modell in der Hand (Schusswaffen haben eins), Bilder für Rüstung/Beutel/Mana, eigene Schrift.
+- Werkzeug und Waffen in der Hand: Modelle in `assets/weapons/`, Zuordnung als `"model"` bei `"equipment"` in `data/items.json`.
+  Ein Modell je Art (Spitzhacke, Axt, Schaufel, Schwert); Klinge oder Kopf bekommt die `"color"` des Gegenstands.
+- Offen (Vorschläge): Bilder für Rüstung/Beutel/Mana, eigene Schrift.

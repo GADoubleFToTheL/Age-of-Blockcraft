@@ -167,7 +167,10 @@ func test_ammo_text() -> void:
 func test_figure_carries_the_weapon() -> void:
 	var figure: Figure = auto_free(Figure.create("character-k", 1.8, Color.WHITE))
 	assert_bool(figure.is_armed()).is_false()
-	figure.hold("pistol")
+	figure.hold("pickaxe", Color.RED)
+	assert_object(figure._weapon).is_not_null()
+	assert_bool(figure.is_armed()).is_false()  # Werkzeug und Schwert werden geschwungen, nicht angelegt
+	figure.hold("pistol", Color.WHITE, true)
 	assert_bool(figure.is_armed()).is_true()
 	figure.hold("")
 	assert_bool(figure.is_armed()).is_false()

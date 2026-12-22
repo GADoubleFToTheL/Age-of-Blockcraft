@@ -9,8 +9,10 @@ const HAND := Vector3(-0.2, -1.2, 0.0)  ## Hand am rechten Arm des Modells (dess
 const WEAPON_SCALE: float = 2.2  ## die Waffenmodelle sind klein gebaut
 
 var _animations: AnimationPlayer
-var _weapon: Node3D  ## Waffe in der rechten Hand, null = leer
-var _weapon_model: String = ""
+var _weapon: Node3D  ## Waffe oder Werkzeug in der rechten Hand, null = leer
+var _weapon_key: String = ""
+var _muzzle: Vector3  ## Mündung der Schusswaffe in ihren Maßen
+var _aims: bool = false  ## die Hand hält eine Schusswaffe
 
 
 ## Modell laden, auf "height" Blöcke Höhe bringen und einfärben.
@@ -40,24 +42,35 @@ static func animation_for(moving: bool, working: bool, attacking: bool, armed: b
 	return "holding-right" if armed else "idle"  # die Schusswaffe bleibt im Anschlag
 
 
-## Schusswaffe in die rechte Hand geben (Modell aus assets/weapons/); "" = Hand leer.
-func hold(model: String) -> void:
-	if model == _weapon_model:
+## Waffe oder Werkzeug in die rechte Hand geben (Modell aus assets/weapons/, color für Klinge oder Kopf); "" = Hand leer.
+## gun: Schusswaffe – sie bleibt im Anschlag, alles andere wird geschwungen.
+func hold(model: String, color: Color = Color.WHITE, gun: bool = false) -> void:
+	var key: String = model + color.to_html()
+	if key == _weapon_key:
 		return
-	_weapon_model = model
+	_weapon_key = key
 	if _weapon != null:
 		_weapon.queue_free()
-	_weapon = Models.weapon(model)
+	_weapon = Models.weapon(model, color)
+	_aims = gun and _weapon != null
 	var arm: Node3D = find_child("arm-right", true, false) as Node3D
 	if _weapon == null or arm == null:
 		return
 	arm.add_child(_weapon)
+	if _aims:
+		_muzzle = Models.muzzle_of(_weapon)
 	# Der Lauf (-Z) zeigt in Richtung des Arms (-Y), die Oberseite nach vorn – bei gehobenem Arm also nach oben.
 	_weapon.transform = Transform3D(Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP) * WEAPON_SCALE, HAND)
 
 
 func is_armed() -> bool:
-	return _weapon != null
+	return _aims
+
+
+## Mündungsfeuer an der Schusswaffe in der Hand; size aus "flash".
+func flash(size: float) -> void:
+	if _aims:
+		MuzzleFlash.fire(_weapon, _muzzle, size)
 
 
 ## Bewegung zeigen. Eine zu Ende gelaufene Bewegung beginnt beim nächsten Aufruf von vorn.

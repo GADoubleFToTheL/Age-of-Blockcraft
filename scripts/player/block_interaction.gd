@@ -217,6 +217,7 @@ func _shoot(gun: Dictionary) -> void:
 			or not Combat.has_sight(world, muzzle, aim.move_toward(muzzle, 0.1)):
 		muzzle = _head.global_position
 	Arrow.fire(_player.get_parent(), muzzle, aim, _stat("damage", float(gun.get("damage", 1.0))), gun, _player, world, _village)
+	_player.flash(float(gun.get("flash", 0.0)))
 	_charge = 0.0
 	_show_charge(float(gun.get("cooldown", 0.5)))
 	if not ammo.is_empty():

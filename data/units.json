@@ -100,7 +100,8 @@
 		"mining_speed": 0.3,
 		"reach": 5.0,
 		"color": "#9aa3ad",
-		"model": "character-p"
+		"model": "character-p",
+		"weapon": "sword"
 	},
 	"archer": {
 		"name": "Bogenschütze",
@@ -148,7 +149,8 @@
 			"projectile_speed": 60.0,
 			"hit_radius": 0.8,
 			"color": "#ffd76a",
-			"sound": "pistol"
+			"sound": "pistol",
+			"flash": 0.4
 		},
 		"sight": 18.0,
 		"speed": 4.0,
@@ -177,7 +179,8 @@
 			"projectile_speed": 60.0,
 			"hit_radius": 0.8,
 			"color": "#ffd76a",
-			"sound": "machine_gun"
+			"sound": "machine_gun",
+			"flash": 0.45
 		},
 		"sight": 18.0,
 		"speed": 4.0,
@@ -211,7 +214,8 @@
 				"edge_damage": 0.25,
 				"crater": 1.5
 			},
-			"sound": "rocket"
+			"sound": "rocket",
+			"flash": 0.7
 		},
 		"sight": 20.0,
 		"speed": 4.0,

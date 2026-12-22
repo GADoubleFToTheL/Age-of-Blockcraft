@@ -37,6 +37,9 @@ Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
 - `assets/weapons/` – aus „Blaster Kit“ 2.1 (https://opengameart.org/content/blaster-kit). Die Farben (`colormap.png`)
   wurden von Kunststoff-Bunt auf Stahl und Holz geändert. Die Bilder `pistol`, `machine_gun`, `rocket_launcher`, `bullets`,
   `rocket` und `gunpowder` in `assets/items/` sind die umgefärbten Vorschaubilder; `sulfur.png` ist die umgefärbte Kohle aus dem „Voxel Pack“.
+  `pickaxe`, `axe` und `shovel` sind aus dem „Survival Kit“ (https://opengameart.org/content/survival-kit), `sword` aus
+  „Mini Characters“ (https://opengameart.org/content/mini-characters): gedreht, vergrößert, das Schwert schmaler, Stiel und Kopf getrennt gefärbt.
+- `assets/effects/` – Mündungsfeuer aus dem „Particle Pack“ (https://opengameart.org/content/particle-pack-80-sprites), verkleinert.
 - `assets/buildings/survival/` – aus „Survival Kit“ (https://opengameart.org/content/survival-kit), unverändert.
 - `assets/buildings/castle/` – aus „Castle Kit“ (https://opengameart.org/content/castle-kit), unverändert.
 - `assets/buildings/town/` – aus „Fantasy Town Kit“ 2.0 (https://opengameart.org/content/fantasy-town-kit), unverändert.

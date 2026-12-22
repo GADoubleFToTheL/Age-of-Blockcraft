@@ -1,0 +1,94 @@
+extends GdUnitTestSuite
+## Werkzeug und Waffen in der Hand: Modelle, Farbe von Klinge und Kopf, Mündungsfeuer.
+
+
+func _items() -> Dictionary:
+	return GameData.load_json(GameData.ITEMS_PATH)
+
+
+## Farbe eines Materials im Modell; null, wenn es keins mit diesem Namen hat.
+func _color_of(model: Node3D, material_name: String) -> Variant:
+	for mesh: MeshInstance3D in ([model] if model is MeshInstance3D else []) + model.find_children("*", "MeshInstance3D", true, false):
+		for surface: int in mesh.mesh.get_surface_count():
+			var material := mesh.get_active_material(surface) as BaseMaterial3D
+			if material.resource_name == material_name:
+				return material.albedo_color
+	return null
+
+
+func test_every_tool_and_weapon_has_a_model() -> void:
+	var items: Dictionary = _items()
+	for id: String in items:
+		var equipment: Dictionary = items[id].get("equipment", {})
+		if String(equipment.get("slot", "")) in ["tool", "weapon"]:
+			var model: Node3D = Models.weapon(String(equipment.get("model", "")), Color.html(String(items[id]["color"])))
+			assert_object(model).override_failure_message("'%s' hat kein Modell" % id).is_not_null()
+			if not equipment.has("ranged"):
+				assert_that(_color_of(model, Models.HEAD)).override_failure_message("Kopf von '%s' hat die falsche Farbe" % id) \
+					.is_equal(Color.html(String(items[id]["color"])))
+			model.free()
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	for id: String in units:
+		if units[id].has("weapon"):
+			assert_bool(ResourceLoader.exists(Models.WEAPON_DIR + String(units[id]["weapon"]) + ".glb")).override_failure_message(
+				"Waffe von '%s' fehlt" % id).is_true()
+
+
+## Gefärbt wird nur der Kopf und nur dieses eine Stück.
+func test_color_changes_only_the_head_of_this_one() -> void:
+	var red: Node3D = auto_free(Models.weapon("axe", Color.RED))
+	var plain: Node3D = auto_free(Models.weapon("axe"))
+	assert_that(_color_of(red, Models.HEAD)).is_equal(Color.RED)
+	assert_that(_color_of(plain, Models.HEAD)).is_not_equal(Color.RED)
+	assert_that(_color_of(red, "handle")).is_equal(_color_of(plain, "handle"))
+
+
+func test_figure_swaps_the_model_when_only_the_color_changes() -> void:
+	var figure: Figure = auto_free(Figure.create("character-k", 1.8, Color.WHITE))
+	figure.hold("sword", Color.RED)
+	var first: Node3D = figure._weapon
+	figure.hold("sword", Color.RED)
+	assert_object(figure._weapon).is_same(first)
+	figure.hold("sword", Color.BLUE)
+	assert_that(_color_of(figure._weapon, Models.HEAD)).is_equal(Color.BLUE)
+
+
+func test_muzzle_is_the_front_end_of_the_barrel() -> void:
+	for gun: String in ["pistol", "machine_gun", "rocket_launcher"]:
+		var model: Node3D = auto_free(Models.weapon(gun))
+		var box: AABB = Models.bounds_of(model)
+		var muzzle: Vector3 = Models.muzzle_of(model)
+		assert_float(muzzle.z).is_equal_approx(box.position.z, 0.011)
+		assert_float(muzzle.y).is_greater(box.get_center().y)  # der Lauf liegt über dem Griff
+		assert_float(absf(muzzle.x)).is_less(0.02)
+
+
+## Kurz zu sehen, in Blöcken gemessen gleich groß, und danach ist nichts mehr davon da.
+func test_flash_shows_for_a_moment() -> void:
+	var gun: Node3D = auto_free(Node3D.new())
+	add_child(gun)
+	gun.scale = Vector3.ONE * 2.0
+	MuzzleFlash.fire(gun, Vector3.FORWARD, 0.0)  # keine Größe angegeben: Bogen
+	assert_int(gun.get_child_count()).is_equal(0)
+	MuzzleFlash.fire(gun, Vector3.FORWARD, 0.5)
+	assert_int(gun.get_child_count()).is_equal(1)
+	var flash: MuzzleFlash = gun.get_child(0)
+	assert_that(flash.position).is_equal(Vector3.FORWARD)
+	assert_float(flash.global_basis.get_scale().x).is_equal_approx(1.0, 0.001)
+	flash._process(10.0)
+	assert_bool(flash.is_queued_for_deletion()).is_false()  # auch bei einem Ruckler mindestens ein Bild lang
+	flash._process(10.0)
+	assert_bool(flash.is_queued_for_deletion()).is_true()
+	gun.visible = false
+	MuzzleFlash.fire(gun, Vector3.FORWARD, 0.5)
+	assert_int(gun.get_child_count()).is_equal(1)  # die Waffe ist gerade nicht zu sehen (z. B. Ich-Sicht von außen)
+
+
+func test_every_firearm_has_a_flash() -> void:
+	var items: Dictionary = _items()
+	for id: String in items:
+		if items[id].get("equipment", {}).has("ranged"):
+			assert_float(float(items[id]["equipment"]["ranged"].get("flash", 0.0))).is_greater(0.0)
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	for id: String in ["pistoleer", "machine_gunner", "rocketeer"]:
+		assert_float(float(units[id]["ranged"].get("flash", 0.0))).is_greater(0.0)
