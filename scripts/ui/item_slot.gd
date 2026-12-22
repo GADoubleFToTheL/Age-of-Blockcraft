@@ -23,12 +23,7 @@ var _highlighted: bool = false
 func _init() -> void:
 	custom_minimum_size = SLOT_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_style = StyleBoxFlat.new()
-	_style.bg_color = Color(0.12, 0.08, 0.05, 0.75)
-	_style.border_color = BORDER_NORMAL
-	_style.set_border_width_all(2)
-	_style.set_corner_radius_all(4)
-	_style.set_content_margin_all(4.0)
+	_style = make_style()
 	add_theme_stylebox_override("panel", _style)
 
 	_swatch = ColorRect.new()
@@ -64,6 +59,17 @@ func _init() -> void:
 	_wear_fill = StyleBoxFlat.new()
 	_wear.add_theme_stylebox_override("fill", _wear_fill)
 	add_child(_wear)
+
+
+## Aussehen eines Feldes; die Fähigkeiten daneben (AbilitySlot) sehen genauso aus.
+static func make_style() -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.12, 0.08, 0.05, 0.75)
+	style.border_color = BORDER_NORMAL
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(4)
+	style.set_content_margin_all(4.0)
+	return style
 
 
 func show_slot(slot: Dictionary, items: Dictionary, enchantments: Dictionary = {}) -> void:

@@ -46,6 +46,7 @@ var carried: Dictionary = {}  ## Gegenstand -> Anzahl
 var village: Village
 var health: float = 1.0
 var max_health: float = 1.0
+var buffs := Buffs.new()  ## Wirkungen auf Zeit, z. B. aus einer Fähigkeit der Figur
 
 var _data: Dictionary
 var _world: WorldAccess
@@ -187,7 +188,7 @@ func get_jobs() -> Dictionary:
 func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0) -> void:
 	if health <= 0.0:
 		return  # schon besiegt, wird in diesem Bild entfernt
-	health -= Combat.damage_after_armor(amount, float(_data.get("armor", 0.0)), strength)
+	health -= Combat.damage_after_armor(amount, _stat("armor", float(_data.get("armor", 0.0))), strength)
 	Combat.show_health(_health_bar, health / max_health)
 	Sounds.at("unit_died" if health <= 0.0 else "hurt", global_position)
 	if health <= 0.0:
@@ -197,6 +198,18 @@ func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0)
 		queue_free()
 	elif _flees():
 		_flee()
+
+
+func heal(amount: float) -> void:
+	if health > 0.0:
+		health = minf(health + amount, max_health)
+		Combat.show_health(_health_bar, health / max_health)
+
+
+## Farbiger Schein, solange eine Fähigkeit wirkt.
+func glow(color: Color, seconds: float) -> void:
+	if _figure != null:
+		_figure.glow(color, seconds)
 
 
 func set_selected(on: bool) -> void:
@@ -411,6 +424,7 @@ static func find_tree(generator: WorldGenerator, center: Vector3, radius: int, i
 
 
 func _physics_process(delta: float) -> void:
+	buffs.tick(delta)
 	if _world == null or not _world.has_collision(Vector3i(global_position.floor())):
 		velocity = Vector3.ZERO
 		return  # Gelände (oder seine Kollision) noch nicht geladen: stehen bleiben statt durchzufallen
@@ -482,7 +496,7 @@ func _physics_process(delta: float) -> void:
 						return Combat.distance_to_box(point + Vector3(0.0, BODY_HEIGHT / 2.0, 0.0), box) <= _attack_range - 0.1)
 					rotation.y = atan2(global_position.x - _goal.x, global_position.z - _goal.z)
 					if _attack_left <= 0.0:
-						_attack_left = _attack_cooldown
+						_attack_left = _stat("attack_cooldown", _attack_cooldown)
 						if _ranged.is_empty():
 							Sounds.at("strike", eye)
 							_foe.call("take_damage", _stat("damage", _damage), self)
@@ -1039,9 +1053,9 @@ func _carry_limit() -> int:
 	return int(_stat("carry_capacity", _capacity))
 
 
-## Grundwert aus units.json, mit der Forschung des Dorfes verrechnet.
+## Grundwert aus units.json, mit der Forschung des Dorfes und den Wirkungen auf Zeit verrechnet.
 func _stat(stat_name: String, base: float) -> float:
-	return base if village == null else village.stat(stat_name, base)
+	return buffs.apply(stat_name, base if village == null else village.stat(stat_name, base))
 
 
 func _after_mining() -> void:

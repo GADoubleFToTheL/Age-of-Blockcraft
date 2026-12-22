@@ -10,6 +10,9 @@
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health"]
 bg_color = Color(0.8, 0.15, 0.12, 1)
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_energy"]
+bg_color = Color(0.2, 0.45, 0.9, 1)
+
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
 
@@ -145,6 +148,16 @@ custom_minimum_size = Vector2(240, 12)
 size_flags_horizontal = 4
 mouse_filter = 2
 theme_override_styles/fill = SubResource("StyleBoxFlat_health")
+step = 0.0
+show_percentage = false
+
+[node name="EnergyBar" type="ProgressBar" parent="Bottom"]
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(240, 10)
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_override_styles/fill = SubResource("StyleBoxFlat_energy")
 step = 0.0
 show_percentage = false
 

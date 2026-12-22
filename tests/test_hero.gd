@@ -9,7 +9,7 @@ const CONFIG: Dictionary = {
 	"respec_cost": {"wood": 10, "stone": 5},
 	"classes": {"test": {"name": "Prüfer", "effects": [{"stat": "max_health", "op": "mul", "value": 1.5}], "tree": {
 		"bolt": {"name": "Blitz", "level": 1, "free": true, "description": "{damage} Schaden, Umkreis {radius}",
-			"ability": {"slot": 1.0, "kind": "shot", "energy": 20.0, "damage": 10.0, "radius": 1.5}},
+			"ability": {"slot": 1.0, "kind": "shot", "energy": 20.0, "cooldown": 2.5, "damage": 10.0, "radius": 1.5}},
 		"tough": {"name": "Zäh", "level": 1, "effects": [{"stat": "max_health", "op": "add", "value": 20.0}]},
 		"wide": {"name": "Weit", "level": 1, "effects": [{"stat": "bolt.radius", "op": "add", "value": 2.0}]},
 		"late": {"name": "Spät", "level": 3, "requires": ["bolt", "wide"], "effects": [{"stat": "bolt.damage", "op": "mul", "value": 2.0}]},
@@ -74,13 +74,13 @@ func test_learning_needs_level_point_and_requirement() -> void:
 
 func test_ability_numbers_follow_level_and_upgrades() -> void:
 	var hero: Hero = _hero()
-	assert_str(hero.description("bolt")).is_equal("10 Schaden, Umkreis 1,5")
+	assert_str(hero.description("bolt")).is_equal("10 Schaden, Umkreis 1,5 Wartezeit: 2,5 s.")
 	hero.gain("block", 30.0)  # Stufe 3: 20 % stärker, aber weder teurer noch weiter
 	assert_float(hero.ability("bolt")["damage"]).is_equal_approx(12.0, 0.001)
 	assert_float(hero.ability("bolt")["energy"]).is_equal(20.0)
 	hero.research("wide", _village, _inventory)
 	hero.research("late", _village, _inventory)
-	assert_str(hero.description("bolt")).is_equal("24 Schaden, Umkreis 3,5")
+	assert_str(hero.description("bolt")).is_equal("24 Schaden, Umkreis 3,5 Wartezeit: 2,5 s.")
 	assert_float(CONFIG["classes"]["test"]["tree"]["bolt"]["ability"]["damage"]).is_equal(10.0)  # die Daten bleiben, wie sie sind
 
 

@@ -41,6 +41,11 @@ func info(key: String, fallback: Variant = null) -> Variant:
 	return _class.get(key, fallback)
 
 
+## Grundwert für alle Klassen, z. B. "energy".
+func base(key: String) -> float:
+	return float(_config.get(key, 0.0))
+
+
 ## Stufe und freie Punkte ergeben sich aus der Erfahrung und werden deshalb nicht gespeichert.
 func save_state() -> Dictionary:
 	return {"xp": xp, "learned": researched.keys()}
@@ -109,6 +114,14 @@ func stat(stat_name: String, base: float) -> float:
 	return apply_effects(effects, stat_name, base)
 
 
+## Feld mit der Fähigkeit auf dieser Taste (1 bis 3), ob gelernt oder nicht; "" = keine.
+func ability_on(slot: int) -> String:
+	for id: String in _techs:
+		if int(_techs[id].get("ability", {}).get("slot", 0)) == slot:
+			return id
+	return ""
+
+
 ## Die Fähigkeit dieses Feldes mit allen Zahlen, wie sie gerade gelten: Verbesserungen und Stufe sind verrechnet.
 func ability(id: String) -> Dictionary:
 	var result: Dictionary = (_techs.get(id, {}).get("ability", {}) as Dictionary).duplicate()
@@ -118,12 +131,13 @@ func ability(id: String) -> Dictionary:
 	return result
 
 
-## Beschreibung eines Feldes; bei Fähigkeiten stehen für {damage}, {radius} … die Zahlen, die gerade gelten.
+## Beschreibung eines Feldes; bei Fähigkeiten stehen für {damage}, {radius} … die Zahlen, die gerade gelten, und dahinter die Wartezeit.
 func description(id: String) -> String:
 	var values: Dictionary = ability(id)
 	for key: String in values:
 		values[key] = ("%.1f" % values[key]).trim_suffix(".0").replace(".", ",") if values[key] is float else values[key]
-	return String(_techs.get(id, {}).get("description", "")).format(values)
+	var text: String = String(_techs.get(id, {}).get("description", "")).format(values)
+	return text if values.is_empty() else "%s Wartezeit: %s s." % [text, values["cooldown"]]
 
 
 ## Umlernen kostet "respec_cost" für jedes gelernte Feld, das einen Punkt gekostet hat.

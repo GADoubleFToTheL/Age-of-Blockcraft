@@ -27,6 +27,7 @@ var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 @onready var _hero_label: Label = $Hero
 @onready var _level_label: Label = $LevelUp
 @onready var _health_bar: ProgressBar = $Bottom/HealthBar
+@onready var _energy_bar: ProgressBar = $Bottom/EnergyBar  ## Energie für die Fähigkeiten; nur mit Klasse
 @onready var inventory_window: InventoryWindow = $InventoryWindow
 @onready var research_tree: ResearchTree = $ResearchTree
 @onready var magic_tree: ResearchTree = $MagicTree
@@ -38,6 +39,7 @@ var end_window: EndWindow  ## Spielende; baut sich selbst auf
 var pause_menu: PauseMenu  ## Esc-Menü; baut sich selbst auf
 var _ammo_label: Label  ## Munition der Schusswaffe in der Hand
 var stock_window: StockWindow  ## Dorf-Vorrat am Lager; baut sich selbst auf
+var _abilities: Abilities  ## der Figur; null = ohne Klasse
 var _level_fade: Tween  ## blendet die Meldung über den Aufstieg wieder aus
 @onready var _interact_hint: Label = $InteractHint
 
@@ -160,10 +162,21 @@ func show_village(village: Village) -> void:
 	_rebuild_build_bar()
 
 
-## Klasse der Figur: Zeile oben links, Fenster (Taste K) und die Meldung beim Aufstieg. Nach show_village aufrufen.
-func show_hero(hero: Hero) -> void:
+## Klasse der Figur: Zeile oben links, Fenster (Taste K), Meldung beim Aufstieg, Energie und die Fähigkeiten rechts neben
+## der Schnellleiste. Nach show_village aufrufen.
+func show_hero(player: Player) -> void:
+	var hero: Hero = player.hero
 	if hero.class_id.is_empty():
 		return
+	_abilities = player.abilities
+	_energy_bar.visible = true
+	var gap := Control.new()
+	gap.custom_minimum_size.x = 16.0
+	_hotbar.add_child(gap)
+	for i: int in Hero.KEYS.size():
+		var slot := AbilitySlot.new()
+		slot.setup(player, i + 1)
+		_hotbar.add_child(slot)
 	class_tree.setup(_village, _inventory, _items, hero)
 	_hero_label.visible = true
 	_hero_label.text = hero.status_text()
@@ -223,6 +236,9 @@ func _process(delta: float) -> void:
 	if _hint_time_left > 0.0:
 		_hint_time_left -= delta
 		_hint.visible = _hint_time_left > 0.0
+	if _abilities != null:
+		_energy_bar.max_value = _abilities.max_energy
+		_energy_bar.value = _abilities.energy
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var enemy: Building = null if _village == null or _village.enemies.is_empty() else _village.enemies[0].main_building
 	if enemy == null and _village != null and not _village.enemies.is_empty() and not _village.enemies[0].buildings.is_empty():

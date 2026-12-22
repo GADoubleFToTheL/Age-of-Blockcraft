@@ -14,6 +14,7 @@ var _weapon: Node3D  ## Waffe oder Werkzeug in der rechten Hand, null = leer
 var _weapon_key: String = ""
 var _muzzle: Vector3  ## Mündung der Schusswaffe in ihren Maßen
 var _aims: bool = false  ## die Hand hält eine Schusswaffe
+var _fade: Tween  ## lässt den Schein (glow) wieder verschwinden
 
 
 ## Modell laden, auf "height" Blöcke Höhe bringen und einfärben.
@@ -80,6 +81,26 @@ func is_armed() -> bool:
 func flash(size: float) -> void:
 	if _aims:
 		MuzzleFlash.fire(_weapon, _muzzle, size)
+
+
+## Farbiger Schein über der ganzen Gestalt, z. B. grün bei Heilung oder blau, solange sie friert.
+func glow(color: Color, seconds: float) -> void:
+	if _fade != null:
+		_fade.kill()
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(color, 0.55)
+	_cover(material)
+	_fade = create_tween()
+	_fade.tween_interval(maxf(0.0, seconds - 0.5))
+	_fade.tween_property(material, "albedo_color:a", 0.0, minf(seconds, 0.5))
+	_fade.tween_callback(_cover.bind(null))
+
+
+func _cover(material: Material) -> void:
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		mesh.material_overlay = material
 
 
 ## Bewegung zeigen. Eine zu Ende gelaufene Bewegung beginnt beim nächsten Aufruf von vorn.

@@ -23,6 +23,7 @@
 					"free": true,
 					"description": "Fliegt {range} Blöcke weit und macht {damage} Schaden im Umkreis von {radius} Blöcken.",
 					"ability": {
+						"icon": "fireball", "color": "#ff8a2b", "sound": "fire",
 						"slot": 1, "kind": "shot", "energy": 20, "cooldown": 1.5,
 						"damage": 8, "radius": 1.5, "edge_damage": 0.5, "crater": 0, "range": 20, "projectile_speed": 24
 					}
@@ -32,6 +33,7 @@
 					"level": 1,
 					"description": "Gegner im Umkreis von {radius} Blöcken laufen {seconds} Sekunden lang nicht einmal halb so schnell und schlagen halb so oft zu.",
 					"ability": {
+						"icon": "frost_ring", "color": "#8fdcff", "sound": "frost",
 						"slot": 2, "kind": "circle", "energy": 30, "cooldown": 12,
 						"radius": 5, "seconds": 4,
 						"foes": [
@@ -61,6 +63,7 @@
 					"level": 4,
 					"description": "Langsames, schweres Geschoss: {damage} Schaden im Umkreis von {radius} Blöcken.",
 					"ability": {
+						"icon": "fire_chunk", "color": "#ff5a2b", "sound": "fire_big",
 						"slot": 3, "kind": "shot", "energy": 60, "cooldown": 30,
 						"damage": 40, "radius": 4, "edge_damage": 0.4, "crater": 0, "range": 30, "projectile_speed": 14
 					}
@@ -119,7 +122,7 @@
 			"name": "Heiler",
 			"description": "Heilt sich, seine Leute und Gebäude und lässt das Dorf schneller arbeiten. Erholt sich dreimal so schnell.",
 			"model": "character-i",
-			"tint": "#dbdbd6",
+			"tint": "#c6c6c2",
 			"effects": [
 				{ "stat": "health_regen", "op": "mul", "value": 3.0 }
 			],
@@ -130,6 +133,7 @@
 					"free": true,
 					"description": "Heilt dich und deine Leute im Umkreis von {radius} Blöcken um {heal} Leben. Danach arbeiten alle {seconds} Sekunden lang 25 % schneller und laufen 15 % schneller.",
 					"ability": {
+						"icon": "healing_ring", "color": "#7bea7b", "sound": "heal",
 						"slot": 1, "kind": "circle", "energy": 25, "cooldown": 5,
 						"radius": 6, "heal": 18, "damage": 0, "seconds": 30,
 						"own": [
@@ -144,6 +148,7 @@
 					"level": 1,
 					"description": "Du und deine Leute im Umkreis von {radius} Blöcken nehmen {seconds} Sekunden lang 2 Schaden weniger je Treffer.",
 					"ability": {
+						"icon": "blessing", "color": "#ffd966", "sound": "blessing",
 						"slot": 2, "kind": "circle", "energy": 35, "cooldown": 16,
 						"radius": 8, "seconds": 8,
 						"own": [
@@ -173,6 +178,7 @@
 					"level": 4,
 					"description": "Im Umkreis von {radius} Blöcken: {heal} Leben für dich und deine Leute, {repair} für Gebäude. {seconds} Sekunden lang tragen Dorfbewohner 5 Stück mehr.",
 					"ability": {
+						"icon": "great_healing", "color": "#b6ff9e", "sound": "great_heal",
 						"slot": 3, "kind": "circle", "energy": 70, "cooldown": 45,
 						"radius": 14, "heal": 60, "repair": 60, "seconds": 60,
 						"own": [
@@ -245,6 +251,7 @@
 					"free": true,
 					"description": "{seconds} Sekunden lang läufst du 70 % schneller und springst höher.",
 					"ability": {
+						"icon": "storm_run", "color": "#f2f2f2", "sound": "whoosh",
 						"slot": 1, "kind": "circle", "energy": 25, "cooldown": 8,
 						"radius": 0, "seconds": 4,
 						"own": [
@@ -258,6 +265,7 @@
 					"level": 1,
 					"description": "Trifft alle Gegner im Umkreis von {radius} Blöcken: {damage} Schaden.",
 					"ability": {
+						"icon": "whirl", "color": "#ff9a8a", "sound": "whirl",
 						"slot": 2, "kind": "circle", "energy": 25, "cooldown": 3,
 						"radius": 3.5, "damage": 10
 					}
@@ -286,6 +294,7 @@
 					"level": 4,
 					"description": "Du und deine Leute im Umkreis von {radius} Blöcken machen {seconds} Sekunden lang 40 % mehr Schaden und laufen 20 % schneller.",
 					"ability": {
+						"icon": "horn_call", "color": "#ffc04d", "sound": "horn",
 						"slot": 3, "kind": "circle", "energy": 50, "cooldown": 30,
 						"radius": 14, "seconds": 12, "heal": 0,
 						"own": [
@@ -359,6 +368,7 @@
 					"free": true,
 					"description": "{seconds} Sekunden lang baust du doppelt so schnell ab und auf.",
 					"ability": {
+						"icon": "work_rush", "color": "#ffd24d", "sound": "work_call",
 						"slot": 1, "kind": "circle", "energy": 35, "cooldown": 15,
 						"radius": 0, "seconds": 8,
 						"own": [
@@ -372,6 +382,7 @@
 					"level": 1,
 					"description": "Sprengt ein Loch in den Block im Fadenkreuz. Was du auch von Hand abbauen könntest, landet im Rucksack. Gegner daneben nehmen {damage} Schaden.",
 					"ability": {
+						"icon": "blast_charge", "color": "#ff9f40",
 						"slot": 2, "kind": "blast", "energy": 40, "cooldown": 8,
 						"damage": 15, "radius": 3, "edge_damage": 0.5, "crater": 2.2
 					}
@@ -397,12 +408,14 @@
 					"level": 4,
 					"description": "Im Umkreis von {radius} Blöcken: Alle arbeiten {seconds} Sekunden lang 60 % schneller und laufen 20 % schneller, Gebäude werden um {repair} Leben repariert.",
 					"ability": {
+						"icon": "all_hands", "color": "#ffe28a", "sound": "work_horn",
 						"slot": 3, "kind": "circle", "energy": 60, "cooldown": 45,
 						"radius": 14, "seconds": 25, "repair": 100,
 						"own": [
 							{ "stat": "mining_speed", "op": "mul", "value": 1.6 },
 							{ "stat": "build_speed", "op": "mul", "value": 1.6 },
-							{ "stat": "unit_speed", "op": "mul", "value": 1.2 }
+							{ "stat": "unit_speed", "op": "mul", "value": 1.2 },
+							{ "stat": "move_speed", "op": "mul", "value": 1.2 }
 						]
 					}
 				},
@@ -470,6 +483,7 @@
 					"free": true,
 					"description": "Ein flacher Satz über {distance} Blöcke in Laufrichtung. Im Stehen springst du zurück.",
 					"ability": {
+						"icon": "dodge", "color": "#c8f0ff", "sound": "whoosh",
 						"slot": 1, "kind": "leap", "energy": 20, "cooldown": 4,
 						"distance": 7
 					}
@@ -479,6 +493,7 @@
 					"level": 1,
 					"description": "{count} Pfeile auf einmal, je {damage} Schaden. Braucht keine Munition.",
 					"ability": {
+						"icon": "arrow_fan", "color": "#e8d8a8", "sound": "bow",
 						"slot": 2, "kind": "shot", "energy": 30, "cooldown": 6,
 						"damage": 8, "count": 5, "fan_degrees": 6, "range": 25, "projectile_speed": 30
 					}
@@ -504,6 +519,7 @@
 					"level": 4,
 					"description": "Auf die Stelle im Fadenkreuz regnen {seconds} Sekunden lang Pfeile: jede halbe Sekunde {damage} Schaden im Umkreis von {radius} Blöcken.",
 					"ability": {
+						"icon": "arrow_rain", "color": "#c9b0ff", "sound": "bow",
 						"slot": 3, "kind": "rain", "energy": 60, "cooldown": 30,
 						"damage": 8, "radius": 4, "seconds": 3, "range": 40
 					}

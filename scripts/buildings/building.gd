@@ -94,6 +94,13 @@ func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0)
 		queue_free()
 
 
+## Reparieren, z. B. durch eine Fähigkeit der Figur.
+func heal(amount: float) -> void:
+	if health > 0.0:
+		health = minf(health + amount, max_health)
+		Combat.show_health(_health_bar, health / max_health)
+
+
 ## Sekunden, die ein Arbeiter allein zum Bauen braucht (0 = sofort fertig).
 func build_time() -> float:
 	return float(data.get("build_time", 0.0))

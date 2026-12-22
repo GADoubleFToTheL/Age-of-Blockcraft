@@ -1,0 +1,67 @@
+class_name AbilitySlot
+extends PanelContainer
+## Feld einer Fähigkeit neben der Schnellleiste: Bild, Taste und Wartezeit. Blass, solange sie nicht gelernt ist oder die
+## Energie nicht reicht; der Rand leuchtet, solange sie wirkt.
+
+const ICON_DIR: String = "res://assets/abilities/"  ## Bild: "icon" der Fähigkeit in data/classes.json, ohne .png
+
+var _player: Player
+var _id: String
+var _color: Color
+var _cost: float = 0.0
+var _style: StyleBoxFlat
+var _icon := TextureRect.new()
+var _wait := ProgressBar.new()  ## dunkler Vorhang, der mit der Wartezeit nach oben verschwindet
+var _seconds := Label.new()
+var _key := Label.new()
+
+
+func setup(player: Player, slot: int) -> void:
+	_player = player
+	_id = player.hero.ability_on(slot)
+	var ability: Dictionary = player.hero.ability(_id)
+	_color = Color.html(String(ability.get("color", "#ffffff")))
+	custom_minimum_size = ItemSlot.SLOT_SIZE
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_style = ItemSlot.make_style()
+	add_theme_stylebox_override("panel", _style)
+	_icon.texture = load("%s%s.png" % [ICON_DIR, String(ability.get("icon", ""))]) as Texture2D
+	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_wait.show_percentage = false
+	_wait.fill_mode = ProgressBar.FILL_TOP_TO_BOTTOM
+	_wait.max_value = 1.0
+	_wait.step = 0.0
+	_wait.add_theme_stylebox_override("background", StyleBoxEmpty.new())
+	var curtain := StyleBoxFlat.new()
+	curtain.bg_color = Color(0.0, 0.0, 0.0, 0.7)
+	_wait.add_theme_stylebox_override("fill", curtain)
+	_seconds.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_seconds.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_key.text = Hero.KEYS[slot - 1]
+	_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_key.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	for child: Control in [_icon, _wait, _seconds, _key]:
+		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(child)
+	_seconds.add_theme_font_size_override("font_size", 22)
+	for label: Label in [_seconds, _key]:
+		label.add_theme_constant_override("outline_size", 4)
+		label.add_theme_color_override("font_outline_color", Color.BLACK)
+	player.hero.changed.connect(_read_cost)
+	_read_cost()
+
+
+## Nur neu rechnen, wenn sich an der Klasse etwas ändert: Verbesserungen können sie billiger machen.
+func _read_cost() -> void:
+	_cost = float(_player.hero.ability(_id).get("energy", 0.0))
+
+
+func _process(_delta: float) -> void:
+	var learned: bool = _player.hero.researched.has(_id)
+	var left: float = _player.abilities.wait_left(_id)
+	_icon.modulate = Color(_color, 1.0 if learned and _player.abilities.energy >= _cost else 0.25)
+	_key.modulate.a = 0.4 if not learned else 1.0 if left <= 0.0 else 0.0  # in der Wartezeit stehen dort die Sekunden
+	_wait.value = _player.abilities.wait_share(_id)
+	_seconds.text = "" if left <= 0.0 else str(ceili(left))
+	_style.border_color = _color if _player.buffs.has(_id) else ItemSlot.BORDER_NORMAL

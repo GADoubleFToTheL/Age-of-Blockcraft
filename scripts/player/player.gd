@@ -42,6 +42,8 @@ var _items: Dictionary
 var _enchantments: Dictionary
 var village: Village
 var hero := Hero.new()  ## Klasse der Figur; die Welt setzt sie vor setup(), ohne sie ändert sich nichts
+var abilities := Abilities.new()
+var buffs := Buffs.new()  ## Wirkungen auf Zeit, z. B. aus einer Fähigkeit
 var health: float = 1.0
 var max_health: float = 1.0
 var _base_health: float = 1.0  ## Leben, Erholung und Pause davor aus player.json, noch ohne Klasse
@@ -103,7 +105,8 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_build_mode.setup(village, buildings, items, inventory, buildings_root, world)
 	_build_mode.hint.connect(_hud.show_hint)
 	_hud.show_village(village)
-	_hud.show_hero(hero)
+	abilities.setup(self)
+	_hud.show_hero(self)
 	_hud.pause_menu.chosen.connect(func(action: String) -> void:
 		_set_window(null)
 		if action != "resume":
@@ -145,7 +148,19 @@ func load_state(state: Dictionary) -> void:
 	inventory.load_state(state.get("inventory", {}))
 	health = clampf(float(state.get("health", max_health)), 1.0, max_health)  # erst jetzt steht das höchste Leben fest
 	_hud.set_health(health, max_health)
+	abilities.refill()
 	_set_third_person(bool(state.get("third_person", false)))
+
+
+func heal(amount: float) -> void:
+	health = minf(health + amount, max_health)
+	_hud.set_health(health, max_health)
+
+
+## Farbiger Schein, wenn eine Fähigkeit die Figur trifft (in der Ich-Sicht nicht zu sehen).
+func glow(color: Color, seconds: float) -> void:
+	if _figure != null:
+		_figure.glow(color, seconds)
 
 
 ## Treffer: die getragene Rüstung zieht ab. Bei 0 Leben geht es am Hauptlager weiter (siehe _die).
@@ -183,10 +198,11 @@ static func regenerated(current: float, maximum: float, since_hit: float, delay:
 	return current if since_hit < delay else minf(maximum, current + rate * delta)
 
 
-## Wert der Figur (z. B. "mining_speed"): Grundwert, dann Forschung des Dorfes, getragene Ausrüstung und zuletzt die Klasse.
+## Wert der Figur (z. B. "mining_speed"): Grundwert, dann Forschung des Dorfes, getragene Ausrüstung, Klasse und zuletzt
+## die Wirkungen auf Zeit.
 ## with_held = false: ohne das Stück in der Hand (siehe Equipment.worn_effects).
 func stat(stat_name: String, base: float, with_held: bool = true) -> float:
-	return hero.stat(stat_name, Equipment.player_stat(stat_name, base, village, inventory, _items, _enchantments, with_held))
+	return buffs.apply(stat_name, hero.stat(stat_name, Equipment.player_stat(stat_name, base, village, inventory, _items, _enchantments, with_held)))
 
 
 func is_building() -> bool:
@@ -242,7 +258,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		var motion: Vector2 = (event as InputEventMouseMotion).relative * mouse_sensitivity
 		rotate_y(deg_to_rad(-motion.x))
 		_head.rotation.x = clampf(_head.rotation.x - deg_to_rad(motion.y), deg_to_rad(-89.0), deg_to_rad(89.0))
-	elif captured and inventory != null and _handle_hotbar_input(event):
+	elif captured and inventory != null and (_handle_hotbar_input(event) or _handle_ability_input(event)):
 		get_viewport().set_input_as_handled()
 	elif inventory != null and event.is_action_pressed("inventory"):
 		_set_window(_hud.inventory_window, "inventory")
@@ -276,6 +292,8 @@ func _physics_process(delta: float) -> void:
 		return  # nicht fallen, bevor das Gelände (mit Kollision) geladen ist
 	if _uses_building and not Combat.is_alive(_used_building):
 		_set_window(null)  # das Gebäude wurde zerstört: sein Fenster geht zu
+	buffs.tick(delta)
+	abilities.tick(delta)
 	_since_hit += delta
 	_protected_left -= delta
 	if _protected_left <= 0.0:
@@ -329,6 +347,17 @@ func _handle_hotbar_input(event: InputEvent) -> bool:
 	for i: int in inventory.hotbar_size:
 		if event.is_action_pressed("hotbar_%d" % (i + 1)):
 			inventory.select(i)
+			return true
+	return false
+
+
+## Fähigkeiten: Tasten Q, C und T. Gibt true zurück, wenn die Eingabe dazu gehörte.
+func _handle_ability_input(event: InputEvent) -> bool:
+	for i: int in Hero.KEYS.size():
+		if event.is_action_pressed("ability_%d" % (i + 1)):
+			var problem: String = abilities.use(i + 1) if _ground_loaded and not is_building() else ""
+			if not problem.is_empty():
+				_hud.show_hint(problem)
 			return true
 	return false
 

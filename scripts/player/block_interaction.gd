@@ -152,7 +152,9 @@ func _process(delta: float) -> void:
 		if _charge >= pause or Input.is_action_just_pressed("mine"):  # Halten wartet auf volle Kraft, ein neuer Klick nicht
 			Sounds.ui("strike")
 			_player.swing()
-			foe.call("take_damage", _stat("damage", attack_damage), _player, attack_strength(_charge, pause, attack_min_strength))
+			var strength: float = attack_strength(_charge, pause, attack_min_strength)
+			foe.call("take_damage", _stat("damage", attack_damage), _player, strength)
+			_player.abilities.gain(_stat("energy_on_hit", 0.0) * strength)
 			_charge = 0.0
 			_show_charge(pause)
 			_wear_held()
@@ -276,6 +278,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		if not drop.is_empty():
 			_inventory.add(drop["item"], drop["amount"])
 			_player.hero.gain("block", float(block.get("hardness", 0.0)))
+			_player.abilities.gain(_stat("energy_on_block", 0.0) * float(block.get("hardness", 0.0)))
 			if _village != null and _village.research != null:
 				_village.research.notice("item", drop["item"])  # Meilenstein, z. B. erster Feuerstein
 		_set_progress(0.0)

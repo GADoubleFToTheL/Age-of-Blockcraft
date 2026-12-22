@@ -66,7 +66,7 @@ func test_map_camera_values() -> void:
 func test_input_actions_exist() -> void:
 	# Jede Eingabe läuft über eine Input-Action (CLAUDE.md); fehlt eine, reagiert die Taste stumm nicht.
 	for action: String in ["map_view", "map_rotate_left", "map_rotate_right", "map_zoom_in", "map_zoom_out",
-			"map_select", "map_command", "follow", "research", "interact", "magic", "attack_target", "release_units", "class_tree"]:
+			"map_select", "map_command", "follow", "research", "interact", "magic", "attack_target", "release_units", "class_tree", "ability_1", "ability_2", "ability_3"]:
 		assert_bool(InputMap.has_action(action)).override_failure_message("Input-Action '%s' fehlt" % action).is_true()
 
 
@@ -240,6 +240,9 @@ func test_classes_reference_known_things() -> void:
 			assert_bool(ability.is_empty() != tree[id].get("effects", []).is_empty()).override_failure_message("'%s': Fähigkeit oder Verbesserung" % id).is_true()
 			if not ability.is_empty():
 				slots.append(int(ability["slot"]))
+				assert_bool(Color.html_is_valid(String(ability["color"]))).is_true()
+				assert_bool(not ability.has("sound") or GameData.load_json(GameData.SOUNDS_PATH).has(ability["sound"])).override_failure_message(
+					"'%s': unbekannter Ton" % id).is_true()
 				assert_float(ability["energy"]).is_between(1.0, config["energy"])
 				assert_float(ability["cooldown"]).is_greater(0.0)
 				effects.append_array(ability.get("own", []) + ability.get("foes", []))
