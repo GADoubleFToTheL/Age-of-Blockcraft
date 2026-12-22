@@ -76,7 +76,10 @@ func test_advance_to_iron_age() -> void:
 	_village.stock["bronze"] = 20
 	assert_bool(_research.advance(_village, _inventory)).is_true()
 	assert_str(_research.age_name(_research.age)).is_equal("Eisenzeit")
+	assert_str(_research.advance_problem(_village, _inventory)).is_equal("Braucht Eisenwerkzeug")  # für die Pulverzeit
+	_research.age = 4
 	assert_str(_research.advance_problem(_village, _inventory)).is_equal("Letztes Zeitalter erreicht")
+	_research.age = 3
 	assert_str(_research.mine_problem(GameData.load_json(GameData.BLOCKS_PATH)["crystal_ore"])).is_equal("Braucht Eisenwerkzeug")
 
 

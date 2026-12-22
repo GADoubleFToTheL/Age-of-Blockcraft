@@ -32,7 +32,8 @@
 					"flint",
 					"copper_ore",
 					"tin_ore",
-					"iron_ore"
+					"iron_ore",
+					"sulfur_ore"
 				]
 			}
 		}
@@ -126,5 +127,94 @@
 		"reach": 5.0,
 		"color": "#4f7a3a",
 		"model": "character-r"
+	},
+	"pistoleer": {
+		"name": "Pistolenschütze",
+		"age": 4,
+		"requires_tech": "firearms",
+		"cost": {
+			"iron": 5,
+			"gunpowder": 5
+		},
+		"train_time": 25.0,
+		"trained_in": "barracks",
+		"health": 80.0,
+		"damage": 14.0,
+		"armor": 2.0,
+		"attack_range": 16.0,
+		"attack_cooldown": 0.9,
+		"ranged": {
+			"projectile_speed": 60.0,
+			"hit_radius": 0.8,
+			"color": "#ffd76a"
+		},
+		"sight": 18.0,
+		"speed": 4.0,
+		"mining_speed": 0.3,
+		"reach": 5.0,
+		"color": "#4a5a7a",
+		"model": "character-j",
+		"weapon": "pistol"
+	},
+	"machine_gunner": {
+		"name": "MG-Schütze",
+		"age": 4,
+		"requires_tech": "machine_guns",
+		"cost": {
+			"iron": 10,
+			"gunpowder": 10
+		},
+		"train_time": 35.0,
+		"trained_in": "barracks",
+		"health": 90.0,
+		"damage": 8.0,
+		"armor": 2.0,
+		"attack_range": 16.0,
+		"attack_cooldown": 0.25,
+		"ranged": {
+			"projectile_speed": 60.0,
+			"hit_radius": 0.8,
+			"color": "#ffd76a"
+		},
+		"sight": 18.0,
+		"speed": 4.0,
+		"mining_speed": 0.3,
+		"reach": 5.0,
+		"color": "#4a5a7a",
+		"model": "character-j",
+		"weapon": "machine_gun"
+	},
+	"rocketeer": {
+		"name": "Raketenschütze",
+		"age": 4,
+		"requires_tech": "rocketry",
+		"cost": {
+			"iron": 12,
+			"gunpowder": 15
+		},
+		"train_time": 40.0,
+		"trained_in": "barracks",
+		"health": 80.0,
+		"damage": 50.0,
+		"armor": 2.0,
+		"attack_range": 18.0,
+		"attack_cooldown": 3.0,
+		"ranged": {
+			"projectile_speed": 20.0,
+			"hit_radius": 0.8,
+			"model": "rocket",
+			"explosion": {
+				"radius": 3.0,
+				"edge_damage": 0.25,
+				"crater": 1.5
+			}
+		},
+		"sight": 20.0,
+		"speed": 4.0,
+		"mining_speed": 0.3,
+		"reach": 5.0,
+		"color": "#4a5a7a",
+		"model": "character-j",
+		"weapon": "rocket_launcher"
 	}
 }

@@ -310,5 +310,90 @@
 		},
 		"at": "smithy",
 		"requires_tech": "iron_tools"
+	},
+	"bullets": {
+		"pattern": [
+			"I",
+			"P"
+		],
+		"key": {
+			"I": "iron",
+			"P": "gunpowder"
+		},
+		"result": {
+			"item": "bullets",
+			"count": 12
+		},
+		"at": "smithy",
+		"requires_tech": "firearms"
+	},
+	"pistol": {
+		"pattern": [
+			"III",
+			" SI"
+		],
+		"key": {
+			"I": "iron",
+			"S": "stick"
+		},
+		"result": {
+			"item": "pistol",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "firearms"
+	},
+	"machine_gun": {
+		"pattern": [
+			"III",
+			"ISI",
+			"B I"
+		],
+		"key": {
+			"I": "iron",
+			"S": "stick",
+			"B": "planks"
+		},
+		"result": {
+			"item": "machine_gun",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "machine_guns"
+	},
+	"rocket": {
+		"pattern": [
+			"I",
+			"P",
+			"P"
+		],
+		"key": {
+			"I": "iron",
+			"P": "gunpowder"
+		},
+		"result": {
+			"item": "rocket",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "rocketry"
+	},
+	"rocket_launcher": {
+		"pattern": [
+			"III",
+			"B S",
+			"III"
+		],
+		"key": {
+			"I": "iron",
+			"S": "stick",
+			"B": "planks"
+		},
+		"result": {
+			"item": "rocket_launcher",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "rocketry"
 	}
 }

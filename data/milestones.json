@@ -108,5 +108,29 @@
 			"type": "unit"
 		},
 		"points": 10
+	},
+	"powder_age": {
+		"name": "Pulverzeit erreicht",
+		"trigger": {
+			"type": "age",
+			"id": "powder_age"
+		},
+		"points": 30
+	},
+	"first_sulfur": {
+		"name": "Erster Schwefel",
+		"trigger": {
+			"type": "item",
+			"id": "sulfur"
+		},
+		"points": 15
+	},
+	"first_gunpowder": {
+		"name": "Erstes Schießpulver",
+		"trigger": {
+			"type": "item",
+			"id": "gunpowder"
+		},
+		"points": 15
 	}
 }

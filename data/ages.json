@@ -17,5 +17,11 @@
 		"number": 3,
 		"advance_cost": { "wood": 150, "stone": 100, "bronze": 20 },
 		"required_techs": ["bronze_tools"]
+	},
+	"powder_age": {
+		"name": "Pulverzeit",
+		"number": 4,
+		"advance_cost": { "wood": 200, "stone": 150, "iron": 20 },
+		"required_techs": ["iron_tools"]
 	}
 }

@@ -1,6 +1,14 @@
 class_name Models
 extends RefCounted
-## Kleine Helfer für fertige 3D-Modelle (Figuren und Gebäude-Teile).
+## Kleine Helfer für fertige 3D-Modelle (Figuren, Waffen und Gebäude-Teile).
+
+const WEAPON_DIR: String = "res://assets/weapons/"
+
+
+## Waffe oder Geschoss aus assets/weapons/; null, wenn kein Name genannt ist oder die Datei fehlt.
+static func weapon(model: String) -> Node3D:
+	var path: String = WEAPON_DIR + model + ".glb"
+	return null if model.is_empty() or not ResourceLoader.exists(path) else (load(path) as PackedScene).instantiate() as Node3D
 
 
 ## Der Platz, den alle Teile unter "root" zusammen einnehmen, in den Maßen von "root".

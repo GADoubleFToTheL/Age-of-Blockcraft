@@ -142,5 +142,35 @@
 		"requires": ["rune_lore_2"],
 		"description": "Verzauberungen der Stufe III.",
 		"effects": []
+	},
+	"firearms": {
+		"name": "Pistole",
+		"category": "tools",
+		"age": 4,
+		"points": 50,
+		"cost": { "iron": 10, "sulfur": 10 },
+		"requires": ["iron_tools"],
+		"description": "Schaltet die Pulvermühle frei, dazu Pistole und Kugeln (Schmiede) und den Pistolenschützen (Kaserne).",
+		"effects": []
+	},
+	"machine_guns": {
+		"name": "Maschinengewehr",
+		"category": "tools",
+		"age": 4,
+		"points": 80,
+		"cost": { "iron": 20, "gunpowder": 20 },
+		"requires": ["firearms"],
+		"description": "Dauerfeuer: Maschinengewehr (Schmiede) und MG-Schütze (Kaserne).",
+		"effects": []
+	},
+	"rocketry": {
+		"name": "Raketen",
+		"category": "tools",
+		"age": 4,
+		"points": 120,
+		"cost": { "iron": 30, "gunpowder": 40 },
+		"requires": ["machine_guns"],
+		"description": "Raketenwerfer und Raketen (Schmiede) und der Raketenschütze (Kaserne). Explosionen reißen Krater.",
+		"effects": []
 	}
 }

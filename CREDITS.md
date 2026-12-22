@@ -34,6 +34,9 @@ Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
 - `assets/ui/` – aus „UI Pack - Adventure“ (https://opengameart.org/content/ui-pack-adventure), unverändert.
   `theme.tres` (gemeinsames Aussehen der Fenster) ist eigene Arbeit auf Basis dieser Bilder.
 - `assets/units/` – aus „Blocky Characters“ 2.0 (https://opengameart.org/content/blocky-characters), unverändert.
+- `assets/weapons/` – aus „Blaster Kit“ 2.1 (https://opengameart.org/content/blaster-kit). Die Farben (`colormap.png`)
+  wurden von Kunststoff-Bunt auf Stahl und Holz geändert. Die Bilder `pistol`, `machine_gun`, `rocket_launcher`, `bullets`,
+  `rocket` und `gunpowder` in `assets/items/` sind die umgefärbten Vorschaubilder; `sulfur.png` ist die umgefärbte Kohle aus dem „Voxel Pack“.
 - `assets/buildings/survival/` – aus „Survival Kit“ (https://opengameart.org/content/survival-kit), unverändert.
 - `assets/buildings/castle/` – aus „Castle Kit“ (https://opengameart.org/content/castle-kit), unverändert.
 - `assets/buildings/town/` – aus „Fantasy Town Kit“ 2.0 (https://opengameart.org/content/fantasy-town-kit), unverändert.

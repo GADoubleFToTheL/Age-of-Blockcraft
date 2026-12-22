@@ -7,6 +7,8 @@ extends Node
 ## zielt man aus der Nähe auf einen Feind (Einheit oder Gebäude), schlägt Halten zu.
 ## Schläge laden sich auf: erst nach attack_cooldown Sekunden Pause trifft ein Schlag voll. Halten schlägt immer
 ## mit voller Kraft; wer schneller klickt, schlägt öfter, aber schwächer (attack_strength).
+## Mit einer Schusswaffe in der Hand ("ranged" in items.json) schießt die Taste immer, statt abzubauen oder zu schlagen:
+## je Schuss ein Stück Munition aus dem Inventar; "automatic" = Dauerfeuer, sonst je Druck ein Schuss.
 ## Angepasst aus Zylann/voxelgame (MIT), siehe CREDITS.md.
 
 signal mining_progress_changed(progress: float)  ## 0.0 … 1.0
@@ -15,6 +17,7 @@ signal usable_building_changed(building: Building)  ## null = kein benutzbares G
 signal attack_charge_changed(charge: float)  ## 0.0 (gerade zugeschlagen) … 1.0 (volle Kraft)
 
 const NO_CELL: Vector3i = Vector3i(0, -100000, 0)
+const MUZZLE := Vector3(0.22, -0.2, -0.6)  ## Mündung der Waffe, vom Kopf aus gesehen
 
 var reach: float = 10.0  ## Reichweite ab dem Kopf der Figur
 var attack_damage: float = 2.0  ## Schaden ohne Waffe (player.json); Schwert und Schärfe kommen über die Ausrüstung dazu
@@ -38,7 +41,9 @@ var _mining_progress: float = 0.0
 ## und nach einem Block ohne Härte (sonst gräbt Halten einen Tunnel im Bildtakt).
 var _mine_locked: bool = false
 var _building_hold: bool = false  ## dieses Halten baut eine Baustelle oder kämpft: danach erst loslassen, bevor abgebaut wird
-var _charge: float = 1000.0  ## Sekunden seit dem letzten Schlag (am Anfang längst aufgeladen)
+var _charge: float = 1000.0  ## Sekunden seit dem letzten Schlag oder Schuss (am Anfang längst aufgeladen)
+var _shown_charge: float = 1.0
+var _trigger_used: bool = false  ## bei diesem Halten ist schon ein Schuss gefallen
 var _lucky: bool = false  ## Glück-Wurf für den Block, der gerade abgebaut wird
 var _cursor: MeshInstance3D
 var _village: Village
@@ -115,9 +120,9 @@ func _process(delta: float) -> void:
 		usable_building = usable
 		usable_building_changed.emit(usable)
 	_cursor.visible = hit != null and thing == null
-	if _charge < attack_cooldown:
-		_charge += delta
-		attack_charge_changed.emit(clampf(_charge / attack_cooldown, 0.0, 1.0))
+	_charge += delta
+	var gun: Dictionary = Equipment.ranged_of(_inventory.get_selected(), _items)
+	_show_charge(attack_cooldown if gun.is_empty() else float(gun.get("cooldown", 0.5)))
 	if hit != null:
 		_cursor.position = Vector3(hit.position)
 
@@ -126,8 +131,15 @@ func _process(delta: float) -> void:
 	elif not Input.is_action_pressed("mine"):
 		_mine_locked = false
 		_building_hold = false
+		_trigger_used = false
 	if _mine_locked or not Input.is_action_pressed("mine"):
 		_set_progress(0.0)
+		return
+	if not gun.is_empty():
+		_building_hold = true  # Wechsel auf ein Werkzeug bei gedrückter Taste: erst loslassen, dann abbauen
+		_mining_target = NO_CELL
+		_set_progress(0.0)
+		_shoot(gun)
 		return
 	if foe != null:
 		_building_hold = true
@@ -136,7 +148,7 @@ func _process(delta: float) -> void:
 		if _charge >= attack_cooldown or Input.is_action_just_pressed("mine"):  # Halten wartet auf volle Kraft, ein neuer Klick nicht
 			foe.call("take_damage", _stat("damage", attack_damage), _player, attack_strength(_charge, attack_cooldown, attack_min_strength))
 			_charge = 0.0
-			attack_charge_changed.emit(0.0)
+			_show_charge(attack_cooldown)
 			_wear_held()
 		return
 	if site != null:
@@ -160,6 +172,54 @@ func _process(delta: float) -> void:
 		_mining_slot = _inventory.selected  # anderes Werkzeug gewählt: der Block fängt von vorn an
 		_set_progress(0.0)
 	_mine_step(hit.position, delta)
+
+
+## Meldet die Aufladung (0 … 1), wenn sie sich ändert – auch nach einem Wechsel zwischen Waffen mit verschiedener Pause.
+func _show_charge(cooldown: float) -> void:
+	var charge: float = 1.0 if cooldown <= 0.0 else clampf(_charge / cooldown, 0.0, 1.0)
+	if charge != _shown_charge:
+		_shown_charge = charge
+		attack_charge_changed.emit(charge)
+
+
+## Darf jetzt ein Schuss fallen? charge: Sekunden seit dem letzten; used: bei diesem Halten fiel schon einer.
+static func can_shoot(gun: Dictionary, charge: float, used: bool) -> bool:
+	return charge >= float(gun.get("cooldown", 0.5)) and (not used or bool(gun.get("automatic", false)))
+
+
+## Ein Schuss aus der Waffe in der Hand, wenn sie bereit ist und Munition im Inventar liegt.
+func _shoot(gun: Dictionary) -> void:
+	if not can_shoot(gun, _charge, _trigger_used):
+		return
+	_trigger_used = true
+	var ammo: String = String(gun.get("ammo", ""))
+	if not ammo.is_empty() and _inventory.count(ammo) <= 0:
+		hint.emit("Keine Munition im Inventar: %s" % String(_items.get(ammo, {}).get("name", ammo)))
+		return
+	var range_limit: float = float(gun.get("range", 60.0))
+	var direction: Vector3 = spread(-_camera.global_basis.z, float(gun.get("spread_degrees", 0.0)), randf(), randf())
+	var aim: Vector3 = _camera.global_position + direction * (range_limit + _camera.global_position.distance_to(_head.global_position))
+	var hit: VoxelRaycastResult = world.raycast(_camera.global_position, direction, range_limit)
+	var distance: float = _camera.global_position.distance_to(aim) if hit == null else hit.distance
+	var foe: Node3D = Combat.pick(Combat.targets_of(_village.enemies), _camera.global_position, direction, distance)
+	if foe != null:
+		distance = Combat.ray_distance(foe, _camera.global_position, direction)
+	aim = _camera.global_position + direction * distance
+	var muzzle: Vector3 = _head.global_transform * MUZZLE
+	if not Combat.has_sight(world, _head.global_position, muzzle) or _head.global_position.distance_to(aim) < 1.5:
+		muzzle = _head.global_position  # dicht vor einer Wand steckt die Mündung schon darin
+	Arrow.fire(_player.get_parent(), muzzle, aim, _stat("damage", float(gun.get("damage", 1.0))), gun, _player, world, _village)
+	_charge = 0.0
+	_show_charge(float(gun.get("cooldown", 0.5)))
+	if not ammo.is_empty():
+		_inventory.remove_item(ammo, 1)
+	_wear_held()
+
+
+## Schussrichtung mit Streuung: höchstens degrees neben direction. a und b sind Zufallszahlen 0 … 1.
+static func spread(direction: Vector3, degrees: float, a: float, b: float) -> Vector3:
+	var side: Vector3 = direction.cross(Vector3.UP if absf(direction.y) < 0.99 else Vector3.RIGHT).normalized()
+	return direction.rotated(side, deg_to_rad(degrees) * a).rotated(direction, TAU * b).normalized()
 
 
 func _mine_step(position: Vector3i, delta: float) -> void:

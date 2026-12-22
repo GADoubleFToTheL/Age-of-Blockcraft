@@ -5,7 +5,12 @@ extends Node3D
 
 const MODEL_DIR: String = "res://assets/units/"
 
+const HAND := Vector3(-0.2, -1.2, 0.0)  ## Hand am rechten Arm des Modells (dessen Maße), Arm hängt nach -Y
+const WEAPON_SCALE: float = 2.2  ## die Waffenmodelle sind klein gebaut
+
 var _animations: AnimationPlayer
+var _weapon: Node3D  ## Waffe in der rechten Hand, null = leer
+var _weapon_model: String = ""
 
 
 ## Modell laden, auf "height" Blöcke Höhe bringen und einfärben.
@@ -25,14 +30,34 @@ static func create(model: String, height: float, tint: Color) -> Figure:
 
 
 ## Welche Bewegung zu sehen ist. Laufen geht vor, damit niemand im Stehen über den Boden rutscht.
-static func animation_for(moving: bool, working: bool, attacking: bool) -> String:
+static func animation_for(moving: bool, working: bool, attacking: bool, armed: bool = false) -> String:
 	if moving:
 		return "walk"
 	if attacking:
-		return "attack-melee-right"
+		return "holding-right-shoot" if armed else "attack-melee-right"
 	if working:
 		return "interact-right"
-	return "idle"
+	return "holding-right" if armed else "idle"  # die Schusswaffe bleibt im Anschlag
+
+
+## Schusswaffe in die rechte Hand geben (Modell aus assets/weapons/); "" = Hand leer.
+func hold(model: String) -> void:
+	if model == _weapon_model:
+		return
+	_weapon_model = model
+	if _weapon != null:
+		_weapon.queue_free()
+	_weapon = Models.weapon(model)
+	var arm: Node3D = find_child("arm-right", true, false) as Node3D
+	if _weapon == null or arm == null:
+		return
+	arm.add_child(_weapon)
+	# Der Lauf (-Z) zeigt in Richtung des Arms (-Y), die Oberseite nach vorn – bei gehobenem Arm also nach oben.
+	_weapon.transform = Transform3D(Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP) * WEAPON_SCALE, HAND)
+
+
+func is_armed() -> bool:
+	return _weapon != null
 
 
 ## Bewegung zeigen. Eine zu Ende gelaufene Bewegung beginnt beim nächsten Aufruf von vorn.

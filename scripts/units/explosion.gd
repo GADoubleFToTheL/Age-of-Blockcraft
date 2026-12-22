@@ -1,0 +1,81 @@
+class_name Explosion
+extends Node3D
+## Explosion einer Rakete ("explosion" in items.json/units.json): "radius" (Blöcke, so weit reicht der Schaden),
+## "edge_damage" (Anteil des Schadens am Rand, in der Mitte 1), "crater" (Radius des Kraters; 0 = keiner).
+## Schaden nehmen nur Feinde des Schützen. Unter Gebäuden bleibt der Boden stehen, sonst hingen sie in der Luft.
+## shortcut: Wände schützen nicht vor dem Schaden; bei Bedarf Combat.has_sight je Ziel prüfen.
+
+const SECONDS: float = 0.5  ## so lange ist die Wolke zu sehen
+
+
+static func blast(root: Node, at: Vector3, damage: float, explosion: Dictionary, shooter: Node3D,
+		world: WorldAccess, village: Village) -> void:
+	var radius: float = float(explosion.get("radius", 3.0))
+	if village != null:
+		for target: Node3D in Combat.targets_of(village.enemies):
+			if Combat.is_alive(target):
+				var amount: float = damage_at(damage, Combat.distance_to_box(at, Combat.box_of(target)), radius,
+					float(explosion.get("edge_damage", 0.25)))
+				if amount > 0.0:
+					target.call("take_damage", amount, shooter)
+	if world != null:
+		var boxes: Array[AABB] = []
+		for building: Node3D in ([] if village == null else village.all_buildings()):
+			boxes.append((building as Building).get_aabb())
+		for cell: Vector3i in crater_cells(at, float(explosion.get("crater", 0.0))):
+			if not carries_building(cell, boxes) and world.is_loaded(cell, 0) and world.is_solid(cell):
+				world.remove(cell)
+	var cloud := Explosion.new()
+	root.add_child(cloud)
+	cloud.global_position = at
+	cloud._show(radius)
+
+
+## Schaden in dieser Entfernung: in der Mitte voll, bis zum Rand auf den Anteil edge gesunken, dahinter 0.
+static func damage_at(damage: float, distance: float, radius: float, edge: float) -> float:
+	return 0.0 if distance > radius or radius <= 0.0 else damage * lerpf(1.0, edge, distance / radius)
+
+
+## Blöcke, deren Mitte höchstens radius von at entfernt ist.
+static func crater_cells(at: Vector3, radius: float) -> Array[Vector3i]:
+	var result: Array[Vector3i] = []
+	if radius <= 0.0:
+		return result
+	var low := Vector3i((at - Vector3.ONE * radius).floor())
+	var high := Vector3i((at + Vector3.ONE * radius).floor())
+	for x: int in range(low.x, high.x + 1):
+		for y: int in range(low.y, high.y + 1):
+			for z: int in range(low.z, high.z + 1):
+				if at.distance_to(Vector3(x, y, z) + Vector3.ONE * 0.5) <= radius:
+					result.append(Vector3i(x, y, z))
+	return result
+
+
+## Steht auf diesem Block (irgendwo darüber) eines dieser Gebäude?
+static func carries_building(cell: Vector3i, boxes: Array[AABB]) -> bool:
+	var middle: Vector3 = Vector3(cell) + Vector3.ONE * 0.5
+	return boxes.any(func(box: AABB) -> bool:
+		return middle.x > box.position.x and middle.x < box.end.x and middle.z > box.position.z and middle.z < box.end.z \
+			and middle.y < box.end.y)
+
+
+## Wolke, die aufgeht, von Feuer zu Rauch wird und verschwindet.
+func _show(radius: float) -> void:
+	var cloud: Node3D = Models.weapon("smoke")
+	if cloud == null:
+		queue_free()
+		return
+	add_child(cloud)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.albedo_color = Color(1.0, 0.75, 0.25)
+	for mesh: MeshInstance3D in cloud.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = material
+	var full: Vector3 = Vector3.ONE * radius * 1.4 / Models.bounds_of(cloud).size.x
+	cloud.scale = full * 0.2
+	var tween: Tween = create_tween()
+	tween.tween_property(cloud, "scale", full, SECONDS * 0.4).set_ease(Tween.EASE_OUT)
+	tween.parallel().tween_property(material, "albedo_color", Color(0.85, 0.3, 0.1), SECONDS * 0.4)
+	tween.tween_property(material, "albedo_color", Color(0.25, 0.25, 0.27, 0.0), SECONDS * 0.6)
+	tween.tween_callback(queue_free)

@@ -33,6 +33,7 @@ var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 @onready var train_window: TrainWindow = $TrainWindow
 var end_window: EndWindow  ## Spielende; baut sich selbst auf
 var pause_menu: PauseMenu  ## Esc-Menü; baut sich selbst auf
+var _ammo_label: Label  ## Munition der Schusswaffe in der Hand
 var stock_window: StockWindow  ## Dorf-Vorrat am Lager; baut sich selbst auf
 @onready var _interact_hint: Label = $InteractHint
 
@@ -61,6 +62,13 @@ func setup(inventory: Inventory, items: Dictionary, buildings: Dictionary, encha
 		var slot := ItemSlot.new()
 		_hotbar.add_child(slot)
 		_slots.append(slot)
+	_ammo_label = Label.new()
+	_ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_ammo_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ammo_label.add_theme_constant_override("outline_size", 4)
+	_ammo_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_hotbar.add_sibling(_ammo_label)
+	_hotbar.get_parent().move_child(_ammo_label, _hotbar.get_index())  # direkt über die Schnellleiste
 	inventory.changed.connect(_refresh)
 	_refresh()
 	inventory_window.setup(inventory, items, enchantments)
@@ -113,6 +121,7 @@ static func build_button_text(data: Dictionary, items: Dictionary) -> String:
 func set_map_mode(on: bool) -> void:
 	$Crosshair.visible = not on
 	_hotbar.visible = not on
+	_ammo_label.modulate.a = 0.0 if on else 1.0
 	_build_bar.visible = on
 	show_interact_hint("")
 	set_mining_progress(0.0)
@@ -210,7 +219,15 @@ func _refresh_village() -> void:
 	_village_label.text = text
 
 
+## Munition der Waffe in der Hand, z. B. „Kugeln: 34“; "" ohne Schusswaffe.
+static func ammo_text(inventory: Inventory, items: Dictionary) -> String:
+	var ammo: String = String(Equipment.ranged_of(inventory.get_selected(), items).get("ammo", ""))
+	return "" if ammo.is_empty() else "%s: %d" % [String(items.get(ammo, {}).get("name", ammo)), inventory.count(ammo)]
+
+
 func _refresh() -> void:
+	_ammo_label.text = ammo_text(_inventory, _items)
+	_ammo_label.visible = not _ammo_label.text.is_empty()
 	for i: int in _slots.size():
 		_slots[i].show_slot(_inventory.get_slot(i), _items, _enchantments)
 		_slots[i].set_highlighted(i == _inventory.selected)

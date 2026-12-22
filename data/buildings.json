@@ -163,6 +163,41 @@
 			"seconds": 12.0
 		}
 	},
+	"powder_mill": {
+		"name": "Pulvermühle",
+		"age": 4,
+		"requires_tech": "firearms",
+		"cost": {
+			"stone": 40,
+			"wood": 30,
+			"iron": 5
+		},
+		"health": 300.0,
+		"build_time": 20.0,
+		"size": [
+			3,
+			2,
+			3
+		],
+		"color": "#5b5a52",
+		"model": [
+			{"part": "survival/structure-roof", "scale": 5.3},
+			{"part": "survival/workbench-grind", "at": [-0.4, 0, -0.2], "scale": 3.4},
+			{"part": "survival/barrel", "at": [0.7, 0, 0.5], "scale": 3.2},
+			{"part": "survival/barrel", "at": [0.7, 0, -0.4], "scale": 3.2}
+		],
+		"foundation": "stone",
+		"recipe": {
+			"input": {
+				"sulfur": 1,
+				"wood": 1
+			},
+			"output": {
+				"gunpowder": 3
+			},
+			"seconds": 8.0
+		}
+	},
 	"smithy": {
 		"name": "Schmiede",
 		"age": 2,

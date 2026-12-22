@@ -98,7 +98,7 @@ func test_block_overlaps_body() -> void:
 
 
 const IDS: Dictionary = {"stone": 1, "dirt": 2, "grass": 3, "log": 4, "leaves": 5, "clay": 6, "flint": 7,
-	"copper_ore": 8, "tin_ore": 9, "iron_ore": 10, "crystal_ore": 11}
+	"copper_ore": 8, "tin_ore": 9, "iron_ore": 10, "crystal_ore": 11, "sulfur_ore": 12}
 
 
 func _generator() -> WorldGenerator:

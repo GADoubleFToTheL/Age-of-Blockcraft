@@ -181,5 +181,25 @@
 			"size": 3.0,
 			"threshold": 0.75
 		}
+	},
+	"sulfur_ore": {
+		"name": "Schwefel",
+		"age": 4,
+		"hardness": 4.0,
+		"required_tool": "iron_tools",
+		"tool": "pickaxe",
+		"tool_level": 3,
+		"drop": {
+			"item": "sulfur",
+			"amount": 2
+		},
+		"color": "#e0c62f",
+		"texture": "stone_gold",
+		"ore": {
+			"min_depth": 2,
+			"max_depth": 10,
+			"size": 5.0,
+			"threshold": 0.72
+		}
 	}
 }

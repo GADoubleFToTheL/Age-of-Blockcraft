@@ -50,7 +50,9 @@ var _window_action: String = ""  ## Taste, die dieses Fenster auch wieder schlie
 var _used_building: Building  ## Gebäude, zu dem das offene Fenster gehört (wird es zerstört, geht das Fenster zu)
 var _uses_building: bool = false  ## eigener Merker: ein zerstörtes Gebäude sieht für Godot aus wie "keins"
 var _figure: Figure  ## Modell aus player.json "model"; null = schlichte Kapsel
-var _held: MeshInstance3D  ## Anzeige des gewählten Gegenstands in der Ich-Sicht (schlichter Platzhalter)
+var _held: MeshInstance3D  ## Anzeige des gewählten Gegenstands in der Ich-Sicht (schlichter Kasten)
+var _held_weapon: Node3D  ## Modell der gewählten Schusswaffe in der Ich-Sicht, sonst null
+var _held_model: String = ""
 
 
 ## Wird von der Welt aufgerufen, sobald Blöcke und Daten geladen sind.
@@ -265,7 +267,7 @@ func _physics_process(delta: float) -> void:
 	velocity.z = direction.z * move_speed
 	if _figure != null:
 		_figure.play(Figure.animation_for(direction != Vector3.ZERO,
-			Input.is_action_pressed("mine") and not _map_view.active and _window == null, false))
+			Input.is_action_pressed("mine") and not _map_view.active and _window == null, false, _figure.is_armed()))
 	move_and_slide()
 
 
@@ -340,7 +342,8 @@ func _use_building(building: Building) -> void:
 	_uses_building = _window != null
 
 
-## Gewählter Gegenstand als farbiger Kasten in der Hand (nur Ich-Sicht); Werkzeug und Waffe länglich.
+## Gewählter Gegenstand in der Hand (Ich-Sicht): Schusswaffen als Modell ("model" bei "equipment"), alles andere
+## als farbiger Kasten, Werkzeug und Waffe länglich. Von außen gesehen trägt die Figur nur die Schusswaffen.
 func _update_held() -> void:
 	if _held == null:
 		_held = MeshInstance3D.new()
@@ -352,7 +355,22 @@ func _update_held() -> void:
 		_held.rotation_degrees = Vector3(-20.0, 15.0, 0.0)
 		_spring_arm.get_node("Camera3D").add_child(_held)
 	var slot: Dictionary = inventory.get_selected()
-	_held.visible = not slot.is_empty() and _spring_arm.spring_length == 0.0 and not _map_view.active
+	var model: String = "" if slot.is_empty() else String(_items.get(slot["item"], {}).get("equipment", {}).get("model", ""))
+	if _figure != null:
+		_figure.hold(model)
+	if model != _held_model:
+		_held_model = model
+		if _held_weapon != null:
+			_held_weapon.queue_free()
+		_held_weapon = Models.weapon(model)
+		if _held_weapon != null:
+			_show_in_front(_held_weapon)
+			_held_weapon.position = HELD_POSITION + Vector3(0.0, 0.0, -0.2)
+			_held.get_parent().add_child(_held_weapon)
+	var first_person: bool = _spring_arm.spring_length == 0.0 and not _map_view.active
+	if _held_weapon != null:
+		_held_weapon.visible = first_person
+	_held.visible = not slot.is_empty() and _held_weapon == null and first_person
 	if slot.is_empty():
 		return
 	var box := BoxMesh.new()
@@ -360,6 +378,16 @@ func _update_held() -> void:
 	box.size = Vector3(0.05, 0.05, 0.4) if long else Vector3(0.1, 0.1, 0.1)
 	_held.mesh = box
 	(_held.material_override as StandardMaterial3D).albedo_color = Color.html(String(_items.get(slot["item"], {}).get("color", "#ff00ff")))
+
+
+## Damit die Waffe nicht in der Wand verschwindet, wenn man direkt davor steht: sie wird gezeichnet, als wäre sie näher.
+static func _show_in_front(model: Node3D) -> void:
+	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		for surface: int in mesh.mesh.get_surface_count():
+			var material := mesh.get_active_material(surface).duplicate() as BaseMaterial3D
+			material.use_z_clip_scale = true
+			material.z_clip_scale = 0.1
+			mesh.set_surface_override_material(surface, material)
 
 
 ## Der Platz, den die Figur einnimmt (für „kein Block in der Figur").

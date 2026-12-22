@@ -493,5 +493,110 @@
 				}
 			]
 		}
+	},
+	"sulfur": {
+		"name": "Schwefel",
+		"stack_size": 64,
+		"color": "#e0c62f",
+		"icon": "items/sulfur",
+		"research_value": 0.5
+	},
+	"gunpowder": {
+		"name": "Schießpulver",
+		"stack_size": 64,
+		"color": "#3a3a40",
+		"icon": "items/gunpowder",
+		"research_value": 0.5
+	},
+	"bullets": {
+		"name": "Kugeln",
+		"stack_size": 64,
+		"color": "#d9b14a",
+		"icon": "items/bullets",
+		"research_value": 0.0
+	},
+	"rocket": {
+		"name": "Rakete",
+		"stack_size": 16,
+		"color": "#b23a2e",
+		"icon": "items/rocket",
+		"research_value": 0.0
+	},
+	"pistol": {
+		"name": "Pistole",
+		"stack_size": 1,
+		"color": "#8a8f98",
+		"icon": "items/pistol",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "weapon",
+			"durability": 200,
+			"enchant_slots": 1,
+			"effects": [],
+			"model": "pistol",
+			"ranged": {
+				"ammo": "bullets",
+				"damage": 14,
+				"cooldown": 0.45,
+				"automatic": false,
+				"range": 60,
+				"spread_degrees": 0.3,
+				"projectile_speed": 90.0,
+				"color": "#ffd76a"
+			}
+		}
+	},
+	"machine_gun": {
+		"name": "Maschinengewehr",
+		"stack_size": 1,
+		"color": "#6e737c",
+		"icon": "items/machine_gun",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "weapon",
+			"durability": 600,
+			"enchant_slots": 1,
+			"effects": [],
+			"model": "machine_gun",
+			"ranged": {
+				"ammo": "bullets",
+				"damage": 8,
+				"cooldown": 0.12,
+				"automatic": true,
+				"range": 60,
+				"spread_degrees": 1.5,
+				"projectile_speed": 90.0,
+				"color": "#ffd76a"
+			}
+		}
+	},
+	"rocket_launcher": {
+		"name": "Raketenwerfer",
+		"stack_size": 1,
+		"color": "#5c616a",
+		"icon": "items/rocket_launcher",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "weapon",
+			"durability": 60,
+			"enchant_slots": 1,
+			"effects": [],
+			"model": "rocket_launcher",
+			"ranged": {
+				"ammo": "rocket",
+				"damage": 80,
+				"cooldown": 2.5,
+				"automatic": false,
+				"range": 90,
+				"spread_degrees": 0.0,
+				"projectile_speed": 28.0,
+				"model": "rocket",
+				"explosion": {
+					"radius": 4.0,
+					"edge_damage": 0.25,
+					"crater": 2.5
+				}
+			}
+		}
 	}
 }

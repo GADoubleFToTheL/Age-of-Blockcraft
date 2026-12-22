@@ -66,6 +66,10 @@ Man muss nicht beides voll ausbauen. Wer stark auf Magie geht, ist in Technik la
 | 7 | Moderne | Aluminium, Kunststoff, Stahlbeton, Kupferkabel | Raffinerie, Flugfeld; Soldat, Panzer, Flugzeug | Treibstoff, Funk, Raketentechnik |
 | 8 | Raumfahrt | Titan, Verbundstoff, Solarpaneel | Raketenwerk, Startrampe; Drohne, Raketenwerfer | Raketenantrieb, Satellit, **Raketenstart** |
 
+**Stand im Spiel:** Umgesetzt sind Zeitalter 1–3 und danach direkt die **Pulverzeit** als Zeitalter 4 (Schwefel,
+Schießpulver, Pulvermühle, Schusswaffen – siehe 6c). Sie fasst die Waffen der Zeitalter 5–7 in einem Schritt zusammen.
+Die Tabelle bleibt die Ideensammlung; kommen Mittelalter & Co. dazu, wandert die Pulverzeit nach hinten.
+
 **Raketenforschung** zieht sich als roter Faden durch: Feuerwerk (5) → Kriegsraketen (6) → Flüssigtreibstoff (7)
 → Orbitalrakete (8). Siegbedingung „Technik": eine Rakete erfolgreich starten.
 
@@ -123,11 +127,6 @@ Punkte gibt es durch:
 - **Meilensteine** (`data/milestones.json`): einmalige Punkte, z. B. erstes Lager, erstes Kupfer, Bronzezeit erreicht
 
 Der Baum ordnet sich selbst aus `techs.json` an (Voraussetzungen links, Zeitalter als Spaltengruppen).
-
-**Vorgemerkt – Schusswaffen zum Herstellen (eigene Etappe nach Version 0.1):**
-Pistole, Gewehr, Maschinengewehr und Raketenwerfer für die eigene Figur und passende Einheiten, passend zu den
-Zeitaltern 5–7 (Schießpulver, Industrie, Moderne). Baut auf den Waffen aus der Schmiede und dem Fernkampf aus
-Etappe 8 auf. Neu dafür: Schießen mit der Figur, Munition, Dauerfeuer, Explosionen (Flächenschaden, zerstörte Blöcke).
 
 ## 6a. Herstellen, Werkzeug und Waffen der Figur
 
@@ -203,6 +202,23 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 **Wald (`data/world.json`):** Gefällte Bäume wachsen nach: nach einer Pause der Stamm Block für Block, zuletzt die
 Krone. Nahe an Gebäuden und dort, wo von Hand gebaut wird, wächst nichts nach. So geht das Holz keinem Volk aus.
 
+## 6c. Schusswaffen (Pulverzeit)
+
+- **Weg dahin:** Eisenwerkzeug → Aufstieg in die Pulverzeit → Forschung Pistole → Maschinengewehr → Raketen.
+- **Schwefel** (gelbe Punkte im Stein, 2–10 Blöcke unter der Steinoberkante, mindestens Bronze-Spitzhacke) und Holz
+  werden in der **Pulvermühle** zu Schießpulver. Aus Eisen und Schießpulver entstehen an der Schmiede Kugeln und Raketen.
+- **Figur:** Mit einer Schusswaffe in der Hand schießt die linke Maustaste immer (kein Abbauen, kein Schlagen).
+  Jeder Schuss verbraucht Munition aus dem Inventar und nutzt die Waffe ab. Die Zahl steht über der Schnellleiste,
+  der Balken am Fadenkreuz zeigt, wann die Waffe wieder bereit ist. Schärfe wirkt auch auf Schusswaffen.
+- **Pistole:** ein Schuss je Klick, genau. **Maschinengewehr:** Dauerfeuer beim Halten, streut.
+  **Raketenwerfer:** langsames Geschoss, Explosion mit Schaden im Umkreis und Krater.
+- **Explosionen** treffen nur Feinde des Schützen (nicht ihn selbst, nicht seine Leute und Gebäude). Der Boden unter
+  Gebäuden bleibt stehen. Gesprengte Blöcke geben nichts her.
+- **Einheiten:** Pistolenschütze, MG-Schütze und Raketenschütze aus der Kaserne. Sie kosten Eisen und Schießpulver,
+  brauchen danach aber keine Munition (wie der Bogenschütze). Auch das Gegner-Volk steigt so weit auf.
+- **Daten:** Waffe der Figur = Block `"ranged"` bei `"equipment"` in `items.json`, Einheit = `"ranged"` in `units.json`,
+  Explosion = `"explosion": {radius, edge_damage, crater}`. Eine weitere Schusswaffe braucht nur Daten.
+
 ## 8. Umfang – ehrlich
 
 Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
@@ -228,6 +244,7 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
    Fenster und Anzeigen (einheitlicher Stil), Gesamteindruck
 10. Spielmodi + Speichern (siehe 6b) – umgesetzt
 11. Herstellen im Raster, Werkzeug-Stufen, Haltbarkeit, Schlag-Aufladung (siehe 6a) – umgesetzt
+12. Pulverzeit und Schusswaffen: Pistole, Maschinengewehr, Raketenwerfer (siehe 6c) – umgesetzt
 
 **Merkliste Optik-Etappe:**
 - Nur freie Lizenzen (z. B. Kenney, CC0), keine Namen, Grafiken oder Sounds aus bekannten Spielen.
@@ -242,4 +259,4 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 - Gegenstände: Bilder als `"icon"` in `data/items.json`. Fenster: ein gemeinsames Aussehen in `assets/ui/theme.tres`.
 - Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"` in `data/settings.json`.
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).
-- Offen (Vorschläge): Waffen/Werkzeug in der Hand, Bilder für Rüstung/Beutel/Mana, Sounds, eigene Schrift.
+- Offen (Vorschläge): Werkzeug und Schwerter als Modell in der Hand (Schusswaffen haben eins), Bilder für Rüstung/Beutel/Mana, Sounds, eigene Schrift.

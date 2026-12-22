@@ -16,6 +16,12 @@ static func durability_of(slot: Dictionary, items: Dictionary) -> int:
 	return 0 if slot.is_empty() else int(items.get(slot["item"], {}).get("equipment", {}).get("durability", 0))
 
 
+## Schuss-Werte des Stücks in der Hand ("ranged" in items.json: Munition, Schaden, Pause, Dauerfeuer, Reichweite …);
+## {} = keine Schusswaffe.
+static func ranged_of(slot: Dictionary, items: Dictionary) -> Dictionary:
+	return {} if slot.is_empty() else items.get(slot["item"], {}).get("equipment", {}).get("ranged", {})
+
+
 ## Alle Werte-Änderungen eines Feldes ({"stat", "op", "value"}).
 static func effects_of(slot: Dictionary, items: Dictionary, enchantments: Dictionary) -> Array:
 	if slot.is_empty():

@@ -1,8 +1,12 @@
 class_name Arrow
-extends MeshInstance3D
-## Geschoss (Pfeil): fliegt gerade zu der Stelle, an der das Ziel beim Schuss stand.
-## Es trifft, wenn das Ziel bei der Ankunft noch dort ist; wer weiterläuft, weicht aus. Gebäude stehen still.
-## Tempo und Trefferbreite kommen aus dem Block "ranged" der Einheit (units.json).
+extends Node3D
+## Geschoss: Pfeil, Kugel oder Rakete. Werte aus dem Block "ranged" der Einheit (units.json) oder der Waffe (items.json).
+## Einheiten schießen auf ein Ziel (shoot): das Geschoss fliegt gerade zu der Stelle, an der das Ziel beim Schuss stand,
+## und trifft, wenn es bei der Ankunft noch dort ist; wer weiterläuft, weicht aus.
+## Die Figur zielt frei (fire): das Geschoss fliegt geradeaus, bis es einen Feind, ein Gebäude oder einen Block trifft.
+## Mit "explosion" platzt es am Ende (siehe Explosion).
+
+const MODEL_LENGTH: float = 0.6  ## so lang ist ein Geschoss mit eigenem Modell ("model")
 
 var _target: Node3D
 var _aim: Vector3
@@ -10,25 +14,67 @@ var _damage: float
 var _speed: float
 var _hit_radius: float
 var _shooter: Node3D
+var _explosion: Dictionary
+var _world: WorldAccess
+var _village: Village  ## Volk des Schützen: seine Gegner nehmen Schaden, er selbst und seine Leute nicht
+var _free: bool = false  ## freier Schuss der Figur: _aim ist nur das Ende der Reichweite
 
 
-## Schießt von from auf target; root ist der Knoten, unter dem der Pfeil fliegt.
-static func shoot(root: Node, from: Vector3, target: Node3D, damage: float, ranged: Dictionary, shooter: Node3D) -> Arrow:
-	var arrow := Arrow.new()
+## Schießt von from auf target; root ist der Knoten, unter dem das Geschoss fliegt. world wird nur für Explosionen gebraucht.
+static func shoot(root: Node, from: Vector3, target: Node3D, damage: float, ranged: Dictionary, shooter: Node3D,
+		world: WorldAccess = null) -> Arrow:
+	var arrow: Arrow = _create(root, from, Combat.box_of(target).get_center(), damage, ranged, shooter, world)
 	arrow._target = target
-	arrow._aim = Combat.box_of(target).get_center()
+	if shooter != null:
+		arrow._village = shooter.get("village") as Village
+	return arrow
+
+
+## Freier Schuss von from in Richtung aim, höchstens "range" Blöcke weit.
+static func fire(root: Node, from: Vector3, aim: Vector3, damage: float, ranged: Dictionary, shooter: Node3D,
+		world: WorldAccess, village: Village) -> Arrow:
+	var end: Vector3 = from + from.direction_to(aim) * float(ranged.get("range", 60.0))
+	var arrow: Arrow = _create(root, from, end, damage, ranged, shooter, world)
+	arrow._village = village
+	arrow._free = true
+	return arrow
+
+
+static func _create(root: Node, from: Vector3, aim: Vector3, damage: float, ranged: Dictionary, shooter: Node3D,
+		world: WorldAccess) -> Arrow:
+	var arrow := Arrow.new()
+	arrow._aim = aim
 	arrow._damage = damage
 	arrow._speed = float(ranged.get("projectile_speed", 20.0))
 	arrow._hit_radius = float(ranged.get("hit_radius", 0.8))
+	arrow._explosion = ranged.get("explosion", {})
 	arrow._shooter = shooter
-	var box := BoxMesh.new()
-	box.size = Vector3(0.06, 0.06, 0.7)
-	arrow.mesh = box
+	arrow._world = world
+	arrow.add_child(_shape(ranged))
 	root.add_child(arrow)
 	arrow.global_position = from
-	if not from.is_equal_approx(arrow._aim):
-		arrow.look_at(arrow._aim, Vector3.UP if absf((arrow._aim - from).normalized().y) < 0.99 else Vector3.RIGHT)
+	if not from.is_equal_approx(aim):
+		arrow.look_at(aim, Vector3.UP if absf((aim - from).normalized().y) < 0.99 else Vector3.RIGHT)
 	return arrow
+
+
+## Aussehen: Modell aus assets/weapons/ ("model"), sonst ein schmaler Stab – mit "color" leuchtend (Leuchtspur).
+static func _shape(ranged: Dictionary) -> Node3D:
+	var model: Node3D = Models.weapon(String(ranged.get("model", "")))
+	if model != null:
+		model.scale = Vector3.ONE * MODEL_LENGTH / Models.bounds_of(model).size.y
+		model.rotation.x = -PI / 2.0  # das Modell steht aufrecht, geflogen wird nach -Z
+		return model
+	var stick := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = Vector3(0.06, 0.06, 0.7)
+	if ranged.has("color"):
+		var material := StandardMaterial3D.new()
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.albedo_color = Color.html(String(ranged["color"]))
+		box.material = material
+	stick.mesh = box
+	return stick
 
 
 ## Trifft ein Geschoss, das bei aim ankommt, dieses Ziel (Kasten box)?
@@ -38,9 +84,36 @@ static func hits(aim: Vector3, box: AABB, hit_radius: float) -> bool:
 
 func _process(delta: float) -> void:
 	var step: float = _speed * delta
-	if global_position.distance_to(_aim) > step:
+	if _free:
+		_fly_free(minf(step, global_position.distance_to(_aim)))
+	elif global_position.distance_to(_aim) > step:
 		global_position = global_position.move_toward(_aim, step)
+	else:
+		global_position = _aim
+		_land(_target if Combat.is_alive(_target) and hits(_aim, Combat.box_of(_target), _hit_radius) else null)
+
+
+## Ein Stück geradeaus: trifft das Erste im Weg – Feind, Gebäude (auch das eigene, das nimmt aber keinen Schaden) oder Block.
+func _fly_free(step: float) -> void:
+	var direction: Vector3 = -global_basis.z
+	var block: VoxelRaycastResult = null if _world == null else _world.raycast(global_position, direction, step)
+	var reach: float = step if block == null else minf(step, block.distance)
+	var foes: Array[Node3D] = Combat.targets_of(_village.enemies).filter(Combat.is_alive)
+	var thing: Node3D = Combat.pick(foes + _village.buildings, global_position, direction, reach)
+	if thing != null:
+		global_position += direction * Combat.ray_distance(thing, global_position, direction)
+		_land(thing if thing in foes else null)
 		return
-	if Combat.is_alive(_target) and hits(_aim, Combat.box_of(_target), _hit_radius):
-		_target.call("take_damage", _damage, _shooter if is_instance_valid(_shooter) else null)
+	global_position += direction * reach
+	if block != null or global_position.is_equal_approx(_aim):
+		_land(null)
+
+
+## Ende des Flugs: mit "explosion" platzt es (das trifft auch das Ziel selbst), sonst nimmt nur das Ziel Schaden.
+func _land(target: Node3D) -> void:
+	var shooter: Node3D = _shooter if is_instance_valid(_shooter) else null
+	if not _explosion.is_empty():
+		Explosion.blast(get_parent(), global_position, _damage, _explosion, shooter, _world, _village)
+	elif target != null:
+		target.call("take_damage", _damage, shooter)
 	queue_free()

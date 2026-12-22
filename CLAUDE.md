@@ -24,11 +24,13 @@ Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
 - `data/blocks.json` – Blöcke (Zeitalter, Härte, benötigtes Werkzeug mit Art und Stufe, Drop, Textur aus `assets/blocks/`)
 - `data/ages.json` – Zeitalter und Aufstiegskosten
 - `data/techs.json` – Forschungen (Kosten, Voraussetzungen, Effekte)
-- `data/units.json`, `data/buildings.json` (Aussehen: `"model"` nennt ein Modell aus `assets/units/` bzw. `assets/buildings/`)
+- `data/units.json`, `data/buildings.json` (Aussehen: `"model"` nennt ein Modell aus `assets/units/` bzw. `assets/buildings/`;
+  Fernkampf: `"ranged"`, Waffe in der Hand: `"weapon"` aus `assets/weapons/`)
 - `data/enchantments.json` – Verzauberungen (für welche Gegenstände, Stufen, Effekte, Kosten)
 - `data/settings.json` – Grafik-Einstellungen (Sichtweite, Einheitenlimit, Effekte), Abstand des automatischen Speicherns
 - `data/items.json` – Gegenstände (Name, Stapelgröße, Farbe, Bild, welcher Block gesetzt wird, Rucksack-Felder;
-  bei Werkzeug und Waffen: Art, Stufe, Haltbarkeit, Wirkung)
+  bei Werkzeug und Waffen: Art, Stufe, Haltbarkeit, Wirkung; bei Schusswaffen `"ranged"`: Munition, Schaden, Pause,
+  Dauerfeuer, Reichweite, Explosion)
 - `data/recipes.json` – Rezepte zum Herstellen (Muster im Raster, Ergebnis, nötiges Gebäude, nötige Forschung)
 - `data/player.json` – Grundwerte der Figur (Felder in Schnellleiste/Inventar, Abbau-Tempo, Reichweite, Modell)
 - `data/ai.json` – das Gegner-Volk (Name, Farbe, Lage des Dorfes, Start-Gebäude)
