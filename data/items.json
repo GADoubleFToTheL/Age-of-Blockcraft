@@ -620,5 +620,37 @@
 				"flash": 0.7
 			}
 		}
+	},
+	"bow": {
+		"name": "Bogen",
+		"stack_size": 1,
+		"color": "#b9704a",
+		"icon": "items/bow",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "weapon",
+			"durability": 200,
+			"enchant_slots": 1,
+			"effects": [],
+			"model": "bow",
+			"ranged": {
+				"ammo": "arrow",
+				"damage": 6,
+				"cooldown": 1.0,
+				"automatic": true,
+				"range": 30,
+				"spread_degrees": 0.5,
+				"projectile_speed": 32.0,
+				"model": "arrow",
+				"sound": "bow"
+			}
+		}
+	},
+	"arrow": {
+		"name": "Pfeile",
+		"stack_size": 64,
+		"color": "#d9b28a",
+		"icon": "items/arrow",
+		"research_value": 0.0
 	}
 }

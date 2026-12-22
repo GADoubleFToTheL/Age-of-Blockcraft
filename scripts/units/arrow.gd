@@ -18,6 +18,7 @@ var _hit_radius: float
 var _shooter: Node3D
 var _explosion: Dictionary
 var _world: WorldAccess
+var _energy: float  ## so viel Energie bekommt die Figur, wenn sie damit trifft
 var _village: Village  ## Volk des Schützen: seine Gegner nehmen Schaden, er selbst und seine Leute nicht
 var _start: Vector3
 var _free: bool = false  ## freier Schuss der Figur: _aim ist nur das Ende der Reichweite
@@ -26,7 +27,7 @@ var _free: bool = false  ## freier Schuss der Figur: _aim ist nur das Ende der R
 ## Schießt von from auf target; root ist der Knoten, unter dem das Geschoss fliegt. world wird nur für Explosionen gebraucht.
 static func shoot(root: Node, from: Vector3, target: Node3D, damage: float, ranged: Dictionary, shooter: Node3D,
 		world: WorldAccess = null) -> Arrow:
-	var arrow: Arrow = _create(root, from, Combat.box_of(target).get_center(), damage, ranged, shooter, world)
+	var arrow: Arrow = create(root, from, Combat.box_of(target).get_center(), damage, ranged, shooter, world)
 	arrow._target = target
 	Sounds.at(String(ranged.get("sound", "")), from)
 	if shooter != null:
@@ -38,7 +39,7 @@ static func shoot(root: Node, from: Vector3, target: Node3D, damage: float, rang
 static func fire(root: Node, from: Vector3, aim: Vector3, damage: float, ranged: Dictionary, shooter: Node3D,
 		world: WorldAccess, village: Village) -> Arrow:
 	var end: Vector3 = from + from.direction_to(aim) * float(ranged.get("range", 60.0))
-	var arrow: Arrow = _create(root, from, end, damage, ranged, shooter, world)
+	var arrow: Arrow = create(root, from, end, damage, ranged, shooter, world)
 	arrow._village = village
 	arrow._free = true
 	arrow._start = from
@@ -48,13 +49,15 @@ static func fire(root: Node, from: Vector3, aim: Vector3, damage: float, ranged:
 	return arrow
 
 
-static func _create(root: Node, from: Vector3, aim: Vector3, damage: float, ranged: Dictionary, shooter: Node3D,
+## Das Geschoss selbst. Ohne Ziel und ohne Volk fliegt es nur fürs Auge und verschwindet bei aim.
+static func create(root: Node, from: Vector3, aim: Vector3, damage: float, ranged: Dictionary, shooter: Node3D,
 		world: WorldAccess) -> Arrow:
 	var arrow := Arrow.new()
 	arrow._aim = aim
 	arrow._damage = damage
 	arrow._speed = float(ranged.get("projectile_speed", 20.0))
 	arrow._hit_radius = float(ranged.get("hit_radius", 0.8))
+	arrow._energy = float(ranged.get("energy_on_hit", 0.0))
 	arrow._explosion = ranged.get("explosion", {})
 	arrow._shooter = shooter
 	arrow._world = world
@@ -147,6 +150,8 @@ func _fly_free(step: float, last: bool) -> void:
 ## Ende des Flugs: mit "explosion" platzt es (das trifft auch das Ziel selbst), sonst nimmt nur das Ziel Schaden.
 func _land(target: Node3D) -> void:
 	var shooter: Node3D = _shooter if is_instance_valid(_shooter) else null
+	if target != null and shooter is Player:
+		(shooter as Player).abilities.gain(_energy)
 	if not _explosion.is_empty():
 		Explosion.blast(get_parent(), global_position, _damage, _explosion, shooter, _world, _village)
 	elif target != null:

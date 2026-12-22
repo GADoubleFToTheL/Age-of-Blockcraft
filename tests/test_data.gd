@@ -238,6 +238,7 @@ func test_classes_reference_known_things() -> void:
 		assert_bool(ResourceLoader.exists(Figure.MODEL_DIR + String(entry["model"]) + ".glb")).override_failure_message("'%s': Modell fehlt" % class_id).is_true()
 		for item_id: String in entry.get("start_items", {}):
 			assert_bool(_items.has(item_id)).override_failure_message("'%s' startet mit unbekanntem '%s'" % [class_id, item_id]).is_true()
+		assert_bool(not entry.has("weapon") or ResourceLoader.exists(Models.WEAPON_DIR + String(entry["weapon"]) + ".glb")).is_true()
 		var hero := Hero.new(config, class_id, _items)
 		var slots: Array = []
 		var effects: Array = entry["effects"].duplicate()

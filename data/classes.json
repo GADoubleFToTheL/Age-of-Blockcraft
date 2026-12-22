@@ -470,7 +470,9 @@
 		},
 		"archer": {
 			"name": "Schütze",
-			"description": "Macht mit Bogen und Schusswaffen mehr Schaden, weicht aus und lässt Pfeile regnen. Hält etwas weniger aus.",
+			"description": "Macht mit Bogen und Schusswaffen mehr Schaden und weicht aus. Startet mit Bogen und Pfeilen.",
+			"start_items": { "bow": 1, "arrow": 32 },
+			"weapon": "bow",
 			"model": "character-f",
 			"combat": true,
 			"effects": [
@@ -497,7 +499,7 @@
 					"ability": {
 						"icon": "arrow_fan", "color": "#e8d8a8", "sound": "bow",
 						"slot": 2, "kind": "shot", "energy": 30, "cooldown": 6,
-						"damage": 8, "count": 5, "fan_degrees": 6, "range": 25, "projectile_speed": 30
+						"damage": 8, "count": 5, "fan_degrees": 6, "range": 25, "projectile_speed": 30, "model": "arrow"
 					}
 				},
 				"thrifty": {

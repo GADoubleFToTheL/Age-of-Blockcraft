@@ -145,6 +145,36 @@
 		},
 		"requires_tech": "stone_tools"
 	},
+	"bow": {
+		"pattern": [
+			"S ",
+			"PS",
+			"S "
+		],
+		"key": {
+			"S": "stick",
+			"P": "planks"
+		},
+		"result": {
+			"item": "bow",
+			"count": 1
+		},
+		"requires_tech": "stone_tools"
+	},
+	"arrow": {
+		"pattern": [
+			"F",
+			"S"
+		],
+		"key": {
+			"F": "flint",
+			"S": "stick"
+		},
+		"result": {
+			"item": "arrow",
+			"count": 4
+		}
+	},
 	"bronze_pickaxe": {
 		"pattern": [
 			" M ",

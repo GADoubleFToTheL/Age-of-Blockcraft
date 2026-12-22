@@ -15,8 +15,11 @@ const STEP_LENGTH: float = 2.2  ## Blöcke je Schritt (für den Ton)
 const HELD_POSITION := Vector3(0.32, -0.28, -0.55)  ## Gegenstand in der Hand, unten rechts vor der Kamera
 const TOOL_OFFSET := Vector3(0.07, -0.19, -0.12)  ## Werkzeug und Schwert, dazu verschoben …
 const TOOL_TURN := Vector3(-25.0, 50.0, 0.0)  ## … und gedreht, damit man sie schräg von der Seite sieht (Grad)
+const BOW_OFFSET := Vector3(0.12, 0.02, -0.5)  ## dasselbe für den Bogen
+const BOW_TURN := Vector3(-10.0, 55.0, -5.0)
 const SWING_MOVE := Vector3(-0.2, 0.07, -0.08)  ## ein Hieb bewegt die Hand so weit zum Fadenkreuz hin …
 const SWING_TURN := Vector3(-60.0, 30.0, 0.0)  ## … und kippt sie dabei nach vorn (Grad)
+const LEAP_SECONDS: float = 0.4  ## so lange trägt ein Ausweichsprung
 const SWING_SECONDS: float = 0.3  ## hin und zurück; so oft klingt auch ein Block beim Abbauen ("gap" in sounds.json)
 
 @export var speed: float = 5.0
@@ -66,6 +69,8 @@ var _held: MeshInstance3D  ## Anzeige des gewählten Gegenstands in der Ich-Sich
 var _held_weapon: Node3D  ## Modell der gewählten Waffe oder des Werkzeugs in der Ich-Sicht, sonst null
 var _held_key: String = ""
 var _muzzle: Vector3  ## Mündung von _held_weapon
+var _leap: Vector3  ## Tempo des Ausweichsprungs …
+var _leap_left: float = 0.0  ## … und wie lange er noch trägt
 var _walked: float = 0.0  ## Weg seit dem letzten Schritt
 
 
@@ -184,6 +189,7 @@ func _die() -> void:
 		_set_window(null)
 	health = max_health
 	velocity = Vector3.ZERO
+	_leap_left = 0.0
 	_ground_loaded = false  # am neuen Ort erst fallen, wenn das Gelände dort geladen ist
 	untargetable = true  # sonst würden die Angreifer sie am Lager gleich wieder besiegen
 	_protected_left = _protection
@@ -307,13 +313,14 @@ func _physics_process(delta: float) -> void:
 	elif Input.is_action_pressed("jump") and not _map_view.active:
 		velocity.y = stat("jump", jump_velocity)
 
-	var input: Vector2 = Vector2.ZERO
-	if not _map_view.active:  # in der Kartenansicht verschieben W A S D die Kamera, die Figur bleibt stehen
-		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
-	var direction: Vector3 = (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
+	var direction: Vector3 = _walk_direction()
 	var move_speed: float = stat("move_speed", speed)
 	velocity.x = direction.x * move_speed
 	velocity.z = direction.z * move_speed
+	if _leap_left > 0.0:
+		_leap_left -= delta
+		velocity.x = _leap.x
+		velocity.z = _leap.z
 	if _figure != null:
 		var busy: bool = Input.is_action_pressed("mine") and not _map_view.active and _window == null
 		_figure.play(Figure.animation_for(direction != Vector3.ZERO, busy, busy and _figure.is_armed(), _figure.is_armed()))
@@ -323,6 +330,22 @@ func _physics_process(delta: float) -> void:
 	if _walked >= STEP_LENGTH and is_on_floor():
 		_walked = 0.0
 		_step_sound()
+
+
+## Wohin die Tasten W A S D die Figur gerade schicken; ZERO = sie steht.
+func _walk_direction() -> Vector3:
+	if _map_view.active:  # in der Kartenansicht verschieben sie die Kamera, die Figur bleibt stehen
+		return Vector3.ZERO
+	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+	return (transform.basis * Vector3(input.x, 0.0, input.y)).normalized()
+
+
+## Schneller Satz über distance Blöcke in Laufrichtung, im Stehen nach hinten; so hoch wie ein Sprung, also auch über eine Stufe.
+func leap(distance: float) -> void:
+	var direction: Vector3 = _walk_direction()
+	_leap = (transform.basis.z if direction == Vector3.ZERO else direction) * distance / LEAP_SECONDS
+	_leap_left = LEAP_SECONDS
+	velocity.y = stat("jump", jump_velocity)
 
 
 ## Schritt auf dem Block unter den Füßen (an einer Kante der daneben, auf dem die Figur noch steht); auf einem Gebäude liegt dort keiner, das klingt nach Holz.
@@ -439,6 +462,7 @@ func _update_held() -> void:
 	var model: String = String(equipment.get("model", ""))
 	var color := Color.html(String(item.get("color", "#ff00ff")))
 	var gun: bool = equipment.has("ranged")
+	var barrel: bool = gun and equipment["ranged"].has("flash")  # mit Lauf und Mündungsfeuer, also kein Bogen
 	if _figure != null:
 		_figure.hold(model, color, gun)
 	var key: String = model + color.to_html()
@@ -449,11 +473,11 @@ func _update_held() -> void:
 		_held_weapon = Models.weapon(model, color)
 		if _held_weapon != null:
 			Models.show_in_front(_held_weapon)
-			_held_weapon.position = Vector3(0.0, 0.0, -0.2) if gun else TOOL_OFFSET
-			if gun:
+			_held_weapon.position = Vector3(0.0, 0.0, -0.2) if barrel else BOW_OFFSET if gun else TOOL_OFFSET
+			if barrel:
 				_muzzle = Models.muzzle_of(_held_weapon)
 			else:
-				_held_weapon.rotation_degrees = TOOL_TURN
+				_held_weapon.rotation_degrees = BOW_TURN if gun else TOOL_TURN
 			_hand.add_child(_held_weapon)
 	var first_person: bool = _spring_arm.spring_length == 0.0 and not _map_view.active
 	if _held_weapon != null:

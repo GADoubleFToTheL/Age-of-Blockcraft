@@ -9,6 +9,8 @@ extends RefCounted
 ## "shot" – Geschoss durchs Fadenkreuz mit "damage", "range" und "projectile_speed" (siehe Arrow), "count" Stück nebeneinander,
 ##   je "fan_degrees" auseinander. Mit "radius" platzt es (siehe Explosion).
 ## "blast" – der Block oder Gegner im Fadenkreuz explodiert.
+## "leap" – Satz über "distance" Blöcke (siehe Player.leap).
+## "rain" – Pfeilregen auf die Stelle im Fadenkreuz, höchstens "range" Blöcke weit weg (siehe ArrowRain).
 ## Blöcke aus einem Krater ("crater") landen im Rucksack, wenn die Figur sie auch von Hand bekäme; die anderen bleiben stehen.
 ## Energie und Wartezeiten stehen nicht im Spielstand: nach dem Laden ist alles bereit.
 
@@ -88,7 +90,12 @@ func _start(id: String, ability: Dictionary) -> String:
 			return ""
 		"blast":
 			return _blast(ability)
-	return "Diese Fähigkeit gibt es noch nicht"
+		"leap":
+			_player.leap(ability["distance"])
+			return ""
+		"rain":
+			return _rain(ability)
+	return "Unbekannte Art: %s" % ability.get("kind", "")
 
 
 func _circle(id: String, ability: Dictionary) -> void:
@@ -136,6 +143,17 @@ func _blast(ability: Dictionary) -> String:
 	return problem
 
 
+func _rain(ability: Dictionary) -> String:
+	var foe: Node3D = _aim.pointed_foe(ability["range"])
+	var hit: VoxelRaycastResult = _aim.pointed_voxel(ability["range"])
+	if foe == null and hit == null:
+		return "Zu weit weg"
+	var at: Vector3 = Vector3(hit.position) + Vector3(0.5, 1.0, 0.5) if foe == null else foe.global_position
+	ArrowRain.fall(_player.get_parent(), at, ability, _player, _aim.world)
+	AbilityRing.spread(_player.get_parent(), at, ability["radius"], Color.html(String(ability["color"])))
+	return ""
+
+
 func _explosion(ability: Dictionary) -> Dictionary:
 	var explosion: Dictionary = ability.duplicate()
 	explosion["sound"] = ability.get("hit_sound", "explosion")
@@ -143,8 +161,6 @@ func _explosion(ability: Dictionary) -> Dictionary:
 	return explosion
 
 
-## Wer von diesen steht im Umkreis der Figur? Immer eine neue Liste: wer besiegt wird, verschwindet aus der des Dorfes.
+## Wer von diesen steht im Umkreis der Figur? radius 0 = niemand.
 func _near(targets: Array[Node3D], radius: float) -> Array[Node3D]:
-	var center: Vector3 = _player.get_body_aabb().get_center()
-	return targets.filter(func(target: Node3D) -> bool:
-		return radius > 0.0 and Combat.is_alive(target) and Combat.distance_to_box(center, Combat.box_of(target)) <= radius)
+	return Combat.around(targets, _player.get_body_aabb().get_center(), radius if radius > 0.0 else -1.0)

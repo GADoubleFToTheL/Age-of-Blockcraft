@@ -123,6 +123,10 @@ func _ready() -> void:
 	_village.research.milestone.connect(func(_title: String, points: int) -> void: _player.hero.gain("milestone", points))
 	if not saved.is_empty():
 		_restore(saved)  # vor den Verbindungen unten: das Wiederaufbauen soll kein Spielende melden
+	if saved.is_empty() or String(SaveGame.read_header(GameSession.slot).get("class", "")).is_empty():  # neu, oder gerade nachgewählt
+		var start_items: Dictionary = _player.hero.info("start_items", {})
+		for item_id: String in start_items:
+			_player.inventory.add(item_id, int(start_items[item_id]))
 	_autosave_seconds = float(settings.get("autosave_minutes", 5.0)) * 60.0
 	_autosave_left = _autosave_seconds
 	_player.menu_chosen.connect(_on_menu_chosen)

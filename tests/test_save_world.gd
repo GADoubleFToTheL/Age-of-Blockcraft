@@ -143,6 +143,33 @@ func test_class_earns_experience_and_comes_back() -> void:
 	GameSession.class_id = ""
 
 
+## Bogen und Pfeile des Schützen: einmal am Anfang oder wenn ein alter Stand seine Klasse bekommt, nicht bei jedem Laden.
+func test_start_items_are_given_once() -> void:
+	GameSession.load_save = false
+	GameSession.class_id = "archer"
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	var inventory: Inventory = world._player.inventory
+	assert_int(inventory.count("bow")).is_equal(1)
+	assert_int(inventory.count("arrow")).is_equal(32)
+	inventory.remove_item("arrow", 30)
+	assert_bool(await world.save_game()).is_true()
+	world.free()
+	GameSession.load_save = true
+	world = WORLD.instantiate()
+	add_child(world)
+	assert_int(world._player.inventory.count("bow")).is_equal(1)
+	assert_int(world._player.inventory.count("arrow")).is_equal(2)
+	world.free()
+	var header: Dictionary = SaveGame.read_header(1)
+	header.erase("class")  # so sehen Stände von früher aus
+	assert_bool(SaveGame.write(1, header, SaveGame.read(1))).is_true()
+	world = auto_free(WORLD.instantiate())
+	add_child(world)
+	assert_int(world._player.inventory.count("arrow")).is_equal(34)
+	GameSession.class_id = ""
+
+
 func test_lost_game_is_not_reported_again() -> void:
 	GameSession.load_save = false
 	var world: Node = WORLD.instantiate()

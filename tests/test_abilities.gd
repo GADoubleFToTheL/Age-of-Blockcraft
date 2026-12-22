@@ -19,7 +19,7 @@ func after_test() -> void:
 	_own.enemies.clear()
 	_enemy.enemies.clear()
 	for child: Node in get_children():
-		if child is Arrow or child is Explosion or child is AbilityRing:
+		if child is Arrow or child is Explosion or child is AbilityRing or child is ArrowRain:
 			child.free()
 
 
@@ -195,9 +195,13 @@ func test_whirl_hits_everyone_around() -> void:
 	assert_float(player.abilities.energy).is_equal(0.0)  # Energie gibt es nur für Schläge mit der Hand oder Waffe
 
 
-## Das eine Geschoss, das gerade fliegt.
+## Die Geschosse, die gerade fliegen.
+func _shots() -> Array[Node]:
+	return get_children().filter(func(n: Node) -> bool: return n is Arrow and not n.is_queued_for_deletion())
+
+
 func _shot() -> Arrow:
-	return get_children().filter(func(n: Node) -> bool: return n is Arrow and not n.is_queued_for_deletion())[0]
+	return _shots()[0]
 
 
 ## Die Figur blickt nach -Z, das Auge ist 1,6 Blöcke über dem Boden.
@@ -288,6 +292,96 @@ func test_molten_rock_breaks_blocks() -> void:
 	_shot()._process(1.0)
 	assert_int(solid.size()).is_less(7)
 	assert_int(player.inventory.count("dirt")).is_equal(7 - solid.size())
+
+
+## Treffer mit Bogen oder Schusswaffe geben dem Schützen Energie, die Pfeile seiner Fähigkeiten nicht.
+func test_archer_gets_energy_for_hits_with_the_bow() -> void:
+	var player: Player = _player("archer", false)
+	var foe: Villager = _unit(_enemy, Vector3(0, 0, -6))
+	player.inventory.add("bow", 1)
+	player.inventory.add("arrow", 2)
+	player.abilities.energy = 50.0
+	var bow: Dictionary = Equipment.ranged_of(player.inventory.get_selected(), player._items)
+	player._interaction._shoot(bow)
+	_shot()._process(1.0)
+	assert_float(foe.health).is_equal_approx(100.0 - 6.0 * 1.2, 0.01)
+	assert_float(player.abilities.energy).is_equal(54.0)
+	assert_int(player.inventory.count("arrow")).is_equal(1)
+	player.rotation.y = PI  # daneben
+	player._interaction._charge = 1000.0
+	player._interaction._shoot(bow)
+	_shot()._process(2.0)
+	assert_float(player.abilities.energy).is_equal(54.0)
+	player.rotation.y = 0.0
+	player.hero.researched["arrow_fan"] = true
+	player.abilities.use(2)
+	for arrow: Node in _shots():
+		(arrow as Arrow)._process(1.0)
+	assert_float(player.abilities.energy).is_equal(24.0)
+
+
+func test_arrow_fan_spreads_evenly() -> void:
+	var player: Player = _player("archer", false)
+	player.hero.researched["arrow_fan"] = true
+	var foe: Villager = _unit(_enemy, Vector3(0, 0, -12))
+	assert_str(player.abilities.use(2)).is_empty()
+	var arrows: Array[Node] = _shots()
+	assert_int(arrows.size()).is_equal(5)
+	var sides: Array = arrows.map(func(arrow: Node) -> float: return rad_to_deg((-(arrow as Node3D).global_basis.z).signed_angle_to(Vector3.FORWARD, Vector3.UP)))
+	sides.sort()
+	for i: int in 5:
+		assert_float(sides[i]).is_equal_approx((i - 2) * 6.0, 2.0)  # die Mündung liegt etwas neben dem Auge
+	for arrow: Node in arrows:
+		(arrow as Arrow)._process(1.0)
+	assert_float(foe.health).is_equal(92.0)  # nur der mittlere trifft so weit weg
+	player.hero.researched["dense_fan"] = true
+	player.abilities.refill()
+	player.abilities.use(2)
+	assert_int(_shots().size()).is_equal(8)
+
+
+## Im Stehen geht der Satz nach hinten, sonst in Laufrichtung.
+func test_leap_covers_its_distance() -> void:
+	var player: Player = _player("archer", false)
+	player._ground_loaded = true
+	player.abilities.use(1)
+	for i: int in 40:
+		await get_tree().physics_frame
+	assert_float(player.global_position.z).is_between(6.7, 7.6)
+	assert_float(player.global_position.x).is_equal_approx(0.0, 0.01)
+	player.abilities.refill()
+	Input.action_press("move_left")
+	player.abilities.use(1)
+	Input.action_release("move_left")
+	assert_float(player._leap.x).is_equal_approx(-7.0 / Player.LEAP_SECONDS, 0.01)
+	assert_float(player._leap.z).is_equal_approx(0.0, 0.01)
+
+
+func test_arrow_rain_hits_everyone_there_wave_by_wave() -> void:
+	var player: Player = _player("archer", false)
+	player.hero.researched["arrow_rain"] = true
+	assert_str(player.abilities.use(3)).is_equal("Zu weit weg")
+	assert_float(player.abilities.energy).is_equal(100.0)
+	var target: Villager = _unit(_enemy, Vector3(0, 0, -20))
+	var beside: Villager = _unit(_enemy, Vector3(3, 0, -20))
+	var weak: Villager = _unit(_enemy, Vector3(-2, 0, -20), {"health": 10.0})
+	var away: Villager = _unit(_enemy, Vector3(6, 0, -20))
+	var friend: Villager = _unit(_own, Vector3(0, 0, -19))
+	assert_str(player.abilities.use(3)).is_empty()
+	var rain: ArrowRain = get_children().filter(func(n: Node) -> bool: return n is ArrowRain)[0]
+	rain._physics_process(0.02)
+	assert_float(target.health).is_equal(100.0)  # die ersten Pfeile sind noch in der Luft
+	rain._physics_process(0.5)
+	assert_float(target.health).is_equal(92.0)
+	for i: int in 10:
+		if not rain.is_queued_for_deletion():
+			rain._physics_process(0.5)
+	assert_float(target.health).is_equal(52.0)  # sechs Wellen
+	assert_float(beside.health).is_equal(52.0)
+	assert_bool(_enemy.units.has(weak)).is_false()
+	assert_float(away.health).is_equal(100.0)
+	assert_float(friend.health).is_equal(100.0)
+	assert_bool(rain.is_queued_for_deletion()).is_true()
 
 
 func test_upgrades_change_abilities() -> void:

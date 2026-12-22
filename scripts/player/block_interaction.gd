@@ -208,7 +208,9 @@ func _shoot(gun: Dictionary) -> void:
 			hint.emit("Keine Munition im Inventar: %s" % String(_items.get(ammo, {}).get("name", ammo)))
 		_mine_locked = true  # einmal je Druck melden, sonst verdeckt Halten jeden anderen Hinweis
 		return
-	launch(gun, _stat("ranged_damage", _stat("damage", float(gun.get("damage", 1.0)))))
+	var shot: Dictionary = gun.duplicate()
+	shot["energy_on_hit"] = _stat("energy_on_shot", 0.0)
+	launch(shot, _stat("ranged_damage", _stat("damage", float(gun.get("damage", 1.0)))))
 	_player.flash(float(gun.get("flash", 0.0)))
 	_charge = 0.0
 	_show_charge(float(gun.get("cooldown", 0.5)))

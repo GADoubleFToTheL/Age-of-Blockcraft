@@ -61,6 +61,11 @@ static func nearest(targets: Array[Node3D], from: Vector3, max_distance: float) 
 	return best
 
 
+## Alle lebenden Ziele im Umkreis radius von center. Immer eine neue Liste: wer besiegt wird, verschwindet aus der des Dorfes.
+static func around(targets: Array[Node3D], center: Vector3, radius: float) -> Array[Node3D]:
+	return targets.filter(func(target: Node3D) -> bool: return is_alive(target) and distance_to_box(center, box_of(target)) <= radius)
+
+
 ## Freie Schussbahn von from nach to? (kein Block dazwischen)
 static func has_sight(world: WorldAccess, from: Vector3, to: Vector3) -> bool:
 	return from.is_equal_approx(to) or world.raycast(from, from.direction_to(to), from.distance_to(to)) == null
