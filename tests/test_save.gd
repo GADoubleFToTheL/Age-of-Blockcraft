@@ -91,6 +91,26 @@ func test_pause_menu_stops_the_game_while_open() -> void:
 	assert_bool(still_paused).is_false()
 
 
+## Der Knopf im Esc-Menü geht alle Schwierigkeitsgrade durch; ohne Gegner gibt es ihn nicht.
+func test_pause_menu_changes_the_difficulty() -> void:
+	var menu: PauseMenu = auto_free(PauseMenu.new())
+	add_child(menu)
+	var actions: Array[String] = []
+	menu.chosen.connect(func(action: String) -> void: actions.append(action))
+	var names: Array[String] = []
+	for i: int in 4:
+		names.append(menu._difficulty.text.trim_prefix("Schwierigkeitsgrad: "))
+		menu._difficulty.pressed.emit()
+	assert_array(names).is_equal(["Mittel", "Schwer", "Leicht", "Mittel"])
+	assert_array(actions).is_equal(["difficulty", "difficulty", "difficulty", "difficulty"])
+	GameSession.difficulty_id = GameSession.DEFAULT_DIFFICULTY
+	GameSession.mode_id = "endless_peaceful"
+	menu = auto_free(PauseMenu.new())
+	add_child(menu)
+	GameSession.mode_id = "normal"
+	assert_object(menu._difficulty).is_null()
+
+
 func test_problem_tells_why_a_save_cannot_be_loaded() -> void:
 	var good: Dictionary = {"version": SaveGame.VERSION, "mode": "normal", "block_names": BLOCKS}
 	assert_str(SaveGame.problem(good, BLOCKS, MODES)).is_empty()
@@ -110,6 +130,11 @@ func test_play_time_and_slot_text() -> void:
 	var header: Dictionary = {"mode": "normal", "play_time": 2520.0, "saved_at": "17.12.2026 14:03"}
 	assert_str(MainMenu.slot_text(1, header, MODES, "")).is_equal("Platz 1 – Normal · 42 min · 17.12.2026 14:03")
 	assert_str(MainMenu.slot_text(1, header, MODES, "Zu alt")).is_equal("Platz 1 – nicht ladbar: Zu alt")
+	var difficulties: Dictionary = {"medium": {"name": "Mittel"}, "hard": {"name": "Schwer"}}
+	assert_str(MainMenu.slot_text(1, header, MODES, "", {}, difficulties)).contains(" · Gegner: Mittel · ")  # Stand von früher
+	header["difficulty"] = "hard"
+	assert_str(MainMenu.slot_text(1, header, MODES, "", {}, difficulties)).contains(" · Gegner: Schwer · ")
+	assert_str(MainMenu.slot_text(1, header, {"normal": {"enemy": false}}, "", {}, difficulties)).not_contains("Gegner")
 
 
 func test_inventory_comes_back() -> void:

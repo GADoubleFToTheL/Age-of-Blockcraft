@@ -17,7 +17,7 @@
 	},
 	"normal": {
 		"name": "Normal",
-		"description": "Das Spiel, wie es gedacht ist. Erster Angriff frühestens nach 20 Minuten.",
+		"description": "Normales Tempo. Gewonnen hast du, wenn das Hauptlager des Gegners zerstört ist.",
 		"goal": "main_building",
 		"goal_text": "Ziel: Zerstöre das Hauptlager des Gegners.",
 		"factors": {}

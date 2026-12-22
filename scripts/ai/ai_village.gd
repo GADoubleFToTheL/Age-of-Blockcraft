@@ -53,8 +53,21 @@ func configure(ai_village: Village, config: Dictionary, buildings: Dictionary, u
 	_help = config.get("help_per_minute", {})
 	_think_seconds = float(config.get("think_seconds", 2.0))
 	_build_radius = int(config.get("build_radius", 20))
+	village.tree_radius = roundi(config.get("tree_radius", village.tree_radius))
 	_next_attack = float(_attack.get("first_after", 1200.0))
-	_attack_size = int(_attack.get("size", 3))
+	_attack_size = roundi(_attack.get("size", 3))
+
+
+## Anderer Schwierigkeitsgrad mitten im Spiel (config: ai.json mit den neuen Faktoren). Vor dem ersten Angriff gilt alles wie
+## von Anfang an gewählt; danach rechnen sich Trupp und Wartezeit um. Soldaten und Gebäude, die es schon gibt, bleiben.
+func change_difficulty(config: Dictionary) -> void:
+	var old: Dictionary = _attack
+	var size: int = _attack_size
+	var next: float = _next_attack
+	configure(village, config, _buildings, _units, _items)
+	if _raiding or size > roundi(old["size"]):
+		_attack_size = roundi(size * float(_attack["size"]) / float(old["size"]))
+		_next_attack = next if _raiding else next + float(_attack["pause"]) - float(old["pause"])
 
 
 ## Für den Spielstand: die Uhr des Dorfes und der laufende Angriff (Soldaten als Platz in village.units).
@@ -130,7 +143,7 @@ static func step_done(step: Dictionary, state: Dictionary) -> bool:
 	if step.has("build"):
 		return int(state.get("buildings", {}).get(step["build"], 0)) >= int(step.get("count", 1))
 	if step.has("train"):
-		return int(state.get("units", {}).get(step["train"], 0)) >= int(step.get("count", 1))
+		return int(state.get("units", {}).get(step["train"], 0)) >= roundi(step.get("count", 1))
 	if step.has("research"):
 		return state.get("researched", {}).has(step["research"])
 	if step.has("advance"):
@@ -381,7 +394,7 @@ func _command_soldiers(more_coming: bool) -> void:
 	if _raiding:  # Angriff vorbei: Pause, der nächste wird größer
 		_raiding = false
 		_next_attack = _time + float(_attack.get("pause", 240.0))
-		_attack_size += int(_attack.get("growth", 2))
+		_attack_size += roundi(_attack.get("growth", 2))
 	var size: int = raid_size(home.size() - int(_attack.get("guard", 0)), _attack_size, more_coming or village.queued_units() > 0)
 	if _time < _next_attack or size <= 0 or foes.is_empty():
 		return

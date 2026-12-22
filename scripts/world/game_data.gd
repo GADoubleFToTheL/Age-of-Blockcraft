@@ -15,6 +15,7 @@ const ENCHANTMENTS_PATH: String = "res://data/enchantments.json"
 const AI_PATH: String = "res://data/ai.json"
 const WORK_PATH: String = "res://data/work.json"
 const MODES_PATH: String = "res://data/modes.json"
+const DIFFICULTIES_PATH: String = "res://data/difficulties.json"
 const WORLD_PATH: String = "res://data/world.json"
 const RECIPES_PATH: String = "res://data/recipes.json"
 const SOUNDS_PATH: String = "res://data/sounds.json"
@@ -34,6 +35,10 @@ static func mode() -> Dictionary:
 	return load_json(MODES_PATH).get(GameSession.mode_id, {})
 
 
-## Wie load_json, aber mit dem Tempo des gewählten Spielmodus verrechnet (GameMode). So liest das Spiel seine Daten.
-static func load_game(path: String) -> Dictionary:
-	return GameMode.scaled(path, load_json(path), mode().get("factors", {}))
+## Wie load_json, aber mit den Faktoren von Spielmodus und Schwierigkeitsgrad verrechnet (GameMode). So liest das Spiel seine
+## Daten. Ohne Angabe gelten die gewählten; ein unbekannter Schwierigkeitsgrad ändert nichts, das ist dann „Mittel“.
+static func load_game(path: String, mode_id: String = GameSession.mode_id, difficulty_id: String = GameSession.difficulty_id) -> Dictionary:
+	var data: Dictionary = load_json(path)
+	for chosen: Dictionary in [load_json(MODES_PATH).get(mode_id, {}), load_json(DIFFICULTIES_PATH).get(difficulty_id, {})]:
+		data = GameMode.scaled(path, data, chosen.get("factors", {}))
+	return data

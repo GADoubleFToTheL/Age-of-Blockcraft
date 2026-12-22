@@ -36,6 +36,8 @@ func _ready() -> void:
 	_mode = GameData.mode()
 	# Laden: der Startbildschirm hat geprüft, dass der Stand lesbar ist. Ist er es doch nicht, beginnt ein neues Spiel.
 	var saved: Dictionary = SaveGame.read(GameSession.slot) if GameSession.load_save and GameSession.slot > 0 else {}
+	if not saved.is_empty():  # vor dem Einlesen der Daten: davon hängt ab, wie stark der Gegner ist
+		GameSession.difficulty_id = String(SaveGame.read_header(GameSession.slot).get("difficulty", GameSession.DEFAULT_DIFFICULTY))
 	var blocks: Dictionary = GameData.load_game(GameData.BLOCKS_PATH)
 	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
 	var mesher := VoxelMesherBlocky.new()
@@ -325,7 +327,7 @@ func save_game() -> bool:
 	_saving = true
 	var terrain: Dictionary = await _world_access.save_terrain()
 	var now: Dictionary = Time.get_datetime_dict_from_system()
-	var header: Dictionary = {"mode": GameSession.mode_id, "class": _player.hero.class_id, "level": _player.hero.age,
+	var header: Dictionary = {"mode": GameSession.mode_id, "difficulty": GameSession.difficulty_id, "class": _player.hero.class_id, "level": _player.hero.age,
 		"play_time": _play_time, "block_names": _block_names,
 		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
 	var state: Dictionary = {"terrain": terrain, "play_time": _play_time, "player": _player.save_state(),
@@ -398,10 +400,12 @@ func _restore_village(village: Village, state: Dictionary) -> void:
 	village.changed.emit()
 
 
-## Aus dem Esc-Menü: speichern, zum Startbildschirm oder beenden (vorher wird gespeichert).
+## Aus dem Esc-Menü: speichern, Schwierigkeitsgrad umgestellt, zum Startbildschirm oder beenden (vorher wird gespeichert).
 func _on_menu_chosen(action: String) -> void:
 	if action == "save":
 		save_game()
+	elif action == "difficulty":
+		_ai.change_difficulty(GameData.load_game(GameData.AI_PATH))
 	else:
 		_leave(action == "menu")
 

@@ -401,13 +401,6 @@ func test_ai_data() -> void:
 		assert_int(int(what.get("age", 1))).override_failure_message("Plan: %s kommt vor seinem Zeitalter" % str(step)).is_less_equal(age)
 		var tech: String = String(what.get("requires_tech", ""))
 		assert_bool(tech.is_empty() or researched.has(tech)).override_failure_message("Plan: %s braucht vorher '%s'" % [str(step), tech]).is_true()
-	# Alle Leute aus dem Plan müssen gleichzeitig Platz haben, sonst nehmen billige Schritte den teuren die letzten Plätze weg.
-	var people: Dictionary = {}
-	for step: Dictionary in ai["plan"]:
-		var id: String = String(step.get("train", step.get("build", "")))
-		var per_step: int = 1 if step.has("train") else (buildings.get(id, {}).get("spawns", []) as Array).size()
-		people[id] = maxi(int(people.get(id, 0)), int(step.get("count", 1)) * per_step)
-	assert_int(people.values().reduce(func(a: int, b: int) -> int: return a + b, 0)).is_less_equal(int(ai["unit_limit"]))
 	var attack: Dictionary = ai.get("attack", {})
 	for key: String in ["first_after", "size", "pause", "defend_radius"]:
 		assert_float(float(attack.get(key, 0.0))).override_failure_message("ai.json attack: '%s' fehlt" % key).is_greater(0.0)
@@ -448,6 +441,38 @@ func test_work_data() -> void:
 				.is_less_equal(int(work.get("max_stair_steps", 0)))
 	for key: String in ["search_radius", "search_depth", "builders_per_site", "flee_radius", "calm_seconds"]:
 		assert_float(float(work.get(key, 0.0))).override_failure_message("work.json: '%s' fehlt" % key).is_greater(0.0)
+
+
+## Schwierigkeitsgrade: Sie ändern nur den Gegner. „Mittel“ ist ai.json, wie es dasteht (gilt auch für Spielstände von früher).
+func test_difficulties_data() -> void:
+	var difficulties: Dictionary = GameData.load_json(GameData.DIFFICULTIES_PATH)
+	var modes: Dictionary = GameData.load_json(GameData.MODES_PATH)
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	assert_dict(difficulties[GameSession.DEFAULT_DIFFICULTY]["factors"]).is_empty()
+	for id: String in difficulties:
+		assert_str(String(difficulties[id].get("name", ""))).is_not_empty()
+		for factor: String in difficulties[id]["factors"]:
+			var files: Array = GameMode.RULES.filter(func(rule: Array) -> bool: return rule[0] == factor).map(func(rule: Array) -> String: return rule[1])
+			assert_array(files).override_failure_message("'%s': Faktor '%s' gibt es nicht" % [id, factor]).is_not_empty()
+			assert_bool(files.all(func(path: String) -> bool: return path == GameData.AI_PATH)).override_failure_message("'%s': '%s' ändert mehr als den Gegner" % [id, factor]).is_true()
+			assert_float(float(difficulties[id]["factors"][factor])).is_greater(0.0)
+		for mode_id: String in modes:
+			var text: String = GameMode.difficulty_text(mode_id, id)
+			assert_bool(text.is_empty() or text.contains("{")).override_failure_message("'%s': Text unvollständig: %s" % [id, text]).is_false()
+		var ai: Dictionary = GameData.load_game(GameData.AI_PATH, "normal", id)
+		assert_int(roundi(ai["attack"]["growth"])).override_failure_message("'%s': die Angriffe wachsen nicht" % id).is_greater(0)
+		# Bäume in nicht geladenem Gelände finden die Holzfäller nicht.
+		assert_float(float(ai["tree_radius"]) + float(ai["build_radius"])).override_failure_message("'%s': tree_radius reicht über das geladene Gelände" % id) \
+			.is_between(1.0, float(GameData.load_json(GameData.SETTINGS_PATH)["village_view_distance"]))
+		# Alle Leute aus dem Plan müssen gleichzeitig Platz haben, sonst nehmen billige Schritte den teuren die letzten Plätze weg.
+		var people: Dictionary = {}
+		for step: Dictionary in ai["plan"]:
+			var what: String = String(step.get("train", step.get("build", "")))
+			var per_step: int = 1 if step.has("train") else (buildings.get(what, {}).get("spawns", []) as Array).size()
+			assert_int(roundi(step.get("count", 1))).override_failure_message("'%s': %s fällt weg" % [id, str(step)]).is_greater(0)
+			people[what] = maxi(int(people.get(what, 0)), roundi(step.get("count", 1)) * per_step)
+		assert_int(people.values().reduce(func(a: int, b: int) -> int: return a + b, 0)).override_failure_message("'%s': mehr Leute im Plan als unit_limit" % id) \
+			.is_less_equal(int(ai["unit_limit"]))
 
 
 ## Spielmodi: Ziel und Faktoren müssen bekannt sein, sonst spielt man stumm den falschen Modus.

@@ -42,6 +42,7 @@ Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
 - `data/work.json` – wie freie Dorfbewohner entscheiden (Wunsch-Vorrat, Suchumkreis, Treppentiefe, Flucht)
 - `data/world.json` – die Welt (wie dicht Bäume stehen, wie schnell sie nachwachsen)
 - `data/modes.json` – Spielmodi (Name, Ziel, Tempo-Faktoren, mit oder ohne Gegner)
+- `data/difficulties.json` – Schwierigkeitsgrade (Name, Beschreibung, Faktoren auf Zahlen in `data/ai.json`: sie ändern nur den Gegner)
 
 Spielstände liegen nicht im Projekt, sondern im Benutzerordner (`user://saves/`, drei Plätze).
 Neue Blöcke in `blocks.json` **immer ans Ende** setzen: das Gelände merkt sich Blöcke als Nummer in dieser Reihenfolge,

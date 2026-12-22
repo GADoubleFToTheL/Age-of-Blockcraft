@@ -5,7 +5,7 @@ extends CharacterBody3D
 ## Ohne offenes Fenster öffnet Esc das Menü (PauseMenu).
 ## Blick-Logik angelehnt an Zylann/voxelgame (MIT), siehe CREDITS.md.
 
-signal menu_chosen(action: String)  ## aus dem Esc-Menü: "save", "menu" oder "quit" – die Welt führt es aus
+signal menu_chosen(action: String)  ## aus dem Esc-Menü: "save", "difficulty", "menu" oder "quit" – die Welt führt es aus
 
 const THIRD_PERSON_DISTANCE: float = 4.0
 const SHOULDER_DISTANCE: float = 0.6  ## Kamera seitlich über der rechten Schulter, damit die Figur das Ziel nicht verdeckt
@@ -113,7 +113,8 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	abilities.setup(self)
 	_hud.show_hero(self)
 	_hud.pause_menu.chosen.connect(func(action: String) -> void:
-		_set_window(null)
+		if action != "difficulty":
+			_set_window(null)
 		if action != "resume":
 			menu_chosen.emit(action))
 	_hud.end_window.menu_requested.connect(func() -> void: menu_chosen.emit("menu"))

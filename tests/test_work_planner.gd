@@ -227,6 +227,25 @@ func test_free_villagers_build_sites_two_per_site() -> void:
 	assert_object(units[0].building_site()).is_null()  # fertig: zurück an die eigene Arbeit
 
 
+## Wie weit Holzfäller gehen, legt ihr Dorf fest (das des Gegners je nach Schwierigkeitsgrad).
+func test_woodcutters_go_as_far_as_their_village_allows() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	world.generator = WorldGenerator.new()
+	var village: Village = _village()
+	var home: Vector3 = _building(village, Vector3i(-1, 0, -1), false).get_aabb().get_center()
+	for cell_x: int in range(6, 9):  # der einzige Baum steht mehr als 48, aber keine 72 Blöcke weit weg
+		var tree: Dictionary = world.generator.tree_in_cell(cell_x, 0)
+		if not tree.is_empty() and Vector2(tree["base"].x + 0.5 - home.x, tree["base"].z + 0.5 - home.z).length() > 49.0:
+			world.cells[tree["base"]] = "log"
+			break
+	assert_int(world.cells.size()).is_equal(1)
+	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
+	unit.set_job("wood")
+	assert_that(unit._find_target()).is_null()
+	village.tree_radius = 72
+	assert_that(unit._find_target()).is_equal(world.cells.keys()[0])
+
+
 func test_free_villager_digs_up_a_known_deposit() -> void:
 	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
 	world.cells = {Vector3i(5, -1, 0): "grass", Vector3i(5, -2, 0): "clay", Vector3i(5, -2, 1): "clay", Vector3i(5, 0, 0): "log"}

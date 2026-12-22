@@ -1,10 +1,10 @@
 class_name GameMode
 extends RefCounted
-## Spielmodus (data/modes.json): Ziel und Tempo einer Partie.
-## Das Tempo sind Faktoren ("factors"), die beim Einlesen auf Zahlen der anderen Daten-Dateien wirken –
+## Spielmodus (data/modes.json): Ziel und Tempo einer Partie. Schwierigkeitsgrad (data/difficulties.json): wie stark der Gegner ist.
+## Beides sind Faktoren ("factors"), die beim Einlesen auf Zahlen der anderen Daten-Dateien wirken –
 ## so braucht kein Modus eigene Kopien von buildings.json und Co.
 
-## Faktor -> Datei und Weg zur Zahl ("*" = jeder Eintrag).
+## Faktor -> Datei und Weg zur Zahl ("*" = jeder Eintrag; in einer Liste nennt der Weg das Feld, das ein Eintrag haben muss).
 const RULES: Array = [
 	["build_time", GameData.BUILDINGS_PATH, ["*", "build_time"]],
 	["recipe_time", GameData.BUILDINGS_PATH, ["*", "recipe", "seconds"]],
@@ -20,11 +20,16 @@ const RULES: Array = [
 	["regrow_time", GameData.WORLD_PATH, ["trees", "grow_seconds"]],
 	["first_attack", GameData.AI_PATH, ["attack", "first_after"]],
 	["attack_pause", GameData.AI_PATH, ["attack", "pause"]],
+	["attack_size", GameData.AI_PATH, ["attack", "size"]],
+	["attack_size", GameData.AI_PATH, ["attack", "growth"]],
+	["enemy_soldiers", GameData.AI_PATH, ["plan", "train", "count"]],
+	["enemy_wait", GameData.AI_PATH, ["plan", "after", "after"]],
+	["enemy_tree_radius", GameData.AI_PATH, ["tree_radius"]],
 ]
 const GOALS: Array[String] = ["main_building", "all_buildings", "age", "none"]
 
 
-## Kopie von data, in der die Zahlen dieser Datei mit den Faktoren des Modus malgenommen sind.
+## Kopie von data, in der die Zahlen dieser Datei mit den Faktoren malgenommen sind.
 static func scaled(path: String, data: Dictionary, factors: Dictionary) -> Dictionary:
 	var result: Dictionary = data.duplicate(true)
 	for rule: Array in RULES:
@@ -34,14 +39,28 @@ static func scaled(path: String, data: Dictionary, factors: Dictionary) -> Dicti
 
 
 static func _scale(node: Variant, keys: Array, factor: float) -> void:
+	var key: String = keys[0]
+	if node is Array:
+		for entry: Dictionary in node:
+			if entry.has(key):
+				_scale(entry, keys.slice(1), factor)
+		return
 	if not node is Dictionary:
 		return
-	var key: String = keys[0]
 	if keys.size() > 1:
 		for child: Variant in (node.keys() if key == "*" else [key]):
 			_scale(node.get(child), keys.slice(1), factor)
 	elif node.has(key):
 		node[key] = float(node[key]) * factor
+
+
+## Beschreibung eines Schwierigkeitsgrads mit den Minuten, die in diesem Spielmodus gelten: {attack} = so lange kein Angriff,
+## {bronze} = vorher steigt der Gegner nicht in die Bronzezeit auf. Angefangene Minuten zählen nicht mit.
+static func difficulty_text(mode_id: String, difficulty_id: String) -> String:
+	var ai: Dictionary = GameData.load_game(GameData.AI_PATH, mode_id, difficulty_id)
+	var bronze: Array = ai["plan"].filter(func(step: Dictionary) -> bool: return int(step.get("advance", 0)) == 2)
+	return String(GameData.load_json(GameData.DIFFICULTIES_PATH).get(difficulty_id, {}).get("description", "")).format({
+		"attack": floori(float(ai["attack"]["first_after"]) / 60.0), "bronze": floori(float(bronze[0].get("after", 0.0)) / 60.0)})
 
 
 ## Spielende nach dem Ziel des Modus ("goal"): "won", "lost" oder "" (läuft noch).

@@ -140,25 +140,42 @@ func test_every_field_of_every_class_can_be_learned() -> void:
 		assert_float(all.points).override_failure_message("'%s': es muss etwas zu entscheiden geben" % class_id).is_less(nodes.size() - 1.0)
 
 
-## Startbildschirm: eine Karte je Klasse; ein Spielstand von früher führt beim Weiterspielen zur Auswahl, statt gleich zu starten.
-func test_menu_asks_for_the_class() -> void:
+## Startbildschirm: Modus, Schwierigkeitsgrad (nur mit Gegner), eine Karte je Klasse. Ein Spielstand von früher führt beim
+## Weiterspielen zur Auswahl der Klasse, statt gleich zu starten.
+func test_menu_asks_for_difficulty_and_class() -> void:
 	SaveGame.dir = "user://test_saves_hero"
 	SaveGame.write(1, {"mode": "endless_peaceful", "block_names": []}, {"play_time": 1.0})
 	SaveGame.write(2, {"mode": "normal", "block_names": [], "class": "mage", "level": 3, "play_time": 60.0, "saved_at": "heute"}, {"play_time": 1.0})
 	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
 	add_child(menu)
-	assert_bool(_texts(menu).has("Platz 2 – Normal · Magier, Stufe 3 · 1 min · heute")).is_true()
+	assert_bool(_texts(menu).has("Platz 2 – Normal · Gegner: Mittel · Magier, Stufe 3 · 1 min · heute")).is_true()
 	(_button(menu, "Weiterspielen")).pressed.emit()
 	assert_int(menu.find_children("*", "SubViewport", true, false).size()).is_equal(menu._classes.size())
 	assert_int(_texts(menu).filter(func(text: String) -> bool: return text.begins_with("Ohne Gegner")).size()).is_equal(2)  # friedliche Welt
 	_button(menu, "Zurück").pressed.emit()
 	assert_bool(_button(menu, "Beenden") != null).is_true()
 	menu._show_modes(3, false)
-	_button(menu, "Normal").pressed.emit()
-	assert_bool(_button(menu, "Heiler") != null).is_true()
+	_button(menu, "Lang").pressed.emit()
+	assert_bool(_button(menu, "Heiler") == null and _button(menu, "Leicht") != null).is_true()
+	assert_bool(_texts(menu).any(func(text: String) -> bool: return text.contains("ersten 22 Minuten") and text.contains("nach 12 Minuten"))).is_true()  # „Schwer“ im Modus „Lang“
+	_button(menu, "Schwer").pressed.emit()
+	assert_array(_button(menu, "Heiler").pressed.get_connections()[0]["callable"].get_bound_arguments()).is_equal([3, "long", false, "healer", "hard"])
 	assert_int(_texts(menu).filter(func(text: String) -> bool: return text.begins_with("Ohne Gegner")).size()).is_equal(0)
 	_button(menu, "Zurück").pressed.emit()
-	assert_bool(_button(menu, "Heiler") == null and _button(menu, "Schnell") != null).is_true()
+	assert_bool(_button(menu, "Heiler") == null and _button(menu, "Leicht") != null).is_true()
+	_button(menu, "Zurück").pressed.emit()
+	assert_bool(_button(menu, "Leicht") == null and _button(menu, "Schnell") != null).is_true()
+	_button(menu, "Endlose Welt, friedlich").pressed.emit()
+	assert_bool(_button(menu, "Heiler") != null).is_true()
+	_button(menu, "Zurück").pressed.emit()
+	assert_bool(_button(menu, "Schnell") != null).is_true()
+	menu._start(3, "long", false, "healer", "hard")
+	assert_array([GameSession.slot, GameSession.mode_id, GameSession.difficulty_id, GameSession.class_id]).is_equal([3, "long", "hard", "healer"])
+	menu.free()  # sonst startet gleich die Welt
+	GameSession.slot = 0
+	GameSession.mode_id = "normal"
+	GameSession.difficulty_id = GameSession.DEFAULT_DIFFICULTY
+	GameSession.class_id = ""
 	for slot: int in [1, 2]:
 		DirAccess.remove_absolute(SaveGame.path(slot))
 	DirAccess.remove_absolute(SaveGame.dir)

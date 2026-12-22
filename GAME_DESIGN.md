@@ -176,16 +176,17 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - **Endlose Welt:** die eigene Welt bleibt gespeichert, das Spiel ist nie „aus“
 
 **Stand Etappe 10 (umgesetzt):**
-- Startbildschirm mit drei Speicherplätzen: „Weiterspielen“ oder „Neues Spiel“ mit Wahl des Modus.
+- Startbildschirm mit drei Speicherplätzen: „Weiterspielen“ oder „Neues Spiel“ mit Wahl von Modus, Schwierigkeitsgrad (siehe 7)
+  und Klasse (siehe 6e).
 - Modi stehen in `data/modes.json`. Jeder hat ein Ziel (`goal`) und Tempo-Faktoren (`factors`), die beim Einlesen auf
   Zahlen der anderen Dateien wirken (Bauzeit, Ausbildung, Schmelzen, Forschungspunkte, Nachwachsen, Angriffs-Uhr).
   - Schnell: alles doppelt so schnell; wer zuerst die Bronzezeit erreicht, gewinnt (Hauptlager zerstören zählt auch).
-    Der Gegner erreicht sie nach etwa 15 Minuten (`after` im Bauplan in `data/ai.json`).
+    Der Gegner erreicht sie auf „Mittel“ nach etwa 15 Minuten (`after` im Bauplan in `data/ai.json`).
   - Normal: Hauptlager des Gegners zerstören.
   - Lang: langsamer; alle Gebäude des Gegners zerstören.
   - Endlose Welt: kein Spielende, mit Gegner. Endlose Welt, friedlich: ohne Gegner (`"enemy": false`).
 - Gespeichert wird automatisch alle 5 Minuten (`autosave_minutes` in `data/settings.json`), beim Beenden und von Hand
-  im Menü (Esc). Im Spielstand: geändertes Gelände, Figur mit Inventar, Klasse, Erfahrung und Klassenbaum, beide Dörfer (Vorrat, Gebäude, Baustellen,
+  im Menü (Esc). Im Spielstand: Schwierigkeitsgrad, geändertes Gelände, Figur mit Inventar, Klasse, Erfahrung und Klassenbaum, beide Dörfer (Vorrat, Gebäude, Baustellen,
   Warteschlangen, Forschung), Einheiten, Angriffs-Uhr des Gegners, nachwachsende Bäume, Spielende, Spielzeit.
 - Bewusst einfach: Einheiten merken sich Ort, Leben, Getragenes und den Befehl des Spielers – nicht, was sie in dem
   Augenblick gerade taten. Fliegende Pfeile gehen verloren. Die Landschaft ist in jedem neuen Spiel dieselbe.
@@ -223,7 +224,7 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 
 ## 6e. Klassen der Figur
 
-Beim neuen Spiel wählt man nach dem Spielmodus eine Klasse. Sie gilt für die ganze Partie. Alte Spielstände fragen beim
+Beim neuen Spiel wählt man als Letztes eine Klasse. Sie gilt für die ganze Partie. Alte Spielstände fragen beim
 Weiterspielen einmal nach und beginnen bei Stufe 1.
 
 | Klasse | Grundwerte | Q (von Anfang an) | C (ab Stufe 1) | T (ab Stufe 4) |
@@ -261,7 +262,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 **Stand Version 0.1 (Etappe 8):**
 - Ein Gegner-Volk („Rotes Volk“, `data/ai.json`) mit denselben Regeln wie der Spieler: Eigene Dorfbewohner sammeln und bauen,
   es forscht, steigt auf und bildet Soldaten aus. Es arbeitet eine feste Liste ab (`plan`) – feste Regeln, nichts Gelerntes.
-- Erster Angriff frühestens nach 20 Minuten, danach wird jeder Angriff größer (`attack`).
+- Erster Angriff auf „Mittel“ im Modus Normal frühestens nach 20 Minuten, mit der Zeit werden die Angriffe größer (`attack`).
 - Soldaten aus der Kaserne: Keulenkämpfer (Steinzeit), Speerträger (Bronzezeit), Schwertkämpfer und Bogenschütze (Eisenzeit).
 - Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind.
 
@@ -269,15 +270,16 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Die Kaserne gibt es schon in der Steinzeit (sonst gäbe es den Keulenkämpfer nie).
 - Soldaten kosten Holz, Bronze und Eisen. Nahrung gibt es noch nicht.
 - Die KI nutzt keine Magie.
-- Die KI bekommt nichts geschenkt (`help_per_minute` ist leer). Erze findet sie nur mit Glück beim Graben,
-  die Eisenzeit erreicht sie deshalb mal nach 25, mal nach 45 Minuten.
+- Die KI bekommt nichts geschenkt (`help_per_minute` ist leer). Erze findet sie nur mit Glück beim Graben. Die Eisenzeit erreicht
+  sie im Modus Normal auf „Mittel“ nach 22 bis 28 Minuten, auf „Schwer“ nach 20 bis 28, auf „Leicht“ nach 41 bis 46.
 
-**Stand Etappe 16 (stärkeres Gegner-Volk, umgesetzt):**
+**Stand Etappe 16 (stärkeres Gegner-Volk, umgesetzt; alle Zahlen gelten für „Mittel“):**
 - Vorher kamen immer nur drei Keulenkämpfer, denn die Sammler standen sich im Weg und der Bauplan wartete stur auf jeden
   fehlenden Rohstoff. Jetzt teilen sie sich auf (siehe 2b), und solange etwas fehlt, macht das Volk mit dem nächsten Schritt
   weiter, den es bezahlen kann. Was die Schritte davor kosten, legt es zurück.
 - `after` an einem Schritt im Plan: vorher (Sekunden seit dem Start) ist er nicht dran. Damit kommt der Gegner nicht vor Minute 15
-  in die Bronzezeit und spart erst ab Minute 45 für die Pulverzeit. Die Spielmodi ändern diese Zeiten nicht.
+  in die Bronzezeit und spart erst ab Minute 45 für die Pulverzeit. Die Spielmodi ändern diese Zeiten nicht, der
+  Schwierigkeitsgrad schon.
 - `guard` bei `attack`: So viele Soldaten bleiben bei jedem Angriff als Wache daheim.
 - Ein Angriff dauert höchstens drei Pausen (`pause` bei `attack`). Danach kehrt er um: Ein einzelner Nachzügler darf nicht alle
   weiteren Angriffe aufhalten.
@@ -294,7 +296,35 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Warnung: Zieht ein Angriff los, läutet einmal die Alarmglocke. Dazu steht oben in Rot, wie viele Angreifer noch leben und wo der
   nächste ist („Angriff! 9 Soldaten, 153 Blöcke, vorne“), auch über offenen Fenstern und in der Karte (dort ab der Bildmitte
   gemessen). Die Zeile bleibt, bis der letzte besiegt ist oder sie umkehren. Ist das Rote Volk besiegt, kehren sie sofort um.
-- Offen (Vorschlag): Schwierigkeitsgrad zur Wahl.
+
+**Stand Etappe 17 (Schwierigkeitsgrad, umgesetzt):**
+- Beim neuen Spiel kommt nach dem Modus die Wahl „Leicht“, „Mittel“ oder „Schwer“ (`data/difficulties.json`), außer in der
+  friedlichen Welt. Im Menü (Esc) lässt sich die Stufe jederzeit umstellen. Sie steht im Spielstand; Stände von früher laufen
+  auf „Mittel“ weiter.
+- „Mittel“ ist `data/ai.json`, wie es dasteht. Die anderen Stufen sind Faktoren darauf (`factors`, wie bei den Spielmodi; Modus und
+  Stufe werden miteinander malgenommen). Sie ändern nur den Gegner, nie das eigene Dorf.
+- Geschenkt bekommt der Gegner auf keiner Stufe etwas.
+- Sein Dorf darf jetzt auf jeder Stufe bis zu 64 Leute haben (`unit_limit`, vorher 48), denn so viele braucht der Bauplan auf „Schwer“.
+  Auf „Mittel“ sieht der Plan weiter höchstens 48 vor.
+
+| Modus Normal | Leicht | Mittel | Schwer |
+|---|---|---|---|
+| Erster Angriff frühestens nach | 30 min | 20 min | 15 min |
+| Ruhe nach einem Angriff | 6 min | 4 min | 6 min |
+| Bronzezeit frühestens nach | 30 min | 15 min | 12 min |
+| Gewollte Angreifer beim ersten Mal, dann jedes Mal mehr | 2, +1 | 4, +2 | 6, +3 |
+| Wirklich gekommen nach 30 / 45 / 60 min (er schickt nur, wen er übrig hat) | 2 / 3 / 6 | 8 / 14 / 11 | 12 / 18 / 24 |
+
+- Später (gemessen bis Minute 80 bis 120): auf „Leicht“ höchstens 9 Angreifer, auf „Mittel“ 12 bis 19, auf „Schwer“ 26 bis 30.
+- Probekämpfe auf „Schwer“: Den ersten Angriff (6 Keulenkämpfer) schaffen Magier und Schütze allein, die anderen mit zwei eigenen
+  Keulenkämpfern, der Baumeister mit vier. Solange danach nur Keulenkämpfer kommen, braucht man rund zwei Drittel so viele eigene, der
+  Baumeister etwas mehr. Ab etwa Minute 35 sind Speer- und Schwertkämpfer dabei. Dann braucht man selbst welche, gut halb so viele,
+  wie Angreifer kommen. Auf „Leicht“ schafft jede Klasse den ersten Angriff allein.
+- **Holz ist der Engpass.** Im Umkreis von 48 Blöcken um sein Dorf stehen rund 60 Bäume. Nach zehn Minuten sind fast alle gefällt,
+  dann bringen auch mehr Sammler nicht mehr Holz heim. Auf „Schwer“ gehen seine Holzfäller deshalb bis zu 72 Blöcke weit (`tree_radius`
+  in `data/ai.json`; die eigenen Leute gehen 48). Das bringt ihm in den ersten 30 Minuten rund ein Fünftel mehr Holz.
+- Umstellen mitten im Spiel: Vor dem ersten Angriff gilt alles so, als wäre die Stufe von Anfang an gewählt. Danach rechnen sich Größe
+  des nächsten Trupps und Wartezeit um. Was der Gegner schon hat, behält er.
 
 **Wald (`data/world.json`):** Gefällte Bäume wachsen nach: nach einer Pause der Stamm Block für Block, zuletzt die
 Krone. Nahe an Gebäuden und dort, wo von Hand gebaut wird, wächst nichts nach. So geht das Holz keinem Volk aus.
@@ -329,6 +359,7 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 14. Modelle für Werkzeug und Schwerter in der Hand, Mündungsfeuer, Schwung in der Ich-Sicht – umgesetzt
 15. Klassen für die Figur mit eigenem Klassenbaum, Bogen und Pfeile (siehe 6e) – umgesetzt
 16. Stärkeres Gegner-Volk: bessere Wirtschaft, größere Angriffe, Wache im Dorf (siehe 7) – umgesetzt
+17. Schwierigkeitsgrad: Leicht, Mittel, Schwer, auch im Spiel umstellbar (siehe 7) – umgesetzt
 
 **Merkliste Optik-Etappe:**
 - Nur freie Lizenzen (z. B. Kenney, CC0), keine Namen, Grafiken oder Sounds aus bekannten Spielen.

@@ -8,6 +8,7 @@ var stock: Dictionary = {}  ## Gegenstand (id aus items.json) -> Anzahl
 var buildings: Array[Node3D] = []
 var units: Array[Node3D] = []
 var unit_limit: int  ## Leistungsgrenze aus settings.json
+var tree_radius: int = Villager.TREE_SEARCH_RADIUS  ## so weit vom nächsten Lager holen die Leute Holz (beim Gegner aus ai.json)
 var research: Research  ## null in Tests ohne Forschung
 var name: String = ""
 var tint: Color = Color.WHITE  ## färbt Gebäude und Einheiten dieses Volkes (Weiß = unverändert)

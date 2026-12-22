@@ -46,13 +46,37 @@ func test_factors_change_only_their_numbers() -> void:
 	assert_float(float(fast["study"]["research_per_second"])).is_equal(1.0)
 	assert_float(float(fast["hut"]["cost"]["wood"])).is_equal(20.0)
 	assert_float(float(buildings["hut"]["build_time"])).is_equal(10.0)  # das Original bleibt unberührt
+	assert_dict(GameMode.scaled(GameData.AI_PATH, {"attack": {"size": 4.0, "growth": 2.0, "guard": 3.0}}, {"attack_size": 1.5})["attack"]) \
+		.is_equal({"size": 6.0, "growth": 3.0, "guard": 3.0})
 	# Ein Faktor wirkt nur in seiner Datei.
 	assert_dict(GameMode.scaled(GameData.UNITS_PATH, buildings, {"build_time": 0.5})).is_equal(buildings)
+
+
+## Im Plan des Gegners (eine Liste) trifft jeder Faktor nur seine Schritte.
+func test_factors_reach_into_the_plan_of_the_enemy() -> void:
+	var plan: Array = [{"build": "hut", "count": 2.0}, {"train": "clubman", "count": 4.0}, {"train": "clubman"}, {"advance": 2, "after": 900.0},
+		{"train": "archer", "count": 3.0, "after": 100.0}]
+	var before: Array = plan.duplicate(true)
+	var data: Dictionary = GameMode.scaled(GameData.AI_PATH, {"plan": plan}, {"enemy_soldiers": 1.5, "enemy_wait": 2.0})
+	assert_array(data["plan"]).is_equal([{"build": "hut", "count": 2.0}, {"train": "clubman", "count": 6.0}, {"train": "clubman"},
+		{"advance": 2, "after": 1800.0}, {"train": "archer", "count": 4.5, "after": 200.0}])
+	assert_array(plan).is_equal(before)
+
+
+## Spielmodus und Schwierigkeitsgrad wirken zusammen, keiner ersetzt den anderen.
+func test_mode_and_difficulty_multiply() -> void:
+	var expected: float = GameData.load_json(GameData.AI_PATH)["attack"]["first_after"]
+	expected *= GameData.load_json(GameData.MODES_PATH)["fast"]["factors"]["first_attack"]
+	expected *= GameData.load_json(GameData.DIFFICULTIES_PATH)["hard"]["factors"]["first_attack"]
+	assert_float(GameData.load_game(GameData.AI_PATH, "fast", "hard")["attack"]["first_after"]).is_equal_approx(expected, 0.01)
+	assert_dict(GameData.load_game(GameData.AI_PATH, "normal", "gone")).is_equal(GameData.load_json(GameData.AI_PATH))
 
 
 func test_every_factor_reaches_a_number_in_the_real_data() -> void:
 	# Wird ein Feld in den Daten umbenannt, würde der Faktor sonst stumm nichts mehr bewirken.
 	for rule: Array in GameMode.RULES:
 		var data: Dictionary = GameData.load_json(rule[1])
-		assert_bool(GameMode.scaled(rule[1], data, {rule[0]: 3.0}) != data).override_failure_message(
+		var changed: Dictionary = data.duplicate(true)
+		GameMode._scale(changed, rule[2], 3.0)
+		assert_bool(changed != data).override_failure_message(
 			"Faktor '%s' findet in %s nichts unter %s" % [rule[0], rule[1], rule[2]]).is_true()

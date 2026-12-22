@@ -17,6 +17,7 @@ func after() -> void:
 	GameSession.slot = 0
 	GameSession.load_save = false
 	GameSession.class_id = ""
+	GameSession.difficulty_id = GameSession.DEFAULT_DIFFICULTY
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
@@ -191,6 +192,44 @@ func test_start_items_are_given_once() -> void:
 	assert_int(world._village.get_stock("bow")).is_equal(1)
 	assert_str(world._player._hud._hint.text).contains("liegt im Dorf-Vorrat")
 	GameSession.class_id = ""
+
+
+## Schwierigkeitsgrad: Beim Laden gilt der aus dem Spielstand, nicht der aus der letzten Partie. Umstellen im Esc-Menü wirkt sofort.
+func test_difficulty_comes_from_the_save() -> void:
+	var first_after := func(id: String) -> float: return GameData.load_game(GameData.AI_PATH, "normal", id)["attack"]["first_after"]
+	GameSession.load_save = false
+	GameSession.difficulty_id = "hard"
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	assert_float(world._ai._next_attack).is_equal(first_after.call("hard"))
+	assert_int(world._village.tree_radius).is_equal(Villager.TREE_SEARCH_RADIUS)  # das eigene Dorf bleibt, wie es ist
+	assert_bool(await world.save_game()).is_true()
+	world.free()
+	GameSession.load_save = true
+	GameSession.difficulty_id = "medium"
+	world = WORLD.instantiate()
+	add_child(world)
+	assert_str(GameSession.difficulty_id).is_equal("hard")
+	assert_float(world._ai._attack["first_after"]).is_equal(first_after.call("hard"))
+	var menu: PauseMenu = world._player._hud.pause_menu
+	world._player._set_window(menu, "release_mouse")
+	assert_str(menu._difficulty.text).is_equal("Schwierigkeitsgrad: Schwer")
+	menu._difficulty.pressed.emit()
+	var open: bool = menu.visible
+	menu.close()  # bliebe das Spiel angehalten, hinge der ganze Testlauf
+	assert_bool(open).is_true()
+	assert_str(GameSession.difficulty_id).is_equal("easy")
+	assert_float(world._ai._next_attack).is_equal(first_after.call("easy"))
+	assert_bool(await world.save_game()).is_true()
+	world.free()
+	var header: Dictionary = SaveGame.read_header(1)
+	assert_str(header["difficulty"]).is_equal("easy")
+	header.erase("difficulty")  # so sehen Stände von früher aus
+	assert_bool(SaveGame.write(1, header, SaveGame.read(1))).is_true()
+	world = auto_free(WORLD.instantiate())
+	add_child(world)
+	assert_str(GameSession.difficulty_id).is_equal(GameSession.DEFAULT_DIFFICULTY)
+	assert_float(world._ai._attack["first_after"]).is_equal(first_after.call("medium"))
 
 
 func test_lost_game_is_not_reported_again() -> void:

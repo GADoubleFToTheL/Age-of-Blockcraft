@@ -46,6 +46,7 @@ func test_open_steps_are_in_plan_order() -> void:
 	state["buildings"] = {"hut": 1}  # Kaserne zerstört: erst wieder bauen
 	assert_dict(first.call(state)).is_equal({"build": "barracks"})
 	assert_bool(AiVillage.step_done({"build": "hut", "count": 2}, {"buildings": {"hut": 1}})).is_false()
+	assert_bool(AiVillage.step_done({"train": "clubman", "count": 4.5}, {"units": {"clubman": 4}})).is_false()  # halber Soldat aus einem Faktor: aufrunden
 	# "after": vorher ist der Schritt noch nicht dran
 	assert_bool(AiVillage.step_done({"advance": 2, "after": 900}, {"age": 1, "time": 899.0})).is_true()
 	assert_bool(AiVillage.step_done({"advance": 2, "after": 900}, {"age": 1, "time": 900.0})).is_false()
@@ -320,6 +321,28 @@ func test_player_is_warned_while_a_raid_is_on() -> void:
 	assert_bool(warning.visible).is_false()
 	player_village.enemies.clear()
 	ai.village.enemies.clear()
+
+
+## Schwierigkeitsgrad mitten im Spiel: Trupp und Wartezeit sind danach so, als wäre er von Anfang an gewählt gewesen.
+func test_change_of_difficulty_converts_the_next_raid() -> void:
+	var medium: Dictionary = {"tree_radius": 48, "attack": {"first_after": 100.0, "size": 4, "growth": 2, "pause": 60.0}}
+	var hard: Dictionary = {"tree_radius": 72.0, "attack": {"first_after": 80.0, "size": 6.0, "growth": 3.0, "pause": 90.0}}
+	var ai: AiVillage = _brain([], medium["attack"])
+	ai._time = 70.0
+	ai.change_difficulty(hard)  # noch kein Angriff: die neue Schonfrist gilt vom Spielbeginn an
+	assert_array([ai._attack_size, ai._next_attack, ai.village.tree_radius]).is_equal([6, 80.0, 72])
+	ai.change_difficulty(medium)
+	assert_array([ai._attack_size, ai._next_attack, ai.village.tree_radius]).is_equal([4, 100.0, 48])
+	ai._attack_size = 8  # zwei Angriffe sind vorbei, der nächste kommt bei 400
+	ai._next_attack = 400.0
+	ai.change_difficulty(hard)
+	assert_array([ai._attack_size, ai._next_attack]).is_equal([12, 430.0])
+	ai.change_difficulty(medium)  # hin und zurück ändert nichts
+	assert_array([ai._attack_size, ai._next_attack]).is_equal([8, 400.0])
+	ai._attack_size = 4  # mitten im ersten Angriff: sein spätestes Ende bleibt
+	ai._raiding = true
+	ai.change_difficulty(hard)
+	assert_array([ai._attack_size, ai._next_attack]).is_equal([6, 400.0])
 
 
 ## Ohne Lager denkt das Volk nicht mehr: Wer noch unterwegs ist, kehrt um. Sonst bliebe die Warnung für immer stehen.

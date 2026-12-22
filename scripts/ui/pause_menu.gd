@@ -1,10 +1,12 @@
 class_name PauseMenu
 extends Control
-## Menü im Spiel (Esc): weiterspielen, speichern, zum Startbildschirm, beenden. Solange es offen ist, steht das Spiel
-## still (alles außer diesem Menü ist angehalten) – deshalb schließt es sich mit Esc auch selbst.
+## Menü im Spiel (Esc): Lautstärke, Schwierigkeitsgrad, weiterspielen, speichern, zum Startbildschirm, beenden.
+## Solange es offen ist, steht das Spiel still (alles außer diesem Menü ist angehalten) – deshalb schließt es sich mit Esc auch selbst.
 ## Vor dem Verlassen wird gespeichert, wenn ein Speicherplatz gewählt ist (GameSession.slot).
 
-signal chosen(action: String)  ## "resume", "save", "menu" oder "quit"
+signal chosen(action: String)  ## "resume", "save", "menu", "quit" oder "difficulty" (umgestellt, dabei bleibt das Menü offen)
+
+var _difficulty: Button  ## null im Modus ohne Gegner
 
 
 func _ready() -> void:
@@ -31,21 +33,24 @@ func _ready() -> void:
 	var saves: bool = GameSession.slot > 0
 	_add_slider(box, "Geräusche", "effects")
 	_add_slider(box, "Musik", "music")
-	_add_button(box, "Weiterspielen", "resume")
-	_add_button(box, "Speichern", "save").disabled = not saves
-	_add_button(box, "Speichern und zum Startbildschirm" if saves else "Zum Startbildschirm", "menu")
-	_add_button(box, "Speichern und beenden" if saves else "Beenden", "quit")
+	if bool(GameData.mode().get("enemy", true)):
+		_difficulty = _add_button(box, "", _next_difficulty)
+		_show_difficulty()
+	_add_button(box, "Weiterspielen", chosen.emit.bind("resume"))
+	_add_button(box, "Speichern", chosen.emit.bind("save")).disabled = not saves
+	_add_button(box, "Speichern und zum Startbildschirm" if saves else "Zum Startbildschirm", chosen.emit.bind("menu"))
+	_add_button(box, "Speichern und beenden" if saves else "Beenden", chosen.emit.bind("quit"))
 	var help := Label.new()
 	help.text = "Esc: weiterspielen" if saves else "Ohne Speicherplatz gestartet: es wird nicht gespeichert"
 	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(help)
 
 
-func _add_button(box: VBoxContainer, text: String, action: String) -> Button:
+func _add_button(box: VBoxContainer, text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
 	button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
-	button.pressed.connect(func() -> void: chosen.emit(action))
+	button.pressed.connect(action)
 	box.add_child(button)
 	return button
 
@@ -71,6 +76,21 @@ func _add_slider(box: VBoxContainer, text: String, kind: String) -> void:
 		Sounds.set_volume(kind, value)
 		Sounds.save_volumes())
 	row.add_child(slider)
+
+
+## Der nächste Schwierigkeitsgrad, nach dem letzten wieder der erste.
+func _next_difficulty() -> void:
+	var ids: Array = GameData.load_json(GameData.DIFFICULTIES_PATH).keys()
+	GameSession.difficulty_id = ids[(ids.find(GameSession.difficulty_id) + 1) % ids.size()]
+	_show_difficulty()
+	chosen.emit("difficulty")
+
+
+func _show_difficulty() -> void:
+	var entry: Dictionary = GameData.load_json(GameData.DIFFICULTIES_PATH).get(GameSession.difficulty_id, {})
+	_difficulty.text = "Schwierigkeitsgrad: %s" % String(entry.get("name", "?"))
+	# Ein Satz je Zeile: Godot bricht Hinweise nicht um, der Text liefe aus dem Bild.
+	_difficulty.tooltip_text = GameMode.difficulty_text(GameSession.mode_id, GameSession.difficulty_id).replace(". ", ".\n")
 
 
 func open() -> void:

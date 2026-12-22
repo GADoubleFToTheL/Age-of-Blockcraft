@@ -4,9 +4,10 @@
 	"distance": 160,
 	"direction_degrees": 90,
 	"start_building": "storehouse",
-	"unit_limit": 48,
+	"unit_limit": 64,
 	"think_seconds": 2.0,
 	"build_radius": 20,
+	"tree_radius": 48,
 	"help_per_minute": {},
 	"plan": [
 		{ "build": "storehouse", "count": 2 },

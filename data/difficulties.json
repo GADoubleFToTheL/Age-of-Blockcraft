@@ -1,0 +1,17 @@
+{
+	"easy": {
+		"name": "Leicht",
+		"description": "Kein Angriff in den ersten {attack} Minuten, danach seltener und mit weniger Soldaten. Die Bronzezeit erreicht der Gegner frühestens nach {bronze} Minuten.",
+		"factors": { "first_attack": 1.5, "attack_pause": 1.5, "attack_size": 0.5, "enemy_soldiers": 0.5, "enemy_wait": 2.0 }
+	},
+	"medium": {
+		"name": "Mittel",
+		"description": "Kein Angriff in den ersten {attack} Minuten. Den ersten schaffst du meist allein, später brauchst du eigene Soldaten. Die Bronzezeit erreicht der Gegner frühestens nach {bronze} Minuten.",
+		"factors": {}
+	},
+	"hard": {
+		"name": "Schwer",
+		"description": "Kein Angriff in den ersten {attack} Minuten, danach in größeren Trupps. Bilde früh Soldaten aus. Die Bronzezeit erreicht der Gegner frühestens nach {bronze} Minuten.",
+		"factors": { "first_attack": 0.75, "attack_pause": 1.5, "attack_size": 1.5, "enemy_soldiers": 1.5, "enemy_wait": 0.8, "enemy_tree_radius": 1.5 }
+	}
+}
