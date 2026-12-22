@@ -26,7 +26,7 @@ Was der Besitzer beim Spielen gemerkt hat. Hat immer Vorrang vor der Reihenfolge
 
 ## Etappe 1 – Reparieren
 
-- [ ] **1.1 Kein Sieg nach zwei Minuten** (klein)
+- [~] **1.1 Kein Sieg nach zwei Minuten** (klein) – in Arbeit seit 22.12.2026, 23:45 Uhr (UTC)
   Heute: Wer gleich zum Gegner läuft und mit bloßen Händen auf sein Lager schlägt, gewinnt nach 132 Sekunden, auch auf „Schwer“ (gemessen).
   Ziel: Das Lager hält für beide Seiten deutlich mehr aus. Der Gegner bekommt dafür nichts geschenkt.
   Fertig, wenn: Der Sturm-Messlauf meldet mit jeder Klasse auf allen drei Stufen vor Minute 15 nie „Gewonnen“. Acht Schwertkämpfer brauchen für das Lager 30 Sekunden bis 3 Minuten. Die Angriffe des Gegners sind danach neu gemessen und bleiben, wie sie waren.
