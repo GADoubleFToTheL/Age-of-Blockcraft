@@ -218,3 +218,77 @@ func test_enemy_can_get_gunpowder() -> void:
 	research.researched["iron_tools"] = true
 	for item_id: String in needs:
 		assert_bool(WorkPlanner.gatherable(jobs, blocks, research).has(item_id)).override_failure_message("'%s' holt keiner" % item_id).is_true()
+
+
+## Ein Schuss kostet Munition und Haltbarkeit, die Pause beginnt neu; ohne Munition passiert nichts davon.
+func test_shot_costs_ammo_and_wear() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var player: Player = auto_free(load("res://scenes/player.tscn").instantiate())
+	add_child(player)
+	player.set_process(false)
+	player.set_physics_process(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var inventory := Inventory.new(items, 3, 3)
+	inventory.add("machine_gun", 1)
+	inventory.add("bullets", 2)
+	player.inventory = inventory
+	player.village = _own
+	player._items = items
+	var act: BlockInteraction = player._interaction
+	act.world = CellWorld.new(auto_free(VoxelTerrain.new()))
+	act._inventory = inventory
+	act._items = items
+	act._village = _own
+	var gun: Dictionary = Equipment.ranged_of(inventory.get_selected(), items)
+	var full: int = Equipment.durability_of(inventory.get_selected(), items)
+	act._shoot(gun)
+	act._shoot(gun)  # noch nicht wieder bereit
+	assert_int(inventory.count("bullets")).is_equal(1)
+	assert_int(int(inventory.get_slot(0).get("durability", full))).is_equal(full - 1)
+	for i: int in 2:
+		act._charge = 1000.0
+		act._trigger_used = false
+		act._shoot(gun)
+	assert_int(inventory.count("bullets")).is_equal(0)
+	assert_int(int(inventory.get_slot(0).get("durability", full))).is_equal(full - 2)  # der dritte ging ohne Munition nicht
+
+
+## Rundungsfehler dürfen kein Geschoss am Ende seiner Reichweite vorbeifliegen lassen (bei schnellen Bildern am häufigsten).
+func test_free_shot_never_flies_past_its_range() -> void:
+	var random := RandomNumberGenerator.new()
+	random.seed = 7
+	for i: int in 150:
+		var from := Vector3(random.randf_range(-60, 60), random.randf_range(-20, 40), random.randf_range(-60, 60))
+		var direction := Vector3(random.randf_range(-1, 1), random.randf_range(-1, 1), random.randf_range(-1, 1)).normalized()
+		var shot: Arrow = Arrow.fire(self, from, from + direction * 5.0, 1.0, {"range": 30, "projectile_speed": 90.0}, null, null, _own)
+		for frame: int in 60:  # 30 Blöcke brauchen 48 Bilder
+			if not shot.is_queued_for_deletion():
+				shot._process(1.0 / 144.0)
+		assert_bool(shot.is_queued_for_deletion()).is_true()
+		assert_float(shot.global_position.distance_to(from)).is_less_equal(30.01)
+		shot.free()
+
+
+func test_crater_keeps_ground_under_trees() -> void:
+	var generator := WorldGenerator.new()
+	var tree: Dictionary = {}
+	for cell: int in 100:
+		tree = generator.tree_in_cell(cell, 0)
+		if not tree.is_empty():
+			break
+	var base: Vector3i = tree["base"]
+	assert_bool(Explosion.carries_tree(base + Vector3i.DOWN, generator)).is_true()
+	assert_bool(Explosion.carries_tree(base + Vector3i.DOWN * 2, generator)).is_true()
+	assert_bool(Explosion.carries_tree(base, generator)).is_false()  # der Stamm selbst fliegt weg
+	assert_bool(Explosion.carries_tree(base + Vector3i(1, -1, 0), generator)).is_false()
+
+
+## Ein Treffer aufs Dach, das über den Platz des Gebäudes hinausragt, zählt voll.
+func test_rocket_on_the_roof_does_full_damage() -> void:
+	var mill: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(mill)
+	mill.setup("powder_mill", GameData.load_json(GameData.BUILDINGS_PATH)["powder_mill"], Vector3i(0, 0, 0), false, _enemy)
+	_enemy.buildings.append(mill)
+	assert_float(mill.get_aim_aabb().end.y).is_greater(mill.get_aabb().end.y)
+	Explosion.blast(self, Vector3(1.5, mill.get_aim_aabb().end.y, 1.5), 80.0, ROCKET["explosion"], null, null, _own)
+	assert_float(mill.health).is_equal_approx(mill.max_health - 80.0, 0.01)

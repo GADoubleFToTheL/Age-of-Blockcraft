@@ -144,27 +144,27 @@
 		"effects": []
 	},
 	"firearms": {
-		"name": "Pistole",
+		"name": "Schusswaffen",
 		"category": "tools",
 		"age": 4,
 		"points": 50,
 		"cost": { "iron": 10, "sulfur": 10 },
 		"requires": ["iron_tools"],
-		"description": "Schaltet die Pulvermühle frei, dazu Pistole und Kugeln (Schmiede) und den Pistolenschützen (Kaserne).",
+		"description": "Schaltet die Pulvermühle frei: Sie macht aus Schwefel und Holz Schießpulver. Dazu Pistole und Kugeln (Schmiede) und den Pistolenschützen (Kaserne).",
 		"effects": []
 	},
 	"machine_guns": {
-		"name": "Maschinengewehr",
+		"name": "Dauerfeuer",
 		"category": "tools",
 		"age": 4,
 		"points": 80,
 		"cost": { "iron": 20, "gunpowder": 20 },
 		"requires": ["firearms"],
-		"description": "Dauerfeuer: Maschinengewehr (Schmiede) und MG-Schütze (Kaserne).",
+		"description": "Maschinengewehr (Schmiede) und MG-Schütze (Kaserne): schießen, solange du die Taste hältst.",
 		"effects": []
 	},
 	"rocketry": {
-		"name": "Raketen",
+		"name": "Raketentechnik",
 		"category": "tools",
 		"age": 4,
 		"points": 120,

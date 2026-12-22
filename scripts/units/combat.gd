@@ -18,6 +18,11 @@ static func box_of(target: Node3D) -> AABB:
 	return (target as Building).get_aabb() if target is Building else target.call("get_body_aabb")
 
 
+## Der sichtbare Kasten eines Ziels: bei Gebäuden bis zum Dach, das über den Platz aus "size" hinausragen kann.
+static func aim_box_of(target: Node3D) -> AABB:
+	return (target as Building).get_aim_aabb() if target is Building else box_of(target)
+
+
 ## Einheiten und Gebäude dieser Völker, dazu ihre Figur (leader), wenn sie eine haben.
 static func targets_of(villages: Array[Village], with_buildings: bool = true) -> Array[Node3D]:
 	var result: Array[Node3D] = []
@@ -63,8 +68,7 @@ static func has_sight(world: WorldAccess, from: Vector3, to: Vector3) -> bool:
 
 ## Entfernung, in der der Strahl das Ziel trifft; INF, wenn er vorbeigeht.
 static func ray_distance(target: Node3D, from: Vector3, direction: Vector3) -> float:
-	var box: AABB = (target as Building).get_aim_aabb() if target is Building else box_of(target)
-	var hit: Variant = box.intersects_ray(from, direction)
+	var hit: Variant = aim_box_of(target).intersects_ray(from, direction)
 	return INF if hit == null else from.distance_to(hit)
 
 

@@ -86,7 +86,7 @@ func set_mining_progress(progress: float) -> void:
 
 ## Kleine Anzeige unter dem Fadenkreuz, während sich der nächste Schlag auflädt (1.0 = volle Kraft: ausgeblendet).
 func set_attack_charge(charge: float) -> void:
-	_attack_bar.visible = charge < 1.0
+	_attack_bar.visible = charge < 1.0 and $Crosshair.visible  # nicht in der Kartenansicht
 	_attack_bar.value = charge
 
 

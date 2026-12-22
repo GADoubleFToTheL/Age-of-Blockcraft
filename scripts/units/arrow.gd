@@ -85,7 +85,8 @@ static func hits(aim: Vector3, box: AABB, hit_radius: float) -> bool:
 func _process(delta: float) -> void:
 	var step: float = _speed * delta
 	if _free:
-		_fly_free(minf(step, global_position.distance_to(_aim)))
+		var left: float = global_position.distance_to(_aim)
+		_fly_free(minf(step, left), step >= left)
 	elif global_position.distance_to(_aim) > step:
 		global_position = global_position.move_toward(_aim, step)
 	else:
@@ -93,8 +94,8 @@ func _process(delta: float) -> void:
 		_land(_target if Combat.is_alive(_target) and hits(_aim, Combat.box_of(_target), _hit_radius) else null)
 
 
-## Ein Stück geradeaus: trifft das Erste im Weg – Feind, Gebäude (auch das eigene, das nimmt aber keinen Schaden) oder Block.
-func _fly_free(step: float) -> void:
+## Ein Stück geradeaus (last = das letzte bis zum Ende der Reichweite): trifft das Erste im Weg – Feind, Gebäude (auch das eigene, das nimmt aber keinen Schaden) oder Block.
+func _fly_free(step: float, last: bool) -> void:
 	var direction: Vector3 = -global_basis.z
 	var block: VoxelRaycastResult = null if _world == null else _world.raycast(global_position, direction, step)
 	var reach: float = step if block == null else minf(step, block.distance)
@@ -105,7 +106,7 @@ func _fly_free(step: float) -> void:
 		_land(thing if thing in foes else null)
 		return
 	global_position += direction * reach
-	if block != null or global_position.is_equal_approx(_aim):
+	if block != null or last:
 		_land(null)
 
 

@@ -2,7 +2,8 @@ class_name Explosion
 extends Node3D
 ## Explosion einer Rakete ("explosion" in items.json/units.json): "radius" (Blöcke, so weit reicht der Schaden),
 ## "edge_damage" (Anteil des Schadens am Rand, in der Mitte 1), "crater" (Radius des Kraters; 0 = keiner).
-## Schaden nehmen nur Feinde des Schützen. Unter Gebäuden bleibt der Boden stehen, sonst hingen sie in der Luft.
+## Schaden nehmen nur Feinde des Schützen. Unter Gebäuden bleibt der Boden stehen, sonst hingen sie in der Luft;
+## unter Bäumen auch, sonst wüchsen sie nie nach.
 ## shortcut: Wände schützen nicht vor dem Schaden; bei Bedarf Combat.has_sight je Ziel prüfen.
 
 const SECONDS: float = 0.5  ## so lange ist die Wolke zu sehen
@@ -14,7 +15,7 @@ static func blast(root: Node, at: Vector3, damage: float, explosion: Dictionary,
 	if village != null:
 		for target: Node3D in Combat.targets_of(village.enemies):
 			if Combat.is_alive(target):
-				var amount: float = damage_at(damage, Combat.distance_to_box(at, Combat.box_of(target)), radius,
+				var amount: float = damage_at(damage, Combat.distance_to_box(at, Combat.aim_box_of(target)), radius,
 					float(explosion.get("edge_damage", 0.25)))
 				if amount > 0.0:
 					target.call("take_damage", amount, shooter)
@@ -23,7 +24,7 @@ static func blast(root: Node, at: Vector3, damage: float, explosion: Dictionary,
 		for building: Node3D in ([] if village == null else village.all_buildings()):
 			boxes.append((building as Building).get_aabb())
 		for cell: Vector3i in crater_cells(at, float(explosion.get("crater", 0.0))):
-			if not carries_building(cell, boxes) and world.is_loaded(cell, 0) and world.is_solid(cell):
+			if not carries_building(cell, boxes) and not carries_tree(cell, world.generator) and world.is_loaded(cell, 0) and world.is_solid(cell):
 				world.remove(cell)
 	var cloud := Explosion.new()
 	root.add_child(cloud)
@@ -57,6 +58,12 @@ static func carries_building(cell: Vector3i, boxes: Array[AABB]) -> bool:
 	return boxes.any(func(box: AABB) -> bool:
 		return middle.x > box.position.x and middle.x < box.end.x and middle.z > box.position.z and middle.z < box.end.z \
 			and middle.y < box.end.y)
+
+
+## Liegt dieser Block unter einem Baum der Welt (auch einem gefällten, der nachwächst)?
+static func carries_tree(cell: Vector3i, generator: WorldGenerator) -> bool:
+	var base: Vector3i = cell if generator == null else Forest.tree_of(generator, cell).get("base", cell)
+	return cell.x == base.x and cell.z == base.z and cell.y < base.y
 
 
 ## Wolke, die aufgeht, von Feuer zu Rauch wird und verschwindet.

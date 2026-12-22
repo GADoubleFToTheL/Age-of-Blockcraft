@@ -195,6 +195,7 @@ func _shoot(gun: Dictionary) -> void:
 	var ammo: String = String(gun.get("ammo", ""))
 	if not ammo.is_empty() and _inventory.count(ammo) <= 0:
 		hint.emit("Keine Munition im Inventar: %s" % String(_items.get(ammo, {}).get("name", ammo)))
+		_mine_locked = true  # einmal je Druck melden, sonst verdeckt Halten jeden anderen Hinweis
 		return
 	var range_limit: float = float(gun.get("range", 60.0))
 	var direction: Vector3 = spread(-_camera.global_basis.z, float(gun.get("spread_degrees", 0.0)), randf(), randf())
@@ -206,14 +207,22 @@ func _shoot(gun: Dictionary) -> void:
 		distance = Combat.ray_distance(foe, _camera.global_position, direction)
 	aim = _camera.global_position + direction * distance
 	var muzzle: Vector3 = _head.global_transform * MUZZLE
-	if not Combat.has_sight(world, _head.global_position, muzzle) or _head.global_position.distance_to(aim) < 1.5:
-		muzzle = _head.global_position  # dicht vor einer Wand steckt die Mündung schon darin
+	# Dicht vor einer Wand steckt die Mündung schon darin, an Ecken und Brüstungen stünde ein Block in ihrer Bahn, der
+	# im Fadenkreuz gar nicht zu sehen ist: dann startet der Schuss am Auge.
+	if not Combat.has_sight(world, _head.global_position, muzzle) or _head.global_position.distance_to(aim) < 1.5 \
+			or not Combat.has_sight(world, muzzle, aim.move_toward(muzzle, 0.1)):
+		muzzle = _head.global_position
 	Arrow.fire(_player.get_parent(), muzzle, aim, _stat("damage", float(gun.get("damage", 1.0))), gun, _player, world, _village)
 	_charge = 0.0
 	_show_charge(float(gun.get("cooldown", 0.5)))
 	if not ammo.is_empty():
 		_inventory.remove_item(ammo, 1)
 	_wear_held()
+
+
+## Gedrückte Maustaste gilt erst nach dem Loslassen wieder (nach dem Tod der Figur).
+func lock_until_release() -> void:
+	_mine_locked = true
 
 
 ## Schussrichtung mit Streuung: höchstens degrees neben direction. a und b sind Zufallszahlen 0 … 1.

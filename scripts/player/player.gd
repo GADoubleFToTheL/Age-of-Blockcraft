@@ -137,6 +137,7 @@ func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0)
 ## Besiegt: Die Figur steht mit vollem Leben wieder auf dem Hauptlager (ohne Lager am Startpunkt).
 ## Rohstoffe im Inventar sind weg; Werkzeug, Waffe und Rüstung bleiben.
 func _die() -> void:
+	_interaction.lock_until_release()  # sonst überschreibt „Keine Munition“ gleich die Meldung unten
 	inventory.drop_resources()
 	if _window != _hud.end_window:  # "Gewonnen"/"Verloren" bleibt stehen, sonst wäre der Knopf zum Startbildschirm weg
 		_set_window(null)
