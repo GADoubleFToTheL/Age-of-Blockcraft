@@ -21,13 +21,16 @@ Sag mir ehrlich, wenn etwas eine schlechte Idee oder viel Aufwand ist.
 
 ## Grundregel: Inhalte sind Daten, nicht Code
 Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
-- `data/blocks.json` – Blöcke (Zeitalter, Härte, benötigtes Werkzeug mit Art und Stufe, Drop, Textur aus `assets/blocks/`)
+- `data/blocks.json` – Blöcke (Zeitalter, Härte, benötigtes Werkzeug mit Art und Stufe, Drop, Textur aus `assets/blocks/`,
+  Material für den Ton: `"sound"`)
 - `data/ages.json` – Zeitalter und Aufstiegskosten
 - `data/techs.json` – Forschungen (Kosten, Voraussetzungen, Effekte)
 - `data/units.json`, `data/buildings.json` (Aussehen: `"model"` nennt ein Modell aus `assets/units/` bzw. `assets/buildings/`;
   Fernkampf: `"ranged"`, Waffe in der Hand: `"weapon"` aus `assets/weapons/`)
 - `data/enchantments.json` – Verzauberungen (für welche Gegenstände, Stufen, Effekte, Kosten)
-- `data/settings.json` – Grafik-Einstellungen (Sichtweite, Einheitenlimit, Effekte), Abstand des automatischen Speicherns
+- `data/settings.json` – Grafik-Einstellungen (Sichtweite, Einheitenlimit, Effekte), Abstand des automatischen Speicherns,
+  Vorgaben für Lautstärke und Musik
+- `data/sounds.json` – Töne (Dateien aus `assets/sounds/`, Lautstärke, Tonhöhe, Hörweite, Mindestabstand)
 - `data/items.json` – Gegenstände (Name, Stapelgröße, Farbe, Bild, welcher Block gesetzt wird, Rucksack-Felder;
   bei Werkzeug und Waffen: Art, Stufe, Haltbarkeit, Wirkung; bei Schusswaffen `"ranged"`: Munition, Schaden, Pause,
   Dauerfeuer, Reichweite, Explosion)

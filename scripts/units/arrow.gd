@@ -53,6 +53,7 @@ static func _create(root: Node, from: Vector3, aim: Vector3, damage: float, rang
 	arrow.add_child(_shape(ranged))
 	root.add_child(arrow)
 	arrow.global_position = from
+	Sounds.at(String(ranged.get("sound", "")), from)
 	if not from.is_equal_approx(aim):
 		arrow.look_at(aim, Vector3.UP if absf((aim - from).normalized().y) < 0.99 else Vector3.RIGHT)
 	return arrow

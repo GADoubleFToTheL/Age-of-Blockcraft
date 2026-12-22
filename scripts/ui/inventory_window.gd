@@ -118,7 +118,8 @@ func close() -> void:
 ## Klick auf ein Feld (Nummer wie in Inventory.click, dazu RESULT für das Ergebnisfeld).
 func click_slot(index: int, one: bool = false) -> void:
 	if index == RESULT:
-		Crafting.craft(_inventory, _recipes, _station, _research, _buildings)
+		if Crafting.craft(_inventory, _recipes, _station, _research, _buildings):
+			Sounds.ui("craft")
 	else:
 		_inventory.click(index, one)
 

@@ -138,6 +138,7 @@ func show_village(village: Village) -> void:
 		research_tree.setup(village, _inventory, _items)
 		magic_tree.setup(village, _inventory, _items)
 		village.research.milestone.connect(func(title: String, points: int) -> void:
+			Sounds.ui("milestone")
 			show_hint("Meilenstein: %s! +%d Forschungspunkte" % [title, points], 4.0))
 	inventory_window.setup_crafting(GameData.load_game(GameData.RECIPES_PATH), _buildings, village.research)
 	inventory_window.hint.connect(show_hint)

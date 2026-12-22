@@ -3,6 +3,13 @@
 	"village_view_distance": 96,
 	"unit_limit": 200,
 	"autosave_minutes": 5,
+	"sound": {
+		"effects": 0.8,
+		"music": 0.3,
+		"voices": 32,
+		"music_pause": 40,
+		"music_tracks": ["exploration", "harvest_season", "old_tower_inn"]
+	},
 	"effects": {
 		"shadows": true,
 		"ssao": false,

@@ -66,7 +66,9 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	box.add_child(age_row)
 	_advance_button = Button.new()
 	_advance_button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
-	_advance_button.pressed.connect(func() -> void: _research.advance(_village, _inventory))
+	_advance_button.pressed.connect(func() -> void:
+		if _research.advance(_village, _inventory):
+			Sounds.ui("new_age"))
 	age_row.add_child(_advance_button)
 	_advance_label = Label.new()
 	age_row.add_child(_advance_label)
@@ -221,7 +223,9 @@ func _build_nodes() -> void:
 		button.focus_mode = Control.FOCUS_NONE
 		button.mouse_entered.connect(func() -> void: _info.text = _infos.get(id, _help))
 		button.mouse_exited.connect(func() -> void: _info.text = _help)
-		button.pressed.connect(func() -> void: _research.research(id, _village, _inventory))
+		button.pressed.connect(func() -> void:
+			if _research.research(id, _village, _inventory):
+				Sounds.ui("research_done"))
 		_buttons[id] = button
 		_canvas.add_child(button)
 	_canvas.custom_minimum_size = Vector2(size_cells.x * (NODE_SIZE.x + GAP.x) - GAP.x,

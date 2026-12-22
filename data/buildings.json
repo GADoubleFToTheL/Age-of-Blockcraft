@@ -98,6 +98,7 @@
 	},
 	"smelter": {
 		"name": "Schmelze",
+		"sound": "furnace",
 		"age": 2,
 		"requires_tech": "smelting",
 		"cost": {
@@ -132,6 +133,7 @@
 	},
 	"bloomery": {
 		"name": "Rennofen",
+		"sound": "furnace",
 		"age": 3,
 		"requires_tech": "iron_working",
 		"cost": {
@@ -165,6 +167,7 @@
 	},
 	"powder_mill": {
 		"name": "Pulvermühle",
+		"sound": "mill",
 		"age": 4,
 		"requires_tech": "firearms",
 		"cost": {

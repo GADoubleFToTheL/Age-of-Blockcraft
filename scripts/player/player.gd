@@ -11,6 +11,7 @@ const THIRD_PERSON_DISTANCE: float = 4.0
 const SHOULDER_DISTANCE: float = 0.6  ## Kamera seitlich über der rechten Schulter, damit die Figur das Ziel nicht verdeckt
 const BODY_RADIUS: float = 0.35
 const BODY_HEIGHT: float = 1.8
+const STEP_LENGTH: float = 2.2  ## Blöcke je Schritt (für den Ton)
 const HELD_POSITION := Vector3(0.32, -0.28, -0.55)  ## Gegenstand in der Hand, unten rechts vor der Kamera
 
 @export var speed: float = 5.0
@@ -53,6 +54,7 @@ var _figure: Figure  ## Modell aus player.json "model"; null = schlichte Kapsel
 var _held: MeshInstance3D  ## Anzeige des gewählten Gegenstands in der Ich-Sicht (schlichter Kasten)
 var _held_weapon: Node3D  ## Modell der gewählten Schusswaffe in der Ich-Sicht, sonst null
 var _held_model: String = ""
+var _walked: float = 0.0  ## Weg seit dem letzten Schritt
 
 
 ## Wird von der Welt aufgerufen, sobald Blöcke und Daten geladen sind.
@@ -129,6 +131,7 @@ func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0)
 		return
 	health -= Combat.damage_after_armor(amount, stat("armor", 0.0), strength)
 	_since_hit = 0.0
+	Sounds.ui("unit_died" if health <= 0.0 else "player_hurt")
 	if health <= 0.0:
 		_die()
 	_hud.set_health(health, max_health)
@@ -269,7 +272,21 @@ func _physics_process(delta: float) -> void:
 	if _figure != null:
 		_figure.play(Figure.animation_for(direction != Vector3.ZERO,
 			Input.is_action_pressed("mine") and not _map_view.active and _window == null, false, _figure.is_armed()))
+	var before: Vector3 = global_position
 	move_and_slide()
+	if is_on_floor():
+		_walked += Vector2(global_position.x - before.x, global_position.z - before.z).length()
+	if _walked >= STEP_LENGTH:
+		_walked = 0.0
+		_step_sound()
+
+
+## Schritt auf dem Block unter den Füßen; auf einem Gebäude liegt dort keiner, das klingt nach Holz.
+func _step_sound() -> void:
+	var world: WorldAccess = _interaction.world
+	var block: Dictionary = {} if world == null else world.blocks.get(world.block_at(Vector3i((global_position + Vector3.DOWN * 0.1).floor())), {})
+	var id: String = Sounds.of_block("step", block)
+	Sounds.ui("step_wood" if id.is_empty() else id)
 
 
 ## Schnellleiste: Mausrad und Tasten 1–9. Gibt true zurück, wenn die Eingabe dazu gehörte.
@@ -319,6 +336,7 @@ func show_message(text: String, seconds: float) -> void:
 
 ## Spielende anzeigen: "won" oder "lost" (GameMode.outcome). Esc schließt das Fenster wieder.
 func show_end(result: String, text: String) -> void:
+	Sounds.ui(result)
 	_hud.end_window.show_result(result, text)
 	_set_window(_hud.end_window, "release_mouse")
 

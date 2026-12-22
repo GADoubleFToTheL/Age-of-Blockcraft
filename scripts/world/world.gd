@@ -88,6 +88,11 @@ func _ready() -> void:
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
 	for section: Vector3i in saved.get("terrain", {}):
 		_world_access.changed_sections[section] = true  # bleiben geändert, auch wenn dort nichts Neues passiert
+	_world_access.removed.connect(func(pos: Vector3i, block_name: String) -> void:
+		Sounds.at(Sounds.of_block("break", blocks.get(block_name, {})), Vector3(pos) + Vector3.ONE * 0.5))
+	_world_access.placed.connect(func(pos: Vector3i) -> void:
+		Sounds.at(Sounds.of_block("break", blocks.get(_world_access.block_at(pos), {})), Vector3(pos) + Vector3.ONE * 0.5))
+	Sounds.start_music()
 	_block_names = WorldAccess.block_names(blocks)
 	_buildings_data = GameData.load_game(GameData.BUILDINGS_PATH)
 	_units_data = GameData.load_game(GameData.UNITS_PATH)
@@ -171,11 +176,14 @@ func _process(delta: float) -> void:
 		if village.main_building != null:  # die Gegend ums Hauptlager erkunden, ein paar Spalten pro Bild
 			village.planner.scan(_world_access, Vector3i(village.main_building.get_aabb().get_center().floor()))
 		for building: Node3D in village.buildings:
-			(building as Building).tick_recipe(delta, village, _player.inventory if village == _village else null)
+			if (building as Building).tick_recipe(delta, village, _player.inventory if village == _village else null):
+				Sounds.at(String((building as Building).data.get("sound", "")), building.global_position)
 			var trained: String = (building as Building).tick_training(delta, _units_data)
 			if not trained.is_empty():
 				_spawn_unit(building as Building, trained, "")
 				village.research.notice("unit", trained)
+				if village == _village:
+					Sounds.at("unit_ready", building.global_position)
 
 
 ## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".

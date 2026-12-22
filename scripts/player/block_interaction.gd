@@ -146,6 +146,7 @@ func _process(delta: float) -> void:
 		_mining_target = NO_CELL
 		_set_progress(0.0)
 		if _charge >= attack_cooldown or Input.is_action_just_pressed("mine"):  # Halten wartet auf volle Kraft, ein neuer Klick nicht
+			Sounds.ui("strike")
 			foe.call("take_damage", _stat("damage", attack_damage), _player, attack_strength(_charge, attack_cooldown, attack_min_strength))
 			_charge = 0.0
 			_show_charge(attack_cooldown)
@@ -194,6 +195,7 @@ func _shoot(gun: Dictionary) -> void:
 	_trigger_used = true
 	var ammo: String = String(gun.get("ammo", ""))
 	if not ammo.is_empty() and _inventory.count(ammo) <= 0:
+		Sounds.ui("no_ammo")
 		if not _player.untargetable:  # gleich nach dem Tod steht dort, warum die Munition weg ist
 			hint.emit("Keine Munition im Inventar: %s" % String(_items.get(ammo, {}).get("name", ammo)))
 		_mine_locked = true  # einmal je Druck melden, sonst verdeckt Halten jeden anderen Hinweis
@@ -260,6 +262,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	var duration: float = mining_time(float(block.get("hardness", 0.0)),
 		_player.stat("mining_speed", _mining_speed, fits) * (1.0 if harvest else no_harvest_speed))
 	_set_progress(1.0 if duration <= 0.0 else _mining_progress + delta / duration)
+	Sounds.at(Sounds.of_block("hit", block), Vector3(position) + Vector3.ONE * 0.5, self)
 	if _mining_progress >= 1.0:
 		world.remove(position)
 		if not drop.is_empty():
@@ -300,6 +303,7 @@ func _place_selected() -> void:
 func _wear_held() -> void:
 	var held_name: String = String(_items.get(_inventory.get_selected().get("item", ""), {}).get("name", "?"))
 	if _inventory.wear_selected():
+		Sounds.ui("tool_broken")
 		hint.emit(held_name + " ist zerbrochen")
 		_mine_locked = true
 

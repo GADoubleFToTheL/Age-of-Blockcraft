@@ -29,6 +29,8 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	var saves: bool = GameSession.slot > 0
+	_add_slider(box, "Geräusche", "effects")
+	_add_slider(box, "Musik", "music")
 	_add_button(box, "Weiterspielen", "resume")
 	_add_button(box, "Speichern", "save").disabled = not saves
 	_add_button(box, "Speichern und zum Startbildschirm" if saves else "Zum Startbildschirm", "menu")
@@ -48,6 +50,27 @@ func _add_button(box: VBoxContainer, text: String, action: String) -> Button:
 	return button
 
 
+## Lautstärke-Regler; gemerkt wird sie beim Schließen des Menüs.
+func _add_slider(box: VBoxContainer, text: String, kind: String) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	var label := Label.new()
+	label.text = text
+	label.custom_minimum_size.x = 110
+	row.add_child(label)
+	var slider := HSlider.new()
+	slider.name = kind
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.value = Sounds.volume(kind)
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	slider.focus_mode = Control.FOCUS_NONE
+	slider.value_changed.connect(func(value: float) -> void: Sounds.set_volume(kind, value))
+	row.add_child(slider)
+
+
 func open() -> void:
 	visible = true
 	get_tree().paused = true
@@ -55,6 +78,7 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
+	Sounds.save_volumes()
 	get_tree().paused = false
 
 

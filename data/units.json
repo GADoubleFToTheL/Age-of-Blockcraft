@@ -119,7 +119,8 @@
 		"attack_cooldown": 1.8,
 		"ranged": {
 			"projectile_speed": 20.0,
-			"hit_radius": 0.8
+			"hit_radius": 0.8,
+			"sound": "bow"
 		},
 		"sight": 14.0,
 		"speed": 4.0,
@@ -146,7 +147,8 @@
 		"ranged": {
 			"projectile_speed": 60.0,
 			"hit_radius": 0.8,
-			"color": "#ffd76a"
+			"color": "#ffd76a",
+			"sound": "pistol"
 		},
 		"sight": 18.0,
 		"speed": 4.0,
@@ -174,7 +176,8 @@
 		"ranged": {
 			"projectile_speed": 60.0,
 			"hit_radius": 0.8,
-			"color": "#ffd76a"
+			"color": "#ffd76a",
+			"sound": "machine_gun"
 		},
 		"sight": 18.0,
 		"speed": 4.0,
@@ -207,7 +210,8 @@
 				"radius": 3.0,
 				"edge_damage": 0.25,
 				"crater": 1.5
-			}
+			},
+			"sound": "rocket"
 		},
 		"sight": 20.0,
 		"speed": 4.0,

@@ -199,6 +199,14 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - **Daten:** Waffe der Figur = Block `"ranged"` bei `"equipment"` in `items.json`, Einheit = `"ranged"` in `units.json`,
   Explosion = `"explosion": {radius, edge_damage, crater}`. Eine weitere Schusswaffe braucht nur Daten.
 
+## 6d. Töne und Musik
+- Alle Töne stehen in `data/sounds.json` (Dateien, Lautstärke, Hörweite). Blöcke nennen ihr Material (`"sound": "stone"`),
+  Schusswaffen und Gebäude mit Rezept ihren Ton. Ein neuer Block oder eine neue Waffe braucht dafür keinen Code.
+- In der Welt kommen Töne aus ihrer Richtung und werden mit der Entfernung leiser; außer Hörweite wird nichts abgespielt.
+- Schritte hört man nur von der eigenen Figur.
+- Musik: drei ruhige Stücke in zufälliger Reihenfolge, dazwischen Pausen. Bei Sieg und Niederlage erklingt eine eigene Melodie.
+- Zwei Regler im Esc-Menü (Geräusche, Musik). Die Einstellung bleibt gemerkt (`user://options.cfg`), Vorgaben in `data/settings.json`.
+
 ## 7. Gegner
 
 KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mit Technik- oder Magie-Schwerpunkt.
@@ -246,6 +254,7 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 10. Spielmodi + Speichern (siehe 6b) – umgesetzt
 11. Herstellen im Raster, Werkzeug-Stufen, Haltbarkeit, Schlag-Aufladung (siehe 6a) – umgesetzt
 12. Pulverzeit und Schusswaffen: Pistole, Maschinengewehr, Raketenwerfer (siehe 6c) – umgesetzt
+13. Töne, Musik und Lautstärke-Regler (siehe 6d) – umgesetzt
 
 **Merkliste Optik-Etappe:**
 - Nur freie Lizenzen (z. B. Kenney, CC0), keine Namen, Grafiken oder Sounds aus bekannten Spielen.
@@ -260,4 +269,4 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 - Gegenstände: Bilder als `"icon"` in `data/items.json`. Fenster: ein gemeinsames Aussehen in `assets/ui/theme.tres`.
 - Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"` in `data/settings.json`.
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).
-- Offen (Vorschläge): Werkzeug und Schwerter als Modell in der Hand (Schusswaffen haben eins), Bilder für Rüstung/Beutel/Mana, Sounds, eigene Schrift.
+- Offen (Vorschläge): Werkzeug und Schwerter als Modell in der Hand (Schusswaffen haben eins), Bilder für Rüstung/Beutel/Mana, eigene Schrift.

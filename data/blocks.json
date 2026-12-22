@@ -11,7 +11,8 @@
 			"amount": 1
 		},
 		"color": "#808080",
-		"texture": "stone"
+		"texture": "stone",
+		"sound": "stone"
 	},
 	"dirt": {
 		"name": "Erde",
@@ -25,7 +26,8 @@
 			"amount": 1
 		},
 		"color": "#7a5230",
-		"texture": "dirt"
+		"texture": "dirt",
+		"sound": "earth"
 	},
 	"grass": {
 		"name": "Gras",
@@ -43,7 +45,8 @@
 			"top": "grass_top",
 			"side": "dirt_grass",
 			"bottom": "dirt"
-		}
+		},
+		"sound": "earth"
 	},
 	"log": {
 		"name": "Baumstamm",
@@ -62,7 +65,8 @@
 			"top": "trunk_top",
 			"side": "trunk_side",
 			"bottom": "trunk_top"
-		}
+		},
+		"sound": "wood"
 	},
 	"leaves": {
 		"name": "Laub",
@@ -72,7 +76,8 @@
 		"drop": null,
 		"plant": true,
 		"color": "#2f6b26",
-		"texture": "leaves"
+		"texture": "leaves",
+		"sound": "leaves"
 	},
 	"clay": {
 		"name": "Lehm",
@@ -86,7 +91,8 @@
 			"amount": 1
 		},
 		"color": "#b8935a",
-		"texture": "redsand"
+		"texture": "redsand",
+		"sound": "earth"
 	},
 	"flint": {
 		"name": "Feuerstein",
@@ -100,7 +106,8 @@
 			"amount": 1
 		},
 		"color": "#3f4650",
-		"texture": "stone_coal"
+		"texture": "stone_coal",
+		"sound": "stone"
 	},
 	"copper_ore": {
 		"name": "Kupfererz",
@@ -120,7 +127,8 @@
 			"max_depth": 8,
 			"size": 5.0,
 			"threshold": 0.7
-		}
+		},
+		"sound": "stone"
 	},
 	"tin_ore": {
 		"name": "Zinnerz",
@@ -140,7 +148,8 @@
 			"max_depth": 12,
 			"size": 4.0,
 			"threshold": 0.8
-		}
+		},
+		"sound": "stone"
 	},
 	"iron_ore": {
 		"name": "Eisenerz",
@@ -160,7 +169,8 @@
 			"max_depth": 10,
 			"size": 5.0,
 			"threshold": 0.72
-		}
+		},
+		"sound": "stone"
 	},
 	"crystal_ore": {
 		"name": "Kristallerz",
@@ -180,7 +190,8 @@
 			"max_depth": 16,
 			"size": 3.0,
 			"threshold": 0.75
-		}
+		},
+		"sound": "stone"
 	},
 	"sulfur_ore": {
 		"name": "Schwefel",
@@ -200,6 +211,7 @@
 			"max_depth": 10,
 			"size": 5.0,
 			"threshold": 0.72
-		}
+		},
+		"sound": "stone"
 	}
 }

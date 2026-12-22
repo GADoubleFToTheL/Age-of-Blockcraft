@@ -42,6 +42,24 @@ Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
 - `assets/buildings/town/` – aus „Fantasy Town Kit“ 2.0 (https://opengameart.org/content/fantasy-town-kit), unverändert.
   Die Gebäude des Spiels sind aus diesen Teilen zusammengesetzt (siehe `"model"` in `data/buildings.json`).
 
+## Töne und Musik (CC0)
+
+Alles Lizenz **Creative Commons Zero (CC0)** – frei verwendbar, auch verändert, Namensnennung freiwillig.
+Die Töne in `assets/sounds/` wurden geschnitten, teils gemischt (z. B. Explosion aus Kanone und Donner) und auf gleiche Lautstärke gebracht.
+
+- Schüsse: „The Free Firearm Sound Library“ (https://opengameart.org/content/the-free-firearm-sound-library)
+- Schläge, Steine, Holz, Metall, Explosionen: rubberduck – „100 CC0 SFX“ (https://opengameart.org/content/100-cc0-sfx),
+  „100 CC0 SFX #2“ (https://opengameart.org/content/100-cc0-sfx-2), „25 CC0 bang / firework SFX“
+  (https://opengameart.org/content/25-cc0-bang-firework-sfx), „80 CC0 RPG SFX“ (https://opengameart.org/content/80-cc0-rpg-sfx)
+- Schritte auf Holz, Axt, Klinge, Knöpfe: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
+  „Interface Sounds“ (https://opengameart.org/content/interface-sounds)
+- Schritte auf Erde und Stein: Fantozzi, aufbereitet von qubodup
+  (https://opengameart.org/content/fantozzis-footsteps-grasssand-stone)
+- Musik in `assets/music/`: RandomMind – „Medieval: Exploration“, „Medieval: Harvest Season“, „Medieval: The Old Tower Inn“;
+  Sieg und Niederlage aus „Medieval: Rejoicing“ und „Medieval: Defeat Theme“
+  (https://opengameart.org/content/medieval-exploration, …/medieval-harvest-season, …/medieval-the-old-tower-inn,
+  …/medieval-rejoicing, …/medieval-defeat-theme)
+
 ## gdUnit4 (Test-Werkzeug)
 
 Quelle: https://github.com/godot-gdunit-labs/gdUnit4, Version v6.2.3, Lizenz: MIT.

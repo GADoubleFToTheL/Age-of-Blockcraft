@@ -86,6 +86,7 @@ func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0)
 		return
 	health -= Combat.damage_after_armor(amount, 0.0, strength)
 	Combat.show_health(_health_bar, health / max_health)
+	Sounds.at("building_destroyed" if health <= 0.0 else "hit_building", global_position)
 	if health <= 0.0:
 		if village != null:
 			village.remove_building(self)
@@ -195,6 +196,7 @@ func add_work(seconds: float) -> void:
 		return
 	progress = progress_after(progress, seconds, build_time())
 	_show_progress()
+	Sounds.at("building_done" if is_finished() else "build", global_position, self)
 	if is_finished():
 		finished.emit()
 

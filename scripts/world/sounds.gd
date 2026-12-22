@@ -1,0 +1,187 @@
+class_name Sounds
+extends Node
+## Spielt alle Töne und die Musik. Welcher Ton aus welchen Dateien besteht und wie laut er ist, steht in data/sounds.json:
+## "files" (aus assets/sounds/; bei mehreren wird jedes Mal eine zufällige genommen), "volume" (Dezibel, 0 = wie aufgenommen),
+## "pitch" (zufällige Tonhöhe, 1 = immer gleich), "range" (so viele Blöcke weit zu hören), "gap" (Sekunden Mindestabstand
+## zum selben Ton), "stops_music" (Musik schweigt so lange).
+## Der Rest des Spiels nennt nur den Namen: Sounds.at(name, ort) in der Welt, Sounds.ui(name) ohne Ort.
+## Kein Autoload: der Knoten entsteht beim ersten Aufruf und bleibt beim Wechsel zwischen Startbildschirm und Welt.
+
+const SOUND_DIR: String = "res://assets/sounds/"
+const MUSIC_DIR: String = "res://assets/music/"
+const BUSES: Dictionary = {"effects": "Effects", "music": "Music"}  ## Regler -> Kanal in Godots Mischpult
+const NEAR: float = 0.15  ## bis zu diesem Anteil der Reichweite ist ein Ton voll zu hören, danach wird er leiser
+
+static var options_path: String = "user://options.cfg"  ## hier merkt sich das Spiel die Regler
+static var _node: Sounds
+
+var _sounds: Dictionary
+var _streams: Dictionary = {}  ## Name -> AudioStreamRandomizer
+var _last: Dictionary = {}  ## [Name, Quelle] -> Zeitpunkt des letzten Abspielens (ms)
+var _voices: int  ## höchstens so viele Töne gleichzeitig
+var _music := AudioStreamPlayer.new()
+var _pause := Timer.new()  ## Stille zwischen zwei Musikstücken
+var _tracks: Array  ## Musikstücke, die noch kommen
+var _all_tracks: Array
+
+
+## Ton an einem Ort der Welt. source: wer ihn macht – "gap" gilt dann für jeden einzeln (sonst würde ein Dorfbewohner
+## in der Ferne das eigene Hämmern verdrängen). Außer Hörweite passiert nichts.
+static func at(id: String, position: Vector3, source: Object = null) -> void:
+	if not id.is_empty():
+		_get_node()._play(id, position, source)
+
+
+## Ton ohne Ort: Knöpfe, Meldungen und was die Figur selbst macht.
+static func ui(id: String) -> void:
+	_get_node()._play(id, null, null)
+
+
+static func start_music() -> void:
+	var node: Sounds = _get_node()
+	if not node._music.playing and node._pause.is_stopped():
+		node._pause.start.call_deferred(1.0)
+
+
+## Name des Tons für einen Block: kind = "hit", "break" oder "step"; das Material nennt blocks.json als "sound".
+static func of_block(kind: String, block: Dictionary) -> String:
+	return "" if block.is_empty() else "%s_%s" % [kind, String(block.get("sound", "stone"))]
+
+
+## Lautstärke 0 … 1 eines Reglers ("effects" oder "music").
+static func volume(kind: String) -> float:
+	_get_node()
+	return AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(BUSES[kind]))
+
+
+static func set_volume(kind: String, value: float) -> void:
+	_get_node()
+	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index(BUSES[kind]), clampf(value, 0.0, 1.0))
+
+
+static func save_volumes() -> void:
+	var file := ConfigFile.new()
+	for kind: String in BUSES:
+		file.set_value("volume", kind, volume(kind))
+	file.save(options_path)
+
+
+## Gemerkte Lautstärke, sonst die aus data/settings.json.
+static func load_volumes(settings: Dictionary) -> void:
+	var file := ConfigFile.new()
+	file.load(options_path)  # fehlt die Datei, gelten die Vorgaben
+	for kind: String in BUSES:
+		set_volume(kind, float(file.get_value("volume", kind, settings.get(kind, 1.0))))
+
+
+static func _get_node() -> Sounds:
+	if not is_instance_valid(_node):
+		_node = Sounds.new()
+		_node._setup()
+		(Engine.get_main_loop() as SceneTree).root.add_child.call_deferred(_node)  # beim Start ist die Wurzel noch beschäftigt
+	return _node
+
+
+func _setup() -> void:
+	name = "Sounds"
+	process_mode = Node.PROCESS_MODE_ALWAYS  # Knöpfe und Musik auch im Esc-Menü
+	_sounds = GameData.load_json(GameData.SOUNDS_PATH)
+	var settings: Dictionary = GameData.load_json(GameData.SETTINGS_PATH).get("sound", {})
+	_voices = int(settings.get("voices", 32))
+	for kind: String in BUSES:
+		if AudioServer.get_bus_index(BUSES[kind]) < 0:
+			AudioServer.add_bus()
+			AudioServer.set_bus_name(AudioServer.bus_count - 1, BUSES[kind])
+	if AudioServer.get_bus_effect_count(0) == 0:
+		AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())  # viele Töne zugleich: begrenzen statt kratzen
+	_node = self  # load_volumes braucht ihn schon
+	load_volumes(settings)
+	_all_tracks = settings.get("music_tracks", [])
+	_music.bus = BUSES["music"]
+	add_child(_music)
+	_pause.one_shot = true
+	_pause.wait_time = maxf(float(settings.get("music_pause", 30.0)), 0.1)
+	_pause.timeout.connect(_next_track)
+	add_child(_pause)
+	_music.finished.connect(_pause.start.bind(_pause.wait_time))
+
+
+## Jeder Knopf im Spiel klickt, ohne dass die Fenster etwas davon wissen müssen.
+func _enter_tree() -> void:
+	get_tree().node_added.connect(_add_click)
+	for button: Node in get_tree().root.find_children("*", "BaseButton", true, false):
+		_add_click(button)
+
+
+func _add_click(node: Node) -> void:
+	var button := node as BaseButton
+	if button != null and not button.pressed.is_connected(_click):
+		button.pressed.connect(_click)
+
+
+func _click() -> void:
+	_play("click", null, null)
+
+
+func _next_track() -> void:
+	if _tracks.is_empty():
+		_tracks = _all_tracks.duplicate()
+		_tracks.shuffle()
+	if not _tracks.is_empty():
+		_music.stream = load("%s%s.ogg" % [MUSIC_DIR, _tracks.pop_back()]) as AudioStream
+		_music.play()
+
+
+## place: Vector3 oder null (ohne Ort).
+func _play(id: String, place: Variant, source: Object) -> void:
+	var data: Dictionary = _sounds.get(id, {})
+	if data.is_empty():
+		push_warning("Ton '%s' fehlt in data/sounds.json" % id)
+		return
+	if not is_inside_tree():
+		return  # allererstes Bild: der Knoten hängt noch nicht im Spiel
+	var reach: float = float(data.get("range", 40.0))
+	if place != null:
+		var camera: Camera3D = get_viewport().get_camera_3d()
+		if camera == null or camera.global_position.distance_to(place) > reach or get_child_count() >= _voices:
+			return
+	if not _is_due(id, source, float(data.get("gap", 0.05)), Time.get_ticks_msec()):
+		return
+	var player: Node = AudioStreamPlayer.new() if place == null else AudioStreamPlayer3D.new()
+	player.set("stream", _stream(id, data))
+	player.set("volume_db", float(data.get("volume", 0.0)))
+	player.set("bus", BUSES["effects"])
+	if place != null:
+		player.set("max_distance", reach)
+		player.set("unit_size", reach * NEAR)
+		player.set("max_db", float(data.get("volume", 0.0)))  # sonst wird alles Nahe gleich laut
+		player.process_mode = Node.PROCESS_MODE_PAUSABLE  # die Welt schweigt im Esc-Menü
+	add_child(player)
+	if place != null:
+		(player as Node3D).global_position = place
+	player.connect("finished", player.queue_free)
+	player.call("play")
+	if bool(data.get("stops_music", false)):
+		_music.stop()
+		_pause.start(_pause.wait_time)
+
+
+## Darf dieser Ton schon wieder? Merkt sich den Zeitpunkt, wenn ja.
+func _is_due(id: String, source: Object, gap: float, now: int) -> bool:
+	var key: Array = [id, 0 if source == null else source.get_instance_id()]
+	if _last.has(key) and now - int(_last[key]) < gap * 1000.0:
+		return false
+	if _last.size() > 500:
+		_last.clear()  # Einträge von Einheiten, die es längst nicht mehr gibt
+	_last[key] = now
+	return true
+
+
+func _stream(id: String, data: Dictionary) -> AudioStreamRandomizer:
+	if not _streams.has(id):
+		var stream := AudioStreamRandomizer.new()
+		stream.random_pitch = float(data.get("pitch", 1.0))
+		for file: String in data.get("files", []):
+			stream.add_stream(-1, load("%s%s.ogg" % [SOUND_DIR, file]) as AudioStream)
+		_streams[id] = stream
+	return _streams[id]

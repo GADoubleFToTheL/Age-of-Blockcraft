@@ -11,6 +11,7 @@ const SECONDS: float = 0.5  ## so lange ist die Wolke zu sehen
 
 static func blast(root: Node, at: Vector3, damage: float, explosion: Dictionary, shooter: Node3D,
 		world: WorldAccess, village: Village) -> void:
+	Sounds.at("explosion", at)
 	var radius: float = float(explosion.get("radius", 3.0))
 	if village != null:
 		for target: Node3D in Combat.targets_of(village.enemies):

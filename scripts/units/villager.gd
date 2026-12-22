@@ -189,6 +189,7 @@ func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0)
 		return  # schon besiegt, wird in diesem Bild entfernt
 	health -= Combat.damage_after_armor(amount, float(_data.get("armor", 0.0)), strength)
 	Combat.show_health(_health_bar, health / max_health)
+	Sounds.at("unit_died" if health <= 0.0 else "hurt", global_position)
 	if health <= 0.0:
 		if village != null:
 			village.units.erase(self)
@@ -483,6 +484,7 @@ func _physics_process(delta: float) -> void:
 					if _attack_left <= 0.0:
 						_attack_left = _attack_cooldown
 						if _ranged.is_empty():
+							Sounds.at("strike", eye)
 							_foe.call("take_damage", _stat("damage", _damage), self)
 						else:
 							Arrow.shoot(get_parent(), eye, _foe, _stat("damage", _damage), _ranged, self, _world)
@@ -981,6 +983,7 @@ func _mine(delta: float) -> void:
 		return
 	var duration: float = mining_duration(float(_world.blocks.get(block_name, {}).get("hardness", 0.0)))
 	_mine_progress += delta / maxf(duration, 0.05)
+	Sounds.at(Sounds.of_block("hit", _world.blocks.get(block_name, {})), Vector3(_mine_cell) + Vector3.ONE * 0.5, self)
 	if _mine_progress < 1.0:
 		return
 	_world.remove(_mine_cell)

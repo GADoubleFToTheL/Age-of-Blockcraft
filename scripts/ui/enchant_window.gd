@@ -64,7 +64,9 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, enchantmen
 		var button := Button.new()
 		button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
 		button.tooltip_text = String(enchantments[id].get("description", ""))
-		button.pressed.connect(func() -> void: Enchanting.enchant(_selected, id, _items, _enchantments, _village, _inventory))
+		button.pressed.connect(func() -> void:
+			if Enchanting.enchant(_selected, id, _items, _enchantments, _village, _inventory):
+				Sounds.ui("enchant"))
 		row.add_child(button)
 		var reason := Label.new()
 		reason.modulate = Color(1, 1, 1, 0.6)

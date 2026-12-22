@@ -542,7 +542,8 @@
 				"range": 60,
 				"spread_degrees": 0.3,
 				"projectile_speed": 90.0,
-				"color": "#ffd76a"
+				"color": "#ffd76a",
+				"sound": "pistol"
 			}
 		}
 	},
@@ -566,7 +567,8 @@
 				"range": 60,
 				"spread_degrees": 1.5,
 				"projectile_speed": 90.0,
-				"color": "#ffd76a"
+				"color": "#ffd76a",
+				"sound": "machine_gun"
 			}
 		}
 	},
@@ -595,7 +597,8 @@
 					"radius": 4.0,
 					"edge_damage": 0.25,
 					"crater": 2.5
-				}
+				},
+				"sound": "rocket"
 			}
 		}
 	}
