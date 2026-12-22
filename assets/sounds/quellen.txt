@@ -1,0 +1,106 @@
+Herkunft jeder Tondatei in assets/sounds/ und assets/music/. Neue Dateien hier eintragen (ein Test prüft das).
+Alle fremden Aufnahmen: Creative Commons Zero (CC0). „+“ heißt: gemischt. Alle wurden geschnitten und in der Lautstärke angepasst.
+
+A  100 CC0 SFX, rubberduck               https://opengameart.org/content/100-cc0-sfx
+B  100 CC0 SFX #2, rubberduck            https://opengameart.org/content/100-cc0-sfx-2
+C  25 CC0 bang / firework SFX, rubberduck  https://opengameart.org/content/25-cc0-bang-firework-sfx
+D  80 CC0 RPG SFX, rubberduck            https://opengameart.org/content/80-cc0-rpg-sfx
+E  50 RPG sound effects, Kenney          https://opengameart.org/content/50-rpg-sound-effects
+F  Interface Sounds, Kenney              https://opengameart.org/content/interface-sounds
+G  Footsteps, Fantozzi / qubodup         https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
+H  The Free Firearm Sound Library        https://opengameart.org/content/the-free-firearm-sound-library
+I  Medieval-Reihe, RandomMind            https://opengameart.org/content/ (medieval-exploration, medieval-harvest-season, medieval-the-old-tower-inn, medieval-rejoicing, medieval-defeat-theme)
+
+sounds/
+blessing            eigene Arbeit (berechnet)
+bow                 B sfx100v2_air_03.ogg + D wood_02.ogg
+break_earth_1       G Fantozzi-SandL1.ogg + G Fantozzi-SandL2.ogg + E footstep04.ogg
+break_earth_2       G Fantozzi-SandR1.ogg + G Fantozzi-SandR2.ogg + E footstep05.ogg
+break_leaves        A noise_01.ogg
+break_stone_1       D stones_01.ogg
+break_stone_2       D stones_02.ogg
+break_stone_3       D stones_04.ogg
+break_wood_1        B sfx100v2_wood_01.ogg
+break_wood_2        A wooden_03.ogg
+build_1             D wood_05.ogg
+build_2             D wood_03.ogg
+build_3             B sfx100v2_wood_04.ogg
+building_destroyed  A slam_02.ogg + D stones_03.ogg + D stones_02.ogg + C cannon_02.ogg
+building_done       A bell_01.ogg
+click               F click_002.ogg
+craft               A tools_04.ogg
+enchant             D spell_02.ogg
+explosion_1         C cannon_01.ogg + B sfx100v2_thunder_01.ogg
+explosion_2         C bang_03.ogg + C cannon_04.ogg + B sfx100v2_thunder_01.ogg
+fire_1              D spell_fire_07.ogg
+fire_2              D spell_fire_06.ogg
+fire_big            D spell_fire_03.ogg
+fire_hit            D spell_fire_02.ogg
+frost               eigene Arbeit (berechnet)
+furnace             D spell_fire_06.ogg
+great_heal          eigene Arbeit (berechnet)
+heal                eigene Arbeit (berechnet)
+hit_building_1      B sfx100v2_wood_hit_01.ogg
+hit_building_2      B sfx100v2_wood_hit_02.ogg
+hit_building_3      B sfx100v2_wood_hit_03.ogg
+hit_earth_1         G Fantozzi-SandL1.ogg + E footstep04.ogg
+hit_earth_2         G Fantozzi-SandR1.ogg + E footstep05.ogg
+hit_earth_3         G Fantozzi-SandL2.ogg + E footstep06.ogg
+hit_leaves_1        A paper_01.ogg
+hit_leaves_2        A paper_02.ogg
+hit_stone_1         D item_stone_02.ogg
+hit_stone_2         D item_stone_04.ogg
+hit_stone_3         A hit_01.ogg
+hit_wood_1          E chop.ogg
+hit_wood_2          B sfx100v2_wood_hit_03.ogg
+hit_wood_3          B sfx100v2_wood_02.ogg
+horn                eigene Arbeit (berechnet)
+hurt_1              A hit_03.ogg
+hurt_2              A hit_04.ogg
+hurt_3              B sfx100v2_hit_01.ogg
+level_up            eigene Arbeit (berechnet)
+lost                I defeat.wav (Medieval: Defeat Theme)
+machine_gun_1       H Carl Gustav M45/G_31P.wav
+machine_gun_2       H Carl Gustav M45/G_31P.wav
+machine_gun_3       H Carl Gustav M45/G_31P.wav
+milestone           F confirmation_002.ogg
+mill                E creak2.ogg
+new_age             A gong_01.ogg
+no_ammo             E metalClick.ogg
+pistol_1            H 1911/A_42P.wav
+pistol_2            H 1911/A_42P.wav
+player_hurt         A slam_02.ogg
+raid                eigene Arbeit (berechnet)
+research_done       F confirmation_001.ogg
+rocket              B sfx100v2_air_02.ogg + C cannon_03.ogg
+step_earth_1        G Fantozzi-SandL1.ogg
+step_earth_2        G Fantozzi-SandR1.ogg
+step_earth_3        G Fantozzi-SandL2.ogg
+step_earth_4        G Fantozzi-SandR2.ogg
+step_earth_5        G Fantozzi-SandL3.ogg
+step_earth_6        G Fantozzi-SandR3.ogg
+step_stone_1        G Fantozzi-StoneL1.ogg
+step_stone_2        G Fantozzi-StoneR1.ogg
+step_stone_3        G Fantozzi-StoneL2.ogg
+step_stone_4        G Fantozzi-StoneR2.ogg
+step_stone_5        G Fantozzi-StoneL3.ogg
+step_stone_6        G Fantozzi-StoneR3.ogg
+step_wood_1         E footstep00.ogg
+step_wood_2         E footstep01.ogg
+step_wood_3         E footstep02.ogg
+step_wood_4         E footstep03.ogg
+strike_1            E knifeSlice.ogg
+strike_2            E knifeSlice2.ogg
+tool_broken         B sfx100v2_wood_03.ogg
+unit_died           A door_close_03.ogg
+unit_ready          A bell_02.ogg
+whirl               eigene Arbeit (berechnet)
+whoosh              eigene Arbeit (berechnet)
+won                 I Loop_Rejoicing.wav (Medieval: Rejoicing)
+work_call           eigene Arbeit (berechnet)
+work_horn           eigene Arbeit (berechnet)
+
+music/
+exploration         I Exploration.wav (Medieval: Exploration)
+harvest_season      I harvestseason.wav (Medieval: Harvest Season)
+old_tower_inn       I The_Old_Tower_Inn.mp3 (Medieval: The Old Tower Inn)

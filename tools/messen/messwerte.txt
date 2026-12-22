@@ -1,0 +1,86 @@
+# Messwerte Schwierigkeitsgrad (Minute:Angreifer(Kampfwert)); Normal, wenn nicht anders genannt. Angreifer wurden im Messlauf jedes Mal besiegt.
+## Schwer Normal: W5, W6 (Werte wie im Projekt, zwei Läufe); Mittel Normal: MN (Projekt), v_n, v_n2 (vor diesem Umbau); Leicht Normal: LN (Projekt), L2 (120 min, gleiche Werte, anderes Skript für den Platz im Dorf)
+## Lang Schwer: LS; Schnell Leicht: SL; Schnell Schwer: SS
+{'clubman': 1.0, 'spearman': 1.74, 'swordsman': 3.28, 'archer': 1.06, 'pistoleer': 3.48, 'machine_gunner': 5.3, 'rocketeer': 3.61}
+e:W5     15:6(6) 21:9(9) 28:12(12) 35:15(21) 42:18(25) 49:21(24) 58:24(34) 71:27(41) 84:27(39)
+e:W6     15:6(6) 21:9(9) 28:12(12) 35:15(15) 42:18(23) 49:21(23) 56:24(34) 68:26(35) 79:30(49)
+e:MN     20:4(4) 24:6(6) 29:8(8) 34:10(11) 39:12(20) 44:14(18) 49:14(19) 54:13(16) 59:11(11)
+v_n      20:4(4) 24:6(6) 29:8(8) 34:10(10) 39:12(18) 44:14(19) 49:12(14) 54:13(16) 59:12(14) 67:14(15) 76:16(24) 85:15(21) 94:15(20)
+v_n2     20:4(4) 24:6(6) 29:8(9) 34:10(17) 39:12(15) 44:14(20) 49:13(16) 53:12(14) 58:9(9) 63:13(15) 72:17(26) 80:16(22) 90:18(28)
+e:LN     30:2(2) 36:3(3) 43:3(3) 50:4(4) 57:6(7) 64:7(11)
+n_L2     30:2(2) 36:3(3) 43:3(3) 50:5(5) 56:6(12) 63:7(8) 70:8(12) 77:9(14) 84:9(15) 90:9(13) 97:8(11) 104:5(6) 111:5(6)
+e:LS     22:6(6) 29:9(9) 36:12(13) 43:15(21)
+e:SL     15:2(2) 19:3(3) 22:3(3) 26:3(3) 30:3(3)
+e:SS     8:3(3) 12:6(6) 15:6(6) 19:9(9)
+Zeitalter W5: = 12.3 min ZEITALTER 2;= 19.6 min ZEITALTER 3;= 40.9 min ZEITALTER 4;
+Zeitalter W6: = 12.3 min ZEITALTER 2;= 27.5 min ZEITALTER 3;= 39.4 min ZEITALTER 4;
+Zeitalter MN: = 15.0 min ZEITALTER 2;= 22.4 min ZEITALTER 3;= 53.8 min ZEITALTER 4;
+Zeitalter LN: = 30.0 min ZEITALTER 2;= 46.1 min ZEITALTER 3;
+Zeitalter LS: = 12.6 min ZEITALTER 2;= 26.3 min ZEITALTER 3;= 41.9 min ZEITALTER 4;
+Zeitalter SL: = 30.0 min ZEITALTER 2;
+Zeitalter SS: = 12.4 min ZEITALTER 2;
+## heimgebrachtes Holz je 5 Minuten
+W5.log           [150, 353, 346, 329, 453, 445, 469, 197, 429, 381, 438, 194, 440, 249, 284, 339, 116] Summe bis 30: 2076 bis 45: 3171 bis 60: 4184
+W6.log           [180, 333, 375, 319, 478, 384, 398, 364, 470, 375, 477, 432, 360, 136, 489, 198] Summe bis 30: 2069 bis 45: 3301 bis 60: 4585
+MN/run.log       [160, 291, 331, 361, 299, 300, 344, 374, 297, 295, 342, 304, 352] Summe bis 30: 1742 bis 45: 2757 bis 60: 3698
+## Bäume im Umkreis 48 (W5)
+~   0.2 min  Bäume im Umkreis 48: 62, davon mit Stamm 62, wachsen 0
+~   5.0 min  Bäume im Umkreis 48: 62, davon mit Stamm 25, wachsen 2
+~  10.0 min  Bäume im Umkreis 48: 62, davon mit Stamm 3, wachsen 21
+~  15.0 min  Bäume im Umkreis 48: 62, davon mit Stamm 7, wachsen 17
+~  20.0 min  Bäume im Umkreis 48: 62, davon mit Stamm 6, wachsen 11
+~  25.0 min  Bäume im Umkreis 48: 62, davon mit Stamm 5, wachsen 15
+~  30.0 min  Bäume im Umkreis 48: 62, davon mit Stamm 5, wachsen 14
+~  35.0 min  Bäume im Umkreis 48: 62, davon mit Stamm 5, wachsen 14
+## Probekämpfe Schwer (K=Keulenkämpfer S/Sp=Speerträger W/Schw=Schwertkämpfer P=Pistolenschütze)
+* archer     Bogen+w Schwer Min 15: 6 K allein                  Sieg 100%  Zeit  27.1  verloren   14.0 von  90  Rest  84%  übrig 0.0  Eigene 0.0  { 2
+* archer     Bogen+w Schwer Min 15: 6 K mit 2 K                 Sieg 100%  Zeit  29.2  verloren    3.0 von  90  Rest  97%  übrig 0.0  Eigene 0.0  { 2
+* builder    Schwert Schwer Min 15: 6 K allein                  Sieg   0%  Zeit   7.5  verloren  100.0 von 100  Rest   0%  übrig 5.8  Eigene 0.0  { 2
+* builder    Schwert Schwer Min 15: 6 K mit 2 K                 Sieg   0%  Zeit  13.6  verloren  100.0 von 100  Rest   0%  übrig 2.8  Eigene 0.0  { 2
+* healer     Schwert Schwer Min 15: 6 K allein                  Sieg   0%  Zeit  17.4  verloren  172.7 von 130  Rest   0%  übrig 3.0  Eigene 0.0  { 2
+* healer     Schwert Schwer Min 15: 6 K mit 2 K                 Sieg 100%  Zeit  23.7  verloren   93.5 von 130  Rest  59%  übrig 0.0  Eigene 0.2  { 2
+* mage       Schwert+w Schwer Min 15: 6 K allein                  Sieg 100%  Zeit  17.8  verloren   40.0 von  80  Rest  50%  übrig 0.0  Eigene 0.0  {
+* mage       Schwert+w Schwer Min 15: 6 K mit 2 K                 Sieg 100%  Zeit  19.4  verloren    5.0 von  80  Rest  94%  übrig 0.0  Eigene 0.0  {
+* warrior    Schwert Schwer Min 15: 6 K allein                  Sieg   0%  Zeit   8.8  verloren  120.0 von 120  Rest   0%  übrig 4.2  Eigene 0.0  { 2
+* warrior    Schwert Schwer Min 15: 6 K mit 2 K                 Sieg 100%  Zeit  12.3  verloren   63.0 von 120  Rest  48%  übrig 0.0  Eigene 0.0  { 2
+* archer     Bogen+w Schwer Min 15: 6 K mit 4 K                 Sieg 100%  Zeit  14.5  verloren    0.0 von  90  Rest 100%  übrig 0.0  Eigene 0.7  { 2
+* archer     Bogen+w Schwer Min 20: 9 K mit 4 K                 Sieg 100%  Zeit  25.7  verloren    4.0 von  90  Rest  96%  übrig 0.0  Eigene 0.0  { 3
+* archer     Bogen+w Schwer Min 20: 9 K mit 6 K                 Sieg 100%  Zeit  11.6  verloren    0.0 von  90  Rest 100%  übrig 0.0  Eigene 4.7  { 3
+* archer     Bogen+w Leicht Min 30: 2 K allein                  Sieg 100%  Zeit   4.2  verloren    0.0 von  90  Rest 100%  übrig 0.0  Eigene 0.0  { 3
+* builder    Schwert Schwer Min 15: 6 K mit 4 K                 Sieg 100%  Zeit  11.6  verloren    0.0 von 100  Rest 100%  übrig 0.0  Eigene 2.7  { 2
+* builder    Schwert Schwer Min 20: 9 K mit 4 K                 Sieg   0%  Zeit  13.7  verloren  100.0 von 100  Rest   0%  übrig 4.7  Eigene 0.3  { 2
+* builder    Schwert Schwer Min 20: 9 K mit 6 K                 Sieg 100%  Zeit  15.0  verloren   32.0 von 100  Rest  68%  übrig 0.0  Eigene 3.0  { 2
+* builder    Schwert Leicht Min 30: 2 K allein                  Sieg 100%  Zeit   8.8  verloren   30.7 von 100  Rest  69%  übrig 0.0  Eigene 0.0  { 2
+* healer     Schwert Schwer Min 15: 6 K mit 4 K                 Sieg 100%  Zeit  13.2  verloren    0.0 von 130  Rest 100%  übrig 0.0  Eigene 3.7  { 2
+* healer     Schwert Schwer Min 20: 9 K mit 4 K                 Sieg 100%  Zeit  29.1  verloren  121.3 von 130  Rest  46%  übrig 0.0  Eigene 0.3  { 2
+* healer     Schwert Schwer Min 20: 9 K mit 6 K                 Sieg 100%  Zeit  15.9  verloren   16.0 von 130  Rest  92%  übrig 0.0  Eigene 4.0  { 2
+* healer     Schwert Leicht Min 30: 2 K allein                  Sieg 100%  Zeit  11.7  verloren   26.0 von 130  Rest  92%  übrig 0.0  Eigene 0.0  { 2
+* mage       Schwert Schwer Min 15: 6 K mit 4 K                 Sieg 100%  Zeit  15.8  verloren    4.0 von  80  Rest  95%  übrig 0.0  Eigene 0.3  { 1
+* mage       Schwert Schwer Min 20: 9 K mit 4 K                 Sieg   0%  Zeit  12.5  verloren   80.0 von  80  Rest   0%  übrig 4.0  Eigene 0.0  { 1
+* mage       Schwert Schwer Min 20: 9 K mit 6 K                 Sieg 100%  Zeit  15.2  verloren   32.0 von  80  Rest  60%  übrig 0.0  Eigene 1.7  { 1
+* mage       Schwert Leicht Min 30: 2 K allein                  Sieg 100%  Zeit   2.2  verloren    0.0 von  80  Rest 100%  übrig 0.0  Eigene 0.0  { 1
+* warrior    Schwert Schwer Min 15: 6 K mit 4 K                 Sieg 100%  Zeit   9.2  verloren    0.0 von 120  Rest 100%  übrig 0.0  Eigene 3.3  { 2
+* warrior    Schwert Schwer Min 20: 9 K mit 4 K                 Sieg 100%  Zeit  12.9  verloren   29.3 von 120  Rest  76%  übrig 0.0  Eigene 0.0  { 3
+* warrior    Schwert Schwer Min 20: 9 K mit 6 K                 Sieg 100%  Zeit  10.3  verloren    9.3 von 120  Rest  92%  übrig 0.0  Eigene 4.0  { 3
+* warrior    Schwert Leicht Min 30: 2 K allein                  Sieg 100%  Zeit   6.7  verloren   24.0 von 120  Rest  80%  übrig 0.0  Eigene 0.0  { 3
+* archer     Bogen+w Schwer Min 28 12K gegen 8 K                Sieg 100%  Zeit  15.3  verloren    0.0 von  90  Rest 100%  übrig 0.0  Eigene 3.0  { 3
+* archer     Bogen+w Schwer Min 36 9K+5S+1W gegen 6 Sp + 3 Schw Sieg 100%  Zeit  13.0  verloren    0.0 von  90  Rest 100%  übrig 0.0  Eigene 6.0  { 3
+* archer     Bogen+w Schwer Min 43 12K+2S+4W gegen 6 Sp + 4 Schw Sieg 100%  Zeit  20.4  verloren    0.0 von  90  Rest 100%  übrig 0.0  Eigene 3.0  { 
+* archer     Bogen+w Schwer Min 57 18K+4S+2P gegen 6 Sp + 6 Schw Sieg 100%  Zeit  17.9  verloren    0.0 von  90  Rest 100%  übrig 0.0  Eigene 6.7  { 
+* builder    Schwert Schwer Min 28 12K gegen 8 K                Sieg   0%  Zeit  12.7  verloren  100.0 von 100  Rest   0%  übrig 4.0  Eigene 4.5  { 2
+* builder    Schwert Schwer Min 36 9K+5S+1W gegen 6 Sp + 3 Schw Sieg 100%  Zeit  15.7  verloren   28.0 von 100  Rest  72%  übrig 0.0  Eigene 5.0  { 2
+* builder    Schwert Schwer Min 43 12K+2S+4W gegen 6 Sp + 4 Schw Sieg  67%  Zeit  22.8  verloren   66.0 von 100  Rest  34%  übrig 1.3  Eigene 2.7  { 
+* builder    Schwert Schwer Min 57 18K+4S+2P gegen 6 Sp + 6 Schw Sieg 100%  Zeit  19.3  verloren    0.0 von 100  Rest 100%  übrig 0.0  Eigene 6.0  { 
+* healer     Schwert Schwer Min 28 12K gegen 8 K                Sieg 100%  Zeit  17.4  verloren   38.0 von 130  Rest  77%  übrig 0.0  Eigene 4.5  { 2
+* healer     Schwert Schwer Min 36 9K+5S+1W gegen 6 Sp + 3 Schw Sieg 100%  Zeit  14.4  verloren   31.3 von 130  Rest  85%  übrig 0.0  Eigene 6.7  { 1
+* healer     Schwert Schwer Min 43 12K+2S+4W gegen 6 Sp + 4 Schw Sieg  67%  Zeit  16.2  verloren   80.6 von 130  Rest  49%  übrig 1.7  Eigene 6.0  { 
+* healer     Schwert Schwer Min 57 18K+4S+2P gegen 6 Sp + 6 Schw Sieg 100%  Zeit  17.7  verloren   38.7 von 130  Rest  82%  übrig 0.0  Eigene 8.3  { 
+* mage       Schwert Schwer Min 28 12K gegen 8 K                Sieg 100%  Zeit  17.8  verloren   32.0 von  80  Rest  60%  übrig 0.0  Eigene 0.0  { 1
+* mage       Schwert Schwer Min 36 9K+5S+1W gegen 6 Sp + 3 Schw Sieg 100%  Zeit  13.7  verloren    0.0 von  80  Rest 100%  übrig 0.0  Eigene 5.3  { 1
+* mage       Schwert Schwer Min 43 12K+2S+4W gegen 6 Sp + 4 Schw Sieg 100%  Zeit  16.2  verloren    0.0 von  80  Rest 100%  übrig 0.0  Eigene 4.3  { 
+* mage       Schwert Schwer Min 57 18K+4S+2P gegen 6 Sp + 6 Schw Sieg 100%  Zeit  16.1  verloren    0.0 von  80  Rest 100%  übrig 0.0  Eigene 7.3  { 
+* warrior    Schwert Schwer Min 28 12K gegen 8 K                Sieg 100%  Zeit  10.3  verloren   46.0 von 120  Rest  62%  übrig 0.0  Eigene 6.0  { 3
+* warrior    Schwert Schwer Min 36 9K+5S+1W gegen 6 Sp + 3 Schw Sieg 100%  Zeit  10.3  verloren    0.0 von 144  Rest 100%  übrig 0.0  Eigene 6.0  { 3
+* warrior    Schwert Schwer Min 43 12K+2S+4W gegen 6 Sp + 4 Schw Sieg 100%  Zeit  14.5  verloren   60.0 von 144  Rest  58%  übrig 0.0  Eigene 5.7  { 
+* warrior    Schwert Schwer Min 57 18K+4S+2P gegen 6 Sp + 6 Schw Sieg 100%  Zeit  13.6  verloren   33.0 von 144  Rest  77%  übrig 0.0  Eigene 8.7  { 
+e:LL     45:2(2) 51:3(3) 58:4(5)   # Lang Leicht, Bronze 30,0 Eisen 39,8

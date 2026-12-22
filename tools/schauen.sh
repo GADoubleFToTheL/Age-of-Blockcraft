@@ -1,0 +1,17 @@
+#!/bin/bash
+# schauen.sh <name> <treiber.gd> [sekunden]: spielt das Spiel in einer Wegwerf-Kopie nach Drehbuch und macht Bildschirmfotos.
+# Das Drehbuch ist eine Datei mit „class Driver extends "res://_schau/helfer.gd":“ und „func run()“, Beispiel: tools/schau/beispiel.gd.
+# Bilder und Ausgabe: $T/schau/<name>/. Umgebung: RES=1920x1080 (Größe), PATCH=<ordner> (andere Dateien nur für diesen Lauf), EXTRA=<Godot-Schalter>.
+. "$(dirname "$0")/umgebung.sh"; W=$T/schau/$1; rm -rf "$W" "$W"_nutzer; mkdir -p "$W" "$W"_nutzer; cd "$P" || exit 1
+git ls-files -co --exclude-standard -z | grep -zv '^reports/' | tar cf - --null -T - | tar xf - -C "$W"; cp -r .godot "$W/" 2>/dev/null
+mkdir "$W/_schau"; cp tools/schau/helfer.gd tools/schau/schau.tscn "$W/_schau/"
+[ -n "$PATCH" ] && cp -r "$PATCH"/. "$W/"
+cd - > /dev/null; : > "$W/lauf.log"; { echo "extends Node"; cat "$2"; cat "$P/tools/schau/start.gd"; } > "$W/_schau/schau.gd"; cd "$W" || exit 1
+XDG_DATA_HOME=${W}_nutzer setsid timeout -k 3 "${3:-100}" xvfb-run -a -s "-screen 0 ${RES:-1280x720}x24" "$GODOT_PATH" --path . $EXTRA --resolution "${RES:-1280x720}" res://_schau/schau.tscn > lauf.log 2>&1 &
+L=$!
+while kill -0 $L 2>/dev/null; do  # beim ersten Skriptfehler abbrechen statt bis zum Zeitlimit zu warten
+	if grep -qaE 'SCRIPT ERROR|Parse Error' lauf.log; then sleep 1; kill -TERM -- -$L 2>/dev/null; break; fi; sleep 0.5
+done
+wait $L; e=$?; grep -aE 'SCRIPT ERROR|Parse Error|KEIN KNOPF' -A4 lauf.log | head -30; grep -aE '^[*=>~] ' lauf.log | head -200
+[[ $EXTRA == *headless* ]] || grep -qa 'Forward+' lauf.log || echo "ACHTUNG: nicht mit Forward+ gezeichnet, Farben und Licht nicht beurteilen (siehe umgebung.sh)"
+[ $e = 124 ] && echo "Zeitlimit erreicht"; echo "Ende $e, Bilder: $(ls "$W"/*.png 2>/dev/null | tr '\n' ' ')"; exit $e

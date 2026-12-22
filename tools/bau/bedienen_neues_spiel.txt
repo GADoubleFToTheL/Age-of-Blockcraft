@@ -1,0 +1,39 @@
+# Neues Spiel (Normal, Mittel, Schütze), Fenster ansehen, speichern und beenden, dann weiterspielen
+start
+bild 1_start
+klick 789 268
+warte 2
+klick 311 285
+warte 2
+bild 2_stufen
+klick 293 437
+warte 3
+bild 3_klassen
+klick 976 359
+warte 40
+bild 4_welt
+taste i
+warte 1
+bild 5_inventar
+taste i
+taste k
+warte 1
+bild 6_baum
+taste k
+taste q
+bild 7_sprung
+warte 1
+taste Escape
+warte 1
+bild 8_menue
+klick 575 455
+ende
+start
+bild 9_belegt
+klick 809 268
+warte 40
+bild 10_geladen
+taste Escape
+warte 1
+klick 575 455
+ende

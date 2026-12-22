@@ -38,6 +38,14 @@ func test_every_file_exists() -> void:
 
 
 ## Alle Namen, die Code und Daten nennen, stehen in sounds.json.
+func test_every_file_names_its_source() -> void:
+	var list: String = FileAccess.get_file_as_string("res://assets/sounds/quellen.txt")
+	for folder: String in ["res://assets/sounds/", "res://assets/music/"]:
+		for file: String in DirAccess.get_files_at(folder):
+			if file.get_extension() == "ogg":
+				assert_bool(("\n%s " % file.get_basename()) in list).override_failure_message(file + " fehlt in assets/sounds/quellen.txt").is_true()
+
+
 func test_every_named_sound_exists() -> void:
 	var names: Array[String] = ["click", "won", "lost"]
 	var quoted := RegEx.create_from_string("\"([a-z_]+)\"")

@@ -361,6 +361,8 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 16. Stärkeres Gegner-Volk: bessere Wirtschaft, größere Angriffe, Wache im Dorf (siehe 7) – umgesetzt
 17. Schwierigkeitsgrad: Leicht, Mittel, Schwer, auch im Spiel umstellbar (siehe 7) – umgesetzt
 
+Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in `FAHRPLAN.md`.
+
 **Merkliste Optik-Etappe:**
 - Nur freie Lizenzen (z. B. Kenney, CC0), keine Namen, Grafiken oder Sounds aus bekannten Spielen.
 - Stil vorher abstimmen (Auswahl mit Beispielbildern).

@@ -1,0 +1,70 @@
+# Technik – Aufbau, Werkzeuge, Fallen
+
+Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESIGN.md`, was als Nächstes kommt in `FAHRPLAN.md`.
+
+## Aufbau
+- Jedes Skript beginnt mit einem Satz, wofür es da ist. Übersicht: `grep -m1 '^## ' scripts/*/*.gd`
+- **Ablauf:** `scenes/menu.tscn` (`main_menu.gd`) füllt `GameSession` (Speicherplatz, Modus, Schwierigkeitsgrad, Klasse) → `scenes/world.tscn`.
+  `world.gd` liest in `_ready` alle Daten, baut Blöcke, Gelände, beide Dörfer, Figur, Wald und Gegner; beim Laden kommt danach `_restore`.
+  `_process` zählt Forschungspunkte, Rezepte, Ausbildung und das automatische Speichern weiter.
+- **Zahlen:** Daten immer über `GameData.load_game` lesen, nur dort wirken Modus und Schwierigkeitsgrad. Forschung, Verzauberung, Klasse und
+  Wirkungen auf Zeit ändern Werte einheitlich als `{"stat", "op", "value"}`; abgefragt wird mit `stat("name", grundwert)`: `Research` → `Village` → `Player`
+  (nur die Figur kennt die Klasse).
+- **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
+- **Kampf:** Regeln in `combat.gd`, gemeinsam für Figur, Einheiten und Gebäude. `Combat.targets_of` liefert eine neue Liste, über die man
+  gefahrlos laufen kann, während Ziele sterben.
+
+## Werkzeuge
+Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/aob`).
+
+| Befehl | Wofür |
+|---|---|
+| `tools/einrichten.sh [bau]` | holt Godot, mit `bau` auch die Bau-Vorlagen |
+| `tools/test.sh data research` | einzelne Testreihen, wenige Sekunden |
+| `tools/pruefen.sh` | alles: einlesen, alle Tests, Spielstart. Letzte Zeile GRÜN oder ROT |
+| `tools/schauen.sh <name> <treiber.gd>` | das Spiel mit einem kleinen Treiber starten und Bilder machen (Vorlage `tools/schau/beispiel.gd`) |
+| `tools/bauen.sh` | Windows-ZIP und Linux-Fassung aus dem letzten Commit |
+| `tools/bedienen.sh <name> <schritte.txt>` | die gebaute Fassung mit Maus und Tasten bedienen (Schritte in `tools/bau/`), `STAND=<datei.sav>` legt vorher einen Spielstand auf Platz 1 |
+
+## Fallen
+**Spielstände**
+- Neue Blöcke in `data/blocks.json` immer ans Ende. `SaveGame.VERSION` bleibt 1: Neue Werte beim Laden mit `get(name, vorgabe)` lesen,
+  Unbekanntes weglassen. Alte Stände liegen in `tests/saves/` und müssen laden.
+- Beim Laden zählt die Reihenfolge: erst Klasse, dann Inventar, dann Leben (sonst wird das Leben am falschen Höchstwert gekappt).
+
+**Zeit und Pause**
+- Das Esc-Menü hält das Spiel an. Wartezeiten mit `delta` zählen, nicht mit `create_timer` (läuft in der Pause weiter).
+
+**Neue Dateien**
+- Nach einem neuen Bild, Ton, Modell oder Skript einmal einlesen (`tools/pruefen.sh` macht es). Die entstandenen `.import`- und `.uid`-Dateien gehören in den Commit.
+- Jede Skript-Fehlermeldung zählt als Absturz: Im Editor und in den Tests läuft das Spiel danach weiter, die gebaute Fassung beendet sich sofort (nachgestellt).
+- JSON nur als Text ändern, damit Einrückung und Reihenfolge bleiben. Zahlen aus JSON sind in Godot immer Kommazahlen: `int(...)` nicht vergessen.
+- `export_presets.cfg` ist absichtlich nicht im Git. Die Vorlage heißt `tools/bau/export_vorlage.cfg`.
+
+**Bilder**
+- Der PC des Spielers zeichnet mit Forward+. Hier läuft das nur mit dem Vulkan-Treiber in Software (`tools/umgebung.sh` stellt ihn ein). Ohne ihn
+  weicht Godot auf OpenGL aus: heller, bunter, falsch. `schauen.sh` warnt dann.
+- Ob es flüssig läuft, lässt sich ohne Grafikkarte nicht sagen, nur ob etwas mehr Rechenzeit braucht als vorher.
+
+**Einheiten**
+- Einheiten lesen `unit_speed`, die Figur `move_speed`. Grundwerte nie überschreiben, Wirkungen auf Zeit laufen über `buffs.gd`.
+- Bremst man Gegner auf unter ein Viertel, geben sie nach 3 Sekunden ihr Ziel auf.
+- Den Signalen `died` und `destroyed` keine Parameter hinzufügen: Viele Stellen binden eigene Werte daran.
+
+**Harmlose Meldungen:** Vulkan und ALSA beim Start, `Condition "status < 0"` (kein Tongerät), `resources still in use at exit`.
+
+## Messen
+Zahlen nicht schätzen, sondern messen: `EXTRA="…" tools/schauen.sh <name> tools/messen/<datei> [Sekunden]`. Ohne Zeichnen läuft das Spiel im Zeitraffer.
+Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Ergebnisse in `tools/messen/messwerte.txt`.
+
+| Datei | Beantwortet | `EXTRA` |
+|---|---|---|
+| `sturm.gd` | Wie schnell gewinnt, wer gleich zum Gegner läuft und sein Lager schlägt? | `--fixed-fps 60 --disable-render-loop` |
+| `dorf.gd` | Was hat das Gegner-Dorf wann, wie groß sind seine Angriffe? | wie oben |
+| `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? | wie oben |
+| `chaos.gd` | Verträgt das Spiel wildes Durcheinander ohne Fehler? | `--headless --fixed-fps 60 --disable-render-loop` |
+| `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? | `--headless --max-fps 60` |
+
+Jeder Lauf braucht einen Kern: höchstens drei gleichzeitig, `tempo.gd` allein. Der Zufall ist jedes Mal anders, deshalb drei Läufe vergleichen statt einen.
+
+Bekannte Grenzen stehen im Code als `shortcut: …` (`grep -rn "shortcut:" scripts`).

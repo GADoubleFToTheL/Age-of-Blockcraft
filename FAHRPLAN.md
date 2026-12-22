@@ -1,0 +1,278 @@
+# Fahrplan zum verkaufsfertigen Spiel
+
+Diese Liste arbeitet `/weiterbauen` von oben nach unten ab. Ein Punkt hier ist freigegeben: Er darf ohne Rückfrage gebaut werden, auch wenn dafür Code nötig ist.
+Eigene Ideen des Agenten kommen nur unter „Ideen“ und werden erst gebaut, wenn der Besitzer sie freigibt.
+
+**So startest du ihn:** In der Claude-App im Bereich „Code“ (oder auf claude.ai/code) ein neues Gespräch mit diesem Projekt beginnen, Umgebung „age-of-blockcraft“, Modus „Auto“, und `/weiterbauen` schreiben. `/weiterbauen 3` baut drei Punkte hintereinander, `/weiterbauen 2.4` genau diesen.
+**Gefällt dir etwas nicht:** Schreib es einfach ins Gespräch. Es kommt unter „Rückmeldungen“ und wird zuerst behoben.
+
+`[ ]` offen · `[~]` in Arbeit (seit wann) · `[x]` fertig (mit Datum und einem Satz) · **wartet auf dich** · **blockiert** (mit Grund)
+
+| Etappe | Danach merkt der Spieler |
+|---|---|
+| 1 Reparieren | Kein Schnellsieg, keine hängenden Leute, das Dorf wächst, nichts ruckelt, kein Spielstand geht verloren |
+| 2 Grundausstattung | Vollbild, Einstellungen, eigene Tasten, und das Spiel erklärt sich selbst |
+| 3 Dorf führen | Gebäude aus der Karte bedienen, reparieren, abreißen, Verluste ersetzen, Soldaten sauber befehligen |
+| 4 Aussehen der Welt | Schönes Licht, echte Nacht, passende Kleidung, sichtbare Treffer, erkennbare Häuser |
+| 5 Oberfläche | Startbildschirm, Anzeigen und Fenster wirken wie aus einem Guss |
+| 6 Klang | Die Welt lebt: Wind, Dorf, mehr Musik, Kampfmusik |
+| 7 Mehr Spiel | Jede Partie ist anders und trägt länger als einen Abend |
+| 8 Verkaufsfertig | Englisch, eigener Name, eigenes Symbol, Verkaufsseite, Probefassung |
+
+## Rückmeldungen
+Was der Besitzer beim Spielen gemerkt hat. Hat immer Vorrang vor der Reihenfolge unten.
+
+(noch nichts)
+
+## Etappe 1 – Reparieren
+
+- [ ] **1.1 Kein Sieg nach zwei Minuten** (klein)
+  Heute: Wer gleich zum Gegner läuft und mit bloßen Händen auf sein Lager schlägt, gewinnt nach 132 Sekunden, auch auf „Schwer“ (gemessen).
+  Ziel: Das Lager hält für beide Seiten deutlich mehr aus. Der Gegner bekommt dafür nichts geschenkt.
+  Fertig, wenn: Der Sturm-Messlauf meldet mit jeder Klasse auf allen drei Stufen vor Minute 15 nie „Gewonnen“. Acht Schwertkämpfer brauchen für das Lager 30 Sekunden bis 3 Minuten. Die Angriffe des Gegners sind danach neu gemessen und bleiben, wie sie waren.
+  Hinweis: `health` beim Lager in `data/buildings.json` (300). Mit 3000 blieb der Sieg in einer Probe 8,5 Minuten lang aus. Prüfen, was das für die Verteidigung des eigenen Lagers bedeutet.
+  Fallen: Spielstände merken sich das Leben als Zahl, ein heiles Lager aus einem alten Stand käme sonst mit einem Zehntel zurück. Die Erfahrung für zerstörte Gebäude hängt am Leben (`_watch_enemy` in `scripts/world/world.gd`) und soll nicht mitwachsen: Ein Lager brächte sonst 750 statt 75 Punkte. In „Lang“ müssen alle Gebäude des Gegners fallen, auch alle Lager (im Messlauf neun).
+- [ ] **1.2 Das Dorf wächst, und das Spiel sagt wie** (klein)
+  Heute: Eine Hütte schafft Platz, aber niemand zieht ein. Baut man das dritte Lager vor der Hütte, sind zwei Leute für immer verloren. Nirgends steht, wie viele Einwohner man hat.
+  Ziel: Fehlt Platz, kommen die Leute eines Lagers nach, sobald eine Hütte steht, dazu die Meldung „Kein Platz – bau eine Hütte“. Oben steht „Leute 4/9“. Jedes Gebäude hat einen Satz, was es bringt, sichtbar beim Zeigen auf den Bauknopf.
+  Fertig, wenn: Drei Lager, dann Hütte ergibt 6 statt 4 Leute. Speichern und Laden verliert keine ausstehenden Leute. Ein Test schlägt fehl, wenn einem Gebäude die Beschreibung fehlt. Gilt genauso für den Gegner, seine Angriffe sind neu gemessen.
+  Hinweis: `_spawn_units` in `scripts/world/world.gd`.
+- [ ] **1.3 Kein schwebendes Dorf in der Karte** (klein)
+  Heute: In der Karte hängt das Gegner-Dorf im leeren Himmel: Boden gibt es nur rund um die Figur, Häuser und Leute werden immer gezeichnet. Dahinter endet die Welt an einer scharfen Kante. Man sieht das genau dann, wenn man einen Angriff befehlen will.
+  Fertig, wenn: Kartenbilder beim eigenen Dorf, auf halbem Weg und kurz vor dem Gegner zeigen nie ein Haus ohne Boden und nie eine Kante zum Himmel, bei größtem und kleinstem Zoom. Die Bildrate in der Karte sinkt höchstens um 10 %.
+  Hinweis: `_process` in `scripts/player/map_view.gd` (Kamera nur im geladenen Umkreis), `_add_anchor` in `scripts/world/world.gd` lädt um Dörfer nur Blöcke, keine Bilder.
+- [ ] **1.4 Kein Ruckeln auf schnellen Bildschirmen** (klein)
+  Heute: Auf Bildschirmen mit 120 oder 144 Bildern je Sekunde springt die Kamera beim Gehen (in 168 von 288 Bildern steht sie still). Leute drehen sich manchmal auf einen Schlag um.
+  Ziel: Gleichmäßige Bewegung, weiches Drehen in etwa 0,2 Sekunden.
+  Fertig, wenn: Messung bei 144 Bildern: kein Bild ohne Bewegung beim Gehen, keine Figur dreht sich in einem Bild mehr als 20 Grad, der Blick folgt der Maus im nächsten Bild. Nach Laden, Wiederkehr und Ausweichsprung rutscht niemand quer durchs Bild.
+  Hinweis: `common/physics_interpolation` in `project.godot`, bei jedem Versetzen `reset_physics_interpolation()`. Kamera, Karte, Geschosse und Leute einzeln prüfen.
+- [ ] **1.5 Töne sind klar und ausgewogen** (klein)
+  Heute: Die Engine nimmt allen Tönen in der Welt die Höhen, Steinklopfen geht in der Musik unter. Der eigene Treffer ist einer der leisesten Töne, die Rakete lauter als ihre Explosion. Einen Block setzen klingt wie zerbrechen.
+  Fertig, wenn: Gemessen aus 3 Blöcken ohne Musik erreichen alle `hit_stone`-Dateien mindestens −28 LUFS. `player_hurt` höchstens 1 leiser als `strike`, `rocket` mindestens 2 leiser als `explosion`, `furnace` mindestens 3 leiser als `building_done`. Setzen spielt `place_…`, Entfernen `break_…`.
+  Hinweis: `attenuation_filter_cutoff_hz = 20500` im gemeinsamen Abspieler (`scripts/world/sounds.gd`), `player_hurt` von −4 auf +3, `rocket` −6, `furnace` −8, `research_done` und `milestone` +5.
+- [ ] **1.6 Bildfehler weg** (klein)
+  Heute: Das Dach der Schmiede flimmert rot-grau, alle schrägen Kanten sind kleine Treppen.
+  Fertig, wenn: Bilder der Schmiede aus vier Richtungen zeigen ein sauberes Dach. Ein Test findet in keinem benutzten Modell verschiedenfarbige Flächen genau aufeinander. Kanten sind glatt, ohne helle Linien an den Blöcken.
+  Hinweis: Kantenglättung SMAA, nicht MSAA (die zeichnet helle Linien an jede Blockkante).
+- [ ] **1.7 Leute bleiben nicht mehr an dir hängen** (klein)
+  Heute: Steht die Figur vor dem Lager, läuft ein Dorfbewohner gegen sie, bis sie weggeht.
+  Ziel: Eigene Leute gehen durch die eigene Figur hindurch, Gegner nicht.
+  Fertig, wenn: Figur sieben Minuten vor dem Lager, nach 375 Sekunden mindestens 50 Stein und 5 Feuerstein im Vorrat (heute 34 und 0), niemand ist länger als 30 Sekunden auf dem Heimweg. Gegnerische Soldaten laufen weiter nicht durch die Figur, auch nicht im Kampf.
+  Hinweis: Einheiten liegen auf Kollisions-Ebene 2, die Figur auf 1. Die Ausnahme nur für das eigene Dorf setzen, auch für später erzeugte und geladene Leute.
+- [ ] **1.8 Kein Spielstand geht verloren** (mittel)
+  Heute: Je Platz gibt es nur eine Datei. Ist sie halb zerstört (Stromausfall), lädt das Spiel sie ohne Warnung, das Dorf fehlt, und nach fünf Minuten wird der Schaden darübergespeichert.
+  Ziel: Der vorige Stand bleibt immer liegen. Eine Prüfzahl erkennt Schäden, der Startbildschirm bietet dann den vorigen Stand an. Liegt auf dem Platz ein neuerer Stand, fragt das Spiel vor dem Überschreiben.
+  Fertig, wenn: 50 zufällig beschädigte Dateien werden alle erkannt, der vorige Stand lädt jedes Mal (Test). Heutige Stände ohne Prüfzahl laden weiter.
+- [ ] **1.9 Fehler hinterlassen eine Spur** (klein)
+  Heute: Nach einem Absturz ist das Protokoll leer. Im Spiel steht keine Versionsnummer. Ein Fehler im Skript, der beim Entwickeln nur eine Meldung ausgibt, beendet die gebaute Fassung sofort.
+  Ziel: Versionsnummer auf dem Startbildschirm, im Esc-Menü und im Spielstand. Das Protokoll beginnt mit Version, Windows und Grafikkarte und wird sofort geschrieben. Nach einem Absturz bietet der nächste Start „Bericht-Ordner öffnen“ an.
+  Fertig, wenn: Gebaute Fassung hart abgebrochen und neu gestartet: Hinweis da, Protokoll mit den letzten Meldungen da. Nach normalem Beenden kein Hinweis. Aus der Versionsnummer lässt sich der genaue Stand im Projekt wiederfinden.
+  Hinweis: `application/run/flush_stdout_on_print` in `project.godot`.
+- [ ] **1.10 Große Dörfer laufen flüssig** (klein)
+  Heute: 80 Leute laufen flüssig, bei 200 blieben auf dem Messrechner 11 bis 32 Bilder pro Sekunde. Auch wer nur herumsteht, rechnet in jedem Schritt alles durch. Trifft bisher nur sehr späte Partien.
+  Ziel: Wer steht oder abbaut, rechnet nur jeden sechsten Schritt.
+  Fertig, wenn: Tempo-Messung auf demselben Rechner vorher und nachher: 200 Einheiten mindestens 45, 140 Einheiten mindestens 58 Bilder pro Sekunde, kein Bild länger als 60 Millisekunden. Holz-Ertrag und Kämpfe bleiben gleich (gemessen).
+  Hinweis: In `_physics_process` von `scripts/units/villager.gd`, erprobt (48 bis 60 Bilder): `if ((_state == State.IDLE and _spot == null) or _state == State.MINE) and is_on_floor():` nur jeden sechsten Schritt weiter, dafür `delta *= 6.0`.
+- [ ] **1.11 Leistungs-Probe für deinen PC** (klein)
+  Heute: Niemand weiß, auf welchen PCs das Spiel flüssig läuft. Der Agent hat keine Grafikkarte.
+  Ziel: Eine zweite Startdatei in der ZIP spielt eine Minute lang drei feste Szenen (Anfang, Dorf mit 80 Leuten, Schlacht) und schreibt Grafikkarte, Auflösung, mittlere und schlechteste Bildrate in eine Textdatei.
+  Fertig, wenn: Die Probe läuft in der gebauten Fassung von allein durch, die Textdatei ist ohne Erklärung verständlich. Danach Aufgabe H.
+
+## Etappe 2 – Grundausstattung
+
+- [ ] **2.1 Schrift und Fenster wachsen mit dem Bildschirm** (klein)
+  Heute: Die Schrift ist immer 16 Bildpunkte hoch, in 4K kaum lesbar.
+  Fertig, wenn: Bilder aller Fenster in 1280x720, 1920x1080, 2560x1440, 3440x1440 und 3840x2160: Schrift mindestens 1,7 % der Bildhöhe, nichts ragt hinaus oder überlappt. 100 Bildpunkte Mausweg drehen in jeder Größe gleich weit. Klicks in der Karte treffen. Das Fenster hat eine Mindestgröße.
+  Hinweis: `window/stretch/mode=canvas_items`, `aspect=expand`, Grundgröße 1280x720. In `scripts/player/player.gd` dann `screen_relative` statt `relative`. Die Klick-Stellen in `tools/bau/bedienen_neues_spiel.txt` anpassen. Das Lager-Fenster braucht einen Rollbalken.
+- [ ] **2.2 Einstellungs-Fenster und Vollbild** (mittel)
+  Ziel: Ein gemeinsames Fenster, erreichbar aus Startbildschirm und Esc-Menü: Vollbild (Vorgabe an, auch F11), Größe der Oberfläche, Lautstärke gesamt, Geräusche, Musik. Verliert das Spiel den Vordergrund, öffnet sich das Esc-Menü.
+  Fertig, wenn: Alle Werte sind nach einem Neustart noch da (Test). Nach der Meldung „Fenster nicht mehr vorne“ steht das Spiel (Test). Gesamt auf 0 ergibt völlige Stille.
+- [ ] **2.3 Maus und Blickfeld einstellen** (klein)
+  Fertig, wenn: Empfindlichkeit, Umkehren und Blickfeld (60 bis 90 Grad) stehen im Einstellungs-Fenster, wirken sofort und bleiben gespeichert (Test).
+- [ ] **2.4 Grafik einstellen** (mittel)
+  Ziel: Sichtweite, Schatten, Kantenglättung, Auflösung der 3D-Welt, Bildrate begrenzen, dazu drei Vorgaben (niedrig, mittel, hoch).
+  Fertig, wenn: Werte des Spielers gehen vor `data/settings.json` (Test). Bilder mit kleinster und größter Einstellung. Was erst nach dem Neuladen wirkt, steht dabei.
+- [ ] **2.5 Seite „Steuerung“** (klein)
+  Heute: 41 Eingaben, aber keine Liste im Spiel.
+  Fertig, wenn: Die Seite ist aus Startbildschirm und Esc-Menü erreichbar, zeigt drei Gruppen (Figur, Karte, Leute befehlen) ohne Rollen, und ein Test findet jede Eingabe aus `project.godot` darauf. Die Tasten kommen aus der echten Belegung.
+- [ ] **2.6 Tasten umbelegen** (mittel)
+  Fertig, wenn: Taste anklicken, neue drücken, fertig. Doppelte werden gemeldet, „Vorgabe wiederherstellen“ geht. Nach einem Neustart wirkt die neue Taste und die alte nicht mehr (Test). Kein sichtbarer Text nennt eine feste Taste (Test, heute 22 Stellen).
+- [ ] **2.7 Das Spiel erklärt sich selbst** (mittel)
+  Heute: Acht Sekunden lang steht da das Ziel, danach nichts. Dass man mit B ein Lager baut und mit R forscht, muss man raten.
+  Ziel: Eine Zeile „Nächster Schritt“ mit rund zehn Schritten als Daten: Baum fällen, 20 Holz, Lager, Werkbank, Steinwerkzeug, Hütte, Denkerhütte, Kaserne, erster Soldat. Jeder nennt die Taste aus der Belegung und hakt sich selbst ab. Abschaltbar.
+  Fertig, wenn: Ein Testlauf, der nur tut, was die Zeile sagt, hat vor Minute 15 Lager, erste Forschung und Kaserne. Alte Spielstände überspringen Erledigtes.
+- [ ] **2.8 Ladebild statt leerem Himmel** (klein)
+  Heute: Nach der Klassenwahl sieht man zuerst nur Blau, dann taucht die Landschaft in Stücken auf.
+  Fertig, wenn: Bilder nach 0,1 / 0,6 / 1,2 / 2 / 3,5 Sekunden zeigen Ladebild oder fertige Landschaft, nie leeren Himmel, auch beim Laden eines Spielstands. Höchstens 10 Sekunden.
+
+## Etappe 3 – Dorf führen
+
+- [ ] **3.1 Gebäude aus der Karte bedienen** (mittel)
+  Heute: Ein Klick auf die eigene Kaserne bewirkt in der Karte nichts. Für jeden Soldaten muss die Figur hinlaufen.
+  Ziel: Ein Klick auf ein eigenes Gebäude wählt es aus und öffnet sein Fenster. Ausbilden geht aus der Ferne. Was den Rucksack der Figur braucht (Lager, Werkbank, Verzaubern), geht weiter nur vor Ort und sagt das.
+  Fertig, wenn: Jedes fertige eigene Gebäude antwortet auf den Klick (Test). Esc führt zurück in die Karte. Auswahlrahmen und Befehle gehen wie vorher.
+- [ ] **3.2 Verluste ersetzen, Verletzte erholen sich** (mittel)
+  Heute: Nur ein neues Lager bringt Sammler. Die Hütte sollte welche ausbilden, verlangt aber Nahrung, die es nicht gibt. Wer verletzt ist, bleibt es für immer.
+  Ziel: Die Hütte bildet Sammler aus und verlangt dafür Rohstoffe, die es gibt. Wer eine Weile nicht kämpft, erholt sich langsam.
+  Fertig, wenn: Die Hütte bildet aus, solange Platz ist (Test). Wer noch 15 von 25 Leben hat, ist nach höchstens zwei Minuten Ruhe gesund (Test). Gilt genauso für den Gegner, Wirtschaft und Angriffe sind neu gemessen.
+  Hinweis: `"food"` in `data/units.json`, Erholung der Figur in `scripts/player/player.gd`.
+- [ ] **3.3 Reparieren, Abreißen, Abbrechen, Drehen** (mittel, in Teilen)
+  Heute: Ein halb zerstörtes Lager bleibt halb zerstört. Eine falsch gesetzte Baustelle wird man nie wieder los. Gebäude lassen sich nicht drehen.
+  Ziel: Leute reparieren Beschädigtes von selbst und auf Befehl, das kostet Rohstoffe. Abreißen (mit Rückfrage) gibt die Hälfte zurück, das Abbrechen einer Baustelle alles. Beim Bauen dreht eine Taste das Gebäude.
+  Fertig, wenn: Je ein Test. Gedrehte Gebäude überstehen Speichern und Laden, alte Stände laden. Der Gegner repariert nach denselben Regeln, seine Angriffe sind neu gemessen. Während ein Lager angegriffen wird, reparieren die Leute nicht, sie fliehen wie bisher.
+- [ ] **3.4 Soldaten sauber führen** (mittel)
+  Heute: Der Auswahlrahmen nimmt auch Sammler mit, und jeder Befehl reißt sie aus der Arbeit. Es gibt keine Gruppen und kein „vorrücken und unterwegs angreifen“.
+  Ziel: Sind Soldaten im Rahmen, wählt er nur sie. Gruppen: Strg und Zahl merkt sie, die Zahl ruft sie auf. Neuer Befehl „Vorrücken“: hinlaufen und unterwegs jeden Gegner angreifen.
+  Fertig, wenn: Je ein Test, jede Taste ist eine Eingabe in `project.godot`. Zehn Sammler und fünf Soldaten im Rahmen: nur die Soldaten gehen los.
+  Hinweis: `_finish_selection` und `_command` in `scripts/player/map_view.gd`.
+
+## Etappe 4 – Aussehen der Welt
+
+- [ ] **4.1 Licht, Himmel, Dunkelheit unter Tage** (mittel)
+  Heute: Stein leuchtet im Schatten hellblau, ein tiefer Stollen ist so hell wie draußen, der Himmel ist leer.
+  Ziel: Neutrales Licht, wärmere Sonne, sanfte Schatten in den Ecken, Wolken, Dunst in der Farbe des Himmels, die Sonne wandert von Morgen bis Abend. Unter der Erde wird es dunkel, die Figur trägt ein warmes Licht. Die Nacht folgt in 4.2.
+  Fertig, wenn: Stein im Schatten hat höchstens 30 % mehr Blau als Rot (heute 81 %). Das Ende eines 16 Blöcke tiefen Stollens ist höchstens halb so hell wie heute. Bilder von Morgen, Mittag und Abend sind klar verschieden und alle schön. Wolken ohne Streifen am Horizont. Werte stehen in `data/`.
+- [ ] **4.2 Echte Nacht** (groß, in Teilen)
+  Heute: Es ist immer gleich hell.
+  Ziel (Wunsch des Besitzers): Auf den Abend folgt eine richtige Nacht mit Mond und Sternen, dann wieder ein Morgen. Ein ganzer Tag dauert etwa 15 Minuten, ein Viertel davon ist Nacht. Licht hilft: eine Fackel zum Herstellen und Setzen, Licht in den Häusern, das Licht der Figur. Freie Leute bleiben nachts nahe am Lager, Befehle gelten weiter. Für den Gegner gilt dasselbe.
+  Fertig, wenn: Bilder von Abend, Nacht und Morgen sind klar verschieden und schön. Nachts ist es ohne Licht dunkel, aber nie nur schwarz: Der Weg vor den Füßen und jeder Gegner in Schlagweite sind zu erkennen, in der Karte auch eigene Leute und Angreifer. Die Uhrzeit steht im Spielstand, alte Stände beginnen am Morgen (Test). Fackeln leuchten nach dem Laden weiter (Test). 40 Fackeln im Bild kosten höchstens 10 % Rechenzeit. Wirtschaft und Angriffe sind über 90 Minuten neu gemessen und nachgestellt: Kein Zeitalter kommt mehr als 3 Minuten später als heute.
+  Hinweis: Dauer, Farben und Helligkeit stehen in `data/`. Neue Blöcke in `blocks.json` ans Ende.
+- [ ] **4.3 Passende Kleidung und Waffen** (mittel)
+  Heute: Der Keulenkämpfer trägt ein T-Shirt mit Spielkonsole, die Schützen sind Polizisten, drei Soldatenarten kämpfen mit leeren Händen. Im Schatten bleiben Figuren hell, Gegner sind auch im Gesicht orange.
+  Ziel: Eigene Kleidung über die vorhandenen Figuren gemalt: Fell, Leinen, Kettenhemd, Uniform der Pulverzeit, dazu die fünf Klassen und der Dorfbewohner. Jeder Soldat hält seine Waffe. Volksfarbe nur auf Kleidung oder Armbinde. Figuren nehmen Licht und Schatten an.
+  Fertig, wenn: Ein Bild mit allen Einheiten und Klassen zeigt kein heutiges Kleidungsstück. Test: Jede Einheit mit Schaden hat `"weapon"`. Eine Figur im Schatten ist mindestens ein Viertel dunkler als in der Sonne. Freund und Feind sind weiter sofort zu unterscheiden.
+  Hinweis: Keule und Speer gibt es noch nicht als Modell, nur den Bogen.
+- [ ] **4.4 Freund und Feind auch ohne Farbe erkennen** (klein)
+  Heute: Der Gegner unterscheidet sich nur durch die Farbe. Etwa jeder zwölfte Mann sieht Rot und Grün schlecht.
+  Fertig, wenn: Gegner tragen immer einen Lebensbalken mit hellem Rand und kleinem Dreieck. Auf einem Gefechtsbild in Graustufen ist jeder Gegner erkennbar, aus der Figur und aus der Karte.
+- [ ] **4.5 Treffer, Abbau und Einsturz sieht man** (mittel, in Teilen)
+  Heute: Getroffene zucken nicht, Besiegte und Häuser verschwinden in einem Augenblick, beim Abbauen gibt es keine Risse und Splitter, die Explosion ist nur eine gelbe Wolke.
+  Ziel: Risse und Splitter in der Farbe des Blocks, Staub beim Einsturz, Rauch, Funken und Licht bei Explosionen. Getroffene blitzen kurz auf, Besiegte fallen um und verblassen.
+  Fertig, wenn: Bildfolgen zeigen alles davon. Ein Besiegter ist noch mindestens eine Sekunde zu sehen, zählt aber sofort nicht mehr als Ziel (Test). Im Kampf mit 50 Leuten steigt die Rechenzeit je Bild um höchstens 10 %.
+  Hinweis: Jede Figur bringt eine Sterbe-Bewegung mit, die nie abgespielt wird.
+- [ ] **4.6 Jedes Haus zeigt, was es ist** (mittel)
+  Heute: Vier von elf Gebäuden sind dasselbe offene Dach, in der Pulvermühle stehen Ölfässer von heute, der Runentisch ist die große Werkbank.
+  Ziel: Eigener Umriss und klares Zeichen je Gebäude: Schornstein mit Rauch, Esse, Mühlrad, leuchtender Kristall. Eine gemeinsame Farbpalette. In der Karte werden Bäume vor Gebäuden durchsichtig.
+  Fertig, wenn: Keine zwei Gebäude haben dasselbe Hauptmodell (Test). Im Kartenbild ist kein eigenes Gebäude verdeckt. Ein Bild aller elf Gebäude liegt dem Besitzer vor.
+- [ ] **4.7 Ich-Sicht mit Hand** (mittel)
+  Heute: Leere Hand zeigt nichts, ein Block in der Hand ist ein einfarbiger Würfel, beim Springen steht die Figur steif in der Luft.
+  Fertig, wenn: Fünf Bilder (leer, Block, Werkzeug, Schwert, Bogen) zeigen immer eine Hand im Ärmel der Klasse, der Block sieht aus wie in der Welt, Springen und Fallen haben eine eigene Haltung.
+  Hinweis: Die Modelle bringen 27 Bewegungen mit, aber keine für den Sprung. Die muss gebaut werden.
+- [ ] **4.8 Scharfe Bilder, erkennbares Eisenerz** (klein)
+  Heute: Sechs Bilder sind nur 19 bis 52 Bildpunkte groß, Eisenerz leuchtet rot wie Rubin.
+  Fertig, wenn: Jedes Bild in `assets/items` ist mindestens 128x128 (Test), alle Erze sind nebeneinander auf einen Blick zu unterscheiden, Eisen ist rostbraun.
+
+## Etappe 5 – Oberfläche aus einem Guss
+
+- [ ] **5.1 Startbildschirm** (mittel)
+  Heute: Ein brauner Kasten auf leerem, dunkelgrünem Grund.
+  Ziel: Ein schönes Dorf aus dem eigenen Spiel im Hintergrund, langsam umkreist. Schriftzug, Versionsnummer, Seite „Mitwirkende und Lizenzen“, Spielstand löschen mit Rückfrage, Esc geht eine Seite zurück.
+  Fertig, wenn: Bild zeigt Welt, Schriftzug und Knöpfe. Löschen nur nach Rückfrage (Test), Esc von jeder Seite (Test). Der Startbildschirm ist trotzdem in wenigen Sekunden da.
+- [ ] **5.2 Vorrat und Dorf auf einen Blick** (klein)
+  Heute: Der Vorrat ist eine Textschlange, die im Start-Fenster aus dem Bild läuft.
+  Fertig, wenn: Alle 14 Rohstoffe als Bild mit Zahl in höchstens zwei Reihen, davor Zeitalter, Forschungspunkte, Leute. In 1280x720 und 1920x1080 ist alles im Bild (Test).
+- [ ] **5.3 Schrift, Knöpfe und Regler passen zusammen** (mittel)
+  Heute: Regler und Listen sind graue Standardteile, Knöpfe haben verschmierte Kerben, Bauen und Ausbilden zeigen nur Text.
+  Fertig, wenn: Zwei freie Schriften mit ä, ö, ü, ß. Kein graues Standardteil auf den Bildern von Esc-Menü, Schmiede, Kaserne und Karte. Jedes Gebäude und jeder Soldat hat ein Bild, Kosten stehen als Bild mit Zahl.
+  Hinweis: Schriften gibt es selten als CC0. Die SIL Open Font License ist auch frei und im Verkauf erlaubt, ihr Text muss beiliegen.
+- [ ] **5.4 Forschung, Rezepte und Lager ohne Schieben** (mittel)
+  Heute: Den Forschungsbaum muss man seitlich schieben, von 27 Rezepten sieht man vier, und wie etwas gelegt wird, steht als Buchstaben da.
+  Fertig, wenn: Alle Kästchen eines Baums sind in 1280x720 sichtbar. In der Schmiede sind mindestens zehn Rezepte zu sehen, die Zutaten liegen blass als Bilder im Raster.
+- [ ] **5.5 Neues Zeitalter wird gefeiert, Seite „Ziele“** (klein)
+  Heute: Der größte Schritt im Spiel ist eine kleine weiße Zeile. Welche Meilensteine es gibt, erfährt man nie.
+  Fertig, wenn: Beim Aufstieg schließt das Fenster, groß erscheint das Zeitalter mit drei Zeilen, was neu geht. Die Seite „Ziele“ zeigt alle Meilensteine mit Haken, dazu rund acht neue für später. Test: Jeder Auslöser in `data/milestones.json` wird vom Spiel wirklich gemeldet.
+- [ ] **5.6 Siegfenster mit Bilanz** (klein)
+  Fertig, wenn: Spielzeit, Zeitalter, Stufe, besiegte Gegner, verlorene Leute, abgebaute Blöcke (Test vergleicht mit gezählten Werten). Knopf „Noch eine Partie, eine Stufe schwerer“. Auf dem Startbildschirm zeigt eine Tafel, welche Klasse auf welcher Stufe schon gewonnen hat.
+
+## Etappe 6 – Klang
+
+- [ ] **6.1 Karte hörbar, Befehle bestätigt** (klein)
+  Heute: In der Kartenansicht hört man vom arbeitenden Dorf nichts und vom Kampf fast nichts. Auswählen und Befehlen geben keinen Ton.
+  Fertig, wenn: Zwölf arbeitende Leute nahe der Bildmitte ergeben bei Zoom 35 zwischen −30 und −20 LUFS, Zoom 80 ist leiser als Zoom 10. „Ausgewählt“, „verstanden“ und „Angriff“ haben je einen eigenen kurzen Ton.
+  Hinweis: Erprobt: Hörort auf ein Viertel des Weges von der Bildmitte zur Kamera, Hörweite mal 2,5, höchstens 4 Arbeitsschläge zugleich.
+- [ ] **6.2 Umgebungsgeräusche** (mittel)
+  Heute: In der Musikpause kommt ein Tonsignal von genau null.
+  Fertig, wenn: Draußen (Wind, Vögel), unter Tage (dumpf) und nahe am Dorf (Feuer, Treiben) läuft je eine leise Schleife, weich überblendet, zwischen −50 und −36 LUFS.
+  Hinweis: CC0: https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth, https://opengameart.org/content/forest-ambience
+- [ ] **6.3 Mehr Musik, Kampfmusik** (mittel)
+  Heute: 9 Minuten Musik, beim Angriff läuft gemütliche Wirtshausmusik weiter, Wechsel sind hart.
+  Fertig, wenn: Mindestens 27 Minuten ruhige Stücke, nie zweimal dasselbe hintereinander (Test). Kampfmusik nach einem Treffer, 30 Sekunden nach dem letzten wieder ruhig (Test). Überblenden etwa 2 Sekunden. Lautstärke nur im Ganzen verschieben, nicht zusammendrücken.
+  Hinweis: CC0, jeweils https://opengameart.org/content/ plus Name: medieval-kings-feast, medieval-market-day, medieval-minstrel-dance, medieval-the-bards-tale, fantasy-lament-for-a-warriors-soul, grasslands-theme, town-theme-rpg, the-field-of-dreams; Kampf: medieval-battle, battle-theme-a, the-final-battle.
+- [ ] **6.4 Jede Handlung klingt** (mittel)
+  Heute: Von 33 geprüften Handlungen sind 29 stumm: Springen, Landen, Fenster, „geht nicht“. Jeder Tod ist dasselbe Türgeräusch.
+  Fertig, wenn: Höchstens Ansicht wechseln und Speichern bleiben stumm. Bogen, Ofen, Mühle, Herstellen, Laub und Rakete haben je 3 Dateien, das Schwert 4, Schmerz und Tod je 4 Stimmen, die eigene Figur eigene. Jede neue Datei steht mit Quelle in `assets/sounds/quellen.txt`.
+
+## Etappe 7 – Mehr Spiel
+
+- [ ] **7.1 Vorarbeit: das Skript der Leute aufteilen** (groß)
+  Heute: 1175 Zeilen steuern Laufen, Graben, Arbeit, Kampf und Befehle zugleich. Von 33 Änderungen daran waren 11 Nachbesserungen.
+  Ziel: Drei Dateien ohne neues Verhalten. Der Spieler merkt davon nichts, aber alles Weitere in dieser Etappe wird sicherer.
+  Fertig, wenn: Keine Datei in `scripts/units/` hat über 600 Zeilen. Alle Tests sind grün, ohne dass ein Test geändert wurde. Das heimgebrachte Holz über 45 Spielminuten weicht höchstens 10 % ab.
+- [ ] **7.2 Jede Partie eine andere Welt** (mittel)
+  Heute: Jedes neue Spiel hat dieselbe Karte, der Gegner sitzt immer am selben Fleck.
+  Ziel: Eine Zufallszahl je Spiel steuert Gelände, Bäume, Erze und die Richtung des Gegners. Alte Spielstände behalten ihre Welt.
+  Fertig, wenn: Zwei neue Spiele sind verschieden, ein Stand lädt dieselbe Welt, alte Stände laden wie bisher (Tests). Für 20 Zufallszahlen: Beide Dörfer haben ebenen Platz und mindestens 40 Bäume im Umkreis 48, alle Erze sind erreichbar, der Gegner kommt zu Fuß an.
+- [ ] **7.3 Vier Landschaften** (groß, in Teilen)
+  Ziel: Wiese, Nadelwald, trockenes Sandland, Schnee auf den Höhen, als Daten beschrieben. Eigene Baumformen, Gras, Blumen, Steine. Flache Seen, durch die man watet, kein Schwimmen.
+  Fertig, wenn: Über 1200x1200 Blöcke keine Bodenart über 60 %, mindestens vier Baumformen, beide Dörfer trocken, der Gegner kommt an (Test). Vier Bilder von vier Orten kann ein Laie auseinanderhalten.
+- [ ] **7.4 Baublöcke** (mittel)
+  Heute: Nur Erde, Stein, Stamm und Lehm lassen sich setzen.
+  Fertig, wenn: Mindestens acht neue mit Rezept, Bild und Ton: Bretter, Ziegel, Bruchstein, Fachwerk, Strohdach, Pflaster, Glas, Laterne. Bild: ein kleines Haus aus sechs Sorten mit Fenster. Tür und Treppe später.
+- [ ] **7.5 Forschung und Vorräte bleiben eine Entscheidung** (mittel)
+  Heute: Ab Minute 20 gibt es Forschungspunkte im Überfluss, am Ende ist immer alles erforscht. Nach einer Stunde lagen im Gegner-Dorf 2.500 bis 5.200 Stein ohne Verwendung.
+  Fertig, wenn: Bis Minute 60 nie mehr als 150 Punkte übrig, der Gegner erreicht die Zeitalter höchstens 3 Minuten anders als heute (gemessen). Forschungen in Stufen, an zwei bis drei Stellen eine echte Wahl zwischen A und B, das Fenster sagt warum. Für Stein und Lehm gibt es bis Minute 60 immer eine lohnende Verwendung.
+  Hinweis: Die meisten Punkte kommen aus abgelieferten Rohstoffen (`research_value` in `data/items.json`), nicht aus der Denkerhütte. Gemessen wurde bisher nur am Gegner, vorher einmal an einem gespielten Dorf nachmessen.
+- [ ] **7.6 Wachturm und Tor** (mittel)
+  Fertig, wenn: Ein Turm schießt auf Angreifer, ein Tor lässt nur eigene Leute durch. Beides kann auch der Gegner bauen. Die Angriffe sind neu gemessen und bleiben schaffbar, aber nicht harmlos.
+- [ ] **7.7 Jedes Zeitalter gut gefüllt** (groß, je Zeitalter ein Teil)
+  Fertig, wenn: Jedes Zeitalter hat mindestens 5 Forschungen, 3 Gebäude und 2 Einheiten. Bis Minute 150 kommt im Messlauf mindestens alle 10 Minuten etwas Neues.
+- [ ] **7.8 Drei Gegner-Völker** (mittel)
+  Fertig, wenn: Drei Völker als Daten, eigener Name, Farbe und Plan (früher Angreifer, Bogenschützen, Schusswaffen). Gleiche Regeln, nichts geschenkt. Messläufe über 60 Minuten zeigen klar verschiedene Truppen.
+- [ ] **7.9 Es gibt etwas zu entdecken** (mittel)
+  Heute: Bis zum ersten Angriff in Minute 20 passiert nichts Unerwartetes.
+  Fertig, wenn: Verlassene Lager mit Vorräten und eine kleine neutrale Gefahr, als Daten. Zwischen Minute 5 und 20 meldet der Messlauf mindestens zwei Ereignisse.
+- [ ] **7.10 Sieg durch das Große Portal** (mittel)
+  Heute: Gewinnen kann man nur durch Krieg, die Magie führt zu keinem Ende.
+  Fertig, wenn: Ein teures letztes Bauwerk muss nach dem Einschalten fünf Minuten stehen bleiben, dann ist gewonnen (Test, auch dass Zerstören es verhindert). Gilt in „Normal“, „Lang“ und als freiwilliges Ziel in der friedlichen Welt. Der Gegner kann es auch.
+- [ ] **7.11 Mittelalter** (groß, in Teilen)
+  Ziel: Das Zeitalter aus dem Konzept zwischen Eisenzeit und Pulverzeit.
+  Fertig, wenn: Es ist so gefüllt wie die anderen (7.7), alte Spielstände laden, die Angriffe sind neu gemessen.
+
+## Etappe 8 – Verkaufsfertig
+
+- [ ] **8.1 Englisch** (mittel)
+  Fertig, wenn: Jeder sichtbare Text hat einen englischen Eintrag mit denselben Platzhaltern (Test). Bilder aller Fenster auf Englisch: kein deutsches Wort, nichts abgeschnitten. Vorgabe ist die Sprache von Windows. Ein Mensch mit gutem Englisch liest gegen.
+  Hinweis: Verkaufen darf man auch ein rein deutsches Spiel, dann fehlen aber die meisten Käufer. Muss vor Verkaufsseite und Probefassung fertig sein.
+- [ ] **8.2 Nachweise vollständig** (klein)
+  Fertig, wenn: Die Lizenzdatei nennt auch LZ4 und FastNoise2 (Test). `CREDITS.md` sagt bei jedem Bild, Ton und Text, ob KI beteiligt war. Daraus gibt es einen kurzen, ehrlichen Satz für die Verkaufsseite.
+- [ ] **8.3 Der neue Name überall** (mittel, **wartet auf dich**: Aufgabe A)
+  Fertig, wenn: Der alte Name kommt in Spiel, Programm und Beipackdateien nicht mehr vor. Der Speicherordner bekommt einen festen Namen, der nie mehr geändert wird, Stände und Einstellungen aus dem alten werden übernommen (Test).
+- [ ] **8.4 Eigenes Programm-Symbol und Startbild** (klein, nach 8.3)
+  Fertig, wenn: Ein Prüfprogramm liest Name, Version und Symbol aus der gebauten Windows-Datei. Das Symbol ist auch in 16x16 erkennbar.
+- [ ] **8.5 Verkaufsseite vorbereiten** (groß, nach 8.3)
+  Fertig, wenn: Text auf Deutsch und Englisch, mindestens fünf Spielbilder ab 1920x1080 mit fünf klar verschiedenen Szenen, ein Film von etwa einer Minute, alle Bildgrößen, die der Laden verlangt (Prüf-Skript). Nichts versprochen, was fehlt.
+  Hinweis: Alle Bilder mit Forward+ aufnehmen (`tools/schauen.sh`), sonst stimmen die Farben nicht. Der Film ist erst zum Verkaufsstart Pflicht, die Vorschau-Seite darf ohne ihn online.
+- [ ] **8.6 Kostenlose Probefassung** (mittel, nach 8.1 und 8.3)
+  Ziel: Der Anfang bis zum zweiten Zeitalter zum Ausprobieren, mit einem Hinweis auf das volle Spiel. Der Spielstand lässt sich dort weiterspielen.
+  Fertig, wenn: Dasselbe Bau-Skript baut beide Fassungen. In der Probefassung endet das Spiel sauber am Ziel (Test). Ein Stand daraus lädt im vollen Spiel (Test).
+
+## Nur du kannst das
+Der Agent bereitet vor, entscheiden und unterschreiben musst du.
+
+- [ ] **A Neuer Name.** Der jetzige erinnert an zwei Spielreihen desselben Konzerns. Vor der Verkaufsseite ändern, jetzt kostet es fast nichts.
+- [ ] **B Dein Claude-Tarif.** Die Bedingungen für Privatkunden in Europa erlauben nur nicht-geschäftliche Nutzung, überlassen dir aber die Rechte an den Ergebnissen. Beim Anbieter schriftlich nachfragen, was für dich gilt, möglichst bald.
+- [ ] **C Gewerbe, Steuer, Sozialversicherung.** Wirtschaftskammer, SVS und Steuerberater fragen, bevor der erste Euro kommt. Im selben Gespräch: Produkthaftung für Software (in Österreich ab April 2027 geplant) und das EU-Cybergesetz.
+- [ ] **D Verkaufskonto.** 100 Dollar je Spiel, dazu Mehrwertsteuer. Ab Zahlung mindestens 21 Tage Wartezeit, die Steuerprüfung dauert bis zu 30 Tage, die Vorschau-Seite muss mindestens zwei Wochen online sein. Erst zahlen, wenn der Name feststeht.
+- [ ] **E Nach jeder Etappe selbst spielen.** Ob es Spaß macht, gut klingt und flüssig läuft, kann der Agent nicht beurteilen.
+- [ ] **F Drei bis fünf Fremde spielen lassen,** zwei Stunden ohne Hilfe: einmal nach Etappe 2, mit anderen Leuten noch einmal vor dem Verkauf. Noch nie hat jemand Fremdes das Spiel gespielt.
+- [ ] **G Titelbild und Schriftzug** am besten von einem Zeichner, erst wenn der Name feststeht.
+- [ ] **H Leistungs-Probe starten** (nach 1.11) auf deinem PC und auf einem schwachen Laptop, die Textdateien in den Chat ziehen. Daraus entstehen die Mindestanforderungen.
+- [ ] **I Unter Windows ausprobieren** (nach 2.2): Vollbild, Alt+Tab, zweiter Bildschirm. Und eine E-Mail-Adresse nennen, an die Käufer Fehler melden.
+- [ ] **J Messe für Probefassungen.** Steam zeigt dort eine Woche lang neue Spiele, jedes Spiel darf nur ein einziges Mal mitmachen. Nächster Termin 14. bis 21. Juni 2027 (Anmeldung bis 25. April), danach Oktober 2027. Lieber den späteren nehmen als mit etwas Halbfertigem antreten.
+
+## Ideen
+Vorschläge des Agenten, noch nicht freigegeben.
+
+(noch keine)
+
+## Erledigt

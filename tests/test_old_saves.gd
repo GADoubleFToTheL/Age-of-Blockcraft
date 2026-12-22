@@ -1,0 +1,51 @@
+extends GdUnitTestSuite
+## Echte Spielstände aus früheren Versionen (tests/saves/) lassen sich laden, und Dörfer und Figur sind wieder da.
+## Ändert sich am Spielstand etwas, einen frischen dazulegen. Alte nie löschen: so einen hat vielleicht noch ein Spieler.
+
+const WORLD: PackedScene = preload("res://scenes/world.tscn")
+const SAVES: String = "res://tests/saves"
+
+
+func before() -> void:
+	SaveGame.dir = "user://test_old_saves"
+	DirAccess.make_dir_recursive_absolute(SaveGame.dir)
+	GameSession.slot = 1
+	GameSession.load_save = true
+
+
+func after() -> void:
+	DirAccess.remove_absolute(SaveGame.path(1))
+	DirAccess.remove_absolute(SaveGame.dir)
+	SaveGame.dir = "user://saves"
+	GameSession.slot = 0
+	GameSession.load_save = false
+	GameSession.mode_id = "normal"
+	GameSession.class_id = ""
+	GameSession.difficulty_id = GameSession.DEFAULT_DIFFICULTY
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func test_old_saves_still_load() -> void:
+	var files: PackedStringArray = DirAccess.get_files_at(SAVES)
+	assert_int(files.size()).is_greater_equal(3)
+	for file: String in files:
+		assert_int(DirAccess.copy_absolute(SAVES.path_join(file), SaveGame.path(1))).is_equal(OK)
+		var problem: String = SaveGame.slot_problem(1, WorldAccess.block_names(GameData.load_json(GameData.BLOCKS_PATH)),
+			GameData.load_json(GameData.MODES_PATH))
+		assert_str(problem).override_failure_message("%s: %s" % [file, problem]).is_empty()
+		var header: Dictionary = SaveGame.read_header(1)
+		GameSession.mode_id = String(header["mode"])
+		GameSession.class_id = String(header.get("class", ""))
+		var saved: Dictionary = SaveGame.read(1)
+		var world: Node = WORLD.instantiate()
+		add_child(world)
+		for i: int in (saved["villages"] as Array).size():
+			var before_load: Dictionary = saved["villages"][i]
+			var village: Village = world._villages[i]
+			assert_int(village.buildings.size()).override_failure_message(file + ": Gebäude fehlen").is_equal((before_load["buildings"] as Array).size())
+			assert_int(village.units.size()).override_failure_message(file + ": Leute fehlen").is_equal((before_load["units"] as Array).size())
+			assert_dict(village.stock).is_equal(before_load["stock"])
+			assert_int(village.research.age).is_equal(int(before_load["research"]["age"]))
+		assert_vector(world._player.global_position).is_equal_approx(saved["player"]["position"], Vector3.ONE * 0.1)
+		assert_float(world._play_time).is_equal(float(saved["play_time"]))
+		world.free()

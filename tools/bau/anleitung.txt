@@ -1,0 +1,766 @@
+Age of Blockcraft – Version 0.1 (mit Schwierigkeitsgrad)
+======================================================
+
+STARTEN
+-------
+1. Die ZIP-Datei entpacken (Rechtsklick > "Alle extrahieren...").
+   Nicht direkt aus der ZIP heraus starten.
+2. Im entpackten Ordner auf "AgeOfBlockcraft.exe" doppelklicken.
+3. Beim ersten Start zeigt Windows evtl. "Der Computer wurde durch Windows geschützt".
+   Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
+   und danach auf "Trotzdem ausführen" klicken.
+
+SCHWIERIGKEITSGRAD (neu)
+------------------------
+Beim neuen Spiel kommt nach dem Spielmodus eine neue Seite. Dort wählst du,
+wie stark das Rote Volk ist (außer bei "Endlose Welt, friedlich", dort gibt es
+keinen Gegner):
+- LEICHT: Es greift später und seltener an, mit wenigen Leuten.
+- MITTEL: genau so stark wie bisher.
+- SCHWER: Es greift früher an, mit rund eineinhalbmal so vielen Leuten, nach
+  einer Stunde mit doppelt so vielen. Dafür ist etwas länger Ruhe dazwischen.
+
+So lange schickt es keinen Angriff los (gehst du selbst zu seinem Dorf, wehrt
+es sich aber):
+                  Leicht    Mittel    Schwer
+  Normal          30 min    20 min    15 min
+  Schnell         15 min    10 min     7 min
+  Lang            45 min    30 min    22 min
+  Endlose Welt    30 min    20 min    15 min
+
+So viele Angreifer kamen beim Messen auf einmal (Modus "Normal"):
+                  Leicht    Mittel    Schwer
+  nach 30 min        2         8        12
+  nach 45 min        3        14        18
+  nach 60 min        6        11        24
+
+- UMSTELLEN: Im Spiel Esc drücken und auf "Schwierigkeitsgrad" klicken. Jeder
+  Klick schaltet eine Stufe weiter, das gilt sofort. Was der Gegner schon
+  hat, behält er. Bleibt die Maus kurz auf dem Knopf, steht dort, was die
+  Stufe bedeutet (nach einem Klick die Maus ein kleines Stück bewegen).
+- VORSICHT, solange noch kein Angriff kam: Ist die ruhige Zeit der neuen Stufe
+  (Tabelle oben) schon vorbei, kann der erste Angriff gleich nach dem
+  Umstellen kommen.
+- ALTE SPIELSTÄNDE laufen auf "Mittel" weiter. Auch dort kannst du umstellen.
+- GESCHENKT bekommt das Rote Volk auf keiner Stufe etwas. Auf "Schwer" gehen
+  seine Holzfäller weiter in den Wald (72 statt 48 Blöcke wie deine).
+- MODUS "SCHNELL": Dort gewinnt, wer zuerst die Bronzezeit erreicht. Der
+  Gegner schafft das auf "Leicht" nach etwa 30 Minuten, auf "Mittel" nach 15
+  und auf "Schwer" schon nach 12.
+- SO HÄLTST DU AUF "SCHWER" STAND (Probekämpfe für den Modus "Normal", vom
+  Computer gespielt):
+  * Beim ersten Angriff kommen 6 Keulenkämpfer. Dagegen helfen zwei eigene,
+    beim Baumeister vier. Magier und Schütze schaffen es auch allein, wenn
+    sie Abstand halten.
+  * Solange danach nur Keulenkämpfer kommen, brauchst du etwa zwei Drittel so
+    viele eigene, als Baumeister ein paar mehr.
+  * Ab etwa Minute 35 bringt er Speer- und Schwertkämpfer mit. Dann reichen
+    Keulenkämpfer nicht mehr. Nimm selbst Speer- und Schwertkämpfer, gut halb
+    so viele, wie er Leute schickt.
+- Auf "Leicht" kämpfst du weniger und bekommst dadurch weniger Erfahrung.
+
+WARNUNG VOR ANGRIFFEN
+---------------------
+Sobald das Rote Volk loszieht, läutet eine Alarmglocke. Oben erscheint in
+roter Schrift zum Beispiel:
+    Angriff! 9 Soldaten, 153 Blöcke, vorne
+- Das heißt: Neun Angreifer leben noch. Der nächste ist 153 Blöcke von dir
+  weg, und zwar vor dir. Die Zeile zählt laufend mit.
+- Vom Läuten bis zur Ankunft hast du etwa eine Dreiviertelminute.
+- Die Zeile bleibt stehen, bis alle besiegt sind oder umkehren.
+- Du siehst sie auch in der Karte (Tab) und wenn ein Fenster offen ist. In der
+  Karte zählt die Entfernung ab der Bildmitte.
+- Besiegst du das Rote Volk mitten in einem Angriff, kehren die Angreifer um.
+- Die Glocke wird mit dem Regler "Geräusche" im Esc-Menü lauter und leiser.
+
+SO GREIFT DAS ROTE VOLK AN
+--------------------------
+Seine Angriffe werden mit der Zeit größer. So war es beim Messen im Modus
+"Normal" auf Stufe "Mittel" (bei dir können es ein paar Minuten
+mehr oder weniger sein):
+  nach 20 Minuten   4 Keulenkämpfer
+  nach 25 Minuten   6 Keulenkämpfer
+  nach 30 Minuten   8 Keulenkämpfer
+  nach 40 Minuten   etwa 12, dabei die ersten Schwertkämpfer und
+                    Bogenschützen (mit Glück hat er sie schon früher)
+  nach 70 Minuten   12 bis 19, auch Speerträger und Pistolenschützen
+Dazwischen kommt etwa alle fünf Minuten ein Angriff, später seltener.
+- Vor Minute 20 greift er auf dieser Stufe nicht an.
+- Er bekommt nichts geschenkt.
+- Mindestens drei seiner Soldaten bleiben immer als Wache daheim.
+- SO HÄLTST DU AUF "MITTEL" STAND (Probekämpfe, vom Computer gespielt):
+  * Den ersten Angriff schafft jede Klasse allein. Nur der Baumeister braucht
+    dafür zwei eigene Keulenkämpfer.
+  * Spätestens ab Minute 35 brauchst du eigene Soldaten: etwa halb so viele,
+    wie Angreifer kommen, wenn sie so gut ausgerüstet sind wie seine.
+  * Bringt er Schwertkämpfer mit, reichen Keulenkämpfer nicht mehr. Nimm
+    selbst Schwertkämpfer, oder fast so viele Speerträger, wie er Leute hat.
+  * Lass ab Minute 20 immer ein paar Soldaten daheim. Wenn die Glocke
+    läutet, ist es zum Ausbilden meistens zu spät.
+- DEINE DORFBEWOHNER:
+  * Beim Holzfällen nimmt sich jeder seinen eigenen Baum. Vorher liefen oft
+    alle zum selben.
+  * Sie bleiben nicht mehr in engen Schächten stecken. Vorher konnte einer
+    dort für immer auf der Stelle springen.
+Ist es dir zu schwer oder zu leicht, stell den Schwierigkeitsgrad um (Esc).
+
+KLASSEN
+-------
+Bei "Neues Spiel" wählst du als Letztes eine Klasse: Magier, Heiler, Krieger,
+Baumeister oder Schütze. Sie bleibt für die ganze Partie.
+Ein ALTER SPIELSTAND fragt beim Weiterspielen einmal nach der Klasse und
+beginnt dann bei Stufe 1. Alles andere darin bleibt, wie es war.
+
+FÄHIGKEITEN: Tasten Q, C und T.
+- Sie kosten Energie (blaue Leiste unter dem Leben) und brauchen danach eine
+  kurze Pause. Die drei Felder rechts neben der Schnellleiste zeigen, was
+  bereit ist.
+- Q kannst du von Anfang an. C und T lernst du im Klassenbaum.
+- In der Kartenansicht und im Bau-Modus gehen sie nicht.
+- Sie treffen nur Gegner, nie deine eigenen Leute.
+
+ERFAHRUNG UND KLASSENBAUM (Taste K):
+- Erfahrung gibt es fürs Abbauen (harte Blöcke bringen mehr), für fertige
+  eigene Gebäude, besiegte Gegner (auch durch deine Soldaten) und Meilensteine.
+- Es gibt 8 Stufen. Jeder Aufstieg bringt einen Klassenpunkt, und alle
+  Fähigkeiten werden 10 % stärker. Die höchste Stufe erreichst du nach etwa
+  100 Minuten (gerechnet, nicht im echten Spiel gestoppt).
+- Im Klassenbaum gibst du die Punkte aus. Du hast am Ende 7 Punkte für neun
+  Felder - du musst dich also entscheiden.
+- UMLERNEN: Der Knopf oben rechts im Klassenbaum gibt alle Punkte zurück. Das kostet
+  10 Holz und 10 Stein je gelerntem Feld.
+
+EHRLICH GESAGT:
+- Der Gegner hat keine Klassen. Dafür kommt er mit mehr Soldaten.
+- Der Baumeister kämpft allein schlecht. Bilde rechtzeitig Soldaten aus.
+- Krieger und Schütze bringen in der friedlichen Welt wenig.
+
+BOGEN UND PFEILE kann jede Klasse herstellen: den Bogen an der Werkbank nach
+der Forschung "Steinwerkzeug", Pfeile überall aus Feuerstein und Stock.
+Der Schütze startet mit Bogen und 32 Pfeilen.
+
+DIE FÜNF KLASSEN (+ = Verbesserung im Klassenbaum; Zahlen für Stufe 1):
+
+MAGIER
+  Kämpft aus der Ferne mit Feuer und Frost. Seine Energie lädt schneller,
+  dafür hält er wenig aus.
+  Q  Feuerkugel (von Anfang an): Fliegt 20 Blöcke weit und macht im Umkreis
+     von 1,5 Blöcken bis zu 8 Schaden. Kostet 20 Energie, Wartezeit 1,5 s.
+  C  Frostkreis (ab Stufe 1): Gegner im Umkreis von 5 Blöcken laufen 4
+     Sekunden lang nicht einmal halb so schnell und schlagen halb so oft zu.
+     Kostet 30 Energie, Wartezeit 12 s.
+  T  Feuerbrocken (ab Stufe 4): Langsames, schweres Geschoss: im Umkreis von
+     4 Blöcken bis zu 28 Schaden. Kostet 60 Energie, Wartezeit 30 s.
+  +  Heiße Öfen (ab Stufe 1): Schmelze, Rennofen und Pulvermühle in deinem
+     Dorf arbeiten 50 % schneller.
+  +  Gesteinsglut (ab Stufe 1): Die Feuerkugel bricht Blöcke heraus, die du
+     auch von Hand abbauen könntest. Sie landen im Rucksack.
+  +  Flächenbrand (ab Stufe 4): Der Umkreis der Feuerkugel wächst um 1,5
+     Blöcke. (Nur im Kampf)
+  +  Feuerlanze (ab Stufe 4): Die Feuerkugel macht 40 % mehr Schaden und
+     fliegt schneller. (Nur im Kampf)
+  +  Tiefer Frost (ab Stufe 4): Der Frostkreis reicht 2 Blöcke weiter und
+     hält 3 Sekunden länger. (Nur im Kampf)
+  +  Großer Einschlag (ab Stufe 6): Der Feuerbrocken ist 12 Sekunden früher
+     wieder bereit und trifft 1,5 Blöcke weiter. (Nur im Kampf)
+  +  Weiter Geist (ab Stufe 6): 50 Energie mehr, und sie lädt 30 %
+     schneller.
+
+HEILER
+  Heilt sich, seine Leute und Gebäude und lässt das Dorf schneller arbeiten.
+  Erholt sich dreimal so schnell.
+  Q  Heilkreis (von Anfang an): Heilt dich und deine Leute im Umkreis von 6
+     Blöcken um 12 Leben. Danach arbeiten alle 30 Sekunden lang 25 %
+     schneller und laufen 15 % schneller. Kostet 25 Energie, Wartezeit 5 s.
+  C  Schutzsegen (ab Stufe 1): Du und deine Leute im Umkreis von 8 Blöcken
+     nehmen 8 Sekunden lang 2 Schaden weniger je Treffer. Kostet 35 Energie,
+     Wartezeit 16 s.
+  T  Große Heilung (ab Stufe 4): Im Umkreis von 14 Blöcken: 60 Leben für
+     dich und deine Leute, 60 für Gebäude. 60 Sekunden lang tragen
+     Dorfbewohner 5 Stück mehr. Kostet 70 Energie, Wartezeit 45 s.
+  +  Langer Segen (ab Stufe 1): Nach dem Heilkreis arbeiten und laufen alle
+     30 Sekunden länger schneller.
+  +  Zähes Herz (ab Stufe 1): 30 Leben mehr, und die Erholung beginnt schon
+     nach 4 statt 8 Sekunden. (Nur im Kampf)
+  +  Weiter Kreis (ab Stufe 4): Der Heilkreis heilt 30 % mehr und reicht 4
+     Blöcke weiter.
+  +  Brennendes Licht (ab Stufe 4): Der Heilkreis macht außerdem 6 Schaden
+     an Gegnern, mit jeder Stufe mehr. (Nur im Kampf)
+  +  Steter Schutz (ab Stufe 4): Der Schutzsegen hält 6 Sekunden länger.
+     (Nur im Kampf)
+  +  Neuer Morgen (ab Stufe 6): Die Große Heilung ist 20 Sekunden früher
+     wieder bereit und repariert Gebäude zweieinhalbmal so stark.
+  +  Innere Ruhe (ab Stufe 6): Deine Energie lädt 50 % schneller.
+
+KRIEGER
+  Hält viel aus und schlägt rundum zu. Treffer geben ihm Energie. Macht
+  eigene Soldaten stärker.
+  Q  Sturmlauf (von Anfang an): 4 Sekunden lang läufst du 70 % schneller und
+     springst höher. Kostet 25 Energie, Wartezeit 8 s.
+  C  Rundumschlag (ab Stufe 1): Trifft alle Gegner im Umkreis von 3,5
+     Blöcken: 7 Schaden. Kostet 25 Energie, Wartezeit 3 s.
+  T  Hornstoß (ab Stufe 4): Du und deine Leute im Umkreis von 14 Blöcken
+     machen 12 Sekunden lang mit Schlägen und Schüssen 40 % mehr Schaden und
+     laufen 20 % schneller. Kostet 50 Energie, Wartezeit 30 s.
+  +  Leichte Beine (ab Stufe 1): Du springst immer höher, und der Sturmlauf
+     kostet 10 Energie weniger und ist 3 Sekunden früher wieder bereit.
+  +  Starke Arme (ab Stufe 1): Du baust 25 % schneller ab, und deine Schläge
+     und Schüsse machen 15 % mehr Schaden.
+  +  Fels in der Brandung (ab Stufe 4): 1 Schaden weniger je Treffer, 24
+     Leben mehr und doppelt so schnelle Erholung. (Nur im Kampf)
+  +  Flinke Klinge (ab Stufe 4): Deine Schläge laden sich 30 % schneller
+     auf. (Nur im Kampf)
+  +  Weiter Hieb (ab Stufe 4): Der Rundumschlag reicht 1,5 Blöcke weiter und
+     kostet 10 Energie weniger. (Nur im Kampf)
+  +  Weiter Ruf (ab Stufe 6): Der Hornstoß wirkt 8 Sekunden länger und heilt
+     alle um 25 Leben, mit jeder Stufe mehr.
+  +  Zweite Luft (ab Stufe 6): Deine Energie lädt doppelt so schnell, und du
+     hast 24 Leben mehr.
+
+BAUMEISTER
+  Baut doppelt so schnell und sprengt Gestein in den Rucksack. Treibt seine
+  Leute an. Abbauen gibt ihm Energie.
+  Q  Arbeitsrausch (von Anfang an): 8 Sekunden lang baust du doppelt so
+     schnell ab und auf. Kostet 35 Energie, Wartezeit 15 s.
+  C  Sprengladung (ab Stufe 1): Sprengt ein Loch in den Block im Fadenkreuz.
+     Was du auch von Hand abbauen könntest, landet im Rucksack. Gegner
+     daneben nehmen bis zu 15 Schaden. Kostet 40 Energie, Wartezeit 12 s.
+  T  Alle anpacken (ab Stufe 4): Im Umkreis von 14 Blöcken: Alle arbeiten 25
+     Sekunden lang 60 % schneller und laufen 20 % schneller, Gebäude werden
+     um 100 Leben repariert. Kostet 60 Energie, Wartezeit 45 s.
+  +  Werkzeugpflege (ab Stufe 1): Deine Werkzeuge und Waffen halten doppelt
+     so lang.
+  +  Zweite Schicht (ab Stufe 1): Der Arbeitsrausch hält 4 Sekunden länger.
+  +  Vorarbeiter (ab Stufe 4): Der Arbeitsrausch wirkt auch auf deine Leute
+     im Umkreis von 10 Blöcken.
+  +  Große Ladung (ab Stufe 4): Die Sprengladung reißt ein größeres Loch und
+     kostet 15 Energie weniger.
+  +  Langer Arm (ab Stufe 4): Beim Abbauen und Bauen reichst du 4 Blöcke
+     weiter.
+  +  Überstunden (ab Stufe 6): „Alle anpacken“ wirkt 15 Sekunden länger und
+     ist 15 Sekunden früher wieder bereit.
+  +  Kraftreserve (ab Stufe 6): Deine Energie lädt 50 % schneller.
+
+SCHÜTZE
+  Macht mit Bogen und Schusswaffen mehr Schaden und weicht aus. Startet mit
+  Bogen und Pfeilen.
+  Q  Ausweichsprung (von Anfang an): Ein flacher Satz über 7 Blöcke in
+     Laufrichtung. Im Stehen springst du zurück. Kostet 20 Energie,
+     Wartezeit 4 s.
+  C  Pfeilfächer (ab Stufe 1): 5 Pfeile auf einmal, je 8 Schaden. Braucht
+     keine Munition. Kostet 30 Energie, Wartezeit 6 s.
+  T  Pfeilregen (ab Stufe 4): Auf die Stelle im Fadenkreuz regnen 3 Sekunden
+     lang Pfeile: jede halbe Sekunde 8 Schaden im Umkreis von 4 Blöcken.
+     Kostet 60 Energie, Wartezeit 30 s.
+  +  Sparsam (ab Stufe 1): 4 von 10 Schüssen kosten keine Munition. (Nur im
+     Kampf)
+  +  Scharfes Auge (ab Stufe 1): Beim Abbauen gibt es in 15 von 100 Fällen
+     die doppelte Menge.
+  +  Windläufer (ab Stufe 4): Der Ausweichsprung kostet 10 Energie weniger
+     und ist 2 Sekunden früher wieder bereit.
+  +  Dichter Fächer (ab Stufe 4): Der Pfeilfächer hat 3 Pfeile mehr. (Nur im
+     Kampf)
+  +  Schnelle Hände (ab Stufe 4): Bogen und Schusswaffen sind 25 % schneller
+     wieder schussbereit. (Nur im Kampf)
+  +  Wolkenbruch (ab Stufe 6): Der Pfeilregen dauert 2 Sekunden länger und
+     ist 12 Sekunden früher wieder bereit. (Nur im Kampf)
+  +  Meisterschütze (ab Stufe 6): Bogen und Schusswaffen machen 30 % mehr
+     Schaden. (Nur im Kampf)
+
+WERKZEUG IN DER HAND, MÜNDUNGSFEUER
+-----------------------------------
+- Spitzhacke, Axt, Schaufel und Schwert sind jetzt richtige Modelle.
+  Der Kopf hat die Farbe des Materials: Holz, Stein, Bronze oder Eisen.
+- Beim Abbauen, Bauen und Schlagen schwingt das Werkzeug in deiner Hand.
+- Taste V zeigt deine Figur von außen, mit dem Werkzeug in der Hand.
+- Pistole, Maschinengewehr und Raketenwerfer blitzen beim Schießen,
+  auch bei deinen Schützen und beim Gegner.
+
+TÖNE UND MUSIK
+--------------
+- Lautstärke: Esc drücken, dort gibt es zwei Regler: "Geräusche" und "Musik".
+  Ganz links = aus. Die Einstellung bleibt nach dem Beenden gemerkt.
+- Töne in der Welt kommen aus ihrer Richtung und werden mit der Entfernung
+  leiser. Am besten hört man das mit Kopfhörern.
+- Jedes Material klingt anders: Stein, Erde, Holz und Laub.
+- Musik: drei ruhige Stücke in zufälliger Reihenfolge, dazwischen kurze Pausen.
+  Bei Sieg und Niederlage erklingt eine eigene Melodie.
+
+STEUERUNG
+---------
+W A S D          laufen
+Maus             umschauen
+Leertaste        springen
+Linke Maustaste  halten = Block abbauen (Balken zeigt den Fortschritt)
+                 auf einer Baustelle halten = Baustelle aufbauen
+                 auf einen Gegner im Fadenkreuz = zuschlagen
+                 (halten = Schlag um Schlag mit voller Kraft;
+                 schnelles Klicken = öfter, aber schwächer)
+                 mit Bogen oder Schusswaffe in der Hand = immer schießen
+Rechte Maustaste Block aus dem gewählten Feld setzen
+1 bis 9 / Mausrad Feld in der Schnellleiste wählen
+I                Inventar öffnen/schließen, mit kleinem Raster zum Herstellen
+                 Linksklick  = Stapel an den Mauszeiger nehmen / ablegen
+                 Rechtsklick = ein Stück ablegen / halben Stapel nehmen
+                 (unten das Rüstungsfeld: nimmt nur Rüstung an)
+B                Bau-Modus: Lager bauen (kostet 20 Holz)
+                 grüner Kasten = hier geht's, Linksklick setzt die Baustelle,
+                 B oder Esc bricht ab
+F                ausgewählte Dorfbewohner folgen dir (nochmal F: stehen bleiben)
+G                ausgewählte Soldaten greifen an, worauf du zielst
+X                ausgewählte Dorfbewohner freigeben: sie entscheiden wieder selbst
+Q / C / T        Fähigkeiten deiner Klasse
+K                Klassenbaum öffnen/schließen
+R                Forschungsbaum öffnen/schließen (auch Esc schließt)
+M                Magie-Fenster öffnen/schließen (ab Eisenzeit sinnvoll)
+E                auf ein fertiges Gebäude zielen und E drücken = benutzen
+                 (Werkbank, Lager, Schmiede, Kristallschrein, Runentisch,
+                 Kaserne)
+Tab              Kartenansicht öffnen/schließen
+V                Ansicht wechseln (Ich-Sicht / von hinten)
+Esc              offenes Fenster schließen bzw. Bauen abbrechen;
+                 sonst: Menü (Lautstärke, Schwierigkeitsgrad, Weiterspielen, Speichern,
+                 Startbildschirm, Beenden).
+                 Solange das Menü offen ist, steht das Spiel still.
+
+KARTENANSICHT (Taste Tab)
+-------------------------
+W A S D          Kamera verschieben (die Figur bleibt stehen)
+Mausrad          zoomen
+Q / E            Kamera drehen
+Linke Maustaste  Rahmen ziehen = Dorfbewohner auswählen (gelber Ring)
+                 einfacher Klick = einen auswählen
+Rechte Maustaste Befehl an die Ausgewählten:
+                 auf Boden = hingehen und warten
+                 auf Baum = genau diesen Baum fällen
+                 auf Stein/Erde = dort graben
+                 auf eine Baustelle = sie aufbauen
+                 auf einen Gegner oder sein Gebäude = angreifen (nur Soldaten)
+X                Ausgewählte freigeben (sie entscheiden wieder selbst)
+Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kaserne, ab Bronzezeit
+                 Schmelze und Schmiede, ab Eisenzeit Rennofen, Kristall-
+                 schrein und Runentisch), dann Platz wählen und
+                 Linksklick; Rechtsklick oder Esc bricht ab
+
+NEU: PULVERZEIT UND SCHUSSWAFFEN
+--------------------------------
+Nach der Eisenzeit gibt es ein viertes Zeitalter mit Pistole,
+Maschinengewehr und Raketenwerfer.
+
+DER WEG DAHIN:
+1. Eisenzeit: "Eisenwerkzeug" erforschen, dann im Forschungsbaum (R)
+   aufsteigen: 200 Holz, 150 Stein, 20 Eisen.
+2. Schwefel suchen: Stein mit gelben Punkten, 2 bis 10 Blöcke tief im Stein.
+   Du brauchst eine Bronze- oder Eisen-Spitzhacke. Ein Block gibt 2 Stück.
+   Deine Steinhauer holen ihn auch.
+3. Forschung "Schusswaffen" (50 Punkte, 10 Eisen, 10 Schwefel).
+4. Pulvermühle bauen (40 Stein, 30 Holz, 5 Eisen). Sie arbeitet von selbst:
+   1 Schwefel, 1 Holz -> 3 Schießpulver (alle 8 Sekunden).
+5. An der Schmiede (E) Waffe und Munition herstellen. Rohstoffe vorher am
+   Lager (E) aus dem Dorf-Vorrat nehmen.
+6. Danach "Dauerfeuer" (Maschinengewehr, 80 Punkte)
+   und "Raketentechnik" (120 Punkte).
+
+SCHIESSEN:
+- Waffe in der Schnellleiste wählen, zielen, linke Maustaste.
+- Munition muss im Inventar liegen. Über der Schnellleiste steht, wie viel
+  du noch hast (z. B. "Kugeln: 34").
+- Der kleine Balken am Fadenkreuz zeigt, wann die Waffe wieder bereit ist.
+- Pistole: ein Schuss je Klick (Schaden 14, hält 200 Schuss).
+- Maschinengewehr: halten = Dauerfeuer, streut etwas (Schaden 8, hält 600 Schuss).
+- Raketenwerfer: Explosion mit Schaden im Umkreis von 4 Blöcken und Krater
+  (Schaden 80, hält 60 Schuss). Gesprengte Blöcke geben nichts her.
+- Explosionen verletzen nur Feinde, nicht dich und nicht deine Leute.
+  Der Boden unter Gebäuden und Bäumen bleibt stehen.
+- "Schärfe" (Runentisch) wirkt auch auf Schusswaffen.
+- ACHTUNG: Wirst du besiegt, ist die Munition aus dem Inventar weg.
+  Die Waffe behältst du.
+
+DEINE SCHÜTZEN (Kaserne):
+- Pistolenschütze: 5 Eisen, 5 Schießpulver
+- MG-Schütze: 10 Eisen, 10 Schießpulver
+- Raketenschütze: 12 Eisen, 15 Schießpulver
+- Sie brauchen danach keine Munition.
+- Der Gegner forscht auch so weit, wenn du ihm Zeit lässt!
+
+ZUM SCHNELLEN AUSPROBIEREN: Modus "Schnell" - dort gehen Forschen, Bauen
+und Ausbilden doppelt so schnell. Nach dem Sieg kannst du weiterspielen.
+
+HERSTELLEN, WERKZEUG UND WAFFEN
+------------------------------------
+Das Herstellen läuft jetzt über ein Raster, und es zählt, welches Werkzeug
+du in der Hand hältst.
+
+SO FÄNGST DU AN:
+1. Bäume mit der Hand fällen (linke Maustaste halten) - Holz geht ohne
+   Werkzeug.
+2. Inventar öffnen (I). Oben links ist das Raster mit 2x2 Feldern.
+   Holz anklicken, ins Raster klicken, dann auf das Feld rechts vom Pfeil:
+   aus 1 Holz werden 3 Bretter.
+3. Aus Brettern Stöcke machen (siehe Rezepte unten).
+4. Werkbank bauen: Taste B geht direkt aufs Lager, die Werkbank wählst du
+   in der Kartenansicht (Tab) in der Leiste unten. Sie kostet 6 Bretter.
+5. Auf die Werkbank zielen, E drücken: jetzt hat das Raster 3x3 Felder.
+   Dort entsteht die Holz-Spitzhacke.
+6. Mit der Spitzhacke in der Hand (Schnellleiste) Stein abbauen.
+   Ohne Spitzhacke dauert Stein sehr lange und gibt nichts her.
+
+DAS FENSTER:
+- Linksklick nimmt einen ganzen Stapel an den Mauszeiger bzw. legt ihn ab.
+  Rechtsklick legt ein einzelnes Stück ab bzw. nimmt die Hälfte.
+- Liegt ein gültiges Muster im Raster, zeigt das Feld rechts das Ergebnis.
+  Ein Klick darauf stellt ein Stück her (aus jedem Feld geht 1 weg).
+- Rechts steht die Liste aller Rezepte. Anklicken zeigt, wie es gelegt
+  wird. Blasse Rezepte gehen hier (noch) nicht - der Grund steht darunter.
+- Das Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
+- Beim Schließen wandert alles aus dem Raster zurück ins Inventar.
+
+WO GEHT WAS:
+- Im Inventar (2x2): Bretter, Stöcke, Schaufel, Pfeile.
+- Werkbank (3x3): alles aus Holz und Stein.
+  Stein-Werkzeug erst nach der Forschung "Steinwerkzeug".
+- Schmiede (3x3): zusätzlich alles aus Bronze und Eisen, jeweils nach der
+  Forschung "Bronzewerkzeug" bzw. "Eisenwerkzeug".
+  Die frühere Liste "Herstellen" an der Schmiede gibt es nicht mehr.
+- Ins Raster kann nur, was in deinem Inventar liegt. Am LAGER (draufzielen,
+  E) nimmst du Rohstoffe aus dem Dorf-Vorrat: "1 nehmen" oder
+  "Stapel nehmen".
+
+WERKZEUG IN DER HAND:
+- Spitzhacke für Stein und Erz, Axt für Holz, Schaufel für Erde, Gras und
+  Lehm. Das passende Werkzeug baut schneller ab (Holz x1,3 / Stein x1,6 /
+  Bronze x2 / Eisen x2,5). Das falsche zählt wie die bloße Hand.
+- Stein und Feuerstein brauchen mindestens eine Holz-Spitzhacke,
+  Kupfer- und Zinnerz eine Stein-Spitzhacke, Eisenerz eine
+  Bronze-Spitzhacke, Kristallerz eine Eisen-Spitzhacke.
+  Ohne sie geht es nur sehr langsam, und der Block gibt nichts her
+  (unten steht dann, was du brauchst).
+- Wechselst du mitten im Abbauen das Feld der Schnellleiste, fängt der
+  Block von vorn an.
+- Für deine Dorfbewohner ändert sich nichts: bei ihnen zählt weiter die
+  Forschung, sie brauchen kein Werkzeug von dir.
+- Die Axt ist auch eine brauchbare Waffe; das Schwert ist stärker
+  (Holz +2, Stein +3, Bronze +4, Eisen +7 Schaden).
+
+HALTBARKEIT:
+- Jeder abgebaute Block und jeder Schlag nutzt das Stück in der Hand ab.
+  Holz hält 60, Stein 130, Bronze 200, Eisen 300 Einsätze.
+- Ein kleiner Balken am Feld zeigt, wie viel übrig ist (grün bis rot).
+  Die Maus auf dem Feld zeigt die genaue Zahl.
+- Am Ende zerbricht das Stück (unten steht dann "... ist zerbrochen").
+  Weiter geht es erst, wenn du die Maustaste einmal loslässt.
+  Rüstung hält ewig.
+- Werkzeug aus einem alten Spielstand ist wie neu.
+
+SCHLAG-AUFLADUNG:
+- Nach einem Schlag braucht der nächste gut eine halbe Sekunde, bis er
+  wieder voll trifft. Der kleine Balken über dem Fadenkreuz zeigt das.
+- Maustaste halten: du schlägst im Takt, immer mit voller Kraft.
+- Schnell klicken: du schlägst öfter, aber jeder Schlag ist viel schwächer -
+  unterm Strich weniger Schaden.
+
+REZEPTE (so liegen die Felder; leere Felder bleiben leer):
+* Bretter x3  (geht überall, auch im Inventar)
+   [W]
+   W = Holz
+* Stock x2  (geht überall, auch im Inventar)
+   [P]
+   P = Bretter
+* Holz-Spitzhacke  (braucht das große Raster (Werkbank oder Schmiede))
+   [ ][M][ ]
+   [M][S][M]
+   [ ][S][ ]
+   M = Bretter, S = Stock
+* Holzaxt  (braucht das große Raster (Werkbank oder Schmiede))
+   [M][ ]
+   [M][S]
+   [ ][S]
+   M = Bretter, S = Stock
+* Holzschaufel  (geht überall, auch im Inventar)
+   [M]
+   [S]
+   M = Bretter, S = Stock
+* Holzschwert  (braucht das große Raster (Werkbank oder Schmiede))
+   [ ][M][ ]
+   [S][M][S]
+   [ ][S][ ]
+   M = Bretter, S = Stock
+* Stein-Spitzhacke  (braucht das große Raster (Werkbank oder Schmiede); nach Forschung "Steinwerkzeug")
+   [ ][M][ ]
+   [M][S][M]
+   [ ][S][ ]
+   M = Stein, S = Stock
+* Steinaxt  (braucht das große Raster (Werkbank oder Schmiede); nach Forschung "Steinwerkzeug")
+   [M][ ]
+   [M][S]
+   [ ][S]
+   M = Stein, S = Stock
+* Steinschaufel  (geht überall, auch im Inventar; nach Forschung "Steinwerkzeug")
+   [M]
+   [S]
+   M = Stein, S = Stock
+* Steinschwert  (braucht das große Raster (Werkbank oder Schmiede); nach Forschung "Steinwerkzeug")
+   [ ][M][ ]
+   [S][M][S]
+   [ ][S][ ]
+   M = Stein, S = Stock
+* Bogen  (braucht das große Raster (Werkbank oder Schmiede); nach Forschung "Steinwerkzeug")
+   [S][ ]
+   [P][S]
+   [S][ ]
+   S = Stock, P = Bretter
+* Pfeile x4  (geht überall, auch im Inventar)
+   [F]
+   [S]
+   F = Feuerstein, S = Stock
+* Bronze-Spitzhacke  (nur an: Schmiede; nach Forschung "Bronzewerkzeug")
+   [ ][M][ ]
+   [M][S][M]
+   [ ][S][ ]
+   M = Bronze, S = Stock
+* Bronzeaxt  (nur an: Schmiede; nach Forschung "Bronzewerkzeug")
+   [M][ ]
+   [M][S]
+   [ ][S]
+   M = Bronze, S = Stock
+* Bronzeschaufel  (nur an: Schmiede; nach Forschung "Bronzewerkzeug")
+   [M]
+   [S]
+   M = Bronze, S = Stock
+* Bronzeschwert  (nur an: Schmiede; nach Forschung "Bronzewerkzeug")
+   [ ][M][ ]
+   [S][M][S]
+   [ ][S][ ]
+   M = Bronze, S = Stock
+* Bronzerüstung  (nur an: Schmiede; nach Forschung "Bronzewerkzeug")
+   [M][ ][M]
+   [M][M][M]
+   [ ][M][ ]
+   M = Bronze
+* Eisen-Spitzhacke  (nur an: Schmiede; nach Forschung "Eisenwerkzeug")
+   [ ][M][ ]
+   [M][S][M]
+   [ ][S][ ]
+   M = Eisen, S = Stock
+* Eisenaxt  (nur an: Schmiede; nach Forschung "Eisenwerkzeug")
+   [M][ ]
+   [M][S]
+   [ ][S]
+   M = Eisen, S = Stock
+* Eisenschaufel  (nur an: Schmiede; nach Forschung "Eisenwerkzeug")
+   [M]
+   [S]
+   M = Eisen, S = Stock
+* Eisenschwert  (nur an: Schmiede; nach Forschung "Eisenwerkzeug")
+   [ ][M][ ]
+   [S][M][S]
+   [ ][S][ ]
+   M = Eisen, S = Stock
+* Eisenrüstung  (nur an: Schmiede; nach Forschung "Eisenwerkzeug")
+   [M][ ][M]
+   [M][M][M]
+   [ ][M][ ]
+   M = Eisen
+* Kugeln x12  (nur an: Schmiede; nach Forschung "Schusswaffen")
+   [I]
+   [P]
+   I = Eisen, P = Schießpulver
+* Pistole  (nur an: Schmiede; nach Forschung "Schusswaffen")
+   [I][I][I]
+   [ ][S][I]
+   I = Eisen, S = Stock
+* Maschinengewehr  (nur an: Schmiede; nach Forschung "Dauerfeuer")
+   [I][I][I]
+   [I][S][I]
+   [B][ ][I]
+   I = Eisen, S = Stock, B = Bretter
+* Rakete  (nur an: Schmiede; nach Forschung "Raketentechnik")
+   [I]
+   [P]
+   [P]
+   I = Eisen, P = Schießpulver
+* Raketenwerfer  (nur an: Schmiede; nach Forschung "Raketentechnik")
+   [I][I][I]
+   [B][ ][S]
+   [I][I][I]
+   I = Eisen, S = Stock, B = Bretter
+
+NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
+-----------------------------------------
+- STARTBILDSCHIRM: Das Spiel beginnt mit drei Speicherplätzen. Auf jedem
+  kannst du "Neues Spiel" beginnen oder einen vorhandenen Stand
+  "Weiterspielen". Ein neues Spiel auf einem belegten Platz überschreibt
+  den alten Stand (das Spiel warnt vorher).
+- SPIELMODI (wählst du bei "Neues Spiel", danach kommen Schwierigkeitsgrad
+  und Klasse; die Zeiten hier gelten für "Mittel"):
+  * Schnell: Bauen, Ausbilden, Schmelzen und Forschen gehen doppelt so
+    schnell, der erste Angriff kommt schon nach 10 Minuten.
+    Gewonnen hat, wer zuerst die Bronzezeit erreicht - du oder der Gegner
+    (er braucht etwa 15 Minuten).
+    Sein Hauptlager zu zerstören zählt auch als Sieg.
+  * Normal: wie bisher. Sieg, wenn das Hauptlager des Gegners zerstört ist.
+  * Lang: alles dauert länger, der erste Angriff kommt nach 30 Minuten.
+    Sieg erst, wenn ALLE Gebäude des Gegners zerstört sind.
+  * Endlose Welt: Der Gegner ist da und greift an, aber es gibt kein
+    "Gewonnen" oder "Verloren". Deine Welt läuft einfach weiter.
+  * Endlose Welt, friedlich: ganz ohne Gegner.
+  Beim Start steht das Ziel kurz unten im Bild.
+- SPEICHERN geht von selbst: alle 5 Minuten, wenn du über das Menü zum
+  Startbildschirm gehst oder beendest, und wenn du das Fenster schließt.
+  Von Hand: Esc drücken, "Speichern".
+  Klappt das Speichern nicht (z. B. Laufwerk voll), steht unten
+  "Speichern fehlgeschlagen!", der alte Stand bleibt erhalten und das
+  Spiel bleibt offen. Wählst du noch einmal "Beenden", schließt es ohne
+  Speichern.
+- GESPEICHERT WIRD: der Schwierigkeitsgrad, alles Abgebaute und Gebaute, deine
+  Figur mit Inventar, Klasse, Erfahrung und Klassenbaum,
+  beide Dörfer (Vorrat, Gebäude, Baustellen, Ausbildung, Forschung),
+  alle Einheiten, die Angriffs-Uhr des Gegners und nachwachsende Bäume.
+- NICHT GANZ GLEICH nach dem Laden: Einheiten wissen noch, wo sie waren,
+  was sie tragen und welchen Befehl du ihnen gegeben hast - aber nicht,
+  was sie in dem Augenblick gerade taten. Sie suchen sich ihre Arbeit neu.
+  Fliegende Pfeile sind weg. Ein Soldat, den du gerade irgendwohin
+  geschickt hattest, bleibt stehen und wartet.
+- Die Spielstände liegen auf deinem PC. Tippe dazu in die Adresszeile
+  des Explorers:
+  %APPDATA%\Godot\app_userdata\Age of Blockcraft\saves
+  Wer einen Stand loswerden will, löscht dort die Datei slot_1.sav,
+  slot_2.sav oder slot_3.sav.
+- Nach einem großen Update kann ein alter Spielstand unbrauchbar werden.
+  Dann steht am Platz "nicht ladbar" und warum; es stürzt nichts ab.
+- Die Landschaft ist in jedem neuen Spiel dieselbe.
+
+AUS ETAPPE 9: OPTIK
+-------------------
+Am Spielablauf hat sich nichts geändert, nur am Aussehen:
+- Blöcke haben Texturen (Gras, Erde, Stein, Stamm, Laub, Lehm, Erze).
+- Dorfbewohner, Soldaten und deine Figur sind kleine Figuren, die laufen,
+  arbeiten und zuschlagen. Das Rote Volk ist rötlich eingefärbt.
+- Gebäude sind Modelle (Zelt, Unterstand, Ofen, Werkstatt, Haus mit Fahne ...).
+  Eine Baustelle ist durchsichtig und wächst mit dem Baufortschritt.
+- Alle Fenster, Knöpfe und die Leiste unten haben einen gemeinsamen braunen
+  Stil. Jeder Gegenstand hat ein eigenes Bild.
+- Weicheres Licht und Dunst in der Ferne (in der Kartenansicht ohne Dunst).
+- Die Gebäude-Leiste der Kartenansicht bricht in eine zweite Zeile um,
+  wenn nicht alle Knöpfe nebeneinander passen.
+Die Grafiken stammen von Kenney (www.kenney.nl), Lizenz CC0. Selbst gezeichnet
+sind die Bilder für Stock, Lederbeutel, Rucksack, Rüstungen und Mana.
+
+NEU: MEHR WALD, UND BÄUME WACHSEN NACH
+-------------------------------------
+- Es stehen etwa doppelt so viele Bäume in der Welt.
+- Ein gefällter Baum wächst wieder: nach 4 Minuten Pause Block für Block
+  der Stamm, zuletzt die Krone (zusammen rund 6 Minuten).
+- Näher als 6 Blöcke an einem Gebäude wächst nichts nach, und auch nicht
+  dort, wo du selbst Blöcke hinsetzt. Dein Dorf bleibt also frei.
+- Dorfbewohner lassen wachsende Bäume stehen, bis sie fertig sind.
+- Das Rote Volk bekommt kein Holz mehr geschenkt.
+
+NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
+-----------------------------------------------------
+- DER GEGNER: Etwa 160 Blöcke entfernt lebt das "Rote Volk" (oben links
+  steht, wie weit und in welcher Richtung). Es sammelt, baut, forscht und
+  bildet Soldaten aus wie du. Wann der erste Angriff kommt, hängt von Modus
+  und Schwierigkeitsgrad ab (Tabelle ganz oben). Mit der Zeit werden die
+  Angriffe größer.
+- GEWONNEN hast du im Modus "Normal", wenn das Hauptlager des Gegners zerstört
+  ist (andere Modi: siehe SPIELMODI). VERLOREN, wenn alle deine Lager zerstört
+  sind. Im Fenster dazu führt ein Knopf zum Startbildschirm (dort beginnst du
+  ein neues Spiel); Esc lässt dich weiterspielen.
+- LEBEN: Roter Balken über der Schnellleiste. Nach 8 Sekunden ohne Treffer
+  erholst du dich langsam. Wirst du besiegt, stehst du wieder am Lager;
+  die Rohstoffe aus dem Inventar sind weg, Werkzeug, Waffe und Rüstung
+  bleiben. Danach bist du 8 Sekunden geschützt.
+- KÄMPFEN: Linke Maustaste auf einen Gegner im Fadenkreuz. Das Schwert in
+  der Hand macht mehr Schaden (Bronze +4, Eisen +7, Schärfe obendrauf),
+  die Rüstung im Rüstungsfeld schützt. Gebäude haben auch Leben.
+- KASERNE (40 Holz, 20 Stein): bauen, draufzielen, E drücken, "Ausbilden".
+  * Keulenkämpfer (25 Holz)
+  * Speerträger (ab Bronzezeit, nach "Bronzewerkzeug": 20 Holz, 5 Bronze)
+  * Schwertkämpfer (ab Eisenzeit, nach "Eisenwerkzeug": 10 Holz, 8 Eisen)
+  * Bogenschütze (ab Eisenzeit, nach "Eisenverhüttung": 30 Holz, 3 Eisen)
+  Jeder Soldat braucht einen Platz im Dorf (Hütten bauen).
+- SOLDATEN greifen Feinde in ihrer Nähe von selbst an. Befehle: in der
+  Kartenansicht auswählen und Rechtsklick auf den Gegner oder sein Gebäude,
+  oder in der Figur-Ansicht mit G auf das, worauf du zielst. Mit F folgen
+  sie dir und verteidigen dich.
+- KLUGE DORFBEWOHNER: Ohne Befehl entscheiden sie selbst. Sie holen, was
+  dem Dorf am meisten fehlt (Holz, Stein, Lehm, Feuerstein, später Erz),
+  bauen Baustellen von selbst fertig (zwei pro Baustelle) und fliehen vor
+  feindlichen Soldaten zum Lager.
+  Gibst du einem einen Befehl, bleibt er dabei, bis du ihn auswählst und
+  X drückst.
+- Einheiten gehen jetzt um Hindernisse herum und graben nur im Notfall.
+
+AUS ETAPPE 7: EISENZEIT, WERKZEUGE UND MAGIE
+--------------------------------------------
+- Immer nur ein Fenster ist offen. Esc schließt es.
+- SCHMIEDE (ab Bronzezeit, nach "Bronzewerkzeug"): bauen, dann draufzielen
+  und E drücken. Dort stellst du im großen Raster Werkzeug, Schwert und
+  Rüstung aus Bronze her (später aus Eisen) - siehe oben "Herstellen".
+  * Rüstung: Inventar (I) öffnen, Rüstung anklicken, dann das Rüstungsfeld.
+- EISENZEIT: Aufstieg im Forschungsbaum (braucht Bronzewerkzeug, kostet
+  150 Holz, 100 Stein, 20 Bronze). Danach gibt es Eisenerz (etwas tiefer,
+  du brauchst eine Bronze-Spitzhacke) und den Rennofen ("Eisenverhüttung"):
+  2 Eisenerz + 2 Holz = 1 Eisen alle 12 Sekunden.
+- Kristallerz liegt tief (9 bis 16 Blöcke unter dem Stein); du brauchst
+  eine Eisen-Spitzhacke.
+- MAGIE (Taste M): eigener Baum mit Runenkunde, Runenkunde II und
+  Runenmeisterschaft (kostet Forschungspunkte, Kristall, später Mana).
+- KRISTALLSCHREIN (nach "Runenkunde"): mit E öffnen,
+  "1 Kristall -> 10 Mana" oder "Alle umwandeln". Kristall bleibt, bis du
+  selbst umwandelst.
+- RUNENTISCH (nach "Runenkunde"): mit E öffnen, links Gegenstand wählen,
+  rechts verzaubern:
+  * Effizienz I-III (Werkzeug): schneller abbauen
+  * Glück I-III (Werkzeug): Chance auf doppelten Ertrag
+  * Leichtfuß (Rüstung): schneller laufen
+  * Schärfe I-III (Waffe): mehr Schaden
+  Bronze hat 1 Platz für Verzauberungen, Eisen 2. Stufe II und III
+  brauchen Runenkunde II bzw. Runenmeisterschaft.
+  Verzauberte Gegenstände haben einen violetten Rand.
+
+AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
+--------------------------------------
+- Oben links stehen jetzt Zeitalter und Forschungspunkte (FP).
+- Forschungspunkte bekommst du durch:
+  * die Denkerhütte (40 Holz, 10 Stein): bringt laufend Punkte
+  * Sammeln: jeder Rohstoff, den Dorfbewohner ins Lager bringen
+  * Meilensteine, z. B. erstes Lager, erster Feuerstein, erstes Kupfer
+- Taste R öffnet den Forschungsbaum. Kästchen anklicken = erforschen
+  (kostet Punkte und etwas Rohstoffe, wirkt sofort). Grün = erforscht,
+  grau = noch gesperrt (Maus drauf zeigt den Grund).
+- Oben im Baum: Aufsteigen in die Bronzezeit
+  (braucht Steinwerkzeug und Feuer, kostet 100 Holz, 60 Stein, 5 Feuerstein).
+- Unter der Erde liegen Kupfer- und Zinnerz. Abbauen geht erst in der
+  Bronzezeit: du mit einer Stein-Spitzhacke, die Dorfbewohner (Steinhauer)
+  nach der Forschung "Steinwerkzeug".
+- Nach der Forschung "Schmelzen" erscheint die Schmelze in der Gebäudeleiste.
+  Sie macht alle 10 Sekunden aus 1 Kupfererz + 1 Zinnerz + 1 Holz
+  2 Bronze. Erz nimmt sie aus dem Dorf-Vorrat und aus deinem Inventar.
+- Mit Bronze lässt sich "Bronzewerkzeug" erforschen (noch schneller abbauen,
+  und die Rezepte für Bronze-Werkzeug werden frei).
+- Platz für Dorfbewohner: anfangs 4, jede Hütte +5, Forschung
+  "Dorfgemeinschaft" +5.
+
+AUS ETAPPE 5
+------------
+- Gebäude entstehen jetzt als Baustelle. Die Kosten werden sofort bezahlt.
+- Das erste Lager baust du selbst: linke Maustaste auf der Baustelle halten
+  (etwa 10 Sekunden). Erst dann kommen die zwei Dorfbewohner.
+- Weitere Baustellen können die Dorfbewohner bauen (in der Karte auswählen,
+  Rechtsklick auf die Baustelle).
+
+AUS ETAPPE 4
+------------
+- Sammle 20 Holz (Baumstämme abbauen, geht mit der Hand) und baue mit
+  Taste B ein Lager.
+- Zum Lager kommen zwei Dorfbewohner.
+  Sie arbeiten von selbst und bringen alles zum Lager.
+- Oben links steht der Dorf-Vorrat. Baust du ein weiteres Lager, wird
+  zuerst aus dem Dorf-Vorrat bezahlt, der Rest aus deinem Inventar.
+
+BEENDEN
+-------
+Esc drücken, dann "Speichern und beenden". Oder das Fenster mit dem X oben
+rechts schließen - auch dabei wird gespeichert.

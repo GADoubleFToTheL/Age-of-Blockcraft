@@ -53,6 +53,7 @@ Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
 
 Alles Lizenz **Creative Commons Zero (CC0)** – frei verwendbar, auch verändert, Namensnennung freiwillig.
 Die Töne in `assets/sounds/` wurden geschnitten, teils gemischt (z. B. Explosion aus Kanone und Donner) und auf gleiche Lautstärke gebracht.
+Welche Datei aus welcher Aufnahme entstand, steht einzeln in `assets/sounds/quellen.txt`.
 
 - Schüsse: „The Free Firearm Sound Library“ (https://opengameart.org/content/the-free-firearm-sound-library)
 - Schläge, Steine, Holz, Metall, Explosionen: rubberduck – „100 CC0 SFX“ (https://opengameart.org/content/100-cc0-sfx),

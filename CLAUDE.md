@@ -1,6 +1,7 @@
 # CLAUDE.md – Projektregeln
 
 Das Spielkonzept steht in `GAME_DESIGN.md`. Lies es vor jeder größeren Aufgabe.
+Was als Nächstes gebaut wird, steht in `FAHRPLAN.md`, wie der Code aufgebaut ist, in `TECHNIK.md`.
 
 ## Über mich
 Ich bin kein Programmierer, sondern Elektriker. Erkläre Entscheidungen kurz und verständlich auf Deutsch.
@@ -49,7 +50,7 @@ Neue Blöcke in `blocks.json` **immer ans Ende** setzen: das Gelände merkt sich
 umsortierte oder gelöschte Blöcke machen alte Spielstände unbrauchbar (sie werden dann mit Meldung abgelehnt).
 
 Neue Inhalte (Block, Forschung, Zeitalter, Verzauberung) = **nur Daten ergänzen**.
-Wenn dafür Code geändert werden muss, sag mir vorher warum.
+Wenn dafür Code geändert werden muss, sag mir vorher warum (außer der Punkt steht freigegeben im Fahrplan, siehe unten).
 
 Effekte von Forschung und Verzauberung werden einheitlich als Werte-Änderungen beschrieben, z. B.
 `{"stat": "mining_speed", "op": "mul", "value": 1.25}` – so braucht nicht jede neue Forschung eigenen Code.
@@ -60,7 +61,8 @@ data/        Spielinhalte (JSON)
 scenes/      .tscn Szenen
 scripts/     GDScript, nach Bereich: world/, player/, units/, buildings/, research/, magic/, ui/, ai/
 assets/      Modelle, Texturen, Sounds
-tests/       Selbsttests
+tests/       Selbsttests (saves/: alte Spielstände, die immer ladbar bleiben müssen)
+tools/       Werkzeuge zum Prüfen, Ansehen, Messen und Bauen (gehören nicht zum Spiel)
 ```
 
 ## Arbeitsweise
@@ -70,6 +72,14 @@ tests/       Selbsttests
 - Neue Logik (z. B. Forschungsbaum, Verzauberung, Rohstoffe) bekommt einen kleinen Test in `tests/`.
 - Am Ende jeder Aufgabe: kurz sagen, was geändert wurde und wie ich es im Spiel ausprobiere.
 - Git-Commit-Nachricht auf Deutsch vorschlagen.
+- Vor „fertig“: `tools/pruefen.sh` muss GRÜN sein.
+
+### Selbstständig weiterbauen (`/weiterbauen`)
+- Ein Punkt in `FAHRPLAN.md` (nicht unter „Ideen“) ist von mir freigegeben. Dafür brauchst du kein OK, auch nicht für Code.
+- Arbeitszweig ist `claude/dreamy-mayer-0rnj8m`. Dorthin darfst du geprüfte Stände immer übertragen, nie mit Force-Push.
+- Sage ich im Chat, was mir am Spiel nicht gefällt, schreib es unter „Rückmeldungen“ in den Fahrplan.
+- Neue Ideen kommen nur unter „Ideen“ und warten auf mich.
+- Nie ohne mich: Geld ausgeben, Konten anlegen, etwas veröffentlichen, den Namen ändern, alte Spielstände unbrauchbar machen.
 
 ## Nicht verwenden
 Keine Namen, Grafiken, Sounds oder Texte aus Minecraft oder Age of Empires.
