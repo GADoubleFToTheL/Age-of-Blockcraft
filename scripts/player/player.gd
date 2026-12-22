@@ -13,7 +13,7 @@ const BODY_RADIUS: float = 0.35
 const BODY_HEIGHT: float = 1.8
 const STEP_LENGTH: float = 2.2  ## Blöcke je Schritt (für den Ton)
 const HELD_POSITION := Vector3(0.32, -0.28, -0.55)  ## Gegenstand in der Hand, unten rechts vor der Kamera
-const TOOL_OFFSET := Vector3(0.07, -0.05, -0.12)  ## Werkzeug und Schwert, dazu verschoben …
+const TOOL_OFFSET := Vector3(0.07, -0.19, -0.12)  ## Werkzeug und Schwert, dazu verschoben …
 const TOOL_TURN := Vector3(-25.0, 50.0, 0.0)  ## … und gedreht, damit man sie schräg von der Seite sieht (Grad)
 
 @export var speed: float = 5.0
@@ -273,8 +273,8 @@ func _physics_process(delta: float) -> void:
 	velocity.x = direction.x * move_speed
 	velocity.z = direction.z * move_speed
 	if _figure != null:
-		_figure.play(Figure.animation_for(direction != Vector3.ZERO,
-			Input.is_action_pressed("mine") and not _map_view.active and _window == null, false, _figure.is_armed()))
+		var busy: bool = Input.is_action_pressed("mine") and not _map_view.active and _window == null
+		_figure.play(Figure.animation_for(direction != Vector3.ZERO, busy, busy and _figure.is_armed(), _figure.is_armed()))
 	var before: Vector3 = global_position
 	move_and_slide()
 	_walked += Vector2(global_position.x - before.x, global_position.z - before.z).length()

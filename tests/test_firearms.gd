@@ -22,6 +22,9 @@ class CellWorld extends WorldAccess:
 	func is_loaded(_pos: Vector3i, _radius: int = 2) -> bool:
 		return true
 
+	func has_collision(_pos: Vector3i) -> bool:
+		return true
+
 	func remove(pos: Vector3i) -> void:
 		solid.erase(pos)
 
@@ -331,3 +334,46 @@ func test_rocket_on_the_roof_does_full_damage() -> void:
 	assert_float(mill.get_aim_aabb().end.y).is_greater(mill.get_aabb().end.y)
 	Explosion.blast(self, Vector3(1.5, mill.get_aim_aabb().end.y, 1.5), 80.0, ROCKET["explosion"], null, null, _own)
 	assert_float(mill.health).is_equal_approx(mill.max_health - 80.0, 0.01)
+
+
+## Im Spiel angeschlossen: der Schütze legt an und sein Schuss blitzt, der Schwertkämpfer hält sein Schwert.
+func test_soldiers_hold_and_fire_their_weapon() -> void:
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	var world: CellWorld = CellWorld.new(auto_free(VoxelTerrain.new()))
+	var shooter: Villager = _unit(_own, Vector3.ZERO)
+	var foe: Villager = _unit(_enemy, Vector3(0, 0, -5))
+	shooter.setup(units["pistoleer"], "", world, _own)
+	assert_bool(shooter._figure.is_armed()).is_true()
+	shooter._foe = foe
+	shooter._state = Villager.State.ATTACK
+	shooter._physics_process(0.1)
+	assert_int(shooter.find_children("*", "MuzzleFlash", true, false).size()).is_equal(1)
+	foe.setup(units["swordsman"], "", world, _enemy)
+	assert_object(foe._figure._weapon).is_not_null()
+	assert_bool(foe._figure.is_armed()).is_false()
+
+
+func test_player_holds_the_selected_item() -> void:
+	var player: Player = auto_free(load("res://scenes/player.tscn").instantiate())
+	add_child(player)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	player._items = GameData.load_json(GameData.ITEMS_PATH)
+	player._figure = Figure.create("character-k", 1.7, Color.WHITE)
+	player._body.add_child(player._figure)
+	player.inventory = Inventory.new(player._items, 3, 3)
+	player.inventory.add("pistol", 1)
+	player._update_held()
+	assert_object(player._held_weapon).is_not_null()
+	assert_bool(player._figure.is_armed()).is_true()  # auch von außen gesehen
+	player.flash(0.4)
+	assert_int(player.find_children("*", "MuzzleFlash", true, false).size()).is_equal(1)
+
+
+## Der eigene Schuss wird erst ein Stück vor der Waffe sichtbar.
+func test_own_shot_appears_in_front_of_the_gun() -> void:
+	var shot: Arrow = auto_free(Arrow.fire(self, Vector3.ZERO, Vector3.FORWARD, 1.0, {"range": 30, "projectile_speed": 20.0}, null, null, _own))
+	assert_bool(shot.visible).is_false()
+	shot._process(0.03)
+	assert_bool(shot.visible).is_false()
+	shot._process(0.03)
+	assert_bool(shot.visible).is_true()

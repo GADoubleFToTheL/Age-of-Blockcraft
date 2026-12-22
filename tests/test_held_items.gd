@@ -53,6 +53,24 @@ func test_figure_swaps_the_model_when_only_the_color_changes() -> void:
 	assert_that(_color_of(figure._weapon, Models.HEAD)).is_equal(Color.BLUE)
 
 
+## Beim Laufen schwingen die Arme; mit Schusswaffe bleibt der rechte oben, mit Werkzeug schwingt er mit.
+func test_gun_stays_up_while_walking() -> void:
+	var figure: Figure = auto_free(Figure.create("character-k", 1.8, Color.WHITE))
+	add_child(figure)
+	figure._animations.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	for gun: bool in [true, false]:
+		figure.hold("machine_gun" if gun else "axe", Color.TRANSPARENT, gun)
+		figure.play("walk")
+		var lowest: float = 0.0
+		for frame: int in 20:
+			figure._animations.advance(0.05)
+			lowest = minf(lowest, (-figure._weapon.global_basis.z).normalized().y)
+		if gun:
+			assert_float(lowest).is_greater(-0.1)
+		else:
+			assert_float(lowest).is_less(-0.8)
+
+
 func test_muzzle_is_the_front_end_of_the_barrel() -> void:
 	for gun: String in ["pistol", "machine_gun", "rocket_launcher"]:
 		var model: Node3D = auto_free(Models.weapon(gun))
@@ -74,6 +92,8 @@ func test_flash_shows_for_a_moment() -> void:
 	assert_int(gun.get_child_count()).is_equal(1)
 	var flash: MuzzleFlash = gun.get_child(0)
 	assert_that(flash.position).is_equal(Vector3.FORWARD)
+	for tongue: int in [1, 2]:
+		assert_vector((flash.get_child(tongue) as Node3D).basis.y).is_equal_approx(Vector3.FORWARD, Vector3.ONE * 0.001)  # nach vorn, nicht quer
 	assert_float(flash.global_basis.get_scale().x).is_equal_approx(1.0, 0.001)
 	flash._process(10.0)
 	assert_bool(flash.is_queued_for_deletion()).is_false()  # auch bei einem Ruckler mindestens ein Bild lang

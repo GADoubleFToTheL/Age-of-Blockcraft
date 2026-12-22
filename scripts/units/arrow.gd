@@ -7,6 +7,7 @@ extends Node3D
 ## Mit "explosion" platzt es am Ende (siehe Explosion).
 
 const MODEL_LENGTH: float = 0.6  ## so lang ist ein Geschoss mit eigenem Modell ("model")
+const HIDDEN: float = 1.0  ## so weit fliegt der eigene Schuss unsichtbar: sonst hinge er riesig neben der Waffe vor der Kamera
 
 var _target: Node3D
 var _aim: Vector3
@@ -17,6 +18,7 @@ var _shooter: Node3D
 var _explosion: Dictionary
 var _world: WorldAccess
 var _village: Village  ## Volk des Schützen: seine Gegner nehmen Schaden, er selbst und seine Leute nicht
+var _start: Vector3
 var _free: bool = false  ## freier Schuss der Figur: _aim ist nur das Ende der Reichweite
 
 
@@ -38,6 +40,8 @@ static func fire(root: Node, from: Vector3, aim: Vector3, damage: float, ranged:
 	var arrow: Arrow = _create(root, from, end, damage, ranged, shooter, world)
 	arrow._village = village
 	arrow._free = true
+	arrow._start = from
+	arrow.visible = false
 	if ranged.has("sound"):
 		Sounds.ui(String(ranged["sound"]))  # die eigene Waffe geht im Gefecht nie unter
 	return arrow
@@ -109,6 +113,7 @@ func _fly_free(step: float, last: bool) -> void:
 		_land(thing if thing in foes else null)
 		return
 	global_position += direction * reach
+	visible = visible or global_position.distance_to(_start) >= HIDDEN
 	if block != null or last:
 		_land(null)
 

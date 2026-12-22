@@ -132,7 +132,7 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	var tint: Color = Color.WHITE if village == null else village.tint
 	_figure = Figure.create(String(unit_data.get("model", "")), BODY_HEIGHT, tint)
 	if _figure != null:
-		_figure.hold(String(unit_data.get("weapon", "")), Color.WHITE, not _ranged.is_empty())
+		_figure.hold(String(unit_data.get("weapon", "")), Color.TRANSPARENT, not _ranged.is_empty())
 		($Body as MeshInstance3D).visible = false
 		add_child(_figure)
 		return

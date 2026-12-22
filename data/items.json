@@ -131,7 +131,7 @@
 	"iron_pickaxe": {
 		"name": "Eisen-Spitzhacke",
 		"stack_size": 1,
-		"color": "#a7adb4",
+		"color": "#c3c9d0",
 		"icon": "items/pick_silver",
 		"research_value": 0.0,
 		"equipment": {

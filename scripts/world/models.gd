@@ -8,13 +8,14 @@ const HEAD: String = "head"  ## so heißt im Modell das Material von Klinge oder
 
 ## Waffe, Werkzeug oder Geschoss aus assets/weapons/; null, wenn kein Name genannt ist oder die Datei fehlt.
 ## color färbt nur Klinge oder Kopf – so reicht ein Modell für Holz, Stein, Bronze und Eisen. Schusswaffen haben keinen.
+## Ohne color behält er die Farbe des Modells.
 ## Alle Modelle: Griff im Nullpunkt, Lauf oder Schneide nach -Z, Stiel und Oberseite nach +Y.
-static func weapon(model: String, color: Color = Color.WHITE) -> Node3D:
+static func weapon(model: String, color: Color = Color.TRANSPARENT) -> Node3D:
 	var path: String = WEAPON_DIR + model + ".glb"
 	if model.is_empty() or not ResourceLoader.exists(path):
 		return null
 	var result := (load(path) as PackedScene).instantiate() as Node3D
-	if color != Color.WHITE:
+	if color != Color.TRANSPARENT:
 		_change_materials(result, func(material: BaseMaterial3D) -> void:
 			if material.resource_name == HEAD:
 				material.albedo_color = color)
@@ -38,9 +39,12 @@ static func muzzle_of(root: Node3D) -> Vector3:
 ## Gegenstand in der Ich-Sicht: er wird gezeichnet, als wäre er näher, damit er nicht in der Wand verschwindet,
 ## wenn man direkt davor steht.
 static func show_in_front(root: Node3D) -> void:
-	_change_materials(root, func(material: BaseMaterial3D) -> void:
-		material.use_z_clip_scale = true
-		material.z_clip_scale = 0.1)
+	_change_materials(root, draw_in_front)
+
+
+static func draw_in_front(material: BaseMaterial3D) -> void:
+	material.use_z_clip_scale = true
+	material.z_clip_scale = 0.1
 
 
 ## Der Platz, den alle Teile unter "root" zusammen einnehmen, in den Maßen von "root".

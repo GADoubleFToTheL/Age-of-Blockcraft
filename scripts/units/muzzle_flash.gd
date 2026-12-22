@@ -8,6 +8,8 @@ const COLOR := Color(1.0, 0.72, 0.35)
 const FRONT: Texture2D = preload("res://assets/effects/flash_front.png")  ## Stern, von vorn und hinten gesehen
 const SIDE: Texture2D = preload("res://assets/effects/flash_side.png")  ## Feuerzunge, von der Seite gesehen
 
+static var _materials: Dictionary = {}  ## einmal angelegt und behalten: sonst baut Godot den Shader bei jedem Schuss neu
+
 var _left: float = SECONDS
 var _drawn: bool = false
 
@@ -19,25 +21,24 @@ static func fire(weapon: Node3D, at: Vector3, size: float, in_front: bool = fals
 	var flash := MuzzleFlash.new()
 	size *= randf_range(0.8, 1.2)  # Dauerfeuer flackert
 	var turn: float = randf() * TAU
-	flash._add_quad(FRONT, Vector2.ONE * size, Transform3D(Basis(Vector3.BACK, turn), Vector3.ZERO))
+	flash._add_quad(_material(FRONT, in_front), Vector2.ONE * size, Transform3D(Basis(Vector3.BACK, turn), Vector3.ZERO))
 	for side: float in [0.0, PI / 2.0]:  # zwei gekreuzte Zungen nach vorn (-Z): von jeder Seite ist eine zu sehen
-		var along := Basis(Vector3.BACK, turn + side) * Basis(Vector3.UP, PI / 2.0)
-		flash._add_quad(SIDE, Vector2.ONE * size * 1.4, Transform3D(along, Vector3.FORWARD * size * 0.6))
+		var along := Basis(Vector3.BACK, turn + side) * Basis(Vector3.RIGHT, -PI / 2.0)  # im Bild zeigt die Zunge nach oben
+		flash._add_quad(_material(SIDE, in_front), Vector2.ONE * size * 1.4, Transform3D(along, Vector3.FORWARD * size * 0.6))
 	var light := OmniLight3D.new()
 	light.light_color = COLOR
 	light.light_energy = 0.8
 	light.omni_range = size * 8.0
 	flash.add_child(light)
-	if in_front:
-		Models.show_in_front(flash)
 	weapon.add_child(flash)
 	flash.position = at
 	flash.scale = Vector3.ONE / weapon.global_basis.get_scale()  # die Größe gilt in Blöcken, egal wie groß die Waffe ist
 
 
-func _add_quad(texture: Texture2D, size: Vector2, place: Transform3D) -> void:
-	var mesh := QuadMesh.new()
-	mesh.size = size
+static func _material(texture: Texture2D, in_front: bool) -> StandardMaterial3D:
+	var key: Array = [texture, in_front]
+	if _materials.has(key):
+		return _materials[key]
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -45,6 +46,15 @@ func _add_quad(texture: Texture2D, size: Vector2, place: Transform3D) -> void:
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.albedo_texture = texture
 	material.albedo_color = COLOR
+	if in_front:
+		Models.draw_in_front(material)
+	_materials[key] = material
+	return material
+
+
+func _add_quad(material: StandardMaterial3D, size: Vector2, place: Transform3D) -> void:
+	var mesh := QuadMesh.new()
+	mesh.size = size
 	mesh.material = material
 	var quad := MeshInstance3D.new()
 	quad.mesh = mesh

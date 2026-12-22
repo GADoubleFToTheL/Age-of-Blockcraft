@@ -6,6 +6,7 @@ extends Node3D
 const MODEL_DIR: String = "res://assets/units/"
 
 const HAND := Vector3(-0.2, -1.2, 0.0)  ## Hand am rechten Arm des Modells (dessen Maße), Arm hängt nach -Y
+const FIST := Vector3(-0.2, -0.9, 0.0)  ## Werkzeug und Schwert sind dünn: ihr Stiel steckt in der Faust
 const WEAPON_SCALE: float = 2.2  ## die Waffenmodelle sind klein gebaut
 
 var _animations: AnimationPlayer
@@ -27,6 +28,8 @@ static func create(model: String, height: float, tint: Color) -> Figure:
 	var figure := Figure.new()
 	figure.add_child(scene)
 	figure._animations = scene.get_node_or_null("AnimationPlayer") as AnimationPlayer
+	if figure._animations != null:
+		figure._animations.mixer_applied.connect(figure._keep_aim)
 	Models.tint(scene, tint)
 	return figure
 
@@ -44,7 +47,7 @@ static func animation_for(moving: bool, working: bool, attacking: bool, armed: b
 
 ## Waffe oder Werkzeug in die rechte Hand geben (Modell aus assets/weapons/, color für Klinge oder Kopf); "" = Hand leer.
 ## gun: Schusswaffe – sie bleibt im Anschlag, alles andere wird geschwungen.
-func hold(model: String, color: Color = Color.WHITE, gun: bool = false) -> void:
+func hold(model: String, color: Color = Color.TRANSPARENT, gun: bool = false) -> void:
 	var key: String = model + color.to_html()
 	if key == _weapon_key:
 		return
@@ -60,7 +63,13 @@ func hold(model: String, color: Color = Color.WHITE, gun: bool = false) -> void:
 	if _aims:
 		_muzzle = Models.muzzle_of(_weapon)
 	# Der Lauf (-Z) zeigt in Richtung des Arms (-Y), die Oberseite nach vorn – bei gehobenem Arm also nach oben.
-	_weapon.transform = Transform3D(Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP) * WEAPON_SCALE, HAND)
+	_weapon.transform = Transform3D(Basis(Vector3.LEFT, Vector3.BACK, Vector3.UP) * WEAPON_SCALE, HAND if _aims else FIST)
+
+
+## Beim Laufen schwingt der Arm mit – mit Schusswaffe bleibt er oben, sonst ginge das Mündungsfeuer in den Boden.
+func _keep_aim() -> void:
+	if _aims and _animations.assigned_animation == "walk":
+		(_weapon.get_parent() as Node3D).rotation = Vector3(-PI / 2.0, 0.0, 0.0)
 
 
 func is_armed() -> bool:
