@@ -196,9 +196,10 @@ func add_work(seconds: float) -> void:
 		return
 	progress = progress_after(progress, seconds, build_time())
 	_show_progress()
-	Sounds.at("building_done" if is_finished() else "build", global_position, self)
 	if is_finished():
 		finished.emit()
+	else:
+		Sounds.at("build", global_position, self)
 
 
 ## Nächstes Gebäude, das der Strahl innerhalb von max_distance trifft, sonst null.

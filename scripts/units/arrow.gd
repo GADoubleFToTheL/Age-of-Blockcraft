@@ -25,6 +25,7 @@ static func shoot(root: Node, from: Vector3, target: Node3D, damage: float, rang
 		world: WorldAccess = null) -> Arrow:
 	var arrow: Arrow = _create(root, from, Combat.box_of(target).get_center(), damage, ranged, shooter, world)
 	arrow._target = target
+	Sounds.at(String(ranged.get("sound", "")), from)
 	if shooter != null:
 		arrow._village = shooter.get("village") as Village
 	return arrow
@@ -37,6 +38,8 @@ static func fire(root: Node, from: Vector3, aim: Vector3, damage: float, ranged:
 	var arrow: Arrow = _create(root, from, end, damage, ranged, shooter, world)
 	arrow._village = village
 	arrow._free = true
+	if ranged.has("sound"):
+		Sounds.ui(String(ranged["sound"]))  # die eigene Waffe geht im Gefecht nie unter
 	return arrow
 
 
@@ -53,7 +56,6 @@ static func _create(root: Node, from: Vector3, aim: Vector3, damage: float, rang
 	arrow.add_child(_shape(ranged))
 	root.add_child(arrow)
 	arrow.global_position = from
-	Sounds.at(String(ranged.get("sound", "")), from)
 	if not from.is_equal_approx(aim):
 		arrow.look_at(aim, Vector3.UP if absf((aim - from).normalized().y) < 0.99 else Vector3.RIGHT)
 	return arrow

@@ -59,6 +59,9 @@ func test_world_comes_back_as_it_was() -> void:
 	world._play_time = 321.0
 	assert_bool(await world.save_game()).is_true()
 	var before_state: Dictionary = _snapshot(world)
+	Sounds._get_node()._streams.erase("break_stone")
+	world._world_access.removed.emit(Vector3i(world._player.global_position), "stone")
+	assert_bool(Sounds._get_node()._streams.has("break_stone")).is_true()  # ein abgebauter Block ist zu hören
 	world.free()
 
 	GameSession.load_save = true

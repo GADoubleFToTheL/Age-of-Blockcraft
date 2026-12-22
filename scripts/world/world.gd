@@ -183,7 +183,7 @@ func _process(delta: float) -> void:
 				_spawn_unit(building as Building, trained, "")
 				village.research.notice("unit", trained)
 				if village == _village:
-					Sounds.at("unit_ready", building.global_position)
+					Sounds.ui("unit_ready")  # Meldung ohne Ort: auch in der Karte und aus der Ferne zu hören
 
 
 ## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".
@@ -196,6 +196,8 @@ func _on_building_placed(building: Building) -> void:
 
 func _on_building_finished(building: Building) -> void:
 	var village: Village = building.village
+	if village == _village:
+		Sounds.ui("building_done")
 	village.research.notice("building", building.building_id)
 	if village.main_building == null and building.is_dropoff():
 		_set_main(village, building)

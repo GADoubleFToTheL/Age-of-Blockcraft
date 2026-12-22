@@ -206,6 +206,7 @@ func _place() -> void:
 	if building == null:
 		return
 	set_active(false)
+	Sounds.ui("build")
 	building_placed.emit(building)
 	if not building.is_finished():
 		var text: String = "Baustelle gesetzt – linke Maustaste darauf halten zum Bauen"

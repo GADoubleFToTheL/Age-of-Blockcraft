@@ -50,7 +50,7 @@ func _add_button(box: VBoxContainer, text: String, action: String) -> Button:
 	return button
 
 
-## Lautstärke-Regler; gemerkt wird sie beim Schließen des Menüs.
+## Lautstärke-Regler; gemerkt wird sie sofort, damit sie auch bleibt, wenn das Fenster bei offenem Menü geschlossen wird.
 func _add_slider(box: VBoxContainer, text: String, kind: String) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -67,7 +67,9 @@ func _add_slider(box: VBoxContainer, text: String, kind: String) -> void:
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.focus_mode = Control.FOCUS_NONE
-	slider.value_changed.connect(func(value: float) -> void: Sounds.set_volume(kind, value))
+	slider.value_changed.connect(func(value: float) -> void:
+		Sounds.set_volume(kind, value)
+		Sounds.save_volumes())
 	row.add_child(slider)
 
 
@@ -78,7 +80,6 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
-	Sounds.save_volumes()
 	get_tree().paused = false
 
 

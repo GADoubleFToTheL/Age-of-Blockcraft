@@ -3,7 +3,8 @@ extends Node
 ## Spielt alle Töne und die Musik. Welcher Ton aus welchen Dateien besteht und wie laut er ist, steht in data/sounds.json:
 ## "files" (aus assets/sounds/; bei mehreren wird jedes Mal eine zufällige genommen), "volume" (Dezibel, 0 = wie aufgenommen),
 ## "pitch" (zufällige Tonhöhe, 1 = immer gleich), "range" (so viele Blöcke weit zu hören), "gap" (Sekunden Mindestabstand
-## zum selben Ton), "stops_music" (Musik schweigt so lange).
+## zum selben Ton), "voices" (nur spielen, solange weniger Töne laufen – so übertönt viel Hämmern nichts Wichtiges),
+## "stops_music" (Musik schweigt danach eine Pause lang).
 ## Der Rest des Spiels nennt nur den Namen: Sounds.at(name, ort) in der Welt, Sounds.ui(name) ohne Ort.
 ## Kein Autoload: der Knoten entsteht beim ersten Aufruf und bleibt beim Wechsel zwischen Startbildschirm und Welt.
 
@@ -34,13 +35,13 @@ static func at(id: String, position: Vector3, source: Object = null) -> void:
 
 ## Ton ohne Ort: Knöpfe, Meldungen und was die Figur selbst macht.
 static func ui(id: String) -> void:
-	_get_node()._play(id, null, null)
+	_get_node()._play(id, null, _get_node())  # eigene Quelle: Einheiten verdrängen den eigenen Schlag oder Schuss nicht
 
 
 static func start_music() -> void:
 	var node: Sounds = _get_node()
 	if not node._music.playing and node._pause.is_stopped():
-		node._pause.start.call_deferred(1.0)
+		node._next_track.call_deferred()
 
 
 ## Name des Tons für einen Block: kind = "hit", "break" oder "step"; das Material nennt blocks.json als "sound".
@@ -120,7 +121,7 @@ func _add_click(node: Node) -> void:
 
 
 func _click() -> void:
-	_play("click", null, null)
+	_play("click", null, self)
 
 
 func _next_track() -> void:
@@ -143,7 +144,7 @@ func _play(id: String, place: Variant, source: Object) -> void:
 	var reach: float = float(data.get("range", 40.0))
 	if place != null:
 		var camera: Camera3D = get_viewport().get_camera_3d()
-		if camera == null or camera.global_position.distance_to(place) > reach or get_child_count() >= _voices:
+		if camera == null or camera.global_position.distance_to(place) > reach or get_child_count() >= mini(_voices, int(data.get("voices", _voices))):
 			return
 	if not _is_due(id, source, float(data.get("gap", 0.05)), Time.get_ticks_msec()):
 		return

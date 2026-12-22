@@ -21,7 +21,7 @@ func before_test() -> void:
 func after_test() -> void:
 	Sounds.options_path = _real_options
 	DirAccess.remove_absolute(TEST_OPTIONS)
-	Sounds.load_volumes({"effects": 0.8, "music": 0.4})
+	Sounds.load_volumes(GameData.load_json(GameData.SETTINGS_PATH)["sound"])
 
 
 func _players() -> Array:
@@ -51,6 +51,7 @@ func test_every_named_sound_exists() -> void:
 	assert_int(names.size()).is_greater(15)  # sonst sucht der Test ins Leere
 	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
 	for block_id: String in blocks:
+		assert_bool(blocks[block_id].has("sound")).override_failure_message("Block '%s' hat keinen Ton" % block_id).is_true()
 		for kind: String in ["hit", "break", "step"]:
 			names.append(Sounds.of_block(kind, blocks[block_id]))
 	for building: Dictionary in GameData.load_json(GameData.BUILDINGS_PATH).values():
@@ -83,10 +84,17 @@ func test_only_near_sounds_play() -> void:
 	var player: AudioStreamPlayer3D = _players()[0]
 	assert_that(player.global_position).is_equal(Vector3(3, 0, 0))
 	assert_float(player.max_distance).is_equal(float(_data["hit_stone"]["range"]))
+	assert_bool(player.playing).is_true()
+	assert_str(player.bus).is_equal("Effects")
+	assert_float(player.volume_db).is_equal_approx(float(_data["hit_stone"]["volume"]), 0.001)
+	assert_float(player.max_db).is_equal_approx(float(_data["hit_stone"]["volume"]), 0.001)
+	assert_int(player.process_mode).is_equal(Node.PROCESS_MODE_PAUSABLE)
 	Sounds.at("hit_stone", Vector3(3, 0, 0))
 	assert_array(_players()).has_size(1)  # zu früh nach dem letzten
 	Sounds.at("", Vector3.ZERO)
 	assert_array(_players()).has_size(1)
+	player.finished.emit()
+	assert_bool(player.is_queued_for_deletion()).is_true()  # sonst wäre die Welt nach 32 Tönen stumm
 
 
 func test_never_more_than_the_allowed_number() -> void:
@@ -97,6 +105,40 @@ func test_never_more_than_the_allowed_number() -> void:
 		_node._last.clear()
 		Sounds.at("hurt", Vector3.ZERO)
 	assert_int(_node.get_child_count()).is_equal(_node._voices)
+
+
+## Viel Hämmern belegt nicht alle Plätze: für Wichtiges bleibt etwas frei.
+func test_work_leaves_room_for_other_sounds() -> void:
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.make_current()
+	for i: int in _node._voices * 2:
+		_node._last.clear()
+		Sounds.at("hit_wood", Vector3.ZERO)
+	var busy: int = _players().size()
+	assert_int(_node.get_child_count()).is_equal(int(_data["hit_wood"]["voices"]))
+	Sounds.at("explosion", Vector3.ZERO)
+	assert_array(_players()).has_size(busy + 1)
+
+
+## Schuss einer Einheit und eigener Schuss kurz nacheinander: beide sind zu hören, dazu die Explosion.
+func test_shots_and_explosions_are_heard() -> void:
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.make_current()
+	var root: Node3D = auto_free(Node3D.new())
+	add_child(root)
+	var target: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	root.add_child(target)
+	Arrow.shoot(root, Vector3.ONE, target, 1.0, {"sound": "bow"}, null)
+	Arrow.fire(root, Vector3.ZERO, Vector3.FORWARD, 1.0, {"sound": "bow"}, null, null, null)
+	Explosion.blast(root, Vector3.ZERO, 1.0, {}, null, null, null)
+	var heard: Array = _players().map(func(p: Node) -> AudioStream: return p.get("stream"))
+	assert_array(heard).has_size(3)
+	assert_that(heard[0]).is_same(_node._streams["bow"])
+	assert_that(heard[1]).is_same(_node._streams["bow"])
+	assert_bool(_players()[1] is AudioStreamPlayer).is_true()
+	assert_that(heard[2]).is_same(_node._streams["explosion"])
 
 
 func test_gap_counts_for_each_source() -> void:
@@ -142,12 +184,31 @@ func test_every_track_comes_before_one_repeats() -> void:
 	_node._pause.stop()
 
 
+func test_music_goes_on_after_the_pause() -> void:
+	_node._music.stop()
+	_node._pause.stop()
+	Sounds.start_music()
+	await get_tree().process_frame
+	assert_bool(_node._music.playing).is_true()
+	assert_str(_node._music.bus).is_equal("Music")
+	Sounds.ui("won")  # auch im allerersten Stück: die volle Pause, sonst liefe Musik über die Siegesmelodie
+	assert_float(_node._pause.time_left).is_greater(30.0)
+	_node._pause.stop()
+	_node._pause.timeout.emit()
+	assert_bool(_node._music.playing).is_true()
+	_node._music.stop()
+	_node._music.finished.emit()
+	assert_bool(_node._pause.is_stopped()).is_false()
+	_node._pause.stop()
+
+
 func test_pause_menu_sliders_change_the_volume() -> void:
 	Sounds.options_path = TEST_OPTIONS
 	var menu: PauseMenu = auto_free(PauseMenu.new())
 	add_child(menu)
-	var slider: HSlider = menu.find_child("music", true, false)
-	slider.value = 0.25
-	assert_float(Sounds.volume("music")).is_equal_approx(0.25, 0.01)
-	menu.close()
+	for kind: String in ["effects", "music"]:
+		var slider: HSlider = menu.find_child(kind, true, false)
+		assert_float(slider.value).is_equal_approx(Sounds.volume(kind), 0.03)
+		slider.value = 0.25
+		assert_float(Sounds.volume(kind)).is_equal_approx(0.25, 0.01)
 	assert_bool(FileAccess.file_exists(TEST_OPTIONS)).is_true()

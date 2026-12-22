@@ -274,18 +274,20 @@ func _physics_process(delta: float) -> void:
 			Input.is_action_pressed("mine") and not _map_view.active and _window == null, false, _figure.is_armed()))
 	var before: Vector3 = global_position
 	move_and_slide()
-	if is_on_floor():
-		_walked += Vector2(global_position.x - before.x, global_position.z - before.z).length()
-	if _walked >= STEP_LENGTH:
+	_walked += Vector2(global_position.x - before.x, global_position.z - before.z).length()
+	if _walked >= STEP_LENGTH and is_on_floor():
 		_walked = 0.0
 		_step_sound()
 
 
-## Schritt auf dem Block unter den Füßen; auf einem Gebäude liegt dort keiner, das klingt nach Holz.
+## Schritt auf dem Block unter den Füßen (an einer Kante der daneben, auf dem die Figur noch steht); auf einem Gebäude liegt dort keiner, das klingt nach Holz.
 func _step_sound() -> void:
 	var world: WorldAccess = _interaction.world
-	var block: Dictionary = {} if world == null else world.blocks.get(world.block_at(Vector3i((global_position + Vector3.DOWN * 0.1).floor())), {})
-	var id: String = Sounds.of_block("step", block)
+	var id: String = ""
+	for x: float in [0.0, -0.3, 0.3]:
+		for z: float in [0.0, -0.3, 0.3]:
+			if world != null and id.is_empty():
+				id = Sounds.of_block("step", world.blocks.get(world.block_at(Vector3i((global_position + Vector3(x, -0.1, z)).floor())), {}))
 	Sounds.ui("step_wood" if id.is_empty() else id)
 
 

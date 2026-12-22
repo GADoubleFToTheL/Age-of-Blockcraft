@@ -203,6 +203,7 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - Alle Töne stehen in `data/sounds.json` (Dateien, Lautstärke, Hörweite). Blöcke nennen ihr Material (`"sound": "stone"`),
   Schusswaffen und Gebäude mit Rezept ihren Ton. Ein neuer Block oder eine neue Waffe braucht dafür keinen Code.
 - In der Welt kommen Töne aus ihrer Richtung und werden mit der Entfernung leiser; außer Hörweite wird nichts abgespielt.
+- Der eigene Schuss, „Gebäude fertig“ und „Einheit fertig“ haben keinen Ort: man hört sie immer, auch in der Karte.
 - Schritte hört man nur von der eigenen Figur.
 - Musik: drei ruhige Stücke in zufälliger Reihenfolge, dazwischen Pausen. Bei Sieg und Niederlage erklingt eine eigene Melodie.
 - Zwei Regler im Esc-Menü (Geräusche, Musik). Die Einstellung bleibt gemerkt (`user://options.cfg`), Vorgaben in `data/settings.json`.
