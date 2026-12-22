@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## Fähigkeiten der Figur (Tasten Q, C, T): Energie, Wartezeit, Umkreis, Wirkungen auf Zeit und die Felder in der Anzeige.
 
+const CellWorld = preload("res://tests/test_firearms.gd").CellWorld
 const TARGET: Dictionary = {"health": 100.0, "damage": 5.0, "speed": 4.0, "attack_cooldown": 1.0, "carry_capacity": 10}
 
 var _own: Village
@@ -39,6 +40,11 @@ func _player(class_id: String, all: bool = true) -> Player:
 	player.health = 100.0
 	player._update_held()
 	player.abilities.setup(player)
+	var act: BlockInteraction = player._interaction
+	act.world = CellWorld.new(auto_free(VoxelTerrain.new()), GameData.load_json(GameData.BLOCKS_PATH))
+	act._village = _own
+	act._items = items
+	act._inventory = player.inventory
 	return player
 
 
@@ -187,6 +193,101 @@ func test_whirl_hits_everyone_around() -> void:
 	player.abilities.use(2)  # drei fallen auf einmal: die Liste des Dorfes wird dabei kürzer
 	assert_array(_enemy.units).contains_exactly([foes[3]])
 	assert_float(player.abilities.energy).is_equal(0.0)  # Energie gibt es nur für Schläge mit der Hand oder Waffe
+
+
+## Das eine Geschoss, das gerade fliegt.
+func _shot() -> Arrow:
+	return get_children().filter(func(n: Node) -> bool: return n is Arrow and not n.is_queued_for_deletion())[0]
+
+
+## Die Figur blickt nach -Z, das Auge ist 1,6 Blöcke über dem Boden.
+func test_fireball_bursts_on_the_first_enemy() -> void:
+	var player: Player = _player("mage", false)
+	var foes: Array[Villager] = []
+	for at: Vector3 in [Vector3(0, 0, -6), Vector3(1.6, 0, -6), Vector3(5, 0, -6), Vector3(0, 0, -12)]:
+		foes.append(_unit(_enemy, at))
+	var friend: Villager = _unit(_own, Vector3(-1.5, 0, -6))
+	player.inventory.add("iron_sword", 1)  # die Waffe in der Hand macht die Kugel nicht stärker
+	assert_str(player.abilities.use(1)).is_empty()
+	assert_float(player.abilities.energy).is_equal(80.0)
+	_shot()._process(1.0)
+	assert_float(foes[0].health).is_equal_approx(92.0, 0.01)
+	assert_float(foes[1].health).is_between(92.1, 96.0)  # am Rand noch die Hälfte
+	assert_float(foes[2].health).is_equal(100.0)
+	assert_float(foes[3].health).is_equal(100.0)
+	assert_float(friend.health).is_equal(100.0)
+	assert_float(player.health).is_equal(100.0)
+
+
+## Aus einem Krater kommt in den Rucksack, was die Figur auch von Hand bekäme. Alles andere bleibt stehen.
+func test_blast_only_takes_what_the_hand_could_get() -> void:
+	var player: Player = _player("builder", false)
+	player.hero.researched["blast_charge"] = true
+	_own.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), {})
+	var solid: Dictionary = player._interaction.world.solid
+	assert_str(player.abilities.use(2)).is_equal("Kein Block in Reichweite")
+	assert_float(player.abilities.energy).is_equal(100.0)
+	_building(_own, Vector3i(-1, 0, -5))
+	assert_str(player.abilities.use(2)).is_equal("Kein Block in Reichweite")  # das eigene Gebäude bleibt heil
+	_own.buildings.clear()
+	var foe: Villager = _unit(_enemy, Vector3(0, 0, -3.5))
+	var cells: Dictionary = {Vector3i(0, -1, -4): "stone", Vector3i(1, -1, -4): "dirt", Vector3i(0, -2, -4): "copper_ore",
+		Vector3i(-1, 0, -4): "leaves", Vector3i(0, -4, -4): "dirt"}
+	solid.merge(cells)
+	assert_str(player.abilities.use(2)).is_empty()
+	assert_float(foe.health).is_equal(85.0)
+	assert_int(player.inventory.count("dirt")).is_equal(1)
+	assert_int(player.inventory.count("stone")).is_equal(0)  # ohne Spitzhacke gibt Stein nichts her
+	assert_array(solid.keys()).contains_exactly_in_any_order([Vector3i(0, -1, -4), Vector3i(0, -2, -4), Vector3i(0, -4, -4)])
+	assert_float(player.hero.xp).is_equal(0.0)
+	assert_float(player.abilities.energy).is_equal(60.0)
+	player.inventory.add("bronze_pickaxe", 1)
+	player.inventory.select(5)  # irgendwo im Rucksack genügt
+	player.abilities.refill()
+	player.abilities.use(2)
+	assert_int(player.inventory.count("stone")).is_equal(1)
+	assert_bool(solid.has(Vector3i(0, -2, -4))).is_true()  # Kupfer erst ab der Bronzezeit
+	_own.research.age = 2
+	player.inventory.add("dirt", player.inventory.free_space_for("dirt"))
+	player.abilities.refill()
+	player.abilities.use(2)
+	assert_bool(solid.has(Vector3i(0, -2, -4))).is_true()  # Rucksack voll
+	player.inventory.remove_from_slot(7, 99)
+	player.abilities.refill()
+	player.abilities.use(2)
+	assert_bool(solid.has(Vector3i(0, -2, -4))).is_false()
+	assert_int(player.inventory.count("copper_ore")).is_equal(1)
+
+
+## Warum ein Block nicht in den Rucksack kommt, steht im selben Wortlaut da wie beim Abbauen von Hand.
+func test_harvest_problem_names_the_reason() -> void:
+	var player: Player = _player("builder")
+	_own.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), {})
+	var act: BlockInteraction = player._interaction
+	(act.world as CellWorld).solid = {Vector3i.ZERO: "stone", Vector3i.UP: "copper_ore", Vector3i.DOWN: "dirt"}
+	assert_str(act.harvest_problem(Vector3i.ZERO)).contains("gibt nur mit")
+	assert_str(act.harvest_problem(Vector3i.UP)).contains("Ab Bronzezeit")
+	assert_str(act.harvest_problem(Vector3i.DOWN)).is_empty()
+	player.inventory.add("wood", 9999)
+	assert_str(act.harvest_problem(Vector3i.DOWN)).is_equal("Inventar voll")
+
+
+## Gesteinsglut: Die Feuerkugel holt Blöcke heraus, ohne die Verbesserung bleibt die Welt heil.
+func test_molten_rock_breaks_blocks() -> void:
+	var player: Player = _player("mage", false)
+	var solid: Dictionary = player._interaction.world.solid
+	_unit(_enemy, Vector3(0, 0, -6))
+	for x: int in range(-3, 4):
+		solid[Vector3i(x, 1, -7)] = "dirt"
+	player.abilities.use(1)
+	_shot()._process(1.0)
+	assert_int(solid.size()).is_equal(7)
+	player.hero.researched["molten_rock"] = true
+	player.abilities.refill()
+	player.abilities.use(1)
+	_shot()._process(1.0)
+	assert_int(solid.size()).is_less(7)
+	assert_int(player.inventory.count("dirt")).is_equal(7 - solid.size())
 
 
 func test_upgrades_change_abilities() -> void:

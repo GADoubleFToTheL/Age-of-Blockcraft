@@ -6,6 +6,10 @@ extends RefCounted
 ## Arten ("kind"):
 ## "circle" – alle im Umkreis "radius" der Figur (0 = nur sie selbst): "heal" (Leben) und "own" (Werte für "seconds" Sekunden)
 ##   für sie und ihre Leute, "repair" für eigene Gebäude, "damage" und "foes" (Werte für "seconds" Sekunden) für Gegner.
+## "shot" – Geschoss durchs Fadenkreuz mit "damage", "range" und "projectile_speed" (siehe Arrow), "count" Stück nebeneinander,
+##   je "fan_degrees" auseinander. Mit "radius" platzt es (siehe Explosion).
+## "blast" – der Block oder Gegner im Fadenkreuz explodiert.
+## Blöcke aus einem Krater ("crater") landen im Rucksack, wenn die Figur sie auch von Hand bekäme; die anderen bleiben stehen.
 ## Energie und Wartezeiten stehen nicht im Spielstand: nach dem Laden ist alles bereit.
 
 const GLOW_SECONDS: float = 0.8  ## so lange leuchtet auf, wen eine Fähigkeit trifft
@@ -13,11 +17,13 @@ const GLOW_SECONDS: float = 0.8  ## so lange leuchtet auf, wen eine Fähigkeit t
 var energy: float = 0.0
 var max_energy: float = 0.0
 var _player: Player
+var _aim: BlockInteraction  ## Fadenkreuz und Rucksack der Figur
 var _waits: Dictionary = {}  ## Feld im Klassenbaum -> [Sekunden, bis die Fähigkeit wieder bereit ist, ganze Wartezeit]
 
 
 func setup(player: Player) -> void:
 	_player = player
+	_aim = player.get_node("BlockInteraction")
 	refill()
 
 
@@ -77,6 +83,11 @@ func _start(id: String, ability: Dictionary) -> String:
 		"circle":
 			_circle(id, ability)
 			return ""
+		"shot":
+			_shot(ability)
+			return ""
+		"blast":
+			return _blast(ability)
 	return "Diese Fähigkeit gibt es noch nicht"
 
 
@@ -101,6 +112,35 @@ func _circle(id: String, ability: Dictionary) -> void:
 			(foe as Villager).buffs.add(id, ability.get("foes", []), seconds)
 			(foe as Villager).glow(color, maxf(GLOW_SECONDS, seconds if ability.has("foes") else 0.0))
 	AbilityRing.spread(_player.get_parent(), _player.global_position, maxf(radius, 1.5), color)
+
+
+func _shot(ability: Dictionary) -> void:
+	var shot: Dictionary = ability.duplicate()
+	shot.erase("sound")  # der kommt einmal beim Auslösen, nicht je Geschoss
+	if ability.has("radius"):
+		shot["explosion"] = _explosion(ability)
+	var count: int = roundi(float(ability.get("count", 1.0)))
+	for i: int in count:
+		_aim.launch(shot, ability["damage"], (i - (count - 1) / 2.0) * float(ability.get("fan_degrees", 0.0)))
+
+
+func _blast(ability: Dictionary) -> String:
+	var hit: VoxelRaycastResult = _aim.pointed_voxel()
+	var thing: Node3D = _aim.pointed_thing(hit)
+	if (hit == null and thing == null) or (thing is Building and (thing as Building).village == _player.village):
+		return "Kein Block in Reichweite"
+	var problem: String = _aim.harvest_problem(hit.position) if thing == null else ""
+	if problem.is_empty():
+		var at: Vector3 = Vector3(hit.position) + Vector3.ONE * 0.5 if thing == null else thing.global_position
+		Explosion.blast(_player.get_parent(), at, ability["damage"], _explosion(ability), _player, _aim.world, _player.village)
+	return problem
+
+
+func _explosion(ability: Dictionary) -> Dictionary:
+	var explosion: Dictionary = ability.duplicate()
+	explosion["sound"] = ability.get("hit_sound", "explosion")
+	explosion["take"] = _aim.harvest
+	return explosion
 
 
 ## Wer von diesen steht im Umkreis der Figur? Immer eine neue Liste: wer besiegt wird, verschwindet aus der des Dorfes.

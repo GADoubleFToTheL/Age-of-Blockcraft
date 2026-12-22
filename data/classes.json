@@ -25,7 +25,8 @@
 					"ability": {
 						"icon": "fireball", "color": "#ff8a2b", "sound": "fire",
 						"slot": 1, "kind": "shot", "energy": 20, "cooldown": 1.5,
-						"damage": 8, "radius": 1.5, "edge_damage": 0.5, "crater": 0, "range": 20, "projectile_speed": 24
+						"damage": 8, "radius": 1.5, "edge_damage": 0.5, "crater": 0, "range": 20, "projectile_speed": 24,
+						"ball": 0.25, "hit_sound": "fire_hit"
 					}
 				},
 				"frost_ring": {
@@ -65,7 +66,8 @@
 					"ability": {
 						"icon": "fire_chunk", "color": "#ff5a2b", "sound": "fire_big",
 						"slot": 3, "kind": "shot", "energy": 60, "cooldown": 30,
-						"damage": 40, "radius": 4, "edge_damage": 0.4, "crater": 0, "range": 30, "projectile_speed": 14
+						"damage": 40, "radius": 4, "edge_damage": 0.4, "crater": 0, "range": 30, "projectile_speed": 14,
+						"ball": 0.7
 					}
 				},
 				"wildfire": {
@@ -434,7 +436,7 @@
 					"requires": ["blast_charge"],
 					"description": "Die Sprengladung reißt ein größeres Loch und kostet 15 Energie weniger.",
 					"effects": [
-						{ "stat": "blast_charge.crater", "op": "add", "value": 0.8 },
+						{ "stat": "blast_charge.crater", "op": "add", "value": 0.2 },
 						{ "stat": "blast_charge.energy", "op": "add", "value": -15 }
 					]
 				},

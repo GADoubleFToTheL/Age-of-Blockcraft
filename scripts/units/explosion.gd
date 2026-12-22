@@ -1,7 +1,8 @@
 class_name Explosion
 extends Node3D
-## Explosion einer Rakete ("explosion" in items.json/units.json): "radius" (Blöcke, so weit reicht der Schaden),
-## "edge_damage" (Anteil des Schadens am Rand, in der Mitte 1), "crater" (Radius des Kraters; 0 = keiner).
+## Explosion einer Rakete ("explosion" in items.json/units.json) oder einer Fähigkeit: "radius" (Blöcke, so weit reicht der Schaden),
+## "edge_damage" (Anteil des Schadens am Rand, in der Mitte 1), "crater" (Radius des Kraters; 0 = keiner), "sound" (sonst "explosion").
+## Mit "take" (Callable, bekommt die Zelle) verschwinden nur die Blöcke, für die das true ergibt: Fähigkeiten sammeln sie ein.
 ## Schaden nehmen nur Feinde des Schützen. Unter Gebäuden bleibt der Boden stehen, sonst hingen sie in der Luft;
 ## unter Bäumen auch, sonst wüchsen sie nie nach.
 ## shortcut: Wände schützen nicht vor dem Schaden; bei Bedarf Combat.has_sight je Ziel prüfen.
@@ -11,7 +12,7 @@ const SECONDS: float = 0.5  ## so lange ist die Wolke zu sehen
 
 static func blast(root: Node, at: Vector3, damage: float, explosion: Dictionary, shooter: Node3D,
 		world: WorldAccess, village: Village) -> void:
-	Sounds.at("explosion", at)
+	Sounds.at(String(explosion.get("sound", "explosion")), at)
 	var radius: float = float(explosion.get("radius", 3.0))
 	if village != null:
 		for target: Node3D in Combat.targets_of(village.enemies):
@@ -24,8 +25,10 @@ static func blast(root: Node, at: Vector3, damage: float, explosion: Dictionary,
 		var boxes: Array[AABB] = []
 		for building: Node3D in ([] if village == null else village.all_buildings()):
 			boxes.append((building as Building).get_aabb())
+		var take: Callable = explosion.get("take", Callable())
 		for cell: Vector3i in crater_cells(at, float(explosion.get("crater", 0.0))):
-			if not carries_building(cell, boxes) and not carries_tree(cell, world.generator) and world.is_loaded(cell, 0) and world.is_solid(cell):
+			if not carries_building(cell, boxes) and not carries_tree(cell, world.generator) and world.is_loaded(cell, 0) and world.is_solid(cell) \
+					and (take.is_null() or take.call(cell)):
 				world.remove(cell)
 	var cloud := Explosion.new()
 	root.add_child(cloud)

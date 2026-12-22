@@ -41,6 +41,7 @@
 	"frost": {"files": ["frost"], "volume": -7, "pitch": 1.05},
 	"fire": {"files": ["fire_1", "fire_2"], "volume": -5, "pitch": 1.1},
 	"fire_big": {"files": ["fire_big"], "volume": -3, "pitch": 1.05},
+	"fire_hit": {"files": ["fire_hit"], "volume": 1, "pitch": 1.1, "range": 60, "gap": 0.08},
 	"whoosh": {"files": ["whoosh"], "volume": -9, "pitch": 1.08},
 	"whirl": {"files": ["whirl"], "volume": -8, "pitch": 1.08},
 	"horn": {"files": ["horn"], "volume": -12},

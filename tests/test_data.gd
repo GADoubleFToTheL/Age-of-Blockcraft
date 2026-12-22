@@ -214,7 +214,18 @@ func test_research_data_references() -> void:
 
 
 ## Klassen der Figur: Modell, Gegenstände, bekannte Werte; Verbesserungen dürfen nur Zahlen ändern, die ihre Fähigkeit hat.
+## Zahlen, ohne die eine Fähigkeit dieser Art nichts bewirkt (siehe Abilities).
+const ABILITY_NUMBERS: Dictionary = {
+	"circle": ["radius"],
+	"shot": ["damage", "range", "projectile_speed"],
+	"blast": ["damage", "radius", "crater"],
+	"leap": ["distance"],
+	"rain": ["damage", "radius", "seconds", "range"],
+}
+
+
 func test_classes_reference_known_things() -> void:
+	var sounds: Dictionary = GameData.load_json(GameData.SOUNDS_PATH)
 	var config: Dictionary = GameData.load_json(GameData.CLASSES_PATH)
 	for i: int in range(1, config["levels"].size()):
 		assert_float(config["levels"][i]).override_failure_message("Stufen müssen steigen").is_greater(config["levels"][i - 1])
@@ -241,8 +252,10 @@ func test_classes_reference_known_things() -> void:
 			if not ability.is_empty():
 				slots.append(int(ability["slot"]))
 				assert_bool(Color.html_is_valid(String(ability["color"]))).is_true()
-				assert_bool(not ability.has("sound") or GameData.load_json(GameData.SOUNDS_PATH).has(ability["sound"])).override_failure_message(
-					"'%s': unbekannter Ton" % id).is_true()
+				for key: String in ["sound", "hit_sound"]:
+					assert_bool(not ability.has(key) or sounds.has(ability[key])).override_failure_message("'%s': unbekannter Ton" % id).is_true()
+				for key: String in ABILITY_NUMBERS.get(ability["kind"], ["kind"]):
+					assert_bool(ability.get(key) is float).override_failure_message("'%s': Zahl '%s' fehlt oder Art unbekannt" % [id, key]).is_true()
 				assert_float(ability["energy"]).is_between(1.0, config["energy"])
 				assert_float(ability["cooldown"]).is_greater(0.0)
 				effects.append_array(ability.get("own", []) + ability.get("foes", []))

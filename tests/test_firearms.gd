@@ -9,12 +9,15 @@ var _own: Village
 var _enemy: Village
 
 
-## Welt aus einer Liste fester Blöcke; Strahlen treffen darin nichts.
+## Welt aus einer Liste fester Blöcke (Zelle -> Name, wo er zählt); Strahlen treffen darin nichts.
 class CellWorld extends WorldAccess:
 	var solid: Dictionary = {}
 
-	func _init(terrain: VoxelTerrain) -> void:
-		super(terrain, null, {}, null)
+	func _init(terrain: VoxelTerrain, block_data: Dictionary = {}) -> void:
+		super(terrain, null, block_data, null)
+
+	func block_at(pos: Vector3i) -> String:
+		return str(solid.get(pos, ""))
 
 	func is_solid(pos: Vector3i) -> bool:
 		return solid.has(pos)

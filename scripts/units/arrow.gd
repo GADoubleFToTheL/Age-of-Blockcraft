@@ -1,6 +1,7 @@
 class_name Arrow
 extends Node3D
-## Geschoss: Pfeil, Kugel oder Rakete. Werte aus dem Block "ranged" der Einheit (units.json) oder der Waffe (items.json).
+## Geschoss: Pfeil, Kugel, Rakete oder Feuerkugel. Werte aus dem Block "ranged" der Einheit (units.json) oder der Waffe
+## (items.json) oder aus der Fähigkeit (classes.json).
 ## Einheiten schießen auf ein Ziel (shoot): das Geschoss fliegt gerade zu der Stelle, an der das Ziel beim Schuss stand,
 ## und trifft, wenn es bei der Ankunft noch dort ist; wer weiterläuft, weicht aus.
 ## Die Figur zielt frei (fire): das Geschoss fliegt geradeaus, bis es einen Feind, ein Gebäude oder einen Block trifft.
@@ -65,23 +66,48 @@ static func _create(root: Node, from: Vector3, aim: Vector3, damage: float, rang
 	return arrow
 
 
-## Aussehen: Modell aus assets/weapons/ ("model"), sonst ein schmaler Stab – mit "color" leuchtend (Leuchtspur).
+## Aussehen: Modell aus assets/weapons/ ("model"), Feuerkugel ("ball" = Durchmesser des Kerns) oder ein schmaler Stab –
+## mit "color" leuchtend (Leuchtspur).
 static func _shape(ranged: Dictionary) -> Node3D:
 	var model: Node3D = Models.weapon(String(ranged.get("model", "")))
 	if model != null:
 		model.scale = Vector3.ONE * MODEL_LENGTH / Models.bounds_of(model).size.y
 		model.rotation.x = -PI / 2.0  # das Modell steht aufrecht, geflogen wird nach -Z
 		return model
+	if ranged.has("ball"):
+		return _fireball(float(ranged["ball"]), Color.html(String(ranged["color"])))
 	var stick := MeshInstance3D.new()
 	var box := BoxMesh.new()
 	box.size = Vector3(0.06, 0.06, 0.7)
 	if ranged.has("color"):
-		var material := StandardMaterial3D.new()
-		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		material.albedo_color = Color.html(String(ranged["color"]))
-		box.material = material
+		box.material = _glowing(Color.html(String(ranged["color"])))
 	stick.mesh = box
 	return stick
+
+
+## Glühender Kern, ringsum Flammen in dieser Farbe.
+static func _fireball(size: float, color: Color) -> Node3D:
+	var core := MeshInstance3D.new()
+	var ball := SphereMesh.new()
+	ball.radius = size / 2.0
+	ball.height = size
+	ball.material = _glowing(Color(1.0, 0.9, 0.6))
+	core.mesh = ball
+	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var flames := Sprite3D.new()
+	flames.texture = load("res://assets/abilities/fire_chunk.png")
+	flames.pixel_size = size * 3.5 / flames.texture.get_width()
+	flames.modulate = color
+	flames.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	core.add_child(flames)
+	return core
+
+
+static func _glowing(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = color
+	return material
 
 
 ## Trifft ein Geschoss, das bei aim ankommt, dieses Ziel (Kasten box)?

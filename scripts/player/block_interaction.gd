@@ -208,8 +208,21 @@ func _shoot(gun: Dictionary) -> void:
 			hint.emit("Keine Munition im Inventar: %s" % String(_items.get(ammo, {}).get("name", ammo)))
 		_mine_locked = true  # einmal je Druck melden, sonst verdeckt Halten jeden anderen Hinweis
 		return
+	launch(gun, _stat("ranged_damage", _stat("damage", float(gun.get("damage", 1.0)))))
+	_player.flash(float(gun.get("flash", 0.0)))
+	_charge = 0.0
+	_show_charge(float(gun.get("cooldown", 0.5)))
+	if not ammo.is_empty() and randf() >= _stat("ammo_saved", 0.0):
+		_inventory.remove_item(ammo, 1)
+	_wear_held()
+
+
+## Ein Geschoss durchs Fadenkreuz oder turn Grad seitlich daneben. gun: Werte der Waffe ("ranged" in items.json) oder einer
+## Fähigkeit; damage ist schon fertig verrechnet.
+func launch(gun: Dictionary, damage: float, turn: float = 0.0) -> void:
 	var range_limit: float = float(gun.get("range", 60.0))
-	var direction: Vector3 = spread(-_camera.global_basis.z, float(gun.get("spread_degrees", 0.0)), randf(), randf())
+	var direction: Vector3 = spread((-_camera.global_basis.z).rotated(_camera.global_basis.y.normalized(), deg_to_rad(turn)),
+		float(gun.get("spread_degrees", 0.0)), randf(), randf())
 	var aim: Vector3 = _camera.global_position + direction * (range_limit + _camera.global_position.distance_to(_head.global_position))
 	var hit: VoxelRaycastResult = world.raycast(_camera.global_position, direction, range_limit)
 	var distance: float = _camera.global_position.distance_to(aim) if hit == null else hit.distance
@@ -224,14 +237,7 @@ func _shoot(gun: Dictionary) -> void:
 	if (in_way != null and in_way != foe) or not Combat.has_sight(world, _head.global_position, muzzle) or _head.global_position.distance_to(aim) < 1.5 \
 			or not Combat.has_sight(world, muzzle, aim.move_toward(muzzle, 0.1)):
 		muzzle = _head.global_position
-	Arrow.fire(_player.get_parent(), muzzle, aim, _stat("ranged_damage", _stat("damage", float(gun.get("damage", 1.0)))), gun,
-		_player, world, _village)
-	_player.flash(float(gun.get("flash", 0.0)))
-	_charge = 0.0
-	_show_charge(float(gun.get("cooldown", 0.5)))
-	if not ammo.is_empty() and randf() >= _stat("ammo_saved", 0.0):
-		_inventory.remove_item(ammo, 1)
-	_wear_held()
+	Arrow.fire(_player.get_parent(), muzzle, aim, damage, gun, _player, world, _village)
 
 
 ## Gedrückte Maustaste gilt erst nach dem Loslassen wieder (nach dem Tod der Figur).
@@ -247,10 +253,9 @@ static func spread(direction: Vector3, degrees: float, a: float, b: float) -> Ve
 
 func _mine_step(position: Vector3i, delta: float) -> void:
 	var block: Dictionary = _blocks.get(_block_name_at(position), {})
-	# Für die Figur zählt das Zeitalter und das Werkzeug in der Hand – die Werkzeug-Forschung nur für Dorfbewohner.
-	var problem: String = "" if _village == null or _village.research == null else _village.research.mine_problem(block, false)
+	var problem: String = _age_problem(block)
 	if not problem.is_empty():
-		hint.emit("%s: %s" % [String(block.get("name", "?")), problem])  # z. B. „Kupfererz: Ab Bronzezeit“
+		hint.emit(problem)
 		_set_progress(0.0)
 		return
 	var held: Dictionary = _inventory.get_selected()
@@ -258,7 +263,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	var harvest: bool = Equipment.can_harvest(held, block, _items)
 	var drop: Dictionary = get_drop(block) if harvest else {}
 	if not harvest and _mining_progress == 0.0:
-		hint.emit("%s: gibt nur mit %s oder besser etwas her" % [String(block.get("name", "?")), Equipment.needed_tool_name(block, _items)])
+		hint.emit(_tool_problem(block))
 	if _mining_progress == 0.0:  # einmal je Block würfeln
 		_lucky = not drop.is_empty() and drop_amount(drop["amount"], _player.stat("luck", 0.0, fits), randf()) > drop["amount"]
 	if _lucky and not drop.is_empty():
@@ -276,15 +281,52 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	if _mining_progress >= 1.0:
 		world.remove(position)
 		if not drop.is_empty():
-			_inventory.add(drop["item"], drop["amount"])
+			_take(drop)
 			_player.hero.gain("block", float(block.get("hardness", 0.0)))
 			_player.abilities.gain(_stat("energy_on_block", 0.0) * float(block.get("hardness", 0.0)))
-			if _village != null and _village.research != null:
-				_village.research.notice("item", drop["item"])  # Meilenstein, z. B. erster Feuerstein
 		_set_progress(0.0)
 		_mine_locked = duration <= 0.0
 		if duration > 0.0:
 			_wear_held()
+
+
+## Z. B. „Kupfererz: Ab Bronzezeit“; "" = in diesem Zeitalter abbaubar.
+## Für die Figur zählt das Zeitalter und das Werkzeug in der Hand – die Werkzeug-Forschung nur für Dorfbewohner.
+func _age_problem(block: Dictionary) -> String:
+	var problem: String = "" if _village == null or _village.research == null else _village.research.mine_problem(block, false)
+	return problem if problem.is_empty() else "%s: %s" % [String(block.get("name", "?")), problem]
+
+
+func _tool_problem(block: Dictionary) -> String:
+	return "%s: gibt nur mit %s oder besser etwas her" % [String(block.get("name", "?")), Equipment.needed_tool_name(block, _items)]
+
+
+func _take(drop: Dictionary) -> void:
+	_inventory.add(drop["item"], drop["amount"])
+	if _village != null and _village.research != null:
+		_village.research.notice("item", drop["item"])  # Meilenstein, z. B. erster Feuerstein
+
+
+## Warum eine Fähigkeit diesen Block nicht in den Rucksack holen kann; "" = es geht. Es gelten die Regeln fürs Abbauen von
+## Hand, nur zählt jedes Werkzeug im Rucksack, nicht bloß das in der Hand.
+func harvest_problem(cell: Vector3i) -> String:
+	var block: Dictionary = world.blocks.get(world.block_at(cell), {})
+	var problem: String = _age_problem(block)
+	if not problem.is_empty():
+		return problem
+	if not range(_inventory.size()).any(func(i: int) -> bool: return Equipment.can_harvest(_inventory.get_slot(i), block, _items)):
+		return _tool_problem(block)
+	return "" if has_room_for_drop(_inventory, get_drop(block)) else "Inventar voll"
+
+
+## Holt den Block in den Rucksack ("take" einer Explosion); true = er darf aus der Welt verschwinden. Gibt keine Erfahrung.
+func harvest(cell: Vector3i) -> bool:
+	if not harvest_problem(cell).is_empty():
+		return false
+	var drop: Dictionary = get_drop(world.blocks.get(world.block_at(cell), {}))
+	if not drop.is_empty():
+		_take(drop)
+	return true
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -342,7 +384,7 @@ func _set_progress(value: float) -> void:
 ## Reichweite ab dem Kopf; ohne Angabe die normale Reichweite der Figur.
 func pointed_voxel(distance: float = -1.0) -> VoxelRaycastResult:
 	var camera_distance: float = _camera.global_position.distance_to(_head.global_position)
-	return _terrain_tool.raycast(_camera.global_position, -_camera.global_basis.z,
+	return world.raycast(_camera.global_position, -_camera.global_basis.z,
 		(_stat("reach", reach) if distance < 0.0 else distance) + camera_distance)
 
 
