@@ -33,12 +33,15 @@ Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
 - `assets/items/` – ebenfalls aus „Voxel Pack“; `ingot_iron.png` ist der gelbe Klumpen in Grau umgefärbt. `planks.png` ist die Holz-Kachel desselben Pakets, `stick.png` ist selbst gezeichnet.
 - `assets/ui/` – aus „UI Pack - Adventure“ (https://opengameart.org/content/ui-pack-adventure), unverändert.
   `theme.tres` (gemeinsames Aussehen der Fenster) ist eigene Arbeit auf Basis dieser Bilder.
+- `assets/abilities/` – Bilder der Fähigkeiten: Formen aus dem „Particle Pack“ (https://opengameart.org/content/particle-pack-80-sprites),
+  Werkzeug und Pfeile (`work_rush`, `all_hands`, `arrow_fan`, `arrow_rain`) aus dem „Voxel Pack“; alle in weiße Formen umgewandelt.
 - `assets/units/` – aus „Blocky Characters“ 2.0 (https://opengameart.org/content/blocky-characters), unverändert.
 - `assets/weapons/` – aus „Blaster Kit“ 2.1 (https://opengameart.org/content/blaster-kit). Die Farben (`colormap.png`)
   wurden von Kunststoff-Bunt auf Stahl und Holz geändert. Die Bilder `pistol`, `machine_gun`, `rocket_launcher`, `bullets`,
   `rocket` und `gunpowder` in `assets/items/` sind die umgefärbten Vorschaubilder; `sulfur.png` ist die umgefärbte Kohle aus dem „Voxel Pack“.
   `pickaxe`, `axe` und `shovel` sind aus dem „Survival Kit“ (https://opengameart.org/content/survival-kit), `sword` aus
   „Mini Characters“ (https://opengameart.org/content/mini-characters): gedreht, vergrößert, das Schwert schmaler, Stiel und Kopf getrennt gefärbt.
+  `bow` und `arrow` sind ebenfalls aus „Mini Characters“: gedreht, vergrößert, mit zwei festen Farben für Holz und Metall.
 - `assets/effects/` – Mündungsfeuer aus dem „Particle Pack“ (https://opengameart.org/content/particle-pack-80-sprites), verkleinert.
 - `assets/buildings/survival/` – aus „Survival Kit“ (https://opengameart.org/content/survival-kit), unverändert.
 - `assets/buildings/castle/` – aus „Castle Kit“ (https://opengameart.org/content/castle-kit), unverändert.
@@ -53,7 +56,10 @@ Die Töne in `assets/sounds/` wurden geschnitten, teils gemischt (z. B. Explosio
 - Schüsse: „The Free Firearm Sound Library“ (https://opengameart.org/content/the-free-firearm-sound-library)
 - Schläge, Steine, Holz, Metall, Explosionen: rubberduck – „100 CC0 SFX“ (https://opengameart.org/content/100-cc0-sfx),
   „100 CC0 SFX #2“ (https://opengameart.org/content/100-cc0-sfx-2), „25 CC0 bang / firework SFX“
-  (https://opengameart.org/content/25-cc0-bang-firework-sfx), „80 CC0 RPG SFX“ (https://opengameart.org/content/80-cc0-rpg-sfx)
+  (https://opengameart.org/content/25-cc0-bang-firework-sfx), „80 CC0 RPG SFX“ (https://opengameart.org/content/80-cc0-rpg-sfx);
+  daraus auch das Feuer der Fähigkeiten (`fire_1`, `fire_2`, `fire_big`, `fire_hit`)
+- Stufenaufstieg und übrige Fähigkeiten (`level_up`, `heal`, `great_heal`, `blessing`, `frost`, `horn`, `work_call`, `work_horn`,
+  `whoosh`, `whirl`): eigene Arbeit, aus Sinustönen und Rauschen berechnet, keine fremden Aufnahmen
 - Schritte auf Holz, Axt, Klinge, Knöpfe: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
   „Interface Sounds“ (https://opengameart.org/content/interface-sounds)
 - Schritte auf Erde und Stein: Fantozzi, aufbereitet von qubodup

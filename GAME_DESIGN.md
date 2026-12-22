@@ -7,6 +7,8 @@ kombiniert mit Volksaufbau, Forschung, Zeitaltern und Kämpfen gegen KI-Gegner.
 
 - **Figur-Ansicht (Standard):** Du spielst als Anführer in 1st oder 3rd Person (Taste `V` schaltet um).
   Laufen, springen, Blöcke abbauen und platzieren, selbst kämpfen – wie Minecraft.
+- **Klasse:** Am Anfang jeder Partie wählt man eine Klasse mit eigenen Fähigkeiten (Tasten `Q`, `C`, `T`) und eigenem
+  Klassenbaum (Taste `K`), siehe 6e.
 - **Kartenansicht (Taste `Tab`):** Kamera fährt nach oben, Spiel läuft weiter (optional langsamer).
   Einheiten mit Auswahlrechteck markieren, Rechtsklick = Befehl (bewegen, abbauen, angreifen, bauen).
   Gebäude-Platzierung und Forschungsmenü sind hier am bequemsten.
@@ -82,12 +84,15 @@ Die Tabelle bleibt die Ideensammlung; kommen Mittelalter & Co. dazu, wandert die
 | Stufe | Ab Zeitalter | Gebäude / Einheiten | Inhalt |
 |---|---|---|---|
 | Runenkunde | 3 | Kristallschrein, Runentisch | Erste Verzauberungen (Stufe I), Runenblöcke |
-| Elementarmagie | 4 | Magierturm; Feuermagier, Frostmagier | Verzauberungen Stufe II, Zauber für die Figur |
+| Elementarmagie | 4 | Magierturm; Feuermagier, Frostmagier | Verzauberungen Stufe II |
 | Beschwörung | 5 | Beschwörungskreis; Golem, Elementar | Beschworene Einheiten, magische Mauern |
 | Arkane Technik | 6 | Arkanes Labor | Magie + Technik kombiniert (z. B. verzauberte Kanonen, Mana-Generator) |
 | Hohe Magie | 7 | Turm der Sterne | Verzauberungen Stufe III, Portal |
 
 Siegbedingung „Magie": das Große Portal bauen und aktivieren.
+
+**Abgrenzung zu den Klassen (6e):** Fähigkeiten der Klasse sind angeboren, gelten ab der Steinzeit und kosten Energie,
+kein Mana. Der Magie-Baum bleibt Sache des Dorfes (Gebäude, Einheiten, Verzauberungen) und steht jeder Klasse offen.
 
 ### Verzauberungen
 
@@ -174,7 +179,7 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
   - Lang: langsamer; alle Gebäude des Gegners zerstören.
   - Endlose Welt: kein Spielende, mit Gegner. Endlose Welt, friedlich: ohne Gegner (`"enemy": false`).
 - Gespeichert wird automatisch alle 5 Minuten (`autosave_minutes` in `data/settings.json`), beim Beenden und von Hand
-  im Menü (Esc). Im Spielstand: geändertes Gelände, Figur mit Inventar, beide Dörfer (Vorrat, Gebäude, Baustellen,
+  im Menü (Esc). Im Spielstand: geändertes Gelände, Figur mit Inventar, Klasse, Erfahrung und Klassenbaum, beide Dörfer (Vorrat, Gebäude, Baustellen,
   Warteschlangen, Forschung), Einheiten, Angriffs-Uhr des Gegners, nachwachsende Bäume, Spielende, Spielzeit.
 - Bewusst einfach: Einheiten merken sich Ort, Leben, Getragenes und den Befehl des Spielers – nicht, was sie in dem
   Augenblick gerade taten. Fliegende Pfeile gehen verloren. Die Landschaft ist in jedem neuen Spiel dieselbe.
@@ -208,6 +213,39 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - Schritte hört man nur von der eigenen Figur.
 - Musik: drei ruhige Stücke in zufälliger Reihenfolge, dazwischen Pausen. Bei Sieg und Niederlage erklingt eine eigene Melodie.
 - Zwei Regler im Esc-Menü (Geräusche, Musik). Die Einstellung bleibt gemerkt (`user://options.cfg`), Vorgaben in `data/settings.json`.
+
+## 6e. Klassen der Figur
+
+Beim neuen Spiel wählt man nach dem Spielmodus eine Klasse. Sie gilt für die ganze Partie. Alte Spielstände fragen beim
+Weiterspielen einmal nach und beginnen bei Stufe 1.
+
+| Klasse | Grundwerte | Q (von Anfang an) | C (ab Stufe 1) | T (ab Stufe 4) |
+|---|---|---|---|---|
+| Magier | Energie lädt schneller, weniger Leben | Feuerkugel | Frostkreis | Feuerbrocken |
+| Heiler | erholt sich dreimal so schnell | Heilkreis | Schutzsegen | Große Heilung |
+| Krieger | mehr Leben, Treffer geben Energie | Sturmlauf | Rundumschlag | Hornstoß |
+| Baumeister | baut doppelt so schnell, Abbauen gibt Energie | Arbeitsrausch | Sprengladung | Alle anpacken |
+| Schütze | stärkere Fernwaffen, etwas weniger Leben, startet mit Bogen | Ausweichsprung | Pfeilfächer | Pfeilregen |
+
+- **Erfahrung** gibt es für abgebaute Blöcke (nach Härte), fertige eigene Gebäude, besiegte Gegner (auch durch eigene Soldaten)
+  und Meilensteine. Acht Stufen; jeder Aufstieg bringt einen **Klassenpunkt** und macht alle Fähigkeiten 10 % stärker.
+  Gerechnet ist die höchste Stufe im Modus „Normal“ nach etwa 100 Minuten erreicht.
+- **Klassenbaum (Taste K):** je Klasse drei Fähigkeiten und sieben Verbesserungen auf den Stufen 1, 4 und 6. Q ist von Anfang an
+  gelernt; für die übrigen neun Felder gibt es nur sieben Punkte, man muss sich also entscheiden.
+- **Umlernen:** ein Knopf im Klassenbaum gibt alle Punkte zurück, kostet aber Holz und Stein je gelerntem Feld.
+- **Energie und Wartezeit:** Fähigkeiten kosten Energie (blaue Leiste unter dem Leben, lädt von selbst nach) und brauchen danach
+  eine Pause. Fähigkeiten gehen nicht in der Kartenansicht und nicht im Bau-Modus.
+- **Bogen und Pfeile** kann jede Klasse herstellen (Bogen nach der Forschung Steinwerkzeug, Pfeile sofort).
+- **Kein Freund-Beschuss:** Fähigkeiten treffen nur Gegner und deren Gebäude; heilen und stärken nur die eigenen Leute.
+- **Daten:** alles in `data/classes.json`. Eine neue Klasse, ein neues Feld oder andere Zahlen brauchen keinen Code, solange die
+  Arten von Fähigkeiten reichen (`"kind"`): `circle` (Umkreis), `shot` (Geschoss), `blast` (Sprengladung), `leap` (Sprung),
+  `rain` (Pfeilregen). Zahlen im Text (`{damage}`, `{radius}` …) füllt das Spiel aus den Werten. Auf der Auswahlseite passen im
+  kleinsten Fenster fünf Klassen nebeneinander; für eine sechste müsste die Seite umgebaut werden.
+- **Stärke:** In Probekämpfen im echten Spiel eingestellt. Mit Klasse ist das Spiel bis etwa Minute 70 leichter als ohne, weil das
+  Gegner-Volk keine Klassen hat. Stellschrauben für den Gegner: `help_per_minute` und `attack` in `data/ai.json`.
+- Bewusst einfach: Wände schützen nicht vor Umkreis-Fähigkeiten. Energie, Wartezeiten und laufende Wirkungen stehen nicht im
+  Spielstand.
+- Offen (Vorschläge): eigene Waffen je Klasse (z. B. Zauberstab), beschworene Helfer, Klassen für das Gegner-Volk.
 
 ## 7. Gegner
 
@@ -258,6 +296,7 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 12. Pulverzeit und Schusswaffen: Pistole, Maschinengewehr, Raketenwerfer (siehe 6c) – umgesetzt
 13. Töne, Musik und Lautstärke-Regler (siehe 6d) – umgesetzt
 14. Modelle für Werkzeug und Schwerter in der Hand, Mündungsfeuer, Schwung in der Ich-Sicht – umgesetzt
+15. Klassen für die Figur mit eigenem Klassenbaum, Bogen und Pfeile (siehe 6e) – umgesetzt
 
 **Merkliste Optik-Etappe:**
 - Nur freie Lizenzen (z. B. Kenney, CC0), keine Namen, Grafiken oder Sounds aus bekannten Spielen.

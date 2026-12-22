@@ -36,6 +36,8 @@ Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
   Dauerfeuer, Reichweite, Explosion)
 - `data/recipes.json` – Rezepte zum Herstellen (Muster im Raster, Ergebnis, nötiges Gebäude, nötige Forschung)
 - `data/player.json` – Grundwerte der Figur (Felder in Schnellleiste/Inventar, Abbau-Tempo, Reichweite, Modell)
+- `data/classes.json` – Klassen der Figur (Grundwerte, Figur-Modell, Start-Ausrüstung, Klassenbaum mit Fähigkeiten und Verbesserungen;
+  Bild einer Fähigkeit: `"icon"` aus `assets/abilities/`), Stufen, Erfahrung, Energie, Kosten fürs Umlernen
 - `data/ai.json` – das Gegner-Volk (Name, Farbe, Lage des Dorfes, Start-Gebäude)
 - `data/work.json` – wie freie Dorfbewohner entscheiden (Wunsch-Vorrat, Suchumkreis, Treppentiefe, Flucht)
 - `data/world.json` – die Welt (wie dicht Bäume stehen, wie schnell sie nachwachsen)
