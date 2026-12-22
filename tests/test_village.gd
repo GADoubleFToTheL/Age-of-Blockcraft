@@ -88,6 +88,7 @@ func test_direction_text_is_relative_to_view() -> void:
 	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(0, 0, -152))).is_equal("152 Blöcke, vorne")
 	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(100, 30, 0))).is_equal("100 Blöcke, rechts")  # Höhe zählt nicht
 	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(-50, 0, 0))).is_equal("50 Blöcke, links")
+	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(0, 0, -1.2))).is_equal("1 Block, vorne")
 	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(0, 0, 80))).is_equal("80 Blöcke, hinten")
 	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(30, 0, -40))).is_equal("50 Blöcke, rechts vorne")
 	assert_str(Hud.direction_text(Vector3(10, 5, 10), Vector3(1, -0.5, 0), Vector3(10, 0, 30))).is_equal("20 Blöcke, rechts")

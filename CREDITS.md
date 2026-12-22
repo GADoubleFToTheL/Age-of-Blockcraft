@@ -58,8 +58,8 @@ Die Töne in `assets/sounds/` wurden geschnitten, teils gemischt (z. B. Explosio
   „100 CC0 SFX #2“ (https://opengameart.org/content/100-cc0-sfx-2), „25 CC0 bang / firework SFX“
   (https://opengameart.org/content/25-cc0-bang-firework-sfx), „80 CC0 RPG SFX“ (https://opengameart.org/content/80-cc0-rpg-sfx);
   daraus auch das Feuer der Fähigkeiten (`fire_1`, `fire_2`, `fire_big`, `fire_hit`)
-- Stufenaufstieg und übrige Fähigkeiten (`level_up`, `heal`, `great_heal`, `blessing`, `frost`, `horn`, `work_call`, `work_horn`,
-  `whoosh`, `whirl`): eigene Arbeit, aus Sinustönen und Rauschen berechnet, keine fremden Aufnahmen
+- Alarmglocke vor Angriffen (`raid`), Stufenaufstieg und übrige Fähigkeiten (`level_up`, `heal`, `great_heal`, `blessing`, `frost`,
+  `horn`, `work_call`, `work_horn`, `whoosh`, `whirl`): eigene Arbeit, aus Sinustönen und Rauschen berechnet, keine fremden Aufnahmen
 - Schritte auf Holz, Axt, Klinge, Knöpfe: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
   „Interface Sounds“ (https://opengameart.org/content/interface-sounds)
 - Schritte auf Erde und Stein: Fantozzi, aufbereitet von qubodup

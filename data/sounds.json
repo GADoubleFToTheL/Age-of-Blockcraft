@@ -27,6 +27,7 @@
 	"building_done": {"files": ["building_done"], "volume": -1, "range": 70},
 	"building_destroyed": {"files": ["building_destroyed"], "volume": 3, "pitch": 1.05, "range": 110, "gap": 0.1},
 	"unit_ready": {"files": ["unit_ready"], "volume": -2, "range": 70},
+	"raid": {"files": ["raid"], "volume": -1},
 	"furnace": {"files": ["furnace"], "volume": -2, "pitch": 1.1, "range": 25},
 	"mill": {"files": ["mill"], "volume": -4, "pitch": 1.1, "range": 25},
 	"click": {"files": ["click"], "volume": -6, "gap": 0.03},

@@ -275,21 +275,27 @@ func test_enemy_clock_and_raid_come_back() -> void:
 	ai._next_attack = 1740.0
 	ai._attack_size = 5
 	ai._raiding = true
-	ai._raid = [soldiers[2], soldiers[0]]
+	village.raid = [soldiers[2], soldiers[0]]
 	var loaded: AiVillage = auto_free(AiVillage.new())
 	loaded.configure(village, config, {}, UNITS, ITEMS)
 	var state: Dictionary = ai.save_state()
+	village.raid.clear()
 	loaded.load_state(state)
 	assert_bool(loaded._started).is_true()  # sonst stellt es ein zweites Start-Lager hin
 	assert_float(loaded._time).is_equal(1500.0)
 	assert_float(loaded._next_attack).is_equal(1740.0)  # nicht wieder die Schonfrist vom Anfang
 	assert_int(loaded._attack_size).is_equal(5)
 	assert_bool(loaded._raiding).is_true()
-	assert_array(loaded._raid).is_equal([soldiers[2], soldiers[0]])
+	assert_array(village.raid).is_equal([soldiers[2], soldiers[0]])
+	# Spielstand von früher: dort stand während eines Angriffs noch kein spätestes Ende – er läuft trotzdem weiter.
+	loaded.load_state(state.merged({"next_attack": 1490.0}, true))
+	assert_float(loaded._next_attack).is_equal(1500.0 + 3.0 * 240.0)
+	loaded.load_state(state.merged({"next_attack": 1490.0, "raiding": false, "raid": []}, true))
+	assert_float(loaded._next_attack).is_equal(1490.0)  # läuft keiner, ist der nächste einfach fällig
 	# Nach einer Daten-Änderung können die Plätze verrutschen: ein Sammler kommt nie in den Trupp.
 	village.units[0] = _unit("gatherer", "wood", village)
 	loaded.load_state(state)
-	assert_array(loaded._raid).is_equal([soldiers[2]])
+	assert_array(village.raid).is_equal([soldiers[2]])
 	village.units.clear()
 
 

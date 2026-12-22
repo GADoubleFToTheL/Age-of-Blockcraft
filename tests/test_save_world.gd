@@ -213,6 +213,37 @@ func test_lost_game_is_not_reported_again() -> void:
 	assert_str(GameMode.outcome(loaded._mode, false, 1, loaded._had_storehouse, false)).is_equal("lost")
 
 
+## Sieg mitten in einem Angriff: Die Angreifer kehren um, und vor ihnen wird auch nach dem Laden nicht mehr gewarnt.
+func test_victory_ends_a_running_raid() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	var enemy: Village = world._village.enemies[0]
+	var main: Building = _place(world, enemy, "storehouse", Vector3i(160, 20, 0), true)
+	var soldiers: Array[Villager] = []
+	for x: int in [100, 104]:
+		var soldier: Villager = world._add_unit(enemy, "clubman", "", Vector3(x, 20, 0))
+		soldier.order_attack(world._player)
+		soldiers.append(soldier)
+	enemy.raid.assign(soldiers)
+	main.take_damage(99999.0)
+	assert_str(world._reported).is_equal("won")
+	assert_array(enemy.raid).is_empty()
+	assert_array(soldiers.map(func(s: Villager) -> bool: return s.is_attacking() or s.is_idle())).is_equal([false, false])
+	enemy.raid.append(soldiers[0])  # so sehen Stände von früher aus: Sieg mit laufendem Angriff
+	assert_bool(await world.save_game()).is_true()
+	world.free()
+
+	GameSession.load_save = true
+	var loaded: Node = auto_free(WORLD.instantiate())
+	add_child(loaded)
+	enemy = loaded._village.enemies[0]
+	var fighters: Array = enemy.units.filter(func(unit: Villager) -> bool: return unit.can_fight())
+	assert_array(fighters.map(func(s: Villager) -> bool: return s.is_attacking() or s.is_idle())).is_equal([false, false])  # beide gehen heim
+	assert_array(enemy.raid).is_empty()
+	assert_bool(loaded._ai.is_processing()).is_false()
+
+
 func test_unit_that_no_longer_exists_leaves_the_training_queue() -> void:
 	GameSession.load_save = false
 	var world: Node = WORLD.instantiate()

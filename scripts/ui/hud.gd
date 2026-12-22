@@ -24,6 +24,7 @@ var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 @onready var _build_bar: HFlowContainer = $Bottom/BuildBar  ## bricht um, wenn die Knöpfe nicht in eine Zeile passen
 @onready var _village_label: Label = $Village
 @onready var _enemy_label: Label = $Enemy
+@onready var _raid_label: Label = $Raid  ## Warnung vor einem Angriff: rechts neben der längsten Klassen-Zeile, auch über offenen Fenstern
 @onready var _hero_label: Label = $Hero
 @onready var _level_label: Label = $LevelUp
 @onready var _health_bar: ProgressBar = $Bottom/HealthBar
@@ -244,8 +245,25 @@ func _process(delta: float) -> void:
 	if enemy == null and _village != null and not _village.enemies.is_empty() and not _village.enemies[0].buildings.is_empty():
 		enemy = _village.enemies[0].buildings[0]  # kein Lager mehr, aber es steht noch etwas (Ziel „alle Gebäude“)
 	_enemy_label.visible = camera != null and is_instance_valid(enemy)
+	if camera == null:
+		return
+	var here: Vector3 = camera.get_parent_node_3d().global_position  # bei der Figur; in der Karte die Bildmitte
 	if _enemy_label.visible:
-		_enemy_label.text = "Gegner-Dorf: " + direction_text(camera.global_position, -camera.global_basis.z, enemy.global_position)
+		_enemy_label.text = "Gegner-Dorf: " + direction_text(here, -camera.global_basis.z, enemy.global_position)
+	if _village != null and not _village.enemies.is_empty():
+		_warn_of_raid(_village.enemies[0].raid, here, -camera.global_basis.z)
+
+
+## Steht da, solange Angreifer unterwegs sind: wie viele noch leben und wo der nächste ist. Die Alarmglocke läutet nur,
+## wenn die Warnung erscheint (auch nach dem Laden mitten in einem Angriff).
+func _warn_of_raid(raid: Array[Node3D], from: Vector3, forward: Vector3) -> void:
+	var raiders: Array[Node3D] = raid.filter(func(soldier: Variant) -> bool: return Combat.is_alive(soldier))
+	if not raiders.is_empty():
+		if not _raid_label.visible:
+			Sounds.ui("raid")
+		_raid_label.text = "Angriff! %d %s, %s" % [raiders.size(), "Soldat" if raiders.size() == 1 else "Soldaten",
+			direction_text(from, forward, Combat.nearest(raiders, from, INF).global_position)]
+	_raid_label.visible = not raiders.is_empty()
 
 
 ## Entfernung und Richtung relativ zur Blickrichtung, z. B. „152 Blöcke, rechts vorne“.
@@ -253,7 +271,8 @@ static func direction_text(from: Vector3, forward: Vector3, to: Vector3) -> Stri
 	const SIDES: Array[String] = ["vorne", "rechts vorne", "rechts", "rechts hinten", "hinten", "links hinten", "links", "links vorne"]
 	var offset := Vector2(to.x - from.x, to.z - from.z)
 	var angle: float = Vector2(forward.x, forward.z).angle_to(offset)
-	return "%d Blöcke, %s" % [roundi(offset.length()), SIDES[posmod(roundi(angle / (PI / 4.0)), 8)]]
+	var blocks: int = roundi(offset.length())
+	return "%d %s, %s" % [blocks, "Block" if blocks == 1 else "Blöcke", SIDES[posmod(roundi(angle / (PI / 4.0)), 8)]]
 
 
 func _refresh_village() -> void:

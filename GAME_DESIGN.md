@@ -215,7 +215,8 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - Alle Töne stehen in `data/sounds.json` (Dateien, Lautstärke, Hörweite). Blöcke nennen ihr Material (`"sound": "stone"`),
   Schusswaffen und Gebäude mit Rezept ihren Ton. Ein neuer Block oder eine neue Waffe braucht dafür keinen Code.
 - In der Welt kommen Töne aus ihrer Richtung und werden mit der Entfernung leiser; außer Hörweite wird nichts abgespielt.
-- Der eigene Schuss, „Gebäude fertig“ und „Einheit fertig“ haben keinen Ort: man hört sie immer, auch in der Karte.
+- Der eigene Schuss, „Gebäude fertig“, „Einheit fertig“ und die Alarmglocke vor einem Angriff haben keinen Ort: man hört sie
+  immer, auch in der Karte.
 - Schritte hört man nur von der eigenen Figur.
 - Musik: drei ruhige Stücke in zufälliger Reihenfolge, dazwischen Pausen. Bei Sieg und Niederlage erklingt eine eigene Melodie.
 - Zwei Regler im Esc-Menü (Geräusche, Musik). Die Einstellung bleibt gemerkt (`user://options.cfg`), Vorgaben in `data/settings.json`.
@@ -290,7 +291,10 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   Gegen Schwertkämpfer heißt das eigene Schwertkämpfer, oder fast so viele Speerträger, wie er Leute schickt.
 - Stellschrauben: `attack` (`size` erster Angriff, `growth` Zuwachs je Angriff, `guard`, `pause`), die Stückzahlen und `after`
   im `plan`, `help_per_minute` (Geschenke) – alles in `data/ai.json`.
-- Offen (Vorschläge): Warnung vor einem Angriff, Schwierigkeitsgrad zur Wahl.
+- Warnung: Zieht ein Angriff los, läutet einmal die Alarmglocke. Dazu steht oben in Rot, wie viele Angreifer noch leben und wo der
+  nächste ist („Angriff! 9 Soldaten, 153 Blöcke, vorne“), auch über offenen Fenstern und in der Karte (dort ab der Bildmitte
+  gemessen). Die Zeile bleibt, bis der letzte besiegt ist oder sie umkehren. Ist das Rote Volk besiegt, kehren sie sofort um.
+- Offen (Vorschlag): Schwierigkeitsgrad zur Wahl.
 
 **Wald (`data/world.json`):** Gefällte Bäume wachsen nach: nach einer Pause der Stamm Block für Block, zuletzt die
 Krone. Nahe an Gebäuden und dort, wo von Hand gebaut wird, wächst nichts nach. So geht das Holz keinem Volk aus.

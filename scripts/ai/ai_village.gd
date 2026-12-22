@@ -36,8 +36,7 @@ var _think_left: float = 0.0
 var _time: float = 0.0  ## Sekunden seit dem Start des Dorfes
 var _next_attack: float  ## frühestens dann der nächste Angriff; während eines Angriffs: dann endet er spätestens
 var _attack_size: int
-var _raid: Array[Villager] = []  ## Soldaten, die gerade angreifen
-var _raiding: bool = false
+var _raiding: bool = false  ## Soldaten sind losgezogen (village.raid)
 
 
 ## Liest die Werte aus data/ai.json. units und items sind die Daten aus units.json und items.json.
@@ -61,7 +60,7 @@ func configure(ai_village: Village, config: Dictionary, buildings: Dictionary, u
 ## Für den Spielstand: die Uhr des Dorfes und der laufende Angriff (Soldaten als Platz in village.units).
 func save_state() -> Dictionary:
 	var raid: Array[int] = []
-	for soldier: Variant in _raid:
+	for soldier: Variant in village.raid:
 		if Combat.is_alive(soldier):
 			raid.append(village.units.find(soldier))
 	return {"started": _started, "time": _time, "next_attack": _next_attack, "attack_size": _attack_size,
@@ -75,12 +74,14 @@ func load_state(state: Dictionary) -> void:
 	_next_attack = float(state.get("next_attack", _next_attack))
 	_attack_size = int(state.get("attack_size", _attack_size))
 	_raiding = bool(state.get("raiding", false))
-	_raid.clear()
+	if _raiding and _next_attack < _time:  # Stand von früher, noch ohne spätestes Ende: sonst bräche der Angriff gleich ab
+		_next_attack = _raid_end()
+	village.raid.clear()
 	for index: int in state.get("raid", []):
 		# Nur Kämpfer: fehlt nach einer Daten-Änderung eine Einheit, verrutschen die Plätze, und ein Sammler im Trupp
 		# würde den Angriff nie enden lassen. Ihr Ziel bekommen sie beim nächsten Denk-Schritt wieder.
 		if index >= 0 and index < village.units.size() and (village.units[index] as Villager).can_fight():
-			_raid.append(village.units[index] as Villager)
+			village.raid.append(village.units[index])
 
 
 func setup(world: WorldAccess, root: Node3D, player_start: Vector3) -> void:
@@ -236,7 +237,8 @@ func _process(delta: float) -> void:
 ## Ein Denk-Schritt: Hilfe gutschreiben, am Plan weiterarbeiten, Soldaten führen.
 func think() -> void:
 	if village.main_building == null:
-		return  # kein Lager mehr: besiegt
+		_turn_back()  # kein Lager mehr: besiegt
+		return
 	var gifts: Dictionary = help_due(_help, _time - _think_seconds, _time)
 	for item_id: String in gifts:
 		village.add_stock(item_id, int(gifts[item_id]))
@@ -350,11 +352,11 @@ func _train(unit_id: String) -> bool:
 func _command_soldiers(more_coming: bool) -> void:
 	var foes: Array[Node3D] = Combat.targets_of(village.enemies)
 	# Ohne Typ: Gefallene sind hier schon gelöscht, und Gelöschtes darf nicht in einen Parameter mit Typ.
-	_raid = _raid.filter(func(soldier: Variant) -> bool: return Combat.is_alive(soldier))
+	village.raid = village.raid.filter(func(soldier: Variant) -> bool: return Combat.is_alive(soldier))
 	var home: Array[Villager] = []  # Soldaten im Dorf, die gerade nicht kämpfen
 	for node: Node3D in village.units:
 		var soldier := node as Villager
-		if soldier.can_fight() and not soldier in _raid and not soldier.is_attacking():
+		if soldier.can_fight() and not soldier in village.raid and not soldier.is_attacking():
 			home.append(soldier)
 	# Verteidigung: Feinde (Einheiten, Figur) nahe der Dorfmitte greifen alle freien Soldaten an.
 	var intruder: Node3D = Combat.nearest(Combat.targets_of(village.enemies, false), center, float(_attack.get("defend_radius", 30.0)))
@@ -363,20 +365,18 @@ func _command_soldiers(more_coming: bool) -> void:
 			soldier.order_attack(intruder)
 		home.clear()
 	for soldier: Villager in home:  # wer einem Eindringling weit nachgelaufen ist, kommt zurück
-		if soldier.is_idle() and soldier.global_position.distance_to(center) > float(_attack.get("defend_radius", 30.0)):
+		if _is_astray(soldier):
 			soldier.order_move(center)
 	# Laufender Angriff: wer sein Ziel besiegt hat, bekommt das nächste; unterwegs geht vor, was in Sichtweite kommt.
-	for soldier: Villager in _raid:
+	for soldier: Villager in village.raid:
 		var near: Node3D = Combat.nearest(foes, soldier.global_position, soldier.sight())
 		var target: Node3D = near if near != null else Combat.nearest(foes, soldier.global_position, INF)
 		if target != null and (soldier.foe() == null or (near != null and near != soldier.foe() \
 				and Combat.distance_to_box(soldier.global_position, Combat.box_of(soldier.foe())) > soldier.sight())):
 			soldier.order_attack(target)
-	if foes.is_empty() or _time > _next_attack:  # nichts mehr anzugreifen oder Zeit um: zurück ins Dorf
-		for soldier: Villager in _raid:
-			soldier.order_move(center)
-		_raid.clear()
-	if not _raid.is_empty():
+	if foes.is_empty() or _time > _next_attack:  # nichts mehr anzugreifen oder Zeit um
+		_turn_back()
+	if not village.raid.is_empty():
 		return
 	if _raiding:  # Angriff vorbei: Pause, der nächste wird größer
 		_raiding = false
@@ -394,9 +394,34 @@ func _command_soldiers(more_coming: bool) -> void:
 	var first: Node3D = Combat.nearest(buildings if not buildings.is_empty() else foes, center, INF)
 	if first == null:
 		return
-	_raid = home.slice(0, size)
+	village.raid.assign(home.slice(0, size))
 	_raiding = true
-	# Spätestes Ende: Kommt einer unterwegs nicht weiter, darf das nicht alle weiteren Angriffe aufhalten.
-	_next_attack = _time + RAID_PAUSES * float(_attack.get("pause", 240.0))
-	for soldier: Villager in _raid:
+	_next_attack = _raid_end()
+	for soldier: Villager in village.raid:
 		soldier.order_attack(first)
+
+
+## Das Spiel ist gegen dieses Volk gewonnen: Es plant nicht mehr, und wer gerade angreift, kehrt um.
+func give_up() -> void:
+	set_process(false)
+	_turn_back()
+
+
+## Die Angreifer gehen zurück ins Dorf; damit endet auch die Warnung vor ihnen. Wer nur noch in der Ferne steht, geht mit:
+## Nach dem Laden weiß keiner mehr, dass er schon auf dem Heimweg war.
+func _turn_back() -> void:
+	for node: Node3D in village.units:
+		var soldier := node as Villager
+		if soldier in village.raid or (soldier.can_fight() and _is_astray(soldier)):
+			soldier.order_move(center)
+	village.raid.clear()
+
+
+## Steht er untätig fern vom Dorf?
+func _is_astray(soldier: Villager) -> bool:
+	return soldier.is_idle() and soldier.global_position.distance_to(center) > float(_attack.get("defend_radius", 30.0))
+
+
+## Spätestes Ende eines Angriffs, der jetzt läuft: Kommt einer unterwegs nicht weiter, darf das nicht alle weiteren aufhalten.
+func _raid_end() -> float:
+	return _time + RAID_PAUSES * float(_attack.get("pause", 240.0))

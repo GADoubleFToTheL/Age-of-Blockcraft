@@ -244,7 +244,7 @@ func _check_end() -> void:
 		return  # wer nach "Verloren" weiterspielt, kann noch gewinnen
 	_reported = result
 	if result == "won" and _ai != null:
-		_ai.set_process(false)
+		_ai.give_up()
 	_player.show_end(result, _end_text(result))
 
 
@@ -359,8 +359,6 @@ func _restore(saved: Dictionary) -> void:
 	_had_storehouse = bool(end.get("had_storehouse", false))
 	_enemy_main_destroyed = bool(end.get("enemy_main_destroyed", false))
 	_reported = String(end.get("reported", ""))
-	if _reported == "won" and _ai != null:
-		_ai.set_process(false)  # wie nach dem Sieg: das besiegte Volk plant nicht mehr
 	var villages: Array = saved.get("villages", [])
 	for i: int in mini(villages.size(), _villages.size()):
 		_restore_village(_villages[i], villages[i])
@@ -368,6 +366,8 @@ func _restore(saved: Dictionary) -> void:
 	_forest.load_state(saved.get("forest", {}))
 	if _ai != null:
 		_ai.load_state(saved.get("ai", {}))
+		if _reported == "won":
+			_ai.give_up()  # wie nach dem Sieg
 
 
 ## Gebäude und Einheiten entstehen ohne Bezahlen, ohne Meilensteine und ohne die Start-Dorfbewohner eines Lagers.

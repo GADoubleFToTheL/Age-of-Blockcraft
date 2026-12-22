@@ -275,6 +275,72 @@ func test_brain_ends_a_raid_that_never_arrives() -> void:
 	ai.village.enemies.clear()
 
 
+## Vom Losziehen bis zum letzten Gefallenen: Zeile mit Zahl und Richtung, die Alarmglocke nur einmal.
+func test_player_is_warned_while_a_raid_is_on() -> void:
+	var ai: AiVillage = _brain([], {"first_after": 100.0, "size": 2, "defend_radius": 30.0})
+	var player_village := Village.new(10)
+	ai.village.enemies = [player_village]
+	player_village.enemies = [ai.village]
+	_building(player_village, "hut", Vector3i(200, 0, 0))
+	var far: Villager = _soldier(ai.village, Vector3(60, 0, 0))
+	var near: Villager = _soldier(ai.village, Vector3(80, 0, 0))
+	var focus: Node3D = auto_free(Node3D.new())
+	add_child(focus)
+	focus.global_position = Vector3(200, 0, 0)  # Blick nach −z: der Gegner kommt von links
+	var camera := Camera3D.new()
+	focus.add_child(camera)
+	camera.position.z = 40.0  # wie in der Karte: Gemessen wird ab der Bildmitte, nicht ab der Kamera
+	camera.make_current()
+	var hud: Hud = auto_free((load("res://scenes/ui/hud.tscn") as PackedScene).instantiate())
+	add_child(hud)
+	hud._village = player_village
+	var warning := hud.get_node("Raid") as Label
+	var bell: Array = ["raid", Sounds._get_node().get_instance_id()]
+	await get_tree().process_frame  # der Ton-Knoten hängt erst dann im Baum
+	Sounds._get_node()._last.erase(bell)
+	ai._time = 99.0
+	ai.think()
+	hud._process(0.0)
+	assert_bool(warning.visible).is_false()  # Schonfrist
+	ai._time = 100.0
+	ai.think()
+	hud._process(0.0)
+	assert_bool(warning.visible).is_true()
+	assert_str(warning.text).is_equal("Angriff! 2 Soldaten, 120 Blöcke, links")
+	assert_bool(Sounds._get_node()._last.erase(bell)).is_true()
+	near.take_damage(999.0)
+	hud._process(0.0)
+	assert_str(warning.text).is_equal("Angriff! 1 Soldat, 140 Blöcke, links")
+	await get_tree().process_frame  # der Gefallene ist gelöscht, steht aber bis zum nächsten Denk-Schritt noch im Trupp
+	hud._process(0.0)
+	assert_bool(warning.visible).is_true()
+	assert_bool(Sounds._get_node()._last.has(bell)).is_false()  # kein zweites Läuten im selben Angriff
+	far.take_damage(999.0)
+	hud._process(0.0)
+	assert_bool(warning.visible).is_false()
+	player_village.enemies.clear()
+	ai.village.enemies.clear()
+
+
+## Ohne Lager denkt das Volk nicht mehr: Wer noch unterwegs ist, kehrt um. Sonst bliebe die Warnung für immer stehen.
+func test_brain_turns_back_when_its_last_storehouse_falls() -> void:
+	var ai: AiVillage = _brain([], {"first_after": 100.0, "size": 2, "defend_radius": 30.0})
+	var player_village := Village.new(10)
+	ai.village.enemies = [player_village]
+	_building(player_village, "hut", Vector3i(200, 0, 0))
+	var soldiers: Array[Villager] = [_soldier(ai.village, Vector3(5, 0, 5)), _soldier(ai.village, Vector3(6, 0, 5))]
+	ai._time = 100.0
+	ai.think()
+	assert_array(ai.village.raid).has_size(2)
+	soldiers[1].take_damage(999.0)
+	await get_tree().process_frame
+	ai.village.remove_building(ai.village.buildings[0])
+	ai.think()
+	assert_array(ai.village.raid).is_empty()
+	assert_bool(soldiers[0].is_attacking()).is_false()
+	ai.village.enemies.clear()
+
+
 func test_brain_keeps_a_guard_at_home() -> void:
 	var ai: AiVillage = _brain([], {"first_after": 100.0, "size": 3, "guard": 2, "defend_radius": 30.0})
 	var player_village := Village.new(10)
@@ -285,7 +351,7 @@ func test_brain_keeps_a_guard_at_home() -> void:
 		soldiers.append(_soldier(ai.village, Vector3(5 + i, 0, 5)))
 	ai._time = 100.0
 	ai.think()
-	assert_int(ai._raid.size()).is_equal(0)  # nur die Wache ist da: niemand zieht los
+	assert_array(ai.village.raid).is_empty()  # nur die Wache ist da: niemand zieht los
 	for i: int in 2:
 		soldiers.append(_soldier(ai.village, Vector3(5 + i, 0, 8)))
 	ai.think()
