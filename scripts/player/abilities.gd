@@ -64,10 +64,12 @@ func wait_share(id: String) -> float:
 func use(slot: int) -> String:
 	var hero: Hero = _player.hero
 	var id: String = hero.ability_on(slot)
-	if id.is_empty() or wait_left(id) > 0.0:
+	if id.is_empty():
 		return ""
 	if not hero.researched.has(id):
 		return "%s: erst im Klassenbaum lernen (K)" % String(hero.get_techs()[id].get("name", id))
+	if wait_left(id) > 0.0:
+		return ""
 	var ability: Dictionary = hero.ability(id)
 	if energy < ability["energy"]:
 		return "Zu wenig Energie"
@@ -137,6 +139,9 @@ func _blast(ability: Dictionary) -> String:
 	if (hit == null and thing == null) or (thing is Building and (thing as Building).village == _player.village):
 		return "Kein Block in Reichweite"
 	var problem: String = _aim.harvest_problem(hit.position) if thing == null else ""
+	if thing == null and problem.is_empty() and (Explosion.carries_tree(hit.position, _aim.world.generator) \
+			or Explosion.carries_building(hit.position, Explosion.building_boxes(_player.village))):
+		problem = "Der Boden unter Gebäuden und Bäumen bleibt stehen"
 	if problem.is_empty():
 		var at: Vector3 = Vector3(hit.position) + Vector3.ONE * 0.5 if thing == null else thing.global_position
 		Explosion.blast(_player.get_parent(), at, ability["damage"], _explosion(ability), _player, _aim.world, _player.village)
@@ -148,7 +153,13 @@ func _rain(ability: Dictionary) -> String:
 	var hit: VoxelRaycastResult = _aim.pointed_voxel(ability["range"])
 	if foe == null and hit == null:
 		return "Zu weit weg"
-	var at: Vector3 = Vector3(hit.position) + Vector3(0.5, 1.0, 0.5) if foe == null else foe.global_position
+	var at: Vector3
+	if foe != null:
+		at = foe.global_position
+	else:  # auf dem Boden: unter dem Laub oder am Fuß der Wand, auf die man zielt
+		var cell: Vector3i = hit.previous_position
+		var ground: int = _aim.world.ground_y(cell.x, cell.z, cell.y)
+		at = Vector3(cell.x + 0.5, cell.y if ground == -1000 else ground, cell.z + 0.5)
 	ArrowRain.fall(_player.get_parent(), at, ability, _player, _aim.world)
 	AbilityRing.spread(_player.get_parent(), at, ability["radius"], Color.html(String(ability["color"])))
 	return ""

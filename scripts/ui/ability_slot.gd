@@ -61,7 +61,7 @@ func _process(_delta: float) -> void:
 	var learned: bool = _player.hero.researched.has(_id)
 	var left: float = _player.abilities.wait_left(_id)
 	_icon.modulate = Color(_color, 1.0 if learned and _player.abilities.energy >= _cost else 0.25)
-	_key.modulate.a = 0.4 if not learned else 1.0 if left <= 0.0 else 0.0  # in der Wartezeit stehen dort die Sekunden
+	_key.modulate.a = 0.0 if left > 0.0 else 1.0 if learned else 0.4  # in der Wartezeit stehen dort die Sekunden
 	_wait.value = _player.abilities.wait_share(_id)
 	_seconds.text = "" if left <= 0.0 else str(ceili(left))
 	_style.border_color = _color if _player.buffs.has(_id) else ItemSlot.BORDER_NORMAL

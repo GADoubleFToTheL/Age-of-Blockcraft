@@ -22,9 +22,7 @@ static func blast(root: Node, at: Vector3, damage: float, explosion: Dictionary,
 				if amount > 0.0:
 					target.call("take_damage", amount, shooter)
 	if world != null:
-		var boxes: Array[AABB] = []
-		for building: Node3D in ([] if village == null else village.all_buildings()):
-			boxes.append((building as Building).get_aabb())
+		var boxes: Array[AABB] = building_boxes(village)
 		var take: Callable = explosion.get("take", Callable())
 		for cell: Vector3i in crater_cells(at, float(explosion.get("crater", 0.0))):
 			if not carries_building(cell, boxes) and not carries_tree(cell, world.generator) and world.is_loaded(cell, 0) and world.is_solid(cell) \
@@ -54,6 +52,14 @@ static func crater_cells(at: Vector3, radius: float) -> Array[Vector3i]:
 				if at.distance_to(Vector3(x, y, z) + Vector3.ONE * 0.5) <= radius:
 					result.append(Vector3i(x, y, z))
 	return result
+
+
+## Die Gebäude aller Völker, für carries_building.
+static func building_boxes(village: Village) -> Array[AABB]:
+	var boxes: Array[AABB] = []
+	for building: Node3D in ([] if village == null else village.all_buildings()):
+		boxes.append((building as Building).get_aabb())
+	return boxes
 
 
 ## Steht auf diesem Block (irgendwo darüber) eines dieser Gebäude?

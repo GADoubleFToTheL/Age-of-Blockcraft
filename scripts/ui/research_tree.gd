@@ -222,7 +222,7 @@ func _refresh() -> void:
 
 
 ## Kästchen und Überschriften nur einmal anlegen: Ein Neubau mitten im Klick (z. B. weil gerade ein Dorfbewohner
-## abliefert) würde den Klick verschlucken. Danach ändert _update_node nur Farbe, Sperre und Info-Text.
+## abliefert) würde den Klick verschlucken. Danach ändert _update_node nur Text, Farbe, Sperre und Info.
 func _build_nodes() -> void:
 	var techs: Dictionary = _techs()
 	var cells: Dictionary = layout(techs)
@@ -243,7 +243,6 @@ func _build_nodes() -> void:
 		var at := Vector2(cell.x * (NODE_SIZE.x + GAP.x), HEADER_HEIGHT + cell.y * (NODE_SIZE.y + GAP.y))
 		_positions[id] = at
 		var button := Button.new()
-		button.text = node_text(techs[id], _items) if _hero == null else hero_text(_hero, id)
 		button.position = at
 		button.size = NODE_SIZE
 		button.focus_mode = Control.FOCUS_NONE
@@ -266,6 +265,7 @@ func _update_node(id: String) -> void:
 	var button: Button = _buttons[id]
 	var tech: Dictionary = _techs()[id]
 	var problem: String = _research.research_problem(id, _village, _inventory)
+	button.text = node_text(tech, _items) if _hero == null else hero_text(_hero, id)  # Verbesserungen ändern die Energie
 	button.modulate = Color.WHITE
 	button.remove_theme_color_override("font_disabled_color")
 	if _research.researched.has(id):

@@ -136,7 +136,7 @@
 		"applies_to": [
 			"weapon"
 		],
-		"description": "Mehr Schaden (wirkt ab dem Kampf in Etappe 8).",
+		"description": "Mehr Schaden mit Schlägen und Schüssen.",
 		"levels": [
 			{
 				"level": 1,

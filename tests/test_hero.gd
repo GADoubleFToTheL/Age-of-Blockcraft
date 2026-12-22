@@ -140,7 +140,7 @@ func test_every_field_of_every_class_can_be_learned() -> void:
 		assert_float(all.points).override_failure_message("'%s': es muss etwas zu entscheiden geben" % class_id).is_less(nodes.size() - 1.0)
 
 
-## Startbildschirm: fünf Karten; ein Spielstand von früher führt beim Weiterspielen zur Auswahl, statt gleich zu starten.
+## Startbildschirm: eine Karte je Klasse; ein Spielstand von früher führt beim Weiterspielen zur Auswahl, statt gleich zu starten.
 func test_menu_asks_for_the_class() -> void:
 	SaveGame.dir = "user://test_saves_hero"
 	SaveGame.write(1, {"mode": "endless_peaceful", "block_names": []}, {"play_time": 1.0})
@@ -149,7 +149,7 @@ func test_menu_asks_for_the_class() -> void:
 	add_child(menu)
 	assert_bool(_texts(menu).has("Platz 2 – Normal · Magier, Stufe 3 · 1 min · heute")).is_true()
 	(_button(menu, "Weiterspielen")).pressed.emit()
-	assert_int(menu.find_children("*", "SubViewport", true, false).size()).is_equal(5)
+	assert_int(menu.find_children("*", "SubViewport", true, false).size()).is_equal(menu._classes.size())
 	assert_int(_texts(menu).filter(func(text: String) -> bool: return text.begins_with("Ohne Gegner")).size()).is_equal(2)  # friedliche Welt
 	_button(menu, "Zurück").pressed.emit()
 	assert_bool(_button(menu, "Beenden") != null).is_true()

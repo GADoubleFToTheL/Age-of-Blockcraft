@@ -21,7 +21,7 @@
 					"name": "Feuerkugel",
 					"level": 1,
 					"free": true,
-					"description": "Fliegt {range} Blöcke weit und macht {damage} Schaden im Umkreis von {radius} Blöcken.",
+					"description": "Fliegt {range} Blöcke weit und macht im Umkreis von {radius} Blöcken bis zu {damage} Schaden.",
 					"ability": {
 						"icon": "fireball", "color": "#ff8a2b", "sound": "fire",
 						"slot": 1, "kind": "shot", "energy": 20, "cooldown": 1.5,
@@ -56,13 +56,13 @@
 					"level": 1,
 					"description": "Die Feuerkugel bricht Blöcke heraus, die du auch von Hand abbauen könntest. Sie landen im Rucksack.",
 					"effects": [
-						{ "stat": "fireball.crater", "op": "add", "value": 1.5 }
+						{ "stat": "fireball.crater", "op": "add", "value": 1.2 }
 					]
 				},
 				"fire_chunk": {
 					"name": "Feuerbrocken",
 					"level": 4,
-					"description": "Langsames, schweres Geschoss: {damage} Schaden im Umkreis von {radius} Blöcken.",
+					"description": "Langsames, schweres Geschoss: im Umkreis von {radius} Blöcken bis zu {damage} Schaden.",
 					"ability": {
 						"icon": "fire_chunk", "color": "#ff5a2b", "sound": "fire_big",
 						"slot": 3, "kind": "shot", "energy": 60, "cooldown": 30,
@@ -140,6 +140,7 @@
 						"radius": 6, "heal": 12, "damage": 0, "seconds": 30,
 						"own": [
 							{ "stat": "mining_speed", "op": "mul", "value": 1.25 },
+							{ "stat": "build_speed", "op": "mul", "value": 1.25 },
 							{ "stat": "unit_speed", "op": "mul", "value": 1.15 },
 							{ "stat": "move_speed", "op": "mul", "value": 1.15 }
 						]
@@ -169,7 +170,7 @@
 				"tough_heart": {
 					"name": "Zähes Herz",
 					"level": 1,
-					"description": "30 Leben mehr, und die Erholung beginnt schon nach 4 statt 8 Sekunden.",
+					"description": "30 Leben mehr, und die Erholung beginnt schon nach 4 statt 8 Sekunden. (Nur im Kampf)",
 					"effects": [
 						{ "stat": "max_health", "op": "add", "value": 30 },
 						{ "stat": "health_regen_delay", "op": "mul", "value": 0.5 }
@@ -220,7 +221,7 @@
 					"name": "Neuer Morgen",
 					"level": 6,
 					"requires": ["great_healing"],
-					"description": "Die Große Heilung ist 20 Sekunden früher wieder bereit und repariert Gebäude um 90 Leben mehr.",
+					"description": "Die Große Heilung ist 20 Sekunden früher wieder bereit und repariert Gebäude zweieinhalbmal so stark.",
 					"effects": [
 						{ "stat": "great_healing.cooldown", "op": "add", "value": -20 },
 						{ "stat": "great_healing.repair", "op": "add", "value": 90 }
@@ -285,7 +286,7 @@
 				"strong_arms": {
 					"name": "Starke Arme",
 					"level": 1,
-					"description": "Du baust 25 % schneller ab und machst 15 % mehr Schaden.",
+					"description": "Du baust 25 % schneller ab, und deine Schläge und Schüsse machen 15 % mehr Schaden.",
 					"effects": [
 						{ "stat": "mining_speed", "op": "mul", "value": 1.25 },
 						{ "stat": "damage", "op": "mul", "value": 1.15 }
@@ -294,7 +295,7 @@
 				"horn_call": {
 					"name": "Hornstoß",
 					"level": 4,
-					"description": "Du und deine Leute im Umkreis von {radius} Blöcken machen {seconds} Sekunden lang 40 % mehr Schaden und laufen 20 % schneller.",
+					"description": "Du und deine Leute im Umkreis von {radius} Blöcken machen {seconds} Sekunden lang mit Schlägen und Schüssen 40 % mehr Schaden und laufen 20 % schneller.",
 					"ability": {
 						"icon": "horn_call", "color": "#ffc04d", "sound": "horn",
 						"slot": 3, "kind": "circle", "energy": 50, "cooldown": 30,
@@ -309,7 +310,7 @@
 				"rock": {
 					"name": "Fels in der Brandung",
 					"level": 4,
-					"description": "1 Schaden weniger je Treffer, 20 Leben mehr und doppelt so schnelle Erholung.",
+					"description": "1 Schaden weniger je Treffer, 24 Leben mehr und doppelt so schnelle Erholung. (Nur im Kampf)",
 					"effects": [
 						{ "stat": "armor", "op": "add", "value": 1 },
 						{ "stat": "max_health", "op": "add", "value": 20 },
@@ -347,7 +348,7 @@
 				"second_wind": {
 					"name": "Zweite Luft",
 					"level": 6,
-					"description": "Deine Energie lädt doppelt so schnell, und du hast 20 Leben mehr.",
+					"description": "Deine Energie lädt doppelt so schnell, und du hast 24 Leben mehr.",
 					"effects": [
 						{ "stat": "energy_regen", "op": "mul", "value": 2.0 },
 						{ "stat": "max_health", "op": "add", "value": 20 }
@@ -382,7 +383,7 @@
 				"blast_charge": {
 					"name": "Sprengladung",
 					"level": 1,
-					"description": "Sprengt ein Loch in den Block im Fadenkreuz. Was du auch von Hand abbauen könntest, landet im Rucksack. Gegner daneben nehmen {damage} Schaden.",
+					"description": "Sprengt ein Loch in den Block im Fadenkreuz. Was du auch von Hand abbauen könntest, landet im Rucksack. Gegner daneben nehmen bis zu {damage} Schaden.",
 					"ability": {
 						"icon": "blast_charge", "color": "#ff9f40",
 						"slot": 2, "kind": "blast", "energy": 40, "cooldown": 12,
@@ -505,7 +506,7 @@
 				"thrifty": {
 					"name": "Sparsam",
 					"level": 1,
-					"description": "4 von 10 Schüssen kosten keine Munition.",
+					"description": "4 von 10 Schüssen kosten keine Munition. (Nur im Kampf)",
 					"effects": [
 						{ "stat": "ammo_saved", "op": "add", "value": 0.4 }
 					]

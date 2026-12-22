@@ -136,6 +136,7 @@ func test_healing_ring_reaches_own_people_only_nearby() -> void:
 	player.abilities.use(1)
 	assert_float(near.health).is_equal(60.0 + player.hero.ability("healing_ring")["heal"])
 	assert_float(near.mining_duration(2.5)).is_equal_approx(2.0, 0.001)  # arbeitet 25 % schneller
+	assert_float(near._stat("build_speed", 1.0)).is_equal(1.25)
 	assert_float(player.stat("move_speed", 5.0)).is_equal_approx(5.75, 0.001)
 	assert_float(far.health).is_equal(60.0)
 	assert_float(far.mining_duration(2.5)).is_equal(2.5)
@@ -144,7 +145,7 @@ func test_healing_ring_reaches_own_people_only_nearby() -> void:
 	assert_float(hut.health).is_equal(60.0)  # Gebäude erst mit der Großen Heilung
 	near.buffs.tick(30.0)
 	assert_float(near.mining_duration(2.5)).is_equal(2.5)
-	near.take_damage(9999.0)
+	near.take_damage(near.health + 1.0)
 	near.heal(50.0)  # Besiegte stehen nicht wieder auf
 	assert_float(near.health).is_less_equal(0.0)
 
@@ -157,6 +158,8 @@ func test_great_healing_repairs_and_blessing_protects() -> void:
 	assert_int(unit._carry_limit()).is_equal(10)
 	player.abilities.use(3)
 	assert_float(hut.health).is_equal(160.0)  # 10 + 60 + 90 (Neuer Morgen)
+	hut.heal(9999.0)
+	assert_float(hut.health).is_equal(200.0)  # nie mehr als neu
 	assert_int(unit._carry_limit()).is_equal(15)
 	player.abilities.energy = 100.0
 	player.abilities.use(2)
@@ -183,6 +186,20 @@ func test_frost_slows_enemies_and_wears_off() -> void:
 	assert_float(wall.health).is_equal(200.0)
 	foe.buffs.tick(4.0)
 	assert_float(foe._stat("unit_speed", 4.0)).is_equal(4.0)
+
+
+## Wer friert, schlägt im Kampf auch nur halb so oft zu.
+func test_frozen_enemy_strikes_half_as_often() -> void:
+	var player: Player = _player("mage", false)
+	var foe: Villager = _unit(_enemy, Vector3(1, 0, 0))
+	foe._world = player._interaction.world
+	foe._gravity = 0.0
+	player.hero.researched["frost_ring"] = true
+	player.abilities.use(2)
+	foe.order_attack(player)
+	for i: int in 30:  # 3 Sekunden: Schläge nach 0 und 2 statt nach 0, 1 und 2
+		foe._physics_process(0.1)
+	assert_float(player.health).is_equal(90.0)
 
 
 func test_whirl_hits_everyone_around() -> void:
@@ -263,6 +280,38 @@ func test_blast_only_takes_what_the_hand_could_get() -> void:
 	player.abilities.use(2)
 	assert_bool(solid.has(Vector3i(0, -2, -4))).is_false()
 	assert_int(player.inventory.count("copper_ore")).is_equal(1)
+
+
+## Hier trifft das Fadenkreuz immer den Block im Nullpunkt.
+class PointedWorld extends CellWorld:
+	func raycast(_from: Vector3, _direction: Vector3, _max_distance: float) -> VoxelRaycastResult:
+		return VoxelRaycastResult.new()
+
+
+func _pointed_world(player: Player, cells: Dictionary) -> void:
+	player._interaction.world = PointedWorld.new(auto_free(VoxelTerrain.new()), GameData.load_json(GameData.BLOCKS_PATH))
+	player._interaction.world.solid = cells
+
+
+## Der Boden unter einem Gebäude bleibt stehen: Zielt man darauf, kostet es nichts, und der Grund steht da.
+func test_blast_under_a_building_costs_nothing() -> void:
+	var player: Player = _player("builder")
+	_pointed_world(player, {Vector3i.ZERO: "dirt"})
+	_building(_own, Vector3i(-1, 5, -1))  # weit genug oben, um nicht selbst im Fadenkreuz zu stehen
+	assert_str(player.abilities.use(2)).is_equal("Der Boden unter Gebäuden und Bäumen bleibt stehen")
+	assert_float(player.abilities.energy).is_equal(100.0)
+	_own.buildings.clear()
+	assert_str(player.abilities.use(2)).is_empty()
+	assert_int(player.inventory.count("dirt")).is_equal(1)
+
+
+## Pfeilregen auf einen Baum: Die Pfeile fallen durch das Laub, getroffen wird also am Boden darunter.
+func test_arrow_rain_lands_on_the_ground() -> void:
+	var player: Player = _player("archer")
+	_pointed_world(player, {Vector3i.ZERO: "leaves", Vector3i(0, -4, 0): "dirt"})
+	assert_str(player.abilities.use(3)).is_empty()
+	var rain: Array[Node] = get_children().filter(func(n: Node) -> bool: return n is ArrowRain)
+	assert_vector((rain[0] as Node3D).global_position).is_equal(Vector3(0.5, -3.0, 0.5))
 
 
 ## Warum ein Block nicht in den Rucksack kommt, steht im selben Wortlaut da wie beim Abbauen von Hand.
@@ -389,7 +438,9 @@ func test_arrow_rain_hits_everyone_there_wave_by_wave() -> void:
 func test_upgrades_change_abilities() -> void:
 	var player: Player = _player("warrior")
 	player.health = 40.0
+	var bystander: Villager = _unit(_own, Vector3.ZERO)
 	assert_str(player.abilities.use(1)).is_empty()
+	assert_bool(bystander.buffs.has(player.hero.ability_on(1))).is_false()  # der Sturmlauf gilt nur der Figur
 	assert_float(player.abilities.energy).is_equal(85.0)  # 25 − 10 (Leichte Beine)
 	assert_float(player.stat("move_speed", 5.0)).is_equal_approx(8.5, 0.001)
 	player.abilities.use(3)
@@ -398,6 +449,23 @@ func test_upgrades_change_abilities() -> void:
 	var helper: Villager = _unit(_own, Vector3(8, 0, 0))
 	builder.abilities.use(1)
 	assert_float(helper.mining_duration(3.0)).is_equal(1.5)  # Vorarbeiter: der Arbeitsrausch reicht bis zu den Leuten
+
+
+## Sparsam und Werkzeugpflege entscheiden jedes Mal neu: über viele Schüsse und Schläge nachgezählt.
+func test_thrifty_and_tool_care_save_in_the_long_run() -> void:
+	seed(7)
+	var archer: Player = _player("archer")
+	archer.inventory.add("bow", 1)
+	archer.inventory.add("arrow", 64)
+	for i: int in 50:
+		archer._interaction._charge = 1000.0
+		archer._interaction._shoot(Equipment.ranged_of(archer.inventory.get_selected(), archer._items))
+	assert_int(64 - archer.inventory.count("arrow")).is_between(20, 40)  # im Schnitt 30
+	var builder: Player = _player("builder")
+	builder.inventory.add("stone_pickaxe", 1)
+	for i: int in 50:
+		builder._interaction._wear_held()
+	assert_int(int(builder.inventory.get_selected()["durability"])).is_between(90, 120)  # 130 − im Schnitt 25
 
 
 ## Felder neben der Schnellleiste: blass ohne Energie, Vorhang und Sekunden in der Wartezeit, leuchtender Rand bei Wirkung.
@@ -419,6 +487,12 @@ func test_slot_shows_state() -> void:
 	assert_float(slots[0]._wait.value).is_equal_approx(0.8, 0.001)
 	assert_str(slots[0]._seconds.text).is_equal("4")
 	assert_that(slots[0]._style.border_color).is_equal(slots[0]._color)
+	player.hero.researched["blessing"] = true
+	assert_str(player.abilities.use(2)).is_empty()
+	player.hero.researched.erase("blessing")  # umgelernt, während sie noch wartet
+	slots[1]._process(0.0)
+	assert_float(slots[1]._key.modulate.a).is_equal(0.0)  # dort stehen die Sekunden
+	assert_str(player.abilities.use(2)).contains("erst im Klassenbaum lernen")
 	player.buffs.tick(60.0)
 	player.abilities.tick(60.0)
 	player.abilities.energy = 20.0

@@ -35,7 +35,8 @@ static func at(id: String, position: Vector3, source: Object = null) -> void:
 
 ## Ton ohne Ort: Knöpfe, Meldungen und was die Figur selbst macht.
 static func ui(id: String) -> void:
-	_get_node()._play(id, null, _get_node())  # eigene Quelle: Einheiten verdrängen den eigenen Schlag oder Schuss nicht
+	if not id.is_empty():
+		_get_node()._play(id, null, _get_node())  # eigene Quelle: Einheiten verdrängen den eigenen Schlag oder Schuss nicht
 
 
 static func start_music() -> void:

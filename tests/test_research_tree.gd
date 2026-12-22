@@ -176,3 +176,8 @@ func test_class_window_learns_and_resets() -> void:
 		tree._refresh()
 		assert_str(tree._points_label.text).is_equal("Freie Klassenpunkte: 7")
 		assert_bool(tree._advance_button.visible).is_false()
+		for id: String in tree._buttons:
+			hero.research(id, village, inventory)
+		tree._refresh()
+		for id: String in tree._buttons:  # manche Verbesserung senkt die Energie, die auf dem Kästchen steht
+			assert_str((tree._buttons[id] as Button).text).is_equal(ResearchTree.hero_text(hero, id))

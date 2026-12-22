@@ -123,10 +123,14 @@ func _ready() -> void:
 	_village.research.milestone.connect(func(_title: String, points: int) -> void: _player.hero.gain("milestone", points))
 	if not saved.is_empty():
 		_restore(saved)  # vor den Verbindungen unten: das Wiederaufbauen soll kein Spielende melden
-	if saved.is_empty() or String(SaveGame.read_header(GameSession.slot).get("class", "")).is_empty():  # neu, oder gerade nachgewählt
+	var note: String = String(_mode.get("goal_text", ""))
+	if saved.is_empty() or String(SaveGame.read_header(GameSession.slot).get("class", "")) != _player.hero.class_id:  # neu, oder nachgewählt
 		var start_items: Dictionary = _player.hero.info("start_items", {})
 		for item_id: String in start_items:
-			_player.inventory.add(item_id, int(start_items[item_id]))
+			var rest: int = _player.inventory.add(item_id, int(start_items[item_id]))
+			if rest > 0:
+				_village.add_stock(item_id, rest)
+				note = "Rucksack voll: Deine Start-Ausrüstung liegt im Dorf-Vorrat"
 	_autosave_seconds = float(settings.get("autosave_minutes", 5.0)) * 60.0
 	_autosave_left = _autosave_seconds
 	_player.menu_chosen.connect(_on_menu_chosen)
@@ -134,8 +138,7 @@ func _ready() -> void:
 	for village: Village in _villages:
 		village.changed.connect(_check_end)  # ein zerstörtes Gebäude meldet das Dorf als Änderung
 		village.research.changed.connect(_check_end)  # Ziel "Zeitalter erreichen"
-	_player.show_message("Der Spielstand war nicht lesbar – ein neues Spiel beginnt" if GameSession.load_save and saved.is_empty() \
-		else String(_mode.get("goal_text", "")), 8.0)
+	_player.show_message("Der Spielstand war nicht lesbar – ein neues Spiel beginnt" if GameSession.load_save and saved.is_empty() else note, 8.0)
 
 
 func _exit_tree() -> void:
@@ -413,7 +416,18 @@ func _leave(to_menu: bool) -> void:
 	if to_menu:
 		get_tree().change_scene_to_file(MENU_SCENE)
 	else:
-		get_tree().quit()
+		_quit(get_tree())
+
+
+## Die Voxel-Engine stürzt beim Beenden ab, solange noch Gelände auf sein Freigeben wartet. Also erst die Welt entladen (damit
+## kein neues dazukommt), dann warten, bis nichts mehr ansteht – höchstens ein paar Sekunden. Statisch, weil die Welt dann weg ist.
+static func _quit(tree: SceneTree) -> void:
+	tree.unload_current_scene.call_deferred()
+	for i: int in 300:
+		await tree.process_frame
+		if tree.current_scene == null and int(VoxelEngine.get_stats()["tasks"]["main_thread"]) == 0:
+			break
+	tree.quit()
 
 
 ## Fenster schließen (X oder Alt+F4): erst speichern.

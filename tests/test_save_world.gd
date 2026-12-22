@@ -146,6 +146,22 @@ func test_class_earns_experience_and_comes_back() -> void:
 	GameSession.class_id = ""
 
 
+## Heiße Öfen des Magiers: nur die eigenen laufen schneller, nicht die des Gegners.
+func test_own_ovens_follow_the_class() -> void:
+	GameSession.load_save = false
+	GameSession.class_id = "mage"
+	var world: Node = auto_free(WORLD.instantiate())
+	add_child(world)
+	world._player.hero.researched["hot_ovens"] = true
+	for i: int in 2:
+		_place(world, world._villages[i], "smelter", Vector3i(10 + 150 * i, 20, 10), true)
+		world._villages[i].stock.merge({"copper_ore": 1, "tin_ore": 1, "wood": 1}, true)
+	world._process(8.0)  # ein Durchgang braucht 10 Sekunden
+	assert_int(world._village.get_stock("bronze")).is_equal(2)
+	assert_int(world._village.enemies[0].get_stock("bronze")).is_equal(0)
+	GameSession.class_id = ""
+
+
 ## Bogen und Pfeile des Schützen: einmal am Anfang oder wenn ein alter Stand seine Klasse bekommt, nicht bei jedem Laden.
 func test_start_items_are_given_once() -> void:
 	GameSession.load_save = false
@@ -163,6 +179,8 @@ func test_start_items_are_given_once() -> void:
 	add_child(world)
 	assert_int(world._player.inventory.count("bow")).is_equal(1)
 	assert_int(world._player.inventory.count("arrow")).is_equal(2)
+	world._player.inventory.add("dirt", 99999)  # kein Platz mehr für einen zweiten Bogen
+	assert_bool(await world.save_game()).is_true()
 	world.free()
 	var header: Dictionary = SaveGame.read_header(1)
 	header.erase("class")  # so sehen Stände von früher aus
@@ -170,6 +188,8 @@ func test_start_items_are_given_once() -> void:
 	world = auto_free(WORLD.instantiate())
 	add_child(world)
 	assert_int(world._player.inventory.count("arrow")).is_equal(34)
+	assert_int(world._village.get_stock("bow")).is_equal(1)
+	assert_str(world._player._hud._hint.text).contains("liegt im Dorf-Vorrat")
 	GameSession.class_id = ""
 
 
