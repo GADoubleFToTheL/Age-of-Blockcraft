@@ -26,25 +26,38 @@ func test_flattest_origin_prefers_level_ground_then_nearest() -> void:
 const PLAN: Array = [{"build": "hut"}, {"research": "stone_tools"}, {"build": "barracks"}, {"train": "clubman", "count": 2}, {"advance": 2}]
 
 
-func test_next_step_is_the_first_open_one() -> void:
+func test_open_steps_are_in_plan_order() -> void:
+	var first := func(state: Dictionary) -> Dictionary: return AiVillage.open_steps(PLAN, state).front()
 	var state: Dictionary = {"buildings": {}, "units": {}, "researched": {}, "age": 1}
-	assert_dict(AiVillage.next_step(PLAN, state)).is_equal({"build": "hut"})
+	assert_array(AiVillage.open_steps(PLAN, state)).is_equal(PLAN)
 	state["buildings"] = {"hut": 1}
-	assert_dict(AiVillage.next_step(PLAN, state)).is_equal({"research": "stone_tools"})
+	assert_dict(first.call(state)).is_equal({"research": "stone_tools"})
 	state["researched"] = {"stone_tools": true}
 	state["buildings"] = {"hut": 1, "barracks": 1}
-	assert_dict(AiVillage.next_step(PLAN, state)).is_equal({"train": "clubman", "count": 2})
+	assert_dict(first.call(state)).is_equal({"train": "clubman", "count": 2})
 	state["units"] = {"clubman": 1, "gatherer": 5}
-	assert_dict(AiVillage.next_step(PLAN, state)).is_equal({"train": "clubman", "count": 2})  # einer reicht nicht
+	assert_array(AiVillage.open_steps(PLAN, state)).is_equal([{"train": "clubman", "count": 2}, {"advance": 2}])  # einer reicht nicht
 	state["units"] = {"clubman": 2}
-	assert_dict(AiVillage.next_step(PLAN, state)).is_equal({"advance": 2})
+	assert_dict(first.call(state)).is_equal({"advance": 2})
 	state["age"] = 2
-	assert_dict(AiVillage.next_step(PLAN, state)).is_empty()  # alles erledigt
+	assert_array(AiVillage.open_steps(PLAN, state)).is_empty()  # alles erledigt
 	state["units"] = {"clubman": 1}  # einer ist gefallen: nachbilden geht vor
-	assert_dict(AiVillage.next_step(PLAN, state)).is_equal({"train": "clubman", "count": 2})
+	assert_dict(first.call(state)).is_equal({"train": "clubman", "count": 2})
 	state["buildings"] = {"hut": 1}  # Kaserne zerstört: erst wieder bauen
-	assert_dict(AiVillage.next_step(PLAN, state)).is_equal({"build": "barracks"})
+	assert_dict(first.call(state)).is_equal({"build": "barracks"})
 	assert_bool(AiVillage.step_done({"build": "hut", "count": 2}, {"buildings": {"hut": 1}})).is_false()
+	# "after": vorher ist der Schritt noch nicht dran
+	assert_bool(AiVillage.step_done({"advance": 2, "after": 900}, {"age": 1, "time": 899.0})).is_true()
+	assert_bool(AiVillage.step_done({"advance": 2, "after": 900}, {"age": 1, "time": 900.0})).is_false()
+
+
+func test_affordable_leaves_what_is_put_aside() -> void:
+	var stock: Dictionary = {"wood": 50, "stone": 5}
+	assert_bool(AiVillage.affordable({"wood": 50}, {}, stock)).is_true()
+	assert_bool(AiVillage.affordable({"wood": 25}, {"wood": 30}, stock)).is_false()  # 30 liegen für Früheres bereit
+	assert_bool(AiVillage.affordable({"wood": 20}, {"wood": 30, "stone": 60}, stock)).is_true()  # Stein braucht er nicht
+	assert_bool(AiVillage.affordable({"tin_ore": 1}, {}, stock)).is_false()
+	assert_bool(AiVillage.affordable({}, {"wood": 99}, stock)).is_true()
 
 
 func test_raw_needs_replace_crafted_items_by_ingredients() -> void:
@@ -146,6 +159,44 @@ func test_brain_says_what_is_missing_then_pays_and_moves_on() -> void:
 	assert_dict(village.planner.needs).is_empty()
 
 
+func test_brain_does_the_next_affordable_step_while_something_is_missing() -> void:
+	# Für den Aufstieg (100 Holz, 60 Stein, 5 Feuerstein) fehlt nur der Feuerstein: das Holz dafür bleibt liegen.
+	var ai: AiVillage = _brain([{"advance": 2}, {"train": "clubman", "count": 5}, {"research": "stone_tools"}])
+	var village: Village = ai.village
+	var barracks: Building = _building(village, "barracks", Vector3i(10, 0, 0))
+	village.research.points = 100.0
+	village.add_stock("stone", 60)
+	village.add_stock("wood", 124)
+	ai.think()
+	assert_array(barracks.train_queue).is_empty()  # 25 Holz für einen Keulenkämpfer sind nicht übrig
+	assert_int(village.get_stock("wood")).is_equal(124)
+	village.add_stock("wood", 1)
+	ai.think()
+	assert_array(barracks.train_queue).contains_exactly(["clubman"])
+	assert_int(village.get_stock("wood")).is_equal(100)
+	assert_dict(village.planner.needs).is_equal({"flint": 5})  # geholt wird, was dem ersten Schritt fehlt
+	village.add_stock("wood", 20)
+	village.add_stock("stone", 5)
+	ai.think()
+	assert_bool(village.research.researched.has("stone_tools")).is_false()  # was übrig ist, spart der nächste Keulenkämpfer an
+
+
+func test_brain_advances_one_age_at_a_time_and_not_too_early() -> void:
+	# Der Aufstieg in die Eisenzeit steht offen im Plan, darf aber nicht den in die Bronzezeit vorwegnehmen.
+	var ai: AiVillage = _brain([{"advance": 2, "after": 100}, {"advance": 3}])
+	for tech: String in ["stone_tools", "fire"]:
+		ai.village.research.researched[tech] = true
+	ai.village.add_stock("wood", 100)
+	ai.village.add_stock("stone", 60)
+	ai.village.add_stock("flint", 5)
+	ai._time = 99.0
+	ai.think()
+	assert_int(ai.village.research.age).is_equal(1)
+	ai._time = 100.0
+	ai.think()
+	assert_int(ai.village.research.age).is_equal(2)
+
+
 func test_brain_trains_soldiers_and_asks_for_a_house_when_full() -> void:
 	var ai: AiVillage = _brain([{"train": "clubman", "count": 2}])
 	var village: Village = ai.village
@@ -157,7 +208,7 @@ func test_brain_trains_soldiers_and_asks_for_a_house_when_full() -> void:
 	assert_int(village.get_stock("wood")).is_equal(10)
 	ai.think()
 	assert_array(barracks.train_queue).has_size(2)  # die zwei in Ausbildung zählen schon: kein dritter
-	var full: AiVillage = _brain([{"train": "clubman", "count": 5}])
+	var full: AiVillage = _brain([{"train": "clubman", "count": 5}, {"advance": 2}])
 	_building(full.village, "barracks", Vector3i(10, 0, 0))
 	full.village.add_stock("wood", 25)
 	for i: int in 4:  # Steinzeit: Platz für 4
@@ -165,6 +216,9 @@ func test_brain_trains_soldiers_and_asks_for_a_house_when_full() -> void:
 	full.think()
 	assert_dict(full.village.planner.needs).is_equal({"wood": 5})  # kein Platz: erst eine Hütte (30 Holz, 25 sind da)
 	assert_int(full.village.get_stock("wood")).is_equal(25)  # und kein Soldat, für den kein Platz wäre
+	_building(full.village, "hut", Vector3i(20, 0, 0)).progress = 0.0
+	full.think()  # Hütte im Bau: Dafür ist nichts mehr zu holen, also holen sie schon, was der nächste Schritt braucht
+	assert_dict(full.village.planner.needs).is_equal({"wood": 75, "stone": 60, "flint": 5})
 
 
 func test_brain_attacks_after_the_grace_period_and_grows() -> void:
@@ -197,6 +251,24 @@ func test_brain_attacks_after_the_grace_period_and_grows() -> void:
 	village.enemies.clear()
 
 
+func test_brain_keeps_a_guard_at_home() -> void:
+	var ai: AiVillage = _brain([], {"first_after": 100.0, "size": 3, "guard": 2, "defend_radius": 30.0})
+	var player_village := Village.new(10)
+	ai.village.enemies = [player_village]
+	_building(player_village, "hut", Vector3i(200, 0, 0))
+	var soldiers: Array[Villager] = []
+	for i: int in 2:
+		soldiers.append(_soldier(ai.village, Vector3(5 + i, 0, 5)))
+	ai._time = 100.0
+	ai.think()
+	assert_int(ai._raid.size()).is_equal(0)  # nur die Wache ist da: niemand zieht los
+	for i: int in 2:
+		soldiers.append(_soldier(ai.village, Vector3(5 + i, 0, 8)))
+	ai.think()
+	assert_array(soldiers.map(func(s: Villager) -> bool: return s.is_attacking())).is_equal([true, true, false, false])
+	ai.village.enemies.clear()
+
+
 func test_brain_waits_one_pause_for_more_soldiers_then_goes_anyway() -> void:
 	# Der Plan will fünf Keulenkämpfer, aber es fehlt das Holz dafür (und es kommt keins).
 	var ai: AiVillage = _brain([{"train": "clubman", "count": 5}], {"first_after": 100.0, "size": 2, "pause": 50.0, "defend_radius": 30.0})
@@ -226,3 +298,38 @@ func test_brain_defends_its_village() -> void:
 	ai.think()
 	assert_object(guard.foe()).is_same(far)  # weiter weg als seine Sichtweite, aber im Schutzkreis des Dorfes
 	village.enemies.clear()
+
+
+## Merkt sich nur, was es bauen würde: ohne Welt gibt es keine Bauplätze.
+class PaperVillage extends AiVillage:
+	var built: Array[String] = []
+
+	func _build(id: String) -> bool:
+		built.append(id)
+		return true
+
+
+func _paper_brain(plan: Array, buildings: Dictionary) -> PaperVillage:
+	var village: Village = _brain([]).village
+	var ai: PaperVillage = auto_free(PaperVillage.new())
+	ai.configure(village, {"plan": plan, "think_seconds": 2.0}, buildings, UNITS, ITEMS)
+	village.add_stock("wood", 200)
+	return ai
+
+
+func test_brain_skips_buildings_of_a_later_age() -> void:
+	var ai: PaperVillage = _paper_brain([{"build": "smelter"}, {"build": "hut"}], {"smelter": {"age": 2, "cost": {"wood": 5}}, "hut": BUILDINGS["hut"]})
+	ai.think()
+	assert_array(ai.built).contains_exactly(["hut"])
+
+
+func test_brain_builds_no_house_when_the_unit_limit_is_reached() -> void:
+	var ai: PaperVillage = _paper_brain([{"train": "clubman", "count": 9}], BUILDINGS)
+	ai.village.unit_limit = 4
+	_building(ai.village, "barracks", Vector3i(10, 0, 0))
+	for i: int in 3:
+		_soldier(ai.village, Vector3(i, 0, 5))
+	ai.think()
+	assert_int(ai.village.queued_units()).is_equal(1)  # der Vierte ist in Ausbildung: voll
+	ai.think()
+	assert_array(ai.built).is_empty()

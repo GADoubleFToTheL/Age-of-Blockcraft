@@ -401,6 +401,13 @@ func test_ai_data() -> void:
 		assert_int(int(what.get("age", 1))).override_failure_message("Plan: %s kommt vor seinem Zeitalter" % str(step)).is_less_equal(age)
 		var tech: String = String(what.get("requires_tech", ""))
 		assert_bool(tech.is_empty() or researched.has(tech)).override_failure_message("Plan: %s braucht vorher '%s'" % [str(step), tech]).is_true()
+	# Alle Leute aus dem Plan müssen gleichzeitig Platz haben, sonst nehmen billige Schritte den teuren die letzten Plätze weg.
+	var people: Dictionary = {}
+	for step: Dictionary in ai["plan"]:
+		var id: String = String(step.get("train", step.get("build", "")))
+		var per_step: int = 1 if step.has("train") else (buildings.get(id, {}).get("spawns", []) as Array).size()
+		people[id] = maxi(int(people.get(id, 0)), int(step.get("count", 1)) * per_step)
+	assert_int(people.values().reduce(func(a: int, b: int) -> int: return a + b, 0)).is_less_equal(int(ai["unit_limit"]))
 	var attack: Dictionary = ai.get("attack", {})
 	for key: String in ["first_after", "size", "pause", "defend_radius"]:
 		assert_float(float(attack.get(key, 0.0))).override_failure_message("ai.json attack: '%s' fehlt" % key).is_greater(0.0)
@@ -428,6 +435,8 @@ func test_work_data() -> void:
 		assert_bool(gatherable.has(item_id)).override_failure_message("work.json: '%s' kann kein Dorfbewohner holen" % item_id).is_true()
 	for item_id: String in work.get("also_pick_up", []):
 		assert_bool(_items.has(item_id)).override_failure_message("work.json: Gegenstand '%s' gibt es nicht" % item_id).is_true()
+	for item_id: String in work.get("per_trip", {}):  # 0 hieße: alle suchen nur noch danach
+		assert_bool(gatherable.has(item_id) and int(work["per_trip"][item_id]) > 0).override_failure_message("work.json: per_trip '%s'" % item_id).is_true()
 	for item_id: String in work["wanted_stock"]:
 		assert_int(int(work["wanted_stock"][item_id])).is_greater(0)
 		var reachable: bool = gatherable[item_id] == "wood" or item_id in work.get("follow_veins_of", []) or item_id in work.get("dig_stairs_for", [])

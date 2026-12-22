@@ -63,6 +63,14 @@ func test_pick_item_puts_the_next_project_first() -> void:
 	assert_str(WorkPlanner.pick_item(WANTED, stock, {"tin_ore": 5}, {}, 10, ALL)).is_equal("wood")  # was er nicht holen darf, wählt er nicht
 
 
+func test_pick_item_sends_several_for_rare_things() -> void:
+	# 5 Zinnerz fehlen, und einer bringt im Schnitt nur 2 heim: Ein Dritter sucht noch mit, ein Vierter nicht mehr.
+	var pick := func(searching: int) -> String: return WorkPlanner.pick_item(WANTED, {}, {"tin_ore": 5}, {"tin_ore": searching}, 10,
+		["wood", "tin_ore"], {"tin_ore": 2})
+	assert_str(pick.call(2)).is_equal("tin_ore")
+	assert_str(pick.call(3)).is_equal("wood")
+
+
 func test_gatherable_follows_jobs_drops_and_research() -> void:
 	var jobs: Dictionary = {"wood": {"blocks": ["log", "leaves"]}, "stone": {"blocks": ["stone", "dirt", "clay", "tin_ore"]}}
 	assert_dict(WorkPlanner.gatherable(jobs, BLOCKS, null)).is_equal({"wood": "wood", "stone": "stone", "dirt": "stone", "clay": "stone", "tin_ore": "stone"})
@@ -170,6 +178,11 @@ func test_free_villagers_share_out_the_work() -> void:
 	village.planner.needs = {"wood": 30}
 	first._choose_item({})
 	assert_str(first.wanted_item()).is_equal("wood")  # fehlt fürs Vorhaben: geht vor
+	village.planner.config["per_trip"] = {"clay": 2}
+	village.planner.needs = {"clay": 5}
+	second._choose_item({})
+	first._choose_item({})
+	assert_array([first.wanted_item(), second.wanted_item()]).is_equal(["clay", "clay"])  # einer bringt nur 2 heim: beide suchen
 
 
 func test_an_order_stops_own_decisions_until_release() -> void:

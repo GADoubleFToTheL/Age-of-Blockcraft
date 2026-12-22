@@ -43,6 +43,9 @@ Blöcke abbauen → Rohstoffe → Gebäude → Einheiten → Forschung → näch
 Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir genauso wie beim Gegner-Volk:
 - **Aufgabe selbst wählen:** Sie sammeln, was dem Dorf am meisten fehlt (Wunsch-Vorrat in `data/work.json`).
 - **Klüger abbauen:** nächstes offen liegendes Vorkommen suchen, einer Ader folgen, nur wenn nötig eine Treppe graben.
+- **Sich absprechen:** Jeder nimmt sich einen Baum, zu dem noch keiner unterwegs ist. Fehlt für ein Vorhaben seltenes Erz,
+  suchen mehrere danach (`per_trip` in `data/work.json`: so viel bringt einer davon im Schnitt heim). Das wirkt bisher nur
+  beim Gegner-Volk: Deine Gebäude kosten kein rohes Erz, sondern Bronze und Eisen.
 - **Baustellen selbst bauen** und **bei Gefahr zum Lager fliehen**.
 
 ## 3. Zwei Fortschrittswege
@@ -175,6 +178,7 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - Modi stehen in `data/modes.json`. Jeder hat ein Ziel (`goal`) und Tempo-Faktoren (`factors`), die beim Einlesen auf
   Zahlen der anderen Dateien wirken (Bauzeit, Ausbildung, Schmelzen, Forschungspunkte, Nachwachsen, Angriffs-Uhr).
   - Schnell: alles doppelt so schnell; wer zuerst die Bronzezeit erreicht, gewinnt (Hauptlager zerstören zählt auch).
+    Der Gegner erreicht sie nach etwa 15 Minuten (`after` im Bauplan in `data/ai.json`).
   - Normal: Hauptlager des Gegners zerstören.
   - Lang: langsamer; alle Gebäude des Gegners zerstören.
   - Endlose Welt: kein Spielende, mit Gegner. Endlose Welt, friedlich: ohne Gegner (`"enemy": false`).
@@ -241,8 +245,8 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   Arten von Fähigkeiten reichen (`"kind"`): `circle` (Umkreis), `shot` (Geschoss), `blast` (Sprengladung), `leap` (Sprung),
   `rain` (Pfeilregen). Zahlen im Text (`{damage}`, `{radius}` …) füllt das Spiel aus den Werten. Auf der Auswahlseite passen im
   kleinsten Fenster fünf Klassen nebeneinander; für eine sechste müsste die Seite umgebaut werden.
-- **Stärke:** In Probekämpfen im echten Spiel eingestellt. Mit Klasse ist das Spiel bis etwa Minute 70 leichter als ohne, weil das
-  Gegner-Volk keine Klassen hat. Stellschrauben für den Gegner: `help_per_minute` und `attack` in `data/ai.json`.
+- **Stärke:** In Probekämpfen im echten Spiel eingestellt. Mit Klasse ist das Spiel leichter als ohne, weil das Gegner-Volk
+  keine Klassen hat. Seine Angriffe sind darauf abgestimmt (siehe 7).
 - Bewusst einfach: Wände schützen nicht vor Umkreis-Fähigkeiten. Energie, Wartezeiten und laufende Wirkungen stehen nicht im
   Spielstand.
 - Offen (Vorschläge): eigene Waffen je Klasse (z. B. Zauberstab), beschworene Helfer, Klassen für das Gegner-Volk.
@@ -263,7 +267,24 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Soldaten kosten Holz, Bronze und Eisen. Nahrung gibt es noch nicht.
 - Die KI nutzt keine Magie.
 - Die KI bekommt nichts geschenkt (`help_per_minute` ist leer). Erze findet sie nur mit Glück beim Graben,
-  die Eisenzeit erreicht sie deshalb spät.
+  die Eisenzeit erreicht sie deshalb mal nach 25, mal nach 45 Minuten.
+
+**Stand Etappe 16 (stärkeres Gegner-Volk, umgesetzt):**
+- Vorher kamen immer nur drei Keulenkämpfer, denn die Sammler standen sich im Weg und der Bauplan wartete stur auf jeden
+  fehlenden Rohstoff. Jetzt teilen sie sich auf (siehe 2b), und solange etwas fehlt, macht das Volk mit dem nächsten Schritt
+  weiter, den es bezahlen kann. Was die Schritte davor kosten, legt es zurück.
+- `after` an einem Schritt im Plan: vorher (Sekunden seit dem Start) ist er nicht dran. Damit kommt der Gegner nicht vor Minute 15
+  in die Bronzezeit und spart erst ab Minute 45 für die Pulverzeit. Die Spielmodi ändern diese Zeiten nicht.
+- `guard` bei `attack`: So viele Soldaten bleiben bei jedem Angriff als Wache daheim.
+- Gemessen (Modus Normal, Angreifer jedes Mal besiegt): nach 20 Minuten 4 Keulenkämpfer, dann rund alle 5 Minuten ein Angriff
+  mit zwei mehr, nach 40 Minuten also etwa 12 mit den ersten Schwertkämpfern. Pulverzeit nach etwa 55 Minuten; ab Minute 70
+  kommen 16 bis 19 auf einmal, darunter 2 bis 4 Pistolenschützen. Mehr gibt sein Eisen nicht her: Bis zu Maschinengewehr und
+  Raketenwerfer kam es in 95 Minuten nie.
+- Probekämpfe: Den ersten Angriff schafft jede Klasse allein (der Baumeister mit zwei eigenen Keulenkämpfern). Ab etwa
+  Minute 35 braucht man eigene Soldaten, rund halb so viele, wie Angreifer kommen.
+- Stellschrauben: `attack` (`size` erster Angriff, `growth` Zuwachs je Angriff, `guard`, `pause`), die Stückzahlen und `after`
+  im `plan`, `help_per_minute` (Geschenke) – alles in `data/ai.json`.
+- Offen (Vorschläge): Warnung vor einem Angriff, Schwierigkeitsgrad zur Wahl.
 
 **Wald (`data/world.json`):** Gefällte Bäume wachsen nach: nach einer Pause der Stamm Block für Block, zuletzt die
 Krone. Nahe an Gebäuden und dort, wo von Hand gebaut wird, wächst nichts nach. So geht das Holz keinem Volk aus.
@@ -297,6 +318,7 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 13. Töne, Musik und Lautstärke-Regler (siehe 6d) – umgesetzt
 14. Modelle für Werkzeug und Schwerter in der Hand, Mündungsfeuer, Schwung in der Ich-Sicht – umgesetzt
 15. Klassen für die Figur mit eigenem Klassenbaum, Bogen und Pfeile (siehe 6e) – umgesetzt
+16. Stärkeres Gegner-Volk: bessere Wirtschaft, größere Angriffe, Wache im Dorf (siehe 7) – umgesetzt
 
 **Merkliste Optik-Etappe:**
 - Nur freie Lizenzen (z. B. Kenney, CC0), keine Namen, Grafiken oder Sounds aus bekannten Spielen.

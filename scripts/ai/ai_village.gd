@@ -3,7 +3,8 @@ extends Node
 ## Das Gegner-Volk: gleiche Regeln wie der Spieler, Werte aus data/ai.json.
 ## Setzt sein Start-Lager, sobald das Gelände dort geladen ist. Danach "denkt" es alle "think_seconds":
 ## - arbeitet seine Liste "plan" der Reihe nach ab (bauen, forschen, aufsteigen, ausbilden); was dafür fehlt, meldet es
-##   dem Planer des Dorfes (needs), die Sammler holen es und bauen die Baustellen von selbst;
+##   dem Planer des Dorfes (needs), die Sammler holen es und bauen die Baustellen von selbst. Solange etwas fehlt,
+##   macht es mit dem nächsten Schritt weiter, der ohne das Zurückgelegte bezahlbar ist;
 ## - verteidigt sein Dorf und schickt nach der Schonfrist ("attack") Soldaten los.
 ## Feste Regeln, nichts Gelerntes. Ohne Hauptlager (besiegt) plant es nicht mehr.
 
@@ -117,9 +118,13 @@ static func flattest_origin(height_at: Callable, wish: Vector2i, size: Vector3i,
 	return best
 
 
-## Ist dieser Schritt der Liste erfüllt? state: {"buildings": {id: Anzahl}, "units": {id: Anzahl}, "researched": {id: true}, "age": Nummer}.
+## Ist dieser Schritt der Liste erfüllt? state: {"buildings": {id: Anzahl}, "units": {id: Anzahl}, "researched": {id: true},
+## "age": Nummer, "time": Sekunden seit dem Start}.
 ## Schritte: {"build": id, "count": n}, {"train": id, "count": n} (count fehlt = 1), {"research": id}, {"advance": Nummer}.
+## Mit "after" (Sekunden) ist ein Schritt vorher noch nicht dran, das Dorf spart auch noch nicht dafür.
 static func step_done(step: Dictionary, state: Dictionary) -> bool:
+	if float(state.get("time", INF)) < float(step.get("after", 0.0)):
+		return true
 	if step.has("build"):
 		return int(state.get("buildings", {}).get(step["build"], 0)) >= int(step.get("count", 1))
 	if step.has("train"):
@@ -131,13 +136,16 @@ static func step_done(step: Dictionary, state: Dictionary) -> bool:
 	return true  # unbekannter Schritt: überspringen
 
 
-## Erster noch nicht erfüllte Schritt der Liste; leer = alles erledigt.
+## Noch nicht erfüllte Schritte der Liste, der Reihe nach; leer = alles erledigt.
 ## Fällt später etwas weg (Soldat besiegt, Gebäude zerstört), ist sein Schritt wieder offen und kommt zuerst dran.
-static func next_step(plan: Array, state: Dictionary) -> Dictionary:
-	for step: Dictionary in plan:
-		if not step_done(step, state):
-			return step
-	return {}
+static func open_steps(plan: Array, state: Dictionary) -> Array:
+	return plan.filter(func(step: Dictionary) -> bool: return not step_done(step, state))
+
+
+## Reicht der Vorrat für cost, wenn reserved liegen bleibt? Nur was cost selbst braucht, zählt.
+static func affordable(cost: Dictionary, reserved: Dictionary, stock: Dictionary) -> bool:
+	return cost.keys().all(func(item_id: String) -> bool:
+		return int(stock.get(item_id, 0)) - int(reserved.get(item_id, 0)) >= int(cost[item_id]))
 
 
 ## Was die Sammler holen müssen, damit das Fehlende zusammenkommt: Hergestelltes (z. B. Bronze) wird durch die Zutaten
@@ -197,7 +205,7 @@ static func raid_size(ready: int, wanted: int, more_coming: bool) -> int:
 	return 0 if more_coming else ready
 
 
-## Stand des Dorfes für next_step. Baustellen und Einheiten in Ausbildung zählen schon mit.
+## Stand des Dorfes für open_steps. Baustellen und Einheiten in Ausbildung zählen schon mit.
 func plan_state() -> Dictionary:
 	var built: Dictionary = {}
 	var units: Dictionary = {}
@@ -209,7 +217,7 @@ func plan_state() -> Dictionary:
 	for node: Node3D in village.units:
 		var unit_id: String = (node as Villager).unit_id
 		units[unit_id] = int(units.get(unit_id, 0)) + 1
-	return {"buildings": built, "units": units, "researched": village.research.researched, "age": village.research.age}
+	return {"buildings": built, "units": units, "researched": village.research.researched, "age": village.research.age, "time": _time}
 
 
 func _process(delta: float) -> void:
@@ -231,10 +239,11 @@ func think() -> void:
 	var gifts: Dictionary = help_due(_help, _time - _think_seconds, _time)
 	for item_id: String in gifts:
 		village.add_stock(item_id, int(gifts[item_id]))
-	var step: Dictionary = next_step(_plan, plan_state())
-	_work_on(step)
+	var open: Array = open_steps(_plan, plan_state())
+	_work_on(open)
 	# Auf Nachschub wartet der Angriff höchstens eine Pause lang; fehlt der Rohstoff länger, ziehen die los, die da sind.
-	_command_soldiers(step.has("train") and _time < _next_attack + float(_attack.get("pause", 240.0)))
+	_command_soldiers(not open.is_empty() and (open[0] as Dictionary).has("train") \
+		and _time < _next_attack + float(_attack.get("pause", 240.0)))
 
 
 func _try_start() -> void:
@@ -248,32 +257,55 @@ func _try_start() -> void:
 	building_placed.emit(BuildMode.place(_start_id, free, _start_origin, village, null, _world, _root, false))
 
 
-## Führt den Schritt aus, wenn er bezahlbar ist; sonst merkt sich der Planer des Dorfes, was dafür fehlt.
-func _work_on(step: Dictionary) -> void:
-	var cost: Dictionary = {}
-	var done: bool = false
-	if step.has("build"):
-		var data: Dictionary = _buildings.get(step["build"], {})
-		cost = data.get("cost", {})
-		done = village.research.building_problem(data).is_empty() and village.missing(cost, null).is_empty() and _build(step["build"])
-	elif step.has("research"):
-		cost = village.research.get_techs().get(step["research"], {}).get("cost", {})
-		done = village.research.research(step["research"], village, null)
-	elif step.has("advance"):
-		cost = village.research.next_age().get("advance_cost", {})
-		done = village.research.advance(village, null)
-	elif step.has("train"):
-		if village.has_room_for_unit():
-			cost = _units.get(step["train"], {}).get("cost", {})
-			done = _train(step["train"])
-		else:  # kein Platz im Dorf: erst ein Wohnhaus, falls nicht schon eines im Bau ist
-			var house: String = _house_id()
-			if not house.is_empty() and village.units.size() < village.unit_limit \
-					and not village.buildings.any(func(b: Building) -> bool: return b.building_id == house and not b.is_finished()):
-				cost = _buildings[house].get("cost", {})
-				done = village.missing(cost, null).is_empty() and _build(house)
+## Führt den ersten Schritt aus, der gerade geht. Was die Schritte davor kosten, bleibt für sie liegen: So hält ein
+## fehlender Rohstoff nicht das ganze Dorf auf, und Späteres nimmt Früherem nichts weg.
+## Der Planer des Dorfes merkt sich, was für den ersten fehlt, dem etwas fehlt: das holen die Sammler zuerst.
+func _work_on(open: Array) -> void:
+	var needs: Dictionary = {}
+	var reserved: Dictionary = {}
+	for open_step: Dictionary in open:
+		var step: Dictionary = _with_room(open_step)
+		var cost: Dictionary = _cost_of(step)
+		if needs.is_empty():
+			needs = raw_needs(village.missing(cost, null), _buildings, village.stock)
+		if affordable(cost, reserved, village.stock) and _do(step):
+			break
+		for item_id: String in cost:
+			reserved[item_id] = int(reserved.get(item_id, 0)) + int(cost[item_id])
 	if village.planner != null:
-		village.planner.needs = {} if done else raw_needs(village.missing(cost, null), _buildings, village.stock)
+		village.planner.needs = needs
+
+
+## Ausbilden, aber kein Platz im Dorf: erst ein Wohnhaus, falls nicht schon eines im Bau ist ({} = gerade nichts zu tun).
+func _with_room(step: Dictionary) -> Dictionary:
+	if not step.has("train") or village.has_room_for_unit():
+		return step
+	var house: String = _house_id()
+	if house.is_empty() or village.units.size() + village.queued_units() >= village.unit_limit \
+			or village.buildings.any(func(b: Building) -> bool: return b.building_id == house and not b.is_finished()):
+		return {}
+	return {"build": house}
+
+
+func _cost_of(step: Dictionary) -> Dictionary:
+	if step.has("build"):
+		return _buildings.get(step["build"], {}).get("cost", {})
+	if step.has("research"):
+		return village.research.get_techs().get(step["research"], {}).get("cost", {})
+	if step.has("advance"):
+		return village.research.age_data(int(step["advance"])).get("advance_cost", {})
+	return _units.get(step.get("train", ""), {}).get("cost", {})
+
+
+## Bezahlt und beginnt den Schritt; false, wenn er noch nicht erlaubt ist oder kein Platz dafür da ist.
+func _do(step: Dictionary) -> bool:
+	if step.has("build"):
+		return village.research.building_problem(_buildings.get(step["build"], {})).is_empty() and _build(step["build"])
+	if step.has("research"):
+		return village.research.research(step["research"], village, null)
+	if step.has("advance"):
+		return int(step["advance"]) == village.research.age + 1 and village.research.advance(village, null)
+	return step.has("train") and _train(step["train"])
 
 
 ## Erstes Gebäude, das Platz für Dorfbewohner bringt ("population") und schon gebaut werden darf; "" = keins.
@@ -349,7 +381,7 @@ func _command_soldiers(more_coming: bool) -> void:
 		_raiding = false
 		_next_attack = _time + float(_attack.get("pause", 240.0))
 		_attack_size += int(_attack.get("growth", 2))
-	var size: int = raid_size(home.size(), _attack_size, more_coming or village.queued_units() > 0)
+	var size: int = raid_size(home.size() - int(_attack.get("guard", 0)), _attack_size, more_coming or village.queued_units() > 0)
 	if _time < _next_attack or size <= 0 or foes.is_empty():
 		return
 	# Angriff: zuerst das nächste Gebäude des Gegners (von der eigenen Dorfmitte aus), sonst was es gibt.

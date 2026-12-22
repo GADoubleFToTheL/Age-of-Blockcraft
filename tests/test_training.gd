@@ -107,16 +107,19 @@ func test_soldier_strikes_in_range_with_pause() -> void:
 	village.enemies = [enemy]
 	var foe: Villager = _unit(enemy, "gatherer", Vector3(1.2, 0, 0))
 	var soldier: Villager = _unit(village, "club", Vector3.ZERO, world)
-	soldier._physics_process(0.6)  # sieht den Feind von selbst (ohne Befehl)
+	var step := func(delta: float) -> void:
+		soldier.global_position = Vector3.ZERO  # hier gibt es keinen Boden: Bei langsamen Bildern fiele er aus der Reichweite
+		soldier._physics_process(delta)
+	step.call(0.6)  # sieht den Feind von selbst (ohne Befehl)
 	assert_bool(soldier.is_attacking()).is_true()
-	soldier._physics_process(0.1)
+	step.call(0.1)
 	assert_float(foe.health).is_equal(21.0)
-	soldier._physics_process(0.5)  # Pause von 1 s noch nicht um
+	step.call(0.5)  # Pause von 1 s noch nicht um
 	assert_float(foe.health).is_equal(21.0)
-	soldier._physics_process(0.6)
+	step.call(0.6)
 	assert_float(foe.health).is_equal(17.0)
 	foe.take_damage(100.0)
-	soldier._physics_process(0.1)
+	step.call(0.1)
 	assert_int(soldier._state).is_equal(Villager.State.IDLE)  # Ziel besiegt: wieder bereit
 	village.enemies.clear()
 

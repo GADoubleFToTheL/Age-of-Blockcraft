@@ -207,3 +207,25 @@ func test_gatherers_leave_growing_trees_alone() -> void:
 	assert_that(gatherer._find_target()).is_equal(base)
 	world.growing_trees[base] = true
 	assert_that(gatherer._find_target()).is_null()  # der einzige Baum weit und breit wächst gerade
+
+
+func test_gatherers_share_out_the_trees() -> void:
+	var village := Village.new(5)
+	var parts: Array = _forest(village)
+	var world: TreeWorld = parts[1]
+	var base: Vector3i = parts[2]["base"]
+	var gatherers: Array[Villager] = []
+	for i: int in 2:
+		var gatherer: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+		add_child(gatherer)
+		gatherer.global_position = Vector3(base) + Vector3(1.5, 0.0, 0.5 + i)
+		gatherer.setup(GameData.load_json(GameData.UNITS_PATH)["gatherer"], "wood", world, village)
+		village.units.append(gatherer)
+		gatherers.append(gatherer)
+	gatherers[0]._find_work()
+	assert_that(gatherers[0]._target).is_equal(base)
+	assert_that(gatherers[1]._find_target()).is_null()  # der einzige Baum ist vergeben
+	gatherers[0]._begin_mining(base, Villager.State.WALK)
+	assert_that(gatherers[1]._find_target()).is_null()  # auch solange der Erste noch fällt
+	gatherers[0]._state = Villager.State.RETURN  # trägt das Holz heim: der Rest des Baums ist wieder frei
+	assert_that(gatherers[1]._find_target()).is_equal(base)

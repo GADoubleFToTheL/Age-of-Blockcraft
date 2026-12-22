@@ -9,6 +9,7 @@
 		"iron_ore": 15,
 		"sulfur": 10
 	},
+	"per_trip": { "copper_ore": 3, "tin_ore": 2, "iron_ore": 3, "sulfur": 3 },
 	"also_pick_up": ["crystal"],
 	"search_radius": 24,
 	"search_depth": 2,

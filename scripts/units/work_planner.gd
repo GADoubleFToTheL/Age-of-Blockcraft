@@ -24,8 +24,9 @@ func _init(work_config: Dictionary) -> void:
 ## wanted: Wunsch-Vorrat; stock: Vorrat des Dorfes; village_needs: was für das nächste Vorhaben fehlt (geht vor);
 ## busy: wie viele andere gerade welchen Rohstoff holen; carry: Tragkraft; allowed: was er holen kann und darf.
 ## Gewählt wird, was am weitesten unter seinem Soll liegt; was andere schon holen, zählt als fast da.
+## per_trip: so viel bringt einer von seltenen Rohstoffen im Schnitt heim – fehlen fürs Vorhaben 8 Zinnerz, suchen mehrere.
 static func pick_item(wanted: Dictionary, stock: Dictionary, village_needs: Dictionary, busy: Dictionary, carry: int,
-		allowed: Array) -> String:
+		allowed: Array, per_trip: Dictionary = {}) -> String:
 	var best: String = ""
 	var best_fill: float = INF
 	var best_urgent: bool = false
@@ -37,7 +38,7 @@ static func pick_item(wanted: Dictionary, stock: Dictionary, village_needs: Dict
 			target = maxf(target, float(stock.get(item_id, 0)) + need)
 		if target <= 0.0:
 			continue  # weder gewünscht noch gebraucht (z. B. Erde)
-		var urgent: bool = need > coming
+		var urgent: bool = need > int(busy.get(item_id, 0)) * mini(carry, int(per_trip.get(item_id, carry)))
 		var fill: float = (int(stock.get(item_id, 0)) + coming) / target
 		if (urgent and not best_urgent) or (urgent == best_urgent and fill < best_fill):
 			best = item_id

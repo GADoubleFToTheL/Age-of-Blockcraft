@@ -561,7 +561,7 @@ func _find_target() -> Variant:
 	if _method == "trees":
 		var home: Vector3 = _work_center if _has_work_center else _home_position()
 		target = find_tree(_world.generator, home, TREE_SEARCH_RADIUS,
-			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log", _ignored.merged(_world.growing_trees))
+			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log", _ignored.merged(_world.growing_trees).merged(_taken_trees()))
 		if target != null:
 			_goal = Vector3(target.x + 0.5, _tree_base_of(target).y, target.z + 0.5)  # er steht am Fuß, auch wenn unten schon gefällt ist
 		else:
@@ -599,7 +599,7 @@ func _choose_item(skipped: Dictionary) -> void:
 		if other != null and other != self and not other._wanted_item.is_empty():
 			busy[other._wanted_item] = int(busy.get(other._wanted_item, 0)) + 1
 	_wanted_item = WorkPlanner.pick_item(planner.config.get("wanted_stock", {}), village.stock, planner.needs, busy,
-		_carry_limit(), allowed)
+		_carry_limit(), allowed, planner.config.get("per_trip", {}))
 	if not _wanted_item.is_empty():
 		set_job(String(jobs_by_item[_wanted_item]))
 		_stair_steps = WorkPlanner.stair_steps(_wanted_item, _world.blocks, WorldGenerator.DIRT_DEPTH, QUARRY_MAX_STEPS, _stair_limit())
@@ -631,6 +631,18 @@ func _deposit_blocked(cell: Vector3i) -> bool:
 		if BuildMode.edit_area(other.origin, other.size).grow(1.0).has_point(Vector3(cell) + Vector3(0.5, 0.5, 0.5)):
 			return true
 	return false
+
+
+## Bäume, an denen schon ein anderer aus dem Dorf arbeitet oder zu denen er unterwegs ist (Fußpunkt -> true).
+## Ohne das laufen alle zum selben Baum, und nur der Erste bekommt Holz.
+func _taken_trees() -> Dictionary:
+	var result: Dictionary = {}
+	for node: Node3D in ([] as Array[Node3D] if village == null else village.units):
+		var other := node as Villager
+		if other != null and other != self and other._method == "trees" \
+				and (other._state == State.WALK or (other._state == State.MINE and other._resume == State.WALK)):
+			result[_tree_base_of(other._target)] = true
+	return result
 
 
 ## Wie viele andere an welcher Baustelle bauen (oder dorthin unterwegs sind).
