@@ -257,7 +257,7 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 11. Herstellen im Raster, Werkzeug-Stufen, Haltbarkeit, Schlag-Aufladung (siehe 6a) – umgesetzt
 12. Pulverzeit und Schusswaffen: Pistole, Maschinengewehr, Raketenwerfer (siehe 6c) – umgesetzt
 13. Töne, Musik und Lautstärke-Regler (siehe 6d) – umgesetzt
-14. Modelle für Werkzeug und Schwerter in der Hand, Mündungsfeuer – umgesetzt
+14. Modelle für Werkzeug und Schwerter in der Hand, Mündungsfeuer, Schwung in der Ich-Sicht – umgesetzt
 
 **Merkliste Optik-Etappe:**
 - Nur freie Lizenzen (z. B. Kenney, CC0), keine Namen, Grafiken oder Sounds aus bekannten Spielen.

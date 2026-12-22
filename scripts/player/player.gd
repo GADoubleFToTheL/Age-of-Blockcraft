@@ -15,6 +15,9 @@ const STEP_LENGTH: float = 2.2  ## Blöcke je Schritt (für den Ton)
 const HELD_POSITION := Vector3(0.32, -0.28, -0.55)  ## Gegenstand in der Hand, unten rechts vor der Kamera
 const TOOL_OFFSET := Vector3(0.07, -0.19, -0.12)  ## Werkzeug und Schwert, dazu verschoben …
 const TOOL_TURN := Vector3(-25.0, 50.0, 0.0)  ## … und gedreht, damit man sie schräg von der Seite sieht (Grad)
+const SWING_MOVE := Vector3(-0.2, 0.07, -0.08)  ## ein Hieb bewegt die Hand so weit zum Fadenkreuz hin …
+const SWING_TURN := Vector3(-60.0, 30.0, 0.0)  ## … und kippt sie dabei nach vorn (Grad)
+const SWING_SECONDS: float = 0.3  ## hin und zurück; so oft klingt auch ein Block beim Abbauen ("gap" in sounds.json)
 
 @export var speed: float = 5.0
 @export var jump_velocity: float = 5.0
@@ -53,6 +56,8 @@ var _window_action: String = ""  ## Taste, die dieses Fenster auch wieder schlie
 var _used_building: Building  ## Gebäude, zu dem das offene Fenster gehört (wird es zerstört, geht das Fenster zu)
 var _uses_building: bool = false  ## eigener Merker: ein zerstörtes Gebäude sieht für Godot aus wie "keins"
 var _figure: Figure  ## Modell aus player.json "model"; null = schlichte Kapsel
+var _hand: Node3D  ## Hand in der Ich-Sicht, darin _held und _held_weapon; sie schwingt beim Abbauen und Schlagen
+var _swing: Tween
 var _held: MeshInstance3D  ## Anzeige des gewählten Gegenstands in der Ich-Sicht (schlichter Kasten)
 var _held_weapon: Node3D  ## Modell der gewählten Waffe oder des Werkzeugs in der Ich-Sicht, sonst null
 var _held_key: String = ""
@@ -370,14 +375,16 @@ func _use_building(building: Building) -> void:
 ## Farbe des Gegenstands; alles andere als farbiger Kasten, den man nur in der Ich-Sicht sieht.
 func _update_held() -> void:
 	if _held == null:
+		_hand = Node3D.new()
+		_hand.position = HELD_POSITION
+		_spring_arm.get_node("Camera3D").add_child(_hand)
 		_held = MeshInstance3D.new()
 		var material := StandardMaterial3D.new()
 		material.no_depth_test = true  # immer vor der Wand, auch wenn man direkt davor steht
 		material.render_priority = 10
 		_held.material_override = material
-		_held.position = HELD_POSITION
 		_held.rotation_degrees = Vector3(-20.0, 15.0, 0.0)
-		_spring_arm.get_node("Camera3D").add_child(_held)
+		_hand.add_child(_held)
 	var slot: Dictionary = inventory.get_selected()
 	var item: Dictionary = {} if slot.is_empty() else _items.get(slot["item"], {})
 	var equipment: Dictionary = item.get("equipment", {})
@@ -394,12 +401,12 @@ func _update_held() -> void:
 		_held_weapon = Models.weapon(model, color)
 		if _held_weapon != null:
 			Models.show_in_front(_held_weapon)
-			_held_weapon.position = HELD_POSITION + (Vector3(0.0, 0.0, -0.2) if gun else TOOL_OFFSET)
+			_held_weapon.position = Vector3(0.0, 0.0, -0.2) if gun else TOOL_OFFSET
 			if gun:
 				_muzzle = Models.muzzle_of(_held_weapon)
 			else:
 				_held_weapon.rotation_degrees = TOOL_TURN
-			_held.get_parent().add_child(_held_weapon)
+			_hand.add_child(_held_weapon)
 	var first_person: bool = _spring_arm.spring_length == 0.0 and not _map_view.active
 	if _held_weapon != null:
 		_held_weapon.visible = first_person
@@ -411,6 +418,15 @@ func _update_held() -> void:
 	box.size = Vector3(0.05, 0.05, 0.4) if long else Vector3(0.1, 0.1, 0.1)
 	_held.mesh = box
 	(_held.material_override as StandardMaterial3D).albedo_color = color
+
+
+## Ein Hieb mit der Hand in der Ich-Sicht: schnell nach vorn, langsamer zurück. Solange einer läuft, beginnt kein neuer.
+func swing() -> void:
+	if _swing != null and _swing.is_running():
+		return
+	_swing = create_tween()
+	_swing.tween_property(_hand, "transform", Transform3D(Basis.from_euler(SWING_TURN * PI / 180.0), HELD_POSITION + SWING_MOVE), SWING_SECONDS / 3.0)
+	_swing.tween_property(_hand, "transform", Transform3D(Basis.IDENTITY, HELD_POSITION), SWING_SECONDS * 2.0 / 3.0)
 
 
 ## Mündungsfeuer an der Schusswaffe in der Hand, in der Ich-Sicht oder an der Figur – je nachdem, was gerade zu sehen ist.

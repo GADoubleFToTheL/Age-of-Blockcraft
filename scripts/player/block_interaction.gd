@@ -147,11 +147,13 @@ func _process(delta: float) -> void:
 		_set_progress(0.0)
 		if _charge >= attack_cooldown or Input.is_action_just_pressed("mine"):  # Halten wartet auf volle Kraft, ein neuer Klick nicht
 			Sounds.ui("strike")
+			_player.swing()
 			foe.call("take_damage", _stat("damage", attack_damage), _player, attack_strength(_charge, attack_cooldown, attack_min_strength))
 			_charge = 0.0
 			_show_charge(attack_cooldown)
 			_wear_held()
 		return
+	_player.swing()  # Abbauen, Bauen oder ins Leere: im gleichen Takt, solange die Taste gedrückt ist
 	if site != null:
 		_building_hold = true
 		site.add_work(delta * _stat("build_speed", 1.0))

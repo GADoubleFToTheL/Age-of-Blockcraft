@@ -353,7 +353,8 @@ func test_soldiers_hold_and_fire_their_weapon() -> void:
 	assert_bool(foe._figure.is_armed()).is_false()
 
 
-func test_player_holds_the_selected_item() -> void:
+## Spielfigur mit diesem Gegenstand in der Hand.
+func _player_with(item: String) -> Player:
 	var player: Player = auto_free(load("res://scenes/player.tscn").instantiate())
 	add_child(player)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -361,8 +362,13 @@ func test_player_holds_the_selected_item() -> void:
 	player._figure = Figure.create("character-k", 1.7, Color.WHITE)
 	player._body.add_child(player._figure)
 	player.inventory = Inventory.new(player._items, 3, 3)
-	player.inventory.add("pistol", 1)
+	player.inventory.add(item, 1)
 	player._update_held()
+	return player
+
+
+func test_player_holds_the_selected_item() -> void:
+	var player: Player = _player_with("pistol")
 	assert_object(player._held_weapon).is_not_null()
 	assert_bool(player._figure.is_armed()).is_true()  # auch von außen gesehen
 	player.flash(0.4)
@@ -377,3 +383,23 @@ func test_own_shot_appears_in_front_of_the_gun() -> void:
 	assert_bool(shot.visible).is_false()
 	shot._process(0.03)
 	assert_bool(shot.visible).is_true()
+
+
+## Ein Hieb: das Werkzeug geht nach vorn zum Fadenkreuz und kommt genau in die Ruhelage zurück; Halten schwingt im Takt.
+func test_tool_swings_forward_and_back() -> void:
+	var player: Player = _player_with("stone_pickaxe")
+	var camera: Node3D = player._hand.get_parent()
+	var top := Vector3(0.0, Models.bounds_of(player._held_weapon).size.y, 0.0)  # der Kopf der Spitzhacke
+	var head: Callable = func() -> Vector3: return camera.to_local(player._held_weapon.to_global(top))
+	var rest: Vector3 = head.call()
+	player.swing()
+	var first: Tween = player._swing
+	first.custom_step(Player.SWING_SECONDS / 3.0)
+	assert_float(head.call().z).is_less(rest.z - 0.1)  # nach vorn
+	assert_float(head.call().x).is_less(rest.x - 0.2)  # von rechts zur Bildmitte
+	player.swing()
+	assert_object(player._swing).is_same(first)  # der laufende Hieb wird nicht abgebrochen
+	first.custom_step(Player.SWING_SECONDS)
+	assert_vector(head.call()).is_equal_approx(rest, Vector3.ONE * 0.001)
+	player.swing()
+	assert_object(player._swing).is_not_same(first)
