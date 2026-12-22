@@ -35,6 +35,12 @@ func test_block_textures_exist() -> void:
 				"Bild '%s.png' fehlt in assets/blocks/" % tile_name).is_true()
 
 
+func test_every_item_has_a_picture() -> void:
+	for item_id: String in _items:
+		assert_object(ItemSlot.icon_of(_items[item_id])).override_failure_message(
+			"Gegenstand '%s': \"icon\" fehlt in items.json oder das Bild in assets/" % item_id).is_not_null()
+
+
 func test_world_blocks_exist() -> void:
 	for block_id: String in WORLD_BLOCKS:
 		assert_bool(_blocks.has(block_id)).override_failure_message("Block '%s' fehlt in blocks.json" % block_id).is_true()

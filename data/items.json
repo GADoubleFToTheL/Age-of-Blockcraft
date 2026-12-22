@@ -56,12 +56,14 @@
 		"name": "Lederbeutel",
 		"stack_size": 1,
 		"color": "#8b5a2b",
+		"icon": "items/leather_pouch",
 		"extra_slots": 9
 	},
 	"backpack": {
 		"name": "Rucksack",
 		"stack_size": 1,
 		"color": "#6b4423",
+		"icon": "items/backpack",
 		"extra_slots": 18
 	},
 	"copper_ore": {
@@ -194,6 +196,7 @@
 		"name": "Bronzerüstung",
 		"stack_size": 1,
 		"color": "#a8652a",
+		"icon": "items/bronze_armor",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "armor",
@@ -211,6 +214,7 @@
 		"name": "Eisenrüstung",
 		"stack_size": 1,
 		"color": "#8a9098",
+		"icon": "items/iron_armor",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "armor",
@@ -228,6 +232,7 @@
 		"name": "Mana",
 		"stack_size": 64,
 		"color": "#8a6cff",
+		"icon": "items/mana",
 		"research_value": 0.0
 	},
 	"wood_pickaxe": {

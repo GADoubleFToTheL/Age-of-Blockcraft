@@ -376,4 +376,4 @@ Das ist Inhalt für Jahre, wenn man alles fertig haben will. Deshalb:
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).
 - Werkzeug und Waffen in der Hand: Modelle in `assets/weapons/`, Zuordnung als `"model"` bei `"equipment"` in `data/items.json`.
   Ein Modell je Art (Spitzhacke, Axt, Schaufel, Schwert); Klinge oder Kopf bekommt die `"color"` des Gegenstands.
-- Offen (Vorschläge): Bilder für Rüstung/Beutel/Mana, eigene Schrift.
+- Jeder Gegenstand hat ein Bild (`"icon"` in `data/items.json`, geprüft in `tests/test_data.gd`). Offen (Vorschlag): eigene Schrift.
