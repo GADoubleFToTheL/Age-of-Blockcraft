@@ -222,6 +222,47 @@ func test_enemy_can_get_gunpowder() -> void:
 
 ## Ein Schuss kostet Munition und Haltbarkeit, die Pause beginnt neu; ohne Munition passiert nichts davon.
 func test_shot_costs_ammo_and_wear() -> void:
+	var act: BlockInteraction = _armed_player()
+	var inventory: Inventory = act._inventory
+	var gun: Dictionary = Equipment.ranged_of(inventory.get_selected(), act._items)
+	var full: int = Equipment.durability_of(inventory.get_selected(), act._items)
+	act._shoot(gun)
+	act._shoot(gun)  # noch nicht wieder bereit
+	assert_int(inventory.count("bullets")).is_equal(1)
+	assert_int(int(inventory.get_slot(0).get("durability", full))).is_equal(full - 1)
+	for i: int in 2:
+		act._charge = 1000.0
+		act._trigger_used = false
+		act._shoot(gun)
+	assert_int(inventory.count("bullets")).is_equal(0)
+	assert_int(int(inventory.get_slot(0).get("durability", full))).is_equal(full - 2)  # der dritte ging ohne Munition nicht
+
+
+## Steht ein Gebäude nur der Mündung im Weg, nicht dem Fadenkreuz, startet der Schuss am Auge.
+func test_shot_does_not_stick_to_a_building_corner() -> void:
+	var act: BlockInteraction = _armed_player()
+	var eye: Vector3 = act._head.global_position
+	var gun: Dictionary = Equipment.ranged_of(act._inventory.get_selected(), act._items).duplicate()
+	gun["spread_degrees"] = 0.0
+	act._shoot(gun)
+	assert_float(_last_shot().distance_to(eye)).is_greater(0.2)  # frei: aus der Mündung
+	var hut: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(hut)
+	hut.setup("hut", GameData.load_json(GameData.BUILDINGS_PATH)["hut"], Vector3i(0, 0, -4), false, _own)
+	hut.global_position += eye + Vector3(0.1, -1.0, -4.0) - hut.get_aabb().position  # linke Wand 0,1 rechts vom Fadenkreuz
+	_own.buildings.append(hut)
+	act._charge = 1000.0
+	act._shoot(gun)
+	assert_float(_last_shot().distance_to(eye)).is_less(0.01)
+
+
+func _last_shot() -> Vector3:
+	var arrows: Array[Node] = get_children().filter(func(n: Node) -> bool: return n is Arrow)
+	return (arrows.back() as Arrow).global_position
+
+
+## Figur mit Maschinengewehr und zwei Kugeln in einer leeren Welt; sie blickt nach -Z.
+func _armed_player() -> BlockInteraction:
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	var player: Player = auto_free(load("res://scenes/player.tscn").instantiate())
 	add_child(player)
@@ -239,18 +280,7 @@ func test_shot_costs_ammo_and_wear() -> void:
 	act._inventory = inventory
 	act._items = items
 	act._village = _own
-	var gun: Dictionary = Equipment.ranged_of(inventory.get_selected(), items)
-	var full: int = Equipment.durability_of(inventory.get_selected(), items)
-	act._shoot(gun)
-	act._shoot(gun)  # noch nicht wieder bereit
-	assert_int(inventory.count("bullets")).is_equal(1)
-	assert_int(int(inventory.get_slot(0).get("durability", full))).is_equal(full - 1)
-	for i: int in 2:
-		act._charge = 1000.0
-		act._trigger_used = false
-		act._shoot(gun)
-	assert_int(inventory.count("bullets")).is_equal(0)
-	assert_int(int(inventory.get_slot(0).get("durability", full))).is_equal(full - 2)  # der dritte ging ohne Munition nicht
+	return act
 
 
 ## Rundungsfehler dürfen kein Geschoss am Ende seiner Reichweite vorbeifliegen lassen (bei schnellen Bildern am häufigsten).
@@ -281,6 +311,12 @@ func test_crater_keeps_ground_under_trees() -> void:
 	assert_bool(Explosion.carries_tree(base + Vector3i.DOWN * 2, generator)).is_true()
 	assert_bool(Explosion.carries_tree(base, generator)).is_false()  # der Stamm selbst fliegt weg
 	assert_bool(Explosion.carries_tree(base + Vector3i(1, -1, 0), generator)).is_false()
+	var world := CellWorld.new(auto_free(VoxelTerrain.new()))
+	world.generator = generator
+	for cell: Vector3i in [base, base + Vector3i.DOWN, base + Vector3i(1, -1, 0)]:
+		world.solid[cell] = true
+	Explosion.blast(self, Vector3(base) + Vector3(0.5, 0.0, 0.5), 10.0, ROCKET["explosion"], null, world, _own)
+	assert_array(world.solid.keys()).is_equal([base + Vector3i.DOWN])
 
 
 ## Ein Treffer aufs Dach, das über den Platz des Gebäudes hinausragt, zählt voll.

@@ -5,7 +5,7 @@ extends Control
 ## Die Anordnung kommt automatisch aus data/techs.json (siehe layout).
 ## Mit magic = true ist es das Magie-Fenster (Taste M): nur Magie-Forschungen, kein Aufstieg, oben Mana und Kristall.
 
-const NODE_SIZE := Vector2(236, 58)
+const NODE_SIZE := Vector2(280, 58)  ## breit genug für den längsten Preis (test_research_tree prüft es)
 const GAP := Vector2(46, 16)
 const HEADER_HEIGHT: float = 26.0
 const COLOR_DONE := Color(0.45, 0.85, 0.45)
@@ -79,6 +79,8 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	box.add_child(HSeparator.new())
 	_info = Label.new()
 	_info.text = _help
+	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_info.custom_minimum_size.y = 52.0  # immer zwei Zeilen: sonst springt der Baum beim Zeigen unter der Maus weg
 	box.add_child(_info)
 	_research.changed.connect(_queue_refresh)
 	village.changed.connect(_queue_refresh)

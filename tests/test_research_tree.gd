@@ -127,3 +127,14 @@ func test_magic_window_shows_only_magic() -> void:
 	trees[1]._refresh()
 	assert_str(trees[1]._points_label.text).ends_with("Mana 7 · Kristall 2")
 	assert_str(trees[1]._infos["rune_lore"]).contains("(Ab Eisenzeit)")
+
+
+## Jeder Preis muss in sein Kästchen passen: sonst wird der Knopf breiter, und der Baum ist rechts abgeschnitten.
+func test_every_box_is_wide_enough() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	var button: Button = auto_free(Button.new())
+	add_child(button)
+	for id: String in techs:
+		button.text = ResearchTree.node_text(techs[id], items)
+		assert_float(button.get_minimum_size().x).override_failure_message("'%s' ist zu breit" % id).is_less_equal(ResearchTree.NODE_SIZE.x)
