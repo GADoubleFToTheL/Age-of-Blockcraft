@@ -47,6 +47,8 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
   suchen mehrere danach (`per_trip` in `data/work.json`: so viel bringt einer davon im Schnitt heim). Das wirkt bisher nur
   beim Gegner-Volk: Deine Gebäude kosten kein rohes Erz, sondern Bronze und Eisen.
 - **Baustellen selbst bauen** und **bei Gefahr zum Lager fliehen**.
+- **Immer herausfinden:** Führt kein Weg ans Ziel (enger Schacht, zugebaut), graben sie sich Stufe für Stufe frei: gerade
+  in das Nachbarfeld, das dem Ziel am nächsten liegt, und nicht zweimal im Kreis. Das gilt auch für Soldaten.
 
 ## 3. Zwei Fortschrittswege
 
@@ -276,12 +278,16 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - `after` an einem Schritt im Plan: vorher (Sekunden seit dem Start) ist er nicht dran. Damit kommt der Gegner nicht vor Minute 15
   in die Bronzezeit und spart erst ab Minute 45 für die Pulverzeit. Die Spielmodi ändern diese Zeiten nicht.
 - `guard` bei `attack`: So viele Soldaten bleiben bei jedem Angriff als Wache daheim.
-- Gemessen (Modus Normal, Angreifer jedes Mal besiegt): nach 20 Minuten 4 Keulenkämpfer, dann rund alle 5 Minuten ein Angriff
-  mit zwei mehr, nach 40 Minuten also etwa 12 mit den ersten Schwertkämpfern. Pulverzeit nach etwa 55 Minuten; ab Minute 70
-  kommen 16 bis 19 auf einmal, darunter 2 bis 4 Pistolenschützen. Mehr gibt sein Eisen nicht her: Bis zu Maschinengewehr und
+- Ein Angriff dauert höchstens drei Pausen (`pause` bei `attack`). Danach kehrt er um: Ein einzelner Nachzügler darf nicht alle
+  weiteren Angriffe aufhalten.
+- Gemessen (Modus Normal, Angreifer jedes Mal besiegt, mehrere Läufe): nach 20 Minuten 4 Keulenkämpfer, dann rund alle
+  5 Minuten ein Angriff mit zwei mehr, bis zu 14 nach etwa 45 Minuten. Mit dem ersten Eisen (Minute 34 bis 40) kommen Speerträger,
+  Schwertkämpfer und Bogenschützen dazu. Danach bremst das Eisen: bis Minute 65 sind es 9 bis 14. Pulverzeit nach 50 bis
+  65 Minuten; ab Minute 70 kommen 12 bis 19 auf einmal, meist mit 1 bis 4 Pistolenschützen. Bis zu Maschinengewehr und
   Raketenwerfer kam es in 95 Minuten nie.
 - Probekämpfe: Den ersten Angriff schafft jede Klasse allein (der Baumeister mit zwei eigenen Keulenkämpfern). Ab etwa
-  Minute 35 braucht man eigene Soldaten, rund halb so viele, wie Angreifer kommen.
+  Minute 35 braucht man eigene Soldaten: rund halb so viele, wie Angreifer kommen, wenn sie so gut ausgerüstet sind wie seine.
+  Gegen Schwertkämpfer heißt das eigene Schwertkämpfer, oder fast so viele Speerträger, wie er Leute schickt.
 - Stellschrauben: `attack` (`size` erster Angriff, `growth` Zuwachs je Angriff, `guard`, `pause`), die Stückzahlen und `after`
   im `plan`, `help_per_minute` (Geschenke) – alles in `data/ai.json`.
 - Offen (Vorschläge): Warnung vor einem Angriff, Schwierigkeitsgrad zur Wahl.
