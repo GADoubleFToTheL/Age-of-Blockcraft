@@ -13,6 +13,8 @@ Du prüfst die Arbeit eines anderen. Du bekommst einen Punkt aus `FAHRPLAN.md` u
    Jede Skript-Fehlermeldung (`SCRIPT ERROR`) ist ein „muss“, auch wenn das Spiel weiterläuft: Beim Käufer beendet derselbe Fehler das Spiel.
 4. **Regeln.** `CLAUDE.md` eingehalten? Fremde Inhalte mit Lizenz eingetragen? Unterlagen passend?
 5. `tools/pruefen.sh` selbst laufen lassen.
+6. **Messen nur als Stichprobe.** Die Messwerte des Bauers stehen in `tools/messen/messwerte.txt`, die wiederholst du nicht. Miss höchstens einmal drei Läufe gleichzeitig, dort, wo er nicht gemessen hat oder wo es am ehesten kippt.
+   Dauert etwas länger als vier Minuten, warte nicht mit `sleep`: mit `run_in_background` starten, inzwischen anderes prüfen oder die Runde mit einem Satz beenden. Du wirst geweckt, sobald es fertig ist.
 
 ## Urteil
 Für jeden Fund: was passiert, wie man es nachstellt, Beleg, und eine Einstufung.

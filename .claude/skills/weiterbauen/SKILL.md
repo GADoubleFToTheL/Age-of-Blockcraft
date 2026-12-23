@@ -25,7 +25,7 @@ Du leitest den Bau. Gebaut wird vom Agenten `spielebauer`, geprüft vom Agenten 
 
 ## 3. Ausliefern
 1. `tools/bauen.sh`, dann `tools/bedienen.sh neu tools/bau/bedienen_neues_spiel.txt` und die Bilder ansehen.
-2. Im Fahrplan abhaken: Datum, ein Satz Ergebnis, „Zum Ausprobieren: …“. „soll“-Funde und Vorschläge kommen unter „Ideen“, nicht in die Reihenfolge.
+2. Im Fahrplan abhaken: Datum, Dauer seit „in Arbeit“, ein Satz Ergebnis, „Zum Ausprobieren: …“. „soll“-Funde und Vorschläge kommen unter „Ideen“, nicht in die Reihenfolge.
 3. Committen, übertragen. Die ZIP und zwei bis drei Bilder schicken.
 
 ## 4. Berichten

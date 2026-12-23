@@ -6,7 +6,8 @@ Eigene Ideen des Agenten kommen nur unter „Ideen“ und werden erst gebaut, we
 **So startest du ihn:** In der Claude-App im Bereich „Code“ (oder auf claude.ai/code) ein neues Gespräch mit diesem Projekt beginnen, Umgebung „age-of-blockcraft“, Modus „Auto“, und `/weiterbauen` schreiben. `/weiterbauen 3` baut drei Punkte hintereinander, `/weiterbauen 2.4` genau diesen.
 **Gefällt dir etwas nicht:** Schreib es einfach ins Gespräch. Es kommt unter „Rückmeldungen“ und wird zuerst behoben.
 
-`[ ]` offen · `[~]` in Arbeit (seit wann) · `[x]` fertig (mit Datum und einem Satz) · **wartet auf dich** · **blockiert** (mit Grund)
+`[ ]` offen · `[~]` in Arbeit (seit wann) · `[x]` fertig (mit Datum, Dauer und einem Satz) · **wartet auf dich** · **blockiert** (mit Grund)
+„Neu gemessen“ heißt überall: je Schwierigkeitsgrad ein Messlauf im Modus Normal, verglichen mit `tools/messen/messwerte.txt`.
 
 | Etappe | Danach merkt der Spieler |
 |---|---|
@@ -141,7 +142,7 @@ Was der Besitzer beim Spielen gemerkt hat. Hat immer Vorrang vor der Reihenfolge
   Heute: Der Keulenkämpfer trägt ein T-Shirt mit Spielkonsole, die Schützen sind Polizisten, drei Soldatenarten kämpfen mit leeren Händen. Im Schatten bleiben Figuren hell, Gegner sind auch im Gesicht orange.
   Ziel: Eigene Kleidung über die vorhandenen Figuren gemalt: Fell, Leinen, Kettenhemd, Uniform der Pulverzeit, dazu die fünf Klassen und der Dorfbewohner. Jeder Soldat hält seine Waffe. Volksfarbe nur auf Kleidung oder Armbinde. Figuren nehmen Licht und Schatten an.
   Fertig, wenn: Ein Bild mit allen Einheiten und Klassen zeigt kein heutiges Kleidungsstück. Test: Jede Einheit mit Schaden hat `"weapon"`. Eine Figur im Schatten ist mindestens ein Viertel dunkler als in der Sonne. Freund und Feind sind weiter sofort zu unterscheiden.
-  Hinweis: Keule und Speer gibt es noch nicht als Modell, nur den Bogen.
+  Hinweis: Ein Speer und zwei Schilde liegen in `tools/vorrat/kenney_mini-characters.zip`, die Keule muss gebaut werden.
 - [ ] **4.4 Freund und Feind auch ohne Farbe erkennen** (klein)
   Heute: Der Gegner unterscheidet sich nur durch die Farbe. Etwa jeder zwölfte Mann sieht Rot und Grün schlecht.
   Fertig, wenn: Gegner tragen immer einen Lebensbalken mit hellem Rand und kleinem Dreieck. Auf einem Gefechtsbild in Graustufen ist jeder Gegner erkennbar, aus der Figur und aus der Karte.
@@ -193,11 +194,11 @@ Was der Besitzer beim Spielen gemerkt hat. Hat immer Vorrang vor der Reihenfolge
 - [ ] **6.2 Umgebungsgeräusche** (mittel)
   Heute: In der Musikpause kommt ein Tonsignal von genau null.
   Fertig, wenn: Draußen (Wind, Vögel), unter Tage (dumpf) und nahe am Dorf (Feuer, Treiben) läuft je eine leise Schleife, weich überblendet, zwischen −50 und −36 LUFS.
-  Hinweis: CC0: https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth, https://opengameart.org/content/forest-ambience
+  Hinweis: Vögel, Wind und Wald liegen in `tools/vorrat/klang/`. Grillen für die Nacht, Höhle und Feuer lassen sich berechnen.
 - [ ] **6.3 Mehr Musik, Kampfmusik** (mittel)
   Heute: 9 Minuten Musik, beim Angriff läuft gemütliche Wirtshausmusik weiter, Wechsel sind hart.
   Fertig, wenn: Mindestens 27 Minuten ruhige Stücke, nie zweimal dasselbe hintereinander (Test). Kampfmusik nach einem Treffer, 30 Sekunden nach dem letzten wieder ruhig (Test). Überblenden etwa 2 Sekunden. Lautstärke nur im Ganzen verschieben, nicht zusammendrücken.
-  Hinweis: CC0, jeweils https://opengameart.org/content/ plus Name: medieval-kings-feast, medieval-market-day, medieval-minstrel-dance, medieval-the-bards-tale, fantasy-lament-for-a-warriors-soul, grasslands-theme, town-theme-rpg, the-field-of-dreams; Kampf: medieval-battle, battle-theme-a, the-final-battle.
+  Hinweis: Acht ruhige und drei Kampfstücke liegen fertig in `tools/vorrat/musik/`. Ob sie passen, entscheidet der Besitzer beim Hören.
 - [ ] **6.4 Jede Handlung klingt** (mittel)
   Heute: Von 33 geprüften Handlungen sind 29 stumm: Springen, Landen, Fenster, „geht nicht“. Jeder Tod ist dasselbe Türgeräusch.
   Fertig, wenn: Höchstens Ansicht wechseln und Speichern bleiben stumm. Bogen, Ofen, Mühle, Herstellen, Laub und Rakete haben je 3 Dateien, das Schwert 4, Schmerz und Tod je 4 Stimmen, die eigene Figur eigene. Jede neue Datei steht mit Quelle in `assets/sounds/quellen.txt`.

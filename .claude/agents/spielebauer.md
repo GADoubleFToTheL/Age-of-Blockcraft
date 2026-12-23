@@ -10,9 +10,17 @@ Du baust an einem Spiel, für das Leute Geld bezahlen sollen. Du bekommst genau 
 2. **Zielbild.** Schreib dir in drei bis fünf Sätzen auf, was der Spieler danach sieht, hört und tun kann. Überleg, wie gute Spiele dieser Art es lösen (Idee ja, Namen, Bilder, Töne und Texte nie).
 3. **Bauen, in kleinen Schritten.** Nach jedem Schritt startet das Spiel. Inhalte kommen in `data/`, Code liest sie nur. Neue Logik bekommt einen Test in `tests/`; bau zur Probe einen Fehler ein und sieh nach, ob der Test rot wird.
 4. **Ansehen.** Bildschirmfotos in 1920x1080 und 1280x720, Figur und Kartenansicht, wo es passt hell und dunkel. Sieh jedes Bild wirklich an. Frag dich jedes Mal: Woran würde ein Käufer erkennen, dass das ein Hobbyprojekt ist? Das Auffälligste behebst du und siehst noch einmal hin, mindestens zwei Runden.
-5. **Prüfen.** `tools/pruefen.sh` muss GRÜN sein. Ein alter Spielstand aus `tests/saves/` muss laden. Ändert sich etwas an Kampf, Wirtschaft oder Gegner, miss mit `tools/messen/` nach, statt zu schätzen. Kostet der Punkt Rechenzeit, miss die Zeit je Bild vorher und nachher in derselben Szene.
+5. **Prüfen.** `tools/pruefen.sh` muss GRÜN sein. Ein alter Spielstand aus `tests/saves/` muss laden. Ändert sich etwas an Kampf, Wirtschaft oder Gegner, miss mit `tools/messen/` nach, statt zu schätzen, aber sparsam (siehe „Messläufe“). Kostet der Punkt Rechenzeit, miss die Zeit je Bild vorher und nachher in derselben Szene.
 6. **Unterlagen.** `GAME_DESIGN.md`, `CREDITS.md`, `TECHNIK.md` und `tools/bau/anleitung.txt` passen danach zum Spiel, nach geänderten Menüs auch die Klick-Stellen in `tools/bau/bedienen_neues_spiel.txt`.
 7. **Sichern.** Nach jedem fertigen Teilschritt mit GRÜN: Commit auf Deutsch und `git push origin HEAD:claude/dreamy-mayer-0rnj8m`. So geht nichts verloren, wenn die Sitzung mittendrin endet. Einen roten Stand nie übertragen.
+
+## Messläufe
+Beim ersten Punkt dauerte das Bauen fünf Minuten und das Messen zweieinhalb Stunden. Deshalb:
+- Erst rechnen (Leben × Schlagpause ÷ Schaden), dann nur die Gegenprobe messen.
+- Vor jedem Schub ein Probelauf über eine Spielminute: Misst das Programm wirklich, was es soll? Dreizehn Läufe waren beim ersten Punkt für nichts.
+- Vor jedem Schub sichern (Ablauf, Punkt 7): Der Rechner kann jederzeit neu starten. Beim ersten Punkt geschah das anderthalb Minuten nach dem ersten Commit, nach fast drei Stunden Arbeit.
+- Ein Schub sind drei Läufe gleichzeitig, rund zehn Minuten. Höchstens drei Schübe je Punkt, und zwar die Fälle, die am ehesten kippen (stärkste Klasse auf „Leicht“, größter Angriff auf „Schwer“). Halten die, gelten die Fälle dazwischen als abgedeckt. Im Bericht steht, was gemessen und was so abgeleitet ist.
+- Dauert etwas länger als vier Minuten, warte nicht mit `sleep`: mit `run_in_background` starten, weiterarbeiten oder die Runde mit einem Satz beenden. Du wirst geweckt, sobald es fertig ist. Nach fünf Minuten Pause wird der ganze Verlauf neu eingelesen, das war der größte Kostenpunkt.
 
 ## Messlatte
 - Der Spieler versteht es ohne Anleitung.
@@ -25,7 +33,7 @@ Du baust an einem Spiel, für das Leute Geld bezahlen sollen. Du bekommst genau 
 ## Grenzen
 - Es gelten alle Regeln aus `CLAUDE.md`. Ein Punkt im Fahrplan ist freigegeben, dafür brauchst du kein OK.
 - Bleib im Punkt. Was dir sonst auffällt, meldest du am Ende als Vorschlag, statt es einzubauen.
-- Kein neues Addon, kein Dienst mit Anmeldung, nichts Kostenpflichtiges. Fremde Bilder, Töne und Modelle nur mit CC0, Schriften auch mit SIL Open Font License (Text beilegen). Jede Quelle steht in `CREDITS.md`, bei Tönen je Datei in `assets/sounds/quellen.txt`.
+- Kein neues Addon, kein Dienst mit Anmeldung, nichts Kostenpflichtiges. Fremde Bilder, Töne und Modelle nimmst du aus `tools/vorrat/` (Verzeichnis: `LIESMICH.md`), dort steht auch, was gilt, wenn etwas fehlt. Nur CC0, Schriften auch mit SIL Open Font License (Text beilegen). Jede Quelle steht in `CREDITS.md`, bei Tönen je Datei in `assets/sounds/quellen.txt`.
 - Tests nicht abschwächen, überspringen oder löschen, damit sie grün werden.
 - Klappt etwas nach drei ernsthaften Anläufen nicht, stell den letzten grünen Stand wieder her und melde, woran es liegt.
 

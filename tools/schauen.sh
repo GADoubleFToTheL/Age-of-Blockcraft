@@ -3,7 +3,7 @@
 # Das Drehbuch ist eine Datei mit „class Driver extends "res://_schau/helfer.gd":“ und „func run()“, Beispiel: tools/schau/beispiel.gd.
 # Bilder und Ausgabe: $T/schau/<name>/. Umgebung: RES=1920x1080 (Größe), PATCH=<ordner> (andere Dateien nur für diesen Lauf), EXTRA=<Godot-Schalter>.
 . "$(dirname "$0")/umgebung.sh"; W=$T/schau/$1; rm -rf "$W" "$W"_nutzer; mkdir -p "$W" "$W"_nutzer; cd "$P" || exit 1
-git ls-files -co --exclude-standard -z | grep -zv '^reports/' | tar cf - --null -T - | tar xf - -C "$W"; cp -r .godot "$W/" 2>/dev/null
+git ls-files -co --exclude-standard -z | grep -zEv '^(reports|tools/vorrat)/' | tar cf - --null -T - | tar xf - -C "$W"; cp -r .godot "$W/" 2>/dev/null
 mkdir "$W/_schau"; cp tools/schau/helfer.gd tools/schau/schau.tscn "$W/_schau/"
 [ -n "$PATCH" ] && cp -r "$PATCH"/. "$W/"
 cd - > /dev/null; : > "$W/lauf.log"; { echo "extends Node"; cat "$2"; cat "$P/tools/schau/start.gd"; } > "$W/_schau/schau.gd"; cd "$W" || exit 1
@@ -14,4 +14,5 @@ while kill -0 $L 2>/dev/null; do  # beim ersten Skriptfehler abbrechen statt bis
 done
 wait $L; e=$?; grep -aE 'SCRIPT ERROR|Parse Error|KEIN KNOPF' -A4 lauf.log | head -30; grep -aE '^[*=>~] ' lauf.log | head -200
 [[ $EXTRA == *headless* ]] || grep -qa 'Forward+' lauf.log || echo "ACHTUNG: nicht mit Forward+ gezeichnet, Farben und Licht nicht beurteilen (siehe umgebung.sh)"
+rm -rf "$W"/{.godot,addons,assets,data,scenes,scripts,tests,tools}  # die Kopie wieder weg (40 MB), Bilder, Ausgabe und Drehbuch bleiben
 [ $e = 124 ] && echo "Zeitlimit erreicht"; echo "Ende $e, Bilder: $(ls "$W"/*.png 2>/dev/null | tr '\n' ' ')"; exit $e
