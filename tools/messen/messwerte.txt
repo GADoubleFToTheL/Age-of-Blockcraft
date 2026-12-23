@@ -127,18 +127,25 @@ Schwer vor:	15:6 21:9 28:12 35:15 42:18 48:21 55:24
 Schwer nach:	15:6 21:9 28:12 35:15 42:18 48:21 55:24
 Schwer nach:	15:6 21:9 28:12 35:15 42:18 49:21 55:24
 
-# Anführer des Gegners (Fahrplan 1.1b, Dezember 2026): 150 Leben, Speer 6 Schaden alle 1,2 s, 5 Blöcke weit, 30 s Pause, Umkreis 34
+# Anführer des Gegners (Fahrplan 1.1b, Dezember 2026): 150 Leben, Speer 6 Schaden alle 1,2 s, 5 Blöcke weit (am Boden gemessen, jede Höhe, auch durch Wände), 30 s Pause, Umkreis 34
 ## sturm.gd: SAMMLER=1 (besiegt zuerst die zwei Sammler), Modus Normal, Minute 15: Rest-Leben des Lagers von 3200 (Figur besiegt / Anführer besiegt)
-## Vorher (ohne Anführer): Magier gewinnt in Minute 9,6 bis 9,8
-Magier Q=1, wehrt sich zuerst gegen den Anführer     Leicht 1750 (10/9)   Schwer 1964 (10/9)
-Magier Q=1 KREIS=1, läuft nur ums Lager              Leicht 1052 (13/1)   Schwer 1079 (13/1, mit wood_sword); mit DAUER=1800 fällt es auf Leicht in Minute 20,9 (19/2)
-Magier Q=1 FERN=1, hält Abstand                      Leicht 2434 (4/6)
-Magier Q=1 HOCH=6, sechs Blöcke hohe Säule am Lager  Leicht 2912 (12/7)
-Krieger KREIS=1                                      Leicht 2317 (12/0)
-Schütze FERN=1, nur 5 Minuten                        Leicht 3200 (2/0)
+## Vorher (ohne Anführer): Magier gewinnt in Minute 9,6 bis 9,8. Mehrere Zahlen: mehrere Läufe. Mit * vor den letzten Änderungen gemessen, da brauchte
+## der Speer noch freie Bahn und die Höhe zählte mit (macht nur für Eingemauerte, Eingegrabene und auf Türmen viel aus).
+Magier Q=1, wehrt sich zuerst gegen den Anführer     Leicht 2361 (11/6), 1811*, 1547*, 1750*   Schwer 1645 (11/8), 2175*, 1923*, 1964*
+Magier Q=1 KREIS=1, läuft nur ums Lager              Leicht 1568 (14/0), 1449*, 1388*, 1052*   Schwer 1422 (14/0), 1455*, 1130*, 1079* (Schwer mit wood_sword)
+Magier Q=1 KREIS=1 DAUER=1800                        Leicht: Lager fällt in Minute 20,9* (19/2) und 25,7* (22/1)
+Magier Q=1 HOCH=zelle, eingemauert am Lager          Leicht 2224* (13/5)
+Magier, fünf Blöcke tief am Lager eingegraben        Leicht in Minute 19 noch 2183* (17/3); als der Speer freie Bahn brauchte, erreichte ihn dort niemand (Minute 20: 233)
+Magier Q=1 FERN=1, hält Abstand                      Leicht 2434* (4/6), 2470* (4/6)
+Magier Q=1 HOCH=6, sechs Blöcke hohe Säule am Lager  Leicht 2912* (12/7), 2892* (12/6); HOCH=12: Leicht 2433 (6/6)
+Krieger KREIS=1                                      Leicht 2317* (12/0), 2425* (13/0)
+## Schütze ohne einen Kampf: daheim graben bis Stufe 2, Pfeilfächer lernen, am Gegner-Lager auf einen Turm oder in eine Grube (eigenes Drehbuch), Minute 16
+Turm 12 Blöcke hoch: Mittel 3125 (10-mal besiegt), Leicht 3125 (10); 20 hoch: Leicht 3166 (11); Grube 9 tief: Leicht 3200 (12)
+Als die Höhe noch zählte: Turm 12 hoch, Mittel: Sieg in Minute 14,7, kein einziges Mal besiegt
+Schütze kreist acht Blöcke weit seitwärts ums Lager und schießt, Mittel, Minute 16: 2570 (12). Im leeren Dorf trifft ihn der Anführer dabei nur 0- bis 2-mal je Minute
 ## TRUPP gegen Lager samt Anführer (Leicht, sonst niemand daheim), vom ersten Treffer an, die Figur hilft nicht mit
-6 Keulenkämpfer: verlieren (Lager noch 1836); 8: 197 s; 10: 111 s; 12: 89 s
-6 Speerträger 106 s; 4 Schwertkämpfer 80 s; 8 Schwertkämpfer 38,1 s (ohne Anführer 36,1 s); 8 Bogenschützen 170 s
+6 Keulenkämpfer: verlieren (Lager noch 1628); 8: 161 bis 210 s, einer von sechs Läufen verloren (Lager noch 264); 10: 111 s; 12: 89* s
+6 Speerträger 106 s; 4 Schwertkämpfer 81 s; 8 Schwertkämpfer 39* s (ohne Anführer 36 s); 8 Bogenschützen 161*, 170* s
 ## Erholung ohne Sammler, ungestört: neues Lager nach etwa 97 s begonnen, wieder zwei Sammler nach 109 bis 119 s
 ## dorf.gd, Normal, RAID=tot, 61 min, LEICHT=1, mit Anführer: Angriffe wie vorher
 Leicht:	30:2 37:3 44:3 50:5 57:6

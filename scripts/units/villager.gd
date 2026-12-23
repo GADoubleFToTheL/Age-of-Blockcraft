@@ -36,7 +36,6 @@ const REPLAN_GOAL_MOVED: float = 1.5  ## ab so viel Zielbewegung lohnt ein neuer
 const WAYPOINT_RADIUS: float = 0.25  ## so nah an der Zellenmitte gilt ein Wegpunkt als erreicht
 const SCAN_SECONDS: float = 0.5  ## so oft hält ein Soldat nach Feinden Ausschau
 const THROW_SECONDS: float = 0.2  ## so lange holt er zum Wurf aus, und so lange schwingt der Arm danach nach
-const STAB_RANGE: float = 3.3  ## so nah trifft ein Werfer auch ohne freie Bahn, wie Nahkämpfer: sonst schützten ein paar Blöcke Erde ganz
 const CROWD_RADIUS: float = 6.0  ## so weit um sich weicht ein Angreifer stehenden Einheiten aus
 const SAME_SPOT: float = 0.45  ## näher beieinander stehen zwei Einheiten "auf demselben Fleck"
 const ROOM_SECONDS: float = 0.5  ## so oft prüft ein Stehender, ob er Platz machen muss
@@ -341,17 +340,18 @@ func _look_out() -> void:
 		_siege = siege
 
 
+## Abstand zum Ziel von point (Füße) aus. Für Werfer zählt nur die Entfernung am Boden: Sonst wäre man auf einem Turm oder
+## in einer tiefen Grube vor dem Anführer sicher und könnte sein Lager in Ruhe zerschießen.
+func _distance_to_foe(point: Vector3, box: AABB) -> float:
+	var from: Vector3 = point + Vector3(0.0, BODY_HEIGHT / 2.0, 0.0)
+	if _throws:
+		from.y = clampf(from.y, box.position.y, box.end.y)
+	return Combat.distance_to_box(from, box)
+
+
 ## Freie Schussbahn zum Ziel? Wer verdeckt steht, sieht erst beim nächsten Ausschauen wieder nach (in jedem Bild wäre das zu viel Arbeit).
-## Gebäude halten nur Werfer auf: Müssten auch Bogen- und Gewehrschützen um die eigenen Häuser herum, verlören sie ihr Dorf (gemessen).
-## Es zählen nur Gebäude, die höher sind als das Ziel: Wer auf dem Dach steht, ist zu treffen.
 func _has_clear_shot(eye: Vector3) -> bool:
-	if _sight_blocked and _scan_left < SCAN_SECONDS or not Combat.has_sight(_world, eye, _goal):
-		return false
-	if not _throws or (not _sight_blocked and _attack_left > 0.0):
-		return true
-	return not village.all_buildings().any(func(building: Building) -> bool:
-		var box: AABB = building.get_aabb()
-		return building != _foe and box.end.y > _goal.y and box.intersects_segment(eye, _goal) != null)
+	return not (_sight_blocked and _scan_left < SCAN_SECONDS) and Combat.has_sight(_world, eye, _goal)
 
 
 func order_follow(leader: Node3D) -> void:
@@ -529,11 +529,10 @@ func _physics_process(delta: float) -> void:
 				var box: AABB = Combat.box_of(_foe)
 				_goal = box.get_center()
 				var eye: Vector3 = global_position + Vector3(0.0, BODY_HEIGHT - 0.2, 0.0)
-				var gap: float = Combat.distance_to_box(global_position + Vector3(0.0, BODY_HEIGHT / 2.0, 0.0), box)
-				var in_range: bool = gap <= _attack_range
+				var in_range: bool = _distance_to_foe(global_position, box) <= _attack_range
 				# Gerät er beim Umgehen aus der Reichweite, bleibt die Bahn verdeckt: sonst kehrte er vor langen Mauern sofort wieder um.
-				var blocked: bool = (in_range or _sight_blocked) and not _ranged.is_empty() \
-					and not (_throws and gap <= STAB_RANGE) and not _has_clear_shot(eye)
+				# Werfer treffen wie Nahkämpfer auch durch Wände: Sonst schützten ein paar Blöcke Erde ganz vor dem Anführer.
+				var blocked: bool = (in_range or _sight_blocked) and not _ranged.is_empty() and not _throws and not _has_clear_shot(eye)
 				if blocked != _sight_blocked:
 					_sight_blocked = blocked
 					_path_planned = false  # das Ziel des Wegs ändert sich: bis auf Schussweite oder ganz heran
@@ -543,7 +542,7 @@ func _physics_process(delta: float) -> void:
 						_attack_left = maxf(_attack_left, THROW_SECONDS)  # ausholen kann er erst, wenn er steht
 				else:
 					_make_room(delta, func(point: Vector3) -> bool:
-						return Combat.distance_to_box(point + Vector3(0.0, BODY_HEIGHT / 2.0, 0.0), box) <= _attack_range - 0.1)
+						return _distance_to_foe(point, box) <= _attack_range - 0.1)
 					rotation.y = atan2(global_position.x - _goal.x, global_position.z - _goal.z)
 					if _attack_left <= 0.0:
 						_attack_left = _stat("attack_cooldown", _attack_cooldown)

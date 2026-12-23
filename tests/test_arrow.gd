@@ -89,6 +89,7 @@ func test_archer_shoots_only_with_free_line() -> void:
 	assert_bool(archer._sight_blocked).is_true()
 	archer.global_position = Vector3.ZERO
 	world.wall = false
+	_hut(village, Vector3i(3, 0, -1))  # Häuser zählen nicht als Hindernis: Müssten Schützen um die eigenen herum, verlören sie ihr Dorf (gemessen)
 	archer._physics_process(Villager.SCAN_SECONDS)  # wer verdeckt steht, sieht nur ab und zu nach
 	assert_int(arrows.call()).is_equal(1)
 	assert_float(target.health).is_equal(25.0)  # der Pfeil ist erst unterwegs
@@ -108,52 +109,30 @@ func _hut(village: Village, corner: Vector3i) -> Building:
 	return hut
 
 
-func test_building_stops_a_throw_unless_the_target_stands_above() -> void:
+## Einen Werfer halten weder Wände noch Höhe oder Tiefe auf, nur die Entfernung am Boden: Sonst wäre man neben dem Lager des
+## Gegners eingemauert, auf einem Turm oder in einer Grube vor dessen Anführer sicher.
+func test_thrower_reaches_walled_in_high_and_deep_targets() -> void:
+	var world := WallWorld.new(auto_free(VoxelTerrain.new()))
 	var village := Village.new(5)
 	var enemy := Village.new(5)
 	village.enemies = [enemy]
-	var target: Villager = _unit(enemy, TARGET, Vector3(8, 0, 0))
-	var world := WallWorld.new(auto_free(VoxelTerrain.new()))
-	var thrower: Villager = _unit(village, THROWER, Vector3.ZERO, world)
-	var arrows := func() -> int: return get_children().filter(func(child: Node) -> bool: return child is Arrow and not child.is_queued_for_deletion()).size()
-	_hut(village, Vector3i(3, 0, -1))  # sein eigenes Haus steht zwischen beiden
-	thrower.order_attack(target)
-	thrower._physics_process(0.1)
-	assert_bool(thrower._sight_blocked).is_true()
-	assert_int(arrows.call()).is_equal(0)
-	thrower.global_position = Vector3.ZERO  # der erste Schritt hat ihn angehoben, dann sähe er sowieso übers Haus
-	target.global_position = Vector3(5, 3, 0)  # steht auf dem Dach
-	thrower._physics_process(Villager.SCAN_SECONDS)
-	assert_int(arrows.call()).is_equal(1)
-	target.global_position = Vector3(8, 0, 0)
-	var archer: Villager = _unit(village, ARCHER, Vector3.ZERO, world)
-	archer.order_attack(target)
-	archer._physics_process(0.1)
-	assert_int(arrows.call()).is_equal(2)  # Pfeile und Kugeln fliegen am eigenen Haus vorbei: sonst verlören Schützen ihr Dorf
-	village.enemies.clear()
-	for child: Node in get_children():
-		if child is Arrow:
-			child.queue_free()
-
-
-## Aus der Nähe trifft ein Werfer auch durch die Wand, wie Nahkämpfer: Sonst wäre man eingemauert neben seinem Lager sicher.
-func test_thrower_reaches_a_walled_in_target() -> void:
-	var world := WallWorld.new(auto_free(VoxelTerrain.new()))
-	world.wall = true
-	var village := Village.new(5)
-	var enemy := Village.new(5)
-	village.enemies = [enemy]
-	var target: Villager = _unit(enemy, TARGET, Vector3(2, 0, 0))
-	for data: Dictionary in [ARCHER, THROWER]:
+	var target: Villager = _unit(enemy, TARGET, Vector3.ZERO)
+	var shots: Callable = func(data: Dictionary, at: Vector3, wall: bool) -> int:
+		target.global_position = at
+		world.wall = wall
 		var unit: Villager = _unit(village, data, Vector3.ZERO, world)
 		unit.order_attack(target)
 		unit._physics_process(0.1)
-		var shots: int = get_children().filter(func(child: Node) -> bool: return child is Arrow and not child.is_queued_for_deletion()).size()
-		assert_int(shots).is_equal(1 if data == THROWER else 0)
+		var arrows: Array[Node] = get_children().filter(func(child: Node) -> bool: return child is Arrow and not child.is_queued_for_deletion())
+		arrows.map(func(arrow: Node) -> void: arrow.free())
+		return arrows.size()
+	assert_int(shots.call(ARCHER, Vector3(8, 0, 0), true)).is_equal(0)
+	assert_int(shots.call(THROWER, Vector3(8, 0, 0), true)).is_equal(1)
+	for height: float in [30.0, -30.0]:
+		assert_int(shots.call(ARCHER, Vector3(8, height, 0), false)).is_equal(0)
+		assert_int(shots.call(THROWER, Vector3(8, height, 0), false)).is_equal(1)
+	assert_int(shots.call(THROWER, Vector3(14, 0, 0), false)).is_equal(0)  # zu weit weg
 	village.enemies.clear()
-	for child: Node in get_children():
-		if child is Arrow:
-			child.queue_free()
 
 
 ## Wer ein Gebäude angreift, wendet sich zuerst Kämpfern in Sichtweite zu und macht danach dort weiter.
@@ -167,8 +146,6 @@ func test_soldier_at_a_building_fights_back_first() -> void:
 	_unit(enemy, TARGET, Vector3(0, 0, 3))
 	soldier._look_out()
 	assert_object(soldier.foe()).is_same(hut)  # ein Sammler stört ihn nicht
-	soldier._physics_process(0.1)
-	assert_bool(soldier._sight_blocked).is_false()  # das Haus, das er angreift, verdeckt sich nicht selbst
 	var guard: Villager = _unit(enemy, ARCHER, Vector3(0, 0, 6))
 	village.raid.append(soldier)
 	soldier._look_out()

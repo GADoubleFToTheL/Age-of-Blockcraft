@@ -297,7 +297,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _physics_process(delta: float) -> void:
 	if not _ground_loaded or not _is_terrain_ready():
-		_ground_loaded = _is_ground_below()
+		_ground_loaded = _ground_loaded or _is_ground_below()
 		return  # nicht fallen, bevor das Gelände (mit Kollision) geladen ist, auch nicht beim Loslaufen in frisches Gelände
 	if _uses_building and not Combat.is_alive(_used_building):
 		_set_window(null)  # das Gebäude wurde zerstört: sein Fenster geht zu
@@ -528,9 +528,7 @@ func _is_ground_below() -> bool:
 	# Der Strahl beginnt über den Füßen: steht die Figur schon genau auf dem Boden (nach dem Laden), träfe er sonst nichts.
 	var query := PhysicsRayQueryParameters3D.create(global_position + Vector3.UP * 0.5, global_position + Vector3.DOWN * 500.0)
 	query.exclude = [get_rid()]
-	if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
-		return false
-	return _is_terrain_ready()  # der Strahl trifft auch eine Einheit unter der Figur (z. B. im Schacht): dann trägt der Boden vielleicht noch nicht
+	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
 ## Trägt das Gelände rund um die Figur schon?

@@ -342,8 +342,9 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   er der Figur bis nach Hause nach. Er braucht wie die Figur keinen Platz im Dorf.
 - Er wirft Speere, 5 Blöcke weit: Mit bloßer Faust wäre jeder vor ihm sicher, der auf das Dach oder auf drei Blöcke Erde steigt.
   150 Leben, 6 Schaden alle 1,2 Sekunden, auf jeder Stufe gleich (`leader` in `data/units.json`).
-- Gebäude und Blöcke halten den Speer auf, aber nur aus der Ferne. Aus gut drei Blöcken Nähe trifft er wie jeder Nahkämpfer auch durch eine
-  Wand: Sonst wäre man mit acht Blöcken Erde neben seinem Lager unangreifbar und gewänne in Minute 11 bis 12 (gemessen).
+- Wände halten seinen Speer nicht auf, und wie hoch oder tief das Ziel ist, zählt nicht, nur die Entfernung am Boden. Sonst wäre man neben
+  seinem Lager unangreifbar (gemessen): Eingemauert gewann der Magier in Minute 11 bis 12, auf einem zwölf Blöcke hohen Turm der Schütze mit
+  dem Pfeilfächer in Minute 14,7, ohne ein einziges Mal besiegt zu werden.
 - Er greift jeden an, der näher als 34 Blöcke an die Dorfmitte kommt (`defend_radius`), und läuft höchstens 48 Blöcke weit hinterher
   (`tree_radius`, auf „Schwer“ 72). Danach geht er auf seinen Posten in der Dorfmitte zurück. An Angriffen nimmt er nicht teil.
 - Lebt kein Sammler mehr, holt er selbst Holz und baut ein neues Lager. Das bringt wieder zwei Sammler (gemessen
@@ -351,16 +352,16 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Ganz gleich sind Figur und Anführer nicht: Er hat mehr Leben und braucht keine Munition. Dafür hat er keine Klasse und keine Rüstung, erholt
   sich nicht und fehlt nach einer Niederlage 30 Sekunden (die Figur steht sofort wieder da, muss aber erst wieder hinlaufen).
 - Erfahrung für einen Sieg über ihn: nur 10 Punkte (`worth`), sonst wäre er alle 30 Sekunden eine Goldgrube.
-- Gemessen (Magier, besiegt zuerst die Sammler, nutzt Q): Das Lager steht in Minute 15 auf jeder gemessenen Stufe noch. Wehrt er sich zuerst
-  gegen den Anführer, sind auf „Leicht“ noch 1750 und auf „Schwer“ noch 1964 von 3200 Leben übrig. Läuft er nur ums Lager herum und schlägt
-  zu (der schnellste Weg), sind es 1052 und 1079. Wer so weitermacht, gewinnt doch noch: auf „Leicht“ in Minute 21, nach 19 Niederlagen.
-- Mit Soldaten geht es (nur der Anführer daheim, die Figur hilft nicht mit): acht Schwertkämpfer brauchen 38 Sekunden, vier 80, sechs
-  Speerträger 106, acht Keulenkämpfer gut drei Minuten. Sechs Keulenkämpfer verlieren, denn er kommt alle 30 Sekunden mit vollem Leben wieder.
+- Gemessen (Magier, besiegt zuerst die Sammler, nutzt Q, Lager mit 3200 Leben): In Minute 15 steht das Lager auf „Leicht“ und „Schwer“ noch.
+  Wehrt er sich zuerst gegen den Anführer, hat es noch 1550 bis 2350 Leben, mauert er sich daneben ein, rund 2200. Läuft er nur ums Lager
+  herum und schlägt zu (der schnellste Weg), sind es 1050 bis 1550. Wer so weitermacht, gewinnt doch noch: auf „Leicht“ nach 21 bis 26
+  Minuten und rund 20 Niederlagen.
+- Mit Soldaten geht es (nur der Anführer daheim, die Figur hilft nicht mit): acht Schwertkämpfer brauchen rund 40 Sekunden, vier 80, sechs
+  Speerträger 106, zehn Keulenkämpfer 111. Mit acht Keulenkämpfern dauert es rund drei Minuten und ist knapp (einer von sechs Läufen ging
+  verloren). Sechs verlieren immer, denn er kommt alle 30 Sekunden mit vollem Leben wieder.
 - Dazu geändert, für beide Völker: Soldaten, die auf ein Gebäude schlagen, wehren sich zuerst gegen Kämpfer in ihrer Nähe und machen danach
   weiter (nur die Angreifer des Gegners nicht, darauf sind seine Angriffe abgestimmt). Und hinter dem Fenster „Gewonnen!“ kann der Figur
   nichts mehr passieren.
-- Bogen- und Gewehrschützen schießen weiter an Gebäuden vorbei. Müssten sie wie der Speerwerfer freie Bahn haben, hielten sie das eigene Dorf
-  schlechter: 5 statt 9 bis 10 von 10 nachgestellten Angriffen abgewehrt.
 
 **Wald (`data/world.json`):** Gefällte Bäume wachsen nach: nach einer Pause der Stamm Block für Block, zuletzt die
 Krone. Nahe an Gebäuden und dort, wo von Hand gebaut wird, wächst nichts nach. So geht das Holz keinem Volk aus.

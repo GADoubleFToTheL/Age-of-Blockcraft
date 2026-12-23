@@ -16,8 +16,9 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Anführer:** `village.leader` ist beim Spieler die Figur, beim Gegner eine Einheit (`"leader": true` in `data/units.json`). Er steht nicht in
   `village.units` und braucht keinen Platz im Dorf. Wer alle Einheiten samt Anführer braucht, nimmt `village.people()` oder `all_units()`.
   Beim Gegner entscheidet `AiVillage` über ihn: wann er wiederkommt, wen er angreift, wann er ganz verschwindet (kein Lager mehr oder Sieg).
-- **Werfer:** Ist die Waffe in der Hand dasselbe Modell wie das Geschoss, wirft die Einheit (`_throws` in `villager.gd`). Ihr verdecken auch
-  Gebäude das Ziel, dafür trifft sie aus der Nähe durch jede Wand (`STAB_RANGE`). Für Bogen und Gewehr zählen nur Blöcke als Hindernis.
+- **Werfer:** Ist die Waffe in der Hand dasselbe Modell wie das Geschoss, wirft die Einheit (`_throws` in `villager.gd`). Sie trifft auch
+  durch Wände, und für ihre Reichweite zählt nur die Entfernung am Boden, nicht die Höhe (`_distance_to_foe`). Bogen und Gewehr brauchen freie
+  Bahn; dabei zählen nur Blöcke, keine Gebäude.
 
 ## Werkzeuge
 Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/aob`).

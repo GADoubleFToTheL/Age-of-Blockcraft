@@ -147,7 +147,10 @@ func test_class_earns_experience_and_comes_back() -> void:
 	assert_str(player._hud._enemy_label.text).ends_with("Anführer besiegt")
 	assert_str(player._hud._hint.text).is_equal(defeated)  # dass man gerade selbst besiegt wurde, geht vor
 	player.untargetable = false
-	world._on_leader_fallen()
+	for building: bool in [true, false]:
+		player._build_mode.active = building
+		world._on_leader_fallen()
+		assert_bool(player._hud._hint.text == defeated).is_equal(building)  # beim Bauen bleibt der Bau-Hinweis stehen
 	assert_str(player._hud._hint.text).is_equal("Anführer des Gegners besiegt! In 30 Sekunden ist er wieder da, solange ein Lager von ihm steht.")
 	hero.gain("block", 5000.0)
 	hero.research("rock", world._village, player.inventory)
@@ -301,6 +304,9 @@ func test_victory_ends_a_running_raid() -> void:
 	world._player._ground_loaded = true
 	world._player._physics_process(0.1)
 	assert_bool(world._player.untargetable).is_true()  # hinter dem Fenster „Gewonnen!“ kann sie sich nicht wehren
+	world._player._set_window(null)
+	world._player._physics_process(world._player._protection + 0.1)
+	assert_bool(world._player.untargetable).is_false()  # danach zählt sie wieder als Ziel
 	assert_array(enemy.raid).is_empty()
 	assert_array(soldiers.map(func(s: Villager) -> bool: return s.is_attacking() or s.is_idle())).is_equal([false, false])
 	enemy.raid.append(soldiers[0])  # so sehen Stände von früher aus: Sieg mit laufendem Angriff
