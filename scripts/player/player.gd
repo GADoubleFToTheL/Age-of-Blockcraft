@@ -296,9 +296,13 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not _ground_loaded or not _is_terrain_ready():
-		_ground_loaded = _ground_loaded or _is_ground_below()
+	if not _is_terrain_ready():
 		return  # nicht fallen, bevor das Gelände (mit Kollision) geladen ist, auch nicht beim Loslaufen in frisches Gelände
+	if not _ground_loaded:  # gerade erst hierher gestellt: Start, Laden oder Niederlage
+		_ground_loaded = _is_ground_below()
+		while _is_in_block():  # z. B. im Laub über dem Lagerdach: von selbst käme sie dort nie mehr heraus
+			global_position.y += 1.0
+		return
 	if _uses_building and not Combat.is_alive(_used_building):
 		_set_window(null)  # das Gebäude wurde zerstört: sein Fenster geht zu
 	buffs.tick(delta)
@@ -534,3 +538,10 @@ func _is_ground_below() -> bool:
 ## Trägt das Gelände rund um die Figur schon?
 func _is_terrain_ready() -> bool:
 	return _interaction.world == null or _interaction.world.has_collision(Vector3i(global_position.floor()))
+
+
+## Stecken Füße oder Kopf in einem Block?
+func _is_in_block() -> bool:
+	var world: WorldAccess = _interaction.world
+	return world != null and [0.1, BODY_HEIGHT - 0.1].any(func(up: float) -> bool:
+		return world.is_solid(Vector3i((global_position + Vector3.UP * up).floor())))

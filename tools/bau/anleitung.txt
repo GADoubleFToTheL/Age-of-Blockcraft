@@ -32,6 +32,8 @@ der nach einer Niederlage wieder aufsteht, so wie du:
 - Hat das Rote Volk keinen Sammler mehr, holt er selbst Holz und baut ein
   neues Lager. Das bringt wieder zwei Sammler.
 - Alte Spielstände laden wie bisher. Dort steht er gleich mit im Dorf.
+- Behoben: Stand dein Lager unter einem Baum, steckte deine Figur nach einer
+  Niederlage im Laub fest. Jetzt steht sie oben auf dem Baum und kommt weg.
 - Deine Soldaten wehren sich jetzt, wenn sie gerade auf ein Gebäude schlagen
   und ein Kämpfer in die Nähe kommt. Danach machen sie am Gebäude weiter.
 

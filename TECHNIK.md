@@ -60,6 +60,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - `height` in `data/units.json` ist nur fürs Auge, Platz braucht jede Einheit gleich viel. Beim Anführer zählt die Krone zur Modellhöhe.
 - Frisches Gelände trägt erst, wenn seine Kollision geladen ist. Figur und Einheiten warten so lange (`has_collision` in `WorldAccess`), sonst
   fallen sie endlos durch die Welt.
+- Wer die Figur versetzt, stellt `_ground_loaded` auf `false`. Dann wartet sie auf das Gelände und rutscht nach oben, falls sie in einem Block
+  steckt (z. B. im Laub über dem Lagerdach).
 - Den Signalen `died` und `destroyed` keine Parameter hinzufügen: Viele Stellen binden eigene Werte daran.
 
 **Harmlose Meldungen:** Vulkan und ALSA beim Start, `Condition "status < 0"` (kein Tongerät), `resources still in use at exit`.

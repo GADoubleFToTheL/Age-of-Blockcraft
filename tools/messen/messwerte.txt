@@ -144,8 +144,9 @@ Turm 12 Blöcke hoch: Mittel 3125 (10-mal besiegt), Leicht 3125 (10); 20 hoch: L
 Als die Höhe noch zählte: Turm 12 hoch, Mittel: Sieg in Minute 14,7, kein einziges Mal besiegt
 ## Schütze besiegt zuerst die Sammler (bringt Stufe 2), kreist dann seitwärts 7 bis 8 Blöcke weit ums Lager und schießt (eigenes Drehbuch). Der Anführer trifft ihn dabei
 ## 0- bis 2-mal je Minute; mit Tempo 5,5, Reichweite 10 oder Ausholen im Lauf auch nicht oft genug (dann kreist man eben 11 Blöcke weit)
-Pfeilfächer mit vollem Schaden an Gebäuden: Sieg auf Mittel in Minute 13,2, auf Schwer in 14,6, kein einziges Mal besiegt. Ohne vorher die Sammler zu besiegen: Minute 16 noch 2570 (12)
-Pfeilfächer mit halbem Schaden (building_factor 0,5), Minute 15: Mittel 1217 (0), 1285 (0), 2293 (1), Schwer 2120 (7). Sieg auf Mittel in Minute 22,6; auf Schwer in Minute 25 noch 1574 (10)
+Pfeilfächer mit vollem Schaden an Gebäuden: Sieg auf Leicht in Minute 13,7, auf Mittel in 13,2, auf Schwer in 14,6, kein einziges Mal besiegt. Ohne vorher die Sammler zu besiegen: Minute 16 noch 2570 (12)
+Pfeilfächer mit halbem Schaden (building_factor 0,5), Minute 15: Leicht 2265 (1), Mittel 1217 (0), 1285 (0), 2293 (1), Schwer 2120 (7). Sieg auf Mittel in Minute 22,6; auf Schwer in Minute 25 noch 1574 (10)
+Magier kreist genauso, Leicht, Minute 15: 2070 (3). Schütze mit 300 geschenkten Pfeilen und zwei Bögen: Lager fällt nach 8,8 Minuten; selbst gesammelt hat er so viele erst in Minute 10,5
 ## TRUPP gegen Lager samt Anführer (Leicht, sonst niemand daheim), vom ersten Treffer an, die Figur hilft nicht mit
 6 Keulenkämpfer: verlieren (Lager noch 1628); 8: 161 bis 210 s, einer von sechs Läufen verloren (Lager noch 264); 10: 111 s; 12: 89* s
 6 Speerträger 106 s; 4 Schwertkämpfer 81 s; 8 Schwertkämpfer 39* s (ohne Anführer 36 s); 8 Bogenschützen 161*, 170* s

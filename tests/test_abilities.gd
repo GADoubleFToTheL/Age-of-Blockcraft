@@ -517,3 +517,16 @@ func test_slot_shows_state() -> void:
 			var slot: AbilitySlot = auto_free(AbilitySlot.new())
 			slot.setup(other, i + 1)
 			assert_object(slot._icon.texture).override_failure_message("Bild fehlt: %s, Taste %d" % [class_id, i + 1]).is_not_null()
+
+
+## Nach einer Niederlage steht die Figur auf dem Lagerdach. Liegt dort Laub (Lager unter einem Baum), kommt sie darüber heraus:
+## Den Block, in dem der eigene Kopf steckt, könnte man nicht abbauen.
+func test_defeated_player_is_never_stuck_in_leaves() -> void:
+	var player: Player = _player("warrior", false)
+	_own.main_building = _building(_own, Vector3i(10, 0, 10))
+	for height: float in [2.1, 5.1]:
+		player._die(null)
+		player._physics_process(0.0)
+		assert_vector(player.global_position).is_equal_approx(Vector3(11.5, height, 11.5), Vector3.ONE * 0.01)
+		for y: int in [3, 4]:  # beim Bauen wird nur eine Lage über dem Dach frei, ab der zweiten steht noch die Krone
+			(player._interaction.world as CellWorld).solid[Vector3i(11, y, 11)] = "leaves"
