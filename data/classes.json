@@ -496,11 +496,11 @@
 				"arrow_fan": {
 					"name": "Pfeilfächer",
 					"level": 1,
-					"description": "{count} Pfeile auf einmal, je {damage} Schaden. Braucht keine Munition.",
+					"description": "{count} Pfeile auf einmal, je {damage} Schaden, an Gebäuden die Hälfte. Braucht keine Munition.",
 					"ability": {
 						"icon": "arrow_fan", "color": "#e8d8a8", "sound": "bow",
 						"slot": 2, "kind": "shot", "energy": 30, "cooldown": 6,
-						"damage": 8, "count": 5, "fan_degrees": 6, "range": 25, "projectile_speed": 30, "model": "arrow"
+						"damage": 8, "building_factor": 0.5, "count": 5, "fan_degrees": 6, "range": 25, "projectile_speed": 30, "model": "arrow"
 					}
 				},
 				"thrifty": {

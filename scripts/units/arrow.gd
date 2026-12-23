@@ -18,6 +18,7 @@ var _hit_radius: float
 var _shooter: Node3D
 var _explosion: Dictionary
 var _world: WorldAccess
+var _building_factor: float  ## so viel vom Schaden kommt an Gebäuden an
 var _energy: float  ## so viel Energie bekommt die Figur, wenn sie damit trifft
 var _village: Village  ## Volk des Schützen: seine Gegner nehmen Schaden, er selbst und seine Leute nicht
 var _start: Vector3
@@ -57,6 +58,7 @@ static func create(root: Node, from: Vector3, aim: Vector3, damage: float, range
 	arrow._damage = damage
 	arrow._speed = float(ranged.get("projectile_speed", 20.0))
 	arrow._hit_radius = float(ranged.get("hit_radius", 0.8))
+	arrow._building_factor = float(ranged.get("building_factor", 1.0))
 	arrow._energy = float(ranged.get("energy_on_hit", 0.0))
 	arrow._explosion = ranged.get("explosion", {})
 	arrow._shooter = shooter
@@ -155,5 +157,5 @@ func _land(target: Node3D) -> void:
 	if not _explosion.is_empty():
 		Explosion.blast(get_parent(), global_position, _damage, _explosion, shooter, _world, _village)
 	elif target != null:
-		target.call("take_damage", _damage, shooter)
+		target.call("take_damage", _damage * (_building_factor if target is Building else 1.0), shooter)
 	queue_free()

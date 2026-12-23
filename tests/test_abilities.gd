@@ -391,6 +391,17 @@ func test_arrow_fan_spreads_evenly() -> void:
 	assert_int(_shots().size()).is_equal(8)
 
 
+## An Gebäuden richtet der Fächer nur die Hälfte an: Sonst zerschösse ein Schütze, der ums Lager des Gegners kreist, es in zehn Minuten.
+func test_arrow_fan_is_weak_against_buildings() -> void:
+	var player: Player = _player("archer", false)
+	player.hero.researched["arrow_fan"] = true
+	var house: Building = _building(_enemy, Vector3i(-1, 0, -6))
+	player.abilities.use(2)
+	for arrow: Node in _shots():
+		(arrow as Arrow)._process(1.0)
+	assert_float(house.health).is_equal(180.0)  # 5 Treffer zu je 4 statt 8
+
+
 ## Im Stehen geht der Satz nach hinten, sonst in Laufrichtung.
 func test_leap_covers_its_distance() -> void:
 	var player: Player = _player("archer", false)

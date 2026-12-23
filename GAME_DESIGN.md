@@ -246,7 +246,8 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - **Bogen und Pfeile** kann jede Klasse herstellen (Bogen nach der Forschung Steinwerkzeug, Pfeile sofort).
 - **Kein Freund-Beschuss:** Fähigkeiten treffen nur Gegner und deren Gebäude; heilen und stärken nur die eigenen Leute.
 - **Daten:** alles in `data/classes.json`. Eine neue Klasse, ein neues Feld oder andere Zahlen brauchen keinen Code, solange die
-  Arten von Fähigkeiten reichen (`"kind"`): `circle` (Umkreis), `shot` (Geschoss), `blast` (Sprengladung), `leap` (Sprung),
+  Arten von Fähigkeiten reichen (`"kind"`): `circle` (Umkreis), `shot` (Geschoss; `building_factor` = so viel vom Schaden kommt
+  an Gebäuden an, ohne Angabe alles), `blast` (Sprengladung), `leap` (Sprung),
   `rain` (Pfeilregen). Zahlen im Text (`{damage}`, `{radius}` …) füllt das Spiel aus den Werten. Auf der Auswahlseite passen im
   kleinsten Fenster fünf Klassen nebeneinander; für eine sechste müsste die Seite umgebaut werden.
 - **Stärke:** In Probekämpfen im echten Spiel eingestellt. Mit Klasse ist das Spiel leichter als ohne, weil das Gegner-Volk
@@ -345,6 +346,9 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Wände halten seinen Speer nicht auf, und wie hoch oder tief das Ziel ist, zählt nicht, nur die Entfernung am Boden. Sonst wäre man neben
   seinem Lager unangreifbar (gemessen): Eingemauert gewann der Magier in Minute 11 bis 12, auf einem zwölf Blöcke hohen Turm der Schütze mit
   dem Pfeilfächer in Minute 14,7, ohne ein einziges Mal besiegt zu werden.
+- Dazu geändert: Der Pfeilfächer des Schützen richtet an Gebäuden nur noch die Hälfte an. Er kostet keine Munition, und wer dabei ständig
+  seitwärts ums Lager läuft, wird vom Anführer fast nie getroffen. So gewann ein Schütze in Minute 13 bis 15, ohne einmal besiegt zu werden.
+  Jetzt hat das Lager in Minute 15 noch 1200 bis 2300 Leben, und er braucht mindestens 20 Minuten.
 - Er greift jeden an, der näher als 34 Blöcke an die Dorfmitte kommt (`defend_radius`), und läuft höchstens 48 Blöcke weit hinterher
   (`tree_radius`, auf „Schwer“ 72). Danach geht er auf seinen Posten in der Dorfmitte zurück. An Angriffen nimmt er nicht teil.
 - Lebt kein Sammler mehr, holt er selbst Holz und baut ein neues Lager. Das bringt wieder zwei Sammler (gemessen

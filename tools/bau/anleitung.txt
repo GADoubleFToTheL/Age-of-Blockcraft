@@ -25,6 +25,9 @@ der nach einer Niederlage wieder aufsteht, so wie du:
   Beim Messen reichten zehn Keulenkämpfer, sechs Speerträger oder vier
   Schwertkämpfer. Acht Keulenkämpfer waren knapp, sechs zu wenig. Hat er
   schon eigene Soldaten daheim, brauchst du mehr.
+- Auch neu: Der Pfeilfächer des Schützen (Taste C) macht an Gebäuden nur noch
+  halben Schaden. Sonst könnte er ständig ums Lager laufen und es zerschießen,
+  ohne getroffen zu werden.
 - Bei Angriffen auf dein Dorf ist er nie dabei.
 - Hat das Rote Volk keinen Sammler mehr, holt er selbst Holz und baut ein
   neues Lager. Das bringt wieder zwei Sammler.
@@ -270,8 +273,9 @@ SCHÜTZE
   Q  Ausweichsprung (von Anfang an): Ein flacher Satz über 7 Blöcke in
      Laufrichtung. Im Stehen springst du zurück. Kostet 20 Energie,
      Wartezeit 4 s.
-  C  Pfeilfächer (ab Stufe 1): 5 Pfeile auf einmal, je 8 Schaden. Braucht
-     keine Munition. Kostet 30 Energie, Wartezeit 6 s.
+  C  Pfeilfächer (ab Stufe 1): 5 Pfeile auf einmal, je 8 Schaden, an
+     Gebäuden die Hälfte. Braucht keine Munition. Kostet 30 Energie,
+     Wartezeit 6 s.
   T  Pfeilregen (ab Stufe 4): Auf die Stelle im Fadenkreuz regnen 3 Sekunden
      lang Pfeile: jede halbe Sekunde 8 Schaden im Umkreis von 4 Blöcken.
      Kostet 60 Energie, Wartezeit 30 s.
