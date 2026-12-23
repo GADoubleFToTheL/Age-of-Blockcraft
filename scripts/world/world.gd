@@ -192,6 +192,7 @@ func _process(delta: float) -> void:
 			if (building as Building).tick_recipe(delta * (oven_speed if village == _village else 1.0), village,
 					_player.inventory if village == _village else null):
 				Sounds.at(String((building as Building).data.get("sound", "")), building.global_position)
+			_move_in(building as Building)  # seit dem letzten Bild kann ein Platz frei geworden sein
 			var trained: String = (building as Building).tick_training(delta, _units_data)
 			if not trained.is_empty():
 				_spawn_unit(building as Building, trained, "")
@@ -217,7 +218,11 @@ func _on_building_finished(building: Building) -> void:
 	village.research.notice("building", building.building_id)
 	if village.main_building == null and building.is_dropoff():
 		_set_main(village, building)
-	_spawn_units(building)
+	building.waiting = (building.data.get("spawns", []) as Array).size()
+	_move_in(building)
+	if village == _village and building.waiting > 0:
+		_tell(village.room_problem() + " für die neuen Leute")
+	village.changed.emit()  # eine Hütte schafft Platz
 
 
 ## Erfahrung für die Klasse, wenn etwas vom Gegner fällt – egal, ob durch die Figur oder ihre Soldaten.
@@ -263,12 +268,12 @@ func _end_text(result: String) -> String:
 		else "Der Gegner hat die %s zuerst erreicht." % age_name
 
 
-## Dorfbewohner aus "spawns" neben das Gebäude stellen (solange im Dorf Platz ist).
+## Dorfbewohner aus "spawns" neben das Gebäude stellen, solange im Dorf Platz ist. Wer keinen hat, wartet darauf.
 ## shortcut: jedes Lager bringt Dorfbewohner mit; ersetzen, sobald die Hütte Einheiten ausbildet.
-func _spawn_units(building: Building) -> void:
-	for spawn: Dictionary in building.data.get("spawns", []):
-		if not building.village.has_room_for_unit():
-			return
+func _move_in(building: Building) -> void:
+	while building.waiting > 0 and building.village.has_room_for_unit():
+		var spawn: Dictionary = building.data["spawns"][-building.waiting]
+		building.waiting -= 1
 		_spawn_unit(building, String(spawn.get("unit", "")), String(spawn.get("job", "")))
 
 
@@ -281,6 +286,7 @@ func _spawn_unit(building: Building, unit_id: String, job: String) -> void:
 	# kein freier Platz rundherum: aufs Dach, von dort läuft er herunter
 	var roof := Vector3(building.get_aabb().get_center().x, building.origin.y + building.size.y, building.get_aabb().get_center().z)
 	_add_unit(building.village, unit_id, job, roof if free.is_empty() else free[0])
+	building.village.changed.emit()
 
 
 func _add_unit(village: Village, unit_id: String, job: String, at: Vector3) -> Villager:
@@ -306,13 +312,16 @@ func _on_leader_due(unit_id: String) -> void:
 
 
 ## Der Anführer des Gegners ist besiegt. Wer nicht weiß, dass er wiederkommt, hält das für einen Fehler.
-## Der Bau-Hinweis und „Du wurdest besiegt“ bleiben aber stehen (oben links steht es auch).
 func _on_leader_fallen() -> void:
-	if _player.is_building() or _player.untargetable:
-		return
 	var seconds: int = _ai.leader_returns_in()
-	_player.show_message("Anführer des Gegners besiegt!"
-		+ ("" if seconds == 0 else " In %d Sekunden ist er wieder da, solange ein Lager von ihm steht." % seconds), 6.0)
+	_tell("Anführer des Gegners besiegt!"
+		+ ("" if seconds == 0 else " In %d Sekunden ist er wieder da, solange ein Lager von ihm steht." % seconds))
+
+
+## Meldung, die oben links auch steht. Der Bau-Hinweis und „Du wurdest besiegt“ gehen deshalb vor.
+func _tell(text: String) -> void:
+	if not _player.is_building() and not _player.untargetable:
+		_player.show_message(text, 6.0)
 
 
 ## Freie Stehplätze rund ums Gebäude: Boden darunter, 2 Blöcke Luft, in keinem anderen Gebäude, keine Einheit dort.

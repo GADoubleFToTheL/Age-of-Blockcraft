@@ -345,7 +345,7 @@ func _with_room(step: Dictionary) -> Dictionary:
 	if not step.has("train") or village.has_room_for_unit():
 		return step
 	var house: String = _house_id()
-	if house.is_empty() or village.units.size() + village.queued_units() >= village.unit_limit \
+	if house.is_empty() or village.head_count() >= village.unit_limit \
 			or village.buildings.any(func(b: Building) -> bool: return b.building_id == house and not b.is_finished()):
 		return {}
 	return {"build": house}

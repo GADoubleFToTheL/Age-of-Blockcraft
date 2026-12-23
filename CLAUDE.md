@@ -27,6 +27,7 @@ Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
 - `data/ages.json` – Zeitalter und Aufstiegskosten
 - `data/techs.json` – Forschungen (Kosten, Voraussetzungen, Effekte)
 - `data/units.json`, `data/buildings.json` (Aussehen: `"model"` nennt ein Modell aus `assets/units/` bzw. `assets/buildings/`;
+  was ein Gebäude bringt, steht beim Zeigen auf den Bauknopf: `"description"`, Zahlen darin als Platzhalter wie `{places}`;
   Fernkampf: `"ranged"`, Waffe in der Hand: `"weapon"` aus `assets/weapons/`, Größe des Mündungsfeuers: `"flash"` bei `"ranged"`,
   Länge des Geschosses: `"length"`; ist das Geschoss dasselbe Modell wie die Waffe, wird es geworfen. Anführer: `"leader"`,
   Höhe der Figur: `"height"`, Erfahrung für den Sieger: `"worth"`)

@@ -50,6 +50,16 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
 - **Immer herausfinden:** Führt kein Weg ans Ziel (enger Schacht, zugebaut), graben sie sich Stufe für Stufe frei: gerade
   in das Nachbarfeld, das dem Ziel am nächsten liegt, und nicht zweimal im Kreis. Das gilt auch für Soldaten.
 
+## 2c. Einwohner und Platz
+
+Gilt für dich und das Gegner-Volk gleich:
+- Jeder Sammler und jeder Soldat braucht einen Platz. Anfangs hat ein Dorf 4, jede Hütte bringt 5 dazu, die Forschung
+  „Dorfgemeinschaft“ noch einmal 5. Wer gerade ausgebildet wird, hat seinen Platz schon. Der Anführer braucht keinen.
+- Jedes fertige Lager bringt zwei Sammler mit. Ist für sie kein Platz, warten sie und kommen, sobald einer frei wird: weil eine
+  Hütte fertig ist, durch die Forschung oder weil jemand gefallen ist. Wird das Lager vorher zerstört, kommen sie nicht mehr.
+- Eine Hütte bringt von sich aus niemanden mit.
+- Oben links steht „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten)“. Beim Zeigen auf einen Bauknopf steht, was das Gebäude bringt.
+
 ## 3. Zwei Fortschrittswege
 
 Der Fortschritt hat **zwei Säulen**, die beide zum Sieg führen können:

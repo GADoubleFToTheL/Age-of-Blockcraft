@@ -1,6 +1,7 @@
 {
 	"hut": {
 		"name": "Hütte",
+		"description": "Platz für {places} weitere Leute. Wer schon auf einen Platz wartet, kommt sofort.",
 		"age": 1,
 		"cost": {
 			"wood": 30
@@ -21,6 +22,7 @@
 	},
 	"storehouse": {
 		"name": "Lager",
+		"description": "Hier liefern deine Leute ab, was sie sammeln.\nBringt {people} neue Leute mit, sobald im Dorf Platz für sie ist.",
 		"age": 1,
 		"cost": {
 			"wood": 20
@@ -56,6 +58,7 @@
 	},
 	"workbench": {
 		"name": "Werkbank",
+		"description": "Hier stellst du Werkzeug und Waffen aus Holz und Stein her.",
 		"age": 1,
 		"cost": {
 			"planks": 6
@@ -76,6 +79,7 @@
 	},
 	"study": {
 		"name": "Denkerhütte",
+		"description": "Bringt jede Minute {points} Forschungspunkte.",
 		"age": 1,
 		"cost": {
 			"wood": 40,
@@ -99,6 +103,7 @@
 	},
 	"smelter": {
 		"name": "Schmelze",
+		"description": "Macht alle {seconds} Sekunden {output} aus {input}.",
 		"sound": "furnace",
 		"age": 2,
 		"requires_tech": "smelting",
@@ -134,6 +139,7 @@
 	},
 	"bloomery": {
 		"name": "Rennofen",
+		"description": "Macht alle {seconds} Sekunden {output} aus {input}.",
 		"sound": "furnace",
 		"age": 3,
 		"requires_tech": "iron_working",
@@ -168,6 +174,7 @@
 	},
 	"powder_mill": {
 		"name": "Pulvermühle",
+		"description": "Macht alle {seconds} Sekunden {output} aus {input}.\nDaraus werden an der Schmiede Kugeln und Raketen.",
 		"sound": "mill",
 		"age": 4,
 		"requires_tech": "firearms",
@@ -204,6 +211,7 @@
 	},
 	"smithy": {
 		"name": "Schmiede",
+		"description": "Hier stellst du Werkzeug, Waffen und Rüstung aus Bronze und Eisen her,\nspäter auch Schusswaffen und Munition.",
 		"age": 2,
 		"requires_tech": "bronze_tools",
 		"cost": {
@@ -229,6 +237,7 @@
 	},
 	"crystal_shrine": {
 		"name": "Kristallschrein",
+		"description": "Macht {output} aus {input}. Mana brauchst du zum Verzaubern und für die Magie.",
 		"age": 3,
 		"requires_tech": "rune_lore",
 		"cost": {
@@ -260,6 +269,7 @@
 	},
 	"rune_table": {
 		"name": "Runentisch",
+		"description": "Hier verzauberst du Werkzeug, Waffen und Rüstung mit Mana und Kristall.",
 		"age": 3,
 		"requires_tech": "rune_lore",
 		"cost": {
@@ -283,6 +293,7 @@
 	},
 	"barracks": {
 		"name": "Kaserne",
+		"description": "Hier bildest du Soldaten aus. Jeder braucht einen Platz im Dorf.",
 		"age": 1,
 		"cost": {
 			"wood": 40,

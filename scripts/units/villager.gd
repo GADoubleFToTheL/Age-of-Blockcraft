@@ -205,6 +205,7 @@ func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0)
 			village.units.erase(self)
 			if village.leader == self:
 				village.leader = null
+			village.changed.emit()  # ein Platz ist frei
 		died.emit()
 		queue_free()
 	elif _flees():

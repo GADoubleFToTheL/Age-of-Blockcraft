@@ -70,6 +70,17 @@ func test_training_pays_and_reserves_the_place() -> void:
 	assert_int(village.get_stock("wood")).is_equal(50)  # der dritte wurde nicht bezahlt
 
 
+func test_no_room_says_what_helps() -> void:
+	var village := Village.new(5)
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), ITEMS)
+	for i: int in 4:  # in der Steinzeit ist ohne Hütte Platz für vier
+		village.units.append(auto_free(Node3D.new()))
+	var barracks: Building = _barracks(village)
+	assert_str(barracks.train_problem("club", UNITS, ITEMS, null)).is_equal("Kein Platz (4 von 4) – bau eine Hütte")
+	village.unit_limit = 4  # an der Leistungsgrenze hilft keine Hütte
+	assert_str(barracks.train_problem("club", UNITS, ITEMS, null)).is_equal("Kein Platz (4 von 4)")
+
+
 func test_queue_trains_one_after_the_other() -> void:
 	var village := Village.new(5)
 	var barracks: Building = _barracks(village)

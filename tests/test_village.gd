@@ -51,6 +51,20 @@ func test_unit_limit() -> void:
 	assert_bool(_village.has_room_for_unit()).is_false()
 
 
+## Wer ausgebildet wird, hat seinen Platz schon; wer noch auf einen wartet, steht dahinter.
+func test_people_text() -> void:
+	assert_str(Hud.people_text(_village)).is_equal("Leute 0/2")
+	var store: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	store.setup("storehouse", GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"], Vector3i.ZERO, false, _village)
+	_village.buildings.append(store)
+	_village.units.append(auto_free(Node3D.new()))
+	store.train_queue.append("clubman")
+	store.waiting = 1
+	assert_str(Hud.people_text(_village)).is_equal("Leute 2/2 (1 wartet)")
+	store.waiting = 2
+	assert_str(Hud.people_text(_village)).is_equal("Leute 2/2 (2 warten)")
+
+
 func test_stock_text() -> void:
 	assert_str(Hud.stock_text({}, {})).is_equal("Dorf: noch leer")
 	assert_str(Hud.stock_text({"wood": 12, "stone": 5}, {"wood": {"name": "Holz"}, "stone": {"name": "Stein"}})) \

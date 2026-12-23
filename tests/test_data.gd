@@ -132,6 +132,16 @@ func test_storehouse_outlasts_a_rush() -> void:
 	assert_float(life * soldier["attack_cooldown"] / (8.0 * soldier["damage"])).is_between(30.0, 180.0)
 
 
+## Beim Zeigen auf den Bauknopf steht, was das Gebäude bringt: in jedem Modus, ohne vergessene Platzhalter und ohne „0“.
+func test_every_building_says_what_it_brings() -> void:
+	for mode_id: String in GameData.load_json(GameData.MODES_PATH):
+		var buildings: Dictionary = GameData.load_game(GameData.BUILDINGS_PATH, mode_id)
+		for building_id: String in buildings:
+			var text: String = Hud.build_tooltip(buildings[building_id], _items)
+			assert_bool(text.is_empty() or text.contains("{") or text.contains(" 0 ")).override_failure_message(
+				"'%s' (%s): \"description\" fehlt oder ist unvollständig: '%s'" % [building_id, mode_id, text]).is_false()
+
+
 func test_buildings_reference_known_things() -> void:
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)

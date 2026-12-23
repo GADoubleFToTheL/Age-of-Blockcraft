@@ -112,6 +112,15 @@ func test_build_button_text() -> void:
 	assert_str(Hud.build_button_text(buildings["storehouse"], items)).is_equal("Lager (20 Holz)")
 
 
+func test_build_tooltip_takes_the_numbers_from_the_data() -> void:
+	var items: Dictionary = {"ore": {"name": "Erz"}, "wood": {"name": "Holz"}, "iron": {"name": "Eisen"}}
+	var recipe: Dictionary = {"input": {"ore": 2.0, "wood": 1.0}, "output": {"iron": 1.0}, "seconds": 12.0}
+	assert_str(Hud.build_tooltip({"description": "{output} aus {input} in {seconds} s", "recipe": recipe}, items)).is_equal("1 Eisen aus 2 Erz, 1 Holz in 12 s")
+	assert_str(Hud.build_tooltip({"description": "{output} aus {input}", "convert": recipe}, items)).is_equal("1 Eisen aus 2 Erz, 1 Holz")
+	assert_str(Hud.build_tooltip({"description": "{places} Plätze, {people} Leute, {points} FP", "population": 5.0, "spawns": [{}, {}],
+		"research_per_second": 0.2}, items)).is_equal("5 Plätze, 2 Leute, 12 FP")
+
+
 func test_no_building_on_wild_plants_only() -> void:
 	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)

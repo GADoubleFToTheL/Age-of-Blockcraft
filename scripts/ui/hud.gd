@@ -124,6 +124,16 @@ static func build_button_text(data: Dictionary, items: Dictionary) -> String:
 	return "%s (%s)" % [String(data.get("name", "?")), BuildMode.cost_text(data.get("cost", {}), items)]
 
 
+## Was ein Gebäude bringt: "description" aus buildings.json, die Zahlen dazu aus denselben Daten.
+static func build_tooltip(data: Dictionary, items: Dictionary) -> String:
+	var work: Dictionary = data.get("recipe", data.get("convert", {}))
+	return String(data.get("description", "")).format({
+		"places": int(data.get("population", 0)), "people": (data.get("spawns", []) as Array).size(),
+		"points": roundi(float(data.get("research_per_second", 0.0)) * 60.0),
+		"input": BuildMode.cost_text(work.get("input", {}), items), "output": BuildMode.cost_text(work.get("output", {}), items),
+		"seconds": roundi(float(work.get("seconds", 0.0)))})
+
+
 ## Kartenansicht: Fadenkreuz und Schnellleiste aus, Gebäude-Leiste an, Bedienung als Hinweis.
 func set_map_mode(on: bool) -> void:
 	$Crosshair.visible = not on
@@ -218,6 +228,7 @@ func _rebuild_build_bar() -> void:
 	for building_id: String in ids:
 		var button := Button.new()
 		button.text = build_button_text(_buildings[building_id], _items)
+		button.tooltip_text = build_tooltip(_buildings[building_id], _items)
 		button.focus_mode = Control.FOCUS_NONE  # sonst schluckt der Knopf Tab und Leertaste
 		button.pressed.connect(func() -> void: building_chosen.emit(building_id))
 		_build_bar.add_child(button)
@@ -231,6 +242,13 @@ static func stock_text(stock: Dictionary, items: Dictionary) -> String:
 	for item_id: String in stock:
 		parts.append("%s %d" % [String(items.get(item_id, {}).get("name", item_id)), int(stock[item_id])])
 	return "Dorf: " + " · ".join(parts)
+
+
+## Einwohner als Text, z. B. „Leute 4/9“; wer noch auf einen Platz wartet, steht dahinter: „Leute 4/4 (2 warten)“.
+static func people_text(village: Village) -> String:
+	var waiting: int = village.waiting_units()
+	return "Leute %d/%d" % [village.head_count(), village.unit_capacity()] \
+		+ ("" if waiting == 0 else " (%d %s)" % [waiting, "wartet" if waiting == 1 else "warten"])
 
 
 func _process(delta: float) -> void:
@@ -280,7 +298,7 @@ func _refresh_village() -> void:
 	var text: String = stock_text(_village.stock, _items)
 	if _village.research != null:
 		var research: Research = _village.research
-		text = "%s · %d FP · %s" % [research.age_name(research.age), floori(research.points), text]
+		text = "%s · %d FP · %s · %s" % [research.age_name(research.age), floori(research.points), people_text(_village), text]
 	_village_label.text = text
 
 

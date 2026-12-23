@@ -133,5 +133,23 @@ func unit_capacity() -> int:
 	return unit_limit if research == null else mini(unit_limit, population_limit())
 
 
+## So viele Plätze sind vergeben: an die Einheiten und an alle, die gerade ausgebildet werden.
+func head_count() -> int:
+	return units.size() + queued_units()
+
+
+## Leute fertiger Lager, für die noch kein Platz ist; sie kommen, sobald einer frei wird.
+func waiting_units() -> int:
+	var total: int = 0
+	for building: Node3D in buildings:
+		total += (building as Building).waiting
+	return total
+
+
 func has_room_for_unit() -> bool:
-	return units.size() + queued_units() < unit_capacity()
+	return head_count() < unit_capacity()
+
+
+## Was dem Spieler zu sagen ist, wenn kein Platz ist. An der Leistungsgrenze hilft auch eine Hütte nicht mehr.
+func room_problem() -> String:
+	return "Kein Platz (%d von %d)" % [head_count(), unit_capacity()] + (" – bau eine Hütte" if unit_capacity() < unit_limit else "")

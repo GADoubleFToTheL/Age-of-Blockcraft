@@ -180,6 +180,56 @@ func test_class_earns_experience_and_comes_back() -> void:
 	GameSession.class_id = ""
 
 
+## Drei Lager, dann eine Hütte: Wer keinen Platz hat, wartet, auch über Speichern und Laden hinweg. Gilt für beide Völker.
+func test_people_wait_for_a_hut() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	world._ai._started = true  # die Lager hier stellt der Test hin
+	var hint: Label = world._player._hud._hint
+	for i: int in 2:
+		var village: Village = world._villages[i]
+		hint.text = ""
+		for k: int in 3:
+			_place(world, village, "storehouse", Vector3i(10 + 150 * i, 20, 10 * k), true)
+		assert_int(village.units.size()).is_equal(4)
+		assert_int(village.waiting_units()).is_equal(2)
+		assert_str(hint.text).is_equal("Kein Platz (4 von 4) – bau eine Hütte für die neuen Leute" if i == 0 else "")
+	assert_str(world._player._hud._village_label.text).contains(" · Leute 4/4 (2 warten) · ")
+	assert_bool(await world.save_game()).is_true()
+	world.free()
+
+	GameSession.load_save = true
+	var loaded: Node = auto_free(WORLD.instantiate())
+	add_child(loaded)
+	loaded._ai.set_process(false)
+	var label: Label = loaded._player._hud._village_label
+	for i: int in 2:
+		var village: Village = loaded._villages[i]
+		var at := Vector3i(30 + 150 * i, 20, 0)
+		loaded._process(0.0)
+		assert_int(village.units.size()).is_equal(4)
+		_place(loaded, village, "hut", at, true)
+		loaded._process(0.0)
+		assert_int(village.units.size()).is_equal(6)
+		assert_int(village.waiting_units()).is_equal(0)
+		# Reicht der Platz nur für einen, wartet der andere, bis jemand fällt.
+		_place(loaded, village, "storehouse", at + Vector3i(0, 0, 10), true)
+		var last: Building = _place(loaded, village, "storehouse", at + Vector3i(0, 0, 20), true)
+		assert_int(village.units.size()).is_equal(9)
+		assert_int(last.waiting).is_equal(1)
+		(village.units[0] as Villager).take_damage(9999.0)
+		assert_str(label.text).contains(" · Leute 8/9 (1 wartet) · " if i == 0 else " · Leute 9/9 · ")
+		loaded._process(0.0)
+		assert_str(label.text).contains(" · Leute 9/9 · ")
+		assert_array(village.units.map(func(unit: Villager) -> String: return unit.job)).is_equal(
+			["stone", "wood", "stone", "wood", "stone", "wood", "stone", "wood", "stone"])
+		# Fällt das Lager, kommen auch seine Leute nicht mehr.
+		_place(loaded, village, "storehouse", at + Vector3i(0, 0, 30), true).take_damage(99999.0)
+		assert_int(village.waiting_units()).is_equal(0)
+		assert_str(label.text).contains(" · Leute 9/9 · ")
+
+
 ## Heiße Öfen des Magiers: nur die eigenen laufen schneller, nicht die des Gegners.
 func test_own_ovens_follow_the_class() -> void:
 	GameSession.load_save = false

@@ -21,6 +21,7 @@ var health: float = 1.0
 var max_health: float = 1.0
 
 var train_queue: Array[String] = []  ## Einheiten (id aus units.json), die noch ausgebildet werden; bezahlt sind sie schon
+var waiting: int = 0  ## so viele Leute aus "spawns" warten noch auf einen Platz im Dorf (die hintersten der Liste)
 
 var _material: StandardMaterial3D
 var _model: Node3D  ## Teile aus "model"; null = einfarbiger Kasten
@@ -66,7 +67,7 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 ## Für den Spielstand: was sich an einem Gebäude ändert (alles andere steht in buildings.json).
 func save_state() -> Dictionary:
 	return {"id": building_id, "origin": origin, "progress": progress, "health": health, "max_health": max_health,
-		"queue": train_queue.duplicate(), "train_time": _train_time, "recipe_time": _recipe_time}
+		"queue": train_queue.duplicate(), "train_time": _train_time, "recipe_time": _recipe_time, "waiting": waiting}
 
 
 ## Nach setup(): Baufortschritt, Leben und Warteschlange aus dem Spielstand.
@@ -79,6 +80,7 @@ func load_state(state: Dictionary) -> void:
 	train_queue.assign(state.get("queue", []))
 	_train_time = float(state.get("train_time", 0.0))
 	_recipe_time = float(state.get("recipe_time", 0.0))
+	waiting = clampi(int(state.get("waiting", 0)), 0, (data.get("spawns", []) as Array).size())
 	_show_progress()
 	Combat.show_health(_health_bar, health / max_health)
 
@@ -167,7 +169,7 @@ func train_problem(unit_id: String, units: Dictionary, items: Dictionary, invent
 		if not locked.is_empty():
 			return locked
 	if not village.has_room_for_unit():
-		return "Kein Platz (%d von %d)" % [village.units.size() + village.queued_units(), village.unit_capacity()]
+		return village.room_problem()
 	var lacking: Dictionary = village.missing(unit.get("cost", {}), inventory)
 	return "" if lacking.is_empty() else "Es fehlen: " + BuildMode.cost_text(lacking, items)
 
