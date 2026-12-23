@@ -4,6 +4,7 @@
 # Bilder und Ausgabe: $T/schau/<name>/. Umgebung: RES=1920x1080 (Größe), PATCH=<ordner> (andere Dateien nur für diesen Lauf), EXTRA=<Godot-Schalter>.
 . "$(dirname "$0")/umgebung.sh"; W=$T/schau/$1; rm -rf "$W" "$W"_nutzer; mkdir -p "$W" "$W"_nutzer; cd "$P" || exit 1
 git ls-files -co --exclude-standard -z | grep -zEv '^(reports|tools/vorrat)/' | tar cf - --null -T - | tar xf - -C "$W"; cp -r .godot "$W/" 2>/dev/null
+[ -f "$W/project.godot" ] || { echo "Nichts kopiert: $P ist kein Git-Ordner (dort einmal „git init“)"; exit 1; }  # sonst liefe ein leeres Spiel bis zum Zeitlimit
 mkdir "$W/_schau"; cp tools/schau/helfer.gd tools/schau/schau.tscn "$W/_schau/"
 [ -n "$PATCH" ] && cp -r "$PATCH"/. "$W/"
 cd - > /dev/null; : > "$W/lauf.log"; { echo "extends Node"; cat "$2"; cat "$P/tools/schau/start.gd"; } > "$W/_schau/schau.gd"; cd "$W" || exit 1
