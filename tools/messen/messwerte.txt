@@ -94,8 +94,10 @@ Magier       1767 (12)   1823 (12)   1857 (13)
 Heiler       1656 (11)   1738 (12)   1845 (12)
 Baumeister   1736 (11)   1751 (12)   1810 (12)
 Schütze      1673 (11)   1760 (12)   1795 (13)
-Mit 3200 nachgemessen: Krieger Leicht 1642 (10). Magier, der dazu dauernd Feuerkugeln wirft (Taste Q), Leicht: 450 (12), der schnellste gefundene Weg.
+Mit 3200 nachgemessen: Krieger Leicht 1642 (10). Magier, der dazu dauernd Feuerkugeln wirft (Taste Q), Leicht: 450 (12).
   Derselbe Magier mit 3100 Leben gewann auf Leicht in Minute 14,9, deshalb 3200.
+Magier, besiegt zuerst die zwei Sammler (SAMMLER=1 Q=1, 3200 Leben): gewonnen, 0-mal besiegt, denn dann kommen nie Soldaten.
+  Leicht Minute 9,7; Mittel 9,6; Schwer 9,8 (die Sammler sind nach 0,7 bis 0,8 Minuten besiegt)
 ## TRUPP=8 (Schwertkämpfer, ohne Gegenwehr), vom ersten Treffer an: 300 Leben 3,4 s; 3100 35,0 s; 3200 36,1 s; 3600 41,0 s
 ## Eigenes Lager ohne Verteidigung, erster Angriff, vom ersten Treffer bis „Verloren“ (Anmarsch 50 s):
                         300 Leben   3600 Leben

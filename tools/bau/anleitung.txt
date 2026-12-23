@@ -675,7 +675,7 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   der Hand macht mehr Schaden (Bronze +4, Eisen +7, Schärfe obendrauf),
   die Rüstung im Rüstungsfeld schützt. Gebäude haben auch Leben.
 - EIN LAGER HÄLT VIEL AUS, deins und das des Gegners. Allein mit bloßen
-  Händen dauert es über eine Viertelstunde, und bald kommen Soldaten dazu.
+  Händen dauert es über eine Viertelstunde.
   Acht Schwertkämpfer schaffen es in gut einer halben Minute.
 - KASERNE (40 Holz, 20 Stein): bauen, draufzielen, E drücken, "Ausbilden".
   * Keulenkämpfer (25 Holz)

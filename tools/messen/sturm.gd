@@ -2,6 +2,7 @@ class Driver extends "res://_schau/helfer.gd":
 	## Messung: Ein neuer Spieler nimmt das Ziel wörtlich, läuft gleich zum Gegner und schlägt auf sein Lager. Wann hat er gewonnen?
 	## Wird er besiegt, läuft er wieder hin. Umgebung: KLASSE (Vorgabe Krieger), STUFE (Leicht, Mittel, Schwer),
 	## DAUER (Ende der Messung in Spielsekunden seit Beginn der Partie, Vorgabe 900),
+	## SAMMLER=1 (besiegt zuerst die Sammler des Gegners; er bildet keine nach), Q=1 (benutzt die Fähigkeit auf Q, sooft es geht),
 	## TRUPP (statt der Figur schlagen so viele Schwertkämpfer zu, EINHEIT nennt andere aus units.json).
 	func _fehler(text: String) -> void:
 		print("= FEHLER: ", text, ", Messung ungültig"); get_tree().quit(1)
@@ -18,6 +19,8 @@ class Driver extends "res://_schau/helfer.gd":
 		get_viewport().disable_3d = true
 		if OS.get_environment("TRUPP") != "":
 			await _trupp(w, ziel, int(OS.get_environment("TRUPP")), dauer); return
+		var mit_q: bool = OS.get_environment("Q") != ""
+		if OS.get_environment("SAMMLER") != "" and not await _sammler(w, p, mit_q): return
 		# weit weg: hinlaufen, bei Hindernissen seitlich ausweichen; dicht davor: schlagen
 		var weit: float = INF; var best: float = INF; var seit: float = 0.0; var ausweich: float = 0.0; var seite: float = 1.0
 		var los: float = w._play_time; var geschlagen: float = 0.0; var niederlagen: int = 0; var takt: int = 0
@@ -45,6 +48,7 @@ class Driver extends "res://_schau/helfer.gd":
 				geschlagen += 1.0 / 60.0; takt += 1
 				var mitte: Vector3 = ziel.get_aim_aabb().get_center() - p._head.global_position  # trifft auch, wenn er aufs Dach gesprungen ist
 				p.rotation.y = atan2(-mitte.x, -mitte.z); p._head.rotation.x = clampf(atan2(mitte.y, Vector2(mitte.x, mitte.z).length()), -1.5, 1.5)
+				if mit_q: p.abilities.use(1)
 				if takt % 90 < 3: Input.action_release("mine")  # kurz loslassen und neu drücken, wie ein Mensch, wenn ein Schlag danebenging
 				else: Input.action_press("mine")
 				if takt % 900 == 0:
@@ -57,6 +61,29 @@ class Driver extends "res://_schau/helfer.gd":
 		for a: String in ["move_forward", "jump", "mine"]: Input.action_release(a)
 		await _f(3)
 		_ergebnis(w, ziel, "%.0f s Schlagen, %d-mal besiegt" % [geschlagen, niederlagen])
+	func _sammler(w: Node, p: Player, mit_q: bool) -> bool:
+		var stop: float = w._play_time + 420.0; var gezaehlt: int = -1; var best: float = INF; var seit: float = w._play_time
+		var ausweich: float = 0.0; var seite: float = 1.0; var takt: int = 0
+		while w._play_time < stop:
+			await get_tree().physics_frame
+			var leute: Array[Node3D] = []
+			leute.assign(w._ai.village.units.filter(func(u: Variant) -> bool: return Combat.is_alive(u) and not u.can_fight()))
+			if leute.size() != gezaehlt: gezaehlt = leute.size(); best = INF; print("*   Minute %.1f: Gegner hat noch %d Sammler" % [w._play_time / 60.0, gezaehlt])
+			if leute.is_empty(): break
+			var z: Node3D = Combat.nearest(leute, p.global_position, INF)
+			var d: Vector3 = Combat.box_of(z).get_center() - p._head.global_position; var weit: float = Vector2(d.x, d.z).length()
+			takt += 1; ausweich -= 1.0 / 60.0
+			if weit < best - 0.5: best = weit; seit = w._play_time
+			if w._play_time - seit > 1.5 and ausweich <= 0.0: ausweich = 0.8; seite = -seite; seit = w._play_time; best = INF
+			p.rotation.y = atan2(-d.x, -d.z) + (seite * 1.3 if ausweich > 0.0 else 0.0); p._head.rotation.x = clampf(atan2(d.y, weit), -1.5, 1.5)
+			if weit > 1.2: Input.action_press("move_forward")
+			else: Input.action_release("move_forward")
+			if Combat.distance_to_box(p._head.global_position, Combat.box_of(z)) < 2.6 and takt % 90 >= 3: Input.action_press("mine"); Input.action_release("jump")
+			else: Input.action_release("mine"); Input.action_press("jump")
+			if mit_q and weit < 15.0: p.abilities.use(1)
+		for a: String in ["move_forward", "jump", "mine"]: Input.action_release(a)
+		if gezaehlt != 0: _fehler("Sammler nicht besiegt")
+		return gezaehlt == 0
 	func _trupp(w: Node, ziel: Building, anzahl: int, dauer: float) -> void:
 		var art: String = OS.get_environment("EINHEIT") if OS.get_environment("EINHEIT") != "" else "swordsman"
 		var voll: float = ziel.health; var leute: Array = []
