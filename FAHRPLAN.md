@@ -276,12 +276,12 @@ Der Agent bereitet vor, entscheiden und unterschreiben musst du.
 ## Ideen
 Vorschläge des Agenten, noch nicht freigegeben.
 
-- **Der Gegner erholt sich, wenn man seine Sammler besiegt** (aus der Prüfung von 1.1, am dringendsten)
-  Heute: Er startet mit zwei Sammlern und bildet keine nach. Wer sie zuerst besiegt, sieht nie einen Soldaten. Der Magier gewinnt so auf allen drei Stufen in Minute 9,6 bis 9,8 (gemessen). Punkt 3.2 löst das wahrscheinlich nicht: Zu diesem Zeitpunkt hat der Gegner noch keine Hütte und ohne Sammler kein Holz.
-  Zu entscheiden: Der Gegner bräuchte dafür etwas geschenkt, zum Beispiel ein bis zwei Wachen von Anfang an oder kostenlosen Ersatz für verlorene Sammler.
-  Fertig, wenn: Der Messlauf `sturm.gd` mit `SAMMLER=1 Q=1` (Magier) meldet auf allen drei Stufen vor Minute 15 nie „Gewonnen“.
+- **Das Rote Volk bekommt auch einen Anführer** (aus der Prüfung von 1.1, am dringendsten)
+  Heute: Der Gegner startet mit zwei Sammlern und bildet keine nach. Wer sie zuerst besiegt, sieht nie einen Soldaten. Der Magier gewinnt so auf allen drei Stufen in Minute 9,6 bis 9,8 (gemessen). Punkt 3.2 löst das wahrscheinlich nicht: Zu diesem Zeitpunkt hat der Gegner noch keine Hütte und ohne Sammler kein Holz.
+  Vorschlag: Du hast eine Figur, die kämpft, Holz holt und nach einer Niederlage wieder am Lager steht. Der Gegner bekommt genauso eine. Sie verteidigt das Dorf, steht nach 30 Sekunden wieder auf und holt selbst Holz, wenn keine Sammler mehr da sind. An Angriffen nimmt sie nicht teil. Geschenkt ist das nicht, beide Seiten haben dann das Gleiche.
+  Gemessen: Probe mit 150 Leben und 6 Schaden je Sekunde, Magier, der sich wehrt, auf „Leicht“ und „Schwer“: Lager in Minute 15 noch 1552 von 3200 Leben, Figur 12-mal besiegt. Der Schütze kam auf „Leicht“ gar nicht ans Lager, die Stärke muss also noch eingestellt werden. Zwei Wachen statt des Anführers helfen nicht, der Magier gewinnt dann in Minute 9,7.
+  Fertig, wenn: Der Messlauf `sturm.gd` mit `SAMMLER=1 Q=1` (Magier) meldet auf „Leicht“ und „Schwer“ vor Minute 15 nie „Gewonnen“, auch wenn sich die Figur dort zuerst gegen den Anführer wehrt. Ohne Sammler kommt der Gegner von selbst wieder auf die Beine (Test). Der Anführer übersteht Speichern und Laden, alte Stände laden. Die Angriffe des Gegners sind neu gemessen.
 - **Treffer am Gebäude besser sehen:** Ein Faustschlag nimmt dem Lager 2 von 3200 Leben, der Balken wirkt lange voll. Er hat keinen Hintergrund und schrumpft zur Mitte, man sieht nicht, wie viel fehlt.
 - **Reparieren als Anteil:** Große Heilung (60) und „Alle anpacken“ (100) bringen einem Lager nur noch 2 bis 3 % statt 20 bis 33 %.
-- **Messlauf-Hinweis:** `Q=1` in `sturm.gd` sagt nur beim Magier etwas aus, beim Schützen ist Q der Ausweichsprung.
 
 ## Erledigt

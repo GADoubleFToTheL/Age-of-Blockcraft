@@ -2,7 +2,8 @@ class Driver extends "res://_schau/helfer.gd":
 	## Messung: Ein neuer Spieler nimmt das Ziel wörtlich, läuft gleich zum Gegner und schlägt auf sein Lager. Wann hat er gewonnen?
 	## Wird er besiegt, läuft er wieder hin. Umgebung: KLASSE (Vorgabe Krieger), STUFE (Leicht, Mittel, Schwer),
 	## DAUER (Ende der Messung in Spielsekunden seit Beginn der Partie, Vorgabe 900),
-	## SAMMLER=1 (besiegt zuerst die Sammler des Gegners; er bildet keine nach), Q=1 (benutzt die Fähigkeit auf Q, sooft es geht),
+	## SAMMLER=1 (besiegt zuerst die Sammler des Gegners; er bildet keine nach), Q=1 (benutzt die Fähigkeit auf Q,
+	## sooft es geht; sagt nur beim Magier etwas über den Schaden, beim Schützen ist Q der Ausweichsprung),
 	## TRUPP (statt der Figur schlagen so viele Schwertkämpfer zu, EINHEIT nennt andere aus units.json).
 	func _fehler(text: String) -> void:
 		print("= FEHLER: ", text, ", Messung ungültig"); get_tree().quit(1)

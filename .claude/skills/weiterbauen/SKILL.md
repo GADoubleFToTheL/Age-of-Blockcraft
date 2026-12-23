@@ -21,11 +21,12 @@ Du leitest den Bau. Gebaut wird vom Agenten `spielebauer`, geprüft vom Agenten 
 1. `spielebauer` beauftragen: Nummer und Wortlaut des Punkts, dazu alles, was der Besitzer dazu gesagt hat.
 2. `spielpruefer` beauftragen: Nummer und Wortlaut des Punkts und die Commits. Nicht die Einschätzung des Bauers mitschicken.
 3. Jedes „muss“ geht an denselben `spielebauer` zurück, danach prüft derselbe `spielpruefer` nach. Höchstens drei Runden. Ist dann noch ein „muss“ offen: die Commits des Punkts mit `git revert` zurücknehmen, Punkt auf „blockiert“ setzen mit Grund in einem Satz.
+   Braucht ein „muss“ eine Entscheidung des Besitzers, such zuerst einen Weg, der seine früheren Entscheidungen einhält (zum Beispiel „der Gegner bekommt nichts geschenkt“: gleiche Regeln für beide Seiten). Miss kurz nach, ob der Vorschlag wirklich hilft. Beim ersten Punkt hätten die vorgeschlagenen Wachen nichts gebracht. Dann kommt er mit den Messwerten unter „Ideen“, und du fragst am Ende danach.
 4. Sieh dir die Bilder selbst an. Bist du nicht überzeugt, dass ein Käufer das gut findet, geht es zurück.
 
 ## 3. Ausliefern
 1. `tools/bauen.sh`, dann `tools/bedienen.sh neu tools/bau/bedienen_neues_spiel.txt` und die Bilder ansehen.
-2. Im Fahrplan abhaken: Datum, Dauer seit „in Arbeit“, ein Satz Ergebnis, „Zum Ausprobieren: …“. „soll“-Funde und Vorschläge kommen unter „Ideen“, nicht in die Reihenfolge.
+2. Im Fahrplan abhaken: Datum, Dauer seit „in Arbeit“, ein Satz Ergebnis, „Zum Ausprobieren: …“. „soll“-Funde und Vorschläge kommen unter „Ideen“, nicht in die Reihenfolge. Dort steht nur, was der Besitzer im Spiel merkt und entscheiden kann; Kleinigkeiten an Werkzeugen und Unterlagen behebst du gleich.
 3. Committen, übertragen. Die ZIP und zwei bis drei Bilder schicken.
 
 ## 4. Berichten
