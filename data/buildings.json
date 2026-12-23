@@ -25,7 +25,8 @@
 		"cost": {
 			"wood": 20
 		},
-		"health": 300.0,
+		"health": 3200.0,
+		"worth": 300.0,
 		"build_time": 10.0,
 		"size": [
 			3,

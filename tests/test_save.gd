@@ -214,6 +214,13 @@ func test_building_site_and_queue_come_back() -> void:
 	assert_float(loaded.train_seconds_left(UNITS)).is_equal(6.0)
 	loaded.add_work(12.0)  # der Rest wird ganz normal fertig gebaut
 	assert_bool(loaded.is_finished()).is_true()
+	# Leben ist ein Anteil: Hält das Gebäude inzwischen mehr aus, bleibt heil heil und halb halb.
+	var tougher: Dictionary = BARRACKS.merged({"health": 4000.0, "worth": 400.0}, true)
+	for saved: Dictionary in [{"health": 300.0, "max_health": 400.0}, {"health": 300.0}]:  # der zweite wie früher, ohne volles Leben
+		var stronger: Building = _barracks(true)
+		stronger.setup("barracks", tougher, Vector3i.ZERO)
+		stronger.load_state(saved)
+		assert_float(stronger.health).is_equal(3000.0)
 	# Ein fertiges Gebäude bleibt fertig, auch wenn es beim Laden erst als Baustelle entsteht.
 	var done: Building = _barracks(true)
 	done.load_state(_barracks(false).save_state())

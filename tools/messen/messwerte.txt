@@ -84,3 +84,43 @@ MN/run.log       [160, 291, 331, 361, 299, 300, 344, 374, 297, 295, 342, 304, 35
 * warrior    Schwert Schwer Min 43 12K+2S+4W gegen 6 Sp + 4 Schw Sieg 100%  Zeit  14.5  verloren   60.0 von 144  Rest  58%  übrig 0.0  Eigene 5.7  { 
 * warrior    Schwert Schwer Min 57 18K+4S+2P gegen 6 Sp + 6 Schw Sieg 100%  Zeit  13.6  verloren   33.0 von 144  Rest  77%  übrig 0.0  Eigene 8.7  { 
 e:LL     45:2(2) 51:3(3) 58:4(5)   # Lang Leicht, Bronze 30,0 Eisen 39,8
+
+# Leben des Lagers von 300 auf 3200 (Dezember 2026)
+## sturm.gd: Lager des Gegners in Minute 15, Modus Normal: Rest-Leben (so oft wurde die Figur besiegt). Kein Lauf mit „Gewonnen“. Gemessen mit 3100 Leben, mit 3200 bleibt mehr.
+## Vorher (300 Leben, Mittel): Krieger gewinnt nach 137 s, Schütze nach 122 s.
+             Leicht      Mittel      Schwer
+Krieger      1607 (11)   1745 (12)   1846 (12)
+Magier       1767 (12)   1823 (12)   1857 (13)
+Heiler       1656 (11)   1738 (12)   1845 (12)
+Baumeister   1736 (11)   1751 (12)   1810 (12)
+Schütze      1673 (11)   1760 (12)   1795 (13)
+Mit 3200 nachgemessen: Krieger Leicht 1642 (10). Magier, der dazu dauernd Feuerkugeln wirft (Taste Q), Leicht: 450 (12), der schnellste gefundene Weg.
+  Derselbe Magier mit 3100 Leben gewann auf Leicht in Minute 14,9, deshalb 3200.
+## TRUPP=8 (Schwertkämpfer, ohne Gegenwehr), vom ersten Treffer an: 300 Leben 3,4 s; 3100 35,0 s; 3200 36,1 s; 3600 41,0 s
+## Eigenes Lager ohne Verteidigung, erster Angriff, vom ersten Treffer bis „Verloren“ (Anmarsch 50 s):
+                        300 Leben   3600 Leben
+Normal Leicht (2 K)     45 s        540 s
+Normal Mittel (4 K)     24 s        271 s
+Normal Schwer (6 K)     16 s        181 s
+Schnell Mittel (4 K)    24 s        271 s
+Schnell Leicht (2 K)    45 s        kehren nach 490 s um, Lager hat noch 332; mit 3200 Leben: 480 s, Lager fällt
+## „Lang“, Stand mit_klasse_44min.sav (Gegner: 20 Gebäude, davon 7 Lager, 24 Leute), bis zum Sieg:
+16 Schwertkämpfer: 300 Leben 86 s (10 neu gebaut), 3600 Leben 245 s (5 neu gebaut); 8 Schwertkämpfer, 3100 Leben: 481 s (2 neu gebaut)
+## dorf.gd, Normal, RAID=tot, 61 min, LEICHT=1: Minute:Angreifer. „vor“ = 300 Leben, „nach“ = 3100 (Leicht 3 und 4: 3200)
+Leicht vor:	30:2 36:3 43:3 50:5 56:6
+Leicht vor:	30:2 36:3 43:4 50:5 57:6
+Leicht vor:	30:2 36:3 43:3 50:3 56:6
+Leicht vor:	30:2 36:3 43:3 50:5 56:6
+Leicht vor:	30:2 36:3 43:3 53:5 60:6
+Leicht nach:	30:2 36:3 43:3 50:5 56:6
+Leicht nach:	30:2 36:3 43:3 50:3 57:3
+Leicht nach:	30:2 36:3 43:3 50:5 57:6
+Leicht nach:	30:2 36:3 43:3 50:3 56:4
+Mittel vor:	20:4 24:6 29:8 34:10 39:12 44:14 49:13 54:10 59:12
+Mittel vor:	20:4 24:6 29:8 34:10 39:12 44:14 48:14 53:12
+Mittel nach:	20:4 24:6 29:8 34:10 39:12 45:14 50:14 54:12 59:11
+Mittel nach:	20:4 24:6 29:8 34:10 39:12 44:14 49:14 53:13 58:12
+Schwer vor:	15:6 22:9 29:12 36:15 42:18 49:21 56:24
+Schwer vor:	15:6 21:9 28:12 35:15 42:18 48:21 55:24
+Schwer nach:	15:6 21:9 28:12 35:15 42:18 48:21 55:24
+Schwer nach:	15:6 21:9 28:12 35:15 42:18 49:21 55:24

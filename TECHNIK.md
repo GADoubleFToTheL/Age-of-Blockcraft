@@ -30,6 +30,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 **Spielstände**
 - Neue Blöcke in `data/blocks.json` immer ans Ende. `SaveGame.VERSION` bleibt 1: Neue Werte beim Laden mit `get(name, vorgabe)` lesen,
   Unbekanntes weglassen. Alte Stände liegen in `tests/saves/` und müssen laden.
+- Gebäude merken sich ihr Leben als Anteil (`health` und `max_health`). Ändert sich `health` in `data/buildings.json`, bleiben heile Gebäude heil.
+  Stände von vor dieser Regel nennen kein `max_health`; dann gilt `worth` als altes volles Leben. Beim Lager also `worth` nicht ändern.
 - Beim Laden zählt die Reihenfolge: erst Klasse, dann Inventar, dann Leben (sonst wird das Leben am falschen Höchstwert gekappt).
 
 **Zeit und Pause**
@@ -59,7 +61,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 
 | Datei | Beantwortet | `EXTRA` |
 |---|---|---|
-| `sturm.gd` | Wie schnell gewinnt, wer gleich zum Gegner läuft und sein Lager schlägt? | `--fixed-fps 60 --disable-render-loop` |
+| `sturm.gd` | Wie schnell gewinnt, wer gleich zum Gegner läuft und sein Lager schlägt? Mit `TRUPP=8`: Wie lange brauchen acht Schwertkämpfer? | `--fixed-fps 60 --disable-render-loop` |
 | `dorf.gd` | Was hat das Gegner-Dorf wann, wie groß sind seine Angriffe? | wie oben |
 | `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? | wie oben |
 | `chaos.gd` | Verträgt das Spiel wildes Durcheinander ohne Fehler? | `--headless --fixed-fps 60 --disable-render-loop` |

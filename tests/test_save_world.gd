@@ -143,7 +143,11 @@ func test_class_earns_experience_and_comes_back() -> void:
 	enemy = loaded._village.enemies[0]
 	var before_xp: float = loaded._player.hero.xp
 	enemy.buildings[0].take_damage(99999.0)  # auch geladene Gegner zählen
-	assert_float(loaded._player.hero.xp).is_equal_approx(before_xp + store["health"] * given["enemy_building"], 0.01)
+	var reward: float = 300.0 * given["enemy_building"]  # nach "worth", nicht nach dem viel höheren Leben
+	assert_float(loaded._player.hero.xp).is_equal_approx(before_xp + reward, 0.01)
+	_place(loaded, enemy, "storehouse", Vector3i(170, 20, 0), true)
+	enemy.buildings.back().take_damage(99999.0)  # und neu gebaute genauso
+	assert_float(loaded._player.hero.xp).is_equal_approx(before_xp + 2.0 * reward, 0.01)
 	GameSession.class_id = ""
 
 

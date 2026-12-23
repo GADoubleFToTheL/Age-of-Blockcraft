@@ -123,6 +123,15 @@ func test_player_values() -> void:
 		assert_float(float(unit.get("health", 0.0))).is_greater(0.0)
 
 
+## Kein Sieg nach zwei Minuten: Mit bloßen Händen dauert ein Lager über eine Viertelstunde, mit acht Schwertkämpfern 30 Sekunden bis 3 Minuten.
+func test_storehouse_outlasts_a_rush() -> void:
+	var life: float = GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"]["health"]
+	var player: Dictionary = GameData.load_json(GameData.PLAYER_PATH)
+	var soldier: Dictionary = GameData.load_json(GameData.UNITS_PATH)["swordsman"]
+	assert_float(life * player["attack_cooldown"] / player["damage"]).is_greater(900.0)
+	assert_float(life * soldier["attack_cooldown"] / (8.0 * soldier["damage"])).is_between(30.0, 180.0)
+
+
 func test_buildings_reference_known_things() -> void:
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)

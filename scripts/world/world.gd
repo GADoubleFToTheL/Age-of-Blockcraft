@@ -201,7 +201,7 @@ func _process(delta: float) -> void:
 
 ## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".
 func _on_building_placed(building: Building) -> void:
-	_watch_enemy(building.village, building.destroyed, "enemy_building", building.max_health)
+	_watch_enemy(building.village, building.destroyed, "enemy_building", building.worth())
 	if building.is_finished():
 		_on_building_finished(building)
 	else:
@@ -385,7 +385,7 @@ func _restore_village(village: Village, state: Dictionary) -> void:
 		$Buildings.add_child(building)
 		building.setup(id, _buildings_data[id], buildings[i]["origin"], true, village)
 		building.load_state(buildings[i])
-		_watch_enemy(village, building.destroyed, "enemy_building", building.max_health)
+		_watch_enemy(village, building.destroyed, "enemy_building", building.worth())
 		# Einheiten, die es in units.json nicht mehr gibt, fliegen aus der Warteschlange
 		building.train_queue.assign(building.train_queue.filter(func(unit_id: String) -> bool: return _units_data.has(unit_id)))
 		village.buildings.append(building)

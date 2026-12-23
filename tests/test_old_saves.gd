@@ -44,6 +44,11 @@ func test_old_saves_still_load() -> void:
 			var village: Village = world._villages[i]
 			assert_int(village.buildings.size()).override_failure_message(file + ": Gebäude fehlen").is_equal((before_load["buildings"] as Array).size())
 			assert_int(village.units.size()).override_failure_message(file + ": Leute fehlen").is_equal((before_load["units"] as Array).size())
+			for b: int in village.buildings.size():
+				var old: Dictionary = before_load["buildings"][b]
+				if old["id"] == "storehouse" and not old.has("max_health"):  # früher hatte ein Lager 300 Leben
+					assert_float(village.buildings[b].health / village.buildings[b].max_health) \
+						.override_failure_message(file + ": Lager beschädigt").is_equal_approx(float(old["health"]) / 300.0, 0.001)
 			assert_dict(village.stock).is_equal(before_load["stock"])
 			assert_int(village.research.age).is_equal(int(before_load["research"]["age"]))
 		assert_vector(world._player.global_position).is_equal_approx(saved["player"]["position"], Vector3.ONE * 0.1)

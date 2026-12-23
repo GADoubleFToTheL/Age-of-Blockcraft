@@ -65,19 +65,27 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 
 ## Für den Spielstand: was sich an einem Gebäude ändert (alles andere steht in buildings.json).
 func save_state() -> Dictionary:
-	return {"id": building_id, "origin": origin, "progress": progress, "health": health,
+	return {"id": building_id, "origin": origin, "progress": progress, "health": health, "max_health": max_health,
 		"queue": train_queue.duplicate(), "train_time": _train_time, "recipe_time": _recipe_time}
 
 
 ## Nach setup(): Baufortschritt, Leben und Warteschlange aus dem Spielstand.
 func load_state(state: Dictionary) -> void:
 	progress = clampf(float(state.get("progress", 1.0)), 0.0, 1.0)
-	health = clampf(float(state.get("health", max_health)), 1.0, max_health)
+	# Als Anteil, damit ein heiles Gebäude heil bleibt, wenn sich "health" in den Daten ändert. Stände von früher nennen kein
+	# volles Leben: Damals war es die Zahl, nach der sich jetzt noch die Erfahrung richtet.
+	var full: float = float(state.get("max_health", worth()))
+	health = clampf(max_health * float(state.get("health", full)) / full, 1.0, max_health)
 	train_queue.assign(state.get("queue", []))
 	_train_time = float(state.get("train_time", 0.0))
 	_recipe_time = float(state.get("recipe_time", 0.0))
 	_show_progress()
 	Combat.show_health(_health_bar, health / max_health)
+
+
+## So viel Leben zählt für die Erfahrung, wenn es fällt: "worth" aus buildings.json, sonst das volle Leben.
+func worth() -> float:
+	return float(data.get("worth", max_health))
 
 
 ## Treffer (auch auf Baustellen). Bei 0 Leben verschwindet das Gebäude; was es dem Dorf brachte, entfällt.
