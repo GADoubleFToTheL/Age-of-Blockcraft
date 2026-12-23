@@ -27,7 +27,9 @@ Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
 - `data/ages.json` – Zeitalter und Aufstiegskosten
 - `data/techs.json` – Forschungen (Kosten, Voraussetzungen, Effekte)
 - `data/units.json`, `data/buildings.json` (Aussehen: `"model"` nennt ein Modell aus `assets/units/` bzw. `assets/buildings/`;
-  Fernkampf: `"ranged"`, Waffe in der Hand: `"weapon"` aus `assets/weapons/`, Größe des Mündungsfeuers: `"flash"` bei `"ranged"`)
+  Fernkampf: `"ranged"`, Waffe in der Hand: `"weapon"` aus `assets/weapons/`, Größe des Mündungsfeuers: `"flash"` bei `"ranged"`,
+  Länge des Geschosses: `"length"`; ist das Geschoss dasselbe Modell wie die Waffe, wird es geworfen. Anführer: `"leader"`,
+  Höhe der Figur: `"height"`, Erfahrung für den Sieger: `"worth"`)
 - `data/enchantments.json` – Verzauberungen (für welche Gegenstände, Stufen, Effekte, Kosten)
 - `data/settings.json` – Grafik-Einstellungen (Sichtweite, Einheitenlimit, Effekte), Abstand des automatischen Speicherns,
   Vorgaben für Lautstärke und Musik
@@ -39,7 +41,7 @@ Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
 - `data/player.json` – Grundwerte der Figur (Felder in Schnellleiste/Inventar, Abbau-Tempo, Reichweite, Modell)
 - `data/classes.json` – Klassen der Figur (Grundwerte, Figur-Modell, Start-Ausrüstung, Klassenbaum mit Fähigkeiten und Verbesserungen;
   Bild einer Fähigkeit: `"icon"` aus `assets/abilities/`), Stufen, Erfahrung, Energie, Kosten fürs Umlernen
-- `data/ai.json` – das Gegner-Volk (Name, Farbe, Lage des Dorfes, Start-Gebäude)
+- `data/ai.json` – das Gegner-Volk (Name, Farbe, Lage des Dorfes, Start-Gebäude, Anführer, Bauplan, Angriffe)
 - `data/work.json` – wie freie Dorfbewohner entscheiden (Wunsch-Vorrat, Suchumkreis, Treppentiefe, Flucht)
 - `data/world.json` – die Welt (wie dicht Bäume stehen, wie schnell sie nachwachsen)
 - `data/modes.json` – Spielmodi (Name, Ziel, Tempo-Faktoren, mit oder ohne Gegner)

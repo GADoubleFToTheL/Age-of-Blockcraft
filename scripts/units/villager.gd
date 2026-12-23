@@ -35,6 +35,7 @@ const REPLAN_SECONDS: float = 1.0  ## so oft plant er höchstens neu (Ziel beweg
 const REPLAN_GOAL_MOVED: float = 1.5  ## ab so viel Zielbewegung lohnt ein neuer Weg
 const WAYPOINT_RADIUS: float = 0.25  ## so nah an der Zellenmitte gilt ein Wegpunkt als erreicht
 const SCAN_SECONDS: float = 0.5  ## so oft hält ein Soldat nach Feinden Ausschau
+const THROW_SECONDS: float = 0.2  ## so lange holt er zum Wurf aus, und so lange schwingt der Arm danach nach
 const CROWD_RADIUS: float = 6.0  ## so weit um sich weicht ein Angreifer stehenden Einheiten aus
 const SAME_SPOT: float = 0.45  ## näher beieinander stehen zwei Einheiten "auf demselben Fleck"
 const ROOM_SECONDS: float = 0.5  ## so oft prüft ein Stehender, ob er Platz machen muss
@@ -94,8 +95,10 @@ var _attack_range: float = 1.6
 var _attack_cooldown: float = 1.0
 var _sight: float = 12.0
 var _ranged: Dictionary = {}  ## Werte des Schusses aus units.json ("ranged"); leer = Nahkämpfer
+var _throws: bool = false  ## er wirft, was er in der Hand hält (Waffe und Geschoss sind dasselbe Modell)
 var _sight_blocked: bool = false  ## Schütze: ein Block ist in der Schussbahn, er muss näher heran
 var _foe: Node3D  ## wen er angreift
+var _siege: Node3D  ## das Gebäude, an dem er war, bevor er sich wehrte; null = keins
 var _after_attack: State = State.IDLE  ## was er nach dem Kampf wieder tut
 var _attack_left: float = 0.0  ## Sekunden bis zum nächsten Schlag
 var _scan_left: float = 0.0
@@ -120,7 +123,8 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	max_health = float(unit_data.get("health", 25.0))
 	health = max_health
 	_health_bar = Combat.make_health_bar(0.8)
-	_health_bar.position.y = BODY_HEIGHT + 0.35
+	var height: float = float(unit_data.get("height", BODY_HEIGHT))  # nur fürs Auge: Platz braucht jede Einheit gleich viel
+	_health_bar.position.y = height + 0.35
 	add_child(_health_bar)
 	set_job(job_id)
 	_speed = float(unit_data.get("speed", 4.0))
@@ -135,9 +139,10 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	if get_jobs().is_empty():
 		_state = State.IDLE  # Soldat: keine Arbeit suchen
 	var tint: Color = Color.WHITE if village == null else village.tint
-	_figure = Figure.create(String(unit_data.get("model", "")), BODY_HEIGHT, tint)
+	_figure = Figure.create(String(unit_data.get("model", "")), height, tint)
 	if _figure != null:
 		_figure.hold(String(unit_data.get("weapon", "")), Color.TRANSPARENT, not _ranged.is_empty())
+		_throws = unit_data.has("weapon") and unit_data["weapon"] == _ranged.get("model")
 		($Body as MeshInstance3D).visible = false
 		add_child(_figure)
 		return
@@ -198,6 +203,8 @@ func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0)
 	if health <= 0.0:
 		if village != null:
 			village.units.erase(self)
+			if village.leader == self:
+				village.leader = null
 		died.emit()
 		queue_free()
 	elif _flees():
@@ -310,8 +317,39 @@ func foe() -> Node3D:
 
 func _attack(target: Node3D, afterwards: State) -> void:
 	_foe = target
+	_siege = null
 	_after_attack = afterwards
 	_start_walk(State.ATTACK)
+
+
+## Ausschau halten: Wer bereitsteht oder folgt, greift das Nächste in Sichtweite an. Wer ein Gebäude angreift, wendet sich
+## zuerst Kämpfern zu und macht danach dort weiter: Sonst brächte ein einziger Verteidiger den ganzen Trupp um.
+## Für die Angreifer des Gegner-Volks (raid) entscheidet AiVillage.
+func _look_out() -> void:
+	var siege: Node3D = null
+	var targets: Array[Node3D] = []
+	if _state == State.IDLE or _state == State.FOLLOW:
+		targets = Combat.targets_of(village.enemies)
+	elif foe() is Building and not self in village.raid:
+		siege = _foe
+		targets = Combat.targets_of(village.enemies, false).filter(func(target: Node3D) -> bool:
+			return not target is Villager or (target as Villager).can_fight())
+	var found: Node3D = Combat.nearest(targets, global_position, _sight)
+	if found != null:
+		_attack(found, _state if siege == null else _after_attack)
+		_siege = siege
+
+
+## Freie Schussbahn zum Ziel? Nach Gebäuden dazwischen sucht er nur, wenn er gleich schießt, und ist eines im Weg, beim nächsten Ausschauen
+## wieder (in jedem Bild wäre das zu viel Arbeit). Es zählen nur solche, die höher sind als das Ziel: Wer auf dem Dach steht, ist zu treffen.
+func _has_clear_shot(eye: Vector3) -> bool:
+	if not Combat.has_sight(_world, eye, _goal):
+		return false
+	if _scan_left < SCAN_SECONDS if _sight_blocked else _attack_left > 0.0:
+		return not _sight_blocked
+	return not village.all_buildings().any(func(building: Building) -> bool:
+		var box: AABB = building.get_aabb()
+		return building != _foe and box.end.y > _goal.y and box.intersects_segment(eye, _goal) != null)
 
 
 func order_follow(leader: Node3D) -> void:
@@ -437,13 +475,11 @@ func _physics_process(delta: float) -> void:
 	velocity.x = 0.0
 	velocity.z = 0.0
 	_attack_left -= delta
-	if _damage > 0.0 and (_state == State.IDLE or _state == State.FOLLOW):
+	if _damage > 0.0:
 		_scan_left -= delta
 		if _scan_left <= 0.0:  # nicht jedes Bild suchen
 			_scan_left = SCAN_SECONDS
-			var foe: Node3D = Combat.nearest(Combat.targets_of(village.enemies), global_position, _sight)
-			if foe != null:
-				_attack(foe, _state)
+			_look_out()
 	elif _flees():
 		_scan_left -= delta
 		if _scan_left <= 0.0:
@@ -482,19 +518,24 @@ func _physics_process(delta: float) -> void:
 				_walk(delta)
 		State.ATTACK:
 			if not Combat.is_alive(_foe):
-				_foe = null
-				_start_walk(_after_attack)
+				if Combat.is_alive(_siege):
+					_attack(_siege, _after_attack)
+				else:
+					_foe = null
+					_start_walk(_after_attack)
 			else:
 				var box: AABB = Combat.box_of(_foe)
 				_goal = box.get_center()
 				var eye: Vector3 = global_position + Vector3(0.0, BODY_HEIGHT - 0.2, 0.0)
 				var in_range: bool = Combat.distance_to_box(global_position + Vector3(0.0, BODY_HEIGHT / 2.0, 0.0), box) <= _attack_range
-				var blocked: bool = in_range and not _ranged.is_empty() and not Combat.has_sight(_world, eye, _goal)
+				var blocked: bool = in_range and not _ranged.is_empty() and not _has_clear_shot(eye)
 				if blocked != _sight_blocked:
 					_sight_blocked = blocked
 					_path_planned = false  # das Ziel des Wegs ändert sich: bis auf Schussweite oder ganz heran
 				if not in_range or blocked:
 					_walk(delta)
+					if _throws:
+						_attack_left = maxf(_attack_left, THROW_SECONDS)  # ausholen kann er erst, wenn er steht
 				else:
 					_make_room(delta, func(point: Vector3) -> bool:
 						return Combat.distance_to_box(point + Vector3(0.0, BODY_HEIGHT / 2.0, 0.0), box) <= _attack_range - 0.1)
@@ -513,8 +554,15 @@ func _physics_process(delta: float) -> void:
 		State.MINE:
 			_mine(delta)
 	if _figure != null:
+		var attacking: bool = _state == State.ATTACK
+		var armed: bool = _figure.is_armed()
+		if _throws:  # den Arm bewegt er nur für den Wurf selbst; ist der Speer weg, bleibt die Hand einen Augenblick leer
+			var thrown: bool = _attack_left > _stat("attack_cooldown", _attack_cooldown) - THROW_SECONDS
+			attacking = attacking and (thrown or _attack_left < THROW_SECONDS)
+			armed = armed and not attacking
+			_figure.show_weapon(not thrown)
 		_figure.play(Figure.animation_for(Vector2(velocity.x, velocity.z).length() > 0.1,
-			_state == State.MINE or _state == State.BUILD, _state == State.ATTACK, _figure.is_armed()))
+			_state == State.MINE or _state == State.BUILD, attacking, armed))
 	move_and_slide()
 
 
@@ -687,11 +735,10 @@ func _flee() -> void:
 
 ## Ist ein kampffähiger Gegner (Einheit mit Schaden) dieser Völker näher als radius?
 static func soldier_near(villages: Array[Village], from: Vector3, radius: float) -> bool:
-	for other_village: Village in villages:
-		for node: Node3D in other_village.units:
-			var unit := node as Villager
-			if unit != null and unit._damage > 0.0 and unit.global_position.distance_to(from) < radius:
-				return true
+	for node: Node3D in Combat.targets_of(villages, false):
+		var unit := node as Villager
+		if unit != null and unit._damage > 0.0 and unit.global_position.distance_to(from) < radius:
+			return true
 	return false
 
 

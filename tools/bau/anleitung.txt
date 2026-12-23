@@ -1,4 +1,4 @@
-Age of Blockcraft – Version 0.1 (mit Schwierigkeitsgrad)
+Age of Blockcraft – Version 0.1 (mit Anführer des Gegners)
 ======================================================
 
 STARTEN
@@ -10,9 +10,32 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
-SCHWIERIGKEITSGRAD (neu)
-------------------------
-Beim neuen Spiel kommt nach dem Spielmodus eine neue Seite. Dort wählst du,
+DER ANFÜHRER DES ROTEN VOLKS (neu)
+----------------------------------
+Bisher ging ein Trick: gleich zum Gegner laufen, seine zwei Sammler besiegen
+und in Ruhe sein Lager zerschlagen. Jetzt hat auch das Rote Volk jemanden,
+der nach einer Niederlage wieder aufsteht, so wie du:
+- Der ANFÜHRER trägt eine goldene Krone, bewacht sein Dorf und wirft Speere,
+  5 Blöcke weit. Aufs Dach steigen hilft dir also nicht.
+- Besiegst du ihn, steht er nach 30 Sekunden wieder an seinem Lager, solange
+  noch eines steht. Drei Trommelschläge kündigen ihn an. Bis dahin steht oben
+  links "Anführer besiegt".
+- Allein kommst du gegen sein Dorf nicht weit. Komm mit Soldaten wieder:
+  Acht Keulenkämpfer schafften beim Messen das Lager samt Anführer, sechs
+  waren zu wenig. Hat er schon eigene Soldaten, brauchst du mehr.
+- Bei Angriffen auf dein Dorf ist er nie dabei.
+- Hat das Rote Volk keinen Sammler mehr, holt er selbst Holz und baut ein
+  neues Lager. Das bringt wieder zwei Sammler.
+- Alte Spielstände laden wie bisher. Dort steht er gleich mit im Dorf.
+Dabei haben sich zwei Regeln für alle Soldaten geändert:
+- Deine Soldaten wehren sich jetzt, wenn sie gerade auf ein Gebäude schlagen
+  und ein Kämpfer in die Nähe kommt. Danach machen sie am Gebäude weiter.
+- Bogenschützen und Gewehre schießen nicht mehr durch Häuser hindurch, deine
+  nicht und die des Gegners auch nicht.
+
+SCHWIERIGKEITSGRAD
+------------------
+Beim neuen Spiel kommt nach dem Spielmodus eine Seite, auf der du wählst,
 wie stark das Rote Volk ist (außer bei "Endlose Welt, friedlich", dort gibt es
 keinen Gegner):
 - LEICHT: Es greift später und seltener an, mit wenigen Leuten.
@@ -87,7 +110,8 @@ mehr oder weniger sein):
 Dazwischen kommt etwa alle fünf Minuten ein Angriff, später seltener.
 - Vor Minute 20 greift er auf dieser Stufe nicht an.
 - Er bekommt nichts geschenkt.
-- Mindestens drei seiner Soldaten bleiben immer als Wache daheim.
+- Mindestens drei seiner Soldaten bleiben immer als Wache daheim, dazu sein
+  Anführer.
 - SO HÄLTST DU AUF "MITTEL" STAND (Probekämpfe, vom Computer gespielt):
   * Den ersten Angriff schafft jede Klasse allein. Nur der Baumeister braucht
     dafür zwei eigene Keulenkämpfer.
@@ -615,7 +639,8 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
 - GESPEICHERT WIRD: der Schwierigkeitsgrad, alles Abgebaute und Gebaute, deine
   Figur mit Inventar, Klasse, Erfahrung und Klassenbaum,
   beide Dörfer (Vorrat, Gebäude, Baustellen, Ausbildung, Forschung),
-  alle Einheiten, die Angriffs-Uhr des Gegners und nachwachsende Bäume.
+  alle Einheiten, der Anführer und die Angriffs-Uhr des Gegners und
+  nachwachsende Bäume.
 - NICHT GANZ GLEICH nach dem Laden: Einheiten wissen noch, wo sie waren,
   was sie tragen und welchen Befehl du ihnen gegeben hast - aber nicht,
   was sie in dem Augenblick gerade taten. Sie suchen sich ihre Arbeit neu.
@@ -660,9 +685,9 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
 -----------------------------------------------------
 - DER GEGNER: Etwa 160 Blöcke entfernt lebt das "Rote Volk" (oben links
   steht, wie weit und in welcher Richtung). Es sammelt, baut, forscht und
-  bildet Soldaten aus wie du. Wann der erste Angriff kommt, hängt von Modus
-  und Schwierigkeitsgrad ab (Tabelle ganz oben). Mit der Zeit werden die
-  Angriffe größer.
+  bildet Soldaten aus wie du. Sein Dorf bewacht der Anführer mit der Krone.
+  Wann der erste Angriff kommt, hängt von Modus und Schwierigkeitsgrad ab
+  (Tabelle bei SCHWIERIGKEITSGRAD). Mit der Zeit werden die Angriffe größer.
 - GEWONNEN hast du im Modus "Normal", wenn das Hauptlager des Gegners zerstört
   ist (andere Modi: siehe SPIELMODI). VERLOREN, wenn alle deine Lager zerstört
   sind. Im Fenster dazu führt ein Knopf zum Startbildschirm (dort beginnst du
@@ -676,7 +701,8 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   die Rüstung im Rüstungsfeld schützt. Gebäude haben auch Leben.
 - EIN LAGER HÄLT VIEL AUS, deins und das des Gegners. Allein mit bloßen
   Händen dauert es über eine Viertelstunde.
-  Acht Schwertkämpfer schaffen es in gut einer halben Minute.
+  Acht Schwertkämpfer schaffen es in gut einer halben Minute, acht
+  Keulenkämpfer in gut drei Minuten (solange nur der Anführer dort ist).
 - KASERNE (40 Holz, 20 Stein): bauen, draufzielen, E drücken, "Ausbilden".
   * Keulenkämpfer (25 Holz)
   * Speerträger (ab Bronzezeit, nach "Bronzewerkzeug": 20 Holz, 5 Bronze)

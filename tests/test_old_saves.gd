@@ -27,7 +27,7 @@ func after() -> void:
 
 func test_old_saves_still_load() -> void:
 	var files: PackedStringArray = DirAccess.get_files_at(SAVES)
-	assert_int(files.size()).is_greater_equal(3)
+	assert_int(files.size()).is_greater_equal(5)
 	for file: String in files:
 		assert_int(DirAccess.copy_absolute(SAVES.path_join(file), SaveGame.path(1))).is_equal(OK)
 		var problem: String = SaveGame.slot_problem(1, WorldAccess.block_names(GameData.load_json(GameData.BLOCKS_PATH)),
@@ -43,7 +43,9 @@ func test_old_saves_still_load() -> void:
 			var before_load: Dictionary = saved["villages"][i]
 			var village: Village = world._villages[i]
 			assert_int(village.buildings.size()).override_failure_message(file + ": Gebäude fehlen").is_equal((before_load["buildings"] as Array).size())
-			assert_int(village.units.size()).override_failure_message(file + ": Leute fehlen").is_equal((before_load["units"] as Array).size())
+			assert_int(village.people().size()).override_failure_message(file + ": Leute fehlen").is_equal((before_load["units"] as Array).size())
+			for u: int in village.people().size():
+				assert_float((village.people()[u] as Villager).health).is_equal(float(before_load["units"][u]["health"]))
 			for b: int in village.buildings.size():
 				var old: Dictionary = before_load["buildings"][b]
 				if old["id"] == "storehouse" and not old.has("max_health"):  # früher hatte ein Lager 300 Leben
@@ -53,4 +55,5 @@ func test_old_saves_still_load() -> void:
 			assert_int(village.research.age).is_equal(int(before_load["research"]["age"]))
 		assert_vector(world._player.global_position).is_equal_approx(saved["player"]["position"], Vector3.ONE * 0.1)
 		assert_float(world._play_time).is_equal(float(saved["play_time"]))
+		assert_float(world._ai._leader_left).is_equal(float(saved["ai"].get("leader_left", 0.0)))  # Wartezeit des Anführers
 		world.free()

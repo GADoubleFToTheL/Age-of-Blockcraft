@@ -166,12 +166,12 @@ func _find_problem(data: Dictionary, size: Vector3i) -> String:
 ## Gilt für die Figur genauso wie für das Gegner-Volk.
 static func site_problem(origin: Vector3i, size: Vector3i, village: Village, world: WorldAccess) -> String:
 	var area: AABB = edit_area(origin, size)
+	for other: Village in village.enemies:  # Figur oder Anführer eines anderen Volkes (die eigene Figur prüft _find_problem)
+		if is_instance_valid(other.leader) and area.intersects(Combat.box_of(other.leader)):
+			return "Jemand steht im Weg"
 	for unit: Node3D in village.all_units():
 		if is_instance_valid(unit) and area.intersects((unit as Villager).get_body_aabb()):
 			return "Ein Dorfbewohner steht im Weg"
-	for other: Village in village.enemies:  # die Figur eines anderen Volkes (die eigene prüft _find_problem)
-		if is_instance_valid(other.leader) and area.intersects(Combat.box_of(other.leader)):
-			return "Jemand steht im Weg"
 	for building: Node3D in village.all_buildings():
 		var other := building as Building
 		if area.intersects(edit_area(other.origin, other.size)):

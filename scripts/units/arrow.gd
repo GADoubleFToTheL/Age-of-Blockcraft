@@ -7,7 +7,7 @@ extends Node3D
 ## Die Figur zielt frei (fire): das Geschoss fliegt geradeaus, bis es einen Feind, ein Gebäude oder einen Block trifft.
 ## Mit "explosion" platzt es am Ende (siehe Explosion).
 
-const MODEL_LENGTH: float = 0.6  ## so lang ist ein Geschoss mit eigenem Modell ("model")
+const MODEL_LENGTH: float = 0.6  ## so lang ist ein Geschoss mit eigenem Modell ("model"), wenn "length" nichts anderes sagt
 const HIDDEN: float = 1.0  ## so weit fliegt der eigene Schuss unsichtbar: sonst hinge er riesig neben der Waffe vor der Kamera
 
 var _target: Node3D
@@ -74,7 +74,7 @@ static func create(root: Node, from: Vector3, aim: Vector3, damage: float, range
 static func _shape(ranged: Dictionary) -> Node3D:
 	var model: Node3D = Models.weapon(String(ranged.get("model", "")))
 	if model != null:
-		model.scale = Vector3.ONE * MODEL_LENGTH / Models.bounds_of(model).size.y
+		model.scale = Vector3.ONE * float(ranged.get("length", MODEL_LENGTH)) / Models.bounds_of(model).size.y
 		model.rotation.x = -PI / 2.0  # das Modell steht aufrecht, geflogen wird nach -Z
 		return model
 	if ranged.has("ball"):

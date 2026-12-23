@@ -77,6 +77,12 @@ func is_armed() -> bool:
 	return _aims
 
 
+## Zeigt oder versteckt die Waffe in der Hand (ein geworfener Speer ist kurz weg).
+func show_weapon(on: bool) -> void:
+	if _weapon != null:
+		_weapon.visible = on
+
+
 ## Mündungsfeuer an der Schusswaffe in der Hand; size aus "flash".
 func flash(size: float) -> void:
 	if _aims:

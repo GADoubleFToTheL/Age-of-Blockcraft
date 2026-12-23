@@ -100,7 +100,7 @@ func test_raid_size_waits_for_soldiers_in_training() -> void:
 
 
 const BUILDINGS: Dictionary = {
-	"storehouse": {"size": [3, 2, 3], "dropoff": true},
+	"storehouse": {"size": [3, 2, 3], "dropoff": true, "build_time": 10.0},
 	"hut": {"size": [3, 2, 3], "cost": {"wood": 30}, "population": 5},
 	"barracks": {"size": [4, 2, 3], "opens": "training"},
 }
@@ -120,10 +120,10 @@ func _brain(plan: Array, attack: Dictionary = {}) -> AiVillage:
 	return ai
 
 
-func _building(village: Village, id: String, corner: Vector3i) -> Building:
+func _building(village: Village, id: String, corner: Vector3i, as_site: bool = false) -> Building:
 	var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 	add_child(building)
-	building.setup(id, BUILDINGS[id], corner, false, village)
+	building.setup(id, BUILDINGS[id], corner, as_site, village)
 	village.buildings.append(building)
 	return building
 
@@ -362,6 +362,145 @@ func test_brain_turns_back_when_its_last_storehouse_falls() -> void:
 	assert_array(ai.village.raid).is_empty()
 	assert_bool(soldiers[0].is_attacking()).is_false()
 	ai.village.enemies.clear()
+
+
+const LEADER: Dictionary = {"name": "Anführer", "leader": true, "health": 50.0, "damage": 6.0, "sight": 14.0, "carry_capacity": 10,
+	"jobs": {"wood": {"name": "Holzfäller", "method": "trees", "blocks": ["log"]}}}
+const GATHERER: Dictionary = {"health": 25.0, "carry_capacity": 10, "jobs": {"wood": {"name": "Holzfäller", "method": "trees", "blocks": ["log"]}}}
+
+
+func _unit(village: Village, data: Dictionary, at: Vector3) -> Villager:
+	var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	add_child(unit)
+	unit.global_position = at
+	unit.setup(data, "", null, village)
+	return unit
+
+
+## Gegner-Volk mit Anführer (Rückkehr nach fünf Sekunden, gedacht wird alle zwei) und einem Sammler.
+func _brain_with_leader(attack: Dictionary = {}) -> AiVillage:
+	var ai: AiVillage = _brain([], attack)
+	add_child(ai)
+	ai._leader = {"unit": "leader", "return_seconds": 5.0}
+	ai.leader_due.connect(func(id: String) -> void:
+		assert_str(id).is_equal("leader")
+		ai.village.leader = _unit(ai.village, LEADER, Vector3(5, 0, 5)))
+	ai.village.units.append(_unit(ai.village, GATHERER, Vector3(8, 0, 5)))
+	return ai
+
+
+func test_leader_returns_some_time_after_his_defeat() -> void:
+	var ai: AiVillage = _brain_with_leader()
+	ai.think()
+	var leader := ai.village.leader as Villager
+	assert_object(leader).is_not_null()  # gleich beim Start des Dorfes
+	assert_array(ai.village.units).has_size(1)  # er nimmt niemandem den Platz weg und zieht nicht mit in den Angriff
+	assert_int(ai.leader_returns_in()).is_equal(5)
+	ai.think()
+	assert_object(ai.village.leader).is_same(leader)  # nur einer
+	leader.take_damage(999.0)
+	assert_object(ai.village.leader).is_null()
+	ai.think()
+	ai.think()
+	assert_object(ai.village.leader).is_null()  # erst vier Sekunden vorbei
+	var copy: AiVillage = _brain_with_leader()
+	copy.load_state(ai.save_state())  # die Wartezeit steht im Spielstand
+	for brain: AiVillage in [ai, copy]:
+		brain.think()
+		assert_object(brain.village.leader).is_not_null()
+	(ai.village.leader as Villager).take_damage(999.0)
+	ai.village.remove_building(ai.village.buildings[0])
+	assert_int(ai.leader_returns_in()).is_equal(0)  # ohne Lager kommt er nicht wieder
+	for i: int in 5:
+		ai.think()
+	assert_object(ai.village.leader).is_null()
+
+
+func test_leader_defends_and_works_only_when_no_gatherer_is_left() -> void:
+	var ai: AiVillage = _brain_with_leader({"first_after": 1000.0, "size": 3, "defend_radius": 30.0})
+	var village: Village = ai.village
+	var player_village := Village.new(10)
+	village.enemies = [player_village]
+	ai.think()
+	var leader := village.leader as Villager
+	assert_bool(leader.is_ordered()).is_true()  # steht am Lager bereit
+	var foe: Villager = _soldier(player_village, Vector3(25, 0, 0))
+	ai.think()
+	assert_object(leader.foe()).is_same(foe)
+	foe.global_position = Vector3(60, 0, 0)
+	ai.think()
+	assert_bool(leader.is_attacking()).is_false()  # der Feind ist weg: zurück ans Lager
+	assert_bool(leader.is_ordered()).is_true()
+	(village.units[0] as Villager).take_damage(999.0)
+	ai.think()
+	assert_bool(leader.is_ordered()).is_false()  # kein Sammler mehr: er geht selbst ins Holz
+	foe.global_position = Vector3(25, 0, 0)
+	ai.think()
+	assert_object(leader.foe()).is_same(foe)  # auch dann geht das Dorf vor
+	foe.global_position = Vector3(60, 0, 0)
+	ai.think()
+	assert_bool(leader.is_ordered()).is_false()
+	village.units.append(_unit(village, GATHERER, Vector3(8, 0, 5)))
+	ai.think()
+	assert_bool(leader.is_ordered()).is_true()  # ein Sammler ist wieder da: zurück ans Lager
+	village.enemies.clear()
+
+
+## Er lässt sich nicht binden: Personen gehen vor Gebäuden, und es zählt immer der Nächste. Zu weit läuft er niemandem nach.
+func test_leader_takes_the_nearest_foe_and_does_not_run_far() -> void:
+	var ai: AiVillage = _brain_with_leader({"first_after": 1000.0, "size": 3, "defend_radius": 30.0})
+	var village: Village = ai.village
+	var player_village := Village.new(10)
+	village.enemies = [player_village]
+	ai.think()
+	var leader := village.leader as Villager
+	var bait: Building = _building(player_village, "hut", Vector3i(12, 0, 0))
+	leader.order_attack(bait)
+	ai.think()
+	assert_object(leader.foe()).is_same(bait)  # nur ein Gebäude da: er bleibt daran
+	var far: Villager = _soldier(player_village, Vector3(28, 0, 0))
+	ai.think()
+	assert_object(leader.foe()).is_same(far)
+	var near: Villager = _soldier(player_village, Vector3(8, 0, 0))
+	ai.think()
+	assert_object(leader.foe()).is_same(near)
+	leader.global_position = Vector3(village.tree_radius + 5.0, 0, 0)
+	near.global_position = Vector3(village.tree_radius + 10.0, 0, 0)
+	ai.think()
+	assert_object(leader.foe()).is_same(far)  # der Nahe ist zu weit draußen, der andere steht noch im Dorf
+	far.global_position = Vector3(200, 0, 0)
+	ai.think()
+	assert_bool(leader.is_attacking()).is_false()
+	# Nach dem Kampf geht er auf seinen Posten zurück: Weiter draußen könnte ihn ein Bogenschütze ohne Gegenwehr erschießen.
+	near.global_position = Vector3(200, 0, 0)
+	leader.order_stop()
+	leader.global_position = Vector3(20, 0, 0)
+	ai.think()
+	assert_bool(leader.is_idle()).is_false()
+	leader.order_stop()
+	leader.global_position = Vector3(5, 0, 1)
+	ai.think()
+	assert_bool(leader.is_idle()).is_true()
+	village.enemies.clear()
+
+
+## Kein Sammler mehr: Ein neues Lager bringt welche und geht allem vor; ist das Dorf voll, kommt erst eine Hütte.
+func test_brain_without_gatherers_builds_a_storehouse_first() -> void:
+	var ai: PaperVillage = _paper_brain([{"train": "clubman", "count": 9}], BUILDINGS)
+	_building(ai.village, "barracks", Vector3i(10, 0, 0))
+	ai._leader = {"unit": "leader", "return_seconds": 5.0}
+	ai.think()
+	assert_array(ai.built).contains_exactly(["storehouse"])
+	ai.built.clear()
+	var site: Building = _building(ai.village, "storehouse", Vector3i(20, 0, 0), true)
+	ai.think()
+	assert_array(ai.built).is_empty()  # eine Baustelle reicht, sonst baute er mit vollem Vorrat ein Lager nach dem anderen
+	ai.village.buildings.erase(site)
+	for i: int in 5:
+		_soldier(ai.village, Vector3(i, 0, 5))
+	ai.think()
+	assert_bool(ai.village.has_room_for_unit()).is_false()
+	assert_array(ai.built).contains_exactly(["hut"])
 
 
 func test_brain_keeps_a_guard_at_home() -> void:

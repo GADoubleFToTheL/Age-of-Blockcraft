@@ -13,6 +13,6 @@ while kill -0 $L 2>/dev/null; do  # beim ersten Skriptfehler abbrechen statt bis
 	if grep -qaE 'SCRIPT ERROR|Parse Error' lauf.log; then sleep 1; kill -TERM -- -$L 2>/dev/null; break; fi; sleep 0.5
 done
 wait $L; e=$?; grep -aE 'SCRIPT ERROR|Parse Error|KEIN KNOPF' -A4 lauf.log | head -30; grep -aE '^[*=>~] ' lauf.log | head -200
-[[ $EXTRA == *headless* ]] || grep -qa 'Forward+' lauf.log || echo "ACHTUNG: nicht mit Forward+ gezeichnet, Farben und Licht nicht beurteilen (siehe umgebung.sh)"
+[[ $EXTRA == *headless* || $EXTRA == *dummy* ]] || grep -qa 'Forward+' lauf.log || echo "ACHTUNG: nicht mit Forward+ gezeichnet, Farben und Licht nicht beurteilen (siehe umgebung.sh)"
 rm -rf "$W"/{.godot,addons,assets,data,scenes,scripts,tests,tools}  # die Kopie wieder weg (40 MB), Bilder, Ausgabe und Drehbuch bleiben
 [ $e = 124 ] && echo "Zeitlimit erreicht"; echo "Ende $e, Bilder: $(ls "$W"/*.png 2>/dev/null | tr '\n' ' ')"; exit $e

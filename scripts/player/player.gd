@@ -170,20 +170,20 @@ func glow(color: Color, seconds: float) -> void:
 
 
 ## Treffer: die getragene Rüstung zieht ab. Bei 0 Leben geht es am Hauptlager weiter (siehe _die).
-func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0) -> void:
+func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) -> void:
 	if untargetable:
 		return
 	health -= Combat.damage_after_armor(amount, stat("armor", 0.0), strength)
 	_since_hit = 0.0
 	Sounds.ui("unit_died" if health <= 0.0 else "player_hurt")
 	if health <= 0.0:
-		_die()
+		_die(attacker)
 	_hud.set_health(health, max_health)
 
 
 ## Besiegt: Die Figur steht mit vollem Leben wieder auf dem Hauptlager (ohne Lager am Startpunkt).
 ## Rohstoffe im Inventar sind weg; Werkzeug, Waffe und Rüstung bleiben.
-func _die() -> void:
+func _die(attacker: Node3D) -> void:
 	_interaction.lock_until_release()  # sonst überschreibt „Keine Munition“ gleich die Meldung unten
 	inventory.drop_resources()
 	if _window != _hud.end_window:  # "Gewonnen"/"Verloren" bleibt stehen, sonst wäre der Knopf zum Startbildschirm weg
@@ -197,7 +197,9 @@ func _die() -> void:
 	var home: Building = village.main_building
 	global_position = _spawn_point if home == null \
 		else Vector3(home.get_aabb().get_center().x, home.get_aabb().end.y + 0.1, home.get_aabb().get_center().z)
-	_hud.show_hint("Du wurdest besiegt – die Rohstoffe aus dem Inventar sind verloren", 5.0)
+	_hud.show_hint("Der Anführer des Gegners hat dich besiegt. Rohstoffe verloren – komm mit Soldaten wieder!"
+		if attacker is Villager and attacker == (attacker as Villager).village.leader
+		else "Du wurdest besiegt – die Rohstoffe aus dem Inventar sind verloren", 6.0)
 
 
 ## Leben nach delta Sekunden: erholt sich erst, wenn delay Sekunden kein Treffer kam.

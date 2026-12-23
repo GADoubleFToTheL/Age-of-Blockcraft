@@ -165,7 +165,7 @@ func test_trained_units() -> void:
 	var soldiers: int = 0
 	for unit_id: String in units:
 		var unit: Dictionary = units[unit_id]
-		if float(unit.get("damage", 0.0)) <= 0.0:
+		if float(unit.get("damage", 0.0)) <= 0.0 or bool(unit.get("leader", false)):  # den Anführer bildet niemand aus
 			continue
 		soldiers += 1
 		assert_str(String(buildings.get(unit.get("trained_in", ""), {}).get("opens", ""))).override_failure_message("'%s': Gebäude zum Ausbilden fehlt" % unit_id).is_equal("training")
@@ -420,6 +420,12 @@ func test_ai_data() -> void:
 	for key: String in ["first_after", "size", "pause", "defend_radius"]:
 		assert_float(float(attack.get(key, 0.0))).override_failure_message("ai.json attack: '%s' fehlt" % key).is_greater(0.0)
 	assert_float(float(ai.get("think_seconds", 0.0))).is_greater(0.0)
+	var leader: Dictionary = units.get(String(ai["leader"]["unit"]), {})
+	assert_bool(bool(leader.get("leader", false))).is_true()  # sonst käme alle 30 Sekunden noch einer dazu
+	assert_bool(leader["jobs"].has("wood")).is_true()  # ohne Sammler holt er selbst Holz
+	for key: String in ["health", "worth", "damage", "attack_range", "attack_cooldown", "sight", "speed", "mining_speed", "carry_capacity"]:
+		assert_float(float(leader.get(key, 0.0))).override_failure_message("Anführer: '%s' fehlt" % key).is_greater(0.0)
+	assert_float(float(ai["leader"].get("return_seconds", 0.0))).is_greater(0.0)
 	for item_id: String in ai.get("help_per_minute", {}):
 		assert_bool(_items.has(item_id)).is_true()
 

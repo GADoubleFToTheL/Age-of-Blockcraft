@@ -28,7 +28,7 @@ Was der Besitzer beim Spielen gemerkt hat. Hat immer Vorrang vor der Reihenfolge
 ## Etappe 1 – Reparieren
 
 - [x] **1.1 Kein Sieg nach zwei Minuten** (klein) – fertig am 23.12.2026, Dauer 3 Std. 28 Min.
-  Ergebnis: Lager halten auf beiden Seiten 3200 statt 300 Leben. Wer gleich auf das Gegner-Lager einschlägt, hat in Minute 15 mit keiner Klasse auf keiner Stufe gewonnen. Offen bleibt der Weg über die zwei Sammler (siehe „Ideen“).
+  Ergebnis: Lager halten auf beiden Seiten 3200 statt 300 Leben. Wer gleich auf das Gegner-Lager einschlägt, hat in Minute 15 mit keiner Klasse auf keiner Stufe gewonnen. Offen blieb der Weg über die zwei Sammler, den schließt 1.1b.
   Zum Ausprobieren: Neues Spiel, zum Gegner-Dorf laufen (oben links steht die Richtung) und auf das Lager schlagen: Nach zwei Minuten steht es noch.
   Heute: Wer gleich zum Gegner läuft und mit bloßen Händen auf sein Lager schlägt, gewinnt nach 132 Sekunden, auch auf „Schwer“ (gemessen).
   Ziel: Das Lager hält für beide Seiten deutlich mehr aus. Der Gegner bekommt dafür nichts geschenkt.
@@ -149,7 +149,7 @@ Was der Besitzer beim Spielen gemerkt hat. Hat immer Vorrang vor der Reihenfolge
   Heute: Der Keulenkämpfer trägt ein T-Shirt mit Spielkonsole, die Schützen sind Polizisten, drei Soldatenarten kämpfen mit leeren Händen. Im Schatten bleiben Figuren hell, Gegner sind auch im Gesicht orange.
   Ziel: Eigene Kleidung über die vorhandenen Figuren gemalt: Fell, Leinen, Kettenhemd, Uniform der Pulverzeit, dazu die fünf Klassen und der Dorfbewohner. Jeder Soldat hält seine Waffe. Volksfarbe nur auf Kleidung oder Armbinde. Figuren nehmen Licht und Schatten an.
   Fertig, wenn: Ein Bild mit allen Einheiten und Klassen zeigt kein heutiges Kleidungsstück. Test: Jede Einheit mit Schaden hat `"weapon"`. Eine Figur im Schatten ist mindestens ein Viertel dunkler als in der Sonne. Freund und Feind sind weiter sofort zu unterscheiden.
-  Hinweis: Ein Speer und zwei Schilde liegen in `tools/vorrat/kenney_mini-characters.zip`, die Keule muss gebaut werden.
+  Hinweis: Den Speer gibt es seit 1.1b (`assets/weapons/spear.glb`), der Speerträger braucht nur noch `"weapon": "spear"`. Zwei Schilde liegen in `tools/vorrat/kenney_mini-characters.zip`, die Keule muss gebaut werden. Auch der Anführer bekommt passende Kleidung, seine Krone bleibt.
 - [ ] **4.4 Freund und Feind auch ohne Farbe erkennen** (klein)
   Heute: Der Gegner unterscheidet sich nur durch die Farbe. Etwa jeder zwölfte Mann sieht Rot und Grün schlecht.
   Fertig, wenn: Gegner tragen immer einen Lebensbalken mit hellem Rand und kleinem Dreieck. Auf einem Gefechtsbild in Graustufen ist jeder Gegner erkennbar, aus der Figur und aus der Karte.
@@ -283,5 +283,9 @@ Vorschläge des Agenten, noch nicht freigegeben.
 
 - **Treffer am Gebäude besser sehen:** Ein Faustschlag nimmt dem Lager 2 von 3200 Leben, der Balken wirkt lange voll. Er hat keinen Hintergrund und schrumpft zur Mitte, man sieht nicht, wie viel fehlt.
 - **Reparieren als Anteil:** Große Heilung (60) und „Alle anpacken“ (100) bringen einem Lager nur noch 2 bis 3 % statt 20 bis 33 %.
+- **Eigenes Lager direkt vor dem Gegner-Dorf:** Wer sein erstes Lager dort baut, steht nach jeder Niederlage sofort wieder vor dem Gegner. Gerechnet (nicht gemessen) gewinnt der Magier so in Minute 10 bis 14, trotz Anführer. Möglich wäre: Steht das Hauptlager näher als 80 Blöcke am Gegner, geht es nach einer Niederlage am Startpunkt weiter.
+- **Aus der Ferne unantastbar:** Wer aus mehr als 34 Blöcken auf das Gegner-Dorf schießt (Gewehre reichen 60 bis 90 Blöcke, der Pfeilregen 40), den greift dort niemand an.
+- **Auf drei Blöcken Erde sicher:** Nahkämpfer erreichen eine Figur auf einer drei Blöcke hohen Säule nicht. Nur Schützen und der Anführer treffen sie.
+- **Angreifer wehren sich nicht:** Schlagen die Soldaten des Gegners auf ein Gebäude ein, beachten sie niemanden, der sie dabei angreift. Eigene Soldaten wehren sich seit 1.1b zuerst. Beim Gegner würde das die Angriffe schwerer machen, sie müssten neu abgestimmt werden.
 
 ## Erledigt

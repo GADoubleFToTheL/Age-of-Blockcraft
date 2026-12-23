@@ -229,3 +229,39 @@ func test_gatherers_share_out_the_trees() -> void:
 	assert_that(gatherers[1]._find_target()).is_null()  # auch solange der Erste noch fällt
 	gatherers[0]._state = Villager.State.RETURN  # trägt das Holz heim: der Rest des Baums ist wieder frei
 	assert_that(gatherers[1]._find_target()).is_equal(base)
+
+
+## Lebt beim Gegner kein Sammler mehr, muss sein Anführer das Dorf allein wieder auf die Beine bringen: Er holt Holz, auch wenn dem
+## Dorf etwas anderes fehlt, liefert es ab, und steht eine Baustelle da, baut er zuerst.
+func test_leader_fetches_wood_and_builds() -> void:
+	var village := Village.new(5)
+	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
+	village.planner.needs = {"stone": 40}
+	var parts: Array = _forest(village)
+	(parts[1] as TreeWorld).blocks = GameData.load_json(GameData.BLOCKS_PATH)
+	var base: Vector3i = parts[2]["base"]
+	var leader: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	add_child(leader)
+	leader.global_position = Vector3(base) + Vector3(1.5, 0.0, 0.5)
+	leader.setup(GameData.load_json(GameData.UNITS_PATH)["leader"], "", parts[1], village)
+	village.leader = leader
+	leader.order_stop()
+	leader.release()
+	leader._find_work()
+	assert_that(leader._target).is_equal(base)
+	var storehouse: Dictionary = {"size": [3, 2, 3], "build_time": 20.0, "dropoff": true}
+	var buildings: Array[Building] = []
+	for x: int in [2, 6]:
+		var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+		add_child(building)
+		building.setup("storehouse", storehouse, base + Vector3i(x, 0, 0), x == 6, village)
+		buildings.append(building)
+	village.buildings.append(buildings[0])
+	leader.carried = {"wood": 10}
+	leader._find_work()
+	assert_int(leader._state).is_equal(Villager.State.RETURN)  # volle Ladung: ab zum Lager
+	leader._walk(0.1)
+	assert_int(village.get_stock("wood")).is_equal(10)
+	village.buildings.append(buildings[1])
+	leader._find_work()
+	assert_object(leader.building_site()).is_same(buildings[1])

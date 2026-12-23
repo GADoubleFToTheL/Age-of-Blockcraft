@@ -15,7 +15,7 @@ var tint: Color = Color.WHITE  ## färbt Gebäude und Einheiten dieses Volkes (W
 var main_building: Building  ## erstes fertiges Lager
 var enemies: Array[Village] = []  ## die anderen Völker der Welt
 var raid: Array[Node3D] = []  ## Soldaten, die gerade ein anderes Volk angreifen (füllt AiVillage; davor warnt die Anzeige)
-var leader: Node3D  ## die Figur des Spielers (für Gegner ein Ziel); null beim Gegner-Volk
+var leader: Node3D  ## die Figur des Spielers oder der Anführer des Gegner-Volks (für Gegner ein Ziel); zählt nicht zu den units
 var planner: WorkPlanner  ## Entscheidungen der freien Dorfbewohner; null in Tests ohne (dann arbeiten sie nur ihre Aufgabe ab)
 
 
@@ -44,10 +44,18 @@ func all_buildings() -> Array[Node3D]:
 	return result
 
 
-func all_units() -> Array[Node3D]:
+## Die Einheiten dieses Volkes, ganz hinten sein Anführer aus units.json (die Figur des Spielers ist keine Einheit).
+func people() -> Array[Node3D]:
 	var result: Array[Node3D] = units.duplicate()
+	if leader is Villager:
+		result.append(leader)
+	return result
+
+
+func all_units() -> Array[Node3D]:
+	var result: Array[Node3D] = people()
 	for other: Village in enemies:
-		result.append_array(other.units)
+		result.append_array(other.people())
 	return result
 
 

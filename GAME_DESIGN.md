@@ -187,7 +187,7 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
   - Endlose Welt: kein Spielende, mit Gegner. Endlose Welt, friedlich: ohne Gegner (`"enemy": false`).
 - Gespeichert wird automatisch alle 5 Minuten (`autosave_minutes` in `data/settings.json`), beim Beenden und von Hand
   im Menü (Esc). Im Spielstand: Schwierigkeitsgrad, geändertes Gelände, Figur mit Inventar, Klasse, Erfahrung und Klassenbaum, beide Dörfer (Vorrat, Gebäude, Baustellen,
-  Warteschlangen, Forschung), Einheiten, Angriffs-Uhr des Gegners, nachwachsende Bäume, Spielende, Spielzeit.
+  Warteschlangen, Forschung), Einheiten, Anführer und Angriffs-Uhr des Gegners, nachwachsende Bäume, Spielende, Spielzeit.
 - Bewusst einfach: Einheiten merken sich Ort, Leben, Getragenes und den Befehl des Spielers – nicht, was sie in dem
   Augenblick gerade taten. Fliegende Pfeile gehen verloren. Die Landschaft ist in jedem neuen Spiel dieselbe.
 - Solange das Menü (Esc) offen ist, steht das Spiel still.
@@ -269,8 +269,8 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   dauert es länger als eine Viertelstunde. Acht Schwertkämpfer brauchen gut eine halbe Minute.
   Die ersten vier Angreifer brauchen für ein unverteidigtes Lager rund vier Minuten (vorher 24 Sekunden), zwei auf „Leicht“ acht.
   Viel höher darf die Zahl nicht werden: In „Schnell“ auf „Leicht“ kehren die Angreifer nach neun Minuten um.
-- Bekannte Schwäche: Der Gegner startet mit zwei Sammlern und bildet keine nach. Wer sie gleich zu Beginn besiegt, bekommt nie Soldaten zu sehen
-  und gewinnt mit einer Angriffsfähigkeit schon vor Minute 15 (Magier: gemessen in Minute 9,6 bis 9,8 auf allen drei Stufen).
+- Der Gegner startet mit zwei Sammlern und bildet keine nach. Damit nicht gewinnt, wer sie gleich zu Beginn besiegt, hat er einen
+  Anführer (siehe „Stand Punkt 1.1b“ unten).
 - Die Erfahrung für ein zerstörtes Lager richtet sich nach `worth` (300), nicht nach dem Leben: 75 Punkte wie ein anderes großes Gebäude.
 
 **Bewusste Abweichungen vom ursprünglichen Konzept:**
@@ -287,7 +287,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - `after` an einem Schritt im Plan: vorher (Sekunden seit dem Start) ist er nicht dran. Damit kommt der Gegner nicht vor Minute 15
   in die Bronzezeit und spart erst ab Minute 45 für die Pulverzeit. Die Spielmodi ändern diese Zeiten nicht, der
   Schwierigkeitsgrad schon.
-- `guard` bei `attack`: So viele Soldaten bleiben bei jedem Angriff als Wache daheim.
+- `guard` bei `attack`: So viele Soldaten bleiben bei jedem Angriff als Wache daheim, dazu der Anführer.
 - Ein Angriff dauert höchstens drei Pausen (`pause` bei `attack`). Danach kehrt er um: Ein einzelner Nachzügler darf nicht alle
   weiteren Angriffe aufhalten.
 - Gemessen (Modus Normal, Angreifer jedes Mal besiegt, mehrere Läufe): nach 20 Minuten 4 Keulenkämpfer, dann rund alle
@@ -332,6 +332,29 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   in `data/ai.json`; die eigenen Leute gehen 48). Das bringt ihm in den ersten 30 Minuten rund ein Fünftel mehr Holz.
 - Umstellen mitten im Spiel: Vor dem ersten Angriff gilt alles so, als wäre die Stufe von Anfang an gewählt. Danach rechnen sich Größe
   des nächsten Trupps und Wartezeit um. Was der Gegner schon hat, behält er.
+
+**Stand Punkt 1.1b (Anführer des Gegners, umgesetzt):**
+- Warum: Wer die zwei Sammler zuerst besiegte, bekam nie Soldaten zu sehen und gewann mit einer Angriffsfähigkeit schon vor Minute 15
+  (Magier: Minute 9,6 bis 9,8 auf allen drei Stufen).
+- Der Spieler hat eine Figur, die nach einer Niederlage wieder am Lager steht. Jetzt hat das Rote Volk auch so jemanden: den Anführer mit
+  der goldenen Krone. 30 Sekunden nach einer Niederlage (`return_seconds` bei `leader` in `data/ai.json`) steht er wieder da, angekündigt
+  von drei Trommelschlägen, solange noch ein Lager steht. Er braucht wie die Figur keinen Platz im Dorf.
+- Er wirft Speere, 5 Blöcke weit: Mit bloßer Faust wäre jeder vor ihm sicher, der auf das Dach oder auf drei Blöcke Erde steigt.
+  150 Leben, 6 Schaden alle 1,2 Sekunden, auf jeder Stufe gleich (`leader` in `data/units.json`).
+- Er greift jeden an, der näher als 34 Blöcke an die Dorfmitte kommt (`defend_radius`), und läuft höchstens 48 Blöcke weit hinterher
+  (`tree_radius`, auf „Schwer“ 72). Danach geht er auf seinen Posten in der Dorfmitte zurück. An Angriffen nimmt er nicht teil.
+- Lebt kein Sammler mehr, holt er selbst Holz und baut ein neues Lager. Das bringt wieder zwei Sammler (gemessen
+  rund zwei Minuten, nachdem der letzte Sammler besiegt war und wenn ihn niemand stört).
+- Ganz gleich sind Figur und Anführer nicht: Er hat mehr Leben und braucht keine Munition. Dafür hat er keine Klasse und keine Rüstung, erholt
+  sich nicht und fehlt nach einer Niederlage 30 Sekunden (die Figur steht sofort wieder da, muss aber erst wieder hinlaufen).
+- Erfahrung für einen Sieg über ihn: nur 10 Punkte (`worth`), sonst wäre er alle 30 Sekunden eine Goldgrube.
+- Gemessen (Magier, besiegt zuerst die Sammler, nutzt Q): Das Lager steht in Minute 15 auf jeder gemessenen Stufe noch. Wehrt er sich zuerst
+  gegen den Anführer, sind auf „Leicht“ noch 1750 und auf „Schwer“ noch 1964 von 3200 Leben übrig. Läuft er nur ums Lager herum und schlägt
+  zu (der schnellste Weg), sind es 1052 und 1079. Wer so weitermacht, gewinnt irgendwann doch, nur nicht mehr in den ersten Minuten.
+- Mit Soldaten geht es (nur der Anführer daheim): acht Schwertkämpfer brauchen 38 Sekunden, acht Keulenkämpfer gut drei Minuten. Sechs
+  Keulenkämpfer verlieren, denn er kommt alle 30 Sekunden mit vollem Leben wieder.
+- Dazu geändert, für beide Völker: Soldaten, die auf ein Gebäude schlagen, wehren sich zuerst gegen Kämpfer in ihrer Nähe und machen danach
+  weiter (nur die Angreifer des Gegners nicht, darauf sind seine Angriffe abgestimmt). Schützen schießen nicht mehr durch Gebäude.
 
 **Wald (`data/world.json`):** Gefällte Bäume wachsen nach: nach einer Pause der Stamm Block für Block, zuletzt die
 Krone. Nahe an Gebäuden und dort, wo von Hand gebaut wird, wächst nichts nach. So geht das Holz keinem Volk aus.

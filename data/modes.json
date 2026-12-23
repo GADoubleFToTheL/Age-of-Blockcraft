@@ -4,7 +4,7 @@
 		"description": "Kurze Partie: Bauen, Ausbilden und Forschen gehen doppelt so schnell, der Gegner greift früher an.",
 		"goal": "age",
 		"goal_age": 2,
-		"goal_text": "Ziel: Erreiche vor dem Gegner die Bronzezeit – oder zerstöre sein Hauptlager.",
+		"goal_text": "Ziel: Erreiche vor dem Gegner die Bronzezeit – oder zerstöre sein Hauptlager. Dort wacht sein Anführer.",
 		"factors": {
 			"build_time": 0.5,
 			"train_time": 0.5,
@@ -19,14 +19,14 @@
 		"name": "Normal",
 		"description": "Normales Tempo. Gewonnen hast du, wenn das Hauptlager des Gegners zerstört ist.",
 		"goal": "main_building",
-		"goal_text": "Ziel: Zerstöre das Hauptlager des Gegners.",
+		"goal_text": "Ziel: Zerstöre das Hauptlager des Gegners. Sein Anführer bewacht es.",
 		"factors": {}
 	},
 	"long": {
 		"name": "Lang",
 		"description": "Lange Partie: Bauen, Ausbilden und Forschen dauern länger, der Gegner lässt dir mehr Zeit.",
 		"goal": "all_buildings",
-		"goal_text": "Ziel: Zerstöre alle Gebäude des Gegners.",
+		"goal_text": "Ziel: Zerstöre alle Gebäude des Gegners. Sein Anführer bewacht sie.",
 		"factors": {
 			"build_time": 1.5,
 			"train_time": 1.5,

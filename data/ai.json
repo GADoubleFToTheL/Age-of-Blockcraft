@@ -4,6 +4,7 @@
 	"distance": 160,
 	"direction_degrees": 90,
 	"start_building": "storehouse",
+	"leader": {"unit": "leader", "return_seconds": 30},
 	"unit_limit": 64,
 	"think_seconds": 2.0,
 	"build_radius": 20,
@@ -62,6 +63,6 @@
 		"growth": 2,
 		"guard": 3,
 		"pause": 240,
-		"defend_radius": 30
+		"defend_radius": 34
 	}
 }

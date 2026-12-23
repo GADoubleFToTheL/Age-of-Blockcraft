@@ -83,7 +83,7 @@ func test_archer_shoots_only_with_free_line() -> void:
 	assert_int(arrows.call()).is_equal(0)  # Block in der Schussbahn: nicht schießen, näher heran
 	assert_bool(archer._sight_blocked).is_true()
 	world.wall = false
-	archer._physics_process(0.1)
+	archer._physics_process(Villager.SCAN_SECONDS)  # wer verdeckt steht, sieht nur ab und zu nach
 	assert_int(arrows.call()).is_equal(1)
 	assert_float(target.health).is_equal(25.0)  # der Pfeil ist erst unterwegs
 	archer._physics_process(0.5)
@@ -92,3 +92,56 @@ func test_archer_shoots_only_with_free_line() -> void:
 	for child: Node in get_children():
 		if child is Arrow:
 			child.queue_free()
+
+
+func _hut(village: Village, corner: Vector3i) -> Building:
+	var hut: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(hut)
+	hut.setup("hut", {"size": [3, 3, 3], "health": 200.0}, corner, false, village)
+	village.buildings.append(hut)
+	return hut
+
+
+func test_building_blocks_the_line_unless_the_target_stands_above() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var target: Villager = _unit(enemy, TARGET, Vector3(8, 0, 0))
+	var archer: Villager = _unit(village, ARCHER, Vector3.ZERO, WallWorld.new(auto_free(VoxelTerrain.new())))
+	var arrows := func() -> int: return get_children().filter(func(child: Node) -> bool: return child is Arrow and not child.is_queued_for_deletion()).size()
+	_hut(village, Vector3i(3, 0, -1))  # sein eigenes Haus steht zwischen beiden
+	archer.order_attack(target)
+	archer._physics_process(0.1)
+	assert_bool(archer._sight_blocked).is_true()
+	assert_int(arrows.call()).is_equal(0)
+	target.global_position = Vector3(5, 3, 0)  # steht auf dem Dach
+	archer._physics_process(Villager.SCAN_SECONDS)
+	assert_int(arrows.call()).is_equal(1)
+	village.enemies.clear()
+	for child: Node in get_children():
+		if child is Arrow:
+			child.queue_free()
+
+
+## Wer ein Gebäude angreift, wendet sich zuerst Kämpfern in Sichtweite zu und macht danach dort weiter.
+func test_soldier_at_a_building_fights_back_first() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var hut: Building = _hut(enemy, Vector3i(3, 0, 0))
+	var soldier: Villager = _unit(village, ARCHER, Vector3.ZERO, WallWorld.new(auto_free(VoxelTerrain.new())))
+	soldier.order_attack(hut)
+	_unit(enemy, TARGET, Vector3(0, 0, 3))
+	soldier._look_out()
+	assert_object(soldier.foe()).is_same(hut)  # ein Sammler stört ihn nicht
+	var guard: Villager = _unit(enemy, ARCHER, Vector3(0, 0, 6))
+	village.raid.append(soldier)
+	soldier._look_out()
+	assert_object(soldier.foe()).is_same(hut)  # im Angriff des Gegner-Volks entscheidet AiVillage
+	village.raid.clear()
+	soldier._look_out()
+	assert_object(soldier.foe()).is_same(guard)
+	guard.take_damage(999.0)
+	soldier._physics_process(0.1)
+	assert_object(soldier.foe()).is_same(hut)
+	village.enemies.clear()

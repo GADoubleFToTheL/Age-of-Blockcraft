@@ -121,6 +121,7 @@ func _ready() -> void:
 		_ai.configure(enemy, ai_config, _buildings_data, _units_data, items)
 		_ai.setup(_world_access, buildings_root, _player.global_position)
 		_ai.building_placed.connect(_on_building_placed)
+		_ai.leader_due.connect(_on_leader_due)
 		_add_anchor(_ai.center)
 	_village.research.milestone.connect(func(_title: String, points: int) -> void: _player.hero.gain("milestone", points))
 	if not saved.is_empty():
@@ -274,6 +275,9 @@ func _spawn_units(building: Building) -> void:
 ## Stellt eine Einheit (id aus units.json) neben das Gebäude; sie gehört dessen Dorf.
 func _spawn_unit(building: Building, unit_id: String, job: String) -> void:
 	var free: Array[Vector3] = _spawn_positions(building)
+	if building.village != _village:  # beim Gegner auf der Seite, die von der Figur abgewandt ist: nie direkt vor oder in ihr
+		var from: Vector3 = _player.global_position
+		free.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_squared_to(from) > b.distance_squared_to(from))
 	# kein freier Platz rundherum: aufs Dach, von dort läuft er herunter
 	var roof := Vector3(building.get_aabb().get_center().x, building.origin.y + building.size.y, building.get_aabb().get_center().z)
 	_add_unit(building.village, unit_id, job, roof if free.is_empty() else free[0])
@@ -284,10 +288,28 @@ func _add_unit(village: Village, unit_id: String, job: String, at: Vector3) -> V
 	_units_root.add_child(villager)
 	villager.global_position = at
 	villager.unit_id = unit_id
-	villager.setup(_units_data.get(unit_id, {}), job, _world_access, village)
-	village.units.append(villager)
-	_watch_enemy(village, villager.died, "enemy", villager.max_health)
+	var data: Dictionary = _units_data.get(unit_id, {})
+	villager.setup(data, job, _world_access, village)
+	if bool(data.get("leader", false)):
+		village.leader = villager
+		villager.died.connect(_on_leader_fallen)
+	else:
+		village.units.append(villager)
+	_watch_enemy(village, villager.died, "enemy", float(data.get("worth", villager.max_health)))
 	return villager
+
+
+## Der Anführer des Gegners steht (wieder) an seinem Lager. Wer in der Nähe ist, hört die Trommel.
+func _on_leader_due(unit_id: String) -> void:
+	_spawn_unit(_ai.village.main_building, unit_id, "")
+	Sounds.at("leader_back", _ai.center)
+
+
+## Der Anführer des Gegners ist besiegt. Wer nicht weiß, dass er wiederkommt, hält das für einen Fehler.
+func _on_leader_fallen() -> void:
+	var seconds: int = _ai.leader_returns_in()
+	_player.show_message("Anführer des Gegners besiegt!"
+		+ ("" if seconds == 0 else " In %d Sekunden ist er wieder da, solange ein Lager von ihm steht." % seconds), 6.0)
 
 
 ## Freie Stehplätze rund ums Gebäude: Boden darunter, 2 Blöcke Luft, in keinem anderen Gebäude, keine Einheit dort.
@@ -349,7 +371,7 @@ func _village_state(village: Village) -> Dictionary:
 	return {"stock": village.stock.duplicate(), "research": village.research.save_state(),
 		"main": village.buildings.find(village.main_building),
 		"buildings": village.buildings.map(func(building: Building) -> Dictionary: return building.save_state()),
-		"units": village.units.map(func(unit: Villager) -> Dictionary: return unit.save_state())}
+		"units": village.people().map(func(unit: Villager) -> Dictionary: return unit.save_state())}
 
 
 ## Baut die Welt aus dem Spielstand wieder auf. Das Gelände steckt schon im Zwischenspeicher (siehe _ready).

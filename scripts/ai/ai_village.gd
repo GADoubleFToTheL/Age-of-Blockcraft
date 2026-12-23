@@ -5,13 +5,17 @@ extends Node
 ## - arbeitet seine Liste "plan" der Reihe nach ab (bauen, forschen, aufsteigen, ausbilden); was dafür fehlt, meldet es
 ##   dem Planer des Dorfes (needs), die Sammler holen es und bauen die Baustellen von selbst. Solange etwas fehlt,
 ##   macht es mit dem nächsten Schritt weiter, der ohne das Zurückgelegte bezahlbar ist;
-## - verteidigt sein Dorf und schickt nach der Schonfrist ("attack") Soldaten los.
+## - verteidigt sein Dorf und schickt nach der Schonfrist ("attack") Soldaten los;
+## - hat wie der Spieler jemanden, der nach einer Niederlage wieder am Lager steht: den Anführer ("leader"). Er kämpft nur
+##   daheim und holt Holz, solange kein Sammler lebt.
 ## Feste Regeln, nichts Gelerntes. Ohne Hauptlager (besiegt) plant es nicht mehr.
 
 signal building_placed(building: Building)
+signal leader_due(unit_id: String)  ## der Anführer soll ans Hauptlager: beim Start des Dorfes und einige Zeit nach jeder Niederlage
 
 const SITE_SEARCH_RADIUS: int = 12  ## so weit um den Wunschort wird nach ebenem Boden fürs Start-Lager gesucht
 const SITE_STEP: int = 5  ## Raster der Bauplätze ums Hauptlager
+const POST_RADIUS: float = 4.0  ## so nah an der Dorfmitte steht der Anführer, wenn nichts los ist: Von außerhalb seines Schutzkreises (34) trifft ihn dort kein Bogen (30)
 const RAID_PAUSES: float = 3.0  ## so viele Pausen ("pause" bei "attack") dauert ein Angriff höchstens
 
 var village: Village
@@ -37,6 +41,8 @@ var _time: float = 0.0  ## Sekunden seit dem Start des Dorfes
 var _next_attack: float  ## frühestens dann der nächste Angriff; während eines Angriffs: dann endet er spätestens
 var _attack_size: int
 var _raiding: bool = false  ## Soldaten sind losgezogen (village.raid)
+var _leader: Dictionary  ## {"unit": id, "return_seconds": n}; leer = kein Anführer
+var _leader_left: float = 0.0  ## Sekunden, bis er (wieder) da ist
 
 
 ## Liest die Werte aus data/ai.json. units und items sind die Daten aus units.json und items.json.
@@ -51,6 +57,7 @@ func configure(ai_village: Village, config: Dictionary, buildings: Dictionary, u
 	_plan = config.get("plan", [])
 	_attack = config.get("attack", {})
 	_help = config.get("help_per_minute", {})
+	_leader = config.get("leader", {})
 	_think_seconds = float(config.get("think_seconds", 2.0))
 	_build_radius = int(config.get("build_radius", 20))
 	village.tree_radius = roundi(config.get("tree_radius", village.tree_radius))
@@ -77,7 +84,7 @@ func save_state() -> Dictionary:
 		if Combat.is_alive(soldier):
 			raid.append(village.units.find(soldier))
 	return {"started": _started, "time": _time, "next_attack": _next_attack, "attack_size": _attack_size,
-		"raiding": _raiding, "raid": raid}
+		"raiding": _raiding, "raid": raid, "leader_left": _leader_left}
 
 
 ## Nach configure() und nachdem Gebäude und Einheiten des Dorfes wieder stehen.
@@ -87,6 +94,7 @@ func load_state(state: Dictionary) -> void:
 	_next_attack = float(state.get("next_attack", _next_attack))
 	_attack_size = int(state.get("attack_size", _attack_size))
 	_raiding = bool(state.get("raiding", false))
+	_leader_left = float(state.get("leader_left", 0.0))  # Stand von früher, noch ohne ihn: gleich da
 	if _raiding and _next_attack < _time:  # Stand von früher, noch ohne spätestes Ende: sonst bräche der Angriff gleich ab
 		_next_attack = _raid_end()
 	village.raid.clear()
@@ -255,11 +263,50 @@ func think() -> void:
 	var gifts: Dictionary = help_due(_help, _time - _think_seconds, _time)
 	for item_id: String in gifts:
 		village.add_stock(item_id, int(gifts[item_id]))
+	var alone: bool = not _leader.is_empty() and not village.units.any(func(unit: Villager) -> bool: return not unit.can_fight())
 	var open: Array = open_steps(_plan, plan_state())
+	if alone and village.has_room_for_unit() \
+			and not village.buildings.any(func(b: Building) -> bool: return b.building_id == _start_id and not b.is_finished()):
+		# shortcut: Kein Sammler mehr, also ein neues Lager, das bringt wieder welche. Weg damit, sobald die Hütte Sammler ausbildet (Fahrplan 3.2).
+		open.push_front({"build": _start_id})
 	_work_on(open)
 	# Auf Nachschub wartet der Angriff höchstens eine Pause lang; fehlt der Rohstoff länger, ziehen die los, die da sind.
 	_command_soldiers(not open.is_empty() and (open[0] as Dictionary).has("train") \
 		and _time < _next_attack + float(_attack.get("pause", 240.0)))
+	_lead(alone)
+
+
+## Der Anführer: kommt er wieder, und was tut er? alone: Es lebt kein Sammler mehr.
+func _lead(alone: bool) -> void:
+	if _leader.is_empty():
+		return
+	if not Combat.is_alive(village.leader):
+		_leader_left -= _think_seconds
+		if _leader_left > 0.0:
+			return
+		_leader_left = float(_leader.get("return_seconds", 30.0))  # läuft erst nach seiner nächsten Niederlage
+		leader_due.emit(String(_leader.get("unit", "")))
+	var leader := village.leader as Villager
+	if leader == null:
+		return
+	var foes: Array[Node3D] = Combat.around(Combat.targets_of(village.enemies, false), center, village.tree_radius)  # weiter läuft er keinem nach
+	var foe: Node3D = Combat.nearest(Combat.around(foes, center, float(_attack.get("defend_radius", 30.0))), leader.global_position, INF)
+	if foe == null:
+		foe = Combat.nearest(foes, leader.global_position, leader.sight())  # beim Holzholen weiter draußen
+	if foe != null:
+		if leader.foe() != foe:  # jedes Mal der Nächste: sonst bände ihn ein Gebäude oder jemand, der wegläuft
+			leader.order_attack(foe)
+	elif alone:
+		if leader.is_ordered():
+			leader.release()  # Holz holen, Baustellen bauen
+	elif not leader.foe() is Building and (leader.is_attacking() or not leader.is_ordered() \
+			or (leader.is_idle() and leader.global_position.distance_to(center) > POST_RADIUS)):
+		leader.order_move(center)
+
+
+## So viele Sekunden nach seiner Niederlage steht der Anführer wieder da; 0 = gar nicht mehr (kein Lager oder Spiel gewonnen).
+func leader_returns_in() -> int:
+	return 0 if village.main_building == null or not is_processing() else roundi(_leader_left)
 
 
 func _try_start() -> void:
@@ -423,7 +470,7 @@ func give_up() -> void:
 ## Die Angreifer gehen zurück ins Dorf; damit endet auch die Warnung vor ihnen. Wer nur noch in der Ferne steht, geht mit:
 ## Nach dem Laden weiß keiner mehr, dass er schon auf dem Heimweg war.
 func _turn_back() -> void:
-	for node: Node3D in village.units:
+	for node: Node3D in village.people():
 		var soldier := node as Villager
 		if soldier in village.raid or (soldier.can_fight() and _is_astray(soldier)):
 			soldier.order_move(center)

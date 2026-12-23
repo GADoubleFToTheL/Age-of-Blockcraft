@@ -38,7 +38,7 @@ class Driver extends "res://_schau/helfer.gd":
 			await _f(1 + randi() % 4); bilder += 1
 			var was: int = randi() % 26; n[was] = int(n.get(was, 0)) + 1
 			var vil: Village = own if randi() % 2 == 0 else en; var geg: Village = en if vil == own else own
-			var u: Variant = _wer(vil.units); var z: Variant = _wer(geg.units if randi() % 3 > 0 else geg.buildings)
+			var u: Variant = _wer(vil.people()); var z: Variant = _wer(geg.people() if randi() % 3 > 0 else geg.buildings)
 			match was:
 				0, 1, 2:
 					if own.units.size() + en.units.size() < 130:

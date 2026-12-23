@@ -58,6 +58,7 @@ horn                eigene Arbeit (berechnet)
 hurt_1              A hit_03.ogg
 hurt_2              A hit_04.ogg
 hurt_3              B sfx100v2_hit_01.ogg
+leader_back         eigene Arbeit (berechnet)
 level_up            eigene Arbeit (berechnet)
 lost                I defeat.wav (Medieval: Defeat Theme)
 machine_gun_1       H Carl Gustav M45/G_31P.wav
@@ -91,6 +92,8 @@ step_wood_3         E footstep02.ogg
 step_wood_4         E footstep03.ogg
 strike_1            E knifeSlice.ogg
 strike_2            E knifeSlice2.ogg
+throw_1             B sfx100v2_air_03.ogg
+throw_2             B sfx100v2_air_03.ogg
 tool_broken         B sfx100v2_wood_03.ogg
 unit_died           A door_close_03.ogg
 unit_ready          A bell_02.ogg

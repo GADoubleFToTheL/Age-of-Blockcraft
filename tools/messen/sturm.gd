@@ -2,8 +2,12 @@ class Driver extends "res://_schau/helfer.gd":
 	## Messung: Ein neuer Spieler nimmt das Ziel wörtlich, läuft gleich zum Gegner und schlägt auf sein Lager. Wann hat er gewonnen?
 	## Wird er besiegt, läuft er wieder hin. Umgebung: KLASSE (Vorgabe Krieger), STUFE (Leicht, Mittel, Schwer),
 	## DAUER (Ende der Messung in Spielsekunden seit Beginn der Partie, Vorgabe 900),
-	## SAMMLER=1 (besiegt zuerst die Sammler des Gegners; er bildet keine nach), Q=1 (benutzt die Fähigkeit auf Q,
-	## sooft es geht; sagt nur beim Magier etwas über den Schaden, beim Schützen ist Q der Ausweichsprung),
+	## SAMMLER=1 (denkt nach: wehrt sich zuerst gegen Kämpfer in der Nähe, jagt dann die Sammler, erst danach schlägt er aufs Lager;
+	## dazu eines davon: KREIS=1, beachtet Kämpfer nicht und läuft beim Schlagen immer weiter ums Lager herum, der schnellste Weg;
+	## TANZ=1, läuft beim Schlagen hin und her; HOCH=dach oder eine Zahl, stellt sich aufs Lager oder daneben auf so viele Blöcke Erde;
+	## FERN=1, hält sich Kämpfer rückwärts laufend vom Leib und schießt dabei: Schütze mit dem Bogen, Magier mit Q),
+	## Q=1 (benutzt die Fähigkeit auf Q, sooft es geht; sagt nur beim Magier etwas über den Schaden, beim Schützen ist Q der
+	## Ausweichsprung), SCHWERT (Gegenstand aus items.json, den er von Anfang an in der Hand hat, z. B. wood_sword),
 	## TRUPP (statt der Figur schlagen so viele Schwertkämpfer zu, EINHEIT nennt andere aus units.json).
 	func _fehler(text: String) -> void:
 		print("= FEHLER: ", text, ", Messung ungültig"); get_tree().quit(1)
@@ -21,7 +25,14 @@ class Driver extends "res://_schau/helfer.gd":
 		if OS.get_environment("TRUPP") != "":
 			await _trupp(w, ziel, int(OS.get_environment("TRUPP")), dauer); return
 		var mit_q: bool = OS.get_environment("Q") != ""
-		if OS.get_environment("SAMMLER") != "" and not await _sammler(w, p, mit_q): return
+		var schwert: String = OS.get_environment("SCHWERT")
+		if schwert != "":
+			p.inventory.add(schwert, 1)
+			for i in p.inventory.hotbar_size:
+				if p.inventory.get_slot(i).get("item", "") == schwert: p.inventory.select(i)
+			print("*   In der Hand: ", p.inventory.get_selected())
+		if OS.get_environment("SAMMLER") != "":
+			await _klug(w, p, ziel, dauer, mit_q); return
 		# weit weg: hinlaufen, bei Hindernissen seitlich ausweichen; dicht davor: schlagen
 		var weit: float = INF; var best: float = INF; var seit: float = 0.0; var ausweich: float = 0.0; var seite: float = 1.0
 		var los: float = w._play_time; var geschlagen: float = 0.0; var niederlagen: int = 0; var takt: int = 0
@@ -62,29 +73,82 @@ class Driver extends "res://_schau/helfer.gd":
 		for a: String in ["move_forward", "jump", "mine"]: Input.action_release(a)
 		await _f(3)
 		_ergebnis(w, ziel, "%.0f s Schlagen, %d-mal besiegt" % [geschlagen, niederlagen])
-	func _sammler(w: Node, p: Player, mit_q: bool) -> bool:
-		var stop: float = w._play_time + 420.0; var gezaehlt: int = -1; var best: float = INF; var seit: float = w._play_time
-		var ausweich: float = 0.0; var seite: float = 1.0; var takt: int = 0
-		while w._play_time < stop:
+	func _druck(a: String, an: bool) -> void:
+		if an != Input.is_action_pressed(a):
+			if an: Input.action_press(a)
+			else: Input.action_release(a)
+	func _klug(w: Node, p: Player, ziel: Building, dauer: float, mit_q: bool) -> void:
+		var hoch: String = OS.get_environment("HOCH"); var tanz: bool = OS.get_environment("TANZ") != ""; var oben := Vector3.INF
+		var ort: Vector3 = p.global_position; var niederlagen: int = 0; var anfuehrer: int = 0; var lebte: bool = false; var am_lager: float = 0.0
+		var naechste: float = 60.0; var zahl: int = -1; var takt: int = 0
+		var best: float = INF; var seit: float = w._play_time; var ausweich: float = 0.0; var seite: float = 1.0
+		var kreis: bool = OS.get_environment("KREIS") != ""; var links: bool = true; var war := Vector3.INF; var huepf: int = 0
+		var fern: bool = OS.get_environment("FERN") != ""; var bogen: bool = p.inventory.get_selected().get("item", "") == "bow"
+		while is_instance_valid(ziel) and ziel.health > 0.0 and w._play_time < dauer:
 			await get_tree().physics_frame
-			var leute: Array[Node3D] = []
-			leute.assign(w._ai.village.units.filter(func(u: Variant) -> bool: return Combat.is_alive(u) and not u.can_fight()))
-			if leute.size() != gezaehlt: gezaehlt = leute.size(); best = INF; print("*   Minute %.1f: Gegner hat noch %d Sammler" % [w._play_time / 60.0, gezaehlt])
-			if leute.is_empty(): break
-			var z: Node3D = Combat.nearest(leute, p.global_position, INF)
-			var d: Vector3 = Combat.box_of(z).get_center() - p._head.global_position; var weit: float = Vector2(d.x, d.z).length()
-			takt += 1; ausweich -= 1.0 / 60.0
-			if weit < best - 0.5: best = weit; seit = w._play_time
-			if w._play_time - seit > 1.5 and ausweich <= 0.0: ausweich = 0.8; seite = -seite; seit = w._play_time; best = INF
-			p.rotation.y = atan2(-d.x, -d.z) + (seite * 1.3 if ausweich > 0.0 else 0.0); p._head.rotation.x = clampf(atan2(d.y, weit), -1.5, 1.5)
-			if weit > 1.2: Input.action_press("move_forward")
-			else: Input.action_release("move_forward")
-			if Combat.distance_to_box(p._head.global_position, Combat.box_of(z)) < 2.6 and takt % 90 >= 3: Input.action_press("mine"); Input.action_release("jump")
-			else: Input.action_release("mine"); Input.action_press("jump")
+			if not is_instance_valid(ziel): break
+			var t: float = w._play_time; takt += 1; ausweich -= 1.0 / 60.0; huepf -= 1
+			if p.global_position.distance_to(ort) > 30.0: niederlagen += 1; best = INF; seit = t  # besiegt, steht wieder am Startpunkt
+			ort = p.global_position
+			var lebt: bool = Combat.is_alive(w._ai.village.leader)
+			if lebte and not lebt: anfuehrer += 1; print("*   Minute %.1f: Anführer besiegt, Figur hat noch %d Leben" % [t / 60.0, p.health])
+			lebte = lebt
+			if t > naechste:
+				naechste += 60.0; print("*   Minute %.0f: Lager %d Leben, Figur %d Leben, %d-mal besiegt, %.0f s am Lager, Anführer %d-mal besiegt, Gegner %s" % [t / 60.0, ziel.health,
+					p.health, niederlagen, am_lager, anfuehrer, w._ai.plan_state().units])
+			var kaempfer: Array[Node3D] = []; var sammler: Array[Node3D] = []
+			for u: Node3D in Combat.targets_of(w._village.enemies, false):
+				if not Combat.is_alive(u): continue
+				if not u.can_fight(): sammler.append(u)
+				elif u.global_position.distance_to(ort) < (24.0 if fern else 14.0): kaempfer.append(u)
+			if sammler.size() != zahl: zahl = sammler.size(); print("*   Minute %.1f: Gegner hat noch %d Sammler" % [t / 60.0, zahl])
+			var z: Node3D = Combat.nearest(kaempfer if not kaempfer.is_empty() and not kreis else sammler, ort, INF)
+			var kasten: AABB = ziel.get_aim_aabb() if z == null else Combat.box_of(z)
+			var d: Vector3 = kasten.get_center() - p._head.global_position; var weit: float = Vector2(d.x, d.z).length()
+			var nah: bool = Combat.distance_to_box(p._head.global_position, kasten) < 2.6
+			if nah: best = INF; seit = t; am_lager += 1.0 / 60.0 if z == null else 0.0
+			else:
+				if weit < best - 0.5: best = weit; seit = t
+				if t - seit > 1.5 and ausweich <= 0.0: ausweich = 1.0; seite = -seite; seit = t; best = INF
+			p.rotation.y = atan2(-d.x, -d.z) + (seite * 1.3 if ausweich > 0.0 and not nah else 0.0); p._head.rotation.x = clampf(atan2(d.y, weit), -1.5, 1.5)
+			# HOCH: Die Sammler sind weg und er ist da, also hinauf (das Klettern selbst wird nicht gespielt). Von dort trifft er alles in Reichweite.
+			var dort: bool = hoch != "" and sammler.is_empty() and p._ground_loaded and Combat.distance_to_box(ort, ziel.get_aim_aabb()) < 3.5
+			if dort and oben == Vector3.INF:
+				oben = Vector3(ziel.get_aim_aabb().get_center().x, ziel.get_aim_aabb().end.y + 0.1, ziel.get_aim_aabb().get_center().z)
+				if hoch != "dach":
+					var c := Vector3i(floori(ziel.get_aabb().end.x) + 1, 0, floori(ziel.get_aabb().get_center().z)); c.y = w._world_access.ground_y(c.x, c.z, ziel.origin.y + 6, 20)
+					for i in int(hoch): w._world_access.set_block(c + Vector3i(0, i, 0), "dirt")
+					oben = Vector3(c) + Vector3(0.5, int(hoch) + 0.1, 0.5)
+			if dort and ort.distance_to(oben) > 0.6: p.global_position = oben; p.velocity = Vector3.ZERO
+			if fern and z in kaempfer:
+				var ab: float = z.global_position.distance_to(ort); var vor: Vector3 = z.velocity * ab / (30.0 if bogen else 24.0)
+				d += Vector3(vor.x, 0.0, vor.z); weit = Vector2(d.x, d.z).length()
+				p.rotation.y = atan2(-d.x, -d.z); p._head.rotation.x = clampf(atan2(d.y, weit), -1.5, 1.5)
+				if takt % 30 == 0:
+					if ab < 10.0 and ort.distance_to(war) < 0.8:
+						if huepf > 0: links = not links
+						huepf = 45  # hinten geht es nicht weiter: hüpfen und schräg vorbei
+					war = ort
+				_druck("move_forward", false); _druck("move_back", ab < 10.0); _druck("jump", huepf > 0)
+				_druck("move_left", huepf > 0 and links); _druck("move_right", huepf > 0 and not links)
+				var frei: bool = Combat.has_sight(w._world_access, p._head.global_position, kasten.get_center())  # sonst vergeudet er seine Pfeile
+				_druck("mine", bogen and frei and takt % 90 >= 3)
+				if not bogen and frei and ab < 19.0: p.abilities.use(1)
+				best = INF; seit = t; continue
+			_druck("move_back", false)
+			var rund: bool = kreis and nah and z == null
+			if rund and takt % 30 == 0:  # hängt er an einer Stufe oder einem Baum: hüpfen, dann andersherum
+				if ort.distance_to(war) < 0.8:
+					if huepf > 0: links = not links
+					huepf = 45
+				war = ort
+			_druck("move_forward", not nah and not dort); _druck("jump", (not nah and not dort) or (rund and huepf > 0)); _druck("mine", nah and takt % 90 >= 3)
+			_druck("move_left", (tanz and nah and not dort and takt % 80 < 40) or (rund and links))
+			_druck("move_right", (tanz and nah and not dort and takt % 80 >= 40) or (rund and not links))
 			if mit_q and weit < 15.0: p.abilities.use(1)
-		for a: String in ["move_forward", "jump", "mine"]: Input.action_release(a)
-		if gezaehlt != 0: _fehler("Sammler nicht besiegt")
-		return gezaehlt == 0
+		for a: String in ["move_forward", "move_back", "move_left", "move_right", "jump", "mine"]: Input.action_release(a)
+		await _f(3)
+		_ergebnis(w, ziel, "%.0f s am Lager, %d-mal besiegt, Anführer %d-mal besiegt" % [am_lager, niederlagen, anfuehrer])
 	func _trupp(w: Node, ziel: Building, anzahl: int, dauer: float) -> void:
 		var art: String = OS.get_environment("EINHEIT") if OS.get_environment("EINHEIT") != "" else "swordsman"
 		var voll: float = ziel.health; var leute: Array = []

@@ -50,6 +50,8 @@ func test_world_comes_back_as_it_was() -> void:
 	_place(world, enemy, "storehouse", Vector3i(160, 20, 0), true)
 	world._ai._started = true
 	world._ai._time = 700.0
+	world._ai.think()  # stellt den Anführer neben sein Lager
+	(enemy.leader as Villager).take_damage(30.0)
 	village.stock = {"wood": 77, "stone": 31}
 	enemy.stock = {"wood": 5}
 	village.research.points = 12.5
@@ -61,6 +63,7 @@ func test_world_comes_back_as_it_was() -> void:
 	world._play_time = 321.0
 	assert_bool(await world.save_game()).is_true()
 	var before_state: Dictionary = _snapshot(world)
+	var leader_health: float = (enemy.leader as Villager).health
 	Sounds._get_node()
 	await get_tree().process_frame  # läuft dieser Test allein, hängt der Knoten für die Töne noch nicht im Spiel
 	Sounds._get_node()._streams.erase("break_stone")
@@ -77,6 +80,9 @@ func test_world_comes_back_as_it_was() -> void:
 	# Was beim normalen Bauen von selbst passiert, darf beim Laden nicht noch einmal passieren.
 	assert_int(village.units.size()).is_equal(2)  # nicht noch einmal zwei Start-Dorfbewohner je Lager
 	assert_int(enemy.units.size()).is_equal(2)
+	assert_float((enemy.leader as Villager).health).is_equal(leader_health)
+	loaded._ai.think()
+	assert_int(village.all_units().size()).is_equal(5)  # zwei eigene, zwei Sammler, ein Anführer: kein zweiter
 	assert_int(village.buildings.size()).is_equal(3)
 	assert_int(enemy.buildings.size()).is_equal(1)
 	assert_dict(village.stock).is_equal({"wood": 77, "stone": 31})  # nichts bezahlt, nichts geschenkt
@@ -123,6 +129,12 @@ func test_class_earns_experience_and_comes_back() -> void:
 	assert_float(hero.xp).is_equal_approx(expected, 0.01)
 	(world._village.units[0] as Villager).take_damage(9999.0)  # eigene Verluste zählen nicht
 	assert_float(hero.xp).is_equal_approx(expected, 0.01)
+	world._ai._started = true
+	world._ai.think()
+	(enemy.leader as Villager).take_damage(9999.0)  # er kommt immer wieder: dafür gibt es weniger, als er Leben hat
+	expected += world._units_data["leader"]["worth"] * given["enemy"]
+	assert_float(hero.xp).is_equal_approx(expected, 0.01)
+	assert_str(player._hud._hint.text).is_equal("Anführer des Gegners besiegt! In 30 Sekunden ist er wieder da, solange ein Lager von ihm steht.")
 	hero.gain("block", 5000.0)
 	hero.research("rock", world._village, player.inventory)
 	assert_float(player.max_health).is_equal(hero.stat("max_health", 100.0))

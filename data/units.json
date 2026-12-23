@@ -38,6 +38,30 @@
 			}
 		}
 	},
+	"leader": {
+		"name": "Anführer",
+		"leader": true,
+		"age": 1,
+		"health": 150.0,
+		"worth": 10.0,
+		"damage": 6.0,
+		"armor": 0.0,
+		"attack_range": 5.0,
+		"attack_cooldown": 1.2,
+		"ranged": {"projectile_speed": 24.0, "hit_radius": 0.8, "model": "spear", "length": 1.3, "sound": "throw"},
+		"sight": 14.0,
+		"speed": 4.0,
+		"carry_capacity": 10,
+		"mining_speed": 0.7,
+		"reach": 5.0,
+		"color": "#c0392b",
+		"model": "leader",
+		"height": 1.82,
+		"weapon": "spear",
+		"jobs": {
+			"wood": {"name": "Holzfäller", "method": "trees", "blocks": ["log", "leaves"]}
+		}
+	},
 	"clubman": {
 		"name": "Keulenkämpfer",
 		"age": 1,
