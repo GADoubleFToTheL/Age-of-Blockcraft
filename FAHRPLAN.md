@@ -27,7 +27,9 @@ Was der Besitzer beim Spielen gemerkt hat. Hat immer Vorrang vor der Reihenfolge
 
 ## Etappe 1 – Reparieren
 
-- [~] **1.1 Kein Sieg nach zwei Minuten** (klein) – in Arbeit seit 22.12.2026, 23:45 Uhr (UTC)
+- [x] **1.1 Kein Sieg nach zwei Minuten** (klein) – fertig am 23.12.2026, Dauer 3 Std. 28 Min.
+  Ergebnis: Lager halten auf beiden Seiten 3200 statt 300 Leben. Wer gleich auf das Gegner-Lager einschlägt, hat in Minute 15 mit keiner Klasse auf keiner Stufe gewonnen. Offen bleibt der Weg über die zwei Sammler (siehe „Ideen“).
+  Zum Ausprobieren: Neues Spiel, zum Gegner-Dorf laufen (oben links steht die Richtung) und auf das Lager schlagen: Nach zwei Minuten steht es noch.
   Heute: Wer gleich zum Gegner läuft und mit bloßen Händen auf sein Lager schlägt, gewinnt nach 132 Sekunden, auch auf „Schwer“ (gemessen).
   Ziel: Das Lager hält für beide Seiten deutlich mehr aus. Der Gegner bekommt dafür nichts geschenkt.
   Fertig, wenn: Der Sturm-Messlauf meldet mit jeder Klasse auf allen drei Stufen vor Minute 15 nie „Gewonnen“. Acht Schwertkämpfer brauchen für das Lager 30 Sekunden bis 3 Minuten. Die Angriffe des Gegners sind danach neu gemessen und bleiben, wie sie waren.
@@ -274,6 +276,12 @@ Der Agent bereitet vor, entscheiden und unterschreiben musst du.
 ## Ideen
 Vorschläge des Agenten, noch nicht freigegeben.
 
-(noch keine)
+- **Der Gegner erholt sich, wenn man seine Sammler besiegt** (aus der Prüfung von 1.1, am dringendsten)
+  Heute: Er startet mit zwei Sammlern und bildet keine nach. Wer sie zuerst besiegt, sieht nie einen Soldaten. Der Magier gewinnt so auf allen drei Stufen in Minute 9,6 bis 9,8 (gemessen). Punkt 3.2 löst das wahrscheinlich nicht: Zu diesem Zeitpunkt hat der Gegner noch keine Hütte und ohne Sammler kein Holz.
+  Zu entscheiden: Der Gegner bräuchte dafür etwas geschenkt, zum Beispiel ein bis zwei Wachen von Anfang an oder kostenlosen Ersatz für verlorene Sammler.
+  Fertig, wenn: Der Messlauf `sturm.gd` mit `SAMMLER=1 Q=1` (Magier) meldet auf allen drei Stufen vor Minute 15 nie „Gewonnen“.
+- **Treffer am Gebäude besser sehen:** Ein Faustschlag nimmt dem Lager 2 von 3200 Leben, der Balken wirkt lange voll. Er hat keinen Hintergrund und schrumpft zur Mitte, man sieht nicht, wie viel fehlt.
+- **Reparieren als Anteil:** Große Heilung (60) und „Alle anpacken“ (100) bringen einem Lager nur noch 2 bis 3 % statt 20 bis 33 %.
+- **Messlauf-Hinweis:** `Q=1` in `sturm.gd` sagt nur beim Magier etwas aus, beim Schützen ist Q der Ausweichsprung.
 
 ## Erledigt
