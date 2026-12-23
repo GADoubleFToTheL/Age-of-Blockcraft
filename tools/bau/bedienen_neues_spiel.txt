@@ -1,4 +1,4 @@
-# Neues Spiel (Normal, Mittel, Schütze), Fenster ansehen, speichern und beenden, dann weiterspielen
+# Neues Spiel (Normal, Schwer, Schütze), Fenster ansehen, speichern und beenden, dann weiterspielen
 start
 bild 1_start
 klick 789 268
