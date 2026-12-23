@@ -16,22 +16,21 @@ Bisher ging ein Trick: gleich zum Gegner laufen, seine zwei Sammler besiegen
 und in Ruhe sein Lager zerschlagen. Jetzt hat auch das Rote Volk jemanden,
 der nach einer Niederlage wieder aufsteht, so wie du:
 - Der ANFÜHRER trägt eine goldene Krone, bewacht sein Dorf und wirft Speere,
-  5 Blöcke weit. Aufs Dach steigen hilft dir also nicht.
+  5 Blöcke weit. Aufs Dach steigen hilft dir also nicht. Einmauern auch
+  nicht: Steht er direkt davor, trifft er durch die Wand.
 - Besiegst du ihn, steht er nach 30 Sekunden wieder an seinem Lager, solange
   noch eines steht. Drei Trommelschläge kündigen ihn an. Bis dahin steht oben
-  links "Anführer besiegt".
+  links "Anführer besiegt". Fällt sein letztes Lager, ist auch er weg.
 - Allein kommst du gegen sein Dorf nicht weit. Komm mit Soldaten wieder:
-  Acht Keulenkämpfer schafften beim Messen das Lager samt Anführer, sechs
-  waren zu wenig. Hat er schon eigene Soldaten, brauchst du mehr.
+  Beim Messen reichten acht Keulenkämpfer, sechs Speerträger oder vier
+  Schwertkämpfer. Sechs Keulenkämpfer waren zu wenig. Hat er schon eigene
+  Soldaten daheim, brauchst du mehr.
 - Bei Angriffen auf dein Dorf ist er nie dabei.
 - Hat das Rote Volk keinen Sammler mehr, holt er selbst Holz und baut ein
   neues Lager. Das bringt wieder zwei Sammler.
 - Alte Spielstände laden wie bisher. Dort steht er gleich mit im Dorf.
-Dabei haben sich zwei Regeln für alle Soldaten geändert:
 - Deine Soldaten wehren sich jetzt, wenn sie gerade auf ein Gebäude schlagen
   und ein Kämpfer in die Nähe kommt. Danach machen sie am Gebäude weiter.
-- Bogenschützen und Gewehre schießen nicht mehr durch Häuser hindurch, deine
-  nicht und die des Gegners auch nicht.
 
 SCHWIERIGKEITSGRAD
 ------------------
@@ -39,7 +38,7 @@ Beim neuen Spiel kommt nach dem Spielmodus eine Seite, auf der du wählst,
 wie stark das Rote Volk ist (außer bei "Endlose Welt, friedlich", dort gibt es
 keinen Gegner):
 - LEICHT: Es greift später und seltener an, mit wenigen Leuten.
-- MITTEL: genau so stark wie bisher.
+- MITTEL: die normale Stärke.
 - SCHWER: Es greift früher an, mit rund eineinhalbmal so vielen Leuten, nach
   einer Stunde mit doppelt so vielen. Dafür ist etwas länger Ruhe dazwischen.
 

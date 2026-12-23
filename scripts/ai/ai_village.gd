@@ -259,6 +259,7 @@ func _process(delta: float) -> void:
 func think() -> void:
 	if village.main_building == null:
 		_turn_back()  # kein Lager mehr: besiegt
+		_dismiss_leader()
 		return
 	var gifts: Dictionary = help_due(_help, _time - _think_seconds, _time)
 	for item_id: String in gifts:
@@ -465,6 +466,14 @@ func _command_soldiers(more_coming: bool) -> void:
 func give_up() -> void:
 	set_process(false)
 	_turn_back()
+	_dismiss_leader()
+
+
+## Ohne Lager und nach dem Sieg hielte den Anführer nichts mehr im Dorf: Er ist weg, statt der Figur bis nach Hause nachzulaufen.
+func _dismiss_leader() -> void:
+	if village.leader != null:
+		village.leader.queue_free()
+		village.leader = null
 
 
 ## Die Angreifer gehen zurück ins Dorf; damit endet auch die Warnung vor ihnen. Wer nur noch in der Ferne steht, geht mit:

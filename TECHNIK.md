@@ -15,6 +15,9 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   gefahrlos laufen kann, während Ziele sterben.
 - **Anführer:** `village.leader` ist beim Spieler die Figur, beim Gegner eine Einheit (`"leader": true` in `data/units.json`). Er steht nicht in
   `village.units` und braucht keinen Platz im Dorf. Wer alle Einheiten samt Anführer braucht, nimmt `village.people()` oder `all_units()`.
+  Beim Gegner entscheidet `AiVillage` über ihn: wann er wiederkommt, wen er angreift, wann er ganz verschwindet (kein Lager mehr oder Sieg).
+- **Werfer:** Ist die Waffe in der Hand dasselbe Modell wie das Geschoss, wirft die Einheit (`_throws` in `villager.gd`). Ihr verdecken auch
+  Gebäude das Ziel, dafür trifft sie aus der Nähe durch jede Wand (`STAB_RANGE`). Für Bogen und Gewehr zählen nur Blöcke als Hindernis.
 
 ## Werkzeuge
 Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/aob`).
@@ -54,6 +57,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Einheiten lesen `unit_speed`, die Figur `move_speed`. Grundwerte nie überschreiben, Wirkungen auf Zeit laufen über `buffs.gd`.
 - Bremst man Gegner auf unter ein Viertel, geben sie nach 3 Sekunden ihr Ziel auf.
 - `height` in `data/units.json` ist nur fürs Auge, Platz braucht jede Einheit gleich viel. Beim Anführer zählt die Krone zur Modellhöhe.
+- Frisches Gelände trägt erst, wenn seine Kollision geladen ist. Figur und Einheiten warten so lange (`has_collision` in `WorldAccess`), sonst
+  fallen sie endlos durch die Welt.
 - Den Signalen `died` und `destroyed` keine Parameter hinzufügen: Viele Stellen binden eigene Werte daran.
 
 **Harmlose Meldungen:** Vulkan und ALSA beim Start, `Condition "status < 0"` (kein Tongerät), `resources still in use at exit`.
@@ -65,7 +70,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 
 | Datei | Beantwortet | `EXTRA` |
 |---|---|---|
-| `sturm.gd` | Wie schnell gewinnt, wer gleich zum Gegner läuft und sein Lager schlägt? Mit `SAMMLER=1` besiegt er erst dessen Sammler, mit `Q=1` benutzt er seine Fähigkeit. Tricks gegen den Anführer: `KREIS`, `TANZ`, `HOCH`, `FERN`, `SCHWERT`. Mit `TRUPP=8`: Wie lange brauchen acht Schwertkämpfer? | `--rendering-method dummy --fixed-fps 60 --disable-render-loop` |
+| `sturm.gd` | Wie schnell gewinnt, wer gleich zum Gegner läuft und sein Lager schlägt? Mit `SAMMLER=1` besiegt er erst dessen Sammler, mit `Q=1` benutzt er seine Fähigkeit. Tricks gegen den Anführer: `KREIS`, `TANZ`, `HOCH` (auch eingemauert), `FERN`, `SCHWERT`. Mit `TRUPP=8`: Wie lange brauchen acht Schwertkämpfer? | `--rendering-method dummy --fixed-fps 60 --disable-render-loop` |
 | `dorf.gd` | Was hat das Gegner-Dorf wann, wie groß sind seine Angriffe? | wie oben |
 | `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? | wie oben |
 | `chaos.gd` | Verträgt das Spiel wildes Durcheinander ohne Fehler? | `--headless --fixed-fps 60 --disable-render-loop` |

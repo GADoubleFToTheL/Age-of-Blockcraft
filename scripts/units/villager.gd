@@ -36,6 +36,7 @@ const REPLAN_GOAL_MOVED: float = 1.5  ## ab so viel Zielbewegung lohnt ein neuer
 const WAYPOINT_RADIUS: float = 0.25  ## so nah an der Zellenmitte gilt ein Wegpunkt als erreicht
 const SCAN_SECONDS: float = 0.5  ## so oft hält ein Soldat nach Feinden Ausschau
 const THROW_SECONDS: float = 0.2  ## so lange holt er zum Wurf aus, und so lange schwingt der Arm danach nach
+const STAB_RANGE: float = 3.3  ## so nah trifft ein Werfer auch ohne freie Bahn, wie Nahkämpfer: sonst schützten ein paar Blöcke Erde ganz
 const CROWD_RADIUS: float = 6.0  ## so weit um sich weicht ein Angreifer stehenden Einheiten aus
 const SAME_SPOT: float = 0.45  ## näher beieinander stehen zwei Einheiten "auf demselben Fleck"
 const ROOM_SECONDS: float = 0.5  ## so oft prüft ein Stehender, ob er Platz machen muss
@@ -136,13 +137,13 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	_attack_cooldown = float(unit_data.get("attack_cooldown", 1.0))
 	_sight = float(unit_data.get("sight", 12.0))
 	_ranged = unit_data.get("ranged", {})
+	_throws = unit_data.has("weapon") and unit_data["weapon"] == _ranged.get("model")
 	if get_jobs().is_empty():
 		_state = State.IDLE  # Soldat: keine Arbeit suchen
 	var tint: Color = Color.WHITE if village == null else village.tint
 	_figure = Figure.create(String(unit_data.get("model", "")), height, tint)
 	if _figure != null:
 		_figure.hold(String(unit_data.get("weapon", "")), Color.TRANSPARENT, not _ranged.is_empty())
-		_throws = unit_data.has("weapon") and unit_data["weapon"] == _ranged.get("model")
 		($Body as MeshInstance3D).visible = false
 		add_child(_figure)
 		return
@@ -340,13 +341,14 @@ func _look_out() -> void:
 		_siege = siege
 
 
-## Freie Schussbahn zum Ziel? Nach Gebäuden dazwischen sucht er nur, wenn er gleich schießt, und ist eines im Weg, beim nächsten Ausschauen
-## wieder (in jedem Bild wäre das zu viel Arbeit). Es zählen nur solche, die höher sind als das Ziel: Wer auf dem Dach steht, ist zu treffen.
+## Freie Schussbahn zum Ziel? Wer verdeckt steht, sieht erst beim nächsten Ausschauen wieder nach (in jedem Bild wäre das zu viel Arbeit).
+## Gebäude halten nur Werfer auf: Müssten auch Bogen- und Gewehrschützen um die eigenen Häuser herum, verlören sie ihr Dorf (gemessen).
+## Es zählen nur Gebäude, die höher sind als das Ziel: Wer auf dem Dach steht, ist zu treffen.
 func _has_clear_shot(eye: Vector3) -> bool:
-	if not Combat.has_sight(_world, eye, _goal):
+	if _sight_blocked and _scan_left < SCAN_SECONDS or not Combat.has_sight(_world, eye, _goal):
 		return false
-	if _scan_left < SCAN_SECONDS if _sight_blocked else _attack_left > 0.0:
-		return not _sight_blocked
+	if not _throws or (not _sight_blocked and _attack_left > 0.0):
+		return true
 	return not village.all_buildings().any(func(building: Building) -> bool:
 		var box: AABB = building.get_aabb()
 		return building != _foe and box.end.y > _goal.y and box.intersects_segment(eye, _goal) != null)
@@ -527,8 +529,11 @@ func _physics_process(delta: float) -> void:
 				var box: AABB = Combat.box_of(_foe)
 				_goal = box.get_center()
 				var eye: Vector3 = global_position + Vector3(0.0, BODY_HEIGHT - 0.2, 0.0)
-				var in_range: bool = Combat.distance_to_box(global_position + Vector3(0.0, BODY_HEIGHT / 2.0, 0.0), box) <= _attack_range
-				var blocked: bool = in_range and not _ranged.is_empty() and not _has_clear_shot(eye)
+				var gap: float = Combat.distance_to_box(global_position + Vector3(0.0, BODY_HEIGHT / 2.0, 0.0), box)
+				var in_range: bool = gap <= _attack_range
+				# Gerät er beim Umgehen aus der Reichweite, bleibt die Bahn verdeckt: sonst kehrte er vor langen Mauern sofort wieder um.
+				var blocked: bool = (in_range or _sight_blocked) and not _ranged.is_empty() \
+					and not (_throws and gap <= STAB_RANGE) and not _has_clear_shot(eye)
 				if blocked != _sight_blocked:
 					_sight_blocked = blocked
 					_path_planned = false  # das Ziel des Wegs ändert sich: bis auf Schussweite oder ganz heran

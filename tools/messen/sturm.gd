@@ -4,7 +4,7 @@ class Driver extends "res://_schau/helfer.gd":
 	## DAUER (Ende der Messung in Spielsekunden seit Beginn der Partie, Vorgabe 900),
 	## SAMMLER=1 (denkt nach: wehrt sich zuerst gegen Kämpfer in der Nähe, jagt dann die Sammler, erst danach schlägt er aufs Lager;
 	## dazu eines davon: KREIS=1, beachtet Kämpfer nicht und läuft beim Schlagen immer weiter ums Lager herum, der schnellste Weg;
-	## TANZ=1, läuft beim Schlagen hin und her; HOCH=dach oder eine Zahl, stellt sich aufs Lager oder daneben auf so viele Blöcke Erde;
+	## TANZ=1, läuft beim Schlagen hin und her; HOCH=dach, zelle oder eine Zahl: steht auf dem Lager, eingemauert daneben oder daneben auf so vielen Blöcken Erde;
 	## FERN=1, hält sich Kämpfer rückwärts laufend vom Leib und schießt dabei: Schütze mit dem Bogen, Magier mit Q),
 	## Q=1 (benutzt die Fähigkeit auf Q, sooft es geht; sagt nur beim Magier etwas über den Schaden, beim Schützen ist Q der
 	## Ausweichsprung), SCHWERT (Gegenstand aus items.json, den er von Anfang an in der Hand hat, z. B. wood_sword),
@@ -102,7 +102,8 @@ class Driver extends "res://_schau/helfer.gd":
 				if not u.can_fight(): sammler.append(u)
 				elif u.global_position.distance_to(ort) < (24.0 if fern else 14.0): kaempfer.append(u)
 			if sammler.size() != zahl: zahl = sammler.size(); print("*   Minute %.1f: Gegner hat noch %d Sammler" % [t / 60.0, zahl])
-			var z: Node3D = Combat.nearest(kaempfer if not kaempfer.is_empty() and not kreis else sammler, ort, INF)
+			var drin: bool = hoch == "zelle" and ort.distance_to(oben) < 1.0  # eingemauert: nur noch aufs Lager schlagen
+			var z: Node3D = null if drin else Combat.nearest(kaempfer if not kaempfer.is_empty() and not kreis else sammler, ort, INF)
 			var kasten: AABB = ziel.get_aim_aabb() if z == null else Combat.box_of(z)
 			var d: Vector3 = kasten.get_center() - p._head.global_position; var weit: float = Vector2(d.x, d.z).length()
 			var nah: bool = Combat.distance_to_box(p._head.global_position, kasten) < 2.6
@@ -115,7 +116,12 @@ class Driver extends "res://_schau/helfer.gd":
 			var dort: bool = hoch != "" and sammler.is_empty() and p._ground_loaded and Combat.distance_to_box(ort, ziel.get_aim_aabb()) < 3.5
 			if dort and oben == Vector3.INF:
 				oben = Vector3(ziel.get_aim_aabb().get_center().x, ziel.get_aim_aabb().end.y + 0.1, ziel.get_aim_aabb().get_center().z)
-				if hoch != "dach":
+				if hoch == "zelle":  # sieben Blöcke Erde: drei Seiten, zwei hoch, und ein Dach; die vierte Seite ist das Lager selbst
+					var c := Vector3i(floori(ziel.get_aabb().end.x), ziel.origin.y, floori(ziel.get_aabb().get_center().z))
+					for r: Vector3i in [Vector3i(1, 0, 0), Vector3i(1, 1, 0), Vector3i(0, 0, 1), Vector3i(0, 1, 1), Vector3i(0, 0, -1), Vector3i(0, 1, -1), Vector3i(0, 2, 0), Vector3i(0, -1, 0)]:
+						if not w._world_access.is_solid(c + r): w._world_access.set_block(c + r, "dirt")
+					oben = Vector3(c) + Vector3(0.5, 0.05, 0.5)
+				elif hoch != "dach":
 					var c := Vector3i(floori(ziel.get_aabb().end.x) + 1, 0, floori(ziel.get_aabb().get_center().z)); c.y = w._world_access.ground_y(c.x, c.z, ziel.origin.y + 6, 20)
 					for i in int(hoch): w._world_access.set_block(c + Vector3i(0, i, 0), "dirt")
 					oben = Vector3(c) + Vector3(0.5, int(hoch) + 0.1, 0.5)

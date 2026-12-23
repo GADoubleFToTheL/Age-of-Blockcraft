@@ -338,9 +338,12 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   (Magier: Minute 9,6 bis 9,8 auf allen drei Stufen).
 - Der Spieler hat eine Figur, die nach einer Niederlage wieder am Lager steht. Jetzt hat das Rote Volk auch so jemanden: den Anführer mit
   der goldenen Krone. 30 Sekunden nach einer Niederlage (`return_seconds` bei `leader` in `data/ai.json`) steht er wieder da, angekündigt
-  von drei Trommelschlägen, solange noch ein Lager steht. Er braucht wie die Figur keinen Platz im Dorf.
+  von drei Trommelschlägen, solange noch ein Lager steht. Fällt das letzte Lager oder ist die Partie gewonnen, verschwindet er; sonst liefe
+  er der Figur bis nach Hause nach. Er braucht wie die Figur keinen Platz im Dorf.
 - Er wirft Speere, 5 Blöcke weit: Mit bloßer Faust wäre jeder vor ihm sicher, der auf das Dach oder auf drei Blöcke Erde steigt.
   150 Leben, 6 Schaden alle 1,2 Sekunden, auf jeder Stufe gleich (`leader` in `data/units.json`).
+- Gebäude und Blöcke halten den Speer auf, aber nur aus der Ferne. Aus gut drei Blöcken Nähe trifft er wie jeder Nahkämpfer auch durch eine
+  Wand: Sonst wäre man mit acht Blöcken Erde neben seinem Lager unangreifbar und gewänne in Minute 11 bis 12 (gemessen).
 - Er greift jeden an, der näher als 34 Blöcke an die Dorfmitte kommt (`defend_radius`), und läuft höchstens 48 Blöcke weit hinterher
   (`tree_radius`, auf „Schwer“ 72). Danach geht er auf seinen Posten in der Dorfmitte zurück. An Angriffen nimmt er nicht teil.
 - Lebt kein Sammler mehr, holt er selbst Holz und baut ein neues Lager. Das bringt wieder zwei Sammler (gemessen
@@ -350,11 +353,14 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Erfahrung für einen Sieg über ihn: nur 10 Punkte (`worth`), sonst wäre er alle 30 Sekunden eine Goldgrube.
 - Gemessen (Magier, besiegt zuerst die Sammler, nutzt Q): Das Lager steht in Minute 15 auf jeder gemessenen Stufe noch. Wehrt er sich zuerst
   gegen den Anführer, sind auf „Leicht“ noch 1750 und auf „Schwer“ noch 1964 von 3200 Leben übrig. Läuft er nur ums Lager herum und schlägt
-  zu (der schnellste Weg), sind es 1052 und 1079. Wer so weitermacht, gewinnt irgendwann doch, nur nicht mehr in den ersten Minuten.
-- Mit Soldaten geht es (nur der Anführer daheim): acht Schwertkämpfer brauchen 38 Sekunden, acht Keulenkämpfer gut drei Minuten. Sechs
-  Keulenkämpfer verlieren, denn er kommt alle 30 Sekunden mit vollem Leben wieder.
+  zu (der schnellste Weg), sind es 1052 und 1079. Wer so weitermacht, gewinnt doch noch: auf „Leicht“ in Minute 21, nach 19 Niederlagen.
+- Mit Soldaten geht es (nur der Anführer daheim, die Figur hilft nicht mit): acht Schwertkämpfer brauchen 38 Sekunden, vier 80, sechs
+  Speerträger 106, acht Keulenkämpfer gut drei Minuten. Sechs Keulenkämpfer verlieren, denn er kommt alle 30 Sekunden mit vollem Leben wieder.
 - Dazu geändert, für beide Völker: Soldaten, die auf ein Gebäude schlagen, wehren sich zuerst gegen Kämpfer in ihrer Nähe und machen danach
-  weiter (nur die Angreifer des Gegners nicht, darauf sind seine Angriffe abgestimmt). Schützen schießen nicht mehr durch Gebäude.
+  weiter (nur die Angreifer des Gegners nicht, darauf sind seine Angriffe abgestimmt). Und hinter dem Fenster „Gewonnen!“ kann der Figur
+  nichts mehr passieren.
+- Bogen- und Gewehrschützen schießen weiter an Gebäuden vorbei. Müssten sie wie der Speerwerfer freie Bahn haben, hielten sie das eigene Dorf
+  schlechter: 5 statt 9 bis 10 von 10 nachgestellten Angriffen abgewehrt.
 
 **Wald (`data/world.json`):** Gefällte Bäume wachsen nach: nach einer Pause der Stamm Block für Block, zuletzt die
 Krone. Nahe an Gebäuden und dort, wo von Hand gebaut wird, wächst nichts nach. So geht das Holz keinem Volk aus.

@@ -76,6 +76,7 @@ Was der Besitzer beim Spielen gemerkt hat. Hat immer Vorrang vor der Reihenfolge
   Ziel: Versionsnummer auf dem Startbildschirm, im Esc-Menü und im Spielstand. Das Protokoll beginnt mit Version, Windows und Grafikkarte und wird sofort geschrieben. Nach einem Absturz bietet der nächste Start „Bericht-Ordner öffnen“ an.
   Fertig, wenn: Gebaute Fassung hart abgebrochen und neu gestartet: Hinweis da, Protokoll mit den letzten Meldungen da. Nach normalem Beenden kein Hinweis. Aus der Versionsnummer lässt sich der genaue Stand im Projekt wiederfinden.
   Hinweis: `application/run/flush_stdout_on_print` in `project.godot`.
+  Fallen: Wer das Spiel wenige Sekunden nach dem Start der Welt schließt, während das Gelände noch aufgebaut wird, bringt die Engine beim Beenden zum Abbruch (Code 134, hier zweimal nachgestellt, auf einem PC nicht geprüft). Vor dem Schließen warten, bis `VoxelEngine.get_stats()["tasks"]` leer ist, sonst meldet der nächste Start einen Absturz, der keiner war.
 - [ ] **1.10 Große Dörfer laufen flüssig** (klein)
   Heute: 80 Leute laufen flüssig, bei 200 blieben auf dem Messrechner 11 bis 32 Bilder pro Sekunde. Auch wer nur herumsteht, rechnet in jedem Schritt alles durch. Trifft bisher nur sehr späte Partien.
   Ziel: Wer steht oder abbaut, rechnet nur jeden sechsten Schritt.
@@ -286,6 +287,9 @@ Vorschläge des Agenten, noch nicht freigegeben.
 - **Eigenes Lager direkt vor dem Gegner-Dorf:** Wer sein erstes Lager dort baut, steht nach jeder Niederlage sofort wieder vor dem Gegner. Gerechnet (nicht gemessen) gewinnt der Magier so in Minute 10 bis 14, trotz Anführer. Möglich wäre: Steht das Hauptlager näher als 80 Blöcke am Gegner, geht es nach einer Niederlage am Startpunkt weiter.
 - **Aus der Ferne unantastbar:** Wer aus mehr als 34 Blöcken auf das Gegner-Dorf schießt (Gewehre reichen 60 bis 90 Blöcke, der Pfeilregen 40), den greift dort niemand an.
 - **Auf drei Blöcken Erde sicher:** Nahkämpfer erreichen eine Figur auf einer drei Blöcke hohen Säule nicht. Nur Schützen und der Anführer treffen sie.
+- **Fünf Blöcke tief eingegraben sicher:** Wer sich direkt am Gegner-Lager fünf oder mehr Blöcke tief eingräbt, den erreicht niemand, auch der Anführer nicht. Schlagen kann er von dort nicht mehr, nur die Feuerkugel des Magiers trifft das Lager. Gemessen auf „Leicht“: Nach 20 Minuten hatte es noch 233 von 3200 Leben. Mit ein paar Soldaten geht es viel schneller.
+- **Häuser halten Schüsse auf:** Bogen- und Gewehrschützen schießen durch Gebäude, auf beiden Seiten. Echter wäre es, wenn Häuser Schutz böten. Beim Messen verlor das eigene Dorf dann aber viel öfter (5 statt 9 bis 10 von 10 Angriffen abgewehrt), die Schützen müssten vorher lernen, sich besser aufzustellen.
+- **Seltener Abbruch mitten im Spiel:** Einmal in rund 60 langen Messläufen brach das Spiel mitten in der Partie ab („corrupted double-linked list“, Code 134). Die Ursache ist unbekannt, wahrscheinlich liegt sie in der Engine oder in Voxel Tools. Klären ließe sich das nur mit vielen Dauerläufen. Das Spiel speichert alle fünf Minuten von selbst, mehr geht dabei nicht verloren.
 - **Angreifer wehren sich nicht:** Schlagen die Soldaten des Gegners auf ein Gebäude ein, beachten sie niemanden, der sie dabei angreift. Eigene Soldaten wehren sich seit 1.1b zuerst. Beim Gegner würde das die Angriffe schwerer machen, sie müssten neu abgestimmt werden.
 
 ## Erledigt

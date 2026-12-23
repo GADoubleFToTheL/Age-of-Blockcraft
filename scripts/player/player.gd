@@ -296,17 +296,16 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if not _ground_loaded:
+	if not _ground_loaded or not _is_terrain_ready():
 		_ground_loaded = _is_ground_below()
-		return  # nicht fallen, bevor das Gelände (mit Kollision) geladen ist
+		return  # nicht fallen, bevor das Gelände (mit Kollision) geladen ist, auch nicht beim Loslaufen in frisches Gelände
 	if _uses_building and not Combat.is_alive(_used_building):
 		_set_window(null)  # das Gebäude wurde zerstört: sein Fenster geht zu
 	buffs.tick(delta)
 	abilities.tick(delta)
 	_since_hit += delta
-	_protected_left -= delta
-	if _protected_left <= 0.0:
-		untargetable = false
+	_protected_left = _protection if _window == _hud.end_window else _protected_left - delta  # hinter „Gewonnen!“ kann sie sich nicht wehren
+	untargetable = _protected_left > 0.0
 	if health < max_health:
 		health = regenerated(health, max_health, _since_hit, stat("health_regen_delay", _regen_delay), stat("health_regen", _regen), delta)
 		_hud.set_health(health, max_health)
@@ -531,5 +530,9 @@ func _is_ground_below() -> bool:
 	query.exclude = [get_rid()]
 	if get_world_3d().direct_space_state.intersect_ray(query).is_empty():
 		return false
-	# Der Strahl trifft auch eine Einheit unter der Figur (z. B. im Schacht): dann trägt der Boden vielleicht noch nicht.
+	return _is_terrain_ready()  # der Strahl trifft auch eine Einheit unter der Figur (z. B. im Schacht): dann trägt der Boden vielleicht noch nicht
+
+
+## Trägt das Gelände rund um die Figur schon?
+func _is_terrain_ready() -> bool:
 	return _interaction.world == null or _interaction.world.has_collision(Vector3i(global_position.floor()))

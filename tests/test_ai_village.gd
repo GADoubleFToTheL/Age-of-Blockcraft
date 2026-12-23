@@ -405,6 +405,7 @@ func test_leader_returns_some_time_after_his_defeat() -> void:
 	assert_object(ai.village.leader).is_null()  # erst vier Sekunden vorbei
 	var copy: AiVillage = _brain_with_leader()
 	copy.load_state(ai.save_state())  # die Wartezeit steht im Spielstand
+	assert_int(copy.leader_returns_in()).is_equal(ai.leader_returns_in())
 	for brain: AiVillage in [ai, copy]:
 		brain.think()
 		assert_object(brain.village.leader).is_not_null()
@@ -471,6 +472,10 @@ func test_leader_takes_the_nearest_foe_and_does_not_run_far() -> void:
 	far.global_position = Vector3(200, 0, 0)
 	ai.think()
 	assert_bool(leader.is_attacking()).is_false()
+	leader.global_position = Vector3(38, 0, 0)
+	near.global_position = Vector3(42, 0, 0)
+	ai.think()
+	assert_object(leader.foe()).is_same(near)  # draußen beim Holzholen wehrt er sich auch
 	# Nach dem Kampf geht er auf seinen Posten zurück: Weiter draußen könnte ihn ein Bogenschütze ohne Gegenwehr erschießen.
 	near.global_position = Vector3(200, 0, 0)
 	leader.order_stop()
@@ -481,6 +486,7 @@ func test_leader_takes_the_nearest_foe_and_does_not_run_far() -> void:
 	leader.global_position = Vector3(5, 0, 1)
 	ai.think()
 	assert_bool(leader.is_idle()).is_true()
+	assert_bool(Villager.soldier_near([village], leader.global_position, 5.0)).is_true()  # Sammler fliehen auch vor ihm
 	village.enemies.clear()
 
 
@@ -585,3 +591,18 @@ func test_brain_builds_no_house_when_the_unit_limit_is_reached() -> void:
 	assert_int(ai.village.queued_units()).is_equal(1)  # der Vierte ist in Ausbildung: voll
 	ai.think()
 	assert_array(ai.built).is_empty()
+
+
+## Ohne Lager und nach dem Sieg hielte ihn nichts mehr in seinem Dorf: Dann ist er weg, statt der Figur bis nach Hause nachzulaufen.
+func test_leader_is_gone_without_a_storehouse_and_after_the_end() -> void:
+	for won: bool in [false, true]:
+		var ai: AiVillage = _brain_with_leader()
+		ai.think()
+		var leader: Node3D = ai.village.leader
+		if won:
+			ai.give_up()
+		else:
+			ai.village.remove_building(ai.village.buildings[0])
+			ai.think()
+		assert_object(ai.village.leader).is_null()
+		assert_bool(leader.is_queued_for_deletion()).is_true()

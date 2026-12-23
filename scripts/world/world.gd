@@ -306,7 +306,10 @@ func _on_leader_due(unit_id: String) -> void:
 
 
 ## Der Anführer des Gegners ist besiegt. Wer nicht weiß, dass er wiederkommt, hält das für einen Fehler.
+## Der Bau-Hinweis und „Du wurdest besiegt“ bleiben aber stehen (oben links steht es auch).
 func _on_leader_fallen() -> void:
+	if _player.is_building() or _player.untargetable:
+		return
 	var seconds: int = _ai.leader_returns_in()
 	_player.show_message("Anführer des Gegners besiegt!"
 		+ ("" if seconds == 0 else " In %d Sekunden ist er wieder da, solange ein Lager von ihm steht." % seconds), 6.0)
