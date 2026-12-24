@@ -59,8 +59,8 @@ static func _scale(node: Variant, keys: Array, factor: float) -> void:
 static func difficulty_text(mode_id: String, difficulty_id: String) -> String:
 	var ai: Dictionary = GameData.load_game(GameData.AI_PATH, mode_id, difficulty_id)
 	var bronze: Array = ai["plan"].filter(func(step: Dictionary) -> bool: return int(step.get("advance", 0)) == 2)
-	return String(GameData.load_json(GameData.DIFFICULTIES_PATH).get(difficulty_id, {}).get("description", "")).format({
-		"attack": floori(float(ai["attack"]["first_after"]) / 60.0), "bronze": floori(float(bronze[0].get("after", 0.0)) / 60.0)})
+	return Controls.fill(String(GameData.load_json(GameData.DIFFICULTIES_PATH).get(difficulty_id, {}).get("description", "")).format({
+		"attack": floori(float(ai["attack"]["first_after"]) / 60.0), "bronze": floori(float(bronze[0].get("after", 0.0)) / 60.0)}))
 
 
 ## Spielende nach dem Ziel des Modus ("goal"): "won", "lost" oder "" (läuft noch).

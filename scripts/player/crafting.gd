@@ -74,7 +74,7 @@ static func problem(recipe: Dictionary, station: String, research: Research, bui
 	if not at.is_empty() and at != station:
 		return "Geht nur hier: " + String(buildings.get(at, {}).get("name", at))
 	if station.is_empty() and not fits(recipe, SMALL):
-		return "Braucht das große Raster: %s (bauen: Tab, dann Leiste unten)" % bench_name(buildings)
+		return Controls.fill("Braucht das große Raster: %s (bauen: {map_view}, dann Leiste unten)" % bench_name(buildings))
 	if research != null:
 		return research.building_problem({"requires_tech": recipe.get("requires_tech", "")})
 	return ""

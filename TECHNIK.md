@@ -15,8 +15,15 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   `reset`): Es prüft, speichert und meldet `changed` an Figur, Welt und Fenster. Ein neuer Wert braucht seine Vorgabe, die erlaubten Werte in
   `Options.CHOICES` und eine Zeile in `settings_window.gd`. Je Zeile steht ein Wert in der Datei; was eine Fassung nicht kennt, lässt sie stehen.
 - **Tasten:** Eine neue Eingabe braucht ihren Eintrag in `project.godot` und eine Zeile in `data/controls.json`, dann steht sie auf der Seite
-  „Steuerung“ (`tests/test_controls.gd` vergleicht beides). `Controls` nennt die Taste, auf der sie liegt: gemerkt wird die Lage auf der Tastatur,
-  gezeigt, was dort auf der Taste steht. Auf einer deutschen Tastatur ist die Lage „Z“ also mit „Y“ beschriftet.
+  „Steuerung“ und lässt sich umlegen (`tests/test_controls.gd` vergleicht beides). `"scope"` sagt, wo sie gilt: Doppelt ist eine Taste nur, wenn beide
+  zugleich gelten. `"hold": true` = man hält sie gedrückt (kein Mausrad), `"fixed": true` = nicht umlegbar, `"text"` steht statt einer Taste da
+  (z. B. „Strg + Zahl“).
+- **Texte nennen nie eine Taste**, sondern die Eingabe: `{interact}`, `{map_view}`. `Controls.fill` setzt ein, was gerade gilt, auch in Texten aus
+  `data/`. `Hud.show_hint` macht das selbst. Ein Fenster füllt seine Hilfezeile in `open`, nicht in `setup`: Umgelegt wird mitten im Spiel. Was dabei
+  auf dem Bildschirm steht, hört auf `Options.changed`.
+- Gemerkt wird die Lage auf der Tastatur, benannt wie auf einer US-Tastatur (`[keys]` in `user://options.cfg`, unter 32 eine Maustaste), gezeigt, was
+  dort auf der Taste steht: Die Lage „Z“ heißt auf einer deutschen Tastatur „Y“. Nach jedem Umlegen lässt `Controls.apply` alle Eingaben los, sonst
+  bliebe eine gedrückt, deren Taste gerade eine andere Bedeutung bekam, und die Figur liefe von selbst.
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
 - **Boden laden:** drei Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes Dorf nur Kollision
   (`_add_anchor` in `world.gd`), das „Auge“ der Karte (`Player/MapEye`, gesteuert von `map_view.gd`) nur Bilder. Es öffnet erst, wenn der Boden

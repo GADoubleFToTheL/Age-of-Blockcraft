@@ -1,7 +1,10 @@
 class_name Controls
 extends RefCounted
-## Tasten: welche Eingaben es gibt (data/controls.json) und wie die Taste heißt, auf der jede gerade liegt (InputMap).
+## Tasten: welche Eingaben es gibt (data/controls.json), auf welcher Taste jede liegt (InputMap), wie die heißt und was beim Umlegen gilt.
 ## Eine Taste ist hier eine Zahl: ihre Lage auf der Tastatur (KEY_…, benannt nach der US-Tastatur) oder, unter 32, eine Maustaste.
+## Texte für den Spieler nennen nie eine Taste, sondern die Eingabe: fill("{interact}: öffnen").
+
+const WHEEL: Array[int] = [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]
 
 static var _data: Dictionary
 
@@ -12,10 +15,18 @@ static func actions() -> Dictionary:
 	return _read("actions")
 
 
+static func is_fixed(action: String) -> bool:
+	return actions()[action].has("fixed") or actions()[action].has("text")
+
+
 ## Die Taste, auf der eine Eingabe gerade liegt; 0 = keine.
 static func code_of(action: String) -> int:
-	var events: Array[InputEvent] = InputMap.action_get_events(action) if InputMap.has_action(action) else ([] as Array[InputEvent])
-	return 0 if events.is_empty() else code_in(events[0])
+	return code_in(InputMap.action_get_events(action)[0]) if InputMap.has_action(action) else 0
+
+
+## Die Taste, auf der sie ohne Zutun des Spielers liegt.
+static func default_of(action: String) -> int:
+	return code_in(ProjectSettings.get_setting("input/" + action)["events"][0])
 
 
 ## Die Taste in einem Ereignis; 0 = etwas anderes, z. B. eine Mausbewegung.
@@ -25,21 +36,105 @@ static func code_in(event: InputEvent) -> int:
 	return (event as InputEventKey).physical_keycode if event is InputEventKey else 0
 
 
-## Was für eine Eingabe dasteht: die Taste, auf der sie liegt, oder ihr fester "text".
-static func text_of(action: String) -> String:
-	return actions()[action].get("text", name_of(code_of(action)))
+## Was für eine Eingabe dasteht: die Taste, auf der sie liegt, oder ihr fester "text". form: siehe name_of.
+static func text_of(action: String, form: String = "name") -> String:
+	return actions()[action].get("text", name_of(code_of(action), form))
 
 
-## Was auf der Taste steht, auf Deutsch. "^" und "´" einer deutschen Tastatur meldet Godot als die US-Tasten an dieser Stelle.
-static func name_of(code: int) -> String:
-	var names: Dictionary = _read("keys")
-	if code < KEY_SPACE:
-		return names.get("Mouse %d" % code, "?")
+## Was auf der Taste steht, auf Deutsch. form: "name", "short" (höchstens vier Zeichen, für kleine Kästchen) oder "on" (nach „liegt auf“).
+## "^" und "´" einer deutschen Tastatur meldet Godot als die US-Tasten an dieser Stelle.
+static func name_of(code: int, form: String = "name") -> String:
+	var label: int = code
 	# Nur Schriftzeichen liegen je nach Tastatur woanders. Ohne Bildschirm (Tests) kennt Godot keine und meldet jedes Mal einen Fehler.
-	var is_sign: bool = code < KEY_SPECIAL
-	var label: int = DisplayServer.keyboard_get_label_from_physical(code) if is_sign and DisplayServer.get_name() != "headless" else code
-	var english: String = OS.get_keycode_string(label)
-	return names.get(english, String.chr(label) if is_sign else english)
+	if code >= KEY_SPACE and code < KEY_SPECIAL and DisplayServer.get_name() != "headless":
+		label = DisplayServer.keyboard_get_label_from_physical(code)
+	var english: String = "Mouse %d" % code if code < KEY_SPACE else OS.get_keycode_string(label)
+	var entry: Dictionary = _read("keys").get(english, {})
+	return entry.get(form, entry.get("name", english if label >= KEY_SPECIAL else String.chr(label)))
+
+
+## Setzt Tasten in einen Text ein: {interact} wird zu dem, was auf der Taste für „Benutzen“ steht. Andere Platzhalter bleiben stehen.
+static func fill(text: String) -> String:
+	if not text.contains("{"):
+		return text
+	for action: String in actions():
+		var gap: String = "{%s}" % action
+		if text.contains(gap):
+			text = text.replace(gap, text_of(action))
+	for names: String in _read("together"):  # „Mausrad hoch/Mausrad runter“ heißt einfach „Mausrad“
+		text = text.replace(names, _read("together")[names])
+	return text
+
+
+## Liegt auf derselben Taste noch etwas, das zugleich gilt? Das gibt es nur, wenn eine neue Fassung eine Eingabe dorthin legt.
+static func is_double(action: String) -> bool:
+	return not _rivals(action, code_of(action)).is_empty()
+
+
+## Legt eine Eingabe auf eine andere Taste. Was dort schon liegt, bekommt dafür die alte: So bleibt nichts ohne Taste.
+## Ergebnis: ein Satz für den Spieler. Geht es nicht, bleibt alles, wie es war, und der Satz sagt, warum.
+static func rebind(action: String, code: int) -> String:
+	var problem: String = _refusal(action, code)
+	if not problem.is_empty():
+		return problem
+	var old: int = code_of(action)
+	var codes: Dictionary = {action: code}
+	var moved: PackedStringArray = []
+	for other: String in [] if code == old else _rivals(action, code):
+		var other_name: String = actions()[other]["name"]
+		if not _refusal(other, old).is_empty() or _rivals(other, old) != [action]:
+			return "Auf %s liegt schon %s. Lege zuerst %s um." % [name_of(code, "on"), other_name, other_name]
+		codes[other] = old
+		moved.append(other_name)
+	Options.set_keys(codes)
+	return "%s liegt jetzt auf %s%s." % [actions()[action]["name"], name_of(code, "on"),
+		"" if moved.is_empty() else ", %s dafür auf %s" % [" und ".join(moved), name_of(old, "on")]]
+
+
+## Legt die Tasten des Spielers über die Vorgaben. stored: Eingabe -> Taste als Text, wie in options.cfg. Was nicht passt, zählt nicht.
+static func apply(stored: Dictionary) -> void:
+	InputMap.load_from_project_settings()
+	for action: String in stored:
+		var text: String = str(stored[action])
+		if not text.is_valid_int() or not actions().has(action) or is_fixed(action) or not _refusal(action, text.to_int()).is_empty():
+			continue
+		var code: int = text.to_int()
+		var event: InputEvent = InputEventMouseButton.new() if code < KEY_SPACE else InputEventKey.new()
+		event.set("button_index" if code < KEY_SPACE else "physical_keycode", code)
+		InputMap.action_erase_events(action)
+		InputMap.action_add_event(action, event)
+	for action: String in InputMap.get_actions():
+		Input.action_release(action)  # das Loslassen der alten Taste käme nicht mehr an: Die Figur liefe von selbst weiter
+
+
+## Warum diese Eingabe nicht auf dieser Taste liegen kann; "" = es geht, notfalls im Tausch.
+static func _refusal(action: String, code: int) -> String:
+	if code == KEY_META:
+		return "Diese Taste gehört Windows. Nimm eine andere."
+	if not _is_key(code):
+		return "Diese Taste kennt das Spiel nicht. Nimm eine andere."
+	if code in WHEEL and actions()[action].has("hold"):
+		return "Das Mausrad geht hier nicht: Diese Taste muss man halten können."
+	for other: String in _rivals(action, code):
+		if is_fixed(other):
+			return "%s liegt fest auf %s. Nimm eine andere Taste." % [actions()[other]["name"], name_of(code, "on")]
+	return ""
+
+
+## Schriftzeichen, F-Tasten und alles, was in der Datei einen deutschen Namen hat. Lautstärke- und Medientasten gehören nicht dazu.
+static func _is_key(code: int) -> bool:
+	if code < KEY_SPACE:
+		return _read("keys").has("Mouse %d" % code)
+	var english: String = OS.get_keycode_string(code)
+	return code < KEY_UNKNOWN and OS.find_keycode_from_string(english) == code \
+		and (code < KEY_SPECIAL or (code >= KEY_F1 and code <= KEY_F35) or _read("keys").has(english))
+
+
+## Andere Eingaben auf dieser Taste, die zugleich gelten. Q dreht die Karte und löst eine Fähigkeit aus, das stört sich nicht.
+static func _rivals(action: String, code: int) -> Array:
+	var scope: String = actions()[action]["scope"]
+	return actions().keys().filter(func(other: String) -> bool:
+		return other != action and code_of(other) == code and (actions()[other]["scope"] == scope or "everywhere" in [scope, actions()[other]["scope"]]))
 
 
 static func _read(part: String) -> Dictionary:

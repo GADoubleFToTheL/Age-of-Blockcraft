@@ -16,6 +16,7 @@ var _shown_id: String = ""
 var _buttons: Dictionary = {}  ## Einheiten-id -> Knopf
 var _reasons: Dictionary = {}  ## Einheiten-id -> Label mit dem Grund einer Sperre
 var _refresh_queued: bool = false
+var _help: Label
 
 
 func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dictionary) -> void:
@@ -45,9 +46,8 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	_queue = Label.new()
 	box.add_child(_queue)
 	box.add_child(HSeparator.new())
-	var help := Label.new()
-	help.text = "E oder Esc: schließen"
-	box.add_child(help)
+	_help = Label.new()
+	box.add_child(_help)
 	village.changed.connect(_queue_refresh)
 	inventory.changed.connect(_queue_refresh)
 	if village.research != null:
@@ -106,6 +106,7 @@ func show_building(building: Building) -> void:
 
 func open() -> void:
 	visible = true
+	_help.text = Controls.fill("{interact} oder Esc: schließen")
 	_refresh()
 
 

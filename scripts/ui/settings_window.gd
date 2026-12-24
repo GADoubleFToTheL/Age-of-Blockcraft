@@ -4,6 +4,7 @@ extends Control
 ## sofort. Was gilt, kommt von dort zurück (_refresh), auch nach F11.
 
 const SIZE := Vector2(1100, 610)  ## für alle Seiten gleich, sonst springen die Knöpfe beim Blättern
+const HINT_HEIGHT: float = 49.0  ## Platz für zwei Zeilen Text: „… liegt jetzt auf …, … dafür auf …“
 const LABEL_WIDTH: float = 215.0
 const ROW_HEIGHT: float = 48.0  ## Platz für zwei Zeilen Text
 const CHOICE_WIDTH: float = 510.0  ## Seite „Grafik“: rechts davon stehen die Sätze, alle in einer Spalte
@@ -15,13 +16,14 @@ const KEY_GAP := Vector2i(16, 2)
 var _pages: Dictionary = {
 	"general": ["Allgemein", _build_general, ["display", "mouse", "volume"], "Alles wirkt sofort."],
 	"graphics": ["Grafik", _build_graphics, ["graphics"], "Alles wirkt sofort. Mehr Sichtweite baut sich beim Weiterspielen auf."],
-	"controls": ["Steuerung", _build_controls, [], "So sind die Tasten belegt."],
+	"controls": ["Steuerung", _build_controls, ["keys"], "Taste anklicken, neue drücken, fertig. Was ohne Knopf steht, ist fest."],
 }
 var _shown: String = "general"
 var _tabs: Dictionary = {}  ## Seite -> ihr Knopf
 var _page := VBoxContainer.new()
 var _hint := Label.new()
 var _updates: Array[Callable] = []  ## zeigen je Regler und Knopfreihe der offenen Seite, was gilt (settings aus GameData.load_game)
+var _waiting: String = ""  ## diese Eingabe wartet auf ihre neue Taste (Seite „Steuerung“); "" = keine
 
 
 ## panel: das eigene Fenster des Menüs, es ist so lange ausgeblendet.
@@ -57,11 +59,14 @@ func _ready() -> void:
 	box.add_child(HSeparator.new())
 	var foot := HBoxContainer.new()
 	box.add_child(foot)
-	_add_button(foot, "Vorgabe wiederherstellen", func() -> void: _pages[_shown][2].map(Options.reset), 230.0)
+	_add_button(foot, "Vorgabe wiederherstellen", _reset, 230.0).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_hint.custom_minimum_size.y = HINT_HEIGHT
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	foot.add_child(_hint)
-	_add_button(foot, "Zurück", queue_free, 170.0)
+	_add_button(foot, "Zurück", queue_free, 170.0).size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_show_page(_shown)
 	Options.start(get_tree()).changed.connect(_refresh)
 
@@ -70,6 +75,34 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("release_mouse"):
 		get_viewport().set_input_as_handled()  # sonst schlösse sich das Esc-Menü gleich mit
 		queue_free()
+
+
+## Solange eine Taste wartet, gehört ihr die nächste, auch Esc und F11. Ein Klick daneben bricht ab und wirkt dann wie immer.
+func _input(event: InputEvent) -> void:
+	var code: int = Controls.code_in(event)
+	if _waiting.is_empty() or not (event is InputEventKey or event is InputEventMouseButton) or not event.is_pressed() or event.is_echo():
+		return
+	var click := event as InputEventMouseButton
+	if code == MOUSE_BUTTON_LEFT and not (_page.find_child(_waiting, true, false) as Control).get_global_rect().has_point(click.position):
+		_wait_for("")
+		return
+	get_viewport().set_input_as_handled()
+	if event.is_action_pressed("release_mouse"):
+		_wait_for("")
+	elif click == null or not click.double_click:  # ein Doppelklick auf den Knopf legte sonst die linke Maustaste darauf
+		var action: String = _waiting
+		var answer: String = Controls.rebind(action, code)
+		var worked: bool = Controls.code_of(action) == code
+		if worked:
+			_wait_for("")
+		_hint.text = answer
+		Sounds.ui("click" if worked else "no_ammo")
+
+
+func _reset() -> void:
+	_pages[_shown][2].map(Options.reset)
+	if _shown == "controls":
+		_hint.text = "Alle Tasten sind wieder wie am Anfang."
 
 
 func _show_page(id: String) -> void:
@@ -134,7 +167,7 @@ func _build_controls() -> void:
 	page.add_theme_constant_override("separation", KEY_GAP.x)
 	_page.add_child(page)
 	var figure: VBoxContainer = _add_column(page, KEY_GAP.y)
-	_add_heading(figure, "Figur")
+	_add_heading(figure, "Figur", 28.0)
 	var halves := HBoxContainer.new()
 	halves.add_theme_constant_override("separation", KEY_GAP.x)
 	figure.add_child(halves)
@@ -142,11 +175,12 @@ func _build_controls() -> void:
 		_add_keys(_add_column(halves, KEY_GAP.y), group)
 	var bar: HBoxContainer = _add_key_row(figure, "Schnellleiste")
 	for action: String in _actions_in("hotbar"):
-		_add_key(bar, action).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_add_key(bar, action, true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var others: VBoxContainer = _add_column(page, KEY_GAP.y)
-	for block: Array in [["Karte", "map"], ["Leute befehlen", "units"]]:
-		_add_heading(others, block[0])
-		_add_keys(others, block[1])
+	_add_heading(others, "Karte", 28.0)
+	_add_keys(others, "map")
+	_add_heading(others, "Leute befehlen")
+	_add_keys(others, "units")
 
 
 func _actions_in(group: String) -> Array:
@@ -166,11 +200,31 @@ func _add_key_row(column: VBoxContainer, text: String) -> HBoxContainer:
 	return row
 
 
-func _add_key(row: HBoxContainer, action: String) -> Control:
-	var key: Label = _add_label(row, Controls.text_of(action))
+## Ein Knopf zum Umlegen, was fest ist, nur als Schrift. small: neun in einer Zeile.
+func _add_key(row: HBoxContainer, action: String, small: bool = false) -> Control:
+	if Controls.is_fixed(action):
+		var text: Label = _add_label(row, Controls.text_of(action))
+		text.name = action
+		text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		text.modulate.a = 0.7
+		return text
+	var key: Button = _add_button(row, "", _wait_for.bind(action), 0.0, true)
 	key.name = action
-	key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	key.theme_type_variation = &"KeyButton"
+	_updates.append(func(_settings: Dictionary) -> void:
+		var waits: bool = action == _waiting
+		var double: String = "" if not Controls.is_double(action) else " !" if small else " (doppelt)"
+		key.text = ("…" if small else "Taste drücken …") if waits \
+			else Controls.text_of(action, "short" if small or not double.is_empty() else "name") + double
+		key.set_pressed_no_signal(waits)
+		key.modulate.a = 1.0 if waits or _waiting.is_empty() else 0.55)
 	return key
+
+
+func _wait_for(action: String) -> void:
+	_waiting = action
+	_hint.text = _pages["controls"][3] if action.is_empty() else "Neue Taste oder Maustaste drücken. Esc oder ein Klick daneben: abbrechen."
+	_refresh({})
 
 
 ## Eine Zeile: was, womit man es einstellt, und rechts ein Satz dazu. Ergebnis: der Satz.
@@ -235,9 +289,9 @@ func _add_column(parent: HBoxContainer, separation: int = 14) -> VBoxContainer:
 
 
 ## Überschrift, näher an den Zeilen darunter als an denen darüber.
-func _add_heading(column: VBoxContainer, text: String) -> void:
+func _add_heading(column: VBoxContainer, text: String, height: float = 40.0) -> void:
 	var heading: Label = _add_label(column, text, 20)
-	heading.custom_minimum_size.y = 40.0
+	heading.custom_minimum_size.y = height
 	heading.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 
 

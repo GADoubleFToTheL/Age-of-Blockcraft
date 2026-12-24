@@ -36,8 +36,8 @@ static func start(tree: SceneTree) -> Options:
 		_node.process_mode = Node.PROCESS_MODE_ALWAYS  # F11 und das Speichern auch im Esc-Menü
 		tree.root.add_child.call_deferred(_node)  # beim Start ist die Wurzel noch beschäftigt
 		var settings: Dictionary = GameData.load_game(GameData.SETTINGS_PATH)
-		_apply("display", settings)
-		_apply("graphics", settings)
+		for section: String in ["display", "graphics", "keys"]:
+			_apply(section, settings)
 	return _node
 
 
@@ -76,6 +76,13 @@ static func set_preset(id: String) -> void:
 			_put("graphics", key, null)
 	_put("graphics", "preset", null if id == DEFAULT_PRESET else var_to_str(id))
 	_announce("graphics")
+
+
+## Legt Eingaben auf andere Tasten (Eingabe -> Taste, siehe Controls.rebind).
+static func set_keys(codes: Dictionary) -> void:
+	for action: String in codes:
+		_put("keys", action, null if codes[action] == Controls.default_of(action) else str(codes[action]))
+	_announce("keys")
 
 
 ## Zurück zur Vorgabe.
@@ -178,6 +185,8 @@ static func _apply(section: String, settings: Dictionary) -> void:
 				_show_fullscreen(window)
 		"volume":
 			Sounds.load_volumes(settings["sound"])
+		"keys":
+			Controls.apply(_stored().get("keys", {}))
 		"graphics":
 			var graphics: Dictionary = settings["graphics"]
 			# Nicht mit MSAA: Das zeichnet helle Linien an jede Blockkante.

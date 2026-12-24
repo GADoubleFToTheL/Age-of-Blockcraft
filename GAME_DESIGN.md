@@ -5,6 +5,8 @@ kombiniert mit Volksaufbau, Forschung, Zeitaltern und Kämpfen gegen KI-Gegner.
 
 ## 1. Ansicht und Steuerung
 
+Alle Tasten hier sind Vorgaben. Der Spieler kann sie umlegen (siehe 6f).
+
 - **Figur-Ansicht (Standard):** Du spielst als Anführer in 1st oder 3rd Person (Taste `V` schaltet um).
   Laufen, springen, Blöcke abbauen und platzieren, selbst kämpfen – wie Minecraft.
   Ein Block kommt nie dorthin, wo jemand steht: weder in deine Figur noch in deine Leute oder einen Gegner.
@@ -315,8 +317,12 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   umkehren, Lautstärke gesamt, Geräusche und Musik.
 - **Grafik:** drei Stufen (Niedrig, Mittel, Hoch), dazu einzeln Sichtweite, Schatten, Kantenglättung, Auflösung der Welt und Bilder pro Sekunde.
   Wer einzeln umstellt, spielt mit „Eigenen Werten“. Eine Stufe zu wählen verwirft sie, nur die Bildrate bleibt.
-- **Steuerung:** jede Eingabe mit ihrer Taste auf einen Blick, geordnet nach Figur, Karte und Leute befehlen. Namen und Reihenfolge stehen in
-  `data/controls.json`, die Taste kommt aus der echten Belegung.
+- **Steuerung:** jede Eingabe mit ihrer Taste auf einen Blick, geordnet nach Figur, Karte und Leute befehlen. Umlegen: Taste anklicken, neue
+  drücken, fertig. Alle Texte im Spiel nennen danach die neue Taste. Namen und Reihenfolge stehen in `data/controls.json`.
+  - Liegt auf der neuen Taste schon etwas, tauschen beide: So bleibt nichts ohne Taste. Das zählt nur, was zugleich gilt: Q löst bei der Figur
+    eine Fähigkeit aus und dreht in der Karte das Bild, das stört sich nicht.
+  - Fest sind Esc, F11 und die Maus in Fenstern und Karte, damit sich niemand aussperrt. Tasten-Kombinationen wie Strg+K gibt es nicht, denn dann
+    löste Strg+K auch K aus. Das Mausrad geht nicht für alles, was man gedrückt hält.
 - Vorgaben und Stufen stehen in `data/settings.json`. Gemerkt wird nur, was der Spieler anders haben will (`user://options.cfg`): So kommen bessere
   Vorgaben aus einer neuen Fassung auch bei ihm an.
 - Ist ein anderes Programm vorne (Alt+Tab), wartet das Spiel im Menü.

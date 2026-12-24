@@ -255,7 +255,7 @@ func _on_building_finished(building: Building) -> void:
 	_move_in(building)
 	if village == _village and building.waiting > 0:
 		_tell(village.room_problem() + " für die neuen Leute"
-			+ (" (Tab, dann Leiste unten)" if village.can_grow() and not _player.is_map_view() else ""))
+			+ (" ({map_view}, dann Leiste unten)" if village.can_grow() and not _player.is_map_view() else ""))
 	village.changed.emit()  # eine Hütte schafft Platz
 
 

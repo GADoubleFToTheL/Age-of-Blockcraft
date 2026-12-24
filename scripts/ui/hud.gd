@@ -48,6 +48,7 @@ var _ammo_label: Label  ## Munition der Schusswaffe in der Hand
 var stock_window: StockWindow  ## Dorf-Vorrat am Lager; baut sich selbst auf
 var _abilities: Abilities  ## der Figur; null = ohne Klasse
 var _level_fade: Tween  ## blendet die Meldung über den Aufstieg wieder aus
+var _lines: Dictionary[Label, String] = {}  ## Zeile -> ihr Text mit Platzhaltern für Tasten (_write)
 @onready var _interact_hint: Label = $InteractHint
 
 
@@ -58,6 +59,7 @@ func _ready() -> void:
 	for child: Node in get_children():
 		_apply_look(child, look)
 	child_entered_tree.connect(_apply_look.bind(look))
+	Options.start(get_tree()).changed.connect(_refresh_keys)
 
 
 func _apply_look(child: Node, look: Theme) -> void:
@@ -87,6 +89,17 @@ func setup(inventory: Inventory, items: Dictionary, buildings: Dictionary, encha
 	inventory_window.setup(inventory, items, enchantments)
 
 
+## Schreibt eine Zeile und setzt die Tasten ein (Controls.fill). Legt der Spieler sie um, während sie dasteht, stimmt sie danach wieder.
+func _write(line: Label, text: String) -> void:
+	_lines[line] = text
+	line.text = Controls.fill(text)
+
+
+func _refresh_keys(_settings: Dictionary) -> void:
+	for line: Label in _lines:
+		line.text = Controls.fill(_lines[line])
+
+
 func set_health(health: float, max_health: float) -> void:
 	_health_bar.max_value = max_health
 	_health_bar.value = health
@@ -103,12 +116,13 @@ func set_attack_charge(charge: float) -> void:
 	_attack_bar.value = charge
 
 
-## Hinweis unten einblenden; seconds = INF bleibt stehen, leerer Text blendet aus.
+## Hinweis unten einblenden; seconds = INF bleibt stehen, leerer Text blendet aus. Tasten stehen darin als Platzhalter ({interact}).
 func show_hint(text: String, seconds: float = HINT_SECONDS) -> void:
+	var before: String = _hint.text
+	_write(_hint, text)
 	# In den Bericht: jede Meldung einmal. Manche kommen in jedem Bild neu, der Bau-Hinweis (INF) ändert sich mit jedem Blick.
-	if not text.is_empty() and seconds < INF and (text != _hint.text or not _hint.visible):
-		Program.note(text)
-	_hint.text = text
+	if not text.is_empty() and seconds < INF and (_hint.text != before or not _hint.visible):
+		Program.note(_hint.text)
 	_hint.visible = not text.is_empty()
 	_hint_time_left = seconds if _hint.visible else 0.0
 
@@ -116,7 +130,7 @@ func show_hint(text: String, seconds: float = HINT_SECONDS) -> void:
 ## Kleiner Hinweis unter dem Fadenkreuz, z. B. „E: Schmiede benutzen“; leer blendet ihn aus.
 ## Eigenes Label, damit er Meilenstein-Meldungen im normalen Hinweis nicht überschreibt.
 func show_interact_hint(text: String) -> void:
-	_interact_hint.text = text
+	_write(_interact_hint, text)
 	_interact_hint.visible = not text.is_empty()
 
 
@@ -152,7 +166,8 @@ func set_map_mode(on: bool) -> void:
 	show_interact_hint("")
 	set_mining_progress(0.0)
 	set_attack_charge(1.0)
-	show_hint("Kartenansicht – W A S D: verschieben, Mausrad: zoomen, Q/E: drehen, Tab: zurück" if on else "", 4.0)
+	show_hint("Kartenansicht – {move_forward}/{move_left}/{move_back}/{move_right}: verschieben, {map_zoom_in}/{map_zoom_out}: zoomen, "
+		+ "{map_rotate_left}/{map_rotate_right}: drehen, {map_view}: zurück" if on else "", 4.0)
 
 
 func show_village(village: Village) -> void:
@@ -194,21 +209,23 @@ func show_hero(player: Player) -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size.x = 16.0
 	_hotbar.add_child(gap)
-	for i: int in Hero.KEYS.size():
+	for i: int in Hero.ABILITY_SLOTS:
 		var slot := AbilitySlot.new()
 		slot.setup(player, i + 1)
 		_hotbar.add_child(slot)
 	class_tree.setup(_village, _inventory, _items, hero)
 	_hero_label.visible = true
-	_hero_label.text = hero.status_text()
-	hero.changed.connect(func() -> void: _hero_label.text = hero.status_text())
+	var show_status := func(_settings: Dictionary = {}) -> void: _hero_label.text = hero.status_text()
+	show_status.call()
+	hero.changed.connect(show_status)
+	Options.start(get_tree()).changed.connect(show_status)
 	hero.level_up.connect(_show_level_up)
 
 
 ## Eigene Zeile statt show_hint: ein Meilenstein bringt oft Meldung und Aufstieg im selben Augenblick.
 func _show_level_up(level: int) -> void:
 	Sounds.ui("level_up")
-	_level_label.text = "Stufe %d erreicht! Neuer Klassenpunkt (Taste K)" % level
+	_write(_level_label, "Stufe %d erreicht! Neuer Klassenpunkt (Taste {class_tree})" % level)
 	Program.note(_level_label.text)
 	_level_label.modulate.a = 1.0
 	_level_label.visible = true
@@ -248,7 +265,7 @@ func _rebuild_build_bar() -> void:
 
 ## Eigene Zeile statt tooltip_text: Godots Hinweis-Kästchen verdeckt die Meldungen unten, und Esc schließt erst nur das Kästchen.
 func _show_about(text: String) -> void:
-	(_about.get_node("Text") as Label).text = text
+	(_about.get_node("Text") as Label).text = Controls.fill(text)
 	_about.show()
 
 
