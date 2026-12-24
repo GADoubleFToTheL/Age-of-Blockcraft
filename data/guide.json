@@ -1,0 +1,71 @@
+{
+	"title": "Nächster Schritt",
+	"done": "Geschafft!",
+	"amount": "{item}: {have} von {count}",
+	"missing": "Es fehlen: {cost}",
+	"site": "Im Bau: {percent} %",
+	"ready": "Alles da!",
+	"seconds": {"before": 4, "done": 2, "end": 12},
+	"end": {"name": "Dein Dorf läuft!", "text": "Ab jetzt entscheidest du. {goal}"},
+	"steps": [
+		{
+			"name": "Erstes Holz hacken",
+			"text": "Lauf mit [{move_forward}] [{move_left}] [{move_back}] [{move_right}] zu einem Baum. Schau auf den Stamm und halte [{mine}].",
+			"trigger": {"type": "item", "id": "wood"},
+			"status": "Ausschalten: Esc, Einstellungen"
+		},
+		{
+			"name": "{count} Holz sammeln",
+			"text": "Das reicht fürs Lager und eine Werkbank.",
+			"trigger": {"type": "item", "id": "wood", "count": 24}
+		},
+		{
+			"name": "Lager bauen",
+			"text": "Drück [{build}], schau auf freien Boden und drück [{mine}]. Halte sie dann auf der Baustelle.",
+			"trigger": {"type": "building", "id": "storehouse"}
+		},
+		{
+			"name": "{count} Bretter machen",
+			"text": "Drück [{inventory}]. Klick auf dein Holz, dann auf ein Feld im Raster, dann auf das Ergebnis, bis es {count} sind.",
+			"trigger": {"type": "item", "id": "planks", "count": 12}
+		},
+		{
+			"name": "Werkbank bauen",
+			"text": "Öffne mit [{map_view}] die Karte. Klick unten auf Werkbank, dann auf freien Boden. Deine Leute bauen sie.",
+			"trigger": {"type": "building", "id": "workbench"}
+		},
+		{
+			"name": "Holz-Spitzhacke machen",
+			"text": "Zurück mit [{map_view}], geh zur Werkbank und drück [{interact}]. Ein Klick auf ein Rezept zeigt sein Muster: erst Stock, dann Holz-Spitzhacke.",
+			"trigger": {"type": "item", "id": "wood_pickaxe"}
+		},
+		{
+			"name": "Denkerhütte bauen",
+			"text": "Sie bringt Forschungspunkte. Bau sie auf der Karte. Stein liegt unter der Erde: Nimm mit [{hotbar_next}] die Spitzhacke und grab.",
+			"trigger": {"type": "building", "id": "study"}
+		},
+		{
+			"name": "Steinwerkzeug erforschen",
+			"text": "Drück [{research}] und klick auf Steinwerkzeug. Danach bauen du und deine Leute schneller ab.",
+			"trigger": {"type": "tech", "id": "stone_tools"}
+		},
+		{
+			"name": "Kaserne bauen",
+			"text": "Auch auf der Karte [{map_view}]. Hier bildest du Soldaten aus. Irgendwann greift der Gegner an.",
+			"trigger": {"type": "building", "id": "barracks"},
+			"enemy": true
+		},
+		{
+			"name": "Ersten Soldaten ausbilden",
+			"text": "Geh zur Kaserne, drück [{interact}] und klick beim Keulenkämpfer auf Ausbilden.",
+			"trigger": {"type": "milestone", "id": "first_soldier"},
+			"unit": "clubman",
+			"enemy": true
+		},
+		{
+			"name": "Hütte bauen",
+			"text": "Auch auf der Karte [{map_view}]. Sie schafft Platz für weitere Leute.",
+			"trigger": {"type": "building", "id": "hut"}
+		}
+	]
+}

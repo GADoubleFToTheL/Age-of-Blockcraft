@@ -139,6 +139,8 @@ func _build_general() -> void:
 	_add_heading(right, "Ton")
 	for entry: Array in [["Gesamt", "master"], ["Geräusche", "effects"], ["Musik", "music"]]:
 		_add_row(right, entry[0], _slider("volume", entry[1], "%d %%", 100.0))
+	_add_heading(right, "Hilfe")
+	_add_row(right, "Nächsten Schritt anzeigen", _choice("display", "guide", ["An", "Aus"]))
 
 
 func _build_graphics() -> void:

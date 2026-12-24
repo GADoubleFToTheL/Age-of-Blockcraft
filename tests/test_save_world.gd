@@ -36,7 +36,7 @@ func _place(world: Node, village: Village, id: String, origin: Vector3i, finish:
 
 func _snapshot(world: Node) -> Dictionary:
 	return {"villages": world._villages.map(world._village_state), "player": world._player.save_state(),
-		"ai": world._ai.save_state(), "forest": world._forest.save_state()}
+		"ai": world._ai.save_state(), "forest": world._forest.save_state(), "guide_done": world._guide.done}
 
 
 func test_world_comes_back_as_it_was() -> void:
@@ -64,6 +64,7 @@ func test_world_comes_back_as_it_was() -> void:
 	world._player.inventory.add("wood", 9)
 	world._player.global_position = Vector3(12.5, 23.0, 14.5)
 	world._play_time = 321.0
+	world._guide.done = true
 	get_tree().paused = true  # sonst läuft die Welt weiter, bis der Stand auf der Platte liegt
 	assert_bool(await world.save_game()).is_true()
 	assert_str(SaveGame.read_header(1)["game_version"]).is_equal(Program.version())
@@ -504,6 +505,7 @@ func test_start_items_are_given_once() -> void:
 	var inventory: Inventory = world._player.inventory
 	assert_int(inventory.count("bow")).is_equal(1)
 	assert_int(inventory.count("arrow")).is_equal(32)
+	assert_dict(inventory.get_selected()).is_empty()  # mit dem Bogen in der Hand fiele kein Baum
 	inventory.remove_item("arrow", 30)
 	assert_bool(await world.save_game()).is_true()
 	world.free()
@@ -599,6 +601,7 @@ func test_victory_ends_a_running_raid() -> void:
 	enemy.raid.assign(soldiers)
 	main.take_damage(99999.0)
 	assert_str(world._reported).is_equal("won")
+	assert_bool(world._guide.done).is_true()
 	world._player._interaction.world = null  # hier gibt es kein Gelände, auf das sie warten könnte
 	world._player._ground_loaded = true
 	world._player._physics_process(0.1)
@@ -621,6 +624,7 @@ func test_victory_ends_a_running_raid() -> void:
 	assert_array(fighters.map(func(s: Villager) -> bool: return s.is_attacking() or s.is_idle())).is_equal([false, false])  # beide gehen heim
 	assert_array(enemy.raid).is_empty()
 	assert_bool(loaded._ai.is_processing()).is_false()
+	assert_bool(loaded._guide.done).is_true()
 	assert_object(enemy.leader).is_null()
 	assert_str(loaded._player._hud._hint.text).not_contains("neueren Spielversion")  # er geht, weil gewonnen ist, nicht weil er unbekannt ist
 

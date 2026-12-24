@@ -193,7 +193,7 @@ func test_every_control_changes_its_value() -> void:
 				assert_array(buttons.filter(func(other: Button) -> bool: return other.button_pressed)).is_equal([button])
 				assert_bool(GameData.load_game(GameData.SETTINGS_PATH) == before).is_equal(was_on)
 				controls += 1
-	assert_int(controls).is_equal(5 * 2 + 2 + 4 + 2 + 3 + 4 + 3 + 2 + 3 + 5)
+	assert_int(controls).is_equal(5 * 2 + 2 + 4 + 2 + 2 + 3 + 4 + 3 + 2 + 3 + 5)
 
 
 func test_f11_switches_the_button_too() -> void:

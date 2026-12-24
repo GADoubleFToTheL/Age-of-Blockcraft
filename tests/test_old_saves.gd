@@ -60,4 +60,7 @@ func test_old_saves_still_load() -> void:
 		# Meldet die Welt hier etwas als fehlend, wurde es aus data/ entfernt. Dann stimmt ihr Hinweis nicht mehr (World._missing).
 		assert_str(world._player._hud._hint.text).override_failure_message("%s: %s" % [file, world._player._hud._hint.text]).not_contains("neueren Spielversion")
 		assert_float(world._ai._leader_left).is_equal(float(saved["ai"].get("leader_left", 0.0)))  # Wartezeit des Anführers
+		assert_int(world._guide.open + 1).override_failure_message("%s beginnt die Einführung bei Schritt %d" % [file, world._guide.open + 1]) \
+			.is_equal(4 if file in ["leute_warten.sav", "mit_klasse_44min.sav", "mit_pruefzahl.sav"] else 1)  # dort steht schon ein Lager
+		assert_bool(world._guide.done).is_false()
 		world.free()

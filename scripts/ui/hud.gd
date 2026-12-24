@@ -222,6 +222,14 @@ func show_hero(player: Player) -> void:
 	hero.level_up.connect(_show_level_up)
 
 
+## Kasten „Nächster Schritt“; ist die Einführung schon vorbei, kommt keiner. Nach show_village aufrufen.
+func show_guide(guide: Guide) -> void:
+	if not guide.done:
+		var card := GuideCard.new()
+		add_child(card)
+		card.setup(guide, _village, _inventory)
+
+
 ## Eigene Zeile statt show_hint: ein Meilenstein bringt oft Meldung und Aufstieg im selben Augenblick.
 func _show_level_up(level: int) -> void:
 	Sounds.ui("level_up")
