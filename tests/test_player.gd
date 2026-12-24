@@ -50,13 +50,14 @@ func test_camera_does_not_shake_at_a_wall() -> void:
 		body.add_child(shape)
 		body.position = box[0]
 		add_child(body)
-	player._set_third_person(true)
 	var head: Node3D = player.get_node("Head")
 	var camera: Camera3D = head.get_node("ShoulderArm/SpringArm3D/Camera3D")
 	assert_bool(camera.is_physics_interpolated() and camera.get_parent().is_physics_interpolated()).is_true()  # sie gleitet wie die Figur
 	var behind := func() -> float: return player.global_position.z + camera.global_position.z - head.global_position.z
 	for i: int in 5:
 		await get_tree().physics_frame
+	player._set_third_person(true)
+	player._put_at(player.global_position)  # wie nach dem Laden: Die Kamera hängt sofort an der Wand, nicht erst im nächsten Bild
 	var wall: float = behind.call()
 	Input.action_press("move_forward")
 	for i: int in 15:

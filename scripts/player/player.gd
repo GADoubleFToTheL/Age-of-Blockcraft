@@ -151,7 +151,6 @@ func save_state() -> Dictionary:
 func load_state(state: Dictionary) -> void:
 	rotation.y = float(state.get("yaw", 0.0))
 	_head.rotation.x = float(state.get("pitch", 0.0))
-	_put_at(state.get("position", global_position))
 	_ground_loaded = false
 	hero.load_state(state.get("hero", {}))
 	inventory.load_state(state.get("inventory", {}))
@@ -159,6 +158,7 @@ func load_state(state: Dictionary) -> void:
 	_hud.set_health(health, max_health)
 	abilities.refill()
 	_set_third_person(bool(state.get("third_person", false)))
+	_put_at(state.get("position", global_position))
 
 
 func heal(amount: float) -> void:
@@ -319,8 +319,10 @@ func _place_head(body: Vector3 = get_global_transform_interpolated().origin) -> 
 ## An einen anderen Ort stellen, ohne dass man die Figur dorthin gleiten sieht.
 func _put_at(place: Vector3) -> void:
 	global_position = place
-	reset_physics_interpolation()
 	_place_head(place)  # schon das erste Bild zeigt den neuen Ort
+	for arm: SpringArm3D in [_shoulder_arm, _spring_arm]:
+		arm.notification(NOTIFICATION_INTERNAL_PHYSICS_PROCESS)  # sofort messen, sonst steht die Kamera der Außensicht ein Bild lang im Kopf
+	reset_physics_interpolation()
 
 
 func _physics_process(delta: float) -> void:
