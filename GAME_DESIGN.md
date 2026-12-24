@@ -336,7 +336,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   Vorgaben aus einer neuen Fassung auch bei ihm an.
 - Ist ein anderes Programm vorne (Alt+Tab), wartet das Spiel im Menü.
 
-## 6g. Einführung: „Nächster Schritt“
+## 6h. Einführung: „Nächster Schritt“
 - Wer nie eine Anleitung liest, weiß trotzdem immer, was er als Nächstes tun kann. Oben rechts steht ein Kasten mit genau einem Schritt: was zu tun
   ist, mit den eigenen Tasten, und in Orange, was dafür noch fehlt. Geschafftes hakt sich selbst ab, dann kommt der nächste offene Schritt.
 - Elf Schritte, alles Steinzeit: erstes Holz, 24 Holz, Lager, Bretter, Werkbank, Holz-Spitzhacke, Denkerhütte, Steinwerkzeug, Kaserne, erster
