@@ -1,0 +1,54 @@
+class Driver extends "res://_schau/helfer.gd":
+	## Jede Seite des Startbildschirms und jedes Fenster im Spiel, voll mit Inhalt, in den fünf üblichen Bildgrößen:
+	## RES=3840x2160 tools/schauen.sh fenster tools/schau/fenster.gd 900
+	## Die Welt dahinter wird nicht gezeichnet (ohne Grafikkarte dauert ein Bild in 4K sonst halbe Minuten).
+	const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3440, 1440), Vector2i(3840, 2160)]
+
+	func _page(name: String) -> void:
+		for extent: Vector2i in SIZES:
+			get_window().size = extent
+			await _shot("%s_%d" % [name, extent.x], 5)
+			for panel: PanelContainer in get_tree().root.find_children("*", "PanelContainer", true, false):
+				if panel.is_visible_in_tree() and not get_viewport().get_visible_rect().encloses(panel.get_global_rect()):
+					print("* RAGT HINAUS: %s in %s: %s" % [name, extent, panel.get_global_rect()])
+
+	func run() -> void:
+		get_viewport().disable_3d = true
+		var header: Dictionary = {"mode": "normal", "block_names": [], "class": "builder", "level": 8, "play_time": 36000.0, "saved_at": "24.12.2026 14:03"}
+		for game: int in [1, 2]:
+			SaveGame.write(1, header.merged({"game": game}), {"wood": 1})
+		await _f(20); await _page("01_start")
+		_click("Neues Spiel"); await _page("02_modus")
+		_click("Normal"); await _page("03_stufe")
+		_click("Mittel"); await _page("04_klasse")
+		_click("Magier")
+		var world: Node = null
+		while world == null or world.name != "World" or world.get("_world_access") == null or not world._player._ground_loaded:
+			await _f(2)
+			world = get_tree().current_scene
+		var player: Player = world._player
+		for id: String in player._items:
+			world._village.add_stock(id, 1000)
+			player.inventory.add(id, 3)
+		await _page("05_figur")
+		var hud: Hud = player._hud
+		var windows: Dictionary = {"06_inventar": hud.inventory_window, "08_forschung": hud.research_tree, "09_magie": hud.magic_tree,
+			"10_klasse": hud.class_tree, "11_runentisch": hud.enchant_window, "12_lager": hud.stock_window, "15_menue": hud.pause_menu}
+		for name: String in windows:
+			player._set_window(windows[name]); await _page(name)
+		get_tree().paused = false
+		hud.inventory_window.show_station("workbench"); player._set_window(hud.inventory_window); await _page("07_werkbank")
+		for id: String in world._buildings_data:
+			var data: Dictionary = world._buildings_data[id]
+			if not data.has("convert") and data.get("opens", "") != "training":
+				continue
+			var building: Building = BuildMode.BUILDING_SCENE.instantiate()
+			building.setup(id, data, Vector3i(0, 90, 0), false, world._village)
+			var window: Control = hud.convert_window if data.has("convert") else hud.train_window
+			window.show_building(building); player._set_window(window); await _page("13_" + id)
+			player._set_window(null)
+			building.free()
+		player.show_end("won", "Du hast das Lager des Gegners zerstört. Das hat 1 Stunde und 23 Minuten gedauert."); await _page("16_ende")
+		player._set_window(null)
+		player._set_map_view(true); await _page("17_karte")
+		Program.quit(get_tree())

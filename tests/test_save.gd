@@ -7,17 +7,31 @@ const BARRACKS: Dictionary = {"size": [4, 2, 3], "build_time": 20.0, "health": 4
 const UNITS: Dictionary = {"clubman": {"trained_in": "barracks", "train_time": 10.0, "health": 40.0, "damage": 4.0}}
 const BLOCKS: Array = ["stone", "dirt", "grass"]
 const MODES: Dictionary = {"normal": {"name": "Normal"}}
+const REAL_SAVE: String = "res://tests/saves/mit_klasse_44min.sav"
 
 
 func before() -> void:
 	SaveGame.dir = "user://test_saves"
+	SaveGame.settle_seconds = 0.0  # jeder Stand gilt sofort als sicher auf der Platte
 
 
 func after() -> void:
-	for slot: int in range(1, SaveGame.SLOTS + 1):
-		DirAccess.remove_absolute(SaveGame.path(slot))
+	_empty_folder()
 	DirAccess.remove_absolute(SaveGame.dir)
 	SaveGame.dir = "user://saves"
+	SaveGame.settle_seconds = 60.0
+
+
+func _empty_folder() -> void:
+	for file: String in DirAccess.get_files_at(SaveGame.dir):
+		DirAccess.remove_absolute(SaveGame.dir.path_join(file))
+
+
+func _store(file_path: String, content: PackedByteArray) -> void:
+	var file := FileAccess.open(file_path, FileAccess.WRITE)
+	file.store_buffer(content)
+	file.close()
+	SaveGame._sound.clear()  # im Spiel liegen zwischen Prüfung und Schaden Sekunden, hier sähe die Datei noch gleich alt aus
 
 
 func test_file_keeps_whole_numbers_and_block_positions() -> void:
@@ -43,7 +57,7 @@ func test_empty_or_broken_slot_reads_as_nothing() -> void:
 	var file := FileAccess.open(SaveGame.path(3), FileAccess.WRITE)
 	file.store_var({"mode": "normal"})  # nur Kopfdaten, der Stand fehlt (abgeschnittene Datei)
 	file.close()
-	assert_dict(SaveGame.read_header(3)).is_not_empty()
+	assert_dict(SaveGame.read_header(3)).is_empty()  # einer halben Datei wird gar nichts geglaubt
 	assert_dict(SaveGame.read(3)).is_empty()
 
 
@@ -63,6 +77,418 @@ func test_broken_file_is_not_offered_but_still_counts_as_occupied() -> void:
 	assert_str(SaveGame.slot_problem(3, BLOCKS, MODES)).is_equal(SaveGame.BROKEN)
 	assert_bool(SaveGame.exists(3)).is_true()
 	assert_str(MainMenu.slot_text(3, {}, MODES, SaveGame.BROKEN)).contains("nicht ladbar")
+
+
+## Alle Arten, auf die eine Datei kaputtgehen kann: abgeschnitten, leer, genullt, Zufall, einzelne Bytes und Bits, vertauscht,
+## riesige Längen, falsche Typen, angehängt, Lücke, halb alt und halb neu. header_end: hier fängt der Stand an.
+func _damages(content: PackedByteArray, other: PackedByteArray) -> Dictionary:
+	var random := RandomNumberGenerator.new()
+	random.seed = 18
+	var size: int = content.size()
+	var header_end: int = 4 + content.decode_u32(0)
+	var state_end: int = header_end + 4 + content.decode_u32(header_end)
+	var result: Dictionary = {"leer": PackedByteArray(), "Text": "Hallo".to_utf8_buffer(),
+		"angehängt: ein Byte": content + PackedByteArray([0]), "angehängt: viel": content + content.slice(0, 1000),
+		"halb neu, halb alt": content.slice(0, size / 2) + other.slice(size / 2),
+		"falscher Typ": SaveGame._record("mode") + SaveGame._record([1, 2])}
+	for at: int in [1, 3, 4, 5, header_end - 1, header_end, header_end + 1, header_end + 4, size / 4, size / 2, state_end - 1, state_end, size - 1]:
+		if at < size:
+			result["abgeschnitten bei %d" % at] = content.slice(0, at)
+	for i: int in 10:
+		result["abgeschnitten, Zufall %d" % i] = content.slice(0, random.randi_range(1, size - 1))
+	for span: Vector2i in [Vector2i(0, size), Vector2i(size / 2, size), Vector2i(0, 512), Vector2i(4096, 8192), Vector2i(size - 512, size)]:
+		var zeros := PackedByteArray()
+		zeros.resize(mini(span.y, size) - span.x)
+		result["genullt %s" % span] = content.slice(0, span.x) + zeros + content.slice(mini(span.y, size))
+	for at: int in [0, header_end, state_end]:  # die drei Längen in der Datei
+		for length: int in [0xFFFFFFFF, 0x7FFFFFFF, 0]:
+			var long: PackedByteArray = content.duplicate()
+			if at + 4 <= size:
+				long.encode_u32(at, length)
+				result["Länge %d bei %d" % [length, at]] = long
+	for i: int in 10:
+		var at: int = random.randi_range(0, size - 200)
+		var noise: PackedByteArray = content.duplicate()
+		for offset: int in 100:
+			noise[at + offset] = random.randi_range(0, 255)
+		result["Zufallsbytes bei %d" % at] = noise
+		result["Lücke bei %d" % at] = content.slice(0, at) + content.slice(at + random.randi_range(1, 199))
+	for i: int in 30:
+		var at: int = random.randi_range(0, size - 1)
+		var flipped: PackedByteArray = content.duplicate()
+		flipped[at] = flipped[at] ^ (random.randi_range(1, 255) if i < 15 else 1 << random.randi_range(0, 7))
+		result["ein Byte oder Bit bei %d" % at] = flipped
+		var swapped: PackedByteArray = content.duplicate()
+		var to: int = random.randi_range(0, size - 1)
+		swapped[at] = content[to]
+		swapped[to] = content[at]
+		if swapped != content:
+			result["vertauscht %d und %d" % [at, to]] = swapped
+	return result
+
+
+## Ein echter Stand von 44 Minuten als letzter, ein anderer als voriger: jeder Schaden am letzten fällt auf, und der vorige lädt
+## jedes Mal. Die beschädigte Datei bleibt liegen, wie sie ist.
+func test_every_damage_is_noticed_and_the_previous_save_loads() -> void:
+	_empty_folder()
+	var block_names: Array = WorldAccess.block_names(GameData.load_json(GameData.BLOCKS_PATH))
+	var modes: Dictionary = GameData.load_json(GameData.MODES_PATH)
+	var save: Array = SaveGame._load(REAL_SAVE)
+	var before_state: Dictionary = (save[1] as Dictionary).merged({"play_time": 2000.0}, true)
+	assert_bool(SaveGame.write(1, save[0].merged({"play_time": 2000.0}, true), before_state)).is_true()
+	assert_bool(SaveGame.write(1, save[0], save[1])).is_true()
+	assert_dict(SaveGame.read(1)).is_equal(save[1])
+	var last: PackedByteArray = FileAccess.get_file_as_bytes(SaveGame.path(1))
+	var previous: PackedByteArray = FileAccess.get_file_as_bytes(SaveGame.previous_path(1))
+	var damages: Dictionary = _damages(last, previous)
+	assert_int(damages.size()).is_greater(100)
+	for what: String in damages:
+		_empty_folder()
+		_store(SaveGame.path(1), damages[what])
+		_store(SaveGame.previous_path(1), previous)
+		var found: Array = [SaveGame.slot_problem(1, block_names, modes), SaveGame.read_header(1), SaveGame.read(1),
+			SaveGame.slot_problem(1, block_names, modes, SaveGame.PREVIOUS), SaveGame.read_header(1, SaveGame.PREVIOUS)["play_time"]]
+		assert_array(found).override_failure_message(what).is_equal([SaveGame.BROKEN, {}, {}, "", 2000.0])
+		assert_bool(SaveGame.take(1, SaveGame.PREVIOUS)).override_failure_message(what).is_true()
+		assert_bool(SaveGame.read(1) == before_state).override_failure_message(what).is_true()
+		assert_bool(FileAccess.get_file_as_bytes(SaveGame.damaged_path(1, 1)) == damages[what]).override_failure_message(what).is_true()
+
+
+## Stände von früher haben keine Prüfzahl. Ein geänderter Wert fällt dort nicht immer auf, aber kein Schaden bringt den
+## Startbildschirm durcheinander, und alles, was die Datei auseinanderreißt, wird erkannt.
+func test_damaged_saves_from_before_the_checksum_are_handled() -> void:
+	var block_names: Array = WorldAccess.block_names(GameData.load_json(GameData.BLOCKS_PATH))
+	var modes: Dictionary = GameData.load_json(GameData.MODES_PATH)
+	for file: String in ["mit_schwierigkeitsgrad.sav", "mit_klasse_44min.sav"]:
+		var content: PackedByteArray = FileAccess.get_file_as_bytes("res://tests/saves/" + file)
+		var damages: Dictionary = _damages(content, FileAccess.get_file_as_bytes("res://tests/saves/ohne_klasse.sav"))
+		for what: String in damages:
+			_empty_folder()
+			_store(SaveGame.path(1), damages[what])
+			var problem: String = SaveGame.slot_problem(1, block_names, modes)
+			assert_str(MainMenu.slot_text(1, SaveGame.read_header(1), modes, problem)).override_failure_message(what).starts_with("Platz 1 – ")
+			if not (what.begins_with("ein Byte") or what.begins_with("vertauscht") or what.begins_with("Zufallsbytes")):
+				assert_str(problem).override_failure_message("%s, %s" % [file, what]).is_equal(SaveGame.BROKEN)
+	# Falsche Typen in einer sonst heilen Datei: Der Startbildschirm und die Welt rechnen damit weiter und brächen ab.
+	var save: Array = SaveGame._load(REAL_SAVE)
+	for part: int in 2:
+		for key: String in SaveGame.TYPES:
+			if save[part].has(key):
+				var wrong: Array = save.duplicate(true)
+				wrong[part][key] = 7 if key != "level" and key != "version" else "7"
+				_store(SaveGame.path(1), SaveGame._record(wrong[0]) + SaveGame._record(wrong[1]))
+				assert_str(SaveGame.slot_problem(1, block_names, modes)).override_failure_message(key).is_equal(SaveGame.BROKEN)
+
+
+## Wo auch immer der Rechner beim Speichern ausgeht: danach ist der neue oder der bisherige Stand da und der vorige auch.
+func test_power_failure_at_every_step_of_saving() -> void:
+	var files: Array[PackedByteArray] = []
+	for wood: int in [1, 2, 3]:
+		_empty_folder()
+		SaveGame.write(1, {"mode": "normal", "block_names": BLOCKS}, {"wood": wood})
+		files.append(FileAccess.get_file_as_bytes(SaveGame.path(1)))
+	var half: PackedByteArray = files[2].slice(0, 60)
+	var zeros: PackedByteArray = files[2].duplicate()
+	zeros.fill(0)
+	var gone := PackedByteArray()  # diese Datei gibt es nicht
+	# [Zwischendatei, letzter, ersetzter, voriger] -> [Holz im letzten Stand (0 = beschädigt), Holz im vorigen]
+	for step: Array in [
+			[half, files[1], gone, files[0], 2, 1],  # mitten im Schreiben der Zwischendatei
+			[files[2], files[1], gone, files[0], 2, 1],  # Zwischendatei fertig, noch nichts umbenannt
+			[files[2], gone, files[1], files[0], 3, 2],  # der bisherige hat Platz gemacht
+			[gone, files[2], files[1], files[0], 3, 2],  # der neue liegt, der bisherige ist noch nicht der vorige
+			[gone, files[2], files[1], gone, 3, 2],  # Windows: der alte vorige ist gelöscht, der bisherige noch nicht verschoben
+			[gone, files[2], gone, files[1], 3, 2],  # fertig
+			[zeros, gone, files[1], files[0], 0, 2],  # der neue hat seinen Namen, aber sein Inhalt kam nie auf der Platte an
+			[gone, zeros, files[1], files[0], 0, 2],
+			[gone, zeros, gone, files[1], 0, 2],
+			[gone, zeros, zeros, files[0], 0, 1],  # zwei junge Stände, beide nicht auf der Platte: der alte vorige bleibt
+			[gone, gone, files[1], files[0], 2, 1],  # beim Tauschen mit dem vorigen Spiel (take): zurück auf Anfang
+			[files[2], gone, gone, files[1], 3, 2],  # so blieb es bei der Fassung davor liegen
+			[files[2], zeros, gone, files[0], 3, 1]]:  # letzter kaputt, Zwischendatei heil: dann gilt sie
+		_empty_folder()
+		for i: int in 4:
+			if not (step[i] as PackedByteArray).is_empty():
+				_store([SaveGame.path(1) + ".tmp", SaveGame.path(1), SaveGame.replaced_path(1), SaveGame.previous_path(1)][i], step[i])
+		assert_bool(SaveGame.exists(1)).is_true()
+		assert_array([SaveGame.read(1).get("wood", 0), SaveGame.read(1, SaveGame.PREVIOUS).get("wood", 0)]).override_failure_message(str(step)).is_equal([step[4], step[5]])
+		assert_str(SaveGame.slot_problem(1, BLOCKS, MODES)).is_equal("" if step[4] > 0 else SaveGame.BROKEN)
+		SaveGame._sound.clear()
+		# Weiterspielen und speichern geht danach ganz normal, und der heile Stand davor bleibt.
+		assert_bool(SaveGame.write(1, {"mode": "normal", "block_names": BLOCKS}, {"wood": 9})).is_true()
+		assert_array([SaveGame.read(1)["wood"], SaveGame.read(1, SaveGame.PREVIOUS)["wood"]]).is_equal([9, step[4] if step[4] > 0 else step[5]])
+
+
+func test_a_damaged_save_never_replaces_the_previous_one() -> void:
+	_empty_folder()
+	for wood: int in [1, 2]:
+		SaveGame.write(1, {"mode": "normal"}, {"wood": wood})
+	for number: int in [1, 2]:
+		_store(SaveGame.path(1), PackedByteArray([number, 0, 0, 0]))
+		assert_bool(SaveGame.write(1, {"mode": "normal"}, {"wood": 10 + number})).is_true()  # etwa das automatische Speichern
+		assert_int(SaveGame.read(1)["wood"]).is_equal(10 + number)
+		assert_int(SaveGame.read(1, SaveGame.PREVIOUS)["wood"]).is_equal(1)  # nie durch den beschädigten ersetzt
+		assert_array(FileAccess.get_file_as_bytes(SaveGame.damaged_path(1, number))).is_equal(PackedByteArray([number, 0, 0, 0]))
+	_store(SaveGame.previous_path(1), PackedByteArray([3, 0, 0, 0]))  # auch ein beschädigter voriger wird nicht überschrieben
+	assert_bool(SaveGame.write(1, {"mode": "normal"}, {"wood": 13})).is_true()
+	assert_array([SaveGame.read(1)["wood"], SaveGame.read(1, SaveGame.PREVIOUS)["wood"]]).is_equal([13, 12])
+	assert_array(FileAccess.get_file_as_bytes(SaveGame.damaged_path(1, 3))).is_equal(PackedByteArray([3, 0, 0, 0]))
+
+
+## Zweimal kurz nacheinander gespeichert: beide neuen Stände sind vielleicht noch nicht auf der Platte, also bleibt der ältere.
+func test_two_quick_saves_keep_the_older_previous_save() -> void:
+	_empty_folder()
+	for wood: int in [1, 2]:
+		SaveGame.write(1, {"mode": "normal"}, {"wood": wood})
+	SaveGame.settle_seconds = 60.0
+	SaveGame.write(1, {"mode": "normal"}, {"wood": 3})
+	assert_array([SaveGame.read(1)["wood"], SaveGame.read(1, SaveGame.PREVIOUS)["wood"]]).is_equal([3, 1])
+	_store(SaveGame.previous_path(1), PackedByteArray([7]))  # es gibt keinen heilen vorigen: dann lieber den jungen
+	SaveGame.write(1, {"mode": "normal"}, {"wood": 4})
+	assert_array([SaveGame.read(1)["wood"], SaveGame.read(1, SaveGame.PREVIOUS)["wood"]]).is_equal([4, 3])
+	SaveGame.write(2, {"mode": "normal"}, {"wood": 5})
+	DirAccess.copy_absolute(SaveGame.path(2), SaveGame.path(1))  # ein fremder Stand bleibt immer liegen, auch ein ganz junger
+	SaveGame.write(1, {"mode": "normal"}, {"wood": 6})
+	assert_array([SaveGame.read(1)["wood"], SaveGame.read(1, SaveGame.PREVIOUS)["wood"]]).is_equal([6, 5])
+	SaveGame.remember(1)  # „Neues Spiel“ gleich nach dem Speichern: der letzte Stand des alten Spiels muss bleiben, nicht der davor
+	for wood: int in [0, 1, 2]:
+		SaveGame.write(1, {"mode": "normal", "game": 7}, {"wood": wood})
+	SaveGame.settle_seconds = 0.0
+	assert_array(_woods()).is_equal([2, 5, 6])  # die 5 ist noch vom alten Spiel: Von den eigenen ist keiner sicher auf der Platte
+
+
+## Holz im letzten und im vorigen Stand von Platz 1 und im vorigen Spiel (0 = fehlt oder kaputt).
+func _woods() -> Array:
+	return [SaveGame.LAST, SaveGame.PREVIOUS, SaveGame.OTHER_GAME].map(func(which: int) -> int: return SaveGame.read(1, which).get("wood", 0))
+
+
+## Zwei Spiele auf einem Platz: Weiterspielen verdrängt das andere nie, egal welches der beiden. Das tut erst ein drittes.
+func test_playing_on_never_replaces_the_other_game() -> void:
+	var save := func(game: int, wood: int) -> void: assert_bool(SaveGame.write(1, {"mode": "normal", "game": game}, {"wood": wood})).is_true()
+	_empty_folder()
+	for step: Array in [[0, 10, [10, 0, 0]], [0, 11, [11, 10, 0]],  # Stände von früher haben keine Kennung (0)
+			[2, 20, [20, 10, 11]], [2, 21, [21, 20, 11]], [2, 22, [22, 21, 11]]]:  # „Neues Spiel“ und weiterspielen
+		save.call(step[0], step[1])
+		assert_array(_woods()).is_equal(step[2])
+	assert_bool(SaveGame.take(1, SaveGame.OTHER_GAME)).is_true()
+	assert_array(_woods()).is_equal([11, 21, 22])
+	save.call(0, 12)
+	save.call(0, 13)
+	assert_array(_woods()).is_equal([13, 12, 22])
+	save.call(3, 30)  # noch ein „Neues Spiel“: Jetzt geht das vorige verloren, davor warnt der Startbildschirm
+	save.call(3, 31)
+	assert_array(_woods()).is_equal([31, 30, 13])
+	assert_array(DirAccess.get_files_at(SaveGame.dir)).has_size(3)
+
+
+## Der letzte Stand ist kaputt, wenn ein neues Spiel beginnt oder das vorige geladen wird: Dann bleibt vom Spiel davor der vorige Stand.
+func test_other_game_survives_with_its_previous_save() -> void:
+	var save := func(game: int, wood: int) -> void: SaveGame.write(1, {"mode": "normal", "game": game}, {"wood": wood})
+	_empty_folder()
+	save.call(1, 10)
+	save.call(1, 11)
+	_store(SaveGame.path(1), PackedByteArray([7]))
+	save.call(2, 20)
+	assert_array(_woods()).is_equal([20, 0, 10])
+	save.call(2, 21)
+	assert_array(_woods()).is_equal([21, 20, 10])
+	_store(SaveGame.path(1), PackedByteArray([7]))
+	assert_bool(SaveGame.take(1, SaveGame.OTHER_GAME)).is_true()
+	assert_array(_woods()).is_equal([10, 0, 20])
+	assert_bool(FileAccess.file_exists(SaveGame.damaged_path(1, 2))).is_true()
+
+
+## Geht der Rechner beim Tauschen oder beim ersten Speichern eines neuen Spiels aus, ist danach kein Spiel weg.
+func test_power_failure_with_two_games_on_a_slot() -> void:
+	var file_of := func(game: int, wood: int) -> PackedByteArray:
+		_empty_folder()
+		SaveGame.write(1, {"mode": "normal", "game": game}, {"wood": wood})
+		return FileAccess.get_file_as_bytes(SaveGame.path(1))
+	var a: PackedByteArray = file_of.call(1, 11)
+	var a_before: PackedByteArray = file_of.call(1, 10)
+	var b: PackedByteArray = file_of.call(2, 20)
+	var new: PackedByteArray = file_of.call(3, 30)
+	var zeros: PackedByteArray = new.duplicate()
+	zeros.fill(0)
+	var gone := PackedByteArray()
+	SaveGame.settle_seconds = 60.0  # auch bei ganz frischen Dateien
+	# [Zwischendatei, letzter, ersetzter, voriger, voriges Spiel] -> Holz im letzten, im vorigen, im vorigen Spiel
+	for step: Array in [
+			[gone, gone, a, a_before, b, [11, 10, 20]],  # tauschen: der letzte hat Platz gemacht
+			[gone, b, a, a_before, gone, [20, 10, 11]],  # das vorige Spiel ist der letzte, der ersetzte wartet noch
+			[new, a, gone, a_before, b, [11, 10, 20]],  # neues Spiel: Zwischendatei fertig, noch nichts umbenannt
+			[new, gone, a, a_before, b, [30, 10, 11]],
+			[gone, new, a, a_before, b, [30, 10, 11]],
+			[gone, zeros, a, a_before, b, [0, 11, 20]]]:  # der erste Stand des neuen kam nie auf der Platte an
+		_empty_folder()
+		for i: int in 5:
+			if not (step[i] as PackedByteArray).is_empty():
+				_store([SaveGame.path(1) + ".tmp", SaveGame.path(1), SaveGame.replaced_path(1), SaveGame.previous_path(1), SaveGame.other_game_path(1)][i], step[i])
+		assert_array(_woods()).override_failure_message(str(step[5])).is_equal(step[5])
+	SaveGame.settle_seconds = 0.0
+
+
+## Lässt sich der bisherige Stand nicht beiseitelegen (unter Windows hält ihn vielleicht ein anderes Programm fest), ist nicht
+## gespeichert, und alles liegt noch da.
+func test_failed_rename_is_reported_and_loses_nothing() -> void:
+	_empty_folder()
+	for wood: int in [1, 2]:
+		SaveGame.write(1, {"mode": "normal"}, {"wood": wood})
+	DirAccess.make_dir_absolute(SaveGame.replaced_path(1))  # über einen Ordner lässt sich keine Datei schieben
+	assert_bool(SaveGame.write(1, {"mode": "normal"}, {"wood": 3})).is_false()
+	DirAccess.remove_absolute(SaveGame.replaced_path(1))
+	assert_array([SaveGame.read(1)["wood"], SaveGame.read(1, SaveGame.PREVIOUS)["wood"]]).is_equal([2, 1])
+	assert_array(DirAccess.get_files_at(SaveGame.dir)).has_size(2)
+	assert_bool(SaveGame.write(1, {"mode": "normal"}, {"wood": 3})).is_true()
+	assert_array([SaveGame.read(1)["wood"], SaveGame.read(1, SaveGame.PREVIOUS)["wood"]]).is_equal([3, 2])
+
+
+## Ein Stand, den dieses Spiel nicht kennt, wird gemeldet; der eigene, ein leerer Platz und ein beschädigter nicht.
+func test_foreign_saves_are_noticed() -> void:
+	_empty_folder()
+	SaveGame.remember(1)  # neues Spiel auf leerem Platz
+	assert_str(SaveGame.other_save(1)).is_empty()
+	SaveGame.write(1, {"mode": "normal"}, {"wood": 1})
+	assert_str(SaveGame.other_save(1)).is_empty()
+	SaveGame.write(2, {"mode": "normal"}, {"wood": 2})
+	DirAccess.copy_absolute(SaveGame.path(2), SaveGame.path(1))  # als hätte ein zweites Fenster gespeichert
+	var other: String = SaveGame.other_save(1)
+	assert_str(other).is_not_empty()
+	SaveGame.read_header(1)  # nur angesehen (Startbildschirm, Rückfrage): fremd bleibt er trotzdem
+	SaveGame.slot_problem(1, BLOCKS, MODES)
+	assert_str(SaveGame.other_save(1)).is_equal(other)
+	SaveGame.read(1)  # geladen: jetzt ist es der eigene
+	assert_str(SaveGame.other_save(1)).is_empty()
+	_store(SaveGame.path(1), PackedByteArray([7]))
+	assert_str(SaveGame.other_save(1)).is_empty()
+
+
+## Startbildschirm: Ist der letzte Stand beschädigt, stehen die Daten des vorigen da und ein Knopf, der ihn lädt.
+func test_menu_offers_the_previous_save() -> void:
+	_empty_folder()
+	var header: Dictionary = {"mode": "normal", "block_names": [], "class": "mage", "level": 3, "play_time": 60.0, "saved_at": "gestern"}
+	for wood: int in [1, 2]:
+		SaveGame.write(1, header, {"wood": wood})
+	_store(SaveGame.path(1), PackedByteArray([7]))
+	_store(SaveGame.path(2), PackedByteArray([7]))  # hier gibt es keinen vorigen
+	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
+	add_child(menu)
+	var texts: Array = menu.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	assert_array(texts).contains(["Platz 1 – Der letzte Spielstand ist beschädigt oder fehlt. Der vorige ist noch da:",
+		"Platz 1 – Normal · Gegner: Mittel · Magier, Stufe 3 · 1 min · gestern", "Platz 2 – nicht ladbar: Der Spielstand ist beschädigt", "Platz 3 – leer"])
+	var buttons: Array = menu.find_children("*", "Button", true, false)
+	assert_array(buttons.map(func(button: Button) -> String: return button.text)).is_equal(["Vorigen Stand laden", "Neues Spiel", "Neues Spiel", "Neues Spiel", "Beenden"])
+	# „Neues Spiel“ spricht von dem, was beim Klick auf dem Platz liegt, auch wenn er vorhin noch leer war (zweites Fenster).
+	SaveGame.write(3, header, {"wood": 3})
+	SaveGame._known.erase(3)
+	(buttons[3] as Button).pressed.emit()
+	assert_bool(menu.find_children("*", "Label", true, false).any(func(label: Label) -> bool: return label.text.begins_with("Das Spiel, das hier schon liegt, bleibt erhalten"))).is_true()
+	assert_str(SaveGame.other_save(3)).is_empty()  # davon war die Rede: das neue Spiel fragt beim Speichern nicht noch einmal
+	menu._show_slots()
+	_click(menu, "Vorigen Stand laden")
+	assert_array([GameSession.slot, GameSession.load_save, GameSession.class_id, SaveGame.read(1).get("wood")]).is_equal([1, true, "mage", 1])
+	_forget_choice(menu)
+
+
+## „Vorigen Stand laden“ sieht noch einmal nach: Ist der letzte inzwischen heil (zweites Fenster), bleibt er, und die Liste ist neu.
+func test_previous_save_is_only_taken_if_the_last_is_still_broken() -> void:
+	_empty_folder()
+	var header: Dictionary = {"mode": "normal", "block_names": [], "class": "mage", "play_time": 60.0}
+	for wood: int in [1, 2]:
+		SaveGame.write(1, header, {"wood": wood})
+	var last: PackedByteArray = FileAccess.get_file_as_bytes(SaveGame.path(1))
+	_store(SaveGame.path(1), PackedByteArray([7]))
+	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
+	add_child(menu)
+	_store(SaveGame.path(1), last)
+	(menu.find_children("*", "Button", true, false)[0] as Button).pressed.emit()
+	assert_array([SaveGame.read(1)["wood"], SaveGame.read(1, SaveGame.PREVIOUS)["wood"]]).is_equal([2, 1])
+	assert_array(DirAccess.get_files_at(SaveGame.dir)).has_size(2)  # nichts beiseitegelegt
+	assert_str((menu.find_children("*", "Button", true, false)[0] as Button).text).is_equal("Weiterspielen")
+	assert_str(menu._status.text).starts_with("Auf dem Platz hat sich gerade etwas geändert.")
+
+
+## Der letzte Stand stammt aus einer neueren Fassung des Spiels: Der vorige lässt sich trotzdem laden, der neuere bleibt liegen.
+func test_menu_offers_the_previous_save_if_the_last_is_from_another_version() -> void:
+	_empty_folder()
+	var header: Dictionary = {"mode": "normal", "block_names": [], "class": "mage", "play_time": 60.0}
+	SaveGame.write(1, header, {"wood": 1})
+	SaveGame.write(1, header.merged({"mode": "gone"}, true), {"wood": 2})
+	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
+	add_child(menu)
+	assert_str((menu.find_children("*", "Label", true, false)[1] as Label).text).is_equal(
+		"Platz 1 – Der letzte Spielstand ist nicht ladbar: Den Spielmodus gibt es nicht mehr. Der vorige ist noch da:")
+	_click(menu, "Vorigen Stand laden")
+	assert_array([GameSession.load_save, SaveGame.read(1)["wood"], SaveGame._load(SaveGame.damaged_path(1, 1))[1]["wood"]]).is_equal([true, 1, 2])
+	_forget_choice(menu)
+
+
+func _click(menu: MainMenu, text: String) -> void:
+	for button: Button in menu.find_children("*", "Button", true, false):
+		if button.text == text:
+			button.pressed.emit()
+			return
+	fail("Diesen Knopf gibt es nicht: " + text)
+
+
+func _texts(menu: MainMenu, type: String) -> Array:
+	return menu.find_children("*", type, true, false).map(func(node: Control) -> String: return node.text)
+
+
+## Das Menü muss gleich weg, sonst startet die Welt.
+func _forget_choice(menu: MainMenu) -> void:
+	menu.free()
+	GameSession.slot = 0
+	GameSession.load_save = false
+	GameSession.class_id = ""
+
+
+## Neues Spiel auf belegtem Platz: Das alte steht daneben und lässt sich laden. Wer es nimmt, tauscht die beiden. Erst vor einem
+## dritten Spiel wird gewarnt, welches verloren geht.
+func test_menu_offers_the_game_from_before_a_new_one() -> void:
+	_empty_folder()
+	var old: Dictionary = {"mode": "normal", "block_names": [], "class": "mage", "level": 3, "play_time": 2640.0, "saved_at": "gestern"}
+	SaveGame.write(1, old, {"wood": 44})
+	SaveGame.write(1, old.merged({"game": 5, "class": "warrior", "level": 1, "play_time": 5.0, "saved_at": "heute"}, true), {"wood": 0})
+	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
+	add_child(menu)
+	assert_array(_texts(menu, "Label")).contains(["Platz 1 – Normal · Gegner: Mittel · Krieger, Stufe 1 · 0 min · heute",
+		"Platz 1, voriges Spiel – Normal · Gegner: Mittel · Magier, Stufe 3 · 44 min · gestern"])
+	var both: Array = ["Weiterspielen", "Neues Spiel", "Voriges Spiel laden", "Neues Spiel", "Neues Spiel", "Beenden"]
+	assert_array(_texts(menu, "Button")).is_equal(both)
+	DirAccess.make_dir_absolute(SaveGame.replaced_path(1))  # so scheitert das Umbenennen
+	_click(menu, "Voriges Spiel laden")
+	DirAccess.remove_absolute(SaveGame.replaced_path(1))
+	assert_str(menu._status.text).starts_with("Das hat nicht geklappt.")
+	assert_array(_woods()).is_equal([0, 0, 44])
+	_click(menu, "Voriges Spiel laden")  # die Liste ist neu aufgebaut, zeigt aber dasselbe
+	assert_array([GameSession.slot, GameSession.load_save, GameSession.class_id]).is_equal([1, true, "mage"])
+	_forget_choice(menu)
+	assert_array(_woods()).is_equal([44, 0, 0])
+	assert_dict(SaveGame.read_header(1, SaveGame.OTHER_GAME)).contains_key_value("class", "warrior")
+	menu = auto_free(load("res://scenes/menu.tscn").instantiate())
+	add_child(menu)
+	assert_array(_texts(menu, "Button")).is_equal(both)
+	menu._show_modes(1)
+	assert_bool(_texts(menu, "Label").any(func(text: String) -> bool:
+		return text.begins_with("Achtung: ") and text.ends_with("\nNormal · Gegner: Mittel · Krieger, Stufe 1 · 0 min · heute"))).is_true()
+
+
+## Ein zweites Fenster hat den Platz geändert, seit die Liste da steht: Dann lädt kein Knopf den neuen Stand mit der alten Klasse.
+func test_menu_never_loads_something_else_than_it_shows() -> void:
+	_empty_folder()
+	var shown: Dictionary = {"mode": "normal", "block_names": [], "class": "mage", "play_time": 2640.0}
+	SaveGame.write(1, shown.duplicate(), {"wood": 1})
+	SaveGame.write(1, shown.merged({"game": 5}), {"wood": 2})
+	for click: Array in [["Weiterspielen", [6, 7]], ["Voriges Spiel laden", [8, 9]]]:
+		var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
+		add_child(menu)
+		for game: int in click[1]:
+			SaveGame.write(1, shown.merged({"game": game, "class": "warrior"}, true), {"wood": 3})
+		_click(menu, click[0])
+		assert_str(menu._status.text).starts_with("Auf dem Platz hat sich gerade etwas geändert.")
+		assert_bool(GameSession.load_save).is_false()
+		menu.free()
 
 
 func test_failed_write_keeps_the_old_save() -> void:
@@ -387,7 +813,7 @@ func test_terrain_changes_come_back() -> void:
 	assert_str(world.block_at(dug)).is_equal("dirt")
 	world.remove(dug)
 	world.place(built, "stone")
-	var sections: Dictionary = await world.save_terrain()
+	var sections: Dictionary = world.terrain_state()
 	assert_array(sections.keys()).contains_exactly_in_any_order([Vector3i(-1, 0, 0), Vector3i(1, 0, 0)])
 	# So kommt es aus der Datei zurück: in einem frischen Zwischenspeicher liegen genau diese Abschnitte.
 	var stream: VoxelStreamMemory = WorldAccess.stream_with(sections)

@@ -13,6 +13,10 @@ kombiniert mit Volksaufbau, Forschung, Zeitaltern und Kämpfen gegen KI-Gegner.
 - **Kartenansicht (Taste `Tab`):** Kamera fährt nach oben, Spiel läuft weiter (optional langsamer).
   Einheiten mit Auswahlrechteck markieren, Rechtsklick = Befehl (bewegen, abbauen, angreifen, bauen).
   Gebäude-Platzierung und Forschungsmenü sind hier am bequemsten.
+  Unter jedem Haus und jeder Einheit liegt Boden: Die Karte lädt ihn dort nach, wo sie hinsieht (`"view_extra"` bei `"map_camera"` in
+  `data/settings.json`: so viele Blöcke weiter als um die Figur). Wo er endet, liegt Dunst. Genauso weit lässt sie sich um die Figur
+  schieben, von zu Hause also bis zum Gegner. Einheiten gehen nur dorthin, wo Figur oder Dorf das Gelände halten, sonst kommt
+  „Zu weit weg“.
 - **Dorfbewohner** arbeiten nach einem Befehl selbstständig weiter (Baum fällen → zum Lager → nächster Baum).
   Ohne Befehl entscheiden sie selbst (siehe 2b). Ein Befehl gilt, bis du sie wieder freigibst (Taste `X`).
 - **Soldaten** steuerst du über die Kartenansicht. In der Figur-Ansicht folgen dir ausgewählte Einheiten
@@ -206,6 +210,25 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - Gespeichert wird automatisch alle 5 Minuten (`autosave_minutes` in `data/settings.json`), beim Beenden und von Hand
   im Menü (Esc). Im Spielstand: Schwierigkeitsgrad, geändertes Gelände, Figur mit Inventar, Klasse, Erfahrung und Klassenbaum, beide Dörfer (Vorrat, Gebäude, Baustellen,
   Warteschlangen, Forschung), Einheiten, Anführer und Angriffs-Uhr des Gegners, nachwachsende Bäume, Spielende, Spielzeit.
+- **Kein Stand geht verloren:** Je Platz liegen der letzte und der vorige Stand auf der Platte. Eine Prüfzahl verrät jeden Schaden an der Datei,
+  etwa nach einem Stromausfall. Dann steht am Platz „Der letzte Spielstand ist beschädigt oder fehlt“ mit den Daten des vorigen Stands und dem
+  Knopf „Vorigen Stand laden“. Ein beschädigter Stand (der letzte wie der vorige) wird nie gelöscht, nur beiseitegelegt.
+- **Eine Minute Abstand:** Wer zweimal innerhalb einer Minute speichert, behält als vorigen den älteren Stand, der dazwischen entfällt.
+  Frisch Gespeichertes liegt erst nach einigen Sekunden wirklich auf der Platte: So trifft ein Stromausfall nicht beide Stände.
+- **Zwei Spiele je Platz:** Wer auf einem belegten Platz „Neues Spiel“ wählt, behält das alte. Es steht als „voriges Spiel“ darunter, mit dem Knopf
+  „Voriges Spiel laden“. Dann tauschen die beiden. Weiterspielen ersetzt das andere nie. Erst ein drittes Spiel auf demselben Platz verdrängt das vorige;
+  davor steht rot da, welches verloren geht. Erkannt werden Spiele an einer Kennung in den Kopfdaten (`game`), alte Stände haben keine.
+- **Speichern geht sofort,** auch kurz nach dem Start, wenn die Landschaft noch lädt. Der Stand zeigt genau den Augenblick, in dem es beginnt.
+- **Rückfrage vor dem Überschreiben:** Liegt auf dem Platz inzwischen ein anderer Stand (Spiel in zwei Fenstern offen, Datei hineinkopiert), steht
+  das Spiel still und zeigt beide mit Klasse, Spielzeit und Datum: „Überschreiben“, „Nicht speichern“ oder Esc. Die erste Sekunde sind die Knöpfe
+  grau, damit kein Klick aus dem Kampf antwortet. Kommt während der Frage noch ein neuerer Stand auf den Platz, fragt das Spiel mit den neuen Angaben
+  noch einmal. Der überschriebene Stand bleibt als voriger liegen. Das automatische Speichern fragt wegen desselben Stands nur einmal.
+- **Solange nicht gespeichert wird** (abgelehnt oder fehlgeschlagen), steht oben links: „Wird gerade nicht gespeichert! Zum Speichern: Esc, dann
+  „Speichern““. Lässt sich eine Datei nicht umbenennen, meldet das Spiel „Speichern fehlgeschlagen!“, und die älteren Stände bleiben, wie sie waren.
+- **Fehler hinterlassen eine Spur:** Die Versionsnummer, z. B. „Version 0.1 vom 24.12.2026 (9de1bfc)“, steht auf dem Startbildschirm unten rechts,
+  unten im Menü (Esc) und in jedem Spielstand. Jeder Start schreibt einen Bericht auf den PC: Version, Windows, Grafikkarte, dann mit Uhrzeit die
+  Meldungen an den Spieler, geöffnete Fenster, Angriffe und Fehler. Die letzten fünf bleiben. Endete das Spiel nicht normal, steht das beim nächsten
+  Start auf dem Startbildschirm, mit dem Knopf „Bericht-Ordner öffnen“. Verschickt wird nichts.
 - Bewusst einfach: Einheiten merken sich Ort, Leben, Getragenes und den Befehl des Spielers – nicht, was sie in dem
   Augenblick gerade taten. Fliegende Pfeile gehen verloren. Die Landschaft ist in jedem neuen Spiel dieselbe.
 - Solange das Menü (Esc) offen ist, steht das Spiel still.
@@ -437,7 +460,8 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
 - Einheiten und Spielfigur: Modelle in `assets/units/`, Zuordnung als `"model"` in `data/units.json` / `data/player.json`.
 - Gebäude: aus Einzelteilen in `assets/buildings/` zusammengesetzt, Liste als `"model"` in `data/buildings.json`.
 - Gegenstände: eigene Bilder in `assets/items/` (Stil in `tools/malen/STIL_BILDER.md`), Zuordnung als `"icon"` in `data/items.json`. Fenster: ein gemeinsames Aussehen in `assets/ui/theme.tres`.
-- Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"`, glatte Kanten über `"smaa"` in `data/settings.json`.
+- Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"` (in der Karte ist er immer an: Er verdeckt, wo der Boden
+  aufhört), glatte Kanten über `"smaa"` in `data/settings.json`.
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).
 - Werkzeug und Waffen in der Hand: Modelle in `assets/weapons/`, Zuordnung als `"model"` bei `"equipment"` in `data/items.json`.
   Blöcke hält die Figur als kleinen Würfel mit ihren Bildern, alles andere als sein Bild aus dem Inventar (`held_item.gd`).

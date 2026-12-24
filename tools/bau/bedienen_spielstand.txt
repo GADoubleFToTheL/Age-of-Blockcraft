@@ -1,7 +1,7 @@
 # Vorhandenen Spielstand laden (STAND=<datei.sav>), ansehen, beenden
 start
 bild 1_start
-klick 809 268
+klick 881 307
 warte 40
 bild 2_geladen
 taste Tab
@@ -10,5 +10,5 @@ bild 3_karte
 taste Tab
 taste Escape
 warte 1
-klick 575 455
+klick 640 474
 ende

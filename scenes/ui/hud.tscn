@@ -102,8 +102,8 @@ theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 visible = false
 anchors_preset = 10
 anchor_right = 1.0
-offset_top = 120.0
-offset_bottom = 156.0
+offset_top = 146.0
+offset_bottom = 182.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/outline_size = 6
@@ -121,6 +121,18 @@ offset_bottom = 112.0
 mouse_filter = 2
 theme_override_constants/outline_size = 4
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+
+[node name="Unsaved" type="Label" parent="."]
+visible = false
+offset_left = 12.0
+offset_top = 112.0
+offset_right = 600.0
+offset_bottom = 138.0
+mouse_filter = 2
+theme_override_constants/outline_size = 4
+theme_override_colors/font_color = Color(1, 0.6901961, 0.3764706, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+text = "Wird gerade nicht gespeichert! Zum Speichern: Esc, dann „Speichern“"
 
 [node name="Raid" type="Label" parent="."]
 visible = false

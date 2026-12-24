@@ -5,7 +5,8 @@ extends Control
 ## Die Wahl geht über GameSession an die Welt.
 
 const WORLD_SCENE: String = "res://scenes/world.tscn"
-const CARD_SIZE := Vector2i(190, 190)  ## Bild einer Klasse; fünf nebeneinander passen in das kleinste Fenster (1152 breit)
+const SMALLEST_WINDOW := Vector2i(960, 540)  ## dort ist die Schrift noch 12 Bildpunkte hoch
+const CARD_SIZE := Vector2i(190, 190)  ## Bild einer Klasse; fünf nebeneinander passen in die kleinste Bildbreite
 const WARNING_COLOR := Color("#ffb060")
 
 var _modes: Dictionary
@@ -18,6 +19,11 @@ var _status: Label
 
 
 func _ready() -> void:
+	Program.start(get_tree())
+	Program.note("Startbildschirm")
+	get_tree().auto_accept_quit = false  # siehe _notification
+	get_window().min_size = SMALLEST_WINDOW
+	get_viewport().size_changed.connect(_fit_stages)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # aus dem Spiel kommend ist die Maus noch gefangen
 	Sounds.start_music()
 	theme = load(Hud.THEME_PATH) as Theme
@@ -44,15 +50,26 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	_slots_box = VBoxContainer.new()
-	_slots_box.add_theme_constant_override("separation", 8)
+	_slots_box.add_theme_constant_override("separation", 6)
 	box.add_child(_slots_box)
 	_mode_box = VBoxContainer.new()
 	_mode_box.add_theme_constant_override("separation", 6)
 	box.add_child(_mode_box)
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # ein ganzer Pfad (_open_report) macht das Fenster sonst breiter
 	box.add_child(_status)
 	_show_slots()
+
+
+func _exit_tree() -> void:
+	get_tree().auto_accept_quit = true
+
+
+## Fenster schließen (X oder Alt+F4): wie „Beenden“.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		Program.quit(get_tree())
 
 
 ## Zeile eines Speicherplatzes, z. B. „Platz 1 – Normal · Gegner: Mittel · Magier, Stufe 3 · 42 min · 17.12.2026 14:03“.
@@ -63,10 +80,15 @@ static func slot_text(slot: int, header: Dictionary, modes: Dictionary, problem:
 		return "Platz %d – leer" % slot
 	if not problem.is_empty():
 		return "Platz %d – nicht ladbar: %s" % [slot, problem]
+	return "Platz %d – %s" % [slot, save_text(header, modes, classes, difficulties)]
+
+
+## Was in einem ladbaren Spielstand steckt: die Zeile oben ohne den Platz.
+static func save_text(header: Dictionary, modes: Dictionary, classes: Dictionary, difficulties: Dictionary) -> String:
 	var mode: Dictionary = modes[header["mode"]]
 	var difficulty: Dictionary = difficulties.get(header.get("difficulty", GameSession.DEFAULT_DIFFICULTY), {}) if _has_enemy(mode) else {}
 	var hero: Dictionary = classes.get(header.get("class", ""), {})
-	return "Platz %d – %s%s%s · %s · %s" % [slot, String(mode.get("name", header["mode"])),
+	return "%s%s%s · %s · %s" % [String(mode.get("name", header["mode"])),
 		"" if difficulty.is_empty() else " · Gegner: %s" % String(difficulty.get("name", "?")),
 		"" if hero.is_empty() else " · %s, Stufe %d" % [String(hero.get("name", "?")), int(header.get("level", 1))],
 		SaveGame.play_time_text(float(header.get("play_time", 0.0))), String(header.get("saved_at", ""))]
@@ -76,35 +98,110 @@ func _show_slots() -> void:
 	_clear(_mode_box)
 	_clear(_slots_box)
 	for slot: int in range(1, SaveGame.SLOTS + 1):
-		var header: Dictionary = SaveGame.read_header(slot)
 		var problem: String = SaveGame.slot_problem(slot, _block_names, _modes)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
-		_slots_box.add_child(row)
-		var label := Label.new()
-		label.text = slot_text(slot, header, _modes, problem, _classes, _difficulties)
-		label.custom_minimum_size.x = 420
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(label)
+		var other: Dictionary = _loadable(slot, SaveGame.OTHER_GAME)
+		var which: int = SaveGame.LAST
+		if not problem.is_empty():
+			var previous: Dictionary = _loadable(slot, SaveGame.PREVIOUS)
+			if not previous.is_empty() and (other.is_empty() or previous.get("game", 0) != other.get("game", 0)):
+				which = SaveGame.PREVIOUS
+				var warning := Label.new()
+				warning.text = "Platz %d – %s. Der vorige ist noch da:" % [slot, "Der letzte Spielstand ist beschädigt oder fehlt" \
+					if problem == SaveGame.BROKEN else "Der letzte Spielstand ist nicht ladbar: " + problem]
+				warning.add_theme_color_override("font_color", WARNING_COLOR)
+				_slots_box.add_child(warning)
+				problem = ""
+		var header: Dictionary = SaveGame.read_header(slot, which)
+		var row: HBoxContainer = _add_slot(slot_text(slot, header, _modes, problem, _classes, _difficulties))
 		if problem.is_empty():
-			var class_id: String = String(header.get("class", ""))
-			_add_button(row, "Weiterspielen", _start.bind(slot, String(header["mode"]), true, class_id) if _classes.has(class_id) \
-				else _show_classes.bind(slot, String(header["mode"]), true))  # Stand von früher: die Klasse nachträglich wählen
-		_add_button(row, "Neues Spiel", _show_modes.bind(slot, SaveGame.exists(slot)))
-	_add_button(_slots_box, "Beenden", func() -> void: get_tree().quit())
+			_add_button(row, "Weiterspielen" if which == SaveGame.LAST else "Vorigen Stand laden", _play.bind(slot, which, header))
+		_add_button(row, "Neues Spiel", _show_modes.bind(slot))
+		if not other.is_empty():
+			row = _add_slot("Platz %d, voriges Spiel – %s" % [slot, save_text(other, _modes, _classes, _difficulties)])
+			_add_button(row, "Voriges Spiel laden", _play.bind(slot, SaveGame.OTHER_GAME, other))
+	if not Program.crash_report.is_empty():
+		var gap := Control.new()  # sonst sieht der Hinweis aus, als gehöre er zu Platz 3
+		gap.custom_minimum_size.y = 8.0
+		_slots_box.add_child(gap)
+		for line: String in ["Das Spiel wurde beim letzten Mal nicht normal beendet (oder es läuft noch in einem zweiten Fenster).",
+				"Was zuletzt geschah, steht in einem Bericht auf deinem PC. Schick ihn mit, wenn du den Fehler meldest."]:
+			var hint := Label.new()
+			hint.text = line
+			hint.add_theme_color_override("font_color", WARNING_COLOR)
+			_slots_box.add_child(hint)
+		_add_button(_slots_box, "Bericht-Ordner öffnen", _open_report)
+	_add_button(_slots_box, "Beenden", func() -> void: Program.quit(get_tree()))
+	var version := Label.new()
+	version.text = "Version %s" % Program.version()
+	version.modulate.a = 0.7
+	version.top_level = true  # unten rechts im Fenster statt in der Liste, aber nur auf dieser Seite: Die mit den Klassen reicht bis dorthin
+	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+	version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	version.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_slots_box.add_child(version)
 
 
-func _show_modes(slot: int, occupied: bool) -> void:
+## Zeile eines Stands: links der Text, rechts ist Platz für Knöpfe.
+func _add_slot(text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_slots_box.add_child(row)
+	var label := Label.new()
+	label.text = text
+	label.custom_minimum_size.x = 420
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	return row
+
+
+## Kopfdaten eines Stands dieses Platzes, {} = keiner da oder nicht ladbar.
+func _loadable(slot: int, which: int) -> Dictionary:
+	return SaveGame.read_header(slot, which) if SaveGame.slot_problem(slot, _block_names, _modes, which).is_empty() else {}
+
+
+## Lädt einen Stand des Platzes, so wie er dastand (header): Ein zweites Fenster kann den Platz inzwischen geändert haben. Der vorige
+## Stand und das vorige Spiel rücken dafür an die Stelle des letzten. Ohne Klasse (von früher) wird sie vorher gewählt.
+func _play(slot: int, which: int, header: Dictionary) -> void:
+	var unchanged: bool = SaveGame.read_header(slot, which) == header \
+		and (which != SaveGame.PREVIOUS or _loadable(slot, SaveGame.LAST).is_empty())
+	if not unchanged or which != SaveGame.LAST and not SaveGame.take(slot, which):
+		_show_slots()
+		_status.text = "Das hat nicht geklappt. Starte den PC neu und versuch es noch einmal." if unchanged \
+			else "Auf dem Platz hat sich gerade etwas geändert. Oben steht, was jetzt da ist."
+		return
+	var class_id: String = String(header.get("class", ""))
+	if _classes.has(class_id):
+		_start(slot, String(header["mode"]), true, class_id)
+	else:
+		_show_classes(slot, String(header["mode"]), true)
+
+
+## Öffnet den Ordner im Explorer, der Bericht vom letzten Mal ist dort schon ausgewählt.
+func _open_report() -> void:
+	var file_path: String = ProjectSettings.globalize_path(Program.crash_report)
+	var opened: bool = OS.shell_show_in_file_manager(file_path) == OK
+	_status.text = "Der Bericht vom letzten Mal: %s" % (file_path.get_file() if opened else file_path)
+
+
+func _show_modes(slot: int) -> void:
 	_clear(_slots_box)
 	_clear(_mode_box)
+	_status.text = ""
 	var title := Label.new()
 	title.text = "Neues Spiel auf Platz %d – wähle einen Spielmodus" % slot
 	_mode_box.add_child(title)
-	if occupied:
+	SaveGame.remember(slot)  # von genau diesem Stand ist jetzt die Rede, vor jedem späteren fragt das Spiel beim Speichern
+	var other: Dictionary = _loadable(slot, SaveGame.OTHER_GAME)
+	if not other.is_empty():
 		var warning := Label.new()
-		warning.text = "Achtung: Der vorhandene Spielstand auf diesem Platz wird überschrieben."
+		warning.text = "Achtung: Auf einen Platz passen zwei Spiele. Dieses hier geht verloren, sobald das neue gespeichert ist:\n%s" \
+			% save_text(other, _modes, _classes, _difficulties)
 		warning.add_theme_color_override("font_color", WARNING_COLOR)
 		_mode_box.add_child(warning)
+	elif not (_loadable(slot, SaveGame.LAST).is_empty() and _loadable(slot, SaveGame.PREVIOUS).is_empty()):
+		var hint := Label.new()
+		hint.text = "Das Spiel, das hier schon liegt, bleibt erhalten: Es steht dann als „voriges Spiel“ auf dem Startbildschirm."
+		_mode_box.add_child(hint)
 	for mode_id: String in _modes:
 		_add_choice(String(_modes[mode_id].get("name", mode_id)), String(_modes[mode_id].get("description", "")),
 			_show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_classes.bind(slot, mode_id, false))
@@ -121,7 +218,7 @@ func _show_difficulties(slot: int, mode_id: String) -> void:
 		_mode_box.add_child(label)
 	for id: String in _difficulties:
 		_add_choice(String(_difficulties[id].get("name", id)), GameMode.difficulty_text(mode_id, id), _show_classes.bind(slot, mode_id, false, id))
-	_add_button(_mode_box, "Zurück", _show_modes.bind(slot, SaveGame.exists(slot)))
+	_add_button(_mode_box, "Zurück", _show_modes.bind(slot))
 
 
 ## Eine Wahl: links der Knopf, rechts die Beschreibung.
@@ -156,8 +253,15 @@ func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: S
 		_add_text(card, String(_classes[class_id].get("description", "")))
 		if bool(_classes[class_id].get("combat", false)) and not _has_enemy(_modes[mode_id]):
 			_add_text(card, "Ohne Gegner bringt diese Klasse wenig.").add_theme_color_override("font_color", WARNING_COLOR)
-	var back: Callable = _show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_modes.bind(slot, SaveGame.exists(slot))
+	var back: Callable = _show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_modes.bind(slot)
 	_add_button(_mode_box, "Zurück", _show_slots if load_save else back)
+	_fit_stages()
+
+
+## Die Bühnen der Klassen so fein wie der Bildschirm, sonst sind ihre Bilder auf einem großen unscharf.
+func _fit_stages() -> void:
+	for stage: SubViewport in _mode_box.find_children("*", "SubViewport", true, false):
+		stage.size = Vector2(CARD_SIZE) * get_viewport().get_stretch_transform().get_scale()
 
 
 static func _has_enemy(mode: Dictionary) -> bool:
@@ -165,9 +269,8 @@ static func _has_enemy(mode: Dictionary) -> bool:
 
 
 ## Die Figur einer Klasse auf einer eigenen kleinen Bühne, von vorn und in Bewegung.
-func _figure_view(entry: Dictionary) -> SubViewportContainer:
+func _figure_view(entry: Dictionary) -> TextureRect:
 	var stage := SubViewport.new()
-	stage.size = CARD_SIZE
 	stage.own_world_3d = true
 	stage.transparent_bg = true
 	stage.msaa_3d = Viewport.MSAA_4X
@@ -189,7 +292,10 @@ func _figure_view(entry: Dictionary) -> SubViewportContainer:
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-35.0, 150.0, 0.0)
 	stage.add_child(light)
-	var view := SubViewportContainer.new()
+	var view := TextureRect.new()
+	view.custom_minimum_size = CARD_SIZE
+	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	view.texture = stage.get_texture()
 	view.add_child(stage)
 	return view
 
@@ -210,9 +316,11 @@ func _start(slot: int, mode_id: String, load_save: bool, class_id: String, diffi
 	GameSession.difficulty_id = difficulty_id
 	GameSession.class_id = class_id
 	GameSession.load_save = load_save
+	Program.crash_report = ""  # nach der Partie ist „beim letzten Mal“ eine andere
 	_clear(_slots_box)
 	_clear(_mode_box)
 	_status.text = "Die Welt wird geladen …"
+	Program.note(_status.text)
 	await get_tree().process_frame  # erst den Text zeigen, das Laden hält das Bild kurz an
 	await get_tree().process_frame
 	get_tree().change_scene_to_file(WORLD_SCENE)

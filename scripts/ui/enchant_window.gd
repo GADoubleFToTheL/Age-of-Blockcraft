@@ -49,7 +49,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, enchantmen
 	box.add_child(columns)
 	_item_list = VBoxContainer.new()
 	_item_list.custom_minimum_size.x = 260.0
-	columns.add_child(_item_list)
+	columns.add_child(FittedScroll.new(_item_list))
 	columns.add_child(VSeparator.new())
 	var right := VBoxContainer.new()
 	right.custom_minimum_size.x = 520.0

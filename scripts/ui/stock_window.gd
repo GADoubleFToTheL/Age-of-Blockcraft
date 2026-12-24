@@ -40,7 +40,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	box.add_child(HSeparator.new())
 	_rows = VBoxContainer.new()
 	_rows.custom_minimum_size.x = 420.0
-	box.add_child(_rows)
+	box.add_child(FittedScroll.new(_rows))
 	box.add_child(HSeparator.new())
 	var help := Label.new()
 	help.text = "Nehmen legt die Rohstoffe ins Inventar · E oder Esc: schließen"

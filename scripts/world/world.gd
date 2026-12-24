@@ -23,21 +23,29 @@ var _reported: String = ""
 var _buildings_data: Dictionary
 var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände (für den Spielstand)
 var _forest: Forest
+var _game: int = randi()  ## Kennung dieses Spiels: daran merkt SaveGame, dass auf dem Platz vorher ein anderes lag
 var _play_time: float = 0.0  ## Sekunden, die in dieser Welt schon gespielt wurden
 var _autosave_seconds: float = 0.0  ## Abstand des automatischen Speicherns (0 = aus)
 var _autosave_left: float = 0.0
 var _saving: bool = false
 var _last_save_ok: bool = false
 var _leave_unsaved: bool = false  ## das Speichern beim Verlassen ist schon einmal gescheitert: die nächste Wahl geht ohne
+var _answer: String = "overwrite"  ## letzte Antwort auf die Frage, ob ein anderer Stand überschrieben werden darf (OverwriteWindow)
+var _declined: String = ""  ## Kennung des Stands, der bleiben soll: seinetwegen fragt das automatische Speichern nicht noch einmal
 var _mode: Dictionary  ## gewählter Spielmodus (data/modes.json): Ziel und ob es einen Gegner gibt  ## zuletzt gemeldetes Spielende ("won"/"lost"); jedes wird nur einmal gemeldet
 
 
 func _ready() -> void:
 	_mode = GameData.mode()
-	# Laden: der Startbildschirm hat geprüft, dass der Stand lesbar ist. Ist er es doch nicht, beginnt ein neues Spiel.
+	# Laden: der Startbildschirm hat geprüft, dass der Stand lesbar ist. Ist er es doch nicht, beginnt ein neues Spiel. Das wird
+	# nicht gespeichert, sonst verdrängte es auf dem Platz den vorigen Stand.
 	var saved: Dictionary = SaveGame.read(GameSession.slot) if GameSession.load_save and GameSession.slot > 0 else {}
+	if GameSession.load_save and saved.is_empty():
+		GameSession.slot = 0
+	var header: Dictionary = {} if saved.is_empty() else SaveGame.read_header(GameSession.slot)
 	if not saved.is_empty():  # vor dem Einlesen der Daten: davon hängt ab, wie stark der Gegner ist
-		GameSession.difficulty_id = String(SaveGame.read_header(GameSession.slot).get("difficulty", GameSession.DEFAULT_DIFFICULTY))
+		GameSession.difficulty_id = String(header.get("difficulty", GameSession.DEFAULT_DIFFICULTY))
+		_game = int(header.get("game", 0))
 	var blocks: Dictionary = GameData.load_game(GameData.BLOCKS_PATH)
 	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
 	var mesher := VoxelMesherBlocky.new()
@@ -63,7 +71,7 @@ func _ready() -> void:
 
 	var settings: Dictionary = GameData.load_game(GameData.SETTINGS_PATH)
 	var view_distance: int = int(settings.get("view_distance", 128))
-	_terrain.max_view_distance = view_distance
+	_terrain.max_view_distance = 512  # deckelt alle Betrachter; wie weit geladen wird, steht bei jedem selbst (Figur, Dörfer, Karte)
 	_viewer.view_distance = view_distance
 	var effects: Dictionary = settings.get("effects", {})
 	_sun.shadow_enabled = bool(effects.get("shadows", true))
@@ -90,8 +98,7 @@ func _ready() -> void:
 		enemy.enemies = [_village]
 	_village.leader = _player  # gegnerische Soldaten greifen auch die Figur an
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
-	for section: Vector3i in saved.get("terrain", {}):
-		_world_access.changed_sections[section] = true  # bleiben geändert, auch wenn dort nichts Neues passiert
+	_world_access.saved_sections = saved.get("terrain", {})  # bleiben im Stand, auch wenn dort nichts Neues passiert
 	_world_access.removed.connect(func(pos: Vector3i, block_name: String) -> void:
 		Sounds.at(Sounds.of_block("break", blocks.get(block_name, {})), Vector3(pos) + Vector3.ONE * 0.5))
 	_world_access.placed.connect(func(pos: Vector3i) -> void:
@@ -109,7 +116,7 @@ func _ready() -> void:
 	_player.hero = Hero.new(GameData.load_game(GameData.CLASSES_PATH), GameSession.class_id, items)
 	_player.setup(_terrain, library, blocks, items, GameData.load_game(GameData.PLAYER_PATH),
 		_village, _buildings_data, buildings_root,
-		_world_access, settings.get("map_camera", {}), float(view_distance - 32),
+		_world_access, settings.get("map_camera", {}),
 		GameData.load_game(GameData.ENCHANTMENTS_PATH))
 	_player.get_node("BuildMode").building_placed.connect(_on_building_placed)
 	_forest = Forest.new()
@@ -126,10 +133,14 @@ func _ready() -> void:
 		_ai.leader_due.connect(_on_leader_due)
 		_add_anchor(_ai.center)
 	_village.research.milestone.connect(func(_title: String, points: int) -> void: _player.hero.gain("milestone", points))
+	var errors: int = Program.script_errors
 	if not saved.is_empty():
 		_restore(saved)  # vor den Verbindungen unten: das Wiederaufbauen soll kein Spielende melden
+	var incomplete: bool = Program.script_errors > errors
+	if incomplete:
+		GameSession.slot = 0  # es fehlt womöglich ein Teil: nie speichern, das verdrängte den guten Stand
 	var note: String = String(_mode.get("goal_text", ""))
-	if saved.is_empty() or String(SaveGame.read_header(GameSession.slot).get("class", "")) != _player.hero.class_id:  # neu, oder nachgewählt
+	if saved.is_empty() or String(header.get("class", "")) != _player.hero.class_id:  # neu, oder nachgewählt
 		var start_items: Dictionary = _player.hero.info("start_items", {})
 		for item_id: String in start_items:
 			var rest: int = _player.inventory.add(item_id, int(start_items[item_id]))
@@ -139,11 +150,18 @@ func _ready() -> void:
 	_autosave_seconds = float(settings.get("autosave_minutes", 5.0)) * 60.0
 	_autosave_left = _autosave_seconds
 	_player.menu_chosen.connect(_on_menu_chosen)
-	get_tree().auto_accept_quit = GameSession.slot <= 0  # mit Speicherplatz: erst speichern, dann schließen
+	get_tree().auto_accept_quit = false  # siehe _notification
 	for village: Village in _villages:
 		village.changed.connect(_check_end)  # ein zerstörtes Gebäude meldet das Dorf als Änderung
 		village.research.changed.connect(_check_end)  # Ziel "Zeitalter erreichen"
-	_player.show_message("Der Spielstand war nicht lesbar – ein neues Spiel beginnt" if GameSession.load_save and saved.is_empty() else note, 8.0)
+	Program.note("Welt bereit: Platz %d, %s, Modus %s, Gegner %s, Klasse %s" % [GameSession.slot, "neues Spiel" if saved.is_empty() \
+		else "gespeichert nach %s mit Version %s" % [SaveGame.play_time_text(_play_time), header.get("game_version", "unbekannt")],
+		GameSession.mode_id, GameSession.difficulty_id, GameSession.class_id])
+	if GameSession.load_save and saved.is_empty():
+		note = "Der Spielstand war nicht lesbar. Dieses neue Spiel wird nicht gespeichert: Esc führt zum Startbildschirm."
+	elif incomplete:
+		note = "Beim Laden ging etwas schief. Damit dein Spielstand heil bleibt, wird diese Partie nicht gespeichert: Esc führt zum Startbildschirm."
+	_player.show_message(note, 8.0 if GameSession.slot > 0 else 20.0)
 
 
 func _exit_tree() -> void:
@@ -184,7 +202,7 @@ func _process(delta: float) -> void:
 		_autosave_left -= delta
 		if _autosave_left <= 0.0:
 			_autosave_left = _autosave_seconds
-			save_game()
+			save_game("auto")
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
 	for village: Village in _villages:
 		village.research.add_points(village.research_per_second() * delta)
@@ -355,9 +373,10 @@ func _block_id(library: VoxelBlockyLibrary, block_name: String) -> int:
 	return id
 
 
-## Schreibt den Spielstand auf den gewählten Platz (ohne Platz: nichts). Als Hintergrund-Aufgabe: sie wartet,
-## bis das Gelände seine Änderungen herausgegeben hat (await). true = gespeichert.
-func save_game() -> bool:
+## Schreibt den Spielstand auf den gewählten Platz (ohne Platz: nichts). Als Hintergrund-Aufgabe (await): Geschrieben wird erst im
+## nächsten Bild, und vielleicht fragt sie vorher den Spieler. true = gespeichert.
+## cause: "auto" = automatisches Speichern, "leave" = beim Verlassen, "" = der Spieler will es so.
+func save_game(cause: String = "") -> bool:
 	if GameSession.slot <= 0:
 		return false
 	if _saving:  # es läuft schon ein Speichern (z. B. das automatische): dessen Ende abwarten genügt
@@ -365,23 +384,48 @@ func save_game() -> bool:
 			await get_tree().process_frame
 		return _last_save_ok
 	_saving = true
-	var terrain: Dictionary = await _world_access.save_terrain()
-	var now: Dictionary = Time.get_datetime_dict_from_system()
-	var header: Dictionary = {"mode": GameSession.mode_id, "difficulty": GameSession.difficulty_id, "class": _player.hero.class_id, "level": _player.hero.age,
-		"play_time": _play_time, "block_names": _block_names,
-		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
-	var state: Dictionary = {"terrain": terrain, "play_time": _play_time, "player": _player.save_state(),
-		"villages": _villages.map(_village_state), "forest": _forest.save_state(),
-		"ai": {} if _ai == null else _ai.save_state(),
-		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported}}
-	var ok: bool = SaveGame.write(GameSession.slot, header, state)
+	var ok: bool = await _write_save(cause) == true  # nach einem Skriptfehler darin kommt null: Das Spiel bleibt trotzdem bedienbar
 	_saving = false
 	_last_save_ok = ok
+	_player.get_node("HUD/Unsaved").visible = not ok
 	if ok:
 		_leave_unsaved = false  # der nächste Fehlschlag beim Verlassen warnt wieder
 	if not ok or not _player.is_building():  # im Bau-Modus steht dort der Bau-Hinweis: den lässt das automatische Speichern stehen
-		_player.show_message("Gespeichert" if ok else "Speichern fehlgeschlagen!", 3.0)
+		_player.show_message("Gespeichert" if ok else "Speichern fehlgeschlagen!" if _answer == "overwrite"
+			else "Nicht gespeichert: Auf deinem Platz liegt ein anderer Spielstand", 3.0 if ok else 6.0)
 	return ok
+
+
+func _write_save(cause: String) -> bool:
+	var now: Dictionary = Time.get_datetime_dict_from_system()
+	var header: Dictionary = {"mode": GameSession.mode_id, "difficulty": GameSession.difficulty_id, "class": _player.hero.class_id, "level": _player.hero.age,
+		"game": _game, "play_time": _play_time, "block_names": _block_names, "game_version": Program.version(),
+		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
+	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "player": _player.save_state(),
+		"villages": _villages.map(_village_state), "forest": _forest.save_state(),
+		"ai": {} if _ai == null else _ai.save_state(),
+		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported}}
+	var content: PackedByteArray = SaveGame.pack(header, state)
+	await get_tree().process_frame  # Einsammeln und Schreiben auf zwei Bilder verteilt: Bei großen Ständen ruckelt es sonst
+	return await _may_overwrite(header, cause) and SaveGame.store(GameSession.slot, content)
+
+
+## Liegt auf dem Platz ein Stand, den dieses Spiel nicht kennt, entscheidet der Spieler. Das automatische Speichern fragt wegen
+## desselben Stands nur einmal, danach meldet es nur noch, dass es nicht speichert.
+func _may_overwrite(header: Dictionary, cause: String) -> bool:
+	var other: String = SaveGame.other_save(GameSession.slot)
+	if cause == "auto" and not other.is_empty() and other == _declined:
+		_answer = "back"  # nicht "skip": ein Verlassen, das gerade auf dieses Speichern wartet, darf nicht ohne Frage gehen
+		return false
+	var asked: String = ""
+	_answer = "overwrite"
+	while _answer == "overwrite" and not other.is_empty() and other != asked:
+		var again: bool = not asked.is_empty()
+		asked = other
+		_answer = await OverwriteWindow.ask(_player.get_node("HUD"), header, cause == "leave", again)
+		other = SaveGame.other_save(GameSession.slot)  # während der Frage kann das zweite Fenster noch einmal gespeichert haben
+	_declined = "" if _answer == "overwrite" else asked
+	return _answer == "overwrite"
 
 
 ## Ein Dorf für den Spielstand. Das Hauptlager als Platz in der Gebäude-Liste (-1 = keins).
@@ -453,28 +497,22 @@ func _on_menu_chosen(action: String) -> void:
 ## Scheitert das Speichern, bleibt das Spiel offen (sonst wäre der Fortschritt ohne Warnung weg). Erst die zweite
 ## Wahl verlässt es dann ohne Speichern.
 func _leave(to_menu: bool) -> void:
-	if GameSession.slot > 0 and not await save_game() and not _leave_unsaved:
-		_leave_unsaved = true
-		_player.show_message("Speichern fehlgeschlagen! Noch einmal wählen, um ohne Speichern zu gehen.", 10.0)
-		return
+	if GameSession.slot > 0 and not await save_game("leave"):
+		if _answer == "back":
+			return
+		if _answer == "overwrite" and not _leave_unsaved:
+			_leave_unsaved = true
+			_player.show_message("Speichern fehlgeschlagen! Noch einmal wählen, um ohne Speichern zu gehen.", 10.0)
+			return
 	if to_menu:
-		get_tree().change_scene_to_file(MENU_SCENE)
+		# Erst die Welt wegräumen. Beim bloßen Wechsel baut die Voxel-Engine noch Gelände ohne Welt und füllt den Bericht mit Fehlern.
+		get_tree().unload_current_scene.call_deferred()
+		get_tree().change_scene_to_file.call_deferred(MENU_SCENE)
 	else:
-		_quit(get_tree())
+		Program.quit(get_tree())
 
 
-## Die Voxel-Engine stürzt beim Beenden ab, solange noch Gelände auf sein Freigeben wartet. Also erst die Welt entladen (damit
-## kein neues dazukommt), dann warten, bis nichts mehr ansteht – höchstens ein paar Sekunden. Statisch, weil die Welt dann weg ist.
-static func _quit(tree: SceneTree) -> void:
-	tree.unload_current_scene.call_deferred()
-	for i: int in 300:
-		await tree.process_frame
-		if tree.current_scene == null and int(VoxelEngine.get_stats()["tasks"]["main_thread"]) == 0:
-			break
-	tree.quit()
-
-
-## Fenster schließen (X oder Alt+F4): erst speichern.
+## Fenster schließen (X oder Alt+F4): wie „Speichern und beenden“.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and GameSession.slot > 0:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_leave(false)

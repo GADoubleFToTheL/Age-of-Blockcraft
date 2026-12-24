@@ -7,6 +7,10 @@ extends Control
 signal chosen(action: String)  ## "resume", "save", "menu", "quit" oder "difficulty" (umgestellt, dabei bleibt das Menü offen)
 
 var _difficulty: Button  ## null im Modus ohne Gegner
+var _save: Button
+var _to_menu: Button
+var _quit: Button
+var _help: Label
 
 
 func _ready() -> void:
@@ -30,20 +34,36 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 28)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
-	var saves: bool = GameSession.slot > 0
 	_add_slider(box, "Geräusche", "effects")
 	_add_slider(box, "Musik", "music")
 	if bool(GameData.mode().get("enemy", true)):
 		_difficulty = _add_button(box, "", _next_difficulty)
 		_show_difficulty()
 	_add_button(box, "Weiterspielen", chosen.emit.bind("resume"))
-	_add_button(box, "Speichern", chosen.emit.bind("save")).disabled = not saves
-	_add_button(box, "Speichern und zum Startbildschirm" if saves else "Zum Startbildschirm", chosen.emit.bind("menu"))
-	_add_button(box, "Speichern und beenden" if saves else "Beenden", chosen.emit.bind("quit"))
-	var help := Label.new()
-	help.text = "Esc: weiterspielen" if saves else "Ohne Speicherplatz gestartet: es wird nicht gespeichert"
-	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(help)
+	_save = _add_button(box, "Speichern", chosen.emit.bind("save"))
+	_to_menu = _add_button(box, "", chosen.emit.bind("menu"))
+	_quit = _add_button(box, "", chosen.emit.bind("quit"))
+	_help = _add_line(box, "")
+	_add_line(box, "Version %s" % Program.version())
+	visibility_changed.connect(_show_saving)
+	_show_saving()
+
+
+## Bei jedem Öffnen: Ob diese Partie gespeichert wird, weiß die Welt erst nach dem Laden (einen beschädigten Stand überschreibt sie nie).
+func _show_saving() -> void:
+	var saves: bool = GameSession.slot > 0
+	_save.disabled = not saves
+	_to_menu.text = "Speichern und zum Startbildschirm" if saves else "Zum Startbildschirm"
+	_quit.text = "Speichern und beenden" if saves else "Beenden"
+	_help.text = "Esc: weiterspielen" if saves else "Diese Partie wird nicht gespeichert"
+
+
+func _add_line(box: VBoxContainer, text: String) -> Label:
+	var line := Label.new()
+	line.text = text
+	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(line)
+	return line
 
 
 func _add_button(box: VBoxContainer, text: String, action: Callable) -> Button:

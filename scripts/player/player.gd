@@ -29,7 +29,8 @@ const SWING_SECONDS: float = 0.3  ## hin und zurück; so oft klingt auch ein Blo
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _ground_loaded: bool = false
 
-@onready var _head: Node3D = $Head
+@onready var _head: Node3D = $Head  ## mit Kamera; hängt nicht am Körper (top_level), siehe _place_head
+@onready var _eye_height: float = _head.position.y
 ## Zwei Teleskopstangen: erst vom Kopf zur Schulter, dann nach hinten. Beide fahren bei Wänden ein,
 ## so landet die Kamera nie im Fels (auch nicht in engen Tunneln).
 @onready var _shoulder_arm: SpringArm3D = $Head/ShoulderArm
@@ -78,7 +79,7 @@ var _walked: float = 0.0  ## Weg seit dem letzten Schritt
 ## Wird von der Welt aufgerufen, sobald Blöcke und Daten geladen sind.
 func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionary, items: Dictionary,
 		player_data: Dictionary, own_village: Village, buildings: Dictionary, buildings_root: Node3D,
-		world: WorldAccess, map_camera: Dictionary, map_pan_limit: float, enchantments: Dictionary = {}) -> void:
+		world: WorldAccess, map_camera: Dictionary, enchantments: Dictionary = {}) -> void:
 	_items = items
 	_enchantments = enchantments
 	_blocks = blocks
@@ -120,7 +121,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 		if action != "resume":
 			menu_chosen.emit(action))
 	_hud.end_window.menu_requested.connect(func() -> void: menu_chosen.emit("menu"))
-	_map_view.setup(world, village, map_camera, map_pan_limit)
+	_map_view.setup(world, village, map_camera)
 	_map_view.hint.connect(_hud.show_hint)
 	_interaction.usable_building_changed.connect(func(building: Building) -> void:
 		_hud.show_interact_hint("" if building == null else "E: %s benutzen" % String(building.data.get("name", "?"))))
@@ -148,9 +149,9 @@ func save_state() -> Dictionary:
 
 ## Nach setup(): stellt die Figur an ihren gespeicherten Ort. Sie fällt erst, wenn das Gelände dort trägt.
 func load_state(state: Dictionary) -> void:
-	global_position = state.get("position", global_position)
 	rotation.y = float(state.get("yaw", 0.0))
 	_head.rotation.x = float(state.get("pitch", 0.0))
+	_put_at(state.get("position", global_position))
 	_ground_loaded = false
 	hero.load_state(state.get("hero", {}))
 	inventory.load_state(state.get("inventory", {}))
@@ -197,8 +198,8 @@ func _die(attacker: Node3D) -> void:
 	untargetable = true  # sonst würden die Angreifer sie am Lager gleich wieder besiegen
 	_protected_left = _protection
 	var home: Building = village.main_building
-	global_position = _spawn_point if home == null \
-		else Vector3(home.get_aabb().get_center().x, home.get_aabb().end.y + 0.1, home.get_aabb().get_center().z)
+	_put_at(_spawn_point if home == null
+		else Vector3(home.get_aabb().get_center().x, home.get_aabb().end.y + 0.1, home.get_aabb().get_center().z))
 	_hud.show_hint("Der Anführer des Gegners hat dich besiegt. Rohstoffe verloren – komm mit Soldaten wieder!"
 		if attacker is Villager and attacker == (attacker as Villager).village.leader
 		else "Du wurdest besiegt – die Rohstoffe aus dem Inventar sind verloren", 6.0)
@@ -229,6 +230,14 @@ func _ready() -> void:
 	_spring_arm.add_excluded_object(get_rid())
 	_set_third_person(false)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## screen_relative statt relative: Die Oberfläche wächst mit dem Bildschirm, die Drehung für denselben Mausweg nicht.
+func _look(event: InputEventMouseMotion) -> void:
+	var motion: Vector2 = event.screen_relative * mouse_sensitivity
+	rotate_y(deg_to_rad(-motion.x))
+	_head.rotation.x = clampf(_head.rotation.x - deg_to_rad(motion.y), deg_to_rad(-89.0), deg_to_rad(89.0))
+	_place_head()  # ein Klick im selben Bild zielt schon dorthin
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -266,9 +275,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return  # in der Kartenansicht steuert MapView; kein Umschauen, keine Schnellleiste, Klick fängt die Maus nicht ein
 	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and captured:
-		var motion: Vector2 = (event as InputEventMouseMotion).relative * mouse_sensitivity
-		rotate_y(deg_to_rad(-motion.x))
-		_head.rotation.x = clampf(_head.rotation.x - deg_to_rad(motion.y), deg_to_rad(-89.0), deg_to_rad(89.0))
+		_look(event as InputEventMouseMotion)
 	elif captured and inventory != null and (_handle_hotbar_input(event) or _handle_ability_input(event)):
 		get_viewport().set_input_as_handled()
 	elif inventory != null and event.is_action_pressed("inventory"):
@@ -297,13 +304,30 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _process(_delta: float) -> void:
+	_place_head()
+
+
+## Gerechnet wird 60-mal je Sekunde, gezeichnet auf schnellen Bildschirmen öfter: Der Körper gleitet dazwischen (physics_interpolation),
+## der Kopf mit der Kamera auch. Nur der Blick wartet nicht, er folgt der Maus sofort.
+func _place_head() -> void:
+	_head.global_position = get_global_transform_interpolated().origin + Vector3.UP * _eye_height
+	_head.rotation.y = rotation.y
+
+
+## An einen anderen Ort stellen, ohne dass man die Figur dorthin gleiten sieht.
+func _put_at(place: Vector3) -> void:
+	global_position = place
+	reset_physics_interpolation()
+
+
 func _physics_process(delta: float) -> void:
 	if not _is_terrain_ready():
 		return  # nicht fallen, bevor das Gelände (mit Kollision) geladen ist, auch nicht beim Loslaufen in frisches Gelände
 	if not _ground_loaded:  # gerade erst hierher gestellt: Start, Laden oder Niederlage
 		_ground_loaded = _is_ground_below()
 		while _is_in_block():  # z. B. im Laub über dem Lagerdach: von selbst käme sie dort nie mehr heraus
-			global_position.y += 1.0
+			_put_at(global_position + Vector3.UP)
 		return
 	if _uses_building and not Combat.is_alive(_used_building):
 		_set_window(null)  # das Gebäude wurde zerstört: sein Fenster geht zu
@@ -395,12 +419,12 @@ func _handle_ability_input(event: InputEvent) -> bool:
 
 func _set_map_view(open: bool) -> void:
 	_build_mode.set_active(false)
-	_map_view.set_active(open)
+	_hud.set_map_mode(open)
+	_map_view.set_active(open)  # nach der Anzeige: Lädt das Gelände noch, ersetzt dieser Hinweis den zur Bedienung
 	if _map_view.active:
 		_ears.clear_current()  # in der Karte hört man dort, wo ihre Kamera steht
 	else:
 		_ears.make_current()
-	_hud.set_map_mode(open)
 	_body.visible = open or _spring_arm.spring_length > 0.0  # in der Karte sieht man die eigene Figur
 	_update_held()
 
@@ -415,6 +439,7 @@ func _set_window(window: Control, close_action: String = "") -> void:
 	_window = window
 	_window_action = close_action
 	if window != null:
+		Program.note("Fenster: %s (%s)" % [window.get_script().get_global_name(), close_action])
 		_build_mode.set_active(false)
 		window.call("open")
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

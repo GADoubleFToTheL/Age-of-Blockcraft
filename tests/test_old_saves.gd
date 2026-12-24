@@ -14,7 +14,8 @@ func before() -> void:
 
 
 func after() -> void:
-	DirAccess.remove_absolute(SaveGame.path(1))
+	for file: String in DirAccess.get_files_at(SaveGame.dir):
+		DirAccess.remove_absolute(SaveGame.dir.path_join(file))
 	DirAccess.remove_absolute(SaveGame.dir)
 	SaveGame.dir = "user://saves"
 	GameSession.slot = 0

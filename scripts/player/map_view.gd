@@ -3,11 +3,17 @@ extends Node3D
 ## Kartenansicht (Taste Tab): Kamera schräg von oben. W A S D verschieben, Mausrad zoomen, Q/E drehen.
 ## Dieser Knoten ist der Drehpunkt am Boden; die Kamera hängt schräg darüber und schaut auf ihn.
 ## Linke Maustaste ziehen/klicken wählt Dorfbewohner aus, Rechtsklick gibt einen Befehl.
+##
+## Boden: Die Figur hat Gelände nur um sich herum, Dörfer haben keins zum Ansehen. Wo die Karte weiter hinsieht, lädt ihr „Auge“
+## (ein VoxelViewer nur für Bilder) den Boden nach. Dahinter liegt Dunst: nirgends ein Haus ohne Boden, nirgends eine Kante.
 
 signal hint(text: String, seconds: float)
 
+const TOO_FAR: String = "Zu weit weg – geh mit der Figur näher heran"
+const LOADING: String = "Das Gelände lädt noch …"
 const CLICK_GROW: float = 8.0  ## ein einfacher Klick zählt als kleines Rechteck um den Mauszeiger
-const COMMAND_REACH: float = 400.0
+const HAZE_SPEED: float = 60.0  ## Blöcke pro Sekunde, um die der Dunst zurückweicht, sobald neuer Boden da ist
+const BACKLOG: int = 100  ## Hat die Engine so viele Bodenstücke in Arbeit, wächst das Auge der Karte erst einmal nicht weiter
 
 var active: bool = false
 var selected: Array[Villager] = []
@@ -22,16 +28,20 @@ var _zoom_max: float = 80.0
 var _zoom_step: float = 5.0
 var _zoom_start: float = 35.0
 var _distance: float = 35.0
-var _pan_limit: float = 96.0
+var _view_extra: int = 80  ## so viele Blöcke weiter als um die Figur lädt das Auge, und so weit um sie herum geht die Karte
+var _reach: float = 0.0  ## so weit liegt rund um den Drehpunkt sichtbarer Boden, danach richtet sich der Dunst
+var _eye_loaded: int = 0  ## so weit hat das Auge seinen Boden beisammen (view_distance: so weit hat es ihn bestellt)
 var _drag_from: Vector2
 var _dragging: bool = false
 
 @onready var _player: Player = get_parent()
 @onready var _camera: Camera3D = $Camera
 @onready var _hud: Hud = get_parent().get_node("HUD")
+@onready var _viewer: VoxelViewer = get_parent().get_node("VoxelViewer")  ## lädt den Boden rund um die Figur
+@onready var _eye: VoxelViewer = get_parent().get_node("MapEye")  ## Sichtweite 0 = zu
 
 
-func setup(world: WorldAccess, village: Village, cam: Dictionary, pan_limit: float) -> void:
+func setup(world: WorldAccess, village: Village, cam: Dictionary) -> void:
 	_world = world
 	_village = village
 	_pitch = float(cam.get("pitch", _pitch))
@@ -41,7 +51,7 @@ func setup(world: WorldAccess, village: Village, cam: Dictionary, pan_limit: flo
 	_zoom_max = float(cam.get("zoom_max", _zoom_max))
 	_zoom_step = float(cam.get("zoom_step", _zoom_step))
 	_zoom_start = float(cam.get("zoom_start", _zoom_start))
-	_pan_limit = pan_limit
+	_view_extra = int(cam.get("view_extra", _view_extra))
 
 
 func set_active(on: bool) -> void:
@@ -53,7 +63,10 @@ func set_active(on: bool) -> void:
 		rotation = Vector3(0.0, _player.rotation.y, 0.0)
 		_distance = clampf(_zoom_start, _zoom_min, _zoom_max)
 		_place_camera()
-		_camera.environment = clear_view(_camera.get_world_3d().environment)
+		_camera.environment = own_haze(_camera.get_world_3d().environment)
+		_reach = _visible_reach()
+		if _reach < WorldAccess.SECTION * 2:  # gleich nach dem Laden eines Spielstands: Statt des Dorfes ist noch fast nur Dunst zu sehen
+			hint.emit(LOADING, 3.0)
 		_camera.make_current()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
@@ -74,6 +87,26 @@ static func clamp_to_radius(center: Vector2, pos: Vector2, radius: float) -> Vec
 	return center + (pos - center).limit_length(maxf(radius, 0.0))  # kleine Sichtweite: nicht verschieben statt hin und her springen
 
 
+## Anfang und Ende des Dunstes ab der Kamera, wenn rund um den Drehpunkt reach Blöcke Boden zu sehen sind. Er ist dicht, bevor irgendeine
+## Sichtlinie diesen Kreis verlässt, und das geschieht zuerst in einer Bildecke. camera: Lage der Kamera ab dem Drehpunkt,
+## corners: Sichtlinien (Länge 1) durch die obere und die untere Ecke.
+static func haze_range(reach: float, camera: Vector3, corners: Array[Vector3]) -> Vector2:
+	var from := Vector2(camera.x, camera.z)
+	var end: float = INF
+	for corner: Vector3 in corners:
+		var line := Vector2(corner.x, corner.z)
+		var middle: float = -from.dot(line) / line.length_squared()  # hier kommt die Sichtlinie dem Drehpunkt am nächsten
+		var half: float = sqrt(maxf(reach * reach - (from + line * middle).length_squared(), 0.0)) / line.length()  # von dort bis zum Kreis
+		end = minf(end, middle + half)
+	return Vector2(end - camera.length() * 0.4, end)
+
+
+## So weit weg (in Blickrichtung gemessen, wie "far" der Kamera) ist am oberen Bildrand Boden, der drop Blöcke unter der Kamera liegt.
+static func depth_at_top(pitch_deg: float, fov_deg: float, drop: float) -> float:
+	var pitch: float = deg_to_rad(pitch_deg)
+	return drop / (sin(pitch) - tan(deg_to_rad(fov_deg / 2.0)) * cos(pitch))
+
+
 ## Auswahlrechteck zwischen zwei Mauspunkten, in jede Zugrichtung; ein Klick ergibt ein kleines Quadrat.
 static func drag_rect(a: Vector2, b: Vector2) -> Rect2:
 	return Rect2(a, b - a).abs().grow(CLICK_GROW)
@@ -88,10 +121,12 @@ static func indices_in_rect(points: Array[Vector2], visible: Array[bool], rect: 
 	return result
 
 
-## Block unter dem Mauszeiger (Strahl von der Kartenkamera); null ohne Treffer.
+## Block unter dem Mauszeiger (Strahl von der Kartenkamera); null im Dunst und dort, wo niemand hinkommt: Die Karte zeigt mehr
+## Boden, als trägt (WorldAccess.map_eye). Einheiten blieben an dessen Rand stehen.
 func pointed_voxel() -> VoxelRaycastResult:
 	var mouse: Vector2 = get_viewport().get_mouse_position()
-	return _world.raycast(_camera.project_ray_origin(mouse), _camera.project_ray_normal(mouse), COMMAND_REACH)
+	var hit: VoxelRaycastResult = _world.raycast(_camera.project_ray_origin(mouse), _camera.project_ray_normal(mouse), _camera.environment.fog_depth_end)
+	return hit if hit != null and _world.has_collision(hit.position) else null
 
 
 ## Taste F: ausgewählte Dorfbewohner folgen der Figur; folgen schon alle, bleiben sie stehen. Gibt den Hinweis zurück.
@@ -131,7 +166,14 @@ func release() -> String:
 
 
 func _process(delta: float) -> void:
+	if _world == null:
+		return
 	if not active:
+		_world.map_eye = _eye.view_distance > 0  # vor dem Schließen: Sein Gelände liegt noch ein Bild länger da
+		if _world.map_eye:
+			_eye.view_distance = 0
+			_eye_loaded = 0
+			_eye.position = Vector3.ZERO  # bei der Figur: Ganz zu bekommt man es nicht, ein paar Abschnitte bleiben geladen
 		return
 	if _dragging:
 		_hud.show_selection_box(drag_rect(_drag_from, get_viewport().get_mouse_position()))
@@ -140,14 +182,61 @@ func _process(delta: float) -> void:
 	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var move: Vector3 = Vector3(input.x, 0.0, input.y).rotated(Vector3.UP, rotation.y) * _pan_speed * delta
 	rotation.y += Input.get_axis("map_rotate_left", "map_rotate_right") * deg_to_rad(_rotate_speed) * delta
-	# shortcut: Kamera nur im geladenen Umkreis der Figur; erweitern, wenn eine Karte der ganzen Welt gebraucht wird
+	# shortcut: Karte nur im Umkreis der Figur, so weit ihr Auge sieht; erweitern, wenn eine Karte der ganzen Welt gebraucht wird
 	var flat: Vector2 = clamp_to_radius(Vector2(_player.global_position.x, _player.global_position.z),
-		Vector2(global_position.x + move.x, global_position.z + move.z), _pan_limit)
+		Vector2(global_position.x + move.x, global_position.z + move.z), _viewer.view_distance + _view_extra)
 	# Von über dem höchsten Gelände suchen: so landet der Drehpunkt auch nach einem tiefen Schacht auf der Oberfläche.
 	var from_y: int = maxi(floori(global_position.y) + 40, ceili(WorldGenerator.HEIGHT_AMPLITUDE) + WorldGenerator.TREE_MAX_HEIGHT + 40)
-	var ground: int = _world.ground_y(floori(flat.x), floori(flat.y), from_y, from_y - floori(global_position.y) + 40)
+	# Bis unter das tiefste Tal: Beim Start hängt die Figur noch hoch in der Luft, auch von dort soll die Karte herunterfinden.
+	var lowest: int = floori(minf(global_position.y, -WorldGenerator.HEIGHT_AMPLITUDE)) - 40
+	_world.map_eye = false  # nur für diese eine Frage: Die Karte folgt auch dem Boden, den allein ihr Auge lädt
+	var ground: int = _world.ground_y(floori(flat.x), floori(flat.y), from_y, from_y - lowest)
+	_world.map_eye = _eye.view_distance > 0
 	var y: float = global_position.y if ground < -999 else lerpf(global_position.y, float(ground), minf(1.0, delta * 5.0))
 	global_position = Vector3(flat.x, y, flat.y)
+	_show_ground(delta)
+
+
+## Lädt Boden nach, wo er zu knapp wird, und zieht den Dunst so weit auf, wie er schon zu sehen ist.
+func _show_ground(delta: float) -> void:
+	var reach: float = _visible_reach()
+	var camera: Vector3 = _camera.global_position - global_position
+	var corners: Array[Vector3] = [_camera.project_ray_normal(Vector2.ZERO),
+		_camera.project_ray_normal(Vector2(0.0, get_viewport().get_visible_rect().size.y))]
+	# Am weitesten sieht man in den oberen Ecken. Reicht der Boden der Figur bis dort, bleibt das Auge zu (Blick aufs eigene Dorf).
+	# Es öffnet, eine Sekunde bevor beim Schieben Dunst ins Bild käme (so viel Vorsprung hat das Laden), und bleibt offen bis zum Schließen
+	# der Karte: Jedes Zu kostet ein langes Bild. Es wächst Ring um Ring und nur, solange die Engine nachkommt. Alles auf einmal wären rund
+	# 3600 Bodenstücke, und die Engine baut sie der Reihe nach ein: Ein Block, den man gleich nach der Karte abbaut, bliebe sekundenlang stehen.
+	if ((_eye.view_distance > 0 or haze_range(reach, camera, corners).x < camera.y / -corners[0].y + _pan_speed)
+			and VoxelEngine.get_stats()["tasks"].values().max() < BACKLOG):
+		_world.map_eye = true
+		_eye_loaded = _eye.view_distance
+		_eye.view_distance = mini(_eye.view_distance + WorldAccess.SECTION, _viewer.view_distance + _view_extra)
+		_eye.view_distance_vertical_ratio = float(WorldAccess.EYE_HEIGHT) / _eye.view_distance
+	# Geladen wird in ganzen Abschnitten: um einen halben versetzt reicht es in alle Richtungen gleich weit.
+	_eye.global_position = Vector3(global_position.x + WorldAccess.SECTION / 2.0, 0.0, global_position.z + WorldAccess.SECTION / 2.0)
+	# Der Rand des Bodens kommt nur so schnell näher, wie sich die Karte schieben lässt, der Dunst also auch: sonst zuckt er bei jeder
+	# neuen Reihe. Fehlt auf einmal viel mehr (Figur gefallen und wieder im Dorf), folgt er sofort.
+	_reach = minf(move_toward(_reach, reach, (HAZE_SPEED if reach > _reach else _pan_speed) * delta), reach + WorldAccess.SECTION)
+	var haze: Vector2 = haze_range(_reach, camera, corners)
+	_camera.environment.fog_depth_begin = haze.x
+	_camera.environment.fog_depth_end = haze.y
+	# Weiter weg als das tiefste Tal am oberen Bildrand ist nichts zu sehen, darum zeichnet die Kamera nur bis dorthin. Sonst wirft auch
+	# Boden weit außerhalb Schatten, und Schatten sind nah herangezoomt fast alles, was gezeichnet wird (gemessen 546 von 628 Teilen).
+	var valley: float = depth_at_top(_pitch, _camera.fov, _camera.global_position.y + WorldGenerator.HEIGHT_AMPLITUDE)
+	_camera.far = maxf(minf(valley, haze.y), _distance * 2.0)
+
+
+## So weit ist der Boden rund um den Drehpunkt schon zu sehen, auf einen Abschnitt genau. Was weder Figur noch Auge beisammen haben,
+## zählt nicht: Rund um ein Dorf ist zwar überall Kollision, gezeichnet ist dort aber noch nichts, und is_visible_around kennt den
+## Unterschied nicht.
+func _visible_reach() -> float:
+	var away: Vector3 = (global_position - _player.global_position).abs()
+	var most: int = maxi(_viewer.view_distance - ceili(maxf(away.x, away.z)), _eye_loaded) - WorldAccess.SECTION
+	for radius: int in range(most, 0, -WorldAccess.SECTION):
+		if _world.is_visible_around(global_position, radius):
+			return radius
+	return 0.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -184,7 +273,8 @@ func _finish_selection() -> void:
 		var middle: Vector3 = villager.global_position + Vector3.UP * 0.9
 		units.append(villager)
 		points.append(_camera.unproject_position(middle))
-		visible_flags.append(not _camera.is_position_behind(middle))
+		visible_flags.append(not _camera.is_position_behind(middle)
+			and _camera.global_position.distance_to(middle) < _camera.environment.fog_depth_end)  # nicht, wer ganz im Dunst steht
 	for villager: Villager in selected:
 		if is_instance_valid(villager):
 			villager.set_selected(false)
@@ -204,10 +294,13 @@ func _command() -> void:
 	if selected.is_empty():
 		hint.emit("Erst Dorfbewohner auswählen (linke Maustaste ziehen)", 2.0)
 		return
+	if not selected.any(func(v: Villager) -> bool: return _world.has_collision(Vector3i(v.global_position.floor()))):
+		hint.emit(TOO_FAR, 3.0)  # Wo nur das Auge der Karte Boden hat, trägt er nicht: Dort geht niemand los
+		return
 	var hit: VoxelRaycastResult = pointed_voxel()
 	var mouse: Vector2 = get_viewport().get_mouse_position()
 	var from: Vector3 = _camera.project_ray_origin(mouse)
-	var max_distance: float = from.distance_to(Vector3(hit.position)) if hit != null else COMMAND_REACH
+	var max_distance: float = from.distance_to(Vector3(hit.position)) if hit != null else _camera.environment.fog_depth_end
 	var foe: Node3D = Combat.pick(Combat.targets_of(_village.enemies), from, _camera.project_ray_normal(mouse), max_distance)
 	if foe != null:
 		hint.emit(order_attack(foe), 2.0)
@@ -219,7 +312,7 @@ func _command() -> void:
 		hint.emit("Bauen", 2.0)
 		return
 	if hit == null:
-		hint.emit("Dort ist kein Gelände geladen", 2.0)
+		hint.emit(TOO_FAR, 3.0)
 		return
 	var block_name: String = _world.block_at(hit.position)
 	var block: Dictionary = _world.blocks.get(block_name, {})
@@ -246,13 +339,15 @@ func _drop_invalid() -> void:
 			selected.remove_at(i)
 
 
-## Dieselbe Stimmung ohne Dunst: Die Kartenkamera steht so weit weg, dass sonst die halbe Karte im Dunst läge.
-static func clear_view(environment: Environment) -> Environment:
+## Dieselbe Stimmung mit eigenem Dunst (Entfernung: haze_range): Im Dunst der Figur läge die halbe Karte, so weit weg steht die Kamera.
+## Er ist auch an, wenn "fog" in settings.json aus ist: Er verdeckt, wo der Boden aufhört.
+static func own_haze(environment: Environment) -> Environment:
 	if environment == null:
 		return null
-	var clear := environment.duplicate() as Environment
-	clear.fog_enabled = false
-	return clear
+	var own := environment.duplicate() as Environment
+	own.fog_enabled = true
+	own.fog_sky_affect = 1.0  # auch der Himmel dahinter ist Dunst, egal wie er aussieht: sonst höbe sich die letzte Reihe Boden ab
+	return own
 
 
 func _place_camera() -> void:

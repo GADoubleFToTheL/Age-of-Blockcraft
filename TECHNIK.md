@@ -11,6 +11,11 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Wirkungen auf Zeit ändern Werte einheitlich als `{"stat", "op", "value"}`; abgefragt wird mit `stat("name", grundwert)`: `Research` → `Village` → `Player`
   (nur die Figur kennt die Klasse).
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
+- **Boden laden:** drei Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes Dorf nur Kollision
+  (`_add_anchor` in `world.gd`), das „Auge“ der Karte (`Player/MapEye`, gesteuert von `map_view.gd`) nur Bilder. Es öffnet erst, wenn der Boden
+  der Figur nicht bis in die Bildecken reicht, wächst Ring um Ring, damit nie viel auf einmal ansteht, und schließt mit der Karte. Was nur das
+  Auge geladen hat, gibt es für Dörfer und Einheiten nicht: `WorldAccess` antwortet, als wäre es nicht da (`map_eye`). So ändert Hinsehen
+  nichts am Spiel.
 - **Kampf:** Regeln in `combat.gd`, gemeinsam für Figur, Einheiten und Gebäude. `Combat.targets_of` liefert eine neue Liste, über die man
   gefahrlos laufen kann, während Ziele sterben.
 - **Platz im Dorf:** `Village.head_count()` zählt Einheiten und alle in Ausbildung. Wer mit einem Lager kommt (`"spawns"`) und keinen Platz
@@ -41,23 +46,67 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `python3 tools/malen/{rohstoffe,werkzeug,ausruestung,faehigkeiten}.py [namen]` | Bilder der Gegenstände und Fähigkeiten: als Körper gerechnet und beleuchtet, rund eine Minute je Bild. Stil in `tools/malen/STIL_BILDER.md`, Übersicht danach in `/tmp/aob/malen/` |
 | `python3 tools/malen/messen.py [namen]` | Kontrast, Wiederholung und Ränder der Block-Bilder in Zahlen |
 | `python3 tools/malen/ansicht.py <ordner> <bild.png> [namen]` | Block-Bilder in Sekunden ansehen, ohne das Spiel zu starten |
-| `tools/bauen.sh` | Windows-ZIP und Linux-Fassung aus dem letzten Commit |
-| `tools/bedienen.sh <name> <schritte.txt>` | die gebaute Fassung mit Maus und Tasten bedienen (Schritte in `tools/bau/`), `STAND=<datei.sav>` legt vorher einen Spielstand auf Platz 1 |
+| `tools/bauen.sh [verkauf] [commit]` | Windows-ZIP und Linux-Fassung aus dem letzten Commit; Datum und Kennung des Commits kommen in die Versionsnummer. Ohne `verkauf` wird es eine Testfassung (siehe „Berichte und Beenden“) |
+| `AgeOfBlockcraft … -- --leistung` | Leistungs-Probe (`scripts/world/benchmark.gd`, in der ZIP über `Leistung_testen.bat`): drei feste Szenen, eine Minute, Ergebnis als Textdatei neben dem Spiel. Geprüft mit `tools/bau/bedienen_leistung.txt` |
+| `tools/bedienen.sh <name> <schritte.txt>` | die gebaute Fassung mit Maus und Tasten bedienen (Schritte in `tools/bau/`), `STAND=<datei.sav>` legt vorher einen Spielstand auf Platz 1. `bedienen_absturz.txt` schießt das Spiel ab und prüft den Hinweis danach |
 
 ## Fallen
 **Spielstände**
 - Neue Blöcke in `data/blocks.json` immer ans Ende. `SaveGame.VERSION` bleibt 1: Neue Werte beim Laden mit `get(name, vorgabe)` lesen,
   Unbekanntes weglassen. Alte Stände liegen in `tests/saves/` und müssen laden.
+- Lesen und schreiben nur über `SaveGame`. Je Platz: `slot_1.sav` (letzter Stand), `slot_1_previous.sav` (voriger), `slot_1_other_game.sav`
+  (das vorige Spiel, von vor „Neues Spiel“ auf dem Platz), `slot_1_damaged_1.sav` … (beschädigt, bleibt liegen), dazu nur während des Schreibens `slot_1.sav.tmp` (der neue) und `slot_1_previous.sav.tmp` (der ersetzte). In der Datei
+  stehen Kopfdaten, Stand und eine Prüfzahl (MD5 über beides). Stände von vor der Prüfzahl gelten als heil, wenn sie wieder gepackt genau dieselben
+  Bytes ergeben; ein geänderter Wert fällt dort nicht immer auf.
+- Godot kann nicht erzwingen, dass etwas wirklich auf der Platte ist, und Windows löscht beim Umbenennen erst das Ziel. Deshalb die Reihenfolge in
+  `SaveGame.store`: neuen schreiben und zurücklesen, bisherigen beiseite, neuer bekommt seinen Namen, erst dann wird der bisherige zum vorigen. Scheitert
+  ein Umbenennen, kommt er zurück. Ein eigener Stand wird erst nach einer Minute zum vorigen (`settle_seconds`), einer aus einem zweiten Fenster sofort.
+  `test_power_failure_at_every_step_of_saving` geht jeden Zwischenstand durch, `_recover` räumt danach auf.
+- Zwei Spiele je Platz: Hat der ersetzte Stand eine andere Kennung (`game` in den Kopfdaten, früher keine = 0) als der neue, wird er nicht zum vorigen
+  Stand, sondern zum vorigen Spiel (`_make_previous`). Weiterspielen ersetzt es nie; `take` tauscht die beiden.
+- `World.save_game` sammelt alles im selben Bild ein. Das Gelände liegt schon bereit: `WorldAccess` packt jeden geänderten Abschnitt am Ende des Bildes
+  (`saved_sections`). Aus dem Zwischenspeicher des Geländes (`VoxelStreamMemory`) dauerte es manchmal über eine Minute, weil Laden dort Vorrang hat.
+  Eingesammelt und geschrieben (`store`) wird auf zwei Bilder verteilt, sonst ruckelt es. Was eine Sitzung schon
+  als heil geprüft hat, packt sie nicht noch einmal aus (`_sound`: Größe und Uhrzeit der Datei). Tests, die eine Datei beschädigen, müssen `_sound` leeren.
+- `SaveGame.read` und `remember` machen den Stand auf dem Platz zum eigenen: Er wird ohne Rückfrage überschrieben. Zum bloßen Ansehen `read_header` nehmen.
 - Gebäude merken sich ihr Leben als Anteil (`health` und `max_health`). Ändert sich `health` in `data/buildings.json`, bleiben heile Gebäude heil.
   Stände von vor dieser Regel nennen kein `max_health`; dann gilt `worth` als altes volles Leben. Beim Lager also `worth` nicht ändern.
 - Beim Laden zählt die Reihenfolge: erst Klasse, dann Inventar, dann Leben (sonst wird das Leben am falschen Höchstwert gekappt).
 
+**Berichte und Beenden**
+- Je Start ein Bericht in `user://berichte/` (Windows: `%APPDATA%\Godot\app_userdata\Age of Blockcraft\berichte`): `bericht.log` ist der laufende,
+  die älteren tragen Datum und Uhrzeit des nächsten Starts im Namen. `Program.note("…")` schreibt eine Zeile. Was `Hud.show_hint` zeigt, steht von selbst drin.
+- Die Kennung in der Versionsnummer ist der Commit: `git show <Kennung>` zeigt ihn, `tools/bauen.sh <Kennung>` baut dieselbe Fassung noch einmal.
+- **Zwei Fassungen:** Zum Ausprobieren gibt es immer die **Testfassung**. In ihr steckt das Editor-Programm, das jeden Skriptfehler prüft: Das Spiel
+  läuft weiter, der Bericht nennt Datei, Zeile und Aufrufkette. Die **Verkaufsfassung** (`tools/bauen.sh verkauf`) ist kleiner und prüft nichts: Ein
+  Fehler wird stumm übergangen oder beendet das Spiel, die Skriptzeile steht nirgends. Vor dem Verkauf muss deshalb mit ihr noch einmal alles bedient werden.
+  `tools/bau/anleitung.txt` spricht bis dahin von der Testfassung.
+- Mehr als 300 Fehlermeldungen je Minute nimmt der Bericht nicht auf, nur noch Notizen (`Program.Brake`), sonst schriebe ein Fehler in jedem Bild etliche
+  GB in der Stunde.
+- Tritt beim Laden ein Skriptfehler auf (`Program.script_errors`), wird die Partie nie gespeichert: Es fehlt womöglich ein Teil, und das zweite Speichern
+  verdrängte auch den vorigen Stand. In der Verkaufsfassung greift das nicht, sie meldet keine Skriptfehler.
+- Beenden nur mit `Program.quit`, nie mit `get_tree().quit()`: Die Voxel-Engine arbeitet offene Aufgaben (`VoxelEngine.get_stats()["tasks"]`) sonst
+  erst ab, wenn der Zeichner schon weg ist, und stürzt ab (mit 5064 offenen `main_thread`-Aufgaben nachgestellt).
+
 **Zeit und Pause**
 - Das Esc-Menü hält das Spiel an. Wartezeiten mit `delta` zählen, nicht mit `create_timer` (läuft in der Pause weiter).
 
+**Bewegung**
+- Gerechnet wird 60-mal je Sekunde, gezeichnet so oft, wie der Bildschirm kann. Godot lässt nur Knoten dazwischen gleiten, bei denen
+  `physics_interpolation_mode` an ist: Figur und Einheiten (in ihren Szenen). Für die Welt ist es aus, denn Geschosse, Effekte, Kartenkamera und die
+  Bewegungen der Modelle laufen schon in jedem Bild (`_process`).
+- Wer eine Figur oder Einheit versetzt, ruft danach `reset_physics_interpolation()` auf, sonst gleitet sie quer durchs Bild (Figur: `_put_at`).
+  Eine neue Einheit braucht das nicht.
+- Kopf und Kamera der Figur hängen nicht am Körper (`top_level`), `_place_head` stellt sie in jedem Bild hin: Der Ort gleitet, der Blick folgt
+  der Maus sofort. Ein Test, der die Figur dreht und gleich danach zielt, ruft es selbst auf.
+- Einheiten drehen sich über `_heading` (0,2 Sekunden für eine halbe Drehung), nicht `rotation.y` direkt setzen.
+
 **Neue Dateien**
 - Nach einem neuen Bild, Ton, Modell oder Skript einmal einlesen (`tools/pruefen.sh` macht es). Die entstandenen `.import`- und `.uid`-Dateien gehören in den Commit.
-- Jede Skript-Fehlermeldung zählt als Absturz: Im Editor und in den Tests läuft das Spiel danach weiter, die gebaute Fassung beendet sich sofort (nachgestellt).
+- Ein gemerkter Knoten kann inzwischen gelöscht sein: vor jedem Aufruf `is_instance_valid`. Eine Methode aus unseren Skripten an einem gelöschten Objekt (auch in
+  einer Variablen mit Typ) oder seine Übergabe an die Engine beendet sogar die Testfassung (Rückgabe 134). Datei und Zeile stehen dann im Bericht.
+- Jede Skript-Fehlermeldung zählt als Absturz: Im Editor, in den Tests und in der Testfassung läuft das Spiel danach weiter. In der Verkaufsfassung beendet
+  eine Engine-Funktion auf `null` das Spiel sofort (Rückgabe 139), eine Funktion aus unseren Skripten übergeht sie ohne Meldung (beides nachgestellt).
 - JSON nur als Text ändern, damit Einrückung und Reihenfolge bleiben. Zahlen aus JSON sind in Godot immer Kommazahlen: `int(...)` nicht vergessen.
 - `export_presets.cfg` ist absichtlich nicht im Git. Die Vorlage heißt `tools/bau/export_vorlage.cfg`.
 
@@ -65,6 +114,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Der PC des Spielers zeichnet mit Forward+. Hier läuft das nur mit dem Vulkan-Treiber in Software (`tools/umgebung.sh` stellt ihn ein). Ohne ihn
   weicht Godot auf OpenGL aus: heller, bunter, falsch. `schauen.sh` warnt dann.
 - Ob es flüssig läuft, lässt sich ohne Grafikkarte nicht sagen, nur ob etwas mehr Rechenzeit braucht als vorher.
+- Himmel im Dunst verschwinden lassen: `fog_sky_affect = 1` (so macht es die Karte). Eine Hintergrundfarbe (`BG_COLOR`) passt nie zum Dunst,
+  weil Godot sie bei eingeschaltetem Dunst zweimal umrechnet: Sie wird deutlich dunkler.
 - Block-Bilder: 256 breit, Fassungen untereinander, dazu `<name>_n.png` als Relief (rot und grün Neigung, blau Rauheit). Jedes Bild hat eine gerade Zahl
   von Fassungen oder genau eine, zusammen höchstens 128 (`variants[128]` in `assets/blocks/blocks.gdshader`), belegt sind 67.
   Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
@@ -73,9 +124,21 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Modelle nur mit `Models.open` laden: Es zeichnet jede Fläche nur von vorn. Die Dateien von Kenney verlangen „von beiden Seiten“, dann flimmern bei
   dünnen Teilen Außen- und Innenfarbe durcheinander. Meldet `tests/test_models.gd` zwei Farben genau aufeinander (zwei Teile eines Gebäudes oder
   ein Teil auf dem Boden), ein Teil in `data/buildings.json` mit `"at"` um 0.02 verschieben.
+- **Oberfläche in Punkten:** Sie ist für 1280 × 720 gebaut und wächst mit dem Bildschirm (`[display]` in `project.godot`). Alle Maße im Code sind solche
+  Punkte, nur echte Mausbewegungen (`screen_relative`) und nachgestellte Klicks in Tests sind Bildpunkte. Jedes Fenster passt in 1152 × 648 Punkte
+  (`tests/test_screen.gd` öffnet alle), lange Listen rollen in einem `FittedScroll`. Bühnen für 3D-Bilder in Fenstern (`SubViewport`) wachsen nicht von
+  selbst mit, sonst sind sie in 4K unscharf (`_fit_stages` in `main_menu.gd`). `tools/schau/fenster.gd` fotografiert alles in fünf Größen.
 - Kanten glättet SMAA (`"smaa"` bei `"effects"` in `data/settings.json`): ein Filter über das fertige Bild der Welt, Schrift und Fenster bleiben
   unberührt. Kein MSAA in der Welt, es zeichnet helle Linien an Blockkanten (gemessen: rund 200 zu helle Bildpunkte je Bild, bei SMAA keiner).
 - `PATCH=<ordner>` bei `schauen.sh` probiert andere Bilder oder Daten aus, ohne das Projekt zu ändern.
+
+**Gelände laden**
+- `max_view_distance` am Gelände deckelt alle Betrachter, auch das Auge der Karte. Es steht darum fest auf 512. Die Sichtweite ist nur
+  `view_distance` am Betrachter der Figur, das geht auch im laufenden Spiel. Kartengrenze und Dunst der Karte richten sich danach.
+- `is_area_meshed` heißt „fertig“, nicht „zu sehen“: Auch Abschnitte mit reiner Kollision rund um die Dörfer zählen.
+- Einen Betrachter zu öffnen oder zu schließen kostet ein langes Bild (gemessen rund 30 ms). In kleinen Schritten wird es nicht besser: fast
+  gleich lange Bilder, nur mehr davon.
+- Betrachter gelten für jedes Gelände im Programm. Ein Test mit eigenem Gelände räumt beides mit `free()` weg, sonst laden sie das nächste mit.
 
 **Töne**
 - Lautstärken im Spiel messen (`tools/messen/ton.gd`), nicht an der Datei: Reichweite, Regler und Begrenzer verändern sie.
@@ -116,6 +179,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? | `--headless --max-fps 60` |
 | `ton.gd` | Wie laut kommt jeder Ton beim Spieler an, übersteuern 40 hämmernde Leute mit Rakete, was hört man im Dorf, in der Karte, in Ruhe? Braucht `ffmpeg`, läuft in Echtzeit. | wie `tempo.gd` |
 | `heimweg.gd` | Kommen die Leute ins Lager, wenn die Figur sieben Minuten davorsteht? Vorrat nach 375 Sekunden, längster Heimweg, wie lange jemand in ihr steht. | wie `sturm.gd` |
+| `ruckeln.gd` | Gleitet alles bei 144 Bildern je Sekunde? Schritte der Kamera beim Gehen, Blick nach der Maus, Drehung der Leute, Versetzen, Ausweichsprung. | `--rendering-method dummy --fixed-fps 144 --disable-render-loop` |
 
 Jeder Lauf braucht einen Kern: höchstens drei gleichzeitig, `tempo.gd` allein. Der Zufall ist jedes Mal anders, deshalb drei Läufe vergleichen statt einen.
 

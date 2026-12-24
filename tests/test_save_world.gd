@@ -8,10 +8,13 @@ func before() -> void:
 	SaveGame.dir = "user://test_saves_world"
 	GameSession.slot = 1
 	GameSession.mode_id = "normal"
+	OverwriteWindow.lock_seconds = 0.0
 
 
 func after() -> void:
-	DirAccess.remove_absolute(SaveGame.path(1))
+	OverwriteWindow.lock_seconds = 1.0
+	for file: String in DirAccess.get_files_at(SaveGame.dir):
+		DirAccess.remove_absolute(SaveGame.dir.path_join(file))
 	DirAccess.remove_absolute(SaveGame.dir)
 	SaveGame.dir = "user://saves"
 	GameSession.slot = 0
@@ -61,8 +64,11 @@ func test_world_comes_back_as_it_was() -> void:
 	world._player.inventory.add("wood", 9)
 	world._player.global_position = Vector3(12.5, 23.0, 14.5)
 	world._play_time = 321.0
+	get_tree().paused = true  # sonst läuft die Welt weiter, bis der Stand auf der Platte liegt
 	assert_bool(await world.save_game()).is_true()
+	assert_str(SaveGame.read_header(1)["game_version"]).is_equal(Program.version())
 	var before_state: Dictionary = _snapshot(world)
+	get_tree().paused = false
 	var leader_health: float = (enemy.leader as Villager).health
 	Sounds._get_node()
 	await get_tree().process_frame  # läuft dieser Test allein, hängt der Knoten für die Töne noch nicht im Spiel
@@ -215,6 +221,121 @@ func test_only_own_people_pass_through_the_player() -> void:
 		assert_array(_passing(world, village.people())).is_equal(village.people())
 		assert_array(_passing(world, enemy.people())).is_empty()
 		world.free()
+
+
+## Karte: Reicht der Boden der Figur nicht bis in die Bildecken, öffnet sie ihr Auge und schließt es wieder mit. Es wächst Ring um Ring
+## und nur, solange die Engine nachkommt: Sonst staute sich die Arbeit, und ein gleich danach abgebauter Block bliebe stehen.
+func test_the_eye_of_the_map_grows_and_closes() -> void:
+	GameSession.load_save = false
+	var world: Node = _small_world()
+	var player: Player = world._player
+	var map: MapView = player._map_view
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(VoxelEngine.get_stats()["tasks"].values().max()).is_greater(MapView.BACKLOG)  # die Welt lädt gerade erst
+	player._set_map_view(true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(map._eye.view_distance).is_equal(0)
+	assert_float(map._camera.environment.fog_depth_end).is_less(map._camera.position.length())  # noch kein Boden, alles im Dunst
+	assert_str(player._hud._hint.text).is_equal(MapView.LOADING)
+	world._viewer.view_distance = 16
+	map._view_extra = 48
+	map.global_position.x = -1000.0  # so weit weg es geht: Dort hat nur das Auge Boden
+	var sizes: Array[int] = []
+	for frame: int in 3000:
+		if sizes.is_empty() or sizes[-1] != map._eye.view_distance:
+			sizes.append(map._eye.view_distance)
+		if map._visible_reach() >= 48.0 and absf(map.global_position.y - _ground_below(world, map)) < 0.5:
+			break
+		await get_tree().process_frame
+	assert_array(sizes).contains_exactly([0, 16, 32, 48, 64])
+	assert_float(map.global_position.y).is_equal_approx(_ground_below(world, map), 0.5)  # die Karte folgt auch diesem Boden
+	assert_bool(world._world_access.map_eye).is_true()
+	assert_bool(world._world_access.has_collision(Vector3i(map.global_position.floor()))).is_false()  # aber niemand kommt hin
+	player._set_map_view(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(map._eye.view_distance).is_equal(0)
+	assert_bool(world._world_access.map_eye).is_false()
+	assert_int(world._viewer.view_distance).is_equal(16)  # die Figur behält ihren Boden
+	world.free()
+
+
+## Eine Welt, die rund um Figur und Dörfer nur wenig Boden lädt: Auf einem vollen Rechner dauert das sonst eine Minute.
+func _small_world() -> Node:
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	for viewer: VoxelViewer in world.find_children("*", "VoxelViewer", true, false):
+		viewer.view_distance = mini(viewer.view_distance, 32)  # das Auge der Karte bleibt zu
+	return world
+
+
+func _ground_below(world: Node, map: MapView) -> float:
+	return world._world_access.generator.get_height(floori(map.global_position.x), floori(map.global_position.z)) + 1.0
+
+
+## Schieben lässt sich die Karte um die Figur, so weit ihr Auge sieht, bei jeder Sichtweite: von zu Hause immer bis zum Gegner.
+func test_the_map_reaches_the_enemy_at_any_view_distance() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	world._terrain.set_process(false)  # hier braucht niemand Boden
+	var player: Player = world._player
+	var map: MapView = player._map_view
+	var extra: int = int(GameData.load_json(GameData.SETTINGS_PATH)["map_camera"]["view_extra"])
+	player._set_map_view(true)
+	for view_distance: int in [96, 128, 160, 192]:
+		world._viewer.view_distance = view_distance  # auch mitten in der Karte umstellbar
+		assert_int(world._terrain.max_view_distance).is_greater_equal(view_distance + extra)  # sonst kappt es das Gelände
+		for target: Array in [[world._ai.center.x, world._ai.center.x], [-1000.0, player.global_position.x - view_distance - extra]]:
+			map.global_position = Vector3(target[0], 0.0, player.global_position.z)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			assert_float(map.global_position.x).is_equal_approx(target[1], 0.1)
+	world.free()
+
+
+## Auf einem großen Bildschirm ist die Oberfläche vergrößert: Ein Klick in der Karte trifft trotzdem, wer unter der Maus steht.
+func test_a_click_on_the_map_hits_who_stands_there() -> void:
+	GameSession.load_save = false
+	var world: Node = _small_world()
+	var size: Vector2i = get_tree().root.size
+	get_tree().root.size = Vector2i(1920, 1080)
+	var map: MapView = world._player._map_view
+	world._player._set_map_view(true)
+	map._distance = 12.0  # nah heran: Bis der Boden lädt, steht dort noch Dunst, und wen man nicht sieht, den trifft kein Klick
+	map._place_camera()
+	_place(world, world._village, "storehouse", Vector3i(10, 20, 10), true)  # mit dem Lager kommen zwei Leute
+	for frame: int in 2000:  # auch die Karte gleitet erst noch auf den Boden hinunter
+		await get_tree().process_frame
+		if map._camera.environment.fog_depth_end > 20.0 and absf(map.global_position.y - _ground_below(world, map)) < 0.01:
+			break
+	var people: Array[Node3D] = world._village.people()
+	assert_int(people.size()).is_equal(2)
+	for i: int in people.size():
+		people[i].process_mode = Node.PROCESS_MODE_DISABLED  # bleibt stehen
+		people[i].global_position = map.global_position + Vector3(3.0 * i, 0.0, 1.0)
+	for unit: Node3D in people:
+		await _click(map._camera.unproject_position(unit.global_position + Vector3.UP * 0.9))
+		await get_tree().process_frame
+		assert_array(map.selected).contains_exactly([unit])
+	var hints: Array[String] = []
+	map.hint.connect(func(text: String, _seconds: float) -> void: hints.append(text))
+	map._command()
+	assert_array(hints).contains_exactly(["Hingehen"])
+	people[1].global_position = Vector3(5000.0, 0.0, 0.0)  # Boden trägt nur rund um Figur und Dörfer: Dort ginge niemand los
+	map._command()
+	assert_array(hints).contains_exactly(["Hingehen", MapView.TOO_FAR])
+	var spot: Vector2 = map._camera.unproject_position(people[0].global_position + Vector3.UP * 0.9)
+	map._camera.environment.fog_depth_end = 5.0  # wer ganz im Dunst steht, den wählt niemand aus
+	map.set_process(false)
+	map._drag_from = spot
+	await _click(spot)
+	map._finish_selection()
+	assert_array(map.selected).is_empty()
+	world.free()
+	get_tree().root.size = size
 
 
 ## Klasse: Leben und Aussehen gelten vom Start an, Bauen, Meilensteine und besiegte Gegner geben Erfahrung, alles steht im Spielstand.
@@ -508,6 +629,259 @@ func test_unreadable_save_starts_a_new_game() -> void:
 	add_child(world)
 	assert_int(world._village.buildings.size()).is_equal(0)
 	assert_float(world._play_time).is_equal(0.0)
+	assert_int(GameSession.slot).is_equal(0)  # es speichert nicht: sonst verdrängte es den vorigen Stand
+	GameSession.slot = 1
+
+
+## Als hätte ein zweites Fenster auf Platz 1 gespeichert.
+func _other_window_saves(world: Node, minutes: int) -> void:
+	SaveGame.write(2, {"mode": "fast", "difficulty": "hard", "class": "mage", "level": 3, "play_time": minutes * 60.0,
+		"block_names": world._block_names, "saved_at": "heute"}, {"other": minutes})
+	DirAccess.copy_absolute(SaveGame.path(2), SaveGame.path(1))
+
+
+## Wartet auf die Rückfrage und drückt diesen Knopf ("" = Esc). minutes: so viel Spielzeit muss beim fremden Stand stehen;
+## meanwhile läuft, während die Frage offen ist.
+func _answer_question(world: Node, answer: String, minutes: int = 42, meanwhile: Callable = Callable()) -> void:
+	var from: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - from < 180000:  # vor der Frage gibt das Gelände seinen Stand heraus, auf einem belegten Rechner nach einer Minute
+		await get_tree().process_frame
+		var windows: Array = world.find_children("*", "OverwriteWindow", true, false).filter(
+			func(window: OverwriteWindow) -> bool: return not window.is_queued_for_deletion() and not window._buttons[0].disabled)
+		if windows.is_empty():
+			continue
+		assert_bool(get_tree().paused).is_true()
+		var texts: Array = windows[0].find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+		assert_bool(texts.any(func(text: String) -> bool: return text.begins_with("Platz 1 – Schnell · Gegner: Schwer · Magier, Stufe 3 · %d min · " % minutes))).is_true()
+		assert_bool(texts.any(func(text: String) -> bool: return text.begins_with("Dieses Spiel – Normal · Gegner: Mittel · "))).is_true()
+		if meanwhile.is_valid():
+			meanwhile.call()
+		if answer.is_empty():
+			var esc := InputEventAction.new()
+			esc.action = "release_mouse"
+			esc.pressed = true
+			windows[0]._unhandled_input(esc)
+			return
+		for button: Button in windows[0].find_children("*", "Button", true, false):
+			if button.text == answer:
+				button.pressed.emit()
+				return
+		fail("Diesen Knopf gibt es nicht: " + answer)
+		return
+	fail("Es wurde nicht gefragt")
+
+
+func test_asks_before_replacing_another_save() -> void:
+	GameSession.load_save = false
+	SaveGame.remember(1)
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	var unsaved: Label = world._player._hud.get_node("Unsaved")
+	assert_bool(await world.save_game()).is_true()
+	assert_bool(await world.save_game("auto")).is_true()  # der eigene Stand: keine Frage
+	assert_bool(unsaved.visible).is_false()
+	_other_window_saves(world, 42)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	for case: Array in [["auto", "Nicht speichern"], ["", ""], ["", "Nicht speichern"]]:
+		_answer_question(world, case[1])
+		assert_bool(await world.save_game(case[0])).is_false()
+		assert_bool(get_tree().paused).is_false()
+		assert_str(world._player._hud._hint.text).starts_with("Nicht gespeichert")
+		assert_bool(SaveGame.read_header(1)["mode"] == "fast").is_true()
+	await get_tree().process_frame  # jetzt erst ist das letzte Fenster wirklich weg
+	assert_bool(await world.save_game("auto")).is_false()  # von selbst fragt es wegen desselben Stands nicht noch einmal
+	assert_int(world.find_children("*", "OverwriteWindow", true, false).size()).is_equal(0)
+	assert_bool(SaveGame.read_header(1)["mode"] == "fast").is_true()
+	assert_bool(unsaved.visible).is_true()  # solange es nicht speichert, steht das da
+	_answer_question(world, "")  # beim Verlassen: Esc bleibt im Spiel
+	await world._leave(true)
+	for frame: int in 3:
+		await get_tree().process_frame
+	assert_array(get_tree().root.find_children("*", "MainMenu", true, false)).is_empty()  # nicht zum Startbildschirm gewechselt
+	assert_bool(world._leave_unsaved).is_false()
+	_answer_question(world, "Überschreiben")
+	assert_bool(await world.save_game()).is_true()
+	assert_bool(SaveGame.read_header(1)["mode"] == "normal").is_true()
+	assert_bool(SaveGame.read_header(1, SaveGame.OTHER_GAME)["mode"] == "fast").is_true()  # der überschriebene bleibt als voriges Spiel
+	assert_bool(unsaved.visible).is_false()
+	assert_bool(await world.save_game("auto")).is_true()  # ab jetzt wieder ohne Frage
+	world.free()
+
+
+## Das zweite Fenster speichert noch einmal, während die Frage offen ist: Die Antwort galt dem Stand davor, also fragt das Spiel neu.
+func test_asks_again_if_the_other_save_changed_meanwhile() -> void:
+	GameSession.load_save = false
+	SaveGame.remember(1)
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	_other_window_saves(world, 42)
+	var answers := func() -> void:
+		await _answer_question(world, "Überschreiben", 42, _other_window_saves.bind(world, 50))
+		await _answer_question(world, "Nicht speichern", 50)
+	answers.call()
+	assert_bool(await world.save_game()).is_false()
+	assert_float(SaveGame.read_header(1)["play_time"]).is_equal(3000.0)
+	world.free()
+
+
+## Geht das Esc-Menü genau beim automatischen Speichern auf, steht das Spiel nach der Antwort weiter still, bis das Menü zu ist.
+func test_question_leaves_an_open_menu_paused() -> void:
+	GameSession.load_save = false
+	SaveGame.remember(1)
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	_other_window_saves(world, 42)
+	_answer_question(world, "Nicht speichern")
+	world._player._set_window(world._player._hud.pause_menu, "release_mouse")
+	assert_bool(await world.save_game("auto")).is_false()
+	assert_bool(get_tree().paused).is_true()
+	world._player._set_window(null)
+	assert_bool(get_tree().paused).is_false()
+	get_tree().paused = false  # bliebe es angehalten, hinge der ganze Testlauf
+	world.free()
+
+
+## Die Frage geht mitten im Spiel auf. Ein Klick aus dem Kampf oder Esc in der ersten Sekunde ist keine Antwort, danach schon.
+func test_question_ignores_clicks_in_the_first_second() -> void:
+	OverwriteWindow.lock_seconds = 1.0
+	var size: Vector2i = get_tree().root.size
+	get_tree().root.size = Vector2i(1920, 1080)  # ohne Bildschirm ist das Fenster winzig, und Klicks träfen nichts
+	var header: Dictionary = {"mode": "normal", "class": "mage", "level": 3, "play_time": 60.0, "block_names": [], "saved_at": "heute"}
+	SaveGame.write(1, header.duplicate(), {})
+	var answers: Array[String] = []
+	var ask := func() -> void: answers.append(await OverwriteWindow.ask(self, header, false, false))
+	ask.call()
+	var from: int = Time.get_ticks_msec()
+	await get_tree().process_frame
+	var window: OverwriteWindow = find_children("*", "OverwriteWindow", false, false)[0]
+	for i: int in 3:
+		await _click(window._buttons[0].get_global_rect().get_center())
+		var esc := InputEventAction.new()
+		esc.action = "release_mouse"
+		esc.pressed = true
+		Input.parse_input_event(esc)
+		await get_tree().process_frame
+	assert_array(answers).is_empty()
+	assert_bool(window._buttons.all(func(button: Button) -> bool: return button.disabled)).is_true()
+	while window._buttons[0].disabled and Time.get_ticks_msec() - from < 20000:
+		await get_tree().process_frame
+	assert_int(Time.get_ticks_msec() - from).is_greater(800)  # das Bild, in dem die Frage aufgeht, zählt mit: bis zu 0,13 s
+	await _click(window._buttons[0].get_global_rect().get_center())
+	assert_array(answers).is_equal(["overwrite"])
+	get_tree().paused = false  # bliebe es angehalten, hinge der ganze Testlauf
+	get_tree().root.size = size
+	OverwriteWindow.lock_seconds = 0.0
+
+
+## Klick auf eine Stelle der Oberfläche. Die Maus meldet Bildpunkte, und die Oberfläche ist mit dem Bildschirm gewachsen.
+func _click(at: Vector2) -> void:
+	at *= get_viewport().get_stretch_transform().get_scale()
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = at
+		event.global_position = at
+		Input.parse_input_event(event)
+	await get_tree().process_frame
+
+
+class HalfLoadedWorld extends "res://scripts/world/world.gd":
+	func _restore(saved: Dictionary) -> void:
+		super(saved)
+		Program.script_errors += 1  # als wäre mittendrin ein Skriptfehler aufgetreten
+
+
+## Fehlt nach dem Laden womöglich ein Teil, wird nie gespeichert: Beim zweiten Mal wäre auch der vorige Stand verloren.
+func test_a_half_loaded_world_never_overwrites_the_save() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	assert_bool(await world.save_game()).is_true()
+	world.free()
+	var content: PackedByteArray = FileAccess.get_file_as_bytes(SaveGame.path(1))
+	GameSession.load_save = true
+	world = WORLD.instantiate()
+	world.set_script(HalfLoadedWorld)
+	add_child(world)
+	assert_str(world._player._hud._hint.text).starts_with("Beim Laden ging etwas schief.")
+	world._player._hud.pause_menu.visible = true
+	assert_str(world._player._hud.pause_menu._quit.text).is_equal("Beenden")  # nicht „Speichern und beenden“
+	world._player._hud.pause_menu.visible = false
+	assert_bool(await world.save_game()).is_false()
+	assert_bool(FileAccess.get_file_as_bytes(SaveGame.path(1)) == content).is_true()
+	world.free()
+	GameSession.slot = 1
+
+
+## Das Gelände schreibt Änderungen erst weg, wenn alles andere geladen ist. Das Speichern wartet darauf nicht: Es gilt der Augenblick,
+## in dem es beginnt, für den Rucksack genauso wie für die Welt.
+func test_saving_never_waits_for_the_terrain() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	var access: WorldAccess = world._world_access
+	var at := Vector3i(world._player.global_position)
+	for i: int in 3600:  # das Gelände lädt im Hintergrund
+		await get_tree().process_frame
+		if access.is_loaded(at):
+			break
+	world._terrain.stream.artificial_save_latency_usec = 2000000
+	world._player.inventory.add("stone", 5)
+	access.set_block(at + Vector3i.UP * 5, "dirt")
+	var finished: Array[bool] = []
+	var save := func() -> void: finished.append(await world.save_game())
+	save.call()
+	world._player.inventory.remove_item("stone", 5)
+	access.set_block(at + Vector3i.UP * 6, "dirt")
+	for i: int in 5:
+		await get_tree().process_frame
+	assert_array(finished).is_equal([true])
+	var saved: Dictionary = SaveGame.read(1)
+	world._player.inventory.load_state(saved["player"]["inventory"])
+	assert_int(world._player.inventory.count("stone")).is_equal(5)
+	var stream: VoxelStreamMemory = WorldAccess.stream_with(saved["terrain"])
+	for step: int in [5, 6]:
+		var pos: Vector3i = at + Vector3i.UP * step
+		var section: Vector3i = world._terrain.voxel_to_data_block(Vector3(pos))
+		var buffer := VoxelBuffer.new()
+		buffer.create(WorldAccess.SECTION, WorldAccess.SECTION, WorldAccess.SECTION)
+		stream.load_voxel_block(buffer, section, 0)
+		assert_bool(buffer.get_voxel_v(pos - section * WorldAccess.SECTION, VoxelBuffer.CHANNEL_TYPE) != BlockLibrary.AIR_ID).is_equal(step == 5)
+	world._terrain.stream.artificial_save_latency_usec = 0
+	world.free()
+
+
+## Jedes Spiel hat eine Kennung, die beim Laden bleibt: Ein neues auf demselben Platz verdrängt das alte deshalb nie ganz.
+func test_a_new_game_leaves_the_old_one_on_the_slot() -> void:
+	var games: Array[int] = []
+	for load_save: bool in [false, true, false]:
+		GameSession.load_save = load_save
+		SaveGame.remember(1)
+		var world: Node = WORLD.instantiate()
+		add_child(world)
+		games.append(world._game)
+		assert_bool(await world.save_game()).is_true()
+		assert_int(SaveGame.read_header(1)["game"]).is_equal(world._game)
+		world.free()
+	assert_int(games[1]).is_equal(games[0])
+	assert_int(games[2]).is_not_equal(games[0])
+	assert_int(SaveGame.read_header(1, SaveGame.OTHER_GAME)["game"]).is_equal(games[0])
+
+
+## Scheitert das Speichern an einem Fehler im Skript, bleibt das Spiel bedienbar: Das nächste Speichern wartet nicht ewig.
+func test_an_error_while_saving_does_not_lock_the_game() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	var hero: Hero = world._player.hero
+	world._player.hero = null
+	await assert_error(func() -> void: await world.save_game()).is_runtime_error("Invalid access to property or key 'class_id' on a base object of type 'Nil'.")
+	world._player.hero = hero
+	assert_bool(world._saving).is_false()
+	assert_bool(world._player._hud.get_node("Unsaved").visible).is_true()
+	assert_bool(await world.save_game()).is_true()
+	world.free()
 
 
 func test_failed_save_does_not_leave_the_game() -> void:
@@ -522,10 +896,14 @@ func test_failed_save_does_not_leave_the_game() -> void:
 	DirAccess.remove_absolute(SaveGame.path(1) + ".tmp")
 	assert_bool(world.is_inside_tree()).is_true()
 	assert_bool(world._leave_unsaved).is_true()  # die zweite Wahl geht dann ohne Speichern
+	assert_bool(world._player._hud.get_node("Unsaved").visible).is_true()
 	world._player._build_mode.active = true
 	world._player.show_message("Bau-Hinweis", 99.0)
+	get_tree().paused = true  # sonst schreibt der Bau-Modus gleich seinen eigenen Hinweis darüber
 	assert_bool(await world.save_game()).is_true()
+	get_tree().paused = false
 	assert_bool(world._leave_unsaved).is_false()  # nach gelungenem Speichern warnt der nächste Fehlschlag wieder
+	assert_bool(world._player._hud.get_node("Unsaved").visible).is_false()
 	assert_str(world._player._hud._hint.text).is_equal("Bau-Hinweis")  # „Gespeichert“ überschreibt ihn nicht
 	world._player._build_mode.active = false
 	world.free()

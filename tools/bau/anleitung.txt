@@ -10,6 +10,20 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+WIE FLÜSSIG LÄUFT ES AUF DEINEM PC? (neu)
+-----------------------------------------
+Das misst das Spiel selbst:
+- Im entpackten Ordner auf "Leistung_testen.bat" doppelklicken. Fragt Windows
+  nach, auf "Ausführen" klicken.
+- Eine Minute lang laufen auf dem ganzen Bildschirm drei Szenen: der Anfang
+  einer Partie, ein Dorf mit 80 Leuten und eine Schlacht. Bitte so lange nichts
+  anfassen, auch kein anderes Programm. Esc bricht ab.
+- Danach öffnet sich eine Textdatei mit dem Ergebnis. Sie liegt im selben
+  Ordner und heißt "Leistung" mit Datum und Uhrzeit.
+- Darin stehen Bilder je Sekunde, Grafikkarte, Prozessor und Auflösung. Sie
+  bleibt auf deinem PC, verschickt wird nichts.
+- Deine Spielstände rührt die Probe nicht an.
+
 NIEMAND LÄUFT MEHR GEGEN DICH (neu)
 -----------------------------------
 Bisher blieben deine Leute an dir hängen: Standest du vor dem Lager, lief ein
@@ -23,6 +37,32 @@ Dorfbewohner gegen dich, bis du weggingst, und seine Ladung kam nicht an.
 - Gegner kommen weiterhin nicht durch dich hindurch, auch der Anführer nicht.
 - Zum Ausprobieren: ein Lager bauen, dich davorstellen und mit Tab von oben
   zusehen, wie die beiden Sammler abliefern.
+
+WENN ETWAS SCHIEFGEHT (neu)
+---------------------------
+DAS SPIEL STÜRZT AB
+- Starte es neu. Es geht beim letzten Speichern weiter (von selbst alle
+  5 Minuten).
+- Auf dem Startbildschirm steht dann, dass das Spiel nicht normal beendet
+  wurde. Klick dort auf "Bericht-Ordner öffnen": Der Bericht vom letzten Mal
+  ist schon ausgewählt. Schick ihn mit, wenn du den Fehler meldest.
+DAS SPIEL LÄUFT WEITER, ABER ETWAS STIMMT NICHT
+- Dies ist eine Testfassung: Die meisten Fehler beenden das Spiel nicht, es
+  merkt sie sich nur im Bericht. Hängt ein Fenster oder tut ein Knopf nichts,
+  dann beende das Spiel wie immer und schick den Bericht mit.
+WO DIE BERICHTE LIEGEN
+- Tippe in die Adresszeile des Explorers:
+  %APPDATA%\Godot\app_userdata\Age of Blockcraft\berichte
+  bericht.log ist der vom letzten Start. Die vier davor haben Datum und Uhrzeit
+  im Namen.
+- Darin stehen Version, Windows, Grafikkarte und mit Uhrzeit, was geschah. Das
+  Spiel verschickt nichts von selbst.
+- Nach einem Absturz kann auch der Ordner darin stehen, in dem das Spiel liegt,
+  z. B. C:\Users\DeinName\Downloads. Der Bericht ist reiner Text: Mit einem
+  Doppelklick kannst du ihn vorher lesen und deinen Namen herauslöschen.
+WELCHE VERSION SPIELE ICH?
+- Das steht auf dem Startbildschirm unten rechts und im Spiel ganz unten im
+  Esc-Menü, z. B. "Version 0.1 vom 24.12.2026 (9de1bfc)".
 
 DAS DORF WÄCHST (neu)
 ---------------------
@@ -393,7 +433,9 @@ Esc              offenes Fenster schließen bzw. Bauen abbrechen;
 
 KARTENANSICHT (Taste Tab)
 -------------------------
-W A S D          Kamera verschieben (die Figur bleibt stehen)
+W A S D          Kamera verschieben (die Figur bleibt stehen), auch bis
+                 zum Dorf des Gegners. Ganz hinten liegt Dunst: Dort
+                 ist noch kein Boden geladen
 Mausrad          zoomen
 Q / E            Kamera drehen
 Linke Maustaste  Rahmen ziehen = Dorfbewohner auswählen (gelber Ring)
@@ -404,6 +446,8 @@ Rechte Maustaste Befehl an die Ausgewählten:
                  auf Stein/Erde = dort graben
                  auf eine Baustelle = sie aufbauen
                  auf einen Gegner oder sein Gebäude = angreifen (nur Soldaten)
+                 „Zu weit weg“ = dort kommt niemand hin, solange deine
+                 Figur nicht näher dran ist
 X                Ausgewählte freigeben (sie entscheiden wieder selbst)
 Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kaserne, ab Bronzezeit
                  Schmelze und Schmiede, ab Eisenzeit Rennofen, Kristall-
@@ -658,8 +702,11 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
 -----------------------------------------
 - STARTBILDSCHIRM: Das Spiel beginnt mit drei Speicherplätzen. Auf jedem
   kannst du "Neues Spiel" beginnen oder einen vorhandenen Stand
-  "Weiterspielen". Ein neues Spiel auf einem belegten Platz überschreibt
-  den alten Stand (das Spiel warnt vorher).
+  "Weiterspielen". Beginnst du auf einem belegten Platz ein neues Spiel,
+  bleibt das alte daneben liegen: Auf dem Startbildschirm steht es darunter
+  als "voriges Spiel", mit dem Knopf "Voriges Spiel laden". So kannst du
+  zwischen den beiden wechseln, so oft du willst. Erst ein drittes Spiel auf
+  demselben Platz ersetzt das vorige. Davor steht rot da, welches das ist.
 - SPIELMODI (wählst du bei "Neues Spiel", danach kommen Schwierigkeitsgrad
   und Klasse; die Zeiten hier gelten für "Mittel"):
   * Schnell: Bauen, Ausbilden, Schmelzen und Forschen gehen doppelt so
@@ -680,7 +727,17 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
   Klappt das Speichern nicht (z. B. Laufwerk voll), steht unten
   "Speichern fehlgeschlagen!", der alte Stand bleibt erhalten und das
   Spiel bleibt offen. Wählst du noch einmal "Beenden", schließt es ohne
-  Speichern.
+  Speichern. Solange nicht gespeichert wird, steht das oben links im Bild.
+- NICHTS GEHT VERLOREN: Zu jedem Spiel hebt es auch den vorigen Stand auf. Geht der Strom aus, während gespeichert wird, kann der letzte Stand
+  kaputt sein. Das Spiel merkt das: Am Platz steht dann "Der letzte
+  Spielstand ist beschädigt oder fehlt" und darunter, was der vorige Stand
+  enthält. Mit "Vorigen Stand laden" spielst du dort weiter.
+- "ANDEREN SPIELSTAND ÜBERSCHREIBEN?": Diese Frage kommt, wenn auf deinem
+  Platz inzwischen ein anderer Stand liegt, meistens weil das Spiel in zwei
+  Fenstern offen ist. Du siehst beide mit Klasse, Spielzeit und Datum und
+  entscheidest, welcher bleibt. Mit Esc spielst du erst einmal weiter.
+  Die Knöpfe sind eine Sekunde lang grau, damit du nicht aus Versehen
+  mitten im Kampf antwortest.
 - GESPEICHERT WIRD: der Schwierigkeitsgrad, alles Abgebaute und Gebaute, deine
   Figur mit Inventar, Klasse, Erfahrung und Klassenbaum,
   beide Dörfer (Vorrat, Gebäude, Baustellen, Ausbildung, Forschung),
@@ -694,8 +751,9 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
 - Die Spielstände liegen auf deinem PC. Tippe dazu in die Adresszeile
   des Explorers:
   %APPDATA%\Godot\app_userdata\Age of Blockcraft\saves
-  Wer einen Stand loswerden will, löscht dort die Datei slot_1.sav,
-  slot_2.sav oder slot_3.sav.
+  slot_1.sav ist der letzte Stand von Platz 1, slot_1_previous.sav der
+  vorige. Wer einen Platz leeren will, löscht alle Dateien, die mit slot_1
+  anfangen (für Platz 2 und 3 genauso).
 - Nach einem großen Update kann ein alter Spielstand unbrauchbar werden.
   Dann steht am Platz "nicht ladbar" und warum; es stürzt nichts ab.
 - Die Landschaft ist in jedem neuen Spiel dieselbe.
@@ -710,7 +768,8 @@ Am Spielablauf hat sich nichts geändert, nur am Aussehen:
   Eine Baustelle ist durchsichtig und wächst mit dem Baufortschritt.
 - Alle Fenster, Knöpfe und die Leiste unten haben einen gemeinsamen braunen
   Stil. Jeder Gegenstand hat ein eigenes Bild.
-- Weicheres Licht und Dunst in der Ferne (in der Kartenansicht ohne Dunst).
+- Weicheres Licht und Dunst in der Ferne (in der Kartenansicht nur
+  dort, wo der Boden aufhört).
 - Schräge Kanten sind glatt, vorher waren sie kleine Treppen. Das Blechdach der
   Schmiede flimmert nicht mehr rot und grau.
 - Die Gebäude-Leiste der Kartenansicht bricht in eine zweite Zeile um,

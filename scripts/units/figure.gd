@@ -25,6 +25,7 @@ static func create(model: String, height: float, tint: Color) -> Figure:
 		return null
 	scene.scale = Vector3.ONE * height / Models.bounds_of(scene).size.y
 	scene.rotation.y = PI  # die Modelle schauen nach +Z, Einheiten laufen nach -Z
+	scene.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # ihre Bewegungen laufen schon in jedem Bild
 	var figure := Figure.new()
 	figure.add_child(scene)
 	figure._animations = scene.get_node_or_null("AnimationPlayer") as AnimationPlayer

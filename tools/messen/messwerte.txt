@@ -234,3 +234,15 @@ Treppe, Figur auf der dritten Stufe, 120 s: vorher 7 Stein und festgehängt, nac
 Vorher wie nachher: Figur steht 15 s: 0,65; Figur läuft 25 s hin und her, auch gegen sie: 0,56
 ## Rechenzeit: 1,0 Mikrosekunden mehr je Einheit und Schritt, von 38 (stehend) bis 59 (laufend) insgesamt
 ## Block genau vor die Füße eines Laufenden gesetzt (40-mal, Tempo 4, Echtzeit): Er trägt nach 1 bis 2 Schritten, niemand gerät hinein
+
+# Kein Ruckeln auf schnellen Bildschirmen (Fahrplan 1.4, Dezember 2026)
+## ruckeln.gd bei 144 Bildern je Sekunde, gerechnet wird 60-mal; vorher / jetzt
+Gehen, 144 Bilder: ohne Bewegung 84 / 0, größter Schritt 0,0833 / 0,0347 (alle gleich groß), in der Ich-Sicht und in der Außensicht
+Maus: Der Blick dreht sich vorher wie jetzt sofort um die vollen 10,0 Grad
+16 Leute, 25 Sekunden: größte Drehung in einem Bild 180 / 6,3 Grad
+Ausweichsprung, 50 Bilder: ohne Bewegung 29 / 0, größter Schritt 0,2500 / 0,1042
+Wiederkehr am Lager, Laden: kein Bild zwischen altem und neuem Ort
+## Kämpfe: vier gegen vier Keulenkämpfer und acht Sammler, sechs Saaten, 25 Sekunden, eigenes Drehbuch
+Vorher: eigene 4/4/4/4/4/4, Sammler 2/2/4/3/5/5, Gegner 3/4/4/4/3/2. Jetzt: eigene 4/4/4/4/4/4, Sammler 2/3/4/5/5/5, Gegner 3/4/4/3/3/3
+## tempo.gd, beide gleichzeitig auf einem ausgelasteten Rechner: Rechenzeit je Spielschritt in ms, vorher / jetzt (Zeichnen 5 und 9 ms)
+Anfang 2,1 und 2,0 / 1,9 und 1,8; 80 Leute 9,4 und 10,2 / 8,3 und 10,0; 140 Leute 11,9 und 14,6 / 13,2 und 13,6; 200 Leute 21,1 und 22,5 / 22,2 und 17,7: kein Unterschied zu messen

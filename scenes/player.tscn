@@ -15,6 +15,7 @@ radius = 0.35
 height = 1.8
 
 [node name="Player" type="CharacterBody3D" unique_id=945022828]
+physics_interpolation_mode = 1
 script = ExtResource("1_g2els")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=859443373]
@@ -26,7 +27,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 mesh = SubResource("CapsuleMesh_qlg0r")
 
 [node name="Head" type="Node3D" parent="." unique_id=285311624]
+physics_interpolation_mode = 2
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+top_level = true
 
 [node name="ShoulderArm" type="SpringArm3D" parent="Head" unique_id=1886196552]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 0, 0)
@@ -46,6 +49,10 @@ current = true
 
 [node name="VoxelViewer" type="VoxelViewer" parent="." unique_id=1462942738]
 
+[node name="MapEye" type="VoxelViewer" parent="."]
+view_distance = 0
+requires_collisions = false
+
 [node name="BlockInteraction" type="Node" parent="." unique_id=453827422]
 script = ExtResource("2_qhqgy")
 
@@ -53,6 +60,7 @@ script = ExtResource("2_qhqgy")
 script = ExtResource("4_build")
 
 [node name="MapView" type="Node3D" parent="."]
+physics_interpolation_mode = 2
 top_level = true
 script = ExtResource("5_map")
 
