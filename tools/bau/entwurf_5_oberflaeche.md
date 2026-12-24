@@ -116,6 +116,7 @@ Text in 2.7, Schritt „Ersten Soldaten ausbilden“, neu: „Klick in der Karte
 ### Lager (`stock_window.gd`, 496 breit)
 - Ein Raster mit neun Spalten, je Sorte ein Feld mit Bild und Zahl, Reihenfolge wie in `items.json`. 43 Sorten sind fünf Reihen (252 hoch).
 - **Linksklick:** ein Stapel, **Rechtsklick:** ein Stück (`inventory_select`, `inventory_one`, wie im Inventar). Ton `click`. Kein Platz: Hinweis „Inventar voll“.
+- Rechts bedient dann auch dieses Fenster: In `Player._input` neben `inventory_window` ausnehmen, sonst schließt der Rechtsklick es, wenn „Benutzen“ dort liegt.
 - Infozeile beim Zeigen: „Bretter: 120 im Dorf, 14 bei dir“. Hilfezeile: „Linksklick: Stapel nehmen · Rechtsklick: ein Stück · {interact} oder Esc: schließen“. Leer: „Der Vorrat ist leer.“
 
 **Daten:** `recipes.json`: jedes Rezept bekommt `"group"`, nur zum Ordnen (Bretter, Stock, Pfeile: „Grundlagen“; Bogen: „Stein“; Kugeln, Pistole, Maschinengewehr, Rakete, Raketenwerfer: „Pulver“; sonst das Material). Reihenfolge = erstes Auftreten in der Datei.

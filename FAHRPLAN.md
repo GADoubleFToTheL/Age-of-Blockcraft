@@ -49,6 +49,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Oberfläche 80 bis 110 %** (24.12.2026, zu 2.2): Größer passen Klassenwahl und Inventar nicht mehr ins Bild. Für mehr müssten erst diese beiden Fenster umgebaut werden (kommt mit 5.3 und 5.4 in Reichweite).
 - **Lautstärke steht jetzt unter Einstellungen** (24.12.2026, zu 2.2), nicht mehr direkt im Esc-Menü: ein Klick mehr, dafür liegt alles an einer Stelle.
 - **„Niedrig“ ohne Schatten** (24.12.2026, zu 2.4): Das spart am meisten auf schwachen Rechnern. Zurückdrehen: `"shadows"` bei `"low"` in `data/settings.json`.
+- **Eine Eingabe, eine Taste** (24.12.2026, zu 2.6): Kombinationen wie Strg+K gibt es nicht. Strg, Umschalt und Alt lassen sich aber einzeln belegen. Fest bleiben Esc, F11 und die Maus in Fenstern und Karte.
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
 
 ## Etappe 1 – Reparieren
@@ -111,8 +112,6 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 
 ## Etappe 2 – Grundausstattung
 
-Bauauftrag für 2.1 bis 2.6, mit allen Texten, Werten und Grenzen: `tools/bau/entwurf_2_einstellungen.md`. Reihenfolge: 2.1, dann 2.2 mit 2.3 und 2.4 zusammen, dann 2.5 und 2.6. Erst nach 1.3 und 1.6 beginnen.
-
 - [x] **2.1 Schrift und Fenster wachsen mit dem Bildschirm** (klein) – fertig am 24.12.2026, Dauer rund 2 Std. 30 Min.
   Ergebnis: Vom kleinen Laptop bis zum 4K-Bildschirm ist alles im Verhältnis gleich groß, scharf und ganz im Bild. Auf breiten Bildschirmen siehst du mehr Welt, die Anzeigen bleiben an ihren Ecken. Lange Listen (Dorf-Vorrat, Runentisch) rollen jetzt, statt aus dem Bild zu laufen. Die Maus dreht überall gleich schnell. Ein Test öffnet jedes Fenster voll beladen und schlägt an, wenn eines nicht mehr passt.
   Zum Ausprobieren: Das Fenster größer und kleiner ziehen und dabei das Inventar offen lassen: Alles wächst mit.
@@ -125,12 +124,12 @@ Bauauftrag für 2.1 bis 2.6, mit allen Texten, Werten und Grenzen: `tools/bau/en
 - [x] **2.4 Grafik einstellen** (mittel) – fertig am 24.12.2026
   Ergebnis: Auf der Seite „Grafik“ gibt es „Niedrig“, „Mittel“ (das bisherige Bild) und „Hoch“. Einzeln umstellen kannst du Sichtweite, Schatten, Kantenglättung, Auflösung der Welt und Bilder pro Sekunde. Neu laden muss man nichts, der Boden baut sich beim Weiterspielen auf.
   Zum Ausprobieren: Im Freien erst „Niedrig“, dann „Hoch“ wählen und jeweils weiterspielen: Der Dunst rückt weiter weg.
-- [ ] **2.5 Seite „Steuerung“** (klein)
-  Heute: 41 Eingaben, aber keine Liste im Spiel.
-  Fertig, wenn: Die Seite ist aus Startbildschirm und Esc-Menü erreichbar, zeigt drei Gruppen (Figur, Karte, Leute befehlen) ohne Rollen, und ein Test findet jede Eingabe aus `project.godot` darauf. Die Tasten kommen aus der echten Belegung.
-- [ ] **2.6 Tasten umbelegen** (mittel)
-  Fertig, wenn: Taste anklicken, neue drücken, fertig. Doppelte werden gemeldet, „Vorgabe wiederherstellen“ geht. Nach einem Neustart wirkt die neue Taste und die alte nicht mehr (Test). Kein sichtbarer Text nennt eine feste Taste (Test, heute 22 Stellen).
-  Hinweis: Geprüft: In Tests kommen Eingaben über `Input.parse_input_event`, `action_press` erreicht `_unhandled_input` nicht. Tastenlage speichern, Zeichen anzeigen, Strg und Umschalt mitspeichern, bei Doppelten tauschen statt wegnehmen, Esc bleibt fest.
+- [x] **2.5 Seite „Steuerung“** (klein) – fertig am 24.12.2026
+  Ergebnis: Unter „Einstellungen“ zeigt die Seite „Steuerung“ alle Tasten auf einen Blick: Figur, Karte und Leute befehlen, ohne Rollen. Sie ist vom Startbildschirm und im Spiel mit Esc erreichbar. Ein Test schlägt an, wenn eine Eingabe darauf fehlt.
+  Zum Ausprobieren: Esc, „Einstellungen“, „Steuerung“.
+- [x] **2.6 Tasten umbelegen** (mittel) – fertig am 24.12.2026
+  Ergebnis: Taste anklicken, neue drücken, fertig. Liegt dort schon etwas, tauschen beide den Platz, so bleibt nichts ohne Taste. „Vorgabe wiederherstellen“ holt alles zurück, und nach einem Neustart gilt deine Belegung weiter. Jeder Hinweis im Spiel nennt die Taste, die gerade gilt.
+  Zum Ausprobieren: Auf der Seite „Steuerung“ das Inventar auf eine andere Taste legen und danach im Spiel auf die Hinweise achten.
 Bauauftrag für 2.7: `tools/bau/entwurf_2_erklaeren.md`, Teil A. Nach 2.6.
 
 - [ ] **2.7 Das Spiel erklärt sich selbst** (mittel)
