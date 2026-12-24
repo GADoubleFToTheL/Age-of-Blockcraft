@@ -116,6 +116,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Fertig, wenn: Die Seite ist aus Startbildschirm und Esc-Menü erreichbar, zeigt drei Gruppen (Figur, Karte, Leute befehlen) ohne Rollen, und ein Test findet jede Eingabe aus `project.godot` darauf. Die Tasten kommen aus der echten Belegung.
 - [ ] **2.6 Tasten umbelegen** (mittel)
   Fertig, wenn: Taste anklicken, neue drücken, fertig. Doppelte werden gemeldet, „Vorgabe wiederherstellen“ geht. Nach einem Neustart wirkt die neue Taste und die alte nicht mehr (Test). Kein sichtbarer Text nennt eine feste Taste (Test, heute 22 Stellen).
+  Hinweis: Geprüft: In Tests kommen Eingaben über `Input.parse_input_event`, `action_press` erreicht `_unhandled_input` nicht. Tastenlage speichern, Zeichen anzeigen, Strg und Umschalt mitspeichern, bei Doppelten tauschen statt wegnehmen, Esc bleibt fest.
 - [ ] **2.7 Das Spiel erklärt sich selbst** (mittel)
   Heute: Acht Sekunden lang steht da das Ziel, danach nichts. Dass man mit B ein Lager baut und mit R forscht, muss man raten.
   Ziel: Eine Zeile „Nächster Schritt“ mit rund zehn Schritten als Daten: Baum fällen, 20 Holz, Lager, Werkbank, Steinwerkzeug, Hütte, Denkerhütte, Kaserne, erster Soldat. Jeder nennt die Taste aus der Belegung und hakt sich selbst ab. Abschaltbar.
@@ -161,6 +162,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Ziel (Wunsch des Besitzers): Auf den Abend folgt eine richtige Nacht mit Mond und Sternen, dann wieder ein Morgen. Ein ganzer Tag dauert etwa 15 Minuten, ein Viertel davon ist Nacht. Licht hilft: eine Fackel zum Herstellen und Setzen, Licht in den Häusern, das Licht der Figur. Freie Leute bleiben nachts nahe am Lager, Befehle gelten weiter. Für den Gegner gilt dasselbe.
   Fertig, wenn: Bilder von Abend, Nacht und Morgen sind klar verschieden und schön. Nachts ist es ohne Licht dunkel, aber nie nur schwarz: Der Weg vor den Füßen und jeder Gegner in Schlagweite sind zu erkennen, in der Karte auch eigene Leute und Angreifer. Die Uhrzeit steht im Spielstand, alte Stände beginnen am Morgen (Test). Fackeln leuchten nach dem Laden weiter (Test). 40 Fackeln im Bild kosten höchstens 10 % Rechenzeit. Wirtschaft und Angriffe sind über 90 Minuten neu gemessen und nachgestellt: Kein Zeitalter kommt mehr als 3 Minuten später als heute.
   Hinweis: Dauer, Farben und Helligkeit stehen in `data/`. Neue Blöcke in `blocks.json` ans Ende.
+  Hinweis: Nacht ist farbiges, schwaches Licht plus Leuchtendes, kein dunkler Schleier. Messwerte je Bild: ausgefressen unter 5 %, zugelaufen unter 30 %, Abstand zwischen 5. und 95. Hundertstel der Helligkeit über 0,25.
 - [ ] **4.3 Passende Kleidung und Waffen** (mittel)
   Heute: Der Keulenkämpfer trägt ein T-Shirt mit Spielkonsole, die Schützen sind Polizisten, drei Soldatenarten kämpfen mit leeren Händen. Im Schatten bleiben Figuren hell, Gegner sind auch im Gesicht orange.
   Ziel: Eigene Kleidung über die vorhandenen Figuren gemalt: Fell, Leinen, Kettenhemd, Uniform der Pulverzeit, dazu die fünf Klassen und der Dorfbewohner. Jeder Soldat hält seine Waffe. Volksfarbe nur auf Kleidung oder Armbinde. Figuren nehmen Licht und Schatten an.
@@ -174,6 +176,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Ziel: Risse und Splitter in der Farbe des Blocks, Staub beim Einsturz, Rauch, Funken und Licht bei Explosionen. Getroffene blitzen kurz auf, Besiegte fallen um und verblassen.
   Fertig, wenn: Bildfolgen zeigen alles davon. Ein Besiegter ist noch mindestens eine Sekunde zu sehen, zählt aber sofort nicht mehr als Ziel (Test). Im Kampf mit 50 Leuten steigt die Rechenzeit je Bild um höchstens 10 %.
   Hinweis: Jede Figur bringt eine Sterbe-Bewegung mit, die nie abgespielt wird.
+  Hinweis: Der größte Eindruck gehört in die ersten 60 Millisekunden. Bildfolge zu festen Zeiten (0,03 / 0,1 / 0,2 / 0,35 / 0,6 / 1 / 1,5 / 2,2 s). Teilchen immer mit fester Obergrenze. Aufblitzen je Figur, nie am geteilten Material. Kein kurzes Anhalten über `Engine.time_scale`, das bremst auch das Dorf.
 - [ ] **4.6 Jedes Haus zeigt, was es ist** (mittel)
   Heute: Vier von elf Gebäuden sind dasselbe offene Dach, in der Pulvermühle stehen Ölfässer von heute, der Runentisch ist die große Werkbank.
   Ziel: Eigener Umriss und klares Zeichen je Gebäude: Schornstein mit Rauch, Esse, Mühlrad, leuchtender Kristall. Eine gemeinsame Farbpalette. In der Karte werden Bäume vor Gebäuden durchsichtig.
@@ -218,10 +221,12 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Heute: In der Musikpause kommt ein Tonsignal von genau null.
   Fertig, wenn: Draußen (Wind, Vögel), unter Tage (dumpf) und nahe am Dorf (Feuer, Treiben) läuft je eine leise Schleife, weich überblendet, zwischen −50 und −36 LUFS.
   Hinweis: Vögel, Wind und Wald liegen in `tools/vorrat/klang/`. Grillen für die Nacht, Höhle und Feuer lassen sich berechnen.
+  Hinweis: Gemessen in 4.7.2: Ein Hall-Bereich (`Area3D`) wirkt ab Werk nicht, weil `area_mask` am `AudioStreamPlayer3D` auf 0 steht. Auf 1 geht der ganze Ton auf den Hall-Bus, der dann an „Effects“ weiterleiten muss, sonst greift der Lautstärke-Regler nicht.
 - [ ] **6.3 Mehr Musik, Kampfmusik** (mittel)
   Heute: 9 Minuten Musik, beim Angriff läuft gemütliche Wirtshausmusik weiter, Wechsel sind hart.
   Fertig, wenn: Mindestens 27 Minuten ruhige Stücke, nie zweimal dasselbe hintereinander (Test). Kampfmusik nach einem Treffer, 30 Sekunden nach dem letzten wieder ruhig (Test). Überblenden etwa 2 Sekunden. Lautstärke nur im Ganzen verschieben, nicht zusammendrücken.
   Hinweis: Acht ruhige und drei Kampfstücke liegen fertig in `tools/vorrat/musik/`. Ob sie passen, entscheidet der Besitzer beim Hören.
+  Hinweis: Leistungsgleich überblenden (Sinus/Kosinus), sonst entsteht in der Mitte ein Loch von 3 dB. Kampfmusik mit zwei Schwellen ein- und ausschalten, damit sie nicht flattert.
 - [ ] **6.4 Jede Handlung klingt** (mittel)
   Heute: Von 33 geprüften Handlungen sind 29 stumm: Springen, Landen, Fenster, „geht nicht“. Jeder Tod ist dasselbe Türgeräusch.
   Fertig, wenn: Höchstens Ansicht wechseln und Speichern bleiben stumm. Bogen, Ofen, Mühle, Herstellen, Laub und Rakete haben je 3 Dateien, das Schwert 4, Schmerz und Tod je 4 Stimmen, die eigene Figur eigene. Jede neue Datei steht mit Quelle in `assets/sounds/quellen.txt`.
@@ -236,6 +241,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Heute: Jedes neue Spiel hat dieselbe Karte, der Gegner sitzt immer am selben Fleck.
   Ziel: Eine Zufallszahl je Spiel steuert Gelände, Bäume, Erze und die Richtung des Gegners. Alte Spielstände behalten ihre Welt.
   Fertig, wenn: Zwei neue Spiele sind verschieden, ein Stand lädt dieselbe Welt, alte Stände laden wie bisher (Tests). Für 20 Zufallszahlen: Beide Dörfer haben ebenen Platz und mindestens 40 Bäume im Umkreis 48, alle Erze sind erreichbar, der Gegner kommt zu Fuß an.
+  Hinweis: Je Bereich (Gelände, Bäume, Erze, Gegner) ein eigener, aus der Zahl abgeleiteter Zufall, dazu die Fassung des Generators im Spielstand. Dieselbe Zahl in zwei Programmläufen muss dieselbe Prüfsumme ergeben. Die schlechtesten der 20 Welten als Bild ansehen.
 - [ ] **7.3 Vier Landschaften** (groß, in Teilen)
   Ziel: Wiese, Nadelwald, trockenes Sandland, Schnee auf den Höhen, als Daten beschrieben. Eigene Baumformen, Gras, Blumen, Steine. Flache Seen, durch die man watet, kein Schwimmen.
   Fertig, wenn: Über 1200x1200 Blöcke keine Bodenart über 60 %, mindestens vier Baumformen, beide Dörfer trocken, der Gegner kommt an (Test). Vier Bilder von vier Orten kann ein Laie auseinanderhalten.
@@ -267,6 +273,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - [ ] **8.1 Englisch** (mittel)
   Fertig, wenn: Jeder sichtbare Text hat einen englischen Eintrag mit denselben Platzhaltern (Test). Bilder aller Fenster auf Englisch: kein deutsches Wort, nichts abgeschnitten. Vorgabe ist die Sprache von Windows. Ein Mensch mit gutem Englisch liest gegen.
   Hinweis: Verkaufen darf man auch ein rein deutsches Spiel, dann fehlen aber die meisten Käufer. Muss vor Verkaufsseite und Probefassung fertig sein.
+  Hinweis: Gemessen: Godots eingebaute Probe-Übersetzung zerstört unsere Platzhalter wie `{places}`, also eine eigene kleine, die `{…}` überspringt. Ganze Sätze als ein Eintrag, zuerst eine Fachwort-Liste.
 - [ ] **8.2 Nachweise vollständig** (klein)
   Fertig, wenn: Die Lizenzdatei nennt auch LZ4 und FastNoise2 (Test). `CREDITS.md` sagt bei jedem Bild, Ton und Text, ob KI beteiligt war. Daraus gibt es einen kurzen, ehrlichen Satz für die Verkaufsseite.
 - [ ] **8.3 Der neue Name überall** (mittel, **wartet auf dich**: Aufgabe A)
@@ -276,6 +283,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - [ ] **8.5 Verkaufsseite vorbereiten** (groß, nach 8.3)
   Fertig, wenn: Text auf Deutsch und Englisch, mindestens fünf Spielbilder ab 1920x1080 mit fünf klar verschiedenen Szenen, ein Film von etwa einer Minute, alle Bildgrößen, die der Laden verlangt (Prüf-Skript). Nichts versprochen, was fehlt.
   Hinweis: Alle Bilder mit Forward+ aufnehmen (`tools/schauen.sh`), sonst stimmen die Farben nicht. Der Film ist erst zum Verkaufsstart Pflicht, die Vorschau-Seite darf ohne ihn online.
+  Hinweis: Gemessen: Godots Filmschreiber nimmt die Fenstergröße des Projekts und beachtet `--resolution` nicht, das Ergebnis mit ffmpeg nach H.264 (yuv420p) wandeln. Der Laden schneidet einzelne Sekunden als Vorschau heraus: keine langen schwarzen Strecken und keine reinen Text-Tafeln.
 - [ ] **8.6 Kostenlose Probefassung** (mittel, nach 8.1 und 8.3)
   Ziel: Der Anfang bis zum zweiten Zeitalter zum Ausprobieren, mit einem Hinweis auf das volle Spiel. Der Spielstand lässt sich dort weiterspielen.
   Fertig, wenn: Dasselbe Bau-Skript baut beide Fassungen. In der Probefassung endet das Spiel sauber am Ziel (Test). Ein Stand daraus lädt im vollen Spiel (Test).

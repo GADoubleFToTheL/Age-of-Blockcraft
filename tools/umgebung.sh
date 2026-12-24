@@ -14,3 +14,6 @@ stand() { (cd "$P" && git ls-files -co --exclude-standard -z -- $SPIELDATEIEN | 
 # Ohne Grafikkarte: Vulkan in Software, damit die Bilder dem „Forward+“ auf dem PC des Spielers entsprechen.
 # Fehlt der Treiber, weicht Godot auf OpenGL aus und zeigt andere Farben (dann: apt-get install mesa-vulkan-drivers).
 if [ -e /opt/lavapipe/lvp_icd.json ]; then export VK_ICD_FILENAMES=${VK_ICD_FILENAMES:-/opt/lavapipe/lvp_icd.json}; fi
+# Der Zwischenspeicher der Software-Grafik enthält Programmcode für genau diesen Prozessor. Nach einem Umzug auf einen anderen
+# stürzt das Spiel sonst mit „Illegal instruction“ (Ende 132) ab, darum je Prozessor ein eigener Ordner.
+export MESA_SHADER_CACHE_DIR=${MESA_SHADER_CACHE_DIR:-$HOME/.cache/mesa_$(grep -m1 ^flags /proc/cpuinfo | sha1sum | cut -c1-8)}; mkdir -p "$MESA_SHADER_CACHE_DIR"
