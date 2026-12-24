@@ -88,7 +88,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Bremst man Gegner auf unter ein Viertel, geben sie nach 3 Sekunden ihr Ziel auf.
 - `height` in `data/units.json` ist nur fürs Auge, Platz braucht jede Einheit gleich viel. Gemessen wird bis zum Scheitel, Hut und Krone ragen darüber hinaus.
 - Volksfarbe: `"cloth"` in `data/player.json` und `data/ai.json`. `figure.gdshader` färbt nur den Stoff, den der Alpha-Kanal des Bildes nennt (1 = nie, 0,2 = ganz). Alpha ist hier also
-  keine Durchsichtigkeit. Gebäude färbt weiter `"color"` in `data/ai.json`. Gleiche Figuren eines Volkes teilen sich eine Oberfläche, wer eine davon ändert, ändert alle.
+  keine Durchsichtigkeit. Ab 20 Blöcken Entfernung verstärkt der Shader die Farbe, sonst wird sie beim Verkleinern blass und Freund und Feind sehen auf der weggezoomten Karte gleich aus.
+  Gebäude färbt weiter `"color"` in `data/ai.json`. Gleiche Figuren eines Volkes teilen sich eine Oberfläche, wer eine davon ändert, ändert alle.
+- Ab gut 10 Blöcken zeichnet Godot einfachere Fassungen der Figuren (`LOD_BIAS` in `figure.gd`). Fehlt aus der Nähe ein Teil von Hut oder Saum, ist der Wert zu klein.
 - Neue Figur = Modell mit denselben sechs Teilen und Bewegungen (`tools/malen/figuren.py`) und der Name als `"model"` in den Daten.
 - Frisches Gelände trägt erst, wenn seine Kollision geladen ist. Figur und Einheiten warten so lange (`has_collision` in `WorldAccess`), sonst
   fallen sie endlos durch die Welt.
