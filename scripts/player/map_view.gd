@@ -240,7 +240,7 @@ func _visible_reach() -> float:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not active:
+	if not active or _player._window != null:  # am Ende einer Liste reicht das Mausrad sonst bis zur Karte dahinter
 		return
 	if event.is_action_pressed("map_select") and not _player.is_building():
 		_drag_from = get_viewport().get_mouse_position()

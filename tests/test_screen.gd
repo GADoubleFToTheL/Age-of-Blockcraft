@@ -50,6 +50,16 @@ func test_every_window_fits_the_smallest_screen() -> void:
 		await _check(tree)
 
 
+## Auf einem Full-HD-Bildschirm ist die Oberfläche genauso eingeteilt wie auf 1280 x 720, nur größer gezeichnet.
+func test_everything_grows_with_the_window() -> void:
+	var root: Window = get_tree().root
+	var before: Vector2i = root.size
+	root.size = Vector2i(1920, 1080)
+	var seen: Vector2 = root.get_visible_rect().size
+	root.size = before
+	assert_vector(seen).is_equal(Vector2(1280, 720))
+
+
 ## Voller geht es nicht: auf jedem Platz ein beschädigter Stand, der vorige und noch ein zweites Spiel, dazu die Meldung nach einem Absturz.
 func test_every_page_of_the_menu_fits_the_smallest_screen() -> void:
 	SaveGame.dir = "user://test_saves_screen"

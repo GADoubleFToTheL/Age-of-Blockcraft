@@ -296,6 +296,9 @@ func test_playing_on_never_replaces_the_other_game() -> void:
 		assert_array(_woods()).is_equal(step[2])
 	assert_bool(SaveGame.take(1, SaveGame.OTHER_GAME)).is_true()
 	assert_array(_woods()).is_equal([11, 21, 22])
+	SaveGame.remember(1)  # wie nach einem Neustart: Wer lädt und speichert, wird nicht nach dem Spiel daneben gefragt
+	SaveGame.read(1)
+	assert_str(SaveGame.other_save(1)).is_empty()
 	save.call(1, 12)
 	save.call(1, 13)
 	assert_array(_woods()).is_equal([13, 12, 22])
@@ -433,7 +436,7 @@ func test_menu_offers_the_previous_save() -> void:
 	assert_array(texts).contains(["Platz 1 – Der letzte Spielstand ist beschädigt oder fehlt. Der vorige ist noch da:",
 		"Platz 1 – Normal · Gegner: Mittel · Magier, Stufe 3 · 1 min · gestern", "Platz 2 – nicht ladbar: Der Spielstand ist beschädigt", "Platz 3 – leer"])
 	var buttons: Array = menu.find_children("*", "Button", true, false)
-	assert_array(buttons.map(func(button: Button) -> String: return button.text)).is_equal(["Vorigen Stand laden", "Neues Spiel", "Neues Spiel", "Neues Spiel", "Beenden"])
+	assert_array(buttons.map(func(button: Button) -> String: return button.text)).is_equal(["Vorigen Stand laden", "Neues Spiel", "Neues Spiel", "Neues Spiel", "Einstellungen", "Beenden"])
 	# „Neues Spiel“ spricht von dem, was beim Klick auf dem Platz liegt, auch wenn er vorhin noch leer war (zweites Fenster).
 	SaveGame.write(3, header, {"wood": 3})
 	SaveGame._known.erase(3)
@@ -511,7 +514,7 @@ func test_menu_offers_the_game_from_before_a_new_one() -> void:
 	add_child(menu)
 	assert_array(_texts(menu, "Label")).contains(["Platz 1 – Normal · Gegner: Mittel · Krieger, Stufe 1 · 0 min · heute",
 		"Platz 1, voriges Spiel – Normal · Gegner: Mittel · Magier, Stufe 3 · 44 min · gestern"])
-	var both: Array = ["Weiterspielen", "Neues Spiel", "Voriges Spiel laden", "Neues Spiel", "Neues Spiel", "Beenden"]
+	var both: Array = ["Weiterspielen", "Neues Spiel", "Voriges Spiel laden", "Neues Spiel", "Neues Spiel", "Einstellungen", "Beenden"]
 	assert_array(_texts(menu, "Button")).is_equal(both)
 	DirAccess.make_dir_absolute(SaveGame.replaced_path(1))  # so scheitert das Umbenennen
 	_click(menu, "Voriges Spiel laden")
@@ -528,7 +531,9 @@ func test_menu_offers_the_game_from_before_a_new_one() -> void:
 	assert_array(_texts(menu, "Button")).is_equal(both)
 	menu._show_modes(1)
 	assert_bool(_texts(menu, "Label").any(func(text: String) -> bool:
-		return text.begins_with("Achtung: ") and text.ends_with("\nNormal · Gegner: Mittel · Krieger, Stufe 1 · 0 min · heute"))).is_true()
+		return text.begins_with("Achtung: ") and text.ends_with("\nVoriges Spiel – Normal · Gegner: Mittel · Krieger, Stufe 1 · 0 min · heute"))).is_true()
+	menu._show_modes(2)  # auf einem leeren Platz gibt es nichts zu warnen und nichts zu versprechen
+	assert_str(_texts(menu, "Label")[2]).is_equal(GameData.load_json(GameData.MODES_PATH).values()[0]["description"])  # gleich der erste Modus
 
 
 ## Kopfdaten eines Stands. newer: Eine neuere Fassung hat ihn gespeichert, sie kennt einen Block mehr.
@@ -550,14 +555,14 @@ func test_new_game_over_a_save_from_a_newer_version() -> void:
 	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
 	add_child(menu)
 	menu._show_modes(1)
-	assert_str(_texts(menu, "Label")[2]).starts_with("Achtung: ").ends_with("Startbildschirm:\n" + _line(10))
+	assert_str(_texts(menu, "Label")[2]).starts_with("Achtung: ").ends_with("Startbildschirm:\nVoriger Stand – " + _line(10))
 	SaveGame.write(1, _header(2, 1), {"wood": 1})
 	menu._show_slots()
 	assert_array(_texts(menu, "Label")).contains(["Platz 1 – " + _line(1), "Platz 1, voriges Spiel – nicht ladbar: Stammt aus einer neueren Spielversion"])
-	assert_array(_texts(menu, "Button")).is_equal(["Weiterspielen", "Neues Spiel", "Neues Spiel", "Neues Spiel", "Beenden"])
+	assert_array(_texts(menu, "Button")).is_equal(["Weiterspielen", "Neues Spiel", "Neues Spiel", "Neues Spiel", "Einstellungen", "Beenden"])
 	SaveGame.write(1, _header(2, 2), {"wood": 2})
 	menu._show_modes(1)
-	assert_str(_texts(menu, "Label")[2]).starts_with("Achtung: ").ends_with("Startbildschirm:\nnicht ladbar: Stammt aus einer neueren Spielversion")
+	assert_str(_texts(menu, "Label")[2]).starts_with("Achtung: ").ends_with("Startbildschirm:\nVoriges Spiel – nicht ladbar: Stammt aus einer neueren Spielversion")
 	SaveGame.write(1, _header(3, 3), {"wood": 3})
 	SaveGame.write(1, _header(3, 4), {"wood": 4})
 	assert_array(_all_woods()).is_equal([2, 3, 4, 10, 11])
@@ -591,7 +596,7 @@ func test_question_names_the_game_that_disappears() -> void:
 		GameSession.slot = 0
 		var texts: Array = _texts(window, "Label")
 		assert_array(texts).contains(["Platz 1 – " + _line(case[2]), "Dieses Spiel – " + _line(4)])
-		assert_str(texts[4]).ends_with("steht nicht mehr auf dem Startbildschirm:\n" + _line(case[3]) if case[3] > 0 else "Esc: weiterspielen")
+		assert_str(texts[4]).ends_with("steht nicht mehr auf dem Startbildschirm:\nVoriges Spiel – " + _line(case[3]) if case[3] > 0 else "Esc: weiterspielen")
 		SaveGame.store(1, content)  # „Überschreiben“
 		assert_str(SaveGame.other_save(1)).is_empty()
 		assert_array(_woods()).is_equal([4, 0, case[2]])
@@ -636,7 +641,8 @@ func test_nothing_disappears_unannounced() -> void:
 					SaveGame.remember(1)
 					var announced: String = MainMenu.displaced_text(1, {}, [], modes, classes, difficulties)  # wie „Neues Spiel“
 					var gone: Array = shown.call().map(func(which: int) -> Array: return [bytes.call(which),
-						MainMenu.save_text(SaveGame.read_header(1, which), modes, classes, difficulties, SaveGame.slot_problem(1, [], modes, which))])
+						["", "Voriger Stand – ", "Voriges Spiel – "][which]
+						+ MainMenu.save_text(SaveGame.read_header(1, which), modes, classes, difficulties, SaveGame.slot_problem(1, [], modes, which))])
 					for save: int in 2:
 						SaveGame.write(1, header.merged({"play_time": float(header["play_time"]) + 60.0}, true), {"wood": 99})
 						if button < 0 and save == 0:

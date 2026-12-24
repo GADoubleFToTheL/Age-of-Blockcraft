@@ -97,7 +97,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Hinweis: In `_physics_process` von `scripts/units/villager.gd`, erprobt (48 bis 60 Bilder): `if ((_state == State.IDLE and _spot == null) or _state == State.MINE) and is_on_floor():` nur jeden sechsten Schritt weiter, dafür `delta *= 6.0`.
 - [ ] **1.11 Leistungs-Probe für deinen PC** (klein)
   Heute: Niemand weiß, auf welchen PCs das Spiel flüssig läuft. Der Agent hat keine Grafikkarte.
-  Ziel: Eine zweite Startdatei in der ZIP spielt eine Minute lang drei feste Szenen (Anfang, Dorf mit 80 Leuten, Schlacht) und schreibt Grafikkarte, Auflösung, mittlere und schlechteste Bildrate in eine Textdatei.
+  Ziel: Eine zweite Startdatei in der ZIP spielt zwei bis fünf Minuten lang drei feste Szenen (Anfang, Dorf mit 80 Leuten, Schlacht) und schreibt Grafikkarte, Auflösung, mittlere und schlechteste Bildrate in eine Textdatei.
   Fertig, wenn: Die Probe läuft in der gebauten Fassung von allein durch, die Textdatei ist ohne Erklärung verständlich. Danach Aufgabe H.
 
 ## Etappe 2 – Grundausstattung

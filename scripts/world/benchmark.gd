@@ -1,7 +1,7 @@
 class_name Benchmark
 extends CanvasLayer
-## Leistungs-Probe: spielt eine Minute lang drei feste Szenen und schreibt in eine Textdatei neben dem Spiel, wie viele Bilder je
-## Sekunde dieser PC schafft. „Leistung_testen.bat“ in der ZIP startet das Spiel dafür mit dem Schalter SWITCH.
+## Leistungs-Probe: spielt zwei bis fünf Minuten lang drei feste Szenen und schreibt in eine Textdatei neben dem Spiel, wie viele Bilder
+## je Sekunde dieser PC schafft. „Leistung_testen.bat“ in der ZIP startet das Spiel dafür mit dem Schalter SWITCH.
 ## Die Welt ist bei jedem Start dieselbe, darum lassen sich PCs und Versionen vergleichen. Spielstände rührt die Probe nicht an.
 
 const SWITCH: String = "--leistung"
@@ -15,6 +15,7 @@ var _world: Node3D
 var _player: Player
 var _label := Label.new()
 var _scenes: Array[Dictionary] = []  ## je Szene {"title", "mean", "low": Bilder je Sekunde, "gpu": Millisekunden je Bild}
+var _fighters: Array = []  ## beide Heere
 
 
 func _ready() -> void:
@@ -31,7 +32,7 @@ func _ready() -> void:
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	add_child(panel)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label.text = "Leistungs-Probe: Die Welt wird geladen …"
+	_label.text = "Leistungs-Probe, dauert zwei bis fünf Minuten: Die Welt wird geladen …"
 	panel.add_child(_label)
 	_run()
 
@@ -69,6 +70,7 @@ func _run() -> void:
 	await _play("Schlacht, %d gegen %d" % [PEOPLE, PEOPLE], func(part: float) -> void: _player.rotation.y = view + sin(TAU * part) * 0.5)
 	if not is_instance_valid(_world):
 		return
+	Program.note("Nach der Messung kämpfen noch %d von %d" % [_fighters.filter(func(unit: Variant) -> bool: return is_instance_valid(unit)).size(), PEOPLE * 2])
 	var text: String = report(_scenes, _computer())
 	Program.note("Leistungs-Probe\n" + text)
 	OS.shell_open(_write(text))
@@ -150,6 +152,10 @@ func _start_battle() -> float:
 		var friend: Villager = own[i]
 		friend.global_position = _on_ground(field - place)
 		friend.reset_physics_interpolation()
+		for fighter: Villager in [foe, friend]:
+			fighter.max_health *= 100.0  # sonst ist die Schlacht vorbei, bevor das Gelände geladen ist und die Messung beginnt
+			fighter.health = fighter.max_health
+			_fighters.append(fighter)
 		foe.order_attack(friend)
 		friend.order_attack(foe)
 	_player._put_at(_on_ground(field + side * 18.0) + Vector3.UP * 6.0)
@@ -217,10 +223,10 @@ static func report(scenes: Array[Dictionary], computer: Dictionary) -> String:
 static func verdict(scenes: Array[Dictionary]) -> String:
 	var titles := func(slow: Callable) -> String:
 		return ", ".join(scenes.filter(slow).map(func(scene: Dictionary) -> String: return "„%s“" % scene["title"]))
-	var choppy: String = titles.call(func(scene: Dictionary) -> bool: return scene["mean"] < CHOPPY)
+	var choppy: String = titles.call(func(scene: Dictionary) -> bool: return roundi(scene["mean"]) < CHOPPY)
 	if not choppy.is_empty():
 		return "Das Spiel ruckelt auf diesem PC bei %s." % choppy
-	var uneven: String = titles.call(func(scene: Dictionary) -> bool: return scene["mean"] < SMOOTH or scene["low"] < CHOPPY)
+	var uneven: String = titles.call(func(scene: Dictionary) -> bool: return roundi(scene["mean"]) < SMOOTH or roundi(scene["low"]) < CHOPPY)  # gerundet wie in der Tabelle
 	if not uneven.is_empty():
 		return "Das Spiel läuft auf diesem PC, ist aber nicht ganz flüssig bei %s." % uneven
 	return "Das Spiel läuft auf diesem PC flüssig."

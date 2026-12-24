@@ -221,7 +221,7 @@ func test_master_volume_silences_everything() -> void:
 	assert_float(AudioServer.get_bus_volume_linear(0)).is_equal(0.0)
 	assert_int(AudioServer.bus_count).is_equal(Sounds.BUSES.size())
 	for bus: int in range(1, AudioServer.bus_count):
-		assert_bool(AudioServer.get_bus_send(bus) == AudioServer.get_bus_name(0)).is_true()
+		assert_bool(String(AudioServer.get_bus_send(bus)) in ["", "Master"]).is_true()  # leer = Hauptkanal
 
 
 func test_every_track_comes_before_one_repeats() -> void:

@@ -247,11 +247,11 @@ func _apply_options(settings: Dictionary) -> void:
 	_hand_lens.scale.z = tan(deg_to_rad(HELD_FOV / 2.0)) / tan(deg_to_rad(_camera.fov / 2.0))
 
 
-## Ein anderes Programm ist vorne (Alt+Tab): Das Spiel wartet im Esc-Menü. Beim Laden und hinter „Gewonnen!“ bleibt alles, wie es ist,
-## in der Leistungs-Probe auch (sie hält die Figur an).
+## Ein anderes Programm ist vorne (Alt+Tab): Das Spiel wartet im Esc-Menü. Beim Laden, hinter „Gewonnen!“ und in der Leistungs-Probe
+## bleibt alles, wie es ist.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _ground_loaded and is_physics_processing() and not get_tree().paused \
-			and _window != _hud.end_window:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _ground_loaded and not get_tree().paused and _window != _hud.end_window \
+			and not OS.get_cmdline_user_args().has(Benchmark.SWITCH):
 		_set_window(_hud.pause_menu, "release_mouse")
 
 

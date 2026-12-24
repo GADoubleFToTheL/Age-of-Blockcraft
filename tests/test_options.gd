@@ -198,6 +198,17 @@ func test_f11_switches_the_button_too() -> void:
 		assert_bool(off.button_pressed).is_equal(not wanted)
 
 
+## Die Leistungs-Probe sperrt alle Eingaben: Auch F11 stellt mittendrin nichts um.
+func test_f11_does_nothing_while_input_is_off() -> void:
+	Options.start(get_tree())
+	await get_tree().process_frame
+	get_viewport().gui_disable_input = true
+	await _press("fullscreen")
+	get_viewport().gui_disable_input = false
+	assert_bool(GameData.load_game(GameData.SETTINGS_PATH)["display"]["fullscreen"]).is_true()
+	assert_dict(Options._unsaved).is_empty()
+
+
 ## Einstellungen öffnen sich über dem Esc-Menü: Esc führt dorthin zurück, noch einmal Esc ins Spiel. Ein Wechsel zu einem anderen
 ## Programm hält das Spiel an, aber nicht beim Laden und nicht hinter „Gewonnen!“.
 func test_esc_and_leaving_the_window() -> void:

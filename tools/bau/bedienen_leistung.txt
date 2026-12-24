@@ -9,6 +9,7 @@ bild 2_dorf
 steht Leistungs-Probe: Schlacht, 40 gegen 40
 warte 12
 bild 3_schlacht
+steht Nach der Messung kämpfen noch 80 von 80
 steht ERGEBNIS: 
 steht Gespeichert: Leistung
 ende

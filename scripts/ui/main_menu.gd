@@ -102,7 +102,8 @@ static func displaced_text(slot: int, game: Dictionary, block_names: Array, mode
 	for which: int in SaveGame.displaced(slot, game):
 		var problem: String = SaveGame.slot_problem(slot, block_names, modes, which)
 		if problem != SaveGame.NO_SAVE and (which == SaveGame.OTHER_GAME or _shows_previous(slot, block_names, modes)):
-			lines.append(save_text(SaveGame.read_header(slot, which), modes, classes, difficulties, problem))
+			lines.append(("Voriges Spiel – " if which == SaveGame.OTHER_GAME else "Voriger Stand – ")
+				+ save_text(SaveGame.read_header(slot, which), modes, classes, difficulties, problem))
 	return "\n".join(lines)
 
 
