@@ -194,7 +194,7 @@ Bauauftrag für 2.7 und 2.8: `tools/bau/entwurf_2_erklaeren.md`. Nach 2.6, erst 
   Fertig, wenn: Keine zwei Gebäude haben dasselbe Hauptmodell (Test). Im Kartenbild ist kein eigenes Gebäude verdeckt. Ein Bild aller elf Gebäude liegt dem Besitzer vor.
   Hinweis: Die Fahne der Kaserne steckt in der Dachkante (`data/buildings.json`), die Schmiede hat einen bunten Farbstreifen. Neue Modelle nur mit `Models.open` laden.
 - [ ] **4.7 Ich-Sicht mit Hand** (mittel)
-  Heute: Leere Hand zeigt nichts, ein Block in der Hand ist ein einfarbiger Würfel, beim Springen steht die Figur steif in der Luft.
+  Heute: Leere Hand zeigt nichts, Gegenstände schweben ohne Hand im Bild, beim Springen steht die Figur steif in der Luft. (Der Block in der Hand zeigt seit 24.12.2026 seine echten Bilder.)
   Fertig, wenn: Fünf Bilder (leer, Block, Werkzeug, Schwert, Bogen) zeigen immer eine Hand im Ärmel der Klasse, der Block sieht aus wie in der Welt, Springen und Fallen haben eine eigene Haltung.
   Hinweis: Die Modelle bringen 27 Bewegungen mit, aber keine für den Sprung. Die muss gebaut werden.
   Hinweis: Werkzeug und Waffen in der Hand sind noch glatt und grau. Sie bekommen gemalte Oberflächen, die zu ihren neuen Bildern in der Leiste passen (Wunsch vom 24.12.2026: Bilder selbst machen).
