@@ -50,6 +50,7 @@ ohne Text zu erkennen sein: Erde an den Kieseln, Lehm an drei schräg gezogenen 
 - Den Blockrand abdunkeln oder weichzeichnen, damit man einzelne Blöcke erkennt. Schon 8 % werden auf jeder größeren Fläche zum Gitter.
 - Das Relief über den Bildrand hinweg rechnen, wo oben und unten Verschiedenes steht (Grasseite). Im Licht zieht dann unter jedem Block ein heller Strich entlang.
 - Gelb mit grauem oder grünem Schatten. Im Schatten der Grube bleiben von Rot, Grün, Blau etwa 51, 57, 70 %: Gelb wird oliv. Seine dunklen Stufen gehen darum ins Ocker.
-- Äste und Zacken quer zur Ader: Das Auge macht Vögel, Fische und Hände daraus. Alles läuft in eine Hauptrichtung (`VEINS`). Glanz oben auf einer Spitze liest sich als Schnee.
+- Äste und Zacken quer zur Ader, ein dicker Knoten am Anfang mit dünnem Hals, ein heller Fleck in einem kleinen Stück: Das Auge macht Vögel, Füchse und Fische daraus.
+  Alles läuft in eine Hauptrichtung (`VEINS`) und beginnt schmal. Glanz sitzt unten an der Ader, oben auf einer Spitze liest er sich als Schnee.
 - Graue Töne kippen beim Drehen des Farbwinkels ins Olive. Bei Grau die Abstände in OKLab fest angeben (`GREYS`).
 - Nur das einzelne Bild ansehen. Entscheidend ist die Wand aus gemischten Fassungen: nah, aus der Ferne, in Graustufen, in der Karte.

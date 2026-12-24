@@ -403,15 +403,15 @@ def tin_ore(v):
 
 #        je Fassung die Adern, je Ader ihre Knoten (x, y, halbe Dicke): alles läuft in eine Hauptrichtung, sonst sieht es nach Tieren oder Zweigen aus
 VEINS = ((((0.10, 0.80, 0), (0.22, 0.72, 0.077), (0.35, 0.60, 0.151), (0.47, 0.55, 0.068), (0.61, 0.42, 0.168), (0.75, 0.33, 0.060), (0.89, 0.21, 0)), ((0.17, 0.44, 0), (0.30, 0.34, 0.078), (0.47, 0.20, 0)), ((0.55, 0.78, 0), (0.69, 0.68, 0.068), (0.84, 0.57, 0))),
-         (((0.10, 0.24, 0), (0.23, 0.31, 0.136), (0.38, 0.36, 0.060), (0.54, 0.48, 0.174), (0.71, 0.55, 0.076), (0.89, 0.68, 0)), ((0.13, 0.58, 0), (0.29, 0.66, 0.086), (0.40, 0.74, 0.045), (0.54, 0.80, 0)), ((0.55, 0.19, 0), (0.70, 0.26, 0.058), (0.84, 0.35, 0))),
+         (((0.10, 0.15, 0), (0.28, 0.27, 0.066), (0.45, 0.41, 0.165), (0.60, 0.50, 0.066), (0.74, 0.62, 0.118), (0.90, 0.80, 0)), ((0.09, 0.50, 0), (0.24, 0.60, 0.080), (0.38, 0.70, 0.046), (0.53, 0.87, 0)), ((0.55, 0.13, 0), (0.71, 0.25, 0.064), (0.89, 0.43, 0))),
          (((0.29, 0.90, 0), (0.34, 0.77, 0.072), (0.42, 0.60, 0.156), (0.50, 0.45, 0.072), (0.58, 0.30, 0.142), (0.67, 0.10, 0)), ((0.47, 0.53, 0.052), (0.62, 0.49, 0.044), (0.75, 0.40, 0.064), (0.89, 0.29, 0)), ((0.13, 0.58, 0), (0.19, 0.42, 0.072), (0.27, 0.22, 0)), ((0.62, 0.86, 0), (0.70, 0.75, 0.064), (0.81, 0.61, 0))),
-         (((0.09, 0.27, 0), (0.22, 0.31, 0.113), (0.36, 0.36, 0.060), (0.51, 0.42, 0.131), (0.69, 0.46, 0)), ((0.33, 0.62, 0), (0.46, 0.64, 0.067), (0.61, 0.69, 0.165), (0.76, 0.74, 0.064), (0.91, 0.79, 0)), ((0.10, 0.72, 0), (0.21, 0.76, 0.072), (0.35, 0.82, 0)), ((0.66, 0.20, 0), (0.77, 0.23, 0.064), (0.90, 0.29, 0))))
+         (((0.10, 0.52, 0), (0.24, 0.40, 0.150), (0.40, 0.45, 0.060), (0.55, 0.33, 0.120), (0.70, 0.36, 0.052), (0.90, 0.22, 0)), ((0.24, 0.78, 0), (0.38, 0.70, 0.075), (0.52, 0.74, 0.048), (0.67, 0.62, 0.130), (0.80, 0.62, 0.050), (0.92, 0.52, 0))))
 RUST, STEEL = [ink(c) for c in ("#a5513a", "#7d3b2d", "#5b2b25", "#3b1d1b")], [ink(c) for c in ("#b2bec6", "#7c8894")]
 
 
 def iron_ore(v):
-    """Kantige Rostadern, in den Stein eingelassen: dicke Knoten, dünne Hälse, die Spitzen laufen in feine Risse aus. Je Bild drei stahlgraue Flächen."""
-    s = copy.deepcopy(stone_sheets()[v]); r = rng([(3, 1, 2, 8)[v], v]); U, V = X + s.wx, Y + s.wy; d = np.full((N, N), 9.0); split = d.copy(); facets = []; line = ink("#2c1916"); across = lambda w: np.array([-w[1], w[0]])
+    """Kantige Rostadern, in den Stein eingelassen: dicke Knoten, dünne Hälse, die Spitzen laufen in feine Risse aus. Je Bild zwei bis drei stahlgraue Flächen."""
+    s = copy.deepcopy(stone_sheets()[v]); r = rng([(3, 4, 2, 13)[v], v]); U, V = X + s.wx, Y + s.wy; d = np.full((N, N), 9.0); split = d.copy(); facets = []; line = ink("#2c1916"); across = lambda w: np.array([-w[1], w[0]])
     def crack(end, w, long, thick):
         a, b, c = end - w * 0.02, end + w * long * 0.45 + across(w) * r.normal() * long * 0.15, end + w * long + across(w) * r.normal() * long * 0.35; e = across(w) * thick
         return np.minimum(split, polygon([a + e, b + e * 0.7, c, b - e * 0.7, a - e])(U, V))
@@ -426,13 +426,13 @@ def iron_ore(v):
                 if wide[i] < 0.08 or r.random() < 0.7: continue
                 o = (edge[i] - crest[i]) / np.hypot(*(edge[i] - crest[i])); w = o * 0.42 + t[i] * r.choice([-1, 1]); w /= np.hypot(*w); k = np.sign(t[i] @ w); tip = edge[i] + w * r.uniform(0.07, 0.115)
                 spike = np.array([edge[i] - o * 0.012 - t[i] * k * 0.014, tip, edge[i] - o * 0.03 + t[i] * k * 0.034]); d = np.minimum(d, polygon(spike, 0.0005)(U, V)); facets.append((spike, o, False)); split = crack(tip, w, 0.05, 0.003)
-        for a, b, c, e, f, g in zip(up, up[1:], crest, crest[1:], low, low[1:]): facets += [(np.array(q), away, core) for q, away, core in (([a, b, e], (a + b) / 2 - e, False), ([a, e, c], a - (c + e) / 2, True), ([c, e, f], f - (c + e) / 2, True), ([e, g, f], (f + g) / 2 - e, False))]
+        for a, b, c, e, f, g in zip(up, up[1:], crest, crest[1:], low, low[1:]): facets += [(np.array(q), away, core) for q, away, core in (([a, b, e], (a + b) / 2 - e, False), ([a, e, c], a - (c + e) / 2, False), ([c, e, f], f - (c + e) / 2, len(nodes) > 3), ([e, g, f], (f + g) / 2 - e, False))]
     s.lay(ALL, np.roll(cover(split), (N // 128, N // 128), (0, 1)) * 0.45, tone(STONE, 0.05, 1.0, 5)); s.lay(ALL, cover(split), JOINT - [0.05, 0, 0], height=0.2)
     gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); lit, dark = np.clip(sun, 0, 1), np.clip(-sun, 0, 1); body = cover(d)
     s.lay(ALL, cover(d - 0.0095 * dark), tone(STONE, 0.055, 1.0, 5)); s.lay(ALL, cover(d - 0.0022 - 0.005 * lit * (0.4 + 0.9 * s.pen)), line); s.lay(ALL, body, RUST[2], height=0.32, rough=0.6)
-    size = [abs((q[1] - q[0]) @ across(q[2] - q[0])) * core for q, _, core in facets]; shiny = []  # Glanz sitzt am Grat, am oberen Rand sähe er aus wie Schnee
+    size = [abs((q[1] - q[0]) @ across(q[2] - q[0])) * core for q, _, core in facets]; shiny = []  # Glanz sitzt unter dem Grat der Hauptadern: auf den Spitzen sähe er aus wie Schnee, in einem kleinen Stück wie ein Auge
     for k in np.argsort(size)[::-1]:
-        if len(shiny) < 3 and all(np.hypot(*(facets[k][0] - facets[j][0]).mean(0)) > 0.20 for j in shiny): shiny.append(k)
+        if len(shiny) < 3 and size[k] > 0.4 * max(size) and all(np.hypot(*(facets[k][0] - facets[j][0]).mean(0)) > 0.20 for j in shiny): shiny.append(k)
     for k, (q, away, _) in enumerate(facets):
         on = body * cover(polygon(q, 0.0012)(U, V)); mark = int(np.clip((1 - away @ SUN / np.hypot(*away)) * 1.6 + 0.35 + r.normal() * 0.5, 0, 3)); near, far = np.sort(q @ SUN)[[0, -1]]
         if k in shiny: s.lay(ALL, on, STEEL[1], height=0.45, rough=0.22); s.lay(ALL, on * cover(np.abs(U * SUN[0] + V * SUN[1] - near - (far - near) * 0.62) - (far - near) * 0.17), STEEL[0])

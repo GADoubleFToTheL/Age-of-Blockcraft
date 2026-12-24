@@ -36,6 +36,7 @@ class Driver extends "res://_schau/helfer.gd":
 				var foot := Vector3(tree["base"]); var eye := foot + Vector3(3.6, 0, 4.4); eye.y = _height(int(floor(eye.x)), int(floor(eye.z))) + 2.6
 				await _view("5_wald", eye, foot + Vector3(0.0, 2.6, 0.0), 75.0); break
 		# Freier Platz mit einer Geländestufe: Nahblick aus zwei Blöcken Entfernung
+		await _settled(90.0)  # solange das Gelände noch lädt, verpufft der Umbau
 		var at := Vector3i(o.x + 7, 0, o.z + 4); at.y = _height(at.x, at.z)
 		_fill(at + Vector3i(-12, 1, -10), at + Vector3i(13, 14, 8), "")
 		_fill(at + Vector3i(-12, 0, -10), at + Vector3i(13, 0, 8), "grass"); _fill(at + Vector3i(-12, -4, -10), at + Vector3i(13, -1, 8), "dirt")
