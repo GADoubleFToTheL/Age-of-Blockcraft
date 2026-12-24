@@ -93,6 +93,11 @@ static func slot_text(slot: int, header: Dictionary, modes: Dictionary, problem:
 	return "Platz %d – %s" % [slot, save_text(header, modes, classes, difficulties, problem)]
 
 
+## Stehen zwei Stände desselben Spiels da: In welchem fehlt etwas, seit eine ältere Fassung ihn geladen hat (World._branch)?
+static func _incomplete(header: Dictionary, beside: Dictionary) -> String:
+	return " · unvollständig" if header.get("branch", 0) != 0 and header["game"] == beside.get("game") else ""
+
+
 ## Was in einem Spielstand steckt oder warum er nicht lädt: die Zeile oben ohne den Platz.
 static func save_text(header: Dictionary, modes: Dictionary, classes: Dictionary, difficulties: Dictionary, problem: String = "") -> String:
 	if not problem.is_empty():
@@ -144,16 +149,16 @@ func _show_slots() -> void:
 			_slots_box.add_child(warning)
 			problem = ""
 		var header: Dictionary = SaveGame.read_header(slot, which)
-		var row: HBoxContainer = _add_slot(slot_text(slot, header, _modes, problem, _classes, _difficulties))
+		var other: Dictionary = SaveGame.read_header(slot, SaveGame.OTHER_GAME)
+		var row: HBoxContainer = _add_slot(slot_text(slot, header, _modes, problem, _classes, _difficulties) + _incomplete(header, other))
 		if problem.is_empty():
 			_add_button(row, "Weiterspielen" if which == SaveGame.LAST else "Vorigen Stand laden", _play.bind(slot, which, header))
 		_add_button(row, "Neues Spiel", _show_modes.bind(slot))
 		problem = SaveGame.slot_problem(slot, _block_names, _modes, SaveGame.OTHER_GAME)
 		if problem != SaveGame.NO_SAVE:
-			header = SaveGame.read_header(slot, SaveGame.OTHER_GAME)
-			row = _add_slot("Platz %d, voriges Spiel – %s" % [slot, save_text(header, _modes, _classes, _difficulties, problem)])
+			row = _add_slot("Platz %d, voriges Spiel – %s" % [slot, save_text(other, _modes, _classes, _difficulties, problem) + _incomplete(other, header)])
 			if problem.is_empty():
-				_add_button(row, "Voriges Spiel laden", _play.bind(slot, SaveGame.OTHER_GAME, header))
+				_add_button(row, "Voriges Spiel laden", _play.bind(slot, SaveGame.OTHER_GAME, other))
 	if not Program.crash_report.is_empty():
 		var gap := Control.new()  # sonst sieht der Hinweis aus, als gehöre er zu Platz 3
 		gap.custom_minimum_size.y = 8.0
@@ -258,7 +263,7 @@ func _add_choice(text: String, description: String, action: Callable) -> void:
 	_mode_box.add_child(row)
 	_add_button(row, text, action).custom_minimum_size.x = 230
 	var label := Label.new()
-	label.text = description
+	label.text = Controls.fill(description)
 	label.custom_minimum_size.x = 520
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(label)
@@ -312,7 +317,7 @@ func _figure_view(entry: Dictionary) -> TextureRect:
 		figure.play(Figure.animation_for(false, false, false, figure.is_armed()))
 	var camera := Camera3D.new()
 	camera.fov = 40.0
-	camera.position = Vector3(0.0, 1.1, -3.1)
+	camera.position = Vector3(0.0, 1.23, -3.3)  # Platz für Hut und Helmbusch
 	camera.rotation_degrees = Vector3(-3.0, 180.0, 0.0)  # die Figur schaut nach -Z
 	camera.environment = Environment.new()
 	camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -332,7 +337,7 @@ func _figure_view(entry: Dictionary) -> TextureRect:
 
 func _add_text(card: Control, content: String) -> Label:
 	var text := Label.new()
-	text.text = content
+	text.text = Controls.fill(content)
 	text.custom_minimum_size.x = CARD_SIZE.x
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card.add_child(text)

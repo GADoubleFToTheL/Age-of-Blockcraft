@@ -30,6 +30,7 @@ const SWING_SECONDS: float = 0.3  ## hin und zurück; so oft klingt auch ein Blo
 var _look_factor := Vector2.ONE  ## Empfindlichkeit aus den Einstellungen; y negativ = hoch und runter umgekehrt
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _ground_loaded: bool = false
+var _away: bool = false  ## ein anderes Programm ist vorne
 
 @onready var _head: Node3D = $Head  ## mit Kamera; hängt nicht am Körper (top_level), siehe _place_head
 @onready var _eye_height: float = _head.position.y
@@ -128,7 +129,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_map_view.setup(world, village, map_camera)
 	_map_view.hint.connect(_hud.show_hint)
 	_interaction.usable_building_changed.connect(func(building: Building) -> void:
-		_hud.show_interact_hint("" if building == null else "E: %s benutzen" % String(building.data.get("name", "?"))))
+		_hud.show_interact_hint("" if building == null else "{interact}: %s benutzen" % String(building.data.get("name", "?"))))
 	inventory.changed.connect(_update_held)
 	_update_held()
 	hero.changed.connect(_update_max_health)
@@ -236,7 +237,6 @@ func _ready() -> void:
 	_set_third_person(false)
 	_apply_options(GameData.load_game(GameData.SETTINGS_PATH))
 	Options.start(get_tree()).changed.connect(_apply_options)
-	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
 ## Maus und Blickfeld nach den Einstellungen: beim Start und sobald der Spieler etwas umstellt.
@@ -247,9 +247,11 @@ func _apply_options(settings: Dictionary) -> void:
 	_hand_lens.scale.z = tan(deg_to_rad(HELD_FOV / 2.0)) / tan(deg_to_rad(_camera.fov / 2.0))
 
 
-## Ein anderes Programm ist vorne (Alt+Tab): Das Spiel wartet im Esc-Menü. Beim Laden, hinter „Gewonnen!“ und in der Leistungs-Probe
-## bleibt alles, wie es ist.
+## Ein anderes Programm ist vorne (Alt+Tab): Das Spiel wartet im Esc-Menü. Beim Laden erst, sobald die Figur am Boden steht. Hinter
+## „Gewonnen!“ und in der Leistungs-Probe bleibt alles, wie es ist.
 func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_away = what == NOTIFICATION_APPLICATION_FOCUS_OUT
 	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _ground_loaded and not get_tree().paused and _window != _hud.end_window \
 			and not OS.get_cmdline_user_args().has(Benchmark.SWITCH):
 		_set_window(_hud.pause_menu, "release_mouse")
@@ -354,6 +356,10 @@ func _physics_process(delta: float) -> void:
 		_ground_loaded = _is_ground_below()
 		while _is_in_block():  # z. B. im Laub über dem Lagerdach: von selbst käme sie dort nie mehr heraus
 			_put_at(global_position + Vector3.UP)
+		if _ground_loaded and (_away or not DisplayServer.window_is_focused()):  # der Wechsel kam vielleicht, bevor es die Figur gab
+			notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+		elif _ground_loaded and _window == null:
+			_set_window(null)  # fängt die Maus, nicht früher: Beim Laden gehört sie vielleicht einem anderen Programm
 		return
 	if _uses_building and not Combat.is_alive(_used_building):
 		_set_window(null)  # das Gebäude wurde zerstört: sein Fenster geht zu
@@ -433,9 +439,9 @@ func _handle_hotbar_input(event: InputEvent) -> bool:
 	return false
 
 
-## Fähigkeiten: Tasten Q, C und T. Gibt true zurück, wenn die Eingabe dazu gehörte.
+## Fähigkeiten (Tasten Q, C und T). Gibt true zurück, wenn die Eingabe dazu gehörte.
 func _handle_ability_input(event: InputEvent) -> bool:
-	for i: int in Hero.KEYS.size():
+	for i: int in Hero.ABILITY_SLOTS:
 		if event.is_action_pressed("ability_%d" % (i + 1)):
 			var problem: String = abilities.use(i + 1) if _ground_loaded and not is_building() else ""
 			if not problem.is_empty():

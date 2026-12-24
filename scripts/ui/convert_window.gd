@@ -12,6 +12,7 @@ var _stock: Label
 var _once: Button
 var _all: Button
 var _refresh_queued: bool = false
+var _help: Label
 
 
 func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
@@ -49,9 +50,8 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	_all.pressed.connect(func() -> void: _convert(-1))
 	row.add_child(_all)
 	box.add_child(HSeparator.new())
-	var help := Label.new()
-	help.text = "E oder Esc: schließen"
-	box.add_child(help)
+	_help = Label.new()
+	box.add_child(_help)
 	village.changed.connect(_queue_refresh)
 	inventory.changed.connect(_queue_refresh)
 
@@ -71,6 +71,7 @@ func show_building(building: Building) -> void:
 
 func open() -> void:
 	visible = true
+	_help.text = Controls.fill("{interact} oder Esc: schließen")
 	_refresh()
 
 

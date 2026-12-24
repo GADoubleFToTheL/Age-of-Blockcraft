@@ -21,6 +21,9 @@ Alles wirkt sofort und ist beim nächsten Start noch da.
 - GRAFIK: Ruckelt das Spiel, nimm "Niedrig". Läuft es flüssig, probier "Hoch".
   Einzeln umstellen kannst du Sichtweite, Schatten, Kantenglättung, Auflösung
   der Welt und Bilder pro Sekunde.
+- STEUERUNG: alle Tasten auf einen Blick. Umlegen: Taste anklicken, neue
+  drücken, fertig. Liegt dort schon etwas, tauschen beide. Alle Hinweise im
+  Spiel nennen danach deine Taste.
 - "Vorgabe wiederherstellen" setzt nur die Seite zurück, die gerade offen ist.
 - Wechselst du zu einem anderen Programm (Alt+Tab), wartet das Spiel im Menü.
 
@@ -54,6 +57,7 @@ aus der Kartenansicht:
 - Hütte und Schmiede rauchen immer ein wenig. Schmelze und Rennofen rauchen
   nur, solange sie arbeiten, und bei der Pulvermühle dreht sich dann das Rad.
   Steht alles still, fehlt Material.
+
 EIGENE BILDER (neu)
 -------------------
 - Alle Blöcke, alle Gegenstände und alle Fähigkeiten sind jetzt eigens für
@@ -64,6 +68,8 @@ EIGENE BILDER (neu)
 
 GRÖSSERE SCHRIFT, WEICHERE BEWEGUNG (neu)
 -----------------------------------------
+- Beim Laden siehst du einen Balken und dein Ziel. Danach steht die Landschaft
+  schon da. Bisher sah man erst leeren Himmel, der sich nach und nach füllte.
 - Der Vorrat des Dorfes steht oben links als Bilder mit Zahl, in höchstens
   zwei Reihen. Bisher war er eine lange Textzeile, die aus dem Bild lief.
 - Schrift, Knöpfe und Fenster wachsen mit dem Bildschirm mit. Bisher waren sie
@@ -86,6 +92,8 @@ WIE FLÜSSIG LÄUFT ES AUF DEINEM PC? (neu)
 Das misst das Spiel selbst:
 - Im entpackten Ordner auf "Leistung_testen.bat" doppelklicken. Fragt Windows
   nach, auf "Ausführen" klicken.
+- Hast du die Probe schon mit der vorigen Version gemacht? Dann bitte noch
+  einmal: Dort hat sie bei der Schlacht einen falschen Wert geliefert.
 - Zwei bis fünf Minuten lang laufen auf dem ganzen Bildschirm drei Szenen: der
   Anfang einer Partie, ein Dorf mit 80 Leuten und eine Schlacht. Bitte so lange
   nichts anfassen, auch kein anderes Programm. Esc bricht ab, dann ohne Ergebnis.
@@ -469,6 +477,8 @@ TÖNE UND MUSIK
 
 STEUERUNG
 ---------
+So liegen die Tasten am Anfang. Ändern: Einstellungen, Seite "Steuerung".
+
 W A S D          laufen
 Maus             umschauen
 Leertaste        springen

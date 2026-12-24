@@ -12,7 +12,7 @@ signal level_up(level: int)
 const HERO_STATS: Array[String] = ["max_health", "health_regen", "health_regen_delay", "jump", "attack_cooldown", "reach", "wear",
 	"ranged_damage", "ranged_cooldown", "ammo_saved", "recipe_speed", "energy", "energy_regen", "energy_on_hit",
 	"energy_on_block", "energy_on_shot", "ability_power"]
-const KEYS: Array[String] = ["Q", "C", "T"]  ## Tasten der Fähigkeiten ("slot" 1 bis 3), nur für die Anzeige
+const ABILITY_SLOTS: int = 3  ## Fähigkeiten auf Tasten ("slot" 1 bis 3): Eingaben ability_1 bis ability_3
 const POWERED: Array[String] = ["damage", "heal", "repair"]  ## diese Zahlen einer Fähigkeit wachsen mit der Stufe
 
 var class_id: String = ""  ## id aus "classes"; "" = ohne Klasse
@@ -101,7 +101,7 @@ func status_text() -> String:
 	if age < levels.size():
 		var start: float = float(levels[age - 1])
 		text += " · %d/%d EP" % [floori(xp - start), roundi(float(levels[age]) - start)]
-	return text if points < 1.0 else "%s · %d %s frei (K)" % [text, roundi(points), "Punkt" if roundi(points) == 1 else "Punkte"]
+	return text if points < 1.0 else Controls.fill("%s · %d %s frei ({class_tree})" % [text, roundi(points), "Punkt" if roundi(points) == 1 else "Punkte"])
 
 
 ## Klasse, Stufe und alle gelernten Felder.

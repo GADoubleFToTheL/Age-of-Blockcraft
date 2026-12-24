@@ -141,7 +141,7 @@ func pointed_voxel() -> VoxelRaycastResult:
 func toggle_follow(leader: Node3D) -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return "Niemand ausgewählt – in der Kartenansicht (Tab) auswählen"
+		return "Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen"
 	Sounds.ui("order")
 	if selected.all(func(v: Villager) -> bool: return v.is_following()):
 		for villager: Villager in selected:
@@ -156,7 +156,7 @@ func toggle_follow(leader: Node3D) -> String:
 func order_attack(target: Node3D) -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return "Niemand ausgewählt – in der Kartenansicht (Tab) auswählen"
+		return "Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen"
 	var count: int = 0
 	for villager: Villager in selected:
 		if villager.order_attack(target):
@@ -171,7 +171,7 @@ func order_attack(target: Node3D) -> String:
 func release() -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return "Niemand ausgewählt – in der Kartenansicht (Tab) auswählen"
+		return "Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen"
 	Sounds.ui("order")
 	for villager: Villager in selected:
 		villager.release()
@@ -284,9 +284,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_command()
 	elif event.is_action_pressed("release_units"):
 		hint.emit(release(), 2.0)
-	elif event.is_action_pressed("map_zoom_in"):
+	elif event.is_action_pressed("map_zoom_in", true):  # true: auf eine Taste gelegt, zoomt sie weiter, solange man sie hält
 		_distance = clampf(_distance - _zoom_step, _zoom_min, _zoom_max)
-	elif event.is_action_pressed("map_zoom_out"):
+	elif event.is_action_pressed("map_zoom_out", true):
 		_distance = clampf(_distance + _zoom_step, _zoom_min, _zoom_max)
 	else:
 		return
@@ -320,7 +320,7 @@ func _finish_selection() -> void:
 	if not selected.is_empty():
 		Sounds.ui("selected")
 		var ordered: int = selected.filter(func(v: Villager) -> bool: return v.is_ordered()).size()
-		hint.emit("%d ausgewählt (%d frei, %d mit Befehl) – Rechtsklick: Befehl, X: freigeben" % [
+		hint.emit("%d ausgewählt (%d frei, %d mit Befehl) – Rechtsklick: Befehl, {release_units}: freigeben" % [
 			selected.size(), selected.size() - ordered, ordered], 3.0)
 
 
@@ -328,7 +328,7 @@ func _finish_selection() -> void:
 func _command() -> void:
 	_drop_invalid()
 	if selected.is_empty():
-		hint.emit("Erst Dorfbewohner auswählen (linke Maustaste ziehen)", 2.0)
+		hint.emit("Erst Dorfbewohner auswählen ({map_select} ziehen)", 2.0)
 		return
 	if not selected.any(func(v: Villager) -> bool: return _world.has_collision(Vector3i(v.global_position.floor()))):
 		hint.emit(TOO_FAR, 3.0)  # Wo nur das Auge der Karte Boden hat, trägt er nicht: Dort geht niemand los

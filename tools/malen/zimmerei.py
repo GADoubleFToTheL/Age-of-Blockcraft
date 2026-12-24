@@ -8,7 +8,7 @@ Maße in Blöcken, Mitte der Grundfläche im Nullpunkt, +y oben, +z vorn.
 import json, os, struct
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # viele kleine Rechnungen: mehrere Rechenfäden bremsen sich hier nur aus
 import numpy as np
-from hausblatt import BLATT, FELDER, PUNKTE
+from hausblatt import BLATT, FELDER
 
 STOFFE = ("haus", "cloth", "glow")  # Malerei, Volksfarbe, Leuchtendes
 OBEN = np.array([0.0, 1.0, 0.0])
@@ -80,8 +80,14 @@ class Haus:
         if um: F, T = F[:, ::-1], T[:, ::-1]
         if farbe is None: w = self.ton if ton is None else ton; hell, warm = self.r.normal(0, w, 2); farbe = np.clip(1 + hell - 0.05, 0.75, 1.0) * np.array([1 + 0.25 * warm, 1, 1 - 0.35 * warm])
         self.netz(R.reshape(-1, 3), F, T, stoff, kante, farbe)
+        von = len(self.stuecke)
         for i, kappe in ((0, kappen[0]), (-1, kappen[1])):
             if kappe is not None: self.deckel(R[i], kappe, (i == 0) == bool(um), stoff, farbe)
+        self.heften(von)
+
+    def heften(self, von):
+        """Alles ab Stück von gehört zum Stück davor (Balkenende, Zeichen auf Tuch): Auf der Baustelle kommt es zusammen mit ihm."""
+        for s in self.stuecke[von:]: s["an"] = self.stuecke[von - 1].get("an", von - 1)
 
     def deckel(self, ring, feld, um=False, stoff="haus", farbe=None, dreh=None, mitte=None, zeigt=None, kante=30):
         """Ebene (oder leicht gewölbte) Fläche in einen Ring: Fächer um die Mitte. Rundes Hirnholz passt sich dem Umriss an. zeigt: Richtung, aus der man sie sieht."""
@@ -125,7 +131,7 @@ class Haus:
         ringe = [];
         for i, p in enumerate(weg):
             k = (1 + (ende - 1) * i / stufen) * (1 + self.r.normal(0, 0.03, 2)) ; pr = profil * k * (1 + self.r.normal(0, 0.02, (8, 1))); schief = (self.r.normal(0, 0.10, 2) if i in (0, stufen) else (0, 0)); ringe.append(p + pr[:, :1] * q + pr[:, 1:] * h + l * (pr @ schief)[:, None])
-        R = np.array(ringe); lang = np.concatenate([[0], np.cumsum(np.sqrt((np.diff(weg, axis=0) ** 2).sum(1)))]); uv = np.zeros((stufen + 1, 9, 2)); eckig = []
+        R = np.array(ringe); lang = np.concatenate([[0], np.cumsum(np.sqrt((np.diff(weg, axis=0) ** 2).sum(1)))])
         namen = [feld + str(k) if feld + str(k) in FELDER else feld for k in self.r.permutation(4)]
         T = []  # je Seite ein eigenes Feld, die Fase nimmt dessen hellen Rand
         for j in range(8):
@@ -136,9 +142,10 @@ class Haus:
             for j in range(8): a_, b_, c_, d_ = k[i, j], k[i, (j + 1) % 8], k[i + 1, (j + 1) % 8], k[i + 1, j]; t = T[j]; F += [(a_, b_, c_), (a_, c_, d_)]; U += [(t[i, 0], t[i, 1], t[i + 1, 1]), (t[i, 0], t[i + 1, 1], t[i + 1, 0])]
         farbe = mehr.pop("farbe", None)
         if farbe is None: hell, warm = self.r.normal(0, mehr.pop("ton", self.ton), 2); farbe = np.clip(1 + hell - 0.05, 0.75, 1.0) * np.array([1 + 0.25 * warm, 1, 1 - 0.35 * warm])
-        self.netz(R.reshape(-1, 3), np.array(F), np.array(U), "haus", 60, farbe)
+        self.netz(R.reshape(-1, 3), np.array(F), np.array(U), "haus", 60, farbe); von = len(self.stuecke)
         for i, ende_ in ((0, enden[0]), (-1, enden[1])):
             if ende_: self.deckel(R[i], ende_, i != 0, "haus", farbe, dreh=0.0)
+        self.heften(von)
         return weg
 
     def stamm(self, a, b, r0=0.12, r1=None, krumm=0.03, stufen=2, ecken=7, feld="rinde", enden=("hirn0", "hirn1"), uneben=0.05, **mehr):
@@ -156,9 +163,10 @@ class Haus:
             for j in range(4): F += [(k[i, j], k[i, (j + 1) % 4], k[i + 1, (j + 1) % 4]), (k[i, j], k[i + 1, (j + 1) % 4], k[i + 1, j])]; U += [((u[i], v[j][0]), (u[i], v[j][1]), (u[i + 1], v[j][1])), ((u[i], v[j][0]), (u[i + 1], v[j][1]), (u[i + 1], v[j][0]))]
         farbe = mehr.get("farbe")
         if farbe is None: hell, warm = self.r.normal(0, mehr.get("ton", self.ton), 2); farbe = np.clip(1 + hell - 0.05, 0.75, 1.0) * np.array([1 + 0.25 * warm, 1, 1 - 0.35 * warm])
-        self.netz(R.reshape(-1, 3), np.array(F), np.array(U), "haus", 30, farbe)
+        self.netz(R.reshape(-1, 3), np.array(F), np.array(U), "haus", 30, farbe); von = len(self.stuecke)
         for i, e in ((0, enden[0]), (-1, enden[1])):
             if e: self.viereck(R[i][::1 if i == 0 else -1][::-1], "balken0", "haus", farbe, voll=False)
+        self.heften(von)
 
     def viereck(self, p, feld, stoff="haus", farbe=None, voll=True, ausschnitt=None, kante=30):
         """Ein Viereck (gegen den Uhrzeiger von außen: unten links, unten rechts, oben rechts, oben links) mit einem Feld oder Ausschnitt (x, y, w, h in Anteilen)."""
@@ -273,10 +281,12 @@ class Haus:
     def schreiben(self, pfad, drehpunkte={}):
         """Als .glb: je Gruppe ein Knoten, je Stoff eine Fläche. Das Bild bleibt daneben liegen (haeuser.png, haeuser_n.png)."""
         dinge = {}
-        for i, s in enumerate(self.stuecke): dinge.setdefault(s.get("ding", -1 - i), []).append(s)
-        for wer, teile in dinge.items():  # Für die Baustelle, siehe site.gdshader: Der Alphawert der Ecken nennt die Höhe kleiner Teile. 255: groß, wird durchgeschnitten. 254: Dachrand, kommt zuletzt
-            p = np.concatenate([s["P"].reshape(-1, 3) for s in teile]); x, y, z = (p.min(0) + p.max(0)) / 2; rand = y > 1.9 and (abs(x) > self.grund[0] - 0.12 or abs(z) > self.grund[1] - 0.12)
-            for s in teile: s["ab"] = 255 if wer < 0 and np.ptp(p[:, 1]) > 0.5 else 254 if rand else round(max(0, y) / HOCH * 255)
+        for i, s in enumerate(self.stuecke): dinge.setdefault(s.get("ding", -1 - s.get("an", i)), []).append(s)
+        for wer, teile in dinge.items():  # Für die Baustelle, siehe site.gdshader: Der Alphawert der Ecken nennt die Höhe, ab der ein kleines Ding dasteht. 255: groß, wird durchgeschnitten. 254: Dachrand, kommt zuletzt
+            p = np.concatenate([s["P"].reshape(-1, 3) for s in teile]); a, b = p.min(0), p.max(0); x, y, z = (a + b) / 2; breit, hoch, tief = b - a
+            gross = wer < 0 and (hoch > 0.5 or hoch < 0.1 and min(breit, tief) > 1.5); rand = y > 1.9 and (abs(x) > self.grund[0] - 0.12 or abs(z) > self.grund[1] - 0.12)
+            ab = y if a[1] < 0.3 and hoch < 1 else b[1]  # was am Boden liegt, kommt früh, was hängt oder hoch ist, erst mit der Wand dahinter
+            for s in teile: s["ab"] = 255 if gross else 254 if rand else round(max(0, ab) / HOCH * 255)
         daten = bytearray(); j = dict(asset=dict(version="2.0", generator="tools/malen/haeuser.py"), scene=0, scenes=[dict(nodes=[])], nodes=[], meshes=[], accessors=[], bufferViews=[], materials=[], images=[dict(uri="haeuser.png"), dict(uri="haeuser_n.png")], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=10497, wrapT=10497)], textures=[dict(source=0, sampler=0), dict(source=1, sampler=0)])
         def ablegen(feld, art, zahl, ziel):
             while len(daten) % 4: daten.append(0)

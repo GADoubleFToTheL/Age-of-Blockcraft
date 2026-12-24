@@ -19,6 +19,7 @@ var _buttons: Dictionary = {}  ## Verzauberung-id -> Knopf
 var _reasons: Dictionary = {}  ## Verzauberung-id -> Label mit dem Grund einer Sperre
 var _rows: Dictionary = {}  ## Verzauberung-id -> Zeile (nur sichtbar, wenn sie zum Gegenstand passt)
 var _refresh_queued: bool = false
+var _help: Label
 
 
 func setup(village: Village, inventory: Inventory, items: Dictionary, enchantments: Dictionary) -> void:
@@ -63,7 +64,6 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, enchantmen
 		right.add_child(row)
 		var button := Button.new()
 		button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
-		button.tooltip_text = String(enchantments[id].get("description", ""))
 		button.pressed.connect(func() -> void:
 			if Enchanting.enchant(_selected, id, _items, _enchantments, _village, _inventory):
 				Sounds.ui("enchant"))
@@ -75,9 +75,8 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, enchantmen
 		_buttons[id] = button
 		_reasons[id] = reason
 	box.add_child(HSeparator.new())
-	var help := Label.new()
-	help.text = "Links Gegenstand wählen, rechts verzaubern · E oder Esc: schließen"
-	box.add_child(help)
+	_help = Label.new()
+	box.add_child(_help)
 	village.changed.connect(_queue_refresh)
 	inventory.changed.connect(_queue_refresh)
 	if village.research != null:
@@ -86,6 +85,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, enchantmen
 
 func open() -> void:
 	visible = true
+	_help.text = Controls.fill("Links Gegenstand wählen, rechts verzaubern · {interact} oder Esc: schließen")
 	_refresh()
 
 
@@ -150,6 +150,7 @@ func _refresh() -> void:
 		var levels: Array = enchantment.get("levels", [])
 		var level: int = Enchanting.next_level(slot, id)
 		var button: Button = _buttons[id]
+		button.tooltip_text = Controls.fill(String(enchantment.get("description", "")))
 		if level > levels.size():
 			button.text = Enchanting.level_name(enchantment, levels.size())
 		else:

@@ -4,8 +4,8 @@ class Driver extends "res://_schau/helfer.gd":
 	## HAEUSER="hut smithy" BLICKE="einzeln" tools/schauen.sh <name> tools/schau/haeuser.gd 300
 	const VILLAGE: Array = [["barracks", -10, -12], ["powder_mill", -3, -13], ["bloomery", 2, -12], ["hut", 6, -12], ["study", -9, -6], ["storehouse", -3, -7],  # Haus, Ecke x, z
 		["smithy", 4, -6], ["hut", -10, -1], ["smelter", 8, -2], ["rune_table", -5, -1], ["crystal_shrine", 3, -1], ["workbench", 1, 1]]
-	const ROWS: Array = [["barracks", -10, -6], ["powder_mill", -5, -6], ["bloomery", -1, -5], ["study", 2, -6], ["smithy", 6, -6], ["hut", -10, 0], ["storehouse", -6, 0],
-		["smelter", -1, 1], ["crystal_shrine", 2, 1], ["rune_table", 5, 1], ["workbench", 8, 2]]
+	const ROWS: Array = [["barracks", -12, -6], ["storehouse", -7, -6], ["powder_mill", -3, -6], ["bloomery", 1, -5], ["study", 4, -6], ["smithy", 8, -6],
+		["hut", -10, 2], ["smelter", -5, 3], ["crystal_shrine", -1, 3], ["rune_table", 3, 3], ["workbench", 7, 4]]
 	var _w: Node
 	var _cam: Camera3D
 	var _tool: VoxelTool
@@ -51,6 +51,7 @@ class Driver extends "res://_schau/helfer.gd":
 				var size: Vector3i = Building.size_of(_w._buildings_data[id]); var house: Building = _house(id, at + Vector3i(-size.x / 2, 1, -size.z / 2), own)
 				var foot: Vector3 = house.position - Vector3.UP * size.y / 2.0; var high: float = house._top; var middle: Vector3 = foot + Vector3.UP * high * 0.5; var far: float = 3.4 + high * 1.45 + size.x * 0.5
 				if _wants("einzeln"):
+					await _smoke()
 					for look: Array in [["vorn", Vector3(0.04, 0.03, 1)], ["schraeg", Vector3(0.62, 0.22, 0.75)], ["hinten", Vector3(-0.6, 0.2, -0.78)]]: await _view(id + "_" + look[0], middle + (look[1] as Vector3).normalized() * far, middle, 40.0)
 					await _map(id + "_karte", foot)
 				if _wants("loch"): await _holes(house, middle, far)
@@ -63,7 +64,7 @@ class Driver extends "res://_schau/helfer.gd":
 				for item: String in ["copper_ore", "tin_ore", "iron_ore", "wood", "sulfur"]: village.add_stock(item, 500)  # Öfen und Mühle arbeiten
 				for entry: Array in VILLAGE: _house(entry[0], middle + Vector3i(entry[1], 1, entry[2]), village)
 				for i: int in 4: _put(_w, village, ["gatherer", "gatherer", "spearman", "gatherer"][i], Vector3(middle) + [Vector3(-5.7, 1, 1.6), Vector3(1.9, 1, -3.0), Vector3(-6.0, 1, -8.6), Vector3(6.4, 1, 1.5)][i]).process_mode = Node.PROCESS_MODE_DISABLED
-			await _ready_ground(); await _sec(6.0)  # bis der Rauch steht
+			await _ready_ground(); await _smoke()
 			for side: int in 2:
 				var middle: Vector3 = ground + Vector3(-11 + side * 22, 0, 4); await _view("dorf_%s_figur" % ["eigen", "rot"][side], middle + Vector3(-0.6, 1.7, 9.0), middle + Vector3(-0.4, 1.6, -4.0), 80.0)
 			await _map("dorf_karte", ground + Vector3(0, 0, -2))
@@ -71,16 +72,20 @@ class Driver extends "res://_schau/helfer.gd":
 			for village: Village in [own, own.enemies[0]]:
 				for house: Building in village.buildings.duplicate(): village.remove_building(house); house.queue_free()
 		if _wants("reihe"):
+			_fill(at + Vector3i(-22, 1, 14), at + Vector3i(22, 16, 22), ""); _fill(at + Vector3i(-22, 0, 14), at + Vector3i(22, 0, 22), "grass")  # Platz für die Kamera
 			for item: String in ["copper_ore", "tin_ore", "iron_ore", "wood", "sulfur"]: own.add_stock(item, 500)
 			for entry: Array in ROWS: _house(entry[0], at + Vector3i(entry[1], 1, entry[2]), own)
-			for spot: Vector3 in [Vector3(-2.2, 0, 2.6), Vector3(8.0, 0, 3.6)]: _put(_w, own, "gatherer", ground + spot).process_mode = Node.PROCESS_MODE_DISABLED
-			await _ready_ground(); await _sec(6.0); await _view("reihe", ground + Vector3(-1.5, 9.5, 17.0), ground + Vector3(-0.4, 1.1, -1.6), 40.0)
+			for spot: Vector3 in [Vector3(-5.9, 0, 4.6), Vector3(9.3, 0, 4.9)]: _put(_w, own, "gatherer", ground + spot).process_mode = Node.PROCESS_MODE_DISABLED
+			await _ready_ground(); await _smoke(); await _view("reihe", ground + Vector3(-0.5, 9.0, 20.5), ground + Vector3(-0.5, 1.5, 0.0), 38.0)
 			for house: Building in own.buildings.duplicate(): own.remove_building(house); house.queue_free()
 		if _wants("bau"):
 			for i: int in ids.size():
 				for k: int in 4: _house(ids[i], at + Vector3i(-12 + 7 * k, 1, 6 - 7 * i), own if i % 2 == 0 else own.enemies[0], [0.05, 0.4, 0.8, 1.0][k])
 			await _ready_ground(); await _view("bau_figur", ground + Vector3(-9.0, 1.7, 14.0), ground + Vector3(1.0, 0.5, 0.0), 80.0); await _map("bau_karte", ground + Vector3(0, 0, 1))
 		get_tree().quit(0)
+	func _smoke() -> void:  # Teilchen kommen je Bild höchstens eine Zehntelsekunde voran, hier dauert ein Bild länger: Der Rauch bekommt vier Sekunden Vorsprung
+		await _f(3)
+		for smoke: Node in get_tree().root.find_children("*", "GPUParticles3D", true, false): (smoke as GPUParticles3D).preprocess = 4.0; (smoke as GPUParticles3D).restart()
 	func _holes(house: Building, middle: Vector3, far: float) -> void:
 		var paint := ShaderMaterial.new(); paint.shader = Shader.new(); paint.shader.code = "shader_type spatial; render_mode unshaded, cull_disabled, fog_disabled, shadows_disabled; void fragment() { ALBEDO = FRONT_FACING ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 1.0); DEPTH = FRAGCOORD.z * (FRONT_FACING ? 1.0005 : 1.0); }"
 		var counts: PackedInt32Array = []

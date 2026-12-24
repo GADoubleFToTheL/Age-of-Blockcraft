@@ -172,6 +172,8 @@ func test_every_control_changes_its_value() -> void:
 	add_child(window)
 	var controls: int = 0
 	for page: String in window._pages:
+		if page == "controls":  # Tasten umlegen: tests/test_controls.gd
+			continue
 		window._show_page(page)
 		for slider: HSlider in window.find_children("*", "HSlider", true, false):
 			for value: float in [slider.min_value, slider.max_value]:

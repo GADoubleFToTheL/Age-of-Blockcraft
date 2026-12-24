@@ -13,8 +13,8 @@ const BROKEN: String = "Der Spielstand ist beschädigt"
 ## Was der Startbildschirm und die Welt ungeprüft benutzen. Stände von früher haben keine Prüfzahl: dort fällt ein Schaden sonst
 ## erst als Skriptfehler auf, und der beendet die gebaute Fassung.
 const TYPES: Dictionary = {"mode": TYPE_STRING, "difficulty": TYPE_STRING, "class": TYPE_STRING, "saved_at": TYPE_STRING,
-	"game_version": TYPE_STRING, "game": TYPE_INT, "level": TYPE_INT, "version": TYPE_INT, "play_time": TYPE_FLOAT, "daytime": TYPE_FLOAT, "block_names": TYPE_ARRAY, "terrain": TYPE_DICTIONARY,
-	"player": TYPE_DICTIONARY, "villages": TYPE_ARRAY, "forest": TYPE_DICTIONARY, "ai": TYPE_DICTIONARY, "end": TYPE_DICTIONARY}
+	"game_version": TYPE_STRING, "game": TYPE_INT, "branch": TYPE_INT, "level": TYPE_INT, "version": TYPE_INT, "play_time": TYPE_FLOAT, "block_names": TYPE_ARRAY, "terrain": TYPE_DICTIONARY,
+	"player": TYPE_DICTIONARY, "villages": TYPE_ARRAY, "forest": TYPE_DICTIONARY, "ai": TYPE_DICTIONARY, "end": TYPE_DICTIONARY, "daytime": TYPE_FLOAT}
 
 static var dir: String = "user://saves"  ## Tests schreiben woanders hin
 static var settle_seconds: float = 60.0  ## so lange gilt ein Stand als vielleicht noch nicht auf der Platte (_too_soon)
@@ -178,7 +178,7 @@ static func _move_over(from: String, to: String, slot: int) -> bool:
 
 ## Macht der erste Stand den zweiten überflüssig (Kopfdaten)? Nur im selben Spiel, wenn er mindestens so weit gespielt ist, und in
 ## derselben Fassung: Eine ältere lädt den Stand einer neueren gar nicht, oder es fehlt danach etwas (keep_whole).
-static func supersedes(newer: Dictionary, older: Dictionary, same: Array = ["game", "version", "game_version", "block_names"]) -> bool:
+static func supersedes(newer: Dictionary, older: Dictionary, same: Array = ["game", "version", "game_version", "block_names", "branch"]) -> bool:
 	return not newer.is_empty() and same.all(func(key: String) -> bool: return newer.get(key) == older.get(key)) \
 		and float(newer.get("play_time", 0.0)) >= float(older.get("play_time", 0.0))
 
@@ -243,6 +243,8 @@ static func take(slot: int, which: int) -> bool:
 ## neuere noch anbietet, steht er deshalb auch als voriges Spiel da. false = dort liegt ein anderes, dann bleibt nur seine Datei.
 static func keep_whole(slot: int) -> bool:
 	var other: String = other_game_path(slot)
+	if _game(other) == _game(path(slot)) and not supersedes(_header(other), _header(path(slot))):
+		_set_aside(other, slot)  # ein unvollständiger Rest desselben Spiels: Der volle Stand ist mehr wert
 	if not FileAccess.file_exists(other) and DirAccess.copy_absolute(path(slot), other) != OK:
 		DirAccess.remove_absolute(other)
 	return supersedes(_header(other), _header(path(slot)))

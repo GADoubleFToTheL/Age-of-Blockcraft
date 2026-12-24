@@ -48,7 +48,7 @@ func test_world_stands_still_until_the_land_is_there() -> void:
 
 func test_game_waits_in_the_menu_when_another_program_is_in_front() -> void:
 	var world: Node = _load_world()
-	LoadingScreen._node.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	world._player.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	await _wait_until_open()
 	await get_tree().create_timer(0.5).timeout
 	assert_object(world._player._window).is_same(world._player._hud.pause_menu)

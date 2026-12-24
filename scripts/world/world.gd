@@ -24,6 +24,7 @@ var _buildings_data: Dictionary
 var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände (für den Spielstand)
 var _forest: Forest
 var _daylight: Daylight
+var _branch: int = 0  ## neu nach jedem Laden mit Verlust: Dieser Zweig ersetzt den vollen Stand nie
 var _game: int = randi()  ## Kennung dieses Spiels: daran merkt SaveGame, dass auf dem Platz vorher ein anderes lag
 var _play_time: float = 0.0  ## Sekunden, die in dieser Welt schon gespielt wurden
 var _autosave_seconds: float = 0.0  ## Abstand des automatischen Speicherns (0 = aus)
@@ -150,6 +151,7 @@ func _ready() -> void:
 				note = "Rucksack voll: Deine Start-Ausrüstung liegt im Dorf-Vorrat"
 	elif not incomplete:
 		missing = _missing(saved, items)
+	_branch = int(header.get("branch", 0)) if missing.is_empty() else randi()
 	_autosave_seconds = float(settings.get("autosave_minutes", 5.0)) * 60.0
 	_autosave_left = _autosave_seconds
 	_player.menu_chosen.connect(_on_menu_chosen)
@@ -268,7 +270,7 @@ func _on_building_finished(building: Building) -> void:
 	_move_in(building)
 	if village == _village and building.waiting > 0:
 		_tell(village.room_problem() + " für die neuen Leute"
-			+ (" (Tab, dann Leiste unten)" if village.can_grow() and not _player.is_map_view() else ""))
+			+ (" ({map_view}, dann Leiste unten)" if village.can_grow() and not _player.is_map_view() else ""))
 	village.changed.emit()  # eine Hütte schafft Platz
 
 
@@ -425,7 +427,7 @@ func save_game(cause: String = "") -> bool:
 func _write_save(cause: String) -> bool:
 	var now: Dictionary = Time.get_datetime_dict_from_system()
 	var header: Dictionary = {"mode": GameSession.mode_id, "difficulty": GameSession.difficulty_id, "class": _player.hero.class_id, "level": _player.hero.age,
-		"game": _game, "play_time": _play_time, "block_names": _block_names, "game_version": Program.version(),
+		"game": _game, "branch": _branch, "play_time": _play_time, "block_names": _block_names, "game_version": Program.version(),
 		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
 	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "daytime": _daylight.time, "player": _player.save_state(),
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(),

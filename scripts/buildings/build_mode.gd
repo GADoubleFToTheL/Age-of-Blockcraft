@@ -127,9 +127,8 @@ func _process(_delta: float) -> void:
 		var wild: bool = is_wild_plant(_world.block_at(hit.position), _world.blocks, _items)
 		_problem = "Nicht auf Bäumen bauen" if wild else _find_problem(data, size)
 	_material.albedo_color = COLOR_OK if _problem.is_empty() else COLOR_BAD
-	var text: String = "%s bauen (%s) – Linksklick: bauen, %s: abbrechen" % [
-		String(data.get("name", building_id)), cost_text(data.get("cost", {}), _items),
-		"Rechtsklick/Esc" if _map_view.active else "B/Esc"]
+	var text: String = "%s bauen (%s) – %s: abbrechen" % [String(data.get("name", building_id)), cost_text(data.get("cost", {}), _items),
+		"Linksklick: bauen, Rechtsklick/Esc" if _map_view.active else "{mine}: bauen, {build}/Esc"]
 	if not _problem.is_empty():
 		text += "\n" + _problem
 	if text != _shown_hint:
@@ -209,9 +208,9 @@ func _place() -> void:
 	Sounds.ui("build")
 	building_placed.emit(building)
 	if not building.is_finished():
-		var text: String = "Baustelle gesetzt – linke Maustaste darauf halten zum Bauen"
+		var text: String = "Baustelle gesetzt – zum Bauen darauf halten: {mine}"
 		if _map_view.active:
-			text = "Baustelle gesetzt – Tab drücken, dann linke Maustaste darauf halten zum Bauen" if _village.units.is_empty() \
+			text = "Baustelle gesetzt – zum Bauen {map_view} drücken, dann darauf halten: {mine}" if _village.units.is_empty() \
 				else "Baustelle gesetzt – freie Dorfbewohner bauen sie von selbst"
 		hint.emit(text, 4.0)
 
