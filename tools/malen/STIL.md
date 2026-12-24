@@ -75,7 +75,7 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 - **Das Gesicht ist die hellste ruhige Fläche am Kopf.** Kappen, Lederhelme und Haar bleiben dunkler, sonst ziehen sie im Dorf jeden Blick auf sich. In der Karte ist das Tuch in der Volksfarbe das Auffälligste.
   Ausnahmen: blanke Stahlhelme (Schwertkämpfer, Krieger, MG-Schütze) und das graue Haar der Alten, beide matt und mit breitem dunklem Rand.
 - **Gesichter** sind freundlich: große Augen, ein Lächeln. Verschieden werden sie durch Hautton, Augenfarbe, Brauen, Nase, Bart und Frisur.
-- **Maße:** von der Sohle bis zum Scheitel 2,7. Hüte und Helme enden bei Einheiten höchstens 1,35 über dem Hals (darüber sitzt der Lebensbalken), bei Klassen 1,6.
+- **Maße:** von der Sohle bis zum Scheitel 2,7. Hüte und Helme enden höchstens 1,35 über dem Hals: Darüber sitzt der Lebensbalken, und die Klassenauswahl schneidet ab.
   Was unter die Hüfte hängt, gehört geteilt an die Beine, sonst schneidet es beim Laufen durch. Nie zwei Flächen genau aufeinander.
 
 **Waffen in der Hand** (`club` bis `rocket_launcher` in `figuren.py`) entstehen aus denselben Formen und Werkstoffen wie ihr Bild in der Leiste (`waffe()`), damit beides zusammenpasst.
