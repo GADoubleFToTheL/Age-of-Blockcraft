@@ -127,8 +127,9 @@ func test_every_step_is_ticked_off() -> void:
 	storehouse.progress = 1.0
 	assert_str(_open()).is_equal("item planks")
 	assert_str(_guide.status()).is_equal("Bretter: 0 von 12")
-	_inventory.add("planks", 12)
+	_inventory.hand = {"item": "planks", "count": 12}  # so liegen sie nach dem Herstellen am Mauszeiger
 	assert_str(_open()).is_equal("building workbench")
+	assert_str(_guide.status()).is_equal("Alles da!")
 	_build("workbench")
 	assert_str(_open()).is_equal("item wood_pickaxe")
 	assert_str(_guide.status()).is_empty()

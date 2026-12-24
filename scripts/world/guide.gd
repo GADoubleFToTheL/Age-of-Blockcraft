@@ -80,7 +80,11 @@ func status() -> String:
 			var site: Building = _building(id)
 			if site != null:
 				return String(data["site"]).format({"percent": floori(site.progress * 100.0)})
-			var lacking: Dictionary = _village.missing(_buildings[id]["cost"], _inventory)
+			var lacking: Dictionary = {}
+			for item_id: String in _buildings[id]["cost"]:
+				var rest: int = int(_buildings[id]["cost"][item_id]) - _amount(item_id)
+				if rest > 0:
+					lacking[item_id] = rest
 			problem = "" if lacking.is_empty() else String(data["missing"]).format({"cost": BuildMode.cost_text(lacking, _items)})
 		"tech":
 			problem = _village.research.research_problem(id, _village, _inventory)
@@ -92,7 +96,7 @@ func status() -> String:
 	return String(data["ready"]) if problem.is_empty() else problem
 
 
-## Im Dorf-Vorrat, im Inventar und am Mauszeiger.
+## Im Dorf-Vorrat, im Inventar und am Mauszeiger: Frisch Gemachtes hängt dort, bis man das Fenster schließt.
 func _amount(item_id: String) -> int:
 	return _village.get_stock(item_id) + _inventory.count(item_id) \
 		+ (int(_inventory.hand["count"]) if _inventory.hand.get("item") == item_id else 0)

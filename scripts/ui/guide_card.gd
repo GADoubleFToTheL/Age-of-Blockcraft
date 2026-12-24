@@ -3,7 +3,7 @@ extends VBoxContainer
 ## Kasten „Nächster Schritt“ oben rechts. Welcher Schritt dran ist, weiß Guide, Texte und Sekunden stehen in data/guide.json.
 ## Klicks gehen hindurch. Hinter Menü, Spielende und jedem Fenster, das ihn berühren würde, ist er weg, nach dem letzten Schritt für immer.
 
-const AREA := Vector2(236, 260)  ## höher wird er mit keinem Text (test_guide); diese Fläche hält er frei von Fenstern
+const AREA := Vector2(236, 260)  ## so groß wird er höchstens (test_guide); reicht ein Fenster hinein, ist er weg
 const TOP: float = 40.0  ## darüber steht die Warnung vor einem Angriff
 const MARGIN: float = 12.0
 const FADE: float = 0.4

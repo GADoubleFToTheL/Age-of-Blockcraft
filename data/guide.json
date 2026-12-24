@@ -26,12 +26,12 @@
 		},
 		{
 			"name": "{count} Bretter machen",
-			"text": "Drück [{inventory}]. Klick auf dein Holz, dann auf ein Feld im Raster, dann auf das Ergebnis, bis es {count} sind.",
+			"text": "Drück [{inventory}]. Klick auf dein Holz, dann auf ein Feld oben links, dann hinter dem Pfeil auf das Ergebnis, bis es {count} sind.",
 			"trigger": {"type": "item", "id": "planks", "count": 12}
 		},
 		{
 			"name": "Werkbank bauen",
-			"text": "Öffne mit [{map_view}] die Karte. Klick unten auf Werkbank, dann auf freien Boden. Deine Leute bauen sie.",
+			"text": "[{release_mouse}] schließt jedes Fenster. Öffne mit [{map_view}] die Karte, klick unten auf Werkbank, dann auf freien Boden. Deine Leute bauen sie.",
 			"trigger": {"type": "building", "id": "workbench"}
 		},
 		{
