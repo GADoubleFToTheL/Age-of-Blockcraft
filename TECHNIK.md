@@ -105,7 +105,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   zählt Gebäude, Leute, Gegenstände und Fähigkeiten im Stand, die `data/` nicht kennt. Fehlt etwas, legt `keep_whole` den vollen Stand als voriges
   Spiel daneben, und die Partie wird ein neuer Zweig (`branch` in den Kopfdaten): Er ersetzt den vollen nie, auch wenn er weiter gespielt ist, und der
   Startbildschirm nennt ihn „unvollständig“, solange beide dastehen. Das stimmt nur, solange aus `data/` nichts entfernt wird. `test_old_saves`
-  schlägt dann an, aber nur bei dem, was in den alten Ständen vorkommt (5 von 11 Gebäuden, 3 von 9 Einheiten). Alles andere Unbekannte (Forschung,
+  schlägt dann an, aber nur bei dem, was in den alten Ständen vorkommt (6 von 11 Gebäuden, 3 von 9 Einheiten). Alles andere Unbekannte (Forschung,
   Dorf-Vorrat, Verzauberungen) bleibt beim Laden und Speichern unverändert im Stand.
 - Godot kann nicht erzwingen, dass etwas wirklich auf der Platte ist, und Windows löscht beim Umbenennen erst das Ziel. Deshalb die Reihenfolge in
   `SaveGame.store`: neuen schreiben und zurücklesen, bisherigen beiseite, neuer bekommt seinen Namen, erst dann wird der bisherige zum vorigen. Scheitert
