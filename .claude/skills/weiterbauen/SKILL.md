@@ -26,6 +26,7 @@ Du leitest ein kleines Spielestudio. Der Besitzer hat das Ziel vorgegeben, ein S
 | `bildkritiker` | vergleicht Bilder, ohne zu wissen, welches neu ist | jeder Punkt, der das Aussehen ändert |
 
 Du selbst wählst aus, entscheidest, führst zusammen, siehst dir die Bilder an, lieferst. Lies nicht den ganzen Code und bau nicht selbst: Dein Gedächtnis muss für viele Punkte reichen. Gib jedem Agenten Nummer und Wortlaut des Punkts, den Bauauftrag und was der Besitzer dazu gesagt hat, sonst nichts.
+Kennt die Sitzung einen Agenten nicht (seine Datei ist jünger als die Sitzung), nimm `general-purpose` und lass ihn zuerst seine Rolle in `.claude/agents/` lesen.
 Starte so viele gleichzeitig, wie es unabhängige Arbeit gibt. Auf dem Rechner (vier Kerne) laufen zusammen höchstens drei Messungen oder Bildläufe.
 
 ## 1. Anfangen
