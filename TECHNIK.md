@@ -15,9 +15,11 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   gefahrlos laufen kann, während Ziele sterben.
 - **Platz im Dorf:** `Village.head_count()` zählt Einheiten und alle in Ausbildung. Wer mit einem Lager kommt (`"spawns"`) und keinen Platz
   hat, wartet als Zahl in `Building.waiting` (steht auch im Spielstand). `_move_in` in `world.gd` sieht in jedem Bild nach, ob einer nachrücken
-  kann, egal wodurch der Platz frei wurde. `Village.changed` meldet auch neue und gefallene Einheiten.
+  kann, egal wodurch der Platz frei wurde. Der Gegner lässt niemanden warten, den er nicht braucht (`_forgo_surplus` in `ai_village.gd`).
+  `Village.changed` meldet auch neue und gefallene Einheiten.
 - **Satz am Bauknopf:** `"description"` in `data/buildings.json`. Zahlen stehen darin als Platzhalter (`{places}`, `{people}`, `{points}`, `{input}`,
-  `{output}`, `{seconds}`), denn manche ändert der Spielmodus. `Hud.build_tooltip` setzt sie ein.
+  `{output}`, `{seconds}`), denn manche ändert der Spielmodus. `Hud.about_text` setzt sie ein. Er steht in einer eigenen Zeile der Anzeige
+  (`Bottom/About`), nicht in `tooltip_text`: Godots Kästchen verdeckt die Meldungen und schluckt das erste Esc.
 - **Anführer:** `village.leader` ist beim Spieler die Figur, beim Gegner eine Einheit (`"leader": true` in `data/units.json`). Er steht nicht in
   `village.units` und braucht keinen Platz im Dorf. Wer alle Einheiten samt Anführer braucht, nimmt `village.people()` oder `all_units()`.
   Beim Gegner entscheidet `AiVillage` über ihn: wann er wiederkommt, wen er angreift, wann er ganz verschwindet (kein Lager mehr oder Sieg).

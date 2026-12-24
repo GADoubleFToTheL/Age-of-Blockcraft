@@ -60,15 +60,15 @@ func test_people_text() -> void:
 	_village.units.append(auto_free(Node3D.new()))
 	store.train_queue.append("clubman")
 	store.waiting = 1
-	assert_str(Hud.people_text(_village)).is_equal("Leute 2/2 (1 wartet)")
+	assert_str(Hud.people_text(_village)).is_equal("Leute 2/2 (1 wartet auf Platz)")  # Leistungsgrenze: eine Hütte hilft nicht mehr
 	store.waiting = 2
-	assert_str(Hud.people_text(_village)).is_equal("Leute 2/2 (2 warten)")
+	assert_str(Hud.people_text(_village)).is_equal("Leute 2/2 (2 warten auf Platz)")
 
 
 func test_stock_text() -> void:
-	assert_str(Hud.stock_text({}, {})).is_equal("Dorf: noch leer")
+	assert_str(Hud.stock_text({}, {})).is_equal("Vorrat: noch leer")
 	assert_str(Hud.stock_text({"wood": 12, "stone": 5}, {"wood": {"name": "Holz"}, "stone": {"name": "Stein"}})) \
-		.is_equal("Dorf: Holz 12 · Stein 5")
+		.is_equal("Vorrat: Holz 12 · Stein 5")
 
 
 func test_village_without_inventory_pays_from_stock_only() -> void:

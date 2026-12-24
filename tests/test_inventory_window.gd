@@ -244,6 +244,15 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 	var bar := hud.get_node("Bottom/BuildBar") as Control
 	assert_int(bar.get_child_count()).is_equal(buildings.size())
 	assert_float(bar.size.x).is_less_equal(screen.size.x)
-	for button: Control in bar.get_children():
+	var about := hud.get_node("Bottom/About") as Control
+	for button: Button in bar.get_children():
 		assert_bool(screen.encloses(button.get_global_rect())).override_failure_message(
-			"Knopf %s liegt außerhalb des Fensters: %s" % [(button as Button).text, button.get_global_rect()]).is_true()
+			"Knopf %s liegt außerhalb des Fensters: %s" % [button.text, button.get_global_rect()]).is_true()
+		# Beim Zeigen auf den Knopf steht darüber, was das Gebäude bringt – auch das passt ins Fenster.
+		button.mouse_entered.emit()
+		await await_idle_frame()
+		assert_bool(about.visible and screen.encloses(about.get_global_rect())).override_failure_message(
+			"Beschreibung zu %s fehlt oder ragt hinaus: %s" % [button.text, about.get_global_rect()]).is_true()
+		assert_str((about.get_node("Text") as Label).text).is_equal(Hud.about_text(buildings.values()[button.get_index()], items))
+		button.mouse_exited.emit()
+		assert_bool(about.visible).is_false()

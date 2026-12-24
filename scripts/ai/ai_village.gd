@@ -264,7 +264,9 @@ func think() -> void:
 	var gifts: Dictionary = help_due(_help, _time - _think_seconds, _time)
 	for item_id: String in gifts:
 		village.add_stock(item_id, int(gifts[item_id]))
-	var alone: bool = not _leader.is_empty() and not village.units.any(func(unit: Villager) -> bool: return not unit.can_fight())
+	var gatherers: int = village.units.filter(func(unit: Villager) -> bool: return not unit.can_fight()).size()
+	_forgo_surplus(gatherers)
+	var alone: bool = not _leader.is_empty() and gatherers == 0
 	var open: Array = open_steps(_plan, plan_state())
 	if alone and village.has_room_for_unit() \
 			and not village.buildings.any(func(b: Building) -> bool: return b.building_id == _start_id and not b.is_finished()):
@@ -275,6 +277,17 @@ func think() -> void:
 	_command_soldiers(not open.is_empty() and (open[0] as Dictionary).has("train") \
 		and _time < _next_attack + float(_attack.get("pause", 240.0)))
 	_lead(alone)
+
+
+## Ein neu gebautes Lager bringt wieder Sammler, auch wenn die alten noch leben. Hat er für jedes Lager schon genug, wartet
+## keiner auf Platz: Sonst nähmen die Überzähligen mit der Zeit seinen Soldaten alle Plätze weg.
+func _forgo_surplus(gatherers: int) -> void:
+	var enough: int = 0
+	for building: Building in village.buildings:
+		enough += (building.data.get("spawns", []) as Array).size()
+	if gatherers >= enough:
+		for building: Building in village.buildings:
+			building.waiting = 0
 
 
 ## Der Anführer: kommt er wieder, und was tut er? alone: Es lebt kein Sammler mehr.

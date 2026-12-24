@@ -82,18 +82,18 @@ horizontal_alignment = 1
 offset_left = 12.0
 offset_top = 8.0
 offset_right = 600.0
-offset_bottom = 34.0
+offset_bottom = 60.0
 mouse_filter = 2
 theme_override_constants/outline_size = 4
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-text = "Dorf: noch leer"
+text = "Vorrat: noch leer"
 
 [node name="Hero" type="Label" parent="."]
 visible = false
 offset_left = 12.0
-offset_top = 34.0
+offset_top = 60.0
 offset_right = 600.0
-offset_bottom = 60.0
+offset_bottom = 86.0
 mouse_filter = 2
 theme_override_constants/outline_size = 4
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -115,9 +115,9 @@ horizontal_alignment = 1
 [node name="Enemy" type="Label" parent="."]
 visible = false
 offset_left = 12.0
-offset_top = 60.0
+offset_top = 86.0
 offset_right = 600.0
-offset_bottom = 86.0
+offset_bottom = 112.0
 mouse_filter = 2
 theme_override_constants/outline_size = 4
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -128,9 +128,9 @@ z_index = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 470.0
-offset_top = 34.0
+offset_top = 4.0
 offset_right = -12.0
-offset_bottom = 64.0
+offset_bottom = 34.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/outline_size = 6
@@ -150,6 +150,17 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 alignment = 2
+
+[node name="About" type="PanelContainer" parent="Bottom"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+theme_type_variation = &"TooltipPanel"
+
+[node name="Text" type="Label" parent="Bottom/About"]
+layout_mode = 2
+mouse_filter = 2
 
 [node name="Hint" type="Label" parent="Bottom"]
 layout_mode = 2

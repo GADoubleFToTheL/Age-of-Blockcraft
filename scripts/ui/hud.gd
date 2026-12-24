@@ -20,11 +20,12 @@ var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 @onready var _mining_bar: ProgressBar = $MiningBar
 @onready var _attack_bar: ProgressBar = $AttackBar
 @onready var _hint: Label = $Bottom/Hint
+@onready var _about: PanelContainer = $Bottom/About  ## was das Gebäude bringt, auf dessen Bauknopf die Maus zeigt
 @onready var _hotbar: HBoxContainer = $Bottom/Hotbar
 @onready var _build_bar: HFlowContainer = $Bottom/BuildBar  ## bricht um, wenn die Knöpfe nicht in eine Zeile passen
 @onready var _village_label: Label = $Village
 @onready var _enemy_label: Label = $Enemy
-@onready var _raid_label: Label = $Raid  ## Warnung vor einem Angriff: rechts neben der längsten Klassen-Zeile, auch über offenen Fenstern
+@onready var _raid_label: Label = $Raid  ## Warnung vor einem Angriff: rechts neben der ersten Zeile, über den Fenstern und ihren Listen
 @onready var _hero_label: Label = $Hero
 @onready var _level_label: Label = $LevelUp
 @onready var _health_bar: ProgressBar = $Bottom/HealthBar
@@ -125,7 +126,7 @@ static func build_button_text(data: Dictionary, items: Dictionary) -> String:
 
 
 ## Was ein Gebäude bringt: "description" aus buildings.json, die Zahlen dazu aus denselben Daten.
-static func build_tooltip(data: Dictionary, items: Dictionary) -> String:
+static func about_text(data: Dictionary, items: Dictionary) -> String:
 	var work: Dictionary = data.get("recipe", data.get("convert", {}))
 	return String(data.get("description", "")).format({
 		"places": int(data.get("population", 0)), "people": (data.get("spawns", []) as Array).size(),
@@ -228,27 +229,35 @@ func _rebuild_build_bar() -> void:
 	for building_id: String in ids:
 		var button := Button.new()
 		button.text = build_button_text(_buildings[building_id], _items)
-		button.tooltip_text = build_tooltip(_buildings[building_id], _items)
+		button.mouse_entered.connect(_show_about.bind(about_text(_buildings[building_id], _items)))
+		button.mouse_exited.connect(_about.hide)
 		button.focus_mode = Control.FOCUS_NONE  # sonst schluckt der Knopf Tab und Leertaste
 		button.pressed.connect(func() -> void: building_chosen.emit(building_id))
 		_build_bar.add_child(button)
 
 
-## Vorrat als Text, z. B. „Dorf: Holz 12 · Stein 5“.
+## Eigene Zeile statt tooltip_text: Godots Hinweis-Kästchen verdeckt die Meldungen unten, und Esc schließt erst nur das Kästchen.
+func _show_about(text: String) -> void:
+	(_about.get_node("Text") as Label).text = text
+	_about.show()
+
+
+## Vorrat als Text, z. B. „Vorrat: Holz 12 · Stein 5“.
 static func stock_text(stock: Dictionary, items: Dictionary) -> String:
 	if stock.is_empty():
-		return "Dorf: noch leer"
+		return "Vorrat: noch leer"
 	var parts: PackedStringArray = []
 	for item_id: String in stock:
 		parts.append("%s %d" % [String(items.get(item_id, {}).get("name", item_id)), int(stock[item_id])])
-	return "Dorf: " + " · ".join(parts)
+	return "Vorrat: " + " · ".join(parts)
 
 
-## Einwohner als Text, z. B. „Leute 4/9“; wer noch auf einen Platz wartet, steht dahinter: „Leute 4/4 (2 warten)“.
+## Einwohner als Text, z. B. „Leute 4/9“; wer noch keinen Platz hat, steht dahinter: „Leute 4/4 (2 warten auf eine Hütte)“.
 static func people_text(village: Village) -> String:
 	var waiting: int = village.waiting_units()
 	return "Leute %d/%d" % [village.head_count(), village.unit_capacity()] \
-		+ ("" if waiting == 0 else " (%d %s)" % [waiting, "wartet" if waiting == 1 else "warten"])
+		+ ("" if waiting == 0 else " (%d %s auf %s)" % [waiting, "wartet" if waiting == 1 else "warten",
+			"eine Hütte" if village.can_grow() else "Platz"])
 
 
 func _process(delta: float) -> void:
@@ -298,7 +307,7 @@ func _refresh_village() -> void:
 	var text: String = stock_text(_village.stock, _items)
 	if _village.research != null:
 		var research: Research = _village.research
-		text = "%s · %d FP · %s · %s" % [research.age_name(research.age), floori(research.points), people_text(_village), text]
+		text = "%s · %d FP · %s\n%s" % [research.age_name(research.age), floori(research.points), people_text(_village), text]
 	_village_label.text = text
 
 

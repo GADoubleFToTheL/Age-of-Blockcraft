@@ -150,6 +150,11 @@ func has_room_for_unit() -> bool:
 	return head_count() < unit_capacity()
 
 
-## Was dem Spieler zu sagen ist, wenn kein Platz ist. An der Leistungsgrenze hilft auch eine Hütte nicht mehr.
+## Bringt eine Hütte noch Platz? An der Leistungsgrenze nicht mehr.
+func can_grow() -> bool:
+	return unit_capacity() < unit_limit
+
+
+## Was dem Spieler zu sagen ist, wenn kein Platz ist.
 func room_problem() -> String:
-	return "Kein Platz (%d von %d)" % [head_count(), unit_capacity()] + (" – bau eine Hütte" if unit_capacity() < unit_limit else "")
+	return "Kein Platz (%d von %d)" % [head_count(), unit_capacity()] + (" – bau eine Hütte" if can_grow() else "")

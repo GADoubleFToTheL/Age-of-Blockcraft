@@ -19,15 +19,17 @@ bekam die zwei Sammler dieses Lagers nie. Jetzt warten sie.
   solange du gerade einen Bauplatz wählst). Sobald die Hütte fertig ist,
   kommen sie von selbst.
 - Oben links steht jetzt, wie viele Plätze im Dorf vergeben sind und wie viele
-  es gibt: "Leute 4/9". Soldaten zählen mit, auch die in Ausbildung. Wer auf
-  einen Platz wartet, steht dahinter: "Leute 4/4 (2 warten)".
+  es gibt: "Leute 4/9". Soldaten zählen mit, auch die in Ausbildung. Wer noch
+  keinen Platz hat, steht dahinter: "Leute 4/4 (2 warten auf eine Hütte)".
+  Der Vorrat des Dorfes hat darunter seine eigene Zeile.
 - Fällt jemand im Kampf, rückt gleich ein Wartender nach. Wird ein Lager
   zerstört, kommen seine Wartenden nicht mehr.
 - Eine Hütte allein bringt niemanden mit. Sammler kommen mit einem Lager,
   Soldaten aus der Kaserne.
-- Was bringt welches Gebäude? In der Kartenansicht (Tab) kurz mit der Maus auf
-  einen Bauknopf zeigen, dann steht es da.
-- Für das Rote Volk gilt dasselbe.
+- Was bringt welches Gebäude? In der Kartenansicht (Tab) mit der Maus auf
+  einen Bauknopf zeigen, dann steht es darüber.
+- Für das Rote Volk gilt dasselbe. Es holt aber nur Ersatz für Sammler, die ihm
+  fehlen.
 - Alte Spielstände laden wie bisher. Leute, die dort schon verloren gegangen
   sind, kommen nicht zurück. Es gilt für alle Lager, die ab jetzt fertig werden.
 

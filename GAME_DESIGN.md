@@ -58,7 +58,10 @@ Gilt für dich und das Gegner-Volk gleich:
 - Jedes fertige Lager bringt zwei Sammler mit. Ist für sie kein Platz, warten sie und kommen, sobald einer frei wird: weil eine
   Hütte fertig ist, durch die Forschung oder weil jemand gefallen ist. Wird das Lager vorher zerstört, kommen sie nicht mehr.
 - Eine Hütte bringt von sich aus niemanden mit.
-- Oben links steht „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten)“. Beim Zeigen auf einen Bauknopf steht, was das Gebäude bringt.
+- Oben links steht „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten auf eine Hütte)“, darunter der Vorrat. Beim Zeigen auf einen
+  Bauknopf steht, was das Gebäude bringt.
+- Das Gegner-Volk verzichtet auf Wartende, wenn es für jedes Lager schon zwei Sammler hat. Sonst nähmen die Sammler immer neu
+  gebauter Lager seinen Soldaten mit der Zeit alle Plätze weg, und es griffe nie wieder an.
 
 ## 3. Zwei Fortschrittswege
 

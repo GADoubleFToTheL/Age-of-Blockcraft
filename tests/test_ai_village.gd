@@ -509,6 +509,24 @@ func test_brain_without_gatherers_builds_a_storehouse_first() -> void:
 	assert_array(ai.built).contains_exactly(["hut"])
 
 
+## Zwei Lager, also vier Sammler: Wer darüber hinaus auf einen Platz wartet, käme nur den Soldaten in die Quere.
+func test_brain_waits_only_for_gatherers_it_lacks() -> void:
+	var ai: AiVillage = _brain([])
+	var gatherer: Dictionary = GameData.load_json(GameData.UNITS_PATH)["gatherer"]
+	var rebuilt: Building = _building(ai.village, "storehouse", Vector3i(20, 0, 0))
+	for building: Building in ai.village.buildings:
+		building.data = GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"]
+	for i: int in 3:
+		_soldier(ai.village, Vector3(i, 0, 5)).setup(gatherer, "wood", null, ai.village)
+	_soldier(ai.village, Vector3(5, 0, 5))
+	rebuilt.waiting = 2
+	ai.think()
+	assert_int(rebuilt.waiting).is_equal(2)  # einer fehlt: Ersatz darf warten
+	_soldier(ai.village, Vector3(6, 0, 5)).setup(gatherer, "wood", null, ai.village)
+	ai.think()
+	assert_int(rebuilt.waiting).is_equal(0)
+
+
 func test_brain_keeps_a_guard_at_home() -> void:
 	var ai: AiVillage = _brain([], {"first_after": 100.0, "size": 3, "guard": 2, "defend_radius": 30.0})
 	var player_village := Village.new(10)

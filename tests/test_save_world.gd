@@ -194,8 +194,8 @@ func test_people_wait_for_a_hut() -> void:
 			_place(world, village, "storehouse", Vector3i(10 + 150 * i, 20, 10 * k), true)
 		assert_int(village.units.size()).is_equal(4)
 		assert_int(village.waiting_units()).is_equal(2)
-		assert_str(hint.text).is_equal("Kein Platz (4 von 4) – bau eine Hütte für die neuen Leute" if i == 0 else "")
-	assert_str(world._player._hud._village_label.text).contains(" · Leute 4/4 (2 warten) · ")
+		assert_str(hint.text).is_equal("Kein Platz (4 von 4) – bau eine Hütte für die neuen Leute (Tab, dann Leiste unten)" if i == 0 else "")
+	assert_str(world._player._hud._village_label.text).contains(" · Leute 4/4 (2 warten auf eine Hütte)\nVorrat: ")
 	assert_bool(await world.save_game()).is_true()
 	world.free()
 
@@ -219,15 +219,15 @@ func test_people_wait_for_a_hut() -> void:
 		assert_int(village.units.size()).is_equal(9)
 		assert_int(last.waiting).is_equal(1)
 		(village.units[0] as Villager).take_damage(9999.0)
-		assert_str(label.text).contains(" · Leute 8/9 (1 wartet) · " if i == 0 else " · Leute 9/9 · ")
+		assert_str(label.text).contains(" · Leute 8/9 (1 wartet auf eine Hütte)\n" if i == 0 else " · Leute 9/9\n")
 		loaded._process(0.0)
-		assert_str(label.text).contains(" · Leute 9/9 · ")
+		assert_str(label.text).contains(" · Leute 9/9\n")
 		assert_array(village.units.map(func(unit: Villager) -> String: return unit.job)).is_equal(
 			["stone", "wood", "stone", "wood", "stone", "wood", "stone", "wood", "stone"])
 		# Fällt das Lager, kommen auch seine Leute nicht mehr.
 		_place(loaded, village, "storehouse", at + Vector3i(0, 0, 30), true).take_damage(99999.0)
 		assert_int(village.waiting_units()).is_equal(0)
-		assert_str(label.text).contains(" · Leute 9/9 · ")
+		assert_str(label.text).contains(" · Leute 9/9\n")
 
 
 ## Heiße Öfen des Magiers: nur die eigenen laufen schneller, nicht die des Gegners.
