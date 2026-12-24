@@ -1,5 +1,5 @@
 # Mitten in der Partie abschießen: Der nächste Start weist darauf hin, die letzten Meldungen stehen im Bericht. Nach normalem Beenden kein Hinweis,
-# auch wenn das Fenster beim Aufbau des Geländes geschlossen wird. Drei bis fünf Minuten.
+# auch wenn das Fenster hinter dem Ladebild geschlossen wird (dann ohne Speichern). Drei bis fünf Minuten.
 start
 steht Startbildschirm
 fehlt Der letzte Lauf endete nicht normal
@@ -11,7 +11,8 @@ klick 358 472
 warte 5
 klick 1040 395
 steht Welt bereit: Platz 1, neues Spiel
-warte 20
+steht Ladebild zu
+warte 12
 taste Escape
 steht Fenster: PauseMenu
 warte 2
@@ -37,16 +38,17 @@ fehlt Der letzte Lauf endete nicht normal
 bild 4_kein_hinweis
 klick 881 290
 steht Welt bereit: Platz 1, gespeichert
-warte 3
 zu
-steht Gespeichert
 ende
+fehlt Ladebild zu
+fehlt Gespeichert
 start
 steht Startbildschirm
 fehlt Der letzte Lauf endete nicht normal
 klick 881 290
 steht Welt bereit: Platz 1, gespeichert
-warte 20
+steht Ladebild zu
+warte 12
 taste Escape
 steht Fenster: PauseMenu
 klick 640 418

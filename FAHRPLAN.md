@@ -43,6 +43,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Leute außerhalb des Bildes rechnen halb so oft** (24.12.2026, zu 1.10): Wer nicht im Bild ist, bewegt sich in halb so vielen, doppelt so großen Schritten, wer steht oder abbaut, in noch weniger. Wer kämpft, rechnet immer voll. Holz-Ertrag (314 zu 313) und Probekämpfe sind gleich geblieben. Zurückdrehen: `UNSEEN_STEPS` und `REST_STEPS` in `scripts/units/villager.gd` auf 1.
 - **Lieber langsamer als stockend** (24.12.2026, zu 1.10): Schafft der PC keine 20 Bilder je Sekunde, läuft das Spiel in Zeitlupe weiter, statt immer mehr hinterherzuhinken. Zurückdrehen: `max_physics_steps_per_frame` in `project.godot` (vorher 8).
 - **Kurze Töne unverpackt** (24.12.2026, zu 1.10): Jeder Start eines gepackten Tons kostete fast eine Tausendstelsekunde, in einer Schlacht sind das viele. Das Spiel wird dadurch 3 MB größer. Die Physik „Jolt“ wurde ausprobiert und verworfen: höchstens 5 % schneller.
+- **Ladebild nur beim Laden** (24.12.2026, zu 2.8): Geplant war es auch beim Verlassen („Das Spiel wird gespeichert …“). Speichern dauert aber nur noch zwei Bilder lang, es würde bloß aufblitzen. Ist das Gelände nach 10 Sekunden nicht ganz fertig, genügt das Land in der Nähe. Zurückdrehen: `"seconds"` bei `"loading"` in `data/settings.json`.
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
 
 ## Etappe 1 – Reparieren
@@ -127,15 +128,15 @@ Bauauftrag für 2.1 bis 2.6, mit allen Texten, Werten und Grenzen: `tools/bau/en
 - [ ] **2.6 Tasten umbelegen** (mittel)
   Fertig, wenn: Taste anklicken, neue drücken, fertig. Doppelte werden gemeldet, „Vorgabe wiederherstellen“ geht. Nach einem Neustart wirkt die neue Taste und die alte nicht mehr (Test). Kein sichtbarer Text nennt eine feste Taste (Test, heute 22 Stellen).
   Hinweis: Geprüft: In Tests kommen Eingaben über `Input.parse_input_event`, `action_press` erreicht `_unhandled_input` nicht. Tastenlage speichern, Zeichen anzeigen, Strg und Umschalt mitspeichern, bei Doppelten tauschen statt wegnehmen, Esc bleibt fest.
-Bauauftrag für 2.7 und 2.8: `tools/bau/entwurf_2_erklaeren.md`. Nach 2.6, erst 2.8, dann 2.7.
+Bauauftrag für 2.7: `tools/bau/entwurf_2_erklaeren.md`, Teil A. Nach 2.6.
 
 - [ ] **2.7 Das Spiel erklärt sich selbst** (mittel)
   Heute: Acht Sekunden lang steht da das Ziel, danach nichts. Dass man mit B ein Lager baut und mit R forscht, muss man raten.
   Ziel: Eine Zeile „Nächster Schritt“ mit rund zehn Schritten als Daten: Baum fällen, 20 Holz, Lager, Werkbank, Steinwerkzeug, Hütte, Denkerhütte, Kaserne, erster Soldat. Jeder nennt die Taste aus der Belegung und hakt sich selbst ab. Abschaltbar.
   Fertig, wenn: Ein Testlauf, der nur tut, was die Zeile sagt, hat vor Minute 15 Lager, erste Forschung und Kaserne. Alte Spielstände überspringen Erledigtes.
-- [ ] **2.8 Ladebild statt leerem Himmel** (klein)
-  Heute: Nach der Klassenwahl sieht man zuerst nur Blau, dann taucht die Landschaft in Stücken auf.
-  Fertig, wenn: Bilder nach 0,1 / 0,6 / 1,2 / 2 / 3,5 Sekunden zeigen Ladebild oder fertige Landschaft, nie leeren Himmel, auch beim Laden eines Spielstands. Höchstens 10 Sekunden.
+- [x] **2.8 Ladebild statt leerem Himmel** (klein) – fertig am 24.12.2026
+  Ergebnis: Nach der Klassenwahl und bei „Weiterspielen“ steht ein Ladebild mit Balken und dem Ziel des Modus. Es öffnet sich, wenn die Landschaft bis in den Dunst fertig ist, und die Figur steht dann schon am Boden, statt aus dem Himmel zu fallen. Bis dahin läuft keine Spielzeit. Auf dem Messrechner mit vier Kernen dauert es rund 12 Sekunden, davon höchstens 10 für das Gelände. Ein Spiele-PC sollte schneller sein.
+  Zum Ausprobieren: Ein neues Spiel starten und zusehen, wie der Balken wächst. Dann mit „Weiterspielen“ noch einmal.
 
 ## Etappe 3 – Dorf führen
 

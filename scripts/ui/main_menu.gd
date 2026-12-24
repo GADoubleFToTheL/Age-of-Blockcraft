@@ -36,10 +36,7 @@ func _ready() -> void:
 	_classes = GameData.load_json(GameData.CLASSES_PATH).get("classes", {})
 	_block_names = WorldAccess.block_names(GameData.load_json(GameData.BLOCKS_PATH))
 	_cloth = Color.html(String(GameData.load_json(GameData.PLAYER_PATH).get("cloth", "#ffffff")))
-	var background := ColorRect.new()
-	background.color = Color("#2f3b2a")
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
+	add_child(backdrop())
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
@@ -47,11 +44,7 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
 	_panel.add_child(box)
-	var title := Label.new()
-	title.text = "Age of Blockcraft"
-	title.add_theme_font_size_override("font_size", 40)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
+	box.add_child(title())
 	_slots_box = VBoxContainer.new()
 	_slots_box.add_theme_constant_override("separation", 4)  # mit mehr passt die vollste Seite nicht ins kleinste Bild
 	box.add_child(_slots_box)
@@ -63,6 +56,22 @@ func _ready() -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # ein ganzer Pfad (_open_report) macht das Fenster sonst breiter
 	box.add_child(_status)
 	_show_slots()
+
+
+## Hintergrund und Schriftzug, auch für das Ladebild.
+static func backdrop() -> Control:
+	var background := ColorRect.new()
+	background.color = Color("#2f3b2a")
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	return background
+
+
+static func title() -> Label:
+	var label := Label.new()
+	label.text = "Age of Blockcraft"
+	label.add_theme_font_size_override("font_size", 40)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return label
 
 
 func _exit_tree() -> void:
@@ -334,11 +343,9 @@ func _start(slot: int, mode_id: String, load_save: bool, class_id: String, diffi
 	GameSession.class_id = class_id
 	GameSession.load_save = load_save
 	Program.crash_report = ""  # nach der Partie ist „beim letzten Mal“ eine andere
-	_clear(_slots_box)
-	_clear(_mode_box)
-	_status.text = "Die Welt wird geladen …"
-	Program.note(_status.text)
-	await get_tree().process_frame  # erst den Text zeigen, das Laden hält das Bild kurz an
+	Program.note("Die Welt wird geladen …")
+	LoadingScreen.open(get_tree(), String((_modes.get(mode_id, {}) as Dictionary).get("goal_text", "")))
+	await get_tree().process_frame  # erst das Ladebild zeigen, das Aufbauen hält das Bild kurz an
 	await get_tree().process_frame
 	get_tree().change_scene_to_file(WORLD_SCENE)
 

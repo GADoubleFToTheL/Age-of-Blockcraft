@@ -202,6 +202,8 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 **Stand Etappe 10 (umgesetzt):**
 - Startbildschirm mit drei Speicherplätzen: „Weiterspielen“ oder „Neues Spiel“ mit Wahl von Modus, Schwierigkeitsgrad (siehe 7)
   und Klasse (siehe 6e).
+- Danach steht ein Ladebild mit Balken und dem Ziel des Modus, bis die Landschaft fertig ist (höchstens rund 10 Sekunden, dann genügt das Land
+  in der Nähe). So lange vergeht keine Spielzeit. Wer das Fenster dabei schließt, geht ohne Speichern.
 - Modi stehen in `data/modes.json`. Jeder hat ein Ziel (`goal`) und Tempo-Faktoren (`factors`), die beim Einlesen auf
   Zahlen der anderen Dateien wirken (Bauzeit, Ausbildung, Schmelzen, Forschungspunkte, Nachwachsen, Angriffs-Uhr).
   - Schnell: alles doppelt so schnell; wer zuerst die Bronzezeit erreicht, gewinnt (Hauptlager zerstören zählt auch).

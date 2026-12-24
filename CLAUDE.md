@@ -33,7 +33,7 @@ Alle Spielinhalte stehen in `data/` als JSON. Code liest sie nur ein.
   Höhe der Figur: `"height"`, Erfahrung für den Sieger: `"worth"`)
 - `data/enchantments.json` – Verzauberungen (für welche Gegenstände, Stufen, Effekte, Kosten)
 - `data/settings.json` – Grafik-Einstellungen (Sichtweite, Einheitenlimit, Effekte), Abstand des automatischen Speicherns,
-  Vorgaben für Lautstärke und Musik
+  Vorgaben für Lautstärke und Musik, Ladebild
 - `data/sounds.json` – Töne (Dateien aus `assets/sounds/`, Lautstärke, Tonhöhe, Hörweite, Mindestabstand)
 - `data/items.json` – Gegenstände (Name, Stapelgröße, Farbe, Bild, welcher Block gesetzt wird, Rucksack-Felder;
   bei Werkzeug und Waffen: Art, Stufe, Haltbarkeit, Wirkung, Modell in der Hand aus `assets/weapons/`; bei Schusswaffen `"ranged"`: Munition, Schaden, Pause,

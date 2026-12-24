@@ -108,6 +108,7 @@ func _ready() -> void:
 	_units_root.name = "Units"
 	add_child(_units_root)
 	_player.hero = Hero.new(GameData.load_game(GameData.CLASSES_PATH), GameSession.class_id, items)
+	_player.position.y = generator.get_height(floori(_player.position.x), floori(_player.position.z)) + 1.0
 	_player.setup(_terrain, library, blocks, items, player_data,
 		_village, _buildings_data, buildings_root,
 		_world_access, settings.get("map_camera", {}),
@@ -156,6 +157,7 @@ func _ready() -> void:
 	elif incomplete:
 		note = "Beim Laden ging etwas schief. Damit dein Spielstand heil bleibt, wird diese Partie nicht gespeichert: Esc führt zum Startbildschirm."
 	_player.show_message(note, 8.0 if GameSession.slot > 0 else 20.0)
+	LoadingScreen.wait_for(_player, _terrain, _viewer.view_distance)
 
 
 func _exit_tree() -> void:
@@ -525,7 +527,11 @@ func _leave(to_menu: bool) -> void:
 		Program.quit(get_tree())
 
 
-## Fenster schließen (X oder Alt+F4): wie „Speichern und beenden“.
+## Fenster schließen (X oder Alt+F4): wie „Speichern und beenden“. Hinter dem Ladebild ohne Speichern: Es ist noch nichts passiert, und
+## ein versehentlich begonnenes Spiel soll auf dem Platz nichts verdrängen.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
-		_leave(false)
+		if LoadingScreen.is_open():
+			Program.quit(get_tree())
+		else:
+			_leave(false)

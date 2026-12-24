@@ -4,7 +4,8 @@ steht Startbildschirm
 bild 1_start
 klick 881 290
 steht Welt bereit: Platz 1, gespeichert
-warte 40
+steht Ladebild zu
+warte 12
 bild 2_geladen
 taste Tab
 warte 2

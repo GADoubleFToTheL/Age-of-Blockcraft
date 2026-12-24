@@ -12,7 +12,9 @@ warte 3
 bild 3_klassen
 klick 1040 395
 steht Welt bereit: Platz 1, neues Spiel
-warte 40
+bild 4_ladebild
+steht Ladebild zu
+warte 12
 bild 4_welt
 taste i
 warte 1
@@ -36,7 +38,8 @@ steht Startbildschirm
 bild 9_belegt
 klick 881 290
 steht Welt bereit: Platz 1, gespeichert
-warte 40
+steht Ladebild zu
+warte 12
 bild 10_geladen
 taste Escape
 steht Fenster: PauseMenu
