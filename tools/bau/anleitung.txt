@@ -393,7 +393,9 @@ Esc              offenes Fenster schließen bzw. Bauen abbrechen;
 
 KARTENANSICHT (Taste Tab)
 -------------------------
-W A S D          Kamera verschieben (die Figur bleibt stehen)
+W A S D          Kamera verschieben (die Figur bleibt stehen), auch bis
+                 zum Dorf des Gegners. Ganz hinten liegt Dunst: Dort
+                 ist noch kein Boden geladen
 Mausrad          zoomen
 Q / E            Kamera drehen
 Linke Maustaste  Rahmen ziehen = Dorfbewohner auswählen (gelber Ring)
@@ -404,6 +406,8 @@ Rechte Maustaste Befehl an die Ausgewählten:
                  auf Stein/Erde = dort graben
                  auf eine Baustelle = sie aufbauen
                  auf einen Gegner oder sein Gebäude = angreifen (nur Soldaten)
+                 „Zu weit weg“ = dort kommt niemand hin, solange deine
+                 Figur nicht näher dran ist
 X                Ausgewählte freigeben (sie entscheiden wieder selbst)
 Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kaserne, ab Bronzezeit
                  Schmelze und Schmiede, ab Eisenzeit Rennofen, Kristall-
@@ -710,7 +714,8 @@ Am Spielablauf hat sich nichts geändert, nur am Aussehen:
   Eine Baustelle ist durchsichtig und wächst mit dem Baufortschritt.
 - Alle Fenster, Knöpfe und die Leiste unten haben einen gemeinsamen braunen
   Stil. Jeder Gegenstand hat ein eigenes Bild.
-- Weicheres Licht und Dunst in der Ferne (in der Kartenansicht ohne Dunst).
+- Weicheres Licht und Dunst in der Ferne (in der Kartenansicht nur
+  dort, wo der Boden aufhört).
 - Schräge Kanten sind glatt, vorher waren sie kleine Treppen. Das Blechdach der
   Schmiede flimmert nicht mehr rot und grau.
 - Die Gebäude-Leiste der Kartenansicht bricht in eine zweite Zeile um,

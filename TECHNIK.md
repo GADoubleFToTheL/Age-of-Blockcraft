@@ -11,6 +11,10 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Wirkungen auf Zeit ändern Werte einheitlich als `{"stat", "op", "value"}`; abgefragt wird mit `stat("name", grundwert)`: `Research` → `Village` → `Player`
   (nur die Figur kennt die Klasse).
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
+- **Boden laden:** drei Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes Dorf nur Kollision
+  (`_add_anchor` in `world.gd`), das „Auge“ der Karte (`Player/MapEye`, gesteuert von `map_view.gd`) nur Bilder. Es öffnet erst, wenn der Boden
+  der Figur nicht bis in die Bildecken reicht, und schließt mit der Karte. Was nur das Auge geladen hat, gibt es für Dörfer und Einheiten
+  nicht: `WorldAccess` antwortet, als wäre es nicht da (`map_eye`). So ändert Hinsehen nichts am Spiel.
 - **Kampf:** Regeln in `combat.gd`, gemeinsam für Figur, Einheiten und Gebäude. `Combat.targets_of` liefert eine neue Liste, über die man
   gefahrlos laufen kann, während Ziele sterben.
 - **Platz im Dorf:** `Village.head_count()` zählt Einheiten und alle in Ausbildung. Wer mit einem Lager kommt (`"spawns"`) und keinen Platz
@@ -65,6 +69,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Der PC des Spielers zeichnet mit Forward+. Hier läuft das nur mit dem Vulkan-Treiber in Software (`tools/umgebung.sh` stellt ihn ein). Ohne ihn
   weicht Godot auf OpenGL aus: heller, bunter, falsch. `schauen.sh` warnt dann.
 - Ob es flüssig läuft, lässt sich ohne Grafikkarte nicht sagen, nur ob etwas mehr Rechenzeit braucht als vorher.
+- Himmel im Dunst verschwinden lassen: `fog_sky_affect = 1` (so macht es die Karte). Eine Hintergrundfarbe (`BG_COLOR`) passt nie zum Dunst,
+  weil Godot sie bei eingeschaltetem Dunst zweimal umrechnet: Sie wird deutlich dunkler.
 - Block-Bilder: 256 breit, Fassungen untereinander, dazu `<name>_n.png` als Relief (rot und grün Neigung, blau Rauheit). Höchstens 64 Fassungen zusammen
   (`variants[64]` in `assets/blocks/blocks.gdshader`), belegt sind 57. Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
 - Bilder der Gegenstände und Fähigkeiten: 256 breit, gezeigt mit 20 bis 80 Punkten. Darum brauchen neue Bilder in ihrer `.import`-Datei
@@ -75,6 +81,14 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Kanten glättet SMAA (`"smaa"` bei `"effects"` in `data/settings.json`): ein Filter über das fertige Bild der Welt, Schrift und Fenster bleiben
   unberührt. Kein MSAA in der Welt, es zeichnet helle Linien an Blockkanten (gemessen: rund 200 zu helle Bildpunkte je Bild, bei SMAA keiner).
 - `PATCH=<ordner>` bei `schauen.sh` probiert andere Bilder oder Daten aus, ohne das Projekt zu ändern.
+
+**Gelände laden**
+- `max_view_distance` am Gelände deckelt alle Betrachter, auch das Auge der Karte. Es steht darum fest auf 512. Die Sichtweite ist nur
+  `view_distance` am Betrachter der Figur, das geht auch im laufenden Spiel. Kartengrenze und Dunst der Karte richten sich danach.
+- `is_area_meshed` heißt „fertig“, nicht „zu sehen“: Auch Abschnitte mit reiner Kollision rund um die Dörfer zählen.
+- Einen Betrachter zu öffnen oder zu schließen kostet ein langes Bild (gemessen rund 30 ms). In kleinen Schritten wird es nicht besser: fast
+  gleich lange Bilder, nur mehr davon.
+- Betrachter gelten für jedes Gelände im Programm. Ein Test mit eigenem Gelände räumt beides mit `free()` weg, sonst laden sie das nächste mit.
 
 **Töne**
 - Lautstärken im Spiel messen (`tools/messen/ton.gd`), nicht an der Datei: Reichweite, Regler und Begrenzer verändern sie.

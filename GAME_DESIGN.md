@@ -13,6 +13,10 @@ kombiniert mit Volksaufbau, Forschung, Zeitaltern und Kämpfen gegen KI-Gegner.
 - **Kartenansicht (Taste `Tab`):** Kamera fährt nach oben, Spiel läuft weiter (optional langsamer).
   Einheiten mit Auswahlrechteck markieren, Rechtsklick = Befehl (bewegen, abbauen, angreifen, bauen).
   Gebäude-Platzierung und Forschungsmenü sind hier am bequemsten.
+  Unter jedem Haus und jeder Einheit liegt Boden: Die Karte lädt ihn dort nach, wo sie hinsieht (`"view_extra"` bei `"map_camera"` in
+  `data/settings.json`: so viele Blöcke weiter als um die Figur). Wo er endet, liegt Dunst. Genauso weit lässt sie sich um die Figur
+  schieben, von zu Hause also bis zum Gegner. Einheiten gehen nur dorthin, wo Figur oder Dorf das Gelände halten, sonst kommt
+  „Zu weit weg“.
 - **Dorfbewohner** arbeiten nach einem Befehl selbstständig weiter (Baum fällen → zum Lager → nächster Baum).
   Ohne Befehl entscheiden sie selbst (siehe 2b). Ein Befehl gilt, bis du sie wieder freigibst (Taste `X`).
 - **Soldaten** steuerst du über die Kartenansicht. In der Figur-Ansicht folgen dir ausgewählte Einheiten
@@ -437,7 +441,8 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
 - Einheiten und Spielfigur: Modelle in `assets/units/`, Zuordnung als `"model"` in `data/units.json` / `data/player.json`.
 - Gebäude: aus Einzelteilen in `assets/buildings/` zusammengesetzt, Liste als `"model"` in `data/buildings.json`.
 - Gegenstände: eigene Bilder in `assets/items/` (Stil in `tools/malen/STIL_BILDER.md`), Zuordnung als `"icon"` in `data/items.json`. Fenster: ein gemeinsames Aussehen in `assets/ui/theme.tres`.
-- Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"`, glatte Kanten über `"smaa"` in `data/settings.json`.
+- Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"` (in der Karte ist er immer an: Er verdeckt, wo der Boden
+  aufhört), glatte Kanten über `"smaa"` in `data/settings.json`.
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).
 - Werkzeug und Waffen in der Hand: Modelle in `assets/weapons/`, Zuordnung als `"model"` bei `"equipment"` in `data/items.json`.
   Blöcke hält die Figur als kleinen Würfel mit ihren Bildern, alles andere als sein Bild aus dem Inventar (`held_item.gd`).

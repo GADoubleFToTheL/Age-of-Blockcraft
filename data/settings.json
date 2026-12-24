@@ -24,6 +24,7 @@
 		"zoom_min": 10.0,
 		"zoom_max": 80.0,
 		"zoom_step": 5.0,
-		"zoom_start": 35.0
+		"zoom_start": 35.0,
+		"view_extra": 80
 	}
 }

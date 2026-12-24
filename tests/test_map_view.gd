@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Kartenansicht: Lage der Kamera und Begrenzung auf den geladenen Umkreis.
+## Kartenansicht: Lage der Kamera, wie weit sie sich schieben lässt, und der Boden, den ihr „Auge“ nur zum Ansehen lädt.
 
 
 func test_camera_offset() -> void:
@@ -38,12 +38,125 @@ func test_indices_in_rect() -> void:
 	assert_array(MapView.indices_in_rect(points, visible, Rect2(100, 100, 5, 5))).is_empty()
 
 
-func test_map_camera_sees_without_fog() -> void:
-	var misty := Environment.new()
-	misty.fog_enabled = true
-	misty.ambient_light_energy = 0.55
-	var clear: Environment = MapView.clear_view(misty)
+## Der Dunst der Karte gehört ihr allein und ist immer an, auch wenn der Spieler ihn für die Figur-Ansicht abgeschaltet hat.
+func test_map_has_its_own_haze() -> void:
+	var clear := Environment.new()
+	clear.fog_enabled = false
+	clear.fog_sky_affect = 0.0
+	clear.ambient_light_energy = 0.55
+	var own: Environment = MapView.own_haze(clear)
+	assert_bool(own.fog_enabled).is_true()
+	assert_float(own.ambient_light_energy).is_equal_approx(0.55, 0.001)  # sonst dieselbe Stimmung
+	assert_float(own.fog_sky_affect).is_equal(1.0)  # sonst höbe sich der letzte Boden vom Himmel ab
 	assert_bool(clear.fog_enabled).is_false()
-	assert_float(clear.ambient_light_energy).is_equal_approx(0.55, 0.001)  # sonst dieselbe Stimmung
-	assert_bool(misty.fog_enabled).is_true()  # die Figur-Ansicht behält ihren Dunst
-	assert_object(MapView.clear_view(null)).is_null()
+	assert_object(MapView.own_haze(null)).is_null()
+
+
+## Sichtlinien durch das ganze Bild, auf ebenen Boden und in ein Tal: Wo keiner mehr geladen ist, muss der Dunst dicht sein, in jedem
+## Fenster, in jede Richtung gedreht und auch, solange erst wenig geladen ist. Worauf man blickt, liegt klar davor.
+func test_haze_hides_where_the_ground_ends() -> void:
+	var gaps: int = 0
+	for reach: float in [32.0, 64.0, 80.0, 112.0, 192.0, 256.0]:
+		for distance: float in [10.0, 35.0, 80.0]:
+			for aspect: float in [4.0 / 3.0, 16.0 / 9.0, 21.0 / 9.0, 32.0 / 9.0]:
+				var from: Vector3 = MapView.camera_offset(55.0, distance)
+				var haze: Vector2 = MapView.haze_range(reach, from, [_ray(-1.0, 1.0, aspect), _ray(-1.0, -1.0, aspect)] as Array[Vector3])
+				for step: int in 21 * 21:
+					var ray: Vector3 = _ray((step % 21) / 10.0 - 1.0, (step / 21) / 10.0 - 1.0, aspect)
+					for drop: float in [0.0, 20.0]:
+						var ground: Vector3 = from - ray * (from.y + drop) / ray.y
+						for turn: float in [0.0, 30.0, 45.0]:
+							var flat: Vector3 = ground.rotated(Vector3.UP, deg_to_rad(turn))
+							if maxf(absf(flat.x), absf(flat.z)) > reach:
+								gaps += 1
+								if smoothstep(haze.x, haze.y, from.distance_to(ground)) < 0.99:
+									fail("Boden bis %.0f, Kamera %.0f, Fenster %.2f: Lücke bei %s ist zu sehen" % [reach, distance, aspect, ground])
+									return
+	assert_int(gaps).is_greater(0)
+	# Klar bis in die Ecken: Anfangs-Zoom mit dem Boden der Figur und größter Zoom mit dem des Auges.
+	var settings: Dictionary = GameData.load_json(GameData.SETTINGS_PATH)
+	var cam: Dictionary = settings["map_camera"]
+	var figure: float = float(settings["view_distance"]) - WorldAccess.SECTION
+	for look: Array in [[figure, float(cam["zoom_start"])], [figure + float(cam["view_extra"]), float(cam["zoom_max"])]]:
+		var from: Vector3 = MapView.camera_offset(55.0, look[1])
+		var top: Vector3 = _ray(-1.0, 1.0, 16.0 / 9.0)
+		var haze: Vector2 = MapView.haze_range(look[0], from, [top, _ray(-1.0, -1.0, 16.0 / 9.0)] as Array[Vector3])
+		assert_float(smoothstep(haze.x, haze.y, from.y / -top.y)).is_less(0.1)
+
+
+## Sichtlinie der Kartenkamera durch einen Bildpunkt, x und y von -1 bis 1 (links, unten bis rechts, oben).
+func _ray(x: float, y: float, aspect: float) -> Vector3:
+	return Vector3(x * aspect * tan(PI / 6.0), y * tan(PI / 6.0), -1.0).normalized().rotated(Vector3.RIGHT, deg_to_rad(-55.0))
+
+
+## Die Kamera zeichnet genau bis zum tiefsten Tal am oberen Bildrand: Näher, und dort klafft ein Loch. Weiter, und unsichtbarer Boden
+## wirft Schatten, die nur Rechenzeit kosten.
+func test_camera_draws_down_to_the_deepest_valley() -> void:
+	for drop: float in [20.0, 52.0, 90.0]:
+		var far: float = MapView.depth_at_top(55.0, 60.0, drop)
+		for x: float in [-1.8, 0.0, 1.8]:  # an der ganzen Oberkante gleich
+			var ray: Vector3 = _ray(x, 1.0, 1.0)
+			var forward: Vector3 = _ray(0.0, 0.0, 1.0)
+			assert_float((ray * drop / -ray.y).dot(forward)).is_equal_approx(far, 0.01)
+
+
+## Was Dörfer und Einheiten über die Welt erfahren, bleibt Wort für Wort gleich, wenn das Auge der Karte daneben Boden lädt:
+## sonst liefen sie los, nur weil der Spieler hinsieht, und fielen dort durch den Boden (das Auge lädt keine Kollision).
+func test_only_the_map_sees_through_its_eye() -> void:
+	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
+	for figure_y: float in [0.0, -76.0]:  # auf dem Boden und tief im Schacht: Von dort reicht ihr Gelände nicht mehr bis zur Oberfläche.
+		var mesher := VoxelMesherBlocky.new()
+		mesher.library = library
+		var generator := VoxelGeneratorFlat.new()
+		generator.channel = VoxelBuffer.CHANNEL_TYPE
+		generator.voxel_type = library.get_model_index_from_resource_name("dirt")
+		generator.height = 2.0
+		var terrain := VoxelTerrain.new()
+		terrain.mesher = mesher
+		terrain.generator = generator
+		add_child(terrain)
+		var figure := VoxelViewer.new()
+		figure.view_distance = 48
+		figure.position.y = figure_y
+		terrain.add_child(figure)
+		var world := WorldAccess.new(terrain, library, blocks, null)
+		await _until(func() -> bool: return terrain.is_area_meshed(AABB(Vector3(-48, floorf(figure_y / 16.0) * 16.0 - 48.0, -48), Vector3.ONE * 96.0)))
+		var alone: Array = _answers(world)
+		var eye := VoxelViewer.new()
+		eye.requires_collisions = false
+		eye.view_distance = 48
+		eye.view_distance_vertical_ratio = float(WorldAccess.EYE_HEIGHT) / 48.0
+		eye.position = Vector3(40, 0, 8)
+		terrain.add_child(eye)
+		await _until(func() -> bool: return world.is_visible_around(eye.position, 40.0))
+		assert_str(_difference(alone, _answers(world))).is_not_empty()  # der Boden ist wirklich da …
+		world.map_eye = true
+		assert_str(_difference(alone, _answers(world))).is_empty()  # … aber nur zum Ansehen
+		assert_bool(world.is_visible_around(eye.position, 40.0)).is_true()
+		terrain.free()  # samt Betrachtern: Sie gelten für jedes Gelände, auch für das im nächsten Durchgang
+
+
+## Alle Fragen, die Dörfer und Einheiten an die Welt stellen, entlang einer Linie quer durch beide Bereiche.
+func _answers(world: WorldAccess) -> Array:
+	var result: Array = []
+	for x: int in range(-80, 120):
+		var pos := Vector3i(x, 1, 5)
+		result.append([x, world.block_at(pos), world.is_solid(pos), world.is_loaded(pos), world.has_collision(pos), world.ground_y(x, 5, 20, 30),
+			world.raycast(Vector3(x + 0.5, 20.0, 5.5), Vector3.DOWN, 30.0) != null])
+	return result
+
+
+func _difference(expected: Array, found: Array) -> String:
+	for i: int in expected.size():
+		if expected[i] != found[i]:
+			return "vorher %s, jetzt %s" % [expected[i], found[i]]
+	return ""
+
+
+func _until(done: Callable) -> void:
+	for frame: int in 900:
+		if done.call():
+			return
+		await get_tree().process_frame
+	fail("Das Gelände lädt nicht")

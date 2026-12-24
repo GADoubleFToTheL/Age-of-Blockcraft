@@ -63,7 +63,7 @@ func _ready() -> void:
 
 	var settings: Dictionary = GameData.load_game(GameData.SETTINGS_PATH)
 	var view_distance: int = int(settings.get("view_distance", 128))
-	_terrain.max_view_distance = view_distance
+	_terrain.max_view_distance = 512  # deckelt alle Betrachter; wie weit geladen wird, steht bei jedem selbst (Figur, Dörfer, Karte)
 	_viewer.view_distance = view_distance
 	var effects: Dictionary = settings.get("effects", {})
 	_sun.shadow_enabled = bool(effects.get("shadows", true))
@@ -109,7 +109,7 @@ func _ready() -> void:
 	_player.hero = Hero.new(GameData.load_game(GameData.CLASSES_PATH), GameSession.class_id, items)
 	_player.setup(_terrain, library, blocks, items, GameData.load_game(GameData.PLAYER_PATH),
 		_village, _buildings_data, buildings_root,
-		_world_access, settings.get("map_camera", {}), float(view_distance - 32),
+		_world_access, settings.get("map_camera", {}),
 		GameData.load_game(GameData.ENCHANTMENTS_PATH))
 	_player.get_node("BuildMode").building_placed.connect(_on_building_placed)
 	_forest = Forest.new()

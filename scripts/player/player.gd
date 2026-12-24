@@ -78,7 +78,7 @@ var _walked: float = 0.0  ## Weg seit dem letzten Schritt
 ## Wird von der Welt aufgerufen, sobald Blöcke und Daten geladen sind.
 func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionary, items: Dictionary,
 		player_data: Dictionary, own_village: Village, buildings: Dictionary, buildings_root: Node3D,
-		world: WorldAccess, map_camera: Dictionary, map_pan_limit: float, enchantments: Dictionary = {}) -> void:
+		world: WorldAccess, map_camera: Dictionary, enchantments: Dictionary = {}) -> void:
 	_items = items
 	_enchantments = enchantments
 	_blocks = blocks
@@ -120,7 +120,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 		if action != "resume":
 			menu_chosen.emit(action))
 	_hud.end_window.menu_requested.connect(func() -> void: menu_chosen.emit("menu"))
-	_map_view.setup(world, village, map_camera, map_pan_limit)
+	_map_view.setup(world, village, map_camera)
 	_map_view.hint.connect(_hud.show_hint)
 	_interaction.usable_building_changed.connect(func(building: Building) -> void:
 		_hud.show_interact_hint("" if building == null else "E: %s benutzen" % String(building.data.get("name", "?"))))

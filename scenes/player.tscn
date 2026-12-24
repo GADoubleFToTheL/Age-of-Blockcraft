@@ -46,6 +46,10 @@ current = true
 
 [node name="VoxelViewer" type="VoxelViewer" parent="." unique_id=1462942738]
 
+[node name="MapEye" type="VoxelViewer" parent="."]
+view_distance = 0
+requires_collisions = false
+
 [node name="BlockInteraction" type="Node" parent="." unique_id=453827422]
 script = ExtResource("2_qhqgy")
 

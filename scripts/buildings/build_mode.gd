@@ -120,7 +120,7 @@ func _process(_delta: float) -> void:
 	var hit: VoxelRaycastResult = _map_view.pointed_voxel() if _map_view.active else _interaction.pointed_voxel(BUILD_REACH)
 	_ghost.visible = hit != null
 	if hit == null:
-		_problem = "Zeig auf den Boden"
+		_problem = MapView.TOO_FAR if _map_view.active else "Zeig auf den Boden"
 	else:
 		_origin = footprint_origin(hit.position, size)
 		_ghost.position = Vector3(_origin) + Vector3(size) / 2.0

@@ -217,6 +217,44 @@ func test_only_own_people_pass_through_the_player() -> void:
 		world.free()
 
 
+## Karte: Reicht der Boden der Figur nicht bis in die Bildecken, öffnet sie ihr Auge, bei jeder Sichtweite, und schließt es wieder mit.
+## Schieben lässt sie sich um die Figur, so weit das Auge sieht: von zu Hause immer bis zum Gegner. Auch dort folgt sie dem Boden auf und ab.
+func test_map_opens_and_closes_its_eye_at_any_view_distance() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	var player: Player = world._player
+	var map: MapView = player._map_view
+	var extra: int = int(GameData.load_json(GameData.SETTINGS_PATH)["map_camera"]["view_extra"])
+	for view_distance: int in [96, 128, 160, 192]:
+		player._set_map_view(true)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		world._viewer.view_distance = view_distance  # auch mitten in der Karte umstellbar
+		await get_tree().process_frame
+		assert_int(map._eye.view_distance).is_equal(view_distance + extra)
+		assert_int(world._terrain.max_view_distance).is_greater_equal(map._eye.view_distance)  # sonst kappt es das Gelände
+		assert_bool(world._world_access.map_eye).is_true()
+		for target: Array in [[world._ai.center.x, world._ai.center.x], [-1000.0, player.global_position.x - view_distance - extra]]:
+			map.global_position = Vector3(target[0], 0.0, player.global_position.z)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			assert_float(map.global_position.x).is_equal_approx(target[1], 0.1)
+		var ground: float = world._world_access.generator.get_height(floori(map.global_position.x), floori(map.global_position.z)) + 1.0
+		for frame: int in 2000:
+			if absf(map.global_position.y - ground) < 0.5:
+				break
+			await get_tree().process_frame
+		assert_float(map.global_position.y).is_equal_approx(ground, 0.5)
+		player._set_map_view(false)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_int(map._eye.view_distance).is_equal(0)
+		assert_bool(world._world_access.map_eye).is_false()
+		assert_int(world._viewer.view_distance).is_equal(view_distance)  # die Figur behält ihren Boden
+	world.free()
+
+
 ## Klasse: Leben und Aussehen gelten vom Start an, Bauen, Meilensteine und besiegte Gegner geben Erfahrung, alles steht im Spielstand.
 func test_class_earns_experience_and_comes_back() -> void:
 	GameSession.load_save = false

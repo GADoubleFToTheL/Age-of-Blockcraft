@@ -3,6 +3,8 @@ extends RefCounted
 ## Gemeinsamer Zugriff auf die Blockwelt für Dorfbewohner: Block lesen, abbauen, prüfen ob geladen.
 
 const SECTION: int = 16  ## Kantenlänge eines Gelände-Abschnitts (Vorgabe von VoxelTerrain)
+const EYE_SECTIONS: int = 2  ## so viele Abschnitte über und unter y = 0 lädt das Auge der Karte: alle Hügel, Täler und Bäume liegen darin
+const EYE_HEIGHT: int = EYE_SECTIONS * SECTION
 
 signal removed(pos: Vector3i, block_name: String)  ## ein Block wurde abgebaut (für den Wald: Bäume wachsen nach)
 signal placed(pos: Vector3i)  ## ein Block wurde von Hand gesetzt (für den Wald: dort wächst nichts nach)
@@ -13,6 +15,11 @@ var growing_trees: Dictionary = {}  ## Fußpunkte nachwachsender Bäume (pflegt 
 
 ## Abschnitte des Geländes (16 Blöcke Kantenlänge), in denen etwas abgebaut oder gesetzt wurde: nur sie kommen in den Spielstand.
 var changed_sections: Dictionary = {}
+
+## true, solange das Auge der Karte (MapView) offen ist. Es lädt Gelände nur zum Ansehen. Dörfer und Kämpfe dürfen davon nichts
+## merken, sonst liefe jemand los, nur weil der Spieler hinsieht: Für alle Fragen hier (außer is_visible_around) gibt es solches
+## Gelände nicht.
+var map_eye: bool = false
 
 var _tool: VoxelTool
 var _terrain: VoxelTerrain
@@ -31,16 +38,17 @@ func _init(terrain: VoxelTerrain, library: VoxelBlockyLibrary, block_data: Dicti
 ## Name des Blocks an dieser Stelle ("" = Luft).
 func block_at(pos: Vector3i) -> String:
 	var id: int = _tool.get_voxel(pos)
-	return _library.models[id].resource_name if id > 0 and id < _library.models.size() else ""
+	return _library.models[id].resource_name if id > 0 and id < _library.models.size() and (not map_eye or _is_held(pos)) else ""
 
 
 func is_solid(pos: Vector3i) -> bool:
-	return _tool.get_voxel(pos) != BlockLibrary.AIR_ID
+	return _tool.get_voxel(pos) != BlockLibrary.AIR_ID and (not map_eye or _is_held(pos))
 
 
 ## Strahl durch die Blockwelt (z. B. von der Kartenkamera durch den Mauszeiger); null ohne Treffer.
 func raycast(from: Vector3, direction: Vector3, max_distance: float) -> VoxelRaycastResult:
-	return _tool.raycast(from, direction, max_distance)
+	var hit: VoxelRaycastResult = _tool.raycast(from, direction, max_distance)
+	return hit if hit != null and (not map_eye or _is_held(hit.position)) else null
 
 
 func remove(pos: Vector3i) -> void:
@@ -98,7 +106,22 @@ static func stream_with(sections: Dictionary) -> VoxelStreamMemory:
 
 
 func is_area_loaded(area: AABB) -> bool:
-	return _tool.is_area_editable(area)
+	return _tool.is_area_editable(_beyond_eye(area, EYE_HEIGHT + SECTION) if map_eye else area)  # Daten reichen einen Abschnitt weiter als Bilder
+
+
+## Das Auge lädt nur bis height über und unter y = 0, Figur und Dörfer weiter. Nach oben und unten darüber hinaus verlängert,
+## ist area also nur dort ganz geladen, wo Figur oder Dorf das Gelände halten.
+# shortcut: Steckt die Figur über 50 Blöcke tief (oder hoch), warten Einheiten bei ihr außerhalb der Dörfer, solange das Auge offen ist;
+# genauer rechnen, wenn es dort unten etwas zu holen gibt (Erz liegt höchstens 16 Blöcke tief)
+static func _beyond_eye(area: AABB, height: int) -> AABB:
+	return area.merge(AABB(Vector3(area.position.x, -height - 1, area.position.z), Vector3(area.size.x, 2 * height + 2, area.size.z)))
+
+
+## Dasselbe für einen einzelnen Block, den es gibt: Halten ihn Figur oder Dorf? Je Wegsuche tausendfach gefragt, darum kürzer
+## (gemessen 0,4 statt 1,5 µs): Nur die Abschnitte gleich über und unter dem Auge nachschlagen.
+func _is_held(pos: Vector3i) -> bool:
+	return _terrain.has_data_block(Vector3i(pos.x >> 4, -EYE_SECTIONS - 2, pos.z >> 4)) \
+		and _terrain.has_data_block(Vector3i(pos.x >> 4, EYE_SECTIONS + 1, pos.z >> 4))
 
 
 ## true, wenn das Gelände rund um diese Stelle geladen ist (sonst nicht bewegen, nicht abbauen).
@@ -109,7 +132,13 @@ func is_loaded(pos: Vector3i, radius: int = 2) -> bool:
 ## Trägt der Boden hier schon? Geladene Daten allein reichen nicht: die Kollision entsteht erst etwas später
 ## und reicht einen Block-Abschnitt weniger weit. Ohne diese Prüfung fallen Einheiten dort durch den Boden.
 func has_collision(pos: Vector3i) -> bool:
-	return _terrain.is_area_meshed(AABB(Vector3(pos) - Vector3(1, 2, 1), Vector3(3, 4, 3)))
+	var area := AABB(Vector3(pos) - Vector3(1, 2, 1), Vector3(3, 4, 3))
+	return _terrain.is_area_meshed(_beyond_eye(area, EYE_HEIGHT) if map_eye else area)
+
+
+## Ist rund um diese Stelle in jede Richtung radius weit Gelände zu sehen? Auch solches, das nur das Auge der Karte lädt.
+func is_visible_around(pos: Vector3, radius: float) -> bool:
+	return _terrain.is_area_meshed(AABB(Vector3(pos.x - radius, -EYE_HEIGHT, pos.z - radius), Vector3(radius, EYE_HEIGHT, radius) * 2.0))
 
 
 ## Boden = fester Block, der keine Pflanze ist ("plant" in blocks.json, z. B. Stamm und Laub).
