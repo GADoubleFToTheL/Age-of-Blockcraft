@@ -177,6 +177,27 @@ func test_smelter_site_and_other_buildings_make_nothing() -> void:
 	assert_int(village.get_stock("bronze")).is_equal(0)
 
 
+## Rauch zeigt, dass gearbeitet wird: bei der Schmelze nur mit Erz und Holz, bei der Hütte immer, auf einer Baustelle nie.
+func test_smoke_only_from_finished_buildings_that_work() -> void:
+	var village := Village.new(5)
+	var inventory := Inventory.new(GameData.load_json(GameData.ITEMS_PATH), 9, 18)
+	village.stock = {"copper_ore": 1, "tin_ore": 1, "wood": 1}
+	for as_site: bool in [true, false]:
+		var smelter: Building = _smelter(as_site)
+		assert_bool(smelter._smoke.emitting).is_false()
+		smelter.tick_recipe(0.1, village, inventory)
+		assert_bool(smelter._smoke.emitting).is_equal(not as_site)
+		if not as_site:
+			smelter.tick_recipe(10.0, village, inventory)
+			smelter.tick_recipe(0.1, village, inventory)  # Erz alle
+			assert_bool(smelter._smoke.emitting).is_false()
+	var hut: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	hut.setup("hut", GameData.load_json(GameData.BUILDINGS_PATH)["hut"], Vector3i.ZERO, true)
+	assert_bool(hut._smoke.emitting).is_false()
+	hut.add_work(hut.build_time())
+	assert_bool(hut._smoke.emitting).is_true()
+
+
 func _shrine(as_site: bool) -> Building:
 	var shrine: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 	shrine.setup("crystal_shrine", GameData.load_json(GameData.BUILDINGS_PATH)["crystal_shrine"], Vector3i.ZERO, as_site)

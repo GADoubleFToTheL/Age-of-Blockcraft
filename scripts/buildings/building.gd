@@ -4,6 +4,8 @@ extends StaticBody3D
 ## Aussehen: "model" nennt Teile aus assets/buildings/ – {"part", "at" (Blöcke ab Mitte der Grundfläche),
 ## "scale" (Zahl oder [x, y, z]), "turn" (Grad)}. Ohne "model" bleibt der einfarbige Kasten.
 ## Als Baustelle (as_site) wächst es mit dem Baufortschritt Schicht für Schicht von unten nach oben und trägt ein Gerüst.
+## "smoke" (Blöcke ab Mitte der Grundfläche): dort steigt Rauch auf, mit "recipe" nur, solange gearbeitet wird, sonst immer.
+## Heißt ein Teil des Modells "wheel", dreht es sich bei der Arbeit.
 
 signal finished
 signal destroyed
@@ -11,6 +13,8 @@ signal destroyed
 const SITE_ALPHA: float = 0.4  ## Baustelle des einfarbigen Kastens
 const SITE_START: float = 0.3  ## so viele Blöcke hoch steht jede Baustelle von Anfang an: Sockel und Pfosten
 const PART_DIR: String = "res://assets/buildings/"
+const SMOKE: PackedScene = preload("res://scenes/buildings/smoke.tscn")
+const WHEEL_SPEED: float = 0.7  ## Drehung des Mühlrads, Bogenmaß je Sekunde
 
 var building_id: String
 var data: Dictionary
@@ -26,6 +30,8 @@ var waiting: int = 0  ## so viele Leute aus "spawns" warten noch auf einen Platz
 
 var _material: StandardMaterial3D
 var _model: Node3D  ## Teile aus "model"; null = einfarbiger Kasten
+var _smoke: GPUParticles3D  ## null = raucht nie
+var _wheel: Node3D  ## null = hat kein Rad
 var _top: float  ## sichtbare Höhe über dem Boden
 var _train_time: float = 0.0  ## Sekunden Ausbildung der vordersten Einheit
 var _recipe_time: float = 0.0  ## Sekunden seit Beginn des laufenden Durchgangs
@@ -54,6 +60,12 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 		if village != null and not Models.dye(_model, village.cloth):
 			Models.tint(_model, village.tint)
 		add_child(_model)
+		_wheel = _model.find_child("wheel", true, false) as Node3D
+	if building_data.has("smoke"):
+		var at: Array = building_data["smoke"]
+		_smoke = SMOKE.instantiate()
+		_smoke.position = Vector3(at[0], at[1] - size.y / 2.0, at[2])
+		add_child(_smoke)
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(size)
 	($Collision as CollisionShape3D).shape = shape
@@ -131,9 +143,13 @@ func tick_recipe(delta: float, village: Village, inventory: Inventory) -> bool:
 	if recipe.is_empty() or not is_finished():
 		return false
 	var input: Dictionary = recipe.get("input", {})
-	if not village.missing(input, inventory).is_empty():
+	var working: bool = village.missing(input, inventory).is_empty()
+	_show_smoke(working)
+	if not working:
 		_recipe_time = 0.0
 		return false
+	if _wheel != null:
+		_wheel.rotate_z(-delta * WHEEL_SPEED)
 	_recipe_time += delta
 	if _recipe_time < float(recipe.get("seconds", 10.0)):
 		return false
@@ -293,7 +309,13 @@ static func build_model(parts: Array) -> Node3D:
 	return model
 
 
+func _show_smoke(shown: bool) -> void:
+	if _smoke != null and _smoke.emitting != shown:
+		_smoke.emitting = shown
+
+
 func _show_progress() -> void:
+	_show_smoke(is_finished() and not data.has("recipe"))
 	if _model != null:
 		Models.show_site(_model, Vector3(size.x / 2.0, maxf(progress * _top, SITE_START), size.z / 2.0), is_finished())
 		return
