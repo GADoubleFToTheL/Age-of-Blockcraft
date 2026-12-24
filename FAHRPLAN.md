@@ -55,7 +55,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Ziel: Fehlt Platz, kommen die Leute eines Lagers nach, sobald eine Hütte steht, dazu die Meldung „Kein Platz – bau eine Hütte“. Oben steht „Leute 4/9“. Jedes Gebäude hat einen Satz, was es bringt, sichtbar beim Zeigen auf den Bauknopf.
   Fertig, wenn: Drei Lager, dann Hütte ergibt 6 statt 4 Leute. Speichern und Laden verliert keine ausstehenden Leute. Ein Test schlägt fehl, wenn einem Gebäude die Beschreibung fehlt. Gilt genauso für den Gegner, seine Angriffe sind neu gemessen.
   Hinweis: `_spawn_units` in `scripts/world/world.gd`.
-- [ ] **1.3 Kein schwebendes Dorf in der Karte** (klein)
+- [~] **1.3 Kein schwebendes Dorf in der Karte** (klein) – in Arbeit seit 24.12.2026, 02:30
   Heute: In der Karte hängt das Gegner-Dorf im leeren Himmel: Boden gibt es nur rund um die Figur, Häuser und Leute werden immer gezeichnet. Dahinter endet die Welt an einer scharfen Kante. Man sieht das genau dann, wenn man einen Angriff befehlen will.
   Fertig, wenn: Kartenbilder beim eigenen Dorf, auf halbem Weg und kurz vor dem Gegner zeigen nie ein Haus ohne Boden und nie eine Kante zum Himmel, bei größtem und kleinstem Zoom. Die Bildrate in der Karte sinkt höchstens um 10 %.
   Hinweis: `_process` in `scripts/player/map_view.gd` (Kamera nur im geladenen Umkreis), `_add_anchor` in `scripts/world/world.gd` lädt um Dörfer nur Blöcke, keine Bilder.
@@ -64,24 +64,24 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Ziel: Gleichmäßige Bewegung, weiches Drehen in etwa 0,2 Sekunden.
   Fertig, wenn: Messung bei 144 Bildern: kein Bild ohne Bewegung beim Gehen, keine Figur dreht sich in einem Bild mehr als 20 Grad, der Blick folgt der Maus im nächsten Bild. Nach Laden, Wiederkehr und Ausweichsprung rutscht niemand quer durchs Bild.
   Hinweis: `common/physics_interpolation` in `project.godot`, bei jedem Versetzen `reset_physics_interpolation()`. Kamera, Karte, Geschosse und Leute einzeln prüfen.
-- [ ] **1.5 Töne sind klar und ausgewogen** (klein)
+- [~] **1.5 Töne sind klar und ausgewogen** (klein) – in Arbeit seit 24.12.2026, 02:30
   Heute: Die Engine nimmt allen Tönen in der Welt die Höhen, Steinklopfen geht in der Musik unter. Der eigene Treffer ist einer der leisesten Töne, die Rakete lauter als ihre Explosion. Einen Block setzen klingt wie zerbrechen.
   Fertig, wenn: Gemessen aus 3 Blöcken ohne Musik erreichen alle `hit_stone`-Dateien mindestens −28 LUFS. `player_hurt` höchstens 1 leiser als `strike`, `rocket` mindestens 2 leiser als `explosion`, `furnace` mindestens 3 leiser als `building_done`. Setzen spielt `place_…`, Entfernen `break_…`.
   Hinweis: `attenuation_filter_cutoff_hz = 20500` im gemeinsamen Abspieler (`scripts/world/sounds.gd`), `player_hurt` von −4 auf +3, `rocket` −6, `furnace` −8, `research_done` und `milestone` +5.
-- [ ] **1.6 Bildfehler weg** (klein)
+- [~] **1.6 Bildfehler weg** (klein) – in Arbeit seit 24.12.2026, 02:30
   Heute: Das Dach der Schmiede flimmert rot-grau, alle schrägen Kanten sind kleine Treppen.
   Fertig, wenn: Bilder der Schmiede aus vier Richtungen zeigen ein sauberes Dach. Ein Test findet in keinem benutzten Modell verschiedenfarbige Flächen genau aufeinander. Kanten sind glatt, ohne helle Linien an den Blöcken.
   Hinweis: Kantenglättung SMAA, nicht MSAA (die zeichnet helle Linien an jede Blockkante).
-- [ ] **1.7 Leute bleiben nicht mehr an dir hängen** (klein)
+- [~] **1.7 Leute bleiben nicht mehr an dir hängen** (klein) – in Arbeit seit 24.12.2026, 02:30
   Heute: Steht die Figur vor dem Lager, läuft ein Dorfbewohner gegen sie, bis sie weggeht.
   Ziel: Eigene Leute gehen durch die eigene Figur hindurch, Gegner nicht.
   Fertig, wenn: Figur sieben Minuten vor dem Lager, nach 375 Sekunden mindestens 50 Stein und 5 Feuerstein im Vorrat (heute 34 und 0), niemand ist länger als 30 Sekunden auf dem Heimweg. Gegnerische Soldaten laufen weiter nicht durch die Figur, auch nicht im Kampf.
   Hinweis: Einheiten liegen auf Kollisions-Ebene 2, die Figur auf 1. Die Ausnahme nur für das eigene Dorf setzen, auch für später erzeugte und geladene Leute.
-- [ ] **1.8 Kein Spielstand geht verloren** (mittel)
+- [~] **1.8 Kein Spielstand geht verloren** (mittel) – in Arbeit seit 24.12.2026, 02:30
   Heute: Je Platz gibt es nur eine Datei. Ist sie halb zerstört (Stromausfall), lädt das Spiel sie ohne Warnung, das Dorf fehlt, und nach fünf Minuten wird der Schaden darübergespeichert.
   Ziel: Der vorige Stand bleibt immer liegen. Eine Prüfzahl erkennt Schäden, der Startbildschirm bietet dann den vorigen Stand an. Liegt auf dem Platz ein neuerer Stand, fragt das Spiel vor dem Überschreiben.
   Fertig, wenn: 50 zufällig beschädigte Dateien werden alle erkannt, der vorige Stand lädt jedes Mal (Test). Heutige Stände ohne Prüfzahl laden weiter.
-- [ ] **1.9 Fehler hinterlassen eine Spur** (klein)
+- [~] **1.9 Fehler hinterlassen eine Spur** (klein) – in Arbeit seit 24.12.2026, 02:30
   Heute: Nach einem Absturz ist das Protokoll leer. Im Spiel steht keine Versionsnummer. Ein Fehler im Skript, der beim Entwickeln nur eine Meldung ausgibt, beendet die gebaute Fassung sofort.
   Ziel: Versionsnummer auf dem Startbildschirm, im Esc-Menü und im Spielstand. Das Protokoll beginnt mit Version, Windows und Grafikkarte und wird sofort geschrieben. Nach einem Absturz bietet der nächste Start „Bericht-Ordner öffnen“ an.
   Fertig, wenn: Gebaute Fassung hart abgebrochen und neu gestartet: Hinweis da, Protokoll mit den letzten Meldungen da. Nach normalem Beenden kein Hinweis. Aus der Versionsnummer lässt sich der genaue Stand im Projekt wiederfinden.
@@ -146,6 +146,11 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Hinweis: `_finish_selection` und `_command` in `scripts/player/map_view.gd`.
 
 ## Etappe 4 – Aussehen der Welt
+
+- [~] **4.0 Eigene Bilder für Blöcke, Gegenstände und Fähigkeiten** (groß, dein Wunsch vom 24.12.2026) – in Arbeit seit 24.12.2026, 01:00
+  Heute: Blöcke, Rohstoffe und Fähigkeiten zeigen fremde, einfache Bilder. Große Flächen wiederholen sich sichtbar.
+  Ziel: Alle Bilder selbst gemacht, in einem Stil, wie von einem erfahrenen Spielgrafiker: Blöcke mit Tiefe und Abwechslung, Gegenstände wie kleine Modelle beleuchtet.
+  Fertig, wenn: Unabhängige Kritiker geben im Vergleich mit den alten Bildern dem neuen Satz mindestens 8 von 10 und finden kein „muss“. Bilder in allen acht Blicken des Schaukastens ohne Naht und ohne sichtbare Wiederholung. Jedes Bild in `assets/items` hat mindestens 128x128 (Test), alle Erze sind auf einen Blick zu unterscheiden, Eisen ist rostbraun. Die Rechenzeit je Bild steigt um höchstens 10 %.
 
 - [ ] **4.1 Licht, Himmel, Dunkelheit unter Tage** (mittel)
   Heute: Stein leuchtet im Schatten hellblau, ein tiefer Stollen ist so hell wie draußen, der Himmel ist leer.
