@@ -15,8 +15,8 @@ Kamera, Einpassen, Licht, Kantenlicht, Schärfe, Umriss, Schatten. Muster: `must
 
 Längliches wird aufrecht entlang y gebaut (Griff unten bei y = -1), die Kamera legt es schräg. Werkstoffe kommen nur aus `werkstoffe.py`, Abwandlung mit `mit(EISEN, …)`.
 Alle Farben auf einen Blick: `werkstoffe_tafel.png`. Steinwerkzeuge nehmen `STEIN_WERKZEUG` (wärmer und körniger, sonst hält man sie klein für Eisen), Brocken und Sockel `STEIN_GRAU` oder `STEIN_DUNKEL`.
-Erze (Bauteile in `rohstoffe.py`): Kupfer orange mit wenigen Flecken Grünspan, Zinn runde Knollen (`niere()`) auf dunklem Fels, Eisen helle Brocken in blutrotem Fels (`BLUTFELS`; rostorange hält man klein für Kupfer),
-Schwefel zitronengelb, matt und krümelig mit grünlichem Schatten (goldgelb und blank liest man als Gold), Kristall `prisma`, Feuerstein blaugrau (`abschlaege()`) mit heller Kreiderinde (`KREIDE`).
+Erze (Bauteile in `rohstoffe.py`): Kupfer orange mit wenigen Flecken Grünspan, Zinn runde Knollen (`niere()`) auf dunklem Fels, Eisen zwei große helle Brocken in blutrotem Fels (`BLUTFELS`; rostorange hält man klein für Kupfer, Bänder und viele kleine Stücke zerfallen zu Grau),
+Schwefel zitronengelb, matt und krümelig mit grünlichem Schatten (goldgelb und blank liest man als Gold), Kristall `prisma`, Feuerstein blaugrau (`abschlaege()`) mit heller Kreiderinde (`KREIDE`). Pulver steht als runde Kuppe mit auslaufendem Fuß und ganz feinem Korn, dazu ein Messbecher: Größere Körner liest man als Kohle, einen spitzen glatten Kegel als Hut.
 Grünspan, Rinde und andere Beläge enden hart an den Bruchkanten: als Vieleck von vorn aufzeichnen (`malfleck()` nur Farbe, `ausschnitt()` mit Dicke). Weiche runde Flecken wirken gesprüht.
 
 ## Aufbau
@@ -49,5 +49,5 @@ Verläufe über Kanten hinweg · Zufallsrauschen als Oberfläche · gerade Reihe
 | Teil abgeschnitten oder fehlt | `near()` zu eng | Hülle größer, das Teil muss ganz hineinpassen |
 | Lichtschein mit gerader Kante | Motiv zu nah am Rand | `fuelle=0.84` |
 | Henkel sieht aus wie bei einer Tasse | Loch im Umriss | Riemen an den Körper anlegen |
-| Etwas ganz anderes | Zeichen mit fester Bedeutung | Vermeiden: heller Pelzrand am Stiefel (Nikolaus), gleiche Bögen hintereinander (Funkzeichen), gleiche schmale Strahlen (Finger), glattes Rohr mit Messingringen (Fernrohr), zwei Flammenspitzen (Tulpe), blanke runde Körner (Beeren), gerade Platte am Stiel (Beil), goldene Scheibe am Rohr (Kanone mit Wagenrad; vier dicke Patronen am Gurt sagen auch klein Maschinengewehr), graue Platte am Bein (Gips) |
+| Etwas ganz anderes | Zeichen mit fester Bedeutung | Vermeiden: heller Pelzrand am Stiefel (Nikolaus), gleiche Bögen hintereinander (Funkzeichen), gleiche schmale Strahlen (Finger), glattes Rohr mit Messingringen (Fernrohr), zwei Flammenspitzen (Tulpe), blanke runde Körner (Beeren), gerade Platte am Stiel (Beil), goldene Scheibe am Rohr (Kanone mit Wagenrad; vier dicke Patronen am Gurt sagen auch klein Maschinengewehr), graue Platte am Bein (Gips), Goldring auf dunkler Kuppe (Auge) |
 | Dauert länger als eine Minute | jedes Teil wird überall gerechnet | kleine Teile in `near()`, Farben prüfen mit 128 |

@@ -6,8 +6,8 @@ from werkstoffe import _auftreffen, _unit, _vec3
 # --- Werkstoffe dieser Gruppe: Abwandlungen, damit Fels und Erz in Grau mindestens 50 auseinander liegen --------------
 ERZFELS = mit(STEIN_DUNKEL, labs=mit(Material(["#12131d", "#2c2d38", "#535258", "#85817c", "#cfc6b6"])).labs, grain_by=0.22, gloss=0.03, edge=0.7)
 ZINNFELS = mit(ERZFELS, labs=Material(["#12141f", "#2a2d3c", "#484b59", "#75757b", "#c0bab0"]).labs)
-BLUTFELS = Material(["#14060b", "#3a1015", "#6f2a2a", "#994741", "#d49486"], gloss=0.05, tight=8, grain=bruch(0.4), grain_by=0.26, edge=0.8)  # dunkles Blutrot: klein sonst nicht vom Kupfer zu unterscheiden
-EISENERZ = mit(STAHL_DUNKEL, labs=Material(["#090b13", "#272e3b", "#4e596a", "#8d9aa8", "#cbd5dc"]).labs, metal=0.38, grain_by=0.06, gloss=0.28, tight=26, edge=0.9)
+BLUTFELS = Material(["#1a070c", "#541a1f", "#983933", "#c45b50", "#e6a294"], gloss=0.05, tight=8, grain=bruch(0.4), grain_by=0.26, edge=0.8)  # dunkles Blutrot: klein sonst nicht vom Kupfer zu unterscheiden
+EISENERZ = mit(STAHL_DUNKEL, labs=Material(["#090b13", "#272e3b", "#4e596a", "#8a98a6", "#c3cfd8"]).labs, metal=0.37, grain_by=0.06, gloss=0.24, tight=26, edge=1.0)
 ZINNWEISS = mit(ZINN, labs=Material(["#18223a", "#475a78", "#8a9eb4", "#cfdde6", "#ffffff"]).labs, metal=0.28, gloss=0.8, tight=18, edge=0.5, grain_by=0.10)
 
 
@@ -153,13 +153,13 @@ def tin_ore():
 
 
 def iron_ore():
-    """Blutroter Brocken, durch den schräg dicke graue Eisenbänder mit kaltem Glanz laufen. Oben ragt eine Eisenknolle über den Rand."""
-    fels = scholle(7, (0.90, 0.76, 0.76), [((0.4, 0.9, 0.3), 0.15), ((-0.9, 0.2, 0.4), 0.14)], flaechen=12, schalen=14); n = _unit(_vec3((-0.55, 1, 0.35)))
-    def platte(p):
-        h = p @ n + (waves(p, 0.7, 2) - 0.5) * 0.12; return np.minimum(np.abs(h + 0.36) - 0.125, np.abs(h - 0.10) - 0.085)
-    band = uneven(lambda p: np.maximum(fels(p) - 0.05, platte(p)) * 0.9, lambda p: facets(p, 0.20, 2), 0.028)
-    knollen = stecken(fels, knolle, [((0.42, 0.78, 0.50), 0.36), ((-0.55, 0.30, 0.85), 0.17)], 5, 0.12)
-    return [(fels, BLUTFELS), (union(band, knollen), EISENERZ)], "brocken"
+    """Blutroter Brocken, in dem zwei große, kantige Eisenbrocken mit kaltem Glanz stecken: einer ragt oben über den Rand, einer sitzt links vorn. Bänder und viele kleine Stücke zerfallen klein zu Grau."""
+    fels = scholle(7, (0.90, 0.76, 0.76), [((-0.9, 0.2, 0.4), 0.14)], flaechen=12, schalen=14)
+    def klotz(richtung, gross, seed, flaechen, lang, neben, heraus):  # ein großes Stück, daran ein kleines
+        form = lambda ort, n, g, _: melt(g * 0.05, bruchstein(ort, (g * lang, g * 0.92, g * 0.95), seed, flaechen, g * 0.055, 12, 0, 3, 0.08), bruchstein(ort + _vec3(neben), (g * 0.42, g * 0.36, g * 0.40), seed + 7, 10, g * 0.05, 9, 0, 0))
+        return stecken(fels, form, [(richtung, gross)], heraus=heraus)
+    erz = union(klotz((0.42, 0.78, 0.50), 0.47, 775, 15, 1.15, (0.36, -0.02, -0.10), 0.06), klotz((-0.22, -0.22, 0.95), 0.40, 496, 20, 1.0, (0.04, -0.32, -0.03), 0.0))
+    return [(fels, BLUTFELS), (erz, EISENERZ)], "brocken"
 
 
 def crystal():
@@ -185,19 +185,25 @@ def sulfur():
 
 
 def gunpowder():
-    """Offener Leinenbeutel, zum Betrachter gekippt: Das schwarze Pulver steht als Kuppel über dem Rand, davor liegt ein Häufchen. Matte, kantige Körner; glänzende runde liest man als Beeren."""
+    """Offener Leinenbeutel, zum Betrachter gekippt: Das schwarze Pulver steht als glatte Kuppe über dem Rand, darin steckt ein Messbecher aus Messing mit Holzgriff, davor liegt ein Häufchen. Feines Korn: Grobe Brocken liest man als Kohle."""
     profil = curve([(0.0, -0.80), (0.50, -0.80), (0.72, -0.62), (0.78, -0.25), (0.68, 0.10), (0.56, 0.30), (0.60, 0.44), (0.0, 0.44)], False, 12); profil[:, 0] = np.maximum(profil[:, 0], 0)
     falten = lambda p: 0.55 * waves(p, 0.42, 3) + 0.45 * (0.5 + 0.5 * np.sin(np.arctan2(p[:, 2], p[:, 0]) * 9 + 1.5 * np.sin(p[:, 1] * 3))) * stufe(p[:, 1], -0.35, 0.25)
-    sack = cut(uneven(drehteil(profil), falten, 0.045), ball((0, 0.62, 0), (0.52, 0.34, 0.52)))
+    sack = cut(uneven(drehteil(profil), falten, 0.045), ball((0, 0.62, 0), (0.58, 0.42, 0.58)))
     wulst = uneven(lambda p: ring((0, 0.44, 0), (0.05, 1, 0.03), 0.59, 0.095)(p * _vec3((1, 0.85, 1)) + _vec3((0, 0.066, 0))), lambda p: waves(p, 0.30, 5), 0.030)
     schnur = lash(sack, (0, 0.205, 0), (0.08, 1, 0.05), 0.045, 2, strands=34, wobble=0.15, seed=3)
     enden = rope(curve([(0.30, 0.20, 0.56), (0.36, 0.08, 0.66), (0.30, -0.08, 0.72), (0.36, -0.24, 0.75)], False, 4), 0.042, 9)
-    kuppel = ball((0, 0.38, 0), (0.53, 0.40, 0.53)); haufen = common(ball((-0.46, -0.98, 0.78), (0.54, 0.46, 0.42)), lambda p: -(p[:, 1] + 0.86)); r = np.random.default_rng(6); grob = lambda p: facets(p, 0.075, 4)
-    def korn(teil, mitte, zahl, breit):  # Körner sitzen dort, wo man hinsieht: vorn und oben
-        w = r.uniform(0, 6.28, zahl); h = np.sqrt(np.linspace(0.02, 1, zahl)); o, n, _ = _auftreffen(teil, np.stack([np.cos(w) * h * breit, np.full(zahl, 0.8), np.sin(w) * h * breit + 0.25], 1), mitte); g = r.permutation(np.linspace(0.022, 0.062, zahl)); return koerner(o + n * g[:, None] * 0.25, g, zahl)
-    pulver, klein = uneven(kuppel, grob, 0.018), uneven(haufen, grob, 0.018); einzeln = union(near(korn(kuppel, (0, 0.38, 0), 70, 1.0), (0, 0.38, 0), radius=0.64), near(korn(haufen, (-0.46, -0.86, 0.78), 44, 1.6), (-0.46, -0.9, 0.78), radius=0.64))
-    schwarz = mit(PULVER, labs=Material(["#090a0f", "#161920", "#2b303a", "#555d69", "#98a2ac"]).labs, grain=None, gloss=0, edge=0.5)
-    return [(near(sack, (0, -0.15, 0), radius=0.95), LEINEN), (near(wulst, (0, 0.44, 0), radius=0.80), LEINEN), (near(union(schnur, enden), (0, 0.08, 0.2), radius=0.90), SCHNUR), (near(pulver, (0, 0.38, 0), radius=0.64), schwarz), (near(klein, (-0.46, -0.9, 0.78), radius=0.64), schwarz), (einzeln, mit(schwarz, labs=Material(["#0b0c12", "#1b1f27", "#39404b", "#6b7580", "#a9b2ba"]).labs, edge=0.8))], "behaelter", dict(dreh=dict(pitch=26))
+    korn = lambda p: 0.4 * waves(p, 0.35, 2) + 0.6 * (1 - dents(p, 0.032, 4))
+    def haufen(x, y, z, breit, h, rund, weit):  # Glockenform: runde Kuppe, flach auslaufender Fuß, feine Rieselspuren. Einen spitzen glatten Kegel liest man klein als Hut.
+        def f(p):
+            u, v = p[:, 0] - x, p[:, 2] - z; d = np.sqrt(u * u + v * v); w = np.arctan2(v, u); rinnen = 0.022 * np.sin(w * 9 + 1.7 * np.sin(w * 2 + x)) * stufe(d, 0.05, 0.30)
+            return np.maximum((p[:, 1] - y - h * np.exp(-(d / breit) ** rund) - rinnen) * 0.62, np.maximum(y - p[:, 1], d - weit))
+        return near(uneven(f, korn, 0.013), (x, y + h * 0.35, z), radius=max(weit, h) + 0.08)
+    m, hoch = _vec3((0.36, 0.72, 0.30)), _unit(_vec3((-0.22, 0.95, 0.16))); rohr = lambda u, o, r, r2: cylinder(m + hoch * u, m + hoch * o, r, r2, 0.015)
+    becher = near(union(cut(rohr(-0.20, 0.12, 0.145, 0.165), rohr(-0.12, 0.40, 0.12, 0.14)), ring(m + hoch * 0.115, hoch, 0.155, 0.028), rod(m + (0.13, 0.04, -0.01), m + (0.26, 0.16, -0.05), 0.045)), m, radius=0.40)
+    griff_ = near(union(cylinder(m + (0.22, 0.12, -0.04), m + (0.50, 0.40, -0.14), 0.055, 0.068, 0.02), ball(m + (0.525, 0.425, -0.15), 0.09)), m + (0.38, 0.28, -0.09), radius=0.34)
+    pulver = union(haufen(-0.05, 0.36, 0, 0.43, 0.66, 2.3, 0.56), haufen(-0.72, -0.86, 0.42, 0.34, 0.46, 1.7, 0.58), near(uneven(union(rohr(-0.12, 0.09, 0.125, 0.140), ball(m + hoch * 0.09, 0.128)), korn, 0.010), m, radius=0.30))
+    schwarz = mit(PULVER, labs=Material(["#08080c", "#14151b", "#2a2c34", "#565a63", "#a0a4aa"]).labs, grain=None, gloss=0, edge=0.35)
+    return [(near(sack, (0, -0.15, 0), radius=0.95), LEINEN), (near(wulst, (0, 0.44, 0), radius=0.80), LEINEN), (near(union(schnur, enden), (0, 0.08, 0.2), radius=0.90), SCHNUR), (pulver, schwarz), (becher, MESSING), (griff_, HOLZ_DUNKEL)], "behaelter", dict(dreh=dict(pitch=26))
 
 
 def bronze():
