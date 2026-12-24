@@ -9,6 +9,11 @@ uniform sampler2DArray reliefs : filter_linear_mipmap_anisotropic, repeat_disabl
 uniform sampler2D patches : filter_linear_mipmap, repeat_enable;
 uniform int layers = 1; // Bilder im Stapel
 uniform int variants[128]; // Fassungen je Bild, am Platz der ersten Fassung: eine einzige oder gerade viele
+#ifdef MAP // Kartenansicht (BlockLibrary.set_map_view): Wo ein Baum ein Gebäude verdeckt, wird er weggelassen
+uniform int plants[128]; // 1 = Bild von Stamm oder Laub
+uniform sampler2D roofs : filter_nearest, repeat_disable; // je Blocksäule Boden und Dach des Gebäudes dort (rot und grün), siehe BlockLibrary.roof_image
+uniform vec2 roofs_corner; // Blocksäule des ersten Bildpunkts
+#endif
 
 varying flat int first;
 varying flat vec3 side;
@@ -29,6 +34,18 @@ uint scramble(ivec3 p) {
 }
 
 void fragment() {
+#ifdef MAP
+	if (plants[first] == 1 && !IN_SHADOW_PASS) { // der Schatten des Baums bleibt
+		vec3 line = normalize(place - CAMERA_POSITION_WORLD) * 0.8;
+		for (int i = 0; i < 32; i++) { // so weit steht der höchste Baum am oberen Bildrand höchstens vor dem Boden dahinter
+			vec3 behind = place + line * float(i);
+			vec2 roof = textureLod(roofs, (behind.xz - roofs_corner) / vec2(textureSize(roofs, 0)), 0.0).rg;
+			if (behind.y > roof.r && behind.y < roof.g) {
+				discard;
+			}
+		}
+	}
+#endif
 	ivec3 block = ivec3(floor(place - side * 0.5));
 	uint number = scramble(block);
 	uvec3 code = uvec3(block >> ivec3(1)) & uvec3(1023u);

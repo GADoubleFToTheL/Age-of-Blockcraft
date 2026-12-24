@@ -141,6 +141,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Block-Bilder: 256 breit, Fassungen untereinander, dazu `<name>_n.png` als Relief (rot und grün Neigung, blau Rauheit). Jedes Bild hat eine gerade Zahl
   von Fassungen oder genau eine, zusammen höchstens 128 (`variants[128]` in `assets/blocks/blocks.gdshader`), belegt sind 67.
   Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
+- In der Karte sind Bäume vor Gebäuden durchsichtig: `map_view.gd` malt Boden- und Dachhöhe jedes Gebäudes in ein Bild (`roof_image` in
+  `block_library.gd`), und eine zweite Fassung des Block-Shaders (`#ifdef MAP`) lässt Laub und Stämme weg, hinter denen eines steht. Zwei Fassungen,
+  weil Weglassen (`discard`) auch dann bremst, wenn nichts wegfällt. Was ein Baum ist, sagt `"plant"` in `data/blocks.json`; ein Klick geht
+  durch dieselben Blöcke hindurch (`through_trees` bei `raycast`).
 - Bilder der Gegenstände und Fähigkeiten: 256 breit, gezeigt mit 20 bis 80 Punkten. Darum brauchen neue Bilder in ihrer `.import`-Datei
   `mipmaps/generate=true`, sonst flimmern feine Linien (Test `data`).
 - Modelle nur mit `Models.open` laden: Es zeichnet jede Fläche nur von vorn. Die Dateien von Kenney verlangen „von beiden Seiten“, dann flimmern bei

@@ -31,7 +31,7 @@ class CellWorld extends WorldAccess:
 	func remove(pos: Vector3i) -> void:
 		solid.erase(pos)
 
-	func raycast(_from: Vector3, _direction: Vector3, _max_distance: float) -> VoxelRaycastResult:
+	func raycast(_from: Vector3, _direction: Vector3, _max_distance: float, _through_trees: bool = false) -> VoxelRaycastResult:
 		return null
 
 

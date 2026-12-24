@@ -284,7 +284,7 @@ func test_blast_only_takes_what_the_hand_could_get() -> void:
 
 ## Hier trifft das Fadenkreuz immer den Block im Nullpunkt.
 class PointedWorld extends CellWorld:
-	func raycast(_from: Vector3, _direction: Vector3, _max_distance: float) -> VoxelRaycastResult:
+	func raycast(_from: Vector3, _direction: Vector3, _max_distance: float, _through_trees: bool = false) -> VoxelRaycastResult:
 		return VoxelRaycastResult.new()
 
 

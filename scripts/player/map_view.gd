@@ -13,6 +13,8 @@ const TOO_FAR: String = "Zu weit weg – geh mit der Figur näher heran"
 const LOADING: String = "Das Gelände lädt noch …"
 const CLICK_GROW: float = 8.0  ## ein einfacher Klick zählt als kleines Rechteck um den Mauszeiger
 const HAZE_SPEED: float = 60.0  ## Blöcke pro Sekunde, um die der Dunst zurückweicht, sobald neuer Boden da ist
+const CLEAR_SIZE: int = 384  ## Blöcke: so groß ist die Fläche rund um den Drehpunkt, in der Bäume vor Gebäuden durchsichtig werden …
+const CLEAR_STEP: int = 32  ## … und in solchen Schritten rückt sie nach
 const BACKLOG: int = 100  ## Hat die Engine so viele Bodenstücke in Arbeit, wächst das Auge der Karte erst einmal nicht weiter
 
 var active: bool = false
@@ -33,6 +35,7 @@ var _reach: float = 0.0  ## so weit liegt rund um den Drehpunkt sichtbarer Boden
 var _eye_loaded: int = 0  ## so weit hat das Auge seinen Boden beisammen (view_distance: so weit hat es ihn bestellt)
 var _drag_from: Vector2
 var _dragging: bool = false
+var _marked: Array = []  ## für welche Gebäude und welche Stelle die Bäume zuletzt durchsichtig gemacht wurden
 
 @onready var _player: Player = get_parent()
 @onready var _camera: Camera3D = $Camera
@@ -58,11 +61,13 @@ func set_active(on: bool) -> void:
 	if _world == null or on == active:
 		return
 	active = on
+	BlockLibrary.set_map_view(on)
 	if on:
 		global_position = _player.global_position
 		rotation = Vector3(0.0, _player.rotation.y, 0.0)
 		_distance = clampf(_zoom_start, _zoom_min, _zoom_max)
 		_place_camera()
+		_clear_view()
 		_camera.environment = own_haze(_camera.get_world_3d().environment)
 		_reach = _visible_reach()
 		if _reach < WorldAccess.SECTION * 2:  # gleich nach dem Laden eines Spielstands: Statt des Dorfes ist noch fast nur Dunst zu sehen
@@ -194,7 +199,29 @@ func _process(delta: float) -> void:
 	_world.map_eye = _eye.view_distance > 0
 	var y: float = global_position.y if ground < -999 else lerpf(global_position.y, float(ground), minf(1.0, delta * 5.0))
 	global_position = Vector3(flat.x, y, flat.y)
+	_clear_view()
 	_show_ground(delta)
+
+
+## Bäume vor Gebäuden durchsichtig machen: sagt dem Shader der Blöcke, wo Gebäude stehen, sobald sich daran etwas ändert.
+func _clear_view() -> void:
+	var buildings: Array[Node3D] = _buildings_of([_village] + _village.enemies)
+	var middle := Vector2i((Vector2(global_position.x, global_position.z) / CLEAR_STEP).round()) * CLEAR_STEP
+	if _marked == [buildings.size(), middle]:
+		return
+	_marked = [buildings.size(), middle]
+	var boxes: Array[AABB] = []
+	for building: Building in buildings:
+		boxes.append(building.get_aim_aabb())
+	var corner: Vector2i = middle - Vector2i.ONE * (CLEAR_SIZE / 2)
+	BlockLibrary.show_roofs(BlockLibrary.roof_image(boxes, corner, CLEAR_SIZE), corner)
+
+
+static func _buildings_of(villages: Array) -> Array[Node3D]:
+	var buildings: Array[Node3D] = []
+	for village: Village in villages:
+		buildings.append_array(village.buildings)
+	return buildings
 
 
 ## Lädt Boden nach, wo er zu knapp wird, und zieht den Dunst so weit auf, wie er schon zu sehen ist.
@@ -300,12 +327,18 @@ func _command() -> void:
 	var hit: VoxelRaycastResult = pointed_voxel()
 	var mouse: Vector2 = get_viewport().get_mouse_position()
 	var from: Vector3 = _camera.project_ray_origin(mouse)
+	var direction: Vector3 = _camera.project_ray_normal(mouse)
 	var max_distance: float = from.distance_to(Vector3(hit.position)) if hit != null else _camera.environment.fog_depth_end
-	var foe: Node3D = Combat.pick(Combat.targets_of(_village.enemies), from, _camera.project_ray_normal(mouse), max_distance)
+	# Gebäude sieht man hier durch Bäume hindurch (_clear_view), also trifft der Klick sie auch dort.
+	var ground: VoxelRaycastResult = _world.raycast(from, direction, _camera.environment.fog_depth_end, true)
+	var open_distance: float = from.distance_to(Vector3(ground.position)) if ground != null else max_distance
+	var foe: Node3D = Combat.pick(Combat.targets_of(_village.enemies), from, direction, max_distance)
+	if foe == null:
+		foe = Building.pick(_buildings_of(_village.enemies), from, direction, open_distance)
 	if foe != null:
 		hint.emit(order_attack(foe), 2.0)
 		return
-	var site: Building = Building.pick(_village.buildings, from, _camera.project_ray_normal(mouse), max_distance)
+	var site: Building = Building.pick(_village.buildings, from, direction, open_distance)
 	if site != null and not site.is_finished():
 		for villager: Villager in selected:
 			villager.order_build(site)

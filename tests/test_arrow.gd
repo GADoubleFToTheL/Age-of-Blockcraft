@@ -24,7 +24,7 @@ class WallWorld extends WorldAccess:
 	func is_solid(_pos: Vector3i) -> bool:
 		return false
 
-	func raycast(_from: Vector3, _direction: Vector3, _max_distance: float) -> VoxelRaycastResult:
+	func raycast(_from: Vector3, _direction: Vector3, _max_distance: float, _through_trees: bool = false) -> VoxelRaycastResult:
 		return VoxelRaycastResult.new() if wall else null
 
 
