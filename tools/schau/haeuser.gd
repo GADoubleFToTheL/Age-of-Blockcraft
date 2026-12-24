@@ -1,8 +1,11 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Die Häuser im echten Spiel. BLICKE (sonst alle): einzeln = jedes von vorn, schräg, hinten und aus der Karte, dorf = ein Dorf je Volksfarbe
-	## aus der Figur und aus der Karte, bau = jedes als Baustelle zu 5, 40 und 80 % und fertig, loch = sucht Rückseiten, die man von außen sieht (acht Richtungen, mehr als Schindelfugen darf nicht übrig bleiben).
+	## aus der Figur und aus der Karte, reihe = alle nebeneinander, bau = jedes als Baustelle zu 5, 40 und 80 % und fertig, loch = sucht Rückseiten, die man von außen sieht (acht Richtungen, mehr als Schindelfugen darf nicht übrig bleiben).
 	## HAEUSER="hut smithy" BLICKE="einzeln" tools/schauen.sh <name> tools/schau/haeuser.gd 300
-	const VILLAGE: Array = [["storehouse", -2, -7], ["hut", -8, -5], ["smithy", 4, -5], ["hut", -7, -11], ["hut", 3, -11]]  # Haus, Ecke x, z
+	const VILLAGE: Array = [["barracks", -10, -12], ["powder_mill", -3, -13], ["bloomery", 2, -12], ["hut", 6, -12], ["study", -9, -6], ["storehouse", -3, -7],  # Haus, Ecke x, z
+		["smithy", 4, -6], ["hut", -10, -1], ["smelter", 8, -2], ["rune_table", -5, -1], ["crystal_shrine", 3, -1], ["workbench", 1, 1]]
+	const ROWS: Array = [["barracks", -10, -6], ["powder_mill", -5, -6], ["bloomery", -1, -5], ["study", 2, -6], ["smithy", 6, -6], ["hut", -10, 0], ["storehouse", -6, 0],
+		["smelter", -1, 1], ["crystal_shrine", 2, 1], ["rune_table", 5, 1], ["workbench", 8, 2]]
 	var _w: Node
 	var _cam: Camera3D
 	var _tool: VoxelTool
@@ -56,16 +59,23 @@ class Driver extends "res://_schau/helfer.gd":
 		if _wants("dorf"):
 			for side: int in 2:
 				var village: Village = own if side == 0 else own.enemies[0]; var middle: Vector3i = at + Vector3i(-11 + side * 22, 0, 4)
-				_fill(middle + Vector3i(-2, 0, -4), middle + Vector3i(0, 0, 6), "dirt"); _fill(middle + Vector3i(-7, 0, -1), middle + Vector3i(6, 0, 0), "dirt")
+				_fill(middle + Vector3i(-2, 0, -8), middle + Vector3i(0, 0, 9), "dirt"); _fill(middle + Vector3i(-9, 0, -3), middle + Vector3i(7, 0, -3), "dirt")
+				for item: String in ["copper_ore", "tin_ore", "iron_ore", "wood", "sulfur"]: village.add_stock(item, 500)  # Öfen und Mühle arbeiten
 				for entry: Array in VILLAGE: _house(entry[0], middle + Vector3i(entry[1], 1, entry[2]), village)
-				for i: int in 4: _put(_w, village, ["gatherer", "gatherer", "spearman", "gatherer"][i], Vector3(middle) + [Vector3(-5.7, 1, 0.5), Vector3(1.9, 1, -3.0), Vector3(9.0, 1, 0.0), Vector3(-4.0, 1, -7.0)][i]).process_mode = Node.PROCESS_MODE_DISABLED
-			await _ready_ground()
+				for i: int in 4: _put(_w, village, ["gatherer", "gatherer", "spearman", "gatherer"][i], Vector3(middle) + [Vector3(-5.7, 1, 1.6), Vector3(1.9, 1, -3.0), Vector3(-6.0, 1, -8.6), Vector3(6.4, 1, 1.5)][i]).process_mode = Node.PROCESS_MODE_DISABLED
+			await _ready_ground(); await _sec(6.0)  # bis der Rauch steht
 			for side: int in 2:
-				var middle: Vector3 = ground + Vector3(-11 + side * 22, 0, 4); await _view("dorf_%s_figur" % ["eigen", "rot"][side], middle + Vector3(0.4, 1.7, 6.4), middle + Vector3(0.0, 1.55, -4.0), 80.0)
+				var middle: Vector3 = ground + Vector3(-11 + side * 22, 0, 4); await _view("dorf_%s_figur" % ["eigen", "rot"][side], middle + Vector3(-0.6, 1.7, 9.0), middle + Vector3(-0.4, 1.6, -4.0), 80.0)
 			await _map("dorf_karte", ground + Vector3(0, 0, -2))
 			print("* Dorf aus der Karte: ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " Zeichenaufrufe, ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " Dreiecke")
 			for village: Village in [own, own.enemies[0]]:
 				for house: Building in village.buildings.duplicate(): village.remove_building(house); house.queue_free()
+		if _wants("reihe"):
+			for item: String in ["copper_ore", "tin_ore", "iron_ore", "wood", "sulfur"]: own.add_stock(item, 500)
+			for entry: Array in ROWS: _house(entry[0], at + Vector3i(entry[1], 1, entry[2]), own)
+			for spot: Vector3 in [Vector3(-2.2, 0, 2.6), Vector3(8.0, 0, 3.6)]: _put(_w, own, "gatherer", ground + spot).process_mode = Node.PROCESS_MODE_DISABLED
+			await _ready_ground(); await _sec(6.0); await _view("reihe", ground + Vector3(-1.5, 9.5, 17.0), ground + Vector3(-0.4, 1.1, -1.6), 40.0)
+			for house: Building in own.buildings.duplicate(): own.remove_building(house); house.queue_free()
 		if _wants("bau"):
 			for i: int in ids.size():
 				for k: int in 4: _house(ids[i], at + Vector3i(-12 + 7 * k, 1, 6 - 7 * i), own if i % 2 == 0 else own.enemies[0], [0.05, 0.4, 0.8, 1.0][k])

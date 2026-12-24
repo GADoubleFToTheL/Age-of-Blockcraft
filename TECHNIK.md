@@ -72,6 +72,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Modelle nur mit `Models.open` laden: Es zeichnet jede Fläche nur von vorn. Die Dateien von Kenney verlangen „von beiden Seiten“, dann flimmern bei
   dünnen Teilen Außen- und Innenfarbe durcheinander. Meldet `tests/test_models.gd` zwei Farben genau aufeinander (zwei Teile eines Gebäudes oder
   ein Teil auf dem Boden), ein Teil in `data/buildings.json` mit `"at"` um 0.02 verschieben.
+- Häuser: alle teilen ein Bild (`haeuser.png` mit Relief) und höchstens drei Materialien. `cloth` färbt `Models.dye` in der Volksfarbe, ein Stoff je Volk für alle Häuser.
+  In der Eckenfarbe steckt der gemalte Schatten, im Alphawert die Höhe für die Baustelle (`site.gdshader`). `Models.show_site` tauscht dafür die Materialien aus, ein fertiges Haus kostet nichts extra.
+- `"smoke"` in `data/buildings.json` setzt `scenes/buildings/smoke.tscn` an diese Stelle: sechs Ballen, ab 60 Blöcken Abstand aus. Ein Teil namens `wheel` dreht `tick_recipe`, also nur bei der Arbeit.
 - Kanten glättet SMAA (`"smaa"` bei `"effects"` in `data/settings.json`): ein Filter über das fertige Bild der Welt, Schrift und Fenster bleiben
   unberührt. Kein MSAA in der Welt, es zeichnet helle Linien an Blockkanten (gemessen: rund 200 zu helle Bildpunkte je Bild, bei SMAA keiner).
 - `PATCH=<ordner>` bei `schauen.sh` probiert andere Bilder oder Daten aus, ohne das Projekt zu ändern.

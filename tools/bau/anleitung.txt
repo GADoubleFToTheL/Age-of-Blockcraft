@@ -10,8 +10,22 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
-DAS DORF WÄCHST (neu)
----------------------
+JEDES HAUS ZEIGT, WAS ES IST (neu)
+----------------------------------
+Alle elf Gebäude haben ein eigenes Modell. Man erkennt sie am Umriss, auch
+aus der Kartenansicht:
+- Hütte mit Strohhaube, Lager mit Waren und Banner, Schmiede mit Kamin und
+  Hammer auf dem First, Kaserne mit Schilden auf dem Dach, Schmelze als runder
+  Lehmofen, Rennofen als hoher Schacht, Pulvermühle mit großem Rad ...
+- Die Farbe des Volkes tragen nur noch Fahnen, Planen, Vorhänge und Schilde:
+  Blau gehört dir, Rot dem Roten Volk.
+- Eine Baustelle wächst Schicht für Schicht zwischen vier Gerüststangen.
+- Hütte und Schmiede rauchen immer ein wenig. Schmelze und Rennofen rauchen
+  nur, solange sie arbeiten, und bei der Pulvermühle dreht sich dann das Rad.
+  Steht alles still, fehlt Material.
+
+DAS DORF WÄCHST
+---------------
 Bisher gingen Leute verloren: Wer das dritte Lager vor der ersten Hütte baute,
 bekam die zwei Sammler dieses Lagers nie. Jetzt warten sie.
 - Jedes fertige Lager bringt zwei Sammler mit. Ist kein Platz für sie, steht
@@ -691,17 +705,14 @@ Am Spielablauf hat sich nichts geändert, nur am Aussehen:
 - Blöcke haben Texturen (Gras, Erde, Stein, Stamm, Laub, Lehm, Erze).
 - Dorfbewohner, Soldaten und deine Figur sind kleine Figuren, die laufen,
   arbeiten und zuschlagen. Das Rote Volk ist rötlich eingefärbt.
-- Gebäude sind Modelle (Zelt, Unterstand, Ofen, Werkstatt, Haus mit Fahne ...).
-  Eine Baustelle ist durchsichtig und wächst mit dem Baufortschritt.
 - Alle Fenster, Knöpfe und die Leiste unten haben einen gemeinsamen braunen
   Stil. Jeder Gegenstand hat ein eigenes Bild.
 - Weicheres Licht und Dunst in der Ferne (in der Kartenansicht ohne Dunst).
-- Schräge Kanten sind glatt, vorher waren sie kleine Treppen. Das Blechdach der
-  Schmiede flimmert nicht mehr rot und grau.
+- Schräge Kanten sind glatt, vorher waren sie kleine Treppen.
 - Die Gebäude-Leiste der Kartenansicht bricht in eine zweite Zeile um,
   wenn nicht alle Knöpfe nebeneinander passen.
-Die Grafiken stammen von Kenney (www.kenney.nl), Lizenz CC0. Selbst gezeichnet
-sind die Bilder für Stock, Lederbeutel, Rucksack, Rüstungen und Mana.
+Figuren, Waffen, Fenster und das Mündungsfeuer stammen von Kenney
+(www.kenney.nl), Lizenz CC0. Alle übrigen Grafiken sind selbst gemacht.
 
 NEU: MEHR WALD, UND BÄUME WACHSEN NACH
 -------------------------------------

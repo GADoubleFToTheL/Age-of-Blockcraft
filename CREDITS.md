@@ -29,6 +29,7 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
 - `assets/blocks/` und daraus die Würfel `dirt`, `stone`, `wood` und `clay` in `assets/items/`: `bloecke.py` mit `malkasten.py` und `wuerfel.py`.
 - Alle übrigen Bilder in `assets/items/`, alle in `assets/abilities/` und `assets/effects/flame.png`: als Körper gerechnet und beleuchtet
   mit `formen.py` und `werkstoffe.py`, die Motive stehen in `rohstoffe.py`, `werkzeug.py`, `ausruestung.py` und `faehigkeiten.py`.
+- `assets/buildings/`: alle Gebäude, Modelle aus `haeuser.py` mit `zimmerei.py`, ihr gemeinsames Bild aus `hausblatt.py`. `assets/effects/smoke.png` aus `rauch.py`.
 
 ## Grafiken von Kenney (CC0)
 
@@ -47,10 +48,6 @@ Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
   `bow` und `arrow` sind ebenfalls aus „Mini Characters“: gedreht, vergrößert, mit zwei festen Farben für Holz und Metall.
   `spear` ist eigene Arbeit.
 - `assets/effects/flash_*.png` – Mündungsfeuer aus dem „Particle Pack“ (https://opengameart.org/content/particle-pack-80-sprites), verkleinert.
-- `assets/buildings/survival/` – aus „Survival Kit“ (https://opengameart.org/content/survival-kit), unverändert.
-- `assets/buildings/castle/` – aus „Castle Kit“ (https://opengameart.org/content/castle-kit), unverändert.
-- `assets/buildings/town/` – aus „Fantasy Town Kit“ 2.0 (https://opengameart.org/content/fantasy-town-kit), unverändert.
-  Die Gebäude des Spiels sind aus diesen Teilen zusammengesetzt (siehe `"model"` in `data/buildings.json`).
 
 ## Töne und Musik (CC0)
 

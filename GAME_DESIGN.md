@@ -426,11 +426,12 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
 - Grafik-Einstellungen bleiben in `data/settings.json`.
 - Bis dahin bleiben neue Fenster (Etappe 7 und 8) bewusst schlicht.
 
-**Stand Etappe 9 (umgesetzt):** Stil „freie Asset-Pakete“ von Kenney (CC0), Quellen in `CREDITS.md`. Die Bilder der Blöcke, Gegenstände und Fähigkeiten sind inzwischen selbst gemalt.
+**Stand Etappe 9 (umgesetzt):** Stil „freie Asset-Pakete“ von Kenney (CC0), Quellen in `CREDITS.md`. Die Bilder der Blöcke, Gegenstände und Fähigkeiten und alle Gebäude sind inzwischen selbst gemacht.
 - Blöcke: eigene Bilder in `assets/blocks/` (Stil in `tools/malen/STIL.md`), Zuordnung als `"texture"` in `data/blocks.json`. Eine Bilddatei kann mehrere Fassungen enthalten, die das Gelände mischt,
   und ein Relief daneben haben (`_n` am Ende). Weiche Farbflecken über viele Blöcke verhindern, dass sich große Flächen sichtbar wiederholen.
 - Einheiten und Spielfigur: Modelle in `assets/units/`, Zuordnung als `"model"` in `data/units.json` / `data/player.json`.
-- Gebäude: aus Einzelteilen in `assets/buildings/` zusammengesetzt, Liste als `"model"` in `data/buildings.json`.
+- Gebäude: je ein eigenes Modell in `assets/buildings/` (Stil in `tools/malen/STIL.md`), Zuordnung als `"model"` in `data/buildings.json`. Jedes hat einen eigenen Umriss und ein Zeichen
+  für seine Aufgabe, nur der Stoff trägt die Volksfarbe. Eine Baustelle wächst Schicht für Schicht, Öfen rauchen und das Mühlrad dreht sich, solange gearbeitet wird.
 - Gegenstände: eigene Bilder in `assets/items/` (Stil in `tools/malen/STIL_BILDER.md`), Zuordnung als `"icon"` in `data/items.json`. Fenster: ein gemeinsames Aussehen in `assets/ui/theme.tres`.
 - Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"`, glatte Kanten über `"smaa"` in `data/settings.json`.
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).

@@ -63,15 +63,39 @@ Ansehen im Spiel: `tools/schauen.sh <name> tools/schau/haeuser.gd` (einzeln, als
 **Erkennen in dieser Reihenfolge:** schwarzer Umriss (jedes Haus hat eine eigene Dachform und etwas, das über den First ragt), ein Zeichen für die Aufgabe,
 Volksfarbe. Alle drei müssen aus der Karte lesbar sein, dort ist ein Haus nur 80 Bildpunkte breit und man sieht vor allem das Dach.
 
+| Haus | Umriss | Zeichen |
+|---|---|---|
+| Hütte | rund, Strohhaube mit Tuchkranz | Vorhang mit Sonne |
+| Lager | Walmdach, Banner auf dem First | Säcke, Fässer, Kisten vor der offenen Seite |
+| Werkbank | halber Stamm auf Böcken | steckendes Beil |
+| Schmiede | Giebel, eckiger Kamin | Hammer auf dem First, Amboss auf dem Vordach |
+| Denkerhütte | spitzer Kegel aus Häuten, Hörner | Stern aus Tuch, Spiralstein |
+| Kaserne | steiles Bretterdach, gekreuzte Giebel, Mast | Schilde auf dem Dach, drei Krallenhiebe, Pfahlreihe |
+| Schmelze | runder Lehmofen mit Schlot | glühendes Maul, gestreiftes Sonnendach |
+| Rennofen | hoher Schacht mit Leiter und Kran | Banner mit Flamme |
+| Kristallschrein | vier gebogene Pfeiler | großer Kristall |
+| Runentisch | runde Platte, vier Ecksteine | leuchtender Zeichenring, Buch |
+| Pulvermühle | schmaler Giebel, großes Rad | Fass mit Funke auf dem Vordach |
+
 **Volksfarbe** tragen nur Stoffe (Material `cloth`, hell und neutral gemalt): Banner, Planen, Vorhänge, Kragen. Sie liegt oben, 10 bis 20 % der Fläche in der Karte.
 Das Zeichen darauf ist cremeweiß und besteht aus höchstens neun großen Vielecken, von weitem bleibt sonst nur ein zerknitterter Fleck.
-Holz, Stein und Stroh haben in jedem Volk dieselbe Farbe.
+Es gehört auf ein Tuch, das sich steil nach vorn neigt oder senkrecht hängt. Auf den Seiten des Dachs steht es in der Karte schräg und wird unleserlich.
+Holz, Stein und Stroh haben in jedem Volk dieselbe Farbe. Eisenbänder bekommen einen warmen Ton, blaugrau hält man sie für Volksfarbe.
+
+**Zeichen erfinden, nicht abschreiben:** keine echten Runen (viele sind politisch besetzt), kein Stern mit Halbmond, kein Sechseckstern, keine geteilte Raute, nichts aus Wappen
+oder von Marken. Auf Stein stehen leuchtende Kerben aus geraden Strichen, darunter ein dunkler Rand.
 
 **Gebaut wie von Hand:** Balken leicht krumm und verschieden dick, Bretter und Schindeln ungleich breit, nichts gespiegelt. Zuerst drei bis fünf große Formen,
 dann Dachlagen und Balken, Kleinkram nur an zwei, drei Stellen in Augenhöhe. Jede Seite hat etwas zu zeigen, auch die Rückwand.
 
 **Licht im Modell:** Die Farben der Ecken tragen den Schatten (unter dem Dach, in den Winkeln und am Boden dunkler und kühler) und warmen Schein vor Feuer.
-Leuchtendes (`glow`) bleibt klein: ein Feuer, eine Klinge.
+Leuchtendes (`glow`) bleibt klein: ein Feuer, ein Kristall. Es zeigt sein Bild doppelt so hell wie der Rest, deshalb ist es im Blatt dunkel gemalt.
+Waren in dunklen Ecken bekommen weniger Schatten (`licht`), sonst erkennt man sie aus Augenhöhe nicht.
+
+**Baustelle:** Das Haus wächst von unten, die Schnittkante ist rau und innen aus rohem Holz, vier Stangen mit Laufbrett zeigen, dass noch gebaut wird (`geruest`, eigener Knoten `site`).
+Kleine Dinge erscheinen im Ganzen: Ihre Höhe steht im Alphawert der Eckenfarbe, alles, was `stellen()` zusammen bewegt, gilt als ein Ding.
+
+**Rauch** (`rauch.py`, `"smoke"` in `data/buildings.json`): wenige gemalte Ballen mit heller und dunkler Seite. Hütte und Schmiede rauchen immer, Öfen nur bei der Arbeit.
 
 **Maße:** vorn ist +z. Unter 1,9 Blöcken ragt nichts über die Grundfläche, darüber höchstens 0,35. Höchstens etwa 3500 Dreiecke und drei Materialien (`haus`, `cloth`, `glow`).
 
@@ -82,6 +106,11 @@ Leuchtendes (`glow`) bleibt klein: ein Feuer, eine Klinge.
 | Balken, Bretter, Stangen | `#966d4a`, `#b0865e`, `#ba9164` | lange Risse und Äste, nur wenige Beilspuren |
 | Bruchstein | `#87817e` | wie der Stein-Block, an den Ecken große Quader |
 | Lehm, Putz | `#bc8c67`, `#d7bd94` | Putz nur in Feldern zwischen Balken, sonst überstrahlt er alles |
+| Häute, Fell, Leder | `#4a4667`, `#9e866b`, `#8a5a3d` | Häute nachtblau gefärbt, mit gemalten Sternbildern, dicke Nähte, am Saum Fell |
+| Ziegel | `#a86141` | eine Lage je Feld, jede Lage sitzt ein wenig anders |
+| Kristall | `#156498` | sechs Streifen, jede Fläche des Kristalls nimmt einen eigenen |
+
+Stein-, Bronze- und Pulverzeit erkennt man am Material: erst Stroh, Häute, Lehm und Rundholz, dann Fachwerk, Ziegel und Schiefer, zuletzt dunkles Holz mit Eisenbändern.
 
 **Häufige Fehler**
 - Querrillen in gleichem Abstand über den ganzen Balken: Das Auge liest Bambus. Maserung und Risse laufen längs, auch auf schräg gestellten Hölzern.
