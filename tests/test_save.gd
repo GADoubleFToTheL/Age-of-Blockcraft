@@ -249,8 +249,12 @@ func test_two_quick_saves_keep_the_older_previous_save() -> void:
 	SaveGame.write(2, {"mode": "normal"}, {"wood": 5})
 	DirAccess.copy_absolute(SaveGame.path(2), SaveGame.path(1))  # ein fremder Stand bleibt immer liegen, auch ein ganz junger
 	SaveGame.write(1, {"mode": "normal"}, {"wood": 6})
-	SaveGame.settle_seconds = 0.0
 	assert_array([SaveGame.read(1)["wood"], SaveGame.read(1, true)["wood"]]).is_equal([6, 5])
+	SaveGame.remember(1)  # „Neues Spiel“ gleich nach dem Speichern: der letzte Stand des alten Spiels muss bleiben, nicht der davor
+	SaveGame.write(1, {"mode": "normal"}, {"wood": 0})
+	SaveGame.write(1, {"mode": "normal"}, {"wood": 1})
+	SaveGame.settle_seconds = 0.0
+	assert_array([SaveGame.read(1)["wood"], SaveGame.read(1, true)["wood"]]).is_equal([1, 6])
 
 
 ## Lässt sich der bisherige Stand nicht beiseitelegen (unter Windows hält ihn vielleicht ein anderes Programm fest), ist nicht

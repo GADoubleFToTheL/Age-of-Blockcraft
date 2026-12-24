@@ -213,8 +213,8 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - **Kein Stand geht verloren:** Je Platz liegen der letzte und der vorige Stand auf der Platte. Eine Prüfzahl verrät jeden Schaden an der Datei,
   etwa nach einem Stromausfall. Dann steht am Platz „Der letzte Spielstand ist beschädigt oder fehlt“ mit den Daten des vorigen Stands und dem
   Knopf „Vorigen Stand laden“. Ein beschädigter Stand (der letzte wie der vorige) wird nie gelöscht, nur beiseitegelegt.
-- **Eine Minute Abstand:** Wer zweimal kurz nacheinander speichert, behält als vorigen den älteren Stand; der Zwischenschritt entfällt. Frisch
-  Gespeichertes liegt erst nach einigen Sekunden wirklich auf der Platte, und so trifft ein Stromausfall nie beide Stände.
+- **Eine Minute Abstand:** Wer im selben Spiel zweimal innerhalb einer Minute speichert, behält als vorigen den älteren Stand, der dazwischen entfällt.
+  Frisch Gespeichertes liegt erst nach einigen Sekunden wirklich auf der Platte: So trifft ein Stromausfall nicht beide Stände.
 - **Altes Spiel zurückholen:** Wer auf einem belegten Platz „Neues Spiel“ wählt und bald wieder geht, sieht auf dem Startbildschirm beide: das neue und
   darunter „voriger Stand“ mit dem Knopf „Vorigen Stand laden“. Die beiden tauschen dann nur, gelöscht wird dabei nichts. Angeboten wird der vorige,
   solange er mehr Spielzeit hat als der letzte. Ersetzt wird er erst vom zweiten Speichern im neuen Spiel, frühestens nach einer Minute.

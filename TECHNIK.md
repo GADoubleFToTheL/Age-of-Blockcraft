@@ -58,7 +58,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Bytes ergeben; ein geänderter Wert fällt dort nicht immer auf.
 - Godot kann nicht erzwingen, dass etwas wirklich auf der Platte ist, und Windows löscht beim Umbenennen erst das Ziel. Deshalb die Reihenfolge in
   `SaveGame.store`: neuen schreiben und zurücklesen, bisherigen beiseite, neuer bekommt seinen Namen, erst dann wird der bisherige zum vorigen. Scheitert
-  ein Umbenennen, kommt er zurück. Ein eigener Stand wird erst nach einer Minute zum vorigen (`settle_seconds`), ein fremder sofort.
+  ein Umbenennen, kommt er zurück. Ein eigener Stand wird erst nach einer Minute zum vorigen (`settle_seconds`), einer aus einem anderen Spiel sofort
+  (zweites Fenster, oder das alte Spiel nach „Neues Spiel“).
   `test_power_failure_at_every_step_of_saving` geht jeden Zwischenstand durch, `_recover` räumt danach auf.
 - `World.save_game` sammelt in einem Bild ein (`SaveGame.pack`) und schreibt im nächsten (`store`), sonst ruckelt es bei großen Ständen. Was eine Sitzung schon
   als heil geprüft hat, packt sie nicht noch einmal aus (`_sound`: Größe und Uhrzeit der Datei). Tests, die eine Datei beschädigen, müssen `_sound` leeren.

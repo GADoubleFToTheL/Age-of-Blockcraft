@@ -17,6 +17,7 @@ const TYPES: Dictionary = {"mode": TYPE_STRING, "difficulty": TYPE_STRING, "clas
 static var dir: String = "user://saves"  ## Tests schreiben woanders hin
 static var settle_seconds: float = 60.0  ## so lange gilt ein Stand als vielleicht noch nicht auf der Platte (_too_soon)
 static var _known: Dictionary = {}  ## Platz -> Kennung des Stands, den dieses Spiel geladen, geschrieben oder angekündigt hat (remember)
+static var _own: Dictionary = {}  ## dasselbe ohne den angekündigten: „Neues Spiel“ kündigt nur an, der Stand dort ist aus einem anderen Spiel
 static var _sound: Dictionary = {}  ## [Größe, Zeit] der Dateien, die dieses Spiel schon geprüft hat (_is_sound)
 
 
@@ -75,12 +76,13 @@ static func store(slot: int, content: PackedByteArray) -> bool:
 		if FileAccess.file_exists(last):  # sonst ist die Zwischendatei der letzte Stand und bleibt liegen
 			DirAccess.remove_absolute(tmp)
 		return false
-	if _too_soon(slot) and FileAccess.get_md5(replaced_path(slot)) == _known.get(slot, ""):
+	if _too_soon(slot) and FileAccess.get_md5(replaced_path(slot)) == _own.get(slot, ""):
 		DirAccess.remove_absolute(replaced_path(slot))
 	else:
-		_make_previous(slot)  # auch einen ganz jungen, wenn er fremd ist (other_save)
+		_make_previous(slot)  # auch einen ganz jungen, wenn er aus einem anderen Spiel ist
 	_sound[_stamp(last)] = true
 	_known[slot] = FileAccess.get_md5(last)
+	_own[slot] = _known[slot]
 	return true
 
 
@@ -170,6 +172,7 @@ static func read_header(slot: int, previous: bool = false) -> Dictionary:
 static func read(slot: int, previous: bool = false) -> Dictionary:
 	if not previous:
 		remember(slot)
+		_own[slot] = _known[slot]
 	return _read(slot, 1, previous)
 
 
@@ -183,6 +186,7 @@ static func _read(slot: int, index: int, previous: bool) -> Dictionary:
 static func remember(slot: int) -> void:
 	_recover(slot)
 	_known[slot] = FileAccess.get_md5(path(slot))
+	_own.erase(slot)
 
 
 ## Liegt auf dem Platz ein heiler Stand, der erst nach dem Laden oder letzten Speichern dieses Spiels dorthin kam (zweites
