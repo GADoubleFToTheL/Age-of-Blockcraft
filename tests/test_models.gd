@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## Grafikkarte mal die eine, mal die andere (so war das Dach der Schmiede). Geprüft wird jedes Modell so, wie das Spiel es zusammensetzt:
 ## Gebäude aus allen Teilen samt Boden darunter, Einheiten mit ihrer Waffe, die Figur mit jedem Gegenstand, Geschosse.
 
-const TOUCH: float = 0.0002  ## näher (in Blöcken) gilt als aufeinander; ab 0,00005 trennt die Grafik noch in 200 Blöcken Entfernung (gemessen)
+const TOUCH: float = 0.0002  ## näher (in Blöcken) gilt als aufeinander; bei 0,00005 flimmern in 190 Blöcken Entfernung noch 12 % der Fläche, hier nichts (gemessen)
 const AREA: float = 0.00001  ## so kleine Überschneidungen sieht niemand (3 x 3 Tausendstel Block)
 
 var _images: Dictionary[Texture2D, Image] = {}
@@ -128,12 +128,16 @@ func test_no_building_flickers() -> void:
 func test_no_unit_or_class_flickers() -> void:
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
 	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]
-	units.merge(classes)
 	for id: String in units:
-		var figure: Figure = Figure.create(String(units[id]["model"]), Player.BODY_HEIGHT, Color.WHITE)
-		var aims: bool = units[id].has("ranged") or classes.has(id)  # im Startbildschirm hält jede Klasse ihre Waffe im Anschlag
-		figure.hold(String(units[id].get("weapon", "")), Color.TRANSPARENT, aims)
-		_check("Gestalt '%s'" % id, figure)
+		_check_figure("Einheit '%s'" % id, units[id], units[id].has("ranged"))
+	for id: String in classes:  # eigene Schleife: den Schützen gibt es als Einheit und als Klasse
+		_check_figure("Klasse '%s'" % id, classes[id], true)  # im Startbildschirm hält jede Klasse ihre Waffe im Anschlag
+
+
+func _check_figure(title: String, data: Dictionary, aims: bool) -> void:
+	var figure: Figure = Figure.create(String(data["model"]), Player.BODY_HEIGHT, Color.WHITE)
+	figure.hold(String(data.get("weapon", "")), Color.TRANSPARENT, aims)
+	_check(title, figure)
 
 
 func test_nothing_in_the_hand_or_in_the_air_flickers() -> void:
@@ -145,8 +149,20 @@ func test_nothing_in_the_hand_or_in_the_air_flickers() -> void:
 			var figure: Figure = Figure.create(hero, Player.BODY_HEIGHT, Color.WHITE)
 			figure.hold(String(equipment["model"]), Color.html(String(items[id]["color"])), equipment.has("ranged"))
 			_check("Figur mit '%s'" % id, figure)
-	for model: String in ["arrow", "rocket", "spear", "smoke"]:
+	var missiles: Array[String] = ["smoke"]  # die Rauchwolke steht nicht in den Daten, sondern in explosion.gd
+	for path: String in [GameData.UNITS_PATH, GameData.ITEMS_PATH, GameData.CLASSES_PATH]:
+		_add_missiles(GameData.load_json(path), missiles)
+	assert_int(missiles.size()).is_greater(1)
+	for model: String in missiles:
 		_check("Geschoss '%s'" % model, Models.weapon(model))
+
+
+## Sammelt die Modelle aller Geschosse, die irgendwo in diesen Daten stehen.
+func _add_missiles(data: Variant, missiles: Array[String]) -> void:
+	if data is Dictionary and data.has("projectile_speed") and data.has("model") and not String(data["model"]) in missiles:
+		missiles.append(String(data["model"]))
+	for part: Variant in (data.values() if data is Dictionary else data if data is Array else []):
+		_add_missiles(part, missiles)
 
 
 ## Findet die Prüfung überhaupt etwas? Von beiden Seiten gezeichnet flimmert das Dach der Schmiede, der Brunnen auf Höhe des Bodens auch.
