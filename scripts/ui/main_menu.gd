@@ -263,7 +263,7 @@ func _add_choice(text: String, description: String, action: Callable) -> void:
 	_mode_box.add_child(row)
 	_add_button(row, text, action).custom_minimum_size.x = 230
 	var label := Label.new()
-	label.text = description
+	label.text = Controls.fill(description)
 	label.custom_minimum_size.x = 520
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(label)
@@ -337,7 +337,7 @@ func _figure_view(entry: Dictionary) -> TextureRect:
 
 func _add_text(card: Control, content: String) -> Label:
 	var text := Label.new()
-	text.text = content
+	text.text = Controls.fill(content)
 	text.custom_minimum_size.x = CARD_SIZE.x
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	card.add_child(text)

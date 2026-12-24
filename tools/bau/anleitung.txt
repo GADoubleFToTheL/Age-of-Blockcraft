@@ -21,6 +21,9 @@ Alles wirkt sofort und ist beim nächsten Start noch da.
 - GRAFIK: Ruckelt das Spiel, nimm "Niedrig". Läuft es flüssig, probier "Hoch".
   Einzeln umstellen kannst du Sichtweite, Schatten, Kantenglättung, Auflösung
   der Welt und Bilder pro Sekunde.
+- STEUERUNG: alle Tasten auf einen Blick. Umlegen: Taste anklicken, neue
+  drücken, fertig. Liegt dort schon etwas, tauschen beide. Alle Hinweise im
+  Spiel nennen danach deine Taste.
 - "Vorgabe wiederherstellen" setzt nur die Seite zurück, die gerade offen ist.
 - Wechselst du zu einem anderen Programm (Alt+Tab), wartet das Spiel im Menü.
 
@@ -466,6 +469,8 @@ TÖNE UND MUSIK
 
 STEUERUNG
 ---------
+So liegen die Tasten am Anfang. Ändern: Einstellungen, Seite "Steuerung".
+
 W A S D          laufen
 Maus             umschauen
 Leertaste        springen

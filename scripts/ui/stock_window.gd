@@ -11,6 +11,7 @@ var _shown: Array = []  ## Gegenstand-ids, für die gerade Zeilen stehen
 var _labels: Dictionary = {}  ## Gegenstand-id -> Label mit Name und Menge
 var _buttons: Dictionary = {}  ## Gegenstand-id -> [Knopf „1 nehmen“, Knopf „Stapel nehmen“ (nur bei Dingen, die sich stapeln)]
 var _refresh_queued: bool = false
+var _help: Label
 
 
 func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
@@ -42,15 +43,15 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	_rows.custom_minimum_size.x = 420.0
 	box.add_child(FittedScroll.new(_rows))
 	box.add_child(HSeparator.new())
-	var help := Label.new()
-	help.text = "Nehmen legt die Rohstoffe ins Inventar · E oder Esc: schließen"
-	box.add_child(help)
+	_help = Label.new()
+	box.add_child(_help)
 	village.changed.connect(_queue_refresh)
 	inventory.changed.connect(_queue_refresh)
 
 
 func open() -> void:
 	visible = true
+	_help.text = Controls.fill("Nehmen legt die Rohstoffe ins Inventar · {interact} oder Esc: schließen")
 	_refresh()
 
 

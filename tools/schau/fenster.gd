@@ -14,7 +14,7 @@ class Driver extends "res://_schau/helfer.gd":
 
 	func _settings(name: String) -> void:
 		_click("Einstellungen")
-		for page: String in ["Allgemein", "Grafik"]:
+		for page: String in ["Allgemein", "Grafik", "Steuerung"]:
 			_click(page); await _page("%s_%s" % [name, page.to_lower()])
 		_click("Zurück"); await _f(2)
 

@@ -13,7 +13,7 @@ const COLOR_DONE := Color(0.45, 0.85, 0.45)
 const COLOR_LOCKED := Color(1, 1, 1, 0.45)
 const LINE_COLOR := Color(1, 1, 1, 0.35)
 const LINE_DONE := Color(0.45, 0.85, 0.45, 0.9)
-const HELP: String = "Kästchen anklicken = %s · %s oder Esc: schließen"
+const HELP: String = "Kästchen anklicken = %s · {%s} oder Esc: schließen"
 
 @export var magic: bool = false
 
@@ -41,7 +41,6 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 	_research = village.research if hero == null else hero
 	_inventory = inventory
 	_items = items
-	_help = HELP % (["lernen", "K"] if hero != null else ["erforschen", "M" if magic else "R"])
 	var background := ColorRect.new()
 	background.color = Color(0, 0, 0, 0.6)
 	background.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -89,7 +88,6 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 	box.add_child(FittedScroll.new(_canvas))
 	box.add_child(HSeparator.new())
 	_info = Label.new()
-	_info.text = _help
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_info.custom_minimum_size.y = 52.0  # immer zwei Zeilen: sonst springt der Baum beim Zeigen unter der Maus weg
 	box.add_child(_info)
@@ -100,6 +98,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 
 func open() -> void:
 	visible = true
+	_help = Controls.fill(HELP % (["lernen", "class_tree"] if _hero != null else ["erforschen", "magic" if magic else "research"]))
 	_info.text = _help
 	_refresh()
 
@@ -174,7 +173,7 @@ static func node_text(tech: Dictionary, items: Dictionary) -> String:
 static func hero_text(hero: Hero, id: String) -> String:
 	var ability: Dictionary = hero.ability(id)
 	return "%s\n%s" % [String(hero.get_techs()[id].get("name", "?")), "Verbesserung" if ability.is_empty() \
-		else "Fähigkeit %s · %d Energie" % [Hero.KEYS[int(ability["slot"]) - 1], roundi(ability["energy"])]]
+		else "Fähigkeit [%s] · %d Energie" % [Controls.text_of("ability_%d" % int(ability["slot"]), "short"), roundi(ability["energy"])]]
 
 
 ## Wie viel davon im Dorf-Vorrat und im Inventar ist (so wird auch bezahlt).
@@ -272,6 +271,7 @@ func _update_node(id: String) -> void:
 	var info: String = "%s: %s" % [String(tech.get("name", id)), String(tech.get("description", "")) if _hero == null else _hero.description(id)]
 	if not problem.is_empty():
 		info += " (" + problem + ")"
+	info = Controls.fill(info)
 	_infos[id] = info
 	if button.is_hovered():
 		_info.text = info

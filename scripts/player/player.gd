@@ -129,7 +129,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_map_view.setup(world, village, map_camera)
 	_map_view.hint.connect(_hud.show_hint)
 	_interaction.usable_building_changed.connect(func(building: Building) -> void:
-		_hud.show_interact_hint("" if building == null else "E: %s benutzen" % String(building.data.get("name", "?"))))
+		_hud.show_interact_hint("" if building == null else "{interact}: %s benutzen" % String(building.data.get("name", "?"))))
 	inventory.changed.connect(_update_held)
 	_update_held()
 	hero.changed.connect(_update_max_health)
@@ -439,9 +439,9 @@ func _handle_hotbar_input(event: InputEvent) -> bool:
 	return false
 
 
-## Fähigkeiten: Tasten Q, C und T. Gibt true zurück, wenn die Eingabe dazu gehörte.
+## Fähigkeiten (Tasten Q, C und T). Gibt true zurück, wenn die Eingabe dazu gehörte.
 func _handle_ability_input(event: InputEvent) -> bool:
-	for i: int in Hero.KEYS.size():
+	for i: int in Hero.ABILITY_SLOTS:
 		if event.is_action_pressed("ability_%d" % (i + 1)):
 			var problem: String = abilities.use(i + 1) if _ground_loaded and not is_building() else ""
 			if not problem.is_empty():

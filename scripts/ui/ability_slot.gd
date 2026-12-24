@@ -14,10 +14,12 @@ var _icon := TextureRect.new()
 var _wait := ProgressBar.new()  ## dunkler Vorhang, der mit der Wartezeit nach oben verschwindet
 var _seconds := Label.new()
 var _key := Label.new()
+var _slot: int
 
 
 func setup(player: Player, slot: int) -> void:
 	_player = player
+	_slot = slot
 	_id = player.hero.ability_on(slot)
 	var ability: Dictionary = player.hero.ability(_id)
 	_color = Color.html(String(ability.get("color", "#ffffff")))
@@ -38,7 +40,6 @@ func setup(player: Player, slot: int) -> void:
 	_wait.add_theme_stylebox_override("fill", curtain)
 	_seconds.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_seconds.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_key.text = Hero.KEYS[slot - 1]
 	_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_key.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_key.size_flags_vertical = Control.SIZE_FILL  # sonst säße der Buchstabe in der Mitte
@@ -51,6 +52,16 @@ func setup(player: Player, slot: int) -> void:
 		label.add_theme_color_override("font_outline_color", Color.BLACK)
 	player.hero.changed.connect(_read_cost)
 	_read_cost()
+
+
+func _ready() -> void:
+	Options.start(get_tree()).changed.connect(_show_key)
+	_show_key()
+
+
+## Auch nach dem Umlegen mitten im Spiel.
+func _show_key(_settings: Dictionary = {}) -> void:
+	_key.text = Controls.text_of("ability_%d" % _slot, "short")
 
 
 ## Nur neu rechnen, wenn sich an der Klasse etwas ändert: Verbesserungen können sie billiger machen.
