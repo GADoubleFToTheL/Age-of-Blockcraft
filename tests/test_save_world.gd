@@ -682,6 +682,42 @@ func test_a_save_from_a_newer_version_says_what_is_missing() -> void:
 	GameSession.class_id = ""
 
 
+## Zweimal aus Versehen die ältere Fassung gestartet, dazwischen in der neuen erst den unvollständigen Stand weitergespielt, dann den
+## vollen: Der unvollständige ist nun weiter, ersetzt den vollen aber nie. Der steht jedes Mal als voriges Spiel da.
+func test_an_incomplete_save_never_replaces_the_whole_one() -> void:
+	for file: String in DirAccess.get_files_at(SaveGame.dir):
+		DirAccess.remove_absolute(SaveGame.dir.path_join(file))
+	SaveGame.settle_seconds = 0.0
+	GameSession.load_save = false
+	GameSession.class_id = "archer"
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	assert_bool(await world.save_game()).is_true()
+	world.free()
+	GameSession.load_save = true
+	var newer: Dictionary = SaveGame.read_header(1).merged({"game_version": "0.9", "play_time": 100.0}, true)
+	var whole: Dictionary = SaveGame.read(1)
+	whole["villages"][0]["buildings"].append({"id": "future_house"})
+	SaveGame.write(1, newer, whole)
+	for start: int in 2:
+		world = WORLD.instantiate()
+		add_child(world)
+		assert_str(world._player._hud._hint.text).contains("lade dort auf Platz 1 das vorige Spiel")
+		assert_bool(await world.save_game("auto")).is_true()
+		world.free()
+		assert_dict(SaveGame.read(1, SaveGame.OTHER_GAME)).is_equal(whole)
+		var rest: Dictionary = SaveGame.read_header(1)
+		assert_array([MainMenu._incomplete(rest, newer), MainMenu._incomplete(newer, rest)]).is_equal([" · unvollständig", ""])
+		SaveGame.write(1, rest.merged({"game_version": "0.9", "play_time": 900.0 + start}, true), SaveGame.read(1))
+		assert_bool(SaveGame.take(1, SaveGame.OTHER_GAME)).is_true()
+		newer["play_time"] += 60.0
+		whole["play_time"] = newer["play_time"]
+		SaveGame.write(1, newer, whole)
+	assert_dict(SaveGame.read(1)).is_equal(whole)
+	SaveGame.settle_seconds = 60.0
+	GameSession.class_id = ""
+
+
 func test_unreadable_save_starts_a_new_game() -> void:
 	DirAccess.remove_absolute(SaveGame.path(1))
 	GameSession.load_save = true

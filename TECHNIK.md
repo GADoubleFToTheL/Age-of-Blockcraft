@@ -70,12 +70,14 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   `slot_1_previous.sav.tmp` (der ersetzte). In der Datei stehen Kopfdaten, Stand und eine Prüfzahl (MD5 über beides). Stände von vor der Prüfzahl
   gelten als heil, wenn sie wieder gepackt genau dieselben Bytes ergeben; ein geänderter Wert fällt dort nicht immer auf.
 - Eine Datei wird nur überschrieben, wenn ein anderer Stand sie überflüssig macht (`supersedes`: dasselbe Spiel, dieselbe `game_version` mit denselben
-  Blöcken, mindestens so weit gespielt) und der schon sicher auf der Platte liegt. Alles andere kommt vorher beiseite, deshalb immer `_move_over` statt
+  Blöcken, derselbe Zweig, mindestens so weit gespielt) und der schon sicher auf der Platte liegt. Alles andere kommt vorher beiseite, deshalb immer `_move_over` statt
   `_move`, wenn am Ziel etwas liegen kann. Je Fassungswechsel und Spiel bleibt so der letzte Stand von davor liegen. Im Editor heißt jede Fassung
   gleich (`0.1 (Entwicklung)`), dort zählen nur die Blöcke.
 - Eine ältere Fassung erkennt einen neueren Stand an den Kopfdaten (`problem`: mehr Blöcke, unbekannte Klasse) oder erst nach dem Laden: `World._missing`
   zählt Gebäude, Leute, Gegenstände und Fähigkeiten im Stand, die `data/` nicht kennt. Fehlt etwas, legt `keep_whole` den vollen Stand als voriges
-  Spiel daneben. Das stimmt nur, solange aus `data/` nichts entfernt wird: `test_old_saves` schlägt dann an. Alles andere Unbekannte (Forschung,
+  Spiel daneben, und die Partie wird ein neuer Zweig (`branch` in den Kopfdaten): Er ersetzt den vollen nie, auch wenn er weiter gespielt ist, und der
+  Startbildschirm nennt ihn „unvollständig“, solange beide dastehen. Das stimmt nur, solange aus `data/` nichts entfernt wird. `test_old_saves`
+  schlägt dann an, aber nur bei dem, was in den alten Ständen vorkommt (5 von 11 Gebäuden, 3 von 9 Einheiten). Alles andere Unbekannte (Forschung,
   Dorf-Vorrat, Verzauberungen) bleibt beim Laden und Speichern unverändert im Stand.
 - Godot kann nicht erzwingen, dass etwas wirklich auf der Platte ist, und Windows löscht beim Umbenennen erst das Ziel. Deshalb die Reihenfolge in
   `SaveGame.store`: neuen schreiben und zurücklesen, bisherigen beiseite, neuer bekommt seinen Namen, erst dann wird der bisherige zum vorigen. Scheitert

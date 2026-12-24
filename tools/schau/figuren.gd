@@ -119,7 +119,7 @@ class Driver extends "res://_schau/helfer.gd":
 				shown.append(_stand(units[i], red, Vector3(_at) + Vector3(-3.0 + (i % 5) * 1.6, 1.0, -3.6 - (i / 5) * 1.6), PI + 0.3, "walk" if i % 3 == 2 else ""))
 			if _wants("6"): await _view("6_spiel", Vector3(_at) + Vector3(0.6, 3.1, 7.6), Vector3(_at) + Vector3(0.3, 1.5, -3.0), 75.0)
 			if _wants("7"):
-				_cam.environment = MapView.clear_view((_w.get_node("WorldEnvironment") as WorldEnvironment).environment)  # die Karte zeigt keinen Dunst
+				_cam.environment = MapView.own_haze((_w.get_node("WorldEnvironment") as WorldEnvironment).environment)  # die Karte zeigt keinen Dunst
 				var map: Dictionary = GameData.load_json(GameData.SETTINGS_PATH)["map_camera"]  # ganz nah, wie beim Öffnen, ganz fern
 				for zoom: float in [map["zoom_min"], map["zoom_start"], map["zoom_max"]]: await _view("7_karte_%d" % int(zoom), Vector3(_at) + Vector3(0.5, 1.0, -1.0) + MapView.camera_offset(55.0, zoom), Vector3(_at) + Vector3(0.5, 1.0, -1.0), 75.0)
 				_cam.environment = null
