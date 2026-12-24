@@ -14,7 +14,8 @@
 		"shadows": true,
 		"ssao": false,
 		"glow": false,
-		"fog": true
+		"fog": true,
+		"smaa": true
 	},
 	"map_camera": {
 		"pitch": 55.0,

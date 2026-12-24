@@ -127,10 +127,12 @@ func test_no_building_flickers() -> void:
 
 func test_no_unit_or_class_flickers() -> void:
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
-	units.merge(GameData.load_json(GameData.CLASSES_PATH)["classes"])
+	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]
+	units.merge(classes)
 	for id: String in units:
 		var figure: Figure = Figure.create(String(units[id]["model"]), Player.BODY_HEIGHT, Color.WHITE)
-		figure.hold(String(units[id].get("weapon", "")), Color.TRANSPARENT, units[id].has("ranged"))
+		var aims: bool = units[id].has("ranged") or classes.has(id)  # im Startbildschirm hält jede Klasse ihre Waffe im Anschlag
+		figure.hold(String(units[id].get("weapon", "")), Color.TRANSPARENT, aims)
 		_check("Gestalt '%s'" % id, figure)
 
 

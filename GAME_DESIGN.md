@@ -432,7 +432,7 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
 - Einheiten und Spielfigur: Modelle in `assets/units/`, Zuordnung als `"model"` in `data/units.json` / `data/player.json`.
 - Gebäude: aus Einzelteilen in `assets/buildings/` zusammengesetzt, Liste als `"model"` in `data/buildings.json`.
 - Gegenstände: Bilder als `"icon"` in `data/items.json`. Fenster: ein gemeinsames Aussehen in `assets/ui/theme.tres`.
-- Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"` in `data/settings.json`.
+- Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"`, glatte Kanten über `"smaa"` in `data/settings.json`.
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).
 - Werkzeug und Waffen in der Hand: Modelle in `assets/weapons/`, Zuordnung als `"model"` bei `"equipment"` in `data/items.json`.
   Ein Modell je Art (Spitzhacke, Axt, Schaufel, Schwert); Klinge oder Kopf bekommt die `"color"` des Gegenstands.

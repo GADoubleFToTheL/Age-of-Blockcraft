@@ -70,6 +70,8 @@ func _ready() -> void:
 	_environment.ssao_enabled = bool(effects.get("ssao", false))
 	_environment.glow_enabled = bool(effects.get("glow", false))
 	_environment.fog_enabled = bool(effects.get("fog", true))
+	# Kanten glätten. Nicht mit MSAA: Das zeichnet helle Linien an jede Blockkante.
+	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if bool(effects.get("smaa", true)) else Viewport.SCREEN_SPACE_AA_DISABLED
 	var fog: Vector2 = fog_range(view_distance)
 	_environment.fog_depth_begin = fog.x
 	_environment.fog_depth_end = fog.y

@@ -696,6 +696,8 @@ Am Spielablauf hat sich nichts geändert, nur am Aussehen:
 - Alle Fenster, Knöpfe und die Leiste unten haben einen gemeinsamen braunen
   Stil. Jeder Gegenstand hat ein eigenes Bild.
 - Weicheres Licht und Dunst in der Ferne (in der Kartenansicht ohne Dunst).
+- Schräge Kanten sind glatt, vorher waren sie kleine Treppen. Das Blechdach der
+  Schmiede flimmert nicht mehr rot und grau.
 - Die Gebäude-Leiste der Kartenansicht bricht in eine zweite Zeile um,
   wenn nicht alle Knöpfe nebeneinander passen.
 Die Grafiken stammen von Kenney (www.kenney.nl), Lizenz CC0. Selbst gezeichnet

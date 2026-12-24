@@ -294,3 +294,13 @@ func test_fog_hides_the_edge_of_the_loaded_world() -> void:
 	assert_float(fog.x).is_less(fog.y)
 	var settings: Dictionary = GameData.load_json(GameData.SETTINGS_PATH)
 	assert_bool(settings["effects"].has("fog")).is_true()
+
+
+func test_edges_are_smoothed_without_bright_lines() -> void:
+	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	var world: Node = (load("res://scenes/world.tscn") as PackedScene).instantiate()
+	add_child(world)
+	world.free()
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	assert_int(get_viewport().screen_space_aa).is_equal(Viewport.SCREEN_SPACE_AA_SMAA)
+	assert_int(get_viewport().msaa_3d).is_equal(Viewport.MSAA_DISABLED)  # zeichnet helle Linien an jede Blockkante
