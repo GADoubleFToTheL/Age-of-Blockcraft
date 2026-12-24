@@ -32,7 +32,7 @@ var _last_save_ok: bool = false
 var _leave_unsaved: bool = false  ## das Speichern beim Verlassen ist schon einmal gescheitert: die nächste Wahl geht ohne
 var _answer: String = "overwrite"  ## letzte Antwort auf die Frage, ob ein anderer Stand überschrieben werden darf (OverwriteWindow)
 var _declined: String = ""  ## Kennung des Stands, der bleiben soll: seinetwegen fragt das automatische Speichern nicht noch einmal
-var _mode: Dictionary  ## gewählter Spielmodus (data/modes.json): Ziel und ob es einen Gegner gibt  ## zuletzt gemeldetes Spielende ("won"/"lost"); jedes wird nur einmal gemeldet
+var _mode: Dictionary  ## gewählter Spielmodus (data/modes.json): Ziel und ob es einen Gegner gibt
 
 
 func _ready() -> void:

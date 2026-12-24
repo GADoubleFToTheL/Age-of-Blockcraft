@@ -33,6 +33,9 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Lautstärken neu abgestimmt** (24.12.2026, zu 1.5): Reihenfolge im Alltag ist Warnung und eigener Schaden, eigene Handlung, Kampf in der Nähe, Dorf, Musik. Zurückdrehen: `"volume"` je Ton in `data/sounds.json`.
 - **Kantenglättung an** (24.12.2026, zu 1.6): SMAA. Auf dem Messrechner ohne Grafikkarte dauert ein Bild damit rund ein Fünftel länger, auf einer echten Grafikkarte ist es ungemessen (kommt mit 1.11). Zurückdrehen: `"smaa": false` in `data/settings.json`, ab 2.4 auch im Spiel.
 - **Leute rücken aus** (24.12.2026, zu 1.7): Nur wenn die Figur stehen bleibt. Eine Wache verlässt ihren Platz also nicht, weil du vorbeiläufst.
+- **Karte mit eigenem Auge** (24.12.2026, zu 1.3): Die Karte lädt Boden selbst nach, so weit wie die Sichtweite plus 80 Blöcke. Mehr Speicher (rund 34 MB), solange sie offen ist. Wer ganz im Dunst steht, lässt sich nicht auswählen. Der Dunst der Karte ist immer an, auch wenn `"fog"` aus ist: Er verdeckt, wo der Boden aufhört. Einstellen: `"view_extra"` bei `"map_camera"` in `data/settings.json`; Dunst abschaltbar machen: `own_haze` in `scripts/player/map_view.gd`.
+- **Testfassung statt Verkaufsfassung** (24.12.2026, zu 1.9): Bis zum Verkauf bekommst du die Fassung mit genauer Fehlersuche. Die ZIP ist dafür 103 statt 46 MB groß. `tools/bauen.sh verkauf` baut die kleine. Vor dem Verkauf muss mit ihr alles neu bedient werden.
+- **Mehr Rechenzeit für schönere Blöcke** (24.12.2026, zu 4.0): Steht man direkt vor dem Boden, dauert ein Bild auf dem Messrechner ohne Grafikkarte bis zu 11 % länger als mit den alten Bildern, sonst nicht messbar. Auf einer echten Grafikkarte misst es Aufgabe H.
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
 
 ## Etappe 1 – Reparieren
@@ -59,15 +62,12 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Ziel: Fehlt Platz, kommen die Leute eines Lagers nach, sobald eine Hütte steht, dazu die Meldung „Kein Platz – bau eine Hütte“. Oben steht „Leute 4/9“. Jedes Gebäude hat einen Satz, was es bringt, sichtbar beim Zeigen auf den Bauknopf.
   Fertig, wenn: Drei Lager, dann Hütte ergibt 6 statt 4 Leute. Speichern und Laden verliert keine ausstehenden Leute. Ein Test schlägt fehl, wenn einem Gebäude die Beschreibung fehlt. Gilt genauso für den Gegner, seine Angriffe sind neu gemessen.
   Hinweis: `_spawn_units` in `scripts/world/world.gd`.
-- [~] **1.3 Kein schwebendes Dorf in der Karte** (klein) – in Arbeit seit 24.12.2026, 02:30
-  Heute: In der Karte hängt das Gegner-Dorf im leeren Himmel: Boden gibt es nur rund um die Figur, Häuser und Leute werden immer gezeichnet. Dahinter endet die Welt an einer scharfen Kante. Man sieht das genau dann, wenn man einen Angriff befehlen will.
-  Fertig, wenn: Kartenbilder beim eigenen Dorf, auf halbem Weg und kurz vor dem Gegner zeigen nie ein Haus ohne Boden und nie eine Kante zum Himmel, bei größtem und kleinstem Zoom. Die Bildrate in der Karte sinkt höchstens um 10 %.
-  Hinweis: `_process` in `scripts/player/map_view.gd` (Kamera nur im geladenen Umkreis), `_add_anchor` in `scripts/world/world.gd` lädt um Dörfer nur Blöcke, keine Bilder.
-- [ ] **1.4 Kein Ruckeln auf schnellen Bildschirmen** (klein)
-  Heute: Auf Bildschirmen mit 120 oder 144 Bildern je Sekunde springt die Kamera beim Gehen (in 168 von 288 Bildern steht sie still). Leute drehen sich manchmal auf einen Schlag um.
-  Ziel: Gleichmäßige Bewegung, weiches Drehen in etwa 0,2 Sekunden.
-  Fertig, wenn: Messung bei 144 Bildern: kein Bild ohne Bewegung beim Gehen, keine Figur dreht sich in einem Bild mehr als 20 Grad, der Blick folgt der Maus im nächsten Bild. Nach Laden, Wiederkehr und Ausweichsprung rutscht niemand quer durchs Bild.
-  Hinweis: `common/physics_interpolation` in `project.godot`, bei jedem Versetzen `reset_physics_interpolation()`. Kamera, Karte, Geschosse und Leute einzeln prüfen.
+- [x] **1.3 Kein schwebendes Dorf in der Karte** (klein) – fertig am 24.12.2026, Dauer rund 3 Std. reine Arbeitszeit
+  Ergebnis: In der Karte stehen Häuser und Leute immer auf Boden, und statt einer scharfen Kante liegt am Rand Dunst. Du kannst die Karte jetzt von zu Hause bis zum Gegner schieben (208 statt 96 Blöcke), auch wenn die Figur daheim steht. Der Boden dort baut sich in wenigen Sekunden auf, von innen nach außen. Ist ein Ziel zu weit weg, sagt das Spiel „Zu weit weg – geh mit der Figur näher heran“. Weit geschoben kostet die Karte rund 11 bis 15 % mehr Rechenzeit, an den drei geprüften Stellen nicht mehr als vorher.
+  Zum Ausprobieren: Mit Tab in die Karte, ganz herauszoomen und bis zum Gegner-Dorf schieben: Es steht auf seiner Insel, nicht im Himmel.
+- [x] **1.4 Kein Ruckeln auf schnellen Bildschirmen** (klein) – fertig am 24.12.2026, Dauer rund 4 Std. mit zwei Prüfungen
+  Ergebnis: Figur, Kamera und Leute gleiten jetzt zwischen den Rechenschritten, auch auf Bildschirmen mit 120 oder 144 Bildern je Sekunde. Gemessen bei 144 Bildern: Beim Gehen stand vorher mehr als jedes zweite Bild still, jetzt keines. Leute drehen sich weich, höchstens 6 Grad je Bild statt auf einen Schlag. Wer einen Gegner im Rücken hat, dreht sich erst um und schießt dann. In der Außensicht zittert nichts, auch wenn eine Wand oder ein Baum hinter dir ist. Nach Laden, Wiederkehr und Versetzen rutscht niemand quer durchs Bild.
+  Zum Ausprobieren: Auf einem schnellen Bildschirm geradeaus an einem Baum vorbeigehen und dabei seitlich schauen, dann einen Ausweichsprung machen (Schütze, Taste Q).
 - [x] **1.5 Töne sind klar und ausgewogen** (klein) – fertig am 24.12.2026, Dauer rund 1 Std. 30 Min. reine Arbeitszeit
   Ergebnis: Alles in der Welt klingt klarer, weil die Engine den Tönen keine Höhen mehr wegnimmt. Steinklopfen ist jetzt deutlich zu hören, auch in der Außensicht (gehört wird am Kopf der Figur, in der Karte an deren Kamera). Einen Block setzen klingt nach Hinstellen statt nach Zerbrechen, mit je drei Fassungen für Stein, Holz und Erde. Eigener Treffer, fertige Forschung, Meilenstein und neues Zeitalter sind lauter, Raketenabschuss, Schmelzofen, Wurf und Bogen leiser. 40 hämmernde Leute übersteuern nicht. Alles gemessen (`tools/messen/ton.gd`), unabhängig nachgemessen, aber noch von niemandem gehört.
   Zum Ausprobieren: Mit Kopfhörern etwas Stein, Holz und Erde abbauen und wieder hinsetzen, dann mit V in die Außensicht und weiterklopfen. Später: eine Rakete auf eine Wand schießen. Ist die Explosion aus der Nähe zu laut, sag es.
@@ -87,12 +87,9 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Heute: Je Platz gibt es nur eine Datei. Ist sie halb zerstört (Stromausfall), lädt das Spiel sie ohne Warnung, das Dorf fehlt, und nach fünf Minuten wird der Schaden darübergespeichert.
   Ziel: Der vorige Stand bleibt immer liegen. Eine Prüfzahl erkennt Schäden, der Startbildschirm bietet dann den vorigen Stand an. Liegt auf dem Platz ein neuerer Stand, fragt das Spiel vor dem Überschreiben.
   Fertig, wenn: 50 zufällig beschädigte Dateien werden alle erkannt, der vorige Stand lädt jedes Mal (Test). Heutige Stände ohne Prüfzahl laden weiter.
-- [~] **1.9 Fehler hinterlassen eine Spur** (klein) – in Arbeit seit 24.12.2026, 02:30
-  Heute: Nach einem Absturz ist das Protokoll leer. Im Spiel steht keine Versionsnummer. Ein Fehler im Skript, der beim Entwickeln nur eine Meldung ausgibt, beendet die gebaute Fassung sofort.
-  Ziel: Versionsnummer auf dem Startbildschirm, im Esc-Menü und im Spielstand. Das Protokoll beginnt mit Version, Windows und Grafikkarte und wird sofort geschrieben. Nach einem Absturz bietet der nächste Start „Bericht-Ordner öffnen“ an.
-  Fertig, wenn: Gebaute Fassung hart abgebrochen und neu gestartet: Hinweis da, Protokoll mit den letzten Meldungen da. Nach normalem Beenden kein Hinweis. Aus der Versionsnummer lässt sich der genaue Stand im Projekt wiederfinden.
-  Hinweis: `application/run/flush_stdout_on_print` in `project.godot`.
-  Fallen: Wer das Spiel wenige Sekunden nach dem Start der Welt schließt, während das Gelände noch aufgebaut wird, bringt die Engine beim Beenden zum Abbruch (Code 134, hier zweimal nachgestellt, auf einem PC nicht geprüft). Vor dem Schließen warten, bis `VoxelEngine.get_stats()["tasks"]` leer ist, sonst meldet der nächste Start einen Absturz, der keiner war.
+- [x] **1.9 Fehler hinterlassen eine Spur** (klein) – fertig am 24.12.2026, Dauer rund 6 Std. mit zwei Prüfungen
+  Ergebnis: Startbildschirm, Esc-Menü und Spielstand nennen die Version mit Datum und Kennung. Zu jedem Start gibt es einen Bericht mit Windows, Grafikkarte und dem, was geschah. Endete das Spiel nicht normal, sagt es der nächste Start und öffnet auf Wunsch den Ordner mit dem Bericht. Die Windows-Version für dich ist eine Testfassung: Fast alle Programmfehler beenden sie nicht mehr, der Bericht nennt Datei und Zeile. Das Spiel verschickt nichts.
+  Zum Ausprobieren: Auf dem Startbildschirm unten rechts und im Esc-Menü ganz unten steht die Version. Das Spiel im Task-Manager beenden und neu starten: Der Hinweis erscheint.
 - [ ] **1.10 Große Dörfer laufen flüssig** (klein)
   Heute: 80 Leute laufen flüssig, bei 200 blieben auf dem Messrechner 11 bis 32 Bilder pro Sekunde. Auch wer nur herumsteht, rechnet in jedem Schritt alles durch. Trifft bisher nur sehr späte Partien.
   Ziel: Wer steht oder abbaut, rechnet nur jeden sechsten Schritt.
@@ -159,10 +156,9 @@ Bauauftrag für 2.7 und 2.8: `tools/bau/entwurf_2_erklaeren.md`. Nach 2.6, erst 
 
 ## Etappe 4 – Aussehen der Welt
 
-- [~] **4.0 Eigene Bilder für Blöcke, Gegenstände und Fähigkeiten** (groß, dein Wunsch vom 24.12.2026) – in Arbeit seit 24.12.2026, 01:00
-  Heute: Blöcke, Rohstoffe und Fähigkeiten zeigen fremde, einfache Bilder. Große Flächen wiederholen sich sichtbar.
-  Ziel: Alle Bilder selbst gemacht, in einem Stil, wie von einem erfahrenen Spielgrafiker: Blöcke mit Tiefe und Abwechslung, Gegenstände wie kleine Modelle beleuchtet.
-  Fertig, wenn: Unabhängige Kritiker geben im Vergleich mit den alten Bildern dem neuen Satz mindestens 8 von 10 und finden kein „muss“. Bilder in allen acht Blicken des Schaukastens ohne Naht und ohne sichtbare Wiederholung. Jedes Bild in `assets/items` hat mindestens 128x128 (Test), alle Erze sind auf einen Blick zu unterscheiden, Eisen ist rostbraun. Die Rechenzeit je Bild steigt um höchstens 10 %.
+- [x] **4.0 Eigene Bilder für Blöcke, Gegenstände und Fähigkeiten** (groß, dein Wunsch vom 24.12.2026) – fertig am 24.12.2026, Dauer rund 13 Std.
+  Ergebnis: Alle 14 Blöcke, 43 Gegenstände und 15 Fähigkeiten sind selbst gemalt, in einem Stil: Licht von oben links, warme Sonnenseiten, kühle Schatten, echte Tiefe im Stein und im Laub. Große Flächen wechseln zwischen mehreren Fassungen. Zwei unabhängige Kritiker, die nicht wussten, welche Bilder neu sind, gaben den Blöcken 8,0 und 8,2 von 10, den Gegenständen und Fähigkeiten 8,0 und 8,3, ohne ein einziges „muss“. Die sechs Erze unterscheiden sich in Farbe und Form, auch im Schatten.
+  Zum Ausprobieren: Neues Spiel, einen Wald ansehen, dann in einen Hang graben, bis Erz kommt. Danach das Inventar öffnen (I).
 
 - [ ] **4.1 Licht, Himmel, Dunkelheit unter Tage** (mittel)
   Heute: Stein leuchtet im Schatten hellblau, ein tiefer Stollen ist so hell wie draußen, der Himmel ist leer.
@@ -198,9 +194,9 @@ Bauauftrag für 2.7 und 2.8: `tools/bau/entwurf_2_erklaeren.md`. Nach 2.6, erst 
   Fertig, wenn: Fünf Bilder (leer, Block, Werkzeug, Schwert, Bogen) zeigen immer eine Hand im Ärmel der Klasse, der Block sieht aus wie in der Welt, Springen und Fallen haben eine eigene Haltung.
   Hinweis: Die Modelle bringen 27 Bewegungen mit, aber keine für den Sprung. Die muss gebaut werden.
   Hinweis: Werkzeug und Waffen in der Hand sind noch glatt und grau. Sie bekommen gemalte Oberflächen, die zu ihren neuen Bildern in der Leiste passen (Wunsch vom 24.12.2026: Bilder selbst machen).
-- [ ] **4.8 Scharfe Bilder, erkennbares Eisenerz** (klein)
-  Heute: Sechs Bilder sind nur 19 bis 52 Bildpunkte groß, Eisenerz leuchtet rot wie Rubin.
-  Fertig, wenn: Jedes Bild in `assets/items` ist mindestens 128x128 (Test), alle Erze sind nebeneinander auf einen Blick zu unterscheiden, Eisen ist rostbraun.
+- [x] **4.8 Scharfe Bilder, erkennbares Eisenerz** (klein) – fertig am 24.12.2026, erledigt mit 4.0
+  Ergebnis: Jedes Bild ist 256 Bildpunkte breit (ein Test wacht darüber), Eisenerz ist rostbraun mit dunklen Stahlflächen.
+  Zum Ausprobieren: Im Inventar (I) die Erze nebeneinander ansehen.
 
 ## Etappe 5 – Oberfläche aus einem Guss
 
@@ -331,6 +327,10 @@ Vorschläge des Agenten, noch nicht freigegeben.
 - **Angreifer wehren sich nicht:** Schlagen die Soldaten des Gegners auf ein Gebäude ein, beachten sie niemanden, der sie dabei angreift. Eigene Soldaten wehren sich seit 1.1b zuerst. Beim Gegner würde das die Angriffe schwerer machen, sie müssten neu abgestimmt werden.
 - **Folgende rücken der Kamera aus dem Bild:** Mit fünf oder mehr Leuten im Gefolge stehen in der Schulter-Sicht oft große Köpfe direkt vor der Kamera (gemessen: 12 % der Zeit). Möglich wäre: Wer der Kamera zu nah kommt, wird durchscheinend.
 - **Karte im Wald:** Ganz nah herangeholt steckt die Kamera manchmal in einer Baumkrone. Sie könnte dann etwas höher bleiben.
+- **Lederbeutel und Rucksack nützen nichts:** Beide Bilder und die Felder dafür (`extra_slots` in `data/items.json`) gibt es, aber kein Rezept, und mehr Platz bringen sie auch nicht. Möglich wäre: in der Werkbank aus Leder herstellen, sechs und zwölf Felder mehr. Dafür fehlt noch das Leder.
+- **Noch mehr Leute flüssig:** Eine Person besteht aus 13 einzeln gezeichneten Teilen. Zu einem Teil zusammengefasst, zeichnet die Grafikkarte ein Dorf mit 200 Leuten deutlich leichter. Lohnt erst, wenn die Leistungs-Probe auf deinem PC zeigt, dass die Grafikkarte bremst.
+- **Gelände in größeren Stücken:** Das Gelände wird in Würfeln von 16 Blöcken gezeichnet. Mit 32 wären es viel weniger Einzelteile, dafür dauert jeder abgebaute Block etwas länger. Auch das erst nach der Leistungs-Probe.
+- **Genaue Fehlerberichte auch in der Verkaufsfassung:** Mit einer Einstellung (`always_track_call_stacks`) nennt auch die kleine Fassung im Bericht Datei und Zeile. Kostet auf dem Messrechner etwa 5 % Rechenzeit.
 - **Speichern auf einem anderen Platz, Platz löschen:** Heute speichert eine Partie immer auf ihrem eigenen Platz, und einen alten Stand wird man nur durch Überschreiben los.
 
 ## Erledigt
