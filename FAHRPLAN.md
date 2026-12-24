@@ -123,6 +123,8 @@ Bauauftrag für 2.1 bis 2.6, mit allen Texten, Werten und Grenzen: `tools/bau/en
 - [ ] **2.6 Tasten umbelegen** (mittel)
   Fertig, wenn: Taste anklicken, neue drücken, fertig. Doppelte werden gemeldet, „Vorgabe wiederherstellen“ geht. Nach einem Neustart wirkt die neue Taste und die alte nicht mehr (Test). Kein sichtbarer Text nennt eine feste Taste (Test, heute 22 Stellen).
   Hinweis: Geprüft: In Tests kommen Eingaben über `Input.parse_input_event`, `action_press` erreicht `_unhandled_input` nicht. Tastenlage speichern, Zeichen anzeigen, Strg und Umschalt mitspeichern, bei Doppelten tauschen statt wegnehmen, Esc bleibt fest.
+Bauauftrag für 2.7 und 2.8: `tools/bau/entwurf_2_erklaeren.md`. Nach 2.6, erst 2.8, dann 2.7.
+
 - [ ] **2.7 Das Spiel erklärt sich selbst** (mittel)
   Heute: Acht Sekunden lang steht da das Ziel, danach nichts. Dass man mit B ein Lager baut und mit R forscht, muss man raten.
   Ziel: Eine Zeile „Nächster Schritt“ mit rund zehn Schritten als Daten: Baum fällen, 20 Holz, Lager, Werkbank, Steinwerkzeug, Hütte, Denkerhütte, Kaserne, erster Soldat. Jeder nennt die Taste aus der Belegung und hakt sich selbst ab. Abschaltbar.
