@@ -1,0 +1,430 @@
+"""Malt das gemeinsame Blatt für alle Häuser: assets/buildings/haeuser.png (Farbe) und haeuser_n.png (Relief), je 2048 x 2048, 256 Bildpunkte je Block.
+
+hausblatt.py [ordner/] [feld …] (ohne Ordner: assets/buildings/, mit Feldnamen werden nur diese neu gemalt). Farben und Regeln: STIL.md.
+Jedes Feld ist ein Streifen oder eine Zelle. Streifen laufen links und rechts um, die Maserung liegt waagerecht (Hölzer) oder fällt nach unten (Stroh, Schindeln).
+"""
+import os, sys
+import numpy as np
+from PIL import Image
+from malkasten import N, SUN, Sheet, cover, dab, from_oklab, levels, lump, oklab, polygon, rgb, spindle, step, tone, turned
+
+BLATT, PUNKTE, RAND = 2048, 256, 8
+FELDER = {}  # Name -> (x, y, Breite, Höhe, Bildpunkte je Block)
+
+
+def _anordnen():
+    def spalte(x, zeilen):
+        y = RAND // 2
+        for hoehe, *felder in zeilen:
+            a = x
+            for name, breit, *px in felder: FELDER[name] = (a, y, breit, hoehe, px[0] if px else PUNKTE); a += breit
+            assert a - x <= 1024, (felder, a - x)
+            y += hoehe + RAND
+        assert y <= BLATT, y
+        return y
+    zellen = lambda name, breiten, ab=0: [(f"{name}{i + ab}", b) for i, b in enumerate(breiten)]
+    links = spalte(0, [(128, ("rinde", 1024)), (96, ("stange", 1024)), *[(64, (f"balken{i}", 1024)) for i in range(4)], *[(64, (f"brett{i}", 1024)) for i in range(5)], (128, *zellen("hirn", [128] * 8)),
+                       (288, ("stroh", 1024)), (64, ("strohkante", 1024)), (160, *zellen("schindel", (96, 72, 88, 80, 104, 76, 92, 84, 100, 70, 86, 76))), (160, *zellen("schindel", (80, 98, 74, 90, 82, 106, 72, 88, 94, 78, 84, 78), 12)),
+                       (128, *zellen("schiefer", (92, 80, 100, 76, 88, 84, 96, 72, 90, 82, 86, 78))), (128, *zellen("schiefer", (78, 94, 84, 100, 74, 90, 80, 96, 86, 76, 88, 78), 12))])
+    rechts = spalte(1024, [(256, ("bruchstein", 1024)), (128, *zellen("stein", (208, 176, 160, 128, 144, 112, 96))), (192, ("fels", 512), ("lehm", 512)), (288, ("haut", 1024, 160)), (256, ("banner", 512), ("tuch", 512)), (128, ("leinen", 384), ("korb", 384), ("wasser", 256)),
+                           (64, ("bronze", 512), ("eisen", 512)), (40, ("seil", 1024)), (128, ("kohle", 384), ("glut", 384), ("kristall", 256)), (128, ("frucht", 128), ("kiste", 128), ("korn", 128))])
+    return links, rechts
+
+
+HOEHEN = _anordnen()
+FELDER["bretter"] = (*FELDER["brett0"][:3], FELDER["brett4"][1] + 64 - FELDER["brett0"][1], PUNKTE)  # alle fünf Bretter als Wand, die Lücken dazwischen sind Fugen
+
+# Grundfarben (OKLab). Schatten kühler und satter, Licht wärmer: S(farbe, stufe)
+ink = lambda text: oklab(rgb(text))
+RINDE, STANGE, BALKEN, HIRN = ink("#7a5a45"), ink("#bd9466"), ink("#a5774b"), ink("#cfa06a")
+BRETTER = [ink(c) for c in ("#b88d60", "#a97f58", "#bd9468", "#ad8156", "#b38a63")]
+HALM = [ink(c) for c in ("#8a5a26", "#a87632", "#c4943f", "#d8b058", "#ecd085")]
+SCHINDEL = [ink(c) for c in ("#8f5f3f", "#9a6a47", "#855a40", "#a2744e", "#8c6750", "#94603a")]
+SCHIEFER = [ink(c) for c in ("#4d5668", "#566075", "#454d5f", "#5f6a7e", "#4f5b66", "#525470")]
+STEIN = [ink(c) for c in ("#8b847f", "#969088", "#a09a90", "#827c7b", "#958a7e", "#8a8a8c")]
+FUGE, LEHM, TUCH, LEINEN, WEIDE = ink("#4b4249"), ink("#c0906a"), ink("#ebe8e2"), ink("#d6c39a"), ink("#b78a4e")
+BRONZE, EISEN, SEIL, KOHLE = ink("#bd8636"), ink("#667081"), ink("#c4a468"), ink("#3a3336")
+
+
+def S(farbe, stufe):
+    """Stufe der Farbtreppe: -1 = Schatten (kühler, satter), +1 = Licht (wärmer), dazwischen und darüber hinaus frei."""
+    k = np.asarray(stufe, float)[..., None] if np.ndim(stufe) else stufe
+    return farbe + k * np.array([0.045, 0, 0.0035]) + np.minimum(k, 0) * np.array([0, -0.0015, 0.010]) * 0.6
+
+
+def rauschen(h, w, zellen_x, zellen_y, seed, oktaven=2):
+    """Weiches Rauschen 0..1 in beliebiger Größe, läuft in beide Richtungen um."""
+    out = np.zeros((h, w)); amp = 1.0; summe = 0.0
+    for o in range(oktaven):
+        cx, cy = max(1, int(zellen_x * 2 ** o)), max(1, int(zellen_y * 2 ** o)); g = np.random.default_rng([seed, o]).random((cy, cx)) * 2 * np.pi; gx, gy = np.cos(g), np.sin(g)
+        x, y = np.arange(w)[None, :] * cx / w, np.arange(h)[:, None] * cy / h; x0, y0 = x.astype(int), y.astype(int); fx, fy = x - x0, y - y0; ux, uy = fx ** 3 * (fx * (fx * 6 - 15) + 10), fy ** 3 * (fy * (fy * 6 - 15) + 10)
+        e = lambda ix, iy: gx[(y0 + iy) % cy, (x0 + ix) % cx] * (fx - ix) + gy[(y0 + iy) % cy, (x0 + ix) % cx] * (fy - iy)
+        out += amp * ((e(0, 0) * (1 - ux) + e(1, 0) * ux) * (1 - uy) + (e(0, 1) * (1 - ux) + e(1, 1) * ux) * uy); summe += amp; amp *= 0.5
+    return np.clip(0.5 + out / summe * 0.75, 0, 1)
+
+
+class Bahn(Sheet):
+    """Zeichenblatt in der Größe eines Feldes, doppelt so fein. Koordinaten in Blöcken von oben links. um: läuft (waagerecht, senkrecht) um."""
+
+    def __init__(self, name, grund, seed, wobble=0.003, um=(True, False)):
+        x, y, w, h, px = FELDER[name]; self.W, self.H, self.um, self.k = w * 2, h * 2, um, px / PUNKTE; self.b, self.h = w * 2 / N, h * 2 / N; f = (self.H, self.W); c = max(1, round(self.b * 7)), max(1, round(self.h * 7))
+        self.lab = np.broadcast_to(grund, (*f, 3)).copy(); self.height = np.full(f, 0.5); self.rough = np.ones(f); self.rank = np.full(f, -9.0); self.name = name
+        self.wx, self.wy = ((rauschen(*f, *c, seed * 10 + i) - 0.5) * 4 * wobble for i in (1, 2)); self.pen = levels(rauschen(*f, round(self.b * 9), max(1, round(self.h * 9)), seed * 10 + 3), 0.25, 0.75); self.r = np.random.default_rng(seed); self.seed = seed * 100
+        self.X, self.Y = np.arange(self.W)[None, :] / N, np.arange(self.H)[:, None] / N
+
+    def window(self, x, y, rx, ry=None):
+        ry = ry or rx; ix, iy = np.arange(int((x - rx) * N) - 2, int((x + rx) * N) + 3), np.arange(int((y - ry) * N) - 2, int((y + ry) * N) + 3)
+        ix = ix[:self.W] if self.um[0] else ix[(ix >= 0) & (ix < self.W)]; iy = iy[:self.H] if self.um[1] else iy[(iy >= 0) & (iy < self.H)]; at = np.ix_(iy % self.H, ix % self.W)
+        return at, ix[None, :] / N - x + self.wx[at], iy[:, None] / N - y + self.wy[at]
+
+    def fleck(self, cx, cy, i, oktaven=2): return rauschen(self.H, self.W, max(1, round(cx * self.b)), max(1, round(cy * self.h)), self.seed + i, oktaven)
+
+    def ton(self, maske, um, bei=np.s_[:, :]):
+        """Farbe unter der Maske um einen OKLab-Schritt verschieben."""
+        self.lab[bei] += maske[..., None] * np.asarray(um, float)
+
+    def strich(self, x, y, lang, dick, winkel, farbe, deck=1.0, bend=0.0, belly=0.5, root=0.1, tip=2.0, hoch=None):
+        """Ein Pinselstrich, der an beiden Enden dünn ausläuft, Mitte bei (x, y)."""
+        c, s = abs(np.cos(np.radians(winkel))), abs(np.sin(np.radians(winkel))); q = dick + abs(bend) * lang + 0.01; at, a, b = self.window(x, y, lang / 2 * c + q * s + 0.01, lang / 2 * s + q * c + 0.01)
+        if a.size == 0 or b.size == 0: return
+        d = turned(spindle(lang, dick, bend=bend, belly=belly, root=root, tip=tip), winkel, -lang / 2 * np.cos(np.radians(winkel)), lang / 2 * np.sin(np.radians(winkel)))(a, b); self.lay(at, cover(d) * deck, farbe, height=hoch)
+
+    def riss(self, x, y, lang, dick, winkel, farbe, licht, bend=0.0, **art):
+        """Riss im Material: dunkle Kerbe, unten eine helle Lippe, oben ein weicher Schatten."""
+        self.strich(x - 0.002, y - 0.004, lang * 1.05, dick * 1.7, winkel, S(farbe, -1.0), 0.35, bend, **art); self.strich(x + 0.003, y + dick * 0.50 + 0.002, lang * 0.92, dick * 0.9, winkel, licht, 0.8, bend, **art); self.strich(x, y, lang, dick, winkel, farbe + np.array([-0.21, 0.012, -0.012]), 1.0, bend, hoch=0.15, **art)
+
+
+# --- Hölzer: Die Maserung läuft waagerecht ------------------------------------------------------------------------------
+
+def maserung(b, farbe, dichte=17, kraft=1.0, aeste=(), y0=0.0, y1=None):
+    """Zungen in drei Tönen und fließende Linien, die um die Äste herumlaufen."""
+    y1 = b.h if y1 is None else y1; f = b.fleck(1.3, 9, 1); b.lab[:] = farbe; b.lay(np.s_[:, :], step(f, 0.60, 0.63) * 0.8 * kraft, S(farbe, 0.75)); b.lay(np.s_[:, :], (1 - step(f, 0.34, 0.37)) * 0.8 * kraft, S(farbe, -0.7))
+    weg = b.Y + (b.fleck(1.0, 2, 2) - 0.5) * 0.10 + (b.fleck(3, 3, 3) - 0.5) * 0.02
+    for x, y, q in aeste:
+        dx = (b.X - x + b.b / 2) % b.b - b.b / 2; dy = b.Y - y; nah = np.exp(-(dx / (q * 2.6)) ** 2 - (dy / (q * 1.6)) ** 2); weg = weg + np.sign(dy) * nah * q * 0.75 * (1 - np.exp(-(dy / q * 2) ** 2))
+    p = weg * dichte + (b.fleck(0.7, 1, 4) - 0.5) * 1.2; nr = np.floor(p).astype(int); lage = np.abs(p - nr - 0.5); eigen = np.random.default_rng(b.seed + 7).random(400)[nr % 400]; bruch = b.fleck(2.2, 14, 5)
+    dick = (0.045 + 0.13 * eigen ** 2) * (0.35 + 0.9 * b.pen); an = step(bruch + 0.25 * (eigen - 0.5), 0.40, 0.52); b.lay(np.s_[:, :], cover((lage - dick) / dichte) * an * (0.45 + 0.4 * eigen) * kraft, S(farbe, -1.7) + [0, 0.004, 0])
+    hell = np.abs(p - nr - 0.5 - dick - 0.10); b.lay(np.s_[:, :], cover((hell - 0.05 * b.pen) / dichte) * step(bruch, 0.55, 0.62) * 0.55 * kraft, S(farbe, 1.3))
+    for x, y, q in aeste:
+        at, u, v = b.window(x, y, q * 1.7, q * 1.2); d = lump(q * 1.15, q * 0.8, int(x * 977 + y * 131), 0.10)(u, v); b.lay(at, cover(d - 0.006, 2) * 0.8, S(farbe, -2.2)); b.lay(at, cover(d), S(farbe, -1.0) + [0, 0.008, 0], height=0.42); b.lay(at, cover(np.abs(d + q * 0.30) - 0.0035), S(farbe, -2.4)); b.lay(at, cover(d + q * 0.58), S(farbe, -2.6) + [0, 0.01, 0], height=0.35); b.lay(at, cover(np.abs(d + 0.004) - 0.003) * step(-u - v, 0, 0.01), S(farbe, 1.0))
+
+
+def aeste_streuen(r, zahl, breit, y0, y1, q=(0.022, 0.040)): return [((i + 0.2 + 0.6 * r.random()) * breit / zahl, r.uniform(y0, y1), r.uniform(*q)) for i in range(zahl)]
+
+
+def kanten(b, farbe, oben=0.022, unten=0.03, hell=1.5, dunkel=-1.7, kerben=9):
+    """Abgestoßene Kanten eines Balkens oder Bretts: oben ein heller, gebrochener Streifen, unten Schatten."""
+    w = (b.fleck(6, 1, 11) - 0.5) * 0.012; b.lay(np.s_[:, :], cover(b.Y - oben - w, 2), S(farbe, hell), height=0.42); b.lay(np.s_[:, :], cover(b.h - unten - b.Y + w, 3) * 0.75, S(farbe, dunkel), height=0.40)
+    for _ in range(int(kerben * b.b / 4)):
+        x, q = b.r.random() * b.b, b.r.uniform(0.02, 0.05); at, u, v = b.window(x, oben, q * 1.6, q); d = polygon([(-q, -q), (q * 0.9, -q), (q * 0.5, 0.004), (0, q * 0.42), (-q * 0.6, 0.006)], 0.002)(u, v); b.lay(at, cover(d), S(farbe, 0.9)); b.lay(at, cover(np.abs(d) - 0.0022) * step(v, 0, 0.004), S(farbe, -1.4))
+
+
+def rinde(name):
+    b = Bahn(name, RINDE, 21, 0.005); f = b.fleck(1.6, 9, 1); b.lay(np.s_[:, :], step(f, 0.59, 0.62), S(RINDE, 0.7)); b.lay(np.s_[:, :], 1 - step(f, 0.35, 0.38), S(RINDE, -0.75)); r = b.r
+    for i in range(74):  # lange Risse, versetzt in Reihen
+        y = (i * 0.618 % 1) * b.h; x = r.random() * b.b; L = r.uniform(0.16, 0.62); W = 0.010 + 0.030 * L * r.uniform(0.6, 1.2); g = r.normal() * 3; q = r.normal() * 0.03
+        b.strich(x, y - W * 0.55, L * 1.02, W * 1.5, g, S(RINDE, -1.4), 0.7, q); b.strich(x, y + W * 0.62, L * 0.95, W * 0.95, g, S(RINDE, 1.5), 0.95, q); b.strich(x, y, L, W, g, RINDE + [-0.17, 0.016, 0.004], 1, q, hoch=0.1)
+    for i in range(110): b.strich(r.random() * b.b, r.random() * b.h, r.uniform(0.05, 0.16), 0.007, r.normal() * 5, S(RINDE, -1.3) if r.random() < 0.55 else S(RINDE, 1.5), 0.8)
+    for x, y, q in aeste_streuen(r, 4, b.b, 0.08, 0.38, (0.035, 0.05)): at, u, v = b.window(x, y, q * 1.6); d = lump(q * 1.2, q * 0.8, int(x * 991), 0.12)(u, v); b.lay(at, cover(d - 0.008), S(RINDE, 1.2)); b.lay(at, cover(d), S(RINDE, -1.6)); b.lay(at, cover(d + q * 0.35), S(RINDE, 0.2)); b.lay(at, cover(d + q * 0.6), RINDE + [-0.16, 0.014, 0], height=0.3)
+    return b
+
+
+def stange(name):
+    b = Bahn(name, STANGE, 22); a = aeste_streuen(b.r, 7, b.b, 0.05, 0.30, (0.018, 0.028)); maserung(b, STANGE, 13, 0.65, a)
+    for i in range(16): b.riss(b.r.random() * b.b, b.r.uniform(0.04, b.h - 0.04), b.r.uniform(0.15, 0.5), 0.011, b.r.normal() * 1.5, STANGE, S(STANGE, 1.6))
+    for i in range(6): x = b.r.random() * b.b; at, u, v = b.window(x, b.h * 0.4, 0.14, b.h); d = polygon([(-0.10, -0.08), (0.08, -0.05), (0.11, 0.06), (-0.07, 0.07)], 0.02)(u, v); b.ton(cover(d, 3), (-0.018, 0.001, -0.003), at)  # Messerspuren
+    return b
+
+
+def balken(name):
+    i = int(name[-1]); farbe = tone(BALKEN, (0, -0.02, 0.018, -0.008)[i], 1, (0, -4, 3, 2)[i]); b = Bahn(name, farbe, 30 + i); r = b.r; a = aeste_streuen(r, (3, 2, 4, 3)[i], b.b, 0.07, 0.18, (0.020, 0.034)); maserung(b, farbe, 15, 0.8, a)
+    for k in range(15):  # Schläge mit dem Beil: flache Mulden quer zum Balken, eine Kante hell, die andere im Schatten
+        x = (k + 0.7 * r.random()) * b.b / 15; w = r.uniform(0.07, 0.13); at, u, v = b.window(x, b.h / 2, w + 0.06, b.h); bogen = u - 0.05 * np.cos(v * 9 + r.normal() * 0.4) * r.choice([-1, 1]) - v * r.normal() * 0.25; d = np.abs(bogen) - w / 2; b.ton(cover(d, 2), np.array([-0.022, 0.001, -0.004]) * r.choice([-1, 1, 1]), at); b.ton(cover(np.abs(bogen - w / 2) - 0.0032 * (0.4 + b.pen[at])), (0.050, 0, 0.007), at); b.ton(cover(np.abs(bogen - w / 2 + 0.008) - 0.0045 * (0.3 + b.pen[at])), (-0.050, 0.002, -0.008), at); b.height[at] -= cover(d, 6) * 0.10 * (0.5 + u / w)
+    for k in range(5): b.riss((k + r.random()) * b.b / 5, r.uniform(0.07, b.h - 0.07), r.uniform(0.35, 0.85), r.uniform(0.013, 0.022), r.normal() * 1.2, farbe, S(farbe, 1.5), r.normal() * 0.02)
+    kanten(b, farbe); return b
+
+
+def brett(name):
+    i = int(name[-1]); farbe = BRETTER[i]; b = Bahn(name, farbe, 40 + i, 0.0025); r = b.r; maserung(b, farbe, (12, 14, 11, 13, 12)[i], 0.85, aeste_streuen(r, (3, 2, 2, 4, 2)[i], b.b, 0.07, 0.18, (0.018, 0.034)))
+    for k in range((2, 3, 1, 2, 3)[i]): b.riss((k + r.random()) * b.b / 3, r.uniform(0.06, b.h - 0.06), r.uniform(0.3, 0.7), r.uniform(0.010, 0.017), r.normal(), farbe, S(farbe, 1.5))
+    kanten(b, farbe, 0.013, 0.018, 1.4, -2.2, 6); return b
+
+
+def hirn(name):
+    """Schnittfläche. 0 bis 3 rund mit Rindenrand, 4 bis 7 Balkenende ohne Rand."""
+    i = int(name[-1]); farbe = tone(HIRN, (0, -0.03, 0.015, -0.015, -0.01, -0.035, -0.05, 0)[i], 1, (0, -5, 3, 0, 0, -4, -6, 2)[i]); b = Bahn(name, farbe, 50 + i, 0.004, (False, False)); r = b.r; cx, cy = 0.25 + r.normal(size=2) * (0.012 if i < 4 else 0.035); u, v = b.X - cx + b.wx, b.Y - cy + b.wy; w = np.arctan2(v, u)
+    q = np.hypot(u, v) * (1 + sum(r.normal() * 0.05 * np.cos(k * w + r.random() * 6.28) for k in (2, 3, 4))) ; rand = np.hypot(b.X - 0.25, b.Y - 0.25); b.lay(np.s_[:, :], cover(q - 0.125), S(farbe, -0.5)); b.lay(np.s_[:, :], cover(q - 0.06), S(farbe, -1.0) + [0, 0.004, 0])
+    for k, e in enumerate(np.cumsum(r.uniform(0.020, 0.034, 9)) + 0.004):
+        an = step(np.sin(w * r.integers(1, 3) + r.random() * 6.28) + 0.6 * np.sin(w * 3 + r.random() * 6.28), -0.7, -0.2); b.lay(np.s_[:, :], cover(np.abs(q - e) - 0.0025 - 0.0045 * b.pen * (k % 3 == 1)) * an * 0.9, S(farbe, -1.9 if k % 3 == 1 else -1.2) + [0, 0.006, 0]); b.lay(np.s_[:, :], cover(np.abs(q - e - 0.008) - 0.003) * (1 - an) * 0.8, S(farbe, 1.1))
+    b.lay(np.s_[:, :], cover(q - 0.010), S(farbe, -2.6) + [0, 0.012, 0])
+    for k in range(4): g = 90 * k + r.uniform(-25, 25); L = r.uniform(0.09, 0.16); m = r.uniform(0.05, 0.07) + L / 2; b.strich(cx + np.cos(np.radians(g)) * m, cy - np.sin(np.radians(g)) * m, L, 0.014, g + 180, S(farbe, -3.6) + [0, 0.016, 0.004], 1, r.normal() * 0.05, belly=0.25, root=0.3, hoch=0.2)
+    if i < 4:
+        d = 0.204 + 0.006 * np.sin(5 * w + i) + 0.004 * np.sin(11 * w) - rand; b.lay(np.s_[:, :], cover(d - 0.010), S(farbe, 1.2)); b.lay(np.s_[:, :], cover(d), RINDE + [-0.17, 0.016, 0.004], height=0.3); b.lay(np.s_[:, :], cover(d + 0.008), S(RINDE, 0.3), height=0.6); b.lay(np.s_[:, :], cover(d + 0.020), S(RINDE, -0.8))
+    else: b.ton(np.clip(rand - 0.13, 0, 1) * 1.0, (-0.45, 0.01, -0.05))
+    return b
+
+
+# --- Dächer: Alles fällt nach unten --------------------------------------------------------------------------------------
+
+def stroh(name):
+    """Dicke Strohbüschel in fünf Reihen, unten hell und lang, oben im Schatten der nächsten Lage."""
+    b = Bahn(name, HALM[0], 60, 0.004); r = b.r; reihen = 6
+    for i in range(reihen):
+        t = i / (reihen - 1); y0 = b.h * (0.98 - 0.92 * t); x = r.random() * 0.1  # unten zuerst, obere Reihen decken
+        while x < b.b:
+            w = r.uniform(0.045, 0.105); L = r.uniform(0.30, 0.46); g = -90 + r.normal() * 5; k = int(np.clip(r.normal(2.0 - 0.9 * t, 0.75), 0, 3)); c = HALM[k] + [r.normal() * 0.010, r.normal() * 0.002, r.normal() * 0.004]; y = y0 + r.normal() * 0.030; at, u, v = b.window(x, y - L / 2, w + 0.05, L / 2 + 0.03); bend = r.normal() * 0.05
+            d = turned(spindle(L, w, bend=bend, belly=0.66, root=0.75, tip=2.6), g, -L / 2 * np.cos(np.radians(g)), L / 2 * np.sin(np.radians(g)))(u, v); b.piece(at, d, c, S(HALM[0], -2.6), (0.001, 0.0085), shade=(S(c, -1.5), w * 0.20, 0.75), light=(S(c, 1.5), w * 0.16, 0.9), cast=(S(HALM[0], -2.2), 0.022, 0.40)); b.lay(at, cover(d), height=0.35 + 0.4 * cover(d + 0.012, 12))
+            for _ in range(int(r.integers(2, 5))): m = r.uniform(-0.30, 0.30) * w; l = L * r.uniform(0.35, 0.75); b.strich(x + m, y - L * 0.10 - l / 2 + r.normal() * 0.02, l, 0.0065, g + r.normal() * 1.5, S(c, r.choice([-1.6, -1.1, 1.4])), 0.75)
+            x += w * r.uniform(0.62, 0.86)
+    for _ in range(46): L = r.uniform(0.12, 0.30); b.strich(r.random() * b.b, r.uniform(0.25, 1.0) * b.h, L, 0.010, -90 + r.normal() * 16, S(HALM[4], r.uniform(-0.6, 0.5)), 0.95, r.normal() * 0.08)  # einzelne helle Halme
+    b.ton(1 - step(b.Y, 0.0, 0.40), (-0.115, 0.006, -0.018)); b.ton(step(b.Y, 0.55, b.h), (0.018, 0, 0.004)); return b
+
+
+def strohkante(name):
+    """Unterseite und Schnittkante einer Strohlage: dunkle Halmenden."""
+    c = tone(HALM[0], -0.03); b = Bahn(name, S(c, -1.0), 61, 0.004); r = b.r; x = 0.0
+    while x < b.b: w = r.uniform(0.022, 0.05); b.strich(x, r.uniform(0.02, 0.16), r.uniform(0.16, 0.30), w, -90 + r.normal() * 7, S(HALM[int(r.integers(0, 3))], r.uniform(-1.6, -0.3)), 1, r.normal() * 0.05, belly=0.6, root=0.7, hoch=r.uniform(0.4, 0.8)); x += w * r.uniform(0.5, 1.0)
+    b.ton(step(b.Y, 0.05, b.h), (-0.07, 0.003, -0.012)); return b
+
+
+def schindel(name):
+    """Eine Holzschindel, unten der Schnitt (18 Punkte). Mal frisch, mal grau verwittert, mal gespalten."""
+    i = int(name[8:]); r = np.random.default_rng(700 + i); farbe = SCHINDEL[i % 6] + [r.normal() * 0.016, r.normal() * 0.003, r.normal() * 0.004]; b = Bahn(name, farbe, 70 + i, 0.003, (False, False)); unten = b.h - 18 / PUNKTE
+    f = rauschen(b.H, b.W, 5, 2, 700 + i); b.lay(np.s_[:, :], step(f, 0.57, 0.60), S(farbe, 0.8)); b.lay(np.s_[:, :], 1 - step(f, 0.38, 0.41), S(farbe, -0.8)); x = 0.02
+    while x < b.b: L = r.uniform(0.18, 0.60); b.strich(x, r.uniform(0.1, unten), L, r.uniform(0.005, 0.012), 90 + r.normal() * 2.0, S(farbe, r.choice([-1.9, -1.4, 1.3])), 0.75, r.normal() * 0.02); x += r.uniform(0.014, 0.040)
+    if i % 4 == 1: q = r.uniform(0.3, 0.7) * b.b; b.riss(q, unten - 0.10, 0.34, 0.020, 90 + r.normal() * 4, farbe, S(farbe, 1.4), r.normal() * 0.04, belly=0.15, root=0.6)
+    if i % 5 == 2: at, u, v = b.window(r.uniform(0.35, 0.65) * b.b, r.uniform(0.28, 0.42), 0.06); d = lump(0.020, 0.030, i, 0.1)(u, v); b.lay(at, cover(d - 0.005), S(farbe, -2.0)); b.lay(at, cover(d), S(farbe, -1.0)); b.lay(at, cover(d + 0.012), S(farbe, -2.8), height=0.35)
+    b.ton(1 - step(b.Y, 0.0, 0.40), (-0.070, 0.003, -0.011)); b.ton(step(b.Y, 0.30, unten), (0.016, 0, 0.003)); w = b.wy * 1.5
+    b.lay(np.s_[:, :], cover(b.X - 0.008 - w), S(farbe, 1.4)); b.lay(np.s_[:, :], cover(b.b - 0.012 - b.X + w), S(farbe, -2.2)); b.lay(np.s_[:, :], cover(np.abs(b.Y - unten + 0.007 + w) - 0.007) * step(b.pen, 0.10, 0.35), S(farbe, 2.1)); b.height += 0.25 * step(b.Y, 0.2, unten - 0.02)
+    b.lay(np.s_[:, :], cover(unten - b.Y - w), S(farbe, -1.3), height=0.35); x = 0.01
+    while x < b.b: b.strich(x, unten + 0.04, 0.06, 0.007, 90 + r.normal() * 6, S(farbe, r.choice([-2.6, -0.2])), 0.8); x += r.uniform(0.014, 0.03)
+    for s, x in ((1, 0), (-1, b.b)):  # abgestoßene Ecken
+        q = r.uniform(0.018, 0.055); at, u, v = b.window(x, unten, q * 1.5); d = polygon([(-0.02 * s, -q * 1.1), (s * q * 0.35, -q * 0.6), (s * q, 0.006), (s * q, 0.03), (-0.02 * s, 0.03)], 0.002)(u, v); b.lay(at, cover(d), S(farbe, -3.6)); b.lay(at, cover(np.abs(d - 0.003) - 0.003) * step(-v, -0.002, 0.004), S(farbe, 1.8))
+    if i in (4, 13, 19):  # Moos
+        for _ in range(9): at, u, v = b.window(r.uniform(0.02, 0.6) * b.b, unten - abs(r.normal()) * 0.07 - 0.01, 0.05); q = r.uniform(0.010, 0.026); d = lump(q * 1.3, q, int(r.integers(999)), 0.2)(u, v); m = ink("#6f8a3c"); b.lay(at, cover(d - 0.004), S(m, -1.8), height=0.6); b.lay(at, cover(d), S(m, r.uniform(-0.5, 0.8)), height=0.75); b.lay(at, cover(d + q * 0.4) * step(-u - v, 0, 0.006), S(m, 1.6))
+    return b
+
+
+def schiefer(name):
+    """Eine Schieferplatte: zwei, drei gespaltene Ebenen, unten ausgebrochen."""
+    i = int(name[8:]); r = np.random.default_rng(800 + i); farbe = SCHIEFER[(i * 5) % 6] + [r.normal() * 0.014, r.normal() * 0.002, r.normal() * 0.004]; b = Bahn(name, farbe, 100 + i, 0.004, (False, False)); unten = b.h - 13 / PUNKTE
+    for k in range(3):  # abgespaltene Schichten: Fläche mit zackigem Rand, oben hell, unten dunkel
+        y = r.uniform(0.10, 0.38); g = r.uniform(-22, 22); at, u, v = b.window(b.b / 2, y, 0.5, 0.5); c, s = np.cos(np.radians(g)), np.sin(np.radians(g)); p = u * c + v * s; d = (v * c - u * s) + 0.014 * np.interp(p, np.linspace(-0.4, 0.4, 14), r.normal(size=14)) * 1.6; d = -d if k % 2 else d; b.ton(cover(d, 1.5), np.array([0.020, 0, 0.002]) * r.choice([-1.2, 1]), at); b.ton(cover(np.abs(d) - 0.0030 * (0.3 + b.pen[at])), (0.055, -0.001, 0.004), at); b.ton(cover(np.abs(d + 0.008) - 0.0045 * (0.3 + b.pen[at])), (-0.045, 0, -0.006), at); b.height[at] += cover(d, 2) * 0.12
+    for _ in range(9): b.strich(r.random() * b.b, r.uniform(0.05, unten), r.uniform(0.06, 0.20), r.uniform(0.008, 0.022), r.normal() * 12 + r.choice([0, 90]), S(farbe, r.choice([-0.9, 0.9])), 0.55)
+    b.ton(1 - step(b.Y, 0.0, 0.32), (-0.060, 0, -0.008)); w = b.wy * 1.6; b.lay(np.s_[:, :], cover(b.X - 0.007 - w), S(farbe, 1.5)); b.lay(np.s_[:, :], cover(b.b - 0.011 - b.X + w), S(farbe, -2.0)); b.lay(np.s_[:, :], cover(np.abs(b.Y - unten + 0.006 + w) - 0.006) * step(b.pen, 0.15, 0.4), S(farbe, 2.4)); b.lay(np.s_[:, :], cover(unten - b.Y - w), S(farbe, -1.5), height=0.35)
+    for k in range(3): b.strich(b.b / 2, unten + 0.012 + k * 0.014, b.b * 0.9, 0.006, r.normal() * 2, S(farbe, (-2.8, 0.4)[k % 2]), 0.8)
+    x = 0.0
+    while x < b.b:  # Ausbrüche an der Unterkante
+        q = r.uniform(0.012, 0.040) * (1.4 if x < 0.01 or x > b.b - 0.04 else 1); at, u, v = b.window(x, unten, q * 1.6); d = polygon([(-q, 0.012), (-q * 0.5, -q * r.uniform(0.3, 0.9)), (q * 0.35, -q * r.uniform(0.5, 1.0)), (q, 0.012)], 0.001)(u, v); b.lay(at, cover(d), S(farbe, -2.9)); b.lay(at, cover(np.abs(d - 0.0025) - 0.0025) * step(-v, 0, 0.004), S(farbe, 1.9)); x += r.uniform(0.05, 0.16)
+    return b
+
+
+# --- Steine -------------------------------------------------------------------------------------------------------------
+
+def steinflaeche(b, at, u, v, d, farbe, q, r, kraft=1.0, ganz=False):
+    """Fläche eines Steins: Pinseltöne, eine Bruchkante, ein, zwei Kerben. u, v: Lage zur Mitte, d: Abstand zum Umriss, q: Größe."""
+    rein = cover(d); g = r.normal() * 14; b.ton(rein, np.array([1, 0, 0.12]) * r.normal() * 0.004, at)
+    b.ton(rein * np.clip((u * SUN[0] + v * SUN[1]) / q, -1, 1), (0.026 * kraft, 0, 0.005), at)
+    for k in range(int(4 + 22 * q)):
+        w, far = r.random() * 6.28, q * np.sqrt(r.random()) * 0.9; t = turned(dab(q * r.uniform(0.6, 1.2), q * r.uniform(0.14, 0.34), int(r.integers(1 << 20))), g + r.normal() * 8, np.cos(w) * far * 1.2, np.sin(w) * far * 0.8)(u, v); b.ton(cover(t, 2.5) * rein * r.choice([-1, 1]) * r.uniform(0.010, 0.020) * kraft, (1, 0.02, 0.12), at)
+    if r.random() < 0.65:  # Bruchkante: eine Seite tiefer
+        a, w = r.normal(size=2) * 0.25 * q, np.radians(r.uniform(-70, 70)); p = (u - a[0]) * np.cos(w) + (v - a[1]) * np.sin(w); s = (v - a[1]) * np.cos(w) - (u - a[0]) * np.sin(w) + 0.25 * np.abs(p) + 0.010 * np.interp(p, np.linspace(-q * 2, q * 2, 12), r.normal(size=12)); b.ton(rein * cover(-s, 1.5), (-0.030 * kraft, 0.0008, -0.004), at); b.ton(rein * cover(np.abs(s) - 0.0035 * (0.3 + b.pen[at])), (0.050 * kraft, 0, 0.007), at); b.height[at] -= rein * cover(-s, 3) * 0.08
+    for _ in range(int(r.integers(0, 3))):
+        w = r.random() * 6.28; at2 = at; L = q * r.uniform(0.25, 0.6); f = turned(spindle(L, 0.010, bend=r.normal() * 0.12, belly=0.3, root=0.3), r.uniform(20, 160), np.cos(w) * q * 0.4, np.sin(w) * q * 0.35)(u, v); b.lay(at2, cover(f) * rein * 0.85, S(farbe, -2.6)); b.ton(cover(f - 0.004) * (1 - cover(f)) * rein * step(v, -1, 1), (0.03, 0, 0.004), at2)
+
+
+def stein_malen(b, x, y, pts, farbe, r, q, rand=1.0, r0=0.012):
+    """Ein Stein in der Mauer: Fuge unten rechts tief, oben eine helle Kante."""
+    pts = np.asarray(pts, float); at, u, v = b.window(x, y, *(np.abs(pts).max(0) + 0.05)); d = polygon(pts, r0)(u, v); b.piece(at, d, farbe, FUGE, (0.004, 0.012), shade=(S(farbe, -1.7), 0.030, 0.80), light=(S(farbe, 1.7), 0.013, 0.95), cast=(S(FUGE, -0.5), 0.02, 0.5)); steinflaeche(b, at, u, v, d + 0.012, farbe, q, r, 1.0); b.lay(at, cover(d), height=0.30 + 0.45 * step(-d, 0, 0.045))
+
+
+def bruchstein(name):
+    """Mauer aus gesammelten Steinen in Lagen, die keiner Schnur folgen. Läuft in beide Richtungen um."""
+    b = Bahn(name, FUGE, 130, 0.006, (True, True)); r = b.r; hoehen = np.array([0.23, 0.30, 0.21, 0.26]); ys = np.concatenate([[0], np.cumsum(hoehen)]); n = 16; linie = [0.022 * r.normal(size=n) for _ in range(4)]; linie.append(linie[0])
+    grenze = lambda k, x: ys[k] + np.interp(x % b.b, np.linspace(0, b.b, n + 1), np.append(linie[k], linie[k][0]))
+    m = b.fleck(6, 6, 5); b.lay(np.s_[:, :], step(m, 0.5, 0.6) * 0.6, S(FUGE, 1.0)); zuletzt = -1
+    for k in range(4):
+        x = start = r.random() * 0.4; ende = start + b.b; kanten_ = [start]
+        while ende - x > 0.55: x += r.uniform(0.20, 0.50) * (1.25 if hoehen[k] > 0.25 else 1); kanten_.append(x)
+        kanten_.append(ende) if ende - kanten_[-1] > 0.16 else kanten_.__setitem__(-1, ende); schraeg = r.normal(0, 0.022, len(kanten_)); schraeg[-1] = schraeg[0]
+        for j in range(len(kanten_) - 1):
+            a, e, sa, se = kanten_[j], kanten_[j + 1], schraeg[j], schraeg[j + 1]; f = 0.010; o, u_ = (lambda q: grenze(k, q)), (lambda q: grenze(k + 1, q)); teilen = e - a < 0.30 and hoehen[k] > 0.25 and r.random() < 0.6
+            for oben_, unten_ in (((0, 0.48), (0.52, 1)) if teilen else ((0, 1),)):
+                hoehe = lambda q, t: o(q) * (1 - t) + u_(q) * t; seite = lambda t, l, s: l + s * (2 * t - 1); eck = r.uniform(0.012, 0.045, 4); P = []
+                for (xx, tt, dx, dy) in ((a, oben_, 1, 1), (e, oben_, -1, 1), (e, unten_, -1, -1), (a, unten_, 1, -1)):
+                    s = sa if xx == a else se; c = eck[len(P) // 2]; p = np.array([seite(tt, xx, s) + dx * f, hoehe(xx, tt) + dy * f]); P += [p + [0, dy * c], p + [dx * c * 1.2, 0]] if (dx * dy > 0) else [p + [dx * c * 1.2, 0], p + [0, dy * c]]
+                P = np.array(P); mitte = P.mean(0); q = np.sqrt(np.ptp(P[:, 0]) * np.ptp(P[:, 1])) / 2; ton_ = int(r.integers(6)); ton_ = (ton_ + 1) % 6 if ton_ == zuletzt else ton_; zuletzt = ton_; stein_malen(b, *mitte, P - mitte + r.normal(0, 0.004, P.shape), STEIN[ton_] + [r.normal() * 0.012, 0, r.normal() * 0.002], r, q)
+    return b
+
+
+def stein(name):
+    """Ein einzelner großer Stein, füllt seine Zelle ganz."""
+    i = int(name[-1]); r = np.random.default_rng(140 + i); farbe = STEIN[(i * 5 + 1) % 6] + [0.01, 0, 0]; b = Bahn(name, farbe, 140 + i, 0.004, (False, False)); u, v = b.X - b.b / 2 + b.wx, b.Y - b.h / 2 + b.wy; d = np.maximum(np.abs(u) - b.b / 2, np.abs(v) - b.h / 2); alles = np.ix_(np.arange(b.H), np.arange(b.W)); steinflaeche(b, alles, u, v, d - 0.02, farbe, 0.22, r, 1.15)
+    b.lay(np.s_[:, :], cover(b.Y - 0.014 - b.wy * 2) * step(b.pen, 0.1, 0.35), S(farbe, 1.8)); b.lay(np.s_[:, :], cover(b.X - 0.010 - b.wx * 2) * step(b.pen, 0.2, 0.45), S(farbe, 1.3)); b.lay(np.s_[:, :], cover(b.h - 0.030 - b.Y + b.wy * 3, 2) * 0.75, S(farbe, -1.6)); b.lay(np.s_[:, :], cover(b.b - 0.018 - b.X + b.wx * 3, 2) * 0.7, S(farbe, -1.4)); return b
+
+
+def fels(name):
+    """Rohe Steinfläche ohne Fugen, für Feldsteine und Mauerkronen."""
+    farbe = STEIN[1]; b = Bahn(name, farbe, 150, 0.005, (True, True)); r = b.r; u, v = b.X - b.b / 2, b.Y - b.h / 2
+    for k in range(26):
+        x, y, q = r.random() * b.b, r.random() * b.h, r.uniform(0.08, 0.20); at, u, v = b.window(x, y, q * 1.5); n = int(r.integers(4, 7)); w = np.sort(r.random(n)) * 6.28; d = polygon(np.stack([np.cos(w) * q * 1.3, np.sin(w) * q * 0.9], 1), 0.01)(u, v); c = STEIN[int(r.integers(6))] + [r.normal() * 0.015, 0, 0]; b.lay(at, cover(d) * 0.75, c); gy, gx = np.gradient(d); sonne = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); b.ton(cover(np.abs(d + 0.004) - 0.004 * b.pen[at]) * np.clip(sonne, 0, 1), (0.06, 0, 0.008), at); b.ton(cover(np.abs(d + 0.006) - 0.007 * b.pen[at]) * np.clip(-sonne, 0, 1), (-0.07, 0.001, -0.010), at); b.lay(at, cover(d), height=r.uniform(0.4, 0.6))
+    for _ in range(10): b.riss(r.random() * b.b, r.random() * b.h, r.uniform(0.08, 0.2), 0.010, r.uniform(0, 180), farbe, S(farbe, 1.4), r.normal() * 0.1)
+    return b
+
+
+def lehm(name):
+    """Lehmputz, mit der Hand verstrichen: Fladen mit einer weichen Kante, ein paar Trockenrisse, Strohstückchen. Unten feucht."""
+    b = Bahn(name, LEHM, 160, 0.008); r = b.r
+    for k in range(18):
+        x, y = (k * 0.618 % 1) * b.b, r.uniform(0.05, b.h - 0.05); L, W = r.uniform(0.35, 0.60), r.uniform(0.14, 0.22); g = r.normal() * 20 + 8; at, u, v = b.window(x, y, L * 0.65, L * 0.45); d = turned(lambda a, c: ((np.abs(2 * a / L) ** 3 + np.abs(2 * (c - 0.10 * L * (2 * a / L) ** 2) / W) ** 2.6) ** (1 / 2.8) - 1) * W / 2, g)(u, v); gy, gx = np.gradient(d); dunkel = np.clip(-(gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9), 0, 1)
+        c = LEHM + np.array([0.016, -0.001, 0.002]) * r.choice([-1.2, 0, 1]); b.lay(at, cover(d - 0.012 * dunkel, 4) * step(dunkel, 0.2, 0.7) * 0.7, S(LEHM, -1.7)); b.lay(at, cover(d, 2), c); b.ton(cover(np.abs(d + 0.014) - 0.008, 5) * (dunkel < 0.05), (0.022, 0, 0.003), at); b.lay(at, cover(d, 8), height=0.45 + 0.25 * step(-d, 0, 0.05))
+    for _ in range(7): x, y, g = r.random() * b.b, r.uniform(0.1, b.h - 0.1), r.uniform(0, 180); b.riss(x, y, r.uniform(0.10, 0.22), 0.011, g, LEHM, S(LEHM, 1.2), r.normal() * 0.1); b.riss(x + 0.03, y + 0.02, 0.09, 0.008, g + 60, LEHM, S(LEHM, 1.2))
+    for _ in range(26): b.strich(r.random() * b.b, r.random() * b.h, r.uniform(0.03, 0.08), 0.007, r.uniform(0, 180), S(HALM[3], r.uniform(-0.8, 0.8)), 0.9)
+    b.ton(step(b.Y, b.h * 0.60, b.h), (-0.060, 0.004, -0.008)); return b
+
+
+# --- Stoffe und Geflecht ------------------------------------------------------------------------------------------------
+
+def falten(b, farbe, zahl, winkel, kraft, seed, lang=(0.5, 1.1)):
+    r = np.random.default_rng(seed)
+    for k in range(zahl):
+        x, y = (k + r.random()) * b.b / zahl, r.random() * b.h; L, W, g, q = r.uniform(*lang), r.uniform(0.035, 0.08), winkel + r.normal() * 7, r.normal() * 0.06; b.strich(x + W * 0.55, y, L, W, g, S(farbe, -1.7 * kraft), 0.55, q); b.strich(x + W * 0.28, y, L * 0.85, W * 0.35, g, S(farbe, -2.8 * kraft), 0.55, q); b.strich(x - W * 0.25, y, L * 0.9, W * 0.55, g, S(farbe, 0.7), 0.7, q, hoch=0.62)
+
+
+def gewebe(b, farbe, seed, zahl, kraft=0.8):
+    """Nur hier und da ein paar Fäden, keine Fläche voll Muster."""
+    r = np.random.default_rng(seed)
+    for _ in range(zahl):
+        x, y = r.random() * b.b, r.random() * b.h
+        for k in range(int(r.integers(3, 6))): quer = r.random() < 0.5; b.strich(x + (0 if quer else k * 0.014), y + (k * 0.014 if quer else 0), r.uniform(0.03, 0.08), 0.0055, 0 if quer else 90, S(farbe, r.choice([-1.1, 0.9]) * kraft), 0.7)
+
+
+def tuch(name):
+    """Stoff in Volksfarbe: fast weiß gemalt, das Spiel färbt ihn. Weiche Falten, ein genähter Saum."""
+    b = Bahn(name, S(TUCH, -0.4), 170 + (name == "banner"), 0.004); f = b.fleck(3, 3, 1); b.lay(np.s_[:, :], step(f, 0.55, 0.60) * 0.8, S(TUCH, 0.2)); b.lay(np.s_[:, :], 1 - step(f, 0.36, 0.41), S(TUCH, -1.2)); falten(b, S(TUCH, -0.4), 9, 90 if name == "tuch" else 20, 1.0, 171); gewebe(b, S(TUCH, -0.4), 172, 40)
+    for y, s in ((0.055, 1), (b.h - 0.055, -1)):
+        b.ton(cover(np.abs(b.Y - y) - 0.0035), (-0.13, 0, -0.01)); b.ton(cover(s * (y - b.Y)) * 0 + cover(s * (b.Y - y) + 0.004), (0.02, 0, 0.002))
+        for x in np.arange(0.02, b.b, 0.05): b.strich(x, y - s * 0.016, 0.028, 0.009, 4, S(TUCH, -3.8), 0.9)
+    if name == "banner":
+        for y in (0.15, b.h - 0.15):  # gewebte Borte
+            b.ton(cover(np.abs(b.Y - y) - 0.030), (-0.16, 0, -0.01))
+            for x in np.arange(0.0, b.b, 0.1): at, u, v = b.window(x + 0.05, y, 0.06); b.lay(at, cover((np.abs(u) * 0.75 + np.abs(v)) - 0.022), S(TUCH, 0.4))
+    return b
+
+
+def leinen(name):
+    b = Bahn(name, LEINEN, 180, 0.005); f = b.fleck(4, 3, 1); b.lay(np.s_[:, :], step(f, 0.56, 0.60) * 0.8, S(LEINEN, 0.7)); b.lay(np.s_[:, :], (1 - step(f, 0.37, 0.41)) * 0.8, S(LEINEN, -0.8)); falten(b, LEINEN, 11, 90, 1.0, 181, (0.18, 0.42)); gewebe(b, LEINEN, 182, 60, 1.2); r = b.r
+    for x in (0.35, 1.12):  # Flicken
+        at, u, v = b.window(x, 0.27, 0.12); d = polygon([(-0.065, -0.055), (0.06, -0.065), (0.07, 0.05), (-0.055, 0.06)], 0.004)(u, v); c = S(LEINEN, -1.0) + [0, 0.004, 0.006]; b.piece(at, d, c, S(LEINEN, -3), (0.0015, 0.005), shade=(S(c, -1), 0.012, 0.7), light=(S(c, 1.2), 0.008, 0.8)); [b.strich(x + p, 0.27 + q, 0.020, 0.007, g, S(LEINEN, -3.4), 1) for p, q, g in ((-0.06, -0.03, 0), (-0.06, 0.02, 0), (0.065, -0.03, 0), (0.065, 0.02, 0), (-0.02, -0.06, 90), (0.03, -0.062, 90), (-0.02, 0.058, 90), (0.03, 0.054, 90))]
+    b.ton(step(b.Y, 0.30, b.h), (-0.05, 0.002, -0.006)); return b
+
+
+def korb(name):
+    """Weidengeflecht: Ruten laufen abwechselnd vor und hinter den Stäben, oben ein dicker Zopf."""
+    b = Bahn(name, S(WEIDE, -3.4), 190, 0.003); r = b.r; hoch, breit = 0.050, 0.125
+    for i in range(10):
+        for j in range(12): x, y = (j + 0.5 * (i % 2) + 0.25) * breit, 0.09 + i * hoch * 0.86; at, u, v = b.window(x, y, 0.10, 0.05); c = tone(WEIDE, r.normal() * 0.022, 1, r.normal() * 4); d = (np.abs(u / (breit * 0.60)) ** 2.4 + np.abs(v / (hoch * 0.52)) ** 2.0) ** 0.45 * 0.03 - 0.03; b.piece(at, d, c, S(WEIDE, -4), (0.001, 0.004), shade=(S(c, -1.7), 0.013, 0.8), light=(S(c, 1.7), 0.008, 0.9)); b.lay(at, cover(d), height=0.3 + 0.5 * step(-d, 0, 0.02))
+    for j in range(16): x = (j + 0.5) * b.b / 16; at, u, v = b.window(x, 0.035, 0.09, 0.06); c = tone(WEIDE, 0.02 + r.normal() * 0.015); d = turned(lambda a, q: (np.abs(a / 0.07) ** 2.2 + np.abs(q / 0.024) ** 2) ** 0.45 * 0.02 - 0.02, -24)(u, v); b.piece(at, d, c, S(WEIDE, -4), (0.001, 0.004), shade=(S(c, -1.7), 0.012, 0.8), light=(S(c, 1.9), 0.007, 0.9)); b.lay(at, cover(d), height=0.8)
+    return b
+
+
+def seil(name):
+    b = Bahn(name, S(SEIL, -3.2), 200, 0.002); n = 62; r = b.r
+    for j in range(n): x = (j + 0.5) * b.b / n; at, u, v = b.window(x, b.h / 2, 0.09, b.h); c = tone(SEIL, r.normal() * 0.014); d = turned(lambda a, q: np.maximum(np.abs(q) - 0.022, np.abs(a) - 0.11), -52)(u, v); b.piece(at, d, c, None, shade=(S(c, -1.9), 0.012, 0.85), light=(S(c, 1.6), 0.008, 0.9)); b.lay(at, cover(d), height=0.3 + 0.5 * step(-d, 0, 0.018))
+    return b
+
+
+# --- Metall, Kohle, Kleines ---------------------------------------------------------------------------------------------
+
+def metall(name):
+    """Geschmiedet: Hammerschläge als flache Dellen, breite schräge Glanzbänder, oben eine blanke Kante."""
+    farbe = BRONZE if name == "bronze" else EISEN; b = Bahn(name, farbe, 210 + (name == "eisen"), 0.003); r = b.r; g = b.X * 1.0 + b.Y * 0.9; band = np.sin(g * 2 * np.pi / b.b * 5 + 2.2 * (b.fleck(2, 1, 1) - 0.5) * 3); b.lay(np.s_[:, :], step(band, 0.35, 0.50), S(farbe, 1.2)); b.lay(np.s_[:, :], step(band, 0.82, 0.90), S(farbe, 2.4)); b.lay(np.s_[:, :], step(-band, 0.45, 0.60), S(farbe, -1.3)); b.lay(np.s_[:, :], step(-band, 0.88, 0.95), S(farbe, -2.3))
+    for _ in range(46): x, y, q = r.random() * b.b, r.random() * b.h, r.uniform(0.018, 0.034); at, u, v = b.window(x, y, q * 1.5); d = lump(q * 1.2, q * 0.9, int(r.integers(9999)), 0.08)(u, v); o = np.clip((u * SUN[0] + v * SUN[1]) / q, -1, 1); b.ton(cover(d) * -o, (0.045, 0, 0.004), at); b.ton(cover(np.abs(d) - 0.0025) * np.clip(-o, 0, 1), (0.10, 0, 0.006), at); b.lay(at, cover(d, 4), height=0.40)
+    b.lay(np.s_[:, :], cover(b.Y - 0.014 - b.wy) * step(b.pen, 0.05, 0.3), S(farbe, 3.6)); b.lay(np.s_[:, :], cover(b.h - 0.020 - b.Y + b.wy, 2) * 0.8, S(farbe, -2.6)); return b
+
+
+def wasser(name):
+    c = ink("#4b87a6"); b = Bahn(name, c, 220, 0.008); f = b.fleck(5, 6, 1); b.lay(np.s_[:, :], step(f, 0.56, 0.59), S(c, 1.0) + [0, -0.01, 0]); b.lay(np.s_[:, :], 1 - step(f, 0.38, 0.41), S(c, -1.4)); r = b.r
+    for _ in range(12): b.strich(r.random() * b.b, r.random() * b.h, r.uniform(0.08, 0.2), 0.012, r.normal() * 8, ink("#bfe3ea"), 0.9, r.choice([-1, 1]) * 0.15)
+    return b
+
+
+def kohle(name):
+    """Kohle, und als "glut" dieselben Stücke mit Feuer dazwischen."""
+    gluehend = name == "glut"; b = Bahn(name, ink("#ffb636") if gluehend else S(KOHLE, -2.0), 230, 0.004, (True, True)); r = b.r
+    if gluehend: f = b.fleck(5, 5, 1); b.lay(np.s_[:, :], step(f, 0.52, 0.62), ink("#ffe58a")); b.lay(np.s_[:, :], 1 - step(f, 0.36, 0.46), ink("#ff7a1e"))
+    for k in range(64):
+        x, y, q = (k * 0.618 % 1) * b.b, (k * 0.382 * 1.7 % 1) * b.h, r.uniform(0.042, 0.078); at, u, v = b.window(x, y, q * 1.6); n = int(r.integers(5, 8)); w = (np.arange(n) + r.random(n) * 0.7) * 6.28 / n; pts = np.stack([np.cos(w) * q * 1.15, np.sin(w) * q], 1); d = polygon(pts, 0.004)(u, v)
+        if gluehend:
+            c = ink(("#5b2016", "#8c2c14", "#c4401a", "#3f1b18")[int(r.integers(4))]); b.lay(at, cover(d - 0.016, 8) * 0.5, ink("#ff8a22")); b.piece(at, d, c, None, shade=(ink("#ff9a2a"), 0.012, 0.9), light=(S(c, 1.5), 0.008, 0.5)); continue
+        c = S(KOHLE, r.uniform(-0.9, 0.9)); b.piece(at, d, c, S(KOHLE, -3.2), (0.002, 0.008), shade=(S(c, -1.3), 0.02, 0.8), light=(S(c, 3.0) + [0, 0, -0.006], 0.008, 0.9)); s = u * np.cos(w[0]) + v * np.sin(w[0]); b.ton(cover(d) * cover(-s), (0.045, 0, -0.006), at); b.lay(at, cover(d), height=0.3 + 0.5 * step(-d, 0, 0.03))
+    return b
+
+
+def kristall(name):
+    c = ink("#5fd6e6"); b = Bahn(name, c, 240, 0.002); r = b.r; x = 0.0
+    while x < b.b: w = r.uniform(0.07, 0.16); b.lay(np.s_[:, :], cover(np.maximum(x - b.X - b.Y * 0.05, b.X + b.Y * 0.05 - x - w)), S(c, r.choice([-1.6, -0.5, 0.8, 1.8]))); b.lay(np.s_[:, :], cover(np.abs(b.X + b.Y * 0.05 - x) - 0.004), ink("#e6fbff")); x += w
+    return b
+
+
+def frucht(name):
+    b = Bahn(name, ink("#5a2c22"), 250, 0.003, (False, False)); r = b.r; farben = [ink(c) for c in ("#b8402c", "#c65a30", "#a83428", "#d08a34", "#8f9a3c")]
+    for x, y, q in sorted(((r.random() * 0.5, r.random() * 0.5, r.uniform(0.055, 0.072)) for _ in range(38)), key=lambda p: p[1]): at, u, v = b.window(x, y, q * 1.6); c = farben[int(min(4, abs(r.normal()) * 2))]; d = lump(q, q * 0.95, int(r.integers(9999)), 0.03)(u, v); b.piece(at, d, c, ink("#3b1a1a"), (0.002, 0.008), shade=(S(c, -1.9), 0.022, 0.85)); b.lay(at, cover(np.hypot(u + q * 0.35, v + q * 0.38) - q * 0.20, 2), S(c, 2.6)); b.strich(x + 0.004, y - q * 0.80, 0.030, 0.010, 70, ink("#4a2f1e"), 1); b.lay(at, cover(d), height=0.3 + 0.5 * step(-d, 0, 0.05))
+    return b
+
+
+def korn(name):
+    c = ink("#d9ab4c"); b = Bahn(name, S(c, -2.4), 251, 0.003, (False, False)); r = b.r
+    for _ in range(330): k = S(c, r.choice([-0.9, 0, 0, 0.9])); x, y, g = r.random() * 0.5, r.random() * 0.5, r.uniform(0, 180); b.strich(x + 0.003, y + 0.004, 0.044, 0.024, g, S(c, -2.8), 0.9, belly=0.5, root=0.6); b.strich(x, y, 0.042, 0.021, g, k, 1, belly=0.5, root=0.6, hoch=0.7); b.strich(x - 0.003, y - 0.003, 0.024, 0.006, g, S(k, 1.6), 0.9)
+    return b
+
+
+def kiste(name):
+    """Seite einer Kiste: vier Bretter, davor ein Rahmen mit Nägeln."""
+    farbe = BRETTER[1]; b = Bahn(name, farbe, 252, 0.003, (False, False)); r = b.r; maserung(b, farbe, 16, 0.9)
+    for y in (0.13, 0.245, 0.37): b.lay(np.s_[:, :], cover(np.abs(b.Y - y - b.wy) - 0.005), S(farbe, -4.2), height=0.2); b.lay(np.s_[:, :], cover(np.abs(b.Y - y - 0.009 - b.wy) - 0.003), S(farbe, 1.5))
+    def leiste(x0, y0, x1, y1, k):
+        c = BRETTER[k]; at, u, v = b.window((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2 + 0.03, (y1 - y0) / 2 + 0.03); d = np.maximum(np.abs(u) - (x1 - x0) / 2, np.abs(v) - (y1 - y0) / 2); b.piece(at, d, c, S(farbe, -4), (0.001, 0.008), shade=(S(c, -1.5), 0.008, 0.8), light=(S(c, 1.7), 0.007, 0.9), cast=(S(farbe, -3), 0.014, 0.5)); b.lay(at, cover(d), height=0.75); quer = x1 - x0 > y1 - y0
+        for _ in range(6): b.strich(r.uniform(x0 + 0.02, x1 - 0.02), r.uniform(y0 + 0.02, y1 - 0.02), 0.13, 0.006, 0 if quer else 90, S(c, r.choice([-1.5, 1.2])), 0.7)
+    leiste(0.0, 0.0, 0.5, 0.075, 2); leiste(0.0, 0.425, 0.5, 0.5, 0); leiste(0.0, 0.0, 0.072, 0.5, 2); leiste(0.428, 0.0, 0.5, 0.5, 0)
+    for x in (0.036, 0.464):
+        for y in (0.037, 0.463): at, u, v = b.window(x, y, 0.03); b.lay(at, cover(np.hypot(u, v - 0.003) - 0.012), S(farbe, -3.5)); b.lay(at, cover(np.hypot(u, v) - 0.009), S(EISEN, -0.5)); b.lay(at, cover(np.hypot(u + 0.003, v + 0.003) - 0.003), S(EISEN, 2.5))
+    return b
+
+
+def haut(name): return Bahn(name, ink("#31426e"), 260)  # folgt mit der Denkerhütte
+
+
+MALER = {"rinde": rinde, "stange": stange, "balken": balken, "brett": brett, "hirn": hirn, "stroh": stroh, "strohkante": strohkante, "schindel": schindel, "schiefer": schiefer, "bruchstein": bruchstein, "stein": stein, "fels": fels, "lehm": lehm, "haut": haut, "banner": tuch, "tuch": tuch, "leinen": leinen, "korb": korb,
+         "wasser": wasser, "bronze": metall, "eisen": metall, "seil": seil, "kohle": kohle, "glut": kohle, "kristall": kristall, "frucht": frucht, "korn": korn, "kiste": kiste}
+RELIEF = {"tuch": 0.5, "banner": 0.5, "wasser": 0.6, "glut": 0.0, "kristall": 0.0, "stroh": 1.2, "bruchstein": 1.5, "rinde": 1.3}
+
+
+def relief(b, kraft):
+    """Neigung aus der gemalten Höhe als Relief-Bild (rot nach rechts, grün nach oben, blau aus der Fläche heraus)."""
+    h = b.height; w = np.array([1, 4, 6, 4, 1]) / 16
+    for achse in (0, 1):
+        rand = np.concatenate([np.take(h, [-2, -1], achse), h, np.take(h, [0, 1], achse)], achse) if b.um[1 - achse] else np.pad(h, [(2, 2) if a == achse else (0, 0) for a in (0, 1)], "edge"); h = sum(w[i] * np.take(rand, np.arange(i, i + h.shape[achse]), achse) for i in range(5))
+    dx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) * N / 2; dy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * N / 2
+    if not b.um[0]: dx[:, [0, -1]] = 0
+    if not b.um[1]: dy[[0, -1]] = 0
+    n = np.stack([-dx * 0.05 * kraft, dy * 0.05 * kraft, np.ones_like(h)], -1); return n / np.sqrt((n * n).sum(-1, keepdims=True)) * 0.5 + 0.5
+
+
+def malen(ordner, namen=()):
+    """Alle Felder malen, oder nur die genannten in die vorhandenen Bilder hinein."""
+    pfade = [os.path.join(ordner, n) for n in ("haeuser.png", "haeuser_n.png")]; r = RAND // 2
+    if namen: blaetter = [np.array(Image.open(p).convert("RGB")) for p in pfade]
+    else: blaetter = [np.full((BLATT, BLATT, 3), c, np.uint8) for c in ((128, 128, 128), (128, 128, 255))]
+    for name, (x, y, w, h, px) in FELDER.items():
+        art = name.rstrip("0123456789")
+        if art not in MALER or namen and art not in namen and name not in namen: continue
+        b = MALER[art](name)
+        for bild, blatt in zip((from_oklab(b.lab), relief(b, RELIEF.get(art, 1.0))), blaetter):
+            klein = (np.clip(bild, 0, 1).reshape(h, 2, w, 2, 3).mean((1, 3)) * 255 + 0.5).astype(np.uint8)
+            blatt[y:y + h, x:x + w] = klein; blatt[y - r:y, x:x + w] = klein[:1]; blatt[y + h:y + h + r, x:x + w] = klein[-1:]  # Ränder verlängern, sonst mischt sich in der Ferne das Nachbarfeld hinein
+    for p, bild in zip(pfade, blaetter): Image.fromarray(bild).save(p, optimize=True)
+
+
+if __name__ == "__main__":
+    namen = sys.argv[1:]; ordner = namen.pop(0) if namen and "/" in namen[0] else os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/buildings/"); malen(ordner, namen)
