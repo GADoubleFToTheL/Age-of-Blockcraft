@@ -13,5 +13,6 @@
 	"attack_min_strength": 0.1,
 	"attack_reach": 3.0,
 	"order_reach": 60.0,
-	"model": "character-k"
+	"model": "gatherer",
+	"cloth": "#3f74d8"
 }

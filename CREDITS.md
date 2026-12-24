@@ -29,6 +29,9 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
 - `assets/blocks/` und daraus die Würfel `dirt`, `stone`, `wood` und `clay` in `assets/items/`: `bloecke.py` mit `malkasten.py` und `wuerfel.py`.
 - Alle übrigen Bilder in `assets/items/`, alle in `assets/abilities/` und `assets/effects/flame.png`: als Körper gerechnet und beleuchtet
   mit `formen.py` und `werkstoffe.py`, die Motive stehen in `rohstoffe.py`, `werkzeug.py`, `ausruestung.py` und `faehigkeiten.py`.
+- `assets/units/` (Körper, Kleidung, Gesichter und Bilder aller Einheiten und Klassen) und in `assets/weapons/` die Waffen `club`, `spear`, `bow`, `iron_sword`,
+  `pistol`, `machine_gun` und `rocket_launcher`: `figuren.py` mit `huellen.py`, die Waffen aus denselben Formen wie ihre Bilder in der Leiste.
+  Fremd ist daran nur das Gerüst mit den Bewegungen, siehe „Blocky Characters“ unten.
 
 ## Grafiken von Kenney (CC0)
 
@@ -38,14 +41,13 @@ Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
 
 - `assets/ui/` – aus „UI Pack - Adventure“ (https://opengameart.org/content/ui-pack-adventure), unverändert.
   `theme.tres` (gemeinsames Aussehen der Fenster) ist eigene Arbeit auf Basis dieser Bilder.
-- `assets/units/` – aus „Blocky Characters“ 2.0 (https://opengameart.org/content/blocky-characters), unverändert.
-  Nur `leader.glb` (Anführer des Gegners) hat dazu eine selbst gebaute Krone.
-- `assets/weapons/` – aus „Blaster Kit“ 2.1 (https://opengameart.org/content/blaster-kit). Die Farben (`colormap.png`)
+- `assets/units/` – Gerüst und Bewegungen aus „Blocky Characters“ 2.0 (https://opengameart.org/content/blocky-characters), unverändert.
+  Körper und Bilder sind eigene Arbeit, siehe oben.
+- `assets/weapons/`: `rocket` und `smoke` aus „Blaster Kit“ 2.1 (https://opengameart.org/content/blaster-kit). Die Farben (`colormap.png`)
   wurden von Kunststoff-Bunt auf Stahl und Holz geändert.
   `pickaxe`, `axe` und `shovel` sind aus dem „Survival Kit“ (https://opengameart.org/content/survival-kit), `sword` aus
   „Mini Characters“ (https://opengameart.org/content/mini-characters): gedreht, vergrößert, das Schwert schmaler, Stiel und Kopf getrennt gefärbt.
-  `bow` und `arrow` sind ebenfalls aus „Mini Characters“: gedreht, vergrößert, mit zwei festen Farben für Holz und Metall.
-  `spear` ist eigene Arbeit.
+  `arrow` ist ebenfalls aus „Mini Characters“: gedreht, vergrößert, mit zwei festen Farben für Holz und Metall.
 - `assets/effects/flash_*.png` – Mündungsfeuer aus dem „Particle Pack“ (https://opengameart.org/content/particle-pack-80-sprites), verkleinert.
 - `assets/buildings/survival/` – aus „Survival Kit“ (https://opengameart.org/content/survival-kit), unverändert.
 - `assets/buildings/castle/` – aus „Castle Kit“ (https://opengameart.org/content/castle-kit), unverändert.

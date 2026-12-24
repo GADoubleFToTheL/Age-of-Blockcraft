@@ -37,6 +37,8 @@ func _faces_of(root: Node3D, on_ground: bool) -> Array[Face]:
 		for surface: int in mesh.mesh.get_surface_count():
 			var arrays: Array = mesh.mesh.surface_get_arrays(surface)
 			var material := mesh.get_active_material(surface) as BaseMaterial3D
+			if material == null:  # Figuren: figure.gdshader zeichnet das Bild aus dem Modell, auch nur von vorn
+				material = mesh.mesh.surface_get_material(surface) as BaseMaterial3D
 			for i: int in range(0, arrays[Mesh.ARRAY_INDEX].size(), 3):
 				var points: PackedVector3Array = []
 				var uvs: PackedVector2Array = []

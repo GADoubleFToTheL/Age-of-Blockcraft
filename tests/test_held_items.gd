@@ -44,7 +44,7 @@ func test_color_changes_only_the_head_of_this_one() -> void:
 
 
 func test_figure_swaps_the_model_when_only_the_color_changes() -> void:
-	var figure: Figure = auto_free(Figure.create("character-k", 1.8, Color.WHITE))
+	var figure: Figure = auto_free(Figure.create("gatherer", 1.8, Color.WHITE))
 	figure.hold("sword", Color.RED)
 	var first: Node3D = figure._weapon
 	figure.hold("sword", Color.RED)
@@ -55,7 +55,7 @@ func test_figure_swaps_the_model_when_only_the_color_changes() -> void:
 
 ## Beim Laufen schwingen die Arme; mit Schusswaffe bleibt der rechte oben, mit Werkzeug schwingt er mit.
 func test_gun_stays_up_while_walking() -> void:
-	var figure: Figure = auto_free(Figure.create("character-k", 1.8, Color.WHITE))
+	var figure: Figure = auto_free(Figure.create("gatherer", 1.8, Color.WHITE))
 	add_child(figure)
 	figure._animations.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for gun: bool in [true, false]:

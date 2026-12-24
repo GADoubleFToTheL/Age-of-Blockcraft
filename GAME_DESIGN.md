@@ -473,10 +473,11 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
 - Grafik-Einstellungen bleiben in `data/settings.json`, der Spieler stellt sie im Spiel um (siehe 6f).
 - Bis dahin bleiben neue Fenster (Etappe 7 und 8) bewusst schlicht.
 
-**Stand Etappe 9 (umgesetzt):** Stil „freie Asset-Pakete“ von Kenney (CC0), Quellen in `CREDITS.md`. Die Bilder der Blöcke, Gegenstände und Fähigkeiten sind inzwischen selbst gemalt.
+**Stand Etappe 9 (umgesetzt):** Stil „freie Asset-Pakete“ von Kenney (CC0), Quellen in `CREDITS.md`. Die Bilder der Blöcke, Gegenstände und Fähigkeiten und alle Figuren sind inzwischen selbst gemalt.
 - Blöcke: eigene Bilder in `assets/blocks/` (Stil in `tools/malen/STIL.md`), Zuordnung als `"texture"` in `data/blocks.json`. Eine Bilddatei kann mehrere Fassungen enthalten, die das Gelände mischt,
   und ein Relief daneben haben (`_n` am Ende). Weiche Farbflecken über viele Blöcke verhindern, dass sich große Flächen sichtbar wiederholen.
-- Einheiten und Spielfigur: Modelle in `assets/units/`, Zuordnung als `"model"` in `data/units.json` / `data/player.json`.
+- Einheiten und Spielfigur: eigene, gemalte Modelle in `assets/units/` (Stil in `tools/malen/STIL.md`), Zuordnung als `"model"` in `data/units.json`, `data/classes.json` und `data/player.json`.
+  Jede Figur ist an einem Merkmal zu erkennen, jeder Soldat hält seine Waffe (`"weapon"`). Blau oder Rot (`"cloth"` in `data/player.json` / `data/ai.json`) färbt nur Kleidung und Armbinden.
 - Gebäude: aus Einzelteilen in `assets/buildings/` zusammengesetzt, Liste als `"model"` in `data/buildings.json`.
 - Gegenstände: eigene Bilder in `assets/items/` (Stil in `tools/malen/STIL_BILDER.md`), Zuordnung als `"icon"` in `data/items.json`. Fenster: ein gemeinsames Aussehen in `assets/ui/theme.tres`.
 - Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"` bei `"graphics"` in `data/settings.json` (in der Karte ist er

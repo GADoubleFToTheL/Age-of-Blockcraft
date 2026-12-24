@@ -2,7 +2,7 @@
 
 Ablauf für ein Bild:  modell = [(teil, WERKSTOFF), …]   ->   bild(modell, "werkzeug", "items/stone_pickaxe")
 Ansehen:              blatt("mein_blatt.png", ["items/stone_pickaxe", …])
-Beispiele mit allem:  muster.py
+Beispiele mit allem:  werkzeug.py, faehigkeiten.py
 """
 import copy, os, sys, time
 import formen

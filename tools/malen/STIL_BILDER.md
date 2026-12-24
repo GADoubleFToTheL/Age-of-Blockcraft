@@ -1,7 +1,8 @@
 # Stil der Bilder: eine Seite für alle
 
 Ein Bild ist eine Funktion, die `modell, art` (oder `modell, art, dict(…)`) zurückgibt. `bild(modell, art, "items/name")` macht den Rest:
-Kamera, Einpassen, Licht, Kantenlicht, Schärfe, Umriss, Schatten. Muster: `muster.py`, Bausteine: `werkstoffe.py`, Zielbild: `leit_blatt.png`.
+Kamera, Einpassen, Licht, Kantenlicht, Schärfe, Umriss, Schatten. Beispiele: `werkzeug.py` (feste Dinge), `faehigkeiten.py` (Licht),
+Bausteine: `werkstoffe.py`, Ziel: die fertigen Bilder in `assets/items/` und `assets/abilities/`.
 
 ## Feste Werte (nicht ändern)
 | Was | Wert |
