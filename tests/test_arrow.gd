@@ -121,6 +121,8 @@ func test_thrower_reaches_walled_in_high_and_deep_targets() -> void:
 		target.global_position = at
 		world.wall = wall
 		var unit: Villager = _unit(village, data, Vector3.ZERO, world)
+		unit.rotation.y = -PI / 2.0  # schaut schon zum Ziel, sonst dreht er sich erst um
+		unit._heading = unit.rotation.y
 		unit.order_attack(target)
 		unit._physics_process(0.1)
 		var arrows: Array[Node] = get_children().filter(func(child: Node) -> bool: return child is Arrow and not child.is_queued_for_deletion())
