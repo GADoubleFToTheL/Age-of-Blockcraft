@@ -5,7 +5,7 @@ extends Control
 ## "trained_in" dieses Gebäude ist, mit Kosten, Knopf „Ausbilden“ und dem Grund, falls es (noch) nicht geht. Darunter steht, wer gerade
 ## ausgebildet wird. Die Regeln selbst stehen in Building.train_problem und train.
 
-const TEXT_WIDTH: float = 560.0  ## Punkte, breiter wird die Beschreibung nicht
+const TEXT_WIDTH: float = 660.0  ## Punkte: So passt jeder Satz aus buildings.json in eine Zeile
 ## "opens" -> wofür es die Hände der Figur braucht: Aus der Karte geht es nicht.
 const ON_SITE: Dictionary = {"stock": "Rohstoffe herausnehmen", "crafting": "Herstellen", "enchanting": "Verzaubern", "convert": "Umwandeln"}
 
@@ -20,7 +20,7 @@ var _title: Label
 var _state: Label
 var _about: Label
 var _on_site: Label
-var _rows: VBoxContainer
+var _rows: GridContainer  ## Name und Kosten, Knopf, Grund einer Sperre
 var _queue: Label
 var _shown: Array = []  ## Gebäude-Art und ihr "opens" (leer: Baustelle), wofür gerade Zeilen stehen
 var _buttons: Dictionary = {}  ## Einheiten-id -> Knopf
@@ -59,7 +59,9 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	box.add_child(HSeparator.new())
 	_about = _add_text(box)
 	_on_site = _add_text(box)
-	_rows = VBoxContainer.new()
+	_rows = GridContainer.new()
+	_rows.columns = 3
+	_rows.add_theme_constant_override("h_separation", 12)
 	box.add_child(_rows)
 	_queue = Label.new()
 	box.add_child(_queue)
@@ -117,23 +119,19 @@ func _rebuild(trains: bool) -> void:
 	if not trains:
 		return
 	for unit_id: String in units_at(_building.building_id, _units):
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		_rows.add_child(row)
 		var label := Label.new()
-		label.custom_minimum_size.x = 340.0
 		label.text = "%s (%s)" % [String(_units[unit_id].get("name", unit_id)), BuildMode.cost_text(_units[unit_id].get("cost", {}), _items)]
-		row.add_child(label)
+		_rows.add_child(label)
 		var button := Button.new()
 		button.text = "Ausbilden"
 		button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
 		button.pressed.connect(func() -> void:
 			if is_instance_valid(_building):  # das Gebäude kann inzwischen zerstört sein
 				_building.train(unit_id, _units, _items, _inventory))
-		row.add_child(button)
+		_rows.add_child(button)
 		var reason := Label.new()
 		reason.modulate = Color(1, 1, 1, 0.6)
-		row.add_child(reason)
+		_rows.add_child(reason)
 		_buttons[unit_id] = button
 		_reasons[unit_id] = reason
 
