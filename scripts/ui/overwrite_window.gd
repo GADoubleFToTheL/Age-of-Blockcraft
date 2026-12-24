@@ -1,7 +1,8 @@
 class_name OverwriteWindow
 extends Control
 ## Frage vor dem Speichern: Auf dem Platz liegt inzwischen ein Stand, den dieses Spiel nicht kennt (SaveGame.other_save).
-## Beide stehen mit Klasse, Spielzeit und Datum da. Solange die Frage offen ist, steht das Spiel still.
+## Beide stehen mit Klasse, Spielzeit und Datum da, dazu das Spiel, das dadurch keinen Platz mehr hat. Solange die Frage offen ist, steht
+## das Spiel still.
 
 signal answered(answer: String)  ## "overwrite", "skip" (nicht speichern) oder "back" (Esc)
 
@@ -56,6 +57,10 @@ func _build(header: Dictionary, leaving: bool, again: bool) -> void:
 	_add_line(box, MainMenu.slot_text(slot, SaveGame.read_header(slot), modes, problem, classes, difficulties)) \
 		.add_theme_color_override("font_color", MainMenu.WARNING_COLOR)
 	_add_line(box, "Dieses Spiel – %s" % MainMenu.save_text(header, modes, classes, difficulties))
+	var displaced: String = MainMenu.displaced_text(slot, header, header["block_names"], modes, classes, difficulties)
+	if not displaced.is_empty():
+		_add_line(box, "Auf einen Platz passen zwei Spiele. Überschreibst du, steht nicht mehr auf dem Startbildschirm:\n" + displaced) \
+			.add_theme_color_override("font_color", MainMenu.WARNING_COLOR)
 	_add_button(box, "Überschreiben", "overwrite")
 	_add_button(box, "Ohne Speichern gehen" if leaving else "Nicht speichern", "skip")
 	_esc = _add_line(box, "Esc: weiterspielen")

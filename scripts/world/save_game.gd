@@ -50,6 +50,12 @@ static func damaged_path(slot: int, number: int) -> String:
 	return "%s/slot_%d_damaged_%d.sav" % [dir, slot, number]
 
 
+## Ebenso heile Stände, die ihren Platz verlieren (_move_over): Der Startbildschirm zeigt sie nicht mehr, aber keiner ist weg.
+## shortcut: ohne Obergrenze (rund 1 MB je Datei), nötig erst, wenn jemand Hunderte Spiele auf demselben Platz beginnt
+static func kept_path(slot: int, number: int) -> String:
+	return "%s/slot_%d_replaced_%d.sav" % [dir, slot, number]
+
+
 static func write(slot: int, header: Dictionary, state: Dictionary) -> bool:
 	return store(slot, pack(header, state))
 
@@ -80,7 +86,7 @@ static func store(slot: int, content: PackedByteArray) -> bool:
 		DirAccess.remove_absolute(tmp)
 		return false
 	var room: bool = not FileAccess.file_exists(last) \
-		or (_move(last, replaced_path(slot)) if _is_sound(last) else _set_aside(last, slot))
+		or (_move_over(last, replaced_path(slot), slot) if _is_sound(last) else _set_aside(last, slot))
 	if not (room and _move(tmp, last)):
 		if not FileAccess.file_exists(last):
 			_move(replaced_path(slot), last)
@@ -92,49 +98,95 @@ static func store(slot: int, content: PackedByteArray) -> bool:
 		DirAccess.remove_absolute(replaced_path(slot))
 	else:
 		_make_previous(slot)  # auch einen ganz jungen, wenn ihn ein zweites Fenster geschrieben hat
-	_known[slot] = FileAccess.get_md5(last)
-	_own[slot] = _known[slot]
+	_own[slot] = FileAccess.get_md5(last)
+	_known[slot] = _own[slot]
 	return true
 
 
-## Das Betriebssystem bringt Geschriebenes erst nach einigen Sekunden wirklich auf die Platte, und Godot kann das nicht
-## erzwingen. Wer zweimal kurz nacheinander speichert, behält deshalb den älteren vorigen: sonst träfe ein Stromausfall beide.
+## Wer zweimal kurz nacheinander speichert, behält den älteren vorigen: sonst träfe ein Stromausfall beide.
 static func _too_soon(slot: int) -> bool:
-	return absf(Time.get_unix_time_from_system() - FileAccess.get_modified_time(replaced_path(slot))) < settle_seconds \
-		and _is_sound(previous_path(slot)) and _game(replaced_path(slot)) == _game(path(slot))
+	return _is_young(replaced_path(slot)) and _is_sound(previous_path(slot)) and supersedes(_header(path(slot)), _header(replaced_path(slot)))
 
 
-## Der ersetzte Stand wird zum vorigen; ist er aus einem anderen Spiel als der letzte, zum vorigen Spiel. Klappt das nicht gleich,
-## holt _recover es nach.
-static func _make_previous(slot: int) -> void:
+## Das Betriebssystem bringt Geschriebenes erst nach einigen Sekunden wirklich auf die Platte, und Godot kann das nicht erzwingen.
+static func _is_young(file_path: String) -> bool:
+	return absf(Time.get_unix_time_from_system() - FileAccess.get_modified_time(file_path)) < settle_seconds
+
+
+## Der ersetzte Stand wird zum vorigen; ist er aus einem anderen Spiel als der letzte oder tauscht mit ihm (swapped), zum vorigen
+## Spiel. Klappt das nicht gleich, holt _recover es nach.
+static func _make_previous(slot: int, swapped: bool = false) -> void:
 	var replaced: String = replaced_path(slot)
-	var previous: String = previous_path(slot)
-	var other: String = other_game_path(slot)
 	var game: int = _game(path(slot))
 	# Der letzte Stand des anderen Spiels war kaputt und ist schon beiseitegelegt: Dann bleibt von ihm der vorige.
-	if not FileAccess.file_exists(replaced) and FileAccess.file_exists(previous) and not _game(previous) in [game, _game(other)]:
-		_move(previous, replaced)
+	if not FileAccess.file_exists(replaced) and _previous_moves_on(slot, game):
+		_move(previous_path(slot), replaced)
 	if not FileAccess.file_exists(replaced):
 		return
-	var target: String = previous if game in [_game(replaced), -1] else other
 	if not _is_sound(replaced):
 		_set_aside(replaced, slot)
-	elif not FileAccess.file_exists(target) or _is_sound(target) or _set_aside(target, slot):
-		_move(replaced, target)
+	else:
+		_move_over(replaced, previous_path(slot) if not swapped and game in [_game(replaced), -1] else other_game_path(slot), slot)
 
 
-## Kennung des Spiels, aus dem dieser Stand ist. Stände von früher haben keine: 0. Fehlt er oder ist er kaputt: -1.
+## Ist der vorige Stand aus einem anderen Spiel als diesem und als voriges Spiel nicht schon da?
+static func _previous_moves_on(slot: int, game: int) -> bool:
+	return not _game(previous_path(slot)) in [game, -1] and not supersedes(_header(other_game_path(slot)), _header(previous_path(slot)))
+
+
+## Was auf dem Startbildschirm keinen Platz mehr hat, sobald hier dieses Spiel gespeichert ist (header: seine Kopfdaten, {} = ein neues).
+static func displaced(slot: int, header: Dictionary) -> Array:
+	_recover(slot)
+	var game: int = header.get("game", 0)
+	var last: int = _game(path(slot))
+	var result: Array = [PREVIOUS]
+	if not last in [game, -1]:  # der letzte wird zum vorigen Spiel
+		result = [PREVIOUS, OTHER_GAME]
+	elif last == -1 and _previous_moves_on(slot, game):
+		result = [OTHER_GAME]
+	return result.filter(func(which: int) -> bool: return not supersedes(header, _header(_file(slot, which))))
+
+
+## Kennung des Spiels, aus dem dieser Stand ist; -1 = er fehlt oder ist kaputt.
 static func _game(file_path: String) -> int:
+	return int(_header(file_path).get("game", -1))
+
+
+## Kopfdaten einer Datei, ohne gleich den ganzen Stand auszupacken; leer, wenn sie fehlt oder kaputt ist.
+static func _header(file_path: String) -> Dictionary:
 	var file: FileAccess = FileAccess.open(file_path, FileAccess.READ) if _is_sound(file_path) else null
 	var header: Variant = null if file == null else file.get_var()
-	return int(header.get("game", 0)) if header is Dictionary else -1
+	if header is Dictionary and header.get("game", 0) != 0:
+		return header
+	var parts: Array = _load(file_path)  # von früher: Die Kennung steckt im Inhalt
+	return {} if parts.is_empty() else parts[0]
 
 
 static func _set_aside(file_path: String, slot: int) -> bool:
+	var name_of: Callable = damaged_path if _load(file_path).is_empty() else kept_path
 	var number: int = 1
-	while FileAccess.file_exists(damaged_path(slot, number)):
+	while FileAccess.file_exists(name_of.call(slot, number)):
 		number += 1
-	return _move(file_path, damaged_path(slot, number))
+	return _move(file_path, name_of.call(slot, number))
+
+
+## Umbenennen, auch wenn schon etwas so heißt. Überschrieben wird nur, was ein Stand überflüssig macht, der sicher auf der Platte
+## liegt. Alles andere kommt vorher beiseite, das vorige Spiel immer: Es stand auf dem Startbildschirm.
+static func _move_over(from: String, to: String, slot: int) -> bool:
+	if FileAccess.file_exists(to):
+		var other: String = other_game_path(slot)
+		var spare: bool = to != other and [from, other].any(func(file_path: String) -> bool:
+			return not _is_young(file_path) and supersedes(_header(file_path), _header(to)))
+		if not spare and not _set_aside(to, slot):
+			return false
+	return _move(from, to)
+
+
+## Macht der erste Stand den zweiten überflüssig (Kopfdaten)? Nur im selben Spiel, wenn er mindestens so weit gespielt ist, und in
+## derselben Fassung: Was eine neuere gespeichert hat, lädt eine ältere nicht, den Stand davor vielleicht schon.
+static func supersedes(newer: Dictionary, older: Dictionary) -> bool:
+	return not newer.is_empty() and ["game", "version", "block_names"].all(func(key: String) -> bool: return newer.get(key) == older.get(key)) \
+		and float(newer.get("play_time", 0.0)) >= float(older.get("play_time", 0.0))
 
 
 ## Umbenennen mit etwas Geduld: Virenscanner halten frisch geschriebene Dateien unter Windows kurz fest.
@@ -163,20 +215,20 @@ static func _recover(slot: int) -> void:
 		_make_previous(slot)
 
 
-## Der Spieler nimmt den vorigen Stand oder das vorige Spiel: Er rückt an die Stelle des letzten. Der ist beim vorigen Stand nicht
-## ladbar und kommt beiseite; das vorige Spiel und das letzte tauschen. false = es ging nicht, nichts ist verloren.
+## Der Spieler nimmt den vorigen Stand oder das vorige Spiel: Er rückt an die Stelle des letzten. Ist der heil (beim vorigen Stand dann
+## aus einer anderen Fassung), wird er zum vorigen Spiel, sonst kommt er beiseite. false = es ging nicht, nichts ist verloren.
 static func take(slot: int, which: int) -> bool:
 	_recover(slot)
 	var last: String = path(slot)
 	if not _is_sound(_file(slot, which)):
 		return false
-	if FileAccess.file_exists(last) \
-			and not (_move(last, replaced_path(slot)) if which == OTHER_GAME and _is_sound(last) else _set_aside(last, slot)):
+	var swap: bool = not _load(last).is_empty() and (which == OTHER_GAME or not FileAccess.file_exists(other_game_path(slot)))
+	if FileAccess.file_exists(last) and not (_move_over(last, replaced_path(slot), slot) if swap else _set_aside(last, slot)):
 		return false
 	if not _move(_file(slot, which), last):
 		_move(replaced_path(slot), last)
 		return false
-	_make_previous(slot)
+	_make_previous(slot, swap)
 	return true
 
 
@@ -194,8 +246,9 @@ static func read_header(slot: int, which: int = LAST) -> Dictionary:
 ## Der ganze Stand ({} = leer oder beschädigt).
 static func read(slot: int, which: int = LAST) -> Dictionary:
 	if which == LAST:
-		remember(slot)
-		_own[slot] = _known[slot]
+		_recover(slot)
+		_own[slot] = FileAccess.get_md5(path(slot))
+		_known[slot] = _own[slot]
 	return _read(slot, 1, which)
 
 
@@ -208,15 +261,21 @@ static func _read(slot: int, index: int, which: int) -> Dictionary:
 ## Was jetzt auf dem Platz liegt, darf dieses Spiel ohne Rückfrage überschreiben.
 static func remember(slot: int) -> void:
 	_recover(slot)
-	_known[slot] = FileAccess.get_md5(path(slot))
 	_own.erase(slot)
+	_known[slot] = _seen(slot)
+
+
+## Kennung dessen, was auf dem Platz liegt. Bis ein neues Spiel zum ersten Mal speichert, zählt das vorige Spiel mit: Dann verliert es
+## seinen Platz.
+static func _seen(slot: int) -> String:
+	return FileAccess.get_md5(path(slot)) + ("" if _own.has(slot) else FileAccess.get_md5(other_game_path(slot)))
 
 
 ## Liegt auf dem Platz ein heiler Stand, der erst nach dem Laden oder letzten Speichern dieses Spiels dorthin kam (zweites
 ## Fenster, hineinkopiert)? Dann seine Kennung, sonst "". Vor dem Überschreiben fragt das Spiel (world.gd).
 static func other_save(slot: int) -> String:
 	_recover(slot)
-	var found: String = FileAccess.get_md5(path(slot))
+	var found: String = _seen(slot)
 	return "" if found == _known.get(slot, "") or _load(path(slot)).is_empty() else found
 
 
@@ -256,6 +315,8 @@ static func _load(file_path: String) -> Array:
 		for key: String in TYPES:
 			if part.has(key) and typeof(part[key]) != TYPES[key]:
 				return []
+	if header.get("game", 0) == 0:  # von früher, ohne Kennung: Der Inhalt ist eine. Wer hier weiterspielt, nimmt sie mit.
+		header["game"] = _checksum(content).decode_u32(0)
 	_sound[_stamp(file_path)] = true
 	return [header, state]
 
@@ -288,14 +349,16 @@ static func problem(header: Dictionary, block_names: Array, modes: Dictionary) -
 	if not modes.has(header.get("mode", "")):
 		return "Den Spielmodus gibt es nicht mehr"
 	var saved: Array = header.get("block_names", [])
-	if saved.size() > block_names.size() or saved != block_names.slice(0, saved.size()):
+	if saved.size() > block_names.size() and saved.slice(0, block_names.size()) == block_names:
+		return "Stammt aus einer neueren Spielversion"
+	if saved != block_names.slice(0, saved.size()):
 		return "Passt nicht mehr zu den Blöcken des Spiels"
 	return ""
 
 
 ## Wie problem, aber für einen Stand dieses Platzes: erkennt auch Schäden.
 static func slot_problem(slot: int, block_names: Array, modes: Dictionary, which: int = LAST) -> String:
-	if not exists(slot):
+	if not exists(slot) or which != LAST and not FileAccess.file_exists(_file(slot, which)):
 		return NO_SAVE
 	var header: Dictionary = read_header(slot, which)
 	return BROKEN if header.is_empty() else problem(header, block_names, modes)

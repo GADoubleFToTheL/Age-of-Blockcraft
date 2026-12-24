@@ -216,13 +216,17 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - **Eine Minute Abstand:** Wer zweimal innerhalb einer Minute speichert, behält als vorigen den älteren Stand, der dazwischen entfällt.
   Frisch Gespeichertes liegt erst nach einigen Sekunden wirklich auf der Platte: So trifft ein Stromausfall nicht beide Stände.
 - **Zwei Spiele je Platz:** Wer auf einem belegten Platz „Neues Spiel“ wählt, behält das alte. Es steht als „voriges Spiel“ darunter, mit dem Knopf
-  „Voriges Spiel laden“. Dann tauschen die beiden. Weiterspielen ersetzt das andere nie. Erst ein drittes Spiel auf demselben Platz verdrängt das vorige;
-  davor steht rot da, welches verloren geht. Erkannt werden Spiele an einer Kennung in den Kopfdaten (`game`), alte Stände haben keine.
+  „Voriges Spiel laden“. Dann tauschen die beiden. Weiterspielen ersetzt das andere nie. Erst ein drittes Spiel auf demselben Platz verdrängt das vorige
+  vom Startbildschirm; davor steht orange da, welches. Gelöscht wird es auch dann nicht, seine Datei bleibt mit neuem Namen im selben Ordner.
+  Erkannt werden Spiele an einer Kennung in den Kopfdaten (`game`), bei Ständen von früher ergibt sie sich aus dem Inhalt.
+- **Stand aus einer neueren Fassung** (jemand startet noch einmal eine ältere): Er steht als „nicht ladbar: …“ da, auch als voriges Spiel. Lädt der
+  Stand davor noch, bietet der Platz ihn an. Wer ihn nimmt, sieht den neueren danach als voriges Spiel; ist das schon belegt, bleibt nur seine Datei.
 - **Speichern geht sofort,** auch kurz nach dem Start, wenn die Landschaft noch lädt. Der Stand zeigt genau den Augenblick, in dem es beginnt.
 - **Rückfrage vor dem Überschreiben:** Liegt auf dem Platz inzwischen ein anderer Stand (Spiel in zwei Fenstern offen, Datei hineinkopiert), steht
-  das Spiel still und zeigt beide mit Klasse, Spielzeit und Datum: „Überschreiben“, „Nicht speichern“ oder Esc. Die erste Sekunde sind die Knöpfe
-  grau, damit kein Klick aus dem Kampf antwortet. Kommt während der Frage noch ein neuerer Stand auf den Platz, fragt das Spiel mit den neuen Angaben
-  noch einmal. Der überschriebene Stand bleibt als voriger liegen. Das automatische Speichern fragt wegen desselben Stands nur einmal.
+  das Spiel still und zeigt beide mit Klasse, Spielzeit und Datum: „Überschreiben“, „Nicht speichern“ oder Esc. Verschwindet dadurch ein weiteres Spiel
+  vom Startbildschirm, steht auch das da. Die erste Sekunde sind die Knöpfe grau, damit kein Klick aus dem Kampf antwortet. Kommt während der Frage
+  noch ein neuerer Stand auf den Platz, fragt das Spiel mit den neuen Angaben noch einmal. Der überschriebene Stand bleibt liegen: als voriger, wenn er
+  aus demselben Spiel ist, sonst als voriges Spiel. Das automatische Speichern fragt wegen desselben Stands nur einmal.
 - **Solange nicht gespeichert wird** (abgelehnt oder fehlgeschlagen), steht oben links: „Wird gerade nicht gespeichert! Zum Speichern: Esc, dann
   „Speichern““. Lässt sich eine Datei nicht umbenennen, meldet das Spiel „Speichern fehlgeschlagen!“, und die älteren Stände bleiben, wie sie waren.
 - **Fehler hinterlassen eine Spur:** Die Versionsnummer, z. B. „Version 0.1 vom 24.12.2026 (9de1bfc)“, steht auf dem Startbildschirm unten rechts,
