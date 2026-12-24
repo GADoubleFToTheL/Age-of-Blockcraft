@@ -3,7 +3,8 @@ messen.py [ordner/] [namen …]   ohne Ordner: assets/blocks/
 Kontrast      Streuung der Helligkeit durch den Mittelwert, auf einer Wand aus gemischten Fassungen, ohne Verläufe über mehr als einen Block
 Wiederholung  so ähnlich ist die Wand sich selbst, einen Block weiter rechts / weiter unten (1 = gleich, ab etwa 0,45 zählt das Auge mit)
 Ränder        Sprung von Bild zu Bild gegen den Sprung zwischen zwei Bildpunkten innen, alle Fassungen gegen alle, links-rechts und
-              oben-unten, je Mittelwert und 99. Hundertstel (1 = unsichtbar, ab etwa 1,5 sieht man die Naht)"""
+              oben-unten, je Mittelwert und 99. Hundertstel (1 = unsichtbar, ab etwa 1,5 sieht man die Naht)
+Saum          Helligkeit des dunkelsten Rands (1 oder 8 Bildpunkte breit) minus Bildmittel, in Stufen von 255 (unter -1 zeichnet eine Wand ein Gitter)"""
 import glob, os, sys
 import numpy as np
 from PIL import Image
@@ -48,10 +49,15 @@ def edges(first, second, down):
     return jump.mean() / inner.mean(), np.percentile(jump, 99) / np.percentile(inner, 99)
 
 
+def rim(t):
+    a = (t @ LUMA).mean(0)
+    return min(s.mean() for k in (1, 8) for s in (a[:k], a[-k:], a[:, :k], a[:, -k:])) - a.mean()
+
+
 if __name__ == "__main__":
     names = sys.argv[1:]; folder = names.pop(0) if names and "/" in names[0] else os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/blocks/")
     names = names or [os.path.basename(f)[:-4] for f in sorted(glob.glob(folder + "/*.png")) if not f.endswith("_n.png")]
-    print(f"{'':12} Fassungen  Farbe    hell satt | Kontrast  Wiederholung | Ränder links-rechts  oben-unten")
+    print(f"{'':12} Fassungen  Farbe    hell satt | Kontrast  Wiederholung | Ränder links-rechts  oben-unten |  Saum")
     for name in names:
         t = tiles(f"{folder}/{name}.png"); mean = t.mean((0, 1, 2)); c, right, down = look(t); a, b = edges(t, t, False), edges(t, t, True)
-        print(f"{name:12} {len(t):9}  #{''.join('%02x' % round(v) for v in mean)} {mean @ LUMA:5.0f} {1 - mean.min() / mean.max():.2f} | {c:8.3f}  {right:5.2f} {down:5.2f}  | {a[0]:9.2f} {a[1]:5.2f} {b[0]:9.2f} {b[1]:5.2f}")
+        print(f"{name:12} {len(t):9}  #{''.join('%02x' % round(v) for v in mean)} {mean @ LUMA:5.0f} {1 - mean.min() / mean.max():.2f} | {c:8.3f}  {right:5.2f} {down:5.2f}  | {a[0]:9.2f} {a[1]:5.2f} {b[0]:9.2f} {b[1]:5.2f} | {rim(t):+5.1f}")

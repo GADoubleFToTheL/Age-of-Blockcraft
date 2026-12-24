@@ -3,6 +3,8 @@ extends GdUnitTestSuite
 ## alle Ränder zueinander passen. Gemalt werden die Bilder von tools/malen/bloecke.py, genauer misst tools/malen/messen.py.
 
 const SEAM: float = 2.0  ## so oft stärker als mitten im Bild darf der Sprung am Rand sein, darüber sieht man eine Linie
+const CALM: Array[String] = ["grass_top", "dirt", "stone", "clay", "leaves"]  ## laufen über viele Blöcke, ein dunkler Rand zeichnet dort ein Gitter
+const DARKER: float = 1.0  ## so viele Helligkeitsstufen (von 255) darf ein Rand höchstens unter dem Bildmittel liegen
 
 var _names: Array[String]
 var _tiles: Dictionary[String, Array] = {}  # Bild -> seine Fassungen
@@ -38,6 +40,35 @@ func test_edges_of_all_variants_fit() -> void:
 		for other: String in (["dirt"] if tile_name == "grass_side" else beside):  # unter dem Grasblock geht es mit Erde weiter
 			seams.append_array(_seams(tile_name, other, true))
 	assert_array(seams).is_empty()
+
+
+func test_edges_are_as_bright_as_the_middle() -> void:
+	var size: int = BlockLibrary.TILE_PIXELS
+	var dark: Array[String] = []
+	for tile_name: String in CALM:
+		var middle: float = _light(tile_name, Rect2i(0, 0, size, size))
+		for wide: int in [1, 8]:
+			var rims: Dictionary[String, Rect2i] = {
+				"oben": Rect2i(0, 0, size, wide), "unten": Rect2i(0, size - wide, size, wide),
+				"links": Rect2i(0, 0, wide, size), "rechts": Rect2i(size - wide, 0, wide, size)}
+			for side: String in rims:
+				var gap: float = _light(tile_name, rims[side]) - middle
+				if gap < -DARKER:
+					dark.append("%s %s, %d breit: %.1f" % [tile_name, side, wide, gap])
+	assert_array(dark).is_empty()
+
+
+## Mittlere Helligkeit eines Ausschnitts über alle Fassungen, 0 bis 255.
+func _light(tile_name: String, part: Rect2i) -> float:
+	var sum: float = 0.0
+	for tile: Image in _tiles[tile_name]:
+		var cut: Image = tile.get_region(part)
+		cut.convert(Image.FORMAT_RGBF)  # mit Kommazahlen, sonst rundet jede Stufe
+		cut.generate_mipmaps()  # die letzte Stufe ist ein Bildpunkt: der Mittelwert
+		var last: int = cut.get_mipmap_offset(cut.get_mipmap_count())
+		var data: PackedByteArray = cut.get_data()
+		sum += Color(data.decode_float(last), data.decode_float(last + 4), data.decode_float(last + 8)).get_luminance()
+	return sum / _tiles[tile_name].size() * 255.0
 
 
 ## Alle Fassungen von first gegen alle von second, die rechts daneben (oder darunter) stehen. Ergebnis: die Paare mit sichtbarer Naht.
