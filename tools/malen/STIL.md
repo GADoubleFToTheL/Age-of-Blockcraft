@@ -131,7 +131,7 @@ Das Zeichen darauf ist cremeweiß und besteht aus höchstens neun großen Vielec
 Es gehört auf ein Tuch, das sich steil nach vorn neigt oder senkrecht hängt. Auf den Seiten des Dachs steht es in der Karte schräg und wird unleserlich.
 Holz, Stein und Stroh haben in jedem Volk dieselbe Farbe. Eisenbänder bekommen einen warmen Ton, blaugrau hält man sie für Volksfarbe.
 
-**Zeichen erfinden, nicht abschreiben:** keine echten Runen (viele sind politisch besetzt), kein Stern mit Halbmond, kein Sechseckstern, keine geteilte Raute, keine Sonne mit Strahlen
+**Zeichen erfinden, nicht abschreiben:** keine echten Runen (viele sind politisch besetzt), kein Stern mit Halbmond (auch nicht auf zwei Flächen nebeneinander), kein Sechseckstern, keine geteilte Raute, keine Sonne mit Strahlen
 (weiß auf Blau oder Rot steht sie auf Fahnen von Staaten und Parteien), nichts aus Wappen oder von Marken. Auf Stein stehen leuchtende Kerben aus geraden Strichen, darunter ein dunkler Rand.
 
 **Gebaut wie von Hand:** Balken leicht krumm und verschieden dick, Bretter und Schindeln ungleich breit, nichts gespiegelt. Zuerst drei bis fünf große Formen,

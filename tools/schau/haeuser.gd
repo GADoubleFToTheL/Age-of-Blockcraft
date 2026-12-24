@@ -72,6 +72,7 @@ class Driver extends "res://_schau/helfer.gd":
 			for village: Village in [own, own.enemies[0]]:
 				for house: Building in village.buildings.duplicate(): village.remove_building(house); house.queue_free()
 		if _wants("reihe"):
+			_fill(at + Vector3i(-22, 1, 14), at + Vector3i(22, 16, 22), ""); _fill(at + Vector3i(-22, 0, 14), at + Vector3i(22, 0, 22), "grass")  # Platz für die Kamera
 			for item: String in ["copper_ore", "tin_ore", "iron_ore", "wood", "sulfur"]: own.add_stock(item, 500)
 			for entry: Array in ROWS: _house(entry[0], at + Vector3i(entry[1], 1, entry[2]), own)
 			for spot: Vector3 in [Vector3(-5.9, 0, 4.6), Vector3(9.3, 0, 4.9)]: _put(_w, own, "gatherer", ground + spot).process_mode = Node.PROCESS_MODE_DISABLED
