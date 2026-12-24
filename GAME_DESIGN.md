@@ -7,6 +7,7 @@ kombiniert mit Volksaufbau, Forschung, Zeitaltern und Kämpfen gegen KI-Gegner.
 
 - **Figur-Ansicht (Standard):** Du spielst als Anführer in 1st oder 3rd Person (Taste `V` schaltet um).
   Laufen, springen, Blöcke abbauen und platzieren, selbst kämpfen – wie Minecraft.
+  Ein Block kommt nie dorthin, wo jemand steht: weder in deine Figur noch in deine Leute oder einen Gegner.
 - **Klasse:** Am Anfang jeder Partie wählt man eine Klasse mit eigenen Fähigkeiten (Tasten `Q`, `C`, `T`) und eigenem
   Klassenbaum (Taste `K`), siehe 6e.
 - **Kartenansicht (Taste `Tab`):** Kamera fährt nach oben, Spiel läuft weiter (optional langsamer).

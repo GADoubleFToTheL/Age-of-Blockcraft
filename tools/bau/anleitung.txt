@@ -365,6 +365,7 @@ Linke Maustaste  halten = Block abbauen (Balken zeigt den Fortschritt)
                  schnelles Klicken = öfter, aber schwächer)
                  mit Bogen oder Schusswaffe in der Hand = immer schießen
 Rechte Maustaste Block aus dem gewählten Feld setzen
+                 (nicht dorthin, wo jemand steht)
 1 bis 9 / Mausrad Feld in der Schnellleiste wählen
 I                Inventar öffnen/schließen, mit kleinem Raster zum Herstellen
                  Linksklick  = Stapel an den Mauszeiger nehmen / ablegen

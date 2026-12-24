@@ -127,6 +127,41 @@ func test_placed_and_removed_blocks_are_heard() -> void:
 	assert_bool(streams.has("break_wood")).is_true()
 
 
+## Mit der rechten Maustaste kommt kein Block in jemanden hinein, weder in die eigenen Leute noch in Gegner: Er klemmte darin fest
+## und fiele mit dem nächsten Block durch die Welt. Steht dort niemand, kommt der Block hin.
+func test_no_block_is_placed_into_anybody() -> void:
+	GameSession.load_save = false
+	var world: Node = auto_free(WORLD.instantiate())
+	add_child(world)
+	var player: Player = world._player
+	player.set_physics_process(false)
+	var access: WorldAccess = world._world_access
+	var feet := Vector3i(player.global_position.floor())
+	for i: int in 600:  # das Gelände lädt im Hintergrund
+		await get_tree().process_frame
+		if access.is_loaded(feet, 5):
+			break
+	player.global_position = Vector3(feet) + Vector3(0.5, 0, 0.5)
+	access.set_block(feet + Vector3i(0, 1, -4), "stone")  # auf Augenhöhe im Fadenkreuz, der neue Block käme davor
+	var cell: Vector3i = feet + Vector3i(0, 1, -3)
+	player.inventory.add("stone", 5)
+	player.inventory.select(range(player.inventory.size()).filter(func(i: int) -> bool: return player.inventory.get_slot(i).get("item", "") == "stone")[0])
+	var hints: Array[String] = []
+	player._interaction.hint.connect(func(text: String) -> void: hints.append(text))
+	var enemy: Village = world._village.enemies[0]
+	for someone: Array in [[world._village, "gatherer"], [enemy, "clubman"], [enemy, world._ai._leader["unit"]]]:
+		var unit: Villager = world._add_unit(someone[0], someone[1], "", Vector3(cell) + Vector3(1.15, -1.0, 0.5))  # ragt von der Seite hinein
+		unit.set_physics_process(false)
+		player._interaction._place_selected()
+		assert_str(access.block_at(cell)).override_failure_message("Block in %s" % someone[1]).is_empty()
+		unit.global_position.x += 0.2  # steht jetzt daneben
+	assert_int(player.inventory.count("stone")).is_equal(5)
+	assert_array(hints).is_equal(["Jemand steht im Weg", "Jemand steht im Weg", "Jemand steht im Weg"])
+	player._interaction._place_selected()
+	assert_str(access.block_at(cell)).is_equal("stone")
+	assert_int(player.inventory.count("stone")).is_equal(4)
+
+
 ## Gehört wird am Kopf der Figur, auch in der Außensicht; in der Karte dort, wo ihre Kamera steht.
 func test_you_hear_at_the_head_and_on_the_map_at_its_camera() -> void:
 	GameSession.load_save = false
