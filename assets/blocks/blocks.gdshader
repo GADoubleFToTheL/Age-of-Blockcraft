@@ -31,14 +31,20 @@ uint scramble(ivec3 p) {
 void fragment() {
 	ivec3 block = ivec3(floor(place - side * 0.5));
 	uint number = scramble(block);
+	uvec3 code = uvec3(block >> ivec3(1)) & uvec3(1023u);
+	code ^= code >> uvec3(1u); // Gray-Code: Zwei Blöcke weiter kippt genau ein Bit, die Zahl der Einsen ändert sich um eins
+	uint ones = (code.x | code.y << 10u | code.z << 20u) ^ scramble(block & ivec3(1));
+	ones -= (ones >> 1u) & 0x55555555u; ones = (ones & 0x33333333u) + ((ones >> 2u) & 0x33333333u); ones = ((ones + (ones >> 4u)) & 0x0F0F0F0Fu) * 0x01010101u >> 24u; // Einsen zählen, bitCount() kennt der Ersatz-Renderer für alte Rechner nicht
 	int pairs = variants[first] / 2;
-	int version = pairs == 0 ? 0 : 2 * int(number % uint(pairs)) + ((block.x + block.y + block.z + int(abs(side.x) > 0.5)) & 1); // wie ein Schachbrett, auch um die Ecke: Kein Bild liegt neben sich selbst
+	// Nebenan entscheidet ein Schachbrett (auch um die Ecke), zwei Blöcke weiter die Einsen: Dort steht nie dasselbe Bild
+	int version = pairs == 0 ? 0 : 2 * int(ones % uint(pairs)) + ((block.x + block.y + block.z + int(abs(side.x) > 0.5)) & 1);
 	vec3 at = vec3(UV, float(first + version));
 	vec4 relief = texture(reliefs, at);
 	float patch = texture(patches, place.xz * 0.009 + place.y * 0.013).r * 0.6 + texture(patches, place.zx * 0.041 - place.y * 0.03).r * 0.4;
 	vec3 tint = mix(vec3(0.86, 0.93, 0.98), vec3(1.10, 1.05, 0.94), smoothstep(0.25, 0.75, patch));
 	tint *= 0.985 + 0.03 * float((number >> 8u) & 255u) / 255.0; // mehr zeichnet auf glatten Bildern wie Lehm Kacheln
 	ALBEDO = first == 0 ? pow(COLOR.rgb, vec3(2.2)) : texture(pictures, at).rgb * COLOR.rgb * tint; // Feld 0: Block ohne Bild, nur Farbe
+	ALBEDO *= abs(side.x) > 0.5 ? 0.74 : abs(side.z) > 0.5 ? 0.90 : 1.0; // jede Seite hat ihre feste Helligkeit, sonst verschwimmen die Blockkanten im Schatten
 	NORMAL_MAP = vec3(relief.rg, 1.0);
 	ROUGHNESS = relief.b;
 	SPECULAR = 0.3;
