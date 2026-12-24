@@ -41,6 +41,7 @@ const CROWD_RADIUS: float = 6.0  ## so weit um sich weicht ein Angreifer stehend
 const SAME_SPOT: float = 0.45  ## näher beieinander stehen zwei Einheiten "auf demselben Fleck"
 const ROOM_SECONDS: float = 0.5  ## so oft prüft ein Stehender, ob er Platz machen muss
 const ROOM_TRY_SECONDS: float = 2.0  ## so lange versucht er, das freie Feld zu erreichen
+const TURN_SECONDS: float = 0.2  ## so lange braucht er, um sich ganz umzudrehen
 const REST_STEPS: int = 6  ## wer steht oder abbaut, rechnet nur jeden so vielten Schritt
 const DIG_MAX_FALL: int = 20  ## Notfall-Graben: so tief schaut er in ein Loch hinunter
 const DIG_UNDER_BUILDING: float = 20.0  ## ... so viele Felder Umweg sind besser, als unter ein Gebäude zu graben
@@ -115,6 +116,7 @@ var _wanted_item: String = ""  ## Rohstoff, den er sich selbst ausgesucht hat
 var _stair_steps: int = QUARRY_MAX_STEPS  ## so tief gräbt er die Treppe für diesen Rohstoff
 var _target_is_deposit: bool = false  ## das Ziel ist ein gefundenes Vorkommen, kein Baum und keine Treppenstufe
 var _calm_left: float = 0.0  ## Sekunden ohne Feind in der Nähe, bis die Flucht endet
+var _heading: float = 0.0  ## Blickrichtung (rotation.y), in die er sich gerade dreht
 var _step: int = randi() % REST_STEPS  ## zählt die Schritte; gestreut, damit nicht alle Stehenden im selben Schritt rechnen
 var _after_flee: State = State.FIND
 
@@ -477,6 +479,9 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		return  # Gelände (oder seine Kollision) noch nicht geladen: stehen bleiben statt durchzufallen
 	visible = not _camera_inside()
+	var turn: float = angle_difference(rotation.y, _heading)
+	if absf(turn) > 0.001:
+		rotation.y += clampf(turn, -PI / TURN_SECONDS * delta, PI / TURN_SECONDS * delta)
 	# In einem großen Dorf stehen die meisten nur da oder bauen ab: Sie rechnen seltener, dafür gleich für alle Schritte auf einmal.
 	_step = (_step + 1) % REST_STEPS
 	if (_state == State.IDLE or _state == State.MINE) and _spot == null and is_on_floor() and _is_standing(self):
@@ -554,7 +559,7 @@ func _physics_process(delta: float) -> void:
 				else:
 					_make_room(delta, func(point: Vector3) -> bool:
 						return _distance_to_foe(point, box) <= _attack_range - 0.1)
-					rotation.y = atan2(global_position.x - _goal.x, global_position.z - _goal.z)
+					_heading = atan2(global_position.x - _goal.x, global_position.z - _goal.z)
 					if _attack_left <= 0.0:
 						_attack_left = _stat("attack_cooldown", _attack_cooldown)
 						if _ranged.is_empty():
@@ -1070,7 +1075,7 @@ func _walk(delta: float) -> void:
 	var speed: float = _stat("unit_speed", _speed)
 	velocity.x = direction.x * speed
 	velocity.z = direction.y * speed
-	rotation.y = atan2(-direction.x, -direction.y)
+	_heading = atan2(-direction.x, -direction.y)
 
 
 func _give_up() -> void:

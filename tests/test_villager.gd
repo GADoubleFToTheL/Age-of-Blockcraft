@@ -215,6 +215,20 @@ func test_own_people_vanish_only_with_the_camera_inside_them() -> void:
 			assert_bool(part.is_visible_in_tree()).override_failure_message("Kamera %s: %s" % [case[0], part.name]).is_equal(case[3])
 
 
+## Niemand dreht sich auf einen Schlag um, auch wer steht und nur jeden sechsten Schritt rechnet.
+func test_people_turn_around_smoothly() -> void:
+	var at := Vector3(0.5, 0.02, 0.5)
+	var villager: Villager = _digger(Mine.new(auto_free(VoxelTerrain.new())), at, at)
+	villager.set_physics_process(false)
+	villager._state = Villager.State.IDLE
+	villager._heading = PI
+	for i: int in 12:
+		var before: float = villager.rotation.y
+		villager._physics_process(1.0 / 60.0)
+		assert_float(absf(rad_to_deg(angle_difference(before, villager.rotation.y)))).is_between(1.0, 15.1)
+	assert_float(absf(rad_to_deg(angle_difference(villager.rotation.y, PI)))).is_less(1.0)
+
+
 ## Wer steht oder abbaut, rechnet nur jeden sechsten Schritt: Die Zeit zählt trotzdem voll, und einen Befehl befolgt er sofort.
 func test_resting_people_think_less_often_but_lose_no_time() -> void:
 	var floor_body: StaticBody3D = auto_free(StaticBody3D.new())

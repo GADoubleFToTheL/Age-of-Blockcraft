@@ -89,6 +89,16 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 **Zeit und Pause**
 - Das Esc-Menü hält das Spiel an. Wartezeiten mit `delta` zählen, nicht mit `create_timer` (läuft in der Pause weiter).
 
+**Bewegung**
+- Gerechnet wird 60-mal je Sekunde, gezeichnet so oft, wie der Bildschirm kann. Godot lässt nur Knoten dazwischen gleiten, bei denen
+  `physics_interpolation_mode` an ist: Figur und Einheiten (in ihren Szenen). Für die Welt ist es aus, denn Geschosse, Effekte, Kartenkamera und die
+  Bewegungen der Modelle laufen schon in jedem Bild (`_process`).
+- Wer eine Figur oder Einheit versetzt, ruft danach `reset_physics_interpolation()` auf, sonst gleitet sie quer durchs Bild (Figur: `_put_at`).
+  Eine neue Einheit braucht das nicht.
+- Kopf und Kamera der Figur hängen nicht am Körper (`top_level`), `_place_head` stellt sie in jedem Bild hin: Der Ort gleitet, der Blick folgt
+  der Maus sofort. Ein Test, der die Figur dreht und gleich danach zielt, ruft es selbst auf.
+- Einheiten drehen sich über `_heading` (0,2 Sekunden für eine halbe Drehung), nicht `rotation.y` direkt setzen.
+
 **Neue Dateien**
 - Nach einem neuen Bild, Ton, Modell oder Skript einmal einlesen (`tools/pruefen.sh` macht es). Die entstandenen `.import`- und `.uid`-Dateien gehören in den Commit.
 - Ein gemerkter Knoten kann inzwischen gelöscht sein: vor jedem Aufruf `is_instance_valid`. Eine Methode aus unseren Skripten an einem gelöschten Objekt (auch in
@@ -162,6 +172,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? | `--headless --max-fps 60` |
 | `ton.gd` | Wie laut kommt jeder Ton beim Spieler an, übersteuern 40 hämmernde Leute mit Rakete, was hört man im Dorf, in der Karte, in Ruhe? Braucht `ffmpeg`, läuft in Echtzeit. | wie `tempo.gd` |
 | `heimweg.gd` | Kommen die Leute ins Lager, wenn die Figur sieben Minuten davorsteht? Vorrat nach 375 Sekunden, längster Heimweg, wie lange jemand in ihr steht. | wie `sturm.gd` |
+| `ruckeln.gd` | Gleitet alles bei 144 Bildern je Sekunde? Schritte der Kamera beim Gehen, Blick nach der Maus, Drehung der Leute, Versetzen, Ausweichsprung. | `--rendering-method dummy --fixed-fps 144 --disable-render-loop` |
 
 Jeder Lauf braucht einen Kern: höchstens drei gleichzeitig, `tempo.gd` allein. Der Zufall ist jedes Mal anders, deshalb drei Läufe vergleichen statt einen.
 

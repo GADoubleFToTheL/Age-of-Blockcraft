@@ -25,6 +25,7 @@ fog_density = 1.0
 fog_sky_affect = 0.0
 
 [node name="World" type="Node3D" unique_id=18924388]
+physics_interpolation_mode = 2
 script = ExtResource("1_4wyf3")
 
 [node name="VoxelTerrain" type="VoxelTerrain" parent="." unique_id=809086126]

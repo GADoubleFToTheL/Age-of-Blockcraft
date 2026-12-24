@@ -359,11 +359,13 @@ func test_archer_gets_energy_for_hits_with_the_bow() -> void:
 	assert_float(player.abilities.energy).is_equal(54.0)
 	assert_int(player.inventory.count("arrow")).is_equal(1)
 	player.rotation.y = PI  # daneben
+	player._place_head()
 	player._interaction._charge = 1000.0
 	player._interaction._shoot(bow)
 	_shot()._process(2.0)
 	assert_float(player.abilities.energy).is_equal(54.0)
 	player.rotation.y = 0.0
+	player._place_head()
 	player.hero.researched["arrow_fan"] = true
 	player.abilities.use(2)
 	for arrow: Node in _shots():
