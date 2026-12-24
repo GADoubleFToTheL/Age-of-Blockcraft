@@ -8,7 +8,7 @@ signal building_chosen(id: String)
 const HINT_SECONDS: float = 2.0
 const THEME_PATH: String = "res://assets/ui/theme.tres"  ## gemeinsames Aussehen aller Fenster, Knöpfe und Balken
 const STOCK_COLUMNS: int = 7  ## so stehen alle 14 Rohstoffe in zwei Reihen
-const STOCK_ICON: float = 26.0
+const STOCK_ICON: float = 32.0  ## kleiner sehen Erde und Holz gleich aus
 const STOCK_COUNT_WIDTH: float = 44.0  ## vier Ziffern: Die Spalten springen nicht, wenn eine Zahl wächst
 
 var _inventory: Inventory
