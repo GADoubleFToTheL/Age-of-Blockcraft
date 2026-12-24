@@ -337,3 +337,155 @@ def seam(image):
     a = np.asarray(image, float)
     inner = np.abs(np.diff(a, axis=0)).mean() + np.abs(np.diff(a, axis=1)).mean()
     return (np.abs(a[0] - a[-1]).mean() + np.abs(a[:, 0] - a[:, -1]).mean()) / (inner + 1e-9)
+
+
+# --- Zeichnen mit Abstandsfeldern (Stil Illustration) -----------------------------------------------------------------
+# Jede Form ist eine Funktion f(u, v) -> Abstand zum Umriss (negativ = innen, in Bruchteilen des Blocks), u nach rechts,
+# v nach unten. Aus diesem einen Feld entstehen Fläche, Tuschelinie, Schattenseite, Lichtkante und Schlagschatten.
+
+SUN = np.array([-0.62, -0.78])  # dorthin zeigt eine Kante, die Licht bekommt (links oben)
+
+
+def cover(d, soft=1.0):
+    """Deckung 0..1 einer Fläche aus ihrem Abstandsfeld, am Rand über etwa einen Bildpunkt weich."""
+    return np.clip(0.5 - d * N / soft, 0, 1)
+
+
+def step(t, a, b):
+    """Weicher Übergang 0..1 zwischen a und b (auch für kleine Ausschnitte und einzelne Zahlen)."""
+    t = np.clip((t - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+
+
+def spindle(length, width, bend=0.0, belly=0.35, root=0.4, tip=1.6):
+    """Halm oder Blatt: Fuß bei (0, 0), Spitze bei (length, 0), am breitesten bei belly, bend biegt die Mitte zur Seite."""
+    def form(a, b):
+        t = np.clip(a / length, 0, 1)
+        k = np.where(t < belly, root + (1 - root) * np.sin(np.pi / 2 * np.minimum(t / belly, 1)), 1 - np.maximum((t - belly) / (1 - belly), 0) ** tip)
+        side = (np.abs(b - bend * length * t * t) - width / 2 * k) / np.sqrt(1 + (2 * bend * t) ** 2)
+        return np.where(a > length, np.hypot(a - length, b - bend * length), np.where(a < 0, np.hypot(a, b) - width / 2 * root, side))
+    return form
+
+
+def turned(form, angle, x=0.0, y=0.0):
+    """Form drehen (Grad, 0 = nach rechts, 90 = nach oben) und verschieben."""
+    c, s = np.cos(np.radians(angle)), np.sin(np.radians(angle))
+    return lambda u, v: form((u - x) * c - (v - y) * s, (u - x) * s + (v - y) * c)
+
+
+def polygon(pts, r=0.0):
+    """Vieleck mit runden Ecken (r). pts: (x, y) der Reihe nach."""
+    pts = np.asarray(pts, float)
+    def form(u, v):
+        shape = np.broadcast_shapes(np.shape(u), np.shape(v)); best = np.full(shape, 9.0); inside_ = np.zeros(shape, bool)
+        for (ax, ay), (bx, by) in zip(pts, np.roll(pts, 1, 0)):
+            ex, ey = bx - ax, by - ay; wx, wy = u - ax, v - ay
+            k = np.clip((wx * ex + wy * ey) / (ex * ex + ey * ey + 1e-12), 0, 1)
+            best = np.minimum(best, (wx - ex * k) ** 2 + (wy - ey * k) ** 2)
+            inside_ ^= ((v >= ay) != (v >= by)) & ((ex * wy > ey * wx) == (ey > 0))
+        return np.where(inside_, -1, 1) * np.sqrt(best) - r
+    return form
+
+
+def lump(rx, ry, seed, rough=0.12, waves=5):
+    """Runder, leicht unregelmäßiger Fleck (Kiesel, Klumpen)."""
+    r = rng(seed); k = np.arange(2, 2 + waves); amp = r.normal(size=waves) * rough / k ** 0.7; phase = r.random(waves) * 2 * np.pi
+    def form(u, v):
+        a, b = u / rx, v / ry; t = np.arctan2(b, a); q = np.hypot(a, b)
+        edge = 1 + sum(amp[i] * np.cos(k[i] * t + phase[i]) for i in range(waves))
+        return (q - edge) * np.where(q > 1e-6, np.hypot(u, v) / np.maximum(q, 1e-6), min(rx, ry))
+    return form
+
+
+class Sheet:
+    """Zeichenblatt: Farbe (OKLab), Höhe, Rauheit und Rang (wer oben liegt). Alles läuft am Rand um.
+    wobble: so stark zittern alle Linien (Bruchteile des Blocks), für alle Fassungen gleich."""
+    def __init__(self, ground, wobble=0.004, seed=1, rough=1.0):
+        self.lab = np.broadcast_to(oklab(rgb(ground)) if isinstance(ground, str) else ground, (N, N, 3)).copy()
+        self.height = np.zeros((N, N)); self.rough = np.full((N, N), float(rough)); self.rank = np.full((N, N), -9.0)
+        self.wx = (noise(7, seed * 10 + 1, 2) - 0.5) * 4 * wobble; self.wy = (noise(7, seed * 10 + 2, 2) - 0.5) * 4 * wobble
+        self.pen = levels(noise(9, seed * 10 + 3, 2), 0.25, 0.75)  # Druck der Feder 0..1: Linien schwellen an und ab
+        self.round = True  # False: oben und unten nicht umlaufen (Grasnarbe)
+
+    def window(self, x, y, rx, ry=None):
+        """Ausschnitt um (x, y), rx und ry weit: Feld-Nummern und Lage jedes Bildpunkts zu (x, y)."""
+        rx, ry = (min(int(np.ceil(q * N)) + 3, N // 2 - 1) for q in (rx, ry or rx)); cx, cy = int(np.floor(x * N)), int(np.floor(y * N))
+        ix, iy = np.arange(cx - rx, cx + rx + 1), np.arange(cy - ry, cy + ry + 1)
+        if not self.round: iy = iy[(iy >= 0) & (iy < N)]
+        at = np.ix_(iy % N, ix % N)
+        return at, ix[None, :] / N - x + self.wx[at], iy[:, None] / N - y + self.wy[at]
+
+    def lay(self, at, alpha, colour=None, height=None, rough=None, rank=None):
+        """Farbe, Höhe, Rauheit mit Deckung alpha auftragen. rank: nur dort, wo nichts Höheres liegt."""
+        if rank is not None:
+            alpha = alpha * (rank >= self.rank[at]); self.rank[at] = np.where(alpha > 0.5, rank, self.rank[at])
+        if colour is not None:
+            c = self.lab[at]; self.lab[at] = c + (colour - c) * alpha[..., None]
+        if height is not None: h = self.height[at]; self.height[at] = h + (height - h) * alpha
+        if rough is not None: h = self.rough[at]; self.rough[at] = h + (rough - h) * alpha
+
+    def piece(self, at, d, fill, ink=None, line=(0.0015, 0.005), broken=0.0, shade=None, light=None, cast=None, alpha=1.0, rank=None):
+        """Eine Form tuschen. d: ihr Abstandsfeld im Ausschnitt at, fill: Farbe (OKLab) der Fläche.
+        line = (Strich ringsum, dazu auf der Schattenseite), broken 0..1: so viel der Linie bleibt offen.
+        shade, light, cast = (Farbe, Breite, Deckung): Band innen rechts unten, Band innen links oben, Schlagschatten außen rechts unten.
+        Ergebnis: (Deckung der Fläche, Ausrichtung zum Licht -1..1)."""
+        gy, gx = np.gradient(d); size = np.hypot(gx, gy) + 1e-9; sun = (gx * SUN[0] + gy * SUN[1]) / size
+        dark, lit = np.clip(-sun, 0, 1), np.clip(sun, 0, 1); pen = self.pen[at]; body = cover(d) * alpha; under = None if rank is None else rank - 0.05
+        if cast is not None: self.lay(at, cover(d - cast[1] * dark, 3) * cast[2] * alpha, cast[0], rank=under)
+        if ink is not None: self.lay(at, cover(d - line[0] - line[1] * dark * (0.4 + 0.9 * pen)) * alpha * (step(pen + dark * 0.5, broken - 0.15, broken + 0.05) if broken else 1), ink, rank=under)
+        self.lay(at, body, fill, rank=rank)
+        if shade is not None: self.lay(at, body * cover(-d - shade[1] * dark) * shade[2], shade[0], rank=rank)
+        if light is not None: self.lay(at, body * cover(-d - light[1] * lit * (0.55 + 0.7 * pen)) * step(pen + lit * 0.3, 0.35, 0.5) * light[2], light[0], rank=rank)
+        return body, sun
+
+    @property
+    def image(self): return from_oklab(self.lab)
+
+
+def tone(colour, lightness=0.0, chroma=1.0, hue=0.0):
+    """Farbton verschieben: Helligkeit dazu, Buntheit mal, Farbwinkel (Grad) dazu. Ergebnis in OKLab."""
+    l, a, b = oklab(rgb(colour)) if isinstance(colour, str) else colour
+    c, h = np.hypot(a, b) * chroma, np.arctan2(b, a) + np.radians(hue)
+    return np.array([l + lightness, c * np.cos(h), c * np.sin(h)])
+
+
+def scatter(sizes, seed, variant=0, gap=1.0, rim=0, reach=1.0, tries=1500, edge=0.01):
+    """Kreise streuen, erst große, dann kleine: Liste (x, y, Radius, eigene Zufallszahl, Größenklasse).
+    sizes: Liste (Anzahl, Radius), gap < 1: sie dürfen sich überdecken. Kreise, die den Rand berühren, sind in allen Fassungen
+    gleich, innen ist jede Fassung anders. Größenklassen unter rim berühren den Rand nie: Auffälliges wiederholt sich so nicht.
+    reach: so weit reicht die Form wirklich (mal Radius), wichtig für den Rand."""
+    def fill(r, placed, inside_only):
+        for size, (count, radius) in enumerate(sizes):
+            have = sum(1 for p in placed if p[4] == size)
+            for _ in range(tries):
+                if have >= count: break
+                x, y = r.random(2); own = int(r.integers(1 << 30)); q = radius * (0.85 + 0.3 * r.random())
+                if (inside_only or size < rim) and min(x, y, 1 - x, 1 - y) < q * reach + edge: continue
+                if any((min(abs(x - p[0]), 1 - abs(x - p[0])) ** 2 + min(abs(y - p[1]), 1 - abs(y - p[1])) ** 2) < (gap * (q + p[2])) ** 2 for p in placed): continue
+                placed.append((x, y, q, own, size)); have += 1
+        return placed
+    base = fill(rng([seed, 0]), [], False)
+    return fill(rng([seed, 1, variant]), [p for p in base if min(p[0], p[1], 1 - p[0], 1 - p[1]) < p[2] * reach + edge], True)
+
+
+def balance(items, seed, tones, reach=0.3):
+    """Jeder Form eine Farbstufe geben (0..tones-1), so dass nirgends mehrere dunkle oder helle beisammen liegen."""
+    r = rng(seed); marks = []; levels_ = np.linspace(-1, 1, tones)
+    for i, p in enumerate(items):
+        near = 0.0
+        for q, m in zip(items[:i], marks):
+            dx, dy = abs(p[0] - q[0]), abs(p[1] - q[1]); d = np.hypot(min(dx, 1 - dx), min(dy, 1 - dy))
+            near += levels_[m] * max(0.0, 1 - d / reach) * (q[2] / p[2])
+        cost = np.abs(levels_ * 1.0 + near) + r.random(tones) * 0.5; marks.append(int(cost.argmin()))
+    return marks
+
+
+def flatten(sheets, radius=0.07):
+    """Gegen sichtbare Wiederholung: Was alle Fassungen gemeinsam an weichen Flecken haben, wird abgezogen (überall gleich, bleibt nahtlos)."""
+    common = blur(sum(s.lab for s in sheets) / len(sheets), radius); common -= common.mean((0, 1))
+    for s in sheets: s.lab -= common; s.common = common
+    return sheets
+
+
+def grid(images):
+    """Prüfzahl: So stark steht das Blockgitter in einer Wand aus gemischten Fassungen. Unter 0.004 sieht man es nicht mehr."""
+    return float(blur(sum(oklab(i)[..., 0] for i in images) / len(images), 0.05).std())
