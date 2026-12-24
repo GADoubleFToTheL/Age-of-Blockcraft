@@ -90,13 +90,15 @@ static func save() -> bool:
 	if _unsaved.is_empty():
 		return true
 	var stored: Dictionary = _stored()
+	# Lässt sie sich gerade nicht lesen (ein Virenwächter hält sie fest), fehlte beim Schreiben alles, was schon drinsteht.
+	var readable: bool = FileAccess.get_open_error() == OK or not FileAccess.file_exists(path)
 	var lines: PackedStringArray = []
 	for section: String in stored:
 		lines.append("[%s]" % section)
 		for key: String in stored[section]:
 			if stored[section][key] != null:
 				lines.append("%s=%s" % [key, stored[section][key]])
-	if not (SaveGame.write_file(path + ".tmp", "\n".join(lines).to_utf8_buffer()) and SaveGame.move(path + ".tmp", path)):
+	if not (readable and SaveGame.write_file(path + ".tmp", "\n".join(lines).to_utf8_buffer()) and SaveGame.move(path + ".tmp", path)):
 		Program.note("Die Einstellungen ließen sich nicht speichern")
 		return false
 	_unsaved.clear()

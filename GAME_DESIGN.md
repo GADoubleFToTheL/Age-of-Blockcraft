@@ -474,8 +474,8 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
 - Einheiten und Spielfigur: Modelle in `assets/units/`, Zuordnung als `"model"` in `data/units.json` / `data/player.json`.
 - Gebäude: aus Einzelteilen in `assets/buildings/` zusammengesetzt, Liste als `"model"` in `data/buildings.json`.
 - Gegenstände: eigene Bilder in `assets/items/` (Stil in `tools/malen/STIL_BILDER.md`), Zuordnung als `"icon"` in `data/items.json`. Fenster: ein gemeinsames Aussehen in `assets/ui/theme.tres`.
-- Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"` bei `"graphics"` in `data/settings.json` (in der Karte ist er immer an: Er verdeckt, wo der Boden
-  aufhört), glatte Kanten ebenso über `"smooth"`.
+- Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"` bei `"graphics"` in `data/settings.json` (in der Karte ist er
+  immer an: Er verdeckt, wo der Boden aufhört), glatte Kanten ebenso über `"smooth"`.
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).
 - Werkzeug und Waffen in der Hand: Modelle in `assets/weapons/`, Zuordnung als `"model"` bei `"equipment"` in `data/items.json`.
   Blöcke hält die Figur als kleinen Würfel mit ihren Bildern, alles andere als sein Bild aus dem Inventar (`held_item.gd`).

@@ -6,7 +6,7 @@ extends Control
 const SIZE := Vector2(1100, 610)  ## für alle Seiten gleich, sonst springen die Knöpfe beim Blättern
 const LABEL_WIDTH: float = 215.0
 const ROW_HEIGHT: float = 48.0  ## Platz für zwei Zeilen Text
-const CHOICE_WIDTH: float = 480.0  ## Seite „Grafik“: rechts davon stehen die Sätze, alle in einer Spalte
+const CHOICE_WIDTH: float = 510.0  ## Seite „Grafik“: rechts davon stehen die Sätze, alle in einer Spalte
 
 ## Seite -> Name, Aufbau, Abschnitte für „Vorgabe wiederherstellen“, Hinweis unten
 var _pages: Dictionary = {
@@ -48,7 +48,7 @@ func _ready() -> void:
 		_tabs[id] = _add_button(head, _pages[id][0], _show_page.bind(id), 170.0, true)
 	box.add_child(HSeparator.new())
 	_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_page.add_theme_constant_override("separation", 6)
+	_page.add_theme_constant_override("separation", 14)
 	box.add_child(_page)
 	box.add_child(HSeparator.new())
 	var foot := HBoxContainer.new()
@@ -91,15 +91,15 @@ func _build_general() -> void:
 	columns.add_theme_constant_override("separation", 24)
 	_page.add_child(columns)
 	var left: VBoxContainer = _add_column(columns)
-	_add_label(left, "Bild", 20)
+	_add_heading(left, "Bild")
 	_add_row(left, "Vollbild", _choice("display", "fullscreen", ["An", "Aus"]), "auch mit F11")
 	_add_row(left, "Größe der Oberfläche", _choice("display", "ui_scale", ["80 %", "90 %", "100 %", "110 %"]))
 	_add_row(left, "Blickfeld", _slider("display", "fov", "%d°"))
-	_add_label(left, "Maus", 20)
+	_add_heading(left, "Maus")
 	_add_row(left, "Empfindlichkeit", _slider("mouse", "sensitivity", "%d %%", 100.0))
 	_add_row(left, "Hoch und runter umkehren", _choice("mouse", "invert", ["An", "Aus"]))
 	var right: VBoxContainer = _add_column(columns)
-	_add_label(right, "Ton", 20)
+	_add_heading(right, "Ton")
 	for entry: Array in [["Gesamt", "master"], ["Geräusche", "effects"], ["Musik", "music"]]:
 		_add_row(right, entry[0], _slider("volume", entry[1], "%d %%", 100.0))
 
@@ -146,7 +146,8 @@ func _choice(section: String, key: String, names: Array) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	for i: int in names.size():
 		var value: Variant = Options.CHOICES[section][key][i]
-		var button: Button = _add_button(row, names[i], Options.set_value.bind(section, key, value), 60.0, true)
+		var button: Button = _add_button(row, names[i], Options.set_value.bind(section, key, value), 0.0, true)
+		button.custom_minimum_size.x = maxf(64.0, button.get_combined_minimum_size().x + 12.0)  # Luft neben langen Wörtern
 		_updates.append(func(settings: Dictionary) -> void: button.set_pressed_no_signal(settings[section][key] == value))
 	return row
 
@@ -179,9 +180,16 @@ func _slider(section: String, key: String, format: String, factor: float = 1.0) 
 func _add_column(parent: HBoxContainer) -> VBoxContainer:
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 6)
+	column.add_theme_constant_override("separation", 14)
 	parent.add_child(column)
 	return column
+
+
+## Überschrift, näher an den Zeilen darunter als an denen darüber.
+func _add_heading(column: VBoxContainer, text: String) -> void:
+	var heading: Label = _add_label(column, text, 20)
+	heading.custom_minimum_size.y = 40.0
+	heading.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 
 
 func _add_label(parent: Control, text: String, font_size: int = 0) -> Label:

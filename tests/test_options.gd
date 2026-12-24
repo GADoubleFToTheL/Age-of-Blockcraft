@@ -105,6 +105,13 @@ func test_nothing_is_lost_when_writing_fails() -> void:
 	assert_bool(Options.save()).is_true()
 	DirAccess.rename_absolute(TEST_PATH, TEST_PATH + ".tmp")  # der Strom fiel aus, als Windows die alte Datei schon gelöscht hatte
 	assert_float(GameData.load_game(GameData.SETTINGS_PATH)["sound"]["music"]).is_equal(0.1)
+	# Die Datei ist da, lässt sich aber nicht lesen (hier: ein Verweis auf eine, die nur Schreiben erlaubt). Ersetzen hieße Werte verlieren.
+	var folder: DirAccess = DirAccess.open("user://")
+	folder.create_link("/proc/sys/net/ipv4/route/flush", TEST_PATH)
+	Options.set_value("display", "fov", 65.0)
+	assert_bool(Options.save()).is_false()
+	assert_bool(folder.is_link(TEST_PATH)).is_true()
+	folder.remove(TEST_PATH)
 	Options.path = "user://gibt_es_nicht/options.cfg"  # hierhin lässt sich nichts schreiben
 	Options.set_value("display", "fov", 65.0)
 	assert_bool(Options.save()).is_false()
