@@ -1,4 +1,4 @@
-Age of Blockcraft – Version 0.1 (das Dorf wächst)
+Age of Blockcraft – Version 0.1 (eigene Bilder)
 ======================================================
 
 STARTEN
@@ -9,6 +9,26 @@ STARTEN
 3. Beim ersten Start zeigt Windows evtl. "Der Computer wurde durch Windows geschützt".
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
+
+EIGENE BILDER (neu)
+-------------------
+- Alle Blöcke, alle Gegenstände und alle Fähigkeiten sind jetzt eigens für
+  dieses Spiel gemacht: Gras mit Halmen, Erde mit Steinen, Stein mit Rissen,
+  Erze, die im Fels stecken, Würfel im Inventar, die zum Block passen.
+- Gras, Erde, Stein, Laub und Erze gibt es in mehreren Fassungen, dazu hat
+  jeder Block ein Relief. Darum wirkt eine große Wand nicht wie eine Tapete.
+
+GRÖSSERE SCHRIFT, WEICHERE BEWEGUNG (neu)
+-----------------------------------------
+- Schrift, Knöpfe und Fenster wachsen mit dem Bildschirm mit. Bisher waren sie
+  auf einem 4K-Bildschirm winzig, und auf einem kleinen ragten manche Fenster
+  hinaus.
+- Figur, Kamera und Leute gleiten jetzt auch auf Bildschirmen mit 120 oder 144
+  Bildern je Sekunde. Leute drehen sich weich, statt umzuspringen.
+- Die Maus dreht auf jedem Bildschirm gleich schnell.
+- In der Karte (Tab) steht kein Dorf mehr in der Luft, und du kannst sie von zu
+  Hause bis zum Gegner schieben.
+- Große Dörfer brauchen rund ein Drittel weniger Rechenzeit als bisher.
 
 WIE FLÜSSIG LÄUFT ES AUF DEINEM PC? (neu)
 -----------------------------------------
@@ -64,8 +84,8 @@ WELCHE VERSION SPIELE ICH?
 - Das steht auf dem Startbildschirm unten rechts und im Spiel ganz unten im
   Esc-Menü, z. B. "Version 0.1 vom 24.12.2026 (9de1bfc)".
 
-DAS DORF WÄCHST (neu)
----------------------
+DAS DORF WÄCHST
+---------------
 Bisher gingen Leute verloren: Wer das dritte Lager vor der ersten Hütte baute,
 bekam die zwei Sammler dieses Lagers nie. Jetzt warten sie.
 - Jedes fertige Lager bringt zwei Sammler mit. Ist kein Platz für sie, steht
@@ -785,8 +805,8 @@ Am Spielablauf hat sich nichts geändert, nur am Aussehen:
   Schmiede flimmert nicht mehr rot und grau.
 - Die Gebäude-Leiste der Kartenansicht bricht in eine zweite Zeile um,
   wenn nicht alle Knöpfe nebeneinander passen.
-Die Grafiken stammen von Kenney (www.kenney.nl), Lizenz CC0. Selbst gezeichnet
-sind die Bilder für Stock, Lederbeutel, Rucksack, Rüstungen und Mana.
+Die Bilder der Blöcke, Gegenstände und Fähigkeiten sind eigens für dieses Spiel
+gemacht. Der Rest stammt von Kenney (www.kenney.nl), Lizenz CC0.
 
 NEU: MEHR WALD, UND BÄUME WACHSEN NACH
 -------------------------------------
