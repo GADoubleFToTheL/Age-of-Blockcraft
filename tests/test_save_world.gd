@@ -452,7 +452,7 @@ func test_a_click_on_the_map_opens_every_building() -> void:
 		assert_str(text).starts_with("%s\nLeben %d von %d\n" % [building.data["name"], building.max_health - 5, building.max_health])
 		assert_str(text).contains(Hud.about_text(building.data, player._items)).ends_with("\nEsc: zurück zur Karte")
 		if on_site.has(id):
-			assert_str(text).contains(on_site[id] + " geht nur vor Ort: Geh mit deiner Figur hin und drück E.")
+			assert_str(text).contains(on_site[id] + " geht nur vor Ort: Geh mit der Figur hin und drück E.")
 		else:
 			assert_str(text).not_contains("vor Ort")
 		assert_bool(text.contains("Niemand in Ausbildung")).is_equal(building.data.get("opens", "") == "training")
@@ -486,7 +486,7 @@ func test_the_window_on_the_map_never_gets_in_the_way() -> void:
 	await _click(roof)
 	await get_tree().process_frame
 	assert_object(player._window).is_same(hud.train_window)
-	assert_dict(Sounds._get_node()._last).contains_keys([["selected", Sounds._get_node().get_instance_id()]])
+	assert_dict(Sounds._get_node()._last).contains_keys([["book_open", Sounds._get_node().get_instance_id()]])
 	await _click(hud.train_window.get_button("clubman").get_global_rect().get_center())
 	assert_object(player._window).is_same(hud.train_window)  # bleibt offen
 	assert_int(village.get_stock("wood")).is_equal(0)  # 25 Holz: erst aus dem Vorrat, der Rest aus dem Rucksack

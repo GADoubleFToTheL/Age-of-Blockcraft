@@ -5,7 +5,7 @@ extends Control
 ## "trained_in" dieses Gebäude ist, mit Kosten, Knopf „Ausbilden“ und dem Grund, falls es (noch) nicht geht. Darunter steht, wer gerade
 ## ausgebildet wird. Die Regeln selbst stehen in Building.train_problem und train.
 
-const TEXT_WIDTH: float = 660.0  ## Punkte: So passt jeder Satz aus buildings.json in eine Zeile
+const TEXT_WIDTH: float = 616.0  ## Punkte: So passt jeder Satz aus buildings.json in eine Zeile, und der Kasten „Nächster Schritt“ daneben
 ## "opens" -> wofür es die Hände der Figur braucht: Aus der Karte geht es nicht.
 const ON_SITE: Dictionary = {"stock": "Rohstoffe herausnehmen", "crafting": "Herstellen", "enchanting": "Verzaubern", "convert": "Umwandeln"}
 
@@ -176,7 +176,7 @@ func _refresh() -> void:
 			_shown = [_building.building_id, use]
 			_rebuild(use == "training")
 		_on_site.visible = _from_map and ON_SITE.has(use)
-		_on_site.text = Controls.fill("%s geht nur vor Ort: Geh mit deiner Figur hin und drück {interact}." % ON_SITE.get(use, ""))
+		_on_site.text = Controls.fill("%s geht nur vor Ort: Geh mit der Figur hin und drück {interact}." % ON_SITE.get(use, ""))
 	for unit_id: String in _buttons:
 		var reason: String = "Gebäude zerstört" if not is_instance_valid(_building) \
 			else _building.train_problem(unit_id, _units, _items, _inventory)
