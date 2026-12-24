@@ -132,7 +132,7 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	village = owner_village
 	max_health = float(unit_data.get("health", 25.0))
 	health = max_health
-	_health_bar = Combat.make_health_bar(0.8)
+	_health_bar = Combat.make_health_bar(0.8, village)
 	var height: float = float(unit_data.get("height", BODY_HEIGHT))  # nur fürs Auge: Platz braucht jede Einheit gleich viel
 	_health_bar.position.y = height + 0.35
 	add_child(_health_bar)
@@ -179,7 +179,7 @@ func save_state() -> Dictionary:
 ## Nach setup(). leader: die Figur, der er folgt (Befehl "follow").
 func load_state(state: Dictionary, leader: Node3D) -> void:
 	health = clampf(float(state.get("health", max_health)), 1.0, max_health)
-	Combat.show_health(_health_bar, health / max_health)
+	Combat.show_health(_health_bar, health / max_health, village)
 	carried = (state.get("carried", {}) as Dictionary).duplicate()
 	match String(state.get("order", "")):
 		"follow":
@@ -208,7 +208,7 @@ func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0)
 	if health <= 0.0:
 		return  # schon besiegt, wird in diesem Bild entfernt
 	health -= Combat.damage_after_armor(amount, _stat("armor", float(_data.get("armor", 0.0))), strength)
-	Combat.show_health(_health_bar, health / max_health)
+	Combat.show_health(_health_bar, health / max_health, village)
 	Sounds.at("unit_died" if health <= 0.0 else "hurt", global_position)
 	if health <= 0.0:
 		if village != null:
@@ -225,7 +225,7 @@ func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0)
 func heal(amount: float) -> void:
 	if health > 0.0:
 		health = minf(health + amount, max_health)
-		Combat.show_health(_health_bar, health / max_health)
+		Combat.show_health(_health_bar, health / max_health, village)
 
 
 ## Farbiger Schein, solange eine Fähigkeit wirkt.

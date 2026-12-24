@@ -58,7 +58,7 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	_show_progress()
 	max_health = float(building_data.get("health", 100.0))
 	health = max_health
-	_health_bar = Combat.make_health_bar(size.x)
+	_health_bar = Combat.make_health_bar(size.x, village)
 	_top = size.y if _model == null else maxf(size.y, Models.bounds_of(_model).end.y)
 	_health_bar.position.y = _top - size.y / 2.0 + 0.5
 	add_child(_health_bar)
@@ -82,7 +82,7 @@ func load_state(state: Dictionary) -> void:
 	_recipe_time = float(state.get("recipe_time", 0.0))
 	waiting = clampi(int(state.get("waiting", 0)), 0, (data.get("spawns", []) as Array).size())
 	_show_progress()
-	Combat.show_health(_health_bar, health / max_health)
+	Combat.show_health(_health_bar, health / max_health, village)
 
 
 ## So viel Leben zählt für die Erfahrung, wenn es fällt: "worth" aus buildings.json, sonst das volle Leben.
@@ -95,7 +95,7 @@ func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0)
 	if health <= 0.0:
 		return
 	health -= Combat.damage_after_armor(amount, 0.0, strength)
-	Combat.show_health(_health_bar, health / max_health)
+	Combat.show_health(_health_bar, health / max_health, village)
 	Sounds.at("building_destroyed" if health <= 0.0 else "hit_building", global_position)
 	if health <= 0.0:
 		if village != null:
@@ -108,7 +108,7 @@ func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0)
 func heal(amount: float) -> void:
 	if health > 0.0:
 		health = minf(health + amount, max_health)
-		Combat.show_health(_health_bar, health / max_health)
+		Combat.show_health(_health_bar, health / max_health, village)
 
 
 ## Sekunden, die ein Arbeiter allein zum Bauen braucht (0 = sofort fertig).

@@ -200,6 +200,7 @@ func _passing(world: Node, people: Array[Node3D]) -> Array:
 
 
 ## Die eigenen Leute bleiben nie an der Figur hängen, Gegner und ihr Anführer schon: neu gekommen, ausgebildet und geladen.
+## Nur Gegner tragen immer einen Lebensbalken.
 func test_only_own_people_pass_through_the_player() -> void:
 	for load_save: bool in [false, true]:
 		GameSession.load_save = load_save
@@ -220,6 +221,8 @@ func test_only_own_people_pass_through_the_player() -> void:
 		assert_int(enemy.people().size()).is_equal(4)
 		assert_array(_passing(world, village.people())).is_equal(village.people())
 		assert_array(_passing(world, enemy.people())).is_empty()
+		for person: Villager in village.people() + enemy.people():
+			assert_bool(person._health_bar.visible).is_equal(person.village == enemy)
 		world.free()
 
 
