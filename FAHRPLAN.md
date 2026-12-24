@@ -119,6 +119,7 @@ Bauauftrag für 2.1 bis 2.6, mit allen Texten, Werten und Grenzen: `tools/bau/en
 - [ ] **2.4 Grafik einstellen** (mittel)
   Ziel: Sichtweite, Schatten, Kantenglättung, Auflösung der 3D-Welt, Bildrate begrenzen, dazu drei Vorgaben (niedrig, mittel, hoch).
   Fertig, wenn: Werte des Spielers gehen vor `data/settings.json` (Test). Bilder mit kleinster und größter Einstellung. Was erst nach dem Neuladen wirkt, steht dabei.
+  Hinweis: Bei der Sichtweite nur `view_distance` am Betrachter der Figur und ihren Dunst umstellen, `_terrain.max_view_distance` bleibt 512, sonst fehlt der Karte das Gelände. Die Karte übernimmt die Lichtstimmung beim Öffnen. Der Schalter `smooth` steht unter `graphics`, der Test dazu heißt `test_edges_are_smoothed_without_bright_lines`.
 - [ ] **2.5 Seite „Steuerung“** (klein)
   Heute: 41 Eingaben, aber keine Liste im Spiel.
   Fertig, wenn: Die Seite ist aus Startbildschirm und Esc-Menü erreichbar, zeigt drei Gruppen (Figur, Karte, Leute befehlen) ohne Rollen, und ein Test findet jede Eingabe aus `project.godot` darauf. Die Tasten kommen aus der echten Belegung.
@@ -327,5 +328,8 @@ Vorschläge des Agenten, noch nicht freigegeben.
 - **Seltener Abbruch mitten im Spiel:** Einmal in rund 60 langen Messläufen brach das Spiel mitten in der Partie ab („corrupted double-linked list“, Code 134). Die Ursache ist unbekannt, wahrscheinlich liegt sie in der Engine oder in Voxel Tools. Klären ließe sich das nur mit vielen Dauerläufen. Das Spiel speichert alle fünf Minuten von selbst, mehr geht dabei nicht verloren.
 - **Esc wirkt sofort:** Zeigt die Maus im Inventar auf einen Gegenstand und sein Hinweistext ist zu sehen, schließt das erste Esc nur den Text, erst das zweite das Fenster (nachgestellt, betrifft alle Fenster mit Hinweistexten). An den Bauknöpfen ist das seit 1.2 gelöst.
 - **Angreifer wehren sich nicht:** Schlagen die Soldaten des Gegners auf ein Gebäude ein, beachten sie niemanden, der sie dabei angreift. Eigene Soldaten wehren sich seit 1.1b zuerst. Beim Gegner würde das die Angriffe schwerer machen, sie müssten neu abgestimmt werden.
+- **Folgende rücken der Kamera aus dem Bild:** Mit fünf oder mehr Leuten im Gefolge stehen in der Schulter-Sicht oft große Köpfe direkt vor der Kamera (gemessen: 12 % der Zeit). Möglich wäre: Wer der Kamera zu nah kommt, wird durchscheinend.
+- **Karte im Wald:** Ganz nah herangeholt steckt die Kamera manchmal in einer Baumkrone. Sie könnte dann etwas höher bleiben.
+- **Speichern auf einem anderen Platz, Platz löschen:** Heute speichert eine Partie immer auf ihrem eigenen Platz, und einen alten Stand wird man nur durch Überschreiben los.
 
 ## Erledigt

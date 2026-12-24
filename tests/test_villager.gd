@@ -215,6 +215,40 @@ func test_own_people_vanish_only_with_the_camera_inside_them() -> void:
 			assert_bool(part.is_visible_in_tree()).override_failure_message("Kamera %s: %s" % [case[0], part.name]).is_equal(case[3])
 
 
+## Wer steht oder abbaut, rechnet nur jeden sechsten Schritt: Die Zeit zählt trotzdem voll, und einen Befehl befolgt er sofort.
+func test_resting_people_think_less_often_but_lose_no_time() -> void:
+	var floor_body: StaticBody3D = auto_free(StaticBody3D.new())
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(20, 1, 20)
+	shape.position.y = -0.5
+	floor_body.add_child(shape)
+	add_child(floor_body)
+	var at := Vector3(0.5, 0.02, 0.5)
+	var villager: Villager = _digger(Mine.new(auto_free(VoxelTerrain.new())), at, at)
+	villager.set_physics_process(false)
+	await get_tree().physics_frame
+	villager.order_stop()
+	for i: int in 30:
+		villager._physics_process(1.0 / 60.0)
+	assert_bool(villager.is_on_floor()).is_true()
+	for state: Villager.State in [Villager.State.IDLE, Villager.State.MINE]:
+		villager._state = state
+		villager._mine_cell = Vector3i(1, -1, 0)
+		villager._mine_progress = -1000.0  # wird in dieser Zeit nicht fertig
+		villager._attack_left = 100.0
+		var changes: int = 0
+		for i: int in 60:
+			var before: float = villager._attack_left
+			villager._physics_process(1.0 / 60.0)
+			changes += int(villager._attack_left != before)
+		assert_int(changes).is_equal(10)
+		assert_float(villager._attack_left).is_equal_approx(99.0, 0.001)
+	villager.order_move(Vector3(6.5, 0, 0.5))
+	villager._physics_process(1.0 / 60.0)
+	assert_float(villager.velocity.x).is_greater(1.0)
+
+
 ## Die Baustelle fällt, während er sich zu ihr durchgräbt und dabei in der Figur steckt: Danach sucht er sich neue Arbeit.
 func test_a_site_destroyed_while_digging_to_it_does_no_harm() -> void:
 	var at := Vector3(2.5, 0, 0.5)

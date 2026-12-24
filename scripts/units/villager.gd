@@ -41,6 +41,7 @@ const CROWD_RADIUS: float = 6.0  ## so weit um sich weicht ein Angreifer stehend
 const SAME_SPOT: float = 0.45  ## näher beieinander stehen zwei Einheiten "auf demselben Fleck"
 const ROOM_SECONDS: float = 0.5  ## so oft prüft ein Stehender, ob er Platz machen muss
 const ROOM_TRY_SECONDS: float = 2.0  ## so lange versucht er, das freie Feld zu erreichen
+const REST_STEPS: int = 6  ## wer steht oder abbaut, rechnet nur jeden so vielten Schritt
 const DIG_MAX_FALL: int = 20  ## Notfall-Graben: so tief schaut er in ein Loch hinunter
 const DIG_UNDER_BUILDING: float = 20.0  ## ... so viele Felder Umweg sind besser, als unter ein Gebäude zu graben
 
@@ -114,6 +115,7 @@ var _wanted_item: String = ""  ## Rohstoff, den er sich selbst ausgesucht hat
 var _stair_steps: int = QUARRY_MAX_STEPS  ## so tief gräbt er die Treppe für diesen Rohstoff
 var _target_is_deposit: bool = false  ## das Ziel ist ein gefundenes Vorkommen, kein Baum und keine Treppenstufe
 var _calm_left: float = 0.0  ## Sekunden ohne Feind in der Nähe, bis die Flucht endet
+var _step: int = randi() % REST_STEPS  ## zählt die Schritte; gestreut, damit nicht alle Stehenden im selben Schritt rechnen
 var _after_flee: State = State.FIND
 
 
@@ -474,6 +476,13 @@ func _physics_process(delta: float) -> void:
 	if _world == null or not _world.has_collision(Vector3i(global_position.floor())):
 		velocity = Vector3.ZERO
 		return  # Gelände (oder seine Kollision) noch nicht geladen: stehen bleiben statt durchzufallen
+	visible = not _camera_inside()
+	# In einem großen Dorf stehen die meisten nur da oder bauen ab: Sie rechnen seltener, dafür gleich für alle Schritte auf einmal.
+	_step = (_step + 1) % REST_STEPS
+	if (_state == State.IDLE or _state == State.MINE) and _spot == null and is_on_floor() and _is_standing(self):
+		if _step != 0:
+			return
+		delta *= REST_STEPS
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	velocity.x = 0.0
@@ -563,7 +572,6 @@ func _physics_process(delta: float) -> void:
 	# sonst müsste er gleich zurück.
 	if _state in [State.MINE, State.BUILD, State.WAIT, State.FLEE] and (_spot != null or _in_player(global_position)):
 		_make_room(delta, _can_go_on_from)
-	visible = not _camera_inside()
 	if _figure != null:
 		var attacking: bool = _state == State.ATTACK
 		var armed: bool = _figure.is_armed()
