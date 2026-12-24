@@ -480,10 +480,10 @@ static func find_tree(generator: WorldGenerator, center: Vector3, radius: int, i
 
 func _physics_process(delta: float) -> void:
 	# In einem großen Dorf stehen die meisten nur da, bauen ab oder sind gar nicht im Bild: Sie rechnen seltener, dafür gleich
-	# für alle Schritte auf einmal.
+	# für alle Schritte auf einmal. Wer kämpft, lässt keinen aus: Sonst träfen die Soldaten im Rücken der Figur seltener (gemessen).
 	_step = (_step + 1) % REST_STEPS
 	var rests: bool = _rests and _spot == null and (_state == State.IDLE or _state == State.MINE)
-	var steps: int = REST_STEPS if rests else UNSEEN_STEPS if _unseen else 1
+	var steps: int = REST_STEPS if rests else UNSEEN_STEPS if _unseen and _state != State.ATTACK else 1
 	if _step % steps != 0:
 		return
 	delta *= steps

@@ -114,7 +114,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 
 **Große Dörfer**
 - Ziel sind 200 Leute mit 45 Bildern je Sekunde. Darum rechnet, wer steht oder abbaut, nur jeden sechsten Schritt, und wer nicht im Bild ist, nur
-  jeden zweiten (`REST_STEPS`, `UNSEEN_STEPS` in `villager.gd`), dann gleich für alle auf einmal. In `villager.gd` also nie Schritte zählen, immer `delta`.
+  jeden zweiten (`REST_STEPS`, `UNSEEN_STEPS` in `villager.gd`), dann gleich für alle auf einmal. In `villager.gd` also nie Schritte zählen, immer
+  `delta`. Nur wer kämpft, rechnet jeden Schritt, sonst treffen die Soldaten außerhalb des Bildes seltener.
 - Kommt ein PC nicht mehr mit, holt das Spiel höchstens drei Schritte je Bild auf (`max_physics_steps_per_frame`): Unter 20 Bildern je Sekunde läuft es
   langsamer, statt sich mit immer mehr Schritten festzufahren.
 - Arme und Beine bewegen sich nur groß im Bild in jedem Bild, sonst bis zu viermal seltener (`pauses` in `figure.gd`): Das war mit 140 Leuten der
