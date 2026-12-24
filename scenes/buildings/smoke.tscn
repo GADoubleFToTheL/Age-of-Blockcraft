@@ -55,6 +55,7 @@ cast_shadow = 0
 emitting = false
 amount = 6
 lifetime = 3.6
+randomness = 0.4
 visibility_aabb = AABB(-0.6, -0.4, -0.6, 2.2, 3.4, 1.8)
 process_material = SubResource("ParticleProcessMaterial_rise")
 draw_pass_1 = SubResource("QuadMesh_puff")

@@ -10,16 +10,18 @@ uniform vec4 raw : source_color = vec4(0.83, 0.64, 0.40, 1.0); // frisch geschni
 instance uniform vec3 built = vec3(9.0); // so hoch steht es (y); über Kopfhöhe reicht es nur bis x und z, denn der Dachrand kommt zuletzt und macht dem Gerüst Platz
 
 varying vec3 place;
+varying float upright; // Wand 1, Decke 0: Eine Decke liegt auf einmal da, sonst schwebten Fetzen davon in der Luft
 
 void vertex() {
 	place = VERTEX;
+	upright = length(NORMAL.xz);
 }
 
 void fragment() {
 	float side = place.y < 1.9 ? 9.0 : min(built.x - abs(place.x), built.z - abs(place.z)) - 0.12;
 	bool small = COLOR.a < 0.999; // tools/malen/zimmerei.py: Der Alphawert nennt die Höhe des kleinen Teils
 	vec2 cell = floor((place.xz + 0.05 * sin(place.zx * 9.0)) * 4.3); // etwa viertel Blöcke, ungleich breit
-	float left = min(built.y - place.y + 0.3 * min(built.y, 1.0) * (fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453) - 0.5), side); // so weit ist es bis zur Kante
+	float left = min(built.y - place.y + 0.3 * min(built.y, 1.0) * upright * (fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453) - 0.5), side); // so weit ist es bis zur Kante
 	if (small ? COLOR.a * 6.0 > built.y : left < 0.0) {
 		discard;
 	}
