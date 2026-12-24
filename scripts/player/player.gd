@@ -419,12 +419,12 @@ func _handle_ability_input(event: InputEvent) -> bool:
 
 func _set_map_view(open: bool) -> void:
 	_build_mode.set_active(false)
-	_map_view.set_active(open)
+	_hud.set_map_mode(open)
+	_map_view.set_active(open)  # nach der Anzeige: Lädt das Gelände noch, ersetzt dieser Hinweis den zur Bedienung
 	if _map_view.active:
 		_ears.clear_current()  # in der Karte hört man dort, wo ihre Kamera steht
 	else:
 		_ears.make_current()
-	_hud.set_map_mode(open)
 	_body.visible = open or _spring_arm.spring_length > 0.0  # in der Karte sieht man die eigene Figur
 	_update_held()
 

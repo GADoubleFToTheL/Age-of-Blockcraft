@@ -223,49 +223,83 @@ func test_only_own_people_pass_through_the_player() -> void:
 		world.free()
 
 
-## Karte: Reicht der Boden der Figur nicht bis in die Bildecken, öffnet sie ihr Auge, bei jeder Sichtweite, und schließt es wieder mit.
-## Schieben lässt sie sich um die Figur, so weit das Auge sieht: von zu Hause immer bis zum Gegner. Auch dort folgt sie dem Boden auf und ab.
-func test_map_opens_and_closes_its_eye_at_any_view_distance() -> void:
+## Karte: Reicht der Boden der Figur nicht bis in die Bildecken, öffnet sie ihr Auge und schließt es wieder mit. Es wächst Ring um Ring
+## und nur, solange die Engine nachkommt: Sonst staute sich die Arbeit, und ein gleich danach abgebauter Block bliebe stehen.
+func test_the_eye_of_the_map_grows_and_closes() -> void:
+	GameSession.load_save = false
+	var world: Node = _small_world()
+	var player: Player = world._player
+	var map: MapView = player._map_view
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(VoxelEngine.get_stats()["tasks"].values().max()).is_greater(MapView.BACKLOG)  # die Welt lädt gerade erst
+	player._set_map_view(true)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(map._eye.view_distance).is_equal(0)
+	assert_float(map._camera.environment.fog_depth_end).is_less(map._camera.position.length())  # noch kein Boden, alles im Dunst
+	assert_str(player._hud._hint.text).is_equal(MapView.LOADING)
+	world._viewer.view_distance = 16
+	map._view_extra = 48
+	map.global_position.x = -1000.0  # so weit weg es geht: Dort hat nur das Auge Boden
+	var sizes: Array[int] = []
+	for frame: int in 3000:
+		if sizes.is_empty() or sizes[-1] != map._eye.view_distance:
+			sizes.append(map._eye.view_distance)
+		if map._visible_reach() >= 48.0 and absf(map.global_position.y - _ground_below(world, map)) < 0.5:
+			break
+		await get_tree().process_frame
+	assert_array(sizes).contains_exactly([0, 16, 32, 48, 64])
+	assert_float(map.global_position.y).is_equal_approx(_ground_below(world, map), 0.5)  # die Karte folgt auch diesem Boden
+	assert_bool(world._world_access.map_eye).is_true()
+	assert_bool(world._world_access.has_collision(Vector3i(map.global_position.floor()))).is_false()  # aber niemand kommt hin
+	player._set_map_view(false)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_int(map._eye.view_distance).is_equal(0)
+	assert_bool(world._world_access.map_eye).is_false()
+	assert_int(world._viewer.view_distance).is_equal(16)  # die Figur behält ihren Boden
+	world.free()
+
+
+## Eine Welt, die rund um Figur und Dörfer nur wenig Boden lädt: Auf einem vollen Rechner dauert das sonst eine Minute.
+func _small_world() -> Node:
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	for viewer: VoxelViewer in world.find_children("*", "VoxelViewer", true, false):
+		viewer.view_distance = mini(viewer.view_distance, 32)  # das Auge der Karte bleibt zu
+	return world
+
+
+func _ground_below(world: Node, map: MapView) -> float:
+	return world._world_access.generator.get_height(floori(map.global_position.x), floori(map.global_position.z)) + 1.0
+
+
+## Schieben lässt sich die Karte um die Figur, so weit ihr Auge sieht, bei jeder Sichtweite: von zu Hause immer bis zum Gegner.
+func test_the_map_reaches_the_enemy_at_any_view_distance() -> void:
 	GameSession.load_save = false
 	var world: Node = WORLD.instantiate()
 	add_child(world)
+	world._terrain.set_process(false)  # hier braucht niemand Boden
 	var player: Player = world._player
 	var map: MapView = player._map_view
 	var extra: int = int(GameData.load_json(GameData.SETTINGS_PATH)["map_camera"]["view_extra"])
+	player._set_map_view(true)
 	for view_distance: int in [96, 128, 160, 192]:
-		player._set_map_view(true)
-		await get_tree().process_frame
-		await get_tree().process_frame
 		world._viewer.view_distance = view_distance  # auch mitten in der Karte umstellbar
-		await get_tree().process_frame
-		assert_int(map._eye.view_distance).is_equal(view_distance + extra)
-		assert_int(world._terrain.max_view_distance).is_greater_equal(map._eye.view_distance)  # sonst kappt es das Gelände
-		assert_bool(world._world_access.map_eye).is_true()
+		assert_int(world._terrain.max_view_distance).is_greater_equal(view_distance + extra)  # sonst kappt es das Gelände
 		for target: Array in [[world._ai.center.x, world._ai.center.x], [-1000.0, player.global_position.x - view_distance - extra]]:
 			map.global_position = Vector3(target[0], 0.0, player.global_position.z)
 			await get_tree().process_frame
 			await get_tree().process_frame
 			assert_float(map.global_position.x).is_equal_approx(target[1], 0.1)
-		var ground: float = world._world_access.generator.get_height(floori(map.global_position.x), floori(map.global_position.z)) + 1.0
-		for frame: int in 2000:
-			if absf(map.global_position.y - ground) < 0.5:
-				break
-			await get_tree().process_frame
-		assert_float(map.global_position.y).is_equal_approx(ground, 0.5)
-		player._set_map_view(false)
-		await get_tree().process_frame
-		await get_tree().process_frame
-		assert_int(map._eye.view_distance).is_equal(0)
-		assert_bool(world._world_access.map_eye).is_false()
-		assert_int(world._viewer.view_distance).is_equal(view_distance)  # die Figur behält ihren Boden
 	world.free()
 
 
 ## Auf einem großen Bildschirm ist die Oberfläche vergrößert: Ein Klick in der Karte trifft trotzdem, wer unter der Maus steht.
 func test_a_click_on_the_map_hits_who_stands_there() -> void:
 	GameSession.load_save = false
-	var world: Node = WORLD.instantiate()
-	add_child(world)
+	var world: Node = _small_world()
 	var size: Vector2i = get_tree().root.size
 	get_tree().root.size = Vector2i(1920, 1080)
 	var map: MapView = world._player._map_view
@@ -273,12 +307,10 @@ func test_a_click_on_the_map_hits_who_stands_there() -> void:
 	map._distance = 12.0  # nah heran: Bis der Boden lädt, steht dort noch Dunst, und wen man nicht sieht, den trifft kein Klick
 	map._place_camera()
 	_place(world, world._village, "storehouse", Vector3i(10, 20, 10), true)  # mit dem Lager kommen zwei Leute
-	var before := Vector3.INF
 	for frame: int in 2000:  # auch die Karte gleitet erst noch auf den Boden hinunter
 		await get_tree().process_frame
-		if map._camera.environment.fog_depth_end > 20.0 and map.global_position.is_equal_approx(before):
+		if map._camera.environment.fog_depth_end > 20.0 and absf(map.global_position.y - _ground_below(world, map)) < 0.01:
 			break
-		before = map.global_position
 	var people: Array[Node3D] = world._village.people()
 	assert_int(people.size()).is_equal(2)
 	for i: int in people.size():
@@ -288,6 +320,20 @@ func test_a_click_on_the_map_hits_who_stands_there() -> void:
 		await _click(map._camera.unproject_position(unit.global_position + Vector3.UP * 0.9))
 		await get_tree().process_frame
 		assert_array(map.selected).contains_exactly([unit])
+	var hints: Array[String] = []
+	map.hint.connect(func(text: String, _seconds: float) -> void: hints.append(text))
+	map._command()
+	assert_array(hints).contains_exactly(["Hingehen"])
+	people[1].global_position = Vector3(5000.0, 0.0, 0.0)  # Boden trägt nur rund um Figur und Dörfer: Dort ginge niemand los
+	map._command()
+	assert_array(hints).contains_exactly(["Hingehen", MapView.TOO_FAR])
+	var spot: Vector2 = map._camera.unproject_position(people[0].global_position + Vector3.UP * 0.9)
+	map._camera.environment.fog_depth_end = 5.0  # wer ganz im Dunst steht, den wählt niemand aus
+	map.set_process(false)
+	map._drag_from = spot
+	await _click(spot)
+	map._finish_selection()
+	assert_array(map.selected).is_empty()
 	world.free()
 	get_tree().root.size = size
 

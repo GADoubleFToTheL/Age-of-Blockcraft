@@ -13,8 +13,9 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
 - **Boden laden:** drei Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes Dorf nur Kollision
   (`_add_anchor` in `world.gd`), das „Auge“ der Karte (`Player/MapEye`, gesteuert von `map_view.gd`) nur Bilder. Es öffnet erst, wenn der Boden
-  der Figur nicht bis in die Bildecken reicht, und schließt mit der Karte. Was nur das Auge geladen hat, gibt es für Dörfer und Einheiten
-  nicht: `WorldAccess` antwortet, als wäre es nicht da (`map_eye`). So ändert Hinsehen nichts am Spiel.
+  der Figur nicht bis in die Bildecken reicht, wächst Ring um Ring, damit nie viel auf einmal ansteht, und schließt mit der Karte. Was nur das
+  Auge geladen hat, gibt es für Dörfer und Einheiten nicht: `WorldAccess` antwortet, als wäre es nicht da (`map_eye`). So ändert Hinsehen
+  nichts am Spiel.
 - **Kampf:** Regeln in `combat.gd`, gemeinsam für Figur, Einheiten und Gebäude. `Combat.targets_of` liefert eine neue Liste, über die man
   gefahrlos laufen kann, während Ziele sterben.
 - **Platz im Dorf:** `Village.head_count()` zählt Einheiten und alle in Ausbildung. Wer mit einem Lager kommt (`"spawns"`) und keinen Platz

@@ -10,8 +10,10 @@ extends Node3D
 signal hint(text: String, seconds: float)
 
 const TOO_FAR: String = "Zu weit weg – geh mit der Figur näher heran"
+const LOADING: String = "Das Gelände lädt noch …"
 const CLICK_GROW: float = 8.0  ## ein einfacher Klick zählt als kleines Rechteck um den Mauszeiger
 const HAZE_SPEED: float = 60.0  ## Blöcke pro Sekunde, um die der Dunst zurückweicht, sobald neuer Boden da ist
+const BACKLOG: int = 100  ## Hat die Engine so viele Bodenstücke in Arbeit, wächst das Auge der Karte erst einmal nicht weiter
 
 var active: bool = false
 var selected: Array[Villager] = []
@@ -28,6 +30,7 @@ var _zoom_start: float = 35.0
 var _distance: float = 35.0
 var _view_extra: int = 80  ## so viele Blöcke weiter als um die Figur lädt das Auge, und so weit um sie herum geht die Karte
 var _reach: float = 0.0  ## so weit liegt rund um den Drehpunkt sichtbarer Boden, danach richtet sich der Dunst
+var _eye_loaded: int = 0  ## so weit hat das Auge seinen Boden beisammen (view_distance: so weit hat es ihn bestellt)
 var _drag_from: Vector2
 var _dragging: bool = false
 
@@ -62,6 +65,8 @@ func set_active(on: bool) -> void:
 		_place_camera()
 		_camera.environment = own_haze(_camera.get_world_3d().environment)
 		_reach = _visible_reach()
+		if _reach < WorldAccess.SECTION * 2:  # gleich nach dem Laden eines Spielstands: Statt des Dorfes ist noch fast nur Dunst zu sehen
+			hint.emit(LOADING, 3.0)
 		_camera.make_current()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
@@ -167,6 +172,7 @@ func _process(delta: float) -> void:
 		_world.map_eye = _eye.view_distance > 0  # vor dem Schließen: Sein Gelände liegt noch ein Bild länger da
 		if _world.map_eye:
 			_eye.view_distance = 0
+			_eye_loaded = 0
 			_eye.position = Vector3.ZERO  # bei der Figur: Ganz zu bekommt man es nicht, ein paar Abschnitte bleiben geladen
 		return
 	if _dragging:
@@ -181,8 +187,10 @@ func _process(delta: float) -> void:
 		Vector2(global_position.x + move.x, global_position.z + move.z), _viewer.view_distance + _view_extra)
 	# Von über dem höchsten Gelände suchen: so landet der Drehpunkt auch nach einem tiefen Schacht auf der Oberfläche.
 	var from_y: int = maxi(floori(global_position.y) + 40, ceili(WorldGenerator.HEIGHT_AMPLITUDE) + WorldGenerator.TREE_MAX_HEIGHT + 40)
+	# Bis unter das tiefste Tal: Beim Start hängt die Figur noch hoch in der Luft, auch von dort soll die Karte herunterfinden.
+	var lowest: int = floori(minf(global_position.y, -WorldGenerator.HEIGHT_AMPLITUDE)) - 40
 	_world.map_eye = false  # nur für diese eine Frage: Die Karte folgt auch dem Boden, den allein ihr Auge lädt
-	var ground: int = _world.ground_y(floori(flat.x), floori(flat.y), from_y, from_y - floori(global_position.y) + 40)
+	var ground: int = _world.ground_y(floori(flat.x), floori(flat.y), from_y, from_y - lowest)
 	_world.map_eye = _eye.view_distance > 0
 	var y: float = global_position.y if ground < -999 else lerpf(global_position.y, float(ground), minf(1.0, delta * 5.0))
 	global_position = Vector3(flat.x, y, flat.y)
@@ -197,10 +205,13 @@ func _show_ground(delta: float) -> void:
 		_camera.project_ray_normal(Vector2(0.0, get_viewport().get_visible_rect().size.y))]
 	# Am weitesten sieht man in den oberen Ecken. Reicht der Boden der Figur bis dort, bleibt das Auge zu (Blick aufs eigene Dorf).
 	# Es öffnet, eine Sekunde bevor beim Schieben Dunst ins Bild käme (so viel Vorsprung hat das Laden), und bleibt offen bis zum Schließen
-	# der Karte: Jedes Auf und Zu kostet ein langes Bild.
-	if _eye.view_distance > 0 or haze_range(reach, camera, corners).x < camera.y / -corners[0].y + _pan_speed:
+	# der Karte: Jedes Zu kostet ein langes Bild. Es wächst Ring um Ring und nur, solange die Engine nachkommt. Alles auf einmal wären rund
+	# 3600 Bodenstücke, und die Engine baut sie der Reihe nach ein: Ein Block, den man gleich nach der Karte abbaut, bliebe sekundenlang stehen.
+	if ((_eye.view_distance > 0 or haze_range(reach, camera, corners).x < camera.y / -corners[0].y + _pan_speed)
+			and VoxelEngine.get_stats()["tasks"].values().max() < BACKLOG):
 		_world.map_eye = true
-		_eye.view_distance = _viewer.view_distance + _view_extra
+		_eye_loaded = _eye.view_distance
+		_eye.view_distance = mini(_eye.view_distance + WorldAccess.SECTION, _viewer.view_distance + _view_extra)
 		_eye.view_distance_vertical_ratio = float(WorldAccess.EYE_HEIGHT) / _eye.view_distance
 	# Geladen wird in ganzen Abschnitten: um einen halben versetzt reicht es in alle Richtungen gleich weit.
 	_eye.global_position = Vector3(global_position.x + WorldAccess.SECTION / 2.0, 0.0, global_position.z + WorldAccess.SECTION / 2.0)
@@ -216,9 +227,13 @@ func _show_ground(delta: float) -> void:
 	_camera.far = maxf(minf(valley, haze.y), _distance * 2.0)
 
 
-## So weit ist der Boden rund um den Drehpunkt schon zu sehen, auf einen Abschnitt genau.
+## So weit ist der Boden rund um den Drehpunkt schon zu sehen, auf einen Abschnitt genau. Was weder Figur noch Auge beisammen haben,
+## zählt nicht: Rund um ein Dorf ist zwar überall Kollision, gezeichnet ist dort aber noch nichts, und is_visible_around kennt den
+## Unterschied nicht.
 func _visible_reach() -> float:
-	for radius: int in range(maxi(_viewer.view_distance, _eye.view_distance) - WorldAccess.SECTION, 0, -WorldAccess.SECTION):
+	var away: Vector3 = (global_position - _player.global_position).abs()
+	var most: int = maxi(_viewer.view_distance - ceili(maxf(away.x, away.z)), _eye_loaded) - WorldAccess.SECTION
+	for radius: int in range(most, 0, -WorldAccess.SECTION):
 		if _world.is_visible_around(global_position, radius):
 			return radius
 	return 0.0
@@ -278,6 +293,9 @@ func _command() -> void:
 	_drop_invalid()
 	if selected.is_empty():
 		hint.emit("Erst Dorfbewohner auswählen (linke Maustaste ziehen)", 2.0)
+		return
+	if not selected.any(func(v: Villager) -> bool: return _world.has_collision(Vector3i(v.global_position.floor()))):
+		hint.emit(TOO_FAR, 3.0)  # Wo nur das Auge der Karte Boden hat, trägt er nicht: Dort geht niemand los
 		return
 	var hit: VoxelRaycastResult = pointed_voxel()
 	var mouse: Vector2 = get_viewport().get_mouse_position()
