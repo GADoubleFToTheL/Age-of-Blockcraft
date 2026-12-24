@@ -165,9 +165,10 @@ func _add_missiles(data: Variant, missiles: Array[String]) -> void:
 		_add_missiles(part, missiles)
 
 
-## Findet die Prüfung überhaupt etwas? Von beiden Seiten gezeichnet flimmert das Dach der Schmiede, der Brunnen auf Höhe des Bodens auch.
+## Findet die Prüfung überhaupt etwas? Zwei Werkbänke genau ineinander, eine davon rot, und eine Platte auf Höhe des Bodens.
 func test_the_check_finds_known_faults() -> void:
-	var roof: Node3D = auto_free(Building.build_model([{"part": "survival/structure-metal-roof", "scale": 5.3}]))
-	Models._change_materials(roof, func(material: BaseMaterial3D) -> void: material.cull_mode = BaseMaterial3D.CULL_DISABLED)
-	assert_int(_flicker(roof).size()).is_greater(20)
-	assert_int(_flicker(auto_free(Building.build_model([{"part": "town/fountain-round-detail"}])), true).size()).is_greater(20)
+	var twice: Node3D = auto_free(Building.build_model([{"part": "workbench"}, {"part": "workbench"}]))
+	Models.tint(twice.get_child(1), Color.RED)
+	assert_int(_flicker(twice).size()).is_greater(20)
+	var ground: Node3D = auto_free(Building.build_model([{"part": "workbench", "at": [0, -0.7, 0]}]))  # Tischplatte auf Höhe des Bodens
+	assert_int(_flicker(ground, true).size()).is_greater(1)

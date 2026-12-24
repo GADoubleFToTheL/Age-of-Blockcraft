@@ -56,9 +56,8 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	if _model != null:
 		($Mesh as MeshInstance3D).visible = false
 		_model.position.y = -size.y / 2.0  # die Teile stehen auf dem Boden, der Kasten hängt um seine Mitte
-		# shortcut: Häuser aus fremden Teilen haben keinen Stoff, sie färbt noch "tint"; entfällt, sobald alle selbst gebaut sind
-		if village != null and not Models.dye(_model, village.cloth):
-			Models.tint(_model, village.tint)
+		if village != null:
+			Models.dye(_model, village.cloth)
 		add_child(_model)
 		_wheel = _model.find_child("wheel", true, false) as Node3D
 	if building_data.has("smoke"):

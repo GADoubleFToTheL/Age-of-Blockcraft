@@ -177,8 +177,8 @@ func test_smelter_site_and_other_buildings_make_nothing() -> void:
 	assert_int(village.get_stock("bronze")).is_equal(0)
 
 
-## Rauch zeigt, dass gearbeitet wird: bei der Schmelze nur mit Erz und Holz, bei der Hütte immer, auf einer Baustelle nie.
-func test_smoke_only_from_finished_buildings_that_work() -> void:
+## Rauch und Rad zeigen, dass gearbeitet wird: bei der Schmelze nur mit Erz und Holz, bei der Hütte immer, auf einer Baustelle nie.
+func test_smoke_and_wheel_only_when_a_finished_building_works() -> void:
 	var village := Village.new(5)
 	var inventory := Inventory.new(GameData.load_json(GameData.ITEMS_PATH), 9, 18)
 	village.stock = {"copper_ore": 1, "tin_ore": 1, "wood": 1}
@@ -196,6 +196,13 @@ func test_smoke_only_from_finished_buildings_that_work() -> void:
 	assert_bool(hut._smoke.emitting).is_false()
 	hut.add_work(hut.build_time())
 	assert_bool(hut._smoke.emitting).is_true()
+	var mill: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	mill.setup("powder_mill", GameData.load_json(GameData.BUILDINGS_PATH)["powder_mill"], Vector3i.ZERO)
+	mill.tick_recipe(0.5, village, inventory)  # nichts zu mahlen
+	assert_float(mill._wheel.rotation.z).is_equal(0.0)
+	village.stock = {"sulfur": 1, "wood": 1}
+	mill.tick_recipe(0.5, village, inventory)
+	assert_float(mill._wheel.rotation.z).is_not_equal(0.0)
 
 
 func _shrine(as_site: bool) -> Building:
@@ -273,26 +280,26 @@ func test_site_problem_sees_buildings_and_units_of_all_villages() -> void:
 
 func test_model_parts_are_placed_as_the_data_says() -> void:
 	var model: Node3D = auto_free(Building.build_model([
-		{"part": "survival/tent-canvas", "scale": 5.0},
-		{"part": "survival/barrel", "at": [1, 0.5, -2], "scale": [1, 2, 3], "turn": 90},
+		{"part": "hut", "scale": 0.5},
+		{"part": "workbench", "at": [1, 0.5, -2], "scale": [1, 2, 3], "turn": 90},
 	]))
 	assert_int(model.get_child_count()).is_equal(2)
-	var tent := model.get_child(0) as Node3D
-	assert_that(tent.position).is_equal(Vector3.ZERO)
-	assert_that(tent.scale).is_equal(Vector3(5, 5, 5))
-	var barrel := model.get_child(1) as Node3D
-	assert_that(barrel.position).is_equal(Vector3(1, 0.5, -2))
+	var hut := model.get_child(0) as Node3D
+	assert_that(hut.position).is_equal(Vector3.ZERO)
+	assert_that(hut.scale).is_equal(Vector3.ONE * 0.5)
+	var bench := model.get_child(1) as Node3D
+	assert_that(bench.position).is_equal(Vector3(1, 0.5, -2))
 	# Drehen und Strecken zusammen: die drei Achsen sind 1, 2 und 3 lang, um 90 Grad gedreht.
-	assert_float(barrel.rotation_degrees.y).is_equal_approx(90.0, 0.01)
-	assert_that(barrel.transform.basis.get_scale()).is_equal_approx(Vector3(1, 2, 3), Vector3.ONE * 0.001)
+	assert_float(bench.rotation_degrees.y).is_equal_approx(90.0, 0.01)
+	assert_that(bench.transform.basis.get_scale()).is_equal_approx(Vector3(1, 2, 3), Vector3.ONE * 0.001)
 
 
 func test_no_model_or_missing_part_keeps_the_box() -> void:
 	assert_object(Building.build_model([])).is_null()
-	assert_object(Building.build_model([{"part": "survival/tent-canvas"}, {"part": "gibt/es-nicht"}])).is_null()
-	assert_object(Building.build_model(["survival/tent-canvas"])).is_null()  # Tippfehler: Text statt {...}
+	assert_object(Building.build_model([{"part": "hut"}, {"part": "gibt-es-nicht"}])).is_null()
+	assert_object(Building.build_model(["hut"])).is_null()  # Tippfehler: Text statt {...}
 	var typo: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
-	typo.setup("x", {"size": [2, 2, 2], "model": "survival/tent-canvas"}, Vector3i.ZERO)  # Text statt Liste
+	typo.setup("x", {"size": [2, 2, 2], "model": "hut"}, Vector3i.ZERO)  # Text statt Liste
 	assert_bool((typo.get_node("Mesh") as MeshInstance3D).visible).is_true()
 	assert_float(typo.max_health).is_equal(100.0)  # setup lief bis zum Ende
 	var plain: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
@@ -301,9 +308,9 @@ func test_no_model_or_missing_part_keeps_the_box() -> void:
 
 
 func test_aiming_at_the_visible_top_of_a_model_hits_the_building() -> void:
-	# Ein Tisch: für das Spiel 1 Block hoch, zu sehen ist er höher.
+	# Der Runentisch: für das Spiel 1 Block hoch, zu sehen ist er höher.
 	var table: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
-	table.setup("t", {"size": [2, 1, 2], "model": [{"part": "survival/workbench", "scale": 5.6}]}, Vector3i(0, 10, 0))
+	table.setup("t", {"size": [2, 1, 2], "model": [{"part": "rune_table"}]}, Vector3i(0, 10, 0))
 	var top: float = table.get_aim_aabb().end.y
 	assert_float(top).is_greater(11.3)
 	assert_that(table.get_aabb().end.y).is_equal(11.0)  # Kollision und Bauplatz bleiben beim Kasten
@@ -353,9 +360,10 @@ func test_site_is_cut_off_at_the_progress_and_whole_when_finished() -> void:
 
 func test_village_colour_touches_only_the_cloth() -> void:
 	var stuff: Dictionary[Color, BaseMaterial3D] = {}
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 	for color: Color in [Color.BLUE, Color.RED, Color.BLUE]:
-		for id: String in ["hut", "storehouse", "smithy"]:
-			var model: Node3D = auto_free(Building.build_model([{"part": id}]))
+		for id: String in buildings:
+			var model: Node3D = auto_free(Building.build_model(buildings[id]["model"]))
 			assert_bool(Models.dye(model, color)).is_true()
 			for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 				for surface: int in mesh.mesh.get_surface_count():
@@ -365,6 +373,31 @@ func test_village_colour_touches_only_the_cloth() -> void:
 					if material.resource_name == Models.CLOTH:
 						assert_object(material).is_same(stuff.get_or_add(color, material))  # ein Volk, ein Stoff
 	assert_bool(Models.dye(auto_free(Models.weapon("axe")), Color.RED)).is_false()
+
+
+## Jedes Haus sieht anders aus und steht auf seiner Grundfläche: In Laufhöhe ragt nichts über sie hinaus, darüber höchstens ein Dachrand.
+func test_every_building_has_its_own_model_that_fits_its_footprint() -> void:
+	const WALK: float = 1.9  ## so hoch kommt eine Figur mit dem Kopf
+	const EAVES: float = 0.35
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var seen: Array = []
+	for id: String in buildings:
+		assert_array(seen).override_failure_message("%s sieht aus wie ein anderes Haus" % id).not_contains([buildings[id]["model"]])
+		seen.append(buildings[id]["model"])
+		var half: Vector3 = Vector3(Building.size_of(buildings[id])) / 2.0
+		var model: Node3D = auto_free(Building.build_model(buildings[id]["model"]))
+		var out: Vector2 = Vector2.ZERO  # größter Überstand unten und oben
+		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			if mesh.name == Models.SCAFFOLD:
+				continue
+			for point: Vector3 in mesh.mesh.get_faces():
+				var over: float = maxf(absf(point.x + mesh.position.x) - half.x, absf(point.z + mesh.position.z) - half.z)
+				if point.y + mesh.position.y < WALK:
+					out.x = maxf(out.x, over)
+				else:
+					out.y = maxf(out.y, over)
+		assert_float(out.x).override_failure_message("%s steht unten %.2f Blöcke über" % [id, out.x]).is_less(0.03)
+		assert_float(out.y).override_failure_message("%s steht oben %.2f Blöcke über" % [id, out.y]).is_less(EAVES + 0.03)
 
 
 func test_every_building_part_in_the_data_exists() -> void:
