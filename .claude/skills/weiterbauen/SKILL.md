@@ -61,5 +61,5 @@ Miss nach jeder Etappe auch Ladezeit, Größe der ZIP und die Zeit je Bild (`too
 
 ## 5. Weiterlaufen
 - Alles Wichtige steht im Fahrplan und in den Commits, nicht nur im Gespräch: Es kann jederzeit am Nutzungslimit oder durch einen Neustart des Rechners enden. Nach jedem grünen Teilschritt übertragen.
-- Eine geplante Aufgabe weckt das Gespräch regelmäßig mit `/weiterbauen`. Läuft gerade ein Punkt, mach damit weiter. Ist nichts mehr offen, schalte sie ab und melde es.
+- Nach einem Abbruch schreibt der Besitzer nur „weiter“ oder `/weiterbauen`. Dann zuerst nachsehen, ob noch Agenten laufen, welche Arbeitsbäume es gibt (`git worktree list`) und welcher Punkt auf `[~]` steht, und dort weitermachen, statt etwas doppelt anzufangen.
 - Fertig bist du erst, wenn jeder Punkt abgehakt ist oder unter „Nur du kannst das“ steht. Dann eine letzte Abnahme mit drei frischen Prüfern (Neuling, Kenner solcher Spiele, Techniker), deren „muss“ behoben sind, und ein Schlussbericht: was das Spiel kann, was nur der Besitzer noch tun kann.
