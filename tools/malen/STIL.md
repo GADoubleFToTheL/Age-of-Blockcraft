@@ -6,29 +6,33 @@ angesehen mit `ansicht.py` und immer auch im Spiel (`tools/schauen.sh <name> too
 **Licht** kommt von links oben (`SUN`). Oberkanten hell und wärmer, Schatten rechts unten, kühler und satter. Nie Schwarz oder Weiß dazumischen.
 Tiefe entsteht aus gemalter Höhe (`relief`), nie aus der Helligkeit des Bildes. Der Schatten sitzt nur unten und rechts, höchstens am halben Umriss,
 und läuft aus. Oben geht die Form in ihren Grund über. Eine Linie rundherum sieht nach Kunststoff oder Blasen aus. Nur Erze sind ganz umrandet.
+Was im Stein steckt (Eisen), ist umgekehrt beleuchtet: innen oben links Schatten, außen unten rechts eine schmale helle Steinkante.
 
 **Farbtreppe:** vier Stufen je Material, in OKLab-Helligkeit etwa -0,045, -0,018, +0,018, +0,045 um die Grundfarbe, dazu die Fuge (-0,13 bis -0,25).
 Dunkel heißt kühler, hell heißt wärmer. Große Formen bekommen mittlere Stufen, die hellste und dunkelste nur kleine (`balance`).
 
 **Ruhe und Betonung:** Boden und Wände sind Bühne, Erze sind das Ereignis. Ein Erz hat zwei- bis fünfmal so viel Kontrast wie sein Stein und einen Umriss,
-der ohne Farbe genügt: Feuerstein Knollen, Kupfer Klumpen, Zinn Fächer, Eisen gebrochene Adern, Schwefel Sterne, Kristall Säulen.
+der ohne Farbe genügt: Feuerstein Knollen, Kupfer runde Klumpen, Zinn Fächer, Eisen kantige Adern, Schwefel dicke Kristalle, Kristall Säulen.
+Es füllt ein Fünftel bis ein Drittel des Blocks mit zwei bis vier Stücken, nie mit Krümeln.
 
 | Material | Mittlere Farbe | Kontrast | Merkmal |
 |---|---|---|---|
-| Gras oben | `#66a045` | 0,025 | kurze flache Halme, wechselnde Richtung |
-| Lehm | `#d1a777` | 0,04 | weiche, breite, waagerechte Bänke |
-| Erde | `#936a4a` | 0,05 | flache Klumpen, waagerechte Pinselzüge, höchstens drei Steinchen |
-| Stein | `#8f8a86` | 0,07 | kantige Platten übereinander, eine mit Knick |
-| Laub, Rinde | `#317131`, `#755440` | 0,15 | Blätter in zwei Lagen, senkrechte Risse |
+| Gras oben | `#67a145` | 0,02 | kurze flache Halme, wechselnde Richtung |
+| Lehm | `#ca9c6d` | 0,04 | flache, ungleich lange Batzen |
+| Erde | `#926a4a` | 0,05 | flache Klumpen, waagerechte Pinselzüge, höchstens zwei Steinchen |
+| Stein | `#918b86` | 0,06 | kantige Platten übereinander, keine viel dunkler oder heller als ihre Nachbarn |
+| Laub, Rinde | `#34732f`, `#755440` | 0,11 und 0,15 | Blätter in drei Lagen, senkrechte Risse |
 | Holz (Schnitt) | `#b3865a` | 0,22 | Jahresringe |
-| Erze im Stein | je Erz eigene | 0,15 bis 0,34 | wenige große Stücke in der Mitte |
+| Erze im Stein | je Erz eigene | 0,17 bis 0,35 | wenige große Stücke in der Mitte |
 
 Vorschläge für später: Bretter `#b07f50` (0,08, breite Bretter mit wenigen Astlöchern, dunkler als Lehm), Ziegel `#a55c44` (0,10, Fugen heller),
 Sand `#dcc58f` (0,02, lange weiche Wellen), Schnee `#dfe8ee` (0,015, Schatten bläulich), Nadelwald `#2f6550` (0,15, kühler und dunkler als Laub).
 Zwei Materialien, die nebeneinander vorkommen, unterscheiden sich in Graustufen um mindestens 15 von 255 oder deutlich im Farbton.
 
-**Fassungen:** vier bis sechs je Boden und Wand, drei je Erz. Die meisten ruhig, eine anders, höchstens eine mit etwas Besonderem.
-Jede steht neben jeder: Was den Rand berührt, ist in allen gleich (`scatter`, `pave`) und etwas leiser als die Mitte. Auffälliges bleibt innen.
+**Fassungen:** vier bis sechs je Boden und Wand, drei bis vier je Erz. Die meisten ruhig, eine anders, höchstens eine mit etwas Besonderem.
+Jede steht neben jeder: Was den Rand berührt, ist in allen gleich (`scatter`, `pave`). Auffälliges bleibt innen.
+Am Rand ist das Bild genauso hell, dicht und scharf wie in der Mitte. Keine Randzeile oder -spalte liegt mehr als eine Helligkeitsstufe unter dem Bildmittel
+(Spalte „Saum“ in `messen.py`, Test `block_pictures`), dafür sorgt `flatten(rows=True)`.
 Über den Rand ragen nur mittelgroße Formen: Kleine dort zählt man in jeder Reihe mit, große machen alle Fassungen gleich. Formen genau umfahren (`reach`).
 Wiederholung bei Böden und Wänden unter 0,55, im Foto unter 0,45 (darüber zählt das Auge mit). Rinde, Grasseite und Erze haben eine feste Ordnung und liegen bei 0,4 bis 0,7.
 Ränder unter 2,0 (Test `block_pictures`). Zusammen höchstens 64 Fassungen, sonst `variants[64]` in `blocks.gdshader` und den Test in `test_world.gd` anheben.
@@ -38,5 +42,8 @@ Ränder unter 2,0 (Test `block_pictures`). Zusammen höchstens 64 Fassungen, son
 - Die ersten Fassungen nehmen, die herauskommen. Besser zwanzig malen und die schönsten aussuchen (`SLABS`).
 - Zu viele gleich große Teile. Es braucht zwei, drei große Formen je Block, sonst wirkt Fels wie Schotter.
 - Durchgehende waagerechte Bänder wirken wie Bretter, runde Formen mit Rand wie Blasen, viele kleine Splitter wie Gewusel.
+- Den Blockrand abdunkeln oder weichzeichnen, damit man einzelne Blöcke erkennt. Schon 8 % werden auf jeder größeren Fläche zum Gitter.
+- Gelb mit grauem oder grünem Schatten. Im Schatten der Grube bleiben von Rot, Grün, Blau etwa 51, 57, 70 %: Gelb wird oliv. Seine dunklen Stufen gehen darum ins Ocker.
+- Äste und Zacken quer zur Ader: Das Auge macht Vögel, Fische und Hände daraus. Alles läuft in eine Hauptrichtung (`VEINS`). Glanz oben auf einer Spitze liest sich als Schnee.
 - Graue Töne kippen beim Drehen des Farbwinkels ins Olive. Bei Grau die Abstände in OKLab fest angeben (`GREYS`).
 - Nur das einzelne Bild ansehen. Entscheidend ist die Wand aus gemischten Fassungen: nah, aus der Ferne, in Graustufen, in der Karte.
