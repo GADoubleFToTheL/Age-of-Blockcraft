@@ -1,0 +1,88 @@
+extends Node
+## Kurzprobe: die Bühne für den Startbildschirm aus echtem Gelände und eigenen Häusern.
+const CENTER := Vector2i(-390, -560)
+const SIDE: int = 128
+const BLUE := Color("#3f74d8")
+const EVENING := Color("#ff9f58")
+
+class Ground extends WorldGenerator:
+	var level: int = 0
+	var own: Array = []
+	func get_height(x: int, z: int) -> int:
+		return roundi(lerpf(level, super(x, z), smoothstep(13.0, 34.0, Vector2(x - CENTER.x, z - CENTER.y).length())))
+	func tree_in_cell(cell_x: int, cell_z: int) -> Dictionary:
+		var tree: Dictionary = super(cell_x, cell_z)
+		if tree.is_empty(): return {}
+		var far: float = Vector2(tree["base"].x - CENTER.x, tree["base"].z - CENTER.y).length()
+		return tree if far > 34.0 or cell_x * 8 + 4 - CENTER.x in range(-16, 17) and Vector2i(cell_x, cell_z) in own else {}
+
+const HOUSES: Array = [["storehouse", 0.0, 0.0, 0.0], ["hut", -5.6, -2.6, 60.0], ["hut", -4.6, 4.2, 130.0], ["study", 5.4, -4.4, -40.0], ["smithy", 5.8, 2.2, -80.0],
+	["barracks", -0.4, -6.8, 0.0], ["workbench", -2.6, 2.6, 20.0], ["hut", 1.6, 6.6, 175.0], ["smelter", 9.6, -1.4, -80.0], ["crystal_shrine", -9.6, 1.6, 90.0]]
+const PEOPLE: Array = [["gatherer", -2.4, 3.6, 0.0, "interact-right"], ["gatherer", 2.9, 1.9, 100.0, "walk"], ["gatherer", -3.2, 0.2, -60.0, "walk"], ["clubman", 2.6, -5.0, 200.0, "idle"], ["spearman", 3.4, -5.8, 210.0, "idle"], ["gatherer", 4.4, 5.6, 20.0, "idle"]]
+
+func _ready() -> void:
+	var t: int = Time.get_ticks_msec()
+	var stage := SubViewport.new(); stage.size = Vector2i(1280, 720); stage.own_world_3d = true; stage.msaa_3d = Viewport.MSAA_2X; stage.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(stage)
+	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
+	print("* Bibliothek nach ", Time.get_ticks_msec() - t, " ms")
+	var gen := Ground.new(); gen.level = -2; gen.tree_chance = 1.0; gen.own = [Vector2i(-51, -72), Vector2i(-48, -69), Vector2i(-47, -71)]
+	for id: String in ["grass", "dirt", "stone", "log", "leaves", "clay", "flint"]:
+		gen.set(id + "_id", library.get_model_index_from_resource_name(id))
+	var buffer := VoxelBuffer.new(); buffer.create(SIDE + 2, 52, SIDE + 2)
+	var origin := Vector3i(CENTER.x - SIDE / 2 - 1, -16, CENTER.y - SIDE / 2 - 1)
+	gen._generate_block(buffer, origin, 0)
+	var mesher := VoxelMesherBlocky.new(); mesher.library = library
+	var ground := MeshInstance3D.new(); ground.mesh = mesher.build_mesh(buffer, []); ground.position = Vector3(-SIDE / 2.0, -10.0 + 0.0, -SIDE / 2.0) ; stage.add_child(ground)
+	print("* Gelände nach ", Time.get_ticks_msec() - t, " ms, Lage ", ground.get_aabb())
+	# Oberkante des ebenen Bodens in der Bühne
+	var floor_y: float = ground.position.y + float(gen.level - origin.y)
+	for entry: Array in HOUSES:
+		var house: Node3D = Models.open("res://assets/buildings/%s.glb" % entry[0]); Models.dye(house, BLUE); Models.show_site(house, Vector3.ONE * 99.0, true)
+		house.position = Vector3(entry[1], floor_y, entry[2]); house.rotation_degrees.y = entry[3]; stage.add_child(house)
+	for entry: Array in PEOPLE:
+		var f: Figure = Figure.create(entry[0], 1.7, BLUE); f.position = Vector3(entry[1], floor_y, entry[2]); f.rotation_degrees.y = entry[3]; stage.add_child(f)
+		if entry[0] == "clubman": f.hold("club", Color.TRANSPARENT, false)
+		if entry[0] == "spearman": f.hold("spear", Color.TRANSPARENT, false)
+		f.play(entry[4])
+	print("* Häuser und Leute nach ", Time.get_ticks_msec() - t, " ms, Boden ", floor_y)
+	var sun := DirectionalLight3D.new(); sun.rotation_degrees = Vector3(-22.0, 58.0, 0.0); sun.light_color = EVENING; sun.light_energy = 1.6; sun.shadow_enabled = true; sun.directional_shadow_max_distance = 80.0; stage.add_child(sun)
+	var world := WorldEnvironment.new(); var env := Environment.new(); world.environment = env; stage.add_child(world)
+	var sky := ProceduralSkyMaterial.new(); sky.sky_top_color = Color("#4a5f9f"); sky.sky_horizon_color = Color("#ef9f72"); sky.ground_horizon_color = Color("#ef9f72"); sky.ground_bottom_color = Color("#6b4a44"); sky.sun_angle_max = 12.0
+	env.background_mode = Environment.BG_SKY; env.sky = Sky.new(); env.sky.sky_material = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY; env.ambient_light_energy = 1.15; env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.fog_enabled = true; env.fog_mode = Environment.FOG_MODE_DEPTH; env.fog_light_color = Color("#d99a7c"); env.fog_depth_begin = 34.0; env.fog_depth_end = 84.0; env.fog_sky_affect = 0.0
+	var camera := Camera3D.new(); camera.fov = 45.0; camera.h_offset = -5.0; stage.add_child(camera)
+	for angle: float in [20.0, 110.0, 290.0]:
+		var at := Vector3(sin(deg_to_rad(angle)), 0.0, cos(deg_to_rad(angle))) * 23.0 + Vector3(0.0, floor_y + 8.5, 0.0)
+		camera.look_at_from_position(at, Vector3(0.0, floor_y + 2.2, 0.0))
+		for i: int in 3: await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		stage.get_texture().get_image().save_png("res://dorf_%d.png" % int(angle))
+		print("* Bild ", angle, " nach ", Time.get_ticks_msec() - t, " ms, Höhe unter der Kamera ", gen.get_height(CENTER.x + roundi(at.x), CENTER.y + roundi(at.z)) - gen.level)
+	stage.queue_free()
+	await _style()
+	get_tree().quit()
+
+
+func _style() -> void:
+	var image := Image.load_from_file("res://knopf3.png"); image.generate_mipmaps()
+	var fine := ImageTexture.create_from_image(image)
+	var small := Image.load_from_file("res://knopf3.png"); small.resize(48, 40, Image.INTERPOLATE_LANCZOS)
+	var plain := StyleBoxTexture.new(); plain.texture = ImageTexture.create_from_image(small); plain.set_texture_margin_all(12)
+	var over := StyleBoxTexture.new(); var wrapped := ImageTexture.create_from_image(image); wrapped.set_size_override(Vector2i(48, 40)); over.texture = wrapped; over.set_texture_margin_all(12)
+	var sharp: StyleBox = (load("res://sharp_box.gd") as GDScript).new(); sharp.texture = fine
+	var y: float = 20.0
+	for box: StyleBox in [plain, over, sharp]:
+		box.content_margin_left = 14; box.content_margin_right = 14; box.content_margin_top = 8; box.content_margin_bottom = 8
+		var x: float = 20.0
+		for wide: float in [90.0, 230.0, 420.0]:
+			var button := Button.new(); button.text = "Ausbilden"; button.position = Vector2(x, y); button.custom_minimum_size = Vector2(wide, 44.0 if wide < 400.0 else 110.0)
+			for state: String in ["normal", "hover", "pressed", "focus"]: button.add_theme_stylebox_override(state, box)
+			add_child(button); x += wide + 20.0
+		y += 130.0
+	for i: int in 3: await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("res://stil.png")
+	print("* Rahmen fertig ", get_viewport().get_texture().get_size(), " kleinste Größe ", sharp.get_minimum_size())
