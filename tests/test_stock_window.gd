@@ -1,7 +1,8 @@
 extends GdUnitTestSuite
 ## Dorf-Vorrat am Lager: Rohstoffe ins Inventar nehmen.
 
-const ITEMS: Dictionary = {"wood": {"name": "Holz", "stack_size": 64}, "stone": {"name": "Stein", "stack_size": 64}}
+const ITEMS: Dictionary = {"wood": {"name": "Holz", "stack_size": 64}, "stone": {"name": "Stein", "stack_size": 64},
+	"backpack": {"name": "Rucksack", "stack_size": 1}}
 
 var _village: Village
 var _inventory: Inventory
@@ -42,6 +43,9 @@ func test_window_has_a_row_per_item_and_buttons_take() -> void:
 	_village.add_stock("stone", 3)  # neuer Rohstoff: Zeile kommt dazu
 	await await_idle_frame()
 	assert_int(window.get_buttons("stone").size()).is_equal(2)
+	_village.add_stock("backpack", 2)  # nicht stapelbar: kein zweiter, gleicher Knopf
+	await await_idle_frame()
+	assert_int(window.get_buttons("backpack").size()).is_equal(1)
 	_inventory.add("wood", 63)  # Inventar voll: Knöpfe aus
 	await await_idle_frame()
 	assert_bool((window.get_buttons("stone")[0] as Button).disabled).is_true()
