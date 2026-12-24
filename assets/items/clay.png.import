@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://be38hkac02rlh"
-path="res://.godot/imported/stone_silver.png-b32591523d2e5a252af4e3f4fa7778bc.ctex"
+uid="uid://bk5duc1oexkw7"
+path="res://.godot/imported/clay.png-2b07ae4ea98123d2d9014edfe66a9d41.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/blocks/stone_silver.png"
-dest_files=["res://.godot/imported/stone_silver.png-b32591523d2e5a252af4e3f4fa7778bc.ctex"]
+source_file="res://assets/items/clay.png"
+dest_files=["res://.godot/imported/clay.png-2b07ae4ea98123d2d9014edfe66a9d41.ctex"]
 
 [params]
 

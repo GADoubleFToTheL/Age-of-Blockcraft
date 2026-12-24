@@ -16,7 +16,9 @@ sky_material = SubResource("ProceduralSkyMaterial_qfnet")
 background_mode = 2
 sky = SubResource("Sky_i7141")
 ambient_light_source = 3
-ambient_light_energy = 0.55
+ambient_light_color = Color(0.8, 0.85, 0.95, 1)
+ambient_light_sky_contribution = 0.25
+ambient_light_energy = 0.45
 fog_mode = 1
 fog_light_color = Color(0.72, 0.83, 0.92, 1)
 fog_density = 1.0
@@ -30,7 +32,7 @@ script = ExtResource("1_4wyf3")
 [node name="Sun" type="DirectionalLight3D" parent="." unique_id=1189915907]
 transform = Transform3D(0.8660254, -0.38302222, 0.32139382, 0, 0.64278764, 0.76604444, -0.5, -0.66341394, 0.5566704, 0, 0, 0)
 light_color = Color(1, 0.96, 0.88, 1)
-light_energy = 0.8
+light_energy = 1.0
 shadow_blur = 1.5
 directional_shadow_max_distance = 140.0
 

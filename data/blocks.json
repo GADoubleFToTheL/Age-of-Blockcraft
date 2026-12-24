@@ -43,7 +43,7 @@
 		"color": "#4f9a3a",
 		"texture": {
 			"top": "grass_top",
-			"side": "dirt_grass",
+			"side": "grass_side",
 			"bottom": "dirt"
 		},
 		"sound": "earth"
@@ -62,9 +62,9 @@
 		"plant": true,
 		"color": "#6b4a2b",
 		"texture": {
-			"top": "trunk_top",
-			"side": "trunk_side",
-			"bottom": "trunk_top"
+			"top": "log_top",
+			"side": "log_side",
+			"bottom": "log_top"
 		},
 		"sound": "wood"
 	},
@@ -91,7 +91,7 @@
 			"amount": 1
 		},
 		"color": "#b8935a",
-		"texture": "redsand",
+		"texture": "clay",
 		"sound": "earth"
 	},
 	"flint": {
@@ -106,7 +106,7 @@
 			"amount": 1
 		},
 		"color": "#3f4650",
-		"texture": "stone_coal",
+		"texture": "flint",
 		"sound": "stone"
 	},
 	"copper_ore": {
@@ -121,7 +121,7 @@
 			"amount": 1
 		},
 		"color": "#b5703f",
-		"texture": "stone_browniron",
+		"texture": "copper_ore",
 		"ore": {
 			"min_depth": 1,
 			"max_depth": 8,
@@ -142,7 +142,7 @@
 			"amount": 1
 		},
 		"color": "#b9bcc8",
-		"texture": "stone_silver",
+		"texture": "tin_ore",
 		"ore": {
 			"min_depth": 3,
 			"max_depth": 12,
@@ -163,7 +163,7 @@
 			"amount": 1
 		},
 		"color": "#8c6f5e",
-		"texture": "greystone_ruby",
+		"texture": "iron_ore",
 		"ore": {
 			"min_depth": 2,
 			"max_depth": 10,
@@ -184,7 +184,7 @@
 			"amount": 1
 		},
 		"color": "#7fd6e8",
-		"texture": "stone_diamond",
+		"texture": "crystal_ore",
 		"ore": {
 			"min_depth": 9,
 			"max_depth": 16,
@@ -205,7 +205,7 @@
 			"amount": 2
 		},
 		"color": "#e0c62f",
-		"texture": "stone_gold",
+		"texture": "sulfur_ore",
 		"ore": {
 			"min_depth": 2,
 			"max_depth": 10,

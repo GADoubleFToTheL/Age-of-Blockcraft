@@ -21,3 +21,4 @@ Thumbs.db
 
 # Test-Berichte von gdUnit4
 /reports/
+__pycache__/

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dn8n4ahj6g676"
-path="res://.godot/imported/redsand.png-43edc8bd81bd2b58ff658a7812794511.ctex"
+uid="uid://cw58yvbekqohx"
+path="res://.godot/imported/sulfur_ore.png-5c8406bc3145fa8356dbd25dc6011997.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/blocks/redsand.png"
-dest_files=["res://.godot/imported/redsand.png-43edc8bd81bd2b58ff658a7812794511.ctex"]
+source_file="res://assets/blocks/sulfur_ore.png"
+dest_files=["res://.godot/imported/sulfur_ore.png-5c8406bc3145fa8356dbd25dc6011997.ctex"]
 
 [params]
 

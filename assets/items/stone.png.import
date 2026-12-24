@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dxfipordyytx8"
-path="res://.godot/imported/trunk_side.png-1c2f51c5e2d5dba548119cdcd24c237b.ctex"
+uid="uid://djqjs0ewtcc77"
+path="res://.godot/imported/stone.png-e1c006b3ca9d6e2a81ed9ce0b772d5d6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/blocks/trunk_side.png"
-dest_files=["res://.godot/imported/trunk_side.png-1c2f51c5e2d5dba548119cdcd24c237b.ctex"]
+source_file="res://assets/items/stone.png"
+dest_files=["res://.godot/imported/stone.png-e1c006b3ca9d6e2a81ed9ce0b772d5d6.ctex"]
 
 [params]
 

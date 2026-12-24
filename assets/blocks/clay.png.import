@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://xaonutkphgt"
-path="res://.godot/imported/stone_coal.png-ac7126a7a124d84ee5851c6c07dff515.ctex"
+uid="uid://2v7eovfcmkwv"
+path="res://.godot/imported/clay.png-33fbe3d938850e07911ab238c00aedee.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/blocks/stone_coal.png"
-dest_files=["res://.godot/imported/stone_coal.png-ac7126a7a124d84ee5851c6c07dff515.ctex"]
+source_file="res://assets/blocks/clay.png"
+dest_files=["res://.godot/imported/clay.png-33fbe3d938850e07911ab238c00aedee.ctex"]
 
 [params]
 

@@ -6,11 +6,16 @@ extends RefCounted
 ##
 ## Aussehen: "texture" in blocks.json nennt Bilder aus assets/blocks/ (ohne .png) –
 ## entweder ein Name für alle Seiten oder {"top": .., "side": .., "bottom": ..}.
+## Eine Bilddatei enthält eine oder mehrere Fassungen untereinander (256 breit, je 256 hoch), das Gelände mischt sie.
+## Gleicher Name mit „_n“ am Ende: das Relief dazu (Neigung und Rauheit), damit Licht und Schatten auf der Fläche spielen.
 ## Ohne "texture" – oder wenn ein genanntes Bild fehlt – bleibt der Block einfarbig ("color").
+## Gezeichnet wird mit assets/blocks/blocks.gdshader. Die Bilder malt tools/malen/bloecke.py.
 
 const AIR_ID: int = 0
 const TILE_DIR: String = "res://assets/blocks/"
-const TILE_PIXELS: int = 128
+const TILE_PIXELS: int = 256
+const SHADER: Shader = preload("res://assets/blocks/blocks.gdshader")
+const FLAT: Color = Color(0.5, 0.5, 1.0)  ## Relief ohne Neigung, ganz rau
 
 
 ## Bild-Namen eines Blocks: [oben, Seite, unten]. Leer = einfarbig.
@@ -31,7 +36,7 @@ static func _name(value: Variant) -> String:
 	return value if value is String else ""  # null oder eine Zahl in den Daten = kein Bild
 
 
-## Alle Bilder des Texturblatts. Platz 0 ist ein weißes Feld für einfarbige Blöcke.
+## Alle Bilder, jedes einmal. Platz 0 ist ein weißes Feld für einfarbige Blöcke.
 static func tile_names(blocks: Dictionary) -> Array[String]:
 	var names: Array[String] = [""]
 	for block_id: String in blocks:
@@ -41,21 +46,29 @@ static func tile_names(blocks: Dictionary) -> Array[String]:
 	return names
 
 
-## Spalten des (quadratischen) Texturblatts. Zweierpotenz, damit verkleinerte Fassungen nicht ineinanderlaufen.
-static func atlas_columns(tile_count: int) -> int:
-	return nearest_po2(ceili(sqrt(float(tile_count))))
-
-
 static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
-	var names := tile_names(blocks)
-	var columns := atlas_columns(names.size())
-	var material := StandardMaterial3D.new()
-	material.vertex_color_use_as_albedo = true
-	material.albedo_texture = _atlas(names, columns)
-	# shortcut: ganz flach gesehene ferne Flächen (ab etwa 45 Blöcken) verlaufen leicht zu einem Mischton, weil die kleinsten
-	# Verkleinerungen des Blatts mehrere Bilder mischen. Der anisotrope Filter hilft nicht: er zieht helle Linien an jede Blockkante.
-	# Wenn es stört: eigener Shader, der die Verkleinerung auf ein Bild je Feld begrenzt.
-	material.texture_filter = BaseMaterial3D.TEXTURE_FILTER_NEAREST_WITH_MIPMAPS
+	var pictures: Array[Image] = [_plain(Color.WHITE)]
+	var reliefs: Array[Image] = [_plain(FLAT)]
+	var variants := PackedInt32Array([1])
+	var places: Dictionary[String, int] = {}  # Bild-Name -> Platz der ersten Fassung im Stapel
+	for tile_name: String in tile_names(blocks):
+		var tiles := _tiles(tile_name)
+		if tiles.is_empty():
+			places[tile_name] = 0
+			continue
+		var bumps := _tiles(tile_name + "_n")
+		places[tile_name] = pictures.size()
+		for index: int in tiles.size():
+			pictures.append(tiles[index])
+			reliefs.append(bumps[index] if index < bumps.size() else _plain(FLAT))
+			variants.append(tiles.size())
+	var material := ShaderMaterial.new()
+	material.shader = SHADER
+	material.set_shader_parameter("pictures", _stack(pictures))
+	material.set_shader_parameter("reliefs", _stack(reliefs))
+	material.set_shader_parameter("patches", _patches())
+	material.set_shader_parameter("layers", pictures.size())
+	material.set_shader_parameter("variants", variants)
 
 	var air := VoxelBlockyModelEmpty.new()
 	air.resource_name = "air"
@@ -66,15 +79,14 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 		var cube := VoxelBlockyModelCube.new()
 		cube.resource_name = block_id
 		cube.color = Color.WHITE if textured else Color(blocks[block_id].get("color", "#ff00ff"))
-		cube.atlas_size_in_tiles = Vector2i(columns, columns)
+		cube.atlas_size_in_tiles = Vector2i(pictures.size(), 1)  # der Shader macht daraus wieder den Platz im Stapel
 		for side: int in VoxelBlockyModel.SIDE_COUNT:
 			var face := 1
 			if side == VoxelBlockyModel.SIDE_POSITIVE_Y:
 				face = 0
 			elif side == VoxelBlockyModel.SIDE_NEGATIVE_Y:
 				face = 2
-			var index := names.find(faces[face]) if textured else 0  # Feld 0 ist weiß
-			cube.set_tile(side, Vector2i(index % columns, index / columns))
+			cube.set_tile(side, Vector2i(places[faces[face]] if textured else 0, 0))  # Feld 0 ist weiß
 		cube.set_material_override(0, material)
 		models.append(cube)
 
@@ -84,17 +96,42 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	return library
 
 
-static func _atlas(names: Array[String], columns: int) -> ImageTexture:
-	var atlas := Image.create(columns * TILE_PIXELS, columns * TILE_PIXELS, false, Image.FORMAT_RGBA8)
-	atlas.fill(Color.WHITE)
-	for index: int in names.size():
-		var path := TILE_DIR + names[index] + ".png"
-		if names[index] == "" or not ResourceLoader.exists(path):
-			continue
-		var tile := (load(path) as Texture2D).get_image()
-		tile.decompress()
-		tile.convert(Image.FORMAT_RGBA8)
-		tile.resize(TILE_PIXELS, TILE_PIXELS, Image.INTERPOLATE_NEAREST)
-		atlas.blit_rect(tile, Rect2i(0, 0, TILE_PIXELS, TILE_PIXELS), Vector2i(index % columns, index / columns) * TILE_PIXELS)
-	atlas.generate_mipmaps()
-	return ImageTexture.create_from_image(atlas)
+## Die Fassungen einer Bilddatei, leer wenn es die Datei nicht gibt.
+static func _tiles(tile_name: String) -> Array[Image]:
+	var tiles: Array[Image] = []
+	var path := TILE_DIR + tile_name + ".png"
+	if tile_name == "" or not ResourceLoader.exists(path):
+		return tiles
+	var sheet := (load(path) as Texture2D).get_image()
+	sheet.decompress()
+	sheet.convert(Image.FORMAT_RGBA8)
+	var count: int = maxi(1, sheet.get_height() / sheet.get_width())
+	sheet.resize(TILE_PIXELS, TILE_PIXELS * count)
+	for index: int in count:
+		var tile := sheet.get_region(Rect2i(0, index * TILE_PIXELS, TILE_PIXELS, TILE_PIXELS))
+		tile.generate_mipmaps()
+		tiles.append(tile)
+	return tiles
+
+
+static func _plain(color: Color) -> Image:
+	var tile := Image.create(TILE_PIXELS, TILE_PIXELS, false, Image.FORMAT_RGBA8)
+	tile.fill(color)
+	tile.generate_mipmaps()
+	return tile
+
+
+static func _stack(images: Array[Image]) -> Texture2DArray:
+	var stack := Texture2DArray.new()
+	stack.create_from_images(images)
+	return stack
+
+
+## Weiche Flecken für die Farbunterschiede über viele Blöcke
+static func _patches() -> ImageTexture:
+	var noise := FastNoiseLite.new()
+	noise.frequency = 1.0 / 24.0
+	noise.fractal_octaves = 3
+	var image := noise.get_seamless_image(128, 128)
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)

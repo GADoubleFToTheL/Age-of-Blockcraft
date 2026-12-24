@@ -43,17 +43,14 @@ func test_block_faces_come_from_the_data() -> void:
 	assert_array(BlockLibrary.faces_of({"texture": 5})).is_equal(["", "", ""])
 
 
-func test_texture_sheet_has_one_field_per_picture() -> void:
+func test_every_picture_is_stacked_once() -> void:
 	var blocks: Dictionary = {
 		"plain": {"color": "#ff0000"},
-		"grass": {"texture": {"top": "grass_top", "side": "dirt_grass", "bottom": "dirt"}},
+		"grass": {"texture": {"top": "grass_top", "side": "grass_side", "bottom": "dirt"}},
 		"dirt": {"texture": "dirt"},
 	}
 	# Platz 0 bleibt weiß für einfarbige Blöcke, jedes Bild kommt nur einmal vor.
-	assert_array(BlockLibrary.tile_names(blocks)).is_equal(["", "grass_top", "dirt_grass", "dirt"])
-	assert_int(BlockLibrary.atlas_columns(4)).is_equal(2)
-	assert_int(BlockLibrary.atlas_columns(5)).is_equal(4)
-	assert_int(BlockLibrary.atlas_columns(17)).is_equal(8)
+	assert_array(BlockLibrary.tile_names(blocks)).is_equal(["", "grass_top", "grass_side", "dirt"])
 
 
 func test_grass_shows_three_different_pictures() -> void:
@@ -68,6 +65,37 @@ func test_grass_shows_three_different_pictures() -> void:
 	assert_that(grass.get_tile(VoxelBlockyModel.SIDE_NEGATIVE_Z)).is_equal(side)
 	var dirt := library.models[library.get_model_index_from_resource_name("dirt")] as VoxelBlockyModelCube
 	assert_that(dirt.get_tile(VoxelBlockyModel.SIDE_POSITIVE_Y)).is_equal(bottom)
+
+
+## Jeder Block muss im Stapel genau bei der ersten Fassung seines Bildes landen, sonst zeigt Stein zum Beispiel Gras.
+func test_blocks_point_at_their_own_picture() -> void:
+	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
+	var stone := library.models[library.get_model_index_from_resource_name("stone")] as VoxelBlockyModelCube
+	var material := stone.get_material_override(0) as ShaderMaterial
+	var pictures := material.get_shader_parameter("pictures") as Texture2DArray
+	var reliefs := material.get_shader_parameter("reliefs") as Texture2DArray
+	var variants: PackedInt32Array = material.get_shader_parameter("variants")
+	assert_int(pictures.get_layers()).is_equal(variants.size())
+	assert_int(reliefs.get_layers()).is_equal(variants.size())
+	assert_int(material.get_shader_parameter("layers")).is_equal(variants.size())
+	assert_int(variants.size()).override_failure_message("mehr Bilder, als der Shader fassen kann (variants[64] in blocks.gdshader)").is_less_equal(64)
+	assert_int(stone.atlas_size_in_tiles.x).is_equal(variants.size())
+	var expected: int = 1  # Platz 0 ist das weiße Feld
+	for tile_name: String in BlockLibrary.tile_names(blocks).slice(1):
+		var sheet := load(BlockLibrary.TILE_DIR + tile_name + ".png") as Texture2D
+		assert_int(sheet.get_height() % sheet.get_width()).override_failure_message(tile_name + ": die Fassungen sind nicht quadratisch").is_equal(0)
+		var count: int = sheet.get_height() / sheet.get_width()
+		for block_id: String in blocks:
+			var faces: Array[String] = BlockLibrary.faces_of(blocks[block_id])
+			var cube := library.models[library.get_model_index_from_resource_name(block_id)] as VoxelBlockyModelCube
+			for face: Array in [[0, VoxelBlockyModel.SIDE_POSITIVE_Y], [1, VoxelBlockyModel.SIDE_POSITIVE_X], [2, VoxelBlockyModel.SIDE_NEGATIVE_Y]]:
+				if faces[face[0]] == tile_name:
+					assert_int(cube.get_tile(face[1]).x).override_failure_message("%s zeigt nicht %s" % [block_id, tile_name]).is_equal(expected)
+		for index: int in count:
+			assert_int(variants[expected + index]).is_equal(count)
+		expected += count
+	assert_int(expected).is_equal(variants.size())
 
 
 func test_generator_layers() -> void:

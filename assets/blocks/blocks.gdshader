@@ -1,0 +1,41 @@
+shader_type spatial;
+// Oberfläche aller Blöcke, siehe scripts/world/block_library.gd. Die Bilder liegen als Stapel vor: jedes hat eigene Verkleinerungen,
+// ferne Flächen laufen also nicht ineinander. Jeder Block nimmt nach seinem Platz in der Welt eine andere Fassung seines Bildes,
+// dazu kommen weiche Farbflecken über viele Blöcke: große Flächen wiederholen sich nicht sichtbar.
+
+uniform sampler2DArray pictures : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2DArray reliefs : filter_linear_mipmap_anisotropic, repeat_enable; // rot und grün: Neigung, blau: Rauheit
+uniform sampler2D patches : filter_linear_mipmap, repeat_enable;
+uniform int layers = 1; // Bilder im Stapel
+uniform int variants[64]; // Fassungen je Bild, am Platz der ersten Fassung
+
+varying flat int first;
+varying flat vec3 side;
+varying vec3 place;
+
+void vertex() {
+	float x = UV.x * float(layers);
+	first = int(floor(x));
+	UV.x = x - floor(x);
+	side = NORMAL;
+	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+
+uint scramble(ivec3 p) {
+	uint h = uint(p.x) * 374761393u + uint(p.y) * 668265263u + uint(p.z) * 1440662683u;
+	h = (h ^ (h >> 13u)) * 1274126177u;
+	return h ^ (h >> 16u);
+}
+
+void fragment() {
+	uint number = scramble(ivec3(floor(place - side * 0.5)));
+	vec3 at = vec3(UV, float(first + int(number % uint(max(variants[first], 1)))));
+	vec4 relief = texture(reliefs, at);
+	float patch = texture(patches, place.xz * 0.009 + place.y * 0.013).r * 0.6 + texture(patches, place.zx * 0.041 - place.y * 0.03).r * 0.4;
+	vec3 tint = mix(vec3(0.86, 0.93, 0.98), vec3(1.10, 1.05, 0.94), smoothstep(0.25, 0.75, patch));
+	tint *= 0.97 + 0.06 * float((number >> 8u) & 255u) / 255.0;
+	ALBEDO = first == 0 ? pow(COLOR.rgb, vec3(2.2)) : texture(pictures, at).rgb * COLOR.rgb * tint; // Feld 0: Block ohne Bild, nur Farbe
+	NORMAL_MAP = vec3(relief.rg, 1.0);
+	ROUGHNESS = relief.b;
+	SPECULAR = 0.3;
+}

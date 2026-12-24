@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnuwwrdfip23d"
-path="res://.godot/imported/dirt_grass.png-764422d14f42cb49367ab6939a23296e.ctex"
+uid="uid://caowo1v8iuhfi"
+path="res://.godot/imported/tin_ore.png-e1cd696a1acc50601af19f453e5901bf.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/blocks/dirt_grass.png"
-dest_files=["res://.godot/imported/dirt_grass.png-764422d14f42cb49367ab6939a23296e.ctex"]
+source_file="res://assets/blocks/tin_ore.png"
+dest_files=["res://.godot/imported/tin_ore.png-e1cd696a1acc50601af19f453e5901bf.ctex"]
 
 [params]
 

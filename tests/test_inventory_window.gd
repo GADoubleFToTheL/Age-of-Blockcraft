@@ -173,7 +173,7 @@ func test_armor_slot_takes_only_armor() -> void:
 
 func test_slot_shows_the_picture_from_the_data_or_the_colour() -> void:
 	var items: Dictionary = {
-		"stone": {"name": "Stein", "color": "#808080", "icon": "blocks/stone"},
+		"stone": {"name": "Stein", "color": "#808080", "icon": "items/stone"},
 		"pouch": {"name": "Beutel", "color": "#8b5a2b"},
 		"broken": {"name": "Kaputt", "color": "#ff0000", "icon": "gibt/es-nicht"},
 	}

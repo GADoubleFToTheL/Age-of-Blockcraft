@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bky17ju4vt7cr"
-path="res://.godot/imported/stone_diamond.png-a79c55e8bb65258a0bf1cded12341e82.ctex"
+uid="uid://klw2ps8ssavp"
+path="res://.godot/imported/grass_side.png-32cead2124c892be4726076823e6e9e7.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/blocks/stone_diamond.png"
-dest_files=["res://.godot/imported/stone_diamond.png-a79c55e8bb65258a0bf1cded12341e82.ctex"]
+source_file="res://assets/blocks/grass_side.png"
+dest_files=["res://.godot/imported/grass_side.png-32cead2124c892be4726076823e6e9e7.ctex"]
 
 [params]
 

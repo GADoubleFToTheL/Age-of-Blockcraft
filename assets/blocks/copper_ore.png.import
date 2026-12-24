@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bynu3mbj26qqf"
-path="res://.godot/imported/greystone_ruby.png-630abbf396f24d50260ed8b3d462fa67.ctex"
+uid="uid://birucbrki42wb"
+path="res://.godot/imported/copper_ore.png-8f3793a8b8483372f5ce22712f003a5d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/blocks/greystone_ruby.png"
-dest_files=["res://.godot/imported/greystone_ruby.png-630abbf396f24d50260ed8b3d462fa67.ctex"]
+source_file="res://assets/blocks/copper_ore.png"
+dest_files=["res://.godot/imported/copper_ore.png-8f3793a8b8483372f5ce22712f003a5d.ctex"]
 
 [params]
 

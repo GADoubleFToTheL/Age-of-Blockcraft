@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bnybipthpycsw"
-path="res://.godot/imported/stone_browniron.png-e244920bcdd6890a8a0529053e51f038.ctex"
+uid="uid://dsers4unqaypu"
+path="res://.godot/imported/flint.png-9620055590a014421dfb90e70e0370a9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/blocks/stone_browniron.png"
-dest_files=["res://.godot/imported/stone_browniron.png-e244920bcdd6890a8a0529053e51f038.ctex"]
+source_file="res://assets/blocks/flint.png"
+dest_files=["res://.godot/imported/flint.png-9620055590a014421dfb90e70e0370a9.ctex"]
 
 [params]
 

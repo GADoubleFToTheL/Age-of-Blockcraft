@@ -7,6 +7,8 @@ git ls-files -co --exclude-standard -z | grep -zEv '^(reports|tools/vorrat)/' | 
 [ -f "$W/project.godot" ] || { echo "Nichts kopiert: $P ist kein Git-Ordner (dort einmal „git init“)"; exit 1; }  # sonst liefe ein leeres Spiel bis zum Zeitlimit
 mkdir "$W/_schau"; cp tools/schau/helfer.gd tools/schau/schau.tscn "$W/_schau/"
 [ -n "$PATCH" ] && cp -r "$PATCH"/. "$W/"
+# neue Bilder, Modelle oder Töne im PATCH muss Godot erst einlesen, sonst zeigt es die alten
+[ -n "$PATCH" ] && [ -n "$(find "$PATCH" \( -name '*.png' -o -name '*.glb' -o -name '*.ogg' -o -name '*.wav' \) -print -quit)" ] && timeout 90 "$GODOT_PATH" --headless --path "$W" --import > "$W/einlesen.log" 2>&1
 cd - > /dev/null; : > "$W/lauf.log"; { echo "extends Node"; cat "$2"; cat "$P/tools/schau/start.gd"; } > "$W/_schau/schau.gd"; cd "$W" || exit 1
 XDG_DATA_HOME=${W}_nutzer setsid timeout -k 3 "${3:-100}" xvfb-run -a -s "-screen 0 ${RES:-1280x720}x24" "$GODOT_PATH" --path . $EXTRA --resolution "${RES:-1280x720}" res://_schau/schau.tscn > lauf.log 2>&1 &
 L=$!

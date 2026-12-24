@@ -3,7 +3,7 @@
 		"name": "Erde",
 		"stack_size": 64,
 		"color": "#7a5230",
-		"icon": "blocks/dirt",
+		"icon": "items/dirt",
 		"places_block": "dirt",
 		"research_value": 0.05
 	},
@@ -11,7 +11,7 @@
 		"name": "Stein",
 		"stack_size": 64,
 		"color": "#808080",
-		"icon": "blocks/stone",
+		"icon": "items/stone",
 		"places_block": "stone",
 		"research_value": 0.1
 	},
@@ -19,7 +19,7 @@
 		"name": "Holz",
 		"stack_size": 64,
 		"color": "#d1a26a",
-		"icon": "blocks/trunk_side",
+		"icon": "items/wood",
 		"places_block": "log",
 		"research_value": 0.1
 	},
@@ -27,7 +27,7 @@
 		"name": "Lehm",
 		"stack_size": 64,
 		"color": "#b8935a",
-		"icon": "blocks/redsand",
+		"icon": "items/clay",
 		"places_block": "clay",
 		"research_value": 0.2
 	},
