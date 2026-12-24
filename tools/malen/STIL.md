@@ -35,7 +35,7 @@ Am Rand ist das Bild genauso hell, dicht und scharf wie in der Mitte. Keine Rand
 (Spalte „Saum“ in `messen.py`, Test `block_pictures`), dafür sorgt `flatten(rows=True)`.
 Über den Rand ragen nur mittelgroße Formen: Kleine dort zählt man in jeder Reihe mit, große machen alle Fassungen gleich. Formen genau umfahren (`reach`).
 Wiederholung bei Böden und Wänden unter 0,55, im Foto unter 0,45 (darüber zählt das Auge mit). Rinde, Grasseite und Erze haben eine feste Ordnung und liegen bei 0,4 bis 0,7.
-Ränder unter 2,0 (Test `block_pictures`). Zusammen höchstens 64 Fassungen, sonst `variants[64]` in `blocks.gdshader` und den Test in `test_world.gd` anheben.
+Ränder unter 2,0, bei Bild und Relief (Test `block_pictures`). Zusammen höchstens 64 Fassungen, sonst `variants[64]` in `blocks.gdshader` und den Test in `test_world.gd` anheben.
 
 **Würfel fürs Inventar** (`CUBES`, `wuerfel.py`): Block-Bild und gemalte Höhe liegen auf einem echten Würfel im Studio der Gegenstände (`STIL_BILDER.md`).
 Jede Seite zeigt nur gut die Hälfte des Block-Bilds, sonst sind Krumen und Platten in 40 Punkten zu klein. Der Würfel muss in 24 Punkten neben Brettern, Stock und Holz
@@ -48,6 +48,7 @@ ohne Text zu erkennen sein: Erde an den Kieseln, Lehm an drei schräg gezogenen 
 - Zu viele gleich große Teile. Es braucht zwei, drei große Formen je Block, sonst wirkt Fels wie Schotter.
 - Durchgehende waagerechte Bänder wirken wie Bretter, runde Formen mit Rand wie Blasen, viele kleine Splitter wie Gewusel.
 - Den Blockrand abdunkeln oder weichzeichnen, damit man einzelne Blöcke erkennt. Schon 8 % werden auf jeder größeren Fläche zum Gitter.
+- Das Relief über den Bildrand hinweg rechnen, wo oben und unten Verschiedenes steht (Grasseite). Im Licht zieht dann unter jedem Block ein heller Strich entlang.
 - Gelb mit grauem oder grünem Schatten. Im Schatten der Grube bleiben von Rot, Grün, Blau etwa 51, 57, 70 %: Gelb wird oliv. Seine dunklen Stufen gehen darum ins Ocker.
 - Äste und Zacken quer zur Ader: Das Auge macht Vögel, Fische und Hände daraus. Alles läuft in eine Hauptrichtung (`VEINS`). Glanz oben auf einer Spitze liest sich als Schnee.
 - Graue Töne kippen beim Drehen des Farbwinkels ins Olive. Bei Grau die Abstände in OKLab fest angeben (`GREYS`).

@@ -3,8 +3,9 @@ shader_type spatial;
 // ferne Flächen laufen also nicht ineinander. Jeder Block nimmt nach seinem Platz in der Welt eine andere Fassung seines Bildes,
 // dazu kommen weiche Farbflecken über viele Blöcke: große Flächen wiederholen sich nicht sichtbar.
 
-uniform sampler2DArray pictures : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2DArray reliefs : filter_linear_mipmap_anisotropic, repeat_enable; // rot und grün: Neigung, blau: Rauheit
+// repeat_disable: sonst rutscht an der Unterkante der Grasseite der obere Grasrand herein und zieht unter jedem Grasblock einen grünen Strich
+uniform sampler2DArray pictures : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
+uniform sampler2DArray reliefs : filter_linear_mipmap_anisotropic, repeat_disable; // rot und grün: Neigung, blau: Rauheit
 uniform sampler2D patches : filter_linear_mipmap, repeat_enable;
 uniform int layers = 1; // Bilder im Stapel
 uniform int variants[64]; // Fassungen je Bild, am Platz der ersten Fassung

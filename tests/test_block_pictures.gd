@@ -14,10 +14,11 @@ var _inner: Dictionary[String, Vector2] = {}  # "Bild rechts" oder "Bild unten" 
 func before() -> void:
 	_names = BlockLibrary.tile_names(GameData.load_json(GameData.BLOCKS_PATH)).slice(1)  # ohne das weiße Feld
 	for tile_name: String in _names:
-		_tiles[tile_name] = BlockLibrary._tiles(tile_name)
-		for tile: Image in _tiles[tile_name]:
-			tile.clear_mipmaps()
-			tile.convert(Image.FORMAT_RGB8)
+		for sheet: String in [tile_name, tile_name + "_n"]:
+			_tiles[sheet] = BlockLibrary._tiles(sheet)
+			for tile: Image in _tiles[sheet]:
+				tile.clear_mipmaps()
+				tile.convert(Image.FORMAT_RGB8)
 
 
 func test_pictures_hold_whole_variants_with_relief() -> void:
@@ -35,10 +36,12 @@ func test_edges_of_all_variants_fit() -> void:
 	var seams: Array[String] = []
 	for tile_name: String in _names:
 		var beside: Array = rock if tile_name in rock else [tile_name]
-		for other: String in beside:
-			seams.append_array(_seams(tile_name, other, false))
-		for other: String in (["dirt"] if tile_name == "grass_side" else beside):  # unter dem Grasblock geht es mit Erde weiter
-			seams.append_array(_seams(tile_name, other, true))
+		var under: Array = ["dirt"] if tile_name == "grass_side" else beside  # unter dem Grasblock geht es mit Erde weiter
+		for kind: String in ["", "_n"]:  # Bild und Relief: ein Sprung im Relief zeichnet im Licht genauso eine Linie
+			for other: String in beside:
+				seams.append_array(_seams(tile_name + kind, other + kind, false))
+			for other: String in under:
+				seams.append_array(_seams(tile_name + kind, other + kind, true))
 	assert_array(seams).is_empty()
 
 

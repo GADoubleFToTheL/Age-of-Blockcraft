@@ -82,7 +82,8 @@ def grass_side(v):
             mask[at] = np.maximum(mask[at], body); turf.lay(at, body, height=0.55 + 0.15 * layer + 0.25 * step(-d, 0, 0.03))
     shadow = np.maximum(mask, np.maximum(np.roll(mask, 5, 0), np.roll(np.roll(mask, 14, 0), 5, 1))); shadow[:14] = 1; s.lay(ALL, shadow * 0.55, tone(DIRT, -0.13, 1.0, -18))
     edge = np.maximum.reduce([mask, np.roll(mask, 2, 0), np.roll(mask, 2, 1), np.roll(mask, -1, 1)]); edge[:3] = 1; s.lay(ALL, edge, line); s.lay(ALL, mask, turf.lab, height=turf.height)
-    return s.image, relief(s.height, 0.3, 1.0)
+    bumps = relief(s.height, 0.3, 1.0); bumps[:4], bumps[-4:] = bumps[4], bumps[-5]  # die Neigung rechnet über den Bildrand hinweg, hier liegt dort aber Gras an Erde
+    return s.image, bumps
 
 
 # --- Erde, Lehm ---------------------------------------------------------------------------------------------------------
