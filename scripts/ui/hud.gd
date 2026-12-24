@@ -7,6 +7,9 @@ signal building_chosen(id: String)
 
 const HINT_SECONDS: float = 2.0
 const THEME_PATH: String = "res://assets/ui/theme.tres"  ## gemeinsames Aussehen aller Fenster, Knöpfe und Balken
+const STOCK_COLUMNS: int = 7  ## so stehen alle 14 Rohstoffe in zwei Reihen
+const STOCK_ICON: float = 26.0
+const STOCK_COUNT_WIDTH: float = 44.0  ## vier Ziffern: Die Spalten springen nicht, wenn eine Zahl wächst
 
 var _inventory: Inventory
 var _items: Dictionary
@@ -16,6 +19,7 @@ var _hint_time_left: float = 0.0
 var _village: Village
 var _buildings: Dictionary
 var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
+var _stock_counts: Dictionary[String, Label] = {}  ## Gegenstand-id -> Zahl neben seinem Bild im Dorf-Vorrat
 
 @onready var _mining_bar: ProgressBar = $MiningBar
 @onready var _attack_bar: ProgressBar = $AttackBar
@@ -23,10 +27,11 @@ var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
 @onready var _about: PanelContainer = $Bottom/About  ## was das Gebäude bringt, auf dessen Bauknopf die Maus zeigt
 @onready var _hotbar: HBoxContainer = $Bottom/Hotbar
 @onready var _build_bar: HFlowContainer = $Bottom/BuildBar  ## bricht um, wenn die Knöpfe nicht in eine Zeile passen
-@onready var _village_label: Label = $Village
-@onready var _enemy_label: Label = $Enemy
+@onready var _village_label: Label = $TopLeft/Village
+@onready var _stock: GridContainer = $TopLeft/Stock  ## Dorf-Vorrat: je Gegenstand ein Bild mit Zahl
+@onready var _enemy_label: Label = $TopLeft/Enemy
 @onready var _raid_label: Label = $Raid  ## Warnung vor einem Angriff: rechts neben der ersten Zeile, über den Fenstern und ihren Listen
-@onready var _hero_label: Label = $Hero
+@onready var _hero_label: Label = $TopLeft/Hero
 @onready var _level_label: Label = $LevelUp
 @onready var _health_bar: ProgressBar = $Bottom/HealthBar
 @onready var _energy_bar: ProgressBar = $Bottom/EnergyBar  ## Energie für die Fähigkeiten; nur mit Klasse
@@ -152,6 +157,7 @@ func set_map_mode(on: bool) -> void:
 
 func show_village(village: Village) -> void:
 	_village = village
+	_build_stock()
 	village.changed.connect(_refresh_village)
 	if village.research != null:
 		village.research.changed.connect(_refresh_village)
@@ -246,14 +252,26 @@ func _show_about(text: String) -> void:
 	_about.show()
 
 
-## Vorrat als Text, z. B. „Vorrat: Holz 12 · Stein 5“.
-static func stock_text(stock: Dictionary, items: Dictionary) -> String:
-	if stock.is_empty():
-		return "Vorrat: noch leer"
-	var parts: PackedStringArray = []
-	for item_id: String in stock:
-		parts.append("%s %d" % [String(items.get(item_id, {}).get("name", item_id)), int(stock[item_id])])
-	return "Vorrat: " + " · ".join(parts)
+## Alle Gegenstände auf einmal, in der Reihenfolge von items.json: So behält jeder Rohstoff seine Stelle. Sichtbar ist nur, was da ist.
+func _build_stock() -> void:
+	for item_id: String in _items:
+		var entry := HBoxContainer.new()
+		entry.mouse_filter = Control.MOUSE_FILTER_IGNORE  # sonst wählt man darunter in der Karte nichts aus
+		entry.add_theme_constant_override("separation", 3)
+		var icon := TextureRect.new()
+		icon.texture = ItemSlot.icon_of(_items[item_id])
+		icon.custom_minimum_size = Vector2(STOCK_ICON, STOCK_ICON)
+		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		entry.add_child(icon)
+		var count := Label.new()
+		count.custom_minimum_size.x = STOCK_COUNT_WIDTH
+		count.add_theme_constant_override("outline_size", 4)
+		count.add_theme_color_override("font_outline_color", Color.BLACK)
+		entry.add_child(count)
+		_stock_counts[item_id] = count
+		_stock.add_child(entry)
 
 
 ## Einwohner als Text, z. B. „Leute 4/9“; wer noch keinen Platz hat, steht dahinter: „Leute 4/4 (2 warten auf eine Hütte)“.
@@ -309,11 +327,16 @@ static func direction_text(from: Vector3, forward: Vector3, to: Vector3) -> Stri
 
 
 func _refresh_village() -> void:
-	var text: String = stock_text(_village.stock, _items)
+	var text: String = people_text(_village)
 	if _village.research != null:
 		var research: Research = _village.research
-		text = "%s · %d FP · %s\n%s" % [research.age_name(research.age), floori(research.points), people_text(_village), text]
+		text = "%s · %d FP · %s" % [research.age_name(research.age), floori(research.points), text]
 	_village_label.text = text
+	for item_id: String in _stock_counts:
+		var amount: int = _village.get_stock(item_id)
+		_stock_counts[item_id].text = str(amount)
+		(_stock_counts[item_id].get_parent() as Control).visible = amount > 0
+	_stock.columns = maxi(STOCK_COLUMNS, ceili(_village.stock.size() / 2.0))
 
 
 ## Munition der Waffe in der Hand, z. B. „Kugeln: 34“; "" ohne Schusswaffe.

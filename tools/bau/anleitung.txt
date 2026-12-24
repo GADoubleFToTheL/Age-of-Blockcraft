@@ -20,6 +20,8 @@ EIGENE BILDER (neu)
 
 GRÖSSERE SCHRIFT, WEICHERE BEWEGUNG (neu)
 -----------------------------------------
+- Der Vorrat des Dorfes steht oben links als Bilder mit Zahl, in höchstens
+  zwei Reihen. Bisher war er eine lange Textzeile, die aus dem Bild lief.
 - Schrift, Knöpfe und Fenster wachsen mit dem Bildschirm mit. Bisher waren sie
   auf einem 4K-Bildschirm winzig, und auf einem kleinen ragten manche Fenster
   hinaus.
@@ -101,7 +103,7 @@ bekam die zwei Sammler dieses Lagers nie. Jetzt warten sie.
 - Oben links steht jetzt, wie viele Plätze im Dorf vergeben sind und wie viele
   es gibt: "Leute 4/9". Soldaten zählen mit, auch die in Ausbildung. Wer noch
   keinen Platz hat, steht dahinter: "Leute 4/4 (2 warten auf eine Hütte)".
-  Der Vorrat des Dorfes hat darunter seine eigene Zeile.
+  Darunter steht der Vorrat des Dorfes.
 - Fällt jemand im Kampf, rückt gleich ein Wartender nach. Wird ein Lager
   zerstört, kommen seine Wartenden nicht mehr.
 - Eine Hütte allein bringt niemanden mit. Sammler kommen mit einem Lager,
@@ -929,7 +931,7 @@ AUS ETAPPE 4
   Taste B ein Lager.
 - Zum Lager kommen zwei Dorfbewohner.
   Sie arbeiten von selbst und bringen alles zum Lager.
-- Oben links steht der Dorf-Vorrat. Baust du ein weiteres Lager, wird
+- Oben links steht der Dorf-Vorrat als Bilder mit Zahl. Baust du ein weiteres Lager, wird
   zuerst aus dem Dorf-Vorrat bezahlt, der Rest aus deinem Inventar.
 
 BEENDEN

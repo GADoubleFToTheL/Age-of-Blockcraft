@@ -78,25 +78,48 @@ theme_override_constants/outline_size = 4
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 horizontal_alignment = 1
 
-[node name="Village" type="Label" parent="."]
+[node name="TopLeft" type="VBoxContainer" parent="."]
 offset_left = 12.0
 offset_top = 8.0
 offset_right = 600.0
 offset_bottom = 60.0
 mouse_filter = 2
-theme_override_constants/outline_size = 4
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-text = "Vorrat: noch leer"
+theme_override_constants/separation = 4
 
-[node name="Hero" type="Label" parent="."]
-visible = false
-offset_left = 12.0
-offset_top = 60.0
-offset_right = 600.0
-offset_bottom = 86.0
+[node name="Village" type="Label" parent="TopLeft"]
+layout_mode = 2
 mouse_filter = 2
 theme_override_constants/outline_size = 4
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+
+[node name="Stock" type="GridContainer" parent="TopLeft"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 2
+
+[node name="Hero" type="Label" parent="TopLeft"]
+layout_mode = 2
+visible = false
+mouse_filter = 2
+theme_override_constants/outline_size = 4
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+
+[node name="Enemy" type="Label" parent="TopLeft"]
+layout_mode = 2
+visible = false
+mouse_filter = 2
+theme_override_constants/outline_size = 4
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+
+[node name="Unsaved" type="Label" parent="TopLeft"]
+layout_mode = 2
+visible = false
+mouse_filter = 2
+theme_override_constants/outline_size = 4
+theme_override_colors/font_color = Color(1, 0.6901961, 0.3764706, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+text = "Wird gerade nicht gespeichert! Zum Speichern: Esc, dann „Speichern“"
 
 [node name="LevelUp" type="Label" parent="."]
 visible = false
@@ -111,28 +134,6 @@ theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_font_sizes/font_size = 24
 horizontal_alignment = 1
-
-[node name="Enemy" type="Label" parent="."]
-visible = false
-offset_left = 12.0
-offset_top = 86.0
-offset_right = 600.0
-offset_bottom = 112.0
-mouse_filter = 2
-theme_override_constants/outline_size = 4
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-
-[node name="Unsaved" type="Label" parent="."]
-visible = false
-offset_left = 12.0
-offset_top = 112.0
-offset_right = 600.0
-offset_bottom = 138.0
-mouse_filter = 2
-theme_override_constants/outline_size = 4
-theme_override_colors/font_color = Color(1, 0.6901961, 0.3764706, 1)
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-text = "Wird gerade nicht gespeichert! Zum Speichern: Esc, dann „Speichern“"
 
 [node name="Raid" type="Label" parent="."]
 visible = false
