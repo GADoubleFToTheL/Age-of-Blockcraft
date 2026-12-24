@@ -26,7 +26,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerator. Jedes Bild entsteht aus einem Skript in `tools/malen/`:
 
-- `assets/blocks/` und daraus die Würfel `dirt`, `stone`, `wood` und `clay` in `assets/items/`: `bloecke.py` mit `malkasten.py`.
+- `assets/blocks/` und daraus die Würfel `dirt`, `stone`, `wood` und `clay` in `assets/items/`: `bloecke.py` mit `malkasten.py` und `wuerfel.py`.
 - Alle übrigen Bilder in `assets/items/`, alle in `assets/abilities/` und `assets/effects/flame.png`: als Körper gerechnet und beleuchtet
   mit `formen.py` und `werkstoffe.py`, die Motive stehen in `rohstoffe.py`, `werkzeug.py`, `ausruestung.py` und `faehigkeiten.py`.
 

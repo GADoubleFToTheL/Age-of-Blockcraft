@@ -33,7 +33,7 @@ void fragment() {
 	vec4 relief = texture(reliefs, at);
 	float patch = texture(patches, place.xz * 0.009 + place.y * 0.013).r * 0.6 + texture(patches, place.zx * 0.041 - place.y * 0.03).r * 0.4;
 	vec3 tint = mix(vec3(0.86, 0.93, 0.98), vec3(1.10, 1.05, 0.94), smoothstep(0.25, 0.75, patch));
-	tint *= 0.97 + 0.06 * float((number >> 8u) & 255u) / 255.0;
+	tint *= 0.985 + 0.03 * float((number >> 8u) & 255u) / 255.0; // mehr zeichnet auf glatten Bildern wie Lehm Kacheln
 	ALBEDO = first == 0 ? pow(COLOR.rgb, vec3(2.2)) : texture(pictures, at).rgb * COLOR.rgb * tint; // Feld 0: Block ohne Bild, nur Farbe
 	NORMAL_MAP = vec3(relief.rg, 1.0);
 	ROUGHNESS = relief.b;

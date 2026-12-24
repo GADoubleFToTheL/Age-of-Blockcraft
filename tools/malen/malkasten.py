@@ -311,27 +311,6 @@ def save(path, tiles):
     sheet.save(path, optimize=True)
 
 
-def cube_icon(path, top, side, size=128):
-    """Block als kleiner Würfel für das Inventar. top, side: Pillow-Bilder (quadratisch), z. B. die erste Fassung aus assets/blocks/."""
-    k = 8; n = size * k  # erst groß zeichnen, dann verkleinern: glatte Kanten
-    cx, left, right = n / 2, n * 0.09, n * 0.91
-    peak, shoulder, middle = n * 0.05, n * 0.275, n * 0.50; drop = n * 0.45
-    faces = [  # Ecke oben links im Bild, Ende der oberen Kante, Ende der linken Kante, Helligkeit
-        (top, (cx, peak), (right, shoulder), (left, shoulder), 1.08),
-        (side, (left, shoulder), (cx, middle), (left, shoulder + drop), 0.88),
-        (side, (cx, middle), (right, shoulder), (cx, middle + drop), 0.66)]
-    out = Image.new("RGBA", (n, n))
-    for picture, o, u, v, shade in faces:
-        t = picture.convert("RGB").resize((n // 2, n // 2), Image.LANCZOS); s = n // 2
-        m = np.linalg.inv(np.array([[(u[0] - o[0]) / s, (v[0] - o[0]) / s, o[0]], [(u[1] - o[1]) / s, (v[1] - o[1]) / s, o[1]], [0, 0, 1]]))
-        skewed = t.transform((n, n), Image.AFFINE, tuple(m[:2].ravel()), Image.BILINEAR)
-        skewed = Image.fromarray((to_srgb(to_linear(np.asarray(skewed) / 255) * shade ** 2.2) * 255 + 0.5).astype(np.uint8))
-        shape = Image.new("L", (n, n)); w = (u[0] + v[0] - o[0], u[1] + v[1] - o[1])
-        ImageDraw.Draw(shape).polygon([o, u, w, v], fill=255)
-        out.paste(skewed, (0, 0), shape)
-    out.resize((size, size), Image.LANCZOS).save(path, optimize=True)
-
-
 def seam(image):
     """Prüfzahl: Wie stark springt das Bild am Rand gegenüber innen? Um 1 = nahtlos, ab etwa 2 sieht man die Naht."""
     a = np.asarray(image, float)

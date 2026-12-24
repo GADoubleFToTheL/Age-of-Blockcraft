@@ -18,14 +18,14 @@ Es füllt ein Fünftel bis ein Drittel des Blocks mit zwei bis vier Stücken, ni
 | Material | Mittlere Farbe | Kontrast | Merkmal |
 |---|---|---|---|
 | Gras oben | `#67a145` | 0,02 | kurze flache Halme, wechselnde Richtung |
-| Lehm | `#ca9c6d` | 0,04 | flache, ungleich lange Batzen |
-| Erde | `#926a4a` | 0,05 | flache Klumpen, waagerechte Pinselzüge, höchstens zwei Steinchen |
+| Lehm | `#b07652` | 0,02 | mit der Hand glatt gestrichen: große gebogene Fladen, je eine weiche Kante, nirgends ein Strich |
+| Erde | `#876047` | 0,04 | runde Krumen in drei Größen, ein bis zwei helle, warme Kiesel, keine Richtung |
 | Stein | `#918b86` | 0,06 | kantige Platten übereinander, keine viel dunkler oder heller als ihre Nachbarn |
 | Laub, Rinde | `#34732f`, `#755440` | 0,11 und 0,15 | Blätter in drei Lagen, senkrechte Risse |
 | Holz (Schnitt) | `#b3865a` | 0,22 | Jahresringe |
 | Erze im Stein | je Erz eigene | 0,17 bis 0,35 | wenige große Stücke in der Mitte |
 
-Vorschläge für später: Bretter `#b07f50` (0,08, breite Bretter mit wenigen Astlöchern, dunkler als Lehm), Ziegel `#a55c44` (0,10, Fugen heller),
+Vorschläge für später: Bretter `#be966a` (0,08, breite Bretter mit wenigen Astlöchern, heller und gelber als Lehm), Ziegel `#94483a` (0,10, dunkler und röter als Lehm, helle Fugen),
 Sand `#dcc58f` (0,02, lange weiche Wellen), Schnee `#dfe8ee` (0,015, Schatten bläulich), Nadelwald `#2f6550` (0,15, kühler und dunkler als Laub).
 Zwei Materialien, die nebeneinander vorkommen, unterscheiden sich in Graustufen um mindestens 15 von 255 oder deutlich im Farbton.
 
@@ -37,7 +37,12 @@ Am Rand ist das Bild genauso hell, dicht und scharf wie in der Mitte. Keine Rand
 Wiederholung bei Böden und Wänden unter 0,55, im Foto unter 0,45 (darüber zählt das Auge mit). Rinde, Grasseite und Erze haben eine feste Ordnung und liegen bei 0,4 bis 0,7.
 Ränder unter 2,0 (Test `block_pictures`). Zusammen höchstens 64 Fassungen, sonst `variants[64]` in `blocks.gdshader` und den Test in `test_world.gd` anheben.
 
+**Würfel fürs Inventar** (`CUBES`, `wuerfel.py`): Block-Bild und gemalte Höhe liegen auf einem echten Würfel im Studio der Gegenstände (`STIL_BILDER.md`).
+Jede Seite zeigt nur gut die Hälfte des Block-Bilds, sonst sind Krumen und Platten in 40 Punkten zu klein. Der Würfel muss in 24 Punkten neben Brettern, Stock und Holz
+ohne Text zu erkennen sein: Erde an den Kieseln, Lehm an drei schräg gezogenen Fingerspuren und runden Kanten.
+
 **Häufige Fehler**
+- Braun mit waagerechten Strichen. Das liest jeder als Holz, egal welcher Farbton: Erde und Lehm bekommen keine Maserung. Drei waagerechte Rillen sind in klein drei Bretter.
 - Rauschen statt Formen. Zufall bestimmt Ort, Größe und Drehung, nie den Bildpunkt.
 - Die ersten Fassungen nehmen, die herauskommen. Besser zwanzig malen und die schönsten aussuchen (`SLABS`).
 - Zu viele gleich große Teile. Es braucht zwei, drei große Formen je Block, sonst wirkt Fels wie Schotter.

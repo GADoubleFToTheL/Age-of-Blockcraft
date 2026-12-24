@@ -1,12 +1,13 @@
 """Malt alle Block-Bilder im Stil „Illustration“: klare Farbflächen, getuschte Umrisse in dunkleren Farbtönen, Licht von links oben.
 bloecke.py [ordner/] [namen …] (ohne Ordner: assets/blocks/): <name>.png (Farbe) und <name>_n.png (Relief), je 256 breit, Fassungen untereinander.
-Ohne Ordner entstehen dazu die Würfel fürs Inventar in assets/items/ (CUBES)."""
+Ohne Ordner entstehen dazu die Würfel fürs Inventar in assets/items/ (CUBES, gebaut in wuerfel.py)."""
 import copy, os, sys, time
 from functools import lru_cache
 from multiprocessing import Pool
 from malkasten import *
+from wuerfel import FINGER, ausschnitt, wuerfel
 
-GRASS, DIRT, STONE, BARK, WOOD, LEAF, CLAY = "#68a044", "#936b4a", "#959089", "#7a5a45", "#cfa06a", "#3f8a45", "#cc9f70"
+GRASS, DIRT, STONE, BARK, WOOD, LEAF, CLAY, PEBBLE = "#68a044", "#876047", "#959089", "#7a5a45", "#cfa06a", "#3f8a45", "#b27853", "#947b62"
 ALL = np.s_[:, :]
 Y, X = np.mgrid[0:N, 0:N] / N
 
@@ -88,28 +89,26 @@ def grass_side(v):
 
 @lru_cache
 def dirt_sheets():
-    """Erde: waagerechte Pinselzüge, flache Klumpen mit Schatten nur unten, wenige Kiesel, die nie am Rand liegen."""
-    sheets = []; base, under = ink(DIRT), ink(DIRT) + [-0.100, 0.006, -0.018]; tones = [base + np.array(o) for o in ([-0.024, 0.0022, -0.0020], [-0.009, 0.0008, -0.0008], [0.008, -0.0003, 0.0010], [0.021, -0.0008, 0.0026])]
+    """Erde: runde Krumen in drei Größen auf fleckigem Grund, Schatten nur rechts unten, dazu wenige helle Kiesel, die nie am Rand liegen."""
+    sheets = []; base, under = ink(DIRT), ink(DIRT) + [-0.105, 0.004, -0.014]; tones = [base + np.array(o) for o in ([-0.024, 0.0018, -0.0030], [-0.008, 0.0006, -0.0010], [0.009, -0.0002, 0.0014], [0.024, -0.0006, 0.0036])]
     for v in range(5):
-        s = Sheet(DIRT, wobble=0.006, seed=13); s.height[:] = 0.3; items = scatter([(60, 0.040)], 95, v, gap=0.85, reach=(3.6, 1.5)); marks = balance(items, 6, 4)
+        s = Sheet(DIRT, wobble=0.006, seed=13); s.height[:] = 0.3; items = scatter([(46, 0.062)], 95, v, gap=0.80, reach=1.5); marks = balance(items, 6, 4)
+        for i in shuffled(items):  # Tupfer in alle Richtungen: Der Boden darf nirgends eine Maserung haben
+            x, y, q, own, *_ = items[i]; r = rng(own); at, a, b = s.window(x, y, q * 1.5 + 0.02); d = turned(lump(q * r.uniform(1.0, 1.35), q * r.uniform(0.65, 0.9), own, 0.16, 6), r.uniform(0, 180))(a, b)
+            s.lay(at, cover(d, 7) * 0.50, tones[marks[i]] + [0.003 * r.normal(), 0, 0]); s.lay(at, cover(d, 8), height=0.28 + 0.06 * r.random())
+        items = scatter([(4, 0.095), (6, 0.062), (9, 0.036)], 102, v, gap=1.0, rim=1, reach=1.45); marks = balance(items, 3, 3)
         for i in shuffled(items):
-            x, y, q, own, *_ = items[i]; r = rng(own); length, width = r.uniform(0.14, 0.26), r.uniform(0.045, 0.080); at, a, b = s.window(x, y, length / 2 + 0.03, width / 2 + 0.035)
-            d = turned(dab(length, width, own), r.normal() * 7)(a, b); s.lay(at, cover(d, 2.5) * 0.8, tones[marks[i]] + [0.003 * r.normal(), 0, 0]); s.lay(at, cover(d, 4), height=0.3 + 0.05 * r.random())
-        items = scatter([(3, 0.135), (5, 0.085), (5, 0.05)], 96, v, gap=1.0, rim=1, reach=(1.75, 1.25))
-        for (x, y, q, own, size, _), m in zip(items, balance(items, 3, 3)):
-            r = rng(own); f = rock(r, q * 1.18, q * 0.70, r.normal() * 0.2, q * 0.20, (6, 9))[0] if size < 2 else turned(lump(q * 1.30, q * 0.80, own, 0.09, 5), r.normal() * 14)
-            at, a, b = s.window(x, y, q * 1.75 + 0.03, q * 1.3 + 0.04); d = f(a, b); gy, gx = np.gradient(d); gx, gy = np.array([gx, gy]) / (np.hypot(gx, gy) + 1e-9); pen = s.pen[at]
-            run = step(gy * 0.9 + gx * 0.4, 0.10, 0.75) * (1 - step(np.abs(a / q - r.uniform(-0.1, 0.35)), 0.55, 1.15)); body = cover(d, 1.5); rise = body * step(b / q, -0.75, 0.15)  # oben geht der Klumpen in den Boden über
-            s.lay(at, cover(d - 0.030 * run, 6) * 0.30, under); s.lay(at, cover(d - (0.0165 if size < 2 else 0.011) * run * (0.55 + 0.7 * pen)) * step(run, 0.0, 0.2), under); s.lay(at, rise, tones[1 + m] + [0.012, -0.0004, 0.0016])
-            for j in range(int(2 + 60 * q * q)):
-                t = turned(dab(q * r.uniform(0.7, 1.3), q * r.uniform(0.20, 0.36), own + j), r.normal() * 8, r.normal() * q * 0.45, r.normal() * q * 0.3)(a, b); s.lab[at] += (cover(t, 3) * rise * r.choice([-1, 1]) * 0.008)[..., None] * [1, 0, 0.1]
-            s.lab[at] += (body * cover(-d - (0.010 + 0.020 * r.random()) * run, 2))[..., None] * [-0.026, 0.001, -0.003]
-            s.lab[at] += (body * cover(np.abs(d + 0.018 + 0.006 * pen) - 0.0045 * pen, 1.5) * np.clip(-gy * 0.8 - gx * 0.5, 0, 1) * step(pen, 0.45, 0.6))[..., None] * [0.022, 0, 0.004]
-            s.lay(at, rise, height=0.40 + 0.20 * step(-d, 0, 0.035))
-        for x, y, q, own, *_ in scatter([(1 + v % 2, 0.024)], 97, v, gap=4.0, rim=9, reach=2.2):
-            r = rng(own); q *= r.uniform(0.7, 1.2); at, a, b = s.window(x, y, q * 1.8 + 0.02); c = tone("#8d7564", r.normal() * 0.010); f = turned(lump(q * 1.3, q * 0.9, own, 0.10, 4), r.normal() * 25); d = f(a, b); body = cover(d)
-            s.lay(at, cover(f(a - 0.002, b - 0.008), 2.5) * 0.65, under); s.lay(at, body, c); s.lab[at] += (body * cover(-d - q * 0.55 * np.clip((a * 0.4 + b * 0.9) / q, 0, 1), 2))[..., None] * [-0.050, 0.005, -0.002]
-            s.lab[at] += (body * cover(np.hypot(a + q * 0.35, (b + q * 0.32) * 1.5) - q * 0.42, 3))[..., None] * [0.026, 0, 0.006]; s.lay(at, body, height=0.55 + 0.3 * step(-d, 0, q * 0.7))
+            x, y, q, own, size, crosses = items[i]; r = rng(own); at, a, b = s.window(x, y, q * 1.55 + 0.035); pen = s.pen[at]
+            d = (rock(r, q * 0.86, q * 0.76, r.uniform(0, 6.28), q * 0.38, (9, 13))[0] if size < 2 else turned(lump(q * 1.10, q * 0.92, own, 0.10, 4), r.uniform(0, 180)))(a, b)
+            gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); dark = np.clip(-sun, 0, 1); body = cover(d, 1.5); c = tones[1 if crosses else 1 + marks[i]] + [0.010, 0, 0.001]; flat = 0.6 if crosses else 1  # am Rand liegen in jeder Fassung dieselben Krumen: flacher, sonst zeichnen sie von weitem ein Raster
+            s.lay(at, cover(d - 0.30 * q * dark, 7) * 0.28 * flat, under); s.lay(at, 0.8 * flat * cover(d - (0.004 + 0.070 * q) * dark * (0.55 + 0.8 * pen)) * step(dark, 0.10, 0.45), under); s.lay(at, body, c)
+            s.lab[at] += (body * cover(-d - q * (0.30 + 0.16 * r.random()) * step(dark, 0.05, 0.9), 3))[..., None] * [-0.028, 0.0012, -0.0040]
+            glow = turned(lump(q * 0.46, q * 0.30, own + 1, 0.12, 4), 38, -q * 0.26, -q * 0.32)(a, b); s.lab[at] += (flat * body * cover(glow, 4))[..., None] * [0.015, -0.0003, 0.0024]
+            s.lay(at, body, height=0.42 + (0.40 if size < 2 else 0.25) * flat * step(-d, 0, q * 0.65))
+        for x, y, q, own, *_ in scatter([(2 - v % 2, 0.031)], 97, v, gap=4.0, rim=9, reach=1.9):
+            r = rng(own); at, a, b = s.window(x, y, q * 1.7 + 0.03); c = tone(PEBBLE, r.normal() * 0.012); d = rock(r, q * 1.15, q * 0.86, r.uniform(0, 6.28), q * 0.26, (6, 8))[0](a, b); gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); dark = np.clip(-sun, 0, 1); body = cover(d)
+            s.lay(at, cover(d - 0.012 * dark, 4) * 0.45, under); s.lay(at, cover(d - 0.0015 - 0.006 * dark), under + [-0.03, 0, 0]); s.lay(at, body, c); s.lab[at] += (body * cover(-d - q * 0.62 * step(dark, 0.05, 0.9), 1.5))[..., None] * [-0.070, 0.003, -0.004]
+            s.lab[at] += (body * cover(turned(lump(q * 0.42, q * 0.24, own + 1, 0.1, 3), 35, -q * 0.28, -q * 0.30)(a, b), 2))[..., None] * [0.022, 0, 0.004]; s.lay(at, body, height=0.6 + 0.35 * step(-d, 0, q * 0.7))
         sheets.append(s)
     return flatten(sheets, rows=True)
 
@@ -118,38 +117,28 @@ def dirt(v):
     s = dirt_sheets()[v]; return s.image, relief(s.height, 0.26, 1.0)
 
 
-def bank(length, width, bend, seed):
-    """Lehmbatzen: wellige Linse mit stumpfen Enden, ein Ende dicker, Mitte bei (0, 0)."""
-    r = rng(seed); p, q = r.random(2) * 6.28; thick = r.uniform(-0.45, 0.45); k = r.uniform(0.9, 1.95) * 6.28 / length
-    def form(a, b):
-        half = width / 2 * np.sqrt(1 - np.abs(np.clip(2 * a / length, -1, 1)) ** 4) * (1 + 0.08 * np.sin(a * 12.57 / length + q) + thick * a / length); side = np.abs(b - bend * a * a / length * 4 - width * 0.06 * np.sin(a * k + p)) - half
-        return np.where(np.abs(a) > length / 2, np.maximum(np.abs(a) - length / 2, side), side * 0.9)
-    return form
-
-
-def bank_size(q, own): r = rng([own, 3]); return q * r.uniform(2.7, 4.2), q * r.uniform(1.15, 1.5), r.normal() * 0.03, r.normal() * 2.5  # Länge, Dicke, Biegung, Drehung
-
-
-def bank_box(q, own):
-    length, width, bend, turn = bank_size(q, own); high = abs(bend) * length + width * 0.75 + abs(np.sin(np.radians(turn))) * length / 2; return length / 2 + 0.01, high, length / 2 + 0.01, high + 0.02
+def smear(q, own):
+    """Eine Verstreichung: flacher, gebogener Fladen. Ergebnis: Feld (a, b) -> (Abstand, Lauf -1..1 vom Ansatz zum Auslauf) und seine Reichweite."""
+    r = rng([own, 3]); length, width, bend, turn = q * r.uniform(2.5, 3.3), q * r.uniform(1.25, 1.60), r.choice([-1, 1]) * r.uniform(0.08, 0.20), r.normal(14, 24); w = np.radians(turn); c, e = np.cos(w), np.sin(w); flip = r.choice([-1, 1])
+    p = r.random() * 6.28; f = lambda a, b: ((np.abs(2 * a / length) ** 3.4 + np.abs(2 * b / (width * (1 + 0.10 * np.sin(a * 7 / length + p)))) ** 2.6) ** (1 / 2.9) - 1) * width / 2  # stumpfe Enden, Seiten leicht wellig
+    def form(a, b): along, across = a * c - b * e, a * e + b * c; t = 2 * along / length; return f(along, across - bend * length * (t * t - 0.4)), t * flip
+    high = width * 0.56 + abs(bend) * length * 0.45; return form, tuple(np.array([length * 0.54 * abs(c) + high * abs(e), length * 0.54 * abs(e) + high * abs(c)] * 2) + 0.012)
 
 
 @lru_cache
 def clay_sheets():
-    """Lehm in flachen, waagerecht liegenden Batzen: Schatten nur unter der Unterkante, die Oberkante verschwindet in der Bank darüber."""
-    sheets = []; base = ink(CLAY); under = base + [-0.125, 0.016, -0.004]; tones = [base + np.array(o) for o in ([-0.029, 0.0033, 0], [-0.009, 0.0011, 0], [0.009, -0.0007, 0.0004], [0.024, -0.0024, 0.0004])]
+    """Feuchter Lehm, mit der Hand verstrichen: große glatte Fladen in alle Richtungen, jeder mit nur einer weichen Kante und einem Auslauf. Keine Striche."""
+    sheets = []; base = ink(CLAY); under = base + [-0.090, 0.004, -0.012]; tones = [base + np.array(o) for o in ([-0.018, 0.0012, -0.0022], [0, 0, 0], [0.016, -0.0012, 0.0016])]
     for v in range(4):
-        s = Sheet(CLAY, wobble=0.006, seed=17); s.height[:] = 0.35; items = scatter([(4, 0.17), (9, 0.115)], 4, v, gap=0.70, reach=bank_box); marks = balance(items, 9, 4)
+        s = Sheet(CLAY, wobble=0.010, seed=17); s.height[:] = 0.4; items = scatter([(4, 0.200), (4, 0.135)], 21, v, gap=0.66, rim=1, reach=lambda q, own: smear(q, own)[1]); marks = balance(items, 9, 3)
         for i in shuffled(items):
-            x, y, q, own, _, seam_ = items[i]; r = rng(own); calm = 0.36 if seam_ else 1.0; length, width, bend, turn = bank_size(q, own); left, high, *_ = bank_box(q, own); at, a, b = s.window(x, y, left + 0.02, high + 0.04); length *= r.uniform(0.72, 0.95); d = turned(bank(length, width, bend, own), turn)(a, b)
-            gy, gx = np.gradient(d); gx, gy = np.array([gx, gy]) / (np.hypot(gx, gy) + 1e-9); pen = s.pen[at]; run = step(gy * 0.95 + gx * 0.3, 0.15, 0.8) * step(np.sin(a / length * 9.4 + r.random() * 6.28), -0.75, 0.2); body = cover(d, 1.3); rise = body * step(b / width, -0.42, 0.05)
-            s.lay(at, cover(d - 0.030 * run, 7) * 0.26, under); s.lay(at, cover(d - 0.0135 * run * (0.5 + 0.7 * pen), 1.5) * step(run, 0, 0.25) * (0.35 + 0.55 * calm), under); s.lay(at, rise, base + (tones[marks[i]] - base) * calm)
-            s.lab[at] += (rise * np.clip(1 - np.abs(b / width - 0.05) / 0.30, 0, 1))[..., None] * [0.006 + 0.012 * calm, -0.0005, 0.0018]; s.lab[at] += (body * cover(-d - 0.016 * run, 4))[..., None] * [-0.024, 0.002, -0.001]
-            for j in range(3):  # Spuren der Finger
-                t = turned(dab(length * r.uniform(0.25, 0.5), width * r.uniform(0.14, 0.28), own + j), turn + r.normal() * 2, r.normal() * length * 0.2, r.normal() * width * 0.2)(a, b); s.lab[at] += (cover(t, 3.5) * body * r.choice([-1, 1]) * 0.009)[..., None] * [1, 0, 0.1]
-            s.lay(at, rise, height=0.40 + 0.30 * step(-d, 0, width * 0.45))
+            x, y, q, own, size, crosses = items[i]; r = rng(own); form, box = smear(q, own); at, a, b = s.window(x, y, box[0] + 0.03, box[1] + 0.03); d, t = form(a, b); gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9)
+            dark, lit = np.clip(-sun, 0, 1), np.clip(sun, 0, 1); fade = (1 - step(t, -0.25, 0.95)) * (0.6 if crosses else 1); body = cover(d, 2) * fade; pen = s.pen[at]; c = tones[marks[i]]
+            s.lay(at, cover(d - 0.026 * dark, 9) * 0.22 * fade, under); s.lay(at, cover(d - 0.0085 * dark * (0.4 + 0.8 * pen), 2) * step(dark, 0.15, 0.6) * fade * 0.75, under); s.lay(at, body, c)
+            s.lab[at] += (body * cover(np.abs(d + 0.017) - 0.009, 6) * step(lit, 0.2, 0.8))[..., None] * [0.022, -0.0008, 0.0020]; s.lab[at] += (body * cover(-d - 0.030 * dark, 9))[..., None] * [-0.012, 0.0004, -0.0012]
+            s.lay(at, body, height=0.45 + 0.25 * step(-d, 0, q * 0.5))
         sheets.append(s)
-    return flatten(sheets, rows=True)
+    return flatten(sheets)
 
 
 def clay(v):
@@ -249,7 +238,8 @@ def log_side(v):
     s = bark_sheets()[v]; return s.image, relief(s.height, 0.3, 1.0)
 
 
-def log_top(v):
+@lru_cache
+def ring_sheet(v):
     """Schnittfläche: innen runde, außen eckige Jahresringe, Trockenrisse, Rindenrand."""
     r = rng([16, v]); s = Sheet(WOOD, wobble=0.004, seed=16); cx, cy = 0.5 + r.normal(size=2) * 0.018; circle = np.hypot(X - cx, Y - cy)
     square = (np.abs(X - 0.5) ** 7 + np.abs(Y - 0.5) ** 7) ** (1 / 7); far = step(circle, 0.05, 0.48)
@@ -264,7 +254,11 @@ def log_top(v):
         s.lay(ALL, cover(turned(spindle(L, 0.018, bend=r.normal() * 0.1, belly=0.2, root=0.2), turn + 180, c * q, -d * q)(X - cx + s.wx, Y - cy + s.wy)), tone(WOOD, -0.20, 1.05, -18))
     rim = square + (noise(9, 180, 2) - 0.5) * 0.030 * (1 - step(square, 0.46, 0.5)) - 0.428; s.lay(ALL, cover(-rim - 0.014), light)
     s.lay(ALL, cover(-rim), tone(BARK, -0.175, 1.05, -22)); s.lay(ALL, cover(-rim + 0.010), tone(BARK, 0.0)); s.lay(ALL, cover(-rim + 0.010) * cover(rim - 0.026), tone(BARK, 0.04, 1.0, 4)); s.lay(ALL, cover(-rim + 0.055), tone(BARK, -0.03, 1.03, -5))
-    s.height[:] = 0.5 + 0.25 * step(rim, 0, 0.02); return s.image, relief(s.height, 0.3, 1.0)
+    s.height[:] = 0.5 + 0.25 * step(rim, 0, 0.02); return s
+
+
+def log_top(v):
+    s = ring_sheet(v); return s.image, relief(s.height, 0.3, 1.0)
 
 
 def leaf(s, x, y, angle, length, width, bend, colour, line, split, rib=True):
@@ -411,7 +405,7 @@ VEINS = ((((0.10, 0.80, 0), (0.22, 0.72, 0.060), (0.35, 0.60, 0.118), (0.47, 0.5
          (((0.10, 0.24, 0), (0.23, 0.31, 0.106), (0.38, 0.36, 0.047), (0.54, 0.48, 0.136), (0.71, 0.55, 0.059), (0.89, 0.68, 0)), ((0.13, 0.58, 0), (0.29, 0.66, 0.067), (0.40, 0.74, 0.035), (0.54, 0.80, 0)), ((0.55, 0.19, 0), (0.70, 0.26, 0.045), (0.84, 0.35, 0))),
          (((0.29, 0.90, 0), (0.34, 0.77, 0.056), (0.42, 0.60, 0.122), (0.50, 0.45, 0.056), (0.58, 0.30, 0.111), (0.67, 0.10, 0)), ((0.47, 0.53, 0.041), (0.62, 0.49, 0.034), (0.75, 0.40, 0.050), (0.89, 0.29, 0)), ((0.13, 0.58, 0), (0.19, 0.42, 0.056), (0.27, 0.22, 0)), ((0.62, 0.86, 0), (0.70, 0.75, 0.050), (0.81, 0.61, 0))),
          (((0.09, 0.27, 0), (0.22, 0.31, 0.088), (0.36, 0.36, 0.047), (0.51, 0.42, 0.102), (0.69, 0.46, 0)), ((0.33, 0.62, 0), (0.46, 0.64, 0.052), (0.61, 0.69, 0.129), (0.76, 0.74, 0.050), (0.91, 0.79, 0)), ((0.10, 0.72, 0), (0.21, 0.76, 0.056), (0.35, 0.82, 0)), ((0.66, 0.20, 0), (0.77, 0.23, 0.050), (0.90, 0.29, 0))))
-RUST, STEEL = [ink(c) for c in ("#b06233", "#86482a", "#643522", "#42241a")], [ink(c) for c in ("#b2bec6", "#7c8894")]
+RUST, STEEL = [ink(c) for c in ("#a5513a", "#7d3b2d", "#5b2b25", "#3b1d1b")], [ink(c) for c in ("#b2bec6", "#7c8894")]
 
 
 def iron_ore(v):
@@ -446,7 +440,7 @@ def iron_ore(v):
     return s.image, relief(s.height, 0.22, s.rough)
 
 
-SULFUR = [ink(c) for c in ("#ffe86c", "#f9d53b", "#e6b331", "#c07e27")]  # die dunklen Töne sind Ocker: im blauen Schatten würde reines Gelb oliv
+SULFUR = [ink(c) for c in ("#fff270", "#f7e03e", "#debd30", "#b4842a")]  # die dunklen Töne sind Ocker: im blauen Schatten würde reines Gelb oliv
 LUMPS = (((2, 0.235), (1, 0.180)), ((3, 0.212),), ((2, 0.245),))  # je Fassung Zahl und Größe der Klumpen
 
 
@@ -474,28 +468,28 @@ BLOCKS = {"grass_top": (grass_top, 6), "grass_side": (grass_side, 5), "dirt": (d
 JOBS = [["stone", "flint", "copper_ore", "tin_ore", "iron_ore", "crystal_ore", "sulfur_ore"], ["dirt", "grass_side"], ["leaves"], ["grass_top"], ["log_side", "log_top"], ["clay"]]  # was sich Zwischenstände teilt, malt derselbe Prozess
 
 
+CUBES = {  # Würfel fürs Inventar: Flächen oben, vorn, rechts als Ausschnitte aus den Blättern des genannten Block-Bilds
+    "dirt": ("dirt", lambda: ([ausschnitt(s, wo) for s, wo in zip(dirt_sheets()[2::2] + dirt_sheets()[:1], ((0.615, 0.515), (0.61, 0.495), (0.04, 0.98)))], {})),  # so liegen je zwei Kiesel in jeder Fläche
+    "clay": ("clay", lambda: ([ausschnitt(s) for s in clay_sheets()[:3]], dict(kerben=FINGER, tief=0.02, rund=0.13, hell=0.60, hub=0.58, gloss=0.12, tight=6))),
+    "stone": ("stone", lambda: ([ausschnitt(s) for s in stone_sheets()[:3]], dict(tief=0.035))),
+    "wood": ("log_side", lambda: ([ausschnitt(ring_sheet(0), wie=1.0), ausschnitt(bark_sheets()[0], wie=0.7), ausschnitt(bark_sheets()[2], (0.3, 0.5), 0.7)], dict(tief=0.022, dirt=0.15)))}
+
+
 def paint(job):
-    folder, names = job; out = []
+    """Block-Bilder malen, die sich Zwischenstände teilen. items: Ordner für die Würfel, die dazu gehören, oder None."""
+    folder, items, names = job; out = []
     for name in names:
         make, count = BLOCKS[name]; tiles = [make(v) for v in range(count)]
         save(f"{folder}/{name}.png", [t[0] for t in tiles]); save(f"{folder}/{name}_n.png", [t[1] for t in tiles])
         out.append(f"{name}: {count} Fassungen, Naht {max(seam(t[0]) for t in tiles):.2f}, Gitter {grid([t[0] for t in tiles]):.4f}")
+    for cube, (source, sides) in CUBES.items():
+        if items and source in names: faces, extra = sides(); wuerfel(f"{items}/{cube}.png", faces, **extra); out.append(f"Würfel {cube}")
     return "\n".join(out)
-
-
-CUBES = {"dirt": ("dirt", "dirt"), "stone": ("stone", "stone"), "wood": ("log_top", "log_side"), "clay": ("clay", "clay")}  # Gegenstand: Block-Bild oben, an der Seite
-
-
-def cubes(folder, items):
-    """Die Würfel fürs Inventar aus den fertigen Block-Bildern."""
-    face = lambda name: Image.open(f"{folder}/{name}.png").crop((0, 0, SIZE, SIZE))
-    for name, (top, side) in CUBES.items(): cube_icon(f"{items}/{name}.png", face(top), face(side))
 
 
 if __name__ == "__main__":
     here = os.path.dirname(os.path.abspath(__file__)) + "/../../assets/"; names = sys.argv[1:]; folder = names.pop(0) if names and "/" in names[0] else here + "blocks"; os.makedirs(folder, exist_ok=True); start = time.time()
-    jobs = [(folder, [n for n in job if not names or n in names]) for job in JOBS]
+    jobs = [(folder, here + "items" if folder == here + "blocks" else None, [n for n in job if not names or n in names]) for job in JOBS]
     with Pool(2) as pool:
-        for text in pool.imap_unordered(paint, [j for j in jobs if j[1]], chunksize=1): print(text, flush=True)
-    if folder == here + "blocks": cubes(folder, here + "items")
+        for text in pool.imap_unordered(paint, [j for j in jobs if j[2]], chunksize=1): print(text, flush=True)
     print(f"{time.time() - start:.1f} s")
