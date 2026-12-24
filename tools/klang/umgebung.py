@@ -89,7 +89,7 @@ def underground():
     return stark(x, -28) + stark(hall(spur, 2.4, 1800, 9, 2), -31)
 
 def village():
-    n = 100 * SR; g = np.random.default_rng(12); feuer = np.zeros((2, n)); spur = np.zeros((2, n)); dichte = langsam(n, 13, .25); t = 0.0
+    n = 100 * SR; g = np.random.default_rng(12); feuer = np.zeros((2, n)); spur = np.zeros((2, n)); dichte = langsam(n, 13, .25); t = .3  # kein Knacks genau auf der Naht
     while t < 100:  # Knistern: viele winzige Knackse, mal dichter, mal dünner
         m = int(.02 * SR); s = np.arange(m) / SR; gross = g.random() < .06; tau = g.uniform(.002, .005) if gross else g.uniform(.0004, .0018)
         p = np.sin(2 * np.pi * (g.uniform(400, 1100) if gross else g.uniform(1200, 5200)) * s + g.random() * 6) * np.exp(-s / tau) * np.minimum(s / .0003, 1)
