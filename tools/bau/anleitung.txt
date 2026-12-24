@@ -692,7 +692,9 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
   bleibt das alte daneben liegen: Auf dem Startbildschirm steht es darunter
   als "voriges Spiel", mit dem Knopf "Voriges Spiel laden". So kannst du
   zwischen den beiden wechseln, so oft du willst. Erst ein drittes Spiel auf
-  demselben Platz ersetzt das vorige. Davor steht rot da, welches das ist.
+  demselben Platz verdrängt das vorige vom Startbildschirm. Davor steht
+  orange da, welches das ist. Gelöscht wird es nicht: Wie du es zurückholst,
+  steht weiter unten bei "Die Spielstände liegen auf deinem PC".
 - SPIELMODI (wählst du bei "Neues Spiel", danach kommen Schwierigkeitsgrad
   und Klasse; die Zeiten hier gelten für "Mittel"):
   * Schnell: Bauen, Ausbilden, Schmelzen und Forschen gehen doppelt so
@@ -714,14 +716,16 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
   "Speichern fehlgeschlagen!", der alte Stand bleibt erhalten und das
   Spiel bleibt offen. Wählst du noch einmal "Beenden", schließt es ohne
   Speichern. Solange nicht gespeichert wird, steht das oben links im Bild.
-- NICHTS GEHT VERLOREN: Zu jedem Spiel hebt es auch den vorigen Stand auf. Geht der Strom aus, während gespeichert wird, kann der letzte Stand
+- NICHTS GEHT VERLOREN: Auf jedem Platz liegt neben dem letzten Stand auch
+  der davor. Geht der Strom aus, während gespeichert wird, kann der letzte
   kaputt sein. Das Spiel merkt das: Am Platz steht dann "Der letzte
   Spielstand ist beschädigt oder fehlt" und darunter, was der vorige Stand
   enthält. Mit "Vorigen Stand laden" spielst du dort weiter.
 - "ANDEREN SPIELSTAND ÜBERSCHREIBEN?": Diese Frage kommt, wenn auf deinem
   Platz inzwischen ein anderer Stand liegt, meistens weil das Spiel in zwei
   Fenstern offen ist. Du siehst beide mit Klasse, Spielzeit und Datum und
-  entscheidest, welcher bleibt. Mit Esc spielst du erst einmal weiter.
+  entscheidest, welcher bleibt. Verschwindet dadurch noch ein Spiel vom
+  Startbildschirm, steht auch das da. Mit Esc spielst du erst einmal weiter.
   Die Knöpfe sind eine Sekunde lang grau, damit du nicht aus Versehen
   mitten im Kampf antwortest.
 - GESPEICHERT WIRD: der Schwierigkeitsgrad, alles Abgebaute und Gebaute, deine
@@ -738,10 +742,17 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
   des Explorers:
   %APPDATA%\Godot\app_userdata\Age of Blockcraft\saves
   slot_1.sav ist der letzte Stand von Platz 1, slot_1_previous.sav der
-  vorige. Wer einen Platz leeren will, löscht alle Dateien, die mit slot_1
-  anfangen (für Platz 2 und 3 genauso).
+  vorige, slot_1_other_game.sav das vorige Spiel.
+  Ein Spiel, das nicht mehr auf dem Startbildschirm steht, liegt hier als
+  slot_1_replaced_1.sav (das nächste mit 2 und so weiter). Zum Zurückholen:
+  Spiel beenden und die Datei so nennen wie einen leeren Platz, zum
+  Beispiel slot_2.sav.
+  Wer einen Platz leeren will, löscht alle Dateien, die mit slot_1 anfangen,
+  auch die mit "replaced" (für Platz 2 und 3 genauso). Danach sind sie weg.
 - Nach einem großen Update kann ein alter Spielstand unbrauchbar werden.
   Dann steht am Platz "nicht ladbar" und warum; es stürzt nichts ab.
+  Steht dort "Stammt aus einer neueren Spielversion", hast du eine ältere
+  Fassung des Spiels gestartet. In der neueren lädt der Stand wieder.
 - Die Landschaft ist in jedem neuen Spiel dieselbe.
 
 AUS ETAPPE 9: OPTIK
