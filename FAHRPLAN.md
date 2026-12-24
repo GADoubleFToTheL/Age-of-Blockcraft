@@ -286,8 +286,9 @@ Zum Schluss alles einmal mit der Verkaufsfassung bedienen (`tools/bauen.sh verka
   Fertig, wenn: Jeder sichtbare Text hat einen englischen Eintrag mit denselben Platzhaltern (Test). Bilder aller Fenster auf Englisch: kein deutsches Wort, nichts abgeschnitten. Vorgabe ist die Sprache von Windows. Ein Mensch mit gutem Englisch liest gegen.
   Hinweis: Verkaufen darf man auch ein rein deutsches Spiel, dann fehlen aber die meisten Käufer. Muss vor Verkaufsseite und Probefassung fertig sein.
   Hinweis: Gemessen: Godots eingebaute Probe-Übersetzung zerstört unsere Platzhalter wie `{places}`, also eine eigene kleine, die `{…}` überspringt. Ganze Sätze als ein Eintrag, zuerst eine Fachwort-Liste.
-- [ ] **8.2 Nachweise vollständig** (klein)
-  Fertig, wenn: Die Lizenzdatei nennt auch LZ4 und FastNoise2 (Test). `CREDITS.md` sagt bei jedem Bild, Ton und Text, ob KI beteiligt war. Daraus gibt es einen kurzen, ehrlichen Satz für die Verkaufsseite.
+- [x] **8.2 Nachweise vollständig** (klein) – fertig am 24.12.2026, Dauer rund 15 Min.
+  Ergebnis: Die Lizenzdatei nennt jetzt auch, was im Voxel-Baustein steckt (LZ4, FastNoise2, FastNoise Lite, meshoptimizer, SQLite), mit einem Test. In `CREDITS.md` steht für Programm, Texte, Bilder, Töne und Musik, ob KI beteiligt war, dazu ein kurzer ehrlicher Satz für die Verkaufsseite auf Deutsch und Englisch. Neue Bilder und Töne werden dort laufend nachgetragen.
+  Zum Ausprobieren: `CREDITS.md` öffnen, Abschnitt „Wo KI beteiligt war“.
 - [ ] **8.3 Der neue Name überall** (mittel, **wartet auf dich**: Aufgabe A)
   Fertig, wenn: Der alte Name kommt in Spiel, Programm und Beipackdateien nicht mehr vor. Der Speicherordner bekommt einen festen Namen, der nie mehr geändert wird, Stände und Einstellungen aus dem alten werden übernommen (Test).
 - [ ] **8.4 Eigenes Programm-Symbol und Startbild** (klein, nach 8.3)
