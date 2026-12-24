@@ -288,7 +288,10 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - Der eigene Schuss, „Gebäude fertig“, „Einheit fertig“ und die Alarmglocke vor einem Angriff haben keinen Ort: man hört sie
   immer, auch in der Karte.
 - Schritte hört man nur von der eigenen Figur.
-- Musik: drei ruhige Stücke in zufälliger Reihenfolge, dazwischen Pausen. Bei Sieg und Niederlage erklingt eine eigene Melodie.
+- Musik: elf ruhige Stücke (gut 27 Minuten) in zufälliger Reihenfolge, dazwischen Pausen. Nie läuft dasselbe zweimal hintereinander.
+- Kampfmusik: drei Stücke. Sie beginnt, wenn in der Nähe die Figur, eigene Leute oder eigene Gebäude getroffen werden oder die Figur einen Gegner
+  trifft. 30 Sekunden nach dem letzten Treffer wird es wieder ruhig. Kämpfe weit weg hört man nicht. In der Karte zählt, was man gerade ansieht.
+- Bei Sieg und Niederlage erklingt eine eigene Melodie, solange schweigt alle andere Musik.
 - Drei Regler in den Einstellungen (siehe 6f): Gesamt, Geräusche, Musik.
 
 ## 6e. Klassen der Figur

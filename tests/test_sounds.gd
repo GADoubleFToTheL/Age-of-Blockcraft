@@ -7,6 +7,7 @@ const WORLD: PackedScene = preload("res://scenes/world.tscn")
 var _data: Dictionary
 var _real_options: String
 var _node: Sounds
+var _begun: Array = []  ## Namen aller Töne in der Reihenfolge, in der sie begannen (_heard)
 
 
 func before_test() -> void:
@@ -15,12 +16,12 @@ func before_test() -> void:
 	Options.path = TEST_OPTIONS
 	_node = Sounds._get_node()
 	await get_tree().process_frame  # er hängt erst nach diesem Bild im Baum
-	for child: Node in _players():
-		child.free()
-	_node._last.clear()
+	_node.child_entered_tree.connect(_note)
+	_heard()
 
 
 func after_test() -> void:
+	_node.child_entered_tree.disconnect(_note)
 	Options._unsaved.clear()
 	DirAccess.remove_absolute(TEST_OPTIONS)
 	Options.path = _real_options
@@ -31,9 +32,14 @@ func _players() -> Array:
 	return _node.get_children().filter(func(n: Node) -> bool: return n != _node._music and n != _node._pause)
 
 
-## Was seit dem letzten Aufruf erklungen ist (Namen aus sounds.json). Danach darf alles sofort wieder klingen.
+func _note(player: Node) -> void:
+	_begun.append(str(_node._streams.find_key(player.get("stream"))))
+
+
+## Was seit dem letzten Aufruf erklungen ist (Namen aus sounds.json), auch wenn es schon verklungen ist. Danach darf alles sofort wieder klingen.
 func _heard() -> Array:
-	var names: Array = _players().map(func(player: Node) -> String: return str(_node._streams.find_key(player.get("stream"))))
+	var names: Array = _begun.duplicate()
+	_begun.clear()
 	for child: Node in _players():
 		child.free()
 	_node._last.clear()
@@ -402,13 +408,30 @@ func test_master_volume_silences_everything() -> void:
 		assert_bool(String(AudioServer.get_bus_send(bus)) in ["", "Master"]).is_true()  # leer = Hauptkanal
 
 
+## Mindestens 27 Minuten ruhige Musik, und jedes Stück lässt sich laden.
+func test_calm_music_lasts() -> void:
+	var seconds: float = 0.0
+	for track: String in _node._tracks[_node._music]:
+		seconds += (load(Sounds.MUSIC_DIR + track + ".ogg") as AudioStream).get_length()
+	assert_float(seconds).is_greater_equal(27.0 * 60.0)
+
+
 func test_every_track_comes_before_one_repeats() -> void:
-	_node._tracks = []
-	var heard: Dictionary = {}
-	for i: int in _node._all_tracks.size():
-		_node._next_track()
-		heard[_node._music.stream] = true
-	assert_int(heard.size()).is_equal(_node._all_tracks.size())
+	for player: AudioStreamPlayer in [_node._battle, _node._music]:
+		var count: int = _node._tracks[player].size()
+		assert_int(count).is_greater(2)
+		_node._waiting.clear()
+		var last: String = player.get_meta("track", "")
+		for bag: int in 40:
+			var heard: Dictionary = {}
+			for i: int in count:
+				_node._next_track(player)
+				var track: String = player.get_meta("track")
+				assert_str(track).override_failure_message("%s lief zweimal hintereinander" % track).is_not_equal(last)
+				heard[track] = true
+				last = track
+			assert_int(heard.size()).is_equal(count)
+	_node._battle.stop()
 	Sounds.ui("won")
 	assert_bool(_node._music.playing).is_false()  # Siegesmelodie: die Musik schweigt
 	assert_bool(_node._pause.is_stopped()).is_false()
@@ -431,6 +454,89 @@ func test_music_goes_on_after_the_pause() -> void:
 	_node._music.finished.emit()
 	assert_bool(_node._pause.is_stopped()).is_false()
 	_node._pause.stop()
+
+
+## Kampfmusik: ein naher Treffer beginnt sie, auch etwas weiter weg hält er sie am Laufen, 30 Sekunden nach dem letzten ist es wieder ruhig.
+## Beim Überblenden (2 Sekunden) bleibt beides zusammen gleich laut.
+func test_battle_music_after_a_hit() -> void:
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.make_current()
+	_node.set_process(false)  # die Zeit läuft hier von Hand
+	_node._music.stop()
+	Sounds.start_music()
+	await get_tree().process_frame
+	_node._process(2.0)
+	Sounds.battle(Vector3(50, 0, 0))  # ein Scharmützel weit weg
+	_node._process(1.0)
+	assert_bool(_node._battle.playing).is_false()
+	Sounds.battle(Vector3(10, 0, 0))
+	for i: int in 19:
+		_node._process(0.1)
+		var together: float = 0.0
+		for player: AudioStreamPlayer in [_node._music, _node._battle]:
+			assert_bool(player.playing).is_true()
+			together += (player.volume_linear / db_to_linear(player.get_meta("volume"))) ** 2.0
+		assert_float(together).is_equal_approx(1.0, 0.01)
+	_node._process(0.2)
+	assert_bool(_node._music.playing).is_false()
+	assert_float(_node._battle.volume_db).is_equal_approx(_node._battle.get_meta("volume"), 0.01)
+	_node._process(20.0)
+	Sounds.battle(Vector3(50, 0, 0))
+	_node._process(29.0)
+	assert_bool(_node._battle.playing).is_true()
+	get_tree().paused = true
+	_node._process(60.0)  # im Esc-Menü steht der Kampf still
+	get_tree().paused = false
+	assert_bool(_node._battle.playing).is_true()
+	assert_bool(_node._music.playing).is_false()
+	_node._process(1.1)
+	assert_bool(_node._music.playing).is_true()
+	_node._process(1.5)
+	assert_bool(_node._battle.playing).is_false()
+	Sounds.battle(Vector3(50, 0, 0))
+	_node._process(0.1)
+	assert_bool(_node._battle.playing).is_false()  # jetzt gilt wieder die engere Schwelle
+	Sounds.battle(Vector3(10, 0, 0))
+	_node._process(0.1)
+	Sounds.ui("won")
+	Sounds.battle(Vector3(10, 0, 0))  # der Kampf geht weiter, die Siegesmelodie hat Vorrang
+	_node._process(0.1)
+	assert_bool(_node._battle.playing or _node._music.playing).is_false()
+	_node._pause.stop()
+	_node.set_process(true)
+
+
+## Es zählt, wer getroffen wird: die Figur, eigene Leute und Gebäude, oder ein Gegner durch die Figur. Kämpfen nur die eigenen Leute, noch nicht.
+func test_which_hits_start_the_battle_music() -> void:
+	var player: Player = auto_free(load("res://scenes/player.tscn").instantiate())
+	add_child(player)
+	player.set_physics_process(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	player.inventory = Inventory.new({}, 3, 3)
+	player.village = Village.new(5)
+	player.health = 100.0
+	var foes := Village.new(5)
+	foes.is_foe = true
+	var unit := func(village: Village) -> Villager:
+		var one: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+		add_child(one)
+		one.setup({"health": 100.0, "jobs": {}}, "", null, village)
+		return one
+	var own: Villager = unit.call(player.village)
+	var foe: Villager = unit.call(foes)
+	var house := func(village: Village) -> Building:
+		var one: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+		add_child(one)
+		one.setup("hut", GameData.load_json(GameData.BUILDINGS_PATH)["hut"], Vector3i.ZERO, false, village)
+		return one
+	for case: Array in [[player, foe, true], [own, foe, true], [house.call(player.village), foe, true], [foe, player, true],
+			[house.call(foes), player, true], [foe, own, false], [house.call(foes), own, false]]:
+		_node._battle_left = 0.0
+		case[0].take_damage(1.0, case[1])
+		assert_bool(_node._battle_left > 0.0).override_failure_message("%s getroffen von %s" % [case[0], case[1]]).is_equal(case[2])
+	Sounds.start_music()  # zurück zum Startbildschirm: Der Kampf ist vorbei
+	assert_float(_node._battle_left).is_equal(0.0)
 
 
 func test_settings_sliders_change_the_volume() -> void:

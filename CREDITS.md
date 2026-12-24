@@ -92,10 +92,27 @@ Welche Datei aus welcher Aufnahme entstand, steht einzeln in `assets/sounds/quel
   „Interface Sounds“ (https://opengameart.org/content/interface-sounds)
 - Schritte auf Erde und Stein: Fantozzi, aufbereitet von qubodup
   (https://opengameart.org/content/fantozzis-footsteps-grasssand-stone)
-- Musik in `assets/music/`: RandomMind – „Medieval: Exploration“, „Medieval: Harvest Season“, „Medieval: The Old Tower Inn“;
-  Sieg und Niederlage aus „Medieval: Rejoicing“ und „Medieval: Defeat Theme“
-  (https://opengameart.org/content/medieval-exploration, …/medieval-harvest-season, …/medieval-the-old-tower-inn,
-  …/medieval-rejoicing, …/medieval-defeat-theme)
+
+Musik in `assets/music/`, alles CC0, nur im Ganzen leiser oder lauter gestellt (`data/settings.json`):
+
+| Stück | Urheber | Seite: opengameart.org/content/… |
+|---|---|---|
+| Medieval: Exploration (`exploration`) | RandomMind | medieval-exploration |
+| Medieval: Harvest Season (`harvest_season`) | RandomMind | medieval-harvest-season |
+| Medieval: The Old Tower Inn (`old_tower_inn`) | RandomMind | medieval-the-old-tower-inn |
+| Medieval: King's Feast (`kings_feast`) | RandomMind | medieval-kings-feast |
+| Medieval: Market Day (`market_day`) | RandomMind | medieval-market-day |
+| Medieval: Minstrel Dance (`minstrel_dance`) | RandomMind | medieval-minstrel-dance |
+| Medieval: The Bard's Tale (`bards_tale`) | RandomMind | medieval-the-bards-tale |
+| Fantasy: Lament for a Warrior's Soul (`lament`) | RandomMind | fantasy-lament-for-a-warriors-soul |
+| GrassLands Theme (`grasslands`) | DST | grasslands-theme |
+| Town Theme RPG (`town_theme`) | cynicmusic | town-theme-rpg |
+| The Field Of Dreams (`field_of_dreams`) | pauliuw | the-field-of-dreams |
+| Kampf: Medieval: Battle (`battle`) | RandomMind | medieval-battle |
+| Kampf: Battle Theme A (`battle_theme`) | cynicmusic | battle-theme-a |
+| Kampf: The Final Battle (`final_battle`, ab 0:48) | skrjablin | the-final-battle |
+| Sieg: aus Medieval: Rejoicing (`won`) | RandomMind | medieval-rejoicing |
+| Niederlage: aus Medieval: Defeat Theme (`lost`) | RandomMind | medieval-defeat-theme |
 
 ## gdUnit4 (Test-Werkzeug)
 

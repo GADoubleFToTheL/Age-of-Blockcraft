@@ -9,8 +9,13 @@ E  50 RPG sound effects, Kenney          https://opengameart.org/content/50-rpg-
 F  Interface Sounds, Kenney              https://opengameart.org/content/interface-sounds
 G  Footsteps, Fantozzi / qubodup         https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
 H  The Free Firearm Sound Library        https://opengameart.org/content/the-free-firearm-sound-library
-I  Medieval-Reihe, RandomMind            https://opengameart.org/content/ (medieval-exploration, medieval-harvest-season, medieval-the-old-tower-inn, medieval-rejoicing, medieval-defeat-theme)
+I  Medieval-Reihe, RandomMind            https://opengameart.org/content/ (medieval-exploration, medieval-harvest-season, medieval-the-old-tower-inn, medieval-rejoicing, medieval-defeat-theme,
+                                         medieval-kings-feast, medieval-market-day, medieval-minstrel-dance, medieval-the-bards-tale, fantasy-lament-for-a-warriors-soul, medieval-battle)
 J  Male Grunts and Yells, HaelDB         https://opengameart.org/content/male-gruntyelling-sounds (wahlweise OGA-BY 3.0 oder CC0, hier unter CC0)
+K  GrassLands Theme, DST                 https://opengameart.org/content/grasslands-theme
+L  Town Theme RPG und Battle Theme A, cynicmusic  https://opengameart.org/content/town-theme-rpg, https://opengameart.org/content/battle-theme-a
+M  The Field Of Dreams, pauliuw          https://opengameart.org/content/the-field-of-dreams
+N  The Final Battle, skrjablin           https://opengameart.org/content/the-final-battle
 
 sounds/
 armor_1             E clothBelt2.ogg + E metalLatch.ogg
@@ -193,7 +198,18 @@ won                 I Loop_Rejoicing.wav (Medieval: Rejoicing)
 work_call           eigene Arbeit (berechnet)
 work_horn           eigene Arbeit (berechnet)
 
-music/
+music/ (ab bards_tale aus tools/vorrat/musik/)
 exploration         I Exploration.wav (Medieval: Exploration)
 harvest_season      I harvestseason.wav (Medieval: Harvest Season)
 old_tower_inn       I The_Old_Tower_Inn.mp3 (Medieval: The Old Tower Inn)
+bards_tale          I ruhig_bards_tale.ogg (Medieval: The Bard's Tale)
+battle              I kampf_medieval_battle.ogg (Medieval: Battle), Stille am Ende weggeschnitten
+battle_theme        L kampf_battle_theme_a.ogg (Battle Theme A)
+field_of_dreams     M ruhig_field_of_dreams.ogg (The Field Of Dreams)
+final_battle        N kampf_final_battle.ogg (The Final Battle), ab 0:48, ohne die leise Einleitung
+grasslands          K ruhig_grasslands.ogg (GrassLands Theme)
+kings_feast         I ruhig_kings_feast.ogg (Medieval: King's Feast)
+lament              I ruhig_lament.ogg (Fantasy: Lament for a Warrior's Soul)
+market_day          I ruhig_market_day.ogg (Medieval: Market Day)
+minstrel_dance      I ruhig_minstrel_dance.ogg (Medieval: Minstrel Dance)
+town_theme          L ruhig_town_theme.ogg (Town Theme RPG)

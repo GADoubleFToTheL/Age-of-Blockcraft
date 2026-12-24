@@ -185,6 +185,7 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 		return
 	health -= Combat.damage_after_armor(amount, stat("armor", 0.0), strength)
 	_since_hit = 0.0
+	Sounds.battle(global_position)
 	Sounds.ui("player_died" if health <= 0.0 else "player_hurt")
 	if health <= 0.0:
 		_die(attacker)

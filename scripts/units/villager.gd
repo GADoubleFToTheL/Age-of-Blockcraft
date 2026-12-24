@@ -203,9 +203,10 @@ func get_jobs() -> Dictionary:
 
 
 ## Treffer: Rüstung aus units.json zieht ab. Bei 0 Leben verschwindet die Einheit (Getragenes geht verloren).
-func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0) -> void:
+func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) -> void:
 	if health <= 0.0:
 		return  # schon besiegt, wird in diesem Bild entfernt
+	Combat.sound_battle(self, village, attacker)
 	health -= Combat.damage_after_armor(amount, _stat("armor", float(_data.get("armor", 0.0))), strength)
 	Combat.show_health(_health_bar, health / max_health, village)
 	Sounds.at("unit_died" if health <= 0.0 else "hurt", global_position)
