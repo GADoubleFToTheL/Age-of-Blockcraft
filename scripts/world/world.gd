@@ -23,6 +23,7 @@ var _reported: String = ""
 var _buildings_data: Dictionary
 var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände (für den Spielstand)
 var _forest: Forest
+var _game: int = randi()  ## Kennung dieses Spiels: daran merkt SaveGame, dass auf dem Platz vorher ein anderes lag
 var _play_time: float = 0.0  ## Sekunden, die in dieser Welt schon gespielt wurden
 var _autosave_seconds: float = 0.0  ## Abstand des automatischen Speicherns (0 = aus)
 var _autosave_left: float = 0.0
@@ -44,6 +45,7 @@ func _ready() -> void:
 	var header: Dictionary = {} if saved.is_empty() else SaveGame.read_header(GameSession.slot)
 	if not saved.is_empty():  # vor dem Einlesen der Daten: davon hängt ab, wie stark der Gegner ist
 		GameSession.difficulty_id = String(header.get("difficulty", GameSession.DEFAULT_DIFFICULTY))
+		_game = int(header.get("game", 0))
 	var blocks: Dictionary = GameData.load_game(GameData.BLOCKS_PATH)
 	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
 	var mesher := VoxelMesherBlocky.new()
@@ -398,15 +400,17 @@ func save_game(cause: String = "") -> bool:
 
 
 func _write_save(cause: String) -> bool:
-	var terrain: Dictionary = await _world_access.save_terrain()
 	var now: Dictionary = Time.get_datetime_dict_from_system()
 	var header: Dictionary = {"mode": GameSession.mode_id, "difficulty": GameSession.difficulty_id, "class": _player.hero.class_id, "level": _player.hero.age,
-		"play_time": _play_time, "block_names": _block_names, "game_version": Program.version(),
+		"game": _game, "play_time": _play_time, "block_names": _block_names, "game_version": Program.version(),
 		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
-	var state: Dictionary = {"terrain": terrain, "play_time": _play_time, "player": _player.save_state(),
+	var state: Dictionary = {"play_time": _play_time, "player": _player.save_state(),
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(),
 		"ai": {} if _ai == null else _ai.save_state(),
 		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported}}
+	# Zuletzt das Gelände: Es gibt seinen Stand von genau jetzt heraus, manchmal erst nach Sekunden. Käme das andere danach, fehlte ein
+	# inzwischen gesetzter Block im Rucksack und im Gelände.
+	state["terrain"] = await _world_access.save_terrain()
 	var content: PackedByteArray = SaveGame.pack(header, state)
 	await get_tree().process_frame  # Einsammeln und Schreiben auf zwei Bilder verteilt: Bei großen Ständen ruckelt es sonst
 	return await _may_overwrite(header, cause) and SaveGame.store(GameSession.slot, content)

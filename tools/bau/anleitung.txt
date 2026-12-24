@@ -688,10 +688,11 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
 -----------------------------------------
 - STARTBILDSCHIRM: Das Spiel beginnt mit drei Speicherplätzen. Auf jedem
   kannst du "Neues Spiel" beginnen oder einen vorhandenen Stand
-  "Weiterspielen". Ein neues Spiel auf einem belegten Platz überschreibt
-  den alten Stand (das Spiel warnt vorher). War das ein Versehen, geh gleich
-  wieder zum Startbildschirm: Dort steht unter dem neuen Spiel noch der
-  vorige Stand. Mit "Vorigen Stand laden" hast du ihn zurück.
+  "Weiterspielen". Beginnst du auf einem belegten Platz ein neues Spiel,
+  bleibt das alte daneben liegen: Auf dem Startbildschirm steht es darunter
+  als "voriges Spiel", mit dem Knopf "Voriges Spiel laden". So kannst du
+  zwischen den beiden wechseln, so oft du willst. Erst ein drittes Spiel auf
+  demselben Platz ersetzt das vorige. Davor steht rot da, welches das ist.
 - SPIELMODI (wählst du bei "Neues Spiel", danach kommen Schwierigkeitsgrad
   und Klasse; die Zeiten hier gelten für "Mittel"):
   * Schnell: Bauen, Ausbilden, Schmelzen und Forschen gehen doppelt so
@@ -713,8 +714,7 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
   "Speichern fehlgeschlagen!", der alte Stand bleibt erhalten und das
   Spiel bleibt offen. Wählst du noch einmal "Beenden", schließt es ohne
   Speichern. Solange nicht gespeichert wird, steht das oben links im Bild.
-- NICHTS GEHT VERLOREN: Zu jedem Platz hebt das Spiel auch den vorigen Stand
-  auf. Geht der Strom aus, während gespeichert wird, kann der letzte Stand
+- NICHTS GEHT VERLOREN: Zu jedem Spiel hebt es auch den vorigen Stand auf. Geht der Strom aus, während gespeichert wird, kann der letzte Stand
   kaputt sein. Das Spiel merkt das: Am Platz steht dann "Der letzte
   Spielstand ist beschädigt oder fehlt" und darunter, was der vorige Stand
   enthält. Mit "Vorigen Stand laden" spielst du dort weiter.

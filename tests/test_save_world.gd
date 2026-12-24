@@ -566,7 +566,8 @@ func _other_window_saves(world: Node, minutes: int) -> void:
 ## Wartet auf die Rückfrage und drückt diesen Knopf ("" = Esc). minutes: so viel Spielzeit muss beim fremden Stand stehen;
 ## meanwhile läuft, während die Frage offen ist.
 func _answer_question(world: Node, answer: String, minutes: int = 42, meanwhile: Callable = Callable()) -> void:
-	for frame: int in 600:
+	var from: int = Time.get_ticks_msec()
+	while Time.get_ticks_msec() - from < 180000:  # vor der Frage gibt das Gelände seinen Stand heraus, auf einem belegten Rechner nach einer Minute
 		await get_tree().process_frame
 		var windows: Array = world.find_children("*", "OverwriteWindow", true, false).filter(
 			func(window: OverwriteWindow) -> bool: return not window.is_queued_for_deletion() and not window._buttons[0].disabled)
@@ -624,7 +625,7 @@ func test_asks_before_replacing_another_save() -> void:
 	_answer_question(world, "Überschreiben")
 	assert_bool(await world.save_game()).is_true()
 	assert_bool(SaveGame.read_header(1)["mode"] == "normal").is_true()
-	assert_bool(SaveGame.read_header(1, true)["mode"] == "fast").is_true()  # der überschriebene ist noch der vorige
+	assert_bool(SaveGame.read_header(1, SaveGame.OTHER_GAME)["mode"] == "fast").is_true()  # der überschriebene bleibt als voriges Spiel
 	assert_bool(unsaved.visible).is_false()
 	assert_bool(await world.save_game("auto")).is_true()  # ab jetzt wieder ohne Frage
 	world.free()
@@ -732,6 +733,52 @@ func test_a_half_loaded_world_never_overwrites_the_save() -> void:
 	assert_bool(FileAccess.get_file_as_bytes(SaveGame.path(1)) == content).is_true()
 	world.free()
 	GameSession.slot = 1
+
+
+## Das Gelände gibt seinen Stand manchmal erst nach Sekunden heraus. Was inzwischen geschieht, fehlt dann im ganzen Stand, nicht nur
+## im Gelände: sonst wäre ein gesetzter Block im Rucksack weg und in der Welt nicht da.
+func test_a_slow_save_keeps_the_moment_it_began() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	var access: WorldAccess = world._world_access
+	var at := Vector3i(world._player.global_position)
+	for i: int in 600:  # das Gelände lädt im Hintergrund
+		await get_tree().process_frame
+		if access.is_loaded(at):
+			break
+	world._player.inventory.add("stone", 5)
+	access.set_block(at + Vector3i.UP * 5, "dirt")
+	world._terrain.stream.artificial_save_latency_usec = 300000
+	var finished: Array[bool] = []
+	var save := func() -> void: finished.append(await world.save_game())
+	save.call()
+	await get_tree().process_frame
+	assert_array(finished).is_empty()  # es wartet noch
+	world._player.inventory.remove_item("stone", 5)
+	while finished.is_empty():
+		await get_tree().process_frame
+	assert_array(finished).is_equal([true])
+	world._player.inventory.load_state(SaveGame.read(1)["player"]["inventory"])
+	assert_int(world._player.inventory.count("stone")).is_equal(5)
+	world.free()
+
+
+## Jedes Spiel hat eine Kennung, die beim Laden bleibt: Ein neues auf demselben Platz verdrängt das alte deshalb nie ganz.
+func test_a_new_game_leaves_the_old_one_on_the_slot() -> void:
+	var games: Array[int] = []
+	for load_save: bool in [false, true, false]:
+		GameSession.load_save = load_save
+		SaveGame.remember(1)
+		var world: Node = WORLD.instantiate()
+		add_child(world)
+		games.append(world._game)
+		assert_bool(await world.save_game()).is_true()
+		assert_int(SaveGame.read_header(1)["game"]).is_equal(world._game)
+		world.free()
+	assert_int(games[1]).is_equal(games[0])
+	assert_int(games[2]).is_not_equal(games[0])
+	assert_int(SaveGame.read_header(1, SaveGame.OTHER_GAME)["game"]).is_equal(games[0])
 
 
 ## Scheitert das Speichern an einem Fehler im Skript, bleibt das Spiel bedienbar: Das nächste Speichern wartet nicht ewig.
