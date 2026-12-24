@@ -706,6 +706,49 @@ func _click(at: Vector2) -> void:
 	await get_tree().process_frame
 
 
+class HalfLoadedWorld extends "res://scripts/world/world.gd":
+	func _restore(saved: Dictionary) -> void:
+		super(saved)
+		Program.script_errors += 1  # als wäre mittendrin ein Skriptfehler aufgetreten
+
+
+## Fehlt nach dem Laden womöglich ein Teil, wird nie gespeichert: Beim zweiten Mal wäre auch der vorige Stand verloren.
+func test_a_half_loaded_world_never_overwrites_the_save() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	assert_bool(await world.save_game()).is_true()
+	world.free()
+	var content: PackedByteArray = FileAccess.get_file_as_bytes(SaveGame.path(1))
+	GameSession.load_save = true
+	world = WORLD.instantiate()
+	world.set_script(HalfLoadedWorld)
+	add_child(world)
+	assert_str(world._player._hud._hint.text).starts_with("Beim Laden ging etwas schief.")
+	world._player._hud.pause_menu.visible = true
+	assert_str(world._player._hud.pause_menu._quit.text).is_equal("Beenden")  # nicht „Speichern und beenden“
+	world._player._hud.pause_menu.visible = false
+	assert_bool(await world.save_game()).is_false()
+	assert_bool(FileAccess.get_file_as_bytes(SaveGame.path(1)) == content).is_true()
+	world.free()
+	GameSession.slot = 1
+
+
+## Scheitert das Speichern an einem Fehler im Skript, bleibt das Spiel bedienbar: Das nächste Speichern wartet nicht ewig.
+func test_an_error_while_saving_does_not_lock_the_game() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	var hero: Hero = world._player.hero
+	world._player.hero = null
+	await assert_error(func() -> void: await world.save_game()).is_runtime_error("Invalid access to property or key 'class_id' on a base object of type 'Nil'.")
+	world._player.hero = hero
+	assert_bool(world._saving).is_false()
+	assert_bool(world._player._hud.get_node("Unsaved").visible).is_true()
+	assert_bool(await world.save_game()).is_true()
+	world.free()
+
+
 func test_failed_save_does_not_leave_the_game() -> void:
 	GameSession.load_save = false
 	var world: Node = WORLD.instantiate()

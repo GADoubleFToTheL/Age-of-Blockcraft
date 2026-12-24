@@ -79,21 +79,28 @@ func test_messages_reach_the_report_once() -> void:
 	assert_str(recorder.lines[0]).starts_with("[20")  # Datum und Uhrzeit
 
 
-## Ein Fehler in jedem Bild darf die Platte nicht füllen. Notizen kommen weiter an, sonst fehlte auch FINISHED.
-func test_after_a_thousand_errors_the_report_only_takes_notes() -> void:
+## Ein Fehler in jedem Bild darf die Platte nicht füllen. Notizen kommen weiter an, sonst fehlte auch FINISHED. Nach einer Minute
+## stehen wieder Fehler darin: Sonst hinterließe ein späterer Absturz keine Spur.
+func test_too_many_errors_a_minute_leave_only_notes_in_the_report() -> void:
 	var recorder := Recorder.new()
 	OS.add_logger(recorder)
 	var brake := Program.Brake.new()
-	var quiet_after: int = 0
-	for i: int in range(1, 1011):
-		brake._log_error("", "", 0, "", "", false, Logger.ERROR_TYPE_SCRIPT, [])
-		if quiet_after == 0 and not Engine.print_error_messages:
-			quiet_after = i
-	Program.note("Gespeichert")
-	Engine.print_error_messages = true
+	var before: int = Program.script_errors
+	var quiet_after: Array[int] = []
+	for minute: int in 2:
+		for i: int in range(1, 311):
+			var open: bool = Engine.print_error_messages
+			brake._log_error("", "", 0, "", "", false, Logger.ERROR_TYPE_SCRIPT if i <= 10 else Logger.ERROR_TYPE_WARNING, [])
+			if open and not Engine.print_error_messages:
+				quiet_after.append(i)
+		Program.note("Gespeichert")
+		brake.reopen()
+		assert_bool(Engine.print_error_messages).is_true()
 	OS.remove_logger(recorder)
-	assert_int(quiet_after).is_equal(1000)
-	assert_array(recorder.texts()).is_equal(["Schon 1000 Fehlermeldungen: Weitere stehen nicht mehr in diesem Bericht.", "Gespeichert"])
+	assert_array(quiet_after).is_equal([300, 300])
+	assert_array(recorder.texts().slice(0, 2)).is_equal(["300 Fehlermeldungen: Weitere aus dieser Minute stehen nicht im Bericht.", "Gespeichert"])
+	assert_int(Program.script_errors - before).is_equal(20)  # Warnungen sind keine Fehler im Skript
+	Program.script_errors = before
 
 
 func _has_text(parent: Node, type: String, text: String) -> bool:

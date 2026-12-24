@@ -132,8 +132,12 @@ func _ready() -> void:
 		_ai.leader_due.connect(_on_leader_due)
 		_add_anchor(_ai.center)
 	_village.research.milestone.connect(func(_title: String, points: int) -> void: _player.hero.gain("milestone", points))
+	var errors: int = Program.script_errors
 	if not saved.is_empty():
 		_restore(saved)  # vor den Verbindungen unten: das Wiederaufbauen soll kein Spielende melden
+	var incomplete: bool = Program.script_errors > errors
+	if incomplete:
+		GameSession.slot = 0  # es fehlt womöglich ein Teil: nie speichern, das verdrängte den guten Stand
 	var note: String = String(_mode.get("goal_text", ""))
 	if saved.is_empty() or String(header.get("class", "")) != _player.hero.class_id:  # neu, oder nachgewählt
 		var start_items: Dictionary = _player.hero.info("start_items", {})
@@ -152,8 +156,11 @@ func _ready() -> void:
 	Program.note("Welt bereit: Platz %d, %s, Modus %s, Gegner %s, Klasse %s" % [GameSession.slot, "neues Spiel" if saved.is_empty() \
 		else "gespeichert nach %s mit Version %s" % [SaveGame.play_time_text(_play_time), header.get("game_version", "unbekannt")],
 		GameSession.mode_id, GameSession.difficulty_id, GameSession.class_id])
-	_player.show_message("Der Spielstand war nicht lesbar. Dieses neue Spiel wird nicht gespeichert: Esc führt zum Startbildschirm."
-		if GameSession.load_save and saved.is_empty() else note, 8.0)
+	if GameSession.load_save and saved.is_empty():
+		note = "Der Spielstand war nicht lesbar. Dieses neue Spiel wird nicht gespeichert: Esc führt zum Startbildschirm."
+	elif incomplete:
+		note = "Beim Laden ging etwas schief. Damit dein Spielstand heil bleibt, wird diese Partie nicht gespeichert: Esc führt zum Startbildschirm."
+	_player.show_message(note, 8.0 if GameSession.slot > 0 else 20.0)
 
 
 func _exit_tree() -> void:
@@ -376,6 +383,21 @@ func save_game(cause: String = "") -> bool:
 			await get_tree().process_frame
 		return _last_save_ok
 	_saving = true
+	if cause != "auto" and not _player.is_building():
+		_player.show_message("Wird gespeichert …", 60.0)  # kurz nach dem Start oder der Karte wartet es auf das Gelände
+	var ok: bool = await _write_save(cause) == true  # nach einem Skriptfehler darin kommt null: Das Spiel bleibt trotzdem bedienbar
+	_saving = false
+	_last_save_ok = ok
+	_player.get_node("HUD/Unsaved").visible = not ok
+	if ok:
+		_leave_unsaved = false  # der nächste Fehlschlag beim Verlassen warnt wieder
+	if not ok or not _player.is_building():  # im Bau-Modus steht dort der Bau-Hinweis: den lässt das automatische Speichern stehen
+		_player.show_message("Gespeichert" if ok else "Speichern fehlgeschlagen!" if _answer == "overwrite"
+			else "Nicht gespeichert: Auf deinem Platz liegt ein anderer Spielstand", 3.0 if ok else 6.0)
+	return ok
+
+
+func _write_save(cause: String) -> bool:
 	var terrain: Dictionary = await _world_access.save_terrain()
 	var now: Dictionary = Time.get_datetime_dict_from_system()
 	var header: Dictionary = {"mode": GameSession.mode_id, "difficulty": GameSession.difficulty_id, "class": _player.hero.class_id, "level": _player.hero.age,
@@ -387,16 +409,7 @@ func save_game(cause: String = "") -> bool:
 		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported}}
 	var content: PackedByteArray = SaveGame.pack(header, state)
 	await get_tree().process_frame  # Einsammeln und Schreiben auf zwei Bilder verteilt: Bei großen Ständen ruckelt es sonst
-	var ok: bool = await _may_overwrite(header, cause) and SaveGame.store(GameSession.slot, content)
-	_saving = false
-	_last_save_ok = ok
-	_player.get_node("HUD/Unsaved").visible = not ok
-	if ok:
-		_leave_unsaved = false  # der nächste Fehlschlag beim Verlassen warnt wieder
-	if not ok or not _player.is_building():  # im Bau-Modus steht dort der Bau-Hinweis: den lässt das automatische Speichern stehen
-		_player.show_message("Gespeichert" if ok else "Speichern fehlgeschlagen!" if _answer == "overwrite"
-			else "Nicht gespeichert: Auf deinem Platz liegt ein anderer Spielstand", 3.0 if ok else 6.0)
-	return ok
+	return await _may_overwrite(header, cause) and SaveGame.store(GameSession.slot, content)
 
 
 ## Liegt auf dem Platz ein Stand, den dieses Spiel nicht kennt, entscheidet der Spieler. Das automatische Speichern fragt wegen

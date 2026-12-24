@@ -282,6 +282,7 @@ Bauauftrag für 2.7 und 2.8: `tools/bau/entwurf_2_erklaeren.md`. Nach 2.6, erst 
   Fertig, wenn: Es ist so gefüllt wie die anderen (7.7), alte Spielstände laden, die Angriffe sind neu gemessen.
 
 ## Etappe 8 – Verkaufsfertig
+Zum Schluss alles einmal mit der Verkaufsfassung bedienen (`tools/bauen.sh verkauf`): Bei Fehlern verhält sie sich anders als die Testfassung.
 
 - [ ] **8.1 Englisch** (mittel)
   Fertig, wenn: Jeder sichtbare Text hat einen englischen Eintrag mit denselben Platzhaltern (Test). Bilder aller Fenster auf Englisch: kein deutsches Wort, nichts abgeschnitten. Vorgabe ist die Sprache von Windows. Ein Mensch mit gutem Englisch liest gegen.

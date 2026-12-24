@@ -84,4 +84,4 @@ class Driver extends "res://_schau/helfer.gd":
 			if get_tree().paused: await _act("release_mouse"); if get_tree().paused: await _act("release_mouse")
 			if bilder % 1500 == 0: print("* %d s: Leute %d und %d, gespeichert %d" % [(Time.get_ticks_msec() - start) / 1000, own.units.size(), en.units.size(), gespeichert])
 		print("= FERTIG nach %d Runden, verwaiste Knoten %d" % [bilder, Performance.get_monitor(Performance.OBJECT_ORPHAN_NODE_COUNT)])
-		get_tree().quit(0)
+		Program.quit(get_tree())

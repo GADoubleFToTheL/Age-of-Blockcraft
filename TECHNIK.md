@@ -76,7 +76,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   läuft weiter, der Bericht nennt Datei, Zeile und Aufrufkette. Die **Verkaufsfassung** (`tools/bauen.sh verkauf`) ist kleiner und prüft nichts: Ein
   Fehler wird stumm übergangen oder beendet das Spiel, die Skriptzeile steht nirgends. Vor dem Verkauf muss deshalb mit ihr noch einmal alles bedient werden.
   `tools/bau/anleitung.txt` spricht bis dahin von der Testfassung.
-- Nach 1000 Fehlermeldungen nimmt der Bericht nur noch Notizen auf (`Program.Brake`), sonst schriebe ein Fehler in jedem Bild etliche GB in der Stunde.
+- Mehr als 300 Fehlermeldungen je Minute nimmt der Bericht nicht auf, nur noch Notizen (`Program.Brake`), sonst schriebe ein Fehler in jedem Bild etliche
+  GB in der Stunde.
+- Tritt beim Laden ein Skriptfehler auf (`Program.script_errors`), wird die Partie nie gespeichert: Es fehlt womöglich ein Teil, und das zweite Speichern
+  verdrängte auch den vorigen Stand. In der Verkaufsfassung greift das nicht, sie meldet keine Skriptfehler.
 - Beenden nur mit `Program.quit`, nie mit `get_tree().quit()`: Die Voxel-Engine arbeitet offene Aufgaben (`VoxelEngine.get_stats()["tasks"]`) sonst
   erst ab, wenn der Zeichner schon weg ist, und stürzt ab (mit 5064 offenen `main_thread`-Aufgaben nachgestellt).
 
@@ -85,6 +88,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 
 **Neue Dateien**
 - Nach einem neuen Bild, Ton, Modell oder Skript einmal einlesen (`tools/pruefen.sh` macht es). Die entstandenen `.import`- und `.uid`-Dateien gehören in den Commit.
+- Ein gemerkter Knoten kann inzwischen gelöscht sein: vor jedem Aufruf `is_instance_valid`. Eine Methode aus unseren Skripten an einem gelöschten Objekt (auch in
+  einer Variablen mit Typ) oder seine Übergabe an die Engine beendet sogar die Testfassung (Rückgabe 134). Datei und Zeile stehen dann im Bericht.
 - Jede Skript-Fehlermeldung zählt als Absturz: Im Editor, in den Tests und in der Testfassung läuft das Spiel danach weiter. In der Verkaufsfassung beendet
   eine Engine-Funktion auf `null` das Spiel sofort (Rückgabe 139), eine Funktion aus unseren Skripten übergeht sie ohne Meldung (beides nachgestellt).
 - JSON nur als Text ändern, damit Einrückung und Reihenfolge bleiben. Zahlen aus JSON sind in Godot immer Kommazahlen: `int(...)` nicht vergessen.

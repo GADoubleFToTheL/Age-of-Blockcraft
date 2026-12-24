@@ -8,6 +8,7 @@ extends Node
 
 const FINISHED: String = "=== Normal beendet ==="
 
+static var script_errors: int = 0  ## Fehler in unseren Skripten seit dem Start (zählt Brake)
 static var crash_report: String = ""  ## Bericht des letzten Laufs, wenn der nicht normal endete; "" sonst und sobald eine Partie beginnt
 static var _node: Program
 
@@ -18,7 +19,14 @@ static func start(tree: SceneTree) -> void:
 		return
 	_node = Program.new()
 	tree.root.add_child.call_deferred(_node)
-	OS.add_logger(Brake.new())
+	var brake := Brake.new()
+	OS.add_logger(brake)
+	var minute := Timer.new()
+	minute.wait_time = 60.0
+	minute.autostart = true
+	minute.timeout.connect(brake.reopen)
+	_node.process_mode = Node.PROCESS_MODE_ALWAYS  # auch im Esc-Menü
+	_node.add_child(minute)
 	note("Age of Blockcraft, Version %s" % version())
 	note("%s %s, Grafikkarte: %s (%s)" % [OS.get_name(), OS.get_version_alias(), RenderingServer.get_video_adapter_name(),
 		RenderingServer.get_video_adapter_api_version()])
@@ -78,13 +86,21 @@ static func quit(tree: SceneTree) -> void:
 	tree.quit()
 
 
-## Fehlerbremse für den Bericht: Ein Fehler in jedem Bild schriebe sonst etliche GB in der Stunde. Program.note kommt weiter an.
+## Fehlerbremse für den Bericht: Ein Fehler in jedem Bild schriebe sonst etliche GB in der Stunde. Jede Minute geht sie wieder auf,
+## damit auch ein späterer, anderer Fehler seine Spur hinterlässt. Program.note kommt immer an.
 class Brake extends Logger:
-	var _left: int = 1000
+	const PER_MINUTE: int = 300
+	var _left: int = PER_MINUTE
 
-	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String, _editor_notify: bool, _error_type: int,
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String, _editor_notify: bool, error_type: int,
 			_script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_SCRIPT:
+			Program.script_errors += 1
 		_left -= 1
 		if _left <= 0 and Engine.print_error_messages:
 			Engine.print_error_messages = false
-			Program.note("Schon 1000 Fehlermeldungen: Weitere stehen nicht mehr in diesem Bericht.")
+			Program.note("%d Fehlermeldungen: Weitere aus dieser Minute stehen nicht im Bericht." % PER_MINUTE)
+
+	func reopen() -> void:
+		_left = PER_MINUTE
+		Engine.print_error_messages = true
