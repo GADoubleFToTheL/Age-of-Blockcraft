@@ -12,6 +12,8 @@ const SHOULDER_DISTANCE: float = 0.6  ## Kamera seitlich über der rechten Schul
 const BODY_RADIUS: float = 0.35
 const BODY_HEIGHT: float = 1.8
 const STEP_LENGTH: float = 2.2  ## Blöcke je Schritt (für den Ton)
+const LANDING: float = 4.6  ## so schnell (Blöcke je Sekunde) hört man den Aufprall: nach jedem Sprung, noch nicht nach einer Stufe hinunter
+const HARD_LANDING: float = 9.0  ## … und so schnell ist es ein schwerer: ab etwa vier Blöcken Tiefe
 const HELD_POSITION := Vector3(0.32, -0.28, -0.55)  ## Gegenstand in der Hand, unten rechts vor der Kamera …
 const HELD_FOV: float = 80.0  ## … bei diesem Blickfeld (Grad), siehe _apply_options
 const TOOL_OFFSET := Vector3(0.07, -0.19, -0.12)  ## Werkzeug und Schwert, dazu verschoben …
@@ -183,9 +185,12 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 		return
 	health -= Combat.damage_after_armor(amount, stat("armor", 0.0), strength)
 	_since_hit = 0.0
-	Sounds.ui("unit_died" if health <= 0.0 else "player_hurt")
+	Sounds.battle(global_position)
+	Sounds.ui("player_died" if health <= 0.0 else "player_hurt")
 	if health <= 0.0:
 		_die(attacker)
+	else:
+		Sounds.ui("player_pain")
 	_hud.set_health(health, max_health)
 
 
@@ -280,15 +285,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	if inventory != null and _window != null:
 		# Ein Fenster ist offen: Esc oder seine eigene Taste schließt es, alles andere (Tab, I, R, Bauen …) ist gesperrt.
 		if event.is_action_pressed("release_mouse") or event.is_action_pressed(_window_action):
+			Sounds.ui("bag_close" if _window == _hud.inventory_window else "book_close")
 			_set_window(null)
 			get_viewport().set_input_as_handled()
 		return
 	if inventory != null and event.is_action_pressed("map_view"):
 		_set_map_view(not _map_view.active)
+		Sounds.ui("map_open" if _map_view.active else "map_close")
 		get_viewport().set_input_as_handled()
 		return
 	if _build_mode.active and event.is_action_pressed("release_mouse"):
 		_build_mode.set_active(false)  # Esc bricht das Bauen ab, in beiden Ansichten
+		Sounds.ui("book_close")
 		get_viewport().set_input_as_handled()
 		return
 	if inventory != null and event.is_action_pressed("release_mouse"):
@@ -312,21 +320,30 @@ func _unhandled_input(event: InputEvent) -> void:
 	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and captured:
 		_look(event as InputEventMouseMotion)
-	elif captured and inventory != null and (_handle_hotbar_input(event) or _handle_ability_input(event)):
+	elif captured and inventory != null and _handle_hotbar_input(event):
+		Sounds.ui("hotbar")
+		get_viewport().set_input_as_handled()
+	elif captured and inventory != null and _handle_ability_input(event):
 		get_viewport().set_input_as_handled()
 	elif inventory != null and event.is_action_pressed("inventory"):
 		_set_window(_hud.inventory_window, "inventory")
 		get_viewport().set_input_as_handled()
-	elif captured and inventory != null and event.is_action_pressed("interact") and _interaction.usable_building != null:
-		_use_building(_interaction.usable_building)
+	elif captured and inventory != null and event.is_action_pressed("interact"):
+		if _interaction.usable_building == null:
+			Sounds.ui("denied")
+		else:
+			_use_building(_interaction.usable_building)
 		get_viewport().set_input_as_handled()
 	elif captured and inventory != null and event.is_action_pressed("build"):
 		_build_mode.set_active(not _build_mode.active)
+		Sounds.ui("book_open" if _build_mode.active else "book_close")
 		get_viewport().set_input_as_handled()
 	elif captured and event.is_action_pressed("follow"):
 		_hud.show_hint(_map_view.toggle_follow(self))
 	elif captured and event.is_action_pressed("attack_target"):
 		var foe: Node3D = _interaction.pointed_foe(_order_reach)
+		if foe == null:
+			Sounds.ui("denied")
 		_hud.show_hint("Kein Gegner im Fadenkreuz" if foe == null else _map_view.order_attack(foe))
 	elif captured and event.is_action_pressed("release_units"):
 		_hud.show_hint(_map_view.release())
@@ -387,6 +404,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= _gravity * delta
 	elif Input.is_action_pressed("jump") and not _map_view.active:
 		velocity.y = stat("jump", jump_velocity)
+		Sounds.ui("jump")
 
 	var direction: Vector3 = _walk_direction()
 	var move_speed: float = stat("move_speed", speed)
@@ -400,12 +418,15 @@ func _physics_process(delta: float) -> void:
 		var busy: bool = Input.is_action_pressed("mine") and not _map_view.active and _window == null
 		_figure.play(Figure.animation_for(direction != Vector3.ZERO, busy, busy and _figure.is_armed(), _figure.is_armed()))
 	var before: Vector3 = global_position
+	var fall: float = 0.0 if is_on_floor() else -velocity.y
 	move_and_slide()
 	_place_head(global_position)  # gleich danach messen die Federarme der Außensicht, wie weit die Kamera zurück darf
 	_walked += Vector2(global_position.x - before.x, global_position.z - before.z).length()
-	if _walked >= STEP_LENGTH and is_on_floor():
+	if is_on_floor() and (_walked >= STEP_LENGTH or fall > LANDING):
 		_walked = 0.0
 		_step_sound()
+		if fall > LANDING:
+			Sounds.ui("land_hard" if fall > HARD_LANDING else "land")
 
 
 ## Wohin die Tasten W A S D die Figur gerade schicken; ZERO = sie steht.
@@ -456,6 +477,7 @@ func _handle_ability_input(event: InputEvent) -> bool:
 		if event.is_action_pressed("ability_%d" % (i + 1)):
 			var problem: String = abilities.use(i + 1) if _ground_loaded and not is_building() else ""
 			if not problem.is_empty():
+				Sounds.ui("denied")
 				_hud.show_hint(problem)
 			return true
 	return false
@@ -483,6 +505,8 @@ func _set_window(window: Control, close_action: String = "") -> void:
 	if window != null:
 		Program.note("Fenster: %s (%s)" % [window.get_script().get_global_name(), close_action])
 		_build_mode.set_active(false)
+		if not _away and window != _hud.end_window:  # „Gewonnen!“ hat seine Melodie, und hinter einem anderen Programm bleibt es still
+			Sounds.ui("bag_open" if window == _hud.inventory_window else "book_open")
 		window.call("open")
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif not _map_view.active:

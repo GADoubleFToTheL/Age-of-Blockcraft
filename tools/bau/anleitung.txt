@@ -489,7 +489,11 @@ TÖNE UND MUSIK
   leiser. Am besten hört man das mit Kopfhörern.
 - Jedes Material klingt anders: Stein, Erde, Holz und Laub.
   Einen Block setzen klingt dumpfer als ihn abbauen.
-- Musik: drei ruhige Stücke in zufälliger Reihenfolge, dazwischen kurze Pausen.
+- Alles, was du tust, klingt: springen, aufkommen, Fenster öffnen, Sachen
+  nehmen und ablegen, herstellen. Klopft es dumpf, geht etwas gerade nicht.
+- Musik: elf ruhige Stücke in zufälliger Reihenfolge, dazwischen kurze Pausen.
+  Wird in deiner Nähe gekämpft, wechselt sie zu Kampfmusik. Eine halbe Minute
+  nach dem letzten Treffer wird es wieder ruhig.
   Bei Sieg und Niederlage erklingt eine eigene Melodie.
 
 STEUERUNG

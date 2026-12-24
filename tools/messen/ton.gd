@@ -1,7 +1,7 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Lautheit im Spiel: nimmt den fertigen Mischton auf (Hauptkanal, hinter dem Begrenzer, Regler auf Vorgabe) und misst ihn mit ffmpeg (ebur128).
 	## „laut“ = die lautesten 0,4 Sekunden in LUFS, „im Mittel“ = die ganze Aufnahme, Spitze in dB (true peak). Jede Aufnahme liegt danach als WAV neben lauf.log.
-	## Umgebung: TEIL (was gemessen wird, siehe run, Vorgabe alles), TOENE (Namen aus data/sounds.json mit Leerzeichen, Vorgabe alle), ABSTAND (Blöcke vor der Figur,
+	## Umgebung: TEIL (was gemessen wird, siehe run, Vorgabe alles außer „musik“), TOENE (Namen aus data/sounds.json mit Leerzeichen, Vorgabe alle), ABSTAND (Blöcke vor der Figur,
 	## Vorgabe 3), SICHT=aussen (Taste V), KARTE (Zoom: Dorf und Gedränge aus der Kartenansicht hören statt aus der Figur). Läuft in Echtzeit, alles zusammen fünf Minuten:
 	## EXTRA="--headless --max-fps 60" tools/schauen.sh ton tools/messen/ton.gd 600
 	var _band := AudioEffectRecord.new()
@@ -70,6 +70,16 @@ class Driver extends "res://_schau/helfer.gd":
 			await _sec(2.0)
 		print("* ", (await _aufnehmen("Dorf, 12 Leute arbeiten, aus der " + ("Figur" if zoom == "" else "Karte, Zoom " + zoom), 25.0))[1])
 
+	## Jedes Musikstück zwölf Sekunden ab seiner Mitte, dann ein Treffer im ruhigen Stück: fünf Sekunden ruhig, Kampf, nach 30 Sekunden wieder ruhig.
+	func _musik(n: Sounds) -> void:
+		for spieler: AudioStreamPlayer in [n._music, n._battle]:
+			for stueck: String in n._tracks[spieler]:
+				n._waiting[spieler] = [stueck]; n._battle_left = 20.0 if spieler == n._battle else 0.0; n._next_track(spieler)
+				spieler.seek(spieler.stream.get_length() * 0.5); await _sec(2.5)
+				print("* ", (await _aufnehmen("Musik " + stueck, 12.0))[1])
+		n._battle_left = 0.0; await _sec(2.5); n._next_track(n._music); n._music.seek(40.0); await _sec(1.0)
+		print("* ", (await _aufnehmen("Treffer, Kampf, wieder ruhig", 42.0, func() -> void: await _sec(5.0); Sounds.battle(_kopf.global_position)))[1])
+
 	func _karte(w: Node, zoom: String) -> void:
 		if not w._player._map_view.active: w._player._set_map_view(true)
 		w._player._map_view._distance = float(zoom); w._player._map_view._place_camera()
@@ -81,6 +91,7 @@ class Driver extends "res://_schau/helfer.gd":
 		var n: Sounds = Sounds._get_node()
 		AudioServer.add_bus_effect(0, _band)  # hinten angehängt, also hinter dem Begrenzer
 		if "ruhe" in teile: await _sec(3.0); print("* ", (await _aufnehmen("Stehen, mit Musik", 15.0))[1])
+		if "musik" in teile: await _musik(n)
 		n._music.stop(); n._pause.stop(); await _sec(0.5)
 		if "ruhe" in teile: print("* ", (await _aufnehmen("Stehen, Musikpause", 5.0))[1])
 		if "einzeln" in teile: await _einzeln()

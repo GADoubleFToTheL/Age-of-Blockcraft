@@ -272,18 +272,27 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 
 ## 6d. Töne und Musik
 - Alle Töne stehen in `data/sounds.json` (Dateien, Lautstärke, Hörweite). Blöcke nennen ihr Material (`"sound": "stone"`),
-  Schusswaffen und Gebäude mit Rezept ihren Ton. Ein neuer Block oder eine neue Waffe braucht dafür keinen Code.
+  Schusswaffen und Gebäude mit Rezept ihren Ton. Geschosse nennen, wie sie stecken bleiben (`"lands"`), der Bogen das Spannen (`"draw"`),
+  Einheiten ihren Schlag (`"strike"`). Ein neuer Block oder eine neue Waffe braucht dafür keinen Code.
 - Jedes Material hat vier Töne: schlagen (`hit_…`), abbauen (`break_…`), setzen (`place_…`, kurz und dumpf) und betreten (`step_…`).
 - Wichtiges ist lauter: Warnung und eigener Schaden, dann die eigene Handlung, Kampf in der Nähe, Dorf, Musik.
 - In der Welt kommen Töne aus ihrer Richtung und werden mit der Entfernung leiser; außer Hörweite wird nichts abgespielt.
   Gehört wird am Kopf der Figur, auch in der Außensicht.
 - In der Karte hört man, was in der Bildmitte geschieht: Jeder Ton reicht dort weiter (`"map_range"` in `data/settings.json`), dafür sind
   höchstens vier Arbeitsschläge zugleich zu hören (`"map_voices"`). Herausgezoomt wird es leiser.
-- Auswählen, ein Befehl und ein Angriffsbefehl haben je einen eigenen kurzen Ton. Geht ein Befehl nicht, bleibt er aus.
+- Jede Handlung klingt: springen und aufkommen, schlagen und danebenschlagen, Bogen spannen und lösen, Block aufheben, Fenster und Karte auf und zu,
+  Gegenstand nehmen und ablegen, Rüstung anlegen, herstellen, umwandeln, zaubern. Stumm sind nur Ansicht wechseln, Zoom und Speichern.
+- Geht etwas nicht, klopft es dumpf und leise (`denied`), bei gehaltener Maustaste nur einmal. Eine Fähigkeit, die noch wartet, klopft anders (`not_ready`).
+- Wer getroffen wird, ist zu hören: Aufprall und Stimme. Die eigene Figur hat eigene Stimmen, alle sind echte Aufnahmen.
+- Was oft kommt, ist leise, kurz und klingt nicht zweimal gleich: mehrere Fassungen, dazu leicht wechselnde Tonhöhe.
+- Auswählen, ein Befehl und ein Angriffsbefehl haben je einen eigenen kurzen Ton.
 - Der eigene Schuss, „Gebäude fertig“, „Einheit fertig“ und die Alarmglocke vor einem Angriff haben keinen Ort: man hört sie
   immer, auch in der Karte.
 - Schritte hört man nur von der eigenen Figur.
-- Musik: drei ruhige Stücke in zufälliger Reihenfolge, dazwischen Pausen. Bei Sieg und Niederlage erklingt eine eigene Melodie.
+- Musik: elf ruhige Stücke (gut 27 Minuten) in zufälliger Reihenfolge, dazwischen Pausen. Nie läuft dasselbe zweimal hintereinander.
+- Kampfmusik: drei Stücke. Sie beginnt, wenn in der Nähe die Figur, eigene Leute oder eigene Gebäude getroffen werden oder die Figur einen Gegner
+  trifft. 30 Sekunden nach dem letzten Treffer wird es wieder ruhig. Kämpfe weit weg hört man nicht. In der Karte zählt, was man gerade ansieht.
+- Bei Sieg und Niederlage erklingt eine eigene Melodie, solange schweigt alle andere Musik.
 - Drei Regler in den Einstellungen (siehe 6f): Gesamt, Geräusche, Musik.
 
 ## 6e. Klassen der Figur

@@ -1,11 +1,13 @@
 extends GdUnitTestSuite
-## Töne: Dateien und Namen passen zusammen, Hörweite, Mindestabstand, Lautstärke-Regler, Klick der Knöpfe.
+## Töne: Dateien und Namen passen zusammen, Hörweite, Mindestabstand, Lautstärke-Regler, und jede Handlung klingt.
 
 const TEST_OPTIONS: String = "user://test_options.cfg"
+const WORLD: PackedScene = preload("res://scenes/world.tscn")
 
 var _data: Dictionary
 var _real_options: String
 var _node: Sounds
+var _begun: Array = []  ## Namen aller Töne in der Reihenfolge, in der sie begannen (_heard)
 
 
 func before_test() -> void:
@@ -14,12 +16,12 @@ func before_test() -> void:
 	Options.path = TEST_OPTIONS
 	_node = Sounds._get_node()
 	await get_tree().process_frame  # er hängt erst nach diesem Bild im Baum
-	for child: Node in _players():
-		child.free()
-	_node._last.clear()
+	_node.child_entered_tree.connect(_note)
+	_heard()
 
 
 func after_test() -> void:
+	_node.child_entered_tree.disconnect(_note)
 	Options._unsaved.clear()
 	DirAccess.remove_absolute(TEST_OPTIONS)
 	Options.path = _real_options
@@ -28,6 +30,29 @@ func after_test() -> void:
 
 func _players() -> Array:
 	return _node.get_children().filter(func(n: Node) -> bool: return n != _node._music and n != _node._pause)
+
+
+func _note(player: Node) -> void:
+	_begun.append(str(_node._streams.find_key(player.get("stream"))))
+
+
+## Was seit dem letzten Aufruf erklungen ist (Namen aus sounds.json), auch wenn es schon verklungen ist. Danach darf alles sofort wieder klingen.
+func _heard() -> Array:
+	var names: Array = _begun.duplicate()
+	_begun.clear()
+	for child: Node in _players():
+		child.free()
+	_node._last.clear()
+	return names
+
+
+func _press(action: String) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		await get_tree().process_frame
 
 
 func test_every_file_exists() -> void:
@@ -75,6 +100,10 @@ func test_every_named_sound_exists() -> void:
 	for unit: Dictionary in GameData.load_json(GameData.UNITS_PATH).values():
 		if unit.has("ranged"):
 			names.append(String(unit["ranged"].get("sound", "fehlt")))
+	var named := RegEx.create_from_string("\"(?:sound|lands|draw|strike)\": \"([a-z_]+)\"")
+	for path: String in [GameData.ITEMS_PATH, GameData.UNITS_PATH, GameData.CLASSES_PATH]:
+		for found: RegExMatch in named.search_all(FileAccess.get_file_as_string(path)):
+			names.append(found.get_string(1))
 	for id: String in names:
 		assert_bool(_data.has(id)).override_failure_message("Ton '%s' fehlt in sounds.json" % id).is_true()
 
@@ -83,6 +112,142 @@ func test_block_names_its_material() -> void:
 	assert_str(Sounds.of_block("hit", {"sound": "wood"})).is_equal("hit_wood")
 	assert_str(Sounds.of_block("step", {"hardness": 1.0})).is_equal("step_stone")  # ohne Angabe wie Stein
 	assert_str(Sounds.of_block("step", {})).is_empty()  # Luft
+
+
+## Was oft kommt oder zählt, klingt nicht jedes Mal gleich, und die eigene Figur hat eine eigene Stimme.
+func test_often_heard_sounds_vary() -> void:
+	var least: Dictionary = {"bow": 3, "furnace": 3, "mill": 3, "craft": 3, "break_leaves": 3, "rocket": 3, "strike": 4,
+		"pain": 4, "unit_died": 4, "player_pain": 4, "player_died": 4}
+	for id: String in least:
+		assert_int((_data[id]["files"] as Array).size()).override_failure_message("%s: zu wenig Fassungen" % id).is_greater_equal(least[id])
+	for own: String in ["player_pain", "player_died"]:
+		for other: String in ["pain", "unit_died"]:
+			assert_array(_data[own]["files"]).not_contains(_data[other]["files"])
+
+
+## Fenster, Esc-Menü und Karte gehen hörbar auf und zu, der Bogen spannt sich nach dem Schuss von selbst.
+func test_windows_map_and_bow_answer() -> void:
+	GameSession.load_save = false
+	var world: Node = auto_free(WORLD.instantiate())
+	add_child(world)
+	world._terrain.set_process(false)  # hier braucht niemand Boden
+	await get_tree().process_frame
+	for step: Array in [["inventory", "bag_open"], ["inventory", "bag_close"], ["research", "book_open"], ["release_mouse", "book_close"],
+			["release_mouse", "book_open"], ["release_mouse", "book_close"], ["map_view", "map_open"], ["map_view", "map_close"]]:
+		_heard()
+		await _press(step[0])
+		assert_array(_heard()).override_failure_message("%s: nicht %s" % step).contains([step[1]])
+	var player: Player = world._player
+	player.inventory.add("bow", 1)
+	player.inventory.select(range(9).filter(func(i: int) -> bool: return player.inventory.get_slot(i).get("item") == "bow")[0])
+	_heard()
+	player._interaction._charge = 0.0
+	player._interaction._process(0.3)
+	assert_array(_heard()).not_contains(["bow_draw"])
+	player._interaction._process(0.1)
+	assert_array(_heard()).contains(["bow_draw"])
+
+
+## Springen und Aufkommen; ein tiefer Fall klingt schwerer, eine Stufe hinunter nur wie ein Schritt.
+func test_jumping_and_landing_answer() -> void:
+	var player: Player = auto_free(load("res://scenes/player.tscn").instantiate())
+	add_child(player)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # die Figur fängt die Maus ein; andere Tests brauchen sie frei
+	player.village = Village.new(5)
+	player.hero = Hero.new(GameData.load_json(GameData.CLASSES_PATH), "", {})
+	player.abilities.setup(player)
+	player._ground_loaded = true
+	var floor_body: StaticBody3D = auto_free(StaticBody3D.new())
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(20, 1, 20)
+	floor_body.add_child(shape)
+	floor_body.position.y = -0.5
+	add_child(floor_body)
+	for i: int in 5:
+		await get_tree().physics_frame
+	_heard()
+	Input.action_press("jump")
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	Input.action_release("jump")
+	assert_array(_heard()).is_equal(["jump"])
+	for case: Array in [[INF, ["step_wood", "land"]], [6.0, ["step_wood", "land_hard"]], [0.9, []]]:
+		if case[0] != INF:
+			player.global_position.y = case[0]
+		var heard: Array = []
+		for i: int in 100:
+			await get_tree().physics_frame
+			heard += _heard()  # gleich mitschreiben: Ein Schritt ist schon verklungen, bevor die 100 Bilder um sind
+		assert_array(heard).is_equal(case[1])
+
+
+func test_inventory_answers() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var inventory := Inventory.new(items, 2, 2)
+	inventory.add("log", 1)
+	inventory.add("iron_armor", 1)
+	var window: InventoryWindow = auto_free(InventoryWindow.new())
+	window.setup(inventory, items)
+	window.setup_crafting({"planks": {"pattern": ["L"], "key": {"L": "log"}, "result": {"item": "planks", "count": 4}}}, {}, null)
+	window.open()
+	_heard()
+	for step: Array in [[3, []], [0, ["item_take"]], [Inventory.ARMOR, ["denied"]], [Inventory.GRID, ["item_put"]], [InventoryWindow.RESULT, ["craft"]],
+			[InventoryWindow.RESULT, ["denied"]], [3, ["item_put"]], [1, ["item_take"]], [Inventory.ARMOR, ["armor"]]]:
+		window.click_slot(step[0])
+		assert_array(_heard()).override_failure_message("Feld %d: nicht %s" % step).is_equal(step[1])
+
+
+## Ein Treffer klingt nach Aufprall und Stimme, ein Tod nur nach Tod; der Pfeil im Boden steckt hörbar. „Geht nicht“ kommt beim Halten nur einmal.
+func test_fighting_answers() -> void:
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.make_current()
+	var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	add_child(unit)
+	unit.setup({"health": 10.0, "jobs": {}}, "", null, Village.new(5))
+	unit.take_damage(1.0)
+	assert_array(_heard()).is_equal(["hurt", "pain"])
+	unit.take_damage(100.0)
+	assert_array(_heard()).is_equal(["unit_died"])
+	Arrow.create(self, Vector3.ZERO, Vector3.FORWARD, 1.0, {"lands": "arrow_hit"}, null, null)._land(null)
+	assert_array(_heard()).is_equal(["arrow_hit"])
+	var player: Player = auto_free(load("res://scenes/player.tscn").instantiate())
+	add_child(player)
+	player.set_physics_process(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	player.village = Village.new(5)
+	player.inventory = Inventory.new({}, 3, 3)
+	player.health = 10.0
+	_heard()
+	player.take_damage(1.0)
+	assert_array(_heard()).is_equal(["player_hurt", "player_pain"])
+	player.take_damage(100.0)
+	assert_array(_heard()).is_equal(["player_died"])
+	Input.action_press("mine")
+	player._interaction._refuse("Inventar voll")
+	assert_array(_heard()).is_equal(["denied"])
+	player._interaction._refuse("Inventar voll")
+	assert_array(_heard()).is_empty()
+	Input.action_release("mine")
+
+
+## Jede Eingabe steht hier mit ihrem Ton oder als stumm. Kommt eine neue dazu, fällt dieser Test: Dann braucht auch sie eine Antwort.
+func test_every_input_has_an_answer() -> void:
+	const SILENT: Array[String] = ["toggle_view", "fullscreen", "map_zoom_in", "map_zoom_out", "map_rotate_left", "map_rotate_right"]  # alles nur Ansicht
+	var answers: Dictionary = {"jump": "jump", "mine": "swing", "place": "place_stone", "release_mouse": "book_open", "inventory": "bag_open",
+		"inventory_select": "item_take", "inventory_one": "item_take", "build": "book_open", "map_view": "map_open", "map_select": "selected",
+		"map_command": "order", "follow": "order", "research": "book_open", "interact": "book_open", "magic": "book_open", "class_tree": "book_open",
+		"attack_target": "order_attack", "release_units": "order", "hotbar_next": "hotbar", "hotbar_prev": "hotbar"}
+	for i: int in range(1, 10):
+		answers["hotbar_%d" % i] = "hotbar"
+	for side: String in ["forward", "back", "left", "right"]:
+		answers["move_" + side] = "step_earth"
+	for i: int in range(1, 4):
+		answers["ability_%d" % i] = "not_ready"  # sonst der Ton der Fähigkeit aus classes.json
+	for action: StringName in InputMap.get_actions():
+		if not action.begins_with("ui_") and not action in SILENT:
+			assert_bool(_data.has(answers.get(String(action), ""))).override_failure_message("%s bleibt stumm" % action).is_true()
 
 
 ## Setzen klingt nach Aufsetzen, nicht nach Zerbrechen: eigene Dateien, und nicht jedes Mal dieselbe.
@@ -243,13 +408,30 @@ func test_master_volume_silences_everything() -> void:
 		assert_bool(String(AudioServer.get_bus_send(bus)) in ["", "Master"]).is_true()  # leer = Hauptkanal
 
 
+## Mindestens 27 Minuten ruhige Musik, und jedes Stück lässt sich laden.
+func test_calm_music_lasts() -> void:
+	var seconds: float = 0.0
+	for track: String in _node._tracks[_node._music]:
+		seconds += (load(Sounds.MUSIC_DIR + track + ".ogg") as AudioStream).get_length()
+	assert_float(seconds).is_greater_equal(27.0 * 60.0)
+
+
 func test_every_track_comes_before_one_repeats() -> void:
-	_node._tracks = []
-	var heard: Dictionary = {}
-	for i: int in _node._all_tracks.size():
-		_node._next_track()
-		heard[_node._music.stream] = true
-	assert_int(heard.size()).is_equal(_node._all_tracks.size())
+	for player: AudioStreamPlayer in [_node._battle, _node._music]:
+		var count: int = _node._tracks[player].size()
+		assert_int(count).is_greater(2)
+		_node._waiting.clear()
+		var last: String = player.get_meta("track", "")
+		for bag: int in 40:
+			var heard: Dictionary = {}
+			for i: int in count:
+				_node._next_track(player)
+				var track: String = player.get_meta("track")
+				assert_str(track).override_failure_message("%s lief zweimal hintereinander" % track).is_not_equal(last)
+				heard[track] = true
+				last = track
+			assert_int(heard.size()).is_equal(count)
+	_node._battle.stop()
 	Sounds.ui("won")
 	assert_bool(_node._music.playing).is_false()  # Siegesmelodie: die Musik schweigt
 	assert_bool(_node._pause.is_stopped()).is_false()
@@ -272,6 +454,89 @@ func test_music_goes_on_after_the_pause() -> void:
 	_node._music.finished.emit()
 	assert_bool(_node._pause.is_stopped()).is_false()
 	_node._pause.stop()
+
+
+## Kampfmusik: ein naher Treffer beginnt sie, auch etwas weiter weg hält er sie am Laufen, 30 Sekunden nach dem letzten ist es wieder ruhig.
+## Beim Überblenden (2 Sekunden) bleibt beides zusammen gleich laut.
+func test_battle_music_after_a_hit() -> void:
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.make_current()
+	_node.set_process(false)  # die Zeit läuft hier von Hand
+	_node._music.stop()
+	Sounds.start_music()
+	await get_tree().process_frame
+	_node._process(2.0)
+	Sounds.battle(Vector3(50, 0, 0))  # ein Scharmützel weit weg
+	_node._process(1.0)
+	assert_bool(_node._battle.playing).is_false()
+	Sounds.battle(Vector3(10, 0, 0))
+	for i: int in 19:
+		_node._process(0.1)
+		var together: float = 0.0
+		for player: AudioStreamPlayer in [_node._music, _node._battle]:
+			assert_bool(player.playing).is_true()
+			together += (player.volume_linear / db_to_linear(player.get_meta("volume"))) ** 2.0
+		assert_float(together).is_equal_approx(1.0, 0.01)
+	_node._process(0.2)
+	assert_bool(_node._music.playing).is_false()
+	assert_float(_node._battle.volume_db).is_equal_approx(_node._battle.get_meta("volume"), 0.01)
+	_node._process(20.0)
+	Sounds.battle(Vector3(50, 0, 0))
+	_node._process(29.0)
+	assert_bool(_node._battle.playing).is_true()
+	get_tree().paused = true
+	_node._process(60.0)  # im Esc-Menü steht der Kampf still
+	get_tree().paused = false
+	assert_bool(_node._battle.playing).is_true()
+	assert_bool(_node._music.playing).is_false()
+	_node._process(1.1)
+	assert_bool(_node._music.playing).is_true()
+	_node._process(1.5)
+	assert_bool(_node._battle.playing).is_false()
+	Sounds.battle(Vector3(50, 0, 0))
+	_node._process(0.1)
+	assert_bool(_node._battle.playing).is_false()  # jetzt gilt wieder die engere Schwelle
+	Sounds.battle(Vector3(10, 0, 0))
+	_node._process(0.1)
+	Sounds.ui("won")
+	Sounds.battle(Vector3(10, 0, 0))  # der Kampf geht weiter, die Siegesmelodie hat Vorrang
+	_node._process(0.1)
+	assert_bool(_node._battle.playing or _node._music.playing).is_false()
+	_node._pause.stop()
+	_node.set_process(true)
+
+
+## Es zählt, wer getroffen wird: die Figur, eigene Leute und Gebäude, oder ein Gegner durch die Figur. Kämpfen nur die eigenen Leute, noch nicht.
+func test_which_hits_start_the_battle_music() -> void:
+	var player: Player = auto_free(load("res://scenes/player.tscn").instantiate())
+	add_child(player)
+	player.set_physics_process(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	player.inventory = Inventory.new({}, 3, 3)
+	player.village = Village.new(5)
+	player.health = 100.0
+	var foes := Village.new(5)
+	foes.is_foe = true
+	var unit := func(village: Village) -> Villager:
+		var one: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+		add_child(one)
+		one.setup({"health": 100.0, "jobs": {}}, "", null, village)
+		return one
+	var own: Villager = unit.call(player.village)
+	var foe: Villager = unit.call(foes)
+	var house := func(village: Village) -> Building:
+		var one: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+		add_child(one)
+		one.setup("hut", GameData.load_json(GameData.BUILDINGS_PATH)["hut"], Vector3i.ZERO, false, village)
+		return one
+	for case: Array in [[player, foe, true], [own, foe, true], [house.call(player.village), foe, true], [foe, player, true],
+			[house.call(foes), player, true], [foe, own, false], [house.call(foes), own, false]]:
+		_node._battle_left = 0.0
+		case[0].take_damage(1.0, case[1])
+		assert_bool(_node._battle_left > 0.0).override_failure_message("%s getroffen von %s" % [case[0], case[1]]).is_equal(case[2])
+	Sounds.start_music()  # zurück zum Startbildschirm: Der Kampf ist vorbei
+	assert_float(_node._battle_left).is_equal(0.0)
 
 
 func test_settings_sliders_change_the_volume() -> void:

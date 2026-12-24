@@ -118,10 +118,14 @@ func close() -> void:
 ## Klick auf ein Feld (Nummer wie in Inventory.click, dazu RESULT für das Ergebnisfeld).
 func click_slot(index: int, one: bool = false) -> void:
 	if index == RESULT:
-		if Crafting.craft(_inventory, _recipes, _station, _research, _buildings):
-			Sounds.ui("craft")
-	else:
-		_inventory.click(index, one)
+		Sounds.ui("craft" if Crafting.craft(_inventory, _recipes, _station, _research, _buildings) else "denied")
+		return
+	var before: Dictionary = _inventory.hand.duplicate()
+	_inventory.click(index, one)
+	if _inventory.hand != before:
+		Sounds.ui("item_take" if before.is_empty() else "armor" if index == ARMOR else "item_put")
+	elif not before.is_empty():
+		Sounds.ui("denied")  # passt nicht dorthin
 
 
 func _add_crafting(parent: Control) -> void:
@@ -151,7 +155,9 @@ func _add_crafting(parent: Control) -> void:
 	_recipe_list.custom_minimum_size = Vector2(230, 120)
 	_recipe_list.fixed_icon_size = Vector2i(20, 20)
 	_recipe_list.focus_mode = Control.FOCUS_NONE  # sonst schluckt die Liste die Tasten zum Schließen
-	_recipe_list.item_selected.connect(func(_index: int) -> void: _refresh())
+	_recipe_list.item_selected.connect(func(_index: int) -> void:
+		Sounds.ui("click")
+		_refresh())
 	book.add_child(_recipe_list)
 	_pattern = Label.new()
 	_pattern.custom_minimum_size.y = 162.0  # sechs Zeilen: das Fenster soll beim Anklicken nicht springen

@@ -21,6 +21,7 @@ var _world: WorldAccess
 var _building_factor: float  ## so viel vom Schaden kommt an Gebäuden an
 var _energy: float  ## so viel Energie bekommt die Figur, wenn sie damit trifft
 var _village: Village  ## Volk des Schützen: seine Gegner nehmen Schaden, er selbst und seine Leute nicht
+var _lands: String  ## Ton, wenn es in Boden, Block oder eigenem Gebäude stecken bleibt ("lands")
 var _start: Vector3
 var _free: bool = false  ## freier Schuss der Figur: _aim ist nur das Ende der Reichweite
 
@@ -61,6 +62,7 @@ static func create(root: Node, from: Vector3, aim: Vector3, damage: float, range
 	arrow._building_factor = float(ranged.get("building_factor", 1.0))
 	arrow._energy = float(ranged.get("energy_on_hit", 0.0))
 	arrow._explosion = ranged.get("explosion", {})
+	arrow._lands = String(ranged.get("lands", ""))
 	arrow._shooter = shooter
 	arrow._world = world
 	arrow.add_child(_shape(ranged))
@@ -158,4 +160,6 @@ func _land(target: Node3D) -> void:
 		Explosion.blast(get_parent(), global_position, _damage, _explosion, shooter, _world, _village)
 	elif target != null:
 		target.call("take_damage", _damage * (_building_factor if target is Building else 1.0), shooter)
+	else:
+		Sounds.at(_lands, global_position)
 	queue_free()

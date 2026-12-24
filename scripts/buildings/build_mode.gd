@@ -145,9 +145,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if _problem.is_empty() and _ghost.visible:
 			_place()
+		else:
+			Sounds.ui("denied")
 	elif _map_view.active and event.is_action_pressed("map_command"):
 		get_viewport().set_input_as_handled()
 		set_active(false)
+		Sounds.ui("book_close")
 
 
 func _find_problem(data: Dictionary, size: Vector3i) -> String:
@@ -203,6 +206,7 @@ static func place(id: String, data: Dictionary, origin: Vector3i, village: Villa
 func _place() -> void:
 	var building: Building = place(building_id, _buildings[building_id], _origin, _village, _inventory, _world, _root)
 	if building == null:
+		Sounds.ui("denied")
 		return
 	set_active(false)
 	Sounds.ui("build")

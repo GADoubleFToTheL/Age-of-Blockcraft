@@ -203,9 +203,10 @@ func get_jobs() -> Dictionary:
 
 
 ## Treffer: Rüstung aus units.json zieht ab. Bei 0 Leben verschwindet die Einheit (Getragenes geht verloren).
-func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0) -> void:
+func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) -> void:
 	if health <= 0.0:
 		return  # schon besiegt, wird in diesem Bild entfernt
+	Combat.sound_battle(self, village, attacker)
 	health -= Combat.damage_after_armor(amount, _stat("armor", float(_data.get("armor", 0.0))), strength)
 	Combat.show_health(_health_bar, health / max_health, village)
 	Sounds.at("unit_died" if health <= 0.0 else "hurt", global_position)
@@ -217,7 +218,9 @@ func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0)
 			village.changed.emit()  # ein Platz ist frei
 		died.emit()
 		queue_free()
-	elif _flees():
+		return
+	Sounds.at("pain", global_position)
+	if _flees():
 		_flee()
 
 
@@ -569,7 +572,7 @@ func _physics_process(delta: float) -> void:
 					if _attack_left <= 0.0 and absf(angle_difference(rotation.y, _heading)) < PI / 6.0:  # erst hindrehen
 						_attack_left = _stat("attack_cooldown", _attack_cooldown)
 						if _ranged.is_empty():
-							Sounds.at("strike", eye)
+							Sounds.at(String(_data.get("strike", "strike")), eye)
 							_foe.call("take_damage", _stat("damage", _damage), self)
 						else:
 							Arrow.shoot(get_parent(), eye, _foe, _stat("damage", _damage), _ranged, self, _world)

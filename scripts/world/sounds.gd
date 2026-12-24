@@ -5,8 +5,12 @@ extends Node
 ## "pitch" (zufällige Tonhöhe, 1 = immer gleich), "range" (so viele Blöcke weit zu hören), "gap" (Sekunden Mindestabstand
 ## zum selben Ton), "voices" (nur spielen, solange weniger Töne laufen – so übertönt viel Hämmern nichts Wichtiges),
 ## "stops_music" (Musik schweigt danach eine Pause lang).
+## Musik steht in data/settings.json bei "sound": ruhige Stücke ("music_tracks") und die für den Kampf ("battle"), je mit einer festen
+## Lautstärke in Dezibel. Nur sie gleicht laute und leise Stücke an, zusammengedrückt wird nichts.
 ## In der Karte schwebt man hoch über dem Dorf: Dort reicht jeder Ton weiter, dafür sind weniger Arbeitsschläge (Töne mit "voices") zugleich zu
 ## hören. Beides steht in data/settings.json bei "sound": "map_range" und "map_voices".
+## Wer einen Ton selbst bestimmt, nennt ihn in seinen Daten: "sound" (Schuss, Fähigkeit, Material, Ofen), "lands" (Geschoss bleibt stecken),
+## "draw" (Bogen spannen), "strike" (Schlag einer Einheit, sonst eine Klinge).
 ## Der Rest des Spiels nennt nur den Namen: Sounds.at(name, ort) in der Welt, Sounds.ui(name) ohne Ort.
 ## Kein Autoload: der Knoten entsteht beim ersten Aufruf und bleibt beim Wechsel zwischen Startbildschirm und Welt.
 
@@ -24,10 +28,15 @@ var _last: Dictionary = {}  ## [Name, Quelle] -> Zeitpunkt des letzten Abspielen
 var _voices: int  ## höchstens so viele Töne gleichzeitig (die Musik und ihre Pausenuhr zählen mit)
 var _map_voices: int  ## in der Karte: höchstens so viele, solange auch Arbeit dabei ist
 var _map_range: float
-var _music := AudioStreamPlayer.new()
-var _pause := Timer.new()  ## Stille zwischen zwei Musikstücken
-var _tracks: Array  ## Musikstücke, die noch kommen
-var _all_tracks: Array
+var _music := AudioStreamPlayer.new()  ## ruhige Musik
+var _battle := AudioStreamPlayer.new()  ## Kampfmusik; hängt unter _music, damit sie bei den Tönen nicht mitzählt
+var _pause := Timer.new()  ## Stille zwischen zwei ruhigen Stücken
+var _tracks: Dictionary = {}  ## je Spieler (_music, _battle) seine Stücke: Name -> Dezibel
+var _waiting: Dictionary = {}  ## je Spieler die Stücke, die noch kommen
+var _kept: Array = []  ## hält die Kampfstücke im Speicher: Beim ersten Treffer soll nichts von der Platte kommen
+var _fight: Dictionary  ## "battle" aus den Einstellungen
+var _battle_left: float = 0.0  ## Sekunden, bis die Kampfmusik endet
+var _jingle: Node  ## Sieg oder Niederlage, solange die Melodie läuft
 
 
 ## Ton an einem Ort der Welt. source: wer ihn macht – "gap" gilt dann für jeden einzeln (sonst würde ein Dorfbewohner
@@ -43,10 +52,22 @@ static func ui(id: String) -> void:
 		_get_node()._play(id, null, _get_node())  # eigene Quelle: Einheiten verdrängen den eigenen Schlag oder Schuss nicht
 
 
+## Beim Startbildschirm und beim Betreten der Welt; ein Kampf von vorhin ist damit vorbei.
 static func start_music() -> void:
 	var node: Sounds = _get_node()
+	node._battle_left = 0.0
 	if not node._music.playing and node._pause.is_stopped():
-		node._next_track.call_deferred()
+		node._next_track.call_deferred(node._music)
+
+
+## Ein Treffer, der den Spieler angeht: Kampfmusik, bis "seconds" lang keiner mehr kam. Zwei Schwellen, sonst wechselt die Musik am Rand einer
+## Schlacht hin und her: Anfangen muss es nahe am Hörer ("near"), weitergehen darf es auch weiter weg ("far").
+static func battle(position: Vector3) -> void:
+	var node: Sounds = _get_node()
+	var ears: Node3D = node._ears()
+	if ears != null and not is_instance_valid(node._jingle) \
+			and ears.global_position.distance_to(position) < float(node._fight.get("far" if node._battle_left > 0.0 else "near", 0.0)):
+		node._battle_left = float(node._fight.get("seconds", 30.0))
 
 
 ## Name des Tons für einen Block: kind = "hit", "break", "place" oder "step"; das Material nennt blocks.json als "sound".
@@ -97,14 +118,19 @@ func _setup() -> void:
 		AudioServer.add_bus_effect(0, limiter)
 	_node = self  # load_volumes braucht ihn schon
 	load_volumes(settings)
-	_all_tracks = settings.get("music_tracks", [])
+	_fight = settings.get("battle", {})
+	_tracks = {_music: settings.get("music_tracks", {}), _battle: _fight.get("tracks", {})}
+	for track: String in _tracks[_battle]:
+		_kept.append(load(MUSIC_DIR + track + ".ogg"))
 	_music.bus = BUSES["music"]
+	_battle.bus = BUSES["music"]
+	_music.add_child(_battle)
 	add_child(_music)
 	_pause.one_shot = true
 	_pause.wait_time = maxf(float(settings.get("music_pause", 30.0)), 0.1)
-	_pause.timeout.connect(_next_track)
+	_pause.timeout.connect(_next_track.bind(_music))
 	add_child(_pause)
-	_music.finished.connect(_pause.start.bind(_pause.wait_time))
+	_music.finished.connect(_pause.start)
 
 
 ## Jeder Knopf im Spiel klickt, ohne dass die Fenster etwas davon wissen müssen.
@@ -124,13 +150,53 @@ func _click() -> void:
 	_play("click", null, self)
 
 
-func _next_track() -> void:
-	if _tracks.is_empty():
-		_tracks = _all_tracks.duplicate()
-		_tracks.shuffle()
-	if not _tracks.is_empty():
-		_music.stream = load("%s%s.ogg" % [MUSIC_DIR, _tracks.pop_back()]) as AudioStream
-		_music.play()
+## Nächstes Stück: Alle kommen dran, bevor sich eins wiederholt, und nie läuft dasselbe zweimal hintereinander.
+func _next_track(player: AudioStreamPlayer) -> void:
+	_pause.stop()
+	var waiting: Array = _waiting.get_or_add(player, [])
+	if waiting.is_empty():
+		waiting.append_array(_tracks[player].keys())
+		waiting.shuffle()
+		if not waiting.is_empty() and waiting.back() == player.get_meta("track", ""):
+			waiting.reverse()
+	if waiting.is_empty():
+		return
+	var track: String = waiting.pop_back()
+	player.set_meta("track", track)
+	player.set_meta("volume", float(_tracks[player][track]))
+	player.stream = load(MUSIC_DIR + track + ".ogg") as AudioStream
+	player.play()
+	_fade(player, true, 0.0)  # gleich mit der Lautstärke dieses Stücks
+
+
+func _process(delta: float) -> void:
+	if _battle_left > 0.0:
+		if not _battle.playing:
+			_next_track(_battle)
+		if not get_tree().paused:  # im Esc-Menü steht auch der Kampf still
+			_battle_left -= delta
+			if _battle_left <= 0.0 and not _music.playing:
+				_next_track(_music)
+	var step: float = delta / float(_fight.get("fade", 2.0))
+	_fade(_music, _battle_left <= 0.0, step)
+	_fade(_battle, _battle_left > 0.0, step)
+
+
+## Blendet weich ein oder aus; ganz ausgeblendet hält der Spieler an. Sinus über dem Anteil: Kreuzen sich zwei, bleibt es in der Mitte gleich laut.
+func _fade(player: AudioStreamPlayer, on: bool, step: float) -> void:
+	var share: float = move_toward(player.get_meta("share", 0.0), float(on), step)
+	player.set_meta("share", share)
+	player.volume_linear = sin(share * PI / 2.0) * db_to_linear(player.get_meta("volume", 0.0))
+	if share == 0.0 and not on:
+		player.stop()
+
+
+## Wo man hört: Kopf der Figur oder Hörort der Karte.
+func _ears() -> Node3D:
+	if not is_inside_tree():
+		return null
+	var ears: Node3D = get_viewport().get_audio_listener_3d()
+	return get_viewport().get_camera_3d() if ears == null else ears
 
 
 ## place: Vector3 oder null (ohne Ort).
@@ -143,9 +209,7 @@ func _play(id: String, place: Variant, source: Object) -> void:
 		return  # allererstes Bild: der Knoten hängt noch nicht im Spiel
 	var reach: float = float(data.get("range", 40.0))
 	if place != null:
-		var ears: Node3D = get_viewport().get_audio_listener_3d()  # Kopf der Figur oder Hörort der Karte
-		if ears == null:
-			ears = get_viewport().get_camera_3d()
+		var ears: Node3D = _ears()
 		if ears == null:
 			return
 		var voices: int = mini(_voices, int(data.get("voices", _voices)))
@@ -172,8 +236,11 @@ func _play(id: String, place: Variant, source: Object) -> void:
 	player.connect("finished", player.queue_free)
 	player.call("play")
 	if bool(data.get("stops_music", false)):
+		_jingle = player
+		_battle_left = 0.0
+		_battle.stop()
 		_music.stop()
-		_pause.start(_pause.wait_time)
+		_pause.start()
 
 
 ## Darf dieser Ton schon wieder? Merkt sich den Zeitpunkt, wenn ja.

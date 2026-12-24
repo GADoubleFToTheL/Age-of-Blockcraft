@@ -222,6 +222,13 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 **Töne**
 - Lautstärken im Spiel messen (`tools/messen/ton.gd`), nicht an der Datei: Reichweite, Regler und Begrenzer verändern sie.
 - `AudioStreamPlayer3D` nimmt jedem Ton ab Werk die Höhen, auch ganz nah, je leiser, desto mehr. `sounds.gd` schaltet das ab.
+- `Sounds.at` und `Sounds.ui` nehmen den Namen als Text in derselben Zeile: Ein Test liest ihn dort und meldet, wenn es ihn nicht gibt. Steht der
+  Name in den Daten (`"sound"`, `"lands"`, `"draw"`, `"strike"`), erst in eine Variable holen.
+- Kurze Töne mischt `tools/klang/mischen.py` aus den Aufnahmen in `tools/vorrat/`, mit fester Lautheit je Datei. Im Spiel leiser oder lauter: `"volume"`.
+- Musik: `Sounds.battle(ort)` meldet einen Treffer (über `Combat.sound_battle`), alles Weitere macht `sounds.gd`. Was dauernd läuft, hängt unter dem
+  Musik-Spieler `_music`: Die Kinder von `Sounds` selbst sind die kurzen Töne, und die werden gezählt (`"voices"`).
+- Neues Musikstück: Datei nach `assets/music/`, in `data/settings.json` mit seiner Lautstärke in Dezibel eintragen (ruhige Stücke kommen damit auf rund
+  −19 LUFS, die für den Kampf auf −16,5), Herkunft in `quellen.txt` und `CREDITS.md`.
 - Gehört wird am Knoten `Head/Ears` der Figur, in der Karte an `MapView/Ears`, ein Viertel des Weges von der Bildmitte zur Kamera. Entfernungen
   zum Ohr also ab `get_audio_listener_3d()` messen, nicht ab der Kamera.
 
@@ -262,7 +269,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? | wie oben |
 | `chaos.gd` | Verträgt das Spiel wildes Durcheinander ohne Fehler? | `--headless --fixed-fps 60 --disable-render-loop` |
 | `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? | `--headless --max-fps 60` |
-| `ton.gd` | Wie laut kommt jeder Ton beim Spieler an, übersteuern 40 hämmernde Leute mit Rakete, was hört man im Dorf, in der Karte, in Ruhe? Braucht `ffmpeg`, läuft in Echtzeit. | wie `tempo.gd` |
+| `ton.gd` | Wie laut kommt jeder Ton beim Spieler an, übersteuern 40 hämmernde Leute mit Rakete, was hört man im Dorf, in der Karte, in Ruhe? Mit `TEIL=musik`: Wie laut ist jedes Musikstück, wie klingt der Wechsel zur Kampfmusik? Braucht `ffmpeg`, läuft in Echtzeit. | wie `tempo.gd` |
 | `heimweg.gd` | Kommen die Leute ins Lager, wenn die Figur sieben Minuten davorsteht? Vorrat nach 375 Sekunden, längster Heimweg, wie lange jemand in ihr steht. | wie `sturm.gd` |
 | `einfuehrung.gd` | Kommt ein Neuling, der nur den Kasten „Nächster Schritt“ liest, vor Minute 15 zu Lager, erster Forschung und Kaserne? Er denkt je Schritt 20 Sekunden nach, drückt die Tasten aus dem Text und klickt mit der Maus. | wie `sturm.gd` |
 | `ruckeln.gd` | Gleitet alles bei 144 Bildern je Sekunde? Schritte der Kamera beim Gehen, Blick nach der Maus, Drehung der Leute, Versetzen, Ausweichsprung. | `--rendering-method dummy --fixed-fps 144 --disable-render-loop` |

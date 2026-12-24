@@ -37,7 +37,7 @@ Auspacken in den Arbeitsordner, nicht ins Projekt: `unzip -q tools/vorrat/kenney
 | `klang/voegel_und_wind.ogg` | 84 s Vögel und Wind | Spring, Vogelstimmen von isaiah658, syncopika, pauliuw, opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth |
 | `klang/wald.ogg` | 45 s Wald, sehr leise aufgenommen | TinyWorlds, opengameart.org/content/forest-ambience |
 
-Aus diesen Aufnahmen mischt `python3 tools/klang/mischen.py <ordner> [ton …]` die Töne fürs Setzen, Steinklopfen und eine Explosion immer wieder gleich.
+Aus diesen Aufnahmen mischt `python3 tools/klang/mischen.py <ordner> [ton …]` die Töne fürs Setzen, Steinklopfen, eine Explosion und alle Handlungen der Figur immer wieder gleich.
 Einfache Klänge (Grillen, Höhle, Feuerknistern, Hörner, Glocken) lassen sich auch selbst berechnen, so entstanden schon `raid`, `heal` und `horn`.
 
 ## Musik (18 Minuten ruhig, 5 Minuten Kampf)
