@@ -335,6 +335,7 @@ TÖNE UND MUSIK
 - Töne in der Welt kommen aus ihrer Richtung und werden mit der Entfernung
   leiser. Am besten hört man das mit Kopfhörern.
 - Jedes Material klingt anders: Stein, Erde, Holz und Laub.
+  Einen Block setzen klingt dumpfer als ihn abbauen.
 - Musik: drei ruhige Stücke in zufälliger Reihenfolge, dazwischen kurze Pausen.
   Bei Sieg und Niederlage erklingt eine eigene Melodie.
 

@@ -66,6 +66,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   (`variants[64]` in `assets/blocks/blocks.gdshader`). Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
 - `PATCH=<ordner>` bei `schauen.sh` probiert andere Bilder oder Daten aus, ohne das Projekt zu ändern.
 
+**Töne**
+- Lautstärken im Spiel messen (`tools/messen/ton.gd`), nicht an der Datei: Reichweite, Regler und Begrenzer verändern sie.
+- `AudioStreamPlayer3D` nimmt jedem Ton ab Werk die Höhen, auch ganz nah, je leiser, desto mehr. `sounds.gd` schaltet das ab.
+
 **Einheiten**
 - Einheiten lesen `unit_speed`, die Figur `move_speed`. Grundwerte nie überschreiben, Wirkungen auf Zeit laufen über `buffs.gd`.
 - Bremst man Gegner auf unter ein Viertel, geben sie nach 3 Sekunden ihr Ziel auf.
@@ -90,6 +94,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? | wie oben |
 | `chaos.gd` | Verträgt das Spiel wildes Durcheinander ohne Fehler? | `--headless --fixed-fps 60 --disable-render-loop` |
 | `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? | `--headless --max-fps 60` |
+| `ton.gd` | Wie laut kommt jeder Ton beim Spieler an, übersteuern 40 hämmernde Leute mit Rakete, was hört man im Dorf, in der Karte, in Ruhe? Braucht `ffmpeg`, läuft in Echtzeit. | wie `tempo.gd` |
 
 Jeder Lauf braucht einen Kern: höchstens drei gleichzeitig, `tempo.gd` allein. Der Zufall ist jedes Mal anders, deshalb drei Läufe vergleichen statt einen.
 

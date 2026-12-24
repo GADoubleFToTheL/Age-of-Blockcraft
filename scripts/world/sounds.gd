@@ -45,7 +45,7 @@ static func start_music() -> void:
 		node._next_track.call_deferred()
 
 
-## Name des Tons für einen Block: kind = "hit", "break" oder "step"; das Material nennt blocks.json als "sound".
+## Name des Tons für einen Block: kind = "hit", "break", "place" oder "step"; das Material nennt blocks.json als "sound".
 static func of_block(kind: String, block: Dictionary) -> String:
 	return "" if block.is_empty() else "%s_%s" % [kind, String(block.get("sound", "stone"))]
 
@@ -95,7 +95,9 @@ func _setup() -> void:
 			AudioServer.add_bus()
 			AudioServer.set_bus_name(AudioServer.bus_count - 1, BUSES[kind])
 	if AudioServer.get_bus_effect_count(0) == 0:
-		AudioServer.add_bus_effect(0, AudioEffectHardLimiter.new())  # viele Töne zugleich: begrenzen statt kratzen
+		var limiter := AudioEffectHardLimiter.new()  # viele Töne zugleich: begrenzen statt kratzen
+		limiter.ceiling_db = -1.5  # zwischen zwei Messpunkten schwingt der Ton noch etwas höher, so bleibt er unter -1
+		AudioServer.add_bus_effect(0, limiter)
 	_node = self  # load_volumes braucht ihn schon
 	load_volumes(settings)
 	_all_tracks = settings.get("music_tracks", [])
@@ -157,6 +159,7 @@ func _play(id: String, place: Variant, source: Object) -> void:
 		player.set("max_distance", reach)
 		player.set("unit_size", reach * NEAR)
 		player.set("max_db", float(data.get("volume", 0.0)))  # sonst wird alles Nahe gleich laut
+		player.set("attenuation_filter_cutoff_hz", 20500.0)  # Filter aus: Godot nimmt sonst jedem Ton in der Welt die Höhen, auch ganz nah
 		player.process_mode = Node.PROCESS_MODE_PAUSABLE  # die Welt schweigt im Esc-Menü
 	add_child(player)
 	if place != null:

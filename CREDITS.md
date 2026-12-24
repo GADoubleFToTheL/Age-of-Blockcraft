@@ -64,7 +64,7 @@ Welche Datei aus welcher Aufnahme entstand, steht einzeln in `assets/sounds/quel
   daraus auch das Feuer der Fähigkeiten (`fire_1`, `fire_2`, `fire_big`, `fire_hit`)
 - Alarmglocke vor Angriffen (`raid`), Trommel des Anführers (`leader_back`), Stufenaufstieg und übrige Fähigkeiten (`level_up`, `heal`, `great_heal`, `blessing`, `frost`,
   `horn`, `work_call`, `work_horn`, `whoosh`, `whirl`): eigene Arbeit, aus Sinustönen und Rauschen berechnet, keine fremden Aufnahmen
-- Schritte auf Holz, Axt, Klinge, Knöpfe: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
+- Schritte auf Holz, Axt, Klinge, Blöcke setzen (`place_…`), Knöpfe: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
   „Interface Sounds“ (https://opengameart.org/content/interface-sounds)
 - Schritte auf Erde und Stein: Fantozzi, aufbereitet von qubodup
   (https://opengameart.org/content/fantozzis-footsteps-grasssand-stone)

@@ -106,6 +106,27 @@ func test_world_comes_back_as_it_was() -> void:
 	assert_str(loaded._reported).is_equal("won")
 
 
+## Setzen klingt nach Aufsetzen, Abbauen nach Zerbrechen.
+func test_placed_and_removed_blocks_are_heard() -> void:
+	GameSession.load_save = false
+	var world: Node = auto_free(WORLD.instantiate())
+	add_child(world)
+	var access: WorldAccess = world._world_access
+	var at := Vector3i(world._player.global_position)
+	for i: int in 600:  # das Gelände lädt im Hintergrund
+		await get_tree().process_frame
+		if access.is_loaded(at):
+			break
+	var streams: Dictionary = Sounds._get_node()._streams  # welche Töne schon einmal gespielt wurden
+	for id: String in ["place_wood", "break_wood"]:
+		streams.erase(id)
+	access.place(at, "log")
+	assert_bool(streams.has("place_wood")).is_true()
+	assert_bool(streams.has("break_wood")).is_false()
+	access.remove(at)
+	assert_bool(streams.has("break_wood")).is_true()
+
+
 ## Klasse: Leben und Aussehen gelten vom Start an, Bauen, Meilensteine und besiegte Gegner geben Erfahrung, alles steht im Spielstand.
 func test_class_earns_experience_and_comes_back() -> void:
 	GameSession.load_save = false

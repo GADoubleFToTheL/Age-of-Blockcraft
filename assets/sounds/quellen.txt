@@ -48,9 +48,9 @@ hit_earth_2         G Fantozzi-SandR1.ogg + E footstep05.ogg
 hit_earth_3         G Fantozzi-SandL2.ogg + E footstep06.ogg
 hit_leaves_1        A paper_01.ogg
 hit_leaves_2        A paper_02.ogg
-hit_stone_1         D item_stone_02.ogg
-hit_stone_2         D item_stone_04.ogg
-hit_stone_3         A hit_01.ogg
+hit_stone_1         A hit_02.ogg + D item_stone_02.ogg
+hit_stone_2         A hit_01.ogg + D item_stone_04.ogg
+hit_stone_3         A hit_01.ogg + E footstep08.ogg
 hit_wood_1          E chop.ogg
 hit_wood_2          B sfx100v2_wood_hit_03.ogg
 hit_wood_3          B sfx100v2_wood_02.ogg
@@ -70,6 +70,18 @@ new_age             A gong_01.ogg
 no_ammo             E metalClick.ogg
 pistol_1            H 1911/A_42P.wav
 pistol_2            H 1911/A_42P.wav
+place_earth_1       E footstep07.ogg + G Fantozzi-SandL3.ogg
+place_earth_2       E footstep08.ogg + G Fantozzi-SandR2.ogg
+place_earth_3       E footstep09.ogg + G Fantozzi-SandR3.ogg
+place_leaves_1      E cloth2.ogg + A paper_02.ogg
+place_leaves_2      E cloth4.ogg + A paper_01.ogg
+place_leaves_3      E cloth3.ogg + A paper_02.ogg
+place_stone_1       A hit_02.ogg + E footstep08.ogg + G Fantozzi-StoneR2.ogg
+place_stone_2       A hit_01.ogg + E footstep07.ogg + G Fantozzi-StoneL3.ogg
+place_stone_3       D item_stone_01.ogg + E footstep08.ogg + A hit_02.ogg
+place_wood_1        E bookPlace1.ogg + A wooden_01.ogg
+place_wood_2        E bookPlace2.ogg + A pot_01.ogg
+place_wood_3        E bookPlace3.ogg + B sfx100v2_wood_hit_03.ogg
 player_hurt         A slam_02.ogg
 raid                eigene Arbeit (berechnet)
 research_done       F confirmation_001.ogg

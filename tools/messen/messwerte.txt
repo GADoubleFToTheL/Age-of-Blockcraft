@@ -169,3 +169,46 @@ Schwer:	15:6 22:9 28:12 35:15 42:18 49:21 56:24
 ## Ohne die Regel 20 + 44, die zwei Soldaten kommen nie wieder; mit ihr 18 + 46. Nur gerechnet (Mittel, 90 min, ständig fallen Lager und Hütten,
 ## alle Sammler überleben): Ohne die Regel füllt er sich mit Sammlern und greift irgendwann nie wieder an, mit ihr bis Minute 84, genau wie vor 1.2.
 ## Fallen dabei auch Sammler (in vier echten Überfällen auf ein 44-Minuten-Dorf 2 bis 9), macht die Regel kaum einen Unterschied.
+
+# Lautheit der Töne (Fahrplan 1.5, Dezember 2026)
+## ton.gd: die lautesten 0,4 Sekunden in LUFS, ohne Musik. „Ohr“ = ohne Ort (Sounds.ui, eigene Handlungen und Meldungen), „Welt“ = aus 3 Blöcken (Sounds.at).
+## Zwei Zahlen: lauteste/leiseste Datei. Eine zweite Messung weicht bis zu 0,5 ab. Vorher nahm Godot jedem Ton in der Welt die Höhen.
+Ton            Ohr vorher     Ohr jetzt      Welt vorher    Welt jetzt
+explosion      -11,9/-14,1    -12,1/-13,3    -14,2/-17,3    -14,2/-15,8
+fire_hit       -10,3          -13,3          -13,8          -16,7
+new_age        -19,4          -16,4
+strike         -17,4/-20,2    -17,7/-20,5    -27,4/-29,0    -21,6/-24,4
+building_done  -17,7          -17,7          -25,4          -21,1
+player_hurt    -24,8          -18,1
+rocket         -9,4           -18,2          -12,7          -21,5
+unit_ready     -18,2          -18,2          -29,7          -21,9
+break_earth    -15,5/-15,7    -18,5/-18,7    -19,9/-20,1    -22,6/-22,7
+milestone      -23,7          -18,7
+pistol         -17,6/-18,1    -18,8/-19,3    -22,6/-23,3    -20,9/-21,5
+research_done  -25,0          -20,0
+place_wood                    -20,1                         -23,8/-23,9
+place_stone                   -20,3/-20,4                   -24,3/-24,8
+machine_gun    -20,2/-20,7    -20,4/-20,9    -28,2/-28,9    -25,2/-25,7
+throw          -17,3/-17,5    -20,6/-20,8    -22,0/-23,0    -24,3/-24,5
+hit_earth      -20,9/-22,2    -20,9/-22,2    -26,0/-29,2    -25,2/-26,8
+bow            -18,7          -21,0          -28,0          -24,7
+place_earth                   -21,0/-21,1                   -25,0/-25,3
+furnace        -14,0          -21,0          -22,4          -25,1
+break_leaves   -21,1          -21,1          -37,1          -25,2
+hit_stone      -23,6/-28,2    -21,2/-21,3    -32,5/-44,8    -25,9/-26,3
+hit_wood       -21,2/-22,5    -21,4/-22,8    -25,8/-28,5    -25,4/-26,9
+hit_building   -21,2/-24,2    -21,4/-24,4    -26,2/-28,7    -25,1/-28,2
+build          -22,0/-22,9    -22,0/-22,9    -27,7/-29,9    -26,4/-26,9
+place_leaves                  -22,2/-22,3                   -26,3/-26,6
+hit_leaves     -20,1/-20,9    -23,1/-23,9    -26,7/-30,4    -27,4/-28,3
+Weniger als 1 verändert, am Ohr: raid -15,0, fire_big -15,3, leader_back -15,7 (Welt -19,1), break_wood -16,3/-16,7 (Welt -20,0/-20,6),
+  building_destroyed -16,3 (Welt -19,6), great_heal -16,6, level_up -16,7, frost -17,0, break_stone -17,6/-19,1 (Welt -21,7/-23,6), blessing -17,7,
+  fire -17,7/-19,0, work_horn -18,0, heal -18,4, whirl -18,5, won -19,2, craft -19,4, horn -19,4, work_call -19,7, tool_broken -19,7, whoosh -20,1,
+  unit_died -20,2 (Welt -24,0), hurt -20,9/-23,7 (Welt -24,6/-27,5), lost -21,2, enchant -21,5, mill -22,5 (Welt -26,6), no_ammo -22,9,
+  step_stone -29,0/-31,9, step_leaves -29,1/-29,9, step_earth -30,7/-32,3, step_wood -31,0/-32,1, click -32,8
+## Szenen: laut / im Mittel / Spitze in dB
+40 Leute hämmern in 3 bis 9 Blöcken      vorher -18,6 / -19,9 / -4,6    jetzt -16,0 / -17,2 / -1,7
+dazu Rakete, Einsturz, vier Tote         vorher  -8,7 / -16,4 / -0,3    jetzt -12,9 / -16,7 / -1,4
+Dorf, 12 Leute arbeiten, aus der Figur   vorher -14,9 / -24,8 / -4,1    jetzt -14,5 / -23,6 / -3,2 (am lautesten, wenn Glocke und Stufenaufstieg zusammenfallen; Arbeit -30 bis -50)
+Dorf aus der Karte (KARTE=40)            jetzt -18,6 / -21,0 / -10,2: in 25 Sekunden nur ein Meilenstein, von der Arbeit nichts (für 6.1)
+Stehen, mit Musik                        -27,0 bis -25,7 / -30,7 bis -29,7 / -13,1; in der Musikpause völlige Stille (für 6.2)

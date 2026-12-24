@@ -60,7 +60,7 @@ func test_every_named_sound_exists() -> void:
 	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
 	for block_id: String in blocks:
 		assert_bool(blocks[block_id].has("sound")).override_failure_message("Block '%s' hat keinen Ton" % block_id).is_true()
-		for kind: String in ["hit", "break", "step"]:
+		for kind: String in ["hit", "break", "place", "step"]:
 			names.append(Sounds.of_block(kind, blocks[block_id]))
 	for building: Dictionary in GameData.load_json(GameData.BUILDINGS_PATH).values():
 		if building.has("recipe"):
@@ -81,6 +81,22 @@ func test_block_names_its_material() -> void:
 	assert_str(Sounds.of_block("step", {})).is_empty()  # Luft
 
 
+## Setzen klingt nach Aufsetzen, nicht nach Zerbrechen: eigene Dateien, und nicht jedes Mal dieselbe.
+func test_placing_has_its_own_files() -> void:
+	for id: String in _data:
+		if id.begins_with("break_"):
+			var files: Array = _data[id.replace("break_", "place_")]["files"]
+			assert_int(files.size()).override_failure_message("%s: nur eine Fassung" % id).is_greater(1)
+			for file: String in files:
+				assert_array(_data[id]["files"]).not_contains([file])
+
+
+## Die Reihenfolge der Lautheit misst tools/messen/ton.gd, hier nur, dass der Mischton nie bis zum Anschlag geht.
+func test_mix_stays_below_the_limit() -> void:
+	var limiter := AudioServer.get_bus_effect(0, 0) as AudioEffectHardLimiter
+	assert_float(limiter.ceiling_db).is_less(-1.0)
+
+
 func test_only_near_sounds_play() -> void:
 	var camera: Camera3D = auto_free(Camera3D.new())
 	add_child(camera)
@@ -96,6 +112,7 @@ func test_only_near_sounds_play() -> void:
 	assert_str(player.bus).is_equal("Effects")
 	assert_float(player.volume_db).is_equal_approx(float(_data["hit_stone"]["volume"]), 0.001)
 	assert_float(player.max_db).is_equal_approx(float(_data["hit_stone"]["volume"]), 0.001)
+	assert_float(player.attenuation_filter_cutoff_hz).is_equal(20500.0)  # sonst klingt alles in der Welt dumpf
 	assert_int(player.process_mode).is_equal(Node.PROCESS_MODE_PAUSABLE)
 	Sounds.at("hit_stone", Vector3(3, 0, 0))
 	assert_array(_players()).has_size(1)  # zu früh nach dem letzten

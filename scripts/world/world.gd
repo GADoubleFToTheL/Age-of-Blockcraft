@@ -93,7 +93,7 @@ func _ready() -> void:
 	_world_access.removed.connect(func(pos: Vector3i, block_name: String) -> void:
 		Sounds.at(Sounds.of_block("break", blocks.get(block_name, {})), Vector3(pos) + Vector3.ONE * 0.5))
 	_world_access.placed.connect(func(pos: Vector3i) -> void:
-		Sounds.at(Sounds.of_block("break", blocks.get(_world_access.block_at(pos), {})), Vector3(pos) + Vector3.ONE * 0.5))
+		Sounds.at(Sounds.of_block("place", blocks.get(_world_access.block_at(pos), {})), Vector3(pos) + Vector3.ONE * 0.5))
 	Sounds.start_music()
 	_block_names = WorldAccess.block_names(blocks)
 	_buildings_data = GameData.load_game(GameData.BUILDINGS_PATH)

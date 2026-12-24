@@ -228,6 +228,8 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 ## 6d. Töne und Musik
 - Alle Töne stehen in `data/sounds.json` (Dateien, Lautstärke, Hörweite). Blöcke nennen ihr Material (`"sound": "stone"`),
   Schusswaffen und Gebäude mit Rezept ihren Ton. Ein neuer Block oder eine neue Waffe braucht dafür keinen Code.
+- Jedes Material hat vier Töne: schlagen (`hit_…`), abbauen (`break_…`), setzen (`place_…`, kurz und dumpf) und betreten (`step_…`).
+- Wichtiges ist lauter: Warnung und eigener Schaden, dann die eigene Handlung, Kampf in der Nähe, Dorf, Musik.
 - In der Welt kommen Töne aus ihrer Richtung und werden mit der Entfernung leiser; außer Hörweite wird nichts abgespielt.
 - Der eigene Schuss, „Gebäude fertig“, „Einheit fertig“ und die Alarmglocke vor einem Angriff haben keinen Ort: man hört sie
   immer, auch in der Karte.
