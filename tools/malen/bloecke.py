@@ -59,7 +59,10 @@ def grass_sheets():
                 p = j / (n // 2) - 1; length = 0.28 * (1 - 0.35 * abs(p)) * r.uniform(0.9, 1.1); a = np.radians(90 - p * 66)
                 halm(s, x + p * 0.03 + np.cos(a) * length / 2, y - np.sin(a) * length / 2, 90 - p * 66, length, 0.042, 0.18 * p, tones[(1, 2, 3, 2)[j % 4]] + [0.004, 0, 0])
         sheets.append(s)
-    for s in flatten(sheets): soft = blur(s.lab[..., 0], 0.05); s.lab[..., 0] -= 0.40 * (soft - soft.mean())  # einzelne dunkle Büschel kehren in der Karte sonst als Flecken wieder
+    flatten(sheets); mid = sum(s.lab.mean((0, 1)) for s in sheets)[1:] / len(sheets)
+    for s in sheets:
+        soft = blur(s.lab[..., 0], 0.05); s.lab[..., 0] -= 0.40 * (soft - soft.mean())  # einzelne dunkle Büschel kehren in der Karte sonst als Flecken wieder
+        off = s.lab[..., 1:] - mid; far = np.linalg.norm(off, axis=-1, keepdims=True) + 1e-9; s.lab[..., 1:] = mid + off * np.tanh(far / 0.008) * 0.008 / far  # kein Halm sticht blaugrün oder gelb heraus, er zeichnet sonst Reihen
     return sheets
 
 
@@ -82,40 +85,57 @@ def grass_side(v):
             mask[at] = np.maximum(mask[at], body); turf.lay(at, body, height=0.55 + 0.15 * layer + 0.25 * step(-d, 0, 0.03))
     shadow = np.maximum(mask, np.maximum(np.roll(mask, 5, 0), np.roll(np.roll(mask, 14, 0), 5, 1))); shadow[:14] = 1; s.lay(ALL, shadow * 0.55, tone(DIRT, -0.13, 1.0, -18))
     edge = np.maximum.reduce([mask, np.roll(mask, 2, 0), np.roll(mask, 2, 1), np.roll(mask, -1, 1)]); edge[:3] = 1; s.lay(ALL, edge, line); s.lay(ALL, mask, turf.lab, height=turf.height)
-    bumps = relief(s.height, 0.3, 1.0); bumps[:4], bumps[-4:] = bumps[4], bumps[-5]  # die Neigung rechnet über den Bildrand hinweg, hier liegt dort aber Gras an Erde
+    beside = np.pad(np.pad(mask, ((0, 0), (RIM, RIM)), "wrap"), ((RIM, RIM), (0, 0))); s.frame = np.where(beside > 0, np.pad(s.height, RIM, "wrap"), s.frame); bumps = s.bumps(0.3); bumps[:4] = bumps[4]  # links und rechts geht das Gras weiter, unten die Erde, oben kommt die Kante
     return s.image, bumps
 
 
 # --- Erde, Lehm ---------------------------------------------------------------------------------------------------------
 
+RIM_NESTS = [(0.02, 0.28, 0.16), (1.38, 0.98, 0.18), (0.97, 0.80, 0.11)]  # Nester auf den Blockrändern, in allen Fassungen dieselben: (x, y, Radius) auf dem Doppelblatt
+NESTS = [([(0.52, 0.52, 0.19)], 0.9), ([(1.60, 0.62, 0.12)], 0.6), ([(0.36, 0.60, 0.11), (1.52, 0.36, 0.17)], 1.0)]  # je Doppelblatt die inneren Nester und wie voll es ist
+
+
+def damp(v):
+    """Feuchte Stellen für ein Doppelblatt, 0..1 wie lasiert: über die Blockränder hinweg (dort nur halb so stark), innen je Fassung anders. Die Zufallszahlen
+    sind so ausgesucht, dass keine Form heraussticht und keine Zeile oder Spalte dunkler wird. Kräftiger zählt man die Flecken von weitem."""
+    def soft(seed): a = noise(4, seed, 2, 0.35); a = a + np.roll(a, (N // 2, N // 2), (0, 1)); return sample(a, *np.meshgrid(np.arange(2 * N) / N / 2, np.arange(N) / N / 2))
+    common = soft(350); keep = np.tile(inside(0.30), (1, 2)); a = common * (1 - keep) + soft((640, 728, 547)[v]) * keep; return step(a, *np.quantile(common, (0.56, 0.68))) * (0.30 + 0.32 * keep)
+
+
 @lru_cache
 def dirt_sheets():
-    """Erde: runde Krumen in drei Größen auf fleckigem Grund, Schatten nur rechts unten, dazu wenige helle Kiesel, die nie am Rand liegen."""
+    """Erde: fleckiger Grund mit breiten feuchten Stellen, darin runde Krumen in ungleichen Nestern (dazwischen Ruhe), Schatten nur rechts unten, wenige helle Kiesel."""
     sheets = []; base, under = ink(DIRT), ink(DIRT) + [-0.105, 0.004, -0.014]; tones = [base + np.array(o) for o in ([-0.024, 0.0018, -0.0030], [-0.008, 0.0006, -0.0010], [0.009, -0.0002, 0.0014], [0.024, -0.0006, 0.0036])]
-    for v in range(6):
-        s = Sheet(DIRT, wobble=0.006, seed=13); s.height[:] = 0.3; items = scatter([(46, 0.062)], 95, v, gap=0.80, reach=1.5); marks = balance(items, 6, 4)
+    for v, (nests, full) in enumerate(NESTS):
+        s = Sheet(DIRT, wobble=0.006, seed=13, wide=2); s.height[:] = 0.3; s.wet = wet = damp(v)
+        items = scatter([(46, 0.062)], 95, v, gap=0.80, reach=1.5, wide=2); marks = balance(items, 6, 4, wide=2)
         for i in shuffled(items):  # Tupfer in alle Richtungen: Der Boden darf nirgends eine Maserung haben
             x, y, q, own, *_ = items[i]; r = rng(own); at, a, b = s.window(x, y, q * 1.5 + 0.02); d = turned(lump(q * r.uniform(1.0, 1.35), q * r.uniform(0.65, 0.9), own, 0.16, 6), r.uniform(0, 180))(a, b)
             s.lay(at, cover(d, 7) * 0.50, tones[marks[i]] + [0.003 * r.normal(), 0, 0]); s.lay(at, cover(d, 8), height=0.28 + 0.06 * r.random())
-        items = scatter([(4, 0.095), (6, 0.062), (9, 0.036)], 102, v, gap=1.0, rim=1, reach=1.45); marks = balance(items, 3, 3)
+        near = lambda x, y, inner: max(0.05, *(np.exp(-(np.hypot(*apart(x - p, y - q, 2)) / w) ** 2) for p, q, w in RIM_NESTS + nests * inner))
+        items = scatter([(1, 0.080), (3, 0.058), (7, 0.037), (7, 0.022)], 102, v, gap=0.90, rim=1, reach=1.45, wide=2, where=near); marks = balance(items, 3, 3, wide=2)
         for i in shuffled(items):
-            x, y, q, own, size, crosses = items[i]; r = rng(own); at, a, b = s.window(x, y, q * 1.55 + 0.035); pen = s.pen[at]
+            x, y, q, own, size, crosses = items[i]; r = rng(own)
+            if not crosses and own % 100 >= 100 * full: continue
+            at, a, b = s.window(x, y, q * 1.55 + 0.035); pen = s.pen[at]
             d = (rock(r, q * 0.86, q * 0.76, r.uniform(0, 6.28), q * 0.38, (9, 13))[0] if size < 2 else turned(lump(q * 1.10, q * 0.92, own, 0.10, 4), r.uniform(0, 180)))(a, b)
-            gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); dark = np.clip(-sun, 0, 1); body = cover(d, 1.5); c = tones[1 if crosses else 1 + marks[i]] + [0.010, 0, 0.001]; flat = 0.6 if crosses else 1  # am Rand liegen in jeder Fassung dieselben Krumen: flacher, sonst zeichnen sie von weitem ein Raster
+            gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); dark = np.clip(-sun, 0, 1); body = cover(d, 1.5); c = tones[1 if crosses or size == 0 else marks[i]] + [0.012, 0, 0.001]; flat = 0.85 if crosses else 1  # auf dem Rand kehren sie wieder: flacher, sonst zählt man von weitem mit
             s.lay(at, cover(d - 0.30 * q * dark, 7) * 0.28 * flat, under); s.lay(at, 0.8 * flat * cover(d - (0.004 + 0.070 * q) * dark * (0.55 + 0.8 * pen)) * step(dark, 0.10, 0.45), under); s.lay(at, body, c)
             s.lab[at] += (body * cover(-d - q * (0.30 + 0.16 * r.random()) * step(dark, 0.05, 0.9), 3))[..., None] * [-0.028, 0.0012, -0.0040]
             glow = turned(lump(q * 0.46, q * 0.30, own + 1, 0.12, 4), 38, -q * 0.26, -q * 0.32)(a, b); s.lab[at] += (flat * body * cover(glow, 4))[..., None] * [0.015, -0.0003, 0.0024]
-            s.lay(at, body, height=0.42 + (0.40 if size < 2 else 0.25) * flat * step(-d, 0, q * 0.65))
-        for x, y, q, own, *_ in scatter([(2 - v % 2, 0.031)], 97, v, gap=4.0, rim=9, reach=1.9):
+            s.lay(at, body, height=0.42 + (0.40 if size < 2 else 0.25) * flat * step(-d, 0, q * 0.65)); wet[at] *= 1 - 0.6 * body
+        for x, y, q, own, *_ in scatter([((1, 0.5, 0.5)[v], 0.031)], 97, v, gap=4.0, rim=9, reach=1.9, wide=2):
             r = rng(own); at, a, b = s.window(x, y, q * 1.7 + 0.03); c = tone(PEBBLE, r.normal() * 0.012); d = rock(r, q * 1.15, q * 0.86, r.uniform(0, 6.28), q * 0.26, (6, 8))[0](a, b); gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); dark = np.clip(-sun, 0, 1); body = cover(d)
             s.lay(at, cover(d - 0.012 * dark, 4) * 0.45, under); s.lay(at, cover(d - 0.0015 - 0.006 * dark), under + [-0.03, 0, 0]); s.lay(at, body, c); s.lab[at] += (body * cover(-d - q * 0.62 * step(dark, 0.05, 0.9), 1.5))[..., None] * [-0.070, 0.003, -0.004]
             s.lab[at] += (body * cover(turned(lump(q * 0.42, q * 0.24, own + 1, 0.1, 3), 35, -q * 0.28, -q * 0.30)(a, b), 2))[..., None] * [0.022, 0, 0.004]; s.lay(at, body, height=0.6 + 0.35 * step(-d, 0, q * 0.7))
         sheets.append(s)
-    return flatten(sheets, rows=True)
+    halves = flatten(sheets, rows=True)
+    for k, s in enumerate(halves): s.lab += s.wet[:, k % 2 * N:(k % 2 + 1) * N, None] * [-0.042, 0.0022, -0.0050]  # erst nach dem Ausgleich, der nähme die Flecken am Rand wieder weg
+    return halves
 
 
 def dirt(v):
-    s = dirt_sheets()[v]; return s.image, relief(s.height, 0.26, 1.0)
+    s = dirt_sheets()[v]; return s.image, s.bumps(0.26)
 
 
 def stroke(q, own):
@@ -165,7 +185,8 @@ def clay(v):
 
 BASE, JOINT = ink(STONE), ink("#4e474d")
 GREYS = [BASE + np.array(v) for v in ([-0.048, 0.0036, -0.0105], [-0.018, 0.0012, -0.0036], [0.018, 0.0003, 0.0012], [0.046, 0.0010, 0.0046])]  # dunkel und kühl bis hell und warm
-SLABS = {0: 0.8, 10: 0.8, 11: 0.7, 5: 0.8, 46: 0.9, 14: 0.9}  # von Hand ausgesucht. Anordnung: Kraft (die meisten ruhig, eine besonders)
+SLABS = {0: 0.8, 10: 0.8, 5: 0.9}  # von Hand ausgesucht. Anordnung innen: Kraft
+BROAD = [(1.95, 0.06, 0.23, 5, 0, True), (1.05, 0.95, 0.20, 14, 0, True), (1.02, 0.47, 0.21, 23, 0, True), (0.42, 0.985, 0.22, 33, 0, True)]  # große Platten über den Blockecken und zwei Kanten
 
 
 def rock(r, rx, ry, turn=0.0, round_=0.007, corners=(5, 8)):
@@ -195,7 +216,7 @@ def slab(s, p, grey, mood):
     x, y, q, own, size, seam_ = p; r = rng(own); pts, turn = slab_shape(q, own); at, a, b = s.window(x, y, *(np.abs(pts).max(0) + 0.05)); d = polygon(pts, 0.007)(a, b)
     warm = r.normal() * 0.5; c = BASE + (GREYS[grey] - BASE) * (0.75 if seam_ else mood) * (0.50, 0.95, 0.85)[size] + [0.003 * r.normal(), 0.0008 * warm, 0.0036 * warm]
     gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); dark, lit = np.clip(-sun, 0, 1), np.clip(sun, 0, 1); way = np.arctan2(b, a); pen = s.pen[at]; body = cover(d)
-    run = step(np.sin(way + r.random() * 6.28) + 0.75 * np.sin(2 * way + r.random() * 6.28), -0.45, 0.55); k = 0.72 if seam_ else (1.05, 0.8, 0.6)[size] * (0.75 + 0.25 * mood); soft = min(k, 1); joint = JOINT + [0.045 * step(k, 0.75, 1.0), 0, 0]
+    run = step(np.sin(way + r.random() * 6.28) + 0.75 * np.sin(2 * way + r.random() * 6.28), -0.45, 0.55); k = 0.5 if seam_ else (1.05, 0.8, 0.6)[size] * (0.75 + 0.25 * mood); soft = min(k, 1); joint = JOINT + [0.045 * step(k, 0.75, 1.0), 0, 0]
     s.lay(at, cover(d - 0.024 * dark * run, 4) * 0.30 * k, joint); s.lay(at, cover(d - (0.001 + 0.0210 * k * dark ** 0.7 * run * (0.45 + 0.8 * pen))), joint); s.lay(at, body, c)
     s.lab[at] += (np.clip((a * SUN[0] + b * SUN[1]) / q, -1, 1) * 0.010 * body)[..., None] * [1, 0, 0.15]
     if size == 0 and not seam_ and grey > 1 and r.random() < 0.6 * mood:
@@ -216,17 +237,20 @@ def slab(s, p, grey, mood):
 
 @lru_cache
 def stone_sheets():
-    """Fels aus übereinander liegenden Platten in vier Grautönen. Über den Rand ragen nur mittlere Platten: Kleine dort zählt man in jeder Reihe mit."""
+    """Fels aus übereinander liegenden Platten in vier Grautönen. Über jede Blockecke läuft eine große Platte, sonst wirkt die Wand gemauert; Fugen auf
+    dem Rand sind halb so dunkel. Doppelblatt: Dieselben Randplatten kommen erst zwei Blöcke weiter wieder."""
     sheets = []
     for v, mood in SLABS.items():
-        s = Sheet(STONE, wobble=0.005, seed=12); s.height[:] = 0.35; s.lab[:] = BASE + [-0.012, 0.0005, -0.002]; items = pave([(3, 0.23, False), (6, 0.15, True), (5, 0.09, False)], lambda q, own: slab_shape(q, own)[0], 28, v); greys = balance(items, 7, 4)
-        for i in sorted(range(len(items)), key=lambda i: items[i][3] % 997 + (0 if items[i][5] else 299)): slab(s, items[i], greys[i], mood)  # Randplatten eher unten, in allen Fassungen gleich gereiht
+        s = Sheet(STONE, wobble=0.005, seed=12, wide=2); s.height[:] = 0.35; s.lab[:] = BASE + [-0.012, 0.0005, -0.002]; items = pave([(4, 0.22, False), (4, 0.15, True), (6, 0.09, True)], lambda q, own: slab_shape(q, own)[0], 28, v, wide=2, corners=BROAD); greys = balance(items, 7, 4, wide=2)
+        for i in sorted(range(len(items)), key=lambda i: items[i][3] % 997 + (-999 if i < len(BROAD) else 0 if items[i][5] else 299)): slab(s, items[i], greys[i], mood)  # Randplatten eher unten, in allen Fassungen gleich gereiht
         sheets.append(s)
-    return flatten(sheets)
+    halves = flatten(sheets, rows=True); middle = np.mean([s.lab[..., 0].mean() for s in halves])
+    for s in halves: soft = blur(s.lab[..., 0], 0.055) - middle; s.lab[..., 0] += (0.013 * np.tanh(soft / 0.013) - soft) * inside(0.12)  # keine Platte sticht als Ganzes heraus, sonst zählt man sie von weitem
+    return halves
 
 
 def stone(v):
-    s = stone_sheets()[v]; return s.image, relief(s.height, 0.22, 1.0)
+    s = stone_sheets()[v]; return s.image, s.bumps(0.22)
 
 
 # --- Holz und Laub ------------------------------------------------------------------------------------------------------
@@ -291,7 +315,8 @@ def leaf(s, x, y, angle, length, width, bend, colour, line, split, rib=True):
 def lch(lightness, chroma, hue): return np.array([lightness, chroma * np.cos(np.radians(hue)), chroma * np.sin(np.radians(hue))])
 
 
-FOLIAGE = [lch(0.396, 0.088, 150), lch(0.462, 0.110, 146), lch(0.528, 0.129, 142), lch(0.593, 0.142, 137)]  # Laub von der Tiefe (kühl) nach vorne (warm)
+FOLIAGE = [lch(0.396, 0.088, 150), lch(0.462, 0.110, 146), lch(0.528, 0.129, 142), lch(0.545, 0.128, 139)]  # Laub von der Tiefe (kühl) nach vorne (warm)
+SUNLIT = lch(0.593, 0.142, 137)  # nur ein Büschel je Block: Sind alle vorderen so hell, verschwimmen die Kanten der Baumkrone
 
 
 def twig(q, own):
@@ -319,9 +344,9 @@ def leaf_sheets():
     for v in range(6):
         s = Sheet(LEAF, wobble=0.004, seed=14); s.lab[:] = FOLIAGE[0]; s.height[:] = 0.2
         for i, (count, size, gap, seed, split, line, vary) in enumerate(((24, 0.115, 0.70, 8041, 0.018, -0.020, 0.016), (12, 0.130, 0.80, 5710, 0.040, -0.045, 0.016), (8, 0.135, 0.84, 6634, 0.046, -0.020, 0.010))):
-            items = scatter([(count, size)], seed, v, gap=gap, reach=twig_box); marks = balance(items, 4 + i, 3)
+            items = scatter([(count, size)], seed, v, gap=gap, reach=twig_box); marks = balance(items, 4 + i, 3); star = max(range(len(items)), key=lambda k: min(items[k][0], 1 - items[k][0], items[k][1], 1 - items[k][1]))  # am weitesten innen
             for k in sorted(shuffled(items), key=lambda k: not items[k][5]):
-                x, y, q, own, _, crosses = items[k]; r = rng(own); m = 0 if crosses and i == 2 else marks[k] - 1; colour = FOLIAGE[1 + i] + [vary * m, -0.0015 * m, 0.004 * m]
+                x, y, q, own, _, crosses = items[k]; r = rng(own); m = 0 if crosses and i == 2 else marks[k] - 1; colour = (SUNLIT if i == 2 and k == star else FOLIAGE[1 + i]) + [vary * m, -0.0015 * m, 0.004 * m]
                 for dx, dy, w, length, width, bend in twig(q, own): leaf(s, x + dx, y + dy, w, length, width, bend, colour + [0.008 * r.normal(), 0, 0], FOLIAGE[0] + [line, 0, 0], split, i > 0)
         sheets.append(s)
     for s in flatten(sheets, rows=True): soft = blur(s.lab[..., 0], 0.028); s.lab[..., 0] -= 0.50 * (soft - soft.mean())  # helle Zweige auf dunklem Grund flimmern sonst in der Karte

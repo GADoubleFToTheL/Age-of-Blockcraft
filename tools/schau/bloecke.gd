@@ -10,7 +10,7 @@ class Driver extends "res://_schau/helfer.gd":
 		return wanted == "" or number in wanted.split(" ")
 	func _view(name: String, from: Vector3, to: Vector3, fov: float = 70.0) -> void:
 		_cam.fov = fov; _cam.look_at_from_position(from, to); _cam.current = true
-		await _f(15); await _settled(90.0); await _f(2); await _shot(name)  # Auf einem belegten Rechner dauert der Umbau des Geländes viel länger als sonst
+		await _f(15); await _settled(600.0); await _f(2); await _shot(name)  # Auf einem belegten Rechner dauert der Umbau des Geländes viel länger als sonst
 	func _height(x: int, z: int) -> int: return _w._world_access.generator.get_height(x, z)
 	func _fill(from: Vector3i, to: Vector3i, block: String) -> void:
 		_tool.value = 0 if block == "" else _w._world_access._library.get_model_index_from_resource_name(block)
@@ -36,7 +36,7 @@ class Driver extends "res://_schau/helfer.gd":
 				var foot := Vector3(tree["base"]); var eye := foot + Vector3(3.6, 0, 4.4); eye.y = _height(int(floor(eye.x)), int(floor(eye.z))) + 2.6
 				await _view("5_wald", eye, foot + Vector3(0.0, 2.6, 0.0), 75.0); break
 		# Freier Platz mit einer Geländestufe: Nahblick aus zwei Blöcken Entfernung
-		await _settled(90.0)  # solange das Gelände noch lädt, verpufft der Umbau
+		await _settled(600.0)  # solange das Gelände noch lädt, verpufft der Umbau
 		var at := Vector3i(o.x + 7, 0, o.z + 4); at.y = _height(at.x, at.z)
 		_fill(at + Vector3i(-12, 1, -10), at + Vector3i(13, 14, 8), "")
 		_fill(at + Vector3i(-12, 0, -10), at + Vector3i(13, 0, 8), "grass"); _fill(at + Vector3i(-12, -4, -10), at + Vector3i(13, -1, 8), "dirt")

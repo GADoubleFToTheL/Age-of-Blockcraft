@@ -462,13 +462,14 @@ def tone(colour, lightness=0.0, chroma=1.0, hue=0.0):
     return np.array([l + lightness, c * np.cos(h), c * np.sin(h)])
 
 
-def scatter(sizes, seed, variant=0, gap=1.0, rim=0, reach=1.0, tries=1500, edge=0.01, wide=1, most=99):
+def scatter(sizes, seed, variant=0, gap=1.0, rim=0, reach=1.0, tries=1500, edge=0.01, wide=1, most=99, where=None):
     """Kreise streuen, erst große, dann kleine: Liste (x, y, Radius, eigene Zufallszahl, Größenklasse, am Rand).
     sizes: Liste (Anzahl, Radius), gap < 1: sie dürfen sich überdecken. Kreise, die den Rand berühren, sind in allen Fassungen
     gleich, innen ist jede Fassung anders. Größenklassen unter rim berühren den Rand nie: Auffälliges wiederholt sich so nicht.
     reach: so weit reicht die Form wirklich, wichtig für den Rand: Vielfaches des Radius, (waagerecht, senkrecht) oder eine Funktion
     (Radius, Zufallszahl) -> links, oben, rechts, unten. Je genauer, desto weniger ist in allen Fassungen gleich.
-    wide=2: für ein Doppelblatt, Anzahl weiter je Block. most: höchstens so viele je Block und Größe liegen auf dem Rand, die übrigen sind frei."""
+    wide=2: für ein Doppelblatt, Anzahl weiter je Block. most: höchstens so viele je Block und Größe liegen auf dem Rand, die übrigen sind frei.
+    where(x, y, innen): Wahrscheinlichkeit einer Stelle, für Nester. Mit innen=False gilt sie für den Rand und muss in allen Fassungen gleich sein."""
     def crosses(x, y, q, own):
         rx, ry = reach if isinstance(reach, tuple) else (reach, reach); left, top, right, bottom = reach(q, own) if callable(reach) else (q * rx, q * ry, q * rx, q * ry)
         return x % 1 < left + edge or y < top + edge or 1 - x % 1 < right + edge or 1 - y < bottom + edge
@@ -478,6 +479,7 @@ def scatter(sizes, seed, variant=0, gap=1.0, rim=0, reach=1.0, tries=1500, edge=
             for _ in range(tries):
                 if have >= count * wide: break
                 x, y = r.random(2) * (wide, 1); own = int(r.integers(1 << 30)); q = radius * (0.85 + 0.3 * r.random())
+                if where and r.random() > where(x, y, inside_only): continue
                 at_rim = crosses(x, y, q, own)
                 if (inside_only or size < rim) and at_rim: continue
                 if any(np.hypot(*apart(x - p[0], y - p[1], wide)) < gap * (q + p[2]) for p in placed): continue
