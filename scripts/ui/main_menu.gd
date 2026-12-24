@@ -317,7 +317,7 @@ func _figure_view(entry: Dictionary) -> TextureRect:
 		figure.play(Figure.animation_for(false, false, false, figure.is_armed()))
 	var camera := Camera3D.new()
 	camera.fov = 40.0
-	camera.position = Vector3(0.0, 1.1, -3.1)
+	camera.position = Vector3(0.0, 1.23, -3.3)  # Platz für Hut und Helmbusch
 	camera.rotation_degrees = Vector3(-3.0, 180.0, 0.0)  # die Figur schaut nach -Z
 	camera.environment = Environment.new()
 	camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR

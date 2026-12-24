@@ -22,7 +22,7 @@ func test_model_is_scaled_to_body_height_and_knows_its_moves() -> void:
 		assert_bool(figure._animations.has_animation(move)).override_failure_message("Bewegung '%s' fehlt" % move).is_true()
 
 
-## Alle Körper sind gleich groß, egal was auf dem Kopf sitzt. Bei Einheiten bleibt der Hut unter dem Lebensbalken (Villager: Höhe + 0,35).
+## Alle Körper sind gleich groß, egal was auf dem Kopf sitzt. Der Hut bleibt unter dem Lebensbalken (Villager: Höhe + 0,35) und passt in die Klassenauswahl.
 func test_a_hat_does_not_shrink_the_body() -> void:
 	for id: String in _models():
 		var figure: Figure = auto_free(Figure.create(_models()[id], 1.7, Color.WHITE))
@@ -31,7 +31,7 @@ func test_a_hat_does_not_shrink_the_body() -> void:
 		add_child(figure)
 		var neck: float = (figure.find_child("head", true, false) as Node3D).global_position.y
 		assert_float(neck).override_failure_message("%s: Kopf sitzt bei %.3f" % [id, neck]).is_equal_approx(1.9 * 1.7 / 2.7, 0.01)
-		assert_float(bounds.end.y).override_failure_message("%s ist %.2f hoch" % [id, bounds.end.y]).is_between(1.7, 2.05 if id.begins_with("Einheit") else 2.2)
+		assert_float(bounds.end.y).override_failure_message("%s ist %.2f hoch" % [id, bounds.end.y]).is_between(1.7, 2.05)
 
 
 func test_folk_colour_is_shared_but_never_mixed_up() -> void:
