@@ -89,7 +89,8 @@ func test_queue_trains_one_after_the_other() -> void:
 	barracks.train("club", UNITS, ITEMS, null)
 	assert_str(barracks.tick_training(6.0, UNITS)).is_empty()
 	assert_float(barracks.train_seconds_left(UNITS)).is_equal(4.0)
-	assert_str(TrainWindow.queue_text(barracks.train_queue, 4.0, UNITS)).is_equal("In Ausbildung: Keule – noch 4 s · 1 weitere warten")
+	assert_str(TrainWindow.queue_text(barracks.train_queue, 4.0, UNITS)).is_equal("In Ausbildung: Keule – noch 4 s · 1 weiterer wartet")
+	assert_str(TrainWindow.queue_text(["club", "club", "club"], 4.0, UNITS)).ends_with("noch 4 s · 2 weitere warten")
 	assert_str(barracks.tick_training(4.0, UNITS)).is_equal("club")
 	assert_str(barracks.tick_training(6.0, UNITS)).is_empty()  # der zweite beginnt von vorn
 	assert_str(barracks.tick_training(4.0, UNITS)).is_equal("club")

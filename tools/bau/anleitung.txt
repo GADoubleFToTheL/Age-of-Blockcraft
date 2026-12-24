@@ -27,6 +27,19 @@ Alles wirkt sofort und ist beim nächsten Start noch da.
 - "Vorgabe wiederherstellen" setzt nur die Seite zurück, die gerade offen ist.
 - Wechselst du zu einem anderen Programm (Alt+Tab), wartet das Spiel im Menü.
 
+GEBÄUDE AUS DER KARTE BEDIENEN (neu)
+------------------------------------
+Bisher musste deine Figur zur Kaserne laufen, um Soldaten auszubilden.
+- Klick in der Karte (Tab) auf eines deiner Gebäude: Ein Fenster zeigt, wie
+  viel Leben es hat und was es bringt, bei einer Baustelle, wie weit sie ist.
+- In der Kaserne bildest du gleich dort Soldaten aus. Bezahlt wird erst aus dem
+  Dorf-Vorrat, dann aus deinem Rucksack.
+- Was deine Figur in die Hand nehmen muss, geht weiter nur vor Ort: Rohstoffe
+  herausnehmen, herstellen, verzaubern, umwandeln. Das Fenster sagt es dir.
+- Esc oder Tab bringt dich zurück in die Karte. Ein Klick neben das Fenster
+  schließt es auch und gilt gleich: Rahmen ziehen, Befehl, nächstes Gebäude.
+- Steht jemand vor dem Haus, wählt der Klick ihn aus. Klick dann aufs Dach.
+
 EIGENE FIGUREN (neu)
 --------------------
 Alle Einheiten, der Anführer und die fünf Klassen sind neu gemacht:
@@ -517,6 +530,8 @@ Mausrad          zoomen
 Q / E            Kamera drehen
 Linke Maustaste  Rahmen ziehen = Dorfbewohner auswählen (gelber Ring)
                  einfacher Klick = einen auswählen
+                 Klick auf ein eigenes Gebäude = sein Fenster öffnen
+                 (Leben, Baufortschritt; in der Kaserne ausbilden)
 Rechte Maustaste Befehl an die Ausgewählten:
                  auf Boden = hingehen und warten
                  auf Baum = genau diesen Baum fällen
@@ -901,7 +916,8 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   Händen dauert es über eine Viertelstunde.
   Acht Schwertkämpfer schaffen es in gut einer halben Minute, acht
   Keulenkämpfer in gut drei Minuten (solange nur der Anführer dort ist).
-- KASERNE (40 Holz, 20 Stein): bauen, draufzielen, E drücken, "Ausbilden".
+- KASERNE (40 Holz, 20 Stein): bauen, draufzielen, E drücken, "Ausbilden"
+  (oder in der Karte anklicken).
   * Keulenkämpfer (25 Holz)
   * Speerträger (ab Bronzezeit, nach "Bronzewerkzeug": 20 Holz, 5 Bronze)
   * Schwertkämpfer (ab Eisenzeit, nach "Eisenwerkzeug": 10 Holz, 8 Eisen)

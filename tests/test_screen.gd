@@ -31,16 +31,15 @@ func test_every_window_fits_the_smallest_screen() -> void:
 	for window: Control in [hud.inventory_window, hud.research_tree, hud.magic_tree, hud.enchant_window, hud.stock_window,
 			hud.pause_menu, hud.end_window]:
 		await _check(window)
-	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
 	for id: String in buildings:
-		var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
-		building.setup(id, buildings[id], Vector3i.ZERO, false, village)
-		if buildings[id].has("convert"):
-			hud.convert_window.show_building(building)
-			await _check(hud.convert_window)
-		if not TrainWindow.units_at(id, units).is_empty():
-			hud.train_window.show_building(building)
+		for as_site: bool in [false, true]:
+			var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+			building.setup(id, buildings[id], Vector3i.ZERO, as_site, village)
+			hud.train_window.show_building(building, true)  # in der Karte bekommt jedes Gebäude dieses Fenster, auch als Baustelle
 			await _check(hud.train_window)
+			if buildings[id].has("convert"):
+				hud.convert_window.show_building(building)
+				await _check(hud.convert_window)
 	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)
 	for class_id: String in classes["classes"]:
 		var tree := ResearchTree.new()

@@ -2,12 +2,13 @@ class_name MapView
 extends Node3D
 ## Kartenansicht (Taste Tab): Kamera schräg von oben. W A S D verschieben, Mausrad zoomen, Q/E drehen.
 ## Dieser Knoten ist der Drehpunkt am Boden; die Kamera hängt schräg darüber und schaut auf ihn.
-## Linke Maustaste ziehen/klicken wählt Dorfbewohner aus, Rechtsklick gibt einen Befehl.
+## Linke Maustaste ziehen/klicken wählt Dorfbewohner aus, ein Klick auf ein eigenes Gebäude öffnet sein Fenster, Rechtsklick gibt einen Befehl.
 ##
 ## Boden: Die Figur hat Gelände nur um sich herum, Dörfer haben keins zum Ansehen. Wo die Karte weiter hinsieht, lädt ihr „Auge“
 ## (ein VoxelViewer nur für Bilder) den Boden nach. Dahinter liegt Dunst: nirgends ein Haus ohne Boden, nirgends eine Kante.
 
 signal hint(text: String, seconds: float)
+signal building_clicked(building: Building)  ## eigenes Gebäude, auch eine Baustelle
 
 const TOO_FAR: String = "Zu weit weg – geh mit der Figur näher heran"
 const LOADING: String = "Das Gelände lädt noch …"
@@ -135,6 +136,16 @@ func pointed_voxel() -> VoxelRaycastResult:
 	var mouse: Vector2 = get_viewport().get_mouse_position()
 	var hit: VoxelRaycastResult = _world.raycast(_camera.project_ray_origin(mouse), _camera.project_ray_normal(mouse), _camera.environment.fog_depth_end)
 	return hit if hit != null and _world.has_collision(hit.position) else null
+
+
+## Das vorderste dieser Gebäude unter dem Mauszeiger, sonst null. Ein Hügel davor verdeckt es, ein Baum nicht: Durch den sieht man hier
+## hindurch (_clear_view).
+func _pointed_building(buildings: Array[Node3D]) -> Building:
+	var mouse: Vector2 = get_viewport().get_mouse_position()
+	var from: Vector3 = _camera.project_ray_origin(mouse)
+	var direction: Vector3 = _camera.project_ray_normal(mouse)
+	var ground: VoxelRaycastResult = _world.raycast(from, direction, _camera.environment.fog_depth_end, true)
+	return Building.pick(buildings, from, direction, _camera.environment.fog_depth_end if ground == null else ground.distance)
 
 
 ## Taste F: ausgewählte Dorfbewohner folgen der Figur; folgen schon alle, bleiben sie stehen. Gibt den Hinweis zurück.
@@ -275,6 +286,9 @@ func _visible_reach() -> float:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Neben dem Gebäude-Fenster schließt ein Klick es und gilt gleich: Sonst sperrte ein Fehlklick mitten im Kampf Rahmen und Befehle.
+	if active and _player._window == _hud.train_window and (event.is_action_pressed("map_select") or event.is_action_pressed("map_command")):
+		_player._set_window(null)
 	if not active or _player._window != null:  # am Ende einer Liste reicht das Mausrad sonst bis zur Karte dahinter
 		return
 	if event.is_action_pressed("map_select") and not _player.is_building():
@@ -294,10 +308,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## Auswahl nach dem Loslassen. Ein Klick (kaum bewegt) trifft auch ein Gebäude, Personen davor gehen vor.
 func _finish_selection() -> void:
 	_dragging = false
-	var rect: Rect2 = drag_rect(_drag_from, get_viewport().get_mouse_position())
+	var mouse: Vector2 = get_viewport().get_mouse_position()
+	var rect: Rect2 = drag_rect(_drag_from, mouse)
 	_hud.show_selection_box(Rect2())
+	var house: Building = _pointed_building(_village.buildings) if _drag_from.distance_to(mouse) < CLICK_GROW else null
+	var eye: Vector3 = _camera.global_position
 	var units: Array[Villager] = []
 	var points: Array[Vector2] = []
 	var visible_flags: Array[bool] = []
@@ -308,8 +326,10 @@ func _finish_selection() -> void:
 		var middle: Vector3 = villager.global_position + Vector3.UP * 0.9
 		units.append(villager)
 		points.append(_camera.unproject_position(middle))
-		visible_flags.append(not _camera.is_position_behind(middle)
-			and _camera.global_position.distance_to(middle) < _camera.environment.fog_depth_end)  # nicht, wer ganz im Dunst steht
+		var hidden_from: float = _camera.environment.fog_depth_end  # nicht, wer ganz im Dunst steht …
+		if house != null:
+			hidden_from = minf(hidden_from, Combat.ray_distance(house, eye, eye.direction_to(middle)))  # … oder hinter dem angeklickten Haus
+		visible_flags.append(not _camera.is_position_behind(middle) and eye.distance_to(middle) < hidden_from)
 	for villager: Villager in selected:
 		if is_instance_valid(villager):
 			villager.set_selected(false)
@@ -322,6 +342,9 @@ func _finish_selection() -> void:
 		var ordered: int = selected.filter(func(v: Villager) -> bool: return v.is_ordered()).size()
 		hint.emit("%d ausgewählt (%d frei, %d mit Befehl) – Rechtsklick: Befehl, {release_units}: freigeben" % [
 			selected.size(), selected.size() - ordered, ordered], 3.0)
+	elif house != null:
+		Sounds.ui("selected")
+		building_clicked.emit(house)
 
 
 ## Rechtsklick: Feind = angreifen, Baustelle = bauen, Block einer Aufgabe (units.json "blocks") = dort arbeiten, sonst hingehen.
@@ -338,16 +361,13 @@ func _command() -> void:
 	var from: Vector3 = _camera.project_ray_origin(mouse)
 	var direction: Vector3 = _camera.project_ray_normal(mouse)
 	var max_distance: float = from.distance_to(Vector3(hit.position)) if hit != null else _camera.environment.fog_depth_end
-	# Gebäude sieht man hier durch Bäume hindurch (_clear_view), also trifft der Klick sie auch dort.
-	var ground: VoxelRaycastResult = _world.raycast(from, direction, _camera.environment.fog_depth_end, true)
-	var open_distance: float = from.distance_to(Vector3(ground.position)) if ground != null else max_distance
 	var foe: Node3D = Combat.pick(Combat.targets_of(_village.enemies), from, direction, max_distance)
 	if foe == null:
-		foe = Building.pick(_buildings_of(_village.enemies), from, direction, open_distance)
+		foe = _pointed_building(_buildings_of(_village.enemies))
 	if foe != null:
 		hint.emit(order_attack(foe), 2.0)
 		return
-	var site: Building = Building.pick(_village.buildings, from, direction, open_distance)
+	var site: Building = _pointed_building(_village.buildings)
 	if site != null and not site.is_finished():
 		for villager: Villager in selected:
 			villager.order_build(site)
