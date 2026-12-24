@@ -8,7 +8,7 @@ Maße in Blöcken, Mitte der Grundfläche im Nullpunkt, +y oben, +z vorn.
 import json, os, struct
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # viele kleine Rechnungen: mehrere Rechenfäden bremsen sich hier nur aus
 import numpy as np
-from hausblatt import BLATT, FELDER, PUNKTE
+from hausblatt import BLATT, FELDER
 
 STOFFE = ("haus", "cloth", "glow")  # Malerei, Volksfarbe, Leuchtendes
 OBEN = np.array([0.0, 1.0, 0.0])
@@ -131,7 +131,7 @@ class Haus:
         ringe = [];
         for i, p in enumerate(weg):
             k = (1 + (ende - 1) * i / stufen) * (1 + self.r.normal(0, 0.03, 2)) ; pr = profil * k * (1 + self.r.normal(0, 0.02, (8, 1))); schief = (self.r.normal(0, 0.10, 2) if i in (0, stufen) else (0, 0)); ringe.append(p + pr[:, :1] * q + pr[:, 1:] * h + l * (pr @ schief)[:, None])
-        R = np.array(ringe); lang = np.concatenate([[0], np.cumsum(np.sqrt((np.diff(weg, axis=0) ** 2).sum(1)))]); uv = np.zeros((stufen + 1, 9, 2)); eckig = []
+        R = np.array(ringe); lang = np.concatenate([[0], np.cumsum(np.sqrt((np.diff(weg, axis=0) ** 2).sum(1)))])
         namen = [feld + str(k) if feld + str(k) in FELDER else feld for k in self.r.permutation(4)]
         T = []  # je Seite ein eigenes Feld, die Fase nimmt dessen hellen Rand
         for j in range(8):
