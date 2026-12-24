@@ -75,7 +75,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Hinweis: `attenuation_filter_cutoff_hz = 20500` im gemeinsamen Abspieler (`scripts/world/sounds.gd`), `player_hurt` von −4 auf +3, `rocket` −6, `furnace` −8, `research_done` und `milestone` +5.
 - [x] **1.6 Bildfehler weg** (klein) – fertig am 24.12.2026, Dauer rund 2 Std. 40 Min. (vier Punkte gleichzeitig)
   Ergebnis: Das Dach der Schmiede ist aus jeder Richtung sauber rot. Alle Modelle zeigen jede Fläche nur noch von vorn, vorher schimmerte die Innenseite durch. Schräge Kanten sind glatt, ohne helle Linien an den Blöcken. Ein neuer Test sucht in jedem Gebäude, jeder Figur, jedem Gegenstand in der Hand und jedem Geschoss nach Flächen, die genau aufeinander liegen. Unabhängig geprüft: elf Gebäude aus acht Richtungen, kein Loch, kein Flimmern. Ungeprüft bleibt, was die Glättung auf einem schwachen PC kostet.
-  Zum Ausprobieren: Eine Schmiede bauen, einmal um sie herumgehen, dann mit M in die Karte und langsam schwenken.
+  Zum Ausprobieren: Eine Schmiede bauen, einmal um sie herumgehen, dann mit Tab in die Karte und langsam schwenken.
 - [~] **1.7 Leute bleiben nicht mehr an dir hängen** (klein) – in Arbeit seit 24.12.2026, 02:30
   Heute: Steht die Figur vor dem Lager, läuft ein Dorfbewohner gegen sie, bis sie weggeht.
   Ziel: Eigene Leute gehen durch die eigene Figur hindurch, Gegner nicht.
@@ -188,8 +188,8 @@ Bauauftrag für 2.7 und 2.8: `tools/bau/entwurf_2_erklaeren.md`. Nach 2.6, erst 
 - [ ] **4.6 Jedes Haus zeigt, was es ist** (mittel)
   Heute: Vier von elf Gebäuden sind dasselbe offene Dach, in der Pulvermühle stehen Ölfässer von heute, der Runentisch ist die große Werkbank.
   Ziel: Eigener Umriss und klares Zeichen je Gebäude: Schornstein mit Rauch, Esse, Mühlrad, leuchtender Kristall. Eine gemeinsame Farbpalette. In der Karte werden Bäume vor Gebäuden durchsichtig.
-  Hinweis: Die Fahne der Kaserne steckt in der Dachkante (`data/buildings.json`), die Schmiede hat einen bunten Farbstreifen. Neue Modelle nur mit `Models.open` laden.
   Fertig, wenn: Keine zwei Gebäude haben dasselbe Hauptmodell (Test). Im Kartenbild ist kein eigenes Gebäude verdeckt. Ein Bild aller elf Gebäude liegt dem Besitzer vor.
+  Hinweis: Die Fahne der Kaserne steckt in der Dachkante (`data/buildings.json`), die Schmiede hat einen bunten Farbstreifen. Neue Modelle nur mit `Models.open` laden.
 - [ ] **4.7 Ich-Sicht mit Hand** (mittel)
   Heute: Leere Hand zeigt nichts, ein Block in der Hand ist ein einfarbiger Würfel, beim Springen steht die Figur steif in der Luft.
   Fertig, wenn: Fünf Bilder (leer, Block, Werkzeug, Schwert, Bogen) zeigen immer eine Hand im Ärmel der Klasse, der Block sieht aus wie in der Welt, Springen und Fallen haben eine eigene Haltung.
