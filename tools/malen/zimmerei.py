@@ -12,6 +12,7 @@ from hausblatt import BLATT, FELDER, PUNKTE
 
 STOFFE = ("haus", "cloth", "glow")  # Malerei, Volksfarbe, Leuchtendes
 OBEN = np.array([0.0, 1.0, 0.0])
+HOCH = 6.0  # höher ist kein Haus; dieselbe Zahl steht in assets/buildings/site.gdshader
 
 
 def v3(*p): return np.array(p, float)
@@ -36,7 +37,7 @@ class Haus:
     """Sammelt die Dreiecke eines Hauses. r: Zufall mit festem Startwert, ton: so stark weicht die Farbe von Teil zu Teil ab."""
 
     def __init__(self, seed, ton=0.07):
-        self.r = np.random.default_rng(seed); self.ton = ton; self.stuecke = []; self.gruppe = "haus"; self.feuer = []
+        self.r = np.random.default_rng(seed); self.ton = ton; self.stuecke = []; self.gruppe = "haus"; self.feuer = []; self.grund = (9, 9)
 
     # --- Grundform ----------------------------------------------------------------------------------------------------
 
@@ -240,7 +241,7 @@ class Haus:
 
     def schatten(self, richtungen=140, feld=0.04, tief=(0.50, 0.44, 0.52), boden=0.42, kraft=1.15, frei=0.05):
         """Je Eckpunkt: Anteil des Himmels, den er sieht (Tiefenbilder aus vielen Richtungen). Daraus Farbe: offen unverändert, im Winkel dunkel und kühl.
-        Leuchtendes bleibt hell. Unten am Boden wird alles etwas dunkler."""
+        Leuchtendes bleibt hell. Unten am Boden wird alles etwas dunkler. Stücke mit "licht" (0 bis 1) liegen um diesen Anteil weniger im Dunkeln."""
         P = np.concatenate([s["P"] for s in self.stuecke]); N = np.concatenate([s["N"] for s in self.stuecke]); e1, e2 = P[:, 1] - P[:, 0], P[:, 2] - P[:, 0]; flaeche = np.sqrt((np.cross(e1, e2) ** 2).sum(1)) / 2; r = np.random.default_rng(5)
         zahl = np.maximum(3, np.ceil(flaeche / (feld * 0.45) ** 2)).astype(int); wer = np.repeat(np.arange(len(P)), zahl); a, b = r.random((2, len(wer))); um = a + b > 1; a, b = np.where(um, 1 - a, a), np.where(um, 1 - b, b); S = P[wer, 0] + e1[wer] * a[:, None] + e2[wer] * b[:, None]
         i = np.arange(richtungen) + 0.5; y = 1 - 1.25 * i / richtungen; w = i * 2.399963; q = np.sqrt(1 - y * y); D = np.stack([q * np.cos(w), y, q * np.sin(w)], 1)  # vom Zenit bis knapp unter den Horizont
@@ -250,7 +251,7 @@ class Haus:
             if d[1] <= 0.02: summe += nd * h * boden; continue  # vom Boden zurückgeworfenes Licht
             x, y_, _ = rahmen(d); s = np.stack([S @ x, S @ y_], 1); g = np.stack([p0 @ x, p0 @ y_], 1); low = np.minimum(s.min(0), g.min(0)); s = ((s - low) / feld).astype(int); g = ((g - low) / feld).astype(int); weit = s.max(0) + 2; weit = np.maximum(weit, g.max(0) + 2); bild = np.full(weit[0] * weit[1], -99.0); np.maximum.at(bild, s[:, 0] * weit[1] + s[:, 1], S @ d)
             sicht = bild[g[:, 0] * weit[1] + g[:, 1]] < p0 @ d + 0.035; summe += nd * h * sicht
-        offen = np.clip(summe / np.maximum(ganz, 1e-9), 0, 1) ** kraft; unten = 0.80 + 0.20 * np.clip(p[:, 1] / 0.55, 0, 1); C = (np.array(tief) + (1 - np.array(tief)) * offen[:, None]) * unten[:, None]; stelle = 0
+        offen = np.clip(summe / np.maximum(ganz, 1e-9), 0, 1) ** kraft; offen += (1 - offen) * np.repeat([s.get("licht", 0) for s in self.stuecke], [len(s["P"]) * 3 for s in self.stuecke]); unten = 0.80 + 0.20 * np.clip(p[:, 1] / 0.55, 0, 1); C = (np.array(tief) + (1 - np.array(tief)) * offen[:, None]) * unten[:, None]; stelle = 0
         for s in self.stuecke:
             m = len(s["P"]) * 3
             if s["stoff"] != 2: s["C"] = s["C"] * C[stelle:stelle + m].reshape(-1, 3, 3)
@@ -271,6 +272,11 @@ class Haus:
 
     def schreiben(self, pfad, drehpunkte={}):
         """Als .glb: je Gruppe ein Knoten, je Stoff eine Fläche. Das Bild bleibt daneben liegen (haeuser.png, haeuser_n.png)."""
+        dinge = {}
+        for i, s in enumerate(self.stuecke): dinge.setdefault(s.get("ding", -1 - i), []).append(s)
+        for wer, teile in dinge.items():  # Für die Baustelle, siehe site.gdshader: Der Alphawert der Ecken nennt die Höhe kleiner Teile. 255: groß, wird durchgeschnitten. 254: Dachrand, kommt zuletzt
+            p = np.concatenate([s["P"].reshape(-1, 3) for s in teile]); x, y, z = (p.min(0) + p.max(0)) / 2; rand = y > 1.9 and (abs(x) > self.grund[0] - 0.12 or abs(z) > self.grund[1] - 0.12)
+            for s in teile: s["ab"] = 255 if wer < 0 and np.ptp(p[:, 1]) > 0.5 else 254 if rand else round(max(0, y) / HOCH * 255)
         daten = bytearray(); j = dict(asset=dict(version="2.0", generator="tools/malen/haeuser.py"), scene=0, scenes=[dict(nodes=[])], nodes=[], meshes=[], accessors=[], bufferViews=[], materials=[], images=[dict(uri="haeuser.png"), dict(uri="haeuser_n.png")], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=10497, wrapT=10497)], textures=[dict(source=0, sampler=0), dict(source=1, sampler=0)])
         def ablegen(feld, art, zahl, ziel):
             while len(daten) % 4: daten.append(0)
@@ -288,10 +294,10 @@ class Haus:
                     m = dict(name=STOFFE[st], pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=0, roughnessFactor=1), normalTexture=dict(index=1))
                     if st == 2: m["emissiveTexture"] = dict(index=0); m["emissiveFactor"] = [1, 1, 1]
                     nummer[st] = len(j["materials"]); j["materials"].append(m)
-                P = np.concatenate([x["P"].reshape(-1, 3) for x in s]) - dreh; N = np.concatenate([x["N"].reshape(-1, 3) for x in s]); T = np.concatenate([x["uv"].reshape(-1, 2) for x in s]) / BLATT; C = np.concatenate([x["C"].reshape(-1, 3) for x in s])
-                alles = np.concatenate([np.round(P, 5), np.round(N, 3), np.round(T, 6), np.round(C * 255)], 1); _, erste, welche = np.unique(alles, axis=0, return_index=True, return_inverse=True); reihe = np.argsort(erste); platz = np.empty_like(reihe); platz[reihe] = np.arange(len(reihe)); erste = erste[reihe]; index = platz[welche.ravel()]
+                P = np.concatenate([x["P"].reshape(-1, 3) for x in s]) - dreh; N = np.concatenate([x["N"].reshape(-1, 3) for x in s]); T = np.concatenate([x["uv"].reshape(-1, 2) for x in s]) / BLATT; C = np.concatenate([np.concatenate([np.clip(x["C"], 0, 1) * 255, np.full((*x["C"].shape[:2], 1), x["ab"])], -1).reshape(-1, 4) for x in s])
+                alles = np.concatenate([np.round(P, 5), np.round(N, 3), np.round(T, 6), np.round(C)], 1); _, erste, welche = np.unique(alles, axis=0, return_index=True, return_inverse=True); reihe = np.argsort(erste); platz = np.empty_like(reihe); platz[reihe] = np.arange(len(reihe)); erste = erste[reihe]; index = platz[welche.ravel()]
                 teile.append(dict(attributes=dict(POSITION=ablegen(P[erste].astype("<f4"), 5126, len(erste), 34962), NORMAL=ablegen(eins(N[erste]).astype("<f4"), 5126, len(erste), 34962), TEXCOORD_0=ablegen(T[erste].astype("<f4"), 5126, len(erste), 34962),
-                    COLOR_0=ablegen(np.concatenate([np.round(np.clip(C[erste], 0, 1) * 255), np.full((len(erste), 1), 255)], 1).astype("u1"), 5121, len(erste), 34962)), indices=ablegen(index.astype("<u4"), 5125, len(index), 34963), material=nummer[st]))
+                    COLOR_0=ablegen(np.round(C[erste]).astype("u1"), 5121, len(erste), 34962)), indices=ablegen(index.astype("<u4"), 5125, len(index), 34963), material=nummer[st]))
             j["meshes"].append(dict(name=g, primitives=teile)); j["scenes"][0]["nodes"].append(len(j["nodes"])); j["nodes"].append(dict(name=g, mesh=len(j["meshes"]) - 1, **({"translation": dreh.tolist()} if dreh.any() else {})))
         while len(daten) % 4: daten.append(0)
         j["buffers"] = [dict(byteLength=len(daten))]; text = json.dumps(j, separators=(",", ":")).encode(); text += b" " * (-len(text) % 4)

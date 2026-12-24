@@ -1,6 +1,6 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Die Häuser im echten Spiel. BLICKE (sonst alle): einzeln = jedes von vorn, schräg, hinten und aus der Karte, dorf = ein Dorf je Volksfarbe
-	## aus der Figur und aus der Karte, loch = sucht Rückseiten, die man von außen sieht (acht Richtungen, mehr als Schindelfugen darf nicht übrig bleiben).
+	## aus der Figur und aus der Karte, bau = jedes als Baustelle zu 5, 40 und 80 % und fertig, loch = sucht Rückseiten, die man von außen sieht (acht Richtungen, mehr als Schindelfugen darf nicht übrig bleiben).
 	## HAEUSER="hut smithy" BLICKE="einzeln" tools/schauen.sh <name> tools/schau/haeuser.gd 300
 	const VILLAGE: Array = [["storehouse", -2, -7], ["hut", -8, -5], ["smithy", 4, -5], ["hut", -7, -11], ["hut", 3, -11]]  # Haus, Ecke x, z
 	var _w: Node
@@ -21,10 +21,10 @@ class Driver extends "res://_schau/helfer.gd":
 		await _f(4); await _shot(name)
 	func _map(name: String, to: Vector3) -> void:  # so weit weg steht die Karte beim Öffnen
 		var tilt: float = deg_to_rad(55.0); await _view(name, to + Vector3(0, sin(tilt), cos(tilt)) * 35.0, to, 60.0)
-	func _house(id: String, at: Vector3i, village: Village) -> Building:
+	func _house(id: String, at: Vector3i, village: Village, done: float = 1.0) -> Building:
 		var data: Dictionary = _w._buildings_data[id].duplicate(); data.erase("cost"); data.erase("spawns")
 		var house: Building = BuildMode.place(id, data, at, village, null, _w._world_access, _w.get_node("Buildings"))
-		house.add_work(100000.0); return house
+		house.add_work(house.build_time() * done); return house
 	func run() -> void:
 		_w = await _start("Normal", "Krieger"); GameSession.slot = 0; _w._autosave_seconds = 0.0
 		for layer: Node in get_tree().root.find_children("*", "CanvasLayer", true, false): layer.visible = false
@@ -64,6 +64,12 @@ class Driver extends "res://_schau/helfer.gd":
 				var middle: Vector3 = ground + Vector3(-11 + side * 22, 0, 4); await _view("dorf_%s_figur" % ["eigen", "rot"][side], middle + Vector3(0.4, 1.7, 6.4), middle + Vector3(0.0, 1.55, -4.0), 80.0)
 			await _map("dorf_karte", ground + Vector3(0, 0, -2))
 			print("* Dorf aus der Karte: ", Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME), " Zeichenaufrufe, ", Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME), " Dreiecke")
+			for village: Village in [own, own.enemies[0]]:
+				for house: Building in village.buildings.duplicate(): village.remove_building(house); house.queue_free()
+		if _wants("bau"):
+			for i: int in ids.size():
+				for k: int in 4: _house(ids[i], at + Vector3i(-12 + 7 * k, 1, 6 - 7 * i), own if i % 2 == 0 else own.enemies[0], [0.05, 0.4, 0.8, 1.0][k])
+			await _ready_ground(); await _view("bau_figur", ground + Vector3(-9.0, 1.7, 14.0), ground + Vector3(1.0, 0.5, 0.0), 80.0); await _map("bau_karte", ground + Vector3(0, 0, 1))
 		get_tree().quit(0)
 	func _holes(house: Building, middle: Vector3, far: float) -> void:
 		var paint := ShaderMaterial.new(); paint.shader = Shader.new(); paint.shader.code = "shader_type spatial; render_mode unshaded, cull_disabled, fog_disabled, shadows_disabled; void fragment() { ALBEDO = FRONT_FACING ? vec3(0.0, 1.0, 0.0) : vec3(1.0, 0.0, 1.0); DEPTH = FRAGCOORD.z * (FRONT_FACING ? 1.0005 : 1.0); }"

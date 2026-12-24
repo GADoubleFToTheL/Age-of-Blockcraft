@@ -12,7 +12,7 @@ ECKEN = ((-1, 1), (1, 1), (1, -1), (-1, -1))
 def stellen(h, von, nach=(0, 0, 0), um_y=0.0, um_x=0.0, um_z=0.0):
     """Alles ab Stück von drehen (Grad, erst z, dann x, dann y) und nach nach schieben: Ein Fass baut man stehend und legt es danach hin."""
     a, b, c = np.radians([um_x, um_y, um_z]); X = np.array([[1, 0, 0], [0, COS(a), -SIN(a)], [0, SIN(a), COS(a)]]); Y = np.array([[COS(b), 0, SIN(b)], [0, 1, 0], [-SIN(b), 0, COS(b)]]); Z = np.array([[COS(c), -SIN(c), 0], [SIN(c), COS(c), 0], [0, 0, 1]]); M = (Y @ X @ Z).T
-    for s in h.stuecke[von:]: s["P"] = s["P"] @ M + np.asarray(nach, float); s["N"] = s["N"] @ M
+    for s in h.stuecke[von:]: s["P"] = s["P"] @ M + np.asarray(nach, float); s["N"] = s["N"] @ M; s["ding"] = von
 
 
 def rund(w, r, eckig=2.0):
@@ -106,11 +106,8 @@ def grat(h, punkte, r0=0.09, r1=0.06, feld="rinde", ecken=6, enden=("hirn1", Non
 
 
 SONNE = [[(COS(a) * 0.52, SIN(a) * 0.52) for a in np.arange(12) * PI / 6]] + [[(COS(a + 0.25) * 0.66, SIN(a + 0.25) * 0.66), (COS(a) * 1.06, SIN(a) * 1.06), (COS(a - 0.25) * 0.66, SIN(a - 0.25) * 0.66)][::-1] for a in np.arange(8) * PI / 4 + PI / 8]
-def _gedreht(teile, grad): c, s = COS(np.radians(grad)), SIN(np.radians(grad)); return [[(x * c - y * s, x * s + y * c) for x, y in t] for t in teile]
-
-
-# Fäustel mit zwei stumpfen Enden: Ein spitzes wird, von der Karte schräg verkürzt, zur Schneide eines Beils. So gedreht steht er dort aufrecht.
-HAMMER = _gedreht([[(-0.14, -1.25), (0.14, -1.25), (0.14, 0.29), (-0.14, 0.29)], [(-0.74, 0.29), (0.74, 0.29), (0.74, 0.89), (-0.74, 0.89)], [(-0.95, 0.22), (-0.74, 0.29), (-0.74, 0.89), (-0.95, 0.96)], [(0.74, 0.29), (0.95, 0.22), (0.95, 0.96), (0.74, 0.89)]], -54)
+AMBOSS = [[(-0.90, 0.20), (0.40, 0.20), (0.40, 0.74), (-0.90, 0.74)], [(0.40, 0.20), (0.78, 0.38), (1.20, 0.68), (1.18, 0.74), (0.40, 0.74)],  # Bahn und Horn, darunter Taille und Fuß
+    [(-0.30, -0.20), (0.30, -0.20), (0.40, 0.20), (-0.50, 0.20)], [(-0.70, -0.76), (0.70, -0.76), (0.70, -0.48), (0.30, -0.20), (-0.30, -0.20), (-0.70, -0.48)]]
 
 
 def aufnaeher(h, G, zeichen, u, v, r, seite=1, luft=0.02, farbe=(1.0, 0.95, 0.82)):
@@ -134,7 +131,7 @@ def fass(h, nach, r=0.25, hoch=0.62, inhalt="bretter", boden=False, **lage):
     """Holzfass mit zwei Reifen. boden: Es liegt, man sieht auch die Unterseite."""
     von = len(h.stuecke); w = np.arange(8) * PI / 4; kreis = lambda q, y: np.stack([COS(w) * q, np.full(8, y), -SIN(w) * q], 1); h.gedreht((0, 0, 0), [(r * 0.82, 0), (r * 1.0, hoch * 0.33), (r * 1.0, hoch * 0.62), (r * 0.84, hoch), (r * 0.72, hoch), (r * 0.71, hoch - 0.05)], 8, "bretter", "v", kante=45, strecken=(0, 1), spiegeln=True, dreh=0)
     if inhalt == "bretter": h.deckel(kreis(r * 0.73, hoch - 0.045), "bretter", zeigt=OBEN, farbe=v3(0.85, 0.85, 0.85))
-    else: h.deckel(kreis(r * 0.73, hoch - 0.04), inhalt, mitte=(0, hoch + 0.06, 0), zeigt=OBEN)
+    else: h.deckel(kreis(r * 0.73, hoch - 0.02), inhalt, mitte=(0, hoch + 0.15, 0), zeigt=OBEN)
     if boden: h.deckel(kreis(r * 0.82, 0), "bretter", zeigt=-OBEN, farbe=v3(0.85, 0.85, 0.85))
     for y, q in ((hoch * 0.18, 0.93), (hoch * 0.82, 0.945)): h.gedreht((0, y, 0), [(r * q - 0.012, -0.045), (r * q + 0.030, 0.0), (r * q - 0.012, 0.045)], 8, "eisen", "v", kante=30, strecken=(0.1, 0.9), ton=0.03, farbe=v3(0.70, 0.62, 0.60), dreh=0)
     stellen(h, von, nach, **lage)
@@ -143,7 +140,7 @@ def fass(h, nach, r=0.25, hoch=0.62, inhalt="bretter", boden=False, **lage):
 def sack(h, nach, r=0.24, hoch=0.52, offen=None, quetsch=(1, 0.85), **lage):
     """Leinensack: zugebunden oder offen mit Inhalt."""
     von = len(h.stuecke); z = h.r; w = np.arange(8) * PI / 4
-    if offen: h.gedreht((0, 0, 0), [(r * 0.80, 0), (r * 1.03, hoch * 0.25), (r * 0.92, hoch * 0.82), (r * 1.02, hoch * 0.94), (r * 0.94, hoch * 1.04), (r * 0.78, hoch * 0.92)], 8, "leinen", kante=70, uneben=0.05, quetsch=quetsch, strecken=(1, 0), dreh=0); h.deckel(np.stack([COS(w) * r * 0.86 * quetsch[0], np.full(8, hoch * 0.93), -SIN(w) * r * 0.86 * quetsch[1]], 1), offen, mitte=(0, hoch * 1.12, 0), zeigt=OBEN)
+    if offen: h.gedreht((0, 0, 0), [(r * 0.80, 0), (r * 1.03, hoch * 0.25), (r * 0.92, hoch * 0.82), (r * 1.02, hoch * 0.94), (r * 0.94, hoch * 1.04), (r * 0.78, hoch * 0.92)], 8, "leinen", kante=70, uneben=0.05, quetsch=quetsch, strecken=(1, 0), dreh=0); h.deckel(np.stack([COS(w) * r * 0.86 * quetsch[0], np.full(8, hoch * 0.93), -SIN(w) * r * 0.86 * quetsch[1]], 1), offen, mitte=(0, hoch * 1.26, 0), zeigt=OBEN)
     else:
         n = (z.normal() * 0.06, z.normal() * 0.06); h.gedreht((0, 0, 0), [(r * 0.80, 0), (r * 1.04, hoch * 0.22), (r * 0.96, hoch * 0.56), (r * 0.60, hoch * 0.84), (r * 0.27, hoch * 0.94), (r * 0.46, hoch * 1.16)], 8, "leinen", kante=70, uneben=0.06, quetsch=quetsch, neigen=n, strecken=(1, 0), kappen=(None, "leinen"))
         h.gedreht((n[0] * hoch * 0.94, hoch * 0.94, n[1] * hoch * 0.94), [(r * 0.30, -0.028), (r * 0.30 + 0.03, 0), (r * 0.30, 0.028)], 7, "seil", "v", kante=80, strecken=(0, 1), quetsch=quetsch)
@@ -178,6 +175,16 @@ def holzstapel(h, x0, x1, y0, hoch, z0, z1, r=0.095):
     while x < x1 - r * 0.8: q = r * h.r.uniform(0.80, 1.15); scheit(x, y0 + hoch + q * 0.75, q, z0 + h.r.uniform(0.01, 0.06)); x += r * h.r.uniform(1.9, 2.5)
 
 
+def geruest(h, bx, bz, hoch=2.75, brett=2.42):
+    """Vier Stangen an den Ecken der Grundfläche (bx, bz: halbe Breiten), links und rechts ein Laufbrett. Eigener Knoten "site": Das Spiel zeigt ihn nur auf der Baustelle."""
+    h.gruppe = "site"; h.grund = (bx, bz); r = h.r; x, z = bx - 0.06, bz - 0.06
+    for sx, sz in ECKEN: h.stamm((sx * x, 0, sz * z), (sx * (x + 0.01), hoch * r.uniform(0.93, 1.0), sz * (z - 0.03)), 0.055, 0.042, 0.02, 1, 5, "stange", (None, "hirn3"))
+    for s in (-1, 1):
+        h.brett((s * (x + 0.10), brett, -z - 0.14), (s * (x + 0.11), brett + 0.03, z + 0.12), 0.30, 0.05, feld="brett0", farbe=v3(1, 0.95, 0.85))
+        for k in (-1, 1): t = np.arange(6) * PI / 3; h.seil(np.stack([s * x + 0.07 * COS(t), np.full(6, brett - 0.05) + 0.03 * SIN(t), k * z + 0.07 * SIN(t)], 1), 0.026, 4, True)
+    h.gruppe = "haus"
+
+
 # --- Die Häuser ---------------------------------------------------------------------------------------------------------
 
 def hut(h):
@@ -200,6 +207,7 @@ def hut(h):
     for v in np.linspace(0, 1, 4): q = np.linspace(-1, 1, 13) * zug(0.27, 0.62, v); G.append(np.stack([q, 1.36 - 1.29 * v - 0.03 * np.abs(SIN(t * PI * 3)) * (v == 1), 1.29 + 0.045 * COS(t * PI * 6 + 0.4 * v) * (0.35 + v)], 1))
     h.tuch(G, "tuch", 0.03); topf(h, (1.22, 0, 1.18), 0.21, 0.42); topf(h, (0.99, 0, 1.33), 0.14, 0.26, (1, 0.86, 0.74))
     for i, (x, y) in enumerate(((-1.34, 0.07), (-1.18, 0.07), (-1.02, 0.07), (-1.26, 0.20), (-1.10, 0.20))): h.stamm((x, y, 1.02 + 0.03 * (i % 3)), (x + 0.02, y, 1.44 - 0.03 * (i % 2)), 0.075, 0.07, 0, 1, 6, "rinde", (("hirn1", "hirn3"), ("hirn0", "hirn2")))
+    geruest(h, 1.5, 1.5)
 
 
 def dachtuch(h, punkte, breit, feld="tuch", teile=6, quer=(1, 0, 0), wellen=0.012, schraeg=0.0):
@@ -233,13 +241,16 @@ def storehouse(h):
     h.stamm((0, 3.4, 0), (0.02, 4.56, 0), 0.058, 0.044, 0.01, 1, 6, "stange", (None, None)); h.gedreht((0.02, 4.54, 0), [(0.03, 0), (0.08, 0.03), (0.08, 0.08), (0.0, 0.20)], 6, "bronze", kante=30); w = np.radians(24); laengs, quer = v3(COS(w), 0, SIN(w)), v3(-SIN(w), 0, COS(w)); G = []
     for v in np.linspace(0, 1, 3): L = 1.50 * (0.76 + 0.24 * abs(2 * v - 1)); a = np.linspace(0, 1, 9)[:, None]; G.append(v3(0.03, 4.50 - 0.92 * v, 0) + laengs * (a * L) + quer * (0.12 * a * SIN(a * 6.0 + v * 0.6)) - OBEN * (0.12 * a ** 1.6))
     h.tuch(G, "banner", 0.02); aufnaeher(h, G, SONNE, 0.40, 0.5, 0.30, 1, 0.024); aufnaeher(h, G, SONNE, 0.40, 0.5, 0.30, -1, 0.024)
-    # Vorräte, auf jeder Seite andere
+    # Vorräte, auf jeder Seite andere. Sie stehen im Schatten, sollen aber das Erste sein, was man sieht: licht macht ihn halb so dunkel
+    vorrat = len(h.stuecke)
     fass(h, (-0.84, 0.17, 1.06), 0.30, 0.74, um_y=20); fass(h, (-0.24, 0.17, 1.12), 0.26, 0.60, "frucht", um_y=70); von = len(h.stuecke); fass(h, (0, 0, 0), 0.24, 0.56, boden=True, um_y=30); stellen(h, von, (-0.66, 1.15, 0.72), um_x=90, um_y=-8)
     sack(h, (0.34, 0.17, 1.14), 0.25, 0.50, "korn"); sack(h, (0.86, 0.17, 1.04), 0.28, 0.58, um_y=100); sack(h, (0.56, 0.55, 0.90), 0.26, 0.50, um_y=60); kiste(h, (0.52, 0.17, 0.86), (0.60, 0.40, 0.34)); korb(h, (0.62, 0.17, 1.32), 0.16, 0.22)
     for x in (-0.14, 0.24): garbe(h, (x, 1.70, 1.12 + r.normal() * 0.03), 0.10, r.uniform(0.36, 0.46))
     for x, y_, l in ((-1.29, 0.33, 1.0), (-0.97, 0.33, 0.96), (-1.27, 0.64, 0.92), (-0.95, 0.63, 0.98), (-1.10, 0.92, 0.90)): h.stamm((x, y_, -l + r.normal() * 0.04), (x, y_ + 0.01, l * 0.72 + r.normal() * 0.05), 0.160, 0.150, 0.02, 1, 7, enden=("hirn0", "hirn2"))
     for m, g in (((1.13, 0.37, 0.14), (0.46, 0.38, 0.52)), ((1.12, 0.36, -0.46), (0.44, 0.36, 0.60)), ((1.10, 0.35, -0.98), (0.46, 0.35, 0.36)), ((1.10, 0.74, -0.12), (0.42, 0.36, 0.62)), ((1.08, 0.72, -0.74), (0.40, 0.34, 0.48))): x = m[0] + g[0] / 2; h.quader(((x + 0.76) / 2, m[1], m[2]), (x - 0.76, g[1], g[2]), fase=0.04, uneben=0.08, ohne="u" if m[2] - g[2] / 2 < -0.72 else "ul")
     kiste(h, (-0.60, 0.17, -1.10), (0.62, 0.50, 0.50), um_y=4); kiste(h, (0.12, 0.17, -1.12), (0.56, 0.44, 0.44), um_y=-6); kiste(h, (-0.58, 0.655, -1.08), (0.50, 0.42, 0.42), um_y=-5); sack(h, (0.72, 0.17, -1.06), 0.26, 0.54)
+    for s in h.stuecke[vorrat:]: s["licht"] = 0.6
+    geruest(h, 1.5, 1.5)
 
 
 def giebel(h, x0, x1, unten, dach, z, k, breit=(0.22, 0.38)):
@@ -273,7 +284,7 @@ def hammer(h):
 
 
 def smithy(h):
-    """Schmiede: Giebel nach vorn, offen, links ein großer viereckiger Steinkamin, dunkles Schieferdach. Esse, Amboss, Trog, Schild mit Hammer."""
+    """Schmiede: Giebel nach vorn, offen, links ein großer viereckiger Steinkamin, dunkles Schieferdach. Esse, Amboss, Trog, auf dem Giebel ein großer Hammer."""
     r = h.r; mauer(h, (-1.47, -1.47, 1.47, 1.40, -0.02), (-1.44, -1.44, 1.44, 1.38, 0.07), 1, "bruchstein", 0, "bruchstein", 2)
     # Kamin mit Esse: unten breit, über der Schulter schlank
     k = [(-1.47, -0.98, -0.44, 0.14), (-1.46, -0.97, -0.45, 0.13), (-1.42, -0.94, -0.48, 0.08), (-1.38, -0.90, -0.56, 0.04)]; ys = (1.24, 1.55, 2.05, 4.34)
@@ -303,11 +314,11 @@ def smithy(h):
         for z in (1.60, -1.60): h.balken((s * 1.775, 2.025, z), (-s * 0.02, 3.42, z), 0.15, 0.20, 0.0, 2, enden=("hirn4", None))
     h.balken((0, 3.46, -1.78), (0, 3.46, 1.81), 0.18, 0.16, 0.0, 1)
     for z, k in ((1.28, 1), (-1.38, -1)): giebel(h, -1.42, 1.42, 2.0, lambda q: np.interp(abs(q), x[::-1], y[::-1]) - 0.045, z, k)
-    G = []  # Vordach aus Tuch
-    for v in np.linspace(0, 1, 4): a = np.linspace(-1, 1, 11); G.append(np.stack([a * (1.20 + 0.32 * v), 2.27 - 0.25 * v - 0.05 * SIN(PI * v) - 0.05 * v * COS(a * PI * 1.5) ** 2 + 0.03 * v, np.full(11, 1.36 + 0.47 * v)], 1))
-    h.tuch(G, "tuch", 0.03); saumband(h, G, 0.08)
-    # Plane auf dem Dach, mit Seilen und Steinen beschwert
-    P = [ort(-1, t, 0) + eins(v3(-0.75, 1, 0)) * 0.12 for t in (0.66, 0.84)] + [v3(-0.11, 3.585, 0), v3(0.11, 3.585, 0)] + [ort(1, t, 0) + eins(v3(0.75, 1, 0)) * 0.12 for t in (0.84, 0.64, 0.44, 0.24)]; G = dachtuch(h, [q - v3(0, 0, 0.36) for q in P], 1.28, quer=(0, 0, -1), teile=6, schraeg=0.10); aufnaeher(h, G, HAMMER, 0.45, 0.68, 0.45, luft=0.04)
+    G = []  # Steiles Vordach aus Tuch mit dem Amboss: So geneigt sieht man ihn aus der Karte und als Figur gleich gerade. Auf der Dachseite wäre er immer für eine der beiden schief
+    for v in np.linspace(0, 1, 5): a = np.linspace(-1, 1, 11); G.append(np.stack([a * (0.80 + 0.66 * v), 2.74 - 0.70 * v - 0.05 * SIN(PI * v) - 0.05 * v * COS(a * PI * 1.5) ** 2, np.full(11, 1.39 + 0.44 * v)], 1))
+    h.tuch(G, "tuch", 0.03); saumband(h, G, 0.08); aufnaeher(h, G, AMBOSS, 0.5, 0.50, 0.36, luft=0.03)
+    # Plane auf dem Dach
+    P = [ort(-1, t, 0) + eins(v3(-0.75, 1, 0)) * 0.12 for t in (0.66, 0.84)] + [v3(-0.11, 3.585, 0), v3(0.11, 3.585, 0)] + [ort(1, t, 0) + eins(v3(0.75, 1, 0)) * 0.12 for t in (0.84, 0.64, 0.44, 0.24)]; G = dachtuch(h, [q - v3(0, 0, 0.36) for q in P], 1.0, quer=(0, 0, -1), teile=5, schraeg=0.10); saumband(h, G)
     h.balken((-0.84, 2.62, 1.36), (0.84, 2.64, 1.36), 0.15, 0.17, 0.0, 1, enden=(None, None)); h.balken((0, 2.70, 1.35), (0.01, 3.36, 1.35), 0.16, 0.14, 0.0, 1, enden=(None, None))  # Kehlbalken und Firstsäule
     von = len(h.stuecke); h.balken((0, -0.10, 0), (0, 0.62, 0), 0.115, 0.115, 0.0, 1, feld="stange", enden=(None, "hirn3"), farbe=v3(1, 0.97, 0.92)); h.quader((0.02, 0.44, 0), (0.66, 0.27, 0.27), feld="eisen", fase=0.05, uneben=0.06, farbe=v3(1, 1, 1))
     for q in (0.02, 0.09): t = np.arange(6) * PI / 3; h.seil(np.stack([0.095 * COS(t), q + 0.02 * SIN(t + q * 40), 0.095 * SIN(t)], 1), 0.03, 4, True)
@@ -322,8 +333,11 @@ def smithy(h):
     flaeche(h, [(-0.37, 0.37, 0.16), (0.37, 0.37, 0.16), (0.37, 0.37, -0.16), (-0.37, 0.37, -0.16)], "wasser"); stellen(h, von, (0.78, 0.06, 1.02), um_y=-8)
     kiste(h, (-0.82, 0.06, 0.98), (0.66, 0.40, 0.52), um_y=5); w = np.arange(8) * PI / 4 + 0.39; h.deckel(np.stack([-0.82 + COS(w) * 0.30, np.full(8, 0.45), 0.98 - SIN(w) * 0.23], 1), "kohle", mitte=(-0.80, 0.66, 0.98), zeigt=OBEN)
     h.balken((-0.28, 1.62, -0.99), (1.16, 1.64, -0.99), 0.05, 0.07, 0, 1)
-    for x in (0.05, 0.50): von = len(h.stuecke); (zange if x < 0.5 else hammer)(h); stellen(h, von, (x, 1.60, -0.94), um_z=r.normal() * 5)
-    h.feuer.append(((-0.95, 0.95, 0.20), 0.95, 0.9))
+    for x, werkzeug in ((-0.05, zange), (0.33, hammer)):  # groß genug, dass man sie von vorn erkennt
+        von = len(h.stuecke); werkzeug(h)
+        for s in h.stuecke[von:]: s["P"] = s["P"] * 1.6
+        stellen(h, von, (x, 1.66, -0.93), um_z=r.normal() * 4)
+    h.feuer.append(((-0.95, 0.95, 0.20), 0.95, 0.9)); geruest(h, 1.5, 1.5)
 
 
 HAEUSER = {"hut": (hut, 11), "storehouse": (storehouse, 23), "smithy": (smithy, 31)}

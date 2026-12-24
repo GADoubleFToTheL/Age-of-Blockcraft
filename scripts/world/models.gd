@@ -5,8 +5,12 @@ extends RefCounted
 const WEAPON_DIR: String = "res://assets/weapons/"
 const HEAD: String = "head"  ## so heißt im Modell das Material von Klinge oder Werkzeug-Kopf
 const CLOTH: String = "cloth"  ## so heißt im Modell das Material von Fahnen, Planen und Vorhängen
+const SCAFFOLD: String = "site"  ## so heißt im Modell das Gerüst, das nur auf der Baustelle steht
+const SITE_SHADER: Shader = preload("res://assets/buildings/site.gdshader")
+const EMBERS: Color = Color(0.3, 0.3, 0.35)  ## Feuer und Kristalle auf der Baustelle: noch dunkel
 
 static var _cloths: Dictionary[Color, BaseMaterial3D] = {}  ## Volksfarbe -> Stoff; alle Häuser haben dasselbe Bild, deshalb teilen sie ihn
+static var _sites: Dictionary[BaseMaterial3D, ShaderMaterial] = {}  ## Oberfläche des fertigen Hauses -> dieselbe auf der Baustelle
 
 
 ## Lädt ein Modell; null, wenn die Datei fehlt. Jede Fläche ist nur von vorn zu sehen: Die Dateien verlangen „von beiden Seiten“, bei dünnen
@@ -92,6 +96,32 @@ static func dye(root: Node3D, color: Color) -> bool:
 			mesh.set_surface_override_material(surface, _cloths[color])
 			found = true
 	return found
+
+
+## Zeigt ein Haus als Baustelle mit Gerüst: Es steht erst bis zur Höhe built.y, der Dachrand jenseits von built.x und built.z kommt zuletzt.
+## finished: Gerüst weg, und jede Fläche hat wieder ihr eigenes Material.
+static func show_site(root: Node3D, built: Vector3, finished: bool) -> void:
+	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		var scaffold: bool = mesh.name == SCAFFOLD
+		mesh.visible = not (scaffold and finished)
+		mesh.set_instance_shader_parameter("built", Vector3.ONE * 99.0 if scaffold else built)
+		for surface: int in mesh.mesh.get_surface_count():
+			var material: Material = mesh.get_active_material(surface)
+			if finished and material is ShaderMaterial:
+				mesh.set_surface_override_material(surface, _sites.find_key(material))
+			elif not finished and material is BaseMaterial3D:
+				mesh.set_surface_override_material(surface, _site_of(material as BaseMaterial3D))
+
+
+static func _site_of(material: BaseMaterial3D) -> ShaderMaterial:
+	if not _sites.has(material):
+		var site := ShaderMaterial.new()
+		site.shader = SITE_SHADER
+		site.set_shader_parameter("painting", material.albedo_texture)
+		site.set_shader_parameter("relief", material.normal_texture)
+		site.set_shader_parameter("dye", EMBERS if material.emission_enabled else material.albedo_color)
+		_sites[material] = site
+	return _sites[material]
 
 
 ## Färbt nur dieses eine Modell ein.

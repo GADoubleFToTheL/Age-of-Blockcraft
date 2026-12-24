@@ -297,18 +297,37 @@ func test_aiming_at_the_visible_top_of_a_model_hits_the_building() -> void:
 
 
 func test_building_with_model_hides_the_box_and_stands_on_the_ground() -> void:
-	var data: Dictionary = {"size": [3, 2, 3], "build_time": 10.0, "model": [{"part": "survival/tent-canvas", "scale": 5.0}]}
+	var hut: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	hut.setup("hut", {"size": [3, 2, 3], "model": [{"part": "hut"}]}, Vector3i(4, 10, 4))
+	assert_bool((hut.get_node("Mesh") as MeshInstance3D).visible).is_false()
+	assert_float(hut.position.y + hut._model.position.y).is_equal_approx(10.0, 0.001)
+
+
+## Die Baustelle wird von unten nach oben sichtbar statt gestaucht. Fertig hat das Haus wieder seine eigenen Oberflächen und kein Gerüst.
+func test_site_is_cut_off_at_the_progress_and_whole_when_finished() -> void:
+	var village := Village.new(5)
+	village.cloth = Color.RED
 	var site: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
-	site.setup("hut", data, Vector3i(4, 10, 4), true)
-	assert_bool((site.get_node("Mesh") as MeshInstance3D).visible).is_false()
-	assert_float(site.position.y + site._model.position.y).is_equal_approx(10.0, 0.001)
-	var mesh := site._model.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	# Baustelle: durchsichtig und erst ein Stück hoch; fertig: voll da.
-	assert_float(mesh.transparency).is_greater(0.0)
-	assert_float(site._model.scale.y).is_less(0.1)
-	site.add_work(10.0)
-	assert_float(mesh.transparency).is_equal(0.0)
-	assert_float(site._model.scale.y).is_equal(1.0)
+	site.setup("hut", {"size": [3, 2, 3], "build_time": 10.0, "model": [{"part": "hut"}]}, Vector3i(4, 10, 4), true, village)
+	var house := site._model.find_child("haus", true, false) as MeshInstance3D
+	var scaffold := site._model.find_child(Models.SCAFFOLD, true, false) as MeshInstance3D
+	assert_float(house.get_instance_shader_parameter("built").y).is_equal_approx(Building.SITE_START, 0.001)  # gleich etwas zu sehen
+	site.load_state({"progress": 0.4})
+	site.add_work(1.0)
+	assert_that(site._model.scale).is_equal(Vector3.ONE)
+	assert_float(house.get_instance_shader_parameter("built").y).is_equal_approx(site._top / 2.0, 0.001)
+	assert_bool(scaffold.visible).is_true()
+	for finished: bool in [false, true]:
+		if finished:
+			site.add_work(5.0)
+		for surface: int in house.mesh.get_surface_count():
+			var own := house.mesh.surface_get_material(surface) as BaseMaterial3D
+			var now: Material = house.get_active_material(surface)
+			var color: Color = Color.RED if own.resource_name == Models.CLOTH else Color.WHITE
+			assert_that(now.albedo_color if finished else now.get_shader_parameter("dye")).is_equal(color)
+			if finished and own.resource_name != Models.CLOTH:
+				assert_object(now).is_same(own)
+	assert_bool(scaffold.visible).is_false()
 
 
 func test_village_colour_touches_only_the_cloth() -> void:

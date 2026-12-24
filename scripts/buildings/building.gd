@@ -3,12 +3,13 @@ extends StaticBody3D
 ## Ein Gebäude: Kasten mit Kollision. Größe, Farbe und Bauzeit aus data/buildings.json.
 ## Aussehen: "model" nennt Teile aus assets/buildings/ – {"part", "at" (Blöcke ab Mitte der Grundfläche),
 ## "scale" (Zahl oder [x, y, z]), "turn" (Grad)}. Ohne "model" bleibt der einfarbige Kasten.
-## Als Baustelle (as_site) ist es erst halb durchsichtig und wächst mit dem Baufortschritt von unten nach oben.
+## Als Baustelle (as_site) wächst es mit dem Baufortschritt Schicht für Schicht von unten nach oben und trägt ein Gerüst.
 
 signal finished
 signal destroyed
 
-const SITE_ALPHA: float = 0.4
+const SITE_ALPHA: float = 0.4  ## Baustelle des einfarbigen Kastens
+const SITE_START: float = 0.3  ## so viele Blöcke hoch steht jede Baustelle von Anfang an: Sockel und Pfosten
 const PART_DIR: String = "res://assets/buildings/"
 
 var building_id: String
@@ -57,11 +58,11 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	shape.size = Vector3(size)
 	($Collision as CollisionShape3D).shape = shape
 	progress = 0.0 if as_site and build_time() > 0.0 else 1.0
+	_top = size.y if _model == null else maxf(size.y, Models.bounds_of(_model).end.y)
 	_show_progress()
 	max_health = float(building_data.get("health", 100.0))
 	health = max_health
 	_health_bar = Combat.make_health_bar(size.x)
-	_top = size.y if _model == null else maxf(size.y, Models.bounds_of(_model).end.y)
 	_health_bar.position.y = _top - size.y / 2.0 + 0.5
 	add_child(_health_bar)
 
@@ -294,9 +295,7 @@ static func build_model(parts: Array) -> Node3D:
 
 func _show_progress() -> void:
 	if _model != null:
-		_model.scale.y = maxf(progress, 0.05)  # wächst vom Boden nach oben
-		for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
-			mesh.transparency = 0.0 if is_finished() else 1.0 - SITE_ALPHA
+		Models.show_site(_model, Vector3(size.x / 2.0, maxf(progress * _top, SITE_START), size.z / 2.0), is_finished())
 		return
 	var mesh: MeshInstance3D = $Mesh
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED if is_finished() else BaseMaterial3D.TRANSPARENCY_ALPHA
