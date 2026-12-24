@@ -59,7 +59,7 @@ func test_everybody_wears_the_folk_colour() -> void:
 				dyed += int(alpha < 0.5)
 				lowest = minf(lowest, alpha)
 		var share: float = 16.0 * dyed / (picture.get_width() * picture.get_height())
-		assert_float(share).override_failure_message("%s trägt auf %.0f %% des Bilds Volksfarbe" % [id, share * 100.0]).is_between(0.08 if id.begins_with("Einheit") else 0.02, 0.6)
+		assert_float(share).override_failure_message("%s trägt auf %.0f %% des Bilds Volksfarbe" % [id, share * 100.0]).is_between(0.08 if id.begins_with("Einheit") else 0.03, 0.6)
 		assert_float(lowest).override_failure_message("%s: Alpha %.2f" % [id, lowest]).is_greater(0.19)
 
 

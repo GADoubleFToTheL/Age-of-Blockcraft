@@ -617,8 +617,11 @@ def zipfel(f, teil, x=0.0, stoff=VOLK, ende=GOLDBORTE, unten=-0.42, seite="left"
 
 
 def mage():
-    """Magier: großer geknickter Spitzhut mit Goldband, blau-violette Robe mit Goldsaum, langer weißer Bart. Schärpe in der Volksfarbe."""
+    """Magier: großer geknickter Spitzhut mit Goldband, blau-violette Robe mit Goldsaum, langer weißer Bart. Schärpe und Ärmelband in der Volksfarbe."""
     f = neu(); futter = werk(["#0c0826", "#1e164f", "#352a80", "#574aa8", "#8f84d6"]); teile = robe(f, ROBE); zipfel(f, teile["leg-left"])
+    for seite in SEITEN:
+        for y, breit, dick, stoff in ((-0.632, 0.125, 0.010, VOLK), (-0.562, 0.022, 0.014, GOLDBORTE)):
+            f["arm-" + seite].form(strap(teile["arm-" + seite], (0, y, 0), (0, 1, 0), breit, dick, 0.005), stoff)
     # Oberkörper: Robe vorn offen über hellem Untergewand, Schärpe, Schulterkragen
     g = f["torso"]; g.form(auflage(teile["torso"], Flaeche([(-0.115, 1.25), (0.115, 1.25), (0.045, 0.50), (-0.045, 0.50)]), 0.006), LEIN)
     for s in (1, -1): g.form(band(teile["torso"], [(0.135 * s, 1.25), (0.060 * s, 0.50)], 0.050, 0.020), GOLDBORTE)
@@ -1165,13 +1168,13 @@ def builder():
 
 
 def marksman():
-    """Schützin: türkiser Jägerhut mit langer Feder, kurzer Umhang mit Goldspange, schwarzer Zopf, Köcher. Schärpe in der Volksfarbe."""
+    """Schützin: türkiser Jägerhut mit langer Feder, kurzer Umhang mit Goldspange, schwarzer Zopf, Köcher. Schärpe und Armbinde in der Volksfarbe."""
     f = neu()
     for seite, s in SEITEN.items():
         schuh = stiefel(f, seite, WILDLEDER, -0.40, schnur=True); hose, _ = bein(f, seite, WOLLE, seed=101, bund=-0.40); rock, t = schoss(f, seite, PETROL, -0.30, 0.020, seed=88)
         f["leg-" + seite].form(strap(t, (0, -0.262, 0), (0, 1, 0), 0.036, 0.009, 0.004), GOLDBORTE); bein_huelle(f, seite, schuh, [(-0.37, 0.172, 0.182, 0.06)], rock)
         f["arm-" + seite].huelle(arm(f, seite, LEIN, ton="braun", kurz=-0.56, rolle=False, seed=66, schiene=GURT))
-    zipfel(f, rohrform(rock), ende=None, unten=-0.24, seite="right")
+    zipfel(f, rohrform(rock), ende=None, unten=-0.24, seite="right"); armbinde(f, "left", y=-0.46)
     g = f["torso"]; _, t = rumpf(f, PETROL, seed=93); g.form(auflage(t, Flaeche([(-0.055, 1.2), (0.055, 1.2), (0.030, 0.70), (-0.030, 0.70)]), 0.005), LEIN)
     g.form(naht(grow(t, 0.004), [[(x * k, y), (-x * k, y - 0.07)] for y, x in ((0.98, 0.072), (0.90, 0.067), (0.82, 0.062)) for k in (1, -1)], dick=0.008, stich=None), FADEN)
     g.huelle(RUMPF[:2] + [(0.335, 0.404, 0.300, 0.08), *schaerpe(f, x=-0.20, seed=38), (0.525, 0.390, 0.284, 0.08)] + BRUST)
