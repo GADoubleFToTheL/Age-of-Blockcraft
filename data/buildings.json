@@ -265,9 +265,7 @@
 			2
 		],
 		"color": "#3f3a6b",
-		"model": [
-			{"part": "survival/workbench", "scale": 5.6}
-		],
+		"model": [{"part": "rune_table"}],
 		"foundation": "stone",
 		"opens": "enchanting"
 	},
