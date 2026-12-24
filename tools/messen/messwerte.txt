@@ -261,3 +261,8 @@ Beim Gegner ist der Boden 192 Blöcke weit zu sehen nach 5,45 / 4,80 s
 ## tempo.gd auf ruhigem Rechner (alle anderen Läufe angehalten), Zeichnen 5 / 9 ms: Bilder je Sekunde, längstes Bild, Rechenzeit je Spielschritt
 Anfang 131 / 94, 20 / 18 ms, 4,7 / 2,1 ms; 80 Leute 100 / 69, 30 / 29 ms, 7,7 / 5,9 ms; 140 Leute 82 / 54, 37 / 40 ms, 9,4 / 8,2 ms;
 200 Leute 62 / 38, 36 / 65 ms, 11,1 / 10,7 ms. Spieltempo immer 100 %. Unter voller Last nur 34 / 25 Bilder mit 200 Leuten: Solche Werte gelten nicht.
+
+# Licht (Fahrplan 4.1, Dezember 2026), Bildwerte 0 bis 255
+## Neutrales Licht: feste Seitenhelligkeit der Blöcke gar nicht / in der Farbe (vorher) / in AO (jetzt), dieselben Stellen im selben Lauf
+Höhle mit Lampe, Wand gegen Boden 1,35 / 1,18 / 1,33; Laubkante in der Morgensonne 1,39 / 1,28 / 1,38; Mittagsbild AO gegen Farbe +0,3 %
+Stein im Schatten: Ost/West 9,3 % dunkler als Nord/Süd, Nord/Süd 5,6 % dunkler als oben; Blau zu Rot vorher 1,16 bis 1,25, jetzt 0,93 bis 0,97
