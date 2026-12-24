@@ -154,7 +154,7 @@ func test_menu_asks_for_difficulty_and_class() -> void:
 	assert_int(_texts(menu).filter(func(text: String) -> bool: return text.begins_with("Ohne Gegner")).size()).is_equal(2)  # friedliche Welt
 	_button(menu, "Zurück").pressed.emit()
 	assert_bool(_button(menu, "Beenden") != null).is_true()
-	menu._show_modes(3, false)
+	menu._show_modes(3)
 	_button(menu, "Lang").pressed.emit()
 	assert_bool(_button(menu, "Heiler") == null and _button(menu, "Leicht") != null).is_true()
 	assert_bool(_texts(menu).any(func(text: String) -> bool: return text.contains("ersten 22 Minuten") and text.contains("nach 12 Minuten"))).is_true()  # „Schwer“ im Modus „Lang“

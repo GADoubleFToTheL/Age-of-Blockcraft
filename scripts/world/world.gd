@@ -29,13 +29,18 @@ var _autosave_left: float = 0.0
 var _saving: bool = false
 var _last_save_ok: bool = false
 var _leave_unsaved: bool = false  ## das Speichern beim Verlassen ist schon einmal gescheitert: die nächste Wahl geht ohne
+var _answer: String = "overwrite"  ## letzte Antwort auf die Frage, ob ein anderer Stand überschrieben werden darf (OverwriteWindow)
+var _declined: String = ""  ## Kennung des Stands, der bleiben soll: seinetwegen fragt das automatische Speichern nicht noch einmal
 var _mode: Dictionary  ## gewählter Spielmodus (data/modes.json): Ziel und ob es einen Gegner gibt  ## zuletzt gemeldetes Spielende ("won"/"lost"); jedes wird nur einmal gemeldet
 
 
 func _ready() -> void:
 	_mode = GameData.mode()
-	# Laden: der Startbildschirm hat geprüft, dass der Stand lesbar ist. Ist er es doch nicht, beginnt ein neues Spiel.
+	# Laden: der Startbildschirm hat geprüft, dass der Stand lesbar ist. Ist er es doch nicht, beginnt ein neues Spiel. Das wird
+	# nicht gespeichert, sonst verdrängte es auf dem Platz den vorigen Stand.
 	var saved: Dictionary = SaveGame.read(GameSession.slot) if GameSession.load_save and GameSession.slot > 0 else {}
+	if GameSession.load_save and saved.is_empty():
+		GameSession.slot = 0
 	if not saved.is_empty():  # vor dem Einlesen der Daten: davon hängt ab, wie stark der Gegner ist
 		GameSession.difficulty_id = String(SaveGame.read_header(GameSession.slot).get("difficulty", GameSession.DEFAULT_DIFFICULTY))
 	var blocks: Dictionary = GameData.load_game(GameData.BLOCKS_PATH)
@@ -143,7 +148,8 @@ func _ready() -> void:
 	for village: Village in _villages:
 		village.changed.connect(_check_end)  # ein zerstörtes Gebäude meldet das Dorf als Änderung
 		village.research.changed.connect(_check_end)  # Ziel "Zeitalter erreichen"
-	_player.show_message("Der Spielstand war nicht lesbar – ein neues Spiel beginnt" if GameSession.load_save and saved.is_empty() else note, 8.0)
+	_player.show_message("Der Spielstand war nicht lesbar. Dieses neue Spiel wird nicht gespeichert: Esc führt zum Startbildschirm."
+		if GameSession.load_save and saved.is_empty() else note, 8.0)
 
 
 func _exit_tree() -> void:
@@ -184,7 +190,7 @@ func _process(delta: float) -> void:
 		_autosave_left -= delta
 		if _autosave_left <= 0.0:
 			_autosave_left = _autosave_seconds
-			save_game()
+			save_game("auto")
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
 	for village: Village in _villages:
 		village.research.add_points(village.research_per_second() * delta)
@@ -357,7 +363,8 @@ func _block_id(library: VoxelBlockyLibrary, block_name: String) -> int:
 
 ## Schreibt den Spielstand auf den gewählten Platz (ohne Platz: nichts). Als Hintergrund-Aufgabe: sie wartet,
 ## bis das Gelände seine Änderungen herausgegeben hat (await). true = gespeichert.
-func save_game() -> bool:
+## cause: "auto" = automatisches Speichern, "leave" = beim Verlassen, "" = der Spieler will es so.
+func save_game(cause: String = "") -> bool:
 	if GameSession.slot <= 0:
 		return false
 	if _saving:  # es läuft schon ein Speichern (z. B. das automatische): dessen Ende abwarten genügt
@@ -374,14 +381,29 @@ func save_game() -> bool:
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(),
 		"ai": {} if _ai == null else _ai.save_state(),
 		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported}}
-	var ok: bool = SaveGame.write(GameSession.slot, header, state)
+	var ok: bool = await _may_overwrite(header, cause) and SaveGame.write(GameSession.slot, header, state)
 	_saving = false
 	_last_save_ok = ok
 	if ok:
 		_leave_unsaved = false  # der nächste Fehlschlag beim Verlassen warnt wieder
 	if not ok or not _player.is_building():  # im Bau-Modus steht dort der Bau-Hinweis: den lässt das automatische Speichern stehen
-		_player.show_message("Gespeichert" if ok else "Speichern fehlgeschlagen!", 3.0)
+		_player.show_message("Gespeichert" if ok else "Speichern fehlgeschlagen!" if _answer == "overwrite"
+			else "Nicht gespeichert: Auf deinem Platz liegt ein anderer Spielstand", 3.0 if ok else 6.0)
 	return ok
+
+
+## Liegt auf dem Platz ein Stand, den dieses Spiel nicht kennt, entscheidet der Spieler. Das automatische Speichern fragt wegen
+## desselben Stands nur einmal, danach meldet es nur noch, dass es nicht speichert.
+func _may_overwrite(header: Dictionary, cause: String) -> bool:
+	var other: String = SaveGame.other_save(GameSession.slot)
+	if other.is_empty():
+		_answer = "overwrite"
+	elif cause == "auto" and other == _declined:
+		_answer = "back"  # nicht "skip": ein Verlassen, das gerade auf dieses Speichern wartet, darf nicht ohne Frage gehen
+	else:
+		_answer = await OverwriteWindow.ask(_player.get_node("HUD"), header, cause == "leave")
+	_declined = "" if _answer == "overwrite" else other
+	return _answer == "overwrite"
 
 
 ## Ein Dorf für den Spielstand. Das Hauptlager als Platz in der Gebäude-Liste (-1 = keins).
@@ -453,10 +475,13 @@ func _on_menu_chosen(action: String) -> void:
 ## Scheitert das Speichern, bleibt das Spiel offen (sonst wäre der Fortschritt ohne Warnung weg). Erst die zweite
 ## Wahl verlässt es dann ohne Speichern.
 func _leave(to_menu: bool) -> void:
-	if GameSession.slot > 0 and not await save_game() and not _leave_unsaved:
-		_leave_unsaved = true
-		_player.show_message("Speichern fehlgeschlagen! Noch einmal wählen, um ohne Speichern zu gehen.", 10.0)
-		return
+	if GameSession.slot > 0 and not await save_game("leave"):
+		if _answer == "back":
+			return
+		if _answer == "overwrite" and not _leave_unsaved:
+			_leave_unsaved = true
+			_player.show_message("Speichern fehlgeschlagen! Noch einmal wählen, um ohne Speichern zu gehen.", 10.0)
+			return
 	if to_menu:
 		get_tree().change_scene_to_file(MENU_SCENE)
 	else:

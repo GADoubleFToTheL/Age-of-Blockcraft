@@ -52,6 +52,12 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 **Spielstände**
 - Neue Blöcke in `data/blocks.json` immer ans Ende. `SaveGame.VERSION` bleibt 1: Neue Werte beim Laden mit `get(name, vorgabe)` lesen,
   Unbekanntes weglassen. Alte Stände liegen in `tests/saves/` und müssen laden.
+- Lesen und schreiben nur über `SaveGame`. Je Platz: `slot_1.sav` (letzter Stand), `slot_1_previous.sav` (voriger), `slot_1.sav.tmp` (nur während
+  des Schreibens), `slot_1_damaged_1.sav` … (beschädigt, bleibt liegen). In der Datei stehen Kopfdaten, Stand und eine Prüfzahl (MD5 über beides).
+  Stände von vor der Prüfzahl gelten als heil, wenn sie wieder gepackt genau dieselben Bytes ergeben; ein geänderter Wert fällt dort nicht immer auf.
+- Godot kann nicht erzwingen, dass etwas wirklich auf der Platte ist, und Windows löscht beim Umbenennen erst das Ziel. Deshalb die Reihenfolge in
+  `SaveGame.write`, und deshalb wird ein Stand erst nach einer Minute zum vorigen. `test_power_failure_at_every_step_of_saving` geht jeden Zwischenstand durch.
+- `SaveGame.read` und `remember` machen den Stand auf dem Platz zum eigenen: Er wird ohne Rückfrage überschrieben. Zum bloßen Ansehen `read_header` nehmen.
 - Gebäude merken sich ihr Leben als Anteil (`health` und `max_health`). Ändert sich `health` in `data/buildings.json`, bleiben heile Gebäude heil.
   Stände von vor dieser Regel nennen kein `max_health`; dann gilt `worth` als altes volles Leben. Beim Lager also `worth` nicht ändern.
 - Beim Laden zählt die Reihenfolge: erst Klasse, dann Inventar, dann Leben (sonst wird das Leben am falschen Höchstwert gekappt).

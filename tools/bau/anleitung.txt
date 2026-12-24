@@ -685,6 +685,15 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
   "Speichern fehlgeschlagen!", der alte Stand bleibt erhalten und das
   Spiel bleibt offen. Wählst du noch einmal "Beenden", schließt es ohne
   Speichern.
+- NICHTS GEHT VERLOREN: Zu jedem Platz hebt das Spiel auch den vorigen Stand
+  auf. Geht der Strom aus, während gespeichert wird, kann der letzte Stand
+  kaputt sein. Das Spiel merkt das: Am Platz steht dann "Der letzte
+  Spielstand ist beschädigt oder fehlt" und darunter, was der vorige Stand
+  enthält. Mit "Vorigen Stand laden" spielst du dort weiter.
+- "ANDEREN SPIELSTAND ÜBERSCHREIBEN?": Diese Frage kommt, wenn auf deinem
+  Platz inzwischen ein anderer Stand liegt, meistens weil das Spiel in zwei
+  Fenstern offen ist. Du siehst beide mit Klasse, Spielzeit und Datum und
+  entscheidest, welcher bleibt. Mit Esc spielst du erst einmal weiter.
 - GESPEICHERT WIRD: der Schwierigkeitsgrad, alles Abgebaute und Gebaute, deine
   Figur mit Inventar, Klasse, Erfahrung und Klassenbaum,
   beide Dörfer (Vorrat, Gebäude, Baustellen, Ausbildung, Forschung),
@@ -698,8 +707,9 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
 - Die Spielstände liegen auf deinem PC. Tippe dazu in die Adresszeile
   des Explorers:
   %APPDATA%\Godot\app_userdata\Age of Blockcraft\saves
-  Wer einen Stand loswerden will, löscht dort die Datei slot_1.sav,
-  slot_2.sav oder slot_3.sav.
+  slot_1.sav ist der letzte Stand von Platz 1, slot_1_previous.sav der
+  vorige. Wer einen Platz leeren will, löscht alle Dateien, die mit slot_1
+  anfangen (für Platz 2 und 3 genauso).
 - Nach einem großen Update kann ein alter Spielstand unbrauchbar werden.
   Dann steht am Platz "nicht ladbar" und warum; es stürzt nichts ab.
 - Die Landschaft ist in jedem neuen Spiel dieselbe.

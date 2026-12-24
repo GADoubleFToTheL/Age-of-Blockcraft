@@ -63,10 +63,15 @@ static func slot_text(slot: int, header: Dictionary, modes: Dictionary, problem:
 		return "Platz %d – leer" % slot
 	if not problem.is_empty():
 		return "Platz %d – nicht ladbar: %s" % [slot, problem]
+	return "Platz %d – %s" % [slot, save_text(header, modes, classes, difficulties)]
+
+
+## Was in einem ladbaren Spielstand steckt: die Zeile oben ohne den Platz.
+static func save_text(header: Dictionary, modes: Dictionary, classes: Dictionary, difficulties: Dictionary) -> String:
 	var mode: Dictionary = modes[header["mode"]]
 	var difficulty: Dictionary = difficulties.get(header.get("difficulty", GameSession.DEFAULT_DIFFICULTY), {}) if _has_enemy(mode) else {}
 	var hero: Dictionary = classes.get(header.get("class", ""), {})
-	return "Platz %d – %s%s%s · %s · %s" % [slot, String(mode.get("name", header["mode"])),
+	return "%s%s%s · %s · %s" % [String(mode.get("name", header["mode"])),
 		"" if difficulty.is_empty() else " · Gegner: %s" % String(difficulty.get("name", "?")),
 		"" if hero.is_empty() else " · %s, Stufe %d" % [String(hero.get("name", "?")), int(header.get("level", 1))],
 		SaveGame.play_time_text(float(header.get("play_time", 0.0))), String(header.get("saved_at", ""))]
@@ -78,29 +83,46 @@ func _show_slots() -> void:
 	for slot: int in range(1, SaveGame.SLOTS + 1):
 		var header: Dictionary = SaveGame.read_header(slot)
 		var problem: String = SaveGame.slot_problem(slot, _block_names, _modes)
+		var restorable: bool = problem == SaveGame.BROKEN and SaveGame.slot_problem(slot, _block_names, _modes, true).is_empty()
+		if restorable:
+			header = SaveGame.read_header(slot, true)
+			var warning := Label.new()
+			warning.text = "Platz %d – Der letzte Spielstand ist beschädigt oder fehlt. Der vorige ist noch da:" % slot
+			warning.add_theme_color_override("font_color", WARNING_COLOR)
+			_slots_box.add_child(warning)
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 8)
 		_slots_box.add_child(row)
 		var label := Label.new()
-		label.text = slot_text(slot, header, _modes, problem, _classes, _difficulties)
+		label.text = slot_text(slot, header, _modes, "" if restorable else problem, _classes, _difficulties)
 		label.custom_minimum_size.x = 420
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(label)
-		if problem.is_empty():
+		if problem.is_empty() or restorable:
 			var class_id: String = String(header.get("class", ""))
-			_add_button(row, "Weiterspielen", _start.bind(slot, String(header["mode"]), true, class_id) if _classes.has(class_id) \
-				else _show_classes.bind(slot, String(header["mode"]), true))  # Stand von früher: die Klasse nachträglich wählen
-		_add_button(row, "Neues Spiel", _show_modes.bind(slot, SaveGame.exists(slot)))
+			var play: Callable = _start.bind(slot, String(header["mode"]), true, class_id) if _classes.has(class_id) \
+				else _show_classes.bind(slot, String(header["mode"]), true)  # Stand von früher: die Klasse nachträglich wählen
+			_add_button(row, "Vorigen Stand laden" if restorable else "Weiterspielen", _restore.bind(slot, play) if restorable else play)
+		_add_button(row, "Neues Spiel", _show_modes.bind(slot))
 	_add_button(_slots_box, "Beenden", func() -> void: get_tree().quit())
 
 
-func _show_modes(slot: int, occupied: bool) -> void:
+## Der vorige Stand tritt an die Stelle des beschädigten, dann geht es weiter wie bei „Weiterspielen“ (play).
+func _restore(slot: int, play: Callable) -> void:
+	if SaveGame.restore_previous(slot):
+		play.call()
+	else:
+		_status.text = "Das hat nicht geklappt. Starte den PC neu und versuch es noch einmal."
+
+
+func _show_modes(slot: int) -> void:
 	_clear(_slots_box)
 	_clear(_mode_box)
 	var title := Label.new()
 	title.text = "Neues Spiel auf Platz %d – wähle einen Spielmodus" % slot
 	_mode_box.add_child(title)
-	if occupied:
+	SaveGame.remember(slot)  # vor genau diesem Stand wird jetzt gewarnt, vor jedem späteren fragt das Spiel beim Speichern
+	if SaveGame.exists(slot):
 		var warning := Label.new()
 		warning.text = "Achtung: Der vorhandene Spielstand auf diesem Platz wird überschrieben."
 		warning.add_theme_color_override("font_color", WARNING_COLOR)
@@ -121,7 +143,7 @@ func _show_difficulties(slot: int, mode_id: String) -> void:
 		_mode_box.add_child(label)
 	for id: String in _difficulties:
 		_add_choice(String(_difficulties[id].get("name", id)), GameMode.difficulty_text(mode_id, id), _show_classes.bind(slot, mode_id, false, id))
-	_add_button(_mode_box, "Zurück", _show_modes.bind(slot, SaveGame.exists(slot)))
+	_add_button(_mode_box, "Zurück", _show_modes.bind(slot))
 
 
 ## Eine Wahl: links der Knopf, rechts die Beschreibung.
@@ -156,7 +178,7 @@ func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: S
 		_add_text(card, String(_classes[class_id].get("description", "")))
 		if bool(_classes[class_id].get("combat", false)) and not _has_enemy(_modes[mode_id]):
 			_add_text(card, "Ohne Gegner bringt diese Klasse wenig.").add_theme_color_override("font_color", WARNING_COLOR)
-	var back: Callable = _show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_modes.bind(slot, SaveGame.exists(slot))
+	var back: Callable = _show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_modes.bind(slot)
 	_add_button(_mode_box, "Zurück", _show_slots if load_save else back)
 
 

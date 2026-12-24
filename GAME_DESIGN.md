@@ -210,6 +210,12 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - Gespeichert wird automatisch alle 5 Minuten (`autosave_minutes` in `data/settings.json`), beim Beenden und von Hand
   im Menü (Esc). Im Spielstand: Schwierigkeitsgrad, geändertes Gelände, Figur mit Inventar, Klasse, Erfahrung und Klassenbaum, beide Dörfer (Vorrat, Gebäude, Baustellen,
   Warteschlangen, Forschung), Einheiten, Anführer und Angriffs-Uhr des Gegners, nachwachsende Bäume, Spielende, Spielzeit.
+- **Kein Stand geht verloren:** Je Platz liegen der letzte und der vorige Stand auf der Platte. Eine Prüfzahl verrät jeden Schaden an der Datei,
+  etwa nach einem Stromausfall. Dann steht am Platz „Der letzte Spielstand ist beschädigt oder fehlt“ mit den Daten des vorigen Stands und dem
+  Knopf „Vorigen Stand laden“. Ein beschädigter Stand verdrängt nie den vorigen und wird nie gelöscht, nur beiseitegelegt.
+- **Rückfrage vor dem Überschreiben:** Liegt auf dem Platz inzwischen ein anderer Stand (Spiel in zwei Fenstern offen, Datei hineinkopiert), steht
+  das Spiel still und zeigt beide mit Klasse, Spielzeit und Datum: „Überschreiben“, „Nicht speichern“ oder Esc. Das automatische Speichern
+  fragt wegen desselben Stands nur einmal, danach meldet es, dass es nicht speichert.
 - Bewusst einfach: Einheiten merken sich Ort, Leben, Getragenes und den Befehl des Spielers – nicht, was sie in dem
   Augenblick gerade taten. Fliegende Pfeile gehen verloren. Die Landschaft ist in jedem neuen Spiel dieselbe.
 - Solange das Menü (Esc) offen ist, steht das Spiel still.

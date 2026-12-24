@@ -11,7 +11,8 @@ func before() -> void:
 
 
 func after() -> void:
-	DirAccess.remove_absolute(SaveGame.path(1))
+	for file: String in DirAccess.get_files_at(SaveGame.dir):
+		DirAccess.remove_absolute(SaveGame.dir.path_join(file))
 	DirAccess.remove_absolute(SaveGame.dir)
 	SaveGame.dir = "user://saves"
 	GameSession.slot = 0
@@ -546,6 +547,67 @@ func test_unreadable_save_starts_a_new_game() -> void:
 	add_child(world)
 	assert_int(world._village.buildings.size()).is_equal(0)
 	assert_float(world._play_time).is_equal(0.0)
+	assert_int(GameSession.slot).is_equal(0)  # es speichert nicht: sonst verdrängte es den vorigen Stand
+	GameSession.slot = 1
+
+
+## Während des Spiels kam ein fremder Stand auf den Platz: das Spiel fragt, bevor es ihn überschreibt. answer: der Knopf, "" = Esc.
+func _answer_question(world: Node, answer: String) -> void:
+	for frame: int in 600:
+		await get_tree().process_frame
+		var windows: Array = world.find_children("*", "OverwriteWindow", true, false)
+		if windows.is_empty():
+			continue
+		assert_bool(get_tree().paused).is_true()
+		var texts: Array = windows[0].find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+		assert_bool(texts.any(func(text: String) -> bool: return text.begins_with("Platz 1 – Schnell · Gegner: Schwer · Magier, Stufe 3 · 42 min · "))).is_true()
+		assert_bool(texts.any(func(text: String) -> bool: return text.begins_with("Dieses Spiel – Normal · Gegner: Mittel · "))).is_true()
+		if answer.is_empty():
+			var esc := InputEventAction.new()
+			esc.action = "release_mouse"
+			esc.pressed = true
+			windows[0]._unhandled_input(esc)
+			return
+		for button: Button in windows[0].find_children("*", "Button", true, false):
+			if button.text == answer:
+				button.pressed.emit()
+				return
+		fail("Diesen Knopf gibt es nicht: " + answer)
+		return
+	fail("Es wurde nicht gefragt")
+
+
+func test_asks_before_replacing_another_save() -> void:
+	GameSession.load_save = false
+	SaveGame.remember(1)
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	assert_bool(await world.save_game()).is_true()
+	assert_bool(await world.save_game("auto")).is_true()  # der eigene Stand: keine Frage
+	SaveGame.write(2, {"mode": "fast", "difficulty": "hard", "class": "mage", "level": 3, "play_time": 2520.0, "block_names": world._block_names, "saved_at": "heute"}, {"other": 1})
+	DirAccess.copy_absolute(SaveGame.path(2), SaveGame.path(1))
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	for case: Array in [["auto", "Nicht speichern"], ["", ""], ["", "Nicht speichern"]]:
+		_answer_question(world, case[1])
+		assert_bool(await world.save_game(case[0])).is_false()
+		assert_bool(get_tree().paused).is_false()
+		assert_str(world._player._hud._hint.text).starts_with("Nicht gespeichert")
+		assert_bool(SaveGame.read_header(1)["mode"] == "fast").is_true()
+	await get_tree().process_frame  # jetzt erst ist das letzte Fenster wirklich weg
+	assert_bool(await world.save_game("auto")).is_false()  # von selbst fragt es wegen desselben Stands nicht noch einmal
+	assert_int(world.find_children("*", "OverwriteWindow", true, false).size()).is_equal(0)
+	assert_bool(SaveGame.read_header(1)["mode"] == "fast").is_true()
+	_answer_question(world, "")  # beim Verlassen: Esc bleibt im Spiel
+	await world._leave(true)
+	for frame: int in 3:
+		await get_tree().process_frame
+	assert_array(get_tree().root.find_children("*", "MainMenu", true, false)).is_empty()  # nicht zum Startbildschirm gewechselt
+	assert_bool(world._leave_unsaved).is_false()
+	_answer_question(world, "Überschreiben")
+	assert_bool(await world.save_game()).is_true()
+	assert_bool(SaveGame.read_header(1)["mode"] == "normal").is_true()
+	assert_bool(await world.save_game("auto")).is_true()  # ab jetzt wieder ohne Frage
+	world.free()
 
 
 func test_failed_save_does_not_leave_the_game() -> void:
