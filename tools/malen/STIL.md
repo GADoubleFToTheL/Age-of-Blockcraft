@@ -114,8 +114,8 @@ Volksfarbe. Alle drei müssen aus der Karte lesbar sein, dort ist ein Haus nur 8
 
 | Haus | Umriss | Zeichen |
 |---|---|---|
-| Hütte | rund, Strohhaube mit Tuchkranz | Vorhang mit Sonne |
-| Lager | Walmdach, Banner auf dem First | Säcke, Fässer, Kisten vor der offenen Seite |
+| Hütte | rund, Strohhaube mit Tuchkranz | Türvorhang zwischen gekreuzten Stämmen |
+| Lager | Walmdach, Banner auf dem First | Kornähre, dazu Säcke, Fässer, Kisten auf allen Seiten |
 | Werkbank | halber Stamm auf Böcken | steckendes Beil |
 | Schmiede | Giebel, eckiger Kamin | Hammer auf dem First, Amboss auf dem Vordach |
 | Denkerhütte | spitzer Kegel aus Häuten, Hörner | Stern aus Tuch, Spiralstein |
@@ -131,8 +131,8 @@ Das Zeichen darauf ist cremeweiß und besteht aus höchstens neun großen Vielec
 Es gehört auf ein Tuch, das sich steil nach vorn neigt oder senkrecht hängt. Auf den Seiten des Dachs steht es in der Karte schräg und wird unleserlich.
 Holz, Stein und Stroh haben in jedem Volk dieselbe Farbe. Eisenbänder bekommen einen warmen Ton, blaugrau hält man sie für Volksfarbe.
 
-**Zeichen erfinden, nicht abschreiben:** keine echten Runen (viele sind politisch besetzt), kein Stern mit Halbmond, kein Sechseckstern, keine geteilte Raute, nichts aus Wappen
-oder von Marken. Auf Stein stehen leuchtende Kerben aus geraden Strichen, darunter ein dunkler Rand.
+**Zeichen erfinden, nicht abschreiben:** keine echten Runen (viele sind politisch besetzt), kein Stern mit Halbmond, kein Sechseckstern, keine geteilte Raute, keine Sonne mit Strahlen
+(weiß auf Blau oder Rot steht sie auf Fahnen von Staaten und Parteien), nichts aus Wappen oder von Marken. Auf Stein stehen leuchtende Kerben aus geraden Strichen, darunter ein dunkler Rand.
 
 **Gebaut wie von Hand:** Balken leicht krumm und verschieden dick, Bretter und Schindeln ungleich breit, nichts gespiegelt. Zuerst drei bis fünf große Formen,
 dann Dachlagen und Balken, Kleinkram nur an zwei, drei Stellen in Augenhöhe. Jede Seite hat etwas zu zeigen, auch die Rückwand.
@@ -142,7 +142,8 @@ Leuchtendes (`glow`) bleibt klein: ein Feuer, ein Kristall. Es zeigt sein Bild d
 Waren in dunklen Ecken bekommen weniger Schatten (`licht`), sonst erkennt man sie aus Augenhöhe nicht.
 
 **Baustelle:** Das Haus wächst von unten, die Schnittkante ist rau und innen aus rohem Holz, vier Stangen mit Laufbrett zeigen, dass noch gebaut wird (`geruest`, eigener Knoten `site`).
-Kleine Dinge erscheinen im Ganzen: Ihre Höhe steht im Alphawert der Eckenfarbe, alles, was `stellen()` zusammen bewegt, gilt als ein Ding.
+Kleine Dinge erscheinen im Ganzen, sobald die Wand so hoch ist: Ihre Höhe steht im Alphawert der Eckenfarbe. Ein Ding ist, was `stellen()` zusammen bewegt (Plane mit Stangen, Korb am Kran)
+oder `heften()` verbindet (Zeichen auf Tuch, Balken mit Stirnseiten). Sonst schweben Zeichen, Kappen oder Fahnenzipfel in der Luft. Große Teile zum Drehen: `ganz=False`, sie wachsen mit.
 
 **Rauch** (`rauch.py`, `"smoke"` in `data/buildings.json`): wenige gemalte Ballen mit heller und dunkler Seite. Hütte und Schmiede rauchen immer, Öfen nur bei der Arbeit.
 
