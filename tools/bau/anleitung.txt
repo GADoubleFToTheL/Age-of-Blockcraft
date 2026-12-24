@@ -24,6 +24,18 @@ Dorfbewohner gegen dich, bis du weggingst, und seine Ladung kam nicht an.
 - Zum Ausprobieren: ein Lager bauen, dich davorstellen und mit Tab von oben
   zusehen, wie die beiden Sammler abliefern.
 
+WENN DAS SPIEL ABSTÜRZT (neu)
+-----------------------------
+- Starte es neu. Es geht beim letzten Speichern weiter (von selbst alle
+  5 Minuten).
+- Auf dem Startbildschirm steht dann, dass das Spiel nicht normal beendet
+  wurde. Klick dort auf "Bericht-Ordner öffnen": Der Bericht vom letzten Mal
+  ist schon ausgewählt. Schick ihn mit, wenn du den Fehler meldest.
+- Im Bericht stehen Version, Windows, Grafikkarte und mit Uhrzeit, was zuletzt
+  geschah. Das Spiel verschickt nichts von selbst.
+- Welche Version du spielst, steht auf dem Startbildschirm unten rechts und im
+  Spiel ganz unten im Esc-Menü, z. B. "Version 0.1 vom 24.12.2026 (9de1bfc)".
+
 DAS DORF WÄCHST (neu)
 ---------------------
 Bisher gingen Leute verloren: Wer das dritte Lager vor der ersten Hütte baute,

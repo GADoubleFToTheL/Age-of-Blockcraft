@@ -216,6 +216,10 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - **Rückfrage vor dem Überschreiben:** Liegt auf dem Platz inzwischen ein anderer Stand (Spiel in zwei Fenstern offen, Datei hineinkopiert), steht
   das Spiel still und zeigt beide mit Klasse, Spielzeit und Datum: „Überschreiben“, „Nicht speichern“ oder Esc. Das automatische Speichern
   fragt wegen desselben Stands nur einmal, danach meldet es, dass es nicht speichert.
+- **Fehler hinterlassen eine Spur:** Die Versionsnummer, z. B. „Version 0.1 vom 24.12.2026 (9de1bfc)“, steht auf dem Startbildschirm unten rechts,
+  unten im Menü (Esc) und in jedem Spielstand. Jeder Start schreibt einen Bericht auf den PC: Version, Windows, Grafikkarte, dann mit Uhrzeit die
+  Meldungen an den Spieler, geöffnete Fenster, Angriffe und Fehler. Die letzten fünf bleiben. Endete das Spiel nicht normal, steht das beim nächsten
+  Start auf dem Startbildschirm, mit dem Knopf „Bericht-Ordner öffnen“. Verschickt wird nichts.
 - Bewusst einfach: Einheiten merken sich Ort, Leben, Getragenes und den Befehl des Spielers – nicht, was sie in dem
   Augenblick gerade taten. Fliegende Pfeile gehen verloren. Die Landschaft ist in jedem neuen Spiel dieselbe.
 - Solange das Menü (Esc) offen ist, steht das Spiel still.

@@ -10,5 +10,5 @@ bild 3_karte
 taste Tab
 taste Escape
 warte 1
-klick 575 455
+klick 575 438
 ende

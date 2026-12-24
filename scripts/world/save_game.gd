@@ -11,7 +11,7 @@ const BROKEN: String = "Der Spielstand ist beschädigt"
 ## Was der Startbildschirm und die Welt ungeprüft benutzen. Stände von früher haben keine Prüfzahl: dort fällt ein Schaden sonst
 ## erst als Skriptfehler auf, und der beendet die gebaute Fassung.
 const TYPES: Dictionary = {"mode": TYPE_STRING, "difficulty": TYPE_STRING, "class": TYPE_STRING, "saved_at": TYPE_STRING,
-	"level": TYPE_INT, "version": TYPE_INT, "play_time": TYPE_FLOAT, "block_names": TYPE_ARRAY, "terrain": TYPE_DICTIONARY,
+	"game_version": TYPE_STRING, "level": TYPE_INT, "version": TYPE_INT, "play_time": TYPE_FLOAT, "block_names": TYPE_ARRAY, "terrain": TYPE_DICTIONARY,
 	"player": TYPE_DICTIONARY, "villages": TYPE_ARRAY, "forest": TYPE_DICTIONARY, "ai": TYPE_DICTIONARY, "end": TYPE_DICTIONARY}
 
 static var dir: String = "user://saves"  ## Tests schreiben woanders hin

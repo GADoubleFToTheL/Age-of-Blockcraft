@@ -6,6 +6,11 @@ B=$T/bau; rm -rf "$B"; mkdir -p "$B/quelle" "$B/linux" "$B/AgeOfBlockcraft"; rot
 git -C "$P" diff --quiet HEAD -- $SPIELDATEIEN || echo "Hinweis: ungespeicherte Änderungen sind nicht dabei"
 git -C "$P" archive "${1:-HEAD}" | tar xf - -C "$B/quelle"; cd "$B/quelle" || exit 1
 sed "s#@VORLAGEN@#$T/vorlagen#" "$P/tools/bau/export_vorlage.cfg" > export_presets.cfg
+# Versionsnummer: die Zahl aus project.godot, dazu Datum und Kennung des Commits. „git show <kennung>“ zeigt dann genau diesen Stand.
+V=$(git -C "$P" log -1 --date=format:%d.%m.%Y --format='vom %cd (%h)' "${1:-HEAD}")
+sed -i -E "s|^(config/version=\"[^ \"]+).*|\1 $V\"|" project.godot
+grep -oP '^config/version="\K[^"]+' project.godot | sed 's/^/Version /' | grep . || echo "Hinweis: ein Stand von vor der Versionsnummer"
+grep '^config/version' project.godot | grep -qv " $V\"$" && { echo "FEHLER: Versionsnummer nicht eingetragen"; exit 1; }
 schritt() { # <name> <godot-schalter ...>
 	local name=$1; shift; "$GODOT_PATH" --headless --path . "$@" > "$B/$name.log" 2>&1; local e=$? n; n=$(fehler_in "$B/$name.log")
 	echo "$name: Rückgabe $e, $n Fehler"; [ $e = 0 ] && [ "$n" = 0 ] || { rot=1; grep -aE '^ERROR|SCRIPT ERROR|Segmentation' "$B/$name.log" | head; }; }

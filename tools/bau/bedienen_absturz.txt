@@ -1,0 +1,63 @@
+# Mitten in der Partie abschießen: Der nächste Start weist darauf hin, die letzten Meldungen stehen im Bericht. Nach normalem Beenden kein Hinweis,
+# auch wenn das Fenster beim Aufbau des Geländes geschlossen wird. Drei bis fünf Minuten.
+start
+steht Startbildschirm
+fehlt Der letzte Lauf endete nicht normal
+klick 789 268
+warte 5
+klick 311 285
+warte 5
+klick 293 437
+warte 5
+klick 976 359
+steht Welt bereit: Platz 1, neues Spiel
+warte 20
+taste Escape
+steht Fenster: PauseMenu
+warte 2
+bild 1_menue
+klick 575 348
+steht Gespeichert
+taste i
+steht Fenster: InventoryWindow
+hart
+start
+steht Der letzte Lauf endete nicht normal
+bericht Age of Blockcraft, Version 0.1 vom
+bericht Fenster: InventoryWindow
+bild 2_hinweis
+klick 575 415
+warte 2
+bild 3_ordner
+klick 575 458
+ende
+start
+steht Startbildschirm
+fehlt Der letzte Lauf endete nicht normal
+bild 4_kein_hinweis
+klick 809 268
+steht Welt bereit: Platz 1, gespeichert
+warte 3
+zu
+steht Gespeichert
+ende
+start
+steht Startbildschirm
+fehlt Der letzte Lauf endete nicht normal
+klick 809 268
+steht Welt bereit: Platz 1, gespeichert
+warte 20
+taste Escape
+steht Fenster: PauseMenu
+klick 575 393
+steht Gespeichert
+steht Startbildschirm
+warte 3
+bild 5_startbildschirm
+zu
+ende
+start
+steht Startbildschirm
+fehlt Der letzte Lauf endete nicht normal
+klick 575 397
+ende

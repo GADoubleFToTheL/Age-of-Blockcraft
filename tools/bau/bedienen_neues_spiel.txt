@@ -26,7 +26,7 @@ warte 1
 taste Escape
 warte 1
 bild 8_menue
-klick 575 455
+klick 575 438
 ende
 start
 bild 9_belegt
@@ -35,5 +35,5 @@ warte 40
 bild 10_geladen
 taste Escape
 warte 1
-klick 575 455
+klick 575 438
 ende

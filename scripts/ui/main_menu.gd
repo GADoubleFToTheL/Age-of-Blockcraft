@@ -18,6 +18,9 @@ var _status: Label
 
 
 func _ready() -> void:
+	Program.start(get_tree())
+	Program.note("Startbildschirm")
+	get_tree().auto_accept_quit = false  # siehe _notification
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # aus dem Spiel kommend ist die Maus noch gefangen
 	Sounds.start_music()
 	theme = load(Hud.THEME_PATH) as Theme
@@ -51,8 +54,19 @@ func _ready() -> void:
 	box.add_child(_mode_box)
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # ein ganzer Pfad (_open_report) macht das Fenster sonst breiter
 	box.add_child(_status)
 	_show_slots()
+
+
+func _exit_tree() -> void:
+	get_tree().auto_accept_quit = true
+
+
+## Fenster schließen (X oder Alt+F4): wie „Beenden“.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		Program.quit(get_tree())
 
 
 ## Zeile eines Speicherplatzes, z. B. „Platz 1 – Normal · Gegner: Mittel · Magier, Stufe 3 · 42 min · 17.12.2026 14:03“.
@@ -104,7 +118,33 @@ func _show_slots() -> void:
 				else _show_classes.bind(slot, String(header["mode"]), true)  # Stand von früher: die Klasse nachträglich wählen
 			_add_button(row, "Vorigen Stand laden" if restorable else "Weiterspielen", _restore.bind(slot, play) if restorable else play)
 		_add_button(row, "Neues Spiel", _show_modes.bind(slot))
-	_add_button(_slots_box, "Beenden", func() -> void: get_tree().quit())
+	if not Program.crash_report.is_empty():
+		var gap := Control.new()  # sonst sieht der Hinweis aus, als gehöre er zu Platz 3
+		gap.custom_minimum_size.y = 8.0
+		_slots_box.add_child(gap)
+		for line: String in ["Das Spiel wurde beim letzten Mal nicht normal beendet (oder es läuft noch in einem zweiten Fenster).",
+				"Was zuletzt geschah, steht in einem Bericht auf deinem PC. Schick ihn mit, wenn du den Fehler meldest."]:
+			var hint := Label.new()
+			hint.text = line
+			hint.add_theme_color_override("font_color", WARNING_COLOR)
+			_slots_box.add_child(hint)
+		_add_button(_slots_box, "Bericht-Ordner öffnen", _open_report)
+	_add_button(_slots_box, "Beenden", func() -> void: Program.quit(get_tree()))
+	var version := Label.new()
+	version.text = "Version %s" % Program.version()
+	version.modulate.a = 0.7
+	version.top_level = true  # unten rechts im Fenster statt in der Liste, aber nur auf dieser Seite: Die mit den Klassen reicht bis dorthin
+	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+	version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	version.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_slots_box.add_child(version)
+
+
+## Öffnet den Ordner im Explorer, der Bericht vom letzten Mal ist dort schon ausgewählt.
+func _open_report() -> void:
+	var file_path: String = ProjectSettings.globalize_path(Program.crash_report)
+	var opened: bool = OS.shell_show_in_file_manager(file_path) == OK
+	_status.text = "Der Bericht vom letzten Mal: %s" % (file_path.get_file() if opened else file_path)
 
 
 ## Der vorige Stand tritt an die Stelle des beschädigten, dann geht es weiter wie bei „Weiterspielen“ (play).
@@ -118,6 +158,7 @@ func _restore(slot: int, play: Callable) -> void:
 func _show_modes(slot: int) -> void:
 	_clear(_slots_box)
 	_clear(_mode_box)
+	_status.text = ""
 	var title := Label.new()
 	title.text = "Neues Spiel auf Platz %d – wähle einen Spielmodus" % slot
 	_mode_box.add_child(title)
@@ -232,9 +273,11 @@ func _start(slot: int, mode_id: String, load_save: bool, class_id: String, diffi
 	GameSession.difficulty_id = difficulty_id
 	GameSession.class_id = class_id
 	GameSession.load_save = load_save
+	Program.crash_report = ""  # nach der Partie ist „beim letzten Mal“ eine andere
 	_clear(_slots_box)
 	_clear(_mode_box)
 	_status.text = "Die Welt wird geladen …"
+	Program.note(_status.text)
 	await get_tree().process_frame  # erst den Text zeigen, das Laden hält das Bild kurz an
 	await get_tree().process_frame
 	get_tree().change_scene_to_file(WORLD_SCENE)

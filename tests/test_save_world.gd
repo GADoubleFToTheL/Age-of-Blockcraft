@@ -63,6 +63,7 @@ func test_world_comes_back_as_it_was() -> void:
 	world._player.global_position = Vector3(12.5, 23.0, 14.5)
 	world._play_time = 321.0
 	assert_bool(await world.save_game()).is_true()
+	assert_str(SaveGame.read_header(1)["game_version"]).is_equal(Program.version())
 	var before_state: Dictionary = _snapshot(world)
 	var leader_health: float = (enemy.leader as Villager).health
 	Sounds._get_node()

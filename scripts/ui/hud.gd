@@ -100,6 +100,9 @@ func set_attack_charge(charge: float) -> void:
 
 ## Hinweis unten einblenden; seconds = INF bleibt stehen, leerer Text blendet aus.
 func show_hint(text: String, seconds: float = HINT_SECONDS) -> void:
+	# In den Bericht: jede Meldung einmal. Manche kommen in jedem Bild neu, der Bau-Hinweis (INF) ändert sich mit jedem Blick.
+	if not text.is_empty() and seconds < INF and (text != _hint.text or not _hint.visible):
+		Program.note(text)
 	_hint.text = text
 	_hint.visible = not text.is_empty()
 	_hint_time_left = seconds if _hint.visible else 0.0
@@ -200,6 +203,7 @@ func show_hero(player: Player) -> void:
 func _show_level_up(level: int) -> void:
 	Sounds.ui("level_up")
 	_level_label.text = "Stufe %d erreicht! Neuer Klassenpunkt (Taste K)" % level
+	Program.note(_level_label.text)
 	_level_label.modulate.a = 1.0
 	_level_label.visible = true
 	if _level_fade != null:
@@ -287,10 +291,11 @@ func _process(delta: float) -> void:
 func _warn_of_raid(raid: Array[Node3D], from: Vector3, forward: Vector3) -> void:
 	var raiders: Array[Node3D] = raid.filter(func(soldier: Variant) -> bool: return Combat.is_alive(soldier))
 	if not raiders.is_empty():
-		if not _raid_label.visible:
-			Sounds.ui("raid")
 		_raid_label.text = "Angriff! %d %s, %s" % [raiders.size(), "Soldat" if raiders.size() == 1 else "Soldaten",
 			direction_text(from, forward, Combat.nearest(raiders, from, INF).global_position)]
+		if not _raid_label.visible:
+			Sounds.ui("raid")
+			Program.note(_raid_label.text)
 	_raid_label.visible = not raiders.is_empty()
 
 

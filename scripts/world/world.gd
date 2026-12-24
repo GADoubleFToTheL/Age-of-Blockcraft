@@ -41,8 +41,9 @@ func _ready() -> void:
 	var saved: Dictionary = SaveGame.read(GameSession.slot) if GameSession.load_save and GameSession.slot > 0 else {}
 	if GameSession.load_save and saved.is_empty():
 		GameSession.slot = 0
+	var header: Dictionary = {} if saved.is_empty() else SaveGame.read_header(GameSession.slot)
 	if not saved.is_empty():  # vor dem Einlesen der Daten: davon hängt ab, wie stark der Gegner ist
-		GameSession.difficulty_id = String(SaveGame.read_header(GameSession.slot).get("difficulty", GameSession.DEFAULT_DIFFICULTY))
+		GameSession.difficulty_id = String(header.get("difficulty", GameSession.DEFAULT_DIFFICULTY))
 	var blocks: Dictionary = GameData.load_game(GameData.BLOCKS_PATH)
 	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
 	var mesher := VoxelMesherBlocky.new()
@@ -134,7 +135,7 @@ func _ready() -> void:
 	if not saved.is_empty():
 		_restore(saved)  # vor den Verbindungen unten: das Wiederaufbauen soll kein Spielende melden
 	var note: String = String(_mode.get("goal_text", ""))
-	if saved.is_empty() or String(SaveGame.read_header(GameSession.slot).get("class", "")) != _player.hero.class_id:  # neu, oder nachgewählt
+	if saved.is_empty() or String(header.get("class", "")) != _player.hero.class_id:  # neu, oder nachgewählt
 		var start_items: Dictionary = _player.hero.info("start_items", {})
 		for item_id: String in start_items:
 			var rest: int = _player.inventory.add(item_id, int(start_items[item_id]))
@@ -144,10 +145,13 @@ func _ready() -> void:
 	_autosave_seconds = float(settings.get("autosave_minutes", 5.0)) * 60.0
 	_autosave_left = _autosave_seconds
 	_player.menu_chosen.connect(_on_menu_chosen)
-	get_tree().auto_accept_quit = GameSession.slot <= 0  # mit Speicherplatz: erst speichern, dann schließen
+	get_tree().auto_accept_quit = false  # siehe _notification
 	for village: Village in _villages:
 		village.changed.connect(_check_end)  # ein zerstörtes Gebäude meldet das Dorf als Änderung
 		village.research.changed.connect(_check_end)  # Ziel "Zeitalter erreichen"
+	Program.note("Welt bereit: Platz %d, %s, Modus %s, Gegner %s, Klasse %s" % [GameSession.slot, "neues Spiel" if saved.is_empty() \
+		else "gespeichert nach %s mit Version %s" % [SaveGame.play_time_text(_play_time), header.get("game_version", "unbekannt")],
+		GameSession.mode_id, GameSession.difficulty_id, GameSession.class_id])
 	_player.show_message("Der Spielstand war nicht lesbar. Dieses neue Spiel wird nicht gespeichert: Esc führt zum Startbildschirm."
 		if GameSession.load_save and saved.is_empty() else note, 8.0)
 
@@ -375,7 +379,7 @@ func save_game(cause: String = "") -> bool:
 	var terrain: Dictionary = await _world_access.save_terrain()
 	var now: Dictionary = Time.get_datetime_dict_from_system()
 	var header: Dictionary = {"mode": GameSession.mode_id, "difficulty": GameSession.difficulty_id, "class": _player.hero.class_id, "level": _player.hero.age,
-		"play_time": _play_time, "block_names": _block_names,
+		"play_time": _play_time, "block_names": _block_names, "game_version": Program.version(),
 		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
 	var state: Dictionary = {"terrain": terrain, "play_time": _play_time, "player": _player.save_state(),
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(),
@@ -483,23 +487,14 @@ func _leave(to_menu: bool) -> void:
 			_player.show_message("Speichern fehlgeschlagen! Noch einmal wählen, um ohne Speichern zu gehen.", 10.0)
 			return
 	if to_menu:
-		get_tree().change_scene_to_file(MENU_SCENE)
+		# Erst die Welt wegräumen. Beim bloßen Wechsel baut die Voxel-Engine noch Gelände ohne Welt und füllt den Bericht mit Fehlern.
+		get_tree().unload_current_scene.call_deferred()
+		get_tree().change_scene_to_file.call_deferred(MENU_SCENE)
 	else:
-		_quit(get_tree())
+		Program.quit(get_tree())
 
 
-## Die Voxel-Engine stürzt beim Beenden ab, solange noch Gelände auf sein Freigeben wartet. Also erst die Welt entladen (damit
-## kein neues dazukommt), dann warten, bis nichts mehr ansteht – höchstens ein paar Sekunden. Statisch, weil die Welt dann weg ist.
-static func _quit(tree: SceneTree) -> void:
-	tree.unload_current_scene.call_deferred()
-	for i: int in 300:
-		await tree.process_frame
-		if tree.current_scene == null and int(VoxelEngine.get_stats()["tasks"]["main_thread"]) == 0:
-			break
-	tree.quit()
-
-
-## Fenster schließen (X oder Alt+F4): erst speichern.
+## Fenster schließen (X oder Alt+F4): wie „Speichern und beenden“.
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_WM_CLOSE_REQUEST and GameSession.slot > 0:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		_leave(false)

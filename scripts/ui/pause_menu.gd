@@ -40,10 +40,12 @@ func _ready() -> void:
 	_add_button(box, "Speichern", chosen.emit.bind("save")).disabled = not saves
 	_add_button(box, "Speichern und zum Startbildschirm" if saves else "Zum Startbildschirm", chosen.emit.bind("menu"))
 	_add_button(box, "Speichern und beenden" if saves else "Beenden", chosen.emit.bind("quit"))
-	var help := Label.new()
-	help.text = "Esc: weiterspielen" if saves else "Ohne Speicherplatz gestartet: es wird nicht gespeichert"
-	help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(help)
+	for line: String in ["Esc: weiterspielen" if saves else "Ohne Speicherplatz gestartet: es wird nicht gespeichert",
+			"Version %s" % Program.version()]:
+		var help := Label.new()
+		help.text = line
+		help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(help)
 
 
 func _add_button(box: VBoxContainer, text: String, action: Callable) -> Button:
