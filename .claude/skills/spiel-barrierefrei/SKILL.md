@@ -8,7 +8,7 @@ description: Menüs, Anzeigen und Einstellungen, die jeder bedienen und lesen ka
 ## So gilt das bei uns
 
 - PC mit Maus und Tastatur. Ein Gamepad kann später dazukommen: Eingaben immer über Input-Actions, nie direkt auf Tasten prüfen.
-- Oberfläche entsteht in `scripts/ui/*.gd`. Vorgaben für Einstellungen stehen in `data/settings.json`; was der Spieler verstellt, speichert schon `scripts/world/sounds.gd` in einer `ConfigFile`: dort anschließen, keinen zweiten Speicherweg bauen.
+- Oberfläche entsteht in `scripts/ui/*.gd`. Vorgaben für Einstellungen stehen in `data/settings.json`; was der Spieler verstellt, speichert `scripts/world/options.gd` in `user://options.cfg`: dort anschließen, keinen zweiten Speicherweg bauen.
 - Das ist eine Prüfliste, kein Bauauftrag: Gebaut wird, was im Fahrplan steht oder der Besitzer verlangt. Der Rest kommt dort unter „Ideen“. Offenes selbst entscheiden und unter „Entscheidungen“ festhalten.
 - Bilder: `RES=1920x1080 tools/schauen.sh <name> <treiber.gd>` (`GODOT_PATH=/opt/godot/godot`), Bedienung mit `tools/schau/helfer.gd` (`_act`, `_key`, `_click`). Tests in `tests/`, vor „fertig“ `tools/pruefen.sh`.
 
