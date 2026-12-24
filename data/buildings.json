@@ -34,12 +34,7 @@
 			3
 		],
 		"color": "#a07850",
-		"model": [
-			{"part": "survival/structure-canvas", "scale": 5.7},
-			{"part": "survival/box-large", "at": [-0.55, 0, 0.35], "scale": 3.2},
-			{"part": "survival/barrel", "at": [0.65, 0, -0.5], "scale": 3.2},
-			{"part": "survival/chest", "at": [0.6, 0, 0.6], "scale": 3.0, "turn": -20}
-		],
+		"model": [{"part": "storehouse"}],
 		"foundation": "dirt",
 		"dropoff": true,
 		"opens": "stock",
