@@ -15,20 +15,24 @@ Kamera, Einpassen, Licht, Kantenlicht, Schärfe, Umriss, Schatten. Muster: `must
 
 Längliches wird aufrecht entlang y gebaut (Griff unten bei y = -1), die Kamera legt es schräg. Werkstoffe kommen nur aus `werkstoffe.py`, Abwandlung mit `mit(EISEN, …)`.
 Alle Farben auf einen Blick: `werkstoffe_tafel.png`. Steinwerkzeuge nehmen `STEIN_WERKZEUG` (wärmer und körniger, sonst hält man sie klein für Eisen), Brocken und Sockel `STEIN_GRAU` oder `STEIN_DUNKEL`.
-Erze: Kupfer `KUPFER` + `TUERKIS`, Zinn runde Knollen (`niere()` in `rohstoffe.py`) auf dunklem Fels, Eisen dunkle Bänder und Knollen in rostrotem Fels, Schwefel `SCHWEFEL` mit `knolle`, Kristall `prisma`, Feuerstein fast schwarz mit hellen Bruchkanten (`abschlaege()` in `rohstoffe.py`).
+Erze (Bauteile in `rohstoffe.py`): Kupfer orange mit wenigen Flecken Grünspan, Zinn runde Knollen (`niere()`) auf dunklem Fels, Eisen helle Brocken in blutrotem Fels (`BLUTFELS`; rostorange hält man klein für Kupfer),
+Schwefel zitronengelb, matt und krümelig mit grünlichem Schatten (goldgelb und blank liest man als Gold), Kristall `prisma`, Feuerstein blaugrau (`abschlaege()`) mit heller Kreiderinde (`KREIDE`).
+Grünspan, Rinde und andere Beläge enden hart an den Bruchkanten: als Vieleck von vorn aufzeichnen (`malfleck()` nur Farbe, `ausschnitt()` mit Dicke). Weiche runde Flecken wirken gesprüht.
 
 ## Aufbau
 1. **Umriss zuerst.** Schwarze Fläche in 32 Punkten (Blatt, unterstes Kästchen) muss den Gegenstand verraten. Kopf und Griff ein Drittel dicker als in echt.
 2. **Drei Größen von Formen:** eine große ruhige (Klinge, Fels, Klappe), zwei bis vier mittlere (Parierstange, Klumpen, Riemen), höchstens fünf kleine (Niete, Schnalle, Naht). Kleiner als 0.04 sieht in 40 Punkten niemand.
 3. **Zwei bis drei Werkstoffe, klar verschieden hell.** Hell gegen dunkel dort, wo der Blick hin soll. Ein kleiner Farbakzent reicht.
 4. **Von Hand gemacht:** `seed` und kleine Winkel je Teil verschieden, nichts genau gespiegelt. Beulen mit `uneven(teil, lambda p: waves(p, 0.35, seed), 0.02…0.035)`.
-5. **Zahlen von `pruefen()`:** dunkel unter 0.25, hell über 0.85, Rand über 0.5. „ruhig“ soll 0.35 bis 0.5 sein, bei Dünnem mit viel Kante (Hacke) auch 0.3. Die Zahlen ersetzen das Ansehen nicht.
+5. **Jede Stufe sieht besser aus als die davor.** Die Köpfe werden von Holz über Stein und Bronze zu Eisen heller und blanker: Eisen mit hartem Glanz quer über die Klinge (`blank()`), Holz etwas dunkler mit drei, vier gezeichneten Maserlinien (`gemasert()`), sonst wirkt es wie Knochen.
+6. **Zahlen von `pruefen()`:** dunkel unter 0.25, hell über 0.85, Rand über 0.5. „ruhig“ soll 0.35 bis 0.5 sein, bei Dünnem mit viel Kante (Hacke) auch 0.3. Die Zahlen ersetzen das Ansehen nicht.
 
 ## Fähigkeiten
-`feld(klasse, licht)` ist der Hintergrund: Farbe je Klasse aus `KLASSEN` (Magier Indigo, Heiler Grün, Krieger Rot, Baumeister Ocker, Schütze Petrol), licht = `"color"` der Fähigkeit aus `classes.json`.
-Motiv füllt 75 bis 85 % und ist deutlich heller als das Feld, die Ecken bleiben ruhig. Reihenfolge: `feld` → `schein` → Schichten mit `auflegen` → `fertig_flach`.
+`feld(klasse, licht)` ist der Hintergrund: Farbe je Klasse aus `KLASSEN` (Magier Indigo, Heiler Grün, Krieger Rot, Baumeister Bernstein, Schütze Petrol), licht = `"color"` der Fähigkeit aus `classes.json`.
+Motiv füllt 75 bis 85 % und ist deutlich heller als das Feld, die Ecken bleiben ruhig. Unten rechts steht im Spiel der Buchstabe der Taste (rund ein Drittel breit und hoch): dort nichts Helles und nichts, woran man das Motiv erkennt, zur Not `ecke=` in `fertig()`.
+Das Feld des Baumeisters ist heller als die anderen (`HELL`), Braun verschwindet im braunen Fenster. Staub kommt überall aus `staub()`. Reihenfolge: `feld` → `schein` → Schichten mit `auflegen` → `fertig_flach`.
 Flammen, Wind, Schweife: `zungen()` in drei bis vier Tönen mit klaren Rändern, dunkel außen, hell innen. Feste Dinge (Hammer, Fass, Stiefel) mit `photo()` als Modell bauen, `entwickeln()`, dann `auflegen()`.
-Heilergrün auf Grün, Gelb auf Ocker, Rosa auf Rot: Motiv fast weiß im Kern, dunkler Saum in der Schattenfarbe des Feldes.
+Heilergrün auf Grün, Gelb auf Bernstein, Rosa auf Rot: Motiv fast weiß im Kern, dunkler Saum in der Schattenfarbe des Feldes.
 
 ## Verboten
 Verläufe über Kanten hinweg · Zufallsrauschen als Oberfläche · gerade Reihen aus gleichen Teilen · Schrift, Rahmenlinien, Funkelsterne · reines Schwarz oder Weiß als Fläche · eigene Farben neben den Werkstoffen · erkennbare Formen aus anderen Spielen.
@@ -44,4 +48,5 @@ Verläufe über Kanten hinweg · Zufallsrauschen als Oberfläche · gerade Reihe
 | Teil abgeschnitten oder fehlt | `near()` zu eng | Hülle größer, das Teil muss ganz hineinpassen |
 | Lichtschein mit gerader Kante | Motiv zu nah am Rand | `fuelle=0.84` |
 | Henkel sieht aus wie bei einer Tasse | Loch im Umriss | Riemen an den Körper anlegen |
+| Etwas ganz anderes | Zeichen mit fester Bedeutung | Vermeiden: heller Pelzrand am Stiefel (Nikolaus), gleiche Bögen hintereinander (Funkzeichen), gleiche schmale Strahlen (Finger), glattes Rohr mit Messingringen (Fernrohr), zwei Flammenspitzen (Tulpe), blanke runde Körner (Beeren), gerade Platte am Stiel (Beil) |
 | Dauert länger als eine Minute | jedes Teil wird überall gerechnet | kleine Teile in `near()`, Farben prüfen mit 128 |

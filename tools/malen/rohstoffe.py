@@ -6,8 +6,8 @@ from werkstoffe import _auftreffen, _unit, _vec3
 # --- Werkstoffe dieser Gruppe: Abwandlungen, damit Fels und Erz in Grau mindestens 50 auseinander liegen --------------
 ERZFELS = mit(STEIN_DUNKEL, labs=mit(Material(["#12131d", "#2c2d38", "#535258", "#85817c", "#cfc6b6"])).labs, grain_by=0.22, gloss=0.03, edge=0.7)
 ZINNFELS = mit(ERZFELS, labs=Material(["#12141f", "#2a2d3c", "#484b59", "#75757b", "#c0bab0"]).labs)
-OCKERFELS = Material(["#1f0c0d", "#542119", "#8c4329", "#bf7850", "#ecc4a0"], gloss=0.06, tight=8, grain=bruch(0.4), grain_by=0.26, edge=0.9)
-EISENERZ = mit(STAHL_DUNKEL, labs=Material(["#07080d", "#1b202c", "#373f4d", "#717e8d", "#aebac4"]).labs, metal=0.38, grain_by=0.06, gloss=0.28, tight=26, edge=0.9)
+BLUTFELS = Material(["#14060b", "#3a1015", "#6f2a2a", "#994741", "#d49486"], gloss=0.05, tight=8, grain=bruch(0.4), grain_by=0.26, edge=0.8)  # dunkles Blutrot: klein sonst nicht vom Kupfer zu unterscheiden
+EISENERZ = mit(STAHL_DUNKEL, labs=Material(["#090b13", "#272e3b", "#4e596a", "#8d9aa8", "#cbd5dc"]).labs, metal=0.38, grain_by=0.06, gloss=0.28, tight=26, edge=0.9)
 ZINNWEISS = mit(ZINN, labs=Material(["#18223a", "#475a78", "#8a9eb4", "#cfdde6", "#ffffff"]).labs, metal=0.28, gloss=0.8, tight=18, edge=0.5, grain_by=0.10)
 
 
@@ -60,24 +60,46 @@ def abschlaege(umriss, grat, dick=0.36, abstand=0.24, rand=0.03, seed=0):
     return f
 
 
-def koerner(orte, dick):
-    """Viele einzelne Körner auf einmal: orte (n, 3), dick = Halbmesser je Korn. Leicht kantig."""
-    c, r = _vec3(orte), _vec3(dick)
-    def f(p): v = np.abs(p[:, None] - c); return (0.75 * np.sqrt((v * v).sum(-1)) + 0.25 * v.max(-1) * 1.25 - r).min(1)
+def koerner(orte, dick, seed=0):
+    """Viele einzelne Körner auf einmal: orte (n, 3), dick = Halbmesser je Korn. Kantige Splitter, jeder anders gedreht, gestreckt und abgeschlagen."""
+    c, r = _vec3(orte), _vec3(dick); z = np.random.default_rng(seed); m = _vec3([np.linalg.qr(a)[0] * z.uniform(0.75, 1.45, 3) for a in z.normal(0, 1, (len(c), 3, 3))]); ecke = _vec3(z.uniform(0.55, 0.75, len(c)))
+    def f(p): v = np.abs(np.einsum("nkj,kjl->nkl", p[:, None] - c, m)); return (np.maximum(v.max(-1), v.sum(-1) * ecke) - r).min(1) * 0.65
     return f
+
+
+def vom_betrachter(p, art="brocken"):
+    """Punkte des Modells in Bildkoordinaten: x rechts, y oben, z zum Betrachter."""
+    return p @ matrix(**KAMERA[art]).T
+
+
+def gesehen(teil, art="brocken"):
+    """Ein Teil, das so gebaut ist, wie man es im Bild sieht (x rechts, y oben, z zum Betrachter), statt in der Lage des Gegenstands."""
+    return lambda p: teil(vom_betrachter(p, art))
+
+
+def ausschnitt(ecken, art="brocken"):
+    """Alles, was von vorn gesehen in diesem Vieleck liegt (Ecken in der Bildebene), als Teil zum Schneiden mit common(): So lassen sich Rinde, Kruste oder Belag von Hand auf ein Modell zeichnen."""
+    o = Outline(ecken)
+    def f(p): q = vom_betrachter(p, art); k = 7 / (7 - q[:, 2]); return o(q[:, 0] * k, q[:, 1] * k)
+    return f
+
+
+def malfleck(ecken, art="brocken"):
+    """Dasselbe als Feld 0..1 für einen Werkstoff (where=): nur Farbe. An Bruchkanten entlang gezeichnet wirkt es gemalt, runde weiche Flecken wirken gesprüht."""
+    o = ausschnitt(ecken, art); return lambda p: stufe(-o(p), -0.004, 0.004)
 
 
 # --- Bilder -----------------------------------------------------------------------------------------------------------
 
 def flint():
-    """Zwei Klingen aus fast schwarzem, glasigem Feuerstein: eine große Spitze, davor quer ein kleiner Splitter. Nur die Bruchkanten sind hell."""
+    """Zwei geschlagene Klingen aus blaugrauem, glasigem Feuerstein. Die große trägt links noch die helle, matte Kreiderinde der Knolle, daran erkennt man ihn."""
     gross = [(-0.16, -0.92), (-0.50, -0.66), (-0.66, -0.12), (-0.56, 0.36), (-0.30, 0.78), (0.02, 1.16), (0.34, 0.80), (0.56, 0.34), (0.62, -0.16), (0.50, -0.60), (0.20, -0.90)]
-    klein = [(-0.34, -0.50), (-0.40, -0.10), (-0.22, 0.34), (0.06, 0.80), (0.28, 0.30), (0.38, -0.12), (0.26, -0.44), (0.0, -0.56)]
+    klein = [(-0.52, 0.06), (-0.44, -0.12), (-0.10, -0.19), (0.24, -0.15), (0.62, 0.02), (0.30, 0.13), (-0.02, 0.20), (-0.34, 0.19)]
     a = turn(abschlaege(gross, [(-0.02, -0.90), (0.07, -0.35), (-0.04, 0.25), (0.02, 1.0)], 0.46, 0.36, 0.07, 3), yaw=8, roll=-24)
-    b = move(turn(abschlaege(klein, [(-0.05, -0.5), (0.04, 0.0), (0.03, 0.65)], 0.32, 0.24, 0.07, 8), yaw=20, pitch=-14, roll=-78), (0.50, -0.74, 0.56))
-    glas = mit(FEUERSTEIN, metal=0.12, gloss=0.7, tight=40, edge=1.3, grain_by=0.06, labs=Material(["#04060b", "#0d141e", "#1c2632", "#506774", "#f2faf8"]).labs)
-    hell = Material(["#131d29", "#2c3d4b", "#5d7a87", "#b4ced4", "#f6fffc"]).labs; duenn = lambda o, m, c: lambda p: 0.85 * stufe((lambda q: o(q[:, 0], q[:, 1]))((p - _vec3(c)) @ m), -0.15, -0.02)  # dünne Schneide: Licht scheint durch
-    return [(near(a, (-0.30, -0.75, 0), (0.42, 0.9, 0), 0.74), mit(glas, second=hell, where=duenn(Outline(gross), matrix(8, 0, -24), (0, 0, 0)))), (near(b, (0.50, -0.74, 0.56), radius=0.85), mit(glas, second=hell, where=duenn(Outline(klein), matrix(20, -14, -78), (0.50, -0.74, 0.56))))], "brocken"
+    ort = (0.42, -0.80, 0.42); b = gesehen(move(turn(abschlaege(klein, [(-0.44, 0.02), (-0.05, 0.03), (0.55, 0.01)], 0.24, 0.30, 0.05, 4), roll=16), ort)); mitte = _vec3(ort) @ matrix(**KAMERA["brocken"])
+    rinde = [common(uneven(grow(t, dick), lambda p: 0.6 * waves(p, 0.30, 4) + 0.4 * facets(p, 0.12, 2), 0.036), ausschnitt(e)) for t, dick, e in ((a, 0.045, [(-0.14, 0.73), (-0.20, 0.56), (-0.31, 0.48), (-0.32, 0.30), (-0.40, 0.19), (-0.37, 0.01), (-0.43, -0.12), (-0.36, -0.30),
+        (-0.35, -0.45), (-0.25, -0.57), (-0.22, -0.70), (-0.10, -0.76), (-0.16, -0.93), (-0.47, -0.95), (-0.86, -0.68), (-0.88, 0.10), (-0.70, 0.28), (-0.49, 0.535), (-0.33, 0.62), (-0.23, 0.74)]), (b, 0.025, [(-0.24, -0.80), (0.07, -0.66), (0.12, -0.80), (0.07, -0.91), (0.13, -1.15), (-0.24, -1.15)]))]
+    return [(near(a, (-0.30, -0.75, 0), (0.42, 0.9, 0), 0.74), FEUERSTEIN), (near(b, mitte, radius=0.72), FEUERSTEIN), (near(union(*rinde), (0, 0, 0), radius=1.35), KREIDE)], "brocken"
 
 
 def planks():
@@ -106,14 +128,15 @@ def stick():
 
 
 def copper_ore():
-    """Dunkler Bruchstein, links oben quillt ein dicker Kupferklumpen über den Rand, von ihm läuft eine Ader nach rechts durch den Fels. Grünspan nur als dünner Belag an zwei Rändern."""
+    """Dunkler Bruchstein, links oben quillt ein dicker Kupferklumpen über den Rand, von ihm läuft eine Ader nach rechts durch den Fels. Grünspan deckt einzelne Bruchflächen ganz."""
     fels = scholle(11, (0.88, 0.84, 0.76), [((0.35, 0.9, 0.35), 0.16), ((0.9, 0.35, 0.45), 0.13)], [[(-0.12, -0.36), (-0.05, -0.52), (-0.10, -0.70)]])
     ader = Strokes([curve([(-0.35, 0.24), (0.02, 0.10), (0.30, 0.10), (0.56, -0.10), (0.80, -0.12), (1.05, -0.30)], False, 6)])
     band = lambda p: np.where(p[:, 2] > -0.2, np.maximum(fels(p) - 0.022, ader(p[:, 0], p[:, 1]) - 0.105 + 0.13 * (facets(p, 0.15, 3) - 0.5) + 0.035 * stufe(p[:, 0], 0.2, 1.0)), 0.3) * 0.8
     klumpen = stecken(fels, knolle, [((-0.46, 0.66, 0.70), 0.50), ((-0.10, -0.22, 1.0), 0.30), ((-0.42, -0.42, 0.90), 0.21)], 19, 0.10)
-    belag = lambda p: 0.9 * stufe(fels(p) + 0.05 * (noise(p, 0.12, 2, seed=4) - 0.5), 0.15, 0.08) * np.maximum(stufe(np.sqrt(((p - _vec3((0.06, 0.42, 0.6))) ** 2).sum(1)), 0.34, 0.22), stufe(np.sqrt(((p - _vec3((0.56, 0.02, 0.66))) ** 2).sum(1)), 0.22, 0.12))
-    erz = mit(KUPFER, gloss=0.25, metal=0.40, labs=Material(["#280c12", "#7a2c1a", "#c65f2b", "#ee955a", "#ffc48c"]).labs, second=Material(["#0a2a2e", "#164f4c", "#2b8572", "#5fb898", "#a8e2c4"]).labs, where=belag)
-    return [(fels, ERZFELS), (melt(0.05, klumpen, near(band, (-0.30, 0.22, 0.55), (1.0, -0.26, 0.40), 0.55, 0.2)), erz)], "brocken"
+    kupfer = melt(0.05, klumpen, near(band, (-0.30, 0.22, 0.55), (1.0, -0.26, 0.40), 0.55, 0.2)); flecken_ = [malfleck(e) for e in ([(-0.56, 0.52), (-0.42, 0.58), (-0.27, 0.65), (-0.26, 0.51), (-0.29, 0.42), (-0.35, 0.27), (-0.46, 0.31), (-0.53, 0.42)],
+        [(0.13, -0.14), (0.26, -0.14), (0.33, -0.19), (0.34, -0.27), (0.39, -0.30), (0.40, -0.25), (0.51, -0.34), (0.50, -0.45), (0.35, -0.42), (0.22, -0.37), (0.19, -0.26)])]; belag = lambda p: np.maximum(*[f(p) for f in flecken_])
+    erz = mit(KUPFER, gloss=0.25, metal=0.40, labs=Material(["#280c12", "#7a2c1a", "#c65f2b", "#ee955a", "#ffc48c"]).labs, second=Material(["#0c3236", "#1d6a62", "#3fa68c", "#7fd2b0", "#d0f5dc"]).labs, where=belag)
+    return [(fels, ERZFELS), (kupfer, erz)], "brocken"
 
 
 def niere(ort, n, gross, seed):
@@ -130,13 +153,13 @@ def tin_ore():
 
 
 def iron_ore():
-    """Rostroter Brocken, durch den schräg dicke, fast schwarze Eisenbänder mit kaltem Glanz laufen. Oben ragt eine Eisenknolle über den Rand."""
+    """Blutroter Brocken, durch den schräg dicke graue Eisenbänder mit kaltem Glanz laufen. Oben ragt eine Eisenknolle über den Rand."""
     fels = scholle(7, (0.90, 0.76, 0.76), [((0.4, 0.9, 0.3), 0.15), ((-0.9, 0.2, 0.4), 0.14)], flaechen=12, schalen=14); n = _unit(_vec3((-0.55, 1, 0.35)))
     def platte(p):
         h = p @ n + (waves(p, 0.7, 2) - 0.5) * 0.12; return np.minimum(np.abs(h + 0.36) - 0.125, np.abs(h - 0.10) - 0.085)
     band = uneven(lambda p: np.maximum(fels(p) - 0.05, platte(p)) * 0.9, lambda p: facets(p, 0.20, 2), 0.028)
     knollen = stecken(fels, knolle, [((0.42, 0.78, 0.50), 0.36), ((-0.55, 0.30, 0.85), 0.17)], 5, 0.12)
-    return [(fels, OCKERFELS), (union(band, knollen), EISENERZ)], "brocken"
+    return [(fels, BLUTFELS), (union(band, knollen), EISENERZ)], "brocken"
 
 
 def crystal():
@@ -149,48 +172,51 @@ def crystal():
 
 
 def sulfur():
-    """Gelbe Kruste, die über einen flachen Stein läuft, daraus ragen kurze dicke Schwefelkristalle."""
-    r = np.random.default_rng(4); stein = scholle(12, (0.90, 0.42, 0.66), flaechen=12, schalen=8)
-    kruste = [bruchstein(o, k, s, 10, 0.03, 8, 0, 5) for o, k, s in [((-0.28, 0.02, 0.14), (0.48, 0.24, 0.42), 1), ((0.40, -0.02, 0.10), (0.36, 0.20, 0.36), 2), ((0.05, -0.20, 0.44), (0.24, 0.12, 0.20), 13), ((-0.60, -0.16, 0.40), (0.20, 0.22, 0.20), 4)]]
+    """Zitronengelbe, krümelige Kruste auf einem flachen Stein, daraus ragen kurze Kristalle. Matt, Schatten grünlich, gelber Staub auf dem Fels: sonst hält man ihn für Gold."""
+    stein = near(move(scholle(12, (0.90, 0.42, 0.66), flaechen=12, schalen=8), (0.02, -0.38, 0)), (0.02, -0.38, 0), radius=1.05)
+    grund = melt(0.05, *[bruchstein(o, k, s, 10, 0.03, 8, 0, 5) for o, k, s in [((-0.28, 0.02, 0.14), (0.48, 0.24, 0.42), 1), ((0.40, -0.02, 0.10), (0.36, 0.20, 0.36), 2), ((0.05, -0.20, 0.44), (0.24, 0.12, 0.20), 13), ((-0.60, -0.16, 0.40), (0.20, 0.22, 0.20), 4)]])
     spitzen = [((-0.14, 0.0, 0.0), (-0.24, 1.10, 0.0), 0.155), ((0.02, 0.0, 0.06), (0.24, 0.84, 0.10), 0.125), ((-0.30, 0.0, 0.10), (-0.70, 0.78, 0.18), 0.125), ((0.46, -0.02, 0.10), (0.84, 0.52, 0.20), 0.125), ((0.36, 0, 0.16), (0.50, 0.44, 0.30), 0.085)]
     kristalle = union(*[prisma(a, b, d, i * 0.7, 1.8, 0.7, 0.020, i + 3) for i, (a, b, d) in enumerate(spitzen)])
-    return [(near(move(stein, (0.02, -0.38, 0)), (0.02, -0.38, 0), radius=1.05), STEIN_DUNKEL), (near(union(melt(0.05, *kruste), kristalle), (0, 0.10, 0.1), radius=1.1), SCHWEFEL)], "brocken"
+    r = np.random.default_rng(9); zahl = 26; w = np.concatenate([r.normal(-0.55, 0.35, 11), r.normal(0.42, 0.40, 15)]); o, n, _ = _auftreffen(union(stein, grund), np.stack([np.sin(w), r.uniform(0.00, 0.52, zahl), np.cos(w)], 1), (0.02, -0.38, 0)); g = 0.030 + 0.075 * r.random(zahl) ** 2.2
+    krume = near(koerner(o + n * g[:, None] * 0.15, g, 1), (0.02, -0.38, 0), radius=1.12)
+    staub = lambda p: 0.75 * stufe(0.13 - grund(p) + 0.16 * (noise(p, 0.06, 2, seed=2) - 0.5), 0.0, 0.10)
+    return [(stein, mit(STEIN_DUNKEL, second=np.maximum(SCHWEFEL.labs, SCHWEFEL.labs[1]), where=staub)), (near(union(uneven(grund, lambda p: facets(p, 0.20, 3), 0.018), krume), (0, 0.0, 0.1), radius=1.2), mit(SCHWEFEL, labs=SCHWEFEL.labs - (0.02, 0, 0))),
+            (near(kristalle, (0.05, 0.45, 0.1), radius=0.95), mit(SCHWEFEL, labs=SCHWEFEL.labs + (0.035, 0, 0)))], "brocken"  # Kristalle heller als die Kruste, sonst verschwimmen sie im Kleinen
 
 
 def gunpowder():
-    """Offener Leinenbeutel, zum Betrachter gekippt: Das schwarze Pulver steht als Kuppel über dem Rand, davor liegt ein Häufchen. Einzelne grobe Körner glänzen."""
+    """Offener Leinenbeutel, zum Betrachter gekippt: Das schwarze Pulver steht als Kuppel über dem Rand, davor liegt ein Häufchen. Matte, kantige Körner; glänzende runde liest man als Beeren."""
     profil = curve([(0.0, -0.80), (0.50, -0.80), (0.72, -0.62), (0.78, -0.25), (0.68, 0.10), (0.56, 0.30), (0.60, 0.44), (0.0, 0.44)], False, 12); profil[:, 0] = np.maximum(profil[:, 0], 0)
     falten = lambda p: 0.55 * waves(p, 0.42, 3) + 0.45 * (0.5 + 0.5 * np.sin(np.arctan2(p[:, 2], p[:, 0]) * 9 + 1.5 * np.sin(p[:, 1] * 3))) * stufe(p[:, 1], -0.35, 0.25)
     sack = cut(uneven(drehteil(profil), falten, 0.045), ball((0, 0.62, 0), (0.52, 0.34, 0.52)))
     wulst = uneven(lambda p: ring((0, 0.44, 0), (0.05, 1, 0.03), 0.59, 0.095)(p * _vec3((1, 0.85, 1)) + _vec3((0, 0.066, 0))), lambda p: waves(p, 0.30, 5), 0.030)
     schnur = lash(sack, (0, 0.205, 0), (0.08, 1, 0.05), 0.045, 2, strands=34, wobble=0.15, seed=3)
     enden = rope(curve([(0.30, 0.20, 0.56), (0.36, 0.08, 0.66), (0.30, -0.08, 0.72), (0.36, -0.24, 0.75)], False, 4), 0.042, 9)
-    kuppel = ball((0, 0.38, 0), (0.53, 0.40, 0.53)); haufen = common(ball((-0.46, -0.98, 0.78), (0.54, 0.46, 0.42)), lambda p: -(p[:, 1] + 0.86)); r = np.random.default_rng(6); grob = lambda p: facets(p, 0.085, 4)
+    kuppel = ball((0, 0.38, 0), (0.53, 0.40, 0.53)); haufen = common(ball((-0.46, -0.98, 0.78), (0.54, 0.46, 0.42)), lambda p: -(p[:, 1] + 0.86)); r = np.random.default_rng(6); grob = lambda p: facets(p, 0.075, 4)
     def korn(teil, mitte, zahl, breit):  # Körner sitzen dort, wo man hinsieht: vorn und oben
-        w = r.uniform(0, 6.28, zahl); h = np.sqrt(np.linspace(0.02, 1, zahl)); o, n, _ = _auftreffen(teil, np.stack([np.cos(w) * h * breit, np.full(zahl, 0.8), np.sin(w) * h * breit + 0.25], 1), mitte); g = r.permutation(np.linspace(0.022, 0.058, zahl)); return koerner(o + n * g[:, None] * 0.25, g)
-    pulver, klein = uneven(kuppel, grob, 0.013), uneven(haufen, grob, 0.013); einzeln = union(near(korn(kuppel, (0, 0.38, 0), 22, 1.0), (0, 0.38, 0), radius=0.64), near(korn(haufen, (-0.46, -0.86, 0.78), 16, 1.6), (-0.46, -0.9, 0.78), radius=0.64))
-    schwarz = mit(PULVER, labs=Material(["#07080d", "#12151d", "#242a36", "#5f6b7c", "#dfe8f0"]).labs, grain=None, gloss=0.05, tight=8, edge=0.35)
-    return [(near(sack, (0, -0.15, 0), radius=0.95), LEINEN), (near(wulst, (0, 0.44, 0), radius=0.80), LEINEN), (near(union(schnur, enden), (0, 0.08, 0.2), radius=0.90), SCHNUR), (near(pulver, (0, 0.38, 0), radius=0.64), schwarz), (near(klein, (-0.46, -0.9, 0.78), radius=0.64), schwarz), (einzeln, mit(schwarz, gloss=0.7, tight=18))], "behaelter", dict(dreh=dict(pitch=26))
+        w = r.uniform(0, 6.28, zahl); h = np.sqrt(np.linspace(0.02, 1, zahl)); o, n, _ = _auftreffen(teil, np.stack([np.cos(w) * h * breit, np.full(zahl, 0.8), np.sin(w) * h * breit + 0.25], 1), mitte); g = r.permutation(np.linspace(0.022, 0.062, zahl)); return koerner(o + n * g[:, None] * 0.25, g, zahl)
+    pulver, klein = uneven(kuppel, grob, 0.018), uneven(haufen, grob, 0.018); einzeln = union(near(korn(kuppel, (0, 0.38, 0), 70, 1.0), (0, 0.38, 0), radius=0.64), near(korn(haufen, (-0.46, -0.86, 0.78), 44, 1.6), (-0.46, -0.9, 0.78), radius=0.64))
+    schwarz = mit(PULVER, labs=Material(["#090a0f", "#161920", "#2b303a", "#555d69", "#98a2ac"]).labs, grain=None, gloss=0, edge=0.5)
+    return [(near(sack, (0, -0.15, 0), radius=0.95), LEINEN), (near(wulst, (0, 0.44, 0), radius=0.80), LEINEN), (near(union(schnur, enden), (0, 0.08, 0.2), radius=0.90), SCHNUR), (near(pulver, (0, 0.38, 0), radius=0.64), schwarz), (near(klein, (-0.46, -0.9, 0.78), radius=0.64), schwarz), (einzeln, mit(schwarz, labs=Material(["#0b0c12", "#1b1f27", "#39404b", "#6b7580", "#a9b2ba"]).labs, edge=0.8))], "behaelter", dict(dreh=dict(pitch=26))
 
 
 def bronze():
-    """Ein dicker gegossener Barren: rund an allen Kanten, oben eine flache, weiche Gussmulde. Rotbraun, in zwei Vertiefungen sitzt Grünspan."""
-    klotz = box((0, 0, 0), (0.84, 0.37, 0.54), 0.13); dellen = [((-0.66, -0.16, 0.62), 0.24), ((0.60, 0.33, 0.30), 0.17)]; poren = [((0.10, -0.12, 0.60), 0.085), ((0.27, -0.02, 0.56), 0.055), ((0.20, -0.24, 0.63), 0.050), ((-0.30, 0.08, 0.53), 0.065)]; wanne = lambda p: np.sqrt(np.sqrt((p[:, 0] / 0.62) ** 4 + (p[:, 2] / 0.37) ** 4))
-    def grund(p):
-        k = 1 / (1 - 0.34 * p[:, 1:2]); q = p.copy(); q[:, 0:1] *= k; q[:, 2:3] *= k
-        mulde = 0.090 * stufe(wanne(p), 1.05, 0.25) * stufe(p[:, 1], 0.0, 0.25)
-        for o, w in dellen + poren: mulde = mulde + min(0.05, w * 0.45) * stufe(np.sqrt(((p - _vec3(o)) ** 2).sum(1)), w, 0)
-        return (klotz(q) + mulde) * 0.75
-    spur = lambda p: 0.85 * np.max([stufe(np.sqrt(((p - _vec3(o)) ** 2).sum(1)) + 0.12 * (noise(p, 0.14, 2, seed=i) - 0.5), w * 0.85, w * 0.45) for i, (o, w) in enumerate(dellen)], 0)
-    haut = lambda p: np.maximum(0.9 * stufe(wanne(p), 0.95, 0.55) * (p[:, 1] > 0.15), 0.7 * stufe(noise(p, 0.5, 2, seed=6) + 0.4 * stufe(p[:, 1], 0.25, -0.3), 0.45, 0.85))  # braune Gusshaut, am dunkelsten in der Mulde
-    return [(turn(uneven(grund, lambda p: waves(p, 0.55, 3), 0.012), yaw=-10), mit(BRONZE, metal=0.72, gloss=0.3, grain=lambda p: 0.5 - 0.5 * haut(p @ matrix(-10)), grain_by=0.42, second=TUERKIS.labs, where=lambda p: spur(p @ matrix(-10))))], "brocken", dict(dreh=dict(pitch=33))
+    """Zwei gegossene Barren über Kreuz: alle Kanten rund, oben die flache Gussmulde. Rotbraun mit warmem Glanz; Eisen daneben ist kantig und glatt."""
+    lage = [(52, (-0.02, -0.27, 0.0)), (-20, (0.0, 0.21, 0.0))]; klotz = box((0, 0, 0), (0.92, 0.23, 0.335), 0.10); mulde = ball((0, 0.665, 0), (1.42, 0.48, 0.50)); teile = []
+    def laib(p): q = p.copy(); q[:, 0] = p[:, 0] + np.clip(p[:, 0] * 4, -1, 1) * 0.30 * p[:, 1]; q[:, 2] = p[:, 2] + np.clip(p[:, 2] * 8, -1, 1) * 0.30 * p[:, 1]; return klotz(q) * 0.85  # unten breiter als oben
+    form = uneven(lambda p: -melt(0.03, lambda q: -laib(q), mulde)(p), lambda p: waves(p, 0.5, 3), 0.012)  # weich ausgeschnitten: gegossen, nicht gefräst
+    oben = move(turn(form, yaw=lage[1][0]), lage[1][1])
+    for i, (dreh, ort) in enumerate(lage):
+        m = matrix(yaw=dreh); o = _vec3(ort); seite = _vec3([(0, 0.30, 1), (1, 0.30, 0)][i]); weit = (0.34, 0.92)[i]  # was nach rechts vorn schaut, bleibt dunkel
+        def ton(p, m=m, o=o, i=i, seite=seite, weit=weit): q = (p - o) @ m; return 0.54 + 0.38 * stufe(np.abs(q[:, 0] + 0.35 * q[:, 2] - (-0.52, 0.46)[i]), 0.17, 0.07) * stufe(q[:, 1], 0.08, 0.20) + 0.20 * (waves(q, 0.42, 4) - 0.5) - 0.30 * stufe(-mulde(q), 0.0, 0.03) - 0.50 * stufe(q @ seite, weit - 0.12, weit - 0.02)
+        teile.append((oben if i else move(turn(form, yaw=dreh), ort), mit(BRONZE, labs=Material(["#2c0f0b", "#70371a", "#b8743c", "#ecb574", "#fff3d6"]).labs, metal=0.55, gloss=0.35, tight=30, grain=ton, grain_by=0.50, second=None, where=None)))
+    return teile, "brocken", dict(dreh=dict(pitch=27))
 
 
 def iron():
-    """Zwei geschmiedete Barren über Kreuz: gerade Kanten, helle Fasen, ein Ton je Fläche, schwarze Fuge dazwischen, oben ein eingeschlagener Stempel."""
+    """Zwei geschmiedete Barren über Kreuz: gerade Kanten, helle Fasen, ein Ton je Fläche, schwarze Fuge dazwischen."""
     lage = [(58, (0.0, -0.26, 0.0)), (-32, (0.0, 0.20, 0.0))]; form = barren((0.92, 0.215, 0.31), 0.30, 0.040); teile = []
-    raute = lambda p: np.abs(p[:, 0]) * 0.75 + np.abs(p[:, 2]); stempel = lambda p: np.maximum(np.maximum(raute(p) - 0.21, 0.10 - raute(p)) * 0.8, 0.185 - p[:, 1])  # rautenförmiger Ring
-    oben = move(turn(cut(form, stempel), yaw=lage[1][0]), lage[1][1])
+    oben = move(turn(form, yaw=lage[1][0]), lage[1][1])
     for i, (dreh, ort) in enumerate(lage):
         m = matrix(yaw=dreh); o = _vec3(ort); seite = _vec3([(0, 0.30, 1), (1, 0.30, 0)][i]); weit = (0.31, 0.92)[i]  # die Seite, die nach rechts vorn schaut, bleibt dunkel
         def glanz(p, m=m, o=o, i=i, seite=seite, weit=weit):
@@ -207,7 +233,7 @@ def mana():
             y = np.clip(p[:, 1] / hoch, 0, 1); x = p[:, 0] - bogen * y * (y * 1.6 - 0.75 * np.sin(y * 3.1)); quer = np.sqrt(x * x + p[:, 2] ** 2)
             return 0.75 * np.where(p[:, 1] < 0, np.sqrt(quer ** 2 + p[:, 1] ** 2) - dick, np.maximum(quer - dick * (1 - y * y) ** 1.35, p[:, 1] - hoch))
         return f
-    tropfen = move(flamme(0.55, 0.98, 0.20), (0, 0.20, 0)); zunge = move(turn(flamme(0.25, 0.66, 0.12), roll=-26), (0.46, 0.24, 0.08))
+    tropfen = move(flamme(0.60, 1.20, 0.36), (0, 0.18, 0))
     schale = drehteil([(0, -1.04), (0.46, -1.04), (0.50, -0.95), (0.32, -0.90), (0.36, -0.85), (0.70, -0.74), (0.78, -0.62), (0.72, -0.60), (0.42, -0.72), (0.0, -0.76)])
     def kralle(p):  # als glatte Formel gebogen, damit der Glanz nicht zackt
         t = np.clip((p[:, 1] + 0.70) / 0.72, 0, 1); return 0.7 * np.sqrt((p[:, 0] - 0.66 - 0.19 * np.sin(t * 2.75)) ** 2 + np.maximum(np.abs(p[:, 1] + 0.34) - 0.36, 0) ** 2 + p[:, 2] ** 2) - 0.7 * (0.115 - 0.065 * t)
@@ -215,7 +241,7 @@ def mana():
     kern = lambda p: stufe(np.sqrt(((p - mitte) ** 2 * _vec3((1, 0.4, 0))).sum(1)), 0.38, 0.05)
     glut = mit(MANA, metal=0.0, grain=lambda p: 0.16 + 1.15 * kern(p) + 0.18 * (waves(p * _vec3((1, 0.5, 1)), 0.4, 3) - 0.5), grain_by=0.95)
     licht = lambda p: 0.8 * stufe(np.sqrt(((p - mitte) ** 2).sum(1)), 0.95, 0.66)
-    return [(melt(0.14, tropfen, zunge), glut), (union(schale, krallen), mit(MESSING, metal=0.45, labs=Material(["#28130b", "#774813", "#c98f2f", "#f4d078", "#fff8e0"]).labs, second=Material(["#2a1158", "#5a2fb0", "#a06cf0", "#dcb8ff", "#fff4ff"]).labs, where=licht))], "behaelter", dict(leuchtet="#a45cff", fuelle=0.84, licht=(0,))
+    return [(tropfen, glut), (union(schale, krallen), mit(MESSING, metal=0.45, labs=Material(["#28130b", "#774813", "#c98f2f", "#f4d078", "#fff8e0"]).labs, second=Material(["#2a1158", "#5a2fb0", "#a06cf0", "#dcb8ff", "#fff4ff"]).labs, where=licht))], "behaelter", dict(leuchtet="#a45cff", fuelle=0.84, licht=(0,))
 
 
 def flame():

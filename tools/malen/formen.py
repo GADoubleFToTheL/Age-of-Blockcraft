@@ -339,7 +339,7 @@ def finish(colour, alpha, path=None, size=256, outline=0.016, shadow=0.35):
     lab = oklab(np.clip(near, 0, 1)); lab[..., 0] = lab[..., 0] * 0.28 + 0.03; line = to_linear(from_oklab(lab))
     grown = np.clip(soft(alpha, r) * 3.2 - 0.25, 0, 1) if outline else alpha
     grown = np.maximum(grown, alpha); rgb_ = colour * alpha[..., None] + line * (1 - alpha[..., None])
-    drop = np.roll(np.roll(soft(wide(grown, 1), n * 0.018), int(n * 0.014), 0), int(n * 0.008), 1) * shadow
+    m, y, x = int(n * 0.06), int(n * 0.014), int(n * 0.008); drop = soft(wide(np.pad(grown, m), 1), n * 0.018)[m - y:m - y + n, m - x:m - x + n] * shadow  # Rand ringsum: sonst läuft der Schatten unten hinaus und oben wieder herein
     total = grown + drop * (1 - grown); rgb_ = rgb_ * grown[..., None] / np.maximum(total, 1e-6)[..., None]  # Schatten ist schwarz
     k = n // size; cell = lambda a: a.reshape(size, k, size, k, -1).mean((1, 3)); a = cell(total); c = cell(rgb_ * total[..., None]) / np.maximum(a, 1e-6)
     out = Image.fromarray((np.concatenate([to_srgb(c), a], -1) * 255 + 0.5).astype(np.uint8), "RGBA")

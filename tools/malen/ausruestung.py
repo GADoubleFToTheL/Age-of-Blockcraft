@@ -83,7 +83,7 @@ def arrow():
         for liste, (t, w) in zip(teile, pfeil(2.3, 1.02, 0.25)):
             liste.append((near(move(turn(scale(t, k), yaw=(8, -6, 3)[i], roll=dreh), (0, hoch, tief)), matrix(roll=dreh) @ np.array([0, -1.15 * k, 0]) + (0, hoch, tief), matrix(roll=dreh) @ np.array([0, 1.15 * k, 0]) + (0, hoch, tief), 0.36), w))
     bund = union(*[t for t, _ in teile[0]]); schnur = near(lash(bund, (0, -0.04, 0), (0.10, 1, 0.05), 0.075, 2, strands=12, seed=7, sink=0.45), (0, -0.02, 0), radius=0.55)
-    werk = [HOLZ_HELL, mit(EISEN, metal=0.45, labs=EISEN.labs * [[1], [1.05], [1], [0.95], [0.93]]), *[l[0][1] for l in teile[2:]]]  # Stahl etwas dunkler als vor dem farbigen Feld
+    werk = [l[0][1] for l in teile]
     return [(union(*[t for t, _ in l]), w) for l, w in zip(teile, werk)] + [(schnur, SCHNUR)], "werkzeug"
 
 
@@ -112,33 +112,33 @@ def pistol():
 
 
 def machine_gun():
-    """Frühes Maschinengewehr: langer glatter Lauf, hinten drei dicke Kühlrippen, dunkle Trommel mit sichtbaren Patronen, breiter Holzkolben."""
-    lauf = cut(union(_x(0.10, 1.36, 0.128, 0.120, 0.10), _x(1.24, 1.40, 0.155, 0.168, 0.10)), _x(1.30, 1.7, 0.095, y=0.10, rund=0.01)); mantel = union(_x(0.08, 0.60, 0.140, y=0.10), *[_x(x, x + 0.095, r, y=0.10, rund=0.028) for x, r in ((0.14, 0.215), (0.30, 0.205), (0.46, 0.195))])
-    kasten = box((-0.24, 0.07, 0), (0.34, 0.195, 0.175), 0.05); deckel = near(box((-0.26, 0.275, 0), (0.22, 0.055, 0.12), 0.03), (-0.26, 0.27, 0), radius=0.30)
-    m = (0.02, -0.32); trommel = near(cylinder((*m, -0.16), (*m, 0.20), 0.310, rounding=0.05), (*m, 0), radius=0.42); reif = near(ring((*m, 0.180), (0, 0, 1), 0.306, 0.022), (*m, 0.17), radius=0.37)
-    nabe = near(cylinder((*m, 0.15), (*m, 0.225), 0.150, rounding=0.035), (*m, 0.2), radius=0.20); o = [np.array([m[0] + 0.232 * np.cos(w), m[1] + 0.232 * np.sin(w)]) for w in np.radians(np.arange(6) * 60 + 12)]
-    patronen = near(union(*[cylinder((*q, 0.12), (*q, 0.245), 0.047, rounding=0.018) for q in o]), (*m, 0.18), radius=0.36)
-    kolben = plate(curve([(-0.46, 0.17), (-0.72, 0.15), (-1.02, 0.14), (-1.36, 0.13), (-1.42, -0.16), (-1.40, -0.50), (-1.28, -0.55), (-1.00, -0.35), (-0.74, -0.14), (-0.46, -0.06)], steps=5), 0.27, 0.07); kolben = beule(kolben, lambda p: facets(p, 0.3, 4, (0.5, 1, 1)), 0.006)
-    platte = near(common(grow(kolben, 0.035), lambda p: p[:, 0] + 1.27), (-1.36, -0.2, 0), radius=0.46)
-    griff_h = near(holm(curve([(-0.42, -0.06), (-0.50, -0.28), (-0.62, -0.56)], False, 4), [0.115, 0.11, 0.10, 0.10, 0.105, 0.11, 0.115, 0.125, 0.125], 0.12, 0.06), (-0.42, -0.1, 0), (-0.62, -0.56, 0), 0.18)
-    schiene = near(holm([(0.06, -0.10), (0.60, -0.085), (0.78, -0.03)], [0.085, 0.08, 0.055], 0.11, 0.05), (0.1, -0.1, 0), (0.78, -0.03, 0), 0.15)
-    baender = union(near(ring((0.72, 0.10, 0), (1, 0, 0), 0.135, 0.050), (0.72, 0.1, 0), radius=0.21), near(_x(-0.62, -0.52, 0.175, y=0.05), (-0.57, 0.05, 0), radius=0.22)); seele = near(_x(1.20, 1.375, 0.110, y=0.10), (1.28, 0.1, 0), radius=0.17); visier = near(holm([(1.24, 0.19), (1.22, 0.33)], [0.060, 0.045], 0.045, 0.02), (1.23, 0.26, 0), radius=0.16)
-    hebel = near(union(rod((-0.34, 0.12, 0.15), (-0.34, 0.12, 0.27), 0.035), ball((-0.34, 0.12, 0.30), 0.065)), (-0.34, 0.12, 0.23), radius=0.17)
-    return [(union(near(lauf, (0.1, 0.1, 0), (1.40, 0.1, 0), 0.18), near(mantel, (0.08, 0.1, 0), (0.6, 0.1, 0), 0.23)), PLATTE), (union(kasten, deckel, trommel, nabe, visier), STAHL_DUNKEL), (seele, SEELE), (union(reif, patronen, baender, platte, hebel), HUELSE), (union(near(kolben, (-0.5, 0.0, 0), (-1.22, -0.16, 0), 0.46), griff_h, schiene), NUSS)], "werkzeug", dict(dreh=WAFFE)
+    """Frühes Maschinengewehr: große Trommel mit Messingdeckel, drei gebündelte Läufe mit Schellen, kurzer Holzkolben. Die goldene Scheibe unterscheidet es klein von der Pistole."""
+    achse = 0.16; um = [(achse + 0.118 * np.sin(w), 0.118 * np.cos(w)) for w in np.radians((90, 210, 330))]; rohre = near(union(*[cut(_x(0.16, 1.62, 0.100, y=y, z=z), _x(1.45, 1.9, 0.062, y=y, z=z, rund=0.01)) for y, z in um]), (0.2, achse, 0), (1.62, achse, 0), 0.26)
+    seelen = near(union(*[_x(1.40, 1.585, 0.070, y=y, z=z, rund=0.01) for y, z in um]), (1.40, achse, 0), (1.58, achse, 0), 0.24); buendel = _x(0.0, 1.8, 0.235, y=achse)
+    schellen = union(*[near(strap(buendel, (x, achse, 0), (1, 0, 0), b, h, 0.02), (x, achse, 0), radius=0.36) for x, b, h in ((0.66, 0.11, 0.045), (1.06, 0.11, 0.045))], *[near(cut(strap(buendel, (1.46, achse, 0), (1, 0, 0), 0.15, 0.055, 0.025)), (1.46, achse, 0), radius=0.36)])
+    mantel = near(union(_x(0.10, 0.50, 0.245, y=achse, rund=0.04), *[_x(x, x + 0.085, 0.285, y=achse, rund=0.03) for x in (0.18, 0.35)]), (0.1, achse, 0), (0.5, achse, 0), 0.33)
+    kasten = box((-0.30, 0.12, 0), (0.42, 0.245, 0.205), 0.06); oben = near(box((-0.30, 0.385, 0), (0.27, 0.065, 0.14), 0.035), (-0.30, 0.385, 0), radius=0.36)
+    m = (-0.02, -0.30); trommel = near(cylinder((*m, -0.17), (*m, 0.235), 0.445, rounding=0.05), (*m, 0.03), radius=0.52); scheibe = cylinder((*m, 0.18), (*m, 0.275), 0.415, rounding=0.035)
+    loecher = [np.array([m[0] + 0.268 * np.cos(w), m[1] + 0.268 * np.sin(w)]) for w in np.radians(np.arange(6) * 60 + 20)]; deckel = near(cut(scheibe, *[cylinder((*q, 0.24), (*q, 0.40), 0.078, 0.088, 0.01) for q in loecher]), (*m, 0.2), radius=0.48)
+    dunkel = near(union(*[cylinder((*q, 0.19), (*q, 0.248), 0.090, rounding=0.01) for q in loecher]), (*m, 0.2), radius=0.42); nabe = near(union(cylinder((*m, 0.25), (*m, 0.325), 0.120, rounding=0.03), ball((*m, 0.325), (0.060, 0.060, 0.045))), (*m, 0.29), radius=0.18)
+    kolben = plate(curve([(-0.62, 0.30), (-0.84, 0.27), (-1.14, 0.24), (-1.20, -0.08), (-1.18, -0.42), (-1.06, -0.46), (-0.86, -0.24), (-0.62, -0.08)], steps=5), 0.31, 0.08); kolben = beule(kolben, lambda p: facets(p, 0.3, 4, (0.5, 1, 1)), 0.006); platte = near(common(grow(kolben, 0.038), lambda p: p[:, 0] + 1.06), (-1.15, -0.1, 0), radius=0.46)
+    griff_h = near(holm(curve([(-0.56, -0.06), (-0.63, -0.32), (-0.74, -0.66)], False, 4), [0.135, 0.130, 0.120, 0.120, 0.125, 0.130, 0.135, 0.145, 0.145], 0.135, 0.07), (-0.56, -0.1, 0), (-0.74, -0.66, 0), 0.20)
+    hebel = near(union(rod((-0.44, 0.17, 0.18), (-0.44, 0.17, 0.30), 0.042), ball((-0.44, 0.17, 0.33), 0.078)), (-0.44, 0.17, 0.26), radius=0.20)
+    return [(rohre, PLATTE), (union(kasten, oben, trommel, mantel), STAHL_DUNKEL), (union(seelen, dunkel), SEELE), (union(deckel, nabe, schellen, platte, hebel), HUELSE), (union(near(kolben, (-0.7, 0.05, 0), (-1.05, -0.06, 0), 0.46), griff_h), NUSS)], "werkzeug", dict(dreh=WAFFE)
 
 
 def rocket_launcher():
-    """Langes, gleich dickes Rohr mit Holzmantel und Lederpolster, hinten ein weiter Trichter, vorn schaut nur die Spitze der Rakete heraus."""
-    R = 0.225; stab = _x(-1.3, 1.5, R); rohr = cut(_x(-1.00, 1.16, R), _x(0.7, 1.5, R - 0.035)); trichter = cut(union(_x(-1.36, -1.00, 0.44, 0.21, rund=0.03), near(ring((-1.35, 0, 0), (1, 0, 0), 0.425, 0.045), (-1.35, 0, 0), radius=0.5)), _x(-1.7, -1.12, 0.40, 0.19, rund=0.01))
-    mantel = near(beule(cut(_x(-0.66, 0.74, R + 0.075, rund=0.045)), lambda p: 0.5 + 0.5 * np.cos(np.arctan2(p[:, 2], p[:, 1]) * 8), 0.010), (-0.66, 0, 0), (0.74, 0, 0), 0.34)
-    ringe = [near(strap(stab, (x, 0, 0), (1, 0, 0), b, h, 0.03), (x, 0, 0), radius=0.40) for x, b, h in ((1.09, 0.14, 0.075), (0.68, 0.10, 0.115), (-0.62, 0.10, 0.115), (-0.98, 0.10, 0.07))]
-    leder = near(beule(strap(stab, (0.06, 0, 0), (1, 0, 0), 0.42, 0.115, 0.03), lambda p: waves(p, 0.30, 3), 0.010), (-0.1, 0, 0), (0.22, 0, 0), 0.40)
-    naht = near(stitch(leder, Strokes([l for k in (-0.10, 0.22) for l in dashes([(k, -0.4), (k + 0.01, 0.4)], 0.08, 0.05, seed=3)]), 0.018), (-0.1, 0, 0), (0.22, 0, 0), 0.42)
-    seele = near(cut(_x(0.60, 1.162, R - 0.022, rund=0.01), _x(0.72, 1.6, R - 0.055)), (0.65, 0, 0), (1.1, 0, 0), 0.24); spitze = near(move(turn(drehteil(curve([(0, 0.30), (0.03, 0.285), (0.09, 0.18), (0.130, 0.04), (0.140, -0.10), (0.140, -0.3), (0, -0.3)], False, 6)), roll=-90), (1.00, 0, 0)), (0.96, 0, 0), radius=0.38)
-    stuetze = union(near(holm([(-0.44, -0.20), (-0.50, -0.56)], [0.15, 0.13], 0.14, 0.05), (-0.47, -0.38, 0), radius=0.33), near(holm(curve([(-0.16, -0.68), (-0.34, -0.60), (-0.62, -0.59), (-0.84, -0.68)], False, 5), np.interp(np.linspace(0, 1, 16), [0, 0.5, 1], [0.10, 0.145, 0.10]), 0.21, 0.08), (-0.51, -0.66, 0), radius=0.54))
-    griff_v = near(holm(curve([(0.30, -0.24), (0.25, -0.48), (0.15, -0.78)], False, 4), [0.12, 0.115, 0.105, 0.105, 0.11, 0.115, 0.125, 0.135, 0.135], 0.125, 0.06), (0.30, -0.24, 0), (0.15, -0.78, 0), 0.19)
-    buegel = near(holm(curve([(0.62, -0.26), (0.60, -0.46), (0.42, -0.55), (0.20, -0.52)], False, 4), 0.036, 0.065, 0.02), (0.42, -0.42, 0), radius=0.33); abzug = near(holm(curve([(0.46, -0.26), (0.43, -0.34), (0.46, -0.42)], False, 3), 0.030, 0.035, 0.015), (0.45, -0.34, 0), radius=0.14)
-    return [(union(near(rohr, (-1.0, 0, 0), (1.16, 0, 0), 0.25), abzug), PLATTE), (union(near(trichter, (-1.2, 0, 0), radius=0.52), *ringe, buegel), HUELSE), (union(mantel, griff_v), NUSS), (union(leder, stuetze), DUNKLES_LEDER), (naht, SCHNUR), (seele, SEELE), (spitze, ROT)], "werkzeug", dict(dreh=WAFFE)
+    """Eisernes Rohr auf der Schulter: Vorn steckt der rote, bauchige Kopf der Rakete (dieselbe wie bei rocket), hinten ein Trichter. Ohne den Kopf liest man ein Fernrohr."""
+    R = 0.225; stab = _x(-1.3, 1.5, R); rohr = near(cut(_x(-0.96, 0.80, R), _x(0.5, 1.5, R - 0.04)), (-0.96, 0, 0), (0.8, 0, 0), 0.25)
+    trichter = near(cut(union(_x(-1.34, -0.94, 0.43, 0.215, rund=0.03), ring((-1.33, 0, 0), (1, 0, 0), 0.415, 0.042)), _x(-1.7, -1.10, 0.39, 0.19, rund=0.01)), (-1.18, 0, 0), radius=0.52)
+    kopf = move(turn(drehteil(curve([(0, 0.96), (0.035, 0.935), (0.150, 0.72), (0.275, 0.47), (0.345, 0.22), (0.350, 0.06), (0.300, -0.10), (0.205, -0.26), (0.170, -0.36), (0, -0.36)], False, 16)), roll=-90), (0.92, 0, 0))
+    spitze = near(common(kopf, lambda p: 1.10 - p[:, 0]), (1.40, 0, 0), radius=0.62); rumpf = near(common(kopf, lambda p: p[:, 0] - 1.10), (0.92, 0, 0), radius=0.52); wulst = near(strap(kopf, (1.09, 0, 0), (1, 0, 0), 0.12, 0.045, 0.022), (1.09, 0, 0), radius=0.46)
+    mantel = near(beule(_x(-0.44, 0.44, R + 0.085, rund=0.045), lambda p: 0.5 + 0.5 * np.cos(np.arctan2(p[:, 2], p[:, 1]) * 8), 0.010), (-0.44, 0, 0), (0.44, 0, 0), 0.35)
+    ringe = [near(strap(stab, (x, 0, 0), (1, 0, 0), b, h, 0.03), (x, 0, 0), radius=0.40) for x, b, h in ((0.46, 0.11, 0.120), (-0.46, 0.11, 0.120))]; mund = near(strap(stab, (0.76, 0, 0), (1, 0, 0), 0.13, 0.060, 0.03), (0.76, 0, 0), radius=0.40)
+    stuetze = union(near(holm([(-0.50, -0.20), (-0.56, -0.56)], [0.15, 0.13], 0.14, 0.05), (-0.53, -0.38, 0), radius=0.33), near(holm(curve([(-0.22, -0.68), (-0.40, -0.60), (-0.68, -0.59), (-0.90, -0.68)], False, 5), np.interp(np.linspace(0, 1, 16), [0, 0.5, 1], [0.10, 0.145, 0.10]), 0.21, 0.08), (-0.57, -0.66, 0), radius=0.54))
+    griff_v = near(holm(curve([(0.24, -0.24), (0.19, -0.48), (0.09, -0.80)], False, 4), [0.130, 0.125, 0.115, 0.115, 0.120, 0.125, 0.135, 0.145, 0.145], 0.135, 0.06), (0.24, -0.24, 0), (0.09, -0.80, 0), 0.20)
+    buegel = near(holm(curve([(0.58, -0.26), (0.56, -0.46), (0.38, -0.56), (0.15, -0.53)], False, 4), 0.040, 0.070, 0.02), (0.37, -0.42, 0), radius=0.35); abzug = near(holm(curve([(0.42, -0.26), (0.39, -0.34), (0.42, -0.42)], False, 3), 0.032, 0.035, 0.015), (0.41, -0.34, 0), radius=0.14)
+    return [(union(rohr, trichter, mund, abzug), PLATTE), (rumpf, STAHL_DUNKEL), (spitze, ROT), (union(wulst, *ringe, buegel), HUELSE), (union(mantel, griff_v), NUSS), (stuetze, DUNKLES_LEDER)], "werkzeug", dict(dreh=WAFFE)
 
 
 def bullets():

@@ -9,10 +9,10 @@ Eisen:  geschmiedet, schlank und kantig, mit Messingniete, Lederwicklung am Grif
 from werkstoffe import *
 from werkstoffe import _unit, _vec3
 
-KOPF_HOLZ = mit(HOLZ_GESCHNITZT, grain_by=0.42, labs=Material(["#2e1a16", "#7a5033", "#bb905a", "#e5c990", "#fff5da"]).labs)  # blasser als Bronze, sonst verwechselt man sie klein
-GUSS = mit(BRONZE, grain_by=0.07, gloss=0.30, labs=np.concatenate([BRONZE.labs[:4], [oklab(rgb("#f9d7b2"))]]))  # gleiche Farbe wie Barren und Rüstung, nur ruhiger und ohne ausgebrannte Lichter
+KOPF_HOLZ = mit(HOLZ_GESCHNITZT, grain_by=0.42, labs=Material(["#2a1611", "#6b4227", "#a87a45", "#d5b274", "#f8e6bd"]).labs)  # blasser als Bronze, sonst verwechselt man sie klein; heller wirkt es wie Knochen
+GUSS = mit(BRONZE, grain_by=0.07, gloss=0.30, labs=Material(["#29100c", "#6e3b1d", "#c07c42", "#eebb82", "#fbdebd"]).labs)  # gleiche Farbe wie Barren und Rüstung, nur ruhiger und ohne ausgebrannte Lichter
 EICHE = mit(HOLZ_DUNKEL, labs=Material(["#140a0f", "#331a1e", "#573229", "#8b5f4a", "#d2ad92"]).labs)  # Griffe an Bronze: deutlich dunkler und kühler als das Metall
-SCHMIEDE = mit(EISEN, grain_by=0.07, gloss=0.30, labs=Material(["#0d111b", "#2d3546", "#6c7789", "#adb8c2", "#e4e9ec"]).labs)
+SCHMIEDE = mit(EISEN, grain_by=0.07, gloss=0.30, labs=Material(["#0f1420", "#353f53", "#7f8c9f", "#c9d3db", "#fcfefc"]).labs)  # die beste Stufe ist auch die hellste
 SCHNITT = Material(["#6b4a30", "#b08a5c", "#e6cc9c", "#fbecc8", "#fffaea"]).labs  # frisch geschnitztes, dünnes Holz an der Schneide
 VERKOHLT = Material(["#140c10", "#2c1c1e", "#4a3029", "#76543f", "#c09a76"]).labs
 STEIN = mit(STEIN_WERKZEUG, labs=Material(["#1a1824", "#45424a", "#7d7974", "#b9b2a5", "#fbf3e0"]).labs)  # heller als die Schnur, damit der Kopf trägt
@@ -118,6 +118,26 @@ def reif(kern, mitte, achse, breit, dick):
     c, n = _vec3(mitte), _unit(_vec3(achse)); return lambda p: np.sqrt(np.square((p - c) @ n / breit * dick) + np.square(kern(p))) - dick
 
 
+def linienzug(linien):
+    """Feld 0..1: mit dem Pinsel gezogene Striche in x/y, in der Mitte dick, an den Enden spitz. linien = Liste (Punkte, halbe Breite)."""
+    felder = []
+    for punkte, breit in linien:
+        l = glatt(punkte, 0.08, 40); felder.append(Outline(band_umriss(l, breit * (0.08 + 0.92 * np.sin(np.linspace(0, np.pi, 40)) ** 0.7))))
+    return lambda p: np.max([stufe(-o(p[:, 0], p[:, 1]), -0.004, 0.006) for o in felder], 0)
+
+
+def gemasert(achse, *linien):
+    """Geschnitztes Holz mit drei, vier klaren Maserlinien, von Hand gelegt: Erst sie machen aus einem hellen Kopf Holz statt Knochen."""
+    grund, strich = maser(achse, 0.08), linienzug(linien); return mit(KOPF_HOLZ, grain=lambda p: 0.5 + 0.45 * (grund(p) - 0.5) - 0.78 * strich(p))
+
+
+def blank(*streifen):
+    """Geschmiedetes Eisen mit hartem Glanz quer über die Klinge. streifen = Liste (x, y, Winkel, halbe Breite)."""
+    hammer = schmiede()
+    def f(p): return 0.5 + 0.15 * (hammer(p) - 0.5) + 0.62 * np.max([stufe(np.abs((p[:, 0] - x) * np.sin(np.radians(w)) - (p[:, 1] - y) * np.cos(np.radians(w))), b + 0.006, b - 0.006) for x, y, w, b in streifen], 0)
+    return mit(SCHMIEDE, grain=f, grain_by=0.45)
+
+
 # --- Spitzhacken ------------------------------------------------------------------------------------------------------
 
 def wood_pickaxe():
@@ -125,7 +145,7 @@ def wood_pickaxe():
     kopf = uneven(plate(band_umriss(linie, d), 0.40, 0.17), lambda p: facets(p, 0.30, 5, (0.45, 1, 1)), 0.030)
     griff_ = stiel(-1.12, 1.18, 0.15, RINDE, 4, 1.05, ast=(-0.42, 2.6)); kern = melt(0.1, box((0, 0.79, 0), (0.17, 0.20, 0.19), 0.12), rod((0, 0.3, 0), (0, 1.1, 0), 0.13))
     band = union(lederkreuz(kern, (0, 0.78, 0)), lederband(0.133, 0.24, 0.56, 2, 0.05, 0.12, 3))
-    return [(near(kopf, (-0.8, .55, 0), (0.8, .55, 0), .45), mit(KOPF_HOLZ, grain=maser(0, 0.07), second=VERKOHLT, where=verkohlt(lambda p: np.abs(p[:, 0]) * 2.6 - 1.55))), griff_, (near(band, (0, .66, 0), radius=.55), LEDER_DUNKEL)], "werkzeug"
+    return [(near(kopf, (-0.8, .55, 0), (0.8, .55, 0), .45), mit(gemasert(0, ([(-0.98, 0.36), (-0.70, 0.62), (-0.34, 0.78), (0.0, 0.84), (0.36, 0.79), (0.72, 0.62)], 0.020), ([(-0.62, 0.50), (-0.30, 0.66), (0.0, 0.72), (0.40, 0.66), (0.86, 0.42)], 0.024), ([(-0.52, 0.76), (-0.26, 0.88), (0.0, 0.93), (0.30, 0.89)], 0.017)), second=VERKOHLT, where=verkohlt(lambda p: np.abs(p[:, 0]) * 2.6 - 1.55))), griff_, (near(band, (0, .66, 0), radius=.55), LEDER_DUNKEL)], "werkzeug"
 
 
 def stone_pickaxe():
@@ -153,7 +173,7 @@ def iron_pickaxe():
     arme = klinge(um, 0.26, 0.95); auge = plate([(-0.24, 0.56), (0.24, 0.56), (0.27, 0.70), (0.24, 1.05), (-0.24, 1.05), (-0.27, 0.70)], 0.44, 0.05)
     griff_ = stiel(-1.14, 1.20, 0.145, HOLZ_HELL, 5); kragen = strap(rod((0, 0, 0), (0, 1, 0), 0.118), (0, 0.47, 0), (0, 1, 0), 0.17, 0.05)
     leder = lederband(0.130, -0.86, -0.36, 3, 0.05, 0.2, 2)
-    return [(near(union(arme, auge, kragen), (-0.9, .56, 0), (0.9, .56, 0), .56), SCHMIEDE), griff_, (leder, LEDER_DUNKEL), (niete((0, 0.80, 0.22), radius=0.085), MESSING)], "werkzeug"
+    return [(near(union(arme, auge, kragen), (-0.9, .56, 0), (0.9, .56, 0), .56), blank((-0.62, 0.70, 62, 0.055), (-0.47, 0.74, 62, 0.018), (0.70, 0.66, 62, 0.030))), griff_, (leder, LEDER_DUNKEL), (niete((0, 0.80, 0.22), radius=0.085), MESSING)], "werkzeug"
 
 
 # --- Äxte (Schneide nach links oben, zum Licht) -----------------------------------------------------------------------
@@ -163,7 +183,7 @@ def wood_axe():
     kopf = uneven(axtblatt(bogen, seiten, [(0, 0.012), (0.10, 0.075), (0.80, 0.20), (1.15, 0.23)], 0.07), lambda p: facets(p, 0.36, 9, (0.35, 1, 1)), 0.016)
     griff_ = stiel(-1.02, 1.24, 0.155, RINDE, 6, 1.05, ast=(-0.30, 0.6)); kern = melt(0.1, box((0.02, 0.74, 0), (0.20, 0.24, 0.23), 0.10), rod((0, 0.2, 0), (0, 1.1, 0), 0.13))
     band = union(lederkreuz(kern, (0, 0.75, 0), (40, -38)), lederband(0.137, 0.14, 0.46, 2, 0.05, -0.12, 3)); rand = lambda p: 1 - stufe(bogen[1] - np.sqrt(((p[:, :2] - _vec3(bogen[0])) ** 2).sum(1)), 0.09, 0.12)
-    return [(near(kopf, (-0.7, .55, 0), (0.1, .74, 0), .80), mit(KOPF_HOLZ, grain=maser(0, 0.07), second=SCHNITT, where=rand)), griff_, (near(band, (0, .62, 0), radius=.60), LEDER_DUNKEL)], "werkzeug"
+    return [(near(kopf, (-0.7, .55, 0), (0.1, .74, 0), .80), mit(gemasert(0, ([(-0.98, 0.98), (-0.66, 0.92), (-0.30, 0.86), (0.20, 0.88)], 0.022), ([(-1.02, 0.66), (-0.66, 0.70), (-0.30, 0.74), (0.24, 0.74)], 0.027), ([(-0.96, 0.32), (-0.66, 0.46), (-0.32, 0.60), (0.10, 0.62)], 0.024), ([(-0.74, 0.06), (-0.60, 0.22), (-0.42, 0.38)], 0.018)), second=SCHNITT, where=rand)), griff_, (near(band, (0, .62, 0), radius=.60), LEDER_DUNKEL)], "werkzeug"
 
 
 def stone_axe():
@@ -189,7 +209,7 @@ def iron_axe():
     mitte = np.array(bogen[0]); kerben = [rod((*(mitte + (bogen[1] + 0.022) * np.array([np.cos(w), np.sin(w)])), -0.3), (*(mitte + (bogen[1] + 0.022) * np.array([np.cos(w), np.sin(w)])), 0.3), r) for w, r in ((2.62, 0.058), (3.02, 0.040), (3.52, 0.050))]
     kopf = cut(axtblatt(bogen, seiten, [(0, 0.008), *((u, 0.075 + 0.125 * np.sin(min((u - 0.17) / 0.70, 1) * np.pi / 2)) for u in np.linspace(0.17, 1.2, 600))], 0.05), *kerben); auge = plate([(-0.20, 0.50), (0.22, 0.50), (0.29, 0.62), (0.29, 0.94), (0.22, 1.06), (-0.20, 1.06)], 0.46, 0.06)
     griff_ = stiel(-1.04, 1.20, 0.150, HOLZ_HELL, 15, krumm=0.05); leder = lederband(0.134, -0.80, -0.28, 3, 0.05, 0.2, 6)
-    return [(near(union(kopf, auge), (-0.6, .56, 0), (0, .74, 0), .84), SCHMIEDE), griff_, (leder, LEDER_DUNKEL), (niete((0.03, 0.78, 0.23), radius=0.085), MESSING)], "werkzeug"
+    return [(near(union(kopf, auge), (-0.6, .56, 0), (0, .74, 0), .84), blank((-0.70, 0.72, 58, 0.075), (-0.52, 0.72, 58, 0.022))), griff_, (leder, LEDER_DUNKEL), (niete((0.03, 0.78, 0.23), radius=0.085), MESSING)], "werkzeug"
 
 
 # --- Schaufeln (Blatt nach rechts oben) -------------------------------------------------------------------------------
@@ -199,18 +219,17 @@ def wood_shovel():
     blatt_ = cut(plate(um, 0.22, 0.06), rod((0.0, 0.52, 0.70), (0.02, 1.5, 0.64), 0.64, 0.68)); blatt_ = uneven(blatt_, lambda p: facets(p, 0.30, 3, (1, 0.4, 1)), 0.018)
     griff_ = stiel(-1.50, 0.46, 0.155, RINDE, 7, 1.05, ast=(-0.72, 2.7)); griff_ = (move(griff_[0], (0, 0, 0.10)), mit(griff_[1], where=lambda p, w=griff_[1].where: w(p - _vec3((0, 0, 0.10)))))
     kern = melt(0.08, rod((0, -0.2, 0.10), (0, 0.6, 0.10), 0.135), box((0, 0.3, 0), (0.22, 0.3, 0.10), 0.08)); band = union(strap(kern, (0, 0.27, 0.05), (0.14, 1, 0), 0.13, 0.055), strap(kern, (0, 0.10, 0.05), (-0.12, 1, 0), 0.12, 0.055))
-    return [(near(blatt_, (0, .45, 0), (0, .75, 0), .62), mit(KOPF_HOLZ, grain=maser(1, 0.08), second=VERKOHLT, where=verkohlt(lambda p: p[:, 1] * 2.9 - 2.42))), griff_, (near(band, (0, .2, 0.05), radius=.45), LEDER_DUNKEL)], "werkzeug"
+    return [(near(blatt_, (0, .45, 0), (0, .75, 0), .62), mit(gemasert(1, ([(-0.27, 0.10), (-0.31, 0.42), (-0.25, 0.70), (-0.28, 1.00)], 0.022), ([(-0.08, 0.42), (-0.13, 0.62), (-0.07, 0.84), (-0.10, 1.10)], 0.026), ([(0.14, 0.36), (0.10, 0.60), (0.15, 0.82), (0.11, 1.06)], 0.022), ([(0.32, 0.10), (0.29, 0.40), (0.33, 0.66), (0.28, 0.98)], 0.018)), second=VERKOHLT, where=verkohlt(lambda p: p[:, 1] * 2.9 - 2.42))), griff_, (near(band, (0, .2, 0.05), radius=.45), LEDER_DUNKEL)], "werkzeug"
 
 
 def stone_shovel():
-    um = [(-0.19, -0.10), (-0.21, 0.07), (-0.44, 0.10), (-0.50, 0.17), (-0.48, 0.52), (-0.45, 0.58), (-0.49, 0.66), (-0.52, 1.18), (-0.47, 1.25), (-0.16, 1.27), (-0.10, 1.20), (-0.03, 1.28), (0.44, 1.24), (0.52, 1.17), (0.50, 0.94), (0.46, 0.88), (0.50, 0.80), (0.48, 0.17), (0.42, 0.09), (0.21, 0.06), (0.19, -0.10)]; um = np.array(um) * [0.95, 1.09]
-    grat = Outline([(-0.05, -0.4), (0.03, 0.30), (-0.07, 0.70), (0.02, 1.02), (0.06, 1.5), (1.5, 1.5), (1.5, -0.4)])  # Linie, an der die linke und die rechte Hälfte zusammenstoßen
-    flach = klinge(um, 0.30, 0.62); kopf = lambda p: np.maximum(flach(p), (np.abs(p[:, 2]) - 0.125 + 0.15 * np.abs(grat(p[:, 0], p[:, 1]))) * 0.95)
-    kopf = common(uneven(kopf, lambda p: 0.8 * facets(p, 0.42, 8) + 0.2 * facets(p, 0.13, 4), 0.026), plate(um, 0.9, 0.0))  # die Brüche ändern nur die Fläche, der Umriss bleibt klar
-    lage = _vec3((0, 0, 0.13)); teil, holz = stiel(-1.52, 0.38, 0.145, HOLZ_HELL, 14, 1.08, kerbe=(-0.80, 1)); griff_ = (move(teil, lage), mit(holz, where=lambda p, w=holz.where: w(p - lage)))
-    kern = melt(0.10, rod((0, -0.6, 0.13), (0, 0.6, 0.13), 0.130), box((0, 0.05, 0.02), (0.12, 0.26, 0.10), 0.08))
-    schnur = lash(kern, (0, 0.00, 0.05), (0.12, 1, 0.0), 0.062, 3, strands=12, seed=2, wobble=0.22)
-    return [(near(kopf, (0, .3, 0), (0, .92, 0), .62), STEIN), griff_, (near(schnur, (0, .03, 0.05), radius=.45), SCHNUR)], "werkzeug"
+    """Spatenblatt mit Schultern, spitz zulaufend, in der Mitte ausgeschlagen. Gerade Oberkante und flache Platte: das wäre ein Beil."""
+    um = np.array([(-0.16, -0.22), (-0.17, -0.02), (-0.36, 0.02), (-0.47, 0.12), (-0.49, 0.40), (-0.45, 0.46), (-0.48, 0.55), (-0.42, 0.84), (-0.27, 1.10), (-0.10, 1.28), (0.03, 1.33), (0.14, 1.25), (0.21, 1.20), (0.36, 0.96), (0.45, 0.70), (0.49, 0.42), (0.47, 0.13), (0.37, 0.02), (0.18, -0.02), (0.16, -0.22)])
+    platte = uneven(klinge(um, 0.26, 0.60), lambda p: 0.75 * facets(p, 0.34, 8, (1, 0.7, 1)) + 0.25 * facets(p, 0.12, 4), 0.030); platte = common(platte, plate(um, 0.9, 0.0))
+    mulde = uneven(ball((0.0, 0.60, 0.42), (0.36, 0.66, 0.40)), lambda p: facets(p, 0.26, 3, (1, 0.6, 1)), 0.034); kopf = cut(platte, mulde)
+    lage = _vec3((0, 0, 0.13)); teil, holz = stiel(-1.72, 0.22, 0.145, HOLZ_HELL, 14, 1.08, kerbe=(-1.00, 1)); griff_ = (move(teil, lage), mit(holz, where=lambda p, w=holz.where: w(p - lage)))
+    kern = melt(0.10, rod((0, -0.6, 0.13), (0, 0.5, 0.13), 0.130), box((0, -0.05, 0.02), (0.12, 0.22, 0.10), 0.08)); schnur = lash(kern, (0, -0.12, 0.05), (0.12, 1, 0.0), 0.062, 3, strands=12, seed=2, wobble=0.22)
+    return [(near(kopf, (0, .2, 0), (0, .85, 0), .62), STEIN), griff_, (near(schnur, (0, -.09, 0.05), radius=.45), SCHNUR)], "werkzeug"
 
 
 def bronze_shovel():
@@ -229,7 +248,7 @@ def iron_shovel():
     flach = klinge(um, 0.12, 0.6); blatt_ = lambda p: flach(np.stack([p[:, 0], p[:, 1], p[:, 2] - 0.44 * np.abs(p[:, 0]) + 0.05], -1)) * 0.86  # in der Mitte gefalzt: eine Hälfte hell, eine dunkel
     tritt = rod((0.10, 0.18, 0.02), (0.41, 0.18, 0.13), 0.066); huelse = cylinder((0, -0.42, 0), (0, 0.56, 0), 0.175, 0.07, 0.025); stange = stiel(-1.20, 0.0, 0.142, HOLZ_HELL, 16, knauf=0.95, krumm=0.01)
     buegel = tube(curve([(0.0, -1.04, 0), (0.20, -1.12, 0), (0.29, -1.28, 0), (0.28, -1.46, 0)], False, 8), 0.085); quer = rod((-0.31, -1.46, 0), (0.31, -1.46, 0), 0.115)
-    return [(near(union(blatt_, mirror(tritt), huelse), (0, -0.05, 0), (0, .9, 0), .60), SCHMIEDE), stange, (near(mirror(buegel), (0, -1.26, 0), radius=0.5), SCHMIEDE), (quer, mit(HOLZ_DUNKEL, grain=maser(0))), (niete((0, -0.20, 0.155), radius=0.08), MESSING)], "werkzeug"
+    return [(near(union(blatt_, mirror(tritt), huelse), (0, -0.05, 0), (0, .9, 0), .60), blank((-0.10, 0.80, 30, 0.070), (-0.10, 0.64, 30, 0.022))), stange, (near(mirror(buegel), (0, -1.26, 0), radius=0.5), SCHMIEDE), (quer, mit(HOLZ_DUNKEL, grain=maser(0))), (niete((0, -0.20, 0.155), radius=0.08), MESSING)], "werkzeug"
 
 
 # --- Schwerter --------------------------------------------------------------------------------------------------------
@@ -241,7 +260,7 @@ def wood_sword():
     quer, rinde = stiel(-0.60, 0.60, 0.125, RINDE, 11, 1.0, 0.035); dreh = matrix(roll=90 - 6); mitte = _vec3((0, -0.34, 0.03)); hin = lambda f: lambda p: f((p - mitte) @ dreh); stange = (hin(quer), mit(rinde, where=hin(rinde.where), grain=hin(rinde.grain)))
     kern = rod((0, -0.40, 0), (0, -1.06, 0), 0.115, 0.105); leder = lederband(0.112, -1.06, -0.46, 3, 0.055, 0.2, 2); knauf = uneven(ball((0, -1.16, 0), (0.19, 0.16, 0.17)), lambda p: facets(p, 0.2, 2), 0.02)
     band = kreuz(melt(0.06, box((0, -0.34, 0.02), (0.13, 0.13, 0.13), 0.08)), (0, -0.34, 0.02), 0.065, (1, 1), (45, 135), strands=0, sink=0.55)
-    return [(near(blatt_, (0, -0.3, 0), (0, 1.5, 0), 0.36), mit(KOPF_HOLZ, grain=maser(1, 0.08))), (near(stange[0], (-0.60, -0.34, 0.03), (0.60, -0.34, 0.03), 0.22), stange[1]), (union(kern, leder, near(band, (0, -0.34, 0), radius=0.35)), LEDER_DUNKEL), (knauf, KOPF_HOLZ)], "werkzeug"
+    return [(near(blatt_, (0, -0.3, 0), (0, 1.5, 0), 0.36), gemasert(1, ([(-0.15, -0.26), (-0.17, 0.20), (-0.13, 0.62), (-0.16, 1.00)], 0.022), ([(0.01, -0.10), (-0.02, 0.36), (0.03, 0.80), (0.01, 1.32)], 0.028), ([(0.17, -0.28), (0.15, 0.10), (0.18, 0.46), (0.14, 0.86)], 0.022))), (near(stange[0], (-0.60, -0.34, 0.03), (0.60, -0.34, 0.03), 0.22), stange[1]), (union(kern, leder, near(band, (0, -0.34, 0), radius=0.35)), LEDER_DUNKEL), (knauf, KOPF_HOLZ)], "werkzeug"
 
 
 def stone_sword():
@@ -270,7 +289,7 @@ def iron_sword():
     kern = rod((0, -0.44, 0), (0, -0.92, 0), 0.138, 0.130); leder = lederband(0.136, -0.94, -0.46, 3, 0.055, 0.2, 2)
     knauf = melt(0.03, uneven(ball((0, -1.08, 0), (0.22, 0.19, 0.17)), lambda p: facets(p, 0.18, 2), 0.012), cylinder((0, -0.96, 0), (0, -0.91, 0), 0.155))
     tief = lambda f: move(f, (0, -0.28, 0))
-    return [(klinge, SCHMIEDE), (tief(union(stange, knauf)), SCHMIEDE), (tief(union(kern, leder)), LEDER_DUNKEL), (tief(union(niete((0, -0.38, 0.15), radius=0.075), niete((0, -1.08, 0.165), radius=0.06))), MESSING)], "werkzeug"
+    return [(klinge, blank((0, 0.86, 32, 0.085), (0, 0.67, 32, 0.026), (0, -0.02, 32, 0.040))), (tief(union(stange, knauf)), SCHMIEDE), (tief(union(kern, leder)), LEDER_DUNKEL), (tief(union(niete((0, -0.38, 0.15), radius=0.075), niete((0, -1.08, 0.165), radius=0.06))), MESSING)], "werkzeug"
 
 
 NAMEN = [f"{s}_{a}" for a in ("pickaxe", "axe", "shovel", "sword") for s in ("wood", "stone", "bronze", "iron")]

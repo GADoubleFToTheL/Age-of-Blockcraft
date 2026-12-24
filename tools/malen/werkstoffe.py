@@ -76,7 +76,8 @@ RINDE = Material(["#150f12", "#382724", "#645040", "#96826a", "#d3c4a8"], gloss=
 STEIN_GRAU = Material(["#1a1c28", "#42444f", "#7a7977", "#bbb6aa", "#fdf5e1"], gloss=0.05, tight=10, grain=bruch(), grain_by=0.24, edge=0.9)
 STEIN_DUNKEL = Material(["#0f121c", "#252a39", "#474c5b", "#7d7c80", "#dad3c6"], gloss=0.14, tight=12, grain=bruch(), grain_by=0.28, edge=0.8)
 STEIN_WERKZEUG = Material(["#15131f", "#3a373e", "#6b6763", "#a39c90", "#f6ecd6"], gloss=0.0, tight=10, grain=lambda p: np.clip(bruch(0.35, 0, 0.42)(p) - 1.5 * np.clip(0.19 - noise(p, 0.032, 1, seed=4), 0, 1), 0, 1), grain_by=0.40, edge=1.0)  # Köpfe aller Steinwerkzeuge: wärmer und körniger als Eisen
-FEUERSTEIN = Material(["#090d15", "#1b2533", "#3c4d5b", "#8399a3", "#f0f8f6"], gloss=0.85, tight=40, metal=0.35, grain=flecken(0.5, 0.05, anteil=0.2), grain_by=0.15, edge=1.2)
+FEUERSTEIN = Material(["#141a25", "#303b49", "#5d6d7b", "#9cafb8", "#f4fbf9"], gloss=0.7, tight=40, metal=0.26, grain=flecken(0.5, 0.05, anteil=0.2), grain_by=0.06, edge=1.2)
+KREIDE = Material(["#463c33", "#8f8069", "#cabc9f", "#ebe2ca", "#fffaf0"], gloss=0.0, grain=lambda p: 0.5 + 0.9 * (waves(p, 0.16, 8) - 0.5), grain_by=0.16, edge=0.45)  # Rinde am Feuerstein, daran erkennt man ihn
 KUPFER = Material(["#280c12", "#7a2c1a", "#cd6731", "#f8ad6c", "#fff2d8"], gloss=0.7, tight=34, metal=0.55, grain=flecken(0.2, 0.06), grain_by=0.16, edge=0.8)
 BRONZE = Material(["#230e0e", "#693415", "#b87727", "#efc05b", "#fff7d2"], gloss=0.6, tight=30, metal=0.60, grain=flecken(0.3, 0.06), grain_by=0.16, edge=0.85)
 ZINN = Material(["#141a2c", "#3e4b66", "#8294ab", "#c6d3de", "#ffffff"], gloss=0.8, tight=36, metal=0.50, grain=flecken(0.2, 0.06), grain_by=0.12, edge=0.8)
@@ -88,7 +89,7 @@ LEDER_DUNKEL = Material(["#170a0e", "#3e1d1c", "#6e3c2a", "#a46d4a", "#e2bc92"],
 LEINEN = Material(["#38282c", "#7b6252", "#bca37f", "#e6d5b1", "#fffbee"], gloss=0.03, grain=flecken(0.3, 0.035), grain_by=0.16, edge=0.4)
 SCHNUR = Material(["#2b1917", "#6f4d31", "#b68e58", "#e2c78f", "#fff5d6"], gloss=0.06, grain=flecken(0.12, 0.04), grain_by=0.18, edge=0.6, dirt=0.9)
 KRISTALL = Material(["#0a2458", "#0f68a4", "#20b2de", "#84eaf4", "#f4ffff"], gloss=1.0, tight=60, metal=0.45, edge=1.0, dirt=0.35, glow=0.15, grain=tiefe(), grain_by=0.55)
-SCHWEFEL = Material(["#4a2410", "#97660f", "#dcb41c", "#f6e55f", "#ffffdc"], gloss=0.5, tight=24, grain=flecken(0.2, 0.05), grain_by=0.18, edge=0.9)
+SCHWEFEL = Material(["#373b10", "#7c7a1a", "#cfcb2b", "#f7f369", "#fffdc8"], gloss=0.02, tight=8, grain=flecken(0.2, 0.04), grain_by=0.12, edge=0.75)  # Zitronengelb, Schatten grünlich, matt: alles andere liest man als Gold
 PULVER = Material(["#07080d", "#15171f", "#2a2d37", "#50545f", "#a9adb5"], gloss=0.15, tight=8, grain=flecken(0.08, 0.025, anteil=0.7), grain_by=0.6, edge=0.9)
 MANA = Material(["#1c0b52", "#4a20a8", "#8b4bea", "#cf9bff", "#fff2ff"], gloss=0.9, tight=40, metal=0.2, edge=0.5, dirt=0.2, glow=0.45)
 GLUT = Material(["#5a0a08", "#c02a08", "#ff6a10", "#ffc23a", "#fffbd0"], gloss=0.0, edge=0.3, dirt=0.0, glow=0.75, grain=flecken(0.25, 0.08), grain_by=0.8)
@@ -295,7 +296,7 @@ def leuchten(vorn, farbe="#4fd2ff", weite=0.045, staerke=0.55):
 
 KLASSEN = {  # Grundfarbe des Feldes je Klasse: dunkler Rand, Mitte, heller Schein. In classes.json hat nur jede Fähigkeit eine Farbe, die nimmt das Motiv und sein Licht.
     "magier": ("#160d3c", "#3a2a8c", "#7a5fd6"), "heiler": ("#04281f", "#0f6347", "#3fa877"), "krieger": ("#33070f", "#8a1c24", "#d9574a"),
-    "baumeister": ("#2c1606", "#8a4c12", "#dd9a3c"), "schuetze": ("#06232f", "#14566b", "#4a9fb0"),
+    "baumeister": ("#2c170a", "#8c5722", "#d09a4c"), "schuetze": ("#06232f", "#14566b", "#4a9fb0"),
 }
 
 
