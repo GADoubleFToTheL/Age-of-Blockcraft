@@ -50,6 +50,8 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Lautstärke steht jetzt unter Einstellungen** (24.12.2026, zu 2.2), nicht mehr direkt im Esc-Menü: ein Klick mehr, dafür liegt alles an einer Stelle.
 - **„Niedrig“ ohne Schatten** (24.12.2026, zu 2.4): Das spart am meisten auf schwachen Rechnern. Zurückdrehen: `"shadows"` bei `"low"` in `data/settings.json`.
 - **Eine Eingabe, eine Taste** (24.12.2026, zu 2.6): Kombinationen wie Strg+K gibt es nicht. Strg, Umschalt und Alt lassen sich aber einzeln belegen. Fest bleiben Esc, F11 und die Maus in Fenstern und Karte.
+- **Dunkle Stollen, Licht der Figur** (24.12.2026, zu 4.1): Dunkel ist es nur unter gewachsenem Boden. Gruben, Krater und selbst gebaute Hütten bleiben hell. Das Licht der Figur geht von selbst an, in der Dämmerung halb. Zurückdrehen: `"cave_light": 1.0` und bei `"figure_light"` `"energy": 0` in `data/daylight.json`.
+- **Ein Tag dauert 15 Minuten** (24.12.2026, zu 4.1): in allen Spielmodi und Stufen gleich. Ändern: `"day_seconds"` in `data/daylight.json`.
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
 
 ## Etappe 1 – Reparieren
@@ -167,10 +169,9 @@ Bauauftrag für 2.7: `tools/bau/entwurf_2_erklaeren.md`, Teil A. Nach 2.6.
   Ergebnis: Alle 14 Blöcke, 43 Gegenstände und 15 Fähigkeiten sind selbst gemalt, in einem Stil: Licht von oben links, warme Sonnenseiten, kühle Schatten, echte Tiefe im Stein und im Laub. Große Flächen wechseln zwischen mehreren Fassungen. Zwei unabhängige Kritiker, die nicht wussten, welche Bilder neu sind, gaben den Blöcken 8,0 und 8,2 von 10, den Gegenständen und Fähigkeiten 8,0 und 8,3, ohne ein einziges „muss“. Die sechs Erze unterscheiden sich in Farbe und Form, auch im Schatten.
   Zum Ausprobieren: Neues Spiel, einen Wald ansehen, dann in einen Hang graben, bis Erz kommt. Danach das Inventar öffnen (I).
 
-- [ ] **4.1 Licht, Himmel, Dunkelheit unter Tage** (mittel)
-  Heute: Stein leuchtet im Schatten hellblau, ein tiefer Stollen ist so hell wie draußen, der Himmel ist leer.
-  Ziel: Neutrales Licht, wärmere Sonne, sanfte Schatten in den Ecken, Wolken, Dunst in der Farbe des Himmels, die Sonne wandert von Morgen bis Abend. Unter der Erde wird es dunkel, die Figur trägt ein warmes Licht. Die Nacht folgt in 4.2.
-  Fertig, wenn: Stein im Schatten hat höchstens 30 % mehr Blau als Rot (heute 81 %). Das Ende eines 16 Blöcke tiefen Stollens ist höchstens halb so hell wie heute. Bilder von Morgen, Mittag und Abend sind klar verschieden und alle schön. Wolken ohne Streifen am Horizont. Werte stehen in `data/`.
+- [~] **4.1 Licht, Himmel, Dunkelheit unter Tage** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung zusammen mit 4.2
+  Ergebnis: Die Sonne wandert in 15 Minuten über den Himmel: morgens golden, mittags weiß, abends orange, danach violette Dämmerung. Die Schatten wandern mit, Wolken ziehen, und der Dunst hat immer die Farbe des Horizonts. Stein im Schatten ist grau statt hellblau. Unter der Erde wird es hinter dem Eingang über fünf Blöcke dunkel, am Ende einer Treppe mit 16 Stufen ist es noch 38 % so hell wie früher. Die Figur trägt dort von selbst ein warmes Licht. Der Spielstand merkt sich die Tageszeit, alte Stände beginnen am Morgen. Auf dem Messrechner ohne Grafikkarte kostet der Himmel rund 6 % Rechenzeit, die Dunkelheit 2 bis 3 %.
+  Zum Ausprobieren: Mit der Spitzhacke eine Treppe schräg nach unten graben, bis es dunkel wird. Nach rund 10 Minuten ist Abend.
 - [ ] **4.2 Echte Nacht** (groß, in Teilen)
   Heute: Es ist immer gleich hell.
   Ziel (Wunsch des Besitzers): Auf den Abend folgt eine richtige Nacht mit Mond und Sternen, dann wieder ein Morgen. Ein ganzer Tag dauert etwa 15 Minuten, ein Viertel davon ist Nacht. Licht hilft: eine Fackel zum Herstellen und Setzen, Licht in den Häusern, das Licht der Figur. Freie Leute bleiben nachts nahe am Lager, Befehle gelten weiter. Für den Gegner gilt dasselbe.
