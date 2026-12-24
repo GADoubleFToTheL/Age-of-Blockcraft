@@ -162,3 +162,9 @@ Schwer:	15:6 22:9 28:12 36:15 43:18 50:21 56:24
 Leicht:	30:2 37:3 43:3 50:3 57:3
 Mittel:	20:4 25:6 30:8 34:10 39:12 44:14 49:14 54:13 59:13
 Schwer:	15:6 22:9 29:12 36:15 42:18 49:21 56:24
+## Danach kam die Regel dazu, dass der Gegner keine überzähligen Sammler warten lässt (_forgo_surplus in ai_village.gd): noch einmal gemessen
+Mittel:	20:4 25:6 29:8 34:10 39:12 44:14 49:14 53:11 58:13
+Schwer:	15:6 22:9 28:12 35:15 42:18 49:21 56:24
+## Wozu die Regel: Im echten Spiel (Schwer, Gegner voll mit 18 Sammlern + 46 Soldaten) fällt ein Lager, wird neu gebaut, danach fallen zwei Soldaten.
+## Ohne die Regel 20 + 44, die zwei Soldaten kommen nie wieder; mit ihr 18 + 46. Nur gerechnet (Mittel, 90 min, ständig fallen Lager und Hütten,
+## alle Sammler überleben): Ohne die Regel füllt er sich mit Sammlern und greift irgendwann nie wieder an, mit ihr bis Minute 84, genau wie vor 1.2.
