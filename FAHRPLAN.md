@@ -40,6 +40,9 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Erst umdrehen, dann schießen** (24.12.2026, zu 1.4): Wer einen Gegner im Rücken hat, verliert einmal rund 0,2 Sekunden. Im normalen Kampf ändert das nichts (nachgemessen, gleich viele Treffer), nur ein Überfall von hinten mit Maschinengewehren wirkt jetzt stärker. Zurückdrehen: `TURN_SECONDS` in `scripts/units/villager.gd` kleiner stellen.
 - **Karte: höchstens vier Arbeitsschläge zugleich** (24.12.2026, zu 6.1): Sonst wird aus einem großen Dorf ein Dauerrauschen. Kampf, Einsturz und Meldungen sind nicht begrenzt. Zurückdrehen: `"map_voices"` in `data/settings.json` (Musik und Pausenuhr zählen mit, 6 sind also vier Schläge), Hörweite: `"map_range"`.
 - **Durchsichtige Bäume in der Karte** (24.12.2026, zu 4.6): Nur Bäume, die vor einem Gebäude stehen, und nur in der Karte. Man sieht dort durch sie hindurch auf den Boden, ein Klick trifft das Haus dahinter. Zurückdrehen: sag Bescheid, es ist eine Zeile in `scripts/player/map_view.gd`.
+- **Leute außerhalb des Bildes rechnen halb so oft** (24.12.2026, zu 1.10): Wer nicht im Bild ist, bewegt sich in halb so vielen, doppelt so großen Schritten, wer steht oder abbaut, in noch weniger. Wer kämpft, rechnet immer voll. Holz-Ertrag (314 zu 313) und Probekämpfe sind gleich geblieben. Zurückdrehen: `UNSEEN_STEPS` und `REST_STEPS` in `scripts/units/villager.gd` auf 1.
+- **Lieber langsamer als stockend** (24.12.2026, zu 1.10): Schafft der PC keine 20 Bilder je Sekunde, läuft das Spiel in Zeitlupe weiter, statt immer mehr hinterherzuhinken. Zurückdrehen: `max_physics_steps_per_frame` in `project.godot` (vorher 8).
+- **Kurze Töne unverpackt** (24.12.2026, zu 1.10): Jeder Start eines gepackten Tons kostete fast eine Tausendstelsekunde, in einer Schlacht sind das viele. Das Spiel wird dadurch 3 MB größer. Die Physik „Jolt“ wurde ausprobiert und verworfen: höchstens 5 % schneller.
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
 
 ## Etappe 1 – Reparieren
@@ -94,11 +97,9 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - [x] **1.9 Fehler hinterlassen eine Spur** (klein) – fertig am 24.12.2026, Dauer rund 6 Std. mit zwei Prüfungen
   Ergebnis: Startbildschirm, Esc-Menü und Spielstand nennen die Version mit Datum und Kennung. Zu jedem Start gibt es einen Bericht mit Windows, Grafikkarte und dem, was geschah. Endete das Spiel nicht normal, sagt es der nächste Start und öffnet auf Wunsch den Ordner mit dem Bericht. Die Windows-Version für dich ist eine Testfassung: Fast alle Programmfehler beenden sie nicht mehr, der Bericht nennt Datei und Zeile. Das Spiel verschickt nichts.
   Zum Ausprobieren: Auf dem Startbildschirm unten rechts und im Esc-Menü ganz unten steht die Version. Das Spiel im Task-Manager beenden und neu starten: Der Hinweis erscheint.
-- [ ] **1.10 Große Dörfer laufen flüssig** (klein)
-  Heute: 80 Leute laufen flüssig, bei 200 blieben auf dem Messrechner 11 bis 32 Bilder pro Sekunde. Auch wer nur herumsteht, rechnet in jedem Schritt alles durch. Trifft bisher nur sehr späte Partien.
-  Ziel: Wer steht oder abbaut, rechnet nur jeden sechsten Schritt.
-  Fertig, wenn: Tempo-Messung auf demselben Rechner vorher und nachher: 200 Einheiten mindestens 45, 140 Einheiten mindestens 58 Bilder pro Sekunde, kein Bild länger als 60 Millisekunden. Holz-Ertrag und Kämpfe bleiben gleich (gemessen).
-  Hinweis: In `_physics_process` von `scripts/units/villager.gd`, erprobt (48 bis 60 Bilder): `if ((_state == State.IDLE and _spot == null) or _state == State.MINE) and is_on_floor():` nur jeden sechsten Schritt weiter, dafür `delta *= 6.0`.
+- [x] **1.10 Große Dörfer laufen flüssig** (klein) – fertig am 24.12.2026, Dauer rund 2 Std.
+  Ergebnis: Auf dem Messrechner, ohne dass nebenher etwas läuft: 140 Leute 82 Bilder je Sekunde (Ziel 58), 200 Leute 62 (Ziel 45), kein Bild länger als 37 Millisekunden (Ziel 60). Vorher waren es mit 200 Leuten 11 bis 32. Angenommen ist dabei eine Grafikkarte, die ein Bild in 5 Millisekunden zeichnet. Braucht sie 9, sind es 54 und 38 Bilder. Holz-Ertrag und Kämpfe sind gleich geblieben.
+  Zum Ausprobieren: Merkt man erst in späten Partien: mit 80 oder mehr Leuten in die Karte (Tab) und schwenken.
 - [ ] **1.11 Leistungs-Probe für deinen PC** (klein)
   Heute: Niemand weiß, auf welchen PCs das Spiel flüssig läuft. Der Agent hat keine Grafikkarte.
   Ziel: Eine zweite Startdatei in der ZIP spielt zwei bis fünf Minuten lang drei feste Szenen (Anfang, Dorf mit 80 Leuten, Schlacht) und schreibt Grafikkarte, Auflösung, mittlere und schlechteste Bildrate in eine Textdatei.

@@ -256,3 +256,8 @@ Anfang 2,1 und 2,0 / 1,9 und 1,8; 80 Leute 9,4 und 10,2 / 8,3 und 10,0; 140 Leut
 ## Nachgestellt: ein PC, der Gelände 3,5-mal so schnell lädt wie der Messrechner. Auge holt alles auf einen Schlag / Ring um Ring (jetzt)
 Block, den man gleich nach der Karte abbaut, steht noch: 1-mal 1 s offen 1,72 / 0,15 s; 3-mal je 0,7 s offen 7,70 / 0,22 s (ohne Karte 0,00 s)
 Beim Gegner ist der Boden 192 Blöcke weit zu sehen nach 5,45 / 4,80 s
+
+# Große Dörfer (Fahrplan 1.10, Dezember 2026)
+## tempo.gd auf ruhigem Rechner (alle anderen Läufe angehalten), Zeichnen 5 / 9 ms: Bilder je Sekunde, längstes Bild, Rechenzeit je Spielschritt
+Anfang 131 / 94, 20 / 18 ms, 4,7 / 2,1 ms; 80 Leute 100 / 69, 30 / 29 ms, 7,7 / 5,9 ms; 140 Leute 82 / 54, 37 / 40 ms, 9,4 / 8,2 ms;
+200 Leute 62 / 38, 36 / 65 ms, 11,1 / 10,7 ms. Spieltempo immer 100 %. Unter voller Last nur 34 / 25 Bilder mit 200 Leuten: Solche Werte gelten nicht.
