@@ -5,12 +5,15 @@ extends Node
 ## "pitch" (zufällige Tonhöhe, 1 = immer gleich), "range" (so viele Blöcke weit zu hören), "gap" (Sekunden Mindestabstand
 ## zum selben Ton), "voices" (nur spielen, solange weniger Töne laufen – so übertönt viel Hämmern nichts Wichtiges),
 ## "stops_music" (Musik schweigt danach eine Pause lang).
+## In der Karte schwebt man hoch über dem Dorf: Dort reicht jeder Ton weiter, dafür sind weniger Arbeitsschläge (Töne mit "voices") zugleich zu
+## hören. Beides steht in data/settings.json bei "sound": "map_range" und "map_voices".
 ## Der Rest des Spiels nennt nur den Namen: Sounds.at(name, ort) in der Welt, Sounds.ui(name) ohne Ort.
 ## Kein Autoload: der Knoten entsteht beim ersten Aufruf und bleibt beim Wechsel zwischen Startbildschirm und Welt.
 
 const SOUND_DIR: String = "res://assets/sounds/"
 const MUSIC_DIR: String = "res://assets/music/"
 const BUSES: Dictionary = {"master": "Master", "effects": "Effects", "music": "Music"}  ## Regler -> Kanal in Godots Mischpult; alle laufen über Master
+const MAP_EARS: StringName = &"map_ears"  ## in dieser Gruppe steckt der Hörort der Karte
 const NEAR: float = 0.15  ## bis zu diesem Anteil der Reichweite ist ein Ton voll zu hören, danach wird er leiser
 
 static var _node: Sounds
@@ -18,7 +21,9 @@ static var _node: Sounds
 var _sounds: Dictionary
 var _streams: Dictionary = {}  ## Name -> AudioStreamRandomizer
 var _last: Dictionary = {}  ## [Name, Quelle] -> Zeitpunkt des letzten Abspielens (ms)
-var _voices: int  ## höchstens so viele Töne gleichzeitig
+var _voices: int  ## höchstens so viele Töne gleichzeitig (die Musik und ihre Pausenuhr zählen mit)
+var _map_voices: int  ## in der Karte: höchstens so viele, solange auch Arbeit dabei ist
+var _map_range: float
 var _music := AudioStreamPlayer.new()
 var _pause := Timer.new()  ## Stille zwischen zwei Musikstücken
 var _tracks: Array  ## Musikstücke, die noch kommen
@@ -80,6 +85,8 @@ func _setup() -> void:
 	_sounds = GameData.load_json(GameData.SOUNDS_PATH)
 	var settings: Dictionary = GameData.load_game(GameData.SETTINGS_PATH).get("sound", {})
 	_voices = int(settings.get("voices", 32))
+	_map_voices = int(settings.get("map_voices", 6))
+	_map_range = float(settings.get("map_range", 2.5))
 	for kind: String in BUSES:
 		if AudioServer.get_bus_index(BUSES[kind]) < 0:
 			AudioServer.add_bus()
@@ -136,10 +143,16 @@ func _play(id: String, place: Variant, source: Object) -> void:
 		return  # allererstes Bild: der Knoten hängt noch nicht im Spiel
 	var reach: float = float(data.get("range", 40.0))
 	if place != null:
-		var ears: Node3D = get_viewport().get_audio_listener_3d()  # Kopf der Figur; in der Karte keiner, dann zählt die Kamera
+		var ears: Node3D = get_viewport().get_audio_listener_3d()  # Kopf der Figur oder Hörort der Karte
 		if ears == null:
 			ears = get_viewport().get_camera_3d()
-		if ears == null or ears.global_position.distance_to(place) > reach or get_child_count() >= mini(_voices, int(data.get("voices", _voices))):
+		if ears == null:
+			return
+		var voices: int = mini(_voices, int(data.get("voices", _voices)))
+		if ears.is_in_group(MAP_EARS):
+			reach *= _map_range
+			voices = mini(voices, _map_voices) if data.has("voices") else voices
+		if ears.global_position.distance_to(place) > reach or get_child_count() >= voices:
 			return
 	if not _is_due(id, source, float(data.get("gap", 0.05)), Time.get_ticks_msec()):
 		return
@@ -179,6 +192,13 @@ func _stream(id: String, data: Dictionary) -> AudioStreamRandomizer:
 		var stream := AudioStreamRandomizer.new()
 		stream.random_pitch = float(data.get("pitch", 1.0))
 		for file: String in data.get("files", []):
-			stream.add_stream(-1, load("%s%s.ogg" % [SOUND_DIR, file]) as AudioStream)
+			stream.add_stream(-1, load(path_of(file)) as AudioStream)
 		_streams[id] = stream
 	return _streams[id]
+
+
+## Kurze Töne liegen als WAV vor: Eine OGG-Datei zu starten kostet jedes Mal 0,7 ms (gemessen), das ist in einer Schlacht zu viel.
+## OGG nur für lange Töne, die selten kommen (Sieg, Niederlage).
+static func path_of(file: String) -> String:
+	var path: String = SOUND_DIR + file
+	return path + (".wav" if ResourceLoader.exists(path + ".wav") else ".ogg")

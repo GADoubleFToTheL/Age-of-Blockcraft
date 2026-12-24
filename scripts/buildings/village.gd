@@ -12,6 +12,7 @@ var tree_radius: int = Villager.TREE_SEARCH_RADIUS  ## so weit vom nächsten Lag
 var research: Research  ## null in Tests ohne Forschung
 var name: String = ""
 var tint: Color = Color.WHITE  ## färbt Gebäude und Einheiten dieses Volkes (Weiß = unverändert)
+var is_foe: bool = false  ## Gegner der Figur: Leute und Gebäude tragen immer einen Lebensbalken mit hellem Rand und Dreieck
 var main_building: Building  ## erstes fertiges Lager
 var enemies: Array[Village] = []  ## die anderen Völker der Welt
 var raid: Array[Node3D] = []  ## Soldaten, die gerade ein anderes Volk angreifen (füllt AiVillage; davor warnt die Anzeige)

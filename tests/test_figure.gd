@@ -44,6 +44,17 @@ func test_every_model_in_the_data_exists() -> void:
 				"Modell '%s' von '%s' fehlt in assets/units/" % [model, id]).is_true()
 
 
+## Groß im Bild bewegt sich jede Figur in jedem Bild; wo man es nicht sieht, wird gespart.
+func test_only_figures_big_in_the_picture_move_in_every_frame() -> void:
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	var figure: Node3D = auto_free(Node3D.new())
+	add_child(figure)
+	for case: Array in [[-5.0, false, 0], [-5.0, true, 1], [-45.0, false, 2], [5.0, false, 2], [-500.0, true, Figure.MOST_PAUSES]]:
+		figure.position = Vector3(0.0, -1.0, case[0])  # -Z: vor der Kamera
+		assert_int(Figure.pauses(figure, camera, case[1])).override_failure_message(str(case)).is_equal(case[2])
+
+
 func test_figure_stands_straight_again_after_walking() -> void:
 	# Jede Bewegung muss alle Körperteile führen, sonst bleiben z. B. die Beine im Schritt stehen.
 	var figure: Figure = auto_free(Figure.create("character-a", 1.7, Color.WHITE))

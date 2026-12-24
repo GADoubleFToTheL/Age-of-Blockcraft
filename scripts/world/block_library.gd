@@ -16,6 +16,10 @@ const TILE_DIR: String = "res://assets/blocks/"
 const TILE_PIXELS: int = 256
 const SHADER: Shader = preload("res://assets/blocks/blocks.gdshader")
 const FLAT: Color = Color(0.5, 0.5, 1.0)  ## Relief ohne Neigung, ganz rau
+const PLANT_LAYER: int = 2  ## Stamm und Laub liegen auf einer eigenen Kollisions-Ebene: WorldAccess.raycast kann durch sie hindurchzielen
+
+static var _material: ShaderMaterial  ## aller Blöcke
+static var _map_shader: Shader  ## derselbe Shader mit MAP
 
 
 ## Bild-Namen eines Blocks: [oben, Seite, unten]. Leer = einfarbig.
@@ -50,6 +54,7 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	var pictures: Array[Image] = [_plain(Color.WHITE)]
 	var reliefs: Array[Image] = [_plain(FLAT)]
 	var variants := PackedInt32Array([1])
+	var plants := PackedInt32Array()
 	var places: Dictionary[String, int] = {}  # Bild-Name -> Platz der ersten Fassung im Stapel
 	for tile_name: String in tile_names(blocks):
 		var tiles := _tiles(tile_name)
@@ -62,13 +67,24 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 			pictures.append(tiles[index])
 			reliefs.append(bumps[index] if index < bumps.size() else _plain(FLAT))
 			variants.append(tiles.size())
+	plants.resize(pictures.size())
+	for block_id: String in blocks:
+		if blocks[block_id].get("plant", false):
+			for tile_name: String in faces_of(blocks[block_id]):
+				if places[tile_name] > 0:  # 0: Das Bild fehlt, das weiße Feld gehört allen
+					plants[places[tile_name]] = 1
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
+	_material = material
+	if _map_shader == null:
+		_map_shader = Shader.new()
+		_map_shader.code = SHADER.code.replace("shader_type spatial;", "shader_type spatial;\n#define MAP")
 	material.set_shader_parameter("pictures", _stack(pictures))
 	material.set_shader_parameter("reliefs", _stack(reliefs))
 	material.set_shader_parameter("patches", _patches())
 	material.set_shader_parameter("layers", pictures.size())
 	material.set_shader_parameter("variants", variants)
+	material.set_shader_parameter("plants", plants)
 
 	var air := VoxelBlockyModelEmpty.new()
 	air.resource_name = "air"
@@ -78,6 +94,9 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 		var textured := is_textured(blocks[block_id])
 		var cube := VoxelBlockyModelCube.new()
 		cube.resource_name = block_id
+		var plant: bool = blocks[block_id].get("plant", false)
+		cube.collision_mask = PLANT_LAYER if plant else 1
+		cube.transparency_index = int(plant)  # der Boden bekommt auch unter Bäumen eine Fläche, sonst klafft dort in der Karte ein Loch
 		cube.color = Color.WHITE if textured else Color(blocks[block_id].get("color", "#ff00ff"))
 		cube.atlas_size_in_tiles = Vector2i(pictures.size(), 1)  # der Shader macht daraus wieder den Platz im Stapel
 		for side: int in VoxelBlockyModel.SIDE_COUNT:
@@ -94,6 +113,30 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	library.models = models
 	library.bake()
 	return library
+
+
+## Kartenansicht: Bäume, die ein Gebäude verdecken, sind dort durchsichtig. Dafür gibt es eine eigene Fassung des Shaders, weil Weglassen
+## auch dann Rechenzeit kostet, wenn nichts wegfällt. Die Figur sieht deshalb immer die einfache.
+static func set_map_view(on: bool) -> void:
+	if _material != null:
+		_material.shader = _map_shader if on else SHADER
+
+
+## Sagt der Kartenansicht, wo Gebäude stehen. roofs: siehe roof_image, corner: Blocksäule des ersten Bildpunkts.
+static func show_roofs(roofs: Image, corner: Vector2i) -> void:
+	if _material != null:
+		_material.set_shader_parameter("roofs", ImageTexture.create_from_image(roofs))
+		_material.set_shader_parameter("roofs_corner", Vector2(corner))
+
+
+## Gebäude von oben: ein Bildpunkt je Blocksäule, rot ihr Boden, grün ihr Dach. Rundum einen Block breiter, damit man auch sieht, wer davor steht.
+static func roof_image(boxes: Array[AABB], corner: Vector2i, size: int) -> Image:
+	var image := Image.create(size, size, false, Image.FORMAT_RGF)  # überall 0 und 0: nichts liegt dazwischen
+	for margin: int in [1, 0]:  # erst alle Ränder, damit keiner das Haus nebenan überdeckt
+		for box: AABB in boxes:
+			var ground := Rect2i(Vector2i(floori(box.position.x), floori(box.position.z)) - corner, Vector2i(ceili(box.size.x), ceili(box.size.z)))
+			image.fill_rect(ground.grow(margin), Color(box.position.y, box.end.y, 0.0))
+	return image
 
 
 ## Die Fassungen einer Bilddatei, leer wenn es die Datei nicht gibt.

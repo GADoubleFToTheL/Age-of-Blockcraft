@@ -3,7 +3,7 @@ extends RefCounted
 ## Kampf-Regeln, die Figur, Einheiten und Gebäude gemeinsam benutzen.
 ## Ein Ziel ist ein Node3D mit village, health, take_damage(amount, attacker) und einem Kasten (box_of).
 
-const BAR_HEIGHT: float = 0.12
+const BAR: QuadMesh = preload("res://assets/ui/health_bar.tres")
 
 
 ## Schaden nach Abzug der Rüstung: mindestens 1, damit jeder Treffer zählt. Ohne Schaden (z. B. Sammler) bleibt es 0.
@@ -89,23 +89,23 @@ static func pick(targets: Array[Node3D], from: Vector3, direction: Vector3, max_
 	return best
 
 
-## Schlichter Lebensbalken, der sich immer zur Kamera dreht. Unsichtbar, solange nichts fehlt.
-static func make_health_bar(width: float) -> MeshInstance3D:
-	var quad := QuadMesh.new()
-	quad.size = Vector2(width, BAR_HEIGHT)
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
-	material.billboard_keep_scale = true
-	quad.material = material
+## Lebensbalken über einem Menschen oder Gebäude dieses Volkes (assets/ui/health_bar.gdshader).
+static func make_health_bar(width: float, village: Village) -> MeshInstance3D:
 	var bar := MeshInstance3D.new()
-	bar.mesh = quad
-	bar.visible = false
+	bar.mesh = BAR
+	bar.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	bar.extra_cull_margin = width  # der Shader macht ihn breiter und in der Ferne größer
+	bar.set_instance_shader_parameter(&"width", width)
+	bar.set_instance_shader_parameter(&"foe", float(_is_foe(village)))
+	show_health(bar, 1.0, village)
 	return bar
 
 
-## ratio: 1 = volles Leben (Balken aus), darunter schrumpft er und wird von Grün zu Rot.
-static func show_health(bar: MeshInstance3D, ratio: float) -> void:
-	bar.visible = ratio < 1.0
-	bar.scale.x = clampf(ratio, 0.02, 1.0)
-	((bar.mesh as QuadMesh).material as StandardMaterial3D).albedo_color = Color(0.9, 0.15, 0.1).lerp(Color(0.2, 0.85, 0.2), clampf(ratio, 0.0, 1.0))
+## ratio: 1 = volles Leben. Dann zeigt ihn nur der Gegner, ihn soll man immer erkennen.
+static func show_health(bar: MeshInstance3D, ratio: float, village: Village) -> void:
+	bar.visible = ratio < 1.0 or _is_foe(village)
+	bar.set_instance_shader_parameter(&"ratio", clampf(ratio, 0.0, 1.0))
+
+
+static func _is_foe(village: Village) -> bool:
+	return village != null and village.is_foe

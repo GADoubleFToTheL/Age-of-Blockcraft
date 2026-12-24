@@ -47,9 +47,9 @@ func is_solid(pos: Vector3i) -> bool:
 	return _tool.get_voxel(pos) != BlockLibrary.AIR_ID and (not map_eye or _is_held(pos))
 
 
-## Strahl durch die Blockwelt (z. B. von der Kartenkamera durch den Mauszeiger); null ohne Treffer.
-func raycast(from: Vector3, direction: Vector3, max_distance: float) -> VoxelRaycastResult:
-	var hit: VoxelRaycastResult = _tool.raycast(from, direction, max_distance)
+## Strahl durch die Blockwelt (z. B. von der Kartenkamera durch den Mauszeiger); null ohne Treffer. through_trees: Stamm und Laub halten ihn nicht auf.
+func raycast(from: Vector3, direction: Vector3, max_distance: float, through_trees: bool = false) -> VoxelRaycastResult:
+	var hit: VoxelRaycastResult = _tool.raycast(from, direction, max_distance, ~BlockLibrary.PLANT_LAYER if through_trees else -1)
 	return hit if hit != null and (not map_eye or _is_held(hit.position)) else null
 
 

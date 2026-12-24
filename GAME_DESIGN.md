@@ -58,6 +58,8 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
   Ich-Sicht), der ist kurz nicht zu sehen, sonst füllte sein Gesicht das ganze Bild. Bleibst du in einem stehen, rückt er zur
   Seite und arbeitet dort weiter (nicht im engen Treppenschacht, da ist kein Platz). Gehst du nur hindurch, bleibt er auf seinem
   Posten. Gegnerische Soldaten und ihr Anführer kommen nicht durch dich hindurch.
+- **Freund und Feind:** Über Leuten und Gebäuden des Gegners steht immer ein Lebensbalken mit hellem Rand und weißem Dreieck, auch aus der
+  Ferne und in der Karte. So erkennt sie auch, wer Rot und Grün schlecht unterscheidet. Eigene zeigen den Balken erst, wenn etwas fehlt.
 
 ## 2c. Einwohner und Platz
 
@@ -263,7 +265,10 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - Jedes Material hat vier Töne: schlagen (`hit_…`), abbauen (`break_…`), setzen (`place_…`, kurz und dumpf) und betreten (`step_…`).
 - Wichtiges ist lauter: Warnung und eigener Schaden, dann die eigene Handlung, Kampf in der Nähe, Dorf, Musik.
 - In der Welt kommen Töne aus ihrer Richtung und werden mit der Entfernung leiser; außer Hörweite wird nichts abgespielt.
-  Gehört wird am Kopf der Figur, auch in der Außensicht, in der Karte dort, wo ihre Kamera steht.
+  Gehört wird am Kopf der Figur, auch in der Außensicht.
+- In der Karte hört man, was in der Bildmitte geschieht: Jeder Ton reicht dort weiter (`"map_range"` in `data/settings.json`), dafür sind
+  höchstens vier Arbeitsschläge zugleich zu hören (`"map_voices"`). Herausgezoomt wird es leiser.
+- Auswählen, ein Befehl und ein Angriffsbefehl haben je einen eigenen kurzen Ton. Geht ein Befehl nicht, bleibt er aus.
 - Der eigene Schuss, „Gebäude fertig“, „Einheit fertig“ und die Alarmglocke vor einem Angriff haben keinen Ort: man hört sie
   immer, auch in der Karte.
 - Schritte hört man nur von der eigenen Figur.

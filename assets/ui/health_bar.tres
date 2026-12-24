@@ -1,0 +1,9 @@
+[gd_resource type="QuadMesh" load_steps=3 format=3]
+
+[ext_resource type="Shader" path="res://assets/ui/health_bar.gdshader" id="1_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bar"]
+shader = ExtResource("1_shader")
+
+[resource]
+material = SubResource("ShaderMaterial_bar")

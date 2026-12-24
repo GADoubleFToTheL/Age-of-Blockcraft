@@ -21,7 +21,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Auge geladen hat, gibt es für Dörfer und Einheiten nicht: `WorldAccess` antwortet, als wäre es nicht da (`map_eye`). So ändert Hinsehen
   nichts am Spiel.
 - **Kampf:** Regeln in `combat.gd`, gemeinsam für Figur, Einheiten und Gebäude. `Combat.targets_of` liefert eine neue Liste, über die man
-  gefahrlos laufen kann, während Ziele sterben.
+  gefahrlos laufen kann, während Ziele sterben. Alle Lebensbalken sind ein und dasselbe Netz mit eigenen Werten je Balken
+  (`assets/ui/health_bar.gdshader`), damit viele zusammen kaum etwas kosten. Wer Gegner ist, sagt `Village.is_foe`.
 - **Platz im Dorf:** `Village.head_count()` zählt Einheiten und alle in Ausbildung. Wer mit einem Lager kommt (`"spawns"`) und keinen Platz
   hat, wartet als Zahl in `Building.waiting` (steht auch im Spielstand). `_move_in` in `world.gd` sieht in jedem Bild nach, ob einer nachrücken
   kann, egal wodurch der Platz frei wurde. Der Gegner lässt niemanden warten, den er nicht braucht (`_forgo_surplus` in `ai_village.gd`).
@@ -116,6 +117,17 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   `_process` ist der Wert veraltet und zeigt ein Zittern, das es nicht gibt.
 - Einheiten drehen sich über `_heading` (0,2 Sekunden für eine halbe Drehung), nicht `rotation.y` direkt setzen.
 
+**Große Dörfer**
+- Ziel sind 200 Leute mit 45 Bildern je Sekunde. Darum rechnet, wer steht oder abbaut, nur jeden sechsten Schritt, und wer nicht im Bild ist, nur
+  jeden zweiten (`REST_STEPS`, `UNSEEN_STEPS` in `villager.gd`), dann gleich für alle auf einmal. In `villager.gd` also nie Schritte zählen, immer
+  `delta`. Nur wer kämpft, rechnet jeden Schritt, sonst treffen die Soldaten außerhalb des Bildes seltener.
+- Kommt ein PC nicht mehr mit, holt das Spiel höchstens drei Schritte je Bild auf (`max_physics_steps_per_frame`): Unter 20 Bildern je Sekunde läuft es
+  langsamer, statt sich mit immer mehr Schritten festzufahren.
+- Arme und Beine bewegen sich nur groß im Bild in jedem Bild, sonst bis zu viermal seltener (`pauses` in `figure.gd`): Das war mit 140 Leuten der
+  teuerste Teil. Die Bewegungen laufen deshalb nicht von selbst, `figure.gd` rückt sie mit `advance` weiter.
+- `Research.stat` merkt sich die Summe je Wert, bis Zeitalter oder Forschungen sich ändern.
+- Kurze Töne sind WAV: Eine OGG-Datei zu starten kostet jedes Mal 0,7 ms, eine WAV-Datei nichts Messbares. Ein Test achtet darauf.
+
 **Neue Dateien**
 - Nach einem neuen Bild, Ton, Modell oder Skript einmal einlesen (`tools/pruefen.sh` macht es). Die entstandenen `.import`- und `.uid`-Dateien gehören in den Commit.
 - Ein gemerkter Knoten kann inzwischen gelöscht sein: vor jedem Aufruf `is_instance_valid`. Eine Methode aus unseren Skripten an einem gelöschten Objekt (auch in
@@ -134,6 +146,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Block-Bilder: 256 breit, Fassungen untereinander, dazu `<name>_n.png` als Relief (rot und grün Neigung, blau Rauheit). Jedes Bild hat eine gerade Zahl
   von Fassungen oder genau eine, zusammen höchstens 128 (`variants[128]` in `assets/blocks/blocks.gdshader`), belegt sind 67.
   Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
+- In der Karte sind Bäume vor Gebäuden durchsichtig: `map_view.gd` malt Boden- und Dachhöhe jedes Gebäudes in ein Bild (`roof_image` in
+  `block_library.gd`), und eine zweite Fassung des Block-Shaders (`#ifdef MAP`) lässt Laub und Stämme weg, hinter denen eines steht. Zwei Fassungen,
+  weil Weglassen (`discard`) auch dann bremst, wenn nichts wegfällt. Was ein Baum ist, sagt `"plant"` in `data/blocks.json`; ein Klick geht
+  durch dieselben Blöcke hindurch (`through_trees` bei `raycast`).
 - Bilder der Gegenstände und Fähigkeiten: 256 breit, gezeigt mit 20 bis 80 Punkten. Darum brauchen neue Bilder in ihrer `.import`-Datei
   `mipmaps/generate=true`, sonst flimmern feine Linien (Test `data`).
 - Modelle nur mit `Models.open` laden: Es zeichnet jede Fläche nur von vorn. Die Dateien von Kenney verlangen „von beiden Seiten“, dann flimmern bei
@@ -161,7 +177,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 **Töne**
 - Lautstärken im Spiel messen (`tools/messen/ton.gd`), nicht an der Datei: Reichweite, Regler und Begrenzer verändern sie.
 - `AudioStreamPlayer3D` nimmt jedem Ton ab Werk die Höhen, auch ganz nah, je leiser, desto mehr. `sounds.gd` schaltet das ab.
-- Gehört wird am Knoten `Head/Ears` der Figur, in der Karte an deren Kamera. Entfernungen zum Ohr also ab `get_audio_listener_3d()` messen, nicht ab der Kamera.
+- Gehört wird am Knoten `Head/Ears` der Figur, in der Karte an `MapView/Ears`, ein Viertel des Weges von der Bildmitte zur Kamera. Entfernungen
+  zum Ohr also ab `get_audio_listener_3d()` messen, nicht ab der Kamera.
 
 **Einheiten**
 - Einheiten lesen `unit_speed`, die Figur `move_speed`. Grundwerte nie überschreiben, Wirkungen auf Zeit laufen über `buffs.gd`.

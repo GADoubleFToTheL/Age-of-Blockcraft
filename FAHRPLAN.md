@@ -36,6 +36,10 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Karte mit eigenem Auge** (24.12.2026, zu 1.3): Die Karte lädt Boden selbst nach, so weit wie die Sichtweite plus 80 Blöcke. Mehr Speicher (rund 34 MB), solange sie offen ist. Wer ganz im Dunst steht, lässt sich nicht auswählen. Der Dunst der Karte ist immer an, auch wenn `"fog"` aus ist: Er verdeckt, wo der Boden aufhört. Einstellen: `"view_extra"` bei `"map_camera"` in `data/settings.json`; Dunst abschaltbar machen: `own_haze` in `scripts/player/map_view.gd`.
 - **Testfassung statt Verkaufsfassung** (24.12.2026, zu 1.9): Bis zum Verkauf bekommst du die Fassung mit genauer Fehlersuche. Die ZIP ist dafür 103 statt 46 MB groß. `tools/bauen.sh verkauf` baut die kleine. Vor dem Verkauf muss mit ihr alles neu bedient werden.
 - **Mehr Rechenzeit für schönere Blöcke** (24.12.2026, zu 4.0): Steht man direkt vor dem Boden, dauert ein Bild auf dem Messrechner ohne Grafikkarte bis zu 11 % länger als mit den alten Bildern, sonst nicht messbar. Auf einer echten Grafikkarte misst es Aufgabe H.
+- **Kleinstes Fenster 960 × 540** (24.12.2026, zu 2.1): Kleiner lässt es sich nicht ziehen, sonst wird die Schrift unlesbar. Zurückdrehen: `SMALLEST_WINDOW` in `scripts/ui/main_menu.gd`.
+- **Erst umdrehen, dann schießen** (24.12.2026, zu 1.4): Wer einen Gegner im Rücken hat, verliert einmal rund 0,2 Sekunden. Im normalen Kampf ändert das nichts (nachgemessen, gleich viele Treffer), nur ein Überfall von hinten mit Maschinengewehren wirkt jetzt stärker. Zurückdrehen: `TURN_SECONDS` in `scripts/units/villager.gd` kleiner stellen.
+- **Karte: höchstens vier Arbeitsschläge zugleich** (24.12.2026, zu 6.1): Sonst wird aus einem großen Dorf ein Dauerrauschen. Kampf, Einsturz und Meldungen sind nicht begrenzt. Zurückdrehen: `"map_voices"` in `data/settings.json` (Musik und Pausenuhr zählen mit, 6 sind also vier Schläge), Hörweite: `"map_range"`.
+- **Durchsichtige Bäume in der Karte** (24.12.2026, zu 4.6): Nur Bäume, die vor einem Gebäude stehen, und nur in der Karte. Man sieht dort durch sie hindurch auf den Boden, ein Klick trifft das Haus dahinter. Zurückdrehen: sag Bescheid, es ist eine Zeile in `scripts/player/map_view.gd`.
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
 
 ## Etappe 1 – Reparieren
@@ -104,10 +108,9 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 
 Bauauftrag für 2.1 bis 2.6, mit allen Texten, Werten und Grenzen: `tools/bau/entwurf_2_einstellungen.md`. Reihenfolge: 2.1, dann 2.2 mit 2.3 und 2.4 zusammen, dann 2.5 und 2.6. Erst nach 1.3 und 1.6 beginnen.
 
-- [ ] **2.1 Schrift und Fenster wachsen mit dem Bildschirm** (klein)
-  Heute: Die Schrift ist immer 16 Bildpunkte hoch, in 4K kaum lesbar.
-  Fertig, wenn: Bilder aller Fenster in 1280x720, 1920x1080, 2560x1440, 3440x1440 und 3840x2160: Schrift mindestens 1,7 % der Bildhöhe, nichts ragt hinaus oder überlappt. 100 Bildpunkte Mausweg drehen in jeder Größe gleich weit. Klicks in der Karte treffen. Das Fenster hat eine Mindestgröße.
-  Hinweis: `window/stretch/mode=canvas_items`, `aspect=expand`, Grundgröße 1280x720. In `scripts/player/player.gd` dann `screen_relative` statt `relative`. Die Klick-Stellen in `tools/bau/bedienen_neues_spiel.txt` anpassen. Das Lager-Fenster braucht einen Rollbalken.
+- [x] **2.1 Schrift und Fenster wachsen mit dem Bildschirm** (klein) – fertig am 24.12.2026, Dauer rund 2 Std. 30 Min.
+  Ergebnis: Vom kleinen Laptop bis zum 4K-Bildschirm ist alles im Verhältnis gleich groß, scharf und ganz im Bild. Auf breiten Bildschirmen siehst du mehr Welt, die Anzeigen bleiben an ihren Ecken. Lange Listen (Dorf-Vorrat, Runentisch) rollen jetzt, statt aus dem Bild zu laufen. Die Maus dreht überall gleich schnell. Ein Test öffnet jedes Fenster voll beladen und schlägt an, wenn eines nicht mehr passt.
+  Zum Ausprobieren: Das Fenster größer und kleiner ziehen und dabei das Inventar offen lassen: Alles wächst mit.
 - [ ] **2.2 Einstellungs-Fenster und Vollbild** (mittel)
   Ziel: Ein gemeinsames Fenster, erreichbar aus Startbildschirm und Esc-Menü: Vollbild (Vorgabe an, auch F11), Größe der Oberfläche, Lautstärke gesamt, Geräusche, Musik. Verliert das Spiel den Vordergrund, öffnet sich das Esc-Menü.
   Fertig, wenn: Alle Werte sind nach einem Neustart noch da (Test). Nach der Meldung „Fenster nicht mehr vorne“ steht das Spiel (Test). Gesamt auf 0 ergibt völlige Stille.
@@ -175,9 +178,9 @@ Bauauftrag für 2.7 und 2.8: `tools/bau/entwurf_2_erklaeren.md`. Nach 2.6, erst 
   Ziel: Eigene Kleidung über die vorhandenen Figuren gemalt: Fell, Leinen, Kettenhemd, Uniform der Pulverzeit, dazu die fünf Klassen und der Dorfbewohner. Jeder Soldat hält seine Waffe. Volksfarbe nur auf Kleidung oder Armbinde. Figuren nehmen Licht und Schatten an.
   Fertig, wenn: Ein Bild mit allen Einheiten und Klassen zeigt kein heutiges Kleidungsstück. Test: Jede Einheit mit Schaden hat `"weapon"`. Eine Figur im Schatten ist mindestens ein Viertel dunkler als in der Sonne. Freund und Feind sind weiter sofort zu unterscheiden.
   Hinweis: Den Speer gibt es seit 1.1b (`assets/weapons/spear.glb`), der Speerträger braucht nur noch `"weapon": "spear"`. Zwei Schilde liegen in `tools/vorrat/kenney_mini-characters.zip`, die Keule muss gebaut werden. Auch der Anführer bekommt passende Kleidung, seine Krone bleibt.
-- [ ] **4.4 Freund und Feind auch ohne Farbe erkennen** (klein)
-  Heute: Der Gegner unterscheidet sich nur durch die Farbe. Etwa jeder zwölfte Mann sieht Rot und Grün schlecht.
-  Fertig, wenn: Gegner tragen immer einen Lebensbalken mit hellem Rand und kleinem Dreieck. Auf einem Gefechtsbild in Graustufen ist jeder Gegner erkennbar, aus der Figur und aus der Karte.
+- [x] **4.4 Freund und Feind auch ohne Farbe erkennen** (klein) – fertig am 24.12.2026, Dauer rund 1 Std.
+  Ergebnis: Über Leuten und Gebäuden des Gegners steht immer ein Lebensbalken mit hellem Rand und weißem Dreieck, auch wenn sie unverletzt sind. Er ist aus der Ferne und in der ganz herausgezoomten Karte noch groß genug zum Erkennen. Eigene Leute zeigen ihren Balken wie bisher erst, wenn ihnen etwas fehlt. Auf einem Schlachtbild ohne Farben ist jeder Gegner zu erkennen, aus der Figur und aus der Karte.
+  Zum Ausprobieren: Mit Tab in die Karte und zum Gegner-Dorf schieben.
 - [ ] **4.5 Treffer, Abbau und Einsturz sieht man** (mittel, in Teilen)
   Heute: Getroffene zucken nicht, Besiegte und Häuser verschwinden in einem Augenblick, beim Abbauen gibt es keine Risse und Splitter, die Explosion ist nur eine gelbe Wolke.
   Ziel: Risse und Splitter in der Farbe des Blocks, Staub beim Einsturz, Rauch, Funken und Licht bei Explosionen. Getroffene blitzen kurz auf, Besiegte fallen um und verblassen.
@@ -222,10 +225,9 @@ Bauauftrag für 2.7 und 2.8: `tools/bau/entwurf_2_erklaeren.md`. Nach 2.6, erst 
 
 ## Etappe 6 – Klang
 
-- [ ] **6.1 Karte hörbar, Befehle bestätigt** (klein)
-  Heute: In der Kartenansicht hört man vom arbeitenden Dorf nichts und vom Kampf fast nichts. Auswählen und Befehlen geben keinen Ton.
-  Fertig, wenn: Zwölf arbeitende Leute nahe der Bildmitte ergeben bei Zoom 35 zwischen −30 und −20 LUFS, Zoom 80 ist leiser als Zoom 10. „Ausgewählt“, „verstanden“ und „Angriff“ haben je einen eigenen kurzen Ton.
-  Hinweis: Erprobt: Hörort auf ein Viertel des Weges von der Bildmitte zur Kamera, Hörweite mal 2,5, höchstens 4 Arbeitsschläge zugleich.
+- [x] **6.1 Karte hörbar, Befehle bestätigt** (klein) – fertig am 24.12.2026, Dauer rund 1 Std.
+  Ergebnis: In der Karte hörst du dein Dorf arbeiten und kämpfen, so laut wie nötig und beim Herauszoomen leiser (Zoom 10: −27, Zoom 35: −29, Zoom 80: −33 LUFS im Mittel). Auswählen klingt wie ein Tipp auf Holz, ein Befehl wie zwei Holzschläge nach oben, ein Angriffsbefehl wie zwei Trommelschläge mit Klinge. Geht ein Befehl nicht, bleibt er stumm. Die Töne sind gemessen, nicht angehört.
+  Zum Ausprobieren: Mit Tab in die Karte, ein paar Leute mit der Maus auswählen und mit der rechten Maustaste losschicken; dann herauszoomen und auf die Arbeit hören.
 - [ ] **6.2 Umgebungsgeräusche** (mittel)
   Heute: In der Musikpause kommt ein Tonsignal von genau null.
   Fertig, wenn: Draußen (Wind, Vögel), unter Tage (dumpf) und nahe am Dorf (Feuer, Treiben) läuft je eine leise Schleife, weich überblendet, zwischen −50 und −36 LUFS.

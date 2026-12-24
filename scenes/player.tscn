@@ -73,4 +73,6 @@ script = ExtResource("5_map")
 fov = 60.0
 far = 600.0
 
+[node name="Ears" type="AudioListener3D" parent="MapView" groups=["map_ears"]]
+
 [node name="HUD" parent="." unique_id=1563530591 instance=ExtResource("3_hud")]

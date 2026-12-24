@@ -134,7 +134,43 @@ func test_only_the_map_sees_through_its_eye() -> void:
 		world.map_eye = true
 		assert_str(_difference(alone, _answers(world))).is_empty()  # … aber nur zum Ansehen
 		assert_bool(world.is_visible_around(eye.position, 40.0)).is_true()
+		world.map_eye = false
+		terrain.get_voxel_tool().set_voxel(Vector3i(0, 5, 0), library.get_model_index_from_resource_name("leaves"))  # ein Klick trifft durch Laub hindurch das Gebäude dahinter
+		if figure_y == 0.0:
+			assert_int(world.raycast(Vector3(0.5, 20.0, 0.5), Vector3.DOWN, 30.0).position.y).is_equal(5)
+			assert_int(world.raycast(Vector3(0.5, 20.0, 0.5), Vector3.DOWN, 30.0, true).position.y).is_equal(1)
 		terrain.free()  # samt Betrachtern: Sie gelten für jedes Gelände, auch für das im nächsten Durchgang
+
+
+## Bäume vor Gebäuden sind in der Karte durchsichtig. Der Shader erfährt je Blocksäule, von wo bis wo dort ein Gebäude reicht.
+func test_roof_image_marks_every_building_and_its_surroundings() -> void:
+	var boxes: Array[AABB] = [AABB(Vector3(10, 5, 20), Vector3(3, 4.5, 2)), AABB(Vector3(13, 7, 20), Vector3(2, 2, 2))]
+	var image: Image = BlockLibrary.roof_image(boxes, Vector2i(-6, 4), 64)
+	var at := func(x: int, z: int) -> Vector2: return Vector2(image.get_pixel(x + 6, z - 4).r, image.get_pixel(x + 6, z - 4).g)
+	for column: Vector2i in [Vector2i(10, 20), Vector2i(12, 21), Vector2i(9, 19), Vector2i(10, 22)]:
+		assert_vector(at.call(column.x, column.y)).is_equal_approx(Vector2(5.0, 9.5), Vector2.ONE * 0.001)
+	assert_vector(at.call(13, 20)).is_equal_approx(Vector2(7.0, 9.0), Vector2.ONE * 0.001)  # Wand an Wand: Der Rand des einen überdeckt das andere nicht
+	for column: Vector2i in [Vector2i(8, 20), Vector2i(10, 18), Vector2i(10, 23), Vector2i(16, 20)]:
+		assert_vector(at.call(column.x, column.y)).is_equal(Vector2.ZERO)
+
+
+func test_only_the_map_uses_the_shader_that_leaves_trees_out() -> void:
+	BlockLibrary.build(GameData.load_json(GameData.BLOCKS_PATH))
+	var names := func() -> Array: return BlockLibrary._material.shader.get_shader_uniform_list().map(func(entry: Dictionary) -> String: return entry["name"])
+	assert_array(names.call()).contains(["pictures", "variants"]).not_contains(["roofs"])
+	BlockLibrary.set_map_view(true)
+	assert_array(names.call()).contains(["pictures", "variants", "roofs", "plants"])
+	BlockLibrary.set_map_view(false)
+	assert_array(names.call()).not_contains(["roofs"])
+
+
+## Fällt ein Baum weg, sieht man den Boden darunter und kein Loch: Die Engine lässt Flächen nur weg, wenn der Nachbar nicht durchsichtiger ist.
+func test_ground_has_a_face_under_trees() -> void:
+	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
+	for block_id: String in blocks:
+		var model: VoxelBlockyModel = library.get_model(library.get_model_index_from_resource_name(block_id))
+		assert_int(model.transparency_index).override_failure_message(block_id).is_equal(int(blocks[block_id].get("plant", false)))
 
 
 ## Alle Fragen, die Dörfer und Einheiten an die Welt stellen, entlang einer Linie quer durch beide Bereiche.

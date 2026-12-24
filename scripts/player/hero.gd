@@ -104,14 +104,14 @@ func status_text() -> String:
 	return text if points < 1.0 else "%s · %d %s frei (K)" % [text, roundi(points), "Punkt" if roundi(points) == 1 else "Punkte"]
 
 
-## Wert nach Klasse, Stufe und allen gelernten Feldern.
-func stat(stat_name: String, base: float) -> float:
+## Klasse, Stufe und alle gelernten Felder.
+func _effects() -> Array:
 	var effects: Array = (_class.get("effects", []) as Array).duplicate()
 	for i: int in age - 1:
 		effects.append_array(_config.get("per_level", []))
 	for id: String in researched:
 		effects.append_array(_techs.get(id, {}).get("effects", []))
-	return apply_effects(effects, stat_name, base)
+	return effects
 
 
 ## Feld mit der Fähigkeit auf dieser Taste (1 bis 3), ob gelernt oder nicht; "" = keine.

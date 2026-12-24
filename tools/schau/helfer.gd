@@ -38,6 +38,9 @@ func _start(mode: String, klasse: String) -> Node:
 	for i in 200:
 		if w._world_access.is_area_loaded(AABB(Vector3(p) - Vector3(24, 20, 24), Vector3(48, 40, 48))): break
 		await _f(5)
+	for i in 900:  # sie kommt aus 40 Blöcken Höhe herunter
+		if w._player.is_on_floor(): break
+		await _f(1)
 	await _f(20)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	return w

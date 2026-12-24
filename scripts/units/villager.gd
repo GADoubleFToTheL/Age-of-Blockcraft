@@ -43,6 +43,9 @@ const ROOM_SECONDS: float = 0.5  ## so oft prüft ein Stehender, ob er Platz mac
 const ROOM_TRY_SECONDS: float = 2.0  ## so lange versucht er, das freie Feld zu erreichen
 const TURN_SECONDS: float = 0.2  ## so lange braucht er, um sich ganz umzudrehen
 const REST_STEPS: int = 6  ## wer steht oder abbaut, rechnet nur jeden so vielten Schritt
+const UNSEEN_STEPS: int = 2  ## ... wer nicht zu sehen ist, jeden so vielten (Teiler von REST_STEPS)
+const UNSEEN_DISTANCE: float = 60.0  ## so viele Blöcke von der Kamera weg sieht man den Unterschied auch nicht
+const CAMERA_CLOSE: float = 2.0  ## ist die Kamera so nah an ihm, rechnet er immer jeden Schritt (sie könnte gleich in ihm stecken)
 const DIG_MAX_FALL: int = 20  ## Notfall-Graben: so tief schaut er in ein Loch hinunter
 const DIG_UNDER_BUILDING: float = 20.0  ## ... so viele Felder Umweg sind besser, als unter ein Gebäude zu graben
 
@@ -118,6 +121,8 @@ var _target_is_deposit: bool = false  ## das Ziel ist ein gefundenes Vorkommen, 
 var _calm_left: float = 0.0  ## Sekunden ohne Feind in der Nähe, bis die Flucht endet
 var _heading: float = 0.0  ## Blickrichtung (rotation.y), in die er sich gerade dreht
 var _step: int = randi() % REST_STEPS  ## zählt die Schritte; gestreut, damit nicht alle Stehenden im selben Schritt rechnen
+var _rests: bool = false  ## er stand zuletzt fest auf dem Boden, fertig hingedreht und nicht vor der Kamera
+var _unseen: bool = false  ## er war zuletzt nicht im Bild oder weit weg
 var _after_flee: State = State.FIND
 
 
@@ -127,7 +132,7 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	village = owner_village
 	max_health = float(unit_data.get("health", 25.0))
 	health = max_health
-	_health_bar = Combat.make_health_bar(0.8)
+	_health_bar = Combat.make_health_bar(0.8, village)
 	var height: float = float(unit_data.get("height", BODY_HEIGHT))  # nur fürs Auge: Platz braucht jede Einheit gleich viel
 	_health_bar.position.y = height + 0.35
 	add_child(_health_bar)
@@ -174,7 +179,7 @@ func save_state() -> Dictionary:
 ## Nach setup(). leader: die Figur, der er folgt (Befehl "follow").
 func load_state(state: Dictionary, leader: Node3D) -> void:
 	health = clampf(float(state.get("health", max_health)), 1.0, max_health)
-	Combat.show_health(_health_bar, health / max_health)
+	Combat.show_health(_health_bar, health / max_health, village)
 	carried = (state.get("carried", {}) as Dictionary).duplicate()
 	match String(state.get("order", "")):
 		"follow":
@@ -203,7 +208,7 @@ func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0)
 	if health <= 0.0:
 		return  # schon besiegt, wird in diesem Bild entfernt
 	health -= Combat.damage_after_armor(amount, _stat("armor", float(_data.get("armor", 0.0))), strength)
-	Combat.show_health(_health_bar, health / max_health)
+	Combat.show_health(_health_bar, health / max_health, village)
 	Sounds.at("unit_died" if health <= 0.0 else "hurt", global_position)
 	if health <= 0.0:
 		if village != null:
@@ -220,7 +225,7 @@ func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0)
 func heal(amount: float) -> void:
 	if health > 0.0:
 		health = minf(health + amount, max_health)
-		Combat.show_health(_health_bar, health / max_health)
+		Combat.show_health(_health_bar, health / max_health, village)
 
 
 ## Farbiger Schein, solange eine Fähigkeit wirkt.
@@ -474,6 +479,14 @@ static func find_tree(generator: WorldGenerator, center: Vector3, radius: int, i
 
 
 func _physics_process(delta: float) -> void:
+	# In einem großen Dorf stehen die meisten nur da, bauen ab oder sind gar nicht im Bild: Sie rechnen seltener, dafür gleich
+	# für alle Schritte auf einmal. Wer kämpft, lässt keinen aus: Sonst träfen die Soldaten im Rücken der Figur seltener (gemessen).
+	_step = (_step + 1) % REST_STEPS
+	var rests: bool = _rests and _spot == null and (_state == State.IDLE or _state == State.MINE)
+	var steps: int = REST_STEPS if rests else UNSEEN_STEPS if _unseen and _state != State.ATTACK else 1
+	if _step % steps != 0:
+		return
+	delta *= steps
 	buffs.tick(delta)
 	if _world == null or not _world.has_collision(Vector3i(global_position.floor())):
 		velocity = Vector3.ZERO
@@ -482,12 +495,6 @@ func _physics_process(delta: float) -> void:
 	var turn: float = angle_difference(rotation.y, _heading)
 	if absf(turn) > 0.001:
 		rotation.y += clampf(turn, -PI / TURN_SECONDS * delta, PI / TURN_SECONDS * delta)
-	# In einem großen Dorf stehen die meisten nur da oder bauen ab: Sie rechnen seltener, dafür gleich für alle Schritte auf einmal.
-	_step = (_step + 1) % REST_STEPS
-	if (_state == State.IDLE or _state == State.MINE) and _spot == null and is_on_floor() and _is_standing(self):
-		if _step != 0:
-			return
-		delta *= REST_STEPS
 	if not is_on_floor():
 		velocity.y -= _gravity * delta
 	velocity.x = 0.0
@@ -587,7 +594,16 @@ func _physics_process(delta: float) -> void:
 			_figure.show_weapon(not thrown)
 		_figure.play(Figure.animation_for(Vector2(velocity.x, velocity.z).length() > 0.1,
 			_state == State.MINE or _state == State.BUILD, attacking, armed))
-	move_and_slide()
+	# Wer auf festem Boden stehen bleibt, muss dafür nicht gegen das Gelände geprüft werden: Das ist das Teuerste an ihm.
+	if not rests or not velocity.is_zero_approx() or not _world.is_solid(Vector3i((global_position + Vector3.DOWN * 0.1).floor())):
+		velocity *= steps  # move_and_slide bewegt ihn immer nur um einen Schritt
+		move_and_slide()
+		velocity /= steps
+	var close: bool = _camera_inside(CAMERA_CLOSE)
+	_rests = not close and is_on_floor() and _is_standing(self) and absf(angle_difference(rotation.y, _heading)) < 0.001
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	_unseen = not close and camera != null and (not camera.is_position_in_frustum(global_position + Vector3.UP)
+		or camera.global_position.distance_squared_to(global_position) > UNSEEN_DISTANCE * UNSEEN_DISTANCE)
 
 
 func _find_work() -> void:
@@ -949,10 +965,12 @@ func _make_room(delta: float, keep: Callable) -> void:
 	_room_left = ROOM_SECONDS
 	# Läuft die Figur nur hindurch, bleibt er stehen: sonst verließen Wachen ihren Posten.
 	var crowded: bool = _in_player(global_position) and _is_standing(village.leader)
+	var here: Vector3 = global_position
 	for node: Node3D in village.all_units():
+		if node.global_position.distance_squared_to(here) >= SAME_SPOT * SAME_SPOT:
+			continue  # zuerst das, was fast alle ausschließt: In einem großen Dorf fragt jeder Stehende alle anderen ab
 		var other := node as Villager
-		if other != null and other != self and other.get_instance_id() < get_instance_id() and other._spot == null \
-				and _is_standing(other) and other.global_position.distance_to(global_position) < SAME_SPOT:
+		if other != null and other != self and other.get_instance_id() < get_instance_id() and other._spot == null and _is_standing(other):
 			crowded = true
 			break
 	if not crowded:
@@ -997,12 +1015,14 @@ func _before_player(point: Vector3) -> bool:
 
 ## Steckt die Kamera in ihm (praktisch nur in der Ich-Sicht)? Dann füllte sein Gesicht das ganze Bild. Gilt nur für die eigenen
 ## Leute: Ein Gegner drängt sich an der Figur fast so nah heran und soll dabei nicht verschwinden.
-func _camera_inside() -> bool:
+## margin: auch schon so viele Blöcke davor.
+func _camera_inside(margin: float = 0.0) -> bool:
 	var camera: Camera3D = get_viewport().get_camera_3d() if village != null and village.leader is Player else null
 	if camera == null:
 		return false
 	var to: Vector3 = camera.global_position - global_position
-	return Vector2(to.x, to.z).length() < BODY_RADIUS + Player.BODY_RADIUS and to.y > 0.0 and to.y < BODY_HEIGHT + Player.BODY_RADIUS
+	return Vector2(to.x, to.z).length() < BODY_RADIUS + Player.BODY_RADIUS + margin \
+		and to.y > -margin and to.y < BODY_HEIGHT + Player.BODY_RADIUS + margin
 
 
 ## Nächster Wegpunkt (Zelle) oder null; erreichte Wegpunkte werden abgehakt.

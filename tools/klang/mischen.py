@@ -1,5 +1,5 @@
 # Mischt Töne aus den CC0-Aufnahmen in tools/vorrat/: schneiden, langsamer abspielen (tiefer), filtern, schichten, gleich laut machen.
-# Aufruf: python3 tools/klang/mischen.py <zielordner> [ton …]   (schreibt .ogg, danach nach assets/sounds/ kopieren und in quellen.txt eintragen)
+# Aufruf: python3 tools/klang/mischen.py <zielordner> [ton …]   (schreibt .wav, danach nach assets/sounds/ kopieren und in quellen.txt eintragen)
 # T unten ist das Rezept: je Ton die Lautheit der Datei und die Schichten (Aufnahme, Stärke in dB, Beginn in Sekunden).
 import subprocess, sys, os, re, math, tempfile, zipfile, numpy as np
 SR = 44100
@@ -63,7 +63,7 @@ def save(ziel, name, x, lufs, raus=0.03):
         for _ in range(3):
             x = np.where(np.abs(x) > 0.6, np.sign(x) * (0.6 + 0.26 * np.tanh((np.abs(x) - 0.6) / 0.26)), x)
             x *= 10 ** ((lufs - laut(x)) / 20)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libvorbis', '-q:a', '5', '-map_metadata', '-1', f'{ziel}/{name}.ogg'], input=x.astype('<f4').tobytes(), check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'pcm_s16le', '-map_metadata', '-1', f'{ziel}/{name}.wav'], input=x.astype('<f4').tobytes(), check=True)
     print(f'{name:18s} {len(x) / SR * 1000:4.0f} ms  Spitze {20 * math.log10(np.abs(x).max()):5.1f} (ungekappt {20 * math.log10(pk):5.1f})  Lautheit {laut(x):6.1f}')
     return x
 
@@ -96,6 +96,10 @@ T = {
  'hit_stone_1': (-21, mix((speed(L(A+'hit_02'), 1.05), 0, 0), (L(D+'item_stone_02'), -8, 0), (koerper(A+'hit_02', .5), -4, 0))),
  'hit_stone_2': (-21, mix((klang(speed(L(A+'hit_01'), .88), .02, .1), 0, 0), (klang(L(D+'item_stone_04'), .03, .08), -8, 0), (koerper(A+'hit_01', .45), -4, 0))),
  'hit_stone_3': (-21, mix((klang(L(A+'hit_01'), .03, .1), 0, 0), (koerper(E+'footstep08', .9), -7, 0))),
+ # Karte: ausgewählt = ein Tipp, verstanden = zwei Holzschläge nach oben, Angriff = zwei Trommelschläge und eine Klinge
+ 'selected': (-27, klang(speed(L(D+'misc_01'), 1.1), .02, .06)),
+ 'order': (-21, mix((klang(lp(speed(cut(L(E+'chop'), .03, .18), .95), 5000), .02, .07), 0, 0), (klang(lp(speed(cut(L(E+'chop'), .03, .18), 1.27), 6000), .02, .07), 0, .095))),
+ 'order_attack': (-21, mix((klang(L(D+'misc_02'), .06, .1), 0, 0), (klang(speed(L(D+'misc_02'), 1.19), .06, .12), 1, .12), (klang(hp(L(D+'blade_02'), 900), .05, .12), -5, .13))),
  'explosion_2': (-18.2, spitze((L(C+'bang_03'), 0, 0), (L(C+'cannon_04'), -6, .02), (donner, -5, .05))),
 }
 z = sys.argv[1]; os.makedirs(z, exist_ok=True)

@@ -34,7 +34,9 @@ func test_every_file_exists() -> void:
 	for id: String in _data:
 		assert_array(_data[id].get("files", [])).override_failure_message("'%s' hat keine Dateien" % id).is_not_empty()
 		for file: String in _data[id].get("files", []):
-			assert_bool(ResourceLoader.exists(Sounds.SOUND_DIR + file + ".ogg")).override_failure_message("'%s.ogg' fehlt" % file).is_true()
+			assert_bool(ResourceLoader.exists(Sounds.path_of(file))).override_failure_message("'%s' fehlt" % file).is_true()
+			if ResourceLoader.exists(Sounds.path_of(file)) and (load(Sounds.path_of(file)) as AudioStream).get_length() < 5.0:
+				assert_str(Sounds.path_of(file)).ends_with(".wav")  # OGG startet zu langsam für alles, was oft zu hören ist
 	for track: String in GameData.load_json(GameData.SETTINGS_PATH)["sound"]["music_tracks"]:
 		assert_bool(ResourceLoader.exists(Sounds.MUSIC_DIR + track + ".ogg")).override_failure_message("'%s.ogg' fehlt" % track).is_true()
 
@@ -44,7 +46,7 @@ func test_every_file_names_its_source() -> void:
 	var list: String = FileAccess.get_file_as_string("res://assets/sounds/quellen.txt")
 	for folder: String in ["res://assets/sounds/", "res://assets/music/"]:
 		for file: String in DirAccess.get_files_at(folder):
-			if file.get_extension() == "ogg":
+			if file.get_extension() in ["ogg", "wav"]:
 				assert_bool(("\n%s " % file.get_basename()) in list).override_failure_message(file + " fehlt in assets/sounds/quellen.txt").is_true()
 
 
@@ -137,6 +139,23 @@ func test_distance_counts_from_the_ears() -> void:
 	assert_array(_players()).is_empty()
 	Sounds.at("hit_stone", Vector3(97, 0, 0))
 	assert_array(_players()).has_size(1)
+
+
+## Aus der Karte reicht jeder Ton weiter, dafür hämmern weniger zugleich.
+func test_from_the_map_you_hear_farther_but_less_hammering() -> void:
+	var ears: AudioListener3D = auto_free(AudioListener3D.new())
+	ears.add_to_group(Sounds.MAP_EARS)
+	add_child(ears)
+	ears.make_current()
+	var reach: float = float(_data["hit_stone"]["range"]) * _node._map_range
+	Sounds.at("hit_stone", Vector3(reach + 1.0, 0, 0))
+	assert_array(_players()).is_empty()
+	for i: int in 40:
+		Sounds.at("hit_stone", Vector3(reach - 1.0, 0, 0), RefCounted.new())
+	assert_array(_players()).has_size(4)
+	assert_float((_players()[0] as AudioStreamPlayer3D).max_distance).is_equal(reach)
+	Sounds.at("explosion", Vector3.ZERO)  # Wichtiges kommt trotzdem durch
+	assert_array(_players()).has_size(5)
 
 
 func test_never_more_than_the_allowed_number() -> void:

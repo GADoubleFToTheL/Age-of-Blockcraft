@@ -541,6 +541,13 @@ def flatten(sheets, radius=0.07, rows=False):
     return sheets
 
 
+def calm(sheets, limit):
+    """Staucht, was in einer Fassung als Ganzes heller oder dunkler ist als der Rest: Solche Formen zählt man von weitem. Der Blockrand bleibt, wie er ist."""
+    middle = np.mean([s.lab[..., 0].mean() for s in sheets])
+    for s in sheets: soft = blur(s.lab[..., 0], 0.055) - middle; s.lab[..., 0] += (limit * np.tanh(soft / limit) - soft) * inside(0.12)
+    return sheets
+
+
 def grid(images):
     """Prüfzahl: So stark steht das Blockgitter in einer Wand aus gemischten Fassungen. Unter 0.004 sieht man es nicht mehr."""
     return float(blur(sum(oklab(i)[..., 0] for i in images) / len(images), 0.05).std())
