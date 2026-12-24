@@ -86,11 +86,7 @@
 			3
 		],
 		"color": "#7d6fb0",
-		"model": [
-			{"part": "survival/structure-roof", "scale": 5.3},
-			{"part": "survival/workbench", "at": [-0.4, 0, -0.3], "scale": 3.0},
-			{"part": "survival/bedroll", "at": [0.7, 0.15, 0.3], "scale": 3.0}
-		],
+		"model": [{"part": "study"}],
 		"foundation": "dirt",
 		"research_per_second": 0.2
 	},

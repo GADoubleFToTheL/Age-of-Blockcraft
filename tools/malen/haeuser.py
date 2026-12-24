@@ -109,6 +109,9 @@ SONNE = [[(COS(a) * 0.52, SIN(a) * 0.52) for a in np.arange(12) * PI / 6]] + [[(
 AMBOSS = [[(-0.90, 0.20), (0.40, 0.20), (0.40, 0.74), (-0.90, 0.74)], [(0.40, 0.20), (0.78, 0.38), (1.20, 0.68), (1.18, 0.74), (0.40, 0.74)],  # Bahn und Horn, darunter Taille und Fuß
     [(-0.30, -0.20), (0.30, -0.20), (0.40, 0.20), (-0.50, 0.20)], [(-0.70, -0.76), (0.70, -0.76), (0.70, -0.48), (0.30, -0.20), (-0.30, -0.20), (-0.70, -0.48)]]
 
+_arm = lambda t, d: ((0.10 + 0.80 * t + d) * COS(-t * 4.4 * PI + 0.6), (0.10 + 0.80 * t + d) * SIN(-t * 4.4 * PI + 0.6)); SPIRALE = [[_arm(a, 0.10), _arm(a, -0.10), _arm(b, -0.10), _arm(b, 0.10)] for a, b in zip(np.linspace(0, 1, 20)[:-1] ** 0.7, np.linspace(0, 1, 20)[1:] ** 0.7)]
+OCKER = (0.86, 0.45, 0.16)  # Malfarbe auf Stein
+
 
 def aufnaeher(h, G, zeichen, u, v, r, seite=1, luft=0.02, farbe=(1.0, 0.95, 0.82)):
     """Zeichen aus hellem Stoff auf eine Tuchbahn G (m, n, 3) genäht. zeichen: Vielecke um (0, 0), Größe 1, y nach oben. u, v: Mitte in Anteilen, r: Größe in Blöcken."""
@@ -340,7 +343,64 @@ def smithy(h):
     h.feuer.append(((-0.95, 0.95, 0.20), 0.95, 0.9)); geruest(h, 1.5, 1.5)
 
 
-HAEUSER = {"hut": (hut, 11), "storehouse": (storehouse, 23), "smithy": (smithy, 31)}
+def study(h):
+    """Denkerhütte: steiles Kegeldach aus fünf bemalten Häuten, an der Spitze ein Hörnerpaar. Darüber ein Stern aus Tuch, seine fünf Zipfel liegen auf den Nähten.
+    Vorn ein Bogen aus zwei Stoßzähnen mit Vorhang, daneben der bemalte Stein mit der Spirale und die Glutschale."""
+    r = h.r; ph = r.random(4) * 6.28; profil = np.array([(0.09, 3.44), (0.20, 3.06), (0.38, 2.62), (0.63, 2.16), (0.92, 1.74), (1.21, 1.40), (1.43, 1.16)]); st = np.concatenate([[0], np.cumsum(np.sqrt((np.diff(profil, axis=0) ** 2).sum(1)))]); st /= st[-1]
+    def dach(w, t, luft=0.0):
+        """Punkt auf den Häuten, w: Winkel (0 = vorn), t: 0 Spitze, 1 Saum. An den zehn Stangen steht die Haut vor, dazwischen hängt sie durch. Vorn hebt sich der Saum über den Eingang."""
+        durch = (1 - COS(10 * w)) / 2; q, y = np.interp(t, st, profil[:, 0]), np.interp(t, st, profil[:, 1]); hub = max(0, 1 - abs(SIN(w) * 1.43 / 0.66) ** 1.6) * (COS(w) > 0); q = q * (1 - 0.055 * durch * min(1, t * 1.5)) + 0.02 * t * SIN(3 * w + ph[0]) + luft * 0.8
+        return v3(q * SIN(w) + 0.05 * max(0, y - 1.2) ** 1.5 - 0.03, y + durch * 0.10 * t ** 3 + hub * 0.52 * np.clip(t * 2.4 - 1.4, 0, 1) + luft * 0.6, q * COS(w) - 0.04)
+    n = 30; w = np.radians(-36 + 12 * np.arange(n)); R = np.array([[dach(a, t) for a in w] for t in st]); x0, y0, fw, fh, px = FELDER["haut"]; j = np.arange(n + 1) / n * fw + x0; T = np.stack(np.broadcast_arrays(j[None, :], (y0 + 1 + st * (fh - 2))[:, None]), -1)
+    h.loft(R, "haut", uv=T, um=True, kante=34, farbe=v3(1, 1, 1)); innen = np.array([(1.02 * SIN(a), 1.28, 1.02 * COS(a)) for a in w]); h.loft([R[-1], innen], "haut", "u", um=True, strecken=(0.1, 0.5), farbe=v3(0.55, 0.5, 0.55))
+    saum = [R[-1] + v3(0, 0.06, 0) - 0.03 * eins(R[-1] * [1, 0, 1]), R[-1] + v3(0, 0.05, 0) + 0.018 * eins(R[-1] * [1, 0, 1]), R[-1] + v3(0, -0.03, 0) + 0.035 * eins(R[-1] * [1, 0, 1]), R[-1] + v3(0, -0.13, 0) + r.normal(0, 0.012, (n, 3)), R[-1] + v3(0, -0.02, 0) - 0.05 * eins(R[-1] * [1, 0, 1])]; h.loft(saum, "fell", "u", um=True, strecken=(0, 1), kante=75, farbe=v3(1, 1, 1))  # Pelz am Saum
+    for y in (0.0, 0.44, 0.88): h.loft([[(q * SIN(a), z, q * COS(a)) for a in np.arange(20) * PI / 10] for q, z in ((1.19, y), (1.17, y + 0.45))], "korb", "u", um=False, strecken=(1, 0), ton=0.03)  # geflochtene Wand
+    for k in range(1, 10): a = np.radians(36 * k); o = dach(a, 0.985); h.stamm((o[0] * 0.985, 0, o[2] * 0.985), (o[0] * 0.97, o[1] - 0.02, o[2] * 0.97), 0.062 * r.uniform(0.9, 1.15), 0.05, 0.02, 1, 6, enden=(None, None))
+    # Stern aus Tuch über der Spitze: fünf Zipfel auf den Nähten
+    for k in range(5):
+        m = np.radians(36 + 72 * k); lang = 0.66 * r.uniform(0.95, 1.05); G = []
+        for i, t in enumerate(np.linspace(0.03, lang, 7)): q = max(np.interp(t, st, profil[:, 0]), 0.05); breit = np.interp(t, [0.03, 0.26, lang], [q * 0.63, 0.285, 0.012]); G.append([dach(m + a * min(breit / q, 0.63), t, 0.034 - 0.022 * abs(a)) for a in (-1, -0.5, 0, 0.5, 1)])
+        h.tuch(G, "tuch", 0.02, hinten=False); G = np.array(G)
+        for a, b in ((0, 1), (4, 3)):  # heller Saum an beiden Kanten
+            p = np.stack([G[:, a], G[:, a] + (G[:, b] - G[:, a]) * np.minimum(0.034 / np.maximum(np.sqrt(((G[:, b] - G[:, a]) ** 2).sum(1)), 1e-6), 0.9)[:, None]], 1) + v3(0, 0.012, 0) + 0.012 * eins(v3(SIN(m), 0, COS(m))); h.loft(p[:, ::1 if a else -1], "tuch", "u", zu=False, um=False, strecken=(0.4, 0.6), farbe=v3(1, 0.95, 0.82), kante=60)
+    # Spitze: Stangenenden, Seil, Hörner
+    spitze = dach(0, 0) * [1, 1, 0] + v3(0, 0, -0.04)
+    for a, l in ((0.4, 0.24), (2.3, 0.18), (4.4, 0.26)): c, s = COS(a), SIN(a); h.stamm(spitze + v3(0.06 * c, -0.30, 0.06 * s), spitze + v3(-0.4 * l * c, l, -0.4 * l * s), 0.045, 0.034, 0.0, 1, 5, "stange", (None, "hirn3"))
+    e = np.arange(8) * PI / 4
+    for y, q in ((-0.02, 0.115), (0.045, 0.105)): h.seil(spitze + np.stack([q * COS(e), y + 0.02 * SIN(e + y * 60), q * SIN(e)], 1), 0.032, 4, True)
+    g = np.radians(16)
+    for s in (-1, 1): P = weich([(0, 0.02, 0), (0.24, 0.02, 0), (0.44, 0.20, 0.03), (0.42, 0.50, 0.05), (0.30, 0.66, 0.06)], 7) * [s, 1, 1]; P = np.stack([P[:, 0] * COS(g) + P[:, 2] * SIN(g), P[:, 1], P[:, 2] * COS(g) - P[:, 0] * SIN(g)], 1) + spitze + v3(0, 0.05, 0.05); h.gruppe = "haus"; von = len(h.stuecke); grat(h, P, 0.088, 0.012, "putz", 6, (None, None)); stellen(h, von)
+    # Eingang: zwei Stoßzähne, dazwischen der Vorhang
+    for s in (-1, 1): P = weich([(s * 0.60, -0.02, 1.32), (s * 0.70, 0.55, 1.41), (s * 0.60, 1.18, 1.40), (s * 0.30, 1.66, 1.36), (-s * 0.10, 1.86 + 0.05 * s, 1.36 + 0.03 * s)], 8); grat(h, P, 0.115, 0.030, "putz", 7, (None, None))
+    e = np.arange(7) * 2 * PI / 7; h.seil(np.stack([0.13 * COS(e), 1.80 + 0.09 * SIN(e), 1.37 + 0.10 * SIN(e)], 1), 0.03, 4, True)
+    h.stamm((-0.50, 1.40, 1.25), (0.50, 1.42, 1.25), 0.034, 0.034, 0.0, 1, 5, "stange", ("hirn3", "hirn3")); t = np.linspace(0, 1, 13); G = []
+    for v in np.linspace(0, 1, 4): q = np.linspace(-1, 1, 13) * zug(0.42, 0.50, v); G.append(np.stack([q, 1.45 - 1.38 * v - 0.03 * np.abs(SIN(t * PI * 3)) * (v == 1), 1.24 + 0.040 * COS(t * PI * 6 + 0.4 * v) * (0.35 + v)], 1))
+    h.tuch(G, "tuch", 0.03); aufnaeher(h, G, SPIRALE, 0.5, 0.42, 0.24, luft=0.035)
+    # Der bemalte Stein
+    von = len(h.stuecke); umriss = [(-0.27, 0), (-0.29, 0.75), (-0.25, 1.45), (-0.13, 1.90), (0.05, 2.02), (0.20, 1.80), (0.28, 1.25), (0.30, 0.55), (0.27, 0)]; vorn = np.array([(x, y, 0.15 - 0.03 * (y / 2)) for x, y in umriss]); rand = np.array([(x * 1.10, y * 1.012, 0.06) for x, y in umriss]); hint = np.array([(x * 0.92, y * 0.985, -0.13) for x, y in umriss])
+    h.loft([hint, rand, vorn], "fels", "u", kappen=("fels", "fels"), kante=22, farbe=v3(1, 0.98, 0.97)); G = [[(x, y, 0.15 - 0.03 * y / 2) for x in (-0.25, 0.25)] for y in (1.85, 0.05)]; aufnaeher(h, G, SPIRALE, 0.5, 0.29, 0.215, luft=0.012, farbe=OCKER)
+    for x, y, q in ((-0.13, 0.98, 0.05), (0.02, 0.96, 0.05), (0.17, 0.99, 0.05)): aufnaeher(h, G, [[(COS(a), SIN(a)) for a in np.arange(7) * 2 * PI / 7]], 0.5 + x * 2, (1.85 - y) / 1.8, q, luft=0.012, farbe=OCKER)
+    aufnaeher(h, G, [[(-1, -0.16), (-0.5, 0.18), (-0.5, 0.46), (-1, 0.12)], [(-0.5, 0.18), (0, -0.16), (0, 0.12), (-0.5, 0.46)], [(0, -0.16), (0.5, 0.18), (0.5, 0.46), (0, 0.12)], [(0.5, 0.18), (1, -0.16), (1, 0.12), (0.5, 0.46)]], 0.5, 0.70, 0.22, luft=0.012, farbe=OCKER); stellen(h, von, (-1.13, 0, 1.20), um_y=-10, um_z=3)
+    topf(h, (-0.80, 0, 1.36), 0.10, 0.17); h.stuecke[-1]["C"][:] = v3(*OCKER) * 0.9
+    # Glutschale auf drei Beinen
+    von = len(h.stuecke)
+    for a in (0.5, 2.6, 4.7): h.stamm((0.27 * COS(a), 0, 0.27 * SIN(a)), (0.10 * COS(a + 0.2), 0.72, 0.10 * SIN(a + 0.2)), 0.045, 0.035, 0.01, 1, 5, "stange", (None, None))
+    h.gedreht((0, 0.58, 0), [(0.10, 0), (0.24, 0.09), (0.31, 0.24), (0.27, 0.25)], 9, "fels", kappen=("fels", None), uneben=0.03, kante=40, dreh=0); w = np.arange(9) * 2 * PI / 9; h.deckel(np.stack([COS(w) * 0.27, np.full(9, 0.828), -SIN(w) * 0.27], 1), "glut", stoff="glow", mitte=(0, 0.93, 0), farbe=v3(1, 1, 1), zeigt=OBEN)
+    for a in (0.2, 1.9, 3.8): h.brocken((0.17 * COS(a), 0.86, 0.17 * SIN(a)), (0.13, 0.10, 0.12), 5, feld="kohle")
+    stellen(h, von, (1.13, 0, 1.16)); h.feuer.append(((1.13, 1.05, 1.16), 0.75, 0.8))
+    for a, b in ((58, 0.36), (100, 0.30), (133, 0.40), (170, 0.34), (222, 0.38), (265, 0.32), (296, 0.36)): a = np.radians(a); von = len(h.stuecke); h.brocken((0, 0.07, 0), (b, r.uniform(0.18, 0.28), 0.24)); stellen(h, von, (1.22 * SIN(a), 0, 1.22 * COS(a)), um_y=np.degrees(a))
+    # Hinten eine Sternkarte aus Tuch im Rahmen
+    von = len(h.stuecke); G = [[(x, 0.63 + 0.42 * y, 0.05 * (x * x + y * y)) for x in (-0.50, -0.17, 0.17, 0.50)] for y in (1, 0.33, -0.33, -1)]; h.tuch(G, "tuch", 0.03)
+    for x in (-0.57, 0.57): h.stamm((x, 0, 0), (x * 0.96, 1.20, 0), 0.036, 0.030, 0.02, 1, 5, "stange", (None, "hirn3"))
+    for y in (0.13, 1.09): h.stamm((-0.66, y, 0.02), (0.66, y + 0.02, 0.02), 0.030, 0.030, 0.01, 1, 5, "stange", ("hirn3", "hirn3"))
+    p = np.array([(-0.40, 0.20), (-0.20, 0.32), (0.0, 0.18), (0.26, 0.26), (0.34, -0.06), (0.12, -0.28), (-0.22, -0.20)]); q = p * [1.0, 1.05]
+    for i, (x, y) in enumerate(q): aufnaeher(h, G, [[(COS(a), SIN(a)) for a in np.arange(6) * PI / 3]], x + 0.5, 0.5 - y / 0.84, (0.050, 0.036, 0.045, 0.062, 0.040, 0.046, 0.080)[i], luft=0.022)
+    for i in range(6): d = q[i + 1] - q[i]; l = np.sqrt(d @ d) / 2 - 0.05; m = (q[i] + q[i + 1]) / 2; d = d / np.sqrt(d @ d); n_ = v3(-d[1], d[0], 0)[:2] * 0.010; aufnaeher(h, G, [[tuple(d * l + n_ * s) if k > 0 else tuple(-d * l + n_ * s) for k, s in ((-1, -1), (1, -1), (1, 1), (-1, 1))]], m[0] + 0.5, 0.5 - m[1] / 0.84, 1.0, luft=0.018)
+    stellen(h, von, (-0.40, 0, -1.43), um_y=180)
+    geruest(h, 1.5, 1.5)
+
+
+HAEUSER = {"hut": (hut, 11), "storehouse": (storehouse, 23), "smithy": (smithy, 31), "study": (study, 41)}
 
 
 if __name__ == "__main__":
