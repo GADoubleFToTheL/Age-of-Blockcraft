@@ -10,6 +10,7 @@ const SHADER: Shader = preload("res://assets/units/figure.gdshader")
 const HAND := Vector3(-0.2, -1.2, 0.0)  ## Hand am rechten Arm des Modells (dessen Maße), Arm hängt nach -Y
 const FIST := Vector3(-0.2, -0.9, 0.0)  ## Werkzeug und Schwert sind dünn: ihr Stiel steckt in der Faust
 const WEAPON_SCALE: float = 2.2  ## die Waffenmodelle sind klein gebaut
+const LOD_BIAS: float = 0.25  ## ab gut 10 Blöcken halb so viele Dreiecke; von selbst nähme Godot die einfachen Fassungen erst ab 50
 const STEP: float = 1.0 / 30.0  ## Sekunden: Ein großes Dorf kostet zu viel, wenn sich jede Figur in jedem Bild bewegt (siehe pauses)
 const FAR: float = 20.0  ## je so viele Blöcke von der Kamera weg ein Schritt Pause mehr
 const MOST_PAUSES: int = 4
@@ -44,6 +45,7 @@ static func create(model: String, height: float, cloth: Color) -> Figure:
 		figure._animations.mixer_applied.connect(figure._keep_aim)
 	for mesh: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = _skin(model, mesh, cloth)
+		mesh.lod_bias = LOD_BIAS
 	return figure
 
 
@@ -104,6 +106,8 @@ func hold(model: String, color: Color = Color.TRANSPARENT, gun: bool = false) ->
 	if _weapon == null or arm == null:
 		return
 	arm.add_child(_weapon)
+	for mesh: MeshInstance3D in _weapon.find_children("*", "MeshInstance3D", true, false):
+		mesh.lod_bias = LOD_BIAS
 	if _aims:
 		_muzzle = Models.muzzle_of(_weapon)
 	# Der Lauf (-Z) zeigt in Richtung des Arms (-Y), die Oberseite nach vorn – bei gehobenem Arm also nach oben.
