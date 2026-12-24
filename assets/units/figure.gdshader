@@ -2,9 +2,16 @@ shader_type spatial;
 // Oberfläche aller Figuren, siehe scripts/units/figure.gd. Die Bilder malt tools/malen/figuren.py.
 // Der Alpha-Kanal sagt, wo die Volksfarbe hinkommt: 1 = nirgends (Haut, Haar, Leder, Waffe), 0,2 = ganz (Stoff in der Volksfarbe).
 // Tiefer geht er nicht: Beim Einlesen übermalt Godot Stellen, die es für durchsichtig hält.
+#include "res://assets/skylight.gdshaderinc"
 
 uniform sampler2D picture : source_color, filter_linear_mipmap;
 uniform vec4 cloth : source_color = vec4(1.0);
+
+varying vec3 place;
+
+void vertex() {
+	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
 
 void fragment() {
 	vec4 paint = texture(picture, UV);
@@ -12,7 +19,8 @@ void fragment() {
 	// damit man Freund und Feind auch auf der ganz weggezoomten Karte (80) sofort trennt.
 	float far = smoothstep(20.0, 70.0, -VERTEX.z);
 	float dye = min((1.0 - paint.a) / 0.8 * (1.0 + 2.0 * far), 1.0);
-	ALBEDO = mix(paint.rgb * mix(vec3(1.0), cloth.rgb, dye), cloth.rgb, 0.7 * far * dye);
+	ALBEDO = by_night(mix(paint.rgb * mix(vec3(1.0), cloth.rgb, dye), cloth.rgb, 0.7 * far * dye));
+	AO = skylight(place);
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.2;
 }

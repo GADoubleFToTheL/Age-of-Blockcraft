@@ -133,3 +133,16 @@ func test_everything_without_a_model_shows_its_pictures() -> void:
 				func(tile_name: String) -> String: return BlockLibrary.TILE_DIR + tile_name + ".png"))
 			wanted = [wanted[0], wanted[2], wanted[1], wanted[1], wanted[1], wanted[1]]  # oben, unten, vier Seiten
 		assert_array(shown).override_failure_message("'%s' zeigt in der Hand %s" % [id, shown]).is_equal(wanted)
+
+
+## Unter der Erde leuchtet nichts aus der Hand heraus: Alles darin teilt sich das Licht, das an der Kamera ankommt (Models.set_shade).
+func test_everything_in_the_hand_is_dark_underground() -> void:
+	var items: Dictionary = _items()
+	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	for id: String in items:
+		var model: String = items[id].get("equipment", {}).get("model", "")
+		var held: Node3D = auto_free(HeldItem.create(items[id], blocks) if model.is_empty() else Models.weapon(model, Color.html(items[id]["color"])))
+		for mesh: MeshInstance3D in ([held] if held is MeshInstance3D else []) + held.find_children("*", "MeshInstance3D", true, false):
+			for surface: int in mesh.mesh.get_surface_count():
+				var material := mesh.get_active_material(surface) as BaseMaterial3D
+				assert_bool(material.ao_enabled and material.ao_texture == Models._shade).override_failure_message("'%s' leuchtet im Dunkeln" % id).is_true()
