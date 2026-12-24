@@ -36,7 +36,7 @@ class Haus:
     """Sammelt die Dreiecke eines Hauses. r: Zufall mit festem Startwert, ton: so stark weicht die Farbe von Teil zu Teil ab."""
 
     def __init__(self, seed, ton=0.07):
-        self.r = np.random.default_rng(seed); self.ton = ton; self.stuecke = []; self.gruppe = "haus"
+        self.r = np.random.default_rng(seed); self.ton = ton; self.stuecke = []; self.gruppe = "haus"; self.feuer = []
 
     # --- Grundform ----------------------------------------------------------------------------------------------------
 
@@ -53,7 +53,7 @@ class Haus:
 
     def loft(self, ringe, feld, rund="v", zu=True, kappen=(None, None), stoff="haus", kante=50, spiegeln=False, versatz=None, uv=None, farbe=None, ton=None, um=None, strecken=None):
         """Körper aus Ringen (m, n, 3). feld: Name auf dem Blatt. rund: welche Achse des Feldes um den Ring läuft ("v" bei Stämmen, "u" bei Dachlagen).
-        kappen: Feld der Stirnseiten oder None. spiegeln: das Feld läuft einmal hin und zurück um den Ring. uv: eigene Bildpunkte (m, n + zu, 2).
+        kappen: Feld der Stirnseiten oder None. spiegeln: das Feld läuft einmal hin und zurück um den Ring. uv: eigene Bildpunkte (m, n + zu, 2) oder ein Paar (links, rechts) je Abschnitt.
         strecken: (von, bis) Anteil des Feldes quer zur Laufrichtung, sonst im wahren Maß."""
         R = np.asarray(ringe, float); m, n = R.shape[:2]; j = np.arange(n if zu else n - 1); j2 = (j + 1) % n; k = np.arange(m * n).reshape(m, n)
         if uv is None:
@@ -67,7 +67,7 @@ class Haus:
                 frei = max(0, w - a[-1] * px) * (self.r.random() if versatz is None else versatz) if a[-1] * px <= w else 0; v = l * px; lo, hi = (0, min(h, v[-1])) if strecken is None else (strecken[0] * h, strecken[1] * h); v = lo + l / max(l[-1], 1e-9) * (hi - lo)
                 links = np.broadcast_to(s0 / teile * w + frei, (m, len(j))); rechts = np.broadcast_to((s0 + 1) / teile * w + frei, (m, len(j))); V = np.broadcast_to(v[:, None], (m, len(j))); ecken = (np.stack([links, V], -1), np.stack([rechts, V], -1))
             ecken = tuple(e + [x0, y0] for e in ecken)
-        else: ecken = (uv[:, :-1], uv[:, 1:])
+        else: ecken = uv if isinstance(uv, tuple) else (uv[:, :-1], uv[:, 1:])
         A, B = k[:, j], k[:, j2]; eA, eB = ecken; F, T = [], []
         for i in range(m - 1):
             gerade = ((R[i, j] - R[i + 1, j2]) ** 2).sum(-1) <= ((R[i, j2] - R[i + 1, j]) ** 2).sum(-1)  # die kürzere Diagonale teilt das Viereck
@@ -82,9 +82,9 @@ class Haus:
         for i, kappe in ((0, kappen[0]), (-1, kappen[1])):
             if kappe is not None: self.deckel(R[i], kappe, (i == 0) == bool(um), stoff, farbe)
 
-    def deckel(self, ring, feld, um=False, stoff="haus", farbe=None, dreh=None, mitte=None):
-        """Ebene (oder leicht gewölbte) Fläche in einen Ring: Fächer um die Mitte. Rundes Hirnholz passt sich dem Umriss an."""
-        ring = np.asarray(ring, float); n = len(ring); c = ring.mean(0) if mitte is None else np.asarray(mitte, float); q, h, l = rahmen(np.cross(ring[1] - ring[0], ring[2] - ring[0])); p = ring - ring.mean(0); a, b = p @ q, p @ h
+    def deckel(self, ring, feld, um=False, stoff="haus", farbe=None, dreh=None, mitte=None, zeigt=None, kante=30):
+        """Ebene (oder leicht gewölbte) Fläche in einen Ring: Fächer um die Mitte. Rundes Hirnholz passt sich dem Umriss an. zeigt: Richtung, aus der man sie sieht."""
+        ring = np.asarray(ring, float); um = um if zeigt is None else np.cross(ring - ring.mean(0), np.roll(ring, -1, 0) - ring.mean(0)).sum(0) @ np.asarray(zeigt, float) > 0; n = len(ring); c = ring.mean(0) if mitte is None else np.asarray(mitte, float); q, h, l = rahmen(np.cross(ring[1] - ring[0], ring[2] - ring[0])); p = ring - ring.mean(0); a, b = p @ q, p @ h
         w = self.r.random() * 6.28 if dreh is None else dreh; name = feld if isinstance(feld, str) else feld[int(self.r.integers(len(feld)))]; x0, y0, fw, fh, px = FELDER[name]
         if name.startswith("hirn"): s = 0.47 * fh / np.sqrt(a * a + b * b).max()
         else: s = min(px, 0.98 * min(fw, fh) / max(np.ptp(a), np.ptp(b), 1e-9)); w = 0.0 if dreh is None else w
@@ -92,8 +92,8 @@ class Haus:
         t = np.stack([a * np.cos(w) - b * np.sin(w), -(a * np.sin(w) + b * np.cos(w))], 1) * s + [x0 + cx, y0 + cy]; m = (c - ring.mean(0)); tm = np.array([m @ q, -(m @ h)]) * s + [x0 + cx, y0 + cy]
         if mitte is None and n <= 6: F = [(0, i, i + 1) for i in range(1, n - 1)]; P, U = ring, t
         elif mitte is None: F = []; rest = list(range(n)); P, U = ring, t; F = self._flach(rest)
-        else: P = np.concatenate([ring, [c]]); U = np.concatenate([t, [tm]]); F = [(i, (i + 1) % n, n) for i in range(n)]
-        F = np.array(F); F = F if um else F[:, ::-1]; self.netz(P, F, U[F], stoff, 30, farbe)
+        else: kante = 80; P = np.concatenate([ring, [c]]); U = np.concatenate([t, [tm]]); F = [(i, (i + 1) % n, n) for i in range(n)]
+        F = np.array(F); F = F if um else F[:, ::-1]; self.netz(P, F, U[F], stoff, kante, farbe)
 
     @staticmethod
     def _flach(rest):
@@ -137,7 +137,7 @@ class Haus:
         if farbe is None: hell, warm = self.r.normal(0, mehr.pop("ton", self.ton), 2); farbe = np.clip(1 + hell - 0.05, 0.75, 1.0) * np.array([1 + 0.25 * warm, 1, 1 - 0.35 * warm])
         self.netz(R.reshape(-1, 3), np.array(F), np.array(U), "haus", 60, farbe)
         for i, ende_ in ((0, enden[0]), (-1, enden[1])):
-            if ende_: self.deckel(R[i], ende_, i == 0, "haus", farbe, dreh=0.0)
+            if ende_: self.deckel(R[i], ende_, i != 0, "haus", farbe, dreh=0.0)
         return weg
 
     def stamm(self, a, b, r0=0.12, r1=None, krumm=0.03, stufen=2, ecken=7, feld="rinde", enden=("hirn0", "hirn1"), uneben=0.05, **mehr):
@@ -191,6 +191,7 @@ class Haus:
                 passend = sorted(namen, key=lambda n: abs(FELDER[n][2] / FELDER[n][3] - d[b] / d[e])); x0, y0, w, h, px = FELDER[passend[int(r.integers(min(3, len(passend))))]]; sp = r.random() < 0.5
                 if feld != "stein" and not passen: bw, bh = min(w, 2 * d[b] * px), min(h, 2 * d[e] * px); x0, y0, w, h = x0 + r.random() * (w - bw), y0 + r.random() * (h - bh), bw, bh
                 t = np.array([(0, 1), (1, 1), (1, 0), (0, 0)], float); t[:, 0] = 1 - t[:, 0] if sp else t[:, 0]; flaeche(q, t * [w, h] + [x0, y0])
+        if not fase: self.netz(P, F, T, "haus", kante, farbe); return
         x0, y0, w, h, px = FELDER[namen[0]]; hellrand = np.array([(x0 + w * 0.3, y0 + h * 0.10), (x0 + w * 0.6, y0 + h * 0.10), (x0 + w * 0.6, y0 + h * 0.16), (x0 + w * 0.3, y0 + h * 0.16)])
         for a in range(3):  # Kanten zwischen zwei Seiten
             b, e = [(1, 2), (0, 2), (0, 1)][a]
@@ -227,13 +228,13 @@ class Haus:
 
     # --- Tuch ---------------------------------------------------------------------------------------------------------
 
-    def tuch(self, flaeche, feld="tuch", dick=0.022, stoff="cloth", seiten=(0, 1, 0, 1), rand=None, farbe=None, kante=70):
+    def tuch(self, flaeche, feld="tuch", dick=0.022, stoff="cloth", seiten=(0, 1, 0, 1), farbe=None, kante=70, hinten=True):
         """Stoffbahn: flaeche (m, n, 3) von oben links nach unten rechts, vorn sichtbar. Vorder- und Rückseite und ein schmaler Saum: überall geschlossen.
-        seiten: Ausschnitt des Feldes (links, rechts, oben, unten) in Anteilen."""
+        seiten: Ausschnitt des Feldes (links, rechts, oben, unten) in Anteilen. hinten: False, wenn das Tuch aufliegt und man die Rückseite nie sieht."""
         V = np.asarray(flaeche, float); m, n = V.shape[:2]; du = np.gradient(V, axis=1); dv = np.gradient(V, axis=0); N = eins(np.cross(dv, du)); H = V - N * dick; x0, y0, w, h, px = FELDER[feld]; l, r_, o, u = seiten
         U = np.stack(np.meshgrid(x0 + w * np.linspace(l, r_, n), y0 + h * np.linspace(o, u, m)), -1).reshape(-1, 2); P = np.concatenate([V.reshape(-1, 3), H.reshape(-1, 3)]); k = np.arange(m * n).reshape(m, n); a, b, c, d = k[:-1, :-1].ravel(), k[1:, :-1].ravel(), k[1:, 1:].ravel(), k[:-1, 1:].ravel()
         F = np.concatenate([np.stack([a, b, c], 1), np.stack([a, c, d], 1)]); saum = np.concatenate([k[0, :-1], k[:-1, -1], k[-1, :0:-1], k[:0:-1, 0]]); s2 = np.roll(saum, -1); z = m * n; R1, R2 = np.stack([saum, s2, s2 + z], 1), np.stack([saum, s2 + z, saum + z], 1); U2 = np.concatenate([U, U])
-        farbe = v3(1, 1, 1) if farbe is None else farbe; self.netz(P, np.concatenate([F, F[:, ::-1] + z, R1, R2]), U2[np.concatenate([F, F[:, ::-1] + z, R1, R2])], stoff, kante, farbe)
+        farbe = v3(1, 1, 1) if farbe is None else farbe; F = np.concatenate([F, F[:, ::-1] + z, R1, R2] if hinten else [F, R1, R2]); self.netz(P, F, U2[F], stoff, kante, farbe)
 
     # --- Licht in den Winkeln -------------------------------------------------------------------------------------------
 
@@ -254,6 +255,13 @@ class Haus:
             m = len(s["P"]) * 3
             if s["stoff"] != 2: s["C"] = s["C"] * C[stelle:stelle + m].reshape(-1, 3, 3)
             stelle += m
+
+    def feuerschein(self, ort, weite=0.9, kraft=1.0, farbe=(1.0, 0.60, 0.26)):
+        """Warmes Licht auf alles, was zum Feuer bei ort zeigt: Die Schattenfarbe der Ecken wird dort hell und orange."""
+        ort = np.asarray(ort, float)
+        for s in self.stuecke:
+            if s["stoff"] == 2: continue
+            weg = ort - s["P"]; d = np.sqrt((weg * weg).sum(-1)); a = np.clip((weg * s["N"]).sum(-1) / np.maximum(d, 1e-6) * 0.8 + 0.2, 0, 1) * np.exp(-(d / weite) ** 2) * kraft; s["C"] = s["C"] + (np.maximum(s["C"], np.asarray(farbe)) - s["C"]) * np.clip(a, 0, 1)[..., None]
 
     # --- Schreiben ------------------------------------------------------------------------------------------------------
 

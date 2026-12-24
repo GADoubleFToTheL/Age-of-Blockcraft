@@ -4,6 +4,9 @@ extends RefCounted
 
 const WEAPON_DIR: String = "res://assets/weapons/"
 const HEAD: String = "head"  ## so heißt im Modell das Material von Klinge oder Werkzeug-Kopf
+const CLOTH: String = "cloth"  ## so heißt im Modell das Material von Fahnen, Planen und Vorhängen
+
+static var _cloths: Dictionary[Color, BaseMaterial3D] = {}  ## Volksfarbe -> Stoff; alle Häuser haben dasselbe Bild, deshalb teilen sie ihn
 
 
 ## Lädt ein Modell; null, wenn die Datei fehlt. Jede Fläche ist nur von vorn zu sehen: Die Dateien verlangen „von beiden Seiten“, bei dünnen
@@ -14,7 +17,10 @@ static func open(path: String) -> Node3D:
 	var root := (load(path) as PackedScene).instantiate() as Node3D
 	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		for surface: int in mesh.mesh.get_surface_count():
-			(mesh.mesh.surface_get_material(surface) as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_BACK
+			var material := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
+			material.cull_mode = BaseMaterial3D.CULL_BACK
+			# Gemalte Schatten stecken in den Farben der Ecken; beim Einlesen vergisst Godot 4.7 sie bei der ersten Fläche jedes Modells.
+			material.vertex_color_use_as_albedo = mesh.mesh.surface_get_format(surface) & Mesh.ARRAY_FORMAT_COLOR != 0
 	return root
 
 
@@ -70,6 +76,22 @@ static func bounds_of(root: Node3D) -> AABB:
 		bounds = box if first else bounds.merge(box)
 		first = false
 	return bounds
+
+
+## Färbt am Haus nur den Stoff in der Volksfarbe. false, wenn es keinen hat.
+static func dye(root: Node3D, color: Color) -> bool:
+	var found := false
+	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		for surface: int in mesh.mesh.get_surface_count():
+			var material := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
+			if material.resource_name != CLOTH:
+				continue
+			if not _cloths.has(color):
+				_cloths[color] = material.duplicate()
+				_cloths[color].albedo_color = color
+			mesh.set_surface_override_material(surface, _cloths[color])
+			found = true
+	return found
 
 
 ## Färbt nur dieses eine Modell ein.

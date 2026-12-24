@@ -15,9 +15,7 @@
 			3
 		],
 		"color": "#c9a46e",
-		"model": [
-			{"part": "survival/tent-canvas", "scale": 5.3}
-		],
+		"model": [{"part": "hut"}],
 		"foundation": "dirt"
 	},
 	"storehouse": {

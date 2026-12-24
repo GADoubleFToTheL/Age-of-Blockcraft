@@ -311,6 +311,22 @@ func test_building_with_model_hides_the_box_and_stands_on_the_ground() -> void:
 	assert_float(site._model.scale.y).is_equal(1.0)
 
 
+func test_village_colour_touches_only_the_cloth() -> void:
+	var stuff: Dictionary[Color, BaseMaterial3D] = {}
+	for color: Color in [Color.BLUE, Color.RED, Color.BLUE]:
+		for id: String in ["hut"]:
+			var model: Node3D = auto_free(Building.build_model([{"part": id}]))
+			assert_bool(Models.dye(model, color)).is_true()
+			for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+				for surface: int in mesh.mesh.get_surface_count():
+					var material := mesh.get_active_material(surface) as BaseMaterial3D
+					assert_that(material.albedo_color).is_equal(color if material.resource_name == Models.CLOTH else Color.WHITE)
+					assert_bool(material.vertex_color_use_as_albedo).is_true()  # sonst fehlen die gemalten Schatten
+					if material.resource_name == Models.CLOTH:
+						assert_object(material).is_same(stuff.get_or_add(color, material))  # ein Volk, ein Stoff
+	assert_bool(Models.dye(auto_free(Models.weapon("axe")), Color.RED)).is_false()
+
+
 func test_every_building_part_in_the_data_exists() -> void:
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 	for id: String in buildings:
