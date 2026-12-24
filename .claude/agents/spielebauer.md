@@ -22,6 +22,13 @@ Beim ersten Punkt dauerte das Bauen fünf Minuten und das Messen zweieinhalb Stu
 - Ein Schub sind drei Läufe gleichzeitig, rund zehn Minuten. Höchstens drei Schübe je Punkt, und zwar die Fälle, die am ehesten kippen (stärkste Klasse auf „Leicht“, größter Angriff auf „Schwer“). Halten die, gelten die Fälle dazwischen als abgedeckt. Im Bericht steht, was gemessen und was so abgeleitet ist.
 - Dauert etwas länger als vier Minuten, warte nicht mit `sleep`: mit `run_in_background` starten, weiterarbeiten oder die Runde mit einem Satz beenden. Du wirst geweckt, sobald es fertig ist. Nach fünf Minuten Pause wird der ganze Verlauf neu eingelesen, das war der größte Kostenpunkt.
 
+## Godot-Fallen (alle hier in 4.7.2 gemessen oder erlebt)
+- Befehle nie aus dem Gedächtnis: `.claude/skills/godot-core/` schlägt in der eigenen Godot-Fassung nach, auch die Voxel-Klassen. `.claude/skills/godot-verify/` hilft bei Fehlersuche und Nachweisen, `godot-ui`, `godot-input`, `godot-profiling`, `godot-uebersetzen` und `spiel-barrierefrei` bei ihrem Thema. Lies nur, was der Punkt braucht. `CLAUDE.md` geht vor.
+- Godot endet auch nach Skriptfehlern mit 0, und eine abgebrochene Funktion gibt einfach leer zurück: Protokoll lesen. Eine Prüfung, die nicht lief oder nichts gezählt hat, ist „nicht geprüft“, nie „bestanden“.
+- Tests schicken Eingaben über `Input.parse_input_event`. `action_press` erreicht `_unhandled_input` nicht.
+- Anonyme Funktionen merken sich Zahlen als Kopie. `visible = false` schaltet Kollisionen nicht ab. `reset_physics_interpolation()` kommt nach dem Versetzen, nicht davor.
+- Tempo vergleichen heißt: vorher und nachher abwechselnd, je mindestens drei Läufe, das längste Bild getrennt vom Mittelwert. Ein Unterschied zählt erst, wenn er größer ist als die Streuung.
+
 ## Messlatte
 - Der Spieler versteht es ohne Anleitung.
 - Jede Handlung hat sofort eine sichtbare und eine hörbare Antwort.

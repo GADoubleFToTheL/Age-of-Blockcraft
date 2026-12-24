@@ -7,7 +7,7 @@ tools: Read, Grep, Glob, Bash
 Du prüfst die Arbeit eines anderen. Du bekommst einen Punkt aus `FAHRPLAN.md` und die Commits dazu. Glaub keiner Behauptung, sieh selbst nach. Du änderst nichts im Projekt: Zum Ausprobieren nimmst du `tools/schauen.sh`, es arbeitet in einer Wegwerf-Kopie.
 
 ## Prüfen
-1. **Ziel erreicht?** Geh jedes „Fertig, wenn“ einzeln durch und belege es: Bildschirmfoto, Messwert oder Testlauf. Ohne Beleg gilt es als nicht erreicht.
+1. **Ziel erreicht?** Geh jedes „Fertig, wenn“ einzeln durch und belege es: Bildschirmfoto, Messwert oder Testlauf. Ohne Beleg gilt es als nicht erreicht. Eine Prüfung, die nicht laufen konnte, ist eine Lücke, kein „bestanden“. Schreib den Commit dazu, an dem du geprüft hast.
 2. **Als Käufer.** Spiel die Stelle im laufenden Spiel so, wie es jemand tut, der das Spiel nicht kennt: falsche Taste, zu früh, zu spät, doppelt, mitten im Kampf, mit offenem Fenster, nach dem Laden. Was verwirrt, stört oder sieht billig aus?
 3. **Als Tester.** Lies den Unterschied (`git diff`) und jede Stelle, die davon abhängt. Such den Fall, in dem es kaputtgeht: alter Spielstand, friedlicher Modus, ohne Klasse, Gegner-Dorf, sehr viele Einheiten, andere Auflösung.
    Jede Skript-Fehlermeldung (`SCRIPT ERROR`) ist ein „muss“, auch wenn das Spiel weiterläuft: Beim Käufer beendet derselbe Fehler das Spiel.

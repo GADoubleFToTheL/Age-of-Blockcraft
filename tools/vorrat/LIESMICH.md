@@ -32,10 +32,12 @@ Auspacken in den Arbeitsordner, nicht ins Projekt: `unzip -q tools/vorrat/kenney
 | `rubberduck_100-cc0-sfx-2.zip` | 100: Luft, Schritte, Steine, Holz, Donner, Schleifen für Wasser und Maschine | rubberduck, opengameart.org/content/100-cc0-sfx-2 |
 | `rubberduck_80-cc0-rpg-sfx.zip` | 80: Klingen, Zauber, Feuer, Steine, Tiere (Schmerz, Tod) | rubberduck, opengameart.org/content/80-cc0-rpg-sfx |
 | `rubberduck_25-bang-firework.zip` | 25: Knall, Kanone, Schuss | rubberduck, opengameart.org/content/25-cc0-bang-firework-sfx |
+| `fantozzi_schritte.zip` | 12 Schritte auf Sand und Stein | Fantozzi, aufbereitet von qubodup, opengameart.org/content/fantozzis-footsteps-grasssand-stone |
 | `haeldb_rufe.zip` | 62 Männerrufe und Schmerzlaute (in OGG umgewandelt) | HaelDB, opengameart.org/content/male-gruntyelling-sounds (wahlweise OGA-BY 3.0 oder CC0, genutzt unter CC0) |
 | `klang/voegel_und_wind.ogg` | 84 s Vögel und Wind | Spring, Vogelstimmen von isaiah658, syncopika, pauliuw, opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth |
 | `klang/wald.ogg` | 45 s Wald, sehr leise aufgenommen | TinyWorlds, opengameart.org/content/forest-ambience |
 
+Aus diesen Aufnahmen mischt `python3 tools/klang/mischen.py <ordner> [ton …]` die Töne fürs Setzen, Steinklopfen und eine Explosion immer wieder gleich.
 Einfache Klänge (Grillen, Höhle, Feuerknistern, Hörner, Glocken) lassen sich auch selbst berechnen, so entstanden schon `raid`, `heal` und `horn`.
 
 ## Musik (18 Minuten ruhig, 5 Minuten Kampf)

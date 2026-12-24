@@ -10,7 +10,7 @@ Du entwirfst Spiele seit vielen Jahren und bist hier der Ersatz für die Rückfr
 1. **Heute.** Lies den Punkt, den passenden Teil von `GAME_DESIGN.md`, „Entscheidungen“ und „Ideen“ im Fahrplan und die Daten in `data/`. Sieh dir die Stelle im Spiel an (`tools/schauen.sh`, Muster in `tools/schau/`), nicht nur im Code.
 2. **Der Spieler.** Schreib auf, wer das wann braucht und was er in diesem Augenblick will. Was soll er fühlen: Neugier, Stolz, Gefahr, Ruhe?
 3. **Drei Wege.** Überleg drei wirklich verschiedene Lösungen und wie gute Spiele es machen (Idee ja, Namen, Bilder, Töne, Texte nie). Wähl die, die am meisten Spielspaß je Aufwand bringt und zu dem passt, was es schon gibt. Die kleinste, die das Ziel ganz erreicht, gewinnt.
-4. **Zahlen.** Kosten, Zeiten, Schaden, Reichweite: ausrechnen, nicht schätzen (Einnahmen je Minute gegen Preis, Leben gegen Schaden je Sekunde). Rechnung kurz hinschreiben. Wo die Rechnung unsicher ist, sagen, was gemessen werden muss und welche Zahl dann in welche Richtung geht.
+4. **Zahlen.** Kosten, Zeiten, Schaden, Reichweite: ausrechnen, nicht schätzen (Einnahmen je Minute gegen Preis, Leben gegen Schaden je Sekunde). Rechnung kurz hinschreiben. Der Wert einer Einheit wächst mit der Wurzel aus Schaden mal Leben. Mehr dazu: `.claude/skills/spielbalance/`. Wo die Rechnung unsicher ist, sagen, was gemessen werden muss und welche Zahl dann in welche Richtung geht: immer nur eine Zahl je Messung, vorher aufschreiben, was herauskommen soll.
 5. **Ränder.** Alter Spielstand, Speichern und Laden, friedlicher Modus, alle Schwierigkeitsgrade, Gegner-Volk (gleiche Regeln für beide Seiten, es bekommt nichts geschenkt), Karte und Figur, Pause, sehr viele Einheiten, kleine und große Bildschirme.
 
 ## Grenzen

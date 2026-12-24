@@ -84,3 +84,13 @@ MIT License
 
 Copyright (c) 2023-2026 Mike Schulze
 ```
+
+## Skills für den Bau-Agenten (nicht im Spiel enthalten)
+
+In `.claude/skills/` liegen 15 frei lizenzierte Anleitungen aus GitHub, gekürzt und an dieses Projekt angepasst. In jedem Ordner stehen Lizenz (`LICENSE`),
+genaue Quelle mit Fassung und alle Änderungen (`HERKUNFT.md`). Wird daraus Code ins Spiel übernommen, kommt er zusätzlich oben in diese Datei.
+
+- MIT: HKUDS/Game-Anything (`spielgrafik`), scenario-labs/skills (`godot-effekte`), EL4CTEO/godot-skills (`godot-core`),
+  tipoLi5890/game-studio (`godot-input`, `godot-ui`, `godot-verify`, `godot-profiling`), GhazaGG/Game-Sound-Effect-for-Claude (`game-sfx`),
+  cjdum/claude-gamedev-skills (`game-audio`), filnik/game-design (`spielbalance`), manalens/game-marketing-skills (`steam-verkaufsseite`)
+- Apache-2.0: nick-vas/hyperdot (`godot-licht`, `godot-shader`, `spiel-barrierefrei`, `godot-uebersetzen`)
