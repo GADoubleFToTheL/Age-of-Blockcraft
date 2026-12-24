@@ -168,8 +168,8 @@ func test_no_block_is_placed_into_anybody() -> void:
 	assert_int(player.inventory.count("stone")).is_equal(4)
 
 
-## Gehört wird am Kopf der Figur, auch in der Außensicht; in der Karte dort, wo ihre Kamera steht.
-func test_you_hear_at_the_head_and_on_the_map_at_its_camera() -> void:
+## Gehört wird am Kopf der Figur, auch in der Außensicht; in der Karte ein Stück über der Bildmitte.
+func test_you_hear_at_the_head_and_on_the_map_above_its_middle() -> void:
 	GameSession.load_save = false
 	for i: int in 2:  # zwei Welten nacheinander, die erste endet in der Karte
 		var world: Node = WORLD.instantiate()
@@ -183,8 +183,10 @@ func test_you_hear_at_the_head_and_on_the_map_at_its_camera() -> void:
 		player.load_state({"third_person": true, "yaw": 1.0, "pitch": -0.5})
 		assert_bool(at_head.call()).is_true()
 		player._set_map_view(true)
-		assert_object(get_viewport().get_audio_listener_3d()).is_null()  # kein Hörer: dann zählt die Kamera
 		assert_object(get_viewport().get_camera_3d()).is_same(player._map_view._camera)
+		var ears: AudioListener3D = get_viewport().get_audio_listener_3d()
+		assert_bool(ears.is_in_group(Sounds.MAP_EARS)).is_true()
+		assert_vector(ears.position).is_equal_approx(player._map_view._camera.position * MapView.EARS, Vector3.ONE * 0.01)
 		player._set_map_view(false)
 		assert_bool(at_head.call()).is_true()
 		player.take_damage(99999.0)  # besiegt: Sie steht woanders wieder auf
@@ -300,6 +302,7 @@ func test_the_map_reaches_the_enemy_at_any_view_distance() -> void:
 
 
 ## Auf einem großen Bildschirm ist die Oberfläche vergrößert: Ein Klick in der Karte trifft trotzdem, wer unter der Maus steht.
+## Auswahl und Befehl sind zu hören, ein Befehl, der nicht geht, nicht.
 func test_a_click_on_the_map_hits_who_stands_there() -> void:
 	GameSession.load_save = false
 	var world: Node = _small_world()
@@ -323,13 +326,22 @@ func test_a_click_on_the_map_hits_who_stands_there() -> void:
 		await _click(map._camera.unproject_position(unit.global_position + Vector3.UP * 0.9))
 		await get_tree().process_frame
 		assert_array(map.selected).contains_exactly([unit])
+	var sounds: Sounds = Sounds._get_node()
+	var heard := func(id: String) -> bool: return sounds._last.has([id, sounds.get_instance_id()])
+	assert_bool(heard.call("selected")).is_true()
+	assert_bool(heard.call("order")).is_false()
 	var hints: Array[String] = []
 	map.hint.connect(func(text: String, _seconds: float) -> void: hints.append(text))
 	map._command()
 	assert_array(hints).contains_exactly(["Hingehen"])
+	assert_bool(heard.call("order")).is_true()
+	assert_str(map.order_attack(people[0])).is_equal("Nur Soldaten können angreifen")
+	assert_bool(heard.call("order_attack")).is_false()
+	sounds._last.clear()
 	people[1].global_position = Vector3(5000.0, 0.0, 0.0)  # Boden trägt nur rund um Figur und Dörfer: Dort ginge niemand los
 	map._command()
 	assert_array(hints).contains_exactly(["Hingehen", MapView.TOO_FAR])
+	assert_bool(heard.call("order")).is_false()
 	var spot: Vector2 = map._camera.unproject_position(people[0].global_position + Vector3.UP * 0.9)
 	map._camera.environment.fog_depth_end = 5.0  # wer ganz im Dunst steht, den wählt niemand aus
 	map.set_process(false)

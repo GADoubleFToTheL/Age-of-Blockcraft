@@ -68,6 +68,8 @@ milestone           F confirmation_002.ogg
 mill                E creak2.ogg
 new_age             A gong_01.ogg
 no_ammo             E metalClick.ogg
+order               E chop.ogg
+order_attack        D misc_02.ogg + D blade_02.ogg
 pistol_1            H 1911/A_42P.wav
 pistol_2            H 1911/A_42P.wav
 place_earth_1       E footstep07.ogg + G Fantozzi-SandL3.ogg
@@ -86,6 +88,7 @@ player_hurt         A slam_02.ogg
 raid                eigene Arbeit (berechnet)
 research_done       F confirmation_001.ogg
 rocket              B sfx100v2_air_02.ogg + C cannon_03.ogg
+selected            D misc_01.ogg
 step_earth_1        G Fantozzi-SandL1.ogg
 step_earth_2        G Fantozzi-SandR1.ogg
 step_earth_3        G Fantozzi-SandL2.ogg

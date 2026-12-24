@@ -31,6 +31,9 @@ GRÖSSERE SCHRIFT, WEICHERE BEWEGUNG (neu)
 - Große Dörfer brauchen rund ein Drittel weniger Rechenzeit als bisher.
 - Gegner erkennst du jetzt auch ohne Farbe: Über ihren Leuten und Gebäuden
   steht immer ein Lebensbalken mit weißem Dreieck, auch in der Karte.
+- In der Karte (Tab) sind Bäume vor Häusern jetzt durchsichtig.
+- In der Karte hörst du jetzt dein Dorf arbeiten und kämpfen. Auswählen,
+  Befehl und Angriff haben je einen eigenen kurzen Ton.
 
 WIE FLÜSSIG LÄUFT ES AUF DEINEM PC? (neu)
 -----------------------------------------

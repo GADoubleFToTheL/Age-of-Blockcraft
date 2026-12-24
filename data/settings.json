@@ -7,6 +7,8 @@
 		"effects": 0.8,
 		"music": 0.3,
 		"voices": 32,
+		"map_voices": 6,
+		"map_range": 2.5,
 		"music_pause": 40,
 		"music_tracks": ["exploration", "harvest_season", "old_tower_inn"]
 	},

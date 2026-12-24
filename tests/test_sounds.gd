@@ -139,6 +139,23 @@ func test_distance_counts_from_the_ears() -> void:
 	assert_array(_players()).has_size(1)
 
 
+## Aus der Karte reicht jeder Ton weiter, dafür hämmern weniger zugleich.
+func test_from_the_map_you_hear_farther_but_less_hammering() -> void:
+	var ears: AudioListener3D = auto_free(AudioListener3D.new())
+	ears.add_to_group(Sounds.MAP_EARS)
+	add_child(ears)
+	ears.make_current()
+	var reach: float = float(_data["hit_stone"]["range"]) * _node._map_range
+	Sounds.at("hit_stone", Vector3(reach + 1.0, 0, 0))
+	assert_array(_players()).is_empty()
+	for i: int in 40:
+		Sounds.at("hit_stone", Vector3(reach - 1.0, 0, 0), RefCounted.new())
+	assert_array(_players()).has_size(4)
+	assert_float((_players()[0] as AudioStreamPlayer3D).max_distance).is_equal(reach)
+	Sounds.at("explosion", Vector3.ZERO)  # Wichtiges kommt trotzdem durch
+	assert_array(_players()).has_size(5)
+
+
 func test_never_more_than_the_allowed_number() -> void:
 	var camera: Camera3D = auto_free(Camera3D.new())
 	add_child(camera)

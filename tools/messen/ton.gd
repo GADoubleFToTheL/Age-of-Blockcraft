@@ -2,7 +2,7 @@ class Driver extends "res://_schau/helfer.gd":
 	## Lautheit im Spiel: nimmt den fertigen Mischton auf (Hauptkanal, hinter dem Begrenzer, Regler auf Vorgabe) und misst ihn mit ffmpeg (ebur128).
 	## „laut“ = die lautesten 0,4 Sekunden in LUFS, „im Mittel“ = die ganze Aufnahme, Spitze in dB (true peak). Jede Aufnahme liegt danach als WAV neben lauf.log.
 	## Umgebung: TEIL (was gemessen wird, siehe run, Vorgabe alles), TOENE (Namen aus data/sounds.json mit Leerzeichen, Vorgabe alle), ABSTAND (Blöcke vor der Figur,
-	## Vorgabe 3), SICHT=aussen (Taste V), KARTE (Zoom: das Dorf aus der Kartenansicht hören statt aus der Figur). Läuft in Echtzeit, alles zusammen fünf Minuten:
+	## Vorgabe 3), SICHT=aussen (Taste V), KARTE (Zoom: Dorf und Gedränge aus der Kartenansicht hören statt aus der Figur). Läuft in Echtzeit, alles zusammen fünf Minuten:
 	## EXTRA="--headless --max-fps 60" tools/schauen.sh ton tools/messen/ton.gd 600
 	var _band := AudioEffectRecord.new()
 	var _kopf: Node3D
@@ -64,8 +64,15 @@ class Driver extends "res://_schau/helfer.gd":
 			w._add_unit(v, "gatherer", "wood" if i % 2 == 0 else "stone", Vector3(x + 0.5, w._world_access.ground_y(x, z, o.y + 12, 30) + 0.1, z + 0.5))
 		await _sec(8.0)
 		var zoom: String = OS.get_environment("KARTE")
-		if zoom != "": w._player._set_map_view(true); w._player._map_view._distance = float(zoom); w._player._map_view._place_camera(); await _sec(0.5)
+		if zoom != "":
+			_karte(w, zoom)
+			for id: String in ["milestone", "level_up", "building_done", "unit_ready"]: Sounds._get_node()._sounds[id]["volume"] = -80.0  # sonst misst man nur sie statt der Arbeit
+			await _sec(2.0)
 		print("* ", (await _aufnehmen("Dorf, 12 Leute arbeiten, aus der " + ("Figur" if zoom == "" else "Karte, Zoom " + zoom), 25.0))[1])
+
+	func _karte(w: Node, zoom: String) -> void:
+		if not w._player._map_view.active: w._player._set_map_view(true)
+		w._player._map_view._distance = float(zoom); w._player._map_view._place_camera()
 
 	func run() -> void:
 		var teile: String = OS.get_environment("TEIL") if OS.get_environment("TEIL") != "" else "einzeln gedraenge ruhe dorf"
@@ -77,6 +84,8 @@ class Driver extends "res://_schau/helfer.gd":
 		n._music.stop(); n._pause.stop(); await _sec(0.5)
 		if "ruhe" in teile: print("* ", (await _aufnehmen("Stehen, Musikpause", 5.0))[1])
 		if "einzeln" in teile: await _einzeln()
-		if "gedraenge" in teile: await _gedraenge()
+		if "gedraenge" in teile:
+			if OS.get_environment("KARTE") != "": _karte(w, OS.get_environment("KARTE"))
+			await _gedraenge()
 		if "dorf" in teile: await _dorf(w)
 		get_tree().quit(0)

@@ -12,6 +12,7 @@ signal hint(text: String, seconds: float)
 const TOO_FAR: String = "Zu weit weg – geh mit der Figur näher heran"
 const LOADING: String = "Das Gelände lädt noch …"
 const CLICK_GROW: float = 8.0  ## ein einfacher Klick zählt als kleines Rechteck um den Mauszeiger
+const EARS: float = 0.25  ## so weit auf dem Weg von der Bildmitte zur Kamera hört man: nah genug am Dorf, und herausgezoomt wird es leiser
 const HAZE_SPEED: float = 60.0  ## Blöcke pro Sekunde, um die der Dunst zurückweicht, sobald neuer Boden da ist
 const CLEAR_SIZE: int = 384  ## Blöcke: so groß ist die Fläche rund um den Drehpunkt, in der Bäume vor Gebäuden durchsichtig werden …
 const CLEAR_STEP: int = 32  ## … und in solchen Schritten rückt sie nach
@@ -39,6 +40,7 @@ var _marked: Array = []  ## für welche Gebäude und welche Stelle die Bäume zu
 
 @onready var _player: Player = get_parent()
 @onready var _camera: Camera3D = $Camera
+@onready var _ears: AudioListener3D = $Ears
 @onready var _hud: Hud = get_parent().get_node("HUD")
 @onready var _viewer: VoxelViewer = get_parent().get_node("VoxelViewer")  ## lädt den Boden rund um die Figur
 @onready var _eye: VoxelViewer = get_parent().get_node("MapEye")  ## Sichtweite 0 = zu
@@ -73,6 +75,7 @@ func set_active(on: bool) -> void:
 		if _reach < WorldAccess.SECTION * 2:  # gleich nach dem Laden eines Spielstands: Statt des Dorfes ist noch fast nur Dunst zu sehen
 			hint.emit(LOADING, 3.0)
 		_camera.make_current()
+		_ears.make_current()
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	else:
 		_dragging = false
@@ -139,6 +142,7 @@ func toggle_follow(leader: Node3D) -> String:
 	_drop_invalid()
 	if selected.is_empty():
 		return "Niemand ausgewählt – in der Kartenansicht (Tab) auswählen"
+	Sounds.ui("order")
 	if selected.all(func(v: Villager) -> bool: return v.is_following()):
 		for villager: Villager in selected:
 			villager.order_stop()
@@ -157,7 +161,10 @@ func order_attack(target: Node3D) -> String:
 	for villager: Villager in selected:
 		if villager.order_attack(target):
 			count += 1
-	return "%d greifen an" % count if count > 0 else "Nur Soldaten können angreifen"
+	if count == 0:
+		return "Nur Soldaten können angreifen"
+	Sounds.ui("order_attack")
+	return "%d greifen an" % count
 
 
 ## Taste X: Ausgewählte entscheiden wieder selbst (ihr Befehl ist aufgehoben). Gibt den Hinweis zurück.
@@ -165,6 +172,7 @@ func release() -> String:
 	_drop_invalid()
 	if selected.is_empty():
 		return "Niemand ausgewählt – in der Kartenansicht (Tab) auswählen"
+	Sounds.ui("order")
 	for villager: Villager in selected:
 		villager.release()
 	return "%d entscheiden wieder selbst" % selected.size()
@@ -310,6 +318,7 @@ func _finish_selection() -> void:
 		selected.append(units[i])
 		units[i].set_selected(true)
 	if not selected.is_empty():
+		Sounds.ui("selected")
 		var ordered: int = selected.filter(func(v: Villager) -> bool: return v.is_ordered()).size()
 		hint.emit("%d ausgewählt (%d frei, %d mit Befehl) – Rechtsklick: Befehl, X: freigeben" % [
 			selected.size(), selected.size() - ordered, ordered], 3.0)
@@ -342,6 +351,7 @@ func _command() -> void:
 	if site != null and not site.is_finished():
 		for villager: Villager in selected:
 			villager.order_build(site)
+		Sounds.ui("order")
 		hint.emit("Bauen", 2.0)
 		return
 	if hit == null:
@@ -353,16 +363,19 @@ func _command() -> void:
 	if not problem.is_empty():
 		hint.emit("%s: %s" % [String(block.get("name", "?")), problem], 2.0)
 		return
-	var text: String = "Hingehen"
+	var text: String = ""
 	for villager: Villager in selected:
 		var jobs: Dictionary = villager.get_jobs()
 		var job_id: String = Villager.job_for_block(jobs, block_name)
 		if job_id.is_empty():
 			villager.order_move(Vector3(hit.position) + Vector3(0.5, 1.0, 0.5))
+			text = "Hingehen" if text.is_empty() else text
 		elif villager.order_work(job_id, hit.position):
 			text = String(jobs[job_id].get("name", job_id))
-		else:
-			text = "Hier kann nicht gegraben werden"
+	if text.is_empty():
+		hint.emit("Hier kann nicht gegraben werden", 2.0)
+		return
+	Sounds.ui("order")
 	hint.emit(text, 2.0)
 
 
@@ -386,3 +399,4 @@ static func own_haze(environment: Environment) -> Environment:
 func _place_camera() -> void:
 	_camera.position = camera_offset(_pitch, _distance)
 	_camera.rotation = Vector3(-deg_to_rad(_pitch), 0.0, 0.0)
+	_ears.transform = Transform3D(_camera.basis, _camera.position * EARS)
