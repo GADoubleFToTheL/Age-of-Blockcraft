@@ -472,7 +472,7 @@ CUBES = {  # Würfel fürs Inventar: Flächen oben, vorn, rechts als Ausschnitte
     "dirt": ("dirt", lambda: ([ausschnitt(s, wo) for s, wo in zip(dirt_sheets()[2::2] + dirt_sheets()[:1], ((0.615, 0.515), (0.61, 0.495), (0.04, 0.98)))], {})),  # so liegen je zwei Kiesel in jeder Fläche
     "clay": ("clay", lambda: ([ausschnitt(s) for s in clay_sheets()[:3]], dict(kerben=FINGER, tief=0.02, rund=0.13, hell=0.60, hub=0.58, gloss=0.12, tight=6))),
     "stone": ("stone", lambda: ([ausschnitt(s) for s in stone_sheets()[:3]], dict(tief=0.035))),
-    "wood": ("log_side", lambda: ([ausschnitt(ring_sheet(0), wie=1.0), ausschnitt(bark_sheets()[0], wie=0.7), ausschnitt(bark_sheets()[2], (0.3, 0.5), 0.7)], dict(tief=0.022, dirt=0.15)))}
+    "wood": ("log_side", lambda: ([ausschnitt(ring_sheet(0), wie=1.0), ausschnitt(bark_sheets()[0], wie=0.7), ausschnitt(bark_sheets()[2], (0.3, 0.5), 0.7)], dict(tief=0.022, dirt=0.15, hell=0.54, hub=0.62)))}
 
 
 def paint(job):
