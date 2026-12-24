@@ -18,6 +18,8 @@ func test_report_says_in_one_sentence_how_the_game_runs() -> void:
 	var uneven: Dictionary = {"title": "Dorf", "mean": 75.0, "low": 22.0, "gpu": 9.0}
 	var choppy: Dictionary = {"title": "Schlacht", "mean": 24.0, "low": 11.0, "gpu": 30.0}
 	assert_str(Benchmark.verdict([fine])).is_equal("Das Spiel läuft auf diesem PC flüssig.")
+	var capped: Dictionary = {"title": "Anfang", "mean": 59.94, "low": 29.6, "gpu": 3.0}  # der Treiber deckelt, in der Tabelle steht 60
+	assert_str(Benchmark.verdict([capped])).is_equal("Das Spiel läuft auf diesem PC flüssig.")
 	assert_str(Benchmark.verdict([fine, uneven])).is_equal("Das Spiel läuft auf diesem PC, ist aber nicht ganz flüssig bei „Dorf“.")
 	assert_str(Benchmark.verdict([fine, uneven, choppy])).is_equal("Das Spiel ruckelt auf diesem PC bei „Schlacht“.")
 	var text: String = Benchmark.report([fine, choppy], {"Grafikkarte": "Muster 3000"})

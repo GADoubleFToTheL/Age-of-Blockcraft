@@ -66,3 +66,20 @@ func test_camera_does_not_shake_at_a_wall() -> void:
 	Input.action_release("move_forward")
 	assert_float(wall).is_between(1.5, 2.5)
 	assert_float(player.global_position.z).is_less(-0.5)
+
+
+func test_mouse_wheel_leaves_the_map_behind_a_window_alone() -> void:
+	var player: Player = auto_free(PLAYER.instantiate())
+	add_child(player)
+	var map: MapView = player.get_node("MapView")
+	map.active = true
+	var wheel := InputEventAction.new()
+	wheel.action = "map_zoom_out"
+	wheel.pressed = true
+	var before: float = map._distance
+	player._window = auto_free(Control.new())
+	map._unhandled_input(wheel)
+	assert_float(map._distance).is_equal(before)
+	player._window = null
+	map._unhandled_input(wheel)
+	assert_float(map._distance).is_greater(before)

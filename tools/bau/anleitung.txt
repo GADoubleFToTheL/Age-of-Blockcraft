@@ -35,13 +35,14 @@ WIE FLÜSSIG LÄUFT ES AUF DEINEM PC? (neu)
 Das misst das Spiel selbst:
 - Im entpackten Ordner auf "Leistung_testen.bat" doppelklicken. Fragt Windows
   nach, auf "Ausführen" klicken.
-- Eine Minute lang laufen auf dem ganzen Bildschirm drei Szenen: der Anfang
-  einer Partie, ein Dorf mit 80 Leuten und eine Schlacht. Bitte so lange nichts
-  anfassen, auch kein anderes Programm. Esc bricht ab.
+- Zwei bis fünf Minuten lang laufen auf dem ganzen Bildschirm drei Szenen: der
+  Anfang einer Partie, ein Dorf mit 80 Leuten und eine Schlacht. Bitte so lange
+  nichts anfassen, auch kein anderes Programm. Esc bricht ab, dann ohne Ergebnis.
 - Danach öffnet sich eine Textdatei mit dem Ergebnis. Sie liegt im selben
   Ordner und heißt "Leistung" mit Datum und Uhrzeit.
 - Darin stehen Bilder je Sekunde, Grafikkarte, Prozessor und Auflösung. Sie
-  bleibt auf deinem PC, verschickt wird nichts.
+  bleibt auf deinem PC, verschickt wird nichts. Zieh sie bitte in unseren Chat:
+  Danach richten sich die Grafik-Stufen und die Mindestanforderungen.
 - Deine Spielstände rührt die Probe nicht an.
 
 NIEMAND LÄUFT MEHR GEGEN DICH (neu)
