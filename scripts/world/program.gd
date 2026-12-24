@@ -18,12 +18,20 @@ static func start(tree: SceneTree) -> void:
 		return
 	_node = Program.new()
 	tree.root.add_child.call_deferred(_node)
+	OS.add_logger(Brake.new())
 	note("Age of Blockcraft, Version %s" % version())
 	note("%s %s, Grafikkarte: %s (%s)" % [OS.get_name(), OS.get_version_alias(), RenderingServer.get_video_adapter_name(),
 		RenderingServer.get_video_adapter_api_version()])
 	crash_report = unfinished_report(String(ProjectSettings.get_setting("debug/file_logging/log_path")).get_base_dir())
 	if not crash_report.is_empty():
 		note("Der letzte Lauf endete nicht normal: %s" % crash_report.get_file())
+
+
+## In der Testfassung hängt Godot „(DEBUG)“ an den Fenstertitel: beim Start und bei jedem Wechsel der Sprache. Diese Meldung geht
+## erst ans Fenster, dann an diesen Knoten.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED:
+		DisplayServer.window_set_title(ProjectSettings.get_setting("application/config/name"))
 
 
 func _exit_tree() -> void:
@@ -68,3 +76,15 @@ static func quit(tree: SceneTree) -> void:
 		if tree.current_scene == null and VoxelEngine.get_stats()["tasks"].values().max() == 0:
 			break
 	tree.quit()
+
+
+## Fehlerbremse für den Bericht: Ein Fehler in jedem Bild schriebe sonst etliche GB in der Stunde. Program.note kommt weiter an.
+class Brake extends Logger:
+	var _left: int = 1000
+
+	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String, _editor_notify: bool, _error_type: int,
+			_script_backtraces: Array[ScriptBacktrace]) -> void:
+		_left -= 1
+		if _left <= 0 and Engine.print_error_messages:
+			Engine.print_error_messages = false
+			Program.note("Schon 1000 Fehlermeldungen: Weitere stehen nicht mehr in diesem Bericht.")

@@ -45,7 +45,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `python3 tools/malen/{rohstoffe,werkzeug,ausruestung,faehigkeiten}.py [namen]` | Bilder der Gegenstände und Fähigkeiten: als Körper gerechnet und beleuchtet, rund eine Minute je Bild. Stil in `tools/malen/STIL_BILDER.md`, Übersicht danach in `/tmp/aob/malen/` |
 | `python3 tools/malen/messen.py [namen]` | Kontrast, Wiederholung und Ränder der Block-Bilder in Zahlen |
 | `python3 tools/malen/ansicht.py <ordner> <bild.png> [namen]` | Block-Bilder in Sekunden ansehen, ohne das Spiel zu starten |
-| `tools/bauen.sh [commit]` | Windows-ZIP und Linux-Fassung aus dem letzten Commit; Datum und Kennung des Commits kommen in die Versionsnummer |
+| `tools/bauen.sh [verkauf] [commit]` | Windows-ZIP und Linux-Fassung aus dem letzten Commit; Datum und Kennung des Commits kommen in die Versionsnummer. Ohne `verkauf` wird es eine Testfassung (siehe „Berichte und Beenden“) |
 | `tools/bedienen.sh <name> <schritte.txt>` | die gebaute Fassung mit Maus und Tasten bedienen (Schritte in `tools/bau/`), `STAND=<datei.sav>` legt vorher einen Spielstand auf Platz 1. `bedienen_absturz.txt` schießt das Spiel ab und prüft den Hinweis danach |
 
 ## Fallen
@@ -66,6 +66,11 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Je Start ein Bericht in `user://berichte/` (Windows: `%APPDATA%\Godot\app_userdata\Age of Blockcraft\berichte`): `bericht.log` ist der laufende,
   die älteren tragen Datum und Uhrzeit des nächsten Starts im Namen. `Program.note("…")` schreibt eine Zeile. Was `Hud.show_hint` zeigt, steht von selbst drin.
 - Die Kennung in der Versionsnummer ist der Commit: `git show <Kennung>` zeigt ihn, `tools/bauen.sh <Kennung>` baut dieselbe Fassung noch einmal.
+- **Zwei Fassungen:** Zum Ausprobieren gibt es immer die **Testfassung**. In ihr steckt das Editor-Programm, das jeden Skriptfehler prüft: Das Spiel
+  läuft weiter, der Bericht nennt Datei, Zeile und Aufrufkette. Die **Verkaufsfassung** (`tools/bauen.sh verkauf`) ist kleiner und prüft nichts: Ein
+  Fehler wird stumm übergangen oder beendet das Spiel, die Skriptzeile steht nirgends. Vor dem Verkauf muss deshalb mit ihr noch einmal alles bedient werden.
+  `tools/bau/anleitung.txt` spricht bis dahin von der Testfassung.
+- Nach 1000 Fehlermeldungen nimmt der Bericht nur noch Notizen auf (`Program.Brake`), sonst schriebe ein Fehler in jedem Bild etliche GB in der Stunde.
 - Beenden nur mit `Program.quit`, nie mit `get_tree().quit()`: Die Voxel-Engine arbeitet offene Aufgaben (`VoxelEngine.get_stats()["tasks"]`) sonst
   erst ab, wenn der Zeichner schon weg ist, und stürzt ab (mit 5064 offenen `main_thread`-Aufgaben nachgestellt).
 
@@ -74,8 +79,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 
 **Neue Dateien**
 - Nach einem neuen Bild, Ton, Modell oder Skript einmal einlesen (`tools/pruefen.sh` macht es). Die entstandenen `.import`- und `.uid`-Dateien gehören in den Commit.
-- Jede Skript-Fehlermeldung zählt als Absturz: Im Editor und in den Tests läuft das Spiel danach weiter. Die gebaute Fassung prüft nicht nach und meldet
-  nichts: Eine Engine-Funktion auf `null` beendet sie sofort (Rückgabe 139), eine Funktion aus unseren Skripten übergeht sie (beides nachgestellt).
+- Jede Skript-Fehlermeldung zählt als Absturz: Im Editor, in den Tests und in der Testfassung läuft das Spiel danach weiter. In der Verkaufsfassung beendet
+  eine Engine-Funktion auf `null` das Spiel sofort (Rückgabe 139), eine Funktion aus unseren Skripten übergeht sie ohne Meldung (beides nachgestellt).
 - JSON nur als Text ändern, damit Einrückung und Reihenfolge bleiben. Zahlen aus JSON sind in Godot immer Kommazahlen: `int(...)` nicht vergessen.
 - `export_presets.cfg` ist absichtlich nicht im Git. Die Vorlage heißt `tools/bau/export_vorlage.cfg`.
 

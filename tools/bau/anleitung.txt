@@ -24,17 +24,31 @@ Dorfbewohner gegen dich, bis du weggingst, und seine Ladung kam nicht an.
 - Zum Ausprobieren: ein Lager bauen, dich davorstellen und mit Tab von oben
   zusehen, wie die beiden Sammler abliefern.
 
-WENN DAS SPIEL ABSTÜRZT (neu)
------------------------------
+WENN ETWAS SCHIEFGEHT (neu)
+---------------------------
+DAS SPIEL STÜRZT AB
 - Starte es neu. Es geht beim letzten Speichern weiter (von selbst alle
   5 Minuten).
 - Auf dem Startbildschirm steht dann, dass das Spiel nicht normal beendet
   wurde. Klick dort auf "Bericht-Ordner öffnen": Der Bericht vom letzten Mal
   ist schon ausgewählt. Schick ihn mit, wenn du den Fehler meldest.
-- Im Bericht stehen Version, Windows, Grafikkarte und mit Uhrzeit, was zuletzt
-  geschah. Das Spiel verschickt nichts von selbst.
-- Welche Version du spielst, steht auf dem Startbildschirm unten rechts und im
-  Spiel ganz unten im Esc-Menü, z. B. "Version 0.1 vom 24.12.2026 (9de1bfc)".
+DAS SPIEL LÄUFT WEITER, ABER ETWAS STIMMT NICHT
+- Dies ist eine Testfassung: Die meisten Fehler beenden das Spiel nicht, es
+  merkt sie sich nur im Bericht. Hängt ein Fenster oder tut ein Knopf nichts,
+  dann beende das Spiel wie immer und schick den Bericht mit.
+WO DIE BERICHTE LIEGEN
+- Tippe in die Adresszeile des Explorers:
+  %APPDATA%\Godot\app_userdata\Age of Blockcraft\berichte
+  bericht.log ist der vom letzten Start. Die vier davor haben Datum und Uhrzeit
+  im Namen.
+- Darin stehen Version, Windows, Grafikkarte und mit Uhrzeit, was geschah. Das
+  Spiel verschickt nichts von selbst.
+- Nach einem Absturz kann auch der Ordner darin stehen, in dem das Spiel liegt,
+  z. B. C:\Users\DeinName\Downloads. Der Bericht ist reiner Text: Mit einem
+  Doppelklick kannst du ihn vorher lesen und deinen Namen herauslöschen.
+WELCHE VERSION SPIELE ICH?
+- Das steht auf dem Startbildschirm unten rechts und im Spiel ganz unten im
+  Esc-Menü, z. B. "Version 0.1 vom 24.12.2026 (9de1bfc)".
 
 DAS DORF WÄCHST (neu)
 ---------------------

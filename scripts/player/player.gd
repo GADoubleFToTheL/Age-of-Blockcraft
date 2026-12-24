@@ -415,7 +415,7 @@ func _set_window(window: Control, close_action: String = "") -> void:
 	_window = window
 	_window_action = close_action
 	if window != null:
-		Program.note("Fenster: %s" % window.get_script().get_global_name())
+		Program.note("Fenster: %s (%s)" % [window.get_script().get_global_name(), close_action])
 		_build_mode.set_active(false)
 		window.call("open")
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

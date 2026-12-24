@@ -7,6 +7,10 @@ class Recorder extends Logger:
 	func _log_message(message: String, _error: bool) -> void:
 		lines.append(message)
 
+	## ohne Datum und Uhrzeit
+	func texts() -> Array:
+		return lines.map(func(line: String) -> String: return line.get_slice("] ", 1).strip_edges())
+
 
 const FOLDER: String = "user://test_reports"
 const LAST: String = "bericht2026-12-24T10.00.00.log"
@@ -71,9 +75,25 @@ func test_messages_reach_the_report_once() -> void:
 	hud.show_hint("Gespeichert")  # fünf Minuten später
 	hud.show_hint("")
 	OS.remove_logger(recorder)
-	assert_array(recorder.lines.map(func(line: String) -> String: return line.get_slice("] ", 1).strip_edges())) \
-		.is_equal(["Inventar voll", "Gespeichert", "Gespeichert"])
+	assert_array(recorder.texts()).is_equal(["Inventar voll", "Gespeichert", "Gespeichert"])
 	assert_str(recorder.lines[0]).starts_with("[20")  # Datum und Uhrzeit
+
+
+## Ein Fehler in jedem Bild darf die Platte nicht füllen. Notizen kommen weiter an, sonst fehlte auch FINISHED.
+func test_after_a_thousand_errors_the_report_only_takes_notes() -> void:
+	var recorder := Recorder.new()
+	OS.add_logger(recorder)
+	var brake := Program.Brake.new()
+	var quiet_after: int = 0
+	for i: int in range(1, 1011):
+		brake._log_error("", "", 0, "", "", false, Logger.ERROR_TYPE_SCRIPT, [])
+		if quiet_after == 0 and not Engine.print_error_messages:
+			quiet_after = i
+	Program.note("Gespeichert")
+	Engine.print_error_messages = true
+	OS.remove_logger(recorder)
+	assert_int(quiet_after).is_equal(1000)
+	assert_array(recorder.texts()).is_equal(["Schon 1000 Fehlermeldungen: Weitere stehen nicht mehr in diesem Bericht.", "Gespeichert"])
 
 
 func _has_text(parent: Node, type: String, text: String) -> bool:
