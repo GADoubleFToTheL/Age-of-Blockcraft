@@ -42,6 +42,7 @@ func _init() -> void:
 	_count = Label.new()
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_count.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_count.size_flags_vertical = Control.SIZE_FILL  # ein Label säße sonst in der Mitte, quer über dem Bild
 	_count.add_theme_constant_override("outline_size", 4)
 	_count.add_theme_color_override("font_outline_color", Color.BLACK)
 	_count.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -35,7 +35,7 @@
 		"name": "Feuerstein",
 		"stack_size": 64,
 		"color": "#3f4650",
-		"icon": "items/ore_coal",
+		"icon": "items/flint",
 		"research_value": 1.0
 	},
 	"planks": {
@@ -70,49 +70,49 @@
 		"name": "Kupfererz",
 		"stack_size": 64,
 		"color": "#b5703f",
-		"icon": "items/ore_ironAlt",
+		"icon": "items/copper_ore",
 		"research_value": 0.5
 	},
 	"tin_ore": {
 		"name": "Zinnerz",
 		"stack_size": 64,
 		"color": "#b9bcc8",
-		"icon": "items/ore_silver",
+		"icon": "items/tin_ore",
 		"research_value": 0.5
 	},
 	"bronze": {
 		"name": "Bronze",
 		"stack_size": 64,
 		"color": "#cd7f32",
-		"icon": "items/ore_gold",
+		"icon": "items/bronze",
 		"research_value": 1.0
 	},
 	"iron_ore": {
 		"name": "Eisenerz",
 		"stack_size": 64,
 		"color": "#8c6f5e",
-		"icon": "items/ore_ruby",
+		"icon": "items/iron_ore",
 		"research_value": 0.5
 	},
 	"iron": {
 		"name": "Eisen",
 		"stack_size": 64,
 		"color": "#a7adb4",
-		"icon": "items/ingot_iron",
+		"icon": "items/iron",
 		"research_value": 1.0
 	},
 	"crystal": {
 		"name": "Kristall",
 		"stack_size": 64,
 		"color": "#7fd6e8",
-		"icon": "items/ore_diamond",
+		"icon": "items/crystal",
 		"research_value": 2.0
 	},
 	"bronze_pickaxe": {
 		"name": "Bronze-Spitzhacke",
 		"stack_size": 1,
 		"color": "#d9a441",
-		"icon": "items/pick_gold",
+		"icon": "items/bronze_pickaxe",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",
@@ -134,7 +134,7 @@
 		"name": "Eisen-Spitzhacke",
 		"stack_size": 1,
 		"color": "#c3c9d0",
-		"icon": "items/pick_silver",
+		"icon": "items/iron_pickaxe",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",
@@ -156,7 +156,7 @@
 		"name": "Bronzeschwert",
 		"stack_size": 1,
 		"color": "#d9a441",
-		"icon": "items/sword_gold",
+		"icon": "items/bronze_sword",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "weapon",
@@ -176,7 +176,7 @@
 		"name": "Eisenschwert",
 		"stack_size": 1,
 		"color": "#c3c9d0",
-		"icon": "items/sword_silver",
+		"icon": "items/iron_sword",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "weapon",
@@ -239,7 +239,7 @@
 		"name": "Holz-Spitzhacke",
 		"stack_size": 1,
 		"color": "#b8793c",
-		"icon": "items/pick_bronze",
+		"icon": "items/wood_pickaxe",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",
@@ -261,7 +261,7 @@
 		"name": "Holzaxt",
 		"stack_size": 1,
 		"color": "#b8793c",
-		"icon": "items/axe_bronze",
+		"icon": "items/wood_axe",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",
@@ -288,7 +288,7 @@
 		"name": "Holzschaufel",
 		"stack_size": 1,
 		"color": "#b8793c",
-		"icon": "items/shovel_bronze",
+		"icon": "items/wood_shovel",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",
@@ -310,7 +310,7 @@
 		"name": "Holzschwert",
 		"stack_size": 1,
 		"color": "#b8793c",
-		"icon": "items/sword_bronze",
+		"icon": "items/wood_sword",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "weapon",
@@ -330,7 +330,7 @@
 		"name": "Stein-Spitzhacke",
 		"stack_size": 1,
 		"color": "#7d8088",
-		"icon": "items/pick_iron",
+		"icon": "items/stone_pickaxe",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",
@@ -352,7 +352,7 @@
 		"name": "Steinaxt",
 		"stack_size": 1,
 		"color": "#7d8088",
-		"icon": "items/axe_iron",
+		"icon": "items/stone_axe",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",
@@ -379,7 +379,7 @@
 		"name": "Steinschaufel",
 		"stack_size": 1,
 		"color": "#7d8088",
-		"icon": "items/shovel_iron",
+		"icon": "items/stone_shovel",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",
@@ -401,7 +401,7 @@
 		"name": "Steinschwert",
 		"stack_size": 1,
 		"color": "#7d8088",
-		"icon": "items/sword_iron",
+		"icon": "items/stone_sword",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "weapon",
@@ -421,7 +421,7 @@
 		"name": "Bronzeaxt",
 		"stack_size": 1,
 		"color": "#d9a441",
-		"icon": "items/axe_gold",
+		"icon": "items/bronze_axe",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",
@@ -448,7 +448,7 @@
 		"name": "Bronzeschaufel",
 		"stack_size": 1,
 		"color": "#d9a441",
-		"icon": "items/shovel_gold",
+		"icon": "items/bronze_shovel",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",
@@ -470,7 +470,7 @@
 		"name": "Eisenaxt",
 		"stack_size": 1,
 		"color": "#c3c9d0",
-		"icon": "items/axe_silver",
+		"icon": "items/iron_axe",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",
@@ -497,7 +497,7 @@
 		"name": "Eisenschaufel",
 		"stack_size": 1,
 		"color": "#c3c9d0",
-		"icon": "items/shovel_silver",
+		"icon": "items/iron_shovel",
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "tool",

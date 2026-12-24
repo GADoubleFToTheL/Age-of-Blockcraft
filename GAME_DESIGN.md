@@ -426,12 +426,12 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
 - Grafik-Einstellungen bleiben in `data/settings.json`.
 - Bis dahin bleiben neue Fenster (Etappe 7 und 8) bewusst schlicht.
 
-**Stand Etappe 9 (umgesetzt):** Stil „freie Asset-Pakete“ von Kenney (CC0), Quellen in `CREDITS.md`. Die Block-Bilder sind inzwischen selbst gemalt.
+**Stand Etappe 9 (umgesetzt):** Stil „freie Asset-Pakete“ von Kenney (CC0), Quellen in `CREDITS.md`. Die Bilder der Blöcke, Gegenstände und Fähigkeiten sind inzwischen selbst gemalt.
 - Blöcke: eigene Bilder in `assets/blocks/` (Stil in `tools/malen/STIL.md`), Zuordnung als `"texture"` in `data/blocks.json`. Eine Bilddatei kann mehrere Fassungen enthalten, die das Gelände mischt,
   und ein Relief daneben haben (`_n` am Ende). Weiche Farbflecken über viele Blöcke verhindern, dass sich große Flächen sichtbar wiederholen.
 - Einheiten und Spielfigur: Modelle in `assets/units/`, Zuordnung als `"model"` in `data/units.json` / `data/player.json`.
 - Gebäude: aus Einzelteilen in `assets/buildings/` zusammengesetzt, Liste als `"model"` in `data/buildings.json`.
-- Gegenstände: Bilder als `"icon"` in `data/items.json`. Fenster: ein gemeinsames Aussehen in `assets/ui/theme.tres`.
+- Gegenstände: eigene Bilder in `assets/items/` (Stil in `tools/malen/STIL_BILDER.md`), Zuordnung als `"icon"` in `data/items.json`. Fenster: ein gemeinsames Aussehen in `assets/ui/theme.tres`.
 - Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"`, glatte Kanten über `"smaa"` in `data/settings.json`.
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).
 - Werkzeug und Waffen in der Hand: Modelle in `assets/weapons/`, Zuordnung als `"model"` bei `"equipment"` in `data/items.json`.

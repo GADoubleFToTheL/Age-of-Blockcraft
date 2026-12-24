@@ -41,6 +41,7 @@ func setup(player: Player, slot: int) -> void:
 	_key.text = Hero.KEYS[slot - 1]
 	_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_key.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_key.size_flags_vertical = Control.SIZE_FILL  # sonst säße der Buchstabe in der Mitte
 	for child: Control in [_icon, _wait, _seconds, _key]:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(child)
@@ -60,7 +61,7 @@ func _read_cost() -> void:
 func _process(_delta: float) -> void:
 	var learned: bool = _player.hero.researched.has(_id)
 	var left: float = _player.abilities.wait_left(_id)
-	_icon.modulate = Color(_color, 1.0 if learned and _player.abilities.energy >= _cost else 0.25)
+	_icon.modulate.a = 1.0 if learned and _player.abilities.energy >= _cost else 0.25
 	_key.modulate.a = 0.0 if left > 0.0 else 1.0 if learned else 0.4  # in der Wartezeit stehen dort die Sekunden
 	_wait.value = _player.abilities.wait_share(_id)
 	_seconds.text = "" if left <= 0.0 else str(ceili(left))

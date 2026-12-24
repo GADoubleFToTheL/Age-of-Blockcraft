@@ -24,8 +24,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## Eigene Grafiken
 
-- `assets/blocks/` und daraus die Würfel `dirt`, `stone`, `wood` und `clay` in `assets/items/`: eigene, mit KI-Hilfe berechnete Arbeit.
-  Gemalt von `tools/malen/bloecke.py` und `tools/malen/malkasten.py`, ohne fremde Bilder und ohne Bildgenerator.
+Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerator. Jedes Bild entsteht aus einem Skript in `tools/malen/`:
+
+- `assets/blocks/` und daraus die Würfel `dirt`, `stone`, `wood` und `clay` in `assets/items/`: `bloecke.py` mit `malkasten.py`.
+- Alle übrigen Bilder in `assets/items/`, alle in `assets/abilities/` und `assets/effects/flame.png`: als Körper gerechnet und beleuchtet
+  mit `formen.py` und `werkstoffe.py`, die Motive stehen in `rohstoffe.py`, `werkzeug.py`, `ausruestung.py` und `faehigkeiten.py`.
 
 ## Grafiken von Kenney (CC0)
 
@@ -33,22 +36,17 @@ Alle übrigen Grafiken stammen von Kenney (www.kenney.nl), Lizenz **Creative Com
 frei verwendbar, auch verändert, Namensnennung freiwillig.
 Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
 
-- `assets/items/` – aus „Voxel Pack“ (https://opengameart.org/content/voxel-pack), außer den vier Würfeln oben; `ingot_iron.png` ist der gelbe Klumpen in Grau umgefärbt. `planks.png` ist die Holz-Kachel desselben Pakets, `stick.png` ist selbst gezeichnet,
-  ebenso `leather_pouch.png`, `backpack.png`, `bronze_armor.png`, `iron_armor.png` und `mana.png`.
 - `assets/ui/` – aus „UI Pack - Adventure“ (https://opengameart.org/content/ui-pack-adventure), unverändert.
   `theme.tres` (gemeinsames Aussehen der Fenster) ist eigene Arbeit auf Basis dieser Bilder.
-- `assets/abilities/` – Bilder der Fähigkeiten: Formen aus dem „Particle Pack“ (https://opengameart.org/content/particle-pack-80-sprites),
-  Werkzeug und Pfeile (`work_rush`, `all_hands`, `arrow_fan`, `arrow_rain`) aus dem „Voxel Pack“; alle in weiße Formen umgewandelt.
 - `assets/units/` – aus „Blocky Characters“ 2.0 (https://opengameart.org/content/blocky-characters), unverändert.
   Nur `leader.glb` (Anführer des Gegners) hat dazu eine selbst gebaute Krone.
 - `assets/weapons/` – aus „Blaster Kit“ 2.1 (https://opengameart.org/content/blaster-kit). Die Farben (`colormap.png`)
-  wurden von Kunststoff-Bunt auf Stahl und Holz geändert. Die Bilder `pistol`, `machine_gun`, `rocket_launcher`, `bullets`,
-  `rocket` und `gunpowder` in `assets/items/` sind die umgefärbten Vorschaubilder; `sulfur.png` ist die umgefärbte Kohle aus dem „Voxel Pack“.
+  wurden von Kunststoff-Bunt auf Stahl und Holz geändert.
   `pickaxe`, `axe` und `shovel` sind aus dem „Survival Kit“ (https://opengameart.org/content/survival-kit), `sword` aus
   „Mini Characters“ (https://opengameart.org/content/mini-characters): gedreht, vergrößert, das Schwert schmaler, Stiel und Kopf getrennt gefärbt.
   `bow` und `arrow` sind ebenfalls aus „Mini Characters“: gedreht, vergrößert, mit zwei festen Farben für Holz und Metall.
   `spear` ist eigene Arbeit.
-- `assets/effects/` – Mündungsfeuer aus dem „Particle Pack“ (https://opengameart.org/content/particle-pack-80-sprites), verkleinert.
+- `assets/effects/flash_*.png` – Mündungsfeuer aus dem „Particle Pack“ (https://opengameart.org/content/particle-pack-80-sprites), verkleinert.
 - `assets/buildings/survival/` – aus „Survival Kit“ (https://opengameart.org/content/survival-kit), unverändert.
 - `assets/buildings/castle/` – aus „Castle Kit“ (https://opengameart.org/content/castle-kit), unverändert.
 - `assets/buildings/town/` – aus „Fantasy Town Kit“ 2.0 (https://opengameart.org/content/fantasy-town-kit), unverändert.

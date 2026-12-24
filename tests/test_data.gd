@@ -41,6 +41,15 @@ func test_every_item_has_a_picture() -> void:
 			"Gegenstand '%s': \"icon\" fehlt in items.json oder das Bild in assets/" % item_id).is_not_null()
 
 
+func test_pictures_are_large_and_stay_calm_when_small() -> void:
+	for dir_path: String in [ItemSlot.ICON_DIR + "items/", AbilitySlot.ICON_DIR]:
+		for file: String in ResourceLoader.list_directory(dir_path):
+			var picture := load(dir_path + file) as Texture2D
+			assert_int(mini(picture.get_width(), picture.get_height())).override_failure_message(file + ": kleiner als 128").is_greater_equal(128)
+			assert_bool(picture.get_image().has_mipmaps()).override_failure_message(
+				file + ": mipmaps/generate=true fehlt in der .import-Datei").is_true()
+
+
 func test_world_blocks_exist() -> void:
 	for block_id: String in WORLD_BLOCKS:
 		assert_bool(_blocks.has(block_id)).override_failure_message("Block '%s' fehlt in blocks.json" % block_id).is_true()

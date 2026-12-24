@@ -100,7 +100,7 @@ static func _fireball(size: float, color: Color) -> Node3D:
 	core.mesh = ball
 	core.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var flames := Sprite3D.new()
-	flames.texture = load("res://assets/abilities/fire_chunk.png")
+	flames.texture = load("res://assets/effects/flame.png")
 	flames.pixel_size = size * 3.5 / flames.texture.get_width()
 	flames.modulate = color
 	flames.billboard = BaseMaterial3D.BILLBOARD_ENABLED
