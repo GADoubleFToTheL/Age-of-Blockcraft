@@ -141,7 +141,7 @@ func pointed_voxel() -> VoxelRaycastResult:
 func toggle_follow(leader: Node3D) -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return "Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen"
+		return _refuse("Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen")
 	Sounds.ui("order")
 	if selected.all(func(v: Villager) -> bool: return v.is_following()):
 		for villager: Villager in selected:
@@ -156,22 +156,28 @@ func toggle_follow(leader: Node3D) -> String:
 func order_attack(target: Node3D) -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return "Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen"
+		return _refuse("Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen")
 	var count: int = 0
 	for villager: Villager in selected:
 		if villager.order_attack(target):
 			count += 1
 	if count == 0:
-		return "Nur Soldaten können angreifen"
+		return _refuse("Nur Soldaten können angreifen")
 	Sounds.ui("order_attack")
 	return "%d greifen an" % count
+
+
+## Geht nicht: der Ton dafür, der Hinweis kommt zurück.
+func _refuse(text: String) -> String:
+	Sounds.ui("denied")
+	return text
 
 
 ## Taste X: Ausgewählte entscheiden wieder selbst (ihr Befehl ist aufgehoben). Gibt den Hinweis zurück.
 func release() -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return "Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen"
+		return _refuse("Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen")
 	Sounds.ui("order")
 	for villager: Villager in selected:
 		villager.release()
@@ -322,16 +328,18 @@ func _finish_selection() -> void:
 		var ordered: int = selected.filter(func(v: Villager) -> bool: return v.is_ordered()).size()
 		hint.emit("%d ausgewählt (%d frei, %d mit Befehl) – Rechtsklick: Befehl, {release_units}: freigeben" % [
 			selected.size(), selected.size() - ordered, ordered], 3.0)
+	else:
+		Sounds.ui("unselected")
 
 
 ## Rechtsklick: Feind = angreifen, Baustelle = bauen, Block einer Aufgabe (units.json "blocks") = dort arbeiten, sonst hingehen.
 func _command() -> void:
 	_drop_invalid()
 	if selected.is_empty():
-		hint.emit("Erst Dorfbewohner auswählen ({map_select} ziehen)", 2.0)
+		hint.emit(_refuse("Erst Dorfbewohner auswählen ({map_select} ziehen)"), 2.0)
 		return
 	if not selected.any(func(v: Villager) -> bool: return _world.has_collision(Vector3i(v.global_position.floor()))):
-		hint.emit(TOO_FAR, 3.0)  # Wo nur das Auge der Karte Boden hat, trägt er nicht: Dort geht niemand los
+		hint.emit(_refuse(TOO_FAR), 3.0)  # Wo nur das Auge der Karte Boden hat, trägt er nicht: Dort geht niemand los
 		return
 	var hit: VoxelRaycastResult = pointed_voxel()
 	var mouse: Vector2 = get_viewport().get_mouse_position()
@@ -355,13 +363,13 @@ func _command() -> void:
 		hint.emit("Bauen", 2.0)
 		return
 	if hit == null:
-		hint.emit(TOO_FAR, 3.0)
+		hint.emit(_refuse(TOO_FAR), 3.0)
 		return
 	var block_name: String = _world.block_at(hit.position)
 	var block: Dictionary = _world.blocks.get(block_name, {})
 	var problem: String = "" if _village.research == null else _village.research.mine_problem(block)
 	if not problem.is_empty():
-		hint.emit("%s: %s" % [String(block.get("name", "?")), problem], 2.0)
+		hint.emit(_refuse("%s: %s" % [String(block.get("name", "?")), problem]), 2.0)
 		return
 	var text: String = ""
 	for villager: Villager in selected:
@@ -373,7 +381,7 @@ func _command() -> void:
 		elif villager.order_work(job_id, hit.position):
 			text = String(jobs[job_id].get("name", job_id))
 	if text.is_empty():
-		hint.emit("Hier kann nicht gegraben werden", 2.0)
+		hint.emit(_refuse("Hier kann nicht gegraben werden"), 2.0)
 		return
 	Sounds.ui("order")
 	hint.emit(text, 2.0)

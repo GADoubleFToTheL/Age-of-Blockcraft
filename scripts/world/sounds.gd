@@ -7,6 +7,8 @@ extends Node
 ## "stops_music" (Musik schweigt danach eine Pause lang).
 ## In der Karte schwebt man hoch über dem Dorf: Dort reicht jeder Ton weiter, dafür sind weniger Arbeitsschläge (Töne mit "voices") zugleich zu
 ## hören. Beides steht in data/settings.json bei "sound": "map_range" und "map_voices".
+## Wer einen Ton selbst bestimmt, nennt ihn in seinen Daten: "sound" (Schuss, Fähigkeit, Material, Ofen), "lands" (Geschoss bleibt stecken),
+## "draw" (Bogen spannen), "strike" (Schlag einer Einheit, sonst eine Klinge).
 ## Der Rest des Spiels nennt nur den Namen: Sounds.at(name, ort) in der Welt, Sounds.ui(name) ohne Ort.
 ## Kein Autoload: der Knoten entsteht beim ersten Aufruf und bleibt beim Wechsel zwischen Startbildschirm und Welt.
 

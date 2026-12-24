@@ -74,6 +74,7 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("release_mouse"):
 		get_viewport().set_input_as_handled()  # sonst schlösse sich das Esc-Menü gleich mit
+		Sounds.ui("book_close")
 		queue_free()
 
 
@@ -89,6 +90,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if event.is_action_pressed("release_mouse"):
 		_wait_for("")
+		Sounds.ui("click")
 	elif click == null or not click.double_click:  # ein Doppelklick auf den Knopf legte sonst die linke Maustaste darauf
 		var action: String = _waiting
 		var answer: String = Controls.rebind(action, code)
@@ -96,7 +98,7 @@ func _input(event: InputEvent) -> void:
 		if worked:
 			_wait_for("")
 		_hint.text = answer
-		Sounds.ui("click" if worked else "no_ammo")
+		Sounds.ui("click" if worked else "denied")
 
 
 func _reset() -> void:

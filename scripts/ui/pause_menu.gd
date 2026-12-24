@@ -102,4 +102,5 @@ func close() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("release_mouse"):  # die Figur ist angehalten und hört Esc gerade nicht
 		get_viewport().set_input_as_handled()
+		Sounds.ui("book_close")
 		chosen.emit("resume")

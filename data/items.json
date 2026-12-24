@@ -647,7 +647,9 @@
 				"spread_degrees": 0.5,
 				"projectile_speed": 32.0,
 				"model": "arrow",
-				"sound": "bow"
+				"sound": "bow",
+				"draw": "bow_draw",
+				"lands": "arrow_hit"
 			}
 		}
 	},

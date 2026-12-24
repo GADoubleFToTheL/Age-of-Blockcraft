@@ -203,6 +203,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 **Töne**
 - Lautstärken im Spiel messen (`tools/messen/ton.gd`), nicht an der Datei: Reichweite, Regler und Begrenzer verändern sie.
 - `AudioStreamPlayer3D` nimmt jedem Ton ab Werk die Höhen, auch ganz nah, je leiser, desto mehr. `sounds.gd` schaltet das ab.
+- `Sounds.at` und `Sounds.ui` nehmen den Namen als Text in derselben Zeile: Ein Test liest ihn dort und meldet, wenn es ihn nicht gibt. Steht der
+  Name in den Daten (`"sound"`, `"lands"`, `"draw"`, `"strike"`), erst in eine Variable holen.
+- Kurze Töne mischt `tools/klang/mischen.py` aus den Aufnahmen in `tools/vorrat/`, mit fester Lautheit je Datei. Im Spiel leiser oder lauter: `"volume"`.
 - Gehört wird am Knoten `Head/Ears` der Figur, in der Karte an `MapView/Ears`, ein Viertel des Weges von der Bildmitte zur Kamera. Entfernungen
   zum Ohr also ab `get_audio_listener_3d()` messen, nicht ab der Kamera.
 
