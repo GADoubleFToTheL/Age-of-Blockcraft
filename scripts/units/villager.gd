@@ -43,7 +43,9 @@ const ROOM_SECONDS: float = 0.5  ## so oft prüft ein Stehender, ob er Platz mac
 const ROOM_TRY_SECONDS: float = 2.0  ## so lange versucht er, das freie Feld zu erreichen
 const TURN_SECONDS: float = 0.2  ## so lange braucht er, um sich ganz umzudrehen
 const REST_STEPS: int = 6  ## wer steht oder abbaut, rechnet nur jeden so vielten Schritt
-const CAMERA_CLOSE: float = 2.0  ## ist die Kamera so nah an ihm, rechnet er auch im Stehen jeden Schritt (sie könnte gleich in ihm stecken)
+const UNSEEN_STEPS: int = 2  ## ... wer nicht zu sehen ist, jeden so vielten (Teiler von REST_STEPS)
+const UNSEEN_DISTANCE: float = 60.0  ## so viele Blöcke von der Kamera weg sieht man den Unterschied auch nicht
+const CAMERA_CLOSE: float = 2.0  ## ist die Kamera so nah an ihm, rechnet er immer jeden Schritt (sie könnte gleich in ihm stecken)
 const DIG_MAX_FALL: int = 20  ## Notfall-Graben: so tief schaut er in ein Loch hinunter
 const DIG_UNDER_BUILDING: float = 20.0  ## ... so viele Felder Umweg sind besser, als unter ein Gebäude zu graben
 
@@ -120,6 +122,7 @@ var _calm_left: float = 0.0  ## Sekunden ohne Feind in der Nähe, bis die Flucht
 var _heading: float = 0.0  ## Blickrichtung (rotation.y), in die er sich gerade dreht
 var _step: int = randi() % REST_STEPS  ## zählt die Schritte; gestreut, damit nicht alle Stehenden im selben Schritt rechnen
 var _rests: bool = false  ## er stand zuletzt fest auf dem Boden, fertig hingedreht und nicht vor der Kamera
+var _unseen: bool = false  ## er war zuletzt nicht im Bild oder weit weg
 var _after_flee: State = State.FIND
 
 
@@ -476,13 +479,14 @@ static func find_tree(generator: WorldGenerator, center: Vector3, radius: int, i
 
 
 func _physics_process(delta: float) -> void:
-	# In einem großen Dorf stehen die meisten nur da oder bauen ab: Sie rechnen seltener, dafür gleich für alle Schritte auf einmal.
+	# In einem großen Dorf stehen die meisten nur da, bauen ab oder sind gar nicht im Bild: Sie rechnen seltener, dafür gleich
+	# für alle Schritte auf einmal.
 	_step = (_step + 1) % REST_STEPS
 	var rests: bool = _rests and _spot == null and (_state == State.IDLE or _state == State.MINE)
-	if rests:
-		if _step != 0:
-			return
-		delta *= REST_STEPS
+	var steps: int = REST_STEPS if rests else UNSEEN_STEPS if _unseen else 1
+	if _step % steps != 0:
+		return
+	delta *= steps
 	buffs.tick(delta)
 	if _world == null or not _world.has_collision(Vector3i(global_position.floor())):
 		velocity = Vector3.ZERO
@@ -592,8 +596,14 @@ func _physics_process(delta: float) -> void:
 			_state == State.MINE or _state == State.BUILD, attacking, armed))
 	# Wer auf festem Boden stehen bleibt, muss dafür nicht gegen das Gelände geprüft werden: Das ist das Teuerste an ihm.
 	if not rests or not velocity.is_zero_approx() or not _world.is_solid(Vector3i((global_position + Vector3.DOWN * 0.1).floor())):
+		velocity *= steps  # move_and_slide bewegt ihn immer nur um einen Schritt
 		move_and_slide()
-	_rests = is_on_floor() and _is_standing(self) and absf(angle_difference(rotation.y, _heading)) < 0.001 and not _camera_inside(CAMERA_CLOSE)
+		velocity /= steps
+	var close: bool = _camera_inside(CAMERA_CLOSE)
+	_rests = not close and is_on_floor() and _is_standing(self) and absf(angle_difference(rotation.y, _heading)) < 0.001
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	_unseen = not close and camera != null and (not camera.is_position_in_frustum(global_position + Vector3.UP)
+		or camera.global_position.distance_squared_to(global_position) > UNSEEN_DISTANCE * UNSEEN_DISTANCE)
 
 
 func _find_work() -> void:
