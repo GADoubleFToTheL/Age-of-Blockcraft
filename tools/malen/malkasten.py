@@ -519,10 +519,14 @@ def balance(items, seed, tones, reach=0.32):
     return marks
 
 
-def flatten(sheets, radius=0.07):
-    """Gegen sichtbare Wiederholung: Was alle Fassungen gemeinsam an weichen Flecken haben, wird abgezogen (überall gleich, bleibt nahtlos)."""
+def flatten(sheets, radius=0.07, rows=False):
+    """Gegen sichtbare Wiederholung: Was alle Fassungen gemeinsam an weichen Flecken haben, wird abgezogen (überall gleich, bleibt nahtlos).
+    rows: dazu wird jede Zeile und Spalte gleich hell. Das Auge sammelt entlang gerader Linien und sieht sonst ein Gitter oder Bretter."""
     common = blur(sum(s.lab for s in sheets) / len(sheets), radius); common -= common.mean((0, 1))
-    for s in sheets: s.lab -= common; s.common = common
+    for s in sheets: s.lab -= common
+    if rows:
+        light = blur(sum(s.lab[..., 0] for s in sheets) / len(sheets), 0.010); light = light.mean(0) + light.mean(1)[:, None] - 2 * light.mean()
+        for s in sheets: s.lab[..., 0] -= light
     return sheets
 
 
