@@ -37,7 +37,7 @@ class Haus:
     """Sammelt die Dreiecke eines Hauses. r: Zufall mit festem Startwert, ton: so stark weicht die Farbe von Teil zu Teil ab."""
 
     def __init__(self, seed, ton=0.07):
-        self.r = np.random.default_rng(seed); self.ton = ton; self.stuecke = []; self.gruppe = "haus"; self.feuer = []; self.grund = (9, 9)
+        self.r = np.random.default_rng(seed); self.ton = ton; self.stuecke = []; self.gruppe = "haus"; self.feuer = []; self.grund = (9, 9); self.dreh = {}
 
     # --- Grundform ----------------------------------------------------------------------------------------------------
 

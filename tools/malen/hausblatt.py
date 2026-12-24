@@ -44,7 +44,7 @@ SCHIEFER = [ink(c) for c in ("#4d5668", "#566075", "#454d5f", "#5f6a7e", "#4f5b6
 STEIN = [ink(c) for c in ("#8b847f", "#969088", "#a09a90", "#827c7b", "#958a7e", "#8a8a8c")]
 FUGE, LEHM, PUTZ, TUCH, LEINEN, WEIDE = ink("#4b4249"), ink("#c0906a"), ink("#dcc297"), ink("#ebe8e2"), ink("#d6c39a"), ink("#b78a4e")
 BRONZE, EISEN, SEIL, KOHLE = ink("#bd8636"), ink("#667081"), ink("#c4a468"), ink("#3a3336")
-HAUT, OCKER, LEDER, FELL, ZIEGEL, KRISTALL = ink("#3b3f6b"), ink("#dba648"), ink("#8f5f3f"), ink("#b39a78"), ink("#a9603f"), ink("#3f9cc4")
+HAUT, OCKER, LEDER, FELL, ZIEGEL, KRISTALL = ink("#3b3f6b"), ink("#dba648"), ink("#8f5f3f"), ink("#b39a78"), ink("#a9603f"), ink("#1f6f9e")
 
 
 def S(farbe, stufe):
@@ -397,11 +397,11 @@ def gluteisen(name):
 
 
 def kristall(name):
-    """Gewachsener Kristall: lange Flächen, jede mit eigenem Ton, an den Kanten helles Licht, innen ein paar Sprünge. Unten tief blau, zur Spitze hell. Leuchtet im Spiel selbst."""
-    b = Bahn(name, KRISTALL, 240, 0.002); r = b.r; x = 0.0; b.ton(np.broadcast_to(1 - b.Y / b.h, (b.H, b.W)), (0.10, 0.004, 0.022)); b.ton(np.broadcast_to(step(b.Y, b.h * 0.45, b.h), (b.H, b.W)), (-0.10, 0.012, -0.030)); lage = lambda x0: b.X + (b.Y - b.h / 2) * 0.10 - x0
-    while x < b.b - 0.03:
-        w = min(r.uniform(0.09, 0.20), b.b - x); k = r.choice([-1.8, -0.9, 0.4, 1.3]); s = lage(x); b.ton(cover(np.maximum(-s, s - w)), np.array([0.040, -0.004, 0.004]) * k); b.ton(cover(np.abs(s) - 0.0055 * (0.4 + b.pen)), (0.17, -0.02, 0.02)); b.ton(cover(np.abs(s - 0.014) - 0.007), (-0.05, 0, -0.012)); x += w
-    for _ in range(7): b.strich(r.random() * b.b, r.uniform(0.08, b.h - 0.08), r.uniform(0.08, 0.20), 0.008, r.choice([28, -34, 60]) + r.normal() * 6, ink("#c9f3f7"), 0.65)
+    """Gewachsener Kristall: sechs Flächen nebeneinander, vom hellen Blau bis ins tiefe, an den Kanten Licht, innen Sprünge. Er leuchtet im Spiel selbst und wird dabei doppelt so hell, deshalb hier so dunkel."""
+    b = Bahn(name, KRISTALL, 240, 0.002); r = b.r; w = b.b / 6; b.ton(np.broadcast_to(step(b.Y, 0.0, b.h), (b.H, b.W)), (-0.17, 0.020, -0.030)); b.ton(np.broadcast_to(1 - step(b.Y, 0.0, b.h * 0.5), (b.H, b.W)), (0.12, -0.012, 0.010))
+    for i, k in enumerate((1.5, -1.3, 0.5, -2.2, 0.9, -0.5)):
+        s = b.X - i * w; m = cover(np.maximum(-s, s - w)); b.ton(m, np.array([0.050, -0.006, 0.004]) * k); b.ton(m * cover(s * 0.9 - (b.h - b.Y) * 0.16 - 0.004), (0.045, -0.010, 0.006)); b.ton(cover(np.abs(s - 0.004) - 0.006 * (0.5 + b.pen)), (0.20, -0.030, 0.012))
+        for _ in range(2): b.strich(i * w + r.uniform(0.04, w - 0.04), r.uniform(0.08, b.h - 0.08), r.uniform(0.06, 0.13), 0.007, r.choice([34, -40, 62]) + r.normal() * 6, ink("#8fdbe8"), 0.55)
     return b
 
 
