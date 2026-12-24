@@ -8,8 +8,14 @@ const MODEL_DIR: String = "res://assets/units/"
 const HAND := Vector3(-0.2, -1.2, 0.0)  ## Hand am rechten Arm des Modells (dessen Maße), Arm hängt nach -Y
 const FIST := Vector3(-0.2, -0.9, 0.0)  ## Werkzeug und Schwert sind dünn: ihr Stiel steckt in der Faust
 const WEAPON_SCALE: float = 2.2  ## die Waffenmodelle sind klein gebaut
+const STEP: float = 1.0 / 30.0  ## Sekunden: Ein großes Dorf kostet zu viel, wenn sich jede Figur in jedem Bild bewegt (siehe pauses)
+const FAR: float = 20.0  ## je so viele Blöcke von der Kamera weg ein Schritt Pause mehr
+const MOST_PAUSES: int = 4
 
 var _animations: AnimationPlayer
+var _shown: String = ""  ## diese Bewegung ist zu sehen
+var _due: float = randf() * STEP  ## Sekunden, um die ihre Bewegung noch weiterrücken muss (gestreut: sonst rücken alle im selben Bild)
+var _pause: float = 0.0  ## … und ab wie vielen das geschieht
 var _weapon: Node3D  ## Waffe oder Werkzeug in der rechten Hand, null = leer
 var _weapon_key: String = ""
 var _muzzle: Vector3  ## Mündung der Schusswaffe in ihren Maßen
@@ -30,9 +36,30 @@ static func create(model: String, height: float, tint: Color) -> Figure:
 	figure.add_child(scene)
 	figure._animations = scene.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	if figure._animations != null:
+		figure._animations.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL  # siehe _process
 		figure._animations.mixer_applied.connect(figure._keep_aim)
 	Models.tint(scene, tint)
 	return figure
+
+
+## Bewegung weiterrücken: groß im Bild in jedem Bild, sonst seltener.
+func _process(delta: float) -> void:
+	_due += delta
+	if _due < _pause:
+		return
+	if _animations != null:
+		_animations.advance(_due)
+	_due = 0.0
+	_pause = STEP * pauses(self, get_viewport().get_camera_3d(), _shown == "idle")
+
+
+## Wie viele Schritte ihre Bewegung auslassen darf, ohne dass man es sieht: weit weg, außerhalb des Bildes oder wenn sie nur dasteht.
+static func pauses(figure: Node3D, camera: Camera3D, idle: bool) -> int:
+	if camera == null:
+		return 0
+	var middle: Vector3 = figure.global_position + Vector3.UP
+	return mini(MOST_PAUSES, int(idle) + int(camera.global_position.distance_to(middle) / FAR)
+		+ (0 if camera.is_position_in_frustum(middle) else 2))
 
 
 ## Welche Bewegung zu sehen ist. Laufen geht vor, damit niemand im Stehen über den Boden rutscht.
@@ -111,5 +138,8 @@ func _cover(material: Material) -> void:
 
 ## Bewegung zeigen. Eine zu Ende gelaufene Bewegung beginnt beim nächsten Aufruf von vorn.
 func play(animation: String) -> void:
-	if _animations != null and _animations.current_animation != animation and _animations.has_animation(animation):
+	if _animations == null or animation == _shown and _animations.is_playing():
+		return
+	if _animations.has_animation(animation):
+		_shown = animation
 		_animations.play(animation, 0.15)

@@ -112,6 +112,14 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   `_process` ist der Wert veraltet und zeigt ein Zittern, das es nicht gibt.
 - Einheiten drehen sich über `_heading` (0,2 Sekunden für eine halbe Drehung), nicht `rotation.y` direkt setzen.
 
+**Große Dörfer**
+- Ziel sind 200 Leute mit 45 Bildern je Sekunde. Darum rechnet, wer steht oder abbaut, nur jeden sechsten Schritt (`REST_STEPS` in `villager.gd`),
+  dann gleich für alle sechs auf einmal. Wer in einem solchen Zustand etwas zählt, nimmt `delta`, nie Schritte.
+- Arme und Beine bewegen sich nur groß im Bild in jedem Bild, sonst bis zu viermal seltener (`pauses` in `figure.gd`): Das war mit 140 Leuten der
+  teuerste Teil. Die Bewegungen laufen deshalb nicht von selbst, `figure.gd` rückt sie mit `advance` weiter.
+- `Research.stat` merkt sich die Summe je Wert, bis Zeitalter oder Forschungen sich ändern.
+- Kurze Töne sind WAV: Eine OGG-Datei zu starten kostet jedes Mal 0,7 ms, eine WAV-Datei nichts Messbares. Ein Test achtet darauf.
+
 **Neue Dateien**
 - Nach einem neuen Bild, Ton, Modell oder Skript einmal einlesen (`tools/pruefen.sh` macht es). Die entstandenen `.import`- und `.uid`-Dateien gehören in den Commit.
 - Ein gemerkter Knoten kann inzwischen gelöscht sein: vor jedem Aufruf `is_instance_valid`. Eine Methode aus unseren Skripten an einem gelöschten Objekt (auch in

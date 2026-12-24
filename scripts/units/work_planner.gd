@@ -5,7 +5,7 @@ extends RefCounted
 ## Der Planer erkundet reihum die Gegend ums Hauptlager (scan) und merkt sich, was dicht unter der Oberfläche liegt.
 ## Feste Regeln, nichts Gelerntes.
 
-const COLUMNS_PER_FRAME: int = 16  ## so viele Spalten erkundet scan pro Bild (klein halten, sonst ruckelt es)
+const COLUMNS_PER_FRAME: int = 4  ## so viele Spalten erkundet scan pro Bild: alle 10 s einmal rundum (je Spalte gemessen 0,04 ms)
 const SCAN_ABOVE: int = 4  ## so weit über der ursprünglichen Geländehöhe beginnt die Suche nach dem Boden
 const SCAN_BELOW: int = 24  ## so tief darunter wird der Boden noch gefunden (Gruben)
 

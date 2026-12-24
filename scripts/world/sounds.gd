@@ -189,6 +189,13 @@ func _stream(id: String, data: Dictionary) -> AudioStreamRandomizer:
 		var stream := AudioStreamRandomizer.new()
 		stream.random_pitch = float(data.get("pitch", 1.0))
 		for file: String in data.get("files", []):
-			stream.add_stream(-1, load("%s%s.ogg" % [SOUND_DIR, file]) as AudioStream)
+			stream.add_stream(-1, load(path_of(file)) as AudioStream)
 		_streams[id] = stream
 	return _streams[id]
+
+
+## Kurze Töne liegen als WAV vor: Eine OGG-Datei zu starten kostet jedes Mal 0,7 ms (gemessen), das ist in einer Schlacht zu viel.
+## OGG nur für lange Töne, die selten kommen (Sieg, Niederlage).
+static func path_of(file: String) -> String:
+	var path: String = SOUND_DIR + file
+	return path + (".wav" if ResourceLoader.exists(path + ".wav") else ".ogg")

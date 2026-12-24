@@ -13,6 +13,8 @@ func add(id: String, effects: Array, seconds: float) -> void:
 
 
 func tick(delta: float) -> void:
+	if _running.is_empty():
+		return  # fast immer; so entsteht nicht für jeden Menschen in jedem Schritt eine Liste
 	for id: String in _running.keys():
 		_running[id]["left"] -= delta
 		if _running[id]["left"] <= 0.0:

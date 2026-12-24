@@ -14,6 +14,8 @@ const STATS: Array[String] = ["mining_speed", "carry_capacity", "unit_speed", "p
 var age: int = 1  ## Nummer des aktuellen Zeitalters
 var points: float = 0.0  ## Forschungspunkte
 var researched: Dictionary = {}  ## id -> true
+var _sums: Dictionary = {}  ## Wert -> sum_effects: Jeder Mensch im Dorf fragt in jedem Schritt danach. Gilt, solange …
+var _sums_of: int = 0  ## … Zeitalter und Forschungen dieselben sind (hash)
 var reached: Dictionary = {}  ## Meilenstein-id -> true
 
 var _techs: Dictionary
@@ -149,13 +151,31 @@ func age_id(number: int) -> String:
 
 ## Wert nach allen erforschten Effekten: erst alle "add" dazu, dann mit allen "mul" malnehmen.
 func stat(stat_name: String, base: float) -> float:
+	var known: int = hash([age, researched])
+	if known != _sums_of:
+		_sums.clear()
+		_sums_of = known
+	if not _sums.has(stat_name):
+		_sums[stat_name] = sum_effects(_effects(), stat_name)
+	var sum: Array = _sums[stat_name]
+	return (base + float(sum[0])) * float(sum[1])
+
+
+## Alle Wirkungen, die gerade gelten.
+func _effects() -> Array:
 	var effects: Array = []
 	for id: String in researched:
 		effects.append_array(_techs.get(id, {}).get("effects", []))
-	return apply_effects(effects, stat_name, base)
+	return effects
 
 
 static func apply_effects(effects: Array, stat_name: String, base: float) -> float:
+	var sum: Array = sum_effects(effects, stat_name)
+	return (base + float(sum[0])) * float(sum[1])
+
+
+## Was alle Wirkungen zusammen mit diesem Wert machen: [so viel dazu, danach so oft].
+static func sum_effects(effects: Array, stat_name: String) -> Array:
 	var added: float = 0.0
 	var factor: float = 1.0
 	for effect: Dictionary in effects:
@@ -166,7 +186,7 @@ static func apply_effects(effects: Array, stat_name: String, base: float) -> flo
 				added += float(effect.get("value", 0.0))
 			"mul":
 				factor *= float(effect.get("value", 1.0))
-	return (base + added) * factor
+	return [added, factor]
 
 
 ## Platz für Dorfbewohner ohne Gebäude: "population" des höchsten Zeitalters bis jetzt, das einen Wert hat.

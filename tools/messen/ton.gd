@@ -31,7 +31,7 @@ class Driver extends "res://_schau/helfer.gd":
 				var nur: Dictionary = echt.duplicate(); nur.merge({"files": [datei], "pitch": 1.0, "stops_music": false}, true); n._sounds[id] = nur; n._streams.erase(id)
 				for ort: String in (["vorn", "am Ohr"] if echt.has("range") else ["am Ohr"]):
 					n._last.clear()
-					zeilen.append(await _aufnehmen("%-7s%-19s%s" % [ort, id, datei], load("res://assets/sounds/%s.ogg" % datei).get_length() + 0.25,
+					zeilen.append(await _aufnehmen("%-7s%-19s%s" % [ort, id, datei], load(Sounds.path_of(datei)).get_length() + 0.25,
 						func() -> void: if ort == "vorn": Sounds.at(id, _vorn(weit)) else: Sounds.ui(id)))
 			n._sounds[id] = echt; n._streams.erase(id)
 		zeilen.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])

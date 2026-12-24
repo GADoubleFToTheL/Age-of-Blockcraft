@@ -1,5 +1,5 @@
 # Mischt Töne aus den CC0-Aufnahmen in tools/vorrat/: schneiden, langsamer abspielen (tiefer), filtern, schichten, gleich laut machen.
-# Aufruf: python3 tools/klang/mischen.py <zielordner> [ton …]   (schreibt .ogg, danach nach assets/sounds/ kopieren und in quellen.txt eintragen)
+# Aufruf: python3 tools/klang/mischen.py <zielordner> [ton …]   (schreibt .wav, danach nach assets/sounds/ kopieren und in quellen.txt eintragen)
 # T unten ist das Rezept: je Ton die Lautheit der Datei und die Schichten (Aufnahme, Stärke in dB, Beginn in Sekunden).
 import subprocess, sys, os, re, math, tempfile, zipfile, numpy as np
 SR = 44100
@@ -63,7 +63,7 @@ def save(ziel, name, x, lufs, raus=0.03):
         for _ in range(3):
             x = np.where(np.abs(x) > 0.6, np.sign(x) * (0.6 + 0.26 * np.tanh((np.abs(x) - 0.6) / 0.26)), x)
             x *= 10 ** ((lufs - laut(x)) / 20)
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'libvorbis', '-q:a', '5', '-map_metadata', '-1', f'{ziel}/{name}.ogg'], input=x.astype('<f4').tobytes(), check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', '1', '-i', '-', '-c:a', 'pcm_s16le', '-map_metadata', '-1', f'{ziel}/{name}.wav'], input=x.astype('<f4').tobytes(), check=True)
     print(f'{name:18s} {len(x) / SR * 1000:4.0f} ms  Spitze {20 * math.log10(np.abs(x).max()):5.1f} (ungekappt {20 * math.log10(pk):5.1f})  Lautheit {laut(x):6.1f}')
     return x
 

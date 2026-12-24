@@ -32,7 +32,9 @@ func test_every_file_exists() -> void:
 	for id: String in _data:
 		assert_array(_data[id].get("files", [])).override_failure_message("'%s' hat keine Dateien" % id).is_not_empty()
 		for file: String in _data[id].get("files", []):
-			assert_bool(ResourceLoader.exists(Sounds.SOUND_DIR + file + ".ogg")).override_failure_message("'%s.ogg' fehlt" % file).is_true()
+			assert_bool(ResourceLoader.exists(Sounds.path_of(file))).override_failure_message("'%s' fehlt" % file).is_true()
+			if ResourceLoader.exists(Sounds.path_of(file)) and (load(Sounds.path_of(file)) as AudioStream).get_length() < 5.0:
+				assert_str(Sounds.path_of(file)).ends_with(".wav")  # OGG startet zu langsam für alles, was oft zu hören ist
 	for track: String in GameData.load_json(GameData.SETTINGS_PATH)["sound"]["music_tracks"]:
 		assert_bool(ResourceLoader.exists(Sounds.MUSIC_DIR + track + ".ogg")).override_failure_message("'%s.ogg' fehlt" % track).is_true()
 
@@ -42,7 +44,7 @@ func test_every_file_names_its_source() -> void:
 	var list: String = FileAccess.get_file_as_string("res://assets/sounds/quellen.txt")
 	for folder: String in ["res://assets/sounds/", "res://assets/music/"]:
 		for file: String in DirAccess.get_files_at(folder):
-			if file.get_extension() == "ogg":
+			if file.get_extension() in ["ogg", "wav"]:
 				assert_bool(("\n%s " % file.get_basename()) in list).override_failure_message(file + " fehlt in assets/sounds/quellen.txt").is_true()
 
 
