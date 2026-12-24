@@ -22,15 +22,18 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ```
 
+## Eigene Grafiken
+
+- `assets/blocks/` und daraus die Würfel `dirt`, `stone`, `wood` und `clay` in `assets/items/`: eigene, mit KI-Hilfe berechnete Arbeit.
+  Gemalt von `tools/malen/bloecke.py` und `tools/malen/malkasten.py`, ohne fremde Bilder und ohne Bildgenerator.
+
 ## Grafiken von Kenney (CC0)
 
-Alle Grafiken stammen von Kenney (www.kenney.nl), Lizenz **Creative Commons Zero (CC0)** –
+Alle übrigen Grafiken stammen von Kenney (www.kenney.nl), Lizenz **Creative Commons Zero (CC0)** –
 frei verwendbar, auch verändert, Namensnennung freiwillig.
 Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
 
-- `assets/blocks/` – aus „Voxel Pack“ (https://opengameart.org/content/voxel-pack).
-  Farben von Gras, Laub, Erde, Stamm und Lehm wurden angepasst. Die Würfel `dirt`, `stone`, `wood` und `clay` in `assets/items/` sind daraus berechnet.
-- `assets/items/` – ebenfalls aus „Voxel Pack“; `ingot_iron.png` ist der gelbe Klumpen in Grau umgefärbt. `planks.png` ist die Holz-Kachel desselben Pakets, `stick.png` ist selbst gezeichnet,
+- `assets/items/` – aus „Voxel Pack“ (https://opengameart.org/content/voxel-pack), außer den vier Würfeln oben; `ingot_iron.png` ist der gelbe Klumpen in Grau umgefärbt. `planks.png` ist die Holz-Kachel desselben Pakets, `stick.png` ist selbst gezeichnet,
   ebenso `leather_pouch.png`, `backpack.png`, `bronze_armor.png`, `iron_armor.png` und `mana.png`.
 - `assets/ui/` – aus „UI Pack - Adventure“ (https://opengameart.org/content/ui-pack-adventure), unverändert.
   `theme.tres` (gemeinsames Aussehen der Fenster) ist eigene Arbeit auf Basis dieser Bilder.

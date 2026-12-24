@@ -37,6 +37,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `tools/pruefen.sh` | alles: einlesen, alle Tests, Spielstart. Letzte Zeile GRÜN oder ROT |
 | `tools/schauen.sh <name> <treiber.gd>` | das Spiel mit einem kleinen Treiber starten und Bilder machen (Vorlage `tools/schau/beispiel.gd`) |
 | `tools/schauen.sh <name> tools/schau/bloecke.gd` | acht feste Blicke auf die Block-Bilder (Landschaft, nah, Musterwand, Grube, Wald, Karte, Flächen, Dorf), einzelne mit `BLICKE="2 3"` |
+| `python3 tools/malen/bloecke.py [namen]` | Block-Bilder malen, dazu die Würfel fürs Inventar. Jedes Mal dasselbe Ergebnis. Stil und Zielwerte stehen in `tools/malen/STIL.md` |
+| `python3 tools/malen/messen.py [namen]` | Kontrast, Wiederholung und Ränder der Block-Bilder in Zahlen |
 | `python3 tools/malen/ansicht.py <ordner> <bild.png> [namen]` | Block-Bilder in Sekunden ansehen, ohne das Spiel zu starten |
 | `tools/bauen.sh` | Windows-ZIP und Linux-Fassung aus dem letzten Commit |
 | `tools/bedienen.sh <name> <schritte.txt>` | die gebaute Fassung mit Maus und Tasten bedienen (Schritte in `tools/bau/`), `STAND=<datei.sav>` legt vorher einen Spielstand auf Platz 1 |
@@ -63,7 +65,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   weicht Godot auf OpenGL aus: heller, bunter, falsch. `schauen.sh` warnt dann.
 - Ob es flüssig läuft, lässt sich ohne Grafikkarte nicht sagen, nur ob etwas mehr Rechenzeit braucht als vorher.
 - Block-Bilder: 256 breit, Fassungen untereinander, dazu `<name>_n.png` als Relief (rot und grün Neigung, blau Rauheit). Höchstens 64 Fassungen zusammen
-  (`variants[64]` in `assets/blocks/blocks.gdshader`). Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
+  (`variants[64]` in `assets/blocks/blocks.gdshader`), belegt sind 57. Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
 - `PATCH=<ordner>` bei `schauen.sh` probiert andere Bilder oder Daten aus, ohne das Projekt zu ändern.
 
 **Töne**

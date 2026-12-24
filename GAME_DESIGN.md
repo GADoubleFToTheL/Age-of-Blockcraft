@@ -426,8 +426,8 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
 - Grafik-Einstellungen bleiben in `data/settings.json`.
 - Bis dahin bleiben neue Fenster (Etappe 7 und 8) bewusst schlicht.
 
-**Stand Etappe 9 (umgesetzt):** Stil „freie Asset-Pakete“ – alles von Kenney (CC0), Quellen in `CREDITS.md`.
-- Blöcke: Bilder in `assets/blocks/`, Zuordnung als `"texture"` in `data/blocks.json`. Eine Bilddatei kann mehrere Fassungen enthalten, die das Gelände mischt,
+**Stand Etappe 9 (umgesetzt):** Stil „freie Asset-Pakete“ von Kenney (CC0), Quellen in `CREDITS.md`. Die Block-Bilder sind inzwischen selbst gemalt.
+- Blöcke: eigene Bilder in `assets/blocks/` (Stil in `tools/malen/STIL.md`), Zuordnung als `"texture"` in `data/blocks.json`. Eine Bilddatei kann mehrere Fassungen enthalten, die das Gelände mischt,
   und ein Relief daneben haben (`_n` am Ende). Weiche Farbflecken über viele Blöcke verhindern, dass sich große Flächen sichtbar wiederholen.
 - Einheiten und Spielfigur: Modelle in `assets/units/`, Zuordnung als `"model"` in `data/units.json` / `data/player.json`.
 - Gebäude: aus Einzelteilen in `assets/buildings/` zusammengesetzt, Liste als `"model"` in `data/buildings.json`.

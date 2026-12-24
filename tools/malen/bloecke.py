@@ -1,5 +1,6 @@
 """Malt alle Block-Bilder im Stil „Illustration“: klare Farbflächen, getuschte Umrisse in dunkleren Farbtönen, Licht von links oben.
-bloecke.py [ordner/] [namen …] (ohne Ordner: assets/blocks/): <name>.png (Farbe) und <name>_n.png (Relief), je 256 breit, Fassungen untereinander."""
+bloecke.py [ordner/] [namen …] (ohne Ordner: assets/blocks/): <name>.png (Farbe) und <name>_n.png (Relief), je 256 breit, Fassungen untereinander.
+Ohne Ordner entstehen dazu die Würfel fürs Inventar in assets/items/ (CUBES)."""
 import copy, os, sys, time
 from functools import lru_cache
 from multiprocessing import Pool
@@ -209,11 +210,13 @@ def slab(s, p, grey, mood):
 
 @lru_cache
 def stone_sheets():
-    """Fels aus übereinander liegenden Platten in vier Grautönen."""
-    sheets = []
+    """Fels aus übereinander liegenden Platten in vier Grautönen. Kleinere Platten decken in jeder Fassung andere Stücke der gemeinsamen Randplatten zu."""
+    sheets = []; box = lambda q, own: (*-(slab_shape(q, own)[0].min(0) - 0.02), *(slab_shape(q, own)[0].max(0) + 0.036))
     for v, mood in SLABS.items():
-        s = Sheet(STONE, wobble=0.005, seed=12); s.height[:] = 0.35; s.lab[:] = BASE + [-0.012, 0.0005, -0.002]; items = pave([(3, 0.23, False), (6, 0.15, True), (5, 0.09, True)], lambda q, own: slab_shape(q, own)[0], 6, v); greys = balance(items, 7, 4)
+        s = Sheet(STONE, wobble=0.005, seed=12); s.height[:] = 0.35; s.lab[:] = BASE + [-0.012, 0.0005, -0.002]; items = pave([(3, 0.23, False), (6, 0.15, True), (5, 0.09, True)], lambda q, own: slab_shape(q, own)[0], 6, v)
+        lids = [p for p in scatter([(8, 0.135)], 62, v + 1, gap=1.05, rim=9, reach=box) if min(p[0], p[1], 1 - p[0], 1 - p[1]) < 0.27][:3]; greys = balance(items + lids, 7, 4)
         for i in sorted(range(len(items)), key=lambda i: items[i][3] % 997 + (0 if items[i][5] else 299)): slab(s, items[i], greys[i], mood)  # Randplatten eher unten, in allen Fassungen gleich gereiht
+        for p, grey in zip(lids, greys[len(items):]): slab(s, (*p[:4], 1, False), 1 + grey // 2, 0.8 * mood)
         sheets.append(s)
     return flatten(sheets)
 
@@ -461,9 +464,19 @@ def paint(job):
     return "\n".join(out)
 
 
+CUBES = {"dirt": ("dirt", "dirt"), "stone": ("stone", "stone"), "wood": ("log_top", "log_side"), "clay": ("clay", "clay")}  # Gegenstand: Block-Bild oben, an der Seite
+
+
+def cubes(folder, items):
+    """Die Würfel fürs Inventar aus den fertigen Block-Bildern."""
+    face = lambda name: Image.open(f"{folder}/{name}.png").crop((0, 0, SIZE, SIZE))
+    for name, (top, side) in CUBES.items(): cube_icon(f"{items}/{name}.png", face(top), face(side))
+
+
 if __name__ == "__main__":
-    names = sys.argv[1:]; folder = names.pop(0) if names and "/" in names[0] else os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/blocks"); os.makedirs(folder, exist_ok=True); start = time.time()
+    here = os.path.dirname(os.path.abspath(__file__)) + "/../../assets/"; names = sys.argv[1:]; folder = names.pop(0) if names and "/" in names[0] else here + "blocks"; os.makedirs(folder, exist_ok=True); start = time.time()
     jobs = [(folder, [n for n in job if not names or n in names]) for job in JOBS]
     with Pool(2) as pool:
         for text in pool.imap_unordered(paint, [j for j in jobs if j[1]], chunksize=1): print(text, flush=True)
+    if folder == here + "blocks": cubes(folder, here + "items")
     print(f"{time.time() - start:.1f} s")

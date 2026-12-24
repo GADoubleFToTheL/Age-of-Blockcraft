@@ -1,0 +1,92 @@
+extends GdUnitTestSuite
+## Die Block-Bilder in assets/blocks/: Größe, Relief und Ränder. Im Spiel steht jede Fassung neben jeder anderen, darum müssen
+## alle Ränder zueinander passen. Gemalt werden die Bilder von tools/malen/bloecke.py, genauer misst tools/malen/messen.py.
+
+const SEAM: float = 2.0  ## so oft stärker als mitten im Bild darf der Sprung am Rand sein, darüber sieht man eine Linie
+
+var _names: Array[String]
+var _tiles: Dictionary[String, Array] = {}  # Bild -> seine Fassungen
+var _inner: Dictionary[String, Vector2] = {}  # "Bild rechts" oder "Bild unten" -> üblicher Sprung im Bild (Mittel, 99. Hundertstel)
+
+
+func before() -> void:
+	_names = BlockLibrary.tile_names(GameData.load_json(GameData.BLOCKS_PATH)).slice(1)  # ohne das weiße Feld
+	for tile_name: String in _names:
+		_tiles[tile_name] = BlockLibrary._tiles(tile_name)
+		for tile: Image in _tiles[tile_name]:
+			tile.clear_mipmaps()
+			tile.convert(Image.FORMAT_RGB8)
+
+
+func test_pictures_hold_whole_variants_with_relief() -> void:
+	for tile_name: String in _names:
+		var size := Vector2i((load(BlockLibrary.TILE_DIR + tile_name + ".png") as Texture2D).get_size())
+		assert_int(size.x).override_failure_message(tile_name + ": nicht 256 breit").is_equal(BlockLibrary.TILE_PIXELS)
+		assert_int(size.y % size.x).override_failure_message(tile_name + ": die letzte Fassung ist nicht ganz").is_equal(0)
+		var relief := BlockLibrary.TILE_DIR + tile_name + "_n.png"
+		assert_bool(ResourceLoader.exists(relief)).override_failure_message(tile_name + ": Relief fehlt").is_true()
+		assert_that(Vector2i((load(relief) as Texture2D).get_size())).override_failure_message(tile_name + ": Relief anders groß").is_equal(size)
+
+
+func test_edges_of_all_variants_fit() -> void:
+	var rock: Array = _names.filter(func(n: String) -> bool: return n == "stone" or n == "flint" or n.ends_with("_ore"))
+	var seams: Array[String] = []
+	for tile_name: String in _names:
+		var beside: Array = rock if tile_name in rock else [tile_name]
+		for other: String in beside:
+			seams.append_array(_seams(tile_name, other, false))
+		for other: String in (["dirt"] if tile_name == "grass_side" else beside):  # unter dem Grasblock geht es mit Erde weiter
+			seams.append_array(_seams(tile_name, other, true))
+	assert_array(seams).is_empty()
+
+
+## Alle Fassungen von first gegen alle von second, die rechts daneben (oder darunter) stehen. Ergebnis: die Paare mit sichtbarer Naht.
+func _seams(first: String, second: String, below: bool) -> Array[String]:
+	var ends: Array[PackedByteArray] = _lines(first, below, BlockLibrary.TILE_PIXELS - 1)
+	var starts: Array[PackedByteArray] = _lines(second, below, 0)
+	var usual: Vector2 = (_usual_jump(first, below) + _usual_jump(second, below)) / 2.0
+	var found: Array[String] = []
+	for a: int in ends.size():
+		for b: int in starts.size():
+			var jump: Vector2 = _measure(_jumps(ends[a], starts[b])) / usual
+			if jump.x > SEAM or jump.y > SEAM:
+				found.append("%s %d %s %s %d: %.1f / %.1f" % [first, a, "über" if below else "neben", second, b, jump.x, jump.y])
+	return found
+
+
+func _usual_jump(tile_name: String, below: bool) -> Vector2:
+	var key := tile_name + (" unten" if below else " rechts")
+	if not _inner.has(key):
+		var jumps := PackedInt32Array()
+		for at: int in range(15, BlockLibrary.TILE_PIXELS - 1, 16):  # jede 16. Zeile reicht für den Vergleich
+			var here: Array[PackedByteArray] = _lines(tile_name, below, at)
+			var next: Array[PackedByteArray] = _lines(tile_name, below, at + 1)
+			for index: int in here.size():
+				jumps.append_array(_jumps(here[index], next[index]))
+		_inner[key] = _measure(jumps)
+	return _inner[key]
+
+
+## Eine Zeile (below) oder Spalte aus jeder Fassung, je Bildpunkt drei Farben.
+func _lines(tile_name: String, below: bool, at: int) -> Array[PackedByteArray]:
+	var lines: Array[PackedByteArray] = []
+	for tile: Image in _tiles[tile_name]:
+		lines.append(tile.get_region(Rect2i(0, at, tile.get_width(), 1) if below else Rect2i(at, 0, 1, tile.get_height())).get_data())
+	return lines
+
+
+func _jumps(a: PackedByteArray, b: PackedByteArray) -> PackedInt32Array:
+	var jumps := PackedInt32Array()
+	for i: int in range(0, a.size(), 3):
+		jumps.append(absi(a[i] - b[i]) + absi(a[i + 1] - b[i + 1]) + absi(a[i + 2] - b[i + 2]))
+	return jumps
+
+
+## (Mittelwert, 99. Hundertstel)
+func _measure(jumps: PackedInt32Array) -> Vector2:
+	var sorted := jumps.duplicate()
+	sorted.sort()
+	var sum: int = 0
+	for jump: int in sorted:
+		sum += jump
+	return Vector2(float(sum) / sorted.size(), sorted[int(sorted.size() * 0.99)])
