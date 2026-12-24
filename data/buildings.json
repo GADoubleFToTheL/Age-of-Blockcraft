@@ -65,9 +65,7 @@
 			1
 		],
 		"color": "#a07850",
-		"model": [
-			{"part": "survival/workbench", "scale": 2.8}
-		],
+		"model": [{"part": "workbench"}],
 		"foundation": "dirt",
 		"opens": "crafting"
 	},
