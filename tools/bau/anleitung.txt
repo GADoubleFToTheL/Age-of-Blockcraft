@@ -24,6 +24,28 @@ Alles wirkt sofort und ist beim nächsten Start noch da.
 - "Vorgabe wiederherstellen" setzt nur die Seite zurück, die gerade offen ist.
 - Wechselst du zu einem anderen Programm (Alt+Tab), wartet das Spiel im Menü.
 
+EIGENE FIGUREN (neu)
+--------------------
+Alle Einheiten, der Anführer und die fünf Klassen sind neu gemacht:
+- Jede Figur erkennst du an einem Merkmal: Sammler an der Lederschürze,
+  Speerträger am runden Schild, Schwertkämpfer am Helm mit Nasenschutz,
+  Pistolenschütze am Zweispitz, der Anführer an der Krone ...
+- Jeder Soldat hält die Waffe, mit der er kämpft.
+- Blau gehört dir, Rot dem Roten Volk. Gefärbt sind nur Kleidung und Armbinden.
+
+JEDES HAUS ZEIGT, WAS ES IST (neu)
+----------------------------------
+Alle elf Gebäude haben ein eigenes Modell. Man erkennt sie am Umriss, auch
+aus der Kartenansicht:
+- Hütte mit Strohhaube, Lager mit Waren und Banner, Schmiede mit Kamin und
+  Hammer auf dem First, Kaserne mit Schilden auf dem Dach, Schmelze als runder
+  Lehmofen, Rennofen als hoher Schacht, Pulvermühle mit großem Rad ...
+- Die Farbe des Volkes tragen nur noch Fahnen, Planen, Vorhänge und Schilde:
+  Blau gehört dir, Rot dem Roten Volk.
+- Eine Baustelle wächst Schicht für Schicht zwischen vier Gerüststangen.
+- Hütte und Schmiede rauchen immer ein wenig. Schmelze und Rennofen rauchen
+  nur, solange sie arbeiten, und bei der Pulvermühle dreht sich dann das Rad.
+  Steht alles still, fehlt Material.
 EIGENE BILDER (neu)
 -------------------
 - Alle Blöcke, alle Gegenstände und alle Fähigkeiten sind jetzt eigens für
@@ -817,19 +839,17 @@ AUS ETAPPE 9: OPTIK
 Am Spielablauf hat sich nichts geändert, nur am Aussehen:
 - Blöcke haben Texturen (Gras, Erde, Stein, Stamm, Laub, Lehm, Erze).
 - Dorfbewohner, Soldaten und deine Figur sind kleine Figuren, die laufen,
-  arbeiten und zuschlagen. Das Rote Volk ist rötlich eingefärbt.
-- Gebäude sind Modelle (Zelt, Unterstand, Ofen, Werkstatt, Haus mit Fahne ...).
-  Eine Baustelle ist durchsichtig und wächst mit dem Baufortschritt.
+  arbeiten und zuschlagen.
 - Alle Fenster, Knöpfe und die Leiste unten haben einen gemeinsamen braunen
   Stil. Jeder Gegenstand hat ein eigenes Bild.
 - Weicheres Licht und Dunst in der Ferne (in der Kartenansicht nur
   dort, wo der Boden aufhört).
-- Schräge Kanten sind glatt, vorher waren sie kleine Treppen. Das Blechdach der
-  Schmiede flimmert nicht mehr rot und grau.
+- Schräge Kanten sind glatt, vorher waren sie kleine Treppen.
 - Die Gebäude-Leiste der Kartenansicht bricht in eine zweite Zeile um,
   wenn nicht alle Knöpfe nebeneinander passen.
-Die Bilder der Blöcke, Gegenstände und Fähigkeiten sind eigens für dieses Spiel
-gemacht. Der Rest stammt von Kenney (www.kenney.nl), Lizenz CC0.
+Fenster, Mündungsfeuer, das Werkzeug in der Hand und die Bewegungen der Figuren
+stammen von Kenney (www.kenney.nl), Lizenz CC0. Alle übrigen Grafiken sind
+selbst gemacht.
 
 NEU: MEHR WALD, UND BÄUME WACHSEN NACH
 -------------------------------------

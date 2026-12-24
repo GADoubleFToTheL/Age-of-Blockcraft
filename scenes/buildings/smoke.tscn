@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/effects/smoke.png" id="1_puff"]
+
+[sub_resource type="Gradient" id="Gradient_fade"]
+offsets = PackedFloat32Array(0, 0.12, 0.55, 1)
+colors = PackedColorArray(0.62, 0.58, 0.6, 0, 0.74, 0.71, 0.72, 0.75, 0.95, 0.94, 0.94, 0.45, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_fade"]
+gradient = SubResource("Gradient_fade")
+
+[sub_resource type="Curve" id="Curve_grow"]
+_data = [Vector2(0, 0.35), 0.0, 1.4, 0, 0, Vector2(1, 1), 0.3, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_grow"]
+curve = SubResource("Curve_grow")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_rise"]
+emission_shape = 1
+emission_sphere_radius = 0.07
+angle_min = -30.0
+angle_max = 30.0
+direction = Vector3(0, 1, 0)
+spread = 9.0
+initial_velocity_min = 0.45
+initial_velocity_max = 0.65
+angular_velocity_min = -12.0
+angular_velocity_max = 12.0
+gravity = Vector3(0.12, 0, 0.03)
+scale_min = 0.7
+scale_max = 1.1
+scale_curve = SubResource("CurveTexture_grow")
+color_ramp = SubResource("GradientTexture1D_fade")
+anim_offset_max = 1.0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_puff"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+albedo_texture = ExtResource("1_puff")
+billboard_mode = 3
+billboard_keep_scale = true
+particles_anim_h_frames = 2
+particles_anim_v_frames = 2
+particles_anim_loop = false
+
+[sub_resource type="QuadMesh" id="QuadMesh_puff"]
+material = SubResource("StandardMaterial3D_puff")
+size = Vector2(0.7, 0.7)
+
+[node name="Smoke" type="GPUParticles3D"]
+visibility_range_end = 60.0
+cast_shadow = 0
+emitting = false
+amount = 6
+lifetime = 3.6
+visibility_aabb = AABB(-0.6, -0.4, -0.6, 2.2, 3.4, 1.8)
+process_material = SubResource("ParticleProcessMaterial_rise")
+draw_pass_1 = SubResource("QuadMesh_puff")

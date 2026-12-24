@@ -2,15 +2,15 @@ Lizenzen der Bestandteile von Age of Blockcraft
 
 === Eigene Grafiken ===
 
-Die Bilder der Blöcke, Gegenstände und Fähigkeiten, alle Figuren (Körper, Kleidung, Gesichter) und die Waffen
-der Soldaten sind eigene, mit KI-Hilfe berechnete Arbeit.
+Die Bilder der Blöcke, Gegenstände und Fähigkeiten, alle Gebäude, alle Figuren (Körper, Kleidung, Gesichter)
+und die Waffen der Soldaten sind eigene, mit KI-Hilfe berechnete Arbeit.
 
 === Grafiken von Kenney (www.kenney.nl) ===
 
 Lizenz: Creative Commons Zero (CC0 1.0) – frei verwendbar, auch verändert.
 https://creativecommons.org/publicdomain/zero/1.0/
 Verwendete Pakete: UI Pack - Adventure, Blocky Characters, Survival Kit,
-Castle Kit, Fantasy Town Kit, Blaster Kit, Mini Characters, Particle Pack.
+Blaster Kit, Mini Characters, Particle Pack.
 Werkzeug und Geschosse wurden umgefärbt. Aus Blocky Characters stammen nur Gerüst und Bewegungen der Figuren.
 
 === Töne und Musik (CC0) ===
