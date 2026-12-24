@@ -21,6 +21,7 @@ static var settle_seconds: float = 60.0  ## so lange gilt ein Stand als vielleic
 static var _known: Dictionary = {}  ## Platz -> Kennung des Stands, den dieses Spiel geladen, geschrieben oder angekündigt hat (remember)
 static var _own: Dictionary = {}  ## dasselbe ohne den angekündigten: „Neues Spiel“ kündigt nur an, der Stand dort ist aus einem anderen Spiel
 static var _sound: Dictionary = {}  ## [Größe, Zeit] der Dateien, die dieses Spiel schon geprüft hat (_is_sound)
+static var _classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH).get("classes", {})
 
 
 static func path(slot: int) -> String:
@@ -122,9 +123,9 @@ static func _make_previous(slot: int, swapped: bool = false) -> void:
 		_move_over(replaced, previous_path(slot) if not swapped and game in [_game(replaced), -1] else other_game_path(slot), slot)
 
 
-## Ist der vorige Stand aus einem anderen Spiel als diesem und als voriges Spiel nicht schon da?
+## Ist der vorige Stand aus einem anderen Spiel als diesem und das als voriges Spiel nicht schon genauso weit da (egal in welcher Fassung)?
 static func _previous_moves_on(slot: int, game: int) -> bool:
-	return not _game(previous_path(slot)) in [game, -1] and not supersedes(_header(other_game_path(slot)), _header(previous_path(slot)))
+	return not _game(previous_path(slot)) in [game, -1] and not supersedes(_header(other_game_path(slot)), _header(previous_path(slot)), ["game"])
 
 
 ## Was auf dem Startbildschirm keinen Platz mehr hat, sobald hier dieses Spiel gespeichert ist (header: seine Kopfdaten, {} = ein neues).
@@ -176,9 +177,9 @@ static func _move_over(from: String, to: String, slot: int) -> bool:
 
 
 ## Macht der erste Stand den zweiten überflüssig (Kopfdaten)? Nur im selben Spiel, wenn er mindestens so weit gespielt ist, und in
-## derselben Fassung: Was eine neuere gespeichert hat, lädt eine ältere nicht, den Stand davor vielleicht schon.
-static func supersedes(newer: Dictionary, older: Dictionary) -> bool:
-	return not newer.is_empty() and ["game", "version", "block_names"].all(func(key: String) -> bool: return newer.get(key) == older.get(key)) \
+## derselben Fassung: Eine ältere lädt den Stand einer neueren gar nicht, oder es fehlt danach etwas (keep_whole).
+static func supersedes(newer: Dictionary, older: Dictionary, same: Array = ["game", "version", "game_version", "block_names"]) -> bool:
+	return not newer.is_empty() and same.all(func(key: String) -> bool: return newer.get(key) == older.get(key)) \
 		and float(newer.get("play_time", 0.0)) >= float(older.get("play_time", 0.0))
 
 
@@ -236,6 +237,15 @@ static func take(slot: int, which: int) -> bool:
 		return false
 	_make_previous(slot, swap)
 	return true
+
+
+## Der letzte Stand ist aus einer neueren Fassung, und hier fehlt etwas daraus. Schon beim Beenden wird er überschrieben. Damit ihn die
+## neuere noch anbietet, steht er deshalb auch als voriges Spiel da. false = dort liegt ein anderes, dann bleibt nur seine Datei.
+static func keep_whole(slot: int) -> bool:
+	var other: String = other_game_path(slot)
+	if not FileAccess.file_exists(other) and DirAccess.copy_absolute(path(slot), other) != OK:
+		DirAccess.remove_absolute(other)
+	return supersedes(_header(other), _header(path(slot)))
 
 
 ## Liegt auf dem Platz ein Stand (auch ein unlesbarer)?
@@ -355,7 +365,9 @@ static func problem(header: Dictionary, block_names: Array, modes: Dictionary) -
 	if not modes.has(header.get("mode", "")):
 		return "Den Spielmodus gibt es nicht mehr"
 	var saved: Array = header.get("block_names", [])
-	if saved.size() > block_names.size() and saved.slice(0, block_names.size()) == block_names:
+	var class_id: String = header.get("class", "")  # "" = von früher, dann wird sie noch gewählt
+	if saved.size() > block_names.size() and saved.slice(0, block_names.size()) == block_names \
+			or not class_id.is_empty() and not _classes.has(class_id):
 		return "Stammt aus einer neueren Spielversion"
 	if saved != block_names.slice(0, saved.size()):
 		return "Passt nicht mehr zu den Blöcken des Spiels"

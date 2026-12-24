@@ -69,9 +69,14 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   `slot_1_damaged_1.sav` … (beschädigte): Beide bleiben liegen. Dazu nur während des Schreibens `slot_1.sav.tmp` (der neue) und
   `slot_1_previous.sav.tmp` (der ersetzte). In der Datei stehen Kopfdaten, Stand und eine Prüfzahl (MD5 über beides). Stände von vor der Prüfzahl
   gelten als heil, wenn sie wieder gepackt genau dieselben Bytes ergeben; ein geänderter Wert fällt dort nicht immer auf.
-- Eine Datei wird nur überschrieben, wenn ein anderer Stand sie überflüssig macht (`supersedes`: dasselbe Spiel, dieselbe Fassung mit denselben Blöcken,
-  mindestens so weit gespielt) und der schon sicher auf der Platte liegt. Alles andere kommt vorher beiseite, deshalb immer `_move_over` statt `_move`,
-  wenn am Ziel etwas liegen kann. Nach einem Update mit neuen Blöcken bleibt so je Platz der letzte Stand von davor liegen.
+- Eine Datei wird nur überschrieben, wenn ein anderer Stand sie überflüssig macht (`supersedes`: dasselbe Spiel, dieselbe `game_version` mit denselben
+  Blöcken, mindestens so weit gespielt) und der schon sicher auf der Platte liegt. Alles andere kommt vorher beiseite, deshalb immer `_move_over` statt
+  `_move`, wenn am Ziel etwas liegen kann. Je Fassungswechsel und Spiel bleibt so der letzte Stand von davor liegen. Im Editor heißt jede Fassung
+  gleich (`0.1 (Entwicklung)`), dort zählen nur die Blöcke.
+- Eine ältere Fassung erkennt einen neueren Stand an den Kopfdaten (`problem`: mehr Blöcke, unbekannte Klasse) oder erst nach dem Laden: `World._missing`
+  zählt Gebäude, Leute, Gegenstände und Fähigkeiten im Stand, die `data/` nicht kennt. Fehlt etwas, legt `keep_whole` den vollen Stand als voriges
+  Spiel daneben. Das stimmt nur, solange aus `data/` nichts entfernt wird: `test_old_saves` schlägt dann an. Alles andere Unbekannte (Forschung,
+  Dorf-Vorrat, Verzauberungen) bleibt beim Laden und Speichern unverändert im Stand.
 - Godot kann nicht erzwingen, dass etwas wirklich auf der Platte ist, und Windows löscht beim Umbenennen erst das Ziel. Deshalb die Reihenfolge in
   `SaveGame.store`: neuen schreiben und zurücklesen, bisherigen beiseite, neuer bekommt seinen Namen, erst dann wird der bisherige zum vorigen. Scheitert
   ein Umbenennen, kommt er zurück. Ein eigener Stand wird erst nach einer Minute zum vorigen (`settle_seconds`), einer aus einem zweiten Fenster sofort.
@@ -79,8 +84,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Zwei Spiele je Platz: Hat der ersetzte Stand eine andere Kennung (`game` in den Kopfdaten) als der neue, wird er nicht zum vorigen Stand, sondern zum
   vorigen Spiel (`_make_previous`). Weiterspielen ersetzt es nie; `take` tauscht die beiden. Stände von früher haben keine Kennung, `_load` nimmt dann
   eine aus dem Inhalt. Testdaten brauchen `game`, sonst zählt jeder Stand als eigenes Spiel.
-- Was gleich vom Startbildschirm verschwindet, sagt `displaced` voraus (Warnung bei „Neues Spiel“, Rückfrage). Ändert sich das Umräumen in `store`,
-  `_make_previous` oder `take`, muss es mitziehen: `test_nothing_disappears_unannounced` geht alle Lagen durch.
+- Was gleich vom Startbildschirm verschwindet, sagt `displaced` voraus (Warnung bei „Neues Spiel“, Rückfrage), bei „Vorigen Stand laden“ die orange
+  Zeile in `MainMenu._show_slots`. Ändert sich das Umräumen in `store`, `_make_previous` oder `take`, müssen beide mitziehen:
+  `test_nothing_disappears_unannounced` geht alle Lagen durch.
 - `World.save_game` sammelt alles im selben Bild ein. Das Gelände liegt schon bereit: `WorldAccess` packt jeden geänderten Abschnitt am Ende des Bildes
   (`saved_sections`). Aus dem Zwischenspeicher des Geländes (`VoxelStreamMemory`) dauerte es manchmal über eine Minute, weil Laden dort Vorrang hat.
   Eingesammelt und geschrieben (`store`) wird auf zwei Bilder verteilt, sonst ruckelt es. Was eine Sitzung schon

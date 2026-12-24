@@ -223,8 +223,14 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
   „Voriges Spiel laden“. Dann tauschen die beiden. Weiterspielen ersetzt das andere nie. Erst ein drittes Spiel auf demselben Platz verdrängt das vorige
   vom Startbildschirm; davor steht orange da, welches. Gelöscht wird es auch dann nicht, seine Datei bleibt mit neuem Namen im selben Ordner.
   Erkannt werden Spiele an einer Kennung in den Kopfdaten (`game`), bei Ständen von früher ergibt sie sich aus dem Inhalt.
-- **Stand aus einer neueren Fassung** (jemand startet noch einmal eine ältere): Er steht als „nicht ladbar: …“ da, auch als voriges Spiel. Lädt der
-  Stand davor noch, bietet der Platz ihn an. Wer ihn nimmt, sieht den neueren danach als voriges Spiel; ist das schon belegt, bleibt nur seine Datei.
+- **Stand aus einer neueren Fassung** (jemand startet noch einmal eine ältere):
+  - Hat er neue Blöcke oder eine Klasse, die es hier nicht gibt, steht er als „nicht ladbar: Stammt aus einer neueren Spielversion“ da, auch als voriges
+    Spiel. Lädt der Stand davor noch, bietet der Platz ihn an. Wer ihn nimmt, sieht den neueren danach als voriges Spiel. Ist das schon belegt, steht
+    vorher orange da, dass der neuere vom Startbildschirm verschwindet, und seine Datei bleibt.
+  - Kennt die ältere nur einzelne Gebäude, Leute, Gegenstände oder Fähigkeiten nicht, lädt sie ihn ohne diese. 20 Sekunden lang steht unten, was fehlt,
+    z. B. „2 Gebäude, 1 Mensch“, und dass man am besten die neueste Version startet. Gespeichert wird weiter. Weil schon das Beenden speichert, steht der
+    volle Stand ab dem Laden auch als voriges Spiel da: Dort findet ihn die neueste Version wieder. Ist das schon belegt, bleibt nur seine Datei.
+- **Nach jedem Fassungswechsel** bleibt vom Spiel der letzte Stand der alten Fassung liegen, auch wenn danach oft gespeichert wird: eine Datei je Wechsel.
 - **Speichern geht sofort,** auch kurz nach dem Start, wenn die Landschaft noch lädt. Der Stand zeigt genau den Augenblick, in dem es beginnt.
 - **Rückfrage vor dem Überschreiben:** Liegt auf dem Platz inzwischen ein anderer Stand (Spiel in zwei Fenstern offen, Datei hineinkopiert), steht
   das Spiel still und zeigt beide mit Klasse, Spielzeit und Datum: „Überschreiben“, „Nicht speichern“ oder Esc. Verschwindet dadurch ein weiteres Spiel
