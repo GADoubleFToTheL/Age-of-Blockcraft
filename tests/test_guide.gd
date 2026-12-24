@@ -11,7 +11,6 @@ var _milestones: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
 var _village: Village
 var _inventory: Inventory
 var _guide: Guide
-var _screen: SubViewport
 var _hud: Hud
 var _real_path: String
 
@@ -53,11 +52,11 @@ func _build(id: String, progress: float = 1.0) -> Building:
 
 ## Der Kasten in einem Bildschirm dieser Größe. Seine Uhr läuft nur, wenn der Test sie stellt.
 func _show_card(size: Vector2i = Vector2i(1280, 720)) -> GuideCard:
-	_screen = auto_free(SubViewport.new())
-	_screen.size = size
-	add_child(_screen)
+	var screen: SubViewport = auto_free(SubViewport.new())
+	screen.size = size
+	add_child(screen)
 	_hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
-	_screen.add_child(_hud)
+	screen.add_child(_hud)
 	_hud.setup(_inventory, _items, _buildings)
 	_hud.show_village(_village)
 	_hud.show_guide(_guide)
@@ -67,10 +66,9 @@ func _show_card(size: Vector2i = Vector2i(1280, 720)) -> GuideCard:
 
 
 ## Welcher Schritt gerade offen ist, z. B. "building storehouse".
-func _open(guide: Guide = _guide) -> String:
-	guide.update()
-	var trigger: Dictionary = {"type": "Ende", "id": ""} if guide.open == guide.steps.size() else guide.steps[guide.open]["trigger"]
-	return ("%s %s" % [trigger["type"], trigger["id"]]).strip_edges()
+func _open() -> String:
+	_guide.update()
+	return "Ende" if _guide.open == _guide.steps.size() else "{type} {id}".format(_guide.steps[_guide.open]["trigger"])
 
 
 func test_the_data_fits_the_game() -> void:
@@ -80,7 +78,7 @@ func test_the_data_fits_the_game() -> void:
 		var trigger: Dictionary = _guide.steps[i]["trigger"]
 		assert_bool(known.get(trigger["type"], {}).has(trigger["id"])).override_failure_message("Schritt %d: %s gibt es nicht" % [i + 1, trigger]).is_true()
 		assert_bool(trigger["type"] == "milestone").is_equal(_guide.steps[i].has("unit"))  # „Erster Soldat“: Der Stand braucht die Einheit
-		assert_int(int(_guide.steps[i].get("age", known[trigger["type"]][trigger["id"]].get("age", 1)))).is_equal(1)  # alles in der Steinzeit
+		assert_int(int(known[trigger["type"]][trigger["id"]].get("age", 1))).is_equal(1)  # alles in der Steinzeit
 		if _guide.steps[i].has("unit"):
 			assert_str(_units[_guide.steps[i]["unit"]]["trained_in"]).is_equal(_guide.steps[i - 1]["trigger"]["id"])
 	for mode_id: String in GameData.load_json(GameData.MODES_PATH):

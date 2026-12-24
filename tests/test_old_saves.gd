@@ -4,6 +4,8 @@ extends GdUnitTestSuite
 
 const WORLD: PackedScene = preload("res://scenes/world.tscn")
 const SAVES: String = "res://tests/saves"
+## Bei diesem Schritt geht die Einführung weiter, sonst beim ersten. Wo 4 steht, hat das Dorf schon ein Lager.
+const FIRST_STEP: Dictionary = {"leute_warten.sav": 4, "mit_klasse_44min.sav": 4, "mit_pruefzahl.sav": 4, "einfuehrung_fertig.sav": 11}
 
 
 func before() -> void:
@@ -61,6 +63,6 @@ func test_old_saves_still_load() -> void:
 		assert_str(world._player._hud._hint.text).override_failure_message("%s: %s" % [file, world._player._hud._hint.text]).not_contains("neueren Spielversion")
 		assert_float(world._ai._leader_left).is_equal(float(saved["ai"].get("leader_left", 0.0)))  # Wartezeit des Anführers
 		assert_int(world._guide.open + 1).override_failure_message("%s beginnt die Einführung bei Schritt %d" % [file, world._guide.open + 1]) \
-			.is_equal(4 if file in ["leute_warten.sav", "mit_klasse_44min.sav", "mit_pruefzahl.sav"] else 1)  # dort steht schon ein Lager
-		assert_bool(world._guide.done).is_false()
+			.is_equal(FIRST_STEP.get(file, 1))
+		assert_bool(world._guide.done).is_equal(file == "einfuehrung_fertig.sav")  # die Hütte fehlt dort wieder, vorbei bleibt vorbei
 		world.free()

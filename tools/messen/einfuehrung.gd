@@ -1,7 +1,7 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Testlauf der Einführung: ein Neuling, der nur den Kasten „Nächster Schritt“ liest. Wann hat er Lager, erste Forschung und Kaserne?
-	## Er denkt bei jedem neuen Schritt 20 Sekunden nach und tut dann nur, was dasteht: Er drückt die Tasten, die im Text in Klammern
-	## stehen, klickt an, was im Text genannt wird, und holt selbst, was die unterste Zeile als fehlend nennt. Wege springt er, wartet dafür
+	## Er denkt bei jedem neuen Schritt 20 Sekunden nach und tut dann nur, was dasteht: Er kennt nur Tasten, die schon einmal im Kasten
+	## standen, klickt an, was der Text nennt, und holt selbst, was die unterste Zeile als fehlend nennt. Wege springt er, wartet dafür
 	## aber je 5 Blöcke eine Sekunde. Hängt er länger als STUR Sekunden an einem Schritt, ist die Einführung dort nicht zu verstehen.
 	## Umgebung: MODUS (Vorgabe Normal), KLASSE (Krieger), STUFE (Mittel), DENKT (20), STUR (420), DAUER (Spielsekunden, Vorgabe 1500).
 	## Aufruf: EXTRA="--rendering-method dummy --fixed-fps 60 --disable-render-loop" tools/schauen.sh einfuehrung tools/messen/einfuehrung.gd 900
@@ -13,6 +13,7 @@ class Driver extends "res://_schau/helfer.gd":
 	var hud: Hud
 	var card: GuideCard
 	var _merkt: float = 0.0  ## wann die letzte Zwischenmeldung kam
+	var _gelernt: Dictionary = {}  ## Eingabe -> Taste, sobald sie einmal im Kasten stand
 
 	func _env(name: String, sonst: String) -> String:
 		return OS.get_environment(name) if OS.get_environment(name) != "" else sonst
@@ -46,15 +47,18 @@ class Driver extends "res://_schau/helfer.gd":
 	func _stand() -> String:
 		return card._status.text if is_instance_valid(card) and card.visible else ""
 
-	## Die n-te Taste, die im Text in eckigen Klammern steht, als Ereignis. Steht sie nicht da, weiß der Neuling nicht weiter.
-	func _taste(n: int) -> InputEvent:
-		var gefunden: Array[RegExMatch] = RegEx.create_from_string("\\[([^\\]]+)\\]").search_all(card._text.text)
-		var name: String = gefunden[n].get_string(1) if n < gefunden.size() else ""
-		for action: String in Controls.actions():
-			if InputMap.has_action(action) and Controls.name_of(Controls.code_of(action)) == name:
-				return InputMap.action_get_events(action)[0]
-		print("= FEHLER: Taste %d fehlt im Text: %s" % [n, card._text.text])
-		return null
+	## Merkt sich die Tasten, die im Text in eckigen Klammern stehen.
+	func _lies(text: String) -> void:
+		for fund: RegExMatch in RegEx.create_from_string("\\[([^\\]]+)\\]").search_all(text):
+			for action: String in Controls.actions():
+				if InputMap.has_action(action) and Controls.name_of(Controls.code_of(action)) == fund.get_string(1):
+					_gelernt[action] = InputMap.action_get_events(action)[0]
+
+	func _taste(action: String) -> InputEvent:
+		if not _gelernt.has(action):
+			print("= FEHLER: Die Taste für „%s“ stand noch nie im Kasten" % Controls.actions()[action]["name"]); get_tree().quit(1)
+			return InputMap.action_get_events(action)[0]
+		return _gelernt[action]
 
 	# --- Drücken und Klicken ---
 	func _druecke(taste: InputEvent, unten: bool) -> void:
@@ -140,63 +144,62 @@ class Driver extends "res://_schau/helfer.gd":
 		return []
 
 	## Hackt an Bäumen, bis genug da ist. genug: fragt nach jedem Block.
-	func _holz(genug: Callable, maus: InputEvent) -> void:
+	func _holz(genug: Callable) -> void:
 		var stamm: Array[Vector3i] = _baum()
 		if stamm.is_empty(): print("= FEHLER: kein Baum in der Nähe"); await _warte(20.0); return
 		await _geh(_platz_vor(AABB(stamm[0], Vector3.ONE), [2.0, 3.0]))
-		await _druecke(maus, true)
+		await _druecke(_taste("mine"), true)
 		for c: Vector3i in stamm:
 			var bis: float = _zeit() + 12.0
 			while wa.block_at(c) == "log" and _zeit() < bis:
 				_schau(Vector3(c) + Vector3.ONE * 0.5); await _warte(0.05)
 			if genug.call(): break
-		await _druecke(maus, false)
+		await _druecke(_taste("mine"), false)
 
 	## Gräbt schräg nach unten, ohne selbst in das Loch zu fallen, und dreht sich weiter, sobald er nichts mehr erreicht.
-	func _stein(genug: Callable, maus: InputEvent) -> void:
+	func _stein(genug: Callable) -> void:
 		for i: int in 18:
 			p._head.rotation.x = deg_to_rad(-58.0); p.rotation.y += deg_to_rad(20.0); p._place_head(); await _f(2)
 			var hit: VoxelRaycastResult = p._interaction.pointed_voxel()
 			if hit == null or p._interaction.pointed_thing(hit) != null: continue
-			await _druecke(maus, true)
+			await _druecke(_taste("mine"), true)
 			var ohne: float = 0.0
 			while ohne < 0.5 and not genug.call():
 				await _warte(0.1)
 				ohne = 0.0 if p._interaction.pointed_voxel() != null and p._interaction.pointed_thing(p._interaction.pointed_voxel()) == null else ohne + 0.1
-			await _druecke(maus, false)
+			await _druecke(_taste("mine"), false)
 			if genug.call(): return
 
 	## „Es fehlen: 28 Holz, 4 Stein“: holt es selbst. Ohne Spitzhacke kann er keinen Stein holen, dann wartet er auf seine Leute.
 	func _hole_was_fehlt() -> void:
 		await _zur_figur()
-		var links: InputEvent = InputMap.action_get_events("mine")[0]  # gelernt in Schritt 1
 		var fehlt: String = _stand(); var name: String = card._name.text
 		var genug := func(stoff: String) -> bool: return not _stand().contains(stoff) or card._name.text != name
 		if fehlt.contains("Holz"):
-			await _holz(genug.bind("Holz"), links)
+			await _holz(genug.bind("Holz"))
 		elif fehlt.contains("Stein") and _waehle("wood_pickaxe"):
-			await _stein(genug.bind("Stein"), links)
+			await _stein(genug.bind("Stein"))
 		else:
 			await _warte(5.0)
 
-	## Dreht am Mausrad, bis die Spitzhacke in der Hand ist (gelernt in Schritt 7).
+	## Dreht am Mausrad, bis die Spitzhacke in der Hand ist.
 	func _waehle(id: String) -> bool:
 		if p.inventory.count(id) == 0: return false
 		for i: int in p.inventory.hotbar_size:
 			if p.inventory.get_selected().get("item", "") == id: return true
-			var e := InputMap.action_get_events("hotbar_next")[0].duplicate() as InputEventMouseButton
+			var e := _taste("hotbar_next").duplicate() as InputEventMouseButton
 			for unten: bool in [true, false]: e.pressed = unten; Input.parse_input_event(e.duplicate())
 			Input.flush_buffered_events()
 		return p.inventory.get_selected().get("item", "") == id
 
 	# --- Fenster und Karte ---
 	func _zur_figur() -> void:
-		if p._window != null: await _tippe(InputMap.action_get_events("release_mouse")[0])  # Esc schließt jedes Fenster
-		if p._map_view.active: await _tippe(InputMap.action_get_events("map_view")[0])
+		if p._window != null: await _tippe(_taste("release_mouse"))  # Esc schließt jedes Fenster
+		if p._map_view.active: await _tippe(_taste("map_view"))
 
 	func _zur_karte() -> void:
-		if p._window != null: await _tippe(InputMap.action_get_events("release_mouse")[0])
-		if not p._map_view.active: await _tippe(InputMap.action_get_events("map_view")[0])
+		if p._window != null: await _tippe(_taste("release_mouse"))
+		if not p._map_view.active: await _tippe(_taste("map_view"))
 
 	## Klickt unten auf das Gebäude und dann auf den ersten Fleck, an dem der Kasten grün ist, von der Bildmitte nach außen.
 	func _baue_auf_der_karte(gebaeude: String) -> bool:
@@ -216,8 +219,7 @@ class Driver extends "res://_schau/helfer.gd":
 	# --- Die Schritte: was ein Leser aus dem Text macht ---
 	func _tu(name: String) -> void:
 		if name.contains("Holz hacken") or name.contains("Holz sammeln"):
-			var maus: InputEvent = _taste(4) if name.contains("hacken") else InputMap.action_get_events("mine")[0]
-			await _holz(func() -> bool: return _name() != name, maus)
+			await _holz(func() -> bool: return _name() != name)
 		elif name == "Lager bauen":
 			await _lager()
 		elif name.contains("Bretter"):
@@ -231,30 +233,29 @@ class Driver extends "res://_schau/helfer.gd":
 		elif name.contains("erforschen"):
 			if _stand().begins_with("Es fehlen"): await _hole_was_fehlt(); return
 			if p._window != hud.research_tree:
-				await _zur_figur(); await _tippe(_taste(0))
+				await _zur_figur(); await _tippe(_taste("research"))
 			if not await _knopf(name.trim_suffix(" erforschen")): await _warte(2.0)
 		elif name.contains("Soldaten"):
 			await _soldat()
 
 	func _lager() -> void:
-		var maus: InputEvent = _taste(1)
 		if not _stand().begins_with("Im Bau"):
 			if _stand().begins_with("Es fehlen"): await _hole_was_fehlt(); return
-			await _tippe(_taste(0))
+			await _tippe(_taste("build"))
 			for i: int in 36:  # umschauen, bis der Kasten grün ist
 				p._head.rotation.x = deg_to_rad([-20.0, -28.0, -14.0][i / 12]); p.rotation.y += TAU / 12.0; p._place_head(); await _warte(0.5)
 				if p._build_mode._problem.is_empty() and p._build_mode._ghost.visible: break
 			if not p._build_mode._problem.is_empty():
-				print("* Lager: ", p._build_mode._problem); await _tippe(_taste(0)); return
-			await _tippe(maus)
+				print("* Lager: ", p._build_mode._problem); await _tippe(_taste("build")); return
+			await _tippe(_taste("mine"))
 		var site: Building = w._village.buildings.back() if not w._village.buildings.is_empty() else null
 		if site == null or site.is_finished(): return
 		if p.global_position.distance_to(site.get_aabb().get_center()) > 8.0: await _geh(_platz_vor(site.get_aabb(), [4.0, 5.0, 6.0]))
 		_schau(site.get_aabb().get_center())
-		await _druecke(maus, true)
+		await _druecke(_taste("mine"), true)
 		var bis: float = _zeit() + 40.0
 		while not site.is_finished() and _zeit() < bis: await _warte(0.2)
-		await _druecke(maus, false)
+		await _druecke(_taste("mine"), false)
 
 	func _feld(item: String) -> ItemSlot:
 		for i: int in p.inventory.size():
@@ -267,20 +268,19 @@ class Driver extends "res://_schau/helfer.gd":
 		return null
 
 	func _bretter() -> void:
-		var holz: Dictionary = {"count": p.inventory.count("wood")}
-		if holz["count"] == 0:  # alles Holz liegt im Dorf-Vorrat oder ist verbaut: noch einen Baum fällen
+		if p.inventory.count("wood") == 0:  # alles Holz liegt im Dorf-Vorrat oder ist verbaut: noch einen Baum fällen
 			await _zur_figur()
-			await _holz(func() -> bool: return p.inventory.count("wood") >= 4, InputMap.action_get_events("mine")[0]); return
-		if p._window == null: await _zur_figur(); await _tippe(_taste(0))
+			await _holz(func() -> bool: return p.inventory.count("wood") >= 4); return
+		if p._window == null: await _zur_figur(); await _tippe(_taste("inventory"))
 		await _klicke(_mitte(_feld("wood")))
 		await _klicke(_mitte(hud.inventory_window._grid_slots[0]))
 		var name: String = card._name.text
 		for i: int in 8:
 			await _klicke(_mitte(hud.inventory_window._result_slot))
 			if _name() != name or p.inventory.grid[0].is_empty(): break
-		if _name() == name: await _tippe(_taste(0))  # zu wenig Holz: Fenster zu und von vorn
+		if _name() == name: await _tippe(_taste("inventory"))  # zu wenig Holz: Fenster zu und von vorn
 
-	## Legt ein Rezept nach dem Muster, das die Liste zeigt: je Feld ein Stück mit der rechten Maustaste.
+	## Legt ein Rezept nach dem Muster, das die Liste zeigt: je Feld ein Stück mit der rechten Maustaste (steht unten im Fenster).
 	func _lege(rezept: String, felder: Dictionary) -> void:
 		var fenster: InventoryWindow = hud.inventory_window; var liste: ItemList = fenster._recipe_list
 		for i: int in liste.item_count:
@@ -302,29 +302,27 @@ class Driver extends "res://_schau/helfer.gd":
 		await _klicke(_mitte(fenster._result_slot))
 		if not p.inventory.hand.is_empty(): await _klicke(_mitte(_leeres_feld()))
 
-	func _an_gebaeude(id: String, taste: InputEvent) -> bool:
+	func _an_gebaeude(id: String) -> bool:
 		await _zur_figur()
 		for b: Building in w._village.buildings:
 			if b.building_id != id or not b.is_finished(): continue
 			var ort: Vector3 = _platz_vor(b.get_aim_aabb(), [2.0, 3.0, 4.0, 5.0])
 			if ort == Vector3.INF: print("* Kein Platz vor ", id); return false
 			await _geh(ort); _schau(b.get_aim_aabb().get_center()); await _f(5)
-			await _tippe(taste)
-			if p._window == null:
-				var hit: VoxelRaycastResult = p._interaction.pointed_voxel()
-				print("* %s ging nicht auf: im Fadenkreuz %s, %s, Maus %d, Karte %s, bei %s, Haus %s, Taste %s" % [id, p._interaction.usable_building, "" if hit == null else wa.block_at(hit.position), Input.mouse_mode, p._map_view.active, p.global_position, b.get_aim_aabb(), taste.as_text()])
+			await _tippe(_taste("interact"))
+			if p._window == null: print("* %s ging nicht auf: im Fadenkreuz %s, Figur bei %s, Haus %s" % [id, p._interaction.usable_building, p.global_position, b.get_aim_aabb()])
 			return p._window != null
 		return false
 
 	func _spitzhacke() -> void:
-		if not await _an_gebaeude("workbench", _taste(1)): await _warte(5.0); return
+		if not await _an_gebaeude("workbench"): await _warte(5.0); return
 		if p.inventory.count("stick") < 2: await _lege("Stock", {"planks": [0]})
 		await _lege("Holz-Spitzhacke", {"planks": [1, 3, 5], "stick": [4, 7]})
 
 	func _soldat() -> void:
 		if _stand().begins_with("In Ausbildung"): await _warte(2.0); return
 		if _stand().begins_with("Es fehlen"): await _hole_was_fehlt(); return
-		if not await _an_gebaeude("barracks", _taste(0)): await _warte(5.0); return
+		if not await _an_gebaeude("barracks"): await _warte(5.0); return
 		for zeile: Node in hud.train_window._rows.get_children():
 			if (zeile.get_child(0) as Label).text.begins_with("Keulenkämpfer") and card._text.text.contains("Keulenkämpfer"):
 				await _klicke(_mitte(zeile.get_child(1)))
@@ -344,11 +342,11 @@ class Driver extends "res://_schau/helfer.gd":
 			if not is_instance_valid(card) or card.is_queued_for_deletion(): break
 			var name: String = _name()
 			if name.is_empty() and p._window != null and not card.visible:  # hinter dem Fenster ist er weg: Fenster zu, um weiterzulesen
-				await _warte(2.0); await _tippe(InputMap.action_get_events("release_mouse")[0])
+				await _warte(2.0); await _tippe(_taste("release_mouse"))
 			elif name.is_empty() or name.begins_with("Dein Dorf"): await _warte(0.5)
 			elif name != zuletzt:
 				print("= %s  %s %s | %s | %s" % [_uhr(_zeit()), card._number.text, name, card._text.text, card._status.text])
-				zuletzt = name; seit = _zeit(); await _warte(denkt)
+				zuletzt = name; seit = _zeit(); _lies(card._text.text); await _warte(denkt)
 			elif _zeit() - seit > stur:
 				print("= HÄNGT bei „%s“ seit %d s: %s" % [name, _zeit() - seit, _stand()]); get_tree().quit(1); return
 			else:
