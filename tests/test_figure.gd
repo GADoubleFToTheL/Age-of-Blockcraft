@@ -28,7 +28,8 @@ func test_a_hat_does_not_shrink_the_body() -> void:
 		var figure: Figure = auto_free(Figure.create(_models()[id], 1.7, Color.WHITE))
 		var bounds: AABB = figure.transform * Models.bounds_of(figure)
 		assert_float(bounds.position.y).override_failure_message("%s steht nicht auf dem Boden: %.3f" % [id, bounds.position.y]).is_equal_approx(0.0, 0.02)
-		var neck: float = (figure.find_child("head", true, false) as Node3D).position.y * 1.7 / Figure.MODEL_HEIGHT
+		add_child(figure)
+		var neck: float = (figure.find_child("head", true, false) as Node3D).global_position.y
 		assert_float(neck).override_failure_message("%s: Kopf sitzt bei %.3f" % [id, neck]).is_equal_approx(1.9 * 1.7 / 2.7, 0.01)
 		assert_float(bounds.end.y).override_failure_message("%s ist %.2f hoch" % [id, bounds.end.y]).is_between(1.7, 2.05 if id.begins_with("Einheit") else 2.2)
 
@@ -43,6 +44,7 @@ func test_folk_colour_is_shared_but_never_mixed_up() -> void:
 
 
 ## Freund und Feind erkennt man an der Kleidung: Jede Einheit trägt genug Volksfarbe, aber niemand ist ganz eingefärbt (Haut, Haar und Leder bleiben).
+## Klassen gibt es nur als eigene Spielfigur, ihnen genügt eine Schärpe.
 ## Unter 0,2 darf der Alpha-Kanal nicht fallen, sonst übermalt Godot die Stelle beim Einlesen.
 func test_everybody_wears_the_folk_colour() -> void:
 	for id: String in _models():
@@ -57,7 +59,7 @@ func test_everybody_wears_the_folk_colour() -> void:
 				dyed += int(alpha < 0.5)
 				lowest = minf(lowest, alpha)
 		var share: float = 16.0 * dyed / (picture.get_width() * picture.get_height())
-		assert_float(share).override_failure_message("%s trägt auf %.0f %% des Bilds Volksfarbe" % [id, share * 100.0]).is_between(0.08 if id.begins_with("Einheit") else 0.03, 0.6)
+		assert_float(share).override_failure_message("%s trägt auf %.0f %% des Bilds Volksfarbe" % [id, share * 100.0]).is_between(0.08 if id.begins_with("Einheit") else 0.02, 0.6)
 		assert_float(lowest).override_failure_message("%s: Alpha %.2f" % [id, lowest]).is_greater(0.19)
 
 

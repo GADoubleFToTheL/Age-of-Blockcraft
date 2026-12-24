@@ -239,7 +239,7 @@
 		"warrior": {
 			"name": "Krieger",
 			"description": "Hält viel aus und schlägt rundum zu. Treffer geben ihm Energie. Macht eigene Soldaten stärker.",
-			"model": "character-o",
+			"model": "warrior",
 			"combat": true,
 			"effects": [
 				{ "stat": "max_health", "op": "mul", "value": 1.2 },
@@ -358,7 +358,7 @@
 		"builder": {
 			"name": "Baumeister",
 			"description": "Baut doppelt so schnell und sprengt Gestein in den Rucksack. Treibt seine Leute an. Abbauen gibt ihm Energie.",
-			"model": "character-b",
+			"model": "builder",
 			"effects": [
 				{ "stat": "build_speed", "op": "mul", "value": 2.0 },
 				{ "stat": "energy_on_block", "op": "add", "value": 2 }
@@ -473,7 +473,7 @@
 			"description": "Macht mit Bogen und Schusswaffen mehr Schaden und weicht aus. Startet mit Bogen und Pfeilen.",
 			"start_items": { "bow": 1, "arrow": 32 },
 			"weapon": "bow",
-			"model": "character-f",
+			"model": "marksman",
 			"combat": true,
 			"effects": [
 				{ "stat": "max_health", "op": "mul", "value": 0.9 },
