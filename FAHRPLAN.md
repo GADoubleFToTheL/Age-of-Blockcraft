@@ -30,6 +30,8 @@ Was der Besitzer beim Spielen gemerkt hat. Hat immer Vorrang vor der Reihenfolge
 Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespräch, dann wird es zurückgedreht.
 
 - **Nicht mehr fragen** (24.12.2026, dein Wunsch): Das Team baut ohne OK weiter. Ausgenommen bleibt nur, was unter „Nie ohne mich“ in `CLAUDE.md` steht.
+- **Lautstärken neu abgestimmt** (24.12.2026, zu 1.5): Reihenfolge im Alltag ist Warnung und eigener Schaden, eigene Handlung, Kampf in der Nähe, Dorf, Musik. Zurückdrehen: `"volume"` je Ton in `data/sounds.json`.
+- **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
 
 ## Etappe 1 – Reparieren
 
@@ -64,7 +66,9 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Ziel: Gleichmäßige Bewegung, weiches Drehen in etwa 0,2 Sekunden.
   Fertig, wenn: Messung bei 144 Bildern: kein Bild ohne Bewegung beim Gehen, keine Figur dreht sich in einem Bild mehr als 20 Grad, der Blick folgt der Maus im nächsten Bild. Nach Laden, Wiederkehr und Ausweichsprung rutscht niemand quer durchs Bild.
   Hinweis: `common/physics_interpolation` in `project.godot`, bei jedem Versetzen `reset_physics_interpolation()`. Kamera, Karte, Geschosse und Leute einzeln prüfen.
-- [~] **1.5 Töne sind klar und ausgewogen** (klein) – in Arbeit seit 24.12.2026, 02:30
+- [x] **1.5 Töne sind klar und ausgewogen** (klein) – fertig am 24.12.2026, Dauer rund 1 Std. 30 Min. reine Arbeitszeit
+  Ergebnis: Alles in der Welt klingt klarer, weil die Engine den Tönen keine Höhen mehr wegnimmt. Steinklopfen ist jetzt deutlich zu hören, auch in der Außensicht (gehört wird am Kopf der Figur, in der Karte an deren Kamera). Einen Block setzen klingt nach Hinstellen statt nach Zerbrechen, mit je drei Fassungen für Stein, Holz und Erde. Eigener Treffer, fertige Forschung, Meilenstein und neues Zeitalter sind lauter, Raketenabschuss, Schmelzofen, Wurf und Bogen leiser. 40 hämmernde Leute übersteuern nicht. Alles gemessen (`tools/messen/ton.gd`), unabhängig nachgemessen, aber noch von niemandem gehört.
+  Zum Ausprobieren: Mit Kopfhörern etwas Stein, Holz und Erde abbauen und wieder hinsetzen, dann mit V in die Außensicht und weiterklopfen. Später: eine Rakete auf eine Wand schießen. Ist die Explosion aus der Nähe zu laut, sag es.
   Heute: Die Engine nimmt allen Tönen in der Welt die Höhen, Steinklopfen geht in der Musik unter. Der eigene Treffer ist einer der leisesten Töne, die Rakete lauter als ihre Explosion. Einen Block setzen klingt wie zerbrechen.
   Fertig, wenn: Gemessen aus 3 Blöcken ohne Musik erreichen alle `hit_stone`-Dateien mindestens −28 LUFS. `player_hurt` höchstens 1 leiser als `strike`, `rocket` mindestens 2 leiser als `explosion`, `furnace` mindestens 3 leiser als `building_done`. Setzen spielt `place_…`, Entfernen `break_…`.
   Hinweis: `attenuation_filter_cutoff_hz = 20500` im gemeinsamen Abspieler (`scripts/world/sounds.gd`), `player_hurt` von −4 auf +3, `rocket` −6, `furnace` −8, `research_done` und `milestone` +5.
