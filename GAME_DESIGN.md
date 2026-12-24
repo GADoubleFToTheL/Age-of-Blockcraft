@@ -315,6 +315,8 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   umkehren, Lautstärke gesamt, Geräusche und Musik.
 - **Grafik:** drei Stufen (Niedrig, Mittel, Hoch), dazu einzeln Sichtweite, Schatten, Kantenglättung, Auflösung der Welt und Bilder pro Sekunde.
   Wer einzeln umstellt, spielt mit „Eigenen Werten“. Eine Stufe zu wählen verwirft sie, nur die Bildrate bleibt.
+- **Steuerung:** jede Eingabe mit ihrer Taste auf einen Blick, geordnet nach Figur, Karte und Leute befehlen. Namen und Reihenfolge stehen in
+  `data/controls.json`, die Taste kommt aus der echten Belegung.
 - Vorgaben und Stufen stehen in `data/settings.json`. Gemerkt wird nur, was der Spieler anders haben will (`user://options.cfg`): So kommen bessere
   Vorgaben aus einer neuen Fassung auch bei ihm an.
 - Ist ein anderes Programm vorne (Alt+Tab), wartet das Spiel im Menü.

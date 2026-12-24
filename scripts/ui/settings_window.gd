@@ -7,11 +7,15 @@ const SIZE := Vector2(1100, 610)  ## für alle Seiten gleich, sonst springen die
 const LABEL_WIDTH: float = 215.0
 const ROW_HEIGHT: float = 48.0  ## Platz für zwei Zeilen Text
 const CHOICE_WIDTH: float = 510.0  ## Seite „Grafik“: rechts davon stehen die Sätze, alle in einer Spalte
+const ACTION_WIDTH: float = 180.0  ## Seite „Steuerung“: So passen drei Spalten nebeneinander und 14 Zeilen untereinander, ohne Rollen
+const KEY_SIZE := Vector2(160, 27)
+const KEY_GAP := Vector2i(16, 2)
 
 ## Seite -> Name, Aufbau, Abschnitte für „Vorgabe wiederherstellen“, Hinweis unten
 var _pages: Dictionary = {
 	"general": ["Allgemein", _build_general, ["display", "mouse", "volume"], "Alles wirkt sofort."],
 	"graphics": ["Grafik", _build_graphics, ["graphics"], "Alles wirkt sofort. Mehr Sichtweite baut sich beim Weiterspielen auf."],
+	"controls": ["Steuerung", _build_controls, [], "So sind die Tasten belegt."],
 }
 var _shown: String = "general"
 var _tabs: Dictionary = {}  ## Seite -> ihr Knopf
@@ -124,6 +128,51 @@ func _build_graphics() -> void:
 		_add_row(_page, entry[0], _choice("graphics", entry[1], entry[2]), entry[3], CHOICE_WIDTH)
 
 
+## Alle Eingaben aus data/controls.json: die Figur in zwei Spalten, darunter ihre Schnellleiste, rechts daneben Karte und Leute.
+func _build_controls() -> void:
+	var page := HBoxContainer.new()
+	page.add_theme_constant_override("separation", KEY_GAP.x)
+	_page.add_child(page)
+	var figure: VBoxContainer = _add_column(page, KEY_GAP.y)
+	_add_heading(figure, "Figur")
+	var halves := HBoxContainer.new()
+	halves.add_theme_constant_override("separation", KEY_GAP.x)
+	figure.add_child(halves)
+	for group: String in ["figure", "windows"]:
+		_add_keys(_add_column(halves, KEY_GAP.y), group)
+	var bar: HBoxContainer = _add_key_row(figure, "Schnellleiste")
+	for action: String in _actions_in("hotbar"):
+		_add_key(bar, action).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var others: VBoxContainer = _add_column(page, KEY_GAP.y)
+	for block: Array in [["Karte", "map"], ["Leute befehlen", "units"]]:
+		_add_heading(others, block[0])
+		_add_keys(others, block[1])
+
+
+func _actions_in(group: String) -> Array:
+	return Controls.actions().keys().filter(func(action: String) -> bool: return Controls.actions()[action]["group"] == group)
+
+
+func _add_keys(column: VBoxContainer, group: String) -> void:
+	for action: String in _actions_in(group):
+		_add_key(_add_key_row(column, Controls.actions()[action]["name"]), action).custom_minimum_size.x = KEY_SIZE.x
+
+
+func _add_key_row(column: VBoxContainer, text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.custom_minimum_size.y = KEY_SIZE.y
+	column.add_child(row)
+	_add_label(row, text).custom_minimum_size.x = ACTION_WIDTH
+	return row
+
+
+func _add_key(row: HBoxContainer, action: String) -> Control:
+	var key: Label = _add_label(row, Controls.text_of(action))
+	key.name = action
+	key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	return key
+
+
 ## Eine Zeile: was, womit man es einstellt, und rechts ein Satz dazu. Ergebnis: der Satz.
 func _add_row(box: VBoxContainer, text: String, control: Control, note: String = "", width: float = 0.0) -> Label:
 	var row := HBoxContainer.new()
@@ -177,10 +226,10 @@ func _slider(section: String, key: String, format: String, factor: float = 1.0) 
 	return row
 
 
-func _add_column(parent: HBoxContainer) -> VBoxContainer:
+func _add_column(parent: HBoxContainer, separation: int = 14) -> VBoxContainer:
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	column.add_theme_constant_override("separation", 14)
+	column.add_theme_constant_override("separation", separation)
 	parent.add_child(column)
 	return column
 
