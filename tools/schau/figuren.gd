@@ -14,7 +14,8 @@ class Driver extends "res://_schau/helfer.gd":
 		return wanted == "" or number in wanted.split(" ")
 	func _view(name: String, from: Vector3, to: Vector3, fov: float) -> void:
 		_cam.fov = fov; _cam.look_at_from_position(from, to); _cam.current = true
-		await _f(15); await _settled(90.0); await _f(2)
+		get_viewport().disable_3d = true; await _f(15); await _settled(300.0)  # ohne Zeichnen ist das Gelände viel schneller fertig
+		get_viewport().disable_3d = false; await _f(2)
 		if name != "": await _shot(name)
 	func _fill(from: Vector3i, to: Vector3i, block: String) -> void:
 		_tool.value = 0 if block == "" else _w._world_access._library.get_model_index_from_resource_name(block)
@@ -84,6 +85,7 @@ class Driver extends "res://_schau/helfer.gd":
 	func run() -> void:
 		if OS.get_environment("ATELIER") != "":
 			await _f(3); await _atelier(OS.get_environment("ATELIER").split(" ")); return
+		get_viewport().disable_3d = true
 		_w = await _start("Normal", "Krieger"); GameSession.slot = 0; _w._autosave_seconds = 0.0
 		for layer: Node in get_tree().root.find_children("*", "CanvasLayer", true, false): layer.visible = false
 		_tool = _w._world_access._tool; _tool.channel = VoxelBuffer.CHANNEL_TYPE; _tool.mode = VoxelTool.MODE_SET
@@ -93,7 +95,7 @@ class Driver extends "res://_schau/helfer.gd":
 		_at = Vector3i(o.x + 7, 0, o.z + 4); _at.y = generator.get_height(_at.x, _at.z)
 		_fill(_at + Vector3i(-14, 1, -12), _at + Vector3i(15, 14, 14), "")
 		_fill(_at + Vector3i(-14, 0, -12), _at + Vector3i(15, 0, 14), "grass"); _fill(_at + Vector3i(-14, -4, -12), _at + Vector3i(15, -1, 14), "dirt")
-		await _sec(1.0); await _settled(60.0)
+		await _sec(1.0); await _settled(300.0)
 		var units: Array = _w._units_data.keys(); var classes: Array = GameData.load_json(GameData.CLASSES_PATH)["classes"].keys().map(func(id: String) -> String: return id + "*")
 		var blue: Village = _w._village; var red: Village = blue.enemies[0]; var middle := Vector3(_at) + Vector3(0.5, 1.9, 0.0); var shown: Array[Node3D] = []
 		if _wants("1"):
@@ -107,10 +109,10 @@ class Driver extends "res://_schau/helfer.gd":
 		if _wants("5"):  # dieselbe Reihe in der Sonne und im Schatten eines Daches, Kamera und Blick gleich
 			shown = _row(units + classes, blue, -4.0, PI - 0.35, 0.95)
 			await _view("5_sonne", middle + Vector3(0, 0.8, 10.0), middle + Vector3(0, -0.05, -4.0), 30.0); var sunny: float = await _brightness(shown)
-			_fill(_at + Vector3i(-14, 6, -3), _at + Vector3i(15, 6, 1), "stone"); await _sec(1.0)
+			var roof := CSGBox3D.new(); roof.size = Vector3(30, 1, 5); _w.add_child(roof); roof.global_position = Vector3(_at) + Vector3(1.0, 6.5, -0.5)  # keine Blöcke: Die kämen unter Last zu spät ins Bild
 			await _view("5_schatten", middle + Vector3(0, 0.8, 10.0), middle + Vector3(0, -0.05, -4.0), 30.0); var shaded: float = await _brightness(shown)
 			print("* Helligkeit der Figuren: Sonne %.3f, Schatten %.3f, im Schatten %.0f %% dunkler" % [sunny, shaded, 100.0 * (1.0 - shaded / sunny)])
-			await _clear(shown); _fill(_at + Vector3i(-14, 1, -12), _at + Vector3i(15, 14, 14), "")
+			roof.queue_free(); await _clear(shown)
 		if _wants("6") or _wants("7"):  # zwei Trupps stehen sich gegenüber
 			for i in units.size():
 				shown.append(_stand(units[i], blue, Vector3(_at) + Vector3(-4.2 + (i % 5) * 1.5, 1.0, 1.6 + (i / 5) * 1.5), 0.2, "walk" if i % 3 == 1 else ""))
