@@ -1,24 +1,40 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Bewegung bei 144 Bildern je Sekunde (Fahrplan 1.4): Bewegt sich die Kamera in jedem Bild gleich weit? Folgt der Blick der Maus? Dreht sich jemand auf einen Schlag?
-	## Rutscht jemand durchs Bild, wenn er versetzt wird? Aufruf mit EXTRA="--rendering-method dummy --fixed-fps 144 --disable-render-loop" (mit Fenster, sonst lässt sich die Maus nicht fangen).
+	## Rutscht jemand durchs Bild, wenn er versetzt wird? Aufruf mit EXTRA="--rendering-method dummy --fixed-fps 144" (mit Fenster, sonst lässt sich die Maus nicht fangen;
+	## ohne --disable-render-loop, sonst gibt es keine gezeichneten Bilder).
 	var w: Node; var cam: Camera3D
 	func _kamera() -> Vector3: return cam.get_camera_transform().origin
 	func _gehen(titel: String, bilder: int) -> void:
-		var schritte: Array[float] = []; var l: Vector3 = _kamera()
+		var schritte: Array[float] = []; await RenderingServer.frame_pre_draw; var l: Vector3 = _kamera()
 		for i in bilder:
-			await get_tree().process_frame
+			await RenderingServer.frame_pre_draw
 			var n: Vector3 = _kamera(); schritte.append(Vector2(n.x - l.x, n.z - l.z).length()); l = n
 		var still: int = 0; var summe: float = 0.0; var kl: float = 9.0; var gr: float = 0.0
 		for s: float in schritte:
 			if s < 0.001: still += 1
 			summe += s; kl = minf(kl, s); gr = maxf(gr, s)
 		print("* %s: %d Bilder, davon ohne Bewegung %d, Schritt im Mittel %.4f, kleinster %.4f, größter %.4f" % [titel, bilder, still, summe / bilder, kl, gr])
+	## Außensicht quer durchs Gelände: Bäume, Wände und Hänge drücken die Kamera heran. Springt sie dabei vor und zurück?
+	func _gelaende() -> void:
+		var pl: Player = w._player; var start: Vector3 = pl.global_position; pl._set_third_person(true)
+		for k in 4:
+			pl._put_at(start); pl.velocity = Vector3.ZERO; pl.rotation.y = k * PI / 2.0 + 0.3; await _f(150)
+			var l: Vector3 = _kamera(); var ld: float = 0.0; var rucke: int = 0; var eng: int = 0; Input.action_press("move_forward")
+			for i in 144 * 12:
+				await RenderingServer.frame_pre_draw
+				if pl.is_on_wall() and pl.is_on_floor(): Input.action_press("jump")
+				else: Input.action_release("jump")
+				var d: float = (_kamera() - l).dot(-pl.global_basis.z); l = _kamera(); rucke += int(d * ld < -0.00002); ld = d
+				eng += int(l.distance_to(pl._head.global_position) < 4.0)
+			Input.action_release("move_forward"); Input.action_release("jump")
+			print("* Außensicht im Gelände, Richtung %d: in 12 Sekunden %d-mal vor und zurück, Kamera in %d Bildern herangedrückt" % [k, rucke, eng])
+		pl._put_at(start); pl._set_third_person(false); await _f(30)
 	func run() -> void:
 		w = await _start("Normal", "Krieger"); GameSession.slot = 0; w._autosave_seconds = 0.0
 		for i in 3000:
 			await _f(1)
 			if w._player._ground_loaded and w._player.is_on_floor(): break
-		await _flat(w, 14); cam = get_viewport().get_camera_3d()
+		cam = get_viewport().get_camera_3d(); await _gelaende(); await _flat(w, 14)
 		var pl: Player = w._player
 		Input.action_press("move_forward"); await _f(30); await _gehen("Gehen, Ich-Sicht", 144); Input.action_release("move_forward"); await _f(30)
 		pl._set_third_person(true); await _f(30)

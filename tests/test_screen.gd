@@ -77,6 +77,13 @@ func test_every_page_of_the_menu_fits_the_smallest_screen() -> void:
 		menu._show_classes(1, mode_id, true)
 		await _check(menu, "")
 	Program.crash_report = ""
+	GameSession.slot = 1  # noch ein drittes Spiel auf dem vollen Platz: die längste Frage vor dem Überschreiben
+	var question := OverwriteWindow.new()
+	_screen.add_child(auto_free(question))
+	question._build(header.merged({"game": 3}), true, true)
+	assert_int(question.find_children("*", "Label", true, false).size()).is_equal(6)
+	await _check(question, "")
+	GameSession.slot = 0
 	for file: String in DirAccess.get_files_at(SaveGame.dir):
 		DirAccess.remove_absolute(SaveGame.dir.path_join(file))
 	DirAccess.remove_absolute(SaveGame.dir)
