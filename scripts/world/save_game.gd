@@ -15,8 +15,9 @@ const TYPES: Dictionary = {"mode": TYPE_STRING, "difficulty": TYPE_STRING, "clas
 	"player": TYPE_DICTIONARY, "villages": TYPE_ARRAY, "forest": TYPE_DICTIONARY, "ai": TYPE_DICTIONARY, "end": TYPE_DICTIONARY}
 
 static var dir: String = "user://saves"  ## Tests schreiben woanders hin
-static var settle_seconds: float = 60.0  ## so lange gilt ein Stand als vielleicht noch nicht auf der Platte (siehe _make_room)
+static var settle_seconds: float = 60.0  ## so lange gilt ein Stand als vielleicht noch nicht auf der Platte (_too_soon)
 static var _known: Dictionary = {}  ## Platz -> Kennung des Stands, den dieses Spiel geladen, geschrieben oder angekündigt hat (remember)
+static var _sound: Dictionary = {}  ## [Größe, Zeit] der Dateien, die dieses Spiel schon geprüft hat (_is_sound)
 
 
 static func path(slot: int) -> String:
@@ -27,21 +28,36 @@ static func previous_path(slot: int) -> String:
 	return "%s/slot_%d_previous.sav" % [dir, slot]
 
 
+## Zwischenname: Der bisherige Stand wartet hier, bis der neue sicher liegt. Dann erst wird er zum vorigen.
+static func replaced_path(slot: int) -> String:
+	return previous_path(slot) + ".tmp"
+
+
 ## Beschädigte Dateien werden nie gelöscht, sondern durchnummeriert danebengelegt.
 static func damaged_path(slot: int, number: int) -> String:
 	return "%s/slot_%d_damaged_%d.sav" % [dir, slot, number]
 
 
-## Schreibt erst in eine Zwischendatei und liest sie zur Probe. Dann wird der bisherige Stand zum vorigen, zuletzt bekommt die
-## Zwischendatei ihren richtigen Namen. Wo auch immer der Rechner dabei ausgeht: ein heiler Stand liegt immer da.
 static func write(slot: int, header: Dictionary, state: Dictionary) -> bool:
-	DirAccess.make_dir_recursive_absolute(dir)
-	_recover(slot)
+	return store(slot, pack(header, state))
+
+
+## Kopfdaten und Stand als Bytes. Was sich danach im Spiel ändert, kommt nicht mehr hinein.
+static func pack(header: Dictionary, state: Dictionary) -> PackedByteArray:
 	header["version"] = VERSION
 	header["checksum"] = true  # fehlt hinten die Prüfzahl, ist die Datei abgeschnitten und nicht von früher
-	var content: PackedByteArray = _record(header) + _record(state)
-	content.append_array(_record(_checksum(content)))
-	var tmp: String = path(slot) + ".tmp"
+	return _record(header) + _record(state)
+
+
+## Schreibt erst in eine Zwischendatei und liest sie zur Probe. Dann macht der bisherige Stand Platz, die Zwischendatei bekommt
+## ihren richtigen Namen, und zuletzt wird der bisherige zum vorigen. Scheitert etwas davon, kommt er zurück: false heißt, es liegt
+## alles da wie vorher. Geht der Rechner mittendrin aus, räumt _recover auf.
+static func store(slot: int, content: PackedByteArray) -> bool:
+	DirAccess.make_dir_recursive_absolute(dir)
+	_recover(slot)
+	content = content + _record(_checksum(content))
+	var last: String = path(slot)
+	var tmp: String = last + ".tmp"
 	var file := FileAccess.open(tmp, FileAccess.WRITE)
 	if file == null:
 		return false
@@ -51,34 +67,46 @@ static func write(slot: int, header: Dictionary, state: Dictionary) -> bool:
 	if FileAccess.get_file_as_bytes(tmp) != content:
 		DirAccess.remove_absolute(tmp)
 		return false
-	_make_room(slot)
-	if not _move(tmp, path(slot)):
-		# Windows kann die alte Datei schon gelöscht haben: dann ist die Zwischendatei der einzige Stand und bleibt liegen
-		if FileAccess.file_exists(path(slot)):
+	var room: bool = not FileAccess.file_exists(last) \
+		or (_move(last, replaced_path(slot)) if _is_sound(last) else _set_aside(last, slot))
+	if not (room and _move(tmp, last)):
+		if not FileAccess.file_exists(last):
+			_move(replaced_path(slot), last)
+		if FileAccess.file_exists(last):  # sonst ist die Zwischendatei der letzte Stand und bleibt liegen
 			DirAccess.remove_absolute(tmp)
 		return false
-	remember(slot)
+	if _too_soon(slot) and FileAccess.get_md5(replaced_path(slot)) == _known.get(slot, ""):
+		DirAccess.remove_absolute(replaced_path(slot))
+	else:
+		_make_previous(slot)  # auch einen ganz jungen, wenn er fremd ist (other_save)
+	_sound[_stamp(last)] = true
+	_known[slot] = FileAccess.get_md5(last)
 	return true
 
 
-## Der bisherige Stand wird zum vorigen. Ein beschädigter nie: der kommt beiseite, und der vorige bleibt, wie er ist.
 ## Das Betriebssystem bringt Geschriebenes erst nach einigen Sekunden wirklich auf die Platte, und Godot kann das nicht
 ## erzwingen. Wer zweimal kurz nacheinander speichert, behält deshalb den älteren vorigen: sonst träfe ein Stromausfall beide.
-static func _make_room(slot: int) -> void:
-	if not FileAccess.file_exists(path(slot)):
+static func _too_soon(slot: int) -> bool:
+	return absf(Time.get_unix_time_from_system() - FileAccess.get_modified_time(replaced_path(slot))) < settle_seconds \
+		and _is_sound(previous_path(slot))
+
+
+## Der ersetzte Stand wird zum vorigen. Klappt das nicht gleich, holt _recover es nach.
+static func _make_previous(slot: int) -> void:
+	var previous: String = previous_path(slot)
+	if not FileAccess.file_exists(replaced_path(slot)):
 		return
-	var age: float = absf(Time.get_unix_time_from_system() - FileAccess.get_modified_time(path(slot)))
-	if _load(path(slot)).is_empty():
-		_set_aside(slot)
-	elif age >= settle_seconds or _load(previous_path(slot)).is_empty():
-		_move(path(slot), previous_path(slot))
+	if not _is_sound(replaced_path(slot)):
+		_set_aside(replaced_path(slot), slot)
+	elif not FileAccess.file_exists(previous) or _is_sound(previous) or _set_aside(previous, slot):
+		_move(replaced_path(slot), previous)
 
 
-static func _set_aside(slot: int) -> void:
+static func _set_aside(file_path: String, slot: int) -> bool:
 	var number: int = 1
 	while FileAccess.file_exists(damaged_path(slot, number)):
 		number += 1
-	_move(path(slot), damaged_path(slot, number))
+	return _move(file_path, damaged_path(slot, number))
 
 
 ## Umbenennen mit etwas Geduld: Virenscanner halten frisch geschriebene Dateien unter Windows kurz fest.
@@ -86,28 +114,45 @@ static func _move(from: String, to: String) -> bool:
 	for i: int in 10:
 		if DirAccess.rename_absolute(from, to) == OK:
 			return true
+		if not FileAccess.file_exists(from):
+			break
 		OS.delay_msec(50)
 	return false
 
 
-## Beim letzten Speichern ging der Rechner aus, bevor die Zwischendatei ihren richtigen Namen bekam: Dann ist sie der letzte
-## Stand. Ebenso, wenn sie heil ist und der letzte Stand nicht.
+## Beim letzten Speichern ging der Rechner aus, bevor alles seinen richtigen Namen hatte. Die Zwischendatei ist dann der letzte
+## Stand, wenn der fehlt oder kaputt ist, und der ersetzte wird zum vorigen.
 static func _recover(slot: int) -> void:
 	var tmp: String = path(slot) + ".tmp"
-	if not FileAccess.file_exists(tmp):
+	if FileAccess.file_exists(tmp) and (not FileAccess.file_exists(path(slot))
+			or not _is_sound(path(slot)) and _is_sound(tmp) and _set_aside(path(slot), slot)):
+		_move(tmp, path(slot))
+	if not FileAccess.file_exists(replaced_path(slot)):
 		return
-	if FileAccess.file_exists(path(slot)):
-		if not _load(path(slot)).is_empty() or _load(tmp).is_empty():
-			return
-		_set_aside(slot)
-	_move(tmp, path(slot))
+	if not FileAccess.file_exists(path(slot)):
+		_move(replaced_path(slot), path(slot))
+	elif not _too_soon(slot):
+		_make_previous(slot)
 
 
-## Der Spieler nimmt den vorigen Stand: er rückt an die Stelle des beschädigten. false = es ging nicht, alles liegt noch da.
-static func restore_previous(slot: int) -> bool:
+## Der Spieler nimmt den vorigen Stand: er rückt an die Stelle des letzten. Der ist beschädigt und kommt beiseite, oder er ist heil
+## und die beiden tauschen (swap). false = es ging nicht oder ist inzwischen anders, als der Startbildschirm es gezeigt hat
+## (zweites Fenster). Dann liegt alles noch da.
+static func restore_previous(slot: int, swap: bool = false) -> bool:
+	_recover(slot)
+	if _load(previous_path(slot)).is_empty():
+		return false
 	if FileAccess.file_exists(path(slot)):
-		_set_aside(slot)
-	return _move(previous_path(slot), path(slot))
+		if _load(path(slot)).is_empty() == swap:
+			return false
+		if not (_move(path(slot), replaced_path(slot)) if swap else _set_aside(path(slot), slot)):
+			return false
+	if not _move(previous_path(slot), path(slot)):
+		if swap:
+			_move(replaced_path(slot), path(slot))
+		return false
+	_make_previous(slot)
+	return true
 
 
 ## Liegt auf dem Platz ein Stand (auch ein unlesbarer)?
@@ -148,6 +193,16 @@ static func other_save(slot: int) -> String:
 	return "" if found == _known.get(slot, "") or _load(path(slot)).is_empty() else found
 
 
+## Ist die Datei heil? Was dieses Spiel schon geprüft hat und seitdem gleich groß und gleich alt ist, packt es nicht noch einmal aus:
+## Bei großen Ständen dauert das fast ein ganzes Bild.
+static func _is_sound(file_path: String) -> bool:
+	return FileAccess.file_exists(file_path) and (_sound.has(_stamp(file_path)) or not _load(file_path).is_empty())
+
+
+static func _stamp(file_path: String) -> Array:
+	return [FileAccess.get_size(file_path), FileAccess.get_modified_time(file_path)]
+
+
 ## Kopfdaten und Stand einer Datei; leer, wenn sie fehlt oder beschädigt ist.
 static func _load(file_path: String) -> Array:
 	var content: PackedByteArray = FileAccess.get_file_as_bytes(file_path)
@@ -174,6 +229,7 @@ static func _load(file_path: String) -> Array:
 		for key: String in TYPES:
 			if part.has(key) and typeof(part[key]) != TYPES[key]:
 				return []
+	_sound[_stamp(file_path)] = true
 	return [header, state]
 
 

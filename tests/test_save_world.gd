@@ -8,9 +8,11 @@ func before() -> void:
 	SaveGame.dir = "user://test_saves_world"
 	GameSession.slot = 1
 	GameSession.mode_id = "normal"
+	OverwriteWindow.lock_seconds = 0.0
 
 
 func after() -> void:
+	OverwriteWindow.lock_seconds = 1.0
 	for file: String in DirAccess.get_files_at(SaveGame.dir):
 		DirAccess.remove_absolute(SaveGame.dir.path_join(file))
 	DirAccess.remove_absolute(SaveGame.dir)
@@ -62,9 +64,11 @@ func test_world_comes_back_as_it_was() -> void:
 	world._player.inventory.add("wood", 9)
 	world._player.global_position = Vector3(12.5, 23.0, 14.5)
 	world._play_time = 321.0
+	get_tree().paused = true  # sonst läuft die Welt weiter, bis der Stand auf der Platte liegt
 	assert_bool(await world.save_game()).is_true()
 	assert_str(SaveGame.read_header(1)["game_version"]).is_equal(Program.version())
 	var before_state: Dictionary = _snapshot(world)
+	get_tree().paused = false
 	var leader_health: float = (enemy.leader as Villager).health
 	Sounds._get_node()
 	await get_tree().process_frame  # läuft dieser Test allein, hängt der Knoten für die Töne noch nicht im Spiel
@@ -552,17 +556,28 @@ func test_unreadable_save_starts_a_new_game() -> void:
 	GameSession.slot = 1
 
 
-## Während des Spiels kam ein fremder Stand auf den Platz: das Spiel fragt, bevor es ihn überschreibt. answer: der Knopf, "" = Esc.
-func _answer_question(world: Node, answer: String) -> void:
+## Als hätte ein zweites Fenster auf Platz 1 gespeichert.
+func _other_window_saves(world: Node, minutes: int) -> void:
+	SaveGame.write(2, {"mode": "fast", "difficulty": "hard", "class": "mage", "level": 3, "play_time": minutes * 60.0,
+		"block_names": world._block_names, "saved_at": "heute"}, {"other": minutes})
+	DirAccess.copy_absolute(SaveGame.path(2), SaveGame.path(1))
+
+
+## Wartet auf die Rückfrage und drückt diesen Knopf ("" = Esc). minutes: so viel Spielzeit muss beim fremden Stand stehen;
+## meanwhile läuft, während die Frage offen ist.
+func _answer_question(world: Node, answer: String, minutes: int = 42, meanwhile: Callable = Callable()) -> void:
 	for frame: int in 600:
 		await get_tree().process_frame
-		var windows: Array = world.find_children("*", "OverwriteWindow", true, false)
+		var windows: Array = world.find_children("*", "OverwriteWindow", true, false).filter(
+			func(window: OverwriteWindow) -> bool: return not window.is_queued_for_deletion() and not window._buttons[0].disabled)
 		if windows.is_empty():
 			continue
 		assert_bool(get_tree().paused).is_true()
 		var texts: Array = windows[0].find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
-		assert_bool(texts.any(func(text: String) -> bool: return text.begins_with("Platz 1 – Schnell · Gegner: Schwer · Magier, Stufe 3 · 42 min · "))).is_true()
+		assert_bool(texts.any(func(text: String) -> bool: return text.begins_with("Platz 1 – Schnell · Gegner: Schwer · Magier, Stufe 3 · %d min · " % minutes))).is_true()
 		assert_bool(texts.any(func(text: String) -> bool: return text.begins_with("Dieses Spiel – Normal · Gegner: Mittel · "))).is_true()
+		if meanwhile.is_valid():
+			meanwhile.call()
 		if answer.is_empty():
 			var esc := InputEventAction.new()
 			esc.action = "release_mouse"
@@ -583,10 +598,11 @@ func test_asks_before_replacing_another_save() -> void:
 	SaveGame.remember(1)
 	var world: Node = WORLD.instantiate()
 	add_child(world)
+	var unsaved: Label = world._player._hud.get_node("Unsaved")
 	assert_bool(await world.save_game()).is_true()
 	assert_bool(await world.save_game("auto")).is_true()  # der eigene Stand: keine Frage
-	SaveGame.write(2, {"mode": "fast", "difficulty": "hard", "class": "mage", "level": 3, "play_time": 2520.0, "block_names": world._block_names, "saved_at": "heute"}, {"other": 1})
-	DirAccess.copy_absolute(SaveGame.path(2), SaveGame.path(1))
+	assert_bool(unsaved.visible).is_false()
+	_other_window_saves(world, 42)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	for case: Array in [["auto", "Nicht speichern"], ["", ""], ["", "Nicht speichern"]]:
 		_answer_question(world, case[1])
@@ -598,6 +614,7 @@ func test_asks_before_replacing_another_save() -> void:
 	assert_bool(await world.save_game("auto")).is_false()  # von selbst fragt es wegen desselben Stands nicht noch einmal
 	assert_int(world.find_children("*", "OverwriteWindow", true, false).size()).is_equal(0)
 	assert_bool(SaveGame.read_header(1)["mode"] == "fast").is_true()
+	assert_bool(unsaved.visible).is_true()  # solange es nicht speichert, steht das da
 	_answer_question(world, "")  # beim Verlassen: Esc bleibt im Spiel
 	await world._leave(true)
 	for frame: int in 3:
@@ -607,8 +624,86 @@ func test_asks_before_replacing_another_save() -> void:
 	_answer_question(world, "Überschreiben")
 	assert_bool(await world.save_game()).is_true()
 	assert_bool(SaveGame.read_header(1)["mode"] == "normal").is_true()
+	assert_bool(SaveGame.read_header(1, true)["mode"] == "fast").is_true()  # der überschriebene ist noch der vorige
+	assert_bool(unsaved.visible).is_false()
 	assert_bool(await world.save_game("auto")).is_true()  # ab jetzt wieder ohne Frage
 	world.free()
+
+
+## Das zweite Fenster speichert noch einmal, während die Frage offen ist: Die Antwort galt dem Stand davor, also fragt das Spiel neu.
+func test_asks_again_if_the_other_save_changed_meanwhile() -> void:
+	GameSession.load_save = false
+	SaveGame.remember(1)
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	_other_window_saves(world, 42)
+	var answers := func() -> void:
+		await _answer_question(world, "Überschreiben", 42, _other_window_saves.bind(world, 50))
+		await _answer_question(world, "Nicht speichern", 50)
+	answers.call()
+	assert_bool(await world.save_game()).is_false()
+	assert_float(SaveGame.read_header(1)["play_time"]).is_equal(3000.0)
+	world.free()
+
+
+## Geht das Esc-Menü genau beim automatischen Speichern auf, steht das Spiel nach der Antwort weiter still, bis das Menü zu ist.
+func test_question_leaves_an_open_menu_paused() -> void:
+	GameSession.load_save = false
+	SaveGame.remember(1)
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	_other_window_saves(world, 42)
+	_answer_question(world, "Nicht speichern")
+	world._player._set_window(world._player._hud.pause_menu, "release_mouse")
+	assert_bool(await world.save_game("auto")).is_false()
+	assert_bool(get_tree().paused).is_true()
+	world._player._set_window(null)
+	assert_bool(get_tree().paused).is_false()
+	get_tree().paused = false  # bliebe es angehalten, hinge der ganze Testlauf
+	world.free()
+
+
+## Die Frage geht mitten im Spiel auf. Ein Klick aus dem Kampf oder Esc in der ersten Sekunde ist keine Antwort, danach schon.
+func test_question_ignores_clicks_in_the_first_second() -> void:
+	OverwriteWindow.lock_seconds = 1.0
+	var size: Vector2i = get_tree().root.size
+	get_tree().root.size = Vector2i(1152, 648)  # ohne Bildschirm ist das Fenster winzig, und Klicks träfen nichts
+	var header: Dictionary = {"mode": "normal", "class": "mage", "level": 3, "play_time": 60.0, "block_names": [], "saved_at": "heute"}
+	SaveGame.write(1, header.duplicate(), {})
+	var answers: Array[String] = []
+	var ask := func() -> void: answers.append(await OverwriteWindow.ask(self, header, false, false))
+	ask.call()
+	var from: int = Time.get_ticks_msec()
+	await get_tree().process_frame
+	var window: OverwriteWindow = find_children("*", "OverwriteWindow", false, false)[0]
+	for i: int in 3:
+		await _click(window._buttons[0].get_global_rect().get_center())
+		var esc := InputEventAction.new()
+		esc.action = "release_mouse"
+		esc.pressed = true
+		Input.parse_input_event(esc)
+		await get_tree().process_frame
+	assert_array(answers).is_empty()
+	assert_bool(window._buttons.all(func(button: Button) -> bool: return button.disabled)).is_true()
+	while window._buttons[0].disabled and Time.get_ticks_msec() - from < 5000:
+		await get_tree().process_frame
+	assert_int(Time.get_ticks_msec() - from).is_between(900, 2500)
+	await _click(window._buttons[0].get_global_rect().get_center())
+	assert_array(answers).is_equal(["overwrite"])
+	get_tree().paused = false  # bliebe es angehalten, hinge der ganze Testlauf
+	get_tree().root.size = size
+	OverwriteWindow.lock_seconds = 0.0
+
+
+func _click(at: Vector2) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+		event.position = at
+		event.global_position = at
+		Input.parse_input_event(event)
+	await get_tree().process_frame
 
 
 func test_failed_save_does_not_leave_the_game() -> void:
@@ -623,10 +718,14 @@ func test_failed_save_does_not_leave_the_game() -> void:
 	DirAccess.remove_absolute(SaveGame.path(1) + ".tmp")
 	assert_bool(world.is_inside_tree()).is_true()
 	assert_bool(world._leave_unsaved).is_true()  # die zweite Wahl geht dann ohne Speichern
+	assert_bool(world._player._hud.get_node("Unsaved").visible).is_true()
 	world._player._build_mode.active = true
 	world._player.show_message("Bau-Hinweis", 99.0)
+	get_tree().paused = true  # sonst schreibt der Bau-Modus gleich seinen eigenen Hinweis darüber
 	assert_bool(await world.save_game()).is_true()
+	get_tree().paused = false
 	assert_bool(world._leave_unsaved).is_false()  # nach gelungenem Speichern warnt der nächste Fehlschlag wieder
+	assert_bool(world._player._hud.get_node("Unsaved").visible).is_false()
 	assert_str(world._player._hud._hint.text).is_equal("Bau-Hinweis")  # „Gespeichert“ überschreibt ihn nicht
 	world._player._build_mode.active = false
 	world.free()

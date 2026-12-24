@@ -97,27 +97,23 @@ func _show_slots() -> void:
 	for slot: int in range(1, SaveGame.SLOTS + 1):
 		var header: Dictionary = SaveGame.read_header(slot)
 		var problem: String = SaveGame.slot_problem(slot, _block_names, _modes)
-		var restorable: bool = problem == SaveGame.BROKEN and SaveGame.slot_problem(slot, _block_names, _modes, true).is_empty()
+		var previous: Dictionary = SaveGame.read_header(slot, true) if SaveGame.slot_problem(slot, _block_names, _modes, true).is_empty() else {}
+		var restorable: bool = problem == SaveGame.BROKEN and not previous.is_empty()
 		if restorable:
-			header = SaveGame.read_header(slot, true)
 			var warning := Label.new()
 			warning.text = "Platz %d – Der letzte Spielstand ist beschädigt oder fehlt. Der vorige ist noch da:" % slot
 			warning.add_theme_color_override("font_color", WARNING_COLOR)
 			_slots_box.add_child(warning)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 8)
-		_slots_box.add_child(row)
-		var label := Label.new()
-		label.text = slot_text(slot, header, _modes, "" if restorable else problem, _classes, _difficulties)
-		label.custom_minimum_size.x = 420
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(label)
-		if problem.is_empty() or restorable:
-			var class_id: String = String(header.get("class", ""))
-			var play: Callable = _start.bind(slot, String(header["mode"]), true, class_id) if _classes.has(class_id) \
-				else _show_classes.bind(slot, String(header["mode"]), true)  # Stand von früher: die Klasse nachträglich wählen
-			_add_button(row, "Vorigen Stand laden" if restorable else "Weiterspielen", _restore.bind(slot, play) if restorable else play)
+		var row: HBoxContainer = _add_slot(slot_text(slot, previous if restorable else header, _modes, "" if restorable else problem, _classes, _difficulties))
+		if restorable:
+			_add_button(row, "Vorigen Stand laden", _restore.bind(slot, _play(slot, previous), false))
+		elif problem.is_empty():
+			_add_button(row, "Weiterspielen", _play(slot, header))
 		_add_button(row, "Neues Spiel", _show_modes.bind(slot))
+		# Mehr Spielzeit als im letzten Stand: Der vorige gehört zu einem anderen Spiel, etwa vor einem „Neues Spiel“ auf diesem Platz.
+		if problem.is_empty() and float(previous.get("play_time", 0.0)) > float(header.get("play_time", 0.0)):
+			row = _add_slot("Platz %d, voriger Stand – %s" % [slot, save_text(previous, _modes, _classes, _difficulties)])
+			_add_button(row, "Vorigen Stand laden", _restore.bind(slot, _play(slot, previous), true))
 	if not Program.crash_report.is_empty():
 		var gap := Control.new()  # sonst sieht der Hinweis aus, als gehöre er zu Platz 3
 		gap.custom_minimum_size.y = 8.0
@@ -140,6 +136,26 @@ func _show_slots() -> void:
 	_slots_box.add_child(version)
 
 
+## Zeile eines Stands: links der Text, rechts ist Platz für Knöpfe.
+func _add_slot(text: String) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_slots_box.add_child(row)
+	var label := Label.new()
+	label.text = text
+	label.custom_minimum_size.x = 420
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(label)
+	return row
+
+
+## Weiterspielen mit diesem Stand; hat er noch keine Klasse (von früher), wird sie vorher gewählt.
+func _play(slot: int, header: Dictionary) -> Callable:
+	var class_id: String = String(header.get("class", ""))
+	return _start.bind(slot, String(header["mode"]), true, class_id) if _classes.has(class_id) \
+		else _show_classes.bind(slot, String(header["mode"]), true)
+
+
 ## Öffnet den Ordner im Explorer, der Bericht vom letzten Mal ist dort schon ausgewählt.
 func _open_report() -> void:
 	var file_path: String = ProjectSettings.globalize_path(Program.crash_report)
@@ -147,12 +163,15 @@ func _open_report() -> void:
 	_status.text = "Der Bericht vom letzten Mal: %s" % (file_path.get_file() if opened else file_path)
 
 
-## Der vorige Stand tritt an die Stelle des beschädigten, dann geht es weiter wie bei „Weiterspielen“ (play).
-func _restore(slot: int, play: Callable) -> void:
-	if SaveGame.restore_previous(slot):
+## Der vorige Stand tritt an die Stelle des letzten (swap: die beiden tauschen), dann geht es weiter wie bei „Weiterspielen“ (play).
+func _restore(slot: int, play: Callable, swap: bool) -> void:
+	if SaveGame.restore_previous(slot, swap):
 		play.call()
-	else:
-		_status.text = "Das hat nicht geklappt. Starte den PC neu und versuch es noch einmal."
+		return
+	_show_slots()
+	var unchanged: bool = SaveGame.slot_problem(slot, _block_names, _modes).is_empty() == swap and SaveGame.slot_problem(slot, _block_names, _modes, true).is_empty()
+	_status.text = "Das hat nicht geklappt. Starte den PC neu und versuch es noch einmal." if unchanged \
+		else "Auf dem Platz hat sich gerade etwas geändert. Oben steht, was jetzt da ist."
 
 
 func _show_modes(slot: int) -> void:
@@ -165,7 +184,7 @@ func _show_modes(slot: int) -> void:
 	SaveGame.remember(slot)  # vor genau diesem Stand wird jetzt gewarnt, vor jedem späteren fragt das Spiel beim Speichern
 	if SaveGame.exists(slot):
 		var warning := Label.new()
-		warning.text = "Achtung: Der vorhandene Spielstand auf diesem Platz wird überschrieben."
+		warning.text = "Achtung: Was auf diesem Platz gespeichert ist, wird überschrieben."
 		warning.add_theme_color_override("font_color", WARNING_COLOR)
 		_mode_box.add_child(warning)
 	for mode_id: String in _modes:

@@ -212,10 +212,18 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
   Warteschlangen, Forschung), Einheiten, Anführer und Angriffs-Uhr des Gegners, nachwachsende Bäume, Spielende, Spielzeit.
 - **Kein Stand geht verloren:** Je Platz liegen der letzte und der vorige Stand auf der Platte. Eine Prüfzahl verrät jeden Schaden an der Datei,
   etwa nach einem Stromausfall. Dann steht am Platz „Der letzte Spielstand ist beschädigt oder fehlt“ mit den Daten des vorigen Stands und dem
-  Knopf „Vorigen Stand laden“. Ein beschädigter Stand verdrängt nie den vorigen und wird nie gelöscht, nur beiseitegelegt.
+  Knopf „Vorigen Stand laden“. Ein beschädigter Stand (der letzte wie der vorige) wird nie gelöscht, nur beiseitegelegt.
+- **Eine Minute Abstand:** Wer zweimal kurz nacheinander speichert, behält als vorigen den älteren Stand; der Zwischenschritt entfällt. Frisch
+  Gespeichertes liegt erst nach einigen Sekunden wirklich auf der Platte, und so trifft ein Stromausfall nie beide Stände.
+- **Altes Spiel zurückholen:** Wer auf einem belegten Platz „Neues Spiel“ wählt und bald wieder geht, sieht auf dem Startbildschirm beide: das neue und
+  darunter „voriger Stand“ mit dem Knopf „Vorigen Stand laden“. Die beiden tauschen dann nur, gelöscht wird dabei nichts. Angeboten wird der vorige,
+  solange er mehr Spielzeit hat als der letzte. Ersetzt wird er erst vom zweiten Speichern im neuen Spiel, frühestens nach einer Minute.
 - **Rückfrage vor dem Überschreiben:** Liegt auf dem Platz inzwischen ein anderer Stand (Spiel in zwei Fenstern offen, Datei hineinkopiert), steht
-  das Spiel still und zeigt beide mit Klasse, Spielzeit und Datum: „Überschreiben“, „Nicht speichern“ oder Esc. Das automatische Speichern
-  fragt wegen desselben Stands nur einmal, danach meldet es, dass es nicht speichert.
+  das Spiel still und zeigt beide mit Klasse, Spielzeit und Datum: „Überschreiben“, „Nicht speichern“ oder Esc. Die erste Sekunde sind die Knöpfe
+  grau, damit kein Klick aus dem Kampf antwortet. Kommt während der Frage noch ein neuerer Stand auf den Platz, fragt das Spiel mit den neuen Angaben
+  noch einmal. Der überschriebene Stand bleibt als voriger liegen. Das automatische Speichern fragt wegen desselben Stands nur einmal.
+- **Solange nicht gespeichert wird** (abgelehnt oder fehlgeschlagen), steht oben links: „Wird gerade nicht gespeichert! Zum Speichern: Esc, dann
+  „Speichern““. Lässt sich eine Datei nicht umbenennen, meldet das Spiel „Speichern fehlgeschlagen!“, und die älteren Stände bleiben, wie sie waren.
 - **Fehler hinterlassen eine Spur:** Die Versionsnummer, z. B. „Version 0.1 vom 24.12.2026 (9de1bfc)“, steht auf dem Startbildschirm unten rechts,
   unten im Menü (Esc) und in jedem Spielstand. Jeder Start schreibt einen Bericht auf den PC: Version, Windows, Grafikkarte, dann mit Uhrzeit die
   Meldungen an den Spieler, geöffnete Fenster, Angriffe und Fehler. Die letzten fünf bleiben. Endete das Spiel nicht normal, steht das beim nächsten

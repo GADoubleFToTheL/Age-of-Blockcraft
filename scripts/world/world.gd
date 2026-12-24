@@ -385,9 +385,12 @@ func save_game(cause: String = "") -> bool:
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(),
 		"ai": {} if _ai == null else _ai.save_state(),
 		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported}}
-	var ok: bool = await _may_overwrite(header, cause) and SaveGame.write(GameSession.slot, header, state)
+	var content: PackedByteArray = SaveGame.pack(header, state)
+	await get_tree().process_frame  # Einsammeln und Schreiben auf zwei Bilder verteilt: Bei großen Ständen ruckelt es sonst
+	var ok: bool = await _may_overwrite(header, cause) and SaveGame.store(GameSession.slot, content)
 	_saving = false
 	_last_save_ok = ok
+	_player.get_node("HUD/Unsaved").visible = not ok
 	if ok:
 		_leave_unsaved = false  # der nächste Fehlschlag beim Verlassen warnt wieder
 	if not ok or not _player.is_building():  # im Bau-Modus steht dort der Bau-Hinweis: den lässt das automatische Speichern stehen
@@ -400,13 +403,17 @@ func save_game(cause: String = "") -> bool:
 ## desselben Stands nur einmal, danach meldet es nur noch, dass es nicht speichert.
 func _may_overwrite(header: Dictionary, cause: String) -> bool:
 	var other: String = SaveGame.other_save(GameSession.slot)
-	if other.is_empty():
-		_answer = "overwrite"
-	elif cause == "auto" and other == _declined:
+	if cause == "auto" and not other.is_empty() and other == _declined:
 		_answer = "back"  # nicht "skip": ein Verlassen, das gerade auf dieses Speichern wartet, darf nicht ohne Frage gehen
-	else:
-		_answer = await OverwriteWindow.ask(_player.get_node("HUD"), header, cause == "leave")
-	_declined = "" if _answer == "overwrite" else other
+		return false
+	var asked: String = ""
+	_answer = "overwrite"
+	while _answer == "overwrite" and not other.is_empty() and other != asked:
+		var again: bool = not asked.is_empty()
+		asked = other
+		_answer = await OverwriteWindow.ask(_player.get_node("HUD"), header, cause == "leave", again)
+		other = SaveGame.other_save(GameSession.slot)  # während der Frage kann das zweite Fenster noch einmal gespeichert haben
+	_declined = "" if _answer == "overwrite" else asked
 	return _answer == "overwrite"
 
 
