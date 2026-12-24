@@ -7,7 +7,7 @@ const HEAD: String = "head"  ## so heißt im Modell das Material von Klinge oder
 const CLOTH: String = "cloth"  ## so heißt im Modell das Material von Fahnen, Planen und Vorhängen
 const SCAFFOLD: String = "site"  ## so heißt im Modell das Gerüst, das nur auf der Baustelle steht
 const SITE_SHADER: Shader = preload("res://assets/buildings/site.gdshader")
-const EMBERS: Color = Color(0.3, 0.3, 0.35)  ## Feuer und Kristalle auf der Baustelle: noch dunkel
+const EMBERS: Color = Color(0.3, 0.42, 0.7)  ## Auf der Baustelle ist das Feuer noch aus, Kristalle sind blau, leuchten aber nicht
 
 static var _cloths: Dictionary[Color, BaseMaterial3D] = {}  ## Volksfarbe -> Stoff; alle Häuser haben dasselbe Bild, deshalb teilen sie ihn
 static var _sites: Dictionary[BaseMaterial3D, ShaderMaterial] = {}  ## Oberfläche des fertigen Hauses -> dieselbe auf der Baustelle
