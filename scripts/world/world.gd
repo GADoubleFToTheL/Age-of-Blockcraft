@@ -98,8 +98,7 @@ func _ready() -> void:
 		enemy.enemies = [_village]
 	_village.leader = _player  # gegnerische Soldaten greifen auch die Figur an
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
-	for section: Vector3i in saved.get("terrain", {}):
-		_world_access.changed_sections[section] = true  # bleiben geändert, auch wenn dort nichts Neues passiert
+	_world_access.saved_sections = saved.get("terrain", {})  # bleiben im Stand, auch wenn dort nichts Neues passiert
 	_world_access.removed.connect(func(pos: Vector3i, block_name: String) -> void:
 		Sounds.at(Sounds.of_block("break", blocks.get(block_name, {})), Vector3(pos) + Vector3.ONE * 0.5))
 	_world_access.placed.connect(func(pos: Vector3i) -> void:
@@ -374,8 +373,8 @@ func _block_id(library: VoxelBlockyLibrary, block_name: String) -> int:
 	return id
 
 
-## Schreibt den Spielstand auf den gewählten Platz (ohne Platz: nichts). Als Hintergrund-Aufgabe: sie wartet,
-## bis das Gelände seine Änderungen herausgegeben hat (await). true = gespeichert.
+## Schreibt den Spielstand auf den gewählten Platz (ohne Platz: nichts). Als Hintergrund-Aufgabe (await): Geschrieben wird erst im
+## nächsten Bild, und vielleicht fragt sie vorher den Spieler. true = gespeichert.
 ## cause: "auto" = automatisches Speichern, "leave" = beim Verlassen, "" = der Spieler will es so.
 func save_game(cause: String = "") -> bool:
 	if GameSession.slot <= 0:
@@ -385,8 +384,6 @@ func save_game(cause: String = "") -> bool:
 			await get_tree().process_frame
 		return _last_save_ok
 	_saving = true
-	if cause != "auto" and not _player.is_building():
-		_player.show_message("Wird gespeichert …", 60.0)  # kurz nach dem Start oder der Karte wartet es auf das Gelände
 	var ok: bool = await _write_save(cause) == true  # nach einem Skriptfehler darin kommt null: Das Spiel bleibt trotzdem bedienbar
 	_saving = false
 	_last_save_ok = ok
@@ -404,13 +401,10 @@ func _write_save(cause: String) -> bool:
 	var header: Dictionary = {"mode": GameSession.mode_id, "difficulty": GameSession.difficulty_id, "class": _player.hero.class_id, "level": _player.hero.age,
 		"game": _game, "play_time": _play_time, "block_names": _block_names, "game_version": Program.version(),
 		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
-	var state: Dictionary = {"play_time": _play_time, "player": _player.save_state(),
+	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "player": _player.save_state(),
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(),
 		"ai": {} if _ai == null else _ai.save_state(),
 		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported}}
-	# Zuletzt das Gelände: Es gibt seinen Stand von genau jetzt heraus, manchmal erst nach Sekunden. Käme das andere danach, fehlte ein
-	# inzwischen gesetzter Block im Rucksack und im Gelände.
-	state["terrain"] = await _world_access.save_terrain()
 	var content: PackedByteArray = SaveGame.pack(header, state)
 	await get_tree().process_frame  # Einsammeln und Schreiben auf zwei Bilder verteilt: Bei großen Ständen ruckelt es sonst
 	return await _may_overwrite(header, cause) and SaveGame.store(GameSession.slot, content)

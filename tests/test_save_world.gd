@@ -735,32 +735,41 @@ func test_a_half_loaded_world_never_overwrites_the_save() -> void:
 	GameSession.slot = 1
 
 
-## Das Gelände gibt seinen Stand manchmal erst nach Sekunden heraus. Was inzwischen geschieht, fehlt dann im ganzen Stand, nicht nur
-## im Gelände: sonst wäre ein gesetzter Block im Rucksack weg und in der Welt nicht da.
-func test_a_slow_save_keeps_the_moment_it_began() -> void:
+## Das Gelände schreibt Änderungen erst weg, wenn alles andere geladen ist. Das Speichern wartet darauf nicht: Es gilt der Augenblick,
+## in dem es beginnt, für den Rucksack genauso wie für die Welt.
+func test_saving_never_waits_for_the_terrain() -> void:
 	GameSession.load_save = false
 	var world: Node = WORLD.instantiate()
 	add_child(world)
 	var access: WorldAccess = world._world_access
 	var at := Vector3i(world._player.global_position)
-	for i: int in 600:  # das Gelände lädt im Hintergrund
+	for i: int in 3600:  # das Gelände lädt im Hintergrund
 		await get_tree().process_frame
 		if access.is_loaded(at):
 			break
+	world._terrain.stream.artificial_save_latency_usec = 2000000
 	world._player.inventory.add("stone", 5)
 	access.set_block(at + Vector3i.UP * 5, "dirt")
-	world._terrain.stream.artificial_save_latency_usec = 300000
 	var finished: Array[bool] = []
 	var save := func() -> void: finished.append(await world.save_game())
 	save.call()
-	await get_tree().process_frame
-	assert_array(finished).is_empty()  # es wartet noch
 	world._player.inventory.remove_item("stone", 5)
-	while finished.is_empty():
+	access.set_block(at + Vector3i.UP * 6, "dirt")
+	for i: int in 5:
 		await get_tree().process_frame
 	assert_array(finished).is_equal([true])
-	world._player.inventory.load_state(SaveGame.read(1)["player"]["inventory"])
+	var saved: Dictionary = SaveGame.read(1)
+	world._player.inventory.load_state(saved["player"]["inventory"])
 	assert_int(world._player.inventory.count("stone")).is_equal(5)
+	var stream: VoxelStreamMemory = WorldAccess.stream_with(saved["terrain"])
+	for step: int in [5, 6]:
+		var pos: Vector3i = at + Vector3i.UP * step
+		var section: Vector3i = world._terrain.voxel_to_data_block(Vector3(pos))
+		var buffer := VoxelBuffer.new()
+		buffer.create(WorldAccess.SECTION, WorldAccess.SECTION, WorldAccess.SECTION)
+		stream.load_voxel_block(buffer, section, 0)
+		assert_bool(buffer.get_voxel_v(pos - section * WorldAccess.SECTION, VoxelBuffer.CHANNEL_TYPE) != BlockLibrary.AIR_ID).is_equal(step == 5)
+	world._terrain.stream.artificial_save_latency_usec = 0
 	world.free()
 
 

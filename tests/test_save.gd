@@ -813,7 +813,7 @@ func test_terrain_changes_come_back() -> void:
 	assert_str(world.block_at(dug)).is_equal("dirt")
 	world.remove(dug)
 	world.place(built, "stone")
-	var sections: Dictionary = await world.save_terrain()
+	var sections: Dictionary = world.terrain_state()
 	assert_array(sections.keys()).contains_exactly_in_any_order([Vector3i(-1, 0, 0), Vector3i(1, 0, 0)])
 	# So kommt es aus der Datei zurück: in einem frischen Zwischenspeicher liegen genau diese Abschnitte.
 	var stream: VoxelStreamMemory = WorldAccess.stream_with(sections)

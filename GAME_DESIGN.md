@@ -218,8 +218,7 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - **Zwei Spiele je Platz:** Wer auf einem belegten Platz „Neues Spiel“ wählt, behält das alte. Es steht als „voriges Spiel“ darunter, mit dem Knopf
   „Voriges Spiel laden“. Dann tauschen die beiden. Weiterspielen ersetzt das andere nie. Erst ein drittes Spiel auf demselben Platz verdrängt das vorige;
   davor steht rot da, welches verloren geht. Erkannt werden Spiele an einer Kennung in den Kopfdaten (`game`), alte Stände haben keine.
-- **Speichern hält den Augenblick fest, in dem es beginnt:** Kurz nach dem Start kann es ein paar Sekunden dauern. Was in dieser Zeit geschieht, kommt
-  erst beim nächsten Mal in den Stand.
+- **Speichern geht sofort,** auch kurz nach dem Start, wenn die Landschaft noch lädt. Der Stand zeigt genau den Augenblick, in dem es beginnt.
 - **Rückfrage vor dem Überschreiben:** Liegt auf dem Platz inzwischen ein anderer Stand (Spiel in zwei Fenstern offen, Datei hineinkopiert), steht
   das Spiel still und zeigt beide mit Klasse, Spielzeit und Datum: „Überschreiben“, „Nicht speichern“ oder Esc. Die erste Sekunde sind die Knöpfe
   grau, damit kein Klick aus dem Kampf antwortet. Kommt während der Frage noch ein neuerer Stand auf den Platz, fragt das Spiel mit den neuen Angaben

@@ -13,8 +13,10 @@ var generator: WorldGenerator
 var blocks: Dictionary
 var growing_trees: Dictionary = {}  ## Fußpunkte nachwachsender Bäume (pflegt Forest); Sammler lassen sie stehen
 
-## Abschnitte des Geländes (16 Blöcke Kantenlänge), in denen etwas abgebaut oder gesetzt wurde: nur sie kommen in den Spielstand.
-var changed_sections: Dictionary = {}
+## Abschnitte des Geländes (16 Blöcke Kantenlänge), in denen etwas abgebaut oder gesetzt wurde, gepackt für den Spielstand
+## (Abschnitt -> PackedByteArray, siehe terrain_state).
+var saved_sections: Dictionary = {}
+var _changed: Dictionary = {}  ## in diesem Bild geänderte Abschnitte, noch nicht gepackt
 
 ## true, solange das Auge der Karte (MapView) offen ist. Es lädt Gelände nur zum Ansehen. Dörfer und Kämpfe dürfen davon nichts
 ## merken, sonst liefe jemand los, nur weil der Spieler hinsieht: Für alle Fragen hier (außer is_visible_around) gibt es solches
@@ -54,7 +56,7 @@ func raycast(from: Vector3, direction: Vector3, max_distance: float) -> VoxelRay
 func remove(pos: Vector3i) -> void:
 	var block_name: String = block_at(pos)
 	_tool.set_voxel(pos, BlockLibrary.AIR_ID)
-	changed_sections[_terrain.voxel_to_data_block(Vector3(pos))] = true
+	_note_change(pos)
 	removed.emit(pos, block_name)
 
 
@@ -63,7 +65,7 @@ func set_block(pos: Vector3i, block_name: String) -> void:
 	var id: int = _library.get_model_index_from_resource_name(block_name)
 	if id > 0:
 		_tool.set_voxel(pos, id)
-		changed_sections[_terrain.voxel_to_data_block(Vector3(pos))] = true
+		_note_change(pos)
 
 
 ## Von Hand gesetzter Block (Figur): wie set_block, und der Wald erfährt davon.
@@ -77,21 +79,28 @@ static func block_names(block_data: Dictionary) -> Array:
 	return block_data.keys()
 
 
-## Für den Spielstand: jeder geänderte Abschnitt als gepackte Bytes (Abschnitt -> PackedByteArray).
-## Wartet (await), bis das Gelände seine Änderungen in den Zwischenspeicher (VoxelStreamMemory) geschrieben hat.
-func save_terrain() -> Dictionary:
-	var tracker: VoxelSaveCompletionTracker = _terrain.save_modified_blocks()
-	while is_instance_valid(_terrain) and not tracker.is_complete():
-		await _terrain.get_tree().process_frame
-	var result: Dictionary = {}
-	if not is_instance_valid(_terrain):  # die Welt wurde inzwischen verlassen
-		return result
-	for section: Vector3i in changed_sections:
-		var buffer := VoxelBuffer.new()
-		buffer.create(SECTION, SECTION, SECTION)
-		if _terrain.stream.load_voxel_block(buffer, section, 0) == VoxelStream.RESULT_BLOCK_FOUND:
-			result[section] = VoxelBlockSerializer.serialize_to_byte_array(buffer, VoxelBlockSerializer.COMPRESSION_LZ4)
-	return result
+## Für den Spielstand: jeder geänderte Abschnitt, so wie er jetzt ist. Bewusst nicht aus dem Zwischenspeicher des Geländes: Der
+## bekommt Änderungen erst, wenn alles andere geladen ist (gemessen bis zu 84 Sekunden).
+func terrain_state() -> Dictionary:
+	_pack_changed()
+	return saved_sections.duplicate()
+
+
+## Gepackt wird am Ende des Bildes, dann ist der Abschnitt sicher noch geladen, und eine Explosion zählt nur einmal.
+func _note_change(pos: Vector3i) -> void:
+	if _changed.is_empty():
+		_pack_changed.call_deferred()
+	_changed[_terrain.voxel_to_data_block(Vector3(pos))] = true
+
+
+func _pack_changed() -> void:
+	for section: Vector3i in _changed:
+		if is_instance_valid(_terrain) and _terrain.has_data_block(section):  # sonst kam die Änderung im Gelände gar nicht an
+			var buffer := VoxelBuffer.new()
+			buffer.create(SECTION, SECTION, SECTION)
+			_tool.copy(section * SECTION, buffer)
+			saved_sections[section] = VoxelBlockSerializer.serialize_to_byte_array(buffer, VoxelBlockSerializer.COMPRESSION_LZ4)
+	_changed.clear()
 
 
 ## Zwischenspeicher fürs Gelände, in dem die Abschnitte aus dem Spielstand schon liegen.

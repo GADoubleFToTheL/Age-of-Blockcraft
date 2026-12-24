@@ -62,8 +62,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   `test_power_failure_at_every_step_of_saving` geht jeden Zwischenstand durch, `_recover` räumt danach auf.
 - Zwei Spiele je Platz: Hat der ersetzte Stand eine andere Kennung (`game` in den Kopfdaten, früher keine = 0) als der neue, wird er nicht zum vorigen
   Stand, sondern zum vorigen Spiel (`_make_previous`). Weiterspielen ersetzt es nie; `take` tauscht die beiden.
-- `World.save_game` sammelt alles im selben Bild ein, das Gelände zuletzt: `save_terrain` gibt den Stand von genau dann heraus, manchmal erst nach Sekunden
-  (kurz nach dem Start). Gepackt (`SaveGame.pack`) und geschrieben (`store`) wird danach auf zwei Bilder verteilt, sonst ruckelt es. Was eine Sitzung schon
+- `World.save_game` sammelt alles im selben Bild ein. Das Gelände liegt schon bereit: `WorldAccess` packt jeden geänderten Abschnitt am Ende des Bildes
+  (`saved_sections`). Aus dem Zwischenspeicher des Geländes (`VoxelStreamMemory`) dauerte es manchmal über eine Minute, weil Laden dort Vorrang hat.
+  Eingesammelt und geschrieben (`store`) wird auf zwei Bilder verteilt, sonst ruckelt es. Was eine Sitzung schon
   als heil geprüft hat, packt sie nicht noch einmal aus (`_sound`: Größe und Uhrzeit der Datei). Tests, die eine Datei beschädigen, müssen `_sound` leeren.
 - `SaveGame.read` und `remember` machen den Stand auf dem Platz zum eigenen: Er wird ohne Rückfrage überschrieben. Zum bloßen Ansehen `read_header` nehmen.
 - Gebäude merken sich ihr Leben als Anteil (`health` und `max_health`). Ändert sich `health` in `data/buildings.json`, bleiben heile Gebäude heil.
