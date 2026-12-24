@@ -123,7 +123,7 @@
 		"healer": {
 			"name": "Heiler",
 			"description": "Heilt sich, seine Leute und Gebäude und lässt das Dorf schneller arbeiten. Erholt sich dreimal so schnell.",
-			"model": "character-i",
+			"model": "healer",
 			"effects": [
 				{ "stat": "health_regen", "op": "mul", "value": 3.0 }
 			],
