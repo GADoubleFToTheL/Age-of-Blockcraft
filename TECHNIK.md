@@ -84,6 +84,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 **Einheiten**
 - Einheiten lesen `unit_speed`, die Figur `move_speed`. Grundwerte nie überschreiben, Wirkungen auf Zeit laufen über `buffs.gd`.
 - Bremst man Gegner auf unter ein Viertel, geben sie nach 3 Sekunden ihr Ziel auf.
+- Einheiten liegen auf Kollisions-Ebene 2 und stoßen nur an Ebene 1 (Gelände, Gebäude, Figur), nie aneinander. Für die eigenen Leute setzt
+  `World._add_unit` eine Ausnahme mit der Figur. Damit keiner in ihr stehen bleibt, ruft jeder Zustand, in dem eine Einheit steht, `_make_room`
+  auf (`villager.gd`, `_physics_process`); ein neuer solcher Zustand gehört dort dazu.
 - `height` in `data/units.json` ist nur fürs Auge, Platz braucht jede Einheit gleich viel. Beim Anführer zählt die Krone zur Modellhöhe.
 - Frisches Gelände trägt erst, wenn seine Kollision geladen ist. Figur und Einheiten warten so lange (`has_collision` in `WorldAccess`), sonst
   fallen sie endlos durch die Welt.
@@ -106,6 +109,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | `chaos.gd` | Verträgt das Spiel wildes Durcheinander ohne Fehler? | `--headless --fixed-fps 60 --disable-render-loop` |
 | `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? | `--headless --max-fps 60` |
 | `ton.gd` | Wie laut kommt jeder Ton beim Spieler an, übersteuern 40 hämmernde Leute mit Rakete, was hört man im Dorf, in der Karte, in Ruhe? Braucht `ffmpeg`, läuft in Echtzeit. | wie `tempo.gd` |
+| `heimweg.gd` | Kommen die Leute ins Lager, wenn die Figur sieben Minuten davorsteht? Vorrat nach 375 Sekunden, längster Heimweg, wie lange jemand in ihr steht. | wie `sturm.gd` |
 
 Jeder Lauf braucht einen Kern: höchstens drei gleichzeitig, `tempo.gd` allein. Der Zufall ist jedes Mal anders, deshalb drei Läufe vergleichen statt einen.
 

@@ -299,6 +299,8 @@ func _add_unit(village: Village, unit_id: String, job: String, at: Vector3) -> V
 	villager.unit_id = unit_id
 	var data: Dictionary = _units_data.get(unit_id, {})
 	villager.setup(data, job, _world_access, village)
+	if village == _village:
+		villager.add_collision_exception_with(_player)  # eigene Leute gehen durch die Figur hindurch, Gegner nicht
 	if bool(data.get("leader", false)):
 		village.leader = villager
 		village.had_leader = true

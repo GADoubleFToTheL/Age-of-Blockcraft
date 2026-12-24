@@ -10,6 +10,17 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+NIEMAND LÄUFT MEHR GEGEN DICH (neu)
+-----------------------------------
+Bisher blieben deine Leute an dir hängen: Standest du vor dem Lager, lief ein
+Dorfbewohner gegen dich, bis du weggingst, und seine Ladung kam nicht an.
+- Deine Dorfbewohner und Soldaten gehen jetzt durch dich hindurch, auch an
+  einer Baustelle oder auf ihrer Treppe. Dabei siehst du sie kurz nicht.
+- Hält einer genau dort an, wo du stehst, rückt er ein Stück zur Seite.
+- Gegner kommen weiterhin nicht durch dich hindurch, auch der Anführer nicht.
+- Zum Ausprobieren: ein Lager bauen, dich davorstellen und mit Tab von oben
+  zusehen, wie die beiden Sammler abliefern.
+
 DAS DORF WÄCHST (neu)
 ---------------------
 Bisher gingen Leute verloren: Wer das dritte Lager vor der ersten Hütte baute,

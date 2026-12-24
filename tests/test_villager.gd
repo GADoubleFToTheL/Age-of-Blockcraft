@@ -12,6 +12,12 @@ class Mine extends WorldAccess:
 	func is_solid(pos: Vector3i) -> bool:
 		return pos.y < 0 and not dug.has(pos)
 
+	func block_at(pos: Vector3i) -> String:
+		return "stone" if is_solid(pos) else ""
+
+	func has_collision(_pos: Vector3i) -> bool:
+		return true
+
 
 func test_step_action() -> void:
 	# Eingaben: vorne Fuß, vorne Kopf, vorne darüber, über dem eigenen Kopf
@@ -146,6 +152,35 @@ func test_emergency_digging_goes_straight_and_through_the_middle() -> void:
 	villager.global_position = Vector3(0.5, -3.9, -0.4)  # im Sprung schon über der Stufe: erst landen, nicht gleich weitergraben
 	villager._walk(0.1)
 	assert_int(villager._state).is_equal(Villager.State.MOVE)
+
+
+## Durch die Figur des Spielers gehen seine Leute hindurch, aber keiner bleibt in ihr stehen: Er rückt heraus, bei der Arbeit nicht
+## weiter weg vom Ziel (sonst liefe er hin und her). Solange er in ihr steckt, ist er nicht zu sehen.
+func test_nobody_stays_inside_the_player() -> void:
+	var player: Player = auto_free(load("res://scenes/player.tscn").instantiate())
+	add_child(player)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # die Figur fängt die Maus ein; andere Tests brauchen sie frei
+	player.global_position = Vector3(0.95, 0, 0.5)  # ragt ins nächste Feld: dorthin auszuweichen hilft nicht
+	var villager: Villager = _digger(Mine.new(auto_free(VoxelTerrain.new())), Vector3(0.5, 0, 0.5), Vector3(4.5, 0, 0.5))
+	var site: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	site.setup("storehouse", GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"], Vector3i(1, 0, 1), true)
+	villager.village.buildings.append(site)
+	villager._site = site
+	villager._mine_cell = Vector3i(2, -1, 0)
+	villager._wait_left = 9.0
+	for state: Villager.State in [Villager.State.IDLE, Villager.State.WAIT, Villager.State.MINE, Villager.State.BUILD, Villager.State.FLEE]:
+		for own: bool in [false, true]:
+			villager.village.leader = player if own else null
+			villager._state = state
+			villager._room_left = 0.0
+			villager._spot = null
+			villager.global_position = Vector3(0.5, 0, 0.5)
+			villager._physics_process(0.01)
+			assert_bool(villager._figure.visible).is_equal(not own)
+			assert_bool(villager._spot != null).is_equal(own)
+		assert_bool(villager._in_player(villager._spot)).is_false()
+		if state != Villager.State.IDLE:
+			assert_float(villager._spot.distance_to(villager._goal)).is_less_equal(4.0)
 
 
 func _trees_near_origin(g: WorldGenerator) -> Array[Dictionary]:

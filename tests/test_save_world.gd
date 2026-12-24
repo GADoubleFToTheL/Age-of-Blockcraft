@@ -152,6 +152,36 @@ func test_you_hear_at_the_head_and_on_the_map_at_its_camera() -> void:
 		world.free()
 
 
+## Wer von diesen Leuten kommt quer durch die Figur hindurch? (mit der echten Physik)
+func _passing(world: Node, people: Array[Node3D]) -> Array:
+	return people.filter(func(unit: Villager) -> bool:
+		return not unit.test_move(Transform3D(Basis.IDENTITY, world._player.global_position + Vector3(2, 0, 0)), Vector3(-4, 0, 0)))
+
+
+## Die eigenen Leute bleiben nie an der Figur hängen, Gegner und ihr Anführer schon: neu gekommen, ausgebildet und geladen.
+func test_only_own_people_pass_through_the_player() -> void:
+	for load_save: bool in [false, true]:
+		GameSession.load_save = load_save
+		var world: Node = WORLD.instantiate()
+		add_child(world)
+		var village: Village = world._village
+		var enemy: Village = village.enemies[0]
+		if not load_save:
+			for i: int in 2:
+				world._spawn_unit(_place(world, world._villages[i], "storehouse", Vector3i(10 + 150 * i, 20, 10), true), "clubman", "")
+			world._ai._started = true
+			world._ai.think()  # stellt den Anführer neben sein Lager
+			world._player.global_position = Vector3(12.5, 60.0, 14.5)  # über dem Gelände
+			assert_bool(await world.save_game()).is_true()
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		assert_int(village.people().size()).is_equal(3)
+		assert_int(enemy.people().size()).is_equal(4)
+		assert_array(_passing(world, village.people())).is_equal(village.people())
+		assert_array(_passing(world, enemy.people())).is_empty()
+		world.free()
+
+
 ## Klasse: Leben und Aussehen gelten vom Start an, Bauen, Meilensteine und besiegte Gegner geben Erfahrung, alles steht im Spielstand.
 func test_class_earns_experience_and_comes_back() -> void:
 	GameSession.load_save = false

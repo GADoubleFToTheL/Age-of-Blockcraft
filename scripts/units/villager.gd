@@ -10,6 +10,7 @@ extends CharacterBody3D
 ## Sammler fliehen vor feindlichen Soldaten zum nächsten Lager (FLEE), außer sie folgen der Figur.
 ## Einheiten stoßen nicht aneinander (eigene Kollisions-Ebene 2): so versperrt keiner dem anderen den Weg.
 ## Wer auf dem Fleck eines anderen stehen bleibt, rückt auf ein freies Nachbarfeld (_make_room).
+## Durch die Figur des Spielers gehen nur seine eigenen Leute (World._add_unit); stehen bleiben sie nicht in ihr.
 ## Soldaten (units.json: "damage" > 0, keine "jobs") arbeiten nicht: Sie stehen bereit, greifen Feinde in Sichtweite
 ## von selbst an und folgen order_attack. Mit dem Block "ranged" in units.json schießen sie (Arrow), sonst schlagen sie zu.
 
@@ -558,7 +559,11 @@ func _physics_process(delta: float) -> void:
 			_walk(delta)
 		State.MINE:
 			_mine(delta)
+	# Wer arbeitet oder wartet, macht nur der Figur des Spielers Platz, und das nicht vom Ziel weg: sonst müsste er gleich zurück.
+	if _state in [State.MINE, State.BUILD, State.WAIT, State.FLEE] and (_spot != null or _in_player(global_position)):
+		_make_room(delta, func(point: Vector3) -> bool: return point.distance_to(_goal) <= global_position.distance_to(_goal))
 	if _figure != null:
+		_figure.visible = not _in_player(global_position)  # sonst füllte sein Gesicht beim Hindurchgehen das ganze Bild
 		var attacking: bool = _state == State.ATTACK
 		var armed: bool = _figure.is_armed()
 		if _throws:  # den Arm bewegt er nur für den Wurf selbst; ist der Speer weg, bleibt die Hand einen Augenblick leer
@@ -894,8 +899,8 @@ static func follow_spot_ok(point: Vector3, leader: Vector3) -> bool:
 	return Vector2(point.x - leader.x, point.z - leader.z).length() < FOLLOW_DISTANCE - 0.1
 
 
-## Steht er auf demselben Fleck wie ein anderer Stehender, rückt er auf ein freies Nachbarfeld, für das keep gilt
-## (z. B. „noch in Schlagweite“). Von zweien weicht nur der später Entstandene aus, sonst liefen beide zum selben Feld.
+## Steht er in der Figur des Spielers oder auf demselben Fleck wie ein anderer Stehender, rückt er auf ein freies Nachbarfeld,
+## für das keep gilt (z. B. „noch in Schlagweite“). Von zweien weicht nur der später Entstandene aus, sonst liefen beide zum selben Feld.
 func _make_room(delta: float, keep: Callable) -> void:
 	if _spot != null:
 		var to := Vector2(_spot.x - global_position.x, _spot.z - global_position.z)
@@ -911,7 +916,7 @@ func _make_room(delta: float, keep: Callable) -> void:
 	if _room_left > 0.0:
 		return
 	_room_left = ROOM_SECONDS
-	var crowded: bool = false
+	var crowded: bool = _in_player(global_position)
 	for node: Node3D in village.all_units():
 		var other := node as Villager
 		if other != null and other != self and other.get_instance_id() < get_instance_id() and other._spot == null \
@@ -923,8 +928,16 @@ func _make_room(delta: float, keep: Callable) -> void:
 		return
 	var taken: Dictionary = Building.blocked_columns(village.all_buildings())
 	taken.merge(standing_columns(village.all_units(), self, null, global_position, 4.0))
-	_spot = free_spot(global_position, _world.is_solid, taken, keep)
+	_spot = free_spot(global_position, _world.is_solid, taken, func(point: Vector3) -> bool: return keep.call(point) and not _in_player(point))
 	_spot_time = 0.0
+
+
+## Steckt er an dieser Stelle (Füße) in der Figur des Spielers? Gilt nur für dessen eigene Leute.
+func _in_player(point: Vector3) -> bool:
+	if village == null or not village.leader is Player:
+		return false
+	var to: Vector3 = village.leader.global_position - point
+	return Vector2(to.x, to.z).length() < BODY_RADIUS + Player.BODY_RADIUS and absf(to.y) < BODY_HEIGHT
 
 
 ## Nächster Wegpunkt (Zelle) oder null; erreichte Wegpunkte werden abgehakt.

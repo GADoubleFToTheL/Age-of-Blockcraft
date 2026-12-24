@@ -49,6 +49,9 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
 - **Baustellen selbst bauen** und **bei Gefahr zum Lager fliehen**.
 - **Immer herausfinden:** Führt kein Weg ans Ziel (enger Schacht, zugebaut), graben sie sich Stufe für Stufe frei: gerade
   in das Nachbarfeld, das dem Ziel am nächsten liegt, und nicht zweimal im Kreis. Das gilt auch für Soldaten.
+- **Nicht an dir hängen bleiben:** Deine Leute und Soldaten gehen durch deine Figur hindurch und sind dabei kurz nicht zu sehen.
+  Stehen bleibt keiner in dir, wenn daneben Platz ist: Er rückt zur Seite und arbeitet dort weiter. Gegnerische Soldaten und
+  ihr Anführer kommen nicht durch dich hindurch.
 
 ## 2c. Einwohner und Platz
 
