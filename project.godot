@@ -20,6 +20,13 @@ run/flush_stdout_on_print=true
 
 file_logging/log_path="user://berichte/bericht.log"
 
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 [editor_plugins]
 
 enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")

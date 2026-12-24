@@ -27,7 +27,6 @@ var _points_label: Label
 var _advance_button: Button
 var _advance_label: Label
 var _canvas: Control  ## Fläche mit den Kästchen; zeichnet die Linien
-var _scroll: ScrollContainer  ## Rollbalken, wenn der Baum größer als das Fenster ist
 var _info: Label
 var _positions: Dictionary = {}  ## id -> Position des Kästchens auf der Fläche
 var _buttons: Dictionary = {}  ## id -> Kästchen
@@ -87,9 +86,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 	box.add_child(HSeparator.new())
 	_canvas = Control.new()
 	_canvas.draw.connect(_draw_lines)
-	_scroll = ScrollContainer.new()
-	_scroll.add_child(_canvas)
-	box.add_child(_scroll)
+	box.add_child(FittedScroll.new(_canvas))
 	box.add_child(HSeparator.new())
 	_info = Label.new()
 	_info.text = _help
@@ -255,9 +252,6 @@ func _build_nodes() -> void:
 		_canvas.add_child(button)
 	_canvas.custom_minimum_size = Vector2(size_cells.x * (NODE_SIZE.x + GAP.x) - GAP.x,
 		HEADER_HEIGHT + size_cells.y * (NODE_SIZE.y + GAP.y) - GAP.y)
-	# Ein ScrollContainer meldet die Größe seines Inhalts nicht weiter: selbst setzen, höchstens 90 % des Fensters.
-	var room: Vector2 = get_viewport_rect().size * Vector2(0.9, 0.6)
-	_scroll.custom_minimum_size = Vector2(minf(_canvas.custom_minimum_size.x, room.x), minf(_canvas.custom_minimum_size.y + 12.0, room.y))
 
 
 ## Farbe: erforscht grün, gesperrt grau, möglich hell. Der Info-Text nennt den Grund einer Sperre.

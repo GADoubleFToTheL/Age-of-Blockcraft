@@ -261,6 +261,37 @@ func test_map_opens_and_closes_its_eye_at_any_view_distance() -> void:
 	world.free()
 
 
+## Auf einem großen Bildschirm ist die Oberfläche vergrößert: Ein Klick in der Karte trifft trotzdem, wer unter der Maus steht.
+func test_a_click_on_the_map_hits_who_stands_there() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	var size: Vector2i = get_tree().root.size
+	get_tree().root.size = Vector2i(1920, 1080)
+	var map: MapView = world._player._map_view
+	world._player._set_map_view(true)
+	map._distance = 12.0  # nah heran: Bis der Boden lädt, steht dort noch Dunst, und wen man nicht sieht, den trifft kein Klick
+	map._place_camera()
+	_place(world, world._village, "storehouse", Vector3i(10, 20, 10), true)  # mit dem Lager kommen zwei Leute
+	var before := Vector3.INF
+	for frame: int in 2000:  # auch die Karte gleitet erst noch auf den Boden hinunter
+		await get_tree().process_frame
+		if map._camera.environment.fog_depth_end > 20.0 and map.global_position.is_equal_approx(before):
+			break
+		before = map.global_position
+	var people: Array[Node3D] = world._village.people()
+	assert_int(people.size()).is_equal(2)
+	for i: int in people.size():
+		people[i].process_mode = Node.PROCESS_MODE_DISABLED  # bleibt stehen
+		people[i].global_position = map.global_position + Vector3(3.0 * i, 0.0, 1.0)
+	for unit: Node3D in people:
+		await _click(map._camera.unproject_position(unit.global_position + Vector3.UP * 0.9))
+		await get_tree().process_frame
+		assert_array(map.selected).contains_exactly([unit])
+	world.free()
+	get_tree().root.size = size
+
+
 ## Klasse: Leben und Aussehen gelten vom Start an, Bauen, Meilensteine und besiegte Gegner geben Erfahrung, alles steht im Spielstand.
 func test_class_earns_experience_and_comes_back() -> void:
 	GameSession.load_save = false
@@ -668,7 +699,7 @@ func test_question_leaves_an_open_menu_paused() -> void:
 func test_question_ignores_clicks_in_the_first_second() -> void:
 	OverwriteWindow.lock_seconds = 1.0
 	var size: Vector2i = get_tree().root.size
-	get_tree().root.size = Vector2i(1152, 648)  # ohne Bildschirm ist das Fenster winzig, und Klicks träfen nichts
+	get_tree().root.size = Vector2i(1920, 1080)  # ohne Bildschirm ist das Fenster winzig, und Klicks träfen nichts
 	var header: Dictionary = {"mode": "normal", "class": "mage", "level": 3, "play_time": 60.0, "block_names": [], "saved_at": "heute"}
 	SaveGame.write(1, header.duplicate(), {})
 	var answers: Array[String] = []
@@ -696,7 +727,9 @@ func test_question_ignores_clicks_in_the_first_second() -> void:
 	OverwriteWindow.lock_seconds = 0.0
 
 
+## Klick auf eine Stelle der Oberfläche. Die Maus meldet Bildpunkte, und die Oberfläche ist mit dem Bildschirm gewachsen.
 func _click(at: Vector2) -> void:
+	at *= get_viewport().get_stretch_transform().get_scale()
 	for pressed: bool in [true, false]:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT

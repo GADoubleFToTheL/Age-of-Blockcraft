@@ -5,7 +5,8 @@ extends Control
 ## Die Wahl geht über GameSession an die Welt.
 
 const WORLD_SCENE: String = "res://scenes/world.tscn"
-const CARD_SIZE := Vector2i(190, 190)  ## Bild einer Klasse; fünf nebeneinander passen in das kleinste Fenster (1152 breit)
+const SMALLEST_WINDOW := Vector2i(960, 540)  ## dort ist die Schrift noch 12 Bildpunkte hoch
+const CARD_SIZE := Vector2i(190, 190)  ## Bild einer Klasse; fünf nebeneinander passen in die kleinste Bildbreite
 const WARNING_COLOR := Color("#ffb060")
 
 var _modes: Dictionary
@@ -21,6 +22,8 @@ func _ready() -> void:
 	Program.start(get_tree())
 	Program.note("Startbildschirm")
 	get_tree().auto_accept_quit = false  # siehe _notification
+	get_window().min_size = SMALLEST_WINDOW
+	get_viewport().size_changed.connect(_fit_stages)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # aus dem Spiel kommend ist die Maus noch gefangen
 	Sounds.start_music()
 	theme = load(Hud.THEME_PATH) as Theme
@@ -47,7 +50,7 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	_slots_box = VBoxContainer.new()
-	_slots_box.add_theme_constant_override("separation", 8)
+	_slots_box.add_theme_constant_override("separation", 6)
 	box.add_child(_slots_box)
 	_mode_box = VBoxContainer.new()
 	_mode_box.add_theme_constant_override("separation", 6)
@@ -252,6 +255,13 @@ func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: S
 			_add_text(card, "Ohne Gegner bringt diese Klasse wenig.").add_theme_color_override("font_color", WARNING_COLOR)
 	var back: Callable = _show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_modes.bind(slot)
 	_add_button(_mode_box, "Zurück", _show_slots if load_save else back)
+	_fit_stages()
+
+
+## Die Bühnen der Klassen so fein wie der Bildschirm, sonst sind ihre Bilder auf einem großen unscharf.
+func _fit_stages() -> void:
+	for stage: SubViewport in _mode_box.find_children("*", "SubViewport", true, false):
+		stage.size = Vector2(CARD_SIZE) * get_viewport().get_stretch_transform().get_scale()
 
 
 static func _has_enemy(mode: Dictionary) -> bool:
@@ -259,9 +269,8 @@ static func _has_enemy(mode: Dictionary) -> bool:
 
 
 ## Die Figur einer Klasse auf einer eigenen kleinen Bühne, von vorn und in Bewegung.
-func _figure_view(entry: Dictionary) -> SubViewportContainer:
+func _figure_view(entry: Dictionary) -> TextureRect:
 	var stage := SubViewport.new()
-	stage.size = CARD_SIZE
 	stage.own_world_3d = true
 	stage.transparent_bg = true
 	stage.msaa_3d = Viewport.MSAA_4X
@@ -283,7 +292,10 @@ func _figure_view(entry: Dictionary) -> SubViewportContainer:
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = Vector3(-35.0, 150.0, 0.0)
 	stage.add_child(light)
-	var view := SubViewportContainer.new()
+	var view := TextureRect.new()
+	view.custom_minimum_size = CARD_SIZE
+	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	view.texture = stage.get_texture()
 	view.add_child(stage)
 	return view
 

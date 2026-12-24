@@ -232,6 +232,14 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
+## screen_relative statt relative: Die Oberfläche wächst mit dem Bildschirm, die Drehung für denselben Mausweg nicht.
+func _look(event: InputEventMouseMotion) -> void:
+	var motion: Vector2 = event.screen_relative * mouse_sensitivity
+	rotate_y(deg_to_rad(-motion.x))
+	_head.rotation.x = clampf(_head.rotation.x - deg_to_rad(motion.y), deg_to_rad(-89.0), deg_to_rad(89.0))
+	_place_head()  # ein Klick im selben Bild zielt schon dorthin
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if inventory != null and _window != null:
 		# Ein Fenster ist offen: Esc oder seine eigene Taste schließt es, alles andere (Tab, I, R, Bauen …) ist gesperrt.
@@ -267,10 +275,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return  # in der Kartenansicht steuert MapView; kein Umschauen, keine Schnellleiste, Klick fängt die Maus nicht ein
 	var captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and captured:
-		var motion: Vector2 = (event as InputEventMouseMotion).relative * mouse_sensitivity
-		rotate_y(deg_to_rad(-motion.x))
-		_head.rotation.x = clampf(_head.rotation.x - deg_to_rad(motion.y), deg_to_rad(-89.0), deg_to_rad(89.0))
-		_place_head()  # ein Klick im selben Bild zielt schon dorthin
+		_look(event as InputEventMouseMotion)
 	elif captured and inventory != null and (_handle_hotbar_input(event) or _handle_ability_input(event)):
 		get_viewport().set_input_as_handled()
 	elif inventory != null and event.is_action_pressed("inventory"):

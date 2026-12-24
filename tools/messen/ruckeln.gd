@@ -27,7 +27,7 @@ class Driver extends "res://_schau/helfer.gd":
 		# Maus: um wie viel ist der Blick im nächsten Bild gedreht?
 		var vorher: float = cam.get_camera_transform().basis.get_euler().y; var soll: float = deg_to_rad(-40.0 * pl.mouse_sensitivity)
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-		var e := InputEventMouseMotion.new(); e.relative = Vector2(40, 0); pl._unhandled_input(e)
+		var e := InputEventMouseMotion.new(); e.screen_relative = Vector2(40, 0); pl._unhandled_input(e)
 		print("* Maus: sofort %.2f Grad" % rad_to_deg(angle_difference(vorher, cam.get_camera_transform().basis.get_euler().y)), " von %.2f" % rad_to_deg(soll))
 		await get_tree().process_frame
 		print("* Maus: im nächsten Bild %.2f Grad" % rad_to_deg(angle_difference(vorher, cam.get_camera_transform().basis.get_euler().y)))

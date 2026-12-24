@@ -1,0 +1,108 @@
+extends GdUnitTestSuite
+## Oberfläche auf jedem Bildschirm: Alle Fenster passen in die kleinste Bildgröße, die Maus dreht und trifft überall gleich.
+
+const SMALLEST := Vector2i(1152, 648)  ## so viel Platz bleibt bei der größten Oberfläche (110 % von 1280 x 720)
+
+var _screen: SubViewport
+
+
+func before_test() -> void:
+	_screen = auto_free(SubViewport.new())
+	_screen.size = SMALLEST
+	add_child(_screen)
+
+
+func test_every_window_fits_the_smallest_screen() -> void:
+	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	_screen.add_child(hud)
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var player: Dictionary = GameData.load_json(GameData.PLAYER_PATH)
+	var village := Village.new(10)
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	var inventory := Inventory.new(items, player["hotbar_slots"], player["inventory_slots"])
+	for item_id: String in items:
+		village.add_stock(item_id, 1000)
+		if items[item_id].has("equipment"):
+			inventory.add(item_id, 1)
+	hud.setup(inventory, items, buildings, GameData.load_json(GameData.ENCHANTMENTS_PATH))
+	hud.show_village(village)
+	hud.end_window.show_result("Gewonnen!", "Du hast das Lager des Gegners zerstört. Das hat 1 Stunde und 23 Minuten gedauert.")
+	for window: Control in [hud.inventory_window, hud.research_tree, hud.magic_tree, hud.enchant_window, hud.stock_window,
+			hud.pause_menu, hud.end_window]:
+		await _check(window)
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	for id: String in buildings:
+		var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+		building.setup(id, buildings[id], Vector3i.ZERO, false, village)
+		if buildings[id].has("convert"):
+			hud.convert_window.show_building(building)
+			await _check(hud.convert_window)
+		if not TrainWindow.units_at(id, units).is_empty():
+			hud.train_window.show_building(building)
+			await _check(hud.train_window)
+	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)
+	for class_id: String in classes["classes"]:
+		var tree := ResearchTree.new()
+		tree.set_anchors_preset(Control.PRESET_FULL_RECT)
+		hud.add_child(tree)
+		tree.setup(village, inventory, items, Hero.new(classes, class_id, items))
+		await _check(tree)
+
+
+## Voller geht es nicht: auf jedem Platz ein beschädigter Stand, der vorige und noch ein zweites Spiel, dazu die Meldung nach einem Absturz.
+func test_every_page_of_the_menu_fits_the_smallest_screen() -> void:
+	SaveGame.dir = "user://test_saves_screen"
+	SaveGame.settle_seconds = 0.0
+	var header: Dictionary = {"mode": "endless_peaceful", "block_names": [], "class": "builder", "level": 8, "play_time": 360000.0, "saved_at": "24.12.2026 14:03"}
+	for slot: int in range(1, SaveGame.SLOTS + 1):
+		for game: int in [1, 2, 2]:
+			SaveGame.write(slot, header.merged({"game": game}), {"wood": game})
+		FileAccess.open(SaveGame.path(slot), FileAccess.WRITE).store_string("kaputt")
+	SaveGame._sound.clear()
+	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
+	_screen.add_child(menu)
+	Program.crash_report = "user://berichte/bericht.log"
+	menu._show_slots()
+	assert_vector(get_window().min_size).is_equal(MainMenu.SMALLEST_WINDOW)
+	assert_int(menu.find_children("*", "Button", true, false).size()).is_equal(3 * 3 + 2)
+	await _check(menu, "")
+	menu._show_modes(1)
+	await _check(menu, "")
+	for mode_id: String in menu._modes:
+		menu._show_difficulties(1, mode_id)
+		await _check(menu, "")
+		menu._show_classes(1, mode_id, false)
+		await _check(menu, "")
+		menu._show_classes(1, mode_id, true)
+		await _check(menu, "")
+	Program.crash_report = ""
+	for file: String in DirAccess.get_files_at(SaveGame.dir):
+		DirAccess.remove_absolute(SaveGame.dir.path_join(file))
+	DirAccess.remove_absolute(SaveGame.dir)
+	SaveGame.dir = "user://saves"
+	SaveGame.settle_seconds = 60.0
+
+
+func _check(window: Control, open: String = "open") -> void:
+	if not open.is_empty():
+		window.call(open)
+	for i: int in 3:
+		await get_tree().process_frame
+	var panel: PanelContainer = window.find_children("*", "PanelContainer", true, false)[0]
+	assert_bool(_screen.get_visible_rect().encloses(panel.get_global_rect())).override_failure_message(
+		"%s passt nicht ins Bild: %s" % [window.name, panel.get_global_rect()]).is_true()
+	if not open.is_empty():
+		window.call("close")
+
+
+## 100 Bildpunkte Mausweg sind 25 Grad, egal wie stark die Oberfläche vergrößert ist (das steckt in relative).
+func test_mouse_turns_the_same_on_every_screen() -> void:
+	var player: Player = auto_free((load("res://scenes/player.tscn") as PackedScene).instantiate())
+	add_child(player)
+	var event := InputEventMouseMotion.new()
+	event.screen_relative = Vector2(100, 40)
+	event.relative = Vector2(33, 13)
+	player._look(event)
+	assert_float(rad_to_deg(player.rotation.y)).is_equal_approx(-25.0, 0.01)
+	assert_float(rad_to_deg((player.get_node("Head") as Node3D).rotation.x)).is_equal_approx(-10.0, 0.01)
