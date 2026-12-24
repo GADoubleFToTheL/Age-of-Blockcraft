@@ -564,7 +564,7 @@ def kerben(h, striche, dick, lage, luft=0.004):
     for d, stoff, farbe, T in ((dick * 1.9, "haus", v3(0.34, 0.35, 0.42), [(sx + 40, sy + 40), (sx + 60, sy + 40), (sx + 60, sy + 50), (sx + 40, sy + 50)]), (dick, "glow", v3(1, 1, 1), [(fx + 8, fy + 6), (fx + 30, fy + 6), (fx + 30, fy + 12), (fx + 8, fy + 12)])):
         P, F, U = [], [], []
         for nr, (x0, y0, x1, y1) in enumerate(striche):
-            l = luft * (1 if stoff == "haus" else 2.2) + 0.0005 * (nr % 4)  # Striche, die sich treffen, liegen nicht genau aufeinander
+            l = luft * (1 if stoff == "haus" else 2.2) + 0.0004 * (nr % 7)  # Striche, die sich treffen, liegen nicht genau aufeinander
             q = np.array([x1 - x0, y1 - y0]); q = q / np.sqrt(q @ q); n = np.array([-q[1], q[0]]) * d; q = q * d * 0.6; i = len(P); P += [lage(x0 - q[0] - n[0], y0 - q[1] - n[1], l), lage(x1 + q[0] - n[0], y1 + q[1] - n[1], l), lage(x1 + q[0] + n[0], y1 + q[1] + n[1], l), lage(x0 - q[0] + n[0], y0 - q[1] + n[1], l)]; F += [(i, i + 1, i + 2), (i, i + 2, i + 3)]; U += [(T[0], T[1], T[2]), (T[0], T[2], T[3])]
         h.netz(P, F, np.array(U, float), stoff, 30, farbe)
 
@@ -654,7 +654,7 @@ def barracks(h):
     for s in (1, -1):
         x = a0; n = v3(0, tr - fi, s * (yf - yt))
         while x < a1 - 0.05:
-            b = min(r.uniform(0.32, 0.50), a1 - x); b = a1 - x if a1 - x - b < 0.20 else b; u = r.normal() * 0.02 - 0.015; h.brett(ort(s, u, x + b / 2, 0.035), ort(s, 1.0, x + b / 2, 0.030), b - 0.012, 0.055, n, stufen=1, enden=("hirn6", None), ton=0.09, krumm=0.0); x += b
+            b = min(r.uniform(0.32, 0.50), a1 - x); b = a1 - x if a1 - x - b < 0.20 else b; u = r.normal() * 0.02 - 0.015; h.brett(ort(s, u, x + b / 2, 0.035), ort(s, 1.0, x + b / 2, 0.030), b - 0.030, 0.055, n, stufen=1, enden=("hirn6", None), ton=0.09, krumm=0.0); x += b
             if x < a1 - 0.05: h.brett(ort(s, r.normal() * 0.012 + 0.012, x, 0.088), ort(s, 0.985, x, 0.082), r.uniform(0.07, 0.10), 0.045, n, "brett%d" % r.integers(5), enden=("hirn6", None), krumm=0.0)
         for x, z in zip((-1.20, 0.05, 1.31), (False, True, False)): von = len(h.stuecke); schild(h, 0.57 if z else 0.53, z, s > 0); p = ort(s, 0.43 + r.normal() * 0.01, x + r.normal() * 0.02, 0.088); stellen(h, von, p, um_x=-np.degrees(np.arctan2(tr - fi, yf - yt)), um_y=0 if s > 0 else 180, um_z=r.normal() * 5)
     h.stamm((a0 - 0.04, yf + 0.05, mz), (a1 + 0.04, yf + 0.06, mz), 0.085, 0.080, 0.01, 2, 6, "rinde", ("hirn0", "hirn2"))
