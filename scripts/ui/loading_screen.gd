@@ -15,7 +15,6 @@ var _started: int = Time.get_ticks_msec()  ## echte Zeit: Ohne 3D-Bild laufen vi
 var _player: Player  ## fehlt, bis die Welt aufgebaut ist
 var _terrain: VoxelTerrain
 var _radius: float
-var _away: bool = false  ## ein anderes Programm ist vorne
 var _root := Control.new()
 var _bar := ProgressBar.new()
 
@@ -84,11 +83,6 @@ func _add_line(box: VBoxContainer, text: String) -> void:
 	box.add_child(label)
 
 
-func _notification(what: int) -> void:
-	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_FOCUS_IN:
-		_away = what == NOTIFICATION_APPLICATION_FOCUS_OUT
-
-
 func _process(_delta: float) -> void:
 	var seconds: float = (Time.get_ticks_msec() - _started) / 1000.0
 	var share: float = _share(_radius) if is_instance_valid(_player) else 0.0
@@ -121,10 +115,6 @@ func _finish(seconds: float) -> void:
 	if is_instance_valid(_player):
 		_terrain.process_mode = Node.PROCESS_MODE_INHERIT
 		get_tree().paused = false
-		if _away:  # die Figur wartet jetzt im Esc-Menü, wie sonst beim Wechsel zu einem anderen Programm
-			await get_tree().create_timer(0.1).timeout
-			if is_instance_valid(_player):
-				_player.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 	var fade: Tween = create_tween()
 	fade.tween_property(_root, "modulate:a", 0.0, float(_config["fade"]))
 	fade.tween_callback(queue_free)

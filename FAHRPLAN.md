@@ -45,6 +45,10 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Kurze Töne unverpackt** (24.12.2026, zu 1.10): Jeder Start eines gepackten Tons kostete fast eine Tausendstelsekunde, in einer Schlacht sind das viele. Das Spiel wird dadurch 3 MB größer. Die Physik „Jolt“ wurde ausprobiert und verworfen: höchstens 5 % schneller.
 - **Ladebild nur beim Laden** (24.12.2026, zu 2.8): Geplant war es auch beim Verlassen („Das Spiel wird gespeichert …“). Speichern dauert aber nur noch zwei Bilder lang, es würde bloß aufblitzen. Ist das Gelände nach 10 Sekunden nicht ganz fertig, genügt das Land in der Nähe. Zurückdrehen: `"seconds"` bei `"loading"` in `data/settings.json`.
 - **Zwei Spiele je Platz** (24.12.2026, zu 1.8): Ein neues Spiel auf einem belegten Platz verdrängt das alte nicht mehr, weil sonst Stunden an Spielzeit mit einem falschen Klick weg wären. Den vorigen Stand desselben Spiels bietet der Startbildschirm nur an, wenn der letzte nicht ladbar ist. Beschädigte Dateien und Spiele, die keinen Platz mehr haben, werden umbenannt (`slot_1_replaced_1.sav`), nie gelöscht. Sie liegen im Spielstand-Ordner und sind klein (nach 44 Spielminuten 135 KB).
+- **Vollbild ab Werk** (24.12.2026, zu 2.2): So startet jedes Spiel, das man kauft. F11 oder die Einstellung schaltet auf Fenster. Zurückdrehen: `window/size/mode` in `project.godot` auf 3 und `MODE_FULLSCREEN` in `scripts/world/options.gd`.
+- **Oberfläche 80 bis 110 %** (24.12.2026, zu 2.2): Größer passen Klassenwahl und Inventar nicht mehr ins Bild. Für mehr müssten erst diese beiden Fenster umgebaut werden (kommt mit 5.3 und 5.4 in Reichweite).
+- **Lautstärke steht jetzt unter Einstellungen** (24.12.2026, zu 2.2), nicht mehr direkt im Esc-Menü: ein Klick mehr, dafür liegt alles an einer Stelle.
+- **„Niedrig“ ohne Schatten** (24.12.2026, zu 2.4): Das spart am meisten auf schwachen Rechnern. Zurückdrehen: `"shadows"` bei `"low"` in `data/settings.json`.
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
 
 ## Etappe 1 – Reparieren
@@ -101,10 +105,9 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - [x] **1.10 Große Dörfer laufen flüssig** (klein) – fertig am 24.12.2026, Dauer rund 2 Std.
   Ergebnis: Auf dem Messrechner, ohne dass nebenher etwas läuft: 140 Leute 82 Bilder je Sekunde (Ziel 58), 200 Leute 62 (Ziel 45), kein Bild länger als 37 Millisekunden (Ziel 60). Vorher waren es mit 200 Leuten 11 bis 32. Angenommen ist dabei eine Grafikkarte, die ein Bild in 5 Millisekunden zeichnet. Braucht sie 9, sind es 54 und 38 Bilder. Holz-Ertrag und Kämpfe sind gleich geblieben.
   Zum Ausprobieren: Merkt man erst in späten Partien: mit 80 oder mehr Leuten in die Karte (Tab) und schwenken.
-- [ ] **1.11 Leistungs-Probe für deinen PC** (klein)
-  Heute: Niemand weiß, auf welchen PCs das Spiel flüssig läuft. Der Agent hat keine Grafikkarte.
-  Ziel: Eine zweite Startdatei in der ZIP spielt zwei bis fünf Minuten lang drei feste Szenen (Anfang, Dorf mit 80 Leuten, Schlacht) und schreibt Grafikkarte, Auflösung, mittlere und schlechteste Bildrate in eine Textdatei.
-  Fertig, wenn: Die Probe läuft in der gebauten Fassung von allein durch, die Textdatei ist ohne Erklärung verständlich. Danach Aufgabe H.
+- [x] **1.11 Leistungs-Probe für deinen PC** (klein) – fertig am 24.12.2026, Dauer rund 2 Std.
+  Ergebnis: In der ZIP liegt „Leistung_testen.bat“. Ein Doppelklick spielt zwei bis fünf Minuten lang drei feste Szenen (Anfang, Dorf mit 80 Leuten, Schlacht 40 gegen 40) und schreibt danach eine Textdatei neben das Spiel: ganz oben in einem Satz, ob es flüssig läuft, darunter Bilder je Sekunde und die Daten des PCs. Deine Spielstände fasst sie nicht an, verschickt wird nichts.
+  Zum Ausprobieren: Aufgabe H unten: „Leistung_testen.bat“ doppelklicken und die Textdatei in den Chat ziehen.
 
 ## Etappe 2 – Grundausstattung
 
@@ -113,15 +116,15 @@ Bauauftrag für 2.1 bis 2.6, mit allen Texten, Werten und Grenzen: `tools/bau/en
 - [x] **2.1 Schrift und Fenster wachsen mit dem Bildschirm** (klein) – fertig am 24.12.2026, Dauer rund 2 Std. 30 Min.
   Ergebnis: Vom kleinen Laptop bis zum 4K-Bildschirm ist alles im Verhältnis gleich groß, scharf und ganz im Bild. Auf breiten Bildschirmen siehst du mehr Welt, die Anzeigen bleiben an ihren Ecken. Lange Listen (Dorf-Vorrat, Runentisch) rollen jetzt, statt aus dem Bild zu laufen. Die Maus dreht überall gleich schnell. Ein Test öffnet jedes Fenster voll beladen und schlägt an, wenn eines nicht mehr passt.
   Zum Ausprobieren: Das Fenster größer und kleiner ziehen und dabei das Inventar offen lassen: Alles wächst mit.
-- [ ] **2.2 Einstellungs-Fenster und Vollbild** (mittel)
-  Ziel: Ein gemeinsames Fenster, erreichbar aus Startbildschirm und Esc-Menü: Vollbild (Vorgabe an, auch F11), Größe der Oberfläche, Lautstärke gesamt, Geräusche, Musik. Verliert das Spiel den Vordergrund, öffnet sich das Esc-Menü.
-  Fertig, wenn: Alle Werte sind nach einem Neustart noch da (Test). Nach der Meldung „Fenster nicht mehr vorne“ steht das Spiel (Test). Gesamt auf 0 ergibt völlige Stille.
-- [ ] **2.3 Maus und Blickfeld einstellen** (klein)
-  Fertig, wenn: Empfindlichkeit, Umkehren und Blickfeld (60 bis 90 Grad) stehen im Einstellungs-Fenster, wirken sofort und bleiben gespeichert (Test).
-- [ ] **2.4 Grafik einstellen** (mittel)
-  Ziel: Sichtweite, Schatten, Kantenglättung, Auflösung der 3D-Welt, Bildrate begrenzen, dazu drei Vorgaben (niedrig, mittel, hoch).
-  Fertig, wenn: Werte des Spielers gehen vor `data/settings.json` (Test). Bilder mit kleinster und größter Einstellung. Was erst nach dem Neuladen wirkt, steht dabei.
-  Hinweis: Bei der Sichtweite nur `view_distance` am Betrachter der Figur und ihren Dunst umstellen, `_terrain.max_view_distance` bleibt 512, sonst fehlt der Karte das Gelände. Die Karte übernimmt die Lichtstimmung beim Öffnen. Der Schalter `smooth` steht unter `graphics`, der Test dazu heißt `test_edges_are_smoothed_without_bright_lines`.
+- [x] **2.2 Einstellungs-Fenster und Vollbild** (mittel) – fertig am 24.12.2026
+  Ergebnis: Auf dem Startbildschirm und im Esc-Menü gibt es „Einstellungen“. Auf der Seite „Allgemein“ stellst du Vollbild, Größe der Oberfläche, Blickfeld, Maus und Lautstärke ein. Alles wirkt sofort und ist beim nächsten Start noch da. Das Spiel startet im Vollbild (F11 wechselt), und bei Alt+Tab wartet es im Menü.
+  Zum Ausprobieren: Esc, „Einstellungen“, Musik auf 50 % und Oberfläche auf 110 %, beenden, neu starten: Beides ist noch so.
+- [x] **2.3 Maus und Blickfeld einstellen** (klein) – fertig am 24.12.2026
+  Ergebnis: Die Maus lässt sich von 5 bis 200 % einstellen und hoch und runter umkehren, das Blickfeld geht von 60 bis 90 Grad. Das Werkzeug in der Hand bleibt dabei gleich groß an derselben Stelle.
+  Zum Ausprobieren: Mit einer Spitzhacke in der Hand das Blickfeld ganz nach links und ganz nach rechts schieben.
+- [x] **2.4 Grafik einstellen** (mittel) – fertig am 24.12.2026
+  Ergebnis: Auf der Seite „Grafik“ gibt es „Niedrig“, „Mittel“ (das bisherige Bild) und „Hoch“. Einzeln umstellen kannst du Sichtweite, Schatten, Kantenglättung, Auflösung der Welt und Bilder pro Sekunde. Neu laden muss man nichts, der Boden baut sich beim Weiterspielen auf.
+  Zum Ausprobieren: Im Freien erst „Niedrig“, dann „Hoch“ wählen und jeweils weiterspielen: Der Dunst rückt weiter weg.
 - [ ] **2.5 Seite „Steuerung“** (klein)
   Heute: 41 Eingaben, aber keine Liste im Spiel.
   Fertig, wenn: Die Seite ist aus Startbildschirm und Esc-Menü erreichbar, zeigt drei Gruppen (Figur, Karte, Leute befehlen) ohne Rollen, und ein Test findet jede Eingabe aus `project.godot` darauf. Die Tasten kommen aus der echten Belegung.
@@ -313,7 +316,7 @@ Der Agent bereitet vor, entscheiden und unterschreiben musst du.
 - [ ] **E Nach jeder Etappe selbst spielen.** Ob es Spaß macht, gut klingt und flüssig läuft, kann der Agent nicht beurteilen.
 - [ ] **F Drei bis fünf Fremde spielen lassen,** zwei Stunden ohne Hilfe: einmal nach Etappe 2, mit anderen Leuten noch einmal vor dem Verkauf. Noch nie hat jemand Fremdes das Spiel gespielt.
 - [ ] **G Titelbild und Schriftzug** am besten von einem Zeichner, erst wenn der Name feststeht.
-- [ ] **H Leistungs-Probe starten** (nach 1.11) auf deinem PC und auf einem schwachen Laptop, die Textdateien in den Chat ziehen. Daraus entstehen die Mindestanforderungen.
+- [ ] **H Leistungs-Probe starten** (geht jetzt): Doppelklick auf „Leistung_testen.bat“ in der ZIP, auf deinem PC und auf einem schwachen Laptop, die Textdateien in den Chat ziehen. Daraus entstehen die Mindestanforderungen.
 - [ ] **I Unter Windows ausprobieren** (nach 2.2): Vollbild, Alt+Tab, zweiter Bildschirm. Und eine E-Mail-Adresse nennen, an die Käufer Fehler melden.
 - [ ] **J Messe für Probefassungen.** Steam zeigt dort eine Woche lang neue Spiele, jedes Spiel darf nur ein einziges Mal mitmachen. Nächster Termin 14. bis 21. Juni 2027 (Anmeldung bis 25. April), danach Oktober 2027. Lieber den späteren nehmen als mit etwas Halbfertigem antreten.
 
