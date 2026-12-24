@@ -184,7 +184,7 @@
 		"mining_speed": 0.3,
 		"reach": 5.0,
 		"color": "#4a5a7a",
-		"model": "character-j",
+		"model": "pistoleer",
 		"weapon": "pistol"
 	},
 	"machine_gunner": {
@@ -214,7 +214,7 @@
 		"mining_speed": 0.3,
 		"reach": 5.0,
 		"color": "#4a5a7a",
-		"model": "character-j",
+		"model": "machine_gunner",
 		"weapon": "machine_gun"
 	},
 	"rocketeer": {
@@ -249,7 +249,7 @@
 		"mining_speed": 0.3,
 		"reach": 5.0,
 		"color": "#4a5a7a",
-		"model": "character-j",
+		"model": "rocketeer",
 		"weapon": "rocket_launcher"
 	}
 }
