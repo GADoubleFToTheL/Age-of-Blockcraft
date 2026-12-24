@@ -94,8 +94,11 @@ func test_the_data_fits_the_inputs() -> void:
 	for action: String in _inputs():
 		assert_bool(Controls._is_key(Controls.default_of(action))).is_true()
 		assert_bool(Controls.is_double(action)).override_failure_message("'%s' teilt sich die Taste mit einer anderen Eingabe" % action).is_false()
+	names.clear()
 	for key: String in Controls._read("keys"):
 		var entry: Dictionary = Controls._read("keys")[key]
+		assert_array(names).not_contains([entry.get("short", entry["name"])])
+		names.append(entry.get("short", entry["name"]))
 		assert_float(width.call(entry["name"])).is_less_equal(SettingsWindow.KEY_SIZE.x - 8.0)
 		assert_float(width.call(entry.get("short", entry["name"]))).override_failure_message("'%s' passt nicht ins Kästchen einer Fähigkeit" % key) \
 			.is_less_equal(ItemSlot.SLOT_SIZE.x - 8.0)
@@ -174,6 +177,22 @@ func test_clicks_while_a_key_waits() -> void:
 	assert_str(_window._hint.text).is_equal("Folgen an/aus liegt jetzt auf der linken Maustaste, Abbauen und schlagen dafür auf F.")
 
 
+## Alt+Tab, während eine Taste wartet: Alt war nicht gemeint. Allein gedrückt und losgelassen zählt es.
+func test_leaving_the_game_while_a_key_waits() -> void:
+	await _press(MOUSE_BUTTON_LEFT, _key("inventory"))
+	var alt := InputEventKey.new()
+	alt.physical_keycode = KEY_ALT
+	alt.pressed = true
+	Input.parse_input_event(alt)
+	await get_tree().process_frame
+	assert_str(_window._waiting).is_equal("inventory")
+	_window.notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
+	assert_str(_window._waiting).is_empty()
+	await _press(KEY_ALT)
+	assert_dict(Options._unsaved).is_empty()
+	assert_str(await _move("inventory", KEY_ALT)).is_equal("Inventar liegt jetzt auf Alt.")
+
+
 ## Zurückgetauscht: Nichts Eigenes bleibt gespeichert. Und die Leertaste ist gedrückt, während sie die Eingabe wechselt: Käme ihr Loslassen bei
 ## „Vorwärts“ nicht mehr an, liefe die Figur danach von selbst.
 func test_swapping_back_leaves_nothing_behind() -> void:
@@ -241,10 +260,11 @@ func test_the_running_game_follows() -> void:
 		assert_str(Controls.rebind(change[0], change[1])).contains(" liegt jetzt auf ")
 	assert_str(hud._interact_hint.text).is_equal("J: Werkbank benutzen")
 	assert_str(hud._hint.text).is_equal("Niemand ausgewählt – in der Kartenansicht (O) auswählen")
-	assert_str(hud._level_label.text).ends_with("(Taste U)")
+	assert_str(hud._level_label.text).ends_with("Klassenpunkt (U)")
 	assert_str(hud._hero_label.text).ends_with("frei (U)")
 	assert_array(hud._hotbar.find_children("*", "AbilitySlot", true, false).map(func(slot: AbilitySlot) -> String: return slot._key.text)).is_equal(["Q", "M3", "T"])
-	assert_str(player.abilities.use(2)).ends_with("(U)")
+	hud.show_hint(player.abilities.use(2))
+	assert_str(hud._hint.text).ends_with("(U)")
 	var recipes: Dictionary = GameData.load_json(GameData.RECIPES_PATH)
 	assert_bool(recipes.values().any(func(recipe: Dictionary) -> bool:
 		return Crafting.problem(recipe, "", null, GameData.load_json(GameData.BUILDINGS_PATH)).ends_with("(bauen: O, dann Leiste unten)"))).is_true()
@@ -267,6 +287,15 @@ func test_the_running_game_follows() -> void:
 	assert_object(player._window).is_same(hud.inventory_window)
 	await _press(KEY_N)
 	assert_object(player._window).is_null()
+	# Taste eines Fensters auf der Maus: Der Klick schließt es auch dann, wenn er mitten hineingeht. Rechts bedient das Inventar.
+	Controls.rebind("inventory", MOUSE_BUTTON_XBUTTON1)
+	Controls.rebind("interact", MOUSE_BUTTON_RIGHT)
+	for change: Array in [[hud.inventory_window, "inventory", MOUSE_BUTTON_XBUTTON1, true], [hud.train_window, "interact", MOUSE_BUTTON_RIGHT, true],
+			[hud.stock_window, "interact", MOUSE_BUTTON_RIGHT, true], [hud.inventory_window, "interact", MOUSE_BUTTON_RIGHT, false]]:
+		player._set_window(change[0], change[1])
+		await get_tree().process_frame
+		await _press(change[2], change[0])
+		assert_bool(player._window == null).override_failure_message("%s, Taste auf %s" % [change[0].name, Controls.name_of(change[2])]).is_equal(change[3])
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 

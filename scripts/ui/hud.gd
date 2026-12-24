@@ -225,7 +225,7 @@ func show_hero(player: Player) -> void:
 ## Eigene Zeile statt show_hint: ein Meilenstein bringt oft Meldung und Aufstieg im selben Augenblick.
 func _show_level_up(level: int) -> void:
 	Sounds.ui("level_up")
-	_write(_level_label, "Stufe %d erreicht! Neuer Klassenpunkt (Taste {class_tree})" % level)
+	_write(_level_label, "Stufe %d erreicht! Neuer Klassenpunkt ({class_tree})" % level)
 	Program.note(_level_label.text)
 	_level_label.modulate.a = 1.0
 	_level_label.visible = true

@@ -71,6 +71,11 @@ func _ready() -> void:
 	Options.start(get_tree()).changed.connect(_refresh)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not _waiting.is_empty():
+		_wait_for("")
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("release_mouse"):
 		get_viewport().set_input_as_handled()  # sonst schlösse sich das Esc-Menü gleich mit
@@ -78,9 +83,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Solange eine Taste wartet, gehört ihr die nächste, auch Esc und F11. Ein Klick daneben bricht ab und wirkt dann wie immer.
+## Strg, Umschalt und Alt zählen erst beim Loslassen: Bei Alt+Tab läge sonst Alt auf der Eingabe.
 func _input(event: InputEvent) -> void:
 	var code: int = Controls.code_in(event)
-	if _waiting.is_empty() or not (event is InputEventKey or event is InputEventMouseButton) or not event.is_pressed() or event.is_echo():
+	if _waiting.is_empty() or not (event is InputEventKey or event is InputEventMouseButton) or event.is_echo() \
+			or event.is_pressed() == (code in [KEY_CTRL, KEY_SHIFT, KEY_ALT]):
 		return
 	var click := event as InputEventMouseButton
 	if code == MOUSE_BUTTON_LEFT and not (_page.find_child(_waiting, true, false) as Control).get_global_rect().has_point(click.position):

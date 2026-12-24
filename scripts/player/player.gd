@@ -265,6 +265,17 @@ func _look(event: InputEventMouseMotion) -> void:
 	_place_head()  # ein Klick im selben Bild zielt schon dorthin
 
 
+## Fenster fangen jeden Klick ab. Liegt ihre Taste auf der Maus, schließt der Klick sie darum schon hier.
+## Links bedient jedes Fenster, rechts das Inventar: Dort bleibt nur Esc.
+func _input(event: InputEvent) -> void:
+	if _window == null or not event.is_action_pressed(_window_action):
+		return
+	var button: int = Controls.code_in(event)
+	if button in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2] or (button == MOUSE_BUTTON_RIGHT and _window != _hud.inventory_window):
+		_set_window(null)
+		get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if inventory != null and _window != null:
 		# Ein Fenster ist offen: Esc oder seine eigene Taste schließt es, alles andere (Tab, I, R, Bauen …) ist gesperrt.
