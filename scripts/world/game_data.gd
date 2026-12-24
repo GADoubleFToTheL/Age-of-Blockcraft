@@ -22,6 +22,7 @@ const RECIPES_PATH: String = "res://data/recipes.json"
 const SOUNDS_PATH: String = "res://data/sounds.json"
 const CLASSES_PATH: String = "res://data/classes.json"
 const CONTROLS_PATH: String = "res://data/controls.json"
+const GUIDE_PATH: String = "res://data/guide.json"
 
 
 static func load_json(path: String) -> Dictionary:

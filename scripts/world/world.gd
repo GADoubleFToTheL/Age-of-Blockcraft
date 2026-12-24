@@ -34,6 +34,7 @@ var _last_save_ok: bool = false
 var _leave_unsaved: bool = false  ## das Speichern beim Verlassen ist schon einmal gescheitert: die nächste Wahl geht ohne
 var _answer: String = "overwrite"  ## letzte Antwort auf die Frage, ob ein anderer Stand überschrieben werden darf (OverwriteWindow)
 var _declined: String = ""  ## Kennung des Stands, der bleiben soll: seinetwegen fragt das automatische Speichern nicht noch einmal
+var _guide: Guide  ## Einführung „Nächster Schritt“
 var _mode: Dictionary  ## gewählter Spielmodus (data/modes.json): Ziel und ob es einen Gegner gibt
 
 
@@ -154,12 +155,17 @@ func _ready() -> void:
 			if rest > 0:
 				_village.add_stock(item_id, rest)
 				note = "Rucksack voll: Deine Start-Ausrüstung liegt im Dorf-Vorrat"
+		if not Equipment.ranged_of(_player.inventory.get_selected(), items).is_empty():
+			_player.inventory.select_empty()  # mit dem Bogen in der Hand schießt die Maustaste immer: So fiele kein Baum
 	elif not incomplete:
 		missing = _missing(saved, items)
 	_branch = int(header.get("branch", 0)) if missing.is_empty() else randi()
 	_autosave_seconds = float(settings.get("autosave_minutes", 5.0)) * 60.0
 	_autosave_left = _autosave_seconds
 	_player.menu_chosen.connect(_on_menu_chosen)
+	_guide = Guide.new(GameData.load_game(GameData.GUIDE_PATH), _village, _player.inventory, items, _buildings_data, _units_data)
+	_guide.done = _guide.done or saved.get("guide_done", false) or _reported == "won"
+	(_player.get_node("HUD") as Hud).show_guide(_guide)
 	get_tree().auto_accept_quit = false  # siehe _notification
 	for village: Village in _villages:
 		village.changed.connect(_check_end)  # ein zerstörtes Gebäude meldet das Dorf als Änderung
@@ -307,6 +313,7 @@ func _check_end() -> void:
 	_reported = result
 	if result == "won" and _ai != null:
 		_ai.give_up()
+		_guide.done = true
 	_player.show_end(result, _end_text(result))
 
 
@@ -437,7 +444,8 @@ func _write_save(cause: String) -> bool:
 	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "daytime": _daylight.time, "player": _player.save_state(),
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(),
 		"ai": {} if _ai == null else _ai.save_state(),
-		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported}}
+		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported},
+		"guide_done": _guide.done}
 	var content: PackedByteArray = SaveGame.pack(header, state)
 	await get_tree().process_frame  # Einsammeln und Schreiben auf zwei Bilder verteilt: Bei großen Ständen ruckelt es sonst
 	return await _may_overwrite(header, cause) and SaveGame.store(GameSession.slot, content)

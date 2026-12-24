@@ -276,3 +276,10 @@ Himmel mit Wolken gegen den alten Verlauf, halbes Bild Himmel, 8 Wechsel: +6,5 %
 Dunkel unter der Erde, 8 Wechsel: draußen +2,4 % (301 / 308 ms), im Stollen +3,2 % (308 / 318 ms)
 Beim Graben (SkyMap), Mitte / längstes: eine Säule ansehen 5 / 40 Mikrosekunden, eine Kachel rechnen 726 / 845, das Bild hochladen 153 / 394,
 eine Kachel aus dem Spielstand lesen 654 / 990
+
+# Einführung „Nächster Schritt“ (Fahrplan 2.7, Dezember 2026)
+## einfuehrung.gd, je ein Lauf, 20 Sekunden Bedenkzeit je Schritt, Stufe Mittel. Fertig nach Minute: Lager, Forschung, Kaserne, Soldat, Hütte
+Normal, Krieger   2:15  6:21  8:30  9:30 10:58
+Lang, Krieger     2:20  6:31  8:44  9:54 11:37
+Schnell, Krieger  2:10  6:05  7:51  8:53 10:15 (erster Angriff nach 10 Minuten)
+Normal, Schütze   2:15  6:22  8:30  9:30 11:01

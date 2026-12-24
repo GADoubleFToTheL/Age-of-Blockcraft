@@ -215,7 +215,8 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
   - Endlose Welt: kein Spielende, mit Gegner. Endlose Welt, friedlich: ohne Gegner (`"enemy": false`).
 - Gespeichert wird automatisch alle 5 Minuten (`autosave_minutes` in `data/settings.json`), beim Beenden und von Hand
   im Menü (Esc). Im Spielstand: Schwierigkeitsgrad, geändertes Gelände, Figur mit Inventar, Klasse, Erfahrung und Klassenbaum, beide Dörfer (Vorrat, Gebäude, Baustellen,
-  Warteschlangen, Forschung), Einheiten, Anführer und Angriffs-Uhr des Gegners, nachwachsende Bäume, Spielende, Spielzeit, Tageszeit.
+  Warteschlangen, Forschung), Einheiten, Anführer und Angriffs-Uhr des Gegners, nachwachsende Bäume, Spielende, Spielzeit, Tageszeit und ob die
+  Einführung vorbei ist.
 - **Kein Stand geht verloren:** Je Platz liegen der letzte und der vorige Stand auf der Platte. Eine Prüfzahl verrät jeden Schaden an der Datei,
   etwa nach einem Stromausfall. Dann steht am Platz „Der letzte Spielstand ist beschädigt oder fehlt“ mit den Daten des vorigen Stands und dem
   Knopf „Vorigen Stand laden“. Ein beschädigter Stand (der letzte wie der vorige) wird nie gelöscht, nur beiseitegelegt.
@@ -296,7 +297,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 | Heiler | erholt sich dreimal so schnell | Heilkreis | Schutzsegen | Große Heilung |
 | Krieger | mehr Leben, Treffer geben Energie | Sturmlauf | Rundumschlag | Hornstoß |
 | Baumeister | baut doppelt so schnell, Abbauen gibt Energie | Arbeitsrausch | Sprengladung | Alle anpacken |
-| Schütze | stärkere Fernwaffen, etwas weniger Leben, startet mit Bogen | Ausweichsprung | Pfeilfächer | Pfeilregen |
+| Schütze | stärkere Fernwaffen, etwas weniger Leben, startet mit Bogen im Gepäck | Ausweichsprung | Pfeilfächer | Pfeilregen |
 
 - **Erfahrung** gibt es für abgebaute Blöcke (nach Härte), fertige eigene Gebäude, besiegte Gegner (auch durch eigene Soldaten)
   und Meilensteine. Acht Stufen; jeder Aufstieg bringt einen **Klassenpunkt** und macht alle Fähigkeiten 10 % stärker.
@@ -322,7 +323,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 ## 6f. Einstellungen
 - Ein Fenster für alles, erreichbar vom Startbildschirm und im Menü (Esc). Jede Änderung wirkt sofort und gilt auch nach dem Neustart.
 - **Allgemein:** Vollbild (auch F11), Größe der Oberfläche (80 bis 110 %), Blickfeld (60 bis 90 Grad), Empfindlichkeit der Maus, hoch und runter
-  umkehren, Lautstärke gesamt, Geräusche und Musik.
+  umkehren, Lautstärke gesamt, Geräusche und Musik, Kasten „Nächster Schritt“ an oder aus.
 - **Grafik:** drei Stufen (Niedrig, Mittel, Hoch), dazu einzeln Sichtweite, Schatten, Kantenglättung, Auflösung der Welt und Bilder pro Sekunde.
   Wer einzeln umstellt, spielt mit „Eigenen Werten“. Eine Stufe zu wählen verwirft sie, nur die Bildrate bleibt.
 - **Steuerung:** jede Eingabe mit ihrer Taste auf einen Blick, geordnet nach Figur, Karte und Leute befehlen. Umlegen: Taste anklicken, neue
@@ -346,6 +347,18 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   jeder Tageszeit gleich dunkel. Offene Gruben, Krater, der Platz unter Laub und selbst gebaute Hütten bleiben so hell wie draußen.
 - Im Dunkeln trägt die Figur Licht: Ein warmer Schein von rund 8 Blöcken geht von selbst an und draußen wieder aus, in der Dämmerung leuchtet er halb.
 - Alle Zahlen und Farben stehen in `data/daylight.json`, eine Zeile je Tageszeit.
+
+## 6h. Einführung: „Nächster Schritt“
+- Wer nie eine Anleitung liest, weiß trotzdem immer, was er als Nächstes tun kann. Oben rechts steht ein Kasten mit genau einem Schritt: was zu tun
+  ist, mit den eigenen Tasten, und in Orange, was dafür noch fehlt. Geschafftes hakt sich selbst ab, dann kommt der nächste offene Schritt.
+- Elf Schritte, alles Steinzeit: erstes Holz, 24 Holz, Lager, Bretter, Werkbank, Holz-Spitzhacke, Denkerhütte, Steinwerkzeug, Kaserne, erster
+  Soldat, Hütte. Ohne Gegner fallen Kaserne und Soldat weg.
+- Wer anders vorgeht, sieht Erledigtes nie. Rohstoffe wieder auszugeben nimmt kein Häkchen zurück. Wird ein Gebäude zerstört, kommt sein Schritt wieder.
+- Vorbei ist die Einführung nach dem letzten Schritt, ab der Bronzezeit und nach einem Sieg. Abschalten lässt sie sich in den Einstellungen (6f).
+- Unsichtbar ist der Kasten hinter dem Menü, dem Spielende und jedem Fenster, das in seine Ecke reicht: zum Beispiel der Forschung, bei 110 %
+  Oberfläche auch dem Inventar. Neben Inventar, Werkbank, Lager und Kaserne steht er sonst lesbar daneben.
+- Schritte, Texte und Sekunden stehen in `data/guide.json`. Ein weiterer Schritt ist eine Zeile dort.
+- Bewusst nicht: Pfeile in der Welt, gesperrte Tasten, Belohnungen, Schritte nach der Steinzeit.
 
 ## 7. Gegner
 

@@ -10,6 +10,20 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+NÄCHSTER SCHRITT (neu)
+----------------------
+Du musst nichts auswendig lernen. Oben rechts steht im Spiel ein Kasten: was du
+als Nächstes tun kannst, mit welcher Taste, und in der orangen Zeile, was dafür
+noch fehlt.
+- Elf Schritte, vom ersten Baum bis zum ersten Soldaten und einer Hütte. In der
+  friedlichen Welt sind es neun, dort gibt es keinen Gegner.
+- Jeder Schritt hakt sich selbst ab, auch wenn du eine andere Reihenfolge nimmst.
+- Danach verschwindet der Kasten, ebenso mit der Bronzezeit oder einem Sieg.
+- Kennst du das Spiel schon: Esc, Einstellungen, Allgemein, "Nächsten Schritt
+  anzeigen" auf "Aus".
+- Der Schütze beginnt jetzt mit leerer Hand, denn mit dem Bogen in der Hand kann
+  er kein Holz hacken. Den Bogen nimmst du mit Taste 1.
+
 EINSTELLUNGEN (neu)
 -------------------
 Auf dem Startbildschirm oder im Spiel mit Esc: auf "Einstellungen" klicken.
@@ -17,7 +31,8 @@ Alles wirkt sofort und ist beim nächsten Start noch da.
 - Das Spiel startet jetzt im Vollbild. Mit F11 wechselst du jederzeit ins
   Fenster und zurück.
 - ALLGEMEIN: Größe von Schrift und Knöpfen, Blickfeld, wie schnell die Maus
-  dreht, hoch und runter umkehren, Lautstärke (Gesamt, Geräusche, Musik).
+  dreht, hoch und runter umkehren, Lautstärke (Gesamt, Geräusche, Musik),
+  Kasten "Nächster Schritt" an oder aus.
 - GRAFIK: Ruckelt das Spiel, nimm "Niedrig". Läuft es flüssig, probier "Hoch".
   Einzeln umstellen kannst du Sichtweite, Schatten, Kantenglättung, Auflösung
   der Welt und Bilder pro Sekunde.
@@ -326,7 +341,7 @@ EHRLICH GESAGT:
 
 BOGEN UND PFEILE kann jede Klasse herstellen: den Bogen an der Werkbank nach
 der Forschung "Steinwerkzeug", Pfeile überall aus Feuerstein und Stock.
-Der Schütze startet mit Bogen und 32 Pfeilen.
+Der Schütze startet mit Bogen und 32 Pfeilen, den Bogen nimmst du mit Taste 1.
 
 DIE FÜNF KLASSEN (+ = Verbesserung im Klassenbaum; Zahlen für Stufe 1):
 
