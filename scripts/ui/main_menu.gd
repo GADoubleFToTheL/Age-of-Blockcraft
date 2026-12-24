@@ -1,7 +1,7 @@
 class_name MainMenu
 extends Control
-## Startbildschirm: drei Speicherplätze (weiterspielen oder neues Spiel mit Wahl von Spielmodus, Schwierigkeitsgrad und Klasse)
-## und Beenden.
+## Startbildschirm: drei Speicherplätze (weiterspielen oder neues Spiel mit Wahl von Spielmodus, Schwierigkeitsgrad und Klasse),
+## Einstellungen und Beenden.
 ## Die Wahl geht über GameSession an die Welt.
 
 const WORLD_SCENE: String = "res://scenes/world.tscn"
@@ -13,6 +13,7 @@ var _modes: Dictionary
 var _difficulties: Dictionary
 var _classes: Dictionary
 var _block_names: Array
+var _panel := PanelContainer.new()
 var _slots_box: VBoxContainer  ## Seite 1: die Speicherplätze
 var _mode_box: VBoxContainer  ## Seite 2 bis 4: Spielmodus, Schwierigkeitsgrad, dann Klasse wählen
 var _status: Label
@@ -21,6 +22,7 @@ var _status: Label
 func _ready() -> void:
 	Program.start(get_tree())
 	Program.note("Startbildschirm")
+	Options.start(get_tree())
 	get_tree().auto_accept_quit = false  # siehe _notification
 	get_window().min_size = SMALLEST_WINDOW
 	get_viewport().size_changed.connect(_fit_stages)
@@ -39,18 +41,17 @@ func _ready() -> void:
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(center)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
+	center.add_child(_panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 14)
-	panel.add_child(box)
+	_panel.add_child(box)
 	var title := Label.new()
 	title.text = "Age of Blockcraft"
 	title.add_theme_font_size_override("font_size", 40)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
 	_slots_box = VBoxContainer.new()
-	_slots_box.add_theme_constant_override("separation", 6)
+	_slots_box.add_theme_constant_override("separation", 4)  # mit mehr passt die vollste Seite nicht ins kleinste Bild
 	box.add_child(_slots_box)
 	_mode_box = VBoxContainer.new()
 	_mode_box.add_theme_constant_override("separation", 6)
@@ -148,6 +149,7 @@ func _show_slots() -> void:
 			hint.add_theme_color_override("font_color", WARNING_COLOR)
 			_slots_box.add_child(hint)
 		_add_button(_slots_box, "Bericht-Ordner öffnen", _open_report)
+	_add_button(_slots_box, "Einstellungen", SettingsWindow.open_over.bind(self, _panel))
 	_add_button(_slots_box, "Beenden", func() -> void: Program.quit(get_tree()))
 	var version := Label.new()
 	version.text = "Version %s" % Program.version()

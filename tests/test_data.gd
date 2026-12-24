@@ -400,7 +400,7 @@ func test_ai_data() -> void:
 	assert_bool(Color.html_is_valid(String(ai.get("color", "")))).is_true()
 	assert_str(String(ai.get("name", ""))).is_not_empty()
 	assert_float(float(ai.get("distance", 0.0))).is_greater(float(settings["village_view_distance"]))  # nicht im eigenen Dorf
-	assert_int(int(settings["village_view_distance"])).is_between(32, int(settings["view_distance"]))
+	assert_int(int(settings["village_view_distance"])).is_between(32, int(settings["graphics"]["view_distance"]))
 	# Der Plan darf nur nennen, was es gibt, und muss in dieser Reihenfolge machbar sein (Zeitalter, Forschung, Gebäude).
 	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)

@@ -10,6 +10,10 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Zahlen:** Daten immer über `GameData.load_game` lesen, nur dort wirken Modus und Schwierigkeitsgrad. Forschung, Verzauberung, Klasse und
   Wirkungen auf Zeit ändern Werte einheitlich als `{"stat", "op", "value"}`; abgefragt wird mit `stat("name", grundwert)`: `Research` → `Village` → `Player`
   (nur die Figur kennt die Klasse).
+- **Einstellungen:** Vorgaben und Grafik-Stufen stehen in `data/settings.json`, in `user://options.cfg` nur, was der Spieler anders haben will.
+  `GameData.load_game` legt es übereinander: Vorgabe, dann Stufe, dann einzelne Werte. Umstellen nur über `Options` (`set_value`, `set_preset`,
+  `reset`): Es prüft, speichert und meldet `changed` an Figur, Welt und Fenster. Ein neuer Wert braucht seine Vorgabe, die erlaubten Werte in
+  `Options.CHOICES` und eine Zeile in `settings_window.gd`. Je Zeile steht ein Wert in der Datei; was eine Fassung nicht kennt, lässt sie stehen.
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
 - **Boden laden:** drei Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes Dorf nur Kollision
   (`_add_anchor` in `world.gd`), das „Auge“ der Karte (`Player/MapEye`, gesteuert von `map_view.gd`) nur Bilder. Es öffnet erst, wenn der Boden
@@ -96,7 +100,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   erst ab, wenn der Zeichner schon weg ist, und stürzt ab (mit 5064 offenen `main_thread`-Aufgaben nachgestellt).
 
 **Zeit und Pause**
-- Das Esc-Menü hält das Spiel an. Wartezeiten mit `delta` zählen, nicht mit `create_timer` (läuft in der Pause weiter).
+- Das Esc-Menü hält das Spiel an, es öffnet sich auch, sobald ein anderes Programm vorne ist. Wartezeiten mit `delta` zählen, nicht mit `create_timer` (läuft in der Pause weiter).
 
 **Bewegung**
 - Gerechnet wird 60-mal je Sekunde, gezeichnet so oft, wie der Bildschirm kann. Godot lässt nur Knoten dazwischen gleiten, bei denen
@@ -139,7 +143,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Punkte, nur echte Mausbewegungen (`screen_relative`) und nachgestellte Klicks in Tests sind Bildpunkte. Jedes Fenster passt in 1152 × 648 Punkte
   (`tests/test_screen.gd` öffnet alle), lange Listen rollen in einem `FittedScroll`. Bühnen für 3D-Bilder in Fenstern (`SubViewport`) wachsen nicht von
   selbst mit, sonst sind sie in 4K unscharf (`_fit_stages` in `main_menu.gd`). `tools/schau/fenster.gd` fotografiert alles in fünf Größen.
-- Kanten glättet SMAA (`"smaa"` bei `"effects"` in `data/settings.json`): ein Filter über das fertige Bild der Welt, Schrift und Fenster bleiben
+- Das Spiel startet im Vollbild (`window/size/mode` in `project.godot`), die Werkzeuge starten es mit `--windowed`.
+- Das Blickfeld ist einstellbar. Was der Spieler in der Hand hält, hängt an `HandLens` vor der Kamera: Es streckt sich so, dass die Hand bei jedem
+  Blickfeld gleich aussieht. Neues in der Ich-Sicht gehört auch dorthin.
+- Kanten glättet SMAA (`"smooth"` bei `"graphics"` in `data/settings.json`): ein Filter über das fertige Bild der Welt, Schrift und Fenster bleiben
   unberührt. Kein MSAA in der Welt, es zeichnet helle Linien an Blockkanten (gemessen: rund 200 zu helle Bildpunkte je Bild, bei SMAA keiner).
 - `PATCH=<ordner>` bei `schauen.sh` probiert andere Bilder oder Daten aus, ohne das Projekt zu ändern.
 

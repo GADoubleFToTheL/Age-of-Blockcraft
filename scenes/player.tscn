@@ -46,6 +46,9 @@ margin = 0.2
 physics_interpolation_mode = 1
 fov = 80.0
 
+[node name="HandLens" type="Node3D" parent="Head/ShoulderArm/SpringArm3D/Camera3D"]
+physics_interpolation_mode = 2
+
 [node name="Ears" type="AudioListener3D" parent="Head"]
 current = true
 

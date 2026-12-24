@@ -2,7 +2,7 @@ class_name Player
 extends CharacterBody3D
 ## Spielfigur: laufen, springen, Mausblick, Wechsel 1st/3rd Person (Taste V).
 ## Verwaltet auch die Fenster (Inventar, Forschung, Schmiede …): immer nur eins offen, Esc schließt es.
-## Ohne offenes Fenster öffnet Esc das Menü (PauseMenu).
+## Ohne offenes Fenster öffnet Esc das Menü (PauseMenu), ebenso jeder Wechsel zu einem anderen Programm.
 ## Blick-Logik angelehnt an Zylann/voxelgame (MIT), siehe CREDITS.md.
 
 signal menu_chosen(action: String)  ## aus dem Esc-Menü: "save", "difficulty", "menu" oder "quit" – die Welt führt es aus
@@ -12,7 +12,8 @@ const SHOULDER_DISTANCE: float = 0.6  ## Kamera seitlich über der rechten Schul
 const BODY_RADIUS: float = 0.35
 const BODY_HEIGHT: float = 1.8
 const STEP_LENGTH: float = 2.2  ## Blöcke je Schritt (für den Ton)
-const HELD_POSITION := Vector3(0.32, -0.28, -0.55)  ## Gegenstand in der Hand, unten rechts vor der Kamera
+const HELD_POSITION := Vector3(0.32, -0.28, -0.55)  ## Gegenstand in der Hand, unten rechts vor der Kamera …
+const HELD_FOV: float = 80.0  ## … bei diesem Blickfeld (Grad), siehe _apply_options
 const TOOL_OFFSET := Vector3(0.07, -0.19, -0.12)  ## Werkzeug und Schwert, dazu verschoben …
 const TOOL_TURN := Vector3(-25.0, 50.0, 0.0)  ## … und gedreht, damit man sie schräg von der Seite sieht (Grad)
 const BOW_OFFSET := Vector3(0.12, 0.02, -0.5)  ## dasselbe für den Bogen
@@ -26,6 +27,7 @@ const SWING_SECONDS: float = 0.3  ## hin und zurück; so oft klingt auch ein Blo
 @export var jump_velocity: float = 5.0
 @export var mouse_sensitivity: float = 0.25  ## Grad pro Pixel Mausbewegung
 
+var _look_factor := Vector2.ONE  ## Empfindlichkeit aus den Einstellungen; y negativ = hoch und runter umgekehrt
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _ground_loaded: bool = false
 
@@ -35,6 +37,8 @@ var _ground_loaded: bool = false
 ## so landet die Kamera nie im Fels (auch nicht in engen Tunneln).
 @onready var _shoulder_arm: SpringArm3D = $Head/ShoulderArm
 @onready var _spring_arm: SpringArm3D = $Head/ShoulderArm/SpringArm3D
+@onready var _camera: Camera3D = $Head/ShoulderArm/SpringArm3D/Camera3D
+@onready var _hand_lens: Node3D = $Head/ShoulderArm/SpringArm3D/Camera3D/HandLens  ## darin die Hand der Ich-Sicht
 @onready var _ears: AudioListener3D = $Head/Ears  ## hier hört man, auch wenn die Kamera hinter der Figur steht
 @onready var _body: MeshInstance3D = $Body
 @onready var _interaction: BlockInteraction = $BlockInteraction
@@ -230,12 +234,30 @@ func _ready() -> void:
 	_spring_arm.add_excluded_object(get_rid())
 	_place_head(global_position)
 	_set_third_person(false)
+	_apply_options(GameData.load_game(GameData.SETTINGS_PATH))
+	Options.start(get_tree()).changed.connect(_apply_options)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Maus und Blickfeld nach den Einstellungen: beim Start und sobald der Spieler etwas umstellt.
+func _apply_options(settings: Dictionary) -> void:
+	_look_factor = Vector2(1.0, -1.0 if settings["mouse"]["invert"] else 1.0) * float(settings["mouse"]["sensitivity"])
+	_camera.fov = settings["display"]["fov"]
+	# So weit gestreckt, wie das Blickfeld enger ist: Der Gegenstand in der Hand steht im Bild immer gleich groß an derselben Stelle.
+	_hand_lens.scale.z = tan(deg_to_rad(HELD_FOV / 2.0)) / tan(deg_to_rad(_camera.fov / 2.0))
+
+
+## Ein anderes Programm ist vorne (Alt+Tab): Das Spiel wartet im Esc-Menü. Beim Laden und hinter „Gewonnen!“ bleibt alles, wie es ist,
+## in der Leistungs-Probe auch (sie hält die Figur an).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _ground_loaded and is_physics_processing() and not get_tree().paused \
+			and _window != _hud.end_window:
+		_set_window(_hud.pause_menu, "release_mouse")
 
 
 ## screen_relative statt relative: Die Oberfläche wächst mit dem Bildschirm, die Drehung für denselben Mausweg nicht.
 func _look(event: InputEventMouseMotion) -> void:
-	var motion: Vector2 = event.screen_relative * mouse_sensitivity
+	var motion: Vector2 = event.screen_relative * mouse_sensitivity * _look_factor
 	rotate_y(deg_to_rad(-motion.x))
 	_head.rotation.x = clampf(_head.rotation.x - deg_to_rad(motion.y), deg_to_rad(-89.0), deg_to_rad(89.0))
 	_place_head()  # ein Klick im selben Bild zielt schon dorthin
@@ -488,10 +510,9 @@ func _use_building(building: Building) -> void:
 ## Farbe des Gegenstands; alles andere als HeldItem, das man nur in der Ich-Sicht sieht.
 func _update_held() -> void:
 	if _hand == null:
-		_hand = Node3D.new()
-		_hand.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # ihr Schwung läuft schon in jedem Bild
+		_hand = Node3D.new()  # gleitet nicht (HandLens): Ihr Schwung läuft schon in jedem Bild
 		_hand.position = HELD_POSITION
-		_spring_arm.get_node("Camera3D").add_child(_hand)
+		_hand_lens.add_child(_hand)
 	var id: String = String(inventory.get_selected().get("item", ""))
 	var item: Dictionary = _items.get(id, {})
 	var equipment: Dictionary = item.get("equipment", {})

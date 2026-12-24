@@ -76,20 +76,13 @@ static func store(slot: int, content: PackedByteArray) -> bool:
 	content = content + _record(_checksum(content))
 	var last: String = path(slot)
 	var tmp: String = last + ".tmp"
-	var file := FileAccess.open(tmp, FileAccess.WRITE)
-	if file == null:
-		return false
-	file.store_buffer(content)
-	file.close()
-	# Probe: ein volles Laufwerk fällt beim Schreiben nicht auf, erst die Datei ist dann zu kurz.
-	if FileAccess.get_file_as_bytes(tmp) != content:
-		DirAccess.remove_absolute(tmp)
+	if not write_file(tmp, content):
 		return false
 	var room: bool = not FileAccess.file_exists(last) \
 		or (_move_over(last, replaced_path(slot), slot) if _is_sound(last) else _set_aside(last, slot))
-	if not (room and _move(tmp, last)):
+	if not (room and move(tmp, last)):
 		if not FileAccess.file_exists(last):
-			_move(replaced_path(slot), last)
+			move(replaced_path(slot), last)
 		if FileAccess.file_exists(last):  # sonst ist die Zwischendatei der letzte Stand und bleibt liegen
 			DirAccess.remove_absolute(tmp)
 		return false
@@ -120,7 +113,7 @@ static func _make_previous(slot: int, swapped: bool = false) -> void:
 	var game: int = _game(path(slot))
 	# Der letzte Stand des anderen Spiels war kaputt und ist schon beiseitegelegt: Dann bleibt von ihm der vorige.
 	if not FileAccess.file_exists(replaced) and _previous_moves_on(slot, game):
-		_move(previous_path(slot), replaced)
+		move(previous_path(slot), replaced)
 	if not FileAccess.file_exists(replaced):
 		return
 	if not _is_sound(replaced):
@@ -167,7 +160,7 @@ static func _set_aside(file_path: String, slot: int) -> bool:
 	var number: int = 1
 	while FileAccess.file_exists(name_of.call(slot, number)):
 		number += 1
-	return _move(file_path, name_of.call(slot, number))
+	return move(file_path, name_of.call(slot, number))
 
 
 ## Umbenennen, auch wenn schon etwas so heißt. Überschrieben wird nur, was ein Stand überflüssig macht, der sicher auf der Platte
@@ -179,7 +172,7 @@ static func _move_over(from: String, to: String, slot: int) -> bool:
 			return not _is_young(file_path) and supersedes(_header(file_path), _header(to)))
 		if not spare and not _set_aside(to, slot):
 			return false
-	return _move(from, to)
+	return move(from, to)
 
 
 ## Macht der erste Stand den zweiten überflüssig (Kopfdaten)? Nur im selben Spiel, wenn er mindestens so weit gespielt ist, und in
@@ -189,8 +182,21 @@ static func supersedes(newer: Dictionary, older: Dictionary) -> bool:
 		and float(newer.get("play_time", 0.0)) >= float(older.get("play_time", 0.0))
 
 
+## Schreibt eine Datei und liest sie zur Probe: Ein volles Laufwerk fällt beim Schreiben nicht auf, erst die Datei ist dann zu kurz.
+static func write_file(file_path: String, content: PackedByteArray) -> bool:
+	var file := FileAccess.open(file_path, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_buffer(content)
+	file.close()
+	if FileAccess.get_file_as_bytes(file_path) != content:
+		DirAccess.remove_absolute(file_path)
+		return false
+	return true
+
+
 ## Umbenennen mit etwas Geduld: Virenscanner halten frisch geschriebene Dateien unter Windows kurz fest.
-static func _move(from: String, to: String) -> bool:
+static func move(from: String, to: String) -> bool:
 	for i: int in 10:
 		if DirAccess.rename_absolute(from, to) == OK:
 			return true
@@ -206,11 +212,11 @@ static func _recover(slot: int) -> void:
 	var tmp: String = path(slot) + ".tmp"
 	if FileAccess.file_exists(tmp) and (not FileAccess.file_exists(path(slot))
 			or not _is_sound(path(slot)) and _is_sound(tmp) and _set_aside(path(slot), slot)):
-		_move(tmp, path(slot))
+		move(tmp, path(slot))
 	if not FileAccess.file_exists(replaced_path(slot)):
 		return
 	if not FileAccess.file_exists(path(slot)):
-		_move(replaced_path(slot), path(slot))
+		move(replaced_path(slot), path(slot))
 	elif not _too_soon(slot):
 		_make_previous(slot)
 
@@ -225,8 +231,8 @@ static func take(slot: int, which: int) -> bool:
 	var swap: bool = not _load(last).is_empty() and (which == OTHER_GAME or not FileAccess.file_exists(other_game_path(slot)))
 	if FileAccess.file_exists(last) and not (_move_over(last, replaced_path(slot), slot) if swap else _set_aside(last, slot)):
 		return false
-	if not _move(_file(slot, which), last):
-		_move(replaced_path(slot), last)
+	if not move(_file(slot, which), last):
+		move(replaced_path(slot), last)
 		return false
 	_make_previous(slot, swap)
 	return true

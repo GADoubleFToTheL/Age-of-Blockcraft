@@ -268,7 +268,7 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
   immer, auch in der Karte.
 - Schritte hört man nur von der eigenen Figur.
 - Musik: drei ruhige Stücke in zufälliger Reihenfolge, dazwischen Pausen. Bei Sieg und Niederlage erklingt eine eigene Melodie.
-- Zwei Regler im Esc-Menü (Geräusche, Musik). Die Einstellung bleibt gemerkt (`user://options.cfg`), Vorgaben in `data/settings.json`.
+- Drei Regler in den Einstellungen (siehe 6f): Gesamt, Geräusche, Musik.
 
 ## 6e. Klassen der Figur
 
@@ -303,6 +303,16 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - Bewusst einfach: Wände schützen nicht vor Umkreis-Fähigkeiten. Energie, Wartezeiten und laufende Wirkungen stehen nicht im
   Spielstand.
 - Offen (Vorschläge): eigene Waffen je Klasse (z. B. Zauberstab), beschworene Helfer, Klassen für das Gegner-Volk.
+
+## 6f. Einstellungen
+- Ein Fenster für alles, erreichbar vom Startbildschirm und im Menü (Esc). Jede Änderung wirkt sofort und gilt auch nach dem Neustart.
+- **Allgemein:** Vollbild (auch F11), Größe der Oberfläche (80 bis 110 %), Blickfeld (60 bis 90 Grad), Empfindlichkeit der Maus, hoch und runter
+  umkehren, Lautstärke gesamt, Geräusche und Musik.
+- **Grafik:** drei Stufen (Niedrig, Mittel, Hoch), dazu einzeln Sichtweite, Schatten, Kantenglättung, Auflösung der Welt und Bilder pro Sekunde.
+  Wer einzeln umstellt, spielt mit „Eigenen Werten“. Eine Stufe zu wählen verwirft sie, nur die Bildrate bleibt.
+- Vorgaben und Stufen stehen in `data/settings.json`. Gemerkt wird nur, was der Spieler anders haben will (`user://options.cfg`): So kommen bessere
+  Vorgaben aus einer neuen Fassung auch bei ihm an.
+- Ist ein anderes Programm vorne (Alt+Tab), wartet das Spiel im Menü.
 
 ## 7. Gegner
 
@@ -455,7 +465,7 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
 **Merkliste Optik-Etappe:**
 - Nur freie Lizenzen (z. B. Kenney, CC0), keine Namen, Grafiken oder Sounds aus bekannten Spielen.
 - Stil vorher abstimmen (Auswahl mit Beispielbildern).
-- Grafik-Einstellungen bleiben in `data/settings.json`.
+- Grafik-Einstellungen bleiben in `data/settings.json`, der Spieler stellt sie im Spiel um (siehe 6f).
 - Bis dahin bleiben neue Fenster (Etappe 7 und 8) bewusst schlicht.
 
 **Stand Etappe 9 (umgesetzt):** Stil „freie Asset-Pakete“ von Kenney (CC0), Quellen in `CREDITS.md`. Die Bilder der Blöcke, Gegenstände und Fähigkeiten sind inzwischen selbst gemalt.
@@ -464,8 +474,8 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
 - Einheiten und Spielfigur: Modelle in `assets/units/`, Zuordnung als `"model"` in `data/units.json` / `data/player.json`.
 - Gebäude: aus Einzelteilen in `assets/buildings/` zusammengesetzt, Liste als `"model"` in `data/buildings.json`.
 - Gegenstände: eigene Bilder in `assets/items/` (Stil in `tools/malen/STIL_BILDER.md`), Zuordnung als `"icon"` in `data/items.json`. Fenster: ein gemeinsames Aussehen in `assets/ui/theme.tres`.
-- Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"` (in der Karte ist er immer an: Er verdeckt, wo der Boden
-  aufhört), glatte Kanten über `"smaa"` in `data/settings.json`.
+- Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"` bei `"graphics"` in `data/settings.json` (in der Karte ist er immer an: Er verdeckt, wo der Boden
+  aufhört), glatte Kanten ebenso über `"smooth"`.
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).
 - Werkzeug und Waffen in der Hand: Modelle in `assets/weapons/`, Zuordnung als `"model"` bei `"equipment"` in `data/items.json`.
   Blöcke hält die Figur als kleinen Würfel mit ihren Bildern, alles andere als sein Bild aus dem Inventar (`held_item.gd`).

@@ -1,6 +1,6 @@
 class_name PauseMenu
 extends Control
-## Menü im Spiel (Esc): Lautstärke, Schwierigkeitsgrad, weiterspielen, speichern, zum Startbildschirm, beenden.
+## Menü im Spiel (Esc): weiterspielen, Einstellungen, Schwierigkeitsgrad, speichern, zum Startbildschirm, beenden.
 ## Solange es offen ist, steht das Spiel still (alles außer diesem Menü ist angehalten) – deshalb schließt es sich mit Esc auch selbst.
 ## Vor dem Verlassen wird gespeichert, wenn ein Speicherplatz gewählt ist (GameSession.slot).
 
@@ -34,12 +34,11 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 28)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
-	_add_slider(box, "Geräusche", "effects")
-	_add_slider(box, "Musik", "music")
+	_add_button(box, "Weiterspielen", chosen.emit.bind("resume"))
+	_add_button(box, "Einstellungen", SettingsWindow.open_over.bind(self, panel))
 	if bool(GameData.mode().get("enemy", true)):
 		_difficulty = _add_button(box, "", _next_difficulty)
 		_show_difficulty()
-	_add_button(box, "Weiterspielen", chosen.emit.bind("resume"))
 	_save = _add_button(box, "Speichern", chosen.emit.bind("save"))
 	_to_menu = _add_button(box, "", chosen.emit.bind("menu"))
 	_quit = _add_button(box, "", chosen.emit.bind("quit"))
@@ -73,29 +72,6 @@ func _add_button(box: VBoxContainer, text: String, action: Callable) -> Button:
 	button.pressed.connect(action)
 	box.add_child(button)
 	return button
-
-
-## Lautstärke-Regler; gemerkt wird sie sofort, damit sie auch bleibt, wenn das Fenster bei offenem Menü geschlossen wird.
-func _add_slider(box: VBoxContainer, text: String, kind: String) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	box.add_child(row)
-	var label := Label.new()
-	label.text = text
-	label.custom_minimum_size.x = 110
-	row.add_child(label)
-	var slider := HSlider.new()
-	slider.name = kind
-	slider.max_value = 1.0
-	slider.step = 0.05
-	slider.value = Sounds.volume(kind)
-	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	slider.focus_mode = Control.FOCUS_NONE
-	slider.value_changed.connect(func(value: float) -> void:
-		Sounds.set_volume(kind, value)
-		Sounds.save_volumes())
-	row.add_child(slider)
 
 
 ## Der nächste Schwierigkeitsgrad, nach dem letzten wieder der erste.

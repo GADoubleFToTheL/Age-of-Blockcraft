@@ -20,8 +20,9 @@ var _scenes: Array[Dictionary] = []  ## je Szene {"title", "mean", "low": Bilder
 func _ready() -> void:
 	layer = 100
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN)
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)  # sonst misst man den Bildschirm statt den PC
+	Engine.max_fps = 0  # auch wenn der Spieler die Bilder begrenzt hat; sonst gelten seine Einstellungen
 	get_viewport().gui_disable_input = true  # ein Stoß an die Maus soll die Szene nicht verändern
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	var panel := PanelContainer.new()
@@ -206,7 +207,7 @@ static func report(scenes: Array[Dictionary], computer: Dictionary) -> String:
 		"„Langsamste Momente“ ist das langsamste Hundertstel aller Bilder.", "", "DIESER PC"])
 	for key: String in computer:
 		lines.append("%-18s%s" % [key, computer[key]])
-	lines.append_array(["", "FÜR DIE ENTWICKLUNG", JSON.stringify(GameData.load_game(GameData.SETTINGS_PATH).get("effects", {})),
+	lines.append_array(["", "FÜR DIE ENTWICKLUNG", JSON.stringify(GameData.load_game(GameData.SETTINGS_PATH)["graphics"]),
 		"Millisekunden je Bild, davon Arbeit der Grafikkarte:"])
 	for scene: Dictionary in scenes:
 		lines.append("%-34s%12.1f%12.1f" % [scene["title"], 1000.0 / scene["mean"], scene["gpu"]])
@@ -235,6 +236,7 @@ func _computer() -> Dictionary:
 		"System": "%s %s" % [OS.get_name(), OS.get_version_alias()],
 		"Auflösung": "%d x %d" % [size.x, size.y] + (", der Bildschirm zeigt höchstens %d Bilder je Sekunde" % roundi(screen)
 			if is_finite(screen) and screen > 0.0 else ""),
+		"Grafik": GameData.load_game(GameData.SETTINGS_PATH)["graphics"]["name"],
 		"Version": Program.version(),
 	}
 
