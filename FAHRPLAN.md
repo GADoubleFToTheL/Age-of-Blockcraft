@@ -1,9 +1,10 @@
 # Fahrplan zum verkaufsfertigen Spiel
 
-Diese Liste arbeitet `/weiterbauen` von oben nach unten ab. Ein Punkt hier ist freigegeben: Er darf ohne Rückfrage gebaut werden, auch wenn dafür Code nötig ist.
-Eigene Ideen des Agenten kommen nur unter „Ideen“ und werden erst gebaut, wenn der Besitzer sie freigibt.
+Diese Liste arbeitet das Team (`/weiterbauen`) von oben nach unten ab, ohne nachzufragen, bis nichts mehr offen ist. Ein Punkt hier ist freigegeben, auch wenn dafür Code nötig ist.
+Was dabei offen ist, entscheidet das Team und schreibt es unter „Entscheidungen“. Eigene Ideen kommen nur unter „Ideen“ und werden erst gebaut, wenn der Besitzer sie freigibt.
 
-**So startest du ihn:** In der Claude-App im Bereich „Code“ (oder auf claude.ai/code) ein neues Gespräch mit diesem Projekt beginnen, Umgebung „age-of-blockcraft“, Modus „Auto“, und `/weiterbauen` schreiben. `/weiterbauen 3` baut drei Punkte hintereinander, `/weiterbauen 2.4` genau diesen.
+**So startest du es:** In der Claude-App im Bereich „Code“ (oder auf claude.ai/code) ein neues Gespräch mit diesem Projekt beginnen, Umgebung „age-of-blockcraft“, Modus „Auto“, und `/weiterbauen` schreiben. Es läuft dann Punkt für Punkt weiter und meldet sich nach jedem mit Bild und wenigen Sätzen. `/weiterbauen 3` baut drei Punkte, `/weiterbauen 2.4` genau diesen.
+**Anhalten:** „Stopp“ schreiben.
 **Gefällt dir etwas nicht:** Schreib es einfach ins Gespräch. Es kommt unter „Rückmeldungen“ und wird zuerst behoben.
 
 `[ ]` offen · `[~]` in Arbeit (seit wann) · `[x]` fertig (mit Datum, Dauer und einem Satz) · **wartet auf dich** · **blockiert** (mit Grund)
@@ -24,6 +25,11 @@ Eigene Ideen des Agenten kommen nur unter „Ideen“ und werden erst gebaut, we
 Was der Besitzer beim Spielen gemerkt hat. Hat immer Vorrang vor der Reihenfolge unten.
 
 (noch nichts)
+
+## Entscheidungen
+Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespräch, dann wird es zurückgedreht.
+
+- **Nicht mehr fragen** (24.12.2026, dein Wunsch): Das Team baut ohne OK weiter. Ausgenommen bleibt nur, was unter „Nie ohne mich“ in `CLAUDE.md` steht.
 
 ## Etappe 1 – Reparieren
 

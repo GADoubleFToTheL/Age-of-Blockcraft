@@ -70,7 +70,8 @@ tools/       Werkzeuge zum Prüfen, Ansehen, Messen und Bauen (gehören nicht zu
 
 ## Arbeitsweise
 - Eine Aufgabe nach der anderen, kleine Schritte. Nach jedem Schritt muss das Spiel starten.
-- Vor größeren Änderungen: kurzen Plan zeigen und auf mein OK warten.
+- Nicht ständig fragen: Was im Fahrplan steht oder ich im Chat verlange, wird gebaut. Offenes entscheidest du selbst und hältst es unter
+  „Entscheidungen“ im Fahrplan fest (was, warum, wie man es zurückdreht). Gefragt wird nur bei „Nie ohne mich“ (unten).
 - Keine Features einbauen, die ich nicht verlangt habe. Ideen als Vorschlag am Ende nennen.
 - Neue Logik (z. B. Forschungsbaum, Verzauberung, Rohstoffe) bekommt einen kleinen Test in `tests/`.
 - Am Ende jeder Aufgabe: kurz sagen, was geändert wurde und wie ich es im Spiel ausprobiere.
@@ -78,6 +79,7 @@ tools/       Werkzeuge zum Prüfen, Ansehen, Messen und Bauen (gehören nicht zu
 - Vor „fertig“: `tools/pruefen.sh` muss GRÜN sein.
 
 ### Selbstständig weiterbauen (`/weiterbauen`)
+- `/weiterbauen` arbeitet `FAHRPLAN.md` ab, bis nichts mehr offen ist. Das Team steht in `.claude/agents/`, der Ablauf in `.claude/skills/weiterbauen/`.
 - Ein Punkt in `FAHRPLAN.md` (nicht unter „Ideen“) ist von mir freigegeben. Dafür brauchst du kein OK, auch nicht für Code.
 - Arbeitszweig ist `claude/dreamy-mayer-0rnj8m`. Dorthin darfst du geprüfte Stände immer übertragen, nie mit Force-Push.
 - Sage ich im Chat, was mir am Spiel nicht gefällt, schreib es unter „Rückmeldungen“ in den Fahrplan.
