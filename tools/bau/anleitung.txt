@@ -40,6 +40,17 @@ Bisher musste deine Figur zur Kaserne laufen, um Soldaten auszubilden.
   schließt es auch und gilt gleich: Rahmen ziehen, Befehl, nächstes Gebäude.
 - Steht jemand vor dem Haus, wählt der Klick ihn aus. Klick dann aufs Dach.
 
+VERLUSTE ERSETZEN, VERLETZTE ERHOLEN SICH (neu)
+-----------------------------------------------
+Bisher kam nur mit einem neuen Lager wieder ein Sammler ins Dorf, und wer
+verletzt war, wurde ohne Heiler nie wieder gesund.
+- Die Hütte bildet jetzt Sammler aus: in der Karte (Tab) anklicken oder davor E
+  drücken, dann "Ausbilden". Einer kostet 15 Holz und kommt nach 15 Sekunden.
+  Er braucht einen Platz im Dorf und sucht sich selbst Arbeit.
+- Wer verletzt ist, wird von selbst gesund: Nach 20 Sekunden ohne Treffer und
+  ohne eigenen Schlag füllt sich sein Balken langsam wieder.
+- Das Rote Volk darf das auch. Fallen ihm Sammler, bildet es neue aus.
+
 EIGENE FIGUREN (neu)
 --------------------
 Alle Einheiten, der Anführer und die fünf Klassen sind neu gemacht:
@@ -164,8 +175,8 @@ bekam die zwei Sammler dieses Lagers nie. Jetzt warten sie.
   Darunter steht der Vorrat des Dorfes.
 - Fällt jemand im Kampf, rückt gleich ein Wartender nach. Wird ein Lager
   zerstört, kommen seine Wartenden nicht mehr.
-- Eine Hütte allein bringt niemanden mit. Sammler kommen mit einem Lager,
-  Soldaten aus der Kaserne.
+- Eine Hütte allein bringt niemanden mit, aber sie bildet Sammler aus.
+  Soldaten kommen aus der Kaserne.
 - Was bringt welches Gebäude? In der Kartenansicht (Tab) mit der Maus auf
   einen Bauknopf zeigen, dann steht es darüber.
 - Für das Rote Volk gilt dasselbe. Es holt aber nur Ersatz für Sammler, die ihm
@@ -193,7 +204,8 @@ der nach einer Niederlage wieder aufsteht, so wie du:
   ohne getroffen zu werden.
 - Bei Angriffen auf dein Dorf ist er nie dabei.
 - Hat das Rote Volk keinen Sammler mehr, holt er selbst Holz und baut ein
-  neues Lager. Das bringt wieder zwei Sammler.
+  neues Lager. Das bringt wieder zwei Sammler. Steht eine Hütte, bildet sie
+  die übrigen nach.
 - Alte Spielstände laden wie bisher. Dort steht er gleich mit im Dorf.
 - Behoben: Stand dein Lager unter einem Baum, steckte deine Figur nach einer
   Niederlage im Laub fest. Jetzt steht sie oben auf dem Baum und kommt weg.
@@ -512,7 +524,7 @@ R                Forschungsbaum öffnen/schließen (auch Esc schließt)
 M                Magie-Fenster öffnen/schließen (ab Eisenzeit sinnvoll)
 E                auf ein fertiges Gebäude zielen und E drücken = benutzen
                  (Werkbank, Lager, Schmiede, Kristallschrein, Runentisch,
-                 Kaserne)
+                 Kaserne, Hütte)
 Tab              Kartenansicht öffnen/schließen
 V                Ansicht wechseln (Ich-Sicht / von hinten)
 Esc              offenes Fenster schließen bzw. Bauen abbrechen;
@@ -531,7 +543,7 @@ Q / E            Kamera drehen
 Linke Maustaste  Rahmen ziehen = Dorfbewohner auswählen (gelber Ring)
                  einfacher Klick = einen auswählen
                  Klick auf ein eigenes Gebäude = sein Fenster öffnen
-                 (Leben, Baufortschritt; in der Kaserne ausbilden)
+                 (Leben, Baufortschritt; in Hütte und Kaserne ausbilden)
 Rechte Maustaste Befehl an die Ausgewählten:
                  auf Boden = hingehen und warten
                  auf Baum = genau diesen Baum fällen

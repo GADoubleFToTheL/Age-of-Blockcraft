@@ -239,7 +239,8 @@ func _process(delta: float) -> void:
 			var trained: String = (building as Building).tick_training(delta, _units_data)
 			if not trained.is_empty():
 				_spawn_unit(building as Building, trained, "")
-				village.research.notice("unit", trained)
+				if float(_units_data[trained].get("damage", 0.0)) > 0.0:  # „Erster Soldat“: ein Sammler zählt nicht
+					village.research.notice("unit", trained)
 				if village == _village:
 					Sounds.ui("unit_ready")  # Meldung ohne Ort: auch in der Karte und aus der Ferne zu hören
 
@@ -313,7 +314,7 @@ func _end_text(result: String) -> String:
 
 
 ## Dorfbewohner aus "spawns" neben das Gebäude stellen, solange im Dorf Platz ist. Wer keinen hat, wartet darauf.
-## shortcut: jedes Lager bringt Dorfbewohner mit; ersetzen, sobald die Hütte Einheiten ausbildet.
+## Die Hütte bildet auch Sammler aus, das Lager bringt trotzdem welche mit: Sonst wäre der Anfang ein anderes Spiel.
 func _move_in(building: Building) -> void:
 	while building.waiting > 0 and building.village.has_room_for_unit():
 		var spawn: Dictionary = building.data["spawns"][-building.waiting]

@@ -38,7 +38,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   (`assets/ui/health_bar.gdshader`), damit viele zusammen kaum etwas kosten. Wer Gegner ist, sagt `Village.is_foe`.
 - **Platz im Dorf:** `Village.head_count()` zählt Einheiten und alle in Ausbildung. Wer mit einem Lager kommt (`"spawns"`) und keinen Platz
   hat, wartet als Zahl in `Building.waiting` (steht auch im Spielstand). `_move_in` in `world.gd` sieht in jedem Bild nach, ob einer nachrücken
-  kann, egal wodurch der Platz frei wurde. Der Gegner lässt niemanden warten, den er nicht braucht (`_forgo_surplus` in `ai_village.gd`).
+  kann, egal wodurch der Platz frei wurde. Der Gegner lässt niemanden warten, den er nicht braucht (`_forgo_surplus` in `ai_village.gd`),
+  und bildet Sammler nach, die ihm fehlen (`_lost_gatherer`). Das Maß ist beide Male, wie viele seine fertigen Lager mitbringen.
   `Village.changed` meldet auch neue und gefallene Einheiten.
 - **Satz am Bauknopf:** `"description"` in `data/buildings.json`. Zahlen stehen darin als Platzhalter (`{places}`, `{people}`, `{points}`, `{input}`,
   `{output}`, `{seconds}`), denn manche ändert der Spielmodus. `Hud.about_text` setzt sie ein. Er steht in einer eigenen Zeile der Anzeige

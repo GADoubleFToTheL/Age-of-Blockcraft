@@ -268,16 +268,38 @@ func think() -> void:
 	var gatherers: int = village.units.filter(func(unit: Villager) -> bool: return not unit.can_fight()).size()
 	_forgo_surplus(gatherers)
 	var alone: bool = not _leader.is_empty() and gatherers == 0
-	var open: Array = open_steps(_plan, plan_state())
-	if alone and village.has_room_for_unit() \
-			and not village.buildings.any(func(b: Building) -> bool: return b.building_id == _start_id and not b.is_finished()):
-		# shortcut: Kein Sammler mehr, also ein neues Lager, das bringt wieder welche. Weg damit, sobald die Hütte Sammler ausbildet (Fahrplan 3.2).
+	var state: Dictionary = plan_state()
+	var open: Array = open_steps(_plan, state)
+	# Kein Sammler mehr, also ein neues Lager: Das bringt wieder welche, auch wenn keine Hütte steht.
+	var starts_over: bool = alone and village.has_room_for_unit() \
+		and not village.buildings.any(func(b: Building) -> bool: return b.building_id == _start_id and not b.is_finished())
+	if starts_over:
 		open.push_front({"build": _start_id})
+	# Auf Nachschub wartet der Angriff höchstens eine Pause lang; fehlt der Rohstoff länger, ziehen die los, die da sind. Auf Sammler
+	# wartet er nie.
+	var more_coming: bool = not open.is_empty() and (open[0] as Dictionary).has("train") \
+		and _time < _next_attack + float(_attack.get("pause", 240.0))
+	var lost: String = _lost_gatherer(state["units"])
+	if not lost.is_empty():
+		open.insert(int(starts_over), {"train": lost})
 	_work_on(open)
-	# Auf Nachschub wartet der Angriff höchstens eine Pause lang; fehlt der Rohstoff länger, ziehen die los, die da sind.
-	_command_soldiers(not open.is_empty() and (open[0] as Dictionary).has("train") \
-		and _time < _next_attack + float(_attack.get("pause", 240.0)))
+	_command_soldiers(more_coming)
 	_lead(alone)
+
+
+## Fehlt jemand von denen, die seine fertigen Lager mitgebracht haben? Den bildet die Hütte nach. "" = alle da, oder es steht noch keine
+## Hütte: Sonst läge Holz für jemanden bereit, den niemand ausbilden kann. present: Einheiten-id -> Zahl
+## (wird dabei verbraucht), Ausbildung zählt mit.
+func _lost_gatherer(present: Dictionary) -> String:
+	for building: Building in village.buildings:
+		var brought: Array = building.data.get("spawns", []) if building.is_finished() else []
+		for spawn: Dictionary in brought.slice(0, brought.size() - building.waiting):  # wer noch auf einen Platz wartet, kommt ja
+			var id: String = spawn["unit"]
+			present[id] = int(present.get(id, 0)) - 1
+			if present[id] < 0 and village.buildings.any(func(b: Building) -> bool:
+					return b.is_finished() and b.building_id == _units.get(id, {}).get("trained_in", "")):
+				return id
+	return ""
 
 
 ## Ein neu gebautes Lager bringt wieder Sammler, auch wenn die alten noch leben. Hat er für jedes Lager schon genug, wartet
@@ -457,7 +479,9 @@ func _command_soldiers(more_coming: bool) -> void:
 		_raiding = false
 		_next_attack = _time + float(_attack.get("pause", 240.0))
 		_attack_size += roundi(_attack.get("growth", 2))
-	var size: int = raid_size(home.size() - int(_attack.get("guard", 0)), _attack_size, more_coming or village.queued_units() > 0)
+	more_coming = more_coming or village.buildings.any(func(b: Building) -> bool:
+		return b.train_queue.any(func(id: String) -> bool: return float(_units.get(id, {}).get("damage", 0.0)) > 0.0))
+	var size: int = raid_size(home.size() - int(_attack.get("guard", 0)), _attack_size, more_coming)
 	if _time < _next_attack or size <= 0 or foes.is_empty():
 		return
 	# Angriff: zuerst das nächste Gebäude des Gegners (von der eigenen Dorfmitte aus), sonst was es gibt.

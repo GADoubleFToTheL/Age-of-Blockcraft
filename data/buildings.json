@@ -1,13 +1,14 @@
 {
 	"hut": {
 		"name": "Hütte",
-		"description": "Platz für {places} weitere Leute. Wer schon wartet, kommt, sobald ein Platz frei ist.\nSammler kommen mit einem Lager, Soldaten aus der Kaserne.",
+		"description": "Platz für {places} weitere Leute. Wer schon wartet, kommt, sobald ein Platz frei ist.\nHier bildest du auch Sammler aus. Soldaten kommen aus der Kaserne.",
 		"age": 1,
 		"cost": {
 			"wood": 30
 		},
 		"health": 200.0,
 		"population": 5,
+		"opens": "training",
 		"build_time": 20.0,
 		"size": [
 			3,

@@ -107,6 +107,7 @@ var _foe: Node3D  ## wen er angreift
 var _siege: Node3D  ## das Gebäude, an dem er war, bevor er sich wehrte; null = keins
 var _after_attack: State = State.IDLE  ## was er nach dem Kampf wieder tut
 var _attack_left: float = 0.0  ## Sekunden bis zum nächsten Schlag
+var _since_fight: float = 0.0  ## Sekunden seit dem letzten Treffer oder eigenen Schlag
 var _scan_left: float = 0.0
 var _spot: Variant = null  ## freies Feld (Vector3), auf das er gerade ausweicht
 var _dig_from: Variant = null  ## Notfall-Graben: Feld (Vector3i), für das er sich zuletzt entschieden hat; null = neu entscheiden
@@ -206,6 +207,7 @@ func get_jobs() -> Dictionary:
 func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0) -> void:
 	if health <= 0.0:
 		return  # schon besiegt, wird in diesem Bild entfernt
+	_since_fight = 0.0
 	health -= Combat.damage_after_armor(amount, _stat("armor", float(_data.get("armor", 0.0))), strength)
 	Combat.show_health(_health_bar, health / max_health, village)
 	Sounds.at("unit_died" if health <= 0.0 else "hurt", global_position)
@@ -225,6 +227,16 @@ func heal(amount: float) -> void:
 	if health > 0.0:
 		health = minf(health + amount, max_health)
 		Combat.show_health(_health_bar, health / max_health, village)
+
+
+## Wer eine Weile Ruhe hatte, wird von selbst gesund ("recovery" in work.json).
+func _recover(delta: float) -> void:
+	_since_fight += delta
+	if health >= max_health or village == null or village.planner == null:
+		return
+	var recovery: Dictionary = village.planner.config.get("recovery", {})
+	if _since_fight >= float(recovery.get("after", INF)):
+		heal(float(recovery.get("share_per_second", 0.0)) * max_health * delta)
 
 
 ## Farbiger Schein, solange eine Fähigkeit wirkt.
@@ -487,6 +499,7 @@ func _physics_process(delta: float) -> void:
 		return
 	delta *= steps
 	buffs.tick(delta)
+	_recover(delta)
 	if _world == null or not _world.has_collision(Vector3i(global_position.floor())):
 		velocity = Vector3.ZERO
 		return  # Gelände (oder seine Kollision) noch nicht geladen: stehen bleiben statt durchzufallen
@@ -568,6 +581,7 @@ func _physics_process(delta: float) -> void:
 					_heading = atan2(global_position.x - _goal.x, global_position.z - _goal.z)
 					if _attack_left <= 0.0 and absf(angle_difference(rotation.y, _heading)) < PI / 6.0:  # erst hindrehen
 						_attack_left = _stat("attack_cooldown", _attack_cooldown)
+						_since_fight = 0.0
 						if _ranged.is_empty():
 							Sounds.at("strike", eye)
 							_foe.call("take_damage", _stat("damage", _damage), self)

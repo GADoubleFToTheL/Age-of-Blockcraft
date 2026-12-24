@@ -353,6 +353,48 @@ func test_a_click_on_the_map_hits_who_stands_there() -> void:
 	get_tree().root.size = size
 
 
+## Die Hütte bildet Sammler aus, bis das Dorf voll ist. Der Neue geht von selbst Holz holen. „Erster Soldat“ ist erst ein Soldat.
+func test_the_hut_replaces_gatherers() -> void:
+	GameSession.load_save = false
+	var world: Node = _small_world()
+	var village: Village = world._village
+	var units: Dictionary = world._units_data
+	var items: Dictionary = world._player._items
+	var at := Vector3i(world._player.global_position.floor())
+	at.y = world._world_access.generator.get_height(at.x, at.z) + 1
+	_place(world, village, "storehouse", at + Vector3i(5, 0, 0), true)
+	var hut: Building = _place(world, village, "hut", at + Vector3i(-7, 0, 0), true)
+	_send_away(world)  # die zwei vom Lager
+	for item_id: String in ["stone", "clay", "flint"]:
+		village.add_stock(item_id, 100)  # sonst fehlte dem Dorf anderes mehr
+	village.add_stock("wood", 120)
+	for i: int in 7:
+		assert_bool(hut.train("gatherer", units, items, null)).is_true()
+	assert_bool(hut.train("gatherer", units, items, null)).is_false()
+	assert_str(hut.train_problem("gatherer", units, items, null)).is_equal("Kein Platz (9 von 9) – bau eine Hütte")
+	assert_int(village.get_stock("wood")).is_equal(15)
+	world._process(14.0)
+	assert_int(village.units.size()).is_equal(2)
+	world._process(1.0)
+	assert_int(village.units.size()).is_equal(3)
+	assert_bool(village.research.reached.has("first_soldier")).is_false()
+	var fresh: Villager = village.units[2]
+	for frame: int in 2000:
+		await get_tree().process_frame
+		if not fresh.wanted_item().is_empty():
+			break
+	assert_str(fresh.wanted_item()).is_equal("wood")
+	assert_str(world._world_access.block_at(fresh._target)).is_equal("log")
+	assert_bool(fresh.is_ordered()).is_false()
+	hut.train_queue.clear()
+	village.add_stock("wood", 10)
+	var barracks: Building = _place(world, village, "barracks", at + Vector3i(0, 0, 8), true)
+	assert_bool(barracks.train("clubman", units, items, null)).is_true()
+	world._process(15.0)
+	assert_bool(village.research.reached.has("first_soldier")).is_true()
+	world.free()
+
+
 ## Karte über geladenem Boden, nah heran. Das Lager steht weit weg, und seine zwei Leute auch: Niemand steht im Weg.
 func _open_map() -> Node:
 	GameSession.load_save = false

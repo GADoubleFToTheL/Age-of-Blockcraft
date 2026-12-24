@@ -136,6 +136,48 @@ func test_soldier_strikes_in_range_with_pause() -> void:
 	village.enemies.clear()
 
 
+## Wer Ruhe hat, wird gesund: 15 von 25 Leben sind nach spätestens zwei Minuten voll, auch bei jemandem, der steht oder nicht im Bild ist
+## (beide rechnen seltener). Ein Treffer und ein eigener Schlag fangen die 20 Sekunden von vorn an.
+func test_the_wounded_recover_in_peace() -> void:
+	var village := Village.new(9)
+	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
+	for seldom: String in ["", "_rests", "_unseen"]:
+		var hurt: Villager = _unit(village, "gatherer", Vector3(50, 0, 0))
+		hurt.set_physics_process(false)
+		hurt._state = Villager.State.IDLE
+		if not seldom.is_empty():
+			hurt.set(seldom, true)
+		var wait := func(seconds: float) -> void:
+			for i: int in roundi(seconds * 60.0):
+				hurt._physics_process(1.0 / 60.0)
+		hurt.take_damage(9.0)
+		wait.call(19.0)
+		hurt.take_damage(1.0)
+		wait.call(19.0)
+		assert_float(hurt.health).is_equal(15.0)
+		wait.call(120.0 - 19.0)
+		assert_float(hurt.health).is_equal(25.0)
+
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var foe: Villager = _unit(enemy, "gatherer", Vector3(1.2, 0, 0))
+	foe.health = 9999.0
+	var soldier: Villager = _unit(village, "club", Vector3.ZERO, EmptyWorld.new(auto_free(VoxelTerrain.new())))
+	soldier.set_physics_process(false)
+	soldier.take_damage(20.0)
+	var fight := func(seconds: int) -> void:
+		for i: int in seconds:
+			soldier.global_position = Vector3.ZERO
+			soldier._physics_process(1.0)
+	fight.call(40)
+	assert_bool(soldier.is_attacking()).is_true()
+	assert_float(soldier.health).is_equal(20.0)
+	foe.take_damage(99999.0)
+	fight.call(40)
+	assert_float(soldier.health).is_between(23.0, 25.0)  # 0,2 je Sekunde
+	village.enemies.clear()
+
+
 func test_nearest_target() -> void:
 	var enemy := Village.new(5)
 	var near: Villager = _unit(enemy, "gatherer", Vector3(5, 0, 0))

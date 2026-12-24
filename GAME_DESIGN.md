@@ -74,11 +74,17 @@ Gilt für dich und das Gegner-Volk gleich:
   „Dorfgemeinschaft“ noch einmal 5. Wer gerade ausgebildet wird, hat seinen Platz schon. Der Anführer braucht keinen.
 - Jedes fertige Lager bringt zwei Sammler mit. Ist für sie kein Platz, warten sie und kommen, sobald einer frei wird: weil eine
   Hütte fertig ist, durch die Forschung oder weil jemand gefallen ist. Wird das Lager vorher zerstört, kommen sie nicht mehr.
-- Eine Hütte bringt von sich aus niemanden mit.
+- Eine Hütte bringt von sich aus niemanden mit, bildet aber Sammler aus: 15 Holz, 15 Sekunden (`gatherer` in `data/units.json`). So ersetzt
+  man Verluste. Wachsen bleibt über Lager billiger: Mit Wohnplatz kostet ein Kopf dort 16 Holz, über die Hütte 21.
+- Wer verletzt ist und 20 Sekunden lang weder getroffen wird noch zuschlägt, bekommt je Sekunde 0,5 % seines vollen Lebens zurück (`recovery` in
+  `data/work.json`), also nach weniger als vier Minuten alles. Das gilt für alle Einheiten beider Völker, auch für den Anführer. Im Kampf
+  hilft es nicht, dort vergehen keine 20 Sekunden ohne Schlag: Der Heiler bleibt wichtig.
 - Oben links steht „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten auf eine Hütte)“, darunter der Vorrat: je Rohstoff ein
   Bild mit Zahl, höchstens zwei Reihen, Leeres fehlt. Beim Zeigen auf einen Bauknopf steht, was das Gebäude bringt.
 - Das Gegner-Volk verzichtet auf Wartende, wenn es für jedes Lager schon zwei Sammler hat. Sonst könnten die Sammler immer neu
   gebauter Lager seinen Soldaten mit der Zeit alle Plätze wegnehmen, und es griffe nicht mehr an.
+- Fehlen ihm Sammler, bildet es sie in seiner Hütte nach, bevor es weiterplant: nur so viele, wie seine Lager mitgebracht haben. Seine
+  Angriffe warten nicht darauf.
 
 ## 3. Zwei Fortschrittswege
 
@@ -353,13 +359,13 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   dauert es länger als eine Viertelstunde. Acht Schwertkämpfer brauchen gut eine halbe Minute.
   Die ersten vier Angreifer brauchen für ein unverteidigtes Lager rund vier Minuten (vorher 24 Sekunden), zwei auf „Leicht“ acht.
   Viel höher darf die Zahl nicht werden: In „Schnell“ auf „Leicht“ kehren die Angreifer nach neun Minuten um.
-- Der Gegner startet mit zwei Sammlern und bildet keine nach. Damit nicht gewinnt, wer sie gleich zu Beginn besiegt, hat er einen
+- Der Gegner startet mit zwei Sammlern und noch ohne Hütte, die sie ersetzt. Damit nicht gewinnt, wer sie gleich zu Beginn besiegt, hat er einen
   Anführer (siehe „Stand Punkt 1.1b“ unten).
 - Die Erfahrung für ein zerstörtes Lager richtet sich nach `worth` (300), nicht nach dem Leben: 75 Punkte wie ein anderes großes Gebäude.
 
 **Bewusste Abweichungen vom ursprünglichen Konzept:**
 - Die Kaserne gibt es schon in der Steinzeit (sonst gäbe es den Keulenkämpfer nie).
-- Soldaten kosten Holz, Bronze und Eisen. Nahrung gibt es noch nicht.
+- Einheiten kosten Holz, Bronze, Eisen und Schießpulver. Nahrung gibt es nicht.
 - Die KI nutzt keine Magie.
 - Die KI bekommt nichts geschenkt (`help_per_minute` ist leer). Erze findet sie nur mit Glück beim Graben. Die Eisenzeit erreicht
   sie im Modus Normal auf „Mittel“ nach 22 bis 28 Minuten, auf „Schwer“ nach 19 bis 28, auf „Leicht“ nach 40 bis 51.
@@ -435,9 +441,10 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Er greift jeden an, der näher als 34 Blöcke an die Dorfmitte kommt (`defend_radius`), und läuft höchstens 48 Blöcke weit hinterher
   (`tree_radius`, auf „Schwer“ 72). Danach geht er auf seinen Posten in der Dorfmitte zurück. An Angriffen nimmt er nicht teil.
 - Lebt kein Sammler mehr, holt er selbst Holz und baut ein neues Lager. Das bringt wieder zwei Sammler (gemessen
-  rund zwei Minuten, nachdem der letzte Sammler besiegt war und wenn ihn niemand stört).
+  rund zwei Minuten, nachdem der letzte Sammler besiegt war und wenn ihn niemand stört). Das geht auch ohne Hütte; steht eine, bildet sie
+  danach die übrigen nach.
 - Ganz gleich sind Figur und Anführer nicht: Er hat mehr Leben und braucht keine Munition. Dafür hat er keine Klasse und keine Rüstung, erholt
-  sich nicht und fehlt nach einer Niederlage 30 Sekunden (die Figur steht sofort wieder da, muss aber erst wieder hinlaufen).
+  sich langsamer (siehe 2c) und fehlt nach einer Niederlage 30 Sekunden (die Figur steht sofort wieder da, muss aber erst wieder hinlaufen).
 - Erfahrung für einen Sieg über ihn: nur 10 Punkte (`worth`), sonst wäre er alle 30 Sekunden eine Goldgrube.
 - Gemessen (Magier, besiegt zuerst die Sammler, nutzt Q, Lager mit 3200 Leben): In Minute 15 steht das Lager auf „Leicht“ und „Schwer“ noch.
   Wehrt er sich zuerst gegen den Anführer, hat es noch 1550 bis 2350 Leben, mauert er sich daneben ein, rund 2200. Läuft er nur ums Lager

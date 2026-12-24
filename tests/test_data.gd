@@ -167,8 +167,7 @@ func test_buildings_reference_known_things() -> void:
 	for building_id: String in buildings:
 		var data: Dictionary = buildings[building_id]
 		for item_id: String in data.get("cost", {}):
-			if not _items.has(item_id) and item_id != "food":  # shortcut: Nahrung gibt es noch nicht als Gegenstand
-				fail("Gebäude '%s' kostet '%s', das fehlt in items.json" % [building_id, item_id])
+			assert_bool(_items.has(item_id)).override_failure_message("Gebäude '%s' kostet unbekanntes '%s'" % [building_id, item_id]).is_true()
 		var recipe: Dictionary = data.get("recipe", {})
 		for item_id: String in recipe.get("input", {}).keys() + recipe.get("output", {}).keys():
 			assert_bool(_items.has(item_id)).override_failure_message("Rezept von '%s' nennt unbekanntes '%s'" % [building_id, item_id]).is_true()
@@ -182,7 +181,8 @@ func test_buildings_reference_known_things() -> void:
 				.override_failure_message("Aufgabe '%s' fehlt bei Einheit '%s'" % [spawn.get("job", ""), spawn.get("unit", "")]).is_true()
 
 
-## Einheiten zum Ausbilden: Gebäude mit "opens": "training", bekannte Kosten und Forschung, vollständige Kampfwerte.
+## Einheiten zum Ausbilden, Sammler wie Soldaten: Gebäude mit "opens": "training", bekannte Kosten und Forschung. Soldaten haben
+## vollständige Kampfwerte.
 func test_trained_units() -> void:
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
@@ -193,15 +193,19 @@ func test_trained_units() -> void:
 	var soldiers: int = 0
 	for unit_id: String in units:
 		var unit: Dictionary = units[unit_id]
-		if float(unit.get("damage", 0.0)) <= 0.0 or bool(unit.get("leader", false)):  # den Anführer bildet niemand aus
+		if bool(unit.get("leader", false)):  # den Anführer bildet niemand aus
 			continue
-		soldiers += 1
 		assert_str(String(buildings.get(unit.get("trained_in", ""), {}).get("opens", ""))).override_failure_message("'%s': Gebäude zum Ausbilden fehlt" % unit_id).is_equal("training")
+		assert_dict(unit.get("cost", {})).override_failure_message("'%s' kostet nichts" % unit_id).is_not_empty()
 		for item_id: String in unit.get("cost", {}):
 			assert_bool(_items.has(item_id)).override_failure_message("'%s' kostet unbekanntes '%s'" % [unit_id, item_id]).is_true()
 		if unit.has("requires_tech"):
 			assert_bool(techs.has(unit["requires_tech"])).override_failure_message("'%s' braucht unbekannte Forschung" % unit_id).is_true()
-		for key: String in ["train_time", "attack_range", "attack_cooldown", "sight", "speed", "mining_speed"]:
+		assert_float(float(unit.get("train_time", 0.0))).override_failure_message("'%s': 'train_time' fehlt" % unit_id).is_greater(0.0)
+		if float(unit.get("damage", 0.0)) <= 0.0:
+			continue
+		soldiers += 1
+		for key: String in ["attack_range", "attack_cooldown", "sight", "speed", "mining_speed"]:
 			assert_float(float(unit.get(key, 0.0))).override_failure_message("'%s': '%s' fehlt" % [unit_id, key]).is_greater(0.0)
 		assert_bool(unit.has("jobs")).is_false()  # Soldaten arbeiten nicht
 		if unit.has("ranged"):  # Fernkämpfer: Geschoss-Tempo und Trefferbreite
@@ -490,6 +494,10 @@ func test_work_data() -> void:
 				.is_less_equal(int(work.get("max_stair_steps", 0)))
 	for key: String in ["search_radius", "search_depth", "builders_per_site", "flee_radius", "calm_seconds"]:
 		assert_float(float(work.get(key, 0.0))).override_failure_message("work.json: '%s' fehlt" % key).is_greater(0.0)
+	var recovery: Dictionary = work["recovery"]
+	assert_float(recovery["after"]).is_greater(0.0)
+	assert_float(recovery["after"] + 10.0 / 25.0 / recovery["share_per_second"]) \
+		.override_failure_message("Mit 15 von 25 Leben soll niemand länger als zwei Minuten verletzt sein").is_less_equal(120.0)
 
 
 ## Schwierigkeitsgrade: Sie ändern nur den Gegner. „Mittel“ ist ai.json, wie es dasteht (gilt auch für Spielstände von früher).
