@@ -43,6 +43,7 @@ var _ground_loaded: bool = false
 
 var inventory: Inventory
 var _items: Dictionary
+var _blocks: Dictionary
 var _enchantments: Dictionary
 var village: Village
 var hero := Hero.new()  ## Klasse der Figur; die Welt setzt sie vor setup(), ohne sie ändert sich nichts
@@ -64,12 +65,11 @@ var _window_action: String = ""  ## Taste, die dieses Fenster auch wieder schlie
 var _used_building: Building  ## Gebäude, zu dem das offene Fenster gehört (wird es zerstört, geht das Fenster zu)
 var _uses_building: bool = false  ## eigener Merker: ein zerstörtes Gebäude sieht für Godot aus wie "keins"
 var _figure: Figure  ## Modell aus player.json "model"; null = schlichte Kapsel
-var _hand: Node3D  ## Hand in der Ich-Sicht, darin _held und _held_weapon; sie schwingt beim Abbauen und Schlagen
+var _hand: Node3D  ## Hand in der Ich-Sicht, darin _held; sie schwingt beim Abbauen und Schlagen
 var _swing: Tween
-var _held: MeshInstance3D  ## Anzeige des gewählten Gegenstands in der Ich-Sicht (schlichter Kasten)
-var _held_weapon: Node3D  ## Modell der gewählten Waffe oder des Werkzeugs in der Ich-Sicht, sonst null
-var _held_key: String = ""
-var _muzzle: Vector3  ## Mündung von _held_weapon
+var _held: Node3D  ## der gewählte Gegenstand in der Ich-Sicht: Modell von Waffe oder Werkzeug, sonst HeldItem; null = leere Hand
+var _held_id: String = ""
+var _muzzle: Vector3  ## Mündung von _held, wenn es eine Schusswaffe ist
 var _leap: Vector3  ## Tempo des Ausweichsprungs …
 var _leap_left: float = 0.0  ## … und wie lange er noch trägt
 var _walked: float = 0.0  ## Weg seit dem letzten Schritt
@@ -81,6 +81,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 		world: WorldAccess, map_camera: Dictionary, map_pan_limit: float, enchantments: Dictionary = {}) -> void:
 	_items = items
 	_enchantments = enchantments
+	_blocks = blocks
 	village = own_village
 	_base_health = float(player_data.get("health", 100.0))
 	_regen = float(player_data.get("health_regen", 1.0))
@@ -454,53 +455,39 @@ func _use_building(building: Building) -> void:
 
 
 ## Gewählter Gegenstand in der Hand: Werkzeug und Waffen als Modell ("model" bei "equipment"), Klinge oder Kopf in der
-## Farbe des Gegenstands; alles andere als farbiger Kasten, den man nur in der Ich-Sicht sieht.
+## Farbe des Gegenstands; alles andere als HeldItem, das man nur in der Ich-Sicht sieht.
 func _update_held() -> void:
-	if _held == null:
+	if _hand == null:
 		_hand = Node3D.new()
 		_hand.position = HELD_POSITION
 		_spring_arm.get_node("Camera3D").add_child(_hand)
-		_held = MeshInstance3D.new()
-		var material := StandardMaterial3D.new()
-		material.no_depth_test = true  # immer vor der Wand, auch wenn man direkt davor steht
-		material.render_priority = 10
-		_held.material_override = material
-		_held.rotation_degrees = Vector3(-20.0, 15.0, 0.0)
-		_hand.add_child(_held)
-	var slot: Dictionary = inventory.get_selected()
-	var item: Dictionary = {} if slot.is_empty() else _items.get(slot["item"], {})
+	var id: String = String(inventory.get_selected().get("item", ""))
+	var item: Dictionary = _items.get(id, {})
 	var equipment: Dictionary = item.get("equipment", {})
 	var model: String = String(equipment.get("model", ""))
 	var color := Color.html(String(item.get("color", "#ff00ff")))
 	var gun: bool = equipment.has("ranged")
-	var barrel: bool = gun and equipment["ranged"].has("flash")  # mit Lauf und Mündungsfeuer, also kein Bogen
 	if _figure != null:
 		_figure.hold(model, color, gun)
-	var key: String = model + color.to_html()
-	if key != _held_key:
-		_held_key = key
-		if _held_weapon != null:
-			_held_weapon.queue_free()
-		_held_weapon = Models.weapon(model, color)
-		if _held_weapon != null:
-			Models.show_in_front(_held_weapon)
-			_held_weapon.position = Vector3(0.0, 0.0, -0.2) if barrel else BOW_OFFSET if gun else TOOL_OFFSET
+	if id != _held_id:
+		_held_id = id
+		if _held != null:
+			_held.queue_free()
+		_held = null if item.is_empty() else Models.weapon(model, color)
+		if _held != null:
+			var barrel: bool = gun and equipment["ranged"].has("flash")  # mit Lauf und Mündungsfeuer, also kein Bogen
+			Models.show_in_front(_held)
+			_held.position = Vector3(0.0, 0.0, -0.2) if barrel else BOW_OFFSET if gun else TOOL_OFFSET
 			if barrel:
-				_muzzle = Models.muzzle_of(_held_weapon)
+				_muzzle = Models.muzzle_of(_held)
 			else:
-				_held_weapon.rotation_degrees = BOW_TURN if gun else TOOL_TURN
-			_hand.add_child(_held_weapon)
-	var first_person: bool = _spring_arm.spring_length == 0.0 and not _map_view.active
-	if _held_weapon != null:
-		_held_weapon.visible = first_person
-	_held.visible = not slot.is_empty() and _held_weapon == null and first_person
-	if slot.is_empty():
-		return
-	var box := BoxMesh.new()
-	var long: bool = Equipment.slot_type(slot["item"], _items) in ["tool", "weapon"]
-	box.size = Vector3(0.05, 0.05, 0.4) if long else Vector3(0.1, 0.1, 0.1)
-	_held.mesh = box
-	(_held.material_override as StandardMaterial3D).albedo_color = color
+				_held.rotation_degrees = BOW_TURN if gun else TOOL_TURN
+		elif not item.is_empty():
+			_held = HeldItem.create(item, _blocks)
+		if _held != null:
+			_hand.add_child(_held)
+	if _held != null:
+		_held.visible = _spring_arm.spring_length == 0.0 and not _map_view.active
 
 
 ## Ein Hieb mit der Hand in der Ich-Sicht: schnell nach vorn, langsamer zurück. Solange einer läuft, beginnt kein neuer.
@@ -514,7 +501,7 @@ func swing() -> void:
 
 ## Mündungsfeuer an der Schusswaffe in der Hand, in der Ich-Sicht oder an der Figur – je nachdem, was gerade zu sehen ist.
 func flash(size: float) -> void:
-	MuzzleFlash.fire(_held_weapon, _muzzle, size, true)
+	MuzzleFlash.fire(_held, _muzzle, size, true)
 	if _figure != null:
 		_figure.flash(size)
 

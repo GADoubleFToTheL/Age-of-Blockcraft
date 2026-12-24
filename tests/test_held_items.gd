@@ -113,3 +113,23 @@ func test_every_firearm_has_a_flash() -> void:
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
 	for id: String in ["pistoleer", "machine_gunner", "rocketeer"]:
 		assert_float(float(units[id]["ranged"].get("flash", 0.0))).is_greater(0.0)
+
+
+## In der Hand sieht ein Block aus wie in der Welt, alles andere wie sein Bild im Inventar. Nichts ist ein einfarbiger Klotz.
+func test_everything_without_a_model_shows_its_pictures() -> void:
+	var items: Dictionary = _items()
+	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	for id: String in items:
+		if items[id].get("equipment", {}).has("model"):
+			continue
+		var held: MeshInstance3D = auto_free(HeldItem.create(items[id], blocks))
+		var shown: Array[String] = []
+		for surface: int in held.mesh.get_surface_count():
+			var picture: Texture2D = (held.mesh.surface_get_material(surface) as StandardMaterial3D).albedo_texture
+			shown.append("nichts" if picture == null else picture.resource_path)
+		var wanted: Array[String] = ["%s%s.png" % [ItemSlot.ICON_DIR, items[id]["icon"]]]
+		if items[id].has("places_block"):
+			wanted.assign(BlockLibrary.faces_of(blocks[items[id]["places_block"]]).map(
+				func(tile_name: String) -> String: return BlockLibrary.TILE_DIR + tile_name + ".png"))
+			wanted = [wanted[0], wanted[2], wanted[1], wanted[1], wanted[1], wanted[1]]  # oben, unten, vier Seiten
+		assert_array(shown).override_failure_message("'%s' zeigt in der Hand %s" % [id, shown]).is_equal(wanted)

@@ -372,7 +372,7 @@ func _player_with(item: String) -> Player:
 
 func test_player_holds_the_selected_item() -> void:
 	var player: Player = _player_with("pistol")
-	assert_object(player._held_weapon).is_not_null()
+	assert_object(player._held).is_not_null()
 	assert_bool(player._figure.is_armed()).is_true()  # auch von außen gesehen
 	player.flash(0.4)
 	assert_int(player.find_children("*", "MuzzleFlash", true, false).size()).is_equal(1)
@@ -392,8 +392,8 @@ func test_own_shot_appears_in_front_of_the_gun() -> void:
 func test_tool_swings_forward_and_back() -> void:
 	var player: Player = _player_with("stone_pickaxe")
 	var camera: Node3D = player._hand.get_parent()
-	var top := Vector3(0.0, Models.bounds_of(player._held_weapon).size.y, 0.0)  # der Kopf der Spitzhacke
-	var head: Callable = func() -> Vector3: return camera.to_local(player._held_weapon.to_global(top))
+	var top := Vector3(0.0, Models.bounds_of(player._held).size.y, 0.0)  # der Kopf der Spitzhacke
+	var head: Callable = func() -> Vector3: return camera.to_local(player._held.to_global(top))
 	var rest: Vector3 = head.call()
 	player.swing()
 	var first: Tween = player._swing
