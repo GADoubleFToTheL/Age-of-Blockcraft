@@ -386,6 +386,16 @@ def polygon(pts, r=0.0):
     return form
 
 
+def dab(length, width, seed):
+    """Ein Strich mit dem flachen Pinsel, Mitte bei (0, 0), Länge entlang a: gerade Seiten, beide Enden fransen aus."""
+    k = 6; hair = rng(seed).normal(size=(2, k)) * length * 0.07
+    def form(a, b):
+        t = np.clip((b / width + 0.5) * (k - 1), 0, k - 1.001); i = t.astype(int); f = t - i; f = f * f * (3 - 2 * f)
+        end = np.where(a > 0, hair[0][i] * (1 - f) + hair[0][i + 1] * f, hair[1][i] * (1 - f) + hair[1][i + 1] * f)
+        return np.maximum(np.abs(b) - width / 2, np.abs(a) - length / 2 - end)
+    return form
+
+
 def lump(rx, ry, seed, rough=0.12, waves=5):
     """Runder, leicht unregelmäßiger Fleck (Kiesel, Klumpen)."""
     r = rng(seed); k = np.arange(2, 2 + waves); amp = r.normal(size=waves) * rough / k ** 0.7; phase = r.random(waves) * 2 * np.pi
@@ -449,33 +459,63 @@ def tone(colour, lightness=0.0, chroma=1.0, hue=0.0):
 
 
 def scatter(sizes, seed, variant=0, gap=1.0, rim=0, reach=1.0, tries=1500, edge=0.01):
-    """Kreise streuen, erst große, dann kleine: Liste (x, y, Radius, eigene Zufallszahl, Größenklasse).
+    """Kreise streuen, erst große, dann kleine: Liste (x, y, Radius, eigene Zufallszahl, Größenklasse, am Rand).
     sizes: Liste (Anzahl, Radius), gap < 1: sie dürfen sich überdecken. Kreise, die den Rand berühren, sind in allen Fassungen
     gleich, innen ist jede Fassung anders. Größenklassen unter rim berühren den Rand nie: Auffälliges wiederholt sich so nicht.
-    reach: so weit reicht die Form wirklich (mal Radius), wichtig für den Rand."""
+    reach: so weit reicht die Form wirklich, wichtig für den Rand: Vielfaches des Radius, (waagerecht, senkrecht) oder eine Funktion
+    (Radius, Zufallszahl) -> links, oben, rechts, unten. Je genauer, desto weniger ist in allen Fassungen gleich."""
+    def crosses(x, y, q, own):
+        rx, ry = reach if isinstance(reach, tuple) else (reach, reach); left, top, right, bottom = reach(q, own) if callable(reach) else (q * rx, q * ry, q * rx, q * ry)
+        return x < left + edge or y < top + edge or 1 - x < right + edge or 1 - y < bottom + edge
     def fill(r, placed, inside_only):
         for size, (count, radius) in enumerate(sizes):
             have = sum(1 for p in placed if p[4] == size)
             for _ in range(tries):
                 if have >= count: break
                 x, y = r.random(2); own = int(r.integers(1 << 30)); q = radius * (0.85 + 0.3 * r.random())
-                if (inside_only or size < rim) and min(x, y, 1 - x, 1 - y) < q * reach + edge: continue
+                at_rim = crosses(x, y, q, own)
+                if (inside_only or size < rim) and at_rim: continue
                 if any((min(abs(x - p[0]), 1 - abs(x - p[0])) ** 2 + min(abs(y - p[1]), 1 - abs(y - p[1])) ** 2) < (gap * (q + p[2])) ** 2 for p in placed): continue
-                placed.append((x, y, q, own, size)); have += 1
+                placed.append((x, y, q, own, size, at_rim)); have += 1
         return placed
-    base = fill(rng([seed, 0]), [], False)
-    return fill(rng([seed, 1, variant]), [p for p in base if min(p[0], p[1], 1 - p[0], 1 - p[1]) < p[2] * reach + edge], True)
+    return fill(rng([seed, 1, variant]), [p for p in fill(rng([seed, 0]), [], False) if p[5]], True)
 
 
-def balance(items, seed, tones, reach=0.3):
-    """Jeder Form eine Farbstufe geben (0..tones-1), so dass nirgends mehrere dunkle oder helle beisammen liegen."""
-    r = rng(seed); marks = []; levels_ = np.linspace(-1, 1, tones)
+def pave(sizes, outline, seed, variant=0, tries=60):
+    """Fläche lückenlos mit Formen belegen, große zuerst, jede dorthin, wo noch am meisten frei ist.
+    sizes: Liste (Anzahl, Radius, darf über den Rand), outline(Radius, Zufallszahl) -> Ecken um (0, 0).
+    Was den Rand berührt, ist in allen Fassungen gleich. Ergebnis: Liste (x, y, Radius, Zufallszahl, Größenklasse, am Rand)."""
+    k = 64; gy, gx = np.mgrid[0:k, 0:k] / k + 0.5 / k
+    def stamp(pts, x, y):
+        u, v = (gx - x + 0.5) % 1 - 0.5, (gy - y + 0.5) % 1 - 0.5; hit = np.zeros((k, k), bool)
+        for (ax, ay), (bx, by) in zip(pts, np.roll(pts, 1, 0)): hit ^= ((v >= ay) != (v >= by)) & (u < (bx - ax) * (v - ay) / (by - ay + 1e-12) + ax)
+        return hit
+    def fill(r, placed, inside_only):
+        free = np.ones((k, k), bool)
+        for p in placed: free &= ~stamp(outline(p[2], p[3]), p[0], p[1])
+        for size, (count, radius, may_cross) in enumerate(sizes):
+            for _ in range(count - sum(p[4] == size for p in placed)):
+                best = None
+                for _ in range(tries):
+                    x, y = r.random(2); own = int(r.integers(1 << 30)); q = radius * (0.85 + 0.3 * r.random()); pts = outline(q, own)
+                    low, high = pts.min(0) - 0.02, pts.max(0) + 0.036; cross = x + low[0] < 0 or y + low[1] < 0 or x + high[0] > 1 or y + high[1] > 1  # rechts unten mehr Platz: dort liegt der Schatten
+                    if cross and (inside_only or not may_cross): continue
+                    hit = stamp(pts, x, y); score = (hit & free).sum() - 0.35 * (hit & ~free).sum()
+                    if best is None or score > best[0]: best = (score, (x, y, q, own, size, cross), hit)
+                if best: placed.append(best[1]); free &= ~best[2]
+        return placed
+    return fill(rng([seed, 1, variant]), [p for p in fill(rng([seed, 0]), [], False) if p[5]], True)
+
+
+def balance(items, seed, tones, reach=0.32):
+    """Jeder Form eine Farbstufe geben (0..tones-1): alle Stufen gleich oft, Nachbarn möglichst verschieden."""
+    r = rng(seed); marks = []; stage = np.linspace(-1, 1, tones); used = np.zeros(tones)
     for i, p in enumerate(items):
-        near = 0.0
+        clash = np.zeros(tones)
         for q, m in zip(items[:i], marks):
             dx, dy = abs(p[0] - q[0]), abs(p[1] - q[1]); d = np.hypot(min(dx, 1 - dx), min(dy, 1 - dy))
-            near += levels_[m] * max(0.0, 1 - d / reach) * (q[2] / p[2])
-        cost = np.abs(levels_ * 1.0 + near) + r.random(tones) * 0.5; marks.append(int(cost.argmin()))
+            clash += max(0.0, 1 - d / reach) * np.maximum(0, 1 - np.abs(stage - stage[m]))
+        marks.append(int((clash + used * tones / (i + 1) * 0.6 + r.random(tones) * 0.5).argmin())); used[marks[-1]] += 1
     return marks
 
 
