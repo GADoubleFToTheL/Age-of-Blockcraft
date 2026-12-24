@@ -10,7 +10,7 @@ class Driver extends "res://_schau/helfer.gd":
 		return wanted == "" or number in wanted.split(" ")
 	func _view(name: String, from: Vector3, to: Vector3, fov: float = 70.0) -> void:
 		_cam.fov = fov; _cam.look_at_from_position(from, to); _cam.current = true
-		await _sec(0.25); await _settled(20.0); await _f(2); await _shot(name)
+		await _f(15); await _settled(90.0); await _f(2); await _shot(name)  # Auf einem belegten Rechner dauert der Umbau des Geländes viel länger als sonst
 	func _height(x: int, z: int) -> int: return _w._world_access.generator.get_height(x, z)
 	func _fill(from: Vector3i, to: Vector3i, block: String) -> void:
 		_tool.value = 0 if block == "" else _w._world_access._library.get_model_index_from_resource_name(block)
