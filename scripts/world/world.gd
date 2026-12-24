@@ -35,6 +35,8 @@ var _leave_unsaved: bool = false  ## das Speichern beim Verlassen ist schon einm
 var _answer: String = "overwrite"  ## letzte Antwort auf die Frage, ob ein anderer Stand überschrieben werden darf (OverwriteWindow)
 var _declined: String = ""  ## Kennung des Stands, der bleiben soll: seinetwegen fragt das automatische Speichern nicht noch einmal
 var _guide: Guide  ## Einführung „Nächster Schritt“
+var _ambience: Dictionary  ## "ambience" aus den Einstellungen: ab wann es unter Tage ist und ab wann nahe am Dorf
+var _around: String = ""  ## die Umgebung, die man gerade hört (_surroundings)
 var _mode: Dictionary  ## gewählter Spielmodus (data/modes.json): Ziel und ob es einen Gegner gibt
 
 
@@ -110,6 +112,14 @@ func _ready() -> void:
 	_world_access.placed.connect(func(pos: Vector3i) -> void:
 		Sounds.at(Sounds.of_block("place", blocks.get(_world_access.block_at(pos), {})), Vector3(pos) + Vector3.ONE * 0.5))
 	Sounds.start_music()
+	_ambience = settings["sound"]["ambience"]
+	var listen := Timer.new()
+	listen.wait_time = 0.5
+	listen.autostart = true
+	listen.timeout.connect(func() -> void:
+		_around = _surroundings()
+		Sounds.surround(_around))
+	add_child(listen)
 	_block_names = WorldAccess.block_names(blocks)
 	_buildings_data = GameData.load_game(GameData.BUILDINGS_PATH)
 	_units_data = GameData.load_game(GameData.UNITS_PATH)
@@ -259,6 +269,25 @@ func _process(delta: float) -> void:
 					village.research.notice("unit", trained)
 				if village == _village:
 					Sounds.ui("unit_ready")  # Meldung ohne Ort: auch in der Karte und aus der Ferne zu hören
+
+
+## Welche leise Schleife hier passt: unter Tage, nahe an einem Dorf oder draußen. Es zählt, wo man hört, in der Karte also die Bildmitte.
+## Jede Grenze hat zwei Schwellen (hinein, hinaus), sonst wechselt es am Rand ständig.
+## shortcut: Unter Tage ist alles unter der ursprünglichen Oberfläche, auch eine offene Grube; nach oben sehen, wenn das jemanden stört.
+func _surroundings() -> String:
+	var ears: Node3D = get_viewport().get_audio_listener_3d()
+	if ears == null:
+		return _around
+	var place: Vector3 = ears.global_position
+	var depth: float = _world_access.generator.get_height(floori(place.x), floori(place.z)) + 1.0 - place.y
+	if depth > float(_ambience["depth"][int(_around == "underground")]):
+		return "underground"
+	for village: Village in _villages:
+		for building: Node3D in village.buildings:
+			if (building as Building).is_finished() \
+					and Combat.distance_to_box(place, (building as Building).get_aabb()) < float(_ambience["village"][int(_around == "village")]):
+				return "village"
+	return "outside"
 
 
 ## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".

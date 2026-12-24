@@ -539,6 +539,59 @@ func test_which_hits_start_the_battle_music() -> void:
 	assert_float(_node._battle_left).is_equal(0.0)
 
 
+## Die Schleifen der Umgebung laufen ohne Ende über den Regler „Geräusche“, wechseln weich und zählen nicht als Töne.
+func test_surroundings_fade_into_each_other() -> void:
+	assert_array(_node._loops.keys()).contains(["outside", "underground", "village", "night"])
+	_node.set_process(false)  # die Zeit läuft hier von Hand
+	for player: AudioStreamPlayer in _node._loops.values():
+		assert_bool((player.stream as AudioStreamOggVorbis).loop).is_true()
+		assert_str(player.bus).is_equal("Effects")
+		assert_int(player.process_mode).is_equal(Node.PROCESS_MODE_PAUSABLE)  # die Welt schweigt im Esc-Menü
+	Sounds.surround("outside")
+	_node._process(5.0)
+	Sounds.surround("village")
+	for i: int in 10:
+		_node._process(0.2)
+		var together: float = 0.0
+		for id: String in ["outside", "village"]:
+			assert_bool(_node._loops[id].playing).is_true()
+			together += (_node._loops[id].volume_linear / db_to_linear(_data[id]["volume"])) ** 2.0
+		assert_float(together).is_equal_approx(1.0, 0.01)
+	_node._process(2.0)
+	assert_array(_node._loops.keys().filter(func(id: String) -> bool: return _node._loops[id].playing)).is_equal(["village"])
+	assert_array(_players()).is_empty()
+	Sounds.surround("")  # auf dem Startbildschirm
+	_node._process(5.0)
+	assert_bool(_node._loops["village"].playing).is_false()
+	_node.set_process(true)
+
+
+## Unter Tage, nahe am Dorf oder draußen: Es zählt, wo man hört. Am Rand bleibt es, wie es war.
+func test_where_you_listen_decides_the_surroundings() -> void:
+	GameSession.load_save = false
+	var world: Node = auto_free(WORLD.instantiate())
+	add_child(world)
+	world._terrain.set_process(false)  # hier braucht niemand Boden
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var player: Player = world._player
+	player.set_physics_process(false)
+	var height: int = world._world_access.generator.get_height(0, 0)
+	var house: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	world.add_child(house)
+	house.setup("hut", GameData.load_json(GameData.BUILDINGS_PATH)["hut"], Vector3i(300, height, 0), false, world._village)
+	world._village.buildings.append(house)
+	# Tiefe des Ohrs unter der Oberfläche, Abstand zum Haus, was vorher war, was es jetzt ist
+	for case: Array in [[-1.6, 200, "", "outside"], [1.0, 200, "outside", "outside"], [2.0, 200, "outside", "outside"], [4.0, 200, "outside", "underground"],
+			[2.0, 200, "underground", "underground"], [1.0, 200, "underground", "outside"], [-1.6, 10, "outside", "village"], [-1.6, 20, "outside", "outside"],
+			[-1.6, 20, "village", "village"], [-1.6, 30, "village", "outside"], [4.0, 10, "village", "underground"]]:
+		house.origin.x = case[1]
+		world._around = case[2]
+		player._place_head(Vector3(0.5, height + 1.0 - case[0] - player._eye_height, 0.5))
+		assert_str(world._surroundings()).override_failure_message("%s: nicht %s, sondern %s" % [case, case[3], world._surroundings()]).is_equal(case[3])
+	player._set_map_view(true)  # die Figur steht im Stollen, gehört wird über der Bildmitte
+	assert_str(world._surroundings()).is_not_equal("underground")
+
+
 func test_settings_sliders_change_the_volume() -> void:
 	var window: SettingsWindow = auto_free(SettingsWindow.new())
 	add_child(window)

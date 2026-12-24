@@ -5,6 +5,7 @@ extends Node
 ## "pitch" (zufällige Tonhöhe, 1 = immer gleich), "range" (so viele Blöcke weit zu hören), "gap" (Sekunden Mindestabstand
 ## zum selben Ton), "voices" (nur spielen, solange weniger Töne laufen – so übertönt viel Hämmern nichts Wichtiges),
 ## "stops_music" (Musik schweigt danach eine Pause lang).
+## "loop" (leise Dauerschleife der Umgebung: Sie läuft über surround, nicht über at oder ui).
 ## Musik steht in data/settings.json bei "sound": ruhige Stücke ("music_tracks") und die für den Kampf ("battle"), je mit einer festen
 ## Lautstärke in Dezibel. Nur sie gleicht laute und leise Stücke an, zusammengedrückt wird nichts.
 ## In der Karte schwebt man hoch über dem Dorf: Dort reicht jeder Ton weiter, dafür sind weniger Arbeitsschläge (Töne mit "voices") zugleich zu
@@ -37,6 +38,9 @@ var _kept: Array = []  ## hält die Kampfstücke im Speicher: Beim ersten Treffe
 var _fight: Dictionary  ## "battle" aus den Einstellungen
 var _battle_left: float = 0.0  ## Sekunden, bis die Kampfmusik endet
 var _jingle: Node  ## Sieg oder Niederlage, solange die Melodie läuft
+var _loops: Dictionary = {}  ## Schleifen der Umgebung: Name -> Spieler, auch sie hängen unter _music
+var _around: String = ""  ## die Schleife, die gerade zu hören ist
+var _around_fade: float  ## Sekunden, bis eine Schleife ganz da oder ganz weg ist
 
 
 ## Ton an einem Ort der Welt. source: wer ihn macht – "gap" gilt dann für jeden einzeln (sonst würde ein Dorfbewohner
@@ -68,6 +72,11 @@ static func battle(position: Vector3) -> void:
 	if ears != null and not is_instance_valid(node._jingle) \
 			and ears.global_position.distance_to(position) < float(node._fight.get("far" if node._battle_left > 0.0 else "near", 0.0)):
 		node._battle_left = float(node._fight.get("seconds", 30.0))
+
+
+## Welche Schleife der Umgebung läuft ("" = keine). Beim Wechsel blendet sie weich über.
+static func surround(id: String) -> void:
+	_get_node()._around = id
 
 
 ## Name des Tons für einen Block: kind = "hit", "break", "place" oder "step"; das Material nennt blocks.json als "sound".
@@ -126,6 +135,10 @@ func _setup() -> void:
 	_battle.bus = BUSES["music"]
 	_music.add_child(_battle)
 	add_child(_music)
+	_around_fade = float(settings.get("ambience", {}).get("fade", 3.0))
+	for id: String in _sounds:
+		if _sounds[id].get("loop", false):
+			_loops[id] = _loop(_sounds[id])
 	_pause.one_shot = true
 	_pause.wait_time = maxf(float(settings.get("music_pause", 30.0)), 0.1)
 	_pause.timeout.connect(_next_track.bind(_music))
@@ -180,6 +193,24 @@ func _process(delta: float) -> void:
 	var step: float = delta / float(_fight.get("fade", 2.0))
 	_fade(_music, _battle_left <= 0.0, step)
 	_fade(_battle, _battle_left > 0.0, step)
+	if get_tree().paused:
+		return  # die Welt schweigt im Esc-Menü
+	for id: String in _loops:
+		var player: AudioStreamPlayer = _loops[id]
+		if id == _around and not player.playing:
+			player.play(randf() * player.stream.get_length())  # nicht immer mit demselben Vogel
+		_fade(player, id == _around, delta / _around_fade)
+
+
+func _loop(data: Dictionary) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.stream = load(path_of(data["files"][0])) as AudioStream
+	(player.stream as AudioStreamOggVorbis).loop = true
+	player.bus = BUSES["effects"]
+	player.process_mode = Node.PROCESS_MODE_PAUSABLE
+	player.set_meta("volume", float(data.get("volume", 0.0)))
+	_music.add_child(player)
+	return player
 
 
 ## Blendet weich ein oder aus; ganz ausgeblendet hält der Spieler an. Sinus über dem Anteil: Kreuzen sich zwei, bleibt es in der Mitte gleich laut.

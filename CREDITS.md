@@ -91,6 +91,9 @@ Welche Datei aus welcher Aufnahme entstand, steht einzeln in `assets/sounds/quel
   (https://opengameart.org/content/male-gruntyelling-sounds, wahlweise OGA-BY 3.0 oder CC0, hier unter CC0 genutzt), tiefer gemacht
 - Schritte auf Holz, Axt, Klinge, Blöcke setzen (`place_…`), Knöpfe, Fenster, Karte, Rüstung, Sachen nehmen und ablegen: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
   „Interface Sounds“ (https://opengameart.org/content/interface-sounds)
+- Vogelstimmen (`outside`): aus „Birds and Wind Ambient“ von Spring, Vögel von isaiah658, syncopika und pauliuw
+  (https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth)
+- Wind, Grillen, Höhle und Feuer in den Schleifen der Umgebung (`outside`, `night`, `underground`, `village`): eigene Arbeit, berechnet
 - Schritte auf Erde und Stein: Fantozzi, aufbereitet von qubodup
   (https://opengameart.org/content/fantozzis-footsteps-grasssand-stone)
 
