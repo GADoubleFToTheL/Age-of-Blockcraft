@@ -120,7 +120,7 @@ func _build_graphics() -> void:
 			["Kantenglättung", "smooth", ["Aus", "An"], "Schräge Kanten ohne Treppen."],
 			["Auflösung der Welt", "resolution", ["50 %", "75 %", "100 %"], "Weniger ist schneller, aber unscharf. Schrift bleibt scharf."],
 			["Bilder pro Sekunde", "max_fps", ["30", "60", "120", "Wie der Bildschirm", "Ohne Grenze"],
-				"Weniger Bilder: leiser Lüfter, weniger Strom."]]:
+				"Weniger Bilder: leiser Lüfter,\nweniger Strom."]]:
 		_add_row(_page, entry[0], _choice("graphics", entry[1], entry[2]), entry[3], CHOICE_WIDTH)
 
 
