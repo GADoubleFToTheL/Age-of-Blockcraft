@@ -75,8 +75,15 @@ func test_every_page_of_the_menu_fits_the_smallest_screen() -> void:
 	Program.crash_report = "user://berichte/bericht.log"
 	menu._show_slots()
 	assert_vector(get_window().min_size).is_equal(MainMenu.SMALLEST_WINDOW)
-	assert_int(menu.find_children("*", "Button", true, false).size()).is_equal(3 * 3 + 2)
+	assert_int(menu.find_children("*", "Button", true, false).size()).is_equal(3 * 3 + 3)
 	await _check(menu, "")
+	SettingsWindow.open_over(menu, menu._panel)
+	var settings: SettingsWindow = menu.find_children("*", "SettingsWindow", true, false)[0]
+	for page: String in settings._pages:
+		settings._show_page(page)
+		await _check(settings, "")
+	settings.free()
+	assert_bool(menu._panel.visible).is_true()
 	menu._show_modes(1)
 	await _check(menu, "")
 	for mode_id: String in menu._modes:

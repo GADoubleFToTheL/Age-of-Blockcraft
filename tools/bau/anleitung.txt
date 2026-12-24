@@ -10,6 +10,20 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+EINSTELLUNGEN (neu)
+-------------------
+Auf dem Startbildschirm oder im Spiel mit Esc: auf "Einstellungen" klicken.
+Alles wirkt sofort und ist beim nächsten Start noch da.
+- Das Spiel startet jetzt im Vollbild. Mit F11 wechselst du jederzeit ins
+  Fenster und zurück.
+- ALLGEMEIN: Größe von Schrift und Knöpfen, Blickfeld, wie schnell die Maus
+  dreht, hoch und runter umkehren, Lautstärke (Gesamt, Geräusche, Musik).
+- GRAFIK: Ruckelt das Spiel, nimm "Niedrig". Läuft es flüssig, probier "Hoch".
+  Einzeln umstellen kannst du Sichtweite, Schatten, Kantenglättung, Auflösung
+  der Welt und Bilder pro Sekunde.
+- "Vorgabe wiederherstellen" setzt nur die Seite zurück, die gerade offen ist.
+- Wechselst du zu einem anderen Programm (Alt+Tab), wartet das Spiel im Menü.
+
 EIGENE BILDER (neu)
 -------------------
 - Alle Blöcke, alle Gegenstände und alle Fähigkeiten sind jetzt eigens für
@@ -45,9 +59,10 @@ Das misst das Spiel selbst:
   nichts anfassen, auch kein anderes Programm. Esc bricht ab, dann ohne Ergebnis.
 - Danach öffnet sich eine Textdatei mit dem Ergebnis. Sie liegt im selben
   Ordner und heißt "Leistung" mit Datum und Uhrzeit.
-- Darin stehen Bilder je Sekunde, Grafikkarte, Prozessor und Auflösung. Sie
-  bleibt auf deinem PC, verschickt wird nichts. Zieh sie bitte in unseren Chat:
-  Danach richten sich die Grafik-Stufen und die Mindestanforderungen.
+- Darin stehen Bilder je Sekunde, Grafikkarte, Prozessor, Auflösung und deine
+  Grafik-Einstellung: Mit der wird gemessen. Die Datei bleibt auf deinem PC,
+  verschickt wird nichts. Zieh sie bitte in unseren Chat: Danach richten sich
+  die Grafik-Stufen und die Mindestanforderungen.
 - Deine Spielstände rührt die Probe nicht an.
 
 NIEMAND LÄUFT MEHR GEGEN DICH (neu)
@@ -201,7 +216,8 @@ roter Schrift zum Beispiel:
 - Du siehst sie auch in der Karte (Tab) und wenn ein Fenster offen ist. In der
   Karte zählt die Entfernung ab der Bildmitte.
 - Besiegst du das Rote Volk mitten in einem Angriff, kehren die Angreifer um.
-- Die Glocke wird mit dem Regler "Geräusche" im Esc-Menü lauter und leiser.
+- Die Glocke wird mit dem Regler "Geräusche" in den Einstellungen lauter und
+  leiser.
 
 SO GREIFT DAS ROTE VOLK AN
 --------------------------
@@ -410,8 +426,8 @@ WERKZEUG IN DER HAND, MÜNDUNGSFEUER
 
 TÖNE UND MUSIK
 --------------
-- Lautstärke: Esc drücken, dort gibt es zwei Regler: "Geräusche" und "Musik".
-  Ganz links = aus. Die Einstellung bleibt nach dem Beenden gemerkt.
+- Lautstärke: Esc drücken, "Einstellungen". Dort gibt es drei Regler: "Gesamt",
+  "Geräusche" und "Musik". Ganz links = aus. Die Einstellung bleibt gemerkt.
 - Töne in der Welt kommen aus ihrer Richtung und werden mit der Entfernung
   leiser. Am besten hört man das mit Kopfhörern.
 - Jedes Material klingt anders: Stein, Erde, Holz und Laub.
@@ -453,9 +469,10 @@ E                auf ein fertiges Gebäude zielen und E drücken = benutzen
 Tab              Kartenansicht öffnen/schließen
 V                Ansicht wechseln (Ich-Sicht / von hinten)
 Esc              offenes Fenster schließen bzw. Bauen abbrechen;
-                 sonst: Menü (Lautstärke, Schwierigkeitsgrad, Weiterspielen, Speichern,
-                 Startbildschirm, Beenden).
+                 sonst: Menü (Weiterspielen, Einstellungen, Schwierigkeitsgrad,
+                 Speichern, Startbildschirm, Beenden).
                  Solange das Menü offen ist, steht das Spiel still.
+F11              Vollbild an/aus
 
 KARTENANSICHT (Taste Tab)
 -------------------------

@@ -10,7 +10,8 @@ var _node: Sounds
 
 func before_test() -> void:
 	_data = GameData.load_json(GameData.SOUNDS_PATH)
-	_real_options = Sounds.options_path
+	_real_options = Options.path
+	Options.path = TEST_OPTIONS
 	_node = Sounds._get_node()
 	await get_tree().process_frame  # er hängt erst nach diesem Bild im Baum
 	for child: Node in _players():
@@ -19,8 +20,9 @@ func before_test() -> void:
 
 
 func after_test() -> void:
-	Sounds.options_path = _real_options
+	Options._unsaved.clear()
 	DirAccess.remove_absolute(TEST_OPTIONS)
+	Options.path = _real_options
 	Sounds.load_volumes(GameData.load_json(GameData.SETTINGS_PATH)["sound"])
 
 
@@ -220,14 +222,25 @@ func test_every_button_clicks_once() -> void:
 
 
 func test_volume_is_remembered() -> void:
-	Sounds.options_path = TEST_OPTIONS
-	Sounds.load_volumes({"effects": 0.7, "music": 0.2})  # noch nichts gemerkt: Vorgabe
-	assert_float(Sounds.volume("effects")).is_equal_approx(0.7, 0.01)
-	Sounds.set_volume("music", 0.0)
-	Sounds.save_volumes()
-	Sounds.load_volumes({"effects": 1.0, "music": 1.0})
-	assert_float(Sounds.volume("effects")).is_equal_approx(0.7, 0.01)
+	var usual: Dictionary = GameData.load_json(GameData.SETTINGS_PATH)["sound"]
+	Options.set_value("volume", "music", 0.0)
 	assert_float(Sounds.volume("music")).is_equal_approx(0.0, 0.001)
+	assert_bool(Options.save()).is_true()
+	for kind: String in Sounds.BUSES:
+		Sounds.set_volume(kind, 0.5)
+	Sounds.load_volumes(GameData.load_game(GameData.SETTINGS_PATH)["sound"])  # wie beim nächsten Start
+	assert_float(Sounds.volume("music")).is_equal_approx(0.0, 0.001)
+	assert_float(Sounds.volume("effects")).is_equal_approx(usual["effects"], 0.01)  # nichts gemerkt: Vorgabe
+	assert_float(Sounds.volume("master")).is_equal_approx(usual["master"], 0.01)
+
+
+## „Gesamt“ ist der Hauptkanal, und über den läuft alles.
+func test_master_volume_silences_everything() -> void:
+	Options.set_value("volume", "master", 0.0)
+	assert_float(AudioServer.get_bus_volume_linear(0)).is_equal(0.0)
+	assert_int(AudioServer.bus_count).is_equal(Sounds.BUSES.size())
+	for bus: int in range(1, AudioServer.bus_count):
+		assert_bool(String(AudioServer.get_bus_send(bus)) in ["", "Master"]).is_true()  # leer = Hauptkanal
 
 
 func test_every_track_comes_before_one_repeats() -> void:
@@ -261,13 +274,16 @@ func test_music_goes_on_after_the_pause() -> void:
 	_node._pause.stop()
 
 
-func test_pause_menu_sliders_change_the_volume() -> void:
-	Sounds.options_path = TEST_OPTIONS
-	var menu: PauseMenu = auto_free(PauseMenu.new())
-	add_child(menu)
-	for kind: String in ["effects", "music"]:
-		var slider: HSlider = menu.find_child(kind, true, false)
-		assert_float(slider.value).is_equal_approx(Sounds.volume(kind), 0.03)
-		slider.value = 0.25
+func test_settings_sliders_change_the_volume() -> void:
+	var window: SettingsWindow = auto_free(SettingsWindow.new())
+	add_child(window)
+	for kind: String in Sounds.BUSES:
+		var slider: HSlider = window.find_child(kind, true, false)
+		assert_float(slider.value).is_equal_approx(Sounds.volume(kind) * 100.0, 0.1)
+		slider.value = 25.0
 		assert_float(Sounds.volume(kind)).is_equal_approx(0.25, 0.01)
+		_node._last.clear()
+		slider.drag_ended.emit(true)  # losgelassen: So laut ist es jetzt. Die Musik hört man auch so
+		assert_int(_players().size()).is_equal(1 if kind == "master" else 2)
+	assert_bool(Options.save()).is_true()
 	assert_bool(FileAccess.file_exists(TEST_OPTIONS)).is_true()

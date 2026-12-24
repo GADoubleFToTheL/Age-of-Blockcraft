@@ -1,7 +1,8 @@
 # Neues Spiel (Normal, Schwer, Schütze), Fenster ansehen, speichern und beenden, dann weiterspielen
 start
+steht Startbildschirm
 bild 1_start
-klick 853 307
+klick 853 290
 warte 2
 klick 375 321
 warte 2
@@ -10,6 +11,7 @@ klick 358 472
 warte 3
 bild 3_klassen
 klick 1040 395
+steht Welt bereit: Platz 1, neues Spiel
 warte 40
 bild 4_welt
 taste i
@@ -24,16 +26,20 @@ taste q
 bild 7_sprung
 warte 1
 taste Escape
-warte 1
+steht Fenster: PauseMenu
+warte 2
 bild 8_menue
-klick 640 474
+klick 640 463
 ende
 start
+steht Startbildschirm
 bild 9_belegt
-klick 881 307
+klick 881 290
+steht Welt bereit: Platz 1, gespeichert
 warte 40
 bild 10_geladen
 taste Escape
-warte 1
-klick 640 474
+steht Fenster: PauseMenu
+warte 2
+klick 640 463
 ende

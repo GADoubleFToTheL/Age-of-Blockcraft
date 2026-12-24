@@ -12,11 +12,10 @@ extends Node
 
 const SOUND_DIR: String = "res://assets/sounds/"
 const MUSIC_DIR: String = "res://assets/music/"
-const BUSES: Dictionary = {"effects": "Effects", "music": "Music"}  ## Regler -> Kanal in Godots Mischpult
+const BUSES: Dictionary = {"master": "Master", "effects": "Effects", "music": "Music"}  ## Regler -> Kanal in Godots Mischpult; alle laufen über Master
 const MAP_EARS: StringName = &"map_ears"  ## in dieser Gruppe steckt der Hörort der Karte
 const NEAR: float = 0.15  ## bis zu diesem Anteil der Reichweite ist ein Ton voll zu hören, danach wird er leiser
 
-static var options_path: String = "user://options.cfg"  ## hier merkt sich das Spiel die Regler
 static var _node: Sounds
 
 var _sounds: Dictionary
@@ -55,7 +54,7 @@ static func of_block(kind: String, block: Dictionary) -> String:
 	return "" if block.is_empty() else "%s_%s" % [kind, String(block.get("sound", "stone"))]
 
 
-## Lautstärke 0 … 1 eines Reglers ("effects" oder "music").
+## Lautstärke 0 … 1 eines Reglers (BUSES).
 static func volume(kind: String) -> float:
 	_get_node()
 	return AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(BUSES[kind]))
@@ -66,19 +65,10 @@ static func set_volume(kind: String, value: float) -> void:
 	AudioServer.set_bus_volume_linear(AudioServer.get_bus_index(BUSES[kind]), clampf(value, 0.0, 1.0))
 
 
-static func save_volumes() -> void:
-	var file := ConfigFile.new()
-	for kind: String in BUSES:
-		file.set_value("volume", kind, volume(kind))
-	file.save(options_path)
-
-
-## Gemerkte Lautstärke, sonst die aus data/settings.json.
+## Alle Regler; settings: "sound" aus GameData.load_game.
 static func load_volumes(settings: Dictionary) -> void:
-	var file := ConfigFile.new()
-	file.load(options_path)  # fehlt die Datei, gelten die Vorgaben
 	for kind: String in BUSES:
-		set_volume(kind, float(file.get_value("volume", kind, settings.get(kind, 1.0))))
+		set_volume(kind, float(settings.get(kind, 1.0)))
 
 
 static func _get_node() -> Sounds:
@@ -93,7 +83,7 @@ func _setup() -> void:
 	name = "Sounds"
 	process_mode = Node.PROCESS_MODE_ALWAYS  # Knöpfe und Musik auch im Esc-Menü
 	_sounds = GameData.load_json(GameData.SOUNDS_PATH)
-	var settings: Dictionary = GameData.load_json(GameData.SETTINGS_PATH).get("sound", {})
+	var settings: Dictionary = GameData.load_game(GameData.SETTINGS_PATH).get("sound", {})
 	_voices = int(settings.get("voices", 32))
 	_map_voices = int(settings.get("map_voices", 6))
 	_map_range = float(settings.get("map_range", 2.5))

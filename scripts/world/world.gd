@@ -1,5 +1,5 @@
 extends Node3D
-## Baut beim Start Block-Bibliothek und Gelände aus den Daten und wendet die Grafik-Einstellungen an.
+## Baut beim Start Block-Bibliothek und Gelände aus den Daten und wendet die Grafik-Einstellungen an, auch wenn sie sich im Spiel ändern.
 
 @onready var _terrain: VoxelTerrain = $VoxelTerrain
 @onready var _sun: DirectionalLight3D = $Sun
@@ -70,19 +70,9 @@ func _ready() -> void:
 	_terrain.generator = generator
 
 	var settings: Dictionary = GameData.load_game(GameData.SETTINGS_PATH)
-	var view_distance: int = int(settings.get("view_distance", 128))
 	_terrain.max_view_distance = 512  # deckelt alle Betrachter; wie weit geladen wird, steht bei jedem selbst (Figur, Dörfer, Karte)
-	_viewer.view_distance = view_distance
-	var effects: Dictionary = settings.get("effects", {})
-	_sun.shadow_enabled = bool(effects.get("shadows", true))
-	_environment.ssao_enabled = bool(effects.get("ssao", false))
-	_environment.glow_enabled = bool(effects.get("glow", false))
-	_environment.fog_enabled = bool(effects.get("fog", true))
-	# Kanten glätten. Nicht mit MSAA: Das zeichnet helle Linien an jede Blockkante.
-	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if bool(effects.get("smaa", true)) else Viewport.SCREEN_SPACE_AA_DISABLED
-	var fog: Vector2 = fog_range(view_distance)
-	_environment.fog_depth_begin = fog.x
-	_environment.fog_depth_end = fog.y
+	_apply_options(settings)
+	Options.start(get_tree()).changed.connect(_apply_options)
 
 	_village_view_distance = int(settings.get("village_view_distance", 96))
 	var items: Dictionary = GameData.load_game(GameData.ITEMS_PATH)
@@ -171,6 +161,25 @@ func _exit_tree() -> void:
 	for village: Village in _villages:
 		village.enemies.clear()  # sonst halten sich die Völker gegenseitig fest und werden nie freigegeben
 		village.leader = null
+
+
+## Grafik der Welt nach den Einstellungen: beim Start und sobald der Spieler etwas umstellt.
+func _apply_options(settings: Dictionary) -> void:
+	var graphics: Dictionary = settings["graphics"]
+	_viewer.view_distance = int(graphics["view_distance"])
+	var fog: Vector2 = fog_range(_viewer.view_distance)
+	_environment.fog_depth_begin = fog.x
+	_environment.fog_depth_end = fog.y
+	_environment.fog_enabled = graphics["fog"]
+	_environment.ssao_enabled = graphics["ssao"]
+	_environment.glow_enabled = graphics["glow"]
+	var shadows: Dictionary = settings["shadow_levels"][graphics["shadows"]]
+	_sun.shadow_enabled = not shadows.is_empty()
+	if _sun.shadow_enabled:
+		_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS if shadows["splits"] == 4.0 \
+			else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		_sun.directional_shadow_max_distance = shadows["distance"]
+		RenderingServer.directional_shadow_atlas_set_size(int(shadows["size"]), true)
 
 
 ## Dunst: beginnt bei 55 % der Sichtweite und ist kurz vor ihrem Ende dicht – so sieht man den Rand der Welt nicht.

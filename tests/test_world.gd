@@ -293,11 +293,13 @@ func test_fog_hides_the_edge_of_the_loaded_world() -> void:
 	assert_float(fog.y).is_less(128.0)  # dicht, bevor das geladene Gelände endet
 	assert_float(fog.x).is_less(fog.y)
 	var settings: Dictionary = GameData.load_json(GameData.SETTINGS_PATH)
-	assert_bool(settings["effects"].has("fog")).is_true()
+	assert_bool(settings["graphics"].has("fog")).is_true()
 
 
 func test_edges_are_smoothed_without_bright_lines() -> void:
 	get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	if is_instance_valid(Options._node):
+		Options._node.free()  # wie beim Start des Spiels
 	var world: Node = (load("res://scenes/world.tscn") as PackedScene).instantiate()
 	add_child(world)
 	world.free()

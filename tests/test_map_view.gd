@@ -76,7 +76,7 @@ func test_haze_hides_where_the_ground_ends() -> void:
 	# Klar bis in die Ecken: Anfangs-Zoom mit dem Boden der Figur und größter Zoom mit dem des Auges.
 	var settings: Dictionary = GameData.load_json(GameData.SETTINGS_PATH)
 	var cam: Dictionary = settings["map_camera"]
-	var figure: float = float(settings["view_distance"]) - WorldAccess.SECTION
+	var figure: float = float(settings["graphics"]["view_distance"]) - WorldAccess.SECTION
 	for look: Array in [[figure, float(cam["zoom_start"])], [figure + float(cam["view_extra"]), float(cam["zoom_max"])]]:
 		var from: Vector3 = MapView.camera_offset(55.0, look[1])
 		var top: Vector3 = _ray(-1.0, 1.0, 16.0 / 9.0)

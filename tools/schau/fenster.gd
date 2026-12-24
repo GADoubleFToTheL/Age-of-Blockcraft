@@ -12,12 +12,19 @@ class Driver extends "res://_schau/helfer.gd":
 				if panel.is_visible_in_tree() and not get_viewport().get_visible_rect().encloses(panel.get_global_rect()):
 					print("* RAGT HINAUS: %s in %s: %s" % [name, extent, panel.get_global_rect()])
 
+	func _settings(name: String) -> void:
+		_click("Einstellungen")
+		for page: String in ["Allgemein", "Grafik"]:
+			_click(page); await _page("%s_%s" % [name, page.to_lower()])
+		_click("Zurück"); await _f(2)
+
 	func run() -> void:
 		get_viewport().disable_3d = true
 		var header: Dictionary = {"mode": "normal", "block_names": [], "class": "builder", "level": 8, "play_time": 36000.0, "saved_at": "24.12.2026 14:03"}
 		for game: int in [1, 2]:
 			SaveGame.write(1, header.merged({"game": game}), {"wood": 1})
 		await _f(20); await _page("01_start")
+		await _settings("01")
 		_click("Neues Spiel"); await _page("02_modus")
 		_click("Normal"); await _page("03_stufe")
 		_click("Mittel"); await _page("04_klasse")
@@ -36,6 +43,7 @@ class Driver extends "res://_schau/helfer.gd":
 			"10_klasse": hud.class_tree, "11_runentisch": hud.enchant_window, "12_lager": hud.stock_window, "15_menue": hud.pause_menu}
 		for name: String in windows:
 			player._set_window(windows[name]); await _page(name)
+		await _settings("15")  # das Esc-Menü ist noch offen
 		get_tree().paused = false
 		hud.inventory_window.show_station("workbench"); player._set_window(hud.inventory_window); await _page("07_werkbank")
 		for id: String in world._buildings_data:

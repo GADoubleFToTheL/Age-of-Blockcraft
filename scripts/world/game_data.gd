@@ -37,8 +37,9 @@ static func mode() -> Dictionary:
 
 ## Wie load_json, aber mit den Faktoren von Spielmodus und Schwierigkeitsgrad verrechnet (GameMode). So liest das Spiel seine
 ## Daten. Ohne Angabe gelten die gewählten; ein unbekannter Schwierigkeitsgrad ändert nichts, das ist dann „Mittel“.
+## Bei den Einstellungen gilt zuletzt, was der Spieler selbst eingestellt hat (Options).
 static func load_game(path: String, mode_id: String = GameSession.mode_id, difficulty_id: String = GameSession.difficulty_id) -> Dictionary:
 	var data: Dictionary = load_json(path)
 	for chosen: Dictionary in [load_json(MODES_PATH).get(mode_id, {}), load_json(DIFFICULTIES_PATH).get(difficulty_id, {})]:
 		data = GameMode.scaled(path, data, chosen.get("factors", {}))
-	return data
+	return Options.over(data) if path == SETTINGS_PATH else data

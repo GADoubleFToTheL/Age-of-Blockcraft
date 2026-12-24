@@ -436,7 +436,7 @@ func test_menu_offers_the_previous_save() -> void:
 	assert_array(texts).contains(["Platz 1 – Der letzte Spielstand ist beschädigt oder fehlt. Der vorige ist noch da:",
 		"Platz 1 – Normal · Gegner: Mittel · Magier, Stufe 3 · 1 min · gestern", "Platz 2 – nicht ladbar: Der Spielstand ist beschädigt", "Platz 3 – leer"])
 	var buttons: Array = menu.find_children("*", "Button", true, false)
-	assert_array(buttons.map(func(button: Button) -> String: return button.text)).is_equal(["Vorigen Stand laden", "Neues Spiel", "Neues Spiel", "Neues Spiel", "Beenden"])
+	assert_array(buttons.map(func(button: Button) -> String: return button.text)).is_equal(["Vorigen Stand laden", "Neues Spiel", "Neues Spiel", "Neues Spiel", "Einstellungen", "Beenden"])
 	# „Neues Spiel“ spricht von dem, was beim Klick auf dem Platz liegt, auch wenn er vorhin noch leer war (zweites Fenster).
 	SaveGame.write(3, header, {"wood": 3})
 	SaveGame._known.erase(3)
@@ -514,7 +514,7 @@ func test_menu_offers_the_game_from_before_a_new_one() -> void:
 	add_child(menu)
 	assert_array(_texts(menu, "Label")).contains(["Platz 1 – Normal · Gegner: Mittel · Krieger, Stufe 1 · 0 min · heute",
 		"Platz 1, voriges Spiel – Normal · Gegner: Mittel · Magier, Stufe 3 · 44 min · gestern"])
-	var both: Array = ["Weiterspielen", "Neues Spiel", "Voriges Spiel laden", "Neues Spiel", "Neues Spiel", "Beenden"]
+	var both: Array = ["Weiterspielen", "Neues Spiel", "Voriges Spiel laden", "Neues Spiel", "Neues Spiel", "Einstellungen", "Beenden"]
 	assert_array(_texts(menu, "Button")).is_equal(both)
 	DirAccess.make_dir_absolute(SaveGame.replaced_path(1))  # so scheitert das Umbenennen
 	_click(menu, "Voriges Spiel laden")
@@ -559,7 +559,7 @@ func test_new_game_over_a_save_from_a_newer_version() -> void:
 	SaveGame.write(1, _header(2, 1), {"wood": 1})
 	menu._show_slots()
 	assert_array(_texts(menu, "Label")).contains(["Platz 1 – " + _line(1), "Platz 1, voriges Spiel – nicht ladbar: Stammt aus einer neueren Spielversion"])
-	assert_array(_texts(menu, "Button")).is_equal(["Weiterspielen", "Neues Spiel", "Neues Spiel", "Neues Spiel", "Beenden"])
+	assert_array(_texts(menu, "Button")).is_equal(["Weiterspielen", "Neues Spiel", "Neues Spiel", "Neues Spiel", "Einstellungen", "Beenden"])
 	SaveGame.write(1, _header(2, 2), {"wood": 2})
 	menu._show_modes(1)
 	assert_str(_texts(menu, "Label")[2]).starts_with("Achtung: ").ends_with("Startbildschirm:\nVoriges Spiel – nicht ladbar: Stammt aus einer neueren Spielversion")
