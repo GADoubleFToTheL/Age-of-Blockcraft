@@ -128,6 +128,18 @@ func test_a_block_on_top_closes_the_hole_and_a_roof_does_not() -> void:
 	assert_float(_light(map, 8.5, -4.9, 8.5)).is_equal(1.0)
 
 
+## Eine neue Öffnung in der Ecke einer Kachel leuchtet auch in die Kacheln daneben.
+func test_a_new_opening_lights_the_tiles_around_it() -> void:
+	var world: DugWorld = _world()
+	world.dig(Vector3i(8, -5, 8), Vector3i(24, -4, 24))
+	var map: SkyMap = _map(world)
+	assert_float(_light(map, 16.5, -4.9, 16.5)).is_equal_approx(CAVE, 0.001)
+	world.dig(Vector3i(15, -3, 15), Vector3i(15, -1, 15))
+	_settle(map)
+	for place: Vector2 in [Vector2(15.5, 16.5), Vector2(16.5, 15.5), Vector2(16.5, 16.5)]:
+		assert_float(_light(map, place.x, -4.9, place.y)).is_greater(0.9)
+
+
 func test_a_loaded_world_gets_the_same_picture() -> void:
 	var world: DugWorld = _world()
 	world.dig(Vector3i(-20, -8, 3), Vector3i(-16, -1, 7))
