@@ -50,6 +50,8 @@ TAG, NACHT UND DUNKLE STOLLEN (neu)
 - Nach der Dämmerung kommt die Nacht: blau, mit Mond, Sternen und Grillen.
   Deine Figur trägt dann von selbst Licht. Nach knapp vier Minuten geht die
   Sonne wieder auf. Das Menü (Esc) hält die Zeit an.
+- In den Dörfern gehen abends die Lichter an, auch beim Gegner. Baustellen
+  bleiben dunkel.
 - Zu dunkel? Esc, "Einstellungen", "Allgemein": Regler "Helligkeit".
 - Unter der Erde wird es dunkel: hinter dem Eingang nach und nach, nach
   fünf Blöcken ganz. Deine Figur trägt dort von selbst Licht.

@@ -1,9 +1,9 @@
 {
 	"display": {"fullscreen": true, "ui_scale": 1.0, "fov": 80, "night_brightness": 1.0, "guide": true},
 	"mouse": {"sensitivity": 1.0, "invert": false},
-	"graphics": {"view_distance": 128, "shadows": "fine", "smooth": true, "resolution": 1.0, "max_fps": -1, "ssao": false, "glow": false, "fog": true},
+	"graphics": {"view_distance": 128, "shadows": "fine", "smooth": true, "resolution": 1.0, "max_fps": -1, "light_distance": 160, "ssao": false, "glow": false, "fog": true},
 	"graphics_presets": {
-		"low": {"name": "Niedrig", "view_distance": 96, "shadows": "off", "smooth": false, "resolution": 0.75},
+		"low": {"name": "Niedrig", "view_distance": 96, "shadows": "off", "smooth": false, "resolution": 0.75, "light_distance": 80},
 		"medium": {"name": "Mittel"},
 		"high": {"name": "Hoch", "view_distance": 160}
 	},

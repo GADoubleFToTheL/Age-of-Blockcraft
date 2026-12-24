@@ -201,6 +201,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Häuser: alle teilen ein Bild (`haeuser.png` mit Relief) und höchstens drei Materialien. `cloth` färbt `Models.dye` in der Volksfarbe, ein Stoff je Volk für alle Häuser.
   In der Eckenfarbe steckt der gemalte Schatten, im Alphawert die Höhe für die Baustelle (`site.gdshader`). `Models.show_site` tauscht dafür die Materialien aus, ein fertiges Haus kostet nichts extra.
 - `"smoke"` in `data/buildings.json` setzt `scenes/buildings/smoke.tscn` an diese Stelle: sechs Ballen, ab 60 Blöcken Abstand aus. Ein Teil namens `wheel` dreht `tick_recipe`, also nur bei der Arbeit.
+- `"light"` in `data/buildings.json` ist die Laterne oder das Feuer des Hauses: `at` wie bei `"smoke"`, dazu Farbe, Stärke und Reichweite in Blöcken. `Lights.create` (`lights.gd`) baut daraus ein Licht ohne
+  Schatten, `world.gd` dreht es über `Building.shine` in der Dämmerung auf. Weiter weg als `"light_distance"` (`"graphics"` in `data/settings.json`, bei „Niedrig“ die Hälfte) ist jedes Licht aus.
 - **Oberfläche in Punkten:** Sie ist für 1280 × 720 gebaut und wächst mit dem Bildschirm (`[display]` in `project.godot`). Alle Maße im Code sind solche
   Punkte, nur echte Mausbewegungen (`screen_relative`) und nachgestellte Klicks in Tests sind Bildpunkte. Jedes Fenster passt in 1152 × 648 Punkte
   (`tests/test_screen.gd` öffnet alle), lange Listen rollen in einem `FittedScroll`. Bühnen für 3D-Bilder in Fenstern (`SubViewport`) wachsen nicht von

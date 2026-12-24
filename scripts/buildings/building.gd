@@ -5,6 +5,7 @@ extends StaticBody3D
 ## "scale" (Zahl oder [x, y, z]), "turn" (Grad)}. Ohne "model" bleibt der einfarbige Kasten.
 ## Als Baustelle (as_site) wächst es mit dem Baufortschritt Schicht für Schicht von unten nach oben und trägt ein Gerüst.
 ## "smoke" (Blöcke ab Mitte der Grundfläche): dort steigt Rauch auf, mit "recipe" nur, solange gearbeitet wird, sonst immer.
+## "light": Laterne oder Feuer, "at" ebenso gemessen. Es leuchtet nachts, sobald das Gebäude fertig ist.
 ## Heißt ein Teil des Modells "wheel", dreht es sich bei der Arbeit.
 
 signal finished
@@ -31,6 +32,7 @@ var waiting: int = 0  ## so viele Leute aus "spawns" warten noch auf einen Platz
 var _material: StandardMaterial3D
 var _model: Node3D  ## Teile aus "model"; null = einfarbiger Kasten
 var _smoke: GPUParticles3D  ## null = raucht nie
+var _light: OmniLight3D  ## null = leuchtet nie
 var _wheel: Node3D  ## null = hat kein Rad
 var _top: float  ## sichtbare Höhe über dem Boden
 var _train_time: float = 0.0  ## Sekunden Ausbildung der vordersten Einheit
@@ -65,6 +67,12 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 		_smoke = SMOKE.instantiate()
 		_smoke.position = Vector3(at[0], at[1] - size.y / 2.0, at[2])
 		add_child(_smoke)
+	if building_data.has("light"):
+		var at: Array = building_data["light"]["at"]
+		_light = Lights.create(building_data["light"])
+		_light.position = Vector3(at[0], at[1] - size.y / 2.0, at[2])
+		_light.visible = false
+		add_child(_light)
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(size)
 	($Collision as CollisionShape3D).shape = shape
@@ -307,6 +315,13 @@ static func build_model(parts: Array) -> Node3D:
 		piece.rotation_degrees.y = float(part.get("turn", 0.0))
 		model.add_child(piece)
 	return model
+
+
+## Laterne oder Feuer: 0 = aus, 1 = ganz hell. Eine Baustelle bleibt dunkel.
+func shine(part: float) -> void:
+	if _light != null:
+		_light.visible = part > 0.0 and is_finished()
+		_light.light_energy = data["light"]["energy"] * part
 
 
 func _show_smoke(shown: bool) -> void:

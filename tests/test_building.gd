@@ -177,6 +177,28 @@ func test_smelter_site_and_other_buildings_make_nothing() -> void:
 	assert_int(village.get_stock("bronze")).is_equal(0)
 
 
+## Jedes Haus leuchtet nachts, sobald es fertig ist, nur die Werkbank nicht. Sein Licht hängt an ihm und nicht irgendwo.
+func test_finished_houses_shine_at_night() -> void:
+	var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	for id: String in data:
+		assert_bool(data[id].has("light")).override_failure_message(id).is_equal(id != "workbench")
+		var house: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+		house.setup(id, data[id], Vector3i(4, 6, 8), true)
+		if id == "workbench":
+			house.shine(1.0)  # tut nichts
+			continue
+		add_child(house)
+		assert_bool(house.get_aim_aabb().grow(0.5).has_point(house._light.global_position)).override_failure_message("%s: Licht bei %s" % [id, house._light.position]).is_true()
+		house.shine(1.0)
+		assert_bool(house._light.visible).is_false()  # Baustelle
+		house.add_work(house.build_time())
+		house.shine(0.5)
+		assert_bool(house._light.visible).is_true()
+		assert_float(house._light.light_energy).is_equal_approx(data[id]["light"]["energy"] / 2.0, 0.001)
+		house.shine(0.0)
+		assert_bool(house._light.visible).is_false()
+
+
 ## Rauch und Rad zeigen, dass gearbeitet wird: bei der Schmelze nur mit Erz und Holz, bei der Hütte immer, auf einer Baustelle nie.
 func test_smoke_and_wheel_only_when_a_finished_building_works() -> void:
 	var village := Village.new(5)

@@ -156,6 +156,25 @@ func test_the_time_of_day_is_saved() -> void:
 	world.free()
 
 
+## In den Dörfern gehen abends die Lichter an, im Hellen aus. Ist das Haus weg, ist auch sein Licht weg.
+func test_the_village_lights_up_at_night() -> void:
+	GameSession.load_save = false
+	var world: Node = auto_free(WORLD.instantiate())
+	add_child(world)
+	world._terrain.set_process(false)  # hier braucht niemand Boden
+	var house: Building = BuildMode.BUILDING_SCENE.instantiate()
+	world.add_child(house)
+	house.setup("hut", world._buildings_data["hut"], Vector3i.ZERO, false, world._village)
+	world._village.buildings.append(house)
+	for case: Array in [[0.35, false], [0.7, true], [0.86, true], [0.0, false]]:
+		world._daylight.hold(case[0])
+		world._process(0.0)
+		assert_bool(house._light.visible).override_failure_message("Uhrzeit %.2f" % case[0]).is_equal(case[1])
+	house.take_damage(100000.0)
+	await get_tree().process_frame
+	assert_array(get_tree().get_nodes_in_group("lights")).is_empty()
+
+
 ## Die Figur trägt nur im Dunkeln Licht. Ohne Schatten schiene die Sonne durch den Fels, also ist sie dort aus.
 func test_the_figure_carries_a_light_underground() -> void:
 	GameSession.load_save = false

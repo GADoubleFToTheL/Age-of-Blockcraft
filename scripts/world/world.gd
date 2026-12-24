@@ -213,6 +213,7 @@ func _apply_options(settings: Dictionary) -> void:
 	_environment.ssao_enabled = graphics["ssao"]
 	_environment.glow_enabled = graphics["glow"]
 	_daylight.set_brightness(settings["display"]["night_brightness"])
+	Lights.set_distance(get_tree(), graphics["light_distance"])
 	var shadows: Dictionary = settings["shadow_levels"][graphics["shadows"]]
 	_sun.shadow_enabled = not shadows.is_empty()
 	if _sun.shadow_enabled:
@@ -254,6 +255,7 @@ func _process(delta: float) -> void:
 			_autosave_left = _autosave_seconds
 			save_game("auto")
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
+	var glow: float = smoothstep(0.15, 0.6, _daylight.night)  # in der Dämmerung gehen in den Dörfern die Lichter an
 	for village: Village in _villages:
 		village.research.add_points(village.research_per_second() * delta)
 		if village.main_building != null:  # die Gegend ums Hauptlager erkunden, ein paar Spalten pro Bild
@@ -262,6 +264,7 @@ func _process(delta: float) -> void:
 			if (building as Building).tick_recipe(delta * (oven_speed if village == _village else 1.0), village,
 					_player.inventory if village == _village else null):
 				Sounds.at(String((building as Building).data.get("sound", "")), building.global_position)
+			(building as Building).shine(glow)
 			_move_in(building as Building)  # seit dem letzten Bild kann ein Platz frei geworden sein
 			var trained: String = (building as Building).tick_training(delta, _units_data)
 			if not trained.is_empty():
