@@ -837,16 +837,19 @@ def federhut(f, stoff=PETROL, feder=FEDER):
     g.form(niete((0.452, 0.705, 0.09), (1, 0, 0), 0.036), GOLDEN)
 
 
-def helmbusch(f, farben=("#2a0812", "#5f1422", "#9c2531", "#cf4c45", "#f4a088"), y=0.94):
+def helmbusch(f, farben=("#2a0812", "#5f1422", "#9c2531", "#cb4339", "#e5765a"), y=0.94):
     """Bürste aus Rosshaar längs über den Helm."""
     g = f["head"]
     r = [(y - 0.12, 0.040, 0.37, 0.03, 0, -0.02), (y, 0.062, 0.45, 0.04, 0, -0.045), (y + 0.15, 0.080, 0.50, 0.055, 0, -0.070), (y + 0.27, 0.072, 0.46, 0.05, 0, -0.075), (y + 0.335, 0.044, 0.33, 0.03, 0, -0.075)]
     k = rohrform(r, kappe=0.015)
-    z = np.random.default_rng(7).random(64)
-    def haare(p):
-        u = np.arctan2(p[:, 2] + 0.06, p[:, 1] - y + 0.70) * 22 + 0.30 * np.sin(p[:, 1] * 17 + p[:, 2] * 5) + 32; h = np.abs(np.sin(np.pi * u)) ** 0.6
-        return h, 0.55 * h + 0.45 * z[np.floor(u).astype(int) % 64]
-    t, w = zotteln(k, haare, 0.014, farben, 0.75); g.form(common(t, lambda p: (y + 0.03 - p[:, 1]) * 0.8), w)
+    z = np.random.default_rng(7).random((64, 2)); R = np.array(r)
+    def haare(p):  # Strähnen folgen dem Umriss und stehen auch vorn und hinten aufrecht, als waagerechte Linien sähen sie aus wie gestapelte Scheiben
+        dick, lang, mitte = (np.interp(p[:, 1], R[:4, 0], R[:4, n]) for n in (1, 2, 5)); a = (p[:, 2] - mitte) / lang; stirn = np.clip((np.abs(a) - 0.75) / 0.17, 0, 1)
+        u = np.clip(a, -0.92, 0.92) * 7.5 + np.sign(a) * stirn * 2.2 * np.clip(1 - np.abs(p[:, 0]) / dick, 0, 1) + 0.12 * np.sin(p[:, 1] * 19 + a * 9)
+        u = u + 0.33 * np.sin(u * 1.9 + 1) + 0.25 * np.sin(u * 0.7) + 32; i = np.floor(u).astype(int)  # ungleich breit
+        h = 1 - (0.25 + 0.75 * z[np.round(u).astype(int) % 64, 1]) * (1 - np.abs(np.sin(np.pi * u)) ** 0.9); fein = 0.5 + 0.5 * np.sin(u * 19 + 2 * np.sin(p[:, 1] * 23))
+        return h * (0.7 + 0.2 * z[i % 64, 0]) + 0.1 * fein, 0.40 * h + 0.16 * fein + 0.16 * z[i % 64, 0] + 0.28 * np.clip((p[:, 1] - y) / 0.33, 0, 1)
+    t, w = zotteln(k, haare, 0.018, farben, 0.6); g.form(common(t, lambda p: (y + 0.03 - p[:, 1]) * 0.8), w)
     g.form(common(grow(k, 0.012), lambda p: (p[:, 1] - y - 0.045) * 0.9), GOLDEN); g.huelle(r)
 
 
