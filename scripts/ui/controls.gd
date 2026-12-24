@@ -38,7 +38,7 @@ static func code_in(event: InputEvent) -> int:
 
 ## Was für eine Eingabe dasteht: die Taste, auf der sie liegt, oder ihr fester "text". form: siehe name_of.
 static func text_of(action: String, form: String = "name") -> String:
-	return actions()[action].get("text", name_of(code_of(action), form))
+	return actions()[action]["text"] if actions()[action].has("text") else name_of(code_of(action), form)
 
 
 ## Was auf der Taste steht, auf Deutsch. form: "name", "short" (höchstens vier Zeichen, für kleine Kästchen) oder "on" (nach „liegt auf“).
