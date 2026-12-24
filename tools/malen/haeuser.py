@@ -440,8 +440,8 @@ def markise(h, innen, aussen, zeilen=4, spalten=6, bauch=0.07, streifen=(0.18, 0
 
 
 def streif(h, G, u0, u1, luft=0.014, farbe=(1.0, 0.95, 0.82)):
-    """Heller Streifen über eine Tuchbahn G, von der ersten bis zur letzten Zeile, bei den Anteilen u0 bis u1."""
-    G = np.asarray(G, float); n = G.shape[1]; an = lambda u: (lambda j: G[:, j] + (G[:, j + 1] - G[:, j]) * (u * (n - 1) - j))(min(int(u * (n - 1)), n - 2)); k = [u0] + [j / (n - 1) for j in range(n) if u0 + 1e-3 < j / (n - 1) < u1 - 1e-3] + [u1]; P = np.stack([an(u) for u in k], 1); N = eins(np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1))); N *= np.sign(N[..., 1:2]); h.loft(P + N * luft, "tuch", "u", zu=False, strecken=(0.3, 0.7), kante=60, um=bool(np.cross(P[0, 1] - P[0, 0], P[1, 0] - P[0, 0])[1] < 0), farbe=farbe); h.heften(len(h.stuecke) - 1)
+    """Heller Streifen auf der Vorderseite der Tuchbahn G (wie bei Haus.tuch), von der ersten bis zur letzten Zeile, bei den Anteilen u0 bis u1."""
+    G = np.asarray(G, float); n = G.shape[1]; an = lambda u: (lambda j: G[:, j] + (G[:, j + 1] - G[:, j]) * (u * (n - 1) - j))(min(int(u * (n - 1)), n - 2)); k = [u0] + [j / (n - 1) for j in range(n) if u0 + 1e-3 < j / (n - 1) < u1 - 1e-3] + [u1]; P = np.stack([an(u) for u in k], 1); N = eins(np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1))); h.loft(P + N * luft, "tuch", "u", zu=False, strecken=(0.3, 0.7), kante=60, um=True, farbe=farbe); h.heften(len(h.stuecke) - 1)
 
 
 def smelter(h):
