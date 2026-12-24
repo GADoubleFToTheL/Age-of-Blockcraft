@@ -208,6 +208,8 @@ Bauauftrag für 2.7: `tools/bau/entwurf_2_erklaeren.md`, Teil A. Nach 2.6.
 
 ## Etappe 5 – Oberfläche aus einem Guss
 
+Bauauftrag für 5.1 und 5.3 bis 5.6: `tools/bau/entwurf_5_oberflaeche.md`, so soll es aussehen: `tools/bau/entwurf_5_skizze.jpg`. Schriften, Rahmen und Bilder sofort, die Fenster erst nach 2.7 und 3.1 bis 3.4.
+
 - [ ] **5.1 Startbildschirm** (mittel)
   Heute: Ein brauner Kasten auf leerem, dunkelgrünem Grund.
   Ziel: Ein schönes Dorf aus dem eigenen Spiel im Hintergrund, langsam umkreist. Schriftzug, Versionsnummer, Seite „Mitwirkende und Lizenzen“, Spielstand löschen mit Rückfrage, Esc geht eine Seite zurück.
