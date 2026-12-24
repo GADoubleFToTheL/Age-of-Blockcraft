@@ -2,15 +2,15 @@
 
 [ext_resource type="Script" path="res://scripts/world/world.gd" id="1_4wyf3"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_k0juu"]
+[ext_resource type="Shader" path="res://assets/sky/sky.gdshader" id="3_sky"]
+[ext_resource type="Texture2D" path="res://assets/sky/clouds.png" id="4_clouds"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_qfnet"]
-sky_top_color = Color(0.25, 0.47, 0.82, 1)
-sky_horizon_color = Color(0.72, 0.83, 0.92, 1)
-ground_bottom_color = Color(0.72, 0.83, 0.92, 1)
-ground_horizon_color = Color(0.72, 0.83, 0.92, 1)
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("3_sky")
+shader_parameter/clouds = ExtResource("4_clouds")
 
 [sub_resource type="Sky" id="Sky_i7141"]
-sky_material = SubResource("ProceduralSkyMaterial_qfnet")
+sky_material = SubResource("ShaderMaterial_sky")
 process_mode = 2
 radiance_size = 0
 

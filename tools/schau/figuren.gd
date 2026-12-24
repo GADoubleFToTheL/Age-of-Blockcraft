@@ -61,7 +61,7 @@ class Driver extends "res://_schau/helfer.gd":
 	func _atelier(ids: PackedStringArray) -> void:
 		var world: Node = (load("res://scenes/world.tscn") as PackedScene).instantiate(); get_tree().current_scene.queue_free()
 		for part: String in ["Sun", "WorldEnvironment"]: var node: Node = world.get_node(part); node.owner = null; world.remove_child(node); add_child(node)
-		($Sun as DirectionalLight3D).shadow_enabled = true; world.free(); get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
+		($Sun as DirectionalLight3D).shadow_enabled = true; world.free(); var daylight := Daylight.new(); add_child(daylight); daylight.setup(GameData.load_json(GameData.DAYLIGHT_PATH), $Sun, ($WorldEnvironment as WorldEnvironment).environment, 0.0); daylight.hold(0.35); get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 		var ground := CSGBox3D.new(); ground.size = Vector3(200, 1, 200); ground.position.y = -0.5; var grass := StandardMaterial3D.new(); grass.albedo_color = Color("#5c9440"); ground.material = grass; add_child(ground)
 		var units: Dictionary = GameData.load_json(GameData.UNITS_PATH); var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]
 		var colors: Array[Color] = [Color.html(String(GameData.load_json(GameData.PLAYER_PATH)["cloth"])), Color.html(String(GameData.load_json(GameData.AI_PATH)["cloth"]))]
@@ -119,7 +119,7 @@ class Driver extends "res://_schau/helfer.gd":
 				shown.append(_stand(units[i], red, Vector3(_at) + Vector3(-3.0 + (i % 5) * 1.6, 1.0, -3.6 - (i / 5) * 1.6), PI + 0.3, "walk" if i % 3 == 2 else ""))
 			if _wants("6"): await _view("6_spiel", Vector3(_at) + Vector3(0.6, 3.1, 7.6), Vector3(_at) + Vector3(0.3, 1.5, -3.0), 75.0)
 			if _wants("7"):
-				_cam.environment = MapView.clear_view((_w.get_node("WorldEnvironment") as WorldEnvironment).environment)  # die Karte zeigt keinen Dunst
+				_cam.environment = MapView.own_haze((_w.get_node("WorldEnvironment") as WorldEnvironment).environment)  # die Karte zeigt keinen Dunst
 				var map: Dictionary = GameData.load_json(GameData.SETTINGS_PATH)["map_camera"]  # ganz nah, wie beim Öffnen, ganz fern
 				for zoom: float in [map["zoom_min"], map["zoom_start"], map["zoom_max"]]: await _view("7_karte_%d" % int(zoom), Vector3(_at) + Vector3(0.5, 1.0, -1.0) + MapView.camera_offset(55.0, zoom), Vector3(_at) + Vector3(0.5, 1.0, -1.0), 75.0)
 				_cam.environment = null

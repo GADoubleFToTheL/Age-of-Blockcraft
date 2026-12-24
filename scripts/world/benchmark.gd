@@ -50,6 +50,7 @@ func _run() -> void:
 	_world = get_tree().current_scene
 	_player = _world.get_node("Player")
 	_player.untargetable = true
+	(_world.get_node("Daylight") as Daylight).hold(0.35)  # jede Szene bei demselben Licht: mittags
 	while is_instance_valid(_world) and not _player.is_on_floor():
 		await get_tree().process_frame
 	if not is_instance_valid(_world):

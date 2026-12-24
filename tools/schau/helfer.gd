@@ -31,6 +31,7 @@ func _start(mode: String, klasse: String) -> Node:
 		var s: Node = get_tree().current_scene
 		if s != null and s.name == "World" and s.get("_world_access") != null: break
 	var w: Node = get_tree().current_scene
+	w._daylight.hold(0.35)  # immer mittags, sonst sind Bilder und Messungen nicht vergleichbar
 	while LoadingScreen.is_open(): await _f(1)
 	for i in 400:
 		await _f(2)

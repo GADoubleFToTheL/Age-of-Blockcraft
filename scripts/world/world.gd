@@ -23,6 +23,7 @@ var _reported: String = ""
 var _buildings_data: Dictionary
 var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände (für den Spielstand)
 var _forest: Forest
+var _daylight: Daylight
 var _game: int = randi()  ## Kennung dieses Spiels: daran merkt SaveGame, dass auf dem Platz vorher ein anderes lag
 var _play_time: float = 0.0  ## Sekunden, die in dieser Welt schon gespielt wurden
 var _autosave_seconds: float = 0.0  ## Abstand des automatischen Speicherns (0 = aus)
@@ -73,6 +74,10 @@ func _ready() -> void:
 	_terrain.max_view_distance = 512  # deckelt alle Betrachter; wie weit geladen wird, steht bei jedem selbst (Figur, Dörfer, Karte)
 	_apply_options(settings)
 	Options.start(get_tree()).changed.connect(_apply_options)
+	_daylight = Daylight.new()
+	_daylight.name = "Daylight"
+	add_child(_daylight)
+	_daylight.setup(GameData.load_game(GameData.DAYLIGHT_PATH), _sun, _environment, float(saved.get("daytime", 0.0)))
 
 	_village_view_distance = int(settings.get("village_view_distance", 96))
 	var items: Dictionary = GameData.load_game(GameData.ITEMS_PATH)
@@ -422,7 +427,7 @@ func _write_save(cause: String) -> bool:
 	var header: Dictionary = {"mode": GameSession.mode_id, "difficulty": GameSession.difficulty_id, "class": _player.hero.class_id, "level": _player.hero.age,
 		"game": _game, "play_time": _play_time, "block_names": _block_names, "game_version": Program.version(),
 		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
-	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "player": _player.save_state(),
+	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "daytime": _daylight.time, "player": _player.save_state(),
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(),
 		"ai": {} if _ai == null else _ai.save_state(),
 		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported}}
