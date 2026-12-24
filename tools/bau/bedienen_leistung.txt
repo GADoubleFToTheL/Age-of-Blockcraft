@@ -1,0 +1,14 @@
+# Leistungs-Probe: Sie läuft ohne eine einzige Eingabe durch, schreibt ihre Datei und beendet das Spiel.
+start -- --leistung
+steht Leistungs-Probe: Am Anfang der Partie
+warte 8
+bild 1_anfang
+steht Leistungs-Probe: Dorf mit 80 Leuten, von oben
+warte 14
+bild 2_dorf
+steht Leistungs-Probe: Schlacht, 40 gegen 40
+warte 12
+bild 3_schlacht
+steht ERGEBNIS: 
+steht Gespeichert: Leistung
+ende

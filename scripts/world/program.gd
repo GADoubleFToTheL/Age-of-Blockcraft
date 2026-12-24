@@ -33,6 +33,8 @@ static func start(tree: SceneTree) -> void:
 	crash_report = unfinished_report(String(ProjectSettings.get_setting("debug/file_logging/log_path")).get_base_dir())
 	if not crash_report.is_empty():
 		note("Der letzte Lauf endete nicht normal: %s" % crash_report.get_file())
+	if OS.get_cmdline_user_args().has(Benchmark.SWITCH):
+		tree.root.add_child.call_deferred(Benchmark.new())
 
 
 ## In der Testfassung hängt Godot „(DEBUG)“ an den Fenstertitel: beim Start und bei jedem Wechsel der Sprache. Diese Meldung geht

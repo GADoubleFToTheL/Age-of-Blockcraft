@@ -1,6 +1,6 @@
 #!/bin/bash
 # bedienen.sh <name> <schritte.txt>: bedient die gebaute Linux-Fassung (bauen.sh) mit Maus und Tasten wie ein Spieler, Bilder in $T/bedient/<name>/.
-# Schritte, je Zeile einer: start | klick X Y | taste NAME | halten SEKUNDEN | warte SEKUNDEN | bild NAME | zu (Fenster schließen) | ende (warten, bis das Spiel aus ist)
+# Schritte, je Zeile einer: start [SCHALTER WERT] | klick X Y | taste NAME | halten SEKUNDEN | warte SEKUNDEN | bild NAME | zu (Fenster schließen) | ende (warten, bis das Spiel aus ist)
 #   | hart (abschießen wie bei einem Absturz) | steht TEXT (wartet, bis die Ausgabe ihn nach dem letzten „steht“ nennt) | fehlt TEXT | bericht TEXT (im Bericht des Laufs davor)
 # Die Klick-Stellen gelten für 1152x648; nach Änderungen an den Menüs erst ein „bild“ ansehen, dann die Stellen anpassen.
 . "$(dirname "$0")/umgebung.sh"; O=$T/bedient/$1; S=$(realpath "$2")
@@ -8,7 +8,7 @@ if [ -z "$AOB_XVFB" ]; then rm -rf "$O"; mkdir -p "$O/nutzer"; AOB_XVFB=1 exec x
 export XDG_DATA_HOME=$O/nutzer; [ -n "$STAND" ] && { d="$O/nutzer/godot/app_userdata/Age of Blockcraft/saves"; mkdir -p "$d"; cp "$STAND" "$d/slot_1.sav"; }  # STAND=<datei>: vorhandener Spielstand
 cd "$T/bau/linux" || exit 1; x() { python3 "$P/tools/xctl.py" "$@"; }; n=0; rot=0
 while read -r wort a b; do case $wort in
-	start) n=$((n+1)); m=0; ./AgeOfBlockcraft.x86_64 --resolution 1152x648 > "$O/lauf$n.log" 2>&1 & G=$!; sleep 14; x click 60 60; sleep 1;;
+	start) n=$((n+1)); m=0; ./AgeOfBlockcraft.x86_64 --resolution 1152x648 $a $b > "$O/lauf$n.log" 2>&1 & G=$!; sleep 14; x click 60 60; sleep 1;;
 	klick) x click "$a" "$b"; sleep 1;; taste) x key "$a"; sleep 1;; halten) x hold "$a";; warte) sleep "$a";; zu) x close;;
 	bild) import -window root "$O/$a.png";; hart) kill -9 $G; wait $G 2>/dev/null; echo "Lauf $n: abgeschossen";;
 	ende) for _ in $(seq 40); do kill -0 $G 2>/dev/null || break; sleep 0.5; done
