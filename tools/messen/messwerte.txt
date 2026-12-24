@@ -227,8 +227,10 @@ Nachher: 58/6, 13 s, viermal durch die Figur gegangen, nie in ihr stehen geblieb
 Hütte, ein Bauender, Figur vor der Wand: vorher nach 60 s nicht fertig, nachher nach 21,4 s (Figur weit weg: 21,4 s)
 Treppe, Figur auf der dritten Stufe, 120 s: vorher 7 Stein und festgehängt, nachher 25 (Figur weit weg: 25)
 ## Wie lange steckt jemand in der Figur, wenn sie genau in ihn hineinspringt? (eigenes Drehbuch, unebenes Gelände)
-16 Baustellen: höchstens 0,75 s. 80-mal beim Bäumefällen: im Mittel 0,7 s, dreimal über 1 s, längstens 4,3 s
-194-mal auf der Treppe oder am Vorkommen: Mitte 0,7 s, 45-mal über 1 s, längstens 17 s: Im engen Schacht ist nur die Stufe über ihm frei
+16 Baustellen: höchstens 0,75 s. 66-mal beim Bäumefällen: im Mittel 0,8 s, dreimal über 1 s, längstens 9,4 s
+185-mal auf der Treppe oder am Vorkommen: Mitte 0,7 s, 49-mal über 1 s, längstens 12 s: Im engen Schacht ist nur die Stufe über ihm frei
+## Figur läuft durch Wachen hindurch (24-mal durch eine, 6-mal durch eine Reihe von fünf): niemand verlässt seinen Posten (0,0 verschoben)
 ## Sechs Keulenkämpfer und der Anführer des Gegners im Nahkampf mit der Figur (eigenes Drehbuch): kleinster Abstand von Mitte zu Mitte, Berührung = 0,65
 Vorher wie nachher: Figur steht 15 s: 0,65; Figur läuft 25 s hin und her, auch gegen sie: 0,56
-## Rechenzeit: 1,1 Mikrosekunden mehr je Einheit und Schritt, von 29 (stehend) bis 50 (laufend) insgesamt
+## Rechenzeit: 1,0 Mikrosekunden mehr je Einheit und Schritt, von 38 (stehend) bis 59 (laufend) insgesamt
+## Block genau vor die Füße eines Laufenden gesetzt (40-mal, Tempo 4, Echtzeit): Er trägt nach 1 bis 2 Schritten, niemand gerät hinein

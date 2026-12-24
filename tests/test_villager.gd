@@ -154,14 +154,11 @@ func test_emergency_digging_goes_straight_and_through_the_middle() -> void:
 	assert_int(villager._state).is_equal(Villager.State.MOVE)
 
 
-## Durch die Figur des Spielers gehen seine Leute hindurch, aber keiner bleibt in ihr stehen: Er rückt heraus, bei der Arbeit nur
-## so weit, dass er von dort weitermachen kann (sonst liefe er hin und her). Solange er in ihr steckt, ist er nicht zu sehen.
+## Durch die Figur des Spielers gehen seine Leute hindurch, aber keiner bleibt in ihr stehen, sobald sie steht: Er rückt heraus,
+## bei der Arbeit nur so weit, dass er von dort weitermachen kann (sonst liefe er hin und her).
 func test_nobody_stays_inside_the_player() -> void:
 	var at := Vector3(2.5, 0, 0.5)  # mitten vor der Wand der Baustelle
-	var player: Player = auto_free(load("res://scenes/player.tscn").instantiate())
-	add_child(player)
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # die Figur fängt die Maus ein; andere Tests brauchen sie frei
-	player.global_position = at - Vector3(0.45, 0, 0)  # ragt ins Feld links: dorthin auszuweichen hilft nicht
+	var player: Player = _player_at(at - Vector3(0.45, 0, 0))  # ragt ins Feld links: dorthin auszuweichen hilft nicht
 	var villager: Villager = _digger(Mine.new(auto_free(VoxelTerrain.new())), at, at)
 	var site: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 	site.setup("storehouse", GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"], Vector3i(1, 0, 1), true)
@@ -175,15 +172,68 @@ func test_nobody_stays_inside_the_player() -> void:
 	for case: Array in [[Villager.State.IDLE, behind], [Villager.State.WAIT, behind], [Villager.State.MINE, right],
 			[Villager.State.BUILD, right], [Villager.State.FLEE, right]]:
 		site.progress = 1.0 if case[0] == Villager.State.FLEE else 0.0  # fliehen kann er nur zu einem fertigen Lager
-		for own: bool in [false, true]:
-			villager.village.leader = player if own else null
+		for figure: String in ["anderes Volk", "läuft hindurch", "steht"]:
+			villager.village.leader = null if figure == "anderes Volk" else player
+			player.velocity = Vector3(4, 0, 0) if figure == "läuft hindurch" else Vector3.ZERO
 			villager._state = case[0]
 			villager._room_left = 0.0
 			villager._spot = null
 			villager.global_position = at
 			villager._physics_process(0.01)
-			assert_bool(villager._figure.visible).is_equal(not own)
-			assert_that(villager._spot).is_equal(case[1] if own else null)
+			assert_that(villager._spot).override_failure_message("%s, Figur %s" % [Villager.State.keys()[case[0]], figure]) \
+				.is_equal(case[1] if figure == "steht" else null)
+
+
+## Steckt die Kamera in einem der eigenen Leute (praktisch nur in der Ich-Sicht), ist er samt Lebensbalken und Ring nicht zu sehen:
+## Sein Gesicht füllte das ganze Bild. Von der Schulter oder von der Karte aus verschwindet niemand, ein Gegner nie.
+func test_own_people_vanish_only_with_the_camera_inside_them() -> void:
+	var at := Vector3(2.5, 0, 0.5)
+	var player: Player = _player_at(at + Vector3(0.5, 0, 0))  # die Figur steckt jedes Mal in ihm
+	var villager: Villager = _digger(Mine.new(auto_free(VoxelTerrain.new())), at, at)
+	villager.set_selected(true)
+	villager.take_damage(1.0)
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.make_current()
+	for case: Array in [["am Kopf der Figur", Vector3(0.5, 1.6, 0), true, false], ["am Kopf der Figur", Vector3(0.5, 1.6, 0), false, true],
+			["einen Schritt weiter", Vector3(0.7, 1.6, 0), true, true], ["hinter der Schulter", Vector3(1.2, 1.6, 4), true, true],
+			["über der Karte", Vector3(0, 40, 0), true, true]]:
+		villager._state = Villager.State.IDLE
+		villager.global_position = at
+		villager.village.leader = player if case[2] else null
+		camera.global_position = at + case[1]
+		villager._physics_process(0.01)
+		for part: Node3D in [villager._figure, villager._health_bar, villager.get_node("SelectionRing")]:
+			assert_bool(part.is_visible_in_tree()).override_failure_message("Kamera %s: %s" % [case[0], part.name]).is_equal(case[3])
+
+
+## Die Baustelle fällt, während er sich zu ihr durchgräbt und dabei in der Figur steckt: Danach sucht er sich neue Arbeit.
+func test_a_site_destroyed_while_digging_to_it_does_no_harm() -> void:
+	var at := Vector3(2.5, 0, 0.5)
+	var villager: Villager = _digger(Mine.new(auto_free(VoxelTerrain.new())), at, at)
+	villager.village.leader = _player_at(at)
+	var site: Building = BuildMode.BUILDING_SCENE.instantiate()
+	add_child(site)
+	site.setup("storehouse", GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"], Vector3i(6, 0, 0), true, villager.village)
+	villager.village.buildings.append(site)
+	villager.order_build(site)
+	villager._begin_mining(Vector3i(3, 1, 0), Villager.State.BUILD)  # diesen Block gibt es schon nicht mehr
+	villager.set_physics_process(false)
+	site.take_damage(100000.0)
+	await await_idle_frame()
+	assert_bool(is_instance_valid(site)).is_false()
+	villager._room_left = 0.0
+	villager._physics_process(0.01)
+	villager._physics_process(0.01)
+	assert_int(villager._state).is_equal(Villager.State.FIND)
+
+
+func _player_at(at: Vector3) -> Player:
+	var player: Player = auto_free(load("res://scenes/player.tscn").instantiate())
+	add_child(player)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # die Figur fängt die Maus ein; andere Tests brauchen sie frei
+	player.global_position = at
+	return player
 
 
 func _trees_near_origin(g: WorldGenerator) -> Array[Dictionary]:

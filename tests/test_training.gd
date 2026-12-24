@@ -180,10 +180,31 @@ func test_free_spot_is_nearest_standable_and_allowed() -> void:
 	# +x ist ein Block, +z hat keinen Platz für den Kopf, -x ist besetzt: bleibt -z
 	assert_that(Villager.free_spot(Vector3(0.5, 0, 0.5), solid, {Vector2i(-1, 0): true}, everywhere)).is_equal(Vector3(0.5, 0, -0.5))
 	var only_far := func(point: Vector3) -> bool: return point.x > 2.0
-	assert_that(Villager.free_spot(Vector3(0.5, 0, 0.5), solid, {}, only_far)).is_equal(Vector3(2.5, 0, 0.5))
+	assert_that(Villager.free_spot(Vector3(0.5, 0, 0.5), solid, {}, only_far)).is_equal(Vector3(2.5, 0, -1.5))  # geradeaus steht der Block davor
+	var flat := func(cell: Vector3i) -> bool: return cell.y < 0
+	assert_that(Villager.free_spot(Vector3(0.5, 0, 0.5), flat, {}, only_far)).is_equal(Vector3(2.5, 0, 0.5))
 	assert_that(Villager.free_spot(Vector3(0.5, 0, 0.5), solid, {}, func(_point: Vector3) -> bool: return false)).is_null()
 	var hole := func(cell: Vector3i) -> bool: return cell.y < -1  # Boden überall eine Stufe tiefer: dort darf er hin
 	assert_float((Villager.free_spot(Vector3(0.5, 0, 0.5), hole, {}, everywhere) as Vector3).y).is_equal(-1.0)
+
+
+## Er geht geradeaus auf das Feld zu: Liegt dazwischen eine Lücke (oben auf einer Mauer) oder eine Wand, bleibt er stehen.
+func test_free_spot_is_never_behind_a_gap_or_a_wall() -> void:
+	var everywhere := func(_point: Vector3) -> bool: return true
+	var from := Vector3(0.5, 5, 0.5)
+	var gap := func(cell: Vector3i) -> bool: return cell.y < 0 or (cell.y < 5 and cell.z == 0 and cell.x in [-2, 0, 2])
+	assert_that(Villager.free_spot(from, gap, {}, everywhere)).is_null()
+	var stairs := func(cell: Vector3i) -> bool: return cell.y < 0 or (cell.y < 5 and cell.z == 0 and cell.x in [0, 2]) or (cell.y < 4 and cell == Vector3i(1, cell.y, 0))
+	assert_that(Villager.free_spot(from, stairs, {Vector2i(1, 0): true}, everywhere)).is_null()  # hinunter ja, danach nicht wieder hinauf
+	# um die Ecke: das Feld quer daneben ist besetzt, der gerade Weg zum übernächsten führt über die Lücke
+	var corner := func(cell: Vector3i) -> bool: return cell.y < 0 or (cell.y < 5 and Vector2i(cell.x, cell.z) in [Vector2i(0, 0), Vector2i(1, 1), Vector2i(2, 1)])
+	assert_that(Villager.free_spot(from, corner, {Vector2i(1, 1): true}, everywhere)).is_null()
+	assert_that(Villager.free_spot(from, corner, {}, everywhere)).is_equal(Vector3(1.5, 5, 1.5))
+	# vom Rand seines Feldes aus (die Mitte ragt schon über die Kante) darf er zurück auf die Mauer
+	var wall := func(cell: Vector3i) -> bool: return cell.y < 0 or (cell.y < 5 and cell.z == 0 and cell.x <= 0)
+	assert_that(Villager.free_spot(Vector3(1.1, 5, 0.5), wall, {}, everywhere)).is_equal(Vector3(0.5, 5, 0.5))
+	var closed := func(cell: Vector3i) -> bool: return cell.y < 5 or (cell.y < 7 and maxi(absi(cell.x), absi(cell.z)) == 1)
+	assert_that(Villager.free_spot(from, closed, {}, everywhere)).is_null()  # rundum eingemauert, dahinter ist alles frei
 
 
 func test_soldier_stands_ready_again_after_building() -> void:

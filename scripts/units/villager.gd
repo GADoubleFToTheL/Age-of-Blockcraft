@@ -563,8 +563,8 @@ func _physics_process(delta: float) -> void:
 	# sonst müsste er gleich zurück.
 	if _state in [State.MINE, State.BUILD, State.WAIT, State.FLEE] and (_spot != null or _in_player(global_position)):
 		_make_room(delta, _can_go_on_from)
+	visible = not _camera_inside()
 	if _figure != null:
-		_figure.visible = not _in_player(global_position)  # sonst füllte sein Gesicht beim Hindurchgehen das ganze Bild
 		var attacking: bool = _state == State.ATTACK
 		var armed: bool = _figure.is_armed()
 		if _throws:  # den Arm bewegt er nur für den Wurf selbst; ist der Speer weg, bleibt die Hand einen Augenblick leer
@@ -819,6 +819,7 @@ func _start_walk(state: State) -> void:
 
 
 ## Wohin der Weg führen soll: Kasten (ein Punkt ist ein Kasten ohne Größe) und wie nah er heran muss.
+## Steht die Baustelle nicht mehr, gilt die Stelle, an der sie stand (_goal).
 func _path_target() -> Array:
 	match _state:
 		State.RETURN, State.FLEE:
@@ -826,7 +827,8 @@ func _path_target() -> Array:
 			if dropoff != null:
 				return [dropoff.get_aabb(), 1.0]
 		State.BUILD:
-			return [_site.get_aabb(), 1.0]
+			if is_instance_valid(_site):
+				return [_site.get_aabb(), 1.0]
 		State.ATTACK:
 			return [Combat.box_of(_foe), 1.0 if _sight_blocked else maxf(0.8, _attack_range - 0.6)]
 		State.WALK:
@@ -863,8 +865,7 @@ static func standing_columns(units: Array[Node3D], me: Node3D, foe: Node3D, cent
 	var columns: Dictionary = {}
 	for node: Node3D in units:
 		var other := node as Villager
-		if other == null or other == me or other == foe or other.global_position.distance_to(center) > radius \
-				or Vector2(other.velocity.x, other.velocity.z).length() > 0.1:
+		if other == null or other == me or other == foe or other.global_position.distance_to(center) > radius or not _is_standing(other):
 			continue
 		var cell := Vector3i((other.global_position + Vector3(0.0, 0.1, 0.0)).floor())
 		columns[Vector2i(cell.x, cell.z)] = Vector2i(cell.y, cell.y + 2)
@@ -872,8 +873,8 @@ static func standing_columns(units: Array[Node3D], me: Node3D, foe: Node3D, cent
 	return columns
 
 
-## Nächstes freie Feld (Mitte, auf dem Boden) um from, höchstens 2 Felder weit und nicht höher: fester Boden,
-## zwei Blöcke Luft, nicht in taken (Spalten mit stehenden Einheiten oder Gebäuden), und keep(Feld) ist erfüllt.
+## Nächstes freie Feld (Mitte, auf dem Boden) um from, höchstens 2 Felder weit und nicht höher: fester Boden, zwei Blöcke Luft,
+## nicht in taken (Spalten mit stehenden Einheiten oder Gebäuden), geradeaus zu erreichen, und keep(Feld) ist erfüllt.
 static func free_spot(from: Vector3, is_solid: Callable, taken: Dictionary, keep: Callable) -> Variant:
 	var cell := Vector3i((from + Vector3(0.0, 0.1, 0.0)).floor())
 	var best: Variant = null
@@ -887,11 +888,23 @@ static func free_spot(from: Vector3, is_solid: Callable, taken: Dictionary, keep
 				var point := Vector3(c.x + 0.5, c.y, c.z + 0.5)
 				if is_solid.call(c) or is_solid.call(c + Vector3i.UP) or not is_solid.call(c + Vector3i.DOWN) or not keep.call(point):
 					continue
-				if from.distance_to(point) < best_distance:
+				if from.distance_to(point) < best_distance and _is_way_clear(from, point, is_solid):
 					best_distance = from.distance_to(point)
 					best = point
 				break
 	return best
+
+
+## Keine Wand und keine Lücke auf dem geraden Weg zu diesem Feld? Sein eigenes zählt nicht: Am Rand steht er schon halb darüber hinaus.
+static func _is_way_clear(from: Vector3, to: Vector3, is_solid: Callable) -> bool:
+	var start := Vector3i((from + Vector3(0.0, 0.1, 0.0)).floor())
+	for i: int in range(1, 11):
+		var at: Vector3 = from.lerp(to, i / 11.0)  # ungerade: schräg von Mitte zu Mitte nie genau auf der Ecke, die zu keinem Feld gehört
+		var c := Vector3i(floori(at.x), start.y, floori(at.z))
+		var on_ground: bool = is_solid.call(c + Vector3i.DOWN) or is_solid.call(Vector3i(c.x, int(to.y) - 1, c.z))
+		if c != start and (is_solid.call(c) or is_solid.call(c + Vector3i.UP) or not on_ground):
+			return false
+	return true
 
 
 ## Darf ein Folger auf dieses Feld ausweichen? Nur, wenn er dort noch nah genug am Anführer steht, um stehen zu bleiben;
@@ -900,7 +913,7 @@ static func follow_spot_ok(point: Vector3, leader: Vector3) -> bool:
 	return Vector2(point.x - leader.x, point.z - leader.z).length() < FOLLOW_DISTANCE - 0.1
 
 
-## Steht er in der Figur des Spielers oder auf demselben Fleck wie ein anderer Stehender, rückt er auf ein freies Nachbarfeld,
+## Steht er in der stehenden Figur des Spielers oder auf demselben Fleck wie ein anderer Stehender, rückt er auf ein freies Nachbarfeld,
 ## für das keep gilt (z. B. „noch in Schlagweite“). Von zweien weicht nur der später Entstandene aus, sonst liefen beide zum selben Feld.
 func _make_room(delta: float, keep: Callable) -> void:
 	if _spot != null:
@@ -917,12 +930,12 @@ func _make_room(delta: float, keep: Callable) -> void:
 	if _room_left > 0.0:
 		return
 	_room_left = ROOM_SECONDS
-	var crowded: bool = _in_player(global_position)
+	# Läuft die Figur nur hindurch, bleibt er stehen: sonst verließen Wachen ihren Posten.
+	var crowded: bool = _in_player(global_position) and _is_standing(village.leader)
 	for node: Node3D in village.all_units():
 		var other := node as Villager
 		if other != null and other != self and other.get_instance_id() < get_instance_id() and other._spot == null \
-				and Vector2(other.velocity.x, other.velocity.z).length() < 0.1 \
-				and other.global_position.distance_to(global_position) < SAME_SPOT:
+				and _is_standing(other) and other.global_position.distance_to(global_position) < SAME_SPOT:
 			crowded = true
 			break
 	if not crowded:
@@ -943,12 +956,26 @@ func _can_go_on_from(point: Vector3) -> bool:
 	return true
 
 
+static func _is_standing(body: CharacterBody3D) -> bool:
+	return Vector2(body.velocity.x, body.velocity.z).length() < 0.1
+
+
 ## Steckt er an dieser Stelle (Füße) in der Figur des Spielers? Gilt nur für dessen eigene Leute.
 func _in_player(point: Vector3) -> bool:
 	if village == null or not village.leader is Player:
 		return false
 	var to: Vector3 = village.leader.global_position - point
 	return Vector2(to.x, to.z).length() < BODY_RADIUS + Player.BODY_RADIUS and absf(to.y) < BODY_HEIGHT
+
+
+## Steckt die Kamera in ihm (praktisch nur in der Ich-Sicht)? Dann füllte sein Gesicht das ganze Bild. Gilt nur für die eigenen
+## Leute: Ein Gegner drängt sich an der Figur fast so nah heran und soll dabei nicht verschwinden.
+func _camera_inside() -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d() if village != null and village.leader is Player else null
+	if camera == null:
+		return false
+	var to: Vector3 = camera.global_position - global_position
+	return Vector2(to.x, to.z).length() < BODY_RADIUS + Player.BODY_RADIUS and to.y > 0.0 and to.y < BODY_HEIGHT + Player.BODY_RADIUS
 
 
 ## Nächster Wegpunkt (Zelle) oder null; erreichte Wegpunkte werden abgehakt.
