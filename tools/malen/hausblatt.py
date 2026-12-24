@@ -132,14 +132,18 @@ def rinde(name):
 def stange(name):
     b = Bahn(name, STANGE, 22); a = aeste_streuen(b.r, 7, b.b, 0.05, 0.30, (0.018, 0.028)); maserung(b, STANGE, 13, 0.65, a)
     for i in range(16): b.riss(b.r.random() * b.b, b.r.uniform(0.04, b.h - 0.04), b.r.uniform(0.15, 0.5), 0.011, b.r.normal() * 1.5, STANGE, S(STANGE, 1.6))
-    for i in range(6): x = b.r.random() * b.b; at, u, v = b.window(x, b.h * 0.4, 0.14, b.h); d = polygon([(-0.10, -0.08), (0.08, -0.05), (0.11, 0.06), (-0.07, 0.07)], 0.02)(u, v); b.ton(cover(d, 3), (-0.018, 0.001, -0.003), at)  # Messerspuren
+    for i in range(6): x = b.r.random() * b.b; at, u, v = b.window(x, b.h * 0.4, 0.14, b.h); d = polygon([(-0.10, -0.08), (0.08, -0.05), (0.11, 0.06), (-0.07, 0.07)], 0.02)(u, v); b.ton(np.clip(-d / 0.05, 0, 1), (-0.026, 0.001, -0.004), at)  # Messerspuren
     return b
 
 
 def balken(name):
     i = int(name[-1]); farbe = tone(BALKEN, (0, -0.02, 0.018, -0.008)[i], 1, (0, -4, 3, 2)[i]); b = Bahn(name, farbe, 30 + i); r = b.r; a = aeste_streuen(r, (3, 2, 4, 3)[i], b.b, 0.07, 0.18, (0.020, 0.034)); maserung(b, farbe, 15, 0.8, a)
-    for k in range(15):  # Schläge mit dem Beil: flache Mulden quer zum Balken, eine Kante hell, die andere im Schatten
-        x = (k + 0.7 * r.random()) * b.b / 15; w = r.uniform(0.07, 0.13); at, u, v = b.window(x, b.h / 2, w + 0.06, b.h); bogen = u - 0.05 * np.cos(v * 9 + r.normal() * 0.4) * r.choice([-1, 1]) - v * r.normal() * 0.25; d = np.abs(bogen) - w / 2; b.ton(cover(d, 2), np.array([-0.022, 0.001, -0.004]) * r.choice([-1, 1, 1]), at); b.ton(cover(np.abs(bogen - w / 2) - 0.0032 * (0.4 + b.pen[at])), (0.050, 0, 0.007), at); b.ton(cover(np.abs(bogen - w / 2 + 0.008) - 0.0045 * (0.3 + b.pen[at])), (-0.050, 0.002, -0.008), at); b.height[at] -= cover(d, 6) * 0.10 * (0.5 + u / w)
+    x = r.random() * 0.25
+    while x < b.b - 0.12:  # Schläge mit dem Beil: wenige flache Mulden in Gruppen, jede reicht nur ein Stück weit über den Balken
+        w = r.uniform(0.06, 0.11); y = b.h * r.choice([0.26, 0.74]) + r.normal() * 0.01; L = b.h * r.uniform(0.28, 0.44); at, u, v = b.window(x, y, w + 0.08, L + 0.01); ende = step(L - np.abs(v), 0, L * 0.8)
+        bogen = u - 0.045 * np.cos(v / L * 1.3) * r.choice([-1, 1]) - v * r.normal() * 0.35; d = np.abs(bogen) - w / 2; rand = np.abs(bogen - w / 2); b.ton(cover(d, 3) * ende, np.array([-0.020, 0.001, -0.004]) * r.choice([-1, 1, 1]), at)
+        b.ton(cover(rand - 0.0036 * ende * (0.4 + b.pen[at])) * step(ende, 0.05, 0.4), (0.034, 0, 0.006), at); b.ton(cover(np.abs(bogen - w / 2 + 0.008) - 0.005 * ende * (0.3 + b.pen[at])) * step(ende, 0.05, 0.4), (-0.038, 0.002, -0.007), at); b.height[at] -= cover(d, 6) * ende * 0.10 * (0.5 + u / w)
+        x += r.choice([0.12, 0.30, 0.66], p=[0.4, 0.3, 0.3]) * r.uniform(0.8, 1.25)
     for k in range(5): b.riss((k + r.random()) * b.b / 5, r.uniform(0.07, b.h - 0.07), r.uniform(0.35, 0.85), r.uniform(0.013, 0.022), r.normal() * 1.2, farbe, S(farbe, 1.5), r.normal() * 0.02)
     kanten(b, farbe); return b
 
