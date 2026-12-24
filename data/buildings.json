@@ -142,10 +142,7 @@
 			2
 		],
 		"color": "#5a4a44",
-		"model": [
-			{"part": "castle/tower-base", "scale": [1.9, 0.9, 1.9]},
-			{"part": "castle/tower-base", "at": [0, 1.15, 0], "scale": [1.2, 1.0, 1.2]}
-		],
+		"model": [{"part": "bloomery"}],
 		"foundation": "stone",
 		"recipe": {
 			"input": {
