@@ -314,7 +314,7 @@ func test_building_with_model_hides_the_box_and_stands_on_the_ground() -> void:
 func test_village_colour_touches_only_the_cloth() -> void:
 	var stuff: Dictionary[Color, BaseMaterial3D] = {}
 	for color: Color in [Color.BLUE, Color.RED, Color.BLUE]:
-		for id: String in ["hut", "storehouse"]:
+		for id: String in ["hut", "storehouse", "smithy"]:
 			var model: Node3D = auto_free(Building.build_model([{"part": id}]))
 			assert_bool(Models.dye(model, color)).is_true()
 			for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):

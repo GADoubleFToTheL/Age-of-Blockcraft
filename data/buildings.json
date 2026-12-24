@@ -220,11 +220,7 @@
 			3
 		],
 		"color": "#4b4f57",
-		"model": [
-			{"part": "survival/structure-metal-roof", "scale": 5.3},
-			{"part": "survival/workbench-anvil", "at": [-0.5, 0, 0.2], "scale": 3.2},
-			{"part": "survival/workbench-grind", "at": [0.6, 0, -0.3], "scale": 3.2}
-		],
+		"model": [{"part": "smithy"}],
 		"foundation": "stone",
 		"opens": "crafting"
 	},
