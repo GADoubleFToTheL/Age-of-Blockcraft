@@ -185,7 +185,7 @@ def clay(v):
 
 BASE, JOINT = ink(STONE), ink("#4e474d")
 GREYS = [BASE + np.array(v) for v in ([-0.048, 0.0036, -0.0105], [-0.018, 0.0012, -0.0036], [0.018, 0.0003, 0.0012], [0.046, 0.0010, 0.0046])]  # dunkel und kühl bis hell und warm
-SLABS = {0: 0.8, 10: 0.8, 5: 0.9}  # von Hand ausgesucht. Anordnung innen: Kraft
+SLABS = {0: 0.8, 10: 0.8, 12: 0.9}  # von Hand ausgesucht. Anordnung innen: Kraft
 BROAD = [(1.95, 0.06, 0.23, 5, 0, True), (1.05, 0.95, 0.20, 14, 0, True), (1.02, 0.47, 0.21, 23, 0, True), (0.42, 0.985, 0.22, 33, 0, True)]  # große Platten über den Blockecken und zwei Kanten
 
 
@@ -510,7 +510,7 @@ JOBS = [["stone", "flint", "copper_ore", "tin_ore", "iron_ore", "crystal_ore", "
 CUBES = {  # Würfel fürs Inventar: Flächen oben, vorn, rechts als Ausschnitte (Fassung, Mitte) aus den Blättern des genannten Block-Bilds
     "dirt": ("dirt", lambda: ([ausschnitt(dirt_sheets()[i], wo, 0.68, 1.8) for i, wo in ((5, (0.42, 0.66)), (0, (0.50, 0.46)), (1, (0.46, 0.66)))], dict(tief=0.06, hell=0.51, edge=1.0, dirt=0.8))),  # heller als der Block, sonst versinkt er im dunklen Feld
     "clay": ("clay", lambda: ([ausschnitt(clay_sheets()[i], wo, scharf=1.2) for i, wo in ((0, (0.5, 0.5)), (1, (0.61, 0.45)), (2, (0.5, 0.5)))], dict(kerben=FINGER, tief=0.02, rund=0.13, hell=0.60, hub=0.58, gloss=0.12, tight=6, kante=0.10, breit=0.045, schaerfe=0.9))),
-    "stone": ("stone", lambda: ([ausschnitt(stone_sheets()[i], wo, scharf=1.4) for i, wo in ((3, (0.5, 0.5)), (0, (0.5, 0.60)), (5, (0.42, 0.40)))], dict(tief=0.035))),
+    "stone": ("stone", lambda: ([ausschnitt(stone_sheets()[i], wo, scharf=1.4) for i, wo in ((3, (0.5, 0.5)), (0, (0.5, 0.60)), (3, (0.64, 0.42)))], dict(tief=0.035))),
     "wood": ("log_side", lambda: ([ausschnitt(ring_sheet(0), wie=1.0), ausschnitt(bark_sheets()[0], wie=0.7), ausschnitt(bark_sheets()[2], (0.3, 0.5), 0.7)], dict(tief=0.022, dirt=0.15, hell=0.54, hub=0.62)))}
 
 
