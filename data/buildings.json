@@ -175,12 +175,7 @@
 			3
 		],
 		"color": "#5b5a52",
-		"model": [
-			{"part": "survival/structure-roof", "scale": 5.3},
-			{"part": "survival/workbench-grind", "at": [-0.4, 0, -0.2], "scale": 3.4},
-			{"part": "survival/barrel", "at": [0.7, 0, 0.5], "scale": 3.2},
-			{"part": "survival/barrel", "at": [0.7, 0, -0.4], "scale": 3.2}
-		],
+		"model": [{"part": "powder_mill"}],
 		"foundation": "stone",
 		"recipe": {
 			"input": {
