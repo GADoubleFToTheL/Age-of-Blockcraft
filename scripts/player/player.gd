@@ -228,6 +228,7 @@ func is_map_view() -> bool:
 func _ready() -> void:
 	_shoulder_arm.add_excluded_object(get_rid())
 	_spring_arm.add_excluded_object(get_rid())
+	_place_head(global_position)
 	_set_third_person(false)
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -310,8 +311,8 @@ func _process(_delta: float) -> void:
 
 ## Gerechnet wird 60-mal je Sekunde, gezeichnet auf schnellen Bildschirmen öfter: Der Körper gleitet dazwischen (physics_interpolation),
 ## der Kopf mit der Kamera auch. Nur der Blick wartet nicht, er folgt der Maus sofort.
-func _place_head() -> void:
-	_head.global_position = get_global_transform_interpolated().origin + Vector3.UP * _eye_height
+func _place_head(body: Vector3 = get_global_transform_interpolated().origin) -> void:
+	_head.global_position = body + Vector3.UP * _eye_height
 	_head.rotation.y = rotation.y
 
 
@@ -319,6 +320,7 @@ func _place_head() -> void:
 func _put_at(place: Vector3) -> void:
 	global_position = place
 	reset_physics_interpolation()
+	_place_head(place)  # schon das erste Bild zeigt den neuen Ort
 
 
 func _physics_process(delta: float) -> void:
@@ -358,6 +360,7 @@ func _physics_process(delta: float) -> void:
 		_figure.play(Figure.animation_for(direction != Vector3.ZERO, busy, busy and _figure.is_armed(), _figure.is_armed()))
 	var before: Vector3 = global_position
 	move_and_slide()
+	_place_head(global_position)  # gleich danach messen die Federarme der Außensicht, wie weit die Kamera zurück darf
 	_walked += Vector2(global_position.x - before.x, global_position.z - before.z).length()
 	if _walked >= STEP_LENGTH and is_on_floor():
 		_walked = 0.0
@@ -484,6 +487,7 @@ func _use_building(building: Building) -> void:
 func _update_held() -> void:
 	if _hand == null:
 		_hand = Node3D.new()
+		_hand.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # ihr Schwung läuft schon in jedem Bild
 		_hand.position = HELD_POSITION
 		_spring_arm.get_node("Camera3D").add_child(_hand)
 	var id: String = String(inventory.get_selected().get("item", ""))

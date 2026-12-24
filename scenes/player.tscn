@@ -37,11 +37,13 @@ spring_length = 0.0
 margin = 0.2
 
 [node name="SpringArm3D" type="SpringArm3D" parent="Head/ShoulderArm" unique_id=1886196551]
+physics_interpolation_mode = 1
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
 spring_length = 0.0
 margin = 0.2
 
 [node name="Camera3D" type="Camera3D" parent="Head/ShoulderArm/SpringArm3D" unique_id=1373450301]
+physics_interpolation_mode = 1
 fov = 80.0
 
 [node name="Ears" type="AudioListener3D" parent="Head"]

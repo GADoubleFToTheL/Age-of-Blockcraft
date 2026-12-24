@@ -560,7 +560,7 @@ func _physics_process(delta: float) -> void:
 					_make_room(delta, func(point: Vector3) -> bool:
 						return _distance_to_foe(point, box) <= _attack_range - 0.1)
 					_heading = atan2(global_position.x - _goal.x, global_position.z - _goal.z)
-					if _attack_left <= 0.0:
+					if _attack_left <= 0.0 and absf(angle_difference(rotation.y, _heading)) < PI / 6.0:  # erst hindrehen
 						_attack_left = _stat("attack_cooldown", _attack_cooldown)
 						if _ranged.is_empty():
 							Sounds.at("strike", eye)
@@ -1075,7 +1075,8 @@ func _walk(delta: float) -> void:
 	var speed: float = _stat("unit_speed", _speed)
 	velocity.x = direction.x * speed
 	velocity.z = direction.y * speed
-	_heading = atan2(-direction.x, -direction.y)
+	if direction != Vector2.ZERO:  # sonst drehte er sich auf jeder Treppenstufe einmal um sich selbst
+		_heading = atan2(-direction.x, -direction.y)
 
 
 func _give_up() -> void:

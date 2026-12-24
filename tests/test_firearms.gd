@@ -356,6 +356,20 @@ func test_soldiers_hold_and_fire_their_weapon() -> void:
 	assert_bool(foe._figure.is_armed()).is_false()
 
 
+## Steht der Gegner hinter ihm, dreht er sich erst um: Sonst flöge das Geschoss aus seinem Rücken.
+func test_soldiers_turn_around_before_they_fire() -> void:
+	var shooter: Villager = _unit(_own, Vector3.ZERO)
+	shooter.setup(GameData.load_json(GameData.UNITS_PATH)["pistoleer"], "", CellWorld.new(auto_free(VoxelTerrain.new())), _own)
+	shooter._foe = _unit(_enemy, Vector3(0, 0, 5))
+	shooter._state = Villager.State.ATTACK
+	var steps: int = 0
+	while steps < 60 and not get_children().any(func(child: Node) -> bool: return child is Arrow):
+		shooter._physics_process(1.0 / 60.0)
+		steps += 1
+	assert_int(steps).is_between(2, 12)
+	assert_float(absf(rad_to_deg(angle_difference(shooter.rotation.y, PI)))).is_less(31.0)
+
+
 ## Spielfigur mit diesem Gegenstand in der Hand.
 func _player_with(item: String) -> Player:
 	var player: Player = auto_free(load("res://scenes/player.tscn").instantiate())

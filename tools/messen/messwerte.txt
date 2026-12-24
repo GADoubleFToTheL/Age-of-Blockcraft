@@ -246,3 +246,8 @@ Wiederkehr am Lager, Laden: kein Bild zwischen altem und neuem Ort
 Vorher: eigene 4/4/4/4/4/4, Sammler 2/2/4/3/5/5, Gegner 3/4/4/4/3/2. Jetzt: eigene 4/4/4/4/4/4, Sammler 2/3/4/5/5/5, Gegner 3/4/4/3/3/3
 ## tempo.gd, beide gleichzeitig auf einem ausgelasteten Rechner: Rechenzeit je Spielschritt in ms, vorher / jetzt (Zeichnen 5 und 9 ms)
 Anfang 2,1 und 2,0 / 1,9 und 1,8; 80 Leute 9,4 und 10,2 / 8,3 und 10,0; 140 Leute 11,9 und 14,6 / 13,2 und 13,6; 200 Leute 21,1 und 22,5 / 22,2 und 17,7: kein Unterschied zu messen
+
+# Karte mit eigenem Auge (Fahrplan 1.3, Dezember 2026)
+## Nachgestellt: ein PC, der Gelände 3,5-mal so schnell lädt wie der Messrechner. Auge holt alles auf einen Schlag / Ring um Ring (jetzt)
+Block, den man gleich nach der Karte abbaut, steht noch: 1-mal 1 s offen 1,72 / 0,15 s; 3-mal je 0,7 s offen 7,70 / 0,22 s (ohne Karte 0,00 s)
+Beim Gegner ist der Boden 192 Blöcke weit zu sehen nach 5,45 / 4,80 s

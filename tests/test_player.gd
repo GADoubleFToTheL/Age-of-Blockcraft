@@ -23,8 +23,45 @@ func test_camera_glides_between_steps_but_looks_at_once() -> void:
 	player._process(0.0)
 	assert_float(camera.global_rotation.y).is_equal_approx(1.0, 0.001)
 	get_tree().physics_frame.disconnect(walk)
+	player.rotation.y = 2.0
 	player._put_at(Vector3(0, 200, 0))
+	assert_vector(camera.global_position).is_equal_approx(Vector3(0, 201.6, 0), Vector3.ONE * 0.01)  # schon im ersten Bild nach dem Laden
+	assert_float(camera.global_rotation.y).is_equal_approx(2.0, 0.001)
 	for i: int in 20:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		assert_float(camera.global_position.y).is_equal_approx(201.6, 0.01)
+
+
+## Außensicht mit einer Wand im Rücken: Die Kamera klebt an ihr. Geht die Figur weiter, darf sie nicht vor und zurück springen.
+func test_camera_does_not_shake_at_a_wall() -> void:
+	var player: Player = auto_free(PLAYER.instantiate())
+	add_child(player)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # die Figur fängt die Maus ein; andere Tests brauchen sie frei
+	player.village = Village.new(5)
+	player.hero = Hero.new(GameData.load_json(GameData.CLASSES_PATH), "", {})
+	player.abilities.setup(player)
+	player._ground_loaded = true
+	for box: Array in [[Vector3(0, -0.5, 0), Vector3(20, 1, 20)], [Vector3(0, 2, 3), Vector3(20, 4, 1)]]:  # Boden und Wand
+		var body: StaticBody3D = auto_free(StaticBody3D.new())
+		var shape := CollisionShape3D.new()
+		shape.shape = BoxShape3D.new()
+		(shape.shape as BoxShape3D).size = box[1]
+		body.add_child(shape)
+		body.position = box[0]
+		add_child(body)
+	player._set_third_person(true)
+	var head: Node3D = player.get_node("Head")
+	var camera: Camera3D = head.get_node("ShoulderArm/SpringArm3D/Camera3D")
+	assert_bool(camera.is_physics_interpolated() and camera.get_parent().is_physics_interpolated()).is_true()  # sie gleitet wie die Figur
+	var behind := func() -> float: return player.global_position.z + camera.global_position.z - head.global_position.z
+	for i: int in 5:
+		await get_tree().physics_frame
+	var wall: float = behind.call()
+	Input.action_press("move_forward")
+	for i: int in 15:
+		await get_tree().physics_frame
+		assert_float(behind.call()).is_equal_approx(wall, 0.02)
+	Input.action_release("move_forward")
+	assert_float(wall).is_between(1.5, 2.5)
+	assert_float(player.global_position.z).is_less(-0.5)

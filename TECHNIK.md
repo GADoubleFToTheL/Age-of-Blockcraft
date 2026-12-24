@@ -105,7 +105,11 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Wer eine Figur oder Einheit versetzt, ruft danach `reset_physics_interpolation()` auf, sonst gleitet sie quer durchs Bild (Figur: `_put_at`).
   Eine neue Einheit braucht das nicht.
 - Kopf und Kamera der Figur hängen nicht am Körper (`top_level`), `_place_head` stellt sie in jedem Bild hin: Der Ort gleitet, der Blick folgt
-  der Maus sofort. Ein Test, der die Figur dreht und gleich danach zielt, ruft es selbst auf.
+  der Maus sofort. Ein Test, der die Figur dreht und gleich danach zielt, ruft es selbst auf. Nach jedem Rechenschritt steht der Kopf genau
+  über dem Körper: Dann messen die Federarme der Außensicht, wie weit die Kamera zurück darf, und Arm und Kamera gleiten mit. Sonst zittert
+  das Bild, sobald etwas im Rücken ist.
+- Die gezeichnete Kamera misst man bei `RenderingServer.frame_pre_draw` mit `get_camera_transform()`, ohne `--disable-render-loop`. In
+  `_process` ist der Wert veraltet und zeigt ein Zittern, das es nicht gibt.
 - Einheiten drehen sich über `_heading` (0,2 Sekunden für eine halbe Drehung), nicht `rotation.y` direkt setzen.
 
 **Neue Dateien**

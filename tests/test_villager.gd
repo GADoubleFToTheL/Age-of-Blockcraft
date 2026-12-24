@@ -229,6 +229,17 @@ func test_people_turn_around_smoothly() -> void:
 	assert_float(absf(rad_to_deg(angle_difference(villager.rotation.y, PI)))).is_less(1.0)
 
 
+## Eine Treppe hinunter fällt er Stufe um Stufe gerade nach unten. Dabei schaut er weiter nach vorn, statt sich jedes Mal umzudrehen.
+func test_people_keep_looking_ahead_on_stairs() -> void:
+	var villager: Villager = _digger(Mine.new(auto_free(VoxelTerrain.new())), Vector3(0.5, 0, 0.5), Vector3(6.5, -3, 0.5))
+	villager._plan_path()
+	villager._path = [Vector3i(0, -2, 0)]  # genau unter ihm
+	villager._path_planned = true
+	villager._heading = 1.0
+	villager._walk(1.0 / 60.0)
+	assert_float(villager._heading).is_equal(1.0)
+
+
 ## Wer steht oder abbaut, rechnet nur jeden sechsten Schritt: Die Zeit zählt trotzdem voll, und einen Befehl befolgt er sofort.
 func test_resting_people_think_less_often_but_lose_no_time() -> void:
 	var floor_body: StaticBody3D = auto_free(StaticBody3D.new())
