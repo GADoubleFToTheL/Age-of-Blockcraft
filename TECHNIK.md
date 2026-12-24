@@ -65,7 +65,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   weicht Godot auf OpenGL aus: heller, bunter, falsch. `schauen.sh` warnt dann.
 - Ob es flüssig läuft, lässt sich ohne Grafikkarte nicht sagen, nur ob etwas mehr Rechenzeit braucht als vorher.
 - Block-Bilder: 256 breit, Fassungen untereinander, dazu `<name>_n.png` als Relief (rot und grün Neigung, blau Rauheit). Höchstens 64 Fassungen zusammen
-  (`variants[64]` in `assets/blocks/blocks.gdshader`), belegt sind 57. Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
+  (`variants[64]` in `assets/blocks/blocks.gdshader`), belegt sind 56. Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
 - `PATCH=<ordner>` bei `schauen.sh` probiert andere Bilder oder Daten aus, ohne das Projekt zu ändern.
 
 **Töne**

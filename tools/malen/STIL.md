@@ -18,8 +18,8 @@ der ohne Farbe genügt: Feuerstein Knollen, Kupfer Klumpen, Zinn Fächer, Eisen 
 | Gras oben | `#66a045` | 0,025 | kurze flache Halme, wechselnde Richtung |
 | Lehm | `#d1a777` | 0,04 | weiche, breite, waagerechte Bänke |
 | Erde | `#936a4a` | 0,05 | flache Klumpen, waagerechte Pinselzüge, höchstens drei Steinchen |
-| Stein | `#928d88` | 0,07 | kantige Platten übereinander, eine mit Knick |
-| Laub, Rinde | `#366e35`, `#755440` | 0,15 | Blätter in zwei Lagen, senkrechte Risse |
+| Stein | `#8f8a86` | 0,07 | kantige Platten übereinander, eine mit Knick |
+| Laub, Rinde | `#317131`, `#755440` | 0,15 | Blätter in zwei Lagen, senkrechte Risse |
 | Holz (Schnitt) | `#b3865a` | 0,22 | Jahresringe |
 | Erze im Stein | je Erz eigene | 0,15 bis 0,34 | wenige große Stücke in der Mitte |
 
@@ -29,12 +29,14 @@ Zwei Materialien, die nebeneinander vorkommen, unterscheiden sich in Graustufen 
 
 **Fassungen:** vier bis sechs je Boden und Wand, drei je Erz. Die meisten ruhig, eine anders, höchstens eine mit etwas Besonderem.
 Jede steht neben jeder: Was den Rand berührt, ist in allen gleich (`scatter`, `pave`) und etwas leiser als die Mitte. Auffälliges bleibt innen.
-Formen so genau wie möglich umfahren (`reach`), dann bleibt am Rand wenig gleich. Wiederholung unter 0,55 (ab 0,45 im Foto zählt das Auge mit),
+Über den Rand ragen nur mittelgroße Formen: Kleine dort zählt man in jeder Reihe mit, große machen alle Fassungen gleich. Formen genau umfahren (`reach`).
+Wiederholung bei Böden und Wänden unter 0,55, im Foto unter 0,45 (darüber zählt das Auge mit). Rinde, Grasseite und Erze haben eine feste Ordnung und liegen bei 0,4 bis 0,7.
 Ränder unter 2,0 (Test `block_pictures`). Zusammen höchstens 64 Fassungen, sonst `variants[64]` in `blocks.gdshader` und den Test in `test_world.gd` anheben.
 
 **Häufige Fehler**
 - Rauschen statt Formen. Zufall bestimmt Ort, Größe und Drehung, nie den Bildpunkt.
-- Mehrere Fassungen berechnet und alle genommen. Besser fünfzehn malen und die schönsten aussuchen (`SLABS`).
+- Die ersten Fassungen nehmen, die herauskommen. Besser zwanzig malen und die schönsten aussuchen (`SLABS`).
+- Zu viele gleich große Teile. Es braucht zwei, drei große Formen je Block, sonst wirkt Fels wie Schotter.
 - Durchgehende waagerechte Bänder wirken wie Bretter, runde Formen mit Rand wie Blasen, viele kleine Splitter wie Gewusel.
 - Graue Töne kippen beim Drehen des Farbwinkels ins Olive. Bei Grau die Abstände in OKLab fest angeben (`GREYS`).
 - Nur das einzelne Bild ansehen. Entscheidend ist die Wand aus gemischten Fassungen: nah, aus der Ferne, in Graustufen, in der Karte.
