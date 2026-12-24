@@ -99,6 +99,11 @@ func _ready() -> void:
 	_village.leader = _player  # gegnerische Soldaten greifen auch die Figur an
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
 	_world_access.saved_sections = saved.get("terrain", {})  # bleiben im Stand, auch wenn dort nichts Neues passiert
+	var sky_map := SkyMap.new()
+	sky_map.name = "SkyMap"
+	add_child(sky_map)
+	sky_map.setup(_world_access)
+	_daylight.follow(_player, sky_map)
 	_world_access.removed.connect(func(pos: Vector3i, block_name: String) -> void:
 		Sounds.at(Sounds.of_block("break", blocks.get(block_name, {})), Vector3(pos) + Vector3.ONE * 0.5))
 	_world_access.placed.connect(func(pos: Vector3i) -> void:

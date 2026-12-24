@@ -266,3 +266,13 @@ Anfang 131 / 94, 20 / 18 ms, 4,7 / 2,1 ms; 80 Leute 100 / 69, 30 / 29 ms, 7,7 / 
 ## Neutrales Licht: feste Seitenhelligkeit der Blöcke gar nicht / in der Farbe (vorher) / in AO (jetzt), dieselben Stellen im selben Lauf
 Höhle mit Lampe, Wand gegen Boden 1,35 / 1,18 / 1,33; Laubkante in der Morgensonne 1,39 / 1,28 / 1,38; Mittagsbild AO gegen Farbe +0,3 %
 Stein im Schatten: Ost/West 9,3 % dunkler als Nord/Süd, Nord/Süd 5,6 % dunkler als oben; Blau zu Rot vorher 1,16 bis 1,25, jetzt 0,93 bis 0,97
+## Tageszeiten (tageszeit.gd): mittlerer Farbabstand der Bilder aus der Figur, 0 bis 1
+Morgen/Mittag 0,118, Mittag/Abend 0,169, Morgen/Abend 0,141, Abend/Dämmerung 0,119. Rand der Welt am Horizont höchstens 1,0 von 255 daneben
+Gras in der Sonne / im Schatten: Morgen 124/88, Vormittag 131/85, Mittag 148/84, Nachmittag 128/91, Abend 112/70, Dämmerung 69
+## Dunkel unter der Erde (Treppe mit 16 Stufen, Lampe aus): Fels 74 bis 80, jetzt 28 bis 30, also 38 %
+Werkbank gegen Fels: im Stollen 0,72, draußen im Schatten 0,74. Mittagsbild draußen: gleich (0,00 %)
+## Rechenzeit des Programms je Bild auf dem Messrechner ohne Grafikkarte (960x540), abwechselnd im selben Lauf
+Himmel mit Wolken gegen den alten Verlauf, halbes Bild Himmel, 8 Wechsel: +6,5 % (253 / 269 ms), mit angehaltener Uhr +4 %
+Dunkel unter der Erde, 8 Wechsel: draußen +2,4 % (301 / 308 ms), im Stollen +3,2 % (308 / 318 ms)
+Beim Graben (SkyMap), Mitte / längstes: eine Säule ansehen 5 / 40 Mikrosekunden, eine Kachel rechnen 726 / 845, das Bild hochladen 153 / 394,
+eine Kachel aus dem Spielstand lesen 654 / 990

@@ -8,6 +8,7 @@ const EYE_HEIGHT: int = EYE_SECTIONS * SECTION
 
 signal removed(pos: Vector3i, block_name: String)  ## ein Block wurde abgebaut (für den Wald: Bäume wachsen nach)
 signal placed(pos: Vector3i)  ## ein Block wurde von Hand gesetzt (für den Wald: dort wächst nichts nach)
+signal changed(pos: Vector3i)  ## irgendein Block ist weg oder neu, egal durch wen (für SkyMap)
 
 var generator: WorldGenerator
 var blocks: Dictionary
@@ -91,6 +92,7 @@ func _note_change(pos: Vector3i) -> void:
 	if _changed.is_empty():
 		_pack_changed.call_deferred()
 	_changed[_terrain.voxel_to_data_block(Vector3(pos))] = true
+	changed.emit(pos)
 
 
 func _pack_changed() -> void:

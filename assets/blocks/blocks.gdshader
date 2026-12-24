@@ -2,6 +2,7 @@ shader_type spatial;
 // Oberfläche aller Blöcke, siehe scripts/world/block_library.gd. Die Bilder liegen als Stapel vor: jedes hat eigene Verkleinerungen,
 // ferne Flächen laufen also nicht ineinander. Jeder Block nimmt nach seinem Platz in der Welt eine andere Fassung seines Bildes,
 // dazu kommen weiche Farbflecken über viele Blöcke: große Flächen wiederholen sich nicht sichtbar.
+#include "res://assets/skylight.gdshaderinc"
 
 // repeat_disable: sonst rutscht an der Unterkante der Grasseite der obere Grasrand herein und zieht unter jedem Grasblock einen grünen Strich
 uniform sampler2DArray pictures : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -60,9 +61,9 @@ void fragment() {
 	float patch = texture(patches, place.xz * 0.009 + place.y * 0.013).r * 0.6 + texture(patches, place.zx * 0.041 - place.y * 0.03).r * 0.4;
 	vec3 tint = mix(vec3(0.86, 0.93, 0.98), vec3(1.10, 1.05, 0.94), smoothstep(0.25, 0.75, patch));
 	tint *= 0.985 + 0.03 * float((number >> 8u) & 255u) / 255.0; // mehr zeichnet auf glatten Bildern wie Lehm Kacheln
-	ALBEDO = first == 0 ? pow(COLOR.rgb, vec3(2.2)) : texture(pictures, at).rgb * COLOR.rgb * tint; // Feld 0: Block ohne Bild, nur Farbe
+	ALBEDO = by_night(first == 0 ? pow(COLOR.rgb, vec3(2.2)) : texture(pictures, at).rgb * COLOR.rgb * tint); // Feld 0: Block ohne Bild, nur Farbe
 	// Jede Seite hat ihre feste Helligkeit, aber nur im Umgebungslicht: Sonne und Lampen zeichnen ihre Kanten selbst
-	AO = abs(side.x) > 0.5 ? 0.74 : abs(side.z) > 0.5 ? 0.90 : 1.0;
+	AO = (abs(side.x) > 0.5 ? 0.74 : abs(side.z) > 0.5 ? 0.90 : 1.0) * skylight(place + side * 0.5);
 	NORMAL_MAP = vec3(relief.rg, 1.0);
 	ROUGHNESS = relief.b;
 	SPECULAR = 0.3;

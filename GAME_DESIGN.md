@@ -335,13 +335,16 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   Vorgaben aus einer neuen Fassung auch bei ihm an.
 - Ist ein anderes Programm vorne (Alt+Tab), wartet das Spiel im Menü.
 
-## 6g. Tageszeiten
+## 6g. Tageszeiten und dunkle Stollen
 
 - **Ein Tag dauert 15 Minuten.** Ein neues Spiel beginnt am Morgen. Der Spielstand merkt sich die Tageszeit, Stände von früher beginnen am Morgen.
 - Die Sonne wandert von Osten über Süden nach Westen und die Schatten mit ihr: morgens golden, mittags weiß, abends orange, in der Dämmerung violett
   und ohne Sonne. Haufenwolken ziehen über den Himmel. Der Dunst in der Ferne hat immer die Farbe des Horizonts.
 - Das Menü (Esc) hält auch die Sonne an, die Karte nicht.
-- Noch gibt es keine Nacht: Auf die Dämmerung folgt das Frühlicht. Die Tageszeit ändert nur das Aussehen, an Arbeit und Kampf nichts.
+- Noch gibt es keine Nacht: Auf die Dämmerung folgt das Frühlicht. Tageszeit und Dunkelheit ändern nur das Aussehen, an Arbeit und Kampf nichts.
+- **Unter der Erde ist es dunkel.** In Treppe und Stollen nimmt das Licht hinter dem letzten Stück Himmel über fünf Blöcke ab. Tief unten ist es zu
+  jeder Tageszeit gleich dunkel. Offene Gruben, Krater, der Platz unter Laub und selbst gebaute Hütten bleiben so hell wie draußen.
+- Im Dunkeln trägt die Figur Licht: Ein warmer Schein von rund 8 Blöcken geht von selbst an und draußen wieder aus, in der Dämmerung leuchtet er halb.
 - Alle Zahlen und Farben stehen in `data/daylight.json`, eine Zeile je Tageszeit.
 
 ## 7. Gegner

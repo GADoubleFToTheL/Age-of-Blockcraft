@@ -27,12 +27,14 @@ Alles wirkt sofort und ist beim nächsten Start noch da.
 - "Vorgabe wiederherstellen" setzt nur die Seite zurück, die gerade offen ist.
 - Wechselst du zu einem anderen Programm (Alt+Tab), wartet das Spiel im Menü.
 
-TAGESZEITEN (neu)
------------------
+TAGESZEITEN UND DUNKLE STOLLEN (neu)
+------------------------------------
 - Die Sonne wandert: Ein Tag dauert 15 Minuten. Er beginnt golden am Morgen,
   wird mittags hell und abends orange. Die Schatten wandern mit.
 - Am Himmel ziehen Wolken.
 - Eine dunkle Nacht gibt es noch nicht. Auf die Dämmerung folgt der Morgen.
+- Unter der Erde wird es dunkel: hinter dem Eingang nach und nach, nach
+  fünf Blöcken ganz. Deine Figur trägt dort von selbst Licht.
 - Stein im Schatten ist jetzt grau statt bläulich.
 
 EIGENE FIGUREN (neu)

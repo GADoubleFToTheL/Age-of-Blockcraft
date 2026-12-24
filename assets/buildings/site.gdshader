@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode cull_disabled;
 // Baustelle: zeichnet ein Haus nur, so weit es schon steht, siehe Models.show_site. Kleine Teile (Stein, Schindel, Fass) sind ganz da oder noch gar nicht,
 // Wände und Pfosten enden stufig, als lägen die obersten Bretter noch nicht alle. Von innen sieht man rohes Holz: So hat das offene Haus keine Löcher.
+#include "res://assets/skylight.gdshaderinc"
 
 uniform sampler2D painting : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -10,10 +11,12 @@ uniform vec4 raw : source_color = vec4(0.83, 0.64, 0.40, 1.0); // frisch geschni
 instance uniform vec3 built = vec3(9.0); // so hoch steht es (y); über Kopfhöhe reicht es nur bis x und z, denn der Dachrand kommt zuletzt und macht dem Gerüst Platz
 
 varying vec3 place;
+varying vec3 world_place;
 varying float upright; // Wand 1, Decke 0: Eine Decke liegt auf einmal da, sonst schwebten Fetzen davon in der Luft
 
 void vertex() {
 	place = VERTEX;
+	world_place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	upright = length(NORMAL.xz);
 }
 
@@ -32,5 +35,7 @@ void fragment() {
 	} else {
 		ALBEDO = mix(raw.rgb, paint, 0.4) * mix(1.0, 0.25, clamp(left / 1.2, 0.0, 1.0)); // unten im Haus ist es dunkler
 	}
+	ALBEDO = by_night(ALBEDO);
+	AO = skylight(world_place);
 	ROUGHNESS = 1.0;
 }

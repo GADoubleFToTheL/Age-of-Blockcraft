@@ -1,6 +1,6 @@
 class Driver extends "res://_schau/helfer.gd":
-	## Der Tag in Bildern: ein Dorf je Zeile aus data/daylight.json, einmal aus der Figur (Blick nach Norden) und einmal aus der Karte, dazu der Blick
-	## zur Sonne. Ohne Oberfläche. Druckt, wie weit Morgen, Mittag und Abend auseinanderliegen (mittlerer Farbabstand aller Bildpunkte, 0 bis 1).
+	## Der Tag in Bildern: ein Dorf je Zeile aus data/daylight.json, einmal aus der Figur (Blick nach Norden) und einmal aus der Karte, dazu von oben
+	## der Blick zur Sonne. Ohne Oberfläche. Druckt, wie weit Morgen, Mittag und Abend auseinanderliegen (mittlerer Farbabstand aller Bildpunkte, 0 bis 1).
 	## Nur einzelne Zeiten: ZEITEN="Morgen Abend" tools/schauen.sh <name> tools/schau/tageszeit.gd 900
 	const VILLAGE: Array = [["storehouse", -3, -9], ["hut", -9, -6], ["smithy", 4, -7], ["barracks", 9, -12], ["hut", -11, 0], ["workbench", 3, -1]]  # Haus, Ecke x, z
 	const PEOPLE: Array = [["gatherer", 1.6, 1.2], ["gatherer", -4.6, -2.4], ["spearman", 4.4, 1.8]]
@@ -38,7 +38,7 @@ class Driver extends "res://_schau/helfer.gd":
 			_w._daylight.hold(row["at"]); camera.current = true; camera.fov = 72.0
 			camera.look_at_from_position(eye, eye + Vector3(-0.1, 0.02, -1.0)); shown[row["name"]] = await _shoot("figur_" + row["name"])
 			if float(row["energy"]) > 0.0:
-				var sun: Vector3 = Daylight.direction(Daylight.angles(row["sun"])); sun.y = 0.0; camera.look_at_from_position(eye, eye + sun.normalized() + Vector3.UP * 0.25); await _shoot("sonne_" + row["name"])
+				var sun: Vector3 = Daylight.direction(Daylight.angles(row["sun"])); sun.y = 0.0; camera.look_at_from_position(eye + Vector3.UP * 14.0, eye + sun.normalized() + Vector3.UP * 14.25); await _shoot("sonne_" + row["name"])
 		player._set_map_view(true); await _sec(2.0); await _settled(300.0)
 		for row: Dictionary in rows:
 			_w._daylight.hold(row["at"]); await _shoot("karte_" + row["name"])

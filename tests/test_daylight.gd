@@ -4,6 +4,14 @@ extends GdUnitTestSuite
 const WORLD: PackedScene = preload("res://scenes/world.tscn")
 const COLORS: Array[String] = ["light", "ambient", "sky", "horizon", "cloud", "cloud_shade"]
 
+
+class Cave extends SkyMap:
+	var open: float = 1.0
+
+	func openness(_place: Vector3) -> float:
+		return open
+
+
 var _data: Dictionary = GameData.load_json(GameData.DAYLIGHT_PATH)
 var _times: Array = _data["times"]
 
@@ -127,4 +135,33 @@ func test_the_time_of_day_is_saved() -> void:
 	world = WORLD.instantiate()
 	add_child(world)
 	assert_float(world._daylight.time).is_equal(0.0)
+	world.free()
+
+
+## Die Figur trägt nur im Dunkeln Licht. Ohne Schatten schiene die Sonne durch den Fels, also ist sie dort aus.
+func test_the_figure_carries_a_light_underground() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	var clock: Daylight = world._daylight
+	var cave: Cave = auto_free(Cave.new())
+	clock._sky_map = cave
+	clock.hold(0.35)
+	clock._process(1.0)
+	assert_bool(clock._lamp.visible).is_false()
+	cave.open = 0.0
+	clock._process(Daylight.FADE / 2.0)
+	assert_float(clock._lamp.light_energy).is_equal_approx(_data["figure_light"]["energy"] / 2.0, 0.001)
+	clock._process(Daylight.FADE)
+	assert_float(clock._lamp.light_energy).is_equal_approx(_data["figure_light"]["energy"], 0.001)
+	clock._sun.shadow_enabled = true
+	clock._process(0.0)
+	assert_float(clock._sun.light_energy).is_equal_approx(1.0, 0.001)
+	clock._sun.shadow_enabled = false
+	clock._process(0.0)
+	assert_bool(clock._sun.visible).is_false()
+	cave.open = 1.0
+	clock._process(Daylight.FADE)
+	assert_bool(clock._lamp.visible).is_false()
+	assert_bool(clock._sun.visible).is_true()
 	world.free()

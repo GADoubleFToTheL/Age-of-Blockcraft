@@ -7,10 +7,13 @@ const HEAD: String = "head"  ## so heißt im Modell das Material von Klinge oder
 const CLOTH: String = "cloth"  ## so heißt im Modell das Material von Fahnen, Planen und Vorhängen
 const SCAFFOLD: String = "site"  ## so heißt im Modell das Gerüst, das nur auf der Baustelle steht
 const SITE_SHADER: Shader = preload("res://assets/buildings/site.gdshader")
+const HOUSE_SHADER: Shader = preload("res://assets/buildings/house.gdshader")
 const EMBERS: Color = Color(0.3, 0.42, 0.7)  ## Auf der Baustelle ist das Feuer noch aus, Kristalle sind blau, leuchten aber nicht
 
 static var _cloths: Dictionary[Color, BaseMaterial3D] = {}  ## Volksfarbe -> Stoff; alle Häuser haben dasselbe Bild, deshalb teilen sie ihn
-static var _sites: Dictionary[BaseMaterial3D, ShaderMaterial] = {}  ## Oberfläche des fertigen Hauses -> dieselbe auf der Baustelle
+static var _sites: Dictionary[BaseMaterial3D, ShaderMaterial] = {}  ## Oberfläche aus der Datei -> dieselbe auf der Baustelle
+static var _houses: Dictionary[BaseMaterial3D, ShaderMaterial] = {}  ## und am fertigen Haus
+static var _shade: ImageTexture = ImageTexture.create_from_image(_pixel(1.0))  ## siehe shade
 
 
 ## Lädt ein Modell; null, wenn die Datei fehlt. Jede Fläche ist nur von vorn zu sehen: Die Dateien verlangen „von beiden Seiten“, bei dünnen
@@ -25,7 +28,25 @@ static func open(path: String) -> Node3D:
 			material.cull_mode = BaseMaterial3D.CULL_BACK
 			# Gemalte Schatten stecken in den Farben der Ecken; beim Einlesen vergisst Godot 4.7 sie bei der ersten Fläche jedes Modells.
 			material.vertex_color_use_as_albedo = mesh.mesh.surface_get_format(surface) & Mesh.ARRAY_FORMAT_COLOR != 0
+			shade(material)
 	return root
+
+
+## Waffen und alles in der Hand haben keinen eigenen Shader, der ihren Platz in der Welt kennt. Sie teilen sich einen Bildpunkt mit dem Licht dort,
+## wo die Kamera ist (set_shade): So leuchtet unter der Erde nichts heraus.
+static func shade(material: BaseMaterial3D) -> void:
+	material.ao_enabled = true
+	material.ao_texture = _shade
+
+
+static func set_shade(light: float) -> void:
+	_shade.update(_pixel(light))
+
+
+static func _pixel(light: float) -> Image:
+	var image := Image.create_empty(1, 1, false, Image.FORMAT_L8)
+	image.fill(Color(light, light, light))
+	return image
 
 
 ## Waffe, Werkzeug oder Geschoss aus assets/weapons/; null, wenn kein Name genannt ist oder die Datei fehlt.
@@ -99,7 +120,7 @@ static func dye(root: Node3D, color: Color) -> bool:
 
 
 ## Zeigt ein Haus als Baustelle mit Gerüst: Es steht erst bis zur Höhe built.y, der Dachrand jenseits von built.x und built.z kommt zuletzt.
-## finished: Gerüst weg, und jede Fläche hat wieder ihr eigenes Material.
+## finished: Gerüst weg, und das Haus ist ganz da.
 static func show_site(root: Node3D, built: Vector3, finished: bool) -> void:
 	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		var scaffold: bool = mesh.name == SCAFFOLD
@@ -107,21 +128,23 @@ static func show_site(root: Node3D, built: Vector3, finished: bool) -> void:
 		mesh.set_instance_shader_parameter("built", Vector3.ONE * 99.0 if scaffold else built)
 		for surface: int in mesh.mesh.get_surface_count():
 			var material: Material = mesh.get_active_material(surface)
-			if finished and material is ShaderMaterial:
-				mesh.set_surface_override_material(surface, _sites.find_key(material))
-			elif not finished and material is BaseMaterial3D:
-				mesh.set_surface_override_material(surface, _site_of(material as BaseMaterial3D))
+			mesh.set_surface_override_material(surface, _surface_of(material.get_meta("own", material), finished))
 
 
-static func _site_of(material: BaseMaterial3D) -> ShaderMaterial:
-	if not _sites.has(material):
-		var site := ShaderMaterial.new()
-		site.shader = SITE_SHADER
-		site.set_shader_parameter("painting", material.albedo_texture)
-		site.set_shader_parameter("relief", material.normal_texture)
-		site.set_shader_parameter("dye", EMBERS if material.emission_enabled else material.albedo_color)
-		_sites[material] = site
-	return _sites[material]
+## Die Oberfläche aus der Datei als Baustelle oder fertiges Haus, eine für alle Häuser. Unter "own" steht, woraus sie entstand.
+static func _surface_of(material: BaseMaterial3D, finished: bool) -> ShaderMaterial:
+	var surfaces: Dictionary[BaseMaterial3D, ShaderMaterial] = _houses if finished else _sites
+	if not surfaces.has(material):
+		var surface := ShaderMaterial.new()
+		surface.shader = HOUSE_SHADER if finished else SITE_SHADER
+		surface.set_shader_parameter("painting", material.albedo_texture)
+		surface.set_shader_parameter("relief", material.normal_texture)
+		surface.set_shader_parameter("dye", EMBERS if material.emission_enabled and not finished else material.albedo_color)
+		if finished:
+			surface.set_shader_parameter("glow", float(material.emission_enabled))
+		surface.set_meta("own", material)
+		surfaces[material] = surface
+	return surfaces[material]
 
 
 ## Ändert die Materialien nur dieses einen Modells (die Vorlage teilen sich alle, deshalb eigene Kopien).
