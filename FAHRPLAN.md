@@ -32,6 +32,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Nicht mehr fragen** (24.12.2026, dein Wunsch): Das Team baut ohne OK weiter. Ausgenommen bleibt nur, was unter „Nie ohne mich“ in `CLAUDE.md` steht.
 - **Lautstärken neu abgestimmt** (24.12.2026, zu 1.5): Reihenfolge im Alltag ist Warnung und eigener Schaden, eigene Handlung, Kampf in der Nähe, Dorf, Musik. Zurückdrehen: `"volume"` je Ton in `data/sounds.json`.
 - **Kantenglättung an** (24.12.2026, zu 1.6): SMAA. Auf dem Messrechner ohne Grafikkarte dauert ein Bild damit rund ein Fünftel länger, auf einer echten Grafikkarte ist es ungemessen (kommt mit 1.11). Zurückdrehen: `"smaa": false` in `data/settings.json`, ab 2.4 auch im Spiel.
+- **Leute rücken aus** (24.12.2026, zu 1.7): Nur wenn die Figur stehen bleibt. Eine Wache verlässt ihren Platz also nicht, weil du vorbeiläufst.
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
 
 ## Etappe 1 – Reparieren
@@ -76,14 +77,12 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - [x] **1.6 Bildfehler weg** (klein) – fertig am 24.12.2026, Dauer rund 2 Std. 40 Min. (vier Punkte gleichzeitig)
   Ergebnis: Das Dach der Schmiede ist aus jeder Richtung sauber rot. Alle Modelle zeigen jede Fläche nur noch von vorn, vorher schimmerte die Innenseite durch. Schräge Kanten sind glatt, ohne helle Linien an den Blöcken. Ein neuer Test sucht in jedem Gebäude, jeder Figur, jedem Gegenstand in der Hand und jedem Geschoss nach Flächen, die genau aufeinander liegen. Unabhängig geprüft: elf Gebäude aus acht Richtungen, kein Loch, kein Flimmern. Ungeprüft bleibt, was die Glättung auf einem schwachen PC kostet.
   Zum Ausprobieren: Eine Schmiede bauen, einmal um sie herumgehen, dann mit Tab in die Karte und langsam schwenken.
-- [~] **1.7 Leute bleiben nicht mehr an dir hängen** (klein) – in Arbeit seit 24.12.2026, 02:30
-  Heute: Steht die Figur vor dem Lager, läuft ein Dorfbewohner gegen sie, bis sie weggeht.
-  Ziel: Eigene Leute gehen durch die eigene Figur hindurch, Gegner nicht.
-  Fertig, wenn: Figur sieben Minuten vor dem Lager, nach 375 Sekunden mindestens 50 Stein und 5 Feuerstein im Vorrat (heute 34 und 0), niemand ist länger als 30 Sekunden auf dem Heimweg. Gegnerische Soldaten laufen weiter nicht durch die Figur, auch nicht im Kampf.
-  Hinweis: Einheiten liegen auf Kollisions-Ebene 2, die Figur auf 1. Die Ausnahme nur für das eigene Dorf setzen, auch für später erzeugte und geladene Leute.
-- [~] **1.7b Kein Block mehr in einem Menschen** (klein, gefunden beim Prüfen von 1.7) – in Arbeit seit 24.12.2026, 08:30
-  Heute: Wer mit Rechtsklick einen Block in einen Menschen setzt, klemmt ihn ein. Ein zweiter obendrauf lässt ihn durch die Welt fallen, und er belegt weiter einen Platz im Dorf.
-  Fertig, wenn: Kein Block landet im Körper einer eigenen oder gegnerischen Figur, egal ob von dir, vom Dorf, von einem wachsenden Baum oder einer Sprengladung (Test).
+- [x] **1.7 Leute bleiben nicht mehr an dir hängen** (klein) – fertig am 24.12.2026, Dauer rund 5 Std. mit zwei Prüfungen
+  Ergebnis: Deine Dorfbewohner und Soldaten gehen durch dich hindurch, Gegner und ihr Anführer nicht. Steht jemand genau in dir, wird er in der Ich-Sicht ausgeblendet. Bleibst du dort stehen, wo einer wartet oder arbeitet, rückt er zur Seite. Läufst du nur durch, bleibt er auf seinem Posten.
+  Zum Ausprobieren: Ein Lager bauen, dich davorstellen und mit Tab von oben zusehen, wie die beiden Sammler abliefern.
+- [x] **1.7b Kein Block mehr in einem Menschen** (klein, gefunden beim Prüfen von 1.7) – fertig am 24.12.2026
+  Ergebnis: Kein Block landet mehr in einem Menschen, egal ob du, das Dorf, ein Baum oder eine Sprengladung ihn setzen will. Versuchst du es selbst, steht unten „Jemand steht im Weg“.
+  Zum Ausprobieren: Einen Block nehmen und auf einen Dorfbewohner zielen: Er wird nicht gesetzt.
 - [~] **1.8 Kein Spielstand geht verloren** (mittel) – in Arbeit seit 24.12.2026, 02:30
   Heute: Je Platz gibt es nur eine Datei. Ist sie halb zerstört (Stromausfall), lädt das Spiel sie ohne Warnung, das Dorf fehlt, und nach fünf Minuten wird der Schaden darübergespeichert.
   Ziel: Der vorige Stand bleibt immer liegen. Eine Prüfzahl erkennt Schäden, der Startbildschirm bietet dann den vorigen Stand an. Liegt auf dem Platz ein neuerer Stand, fragt das Spiel vor dem Überschreiben.
