@@ -7,7 +7,7 @@ from multiprocessing import Pool
 from malkasten import *
 from wuerfel import FINGER, ausschnitt, wuerfel
 
-GRASS, DIRT, STONE, BARK, WOOD, LEAF, CLAY, PEBBLE = "#68a044", "#876047", "#959089", "#7a5a45", "#cfa06a", "#3f8a45", "#cb9660", "#947b62"
+GRASS, DIRT, STONE, BARK, WOOD, LEAF, CLAY, PEBBLE = "#68a044", "#876047", "#959089", "#7a5a45", "#cfa06a", "#3f8a45", "#d7af82", "#947b62"
 ALL = np.s_[:, :]
 Y, X = np.mgrid[0:N, 0:N] / N
 
@@ -95,11 +95,15 @@ RIM_NESTS = [(0.02, 0.28, 0.16), (1.38, 0.98, 0.18), (0.97, 0.80, 0.11)]  # Nest
 NESTS = [([(0.52, 0.52, 0.19)], 0.9), ([(1.60, 0.62, 0.12)], 0.6), ([(0.36, 0.60, 0.11), (1.52, 0.36, 0.17)], 1.0)]  # je Doppelblatt die inneren Nester und wie voll es ist
 
 
+def soft(cells, seed, octaves=2, gain=0.5):
+    """Weiches Rauschen um 1 für ein Doppelblatt: läuft über beide Blöcke, die nächste Reihe ist um einen Block versetzt."""
+    a = noise(cells, seed, octaves, gain); a = a + np.roll(a, (N // 2, N // 2), (0, 1)); return sample(a, *np.meshgrid(np.arange(2 * N) / N / 2, np.arange(N) / N / 2))
+
+
 def damp(v):
     """Feuchte Stellen für ein Doppelblatt, 0..1 wie lasiert: über die Blockränder hinweg (dort nur halb so stark), innen je Fassung anders. Die Zufallszahlen
     sind so ausgesucht, dass keine Form heraussticht und keine Zeile oder Spalte dunkler wird. Kräftiger zählt man die Flecken von weitem."""
-    def soft(seed): a = noise(4, seed, 2, 0.35); a = a + np.roll(a, (N // 2, N // 2), (0, 1)); return sample(a, *np.meshgrid(np.arange(2 * N) / N / 2, np.arange(N) / N / 2))
-    common = soft(350); keep = np.tile(inside(0.30), (1, 2)); a = common * (1 - keep) + soft((640, 728, 547)[v]) * keep; return step(a, *np.quantile(common, (0.56, 0.68))) * (0.30 + 0.32 * keep)
+    common = soft(4, 350, 2, 0.35); keep = np.tile(inside(0.30), (1, 2)); a = common * (1 - keep) + soft(4, (640, 728, 547)[v], 2, 0.35) * keep; return step(a, *np.quantile(common, (0.56, 0.68))) * (0.30 + 0.32 * keep)
 
 
 @lru_cache
@@ -138,47 +142,55 @@ def dirt(v):
     s = dirt_sheets()[v]; return s.image, s.bumps(0.26)
 
 
-def stroke(q, own):
-    """Spachtelzug: breites, leicht gebogenes Band mit stumpfen Enden, schräg, nie waagerecht. Ergebnis: Feld (a, b) -> (Abstand, Lauf -1..1 vom Ansatz
-    zum Auslauf) und seine Reichweite."""
-    r = rng([own, 3]); length, width, bend = r.uniform(2.7, 3.3), r.uniform(1.55, 1.90), r.choice([-1, 1]) * r.uniform(0.04, 0.13); w = np.radians(r.choice([-1, 1]) * r.uniform(25, 80) + 180 * r.integers(2)); c, e = np.cos(w), np.sin(w); p = r.random() * 6.28
-    high = width * 0.54 + abs(bend) * length * 0.65; box = np.array([length * 0.52 * abs(c) + high * abs(e), length * 0.52 * abs(e) + high * abs(c)]); q = min(q, 0.45 / box.max()); length, width = length * q, width * q  # länger als ein Block passt er nicht aufs Blatt
-    def form(a, b):
-        t = 2 * (a * c - b * e) / length; mid = a * e + b * c - bend * length * (t * t - 0.35)
-        return ((np.abs(t) ** 3.4 + np.abs(2 * mid / (width * (1 + 0.05 * np.sin(t * 3.5 + p)))) ** 3.4) ** (1 / 3.4) - 1) * width / 2, t
-    return form, (*(box * q + 0.012), *(box * q + 0.012))
+CLAYS = [([(0.45, 0.30, 0.24)], [(1.50, 0.68, 0.36, 14, 0.26, True)]),  # je Doppelblatt Risse (x, y, Radius) und Handspuren (x, y, halbe Länge, Richtung, Biegung, runder Ansatz).
+         ([(1.37, 0.72, 0.22)], [(0.46, 0.35, 0.33, 344, -0.30, False)]),  # von Hand gesetzt: quer zum Licht, sonst sieht man die Rillen nicht, und weg vom Blockrand, sonst zählt man sie
+         ([(1.61, 0.62, 0.26)], [(0.52, 0.30, 0.38, 165, 0.24, False)])]
 
 
-def crack(s, x, y, own):
-    """Trockenriss mit einer Gabel, läuft an den Enden aus."""
-    r = rng([own, 8]); way = r.random() * 6.28; pts = [np.zeros(2)]; at, a, b = s.window(x, y, 0.24); d = np.full(a.shape, 9.0)
-    for _ in range(3): way += r.uniform(-0.75, 0.75); pts.append(pts[-1] + r.uniform(0.038, 0.072) * np.array([np.cos(way), np.sin(way)]))
-    fork = way + r.choice([-1, 1]) * r.uniform(0.9, 1.4); pts.append(pts[2] + 0.05 * np.array([np.cos(fork), np.sin(fork)]))
-    for p, q, w0, w1 in ((pts[0], pts[1], 0.0006, 0.0030), (pts[1], pts[2], 0.0030, 0.0034), (pts[2], pts[3], 0.0030, 0.0005), (pts[2], pts[4], 0.0026, 0.0005)):
-        v = q - p; t = np.clip(((a - p[0]) * v[0] + (b - p[1]) * v[1]) / (v @ v), 0, 1); d = np.minimum(d, np.hypot(a - p[0] - v[0] * t, b - p[1] - v[1] * t) - (w0 + (w1 - w0) * t) * (0.7 + 0.6 * s.pen[at]))
-    s.lay(at, np.roll(cover(d), (N // 170, N // 170), (0, 1)) * 0.6, ink(CLAY) + [0.035, -0.001, 0.002]); s.lay(at, cover(d), ink(CLAY) + [-0.170, 0.012, -0.022], height=0.25)
+def layers(s, v):
+    """Weiche Schichten im Lehm, zweieinhalb je Block und leicht fallend: So liegen sie nie in einer Zeile mit den Blockreihen. Die Kante darunter schwillt an und ab
+    und verläuft stellenweise ganz."""
+    keep = np.tile(inside(0.16), (1, 2)); own = lambda seed: keep * (soft(4, seed + v) - 1); y, x = np.mgrid[0:N, 0:2 * N] / N
+    phase = 2.5 * y - 0.5 * x + 0.85 * soft(2, 341, 3) + 0.80 * own(420); phase += 0.10 * np.sin(2 * np.pi * phase); t = phase % 1; edge = levels(soft(4, 342) - 1 + 1.2 * own(430), -0.09, 0.24)
+    tone = 0.026 * (0.45 - t) * step(t, 0, 0.05) + 0.034 * (soft(4, 343) - 1) + edge * (0.022 * step(t, 0, 0.03) * np.exp(-t * 9) - 0.034 * step(t, 0.72, 0.98) - 0.022 * step(t, 0.90, 0.99))
+    s.lab += tone[..., None] * [1, -0.08, -0.04]; s.height += 0.10 * edge * (0.5 - t)
+
+
+def fingers(s, x, y, q, way, bend, tips):
+    """Spur einer Hand: drei gebogene Rillen dicht nebeneinander, am Ansatz am tiefsten, dann auslaufend. Der Schatten liegt auf der Lichtseite, gegenüber fängt die Rille Licht: Sonst liest man Wülste."""
+    own = int(1000 * x); r = rng([own, 3]); c, e = np.cos(np.radians(way)), np.sin(np.radians(way)); at, a, b = s.window(x, y, q * 1.25); u, side = a * c + b * e, b * c - a * e; deep = np.zeros(u.shape)
+    for j in range(3):
+        start = -q * (0.95 - 0.15 * abs(j - 0.9) + 0.05 * r.normal()); long = q * r.uniform(1.45, 1.95); t = (u - start) / long; on = np.clip(t, 0, 1); wide = q * 0.205 * (1 - 0.10 * on) * (1 + 0.05 * np.sin(5 * on + own + j))
+        d = np.hypot((t - on) * long * 0.9, side - (j - 1) * q * 0.37 * (1 + 0.10 * on) - bend * q * (on * on - 0.3) * 1.4) / wide
+        deep = np.maximum(deep, np.clip(1 - d * d, 0, 1) ** 1.3 * (1 - 0.40 * step(t, 0.03, 0.35) if tips else 0.8 * step(t, 0.0, 0.5)) * (1 - step(t, 0.25, 1.0)) * r.uniform(0.85, 1.0))
+    gy, gx = np.gradient(deep); sun = (gx * SUN[0] + gy * SUN[1]) * N * q * 0.62
+    s.lab[at] += (-0.010 * deep + 0.024 * np.tanh(sun * 1.5) * np.where(sun < 0, 1.25, 0.8) - 0.011 * step(-sun, 0.42, 0.62) * step(deep, 0.15, 0.40))[..., None] * [1, -0.10, -0.06]; s.height[at] -= 0.32 * deep
+
+
+def dry(s, x, y, q):
+    """Trockenrisse: ein feines, verzweigtes Netz zwischen unregelmäßigen Schollen, nach außen immer dünner."""
+    r = rng([int(1000 * x), 5]); at, a, b = s.window(x, y, q * 1.3, q); pts = []
+    for p in r.uniform(-1.3, 1.3, (4000, 2)) * q:
+        if all(np.hypot(*(p - o)) > q * 0.32 for o in pts): pts.append(p)
+    far = np.stack([np.hypot(a - p[0], (b - p[1]) * 1.2) for p in pts]); order = np.argsort(far, 0)[:2]; d0, d1 = np.take_along_axis(far, order, 0); i, j = order; gone = r.random((len(pts),) * 2); gone = np.minimum(gone, gone.T)
+    w = 0.0038 * (1 - step(np.hypot(a / 1.25, b) / q, 0.10, 0.95)) * (0.4 + 1.2 * s.pen[at]); line = cover((d1 - d0) / 2 - w) * (gone[i, j] > 0.14) * step(w, 0.0002, 0.0014)
+    s.lab[at] += np.roll(line, (N // 256,) * 2, (0, 1))[..., None] * [0.018, 0, 0.002]; s.lab[at] += line[..., None] * [-0.095, 0.005, -0.008]; s.height[at] -= 0.25 * line
 
 
 @lru_cache
 def clay_sheets():
-    """Lehm, mit dem Spachtel verstrichen: breite Züge in alle Richtungen übereinander, jeder mit einer scharfen Kante und einem weichen Auslauf, dazu
-    wenige Trockenrisse. Züge auf dem Blockrand haben alle denselben Ton, sie kehren ja wieder."""
-    sheets = []; base = ink(CLAY); under = base + [-0.125, 0.010, -0.014]; tones = [base + np.array(o) for o in ([-0.036, 0.0032, -0.0040], [0, 0, 0], [0.032, -0.0030, 0.0014])]
-    for v in (0, 2, 3):  # Blatt 1 hätte zwei Züge in einer Flucht: Das liest sich als Daumen
-        s = Sheet(CLAY, wobble=0.008, seed=17, wide=2); s.height[:] = 0.4; items = scatter([(3, 0.215), (3, 0.130)], 38, v, gap=0.60, reach=lambda q, own: stroke(q, own)[1], wide=2, most=2); marks = balance(items, 9, 3, wide=2)
-        for i in shuffled(items):
-            x, y, q, own, size, crosses = items[i]; form, box = stroke(q, own); at, a, b = s.window(x, y, box[0] + 0.03, box[1] + 0.03); d, t = form(a, b); gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); dark, lit = np.clip(-sun, 0, 1), np.clip(sun, 0, 1)
-            fade = (1 - step(t, -0.10, 0.92)) * (0.9 if crosses else 1); body = cover(d, 1.3) * fade; pen = s.pen[at]
-            s.lay(at, cover(d - 0.022 * dark, 5) * 0.32 * fade, under); s.lay(at, cover(d - 0.0150 * dark ** 0.8 * (0.35 + 0.85 * pen)) * step(dark, 0.10, 0.45) * np.sqrt(fade), under); s.lay(at, body, tones[1 if crosses else marks[i]])
-            s.lab[at] += (body * cover(np.abs(d + 0.0085) - 0.0055 * (0.5 + pen), 1.5) * step(lit, 0.25, 0.7))[..., None] * [0.044, -0.0010, 0.0020]; s.lab[at] += (body * cover(-d - 0.034 * dark, 5))[..., None] * [-0.018, 0.0010, -0.0016]
-            s.lay(at, body, height=0.45 + 0.30 * step(-d, 0, 0.035))
-        for x, y, _, own, *_ in scatter([(1, 0.05)], 58, v, gap=4.0, rim=9, reach=3.2, wide=2): crack(s, x, y, own)
+    """Lehm: weiche Schichten, in denen Finger Spuren gezogen haben, dazu feine Trockenrisse. Blass, damit er auch bei Rot-Grün-Schwäche nicht aussieht wie Gras, und eher ockergelb als rosa, sonst wird Haut daraus."""
+    sheets = []
+    for v, (cracks, hands) in enumerate(CLAYS):
+        s = Sheet(CLAY, wobble=0.006, seed=17, wide=2); s.height[:] = 0.5; layers(s, v)
+        for k in hands: fingers(s, *k)
+        for k in cracks: dry(s, *k)
         sheets.append(s)
-    return flatten(sheets)
+    return calm(flatten(sheets, rows=True), 0.009)
 
 
 def clay(v):
-    s = clay_sheets()[v]; return s.image, s.bumps(0.28, 0.92)
+    s = clay_sheets()[v]; return s.image, s.bumps(0.36, 0.92)
 
 
 # --- Stein ------------------------------------------------------------------------------------------------------------
@@ -244,9 +256,7 @@ def stone_sheets():
         s = Sheet(STONE, wobble=0.005, seed=12, wide=2); s.height[:] = 0.35; s.lab[:] = BASE + [-0.012, 0.0005, -0.002]; items = pave([(4, 0.22, False), (4, 0.15, True), (6, 0.09, True)], lambda q, own: slab_shape(q, own)[0], 28, v, wide=2, corners=BROAD); greys = balance(items, 7, 4, wide=2)
         for i in sorted(range(len(items)), key=lambda i: items[i][3] % 997 + (-999 if i < len(BROAD) else 0 if items[i][5] else 299)): slab(s, items[i], greys[i], mood)  # Randplatten eher unten, in allen Fassungen gleich gereiht
         sheets.append(s)
-    halves = flatten(sheets, rows=True); middle = np.mean([s.lab[..., 0].mean() for s in halves])
-    for s in halves: soft = blur(s.lab[..., 0], 0.055) - middle; s.lab[..., 0] += (0.013 * np.tanh(soft / 0.013) - soft) * inside(0.12)  # keine Platte sticht als Ganzes heraus, sonst zählt man sie von weitem
-    return halves
+    return calm(flatten(sheets, rows=True), 0.013)
 
 
 def stone(v):
@@ -409,22 +419,23 @@ def crystal_ore(v):
     return ore(v, draw)
 
 
-BLACK, CHALK = [ink(c) for c in ("#5f5a54", "#4d4740", "#3a342d", "#2c2721")], [ink(c) for c in ("#c4b89f", "#998d79")]
+FLINT, GLEAM, CHALK = [ink(c) for c in ("#7b7a78", "#5e5d5b", "#474542", "#34302e")], ink("#bcc4c8"), [ink(c) for c in ("#c4b89f", "#998d79")]  # nur eine Spur kühl: Schatten sind hier blau, Stahlblau spränge darin heraus
 
 
 def flint(v):
-    """Drei bis vier große Knollen: warm-schwarz und matt, links und rechts eines Grats in Schalen abgeschlagen, an einer Seite ein Rest der Kreiderinde."""
+    """Drei bis vier große, dunkelgraue Knollen, links und rechts eines Grats in Schalen abgeschlagen. Ein, zwei Schalen je Knolle glänzen wie Glas, an einer Seite steht ein Rest der Kreiderinde."""
     def draw(s):
         for x, y, q, own in group(rng([211, v]), *(((0.185, 0.180, 0.190, 0.170), 0.205), ((0.215, 0.205, 0.210), 0.178))[v % 2]):
-            r = rng(own); way = np.radians(r.uniform(-75, -5)); c, e = np.cos(way), np.sin(way); p = boulder(r, q * 1.16, q * 0.90, (7, 10)) @ np.array([[c, e], [-e, c]]); at, a, b, body = chunk(s, x, y, 0, p, BLACK[2], ink("#1c1918"), width=(0.006, 0.010), rough=0.85, r=0.014)
+            r = rng(own); way = np.radians(r.uniform(-75, -5)); c, e = np.cos(way), np.sin(way); p = boulder(r, q * 1.16, q * 0.90, (7, 10)) @ np.array([[c, e], [-e, c]]); at, a, b, body = chunk(s, x, y, 0, p, FLINT[2], ink("#1b1919"), width=(0.006, 0.010), rough=0.85, r=0.014)
             along, up = a * c + b * e, a * e - b * c; hits = [(((i + 0.5) / m * 2 - 1) * q * 0.95 + r.normal() * 0.06 * q, side * q * r.uniform(0.46, 0.70), r.uniform(0.80, 1.25), side) for side in (1, -1) for m in [int(r.integers(2, 4))] for i in range(m)]
-            fields = np.array([np.hypot(along - px, (up - py) * 0.85) / size for px, py, size, side in hits])
+            fields = np.array([np.hypot(along - px, (up - py) * 0.85) / size for px, py, size, side in hits]); glass = sorted((j for j, h in enumerate(hits) if h[3] > 0), key=lambda j: abs(hits[j][0]))[:1 + int(r.integers(2))]
             for j, (px, py, size, side) in enumerate(hits):
-                f = fields[j] - np.delete(fields, j, 0).min(0); on = body * cover(f * 0.6); s.lay(at, on, BLACK[int((0 if side > 0 else 2) + r.integers(2))]); far = np.hypot(along - px * 1.15, up - py * 1.9) / size
+                f = fields[j] - np.delete(fields, j, 0).min(0); on = body * cover(f * 0.6); s.lay(at, on, FLINT[int((0 if side > 0 else 2) + r.integers(2))]); far = np.hypot(along - px * 1.15, up - py * 1.9) / size
                 for wave, deep in ((0.62, 0.020), (0.95, 0.012)): s.lab[at] += (on * cover(far - q * wave))[..., None] * [-deep, 0, 0]
                 s.lab[at] += (on * cover(np.abs(f + 0.007) - 0.0035) * (side > 0))[..., None] * [0.030, 0, 0.001]
+                for wave, wide, k in ((0.80, 0.060, 1.0), (1.08, 0.022, 0.6)) if j in glass else (): s.lay(at, on * cover(np.abs(far - q * wave) - wide * q * (1.4 - np.abs(along - px) / (q * 0.42))) * k, GLEAM)  # Muschelbruch: helle Sichel, darunter ein schmalerer Bogen
             w = r.random() * 6.28; o = np.array([np.cos(w), np.sin(w)]); round_ = np.arctan2(b, a); bare = polygon(p * r.uniform(1.04, 1.24, len(p))[:, None] - o * q * 0.34, 0.003)(a, b) + q * 0.022 * (np.sin(9 * round_ + own) + np.sin(17 * round_ + own % 7))  # die Rinde bleibt nur an einer Seite stehen und ist innen ausgebrochen
-            crust = body * cover(-bare); s.lay(at, body * cover(-bare - 0.008), BLACK[3]); s.lay(at, crust, CHALK[0], rough=1.0); s.lay(at, crust * cover(-(a * SUN[0] + b * SUN[1]) + 0.12 * q * np.sin(9 * (a - b) / q)), CHALK[1])
+            crust = body * cover(-bare); s.lay(at, body * cover(-bare - 0.008), FLINT[3]); s.lay(at, crust, CHALK[0], rough=1.0); s.lay(at, crust * cover(-(a * SUN[0] + b * SUN[1]) + 0.12 * q * np.sin(9 * (a - b) / q)), CHALK[1])
     return ore(v, draw)
 
 
@@ -444,17 +455,22 @@ def copper_ore(v):
     return ore(v, draw)
 
 
-TIN = [ink(c) for c in ("#faf6ec", "#d9d8d3", "#a5a5ab", "#7f808a", "#43434e")]
+TIN = [ink(c) for c in ("#fcfdff", "#d1d8e3", "#a1acbe", "#5f6a80", "#353a4b")]
 
 
 def tin_ore(v):
-    """Wenige große, glatte Kuppen aus Silber, an jeder hängen kleinere. Metall: oben hell, darunter eine harte Lichtgrenze, am unteren Rand ein Widerschein."""
+    """Wenige große Kuppen aus silberblauem Metall, an jeder hängen kleinere. Sie spiegeln: oben hell, dann eine scharfe Kante, darunter dunkel und nach unten wieder heller, dazu
+    ein, zwei harte Glanzpunkte. Jede zweite Kuppe ist kantig geschlagen, an ihrer Fläche springt das Spiegelbild: Lauter glatte Kugeln wären Eier."""
     def draw(s):
         for x, y, q, own, size, _ in scatter([(1, 0.250), (2, 0.185)] if v % 2 else [(2, 0.230), (1, 0.170)], 231, v + 1, gap=0.92, rim=9, reach=1.02):
             r = rng(own); turn = r.random() * 6.28; side = r.choice([-1, 1]); domes = [(np.cos(w) * q * f, np.sin(w) * q * f, q * k * r.uniform(0.94, 1.06)) for w, f, k in ((turn + 3.14, 0.30, 0.64), (turn, 0.48, 0.50), (turn + side * 1.25, 0.64, 0.33), (turn - side * 1.05, 0.70, 0.17))]  # eng beieinander wie eine Kruste: Lauter kleine an einer Seite sähen aus wie eine Pfote
             for j, (dx, dy, k) in enumerate(domes[::-1]):
-                at, a, b = s.window(x + dx, y + dy, k * 1.4 + 0.04); d = turned(lump(k * 1.09, k * 0.94, own + j, 0.075, 3), r.normal() * 40)(a, b); body, _ = s.piece(at, d, TIN[1], TIN[4], line=(0.004, 0.009), cast=(DEEP, 0.020, 0.5)); low = k * (0.12 + 0.10 * np.sin(a / k * 1.8 + 0.6)) - b * 0.96 - a * 0.28  # < 0: unter der Lichtgrenze
-                s.lay(at, body * cover(low), TIN[2]); s.lay(at, body * cover(low + k * 0.34, 3), TIN[3]); s.lay(at, body * cover(low + k * 0.30) * cover(-d - k * 0.13), TIN[2]); s.lay(at, cover(turned(lump(k * 0.46, k * 0.24, own + 70 + j, 0.08, 3), 28, -k * 0.24, -k * 0.44)(a, b)) * body, TIN[0])
+                at, a, b = s.window(x + dx, y + dy, k * 1.4 + 0.04); w = np.arange(7) * 6.283 / 7 + own % 7; bent = (j + own) % 2 == 0 and k > 0.07
+                form = polygon(np.stack([np.cos(w), np.sin(w) * 0.92], 1) * k * r.uniform(0.84, 1.08, 7)[:, None], k * 0.10) if bent else turned(lump(k * 1.09, k * 0.94, own + j, 0.075, 3), r.normal() * 40)
+                d = form(a, b); body, _ = s.piece(at, d, TIN[1], TIN[4], line=(0.004, 0.009), cast=(DEEP, 0.020, 0.5)); low = b + a * r.uniform(-0.05, 0.45) + 0.16 * a * a / k - k * (0.02 + 0.07 * np.sin(a / k * 2.3 + j))  # > 0: unter der Spiegelkante
+                if bent: w = r.uniform(-0.5, 0.35); f = k * 0.30 - a * np.cos(w) - b * np.sin(w); low = low + cover(f) * 0.34 * k; s.lab[at] += (body * cover(np.abs(f - 0.003) - 0.0022))[..., None] * [0.045, 0, 0]
+                deep = np.clip(low / k, 0, 1); under = body * cover(-low); s.lay(at, under, TIN[2]); s.lay(at, under * (1 - step(deep, 0.08, 0.28)), TIN[3]); s.lay(at, body * step(deep, 0.42, 0.75) * cover(d + k * 0.05) * 0.75, TIN[1]); s.lay(at, body * cover(np.abs(low + 0.004) - 0.0035) * 0.7, TIN[0])
+                for px, py, w, h in ((-0.36, -0.46, 0.24, 0.11), (-0.02, -0.62, 0.075, 0.06))[:1 + (k > 0.09)]: s.lay(at, body * cover(turned(lump(k * w, k * h, own + 70 + j, 0.06, 3), 32, k * px, k * py)(a, b)), TIN[0])
                 s.lay(at, body, height=0.55 + 0.4 * step(-d, 0, k * 0.9), rough=0.45)
     return ore(v, draw)
 
@@ -476,7 +492,7 @@ def iron_ore(v):
     return ore(v, draw)
 
 
-SULFUR = [ink(c) for c in ("#f4ea78", "#ded35b", "#bcb043", "#968c33")]  # überall derselbe Farbton: Ocker im Schatten macht Gold daraus
+SULFUR = [ink(c) for c in ("#f8ec84", "#ecd65e", "#d6b64c", "#a98246")]  # blass und matt, sonst ist es Gold, und nach unten ockerbraun, sonst ist es im blauen Schatten Moos
 LUMPS = (((2, 0.235), (1, 0.180)), ((3, 0.212),), ((2, 0.245),), ((1, 0.245), (2, 0.180)))  # je Fassung Zahl und Größe der Klumpen
 
 
@@ -496,7 +512,7 @@ def sulfur_ore(v):
             for p in parts:
                 tail, a0, up, blunt, tip, down, a1, mid = p; faces = []
                 for f in ([tail, a0, up, mid], [up, blunt, tip, mid], [tail, mid, down, a1], [mid, tip, down]): g = np.mean(f, 0) - mid; faces.append((polygon(f, 0.0006), SULFUR[int(np.clip((1 - g @ SUN / np.hypot(*g)) * 2, 0, 3))]))
-                chunk(s, x, y, 0, p[:7], SULFUR[2], ink("#4a4418"), faces, width=(0.005, 0.010), rough=0.95, r=0.002)
+                chunk(s, x, y, 0, p[:7], SULFUR[2], ink("#4b3517"), faces, width=(0.005, 0.010), rough=0.95, r=0.002)
     return ore(v, draw)
 
 
@@ -509,7 +525,7 @@ JOBS = [["stone", "flint", "copper_ore", "tin_ore", "iron_ore", "crystal_ore", "
 
 CUBES = {  # Würfel fürs Inventar: Flächen oben, vorn, rechts als Ausschnitte (Fassung, Mitte) aus den Blättern des genannten Block-Bilds
     "dirt": ("dirt", lambda: ([ausschnitt(dirt_sheets()[i], wo, 0.68, 1.8) for i, wo in ((5, (0.42, 0.66)), (0, (0.50, 0.46)), (1, (0.46, 0.66)))], dict(tief=0.06, hell=0.51, edge=1.0, dirt=0.8))),  # heller als der Block, sonst versinkt er im dunklen Feld
-    "clay": ("clay", lambda: ([ausschnitt(clay_sheets()[i], wo, scharf=1.2) for i, wo in ((0, (0.5, 0.5)), (1, (0.61, 0.45)), (2, (0.5, 0.5)))], dict(kerben=FINGER, tief=0.02, rund=0.13, hell=0.60, hub=0.58, gloss=0.12, tight=6, kante=0.10, breit=0.045, schaerfe=0.9))),
+    "clay": ("clay", lambda: ([ausschnitt(clay_sheets()[i], wo, wie, 1.2) for i, wo, wie in ((0, (0.45, 0.34), 0.62), (2, (0.42, 0.78), 0.40), (5, (0.45, 0.42), 0.62))], dict(kerben=FINGER, tief=0.02, rund=0.13, hell=0.66, hub=0.58, gloss=0.12, tight=6, kante=0.10, breit=0.045, schaerfe=0.9))),
     "stone": ("stone", lambda: ([ausschnitt(stone_sheets()[i], wo, scharf=1.4) for i, wo in ((3, (0.5, 0.5)), (0, (0.5, 0.60)), (3, (0.64, 0.42)))], dict(tief=0.035))),
     "wood": ("log_side", lambda: ([ausschnitt(ring_sheet(0), wie=1.0), ausschnitt(bark_sheets()[0], wie=0.7), ausschnitt(bark_sheets()[2], (0.3, 0.5), 0.7)], dict(tief=0.022, dirt=0.15, hell=0.54, hub=0.62)))}
 
