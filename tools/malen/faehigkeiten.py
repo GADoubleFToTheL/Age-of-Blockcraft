@@ -70,15 +70,13 @@ def bogen(mitte, r, von, bis, dick, n=26, platt=1.0, dreh=0.0, form=lambda t: np
     return np.stack([mitte[0] + u * c - v * s, mitte[1] + u * s + v * c, dick * np.maximum(form(t), 0.02)], 1)
 
 
-def fertig(name, klasse, licht, *schichten, mitte=(0, 0), saum=0.026, ecke=0.0):
-    """Schichten von hinten nach vorn auf das Feld legen, um jede ein dunkler Saum, dann speichern. (Farbe, Deckung) oder (Farbe, Deckung, Saumbreite).
-    ecke = 0..1: wie stark helle Teile unten rechts abdunkeln, dort steht im Spiel der Buchstabe der Taste."""
+def fertig(name, klasse, licht, *schichten, mitte=(0, 0), saum=0.026):
+    """Schichten von hinten nach vorn auf das Feld legen, um jede ein dunkler Saum, dann speichern. (Farbe, Deckung) oder (Farbe, Deckung, Saumbreite)."""
     c, a = grund(klasse, licht, mitte); dunkel = to_linear(np.array(rgb(SAUM[klasse])))
     for s in schichten:
         f, d = s[:2]; b = s[2] if len(s) > 2 else saum
         if b: c = auflegen(c, dunkel, np.clip(weich(d, GR * b) * 2.6 - 0.12, 0, 0.96))
         c = auflegen(c, f, d)
-    if ecke: x, y = ebene(GR, 1); c = c * (1 - ecke * stufe(-np.sqrt((x - 0.90) ** 2 + (y + 0.90) ** 2), -1.35, -0.45))[..., None]
     motiv = np.max([s[1] for s in schichten], 0) > 0.6; g = to_srgb(c) @ (0.299, 0.587, 0.114) * 255
     print(f"{name}: Motiv im Mittel {g[motiv].mean():.0f} (Soll > 140), Feld höchstens {g[~(weich(motiv * 1.0, GR * 0.02) > 0.02) & (a > 0.9)].max():.0f} (Soll < {sum(HELL.get(klasse, (26, 44)))}), Deckung {motiv.mean():.2f}")
     return fertig_flach(c, a, f"abilities/{name}" if GR == 256 else None, GR)
@@ -124,12 +122,12 @@ def frost_ring():
     """Kranz aus Eiszacken, die nach außen brechen, schräg von oben gesehen, dazwischen Reif."""
     r = np.random.default_rng(3); teile = []; zahl = 8; reif = ring((0, 0, 0), (0, 1, 0), 0.50, 0.10)
     for i in range(zahl):
-        w = i * 2 * np.pi / zahl + r.normal(0, 0.07) + 0.35; l = (0.66, 0.46, 0.58, 0.42)[i % 4] * r.uniform(0.94, 1.08) * (1 - 0.42 * max(np.cos(w - 0.62), 0) ** 6); a = np.array([np.cos(w), 0, np.sin(w)])
+        w = i * 2 * np.pi / zahl + r.normal(0, 0.07) + 0.35; l = (0.66, 0.46, 0.58, 0.42)[i % 4] * r.uniform(0.94, 1.08); a = np.array([np.cos(w), 0, np.sin(w)])
         teile.append(prisma(a * 0.42 + (0, 0, 0), a * (0.46 + l) + (0, l * 0.34, 0), 0.185 * r.uniform(0.92, 1.1), w, 2.1, seed=i))
         v = w + np.pi / zahl; b = np.array([np.cos(v), 0, np.sin(v)]); teile.append(prisma(b * 0.46, b * 0.78 + (0, 0.16, 0), 0.115, v, 1.8, seed=i + 20))
     fuss = lambda p: np.clip(1.15 * np.sqrt(p[:, 0] ** 2 + p[:, 2] ** 2) - 0.35, 0, 1)
     eis = Material(["#0c2a66", "#1d62ac", "#4cb0e8", "#a4e8fb", "#fcffff"], gloss=0.9, tight=50, metal=0.35, edge=1.0, dirt=0.4, glow=0.10, grain=fuss, grain_by=0.55)
-    return fertig("frost_ring", "magier", "#8fdcff", ding([(union(*teile, reif), eis)], 0.88, (-0.02, 0.03), pitch=58, yaw=-6), ecke=0.66)
+    return fertig("frost_ring", "magier", "#8fdcff", ding([(union(*teile, reif), eis)], 0.92, (0, 0), pitch=60, yaw=-6))
 
 
 def fire_chunk():
@@ -197,16 +195,15 @@ WIND = ["#e0887a", "#ffe6d8", "#fffcf6"]
 
 
 def storm_run():
-    """Schwerer Stiefel im Lauf: Sohle waagerecht, Schaft nach vorn geneigt, Schiene und Kappe aus Eisen. Windstriche ziehen waagerecht nach hinten, an der Ferse steigt Staub auf. Sitzt links oben, sonst verdeckt der Buchstabe der Taste die Stiefelspitze."""
-    achse = lambda y: 0.30 * (y + 0.35); schaft = melt(0.20, rod((0.26, 0.55, 0), (0.0, -0.30, 0), 0.34, 0.27), ball((-0.06, -0.44, 0), (0.33, 0.29, 0.29)), rod((0.06, -0.46, 0), (0.66, -0.54, 0), 0.27, 0.23), ball((0.74, -0.56, 0), (0.31, 0.22, 0.29)))
+    """Schwerer Lederstiefel im Lauf: nach vorn gekippt, Ferse in der Luft, zwei Schnallen am Schaft, nur die Kappe aus Eisen. Hinter der Ferse steigt Staub auf. Sitzt links oben, sonst verdeckt der Buchstabe der Taste die Kappe."""
+    schaft = melt(0.20, rod((0.26, 0.55, 0), (0.0, -0.30, 0), 0.34, 0.27), ball((-0.06, -0.44, 0), (0.33, 0.29, 0.29)), rod((0.06, -0.46, 0), (0.66, -0.54, 0), 0.27, 0.23), ball((0.74, -0.56, 0), (0.31, 0.22, 0.29)))
     loch = near(cylinder((0.26, 0.42, 0), (0.42, 1.2, 0), 0.30, 0.34), (0.34, 0.8, 0), radius=0.6); schaft = cut(uneven(schaft, lambda p: waves(p, 0.34, 3), 0.022), box((0, -1.08, 0), (2, 0.38, 2)), loch)
     um = curve([(-0.40, -0.62), (-0.42, -0.94), (-0.10, -0.95), (-0.04, -0.82), (0.24, -0.80), (0.44, -0.84), (0.80, -0.85), (1.02, -0.76), (1.04, -0.64), (0.5, -0.64), (0, -0.62)], steps=4); sohle = plate(um, 0.58, 0.05)
-    stulpe = cut(uneven(near(cylinder((0.24, 0.50, 0), (0.33, 0.80, 0), 0.41, 0.46, 0.05), (0.28, 0.65, 0), radius=0.6), lambda p: waves(p, 0.3, 5), 0.02), loch)
-    schiene = cut(grow(schaft, 0.055), lambda p: p[:, 0] - 0.04 - achse(p[:, 1]), lambda p: 0.36 - 0.10 * np.abs(p[:, 2]) - np.abs(p[:, 1] - 0.10)); kappe = cut(grow(schaft, 0.045), lambda p: p[:, 0] - 0.66 - 0.10 * (p[:, 1] + 0.5), lambda p: p[:, 1] + 0.70)
-    riemen_ = near(strap(schaft, (0.0, -0.36, 0), (0.75, 0.75, 0), 0.17, 0.055), (0.0, -0.36, 0), radius=0.66); knoepfe = [niete((0.10, -0.33, 0.30), radius=0.085, seed=1), niete((0.27, 0.32, 0.36), (0.3, 0, 1), 0.06, seed=2), niete((0.15, -0.10, 0.30), (0.3, 0, 1), 0.06, seed=3)]
-    teile = [(schaft, mit(LEDER_HELL, labs=LEDER_HELL.labs + (0.15, 0, 0.015))), (sohle, mit(HOLZ_DUNKEL, labs=HOLZ_DUNKEL.labs + (0.05, 0, 0))), (union(stulpe, riemen_), mit(LEDER_DUNKEL, labs=LEDER_DUNKEL.labs + (0.12, 0, 0.01))), (union(schiene, kappe), mit(EISEN, grain_by=0.06, metal=0.45, labs=EISEN.labs + (0.16, 0, 0))), (union(*knoepfe), MESSING)]
-    wind = [[(x0 + (x1 - x0) * t, y + 0.015 * np.sin(t * 5 + y * 9), d * max(t, 0.03) ** 0.8) for t in np.linspace(0, 1, 16)] for x0, x1, y, d in ((-0.92, 0.10, 0.66, 0.066), (-0.70, 0.00, 0.45, 0.046), (-0.95, -0.10, 0.22, 0.082), (-0.74, -0.15, 0.00, 0.052))]
-    return fertig("storm_run", "krieger", "#f2f2f2", streif(wind, WIND, aus=lambda x, y: 1 - stufe(x, -0.20, 0.02)), ding(teile, 0.70, (0.03, 0.17), yaw=-16, roll=0), staub([(-0.52, -0.50, 0.17), (-0.30, -0.58, 0.14), (-0.71, -0.55, 0.12), (-0.12, -0.62, 0.09), (-0.42, -0.64, 0.12), (-0.85, -0.60, 0.075)], [(0.10, -0.66, 0.055)]), ecke=0.45)
+    stulpe = cut(uneven(near(cylinder((0.24, 0.50, 0), (0.33, 0.80, 0), 0.41, 0.46, 0.05), (0.28, 0.65, 0), radius=0.6), lambda p: waves(p, 0.3, 5), 0.02), loch); kappe = cut(grow(schaft, 0.045), lambda p: p[:, 0] - 0.66 - 0.10 * (p[:, 1] + 0.5), lambda p: p[:, 1] + 0.70)
+    orte = [(0.19, 0.32), (0.08, -0.05)]; riemen_ = [near(cut(strap(schaft, (*o, 0), (0.29, 0.96, 0), 0.13, 0.06), lambda p: 0.44 - p[:, 0]), (*o, 0), radius=0.55) for o in orte]; schnallen = [schnalle((x + 0.02, y, z), 0.090, 0.100, 0.030, -17) for (x, y), z in zip(orte, (0.36, 0.33))]
+    teile = [(schaft, mit(LEDER_HELL, labs=LEDER_HELL.labs + (0.15, 0, 0.015))), (sohle, mit(HOLZ_DUNKEL, labs=HOLZ_DUNKEL.labs + (0.05, 0, 0))), (stulpe, mit(LEDER_DUNKEL, labs=LEDER_DUNKEL.labs + (0.10, 0, 0.01))), (union(*riemen_), mit(LEDER_DUNKEL, labs=LEDER_DUNKEL.labs - (0.05, 0, 0))), (kappe, mit(EISEN, grain_by=0.06, metal=0.45, labs=EISEN.labs + (0.16, 0, 0))), (union(*schnallen), GOLD)]
+    wind = [[(x0 + (x1 - x0) * t, y + 0.015 * np.sin(t * 5 + y * 9), d * max(t, 0.03) ** 0.8) for t in np.linspace(0, 1, 16)] for x0, x1, y, d in ((-0.80, 0.00, 0.72, 0.066), (-0.94, -0.10, 0.48, 0.082), (-0.84, -0.20, 0.24, 0.052), (-0.95, -0.40, 0.02, 0.060))]
+    return fertig("storm_run", "krieger", "#f2f2f2", streif(wind, WIND, aus=lambda x, y: 1 - stufe(x, -0.30, -0.08)), staub([(-0.60, -0.47, 0.17), (-0.38, -0.57, 0.13), (-0.77, -0.54, 0.12), (-0.52, -0.64, 0.12), (-0.21, -0.63, 0.075), (-0.87, -0.60, 0.07)], [(-0.86, -0.32, 0.05)]), ding(teile, 0.74, (-0.13, 0.19), yaw=-16, roll=-17))
 
 
 def schwert():
@@ -223,18 +220,19 @@ def whirl():
 
 
 def horn_call():
-    """Kriegshorn mit Goldreifen: Aus der Öffnung bricht ein breiter, gezackter Stoß zwischen zwei Staubwolken durch. Gleiche Bögen liest man als Funkzeichen, gleiche schmale Strahlen als Finger."""
+    """Kriegshorn mit Goldreifen: Drei Druckbögen laufen aus der Öffnung, jeder breiter und dicker als der davor, vorn hell und hart, hinten dunkel. Gleiche dünne Bögen liest man als Funkzeichen, Strahlen als Finger oder Papier."""
     linie = curve([(-1.02, 0.46, -0.10), (-0.94, 0.0, -0.06), (-0.58, -0.36, 0), (-0.10, -0.44, 0.04), (0.28, -0.22, 0.12), (0.54, 0.06, 0.24)], False, 5); t = np.linspace(0, 1, len(linie)); r = 0.10 + 0.30 * t ** 1.3
     horn = tube(linie, r); achse = _unit3(linie[-1] - linie[-3]); ende = linie[-1]; horn2 = lambda p: np.maximum(horn(p), (p - ende.astype(F)) @ achse); loch = near(rod(ende - achse * 0.40, ende + achse * 0.2, 0.16, 0.40), ende, radius=0.85)
     reif = [near(common(grow(horn, 0.05), lambda p, o=linie[i].astype(F), n=_unit3(linie[i + 1] - linie[i - 1]), b=b: np.abs((p - o) @ n) - b), linie[i], radius=0.6) for i, b in ((7, 0.06), (16, 0.08))]
     rand = ring(ende, achse, 0.385, 0.085); stueck = cylinder(linie[0] + (-0.03, 0.12, 0), linie[1], 0.17, 0.11, 0.03)
     farbe = mit(HORN, grain=lambda p: np.clip(0.55 * stufe(p[:, 0], -0.95, 0.1) + 0.45 * maser(0, 0.09)(p), 0, 1), grain_by=0.55, dirt=0.9, second=Material(["#1c0a0c", "#3a1a14", "#6a3822", "#9a6238", "#d8a468"]).labs, where=lambda p: stufe(-np.abs(loch(p)), -0.02, -0.008))
-    x, y = ebene(GR, AA); o = np.array([0.02, -0.12]); weit = np.sqrt((x - o[0]) ** 2 + (y - o[1]) ** 2); w = np.degrees(np.arctan2(y - o[1], x - o[0])) - 46; f = np.full(x.shape, 9.0)
-    for a, b, *front in ((-28, 9, (-1, 0.70), (-0.35, 0.92), (0.05, 0.80), (0.75, 1.02), (1, 0.90)), (0, 14, (-1, 0.92), (-0.62, 1.12), (-0.40, 0.98), (0.02, 1.22), (0.30, 1.00), (0.66, 1.14), (1, 0.88)), (28, 9, (-1, 0.88), (-0.55, 1.00), (-0.10, 0.80), (0.45, 0.94), (1, 0.70))):
-        l = np.interp((w - a) / b, *zip(*front)); f = np.minimum(f, np.maximum.reduce([weit * np.radians(np.abs(w - a) - b * (0.45 + 0.55 * np.clip(weit, 0, 1))), 0.40 - weit, (weit - l) * 0.6]))  # Front von Hand gezackt: (Lage quer im Keil, Weite)
-    stoss, d = klein(treppe(["#d8662c", "#f7a448", "#ffdc8c", "#fffbe6"], np.clip(1.23 - weit / 1.06 + 1.2 * np.clip(-f, 0, 0.05), 0, 1)), maske(f, 2))
-    wolken = staub([(0.00, 0.62, 0.17), (-0.17, 0.70, 0.12), (-0.20, 0.55, 0.11), (0.05, 0.79, 0.11), (-0.32, 0.63, 0.08)], [(0.71, 0.02, 0.13), (0.83, 0.11, 0.09), (0.82, -0.06, 0.11), (0.72, -0.14, 0.08)])
-    return fertig("horn_call", "krieger", "#ffc04d", wolken, (stoss, d), ding([(cut(horn2, loch), farbe), (union(*reif, rand, stueck), GOLD)], 0.76, (-0.20, -0.24), yaw=8, pitch=0, roll=8))
+    x, y = ebene(GR, AA); w = 58; vor = np.array([np.cos(np.radians(w)), np.sin(np.radians(w))]); mund = np.array([0.22, -0.13]); quer = np.degrees(np.arctan2(y - mund[1], x - mund[0])) - w; c, a = np.zeros((*x.shape, 3)), np.zeros(x.shape)
+    def kreis(weg, h, s):  # Abstand zum Kreis, der im Abstand weg vom Horn h weit nach beiden Seiten reicht und sich s weit vorwölbt
+        r = (h * h + s * s) / (2 * s); o = mund + vor * (weg + s - r); return np.sqrt((x - o[0]) ** 2 + (y - o[1]) ** 2) - r
+    for weg, h, s, dick in ((0.12, 0.21, 0.16, 0.105), (0.33, 0.33, 0.26, 0.165), (0.58, 0.45, 0.37, 0.235)):
+        vorn, hinten = kreis(weg, h, s), kreis(weg, h, s - dick); m = maske(np.maximum(vorn, -hinten), 2); t = np.clip(hinten, 0, None); t = t / (t + np.clip(-vorn, 0, None) + 1e-6)  # 0 = Rückkante, 1 = Front
+        c = auflegen(c, treppe(["#8e2c16", "#d9621f", "#ffa640", "#ffdc80", "#fffcee"], np.clip(np.interp(t, [0, 0.10, 0.24, 0.38, 0.56, 0.68, 0.82, 1], [0.0, 0.08, 0.27, 0.46, 0.55, 0.84, 0.97, 1.0]) + 0.0022 * quer, 0, 1)), m); a = np.maximum(a, m)
+    return fertig("horn_call", "krieger", "#ffc04d", klein(c, a), ding([(cut(horn2, loch), farbe), (union(*reif, rand, stueck), GOLD)], 0.72, (-0.22, -0.34), yaw=8, pitch=0, roll=16))
 
 
 # --- Baumeister -------------------------------------------------------------------------------------------------------
@@ -311,8 +309,8 @@ def arrow_rain():
 
 
 def dodge():
-    """Vermummter Schütze springt zur Seite weg: ganze Figur, stark geneigt, ein Bein noch gestreckt, eins angezogen. Der Umhang steht waagerecht nach hinten, am Absprung Staub, dahinter ein blasses Abbild."""
-    orange = Material(["#4a1408", "#a83c10", "#ee7a26", "#ffb866", "#fff0d2"], gloss=0.05, grain=flecken(0.3, 0.04), grain_by=0.08, edge=0.8); hose = mit(LEINEN, labs=LEINEN.labs - (0.02, 0, 0)); g = lambda *p: _vec3(p)
+    """Vermummter Schütze springt zur Seite weg: ganze Figur, stark geneigt, ein Bein noch gestreckt, eins angezogen. Der Umhang steht waagerecht nach hinten und ist das Hellste, die Kleidung bleibt dunkel, am Absprung Staub. Zwischen Kapuze und Halstuch schaut Haut heraus, ein leeres Gesicht liest man klein als Loch."""
+    orange = Material(["#4a1408", "#a83c10", "#ee7a26", "#ffb866", "#fff0d2"], gloss=0.05, grain=flecken(0.3, 0.04), grain_by=0.08, edge=0.8); hose = mit(LEINEN, labs=Material(["#17150d", "#3a3620", "#686138", "#9c9159", "#d8cf9c"]).labs); g = lambda *p: _vec3(p)
     H, N, K = g(0.02, -0.10, 0), g(0.40, 0.26, 0.02), g(0.63, 0.53, 0.04)  # Hüfte, Nacken, Kopf
     glied = lambda punkte, dicken: melt(0.05, *[rod(a, b, p, q) for a, b, p, q in zip(punkte[:-1], punkte[1:], dicken[:-1], dicken[1:])])
     bein1, bein2 = [g(-0.08, -0.14, -0.06), g(-0.44, -0.36, -0.08), g(-0.78, -0.62, -0.10)], [g(0.10, -0.18, 0.10), g(0.50, -0.20, 0.18), g(0.26, -0.50, 0.14)]
@@ -320,15 +318,15 @@ def dodge():
     stiefel = union(melt(0.05, rod((-0.60, -0.48, -0.09), (-0.80, -0.63, -0.10), 0.135, 0.125), rod((-0.80, -0.65, -0.10), (-0.98, -0.82, -0.08), 0.115, 0.085)), melt(0.05, rod((0.36, -0.38, 0.15), (0.24, -0.54, 0.14), 0.135, 0.125), rod((0.24, -0.58, 0.14), (0.44, -0.74, 0.16), 0.115, 0.09)))
     rumpf = melt(0.08, rod(H, N - (0.04, 0.05, 0), 0.20, 0.235), ball(N - (0.08, 0.12, 0), (0.27, 0.22, 0.20))); guertel = near(strap(rumpf, (0.09, -0.03, 0), (0.72, 0.68, 0), 0.10, 0.04), (0.09, -0.03, 0), radius=0.42)
     arme = union(glied([g(0.50, 0.14, 0.16), g(0.78, -0.02, 0.24), g(1.02, 0.14, 0.26)], [0.115, 0.095, 0.08]), glied([g(0.22, 0.26, 0.14), g(-0.02, 0.10, 0.22), g(-0.28, 0.12, 0.20)], [0.11, 0.09, 0.08])); haende = union(ball((1.07, 0.18, 0.26), 0.105), ball((-0.34, 0.13, 0.20), 0.10))
-    haube = uneven(melt(0.08, ball(K, (0.30, 0.31, 0.29)), rod(K + (-0.10, 0.16, -0.05), K + (-0.42, 0.24, -0.12), 0.17, 0.03)), lambda p: 0.5 + 0.5 * np.sin(p[:, 1] * 9 - p[:, 0] * 7), 0.012); gesicht = K + (0.07, -0.03, 0.27); hohl = ball(gesicht, (0.20, 0.215, 0.26))
-    dunkel = ball(K + (0.05, -0.03, 0.03), (0.215, 0.23, 0.20)); augen = union(*[ball(K + (0.07 + a, 0.0 + a * 0.3, 0.225), (0.048, 0.032, 0.03)) for a in (-0.075, 0.085)]); kragen = near(tube([(*(N + (np.cos(w) * 0.23, np.sin(w) * 0.10 + 0.03 + np.cos(w) * -0.08, np.sin(w) * -0.20 + 0.02)),) for w in np.linspace(0, 2 * np.pi, 19)], 0.070), N, radius=0.45)
+    haube = uneven(melt(0.08, ball(K, (0.30, 0.31, 0.29)), rod(K + (-0.10, 0.16, -0.05), K + (-0.42, 0.24, -0.12), 0.17, 0.03)), lambda p: 0.5 + 0.5 * np.sin(p[:, 1] * 9 - p[:, 0] * 7), 0.012); gesicht = K + (0.05, -0.02, 0.27); hohl = ball(gesicht, (0.205, 0.215, 0.26))
+    M = K + (0.04, -0.02, 0.055); kopf = ball(M, (0.20, 0.215, 0.20)); maske_ = common(ball(M - (0, 0.005, 0), (0.205, 0.22, 0.22)), lambda p: p[:, 1] - M[1] + 0.015 - 0.10 * (p[:, 0] - M[0])); vorn = lambda x, y: M + (x, y, 0.205 * np.sqrt(1 - (x / 0.20) ** 2 - (y / 0.215) ** 2))
+    augen = union(*[ball(vorn(u, 0.062 + 0.1 * u), (0.025, 0.036, 0.022)) for u in (-0.050, 0.088)], *[rod(vorn(u - 0.036 * k, 0.130 + 0.1 * u), vorn(u + 0.036 * k, 0.112 + 0.1 * u), 0.012) for u, k in ((-0.054, 1), (0.090, -1))])
+    kragen = near(tube([(*(N + (np.cos(w) * 0.23, np.sin(w) * 0.10 + 0.03 + np.cos(w) * -0.08, np.sin(w) * -0.20 + 0.02)),) for w in np.linspace(0, 2 * np.pi, 19)], 0.070), N, radius=0.45)
     tuch = curve([(0.46, 0.44), (0.16, 0.62), (-0.22, 0.62), (-0.62, 0.74), (-1.10, 0.70), (-0.92, 0.54), (-1.16, 0.38), (-0.88, 0.28), (-1.02, 0.08), (-0.56, 0.10), (-0.16, 0.02), (0.16, 0.06), (0.40, 0.16)], steps=5); falten = lambda p: 0.5 + 0.5 * np.sin((p[:, 1] - 0.10 * np.sin(p[:, 0] * 3.0) + 0.10 * p[:, 0]) * 19)
     welle = lambda p, t=plate(tuch, 0.16, 0.06): t(p - np.stack([0 * p[:, 0], 0 * p[:, 0], -0.22 + 0.08 * np.sin(p[:, 0] * 4.0)], 1)) * 0.75; umhang = near(uneven(welle, falten, 0.032), (-0.8, 0.38, -0.2), (0.3, 0.35, -0.2), 0.64)
-    figur = [(near(beine, (0, -0.45, 0), radius=0.95), hose), (near(rumpf, (0.2, 0.05, 0), radius=0.62), LEDER_DUNKEL), (near(arme, (0.35, 0.2, 0), radius=0.90), hose), (near(union(stiefel, haende), (0.0, -0.4, 0), radius=1.4), LEDER_HELL), (near(union(cut(haube, hohl), kragen), K, radius=0.66), orange), (dunkel, Material(["#0a0a12", "#141620", "#1e222e", "#2c3240", "#444c5c"], gloss=0)), (augen, Material(["#fff2c0", "#fffbe6", "#ffffff"], glow=1.0)), (guertel, GOLD)]
+    figur = [(near(beine, (0, -0.45, 0), radius=0.95), hose), (near(rumpf, (0.2, 0.05, 0), radius=0.62), LEDER_DUNKEL), (near(arme, (0.35, 0.2, 0), radius=0.90), hose), (near(union(stiefel, haende), (0.0, -0.4, 0), radius=1.4), LEDER_HELL), (near(union(cut(haube, hohl), kragen), K, radius=0.66), orange), (kopf, Material(["#5a2a1e", "#b06c4c", "#eaaf84", "#fcd9b6", "#fff2e0"], gloss=0.1, edge=0.3, glow=0.3)), (maske_, Material(["#10141d", "#232c39", "#3d4a59", "#667584", "#a8b6bf"], gloss=0.05)), (augen, Material(["#0c0608", "#1c0f10", "#2c191a", "#4a2e2c", "#fff4e4"], gloss=0.6, tight=40, edge=0)), (guertel, GOLD)]
     hinten = [teil for a, b, w in ((0.00, 0.96, 160), (0.20, 1.02, 171)) for teil in versetzen(pfeil(1.1, 0.85, 0.24), (a + np.sin(np.radians(w)) * 0.55, b + np.cos(np.radians(w)) * 0.55, -0.42), -w, 1.0, 0.75)]  # Köcher: zwei Pfeile schauen über die Schulter
-    k = dict(yaw=-6, pitch=4); e = einpassen([*figur, *hinten, (umhang, orange)], {**KAMERA["faehigkeit"], **k}, 0.84); s = 1.12 / e["zoom"]; lage = lambda teile, dx, dy, fein: photo(teile, None, GR, outline=0, shadow=0, aa=fein, **{**KAMERA["faehigkeit"], **k}, zoom=e["zoom"], shift=(e["shift"][0] + (0.02 + dx) * s, e["shift"][1] + (0.10 + dy) * s))
-    x, y = ebene(GR, 1); luft = 1 - stufe(np.maximum(np.abs(x), np.abs(y)), 0.70, 0.90); abbild = (to_linear(np.array(rgb("#32819a"))) * np.ones((GR, GR, 1)), np.clip(weich(np.asarray(lage(figur, -0.24, -0.02, 1).getchannel("A"), float) / 255, GR * 0.006) * 2 - 0.5, 0, 1) * 0.85 * luft * stufe(-x, 0.24, 0.46))
-    return fertig("dodge", "schuetze", "#c8f0ff", (*abbild, 0.012), staub([(-0.60, -0.68, 0.155), (-0.79, -0.71, 0.105), (-0.42, -0.72, 0.115), (-0.54, -0.77, 0.11), (-0.27, -0.75, 0.07)], [(-0.14, -0.62, 0.045)]), entwickeln(lage([*figur, *hinten, (umhang, orange)], 0, 0, AA), **WERTE))
+    return fertig("dodge", "schuetze", "#c8f0ff", staub([(-0.60, -0.68, 0.155), (-0.79, -0.71, 0.105), (-0.42, -0.72, 0.115), (-0.54, -0.77, 0.11), (-0.27, -0.75, 0.07)], [(-0.14, -0.62, 0.045)]), ding([*figur, *hinten, (umhang, orange)], 0.84, (0.02, 0.10), yaw=-6, pitch=4))
 
 
 ALLE = ["fireball", "frost_ring", "fire_chunk", "healing_ring", "blessing", "great_healing", "storm_run", "whirl", "horn_call", "work_rush", "blast_charge", "all_hands", "dodge", "arrow_fan", "arrow_rain"]

@@ -24,6 +24,12 @@ def _ruhiger_spiegel(r):
     v = v + 0.85 * bahn(-0.50, 0.13, 0.07) * stufe(up, -0.60, 0.10) + 0.34 * bahn(0.34, 0.07, 0.05) * stufe(up, -0.8, 0.2); return np.clip(v + 0.35 * stufe(r @ KEY, 0.80, 1.0), 0.02, 1.1)
 
 
+def _blanker_spiegel(r):
+    """Spiegelbild für gewölbte Bronze: heller Himmel, darunter mit klarer Kante der dunklere Boden, links eine harte senkrechte Lichtbahn, nach rechts dunkler."""
+    up = r[:, 1] + 0.15 * r[:, 0]; x = r[:, 0] + 0.10 * r[:, 1]; himmel = 0.72 + 0.34 * stufe(up, 0.05, 0.75); boden = 0.34 + 0.16 * stufe(-up, 0.1, 0.7) - 0.08 * stufe(up, -0.20, 0.05)
+    v = boden + (himmel - boden) * stufe(up, 0.06, 0.12); return np.clip(v + 0.46 * stufe(np.abs(x + 0.42), 0.13, 0.09) - 0.16 * stufe(x, 0.05, 0.75), 0.02, 1.15)
+
+
 def beule(teil, feld_, hoch):
     """Wie uneven(), aber die Beulen laufen nach außen weich aus: Riemen und Nähte, die sich anschmiegen, bekommen sonst Streifen."""
     def f(p):
@@ -50,7 +56,7 @@ HORN = mit(FEDER, labs=FEDER.labs * [0.95, 1, 1] + [0, 0.002, 0.012], grain=flec
 HUELSE = mit(MESSING, labs=np.array([oklab(rgb(c)) for c in ("#2a1408", "#7a4a10", "#cf9c28", "#f4d560", "#ffeea8")]), metal=0.55, gloss=0.5)  # Messing in großen Flächen: Schatten wärmer (sonst oliv), Glanz nicht ausgebrannt
 PANZER = mit(EISEN, labs=EISEN.labs * [[1], [1], [1], [1], [0.93]], metal=0.68, gloss=0.10, tight=8, grain=flecken(0.4, 0.06), grain_by=0.08, spiegel=_ruhiger_spiegel)  # Brustplatten und Schulterkappen: weicher Glanz ohne harte Kante
 PLATTE = mit(EISEN, labs=EISEN.labs * [[1], [1], [1], [1], [0.95]], metal=0.48, gloss=0.35, grain=flecken(0.4, 0.06), grain_by=0.12)  # Eisen in großen Flächen: ruhiger, ohne Hammerspuren
-BRONZE_GUSS = mit(BRONZE, labs=BRONZE.labs * [[1], [1], [1], [1], [0.95]] + [[0.03, 0, 0], [0.06, 0, 0], [0.04, 0, 0], [0, 0, 0], [0, 0, 0]], metal=0.74, gloss=0.12, tight=8, spiegel=_ruhiger_spiegel)
+BRONZE_GUSS = mit(BRONZE, labs=BRONZE.labs * [1, 1.15, 1.15] + [[0.04, 0, 0], [0.09, 0, 0], [0.07, 0, 0], [0.02, 0, 0], [0, 0, 0]], metal=0.80, gloss=0.12, tight=8, spiegel=_blanker_spiegel)  # so hell wie Barren und Klingen, sonst liest man die Rüstung als Leder
 BLEI = Material(["#10131d", "#333a49", "#6a7280", "#a0a7b0", "#eceff0"], gloss=0.30, tight=9, metal=0.08, grain=flecken(0.25, 0.05), grain_by=0.14, edge=0.7)
 SEELE = mit(PULVER, grain=None, edge=0.0, gloss=0.0)  # das Dunkel im Lauf
 DUNKLES_LEDER = mit(LEDER_DUNKEL, grain_by=0.10, edge=0.35, labs=LEDER_DUNKEL.labs * [[1], [0.95], [0.85], [0.82], [0.85]])  # deutlich dunkler als helles Leder und Schaftholz
@@ -112,19 +118,23 @@ def pistol():
 
 
 def machine_gun():
-    """Frühes Maschinengewehr: große Trommel mit Messingdeckel, drei gebündelte Läufe mit Schellen, kurzer Holzkolben. Die goldene Scheibe unterscheidet es klein von der Pistole."""
-    achse = 0.16; um = [(achse + 0.118 * np.sin(w), 0.118 * np.cos(w)) for w in np.radians((90, 210, 330))]; rohre = near(union(*[cut(_x(0.16, 1.62, 0.100, y=y, z=z), _x(1.45, 1.9, 0.062, y=y, z=z, rund=0.01)) for y, z in um]), (0.2, achse, 0), (1.62, achse, 0), 0.26)
-    seelen = near(union(*[_x(1.40, 1.585, 0.070, y=y, z=z, rund=0.01) for y, z in um]), (1.40, achse, 0), (1.58, achse, 0), 0.24); buendel = _x(0.0, 1.8, 0.235, y=achse)
-    schellen = union(*[near(strap(buendel, (x, achse, 0), (1, 0, 0), b, h, 0.02), (x, achse, 0), radius=0.36) for x, b, h in ((0.66, 0.11, 0.045), (1.06, 0.11, 0.045))], *[near(cut(strap(buendel, (1.46, achse, 0), (1, 0, 0), 0.15, 0.055, 0.025)), (1.46, achse, 0), radius=0.36)])
-    mantel = near(union(_x(0.10, 0.50, 0.245, y=achse, rund=0.04), *[_x(x, x + 0.085, 0.285, y=achse, rund=0.03) for x in (0.18, 0.35)]), (0.1, achse, 0), (0.5, achse, 0), 0.33)
-    kasten = box((-0.30, 0.12, 0), (0.42, 0.245, 0.205), 0.06); oben = near(box((-0.30, 0.385, 0), (0.27, 0.065, 0.14), 0.035), (-0.30, 0.385, 0), radius=0.36)
-    m = (-0.02, -0.30); trommel = near(cylinder((*m, -0.17), (*m, 0.235), 0.445, rounding=0.05), (*m, 0.03), radius=0.52); scheibe = cylinder((*m, 0.18), (*m, 0.275), 0.415, rounding=0.035)
-    loecher = [np.array([m[0] + 0.268 * np.cos(w), m[1] + 0.268 * np.sin(w)]) for w in np.radians(np.arange(6) * 60 + 20)]; deckel = near(cut(scheibe, *[cylinder((*q, 0.24), (*q, 0.40), 0.078, 0.088, 0.01) for q in loecher]), (*m, 0.2), radius=0.48)
-    dunkel = near(union(*[cylinder((*q, 0.19), (*q, 0.248), 0.090, rounding=0.01) for q in loecher]), (*m, 0.2), radius=0.42); nabe = near(union(cylinder((*m, 0.25), (*m, 0.325), 0.120, rounding=0.03), ball((*m, 0.325), (0.060, 0.060, 0.045))), (*m, 0.29), radius=0.18)
-    kolben = plate(curve([(-0.62, 0.30), (-0.84, 0.27), (-1.14, 0.24), (-1.20, -0.08), (-1.18, -0.42), (-1.06, -0.46), (-0.86, -0.24), (-0.62, -0.08)], steps=5), 0.31, 0.08); kolben = beule(kolben, lambda p: facets(p, 0.3, 4, (0.5, 1, 1)), 0.006); platte = near(common(grow(kolben, 0.038), lambda p: p[:, 0] + 1.06), (-1.15, -0.1, 0), radius=0.46)
-    griff_h = near(holm(curve([(-0.56, -0.06), (-0.63, -0.32), (-0.74, -0.66)], False, 4), [0.135, 0.130, 0.120, 0.120, 0.125, 0.130, 0.135, 0.145, 0.145], 0.135, 0.07), (-0.56, -0.1, 0), (-0.74, -0.66, 0), 0.20)
-    hebel = near(union(rod((-0.44, 0.17, 0.18), (-0.44, 0.17, 0.30), 0.042), ball((-0.44, 0.17, 0.33), 0.078)), (-0.44, 0.17, 0.26), radius=0.20)
-    return [(rohre, PLATTE), (union(kasten, oben, trommel, mantel), STAHL_DUNKEL), (union(seelen, dunkel), SEELE), (union(deckel, nabe, schellen, platte, hebel), HUELSE), (union(near(kolben, (-0.7, 0.05, 0), (-1.05, -0.06, 0), 0.46), griff_h), NUSS)], "werkzeug", dict(dreh=WAFFE)
+    """Frühes Maschinengewehr: drei Läufe mit offenen Mündungen, langer Kolben, kleine Trommel, aus der ein Gurt mit vier dicken Patronen hängt. Den Gurt erkennt man auch klein, die alte goldene Scheibe las sich als Wagenrad einer Kanone."""
+    achse = 0.10; um = [(achse + 0.185 * np.sin(w), 0.185 * np.cos(w)) for w in np.radians((45, 165, 285))]; vorn = lambda teil, ab, r: near(teil, (ab, achse, 0), (1.70, achse, 0), r)
+    rohre = vorn(union(*[cut(_x(0.20, 1.66, 0.100, y=y, z=z), _x(1.40, 1.95, 0.092, y=y, z=z, rund=0.01)) for y, z in um]), 0.15, 0.36)
+    muender = vorn(union(*[cut(_x(1.48, 1.72, 0.140, y=y, z=z, rund=0.035), _x(1.40, 1.95, 0.094, 0.104, y=y, z=z, rund=0.01)) for y, z in um]), 1.45, 0.38); seelen = vorn(union(*[_x(1.40, 1.695, 0.098, y=y, z=z, rund=0.01) for y, z in um]), 1.45, 0.32)
+    schellen = union(*[near(strap(_x(0.0, 1.8, 0.285, y=achse), (x, achse, 0), (1, 0, 0), 0.12, 0.05, 0.02), (x, achse, 0), radius=0.45) for x in (0.52, 1.26)])
+    kasten = union(box((-0.12, 0.08, 0), (0.33, 0.225, 0.20), 0.06), near(box((-0.14, 0.32, 0), (0.24, 0.06, 0.13), 0.035), (-0.14, 0.32, 0), radius=0.36), near(_x(0.08, 0.32, 0.300, y=achse, rund=0.05), (0.20, achse, 0), radius=0.40))
+    kolben = plate(curve([(-0.34, 0.22), (-0.56, 0.16), (-0.80, 0.12), (-1.16, 0.10), (-1.52, 0.08), (-1.58, -0.16), (-1.54, -0.42), (-1.42, -0.45), (-1.08, -0.24), (-0.80, -0.12), (-0.56, -0.12), (-0.34, -0.10)], steps=5), 0.29, 0.08)
+    kolben = beule(kolben, lambda p: facets(p, 0.3, 4, (0.5, 1, 1)), 0.006); platte = near(common(grow(kolben, 0.034), lambda p: p[:, 0] + 1.44), (-1.5, -0.18, 0), radius=0.46)
+    buegel = near(holm(curve([(-0.34, -0.12), (-0.38, -0.33), (-0.54, -0.38), (-0.70, -0.27), (-0.72, -0.12)], False, 5), 0.040, 0.065, 0.02), (-0.5, -0.24, 0), radius=0.36)
+    m = (0.0, -0.27); trommel = near(union(cylinder((*m, -0.20), (*m, 0.24), 0.285, rounding=0.05), cylinder((*m, 0.20), (*m, 0.272), 0.16, rounding=0.03)), (*m, 0.02), radius=0.42); rand = near(ring((*m, 0.225), (0, 0, 1), 0.253, 0.036), (*m, 0.22), radius=0.34)
+    c, s = np.cos(np.radians(42)), np.sin(np.radians(42)); huelsen, kugeln, weg = [], [], []  # Gurt: im Bild gedacht (rechts, hoch, Drehung), hängt also nach unten, obwohl die Waffe schräg liegt
+    for u, v, w in ((0.52, -0.20, 40), (0.70, -0.42, 26), (0.77, -0.70, 8), (0.72, -0.98, -10)):
+        o = (c * u + s * v, c * v - s * u, 0.20); weg.append(o[:2]); lege = lambda teil: near(move(turn(teil, roll=w - 42), o), o, radius=0.35)
+        huelsen.append(lege(union(_x(-0.23, 0.10, 0.092, rund=0.02), _x(-0.24, -0.17, 0.105, rund=0.015)))); kugeln.append(lege(melt(0.02, _x(0.07, 0.143, 0.074, rund=0.02), ball((0.143, 0, 0), (0.138, 0.074, 0.074)))))
+    weg = curve(weg, False, 4); weg = np.concatenate([weg[:1] - (weg[1] - weg[0]) * 2.3, weg, weg[-1:] + (weg[-1] - weg[-2]) * 2.0]); gurt = near(holm(weg, 0.135, 0.022, 0.015, 0.155), (*weg[len(weg) // 2], 0.15), radius=0.85)
+    return [(rohre, PLATTE), (muender, mit(EISEN, grain_by=0.04, metal=0.5)), (union(kasten, trommel, buegel), mit(PLATTE, labs=(PLATTE.labs + STAHL_DUNKEL.labs) / 2)), (seelen, SEELE), (union(schellen, platte, rand, *huelsen), HUELSE),
+        (near(kolben, (-0.45, 0.05, 0), (-1.45, -0.16, 0), 0.46), NUSS), (union(*kugeln), BLEI), (gurt, DUNKLES_LEDER)], "werkzeug", dict(dreh=dict(WAFFE, yaw=-32))  # etwas mehr von vorn: Man sieht in die Mündungen
 
 
 def rocket_launcher():
@@ -181,6 +191,11 @@ def leather_pouch():
     return [(beutel, LEDER_HELL), (stueck, LEDER_DUNKEL), (union(hals, schnur, naht), SCHNUR), (perlen, MESSING)], "behaelter"
 
 
+def glanz(werkstoff, form, kraft):
+    """Harter heller Glanz auf einer Platte: wo form(x, y) negativ ist, kraft Stufen heller. Weiche Spiegelung allein liest sich klein als Leder."""
+    return mit(werkstoff, grain=lambda p: werkstoff.grain(p) + kraft / werkstoff.grain_by * stufe(form(p[:, 0], p[:, 1]), 0.007, -0.007) * (p[:, 2] > 0))
+
+
 def _rumpf(hoehen, weiten, tiefen, rund=2.5):
     """Oberkörper als hohle Form: Weite und Tiefe je Höhe y, dazwischen weich. Ergibt den Abstand zur geschlossenen Haut."""
     y = np.linspace(hoehen[0], hoehen[-1], 1200); k = np.hanning(323)[1:-1]; weich_ = lambda v: np.convolve(np.pad(np.interp(y, hoehen, v), 160, mode="edge"), k / k.sum(), "valid")  # fein und glatt, sonst zeigt der Glanz Stufen
@@ -215,7 +230,7 @@ def bronze_armor():
             knoepfe.append(niete(o + matrix(yaw=k * (62 - w * 0.9), pitch=-30 - 3 * j) @ np.array([0, -0.37, 0.03]), matrix(yaw=k * (62 - w * 0.9), pitch=-30) @ np.array([0, 0, 1]), 0.05, seed=j))
     gurte = [near(strap(grow(haut, 0.03), (k * 0.50, 0.7, 0), (1, 0.25 * k, 0), 0.19, 0.07, 0.025), (k * 0.50, 0.78, 0.05), radius=0.34) for k in (1, -1)]
     knoepfe += [niete(_auftreffen(gurte[0 if k > 0 else 1], [(0, -0.12, 1)], (k * 0.46, 0.72, 0))[0][0], (0, 0.4, 1), 0.065, seed=9 + k) for k in (1, -1)]
-    return [(schale, BRONZE_GUSS), (rand, BRONZE_GUSS), (futter, LEDER_DUNKEL), (union(*streifen, *gurte), mit(DUNKLES_LEDER, labs=DUNKLES_LEDER.labs + [0.035, 0, 0])), (near(union(*knoepfe), (0, -0.15, 0), radius=1.25), MESSING)], "behaelter"
+    return [(schale, BRONZE_GUSS), (rand, mit(BRONZE_GUSS, edge=1.3)), (futter, LEDER_DUNKEL), (union(*streifen, *gurte), mit(DUNKLES_LEDER, labs=DUNKLES_LEDER.labs - [0.04, 0, 0])), (near(union(*knoepfe), (0, -0.15, 0), radius=1.25), MESSING)], "behaelter"
 
 
 def iron_armor():
@@ -240,7 +255,9 @@ def iron_armor():
         (o,), (n,), _ = _auftreffen(union(brust, *lamellen), [(0, 0, 1)], (x, y, 0)); nieten.append(niete(o, n, 0.046, seed=int(x * 50 + 60)))
     gurte = [near(common(strap(grow(haut, 0.05), (k * 0.45, 0.7, 0), (1, 0.25 * k, 0), 0.18, 0.06, 0.025), box((k * 0.45, 1.0, 0), (0.4, 0.48, 1), 0.02)), (k * 0.43, 0.75, 0.10), radius=0.52) for k in (1, -1)]
     nieten += [niete(_auftreffen(g, [(0, 0, 1)], (k * 0.41, 0.585, 0))[0][0], (0, 0.3, 1), 0.050, seed=k + 3) for g, k in zip(gurte, (1, -1))]
-    return [(brust, PANZER), (rand, PANZER), (futter, LEDER_DUNKEL), (union(*lamellen), PANZER), (union(*schultern), PANZER), (kragen, STAHL_DUNKEL), (union(*gurte), LEDER_DUNKEL), (near(union(*nieten), (0, 0, 0.2), radius=1.35), MESSING)], "behaelter"
+    quer = lambda x, y, u, b: np.abs((x - u) * 0.87 - (y - 0.25) * 0.5) - b
+    bahnen = lambda x, y: np.maximum(np.minimum(quer(x, y, -0.32, 0.075), quer(x, y, -0.15, 0.022)), x + 0.02)  # nur links vom Grat, rechts knickt die Platte weg
+    return [(brust, glanz(mit(PANZER, labs=PANZER.labs + [[0.06, 0, 0], [0.11, 0, 0], [0.08, 0, 0], [0.02, 0, 0], [0, 0, 0]]), bahnen, 0.38)), (rand, PANZER), (futter, LEDER_DUNKEL), (union(*lamellen), PANZER), (union(*schultern), PANZER), (kragen, STAHL_DUNKEL), (union(*gurte), LEDER_DUNKEL), (near(union(*nieten), (0, 0, 0.2), radius=1.35), MESSING)], "behaelter"
 
 
 def backpack():

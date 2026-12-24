@@ -29,9 +29,9 @@ Grünspan, Rinde und andere Beläge enden hart an den Bruchkanten: als Vieleck v
 
 ## Fähigkeiten
 `feld(klasse, licht)` ist der Hintergrund: Farbe je Klasse aus `KLASSEN` (Magier Indigo, Heiler Grün, Krieger Rot, Baumeister Bernstein, Schütze Petrol), licht = `"color"` der Fähigkeit aus `classes.json`.
-Motiv füllt 75 bis 85 % und ist deutlich heller als das Feld, die Ecken bleiben ruhig. Unten rechts steht im Spiel der Buchstabe der Taste (rund ein Drittel breit und hoch): dort nichts Helles und nichts, woran man das Motiv erkennt, zur Not `ecke=` in `fertig()`.
+Motiv füllt 75 bis 85 % und ist deutlich heller als das Feld, die Ecken bleiben ruhig. Unten rechts steht im Spiel der Buchstabe der Taste (rund ein Drittel breit und hoch): dort nichts Helles und nichts, woran man das Motiv erkennt. Lieber das Motiv verschieben als die Ecke abdunkeln: Das legt einen grauen Schleier darüber.
 Das Feld des Baumeisters ist heller als die anderen (`HELL`), Braun verschwindet im braunen Fenster. Staub kommt überall aus `staub()`. Reihenfolge: `feld` → `schein` → Schichten mit `auflegen` → `fertig_flach`.
-Flammen, Wind, Schweife: `zungen()` in drei bis vier Tönen mit klaren Rändern, dunkel außen, hell innen. Feste Dinge (Hammer, Fass, Stiefel) mit `photo()` als Modell bauen, `entwickeln()`, dann `auflegen()`.
+Flammen, Wind, Schweife: `zungen()` in drei bis vier Tönen mit klaren Rändern, dunkel außen, hell innen. Schall und Druck: zwei bis drei gewölbte Sicheln, nach außen größer, vorn hell, hinten dunkel. Ein Gesicht braucht Haut, Augen auf Schwarz liest man klein als Loch. Feste Dinge (Hammer, Fass, Stiefel) mit `photo()` als Modell bauen, `entwickeln()`, dann `auflegen()`.
 Heilergrün auf Grün, Gelb auf Bernstein, Rosa auf Rot: Motiv fast weiß im Kern, dunkler Saum in der Schattenfarbe des Feldes.
 
 ## Verboten
@@ -42,11 +42,12 @@ Verläufe über Kanten hinweg · Zufallsrauschen als Oberfläche · gerade Reihe
 |---|---|---|
 | Stein wie Kartoffel oder Orangenhaut | `rau` zu groß, zu viele Splitter | `rau=0.003`, `flaechen` 10 bis 14, `schalen` 7 bis 16 |
 | Kästchen oder Gitter im Leder | `noise()` als Beule benutzt | `waves()` für die Form, `noise()` nur für Farbe |
+| Rüstung wie Leder oder Haut | Platten so dunkel wie die Riemen, weicher Glanz | Platten heller, harte Himmelskante oder schräge Lichtbahn (`BRONZE_GUSS`, `glanz()`), Riemen deutlich dunkler |
 | Metall wie Plastik | Fläche spiegelt nur einen Ton | Schliff, Kehle oder Fase einbauen, damit Flächen verschieden stehen |
 | Dunkles verschwindet im Feld | große dunkle Fläche am Umriss | helleren Werkstoff an den Rand, Kante breiter, `kante=0.25` in `bild()` |
 | Schwarzes Loch um Erz | `mulde` zu groß | `mulde=-0.12` |
 | Teil abgeschnitten oder fehlt | `near()` zu eng | Hülle größer, das Teil muss ganz hineinpassen |
 | Lichtschein mit gerader Kante | Motiv zu nah am Rand | `fuelle=0.84` |
 | Henkel sieht aus wie bei einer Tasse | Loch im Umriss | Riemen an den Körper anlegen |
-| Etwas ganz anderes | Zeichen mit fester Bedeutung | Vermeiden: heller Pelzrand am Stiefel (Nikolaus), gleiche Bögen hintereinander (Funkzeichen), gleiche schmale Strahlen (Finger), glattes Rohr mit Messingringen (Fernrohr), zwei Flammenspitzen (Tulpe), blanke runde Körner (Beeren), gerade Platte am Stiel (Beil) |
+| Etwas ganz anderes | Zeichen mit fester Bedeutung | Vermeiden: heller Pelzrand am Stiefel (Nikolaus), gleiche Bögen hintereinander (Funkzeichen), gleiche schmale Strahlen (Finger), glattes Rohr mit Messingringen (Fernrohr), zwei Flammenspitzen (Tulpe), blanke runde Körner (Beeren), gerade Platte am Stiel (Beil), goldene Scheibe am Rohr (Kanone mit Wagenrad; vier dicke Patronen am Gurt sagen auch klein Maschinengewehr), graue Platte am Bein (Gips) |
 | Dauert länger als eine Minute | jedes Teil wird überall gerechnet | kleine Teile in `near()`, Farben prüfen mit 128 |
