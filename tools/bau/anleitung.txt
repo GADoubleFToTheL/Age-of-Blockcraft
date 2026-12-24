@@ -15,8 +15,9 @@ DAS DORF WÄCHST (neu)
 Bisher gingen Leute verloren: Wer das dritte Lager vor der ersten Hütte baute,
 bekam die zwei Sammler dieses Lagers nie. Jetzt warten sie.
 - Jedes fertige Lager bringt zwei Sammler mit. Ist kein Platz für sie, steht
-  unten "Kein Platz (4 von 4) – bau eine Hütte für die neuen Leute". Sobald
-  die Hütte fertig ist, kommen sie von selbst.
+  unten "Kein Platz (4 von 4) – bau eine Hütte für die neuen Leute" (nicht,
+  solange du gerade einen Bauplatz wählst). Sobald die Hütte fertig ist,
+  kommen sie von selbst.
 - Oben links steht jetzt, wie viele Plätze im Dorf vergeben sind und wie viele
   es gibt: "Leute 4/9". Soldaten zählen mit, auch die in Ausbildung. Wer auf
   einen Platz wartet, steht dahinter: "Leute 4/4 (2 warten)".
@@ -388,8 +389,9 @@ Rechte Maustaste Befehl an die Ausgewählten:
 X                Ausgewählte freigeben (sie entscheiden wieder selbst)
 Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kaserne, ab Bronzezeit
                  Schmelze und Schmiede, ab Eisenzeit Rennofen, Kristall-
-                 schrein und Runentisch), dann Platz wählen und
-                 Linksklick; Rechtsklick oder Esc bricht ab
+                 schrein und Runentisch, ab Pulverzeit Pulvermühle), dann
+                 Platz wählen und Linksklick; Rechtsklick oder Esc bricht
+                 ab. Mit der Maus darauf zeigen: was das Gebäude bringt
 
 NEU: PULVERZEIT UND SCHUSSWAFFEN
 --------------------------------

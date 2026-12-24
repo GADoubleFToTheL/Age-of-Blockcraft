@@ -1,7 +1,7 @@
 {
 	"hut": {
 		"name": "Hütte",
-		"description": "Platz für {places} weitere Leute. Wer schon auf einen Platz wartet, kommt sofort.",
+		"description": "Platz für {places} weitere Leute. Wer schon wartet, kommt, sobald ein Platz frei ist.\nSammler kommen mit einem Lager, Soldaten aus der Kaserne.",
 		"age": 1,
 		"cost": {
 			"wood": 30
@@ -22,7 +22,7 @@
 	},
 	"storehouse": {
 		"name": "Lager",
-		"description": "Hier liefern deine Leute ab, was sie sammeln.\nBringt {people} neue Leute mit, sobald im Dorf Platz für sie ist.",
+		"description": "Hier liefern deine Leute ab, was sie sammeln, und du nimmst dir Rohstoffe heraus.\nBringt {people} Sammler mit, sobald im Dorf Platz für sie ist.",
 		"age": 1,
 		"cost": {
 			"wood": 20
@@ -58,7 +58,7 @@
 	},
 	"workbench": {
 		"name": "Werkbank",
-		"description": "Hier stellst du Werkzeug und Waffen aus Holz und Stein her.",
+		"description": "Hier stellst du Werkzeug und Waffen her:\nerst aus Holz, mit der passenden Forschung auch aus Stein.",
 		"age": 1,
 		"cost": {
 			"planks": 6
@@ -211,7 +211,7 @@
 	},
 	"smithy": {
 		"name": "Schmiede",
-		"description": "Hier stellst du Werkzeug, Waffen und Rüstung aus Bronze und Eisen her,\nspäter auch Schusswaffen und Munition.",
+		"description": "Hier stellst du Werkzeug, Waffen und Rüstung her: erst aus Bronze, später aus Eisen.\nMit der passenden Forschung auch Schusswaffen und Munition.",
 		"age": 2,
 		"requires_tech": "bronze_tools",
 		"cost": {
@@ -237,7 +237,7 @@
 	},
 	"crystal_shrine": {
 		"name": "Kristallschrein",
-		"description": "Macht {output} aus {input}. Mana brauchst du zum Verzaubern und für die Magie.",
+		"description": "Hier machst du aus {input} {output}.\nMana brauchst du zum Verzaubern und für Forschungen der Magie.",
 		"age": 3,
 		"requires_tech": "rune_lore",
 		"cost": {

@@ -155,3 +155,10 @@ Magier kreist genauso, Leicht, Minute 15: 2070 (3). Schütze mit 300 geschenkten
 Leicht:	30:2 37:3 44:3 50:5 57:6
 Mittel:	20:4 25:6 29:8 34:10 39:12 44:14 48:14 53:12 58:13
 Schwer:	15:6 22:9 28:12 36:15 43:18 50:21 56:24
+
+# Leute eines Lagers warten auf Platz (Fahrplan 1.2, Dezember 2026)
+## dorf.gd, Normal, RAID=tot, 61 min, LEICHT=1: Angriffe wie vorher. Beim Gegner wartete nur auf „Schwer“ jemand: zwei Sammler in Minute 11,
+## wenige Sekunden lang, bis die nächste Hütte stand. Auf „Leicht“ und „Mittel“ hatte jedes seiner Lager beim Fertigwerden Platz.
+Leicht:	30:2 37:3 43:3 50:3 57:3
+Mittel:	20:4 25:6 30:8 34:10 39:12 44:14 49:14 54:13 59:13
+Schwer:	15:6 22:9 29:12 36:15 42:18 49:21 56:24

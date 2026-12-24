@@ -289,7 +289,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Soldaten kosten Holz, Bronze und Eisen. Nahrung gibt es noch nicht.
 - Die KI nutzt keine Magie.
 - Die KI bekommt nichts geschenkt (`help_per_minute` ist leer). Erze findet sie nur mit Glück beim Graben. Die Eisenzeit erreicht
-  sie im Modus Normal auf „Mittel“ nach 22 bis 28 Minuten, auf „Schwer“ nach 20 bis 28, auf „Leicht“ nach 41 bis 46.
+  sie im Modus Normal auf „Mittel“ nach 22 bis 28 Minuten, auf „Schwer“ nach 19 bis 28, auf „Leicht“ nach 40 bis 51.
 
 **Stand Etappe 16 (stärkeres Gegner-Volk, umgesetzt; alle Zahlen gelten für „Mittel“):**
 - Vorher kamen immer nur drei Keulenkämpfer, denn die Sammler standen sich im Weg und der Bauplan wartete stur auf jeden

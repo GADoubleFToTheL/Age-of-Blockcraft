@@ -97,6 +97,14 @@ func test_site_is_built_step_by_step() -> void:
 	assert_bool(_storehouse(Vector3i.ZERO, false).is_finished()).is_true()  # ohne Baustelle sofort fertig
 
 
+## Ein Spielstand darf nicht mehr Wartende nennen, als "spawns" Leute hat (z. B. weil die Daten inzwischen weniger nennen).
+func test_loading_never_waits_for_more_people_than_the_data_has() -> void:
+	var storehouse: Building = _storehouse(Vector3i.ZERO, false)
+	for case: Array in [[99, 2], [1, 1], [-5, 0]]:
+		storehouse.load_state({"progress": 1.0, "waiting": case[0]})
+		assert_int(storehouse.waiting).is_equal(case[1])
+
+
 func test_pick_nearest_building_on_ray() -> void:
 	var near: Building = _storehouse(Vector3i(5, 0, 0), false)
 	var far: Building = _storehouse(Vector3i(15, 0, 0), false)

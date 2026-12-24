@@ -46,7 +46,7 @@
 				"hot_ovens": {
 					"name": "Heiße Öfen",
 					"level": 1,
-					"description": "Schmelze, Rennofen und Pulvermühle in deinem Dorf arbeiten 50 % schneller.",
+					"description": "Schmelze, Rennofen und Pulvermühle in deinem Dorf arbeiten 50 % schneller, als am Bauknopf steht.",
 					"effects": [
 						{ "stat": "recipe_speed", "op": "mul", "value": 1.5 }
 					]
