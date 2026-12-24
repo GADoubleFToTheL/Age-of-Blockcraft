@@ -12,6 +12,7 @@ var _modes: Dictionary
 var _difficulties: Dictionary
 var _classes: Dictionary
 var _block_names: Array
+var _cloth: Color  ## Volksfarbe des Spielers
 var _slots_box: VBoxContainer  ## Seite 1: die Speicherplätze
 var _mode_box: VBoxContainer  ## Seite 2 bis 4: Spielmodus, Schwierigkeitsgrad, dann Klasse wählen
 var _status: Label
@@ -26,6 +27,7 @@ func _ready() -> void:
 	_difficulties = GameData.load_json(GameData.DIFFICULTIES_PATH)
 	_classes = GameData.load_json(GameData.CLASSES_PATH).get("classes", {})
 	_block_names = WorldAccess.block_names(GameData.load_json(GameData.BLOCKS_PATH))
+	_cloth = Color.html(String(GameData.load_json(GameData.PLAYER_PATH).get("cloth", "#ffffff")))
 	var background := ColorRect.new()
 	background.color = Color("#2f3b2a")
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -171,7 +173,7 @@ func _figure_view(entry: Dictionary) -> SubViewportContainer:
 	stage.own_world_3d = true
 	stage.transparent_bg = true
 	stage.msaa_3d = Viewport.MSAA_4X
-	var figure: Figure = Figure.create(String(entry.get("model", "")), Player.BODY_HEIGHT, Color.html(String(entry.get("tint", "#ffffff"))))
+	var figure: Figure = Figure.create(String(entry.get("model", "")), Player.BODY_HEIGHT, _cloth)
 	if figure != null:
 		figure.rotation_degrees.y = 20.0
 		stage.add_child(figure)

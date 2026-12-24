@@ -1,7 +1,8 @@
 # Stil der Bilder: eine Seite für alle
 
 Ein Bild ist eine Funktion, die `modell, art` (oder `modell, art, dict(…)`) zurückgibt. `bild(modell, art, "items/name")` macht den Rest:
-Kamera, Einpassen, Licht, Kantenlicht, Schärfe, Umriss, Schatten. Muster: `muster.py`, Bausteine: `werkstoffe.py`, Zielbild: `leit_blatt.png`.
+Kamera, Einpassen, Licht, Kantenlicht, Schärfe, Umriss, Schatten. Beispiele: `werkzeug.py` (feste Dinge), `faehigkeiten.py` (Licht),
+Bausteine: `werkstoffe.py`, Ziel: die fertigen Bilder in `assets/items/` und `assets/abilities/`.
 
 ## Feste Werte (nicht ändern)
 | Was | Wert |
@@ -14,7 +15,7 @@ Kamera, Einpassen, Licht, Kantenlicht, Schärfe, Umriss, Schatten. Muster: `must
 | Vorschau / fertig | `size=128, aa=1` / `size=256, aa=3` |
 
 Längliches wird aufrecht entlang y gebaut (Griff unten bei y = -1), die Kamera legt es schräg. Werkstoffe kommen nur aus `werkstoffe.py`, Abwandlung mit `mit(EISEN, …)`.
-Alle Farben auf einen Blick: `werkstoffe_tafel.png`. Steinwerkzeuge nehmen `STEIN_WERKZEUG` (wärmer und körniger, sonst hält man sie klein für Eisen), Brocken und Sockel `STEIN_GRAU` oder `STEIN_DUNKEL`.
+Steinwerkzeuge nehmen `STEIN_WERKZEUG` (wärmer und körniger, sonst hält man sie klein für Eisen), Brocken und Sockel `STEIN_GRAU` oder `STEIN_DUNKEL`.
 Erze: Kupfer `KUPFER` + `TUERKIS`, Zinn runde Knollen (`niere()` in `rohstoffe.py`) auf dunklem Fels, Eisen dunkle Bänder und Knollen in rostrotem Fels, Schwefel `SCHWEFEL` mit `knolle`, Kristall `prisma`, Feuerstein fast schwarz mit hellen Bruchkanten (`abschlaege()` in `rohstoffe.py`).
 
 ## Aufbau

@@ -11,7 +11,7 @@
 		"mage": {
 			"name": "Magier",
 			"description": "Kämpft aus der Ferne mit Feuer und Frost. Seine Energie lädt schneller, dafür hält er wenig aus.",
-			"model": "character-n",
+			"model": "mage",
 			"effects": [
 				{ "stat": "max_health", "op": "mul", "value": 0.8 },
 				{ "stat": "energy_regen", "op": "mul", "value": 1.4 }
@@ -124,7 +124,6 @@
 			"name": "Heiler",
 			"description": "Heilt sich, seine Leute und Gebäude und lässt das Dorf schneller arbeiten. Erholt sich dreimal so schnell.",
 			"model": "character-i",
-			"tint": "#c6c6c2",
 			"effects": [
 				{ "stat": "health_regen", "op": "mul", "value": 3.0 }
 			],

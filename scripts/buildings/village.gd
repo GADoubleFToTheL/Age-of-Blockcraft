@@ -11,7 +11,8 @@ var unit_limit: int  ## Leistungsgrenze aus settings.json
 var tree_radius: int = Villager.TREE_SEARCH_RADIUS  ## so weit vom nächsten Lager holen die Leute Holz (beim Gegner aus ai.json)
 var research: Research  ## null in Tests ohne Forschung
 var name: String = ""
-var tint: Color = Color.WHITE  ## färbt Gebäude und Einheiten dieses Volkes (Weiß = unverändert)
+var tint: Color = Color.WHITE  ## färbt die Gebäude dieses Volkes (Weiß = unverändert)
+var cloth: Color = Color.WHITE  ## Volksfarbe: Kleidung und Armbinden seiner Leute
 var main_building: Building  ## erstes fertiges Lager
 var enemies: Array[Village] = []  ## die anderen Völker der Welt
 var raid: Array[Node3D] = []  ## Soldaten, die gerade ein anderes Volk angreifen (füllt AiVillage; davor warnt die Anzeige)

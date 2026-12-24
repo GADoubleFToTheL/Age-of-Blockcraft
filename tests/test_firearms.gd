@@ -171,7 +171,7 @@ func test_ammo_text() -> void:
 
 
 func test_figure_carries_the_weapon() -> void:
-	var figure: Figure = auto_free(Figure.create("character-k", 1.8, Color.WHITE))
+	var figure: Figure = auto_free(Figure.create("gatherer", 1.8, Color.WHITE))
 	assert_bool(figure.is_armed()).is_false()
 	figure.hold("pickaxe", Color.RED)
 	assert_object(figure._weapon).is_not_null()
@@ -362,7 +362,7 @@ func _player_with(item: String) -> Player:
 	add_child(player)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player._items = GameData.load_json(GameData.ITEMS_PATH)
-	player._figure = Figure.create("character-k", 1.7, Color.WHITE)
+	player._figure = Figure.create("gatherer", 1.7, Color.WHITE)
 	player._body.add_child(player._figure)
 	player.inventory = Inventory.new(player._items, 3, 3)
 	player.inventory.add(item, 1)

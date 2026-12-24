@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Modelle für Einheiten und Spielfigur: Auswahl der Bewegung, Größe, Farbe, Daten.
+## Modelle für Einheiten und Spielfigur: Auswahl der Bewegung, Größe, Volksfarbe, Daten.
 
 
 func test_walking_wins_over_working_and_fighting() -> void:
@@ -16,21 +16,61 @@ func test_missing_model_keeps_the_plain_shape() -> void:
 
 
 func test_model_is_scaled_to_body_height_and_knows_its_moves() -> void:
-	var figure: Figure = auto_free(Figure.create("character-a", 1.7, Color.WHITE))
+	var figure: Figure = auto_free(Figure.create("gatherer", 1.7, Color.WHITE))
 	assert_object(figure).is_not_null()
-	var model := figure.get_child(0) as Node3D
-	assert_float(Models.bounds_of(model).size.y * model.scale.y).is_equal_approx(1.7, 0.01)
 	for move: String in ["idle", "walk", "interact-right", "attack-melee-right"]:
 		assert_bool(figure._animations.has_animation(move)).override_failure_message("Bewegung '%s' fehlt" % move).is_true()
 
 
-func test_tint_colours_only_this_figure() -> void:
-	var red: Figure = auto_free(Figure.create("character-a", 1.7, Color.RED))
-	var plain: Figure = auto_free(Figure.create("character-a", 1.7, Color.WHITE))
-	var red_mesh := red.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	var plain_mesh := plain.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D
-	assert_that((red_mesh.get_active_material(0) as BaseMaterial3D).albedo_color).is_equal(Color.RED)
-	assert_that((plain_mesh.get_active_material(0) as BaseMaterial3D).albedo_color).is_equal(Color.WHITE)
+## Alle Körper sind gleich groß, egal was auf dem Kopf sitzt. Bei Einheiten bleibt der Hut unter dem Lebensbalken (Villager: Höhe + 0,35).
+func test_a_hat_does_not_shrink_the_body() -> void:
+	for id: String in _models():
+		var figure: Figure = auto_free(Figure.create(_models()[id], 1.7, Color.WHITE))
+		var bounds: AABB = figure.transform * Models.bounds_of(figure)
+		assert_float(bounds.position.y).override_failure_message("%s steht nicht auf dem Boden: %.3f" % [id, bounds.position.y]).is_equal_approx(0.0, 0.02)
+		var neck: float = (figure.find_child("head", true, false) as Node3D).position.y * 1.7 / Figure.MODEL_HEIGHT
+		assert_float(neck).override_failure_message("%s: Kopf sitzt bei %.3f" % [id, neck]).is_equal_approx(1.9 * 1.7 / 2.7, 0.01)
+		assert_float(bounds.end.y).override_failure_message("%s ist %.2f hoch" % [id, bounds.end.y]).is_between(1.7, 2.05 if id.begins_with("Einheit") else 2.2)
+
+
+func test_folk_colour_is_shared_but_never_mixed_up() -> void:
+	var cloth := func(color: Color) -> ShaderMaterial:
+		var figure: Figure = auto_free(Figure.create("gatherer", 1.7, color))
+		return (figure.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).get_active_material(0)
+	assert_that(cloth.call(Color.RED).get_shader_parameter("cloth")).is_equal(Color.RED)
+	assert_that(cloth.call(Color.BLUE).get_shader_parameter("cloth")).is_equal(Color.BLUE)
+	assert_object(cloth.call(Color.RED)).is_same(cloth.call(Color.RED))  # sonst hat jede der 200 Einheiten eine eigene Oberfläche
+
+
+## Freund und Feind erkennt man an der Kleidung: Jede Einheit trägt genug Volksfarbe, aber niemand ist ganz eingefärbt (Haut, Haar und Leder bleiben).
+## Unter 0,2 darf der Alpha-Kanal nicht fallen, sonst übermalt Godot die Stelle beim Einlesen.
+func test_everybody_wears_the_folk_colour() -> void:
+	for id: String in _models():
+		var figure: Figure = auto_free(Figure.create(_models()[id], 1.7, Color.WHITE))
+		var skin := (figure.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).get_active_material(0) as ShaderMaterial
+		var picture: Image = (skin.get_shader_parameter("picture") as Texture2D).get_image()
+		var dyed: int = 0
+		var lowest: float = 1.0
+		for y: int in range(0, picture.get_height(), 4):
+			for x: int in range(0, picture.get_width(), 4):
+				var alpha: float = picture.get_pixel(x, y).a
+				dyed += int(alpha < 0.5)
+				lowest = minf(lowest, alpha)
+		var share: float = 16.0 * dyed / (picture.get_width() * picture.get_height())
+		assert_float(share).override_failure_message("%s trägt auf %.0f %% des Bilds Volksfarbe" % [id, share * 100.0]).is_between(0.08 if id.begins_with("Einheit") else 0.03, 0.6)
+		assert_float(lowest).override_failure_message("%s: Alpha %.2f" % [id, lowest]).is_greater(0.19)
+
+
+## Name -> Modell aller Einheiten und Klassen; getrennt benannt, weil es den Schützen als Einheit und als Klasse gibt.
+func _models() -> Dictionary[String, String]:
+	var result: Dictionary[String, String] = {}
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	for id: String in units:
+		result["Einheit " + id] = units[id]["model"]
+	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]
+	for id: String in classes:
+		result["Klasse " + id] = classes[id]["model"]
+	return result
 
 
 func test_every_model_in_the_data_exists() -> void:
@@ -46,7 +86,7 @@ func test_every_model_in_the_data_exists() -> void:
 
 func test_figure_stands_straight_again_after_walking() -> void:
 	# Jede Bewegung muss alle Körperteile führen, sonst bleiben z. B. die Beine im Schritt stehen.
-	var figure: Figure = auto_free(Figure.create("character-a", 1.7, Color.WHITE))
+	var figure: Figure = auto_free(Figure.create("gatherer", 1.7, Color.WHITE))
 	add_child(figure)
 	figure._animations.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	var leg := figure.find_child("leg-left", true, false) as Node3D

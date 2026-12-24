@@ -40,3 +40,39 @@ Ränder unter 2,0 (Test `block_pictures`). Zusammen höchstens 64 Fassungen, son
 - Durchgehende waagerechte Bänder wirken wie Bretter, runde Formen mit Rand wie Blasen, viele kleine Splitter wie Gewusel.
 - Graue Töne kippen beim Drehen des Farbwinkels ins Olive. Bei Grau die Abstände in OKLab fest angeben (`GREYS`).
 - Nur das einzelne Bild ansehen. Entscheidend ist die Wand aus gemischten Fassungen: nah, aus der Ferne, in Graustufen, in der Karte.
+
+## Figuren
+
+Gemalt mit `figuren.py` (was jeder trägt) und `huellen.py` (Werkbank), Werkstoffe zum Teil aus `werkstoffe.py`. Kleidung, Haar und Gesicht entstehen als genaue Formen und
+werden mit gemaltem Licht auf eine einfache Hülle übertragen: höchstens etwa 2000 Dreiecke und ein Bild mit 1024 Punkten je Figur. Skelett und Bewegungen kommen aus „Blocky Characters“ (Kenney).
+Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <name> tools/schau/figuren.gd 400`.
+
+**Ein Merkmal je Figur**, das man in 40 Punkten Höhe und als schwarzen Umriss erkennt, alles andere bleibt ruhig:
+
+| Figur | Merkmal | Hauptfarben neben der Volksfarbe |
+|---|---|---|
+| Sammler | große Lederschürze mit Tasche und Naht | Leinen, helles Leder |
+| Keulenkämpfer | dicker Fellkragen mit Zahnkette, rote Mähne | Fell, Wildleder |
+| Speerträger | runder Holzschild, helle Leinenkappe mit Bronzereif | dunkles Leder, Leinen, Bronze |
+| Schwertkämpfer | Kettenhaube, Helm mit Nasenschutz, Waffenrock mit Sonne | Eisen, Gold |
+| Bogenschütze | spitze Kapuze mit gezacktem Schulterkragen, Köcher | Olivgrün, Leder |
+| Pistolenschütze | Zweispitz mit Goldborte, weißer Schulterriemen | Creme, Schwarz, Gold |
+| MG-Schütze | breiter Stahlhelm, gekreuzte Patronengurte | Stahl, Messing |
+| Raketenschütze | Schutzbrille auf Lederkappe, zwei Raketen auf dem Rücken | dunkle Schürze, Leder |
+| Anführer | goldene Krone, weißer Pelzkragen | Gold, Weiß |
+| Magier | großer geknickter Spitzhut mit Goldband | Blauviolett, Gold |
+| Heilerin | Blätterkranz, langer Zopf | Grün, Leinen |
+| Krieger | gewölbte Schulterplatten, roter Helmbusch | Rot, Eisen, Gold |
+| Baumeister | Schürze mit Werkzeuggürtel, Planrolle, Schnauzbart | Ocker, Grau |
+| Schützin | Hut mit langer Feder, Schulterkragen | Petrol, Gold |
+
+- **Volksfarbe** nur auf Stoff (`VOLK`), nie auf Haut, Haar, Metall oder Waffe. Das Skript malt den Stoff hellgrau und schreibt in den Alpha-Kanal, wo gefärbt wird (1 = nie, 0,2 = ganz).
+  Aus der Karte sieht man nur Kopf und Schultern: Jede Einheit trägt die Farbe an mindestens einer dieser Stellen. Klassen zeigen sie an Schärpe oder Armbinde, ihre Hauptfarbe ist die ihrer Fähigkeitenbilder.
+- **Stoff** hat große ruhige Flächen und wenige tiefe Falten, die an Gürtel, Ellbogen und Saum entstehen. **Fell** steht nur an Rändern. **Metall** ist auf runden Flächen matt (`BLECH`, `HELMSTAHL`),
+  sonst sieht es nach Chrom aus. **Haar** fällt von einem Scheitel, Strähnen aus einem Punkt sehen aus wie ein Strohdach.
+- **Gesichter** sind freundlich: große Augen, ein Lächeln. Verschieden werden sie durch Hautton, Augenfarbe, Brauen, Nase, Bart und Frisur.
+- **Maße:** von der Sohle bis zum Scheitel 2,7. Hüte und Helme enden bei Einheiten höchstens 1,35 über dem Hals (darüber sitzt der Lebensbalken), bei Klassen 1,6.
+  Was unter die Hüfte hängt, gehört geteilt an die Beine, sonst schneidet es beim Laufen durch. Nie zwei Flächen genau aufeinander.
+
+**Häufige Fehler:** Muster aus der Unterlage drückt durch den Stoff (glatte Unterlage nehmen) · Bart oder Hutrand schneidet beim Zuschlagen in den Kragen · zu kleine Teile: unter 0,03 sieht sie im Spiel niemand ·
+nur die Vorderansicht prüfen, im Spiel sieht man fast immer den Rücken oder den Scheitel.

@@ -4,10 +4,14 @@ extends Node3D
 ## Welches Modell, steht als "model" in data/units.json bzw. data/player.json.
 
 const MODEL_DIR: String = "res://assets/units/"
+const MODEL_HEIGHT: float = 2.7  ## so hoch ist jedes Modell von der Sohle bis zum Scheitel; Hut, Helm oder Krone ragen darüber hinaus
+const SHADER: Shader = preload("res://assets/units/figure.gdshader")
 
 const HAND := Vector3(-0.2, -1.2, 0.0)  ## Hand am rechten Arm des Modells (dessen Maße), Arm hängt nach -Y
 const FIST := Vector3(-0.2, -0.9, 0.0)  ## Werkzeug und Schwert sind dünn: ihr Stiel steckt in der Faust
 const WEAPON_SCALE: float = 2.2  ## die Waffenmodelle sind klein gebaut
+
+static var _skins: Dictionary[String, ShaderMaterial] = {}  ## Modell und Volksfarbe -> Oberfläche; gleiche Figuren teilen sie sich
 
 var _animations: AnimationPlayer
 var _weapon: Node3D  ## Waffe oder Werkzeug in der rechten Hand, null = leer
@@ -17,21 +21,33 @@ var _aims: bool = false  ## die Hand hält eine Schusswaffe
 var _fade: Tween  ## lässt den Schein (glow) wieder verschwinden
 
 
-## Modell laden, auf "height" Blöcke Höhe bringen und einfärben.
+## Modell laden und auf "height" Blöcke Höhe bringen (bis zum Scheitel). cloth: Volksfarbe, sie färbt nur Kleidung und Armbinden.
 ## Gibt null zurück, wenn kein Modell genannt ist oder die Datei fehlt – dann bleibt die schlichte Form.
-static func create(model: String, height: float, tint: Color) -> Figure:
+static func create(model: String, height: float, cloth: Color) -> Figure:
 	var scene: Node3D = Models.open(MODEL_DIR + model + ".glb")
 	if scene == null:
 		return null
-	scene.scale = Vector3.ONE * height / Models.bounds_of(scene).size.y
+	scene.scale = Vector3.ONE * height / MODEL_HEIGHT
 	scene.rotation.y = PI  # die Modelle schauen nach +Z, Einheiten laufen nach -Z
 	var figure := Figure.new()
 	figure.add_child(scene)
 	figure._animations = scene.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	if figure._animations != null:
 		figure._animations.mixer_applied.connect(figure._keep_aim)
-	Models.tint(scene, tint)
+	for mesh: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_override = _skin(model, mesh, cloth)
 	return figure
+
+
+static func _skin(model: String, mesh: MeshInstance3D, cloth: Color) -> ShaderMaterial:
+	var key: String = model + cloth.to_html()
+	if not _skins.has(key):
+		var skin := ShaderMaterial.new()
+		skin.shader = SHADER
+		skin.set_shader_parameter("picture", (mesh.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture)
+		skin.set_shader_parameter("cloth", cloth)
+		_skins[key] = skin
+	return _skins[key]
 
 
 ## Welche Bewegung zu sehen ist. Laufen geht vor, damit niemand im Stehen über den Boden rutscht.

@@ -29,6 +29,8 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
 - `assets/blocks/` und daraus die Würfel `dirt`, `stone`, `wood` und `clay` in `assets/items/`: `bloecke.py` mit `malkasten.py`.
 - Alle übrigen Bilder in `assets/items/`, alle in `assets/abilities/` und `assets/effects/flame.png`: als Körper gerechnet und beleuchtet
   mit `formen.py` und `werkstoffe.py`, die Motive stehen in `rohstoffe.py`, `werkzeug.py`, `ausruestung.py` und `faehigkeiten.py`.
+- `assets/units/` (Körper, Kleidung, Gesichter und Bilder aller Einheiten und Klassen) und die Keule `assets/weapons/club`: `figuren.py` mit `huellen.py`.
+  Fremd ist daran nur das Gerüst mit den Bewegungen, siehe „Blocky Characters“ unten.
 
 ## Grafiken von Kenney (CC0)
 
@@ -38,9 +40,9 @@ Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
 
 - `assets/ui/` – aus „UI Pack - Adventure“ (https://opengameart.org/content/ui-pack-adventure), unverändert.
   `theme.tres` (gemeinsames Aussehen der Fenster) ist eigene Arbeit auf Basis dieser Bilder.
-- `assets/units/` – aus „Blocky Characters“ 2.0 (https://opengameart.org/content/blocky-characters), unverändert.
-  Nur `leader.glb` (Anführer des Gegners) hat dazu eine selbst gebaute Krone.
-- `assets/weapons/` – aus „Blaster Kit“ 2.1 (https://opengameart.org/content/blaster-kit). Die Farben (`colormap.png`)
+- `assets/units/` – Gerüst und Bewegungen aus „Blocky Characters“ 2.0 (https://opengameart.org/content/blocky-characters), unverändert.
+  Körper und Bilder sind eigene Arbeit, siehe oben.
+- `assets/weapons/` (außer der Keule) – aus „Blaster Kit“ 2.1 (https://opengameart.org/content/blaster-kit). Die Farben (`colormap.png`)
   wurden von Kunststoff-Bunt auf Stahl und Holz geändert.
   `pickaxe`, `axe` und `shovel` sind aus dem „Survival Kit“ (https://opengameart.org/content/survival-kit), `sword` aus
   „Mini Characters“ (https://opengameart.org/content/mini-characters): gedreht, vergrößert, das Schwert schmaler, Stiel und Kopf getrennt gefärbt.

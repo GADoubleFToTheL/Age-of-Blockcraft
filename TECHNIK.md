@@ -39,6 +39,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `tools/schauen.sh <name> tools/schau/bloecke.gd` | acht feste Blicke auf die Block-Bilder (Landschaft, nah, Musterwand, Grube, Wald, Karte, Flächen, Dorf), einzelne mit `BLICKE="2 3"` |
 | `python3 tools/malen/bloecke.py [namen]` | Block-Bilder malen, dazu die Würfel fürs Inventar. Jedes Mal dasselbe Ergebnis. Stil und Zielwerte stehen in `tools/malen/STIL.md` |
 | `python3 tools/malen/{rohstoffe,werkzeug,ausruestung,faehigkeiten}.py [namen]` | Bilder der Gegenstände und Fähigkeiten: als Körper gerechnet und beleuchtet, rund eine Minute je Bild. Stil in `tools/malen/STIL_BILDER.md`, Übersicht danach in `/tmp/aob/malen/` |
+| `python3 tools/malen/figuren.py [namen]` | Einheiten, Klassen und die Keule malen: Modell und Bild je Figur, zwei bis vier Minuten je Figur, `--probe` in einer Minute nur zum Ansehen. Werkbank dazu: `huellen.py`, Stil in `tools/malen/STIL.md` |
+| `tools/schauen.sh <name> tools/schau/figuren.gd 400` | alle Einheiten (blau und rot) und Klassen in acht festen Blicken, dazu gemessen, wie viel dunkler sie im Schatten sind. Einzelne Blicke mit `BLICKE="1 7"`, einzelne Figuren groß mit `ATELIER="clubman mage*"` |
 | `python3 tools/malen/messen.py [namen]` | Kontrast, Wiederholung und Ränder der Block-Bilder in Zahlen |
 | `python3 tools/malen/ansicht.py <ordner> <bild.png> [namen]` | Block-Bilder in Sekunden ansehen, ohne das Spiel zu starten |
 | `tools/bauen.sh` | Windows-ZIP und Linux-Fassung aus dem letzten Commit |
@@ -84,7 +86,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 **Einheiten**
 - Einheiten lesen `unit_speed`, die Figur `move_speed`. Grundwerte nie überschreiben, Wirkungen auf Zeit laufen über `buffs.gd`.
 - Bremst man Gegner auf unter ein Viertel, geben sie nach 3 Sekunden ihr Ziel auf.
-- `height` in `data/units.json` ist nur fürs Auge, Platz braucht jede Einheit gleich viel. Beim Anführer zählt die Krone zur Modellhöhe.
+- `height` in `data/units.json` ist nur fürs Auge, Platz braucht jede Einheit gleich viel. Gemessen wird bis zum Scheitel, Hut und Krone ragen darüber hinaus.
+- Volksfarbe: `"cloth"` in `data/player.json` und `data/ai.json`. `figure.gdshader` färbt nur den Stoff, den der Alpha-Kanal des Bildes nennt (1 = nie, 0,2 = ganz). Alpha ist hier also
+  keine Durchsichtigkeit. Gebäude färbt weiter `"color"` in `data/ai.json`. Gleiche Figuren eines Volkes teilen sich eine Oberfläche, wer eine davon ändert, ändert alle.
+- Neue Figur = Modell mit denselben sechs Teilen und Bewegungen (`tools/malen/figuren.py`) und der Name als `"model"` in den Daten.
 - Frisches Gelände trägt erst, wenn seine Kollision geladen ist. Figur und Einheiten warten so lange (`has_collision` in `WorldAccess`), sonst
   fallen sie endlos durch die Welt.
 - Wer die Figur versetzt, stellt `_ground_loaded` auf `false`. Dann wartet sie auf das Gelände und rutscht nach oben, falls sie in einem Block

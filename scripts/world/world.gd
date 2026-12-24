@@ -79,12 +79,15 @@ func _ready() -> void:
 	_village_view_distance = int(settings.get("village_view_distance", 96))
 	var items: Dictionary = GameData.load_game(GameData.ITEMS_PATH)
 	var ai_config: Dictionary = GameData.load_game(GameData.AI_PATH)
+	var player_data: Dictionary = GameData.load_game(GameData.PLAYER_PATH)
 	_village = _new_village(settings, items)
+	_village.cloth = Color.html(String(player_data.get("cloth", "#ffffff")))
 	var enemy: Village = null
 	if bool(_mode.get("enemy", true)):
 		enemy = _new_village(settings, items)
 		enemy.name = String(ai_config.get("name", "Gegner"))
 		enemy.tint = Color.html(String(ai_config.get("color", "#ff7a6a")))
+		enemy.cloth = Color.html(String(ai_config.get("cloth", "#ffffff")))
 		enemy.unit_limit = mini(enemy.unit_limit, int(ai_config.get("unit_limit", enemy.unit_limit)))
 		_village.enemies = [enemy]
 		enemy.enemies = [_village]
@@ -107,7 +110,7 @@ func _ready() -> void:
 	_units_root.name = "Units"
 	add_child(_units_root)
 	_player.hero = Hero.new(GameData.load_game(GameData.CLASSES_PATH), GameSession.class_id, items)
-	_player.setup(_terrain, library, blocks, items, GameData.load_game(GameData.PLAYER_PATH),
+	_player.setup(_terrain, library, blocks, items, player_data,
 		_village, _buildings_data, buildings_root,
 		_world_access, settings.get("map_camera", {}), float(view_distance - 32),
 		GameData.load_game(GameData.ENCHANTMENTS_PATH))

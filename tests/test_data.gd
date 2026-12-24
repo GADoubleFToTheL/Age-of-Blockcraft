@@ -132,6 +132,15 @@ func test_player_values() -> void:
 		assert_float(float(unit.get("health", 0.0))).is_greater(0.0)
 
 
+## Kein Soldat steht mit leeren Händen da: Wer Schaden macht, hält eine Waffe.
+func test_every_fighter_holds_a_weapon() -> void:
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	for unit_id: String in units:
+		if float(units[unit_id].get("damage", 0.0)) > 0.0:
+			assert_bool(ResourceLoader.exists(Models.WEAPON_DIR + String(units[unit_id].get("weapon", "")) + ".glb")).override_failure_message(
+				"'%s' macht Schaden, hält aber nichts in der Hand (\"weapon\")" % unit_id).is_true()
+
+
 ## Kein Sieg nach zwei Minuten: Mit bloßen Händen dauert ein Lager über eine Viertelstunde, mit acht Schwertkämpfern 30 Sekunden bis 3 Minuten.
 func test_storehouse_outlasts_a_rush() -> void:
 	var life: float = GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"]["health"]

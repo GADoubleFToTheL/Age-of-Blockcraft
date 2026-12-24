@@ -88,7 +88,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_protection = float(player_data.get("respawn_protection", 8.0))
 	_spawn_point = global_position
 	_figure = Figure.create(String(hero.info("model", player_data.get("model", ""))), BODY_HEIGHT,
-		Color.html(String(hero.info("tint", "#ffffff"))))
+		Color.html(String(player_data.get("cloth", "#ffffff"))))
 	if _figure != null:
 		_body.mesh = null  # der Knoten bleibt: er schaltet die Figur in der Ich-Sicht aus
 		_figure.position.y = -_body.position.y

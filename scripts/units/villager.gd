@@ -139,15 +139,14 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	_throws = unit_data.has("weapon") and unit_data["weapon"] == _ranged.get("model")
 	if get_jobs().is_empty():
 		_state = State.IDLE  # Soldat: keine Arbeit suchen
-	var tint: Color = Color.WHITE if village == null else village.tint
-	_figure = Figure.create(String(unit_data.get("model", "")), height, tint)
+	_figure = Figure.create(String(unit_data.get("model", "")), height, Color.WHITE if village == null else village.cloth)
 	if _figure != null:
 		_figure.hold(String(unit_data.get("weapon", "")), Color.TRANSPARENT, not _ranged.is_empty())
 		($Body as MeshInstance3D).visible = false
 		add_child(_figure)
 		return
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Color.html(String(unit_data.get("color", "#ffffff"))) * tint
+	material.albedo_color = Color.html(String(unit_data.get("color", "#ffffff"))) * (Color.WHITE if village == null else village.tint)
 	($Body as MeshInstance3D).material_override = material
 
 
