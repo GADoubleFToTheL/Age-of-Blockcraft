@@ -142,7 +142,7 @@ func test_only_the_map_sees_through_its_eye() -> void:
 		terrain.free()  # samt Betrachtern: Sie gelten für jedes Gelände, auch für das im nächsten Durchgang
 
 
-## Bäume vor Gebäuden sind in der Karte durchsichtig. Der Shader erfährt je Blocksäule, von wo bis wo dort ein Gebäude reicht.
+## Bäume vor Gebäuden fehlen in der Karte. Der Shader erfährt je Blocksäule, von wo bis wo dort ein Gebäude reicht.
 func test_roof_image_marks_every_building_and_its_surroundings() -> void:
 	var boxes: Array[AABB] = [AABB(Vector3(10, 5, 20), Vector3(3, 4.5, 2)), AABB(Vector3(13, 7, 20), Vector3(2, 2, 2))]
 	var image: Image = BlockLibrary.roof_image(boxes, Vector2i(-6, 4), 64)
@@ -154,12 +154,39 @@ func test_roof_image_marks_every_building_and_its_surroundings() -> void:
 		assert_vector(at.call(column.x, column.y)).is_equal(Vector2.ZERO)
 
 
+## Damit ein Baum ganz verschwindet und nicht in Fetzen, muss der Shader zu jedem Stück Laub den Baum kennen, auch über Null und bei jedem Gebäude.
+func test_tree_image_knows_every_tree_near_a_building() -> void:
+	var generator: WorldGenerator = auto_free(WorldGenerator.new()) as WorldGenerator
+	generator.tree_chance = 0.7
+	var corner := Vector2i(-64, -96)
+	var image: Image = BlockLibrary.tree_image(generator, [AABB(Vector3(-3, 5, -20), Vector3(3, 4.5, 3)), AABB(Vector3(9, 5, -20), Vector3(3, 4.5, 3))], corner, 128)
+	assert_vector(image.get_size()).is_equal(Vector2i(16, 16))
+	var trees: int = 0
+	for x: int in 16:
+		for z: int in 16:
+			var pixel: Color = image.get_pixel(x, z)
+			var tree: Dictionary = generator.tree_in_cell(x - 8, z - 12)
+			if tree.is_empty() or pixel == BlockLibrary.NO_TREE:
+				assert_float(pixel.b).is_less(-900.0)
+				continue
+			trees += 1
+			var top := Vector3(pixel.r, pixel.b, pixel.g)
+			for offset: Vector3i in WorldGenerator.crown_offsets(tree["height"]) + [Vector3i.ZERO]:
+				var block: Vector3i = tree["base"] + offset
+				assert_vector(Vector2i(floori(block.x / 8.0), floori(block.z / 8.0)) + Vector2i(8, 12)).is_equal(Vector2i(x, z))  # so findet der Shader seinen Baum
+				var away: Vector3 = (Vector3(block) + Vector3.ONE * 0.5 - top).abs()
+				assert_bool(maxf(away.x, away.z) < 2.6 and block.y + 0.5 < top.y).is_true()
+	assert_int(trees).is_greater(20)
+	for cell: Vector2i in [Vector2i(0, 9), Vector2i(8, 1), Vector2i(8, 15), Vector2i(15, 9)]:
+		assert_bool(image.get_pixelv(cell) == BlockLibrary.NO_TREE).override_failure_message("Feld %s liegt zu weit weg" % cell).is_true()
+
+
 func test_only_the_map_uses_the_shader_that_leaves_trees_out() -> void:
 	BlockLibrary.build(GameData.load_json(GameData.BLOCKS_PATH))
 	var names := func() -> Array: return BlockLibrary._material.shader.get_shader_uniform_list().map(func(entry: Dictionary) -> String: return entry["name"])
 	assert_array(names.call()).contains(["pictures", "variants"]).not_contains(["roofs"])
 	BlockLibrary.set_map_view(true)
-	assert_array(names.call()).contains(["pictures", "variants", "roofs", "plants"])
+	assert_array(names.call()).contains(["pictures", "variants", "roofs", "trees", "plants"])
 	BlockLibrary.set_map_view(false)
 	assert_array(names.call()).not_contains(["roofs"])
 
