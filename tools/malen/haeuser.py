@@ -111,6 +111,8 @@ AMBOSS = [[(-0.90, 0.20), (0.40, 0.20), (0.40, 0.74), (-0.90, 0.74)], [(0.40, 0.
 
 _arm = lambda t, d: ((0.10 + 0.80 * t + d) * COS(-t * 4.4 * PI + 0.6), (0.10 + 0.80 * t + d) * SIN(-t * 4.4 * PI + 0.6)); SPIRALE = [[_arm(a, 0.10), _arm(a, -0.10), _arm(b, -0.10), _arm(b, 0.10)] for a, b in zip(np.linspace(0, 1, 20)[:-1] ** 0.7, np.linspace(0, 1, 20)[1:] ** 0.7)]
 OCKER = (0.86, 0.45, 0.16)  # Malfarbe auf Stein
+FLAMME = [[(-0.34, -0.78), (0.34, -0.78), (0.44, -0.28), (0.30, 0.22), (0.10, 0.58), (0.05, 1.02), (-0.16, 0.62), (-0.36, 0.20), (-0.44, -0.28)],  # mittlere Zunge, links und rechts eine kleinere
+    [(-0.34, -0.78), (-0.44, -0.28), (-0.52, 0.02), (-0.66, 0.44), (-0.76, 0.02), (-0.76, -0.38), (-0.62, -0.66)], [(0.34, -0.78), (0.62, -0.68), (0.80, -0.36), (0.78, 0.04), (0.70, 0.30), (0.56, 0.04), (0.44, -0.28)]]
 
 
 def aufnaeher(h, G, zeichen, u, v, r, seite=1, luft=0.02, farbe=(1.0, 0.95, 0.82)):
@@ -150,9 +152,9 @@ def sack(h, nach, r=0.24, hoch=0.52, offen=None, quetsch=(1, 0.85), **lage):
     stellen(h, von, nach, **lage)
 
 
-def korb(h, nach, r=0.24, hoch=0.34, inhalt="frucht", **lage):
-    """Geflochtener Korb mit Inhalt."""
-    von = len(h.stuecke); w = np.arange(9) * 2 * PI / 9; h.gedreht((0, 0, 0), [(r * 0.76, 0), (r * 0.98, hoch * 0.86), (r * 1.10, hoch * 0.93), (r * 1.07, hoch * 1.05), (r * 0.90, hoch * 0.98)], 9, "korb", kante=60, uneben=0.02, strecken=(1, 0), dreh=0); h.deckel(np.stack([COS(w) * r * 0.94, np.full(9, hoch * 0.96), -SIN(w) * r * 0.94], 1), inhalt, mitte=(0, hoch * 1.36, 0), zeigt=OBEN); stellen(h, von, nach, **lage)
+def korb(h, nach, r=0.24, hoch=0.34, inhalt="frucht", boden=False, **lage):
+    """Geflochtener Korb mit Inhalt. boden: Er hängt, man sieht auch die Unterseite."""
+    von = len(h.stuecke); w = np.arange(9) * 2 * PI / 9; h.gedreht((0, 0, 0), [(r * 0.76, 0), (r * 0.98, hoch * 0.86), (r * 1.10, hoch * 0.93), (r * 1.07, hoch * 1.05), (r * 0.90, hoch * 0.98)], 9, "korb", kante=60, uneben=0.02, strecken=(1, 0), dreh=0); h.deckel(np.stack([COS(w) * r * 0.94, np.full(9, hoch * 0.96), -SIN(w) * r * 0.94], 1), inhalt, mitte=(0, hoch * 1.36, 0), zeigt=OBEN); (h.deckel(np.stack([COS(w) * r * 0.76, np.zeros(9), -SIN(w) * r * 0.76], 1), "korb", zeigt=-OBEN) if boden else None); stellen(h, von, nach, **lage)
 
 
 def kiste(h, nach, masse=(0.5, 0.4, 0.42), **lage):
@@ -400,7 +402,152 @@ def study(h):
     geruest(h, 1.5, 1.5)
 
 
-HAEUSER = {"hut": (hut, 11), "storehouse": (storehouse, 23), "smithy": (smithy, 31), "study": (study, 41)}
+def maul(h, ort, breit, hoch, tief=0.16, dick=0.14, feld="ziegel", licht=(0.8, 1.0)):
+    """Glühendes Ofenmaul mit gemauertem Bogen. ort: Mitte unten an der Vorderkante. Die Glut sitzt tief zurück und quillt unten etwas heraus."""
+    c = np.asarray(ort, float); q = breit / 2; a = np.linspace(0, PI, 9); innen = [(-q, 0)] + [(-q * COS(x), hoch - q + q * SIN(x)) for x in a] + [(q, 0)]; k = (q + dick) / q; aussen = [(-q - dick, 0)] + [(-(q + dick) * COS(x), hoch - q + (q + dick) * SIN(x)) for x in a] + [(q + dick, 0)]; n = len(innen); ruck = h.r.normal(0, 0.010, (n, 2)); ruck[[0, -1], 1] = 0
+    R = [[(*i, 0), (*(np.array(b) + r), 0.012), (*(np.array(b) + r), -tief - 0.20), (*i, -tief)] for i, b, r in zip(innen, aussen, ruck)]; R = np.array(R) + c; lang = np.concatenate([[0], np.cumsum(np.sqrt((np.diff(np.array(aussen), axis=0) ** 2).sum(1)))]); x0, y0, fw, fh, px = FELDER[feld]; u = x0 + 40 + lang * px * (1.7 if feld == "ziegel" else 1); v = lambda s: np.broadcast_to(y0 + s * min(fh, px * dick), (n, 4)); U = np.broadcast_to(u[:, None], (n, 4))
+    h.loft(R, feld, uv=(np.stack([U, v(np.array([0.98, 0.02, 0.98, 0.02]))], -1), np.stack([U, v(np.array([0.02, 0.98, 0.02, 0.98]))], -1)), kante=40, farbe=v3(0.98, 0.95, 0.95))
+    x0, y0, fw, fh, px = FELDER["esse"]; P = np.array([(x, y, -tief + 0.02) for x, y in innen]) + c; T = np.array([(x0 + fw * (0.5 + x / breit * 0.45), y0 + fh * (1 - np.clip(y / hoch, 0, 1) * 0.97)) for x, y in innen]); m = P[:1] * 0 + c + v3(0, hoch * 0.3, -tief + 0.02); F = np.array([(i, (i + 1) % n, n) for i in range(n)])[:, ::-1]; h.netz(np.concatenate([P, m]), F, np.concatenate([T, [(x0 + fw * 0.5, y0 + fh * 0.72)]])[F], "glow", 80, v3(1, 1, 1))
+    w = np.arange(9) * 2 * PI / 9; h.deckel(np.stack([c[0] + COS(w) * q * 0.96, np.full(9, c[1] + 0.02), c[2] + 0.03 - tief / 2 - SIN(w) * (tief / 2 + 0.05)], 1), "glut", stoff="glow", mitte=c + v3(0, 0.13, -tief * 0.6), farbe=v3(1, 1, 1), zeigt=OBEN); h.feuer.append((c + v3(0, 0.22, 0.16), *licht))
+
+
+def blasebalg(h, nach, um_y, auf=0.30, lang=0.56, breit=0.40, fuss=0.26):
+    """Blasebalg auf einem Klotz: zwei Bretter, dazwischen Lederfalten, vorn die Düse. um_y: Richtung vom Ofen weg."""
+    von = len(h.stuecke); z = np.array([0, 0.22, 0.46, 0.70, 0.90, 1.0]); b = np.array([0.10, 0.27, 0.42, 0.50, 0.40, 0.18]) * breit; x = np.concatenate([b, -b[::-1]]); s = np.concatenate([z, z[::-1]]); platte = lambda k, y0, y1: [np.stack([x * k, np.full(12, y0) + s * (y1 - y0), (s * lang - lang / 2) * k + lang / 2], 1)][0]
+    h.loft([platte(0.95 if i % 2 == 0 else 0.80, 0.035 + 0.02 * i / 4, 0.035 + auf * i / 4) + v3(0, fuss, 0) for i in range(5)], "leder", "u", strecken=(1, 0), kante=30, farbe=v3(1, 0.97, 0.95))
+    for y0, y1 in ((0.0, 0.0), (0.055, 0.035 + auf)): P = platte(1.05, y0, y1) + v3(0, fuss, 0); Q = P + v3(0, 0.040, 0); h.loft([P, Q], "brett0", "u", strecken=(0.35, 0.5), farbe=v3(1, 0.96, 0.9)); h.deckel(Q, "brett3", zeigt=OBEN, farbe=v3(1, 0.96, 0.9)); h.deckel(P, "brett1", zeigt=-OBEN, farbe=v3(0.8, 0.8, 0.8))
+    oben = fuss + 0.075 + (auf + 0.04) * 0.80; h.stamm((-0.15, oben + 0.045, lang * 0.80), (0.15, oben + 0.045, lang * 0.80), 0.030, 0.030, 0.0, 1, 5, "stange", ("hirn3", "hirn3")); h.stamm((0, fuss + 0.045, 0.06), (0, fuss + 0.02, -0.20), 0.055, 0.036, 0.0, 1, 6, "bronze", (None, None))
+    h.quader((0, fuss / 2, lang * 0.55), (breit * 0.62, fuss, lang * 0.42), feld="fels", fase=0.03, ohne="uo"); stellen(h, von, nach, um_y=um_y)
+
+
+def markise(h, innen, aussen, zeilen=4, spalten=6, bauch=0.07, streifen=(0.18, 0.5, 0.82), breit=0.12, volant=0.17):
+    """Sonnendach aus Tuch zwischen zwei Stangen (innen: die hohe, aussen: die niedrige, je zwei Punkte). An der Außenkante und an beiden Enden hängt ein gezackter Behang, darauf laufen helle Streifen."""
+    i0, i1 = np.asarray(innen, float); a0, a1 = np.asarray(aussen, float)
+    if np.cross(a0 - i0, i1 - i0)[1] < 0: i0, i1, a0, a1 = i1, i0, a1, a0
+    G = np.array([[zug(zug(i0, i1, u), zug(a0, a1, u), v) - OBEN * (bauch * SIN(PI * v) * (0.75 + 0.25 * COS(u * PI * 4)) + 0.02 * SIN(PI * v) * h.r.normal()) for u in np.linspace(0, 1, spalten + 1)] for v in np.linspace(0, 1, zeilen + 1)])
+    h.tuch(G, "tuch", 0.025); raus = eins((a0 + a1 - i0 - i1) * [1, 0, 1]); laengs = eins((i1 - i0) * [1, 0, 1])
+    for linie, weg, n in ((G[-1], raus, spalten * 2), (G[::-1, -1], laengs, zeilen * 2), (G[:, 0], -laengs, zeilen * 2)):  # Behang: außen, dann die beiden Enden
+        s = np.linspace(0, 1, n + 1); p = np.stack([np.interp(s, np.linspace(0, 1, len(linie)), linie[:, k]) for k in range(3)], 1) + weg * 0.012 + v3(0, 0.012, 0); h.tuch([p, p + weg * 0.018 - OBEN * volant * 0.55, p + weg * 0.012 - OBEN * volant * (0.55 + 0.45 * (np.arange(n + 1) % 2) * h.r.uniform(0.85, 1.15, n + 1))[:, None]], "tuch", 0.018, farbe=v3(0.94, 0.94, 0.94), seiten=(0, 1, 0.55, 1))
+    lang = np.sqrt(((G[-1, -1] - G[-1, 0]) ** 2).sum()); q = breit / lang / 2
+    for u in streifen: streif(h, G, u - q, u + q)
+    return G
+
+
+def streif(h, G, u0, u1, luft=0.014, farbe=(1.0, 0.95, 0.82)):
+    """Heller Streifen über eine Tuchbahn G, von der ersten bis zur letzten Zeile, bei den Anteilen u0 bis u1."""
+    G = np.asarray(G, float); n = G.shape[1]; an = lambda u: (lambda j: G[:, j] + (G[:, j + 1] - G[:, j]) * (u * (n - 1) - j))(min(int(u * (n - 1)), n - 2)); k = [u0] + [j / (n - 1) for j in range(n) if u0 + 1e-3 < j / (n - 1) < u1 - 1e-3] + [u1]; P = np.stack([an(u) for u in k], 1); N = eins(np.cross(np.gradient(P, axis=0), np.gradient(P, axis=1))); N *= np.sign(N[..., 1:2]); h.loft(P + N * luft, "tuch", "u", zu=False, strecken=(0.3, 0.7), kante=60, um=bool(np.cross(P[0, 1] - P[0, 0], P[1, 0] - P[0, 0])[1] < 0), farbe=farbe)
+
+
+def smelter(h):
+    """Schmelze: dicker runder Lehmofen wie ein Bienenkorb, aus Wülsten aufgebaut, mit kurzem krummem Ziegelschlot. Vorn das glühende Maul, zwei Blasebälge, Gussform mit Bronze.
+    Hinten links ein Sonnensegel in Volksfarbe über dem zweiten Blasebalg, daneben ein Korb mit grünem Kupfererz."""
+    r = h.r; mx, mz = 0.08, -0.17
+    h.gedreht((mx, 0, mz), [(0.82, 0), (0.80, 0.30), (0.66, 0.34)], 16, "bruchstein", uneben=0.02, kante=40, strecken=(0.1, 0.5))
+    for y0, y1, r0, r1, b in ((0.28, 0.68, 0.745, 0.785, 0.030), (0.65, 1.04, 0.780, 0.755, 0.040), (1.01, 1.38, 0.750, 0.640, 0.045), (1.35, 1.66, 0.635, 0.455, 0.045), (1.63, 1.89, 0.445, 0.235, 0.035)):  # Wülste
+        h.gedreht((mx, 0, mz), [(r0 - 0.015, y0), (r0 + b * 0.8, y0 + (y1 - y0) * 0.22), ((r0 + r1) / 2 + b, y0 + (y1 - y0) * 0.58), (r1, y1)], 16, "lehm", uneben=0.007, kante=80, ton=0.02, strecken=(1, 0.3))
+        s = h.stuecke[-1]; w = np.arctan2(s["P"][..., 0] - mx, s["P"][..., 2] - mz); y = s["P"][..., 1]; russ = np.clip((y - 1.45) / 0.5, 0, 1) * 0.45 + 0.50 * np.exp(-(w / 0.40) ** 2) * np.clip((y - 0.55) / 0.3, 0, 1) * np.clip((1.75 - y) / 0.8, 0, 1); s["C"] *= (1 - russ[..., None] * [0.80, 0.86, 0.84])
+        gruen = sum(np.exp(-((w - a) / q) ** 2) * np.clip((y - u) / 0.35, 0, 1) for a, q, u in ((0.95, 0.24, 0.70), (-1.3, 0.25, 0.95), (2.7, 0.30, 0.60))); s["C"] *= 1 - np.clip(gruen, 0, 1)[..., None] * [0.62, 0.06, 0.26]  # Kupfer läuft grün aus
+    for i in range(5):  # Schlot: jede Ziegellage sitzt ein wenig anders
+        y = 1.84 + i * 0.138; q = 0.255 - 0.012 * i + (0.035 if i == 4 else 0); h.gedreht((mx + 0.012 * i ** 1.4, 0, mz - 0.008 * i), [(q - 0.07, y - 0.004), (q, y), (q + 0.004, y + 0.132), (q - 0.09, y + 0.138)], 9, "ziegel", uneben=0.025, kante=40, strecken=(1, 0), ton=0.07, farbe=v3(0.86, 0.80, 0.80) * (1 - 0.06 * i) if i < 4 else v3(0.62, 0.78, 0.68))
+    sx, sz = mx + 0.012 * 4 ** 1.4, mz - 0.032; h.gedreht((sx, 0, sz), [(0.17, 2.30), (0.17, 2.532)], 9, "fels", um=True, farbe=v3(0.30, 0.25, 0.26)); w = np.arange(9) * 2 * PI / 9; h.deckel(np.stack([sx + COS(w) * 0.18, np.full(9, 2.33), sz - SIN(w) * 0.18], 1), "glut", stoff="glow", farbe=v3(1, 1, 1), zeigt=OBEN); h.feuer.append(((sx, 2.62, sz), 0.30, 0.8))
+    maul(h, (mx, 0.24, 0.86), 0.46, 0.50, 0.21); h.quader((mx, 0.115, 0.80), (0.82, 0.23, 0.36), feld="fels", fase=0.03, ohne="uh")
+    blasebalg(h, (0.57, 0, 0.36), 44, 0.30, lang=0.53, breit=0.38); blasebalg(h, (-0.57, 0, 0.02), 262, 0.17, lang=0.40, breit=0.42)
+    # Gussform: Steinplatte mit einem glühenden und einem fertigen Barren, davor der Stapel
+    von = len(h.stuecke); h.quader((0, 0.10, 0), (0.50, 0.20, 0.40), feld="fels", fase=0.025, uneben=0.05, ohne="u"); h.quader((0.0, 0.205, -0.09), (0.36, 0.05, 0.10), feld="gluteisen", fase=0.0, uneben=0.02, ohne="u"); h.stuecke[-1]["stoff"] = 2; h.quader((0.0, 0.205, 0.09), (0.36, 0.05, 0.10), feld="bronze", fase=0.012, uneben=0.02, ohne="u", farbe=v3(1, 1, 1)); stellen(h, von, (-0.68, 0, 0.72), um_y=24)
+    # Links ein gestreiftes Sonnendach über dem Arbeitsplatz
+    a, b, c, d = v3(-0.42, 2.42, 0.84), v3(-0.40, 2.46, -0.72), v3(-0.94, 2.08, 0.88), v3(-0.94, 2.10, -0.68)
+    for p in (a, b, c, d): h.stamm((p[0] * (1 if p[0] < -0.5 else 1.15), 0, p[2] * 0.99), p + v3(0, 0.06, 0), 0.050, 0.040, 0.02, 2, 6, "stange", (None, "hirn3"))
+    for p, q in ((a, b), (c, d)): h.stamm(p + v3(0, 0, 0.12), q - v3(0, 0, 0.12), 0.040, 0.036, 0.01, 1, 5, "stange", ("hirn3", "hirn3"))
+    markise(h, (a + v3(0.06, 0.055, 0.04), b + v3(0.06, 0.055, -0.04)), (c + v3(-0.22, 0.02, 0.04), d + v3(-0.22, 0.02, -0.04)))
+    korb(h, (0.72, 0, -0.74), 0.23, 0.34, "fels"); gr = v3(0.40, 0.86, 0.62); h.stuecke[-1]["C"][:] = gr
+    for x, y, z, q in ((0.66, 0.42, -0.70, 0.17), (0.82, 0.41, -0.80, 0.15), (0.72, 0.50, -0.80, 0.14), (0.93, 0.07, -0.42, 0.13), (0.45, 0.06, -0.92, 0.12)): h.brocken((x, y, z), (q, q * 0.8, q), 5, farbe=gr * r.uniform(0.85, 1.0))
+    geruest(h, 1.0, 1.0, 2.3)
+
+
+def leiter(h, fuss, kopf, breit=0.30, sprossen=8, r=0.030):
+    """Leiter von fuss nach kopf (Mitte)."""
+    a, b = np.asarray(fuss, float), np.asarray(kopf, float); quer = eins(np.cross(b - a, OBEN)) * breit / 2
+    for s in (-1, 1): h.stamm(a + quer * s * 1.12, b + quer * s, r * 1.15, r, 0.015, 2, 5, "stange", (None, "hirn3"))
+    for i in range(sprossen): p = zug(a, b, (i + 0.7) / (sprossen + 0.4)) + h.r.normal(0, 0.008, 3); h.stamm(p - quer * 1.35, p + quer * 1.35, r * 0.72, r * 0.72, 0.0, 1, 4, "stange", ("hirn3", "hirn3"))
+
+
+def bloomery(h):
+    """Rennofen: schlanker, hoher, achteckiger Schacht, unten Bruchstein, oben Lehm, von drei Eisenringen gehalten. Unten glüht das Maul, oben die Gicht.
+    Rechts führt eine Leiter auf ein Brett zum Beschicken, links hängt der Erzkorb am Kranbalken. Vorn und hinten ein langes Banner mit einer Flamme."""
+    r = h.r; mz = -0.14; acht = np.arange(8) * PI / 4 + PI / 8
+    def schicht(teile, feld, kappen=(None, None), **mehr): R = [np.stack([COS(acht) * q / COS(PI / 8) * (1 + r.normal(0, 0.012, 8)), np.full(8, y) + r.normal(0, 0.008, 8), mz - SIN(acht) * q / COS(PI / 8) * (1 + r.normal(0, 0.012, 8))], 1) for q, y in teile]; h.loft(R, feld, "u", kappen=kappen, kante=30, **mehr); return R
+    weit = lambda y: np.interp(y, [0.5, 1.45, 2.4, 3.2], [0.62, 0.52, 0.43, 0.36])  # halbe Breite des Schachts
+    schicht([(0.84, 0), (0.80, 0.34), (0.70, 0.40)], "bruchstein", strecken=(0, 0.42)); schicht([(0.70, 0.36), (weit(0.95) + 0.02, 0.95), (weit(0.95) - 0.06, 0.97)], "bruchstein"); schicht([(weit(0.93) - 0.015, 0.90), (weit(1.6) + 0.02, 1.60), (weit(1.6) - 0.05, 1.64)], "bruchstein", strecken=(0, 0.72))
+    for y0, y1 in ((1.58, 2.18), (2.16, 2.72), (2.70, 3.20)): schicht([(weit(y0) - 0.01, y0), (weit((y0 + y1) / 2) + 0.018, (y0 + y1) / 2), (weit(y1), y1)], "lehm", strecken=(1, 0.2), ton=0.03)
+    for s in h.stuecke[-3:]: y = s["P"][..., 1]; s["C"] *= 1 - np.clip((y - 2.2) / 1.0, 0, 1)[..., None] * [0.42, 0.46, 0.44]  # oben verrußt
+    for y in (1.22, 2.14, 2.94): q = weit(y) + 0.045; schicht([(q - 0.03, y - 0.075), (q + 0.022, y - 0.055), (q + 0.022, y + 0.055), (q - 0.03, y + 0.075)], "eisen", strecken=(0.0, 1.0), farbe=v3(0.84, 0.76, 0.73)); [h.quader((sx * (q + 0.035), y, mz + sz * q * 0.2), (0.05, 0.19, 0.07), feld="eisen", fase=0.0, uneben=0.05, farbe=v3(0.72, 0.65, 0.63)) for sx, sz in ((1, 1), (-1, -1))]
+    for k in range(8):  # Kranz aus Steinen um die Gicht
+        a = k * PI / 4; q = weit(3.2) - 0.02; h.quader((SIN(a) * q, 3.27 + r.normal() * 0.012, mz + COS(a) * q), (0.33, r.uniform(0.17, 0.23), 0.20), np.array([[COS(a), 0, -SIN(a)], [0, 1, 0], [SIN(a), 0, COS(a)]]), 0.025, uneben=0.07, farbe=v3(0.72, 0.68, 0.70) * r.uniform(0.9, 1.1))
+    w = np.arange(9) * 2 * PI / 9; h.deckel(np.stack([COS(w) * 0.30, np.full(9, 3.26), mz - SIN(w) * 0.30], 1), "glut", stoff="glow", mitte=(0.02, 3.42, mz), farbe=v3(1, 1, 1), zeigt=OBEN); h.feuer.append(((0, 3.52, mz), 0.5, 1.0)); [h.brocken((COS(a) * 0.17, 3.36, mz + SIN(a) * 0.17), (0.14, 0.11, 0.13), 5, feld="kohle") for a in (0.4, 2.2, 4.3)]
+    # Maul, Schlacke, Eisenluppe
+    maul(h, (0, 0.16, 0.76), 0.42, 0.46, 0.17, 0.15, "bruchstein", (0.8, 1.0)); h.quader((0, 0.07, 0.72), (0.76, 0.16, 0.24), feld="fels", fase=0.03, ohne="uh")
+    for x, z, q, g in ((-0.14, 0.88, 0.26, 0), (0.12, 0.90, 0.22, 0), (-0.02, 0.93, 0.12, 1), (0.28, 0.86, 0.15, 0), (-0.33, 0.90, 0.14, 0), (0.05, 0.82, 0.14, 1)): h.brocken((x, 0.05, z), (q, 0.15, min(q, 0.19)), 6, feld="glut" if g else "kohle", farbe=v3(1, 1, 1)); h.stuecke[-1]["stoff"] = 2 if g else 0; h.stuecke[-2]["stoff"] = 2 if g else 0
+    # Banner vorn und hinten am Ring aufgehängt
+    for s in (1, -1):
+        von = len(h.stuecke); G = []; nei = (weit(1.45) - weit(2.86)) / 1.41
+        for v in np.linspace(0, 1, 7): y = 2.90 - 1.68 * v; a = np.linspace(-1, 1, 7); vorn = weit(y) + 0.085 + 0.035 * np.exp(-((y - 2.14) / 0.10) ** 2) + 0.02 * v; G.append(np.stack([a * (0.36 + 0.015 * SIN(v * 5)), y - 0.14 * (1 - np.abs(a)) * (v == 1), vorn + 0.014 * SIN(a * 6 + v * 4) * (0.3 + v)], 1))
+        h.tuch(G, "banner", 0.022); hoch = lambda zeichen, k: [[(x, y * k) for x, y in teil] for teil in zeichen]; aufnaeher(h, G, hoch(FLAMME, 1.35), 0.5, 0.46, 0.28, luft=0.022); aufnaeher(h, G, [[(-0.26, -1.02), (0.26, -1.02), (0.32, -0.52), (0.10, -0.06), (0.02, 0.38), (-0.16, -0.02), (-0.32, -0.52)]], 0.5, 0.46, 0.28, luft=0.032, farbe=(0.93, 0.55, 0.20)); h.stamm((-0.44, 2.92, weit(2.92) + 0.08), (0.44, 2.93, weit(2.92) + 0.08), 0.032, 0.028, 0.0, 1, 5, "stange", ("hirn3", "hirn3"))
+        G = np.array(G); [streif(h, G, *u, luft=0.007) for u in ((0.03, 0.10), (0.90, 0.97))]; stellen(h, von, (0, 0, mz), um_y=0 if s > 0 else 180)
+    # Leiter und Brett zum Beschicken
+    for z in (-0.42, 0.14): h.balken((0.22, 2.50, z), (1.18, 2.52, z), 0.10, 0.11, 0.0, 1); h.balken((0.44, 2.02, z), (0.98, 2.46, z), 0.08, 0.09, 0.0, 1, enden=(None, None))
+    for x in (0.60, 0.83, 1.06): h.brett((x, 2.585, -0.60 + r.normal() * 0.03), (x + 0.01, 2.585, 0.33 + r.normal() * 0.03), 0.215, 0.05)
+    leiter(h, (0.79, 0, 0.92), (0.80, 2.86, 0.36), 0.30, 9); a = np.linspace(0, 1, 11); h.tuch([np.stack([np.full(11, 1.175 + q), 2.61 - y * (0.75 + 0.25 * (np.arange(11) % 2 if y > 0.3 else np.ones(11))), 0.34 - 0.94 * a], 1) for y, q in ((0, 0), (0.2, 0.02), (0.42, 0.025))], "tuch", 0.02); korb(h, (0.86, 2.61, -0.34), 0.17, 0.24, "kohle")
+    # Kran mit Erzkorb
+    h.balken((0.20, 3.46, mz - 0.30), (-1.02, 3.58, mz + 0.18), 0.10, 0.12, 0.0, 1, ende=0.8); h.balken((-0.30, 2.98, mz - 0.02), (-0.66, 3.50, mz + 0.05), 0.075, 0.085, 0.0, 1, enden=(None, None)); k = v3(-0.76, 0, 0.08); h.seil([k + v3(-0.10, 3.60, 0.03), k + v3(-0.10, 3.38, 0.03), k + v3(0, 1.62, 0)], 0.018, 4); von = len(h.stuecke); korb(h, k + v3(0, 1.18, 0), 0.20, 0.27, "fels", True); rost = v3(0.95, 0.52, 0.36); h.stuecke[-2]["C"][:] = rost
+    for s in (-1, 1): h.seil([k + v3(s * 0.17, 1.44, 0), k + v3(0, 1.66, 0)], 0.014, 4)
+    h.brocken((-0.72, 0.13, -0.62), (0.42, 0.30, 0.40), 7, farbe=rost); h.brocken((-0.80, 0.10, -0.24), (0.26, 0.20, 0.26), 6, farbe=rost * 0.9); h.brocken((-0.84, 0.32, -0.64), (0.20, 0.16, 0.20), 5, farbe=rost)
+    h.stamm((-0.72, 0, 0.62), (-0.72, 0.36, 0.62), 0.20, 0.185, 0.0, 1, 8); h.brocken((-0.72, 0.415, 0.62), (0.34, 0.13, 0.24), 7, feld="glut", farbe=v3(1, 1, 1)); h.stuecke[-1]["stoff"] = h.stuecke[-2]["stoff"] = 2; [h.brocken((-0.72 + x, 0.46, 0.62 + z), (q, 0.07, q * 0.8), 5, feld="kohle", farbe=v3(1, 0.85, 0.80)) for x, z, q in ((-0.07, 0.02, 0.15), (0.08, -0.04, 0.12))]; h.feuer.append(((-0.72, 0.62, 0.66), 0.35, 0.6))
+    geruest(h, 1.0, 1.0)
+
+
+def kristall(h, fuss, spitze, r, ecken=6, bauch=0.62, unten=0.55, dreh=None):
+    """Gewachsener Kristall: sechs schmale Flächen, zur Spitze hin schräg geschnitten. Jede Fläche nimmt einen eigenen Streifen des Feldes, sonst verschwimmen sie im eigenen Licht."""
+    a, b = np.asarray(fuss, float), np.asarray(spitze, float); q, o, l = rahmen(b - a, v3(0, 0, 1) if abs(eins(b - a)[1]) > 0.9 else OBEN); w = np.arange(ecken) * 2 * PI / ecken + (h.r.random() if dreh is None else dreh); k = 1 + h.r.normal(0, 0.10, ecken); lang = np.sqrt(((b - a) ** 2).sum()); R = []
+    for t, s in ((0.0, unten), (bauch * 0.75, 1.0), (bauch, 0.97)): schief = h.r.normal(0, 0.10, ecken) * r * (t == bauch) * 2; R.append(a + l * lang * t + l * schief[:, None] + (COS(w) * r * s * k)[:, None] * q + (SIN(w) * r * s * k)[:, None] * o)
+    R.append(a + l * lang * (1 + h.r.normal(0, 0.012, ecken))[:, None] + (COS(w) * r * 0.10)[:, None] * q + (SIN(w) * r * 0.10)[:, None] * o); x0, y0, fw, fh, px = FELDER["kristall"]; j = h.r.permutation(ecken); u0 = x0 + 4 + j / ecken * (fw - 8); v = y0 + 2 + (1 - np.array([0, bauch * 0.75, bauch, 1.0])) * (fh - 4); links = np.stack(np.broadcast_arrays(u0[None, :], v[:, None]), -1); rechts = links + [(fw - 8) / ecken * 0.94, 0]
+    h.loft(R, "kristall", uv=(links, rechts), kante=12, stoff="glow", farbe=v3(1, 1, 1))
+
+
+def crystal_shrine(h):
+    """Kristallschrein: runder Stufensockel, vier gebogene Steinpfeiler mit Bronzespitzen greifen wie eine Hand um einen großen Kristall. Über die Stufen liegen vier Läufer in Volksfarbe."""
+    r = h.r; stufe = ((0.985, 0.0, 0.17), (0.80, 0.17, 0.34), (0.60, 0.34, 0.52)); w = np.arange(20) * 2 * PI / 20
+    for i, (q, y0, y1) in enumerate(stufe):  # jede Stufe ein Kranz aus Blöcken: In den Fugen springt der Rand ein wenig
+        ruck = np.where(np.arange(20) % 2, 1.0, 0.985 + r.normal(0, 0.006, 20)); ring = lambda k, y: np.stack([SIN(w) * q * k * ruck, np.full(20, y) + (r.normal(0, 0.004, 20) if y > 0 else 0), COS(w) * q * k * ruck], 1)
+        R = [ring(1.0, y0 - 0.01), ring(1.0, y1 - 0.035), ring(0.97, y1), ring(0.70 if i < 2 else 0.40, y1)]; x0, y_, fw, fh, px = FELDER["stein3"]; steine = [FELDER["stein%d" % k] for k in r.integers(0, 7, 20)]
+        for j in range(20):
+            k = (j + 1) % 20; f = np.clip(0.92 + r.normal() * 0.06, 0.75, 1) * v3(1, 0.99, 0.98); x0, y_, fw, fh, px = steine[j // 2 * 2 if j % 2 == 0 else j - 1]; halb = 0 if j % 2 == 0 else 0.5; T = np.array([[(x0 + fw * (halb + 0.5 * s), y_ + fh * v) for s in (0, 1)] for v in (0.98, 0.10, 0.04)]); P = np.array([R[0][j], R[0][k], R[1][j], R[1][k], R[2][j], R[2][k]]); F = np.array([(0, 1, 3), (0, 3, 2), (2, 3, 5), (2, 5, 4)]); h.netz(P, F, T.reshape(-1, 2)[F], "haus", 40, f)
+            fx, fy, fw, fh, px = FELDER["fels"]; mu = np.array([(fx + 256 + p[0] * 180, fy + 96 + p[2] * 90) for p in (R[2][j], R[2][k], R[3][k], R[3][j])]); h.netz([R[2][j], R[2][k], R[3][k], R[3][j]], [(0, 1, 2), (0, 2, 3)], mu[[(0, 1, 2), (0, 2, 3)]], "haus", 40, f)
+    h.deckel(np.stack([SIN(w) * 0.26, np.full(20, 0.52), COS(w) * 0.26], 1), "fels", zeigt=OBEN, farbe=v3(0.8, 0.8, 0.85))
+    # Pfeiler: Kurve nach außen und über den Kristall, aus vier Steinen gesetzt
+    bahn = weich([(1.08, -0.02), (1.13, 0.62), (1.10, 1.25), (0.92, 1.88), (0.58, 2.42), (0.26, 2.74)], 16); dicke = np.interp(np.linspace(0, 1, 17), [0, 0.3, 0.7, 1], [0.180, 0.150, 0.120, 0.060])
+    for k in range(4):
+        von = len(h.stuecke); tang = eins(np.gradient(bahn, axis=0)); stelle = [0, 4, 8, 12, 15]
+        for a, b in zip(stelle, stelle[1:]):
+            R = []; dr = r.normal(0, 0.05); gr = r.uniform(0.96, 1.05)
+            for i in range(a, b + 1):
+                m = v3(0, bahn[i, 1], bahn[i, 0]); aus = v3(0, -tang[i, 0], tang[i, 1]); aus = aus if aus[2] > 0 or i > 12 else -aus; aus = v3(0, tang[i, 0] * -1, tang[i, 1]); d = dicke[i] * gr * (0.93 if i in (a, b) else 1.0); breit = d * 1.12; eck = np.array([(-0.62, -1), (0.62, -1), (1, -0.62), (1, 0.62), (0.62, 1), (-0.62, 1), (-1, 0.62), (-1, -0.62)]); c, s = COS(dr), SIN(dr); eck = eck @ np.array([[c, s], [-s, c]]); R.append(m + (eck[:, 0] * breit)[:, None] * v3(1, 0, 0) + (eck[:, 1] * d)[:, None] * aus)
+            h.loft(R, "fels", "u", kappen=("fels", "fels"), kante=35, ton=0.06)
+        i = 15; m, l = v3(0, bahn[i, 1], bahn[i, 0]), v3(0, tang[i, 1], tang[i, 0]); q, o, _ = rahmen(l, v3(0, 0, 1)); e = np.arange(6) * PI / 3; R = [m + l * t + (COS(e) * s)[:, None] * q + (SIN(e) * s)[:, None] * o for t, s in ((-0.10, 0.100), (0.02, 0.105), (0.05, 0.082), (0.30, 0.010))]; h.loft(R, "bronze", "v", kappen=(None, "bronze"), kante=35, strecken=(0, 1), farbe=v3(1, 1, 1))
+        for y_, s in ((5, 0.0), (10, 0.0)):  # Bronzebänder
+            m = v3(0, bahn[y_, 1], bahn[y_, 0]); l = v3(0, tang[y_, 1], tang[y_, 0]); aus = v3(0, -tang[y_, 0], tang[y_, 1]); d = dicke[y_] + 0.018; eck = np.array([(-0.62, -1), (0.62, -1), (1, -0.62), (1, 0.62), (0.62, 1), (-0.62, 1), (-1, 0.62), (-1, -0.62)]) * [d * 1.12, d]; R = [m + l * t + (eck[:, 0] * f)[:, None] * v3(1, 0, 0) + (eck[:, 1] * f)[:, None] * aus for t, f in ((-0.045, 0.90), (-0.035, 1.0), (0.035, 1.0), (0.045, 0.90))]; h.loft(R, "bronze", "v", kante=35, strecken=(0, 1), farbe=v3(0.92, 0.90, 0.88))
+        stellen(h, von, um_y=45 + 90 * k)
+    # Kristalle: einer groß, darunter ein Kranz aus kleinen
+    kristall(h, (0.0, 0.42, 0.0), (0.05, 2.36, -0.02), 0.36, dreh=0.35)
+    for a, l, q, s in ((0.3, 0.72, 0.135, 0.42), (1.5, 0.52, 0.115, 0.55), (2.7, 0.80, 0.140, 0.40), (3.9, 0.55, 0.110, 0.60), (5.2, 0.66, 0.125, 0.48)): kristall(h, (SIN(a) * 0.20, 0.46, COS(a) * 0.20), (SIN(a) * (0.20 + s * l), 0.46 + l * 0.86, COS(a) * (0.20 + s * l)), q, 5)
+    h.feuer.append(((0, 1.25, 0), 1.15, 0.75, (0.45, 0.86, 1.0)))
+    # Läufer über die Stufen
+    linie = [(0.50, 0.545), (0.60, 0.540), (0.622, 0.42), (0.632, 0.365), (0.79, 0.362), (0.822, 0.25), (0.835, 0.195), (0.965, 0.190), (0.992, 0.10), (0.996, 0.03)]
+    for k in range(4):
+        von = len(h.stuecke); G = [[(x * (1 + 0.04 * SIN(i * 1.3)), y + 0.004 * COS(x * 20 + i), z) for x in (-0.23, -0.08, 0.08, 0.23)] for i, (z, y) in enumerate(linie)]; h.tuch(G, "tuch", 0.02, hinten=False); [streif(h, G, *u, luft=0.008) for u in ((0.03, 0.13), (0.87, 0.97))]; stellen(h, von, um_y=90 * k)
+    geruest(h, 1.0, 1.0)
+
+
+HAEUSER = {"hut": (hut, 11), "storehouse": (storehouse, 23), "smithy": (smithy, 31), "study": (study, 41), "smelter": (smelter, 53), "bloomery": (bloomery, 61), "crystal_shrine": (crystal_shrine, 73)}
 
 
 if __name__ == "__main__":
