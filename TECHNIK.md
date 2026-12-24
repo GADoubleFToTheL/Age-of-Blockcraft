@@ -7,7 +7,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Ablauf:** `scenes/menu.tscn` (`main_menu.gd`) füllt `GameSession` (Speicherplatz, Modus, Schwierigkeitsgrad, Klasse) → `scenes/world.tscn`.
   `world.gd` liest in `_ready` alle Daten, baut Blöcke, Gelände, beide Dörfer, Figur, Wald und Gegner; beim Laden kommt danach `_restore`.
   `_process` zählt Forschungspunkte, Rezepte, Ausbildung und das automatische Speichern weiter.
-- **Ladebild:** `LoadingScreen` hängt wie `Sounds` unter der Wurzel und überlebt so den Szenenwechsel. `main_menu.gd` öffnet es, `world.gd` meldet am
+- **Ladebild:** `main_menu.gd` öffnet `LoadingScreen` und hängt es vor dem Szenenwechsel unter die Wurzel, damit es ihn überlebt. `world.gd` meldet am
   Ende von `_ready` die fertige Welt (`wait_for`). Solange es steht, ist das Spiel angehalten und 3D aus, nur das Gelände wächst weiter. Ohne Ladebild
   (Tests, Leistungs-Probe) läuft die Welt gleich los. Zahlen: `"loading"` in `data/settings.json`. Drehbücher warten auf die Meldung „Ladebild zu“.
 - **Zahlen:** Daten immer über `GameData.load_game` lesen, nur dort wirken Modus und Schwierigkeitsgrad. Forschung, Verzauberung, Klasse und

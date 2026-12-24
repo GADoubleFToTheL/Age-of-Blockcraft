@@ -2,7 +2,7 @@ class_name LoadingScreen
 extends CanvasLayer
 ## Ladebild vom Klick auf dem Startbildschirm bis zum ersten Schritt. Solange es steht, hält die Welt an und baut nur Gelände. Es öffnet
 ## sich, sobald rund um die Figur fertiges Land steht, bis dorthin, wo der Dunst fast dicht ist: Danach taucht nichts mehr in Stücken auf.
-## Kein Autoload, wie Sounds: Der Knoten überlebt den Wechsel vom Startbildschirm in die Welt. Zahlen: "loading" in data/settings.json.
+## Zahlen: "loading" in data/settings.json.
 
 const WIDTH: float = 640.0  ## der längste Satz unter den Zielen passt in eine Zeile
 const COLUMN: float = 16.0  ## in so breiten Säulen wird das Gelände fertig
@@ -25,11 +25,16 @@ static func is_open() -> bool:
 
 
 ## goal: das Ziel des Spielmodus, es steht unter dem Balken.
-static func open(tree: SceneTree, goal: String) -> void:
+static func open(menu: Node, goal: String) -> void:
 	if not is_open():
 		_node = LoadingScreen.new()
 		_node._build(goal)
-		tree.root.add_child(_node)
+		menu.add_child(_node)
+
+
+## Löst sich vom Startbildschirm und überlebt so den Wechsel in die Welt.
+static func outlive_menu() -> void:
+	_node.reparent(_node.get_tree().root)
 
 
 ## Die Welt ist aufgebaut, es fehlt nur noch das Gelände. Ohne Ladebild (Tests, Leistungs-Probe) läuft sie gleich los.

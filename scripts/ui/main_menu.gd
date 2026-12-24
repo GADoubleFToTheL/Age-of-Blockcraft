@@ -343,10 +343,13 @@ func _start(slot: int, mode_id: String, load_save: bool, class_id: String, diffi
 	GameSession.class_id = class_id
 	GameSession.load_save = load_save
 	Program.crash_report = ""  # nach der Partie ist „beim letzten Mal“ eine andere
+	_clear(_slots_box)  # Enter auf dem Knopf darf nicht noch einmal starten
+	_clear(_mode_box)
 	Program.note("Die Welt wird geladen …")
-	LoadingScreen.open(get_tree(), String((_modes.get(mode_id, {}) as Dictionary).get("goal_text", "")))
+	LoadingScreen.open(self, String((_modes.get(mode_id, {}) as Dictionary).get("goal_text", "")))
 	await get_tree().process_frame  # erst das Ladebild zeigen, das Aufbauen hält das Bild kurz an
 	await get_tree().process_frame
+	LoadingScreen.outlive_menu()
 	get_tree().change_scene_to_file(WORLD_SCENE)
 
 

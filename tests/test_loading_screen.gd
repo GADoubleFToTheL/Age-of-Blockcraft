@@ -10,7 +10,7 @@ func after() -> void:
 
 ## Welt hinter einem Ladebild, das schon mit dem Land in der Nähe zufrieden ist (sonst dauert der Test zu lange).
 func _load_world() -> Node:
-	LoadingScreen.open(get_tree(), "Ziel")
+	LoadingScreen.open(self, "Ziel")
 	LoadingScreen._node._config["seconds"] = 0.0
 	LoadingScreen._node._config["give_up"] = 90.0
 	var world: Node = WORLD.instantiate()
@@ -59,7 +59,7 @@ func test_game_waits_in_the_menu_when_another_program_is_in_front() -> void:
 
 ## Ein Fehler beim Aufbauen der Welt darf niemanden vor dem Ladebild festhalten.
 func test_it_opens_even_without_a_world() -> void:
-	LoadingScreen.open(get_tree(), "Ziel")
+	LoadingScreen.open(self, "Ziel")
 	LoadingScreen._node._config["give_up"] = 0.0
 	await get_tree().create_timer(0.5).timeout
 	assert_bool(LoadingScreen.is_open()).is_false()
