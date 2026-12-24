@@ -1,0 +1,155 @@
+extends GdUnitTestSuite
+## Flimmernde Modelle finden: Liegen zwei verschiedenfarbige Flächen genau aufeinander und sieht man beide von derselben Seite, zeigt die
+## Grafikkarte mal die eine, mal die andere (so war das Dach der Schmiede). Geprüft wird jedes Modell so, wie das Spiel es zusammensetzt:
+## Gebäude aus allen Teilen samt Boden darunter, Einheiten mit ihrer Waffe, die Figur mit jedem Gegenstand, Geschosse.
+
+const TOUCH: float = 0.0002  ## näher (in Blöcken) gilt als aufeinander; ab 0,00005 trennt die Grafik noch in 200 Blöcken Entfernung (gemessen)
+const AREA: float = 0.00001  ## so kleine Überschneidungen sieht niemand (3 x 3 Tausendstel Block)
+
+var _images: Dictionary[Texture2D, Image] = {}
+
+
+## Ein Dreieck, im Raum des ganzen Modells.
+class Face:
+	var points: PackedVector3Array
+	var uvs: PackedVector2Array
+	var material: BaseMaterial3D  ## null = Boden
+	var plane: Plane  ## zeigt dorthin, von wo man das Dreieck sieht
+
+
+func _face(points: PackedVector3Array, uvs: PackedVector2Array, material: BaseMaterial3D, plane: Plane) -> Face:
+	var face := Face.new()
+	face.points = points
+	face.uvs = uvs
+	face.material = material
+	face.plane = plane
+	return face
+
+
+## Alle Dreiecke unter root. Was von beiden Seiten zu sehen ist, steht zweimal da. Mit Boden kommt die Oberseite der Blöcke dazu,
+## und was flach darauf liegt, zählt von unten nicht.
+func _faces_of(root: Node3D, on_ground: bool) -> Array[Face]:
+	var faces: Array[Face] = []
+	if on_ground:
+		var ground := PackedVector3Array([Vector3(-100, 0, -100), Vector3(300, 0, -100), Vector3(-100, 0, 300)])
+		faces.append(_face(ground, [], null, Plane(Vector3.UP, 0.0)))
+	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		for surface: int in mesh.mesh.get_surface_count():
+			var arrays: Array = mesh.mesh.surface_get_arrays(surface)
+			var material := mesh.get_active_material(surface) as BaseMaterial3D
+			for i: int in range(0, arrays[Mesh.ARRAY_INDEX].size(), 3):
+				var points: PackedVector3Array = []
+				var uvs: PackedVector2Array = []
+				for vertex: int in arrays[Mesh.ARRAY_INDEX].slice(i, i + 3):
+					points.append(mesh.global_transform * arrays[Mesh.ARRAY_VERTEX][vertex])
+					uvs.append(arrays[Mesh.ARRAY_TEX_UV][vertex] if arrays[Mesh.ARRAY_TEX_UV] != null else Vector2.ZERO)
+				var plane := Plane(points[0], points[1], points[2])
+				if plane.normal.is_zero_approx() or on_ground and plane.normal.y < -0.99 and absf(plane.d) < TOUCH:
+					continue
+				faces.append(_face(points, uvs, material, plane))
+				if material.cull_mode == BaseMaterial3D.CULL_DISABLED:
+					faces.append(_face(points, uvs, material, -plane))
+	return faces
+
+
+## Alle Stellen, an denen zwei verschiedenfarbige Flächen aufeinander liegen und von derselben Seite zu sehen sind.
+func _flicker(root: Node3D, on_ground: bool = false) -> PackedStringArray:
+	add_child(root)
+	var found: PackedStringArray = []
+	var faces: Array[Face] = _faces_of(root, on_ground)
+	faces.sort_custom(func(a: Face, b: Face) -> bool: return a.plane.d < b.plane.d)
+	for i: int in faces.size():
+		for j: int in range(i + 1, faces.size()):
+			if faces[j].plane.d - faces[i].plane.d > TOUCH:
+				break
+			if faces[i].plane.normal.dot(faces[j].plane.normal) < 0.999:
+				continue
+			var at: Variant = _overlap(faces[i], faces[j])
+			if at == null or absf(faces[j].plane.distance_to(at)) > TOUCH:
+				continue
+			var colors: Array[Color] = [_color(faces[i], at), _color(faces[j], at)]
+			if maxf(absf(colors[0].r - colors[1].r), maxf(absf(colors[0].g - colors[1].g), absf(colors[0].b - colors[1].b))) > 0.03:
+				found.append("%s: #%s auf #%s" % [at, colors[0].to_html(false), colors[1].to_html(false)])
+	return found
+
+
+## Mitte der Fläche, in der sich zwei Dreiecke derselben Ebene überdecken, sonst null.
+func _overlap(a: Face, b: Face) -> Variant:
+	var x: Vector3 = a.points[0].direction_to(a.points[1])
+	var y: Vector3 = a.plane.normal.cross(x)
+	var flat: Array[PackedVector2Array] = []
+	for face: Face in [a, b]:
+		var outline: PackedVector2Array = []
+		for point: Vector3 in face.points:
+			outline.append(Vector2(point.dot(x), point.dot(y)))
+		flat.append(outline)
+	for part: PackedVector2Array in Geometry2D.intersect_polygons(flat[0], flat[1]):
+		var area: float = 0.0
+		var middle := Vector2.ZERO
+		for i: int in part.size():
+			area += part[i - 1].cross(part[i]) / 2.0
+			middle += part[i] / part.size()
+		if absf(area) > AREA:
+			return x * middle.x + y * middle.y + a.plane.get_center()
+	return null
+
+
+## Farbe eines Dreiecks an dieser Stelle.
+func _color(face: Face, at: Vector3) -> Color:
+	if face.material == null:
+		return Color.MAGENTA  # Boden: auf jeden Fall eine andere Farbe
+	var color: Color = face.material.albedo_color
+	if face.material.emission_enabled:
+		color += face.material.emission
+	var texture: Texture2D = face.material.albedo_texture
+	if texture == null:
+		return color
+	if not _images.has(texture):
+		_images[texture] = texture.get_image()
+		_images[texture].decompress()
+	var share: Vector3 = Geometry3D.get_triangle_barycentric_coords(at, face.points[0], face.points[1], face.points[2])
+	var uv: Vector2 = face.uvs[0] * share.x + face.uvs[1] * share.y + face.uvs[2] * share.z
+	return color * _images[texture].get_pixelv(Vector2i(uv.posmod(1.0) * Vector2(_images[texture].get_size())))
+
+
+func _check(title: String, root: Node3D, on_ground: bool = false) -> void:
+	auto_free(root)
+	var found: PackedStringArray = _flicker(root, on_ground)
+	assert_array(found).override_failure_message("%s flimmert, %d Stellen:\n%s" % [title, found.size(), "\n".join(found.slice(0, 5))]).is_empty()
+
+
+func test_no_building_flickers() -> void:
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	for id: String in buildings:
+		if buildings[id].has("model"):
+			_check("Gebäude '%s'" % id, Building.build_model(buildings[id]["model"]), true)
+
+
+func test_no_unit_or_class_flickers() -> void:
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	units.merge(GameData.load_json(GameData.CLASSES_PATH)["classes"])
+	for id: String in units:
+		var figure: Figure = Figure.create(String(units[id]["model"]), Player.BODY_HEIGHT, Color.WHITE)
+		figure.hold(String(units[id].get("weapon", "")), Color.TRANSPARENT, units[id].has("ranged"))
+		_check("Gestalt '%s'" % id, figure)
+
+
+func test_nothing_in_the_hand_or_in_the_air_flickers() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var hero: String = GameData.load_json(GameData.PLAYER_PATH)["model"]
+	for id: String in items:
+		var equipment: Dictionary = items[id].get("equipment", {})
+		if equipment.has("model"):
+			var figure: Figure = Figure.create(hero, Player.BODY_HEIGHT, Color.WHITE)
+			figure.hold(String(equipment["model"]), Color.html(String(items[id]["color"])), equipment.has("ranged"))
+			_check("Figur mit '%s'" % id, figure)
+	for model: String in ["arrow", "rocket", "spear", "smoke"]:
+		_check("Geschoss '%s'" % model, Models.weapon(model))
+
+
+## Findet die Prüfung überhaupt etwas? Von beiden Seiten gezeichnet flimmert das Dach der Schmiede, der Brunnen auf Höhe des Bodens auch.
+func test_the_check_finds_known_faults() -> void:
+	var roof: Node3D = auto_free(Building.build_model([{"part": "survival/structure-metal-roof", "scale": 5.3}]))
+	Models._change_materials(roof, func(material: BaseMaterial3D) -> void: material.cull_mode = BaseMaterial3D.CULL_DISABLED)
+	assert_int(_flicker(roof).size()).is_greater(20)
+	assert_int(_flicker(auto_free(Building.build_model([{"part": "town/fountain-round-detail"}])), true).size()).is_greater(20)

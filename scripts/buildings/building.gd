@@ -277,11 +277,10 @@ static func build_model(parts: Array) -> Node3D:
 		return null
 	var model := Node3D.new()
 	for part: Variant in parts:
-		var path := PART_DIR + (String(part.get("part", "")) if part is Dictionary else "") + ".glb"
-		if not ResourceLoader.exists(path):
+		var piece: Node3D = Models.open(PART_DIR + (String(part.get("part", "")) if part is Dictionary else "") + ".glb")
+		if piece == null:
 			model.free()
 			return null
-		var piece := (load(path) as PackedScene).instantiate() as Node3D
 		var at: Array = part.get("at", [0, 0, 0])
 		piece.position = Vector3(at[0], at[1], at[2])
 		var scale_by: Variant = part.get("scale", 1.0)

@@ -20,10 +20,9 @@ var _fade: Tween  ## lässt den Schein (glow) wieder verschwinden
 ## Modell laden, auf "height" Blöcke Höhe bringen und einfärben.
 ## Gibt null zurück, wenn kein Modell genannt ist oder die Datei fehlt – dann bleibt die schlichte Form.
 static func create(model: String, height: float, tint: Color) -> Figure:
-	var path := MODEL_DIR + model + ".glb"
-	if model == "" or not ResourceLoader.exists(path):
+	var scene: Node3D = Models.open(MODEL_DIR + model + ".glb")
+	if scene == null:
 		return null
-	var scene := (load(path) as PackedScene).instantiate() as Node3D
 	scene.scale = Vector3.ONE * height / Models.bounds_of(scene).size.y
 	scene.rotation.y = PI  # die Modelle schauen nach +Z, Einheiten laufen nach -Z
 	var figure := Figure.new()

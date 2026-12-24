@@ -6,16 +6,25 @@ const WEAPON_DIR: String = "res://assets/weapons/"
 const HEAD: String = "head"  ## so heißt im Modell das Material von Klinge oder Werkzeug-Kopf
 
 
+## Lädt ein Modell; null, wenn die Datei fehlt. Jede Fläche ist nur von vorn zu sehen: Die Dateien verlangen „von beiden Seiten“, bei dünnen
+## Teilen liegen Außen- und Innenfarbe aber genau aufeinander, und beide flimmerten durcheinander (so war das Dach der Schmiede rot-grau).
+static func open(path: String) -> Node3D:
+	if not ResourceLoader.exists(path):
+		return null
+	var root := (load(path) as PackedScene).instantiate() as Node3D
+	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		for surface: int in mesh.mesh.get_surface_count():
+			(mesh.mesh.surface_get_material(surface) as BaseMaterial3D).cull_mode = BaseMaterial3D.CULL_BACK
+	return root
+
+
 ## Waffe, Werkzeug oder Geschoss aus assets/weapons/; null, wenn kein Name genannt ist oder die Datei fehlt.
 ## color färbt nur Klinge oder Kopf – so reicht ein Modell für Holz, Stein, Bronze und Eisen. Schusswaffen haben keinen.
 ## Ohne color behält er die Farbe des Modells.
 ## Alle Modelle: Griff im Nullpunkt, Lauf oder Schneide nach -Z, Stiel und Oberseite nach +Y.
 static func weapon(model: String, color: Color = Color.TRANSPARENT) -> Node3D:
-	var path: String = WEAPON_DIR + model + ".glb"
-	if model.is_empty() or not ResourceLoader.exists(path):
-		return null
-	var result := (load(path) as PackedScene).instantiate() as Node3D
-	if color != Color.TRANSPARENT:
+	var result: Node3D = open(WEAPON_DIR + model + ".glb")
+	if result != null and color != Color.TRANSPARENT:
 		_change_materials(result, func(material: BaseMaterial3D) -> void:
 			if material.resource_name == HEAD:
 				material.albedo_color = color)
