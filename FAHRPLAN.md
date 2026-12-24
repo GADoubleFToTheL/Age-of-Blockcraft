@@ -188,7 +188,7 @@ Bauauftrag für 2.7 und 2.8: `tools/bau/entwurf_2_erklaeren.md`. Nach 2.6, erst 
   Fertig, wenn: Bildfolgen zeigen alles davon. Ein Besiegter ist noch mindestens eine Sekunde zu sehen, zählt aber sofort nicht mehr als Ziel (Test). Im Kampf mit 50 Leuten steigt die Rechenzeit je Bild um höchstens 10 %.
   Hinweis: Jede Figur bringt eine Sterbe-Bewegung mit, die nie abgespielt wird.
   Hinweis: Der größte Eindruck gehört in die ersten 60 Millisekunden. Bildfolge zu festen Zeiten (0,03 / 0,1 / 0,2 / 0,35 / 0,6 / 1 / 1,5 / 2,2 s). Teilchen immer mit fester Obergrenze. Aufblitzen je Figur, nie am geteilten Material. Kein kurzes Anhalten über `Engine.time_scale`, das bremst auch das Dorf.
-- [ ] **4.6 Jedes Haus zeigt, was es ist** (mittel)
+- [~] **4.6 Jedes Haus zeigt, was es ist** (mittel) – in Arbeit seit 24.12.2026, 10:55
   Heute: Vier von elf Gebäuden sind dasselbe offene Dach, in der Pulvermühle stehen Ölfässer von heute, der Runentisch ist die große Werkbank.
   Ziel: Eigener Umriss und klares Zeichen je Gebäude: Schornstein mit Rauch, Esse, Mühlrad, leuchtender Kristall. Eine gemeinsame Farbpalette. In der Karte werden Bäume vor Gebäuden durchsichtig.
   Fertig, wenn: Keine zwei Gebäude haben dasselbe Hauptmodell (Test). Im Kartenbild ist kein eigenes Gebäude verdeckt. Ein Bild aller elf Gebäude liegt dem Besitzer vor.
