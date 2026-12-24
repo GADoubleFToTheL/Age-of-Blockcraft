@@ -54,3 +54,39 @@ ohne Text zu erkennen sein: Erde an den Kieseln, Lehm an drei schräg gezogenen 
   Alles läuft in eine Hauptrichtung (`VEINS`) und beginnt schmal. Glanz sitzt unten an der Ader, oben auf einer Spitze liest er sich als Schnee.
 - Graue Töne kippen beim Drehen des Farbwinkels ins Olive. Bei Grau die Abstände in OKLab fest angeben (`GREYS`).
 - Nur das einzelne Bild ansehen. Entscheidend ist die Wand aus gemischten Fassungen: nah, aus der Ferne, in Graustufen, in der Karte.
+
+## Häuser
+
+`haeuser.py` baut sie aus den Bauteilen in `zimmerei.py`, `hausblatt.py` malt das eine Bild, das alle teilen (256 Bildpunkte je Block wie die Blöcke).
+Ansehen im Spiel: `tools/schauen.sh <name> tools/schau/haeuser.gd` (einzeln, als Dorf in beiden Volksfarben, Suche nach offenen Stellen).
+
+**Erkennen in dieser Reihenfolge:** schwarzer Umriss (jedes Haus hat eine eigene Dachform und etwas, das über den First ragt), ein Zeichen für die Aufgabe,
+Volksfarbe. Alle drei müssen aus der Karte lesbar sein, dort ist ein Haus nur 80 Bildpunkte breit und man sieht vor allem das Dach.
+
+**Volksfarbe** tragen nur Stoffe (Material `cloth`, hell und neutral gemalt): Banner, Planen, Vorhänge, Kragen. Sie liegt oben, 10 bis 20 % der Fläche in der Karte.
+Das Zeichen darauf ist cremeweiß und besteht aus höchstens neun großen Vielecken, von weitem bleibt sonst nur ein zerknitterter Fleck.
+Holz, Stein und Stroh haben in jedem Volk dieselbe Farbe.
+
+**Gebaut wie von Hand:** Balken leicht krumm und verschieden dick, Bretter und Schindeln ungleich breit, nichts gespiegelt. Zuerst drei bis fünf große Formen,
+dann Dachlagen und Balken, Kleinkram nur an zwei, drei Stellen in Augenhöhe. Jede Seite hat etwas zu zeigen, auch die Rückwand.
+
+**Licht im Modell:** Die Farben der Ecken tragen den Schatten (unter dem Dach, in den Winkeln und am Boden dunkler und kühler) und warmen Schein vor Feuer.
+Leuchtendes (`glow`) bleibt klein: ein Feuer, eine Klinge.
+
+**Maße:** vorn ist +z. Unter 1,9 Blöcken ragt nichts über die Grundfläche, darüber höchstens 0,35. Höchstens etwa 3500 Dreiecke und drei Materialien (`haus`, `cloth`, `glow`).
+
+| Material | Mittlere Farbe | Merkmal |
+|---|---|---|
+| Stroh | `#a87f3f` | flache Halmbündel, unten Zotteln, höchstens drei Lagen |
+| Schindeln, Schiefer | `#87573a`, `#495266` | jede einzeln und schief, in den Fugen dunkle Dachhaut |
+| Balken, Bretter, Stangen | `#966d4a`, `#b0865e`, `#ba9164` | lange Risse und Äste, nur wenige Beilspuren |
+| Bruchstein | `#87817e` | wie der Stein-Block, an den Ecken große Quader |
+| Lehm, Putz | `#bc8c67`, `#d7bd94` | Putz nur in Feldern zwischen Balken, sonst überstrahlt er alles |
+
+**Häufige Fehler**
+- Querrillen in gleichem Abstand über den ganzen Balken: Das Auge liest Bambus. Maserung und Risse laufen längs, auch auf schräg gestellten Hölzern.
+- Zeichen auf dem Dach nur von der Seite beurteilen. Das schräge Dach verkürzt sie in der Karte: Ein Hammerkopf mit spitzem Ende wurde dort zum Beil,
+  einer mit zwei stumpfen Enden bleibt ein Hammer. Immer in Kartengröße ansehen und das Zeichen so drehen, dass es dort aufrecht steht.
+- Säume und Zeichen genau auf das Tuch legen. Zwei Flächen in derselben Ebene flimmern (Test `models`), 2 bis 4 Hundertstel davor reichen.
+- Balkenenden und verdeckte Seiten weglassen, die man aus einem anderen Winkel doch sieht. `BLICKE="loch"` zählt sie und legt Bilder ab,
+  jeder Fleck größer als eine Schindelfuge ist ein Fehler.

@@ -109,7 +109,8 @@ SONNE = [[(COS(a) * 0.52, SIN(a) * 0.52) for a in np.arange(12) * PI / 6]] + [[(
 def _gedreht(teile, grad): c, s = COS(np.radians(grad)), SIN(np.radians(grad)); return [[(x * c - y * s, x * s + y * c) for x, y in t] for t in teile]
 
 
-HAMMER = _gedreht([[(-0.12, -1.05), (0.12, -1.05), (0.11, 0.26), (-0.11, 0.26)], [(-0.86, 0.22), (-0.60, 0.26), (0.46, 0.26), (0.98, 0.52), (0.98, 0.62), (0.46, 0.86), (-0.60, 0.86), (-0.86, 0.90)]], 24)
+# Fäustel mit zwei stumpfen Enden: Ein spitzes wird, von der Karte schräg verkürzt, zur Schneide eines Beils. So gedreht steht er dort aufrecht.
+HAMMER = _gedreht([[(-0.14, -1.25), (0.14, -1.25), (0.14, 0.29), (-0.14, 0.29)], [(-0.74, 0.29), (0.74, 0.29), (0.74, 0.89), (-0.74, 0.89)], [(-0.95, 0.22), (-0.74, 0.29), (-0.74, 0.89), (-0.95, 0.96)], [(0.74, 0.29), (0.95, 0.22), (0.95, 0.96), (0.74, 0.89)]], -54)
 
 
 def aufnaeher(h, G, zeichen, u, v, r, seite=1, luft=0.02, farbe=(1.0, 0.95, 0.82)):
@@ -306,7 +307,7 @@ def smithy(h):
     for v in np.linspace(0, 1, 4): a = np.linspace(-1, 1, 11); G.append(np.stack([a * (1.20 + 0.32 * v), 2.27 - 0.25 * v - 0.05 * SIN(PI * v) - 0.05 * v * COS(a * PI * 1.5) ** 2 + 0.03 * v, np.full(11, 1.36 + 0.47 * v)], 1))
     h.tuch(G, "tuch", 0.03); saumband(h, G, 0.08)
     # Plane auf dem Dach, mit Seilen und Steinen beschwert
-    P = [ort(-1, t, 0) + eins(v3(-0.75, 1, 0)) * 0.12 for t in (0.66, 0.84)] + [v3(-0.11, 3.585, 0), v3(0.11, 3.585, 0)] + [ort(1, t, 0) + eins(v3(0.75, 1, 0)) * 0.12 for t in (0.84, 0.64, 0.44, 0.24)]; G = dachtuch(h, [q - v3(0, 0, 0.36) for q in P], 1.28, quer=(0, 0, -1), teile=6, schraeg=0.10); aufnaeher(h, G, [[(y, -x) for x, y in teil] for teil in HAMMER], 0.5, 0.67, 0.48, luft=0.04)
+    P = [ort(-1, t, 0) + eins(v3(-0.75, 1, 0)) * 0.12 for t in (0.66, 0.84)] + [v3(-0.11, 3.585, 0), v3(0.11, 3.585, 0)] + [ort(1, t, 0) + eins(v3(0.75, 1, 0)) * 0.12 for t in (0.84, 0.64, 0.44, 0.24)]; G = dachtuch(h, [q - v3(0, 0, 0.36) for q in P], 1.28, quer=(0, 0, -1), teile=6, schraeg=0.10); aufnaeher(h, G, HAMMER, 0.45, 0.68, 0.45, luft=0.04)
     h.balken((-0.84, 2.62, 1.36), (0.84, 2.64, 1.36), 0.15, 0.17, 0.0, 1, enden=(None, None)); h.balken((0, 2.70, 1.35), (0.01, 3.36, 1.35), 0.16, 0.14, 0.0, 1, enden=(None, None))  # Kehlbalken und Firstsäule
     von = len(h.stuecke); h.balken((0, -0.10, 0), (0, 0.62, 0), 0.115, 0.115, 0.0, 1, feld="stange", enden=(None, "hirn3"), farbe=v3(1, 0.97, 0.92)); h.quader((0.02, 0.44, 0), (0.66, 0.27, 0.27), feld="eisen", fase=0.05, uneben=0.06, farbe=v3(1, 1, 1))
     for q in (0.02, 0.09): t = np.arange(6) * PI / 3; h.seil(np.stack([0.095 * COS(t), q + 0.02 * SIN(t + q * 40), 0.095 * SIN(t)], 1), 0.03, 4, True)

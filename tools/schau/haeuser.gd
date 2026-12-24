@@ -1,6 +1,6 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Die Häuser im echten Spiel. BLICKE (sonst alle): einzeln = jedes von vorn, schräg, hinten und aus der Karte, dorf = ein Dorf je Volksfarbe
-	## aus der Figur und aus der Karte, loch = sucht Rückseiten, die man von außen sieht (acht Richtungen, muss 0 sein).
+	## aus der Figur und aus der Karte, loch = sucht Rückseiten, die man von außen sieht (acht Richtungen, mehr als Schindelfugen darf nicht übrig bleiben).
 	## HAEUSER="hut smithy" BLICKE="einzeln" tools/schauen.sh <name> tools/schau/haeuser.gd 300
 	const VILLAGE: Array = [["storehouse", -2, -7], ["hut", -8, -5], ["smithy", 4, -5], ["hut", -7, -11], ["hut", 3, -11]]  # Haus, Ecke x, z
 	var _w: Node
@@ -42,7 +42,7 @@ class Driver extends "res://_schau/helfer.gd":
 		if ids.is_empty(): ids = PackedStringArray(_w._buildings_data.keys())
 		if _wants("einzeln") or _wants("loch"):
 			_fill(at + Vector3i(-5, 1, -1), at + Vector3i(-5, 1, -1), "stone"); _fill(at + Vector3i(-5, 1, 0), at + Vector3i(-5, 1, 0), "dirt"); _fill(at + Vector3i(-5, 2, -1), at + Vector3i(-5, 2, -1), "clay")
-			var man: Villager = _put(_w, own, "gatherer", ground + Vector3(3.1, 0, 1.6)); man.process_mode = Node.PROCESS_MODE_DISABLED
+			var man: Villager = _put(_w, own, "gatherer", ground + Vector3(3.4, 0, -1.2)); man.process_mode = Node.PROCESS_MODE_DISABLED
 			await _ready_ground()
 			for id: String in ids:
 				var size: Vector3i = Building.size_of(_w._buildings_data[id]); var house: Building = _house(id, at + Vector3i(-size.x / 2, 1, -size.z / 2), own)
@@ -58,7 +58,7 @@ class Driver extends "res://_schau/helfer.gd":
 				var village: Village = own if side == 0 else own.enemies[0]; var middle: Vector3i = at + Vector3i(-11 + side * 22, 0, 4)
 				_fill(middle + Vector3i(-2, 0, -4), middle + Vector3i(0, 0, 6), "dirt"); _fill(middle + Vector3i(-7, 0, -1), middle + Vector3i(6, 0, 0), "dirt")
 				for entry: Array in VILLAGE: _house(entry[0], middle + Vector3i(entry[1], 1, entry[2]), village)
-				for i: int in 4: _put(_w, village, ["gatherer", "gatherer", "spearman", "gatherer"][i], Vector3(middle) + [Vector3(-2.4, 1, -1.2), Vector3(1.9, 1, -3.0), Vector3(3.6, 1, 0.2), Vector3(-4.4, 1, -5.6)][i]).process_mode = Node.PROCESS_MODE_DISABLED
+				for i: int in 4: _put(_w, village, ["gatherer", "gatherer", "spearman", "gatherer"][i], Vector3(middle) + [Vector3(-5.7, 1, 0.5), Vector3(1.9, 1, -3.0), Vector3(9.0, 1, 0.0), Vector3(-4.0, 1, -7.0)][i]).process_mode = Node.PROCESS_MODE_DISABLED
 			await _ready_ground()
 			for side: int in 2:
 				var middle: Vector3 = ground + Vector3(-11 + side * 22, 0, 4); await _view("dorf_%s_figur" % ["eigen", "rot"][side], middle + Vector3(0.4, 1.7, 6.4), middle + Vector3(0.0, 1.55, -4.0), 80.0)
