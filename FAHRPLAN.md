@@ -52,6 +52,12 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Eine Eingabe, eine Taste** (24.12.2026, zu 2.6): Kombinationen wie Strg+K gibt es nicht. Strg, Umschalt und Alt lassen sich aber einzeln belegen. Fest bleiben Esc, F11 und die Maus in Fenstern und Karte.
 - **Dunkle Stollen, Licht der Figur** (24.12.2026, zu 4.1): Dunkel ist es nur unter gewachsenem Boden. Gruben, Krater und selbst gebaute Hütten bleiben hell. Das Licht der Figur geht von selbst an, in der Dämmerung halb. Zurückdrehen: `"cave_light": 1.0` und bei `"figure_light"` `"energy": 0` in `data/daylight.json`.
 - **Ein Tag dauert 15 Minuten** (24.12.2026, zu 4.1): in allen Spielmodi und Stufen gleich. Ändern: `"day_seconds"` in `data/daylight.json`.
+- **Einführung für alle an** (24.12.2026, zu 2.7): Der Kasten steht auch in alten Spielständen da, bis alles erledigt ist, die Bronzezeit beginnt oder du gewinnst. Bretter und Spitzhacke kamen als Schritte dazu, und es sind 24 statt 20 Holz, sonst reicht es nicht für die Werkbank. Zurückdrehen: `"guide": false` bei `"display"` in `data/settings.json`, einzelne Schritte in `data/guide.json`.
+- **Schütze beginnt mit leerer Hand** (24.12.2026, zu 2.7): Mit dem Bogen in der Hand fällt kein Baum, und das ist der erste Schritt. Der Bogen liegt in der Schnellleiste. Zurückdrehen: die Zeile `_player.inventory.select_empty()` in `scripts/world/world.gd` streichen.
+- **Gebäude-Fenster in der Karte ohne Abdunklung** (24.12.2026, zu 3.1): Karte und Bauleiste daneben bleiben bedienbar, dunkel sahen sie gesperrt aus. Zurückdrehen: die Zeile `_shade.visible = not _from_map` in `scripts/ui/train_window.gd` streichen.
+- **Echte Stimmen, eigene für deine Figur** (24.12.2026, zu 6.4): Schmerz und Tod sind echte Aufnahmen, tiefer gestimmt. Zurückdrehen: andere Dateien in `data/sounds.json` eintragen.
+- **Kampfmusik ab dem ersten Treffer** (24.12.2026, zu 6.3): Es zählt jeder Treffer bis 40 Blöcke um dich (in der Karte um die Bildmitte), sie bleibt bis 30 Sekunden nach dem letzten. Zurückdrehen: `"battle"` in `data/settings.json`.
+- **„Unter Tage“ heißt für den Klang tiefer als drei Blöcke** (24.12.2026, zu 6.2): Das gilt auch in einer offenen Grube. Zurückdrehen: `"depth"` in `data/settings.json`.
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
 
 ## Etappe 1 – Reparieren
@@ -132,27 +138,22 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - [x] **2.6 Tasten umbelegen** (mittel) – fertig am 24.12.2026
   Ergebnis: Taste anklicken, neue drücken, fertig. Liegt dort schon etwas, tauschen beide den Platz, so bleibt nichts ohne Taste. „Vorgabe wiederherstellen“ holt alles zurück, und nach einem Neustart gilt deine Belegung weiter. Jeder Hinweis im Spiel nennt die Taste, die gerade gilt.
   Zum Ausprobieren: Auf der Seite „Steuerung“ das Inventar auf eine andere Taste legen und danach im Spiel auf die Hinweise achten.
-Bauauftrag für 2.7: `tools/bau/entwurf_2_erklaeren.md`, Teil A. Nach 2.6.
 
-- [ ] **2.7 Das Spiel erklärt sich selbst** (mittel)
-  Heute: Acht Sekunden lang steht da das Ziel, danach nichts. Dass man mit B ein Lager baut und mit R forscht, muss man raten.
-  Ziel: Eine Zeile „Nächster Schritt“ mit rund zehn Schritten als Daten: Baum fällen, 20 Holz, Lager, Werkbank, Steinwerkzeug, Hütte, Denkerhütte, Kaserne, erster Soldat. Jeder nennt die Taste aus der Belegung und hakt sich selbst ab. Abschaltbar.
-  Fertig, wenn: Ein Testlauf, der nur tut, was die Zeile sagt, hat vor Minute 15 Lager, erste Forschung und Kaserne. Alte Spielstände überspringen Erledigtes.
+- [~] **2.7 Das Spiel erklärt sich selbst** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+  Ergebnis: Oben rechts steht jetzt ein Kasten „Nächster Schritt“. Er nennt immer nur eine Sache: was du tun kannst, mit welcher Taste, und in Orange, was dafür noch fehlt. Elf Schritte führen vom ersten Baum über Lager, Werkbank, Spitzhacke, Denkerhütte und Kaserne bis zum ersten Soldaten und einer Hütte. Geschafftes hakt sich selbst ab, auch wenn du es anders machst. Danach verschwindet der Kasten, ebenso mit der Bronzezeit oder einem Sieg. Ein Testlauf, der nur tut, was im Kasten steht, und bei jedem Schritt 20 Sekunden überlegt, hatte in allen vier Fassungen nach gut 2 Minuten das Lager, nach gut 6 die erste Forschung und nach 8 bis 9 die Kaserne (verlangt: vor Minute 15). In alten Spielständen geht es bei dem weiter, was dort noch fehlt. Der Schütze beginnt jetzt mit leerer Hand, sonst könnte er keinen Baum fällen.
+  Zum Ausprobieren: Neues Spiel starten und nur tun, was oben rechts im Kasten steht. Abschalten: Esc, Einstellungen, Allgemein, „Nächsten Schritt anzeigen“ auf „Aus“.
 - [x] **2.8 Ladebild statt leerem Himmel** (klein) – fertig am 24.12.2026
   Ergebnis: Nach der Klassenwahl und bei „Weiterspielen“ steht ein Ladebild mit Balken und dem Ziel des Modus. Es öffnet sich, wenn die Landschaft bis in den Dunst fertig ist, und die Figur steht dann schon am Boden, statt aus dem Himmel zu fallen. Bis dahin läuft keine Spielzeit. Auf dem Messrechner mit vier Kernen dauert es rund 12 Sekunden, davon höchstens 10 für das Gelände. Ein Spiele-PC sollte schneller sein.
   Zum Ausprobieren: Ein neues Spiel starten und zusehen, wie der Balken wächst. Dann mit „Weiterspielen“ noch einmal.
 
 ## Etappe 3 – Dorf führen
 
-- [ ] **3.1 Gebäude aus der Karte bedienen** (mittel)
-  Heute: Ein Klick auf die eigene Kaserne bewirkt in der Karte nichts. Für jeden Soldaten muss die Figur hinlaufen.
-  Ziel: Ein Klick auf ein eigenes Gebäude wählt es aus und öffnet sein Fenster. Ausbilden geht aus der Ferne. Was den Rucksack der Figur braucht (Lager, Werkbank, Verzaubern), geht weiter nur vor Ort und sagt das.
-  Fertig, wenn: Jedes fertige eigene Gebäude antwortet auf den Klick (Test). Esc führt zurück in die Karte. Auswahlrahmen und Befehle gehen wie vorher.
-- [ ] **3.2 Verluste ersetzen, Verletzte erholen sich** (mittel)
-  Heute: Nur ein neues Lager bringt Sammler. Die Hütte sollte welche ausbilden, verlangt aber Nahrung, die es nicht gibt. Wer verletzt ist, bleibt es für immer.
-  Ziel: Die Hütte bildet Sammler aus und verlangt dafür Rohstoffe, die es gibt. Wer eine Weile nicht kämpft, erholt sich langsam.
-  Fertig, wenn: Die Hütte bildet aus, solange Platz ist (Test). Wer noch 15 von 25 Leben hat, ist nach höchstens zwei Minuten Ruhe gesund (Test). Gilt genauso für den Gegner, Wirtschaft und Angriffe sind neu gemessen.
-  Hinweis: `"food"` in `data/units.json`, Erholung der Figur in `scripts/player/player.gd`.
+- [~] **3.1 Gebäude aus der Karte bedienen** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+  Ergebnis: Ein Klick in der Karte auf ein eigenes Gebäude öffnet sein Fenster, auch bei einer Baustelle: Name, Leben oder Baufortschritt und was es bringt. In der Kaserne bildest du gleich dort Soldaten aus, deine Figur muss nicht mehr hinlaufen. Was sie in die Hand nehmen muss (Lager, Werkbank, Schmiede, Runentisch, Kristallschrein), geht weiter nur vor Ort, und das steht im Fenster. Esc oder Tab führt zurück in die Karte. Ein Klick neben das Fenster schließt es auch und gilt gleich, mitten im Kampf ist also nichts gesperrt. Steht jemand vor dem Haus, wählt der Klick ihn aus.
+  Zum Ausprobieren: Mit Tab in die Karte und auf deine Kaserne klicken, dann dreimal auf „Ausbilden“ (je 25 Holz). Klick danach auf eine Baustelle: Dort steht, wie weit sie ist.
+- [~] **3.2 Verluste ersetzen, Verletzte erholen sich** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+  Ergebnis: Die Hütte bildet Sammler aus: 15 Holz, 15 Sekunden, solange im Dorf Platz ist. Der Neue sucht sich selbst Arbeit. Wer verletzt ist und 20 Sekunden lang weder getroffen wird noch zuschlägt, wird langsam wieder gesund (15 von 25 Leben sind nach 100 Sekunden voll). Das Rote Volk darf beides auch: Fallen ihm Sammler, bildet es neue aus, seine Angriffe warten nicht darauf. Wie stark das seine Angriffe verändert, wird gerade gemessen.
+  Zum Ausprobieren: In der Karte (Tab) auf eine Hütte klicken und „Ausbilden“ drücken: Nach 15 Sekunden steht ein neuer Sammler daneben und geht los.
 - [ ] **3.3 Reparieren, Abreißen, Abbrechen, Drehen** (mittel, in Teilen)
   Heute: Ein halb zerstörtes Lager bleibt halb zerstört. Eine falsch gesetzte Baustelle wird man nie wieder los. Gebäude lassen sich nicht drehen.
   Ziel: Leute reparieren Beschädigtes von selbst und auf Befehl, das kostet Rohstoffe. Abreißen (mit Rückfrage) gibt die Hälfte zurück, das Abbrechen einer Baustelle alles. Beim Bauen dreht eine Taste das Gebäude.
@@ -235,19 +236,15 @@ Bauauftrag für 5.1 und 5.3 bis 5.6: `tools/bau/entwurf_5_oberflaeche.md`, so so
 - [x] **6.1 Karte hörbar, Befehle bestätigt** (klein) – fertig am 24.12.2026, Dauer rund 1 Std.
   Ergebnis: In der Karte hörst du dein Dorf arbeiten und kämpfen, so laut wie nötig und beim Herauszoomen leiser (Zoom 10: −27, Zoom 35: −29, Zoom 80: −33 LUFS im Mittel). Auswählen klingt wie ein Tipp auf Holz, ein Befehl wie zwei Holzschläge nach oben, ein Angriffsbefehl wie zwei Trommelschläge mit Klinge. Geht ein Befehl nicht, bleibt er stumm. Die Töne sind gemessen, nicht angehört.
   Zum Ausprobieren: Mit Tab in die Karte, ein paar Leute mit der Maus auswählen und mit der rechten Maustaste losschicken; dann herauszoomen und auf die Arbeit hören.
-- [ ] **6.2 Umgebungsgeräusche** (mittel)
-  Heute: In der Musikpause kommt ein Tonsignal von genau null.
-  Fertig, wenn: Draußen (Wind, Vögel), unter Tage (dumpf) und nahe am Dorf (Feuer, Treiben) läuft je eine leise Schleife, weich überblendet, zwischen −50 und −36 LUFS.
-  Hinweis: Vögel, Wind und Wald liegen in `tools/vorrat/klang/`. Grillen für die Nacht, Höhle und Feuer lassen sich berechnen.
-  Hinweis: Gemessen in 4.7.2: Ein Hall-Bereich (`Area3D`) wirkt ab Werk nicht, weil `area_mask` am `AudioStreamPlayer3D` auf 0 steht. Auf 1 geht der ganze Ton auf den Hall-Bus, der dann an „Effects“ weiterleiten muss, sonst greift der Lautstärke-Regler nicht.
-- [ ] **6.3 Mehr Musik, Kampfmusik** (mittel)
-  Heute: 9 Minuten Musik, beim Angriff läuft gemütliche Wirtshausmusik weiter, Wechsel sind hart.
-  Fertig, wenn: Mindestens 27 Minuten ruhige Stücke, nie zweimal dasselbe hintereinander (Test). Kampfmusik nach einem Treffer, 30 Sekunden nach dem letzten wieder ruhig (Test). Überblenden etwa 2 Sekunden. Lautstärke nur im Ganzen verschieben, nicht zusammendrücken.
-  Hinweis: Acht ruhige und drei Kampfstücke liegen fertig in `tools/vorrat/musik/`. Ob sie passen, entscheidet der Besitzer beim Hören.
-  Hinweis: Leistungsgleich überblenden (Sinus/Kosinus), sonst entsteht in der Mitte ein Loch von 3 dB. Kampfmusik mit zwei Schwellen ein- und ausschalten, damit sie nicht flattert.
-- [ ] **6.4 Jede Handlung klingt** (mittel)
-  Heute: Von 33 geprüften Handlungen sind 29 stumm: Springen, Landen, Fenster, „geht nicht“. Jeder Tod ist dasselbe Türgeräusch.
-  Fertig, wenn: Höchstens Ansicht wechseln und Speichern bleiben stumm. Bogen, Ofen, Mühle, Herstellen, Laub und Rakete haben je 3 Dateien, das Schwert 4, Schmerz und Tod je 4 Stimmen, die eigene Figur eigene. Jede neue Datei steht mit Quelle in `assets/sounds/quellen.txt`.
+- [~] **6.2 Umgebungsgeräusche** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+  Ergebnis: Die Welt ist nie mehr totenstill. Draußen hört man leise Wind und ab und zu einen Vogel, unter der Erde ein dumpfes Rauschen mit seltenen Tropfen, nahe an einem Dorf Feuer und Leute. Das wechselt in 3 Sekunden weich, in der Karte nach der Bildmitte, und schweigt im Esc-Menü. Es hängt am Regler „Geräusche“. Gemessen: −42 LUFS draußen, unter Tage und am Dorf (verlangt: zwischen −50 und −36).
+  Zum Ausprobieren: Musik auf 0 stellen, draußen stehen bleiben, dann vier Blöcke tief graben und danach neben das Hauptlager gehen.
+- [~] **6.3 Mehr Musik, Kampfmusik** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+  Ergebnis: Elf ruhige Stücke (27 Minuten) statt drei, nie zweimal dasselbe hintereinander. Wird in deiner Nähe gekämpft, wechselt die Musik in 2 Sekunden zu einem von drei Kampfstücken, 30 Sekunden nach dem letzten Treffer wird es wieder ruhig. Ob die Stücke passen, entscheidest du beim Hören: Hier sind sie nur gemessen.
+  Zum Ausprobieren: Zum Gegner-Dorf laufen und jemanden schlagen, dann 30 Sekunden weglaufen.
+- [~] **6.4 Jede Handlung klingt** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+  Ergebnis: Alles, was die Figur tut, klingt jetzt: springen, aufkommen, danebenschlagen, Bogen spannen und lösen, Block aufheben, Sachen nehmen und ablegen, Rüstung anlegen, herstellen, umwandeln, Fenster und Karte auf und zu. Klopft es dumpf, geht etwas gerade nicht. Wer getroffen wird, ruft; die eigene Figur hat eigene Stimmen. Stumm sind nur Ansicht, Zoom, Vollbild und Speichern.
+  Zum Ausprobieren: Inventar öffnen, einen Gegenstand hin- und herlegen, dann draußen springen und mit E ins Leere greifen.
 
 ## Etappe 7 – Mehr Spiel
 
@@ -321,6 +318,7 @@ Der Agent bereitet vor, entscheiden und unterschreiben musst du.
 - [ ] **H Leistungs-Probe starten** (geht jetzt): Doppelklick auf „Leistung_testen.bat“ in der ZIP, auf deinem PC und auf einem schwachen Laptop, die Textdateien in den Chat ziehen. Daraus entstehen die Mindestanforderungen.
 - [ ] **I Unter Windows ausprobieren** (nach 2.2): Vollbild, Alt+Tab, zweiter Bildschirm. Und eine E-Mail-Adresse nennen, an die Käufer Fehler melden.
 - [ ] **J Messe für Probefassungen.** Steam zeigt dort eine Woche lang neue Spiele, jedes Spiel darf nur ein einziges Mal mitmachen. Nächster Termin 14. bis 21. Juni 2027 (Anmeldung bis 25. April), danach Oktober 2027. Lieber den späteren nehmen als mit etwas Halbfertigem antreten.
+- [ ] **K Mit Kopfhörern anhören** (mit der nächsten Windows-Version): Alle Töne sind gemessen, gehört hat sie noch niemand. Drei Stellen: im Gegner-Dorf mit dem Schwert zuschlagen (klingen die Stimmen echt?), der Wechsel zur Kampfmusik und nach 30 Sekunden zurück (passt die Stimmung?), Musik auf 0 und eine Minute draußen, dann neben dem Hauptlager stehen (stören Vögel oder Knistern?).
 
 ## Ideen
 Vorschläge des Agenten, noch nicht freigegeben.
@@ -342,5 +340,7 @@ Vorschläge des Agenten, noch nicht freigegeben.
 - **Gelände in größeren Stücken:** Das Gelände wird in Würfeln von 16 Blöcken gezeichnet. Mit 32 wären es viel weniger Einzelteile, dafür dauert jeder abgebaute Block etwas länger. Auch das erst nach der Leistungs-Probe.
 - **Genaue Fehlerberichte auch in der Verkaufsfassung:** Mit einer Einstellung (`always_track_call_stacks`) nennt auch die kleine Fassung im Bericht Datei und Zeile. Kostet auf dem Messrechner etwa 5 % Rechenzeit.
 - **Speichern auf einem anderen Platz, Platz löschen:** Heute speichert eine Partie immer auf ihrem eigenen Platz, und einen alten Stand wird man nur durch Überschreiben los.
+- **Tab bei offenem Fenster:** Heute schließt Tab nur das Fenster, erst der zweite Druck öffnet die Karte. Beides in einem wäre flüssiger.
+- **Werkzeug zerbrochen:** Die Holz-Spitzhacke hält 60 Blöcke. Danach sagt niemand, dass man eine neue braucht.
 
 ## Erledigt
