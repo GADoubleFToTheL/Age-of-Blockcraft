@@ -174,7 +174,7 @@ Bauauftrag für 2.7 und 2.8: `tools/bau/entwurf_2_erklaeren.md`. Nach 2.6, erst 
   Fertig, wenn: Bilder von Abend, Nacht und Morgen sind klar verschieden und schön. Nachts ist es ohne Licht dunkel, aber nie nur schwarz: Der Weg vor den Füßen und jeder Gegner in Schlagweite sind zu erkennen, in der Karte auch eigene Leute und Angreifer. Die Uhrzeit steht im Spielstand, alte Stände beginnen am Morgen (Test). Fackeln leuchten nach dem Laden weiter (Test). 40 Fackeln im Bild kosten höchstens 10 % Rechenzeit. Wirtschaft und Angriffe sind über 90 Minuten neu gemessen und nachgestellt: Kein Zeitalter kommt mehr als 3 Minuten später als heute.
   Hinweis: Dauer, Farben und Helligkeit stehen in `data/`. Neue Blöcke in `blocks.json` ans Ende.
   Hinweis: Nacht ist farbiges, schwaches Licht plus Leuchtendes, kein dunkler Schleier. Messwerte je Bild: ausgefressen unter 5 %, zugelaufen unter 30 %, Abstand zwischen 5. und 95. Hundertstel der Helligkeit über 0,25.
-- [ ] **4.3 Passende Kleidung und Waffen** (mittel)
+- [~] **4.3 Passende Kleidung und Waffen** (mittel) – in Arbeit seit 24.12.2026, 09:05
   Heute: Der Keulenkämpfer trägt ein T-Shirt mit Spielkonsole, die Schützen sind Polizisten, drei Soldatenarten kämpfen mit leeren Händen. Im Schatten bleiben Figuren hell, Gegner sind auch im Gesicht orange.
   Ziel: Eigene Kleidung über die vorhandenen Figuren gemalt: Fell, Leinen, Kettenhemd, Uniform der Pulverzeit, dazu die fünf Klassen und der Dorfbewohner. Jeder Soldat hält seine Waffe. Volksfarbe nur auf Kleidung oder Armbinde. Figuren nehmen Licht und Schatten an.
   Fertig, wenn: Ein Bild mit allen Einheiten und Klassen zeigt kein heutiges Kleidungsstück. Test: Jede Einheit mit Schaden hat `"weapon"`. Eine Figur im Schatten ist mindestens ein Viertel dunkler als in der Sonne. Freund und Feind sind weiter sofort zu unterscheiden.
@@ -197,6 +197,7 @@ Bauauftrag für 2.7 und 2.8: `tools/bau/entwurf_2_erklaeren.md`. Nach 2.6, erst 
   Heute: Leere Hand zeigt nichts, ein Block in der Hand ist ein einfarbiger Würfel, beim Springen steht die Figur steif in der Luft.
   Fertig, wenn: Fünf Bilder (leer, Block, Werkzeug, Schwert, Bogen) zeigen immer eine Hand im Ärmel der Klasse, der Block sieht aus wie in der Welt, Springen und Fallen haben eine eigene Haltung.
   Hinweis: Die Modelle bringen 27 Bewegungen mit, aber keine für den Sprung. Die muss gebaut werden.
+  Hinweis: Werkzeug und Waffen in der Hand sind noch glatt und grau. Sie bekommen gemalte Oberflächen, die zu ihren neuen Bildern in der Leiste passen (Wunsch vom 24.12.2026: Bilder selbst machen).
 - [ ] **4.8 Scharfe Bilder, erkennbares Eisenerz** (klein)
   Heute: Sechs Bilder sind nur 19 bis 52 Bildpunkte groß, Eisenerz leuchtet rot wie Rubin.
   Fertig, wenn: Jedes Bild in `assets/items` ist mindestens 128x128 (Test), alle Erze sind nebeneinander auf einen Blick zu unterscheiden, Eisen ist rostbraun.
