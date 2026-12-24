@@ -274,7 +274,7 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
   Schusswaffen und Gebäude mit Rezept ihren Ton. Geschosse nennen, wie sie stecken bleiben (`"lands"`), der Bogen das Spannen (`"draw"`),
   Einheiten ihren Schlag (`"strike"`). Ein neuer Block oder eine neue Waffe braucht dafür keinen Code.
 - Jedes Material hat vier Töne: schlagen (`hit_…`), abbauen (`break_…`), setzen (`place_…`, kurz und dumpf) und betreten (`step_…`).
-- Wichtiges ist lauter: Warnung und eigener Schaden, dann die eigene Handlung, Kampf in der Nähe, Dorf, Musik.
+- Wichtiges ist lauter: Warnung und eigener Schaden, dann die eigene Handlung, Kampf in der Nähe, Dorf, Musik, ganz leise die Umgebung.
 - In der Welt kommen Töne aus ihrer Richtung und werden mit der Entfernung leiser; außer Hörweite wird nichts abgespielt.
   Gehört wird am Kopf der Figur, auch in der Außensicht.
 - In der Karte hört man, was in der Bildmitte geschieht: Jeder Ton reicht dort weiter (`"map_range"` in `data/settings.json`), dafür sind
@@ -288,6 +288,8 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - Der eigene Schuss, „Gebäude fertig“, „Einheit fertig“ und die Alarmglocke vor einem Angriff haben keinen Ort: man hört sie
   immer, auch in der Karte.
 - Schritte hört man nur von der eigenen Figur.
+- Umgebung: Es ist nie totenstill. Draußen hört man Wind und Vögel, unter Tage ein dumpfes Rauschen mit einzelnen Tropfen, nahe an einem Dorf Feuer
+  und Treiben. Das wechselt weich, in der Karte nach der Bildmitte, und schweigt im Esc-Menü. Eine Schleife mit Grillen liegt für die Nacht bereit.
 - Musik: elf ruhige Stücke (gut 27 Minuten) in zufälliger Reihenfolge, dazwischen Pausen. Nie läuft dasselbe zweimal hintereinander.
 - Kampfmusik: drei Stücke. Sie beginnt, wenn in der Nähe die Figur, eigene Leute oder eigene Gebäude getroffen werden oder die Figur einen Gegner
   trifft. 30 Sekunden nach dem letzten Treffer wird es wieder ruhig. Kämpfe weit weg hört man nicht. In der Karte zählt, was man gerade ansieht.

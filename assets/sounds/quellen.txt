@@ -16,6 +16,7 @@ K  GrassLands Theme, DST                 https://opengameart.org/content/grassla
 L  Town Theme RPG und Battle Theme A, cynicmusic  https://opengameart.org/content/town-theme-rpg, https://opengameart.org/content/battle-theme-a
 M  The Field Of Dreams, pauliuw          https://opengameart.org/content/the-field-of-dreams
 N  The Final Battle, skrjablin           https://opengameart.org/content/the-final-battle
+O  Birds and Wind Ambient, Spring        https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth (Vogelstimmen von isaiah658, syncopika, pauliuw)
 
 sounds/
 armor_1             E clothBelt2.ogg + E metalLatch.ogg
@@ -117,10 +118,12 @@ mill_1              E creak2.ogg + G Fantozzi-SandL1.ogg + B sfx100v2_wood_hit_0
 mill_2              E creak1.ogg + G Fantozzi-SandR1.ogg + B sfx100v2_wood_hit_01.ogg
 mill_3              E creak3.ogg + E creak1.ogg + G Fantozzi-SandL2.ogg + B sfx100v2_wood_hit_02.ogg
 new_age             A gong_01.ogg
+night               eigene Arbeit (berechnet, tools/klang/umgebung.py)
 no_ammo             E metalClick.ogg
 not_ready           E bookPlace2.ogg + D misc_02.ogg
 order               E chop.ogg
 order_attack        D misc_02.ogg + D blade_02.ogg
+outside             Vogelstimmen aus O voegel_und_wind.ogg, Wind: eigene Arbeit (berechnet, tools/klang/umgebung.py)
 pain_1              J 3grunt1.ogg
 pain_2              J 3grunt4.ogg
 pain_3              J 3grunt5.ogg
@@ -186,12 +189,14 @@ swing_3             eigene Arbeit (berechnet)
 throw_1             B sfx100v2_air_03.ogg
 throw_2             B sfx100v2_air_03.ogg
 tool_broken         B sfx100v2_wood_03.ogg
+underground         eigene Arbeit (berechnet, tools/klang/umgebung.py)
 unit_died_1         A hit_03.ogg + E cloth1.ogg + J 1yell7.ogg + A slam_02.ogg
 unit_died_2         A hit_04.ogg + E cloth2.ogg + J yell3.ogg + A slam_02.ogg
 unit_died_3         B sfx100v2_hit_01.ogg + E dropLeather.ogg + J 3grunt6.ogg + A slam_02.ogg
 unit_died_4         A hit_03.ogg + E cloth3.ogg + J yell8.ogg + A slam_02.ogg
 unit_ready          A bell_02.ogg
 unselected          D misc_01.ogg
+village             E footstep00 bis 09, cloth1, cloth3, cloth4, chop, metalPot1, metalPot3, doorOpen_1, doorOpen_2, doorClose_2, bookPlace1 bis 3, creak2.ogg; Feuer: eigene Arbeit (berechnet, tools/klang/umgebung.py)
 whirl               eigene Arbeit (berechnet)
 whoosh              eigene Arbeit (berechnet)
 won                 I Loop_Rejoicing.wav (Medieval: Rejoicing)

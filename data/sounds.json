@@ -83,6 +83,10 @@
 	"work_call": {"files": ["work_call"], "volume": -12},
 	"work_horn": {"files": ["work_horn"], "volume": -11},
 	"new_age": {"files": ["new_age"], "volume": 1},
+	"outside": {"files": ["outside"], "volume": -14, "loop": true},
+	"night": {"files": ["night"], "volume": -15, "loop": true},
+	"underground": {"files": ["underground"], "volume": -14, "loop": true},
+	"village": {"files": ["village"], "volume": -12, "loop": true},
 	"won": {"files": ["won"], "volume": -3, "stops_music": true},
 	"lost": {"files": ["lost"], "volume": -3, "stops_music": true}
 }
