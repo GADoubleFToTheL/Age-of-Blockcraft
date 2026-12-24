@@ -207,9 +207,9 @@ Bauauftrag für 2.7 und 2.8: `tools/bau/entwurf_2_erklaeren.md`. Nach 2.6, erst 
   Heute: Ein brauner Kasten auf leerem, dunkelgrünem Grund.
   Ziel: Ein schönes Dorf aus dem eigenen Spiel im Hintergrund, langsam umkreist. Schriftzug, Versionsnummer, Seite „Mitwirkende und Lizenzen“, Spielstand löschen mit Rückfrage, Esc geht eine Seite zurück.
   Fertig, wenn: Bild zeigt Welt, Schriftzug und Knöpfe. Löschen nur nach Rückfrage (Test), Esc von jeder Seite (Test). Der Startbildschirm ist trotzdem in wenigen Sekunden da.
-- [ ] **5.2 Vorrat und Dorf auf einen Blick** (klein)
-  Heute: Der Vorrat ist eine Textschlange, die im Start-Fenster aus dem Bild läuft.
-  Fertig, wenn: Alle 14 Rohstoffe als Bild mit Zahl in höchstens zwei Reihen, davor Zeitalter, Forschungspunkte, Leute. In 1280x720 und 1920x1080 ist alles im Bild (Test).
+- [x] **5.2 Vorrat und Dorf auf einen Blick** (klein) – fertig am 24.12.2026, Dauer rund 20 Min.
+  Ergebnis: Oben links stehen Zeitalter, Forschungspunkte und Leute in einer Zeile. Darunter steht der Vorrat: je Rohstoff ein Bild mit Zahl, alle 14 in höchstens zwei Reihen. Jeder Rohstoff behält seine Stelle, und was leer ist, fehlt. Ein Test prüft das mit vollem Vorrat auf 1152x648, 1280x720 und 1920x1080.
+  Zum Ausprobieren: Spielen und oben links hinsehen. Sobald etwas Neues ins Lager kommt, taucht sein Bild auf.
 - [ ] **5.3 Schrift, Knöpfe und Regler passen zusammen** (mittel)
   Heute: Regler und Listen sind graue Standardteile, Knöpfe haben verschmierte Kerben, Bauen und Ausbilden zeigen nur Text.
   Fertig, wenn: Zwei freie Schriften mit ä, ö, ü, ß. Kein graues Standardteil auf den Bildern von Esc-Menü, Schmiede, Kaserne und Karte. Jedes Gebäude und jeder Soldat hat ein Bild, Kosten stehen als Bild mit Zahl.

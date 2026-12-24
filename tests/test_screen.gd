@@ -50,6 +50,45 @@ func test_every_window_fits_the_smallest_screen() -> void:
 		await _check(tree)
 
 
+## Oben links: Zeitalter, Punkte und Leute in einer Zeile, darunter der Vorrat als Bilder mit Zahl. Leeres fehlt, nichts läuft aus dem Bild.
+func test_the_whole_stock_fits_in_two_rows() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var village := Village.new(10)
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	_screen.add_child(hud)
+	hud.setup(Inventory.new(items, 1, 1), items, GameData.load_json(GameData.BUILDINGS_PATH))
+	hud.show_village(village)
+	var shown := func() -> Array: return hud._stock.get_children().filter(func(entry: Control) -> bool: return entry.visible)
+	assert_array(shown.call()).is_empty()
+	var raw: Dictionary = {}  # was Leute abbauen und Gebäude herstellen
+	for block: Dictionary in GameData.load_json(GameData.BLOCKS_PATH).values():
+		if block.get("drop") != null:
+			raw[block["drop"]["item"]] = 9999
+	for building: Dictionary in GameData.load_json(GameData.BUILDINGS_PATH).values():
+		for work: String in ["recipe", "convert"]:
+			for item_id: String in building.get(work, {}).get("output", {}):
+				raw[item_id] = 9999
+	assert_int(raw.size()).is_equal(14)
+	for item_id: String in raw:
+		village.add_stock(item_id, 9999)
+	for size: Vector2i in [SMALLEST, Vector2i(1280, 720), Vector2i(1920, 1080)]:
+		_screen.size = size
+		for i: int in 3:
+			await get_tree().process_frame
+		var rows: Dictionary = {}
+		for entry: Control in shown.call():
+			assert_bool(_screen.get_visible_rect().encloses(entry.get_global_rect())).is_true()
+			rows[entry.position.y] = true
+		assert_int(shown.call().size()).is_equal(14)
+		assert_int(rows.size()).is_equal(2)
+		assert_float(hud._stock.global_position.y).is_greater_equal(hud._raid_label.get_global_rect().end.y)  # die Warnung vor einem Angriff bleibt frei
+	assert_str(hud._stock_counts["wood"].text).is_equal("9999")
+	assert_str(hud._village_label.text).starts_with("Steinzeit · ").contains(" FP · Leute 0/")
+	assert_bool(village.pay({"wood": 9999}, null)).is_true()
+	assert_int(shown.call().size()).is_equal(13)
+
+
 ## Auf einem Full-HD-Bildschirm ist die Oberfläche genauso eingeteilt wie auf 1280 x 720, nur größer gezeichnet.
 func test_everything_grows_with_the_window() -> void:
 	var root: Window = get_tree().root

@@ -9,7 +9,7 @@ var _items: Dictionary
 var _rows: VBoxContainer
 var _shown: Array = []  ## Gegenstand-ids, für die gerade Zeilen stehen
 var _labels: Dictionary = {}  ## Gegenstand-id -> Label mit Name und Menge
-var _buttons: Dictionary = {}  ## Gegenstand-id -> [Knopf „1 nehmen“, Knopf „Stapel nehmen“]
+var _buttons: Dictionary = {}  ## Gegenstand-id -> [Knopf „1 nehmen“, Knopf „Stapel nehmen“ (nur bei Dingen, die sich stapeln)]
 var _refresh_queued: bool = false
 
 
@@ -119,7 +119,7 @@ func _rebuild() -> void:
 		_labels[item_id] = label
 		var stack: int = maxi(1, int(_items.get(item_id, {}).get("stack_size", 1)))
 		_buttons[item_id] = []
-		for amount: int in [1, stack]:
+		for amount: int in ([1] if stack == 1 else [1, stack]):
 			var button := Button.new()
 			button.text = "1 nehmen" if amount == 1 else "Stapel nehmen (%d)" % stack
 			button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus

@@ -400,7 +400,7 @@ func save_game(cause: String = "") -> bool:
 	var ok: bool = await _write_save(cause) == true  # nach einem Skriptfehler darin kommt null: Das Spiel bleibt trotzdem bedienbar
 	_saving = false
 	_last_save_ok = ok
-	_player.get_node("HUD/Unsaved").visible = not ok
+	_player.get_node("HUD/TopLeft/Unsaved").visible = not ok
 	if ok:
 		_leave_unsaved = false  # der nächste Fehlschlag beim Verlassen warnt wieder
 	if not ok or not _player.is_building():  # im Bau-Modus steht dort der Bau-Hinweis: den lässt das automatische Speichern stehen

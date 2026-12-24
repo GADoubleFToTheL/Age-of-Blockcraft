@@ -65,12 +65,6 @@ func test_people_text() -> void:
 	assert_str(Hud.people_text(_village)).is_equal("Leute 2/2 (2 warten auf Platz)")
 
 
-func test_stock_text() -> void:
-	assert_str(Hud.stock_text({}, {})).is_equal("Vorrat: noch leer")
-	assert_str(Hud.stock_text({"wood": 12, "stone": 5}, {"wood": {"name": "Holz"}, "stone": {"name": "Stein"}})) \
-		.is_equal("Vorrat: Holz 12 · Stein 5")
-
-
 func test_village_without_inventory_pays_from_stock_only() -> void:
 	_village.add_stock("wood", 25)  # Gegner-Volk: keine Figur, kein Inventar
 	assert_dict(_village.missing({"wood": 30, "stone": 2}, null)).is_equal({"wood": 5, "stone": 2})

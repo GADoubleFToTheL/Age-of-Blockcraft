@@ -444,7 +444,7 @@ func test_people_wait_for_a_hut() -> void:
 		assert_int(village.units.size()).is_equal(4)
 		assert_int(village.waiting_units()).is_equal(2)
 		assert_str(hint.text).is_equal("Kein Platz (4 von 4) – bau eine Hütte für die neuen Leute (Tab, dann Leiste unten)" if i == 0 else "")
-	assert_str(world._player._hud._village_label.text).contains(" · Leute 4/4 (2 warten auf eine Hütte)\nVorrat: ")
+	assert_str(world._player._hud._village_label.text).ends_with(" · Leute 4/4 (2 warten auf eine Hütte)")
 	assert_bool(await world.save_game()).is_true()
 	world.free()
 
@@ -468,15 +468,15 @@ func test_people_wait_for_a_hut() -> void:
 		assert_int(village.units.size()).is_equal(9)
 		assert_int(last.waiting).is_equal(1)
 		(village.units[0] as Villager).take_damage(9999.0)
-		assert_str(label.text).contains(" · Leute 8/9 (1 wartet auf eine Hütte)\n" if i == 0 else " · Leute 9/9\n")
+		assert_str(label.text).ends_with(" · Leute 8/9 (1 wartet auf eine Hütte)" if i == 0 else " · Leute 9/9")
 		loaded._process(0.0)
-		assert_str(label.text).contains(" · Leute 9/9\n")
+		assert_str(label.text).ends_with(" · Leute 9/9")
 		assert_array(village.units.map(func(unit: Villager) -> String: return unit.job)).is_equal(
 			["stone", "wood", "stone", "wood", "stone", "wood", "stone", "wood", "stone"])
 		# Fällt das Lager, kommen auch seine Leute nicht mehr.
 		_place(loaded, village, "storehouse", at + Vector3i(0, 0, 30), true).take_damage(99999.0)
 		assert_int(village.waiting_units()).is_equal(0)
-		assert_str(label.text).contains(" · Leute 9/9\n")
+		assert_str(label.text).ends_with(" · Leute 9/9")
 
 
 ## Heiße Öfen des Magiers: nur die eigenen laufen schneller, nicht die des Gegners.
@@ -691,7 +691,7 @@ func test_asks_before_replacing_another_save() -> void:
 	SaveGame.remember(1)
 	var world: Node = WORLD.instantiate()
 	add_child(world)
-	var unsaved: Label = world._player._hud.get_node("Unsaved")
+	var unsaved: Label = world._player._hud.get_node("TopLeft/Unsaved")
 	assert_bool(await world.save_game()).is_true()
 	assert_bool(await world.save_game("auto")).is_true()  # der eigene Stand: keine Frage
 	assert_bool(unsaved.visible).is_false()
@@ -894,7 +894,7 @@ func test_an_error_while_saving_does_not_lock_the_game() -> void:
 	await assert_error(func() -> void: await world.save_game()).is_runtime_error("Invalid access to property or key 'class_id' on a base object of type 'Nil'.")
 	world._player.hero = hero
 	assert_bool(world._saving).is_false()
-	assert_bool(world._player._hud.get_node("Unsaved").visible).is_true()
+	assert_bool(world._player._hud.get_node("TopLeft/Unsaved").visible).is_true()
 	assert_bool(await world.save_game()).is_true()
 	world.free()
 
@@ -911,14 +911,14 @@ func test_failed_save_does_not_leave_the_game() -> void:
 	DirAccess.remove_absolute(SaveGame.path(1) + ".tmp")
 	assert_bool(world.is_inside_tree()).is_true()
 	assert_bool(world._leave_unsaved).is_true()  # die zweite Wahl geht dann ohne Speichern
-	assert_bool(world._player._hud.get_node("Unsaved").visible).is_true()
+	assert_bool(world._player._hud.get_node("TopLeft/Unsaved").visible).is_true()
 	world._player._build_mode.active = true
 	world._player.show_message("Bau-Hinweis", 99.0)
 	get_tree().paused = true  # sonst schreibt der Bau-Modus gleich seinen eigenen Hinweis darüber
 	assert_bool(await world.save_game()).is_true()
 	get_tree().paused = false
 	assert_bool(world._leave_unsaved).is_false()  # nach gelungenem Speichern warnt der nächste Fehlschlag wieder
-	assert_bool(world._player._hud.get_node("Unsaved").visible).is_false()
+	assert_bool(world._player._hud.get_node("TopLeft/Unsaved").visible).is_false()
 	assert_str(world._player._hud._hint.text).is_equal("Bau-Hinweis")  # „Gespeichert“ überschreibt ihn nicht
 	world._player._build_mode.active = false
 	world.free()
