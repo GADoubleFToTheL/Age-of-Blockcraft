@@ -788,6 +788,12 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
   Dann steht am Platz "nicht ladbar" und warum; es stürzt nichts ab.
   Steht dort "Stammt aus einer neueren Spielversion", hast du eine ältere
   Fassung des Spiels gestartet. In der neueren lädt der Stand wieder.
+- "HIER FEHLT DESHALB ETWAS: 2 GEBÄUDE, 1 MENSCH": Auch dann läuft gerade eine
+  ältere Fassung. Sie lädt den Stand zwar, kennt aber nicht alles darin.
+  Beende sie, starte die neueste und klicke dort auf "Voriges Spiel laden":
+  Da ist alles noch da. Lag auf dem Platz schon ein anderes voriges Spiel,
+  ist der volle Stand nur noch eine Datei: slot_1_previous.sav oder die letzte
+  mit "replaced". Zurückholen geht wie oben beschrieben.
 - Die Landschaft ist in jedem neuen Spiel dieselbe.
 
 AUS ETAPPE 9: OPTIK

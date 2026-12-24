@@ -593,7 +593,8 @@ func test_victory_ends_a_running_raid() -> void:
 	assert_bool(world._player.untargetable).is_false()  # danach zählt sie wieder als Ziel
 	assert_array(enemy.raid).is_empty()
 	assert_array(soldiers.map(func(s: Villager) -> bool: return s.is_attacking() or s.is_idle())).is_equal([false, false])
-	enemy.raid.append(soldiers[0])  # so sehen Stände von früher aus: Sieg mit laufendem Angriff
+	enemy.raid.append(soldiers[0])  # so sehen Stände von früher aus: Sieg mit laufendem Angriff, und der Anführer steht noch da
+	world._add_unit(enemy, "leader", "", Vector3(160, 20, 10))
 	assert_bool(await world.save_game()).is_true()
 	world.free()
 
@@ -605,6 +606,8 @@ func test_victory_ends_a_running_raid() -> void:
 	assert_array(fighters.map(func(s: Villager) -> bool: return s.is_attacking() or s.is_idle())).is_equal([false, false])  # beide gehen heim
 	assert_array(enemy.raid).is_empty()
 	assert_bool(loaded._ai.is_processing()).is_false()
+	assert_object(enemy.leader).is_null()
+	assert_str(loaded._player._hud._hint.text).not_contains("neueren Spielversion")  # er geht, weil gewonnen ist, nicht weil er unbekannt ist
 
 
 func test_unit_that_no_longer_exists_leaves_the_training_queue() -> void:
@@ -620,6 +623,48 @@ func test_unit_that_no_longer_exists_leaves_the_training_queue() -> void:
 	var loaded: Node = auto_free(WORLD.instantiate())
 	add_child(loaded)
 	assert_array((loaded._village.buildings[0] as Building).train_queue).is_equal(["clubman"])
+
+
+## Den letzten Stand hat eine neuere Fassung gespeichert, und nicht alles darin kennt diese: Sie sagt, was fehlt, und speichert weiter.
+## Der volle Stand steht als voriges Spiel da. Liegt dort schon ein anderes, bleibt er als Datei.
+func test_a_save_from_a_newer_version_says_what_is_missing() -> void:
+	GameSession.load_save = false
+	GameSession.class_id = "archer"
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	_place(world, world._village, "storehouse", Vector3i(10, 20, 10), true)
+	_place(world, world._village, "barracks", Vector3i(30, 20, 10), true).train_queue.append("clubman")
+	assert_bool(await world.save_game()).is_true()
+	world.free()
+	SaveGame.settle_seconds = 0.0
+	GameSession.load_save = true
+	var header: Dictionary = SaveGame.read_header(1).merged({"game_version": "0.9"}, true)
+	var state: Dictionary = SaveGame.read(1)
+	var village: Dictionary = state["villages"][0]
+	village["buildings"][1]["queue"].append("future_unit")
+	for i: int in 2:  # beim zweiten Mal fehlen von allem zwei, und das vorige Spiel ist ein anderes
+		village["buildings"].append((village["buildings"][0] as Dictionary).merged({"id": "future_house"}, true))
+		village["units"].append((village["units"][0] as Dictionary).merged({"id": "future_unit"}, true))
+		state["player"]["inventory"]["slots"][10 + i] = {"item": "future_sword", "count": 1}
+		state["player"]["hero"]["learned"].append("future_ability_%d" % i)
+		for file: String in DirAccess.get_files_at(SaveGame.dir):
+			DirAccess.remove_absolute(SaveGame.dir.path_join(file))
+		if i == 1:
+			SaveGame.write(1, header.merged({"game": 7}, true), {"other": 7})
+		SaveGame.write(1, header, state)
+		world = WORLD.instantiate()
+		add_child(world)
+		assert_str(world._player._hud._hint.text).is_equal("Dieser Spielstand stammt aus einer neueren Spielversion. Hier fehlt deshalb etwas: "
+			+ ["1 Gebäude, 2 Leute, 1 Gegenstand, 1 Fähigkeit.\nStarte am besten die neueste Version und lade dort auf Platz 1 das vorige Spiel.",
+			"2 Gebäude, 3 Leute, 2 Gegenstände, 2 Fähigkeiten.\nStarte am besten die neueste Version."][i])
+		for save: int in 3:
+			assert_bool(await world.save_game("auto")).is_true()
+		world.free()
+		assert_dict(SaveGame.read(1, SaveGame.OTHER_GAME)).is_equal([state, {"other": 7}][i])
+		assert_bool(Array(DirAccess.get_files_at(SaveGame.dir)).any(func(file: String) -> bool:
+			return SaveGame._load(SaveGame.dir.path_join(file))[1] == state)).is_true()
+	SaveGame.settle_seconds = 60.0
+	GameSession.class_id = ""
 
 
 func test_unreadable_save_starts_a_new_game() -> void:

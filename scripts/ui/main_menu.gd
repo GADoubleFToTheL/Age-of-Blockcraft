@@ -121,9 +121,13 @@ func _show_slots() -> void:
 		var which: int = SaveGame.LAST
 		if not problem.is_empty() and _shows_previous(slot, _block_names, _modes):
 			which = SaveGame.PREVIOUS
+			# Ein heiler letzter wird sonst zum vorigen Spiel (SaveGame.take). Liegt dort schon eins, bleibt nur seine Datei.
+			var gone: bool = problem != SaveGame.BROKEN \
+				and SaveGame.slot_problem(slot, _block_names, _modes, SaveGame.OTHER_GAME) != SaveGame.NO_SAVE
 			var warning := Label.new()
-			warning.text = "Platz %d – %s. Der vorige ist noch da:" % [slot, "Der letzte Spielstand ist beschädigt oder fehlt" \
-				if problem == SaveGame.BROKEN else "Der letzte Spielstand ist nicht ladbar: " + problem]
+			warning.text = "Platz %d – %s. %s:" % [slot, "Der letzte Spielstand ist beschädigt oder fehlt" \
+				if problem == SaveGame.BROKEN else "Der letzte Spielstand ist nicht ladbar: " + problem,
+				"Er steht nicht mehr hier, sobald du den vorigen lädst" if gone else "Der vorige ist noch da"]
 			warning.add_theme_color_override("font_color", WARNING_COLOR)
 			_slots_box.add_child(warning)
 			problem = ""

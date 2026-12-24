@@ -355,6 +355,14 @@ func test_other_game_survives_with_its_previous_save() -> void:
 	assert_bool(SaveGame.take(1, SaveGame.OTHER_GAME)).is_true()
 	assert_array(_woods()).is_equal([10, 0, 20])
 	assert_bool(FileAccess.file_exists(SaveGame.damaged_path(1, 2))).is_true()
+	# Steht das Spiel davor schon als voriges da und ist dort weiter, bleibt es stehen, auch wenn die beiden aus zwei Fassungen sind.
+	_empty_folder()
+	for step: Array in [["0.2", 1, SaveGame.previous_path(1)], ["0.1", 2, SaveGame.other_game_path(1)]]:
+		SaveGame.write(2, _header(1, step[1]).merged({"game_version": step[0]}, true), {"wood": step[1]})
+		DirAccess.copy_absolute(SaveGame.path(2), step[2])
+	_store(SaveGame.path(1), PackedByteArray([7]))
+	SaveGame.write(1, _header(2, 1), {"wood": 20})
+	assert_array(_woods()).is_equal([20, 1, 2])
 
 
 ## Geht der Rechner beim Tauschen oder beim ersten Speichern eines neuen Spiels aus, ist danach kein Spiel weg.
@@ -538,12 +546,21 @@ func test_menu_offers_the_game_from_before_a_new_one() -> void:
 
 ## Kopfdaten eines Stands. newer: Eine neuere Fassung hat ihn gespeichert, sie kennt einen Block mehr.
 func _header(game: int, hours: int, newer: bool = false) -> Dictionary:
-	return {"mode": "normal", "game": game, "class": "mage", "level": 3, "play_time": hours * 3600.0, "saved_at": "heute",
+	return {"mode": "normal", "game": game, "class": "mage", "level": 3, "play_time": hours * 3600.0, "saved_at": "heute", "game_version": "0.1",
 		"block_names": WorldAccess.block_names(GameData.load_json(GameData.BLOCKS_PATH)) + ["new"] if newer else []}
 
 
 func _line(hours: int) -> String:
 	return "Normal · Gegner: Mittel · Magier, Stufe 3 · %d:00 h · heute" % hours
+
+
+## Neue Gebäude oder Leute stehen nicht in den Kopfdaten: Eine ältere Fassung lädt den Stand, und beim nächsten Speichern fehlen sie. Der
+## letzte Stand jeder Fassung bleibt deshalb liegen, egal wie oft danach gespeichert wird.
+func test_the_last_save_of_every_version_is_kept() -> void:
+	_empty_folder()
+	for step: Array in [["0.2", 1], ["0.2", 2], ["0.1", 3], ["0.1", 4], ["0.1", 5], ["0.2", 6], ["0.2", 7], ["0.2", 8]]:
+		SaveGame.write(1, _header(1, step[1]).merged({"game_version": step[0]}, true), {"wood": step[1]})
+	assert_array(_all_woods()).is_equal([2, 5, 7, 8])
 
 
 ## Jemand startet noch einmal eine ältere Fassung: Den letzten Stand kann sie nicht laden, den davor schon. Beginnt er dort ein neues
@@ -566,6 +583,40 @@ func test_new_game_over_a_save_from_a_newer_version() -> void:
 	SaveGame.write(1, _header(3, 3), {"wood": 3})
 	SaveGame.write(1, _header(3, 4), {"wood": 4})
 	assert_array(_all_woods()).is_equal([2, 3, 4, 10, 11])
+
+
+## Auch eine Klasse, die es hier nicht gibt, verrät die neuere Fassung. Der Stand lädt nicht, statt eine andere Klasse zu verlangen.
+func test_a_save_with_an_unknown_class_cannot_be_played() -> void:
+	_empty_folder()
+	SaveGame.write(1, _header(1, 1).merged({"class": "future_class"}, true), {"wood": 1})
+	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
+	add_child(menu)
+	assert_array(_texts(menu, "Label")).contains(["Platz 1 – nicht ladbar: Stammt aus einer neueren Spielversion"])
+	assert_array(_texts(menu, "Button")).is_equal(["Neues Spiel", "Neues Spiel", "Neues Spiel", "Beenden"])
+
+
+## Der letzte Stand ist aus einer neueren Fassung, der vorige lädt. Wer ihn nimmt, sieht den neueren danach als voriges Spiel. Liegt dort
+## schon ein anderes, steht vorher da, dass er vom Startbildschirm verschwindet. Bei einem kaputten steht das nicht: Er ist nichts mehr wert.
+func test_menu_says_if_the_last_save_disappears_for_the_previous_one() -> void:
+	for other: bool in [false, true]:
+		_empty_folder()
+		if other:
+			SaveGame.write(1, _header(2, 1), {"wood": 1})
+		SaveGame.write(1, _header(1, 2), {"wood": 2})
+		SaveGame.write(1, _header(1, 3, true), {"wood": 3})
+		var content: PackedByteArray = FileAccess.get_file_as_bytes(SaveGame.path(1))
+		_store(SaveGame.path(1), PackedByteArray([7]))
+		var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
+		add_child(menu)
+		assert_str(_texts(menu, "Label")[1]).is_equal("Platz 1 – Der letzte Spielstand ist beschädigt oder fehlt. Der vorige ist noch da:")
+		_store(SaveGame.path(1), content)
+		menu._show_slots()
+		assert_str(_texts(menu, "Label")[1]).is_equal("Platz 1 – Der letzte Spielstand ist nicht ladbar: Stammt aus einer neueren Spielversion. "
+			+ ("Er steht nicht mehr hier, sobald du den vorigen lädst:" if other else "Der vorige ist noch da:"))
+		_click(menu, "Vorigen Stand laden")
+		_forget_choice(menu)
+		assert_array(_woods()).is_equal([2, 0, 1 if other else 3])
+		assert_array(_all_woods()).is_equal([1, 2, 3] if other else [2, 3])
 
 
 ## Ein zweites Fenster ändert den Platz, nachdem dieses dort „Neues Spiel“ gewählt hat. Die Rückfrage nennt beide Spiele: das letzte und
@@ -609,10 +660,10 @@ func test_nothing_disappears_unannounced() -> void:
 	var saves: Dictionary = {"": PackedByteArray(), "kaputt": PackedByteArray([7, 0, 0, 0])}
 	for game: int in [1, 2]:
 		for hours: int in [1, 2, 3]:
-			for newer: bool in [false, true]:
+			for kind: String in ["", "neu", "anders"]:  # „neu“ lädt nicht, „anders“ ist eine andere Fassung mit denselben Blöcken
 				_empty_folder()
-				SaveGame.write(1, _header(game, hours, newer), {"wood": game * 10 + hours})
-				saves["%d/%d%s" % [game, hours, "neu" if newer else ""]] = FileAccess.get_file_as_bytes(SaveGame.path(1))
+				SaveGame.write(1, _header(game, hours, kind == "neu").merged({"game_version": "0.2" if kind == "anders" else "0.1"}, true), {"wood": game * 10 + hours})
+				saves["%d/%d%s" % [game, hours, kind]] = FileAccess.get_file_as_bytes(SaveGame.path(1))
 	var modes: Dictionary = GameData.load_json(GameData.MODES_PATH)
 	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]
 	var difficulties: Dictionary = GameData.load_json(GameData.DIFFICULTIES_PATH)
@@ -621,9 +672,9 @@ func test_nothing_disappears_unannounced() -> void:
 		return [not SaveGame.read_header(1).is_empty(), MainMenu._shows_previous(1, [], modes), FileAccess.file_exists(SaveGame.other_game_path(1))][which])
 	var bytes := func(which: int) -> PackedByteArray: return FileAccess.get_file_as_bytes(SaveGame._file(1, which))
 	var tried: int = 0
-	for last: String in ["", "kaputt", "1/2", "1/2neu", "2/2"]:
-		for previous: String in ["", "kaputt", "1/1", "1/1neu", "1/3", "2/1"]:
-			for other: String in ["", "kaputt", "1/1", "1/3", "1/3neu", "2/3", "2/3neu"]:
+	for last: String in ["", "kaputt", "1/2", "1/2neu", "1/2anders", "2/2"]:
+		for previous: String in ["", "kaputt", "1/1", "1/1neu", "1/1anders", "1/3", "2/1"]:
+			for other: String in ["", "kaputt", "1/1", "1/3", "1/3neu", "1/3anders", "2/3", "2/3neu"]:
 				for button: int in [-1, SaveGame.LAST, SaveGame.PREVIOUS, SaveGame.OTHER_GAME]:  # -1 = „Neues Spiel“
 					var case: String = "letzter %s, voriger %s, voriges Spiel %s, Knopf %d" % [last, previous, other, button]
 					_empty_folder()
@@ -637,7 +688,7 @@ func test_nothing_disappears_unannounced() -> void:
 					var header: Dictionary = _header(3, 0)
 					if button >= 0:
 						assert_bool(button == SaveGame.LAST or SaveGame.take(1, button)).override_failure_message(case).is_true()
-						header = SaveGame.read_header(1)
+						header = SaveGame.read_header(1).merged({"game_version": "0.1"}, true)
 					SaveGame.remember(1)
 					var announced: String = MainMenu.displaced_text(1, {}, [], modes, classes, difficulties)  # wie „Neues Spiel“
 					var gone: Array = shown.call().map(func(which: int) -> Array: return [bytes.call(which),
@@ -663,7 +714,7 @@ func test_nothing_disappears_unannounced() -> void:
 func _all_heads() -> Array:
 	return Array(DirAccess.get_files_at(SaveGame.dir)).map(func(file: String) -> Array: return SaveGame._load(SaveGame.dir.path_join(file))) \
 		.filter(func(parts: Array) -> bool: return not parts.is_empty()) \
-		.map(func(parts: Array) -> Array: return [parts[0]["game"], parts[0]["block_names"], parts[0]["play_time"]])
+		.map(func(parts: Array) -> Array: return [parts[0]["game"], [parts[0]["block_names"], parts[0]["game_version"]], parts[0]["play_time"]])
 
 
 ## Ein zweites Fenster hat den Platz geändert, seit die Liste da steht: Dann lädt kein Knopf den neuen Stand mit der alten Klasse.
@@ -739,6 +790,9 @@ func test_problem_tells_why_a_save_cannot_be_loaded() -> void:
 	assert_str(SaveGame.problem(good, ["dirt", "stone", "grass"], MODES)).contains("Blöcken")  # umsortiert: Nummern stimmen nicht mehr
 	assert_str(SaveGame.problem(good, ["dirt"], MODES)).contains("Blöcken")
 	assert_str(SaveGame.problem(good, ["stone", "dirt"], MODES)).contains("neueren Spielversion")  # hat einen Block mehr als dieses Spiel
+	assert_str(SaveGame.problem(good.merged({"class": "future_class"}), BLOCKS, MODES)).contains("neueren Spielversion")
+	for class_id: String in ["mage", ""]:  # "" = von früher, da gab es noch keine
+		assert_str(SaveGame.problem(good.merged({"class": class_id}), BLOCKS, MODES)).is_empty()
 
 
 func test_play_time_and_slot_text() -> void:

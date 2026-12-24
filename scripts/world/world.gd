@@ -139,6 +139,7 @@ func _ready() -> void:
 	var incomplete: bool = Program.script_errors > errors
 	if incomplete:
 		GameSession.slot = 0  # es fehlt womöglich ein Teil: nie speichern, das verdrängte den guten Stand
+	var missing: String = ""
 	var note: String = String(_mode.get("goal_text", ""))
 	if saved.is_empty() or String(header.get("class", "")) != _player.hero.class_id:  # neu, oder nachgewählt
 		var start_items: Dictionary = _player.hero.info("start_items", {})
@@ -147,6 +148,8 @@ func _ready() -> void:
 			if rest > 0:
 				_village.add_stock(item_id, rest)
 				note = "Rucksack voll: Deine Start-Ausrüstung liegt im Dorf-Vorrat"
+	elif not incomplete:
+		missing = _missing(saved, items)
 	_autosave_seconds = float(settings.get("autosave_minutes", 5.0)) * 60.0
 	_autosave_left = _autosave_seconds
 	_player.menu_chosen.connect(_on_menu_chosen)
@@ -161,7 +164,10 @@ func _ready() -> void:
 		note = "Der Spielstand war nicht lesbar. Dieses neue Spiel wird nicht gespeichert: Esc führt zum Startbildschirm."
 	elif incomplete:
 		note = "Beim Laden ging etwas schief. Damit dein Spielstand heil bleibt, wird diese Partie nicht gespeichert: Esc führt zum Startbildschirm."
-	_player.show_message(note, 8.0 if GameSession.slot > 0 else 20.0)
+	elif not missing.is_empty():
+		note = "Dieser Spielstand stammt aus einer neueren Spielversion. Hier fehlt deshalb etwas: %s.\nStarte am besten die neueste Version%s." \
+			% [missing, " und lade dort auf Platz %d das vorige Spiel" % GameSession.slot if SaveGame.keep_whole(GameSession.slot) else ""]
+	_player.show_message(note, 8.0 if GameSession.slot > 0 and missing.is_empty() else 20.0)
 
 
 func _exit_tree() -> void:
@@ -454,6 +460,31 @@ func _restore(saved: Dictionary) -> void:
 		_ai.load_state(saved.get("ai", {}))
 		if _reported == "won":
 			_ai.give_up()  # wie nach dem Sieg
+
+
+## Was es hier nicht gibt und beim Laden deshalb wegfiel, z. B. „2 Gebäude, 1 Mensch“; "" = nichts. Aus data/ wurde noch nie etwas
+## entfernt: Was diese Fassung nicht kennt, ist also aus einer neueren.
+func _missing(saved: Dictionary, items: Dictionary) -> String:
+	var player: Dictionary = saved.get("player", {})
+	var inventory: Dictionary = player.get("inventory", {})
+	var buildings: Array = []
+	var people: Array = []
+	var pieces: Array = []
+	for village: Dictionary in saved.get("villages", []):
+		for building: Dictionary in village.get("buildings", []):
+			buildings.append(building.get("id", ""))
+			people.append_array(building.get("queue", []))  # auch wer gerade ausgebildet wird
+		people.append_array((village.get("units", []) as Array).map(func(unit: Dictionary) -> String: return unit.get("id", "")))
+	for slot: Dictionary in inventory.get("slots", []) + inventory.get("grid", []) + [inventory.get("armor", {}), inventory.get("hand", {})]:
+		for i: int in int(slot.get("count", 0)):
+			pieces.append(slot.get("item", ""))
+	var parts: PackedStringArray = []
+	for kind: Array in [[buildings, _buildings_data, "Gebäude", "Gebäude"], [people, _units_data, "Mensch", "Leute"],
+			[pieces, items, "Gegenstand", "Gegenstände"], [player.get("hero", {}).get("learned", []), _player.hero._techs, "Fähigkeit", "Fähigkeiten"]]:
+		var count: int = (kind[0] as Array).filter(func(id: String) -> bool: return not kind[1].has(id)).size()
+		if count > 0:
+			parts.append("%d %s" % [count, kind[2 if count == 1 else 3]])
+	return ", ".join(parts)
 
 
 ## Gebäude und Einheiten entstehen ohne Bezahlen, ohne Meilensteine und ohne die Start-Dorfbewohner eines Lagers.

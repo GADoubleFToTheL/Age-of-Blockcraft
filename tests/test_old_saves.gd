@@ -36,7 +36,7 @@ func test_old_saves_still_load() -> void:
 		assert_str(problem).override_failure_message("%s: %s" % [file, problem]).is_empty()
 		var header: Dictionary = SaveGame.read_header(1)
 		GameSession.mode_id = String(header["mode"])
-		GameSession.class_id = String(header.get("class", ""))
+		GameSession.class_id = String(header.get("class", "mage"))  # ohne Klasse fragt der Startbildschirm nach einer
 		var saved: Dictionary = SaveGame.read(1)
 		var world: Node = WORLD.instantiate()
 		add_child(world)
@@ -57,5 +57,7 @@ func test_old_saves_still_load() -> void:
 			assert_int(village.research.age).is_equal(int(before_load["research"]["age"]))
 		assert_vector(world._player.global_position).is_equal_approx(saved["player"]["position"], Vector3.ONE * 0.1)
 		assert_float(world._play_time).is_equal(float(saved["play_time"]))
+		# Meldet die Welt hier etwas als fehlend, wurde es aus data/ entfernt. Dann stimmt ihr Hinweis nicht mehr (World._missing).
+		assert_str(world._player._hud._hint.text).override_failure_message("%s: %s" % [file, world._player._hud._hint.text]).not_contains("neueren Spielversion")
 		assert_float(world._ai._leader_left).is_equal(float(saved["ai"].get("leader_left", 0.0)))  # Wartezeit des Anführers
 		world.free()
