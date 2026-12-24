@@ -126,8 +126,8 @@
 		"mining_speed": 0.3,
 		"reach": 5.0,
 		"color": "#9aa3ad",
-		"model": "character-p",
-		"weapon": "sword"
+		"model": "swordsman",
+		"weapon": "iron_sword"
 	},
 	"archer": {
 		"name": "Bogenschütze",
