@@ -81,6 +81,9 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Ziel: Eigene Leute gehen durch die eigene Figur hindurch, Gegner nicht.
   Fertig, wenn: Figur sieben Minuten vor dem Lager, nach 375 Sekunden mindestens 50 Stein und 5 Feuerstein im Vorrat (heute 34 und 0), niemand ist länger als 30 Sekunden auf dem Heimweg. Gegnerische Soldaten laufen weiter nicht durch die Figur, auch nicht im Kampf.
   Hinweis: Einheiten liegen auf Kollisions-Ebene 2, die Figur auf 1. Die Ausnahme nur für das eigene Dorf setzen, auch für später erzeugte und geladene Leute.
+- [~] **1.7b Kein Block mehr in einem Menschen** (klein, gefunden beim Prüfen von 1.7) – in Arbeit seit 24.12.2026, 08:30
+  Heute: Wer mit Rechtsklick einen Block in einen Menschen setzt, klemmt ihn ein. Ein zweiter obendrauf lässt ihn durch die Welt fallen, und er belegt weiter einen Platz im Dorf.
+  Fertig, wenn: Kein Block landet im Körper einer eigenen oder gegnerischen Figur, egal ob von dir, vom Dorf, von einem wachsenden Baum oder einer Sprengladung (Test).
 - [~] **1.8 Kein Spielstand geht verloren** (mittel) – in Arbeit seit 24.12.2026, 02:30
   Heute: Je Platz gibt es nur eine Datei. Ist sie halb zerstört (Stromausfall), lädt das Spiel sie ohne Warnung, das Dorf fehlt, und nach fünf Minuten wird der Schaden darübergespeichert.
   Ziel: Der vorige Stand bleibt immer liegen. Eine Prüfzahl erkennt Schäden, der Startbildschirm bietet dann den vorigen Stand an. Liegt auf dem Platz ein neuerer Stand, fragt das Spiel vor dem Überschreiben.
