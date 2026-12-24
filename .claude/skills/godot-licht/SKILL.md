@@ -9,7 +9,7 @@ description: Licht in unserer 3D-Welt (Godot 4.7.2, Forward+). Bei Sonne, Himmel
 
 - Nur Windows und Forward+. Was andere Renderer können, ist hier gestrichen. Kantenglättung ist SMAA, nicht MSAA.
 - Die Welt entsteht im Spiel aus Blöcken: Vorab gebackenes Licht (LightmapGI, VoxelGI) passt nur auf feste kleine Bühnen, nicht auf das Gelände.
-- An und Aus der Effekte steht in `data/settings.json` unter `effects`, `scripts/world/world.gd` liest es. Neue Zahlen kommen dorthin oder in ein anderes JSON in `data/`, nicht fest in den Code und nicht in .tres-Dateien.
+- An und Aus der Effekte steht in `data/settings.json` unter `graphics` (Stufen unter `presets`), `scripts/world/options.gd` legt darüber, was der Spieler verstellt hat, `scripts/world/world.gd` wendet es an. Neue Zahlen kommen dorthin oder in ein anderes JSON in `data/`, nicht fest in den Code und nicht in .tres-Dateien.
 - Bilder: `tools/schauen.sh <name> <treiber.gd>` (`GODOT_PATH=/opt/godot/godot`). Gezeichnet wird in Software: Aussehen lässt sich beurteilen, die Zeit auf einer echten Grafikkarte nicht. Vor „fertig“ `tools/pruefen.sh`.
 - Vorlagen liegen in `vorlagen/atmosphere/`. Beim Übernehmen nach `scripts/` und `assets/` kopieren, Typen ausschreiben (`var x: float = …`), Werte aus JSON holen. Übernommenes mit Urheber, Lizenztext und NOTICE in `CREDITS.md` eintragen.
 - **Globale Shader-Werte** (`wind`, `wind_time`, `clouds`) nur einmal anmelden und bevor der erste Shader geladen wird, der sie liest, sonst übersetzt er nicht. Einzelheiten in `atmosphere.md`, Abschnitt 6.
