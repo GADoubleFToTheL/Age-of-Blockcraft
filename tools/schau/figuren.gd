@@ -117,7 +117,8 @@ class Driver extends "res://_schau/helfer.gd":
 				shown.append(_stand(units[i], red, Vector3(_at) + Vector3(-3.0 + (i % 5) * 1.6, 1.0, -3.6 - (i / 5) * 1.6), PI + 0.3, "walk" if i % 3 == 2 else ""))
 			if _wants("6"): await _view("6_spiel", Vector3(_at) + Vector3(0.6, 3.1, 7.6), Vector3(_at) + Vector3(0.3, 1.5, -3.0), 75.0)
 			if _wants("7"):
-				for zoom: float in [18.0, 35.0, 60.0]: await _view("7_karte_%d" % int(zoom), Vector3(_at) + Vector3(0.5, 1.0, -1.0) + MapView.camera_offset(55.0, zoom), Vector3(_at) + Vector3(0.5, 1.0, -1.0), 75.0)
+				var map: Dictionary = GameData.load_json(GameData.SETTINGS_PATH)["map_camera"]  # ganz nah, wie beim Öffnen, ganz fern
+				for zoom: float in [map["zoom_min"], map["zoom_start"], map["zoom_max"]]: await _view("7_karte_%d" % int(zoom), Vector3(_at) + Vector3(0.5, 1.0, -1.0) + MapView.camera_offset(55.0, zoom), Vector3(_at) + Vector3(0.5, 1.0, -1.0), 75.0)
 			await _clear(shown)
 		if _wants("8"):  # Dorf: passen Figuren, Häuser und Boden zusammen?
 			var row: int = -9

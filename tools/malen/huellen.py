@@ -26,47 +26,70 @@ def _voll(ringe):
     return np.array([tuple(r) + (0.05, 0.0, 0.0)[len(r) - 3:] for r in ringe], float)
 
 
+def _schlank(R, spiel=0.022):
+    """Ringe weglassen, die kaum neben der geraden Linie zwischen ihren Nachbarn liegen: Gürtel, Säume und Falten sind gemalt und brauchen keine eigenen Flächen."""
+    spiel = min(spiel, 0.12 * R[:, 1].max()); k = list(range(len(R))); hart = {j for i in range(1, len(R)) if np.allclose(R[i], R[i - 1]) for j in (i - 1, i)}
+    def fehler(i):
+        if k[i] in hart: return 9.0
+        a, c, m = R[k[i - 1]], R[k[i + 1]], R[k[i - 1] + 1:k[i + 1]]; d = np.abs(a + (c - a) * ((m[:, :1] - a[0]) / max(c[0] - a[0], 1e-9)) - m)
+        return (d[:, 1:3] + d[:, 4:]).max()
+    while len(k) > 2:
+        f, i = min((fehler(i), i) for i in range(1, len(k) - 1))
+        if f > spiel: break
+        del k[i]
+    return R[k]
+
+
 class Rohr:
     """Hülle aus Ringen von unten nach oben. Zwei gleiche Ringe hintereinander = harte Kante. ecke = Flächen je Ecke. lage = (Drehung 3x3, Ort).
     dichte: Bildpunkte im Vergleich zum Rest (Verstecktes klein). rund: Deckel gehen weich in die Seiten über. nur = Liste von Formen, die allein diese Hülle sieht (Schild am Arm).
     biegen: verschiebt die Punkte (n, 3), bevor das Stück an seinen Ort kommt (geschwungene Krempe, Feder). grat: auch in der Mitte jeder Seite ein Punkt, den biegen herausziehen kann."""
 
     def __init__(self, ringe, ecke=1, oben=True, unten=True, lage=None, dichte=1.0, nur=None, rund=True, biegen=None, grat=False):
-        R = _voll(ringe); t = np.linspace(0, np.pi / 2, ecke + 1); s, c = np.sin(t), np.cos(t)
+        R = _voll(ringe); R = R if biegen else _schlank(R); t = np.linspace(0, np.pi / 2, ecke + 1); s, c = (np.sin(t), np.cos(t)) if ecke else (1 + 0 * t, 1 + 0 * t)
         e, o = 1 + 0 * t, np.zeros(int(grat)); i = 1 + o  # links hinten beginnen: links, vorn, rechts, hinten; dazwischen die Mitten der Seiten
-        nx = np.concatenate([[-1], -i, -c, o, s, i, c, o, -s]); nz = np.concatenate([[0], o, s, i, c, o, -s, -i, -c]); ax = np.concatenate([[-1], -i, -e, o, e, i, e, o, -e])
+        nx = np.concatenate([[-1], -i, -c, o, s, i, c, o, -s]); nz = np.concatenate([[0 if ecke else -1], o, s, i, c, o, -s, -i, -c])
+        ax = np.concatenate([[-1], -i, -e, o, e, i, e, o, -e])
         az = np.concatenate([[-1], o, e, i, e, o, -e, -i, -e])
         y, hx, hz, r, cx, cz = R.T[..., None]; r = np.minimum(r, np.minimum(hx, hz) * 0.999)
         self.V = np.stack([cx + ax * (hx - r) + nx * r, np.broadcast_to(y, (len(R), len(nx))), cz + az * (hz - r) + nz * r], -1)
+        assert np.allclose(self.V[:, 0], self.V[:, -1]), "Ring offen: man sähe hindurch"
         flach = np.stack([nx, 0 * nx, nz], -1); self.N = np.zeros_like(self.V); hart = [0] + [i for i in range(1, len(R)) if np.allclose(R[i], R[i - 1])] + [len(R)]
         for a, b in zip(hart[:-1], hart[1:]):
             for i in range(a, b):
                 d = self.V[min(i + 1, b - 1)] - self.V[max(i - 1, a)]; aus = (d * flach).sum(-1); n = flach * d[:, 1:2] - np.array([0, 1, 0]) * aus[:, None]
                 self.N[i] = n / np.maximum(np.sqrt((n * n).sum(-1, keepdims=True)), 1e-9)
-        self.kappe = {}
-        for e, an in ((-1, oben), (0, unten)):  # Rand des Deckels: zwischen Seite und Deckel gemittelt, dann wirkt die Kante rund
-            auf = np.array([0, 1.0 if e else -1.0, 0]); n = self.N[e] + auf * 1.2
-            self.kappe[e] = n / np.sqrt((n * n).sum(-1, keepdims=True)) if rund else np.broadcast_to(auf, n.shape)
-            if an and rund: self.N[e] = self.kappe[e]
+        self.strahl = self.N * np.where([1, 0, 1], 1.0, stufe(np.abs(self.N[..., 1:2]), 0.35, 0.75))  # Blick beim Malen: an steilen Seiten waagerecht, sonst knicken Gürtel und Borten an den Ecken
         self.breit = np.sqrt(((self.V[:, 1:] - self.V[:, :-1]) ** 2).sum(-1)).max(0); self.hoch = np.sqrt(((self.V[1:] - self.V[:-1]) ** 2).sum(-1)).max(1)
-        self.deckel = [k for k, an in ((-1, oben), (0, unten)) if an]; self.dichte, self.nur = dichte, nur
+        self.kappe = {}
+        for e, an in ((-1, oben), (0, unten)):  # Rand des Deckels: zwischen Seite und Deckel gemittelt, dann wirkt die Kante rund. Nur auf einem kurzen Stück, sonst wird die ganze Seite heller oder dunkler
+            auf = np.array([0, 1.0 if e else -1.0, 0]); n = self.N[e] + auf * 1.2; weich = rund and self.hoch[e] < 0.10
+            self.kappe[e] = n / np.sqrt((n * n).sum(-1, keepdims=True)) if weich else np.broadcast_to(auf, n.shape)
+            if an and weich: self.N[e] = self.kappe[e]
+        self.deckel = [k for k, an in ((-1, oben), (0, unten)) if an]; self.dichte, self.nur, self.enden = dichte, nur, {}
         if biegen:
             def neigen(n, orte):  # Richtungen mitbiegen: zwei Tangenten verschieben und neu kreuzen
                 a = np.cross(n, np.where(np.abs(n[..., :1]) < 0.8, [1.0, 0, 0], [0, 1.0, 0])); a /= np.sqrt((a * a).sum(-1, keepdims=True)); b = np.cross(n, a)
                 q = np.cross(biegen(orte + a * 1e-3) - biegen(orte - a * 1e-3), biegen(orte + b * 1e-3) - biegen(orte - b * 1e-3))
                 return q / np.maximum(np.sqrt((q * q).sum(-1, keepdims=True)), 1e-12)
-            self.N, self.kappe, self.V = neigen(self.N, self.V), {e: neigen(np.array(n), self.V[e]) for e, n in self.kappe.items()}, biegen(self.V)
+            if lage is None:  # die Deckel stehen quer zur gebogenen Linie, nicht quer zu y
+                for e in (0, -1):
+                    m = np.stack([cx[e], y[e], cz[e]], -1); x_, z_ = (biegen(m + d) - biegen(m - d) for d in np.eye(3)[[0, 2]] * 1e-3)
+                    x_, z_ = x_ / np.sqrt((x_ * x_).sum()), z_ / np.sqrt((z_ * z_).sum())
+                    self.enden[e] = np.stack([x_[0], np.cross(z_[0], x_[0]), z_[0]], 1)
+            self.N, self.strahl, self.kappe, self.V = neigen(self.N, self.V), neigen(self.strahl, self.V), {e: neigen(np.array(n), self.V[e]) for e, n in self.kappe.items()}, biegen(self.V)
         if lage is not None:
-            m, o = np.asarray(lage[0], float), np.asarray(lage[1], float); self.V = self.V @ m.T + o; self.N = self.N @ m.T
+            m, o = np.asarray(lage[0], float), np.asarray(lage[1], float); self.V = self.V @ m.T + o; self.N = self.N @ m.T; self.strahl = self.strahl @ m.T
             self.kappe = {e: n @ m.T for e, n in self.kappe.items()}
             self.achsen = m
         else: self.achsen = np.eye(3)
 
     def groessen(self, px):
         """Breite und Höhe der Stücke auf dem Blatt: die Seiten als ein Band, dann die Deckel."""
-        px = px * self.dichte; out = [(max(4, round(self.breit.sum() * px)), max(3, round(self.hoch.sum() * px)))]; x, _, z = self.achsen.T
+        px = px * self.dichte; out = [(max(4, round(self.breit.sum() * px)), max(3, round(self.hoch.sum() * px)))]
         for e in self.deckel:
-            q = self.V[e, 1:] @ np.stack([x, z], 1); l = q.max(0) - q.min(0); out.append(tuple(max(3, round(k * px * (1 if e else 0.6))) for k in l) if l.min() > 0.02 else None)
+            x, _, z = self.enden.get(e, self.achsen).T; q = self.V[e, 1:] @ np.stack([x, z], 1); l = q.max(0) - q.min(0)
+            out.append(tuple(max(3, round(k * px * (1 if e else 0.6))) for k in l) if l.min() > 0.02 else None)
         return out
 
     def stuecke(self, px, fein):
@@ -82,9 +105,9 @@ class Rohr:
         dreiecke = np.concatenate([np.stack([a_, b_, c_], -1).reshape(-1, 3), np.stack([a_, c_, d_], -1).reshape(-1, 3)])
         q = np.cross(e[dreiecke[:, 1]] - e[dreiecke[:, 0]], e[dreiecke[:, 2]] - e[dreiecke[:, 0]]); dreiecke = dreiecke[(q * q).sum(1) > 1e-14]
         bild = np.stack(np.broadcast_arrays((u / u[-1] * w)[None, :], ((1 - v / v[-1]) * h)[:, None]), -1)
-        out.append((w, h, bei(self.V, a, b), bei(self.N, a, b), self.V.reshape(-1, 3), self.N.reshape(-1, 3), bild.reshape(-1, 2), dreiecke, True))
+        out.append((w, h, bei(self.V, a, b), bei(self.strahl, a, b), self.V.reshape(-1, 3), self.N.reshape(-1, 3), bild.reshape(-1, 2), dreiecke, True))
         for e, groesse in zip(self.deckel, gross[1:]):
-            P = self.V[e, 1:]; x, auf, z = self.achsen.T; auf = auf * (1 if e else -1)
+            P = self.V[e, 1:]; x, auf, z = self.enden.get(e, self.achsen).T; auf = auf * (1 if e else -1)
             q = np.stack([P @ x, P @ z], -1); lo, hi = q.min(0), q.max(0)
             if groesse is None: continue
             w, h = groesse; f = (np.stack(np.meshgrid((np.arange(w * fein) + 0.5) / (w * fein), (np.arange(h * fein) + 0.5) / (h * fein)), -1)) * (hi - lo) + lo
@@ -220,10 +243,12 @@ def falten(halb, von, bis, zahl=14, breit=0.05, schraeg=0.06, seed=0, kurz=0.45)
 
 def stauch(halb, von, bis, zahl=4, seed=0):
     """Muster 0..1: gestauchter Stoff, Wülste rundum zwischen zwei Höhen (Knöchel, Ellbogen, umgekrempelter Ärmel). Außerhalb 0,5."""
-    a, b, c = np.random.default_rng(abs(seed)).uniform(0, 6.28, 3); u, v, w = (max(1, round(k * halb / np.pi)) * np.pi / halb for k in (7, 15, 5))  # ganze Wellen rundum
+    z = np.random.default_rng(abs(seed)); a, b = z.uniform(0, 6.28, 2); u, v = (max(1, round(k * halb / np.pi)) * np.pi / halb for k in (7, 15))
+    n = int(zahl) + 4  # ganze Wellen rundum
+    m, c = z.integers(1, 4, n) * np.pi / halb, z.uniform(0, 6.28, n); stark = lambda j, s: 0.62 + 0.38 * np.sin(s * m[j % n] + c[j % n])  # jede Falte läuft woanders aus
     def g(s, y):
-        t = (y - von) / (bis - von); k = t * zahl + 0.30 * np.sin(s * u + a) + 0.17 * np.sin(s * v + b); rand = np.clip(np.minimum(t, 1 - t) * 6, 0, 1)
-        return 0.5 + (np.abs(np.sin(np.pi * k)) ** 0.8 - 0.5) * rand * (0.72 + 0.28 * np.sin(s * w + c))
+        t = (y - von) / (bis - von); k = t * zahl + 0.30 * np.sin(s * u + a) + 0.17 * np.sin(s * v + b); rand = np.clip(np.minimum(t, 1 - t) * 6, 0, 1); j = np.floor(k).astype(int)
+        return 0.5 + (np.abs(np.sin(np.pi * k)) ** 0.8 - 0.5) * rand * (stark(j, s) * (1 - k + j) + stark(j + 1, s) * (k - j))
     return g
 
 
@@ -281,7 +306,14 @@ def _malen(P, N, teile, stoffe, sehen, werfen, hoch, schattig, form, fein):
     for _ in range(24):
         d = _naechste(teile, start[live] - N[live] * t[live, None], trifft); t[live] += np.maximum(d, 0) * 0.88; live = live[(d > 0.0010) & (t[live] < 0.40)]
         if len(live) == 0: break
-    p = start - N * t[:, None]; achsen = np.eye(3, dtype=F); mitte = _naechste(teile, p, trifft); bend = 0.0
+    p = start - N * t[:, None]; achsen = np.eye(3, dtype=F); vorbei = np.nonzero(_naechste(teile, p, trifft) > 0.012)[0]
+    if len(vorbei):  # am Saum vorbeigeschaut: die nächste Stelle der Form nehmen, nicht irgendetwas dahinter
+        q = P[vorbei]
+        for _ in range(4):
+            zu = _unit(np.stack([_naechste(teile, q + a * 0.006, trifft) - _naechste(teile, q - a * 0.006, trifft) for a in achsen], -1))
+            q = q - zu * _naechste(teile, q, trifft)[:, None]
+        p[vorbei] = q; t[vorbei] = 0.07
+    mitte = _naechste(teile, p, trifft); bend = 0.0
     for s in (0.018, 0.006):  # die feine Probe zuletzt: aus ihr kommt auch die Richtung der Fläche
         plus, minus = (np.stack([_naechste(teile, p + z * a * s, trifft) for a in achsen], -1) for z in (1, -1)); bend = bend + (plus.sum(-1) + minus.sum(-1) - 6 * mitte) / s
     n = _unit(plus - minus)
@@ -318,6 +350,7 @@ class Glied:
     """Ein bewegliches Körperteil: Hüllen und Formen. ort = Gelenk in der stehenden Figur, damit unten dunkler gemalt wird als oben."""
     def __init__(self, ort):
         self.ort, self.huellen, self.teile, self.stoffe, self.fremd, self.schattig = np.array(ort, float), [], [], [], [], 1.0  # schattig: wie tief gemalte Schatten sind (unter einer Hutkrempe weniger)
+        self.lage = None  # (Drehung, Nullpunkt, Maßstab) erst nach dem Malen, für Waffen in den Maßen ihres Bilds
     def huelle(self, ringe, **mehr): r = Rohr(ringe, **mehr); self.huellen.append(r); return r
     def form(self, teil, stoff): teil = merken(teil); self.teile.append(teil); self.stoffe.append(stoff); return teil  # was darauf liegt, mit dem Ergebnis bauen
     def formen(self, paare):
@@ -385,6 +418,7 @@ def bauen(glieder, seite=BLATT, fein=2):
         f = np.concatenate([to_srgb(klein(lin)), 1 - klein(volk) * 0.8], -1)  # Alpha 1 = nie färben, 0,2 = ganz Volksfarbe
         f = np.pad(f, ((RAND, RAND), (0, 0), (0, 0)), "edge"); f = np.pad(f, ((0, 0), (RAND, RAND), (0, 0)), "wrap" if rundum else "edge")
         q = np.s_[y:y + h + 2 * RAND, x:x + w + 2 * RAND]; blatt_[q] = f; belegt[q] = True
+        if glieder[n].lage: m, o, mass = glieder[n].lage; V, VN = (V - o) @ m * mass, VN @ m
         a = netz[n]; k = sum(len(v) for v in a[0]); a[0].append(V); a[1].append(VN); a[2].append((st + RAND + (x, y)) / seite); a[3].append(dr + k)
     m = blatt_[belegt].mean(0); blatt_[~belegt] = m; blatt_[~belegt, 3] = 1
     return blatt_, {n: [np.concatenate(v) for v in a] for n, a in netz.items()}
