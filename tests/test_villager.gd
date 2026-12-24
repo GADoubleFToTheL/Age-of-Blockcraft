@@ -159,6 +159,7 @@ func test_emergency_digging_goes_straight_and_through_the_middle() -> void:
 func test_nobody_stays_inside_the_player() -> void:
 	var at := Vector3(2.5, 0, 0.5)  # mitten vor der Wand der Baustelle
 	var player: Player = _player_at(at - Vector3(0.45, 0, 0))  # ragt ins Feld links: dorthin auszuweichen hilft nicht
+	player.rotation.y = PI  # schaut zur Wand
 	var villager: Villager = _digger(Mine.new(auto_free(VoxelTerrain.new())), at, at)
 	var site: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 	site.setup("storehouse", GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"], Vector3i(1, 0, 1), true)
@@ -182,6 +183,13 @@ func test_nobody_stays_inside_the_player() -> void:
 			villager._physics_process(0.01)
 			assert_that(villager._spot).override_failure_message("%s, Figur %s" % [Villager.State.keys()[case[0]], figure]) \
 				.is_equal(case[1] if figure == "steht" else null)
+	player.rotation.y = 0.0  # schaut dorthin, wohin er sonst auswiche: Dort stünde er ihr beim Graben vor der Nase
+	villager._state = Villager.State.IDLE
+	villager._room_left = 0.0
+	villager._spot = null
+	villager.global_position = at
+	villager._physics_process(0.01)
+	assert_that(villager._spot).is_equal(right)
 
 
 ## Steckt die Kamera in einem der eigenen Leute (praktisch nur in der Ich-Sicht), ist er samt Lebensbalken und Ring nicht zu sehen:

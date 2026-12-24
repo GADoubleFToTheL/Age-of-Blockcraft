@@ -200,6 +200,10 @@ func test_free_spot_is_never_behind_a_gap_or_a_wall() -> void:
 	var corner := func(cell: Vector3i) -> bool: return cell.y < 0 or (cell.y < 5 and Vector2i(cell.x, cell.z) in [Vector2i(0, 0), Vector2i(1, 1), Vector2i(2, 1)])
 	assert_that(Villager.free_spot(from, corner, {Vector2i(1, 1): true}, everywhere)).is_null()
 	assert_that(Villager.free_spot(from, corner, {}, everywhere)).is_equal(Vector3(1.5, 5, 1.5))
+	for open_side: bool in [false, true]:  # über Eck zwischen zwei Blöcken bliebe er hängen, an einem vorbei kommt er
+		var pillars := func(cell: Vector3i) -> bool: return cell.y < 5 or (cell.y < 7 and Vector2i(cell.x, cell.z) != Vector2i(0, 0) \
+			and Vector2i(cell.x, cell.z) != Vector2i(1, 1) and not (open_side and Vector2i(cell.x, cell.z) == Vector2i(0, 1)))
+		assert_that(Villager.free_spot(from, pillars, {Vector2i(0, 1): true}, everywhere)).is_equal(Vector3(1.5, 5, 1.5) if open_side else null)
 	# vom Rand seines Feldes aus (die Mitte ragt schon über die Kante) darf er zurück auf die Mauer
 	var wall := func(cell: Vector3i) -> bool: return cell.y < 0 or (cell.y < 5 and cell.z == 0 and cell.x <= 0)
 	assert_that(Villager.free_spot(Vector3(1.1, 5, 0.5), wall, {}, everywhere)).is_equal(Vector3(0.5, 5, 0.5))

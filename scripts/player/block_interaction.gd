@@ -350,8 +350,8 @@ func _place_selected() -> void:
 	var hit: VoxelRaycastResult = pointed_voxel()
 	if hit == null or pointed_thing(hit) != null or block_overlaps_body(hit.previous_position, _player.get_body_aabb()):
 		return  # nichts im Blick, ein Gebäude oder Feind steht davor, oder die Figur steht selbst dort
-	if _village.all_units().any(func(unit: Villager) -> bool: return block_overlaps_body(hit.previous_position, unit.get_body_aabb())):
-		hint.emit("Jemand steht im Weg")  # egal, wem er gehört: Er klemmte im Block fest und fiele mit dem nächsten durch die Welt
+	if _village.all_units().any(func(unit: Villager) -> bool: return block_overlaps_body(hit.previous_position, unit.get_body_aabb().grow(-0.01))):
+		hint.emit("Jemand steht im Weg")  # egal, wem er gehört: Er klemmte im Block fest und fiele mit dem nächsten durch die Welt. Unter den Füßen ist Platz (-0.01: sie schwanken)
 		return
 	world.place(hit.previous_position, block_name)
 	_inventory.remove_from_slot(_inventory.selected)

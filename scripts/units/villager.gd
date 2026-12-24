@@ -896,14 +896,18 @@ static func free_spot(from: Vector3, is_solid: Callable, taken: Dictionary, keep
 
 
 ## Keine Wand und keine Lücke auf dem geraden Weg zu diesem Feld? Sein eigenes zählt nicht: Am Rand steht er schon halb darüber hinaus.
+## Schräg zwischen zwei Blöcken hindurch, die sich über Eck berühren, passt er nicht.
 static func _is_way_clear(from: Vector3, to: Vector3, is_solid: Callable) -> bool:
 	var start := Vector3i((from + Vector3(0.0, 0.1, 0.0)).floor())
+	var last: Vector3i = start
+	var is_wall := func(x: int, z: int) -> bool: return is_solid.call(Vector3i(x, start.y, z)) or is_solid.call(Vector3i(x, start.y + 1, z))
 	for i: int in range(1, 11):
 		var at: Vector3 = from.lerp(to, i / 11.0)  # ungerade: schräg von Mitte zu Mitte nie genau auf der Ecke, die zu keinem Feld gehört
 		var c := Vector3i(floori(at.x), start.y, floori(at.z))
 		var on_ground: bool = is_solid.call(c + Vector3i.DOWN) or is_solid.call(Vector3i(c.x, int(to.y) - 1, c.z))
-		if c != start and (is_solid.call(c) or is_solid.call(c + Vector3i.UP) or not on_ground):
+		if c != start and (is_wall.call(c.x, c.z) or not on_ground or (is_wall.call(c.x, last.z) and is_wall.call(last.x, c.z))):
 			return false
+		last = c
 	return true
 
 
@@ -942,7 +946,8 @@ func _make_room(delta: float, keep: Callable) -> void:
 		return
 	var taken: Dictionary = Building.blocked_columns(village.all_buildings())
 	taken.merge(standing_columns(village.all_units(), self, null, global_position, 4.0))
-	_spot = free_spot(global_position, _world.is_solid, taken, func(point: Vector3) -> bool: return keep.call(point) and not _in_player(point))
+	_spot = free_spot(global_position, _world.is_solid, taken, func(point: Vector3) -> bool:
+		return keep.call(point) and not _in_player(point) and not _before_player(point))
 	_spot_time = 0.0
 
 
@@ -966,6 +971,15 @@ func _in_player(point: Vector3) -> bool:
 		return false
 	var to: Vector3 = village.leader.global_position - point
 	return Vector2(to.x, to.z).length() < BODY_RADIUS + Player.BODY_RADIUS and absf(to.y) < BODY_HEIGHT
+
+
+## Stünde er an dieser Stelle der Figur des Spielers vor der Nase? Dort gräbt und zielt sie.
+func _before_player(point: Vector3) -> bool:
+	if not village.leader is Player:
+		return false
+	var to: Vector3 = point - village.leader.global_position
+	var forward: Vector3 = -village.leader.global_basis.z
+	return Vector2(to.x, to.z).normalized().dot(Vector2(forward.x, forward.z)) > 0.7
 
 
 ## Steckt die Kamera in ihm (praktisch nur in der Ich-Sicht)? Dann füllte sein Gesicht das ganze Bild. Gilt nur für die eigenen
