@@ -69,6 +69,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 **Töne**
 - Lautstärken im Spiel messen (`tools/messen/ton.gd`), nicht an der Datei: Reichweite, Regler und Begrenzer verändern sie.
 - `AudioStreamPlayer3D` nimmt jedem Ton ab Werk die Höhen, auch ganz nah, je leiser, desto mehr. `sounds.gd` schaltet das ab.
+- Gehört wird am Knoten `Head/Ears` der Figur, in der Karte an deren Kamera. Entfernungen zum Ohr also ab `get_audio_listener_3d()` messen, nicht ab der Kamera.
 
 **Einheiten**
 - Einheiten lesen `unit_speed`, die Figur `move_speed`. Grundwerte nie überschreiben, Wirkungen auf Zeit laufen über `buffs.gd`.

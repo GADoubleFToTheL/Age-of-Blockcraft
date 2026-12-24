@@ -231,6 +231,7 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - Jedes Material hat vier Töne: schlagen (`hit_…`), abbauen (`break_…`), setzen (`place_…`, kurz und dumpf) und betreten (`step_…`).
 - Wichtiges ist lauter: Warnung und eigener Schaden, dann die eigene Handlung, Kampf in der Nähe, Dorf, Musik.
 - In der Welt kommen Töne aus ihrer Richtung und werden mit der Entfernung leiser; außer Hörweite wird nichts abgespielt.
+  Gehört wird am Kopf der Figur, auch in der Außensicht, in der Karte dort, wo ihre Kamera steht.
 - Der eigene Schuss, „Gebäude fertig“, „Einheit fertig“ und die Alarmglocke vor einem Angriff haben keinen Ort: man hört sie
   immer, auch in der Karte.
 - Schritte hört man nur von der eigenen Figur.

@@ -174,7 +174,7 @@ Schwer:	15:6 22:9 28:12 35:15 42:18 49:21 56:24
 ## ton.gd: die lautesten 0,4 Sekunden in LUFS, ohne Musik. „Ohr“ = ohne Ort (Sounds.ui, eigene Handlungen und Meldungen), „Welt“ = aus 3 Blöcken (Sounds.at).
 ## Zwei Zahlen: lauteste/leiseste Datei. Eine zweite Messung weicht bis zu 0,5 ab. Vorher nahm Godot jedem Ton in der Welt die Höhen.
 Ton            Ohr vorher     Ohr jetzt      Welt vorher    Welt jetzt
-explosion      -11,9/-14,1    -12,1/-13,3    -14,2/-17,3    -14,2/-15,8
+explosion      -11,9/-14,1    -10,1/-12,0    -14,2/-17,3    -12,7/-13,4
 fire_hit       -10,3          -13,3          -13,8          -16,7
 new_age        -19,4          -16,4
 strike         -17,4/-20,2    -17,7/-20,5    -27,4/-29,0    -21,6/-24,4
@@ -207,8 +207,14 @@ Weniger als 1 verändert, am Ohr: raid -15,0, fire_big -15,3, leader_back -15,7 
   unit_died -20,2 (Welt -24,0), hurt -20,9/-23,7 (Welt -24,6/-27,5), lost -21,2, enchant -21,5, mill -22,5 (Welt -26,6), no_ammo -22,9,
   step_stone -29,0/-31,9, step_leaves -29,1/-29,9, step_earth -30,7/-32,3, step_wood -31,0/-32,1, click -32,8
 ## Szenen: laut / im Mittel / Spitze in dB
-40 Leute hämmern in 3 bis 9 Blöcken      vorher -18,6 / -19,9 / -4,6    jetzt -16,0 / -17,2 / -1,7
-dazu Rakete, Einsturz, vier Tote         vorher  -8,7 / -16,4 / -0,3    jetzt -12,9 / -16,7 / -1,4
+40 Leute hämmern in 3 bis 9 Blöcken      vorher -18,6 / -19,9 / -4,6    jetzt -15,6 / -17,0 / -1,5
+dazu Rakete, Einsturz, vier Tote         vorher  -8,7 / -16,4 / -0,3    jetzt -11,3 / -15,5 / -1,3
 Dorf, 12 Leute arbeiten, aus der Figur   vorher -14,9 / -24,8 / -4,1    jetzt -14,5 / -23,6 / -3,2 (am lautesten, wenn Glocke und Stufenaufstieg zusammenfallen; Arbeit -30 bis -50)
 Dorf aus der Karte (KARTE=40)            jetzt -18,6 / -21,0 / -10,2: in 25 Sekunden nur ein Meilenstein, von der Arbeit nichts (für 6.1)
 Stehen, mit Musik                        -27,0 bis -25,7 / -30,7 bis -29,7 / -13,1; in der Musikpause völlige Stille (für 6.2)
+## Rakete: Einschlag aus 30 Blöcken (ABSTAND=30) gegen den eigenen Abschuss am Ohr (-18,2) und die Pistole (-18,8/-19,3)
+explosion mit volume 5: -19,4/-20,8, also leiser als der Abschuss; mit 8: -16,4/-17,9. rocket auf -10 wäre 2 leiser als die Pistole gewesen
+Ab 31 bis 36 Blöcken ist der Abschuss wieder lauter als der Einschlag (gerechnet), die Rakete fliegt bis 90
+## Außensicht (SICHT=aussen, Block 2 vor der Figur): gehört wird jetzt am Kopf statt an der Kamera 4 Blöcke dahinter
+hit_stone vorher -29,5/-30,1, jetzt -25,6/-26,0; place_stone vorher -25,9/-26,4, jetzt -23,6/-24,1: beides genau wie in der Ich-Sicht
+Ich-Sicht aus 20 Blöcken vorher und jetzt gleich: break_stone -39,5/-41,5, hit_stone -47,7/-48,2

@@ -1,10 +1,11 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Lautheit im Spiel: nimmt den fertigen Mischton auf (Hauptkanal, hinter dem Begrenzer, Regler auf Vorgabe) und misst ihn mit ffmpeg (ebur128).
 	## „laut“ = die lautesten 0,4 Sekunden in LUFS, „im Mittel“ = die ganze Aufnahme, Spitze in dB (true peak). Jede Aufnahme liegt danach als WAV neben lauf.log.
-	## Umgebung: TEIL (was gemessen wird, siehe run, Vorgabe alles), TOENE (Namen aus data/sounds.json mit Leerzeichen, Vorgabe alle), ABSTAND (Blöcke, Vorgabe 3),
-	## KARTE (Zoom: das Dorf aus der Kartenansicht hören statt aus der Figur). Läuft in Echtzeit, alles zusammen fünf Minuten:
+	## Umgebung: TEIL (was gemessen wird, siehe run, Vorgabe alles), TOENE (Namen aus data/sounds.json mit Leerzeichen, Vorgabe alle), ABSTAND (Blöcke vor der Figur,
+	## Vorgabe 3), SICHT=aussen (Taste V), KARTE (Zoom: das Dorf aus der Kartenansicht hören statt aus der Figur). Läuft in Echtzeit, alles zusammen fünf Minuten:
 	## EXTRA="--headless --max-fps 60" tools/schauen.sh ton tools/messen/ton.gd 600
 	var _band := AudioEffectRecord.new()
+	var _kopf: Node3D
 	func _aufnehmen(titel: String, sekunden: float, los: Callable = Callable()) -> Array:
 		_band.set_recording_active(true); await _f(2)
 		if los.is_valid(): await los.call()
@@ -18,7 +19,7 @@ class Driver extends "res://_schau/helfer.gd":
 		var ende := RegEx.create_from_string("(?s)Summary.*I:\\s*(\\S+).*Peak:\\s*(\\S+)").search(aus[0])
 		return [laut, "%-46s laut %6.1f  im Mittel %6.1f  Spitze %6.1f" % [titel, laut, float(ende.get_string(1)), float(ende.get_string(2).replace("-inf", "-120"))]]
 	func _vorn(weit: float, seite: float = 0.0) -> Vector3:
-		var k: Transform3D = get_viewport().get_camera_3d().global_transform
+		var k: Transform3D = _kopf.global_transform
 		return k.origin - k.basis.z * weit + k.basis.x * seite
 
 	## Jede Datei für sich, ohne zufällige Tonhöhe: „vorn“ aus ABSTAND Blöcken in der Welt, „am Ohr“ wie Sounds.ui (eigene Schüsse, Meldungen).
@@ -68,7 +69,8 @@ class Driver extends "res://_schau/helfer.gd":
 
 	func run() -> void:
 		var teile: String = OS.get_environment("TEIL") if OS.get_environment("TEIL") != "" else "einzeln gedraenge ruhe dorf"
-		var w: Node = await _start("Normal", "Krieger"); w._ai.set_process(false); w._player.rotation.y = 0.0
+		var w: Node = await _start("Normal", "Krieger"); w._ai.set_process(false); w._player.rotation.y = 0.0; _kopf = w._player.get_node("Head")
+		if OS.get_environment("SICHT") == "aussen": w._player._set_third_person(true)
 		var n: Sounds = Sounds._get_node()
 		AudioServer.add_bus_effect(0, _band)  # hinten angehängt, also hinter dem Begrenzer
 		if "ruhe" in teile: await _sec(3.0); print("* ", (await _aufnehmen("Stehen, mit Musik", 15.0))[1])

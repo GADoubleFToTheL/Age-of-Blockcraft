@@ -122,6 +122,21 @@ func test_only_near_sounds_play() -> void:
 	assert_bool(player.is_queued_for_deletion()).is_true()  # sonst wäre die Welt nach 32 Tönen stumm
 
 
+## Die Entfernung zählt ab dem Kopf der Figur, nicht ab der Kamera, die in der Außensicht dahinter steht.
+func test_distance_counts_from_the_ears() -> void:
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.make_current()
+	var ears: AudioListener3D = auto_free(AudioListener3D.new())
+	add_child(ears)
+	ears.make_current()
+	ears.global_position = Vector3(100, 0, 0)
+	Sounds.at("hit_stone", Vector3.ZERO)
+	assert_array(_players()).is_empty()
+	Sounds.at("hit_stone", Vector3(97, 0, 0))
+	assert_array(_players()).has_size(1)
+
+
 func test_never_more_than_the_allowed_number() -> void:
 	var camera: Camera3D = auto_free(Camera3D.new())
 	add_child(camera)

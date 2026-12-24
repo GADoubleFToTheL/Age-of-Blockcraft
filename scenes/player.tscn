@@ -41,6 +41,9 @@ margin = 0.2
 [node name="Camera3D" type="Camera3D" parent="Head/ShoulderArm/SpringArm3D" unique_id=1373450301]
 fov = 80.0
 
+[node name="Ears" type="AudioListener3D" parent="Head"]
+current = true
+
 [node name="VoxelViewer" type="VoxelViewer" parent="." unique_id=1462942738]
 
 [node name="BlockInteraction" type="Node" parent="." unique_id=453827422]

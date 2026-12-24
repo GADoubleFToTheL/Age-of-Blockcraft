@@ -146,8 +146,10 @@ func _play(id: String, place: Variant, source: Object) -> void:
 		return  # allererstes Bild: der Knoten hängt noch nicht im Spiel
 	var reach: float = float(data.get("range", 40.0))
 	if place != null:
-		var camera: Camera3D = get_viewport().get_camera_3d()
-		if camera == null or camera.global_position.distance_to(place) > reach or get_child_count() >= mini(_voices, int(data.get("voices", _voices))):
+		var ears: Node3D = get_viewport().get_audio_listener_3d()  # Kopf der Figur; in der Karte keiner, dann zählt die Kamera
+		if ears == null:
+			ears = get_viewport().get_camera_3d()
+		if ears == null or ears.global_position.distance_to(place) > reach or get_child_count() >= mini(_voices, int(data.get("voices", _voices))):
 			return
 	if not _is_due(id, source, float(data.get("gap", 0.05)), Time.get_ticks_msec()):
 		return

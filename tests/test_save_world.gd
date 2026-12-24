@@ -127,6 +127,31 @@ func test_placed_and_removed_blocks_are_heard() -> void:
 	assert_bool(streams.has("break_wood")).is_true()
 
 
+## Gehört wird am Kopf der Figur, auch in der Außensicht; in der Karte dort, wo ihre Kamera steht.
+func test_you_hear_at_the_head_and_on_the_map_at_its_camera() -> void:
+	GameSession.load_save = false
+	for i: int in 2:  # zwei Welten nacheinander, die erste endet in der Karte
+		var world: Node = WORLD.instantiate()
+		add_child(world)
+		var player: Player = world._player
+		var at_head := func() -> bool:
+			var ears: AudioListener3D = get_viewport().get_audio_listener_3d()
+			return ears != null and ears.global_transform.is_equal_approx(player._head.global_transform)
+		assert_bool(at_head.call()).is_true()
+		assert_vector(get_viewport().get_camera_3d().global_position).is_equal_approx(player._head.global_position, Vector3.ONE * 0.01)  # Ich-Sicht
+		player.load_state({"third_person": true, "yaw": 1.0, "pitch": -0.5})
+		assert_bool(at_head.call()).is_true()
+		player._set_map_view(true)
+		assert_object(get_viewport().get_audio_listener_3d()).is_null()  # kein Hörer: dann zählt die Kamera
+		assert_object(get_viewport().get_camera_3d()).is_same(player._map_view._camera)
+		player._set_map_view(false)
+		assert_bool(at_head.call()).is_true()
+		player.take_damage(99999.0)  # besiegt: Sie steht woanders wieder auf
+		assert_bool(at_head.call()).is_true()
+		player._set_map_view(true)
+		world.free()
+
+
 ## Klasse: Leben und Aussehen gelten vom Start an, Bauen, Meilensteine und besiegte Gegner geben Erfahrung, alles steht im Spielstand.
 func test_class_earns_experience_and_comes_back() -> void:
 	GameSession.load_save = false
