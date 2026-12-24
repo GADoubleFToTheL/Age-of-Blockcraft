@@ -50,8 +50,8 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
 - **Immer herausfinden:** Führt kein Weg ans Ziel (enger Schacht, zugebaut), graben sie sich Stufe für Stufe frei: gerade
   in das Nachbarfeld, das dem Ziel am nächsten liegt, und nicht zweimal im Kreis. Das gilt auch für Soldaten.
 - **Nicht an dir hängen bleiben:** Deine Leute und Soldaten gehen durch deine Figur hindurch und sind dabei kurz nicht zu sehen.
-  Stehen bleibt keiner in dir, wenn daneben Platz ist: Er rückt zur Seite und arbeitet dort weiter. Gegnerische Soldaten und
-  ihr Anführer kommen nicht durch dich hindurch.
+  Stehen bleibt keiner in dir, wenn daneben Platz ist: Er rückt zur Seite und arbeitet dort weiter. Im engen Treppenschacht geht
+  das nicht, dort bleibt er verborgen, bis er weitergeht. Gegnerische Soldaten und ihr Anführer kommen nicht durch dich hindurch.
 
 ## 2c. Einwohner und Platz
 

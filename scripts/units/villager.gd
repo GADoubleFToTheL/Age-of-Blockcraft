@@ -559,9 +559,10 @@ func _physics_process(delta: float) -> void:
 			_walk(delta)
 		State.MINE:
 			_mine(delta)
-	# Wer arbeitet oder wartet, macht nur der Figur des Spielers Platz, und das nicht vom Ziel weg: sonst müsste er gleich zurück.
+	# Wer arbeitet oder wartet, macht nur der Figur des Spielers Platz, und nur so weit, dass er von dort weitermachen kann:
+	# sonst müsste er gleich zurück.
 	if _state in [State.MINE, State.BUILD, State.WAIT, State.FLEE] and (_spot != null or _in_player(global_position)):
-		_make_room(delta, func(point: Vector3) -> bool: return point.distance_to(_goal) <= global_position.distance_to(_goal))
+		_make_room(delta, _can_go_on_from)
 	if _figure != null:
 		_figure.visible = not _in_player(global_position)  # sonst füllte sein Gesicht beim Hindurchgehen das ganze Bild
 		var attacking: bool = _state == State.ATTACK
@@ -932,6 +933,16 @@ func _make_room(delta: float, keep: Callable) -> void:
 	_spot_time = 0.0
 
 
+## Kann er von dieser Stelle aus weitermachen, womit er gerade beschäftigt ist?
+func _can_go_on_from(point: Vector3) -> bool:
+	match _state:
+		State.MINE:
+			return _can_reach(_mine_cell, point)
+		State.BUILD, State.FLEE:
+			return _distance_to_box(_path_target()[0], point) < ARRIVE_DISTANCE
+	return true
+
+
 ## Steckt er an dieser Stelle (Füße) in der Figur des Spielers? Gilt nur für dessen eigene Leute.
 func _in_player(point: Vector3) -> bool:
 	if village == null or not village.leader is Player:
@@ -1204,8 +1215,8 @@ func _deposit() -> void:
 	_state = State.FIND
 
 
-func _can_reach(cell: Vector3i) -> bool:
-	var eye: Vector3 = global_position + Vector3(0.0, 1.5, 0.0)
+func _can_reach(cell: Vector3i, point: Vector3 = global_position) -> bool:
+	var eye: Vector3 = point + Vector3(0.0, 1.5, 0.0)
 	return eye.distance_to(Vector3(cell) + Vector3(0.5, 0.5, 0.5)) <= _reach
 
 
@@ -1227,10 +1238,10 @@ func _nearest_dropoff() -> Building:
 	return best
 
 
-## Waagrechter Abstand vom Dorfbewohner zum Rand eines Kastens.
-func _distance_to_box(box: AABB) -> float:
-	var nearest := Vector2(clampf(global_position.x, box.position.x, box.end.x), clampf(global_position.z, box.position.z, box.end.z))
-	return nearest.distance_to(Vector2(global_position.x, global_position.z))
+## Waagrechter Abstand vom Dorfbewohner (oder von point) zum Rand eines Kastens.
+func _distance_to_box(box: AABB, point: Vector3 = global_position) -> float:
+	var nearest := Vector2(clampf(point.x, box.position.x, box.end.x), clampf(point.z, box.position.z, box.end.z))
+	return nearest.distance_to(Vector2(point.x, point.z))
 
 
 ## Fußpunkt des Baums, zu dem ein Stammblock gehört (der unterste Stamm liegt auf dem Gras).

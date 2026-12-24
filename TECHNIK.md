@@ -86,7 +86,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Bremst man Gegner auf unter ein Viertel, geben sie nach 3 Sekunden ihr Ziel auf.
 - Einheiten liegen auf Kollisions-Ebene 2 und stoßen nur an Ebene 1 (Gelände, Gebäude, Figur), nie aneinander. Für die eigenen Leute setzt
   `World._add_unit` eine Ausnahme mit der Figur. Damit keiner in ihr stehen bleibt, ruft jeder Zustand, in dem eine Einheit steht, `_make_room`
-  auf (`villager.gd`, `_physics_process`); ein neuer solcher Zustand gehört dort dazu.
+  auf (`villager.gd`, `_physics_process`); ein neuer solcher Zustand gehört dort und in `_can_go_on_from` dazu.
 - `height` in `data/units.json` ist nur fürs Auge, Platz braucht jede Einheit gleich viel. Beim Anführer zählt die Krone zur Modellhöhe.
 - Frisches Gelände trägt erst, wenn seine Kollision geladen ist. Figur und Einheiten warten so lange (`has_collision` in `WorldAccess`), sonst
   fallen sie endlos durch die Welt.

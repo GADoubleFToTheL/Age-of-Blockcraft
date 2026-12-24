@@ -16,7 +16,9 @@ Bisher blieben deine Leute an dir hängen: Standest du vor dem Lager, lief ein
 Dorfbewohner gegen dich, bis du weggingst, und seine Ladung kam nicht an.
 - Deine Dorfbewohner und Soldaten gehen jetzt durch dich hindurch, auch an
   einer Baustelle oder auf ihrer Treppe. Dabei siehst du sie kurz nicht.
-- Hält einer genau dort an, wo du stehst, rückt er ein Stück zur Seite.
+- Hält einer genau dort an, wo du stehst, rückt er ein Stück zur Seite. In
+  seinem engen Treppenschacht ist dafür kein Platz: Dort siehst du ihn wieder,
+  sobald du einen Schritt weggehst.
 - Gegner kommen weiterhin nicht durch dich hindurch, auch der Anführer nicht.
 - Zum Ausprobieren: ein Lager bauen, dich davorstellen und mit Tab von oben
   zusehen, wie die beiden Sammler abliefern.
