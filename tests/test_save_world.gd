@@ -178,6 +178,8 @@ func test_class_earns_experience_and_comes_back() -> void:
 	await get_tree().process_frame  # läuft dieser Test allein, hängt der Knoten für die Töne noch nicht im Spiel
 	world._ai._started = true
 	world._ai.center = player.global_position  # so nah, dass man die Trommel hört
+	player._hud._process(0.0)
+	assert_str(player._hud._enemy_label.text).starts_with("Gegner-Dorf").not_contains("Anführer")  # noch nicht da ist nicht besiegt
 	Sounds._get_node()._last.clear()
 	world._ai.think()
 	assert_dict(Sounds._get_node()._last).contains_keys([["leader_back", 0]])

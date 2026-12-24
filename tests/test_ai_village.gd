@@ -406,6 +406,7 @@ func test_leader_returns_some_time_after_his_defeat() -> void:
 	var copy: AiVillage = _brain_with_leader()
 	copy.load_state(ai.save_state())  # die Wartezeit steht im Spielstand
 	assert_int(copy.leader_returns_in()).is_equal(ai.leader_returns_in())
+	assert_bool(copy.village.had_leader).is_true()  # die Anzeige nennt ihn auch nach dem Laden besiegt
 	for brain: AiVillage in [ai, copy]:
 		brain.think()
 		assert_object(brain.village.leader).is_not_null()

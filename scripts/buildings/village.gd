@@ -16,6 +16,7 @@ var main_building: Building  ## erstes fertiges Lager
 var enemies: Array[Village] = []  ## die anderen Völker der Welt
 var raid: Array[Node3D] = []  ## Soldaten, die gerade ein anderes Volk angreifen (füllt AiVillage; davor warnt die Anzeige)
 var leader: Node3D  ## die Figur des Spielers oder der Anführer des Gegner-Volks (für Gegner ein Ziel); zählt nicht zu den units
+var had_leader: bool = false  ## der Anführer war schon da: Fehlt er jetzt, ist er besiegt und nicht nur noch unterwegs (für die Anzeige)
 var planner: WorkPlanner  ## Entscheidungen der freien Dorfbewohner; null in Tests ohne (dann arbeiten sie nur ihre Aufgabe ab)
 
 

@@ -82,7 +82,7 @@ Nach 2.1 bis 2.6 bauen (`entwurf_2_einstellungen.md`: `Controls.fill`, `Options`
 **Ränder**
 - Der Umkreis geht mit der Figur, auch im Tunnel oder beim Gegner. Alle Modi und Klassen gleich. Bei Sichtweite 192 sind es rund 2,5-mal so viele Spalten, langsame PCs öffnen dann nach Punkt 5.
 - `tools/schau/helfer.gd` (`_start`) und die Abläufe für `tools/bedienen.sh` müssen auf das Ende des Ladebilds warten, nach Zeit: Ohne 3D laufen viel mehr Bilder je Sekunde.
-- Nebenbei gesehen: Kurz nach dem Start steht oben links „Anführer besiegt“, weil er noch nicht da ist (`hud.gd:280`). Erst zeigen, wenn es ihn schon einmal gab.
+- „Anführer besiegt“ kurz nach dem Start ist seit 24.12.2026 behoben (`Village.had_leader`).
 
 **Bewusst nicht:** Tipps, wechselnde Bilder, eigener Ton (die Musik läuft schon), Ladebild nach einer Niederlage.
 

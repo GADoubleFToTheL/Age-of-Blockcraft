@@ -301,6 +301,7 @@ func _add_unit(village: Village, unit_id: String, job: String, at: Vector3) -> V
 	villager.setup(data, job, _world_access, village)
 	if bool(data.get("leader", false)):
 		village.leader = villager
+		village.had_leader = true
 		villager.died.connect(_on_leader_fallen)
 	else:
 		village.units.append(villager)
