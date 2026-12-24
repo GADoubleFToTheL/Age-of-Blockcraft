@@ -154,7 +154,7 @@
 		"mining_speed": 0.3,
 		"reach": 5.0,
 		"color": "#4f7a3a",
-		"model": "character-r",
+		"model": "archer",
 		"weapon": "bow"
 	},
 	"pistoleer": {

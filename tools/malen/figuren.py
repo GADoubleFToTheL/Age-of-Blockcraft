@@ -346,7 +346,7 @@ def schief(g, ringe, lage, stoff, muster=None, falte=0.010, kappe=0.008, weich=0
 def schoss(f, seite, stoff, unten=-0.42, weit=0.022, zahl=6, seed=0, offen=0.0, falte=0.015, muster=None):
     """Unterer Teil von Kittel, Rock oder Mantel. Er hängt am Bein, damit beim Laufen nichts durchsticht. offen: so breit klafft er vorn. Ergibt (Ringe, Teil)."""
     s = SEITEN[seite]; g = f["leg-" + seite]; x = 0.190 + weit
-    r = [(unten, x, x + 0.022, 0.07, (x - 0.197) * s), (unten + 0.05, x, x + 0.022, 0.08, (x - 0.197) * s), (0.0, 0.179 + weit * 0.5, 0.202 + weit * 0.5, 0.07)]
+    r = [(unten, x, x + 0.022, 0.07, (x - 0.197) * s), (unten + 0.05, x, x + 0.022, 0.08, (x - 0.197) * s), (0.0, min(0.199, 0.179 + weit * 0.5), 0.202 + weit * 0.5, 0.07)]  # oben nie über die Mitte, sonst liegen beide Beine aufeinander
     k = rohrform(r, kappe=0.008); t = uneven(k, auf(k, muster(k.halb) if muster else falten(k.halb, 0.08, unten - 0.1, zahl, 0.055, 0.03, seed + s, 1.0)), falte)
     if offen:
         keil = Flaeche([(-0.30 * s, 0.08), ((-0.19 + offen * 0.35) * s, 0.08), ((-0.19 + offen) * s, unten - 0.1), (-0.30 * s, unten - 0.1)])
@@ -491,7 +491,7 @@ def gatherer():
     g.form(rod((0.07, 0.72, 0.325), (0.085, 0.90, 0.335), 0.022, 0.026), HOLZ); g.form(ball((0.086, 0.905, 0.335), 0.031), HOLZ)
     g.formen(gurt(hemd, 0.43, vorn=0.296))
     g.huelle([(0.20, 0.408, 0.300, 0.08), (0.235, 0.413, 0.306, 0.09), (0.385, 0.392, 0.284, 0.08), (0.385, 0.408, 0.300, 0.09), (0.475, 0.404, 0.298, 0.09), (0.475, 0.384, 0.280, 0.08), *ringe[4:]])
-    beutel(g, (0.33, 0.33, 0.16), GURT); halstuch(f)
+    beutel(g, (0.33, 0.336, 0.16), GURT); halstuch(f)
     # Kopf: Mütze, kurzes braunes Haar
     gesicht(f, "hell", "#7a4e28", "braun", sommer=True, brauenlage=-0.5); frisur_kurz(f, "braun"); muetze(f); return f
 
@@ -933,9 +933,10 @@ def archer():
     g = f["torso"]; ringe, t = rumpf(f, wams, seed=21); g.form(auflage(t, Flaeche([(-0.055, 1.2), (0.055, 1.2), (0.030, 0.62), (-0.030, 0.62)]), 0.005), LEIN)
     g.form(naht(grow(t, 0.004), [[(x * k, y), (-x * k, y - 0.07)] for y, x in ((1.0, 0.075), (0.92, 0.070), (0.84, 0.065), (0.76, 0.060)) for k in (1, -1)], dick=0.008, stich=None), FADEN)
     g.formen(gurt(t, 0.42, 0.085, vorn=0.292)); beutel(g, (-0.33, 0.33, 0.16), WILDLEDER)
-    g.huelle(RUMPF + [(0.385, 0.408, 0.298, 0.09), (0.465, 0.404, 0.294, 0.09), (0.466, 0.386, 0.280, 0.08)] + BRUST); koecher(f, t, GURT); umhang(f, VOLK, 0.86, seed=4)
-    stueck(g, [(1.12, 0.400, 0.300, 0.10, 0, -0.11), (1.20, 0.425, 0.315, 0.10, 0, -0.11), (1.33, 0.425, 0.315, 0.10, 0, -0.11), (1.345, 0.390, 0.280, 0.09, 0, -0.11)], VOLK, unten=False)  # Halsstück der Gugel, deckt die Kopfecken unter der Kapuze zu
-    gesicht(f, "hell", "#5b7a3a", "rot", sommer=True, nase=0.95, brauenlage=-0.2, ohren=False, hut=None); frisur_kurz(f, "rot", seed=8, stirn=0.60, kotelett=0.14, bis=0.82)
+    g.huelle(RUMPF + [(0.385, 0.408, 0.298, 0.09), (0.465, 0.404, 0.294, 0.09), (0.466, 0.386, 0.280, 0.08)] + BRUST); koecher(f, t, GURT); umhang(f, VOLK, 0.866, seed=4)
+    stueck(g, [(1.12, 0.400, 0.300, 0.10, 0, -0.11), (1.20, 0.425, 0.315, 0.10, 0, -0.11), (1.33, 0.425, 0.315, 0.10, 0, -0.11), (1.345, 0.390, 0.280, 0.09, 0, -0.11)], VOLK, unten=False)  # Halsstück der Gugel: unter der Kapuze soll keine Haut hervorschauen, darum ist auch der Kopf unten in Stoff gemalt
+    kopf = gesicht(f, "hell", "#5b7a3a", "rot", sommer=True, nase=0.95, brauenlage=-0.2, ohren=False, hut=None)
+    f["head"].form(strap(kopf, (0, 0, 0), (0, 1, 0), 0.10, 0.012, 0.005), VOLK); frisur_kurz(f, "rot", seed=8, stirn=0.60, kotelett=0.14, bis=0.82)
     kapuze(f, VOLK, seed=6); return f
 
 
@@ -985,7 +986,7 @@ def machine_gunner():
     g.form(rille(auflage(t, Flaeche([(-0.19, 1.2), (0.19, 1.2), (0.165, 0.1), (-0.165, 0.1)]), 0.010), [[(0.0, 1.2), (0.0, 0.1)]], breit=0.010, tief=0.006), VOLK)
     patronen(g, t, (-0.37, 1.16), (0.36, 0.44)); patronen(g, t, (0.37, 1.16), (-0.36, 0.44), dick=0.050)
     g.formen(riemenband(t, [(-0.37, 1.16), (0.36, 0.44)], 0.10, GURT, 0.024, "hinten", bis=1.03) + riemenband(t, [(0.37, 1.16), (-0.36, 0.44)], 0.10, GURT, 0.040, "hinten", bis=1.03))
-    g.formen(gurt(t, 0.40, 0.095, 0.030, GURT, vorn=0.296)); beutel(g, (0.33, 0.32, 0.16), GURT); beutel(g, (-0.33, 0.32, 0.16), GURT)
+    g.formen(gurt(t, 0.40, 0.095, 0.030, GURT, vorn=0.296)); beutel(g, (0.33, 0.326, 0.16), GURT); beutel(g, (-0.33, 0.326, 0.16), GURT)
     g.huelle(RUMPF[:2] + [(0.35, 0.414, 0.306, 0.09), (0.45, 0.412, 0.306, 0.09), (0.46, 0.394, 0.296, 0.08), (0.90, 0.396, 0.302, 0.09), (1.08, 0.394, 0.298, 0.10)])
     kragen = [(1.03, 0.330, 0.260, 0.12, 0, 0.03), (1.07, 0.375, 0.345, 0.14, 0, 0.02), (1.20, 0.395, 0.375, 0.15, 0, 0.015), (1.235, 0.370, 0.350, 0.14, 0, 0.015)]
     stueck(g, kragen, mit(VOLK, labs=VOLK.labs * [0.86, 1, 1]))
@@ -1059,7 +1060,7 @@ def leader():
         q = [(-0.20, 0.200, 0.210, 0.09, m + 0.010 * s), (-0.15, 0.226, 0.238, 0.10, m + 0.014 * s), (-0.01, 0.224, 0.236, 0.11, m + 0.012 * s), (0.08, 0.184, 0.194, 0.12, m), (0.13, 0.115, 0.125, 0.10, m)]
         k = rohrform(q, kappe=0.03, bogen=True); g2 = f["arm-left" if s > 0 else "arm-right"]; g2.formen([fell(k, HERMELIN, 31 + s, k.von, 0.07, 0.17, 0.016, 0.5)]); g2.huelle(q)
     gesicht(f, "warm", "#4a5a6a", "grau", mund="", nase=1.25, offen=0.90, brauenlage=0.0, buschig=1.4, ohren=False, hut=0.64)
-    maehne(f, "grau", 9, unten=0.0, schopf=False, oben=0.66)
+    maehne(f, "grau", 9, unten=-0.006, schopf=False, oben=0.66)
     bart(f, "grau", -0.22, 0.28, 0.12, 12); krone(f); return f
 
 
