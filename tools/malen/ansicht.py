@@ -11,7 +11,7 @@ def wall(sheet, columns, rows, pixels):
     out = Image.new("RGB", (columns * pixels, rows * pixels))
     tiles = [sheet.crop((0, i * s, s, i * s + s)).resize((pixels, pixels), Image.BOX if pixels < s else Image.LANCZOS) for i in range(n)]
     for a in range(columns):
-        for b in range(rows): out.paste(tiles[pick.integers(n)], (a * pixels, b * pixels))
+        for b in range(rows): out.paste(tiles[2 * pick.integers(n // 2) + (a + b) % 2 if n > 1 else 0], (a * pixels, b * pixels))  # Schachbrett wie im Shader
     return out
 
 

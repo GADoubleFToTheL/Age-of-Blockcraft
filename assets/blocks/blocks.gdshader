@@ -8,7 +8,7 @@ uniform sampler2DArray pictures : source_color, filter_linear_mipmap_anisotropic
 uniform sampler2DArray reliefs : filter_linear_mipmap_anisotropic, repeat_disable; // rot und grün: Neigung, blau: Rauheit
 uniform sampler2D patches : filter_linear_mipmap, repeat_enable;
 uniform int layers = 1; // Bilder im Stapel
-uniform int variants[64]; // Fassungen je Bild, am Platz der ersten Fassung
+uniform int variants[128]; // Fassungen je Bild, am Platz der ersten Fassung: eine einzige oder gerade viele
 
 varying flat int first;
 varying flat vec3 side;
@@ -29,8 +29,11 @@ uint scramble(ivec3 p) {
 }
 
 void fragment() {
-	uint number = scramble(ivec3(floor(place - side * 0.5)));
-	vec3 at = vec3(UV, float(first + int(number % uint(max(variants[first], 1)))));
+	ivec3 block = ivec3(floor(place - side * 0.5));
+	uint number = scramble(block);
+	int pairs = variants[first] / 2;
+	int version = pairs == 0 ? 0 : 2 * int(number % uint(pairs)) + ((block.x + block.y + block.z + int(abs(side.x) > 0.5)) & 1); // wie ein Schachbrett, auch um die Ecke: Kein Bild liegt neben sich selbst
+	vec3 at = vec3(UV, float(first + version));
 	vec4 relief = texture(reliefs, at);
 	float patch = texture(patches, place.xz * 0.009 + place.y * 0.013).r * 0.6 + texture(patches, place.zx * 0.041 - place.y * 0.03).r * 0.4;
 	vec3 tint = mix(vec3(0.86, 0.93, 0.98), vec3(1.10, 1.05, 0.94), smoothstep(0.25, 0.75, patch));

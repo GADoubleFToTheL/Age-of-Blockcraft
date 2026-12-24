@@ -4,8 +4,11 @@ So entsteht ein Bild: Formen als Höhenbild bauen (0 = tief, 1 = hoch), daraus L
 das Ergebnis über eine Farbtreppe einfärben (dunkel kühl, hell warm), zum Schluss einzelne Formen von Hand darüber.
 Alles läuft am Rand um: jedes Bild passt nahtlos an sich selbst. Fassungen desselben Bildes passen auch aneinander, wenn alles,
 was den Rand berührt, aus derselben Zufallszahl kommt (points(), blend_inside(), Canvas.stamps()).
+Doppelblatt (wide=2): Im Spiel stehen gerade und ungerade Fassungen wie auf einem Schachbrett. Darum lassen sich zwei Blöcke nebeneinander malen,
+jede Blockreihe rückt um einen Block weiter. So gibt es zwei Randsätze, und Ränder und Ecken wiederholen sich erst nach zwei Blöcken.
 Felder sind numpy-Felder (N, N) mit Werten um 0..1, y zeigt nach unten. Licht kommt von links oben.
 """
+import copy
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -22,11 +25,11 @@ def rng(seed):
 
 def blur(a, radius):
     """Weichzeichnen mit Umlauf, radius in Bruchteilen des Bildes (0.01 = 1 %)."""
-    f = np.fft.fftfreq(N)[:, None] ** 2 + np.fft.rfftfreq(N)[None, :] ** 2
+    f = np.fft.fftfreq(a.shape[0])[:, None] ** 2 + np.fft.rfftfreq(a.shape[1])[None, :] ** 2
     kernel = np.exp(-2 * (np.pi * radius * N) ** 2 * f)
     if a.ndim == 3:
         return np.stack([blur(a[..., i], radius) for i in range(a.shape[2])], -1)
-    return np.fft.irfft2(np.fft.rfft2(a) * kernel, s=(N, N))
+    return np.fft.irfft2(np.fft.rfft2(a) * kernel, s=a.shape)
 
 
 def sample(a, x, y):
@@ -185,7 +188,7 @@ def relief(height, strength=1.0, rough=1.0):
     """Relief-Bild für das Spiel: rot und grün = Neigung, blau = Rauheit (Zahl oder Feld)."""
     dx, dy = slope(blur(height, 0.0015) * 0.06 * strength)
     n = np.sqrt(dx * dx + dy * dy + 1)
-    return np.stack([0.5 - dx / n / 2, 0.5 + dy / n / 2, np.broadcast_to(np.asarray(rough, float), (N, N))], -1)
+    return np.stack([0.5 - dx / n / 2, 0.5 + dy / n / 2, np.broadcast_to(np.asarray(rough, float), dx.shape)], -1)
 
 
 # --- Farbe ------------------------------------------------------------------------------------------------------------
@@ -311,13 +314,6 @@ def save(path, tiles):
     sheet.save(path, optimize=True)
 
 
-def seam(image):
-    """Prüfzahl: Wie stark springt das Bild am Rand gegenüber innen? Um 1 = nahtlos, ab etwa 2 sieht man die Naht."""
-    a = np.asarray(image, float)
-    inner = np.abs(np.diff(a, axis=0)).mean() + np.abs(np.diff(a, axis=1)).mean()
-    return (np.abs(a[0] - a[-1]).mean() + np.abs(a[:, 0] - a[:, -1]).mean()) / (inner + 1e-9)
-
-
 # --- Zeichnen mit Abstandsfeldern (Stil Illustration) -----------------------------------------------------------------
 # Jede Form ist eine Funktion f(u, v) -> Abstand zum Umriss (negativ = innen, in Bruchteilen des Blocks), u nach rechts,
 # v nach unten. Aus diesem einen Feld entstehen Fläche, Tuschelinie, Schattenseite, Lichtkante und Schlagschatten.
@@ -387,12 +383,13 @@ def lump(rx, ry, seed, rough=0.12, waves=5):
 
 class Sheet:
     """Zeichenblatt: Farbe (OKLab), Höhe, Rauheit und Rang (wer oben liegt). Alles läuft am Rand um.
-    wobble: so stark zittern alle Linien (Bruchteile des Blocks), für alle Fassungen gleich."""
-    def __init__(self, ground, wobble=0.004, seed=1, rough=1.0):
-        self.lab = np.broadcast_to(oklab(rgb(ground)) if isinstance(ground, str) else ground, (N, N, 3)).copy()
-        self.height = np.zeros((N, N)); self.rough = np.full((N, N), float(rough)); self.rank = np.full((N, N), -9.0)
-        self.wx = (noise(7, seed * 10 + 1, 2) - 0.5) * 4 * wobble; self.wy = (noise(7, seed * 10 + 2, 2) - 0.5) * 4 * wobble
-        self.pen = levels(noise(9, seed * 10 + 3, 2), 0.25, 0.75)  # Druck der Feder 0..1: Linien schwellen an und ab
+    wobble: so stark zittern alle Linien (Bruchteile des Blocks), für alle Fassungen gleich. wide=2: Doppelblatt, siehe oben.
+    mark: wo piece() schon etwas hingemalt hat."""
+    def __init__(self, ground, wobble=0.004, seed=1, rough=1.0, wide=1):
+        size = (N, N * wide); self.wide = wide; self.frame = None
+        self.lab = np.broadcast_to(oklab(rgb(ground)) if isinstance(ground, str) else ground, (*size, 3)).copy()
+        self.height = np.zeros(size); self.mark = np.zeros(size); self.rough = np.full(size, float(rough)); self.rank = np.full(size, -9.0)
+        self.wx, self.wy, self.pen = (np.tile(a, (1, wide)) for a in (*((noise(7, seed * 10 + i, 2) - 0.5) * 4 * wobble for i in (1, 2)), levels(noise(9, seed * 10 + 3, 2), 0.25, 0.75)))  # pen: Druck der Feder 0..1, Linien schwellen an und ab
         self.round = True  # False: oben und unten nicht umlaufen (Grasnarbe)
 
     def window(self, x, y, rx, ry=None):
@@ -400,7 +397,7 @@ class Sheet:
         rx, ry = (min(int(np.ceil(q * N)) + 3, N // 2 - 1) for q in (rx, ry or rx)); cx, cy = int(np.floor(x * N)), int(np.floor(y * N))
         ix, iy = np.arange(cx - rx, cx + rx + 1), np.arange(cy - ry, cy + ry + 1)
         if not self.round: iy = iy[(iy >= 0) & (iy < N)]
-        at = np.ix_(iy % N, ix % N)
+        at = tuple(np.broadcast_arrays(iy[:, None] % N, (ix[None, :] + iy[:, None] // N * N) % (N * self.wide)))
         return at, ix[None, :] / N - x + self.wx[at], iy[:, None] / N - y + self.wy[at]
 
     def lay(self, at, alpha, colour=None, height=None, rough=None, rank=None):
@@ -421,13 +418,41 @@ class Sheet:
         dark, lit = np.clip(-sun, 0, 1), np.clip(sun, 0, 1); pen = self.pen[at]; body = cover(d) * alpha; under = None if rank is None else rank - 0.05
         if cast is not None: self.lay(at, cover(d - cast[1] * dark, 3) * cast[2] * alpha, cast[0], rank=under)
         if ink is not None: self.lay(at, cover(d - line[0] - line[1] * dark * (0.4 + 0.9 * pen)) * alpha * (step(pen + dark * 0.5, broken - 0.15, broken + 0.05) if broken else 1), ink, rank=under)
-        self.lay(at, body, fill, rank=rank)
+        self.lay(at, body, fill, rank=rank); self.mark[at] = np.maximum(self.mark[at], body)
         if shade is not None: self.lay(at, body * cover(-d - shade[1] * dark) * shade[2], shade[0], rank=rank)
         if light is not None: self.lay(at, body * cover(-d - light[1] * lit * (0.55 + 0.7 * pen)) * step(pen + lit * 0.3, 0.35, 0.5) * light[2], light[0], rank=rank)
         return body, sun
 
     @property
     def image(self): return from_oklab(self.lab)
+
+    def halves(self):
+        """Doppelblatt in gerade und ungerade Fassung zerlegen. frame: ihre Höhen samt RIM Punkten der Nachbarn, die im Spiel daneben stehen."""
+        if self.wide == 1: return [self]
+        out = []; four = _four(self.height)
+        for k in range(2):
+            s = copy.copy(self); s.wide = 1; s.frame = four.take(range(-RIM, N + RIM), 0, mode="wrap").take(range(k * N - RIM, (k + 1) * N + RIM), 1, mode="wrap")
+            for name in ("lab", "height", "mark", "rough", "rank", "wx", "wy", "pen"): setattr(s, name, getattr(self, name)[:, k * N:(k + 1) * N].copy())
+            out.append(s)
+        return out
+
+    def bumps(self, strength=1.0, rough=1.0):
+        """Relief-Bild. Hat das Blatt einen Rahmen, zählt am Rand die Höhe des Nachbarn statt der gegenüberliegenden Seite."""
+        if self.frame is None: return relief(self.height, strength, rough)
+        full = self.frame.copy(); full[RIM:-RIM, RIM:-RIM] = self.height; out = relief(full, strength)[RIM:-RIM, RIM:-RIM]; out[..., 2] = rough; return out
+
+
+RIM = 8
+
+
+def _four(a):
+    """Doppelblatt zu dem Feld aus vier Blöcken ergänzen, das in beide Richtungen umläuft."""
+    return np.concatenate([a, np.roll(a, N, 1)])
+
+
+def apart(dx, dy, wide=1):
+    """Kürzester Weg zwischen zwei Stellen, über die Ränder hinweg."""
+    rows = np.round(dy); return (dx - rows + wide / 2) % wide - wide / 2, dy - rows
 
 
 def tone(colour, lightness=0.0, chroma=1.0, hue=0.0):
@@ -437,62 +462,65 @@ def tone(colour, lightness=0.0, chroma=1.0, hue=0.0):
     return np.array([l + lightness, c * np.cos(h), c * np.sin(h)])
 
 
-def scatter(sizes, seed, variant=0, gap=1.0, rim=0, reach=1.0, tries=1500, edge=0.01):
+def scatter(sizes, seed, variant=0, gap=1.0, rim=0, reach=1.0, tries=1500, edge=0.01, wide=1, most=99):
     """Kreise streuen, erst große, dann kleine: Liste (x, y, Radius, eigene Zufallszahl, Größenklasse, am Rand).
     sizes: Liste (Anzahl, Radius), gap < 1: sie dürfen sich überdecken. Kreise, die den Rand berühren, sind in allen Fassungen
     gleich, innen ist jede Fassung anders. Größenklassen unter rim berühren den Rand nie: Auffälliges wiederholt sich so nicht.
     reach: so weit reicht die Form wirklich, wichtig für den Rand: Vielfaches des Radius, (waagerecht, senkrecht) oder eine Funktion
-    (Radius, Zufallszahl) -> links, oben, rechts, unten. Je genauer, desto weniger ist in allen Fassungen gleich."""
+    (Radius, Zufallszahl) -> links, oben, rechts, unten. Je genauer, desto weniger ist in allen Fassungen gleich.
+    wide=2: für ein Doppelblatt, Anzahl weiter je Block. most: höchstens so viele je Block und Größe liegen auf dem Rand, die übrigen sind frei."""
     def crosses(x, y, q, own):
         rx, ry = reach if isinstance(reach, tuple) else (reach, reach); left, top, right, bottom = reach(q, own) if callable(reach) else (q * rx, q * ry, q * rx, q * ry)
-        return x < left + edge or y < top + edge or 1 - x < right + edge or 1 - y < bottom + edge
+        return x % 1 < left + edge or y < top + edge or 1 - x % 1 < right + edge or 1 - y < bottom + edge
     def fill(r, placed, inside_only):
         for size, (count, radius) in enumerate(sizes):
             have = sum(1 for p in placed if p[4] == size)
             for _ in range(tries):
-                if have >= count: break
-                x, y = r.random(2); own = int(r.integers(1 << 30)); q = radius * (0.85 + 0.3 * r.random())
+                if have >= count * wide: break
+                x, y = r.random(2) * (wide, 1); own = int(r.integers(1 << 30)); q = radius * (0.85 + 0.3 * r.random())
                 at_rim = crosses(x, y, q, own)
                 if (inside_only or size < rim) and at_rim: continue
-                if any((min(abs(x - p[0]), 1 - abs(x - p[0])) ** 2 + min(abs(y - p[1]), 1 - abs(y - p[1])) ** 2) < (gap * (q + p[2])) ** 2 for p in placed): continue
+                if any(np.hypot(*apart(x - p[0], y - p[1], wide)) < gap * (q + p[2]) for p in placed): continue
                 placed.append((x, y, q, own, size, at_rim)); have += 1
         return placed
-    return fill(rng([seed, 1, variant]), [p for p in fill(rng([seed, 0]), [], False) if p[5]], True)
+    common = [p for p in fill(rng([seed, 0]), [], False) if p[5]]
+    return fill(rng([seed, 1, variant]), [p for size in range(len(sizes)) for p in [p for p in common if p[4] == size][:most * wide]], True)
 
 
-def pave(sizes, outline, seed, variant=0, tries=60):
+def pave(sizes, outline, seed, variant=0, tries=60, wide=1, corners=()):
     """Fläche lückenlos mit Formen belegen, große zuerst, jede dorthin, wo noch am meisten frei ist.
     sizes: Liste (Anzahl, Radius, darf über den Rand), outline(Radius, Zufallszahl) -> Ecken um (0, 0).
-    Was den Rand berührt, ist in allen Fassungen gleich. Ergebnis: Liste (x, y, Radius, Zufallszahl, Größenklasse, am Rand)."""
-    k = 64; gy, gx = np.mgrid[0:k, 0:k] / k + 0.5 / k
+    Was den Rand berührt, ist in allen Fassungen gleich. Ergebnis: Liste (x, y, Radius, Zufallszahl, Größenklasse, am Rand).
+    wide=2: für ein Doppelblatt, Anzahl weiter je Block. corners: solche Einträge liegen schon, in allen Fassungen."""
+    k = 64; gy, gx = np.mgrid[0:k, 0:k * wide] / k + 0.5 / k
     def stamp(pts, x, y):
-        u, v = (gx - x + 0.5) % 1 - 0.5, (gy - y + 0.5) % 1 - 0.5; hit = np.zeros((k, k), bool)
+        u, v = apart(gx - x, gy - y, wide); hit = np.zeros((k, k * wide), bool)
         for (ax, ay), (bx, by) in zip(pts, np.roll(pts, 1, 0)): hit ^= ((v >= ay) != (v >= by)) & (u < (bx - ax) * (v - ay) / (by - ay + 1e-12) + ax)
         return hit
     def fill(r, placed, inside_only):
-        free = np.ones((k, k), bool)
+        free = np.ones((k, k * wide), bool)
         for p in placed: free &= ~stamp(outline(p[2], p[3]), p[0], p[1])
         for size, (count, radius, may_cross) in enumerate(sizes):
-            for _ in range(count - sum(p[4] == size for p in placed)):
+            for _ in range(count * wide - sum(p[4] == size for p in placed)):
                 best = None
                 for _ in range(tries):
-                    x, y = r.random(2); own = int(r.integers(1 << 30)); q = radius * (0.85 + 0.3 * r.random()); pts = outline(q, own)
-                    low, high = pts.min(0) - 0.02, pts.max(0) + 0.036; cross = x + low[0] < 0 or y + low[1] < 0 or x + high[0] > 1 or y + high[1] > 1  # rechts unten mehr Platz: dort liegt der Schatten
+                    x, y = r.random(2) * (wide, 1); own = int(r.integers(1 << 30)); q = radius * (0.85 + 0.3 * r.random()); pts = outline(q, own)
+                    low, high = pts.min(0) - 0.02, pts.max(0) + 0.036; cross = x % 1 + low[0] < 0 or y + low[1] < 0 or x % 1 + high[0] > 1 or y + high[1] > 1  # rechts unten mehr Platz: dort liegt der Schatten
                     if cross and (inside_only or not may_cross): continue
                     hit = stamp(pts, x, y); score = (hit & free).sum() - 0.35 * (hit & ~free).sum()
                     if best is None or score > best[0]: best = (score, (x, y, q, own, size, cross), hit)
                 if best: placed.append(best[1]); free &= ~best[2]
         return placed
-    return fill(rng([seed, 1, variant]), [p for p in fill(rng([seed, 0]), [], False) if p[5]], True)
+    return fill(rng([seed, 1, variant]), [p for p in fill(rng([seed, 0]), list(corners), False) if p[5]], True)
 
 
-def balance(items, seed, tones, reach=0.32):
+def balance(items, seed, tones, reach=0.32, wide=1):
     """Jeder Form eine Farbstufe geben (0..tones-1): alle Stufen gleich oft, Nachbarn möglichst verschieden."""
     r = rng(seed); marks = []; stage = np.linspace(-1, 1, tones); used = np.zeros(tones)
     for i, p in enumerate(items):
         clash = np.zeros(tones)
         for q, m in zip(items[:i], marks):
-            dx, dy = abs(p[0] - q[0]), abs(p[1] - q[1]); d = np.hypot(min(dx, 1 - dx), min(dy, 1 - dy))
+            d = np.hypot(*apart(p[0] - q[0], p[1] - q[1], wide))
             clash += max(0.0, 1 - d / reach) * np.maximum(0, 1 - np.abs(stage - stage[m]))
         marks.append(int((clash + used * tones / (i + 1) * 0.6 + r.random(tones) * 0.5).argmin())); used[marks[-1]] += 1
     return marks
@@ -500,9 +528,11 @@ def balance(items, seed, tones, reach=0.32):
 
 def flatten(sheets, radius=0.07, rows=False):
     """Gegen sichtbare Wiederholung: Was alle Fassungen gemeinsam an weichen Flecken haben, wird abgezogen (überall gleich, bleibt nahtlos).
-    rows: dazu wird jede Zeile und Spalte gleich hell. Das Auge sammelt entlang gerader Linien und sieht sonst ein Gitter oder Bretter."""
-    common = blur(sum(s.lab for s in sheets) / len(sheets), radius); common -= common.mean((0, 1))
+    rows: dazu wird jede Zeile und Spalte gleich hell. Das Auge sammelt entlang gerader Linien und sieht sonst ein Gitter oder Bretter.
+    Doppelblätter kommen als einzelne Fassungen zurück, gerade und ungerade im Wechsel und gleich hell (sonst sähe man das Schachbrett)."""
+    common = sum(s.lab for s in sheets) / len(sheets); common = blur(common if sheets[0].wide == 1 else _four(common), radius)[:N]; common -= common.mean((0, 1))
     for s in sheets: s.lab -= common
+    sheets = [half for s in sheets for half in s.halves()]
     if rows:
         light = blur(sum(s.lab[..., 0] for s in sheets) / len(sheets), 0.010); light = light.mean(0) + light.mean(1)[:, None] - 2 * light.mean()
         for s in sheets: s.lab[..., 0] -= light

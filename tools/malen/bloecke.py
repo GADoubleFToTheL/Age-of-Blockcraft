@@ -7,7 +7,7 @@ from multiprocessing import Pool
 from malkasten import *
 from wuerfel import FINGER, ausschnitt, wuerfel
 
-GRASS, DIRT, STONE, BARK, WOOD, LEAF, CLAY, PEBBLE = "#68a044", "#876047", "#959089", "#7a5a45", "#cfa06a", "#3f8a45", "#b27853", "#947b62"
+GRASS, DIRT, STONE, BARK, WOOD, LEAF, CLAY, PEBBLE = "#68a044", "#876047", "#959089", "#7a5a45", "#cfa06a", "#3f8a45", "#cb9660", "#947b62"
 ALL = np.s_[:, :]
 Y, X = np.mgrid[0:N, 0:N] / N
 
@@ -92,7 +92,7 @@ def grass_side(v):
 def dirt_sheets():
     """Erde: runde Krumen in drei Größen auf fleckigem Grund, Schatten nur rechts unten, dazu wenige helle Kiesel, die nie am Rand liegen."""
     sheets = []; base, under = ink(DIRT), ink(DIRT) + [-0.105, 0.004, -0.014]; tones = [base + np.array(o) for o in ([-0.024, 0.0018, -0.0030], [-0.008, 0.0006, -0.0010], [0.009, -0.0002, 0.0014], [0.024, -0.0006, 0.0036])]
-    for v in range(5):
+    for v in range(6):
         s = Sheet(DIRT, wobble=0.006, seed=13); s.height[:] = 0.3; items = scatter([(46, 0.062)], 95, v, gap=0.80, reach=1.5); marks = balance(items, 6, 4)
         for i in shuffled(items):  # Tupfer in alle Richtungen: Der Boden darf nirgends eine Maserung haben
             x, y, q, own, *_ = items[i]; r = rng(own); at, a, b = s.window(x, y, q * 1.5 + 0.02); d = turned(lump(q * r.uniform(1.0, 1.35), q * r.uniform(0.65, 0.9), own, 0.16, 6), r.uniform(0, 180))(a, b)
@@ -118,32 +118,47 @@ def dirt(v):
     s = dirt_sheets()[v]; return s.image, relief(s.height, 0.26, 1.0)
 
 
-def smear(q, own):
-    """Eine Verstreichung: flacher, gebogener Fladen. Ergebnis: Feld (a, b) -> (Abstand, Lauf -1..1 vom Ansatz zum Auslauf) und seine Reichweite."""
-    r = rng([own, 3]); length, width, bend, turn = q * r.uniform(2.5, 3.3), q * r.uniform(1.25, 1.60), r.choice([-1, 1]) * r.uniform(0.08, 0.20), r.normal(14, 24); w = np.radians(turn); c, e = np.cos(w), np.sin(w); flip = r.choice([-1, 1])
-    p = r.random() * 6.28; f = lambda a, b: ((np.abs(2 * a / length) ** 3.4 + np.abs(2 * b / (width * (1 + 0.10 * np.sin(a * 7 / length + p)))) ** 2.6) ** (1 / 2.9) - 1) * width / 2  # stumpfe Enden, Seiten leicht wellig
-    def form(a, b): along, across = a * c - b * e, a * e + b * c; t = 2 * along / length; return f(along, across - bend * length * (t * t - 0.4)), t * flip
-    high = width * 0.56 + abs(bend) * length * 0.45; return form, tuple(np.array([length * 0.54 * abs(c) + high * abs(e), length * 0.54 * abs(e) + high * abs(c)] * 2) + 0.012)
+def stroke(q, own):
+    """Spachtelzug: breites, leicht gebogenes Band mit stumpfen Enden, schräg, nie waagerecht. Ergebnis: Feld (a, b) -> (Abstand, Lauf -1..1 vom Ansatz
+    zum Auslauf) und seine Reichweite."""
+    r = rng([own, 3]); length, width, bend = r.uniform(2.7, 3.3), r.uniform(1.55, 1.90), r.choice([-1, 1]) * r.uniform(0.04, 0.13); w = np.radians(r.choice([-1, 1]) * r.uniform(25, 80) + 180 * r.integers(2)); c, e = np.cos(w), np.sin(w); p = r.random() * 6.28
+    high = width * 0.54 + abs(bend) * length * 0.65; box = np.array([length * 0.52 * abs(c) + high * abs(e), length * 0.52 * abs(e) + high * abs(c)]); q = min(q, 0.45 / box.max()); length, width = length * q, width * q  # länger als ein Block passt er nicht aufs Blatt
+    def form(a, b):
+        t = 2 * (a * c - b * e) / length; mid = a * e + b * c - bend * length * (t * t - 0.35)
+        return ((np.abs(t) ** 3.4 + np.abs(2 * mid / (width * (1 + 0.05 * np.sin(t * 3.5 + p)))) ** 3.4) ** (1 / 3.4) - 1) * width / 2, t
+    return form, (*(box * q + 0.012), *(box * q + 0.012))
+
+
+def crack(s, x, y, own):
+    """Trockenriss mit einer Gabel, läuft an den Enden aus."""
+    r = rng([own, 8]); way = r.random() * 6.28; pts = [np.zeros(2)]; at, a, b = s.window(x, y, 0.24); d = np.full(a.shape, 9.0)
+    for _ in range(3): way += r.uniform(-0.75, 0.75); pts.append(pts[-1] + r.uniform(0.038, 0.072) * np.array([np.cos(way), np.sin(way)]))
+    fork = way + r.choice([-1, 1]) * r.uniform(0.9, 1.4); pts.append(pts[2] + 0.05 * np.array([np.cos(fork), np.sin(fork)]))
+    for p, q, w0, w1 in ((pts[0], pts[1], 0.0006, 0.0030), (pts[1], pts[2], 0.0030, 0.0034), (pts[2], pts[3], 0.0030, 0.0005), (pts[2], pts[4], 0.0026, 0.0005)):
+        v = q - p; t = np.clip(((a - p[0]) * v[0] + (b - p[1]) * v[1]) / (v @ v), 0, 1); d = np.minimum(d, np.hypot(a - p[0] - v[0] * t, b - p[1] - v[1] * t) - (w0 + (w1 - w0) * t) * (0.7 + 0.6 * s.pen[at]))
+    s.lay(at, np.roll(cover(d), (N // 170, N // 170), (0, 1)) * 0.6, ink(CLAY) + [0.035, -0.001, 0.002]); s.lay(at, cover(d), ink(CLAY) + [-0.170, 0.012, -0.022], height=0.25)
 
 
 @lru_cache
 def clay_sheets():
-    """Feuchter Lehm, mit der Hand verstrichen: große glatte Fladen in alle Richtungen, jeder mit nur einer weichen Kante und einem Auslauf. Keine Striche."""
-    sheets = []; base = ink(CLAY); under = base + [-0.090, 0.004, -0.012]; tones = [base + np.array(o) for o in ([-0.018, 0.0012, -0.0022], [0, 0, 0], [0.016, -0.0012, 0.0016])]
-    for v in range(4):
-        s = Sheet(CLAY, wobble=0.010, seed=17); s.height[:] = 0.4; items = scatter([(4, 0.200), (4, 0.135)], 21, v, gap=0.66, rim=1, reach=lambda q, own: smear(q, own)[1]); marks = balance(items, 9, 3)
+    """Lehm, mit dem Spachtel verstrichen: breite Züge in alle Richtungen übereinander, jeder mit einer scharfen Kante und einem weichen Auslauf, dazu
+    wenige Trockenrisse. Züge auf dem Blockrand haben alle denselben Ton, sie kehren ja wieder."""
+    sheets = []; base = ink(CLAY); under = base + [-0.125, 0.010, -0.014]; tones = [base + np.array(o) for o in ([-0.036, 0.0032, -0.0040], [0, 0, 0], [0.032, -0.0030, 0.0014])]
+    for v in (0, 2, 3):  # Blatt 1 hätte zwei Züge in einer Flucht: Das liest sich als Daumen
+        s = Sheet(CLAY, wobble=0.008, seed=17, wide=2); s.height[:] = 0.4; items = scatter([(3, 0.215), (3, 0.130)], 38, v, gap=0.60, reach=lambda q, own: stroke(q, own)[1], wide=2, most=2); marks = balance(items, 9, 3, wide=2)
         for i in shuffled(items):
-            x, y, q, own, size, crosses = items[i]; r = rng(own); form, box = smear(q, own); at, a, b = s.window(x, y, box[0] + 0.03, box[1] + 0.03); d, t = form(a, b); gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9)
-            dark, lit = np.clip(-sun, 0, 1), np.clip(sun, 0, 1); fade = (1 - step(t, -0.25, 0.95)) * (0.6 if crosses else 1); body = cover(d, 2) * fade; pen = s.pen[at]; c = tones[marks[i]]
-            s.lay(at, cover(d - 0.026 * dark, 9) * 0.22 * fade, under); s.lay(at, cover(d - 0.0085 * dark * (0.4 + 0.8 * pen), 2) * step(dark, 0.15, 0.6) * fade * 0.75, under); s.lay(at, body, c)
-            s.lab[at] += (body * cover(np.abs(d + 0.017) - 0.009, 6) * step(lit, 0.2, 0.8))[..., None] * [0.022, -0.0008, 0.0020]; s.lab[at] += (body * cover(-d - 0.030 * dark, 9))[..., None] * [-0.012, 0.0004, -0.0012]
-            s.lay(at, body, height=0.45 + 0.25 * step(-d, 0, q * 0.5))
+            x, y, q, own, size, crosses = items[i]; form, box = stroke(q, own); at, a, b = s.window(x, y, box[0] + 0.03, box[1] + 0.03); d, t = form(a, b); gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); dark, lit = np.clip(-sun, 0, 1), np.clip(sun, 0, 1)
+            fade = (1 - step(t, -0.10, 0.92)) * (0.9 if crosses else 1); body = cover(d, 1.3) * fade; pen = s.pen[at]
+            s.lay(at, cover(d - 0.022 * dark, 5) * 0.32 * fade, under); s.lay(at, cover(d - 0.0150 * dark ** 0.8 * (0.35 + 0.85 * pen)) * step(dark, 0.10, 0.45) * np.sqrt(fade), under); s.lay(at, body, tones[1 if crosses else marks[i]])
+            s.lab[at] += (body * cover(np.abs(d + 0.0085) - 0.0055 * (0.5 + pen), 1.5) * step(lit, 0.25, 0.7))[..., None] * [0.044, -0.0010, 0.0020]; s.lab[at] += (body * cover(-d - 0.034 * dark, 5))[..., None] * [-0.018, 0.0010, -0.0016]
+            s.lay(at, body, height=0.45 + 0.30 * step(-d, 0, 0.035))
+        for x, y, _, own, *_ in scatter([(1, 0.05)], 58, v, gap=4.0, rim=9, reach=3.2, wide=2): crack(s, x, y, own)
         sheets.append(s)
     return flatten(sheets)
 
 
 def clay(v):
-    s = clay_sheets()[v]; return s.image, relief(s.height, 0.28, 0.92)
+    s = clay_sheets()[v]; return s.image, s.bumps(0.28, 0.92)
 
 
 # --- Stein ------------------------------------------------------------------------------------------------------------
@@ -301,7 +316,7 @@ def leaf_sheets():
     """Dichtes Laub in drei Lagen: hinten matt und kühl, vorne hell und warm. Am Blockrand geht es unverändert weiter: gleich dicht, gleich hell, gleich
     scharf. Zweige, die über den Rand reichen, sind in allen Fassungen gleich, darüber liegen die eigenen."""
     sheets = []
-    for v in range(5):
+    for v in range(6):
         s = Sheet(LEAF, wobble=0.004, seed=14); s.lab[:] = FOLIAGE[0]; s.height[:] = 0.2
         for i, (count, size, gap, seed, split, line, vary) in enumerate(((24, 0.115, 0.70, 8041, 0.018, -0.020, 0.016), (12, 0.130, 0.80, 5710, 0.040, -0.045, 0.016), (8, 0.135, 0.84, 6634, 0.046, -0.020, 0.010))):
             items = scatter([(count, size)], seed, v, gap=gap, reach=twig_box); marks = balance(items, 4 + i, 3)
@@ -317,17 +332,18 @@ def leaves(v):
     s = leaf_sheets()[v]; return s.image, relief(s.height, 0.35, 0.95)
 
 
-# --- Erze: alle im selben Stein, jedes mit eigener Form -------------------------------------------------------------------
+# --- Erze: alle im selben Stein und im selben Bett, jedes mit eigener Form -----------------------------------------------------
 
 DEEP = ink("#463d45")  # Schlagschatten im Stein
 
 
-def pocket(s, holes):
-    """Mulden im Stein, in denen das Erz sitzt: holes = Liste (x, y, rx, ry, Zufallszahl). Schatten liegt links oben, Licht rechts unten."""
-    d = np.full((N, N), 9.0)
-    for x, y, rx, ry, own in holes: d = np.minimum(d, rock(rng(own), rx, ry, rng(own).normal() * 0.4, 0.012, (6, 9))[0](X - x + s.wx, Y - y + s.wy))
-    gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); lit, dark = np.clip(sun, 0, 1), np.clip(-sun, 0, 1); body = cover(d)
-    s.lay(ALL, cover(d - 0.010 * dark), tone(STONE, 0.05, 1.0, 5)); s.lay(ALL, cover(d - 0.0015 - 0.007 * lit), JOINT); s.lay(ALL, body, tone(STONE, -0.085, 1.5, -20), height=0.15); s.lay(ALL, body * cover(-d - 0.030 * lit), tone(STONE, -0.135, 1.6, -30))
+def ore(v, draw):
+    """Erz im Stein. draw(Blatt) malt es zweimal: erst zur Probe, damit seine Fläche feststeht, dann in das Bett, das für alle Erze gleich ist:
+    ringsum drei Bildpunkte dunklerer Stein, Schatten nach rechts unten, nirgends eine helle Kontur."""
+    probe, s = (copy.deepcopy(stone_sheets()[v]) for _ in range(2)); draw(probe); keep = inside(0.035)
+    bed = keep * np.maximum.reduce([np.roll(probe.mark, (round(np.sin(w) * q), round(np.cos(w) * q)), (0, 1)) for q in (N * 0.006, N * 0.012) for w in np.arange(16) * np.pi / 8])
+    s.lay(ALL, 0.42 * keep * blur(np.roll(bed, (N // 36, N // 44), (0, 1)), 0.008), DEEP); s.lay(ALL, bed, height=0.2); s.lab += bed[..., None] * [-0.125, 0.003, -0.006]
+    draw(s); return s.image, s.bumps(0.22, s.rough)
 
 
 def chunk(s, x, y, angle, pts, colour, line, faces=(), width=(0.005, 0.011), cast=0.45, height=0.9, rough=0.3, r=0.004):
@@ -339,6 +355,16 @@ def chunk(s, x, y, angle, pts, colour, line, faces=(), width=(0.005, 0.011), cas
     s.lay(at, body, height=height, rough=rough); return at, a, b, body
 
 
+def boulder(r, rx, ry, corners, rough=0.2):
+    """Ecken eines stumpfen Brockens, reihum."""
+    m = int(r.integers(*corners)); w = (np.arange(m) + (r.random(m) - 0.5) * 0.55) * 2 * np.pi / m + r.random() * 6.28; k = 1 + rough * (r.random(m) - 0.5); return np.stack([np.cos(w) * rx * k, np.sin(w) * ry * k], 1)
+
+
+def group(r, sizes, far):
+    """Brocken im Kreis um die Blockmitte: Liste (x, y, Radius, Zufallszahl)."""
+    turn = r.random() * 6.28; n = len(sizes); return [(0.5 + np.cos(w) * far, 0.5 + np.sin(w) * far * 0.95, q * r.uniform(0.94, 1.06), int(r.integers(1 << 30))) for q, w in ((q, turn + (j + r.normal() * 0.11) * 6.28 / n) for j, q in enumerate(sizes))]
+
+
 def crystal(s, x, y, angle, L, W, own):
     r = rng(own); tip = W * (0.75 + 0.35 * r.random()); k = (r.random() - 0.5) * 0.3 * W; e = W * (0.02 + 0.16 * r.random()); ridge = lambda a, b: b - e * (L - a) / tip - k * (1 - (L - a) / tip)
     at, a, b, body = chunk(s, x, y, angle, [(0, -W * .42), (L - tip, -W * .5), (L, k), (L - tip * 0.72, W * .5), (0, W * .42)], ink("#52c9d9"), ink("#0f5f74"), [
@@ -348,124 +374,111 @@ def crystal(s, x, y, angle, L, W, own):
 
 
 def crystal_ore(v):
-    s = copy.deepcopy(stone_sheets()[v]); r = rng([201, v]); x, y = 0.5 + r.normal() * 0.03, 0.76 + r.normal() * 0.01
-    s.lay(ALL, 0.5 * np.exp(-((X - x) ** 2 + (Y - y + 0.24) ** 2) / 0.055) * inside(0.1), ink("#63c8d2")); pocket(s, [(x, y - 0.02, 0.33, 0.11, 7 + v)])
-    n = 5; angles = np.linspace(152, 28, n) + r.normal(size=n) * 7; sizes = np.array([0.25, 0.36, 0.50, 0.38, 0.27]) * (0.9 + 0.2 * r.random(n))
+    r = rng([201, v]); x, y = 0.5 + r.normal() * 0.03, 0.76 + r.normal() * 0.01; n = 5; angles = np.linspace(152, 28, n) + r.normal(size=n) * 7; sizes = np.array([0.25, 0.36, 0.50, 0.38, 0.27]) * (0.9 + 0.2 * r.random(n)); seeds = r.integers(1 << 30, size=n + 1)
     if v % 2: angles, sizes = angles + 6, sizes[[1, 0, 2, 4, 3]] * [0.8, 1, 1, 1, 0.9]  # außen kürzer, sonst ragt die Spitze über den Blockrand
-    for j in sorted(range(n), key=lambda j: sizes[j] if j != 2 else 9): crystal(s, x + (j - 2) * 0.055, y + abs(j - 2) * 0.012, angles[j], sizes[j], 0.085 + 0.145 * sizes[j], int(r.integers(1 << 30)))
-    for j in range(4):  # Splitter am Fuß
-        q = 0.022 + 0.014 * r.random(); chunk(s, x + (j - 1.5) * 0.15 + r.normal() * 0.02, y + 0.07 + r.normal() * 0.012, r.random() * 360, [(-q * 1.3, -q * .6), (q * .6, -q * .8), (q * 1.4, q * .1), (0, q * .8)], ink("#52c9d9"), ink("#0f5f74"), [(lambda a, b: b, ink("#a9f0f0"))], width=(0.005, 0.008), rough=0.25)
-    return s.image, relief(s.height, 0.22, s.rough)
+    def draw(s):
+        s.lay(ALL, 0.5 * np.exp(-((X - x) ** 2 + (Y - y + 0.24) ** 2) / 0.055) * inside(0.1), ink("#63c8d2")); r = rng(int(seeds[-1]))  # Schein auf dem Stein
+        for j in sorted(range(n), key=lambda j: sizes[j] if j != 2 else 9): crystal(s, x + (j - 2) * 0.055, y + abs(j - 2) * 0.012, angles[j], sizes[j], 0.085 + 0.145 * sizes[j], int(seeds[j]))
+        for j in range(4):  # Splitter am Fuß
+            q = 0.022 + 0.014 * r.random(); chunk(s, x + (j - 1.5) * 0.15 + r.normal() * 0.02, y + 0.07 + r.normal() * 0.012, r.random() * 360, [(-q * 1.3, -q * .6), (q * .6, -q * .8), (q * 1.4, q * .1), (0, q * .8)], ink("#52c9d9"), ink("#0f5f74"), [(lambda a, b: b, ink("#a9f0f0"))], width=(0.005, 0.008), rough=0.25)
+    return ore(v, draw)
+
+
+BLACK, CHALK = [ink(c) for c in ("#5f5a54", "#4d4740", "#3a342d", "#2c2721")], [ink(c) for c in ("#c4b89f", "#998d79")]
 
 
 def flint(v):
-    """Drei bis vier große Knollen dicht beieinander: helle Rinde, innen fast schwarz, in Flächen geschlagen."""
-    s = copy.deepcopy(stone_sheets()[v]); r = rng([211, v]); n = (4, 3, 4)[v]; turn = r.random() * 6.28; far = 0.215 if n == 4 else 0.185; spots = []
-    for j in range(n): w = turn + (j + r.normal() * 0.10) * 6.28 / n; spots.append((0.5 + np.cos(w) * far, 0.5 + np.sin(w) * far * 0.95, (0.190 if n == 4 else 0.225) * r.uniform(0.88, 1.10), int(r.integers(1 << 30))))
-    for x, y, q, own in spots:
-        r = rng(own); m = int(r.integers(5, 8)); w = (np.arange(m) + (r.random(m) - 0.5) * 0.6) * 2 * np.pi / m + r.random() * 6.28; k = 0.86 + 0.24 * r.random(m); p = np.stack([np.cos(w) * q * 1.12 * k, np.sin(w) * q * 0.92 * k], 1)
-        inner = p * r.uniform(0.77, 1.02, m)[:, None] + r.uniform(-0.05, 0.02, 2) * q; top = p * 0.42 + np.array([r.uniform(-0.22, 0.02), r.uniform(-0.20, 0.02)]) * q; faces = [(polygon(inner, 0.002), ink("#23242e"))]
-        for a, b, c, d in zip(inner, np.roll(inner, -1, 0), np.roll(top, -1, 0), top):  # schräge Flächen, je nach Richtung hell oder dunkel
-            out = np.array([(b - a)[1], -(b - a)[0]]); out = out / np.hypot(*out); out = out if out @ (a + b) > 0 else -out; g = out @ SUN
-            faces.append((polygon([a, b, c, d], 0.0005), ink("#23242e") + (ink("#69748a") - ink("#23242e")) * np.clip(g * 0.85 + 0.12 + r.normal() * 0.06, 0, 1) if g > -0.1 else ink("#16161f")))
-        plate = polygon(top, 0.002); faces += [(plate, ink("#3a3e4b")), (lambda a, b, plate=plate: np.maximum(plate(a, b), -0.0055 - plate(a, b)) + 0.012 * step(a * 0.6 + b * 0.8, -0.03, 0.02), ink("#8f9bb0"))]
-        at, a, b, body = chunk(s, x, y, 0, p, ink("#c6bca8"), ink("#2c2529"), faces, width=(0.006, 0.013), rough=0.9, r=0.008)
-        shade = cover(-polygon(p, 0.008)(a, b) - 0.014 * step(a * 0.62 + b * 0.78, 0.0, q * 0.7)) * body * cover(-polygon(inner, 0.002)(a, b)); s.lay(at, shade * 0.85, ink("#948a7b"))
-        s.lay(at, body * cover(polygon(inner)(a, b)), rough=0.28)
-    return s.image, relief(s.height, 0.22, s.rough)
+    """Drei bis vier große Knollen: warm-schwarz und matt, links und rechts eines Grats in Schalen abgeschlagen, an einer Seite ein Rest der Kreiderinde."""
+    def draw(s):
+        for x, y, q, own in group(rng([211, v]), *(((0.185, 0.180, 0.190, 0.170), 0.205), ((0.215, 0.205, 0.210), 0.178))[v % 2]):
+            r = rng(own); way = np.radians(r.uniform(-75, -5)); c, e = np.cos(way), np.sin(way); p = boulder(r, q * 1.16, q * 0.90, (7, 10)) @ np.array([[c, e], [-e, c]]); at, a, b, body = chunk(s, x, y, 0, p, BLACK[2], ink("#1c1918"), width=(0.006, 0.010), rough=0.85, r=0.014)
+            along, up = a * c + b * e, a * e - b * c; hits = [(((i + 0.5) / m * 2 - 1) * q * 0.95 + r.normal() * 0.06 * q, side * q * r.uniform(0.46, 0.70), r.uniform(0.80, 1.25), side) for side in (1, -1) for m in [int(r.integers(2, 4))] for i in range(m)]
+            fields = np.array([np.hypot(along - px, (up - py) * 0.85) / size for px, py, size, side in hits])
+            for j, (px, py, size, side) in enumerate(hits):
+                f = fields[j] - np.delete(fields, j, 0).min(0); on = body * cover(f * 0.6); s.lay(at, on, BLACK[int((0 if side > 0 else 2) + r.integers(2))]); far = np.hypot(along - px * 1.15, up - py * 1.9) / size
+                for wave, deep in ((0.62, 0.020), (0.95, 0.012)): s.lab[at] += (on * cover(far - q * wave))[..., None] * [-deep, 0, 0]
+                s.lab[at] += (on * cover(np.abs(f + 0.007) - 0.0035) * (side > 0))[..., None] * [0.030, 0, 0.001]
+            w = r.random() * 6.28; o = np.array([np.cos(w), np.sin(w)]); round_ = np.arctan2(b, a); bare = polygon(p * r.uniform(1.04, 1.24, len(p))[:, None] - o * q * 0.34, 0.003)(a, b) + q * 0.022 * (np.sin(9 * round_ + own) + np.sin(17 * round_ + own % 7))  # die Rinde bleibt nur an einer Seite stehen und ist innen ausgebrochen
+            crust = body * cover(-bare); s.lay(at, body * cover(-bare - 0.008), BLACK[3]); s.lay(at, crust, CHALK[0], rough=1.0); s.lay(at, crust * cover(-(a * SUN[0] + b * SUN[1]) + 0.12 * q * np.sin(9 * (a - b) / q)), CHALK[1])
+    return ore(v, draw)
 
 
 def copper_ore(v):
-    """Pralle Knollen aus gediegenem Kupfer in Mulden, Grünspan nur in den Fugen zwischen den Buckeln."""
-    s = copy.deepcopy(stone_sheets()[v]); groups = scatter([(2, 0.200), (1, 0.155), (2, 0.075)], 223, v + 1, gap=0.86, rim=9, reach=1.22); pocket(s, [(x, y, q * 1.28, q * 1.12, own) for x, y, q, own, size, _ in groups if size < 2])
-    for x, y, q, own, size, _ in groups:
-        r = rng(own); n = [4, 4, 2][size]; turn = r.random() * 6.28; whole = np.zeros((N, N))
-        for j in range(n):  # Klumpen, der größte zuletzt
-            last = j == n - 1; k = q * (0.68 if last else 0.50) * (0.9 + 0.2 * r.random()); far = 0 if last else q * 0.60; w = turn + j * 6.28 / max(n - 1, 1); px, py = x + np.cos(w) * far, y + np.sin(w) * far * 0.85
-            at, a, b = s.window(px, py, k * 1.5 + 0.04); d = turned(lump(k * 1.10, k * 0.92, own + j, 0.09, 4), r.normal() * 40)(a, b)
-            body, _ = s.piece(at, d, ink("#ec8a4c"), ink("#4f1d18"), line=(0.005, 0.012), cast=(DEEP, 0.028, 0.5), shade=(ink("#b04a28"), k * 0.62, 1), light=(ink("#ffb878"), k * 0.42, 1)); s.lay(at, body, height=0.6 + 0.4 * step(-d, 0, k * 0.9), rough=0.42)
-            whole[at] = np.maximum(whole[at], body); s.lay(at, cover(turned(lump(k * 0.20, k * 0.11, own + 9 + j, 0.05, 2), 35, -k * 0.34, -k * 0.40)(a, b)), ink("#ffe6c4"))
-        for j in range([2, 2, 1][size]):
-            w = turn + (j * (2 if n > 2 else 1) + 0.5) * 6.28 / max(n - 1, 1); k = q * (0.46, 0.27)[j]; at, a, b = s.window(x + np.cos(w) * q * 0.66, y + np.sin(w) * q * 0.58, k * 1.9 + 0.02); f = turned(lump(k * 1.25, k * 0.62, own + 20 + j, 0.14, 4), -np.degrees(w)); d = f(a, b); on = whole[at]
-            s.lay(at, cover(d - 0.007) * on, ink("#1f5a55")); s.lay(at, cover(d) * on, ink("#4fae98"), rough=0.85); s.lay(at, cover(f(a + 0.011, b + 0.014) + k * 0.10) * cover(d) * on, ink("#8edcc0"))
-    return s.image, relief(s.height, 0.22, s.rough)
+    """Pralle Knollen aus gediegenem Kupfer, Grünspan nur in den Fugen zwischen den Buckeln."""
+    def draw(s):
+        for x, y, q, own, size, _ in scatter([(2, 0.200), (1, 0.155), (2, 0.075)], 223, v + 1, gap=0.86, rim=9, reach=1.22):
+            r = rng(own); n = [4, 4, 2][size]; turn = r.random() * 6.28; whole = np.zeros((N, N))
+            for j in range(n):  # Klumpen, der größte zuletzt
+                last = j == n - 1; k = q * (0.68 if last else 0.50) * (0.9 + 0.2 * r.random()); far = 0 if last else q * 0.60; w = turn + j * 6.28 / max(n - 1, 1); px, py = x + np.cos(w) * far, y + np.sin(w) * far * 0.85
+                at, a, b = s.window(px, py, k * 1.5 + 0.04); d = turned(lump(k * 1.10, k * 0.92, own + j, 0.09, 4), r.normal() * 40)(a, b)
+                body, _ = s.piece(at, d, ink("#ec8a4c"), ink("#4f1d18"), line=(0.005, 0.012), cast=(DEEP, 0.028, 0.5), shade=(ink("#b04a28"), k * 0.62, 1), light=(ink("#ffb878"), k * 0.42, 1)); s.lay(at, body, height=0.6 + 0.4 * step(-d, 0, k * 0.9), rough=0.42)
+                whole[at] = np.maximum(whole[at], body); s.lay(at, cover(turned(lump(k * 0.20, k * 0.11, own + 9 + j, 0.05, 2), 35, -k * 0.34, -k * 0.40)(a, b)), ink("#ffe6c4"))
+            for j in range([2, 2, 1][size]):
+                w = turn + (j * (2 if n > 2 else 1) + 0.5) * 6.28 / max(n - 1, 1); k = q * (0.46, 0.27)[j]; at, a, b = s.window(x + np.cos(w) * q * 0.66, y + np.sin(w) * q * 0.58, k * 1.9 + 0.02); f = turned(lump(k * 1.25, k * 0.62, own + 20 + j, 0.14, 4), -np.degrees(w)); d = f(a, b); on = whole[at]
+                s.lay(at, cover(d - 0.007) * on, ink("#1f5a55")); s.lay(at, cover(d) * on, ink("#4fae98"), rough=0.85); s.lay(at, cover(f(a + 0.011, b + 0.014) + k * 0.10) * cover(d) * on, ink("#8edcc0"))
+    return ore(v, draw)
+
+
+TIN = [ink(c) for c in ("#faf6ec", "#d9d8d3", "#a5a5ab", "#7f808a", "#43434e")]
 
 
 def tin_ore(v):
-    s = copy.deepcopy(stone_sheets()[v])
-    for x, y, q, own, size, _ in scatter([(3, 0.16), (3, 0.085)], 231, v + 1, gap=1.0, rim=9, reach=1.25):  # Fächer aus kurzen Nadeln
-        r = rng(own); n = [5, 3][size]; turn = r.random() * 360; fx, fy = x - np.cos(np.radians(turn)) * q * 0.85, y + np.sin(np.radians(turn)) * q * 0.85
-        for j in sorted(range(n), key=lambda j: -abs(j - (n - 1) / 2)):
-            p = j - (n - 1) / 2; L = q * 1.75 * (1 - 0.10 * abs(p)) * (0.85 + 0.25 * r.random()); W = 0.032 + 0.095 * q; angle = turn - p * 21 + r.normal() * 4; g = -1 if np.cos(np.radians(angle - 90)) > 0 else 1
-            chunk(s, fx, fy, angle, [(L * 0.16, -W * .45), (L - W * .45, -W * .5), (L, -W * .1), (L - W * .2, W * .5), (L * 0.16, W * .45)], ink("#cfd5da"), ink("#484a5c"), [(lambda a, b: g * b + W * 0.05, ink("#f1f2ed")), (lambda a, b: W * 0.24 - g * b, ink("#949cae"))], width=(0.0045, 0.009), rough=0.35, cast=0.4)
-    return s.image, relief(s.height, 0.22, s.rough)
+    """Wenige große, glatte Kuppen aus Silber, an jeder hängen kleinere. Metall: oben hell, darunter eine harte Lichtgrenze, am unteren Rand ein Widerschein."""
+    def draw(s):
+        for x, y, q, own, size, _ in scatter([(1, 0.250), (2, 0.185)] if v % 2 else [(2, 0.230), (1, 0.170)], 231, v + 1, gap=0.92, rim=9, reach=1.02):
+            r = rng(own); turn = r.random() * 6.28; side = r.choice([-1, 1]); domes = [(np.cos(w) * q * f, np.sin(w) * q * f, q * k * r.uniform(0.94, 1.06)) for w, f, k in ((turn + 3.14, 0.30, 0.64), (turn, 0.48, 0.50), (turn + side * 1.25, 0.64, 0.33), (turn - side * 1.05, 0.70, 0.17))]  # eng beieinander wie eine Kruste: Lauter kleine an einer Seite sähen aus wie eine Pfote
+            for j, (dx, dy, k) in enumerate(domes[::-1]):
+                at, a, b = s.window(x + dx, y + dy, k * 1.4 + 0.04); d = turned(lump(k * 1.09, k * 0.94, own + j, 0.075, 3), r.normal() * 40)(a, b); body, _ = s.piece(at, d, TIN[1], TIN[4], line=(0.004, 0.009), cast=(DEEP, 0.020, 0.5)); low = k * (0.12 + 0.10 * np.sin(a / k * 1.8 + 0.6)) - b * 0.96 - a * 0.28  # < 0: unter der Lichtgrenze
+                s.lay(at, body * cover(low), TIN[2]); s.lay(at, body * cover(low + k * 0.34, 3), TIN[3]); s.lay(at, body * cover(low + k * 0.30) * cover(-d - k * 0.13), TIN[2]); s.lay(at, cover(turned(lump(k * 0.46, k * 0.24, own + 70 + j, 0.08, 3), 28, -k * 0.24, -k * 0.44)(a, b)) * body, TIN[0])
+                s.lay(at, body, height=0.55 + 0.4 * step(-d, 0, k * 0.9), rough=0.45)
+    return ore(v, draw)
 
 
-#        je Fassung die Adern, je Ader ihre Knoten (x, y, halbe Dicke): alles läuft in eine Hauptrichtung, sonst sieht es nach Tieren oder Zweigen aus
-VEINS = ((((0.10, 0.80, 0), (0.22, 0.72, 0.077), (0.35, 0.60, 0.151), (0.47, 0.55, 0.068), (0.61, 0.42, 0.168), (0.75, 0.33, 0.060), (0.89, 0.21, 0)), ((0.17, 0.44, 0), (0.30, 0.34, 0.078), (0.47, 0.20, 0)), ((0.55, 0.78, 0), (0.69, 0.68, 0.068), (0.84, 0.57, 0))),
-         (((0.10, 0.15, 0), (0.28, 0.27, 0.066), (0.45, 0.41, 0.165), (0.60, 0.50, 0.066), (0.74, 0.62, 0.118), (0.90, 0.80, 0)), ((0.09, 0.50, 0), (0.24, 0.60, 0.080), (0.38, 0.70, 0.046), (0.53, 0.87, 0)), ((0.55, 0.13, 0), (0.71, 0.25, 0.064), (0.89, 0.43, 0))),
-         (((0.29, 0.90, 0), (0.34, 0.77, 0.072), (0.42, 0.60, 0.156), (0.50, 0.45, 0.072), (0.58, 0.30, 0.142), (0.67, 0.10, 0)), ((0.47, 0.53, 0.052), (0.62, 0.49, 0.044), (0.75, 0.40, 0.064), (0.89, 0.29, 0)), ((0.13, 0.58, 0), (0.19, 0.42, 0.072), (0.27, 0.22, 0)), ((0.62, 0.86, 0), (0.70, 0.75, 0.064), (0.81, 0.61, 0))),
-         (((0.10, 0.52, 0), (0.24, 0.40, 0.150), (0.40, 0.45, 0.060), (0.55, 0.33, 0.120), (0.70, 0.36, 0.052), (0.90, 0.22, 0)), ((0.24, 0.78, 0), (0.38, 0.70, 0.075), (0.52, 0.74, 0.048), (0.67, 0.62, 0.130), (0.80, 0.62, 0.050), (0.92, 0.52, 0))))
-RUST, STEEL = [ink(c) for c in ("#a5513a", "#7d3b2d", "#5b2b25", "#3b1d1b")], [ink(c) for c in ("#b2bec6", "#7c8894")]
+RUST, STEEL = [ink(c) for c in ("#a45741", "#8b4634", "#693129", "#46211d")], [ink(c) for c in ("#a3a7ab", "#8d9298", "#737981")]
 
 
 def iron_ore(v):
-    """Kantige Rostadern, in den Stein eingelassen: dicke Knoten, dünne Hälse, die Spitzen laufen in feine Risse aus. Je Bild zwei bis drei stahlgraue Flächen."""
-    s = copy.deepcopy(stone_sheets()[v]); r = rng([(3, 4, 2, 13)[v], v]); U, V = X + s.wx, Y + s.wy; d = np.full((N, N), 9.0); split = d.copy(); facets = []; line = ink("#2c1916"); across = lambda w: np.array([-w[1], w[0]])
-    def crack(end, w, long, thick):
-        a, b, c = end - w * 0.02, end + w * long * 0.45 + across(w) * r.normal() * long * 0.15, end + w * long + across(w) * r.normal() * long * 0.35; e = across(w) * thick
-        return np.minimum(split, polygon([a + e, b + e * 0.7, c, b - e * 0.7, a - e])(U, V))
-    for nodes in VEINS[v]:
-        p = np.array(nodes); p = np.insert(p, range(1, len(p)), [[*(a + (b - a) * r.uniform(0.40, 0.60))[:2], np.sqrt(max(a[2], 0.012) * max(b[2], 0.012)) * r.uniform(0.85, 1.35)] for a, b in zip(p, p[1:])], 0); m = len(p)
-        t = np.gradient(p[:, :2], axis=0); t /= np.hypot(*t.T)[:, None]; n = np.stack([t[:, 1], -t[:, 0]], 1); n *= np.sign((n @ SUN).sum()); wide = p[:, 2:]; lean = t * wide * r.uniform(-0.45, 0.45, (m, 1))
-        up, low = (p[:, :2] + (n * wide * r.uniform(0.80, 1.20, (m, 1)) + lean) * k for k in (1, -1)); crest = p[:, :2] + n * wide * np.where(np.arange(m) % 2, 1, -1)[:, None] * r.uniform(0.15, 0.60, (m, 1))  # Kante oben und unten, der Grat springt hin und her
-        d = np.minimum(d, polygon(np.r_[up, low[::-1]], 0.001)(U, V)); split = crack(up[-1], t[-1], 0.075, 0.004)
-        if not nodes[0][2]: split = crack(up[0], -t[0], 0.075, 0.004)
-        for i in range(1, m - 1):  # an den Knoten hin und wieder ein Zacken, spitz zur Laufrichtung
-            for edge in (up, low):
-                if wide[i] < 0.08 or r.random() < 0.7: continue
-                o = (edge[i] - crest[i]) / np.hypot(*(edge[i] - crest[i])); w = o * 0.42 + t[i] * r.choice([-1, 1]); w /= np.hypot(*w); k = np.sign(t[i] @ w); tip = edge[i] + w * r.uniform(0.07, 0.115)
-                spike = np.array([edge[i] - o * 0.012 - t[i] * k * 0.014, tip, edge[i] - o * 0.03 + t[i] * k * 0.034]); d = np.minimum(d, polygon(spike, 0.0005)(U, V)); facets.append((spike, o, False)); split = crack(tip, w, 0.05, 0.003)
-        for a, b, c, e, f, g in zip(up, up[1:], crest, crest[1:], low, low[1:]): facets += [(np.array(q), away, core) for q, away, core in (([a, b, e], (a + b) / 2 - e, False), ([a, e, c], a - (c + e) / 2, False), ([c, e, f], f - (c + e) / 2, len(nodes) > 3), ([e, g, f], (f + g) / 2 - e, False))]
-    s.lay(ALL, np.roll(cover(split), (N // 128, N // 128), (0, 1)) * 0.45, tone(STONE, 0.05, 1.0, 5)); s.lay(ALL, cover(split), JOINT - [0.05, 0, 0], height=0.2)
-    gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); lit, dark = np.clip(sun, 0, 1), np.clip(-sun, 0, 1); body = cover(d)
-    s.lay(ALL, cover(d - 0.0095 * dark), tone(STONE, 0.055, 1.0, 5)); s.lay(ALL, cover(d - 0.0022 - 0.005 * lit * (0.4 + 0.9 * s.pen)), line); s.lay(ALL, body, RUST[2], height=0.32, rough=0.6)
-    size = [abs((q[1] - q[0]) @ across(q[2] - q[0])) * core for q, _, core in facets]; shiny = []  # Glanz sitzt unter dem Grat der Hauptadern: auf den Spitzen sähe er aus wie Schnee, in einem kleinen Stück wie ein Auge
-    for k in np.argsort(size)[::-1]:
-        if len(shiny) < 3 and size[k] > 0.4 * max(size) and all(np.hypot(*(facets[k][0] - facets[j][0]).mean(0)) > 0.20 for j in shiny): shiny.append(k)
-    for k, (q, away, _) in enumerate(facets):
-        on = body * cover(polygon(q, 0.0012)(U, V)); mark = int(np.clip((1 - away @ SUN / np.hypot(*away)) * 1.6 + 0.35 + r.normal() * 0.5, 0, 3)); near, far = np.sort(q @ SUN)[[0, -1]]
-        if k in shiny: s.lay(ALL, on, STEEL[1], height=0.45, rough=0.22); s.lay(ALL, on * cover(np.abs(U * SUN[0] + V * SUN[1] - near - (far - near) * 0.62) - (far - near) * 0.17), STEEL[0])
-        else: s.lay(ALL, on, RUST[mark] + [r.normal() * 0.006, 0, 0], height=0.45 - 0.05 * mark)
-    s.lay(ALL, body * cover(-d - 0.012 * lit) * 0.62, line)  # Schatten der Steinkante, die Ader liegt tiefer
-    return s.image, relief(s.height, 0.22, s.rough)
+    """Drei bis vier stumpfe Brocken aus Rost, an jedem ist eine Ecke abgeschlagen: Dort liegt breit und matt das stahlgraue Eisen."""
+    def draw(s):
+        for x, y, q, own in group(rng(301 + v), *(((0.215, 0.185, 0.160), 0.200), ((0.195, 0.160, 0.185, 0.130), 0.225))[v % 2]):
+            r = rng(own); tilt = r.uniform(-0.6, 0.6); c, e = np.cos(tilt), np.sin(tilt); p = boulder(r, q * 1.12, q * 0.90, (6, 8), 0.22) @ np.array([[c, e], [-e, c]]); m = len(p); top = p * r.uniform(0.42, 0.62, m)[:, None] + np.array([r.uniform(-0.08, 0.06), r.uniform(-0.14, 0.0)]) * q; faces = []
+            for k in range(m):  # schräge Seiten, je nach Richtung hell oder dunkel
+                a, b = p[k], p[(k + 1) % m]; out = (a + b) / np.hypot(*(a + b)); faces.append((polygon([a * 1.05, b * 1.05, top[(k + 1) % m], top[k]], 0.0008), RUST[int(np.clip((1 - out @ SUN) * 1.55 + r.normal() * 0.25, 0, 3))]))
+            at, a, b, body = chunk(s, x, y, 0, p, RUST[1], ink("#2a1512"), [*faces, (polygon(top, 0.002), RUST[1] + [0.012, 0, 0.002])], width=(0.006, 0.010), rough=0.9, r=0.010)
+            w = (r.uniform(1.9, 3.3), r.uniform(-0.5, 0.6), r.uniform(3.6, 4.1))[int(r.integers(5)) % 3]; o = np.array([np.cos(w), np.sin(w)]); u, z = a * o[0] + b * o[1], b * o[0] - a * o[1]; lit = int(o @ SUN <= 0.2)
+            cut = -np.minimum.reduce([u - r.uniform(0.02, 0.26) * q - z * r.uniform(-0.5, -0.1), u - r.uniform(0.02, 0.26) * q - z * r.uniform(0.1, 0.5), u - r.uniform(-0.01, 0.16) * q])
+            s.lay(at, body * cover(cut - 0.006), RUST[3]); s.lay(at, body * cover(cut), STEEL[lit], rough=0.75); s.lay(at, body * cover(np.maximum(cut, 0.50 * q - u + z * r.uniform(-0.35, 0.35))), STEEL[lit + 1])
+    return ore(v, draw)
 
 
-SULFUR = [ink(c) for c in ("#fff270", "#f7e03e", "#debd30", "#b4842a")]  # die dunklen Töne sind Ocker: im blauen Schatten würde reines Gelb oliv
-LUMPS = (((2, 0.235), (1, 0.180)), ((3, 0.212),), ((2, 0.245),))  # je Fassung Zahl und Größe der Klumpen
+SULFUR = [ink(c) for c in ("#f4ea78", "#ded35b", "#bcb043", "#968c33")]  # überall derselbe Farbton: Ocker im Schatten macht Gold daraus
+LUMPS = (((2, 0.235), (1, 0.180)), ((3, 0.212),), ((2, 0.245),), ((1, 0.245), (2, 0.180)))  # je Fassung Zahl und Größe der Klumpen
 
 
 def sulfur_ore(v):
-    """Zwei bis drei große Klumpen aus dicken, kantigen Doppelpyramiden, die größte vorn."""
-    s = copy.deepcopy(stone_sheets()[v])
-    for x, y, q, own, *_ in scatter(LUMPS[v], 254, v + 1, gap=0.95, rim=9, reach=1.08):
-        r = rng(own); n = 5 if q > 0.17 else 4; around = r.random() * 6.28 + np.arange(n) * 6.28 / n + r.normal(size=n) * 0.16; parts = []
-        for w, far, k in [*sorted(zip(around, r.uniform(0.42, 0.60, n), r.permutation(np.linspace(0.62, 1.10, n))), key=lambda p: p[2]), (r.random() * 6.28, 0.10, 1.12)]:
-            angle = -w + r.normal() * 0.35 if far > 0.1 else r.uniform(0.35, 1.2) + 1.57 * r.integers(2); L = q * 1.36 * k; W = L * r.uniform(0.68, 0.82); e = r.uniform(0.86, 1.14, 3); belly = r.uniform(-0.08, 0.10); c, z = np.cos(angle), np.sin(angle)
-            parts.append(np.array([(-0.5, -0.04), (-0.40, -0.23), (belly - 0.02, -0.5 * e[0]), (0.40, -0.17 * e[2]), (0.5, 0.06), (belly + 0.05, 0.5 * e[1]), (-0.42, 0.11), (belly + 0.02, 0.04)]) * [L, W] @ [[c, -z], [z, c]] + np.array([np.cos(w), np.sin(w) * 0.92]) * far * q)
-        corners = np.concatenate(parts) + (x, y); x, y = (x, y) + np.maximum(0.035 - corners.min(0), 0) - np.maximum(corners.max(0) - 0.950, 0)  # so weit nach innen, dass er den Blockrand nicht berührt
-        for p in parts:
-            tail, a0, up, blunt, tip, down, a1, mid = p; faces = []
-            for q in ([tail, a0, up, mid], [up, blunt, tip, mid], [tail, mid, down, a1], [mid, tip, down]): g = np.mean(q, 0) - mid; faces.append((polygon(q, 0.0006), SULFUR[int(np.clip((1 - g @ SUN / np.hypot(*g)) * 2, 0, 3))]))
-            at, a, b, body = chunk(s, x, y, 0, p[:7], SULFUR[2], ink("#5a340f"), faces, width=(0.005, 0.012), rough=0.35, r=0.002)
-            ridge = max((tail, up, tip, down), key=lambda c: (c - mid) @ SUN / np.hypot(*(c - mid))); s.lay(at, body * cover(polygon([mid, ridge], 0.0022)(a, b)) * 0.9, ink("#fffbd0"))
-    return s.image, relief(s.height, 0.22, s.rough)
+    """Zwei bis drei große Klumpen aus dicken, kantigen Doppelpyramiden, matt, die größte vorn. Ringsum gelber Staub und Krümel auf dem Stein."""
+    def draw(s):
+        keep = inside(0.05)
+        for x, y, q, own, *_ in scatter(LUMPS[v], 254, v + 1, gap=0.95, rim=9, reach=1.08):
+            r = rng(own); n = 5 if q > 0.17 else 4; around = r.random() * 6.28 + np.arange(n) * 6.28 / n + r.normal(size=n) * 0.16; parts = []
+            for w, far, k in [*sorted(zip(around, r.uniform(0.42, 0.60, n), r.permutation(np.linspace(0.62, 1.10, n))), key=lambda p: p[2]), (r.random() * 6.28, 0.10, 1.12)]:
+                angle = -w + r.normal() * 0.35 if far > 0.1 else r.uniform(0.35, 1.2) + 1.57 * r.integers(2); L = q * 1.36 * k; W = L * r.uniform(0.68, 0.82); e = r.uniform(0.86, 1.14, 3); belly = r.uniform(-0.08, 0.10); c, z = np.cos(angle), np.sin(angle)
+                parts.append(np.array([(-0.5, -0.04), (-0.40, -0.23), (belly - 0.02, -0.5 * e[0]), (0.40, -0.17 * e[2]), (0.5, 0.06), (belly + 0.05, 0.5 * e[1]), (-0.42, 0.11), (belly + 0.02, 0.04)]) * [L, W] @ [[c, -z], [z, c]] + np.array([np.cos(w), np.sin(w) * 0.92]) * far * q)
+            corners = np.concatenate(parts) + (x, y); x, y = (x, y) + np.maximum(0.055 - corners.min(0), 0) - np.maximum(corners.max(0) - 0.930, 0)  # so weit nach innen, dass er den Blockrand nicht berührt
+            at, a, b = s.window(x + q * 0.05, y + q * 0.12, q * 2.0); s.lay(at, 0.26 * cover(lump(q * 1.20, q * 1.06, own + 3, 0.20, 8)(a, b)) * keep[at], SULFUR[1])
+            for j in range(34):  # Staub: dicht am Klumpen, nach außen dünner und feiner
+                out = r.random() ** 1.7; w, far, k = r.random() * 6.28, q * (0.95 + 0.62 * out), r.uniform(0.005, 0.011) * (1 - 0.45 * out); at, a, b = s.window(x + np.cos(w) * far, y + np.sin(w) * far * 0.95, 0.03); f = lump(k * 1.3, k, own + 50 + j, 0.2, 3)(a, b); s.lay(at, cover(f - 0.003) * keep[at] * 0.6, SULFUR[3] - [0.12, 0, 0]); s.lay(at, cover(f) * keep[at], SULFUR[j % 3])
+            for p in parts:
+                tail, a0, up, blunt, tip, down, a1, mid = p; faces = []
+                for f in ([tail, a0, up, mid], [up, blunt, tip, mid], [tail, mid, down, a1], [mid, tip, down]): g = np.mean(f, 0) - mid; faces.append((polygon(f, 0.0006), SULFUR[int(np.clip((1 - g @ SUN / np.hypot(*g)) * 2, 0, 3))]))
+                chunk(s, x, y, 0, p[:7], SULFUR[2], ink("#4a4418"), faces, width=(0.005, 0.010), rough=0.95, r=0.002)
+    return ore(v, draw)
 
 
 # --- Alles malen ----------------------------------------------------------------------------------------------------------
 
-BLOCKS = {"grass_top": (grass_top, 6), "grass_side": (grass_side, 5), "dirt": (dirt, 5), "stone": (stone, len(SLABS)), "log_side": (log_side, 4), "log_top": (log_top, 2), "leaves": (leaves, 5), "clay": (clay, 4),
-          "flint": (flint, 3), "copper_ore": (copper_ore, 3), "tin_ore": (tin_ore, 3), "iron_ore": (iron_ore, len(VEINS)), "crystal_ore": (crystal_ore, 3), "sulfur_ore": (sulfur_ore, 3)}
+BLOCKS = {"grass_top": (grass_top, 6), "grass_side": (grass_side, 6), "dirt": (dirt, 6), "stone": (stone, 6), "log_side": (log_side, 4), "log_top": (log_top, 2), "leaves": (leaves, 6), "clay": (clay, 6),
+          "flint": (flint, 4), "copper_ore": (copper_ore, 4), "tin_ore": (tin_ore, 4), "iron_ore": (iron_ore, 4), "crystal_ore": (crystal_ore, 4), "sulfur_ore": (sulfur_ore, 4)}  # Zahl der Fassungen, immer gerade
 JOBS = [["stone", "flint", "copper_ore", "tin_ore", "iron_ore", "crystal_ore", "sulfur_ore"], ["dirt", "grass_side"], ["leaves"], ["grass_top"], ["log_side", "log_top"], ["clay"]]  # was sich Zwischenstände teilt, malt derselbe Prozess
 
 
@@ -482,7 +495,7 @@ def paint(job):
     for name in names:
         make, count = BLOCKS[name]; tiles = [make(v) for v in range(count)]
         save(f"{folder}/{name}.png", [t[0] for t in tiles]); save(f"{folder}/{name}_n.png", [t[1] for t in tiles])
-        out.append(f"{name}: {count} Fassungen, Naht {max(seam(t[0]) for t in tiles):.2f}, Gitter {grid([t[0] for t in tiles]):.4f}")
+        out.append(f"{name}: {count} Fassungen, Gitter {grid([t[0] for t in tiles]):.4f}")
     for cube, (source, sides) in CUBES.items():
         if items and source in names: faces, extra = sides(); wuerfel(f"{items}/{cube}.png", faces, **extra); out.append(f"Würfel {cube}")
     return "\n".join(out)

@@ -79,7 +79,7 @@ func test_blocks_point_at_their_own_picture() -> void:
 	assert_int(pictures.get_layers()).is_equal(variants.size())
 	assert_int(reliefs.get_layers()).is_equal(variants.size())
 	assert_int(material.get_shader_parameter("layers")).is_equal(variants.size())
-	assert_int(variants.size()).override_failure_message("mehr Bilder, als der Shader fassen kann (variants[64] in blocks.gdshader)").is_less_equal(64)
+	assert_int(variants.size()).override_failure_message("mehr Bilder, als der Shader fassen kann (variants[128] in blocks.gdshader)").is_less_equal(128)
 	assert_int(stone.atlas_size_in_tiles.x).is_equal(variants.size())
 	var expected: int = 1  # Platz 0 ist das weiße Feld
 	for tile_name: String in BlockLibrary.tile_names(blocks).slice(1):
