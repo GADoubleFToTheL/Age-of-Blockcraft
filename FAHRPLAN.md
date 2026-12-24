@@ -103,6 +103,8 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 
 ## Etappe 2 – Grundausstattung
 
+Bauauftrag für 2.1 bis 2.6, mit allen Texten, Werten und Grenzen: `tools/bau/entwurf_2_einstellungen.md`. Reihenfolge: 2.1, dann 2.2 mit 2.3 und 2.4 zusammen, dann 2.5 und 2.6. Erst nach 1.3 und 1.6 beginnen.
+
 - [ ] **2.1 Schrift und Fenster wachsen mit dem Bildschirm** (klein)
   Heute: Die Schrift ist immer 16 Bildpunkte hoch, in 4K kaum lesbar.
   Fertig, wenn: Bilder aller Fenster in 1280x720, 1920x1080, 2560x1440, 3440x1440 und 3840x2160: Schrift mindestens 1,7 % der Bildhöhe, nichts ragt hinaus oder überlappt. 100 Bildpunkte Mausweg drehen in jeder Größe gleich weit. Klicks in der Karte treffen. Das Fenster hat eine Mindestgröße.
