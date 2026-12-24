@@ -159,7 +159,7 @@ def clay(v):
 
 BASE, JOINT = ink(STONE), ink("#4e474d")
 GREYS = [BASE + np.array(v) for v in ([-0.048, 0.0036, -0.0105], [-0.018, 0.0012, -0.0036], [0.018, 0.0003, 0.0012], [0.046, 0.0010, 0.0046])]  # dunkel und kühl bis hell und warm
-SLABS = {0: 0.8, 7: 0.7, 2: 0.9, 12: 0.8, 8: 0.65, 5: 1.1}  # von Hand ausgesucht. Anordnung: Kraft (die meisten ruhig, eine besonders)
+SLABS = {0: 0.8, 10: 0.8, 11: 0.7, 5: 0.8, 17: 0.9, 14: 0.9}  # von Hand ausgesucht. Anordnung: Kraft (die meisten ruhig, eine besonders)
 
 
 def rock(r, rx, ry, turn=0.0, round_=0.007, corners=(5, 8)):
@@ -189,7 +189,7 @@ def slab(s, p, grey, mood):
     x, y, q, own, size, seam_ = p; r = rng(own); pts, turn = slab_shape(q, own); at, a, b = s.window(x, y, *(np.abs(pts).max(0) + 0.05)); d = polygon(pts, 0.007)(a, b)
     warm = r.normal() * 0.5; c = BASE + (GREYS[grey] - BASE) * (0.75 if seam_ else mood) * (0.65, 0.95, 0.85)[size] + [0.003 * r.normal(), 0.0008 * warm, 0.0036 * warm]
     gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); dark, lit = np.clip(-sun, 0, 1), np.clip(sun, 0, 1); way = np.arctan2(b, a); pen = s.pen[at]; body = cover(d)
-    run = step(np.sin(way + r.random() * 6.28) + 0.75 * np.sin(2 * way + r.random() * 6.28), -0.45, 0.55); k = 0.72 if seam_ else (1.10, 0.8, 0.6)[size] * (0.75 + 0.25 * mood); soft = min(k, 1)
+    run = step(np.sin(way + r.random() * 6.28) + 0.75 * np.sin(2 * way + r.random() * 6.28), -0.45, 0.55); k = 0.72 if seam_ else (1.2, 0.8, 0.6)[size] * (0.75 + 0.25 * mood); soft = min(k, 1)
     s.lay(at, cover(d - 0.024 * dark * run, 4) * 0.30 * k, JOINT); s.lay(at, cover(d - (0.001 + 0.0210 * k * dark ** 0.7 * run * (0.45 + 0.8 * pen))), JOINT); s.lay(at, body, c)
     s.lab[at] += (np.clip((a * SUN[0] + b * SUN[1]) / q, -1, 1) * 0.010 * body)[..., None] * [1, 0, 0.15]
     if size == 0 and not seam_ and grey > 1 and r.random() < 0.6 * mood:
@@ -210,13 +210,11 @@ def slab(s, p, grey, mood):
 
 @lru_cache
 def stone_sheets():
-    """Fels aus übereinander liegenden Platten in vier Grautönen. Kleinere Platten decken in jeder Fassung andere Stücke der gemeinsamen Randplatten zu."""
-    sheets = []; box = lambda q, own: (*-(slab_shape(q, own)[0].min(0) - 0.02), *(slab_shape(q, own)[0].max(0) + 0.036))
+    """Fels aus übereinander liegenden Platten in vier Grautönen. Über den Rand ragen nur mittlere Platten: Kleine dort zählt man in jeder Reihe mit."""
+    sheets = []
     for v, mood in SLABS.items():
-        s = Sheet(STONE, wobble=0.005, seed=12); s.height[:] = 0.35; s.lab[:] = BASE + [-0.012, 0.0005, -0.002]; items = pave([(3, 0.23, False), (6, 0.15, True), (5, 0.09, True)], lambda q, own: slab_shape(q, own)[0], 6, v)
-        lids = [p for p in scatter([(8, 0.135)], 62, v + 1, gap=1.05, rim=9, reach=box) if min(p[0], p[1], 1 - p[0], 1 - p[1]) < 0.27][:3]; greys = balance(items + lids, 7, 4)
+        s = Sheet(STONE, wobble=0.005, seed=12); s.height[:] = 0.35; s.lab[:] = BASE + [-0.012, 0.0005, -0.002]; items = pave([(3, 0.23, False), (6, 0.15, True), (5, 0.09, False)], lambda q, own: slab_shape(q, own)[0], 28, v); greys = balance(items, 7, 4)
         for i in sorted(range(len(items)), key=lambda i: items[i][3] % 997 + (0 if items[i][5] else 299)): slab(s, items[i], greys[i], mood)  # Randplatten eher unten, in allen Fassungen gleich gereiht
-        for p, grey in zip(lids, greys[len(items):]): slab(s, (*p[:4], 1, False), 1 + grey // 2, 0.8 * mood)
         sheets.append(s)
     return flatten(sheets)
 
@@ -282,7 +280,7 @@ def leaf(s, x, y, angle, length, width, bend, colour, line, split, rib=True):
 def lch(lightness, chroma, hue): return np.array([lightness, chroma * np.cos(np.radians(hue)), chroma * np.sin(np.radians(hue))])
 
 
-FOLIAGE = [lch(0.405, 0.080, 150), lch(0.470, 0.100, 146), lch(0.535, 0.118, 142), lch(0.600, 0.130, 137)]  # Laub von der Tiefe (kühl) nach vorne (warm)
+FOLIAGE = [lch(0.408, 0.088, 150), lch(0.474, 0.110, 146), lch(0.540, 0.129, 142), lch(0.605, 0.142, 137)]  # Laub von der Tiefe (kühl) nach vorne (warm)
 
 
 def twig(q, own):
