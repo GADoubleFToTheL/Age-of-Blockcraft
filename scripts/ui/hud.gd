@@ -167,7 +167,7 @@ func set_map_mode(on: bool) -> void:
 	set_mining_progress(0.0)
 	set_attack_charge(1.0)
 	show_hint("Kartenansicht – {move_forward}/{move_left}/{move_back}/{move_right}: verschieben, {map_zoom_in}/{map_zoom_out}: zoomen, "
-		+ "{map_rotate_left}/{map_rotate_right}: drehen, {map_view}: zurück" if on else "", 4.0)
+		+ "{map_rotate_left}/{map_rotate_right}: drehen, {map_view}: zurück, Klick auf ein Gebäude: bedienen" if on else "", 4.0)
 
 
 func show_village(village: Village) -> void:

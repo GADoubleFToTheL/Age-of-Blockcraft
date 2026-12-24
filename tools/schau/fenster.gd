@@ -1,10 +1,14 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Jede Seite des Startbildschirms und jedes Fenster im Spiel, voll mit Inhalt, in den fünf üblichen Bildgrößen:
 	## RES=3840x2160 tools/schauen.sh fenster tools/schau/fenster.gd 900
+	## Umgebung: BLICKE="13 18" nur Bilder, deren Name so anfängt, OBERFLAECHE=1.1 Größe der Oberfläche (0.8 bis 1.1)
 	## Die Welt dahinter wird nicht gezeichnet (ohne Grafikkarte dauert ein Bild in 4K sonst halbe Minuten).
 	const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3440, 1440), Vector2i(3840, 2160)]
 
 	func _page(name: String) -> void:
+		var wanted: Array = Array(OS.get_environment("BLICKE").split(" ", false))
+		if not wanted.is_empty() and not wanted.any(func(start: String) -> bool: return name.begins_with(start)):
+			return
 		for extent: Vector2i in SIZES:
 			get_window().size = extent
 			await _shot("%s_%d" % [name, extent.x], 5)
@@ -20,6 +24,8 @@ class Driver extends "res://_schau/helfer.gd":
 
 	func run() -> void:
 		get_viewport().disable_3d = true
+		if OS.get_environment("OBERFLAECHE") != "":
+			Options.set_value("display", "ui_scale", float(OS.get_environment("OBERFLAECHE")))
 		var header: Dictionary = {"mode": "normal", "block_names": [], "class": "builder", "level": 8, "play_time": 36000.0, "saved_at": "24.12.2026 14:03"}
 		for game: int in [1, 2]:
 			SaveGame.write(1, header.merged({"game": game}), {"wood": 1})
@@ -59,4 +65,11 @@ class Driver extends "res://_schau/helfer.gd":
 		player.show_end("won", "Du hast das Lager des Gegners zerstört. Das hat 1 Stunde und 23 Minuten gedauert."); await _page("16_ende")
 		player._set_window(null)
 		player._set_map_view(true); await _page("17_karte")
+		for id: String in world._buildings_data.keys() + ["baustelle"]:  # in der Karte angeklickt
+			var site: bool = id == "baustelle"
+			var building: Building = BuildMode.BUILDING_SCENE.instantiate()
+			building.setup("barracks" if site else id, world._buildings_data["barracks" if site else id], Vector3i(0, 90, 0), site, world._village)
+			player._use_building(building); await _page("18_" + id)
+			player._set_window(null)
+			building.free()
 		Program.quit(get_tree())

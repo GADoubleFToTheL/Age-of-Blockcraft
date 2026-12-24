@@ -113,7 +113,9 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_interaction.world = world
 	_interaction.setup(terrain, library, blocks, items, inventory, float(player_data.get("mining_speed", 1.0)), village)
 	_hud.setup(inventory, items, buildings, enchantments)
-	_hud.building_chosen.connect(func(id: String) -> void: _build_mode.set_active(true, id))
+	_hud.building_chosen.connect(func(id: String) -> void:
+		_set_window(null)  # die Leiste ist auch neben dem offenen Gebäude-Fenster zu treffen
+		_build_mode.set_active(true, id))
 	_interaction.mining_progress_changed.connect(_hud.set_mining_progress)
 	_interaction.attack_charge_changed.connect(_hud.set_attack_charge)
 	_interaction.hint.connect(_hud.show_hint)
@@ -130,6 +132,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_hud.end_window.menu_requested.connect(func() -> void: menu_chosen.emit("menu"))
 	_map_view.setup(world, village, map_camera)
 	_map_view.hint.connect(_hud.show_hint)
+	_map_view.building_clicked.connect(_use_building)
 	_interaction.usable_building_changed.connect(func(building: Building) -> void:
 		_hud.show_interact_hint("" if building == null else "{interact}: %s benutzen" % String(building.data.get("name", "?"))))
 	inventory.changed.connect(_update_held)
@@ -525,9 +528,10 @@ func show_end(result: String, text: String) -> void:
 	_set_window(_hud.end_window, "release_mouse")
 
 
-## E auf ein fertiges Gebäude: öffnet das Fenster nach "opens" in buildings.json.
+## E auf ein fertiges Gebäude: öffnet das Fenster nach "opens" in buildings.json. In der Karte öffnet ein Klick für jedes dasselbe,
+## auch für Baustellen: Die Figur steht vielleicht weit weg, was ihre Hände braucht, geht von dort nicht.
 func _use_building(building: Building) -> void:
-	match String(building.data.get("opens", "")):
+	match "training" if _map_view.active else String(building.data.get("opens", "")):
 		"crafting":
 			_hud.inventory_window.show_station(building.building_id)  # dasselbe Fenster mit dem großen Raster
 			_set_window(_hud.inventory_window, "interact")
@@ -539,8 +543,8 @@ func _use_building(building: Building) -> void:
 		"stock":
 			_set_window(_hud.stock_window, "interact")
 		"training":
-			_hud.train_window.show_building(building)
-			_set_window(_hud.train_window, "interact")
+			_hud.train_window.show_building(building, _map_view.active)
+			_set_window(_hud.train_window, "map_view" if _map_view.active else "interact")
 	_used_building = building
 	_uses_building = _window != null
 

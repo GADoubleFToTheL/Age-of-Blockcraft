@@ -3,8 +3,9 @@
 		"name": "Sammler",
 		"age": 1,
 		"cost": {
-			"food": 50
+			"wood": 15
 		},
+		"train_time": 15.0,
 		"health": 25.0,
 		"speed": 4.0,
 		"carry_capacity": 10,

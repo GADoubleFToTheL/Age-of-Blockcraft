@@ -319,13 +319,18 @@ class Driver extends "res://_schau/helfer.gd":
 		if p.inventory.count("stick") < 2: await _lege("Stock", {"planks": [0]})
 		await _lege("Holz-Spitzhacke", {"planks": [1, 3, 5], "stick": [4, 7]})
 
+	## Klickt in der Karte auf das Dach der Kaserne und in ihrem Fenster auf „Ausbilden“.
 	func _soldat() -> void:
 		if _stand().begins_with("In Ausbildung"): await _warte(2.0); return
 		if _stand().begins_with("Es fehlen"): await _hole_was_fehlt(); return
-		if not await _an_gebaeude("barracks"): await _warte(5.0); return
-		for zeile: Node in hud.train_window._rows.get_children():
-			if (zeile.get_child(0) as Label).text.begins_with("Keulenkämpfer") and card._text.text.contains("Keulenkämpfer"):
-				await _klicke(_mitte(zeile.get_child(1)))
+		if not card._text.text.contains("Keulenkämpfer"): await _warte(5.0); return
+		await _zur_karte(); await _warte(1.0)
+		for b: Building in w._village.buildings:
+			if b.building_id != "barracks" or not b.is_finished(): continue
+			var haus: AABB = b.get_aim_aabb()
+			await _klicke(get_viewport().get_camera_3d().unproject_position(haus.get_center() + Vector3.UP * haus.size.y * 0.4))
+			if p._window != hud.train_window: print("* Die Kaserne ging nicht auf"); continue
+			await _klicke(_mitte(hud.train_window.get_button("clubman")))
 		await _warte(1.0)
 
 	func run() -> void:

@@ -57,7 +57,7 @@
 		},
 		{
 			"name": "Ersten Soldaten ausbilden",
-			"text": "Geh zur Kaserne, drück [{interact}] und klick beim Keulenkämpfer auf Ausbilden.",
+			"text": "Klick in der Karte [{map_view}] deine Kaserne an und beim Keulenkämpfer auf Ausbilden.",
 			"trigger": {"type": "milestone", "id": "first_soldier"},
 			"unit": "clubman",
 			"enemy": true

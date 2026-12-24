@@ -2,7 +2,8 @@ class Driver extends "res://_schau/helfer.gd":
 	## Das Gegner-Dorf über viele Spielminuten: was hat es wann, wie groß sind seine Angriffe?
 	## Umgebung: MODUS (Normal, Schnell, Lang), STUFE (Leicht, Mittel, Schwer), DAUER in Spielminuten (Vorgabe 90),
 	## RAID=aus (kein Angriff) oder tot (Angreifer fallen kurz vor dem Ziel, wie bei guter Verteidigung), HZ=30 rechnet gröber und schneller,
-	## LEICHT=1 lässt Figur und Anzeige weg, SPEICHERN=<Minute> legt einen Spielstand auf Platz 1.
+	## LEICHT=1 lässt Figur und Anzeige weg, SPEICHERN=<Minute> legt einen Spielstand auf Platz 1,
+	## VERLUST=<Minute>: Dann fallen vier seiner Sammler. Gemeldet wird, wann er wieder so viele hat.
 	var w: Node; var ai: AiVillage; var en: Village; var raids: int = 0
 	func _count(list: Array, key: String) -> Dictionary:
 		var r: Dictionary = {}
@@ -65,7 +66,7 @@ class Driver extends "res://_schau/helfer.gd":
 			w._player.process_mode = Node.PROCESS_MODE_DISABLED
 			for c: Node in w.get_tree().root.find_children("*", "CanvasLayer", true, false): c.process_mode = Node.PROCESS_MODE_DISABLED; c.visible = false
 		var ms0: int = Time.get_ticks_msec(); var naechste: float = ai._time if laden else 0.0; var war: bool = false; var schritt: String = ""; var start: float = 0.0
-		var alter: int = 1
+		var alter: int = 1; var verlust: float = float(OS.get_environment("VERLUST")) * 60.0; var soll: int = 0
 		var zeit_je: Dictionary = {}; var heim: Dictionary = {}; var vorher: Dictionary = {}; var letzte: float = ai._time; var n_bild: int = 0
 		var ausgegeben: Dictionary = {}; var baum_txt: String = ""
 		while ai._time < dauer * 60.0:
@@ -81,6 +82,14 @@ class Driver extends "res://_schau/helfer.gd":
 					if g.carried.is_empty() and not alt.is_empty():
 						for k: String in alt: heim[k] = int(heim.get(k, 0)) + int(alt[k])
 					vorher[g] = g.carried.duplicate()
+			if verlust > 0.0 and ai._time >= verlust or soll > 0:
+				var sammler: Array = en.units.filter(func(u: Villager) -> bool: return not u.can_fight())
+				if soll == 0:
+					soll = sammler.size(); verlust = 0.0
+					for s: Villager in sammler.slice(0, 4): s.take_damage(99999.0)
+					print("> %5.1f min  VERLUST: vier von %d Sammlern fallen" % [ai._time / 60.0, soll])
+				elif sammler.size() >= soll:
+					soll = 0; print("> %5.1f min  WIEDER VOLLZÄHLIG: %d Sammler" % [ai._time / 60.0, sammler.size()])
 			if en.research.age != alter:
 				alter = en.research.age; print("= %5.1f min  ZEITALTER %d" % [ai._time / 60.0, alter])
 			if OS.get_environment("SPEICHERN") != "" and ai._time > 60.0 * float(OS.get_environment("SPEICHERN")) and not ai._raiding:
