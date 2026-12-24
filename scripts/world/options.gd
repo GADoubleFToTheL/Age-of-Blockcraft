@@ -12,7 +12,7 @@ const UNLIMITED_FPS: float = 0.0
 ## Was der Spieler einstellen darf, je Abschnitt der Datei: eine Auswahl oder ein Bereich. Steht dort etwas anderes, gilt die Vorgabe.
 const CHOICES: Dictionary = {
 	"display": {"fullscreen": [true, false], "ui_scale": [0.8, 0.9, 1.0, 1.1], "fov": {"from": 60.0, "to": 90.0},
-		"guide": [true, false]},
+		"night_brightness": {"from": 0.7, "to": 2.0}, "guide": [true, false]},
 	"mouse": {"sensitivity": {"from": 0.05, "to": 2.0}, "invert": [true, false]},
 	"volume": {"master": {"from": 0.0, "to": 1.0}, "effects": {"from": 0.0, "to": 1.0}, "music": {"from": 0.0, "to": 1.0}},
 	"graphics": {"view_distance": [96.0, 128.0, 160.0, 192.0], "shadows": ["off", "simple", "fine"], "smooth": [false, true],

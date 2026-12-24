@@ -38,10 +38,10 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   der Figur nicht bis in die Bildecken reicht, wächst Ring um Ring, damit nie viel auf einmal ansteht, und schließt mit der Karte. Was nur das
   Auge geladen hat, gibt es für Dörfer und Einheiten nicht: `WorldAccess` antwortet, als wäre es nicht da (`map_eye`). So ändert Hinsehen
   nichts am Spiel.
-- **Tageszeit:** `Daylight` (`daylight.gd`, legt `world.gd` an) zählt die Uhr und stellt in jedem Bild Sonne, Umgebungslicht und Dunst, elfmal je Sekunde
-  auch den Himmel (`assets/sky/sky.gdshader`), nach der Tabelle in `data/daylight.json`. Zwischen zwei Zeilen wird überblendet. `hold(0.35)` hält die
+- **Tageszeit:** `Daylight` (`daylight.gd`, legt `world.gd` an) zählt die Uhr und stellt in jedem Bild Sonne oder Mond (dasselbe Licht), Umgebungslicht,
+  Dunst und Belichtung (nachts in der Karte heller, dazu der Regler „Helligkeit“), elfmal je Sekunde auch den Himmel (`assets/sky/sky.gdshader`), nach der Tabelle in `data/daylight.json`. Zwischen zwei Zeilen wird überblendet. `hold(0.35)` hält die
   Uhr mittags an: So machen es die Leistungs-Probe und alle Drehbücher, sonst wären Bilder und Messungen nicht vergleichbar. `horizon` ist zugleich die
-  Farbe des Dunstes, darum bleibt der Rand der Welt unsichtbar.
+  Farbe des Dunstes, darum bleibt der Rand der Welt unsichtbar. Wer wissen will, wie dunkel es draußen ist, fragt `night` (0 = Tag, 1 = Nacht).
 - **Dunkel unter der Erde:** `SkyMap` (`sky_map.gd`) merkt sich jede Blocksäule, deren oberster gewachsener Block fehlt, und rechnet daraus ein Bild von
   oben: ab welcher Höhe eine Säule freien Himmel hat und wie weit es sonst bis zur nächsten Öffnung ist. `skylight()` in
   `assets/skylight.gdshaderinc` macht daraus die Helligkeit an einem Bildpunkt, `SkyMap.openness` rechnet dasselbe für einen Ort. Ein neuer Shader für
@@ -81,7 +81,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `python3 tools/malen/{rohstoffe,werkzeug,ausruestung,faehigkeiten}.py [namen]` | Bilder der Gegenstände und Fähigkeiten: als Körper gerechnet und beleuchtet, rund eine Minute je Bild. Stil in `tools/malen/STIL_BILDER.md`, Übersicht danach in `/tmp/aob/malen/` |
 | `python3 tools/malen/figuren.py [namen]` | Einheiten, Klassen und die Waffen der Soldaten malen: Modell und Bild je Figur, zwei bis vier Minuten je Figur, `--probe` in einer Minute nur zum Ansehen. Werkbank dazu: `huellen.py`, Stil in `tools/malen/STIL.md` |
 | `tools/schauen.sh <name> tools/schau/figuren.gd 400` | alle Einheiten (blau und rot) und Klassen in acht festen Blicken, dazu gemessen, wie viel dunkler sie im Schatten sind. Einzelne Blicke mit `BLICKE="1 7"`, einzelne Figuren groß mit `ATELIER="clubman mage*"` |
-| `tools/schauen.sh <name> tools/schau/tageszeit.gd 1500` | ein Dorf zu jeder Zeile aus `data/daylight.json`: aus der Figur, zur Sonne und aus der Karte, dazu die Farbabstände. Einzelne Zeiten mit `ZEITEN="Morgen Abend"` |
+| `tools/schauen.sh <name> tools/schau/tageszeit.gd 1500` | ein Dorf zu jeder Zeile aus `data/daylight.json`: aus der Figur, zu Sonne oder Mond und aus der Karte. Dazu gemessen: ausgefressen, zugelaufen und Spanne je Bild, Abstand zwischen den Zeiten, nachts auch, wie weit sich Leute und Angreifer vom Boden abheben. Einzelne Zeiten mit `ZEITEN="Morgen Abend Nacht"` |
 | `python3 tools/malen/messen.py [namen]` | Kontrast, Wiederholung und Ränder der Block-Bilder in Zahlen |
 | `python3 tools/malen/ansicht.py <ordner> <bild.png> [namen]` | Block-Bilder in Sekunden ansehen, ohne das Spiel zu starten |
 | `tools/bauen.sh [verkauf] [commit]` | Windows-ZIP und Linux-Fassung aus dem letzten Commit; Datum und Kennung des Commits kommen in die Versionsnummer. Ohne `verkauf` wird es eine Testfassung (siehe „Berichte und Beenden“) |

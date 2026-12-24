@@ -97,6 +97,24 @@ func test_the_light_is_out_when_it_changes_places() -> void:
 	assert_int(changes).is_equal(2)
 
 
+## Nachts ist dasselbe Licht der Mond. Der Rauch leuchtet von selbst: Er wird mit dunkel, im Startbildschirm ist er wieder weiß.
+func test_at_night_the_moon_shines() -> void:
+	var clock: Daylight = _clock()
+	clock.hold(0.86)
+	assert_float(clock.night).is_equal(1.0)
+	assert_vector(clock._sun.basis.z).is_equal_approx(Daylight.direction(Daylight.angles(_data["moon"])), Vector3.ONE * 0.01)
+	assert_float(clock._sun.light_energy).is_greater(0.0)
+	assert_bool(clock._sun.visible).is_true()
+	var smoke: StandardMaterial3D = ((auto_free(Building.SMOKE.instantiate()) as GPUParticles3D).draw_pass_1 as QuadMesh).material
+	assert_bool(smoke.albedo_color.is_equal_approx(Color.html(_data["night_smoke"]))).is_true()
+	clock.hold(0.35)
+	assert_float(clock.night).is_equal(0.0)
+	assert_bool(smoke.albedo_color == Color.WHITE).is_true()
+	clock.hold(0.86)
+	clock.free()
+	assert_bool(smoke.albedo_color == Color.WHITE).is_true()
+
+
 func test_a_day_takes_as_long_as_the_data_says() -> void:
 	var clock: Daylight = _clock()
 	clock._process(450.0)

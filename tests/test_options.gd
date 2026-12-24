@@ -193,7 +193,7 @@ func test_every_control_changes_its_value() -> void:
 				assert_array(buttons.filter(func(other: Button) -> bool: return other.button_pressed)).is_equal([button])
 				assert_bool(GameData.load_game(GameData.SETTINGS_PATH) == before).is_equal(was_on)
 				controls += 1
-	assert_int(controls).is_equal(5 * 2 + 2 + 4 + 2 + 2 + 3 + 4 + 3 + 2 + 3 + 5)
+	assert_int(controls).is_equal(6 * 2 + 2 + 4 + 2 + 2 + 3 + 4 + 3 + 2 + 3 + 5)
 
 
 func test_f11_switches_the_button_too() -> void:
@@ -299,3 +299,24 @@ func test_graphics_reach_the_running_world() -> void:
 	var root: Window = get_tree().root
 	assert_int(root.screen_space_aa).is_equal(Viewport.SCREEN_SPACE_AA_SMAA)
 	assert_int(root.msaa_3d).is_equal(Viewport.MSAA_DISABLED)  # zeichnet helle Linien an jede Blockkante
+
+
+## Der Regler „Helligkeit“ macht nur das Dunkle heller, und zwar sofort: Im Esc-Menü steht die Uhr still. Die Karte ist nachts ohnehin heller.
+func test_brightness_reaches_the_night() -> void:
+	GameSession.load_save = false
+	var world: Node = auto_free(WORLD.instantiate())
+	add_child(world)
+	world._terrain.set_process(false)  # hier braucht niemand Boden
+	var clock: Daylight = world._daylight
+	clock.set_process(false)
+	for case: Array in [[0.35, 1.0, 1.0], [0.86, 1.5, 1.5 * float(clock._data["map_night"])]]:  # Uhrzeit, Bild der Figur, Karte
+		Options.reset("display")
+		clock.hold(case[0])
+		clock._process(1.0)  # so lange blendet es höchstens über
+		assert_float(world._environment.tonemap_exposure).is_equal(1.0)
+		Options.set_value("display", "night_brightness", 1.5)
+		assert_float(world._environment.tonemap_exposure).is_equal_approx(case[1], 0.001)
+		world._player._set_map_view(true)
+		clock._apply()
+		assert_float(get_viewport().get_camera_3d().environment.tonemap_exposure).is_equal_approx(case[2], 0.001)
+		world._player._set_map_view(false)

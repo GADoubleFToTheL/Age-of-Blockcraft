@@ -76,12 +76,12 @@ func _ready() -> void:
 
 	var settings: Dictionary = GameData.load_game(GameData.SETTINGS_PATH)
 	_terrain.max_view_distance = 512  # deckelt alle Betrachter; wie weit geladen wird, steht bei jedem selbst (Figur, Dörfer, Karte)
-	_apply_options(settings)
-	Options.start(get_tree()).changed.connect(_apply_options)
 	_daylight = Daylight.new()
 	_daylight.name = "Daylight"
 	add_child(_daylight)
 	_daylight.setup(GameData.load_game(GameData.DAYLIGHT_PATH), _sun, _environment, float(saved.get("daytime", 0.0)))
+	_apply_options(settings)
+	Options.start(get_tree()).changed.connect(_apply_options)
 
 	_village_view_distance = int(settings.get("village_view_distance", 96))
 	var items: Dictionary = GameData.load_game(GameData.ITEMS_PATH)
@@ -212,6 +212,7 @@ func _apply_options(settings: Dictionary) -> void:
 	_environment.fog_enabled = graphics["fog"]
 	_environment.ssao_enabled = graphics["ssao"]
 	_environment.glow_enabled = graphics["glow"]
+	_daylight.set_brightness(settings["display"]["night_brightness"])
 	var shadows: Dictionary = settings["shadow_levels"][graphics["shadows"]]
 	_sun.shadow_enabled = not shadows.is_empty()
 	if _sun.shadow_enabled:
@@ -271,7 +272,7 @@ func _process(delta: float) -> void:
 					Sounds.ui("unit_ready")  # Meldung ohne Ort: auch in der Karte und aus der Ferne zu hören
 
 
-## Welche leise Schleife hier passt: unter Tage, nahe an einem Dorf oder draußen. Es zählt, wo man hört, in der Karte also die Bildmitte.
+## Welche leise Schleife hier passt: unter Tage, nahe an einem Dorf, draußen oder draußen bei Nacht. Es zählt, wo man hört, in der Karte also die Bildmitte.
 ## Jede Grenze hat zwei Schwellen (hinein, hinaus), sonst wechselt es am Rand ständig.
 ## shortcut: Unter Tage ist alles unter der ursprünglichen Oberfläche, auch eine offene Grube; nach oben sehen, wenn das jemanden stört.
 func _surroundings() -> String:
@@ -287,7 +288,7 @@ func _surroundings() -> String:
 			if (building as Building).is_finished() \
 					and Combat.distance_to_box(place, (building as Building).get_aabb()) < float(_ambience["village"][int(_around == "village")]):
 				return "village"
-	return "outside"
+	return "night" if _daylight.night >= 0.5 else "outside"
 
 
 ## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".
