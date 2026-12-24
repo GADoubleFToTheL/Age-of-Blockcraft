@@ -36,6 +36,10 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Karte mit eigenem Auge** (24.12.2026, zu 1.3): Die Karte lädt Boden selbst nach, so weit wie die Sichtweite plus 80 Blöcke. Mehr Speicher (rund 34 MB), solange sie offen ist. Wer ganz im Dunst steht, lässt sich nicht auswählen. Der Dunst der Karte ist immer an, auch wenn `"fog"` aus ist: Er verdeckt, wo der Boden aufhört. Einstellen: `"view_extra"` bei `"map_camera"` in `data/settings.json`; Dunst abschaltbar machen: `own_haze` in `scripts/player/map_view.gd`.
 - **Testfassung statt Verkaufsfassung** (24.12.2026, zu 1.9): Bis zum Verkauf bekommst du die Fassung mit genauer Fehlersuche. Die ZIP ist dafür 103 statt 46 MB groß. `tools/bauen.sh verkauf` baut die kleine. Vor dem Verkauf muss mit ihr alles neu bedient werden.
 - **Mehr Rechenzeit für schönere Blöcke** (24.12.2026, zu 4.0): Steht man direkt vor dem Boden, dauert ein Bild auf dem Messrechner ohne Grafikkarte bis zu 11 % länger als mit den alten Bildern, sonst nicht messbar. Auf einer echten Grafikkarte misst es Aufgabe H.
+- **Kleinstes Fenster 960 × 540** (24.12.2026, zu 2.1): Kleiner lässt es sich nicht ziehen, sonst wird die Schrift unlesbar. Zurückdrehen: `SMALLEST_WINDOW` in `scripts/ui/main_menu.gd`.
+- **Erst umdrehen, dann schießen** (24.12.2026, zu 1.4): Wer einen Gegner im Rücken hat, verliert einmal rund 0,2 Sekunden. Im normalen Kampf ändert das nichts (nachgemessen, gleich viele Treffer), nur ein Überfall von hinten mit Maschinengewehren wirkt jetzt stärker. Zurückdrehen: `TURN_SECONDS` in `scripts/units/villager.gd` kleiner stellen.
+- **Karte: höchstens vier Arbeitsschläge zugleich** (24.12.2026, zu 6.1): Sonst wird aus einem großen Dorf ein Dauerrauschen. Kampf, Einsturz und Meldungen sind nicht begrenzt. Zurückdrehen: `"map_voices"` in `data/settings.json` (Musik und Pausenuhr zählen mit, 6 sind also vier Schläge), Hörweite: `"map_range"`.
+- **Durchsichtige Bäume in der Karte** (24.12.2026, zu 4.6): Nur Bäume, die vor einem Gebäude stehen, und nur in der Karte. Man sieht dort durch sie hindurch auf den Boden, ein Klick trifft das Haus dahinter. Zurückdrehen: sag Bescheid, es ist eine Zeile in `scripts/player/map_view.gd`.
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
 
 ## Etappe 1 – Reparieren
@@ -104,10 +108,9 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 
 Bauauftrag für 2.1 bis 2.6, mit allen Texten, Werten und Grenzen: `tools/bau/entwurf_2_einstellungen.md`. Reihenfolge: 2.1, dann 2.2 mit 2.3 und 2.4 zusammen, dann 2.5 und 2.6. Erst nach 1.3 und 1.6 beginnen.
 
-- [ ] **2.1 Schrift und Fenster wachsen mit dem Bildschirm** (klein)
-  Heute: Die Schrift ist immer 16 Bildpunkte hoch, in 4K kaum lesbar.
-  Fertig, wenn: Bilder aller Fenster in 1280x720, 1920x1080, 2560x1440, 3440x1440 und 3840x2160: Schrift mindestens 1,7 % der Bildhöhe, nichts ragt hinaus oder überlappt. 100 Bildpunkte Mausweg drehen in jeder Größe gleich weit. Klicks in der Karte treffen. Das Fenster hat eine Mindestgröße.
-  Hinweis: `window/stretch/mode=canvas_items`, `aspect=expand`, Grundgröße 1280x720. In `scripts/player/player.gd` dann `screen_relative` statt `relative`. Die Klick-Stellen in `tools/bau/bedienen_neues_spiel.txt` anpassen. Das Lager-Fenster braucht einen Rollbalken.
+- [x] **2.1 Schrift und Fenster wachsen mit dem Bildschirm** (klein) – fertig am 24.12.2026, Dauer rund 2 Std. 30 Min.
+  Ergebnis: Vom kleinen Laptop bis zum 4K-Bildschirm ist alles im Verhältnis gleich groß, scharf und ganz im Bild. Auf breiten Bildschirmen siehst du mehr Welt, die Anzeigen bleiben an ihren Ecken. Lange Listen (Dorf-Vorrat, Runentisch) rollen jetzt, statt aus dem Bild zu laufen. Die Maus dreht überall gleich schnell. Ein Test öffnet jedes Fenster voll beladen und schlägt an, wenn eines nicht mehr passt.
+  Zum Ausprobieren: Das Fenster größer und kleiner ziehen und dabei das Inventar offen lassen: Alles wächst mit.
 - [ ] **2.2 Einstellungs-Fenster und Vollbild** (mittel)
   Ziel: Ein gemeinsames Fenster, erreichbar aus Startbildschirm und Esc-Menü: Vollbild (Vorgabe an, auch F11), Größe der Oberfläche, Lautstärke gesamt, Geräusche, Musik. Verliert das Spiel den Vordergrund, öffnet sich das Esc-Menü.
   Fertig, wenn: Alle Werte sind nach einem Neustart noch da (Test). Nach der Meldung „Fenster nicht mehr vorne“ steht das Spiel (Test). Gesamt auf 0 ergibt völlige Stille.
