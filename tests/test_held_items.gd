@@ -157,6 +157,25 @@ func test_everything_without_a_model_shows_its_pictures() -> void:
 		assert_array(shown).override_failure_message("'%s' zeigt in der Hand %s" % [id, shown]).is_equal(wanted)
 
 
+## Was kein Modell hat, zeigt sein Bild. Dort, wo die Faust es hält, ist nirgends Luft dazwischen, auch nicht unter einem quer liegenden Stock.
+func test_pictures_rest_in_the_fist() -> void:
+	var items: Dictionary = _items()
+	var seen: int = 0
+	for id: String in items:
+		if items[id].has("places_block") or items[id].get("equipment", {}).has("model"):
+			continue
+		var held: Node3D = auto_free(HeldItem.create(items[id], {}))
+		var picture: Image = (load("res://assets/%s.png" % items[id]["icon"]) as Texture2D).get_image()
+		var lowest: int = 0
+		for y: int in picture.get_height():
+			for x: int in range(picture.get_width() / 2, picture.get_width() * 7 / 10):
+				lowest = y + 1 if picture.get_pixel(x, y).a > 0.0 else lowest
+		var foot: Vector3 = held.transform * (Vector3(0.1, 0.5 - float(lowest) / picture.get_height(), 0.0) * HeldItem.PICTURE_SIZE)
+		assert_float(foot.y).override_failure_message("'%s' schwebt: %.3f" % [id, foot.y]).is_equal_approx(HeldItem.PLACE.y - HeldItem.PICTURE_SIZE / 2.0, 0.005)
+		seen += 1
+	assert_int(seen).is_greater(15)
+
+
 ## Alles in der Hand sieht aus wie die Welt ringsum: nachts grauer, im Stollen dunkel, und in der Ich-Sicht steckt es nie in einer Wand.
 func test_everything_in_the_hand_looks_like_the_world_around() -> void:
 	var items: Dictionary = _items()

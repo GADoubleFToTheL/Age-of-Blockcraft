@@ -17,6 +17,8 @@ const PICTURE_TURN := Vector3(0.0, -12.0, -6.0)
 const SIDES: Dictionary[Vector3, int] = {Vector3(-90, 0, 0): 0, Vector3(90, 0, 0): 2,
 	Vector3.ZERO: 1, Vector3(0, 90, 0): 1, Vector3(0, 180, 0): 1, Vector3(0, 270, 0): 1}
 
+static var _airs: Dictionary[String, float] = {}  ## Bilddatei -> siehe _air_below; gemerkt, weil das Bild dafür von der Grafikkarte zurückkommt
+
 
 static func create(item: Dictionary, blocks: Dictionary) -> Node3D:
 	var block: Dictionary = blocks.get(item.get("places_block", ""), {})
@@ -37,6 +39,7 @@ static func create(item: Dictionary, blocks: Dictionary) -> Node3D:
 		_add_side(mesh, PICTURE_SIZE, 0.0, Vector3.ZERO, picture, item)
 		held.mesh = mesh
 		held.rotation_degrees = PICTURE_TURN
+		held.translate_object_local(Vector3.DOWN * _air_below(picture) * PICTURE_SIZE)
 	else:
 		held.mesh = _cube(block)
 		held.rotation_degrees = CUBE_TURN
@@ -52,6 +55,17 @@ static func _cube(block: Dictionary) -> ArrayMesh:
 		var sheet: Texture2D = load(BlockLibrary.TILE_DIR + faces[SIDES[turn]] + ".png") if textured else null
 		_add_side(mesh, CUBE_SIZE, CUBE_SIZE / 2.0, turn, sheet, block)
 	return mesh
+
+
+## Wie viel vom Bild unten leer ist, dort wo die Faust es hält (rechts der Mitte): Unter einem quer liegenden Stock ist Luft, er schwebte sonst.
+static func _air_below(picture: Texture2D) -> float:
+	if picture == null:
+		return 0.0
+	if not _airs.has(picture.resource_path):
+		var image: Image = picture.get_image()
+		var part: Rect2i = image.get_region(Rect2i(image.get_width() / 2, 0, image.get_width() / 5, image.get_height())).get_used_rect()
+		_airs[picture.resource_path] = 1.0 - float(part.end.y) / image.get_height() if part.has_area() else 0.0
+	return _airs[picture.resource_path]
 
 
 ## thing: Block oder Gegenstand. Ohne Bild zeigt die Seite nur seine Farbe.
