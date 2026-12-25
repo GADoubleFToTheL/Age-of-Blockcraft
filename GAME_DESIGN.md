@@ -168,6 +168,11 @@ Gebäude (800 Stein, 60 Eisen, 200 Mana, vier Minuten Bauzeit für einen Bauende
   Sekunden schlägt das Licht einmal je Sekunde, immer kräftiger, die Uhr wird größer, und das Summen schwillt an. Mehr als drei Blitze je Sekunde wären gefährlich.
   Am Ende flammt alles drei Sekunden lang auf, erst dann kommt das Fenster. Fällt es, reißt die Säule von unten her ab.
 - Zwischen den Hörnern geht man hindurch, zu treffen ist es dort trotzdem.
+- **Läuft dein Portal, kommt der Gegner mit allen Soldaten**, auch mit der Wache, und Neue folgen zu dritt. Unterwegs hält ihn nur auf, wer kämpft oder schießt, keine
+  Hütten und keine Sammler. Wer ihm davonläuft, lockt ihn nicht weg. Ist das Portal zerstört, kehrt er um.
+- **Der Gegner baut selbst eins.** Ab Minute 75 erforscht er nur dafür die Magie, ab Minute 118 baut er („Mittel“, `after` im `plan`). Den Kristall graben seine Sammler,
+  sein Schrein macht Mana daraus, geschenkt wird ihm nichts. Beginnt er mit dem Bau, sagt es eine Meldung. Steht es, schaltet er es sofort ein, und alle seine Leute
+  bleiben daheim. Fällt es, baut er ein neues, sobald er es bezahlen kann. Laufen beide, verteidigt er seins, wenn es zuerst fertig wäre, sonst greift er deins an.
 
 **Abgrenzung zu den Klassen (6e):** Fähigkeiten der Klasse sind angeboren, gelten ab der Steinzeit und kosten Energie,
 kein Mana. Der Magie-Baum bleibt Sache des Dorfes (Gebäude, Einheiten, Verzauberungen) und steht jeder Klasse offen.
@@ -625,7 +630,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 **Bewusste Abweichungen vom ursprünglichen Konzept:**
 - Die Kaserne gibt es schon in der Steinzeit (sonst gäbe es den Keulenkämpfer nie).
 - Einheiten kosten Holz, Bronze, Eisen und Schießpulver. Nahrung gibt es nicht.
-- Die KI nutzt keine Magie.
+- Die KI nutzt Magie nur für das Große Portal (siehe 5), verzaubert also nichts.
 - Die KI bekommt nichts geschenkt (`help_per_minute` ist leer). Erze findet sie nur mit Glück beim Graben. Die Eisenzeit erreicht
   sie im Modus Normal auf „Mittel“ nach 20 bis 28 Minuten, auf „Schwer“ nach 19 bis 28, auf „Leicht“ nach 39 bis 51.
 

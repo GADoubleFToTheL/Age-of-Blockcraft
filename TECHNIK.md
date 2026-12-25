@@ -87,6 +87,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   `"light"`). `left` ist die Uhr: `OFF` = aus, über 0 = sie läuft, 0 = geschafft. Sie zählt mit `delta`, steht also im Esc-Menü, und liegt im Spielstand beim
   Gebäude. `World` hört auf `started`, `held` und `destroyed` (Meldung, Horn, `counts["portal"]`, Spielende), `Hud._show_portals` zeigt die Zeilen, und
   `Portal.running(village)` sagt jedem, ob eins läuft. Getroffen wird die ganze Scheibe im Ring, obwohl man zwischen den Hörnern hindurchgeht.
+  Was der Gegner tut, steht in `AiVillage._storm`: das eigene einschalten und daheim bleiben oder mit allen gegen das andere ziehen. Mana macht er in
+  `_convert_missing` aus Kristall, kurz bevor er bezahlt.
 - **Spielende:** `World._check_end` fragt `GameMode.outcome`, `_summary` stellt die Bilanz aus Spielzeit, Zeitalter, Klasse und `Village.counts` zusammen,
   `EndWindow` zeigt sie. Stände von vor den Zählern bekommen beim Laden `counts["incomplete"]`, dann sagt das Fenster dazu, dass Zahlen fehlen.
   Für den Sieg zählt der leichteste Schwierigkeitsgrad, auf dem die Partie lief (`_easiest`, im Stand unter `end`). `Wins` merkt sich je Klasse die gewonnenen in
@@ -503,6 +505,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | `dorf.gd` | Was hat das Gegner-Dorf wann, wie groß sind seine Angriffe, wie viele Sammler sind nachts weit draußen? (Nur hier läuft die Uhr mit, sonst ist immer Mittag.) Mit `SPIELER=1` wirtschaftet daneben ein zweites Dorf, das wie ein Spieler alles bauen und erforschen will, ohne Angriffe und ohne Magie: Wie viele Punkte bleiben ihm übrig? `WAHL=<Forschung>` nimmt bei „eins von beiden“ die andere Seite | wie oben |
 | `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? Mit `PAARE="machine_gunner:6/pistoleer:10"`: Welcher Trupp gewinnt ohne die Figur, egal wer angreift? | wie oben, die Paare mit `--headless --fixed-fps 60 --disable-render-loop` |
 | `turm.gd` | Wie viel hält ein Wachturm gegen den ersten Angriff, allein und neben Verteidigern? | wie `sturm.gd` |
+| `portal.gd` | Hält das Große Portal des Spielers, wenn der Gegner mit 20 oder 8 Soldaten kommt? Mit `BAU=1`: Baut der Gegner seins, schaltet er es ein, gewinnt er? Mit `KRISTALL=0` dazu: Wie schnell graben seine Leute den Kristall? | wie `sturm.gd` |
 | `chaos.gd` | Verträgt das Spiel wildes Durcheinander ohne Fehler? | `--headless --fixed-fps 60 --disable-render-loop` |
 | `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? Mit `TEIL=kampf`: Was kosten Treffer, Splitter und Explosionen im Kampf 25 gegen 25? Auf vollem Rechner dazu `RUHE=1`, das misst nur sie. Mit Bild misst derselbe Aufruf das Zeichnen. Mit `TEIL=turm`: Was kosten zwölf Wachtürme und acht Tore bei 200 Leuten? | `--headless --max-fps 60`, Kampf und Turm mit `--headless --fixed-fps 60 --disable-render-loop` |
 | `ton.gd` | Wie laut kommt jeder Ton beim Spieler an, übersteuern 40 hämmernde Leute mit Rakete, was hört man im Dorf, in der Karte, in Ruhe? Mit `TEIL=musik`: Wie laut ist jedes Musikstück, wie klingt der Wechsel zur Kampfmusik? Mit `TEIL=umgebung`: die Schleifen draußen, unter Tage, am Dorf und nachts. Braucht `ffmpeg`, läuft in Echtzeit. | wie `tempo.gd` |

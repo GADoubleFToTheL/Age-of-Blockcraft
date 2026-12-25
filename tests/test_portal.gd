@@ -217,6 +217,36 @@ func test_the_portal_of_the_enemy_is_lost_after_five_minutes() -> void:
 	assert_str(_world._player._hud.end_window._text.text).is_equal("Das Hauptlager des Gegners ist zerstört.")
 
 
+## Ein fertiges Lager für den Gegner: Ohne plant er nichts.
+func _camp() -> void:
+	var data: Dictionary = {"name": "Lager", "size": [3, 3, 3], "dropoff": true}
+	_world._on_building_placed(BuildMode.place("storehouse", data, Vector3i(150, 20, 0), _foe, null, null, _world.get_node("Buildings"), false))
+
+
+## Er sagt beim Bauen Bescheid, schaltet von selbst ein und gewinnt, wenn man ihn lässt. Sein Alarm gilt auch nach dem Laden.
+func test_the_enemy_uses_it_like_the_player() -> void:
+	_start()
+	_camp()
+	var portal: Portal = _place(_foe)
+	assert_str(_hud()._hint.text).is_equal("%s: Ein Großes Portal ist im Bau. Zerstöre es, ehe es läuft!" % _foe.name)
+	_world._ai.think()
+	assert_object(Portal.running(_foe)).is_same(portal)
+	portal._process(300.0)
+	assert_str(_world._reported).is_equal("lost")
+	_world.free()
+
+	_start()
+	_camp()
+	_place(_own).start()
+	_world._add_unit(_foe, "clubman", "", Vector3(150, 24, 8))
+	assert_bool(await _world.save_game()).is_true()
+	_world.free()
+	_start("normal", true)
+	assert_bool(_foe.units[0].is_attacking()).is_false()
+	_world._ai.think()
+	assert_object(_foe.units[0].foe()).is_same(Portal.running(_own).building)
+
+
 func test_the_portal_of_the_enemy_can_be_destroyed() -> void:
 	_start()
 	var portal: Portal = _place(_foe)

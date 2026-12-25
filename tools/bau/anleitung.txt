@@ -181,8 +181,13 @@ Du kannst jetzt auch gewinnen, ohne das Lager des Gegners zu zerstören.
 - Steht es, geh hin, drück E und klick auf "Einschalten". Eine Säule aus Licht
   schießt in den Himmel, und oben links läuft die Uhr. Bleibt das Portal fünf
   Minuten stehen, hast du gewonnen.
+- Sobald es läuft, kommt der Gegner mit allen seinen Soldaten. Stell deine
+  Leute und ein paar Wachtürme davor, ehe du klickst.
 - Wird es vorher zerstört, darfst du ein neues bauen, und die Uhr beginnt von
   vorn.
+- Der Gegner kann das auch, auf "Mittel" frühestens nach zwei Stunden. Läutet
+  die Glocke und steht am Himmel eine Säule aus Licht, dann zerstöre sein
+  Portal, ehe die Uhr oben links abläuft. Seine Leute sind dann alle daheim.
 - In der Endlosen Welt gibt es kein Ende. Dort bringt es dir 50 Forschungspunkte
   und leuchtet weiter.
 

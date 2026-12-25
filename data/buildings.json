@@ -374,6 +374,7 @@
 			"mana": 200
 		},
 		"health": 4000.0,
+		"worth": 1000.0,
 		"build_time": 240.0,
 		"size": [
 			7,

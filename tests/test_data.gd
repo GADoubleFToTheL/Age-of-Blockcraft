@@ -440,7 +440,7 @@ func test_ores_in_jobs_are_reachable() -> void:
 		for job: Dictionary in unit.get("jobs", {}).values():
 			for block_id: String in job.get("blocks", []):
 				var ore: Dictionary = _blocks.get(block_id, {}).get("ore", {})
-				if ore.is_empty():
+				if ore.is_empty() or block_id == "crystal_ore":  # danach graben nur freie Leute mit ihrer tieferen Treppe, die prüft test_work_data
 					continue
 				assert_int(int(ore.get("min_depth", 1))).override_failure_message("Erz '%s' liegt zu tief für die Treppe" % block_id).is_less_equal(reach)
 				assert_int(int(ore.get("max_depth", 1))).is_greater_equal(int(ore.get("min_depth", 1)))

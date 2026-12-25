@@ -369,6 +369,8 @@ func _surroundings() -> String:
 ## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".
 func _on_building_placed(building: Building) -> void:
 	_watch_building(building)
+	if building.portal != null and building.village != _village:
+		_tell(building.village.name + ": Ein Großes Portal ist im Bau. Zerstöre es, ehe es läuft!")
 	if building.is_finished():
 		_on_building_finished(building)
 	else:
