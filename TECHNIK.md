@@ -85,7 +85,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `python3 tools/malen/fackel.py` | Modell der Fackel, eine Sekunde. Es nutzt Bauteile und Bild der Häuser: nach jeder Änderung an `hausblatt.py` neu starten, sonst sitzen Holz und Stein falsch |
 | `tools/schauen.sh <name> tools/schau/figuren.gd 400` | alle Einheiten (blau und rot) und Klassen in acht festen Blicken, dazu gemessen, wie viel dunkler sie im Schatten sind. Einzelne Blicke mit `BLICKE="1 7"`, einzelne Figuren groß mit `ATELIER="clubman mage*"` |
 | `tools/schauen.sh <name> tools/schau/hand.gd 1500` | die Hand der Ich-Sicht bei jeder Klasse und jeder Art von Gegenstand, im Gehen, Springen, Fallen und Schießen, dazu Sprung und Fall von außen. Mit `EXTRA="--fixed-fps 60"`, einzelne Blicke mit `BLICKE="tafel sprung"` |
-| `tools/schauen.sh <name> tools/schau/wirkung.gd 900` | Treffer, Besiegte, roter Bildrand und Niederlage als Bildfolgen mit festen Zeiten. Mit `EXTRA="--fixed-fps 60"`, einzelne mit `BLICKE="treffer tod"` |
+| `tools/schauen.sh <name> tools/schau/wirkung.gd 900` | Treffer, Besiegte, roter Bildrand, Niederlage und Abbau als Bildfolgen mit festen Zeiten. Mit `EXTRA="--fixed-fps 60"`, einzelne mit `BLICKE="treffer tod"` |
 | `tools/schauen.sh <name> tools/schau/tageszeit.gd 1500` | ein Dorf zu jeder Zeile aus `data/daylight.json`: aus der Figur, zu Sonne oder Mond und aus der Karte. Dazu gemessen: ausgefressen, zugelaufen und Spanne je Bild, Abstand zwischen den Zeiten, nachts auch, wie weit sich Leute und Angreifer vom Boden abheben. Einzelne Zeiten mit `ZEITEN="Morgen Abend Nacht"` |
 | `python3 tools/malen/oberflaeche.py [namen]` | Rahmen, Knöpfe, Felder und Zeichen der Fenster nach `assets/ui/` malen, alle zusammen in rund zwei Minuten. Feste Ränder je Bild in `TEILE`. Stil in `tools/malen/STIL.md`, „Bedienteile“ |
 | `python3 tools/malen/aufnahme.py [buildings/hut units/leader …]` | Bilder der Gebäude, Einheiten und Klassen für die Fenster nach `assets/icons/`, aufgenommen aus ihren Modellen. Ohne Namen alle. Nach jedem neuen Modell laufen lassen, danach `--import` |
@@ -259,8 +259,12 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   zum Ohr also ab `get_audio_listener_3d()` messen, nicht ab der Kamera.
 
 **Wirkungen fürs Auge**
-- `Effects` (`scripts/world/effects.gd`) zeigt alles Kurzlebige: Aufblitzen und Besiegte. Neue Wirkungen rufen dort an (`Effects.hit(…)`) und legen nie
-  eigene Teilchen-Knoten an. Feste Obergrenzen stehen oben in der Datei. Ohne Welt tun die Aufrufe nichts.
+- `Effects` (`scripts/world/effects.gd`) zeigt alles Kurzlebige: Aufblitzen, Besiegte, Splitter und Staub. Neue Wirkungen rufen dort an (`Effects.hit(…)`)
+  und legen nie eigene Teilchen-Knoten an. Feste Obergrenzen stehen oben in der Datei. Ohne Welt tun die Aufrufe nichts.
+- Splitter und Wolken sind je ein fester Vorrat (`MultiMesh`). Das Programm schreibt beim Losfliegen einmal Ort, Richtung und Zeit, den Flug rechnet die
+  Grafikkarte (`assets/effects/`). Sind alle unterwegs, geht das älteste.
+- `Sounds.at` und `Sounds.ui` sagen zurück, ob der Ton kam, und nur dann fliegen Splitter: Bild und Ton gehören zusammen.
+- Farbe der Splitter: `"color"` in `data/blocks.json`. In `cracks.png` sagt die Helligkeit eines Punkts, ab welchem Fortschritt er ein Riss ist.
 - Eine Figur blitzt höchstens alle 0,35 s (`Figure.FLASH_PAUSE`).
 
 **Einheiten**

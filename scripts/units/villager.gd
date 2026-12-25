@@ -1228,7 +1228,8 @@ func _mine(delta: float) -> void:
 		return
 	var duration: float = mining_duration(float(_world.blocks.get(block_name, {}).get("hardness", 0.0)))
 	_mine_progress += delta / maxf(duration, 0.05)
-	Sounds.at(Sounds.of_block("hit", _world.blocks.get(block_name, {})), Vector3(_mine_cell) + Vector3.ONE * 0.5, self)
+	if Sounds.at(Sounds.of_block("hit", _world.blocks.get(block_name, {})), Vector3(_mine_cell) + Vector3.ONE * 0.5, self):
+		Effects.chips(AABB(_mine_cell, Vector3.ONE), global_position + Vector3.UP, _world.blocks.get(block_name, {}), 2)
 	if _mine_progress < 1.0:
 		return
 	_world.remove(_mine_cell)

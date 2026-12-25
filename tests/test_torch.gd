@@ -202,6 +202,19 @@ func test_an_enemy_in_front_of_the_torch_comes_first() -> void:
 	unit.free()
 
 
+func test_a_block_cracks_but_a_torch_does_not() -> void:
+	var cell: Vector3i = _feet + Vector3i(0, 1, -2)
+	var mining: BlockInteraction = _world._player._interaction
+	for block: String in ["dirt", "torch"]:
+		_access.set_block(cell, block)
+		mining._mine_step(cell, 0.001)
+		assert_float(mining._mining_progress).is_greater(0.0)
+		assert_bool(mining._cracks.visible).is_equal(block == "dirt")  # um den Stiel der Fackel hingen sie in der Luft
+		mining._set_progress(0.0)
+		assert_bool(mining._cracks.visible).is_false()
+		_access.remove(cell)
+
+
 func test_torches_need_fire() -> void:
 	var recipes: Dictionary = GameData.load_json(GameData.RECIPES_PATH)
 	var research := Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), GameData.load_json(GameData.ITEMS_PATH))

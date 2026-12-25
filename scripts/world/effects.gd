@@ -1,17 +1,37 @@
 class_name Effects
 extends Node3D
-## Zeigt alles Kurzlebige. Was Sounds fürs Ohr ist, ist Effects fürs Auge: Der Rest des Spiels nennt nur, was geschieht, z. B. Effects.hit(…).
+## Zeigt alles Kurzlebige: Aufblitzen, Besiegte, Splitter, Staub, Feuer, steckende Pfeile. Was Sounds fürs Ohr ist, ist Effects fürs Auge:
+## Der Rest des Spiels nennt nur, was geschieht, z. B. Effects.burst(…), und legt nie eigene Teilchen an.
 ## Ohne Welt (Startbildschirm, Tests) tun die Aufrufe nichts. Beim Speichern zählt nichts davon mit.
+## Splitter und Wolken sind je ein Vorrat für das ganze Spiel: Das Programm schreibt nur, wo, wohin und wann eins losfliegt, den Flug rechnet
+## die Grafikkarte (splinter.gdshader, puff.gdshader). Darum kosten fliegende Teilchen den Prozessor nichts.
 
-const MOST_FALLEN: int = 24  ## beide Völker zusammen; ist es voll, geht der Älteste
+enum { CHIP, PUFF }  ## Splitter und Wolke
+
+const MOST: Array[int] = [384, 192]  ## so viele Splitter und Wolken gibt es, für beide Völker zusammen; ist alles unterwegs, geht das Älteste
+const MOST_FALLEN: int = 24  ## ebenso Besiegte …
+const MOST_STUCK: int = 32  ## … und steckende Pfeile
+const MOST_BURSTS: int = 4  ## so viele Blöcke zerspringen in einem Bild: Ein Krater nimmt bis zu 65 auf einmal weg
+const CHIP_VIEW: float = 24.0  ## weiter weg ist ein Splitter kleiner als drei Bildpunkte
 const LYING: float = 1.8  ## so viele Sekunden nach dem letzten Treffer verblasst ein Besiegter …
 const FADING: float = 0.6  ## … und so lange dauert das
-const GRAVITY: float = 16.0  ## Blöcke je Sekunde²
+const STICKING: float = 6.0  ## so lange steckt ein Pfeil
+const GRAVITY: float = 16.0  ## Blöcke je Sekunde², wie in splinter.gdshader
+const SLANT: float = deg_to_rad(40.0)  ## so schräg steckt er im Boden
+const SHINING: float = 0.25  ## so lange leuchtet eine Explosion
 
 static var _node: Effects
 
 var _world: WorldAccess
 var _fallen: Array[Fallen] = []
+var _stuck: Array[Stuck] = []
+var _pools: Array[MultiMesh] = []
+var _looks: Array[ShaderMaterial] = []
+var _next: Array[int] = [0, 0]  ## je Vorrat: dieses Teilchen fliegt als nächstes
+var _now: float = 0.0  ## Uhr aller Teilchen, steht im Esc-Menü
+var _broken: Array[Array] = []  ## seit dem letzten Bild verschwundene Blöcke: [Mitte, Block]
+var _flashed: float = -INF  ## so spät war der letzte helle Ball
+var _light := OmniLight3D.new()  ## eins für alle Explosionen
 
 
 ## Ein Besiegter: Von ihm ist nur noch die sichtbare Gestalt da. Er ist kein Ziel, steht niemandem im Weg und zählt nirgends mit.
@@ -21,9 +41,45 @@ class Fallen:
 	var speed: float = 0.0  ## so schnell fällt er, wenn der Boden unter ihm weg ist
 
 
+## Ein Pfeil oder Speer, der danebenging: nur noch sein Aussehen.
+class Stuck:
+	var look: Node3D
+	var cell: Vector3i  ## Block, in dem er steckt
+	var age: float = 0.0
+
+
 func setup(world: WorldAccess) -> void:
 	_world = world
 	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF  # sonst gleitet Neues einen Rechenschritt lang von dort herüber, wo das Alte lag
+	for kind: int in [CHIP, PUFF]:
+		_add_pool(kind)
+	_light.visible = false
+	add_child(_light)
+
+
+## Immer im Bild: Leer kostet ein Vorrat nichts, und sein Shader ist schon hinter dem Ladebild fertig.
+func _add_pool(kind: int) -> void:
+	var look := ShaderMaterial.new()
+	look.shader = load("res://assets/effects/%s.gdshader" % ["splinter", "puff"][kind])
+	if kind == PUFF:
+		look.set_shader_parameter("picture", load("res://assets/effects/smoke.png"))
+	var pool := MultiMesh.new()
+	pool.transform_format = MultiMesh.TRANSFORM_3D
+	pool.use_colors = true
+	pool.use_custom_data = true
+	pool.mesh = BoxMesh.new() if kind == CHIP else QuadMesh.new()
+	pool.custom_aabb = AABB(Vector3.ONE * -1e4, Vector3.ONE * 2e4)
+	pool.instance_count = MOST[kind]
+	for i: int in MOST[kind]:
+		pool.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3.ZERO))
+		pool.set_instance_custom_data(i, Color(0.0, 0.0, 0.0, -1000.0))  # längst vorbei
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = pool
+	node.material_override = look
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+	_pools.append(pool)
+	_looks.append(look)
 
 
 func _enter_tree() -> void:
@@ -54,8 +110,100 @@ static func fall(figure: Figure) -> void:
 		_node._fallen.pop_front().figure.queue_free()
 
 
+## Ein Schlag auf einen Block (box): Splitter fliegen dem entgegen, der bei from steht. Nur rufen, wenn auch der Ton kam, so gehört beides zusammen.
+static func chips(box: AABB, from: Vector3, block: Dictionary, many: int) -> void:
+	if _node == null or not _node._is_near(box.get_center()):
+		return
+	var color := Color(block.get("color", "#ff00ff"))
+	var at: Vector3 = from.clamp(box.position, box.end)
+	var out: Vector3 = at.direction_to(from)
+	var drop: float = at.y - _node._ground_under(at + out * 0.3)
+	for i: int in many:
+		_node._throw(CHIP, at + _any(0.12), out * randf_range(1.2, 2.4) + _any(1.0) + Vector3.UP * randf_range(0.8, 2.0),
+			randf_range(0.05, 0.09), 0.8, drop, _shade(color, 0.14))
+
+
+## Ein Block ist weg: Er zerspringt und staubt. Verschwinden viele zugleich, sieht man es nur bei ein paar davon, über den Krater verteilt.
+static func burst(cell: Vector3i, block: Dictionary) -> void:
+	var middle: Vector3 = Vector3(cell) + Vector3.ONE * 0.5
+	if _node != null and _node._is_near(middle):
+		_node._broken.append([middle, block])
+
+
+func _shatter(middle: Vector3, block: Dictionary) -> void:
+	var color := Color(block.get("color", "#ff00ff"))
+	var ground: float = _ground_under(middle)
+	var thin: bool = block.has("model")  # eine Fackel: wenige Späne aus ihrem Stiel, kein Staub
+	for i: int in 4 if thin else 12:
+		var off := Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * (Vector3(0.3, 1.0, 0.3) if thin else Vector3.ONE)
+		var at: Vector3 = middle + off * 0.8
+		_throw(CHIP, at, off * randf_range(2.0, 4.5) + Vector3.UP * randf_range(1.0, 2.6), randf_range(0.08, 0.17), 1.0, at.y - ground, _shade(color, 0.14))
+	for i: int in 0 if thin else 2:
+		_throw(PUFF, middle + _any(0.2), _any(0.8), 1.3, 0.6, 0.5, _shade(color.lerp(Color("#d8cdb8"), 0.4), 0.05))
+
+
+## Explosion, radius = so weit reicht der Schaden: ein heller Ball, dann Feuer, das zu Rauch wird, Funken und ein Licht.
+static func blast(at: Vector3, radius: float, color: Color) -> void:
+	if _node == null:
+		return
+	if _node._now - _node._flashed >= Figure.FLASH_PAUSE:  # alle Explosionen zusammen blitzen höchstens dreimal in der Sekunde
+		_node._flashed = _node._now
+		_node._throw(PUFF, at + Vector3.UP * 0.4, Vector3.ZERO, radius * 2.2, 0.12, 1.0, Color(1.0, 0.92, 0.72, 2.0))
+		_node._light.global_position = at + Vector3.UP
+		_node._light.omni_range = radius * 3.0
+		_node._light.light_color = color.lerp(Color.WHITE, 0.3)
+	for i: int in 10:
+		var out: Vector3 = _any(1.0)
+		out.y = absf(out.y) * 0.9
+		_node._throw(PUFF, at + out * radius * 0.15, out * radius * randf_range(1.6, 2.8), radius * randf_range(0.75, 1.05), randf_range(0.8, 1.2), 0.95, Color(color, 1.0))
+	for i: int in 6:
+		_node._throw(PUFF, at + _any(radius * 0.4) + Vector3.UP * 0.6, _any(0.6) + Vector3.UP * randf_range(1.5, 3.5), radius * randf_range(1.0, 1.35),
+			randf_range(1.5, 2.1), 0.65, _shade(Color("#7d756f"), 0.1), randf_range(0.1, 0.3))
+	for i: int in 16:
+		_node._throw(CHIP, at, _any(randf_range(7.0, 12.0)) + Vector3.UP * 3.0, randf_range(0.05, 0.1), randf_range(0.35, 0.6), 0.0, Color(1.0, 0.78, 0.35, 1.0))
+
+
+## Eine kleine Rauchwolke hinter einer Rakete oder Feuerkugel.
+static func trail(at: Vector3) -> void:
+	if _node != null:
+		_node._throw(PUFF, at, _any(0.2), 0.5, 0.5, 0.5, Color(Color("#9a938c"), 0.0))
+
+
+## Ein Geschoss, das danebenging, bleibt noch stecken. Nur sein Aussehen wandert hierher, es selbst endet wie jedes andere.
+static func stick(arrow: Node3D) -> void:
+	if _node == null:
+		return
+	var ahead: Vector3 = -arrow.global_basis.z
+	var stuck := Stuck.new()
+	stuck.cell = Vector3i((arrow.global_position + ahead * 0.25).floor())
+	if not _node._world.is_solid(stuck.cell):  # Einheiten zielen auf die Körpermitte: Was vorbeifliegt, landet einen halben Block weiter im Boden
+		var at: Vector3 = arrow.global_position + ahead * 0.5
+		var ground: int = _node._world.ground_y(floori(at.x), floori(at.z), floori(at.y), 4)
+		if ground == -1000:
+			return
+		stuck.cell = Vector3i(floori(at.x), ground - 1, floori(at.z))
+		arrow.global_position = Vector3(at.x, ground, at.z)
+		ahead = (ahead * Vector3(1.0, 0.0, 1.0)).normalized() * cos(SLANT) + Vector3.DOWN * sin(SLANT)
+		arrow.global_basis = Basis.looking_at(ahead, Vector3.UP if absf(ahead.normalized().y) < 0.99 else Vector3.RIGHT)
+	stuck.look = arrow.get_child(0) as Node3D
+	stuck.look.reparent(_node)
+	_node._stuck.append(stuck)
+	if _node._stuck.size() > MOST_STUCK:
+		_node._stuck.pop_front().look.queue_free()
+
+
 func _process(delta: float) -> void:
+	_now += delta
+	_broken.shuffle()
+	for entry: Array in _broken.slice(0, MOST_BURSTS):
+		_shatter(entry[0], entry[1])
+	_broken.clear()
+	for look: ShaderMaterial in _looks:
+		look.set_shader_parameter("now", _now)
+	_light.light_energy = 3.0 * maxf(0.0, 1.0 - (_now - _flashed) / SHINING)
+	_light.visible = _light.light_energy > 0.0
 	_fallen = _fallen.filter(_lies.bind(delta))
+	_stuck = _stuck.filter(_sticks.bind(delta))
 
 
 ## Ein Bild weiter; false = er ist weg.
@@ -74,3 +222,48 @@ func _lies(fallen: Fallen, delta: float) -> bool:
 	if at != fallen.figure.global_position:
 		fallen.figure.global_position = at
 	return true
+
+
+## Ebenso ein Pfeil: Er verschwindet auch, sobald sein Block weg ist.
+func _sticks(stuck: Stuck, delta: float) -> bool:
+	stuck.age += delta
+	if stuck.age < STICKING and _world.is_solid(stuck.cell):
+		return true
+	stuck.look.queue_free()
+	return false
+
+
+## Schickt ein Teilchen los; was die Zahlen bedeuten, lesen die beiden Shader genau so wieder heraus. size in Blöcken, life in Sekunden.
+## last: beim Splitter, wie viele Blöcke tiefer er liegen bleibt, bei der Wolke ihre Deckkraft. color.a: 0 = matt, ab 1 = glüht.
+func _throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0) -> void:
+	var i: int = _next[kind]
+	_next[kind] = (i + 1) % MOST[kind]
+	_pools[kind].set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(size, life, maxf(last, 0.01))), at))
+	_pools[kind].set_instance_color(i, color.srgb_to_linear())
+	_pools[kind].set_instance_custom_data(i, Color(speed.x, speed.y, speed.z, _now + delay))
+
+
+func _is_near(at: Vector3) -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	return camera != null and camera.global_position.distance_to(at) <= CHIP_VIEW
+
+
+## Höhe des Bodens darunter, höchstens sechs Blöcke tief gesucht.
+func _ground_under(at: Vector3) -> float:
+	var cell := Vector3i(at.floor())
+	for i: int in 6:
+		if _world.is_solid(cell + Vector3i.DOWN):
+			break
+		cell.y -= 1
+	return cell.y
+
+
+## Irgendeine Richtung, so lang.
+static func _any(length: float) -> Vector3:
+	return Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)).normalized() * length
+
+
+## Dieselbe Farbe, zufällig bis zu diesem Anteil heller oder dunkler, und ohne Glut.
+static func _shade(color: Color, by: float) -> Color:
+	var light: float = randf_range(1.0 - by, 1.0 + by)
+	return Color(color.r * light, color.g * light, color.b * light, 0.0)

@@ -49,6 +49,7 @@ var _trigger_used: bool = false  ## bei diesem Halten ist schon ein Schuss gefal
 var _refused: bool = false  ## bei diesem Halten hieß es schon „geht nicht“
 var _lucky: bool = false  ## Glück-Wurf für den Block, der gerade abgebaut wird
 var _cursor: MeshInstance3D
+var _cracks: MeshInstance3D  ## Risse auf dem Block im Fadenkreuz, sie wachsen mit dem Abbau
 var _village: Village
 
 @onready var _player: Player = get_parent()
@@ -70,6 +71,17 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_cursor.mesh = _create_wirecube_mesh()
 	_cursor.visible = false
 	terrain.add_child(_cursor)
+	var look := ShaderMaterial.new()
+	look.shader = load("res://assets/effects/cracks.gdshader")
+	look.set_shader_parameter("picture", load("res://assets/effects/cracks.png"))
+	_cracks = MeshInstance3D.new()
+	_cracks.mesh = BoxMesh.new()
+	_cracks.material_override = look
+	_cracks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_cracks.position = Vector3.ONE * 0.5
+	_cracks.scale = Vector3.ONE * 1.004  # knapp über der Oberfläche des Blocks
+	_cracks.visible = false
+	_cursor.add_child(_cracks)
 
 
 ## true, wenn ein Block an dieser Stelle den Körper der Figur überlappen würde.
@@ -291,7 +303,10 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	var duration: float = mining_time(float(block.get("hardness", 0.0)),
 		_player.stat("mining_speed", _mining_speed, fits) * (1.0 if harvest else no_harvest_speed))
 	_set_progress(1.0 if duration <= 0.0 else _mining_progress + delta / duration)
-	Sounds.ui(Sounds.of_block("hit", block))  # nicht am Ort des Blocks: Neben zwanzig Leuten bei der Arbeit wäre kein Platz mehr dafür
+	if block.has("model"):
+		_cracks.visible = false  # eine Fackel ist mit einem Schlag weg, und um sie herum hingen die Risse in der Luft
+	if Sounds.ui(Sounds.of_block("hit", block)):  # nicht am Ort des Blocks: Neben zwanzig Leuten bei der Arbeit wäre kein Platz mehr dafür
+		Effects.chips(_cursor.transform * AABB(Vector3.ZERO, Vector3.ONE), _head.global_position, block, 4 if fits else 2)
 	if _mining_progress >= 1.0:
 		world.remove(position)
 		if not drop.is_empty():
@@ -427,6 +442,8 @@ func _set_progress(value: float) -> void:
 	if value != _mining_progress:
 		_mining_progress = value
 		mining_progress_changed.emit(minf(value, 1.0))
+		_cracks.visible = value > 0.0
+		(_cracks.material_override as ShaderMaterial).set_shader_parameter("progress", value)
 
 
 ## Strahl von der Kamera aus, damit er in 1st und 3rd Person genau durchs Fadenkreuz geht.

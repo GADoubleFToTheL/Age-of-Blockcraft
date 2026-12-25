@@ -50,7 +50,7 @@ class Driver extends "res://_schau/helfer.gd":
 				await _take(id)
 				match name:
 					"wand": await _stand(Vector3(_at) + Vector3(7.5, 1.05, 3.4))
-					"schulter": _p._set_third_person(true)
+					"schulter": _p._set_third_person(true); await _f(30)  # so lange fährt die Kamera nach hinten
 					"karte": _p._set_map_view(true); await _f(60); await _settled(300.0)
 				_photo().save_png("res://%s_%s.png" % [name, "leer" if id == "" else "werkzeug"]); print("* ", name)
 				_p._set_third_person(false); if name == "karte": _p._set_map_view(false)
@@ -95,9 +95,9 @@ class Driver extends "res://_schau/helfer.gd":
 			var icon: Image = (load("%s%s.png" % [ItemSlot.ICON_DIR, items[ids[i]]["icon"]]) as Texture2D).get_image(); icon.convert(Image.FORMAT_RGBA8); var size: int = image.get_height() / 4; icon.resize(size, size, Image.INTERPOLATE_LANCZOS)
 			image.blend_rect(icon, Rect2i(0, 0, size, size), Vector2i(image.get_width() - size, image.get_height() / 4)); image.convert(Image.FORMAT_RGB8); images.append(image)
 			var figure: Figure = Figure.create("gatherer", 1.8, _w._village.cloth); _w.add_child(figure); shown.append(figure); figure.global_position = Vector3(_at) + Vector3(-4.7 + i % 8 * 1.5, 1.0, -14.0 + i / 8 * 5.0)
-			figure.rotation.y = PI - 0.9; figure.hold(ids[i]); figure.play("attack-melee-right"); figure._animations.advance(0.12); figure._animations.pause(); figure.set_process(false)
+			figure.rotation.y = PI + 0.9; figure.hold(ids[i]); figure.play("attack-melee-right"); figure._animations.advance(0.12); figure._animations.pause(); figure.set_process(false)
 		_sheet("werkzeuge", images, 4, 0.8, Rect2(0.5, 0.25, 0.5, 0.75)); images = []
-		for row: int in 2: camera.look_at_from_position(Vector3(_at) + Vector3(0.5, 3.0, -4.0 + row * 5.0), Vector3(_at) + Vector3(0.5, 2.0, -14.0 + row * 5.0)); camera.current = true; shown.slice(8).map(func(figure: Node3D) -> void: figure.visible = row == 1); await _f(5); images.append(_photo())
+		for row: int in 2: camera.look_at_from_position(Vector3(_at) + Vector3(0.5, 3.0, -4.0 + row * 5.0), Vector3(_at) + Vector3(0.5, 2.0, -14.0 + row * 5.0)); camera.current = true; shown.map(func(figure: Node3D) -> void: figure.visible = (shown.find(figure) >= 8) == (row == 1)); await _f(5); images.append(_photo())
 		_sheet("werkzeuge_aussen", images, 1, 1.0, Rect2(0, 0.2, 1, 0.6)); for figure: Node3D in shown: figure.queue_free()
 		camera.queue_free(); _p._camera.current = true; await _f(3)
 	## Stehen, Sprung, Fall mit leerer Hand, Werkzeug und Pistole, von vorn und von der Seite; dazu ein echter Sprung in der Schulter-Sicht.

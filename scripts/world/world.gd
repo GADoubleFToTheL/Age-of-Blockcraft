@@ -119,7 +119,8 @@ func _ready() -> void:
 	_lights.setup(_world_access, saved.get("lights", {}), sky_map)
 	_daylight.follow(_player, sky_map)
 	_world_access.removed.connect(func(pos: Vector3i, block_name: String) -> void:
-		Sounds.at(Sounds.of_block("break", blocks.get(block_name, {})), Vector3(pos) + Vector3.ONE * 0.5))
+		Sounds.at(Sounds.of_block("break", blocks.get(block_name, {})), Vector3(pos) + Vector3.ONE * 0.5)
+		Effects.burst(pos, blocks.get(block_name, {})))
 	_world_access.placed.connect(func(pos: Vector3i) -> void:
 		Sounds.at(Sounds.of_block("place", blocks.get(_world_access.block_at(pos), {})), Vector3(pos) + Vector3.ONE * 0.5))
 	Sounds.start_music()

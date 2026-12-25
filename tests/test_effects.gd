@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Alles Kurzlebige (Effects): Getroffene blitzen und zucken, Besiegte fallen um, der Bildrand der Figur.
+## Alles Kurzlebige (Effects): Getroffene blitzen und zucken, Besiegte fallen um, Splitter fliegen, der Bildrand der Figur.
 
 const CellWorld = preload("res://tests/test_firearms.gd").CellWorld
 const SOLDIER: Dictionary = {"health": 10.0, "damage": 1.0, "model": "swordsman", "weapon": "iron_sword"}
@@ -33,6 +33,11 @@ func _shines(figure: Figure) -> bool:
 	return _meshes(figure).all(func(mesh: MeshInstance3D) -> bool: return mesh.material_overlay == Figure.white)
 
 
+## Alle Besiegten; neben ihnen hängen dort auch die Vorräte und das Licht.
+func _lying() -> Array[Node]:
+	return _effects.get_children().filter(func(child: Node) -> bool: return child is Figure)
+
+
 ## Wer besiegt ist, zählt im selben Bild nirgends mehr mit. Zurück bleibt nur ein Bild von ihm.
 func test_the_defeated_leave_only_a_picture() -> void:
 	_world.solid[Vector3i(0, -1, 0)] = "grass"
@@ -51,21 +56,21 @@ func test_the_defeated_leave_only_a_picture() -> void:
 		assert_object(village.leader).is_null()
 		assert_bool(Combat.is_alive(unit)).is_false()
 		assert_object(unit._figure).is_null()
-	assert_int(_effects.get_child_count()).is_equal(2)
-	for figure: Figure in _effects.get_children():
+	assert_int(_lying().size()).is_equal(2)
+	for figure: Figure in _lying():
 		assert_array(figure.find_children("*", "CollisionObject3D", true, false)).is_empty()
 		assert_str(figure._shown).is_equal("die")
 		assert_vector(figure.global_position).is_equal_approx(Vector3(0.5, 0.0, 0.5), Vector3.ONE * 0.001)
 		assert_bool(_shines(figure)).is_true()  # auch der letzte Treffer blitzt
 	_effects._process(1.0)
-	for figure: Figure in _effects.get_children():
+	for figure: Figure in _lying():
 		assert_bool(_meshes(figure).all(func(mesh: MeshInstance3D) -> bool: return mesh.transparency == 0.0)).is_true()
 	_effects._process(1.1)
-	for figure: Figure in _effects.get_children():
+	for figure: Figure in _lying():
 		assert_bool(_meshes(figure).all(func(mesh: MeshInstance3D) -> bool: return mesh.transparency > 0.4)).is_true()
 	_effects._process(0.4)
 	await get_tree().process_frame
-	assert_int(_effects.get_child_count()).is_equal(0)
+	assert_array(_lying()).is_empty()
 
 
 ## Wird der Boden unter ihm abgebaut, fällt er bis zum nächsten Block.
@@ -141,6 +146,8 @@ func test_without_a_world_nothing_happens() -> void:
 	Effects.fall(figure)
 	Effects.hit(null, null)
 	Effects.fall(null)
+	Effects.chips(AABB(Vector3.ZERO, Vector3.ONE), Vector3.UP, {}, 4)
+	Effects.burst(Vector3i.ZERO, {})
 	assert_bool(_shines(figure)).is_false()
 	assert_object(figure.get_parent()).is_same(self)
 	add_child(_effects)
@@ -188,3 +195,58 @@ func test_the_player_sees_that_it_was_hit() -> void:
 	assert_bool(player._hurt._edge.visible).is_false()
 	assert_bool(player._hurt._dark.visible).is_true()  # bis der Boden am Lager geladen ist
 	assert_bool(_shines(player._figure)).is_false()  # sie steht schon am Lager, dort traf sie niemand
+
+
+func _camera(at: Vector3) -> Camera3D:
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.position = at
+	camera.make_current()
+	return camera
+
+
+## Ein Krater nimmt bis zu 65 Blöcke auf einmal weg. Es entsteht trotzdem kein Knoten und kein Teilchen mehr, als es geben darf.
+func test_splinters_and_dust_come_from_one_fixed_store() -> void:
+	_camera(Vector3(0, 2, 8))
+	var nodes: int = _effects.get_child_count()
+	for i: int in 500:
+		Effects.burst(Vector3i.ZERO, {"color": "#938e88"})
+	_effects._process(0.01)
+	assert_int(_effects._next[Effects.CHIP]).is_equal(Effects.MOST_BURSTS * 12)
+	assert_int(_effects._next[Effects.PUFF]).is_equal(Effects.MOST_BURSTS * 2)
+	for frame: int in 200:
+		_effects._process(0.01)
+		for i: int in 10:
+			Effects.burst(Vector3i.ZERO, {})
+	assert_int(_effects.get_child_count()).is_equal(nodes)
+	for kind: int in [Effects.CHIP, Effects.PUFF]:
+		assert_int(_effects._pools[kind].instance_count).is_equal(Effects.MOST[kind])
+		assert_int(_effects._next[kind]).is_between(0, Effects.MOST[kind] - 1)
+
+
+## Aus der Karte und in der Ferne wäre ein Splitter kleiner als ein Bildpunkt.
+func test_splinters_only_fly_near_the_eye() -> void:
+	var box := AABB(Vector3.ZERO, Vector3.ONE)
+	var camera: Camera3D = _camera(Vector3(0, 0, Effects.CHIP_VIEW + 2.0))
+	Effects.chips(box, Vector3(0.5, 1.6, 3.0), {}, 4)
+	Effects.burst(Vector3i.ZERO, {})
+	_effects._process(0.01)
+	assert_int(_effects._next[Effects.CHIP]).is_equal(0)
+	camera.position.z = Effects.CHIP_VIEW
+	Effects.chips(box, Vector3(0.5, 1.6, 3.0), {}, 4)
+	assert_int(_effects._next[Effects.CHIP]).is_equal(4)
+
+
+## Eine Fackel ist nur ein Stiel: ein paar Späne, kein Staub.
+func test_a_torch_breaks_into_a_few_splinters() -> void:
+	_camera(Vector3(0, 2, 8))
+	Effects.burst(Vector3i.ZERO, GameData.load_json(GameData.BLOCKS_PATH)["torch"])
+	_effects._process(0.01)
+	assert_array(_effects._next).is_equal([4, 0] as Array[int])
+
+
+func test_splinters_fall_to_the_ground_below() -> void:
+	_world.solid = {Vector3i(0, -1, 0): "grass", Vector3i(4, -4, 0): "stone"}
+	assert_float(_effects._ground_under(Vector3(0.5, 0.5, 0.5))).is_equal(0.0)
+	assert_float(_effects._ground_under(Vector3(4.5, 0.5, 0.5))).is_equal(-3.0)
+	assert_float(_effects._ground_under(Vector3(9.5, 0.5, 0.5))).is_equal(-6.0)  # tiefer sucht sie nicht
