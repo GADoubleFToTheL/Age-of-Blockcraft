@@ -10,6 +10,13 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Ladebild:** `main_menu.gd` öffnet `LoadingScreen` und hängt es vor dem Szenenwechsel unter die Wurzel, damit es ihn überlebt. `world.gd` meldet am
   Ende von `_ready` die fertige Welt (`wait_for`). Solange es steht, ist das Spiel angehalten und 3D aus, nur das Gelände wächst weiter. Ohne Ladebild
   (Tests, Leistungs-Probe) läuft die Welt gleich los. Zahlen: `"loading"` in `data/settings.json`. Drehbücher warten auf die Meldung „Ladebild zu“.
+- **Bühne:** Das Dorf hinter dem Startbildschirm (`menu_stage.gd`, zusammengestellt in `data/menu.json`) ist eine eigene kleine Welt in einem
+  `SubViewport`: Gelände aus dem `WorldGenerator` als ein einziges Netz, darauf Modelle, `Daylight` mit stehender Uhr und die Umgebung des Spiels
+  (`assets/sky/environment.tres`) als Kopie. Kein VoxelTerrain, keine Physik, keine KI. Sie entsteht nach dem ersten Bild, je Bild ein Schritt. Sie
+  bewegt sich nur auf der ersten Seite, höchstens 60-mal je Sekunde, bei „Niedrig“ gar nicht, und bleibt stehen, wenn der PC nicht mitkommt
+  (`_watch`). Ihr letztes Bild nimmt `MainMenu.backdrop()` ins Ladebild mit. Nah am Dorf stehen nur die Bäume aus `"trees"` (Zellen des Generators,
+  8 Blöcke groß): Nach jedem Umstellen prüft `tests/test_menu_stage.gd` rundum, ob etwas vor der Kamera steht. Ohne Bildschirm gibt es sie nicht,
+  und ein Drehbuch bekommt sie nur mit `func _init() -> void: MenuStage.on = true`, denn ohne Grafikkarte kostet sie bis zu einer Minute.
 - **Zahlen:** Daten immer über `GameData.load_game` lesen, nur dort wirken Modus und Schwierigkeitsgrad. Forschung, Verzauberung, Klasse und
   Wirkungen auf Zeit ändern Werte einheitlich als `{"stat", "op", "value"}`; abgefragt wird mit `stat("name", grundwert)`: `Research` → `Village` → `Player`
   (nur die Figur kennt die Klasse).
@@ -212,6 +219,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Was ein Baum ist, sagt `"plant"` in `data/blocks.json`; ein Klick geht durch alle diese Blöcke hindurch (`through_trees` bei `raycast`).
 - Bilder der Gegenstände und Fähigkeiten: 256 breit, gezeigt mit 20 bis 80 Punkten. Darum brauchen neue Bilder in ihrer `.import`-Datei
   `mipmaps/generate=true`, sonst flimmern feine Linien (Test `data`).
+- `Models.open` hebt von jeder Oberfläche eine auf, wie sie aus der Datei kam (`_as_loaded`). Sonst vergisst Godot ihren Shader, sobald sie geändert
+  ist, und übersetzt ihn für das nächste Modell neu: Das erste Haus jeder Art hielt das Spiel an (hier 1,2 bis 4 Sekunden, mit der Kopie 0,2).
 - Modelle nur mit `Models.open` laden: Es zeichnet jede Fläche nur von vorn. Die Dateien von Kenney verlangen „von beiden Seiten“, dann flimmern bei
   dünnen Teilen Außen- und Innenfarbe durcheinander. Meldet `tests/test_models.gd` zwei Farben genau aufeinander (zwei Teile eines Gebäudes oder
   ein Teil auf dem Boden), ein Teil in `data/buildings.json` mit `"at"` um 0.02 verschieben.

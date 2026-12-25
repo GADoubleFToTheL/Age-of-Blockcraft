@@ -345,3 +345,8 @@ Lang, Krieger     2:20  6:31  8:44  9:54 11:37
 Schnell, Krieger  2:10  6:05  7:51  8:53 10:15 (erster Angriff nach 10 Minuten)
 Normal, Schütze   2:15  6:22  8:30  9:30 11:01
 ## Rechenzeit des Kastens: je Bild 4 bis 6 Mikrosekunden (Inventar offen 85), einmal je Sekunde und nach Änderungen dazu 0,4 bis 0,6 Millisekunden
+
+# Acht neue Ziele (Etappe 5, Schritt 6, Dezember 2026)
+## dorf.gd, Normal, Mittel, RAID=tot, 61 min, LEICHT=1, HZ=30, je ein Lauf: mit den alten Zielen / mit den neuen
+Soldaten nach 60 min 5 / 4, Angreifer in den neun Angriffen zusammen 92 / 90. Forschungspunkte übrig nach 20 min 532 / 513, nach 60 min 2094 / 2172:
+Punkte fehlen dem Gegner nie, die neuen Ziele bringen ihm deshalb keine Soldaten. Eisenzeit nach 28,9 / 23,2 min, bis dahin hatte der neue Lauf weniger Punkte
