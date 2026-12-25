@@ -236,6 +236,11 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   - `ItemSlot`: ein Feld mit Bild und Zahl. `show_ghost(id, items)` zeigt den Gegenstand nur blass, ohne Zahl: So liegt ein angeklicktes Rezept im Raster und so stehen
     Rezepte da, die hier nicht gehen. Die Reihen der Rezepte macht `"group"` in `recipes.json`, Reihenfolge = erstes Auftreten in der Datei. Bis zu zehn Reihen passen.
     Das Lager zeigt seine Sorten in der Reihenfolge von `items.json`, neun je Reihe. Was ausgeht, bleibt blass stehen, bis es zugeht: Sonst nähme der nächste Klick die Sorte daneben.
+  - **Forschung, Magie, Klasse** (`research_tree.gd`) sind Seiten eines Fensters, alle 1128 × 624, sonst sprängen die Reiter (`ResearchTree.tabs`) unter der Maus weg. Die Seite
+    wechselt `Player._show_page`. `layout` stellt je Zeitalter (Klasse: Stufe) eine Spalte auf, Folgen eingerückt unter ihrer Voraussetzung, sonst in der Reihenfolge der Datei. Es passen
+    fünf Spalten mit je sechs Forschungen und „Aufsteigen“ darüber. Linien gehen nur innerhalb einer Spalte und aus der Spalte davor, alles andere nennt die Zeile unten.
+    Bild: `"icon"` in `techs.json`, `ages.json` und an Verbesserungen in `classes.json`; eine Fähigkeit und was sie verbessert (`"fireball.radius"`) bekommen es von selbst. Nach dem
+    Klick auf „Aufsteigen“ kommt das Signal `advanced`, später als `Research.changed`.
   - Ein Fenster misst höchstens 1128 × 624, mit Bild im Kopf 604 hoch (es ragt 22 hinaus). `→` haben die Schriften nicht, dafür gibt es `assets/ui/arrow.png` (Test `theme`).
 - Soll ein Klick neben ein Fenster ankommen (Karte, Gebäude-Leiste), braucht auch sein Wurzelknoten `MOUSE_FILTER_IGNORE`: Ab Werk schluckt er
   jeden Klick auf dem ganzen Bildschirm. Das Gebäude-Fenster (`train_window.gd`) macht es so, `map_view.gd` schließt es beim Klick daneben.

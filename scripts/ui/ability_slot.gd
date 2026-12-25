@@ -30,7 +30,7 @@ func setup(player: Player, slot: int) -> void:
 	_glow.border_width = 3.0
 	_glow.editor_only = false
 	_glow.visible = false
-	_icon.texture = load("%s%s.png" % [ICON_DIR, String(ability.get("icon", ""))]) as Texture2D
+	_icon.texture = icon_of(ability)
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_wait.show_percentage = false
@@ -54,6 +54,12 @@ func setup(player: Player, slot: int) -> void:
 	_seconds.add_theme_font_size_override("font_size", 22)
 	player.hero.changed.connect(_read_cost)
 	_read_cost()
+
+
+## Bild einer Fähigkeit; null, wenn keins genannt ist oder die Datei fehlt.
+static func icon_of(ability: Dictionary) -> Texture2D:
+	var path: String = "%s%s.png" % [ICON_DIR, ability.get("icon", "")]
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
 func _ready() -> void:

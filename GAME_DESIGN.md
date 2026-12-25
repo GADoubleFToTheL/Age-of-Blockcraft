@@ -190,7 +190,9 @@ Punkte gibt es durch:
   Einwohner), Rohstoffe (z. B. erstes Kupfer, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
 
-Der Baum ordnet sich selbst aus `techs.json` an (Voraussetzungen links, Zeitalter als Spaltengruppen).
+Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
+stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte. **Forschung, Magie und Klasse** sind Reiter eines Fensters,
+die Tasten `R`, `M` und `K` führen direkt zu ihrer Seite.
 
 ## 6a. Herstellen, Werkzeug und Waffen der Figur
 
@@ -345,7 +347,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   Gerechnet ist die höchste Stufe im Modus „Normal“ nach etwa 100 Minuten erreicht.
 - **Klassenbaum (Taste K):** je Klasse drei Fähigkeiten und sieben Verbesserungen auf den Stufen 1, 4 und 6. Q ist von Anfang an
   gelernt; für die übrigen neun Felder gibt es nur sieben Punkte, man muss sich also entscheiden.
-- **Umlernen:** ein Knopf im Klassenbaum gibt alle Punkte zurück, kostet aber Holz und Stein je gelerntem Feld.
+- **Umlernen:** „Punkte neu verteilen“ unter dem Klassenbaum gibt alle Punkte zurück, kostet aber Holz und Stein je gelerntem Feld.
 - **Energie und Wartezeit:** Fähigkeiten kosten Energie (blaue Leiste unter dem Leben, lädt von selbst nach) und brauchen danach
   eine Pause. Fähigkeiten gehen nicht in der Kartenansicht und nicht im Bau-Modus.
 - **Bogen und Pfeile** kann jede Klasse herstellen (Bogen nach der Forschung Steinwerkzeug, Pfeile sofort).

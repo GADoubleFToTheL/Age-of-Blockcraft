@@ -275,7 +275,7 @@ func test_the_running_game_follows() -> void:
 		assert_bool(entry[0].find_children("*", "Label", true, false).any(func(line: Label) -> bool: return line.text.contains(entry[1]))) \
 			.override_failure_message("%s nennt nicht '%s'" % [entry[0].name, entry[1]]).is_true()
 		entry[0].close()
-	assert_str(ResearchTree.hero_text(player.hero, "frost_ring")).contains("Fähigkeit [M3] · ")
+	assert_str(hud.class_tree._keys["frost_ring"].text).is_equal("[M3]")
 	player._build_mode.active = true
 	player._build_mode._process(0.0)
 	assert_str(hud._hint.text).contains("– Strg: bauen, Z: drehen, P/Esc: abbrechen")
@@ -288,6 +288,17 @@ func test_the_running_game_follows() -> void:
 	assert_object(player._window).is_same(hud.inventory_window)
 	await _press(KEY_N)
 	assert_object(player._window).is_null()
+	# Reiter im Tuch der Forschung: Die andere Seite geht auf, und ihre eigene Taste schließt sie.
+	await _press(KEY_H)
+	assert_object(player._window).is_same(hud.research_tree)
+	for page: Array in [[hud.research_tree, "class_tree", hud.class_tree, KEY_U], [hud.research_tree, "magic", hud.magic_tree, KEY_L]]:
+		player._set_window(page[0], "research")
+		var tab: Array = page[0]._frame.head.find_children("*", "Button", true, false).filter(func(one: Button) -> bool: return one.text == ResearchTree.PAGES[page[1]])
+		(tab[0] as Button).pressed.emit()
+		assert_object(player._window).is_same(page[2])
+		assert_array([page[0].visible, page[2].visible]).is_equal([false, true])
+		await _press(page[3])
+		assert_object(player._window).is_null()
 	# Taste eines Fensters auf der Maus: Der Klick schließt es auch dann, wenn er mitten hineingeht. Rechts bedient Inventar und Lager.
 	Controls.rebind("inventory", MOUSE_BUTTON_XBUTTON1)
 	Controls.rebind("interact", MOUSE_BUTTON_RIGHT)

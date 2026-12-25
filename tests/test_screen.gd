@@ -31,7 +31,7 @@ func test_every_window_fits_the_smallest_screen() -> void:
 	hud.end_window.show_result("Gewonnen!", "Du hast das Lager des Gegners zerstört. Das hat 1 Stunde und 23 Minuten gedauert.")
 	for window: Control in [hud.inventory_window, hud.research_tree, hud.magic_tree, hud.enchant_window, hud.stock_window,
 			hud.pause_menu, hud.end_window]:
-		await _check(window, "open", window in [hud.inventory_window, hud.stock_window])
+		await _check(window, "open", window in [hud.inventory_window, hud.stock_window, hud.research_tree, hud.magic_tree])
 	for id: String in buildings:
 		for as_site: bool in [false, true]:
 			var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
@@ -54,7 +54,7 @@ func test_every_window_fits_the_smallest_screen() -> void:
 		tree.set_anchors_preset(Control.PRESET_FULL_RECT)
 		hud.add_child(tree)
 		tree.setup(village, inventory, items, Hero.new(classes, class_id, items))
-		await _check(tree)
+		await _check(tree, "open", true)
 
 
 ## Oben links: Zeitalter, Punkte und Leute in einer Zeile, darunter der Vorrat als Bilder mit Zahl. Leeres fehlt, nichts läuft aus dem Bild.

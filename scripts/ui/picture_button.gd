@@ -62,10 +62,12 @@ func show_note(text: String, missing: bool = false) -> void:
 	cost.visible = false
 
 
-## LOCKED: blass, mit Schloss. DONE: grün, mit Haken. Beide lassen sich nicht drücken.
-func set_state(state: State) -> void:
+## LOCKED: blass, mit Schloss. DONE: grün, mit Haken. Beide lassen sich nicht drücken. badge = false lässt das Zeichen weg, wenn schon über
+## der ganzen Reihe eins steht.
+func set_state(state: State, badge: bool = true) -> void:
 	disabled = state != State.OPEN
 	theme_type_variation = &"DoneTile" if state == State.DONE else &"TileButton"
 	_badge.texture = null if state == State.OPEN else load("res://assets/ui/%s.png" % ("check" if state == State.DONE else "lock"))
+	_badge.visible = badge
 	_picture.modulate.a = PALE if state == State.LOCKED else 1.0
 	title.add_theme_color_override("font_color", WindowFrame.QUIET if state == State.LOCKED else WindowFrame.TEXT)
