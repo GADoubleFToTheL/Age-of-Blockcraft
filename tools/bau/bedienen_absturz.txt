@@ -25,6 +25,7 @@ steht Fenster: InventoryWindow
 hart
 start
 steht Der letzte Lauf endete nicht normal
+steht Das Dorf ist nach
 bericht Age of Blockcraft, Version 0.1 vom
 bericht Fenster: InventoryWindow
 bild 2_hinweis
