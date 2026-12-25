@@ -128,9 +128,10 @@ static func chips(box: AABB, from: Vector3, block: Dictionary, many: int) -> voi
 
 
 ## Ein Block ist weg: Er zerspringt und staubt. Verschwinden viele zugleich, sieht man es nur bei ein paar davon, über den Krater verteilt.
+## Leer ({}) ist Luft: Auch die räumt ein Bauplatz weg.
 static func burst(cell: Vector3i, block: Dictionary) -> void:
 	var middle: Vector3 = Vector3(cell) + Vector3.ONE * 0.5
-	if _node != null and _node._is_near(middle):
+	if _node != null and not block.is_empty() and _node._is_near(middle):
 		_node._broken.append([middle, block])
 
 

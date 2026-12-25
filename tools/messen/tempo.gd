@@ -51,7 +51,7 @@ class Driver extends "res://_schau/helfer.gd":
 		for village: Village in sides: village.unit_limit = 500
 		await _f(5); await _settled(600.0)
 		for i: int in 25: join.call(0); join.call(1)
-		var effects: Effects = Effects._node; var ticks: int = int(60.0 * float(OS.get_environment("SEK") if OS.get_environment("SEK") != "" else "10")); var sums: Array = [[], []]; var draws: Array = [[], []]; await _f(120)
+		var stone: Dictionary = w._world_access.blocks["stone"]; var effects: Effects = Effects._node; var ticks: int = int(60.0 * float(OS.get_environment("SEK") if OS.get_environment("SEK") != "" else "10")); var sums: Array = [[], []]; var draws: Array = [[], []]; await _f(120)
 		for part: int in 10:
 			var on: int = 1 - part % 2; Effects._node = effects if on == 1 else null
 			if on == 0:  # was vom Abschnitt davor noch liegt, steckt und fliegt, zählt hier nicht
@@ -68,8 +68,8 @@ class Driver extends "res://_schau/helfer.gd":
 					if tick % 60 == 0: Explosion.blast(o + Vector3(randf_range(-6.0, 6.0), 0.5, -8.0), 20.0, {"radius": 3.0}, null, null, sides[0])
 					for i: int in 4:
 						var cell := Vector3i(o) + Vector3i(i * 2 - 3, 0, -3)
-						if tick % 18 == i * 4: Effects.chips(AABB(Vector3(cell), Vector3.ONE), o + Vector3.UP, {}, 2)
-						if tick % 120 == i * 30: Effects.burst(cell, {})
+						if tick % 18 == i * 4: Effects.chips(AABB(Vector3(cell), Vector3.ONE), o + Vector3.UP, stone, 2)
+						if tick % 120 == i * 30: Effects.burst(cell, stone)
 				last = Engine.get_physics_frames(); var before: float = _cpu(); await get_tree().process_frame; if cost > 0.0: worst = maxf(worst, _cpu() - before); frames += 1
 			sums[on].append((_cpu() - cost) / (Engine.get_physics_frames() - from)); draws[on].append((_threads() - all) / frames)
 			print("* Kampf %s: %.2f ms je Spielschritt, längstes Bild %.0f ms, alle Fäden %.1f ms je Bild, %d Leute" % [["ohne", "mit"][on], sums[on][-1], worst, draws[on][-1], fighters[0].size() + fighters[1].size()])

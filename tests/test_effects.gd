@@ -3,6 +3,7 @@ extends GdUnitTestSuite
 
 const CellWorld = preload("res://tests/test_firearms.gd").CellWorld
 const SOLDIER: Dictionary = {"health": 10.0, "damage": 1.0, "model": "swordsman", "weapon": "iron_sword"}
+const STONE: Dictionary = {"color": "#938e88"}
 
 var _world: CellWorld
 var _effects: Effects
@@ -213,7 +214,7 @@ func test_splinters_and_dust_come_from_one_fixed_store() -> void:
 	_camera(Vector3(0, 2, 8))
 	var nodes: int = _effects.get_child_count()
 	for i: int in 500:
-		Effects.burst(Vector3i.ZERO, {"color": "#938e88"})
+		Effects.burst(Vector3i.ZERO, STONE)
 	_effects._process(0.01)
 	assert_int(_effects._next[Effects.CHIP]).is_equal(Effects.MOST_BURSTS * 12)
 	assert_int(_effects._next[Effects.PUFF]).is_equal(Effects.MOST_BURSTS * 2)
@@ -221,7 +222,7 @@ func test_splinters_and_dust_come_from_one_fixed_store() -> void:
 	for frame: int in 200:
 		_effects._process(0.01)
 		for i: int in 10:
-			Effects.burst(Vector3i.ZERO, {})
+			Effects.burst(Vector3i.ZERO, STONE)
 	assert_int(_effects.get_child_count()).is_equal(nodes)
 	for kind: int in [Effects.CHIP, Effects.PUFF]:
 		assert_int(_effects._pools[kind].instance_count).is_equal(Effects.MOST[kind])
@@ -235,13 +236,21 @@ func test_splinters_and_dust_come_from_one_fixed_store() -> void:
 func test_splinters_only_fly_near_the_eye() -> void:
 	var box := AABB(Vector3.ZERO, Vector3.ONE)
 	var camera: Camera3D = _camera(Vector3(0, 0, Effects.CHIP_VIEW + 2.0))
-	Effects.chips(box, Vector3(0.5, 1.6, 3.0), {}, 4)
-	Effects.burst(Vector3i.ZERO, {})
+	Effects.chips(box, Vector3(0.5, 1.6, 3.0), STONE, 4)
+	Effects.burst(Vector3i.ZERO, STONE)
 	_effects._process(0.01)
 	assert_int(_effects._next[Effects.CHIP]).is_equal(0)
 	camera.position.z = Effects.CHIP_VIEW
-	Effects.chips(box, Vector3(0.5, 1.6, 3.0), {}, 4)
+	Effects.chips(box, Vector3(0.5, 1.6, 3.0), STONE, 4)
 	assert_int(_effects._next[Effects.CHIP]).is_equal(4)
+
+
+## Ein neuer Bauplatz räumt auch die Luft über dem Boden weg. Die zerspringt nicht.
+func test_air_does_not_break() -> void:
+	_camera(Vector3(0, 2, 8))
+	Effects.burst(Vector3i.ZERO, {})
+	_effects._process(0.01)
+	assert_array(_effects._next).is_equal([0, 0] as Array[int])
 
 
 ## Eine Fackel ist nur ein Stiel: ein paar Späne, kein Staub.
@@ -287,11 +296,11 @@ func test_explosions_do_not_flicker() -> void:
 func test_a_crater_throws_out_its_blocks() -> void:
 	_camera(Vector3(0, 2, 8))
 	_effects._process(2.0)
-	Effects.burst(Vector3i(9, -1, 0), {"color": "#938e88"})  # den hat im selben Bild ein Sammler abgebaut
+	Effects.burst(Vector3i(9, -1, 0), STONE)  # den hat im selben Bild ein Sammler abgebaut
 	Effects.blast(Vector3.ZERO, 3.0, Color.ORANGE)
 	assert_int(_effects._next[Effects.CHIP]).is_equal(16)
 	assert_bool(_effects._shown.all(func(pool: Node3D) -> bool: return pool.visible)).is_true()
-	Effects.burst(Vector3i(1, -1, 0), {"color": "#938e88"})
+	Effects.burst(Vector3i(1, -1, 0), STONE)
 	Effects.blast(Vector3.ZERO, 3.0, Color.ORANGE)
 	assert_int(_effects._next[Effects.CHIP]).is_equal(16 + 16 + 24)
 
