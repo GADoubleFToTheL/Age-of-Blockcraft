@@ -19,7 +19,6 @@ var main_building: Building  ## erstes fertiges Lager
 var enemies: Array[Village] = []  ## die anderen Völker der Welt
 var raid: Array[Node3D] = []  ## Soldaten, die gerade ein anderes Volk angreifen (füllt AiVillage; davor warnt die Anzeige)
 var leader: Node3D  ## die Figur des Spielers oder der Anführer des Gegner-Volks (für Gegner ein Ziel); zählt nicht zu den units
-var had_leader: bool = false  ## der Anführer war schon da: Fehlt er jetzt, ist er besiegt und nicht nur noch unterwegs (für die Anzeige)
 var planner: WorkPlanner  ## Entscheidungen der freien Dorfbewohner; null in Tests ohne (dann arbeiten sie nur ihre Aufgabe ab)
 ## Was in dieser Partie gezählt wurde: "enemy", "lost", "block", "raid", "leader" (für Ziele und Bilanz). Steht "incomplete" darin, ist der
 ## Spielstand von früher, und was davor geschah, fehlt.
@@ -133,13 +132,13 @@ func population_limit() -> int:
 	return int(stat("population", total))
 
 
-## Forschungspunkte pro Sekunde aus fertigen Gebäuden ("research_per_second", z. B. Denkerhütte).
+## Forschungspunkte pro Sekunde aus fertigen Gebäuden ("research_per_second", z. B. Denkerhütte), dazu Forschung („Schreiber“).
 func research_per_second() -> float:
 	var total: float = 0.0
 	for building: Node3D in buildings:
 		if (building as Building).is_finished():
 			total += float((building as Building).data.get("research_per_second", 0.0))
-	return total
+	return stat("research_speed", total)
 
 
 ## Einheiten, die gerade ausgebildet werden; ihr Platz ist schon vergeben.

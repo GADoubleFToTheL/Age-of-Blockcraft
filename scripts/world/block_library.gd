@@ -10,6 +10,7 @@ extends RefCounted
 ## Gleicher Name mit „_n“ am Ende: das Relief dazu (Neigung und Rauheit), damit Licht und Schatten auf der Fläche spielen.
 ## Ohne "texture" – oder wenn ein genanntes Bild fehlt – bleibt der Block einfarbig ("color").
 ## "model" (z. B. die Fackel) nennt stattdessen ein Modell aus demselben Ordner: Ihn zeichnet Lights, hier ist er leer.
+## "material" (das Wasser) nennt einen eigenen Shader und das Bild dazu, durch so einen Block sieht man hindurch. "height": er ist niedriger als ein Block.
 ## Gezeichnet wird mit assets/blocks/blocks.gdshader. Die Bilder malt tools/malen/bloecke.py.
 
 const AIR_ID: int = 0
@@ -20,8 +21,10 @@ const FLAT: Color = Color(0.5, 0.5, 1.0)  ## Relief ohne Neigung, ganz rau
 const THIN_LAYER: int = 4  ## Kollisions-Ebene der Fackeln: Nur wer abbaut oder setzt, trifft sie
 const THIN_BOX := AABB(Vector3(0.35, 0.0, 0.35), Vector3(0.3, 0.95, 0.3))  ## so viel ihrer Zelle zählt dann als Treffer
 const PLANT_LAYER: int = 2  ## Stamm und Laub liegen auf einer eigenen Kollisions-Ebene: WorldAccess.raycast kann durch sie hindurchzielen
-const TREE_REACH: float = 28.0  ## so weit kann ein Baum von einem Gebäude weg stehen und es in der Karte noch verdecken, siehe blocks.gdshader
+const TREE_REACH: float = 33.0  ## so weit kann ein Baum von einem Gebäude weg stehen und es in der Karte noch verdecken, siehe blocks.gdshader
 const NO_TREE: Color = Color(0.0, 0.0, -1000.0, 0.0)
+## Wie durchsichtig ein Block mit "material" ist (0 = gar nicht, 1 = Stamm und Laub): Hinter ihm bleibt gezeichnet, was weniger durchsichtig ist.
+const CLEAR: Dictionary[String, int] = {"water": 2}
 
 static var _material: ShaderMaterial  ## aller Blöcke
 static var _places: Dictionary[String, int] = {}  ## Bild-Name -> Platz der ersten Fassung im Stapel
@@ -115,6 +118,9 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 			thin.collision_aabbs = [THIN_BOX]
 			models.append(thin)
 			continue
+		if blocks[block_id].has("material"):
+			models.append(_clear_cube(block_id, blocks[block_id]))
+			continue
 		var faces := faces_of(blocks[block_id])
 		var textured := is_textured(blocks[block_id])
 		var cube := VoxelBlockyModelCube.new()
@@ -138,6 +144,24 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	library.models = models
 	library.bake()
 	return library
+
+
+## Ein Block mit eigenem Shader. Ist er nicht fest, gehen Figuren und Strahlen hindurch.
+static func _clear_cube(block_id: String, block: Dictionary) -> VoxelBlockyModelCube:
+	var look: String = block["material"]
+	var material := ShaderMaterial.new()
+	material.shader = load(TILE_DIR + look + ".gdshader")
+	material.set_shader_parameter("painting", load(TILE_DIR + look + ".png"))
+	var cube := VoxelBlockyModelCube.new()
+	cube.resource_name = block_id
+	cube.color = Color(block["color"])
+	cube.height = block.get("height", 1.0)
+	cube.transparency_index = CLEAR[look]
+	cube.set_material_override(0, material)
+	if not block.get("solid", true):
+		cube.collision_mask = 0
+		cube.set_mesh_collision_enabled(0, false)
+	return cube
 
 
 ## Kartenansicht: Bäume, die ein Gebäude verdecken, fehlen dort. Das Nachsehen kostet Rechenzeit, darum gibt es dafür eine eigene Fassung des
@@ -165,7 +189,8 @@ static func roof_image(boxes: Array[AABB], corner: Vector2i, size: int) -> Image
 	return image
 
 
-## Alle Bäume, die ein Gebäude verdecken könnten: ein Bildpunkt je 8×8-Feld, rot und grün die Mitte des Stamms, blau das obere Ende der Krone.
+## Alle Bäume, die ein Gebäude verdecken könnten: ein Bildpunkt je 8×8-Feld, rot und grün die Mitte des Stamms, blau das obere Ende der Krone, alpha
+## ihre halbe Breite und ein bisschen mehr.
 ## Weiter weg wird nicht nachgesehen (alpha 0): Tausende Felder auszurechnen, würde beim Verschieben der Karte ruckeln.
 static func tree_image(generator: WorldGenerator, boxes: Array[AABB], corner: Vector2i, size: int) -> Image:
 	var cells := Rect2i(Vector2i.ZERO, Vector2i.ONE * (size / WorldGenerator.TREE_CELL))
@@ -180,7 +205,7 @@ static func tree_image(generator: WorldGenerator, boxes: Array[AABB], corner: Ve
 				if image.get_pixel(x, z).a == 0.0:
 					var tree: Dictionary = generator.tree_in_cell(corner.x / WorldGenerator.TREE_CELL + x, corner.y / WorldGenerator.TREE_CELL + z)
 					var base: Vector3i = tree.get("base", Vector3i.DOWN * 1000)
-					image.set_pixel(x, z, Color(base.x + 0.5, base.z + 0.5, base.y + tree.get("height", 0) + 1.0))
+					image.set_pixel(x, z, Color(base.x + 0.5, base.z + 0.5, base.y + tree.get("top", 0) + 1.0, tree.get("reach", 0) + 0.6))
 	return image
 
 

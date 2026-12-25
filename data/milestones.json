@@ -168,7 +168,7 @@
 		"points": 15
 	},
 	"people_10": {
-		"name": "Zehn Einwohner",
+		"name": "Zehn Leute",
 		"description": "Zehn Leute leben in deinem Dorf.",
 		"group": "Dorf",
 		"trigger": {
@@ -178,7 +178,7 @@
 		"points": 15
 	},
 	"people_40": {
-		"name": "Vierzig Einwohner",
+		"name": "Vierzig Leute",
 		"description": "Vierzig Leute leben in deinem Dorf.",
 		"group": "Dorf",
 		"trigger": {

@@ -1,0 +1,2010 @@
+{
+	"_": "Vorlage zum Bauauftrag Etappe 7, Inhalte. „anders“ = nur diese Felder ändern (Punkt im Namen = eine Ebene tiefer), „reihenfolge“ = Reihenfolge der Einträge in der Datei.",
+	"techs.json": {
+		"neu": {
+			"slings": {
+				"name": "Steinschleudern",
+				"icon": "icons/units/slinger",
+				"category": "military",
+				"age": 2,
+				"points": 30,
+				"cost": {
+					"wood": 15,
+					"stone": 40
+				},
+				"requires": [
+					"stone_tools"
+				],
+				"description": "Schleuderer kosten fast nur Stein.",
+				"effects": []
+			},
+			"masonry": {
+				"name": "Mauerwerk",
+				"icon": "items/rubble",
+				"category": "building",
+				"age": 2,
+				"points": 50,
+				"cost": {
+					"stone": 80,
+					"clay": 20
+				},
+				"requires": [
+					"scaffolding"
+				],
+				"description": "Der Wachturm schießt auf Angreifer, durch das Tor kommen nur du und deine Leute.",
+				"effects": []
+			},
+			"scribes": {
+				"name": "Schreiber",
+				"icon": "items/clay_tablet",
+				"category": "economy",
+				"age": 2,
+				"points": 70,
+				"cost": {
+					"clay": 40,
+					"wood": 20
+				},
+				"requires": [],
+				"description": "Denkerhütte und Schreibstube bringen ein Drittel mehr Forschungspunkte.",
+				"effects": [
+					{
+						"stat": "research_speed",
+						"op": "mul",
+						"value": 1.33
+					}
+				],
+				"choice": "bronze"
+			},
+			"overseers": {
+				"name": "Vorarbeiter",
+				"icon": "abilities/work_rush",
+				"category": "economy",
+				"age": 2,
+				"points": 70,
+				"cost": {
+					"wood": 60
+				},
+				"requires": [],
+				"description": "Figur und Dorfbewohner bauen 25 % schneller ab, deine Leute laufen 10 % schneller.",
+				"effects": [
+					{
+						"stat": "mining_speed",
+						"op": "mul",
+						"value": 1.25
+					},
+					{
+						"stat": "unit_speed",
+						"op": "mul",
+						"value": 1.1
+					}
+				],
+				"choice": "bronze"
+			},
+			"stone_houses": {
+				"name": "Steinhäuser",
+				"icon": "icons/buildings/stone_house",
+				"category": "building",
+				"age": 3,
+				"points": 80,
+				"cost": {
+					"stone": 100,
+					"clay": 30
+				},
+				"requires": [
+					"masonry"
+				],
+				"description": "Ein Steinhaus hat Platz für 10 Leute und kostet kaum Holz.",
+				"effects": []
+			},
+			"guards": {
+				"name": "Wächter",
+				"icon": "icons/buildings/watchtower",
+				"category": "military",
+				"age": 3,
+				"points": 130,
+				"cost": {
+					"stone": 150,
+					"flint": 20
+				},
+				"requires": [],
+				"description": "Türme und Burg machen 50 % mehr Schaden, alle Gebäude halten 50 % mehr aus.",
+				"effects": [
+					{
+						"stat": "tower_damage",
+						"op": "mul",
+						"value": 1.5
+					},
+					{
+						"stat": "toughness",
+						"op": "mul",
+						"value": 1.5
+					}
+				],
+				"choice": "iron"
+			},
+			"warlords": {
+				"name": "Feldherren",
+				"icon": "abilities/horn_call",
+				"category": "military",
+				"age": 3,
+				"points": 130,
+				"cost": {
+					"wood": 60,
+					"flint": 20
+				},
+				"requires": [],
+				"description": "Deine Soldaten und du machen 20 % mehr Schaden.",
+				"effects": [
+					{
+						"stat": "damage",
+						"op": "mul",
+						"value": 1.2
+					}
+				],
+				"choice": "iron"
+			},
+			"castles": {
+				"name": "Burgenbau",
+				"icon": "icons/buildings/castle",
+				"category": "building",
+				"age": 4,
+				"points": 110,
+				"cost": {
+					"stone": 200,
+					"wood": 40
+				},
+				"requires": [
+					"stone_houses"
+				],
+				"description": "Die Burg schießt auf Angreifer und bildet Ritter aus.",
+				"effects": []
+			},
+			"crossbows": {
+				"name": "Armbrüste",
+				"icon": "items/crossbow",
+				"category": "military",
+				"age": 4,
+				"points": 150,
+				"cost": {
+					"wood": 40,
+					"flint": 30
+				},
+				"requires": [
+					"castles"
+				],
+				"description": "Bolzen schlagen durch jede Rüstung.",
+				"effects": []
+			},
+			"plate_armor": {
+				"name": "Plattenrüstung",
+				"icon": "items/plate_armor",
+				"category": "military",
+				"age": 4,
+				"points": 150,
+				"cost": {
+					"iron": 25
+				},
+				"requires": [
+					"castles"
+				],
+				"description": "Alle Soldaten bekommen 1 Rüstung mehr.",
+				"effects": [
+					{
+						"stat": "armor",
+						"op": "add",
+						"value": 1
+					}
+				]
+			},
+			"letters": {
+				"name": "Schreibkunst",
+				"icon": "icons/buildings/scriptorium",
+				"category": "economy",
+				"age": 4,
+				"points": 150,
+				"cost": {
+					"clay": 60,
+					"wood": 40
+				},
+				"requires": [],
+				"description": "Die Schreibstube bringt noch einmal so viele Forschungspunkte wie die Denkerhütte.",
+				"effects": []
+			},
+			"trade": {
+				"name": "Handel",
+				"icon": "icons/buildings/market",
+				"category": "economy",
+				"age": 4,
+				"points": 120,
+				"cost": {
+					"wood": 60,
+					"stone": 100
+				},
+				"requires": [],
+				"description": "Der Markt tauscht übrigen Stein gegen Holz.",
+				"effects": []
+			},
+			"cannon_towers": {
+				"name": "Geschütztürme",
+				"icon": "icons/buildings/cannon_tower",
+				"category": "building",
+				"age": 5,
+				"points": 200,
+				"cost": {
+					"iron": 20,
+					"stone": 200
+				},
+				"requires": [
+					"firearms"
+				],
+				"description": "Die Kugeln des Geschützturms treffen mehrere auf einmal.",
+				"effects": []
+			},
+			"recruits": {
+				"name": "Rekruten",
+				"icon": "icons/buildings/barracks",
+				"category": "military",
+				"age": 5,
+				"points": 250,
+				"cost": {
+					"wood": 150
+				},
+				"requires": [],
+				"description": "Platz für 10 Leute mehr, und die Ausbildung dauert nur halb so lange.",
+				"effects": [
+					{
+						"stat": "population",
+						"op": "add",
+						"value": 10
+					},
+					{
+						"stat": "train_speed",
+						"op": "mul",
+						"value": 2.0
+					}
+				],
+				"choice": "powder"
+			},
+			"elite": {
+				"name": "Garde",
+				"icon": "icons/units/knight",
+				"category": "military",
+				"age": 5,
+				"points": 250,
+				"cost": {
+					"iron": 30
+				},
+				"requires": [],
+				"description": "Deine Soldaten und du machen 25 % mehr Schaden und haben 1 Rüstung mehr.",
+				"effects": [
+					{
+						"stat": "damage",
+						"op": "mul",
+						"value": 1.25
+					},
+					{
+						"stat": "armor",
+						"op": "add",
+						"value": 1
+					}
+				],
+				"choice": "powder"
+			},
+			"portal_lore": {
+				"name": "Portalkunde",
+				"icon": "icons/buildings/great_portal",
+				"category": "magic",
+				"age": 5,
+				"points": 250,
+				"cost": {
+					"crystal": 10,
+					"mana": 40
+				},
+				"requires": [
+					"rune_mastery"
+				],
+				"description": "Steht das Große Portal nach dem Einschalten fünf Minuten, hast du es geschafft.",
+				"effects": []
+			}
+		},
+		"anders": {
+			"iron_working": {
+				"age": 3,
+				"points": 40
+			},
+			"iron_tools": {
+				"age": 3,
+				"points": 60
+			},
+			"rune_lore": {
+				"age": 3,
+				"points": 60
+			},
+			"rune_lore_2": {
+				"age": 4,
+				"points": 150
+			},
+			"rune_mastery": {
+				"age": 5,
+				"points": 200
+			},
+			"firearms": {
+				"age": 5,
+				"points": 100
+			},
+			"machine_guns": {
+				"age": 5,
+				"points": 150
+			},
+			"rocketry": {
+				"age": 5,
+				"points": 250
+			}
+		},
+		"reihenfolge": [
+			"stone_tools",
+			"baskets",
+			"scaffolding",
+			"fire",
+			"community",
+			"paths",
+			"smelting",
+			"bronze_tools",
+			"slings",
+			"masonry",
+			"scribes",
+			"overseers",
+			"iron_working",
+			"iron_tools",
+			"stone_houses",
+			"guards",
+			"warlords",
+			"castles",
+			"crossbows",
+			"plate_armor",
+			"letters",
+			"trade",
+			"firearms",
+			"machine_guns",
+			"rocketry",
+			"cannon_towers",
+			"recruits",
+			"elite",
+			"rune_lore",
+			"rune_lore_2",
+			"rune_mastery",
+			"portal_lore"
+		]
+	},
+	"ages.json": {
+		"neu": {
+			"medieval_age": {
+				"name": "Mittelalter",
+				"number": 4,
+				"icon": "icons/buildings/castle",
+				"advance_cost": {
+					"stone": 400,
+					"clay": 80,
+					"iron": 10
+				},
+				"required_techs": [
+					"iron_tools",
+					"masonry"
+				],
+				"news": [
+					{
+						"icon": "icons/buildings/castle",
+						"text": "„Burgenbau“: eine Burg, die schießt, und Ritter."
+					},
+					{
+						"icon": "items/crossbow",
+						"text": "„Armbrüste“ schlagen durch jede Rüstung."
+					},
+					{
+						"icon": "icons/buildings/market",
+						"text": "„Handel“: Der Markt macht aus Stein Holz."
+					}
+				]
+			}
+		},
+		"anders": {
+			"bronze_age": {
+				"news": [
+					{
+						"icon": "items/copper_ore",
+						"text": "Kupfer und Zinn abbauen. Die Stein-Spitzhacke reicht."
+					},
+					{
+						"icon": "icons/buildings/smithy",
+						"text": "„Schmelzen“, „Bronzewerkzeug“: Schmiede, Speerträger."
+					},
+					{
+						"icon": "icons/buildings/watchtower",
+						"text": "„Mauerwerk“: Wachturm und Tor halten Angreifer auf."
+					}
+				]
+			},
+			"iron_age": {
+				"number": 3,
+				"advance_cost": {
+					"wood": 150,
+					"stone": 200,
+					"bronze": 20
+				},
+				"required_techs": [
+					"bronze_tools"
+				]
+			},
+			"powder_age": {
+				"number": 5,
+				"advance_cost": {
+					"wood": 200,
+					"stone": 500,
+					"iron": 25
+				},
+				"required_techs": [
+					"iron_tools",
+					"castles"
+				],
+				"news": [
+					{
+						"icon": "items/sulfur",
+						"text": "Schwefel abbauen. Die Bronze-Spitzhacke reicht."
+					},
+					{
+						"icon": "icons/buildings/powder_mill",
+						"text": "„Schusswaffen“: Pulvermühle und Pistolenschützen."
+					},
+					{
+						"icon": "icons/buildings/great_portal",
+						"text": "Auf der Seite „Magie“: der Weg zum Großen Portal."
+					}
+				]
+			}
+		},
+		"reihenfolge": [
+			"stone_age",
+			"bronze_age",
+			"iron_age",
+			"medieval_age",
+			"powder_age"
+		]
+	},
+	"buildings.json": {
+		"neu": {
+			"watchtower": {
+				"name": "Wachturm",
+				"icon": "icons/buildings/watchtower",
+				"description": "Schießt auf Angreifer im Umkreis von {range} Blöcken. Allein hält er sie nur auf.\nDer Wächter darin braucht einen Platz im Dorf.",
+				"age": 2,
+				"requires_tech": "masonry",
+				"cost": {
+					"wood": 20,
+					"stone": 60
+				},
+				"health": 400.0,
+				"build_time": 15.0,
+				"size": [
+					2,
+					5,
+					2
+				],
+				"color": "#8a7a62",
+				"model": [
+					{
+						"part": "watchtower"
+					}
+				],
+				"foundation": "stone",
+				"population": -1,
+				"damage": 5.0,
+				"attack_range": 14.0,
+				"attack_cooldown": 2.0,
+				"ranged": {
+					"projectile_speed": 24.0,
+					"hit_radius": 0.8,
+					"model": "arrow",
+					"sound": "bow",
+					"lands": "arrow_hit"
+				}
+			},
+			"gate": {
+				"name": "Tor",
+				"icon": "icons/buildings/gate",
+				"description": "Nur du und deine Leute kommen durch. Fremde müssen es einschlagen oder graben.\nDie Mauer links und rechts baust du selbst aus Blöcken.",
+				"age": 2,
+				"requires_tech": "masonry",
+				"cost": {
+					"wood": 30,
+					"stone": 40
+				},
+				"health": 600.0,
+				"build_time": 15.0,
+				"size": [
+					4,
+					4,
+					1
+				],
+				"color": "#7d6a50",
+				"model": [
+					{
+						"part": "gate"
+					}
+				],
+				"foundation": "stone",
+				"passage": [
+					1,
+					2
+				]
+			},
+			"stone_house": {
+				"name": "Steinhaus",
+				"icon": "icons/buildings/stone_house",
+				"description": "Platz für {places} weitere Leute. Braucht viel Stein und kaum Holz.",
+				"age": 3,
+				"requires_tech": "stone_houses",
+				"cost": {
+					"stone": 120,
+					"clay": 30,
+					"wood": 10
+				},
+				"health": 500.0,
+				"build_time": 25.0,
+				"size": [
+					4,
+					3,
+					3
+				],
+				"color": "#8d8880",
+				"model": [
+					{
+						"part": "stone_house"
+					}
+				],
+				"foundation": "stone",
+				"population": 10
+			},
+			"castle": {
+				"name": "Burg",
+				"icon": "icons/buildings/castle",
+				"description": "Bildet Ritter und Armbrustschützen aus. Schießt {range} Blöcke weit auf Angreifer.\nEine Burg je Dorf.",
+				"age": 4,
+				"requires_tech": "castles",
+				"cost": {
+					"stone": 350,
+					"wood": 60,
+					"iron": 10
+				},
+				"health": 2500.0,
+				"build_time": 60.0,
+				"size": [
+					6,
+					5,
+					5
+				],
+				"color": "#8f8a84",
+				"model": [
+					{
+						"part": "castle"
+					}
+				],
+				"foundation": "stone",
+				"opens": "training",
+				"limit": 1,
+				"damage": 8.0,
+				"attack_range": 16.0,
+				"attack_cooldown": 0.8,
+				"ranged": {
+					"projectile_speed": 24.0,
+					"hit_radius": 0.8,
+					"model": "arrow",
+					"sound": "bow",
+					"lands": "arrow_hit"
+				}
+			},
+			"scriptorium": {
+				"name": "Schreibstube",
+				"icon": "icons/buildings/scriptorium",
+				"description": "Bringt jede Minute {points} Forschungspunkte.\nEine Schreibstube je Dorf.",
+				"age": 4,
+				"requires_tech": "letters",
+				"cost": {
+					"wood": 60,
+					"clay": 60,
+					"stone": 60
+				},
+				"health": 250.0,
+				"build_time": 25.0,
+				"size": [
+					3,
+					3,
+					3
+				],
+				"color": "#6f7fa8",
+				"model": [
+					{
+						"part": "scriptorium"
+					}
+				],
+				"foundation": "stone",
+				"research_per_second": 0.2,
+				"limit": 1
+			},
+			"market": {
+				"name": "Markt",
+				"icon": "icons/buildings/market",
+				"description": "Tauscht alle {seconds} Sekunden {input} gegen {output}.\n200 Stein bleiben immer im Lager liegen.",
+				"age": 4,
+				"requires_tech": "trade",
+				"cost": {
+					"wood": 80,
+					"stone": 60
+				},
+				"health": 250.0,
+				"build_time": 20.0,
+				"size": [
+					4,
+					2,
+					3
+				],
+				"color": "#a8703c",
+				"model": [
+					{
+						"part": "market"
+					}
+				],
+				"foundation": "stone",
+				"sound": "trade",
+				"recipe": {
+					"input": {
+						"stone": 20
+					},
+					"output": {
+						"wood": 5
+					},
+					"seconds": 10.0,
+					"keep": {
+						"stone": 200
+					}
+				}
+			},
+			"cannon_tower": {
+				"name": "Geschützturm",
+				"icon": "icons/buildings/cannon_tower",
+				"description": "Seine Kugeln treffen mehrere auf einmal. Wer direkt davor steht, ist zu nah.\nDie Besatzung braucht zwei Plätze im Dorf.",
+				"age": 5,
+				"requires_tech": "cannon_towers",
+				"cost": {
+					"stone": 200,
+					"iron": 15,
+					"gunpowder": 20
+				},
+				"health": 800.0,
+				"build_time": 30.0,
+				"size": [
+					3,
+					5,
+					3
+				],
+				"color": "#6d6a66",
+				"model": [
+					{
+						"part": "cannon_tower"
+					}
+				],
+				"foundation": "stone",
+				"population": -2,
+				"damage": 40.0,
+				"attack_range": 20.0,
+				"min_range": 5.0,
+				"attack_cooldown": 4.0,
+				"ranged": {
+					"projectile_speed": 22.0,
+					"hit_radius": 0.8,
+					"model": "pebble",
+					"length": 0.35,
+					"explosion": {
+						"radius": 2.5,
+						"edge_damage": 0.25,
+						"crater": 0.0
+					},
+					"sound": "cannon",
+					"flash": 0.8
+				}
+			},
+			"great_portal": {
+				"name": "Großes Portal",
+				"icon": "icons/buildings/great_portal",
+				"description": "Schalte es ein. Steht es danach noch fünf Minuten, hast du es geschafft.\nEin Portal je Dorf.",
+				"age": 5,
+				"requires_tech": "portal_lore",
+				"cost": {
+					"stone": 800,
+					"iron": 60,
+					"mana": 200
+				},
+				"health": 4000.0,
+				"build_time": 240.0,
+				"size": [
+					7,
+					6,
+					3
+				],
+				"color": "#5a5f8c",
+				"model": [
+					{
+						"part": "great_portal"
+					}
+				],
+				"foundation": "stone",
+				"opens": "portal",
+				"limit": 1,
+				"portal": {
+					"seconds": 300.0
+				}
+			}
+		},
+		"anders": {
+			"study": {
+				"limit": 1,
+				"description": "Bringt jede Minute {points} Forschungspunkte.\nEine Denkerhütte je Dorf."
+			},
+			"powder_mill": {
+				"age": 5
+			}
+		},
+		"reihenfolge": [
+			"hut",
+			"stone_house",
+			"storehouse",
+			"workbench",
+			"study",
+			"scriptorium",
+			"market",
+			"smelter",
+			"bloomery",
+			"powder_mill",
+			"smithy",
+			"crystal_shrine",
+			"rune_table",
+			"barracks",
+			"castle",
+			"watchtower",
+			"gate",
+			"cannon_tower",
+			"great_portal"
+		]
+	},
+	"units.json": {
+		"neu": {
+			"slinger": {
+				"name": "Schleuderer",
+				"icon": "icons/units/slinger",
+				"description": "Fernkämpfer aus fast nur Stein. Gut gegen Keulenkämpfer, prallt an Rüstung ab.",
+				"age": 2,
+				"requires_tech": "slings",
+				"cost": {
+					"wood": 5,
+					"stone": 20
+				},
+				"train_time": 15.0,
+				"trained_in": "barracks",
+				"health": 30.0,
+				"damage": 5.0,
+				"armor": 0.0,
+				"attack_range": 10.0,
+				"attack_cooldown": 1.5,
+				"sight": 12.0,
+				"speed": 4.0,
+				"mining_speed": 0.3,
+				"reach": 5.0,
+				"color": "#9a8560",
+				"model": "slinger",
+				"weapon": "sling",
+				"ranged": {
+					"projectile_speed": 22.0,
+					"hit_radius": 0.8,
+					"model": "pebble",
+					"length": 0.18,
+					"sound": "throw",
+					"lands": "arrow_hit"
+				}
+			},
+			"crossbowman": {
+				"name": "Armbrustschütze",
+				"icon": "icons/units/crossbowman",
+				"description": "Schlägt durch jede Rüstung: gut gegen Ritter und Schwertkämpfer. Lädt langsam.",
+				"age": 4,
+				"requires_tech": "crossbows",
+				"cost": {
+					"wood": 20,
+					"iron": 5
+				},
+				"train_time": 30.0,
+				"trained_in": "castle",
+				"health": 55.0,
+				"damage": 26.0,
+				"armor": 0.0,
+				"attack_range": 13.0,
+				"attack_cooldown": 3.0,
+				"sight": 15.0,
+				"speed": 4.0,
+				"mining_speed": 0.3,
+				"reach": 5.0,
+				"color": "#6a6f4a",
+				"model": "crossbowman",
+				"weapon": "crossbow",
+				"ranged": {
+					"projectile_speed": 40.0,
+					"hit_radius": 0.8,
+					"model": "arrow",
+					"length": 0.6,
+					"sound": "crossbow",
+					"lands": "arrow_hit"
+				}
+			},
+			"knight": {
+				"name": "Ritter",
+				"icon": "icons/units/knight",
+				"description": "Pfeile und Maschinengewehre prallen fast ab. Schwach gegen Armbrust und Pistole.",
+				"age": 4,
+				"requires_tech": "castles",
+				"cost": {
+					"iron": 12,
+					"wood": 10
+				},
+				"train_time": 40.0,
+				"trained_in": "castle",
+				"health": 140.0,
+				"damage": 12.0,
+				"armor": 6.0,
+				"attack_range": 1.6,
+				"attack_cooldown": 1.2,
+				"sight": 12.0,
+				"speed": 3.4,
+				"mining_speed": 0.3,
+				"reach": 5.0,
+				"color": "#a7adb6",
+				"model": "knight",
+				"weapon": "iron_sword"
+			}
+		},
+		"anders": {
+			"clubman": {
+				"description": "Billig und schnell da. Viele davon halten jeden auf, der keine Rüstung trägt."
+			},
+			"spearman": {
+				"description": "Hält mehr aus als Keulenkämpfer und trifft weiter. Gut gegen Keulen und Schützen."
+			},
+			"swordsman": {
+				"description": "Stark im Nahkampf und gepanzert. Schwach gegen Armbrust und Maschinengewehr."
+			},
+			"archer": {
+				"description": "Trifft von weitem. Stell jemanden davor, gegen Rüstung hilft er wenig."
+			},
+			"pistoleer": {
+				"age": 5,
+				"cost": {
+					"iron": 6,
+					"gunpowder": 5
+				},
+				"health": 75.0,
+				"damage": 15.0,
+				"attack_cooldown": 1.1,
+				"attack_range": 8.0,
+				"armor": 0.0,
+				"speed": 4.8,
+				"sight": 14.0,
+				"description": "Schnell und nah dran: gut gegen Ritter und Raketen, schwach gegen MG-Schützen."
+			},
+			"machine_gunner": {
+				"age": 5,
+				"health": 100.0,
+				"damage": 7.0,
+				"attack_cooldown": 0.2,
+				"attack_range": 16.0,
+				"armor": 1.0,
+				"speed": 3.0,
+				"description": "Hält ganze Trupps auf, läuft aber langsam. Seine Kugeln prallen an Rittern ab."
+			},
+			"rocketeer": {
+				"age": 5,
+				"health": 70.0,
+				"damage": 50.0,
+				"attack_cooldown": 4.0,
+				"attack_range": 20.0,
+				"min_range": 6.0,
+				"armor": 0.0,
+				"speed": 3.6,
+				"ranged.explosion.building_factor": 2.0,
+				"description": "Gegen Gebäude und dichte Trupps. Aus der Nähe wehrlos: Stell Ritter davor."
+			}
+		}
+	},
+	"items.json": {
+		"neu": {
+			"crossbow": {
+				"name": "Armbrust",
+				"stack_size": 1,
+				"color": "#8a6a4a",
+				"icon": "items/crossbow",
+				"research_value": 0.0,
+				"equipment": {
+					"slot": "weapon",
+					"durability": 200,
+					"enchant_slots": 2,
+					"effects": [],
+					"model": "crossbow",
+					"ranged": {
+						"ammo": "arrow",
+						"damage": 26,
+						"cooldown": 2.2,
+						"automatic": false,
+						"range": 45,
+						"spread_degrees": 0.2,
+						"projectile_speed": 60.0,
+						"model": "arrow",
+						"length": 0.6,
+						"sound": "crossbow",
+						"lands": "arrow_hit"
+					}
+				}
+			},
+			"plate_armor": {
+				"name": "Plattenrüstung",
+				"stack_size": 1,
+				"color": "#b4bac3",
+				"icon": "items/plate_armor",
+				"research_value": 0.0,
+				"equipment": {
+					"slot": "armor",
+					"enchant_slots": 3,
+					"effects": [
+						{
+							"stat": "armor",
+							"op": "add",
+							"value": 6
+						}
+					]
+				}
+			}
+		},
+		"anders": {
+			"bronze": {
+				"research_value": 0.5
+			},
+			"iron": {
+				"research_value": 0.5
+			},
+			"crystal": {
+				"research_value": 1.0
+			},
+			"alle anderen": {
+				"research_value": 0.0
+			}
+		}
+	},
+	"modes.json": {
+		"anders": {
+			"normal": {
+				"description": "Normales Tempo. Gewonnen hast du, wenn das Hauptlager des Gegners zerstört ist oder dein Großes Portal fünf Minuten steht.",
+				"goal_text": "Ziel: Zerstöre das Hauptlager des Gegners. Sein Anführer bewacht es. Oder halte später das Große Portal fünf Minuten."
+			},
+			"long": {
+				"factors.research_points": 0.67,
+				"goal_text": "Ziel: Zerstöre alle Gebäude des Gegners. Sein Anführer bewacht sie. Oder halte später das Große Portal fünf Minuten."
+			}
+		}
+	},
+	"work.json": {
+		"anders": {
+			"dig_stairs_for": [
+				"stone",
+				"flint",
+				"copper_ore",
+				"tin_ore",
+				"iron_ore",
+				"sulfur",
+				"crystal"
+			]
+		}
+	},
+	"recipes.json": {
+		"neu": {
+			"crossbow": {
+				"group": "Mittelalter",
+				"pattern": [
+					"SIS",
+					" P ",
+					" P "
+				],
+				"key": {
+					"S": "stick",
+					"I": "iron",
+					"P": "planks"
+				},
+				"result": {
+					"item": "crossbow",
+					"count": 1
+				},
+				"at": "smithy",
+				"requires_tech": "crossbows"
+			},
+			"plate_armor": {
+				"group": "Mittelalter",
+				"pattern": [
+					"MBM",
+					"MMM",
+					"MMM"
+				],
+				"key": {
+					"M": "iron",
+					"B": "bronze"
+				},
+				"result": {
+					"item": "plate_armor",
+					"count": 1
+				},
+				"at": "smithy",
+				"requires_tech": "plate_armor"
+			}
+		}
+	},
+	"milestones.json": {
+		"neu": {
+			"medieval_age": {
+				"name": "Mittelalter erreicht",
+				"description": "Steige ins Mittelalter auf.",
+				"group": "Dorf",
+				"points": 30,
+				"trigger": {
+					"type": "age",
+					"id": "medieval_age"
+				}
+			},
+			"first_tower": {
+				"name": "Erster Wachturm",
+				"description": "Baue einen Wachturm.",
+				"group": "Dorf",
+				"points": 10,
+				"trigger": {
+					"type": "building",
+					"id": "watchtower"
+				}
+			},
+			"first_find": {
+				"name": "Erster Fund",
+				"description": "Öffne die Kiste in einem verlassenen Lager.",
+				"group": "Rohstoffe",
+				"points": 10,
+				"trigger": {
+					"type": "find"
+				}
+			},
+			"great_portal": {
+				"name": "Das Große Portal",
+				"description": "Schalte es ein und halte es fünf Minuten.",
+				"group": "Kampf und Magie",
+				"points": 50,
+				"trigger": {
+					"type": "portal"
+				}
+			}
+		}
+	},
+	"blocks.json": {
+		"anders": {
+			"sulfur_ore": {
+				"age": 5
+			}
+		}
+	},
+	"ai.json": {
+		"neu": {
+			"nations": {
+				"boar": {
+					"name": "Eberleute",
+					"color": "#ff7a6a",
+					"cloth": "#d8392c",
+					"hello": "Deine Nachbarn sind die Eberleute. Sie kommen früh und kämpfen von nah: Türme und Schützen halten sie auf.",
+					"attack": {},
+					"plan": [
+						{
+							"build": "storehouse",
+							"count": 2
+						},
+						{
+							"build": "hut"
+						},
+						{
+							"build": "storehouse",
+							"count": 3
+						},
+						{
+							"research": "stone_tools"
+						},
+						{
+							"build": "study"
+						},
+						{
+							"build": "storehouse",
+							"count": 4
+						},
+						{
+							"build": "barracks"
+						},
+						{
+							"train": "clubman",
+							"count": 2
+						},
+						{
+							"research": "baskets"
+						},
+						{
+							"build": "hut",
+							"count": 2
+						},
+						{
+							"research": "fire"
+						},
+						{
+							"advance": 2,
+							"after": 900
+						},
+						{
+							"train": "clubman",
+							"count": 4
+						},
+						{
+							"research": "paths"
+						},
+						{
+							"build": "hut",
+							"count": 3
+						},
+						{
+							"train": "clubman",
+							"count": 6
+						},
+						{
+							"build": "storehouse",
+							"count": 5
+						},
+						{
+							"build": "hut",
+							"count": 4
+						},
+						{
+							"build": "storehouse",
+							"count": 6
+						},
+						{
+							"research": "smelting"
+						},
+						{
+							"build": "smelter"
+						},
+						{
+							"build": "hut",
+							"count": 5
+						},
+						{
+							"research": "bronze_tools"
+						},
+						{
+							"advance": 3
+						},
+						{
+							"research": "iron_working"
+						},
+						{
+							"build": "bloomery"
+						},
+						{
+							"research": "iron_tools"
+						},
+						{
+							"research": "scaffolding"
+						},
+						{
+							"research": "masonry"
+						},
+						{
+							"train": "clubman",
+							"count": 8
+						},
+						{
+							"build": "storehouse",
+							"count": 7
+						},
+						{
+							"build": "watchtower"
+						},
+						{
+							"research": "overseers"
+						},
+						{
+							"build": "hut",
+							"count": 6
+						},
+						{
+							"build": "barracks",
+							"count": 2
+						},
+						{
+							"build": "storehouse",
+							"count": 9
+						},
+						{
+							"build": "hut",
+							"count": 7
+						},
+						{
+							"advance": 4,
+							"after": 2160
+						},
+						{
+							"research": "stone_houses"
+						},
+						{
+							"research": "castles"
+						},
+						{
+							"advance": 5,
+							"after": 3480
+						},
+						{
+							"train": "swordsman",
+							"count": 3
+						},
+						{
+							"train": "spearman",
+							"count": 4
+						},
+						{
+							"build": "stone_house"
+						},
+						{
+							"build": "castle"
+						},
+						{
+							"research": "warlords"
+						},
+						{
+							"train": "knight",
+							"count": 2
+						},
+						{
+							"build": "watchtower",
+							"count": 2
+						},
+						{
+							"research": "trade"
+						},
+						{
+							"build": "market"
+						},
+						{
+							"research": "plate_armor"
+						},
+						{
+							"train": "knight",
+							"count": 4
+						},
+						{
+							"train": "swordsman",
+							"count": 5
+						},
+						{
+							"train": "clubman",
+							"count": 12
+						},
+						{
+							"research": "letters"
+						},
+						{
+							"build": "scriptorium"
+						},
+						{
+							"research": "firearms"
+						},
+						{
+							"build": "powder_mill"
+						},
+						{
+							"build": "stone_house",
+							"count": 3
+						},
+						{
+							"research": "machine_guns"
+						},
+						{
+							"research": "rocketry"
+						},
+						{
+							"train": "rocketeer",
+							"count": 3
+						},
+						{
+							"research": "recruits"
+						},
+						{
+							"train": "spearman",
+							"count": 6
+						},
+						{
+							"research": "rune_lore",
+							"after": 4500
+						},
+						{
+							"build": "crystal_shrine",
+							"after": 4500
+						},
+						{
+							"research": "rune_lore_2",
+							"after": 5280
+						},
+						{
+							"research": "rune_mastery",
+							"after": 5880
+						},
+						{
+							"research": "portal_lore",
+							"after": 6480
+						},
+						{
+							"build": "great_portal",
+							"after": 7080
+						}
+					]
+				},
+				"falcon": {
+					"name": "Falkenleute",
+					"color": "#ffd37a",
+					"cloth": "#e8b01e",
+					"hello": "Deine Nachbarn sind die Falkenleute. Sie schießen von weitem und bauen Türme: Rüstung und schnelle Leute helfen.",
+					"attack": {
+						"first_after": 1560,
+						"size": 5,
+						"pause": 260,
+						"guard": 4
+					},
+					"plan": [
+						{
+							"build": "storehouse",
+							"count": 2
+						},
+						{
+							"build": "hut"
+						},
+						{
+							"build": "storehouse",
+							"count": 3
+						},
+						{
+							"research": "stone_tools"
+						},
+						{
+							"build": "study"
+						},
+						{
+							"build": "storehouse",
+							"count": 4
+						},
+						{
+							"build": "barracks"
+						},
+						{
+							"train": "clubman",
+							"count": 2
+						},
+						{
+							"research": "baskets"
+						},
+						{
+							"build": "hut",
+							"count": 2
+						},
+						{
+							"research": "fire"
+						},
+						{
+							"advance": 2,
+							"after": 900
+						},
+						{
+							"train": "clubman",
+							"count": 4
+						},
+						{
+							"research": "paths"
+						},
+						{
+							"build": "hut",
+							"count": 3
+						},
+						{
+							"build": "storehouse",
+							"count": 5
+						},
+						{
+							"build": "hut",
+							"count": 4
+						},
+						{
+							"build": "storehouse",
+							"count": 6
+						},
+						{
+							"research": "smelting"
+						},
+						{
+							"build": "smelter"
+						},
+						{
+							"research": "slings"
+						},
+						{
+							"train": "slinger",
+							"count": 4
+						},
+						{
+							"build": "hut",
+							"count": 5
+						},
+						{
+							"research": "bronze_tools"
+						},
+						{
+							"advance": 3
+						},
+						{
+							"research": "iron_working"
+						},
+						{
+							"build": "bloomery"
+						},
+						{
+							"research": "iron_tools"
+						},
+						{
+							"research": "scaffolding"
+						},
+						{
+							"research": "masonry"
+						},
+						{
+							"build": "storehouse",
+							"count": 7
+						},
+						{
+							"train": "archer",
+							"count": 4
+						},
+						{
+							"build": "watchtower",
+							"count": 2
+						},
+						{
+							"research": "scribes"
+						},
+						{
+							"build": "hut",
+							"count": 6
+						},
+						{
+							"build": "barracks",
+							"count": 2
+						},
+						{
+							"build": "storehouse",
+							"count": 9
+						},
+						{
+							"build": "hut",
+							"count": 7
+						},
+						{
+							"advance": 4,
+							"after": 2160
+						},
+						{
+							"research": "stone_houses"
+						},
+						{
+							"research": "castles"
+						},
+						{
+							"advance": 5,
+							"after": 3480
+						},
+						{
+							"train": "archer",
+							"count": 6
+						},
+						{
+							"build": "stone_house"
+						},
+						{
+							"research": "guards"
+						},
+						{
+							"build": "watchtower",
+							"count": 4
+						},
+						{
+							"build": "castle"
+						},
+						{
+							"research": "crossbows"
+						},
+						{
+							"train": "crossbowman",
+							"count": 4
+						},
+						{
+							"research": "letters"
+						},
+						{
+							"build": "scriptorium"
+						},
+						{
+							"train": "archer",
+							"count": 8
+						},
+						{
+							"train": "slinger",
+							"count": 5
+						},
+						{
+							"train": "crossbowman",
+							"count": 7
+						},
+						{
+							"research": "plate_armor"
+						},
+						{
+							"research": "trade"
+						},
+						{
+							"build": "market"
+						},
+						{
+							"build": "stone_house",
+							"count": 3
+						},
+						{
+							"research": "firearms"
+						},
+						{
+							"build": "powder_mill"
+						},
+						{
+							"research": "machine_guns"
+						},
+						{
+							"train": "machine_gunner",
+							"count": 3
+						},
+						{
+							"research": "elite"
+						},
+						{
+							"research": "cannon_towers"
+						},
+						{
+							"build": "cannon_tower",
+							"count": 2
+						},
+						{
+							"train": "knight",
+							"count": 2
+						},
+						{
+							"research": "rune_lore",
+							"after": 4500
+						},
+						{
+							"build": "crystal_shrine",
+							"after": 4500
+						},
+						{
+							"research": "rune_lore_2",
+							"after": 5280
+						},
+						{
+							"research": "rune_mastery",
+							"after": 5880
+						},
+						{
+							"research": "portal_lore",
+							"after": 6480
+						},
+						{
+							"build": "great_portal",
+							"after": 7080
+						}
+					]
+				},
+				"charcoal": {
+					"name": "Köhlerleute",
+					"color": "#8d8a96",
+					"cloth": "#34313a",
+					"hello": "Deine Nachbarn sind die Köhlerleute. Sie bleiben lange ruhig und kommen dann mit Schusswaffen: Greif früh an oder rüste dich.",
+					"attack": {
+						"first_after": 1800,
+						"growth": 3,
+						"pause": 300,
+						"guard": 4
+					},
+					"plan": [
+						{
+							"build": "storehouse",
+							"count": 2
+						},
+						{
+							"build": "hut"
+						},
+						{
+							"build": "storehouse",
+							"count": 3
+						},
+						{
+							"research": "stone_tools"
+						},
+						{
+							"build": "study"
+						},
+						{
+							"build": "storehouse",
+							"count": 4
+						},
+						{
+							"build": "barracks"
+						},
+						{
+							"train": "clubman",
+							"count": 2
+						},
+						{
+							"research": "baskets"
+						},
+						{
+							"build": "hut",
+							"count": 2
+						},
+						{
+							"research": "fire"
+						},
+						{
+							"advance": 2,
+							"after": 900
+						},
+						{
+							"train": "clubman",
+							"count": 4
+						},
+						{
+							"research": "paths"
+						},
+						{
+							"build": "hut",
+							"count": 3
+						},
+						{
+							"build": "storehouse",
+							"count": 5
+						},
+						{
+							"build": "hut",
+							"count": 4
+						},
+						{
+							"build": "storehouse",
+							"count": 6
+						},
+						{
+							"research": "smelting"
+						},
+						{
+							"build": "smelter"
+						},
+						{
+							"build": "hut",
+							"count": 5
+						},
+						{
+							"research": "bronze_tools"
+						},
+						{
+							"advance": 3
+						},
+						{
+							"research": "iron_working"
+						},
+						{
+							"build": "bloomery"
+						},
+						{
+							"research": "iron_tools"
+						},
+						{
+							"research": "scaffolding"
+						},
+						{
+							"research": "masonry"
+						},
+						{
+							"research": "scribes"
+						},
+						{
+							"build": "storehouse",
+							"count": 7
+						},
+						{
+							"train": "spearman",
+							"count": 3
+						},
+						{
+							"build": "watchtower"
+						},
+						{
+							"build": "hut",
+							"count": 6
+						},
+						{
+							"build": "barracks",
+							"count": 2
+						},
+						{
+							"build": "storehouse",
+							"count": 9
+						},
+						{
+							"build": "hut",
+							"count": 7
+						},
+						{
+							"advance": 4,
+							"after": 1980
+						},
+						{
+							"research": "stone_houses"
+						},
+						{
+							"research": "castles"
+						},
+						{
+							"advance": 5,
+							"after": 2820
+						},
+						{
+							"train": "clubman",
+							"count": 6
+						},
+						{
+							"build": "stone_house"
+						},
+						{
+							"research": "letters"
+						},
+						{
+							"build": "scriptorium"
+						},
+						{
+							"research": "firearms"
+						},
+						{
+							"build": "powder_mill"
+						},
+						{
+							"train": "pistoleer",
+							"count": 4
+						},
+						{
+							"research": "machine_guns"
+						},
+						{
+							"train": "machine_gunner",
+							"count": 2
+						},
+						{
+							"train": "pistoleer",
+							"count": 8
+						},
+						{
+							"research": "warlords"
+						},
+						{
+							"build": "castle"
+						},
+						{
+							"research": "trade"
+						},
+						{
+							"build": "market"
+						},
+						{
+							"research": "rocketry",
+							"after": 3600
+						},
+						{
+							"train": "rocketeer",
+							"count": 2,
+							"after": 3600
+						},
+						{
+							"train": "machine_gunner",
+							"count": 5
+						},
+						{
+							"train": "rocketeer",
+							"count": 4,
+							"after": 3600
+						},
+						{
+							"build": "stone_house",
+							"count": 3
+						},
+						{
+							"research": "plate_armor"
+						},
+						{
+							"research": "elite"
+						},
+						{
+							"research": "cannon_towers"
+						},
+						{
+							"build": "cannon_tower",
+							"count": 2
+						},
+						{
+							"train": "knight",
+							"count": 4
+						},
+						{
+							"research": "rune_lore",
+							"after": 4500
+						},
+						{
+							"build": "crystal_shrine",
+							"after": 4500
+						},
+						{
+							"research": "rune_lore_2",
+							"after": 5280
+						},
+						{
+							"research": "rune_mastery",
+							"after": 5880
+						},
+						{
+							"research": "portal_lore",
+							"after": 6480
+						},
+						{
+							"build": "great_portal",
+							"after": 7080
+						}
+					]
+				}
+			}
+		},
+		"weg": [
+			"name",
+			"color",
+			"cloth",
+			"plan"
+		]
+	},
+	"world.json": {
+		"neu": {
+			"finds": {
+				"camp": {
+					"name": "Verlassenes Lager",
+					"minute": 5,
+					"distance": [
+						55,
+						85
+					],
+					"lands": [
+						"forest",
+						"meadow"
+					],
+					"text": "Rauch am Himmel: Dort steht ein verlassenes Lager.",
+					"loot": {
+						"bronze": 10,
+						"flint": 10
+					}
+				},
+				"robbers": {
+					"name": "Räuberlager",
+					"minute": 11,
+					"distance": [
+						70,
+						110
+					],
+					"lands": [
+						"meadow",
+						"forest"
+					],
+					"text": "Räuber lagern in der Nähe. Sie bewachen eine Kiste.",
+					"calm_text": "Räuber sind weitergezogen. Ihre Kiste steht noch da.",
+					"loot": {
+						"bronze": 10,
+						"iron": 6
+					},
+					"guards": {
+						"clubman": 3
+					}
+				},
+				"miners": {
+					"name": "Lager der Bergleute",
+					"minute": 28,
+					"distance": [
+						80,
+						130
+					],
+					"lands": [
+						"rock",
+						"snow"
+					],
+					"text": "Bergleute haben ihr Lager aufgegeben.",
+					"loot": {
+						"iron": 12,
+						"crystal": 4
+					}
+				},
+				"band": {
+					"name": "Räuberbande",
+					"minute": 52,
+					"distance": [
+						90,
+						140
+					],
+					"lands": [
+						"sand",
+						"forest"
+					],
+					"text": "Eine Räuberbande teilt ihre Beute. Nimm Soldaten mit.",
+					"calm_text": "Eine Räuberbande hat ihre Beute liegen lassen.",
+					"loot": {
+						"iron": 20,
+						"gunpowder": 20
+					},
+					"points": 30,
+					"guards": {
+						"swordsman": 2,
+						"archer": 3,
+						"clubman": 2
+					}
+				},
+				"relic": {
+					"name": "Altes Portal",
+					"minute": 78,
+					"distance": [
+						110,
+						170
+					],
+					"lands": [
+						"snow",
+						"rock",
+						"sand"
+					],
+					"text": "Rauch über einem alten Portal. Es wird bewacht.",
+					"calm_text": "Rauch über einem alten Portal. Niemand ist dort.",
+					"loot": {
+						"crystal": 12,
+						"mana": 60
+					},
+					"points": 100,
+					"guards": {
+						"knight": 2,
+						"crossbowman": 3
+					}
+				}
+			}
+		}
+	}
+}

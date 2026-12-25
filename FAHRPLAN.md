@@ -62,7 +62,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Rahmen nimmt zuerst Soldaten** (25.12.2026, zu 3.4): Sind Soldaten und Sammler im Rahmen, gehorchen nur die Soldaten. Einzelne Sammler wählst du, indem du einen Rahmen nur um sie ziehst oder sie anklickst. Zurückdrehen: `_finish_selection` in `scripts/player/map_view.gd`.
 - **Bauen und Abreißen gibt jedes Mal Erfahrung** (25.12.2026, zu 3.3): Wer ein Haus baut und wieder abreißt, bekommt beim nächsten Bau noch einmal Klassen-Erfahrung. Das kostet jedes Mal den halben Preis und viel Zeit, Kämpfen bringt mehr. Eine Sperre wäre eine Regel, die man erklären müsste. Zurückdrehen: die Bauzeit abgerissener Häuser merken und beim nächsten Bau abziehen (Zahl im Spielstand, `scripts/world/world.gd`).
 - **Getroffen beim Bauen** (25.12.2026, zu 3.3): Ein Soldat, der baut oder repariert, schlägt zurück, sobald er selbst getroffen wird, und baut danach weiter. Vorher ließ er sich beim Klopfen erschlagen. Zurückdrehen: zwei Zeilen in `take_damage` in `scripts/units/villager.gd`.
-- **Neue Fenster, Kleinigkeiten** (25.12.2026, zu 5.3): Das Rüstungsfeld steht rechts neben der Schnellleiste, sonst wäre das Inventar zu hoch. Der Schriftzug auf dem Startbildschirm ist 44 groß, größer passt die vollste Seite nicht. „Alles da!“ ist grün, weil Orange jetzt „fehlt“ heißt. Pfeiltasten gehen im Startbildschirm und in den Einstellungen darüber, im Spiel nicht, dort steuern sie die Figur. Zurückdrehen: `scripts/ui/inventory_window.gd`, `title()` in `scripts/ui/main_menu.gd`, `scripts/ui/guide_card.gd`, `_focus` in `scripts/ui/settings_window.gd`.
+- **Neue Fenster, Kleinigkeiten** (25.12.2026, zu 5.3): Das Rüstungsfeld steht rechts neben der Schnellleiste, sonst wäre das Inventar zu hoch. „Alles da!“ ist grün, weil Orange jetzt „fehlt“ heißt. Pfeiltasten gehen im Startbildschirm und in den Einstellungen darüber, im Spiel nicht, dort steuern sie die Figur. Zurückdrehen: `scripts/ui/inventory_window.gd`, `title()` in `scripts/ui/main_menu.gd`, `scripts/ui/guide_card.gd`, `_focus` in `scripts/ui/settings_window.gd`.
 - **Gesperrte Bilder** (25.12.2026, zu 5.3): Sie bleiben gut lesbar, nennen den Grund und klopfen beim Klick dumpf. Zurückdrehen: `PALE` und `_gui_input` in `scripts/ui/picture_button.gd`.
 - **Rechtsklick in Inventar und Lager** (25.12.2026, zu 5.4): Er nimmt ein Stück und schließt das Fenster nicht mehr, auch wenn „Benutzen“ auf der rechten Maustaste liegt. Was im Lager ausgeht, bleibt blass stehen, bis das Fenster zugeht, sonst träfe der nächste Klick die Sorte daneben. Zurückdrehen: `_input` in `scripts/player/player.gd`.
 - **Seite „Ziele“ ohne eigene Taste** (25.12.2026, zu 5.5): Man kommt über die Forschung (R) hin. In der friedlichen Welt fehlen die drei Ziele gegen einen Gegner. Die Meldung heißt jetzt „Ziel geschafft: …“ statt „Meilenstein: …“, damit sie zur Seite passt. Zurückdrehen: eigene Eingabe anlegen, Text in `scripts/ui/hud.gd`.
@@ -74,9 +74,32 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Startbild ist echt gebaut, kein Foto** (25.12.2026, zu 5.1): So passt es immer zum Spiel, auch wenn Häuser neu aussehen. Die Kamera beginnt dort, wo die Häuser im Licht liegen. Zurückdrehen: `"start"` und die übrigen Werte in `data/menu.json`.
 - **„Löschen“ löscht nichts** (25.12.2026, zu 5.1): Der Platz wird frei, die Dateien bekommen nur einen anderen Namen und bleiben im Spielstand-Ordner liegen. So ist nach einem falschen Klick nichts verloren. Zurückdrehen: `clear` in `scripts/world/save_game.gd`.
 - **Gewertet wird die leichteste Stufe** (25.12.2026, zu 5.6): Wer mitten in der Partie auf „Leicht“ stellt, gewinnt sie auf „Leicht“, auch wenn er zuletzt „Schwer“ spielt. Es zählt nur eine Stufe, auf der auch Zeit verging. In Spielständen von früher zählen Gegner, Leute und Blöcke erst ab dem Laden, das steht dann dabei.
+- **Wenige Knöpfe statt Liste der Plätze** (25.12.2026, zu 5.1): „Neues Spiel“ und „Noch eine Partie“ nehmen von selbst den ersten leeren Platz. Sind alle drei voll, wird gefragt. „Löschen“ räumt den ganzen Platz, auch das vorige Spiel darauf. Zurückdrehen: `_ready` in `scripts/ui/main_menu.gd` ruft `_show_slots()` statt `_show_home()`.
+- **Spielzeit heißt überall „1 Std 23 min“** (25.12.2026, zu 5.6): vorher „1:23 h“, das las sich wie eine Uhrzeit. Zurückdrehen: `play_time_text` in `scripts/world/save_game.gd`.
 - **Siegfenster wartet eine Sekunde** (25.12.2026, zu 5.6): Der Sieg fällt mitten im Kampf, der nächste Schlag träfe sonst gleich einen Knopf. Zurückdrehen: `lock_seconds` in `scripts/ui/overwrite_window.gd`.
 - **Der Gegner bekommt nur einen brauchbaren Platz** (25.12.2026, zu 7.2): Bei 10 von 300 Zahlen der Welt hätte er im See oder ohne genug Lehm gewohnt. Dann nimmt er jetzt die nächste Himmelsrichtung (nachgerechnet für 1500 Welten). Zurückdrehen: `_is_home_good() and` in `find_enemy` (`scripts/world/land_generator.gd`) streichen.
+- **Berge zeigen Fels, Hänge sind ausgefranst** (25.12.2026, zu 7.3): Steile Hänge waren nur Erde und sahen aus wie ein Acker, die Stufen waren zu gleichmäßig. Pfützen unter sechs Blöcken werden zu Ufersand. Alles gilt nur für neue Spiele. Zurückdrehen: in `data/world.json` unter `"land"` die Werte `"steep"` auf 99, `"slopes"` und `"smallest"` auf 0.
+- **Im Wasser geht es langsamer** (25.12.2026, zu 7.3): Man watet mit 70 % des Tempos, das Rote Volk auch. Schwimmen gibt es nicht, die Seen sind flach. Zurückdrehen: `"speed"` bei `water` in `data/blocks.json` auf 1.
+- **Leistungs-Probe immer in Welt 1** (25.12.2026, zu 7.2): So bleiben künftige Ergebnisse vergleichbar, mit älteren sind sie es nicht. Zurückdrehen: `world_seed = 1` in `scripts/world/benchmark.gd` streichen.
+- **Frische Seiten warten kurz** (25.12.2026, zu 5.1): Eine eben geöffnete Seite im Startbildschirm nimmt 0,4 Sekunden lang keinen Klick an, sonst wählt ein Doppelklick gleich auf der nächsten Seite mit. Tasten gehen sofort. Zurückdrehen: `FRESH = 0` in `scripts/ui/main_menu.gd`.
+- **Hinter Fenstern steht nichts Halbes mehr** (25.12.2026, zu 5.3): Was ein offenes Fenster anschneidet, ist so lange ganz weg, auch die Bauleiste neben einem Gebäude-Fenster. Nur die Warnung vor einem Angriff bleibt immer sichtbar. Zurückdrehen: die Zeile mit `_clear_behind_windows` in `scripts/ui/hud.gd`.
+- **Ein Wort für eine Sache** (25.12.2026, zu 5.3): überall „Schwierigkeitsgrad“, „Leute“, „Inventar“ und „Erfahrung“ statt „Stufe“, „Einwohner“, „Rucksack“ und „EP“. Für die Forschungspunkte steht oben links ihr Bild statt „FP“.
+- **Laub heller** (25.12.2026, zu 7.3): Die Kronen standen als dunkle, harte Klötze auf der Wiese. Gleiche Blätter, hellere Töne. Zurückdrehen: `FOLIAGE` und `SUNLIT` in `tools/malen/bloecke.py`.
+- **Bilder der neuen Welt** (25.12.2026, zu 7.3 und 7.4): 82 neue Block-Bilder kosten rund 57 MB Grafikspeicher, dafür wiederholt sich kein Muster. Zurückdrehen: weniger Fassungen je Bild in `BLOCKS` (`tools/malen/bloecke.py`).
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
+- **Inhalte der Etappe 7** (25.12.2026, zu 7.5 bis 7.11, die Schritte 1 und 2 von 12 sind gebaut): Der ganze Plan mit allen Zahlen und dem Weg zurück steht in `tools/bau/entwurf_7_inhalte.md`, Abschnitt 12. Die wichtigsten Punkte:
+  - Forschungspunkte gibt es nur noch aus der Denkerhütte (eine je Dorf), aus Zielen und aus Bronze, Eisen und Kristall, nicht mehr aus Stein, Holz und Erde. Sonst ist nach 20 Minuten alles erforscht.
+  - Dreimal wählst du endgültig A oder B: Schreiber oder Vorarbeiter, Wächter oder Feldherren, Rekruten oder Garde. Vor dem zweiten Klick warnt das Fenster.
+  - Wachturm und Tor kommen schon in der Bronzezeit, weil der erste Angriff in Minute 20 kommt. Jeder Turm kostet einen Platz im Dorf, sonst gewinnt, wer nur Türme baut.
+  - Durch das Mittelalter kommt der Gegner rund zehn Minuten später in die Pulverzeit. Geschenkt bekommt er weiter nichts.
+  - Der Gegner darf Magie, aber nur für das Große Portal. Steht seines fünf Minuten, hast du verloren. Auf „Mittel“ kann er frühestens in Minute 118 damit beginnen, auf „Schwer“ in Minute 94.
+- **Knappe Forschungspunkte** (25.12.2026, zu 7.5), das Wichtigste zum Zurückdrehen:
+  - Eine Denkerhütte je Dorf, die Baustelle zählt mit, sonst baut man einfach noch eine: `"limit"` in `data/buildings.json`.
+  - Eine endgültige Wahl braucht zwei Klicks, ein Doppelklick zählt als einer: ohne `"choice"` in `data/techs.json` geht wieder beides.
+  - „Eisenverhüttung“ kostet 40 statt 30 Punkte, „Eisenwerkzeug“ 60 statt 40: `"points"` in `data/techs.json`.
+  - Im Modus „Lang“ gibt es zwei Drittel statt halb so viele Punkte, auch Klassen-Erfahrung, weil Rohstoffe dort auch nichts mehr bringen: `research_points` in `data/modes.json`.
+  - Die Verbesserung des Baumeisters heißt „Vorbild“ statt „Vorarbeiter“, weil jetzt eine Forschung so heißt: ein Wort in `data/classes.json`.
+- **Nachts nahe am Lager** (25.12.2026, zu 4.2): Freie Leute arbeiten nachts zuerst höchstens 24 Blöcke vom Lager weg, aber nur, solange es dort etwas zu tun gibt. Ausschalten: `"night_reach": 1` in `data/work.json`. Zum Ausgleich wachsen Bäume nach 200 statt 240 Sekunden nach: `"regrow_seconds"` in `data/world.json`.
 
 ## Etappe 1 – Reparieren
 
@@ -125,7 +148,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Zum Ausprobieren: Einen Block nehmen und auf einen Dorfbewohner zielen: Er wird nicht gesetzt.
 - [x] **1.8 Kein Spielstand geht verloren** (mittel) – fertig am 24.12.2026, Dauer rund 10 Std. mit fünf Prüfungen
   Ergebnis: Zu jedem Spiel bleibt der vorige Stand liegen, und eine Prüfzahl erkennt beschädigte Dateien. Der Startbildschirm bietet dann den vorigen Stand an. Beginnst du auf einem belegten Platz ein neues Spiel, bleibt auch das alte: Du kannst zwischen den beiden wechseln. Erst ein drittes auf demselben Platz verdrängt das vorige vom Startbildschirm, davor steht da, welches. Gelöscht wird nie ein Spiel, auch das verdrängte bleibt als Datei liegen. Liegt auf dem Platz etwas anderes als deine laufende Partie, fragt das Spiel vor dem Überschreiben. Speichern geht sofort, auch kurz nach dem Start. Klappt es nicht (Datenträger voll, Datei gesperrt), steht dauerhaft „Wird gerade nicht gespeichert!“ da. Öffnest du einen Stand aus einer neueren Spielversion in einer älteren, sagt das Spiel, was dort fehlt, und hebt den vollen Stand auf. Alte Spielstände laden weiter.
-  Zum Ausprobieren: Auf einem belegten Platz „Neues Spiel“ wählen, kurz spielen, zum Startbildschirm: Dort stehen beide Spiele. Mit „Voriges Spiel laden“ geht es im alten weiter.
+  Zum Ausprobieren: Auf einem belegten Platz „Neues Spiel“ wählen, kurz spielen, zum Startbildschirm: Unter „Spielstände“ stehen beide Spiele. Mit „Voriges Spiel laden“ geht es im alten weiter.
 - [x] **1.9 Fehler hinterlassen eine Spur** (klein) – fertig am 24.12.2026, Dauer rund 6 Std. mit zwei Prüfungen
   Ergebnis: Startbildschirm, Esc-Menü und Spielstand nennen die Version mit Datum und Kennung. Zu jedem Start gibt es einen Bericht mit Windows, Grafikkarte und dem, was geschah. Endete das Spiel nicht normal, sagt es der nächste Start und öffnet auf Wunsch den Ordner mit dem Bericht. Die Windows-Version für dich ist eine Testfassung: Fast alle Programmfehler beenden sie nicht mehr, der Bericht nennt Datei und Zeile. Das Spiel verschickt nichts.
   Zum Ausprobieren: Auf dem Startbildschirm unten rechts und im Esc-Menü ganz unten steht die Version. Das Spiel im Task-Manager beenden und neu starten: Der Hinweis erscheint.
@@ -185,13 +208,13 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Ergebnis: Alle 14 Blöcke, 43 Gegenstände und 15 Fähigkeiten sind selbst gemalt, in einem Stil: Licht von oben links, warme Sonnenseiten, kühle Schatten, echte Tiefe im Stein und im Laub. Große Flächen wechseln zwischen mehreren Fassungen. Zwei unabhängige Kritiker, die nicht wussten, welche Bilder neu sind, gaben den Blöcken 8,0 und 8,2 von 10, den Gegenständen und Fähigkeiten 8,0 und 8,3, ohne ein einziges „muss“. Die sechs Erze unterscheiden sich in Farbe und Form, auch im Schatten.
   Zum Ausprobieren: Neues Spiel, einen Wald ansehen, dann in einen Hang graben, bis Erz kommt. Danach das Inventar öffnen (I).
 
-- [~] **4.1 Licht, Himmel, Dunkelheit unter Tage** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung zusammen mit 4.2
+- [x] **4.1 Licht, Himmel, Dunkelheit unter Tage** (mittel) – fertig am 25.12.2026, unabhängig geprüft und bestanden
   Ergebnis: Die Sonne wandert in 15 Minuten über den Himmel: morgens golden, mittags weiß, abends orange, danach violette Dämmerung. Die Schatten wandern mit. Darüber ziehen gemalte Haufenwolken, ihre helle Seite zeigt immer zu Sonne oder Mond. Der Dunst hat immer die Farbe des Horizonts. Stein im Schatten ist grau statt hellblau. Unter der Erde wird es hinter dem Eingang über fünf Blöcke dunkel, am Ende einer Treppe mit 16 Stufen ist es noch 38 % so hell wie früher. Die Figur trägt dort von selbst ein warmes Licht. Der Spielstand merkt sich die Tageszeit, alte Stände beginnen am Morgen. Auf dem Messrechner ohne Grafikkarte kostet der Himmel rund 6 % Rechenzeit, die Dunkelheit 2 bis 3 %.
   Zum Ausprobieren: Mit der Spitzhacke eine Treppe schräg nach unten graben, bis es dunkel wird. Nach rund 10 Minuten ist Abend.
-- [~] **4.2 Echte Nacht** (groß, in Teilen) – Nacht, Licht in den Häusern und Fackel gebaut am 25.12.2026. Offen: Leute bleiben nachts nahe am Lager (Schritt E)
+- [~] **4.2 Echte Nacht** (groß, in Teilen) – gebaut am 25.12.2026, unabhängige Nachprüfung am gemeinsamen Stand steht noch aus
   Ergebnis: Auf den Abend folgt eine blaue Nacht mit Mond, Sternen, Mondschatten und Grillen, nach knapp vier Minuten wird es wieder Morgen. In beiden Dörfern gehen in der Dämmerung die Laternen und Feuer an. So findest du jedes fertige Haus auch im Dunkeln, zu Fuß und in der Karte. Neu ist die Fackel: Nach der Forschung „Feuer“ machst du aus Holz und einem Stock drei Stück. Du setzt sie wie einen Block auf den Boden, sie leuchtet immer, auch im Stollen, am hellen Tag im Freien nur schwach, und steht nach dem Laden noch da. Leute laufen hindurch und graben ihr den Boden nicht weg, ein Schlag nimmt sie wieder mit. Ist es dir zu dunkel, macht der neue Regler „Helligkeit“ (Esc, Einstellungen, Allgemein) Nacht und Stollen heller, der Tag bleibt, wie er ist. Alte Spielstände laden wie bisher. 40 Fackeln im Bild kosten auf dem Messrechner rund 9 % Rechenzeit (Grenze: 10 %).
-  Zum Ausprobieren: Neues Spiel, „Feuer“ erforschen (R), dann im Inventar (I) Holz über einen Stock legen: Das gibt drei Fackeln. Nach rund 11 Minuten wird es dunkel. Steck mit den Fackeln einen Weg zum Lager ab und sieh ihn dir mit Tab in der Karte an.
-  Noch offen (Schritt E): Freie Leute bleiben nachts nahe am Lager, Befehle gelten weiter, für den Gegner gilt dasselbe. Fertig, wenn Wirtschaft und Angriffe über 90 Minuten neu gemessen sind und kein Zeitalter mehr als 3 Minuten später kommt als heute. Bauauftrag: `tools/bau/entwurf_4_licht_nacht.md`, Schritt E.
+  Nachts suchen sich deine freien Leute zuerst Arbeit nahe am Lager, höchstens 24 Blöcke weit. Wer noch draußen ist, macht seine Ladung voll und kommt dann heim. Gibt es in der Nähe nichts zu tun, gehen sie so weit wie am Tag, damit niemand herumsteht. Was du befiehlst, gilt auch nachts. Für den Gegner gilt dasselbe. Damit das Holz reicht, wachsen Bäume jetzt nach 3:20 statt 4 Minuten nach. In 14 Messläufen griff der Gegner zur gleichen Zeit an wie vorher, auf „Leicht“ einmal mit etwas weniger Leuten. Das dritte Zeitalter erreicht er auf „Schwer“ knapp zwei und auf „Leicht“ knapp drei Minuten später, auf „Mittel“ gleich. In einem großen Dorf sind ab der dritten Nacht trotzdem viele draußen, weil ihre Treppen dann weit weg liegen.
+  Zum Ausprobieren: Neues Spiel, „Feuer“ erforschen (R), dann im Inventar (I) Holz über einen Stock legen: Das gibt drei Fackeln. Nach rund 11 Minuten wird es dunkel. Steck mit den Fackeln einen Weg zum Lager ab und sieh ihn dir mit Tab in der Karte an. Dort siehst du auch, dass deine freien Leute jetzt rund ums Lager arbeiten.
 - [x] **4.3 Passende Kleidung und Waffen** (mittel) – fertig am 25.12.2026
   Ergebnis: Alle Einheiten, der Anführer und die fünf Klassen sind neu gemacht: Fell, Leinen, Leder, Kettenhemd, Uniformrock, Robe. Jede Figur hat ein eigenes Merkmal, und jeder Soldat hält die Waffe, mit der er kämpft. Die Volksfarbe sitzt nur auf Kleidung und Armbinden, das Gesicht bleibt natürlich, und auch der Krieger ist in der Karte als deiner zu erkennen. Im Schatten werden Figuren 28 % dunkler, vorher blieben sie dort hell.
   Zum Ausprobieren: Neues Spiel: Schon bei der Klassenwahl stehen die neuen Figuren da. Danach in der Kaserne Soldaten ausbilden.
@@ -222,7 +245,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 
 Bauauftrag für 5.1 und 5.3 bis 5.6: `tools/bau/entwurf_5_oberflaeche.md`, so soll es aussehen: `tools/bau/entwurf_5_skizze.jpg`. Schriften, Rahmen und Bilder sofort, die Fenster erst nach 2.7 und 3.1 bis 3.4.
 
-- [~] **5.1 Startbildschirm** (mittel) – gebaut am 25.12.2026, unabhängige Prüfung der ganzen Etappe läuft
+- [x] **5.1 Startbildschirm** (mittel) – fertig am 25.12.2026, unabhängig geprüft, alle Funde behoben
   Ergebnis: Hinter dem Menü steht ein Dorf aus dem eigenen Spiel in der Abendsonne, mit Leuten, die arbeiten, und die Kamera kreist langsam darum. Links stehen Schriftzug und sechs Knöpfe. „Weiterspielen“ nimmt deinen letzten Spielstand und nennt darunter Modus, Klasse, Stufe und Spielzeit. „Neues Spiel“ nimmt den ersten freien Platz. „Spielstände“ zeigt alle drei Plätze, dort kannst du einen auch löschen, nach einer Rückfrage. Neu ist die Seite „Mitwirkende und Lizenzen“. Esc geht von jeder Seite eine zurück. Auf dem Messrechner ohne Grafikkarte baut sich das Dorf in rund fünf Sekunden auf, die Knöpfe gehen sofort. Wie lange es auf deinem PC dauert, steht danach im Bericht des Spiels.
   Zum Ausprobieren: Spiel starten und eine halbe Minute zusehen. Dann „Spielstände“, „Löschen“, und mit Esc zurück.
 - [x] **5.2 Vorrat und Dorf auf einen Blick** (klein) – fertig am 24.12.2026, Dauer rund 20 Min.
@@ -237,9 +260,9 @@ Bauauftrag für 5.1 und 5.3 bis 5.6: `tools/bau/entwurf_5_oberflaeche.md`, so so
 - [x] **5.5 Neues Zeitalter wird gefeiert, Seite „Ziele“** (klein) – fertig am 25.12.2026
   Ergebnis: Beim Aufstieg schließt die Forschung, oben rollt zehn Sekunden lang ein Banner mit dem Namen und drei Dingen auf, die jetzt gehen. Die Seite „Ziele“ (Taste R, vierter Reiter) zeigt alle 25 Ziele in drei Spalten mit Haken, Punkten und Stand („12/50“), acht davon sind neu, darüber noch einmal das Neue im Zeitalter. Die acht neuen Ziele machen den Gegner nicht stärker (nachgemessen über 61 Minuten, ein Lauf je Seite).
   Zum Ausprobieren: R, dann „Aufsteigen“ (100 Holz, 60 Stein, 5 Feuerstein, dazu Steinwerkzeug und Feuer).
-- [~] **5.6 Siegfenster mit Bilanz** (klein) – gebaut am 25.12.2026, unabhängige Prüfung der ganzen Etappe läuft
+- [x] **5.6 Siegfenster mit Bilanz** (klein) – fertig am 25.12.2026, unabhängig geprüft, alle Funde behoben
   Ergebnis: Nach Sieg oder Niederlage siehst du Spielzeit, Zeitalter, Klasse mit Stufe, besiegte Gegner, verlorene Leute und abgebaute Blöcke. Ein Knopf startet gleich die nächste Partie, nach einem Sieg eine Stufe schwerer. Auf dem Startbildschirm zeigt eine kleine Tafel, mit welcher Klasse du auf welcher Stufe schon gewonnen hast (15 Felder). Sie erscheint nach dem ersten Sieg.
-  Zum Ausprobieren: Eine Partie auf „Leicht“ gewinnen, dann „Noch eine Partie, eine Stufe schwerer“ drücken.
+  Zum Ausprobieren: Eine Partie auf „Leicht“ gewinnen, dann „Noch eine Partie auf Mittel“ drücken.
 
 ## Etappe 6 – Klang
 
@@ -259,23 +282,25 @@ Bauauftrag für 5.1 und 5.3 bis 5.6: `tools/bau/entwurf_5_oberflaeche.md`, so so
 ## Etappe 7 – Mehr Spiel
 
 Bauauftrag für 7.2 bis 7.4: `tools/bau/entwurf_7_welt.md`, so soll es aussehen: `tools/bau/entwurf_7_welt_skizze.jpg`, Vorlagen und Landkarten-Werkzeug in `tools/bau/welt/`. Reihenfolge: Bilder, dann die Welt aus einer Zahl, Landschaften und Seen, Pflanzen, Baublöcke, Messen.
+Bauauftrag für 7.5 bis 7.11: `tools/bau/entwurf_7_inhalte.md` (zwölf Schritte), so sieht der neue Forschungsbaum aus: `tools/bau/entwurf_7_inhalte_skizze.jpg`, fertige Einträge für die Daten: `tools/bau/entwurf_7_inhalte_daten.json`.
 
 - [ ] **7.1 Vorarbeit: das Skript der Leute aufteilen** (groß)
   Heute: 1175 Zeilen steuern Laufen, Graben, Arbeit, Kampf und Befehle zugleich. Von 33 Änderungen daran waren 11 Nachbesserungen.
   Ziel: Drei Dateien ohne neues Verhalten. Der Spieler merkt davon nichts, aber alles Weitere in dieser Etappe wird sicherer.
   Fertig, wenn: Keine Datei in `scripts/units/` hat über 600 Zeilen. Alle Tests sind grün, ohne dass ein Test geändert wurde. Das heimgebrachte Holz über 45 Spielminuten weicht höchstens 10 % ab.
-- [~] **7.2 Jede Partie eine andere Welt** (mittel) – die Rechnung dahinter ist gebaut und geprüft (25.12.2026), im Spiel sieht man davon noch nichts. Landschaften, Seen und das Feld im Menü sind in Arbeit
-  Heute: Jedes neue Spiel hat dieselbe Karte, der Gegner sitzt immer am selben Fleck.
-  Ziel: Eine Zufallszahl je Spiel steuert Gelände, Bäume, Erze und die Richtung des Gegners. Alte Spielstände behalten ihre Welt.
-  Fertig, wenn: Zwei neue Spiele sind verschieden, ein Stand lädt dieselbe Welt, alte Stände laden wie bisher (Tests). Für 20 Zufallszahlen: Beide Dörfer haben ebenen Platz und mindestens 40 Bäume im Umkreis 48, alle Erze sind erreichbar, der Gegner kommt zu Fuß an.
-  Hinweis: Je Bereich (Gelände, Bäume, Erze, Gegner) ein eigener, aus der Zahl abgeleiteter Zufall, dazu die Fassung des Generators im Spielstand. Dieselbe Zahl in zwei Programmläufen muss dieselbe Prüfsumme ergeben. Die schlechtesten der 20 Welten als Bild ansehen.
-- [ ] **7.3 Vier Landschaften** (groß, in Teilen)
+- [~] **7.2 Jede Partie eine andere Welt** (mittel) – gebaut am 25.12.2026, unabhängige Prüfung im Spiel steht noch aus
+  Ergebnis: Jedes neue Spiel beginnt in einer anderen Gegend. Die Zahl der Welt steht im Menü (Esc). Beim neuen Spiel kannst du sie eintippen und bekommst dieselbe Welt noch einmal, leer lassen heißt: eine neue. Alte Spielstände behalten ihre Welt. Für 1500 Zahlen nachgerechnet: Beide Dörfer haben Platz, Bäume und Erz, der Gegner kommt zu Fuß an.
+  Zum Ausprobieren: „Neues Spiel“, bei „Zahl der Welt“ eine 1 eintippen, nach dem Start Tab drücken und die Karte rund 100 Blöcke nach links unten schieben. Dort liegen Wiese, Nadelwald, ein See und ein verschneiter Berg nebeneinander.
+- [~] **7.3 Vier Landschaften** (groß, in Teilen) – Landschaften, Bäume und Seen gebaut am 25.12.2026. Offen: Gras, Blumen und Steine (Schritt C)
   Ziel: Wiese, Nadelwald, trockenes Sandland, Schnee auf den Höhen, als Daten beschrieben. Eigene Baumformen, Gras, Blumen, Steine. Flache Seen, durch die man watet, kein Schwimmen.
   Fertig, wenn: Über 1200x1200 Blöcke keine Bodenart über 60 %, mindestens vier Baumformen, beide Dörfer trocken, der Gegner kommt an (Test). Vier Bilder von vier Orten kann ein Laie auseinanderhalten.
 - [ ] **7.4 Baublöcke** (mittel)
   Heute: Nur Erde, Stein, Stamm und Lehm lassen sich setzen.
   Fertig, wenn: Mindestens acht neue mit Rezept, Bild und Ton: Bretter, Ziegel, Bruchstein, Fachwerk, Strohdach, Pflaster, Glas, Laterne. Bild: ein kleines Haus aus sechs Sorten mit Fenster. Tür und Treppe später.
-- [ ] **7.5 Forschung und Vorräte bleiben eine Entscheidung** (mittel)
+- [~] **7.5 Forschung und Vorräte bleiben eine Entscheidung** (mittel) – erster Teil gebaut am 25.12.2026
+  Bisher: Forschungspunkte kommen nur noch aus einer Denkerhütte je Dorf, aus Zielen und aus Bronze, Eisen und Kristall. In der Bronzezeit gibt es die erste endgültige Wahl: „Schreiber“ (die Denkerhütte bringt ein Drittel mehr Punkte) oder „Vorarbeiter“ (schneller abbauen und laufen). Der erste Klick fragt nach, der zweite gilt. Nach einer Stunde liegen in einem gespielten Dorf rund 800 statt 1640 Punkte herum, beim Gegner 751 statt rund 2300. Alte Spielstände laden, behalten ihr Zeitalter und auch mehrere Denkerhütten.
+  Zum Ausprobieren: In der Bronzezeit R drücken und auf „Schreiber“ oder „Vorarbeiter“ klicken.
+  Noch offen: die zweite und dritte Wahl (Eisenzeit, Pulverzeit), lohnende Verwendung für Stein und Lehm (Türme, Burg, neue Häuser), die Grenze von 150 Punkten (nach dem Mittelalter).
   Heute: Ab Minute 20 gibt es Forschungspunkte im Überfluss, am Ende ist immer alles erforscht. Nach einer Stunde lagen im Gegner-Dorf 2.500 bis 5.200 Stein ohne Verwendung.
   Fertig, wenn: Bis Minute 60 nie mehr als 150 Punkte übrig, der Gegner erreicht die Zeitalter höchstens 3 Minuten anders als heute (gemessen). Forschungen in Stufen, an zwei bis drei Stellen eine echte Wahl zwischen A und B, das Fenster sagt warum. Für Stein und Lehm gibt es bis Minute 60 immer eine lohnende Verwendung.
   Hinweis: Die meisten Punkte kommen aus abgelieferten Rohstoffen (`research_value` in `data/items.json`), nicht aus der Denkerhütte. Gemessen wurde bisher nur am Gegner, vorher einmal an einem gespielten Dorf nachmessen.
@@ -291,7 +316,8 @@ Bauauftrag für 7.2 bis 7.4: `tools/bau/entwurf_7_welt.md`, so soll es aussehen:
 - [ ] **7.10 Sieg durch das Große Portal** (mittel)
   Heute: Gewinnen kann man nur durch Krieg, die Magie führt zu keinem Ende.
   Fertig, wenn: Ein teures letztes Bauwerk muss nach dem Einschalten fünf Minuten stehen bleiben, dann ist gewonnen (Test, auch dass Zerstören es verhindert). Gilt in „Normal“, „Lang“ und als freiwilliges Ziel in der friedlichen Welt. Der Gegner kann es auch.
-- [ ] **7.11 Mittelalter** (groß, in Teilen)
+- [~] **7.11 Mittelalter** (groß, in Teilen) – Vorarbeit gebaut am 25.12.2026
+  Bisher: Spielstände merken sich ihr Zeitalter jetzt mit Namen statt mit Nummer. So rutscht niemand zurück, wenn das Mittelalter dazwischenkommt. Im Spiel ist davon noch nichts zu sehen.
   Ziel: Das Zeitalter aus dem Konzept zwischen Eisenzeit und Pulverzeit.
   Fertig, wenn: Es ist so gefüllt wie die anderen (7.7), alte Spielstände laden, die Angriffe sind neu gemessen.
 
@@ -352,7 +378,8 @@ Vorschläge des Agenten, noch nicht freigegeben.
 - **Noch mehr Leute flüssig:** Eine Person besteht aus 13 einzeln gezeichneten Teilen. Zu einem Teil zusammengefasst, zeichnet die Grafikkarte ein Dorf mit 200 Leuten deutlich leichter. Lohnt erst, wenn die Leistungs-Probe auf deinem PC zeigt, dass die Grafikkarte bremst.
 - **Gelände in größeren Stücken:** Das Gelände wird in Würfeln von 16 Blöcken gezeichnet. Mit 32 wären es viel weniger Einzelteile, dafür dauert jeder abgebaute Block etwas länger. Auch das erst nach der Leistungs-Probe.
 - **Genaue Fehlerberichte auch in der Verkaufsfassung:** Mit einer Einstellung (`always_track_call_stacks`) nennt auch die kleine Fassung im Bericht Datei und Zeile. Kostet auf dem Messrechner etwa 5 % Rechenzeit.
-- **Speichern auf einem anderen Platz:** Heute speichert eine Partie immer auf ihrem eigenen Platz. Löschen geht seit 5.1.
+- **Speichern auf einem anderen Platz, Spielstände benennen:** Eine Partie speichert immer auf ihrem eigenen Platz, und „Löschen“ räumt immer den ganzen Platz, auch das vorige Spiel. Denkbar wäre: auf einen anderen Platz speichern, nur eines der beiden Spiele löschen, Namen vergeben.
+- **Schnellerer erster Start:** Beim allerersten Start muss die Grafikkarte die Farb- und Lichtprogramme übersetzen. Godot kann das beim Bauen der Windows-Version vorwegnehmen (Einstellung „Shader Baker“, dafür muss das Bau-Werkzeug mit Bildschirm laufen). Lohnt sich nur, wenn der Start auf deinem PC spürbar dauert: Im Bericht des Spiels steht „Das Dorf ist nach … s zu sehen“.
 - **Tab bei offenem Fenster:** Heute schließt Tab nur das Fenster, erst der zweite Druck öffnet die Karte. Beides in einem wäre flüssiger.
 - **Werkzeug zerbrochen:** Die Holz-Spitzhacke hält 60 Blöcke. Danach sagt niemand, dass man eine neue braucht.
 - **Angeschlagene Häuser rauchen:** Ab halbem Leben steigt dunkler Rauch auf, so sieht man auch in der Karte, wo es brennt.
@@ -360,5 +387,8 @@ Vorschläge des Agenten, noch nicht freigegeben.
 - **Zweite Hand an Bogen und langen Waffen:** In der Ich-Sicht hält heute nur die rechte Hand die Waffe.
 - **Rohstoffe je Landschaft** (zu 7.3 und 7.9): im Gebirge mehr Eisen, im Sand mehr Kupfer. Dann lohnt sich das Wandern.
 - **Geräusche je Landschaft** (zu 7.3): Grillen im Sandland, Wind auf den Höhen, Frösche am See.
+- **Belagerungswerkstatt** (zu 7.11): ein Katapult für das Mittelalter, falls Mauern beliebt werden.
+- **Nachbarn mit Gesicht** (zu 7.8): Der Anführer jedes Volkes sagt beim ersten Angriff einen eigenen Satz.
+- **Räuber merken sich dich** (zu 7.9): Wer ihr Lager ausräumt, bekommt später Besuch.
 
 ## Erledigt

@@ -74,6 +74,7 @@ func test_world_comes_back_as_it_was() -> void:
 	enemy.stock = {"wood": 5}
 	village.research.points = 12.5
 	village.research.researched["stone_tools"] = true
+	village.research.researched["overseers"] = true
 	(village.units[0] as Villager).order_follow(world._player)
 	(village.units[1] as Villager).carried = {"stone": 4}
 	(village.units[1] as Villager).group = 2
@@ -114,6 +115,7 @@ func test_world_comes_back_as_it_was() -> void:
 		assert_float(absf((village.buildings[turned] as Building).global_basis.z.x)).is_equal_approx(1.0, 0.001)
 	assert_dict(village.stock).is_equal({"wood": 77, "stone": 31})  # nichts bezahlt, nichts geschenkt
 	assert_float(village.research.points).is_equal(12.5)  # keine Meilenstein-Punkte ein zweites Mal
+	assert_str(village.research.research_problem("scribes", village, loaded._player.inventory)).is_equal("Du hast „Vorarbeiter“ gewählt")
 	assert_str(village.main_building.building_id).is_equal("storehouse")
 	assert_bool(enemy.main_building != null).is_true()
 	assert_bool(loaded._had_storehouse).is_true()
@@ -158,6 +160,7 @@ func test_the_world_from_a_number_comes_back() -> void:
 	GameSession.world_seed = 8
 	var loaded: Node = auto_free(WORLD.instantiate())
 	add_child(loaded)
+	assert_int(GameSession.world_seed).is_equal(7)  # steht im Menü (Esc)
 	GameSession.world_seed = 0
 	var again: LandGenerator = loaded._world_access.generator
 	assert_int(again.world_seed).is_equal(7)
@@ -870,9 +873,7 @@ func test_the_window_on_the_map_never_gets_in_the_way() -> void:
 	await _press("release_mouse")
 	await _press("release_mouse")
 	assert_object(player._window).is_same(hud.pause_menu)
-	var behind_the_menu: float = hud._hint.modulate.a
 	player._set_window(null)  # bliebe das Spiel angehalten, hinge der ganze Testlauf
-	assert_array([behind_the_menu, hud._hint.modulate.a]).is_equal([0.0, 1.0])  # keine halbe Meldung links und rechts hinter dem Menü
 	await _press("map_view")
 	assert_bool(map.active).is_false()
 	player._set_map_view(true)
@@ -916,11 +917,7 @@ func test_the_window_on_the_map_never_gets_in_the_way() -> void:
 		await _click(roof)
 		await get_tree().process_frame
 		assert_object(player._window).override_failure_message("dazwischen: " + block).is_same(null if block == "stone" else hud.train_window)
-	# Neben dem offenen Fenster ist auch die Gebäude-Leiste zu treffen.
-	await _click((hud._build_bar.find_children("*", "Button", true, false)[0] as Button).get_global_rect().get_center())
-	assert_object(player._window).is_null()
-	assert_bool(player.is_building()).is_true()
-	player._build_mode.set_active(false)
+	player._set_window(null)
 	# Auch Befehle gehen durch den Baum: Rechtsklick auf die eigene Baustelle heißt bauen, auf das fremde Haus angreifen.
 	var soldier: Villager = village.units[2]
 	for owner: Village in [village, world._ai.village]:
@@ -1097,6 +1094,8 @@ func test_class_earns_experience_and_comes_back() -> void:
 	assert_dict(loaded._player.save_state()).is_equal(before_state)
 	assert_float(loaded._player.max_health).is_equal(player_max)
 	enemy = loaded._village.enemies[0]
+	loaded._player._hud._process(0.0)
+	assert_str(loaded._player._hud._enemy_label.text).ends_with("Anführer besiegt")  # er ist noch nicht zurück
 	var before_xp: float = loaded._player.hero.xp
 	enemy.buildings[0].take_damage(99999.0)  # auch geladene Gegner zählen
 	var reward: float = 300.0 * given["enemy_building"]  # nach "worth", nicht nach dem viel höheren Leben
@@ -1323,13 +1322,16 @@ func test_lost_game_is_not_reported_again() -> void:
 	assert_str(GameMode.outcome(loaded._mode, false, 1, loaded._had_storehouse, false)).is_equal("lost")
 
 
-## Sieg mitten in einem Angriff: Die Angreifer kehren um, und vor ihnen wird auch nach dem Laden nicht mehr gewarnt.
+## Sieg mitten in einem Angriff: Die Angreifer kehren um, und vor ihnen wird auch nach dem Laden nicht mehr gewarnt. Der Anführer geht dabei
+## von selbst: Das steht nirgends als besiegt. Wer weiterspielt, hat kein Ziel mehr.
 func test_victory_ends_a_running_raid() -> void:
 	GameSession.load_save = false
 	var world: Node = WORLD.instantiate()
 	add_child(world)
 	var enemy: Village = world._village.enemies[0]
 	var main: Building = _place(world, enemy, "storehouse", Vector3i(160, 20, 0), true)
+	_place(world, enemy, "hut", Vector3i(170, 20, 0), true)  # solange etwas steht, zeigt die Anzeige dorthin
+	world._add_unit(enemy, "leader", "", Vector3(160, 20, 10))
 	var soldiers: Array[Villager] = []
 	for x: int in [100, 104]:
 		var soldier: Villager = world._add_unit(enemy, "clubman", "", Vector3(x, 20, 0))
@@ -1339,6 +1341,8 @@ func test_victory_ends_a_running_raid() -> void:
 	main.take_damage(99999.0)
 	assert_str(world._reported).is_equal("won")
 	assert_bool(world._guide.done).is_true()
+	assert_object(enemy.leader).is_null()
+	_assert_nobody_beaten(world)
 	world._player._interaction.world = null  # hier gibt es kein Gelände, auf das sie warten könnte
 	world._player._ground_loaded = true
 	world._player._physics_process(0.1)
@@ -1363,7 +1367,16 @@ func test_victory_ends_a_running_raid() -> void:
 	assert_bool(loaded._ai.is_processing()).is_false()
 	assert_bool(loaded._guide.done).is_true()
 	assert_object(enemy.leader).is_null()
-	assert_str(loaded._player._hud._hint.text).not_contains("neueren Spielversion")  # er geht, weil gewonnen ist, nicht weil er unbekannt ist
+	_assert_nobody_beaten(loaded)
+	assert_bool(SaveGame.read_header(1)["won"]).is_true()  # fürs Ladebild
+	assert_str(loaded._player._hud._hint.text).is_equal("Gewonnen – du spielst weiter.")  # und nicht: „aus einer neueren Spielversion“
+
+
+func _assert_nobody_beaten(world: Node) -> void:
+	var hud: Hud = world._player._hud
+	hud._process(0.0)
+	assert_bool(hud._enemy_label.visible).is_true()
+	assert_str(hud._enemy_label.text).starts_with("Gegner-Dorf: ").not_contains("besiegt")
 
 
 func test_unit_that_no_longer_exists_leaves_the_training_queue() -> void:

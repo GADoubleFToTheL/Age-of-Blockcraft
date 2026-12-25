@@ -59,18 +59,45 @@ script = ExtResource("sharp_box")
 texture = ExtResource("board_disabled")
 edge = Vector4(12, 10, 12, 14)
 
+[sub_resource type="FontVariation" id="title"]
+base_font = ExtResource("title")
+opentype_features = {
+1819178349: 1
+}
+
 [sub_resource type="StyleBoxFlat" id="focus"]
 bg_color = Color(0, 0, 0, 0)
 draw_center = false
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.9569, 0.9176, 0.8392, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.8431, 0.4157, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+expand_margin_left = 4.0
+expand_margin_top = 4.0
+expand_margin_right = 4.0
+expand_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxFlat" id="focus_tight"]
+bg_color = Color(0, 0, 0, 0)
+draw_center = false
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1, 0.8431, 0.4157, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
+expand_margin_left = 1.0
+expand_margin_top = 1.0
+expand_margin_right = 1.0
+expand_margin_bottom = 1.0
 
 [sub_resource type="StyleBox" id="board_chosen"]
 content_margin_left = 14.0
@@ -217,6 +244,15 @@ script = ExtResource("sharp_box")
 texture = ExtResource("field")
 edge = Vector4(8, 8, 8, 8)
 
+[sub_resource type="StyleBox" id="input"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+script = ExtResource("sharp_box")
+texture = ExtResource("field")
+edge = Vector4(8, 8, 8, 8)
+
 [sub_resource type="StyleBox" id="slotchosen"]
 content_margin_left = 5.0
 content_margin_top = 5.0
@@ -306,6 +342,16 @@ content_margin_bottom = 0.0
 script = ExtResource("sharp_box")
 texture = ExtResource("fill")
 edge = Vector4(5, 5, 5, 5)
+
+[sub_resource type="StyleBox" id="fill_focus"]
+content_margin_left = 5.0
+content_margin_top = 0.0
+content_margin_right = 5.0
+content_margin_bottom = 0.0
+script = ExtResource("sharp_box")
+texture = ExtResource("fill")
+edge = Vector4(5, 5, 5, 5)
+tint = Color(5, 2, 0.55, 1)
 
 [sub_resource type="StyleBox" id="groove"]
 content_margin_left = 5.0
@@ -428,6 +474,22 @@ corner_radius_top_right = 3
 corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
+[sub_resource type="StyleBoxFlat" id="sign"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.2275, 0.1529, 0.1059, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [resource]
 default_font = ExtResource("text")
 default_font_size = 17
@@ -452,7 +514,7 @@ ChoiceButton/styles/hover_pressed = SubResource("board_chosen")
 ChoiceButton/styles/pressed = SubResource("board_chosen")
 ColumnLabel/base_type = &"Label"
 ColumnLabel/font_sizes/font_size = 20
-ColumnLabel/fonts/font = ExtResource("title")
+ColumnLabel/fonts/font = SubResource("title")
 DoneTile/base_type = &"TileButton"
 DoneTile/colors/font_disabled_color = Color(0.9569, 0.9176, 0.8392, 1)
 DoneTile/styles/disabled = SubResource("tile_done")
@@ -465,7 +527,7 @@ HSlider/icons/grabber = ExtResource("knob")
 HSlider/icons/grabber_disabled = ExtResource("knob")
 HSlider/icons/grabber_highlight = ExtResource("knob")
 HSlider/styles/grabber_area = SubResource("fill")
-HSlider/styles/grabber_area_highlight = SubResource("fill")
+HSlider/styles/grabber_area_highlight = SubResource("fill_focus")
 HSlider/styles/slider = SubResource("groove_slider")
 HelpLabel/base_type = &"Label"
 HelpLabel/colors/font_color = Color(0.7882, 0.7176, 0.6118, 1)
@@ -495,12 +557,20 @@ KeyButton/colors/font_hover_color = Color(0.9569, 0.9176, 0.8392, 1)
 KeyButton/colors/font_hover_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
 KeyButton/colors/font_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
 KeyButton/styles/disabled = SubResource("key_disabled")
+KeyButton/styles/focus = SubResource("focus_tight")
 KeyButton/styles/hover = SubResource("key_hover")
 KeyButton/styles/hover_pressed = SubResource("key_chosen")
 KeyButton/styles/normal = SubResource("key")
 KeyButton/styles/pressed = SubResource("key_chosen")
 Label/colors/font_color = Color(0.9569, 0.9176, 0.8392, 1)
 Label/constants/line_spacing = 2
+LineEdit/colors/caret_color = Color(0.9569, 0.9176, 0.8392, 1)
+LineEdit/colors/font_color = Color(0.9569, 0.9176, 0.8392, 1)
+LineEdit/colors/font_placeholder_color = Color(0.7882, 0.7176, 0.6118, 1)
+LineEdit/colors/font_selected_color = Color(0.9569, 0.9176, 0.8392, 1)
+LineEdit/colors/selection_color = Color(0.149, 0.2902, 0.549, 1)
+LineEdit/styles/focus = SubResource("focus")
+LineEdit/styles/normal = SubResource("input")
 MainButton/base_type = &"BigButton"
 MainButton/colors/font_color = Color(0.9569, 0.9176, 0.8392, 1)
 MainButton/colors/font_focus_color = Color(0.9569, 0.9176, 0.8392, 1)
@@ -518,6 +588,11 @@ QuietLabel/colors/font_color = Color(0.7882, 0.7176, 0.6118, 1)
 QuietLabel/font_sizes/font_size = 15
 ScrollContainer/constants/scrollbar_h_separation = 6
 ScrollContainer/constants/scrollbar_v_separation = 6
+SignLabel/base_type = &"Label"
+SignLabel/colors/font_color = Color(1, 1, 1, 1)
+SignLabel/font_sizes/font_size = 13
+SignLabel/fonts/font = ExtResource("bold")
+SignLabel/styles/normal = SubResource("sign")
 Slot/base_type = &"PanelContainer"
 Slot/styles/panel = SubResource("slot")
 SlotChosen/base_type = &"PanelContainer"
@@ -557,7 +632,7 @@ TileNote/colors/font_color = Color(0.7882, 0.7176, 0.6118, 1)
 TileNote/font_sizes/font_size = 13
 TitleLabel/base_type = &"Label"
 TitleLabel/font_sizes/font_size = 26
-TitleLabel/fonts/font = ExtResource("title")
+TitleLabel/fonts/font = SubResource("title")
 TooltipLabel/colors/font_color = Color(0.9569, 0.9176, 0.8392, 1)
 TooltipLabel/font_sizes/font_size = 15
 TooltipPanel/styles/panel = SubResource("tooltip")

@@ -63,7 +63,7 @@ static func next_step(tree: Dictionary, block_at: Callable) -> Dictionary:
 		return {}
 	for y: int in int(tree["height"]):
 		var block: String = block_at.call(base + Vector3i(0, y, 0))
-		if block.is_empty() or block == "leaves":
+		if block.is_empty() or block == tree["leaves"]:
 			return {"log": base + Vector3i(0, y, 0)}
 		if block != "log":
 			return {}
@@ -97,8 +97,8 @@ func _on_placed(pos: Vector3i) -> void:
 	if tree.is_empty() or _world.is_torch(pos):  # eine Fackel hindert keinen Baum
 		return
 	var base: Vector3i = tree["base"]
-	var reach: int = WorldGenerator.LEAF_RADIUS
-	if absi(pos.x - base.x) <= reach and absi(pos.z - base.z) <= reach and pos.y >= base.y and pos.y <= base.y + int(tree["height"]):
+	var reach: int = tree["reach"]
+	if absi(pos.x - base.x) <= reach and absi(pos.z - base.z) <= reach and pos.y >= base.y and pos.y <= base.y + int(tree["top"]):
 		_done(base)
 
 
@@ -111,12 +111,11 @@ func _process(delta: float) -> void:
 
 func _step(base: Vector3i) -> void:
 	var tree: Dictionary = tree_of(_world.generator, base)
-	var height: int = int(tree["height"])
-	var reach: int = WorldGenerator.LEAF_RADIUS
+	var reach: int = tree["reach"]
 	_left[base] = RETRY_SECONDS
-	if not _world.is_area_loaded(AABB(Vector3(base) - Vector3(reach, 1, reach), Vector3(2 * reach + 1, height + 3, 2 * reach + 1))):
+	if not _world.is_area_loaded(AABB(Vector3(base) - Vector3(reach, 1, reach), Vector3(2 * reach + 1, int(tree["top"]) + 3, 2 * reach + 1))):
 		return
-	if range(height).any(func(y: int) -> bool: return _world.is_torch(base + Vector3i(0, y, 0))):
+	if range(tree["height"]).any(func(y: int) -> bool: return _world.is_torch(base + Vector3i(0, y, 0))):
 		return  # auf seinem Platz hält sie ihn nur auf
 	var step: Dictionary = next_step(tree, _world.block_at) if _world.is_ground(base + Vector3i.DOWN) else {}
 	if step.is_empty():
@@ -126,8 +125,10 @@ func _step(base: Vector3i) -> void:
 	for building: Node3D in _village.all_buildings():
 		boxes.append((building as Building).get_aabb())
 	# Platz, der jetzt fest wird: ein Stammblock oder die ganze Krone.
+	var crown: Array[Vector3i] = _world.generator.crown_of(tree)
+	var lowest: int = crown.reduce(func(least: int, cell: Vector3i) -> int: return mini(least, cell.y), int(tree["top"]))
 	var space: AABB = AABB(Vector3(step["log"]), Vector3.ONE) if step.has("log") \
-		else AABB(Vector3(base) + Vector3(-reach, height - 3, -reach), Vector3(2 * reach + 1, 4, 2 * reach + 1))
+		else AABB(Vector3(base) + Vector3(-reach, lowest, -reach), Vector3(2 * reach + 1, int(tree["top"]) + 1 - lowest, 2 * reach + 1))
 	if too_close(base, boxes, _clearance):
 		_world.growing_trees.erase(base)  # im Dorf wächst er nicht weiter: was schon steht, dürfen die Sammler holen
 		return
@@ -138,9 +139,9 @@ func _step(base: Vector3i) -> void:
 		_world.growing_trees[base] = true  # bis er fertig ist, lassen ihn die Sammler stehen
 		_left[base] = _grow
 		return
-	for offset: Vector3i in WorldGenerator.crown_offsets(height):
+	for offset: Vector3i in crown:
 		if _world.block_at(base + offset).is_empty():
-			_world.set_block(base + offset, "leaves")
+			_world.set_block(base + offset, tree["leaves"])
 	_done(base)
 
 

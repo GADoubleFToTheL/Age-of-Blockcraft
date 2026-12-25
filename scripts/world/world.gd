@@ -69,6 +69,7 @@ func _ready() -> void:
 	if saved.is_empty() and GameSession.world_seed > 0:
 		_record = {"version": SaveGame.WORLD_VERSION, "seed": GameSession.world_seed, "distance": ai_config["distance"],
 			"land": GameData.load_game(GameData.WORLD_PATH)["land"]}
+	GameSession.world_seed = int(_record.get("seed", 0))  # für das Menü (Esc)
 	var generator: WorldGenerator = WorldGenerator.new() if _record.is_empty() else LandGenerator.new()
 	generator.use_blocks(blocks, library)
 	if generator is LandGenerator:
@@ -178,14 +179,14 @@ func _ready() -> void:
 	if incomplete:
 		GameSession.slot = 0  # es fehlt womöglich ein Teil: nie speichern, das verdrängte den guten Stand
 	var missing: String = ""
-	var note: String = String(_mode.get("goal_text", ""))
+	var note: String = GameMode.goal_text(_mode, _reported == "won")
 	if saved.is_empty() or String(header.get("class", "")) != _player.hero.class_id:  # neu, oder nachgewählt
 		var start_items: Dictionary = _player.hero.info("start_items", {})
 		for item_id: String in start_items:
 			var rest: int = _player.inventory.add(item_id, int(start_items[item_id]))
 			if rest > 0:
 				_village.add_stock(item_id, rest)
-				note = "Rucksack voll: Deine Start-Ausrüstung liegt im Dorf-Vorrat"
+				note = "Inventar voll: Deine Start-Ausrüstung liegt im Dorf-Vorrat"
 		if not Equipment.ranged_of(_player.inventory.get_selected(), items).is_empty():
 			_player.inventory.select_empty()  # mit dem Bogen in der Hand schießt die Maustaste immer: So fiele kein Baum
 	elif not incomplete:
@@ -213,7 +214,7 @@ func _ready() -> void:
 			% [missing, " und lade dort auf Platz %d das vorige Spiel" % GameSession.slot if SaveGame.keep_whole(GameSession.slot) else ""]
 	var warns: bool = GameSession.slot <= 0 or not missing.is_empty()
 	var goals: int = _village.research.reached.size()
-	for village: Village in _villages:  # alte Stände: Für „Zehn Einwohner“ zählt, wer schon da ist
+	for village: Village in _villages:  # alte Stände: Für „Zehn Leute“ zählt, wer schon da ist
 		village.research.notice("people", "", village.head_count())
 	if warns or _village.research.reached.size() == goals:  # ein eben erreichtes Ziel bleibt stehen, eine Warnung geht vor
 		_player.show_message(note, 20.0 if warns else 8.0)
@@ -296,7 +297,7 @@ func _process(delta: float) -> void:
 			save_game("auto")
 	if _night <= 0.1 and _daylight.night > 0.1 and _daylight.night < 1.0 and not _told_dusk and _lights.torches.is_empty():
 		_told_dusk = _tell("Es wird dunkel. " + ("Fackeln (Holz über Stock) machen Licht." if _village.research.researched.has("fire")
-			else "Fackeln brauchen die Forschung „Feuer“.") + " Freie Leute bleiben nachts nahe am Lager.")
+			else "Fackeln brauchen die Forschung „Feuer“.") + " Freie Leute bleiben nachts lieber nahe am Lager.")
 	else:
 		_night = _daylight.night
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
@@ -440,22 +441,21 @@ func _summary() -> Array:
 func _summary_note() -> String:
 	var notes: PackedStringArray = []
 	if _village.counts.has("incomplete"):
-		notes.append("Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Fassung.")
+		notes.append("Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Version.")
 	if _easiest != GameSession.difficulty_id:
-		notes.append("Gewertet wird der leichteste Grad dieser Partie.")
+		notes.append("Gewertet wird der leichteste Schwierigkeitsgrad dieser Partie.")
 	return "\n".join(notes)
 
 
-## Grad der nächsten Partie: nach einem Sieg eine Stufe schwerer als der gewertete, sonst derselbe.
+## Schwierigkeitsgrad der nächsten Partie: nach einem Sieg der nächste nach dem gewerteten, sonst derselbe.
 func _next_grade(result: String) -> String:
 	return _grades[clampi(_grades.find(_easiest) + int(result == "won"), 0, _grades.size() - 1)]
 
 
 ## Der Knopf für die nächste Partie und die Zeile darunter.
 func _again_text(result: String) -> Array:
-	var next: String = _next_grade(result)
-	var grade: String = GameData.load_json(GameData.DIFFICULTIES_PATH).get(next, {}).get("name", "?")
-	return ["Noch eine Partie" + ("" if result == "lost" else " auf " + grade if next == _easiest else ", eine Stufe schwerer"),
+	var grade: String = GameData.load_json(GameData.DIFFICULTIES_PATH).get(_next_grade(result), {}).get("name", "?")
+	return ["Noch eine Partie auf " + grade,
 		"%s, Gegner: %s%s" % [_mode.get("name", ""), grade, " · Dieses Spiel bleibt gespeichert" if GameSession.slot > 0 else ""]]
 
 
@@ -492,7 +492,6 @@ func _add_unit(village: Village, unit_id: String, job: String, at: Vector3) -> V
 		villager.add_collision_exception_with(_player)  # eigene Leute gehen durch die Figur hindurch, Gegner nicht
 	if bool(data.get("leader", false)):
 		village.leader = villager
-		village.had_leader = true
 		villager.died.connect(_on_leader_fallen)
 	else:
 		village.units.append(villager)
@@ -572,6 +571,8 @@ func _write_save(cause: String) -> bool:
 		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
 	if not _record.is_empty():
 		header["world"] = _record
+	if _reported == "won":
+		header["won"] = true  # fürs Ladebild
 	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "daytime": _daylight.time, "player": _player.save_state(),
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(), "lights": _lights.torches,
 		"ai": {} if _ai == null else _ai.save_state(),

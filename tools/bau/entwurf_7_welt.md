@@ -164,7 +164,25 @@ func flood_of(cell: Vector3i) -> Variant:
 
 **Töne** aus dem CC0-Vorrat (`tools/klang/mischen.py`, Eintrag in `quellen.txt`): `hit_`, `break_`, `place_`, `step_sand` aus `G SandL/SandR` 1–3 · `step_snow` dieselben mit `speed` 0,85 und `lp` 4000, die übrigen `_snow` sind die Dateien von Stein · `step_water` aus `B footstep_wet_01–03` · `splash` aus `A splash_01–02`. Lautheit wie heute (Schritte rund −20).
 
+**Nach den ersten Bildern mit gemalten Blöcken entschieden** (`land_generator.gd`, `_make`; Werte in `data/world.json` unter `"land"`):
+- *Steiler Berg:* Von der Seite sah man fast nur Erde, wie ein umgepflügter Acker. Jetzt liegt dort nackter Fels, wo der Hang im Mittel mehr als `"steep"` = 0,6 Blöcke je Block steigt, aber nur am Berg. Hügel, Dünen und die Dorfplätze bleiben, wie sie waren. Der Fels hat keinen Lehm und wenige Tannen. Zurück: `"steep"` auf 99.
+- *Sandstufen am See:* Sie sahen mit dem gemalten Sand gut aus, nur zu gleichmäßig. Jetzt schiebt das feine Rauschen jede Stufe um bis zu einen halben Block, auf der Ebene und an den Dörfern gar nicht. Stufen, über die niemand kommt (zwei Blöcke hoch), werden kaum mehr: ohne Fels und Schnee 0,13 statt 0,12 % (Welt 1), 0,42 statt 0,41 % (2), 0,14 statt 0,11 % (3). Zurück: `"slopes"` auf 0.
+- *Pfützen:* Unter sechs Säulen sah man fast nur den Schaum am Rand. Sie werden jetzt Ufersand. Zurück: `"smallest"` auf 0.
+- *See in der Karte:* Durch den einen Block Tiefe schien der Grund so stark durch, dass der See aussah wie nasser Boden. Von oben und ab rund zehn Blöcken Abstand zählt die Tiefe jetzt fünffach, und der Himmel spiegelt sich dort etwas mehr. Aus Augenhöhe am Ufer ist alles wie vorher. Zurück: die 4,0 bei `above` in `water.gdshader` auf 0.
+- `karten.py` und `land_neu.json` kennen davon nichts. Wer in Schritt C die Pflanzen einträgt, ergänzt also nur `"plants"` und `"shore_plants"` und ersetzt nicht den ganzen Eintrag.
+
 **Fertig, wenn:** Bilder von Wiese, Wald, Sand, Schnee und einem Ufer (Mittag, Abend, Nacht) · in Ich-Sicht und Karte sieht man den Grund unter dem Wasser · `test_water.gd` grün · ein Angriff durch einen See kommt an (Bild) · dieselbe Zahl zweimal eingetippt zeigt dieselbe Welt.
+
+**Gebaut. Anders als oben, und was C und D wissen müssen:**
+- Was ein Block anders macht, steht bei ihm in `blocks.json`: `"material"` = eigener Shader und Bild gleichen Namens in `assets/blocks/`, man sieht hindurch · `"height"` = niedriger als ein Block · `"speed"` = so viel vom Tempo bleibt, wer darin watet. Wie durchsichtig etwas ist, steht in `BlockLibrary.CLEAR` (Wasser 2). D trägt dort `"glass": 3` ein, C gibt seinen Netzen selbst die 4.
+- `is_torch` heißt „hat ein `"model"`“. Für die Laterne in D stimmt das, für die Pflanzen in C nicht, denn sie haben ein `"mesh"`.
+- Läuft Wasser nach, spült es jeden nicht festen Block weg (`flood_of`), auch Pflanzen. Damm, Krater und Bauplatz fragen dieselbe Funktion.
+- `COMING` in `tests/test_land.gd` nennt nur noch die Pflanzen. Trägt C sie in `"land"` ein, ändert sich die Prüfsumme von Welt 1 (`FIRST_WORLD`), obwohl die Rechnung dieselbe ist: erst ohne die Pflanzen vergleichen, dann neu festschreiben. `OLD_WORLD` bleibt immer.
+- Neue Bilder in `tests/test_block_pictures.gd` eintragen: `CALM`, was über viele Blöcke läuft, `UNDER`, was unten an einen anderen Block stößt.
+- Der Bilderstapel trägt 256 Fassungen. Belegt sind 110, mit den Baublöcken 149. Grafikspeicher aller Bilder gemessen: 109 MB vor B, 142 MB jetzt, mit den Baublöcken gerechnet rund 27 MB mehr.
+- Gemessen ist B schon (Ende von `tools/messen/messwerte.txt`): Ein Bild kostet im Schnitt so viel wie in der alten Welt, im Nadelwald 10 % mehr. Dort ist für die
+  Pflanzen in C also am wenigsten Luft.
+- `tools/schauen.sh <name> tools/schau/land.gd` fotografiert nur das Gelände, ohne Partie: `ORTE`, `ZEITEN`, `ZAHL`. Für Bilder von Pflanzen reicht das, geladen ist ein Ort nach rund zehn Sekunden, ein zweiter nach dreißig.
 
 ## Schritt C – Pflanzen (G Teil 2, dann B)
 Direkt nach B, denn Welten aus B bleiben ohne Pflanzen (ihre Daten liegen im Stand).

@@ -20,9 +20,13 @@ func _act(name: String) -> void:
 func _key(code: int) -> void:
 	for p: bool in [true, false]:
 		var e := InputEventKey.new(); e.physical_keycode = code; e.pressed = p; Input.parse_input_event(e); await _f(1)
+## Trägt auf der Seite mit den Modi die Zahl der Welt ein (ZAHL, Vorgabe 1): Sonst wären Bilder und Messungen nicht vergleichbar.
+func _number() -> void:
+	var field := get_tree().root.find_child("WorldNumber", true, false) as LineEdit
+	field.text = OS.get_environment("ZAHL") if OS.get_environment("ZAHL") != "" else "1"; field.text_changed.emit(field.text)
 ## Startet eine Partie über die Knöpfe des Startbildschirms.
 func _start(mode: String, klasse: String) -> Node:
-	await _f(10); _click("Neues Spiel", 0); await _f(3); _click(mode); await _f(3)
+	await _f(10); _click("Neues Spiel", 0); await _f(3); _number(); _click(mode); await _f(3)
 	if not mode.contains("friedlich"):
 		_click(OS.get_environment("STUFE") if OS.get_environment("STUFE") != "" else "Mittel"); await _f(3)
 	_click(klasse)

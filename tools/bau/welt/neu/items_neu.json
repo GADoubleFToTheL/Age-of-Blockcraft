@@ -1,5 +1,5 @@
 {
-	"sand": {"name": "Sand", "stack_size": 64, "color": "#dcc58f", "icon": "items/sand", "places_block": "sand", "research_value": 0.05},
+	"sand": {"name": "Sand", "stack_size": 64, "color": "#dcc58f", "icon": "items/sand", "places_block": "sand", "research_value": 0.0},
 	"bricks": {"name": "Ziegel", "stack_size": 64, "color": "#94483a", "icon": "items/bricks", "places_block": "bricks", "research_value": 0.0},
 	"rubble": {"name": "Bruchstein", "stack_size": 64, "color": "#9b9384", "icon": "items/rubble", "places_block": "rubble", "research_value": 0.0},
 	"half_timber": {"name": "Fachwerk", "stack_size": 64, "color": "#c9b08a", "icon": "items/half_timber", "places_block": "half_timber", "research_value": 0.0},

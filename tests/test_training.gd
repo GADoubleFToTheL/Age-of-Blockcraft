@@ -13,7 +13,7 @@ const ITEMS: Dictionary = {"wood": {"name": "Holz", "stack_size": 64}}
 ## Welt ohne Gelände: alles geladen, nirgends ein Block.
 class EmptyWorld extends WorldAccess:
 	func _init(terrain: VoxelTerrain) -> void:
-		super(terrain, null, {}, null)
+		super(terrain, null, {}, WorldGenerator.new())
 
 	func has_collision(_pos: Vector3i) -> bool:
 		return true
@@ -56,7 +56,7 @@ func test_train_problem_names_the_reason() -> void:
 	assert_str(barracks.train_problem("gatherer", UNITS, ITEMS, null)).is_equal("Wird hier nicht ausgebildet")
 	assert_str(barracks.train_problem("spear", UNITS, ITEMS, null)).starts_with("Ab ")
 	village.research.age = 2
-	assert_str(barracks.train_problem("spear", UNITS, ITEMS, null)).starts_with("Braucht ")
+	assert_str(barracks.train_problem("spear", UNITS, ITEMS, null)).is_equal("Braucht die Forschung „Bronzewerkzeug“ (R)")
 	assert_str(barracks.train_problem("club", UNITS, ITEMS, null)).is_equal("Es fehlen: 25 Holz")
 	village.add_stock("wood", 100)
 	assert_str(barracks.train_problem("club", UNITS, ITEMS, null)).is_empty()
@@ -154,7 +154,7 @@ func test_a_click_on_a_locked_tile_knocks() -> void:
 	assert_int(pressed[0]).is_equal(1)
 
 
-## Jeder Grund, den eine Kachel tragen kann, passt zwischen ihre Ränder (je 4 Punkte).
+## Jeder Grund, den eine Kachel tragen kann, passt in zwei Zeilen und mit Bild und Name zwischen ihre Ränder (je 4 Punkte).
 func test_every_reason_fits_its_tile() -> void:
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
 	var research := Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), ITEMS)
@@ -165,8 +165,12 @@ func test_every_reason_fits_its_tile() -> void:
 			tile.theme = WindowFrame.look()
 			add_child(tile)
 			tile.show_note(research.building_problem(units[unit_id]), true)
-			assert_float(tile.note.get_combined_minimum_size().x).override_failure_message("„%s“ ist zu breit" % tile.note.text) \
-				.is_less_equal(TrainWindow.TILE.x - 8.0)
+			await get_tree().process_frame
+			await get_tree().process_frame
+			assert_int(tile.note.get_line_count()).override_failure_message("„%s“ ist zu breit" % tile.note.text).is_less_equal(2)
+			var inside: Rect2 = Rect2(tile.global_position, TrainWindow.TILE).grow(-4.0)
+			for part: Control in [tile._picture, tile.title, tile.note]:
+				assert_bool(inside.encloses(part.get_global_rect())).override_failure_message("„%s“ passt nicht auf die Kachel: %s" % [tile.note.text, part.get_global_rect()]).is_true()
 
 
 func test_queue_trains_one_after_the_other() -> void:

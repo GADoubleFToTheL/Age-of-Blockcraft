@@ -13,6 +13,7 @@ const BUILDING_SCENE: PackedScene = preload("res://scenes/buildings/building.tsc
 const FILL_DEPTH: int = 3  ## so tief wird unter dem Gebäude aufgefüllt
 const BUILD_REACH: float = 20.0
 const DOUBLE_CLICK: int = 500  ## Millisekunden
+const POINTS: Dictionary = {"counted": ["Forschungspunkt", "Forschungspunkte"]}  ## so heißt CostRow.POINTS in einem Preis
 const COLOR_OK: Color = Color(0.2, 0.9, 0.3, 0.35)
 const COLOR_BAD: Color = Color(0.9, 0.2, 0.2, 0.35)
 
@@ -133,7 +134,7 @@ static func cost_text(cost: Dictionary, items: Dictionary) -> String:
 	var parts: PackedStringArray = []
 	for item_id: String in cost:
 		var amount: int = int(cost[item_id])
-		var item: Dictionary = items.get(item_id, {})
+		var item: Dictionary = POINTS if item_id == CostRow.POINTS else items.get(item_id, {})
 		var item_name: String = String(item["counted"][0 if amount == 1 else 1] if item.has("counted") else item.get("name", item_id))
 		parts.append("%d %s" % [amount, item_name])
 	return ", ".join(parts)
@@ -193,7 +194,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		Sounds.ui("book_close")
 
 
+## Hat das Dorf davon schon genug ("limit" in buildings.json: so viele je Dorf, Baustellen zählen mit)? Leer = es geht noch eins.
+## Gilt für die Figur genauso wie für das Gegner-Volk.
+static func limit_problem(id: String, data: Dictionary, village: Village) -> String:
+	if not data.has("limit"):
+		return ""
+	var there: int = village.buildings.filter(func(building: Building) -> bool: return building.building_id == id).size()
+	return "Steht schon" if there >= int(data["limit"]) else ""
+
+
 func _find_problem(data: Dictionary, size: Vector3i) -> String:
+	var full: String = limit_problem(building_id, data, _village)
+	if not full.is_empty():
+		return full
 	var lacking: Dictionary = _village.missing(data.get("cost", {}), _inventory)
 	if _village.planner != null:
 		_village.planner.needs = lacking  # was fehlt, holen die freien Dorfbewohner zuerst
@@ -204,7 +217,7 @@ func _find_problem(data: Dictionary, size: Vector3i) -> String:
 	return site_problem(_origin, size, _village, _world)
 
 
-## Was dem Bauplatz im Weg ist (Einheiten und Gebäude aller Völker, ungeladenes Gelände); leer = frei.
+## Was dem Bauplatz im Weg ist (Einheiten und Gebäude aller Völker, ungeladenes Gelände, ein See); leer = frei.
 ## Gilt für die Figur genauso wie für das Gegner-Volk.
 static func site_problem(origin: Vector3i, size: Vector3i, village: Village, world: WorldAccess) -> String:
 	var area: AABB = edit_area(origin, size)
@@ -213,13 +226,18 @@ static func site_problem(origin: Vector3i, size: Vector3i, village: Village, wor
 			return "Jemand steht im Weg"
 	for unit: Node3D in village.all_units():
 		if is_instance_valid(unit) and area.intersects((unit as Villager).get_body_aabb()):
-			return "Ein Dorfbewohner steht im Weg"
+			return "Jemand steht im Weg"
 	for building: Node3D in village.all_buildings():
 		var other := building as Building
 		if area.intersects(edit_area(other.origin, other.size)):
 			return "Hier steht schon etwas"
-	if world != null and not world.is_area_loaded(area):
+	if world == null:
+		return ""
+	if not world.is_area_loaded(area):
 		return "Gelände lädt noch"
+	var level: int = world.generator.water
+	if level >= area.position.y and level < area.end.y and _cells(Vector3i(origin.x - 1, level, origin.z - 1), Vector3i(size.x + 2, 1, size.z + 2)).any(world.is_water):
+		return "Im Wasser kann man nicht bauen"  # auch nicht gleich daneben: Beim Freiräumen liefe es ins Haus
 	return ""
 
 
@@ -240,6 +258,7 @@ static func place(id: String, data: Dictionary, origin: Vector3i, village: Villa
 	root.add_child(building)
 	building.setup(id, data, origin, as_site, village, turn)
 	village.buildings.append(building)
+	village.changed.emit()  # „Steht schon“ gilt ab der Baustelle; pay hat sich schon davor gemeldet
 	return building
 
 
@@ -256,7 +275,7 @@ func _place() -> void:
 		var text: String = "Baustelle gesetzt – zum Bauen darauf halten: {mine}"
 		if _map_view.active:
 			text = "Baustelle gesetzt – zum Bauen {map_view} drücken, dann darauf halten: {mine}" if _village.units.is_empty() \
-				else "Baustelle gesetzt – freie Dorfbewohner bauen sie von selbst. Klick darauf: abbrechen"
+				else "Baustelle gesetzt. Freie Dorfbewohner bauen sie. Anklicken: abbrechen."
 		hint.emit(text, 4.0)
 
 

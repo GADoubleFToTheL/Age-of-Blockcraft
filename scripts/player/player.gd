@@ -125,7 +125,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_interaction.setup(terrain, library, blocks, items, inventory, float(player_data.get("mining_speed", 1.0)), village)
 	_hud.setup(inventory, items, buildings, enchantments)
 	_hud.building_chosen.connect(func(id: String) -> void:
-		_set_window(null)  # die Leiste ist auch neben dem offenen Gebäude-Fenster zu treffen
+		_set_window(null)  # in der Karte bleibt neben manchem Fenster eine Kachel frei, z. B. unter „Gewonnen!“
 		_build_mode.set_active(true, id))
 	_interaction.mining_progress_changed.connect(_hud.set_mining_progress)
 	_interaction.attack_charge_changed.connect(_hud.set_attack_charge)
@@ -324,6 +324,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Ein Fenster ist offen: Esc oder seine eigene Taste schließt es, alles andere (Tab, I, R, Bauen …) ist gesperrt.
 		if event.is_action_pressed("release_mouse") or event.is_action_pressed(_window_action):
 			_close_window()
+		elif _window is ResearchTree or _window is GoalsWindow:  # dort springen R, M und K auf ihre Seite
+			_open_page_of(event)
 		return
 	if inventory != null and event.is_action_pressed("map_view"):
 		_set_map_view(not _map_view.active)
@@ -339,17 +341,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_window(_hud.pause_menu, "release_mouse")  # Esc ohne offenes Fenster: Menü, in beiden Ansichten
 		get_viewport().set_input_as_handled()
 		return
-	if inventory != null and event.is_action_pressed("research"):
-		_set_window(_hud.research_tree, "research")  # in beiden Ansichten
-		get_viewport().set_input_as_handled()
-		return
-	if inventory != null and event.is_action_pressed("magic"):
-		_set_window(_hud.magic_tree, "magic")  # in beiden Ansichten
-		get_viewport().set_input_as_handled()
-		return
-	if inventory != null and not hero.class_id.is_empty() and event.is_action_pressed("class_tree"):
-		_set_window(_hud.class_tree, "class_tree")  # in beiden Ansichten
-		get_viewport().set_input_as_handled()
+	if inventory != null and _open_page_of(event):  # in beiden Ansichten
 		return
 	if _map_view.active:
 		return  # in der Kartenansicht steuert MapView; kein Umschauen, keine Schnellleiste, Klick fängt die Maus nicht ein
@@ -449,7 +441,7 @@ func _physics_process(delta: float) -> void:
 		Sounds.ui("jump")
 
 	var direction: Vector3 = _walk_direction()
-	var move_speed: float = stat("move_speed", speed)
+	var move_speed: float = stat("move_speed", speed) * (1.0 if _interaction.world == null else _interaction.world.wading(global_position))
 	velocity.x = direction.x * move_speed
 	velocity.z = direction.z * move_speed
 	if _leap_left > 0.0:
@@ -491,9 +483,10 @@ func leap(distance: float) -> void:
 
 
 ## Schritt auf dem Block unter den Füßen (an einer Kante der daneben, auf dem die Figur noch steht); auf einem Gebäude liegt dort keiner, das klingt nach Holz.
+## Im See platscht es.
 func _step_sound() -> void:
 	var world: WorldAccess = _interaction.world
-	var id: String = ""
+	var id: String = "step_water" if world != null and world.is_water(Vector3i((global_position + Vector3.UP * 0.1).floor())) else ""
 	for x: float in [0.0, -0.3, 0.3]:
 		for z: float in [0.0, -0.3, 0.3]:
 			if world != null and id.is_empty():
@@ -560,10 +553,20 @@ func _set_window(window: Control, close_action: String = "") -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-## Ein Reiter im Tuch der Forschung: Die andere Seite geht auf, ihre eigene Taste schließt sie. „Ziele“ hat keine, dort ist es die der Forschung.
+## Die Tasten für Forschung, Magie und Klasse öffnen ihre Seite. Gibt true zurück, wenn die Eingabe dazu gehörte.
+func _open_page_of(event: InputEvent) -> bool:
+	for id: String in ["research", "magic", "class_tree"]:
+		if event.is_action_pressed(id) and (id != "class_tree" or not hero.class_id.is_empty()):
+			_show_page(id)
+			get_viewport().set_input_as_handled()
+			return true
+	return false
+
+
+## Eine Seite im Fenster der Forschung: Ihre eigene Taste schließt sie auch wieder. „Ziele“ hat keine, dort bleibt Esc.
 func _show_page(id: String) -> void:
 	if id == "goals":
-		_set_window(_goals, "research")
+		_set_window(_goals, "release_mouse")
 	else:
 		_set_window({"research": _hud.research_tree, "magic": _hud.magic_tree, "class_tree": _hud.class_tree}[id], id)
 

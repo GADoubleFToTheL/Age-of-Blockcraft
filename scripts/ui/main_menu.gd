@@ -12,6 +12,8 @@ const LICENSES: String = "res://assets/lizenzen.txt"
 const LEFT: float = 56.0  ## dort beginnen Schriftzug und Knöpfe der ersten Seite
 const LETTERING := Vector2(520, 96)  ## größer wird der Schriftzug nicht
 const BUTTON := Vector2(320, 44)
+const FRESH: int = 400  ## Millisekunden: So lange nimmt eine eben aufgegangene Seite keinen Klick an, sonst trifft sie der zweite eines Doppelklicks
+const CHOICE_WIDTH: float = 230.0  ## linke Spalte der Seiten mit Spielmodus und Schwierigkeitsgrad
 const FAILED: String = "Das hat nicht geklappt. Starte den PC neu und versuch es noch einmal."
 const CHANGED: String = "Auf dem Platz hat sich gerade etwas geändert. Oben steht, was jetzt da ist."
 
@@ -27,7 +29,10 @@ var _page := VBoxContainer.new()  ## … und ihr Inhalt
 var _status: Label
 var _back: Callable  ## dorthin führen „Zurück“ und Esc; leer auf der ersten Seite
 var _came_from: Callable = _show_home  ## von dort kam, wer gerade ein neues Spiel anlegt oder eine Klasse nachholt: erste Seite oder Liste
-var _keys: bool = false  ## zuletzt kam eine Taste, nicht die Maus: Dann zeigt der erste Knopf einer neuen Seite gleich seinen hellen Rand
+var _number: String = ""  ## „Zahl der Welt“, wie sie im Feld steht: Sie bleibt beim Blättern stehen
+var _keys: bool = false  ## zuletzt kam eine Taste, nicht die Maus: Dann zeigt der erste Knopf einer neuen Seite gleich seinen goldenen Rand
+var _unseen: int = 0  ## so viele Bilder, bis die neue Seite wirklich zu sehen ist
+var _open_from: int = 0  ## ab dieser Uhrzeit in Millisekunden nimmt sie Klicks an
 
 
 func _ready() -> void:
@@ -79,19 +84,38 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	_keys = not event is InputEventMouse
+	if event is InputEventMouseButton and event.is_pressed() and (_unseen > 0 or Time.get_ticks_msec() < _open_from):
+		get_viewport().set_input_as_handled()
 
 
-## Ab dem ersten Knopf der Seite gehen Pfeiltasten und Enter.
+## Die Zeit zählt erst, wenn die neue Seite einmal gezeichnet ist: Das allein kann bei den Figuren der Klassen länger dauern als FRESH.
+func _process(_delta: float) -> void:
+	if _unseen > 0:
+		_unseen -= 1
+		_open_from = Time.get_ticks_msec() + FRESH
+
+
+## Eine neue Seite ist da: Ab ihrem ersten Knopf gehen Pfeiltasten und Enter.
 func _focus_first(page: Node) -> void:
+	_unseen = 2
 	(page.find_children("*", "Button", true, false)[0] as Button).grab_focus(not _keys)
 
 
-## Esc führt dorthin, wohin auch „Zurück“ führt. Die Einstellungen schließen sich selbst.
+## Esc führt dorthin, wohin auch „Zurück“ führt. Die Einstellungen schließen sich selbst. Lange Texte rollen mit Pfeilen, Bild auf und ab,
+## Pos1 und Ende; „Zurück“ bleibt dabei gewählt.
 func _unhandled_input(event: InputEvent) -> void:
 	if _back.is_valid() and event.is_action_pressed("release_mouse"):
 		get_viewport().set_input_as_handled()
 		Sounds.ui("book_close")
 		_back.call()
+		return
+	for text: RichTextLabel in _page.find_children("*", "RichTextLabel", true, false):
+		var bar: VScrollBar = text.get_v_scroll_bar()
+		var ways: Dictionary = {"ui_up": -bar.page / 8.0, "ui_down": bar.page / 8.0, "ui_page_up": -bar.page, "ui_page_down": bar.page,
+			"ui_home": -bar.max_value, "ui_end": bar.max_value}  # ein Achtel: so viel wie das Mausrad
+		for action: String in ways:
+			if event.is_action_pressed(action, true):
+				bar.value += ways[action]
 
 
 ## Hintergrund und Schriftzug, auch für das Ladebild. Dahinter bleibt das letzte Bild der Bühne abgedunkelt stehen; hat sie noch keines,
@@ -218,12 +242,11 @@ func _show_home() -> void:
 	var slot: int = _newest()
 	if slot > 0:
 		var header: Dictionary = SaveGame.read_header(slot)
-		var pair := VBoxContainer.new()  # die Zeile steht dicht unter ihrem Knopf
-		pair.add_theme_constant_override("separation", 0)
+		var pair := VBoxContainer.new()  # die Zeile steht dicht unter ihrem Knopf, aber nicht unter dessen goldenem Rand
+		pair.add_theme_constant_override("separation", 4)
 		column.add_child(pair)
 		_add_home_button(pair, "Weiterspielen", _play.bind(slot, SaveGame.LAST, header))
-		# nur nach einem „·“ umbrechen, sonst steht „42“ über „min“
-		_add_note(pair, save_text(header, _modes, _classes, _difficulties).replace(" ", "\u00a0").replace("·\u00a0", "· "), WindowFrame.QUIET)
+		_add_note(pair, _in_lines(save_text(header, _modes, _classes, _difficulties)), WindowFrame.QUIET)
 	_add_home_button(column, "Neues Spiel", _new_game)
 	_add_home_button(column, "Spielstände", _show_slots)
 	_add_home_button(column, "Einstellungen", func() -> void:
@@ -255,6 +278,19 @@ func _add_home_button(column: Control, text: String, action: Callable) -> void:
 	var button: Button = _add_button(column, text, action)
 	button.theme_type_variation = &"BigButton"
 	button.custom_minimum_size = BUTTON
+
+
+## So breit wie ein Knopf und nur zwischen zwei Angaben umbrochen, dort ohne den Punkt: Sonst stünde „42“ über „min“ oder ein „·“ am Ende.
+func _in_lines(text: String) -> String:
+	var lines: PackedStringArray = [""]
+	for part: String in text.split(" · "):
+		var longer: String = part if lines[-1].is_empty() else lines[-1] + " · " + part
+		if get_theme_font("font", "QuietLabel").get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				get_theme_font_size("font_size", "QuietLabel")).x <= BUTTON.x:
+			lines[-1] = longer
+		else:
+			lines.append(part)
+	return "\n".join(lines)
 
 
 ## Ein Satz zwischen oder unter den Knöpfen der ersten Seite.
@@ -329,6 +365,7 @@ func _add_crash_hint() -> void:
 	_add_button(box, "Bericht-Ordner öffnen", _open_report.bind(hint))
 	card.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
 	card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	hint.minimum_size_changed.connect(card.reset_size)  # nach dem Klick auf den Knopf steht hier weniger
 
 
 ## Öffnet den Ordner im Explorer, der Bericht vom letzten Mal ist dort schon ausgewählt.
@@ -512,7 +549,38 @@ func _show_modes(slot: int) -> void:
 	for mode_id: String in _modes:
 		_add_choice(String(_modes[mode_id].get("name", mode_id)), String(_modes[mode_id].get("description", "")),
 			_show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_classes.bind(slot, mode_id, false))
+	_add_number()
 	_finish_page()
+
+
+## Das Feld „Zahl der Welt“, ausgerichtet wie die Modi darüber. Enter führt zu ihnen zurück.
+func _add_number() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	_page.add_child(row)
+	var field := LineEdit.new()
+	field.name = "WorldNumber"
+	field.text = _number
+	field.placeholder_text = "Zufall"
+	field.max_length = 6
+	field.select_all_on_focus = true
+	field.context_menu_enabled = false
+	field.custom_minimum_size.x = 110
+	field.focus_entered.connect(field.edit)  # mit den Pfeiltasten angekommen gleich tippen
+	field.gui_input.connect(_unhandled_input)  # Esc beendete sonst nur das Tippen
+	field.text_submitted.connect(func(_text: String) -> void: _focus_first(_page))
+	field.text_changed.connect(func(text: String) -> void:
+		_number = "".join(Array(text.split("")).filter(func(letter: String) -> bool: return letter.is_valid_int()))
+		if _number != text:
+			field.text = _number
+			field.caret_column = _number.length())
+	for text: String in ["Zahl der Welt", "Gleiche Zahl, gleiche Welt. Leer lassen: eine neue."]:
+		var label := Label.new()
+		label.text = text
+		row.add_child(label)
+	(row.get_child(0) as Label).custom_minimum_size.x = CHOICE_WIDTH
+	row.add_child(field)
+	row.move_child(field, 1)
 
 
 ## Was ein neues Spiel auf diesem Platz mit denen macht, die schon da liegen.
@@ -520,7 +588,7 @@ func _add_displaced(slot: int) -> void:
 	SaveGame.remember(slot)  # von genau diesem Stand ist jetzt die Rede, vor jedem späteren fragt das Spiel beim Speichern
 	var displaced: String = displaced_text(slot, {}, _block_names, _modes, _classes, _difficulties)
 	if not displaced.is_empty():
-		_add_line("Achtung: Auf einen Platz passen zwei Spiele. Sobald das neue gespeichert ist, steht nicht mehr unter „Spielstände“:\n"
+		_add_line("Achtung: Auf einen Platz passen nur zwei Spiele. Sobald das neue gespeichert ist, verschwindet aus deiner Liste:\n"
 			+ displaced, WindowFrame.MISSING)
 	elif [SaveGame.LAST, SaveGame.PREVIOUS, SaveGame.OTHER_GAME].any(func(which: int) -> bool: return not SaveGame.read_header(slot, which).is_empty()):
 		_add_line("Das Spiel, das hier schon liegt, bleibt erhalten: Es steht dann als „voriges Spiel“ unter „Spielstände“.")
@@ -542,7 +610,7 @@ func _add_choice(text: String, description: String, action: Callable) -> void:
 	row.add_theme_constant_override("separation", 10)
 	_page.add_child(row)
 	var button: Button = _add_button(row, text, action)
-	button.custom_minimum_size.x = 230
+	button.custom_minimum_size.x = CHOICE_WIDTH
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var label := Label.new()
 	label.text = Controls.fill(description)
@@ -634,12 +702,13 @@ func _start(slot: int, mode_id: String, load_save: bool, class_id: String, diffi
 	GameSession.difficulty_id = difficulty_id
 	GameSession.class_id = class_id
 	GameSession.load_save = load_save
+	GameSession.world_seed = int(_number) if int(_number) > 0 else randi_range(1, 999999)  # beim Laden gilt die aus dem Spielstand
 	Program.crash_report = ""  # nach der Partie ist „beim letzten Mal“ eine andere
 	_back = Callable()
 	_clear(_home)  # Enter auf dem Knopf darf nicht noch einmal starten
 	_clear(_page)
 	Program.note("Die Welt wird geladen …")
-	LoadingScreen.open(self, String((_modes.get(mode_id, {}) as Dictionary).get("goal_text", "")))
+	LoadingScreen.open(self, GameMode.goal_text(_modes.get(mode_id, {}), load_save and SaveGame.read_header(slot).has("won")))
 	await get_tree().process_frame  # erst das Ladebild zeigen, das Aufbauen hält das Bild kurz an
 	await get_tree().process_frame
 	LoadingScreen.outlive_menu()

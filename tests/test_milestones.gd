@@ -161,7 +161,7 @@ func _fell(id: String, trigger: Dictionary) -> void:
 	assert_int(_foe.counts["lost"]).is_greater_equal(2)
 
 
-## Ein Stand von früher mit zwölf Leuten: „Zehn Einwohner“ kommt einmal nach dem Laden, beim nächsten Mal nicht noch einmal.
+## Ein Stand von früher mit zwölf Leuten: „Zehn Leute“ kommt einmal nach dem Laden, beim nächsten Mal nicht noch einmal.
 ## Fehlt beim Laden etwas, steht das da, und das Ziel zählt trotzdem.
 func test_an_old_save_counts_who_is_already_there() -> void:
 	_start(false)
@@ -177,7 +177,7 @@ func test_an_old_save_counts_who_is_already_there() -> void:
 	village["research"]["points"] = 0.0
 	village.erase("counts")
 	assert_bool(SaveGame.write(1, header, state)).is_true()
-	for text: String in ["Ziel geschafft: Zehn Einwohner! +15 Forschungspunkte", GameData.load_json(GameData.MODES_PATH)["normal"]["goal_text"]]:
+	for text: String in ["Ziel geschafft: Zehn Leute! +15 Forschungspunkte", GameData.load_json(GameData.MODES_PATH)["normal"]["goal_text"]]:
 		_start(true)
 		assert_str(_world._player._hud._hint.text).is_equal(text)
 		assert_bool(_reached("people_10")).is_true()

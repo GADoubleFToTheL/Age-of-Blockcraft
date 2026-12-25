@@ -224,9 +224,9 @@ func _process(delta: float) -> void:
 	var flat: Vector2 = clamp_to_radius(Vector2(_player.global_position.x, _player.global_position.z),
 		Vector2(global_position.x + move.x, global_position.z + move.z), _viewer.view_distance + _view_extra)
 	# Von über dem höchsten Gelände suchen: so landet der Drehpunkt auch nach einem tiefen Schacht auf der Oberfläche.
-	var from_y: int = maxi(floori(global_position.y) + 40, ceili(WorldGenerator.HEIGHT_AMPLITUDE) + WorldGenerator.TREE_MAX_HEIGHT + 40)
+	var from_y: int = maxi(floori(global_position.y), _world.generator.highest + WorldGenerator.TREE_MAX_HEIGHT) + 40
 	# Bis unter das tiefste Tal: Beim Start hängt die Figur noch hoch in der Luft, auch von dort soll die Karte herunterfinden.
-	var lowest: int = floori(minf(global_position.y, -WorldGenerator.HEIGHT_AMPLITUDE)) - 40
+	var lowest: int = floori(minf(global_position.y, _world.generator.lowest)) - 40
 	_world.map_eye = false  # nur für diese eine Frage: Die Karte folgt auch dem Boden, den allein ihr Auge lädt
 	var ground: int = _world.ground_y(floori(flat.x), floori(flat.y), from_y, from_y - lowest)
 	_world.map_eye = _eye.view_distance > 0
@@ -274,7 +274,7 @@ func _show_ground(delta: float) -> void:
 		_eye.view_distance = mini(_eye.view_distance + WorldAccess.SECTION, _viewer.view_distance + _view_extra)
 		_eye.view_distance_vertical_ratio = float(WorldAccess.EYE_HEIGHT) / _eye.view_distance
 	# Geladen wird in ganzen Abschnitten: um einen halben versetzt reicht es in alle Richtungen gleich weit.
-	_eye.global_position = Vector3(global_position.x + WorldAccess.SECTION / 2.0, 0.0, global_position.z + WorldAccess.SECTION / 2.0)
+	_eye.global_position = Vector3(global_position.x + WorldAccess.SECTION / 2.0, _world.generator.middle, global_position.z + WorldAccess.SECTION / 2.0)
 	# Der Rand des Bodens kommt nur so schnell näher, wie sich die Karte schieben lässt, der Dunst also auch: sonst zuckt er bei jeder
 	# neuen Reihe. Fehlt auf einmal viel mehr (Figur gefallen und wieder im Dorf), folgt er sofort.
 	_reach = minf(move_toward(_reach, reach, (HAZE_SPEED if reach > _reach else _pan_speed) * delta), reach + WorldAccess.SECTION)
@@ -283,7 +283,7 @@ func _show_ground(delta: float) -> void:
 	_camera.environment.fog_depth_end = haze.y
 	# Weiter weg als das tiefste Tal am oberen Bildrand ist nichts zu sehen, darum zeichnet die Kamera nur bis dorthin. Sonst wirft auch
 	# Boden weit außerhalb Schatten, und Schatten sind nah herangezoomt fast alles, was gezeichnet wird (gemessen 546 von 628 Teilen).
-	var valley: float = depth_at_top(_pitch, _camera.fov, _camera.global_position.y + WorldGenerator.HEIGHT_AMPLITUDE)
+	var valley: float = depth_at_top(_pitch, _camera.fov, _camera.global_position.y - _world.generator.lowest)
 	_camera.far = maxf(minf(valley, haze.y), _distance * 2.0)
 
 
@@ -424,7 +424,7 @@ func _call_group(number: int) -> String:
 func _command(advance: bool = false) -> void:
 	_drop_invalid()
 	if selected.is_empty():
-		hint.emit(_refuse("Erst Dorfbewohner auswählen ({map_select} ziehen)"), 2.0)
+		hint.emit(_refuse("Erst Leute auswählen ({map_select} ziehen)"), 2.0)
 		return
 	if not selected.any(func(v: Villager) -> bool: return _world.has_collision(Vector3i(v.global_position.floor()))):
 		hint.emit(_refuse(TOO_FAR), 3.0)  # Wo nur das Auge der Karte Boden hat, trägt er nicht: Dort geht niemand los

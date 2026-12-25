@@ -96,7 +96,6 @@ func load_state(state: Dictionary) -> void:
 	_attack_size = int(state.get("attack_size", _attack_size))
 	_raiding = bool(state.get("raiding", false))
 	_leader_left = float(state.get("leader_left", 0.0))  # Stand von früher, noch ohne ihn: gleich da
-	village.had_leader = _leader_left > 0.0  # die Uhr steht seit seinem ersten Auftritt nie mehr auf 0
 	if _raiding and _next_attack < _time:  # Stand von früher, noch ohne spätestes Ende: sonst bräche der Angriff gleich ab
 		_next_attack = _raid_end()
 	village.raid.clear()
@@ -360,19 +359,22 @@ func _try_start() -> void:
 	building_placed.emit(building)
 
 
-## Führt den ersten Schritt aus, der gerade geht. Was die Schritte davor kosten, bleibt für sie liegen: So hält ein
+## Führt den ersten Schritt aus, der gerade geht. Was die Schritte davor kosten, bleibt für sie liegen, auch Forschungspunkte: So hält ein
 ## fehlender Rohstoff nicht das ganze Dorf auf, und Späteres nimmt Früherem nichts weg.
 ## Der Planer des Dorfes merkt sich, was für den ersten fehlt, dem etwas fehlt: das holen die Sammler zuerst.
 func _work_on(open: Array) -> void:
 	var needs: Dictionary = {}
 	var reserved: Dictionary = {}
+	var points: float = village.research.points
 	for open_step: Dictionary in open:
 		var step: Dictionary = _with_room(open_step)
 		var cost: Dictionary = _cost_of(step)
+		var price: float = village.research.get_techs().get(step.get("research", ""), {}).get("points", 0.0)
 		if needs.is_empty():
 			needs = raw_needs(village.missing(cost, null), _buildings, village.stock)
-		if affordable(cost, reserved, village.stock) and _do(step):
+		if price <= points and affordable(cost, reserved, village.stock) and _do(step):
 			break
+		points = maxf(0.0, points - price)
 		for item_id: String in cost:
 			reserved[item_id] = int(reserved.get(item_id, 0)) + int(cost[item_id])
 	if village.planner != null:
@@ -403,7 +405,9 @@ func _cost_of(step: Dictionary) -> Dictionary:
 ## Bezahlt und beginnt den Schritt; false, wenn er noch nicht erlaubt ist oder kein Platz dafür da ist.
 func _do(step: Dictionary) -> bool:
 	if step.has("build"):
-		return village.research.building_problem(_buildings.get(step["build"], {})).is_empty() and _build(step["build"])
+		var data: Dictionary = _buildings.get(step["build"], {})
+		return village.research.building_problem(data).is_empty() and BuildMode.limit_problem(step["build"], data, village).is_empty() \
+			and _build(step["build"])
 	if step.has("research"):
 		return village.research.research(step["research"], village, null)
 	if step.has("advance"):

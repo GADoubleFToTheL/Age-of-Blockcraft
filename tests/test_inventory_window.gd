@@ -78,7 +78,13 @@ func test_full_inventory_keeps_the_rest_in_the_grid() -> void:
 	_inventory.add("stone", 191)  # währenddessen füllt sich das Inventar bis zum Rand
 	_window.close()
 	assert_dict(_inventory.grid[0]).is_equal({"item": "dirt", "count": 5})
-	assert_array(hints).is_equal(["Inventar voll – der Rest bleibt im Raster liegen"])
+	_inventory.hand = {"item": "coat", "count": 1}
+	_window.close()
+	_inventory.grid[0] = {}
+	_window.close()
+	assert_dict(_inventory.hand).is_equal({"item": "coat", "count": 1})
+	assert_array(hints).is_equal(["Inventar voll – der Rest wartet im Raster",
+		"Inventar voll – der Rest wartet am Mauszeiger und im Raster", "Inventar voll – der Rest wartet am Mauszeiger"])
 
 
 func test_crafting_takes_one_from_each_cell_into_the_hand() -> void:
@@ -99,6 +105,27 @@ func test_crafting_refuses_when_the_hand_holds_something_else() -> void:
 	_window.click_slot(InventoryWindow.RESULT)
 	assert_dict(_inventory.hand).is_equal({"item": "dirt", "count": 4})
 	assert_dict(_inventory.grid[0]).is_equal({"item": "dirt", "count": 1})
+	assert_str(_window._problem.text).is_equal("Leg erst ab, was am Mauszeiger hängt")
+	_window.click_slot(0)
+	assert_str(_window._problem.text).is_empty()
+
+
+## Was im Dorf-Vorrat liegt, zählt beim Herstellen nicht. Oben links steht es aber: Dann sagt der Grund, wo man es holt.
+func test_missing_things_from_the_stock_must_be_fetched() -> void:
+	var village := Village.new(10)
+	var window: InventoryWindow = auto_free(InventoryWindow.new())
+	window.setup(Inventory.new(ITEMS, 2, 2), ITEMS)
+	window.setup_crafting(RECIPES, BUILDINGS, null, village)
+	window.show_station("bench")
+	window.open()
+	window.choose("wall")
+	assert_str(window._problem.text).is_equal("Es fehlen: 3 stone")
+	village.stock = {"dirt": 9}
+	window._refresh()
+	assert_str(window._problem.text).is_equal("Es fehlen: 3 stone")
+	village.stock["stone"] = 1
+	window._refresh()
+	assert_str(window._problem.text).is_equal("Es fehlen: 3 stone – Vorrat erst am Lager holen")
 
 
 func test_small_grid_shows_four_cells_and_refuses_big_patterns() -> void:
@@ -168,14 +195,51 @@ func _open_real(station: String, researched: Array[String] = []) -> InventoryWin
 
 
 ## Ein echter Mausklick auf dieses Feld.
-func _click(slot: ItemSlot) -> void:
+func _click(slot: ItemSlot, double: bool = false) -> void:
+	var at: Vector2 = slot.get_global_rect().get_center()
+	await _drag(slot.get_viewport(), at, at, MOUSE_BUTTON_LEFT, double)
+
+
+## Die Maustaste an einer Stelle drücken und an einer anderen loslassen.
+func _drag(screen: Viewport, from: Vector2, to: Vector2, button: MouseButton = MOUSE_BUTTON_LEFT, double: bool = false) -> void:
 	for down: bool in [true, false]:
 		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
+		event.button_index = button
 		event.pressed = down
-		event.position = slot.get_global_rect().get_center()
-		slot.get_viewport().push_input(event)
+		event.double_click = double and down
+		event.position = from if down else to
+		screen.push_input(event)
 	await get_tree().process_frame
+
+
+## Mit gehaltener Taste in ein anderes Feld ziehen legt dort ab. Loslassen auf demselben Feld, auf dem Ergebnisfeld, neben dem Fenster oder nach
+## einem kleinen Rutscher ändert nichts: Der Stapel bleibt am Mauszeiger, wie nach einem Klick.
+func test_dragging_puts_the_stack_where_the_button_is_released() -> void:
+	var window: InventoryWindow = await _open_real("workbench")
+	var screen: Viewport = window.get_viewport()
+	var middle := func(slot: ItemSlot) -> Vector2: return slot.get_global_rect().get_center()
+	var first: Vector2 = middle.call(window._slots[0])
+	var held := func() -> Array: return [_inventory.hand.get("count", 0), _inventory.get_slot(0).get("count", 0)]
+	_inventory.add("wood", 10)
+	await _drag(screen, first, middle.call(window._slots[12]))
+	assert_dict(_inventory.get_slot(12)).is_equal({"item": "wood", "count": 10})
+	assert_array(held.call()).is_equal([0, 0])
+	await _drag(screen, middle.call(window._slots[12]), middle.call(window._slots[0]), MOUSE_BUTTON_RIGHT)  # rechts: die Hälfte
+	assert_array(held.call()).is_equal([0, 5])
+	assert_int(_inventory.get_slot(12)["count"]).is_equal(5)
+	await _drag(screen, first, middle.call(window._grid_slots[4]))
+	assert_array(_inventory.grid_items()).is_equal(["", "", "", "", "wood", "", "", "", ""])
+	await _drag(screen, middle.call(window._result_slot), first)  # auch Hergestelltes lässt sich wegziehen
+	assert_dict(_inventory.get_slot(0)).is_equal({"item": "planks", "count": 3})
+	assert_int(_inventory.grid[4]["count"]).is_equal(4)
+	var edge: Vector2 = window._slots[0].get_global_rect().end - Vector2(2, 20)
+	for to: Vector2 in [first, middle.call(window._result_slot), Vector2(4, 4), edge + Vector2(6, 0)]:
+		await _drag(screen, edge if to.x == edge.x + 6.0 else first, to)
+		assert_array(held.call()).override_failure_message("losgelassen bei %s: %s" % [to, held.call()]).is_equal([3, 0])
+		await _drag(screen, first, middle.call(window._slots[2]))  # mit vollem Zeiger legt schon der Druck ab, das Loslassen nimmt nichts mit
+		assert_array(held.call()).is_equal([0, 3])
+	assert_dict(_inventory.get_slot(1)).is_empty()
+	assert_dict(_inventory.get_slot(2)).is_empty()
 
 
 func test_every_recipe_is_in_sight_and_each_group_has_its_own_rows() -> void:
@@ -220,9 +284,38 @@ func test_a_chosen_recipe_lies_pale_in_the_grid() -> void:
 	assert_float(window._grid_slots[0]._icon.modulate.a).is_equal(1.0)
 	assert_float(window._grid_slots[3]._icon.modulate.a).is_equal_approx(ItemSlot.GHOST, 0.01)
 	await _click(window._grid_slots[0])
+	await _click(window._recipe_slots["stone_axe"], true)  # der zweite Druck eines Doppelklicks: bleibt gewählt
+	assert_str(window._chosen).is_equal("stone_axe")
 	await _click(window._recipe_slots["stone_axe"])  # zweiter Klick: Wahl weg
 	assert_str("".join(shown.call())).is_empty()
 	assert_object(window._result_slot._icon.texture).is_null()
+
+
+## Liegt noch etwas anderes im Raster, kommt es beim Klick auf ein Rezept zurück ins Inventar: Text und Ergebnis gehören dann zum gewählten.
+## Passt es nicht hinein, bleibt alles, wie es ist.
+func test_choosing_a_recipe_clears_the_grid() -> void:
+	_window._chosen = "wall"
+	_inventory.grid[0] = {"item": "dirt", "count": 2}
+	_inventory.grid[8] = {"item": "stone", "count": 1}
+	_inventory.changed.emit()
+	_window.choose("pile")
+	assert_str(_window._chosen).is_equal("pile")
+	assert_array([_inventory.count("dirt"), _inventory.count("stone")]).is_equal([7, 66])
+	assert_array(_inventory.grid_items()).is_equal(["", "", "", "", "", "", "", "", ""])
+	_window.click_slot(0)
+	_window.click_slot(Inventory.GRID)
+	_window.click_slot(3)
+	_window.choose("pile")
+	_window.choose("pile")  # genau dieses Rezept liegt schon da: Es bleibt
+	assert_dict(_inventory.grid[0]).is_equal({"item": "dirt", "count": 7})
+	_inventory.add("coat", 1)
+	_inventory.add("stone", 200)
+	_inventory.remove_from_slot(3, 1)
+	_inventory.grid[1] = {"item": "stone", "count": 1}  # der Stein hätte Platz, die Erde nicht
+	var before: Dictionary = _inventory.save_state()
+	_window.choose("wall")
+	assert_dict(_inventory.save_state()).is_equal(before)
+	assert_array([_window._chosen, _window._problem.text]).is_equal(["pile", "Kein Platz im Inventar für das, was noch im Raster liegt"])
 
 
 func test_pointing_at_a_recipe_explains_it() -> void:
@@ -230,13 +323,14 @@ func test_pointing_at_a_recipe_explains_it() -> void:
 	assert_float(window._recipe_slots["stone_axe"]._icon.modulate.a).is_equal(1.0)
 	assert_float(window._recipe_slots["iron_axe"]._icon.modulate.a).is_equal_approx(InventoryWindow.PALE, 0.01)  # geht hier nicht
 	window._recipe_slots["iron_axe"].mouse_entered.emit()
-	assert_array([window._name.text, window._needs.text, window._problem.text]).is_equal(["Eisenaxt", "2 Eisen, 2 Stöcke", "Geht nur hier: Schmiede"])
+	assert_array([window._name.text, window._needs.text, window._problem.text]).is_equal(
+		["Eisenaxt", "2 Eisen, 2 Stöcke", "Braucht die Forschung „Eisenwerkzeug“ (R)"])
 	window._recipe_slots["iron_axe"].mouse_exited.emit()
 	assert_array([window._name.visible, window._needs.text, window._problem.text]).is_equal([false, InventoryWindow.HOW, ""])
 	window.choose("planks")
 	assert_str(window._name.text).is_equal("Bretter ×3")
 	window._recipe_slots["torch"].mouse_entered.emit()  # Zeigen geht vor, danach gilt wieder das angeklickte
-	assert_array([window._name.text, window._problem.text]).is_equal(["Fackel ×3", "Braucht Feuer"])
+	assert_array([window._name.text, window._problem.text]).is_equal(["Fackel ×3", "Braucht die Forschung „Feuer“ (R)"])
 	window._recipe_slots["torch"].mouse_exited.emit()
 	assert_str(window._name.text).is_equal("Bretter ×3")
 
@@ -405,3 +499,19 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 	assert_str(missing.text).is_equal("Es fehlt: 1 Holz")
 	village.research.changed.emit()
 	assert_object(hud._tiles["smithy"]).is_same(smithy)
+	# Eine Denkerhütte je Dorf: Schon mit der Baustelle ist die Kachel blass und sagt es statt des Preises, im Kasten auch. Abgebrochen geht es wieder.
+	village.stock = {"wood": 40, "stone": 10}
+	var root: Node3D = auto_free(Node3D.new())
+	add_child(root)
+	var tile: PictureButton = hud._tiles["study"]
+	tile.mouse_entered.emit()
+	var site: Building = BuildMode.place("study", buildings["study"], Vector3i.ZERO, village, null, null, root)
+	for there: bool in [true, false]:
+		assert_bool(tile.disabled).is_equal(there)
+		assert_bool(tile.cost.visible).is_equal(not there)
+		assert_bool(hud._about_cost.visible).is_equal(not there)
+		assert_bool(missing.visible).is_equal(there)
+		if there:
+			assert_str(tile.note.text).is_equal("Steht schon")
+			assert_str(missing.text).is_equal("Steht schon")
+			site.demolish()

@@ -20,6 +20,8 @@ const MARGIN: float = 6.0  ## so weit reicht das Feld einer Spalte über ihre Ka
 const INDENT: float = 12.0
 const LANE: float = 4.0  ## Abstand der Linien im Zwischenraum
 const LINE_COLOR := Color("7d6f5c")
+const SIGN := Vector2(46, 17)  ## Schild „oder“ auf der Fuge zwischen den beiden Seiten einer Wahl …
+const SIGN_FROM_RIGHT: float = 58.0  ## … seine Mitte: dort verdeckt es weder Preis noch Schloss
 const HELP: String = "Kästchen anklicken: %s · {%s} oder Esc: schließen"
 const ADVANCE: String = "advance"  ## die Maus zeigt auf „Aufsteigen“ …
 const RESPEC: String = "respec"  ## … oder auf „Punkte neu verteilen“
@@ -44,11 +46,15 @@ var _marks: Array[TextureRect] = []  ## Haken oder Schloss rechts neben der Übe
 var _tiles: Dictionary[String, PictureButton] = {}
 var _keys: Dictionary[String, Label] = {}  ## Fähigkeit -> ihre Taste, auf der Kachel
 var _energies: Dictionary[String, Label] = {}  ## Fähigkeit -> ihre Energie, dahinter
+var _signs: Dictionary[String, Label] = {}  ## obere Seite einer Wahl -> ihr Schild „oder“
 var _advances: Dictionary[int, PictureButton] = {}  ## Zeitalter -> „Aufsteigen“ in seiner Spalte; zu sehen ist nur das nächste
 var _status: Label  ## Klasse, Stufe und Erfahrung
 var _respec: PictureButton
 var _info: Label
+var _news: Dictionary[String, String] = {}  ## Forschung -> news_of
 var _pointed: String = ""  ## Kachel unter der Maus: id, ADVANCE oder RESPEC
+var _asked: String = ""  ## Seite einer Wahl, die schon einmal angeklickt ist: Der nächste Klick gilt für immer
+var _asked_at: int = 0  ## Uhrzeit davon in Millisekunden
 var _refresh_queued: bool = false
 
 
@@ -74,6 +80,9 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 		_points = _add_amount("Forschungspunkte", load("res://assets/ui/points.png"))
 		for item_id: String in ["mana", "crystal"] if magic else []:
 			_amounts[item_id] = _add_amount(items[item_id]["name"], ItemSlot.icon_of(items[item_id]))
+		var data: Array = [GameData.BUILDINGS_PATH, GameData.UNITS_PATH, GameData.RECIPES_PATH].map(GameData.load_json)
+		for id: String in _techs:
+			_news[id] = news_of(id, data[0], data[1], data[2], items)
 	else:
 		_points = _add_text(_frame.head)
 	_canvas = Control.new()
@@ -138,7 +147,7 @@ static func tabs(frame: WindowFrame, current: String, has_class: bool, chosen: C
 
 func open() -> void:
 	visible = true
-	_pointed = ""
+	_point_at("")
 	_refresh()
 
 
@@ -257,6 +266,19 @@ static func picture_of(tech: Dictionary, techs: Dictionary) -> Texture2D:
 	return AbilitySlot.icon_of(ability)
 
 
+## Was diese Forschung freischaltet: Gebäude, Einheiten und Rezepte, die sie nennen ("requires_tech"), z. B. „Neu: Schmiede, Speerträger,
+## Bronze-Spitzhacke und vier weitere Rezepte.“ mit einem Leerzeichen davor; "" = nichts davon.
+static func news_of(tech_id: String, buildings: Dictionary, units: Dictionary, recipes: Dictionary, items: Dictionary) -> String:
+	const NUMBERS: Array[String] = ["zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"]
+	var needs_it := func(entry: Dictionary) -> bool: return entry.get("requires_tech", "") == tech_id
+	var names: Array = (buildings.values() + units.values()).filter(needs_it).map(func(entry: Dictionary) -> String: return entry["name"])
+	var made: Array = recipes.values().filter(needs_it).map(func(recipe: Dictionary) -> String: return items[recipe["result"]["item"]]["name"])
+	var rest: int = made.size() - 1
+	if rest > 1:  # alle fünf Werkzeuge einer Stufe füllten die Zeile
+		made = [made[0], "%s weitere Rezepte" % (NUMBERS[rest - 2] if rest - 2 < NUMBERS.size() else str(rest))]
+	return "" if names.is_empty() and made.is_empty() else " Neu: %s." % Research.listed(names + made)
+
+
 ## Wie viel davon im Dorf-Vorrat und im Inventar ist (so wird auch bezahlt).
 func _have(id: String) -> int:
 	return floori(_research.points) if id == CostRow.POINTS else _village.get_stock(id) + _inventory.count(id)
@@ -321,9 +343,7 @@ func _build() -> void:
 		tile.title.add_theme_font_size_override("font_size", 15)
 		tile.mouse_entered.connect(_point_at.bind(id))
 		tile.mouse_exited.connect(_point_at.bind(""))
-		tile.pressed.connect(func() -> void:
-			if _research.research(id, _village, _inventory):
-				Sounds.ui("research_done"))
+		tile.pressed.connect(_choose.bind(id))
 		_canvas.add_child(tile)
 		_tiles[id] = tile
 		if _hero != null and _techs[id].has("ability"):
@@ -332,6 +352,15 @@ func _build() -> void:
 			_energies[id] = _add_text(tile.cost, 13)
 		elif _hero != null:
 			tile.show_note("Verbesserung")
+	for id: String in _techs:
+		if _research.rivals(id).any(func(rival: String) -> bool: return _tiles.has(rival) and not _signs.has(rival)):
+			var board: Label = _add_text(_canvas)
+			board.text = "oder"
+			board.theme_type_variation = &"SignLabel"
+			board.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			board.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			board.size = SIGN
+			_signs[id] = board
 
 
 ## Beim ersten Öffnen und nach jedem Aufstieg: „Aufsteigen“ rückt eine Spalte weiter, und dort rutscht alles eine Zeile nach unten.
@@ -342,6 +371,8 @@ func _arrange() -> void:
 		var rect: Rect2 = node_rect(cells[id], _ages.size())
 		_tiles[id].position = rect.position
 		_tiles[id].size = rect.size
+		if _signs.has(id):
+			_signs[id].position = rect.end + Vector2(-SIGN_FROM_RIGHT, GAP.y / 2.0) - SIGN / 2.0
 	for number: int in _advances:
 		_advances[number].visible = number == _next
 
@@ -355,14 +386,15 @@ func _refresh_columns() -> void:
 		_marks[column].texture = null if age == now else load("res://assets/ui/%s.png" % ("check" if age < now else "lock"))
 
 
-## Erforscht: grün mit Haken. Fehlt eine Voraussetzung: blass mit Schloss, fehlt das Zeitalter: blass, dann steht das Schloss über der Spalte.
-## Sonst hell, und was am Preis fehlt, ist orange.
+## Erforscht: grün mit Haken. Fehlt eine Voraussetzung oder ist die andere Seite der Wahl erforscht: blass mit Schloss, fehlt das Zeitalter:
+## blass, dann steht das Schloss über der Spalte. Sonst hell, und was am Preis fehlt, ist orange.
 func _refresh_tile(id: String) -> void:
 	var tile: PictureButton = _tiles[id]
 	var tech: Dictionary = _techs[id]
 	var done: bool = _research.researched.has(id)
 	var later: bool = int(tech.get("age", 1)) > _research.age
-	var closed: bool = not done and (later or not _requires(tech).all(func(needed: String) -> bool: return _research.researched.has(needed)))
+	var lost: bool = not done and _research.rivals(id).any(func(rival: String) -> bool: return _research.researched.has(rival))
+	var closed: bool = lost or not done and (later or not _requires(tech).all(func(needed: String) -> bool: return _research.researched.has(needed)))
 	tile.set_state(PictureButton.State.DONE if done else PictureButton.State.LOCKED if closed else PictureButton.State.OPEN, done or not later)
 	tile.disabled = not _research.research_problem(id, _village, _inventory).is_empty()
 	tile.cost.modulate.a = PictureButton.PALE if closed else 1.0
@@ -370,22 +402,26 @@ func _refresh_tile(id: String) -> void:
 	if _hero == null:
 		var have: Callable = func(item_id: String) -> int: return 1 << 30 if done or closed else _have(item_id)
 		tile.show_cost(tech.get("cost", {}), have, int(tech.get("points", 0)))
+		if lost:
+			tile.show_note("nicht gewählt")
+			tile.note.modulate.a = 1.0  # der Grund, kein blasser Preis
+		elif _asked == id and not tile.disabled:
+			tile.show_note("noch einmal klicken", true)
+		if _signs.has(id):
+			_signs[id].self_modulate = WindowFrame.QUIET if done or closed else WindowFrame.GOLD
 	elif _keys.has(id):  # Verbesserungen ändern die Energie, die Einstellungen die Taste
 		var ability: Dictionary = _hero.ability(id)
 		_keys[id].text = "[%s]" % Controls.text_of("ability_%d" % int(ability["slot"]), "short")
 		_energies[id].text = str(roundi(ability["energy"]))
 
 
-## Fehlt eine Forschung, steht sie statt des Preises da: Mit Sammeln allein geht es dann nicht weiter.
+## Fehlt eine Forschung, hängt ein Schloss daran: Mit Sammeln allein geht es dann nicht weiter. Welche, steht beim Zeigen in der Zeile unten.
 func _refresh_advance() -> void:
 	var board: PictureButton = _advances[_next]
 	var next: Dictionary = _research.next_age()
-	var problem: String = _research.advance_problem(_village, _inventory)
-	_enable_board(board, problem.is_empty())
-	if next.get("required_techs", []).all(func(needed: String) -> bool: return _research.researched.has(needed)):
-		board.show_cost(next.get("advance_cost", {}), _have)
-	else:
-		board.show_note(problem, true)
+	_enable_board(board, _research.advance_problem(_village, _inventory).is_empty())
+	board.show_cost(next.get("advance_cost", {}), _have)
+	board.show_badge("" if next.get("required_techs", []).all(func(needed: String) -> bool: return _research.researched.has(needed)) else "lock")
 
 
 func _refresh_hero() -> void:
@@ -405,13 +441,36 @@ func _enable_board(board: PictureButton, on: bool) -> void:
 	board.title.add_theme_color_override("font_color", board.cost.ink)
 
 
+## Ein Klick erforscht. „Eins von beiden“ gilt für immer und braucht zwei, ein Doppelklick zählt als einer.
+func _choose(id: String) -> void:
+	var sure: bool = _asked == id and Time.get_ticks_msec() - _asked_at >= BuildMode.DOUBLE_CLICK
+	if sure or _research.rivals(id).is_empty():
+		if _research.research(id, _village, _inventory):
+			Sounds.ui("research_done")
+	elif _asked != id:
+		_asked_at = Time.get_ticks_msec()
+		Sounds.ui("click")
+		_ask(id)
+
+
+## Die Frage steht auf der Kachel und in der Zeile unten. "" = vergessen.
+func _ask(id: String) -> void:
+	var before: String = _asked
+	_asked = id
+	for side: String in [before, id]:
+		if _tiles.has(side):
+			_refresh_tile(side)
+	_describe()
+
+
 func _point_at(id: String) -> void:
 	_pointed = id
-	_describe()
+	_ask("")
 
 
 ## Zeile unten: was die Kachel unter der Maus bringt und was ihr noch im Weg steht, sonst leise die Hilfe.
 func _describe() -> void:
+	_info.remove_theme_color_override("font_color")
 	var text: String = HELP % ["erforschen" if _hero == null else "lernen", page()]
 	var problem: String = ""
 	if _pointed == ADVANCE:
@@ -424,12 +483,21 @@ func _describe() -> void:
 		problem = _hero.respec_problem(_village, _inventory)
 	elif not _pointed.is_empty():
 		var tech: Dictionary = _techs[_pointed]
-		text = "%s: %s" % [tech.get("name", _pointed), tech.get("description", "") if _hero == null else _hero.description(_pointed)]
+		text = "%s: %s" % [tech.get("name", _pointed), tech.get("description", "") + _news[_pointed] if _hero == null else _hero.description(_pointed)]
+		var rivals: Array = _research.rivals(_pointed)
+		var sides: Array = _techs.keys().filter(func(id: String) -> bool: return id == _pointed or id in rivals)  # von oben nach unten
+		if sides.size() > 1 and not sides.any(func(id: String) -> bool: return _research.researched.has(id)):
+			text += " Nur eins von beiden: %s." % " oder ".join(sides.map(func(id: String) -> String: return _techs[id]["name"]))
 		problem = _research.research_problem(_pointed, _village, _inventory)
 		if _research.researched.has(_pointed):
 			problem = "erforscht" if _hero == null else "gelernt"
-	_info.text = Controls.fill(text if problem.is_empty() else "%s (%s)" % [text, problem])
+	if not problem.is_empty():  # „(Nur im Kampf · Ab Stufe 4)“ statt zwei Klammern hintereinander
+		text = "%s · %s)" % [text.trim_suffix(")"), problem] if text.ends_with(")") else "%s (%s)" % [text, problem]
+	_info.text = Controls.fill(text)
 	_info.theme_type_variation = &"HelpLabel" if _pointed.is_empty() else &""
+	if not _asked.is_empty() and problem.is_empty():
+		_info.text = "Noch einmal klicken: %s gilt für immer, %s fällt weg." % [_techs[_asked]["name"], _techs[_research.rivals(_asked)[0]]["name"]]
+		_info.add_theme_color_override("font_color", WindowFrame.MISSING)
 
 
 func _draw_tree() -> void:

@@ -98,8 +98,12 @@ func test_world_blocks_exist() -> void:
 
 func test_tree_blocks_are_plants() -> void:
 	# Dorfbewohner suchen Boden unter Bäumen; Stamm und Laub dürfen nicht als Boden zählen.
-	for block_id: String in ["log", "leaves"]:
+	var kinds: Array = GameData.load_json(GameData.WORLD_PATH)["land"]["tree_kinds"].values()
+	for block_id: String in ["log", "leaves"] + kinds.map(func(kind: Dictionary) -> String: return kind["leaves"]):
 		assert_bool(bool(_blocks[block_id].get("plant", false))).override_failure_message("%s ohne plant" % block_id).is_true()
+		for unit: Dictionary in GameData.load_json(GameData.UNITS_PATH).values():
+			if unit.get("jobs", {}).has("wood"):
+				assert_array(unit["jobs"]["wood"]["blocks"]).override_failure_message("%s räumt kein %s weg" % [unit["name"], block_id]).contains([block_id])
 	assert_bool(bool(_blocks["grass"].get("plant", false))).is_false()
 
 
@@ -153,6 +157,7 @@ func test_buildings_have_size_and_color() -> void:
 		assert_int(size.size()).override_failure_message("%s: size braucht 3 Zahlen" % building_id).is_equal(3)
 		for n: Variant in size:
 			assert_int(int(n)).override_failure_message("%s: size muss > 0 sein" % building_id).is_greater(0)
+		assert_int(int(data.get("limit", 1))).override_failure_message("%s: limit muss > 0 sein" % building_id).is_greater(0)
 		assert_bool(Color.html_is_valid(String(data.get("color", "")))).override_failure_message("%s: Farbe" % building_id).is_true()
 
 
@@ -379,8 +384,26 @@ func test_milestones_reference_known_things() -> void:
 		assert_int(int(milestones[milestone_id].get("points", 0))).is_greater(0)
 		assert_bool(String(milestones[milestone_id].get("description", "")).ends_with(".")).override_failure_message("Meilenstein '%s' ohne Beschreibung" % milestone_id).is_true()
 		assert_array(["Dorf", "Rohstoffe", "Kampf und Magie"]).override_failure_message("Meilenstein '%s': unbekannte Gruppe" % milestone_id).contains([milestones[milestone_id].get("group", "")])
-	for item_id: String in _items:
-		assert_float(float(_items[item_id].get("research_value", 0.0))).is_greater_equal(0.0)
+	# Punkte kommen aus Zeit und Taten, nicht aus Abraum: Von Stein kommen über hundert Stück je Minute, da bliebe nie etwas knapp.
+	assert_array(_items.keys().filter(func(item_id: String) -> bool: return float(_items[item_id].get("research_value", 0.0)) != 0.0)) \
+		.is_equal(["bronze", "iron", "crystal"])
+
+
+## „Eins von beiden“: immer genau zwei aus demselben Zeitalter, die im Baum direkt untereinander stehen. Nur dort passt das Schild „oder“ hin.
+func test_choices_are_pairs_next_to_each_other() -> void:
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	var cells: Dictionary[String, Vector3i] = ResearchTree.layout(techs, ResearchTree.ages_of(techs))
+	var research := Research.new(techs, {}, {})
+	var sides: Array = techs.keys().filter(func(id: String) -> bool: return techs[id].has("choice"))
+	assert_array(sides).is_not_empty()
+	for id: String in sides:
+		var rivals: Array = research.rivals(id)
+		assert_int(rivals.size()).override_failure_message("'%s': eine Wahl hat genau zwei Seiten" % id).is_equal(1)
+		assert_vector((cells[id] - cells[rivals[0]]).abs()).override_failure_message("'%s' und '%s' stehen nicht untereinander" % [id, rivals[0]]) \
+			.is_equal(Vector3i(0, 1, 0))
+	for age: Dictionary in GameData.load_json(GameData.AGES_PATH).values():
+		for needed: String in age.get("required_techs", []):
+			assert_bool(needed in sides).override_failure_message("Wer nicht '%s' wählt, steigt nie auf" % needed).is_false()
 
 
 ## Erz, das ein Dorfbewohner abbauen soll, muss so flach liegen, dass seine Treppe hinkommt.
@@ -471,6 +494,8 @@ func test_ai_data() -> void:
 		if step.has("build"):
 			what = buildings.get(step["build"], {})
 			built[step["build"]] = true
+			assert_int(int(step.get("count", 1))).override_failure_message("Plan: %s ist mehr, als ein Dorf haben darf" % str(step)) \
+				.is_less_equal(int(what.get("limit", 999)))  # sonst läge der Preis dafür für immer beiseite
 		elif step.has("train"):
 			what = units.get(step["train"], {})
 			assert_bool(built.has(String(what.get("trained_in", "")))).override_failure_message("Plan: Gebäude für '%s' fehlt davor" % step["train"]).is_true()
@@ -479,6 +504,8 @@ func test_ai_data() -> void:
 			what = techs.get(step["research"], {})
 			for required: String in what.get("requires", []):
 				assert_bool(researched.has(required)).override_failure_message("Plan: '%s' braucht vorher '%s'" % [step["research"], required]).is_true()
+			for rival: String in Research.new(techs, {}, {}).rivals(step["research"]):  # seine Punkte lägen für immer beiseite
+				assert_bool(researched.has(rival)).override_failure_message("Plan: '%s' geht nach '%s' nie mehr" % [step["research"], rival]).is_false()
 			researched[step["research"]] = true
 		elif step.has("advance"):
 			assert_int(int(step["advance"])).is_equal(age + 1)
@@ -589,6 +616,8 @@ func test_modes_data() -> void:
 		for key: String in ["name", "description", "goal_text"]:
 			assert_str(String(mode.get(key, ""))).override_failure_message("Modus '%s': '%s' fehlt" % [mode_id, key]).is_not_empty()
 		assert_bool(String(mode.get("goal", "")) in GameMode.GOALS).override_failure_message("Modus '%s': unbekanntes Ziel" % mode_id).is_true()
+		if mode["goal"] != "none":  # schon beim Wählen muss man wissen, worum es geht
+			assert_str(mode["description"]).contains("Gewonnen hast du, wenn ")
 		if mode["goal"] == "age":
 			assert_bool(ages.values().any(func(age: Dictionary) -> bool: return int(age["number"]) == int(mode.get("goal_age", 0)))) \
 				.override_failure_message("Modus '%s': goal_age gibt es nicht in ages.json" % mode_id).is_true()

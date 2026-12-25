@@ -1,7 +1,7 @@
 {
 	"fast": {
 		"name": "Schnell",
-		"description": "Kurze Partie: Bauen, Ausbilden und Forschen gehen doppelt so schnell, der Gegner greift früher an.",
+		"description": "Kurze Partie: Bauen, Ausbilden und Forschen gehen doppelt so schnell, der Gegner greift früher an. Gewonnen hast du, wenn du vor ihm die Bronzezeit erreichst oder sein Hauptlager zerstört ist.",
 		"goal": "age",
 		"goal_age": 2,
 		"goal_text": "Ziel: Erreiche vor dem Gegner die Bronzezeit – oder zerstöre sein Hauptlager. Dort wacht sein Anführer.",
@@ -24,14 +24,14 @@
 	},
 	"long": {
 		"name": "Lang",
-		"description": "Lange Partie: Bauen, Ausbilden und Forschen dauern länger, der Gegner lässt dir mehr Zeit.",
+		"description": "Lange Partie: Bauen, Ausbilden und Forschen dauern länger, der Gegner lässt dir mehr Zeit. Gewonnen hast du, wenn alle seine Gebäude zerstört sind.",
 		"goal": "all_buildings",
 		"goal_text": "Ziel: Zerstöre alle Gebäude des Gegners. Sein Anführer bewacht sie.",
 		"factors": {
 			"build_time": 1.5,
 			"train_time": 1.5,
 			"recipe_time": 1.5,
-			"research_points": 0.5,
+			"research_points": 0.67,
 			"first_attack": 1.5
 		}
 	},

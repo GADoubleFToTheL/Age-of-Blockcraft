@@ -182,6 +182,36 @@ func test_brain_does_the_next_affordable_step_while_something_is_missing() -> vo
 	assert_bool(village.research.researched.has("stone_tools")).is_false()  # was übrig ist, spart der nächste Keulenkämpfer an
 
 
+## Punkte für die frühere Forschung bleiben liegen, auch wenn ihr noch ein Rohstoff fehlt: Sonst kaufte er Billiges und stiege nie auf.
+func test_brain_puts_points_aside_for_the_earlier_research() -> void:
+	var ai: AiVillage = _brain([{"research": "stone_tools"}, {"research": "fire"}, {"train": "clubman"}])
+	var village: Village = ai.village
+	var barracks: Building = _building(village, "barracks", Vector3i(10, 0, 0))
+	village.stock = {"wood": 20, "flint": 3}  # für Steinwerkzeug (10 Punkte) fehlt der Stein
+	village.research.points = 19.0
+	ai.think()
+	assert_dict(village.research.researched).is_empty()
+	village.research.points = 20.0
+	ai.think()
+	assert_array(village.research.researched.keys()).is_equal(["fire"])
+	assert_float(village.research.points).is_equal(10.0)
+	village.stock = {"wood": 35}
+	ai.think()
+	assert_array(barracks.train_queue).is_equal(["clubman"])  # was keine Punkte kostet, wartet nicht
+
+
+## Er hält sich an dieselbe Obergrenze wie der Spieler.
+func test_brain_builds_only_one_study() -> void:
+	var ai: PaperVillage = _paper_brain([{"build": "study", "count": 2}], GameData.load_json(GameData.BUILDINGS_PATH))
+	ai.village.add_stock("stone", 100)
+	ai.think()
+	assert_array(ai.built).is_equal(["study"])
+	var study: Building = _building(ai.village, "hut", Vector3i(20, 0, 0), true)
+	study.building_id = "study"
+	ai.think()
+	assert_array(ai.built).is_equal(["study"])
+
+
 func test_brain_advances_one_age_at_a_time_and_not_too_early() -> void:
 	# Der Aufstieg in die Eisenzeit steht offen im Plan, darf aber nicht den in die Bronzezeit vorwegnehmen.
 	var ai: AiVillage = _brain([{"advance": 2, "after": 100}, {"advance": 3}])
@@ -406,7 +436,6 @@ func test_leader_returns_some_time_after_his_defeat() -> void:
 	var copy: AiVillage = _brain_with_leader()
 	copy.load_state(ai.save_state())  # die Wartezeit steht im Spielstand
 	assert_int(copy.leader_returns_in()).is_equal(ai.leader_returns_in())
-	assert_bool(copy.village.had_leader).is_true()  # die Anzeige nennt ihn auch nach dem Laden besiegt
 	for brain: AiVillage in [ai, copy]:
 		brain.think()
 		assert_object(brain.village.leader).is_not_null()
@@ -455,7 +484,7 @@ func test_leader_builds_but_does_not_repair() -> void:
 	village.planner.config = {"repair": {"calm_seconds": 10, "health_per_second": 10, "cost_share": 0.5}}
 	ai.think()
 	var leader := village.leader as Villager
-	leader._world = WorldAccess.new(auto_free(VoxelTerrain.new()), null, {}, null)
+	leader._world = WorldAccess.new(auto_free(VoxelTerrain.new()), null, {}, WorldGenerator.new())
 	leader.release()
 	var house: Building = village.buildings[0]
 	house.health *= 0.5
