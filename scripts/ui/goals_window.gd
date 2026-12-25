@@ -1,0 +1,160 @@
+class_name GoalsWindow
+extends Control
+## Seite „Ziele“, der vierte Reiter neben Forschung, Magie und Klasse: oben, was im laufenden Zeitalter neu ist ("news" in data/ages.json),
+## darunter je Gruppe eine Spalte mit den Zielen aus data/milestones.json, was sie bringen und wie weit man ist. Hier ist nichts abzuholen,
+## die Punkte kommen von selbst (Research.notice). Eine eigene Taste hat die Seite nicht: Die der Forschung schließt sie.
+
+signal page_chosen(id: String)  ## Klick auf einen anderen Reiter (ResearchTree.PAGES)
+
+const COLUMN: float = 346.0
+const GAP: int = 19  ## zwischen den Spalten: Drei passen genau ins Fenster
+const ROW: float = 44.0  ## je Ziel: Neun passen unter die Zeilen zum Zeitalter
+const BOX := Vector2(24, 24)  ## Kästchen für den Haken
+
+var _village: Village
+var _goals: Dictionary = {}  ## milestones.json ohne das, was es in dieser Welt nicht gibt
+var _frame: WindowFrame
+var _total: Label  ## „9 von 25 erreicht“
+var _news: VBoxContainer
+var _news_age: int = 0  ## dieses Zeitalter steht oben da
+var _checks: Dictionary[String, TextureRect] = {}  ## Haken im Kästchen; zu sehen, wenn das Ziel erreicht ist
+var _counts: Dictionary[String, Label] = {}  ## Stand eines gezählten Ziels, z. B. „12/50“
+var _points: Dictionary[String, Label] = {}
+
+
+## goals: milestones.json mit den Punkten dieses Spielmodus (GameData.load_game).
+func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
+	visible = false
+	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_village = village
+	_frame = WindowFrame.open_in(self, ResearchTree.PAGES["goals"])
+	_frame.custom_minimum_size = ResearchTree.WINDOW
+	ResearchTree.tabs(_frame, "goals", has_class, page_chosen.emit)
+	_total = _add_text(_frame.head, &"")
+	_news = VBoxContainer.new()
+	_news.add_theme_constant_override("separation", 0)
+	_frame.body.add_child(_news)
+	var groups: HBoxContainer = _add_row(_frame.body)
+	var columns: Dictionary[String, VBoxContainer] = {}
+	for id: String in goals:
+		if goals[id].get("enemy", false) and village.enemies.is_empty():
+			continue  # in der friedlichen Welt ist niemand zu besiegen
+		_goals[id] = goals[id]
+		var group: String = goals[id].get("group", "")
+		if not columns.has(group):
+			columns[group] = VBoxContainer.new()
+			columns[group].custom_minimum_size.x = COLUMN
+			columns[group].add_theme_constant_override("separation", 0)
+			groups.add_child(columns[group])
+			_add_text(columns[group], &"ColumnLabel").text = group
+		_add_goal(columns[group], id)
+	village.changed.connect(_refresh)
+	village.research.changed.connect(_refresh)
+
+
+func open() -> void:
+	visible = true
+	_frame.show_help("{research} oder Esc: schließen")
+	_refresh()
+
+
+func close() -> void:
+	visible = false
+
+
+## Kästchen, Name, Stand und Punkte, darunter leise, was zu tun ist.
+func _add_goal(column: VBoxContainer, id: String) -> void:
+	var row := HBoxContainer.new()
+	row.custom_minimum_size.y = ROW
+	row.add_theme_constant_override("separation", 8)
+	column.add_child(row)
+	var box := Panel.new()
+	box.theme_type_variation = &"Slot"
+	box.custom_minimum_size = BOX
+	box.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(box)
+	_checks[id] = WindowFrame.image(load("res://assets/ui/check.png"), 0.0)
+	_checks[id].visible = false
+	box.add_child(_checks[id])
+	_checks[id].set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 2)
+	var lines := VBoxContainer.new()
+	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines.add_theme_constant_override("separation", -2)
+	row.add_child(lines)
+	var first := HBoxContainer.new()
+	lines.add_child(first)
+	var title: Label = _add_text(first, &"")
+	title.text = _goals[id]["name"]
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_counts[id] = _add_text(first, &"HelpLabel")
+	first.add_child(WindowFrame.image(load("res://assets/ui/points.png"), 16.0))
+	_points[id] = _add_text(first, &"")
+	_points[id].text = "+%d" % ceili(float(_goals[id]["points"]))  # aufgerundet wie bei der Gutschrift (Research.notice)
+	_points[id].custom_minimum_size.x = 34.0  # sonst stehen die Bilder davor nicht untereinander
+	_points[id].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_add_text(lines, &"HelpLabel").text = _goals[id]["description"]
+
+
+func _refresh() -> void:
+	if not visible:
+		return
+	var reached: int = 0
+	for id: String in _goals:
+		var done: bool = _village.research.reached.has(id)
+		reached += int(done)
+		_counts[id].text = "" if done else _count_text(_goals[id]["trigger"])
+		if done and not _checks[id].visible:  # einmal erreicht bleibt erreicht
+			_checks[id].visible = true
+			(_checks[id].get_parent() as Panel).add_theme_stylebox_override("panel", get_theme_stylebox("disabled", "DoneTile"))
+			_points[id].add_theme_color_override("font_color", WindowFrame.DONE)
+	_total.text = "%d von %d erreicht" % [reached, _goals.size()]
+	if _news_age != _village.research.age:
+		_news_age = _village.research.age
+		_show_news()
+
+
+## Wie weit ein gezähltes Ziel ist, z. B. „12/50“; "" bei allen, die man mit einem Mal schafft.
+func _count_text(trigger: Dictionary) -> String:
+	var type: String = trigger["type"]
+	if not type in ["people", "block", "enemy"] or not trigger.has("count"):
+		return ""
+	var there: int = _village.head_count() if type == "people" else int(_village.counts.get(type, 0))
+	return "%d/%d" % [mini(there, int(trigger["count"])), int(trigger["count"])]
+
+
+## Dieselben Zeilen wie auf dem Banner zum neuen Zeitalter, hier nebeneinander. Die Steinzeit hat keine.
+func _show_news() -> void:
+	for child: Node in _news.get_children():
+		child.free()
+	var age: Dictionary = _village.research.age_data(_news_age)
+	_news.visible = age.has("news")
+	if not _news.visible:
+		return
+	var head: Label = _add_text(_news, &"QuietLabel")
+	head.text = "Neu in der %s:" % age["name"]
+	head.add_theme_color_override("font_color", WindowFrame.GOLD)
+	var row: HBoxContainer = _add_row(_news)
+	for entry: Dictionary in age["news"]:
+		var line: HBoxContainer = AgeBanner.news_line(entry)
+		line.custom_minimum_size.x = COLUMN
+		row.add_child(line)
+		var text: Label = line.get_child(1)
+		text.add_theme_font_size_override("font_size", 14)
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+func _add_row(parent: Control) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", GAP)
+	parent.add_child(row)
+	return row
+
+
+func _add_text(parent: Control, type: StringName) -> Label:
+	var label := Label.new()
+	label.theme_type_variation = type
+	parent.add_child(label)
+	return label

@@ -58,18 +58,19 @@ func stock_added(item_id: String, amount: int) -> void:
 	notice("item", item_id)
 
 
-## Meldet ein Ereignis (type "item", "building", "age", "enchant" oder "unit" = ausgebildeter Kämpfer). Passende Meilensteine zählen genau einmal.
-## Ein Auslöser ohne "id" passt zu jedem Ereignis dieser Art (z. B. „Erste Verzauberung“).
-func notice(type: String, id: String) -> void:
+## Meldet ein Ereignis (type "item", "building", "age", "enchant", "craft", "unit" = ausgebildeter Kämpfer, "people" oder was Village.count
+## zählt). Passende Meilensteine zählen genau einmal. Ein Auslöser ohne "id" passt zu jedem Ereignis dieser Art (z. B. „Erste Verzauberung“).
+## count: wie viele es jetzt sind, beim Verzaubern die Stufe. Hat der Auslöser "count", müssen es mindestens so viele sein.
+func notice(type: String, id: String, count: int = 1) -> void:
 	for milestone_id: String in _milestones:
 		var entry: Dictionary = _milestones[milestone_id]
 		var trigger: Dictionary = entry.get("trigger", {})
-		if reached.has(milestone_id) or trigger.get("type", "") != type or String(trigger.get("id", id)) != id:
+		if reached.has(milestone_id) or trigger.get("type", "") != type or String(trigger.get("id", id)) != id or count < int(trigger.get("count", 1)):
 			continue
 		reached[milestone_id] = true
 		var gained: int = ceili(float(entry.get("points", 0)))  # ein Modus-Faktor kann halbe Punkte ergeben: aufrunden
+		milestone.emit(String(entry.get("name", milestone_id)), gained)  # vor changed: Das kann die Partie beenden (siehe advance)
 		add_points(gained)
-		milestone.emit(String(entry.get("name", milestone_id)), gained)
 		changed.emit()
 
 
@@ -136,8 +137,8 @@ func advance(village: Village, inventory: Inventory) -> bool:
 		return false
 	village.pay(next_age().get("advance_cost", {}), inventory)
 	age += 1
+	notice("age", age_id(age))  # zuerst: Endet mit dem Aufstieg die Partie, gehört seine Erfahrung noch in die Bilanz
 	changed.emit()
-	notice("age", age_id(age))
 	return true
 
 

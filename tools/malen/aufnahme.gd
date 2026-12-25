@@ -6,6 +6,8 @@ const SIZE: int = 1024
 const KEY := Vector3(-0.55, 0.75, 0.62)  ## wie bei den Gegenständen (formen.py): links oben vorn, warm
 const BACK := Vector3(0.8, 0.25, -0.55)  ## rechts hinten, kühl
 const HOUSE_VIEW := Vector3(0.62, 0.60, 0.95)
+const STEEP: Dictionary = {"bloomery": 1.3}  ## so hoch statt 0.60: Ein schlanker Turm wird von oben kürzer und füllt das Bild besser
+const TOOLS: Dictionary = {"units/gatherer": "stone_axe"}  ## für Leute ohne Waffe
 const TURN: float = -28.0  ## Grad, um die Personen sich nach links drehen: So sieht man Gesicht, Brust und die Waffe daneben
 const SPEAR_GRIP: float = 0.4  ## so weit rutscht der Speer durch die Faust, sonst macht die Spitze hoch oben alles andere klein
 
@@ -73,14 +75,14 @@ func _house(id: String, parts: Array) -> void:
 	Models.show_site(house, Vector3.ONE * 99.0, true)
 	_stage.add_child(house)
 	var box: AABB = Models.bounds_of(house)
-	_look(box.get_center(), HOUSE_VIEW, box.size.length() * 1.02)
+	_look(box.get_center(), Vector3(HOUSE_VIEW.x, STEEP.get(id, HOUSE_VIEW.y), HOUSE_VIEW.z), box.size.length() * 1.02)
 	await _shoot("buildings/" + id)
 	house.free()
 
 
 ## Oberkörper bis über den Kopf. Unten schneidet der Bildrand ihn ab.
 func _person(name: String, data: Dictionary) -> void:
-	var weapon: String = data.get("weapon", "")
+	var weapon: String = data.get("weapon", TOOLS.get(name, ""))
 	var gun: bool = data.has("ranged") and weapon != "spear" or weapon == "bow"
 	var figure: Figure = Figure.create(data["model"], 1.8, _cloth)
 	figure.hold(weapon, Color.TRANSPARENT, gun)

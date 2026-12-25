@@ -5,6 +5,208 @@ const MAIN: Dictionary = {"goal": "main_building"}
 const ALL: Dictionary = {"goal": "all_buildings"}
 const AGE: Dictionary = {"goal": "age", "goal_age": 2}
 const NONE: Dictionary = {"goal": "none"}
+const WORLD: PackedScene = preload("res://scenes/world.tscn")
+
+var _world: Node
+
+
+## Schreibt mit, was die Engine als Fehler meldet: Im Bericht des Spielers stünde es auch.
+class Errors extends Logger:
+	var texts: Array[String] = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String, _editor_notify: bool, _error_type: int,
+			_script_backtraces: Array[ScriptBacktrace]) -> void:
+		texts.append(code + rationale)
+
+
+func before() -> void:
+	SaveGame.dir = "user://test_game_end"
+	Wins.path = "user://test_siege.cfg"
+	GameSession.slot = 1
+	GameSession.class_id = "mage"
+
+
+func before_test() -> void:
+	DirAccess.remove_absolute(Wins.path)
+	GameSession.difficulty_id = "medium"
+
+
+func after() -> void:
+	for file: String in DirAccess.get_files_at(SaveGame.dir):
+		DirAccess.remove_absolute(SaveGame.dir.path_join(file))
+	DirAccess.remove_absolute(SaveGame.dir)
+	DirAccess.remove_absolute(Wins.path)
+	SaveGame.dir = "user://saves"
+	Wins.path = "user://siege.cfg"
+	GameSession.slot = 0
+	GameSession.load_save = false
+	GameSession.class_id = ""
+	GameSession.difficulty_id = GameSession.DEFAULT_DIFFICULTY
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _start(load_save: bool) -> void:
+	GameSession.load_save = load_save
+	_world = WORLD.instantiate()
+	add_child(_world)
+
+
+func _storehouse(village: Village, x: int) -> Building:
+	var data: Dictionary = (_world._buildings_data["storehouse"] as Dictionary).duplicate()
+	data.erase("cost")
+	var building: Building = BuildMode.place("storehouse", data, Vector3i(x, 20, 10), village, null, null, _world.get_node("Buildings"), true)
+	_world._on_building_placed(building)
+	building.add_work(9999.0)
+	return building
+
+
+## Was im Siegfenster steht: Name -> Wert aus der Bilanz, dazu "note" und "button".
+func _shown() -> Dictionary:
+	var window: EndWindow = _world._player._hud.end_window
+	assert_bool(window.visible).is_true()
+	var result: Dictionary = {"note": window._note.text if window._note.visible else "", "button": window._to_menu.text}
+	for column: GridContainer in window._columns:
+		for i: int in range(0, column.get_child_count(), 2):
+			result[(column.get_child(i) as Label).text] = (column.get_child(i + 1) as Label).text
+	return result
+
+
+## Gezählt wird vor und nach dem Laden, und jede Zahl kommt aus der Welt.
+func test_the_end_shows_what_happened() -> void:
+	_start(false)
+	var own: Village = _world._village
+	_storehouse(own, 10)  # bringt zwei Leute mit
+	_storehouse(own.enemies[0], 160)
+	for i: int in 3:
+		_world._spawn_unit(own.enemies[0].main_building, "clubman", "")
+	(own.enemies[0].people().back() as Villager).take_damage(9999.0)
+	for unit: Villager in own.people():
+		unit.take_damage(9999.0)
+	for i: int in 5:
+		own.count("block")
+	own.research.age = 2
+	_world._player.hero.gain("enemy", 9999.0)
+	_world._play_time = 83.0 * 60.0
+	assert_bool(await _world.save_game()).is_true()
+	_world.free()
+
+	_start(true)
+	own = _world._village
+	for unit: Villager in own.enemies[0].people().slice(-2):
+		unit.take_damage(9999.0)
+	assert_dict(Wins.all()).is_empty()
+	own.enemies[0].main_building.take_damage(99999.0)
+	var level: int = _world._player.hero.age
+	assert_int(level).is_greater(1)
+	assert_dict(_shown()).is_equal({"Spielzeit": "1 Std 23 min", "Zeitalter": "Bronzezeit", "Besiegte Gegner": "3", "Abgebaute Blöcke": "5",
+		"Klasse": "Magier, Stufe %d" % level, "Gegner": "Mittel", "Verlorene Leute": "2", "note": "", "button": "Speichern und zum Startbildschirm"})
+	assert_dict(Wins.all()).is_equal({"mage": ["medium"]})
+	assert_bool(await _world.save_game()).is_true()
+	_world.free()
+
+	# Fehlt die Datei mit den Siegen, trägt der gewonnene Stand sich wieder ein. Er selbst darf fehlen, ohne dass ein Sieg verschwindet.
+	DirAccess.remove_absolute(Wins.path)
+	_start(true)
+	assert_dict(Wins.all()).is_equal({"mage": ["medium"]})
+	_world.free()
+
+
+## In „Schnell“ gewinnt der Aufstieg selbst. Seine Erfahrung hebt die Figur noch vor der Bilanz auf Stufe 2.
+func test_the_age_that_wins_counts_for_the_level() -> void:
+	GameSession.mode_id = "fast"
+	_start(false)
+	GameSession.mode_id = "normal"
+	_world._player.hero.gain("enemy", 50.0)
+	assert_int(_world._player.hero.age).is_equal(1)
+	var research: Research = _world._village.research
+	var next: Dictionary = research.next_age()
+	for tech: String in next.get("required_techs", []):
+		research.researched[tech] = true
+	_world._village.stock = (next["advance_cost"] as Dictionary).duplicate()
+	assert_bool(research.advance(_world._village, null)).is_true()
+	assert_str(_world._reported).is_equal("won")
+	assert_str(_shown()["Klasse"]).is_equal("Magier, Stufe 2")
+	_world.free()
+
+
+## Der leichteste Grad zählt, auf dem wirklich gespielt wurde. Der Knopf im Esc-Menü geht nur im Kreis: Wer von „Schwer“ auf „Mittel“ will,
+## kommt an „Leicht“ vorbei, und das zählt nicht.
+func test_the_easiest_grade_of_the_game_counts() -> void:
+	GameSession.difficulty_id = "hard"
+	_start(false)
+	var menu: PauseMenu = _world._player._hud.pause_menu
+	for expected: String in ["easy", "medium"]:
+		menu._difficulty.pressed.emit()
+		assert_str(GameSession.difficulty_id).is_equal(expected)
+	_world._process(0.1)
+	assert_str(_world._easiest).is_equal("medium")
+	menu._difficulty.pressed.emit()  # zurück auf „Schwer“
+	_world._process(0.1)
+	assert_bool(await _world.save_game()).is_true()
+	_world.free()
+
+	_start(true)
+	assert_str(GameSession.difficulty_id).is_equal("hard")
+	_world._enemy_main_destroyed = true
+	_world._check_end()
+	assert_str(_shown()["Gegner"]).is_equal("Mittel")
+	assert_str(_shown()["note"]).is_equal("Gewertet wird der leichteste Grad dieser Partie.")
+	assert_dict(Wins.all()).is_equal({"mage": ["medium"]})
+	menu = _world._player._hud.pause_menu
+	menu._difficulty.pressed.emit()  # nach dem Sieg auf „Leicht“: Das ist kein zweiter
+	_world._process(0.1)
+	assert_str(_world._easiest).is_equal("medium")
+	_world.free()
+
+
+## Ein Stand von früher zählt erst seit dem Laden, und das steht da, auch wenn er inzwischen neu gespeichert ist. Ohne Platz wird nicht
+## gespeichert, dann verspricht der Knopf es auch nicht.
+func test_an_old_save_says_that_the_numbers_are_incomplete() -> void:
+	_start(false)
+	_storehouse(_world._village, 10)
+	assert_bool(await _world.save_game()).is_true()
+	_world.free()
+	var header: Dictionary = SaveGame.read_header(1)
+	var state: Dictionary = SaveGame.read(1)
+	for village: Dictionary in state["villages"]:
+		village.erase("counts")
+	state["end"].erase("easiest")
+	header["difficulty"] = "easy"
+	assert_bool(SaveGame.write(1, header, state)).is_true()
+	for i: int in 2:
+		_start(true)
+		assert_str(_world._easiest).is_equal("easy")
+		if i == 0:
+			assert_bool(await _world.save_game()).is_true()
+			_world.free()
+	GameSession.slot = 0
+	_world._village.main_building.take_damage(99999.0)
+	GameSession.slot = 1
+	assert_str(_world._reported).is_equal("lost")
+	assert_str(_shown()["note"]).is_equal("Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Fassung.")
+	assert_str(_shown()["button"]).is_equal("Zum Startbildschirm")
+	assert_dict(Wins.all()).is_empty()  # verloren
+	_world.free()
+
+
+## Eine kaputte Datei zählt als leer, ohne Fehlermeldung, und nimmt danach wieder Siege auf. Ohne Klasse zählt nichts.
+func test_wins_survive_a_broken_file() -> void:
+	var errors := Errors.new()
+	OS.add_logger(errors)
+	assert_dict(Wins.all()).is_empty()  # noch keine Datei
+	for content: PackedByteArray in [PackedByteArray([0, 0, 0, 0]), PackedByteArray([200, 201, 61, 255, 10, 61, 61, 10, 109]), PackedByteArray()]:
+		assert_bool(SaveGame.write_file(Wins.path, content)).is_true()
+		assert_dict(Wins.all()).is_empty()
+	Wins.add("", "easy")
+	assert_dict(Wins.all()).is_empty()
+	for win: Array in [["mage", "hard"], ["mage", "easy"], ["warrior", "easy"], ["mage", "easy"]]:
+		Wins.add(win[0], win[1])
+	assert_dict(Wins.all()).is_equal({"mage": ["hard", "easy"], "warrior": ["easy"]})
+	Wins.path = "user://gibt_es_nicht/siege.cfg"  # hierhin lässt sich nichts schreiben
+	Wins.add("mage", "easy")
+	Wins.path = "user://test_siege.cfg"
+	OS.remove_logger(errors)
+	assert_array(errors.texts).is_empty()
 
 
 func test_goal_main_building() -> void:
