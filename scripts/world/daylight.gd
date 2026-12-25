@@ -6,7 +6,7 @@ extends Node
 const STEP: float = 0.1  ## Grad: So weit rückt die Sonne auf einmal, sonst flimmern die Schattenkanten
 const SKY_STEPS: float = 10000.0  ## so oft am Tag (elfmal je Sekunde) bekommt der Himmel neue Werte: Nach jedem Mal rechnet Godot auch sein Spiegelbild neu
 const FADE: float = 0.6  ## Sekunden, in denen die Lampe der Figur auf- oder abblendet
-const LIT: float = 0.78  ## So viel vom Land liegt in Sonne oder Mond, der Rest im Schatten (aus zwei Kartenbildern gemessen: 0,64 und 0,78. Der höhere Wert, sonst wäre eine Wiese ohne Schatten in der Dämmerung merklich dunkler als nachts)
+const LIT: float = 0.78  ## So viel vom Land liegt in Sonne oder Mond (zwei Kartenbilder: 0,64 und 0,78; der höhere Wert, sonst fiele eine freie Wiese in der Dämmerung zu tief)
 const LAMP := Vector3(0.3, 0.2, 0.3)  ## Platz der Lampe vom Kopf aus: hinter der Schulter steckt sie nie in der Wand
 const MAP_LAMP := Vector3(0.0, 3.0, 0.3)  ## … und in der Karte: hoch darüber, sonst glühen Helm und Schultern weiß
 
