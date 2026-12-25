@@ -101,8 +101,10 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 	Sounds.at("pain", global_position)
 	if _flees():
 		_flee()
-	elif can_fight() and building_site() != null and Combat.nearest([attacker], global_position, _sight) != null:
+	elif can_fight() and building_site() != null and Combat.nearest([attacker], global_position, _sight, _min_range) != null:
 		_attack(attacker, State.BUILD)  # wer baut, hält keine Ausschau: Er wehrt sich und baut danach weiter
+	elif village != null and _is_on_guard():
+		_call_for_help(attacker)
 
 
 func heal(amount: float) -> void:
@@ -206,22 +208,46 @@ func _attack(target: Node3D, afterwards: State) -> void:
 	_start_walk(State.ATTACK)
 
 
+## Steht er bereit, folgt er oder rückt er vor? Dann greift er von selbst an.
+func _is_on_guard() -> bool:
+	return _state == State.IDLE or _state == State.FOLLOW or (_state == State.MOVE and _march != null)
+
+
+## Getroffen, ehe er jemanden sah: Er und alle, die bei ihm bereitstehen, gehen auf den Schützen los, auch wenn der weiter weg steht, als
+## sie sehen. Sonst fiele ein ganzer Trupp, ohne sich zu rühren: MG und Rakete schießen weiter, als die meisten sehen.
+func _call_for_help(attacker: Node3D) -> void:
+	for node: Node3D in village.units:
+		var mate := node as Unit
+		if mate != null and mate.can_fight() and mate._is_on_guard() and mate.global_position.distance_to(global_position) <= _sight \
+				and Combat.nearest([attacker], mate.global_position, INF, mate._min_range) != null:
+			mate._attack(attacker, mate._state)
+
+
 ## Ausschau halten: Wer bereitsteht, folgt oder vorrückt, greift das Nächste in Sichtweite an. Wer ein Gebäude angreift, wendet sich
 ## zuerst Kämpfern zu und macht danach dort weiter: Sonst brächte ein einziger Verteidiger den ganzen Trupp um.
-## Für die Angreifer des Gegner-Volks (raid) entscheidet AiVillage.
+## Für die Angreifer des Gegner-Volks (raid) entscheidet AiVillage. Kommt einem Raketenschützen sein Ziel zu nah, nimmt er das nächste
+## weiter weg. Ist da keins, wartet er.
 func _look_out() -> void:
 	var siege: Node3D = null
 	var targets: Array[Node3D] = []
-	if _state == State.IDLE or _state == State.FOLLOW or (_state == State.MOVE and _march != null):
+	if _is_on_guard():
 		targets = Combat.targets_of(village.enemies)
 	elif foe() is Building and not self in village.raid:
 		siege = _foe
 		targets = Combat.targets_of(village.enemies, false).filter(func(target: Node3D) -> bool:
 			return not target is Unit or (target as Unit).can_fight())
-	var found: Node3D = Combat.nearest(targets, global_position, _sight)
+	elif foe() != null and not _is_far_enough(_foe):
+		siege = _siege
+		targets = Combat.targets_of(village.enemies)
+	var found: Node3D = Combat.nearest(targets, global_position, _sight, _min_range)
 	if found != null:
-		_attack(found, _state if siege == null else _after_attack)
+		_attack(found, _after_attack if is_attacking() else _state)
 		_siege = siege
+
+
+## Steht das Ziel weit genug weg, um es zu treffen ("min_range")?
+func _is_far_enough(target: Node3D) -> bool:
+	return _min_range <= 0.0 or Combat.nearest([target], global_position, INF, _min_range) != null
 
 
 ## Abstand zum Ziel von point (Füße) aus. Für Werfer zählt nur die Entfernung am Boden: Sonst wäre man auf einem Turm oder
@@ -336,7 +362,7 @@ func _physics_process(delta: float) -> void:
 					_make_room(delta, func(point: Vector3) -> bool:
 						return _distance_to_foe(point, box) <= _attack_range - 0.1)
 					_heading = atan2(global_position.x - _goal.x, global_position.z - _goal.z)
-					if _attack_left <= 0.0 and absf(angle_difference(rotation.y, _heading)) < PI / 6.0:  # erst hindrehen
+					if _attack_left <= 0.0 and absf(angle_difference(rotation.y, _heading)) < PI / 6.0 and _is_far_enough(_foe):  # erst hindrehen
 						_attack_left = _stat("attack_cooldown", _attack_cooldown)
 						_since_fight = 0.0
 						if _ranged.is_empty():

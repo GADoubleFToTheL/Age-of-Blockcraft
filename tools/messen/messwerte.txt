@@ -424,3 +424,18 @@ nur auf Zinn und Eisen. Die frühe Pulverzeit ist Zufall: In Minute 45 lag mehr 
 Der Rennofen kam mit 34,6 min später als in allen acht alten Läufen auf „Mittel“ (25,8 bis 31,1): In Minute 30 fehlten ihm 3 Zinn, Punkte hatte er 358 und
 brauchte 40. So lange auf Zinn wartete ein Gegner an dieser Stelle auch mit den alten Regeln schon einmal (25,8 bis 33,3 auf „Schwer“, 897 Punkte)
 Angreifer in den ersten acht Angriffen zusammen 81 und 75 / 82, der achte zog nach 53,3 und 53,4 / 55,2 min los
+
+# Rollen der Einheiten (Fahrplan 7.7, Inhalte Schritt 3, Dezember 2026)
+## kampf.gd mit PAARE, 60 Eisen je Seite, drei Lagen (beide rücken vor / links rückt vor, rechts steht / rechts rückt vor, links steht), je Lage 2 oder 4
+## Kämpfe. Gewonnene Kämpfe der linken Seite, dahinter das Leben, das dem Sieger bleibt (minus = rechts gewinnt)
+früher  machine_gunner:6/pistoleer:12   0 von 2  0 von 2  0 von 2   -0,62 bis -0,69
+jetzt   machine_gunner:6/pistoleer:10   4 von 4  4 von 4  4 von 4   +0,36 bis +0,60
+früher  pistoleer:12/rocketeer:5        2 von 2  2 von 2  1 von 2   -0,05 bis +0,67
+jetzt   pistoleer:10/rocketeer:5        4 von 4  4 von 4  4 von 4   +0,30 bis +0,79
+Mit Sichtweite 14 statt 20 verloren Pistolenschützen, die nur dastanden, gegen vorrückende Raketen (1 von 4): Der erste Schub traf sie, ehe sie losliefen
+## kampf.gd, KLASSE=warrior SAAT=1, je drei Kämpfe: früher / jetzt (Sieg, verlorenes Leben der Figur, Eigene, die übrig bleiben)
+Min 20 4K allein (Stufe 3, Steinschwert): 0 %, 120, - / 0 %, 120, - (auf die Zehntelsekunde gleich)
+Min 20 4K mit 2 K: 100 %, 49, 0,7 / 100 %, 59, 0,7
+Min 68 (3 Pistolen dabei) gegen 4 Sp + 6 Schw: 100 %, 21, 5,3 / 100 %, 33, 6,7
+Min 76 (4 Pistolen dabei) gegen 6 Schw + 4 P: 67 %, 118, 5,7 / 67 %, 65, 5,3
+Schwer Min 57 (2 Pistolen dabei) gegen 6 Sp + 6 Schw: 100 %, 57, 7,3 / 100 %, 0, 9,0

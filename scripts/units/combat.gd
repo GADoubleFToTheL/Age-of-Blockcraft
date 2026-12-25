@@ -47,15 +47,16 @@ static func distance_to_box(point: Vector3, box: AABB) -> float:
 	return point.distance_to(point.clamp(box.position, box.end))
 
 
-## Nächstes lebendes Ziel im Umkreis max_distance, sonst null.
-static func nearest(targets: Array[Node3D], from: Vector3, max_distance: float) -> Node3D:
+## Nächstes lebendes Ziel im Umkreis max_distance, sonst null. Wer näher als min_distance steht, zählt nicht. Für Gebäude gilt das nicht:
+## Sie kommen niemandem nahe, und wer daneben steht und sie angreifen soll, stünde sonst nur herum.
+static func nearest(targets: Array[Node3D], from: Vector3, max_distance: float, min_distance: float = 0.0) -> Node3D:
 	var best: Node3D = null
 	var best_distance: float = max_distance
 	for target: Node3D in targets:
 		if not is_alive(target):
 			continue
 		var distance: float = distance_to_box(from, box_of(target))
-		if distance <= best_distance:
+		if distance <= best_distance and (distance >= min_distance or target is Building):
 			best_distance = distance
 			best = target
 	return best

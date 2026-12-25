@@ -339,6 +339,16 @@ func test_rocket_on_the_roof_does_full_damage() -> void:
 	assert_float(mill.health).is_equal_approx(mill.max_health - 80.0, 0.01)
 
 
+## "building_factor" bei "explosion": An Gebäuden richtet sie mehr an, an Leuten nicht.
+func test_rocket_hits_buildings_harder() -> void:
+	var house: Building = _building(_enemy, Vector3i(1, 0, -1))
+	var foe: Villager = _unit(_enemy, Vector3(-1.3, 0, 0))
+	Explosion.blast(Vector3(0, 0.5, 0), 40.0, ROCKET["explosion"].merged({"building_factor": 2.0}), null, null, _own)
+	var one: float = Explosion.damage_at(40.0, 1.0, 4.0, 0.25)
+	assert_float(house.max_health - house.health).is_equal_approx(2.0 * one, 0.01)
+	assert_float(foe.max_health - foe.health).is_equal_approx(one, 0.01)
+
+
 ## Im Spiel angeschlossen: der Schütze legt an und sein Schuss blitzt, der Schwertkämpfer hält sein Schwert.
 func test_soldiers_hold_and_fire_their_weapon() -> void:
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)

@@ -337,6 +337,14 @@ Teilen.
   Gebäuden und Bäumen bleibt stehen. Gesprengte Blöcke geben nichts her.
 - **Einheiten:** Pistolenschütze, MG-Schütze und Raketenschütze aus der Kaserne. Sie kosten Eisen und Schießpulver,
   brauchen danach aber keine Munition (wie der Bogenschütze). Auch das Gegner-Volk steigt so weit auf.
+- **Jede ist gegen jemanden gut:** Rüstung zieht von jedem Treffer etwas ab, viele kleine Treffer prallen also an ihr ab, ein großer nicht.
+  - Pistolenschütze: der Schnellste, muss aber bis auf 8 Blöcke heran. Schlägt Raketenschützen, verliert gegen MG-Schützen.
+  - MG-Schütze: hält aus 16 Blöcken ganze Trupps auf, läuft aber am langsamsten.
+  - Raketenschütze: schießt mit 20 Blöcken am weitesten und richtet an Gebäuden doppelten Schaden an (`"building_factor"`). Wer näher als
+    6 Blöcke steht, den trifft er nicht (`"min_range"`), an einem Gebäude darf er direkt danebenstehen. Er braucht jemanden vor sich.
+  - Gemessen bei gleichem Eisen (60 je Seite), egal wer angreift: siehe `tools/messen/messwerte.txt`, „Rollen der Einheiten“.
+- **Wird einer getroffen, wehrt sich der ganze Trupp:** Wer bereitsteht, folgt oder vorrückt, geht auch auf einen Schützen los, der weiter weg
+  steht, als er selbst sieht, und wer bei ihm bereitsteht, geht mit.
 - **Mündungsfeuer:** kurzer Feuerstoß an der Waffe bei jedem Schuss, bei der Figur und bei allen Schützen (`"flash"` = Größe in Blöcken). Sein Licht
   auf Wänden und Boden brennt bei Dauerfeuer gleichmäßig durch, es flackert nie.
 - **Daten:** Waffe der Figur = Block `"ranged"` bei `"equipment"` in `items.json`, Einheit = `"ranged"` in `units.json`,

@@ -257,6 +257,8 @@ func test_trained_units() -> void:
 		if unit.has("ranged"):  # Fernkämpfer: Geschoss-Tempo und Trefferbreite
 			assert_float(float(unit["ranged"].get("projectile_speed", 0.0))).is_greater(0.0)
 			assert_float(float(unit["ranged"].get("hit_radius", 0.0))).is_greater(0.0)
+			assert_float(float(unit["sight"])).override_failure_message("'%s' sieht nicht so weit, wie er schießt" % unit_id).is_greater_equal(float(unit["attack_range"]))
+			assert_float(float(unit.get("min_range", 0.0))).override_failure_message("'%s' ist jeder zu nah" % unit_id).is_less(float(unit["attack_range"]))
 	assert_int(soldiers).is_greater_equal(3)
 	assert_float(float(GameData.load_json(GameData.PLAYER_PATH).get("order_reach", 0.0))).is_greater(0.0)
 

@@ -2,6 +2,7 @@
 	"gatherer": {
 		"name": "Sammler",
 		"icon": "icons/units/gatherer",
+		"description": "Holt Holz, Stein und Erze, baut Häuser und repariert sie.",
 		"age": 1,
 		"cost": {
 			"wood": 15
@@ -75,6 +76,7 @@
 	"clubman": {
 		"name": "Keulenkämpfer",
 		"icon": "icons/units/clubman",
+		"description": "Billig und schnell da. Viele davon halten jeden auf, der keine Rüstung trägt.",
 		"age": 1,
 		"cost": {
 			"wood": 25
@@ -98,6 +100,7 @@
 	"spearman": {
 		"name": "Speerträger",
 		"icon": "icons/units/spearman",
+		"description": "Hält mehr aus als Keulenkämpfer und trifft weiter. Gut gegen Keulen und Schützen.",
 		"age": 2,
 		"requires_tech": "bronze_tools",
 		"cost": {
@@ -122,6 +125,7 @@
 	"swordsman": {
 		"name": "Schwertkämpfer",
 		"icon": "icons/units/swordsman",
+		"description": "Stark im Nahkampf und gepanzert. Schwach gegen Schusswaffen.",
 		"age": 3,
 		"requires_tech": "iron_tools",
 		"cost": {
@@ -146,6 +150,7 @@
 	"archer": {
 		"name": "Bogenschütze",
 		"icon": "icons/units/archer",
+		"description": "Trifft von weitem. Stell jemanden davor, gegen Rüstung hilft er wenig.",
 		"age": 3,
 		"requires_tech": "iron_working",
 		"cost": {
@@ -177,19 +182,20 @@
 	"pistoleer": {
 		"name": "Pistolenschütze",
 		"icon": "icons/units/pistoleer",
+		"description": "Schnell und nah dran: gut gegen Raketenschützen, schwach gegen MG-Schützen.",
 		"age": 4,
 		"requires_tech": "firearms",
 		"cost": {
-			"iron": 5,
+			"iron": 6,
 			"gunpowder": 5
 		},
 		"train_time": 25.0,
 		"trained_in": "barracks",
-		"health": 80.0,
-		"damage": 14.0,
-		"armor": 2.0,
-		"attack_range": 16.0,
-		"attack_cooldown": 0.9,
+		"health": 75.0,
+		"damage": 15.0,
+		"armor": 0.0,
+		"attack_range": 8.0,
+		"attack_cooldown": 1.1,
 		"ranged": {
 			"projectile_speed": 60.0,
 			"hit_radius": 0.8,
@@ -197,8 +203,8 @@
 			"sound": "pistol",
 			"flash": 0.4
 		},
-		"sight": 18.0,
-		"speed": 4.0,
+		"sight": 20.0,
+		"speed": 4.8,
 		"mining_speed": 0.3,
 		"reach": 5.0,
 		"color": "#4a5a7a",
@@ -208,6 +214,7 @@
 	"machine_gunner": {
 		"name": "MG-Schütze",
 		"icon": "icons/units/machine_gunner",
+		"description": "Hält ganze Trupps auf, läuft aber langsam. Gut gegen Pistolenschützen.",
 		"age": 4,
 		"requires_tech": "machine_guns",
 		"cost": {
@@ -216,11 +223,11 @@
 		},
 		"train_time": 35.0,
 		"trained_in": "barracks",
-		"health": 90.0,
-		"damage": 8.0,
-		"armor": 2.0,
+		"health": 100.0,
+		"damage": 7.0,
+		"armor": 1.0,
 		"attack_range": 16.0,
-		"attack_cooldown": 0.25,
+		"attack_cooldown": 0.2,
 		"ranged": {
 			"projectile_speed": 60.0,
 			"hit_radius": 0.8,
@@ -229,7 +236,7 @@
 			"flash": 0.45
 		},
 		"sight": 18.0,
-		"speed": 4.0,
+		"speed": 3.0,
 		"mining_speed": 0.3,
 		"reach": 5.0,
 		"color": "#4a5a7a",
@@ -239,6 +246,7 @@
 	"rocketeer": {
 		"name": "Raketenschütze",
 		"icon": "icons/units/rocketeer",
+		"description": "Gegen Gebäude und dichte Trupps. Aus der Nähe wehrlos: Stell jemanden davor.",
 		"age": 4,
 		"requires_tech": "rocketry",
 		"cost": {
@@ -247,11 +255,12 @@
 		},
 		"train_time": 40.0,
 		"trained_in": "barracks",
-		"health": 80.0,
+		"health": 70.0,
 		"damage": 50.0,
-		"armor": 2.0,
-		"attack_range": 18.0,
-		"attack_cooldown": 3.0,
+		"armor": 0.0,
+		"attack_range": 20.0,
+		"min_range": 6.0,
+		"attack_cooldown": 4.0,
 		"ranged": {
 			"projectile_speed": 20.0,
 			"hit_radius": 0.8,
@@ -259,13 +268,14 @@
 			"explosion": {
 				"radius": 3.0,
 				"edge_damage": 0.25,
-				"crater": 1.5
+				"crater": 1.5,
+				"building_factor": 2.0
 			},
 			"sound": "rocket",
 			"flash": 0.7
 		},
 		"sight": 20.0,
-		"speed": 4.0,
+		"speed": 3.6,
 		"mining_speed": 0.3,
 		"reach": 5.0,
 		"color": "#4a5a7a",

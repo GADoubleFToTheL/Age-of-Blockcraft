@@ -46,6 +46,7 @@ var _mining_speed: float
 var _reach: float
 var _damage: float = 0.0  ## Schaden je Schlag; 0 = kämpft nicht (Sammler)
 var _attack_range: float = 1.6
+var _min_range: float = 0.0  ## wer näher ist, den kann er nicht beschießen (Rakete); 0 = jeden
 var _attack_cooldown: float = 1.0
 var _sight: float = 12.0
 var _ranged: Dictionary = {}  ## Werte des Schusses aus units.json ("ranged"); leer = Nahkämpfer
@@ -90,6 +91,7 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	_reach = float(unit_data.get("reach", 5.0))
 	_damage = float(unit_data.get("damage", 0.0))
 	_attack_range = float(unit_data.get("attack_range", 1.6))
+	_min_range = float(unit_data.get("min_range", 0.0))
 	_attack_cooldown = float(unit_data.get("attack_cooldown", 1.0))
 	_sight = float(unit_data.get("sight", 12.0))
 	_ranged = unit_data.get("ranged", {})

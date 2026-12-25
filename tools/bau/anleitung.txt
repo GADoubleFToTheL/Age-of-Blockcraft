@@ -77,6 +77,8 @@ GEBÄUDE UND SOLDATEN ALS BILDER (neu)
   bringt und wie viel noch fehlt.
 - Kaserne und Hütte: Ein Klick auf das Bild bildet einen aus. Blasse Bilder mit
   Schloss kommen später, ab wann, steht darauf.
+- Zeig auf eine Einheit: Darunter steht, wofür sie gut ist, auch wenn du sie
+  noch nicht ausbilden kannst.
 - Runentisch: links wählst du den Gegenstand, rechts stehen die Verzauberungen
   mit ihrem Preis. Ein Klick verzaubert.
 - Kristallschrein: Bilder zeigen, was hineinkommt und was herauskommt.
@@ -818,9 +820,12 @@ SCHIESSEN:
   Die Waffe behältst du.
 
 DEINE SCHÜTZEN (Kaserne):
-- Pistolenschütze: 5 Eisen, 5 Schießpulver
-- MG-Schütze: 10 Eisen, 10 Schießpulver
-- Raketenschütze: 12 Eisen, 15 Schießpulver
+- Pistolenschütze (6 Eisen, 5 Schießpulver): schnell, schießt nur 8 Blöcke
+  weit. Er schlägt Raketenschützen und verliert gegen MG-Schützen.
+- MG-Schütze (10 Eisen, 10 Schießpulver): langsam, hält aber ganze Trupps auf.
+- Raketenschütze (12 Eisen, 15 Schießpulver): schießt am weitesten und richtet
+  an Gebäuden doppelten Schaden an. Wer näher als 6 Blöcke an ihm dran ist,
+  den kann er nicht treffen: Stell Schwertkämpfer davor.
 - Sie brauchen danach keine Munition.
 - Der Gegner forscht auch so weit, wenn du ihm Zeit lässt!
 
@@ -1178,10 +1183,11 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   * Schwertkämpfer (ab Eisenzeit, nach "Eisenwerkzeug": 10 Holz, 8 Eisen)
   * Bogenschütze (ab Eisenzeit, nach "Eisenverhüttung": 30 Holz, 3 Eisen)
   Jeder Soldat braucht einen Platz im Dorf (Hütten bauen).
-- SOLDATEN greifen Feinde in ihrer Nähe von selbst an. Befehle: in der
-  Kartenansicht auswählen und Rechtsklick auf den Gegner oder sein Gebäude,
-  oder in der Figur-Ansicht mit G auf das, worauf du zielst. Mit F folgen
-  sie dir und verteidigen dich.
+- SOLDATEN greifen Feinde in ihrer Nähe von selbst an. Wird einer aus der
+  Ferne getroffen, gehen alle, die bei ihm bereitstehen, auf den Schützen
+  los. Befehle: in der Kartenansicht auswählen und Rechtsklick auf den Gegner
+  oder sein Gebäude, oder in der Figur-Ansicht mit G auf das, worauf du
+  zielst. Mit F folgen sie dir und verteidigen dich.
 - KLUGE DORFBEWOHNER: Ohne Befehl entscheiden sie selbst. Sie holen, was
   dem Dorf am meisten fehlt (Holz, Stein, Lehm, Feuerstein, später Erz),
   bauen Baustellen von selbst fertig (zwei pro Baustelle) und fliehen vor

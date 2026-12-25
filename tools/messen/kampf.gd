@@ -1,6 +1,8 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Probekämpfe: ein einfacher „Bot“ steuert die Figur wie ein Spieler (Tasten, Fadenkreuz, Q/C/T) gegen echte Einheiten.
-	## Umgebung: KLASSE (none, mage, healer, warrior, builder, archer), STIL (0 oder 1, nur bei Magier, Schütze, none), LAGE (Textanfang, z. B. „Min 34“ oder „Schwer“), SAAT.
+	## Umgebung: KLASSE (none, mage, healer, warrior, builder, archer), STIL (0 oder 1, nur bei Magier, Schütze, none), LAGE (Textanfang, mehrere mit | getrennt, z. B. „Min 34|Schwer“), SAAT.
+	## Trupp gegen Trupp ohne die Figur: PAARE="machine_gunner:6/pistoleer:10 pistoleer:10/rocketeer:3+clubman:4", MAL (Kämpfe je Paar und Lage, Vorgabe 4). Drei Lagen: Beide rücken
+	## vor, dann steht erst die rechte Seite bereit, dann die linke. Zahl = Leben, das dem Sieger bleibt, als Anteil (minus: Die rechte Seite gewinnt).
 	const T := 1.0
 	const WAHL := {
 		"none": [], 
@@ -11,6 +13,8 @@ class Driver extends "res://_schau/helfer.gd":
 		"archer": ["arrow_fan", "thrifty", "arrow_rain", "quick_hands", "dense_fan", "master_archer", "cloudburst"]}
 	const NAMEN := {"none": "Krieger", "mage": "Magier", "healer": "Heiler", "warrior": "Krieger", "builder": "Baumeister", "archer": "Schütze"}
 	const LAGEN := [
+		{"n": "Min 20 4K allein", "l": 3, "waffe": "stone_sword", "r": "", "f": {"clubman": 4}, "e": {}, "x": 3},
+		{"n": "Min 20 4K mit 2 K", "l": 3, "waffe": "stone_sword", "r": "", "f": {"clubman": 4}, "e": {"clubman": 2}, "x": 3, "alle": true},
 		{"n": "Min 45: 9 K, Bronze, eigene: 5 Speere", "l": 5, "waffe": "bronze_sword", "r": "bronze_armor", "f": {"clubman": 9}, "e": {"spearman": 5}, "x": 3, "alle": true},
 		{"n": "Min 59: 11 K + 2 Sp, Eisen, eigene: 4 Sp + 3 Schw", "l": 6, "waffe": "iron_sword", "r": "iron_armor", "f": {"clubman": 11, "spearman": 2}, "e": {"spearman": 4, "swordsman": 3}, "x": 3, "alle": true},
 		{"n": "Min 68: 12 K + 3 Sp + 3 P, Eisen, eigene: 4 Sp + 6 Schw", "l": 7, "waffe": "iron_sword", "r": "iron_armor", "f": {"clubman": 12, "spearman": 3, "pistoleer": 3}, "e": {"spearman": 4, "swordsman": 6}, "x": 3, "alle": true},
@@ -115,8 +119,33 @@ class Driver extends "res://_schau/helfer.gd":
 		for a: String in ["mine", "move_forward", "move_back"]: _set_key(a, false)
 		var share: float = p.health / p.max_health if won else 0.0
 		return {"won": won, "t": t, "lost": lost, "share": share, "left": _alive(enemy).size(), "max": p.max_health, "friends": _alive(own).size(), "used": used.duplicate()}
+	func _duel(sides: PackedStringArray, waits: int) -> float:
+		_wipe(enemy); _wipe(own); p.global_position = o + Vector3(24, 0, 24)
+		var full: Array[float] = [0.0, 0.0]; var goals: Array[Vector3] = [o + Vector3(0, 0.1, 17), o + Vector3(0, 0.1, -17)]
+		for i: int in 2:
+			var ids: Array[String] = []
+			for part: String in sides[i].split("+"):
+				for k: int in int(part.get_slice(":", 1)): ids.append(part.get_slice(":", 0))
+			for k: int in ids.size():
+				var u: Villager = _put(w, [own, enemy][i], ids[k], goals[1 - i] + Vector3((k - (ids.size() - 1) / 2.0) * 1.5, 0, randf()))
+				full[i] += u.max_health
+				if waits != i: u.order_advance(goals[i] + Vector3((k - (ids.size() - 1) / 2.0) * 1.5, 0, 0))
+		for step: int in 60 * 120:
+			await get_tree().physics_frame
+			p.untargetable = true; p._protected_left = 9.0
+			if _alive(own).is_empty() or _alive(enemy).is_empty(): break
+		var left := func(v: Village) -> float: return _alive(v).reduce(func(sum: float, u: Villager) -> float: return sum + u.health, 0.0)
+		return left.call(own) / full[0] - left.call(enemy) / full[1]
+	func _duels() -> void:
+		var times: int = maxi(1, int(OS.get_environment("MAL"))) if OS.get_environment("MAL") != "" else 4
+		for pair: String in OS.get_environment("PAARE").split(" "):
+			for waits: int in [-1, 1, 0]:
+				var results: Array[float] = []
+				for i: int in times: results.append(await _duel(pair.split("/"), waits))
+				print("* %-44s %-22s links gewinnt %d von %d   %s" % [pair, ["beide rücken vor", "links rückt vor", "rechts rückt vor"][[-1, 1, 0].find(waits)],
+					results.filter(func(r: float) -> bool: return r > 0.0).size(), times, " ".join(results.map(func(r: float) -> String: return "%+.2f" % r))])
 	func run() -> void:
-		kl = OS.get_environment("KLASSE"); seed(int(OS.get_environment("SAAT")))
+		kl = OS.get_environment("KLASSE") if OS.get_environment("PAARE") == "" else "none"; seed(int(OS.get_environment("SAAT")))
 		w = await _start("Normal", NAMEN[kl]); p = w._player; get_viewport().disable_3d = true
 		Sounds._get_node()._voices = 0  # Zeitraffer: die Ton-Ausgabe der Engine räumt nach zwei Bildern auf, das ist hier zu kurz
 		var c: Vector3i = await _flat(w, 26); o = Vector3(c) + Vector3(0.5, 0.05, 0.5)
@@ -125,6 +154,8 @@ class Driver extends "res://_schau/helfer.gd":
 			p.hero._class = {}; p.hero.class_id = ""; p.hero._techs = {}; p.hero.researched = {}; p.hero.age = 1
 		w.process_mode = Node.PROCESS_MODE_INHERIT
 		Engine.time_scale = T; Engine.physics_ticks_per_second = int(60 * T); Engine.max_physics_steps_per_frame = 64; Engine.max_fps = 0
+		if OS.get_environment("PAARE") != "":
+			await _duels(); print("= FERTIG"); get_tree().quit(0); return
 		var styles: Array = [[false, false]]
 		if kl == "archer": styles = [[true, false], [true, true]]
 		elif kl == "mage": styles = [[false, false], [false, true]]
@@ -133,7 +164,7 @@ class Driver extends "res://_schau/helfer.gd":
 		if OS.get_environment("STIL") != "": styles = [styles[int(OS.get_environment("STIL"))]]
 		var f0: int = Engine.get_process_frames(); var ms0: int = Time.get_ticks_msec()
 		for style: Array in styles:
-			for s: Dictionary in LAGEN.filter(func(x: Dictionary) -> bool: return str(x["n"]).begins_with(OS.get_environment("LAGE"))):
+			for s: Dictionary in LAGEN.filter(func(x: Dictionary) -> bool: return Array(OS.get_environment("LAGE").split("|")).any(func(begin: String) -> bool: return str(x["n"]).begins_with(begin))):
 				var r: Array = []
 				for i in int(s["x"]): r.append(await _fight(s, style[0], style[1]))
 				var m := func(k: String) -> float: return r.reduce(func(a, b): return a + float(b[k]), 0.0) / r.size()
