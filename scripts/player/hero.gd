@@ -149,7 +149,7 @@ func respec_cost() -> Dictionary:
 
 
 func respec_problem(village: Village, inventory: Inventory) -> String:
-	return "Noch nichts gelernt" if _spent() == 0 else _cost_problem(respec_cost(), village, inventory)
+	return "Noch keine Punkte verteilt" if _spent() == 0 else _cost_problem(respec_cost(), village, inventory)
 
 
 ## Alle Punkte zurück, die Rohstoffe sind weg. false, wenn es nicht geht.
@@ -172,5 +172,5 @@ func _spent() -> int:
 	return researched.keys().filter(_is_paid).size()
 
 
-func _points_problem(_lacking: float) -> String:
-	return "Kein Klassenpunkt frei"
+func _price_problem(tech: Dictionary, _village: Village, _inventory: Inventory) -> String:
+	return "Kein Klassenpunkt frei" if float(tech["points"]) > points else ""

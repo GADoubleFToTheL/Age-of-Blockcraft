@@ -36,8 +36,10 @@ an den Ecken mit Seil gebunden, oben ein blaues Tuch mit dem Namen.
 - Die Schrift ist neu und auch auf großen Bildschirmen scharf.
 - In den Einstellungen wechselst du die Seite oben im blauen Tuch.
 - Ebenso bei Forschung, Magie und Klasse: Sie sind jetzt Seiten eines Fensters.
-  R, M und K führen weiter direkt hin. Jede Forschung hat ein Bild, und der
-  Preis steht als Bilder mit Zahlen darunter.
+  R, M und K führen weiter direkt hin, auch von einer Seite zur anderen. Jede
+  Forschung hat ein Bild, und der Preis steht als Bilder mit Zahlen darunter.
+- Zeig auf eine Forschung: Unten steht, was sie bringt, was sie neu freischaltet
+  (Gebäude, Leute, Rezepte) und alles, was dir dafür noch fehlt.
 - Neu daneben: ZIELE. Drei Spalten zeigen, was du schon geschafft hast und was
   noch Forschungspunkte bringt, bei großen Zielen auch, wie weit du bist
   ("12/50"). Darüber steht, was in deinem Zeitalter neu ist.
@@ -699,6 +701,7 @@ Q / C / T        Fähigkeiten deiner Klasse
 K                Klassenbaum öffnen/schließen
 R                Forschungsbaum öffnen/schließen (auch Esc schließt)
 M                Magie-Fenster öffnen/schließen (ab Eisenzeit sinnvoll)
+                 (K, R und M springen auch von einer Seite zur anderen)
 E                auf ein fertiges Gebäude zielen und E drücken = benutzen
                  (Werkbank, Lager, Schmiede, Kristallschrein, Runentisch,
                  Kaserne, Hütte)
@@ -1186,7 +1189,8 @@ AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
   Grün mit Haken = erforscht, orange Zahl = davon fehlt etwas, blass = noch
   gesperrt (Maus drauf nennt den Grund).
 - "Aufsteigen" steht oben in der Spalte des nächsten Zeitalters. Die Bronzezeit
-  braucht Steinwerkzeug und Feuer, 100 Holz, 60 Stein und 5 Feuerstein.
+  braucht Steinwerkzeug und Feuer, 100 Holz, 60 Stein und 5 Feuerstein. Der
+  Preis steht immer da; ein Schloss heißt, dass noch eine Forschung fehlt.
 - Unter der Erde liegen Kupfer- und Zinnerz. Abbauen geht erst in der
   Bronzezeit: du mit einer Stein-Spitzhacke, die Dorfbewohner (Steinhauer)
   nach der Forschung "Steinwerkzeug".

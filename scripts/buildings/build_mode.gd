@@ -13,6 +13,7 @@ const BUILDING_SCENE: PackedScene = preload("res://scenes/buildings/building.tsc
 const FILL_DEPTH: int = 3  ## so tief wird unter dem Gebäude aufgefüllt
 const BUILD_REACH: float = 20.0
 const DOUBLE_CLICK: int = 500  ## Millisekunden
+const POINTS: Dictionary = {"counted": ["Forschungspunkt", "Forschungspunkte"]}  ## so heißt CostRow.POINTS in einem Preis
 const COLOR_OK: Color = Color(0.2, 0.9, 0.3, 0.35)
 const COLOR_BAD: Color = Color(0.9, 0.2, 0.2, 0.35)
 
@@ -133,7 +134,7 @@ static func cost_text(cost: Dictionary, items: Dictionary) -> String:
 	var parts: PackedStringArray = []
 	for item_id: String in cost:
 		var amount: int = int(cost[item_id])
-		var item: Dictionary = items.get(item_id, {})
+		var item: Dictionary = POINTS if item_id == CostRow.POINTS else items.get(item_id, {})
 		var item_name: String = String(item["counted"][0 if amount == 1 else 1] if item.has("counted") else item.get("name", item_id))
 		parts.append("%d %s" % [amount, item_name])
 	return ", ".join(parts)

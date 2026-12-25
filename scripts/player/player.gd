@@ -323,6 +323,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Ein Fenster ist offen: Esc oder seine eigene Taste schließt es, alles andere (Tab, I, R, Bauen …) ist gesperrt.
 		if event.is_action_pressed("release_mouse") or event.is_action_pressed(_window_action):
 			_close_window()
+		elif _window is ResearchTree or _window is GoalsWindow:  # dort springen R, M und K auf ihre Seite
+			_open_page_of(event)
 		return
 	if inventory != null and event.is_action_pressed("map_view"):
 		_set_map_view(not _map_view.active)
@@ -338,17 +340,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_window(_hud.pause_menu, "release_mouse")  # Esc ohne offenes Fenster: Menü, in beiden Ansichten
 		get_viewport().set_input_as_handled()
 		return
-	if inventory != null and event.is_action_pressed("research"):
-		_set_window(_hud.research_tree, "research")  # in beiden Ansichten
-		get_viewport().set_input_as_handled()
-		return
-	if inventory != null and event.is_action_pressed("magic"):
-		_set_window(_hud.magic_tree, "magic")  # in beiden Ansichten
-		get_viewport().set_input_as_handled()
-		return
-	if inventory != null and not hero.class_id.is_empty() and event.is_action_pressed("class_tree"):
-		_set_window(_hud.class_tree, "class_tree")  # in beiden Ansichten
-		get_viewport().set_input_as_handled()
+	if inventory != null and _open_page_of(event):  # in beiden Ansichten
 		return
 	if _map_view.active:
 		return  # in der Kartenansicht steuert MapView; kein Umschauen, keine Schnellleiste, Klick fängt die Maus nicht ein
@@ -559,10 +551,20 @@ func _set_window(window: Control, close_action: String = "") -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-## Ein Reiter im Tuch der Forschung: Die andere Seite geht auf, ihre eigene Taste schließt sie. „Ziele“ hat keine, dort ist es die der Forschung.
+## Die Tasten für Forschung, Magie und Klasse öffnen ihre Seite. Gibt true zurück, wenn die Eingabe dazu gehörte.
+func _open_page_of(event: InputEvent) -> bool:
+	for id: String in ["research", "magic", "class_tree"]:
+		if event.is_action_pressed(id) and (id != "class_tree" or not hero.class_id.is_empty()):
+			_show_page(id)
+			get_viewport().set_input_as_handled()
+			return true
+	return false
+
+
+## Eine Seite im Fenster der Forschung: Ihre eigene Taste schließt sie auch wieder. „Ziele“ hat keine, dort bleibt Esc.
 func _show_page(id: String) -> void:
 	if id == "goals":
-		_set_window(_goals, "research")
+		_set_window(_goals, "release_mouse")
 	else:
 		_set_window({"research": _hud.research_tree, "magic": _hud.magic_tree, "class_tree": _hud.class_tree}[id], id)
 

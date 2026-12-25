@@ -2,7 +2,7 @@ class_name GoalsWindow
 extends Control
 ## Seite „Ziele“, der vierte Reiter neben Forschung, Magie und Klasse: oben, was im laufenden Zeitalter neu ist ("news" in data/ages.json),
 ## darunter je Gruppe eine Spalte mit den Zielen aus data/milestones.json, was sie bringen und wie weit man ist. Hier ist nichts abzuholen,
-## die Punkte kommen von selbst (Research.notice). Eine eigene Taste hat die Seite nicht: Die der Forschung schließt sie.
+## die Punkte kommen von selbst (Research.notice). Eine eigene Taste hat die Seite nicht: Nur Esc schließt sie.
 
 signal page_chosen(id: String)  ## Klick auf einen anderen Reiter (ResearchTree.PAGES)
 
@@ -55,7 +55,7 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 
 func open() -> void:
 	visible = true
-	_frame.show_help("{research} oder Esc: schließen")
+	_frame.show_help("Esc: schließen")
 	_refresh()
 
 
