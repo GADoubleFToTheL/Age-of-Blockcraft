@@ -143,6 +143,8 @@ dann Dachlagen und Balken, Kleinkram nur an zwei, drei Stellen in Augenhöhe. Je
 **Licht im Modell:** Die Farben der Ecken tragen den Schatten (unter dem Dach, in den Winkeln und am Boden dunkler und kühler) und warmen Schein vor Feuer.
 Leuchtendes (`glow`) bleibt klein: ein Feuer, ein Kristall. Es zeigt sein Bild doppelt so hell wie der Rest, deshalb ist es im Blatt dunkel gemalt.
 Waren in dunklen Ecken bekommen weniger Schatten (`licht`), sonst erkennt man sie aus Augenhöhe nicht.
+Die vier Häuser ohne Feuer (Hütte, Lager, Kaserne, Pulvermühle) haben eine Laterne (`laterne()`, 0,22 × 0,32 Blöcke, dunkles Eisen). Ihre Scheiben sind unten bernsteinfarben und
+oben rot: Hellgelb fällt am Tag auf. Sie hängt an einem Strick vor dunklem Grund und in der Karte unter dem Zeichen des Hauses, nie davor; bei der Mühle hoch am Giebel, weit weg vom Pulver.
 
 **Baustelle:** Das Haus wächst von unten, die Schnittkante ist rau und innen aus rohem Holz, vier Stangen mit Laufbrett zeigen, dass noch gebaut wird (`geruest`, eigener Knoten `site`).
 Kleine Dinge erscheinen im Ganzen, sobald die Wand so hoch ist: Ihre Höhe steht im Alphawert der Eckenfarbe. Ein Ding ist, was `stellen()` zusammen bewegt (Plane mit Stangen, Korb am Kran)
@@ -150,7 +152,7 @@ oder `heften()` verbindet (Zeichen auf Tuch, Balken mit Stirnseiten). Sonst schw
 
 **Rauch** (`rauch.py`, `"smoke"` in `data/buildings.json`): wenige gemalte Ballen mit heller und dunkler Seite. Hütte und Schmiede rauchen immer, Öfen nur bei der Arbeit.
 
-**Maße:** vorn ist +z. Unter 1,9 Blöcken ragt nichts über die Grundfläche, darüber höchstens 0,35. Höchstens etwa 3500 Dreiecke und drei Materialien (`haus`, `cloth`, `glow`).
+**Maße:** vorn ist +z. Unter 1,9 Blöcken ragt nichts über die Grundfläche, darüber höchstens 0,35. Höchstens etwa 3900 Dreiecke und drei Materialien (`haus`, `cloth`, `glow`).
 
 | Material | Mittlere Farbe | Merkmal |
 |---|---|---|

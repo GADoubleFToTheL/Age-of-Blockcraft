@@ -196,6 +196,18 @@ def geruest(h, bx, bz, hoch=2.75, brett=2.42):
     h.gruppe = "haus"
 
 
+def laterne(h, nach, strick):
+    """Geschlossene Laterne, 0,22 breit und 0,32 hoch: dunkles Gestell, vier Scheiben, spitzes Dach. nach: Mitte der Scheiben, strick: so weit darüber hängt sie. Auf der Baustelle ist sie aus.
+    Erst nach geruest() bauen: So bleibt der Zufall aller anderen Teile, wie er war."""
+    von = len(h.stuecke); ring = lambda q, y, m=(0, 0): [(sx * q + m[0], y, sz * q + m[1]) for sx, sz in ECKEN]; dunkel = v3(0.20, 0.15, 0.13)
+    x, y, w, hoch, _ = FELDER["gluteisen"]; u = np.repeat([[x + w * 0.50], [x + w * 0.90]], 4, 1); rand = lambda q: np.stack([u, np.full((2, 4), y + hoch * q)], -1)
+    h.loft([ring(0.072, -0.10), ring(0.072, 0.09)], "gluteisen", uv=(rand(0.60), rand(0.76)), stoff="glow", kante=20, farbe=v3(1, 1, 1))  # unten Bernstein, oben rot: wie um eine Flamme, am Tag nicht zu hell
+    h.loft([ring(0.098, -0.128), ring(0.098, -0.098)], "eisen", kappen=("eisen", "eisen"), farbe=dunkel)
+    for sx, sz in ECKEN: h.loft([ring(0.013, t, (sx * 0.072, sz * 0.072)) for t in (-0.10, 0.09)], "eisen", farbe=dunkel)
+    h.loft([ring(0.112, 0.085), ring(0.045, 0.150), ring(0.030, 0.190)], "eisen", kappen=("eisen", "eisen"), kante=20, farbe=dunkel * 1.3)
+    h.seil([(0, 0.18, 0), (0, strick, 0)], 0.013, 3, kappen=(None, None)); stellen(h, von, nach)
+
+
 # --- Die Häuser ---------------------------------------------------------------------------------------------------------
 
 def hut(h):
@@ -219,6 +231,7 @@ def hut(h):
     h.tuch(G, "tuch", 0.03); topf(h, (1.22, 0, 1.18), 0.21, 0.42); topf(h, (0.99, 0, 1.33), 0.14, 0.26, (1, 0.86, 0.74))
     for i, (x, y) in enumerate(((-1.34, 0.07), (-1.18, 0.07), (-1.02, 0.07), (-1.26, 0.20), (-1.10, 0.20))): h.stamm((x, y, 1.02 + 0.03 * (i % 3)), (x + 0.02, y, 1.44 - 0.03 * (i % 2)), 0.075, 0.07, 0, 1, 6, "rinde", (("hirn1", "hirn3"), ("hirn0", "hirn2")))
     geruest(h, 1.5, 1.5)
+    laterne(h, (0, 1.055, 1.385), 0.55)  # im Eingang, an der Kreuzung der Stämme
 
 
 def dachtuch(h, punkte, breit, feld="tuch", teile=6, quer=(1, 0, 0), wellen=0.012, schraeg=0.0):
@@ -262,6 +275,7 @@ def storehouse(h):
     kiste(h, (-0.60, 0.17, -1.10), (0.62, 0.50, 0.50), um_y=4); kiste(h, (0.12, 0.17, -1.12), (0.56, 0.44, 0.44), um_y=-6); kiste(h, (-0.58, 0.655, -1.08), (0.50, 0.42, 0.42), um_y=-5); sack(h, (0.72, 0.17, -1.06), 0.26, 0.54)
     for s in h.stuecke[vorrat:]: s["licht"] = 0.6
     geruest(h, 1.5, 1.5)
+    h.stamm((-0.33, 1.71, 1.20), (-0.33, 1.73, 1.47), 0.030, 0.026, 0.0, 1, 5, "stange", (None, "hirn3")); laterne(h, (-0.33, 1.26, 1.385), 0.46)  # am vorderen Balken, vor den Vorräten
 
 
 def giebel(h, x0, x1, unten, dach, z, k, breit=(0.22, 0.38)):
@@ -698,6 +712,7 @@ def barracks(h):
     # hinten: Brennholz und Wasserfass unter der Traufe
     holzstapel(h, -1.30, 0.10, 0.0, 0.72, -1.48, -1.21, 0.095); fass(h, (0.72, 0, -1.27), 0.20, 0.54, "wasser")
     geruest(h, 2.0, 1.5)
+    h.stamm((-0.60, 1.30, 1.31), (-0.22, 1.43, 1.39), 0.032, 0.026, 0.0, 1, 5, "stange", (None, "hirn3")); laterne(h, (-0.31, 1.07, 1.385), 0.33)  # neben der Tür, am letzten Pfahl
 
 
 _bauch = lambda y: 0.20 * (1 - 0.34 * y * y)  # halbe Breite des Fasses, y von -1 bis 1
@@ -767,6 +782,7 @@ def powder_mill(h):
     # Kleine Fässer an der Tür
     pulverfass(h, (-1.32, 0, 1.30), 0.145, 0.36)
     geruest(h, 1.5, 1.5)
+    laterne(h, (m, 2.73, 1.10), 0.50)  # hoch oben am Giebel, weit weg vom Pulver
 
 
 HAEUSER = {"hut": (hut, 11), "storehouse": (storehouse, 23), "smithy": (smithy, 31), "study": (study, 41), "smelter": (smelter, 53), "bloomery": (bloomery, 61), "crystal_shrine": (crystal_shrine, 73), "rune_table": (rune_table, 83), "workbench": (workbench, 97), "barracks": (barracks, 103), "powder_mill": (powder_mill, 113)}
