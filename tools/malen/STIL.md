@@ -175,6 +175,20 @@ Stein-, Bronze- und Pulverzeit erkennt man am Material: erst Stroh, Häute, Lehm
 - Balkenenden und verdeckte Seiten weglassen, die man aus einem anderen Winkel doch sieht. `BLICKE="loch"` zählt sie und legt Bilder ab,
   jeder Fleck größer als eine Schindelfuge ist ein Fehler.
 
+## Fackel
+
+`fackel.py` baut das Modell aus den Bauteilen und dem Bild der Häuser, `assets/blocks/flame.gdshader` malt und bewegt die Flamme, `torch()` in `ausruestung.py` malt das Bild
+fürs Inventar. Modell, Hand und Bild zeigen dieselben Teile in denselben Farben.
+
+Man erkennt sie in dieser Reihenfolge: die Flamme (ein gutes Drittel der Höhe), das Bündel in Pech zwischen drei Zinken, der krumme Ast mit Rinde und Stummel, drei Steine am Fuß.
+Ihr Merkmal ist der oben gespaltene Ast: Er hält das Feuer wie eine Hand. Ein gerader Stab mit gelber Spitze gehört anderen Spielen.
+- **Flamme:** ein großer Tropfen mit schiefer Spitze, daneben zwei kleine, ungleich hoch. Undurchsichtig, fünf Farben mit klaren Grenzen von `#d8481c` bis `#fff6cf`: Der Shader nimmt sie aus Höhe
+  und Blickwinkel, darum ist jede Flamme von allen Seiten außen rot und innen hell. Nur die Spitzen schwingen, jede Fackel in ihrem eigenen Takt.
+- Gleich hohe Spitzen sehen aus wie eine Krone, zwei wie eine Tulpe.
+- Direkt unter der Flamme muss es dunkel sein (Pech). Vor hellem Holz und Seil verliert sie ihren unteren Rand.
+- Seil um etwas herum: Das Seilfeld läuft um den Ring (`rund="u"`), jede Windung ist ein eigener Ring. Längs aufgelegt sieht es aus wie zerknülltes Papier.
+- Die Steine lehnen am Ast und fallen nach außen ab. Senkrecht daneben sehen sie aus wie Becher.
+
 ## Himmel
 
 `himmel.py` malt das Wolkenbild und den Mond, `assets/sky/sky.gdshader` beleuchtet die Wolken. Ansehen im Spiel: `tools/schauen.sh <name> tools/schau/tageszeit.gd`,

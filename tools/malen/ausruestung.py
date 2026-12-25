@@ -1,9 +1,10 @@
-"""Waffen und Ausrüstung: elf Bilder. python3 ausruestung.py macht alle und das Blatt, python3 ausruestung.py bow nur eines.
+"""Waffen und Ausrüstung: zwölf Bilder. python3 ausruestung.py macht alle und das Blatt, python3 ausruestung.py bow nur eines.
 Schusswaffen sind waagerecht gebaut (Mündung bei +x, unten ist -y), die Kamera WAFFE legt sie schräg wie das Werkzeug."""
 from werkstoffe import *
-from werkstoffe import _auftreffen
+from werkstoffe import _auftreffen, _vec3, _ziel
 import werkstoffe
-from faehigkeiten import pfeil  # derselbe Pfeil wie in arrow_fan und arrow_rain
+import faehigkeiten
+from faehigkeiten import FEUER, ding, flammen, glut, pfeil  # derselbe Pfeil wie in arrow_fan und arrow_rain, dasselbe Feuer wie bei der Feuerkugel
 
 
 def _feiner_schatten():
@@ -60,6 +61,8 @@ BRONZE_GUSS = mit(BRONZE, labs=BRONZE.labs * [1, 1.15, 1.15] + [[0.04, 0, 0], [0
 BLEI = Material(["#10131d", "#333a49", "#6a7280", "#a0a7b0", "#eceff0"], gloss=0.30, tight=9, metal=0.08, grain=flecken(0.25, 0.05), grain_by=0.14, edge=0.7)
 SEELE = mit(PULVER, grain=None, edge=0.0, gloss=0.0)  # das Dunkel im Lauf
 DUNKLES_LEDER = mit(LEDER_DUNKEL, grain_by=0.10, edge=0.35, labs=LEDER_DUNKEL.labs * [[1], [0.95], [0.85], [0.82], [0.85]])  # deutlich dunkler als helles Leder und Schaftholz
+AST = mit(RINDE, grain_by=0.75, grain=maser(1, 0.075, 2), labs=Material(["#170d0f", "#40261e", "#76513a", "#a98560", "#e0c9a4"]).labs)  # Rinde wie beim Stock, etwas wärmer
+PECH = Material(["#120b0e", "#2b1a18", "#4a2f25", "#7a5238", "#c8935a"], gloss=0.35, tight=18, grain=maser(1, 0.05), grain_by=0.6, edge=0.9)  # Stroh in Pech getaucht
 WAFFE = dict(roll=48 - 6, yaw=-24, pitch=12)
 
 
@@ -282,10 +285,29 @@ def backpack():
     return [(koerper, mit(LEDER_DUNKEL, labs=LEDER_DUNKEL.labs + [0.035, 0, 0])), (klappe, LEDER_HELL), (naht, SCHNUR), (near(tasche, (0, -0.60, 0.40), radius=0.64), LEDER_DUNKEL), (near(deckel, (0, -0.60, 0.40), radius=0.64), LEDER_HELL), (decke, rot), (traeger, hinten), (union(*baender), riemenleder), (union(*schnallen, knopf), MESSING)], "behaelter"
 
 
-ALLE_BILDER = ["bow", "arrow", "pistol", "machine_gun", "rocket_launcher", "bullets", "rocket", "bronze_armor", "iron_armor", "leather_pouch", "backpack"]
+def torch():
+    """Fackel: gespaltener Ast mit Rinde, drei Zinken klemmen ein Bündel in Pech, eine Schnur hält sie zusammen (wie das Modell in fackel.py, ohne die Steine am Fuß).
+    Die Flamme ist flach gemalt und steht senkrecht, eine kleine Zunge leckt vorn über das Bündel."""
+    kopf = _vec3((0.02, 0.62, 0)); ast = sway(uneven(cylinder((0, -1.62, 0), (0, 0.52, 0), 0.205, 0.170, 0.03), lambda p: 0.55 * facets(p, 0.17, 4, (1, 0.28, 1)) + 0.45 * noise(p, 0.10, 2, (1, 0.14, 1), 3), 0.050), curve([(-1.62, -0.03), (-0.9, 0.05), (-0.2, -0.03), (0.52, 0.02)], False, 6))
+    stumpf = cylinder((0.04, -0.66, 0.04), (0.29, -0.46, 0.17), 0.120, 0.088, 0.012); schnitt = near(cylinder((0.275, -0.472, 0.162), (0.302, -0.450, 0.177), 0.070, 0.066, 0.008), (0.29, -0.46, 0.17), radius=0.12)
+    zinken = []
+    for w, hoch in ((0.45, 1.22), (2.55, 1.10), (4.55, 1.28)):
+        q = _vec3((np.cos(w), 0, np.sin(w))); l = curve([kopf + q * 0.10 + (0, -0.22, 0), kopf + q * 0.30 + (0, 0.10, 0), kopf + q * 0.41 + (0, 0.36, 0), kopf + q * 0.43 + (0, hoch - 0.62, 0)], False, 6); zinken.append(near(tube(l, np.linspace(0.092, 0.058, len(l))), l[0], l[-1], 0.24))
+    buendel = near(uneven(ball(kopf + (0, 0.22, 0), (0.34, 0.36, 0.34)), lambda p: noise(p, 0.10, 2, (1, 0.25, 1), 3), 0.09), kopf + (0, 0.22, 0), radius=0.5); bund = near(lash(cylinder(kopf + (0, -0.34, 0), kopf + (0, 0.02, 0), 0.185, 0.215), kopf + (0, -0.16, 0), (0.08, 1, 0.05), 0.075, 3, strands=11, seed=5), kopf + (0, -0.16, 0), radius=0.5)
+    koerper = ding([(union(near(ast, (0, -1.62, 0), (0, 0.52, 0), 0.30), near(stumpf, (0.2, -0.5, 0.14), radius=0.36)), AST), (schnitt, HOLZ_GESCHNITZT), (union(*zinken), HOLZ_DUNKEL), (buendel, PECH), (bund, SCHNUR)], 0.72, (-0.22, -0.26), **KAMERA["werkzeug"])
+    x, y = ebene(faehigkeiten.GR, faehigkeiten.AA); kerne = ((1.0, 1.0, 0), (0.86, 0.90, 0.020), (0.68, 0.78, 0.045), (0.42, 0.60, 0.09))
+    hinten = glut(flammen((0.33, 0.24), 0.31, 97, [(0.03, 0.70, 0.22, 0.12), (-0.20, 0.44, 0.13, -0.04), (0.21, 0.44, 0.12, 0.13)], x, y, 0.08, 4, kerne, 0.3), FEUER, 0.18)
+    vorn = glut(flammen((0.34, 0.06), 0.115, 84, [(0.0, 0.36, 0.090, 0.06), (0.13, 0.18, 0.050, 0.05)], x, y, 0.05, 6, kerne, 0.3), FEUER, 0.25)
+    c, a = hinten
+    for f, d in (koerper, vorn): g = d + a * (1 - d); c = (f * d[..., None] + c * (a * (1 - d))[..., None]) / np.maximum(g, 1e-6)[..., None]; a = g
+    n = faehigkeiten.GR; out = leuchten(finish(c, a, None, n, 0.016, 0.35), "#ff9a3c"); out.save(_ziel("items/torch") if n == 256 else os.path.join(PROBE, "torch_probe.png"), optimize=True)
+
+
+ALLE_BILDER = ["bow", "arrow", "pistol", "machine_gun", "rocket_launcher", "bullets", "rocket", "bronze_armor", "iron_armor", "leather_pouch", "backpack", "torch"]
 
 if __name__ == "__main__":
     start = time.time()
     for name in sys.argv[1:] or ALLE_BILDER:
-        modell, art, *mehr = globals()[name](); bild(modell, art, "items/" + name, **(mehr[0] if mehr else {}))
+        teile = globals()[name]()
+        if teile: modell, art, *mehr = teile; bild(modell, art, "items/" + name, **(mehr[0] if mehr else {}))  # die Fackel speichert selbst
     if len(sys.argv) == 1: blatt(os.path.join(PROBE, "blatt_ausruestung.png"), ["items/" + n for n in ALLE_BILDER], spalten=3); print(f"zusammen {time.time() - start:.0f} s")

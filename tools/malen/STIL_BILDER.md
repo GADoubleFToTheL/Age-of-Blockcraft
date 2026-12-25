@@ -33,6 +33,7 @@ Grünspan, Rinde und andere Beläge enden hart an den Bruchkanten: als Vieleck v
 Motiv füllt 75 bis 85 % und ist deutlich heller als das Feld, die Ecken bleiben ruhig. Unten rechts steht im Spiel der Buchstabe der Taste (rund ein Drittel breit und hoch): dort nichts Helles und nichts, woran man das Motiv erkennt. Lieber das Motiv verschieben als die Ecke abdunkeln: Das legt einen grauen Schleier darüber.
 Das Feld des Baumeisters ist heller als die anderen (`HELL`), Braun verschwindet im braunen Fenster. Staub kommt überall aus `staub()`. Reihenfolge: `feld` → `schein` → Schichten mit `auflegen` → `fertig_flach`.
 Flammen, Wind, Schweife: `zungen()` in drei bis vier Tönen mit klaren Rändern, dunkel außen, hell innen. Schall und Druck: zwei bis drei gewölbte Sicheln, nach außen größer, vorn hell, hinten dunkel. Ein Gesicht braucht Haut, Augen auf Schwarz liest man klein als Loch. Feste Dinge (Hammer, Fass, Stiefel) mit `photo()` als Modell bauen, `entwickeln()`, dann `auflegen()`.
+Ein Gegenstand, der brennt (`torch()` in `ausruestung.py`): Körper mit `ding()` rechnen, die Flamme mit `flammen()` und `glut()` flach dahinter und eine kleine Zunge davor, zuletzt `finish()` um alles. Sie steht senkrecht, auch wenn der Gegenstand schräg liegt, mit drei ungleich hohen Spitzen: Gleich hohe ergeben eine Krone.
 Heilergrün auf Grün, Gelb auf Bernstein, Rosa auf Rot: Motiv fast weiß im Kern, dunkler Saum in der Schattenfarbe des Feldes.
 
 ## Verboten
