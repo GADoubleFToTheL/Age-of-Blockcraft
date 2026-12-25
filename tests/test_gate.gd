@@ -6,13 +6,18 @@ const SOLDIER: Dictionary = {"health": 40.0, "speed": 4.0, "damage": 4.0, "sight
 const CARRIER: Dictionary = {"health": 25.0, "speed": 4.0, "jobs": {"stone": {}}}
 
 
+class FlatLand extends WorldGenerator:
+	func get_height(_x: int, _z: int) -> int:
+		return -1
+
+
 ## Flaches Gelände: fester Boden unter y = 0, dazu Mauern (Spalte -> Höhe). Merkt sich, was jemand abbaut.
 class FlatWorld extends WorldAccess:
 	var walls: Dictionary = {}
 	var dug: Array[Vector3i] = []
 
 	func _init(terrain: VoxelTerrain) -> void:
-		super(terrain, null, {}, WorldGenerator.new())
+		super(terrain, null, {}, FlatLand.new())
 
 	func is_solid(pos: Vector3i) -> bool:
 		return pos.y < int(walls.get(Vector2i(pos.x, pos.z), 0)) and pos not in dug
@@ -234,6 +239,23 @@ func test_behind_a_wall_people_walk_around_to_the_gate() -> void:
 	await _run(15.0)
 	assert_array(_world.dug).is_not_empty()  # Fremde graben sich weiter durch
 	assert_float(foe.global_position.z).is_less(29.0)
+
+
+## Beim Sammeln hat er sich dicht an der Mauer eingegraben. Dieses Loch kennt die Karte des Tors nicht: Er gräbt sich zur Seite heraus, nicht
+## unter der Mauer hindurch, obwohl das kürzer wäre. Nur wenn das nichts hilft, tut er es doch.
+func test_nobody_digs_through_the_wall_out_of_a_hole() -> void:
+	_ring()
+	_world.walls[Vector2i(0, 31)] = -2
+	var man: Villager = _unit(_village, Vector3(0.5, -2, 31.5), CARRIER)
+	man._goal = Vector3(0.5, 0, 26.5)
+	var hole := Vector3i(0, -2, 31)
+	var digs_to := func() -> int: return Walker.dig_cell(hole, AABB(man._goal, Vector3.ZERO), _world.is_solid, man._spared_columns(hole), man._dig_seen).z
+	assert_int(digs_to.call()).is_equal(30)  # ohne Tor bleibt nur die Mauer
+	_gate()
+	man._dig_seen.clear()
+	for i: int in 3:
+		assert_int(digs_to.call()).is_not_equal(30)
+	assert_bool(range(12).any(func(_i: int) -> bool: return digs_to.call() == 30)).is_true()
 
 
 func test_the_gate_draws_a_new_map_when_the_wall_has_changed() -> void:

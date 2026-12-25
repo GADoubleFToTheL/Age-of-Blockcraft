@@ -134,7 +134,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   15000 Felder, `MAP_STEP` je Bild und nur ein Tor je Bild), und alle Leute benutzen diese Karte. Neu gerechnet wird, wenn auf einem Weg daraus etwas steht oder
   wenn sie keinen Weg kennt und älter als 30 Sekunden ist. Kommt man laufend nicht ans Ziel (steiler Hang, frisch gegraben), führt sie zur nächsten Stelle
   daneben, dort sucht oder gräbt er weiter. Wer auf die Karte wartet (`_map_grows`), geht schon los, und wer ein Tor in der Nähe hat, gräbt erst, wenn er am
-  Ende seines Wegs noch einmal gefragt hat (`_asks_gate`).
+  Ende seines Wegs noch einmal gefragt hat (`_asks_gate`). Steckt er in einem Loch, das nicht auf der Karte ist
+  (selbst gegraben), gräbt er sich zuerst dorthin heraus, wo keine Mauer steht (`_spared_columns`).
 - **Anführer:** `village.leader` ist beim Spieler die Figur, beim Gegner eine Einheit (`"leader": true` in `data/units.json`). Er steht nicht in
   `village.units` und braucht keinen Platz im Dorf. Wer alle Einheiten samt Anführer braucht, nimmt `village.people()` oder `all_units()`.
   Beim Gegner entscheidet `AiVillage` über ihn: wann er wiederkommt, wen er angreift, wann er ganz verschwindet (kein Lager mehr oder Sieg).
