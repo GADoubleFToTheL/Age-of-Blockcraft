@@ -451,7 +451,7 @@ FÄHIGKEITEN: Tasten Q, C und T.
 
 ERFAHRUNG UND KLASSENBAUM (Taste K):
 - Erfahrung gibt es fürs Abbauen (harte Blöcke bringen mehr), für fertige
-  eigene Gebäude, besiegte Gegner (auch durch deine Soldaten) und Meilensteine.
+  eigene Gebäude, besiegte Gegner (auch durch deine Soldaten) und Ziele.
 - Es gibt 8 Stufen. Jeder Aufstieg bringt einen Klassenpunkt, und alle
   Fähigkeiten werden 10 % stärker. Die höchste Stufe erreichst du nach etwa
   100 Minuten (gerechnet, nicht im echten Spiel gestoppt).
@@ -1131,7 +1131,7 @@ AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
 - Forschungspunkte bekommst du durch:
   * die Denkerhütte (40 Holz, 10 Stein): bringt laufend Punkte
   * Sammeln: jeder Rohstoff, den Dorfbewohner ins Lager bringen
-  * Meilensteine, z. B. erstes Lager, erster Feuerstein, erstes Kupfer
+  * Ziele, z. B. erstes Lager, erster Feuerstein, erstes Kupfer
     (alle stehen auf der Seite "Ziele": Taste R, dann oben "Ziele" anklicken)
 - Taste R öffnet den Forschungsbaum, je Zeitalter eine Spalte. Kästchen
   anklicken = erforschen (kostet Punkte und etwas Rohstoffe, wirkt sofort).

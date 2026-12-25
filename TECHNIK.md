@@ -44,7 +44,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   `guide.gd` rechnet ohne Anzeige aus, welcher Schritt offen ist, `guide_card.gd` zeichnet den Kasten und stößt das Rechnen an: ein Bild nach
   jeder Änderung an Dorf, Inventar oder Forschung und einmal je Sekunde. Im Spielstand steht nur `guide_done`, alles andere ergibt sich aus dem Spiel.
   Ändern sich Texte, Kosten oder Fenster, `tools/messen/einfuehrung.gd` laufen lassen: Es tut nur, was im Kasten steht.
-- **Ziele** (im Spiel „Meilenstein“) stehen in `data/milestones.json`, Seite und Meldung lesen `"name"`, `"description"` und `"group"` von dort. Was geschieht,
+- **Ziele** (im Code `milestone`) stehen in `data/milestones.json`, Seite und Meldung lesen `"name"`, `"description"` und `"group"` von dort. Was geschieht,
   meldet das Spiel mit `Research.notice(Art, id, Anzahl)`: `item`, `building`, `age`, `unit` (Kämpfer), `craft`, `enchant` (Anzahl = Stufe), `people`
   (Anzahl = `head_count`). Was sich über die Partie summiert, zählt `Village.count` und meldet es selbst: `enemy` und `lost` (jemand fällt), `block` (die
   Figur baut ab, auch durch Sprengen), `leader`, `raid` (Angriff vorbei, Lager steht). Diese Zahlen (`Village.counts`) stehen im Spielstand, auch für die

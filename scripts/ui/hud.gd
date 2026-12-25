@@ -135,7 +135,7 @@ func show_hint(text: String, seconds: float = HINT_SECONDS) -> void:
 
 
 ## Kleiner Hinweis unter dem Fadenkreuz, z. B. „E: Schmiede benutzen“; leer blendet ihn aus.
-## Eigenes Label, damit er Meilenstein-Meldungen im normalen Hinweis nicht überschreibt.
+## Eigenes Label, damit er „Ziel geschafft: …“ im normalen Hinweis nicht überschreibt.
 func show_interact_hint(text: String) -> void:
 	_write(_interact_hint, text)
 	_interact_hint.visible = not text.is_empty()
@@ -184,7 +184,7 @@ func show_village(village: Village) -> void:
 		magic_tree.setup(village, _inventory, _items)
 		village.research.milestone.connect(func(title: String, points: int) -> void:
 			Sounds.ui("milestone")
-			show_hint("Meilenstein: %s! +%d Forschungspunkte" % [title, points], 4.0))
+			show_hint("Ziel geschafft: %s! +%d Forschungspunkte" % [title, points], 4.0))
 	inventory_window.setup_crafting(GameData.load_game(GameData.RECIPES_PATH), _buildings, village.research)
 	inventory_window.hint.connect(show_hint)
 	convert_window.setup(village, _inventory, _items)
@@ -200,6 +200,8 @@ func show_village(village: Village) -> void:
 	add_child(end_window)
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
+	# Eine Meldung ragte sonst links und rechts hinter dem Menü hervor. Ihre Zeit steht dort still, danach ist sie wieder da.
+	pause_menu.visibility_changed.connect(func() -> void: _hint.modulate.a = 0.0 if pause_menu.visible else 1.0)
 	_refresh_village()
 	_rebuild_build_bar()
 

@@ -826,7 +826,9 @@ func test_the_window_on_the_map_never_gets_in_the_way() -> void:
 	await _press("release_mouse")
 	await _press("release_mouse")
 	assert_object(player._window).is_same(hud.pause_menu)
+	var behind_the_menu: float = hud._hint.modulate.a
 	player._set_window(null)  # bliebe das Spiel angehalten, hinge der ganze Testlauf
+	assert_array([behind_the_menu, hud._hint.modulate.a]).is_equal([0.0, 1.0])  # keine halbe Meldung links und rechts hinter dem Menü
 	await _press("map_view")
 	assert_bool(map.active).is_false()
 	player._set_map_view(true)
