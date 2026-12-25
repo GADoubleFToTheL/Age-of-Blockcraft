@@ -337,6 +337,49 @@ ohne Schatten der Modelle Weite 6 +7,0 und +10,5 %, Weite 5,5 +6,7 %, dazu ohne 
 ## tempo.gd vor und nach den Fackeln (is_solid fragt jetzt eine Liste nach Block-Nummer), je drei Läufe abwechselnd, Rechenzeit je Spielschritt in ms, Zeichnen 5 / 9 ms
 Anfang vorher 2,1 / 1,8, jetzt 2,2 / 1,8; 80 Leute 6,3 / 5,3, jetzt 5,8 / 4,9; 140 Leute 8,1 / 8,2, jetzt 8,1 / 7,2; 200 Leute 9,8 / 9,0, jetzt 9,9 / 9,4:
 alle Größen mit Leuten zusammen -3 %, Streuung rund 10 %, also nicht messbar langsamer. is_solid allein: 437 Nanosekunden je Frage vorher, 395 jetzt
+## Karte in der Dämmerung (Fund der Prüfung): mittlere Helligkeit des Bildes / der Wiese neben dem Dorf, Uhr 0,67, 0,70, 0,73, 0,76, Nacht, morgens 0,95
+vorher 83/65, 72/54, 71/53, 70/53, 73/57, 72/55; jetzt 83/65, 72/54, 77/58, 75/58, 73/57, 76/59. Ausgeglichen auf freie Wiese allein (LIT 1 statt 0,75)
+stiege das Bild in der Dämmerung auf 84. Im Bild der Prüfung mit mehr freier Wiese lag die Dämmerung vorher bei 62, die Nacht bei 68
+## Eingang eines Stollens am Tag, mittlere Helligkeit des Bildes auf Stufe 1 bis 10 (nicht geändert): 95, 56, 49, 46, 60, 71, 73, 83, 90, 89
+Bis Stufe 4 ist der Himmel über dem Kopf ganz offen, die Lampe der Figur geht erst ab Stufe 5 an. Eine steilere Kurve hebt nur Stufe 5 bis 8 (71, 82, 80, 87),
+der Sprung nach Stufe 4 würde größer
+## 60 Fackeln zwischen zehn Sammlern, 25 Spielminuten in der friedlichen Welt: vorher 57 noch da, jetzt 60. Holz / Stein im Vorrat 477 / 241, jetzt 536 / 285
+
+# Leute in der Nacht (Fahrplan 4.2, Schritt E, Dezember 2026)
+## dorf.gd, Normal, RAID=tot, LEICHT=1, HZ=30: Angriffe; heimgebrachtes Holz bis Minute 30 / 60 / 90; Zeitalter 2, 3, 4 ab Minute („–“ = im Lauf nicht erreicht)
+## ohne = NACHT=1 WALD=240 (Stand vor Schritt E), mit = freie Leute nachts nahe am Lager, Bäume wachsen nach 200 Sekunden nach (so im Spiel)
+Schwer ohne:	15:6 22:9 29:12 36:15; 1945; 13,3 25,7 – (36 min)
+Schwer ohne:	15:6 22:9 29:12 36:15; 2099; 12,4 28,9 – (36 min)
+Schwer mit:	15:6 22:9 29:12 35:15 42:18 49:21 56:24 69:26 82:27; 1939 / 4626 / 6248; 13,9 29,0 38,4
+Schwer mit:	15:6 22:9 28:12 36:15; 1961; 15,1 28,9 – (36 min)
+Mittel ohne:	20:4 25:6 29:8 34:10 39:12 44:14 49:12 54:8 58:12; 1713 / 3597; 15,0 26,4 – (61 min)
+Mittel ohne:	20:4 25:6 29:8; 1666; 15,0 26,3 – (31 min)
+Mittel mit:	20:4 25:6 30:8 34:10 39:12 44:14 49:14 54:13 58:13 67:14 76:19 85:19; 1727 / 3910 / 5699; 15,0 25,1 55,8
+Mittel mit:	20:4 25:6 30:8 34:10 39:12 44:14 49:13 54:12 59:13; 1638 / 3618; 16,0 29,6 60,5 (61 min)
+Leicht ohne:	30:2 37:3 44:3; 1737; 30,0 – (47 min, es fehlte noch ein Zinnerz)
+Leicht ohne:	30:2 37:3 44:3 50:5 57:6; 1633 / 2161; 30,0 41,6 – (61 min)
+Leicht ohne:	30:2 37:3 43:3 50:3 57:5; 1786 / 1992; 30,0 45,0 – (61 min)
+Leicht mit:	30:2 37:3 44:3 50:3 57:3; 1766 / 2084; 30,0 58,3 – (61 min)
+Leicht mit:	30:2 37:3 43:3 50:3 60:6; 1906 / 2233; 30,0 41,0 – (61 min)
+Leicht mit:	30:2 37:3 44:3 50:3 57:5; 1954 / 2307; 30,0 47,6 – (61 min)
+Urteil, mittlerer Lauf mit gegen ohne Regel (erlaubt sind 3 min): Schwer Zeitalter 2 und 3 je 1,7 min später; Mittel 0 bis 0,5; Leicht Zeitalter 2 gleich, 3 2,6 später
+Gegen die älteren Läufe ohne Regel (W5, W6, MN, LN ganz oben und die zu 3.2; frühere Stände, meist 60 Schritte je Sekunde) käme Zeitalter 3 bei Schwer 4,2, bei
+Mittel 1,3, bei Leicht 3,9 min später, Zeitalter 4 bei Schwer 1,4 früher, bei Mittel 2,8 später. Gleiche Läufe liegen bis zu 17 min auseinander (Zinn ist Glück)
+Warum später: Treppen weit draußen ruhen nachts, solange in der Nähe etwas zu tun ist. Leicht bis Minute 45: Stein 1778 statt 2187, Zinn 11 statt 17 (im Mittel)
+Holz bis Minute 30: Schwer -4 %, Mittel gleich, Leicht +10 %. Angriffe zur gleichen Zeit; Schwer gleich groß; Mittel im Rahmen der älteren Läufe; Leicht in Minute 50
+immer 3 Mann, ohne Regel 3 bis 5
+## Welche Zahl für "regrow_seconds" (Mittel, 90 min, je ein Lauf mit der fertigen Regel); früher ohne Regel bis Minute 30 / 60: 1727 / 3698
+240:	20:4 25:6 30:8 35:10 40:12 44:14 50:9 54:5 59:10 68:14 77:17 86:23; 1488 / 3359 / 5098; 15,7 27,4 55,8
+220:	20:4 25:6 30:8 34:10 39:12 44:14 49:11 53:10 58:13 64:13 72:17 81:19; 1591 / 3526 / 5462; 15,1 28,3 56,3
+200:	siehe oben, erste Zeile „Mittel mit“. Erst damit ist das Holz wieder so viel wie ohne Regel
+## Freie Leute weiter als 24 Blöcke vom Lager, Anteil ihrer Zeit in Nacht 1, 2, 3 und 4, danach
+Schwer mit: 2 3 1 14, danach 38 und 57 %; 1 2 %. Schwer ohne: 24 18 %; 17 8 %
+Mittel mit: 9 9 30 54, danach 67 und 72 %. Mittel ohne: 30 12 30 67 %; 21 16 %
+Leicht mit: 3 15 32 62 %; 8 24 32 74 %; 16 21 67 72 %. Leicht ohne: 20 12 48 %; 18 18 44 74 %; 22 15 55 83 %
+Ab der dritten Nacht ist in der Nähe oft nichts mehr: Die Treppen fangen je Mann gezählt immer weiter draußen an (nach 45 Minuten im Mittel 25 Blöcke vom Lager)
+## Erste Fassung (nur Bäume zählen): nachts 17 bis 55 % weit draußen, weil auch Treppen weit hinausführen. Zweite (auch offen Liegendes in der Nähe): in drei Nächten
+rund 900 Lehm zu viel, eine große Grube neben dem Lager. Jetzt gräbt nachts niemand etwas ab, was dem Dorf nicht fehlt
+## Rechenzeit der Suche je Mann (eigenes Skript): am Tag 0,5 ms, nachts mit Arbeit in der Nähe 0,5, ohne 1,2 bis 1,3 (längste 3,1, am Tag 2,7), einmal je Weg
 
 # Einführung „Nächster Schritt“ (Fahrplan 2.7, Dezember 2026)
 ## einfuehrung.gd, je ein Lauf, 20 Sekunden Bedenkzeit je Schritt, Stufe Mittel. Fertig nach Minute: Lager, Forschung, Kaserne, Soldat, Hütte

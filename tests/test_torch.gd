@@ -296,12 +296,12 @@ func test_the_evening_tells_about_torches() -> void:
 	_access.place(_feet, "torch")
 	assert_str(evening.call()).is_empty()
 	_access.remove(_feet)
-	assert_str(evening.call()).is_equal("Es wird dunkel. Fackeln brauchen die Forschung „Feuer“. Freie Leute bleiben nachts nahe am Lager.")
+	assert_str(evening.call()).is_equal("Es wird dunkel. Fackeln brauchen die Forschung „Feuer“. Freie Leute bleiben nachts lieber nahe am Lager.")
 	assert_str(evening.call()).is_empty()
 	_world._told_dusk = false
 	_world._daylight.hold(0.6)
 	_world._process(0.0)
-	for step: Array in [[0.7, true, ""], [0.72, false, "Es wird dunkel. Fackeln brauchen die Forschung „Feuer“. Freie Leute bleiben nachts nahe am Lager."]]:  # der Bau-Hinweis geht vor, dann kommt er nach
+	for step: Array in [[0.7, true, ""], [0.72, false, "Es wird dunkel. Fackeln brauchen die Forschung „Feuer“. Freie Leute bleiben nachts lieber nahe am Lager."]]:  # der Bau-Hinweis geht vor, dann kommt er nach
 		hint.text = ""
 		_world._player._build_mode.active = step[1]
 		_world._daylight.hold(step[0])
@@ -309,7 +309,7 @@ func test_the_evening_tells_about_torches() -> void:
 		assert_str(hint.text).is_equal(step[2])
 	_world._told_dusk = false
 	research.researched["fire"] = true
-	assert_str(evening.call()).is_equal("Es wird dunkel. Fackeln (Holz über Stock) machen Licht. Freie Leute bleiben nachts nahe am Lager.")
+	assert_str(evening.call()).is_equal("Es wird dunkel. Fackeln (Holz über Stock) machen Licht. Freie Leute bleiben nachts lieber nahe am Lager.")
 	research.researched.erase("fire")
 
 
