@@ -442,7 +442,7 @@ def blasebalg(h, nach, um_y, auf=0.30, lang=0.56, breit=0.40, fuss=0.26):
     h.quader((0, fuss / 2, lang * 0.55), (breit * 0.62, fuss, lang * 0.42), feld="fels", fase=0.03, ohne="uo"); stellen(h, von, nach, um_y=um_y)
 
 
-def markise(h, innen, aussen, zeilen=4, spalten=6, bauch=0.07, streifen=(0.18, 0.5, 0.82), breit=0.12, volant=0.17):
+def markise(h, innen, aussen, zeilen=4, spalten=6, bauch=0.07, streifen=(0.18, 0.5, 0.82), breit=0.12, volant=0.17, luft=0.014):
     """Sonnendach aus Tuch zwischen zwei Stangen (innen: die hohe, aussen: die niedrige, je zwei Punkte). An der Außenkante und an beiden Enden hängt ein gezackter Behang, darauf laufen helle Streifen."""
     i0, i1 = np.asarray(innen, float); a0, a1 = np.asarray(aussen, float)
     if np.cross(a0 - i0, i1 - i0)[1] < 0: i0, i1, a0, a1 = i1, i0, a1, a0
@@ -451,7 +451,7 @@ def markise(h, innen, aussen, zeilen=4, spalten=6, bauch=0.07, streifen=(0.18, 0
     for linie, weg, n in ((G[-1], raus, spalten * 2), (G[::-1, -1], laengs, zeilen * 2), (G[:, 0], -laengs, zeilen * 2)):  # Behang: außen, dann die beiden Enden
         s = np.linspace(0, 1, n + 1); p = np.stack([np.interp(s, np.linspace(0, 1, len(linie)), linie[:, k]) for k in range(3)], 1) + weg * 0.012 + v3(0, 0.012, 0); h.tuch([p, p + weg * 0.018 - OBEN * volant * 0.55, p + weg * 0.012 - OBEN * volant * (0.55 + 0.45 * (np.arange(n + 1) % 2) * h.r.uniform(0.85, 1.15, n + 1))[:, None]], "tuch", 0.018, farbe=v3(0.94, 0.94, 0.94), seiten=(0, 1, 0.55, 1))
     lang = np.sqrt(((G[-1, -1] - G[-1, 0]) ** 2).sum()); q = breit / lang / 2
-    for u in streifen: streif(h, G, u - q, u + q)
+    for u in streifen: streif(h, G, u - q, u + q, luft)
     return G
 
 
@@ -905,53 +905,332 @@ def fenster(h, ort, breit=0.42, hoch=0.50, um_y=0.0, laden=True, farbe=(0.62, 0.
 def stone_house(h):
     """Steinhaus: unten Bruchstein, darüber ragt ein Geschoss aus Fachwerk vor, langes Schieferdach mit einem Zwerchgiebel. Links steigt ein breiter Kamin aus Bruchstein an der Giebelwand auf, rechts sitzt ein kleiner auf dem Dach.
     Hier wohnen viele: Zwischen Kamin und Giebel trocknet die Wäsche, aus dem Giebelfenster hängt das Federbett mit einem Herz."""
-    r = h.r; dunkel = v3(0.72, 0.58, 0.52); u, o = (-1.72, -1.26, 1.86, 1.26, -0.02), (-1.70, -1.24, 1.83, 1.24, 1.56); mauer(h, u, o, 2, bauch=0.015, teile=3); ecksteine(h, u, o, 0.02, 1.52, (1, 2, 3, 0), hoch=(0.26, 0.40), lang=(0.36, 0.54), kurz=(0.20, 0.30), vor=0.02)
+    r = h.r; dunkel = v3(0.72, 0.58, 0.52); u, o = (-1.72, -1.26, 1.86, 1.26, -0.02), (-1.70, -1.24, 1.83, 1.24, 1.56); mauer(h, u, o, 2, bauch=0.015, teile=3); ecksteine(h, u, o, 0.02, 1.52, (1, 2, 3, 0), hoch=(0.34, 0.50), lang=(0.36, 0.54), kurz=(0.20, 0.30), vor=0.02)
     x0, x1, zw, y0, y1 = -1.72, 1.86, 1.40, 1.56, 2.58; flaeche(h, [(x0, 1.565, -zw), (x1, 1.565, -zw), (x1, 1.565, zw), (x0, 1.565, zw)], "bretter", 3, farbe=v3(0.6, 0.55, 0.55))
-    for x in np.linspace(-1.50, 1.66, 7): h.balken((x + r.normal() * 0.02, 1.50, 1.12), (x, 1.50, 1.475), 0.13, 0.13, 0.0, 1, enden=(None, "hirn4"), farbe=dunkel)
-    for a, b, aus, st_, sb in (((x0, zw), (x1, zw), (0, 1), (0, 0.13, 0.33, 0.80, 1), ((0.01, 0.12), (0.99, 0.94))), ((x1, -zw), (x0, -zw), (0, -1), (0, 0.24, 0.52, 0.76, 1), ((0.02, 0.22), (0.98, 0.78))), ((x1, zw), (x1, -zw), (1, 0), (0, 0.32, 0.68, 1), ((0.03, 0.29), (0.97, 0.71))), ((x0, -zw), (x0, zw), (-1, 0), (0, 0.24, 0.76, 1), ((0.03, 0.22), (0.97, 0.78)))): fachwerk(h, a, b, y0, y1, aus, st_, sb, farbe=dunkel)
+    for x in np.linspace(-1.50, 1.66, 6): h.balken((x + r.normal() * 0.02, 1.50, 1.12), (x, 1.50, 1.475), 0.14, 0.13, 0.0, 1, enden=(None, "hirn4"), farbe=dunkel)
+    for a, b, aus, st_, sb in (((x0, zw), (x1, zw), (0, 1), (0, 0.13, 0.33, 0.80, 1), ((0.01, 0.12), (0.99, 0.94))), ((x1, -zw), (x0, -zw), (0, -1), (0, 0.24, 0.52, 0.76, 1), ((0.02, 0.22), (0.98, 0.78))), ((x1, zw), (x1, -zw), (1, 0), (0, 0.32, 0.68, 1), ((0.03, 0.29), (0.97, 0.71))), ((x0, -zw), (x0, zw), (-1, 0), (0, 0.24, 0.76, 1), ())): fachwerk(h, a, b, y0, y1, aus, st_, sb, farbe=dunkel)
     # Dach. Der Zwerchgiebel schneidet vorn ein Dreieck heraus: links und rechts davon liegen die Schiefer bis an die Kehle
     z, y = np.array([1.80, 1.36, 0.92, 0.46, 0.0]), np.array([2.42, 2.76, 3.16, 3.62, 4.10]); a0, a1, dx, db, yt, yf = -2.02, 2.20, 0.42, 0.90, 2.58, 3.84; st = np.concatenate([[0], np.cumsum(np.hypot(np.diff(z), np.diff(y)))]); st /= st[-1]; t = np.linspace(0, 1, 9); ort = lambda k, q, x: v3(x, np.interp(q, st, y), k * np.interp(q, st, z)); kehle = db * np.clip(1 - (np.interp(t, st, y) - yt) / (yf - yt), 0, 1); dach = lambda v: np.interp(v, y, z)
     def lage(K, halb, quer, reihen, stueck): s = np.concatenate([[0], np.cumsum(np.sqrt((np.diff(K, axis=0) ** 2).sum(1)))]); s /= s[-1]; schindeln(h, K, quer, lambda q: np.interp(q, s, halb), "schiefer", reihen, stueck, 0.045, schief=2.0, luft=0.015)
-    for k, l, m in ((1, a0 + 0 * t, dx - kehle), (1, dx + kehle, a1 + 0 * t), (-1, a0 + 0 * t, a1 + 0 * t)): lage(np.array([ort(k, q, (a + b) / 2) for q, a, b in zip(t, l, m)]), (m - l) / 2, (k, 0, 0), 6, 0.44)
+    for k, l, m in ((1, a0 + 0 * t, dx - kehle), (1, dx + kehle, a1 + 0 * t), (-1, a0 + 0 * t, a1 + 0 * t)): lage(np.array([ort(k, q, (a + b) / 2) for q, a, b in zip(t, l, m)]), (m - l) / 2, (k, 0, 0), 6 if k > 0 else 5, 0.44 if k > 0 else 0.50)
     haut = lambda o: h.loft([[a, b, b - v3(0, 0.09, 0), a - v3(0, 0.09, 0)] for a, b in o], "bretter", "v", kappen=("brett1", None), farbe=v3(0.30, 0.31, 0.40))
-    for k, l, m, von in ((1, a0, dx - db + 0.03, 0), (1, dx + db - 0.03, a1, 0), (1, dx - db, dx + db, 0.34), (-1, a0, a1, 0)): haut([(ort(k, q, l), ort(k, q, m)) for q in np.linspace(von, 1, 5)])
+    for k, l, m, von in ((1, a0, dx - db + 0.03, 0), (1, dx + db - 0.03, a1, 0), (1, dx - db, dx + db, 0.34), (-1, a0, a1, 0)): haut([(ort(k, q, l), ort(k, q, m)) for q in np.linspace(von, 1, 4)])
     for s in (-1, 1):
         q = np.linspace(0, 1, 4); Y = yt + (yf - yt) * q; vorn = np.full(4, 1.76); hint = dach(Y) - 0.05; X = dx + s * db * (1 - q); lage(np.stack([X, Y, (vorn + hint) / 2], 1), (vorn - hint) / 2, (0, 0, -s), 4, 0.40); haut([(v3(a, b, c), v3(a, b, d)) for a, b, c, d in zip(X, Y, vorn, hint)])
         h.balken((dx + s * (db + 0.02), yt - 0.02, 1.72), (dx - s * 0.02, yf + 0.02, 1.72), 0.13, 0.17, 0.0, 1, enden=("hirn4", None), farbe=dunkel)
         for x in (a0 + 0.05, a1 - 0.05): h.balken((x, 2.42, s * 1.78), (x, 4.13, 0), 0.13, 0.18, 0.0, 1, enden=("hirn4", None), farbe=dunkel)
-        for k, x in ((-1, x0 - 0.02), (1, x1 + 0.02)): pass
     h.balken((a0 - 0.05, 4.15, 0), (a1 + 0.05, 4.16, 0), 0.17, 0.15, 0.01, 1, farbe=dunkel); h.balken((dx, yf + 0.05, 1.86), (dx, yf + 0.05, 0.10), 0.14, 0.13, 0.0, 1, enden=("hirn4", None), farbe=dunkel)
     for k, x in ((-1, x0 - 0.03), (1, x1 + 0.03)): von = len(h.stuecke); giebel(h, -1.40, 1.40, 2.52, lambda q: np.interp(abs(q), z[::-1], y[::-1]) - 0.05, 0.0, 1, (0.30, 0.46)); stellen(h, von, (x, 0, 0), um_y=90 * k, ganz=False)
     h.deckel([(dx - 0.86, 2.56, 1.45), (dx + 0.86, 2.56, 1.45), (dx, 3.80, 1.45)], "putz", zeigt=(0, 0, 1), farbe=v3(1, 0.98, 0.95)); h.balken((dx - 0.50, 3.28, 1.45), (dx + 0.50, 3.29, 1.45), 0.12, 0.11, 0.0, 1, enden=(None, None), farbe=dunkel); h.balken((dx, 3.30, 1.45), (dx, 3.82, 1.45), 0.12, 0.12, 0.0, 1, enden=(None, None), oben=v3(1, 0, 0), farbe=dunkel)
-    fenster(h, (dx, 2.98, 1.46), 0.62, 0.50, 0, False)
+    fenster(h, (dx, 2.98, 1.46), 0.70, 0.50, 0, False)
     # Kamine
     k = [(-2.0, -0.62, -1.56, 0.52), (-1.99, -0.60, -1.57, 0.50), (-1.98, -0.36, -1.54, 0.26), (-1.96, -0.32, -1.55, 0.20)]
     for (a, ya), (b, yb), n in (((k[0], -0.02), (k[1], 1.60), 2), ((k[1], 1.60), (k[2], 2.10), 1), ((k[2], 2.10), (k[3], 4.72), 3)): mauer(h, (*a, ya), (*b, yb), n, bauch=0.010)
-    ecksteine(h, (*k[2], 2.1), (*k[3], 4.72), 3.0, 4.66, (0, 3, 2, 1), hoch=(0.24, 0.36), lang=(0.26, 0.34), kurz=(0.16, 0.22), vor=0.018); h.quader((-1.755, 4.78, -0.06), (0.60, 0.13, 0.70), fase=0.03, uneben=0.06); [h.quader((-1.755, 4.94, -0.06 + q), (0.42, 0.22, 0.12), fase=0, uneben=0.08, ohne="uo", kante=30) for q in (-0.24, 0.0, 0.24)]; h.quader((-1.75, 5.09, -0.06), (0.54, 0.09, 0.66), fase=0.025, uneben=0.08)
-    mauer(h, (1.06, -0.74, 1.50, -0.30, 3.20), (1.09, -0.71, 1.47, -0.33, 4.46), 2, "ziegel" if False else "bruchstein", 0.01, teile=1); h.quader((1.28, 4.50, -0.52), (0.54, 0.11, 0.54), fase=0.03, uneben=0.06)
-    for q in (-0.11, 0.11): h.gedreht((1.28 + q, 4.54, -0.52), [(0.075, 0), (0.085, 0.16 + q * 0.4), (0.105, 0.19 + q * 0.4), (0.075, 0.24 + q * 0.4)], 7, "lehm", kante=50, strecken=(1, 0), kappen=(None, "kohle"), farbe=v3(1, 0.62, 0.48))
+    ecksteine(h, (*k[2], 2.1), (*k[3], 4.72), 3.0, 4.66, (0, 3), hoch=(0.30, 0.44), lang=(0.26, 0.34), kurz=(0.16, 0.22), vor=0.018); h.quader((-1.755, 4.78, -0.06), (0.60, 0.13, 0.70), fase=0.03, uneben=0.06); [h.quader((-1.755, 4.94, -0.06 + q), (0.42, 0.22, 0.12), fase=0, uneben=0.08, ohne="uo", kante=30) for q in (-0.23, 0.23)]; h.quader((-1.75, 5.09, -0.06), (0.54, 0.09, 0.66), fase=0.025, uneben=0.08)
+    mauer(h, (1.06, -0.74, 1.50, -0.30, 3.20), (1.09, -0.71, 1.47, -0.33, 4.46), 2, bauch=0.01, teile=1); h.quader((1.28, 4.50, -0.52), (0.54, 0.11, 0.54), fase=0.03, uneben=0.06)
+    for q in (-0.11, 0.11): h.gedreht((1.28 + q, 4.54, -0.52), [(0.075, 0), (0.082, 0.17 + q * 0.4), (0.105, 0.23 + q * 0.4)], 6, "lehm", kante=50, strecken=(1, 0), kappen=(None, "kohle"), farbe=v3(1, 0.62, 0.48))
     # Federbett im Giebelfenster, darauf das Kissen
-    von = len(h.stuecke); G = np.array([[(dx + a * (1 + 0.03 * SIN(i * 1.9)), b - 0.035 * (i == 5) * COS(a * 9), c + 0.018 * SIN(a * 8 + i * 0.9) * (i > 1)) for a in np.linspace(-0.40, 0.40, 6)] for i, (c, b) in enumerate(((1.42, 2.80), (1.50, 2.86), (1.63, 2.82), (1.665, 2.60), (1.650, 2.30), (1.665, 1.97)))]); h.tuch(G, "tuch", 0.055); aufnaeher(h, G, HERZ, 0.5, 0.62, 0.29, luft=0.026); [streif(h, G, *q, luft=0.012) for q in ((0.03, 0.12), (0.88, 0.97))]; h.quader((dx + 0.02, 2.945, 1.53), (0.50, 0.14, 0.26), feld="leinen", fase=0.05, uneben=0.12, farbe=v3(1, 0.98, 0.92)); stellen(h, von)
+    von = len(h.stuecke); G = np.array([[(dx + a * (1 + 0.03 * SIN(i * 1.9)), b - 0.035 * (i == 4) * COS(a * 9), c + 0.018 * SIN(a * 8 + i * 0.9) * (i > 1)) for a in np.linspace(-0.50, 0.50, 5)] for i, (c, b) in enumerate(((1.46, 2.84), (1.62, 2.84), (1.660, 2.55), (1.650, 2.25), (1.665, 1.94)))]); h.tuch(G, "tuch", 0.055); aufnaeher(h, G, HERZ, 0.5, 0.66, 0.33, luft=0.040); [streif(h, G, *q, luft=0.012) for q in ((0.03, 0.12), (0.88, 0.97))]; h.quader((dx + 0.02, 2.945, 1.53), (0.56, 0.14, 0.26), feld="leinen", fase=0.05, uneben=0.12, farbe=v3(1, 0.98, 0.92)); stellen(h, von)
     # Wäscheleine vom Kamin zum Giebel
     von = len(h.stuecke); A, B = v3(-1.66, 4.34, 0.22), v3(dx, 4.26, 1.70); leine = lambda q: zug(A, B, q) - OBEN * 0.55 * q * (1 - q); quer = eins((B - A) * [1, 0, 1]); n_ = np.cross(quer, OBEN); h.stamm((dx, yf, 1.70), (dx, 4.34, 1.70), 0.032, 0.028, 0.0, 1, 5, "stange", (None, "hirn3")); h.seil([leine(q) for q in np.linspace(0, 1, 6)], 0.012, 3)
     def stoff(q0, q1, lang, zeilen=4, spalten=4, weit=0.0, tief=0.0): return np.array([[leine(q) - OBEN * (tief + lang * v) + n_ * (0.05 * SIN(v * 2.4 + q * 9) * v + 0.02 * SIN(q * 40) * v) + quer * weit * v * (2 * (q - q0) / (q1 - q0) - 1) for q in np.linspace(q0, q1, spalten)] for v in np.linspace(0, 1, zeilen)])
-    G = stoff(0.10, 0.36, 0.62); h.tuch(G, "tuch", 0.016); [streif(h, G, *q, luft=0.010) for q in ((0.10, 0.22), (0.78, 0.90))]; h.tuch(stoff(0.485, 0.615, 0.60, 3, 3, 0.05), "tuch", 0.016); [h.tuch(stoff(a, b, 0.24, 2, 2), "tuch", 0.016) for a, b in ((0.43, 0.49), (0.61, 0.67))]; h.tuch(stoff(0.74, 0.86, 0.46, 3, 3), "leinen", 0.016, "haus", farbe=v3(1, 0.98, 0.92)); stellen(h, von)
+    G = stoff(0.09, 0.40, 0.74); h.tuch(G, "tuch", 0.016); [streif(h, G, *q, luft=0.010) for q in ((0.10, 0.22), (0.78, 0.90))]; h.tuch(stoff(0.52, 0.65, 0.62, 3, 3, 0.05), "tuch", 0.016); [h.tuch(stoff(a, b, 0.24, 2, 2), "tuch", 0.016) for a, b in ((0.465, 0.53), (0.64, 0.705))]; h.tuch(stoff(0.77, 0.89, 0.46, 3, 3), "leinen", 0.016, "haus", farbe=v3(1, 0.98, 0.92)); stellen(h, von)
     # Vorn: Tür, Fenster, Bank
     for i in range(3): h.brett((-0.66 + i * 0.21, 0.03, 1.29), (-0.66 + i * 0.21, 1.20, 1.275), 0.205, 0.05, v3(0, 0, 1), enden=(None, None), krumm=0.0, farbe=v3(0.86, 0.72, 0.62))
     for q in (0.30, 0.92): h.brett((-0.78, q, 1.325), (-0.12, q + 0.01, 1.32), 0.08, 0.03, v3(0, 0, 1), "eisen", krumm=0.0, farbe=EISEN)
-    for s in (-1, 1): [h.quader((-0.45 + s * 0.40, q, 1.29), (0.16, 0.38, 0.17), fase=0.025, uneben=0.08, ohne="hu") for q in (0.21, 0.60, 0.98)]
+    for s in (-1, 1): [h.quader((-0.45 + s * 0.40, q, 1.29), (0.16, 0.56, 0.17), fase=0, uneben=0.10, ohne="huo", kante=30) for q in (0.30, 0.88)]
     h.quader((-0.45, 1.27, 1.29), (1.02, 0.20, 0.19), fase=0.03, uneben=0.07, ohne="h"); h.quader((-0.45, 0.045, 1.38), (0.78, 0.09, 0.20), fase=0.02, uneben=0.06, ohne="uh")
     fenster(h, (0.86, 0.94, 1.26), 0.44, 0.46); fenster(h, (-1.28, 0.98, 1.26), 0.26, 0.36, 0, False)
     for x in (-0.89, 1.50): fenster(h, (x, 2.09, 1.455), 0.36 if x > 0 else 0.42, 0.46, 0, x < 0)
     fenster(h, (1.915, 2.09, 0.0), 0.44, 0.46, 90); fenster(h, (-0.38, 2.09, -1.455), 0.40, 0.46, 180)
-    h.brett((0.44, 0.36, 1.375), (1.34, 0.37, 1.375), 0.20, 0.05, krumm=0.0); [h.quader((x, 0.17, 1.37), (0.10, 0.34, 0.17), feld="balken0", fase=0, ohne="ou") for x in (0.58, 1.20)]; korb(h, (0.70, 0.385, 1.37), 0.105, 0.15); topf(h, (1.17, 0.385, 1.37), 0.085, 0.17)
-    # Hinten Brennholz und Regenfass
-    holzstapel(h, 0.10, 1.40, 0.0, 0.80, -1.48, -1.25, 0.10); fass(h, (-1.10, 0, -1.37), 0.13, 0.46, "wasser") if False else None
+    h.brett((0.44, 0.36, 1.375), (1.34, 0.37, 1.375), 0.20, 0.05, krumm=0.0); [h.quader((x, 0.17, 1.37), (0.10, 0.34, 0.17), feld="balken0", fase=0, ohne="ou") for x in (0.58, 1.20)]; korb(h, (1.12, 0.385, 1.37), 0.105, 0.15)
+    # Hinten Brennholz
+    holzstapel(h, 0.10, 1.40, 0.0, 0.80, -1.48, -1.25, 0.10)
     geruest(h, 2.0, 1.5); laterne(h, (0.10, 1.12, 1.385), 0.40)  # am vorstehenden Geschoss, neben der Tür
 
 
+# Ritterhelm mit Sehschlitzen (kein Turm: Weiß auf Rot steht er in Stadt- und Staatswappen), aufgeschlagenes Buch mit Zeilen
+HELM = [[(-0.52, -0.95), (0.34, -0.95), (0.60, -0.34), (0.80, 0.10), (0.62, 0.46), (0.28, 0.72), (-0.26, 0.76), (-0.58, 0.52), (-0.64, 0.0)], [(-0.10, 0.82), (0.06, 1.14), (-0.34, 1.28), (-0.80, 1.10), (-1.08, 0.66), (-1.04, 0.24), (-0.80, 0.58), (-0.46, 0.84)]]  # von der Seite, mit wehendem Busch. Von vorn wird er im Kleinen zum Totenkopf
+SCHLITZ = [[(-0.06, 0.12), (0.84, 0.00), (0.84, 0.17), (-0.06, 0.29)]] + [[(x - 0.055, y - 0.055), (x + 0.055, y - 0.055), (x + 0.055, y + 0.055), (x - 0.055, y + 0.055)] for x, y in ((0.34, -0.26), (0.14, -0.40), (0.28, -0.60))]
+BUCH = [[(-1.0, 0.44), (-1.0, -0.52), (-0.52, -0.42), (-0.05, -0.58), (-0.05, 0.40), (-0.52, 0.56)], [(1.0, 0.44), (0.52, 0.56), (0.05, 0.40), (0.05, -0.58), (0.52, -0.42), (1.0, -0.52)]]
+ZEILEN = [[(s * 0.50 - 0.32, y), (s * 0.50 + 0.32, y), (s * 0.50 + 0.32, y + 0.10), (s * 0.50 - 0.32, y + 0.10)] for s in (-1, 1) for y in (0.22, -0.03, -0.28)]
+
+
+def rundmauer(h, mitte, bahnen, ecken=16, schief=0.010):
+    """Runder Turm aus Bruchstein. bahnen: [(Radius, Höhe), …] von unten nach oben, jede höchstens einen Block hoch. Gibt ring(Radius, Höhe) zurück, damit alles Weitere auf demselben Rund sitzt."""
+    r = h.r; w = np.arange(ecken) * 2 * PI / ecken; k = 1 + r.normal(0, schief, ecken); ring = lambda q, y: np.stack([mitte[0] + SIN(w) * q * k, np.full(ecken, float(y)), mitte[1] + COS(w) * q * k], 1); f = v3(1, 1, 1) * r.uniform(0.94, 1.0); v = r.random()
+    for (q0, y0), (q1, y1) in zip(bahnen, bahnen[1:]): h.loft([ring(q0, y0), ring(q1, y1)], "bruchstein", "u", kante=40, strecken=(1, 1 - min(1, y1 - y0)), versatz=int(v * 997) if 2 * PI * max(q0, q1) > 3.9 else v, farbe=f)  # weite Runden wiederholen das Bild, enge nehmen einen Ausschnitt
+    return ring
+
+
+def kegeldach(h, mitte, profil, ecken=10, feld="schiefer", dick=0.045):
+    """Spitzes rundes Dach: je Lage ein Kranz, um eine halbe Schindel versetzt, jede zeigt ihr eigenes Bild. profil: [(Radius, Höhe), …] von der Traufe zur Spitze."""
+    r = h.r; zellen = [n for n in FELDER if n.startswith(feld)]
+    for i, ((q0, y0), (q1, y1)) in enumerate(zip(profil, profil[1:])):
+        w = (np.arange(ecken) + 0.5 * (i % 2)) * 2 * PI / ecken; ring = lambda q, y, u=0.0: np.stack([mitte[0] + SIN(w) * q, y + r.normal(0, u, ecken), mitte[1] + COS(w) * q], 1); z = np.array([FELDER[n][:4] for n in r.choice(zellen, ecken)], float)
+        if i == 0: h.deckel(ring(q0 + dick, y0 - dick), "bretter", zeigt=-OBEN, farbe=v3(0.55, 0.52, 0.55))
+        h.loft([ring(q0 + dick, y0 - dick, 0.012), ring(q1 + dick * 0.3, y1)], feld, uv=(np.stack([z[:, :2] + z[:, 2:] * [0, 1], z[:, :2]]), np.stack([z[:, :2] + z[:, 2:], z[:, :2] + z[:, 2:] * [1, 0]])), kante=15, farbe=v3(1, 1, 1) * r.uniform(0.86, 1.0))
+
+
+def zinnen(h, lagen, breit, hoch, dick, fase=0.03):
+    """Zinnen auf einer Mauer. lagen: [(x, y, z, Blickrichtung in Grad)], y ist die Oberkante der Mauer."""
+    for x, y, z, grad in lagen: a = np.radians(grad); d = v3(breit, hoch, dick) * h.r.uniform(0.92, 1.08, 3); h.quader((x, y + d[1] / 2 - 0.02, z), d, achsen=[(COS(a), 0, -SIN(a)), (0, 1, 0), (SIN(a), 0, COS(a))], fase=fase, uneben=0.07, ohne="u")
+
+
+def bogen(h, ort, breit, hoch, dick=0.17, tief=0.17, steine=7):
+    """Rundbogen aus Keilsteinen auf zwei Pfosten, Blick nach +z. ort: Mitte der Schwelle auf der Wand. Gibt den Umriss der Öffnung zurück, von unten rechts über den Bogen nach unten links."""
+    c = np.asarray(ort, float); q = breit / 2; k = hoch - q; r = h.r; n = max(1, round(k / 0.5))
+    for i in range(steine): a = PI * (i + 0.5) / steine; h.quader(c + v3(COS(a) * (q + dick / 2), k + SIN(a) * (q + dick / 2), 0), (PI * (q + dick * 0.62) / steine, dick * r.uniform(0.95, 1.12), tief), achsen=[(SIN(a), -COS(a), 0), (COS(a), SIN(a), 0), (0, 0, 1)], fase=0.022, uneben=0.06, ohne="h")
+    for s in (-1, 1): [h.quader(c + v3(s * (q + dick / 2), k * (i + 0.5) / n, 0), (dick * r.uniform(1.0, 1.25), k / n, tief), fase=0.022, uneben=0.06, ohne="hu") for i in range(n)]
+    return np.array([c + v3(q, 0, 0)] + [c + v3(COS(a) * q, k + SIN(a) * q, 0) for a in np.linspace(0, PI, 9)] + [c + v3(-q, 0, 0)])
+
+
+def fahne(h, breit, lang, zipfel=0.16, zeilen=6, spalten=5, wellen=0.025):
+    """Hängendes Tuch, Blick nach +z, die Mitte der Oberkante liegt bei (0, 0, 0), unten eine Spitze (zipfel > 0) oder ein Schwalbenschwanz (zipfel < 0). Gibt das Gitter für Zeichen und Streifen zurück."""
+    a, b = h.r.random(2) * 6.28; G = np.array([[(x * breit * (1 - 0.05 * v + 0.02 * SIN(v * 9 + a)), -lang * v - zipfel * (1 - abs(2 * x)) * (v == 1), wellen * v * (SIN(x * 9 + b + v * 2) + 1)) for x in np.linspace(-0.5, 0.5, spalten)] for v in np.linspace(0, 1, zeilen)]); h.tuch(G, "tuch", 0.022); return G
+
+
+def wimpel(h, fuss, hoch, lang=1.05, grad=-26.0):
+    """Fahnenstange mit Schwalbenschwanz im Wind. fuss: unten, hoch: Länge der Stange."""
+    f = np.asarray(fuss, float); o = f + v3(0.02, hoch, 0); h.stamm(f, o, 0.034, 0.026, 0.01, 1, 4, "stange", (None, "hirn3")); w = np.radians(grad); laengs, quer = v3(COS(w), 0, SIN(w)), v3(-SIN(w), 0, COS(w))
+    h.tuch([[o + v3(0, -0.06 - 0.42 * v * (1 - 0.30 * a) - 0.06 * a, 0) + laengs * (a * lang * (1 - 0.25 * (1 - abs(2 * v - 1)))) + quer * (0.08 * a * SIN(a * 6.0 + v * 0.6)) for a in np.linspace(0, 1, 6)] for v in np.linspace(0, 1, 3)], "banner", 0.018)
+
+
+def castle(h):
+    """Burg: ein dicker runder Turm mit Zinnen, an ihm ein schlankes Treppentürmchen mit Schieferspitze und Wimpel. Davor eine niedrige Ringmauer mit zwei Ecktürmen und dem Torbau, das Fallgitter ist halb oben.
+    Vom Turm hängt ein langes Tuch mit einem Topfhelm: Hier lernen Ritter."""
+    r = h.r; cx, cz = 0.0, -0.52; auf = lambda q, grad, y: v3(cx + SIN(np.radians(grad)) * q, y, cz + COS(np.radians(grad)) * q)
+    flaeche(h, [(-2.6, 0.02, 1.8), (2.6, 0.02, 1.8), (2.6, 0.02, -2.2), (-2.6, 0.02, -2.2)], "fels", 3, farbe=v3(0.80, 0.78, 0.80))
+    # Ringmauer mit Zinnen
+    for x0, z0, x1, z1, seiten in ((-2.86, -2.40, -2.50, 1.80, (1, 2, 3)), (2.50, -2.40, 2.86, 1.80, (1, 2, 3)), (-2.40, 1.62, -0.90, 1.98, (0, 2)), (0.90, 1.62, 2.40, 1.98, (0, 2)), (-2.52, -2.40, -0.90, -2.06, (0, 2)), (0.90, -2.40, 2.52, -2.06, (0, 2))): mauer(h, (x0, z0, x1, z1, -0.02), (x0 + 0.02, z0 + 0.02, x1 - 0.02, z1 - 0.02, 1.46), 2, bauch=0.008, dach="fels", teile=2, seiten=seiten)
+    zinnen(h, [(s * 2.68, 1.46, z, 90) for s in (-1, 1) for z in (-2.16, -1.36, -0.56, 0.24, 1.04)] + [(s * x, 1.46, 1.80, 0) for s in (-1, 1) for x in (1.24, 1.84)] + [(s * 1.90, 1.46, -2.23, 0) for s in (-1, 1)], 0.44, 0.34, 0.32, 0)
+    ecksteine(h, (-2.86, -2.40, 2.86, 1.8, -0.02), (-2.84, -2.38, 2.84, 1.8, 1.46), 0.02, 1.44, (0, 1), hoch=(0.32, 0.46), vor=0.02)
+    for s in (-1, 1):
+        m = (s * 2.46, 1.80); ring = rundmauer(h, m, [(0.50, -0.02), (0.46, 0.92), (0.44, 1.84)], 10); h.loft([ring(0.44, 1.80), ring(0.56, 1.98), ring(0.56, 2.20)], "fels", "u", kante=30, strecken=(0.9, 0.4), farbe=v3(0.94, 0.92, 0.92)); kegeldach(h, m, [(0.60, 2.22), (0.45, 2.56), (0.29, 2.94), (0.14, 3.32), (0.02, 3.66)], 9)
+        h.gedreht((m[0], 3.60, m[1]), [(0.04, 0), (0.08, 0.05), (0.07, 0.10), (0.012, 0.20)], 6, "bronze", kante=30); scharte(h, (m[0], 1.25, m[1] + 0.435), 0, 0.075, 0.40)
+    # Hauptturm: unten breiter, oben ein Kranz auf Kragsteinen, darauf Zinnen und ein Boden aus Brettern
+    ring = rundmauer(h, (cx, cz), [(1.86, -0.02), (1.77, 0.62), (1.72, 1.58), (1.68, 2.54), (1.65, 3.50), (1.65, 3.96)]); h.loft([ring(1.70, 3.92), ring(1.92, 4.10), ring(1.92, 4.44), ring(1.60, 4.44), ring(1.60, 4.16)], "bruchstein", "u", kante=30, farbe=v3(0.98, 0.97, 0.96)); h.deckel(ring(1.61, 4.17), "bretter", zeigt=OBEN)
+    for i in range(16): a = i * 22.5 + 11.25; w = np.radians(a); h.quader(auf(1.77, a, 3.86), (0.20, 0.30, 0.26), achsen=[(COS(w), 0, -SIN(w)), (0, 1, 0), (SIN(w), 0, COS(w))], fase=0, uneben=0.10, ohne="oh", kante=30)
+    zinnen(h, [(*auf(1.765, i * 36 + 18, 4.44), i * 36 + 18) for i in range(10) if i != 3], 0.66, 0.46, 0.31)
+    for grad, y in ((96, 3.0), (180, 2.9), (-108, 3.2)): scharte(h, auf(1.65, grad, y), grad, 0.10, 0.52)
+    # Treppentürmchen rechts hinten
+    m = auf(1.60, 128, 0); m = (m[0], m[2]); t = rundmauer(h, m, [(0.06, 2.30), (0.50, 2.98), (0.50, 3.90), (0.49, 4.82), (0.49, 5.40)], 10); h.loft([t(0.49, 5.36), t(0.58, 5.48), t(0.58, 5.62)], "fels", "u", kante=30, strecken=(0.9, 0.5), farbe=v3(0.94, 0.92, 0.92)); kegeldach(h, m, [(0.62, 5.64), (0.47, 5.98), (0.31, 6.38), (0.15, 6.80), (0.02, 7.18)], 9)
+    scharte(h, (m[0], 5.02, m[1] + 0.48), 0, 0.09, 0.40); scharte(h, (m[0] + 0.48, 4.30, m[1]), 90, 0.09, 0.40); wimpel(h, (m[0], 7.08, m[1]), 0.86, 1.15, -20)
+    # Torbau
+    u, o = (-0.98, 0.90, 0.98, 2.24, -0.02), (-0.95, 0.90, 0.95, 2.21, 2.02); mauer(h, u, o, 2, bauch=0.008, seiten=(0, 1, 3)); ecksteine(h, u, o, 0.02, 1.98, (2, 3), hoch=(0.26, 0.40), vor=0.018); h.quader((0, 2.07, 1.60), (2.08, 0.13, 1.40), fase=0.03, uneben=0.04)
+    zinnen(h, [(x, 2.13, 2.12, 0) for x in (-0.76, 0.0, 0.76)] + [(s * 0.86, 2.13, 1.52, 90) for s in (-1, 1)], 0.44, 0.36, 0.28, 0); P = bogen(h, (0, 0, 2.24), 1.06, 1.52, 0.18, 0.18); h.deckel(P + v3(0, 0, 0.005), "putz", zeigt=(0, 0, 1), farbe=v3(0.045, 0.035, 0.06))
+    for x in (-0.36, -0.12, 0.12, 0.36): h.brett((x, 0.62, 2.275), (x, 1.46, 2.275), 0.075, 0.05, v3(0, 0, 1), enden=(None, None), krumm=0.0, farbe=v3(0.66, 0.52, 0.48)); h.loft([[(x - 0.045, 0.62, 2.245), (x + 0.045, 0.62, 2.245), (x + 0.045, 0.62, 2.305), (x - 0.045, 0.62, 2.305)], [(x - 0.004, 0.46, 2.275), (x + 0.004, 0.46, 2.275), (x + 0.004, 0.46, 2.279), (x - 0.004, 0.46, 2.279)]], "eisen", kante=20, farbe=EISEN)
+    for y in (0.74, 1.04, 1.32): h.brett((-0.52, y, 2.30), (0.52, y, 2.30), 0.075, 0.03, v3(0, 0, 1), enden=(None, None), krumm=0.0, farbe=v3(0.72, 0.57, 0.52))
+    # Langes Tuch vom Turm, zwei kleine auf der Mauer
+    z = cz + 1.99; h.stamm((-0.74, 4.28, z), (0.74, 4.30, z), 0.036, 0.034, 0.0, 1, 5, "stange", ("hirn3", "hirn3")); [h.quader((x, 4.29, z - 0.06), (0.07, 0.10, 0.16), feld="eisen", fase=0, farbe=EISEN) for x in (-0.62, 0.62)]
+    von = len(h.stuecke); G = fahne(h, 1.22, 1.82, 0.22, 7, 6); aufnaeher(h, G, HELM, 0.5, 0.43, 0.44, luft=0.045); aufnaeher(h, G, SCHLITZ, 0.5, 0.43, 0.44, luft=0.055, farbe=TINTE); [streif(h, G, *q, luft=0.012) for q in ((0.04, 0.10), (0.90, 0.96))]; stellen(h, von, (0, 4.27, z + 0.045))
+    for s in (-1, 1): von = len(h.stuecke); G = fahne(h, 0.46, 0.92, -0.16, 4, 4); streif(h, G, 0.42, 0.58, luft=0.012); stellen(h, von, (s * 1.54, 1.40, 2.01))
+    for a in (-58, 58): von = len(h.stuecke); G = fahne(h, 0.80, 1.50, -0.22, 5, 4); [streif(h, G, *q, luft=0.012) for q in ((0.05, 0.14), (0.86, 0.95))]; h.stamm((-0.46, 0.02, 0), (0.46, 0.02, 0), 0.034, 0.032, 0.0, 1, 5, "stange", ("hirn3", "hirn3")); stellen(h, von, auf(1.99, a, 4.24), um_y=a)
+    geruest(h, 3.0, 2.5, 3.2, 2.44)
+    for s in (-1, 1): h.stamm((s * 0.80, 1.74, 2.16), (s * 0.80, 1.78, 2.38), 0.024, 0.020, 0.0, 1, 5, "eisen", (None, "eisen"), farbe=v3(*EISEN) * 0.8); laterne(h, (s * 0.80, 1.40, 2.355), 0.36)
+
+
+def waage(h, fuss, hoch, halb, neigt=0.10):
+    """Große Balkenwaage: Mast mit Steinfuß, Balken aus Holz, zwei Schalen aus Bronze an Ketten. Links liegen Steine (schwerer, tiefer), rechts Holz. neigt: Höhenunterschied der Balkenenden vom Mittel."""
+    f = np.asarray(fuss, float); r = h.r; h.quader(f + v3(0, 0.14, 0), (0.56, 0.30, 0.50), fase=0.04, ohne="u"); h.balken(f + v3(0, 0.2, 0), f + v3(0, hoch, 0), 0.19, 0.19, 0.01, 2, enden=(None, "hirn4")); m = f + v3(0, hoch - 0.16, 0.13)
+    h.balken(m - v3(halb, neigt, 0), m + v3(halb, neigt, 0), 0.10, 0.17, 0.0, 2, oben=v3(0, 0, 1), farbe=v3(0.80, 0.66, 0.58)); h.gedreht(f + v3(0, hoch - 0.02, 0), [(0.10, 0), (0.15, 0.06), (0.13, 0.14), (0.03, 0.24)], 7, "bronze", kante=30); h.quader(m + v3(0, 0, 0.07), (0.20, 0.24, 0.07), feld="bronze", fase=0.02, ohne="h"); h.brett(m + v3(0, 0.08, 0.075), m + v3(0.05, 0.50, 0.075), 0.06, 0.03, v3(0, 0, 1), "bronze", krumm=0.0)
+    for s in (-1, 1):
+        e = m + v3(s * (halb - 0.06), s * neigt - 0.05, 0); p = e - v3(0, 0.74, 0); h.quader(e + v3(0, 0.05, 0), (0.09, 0.26, 0.15), feld="bronze", fase=0.02); h.gedreht(p, [(0.10, -0.05), (0.38, 0.0), (0.47, 0.08), (0.40, 0.06), (0.10, 0.015)], 10, "bronze", kante=35, kappen=("bronze", "bronze"), dreh=0)
+        for a in (0.3, 2.4, 4.5): h.seil([p + v3(COS(a) * 0.43, 0.07, SIN(a) * 0.43), e], 0.014, 3, kappen=(None, None), feld="eisen", farbe=v3(*EISEN) * 0.8)
+        if s < 0: [h.quader(p + v3(x, y, z), (b, b * 0.72, b * 0.9), achsen=[(COS(a), 0, SIN(a)), (0, 1, 0), (-SIN(a), 0, COS(a))], fase=0.03) for x, y, z, b, a in ((-0.15, 0.13, 0.05, 0.31, 0.3), (0.17, 0.12, -0.04, 0.27, 1.0), (0.0, 0.32, 0.02, 0.26, 0.6))]
+        else: [h.stamm(p + v3(-0.30, y, z), p + v3(0.31, y + 0.01, z + 0.02), 0.082, 0.078, 0.0, 1, 6) for y, z in ((0.10, -0.14), (0.10, 0.03), (0.10, 0.20), (0.235, -0.05), (0.235, 0.12))]
+
+
+def market(h):
+    """Markt: zwei offene Stände unter gestreiften Planen, die rechte höher und weiter hinten. Dahinter ragt eine große Waage auf, in einer Schale Stein, in der anderen Holz: Genau das wird hier getauscht."""
+    r = h.r; waage(h, (0.02, 0, -1.12), 3.62, 1.44)
+    for x0, x1, zh, zv, yh, yv, waren in ((-1.90, -0.10, -0.52, 1.34, 2.16, 1.70, 0), (0.12, 1.90, -0.80, 0.98, 2.50, 2.02, 1)):
+        for x in (x0 + 0.06, x1 - 0.06): h.stamm((x, 0, zh + 0.05), (x + r.normal() * 0.02, yh + 0.02, zh + 0.05), 0.060, 0.050, 0.015, 1, 6, "stange", (None, "hirn3")); h.stamm((x, 0, zv - 0.08), (x + r.normal() * 0.02, yv + 0.02, zv - 0.08), 0.060, 0.050, 0.015, 1, 6, "stange", (None, "hirn3"))
+        for y, z in ((yh - 0.02, zh + 0.05), (yv - 0.02, zv - 0.08)): h.stamm((x0 - 0.02, y, z), (x1 + 0.02, y + 0.01, z), 0.042, 0.040, 0.01, 1, 5, "stange", ("hirn3", "hirn3"))
+        von = len(h.stuecke); markise(h, (v3(x0 - 0.05, yh + 0.07, zh - 0.05), v3(x1 + 0.05, yh + 0.07, zh - 0.05)), (v3(x0 - 0.05, yv + 0.06, zv + 0.10), v3(x1 + 0.05, yv + 0.06, zv + 0.10)), 3, 6, 0.05, (0.14, 0.38, 0.62, 0.86), 0.21, 0.19, 0.030); stellen(h, von)
+        # Ladentisch: Bretter vorn, eine dicke Platte
+        zt = zv - 0.40; flaeche(h, [(x0 + 0.12, 0.05, zt + 0.21), (x1 - 0.12, 0.05, zt + 0.21), (x1 - 0.12, 0.70, zt + 0.21), (x0 + 0.12, 0.70, zt + 0.21)], "bretter", 2, farbe=v3(0.86, 0.74, 0.66))
+        for s, x in ((-1, x0 + 0.12), (1, x1 - 0.12)): flaeche(h, [(x, 0.05, zt - s * 0.21), (x, 0.05, zt + s * 0.21), (x, 0.70, zt + s * 0.21), (x, 0.70, zt - s * 0.21)][::-1 if s > 0 else 1], "bretter", 1, farbe=v3(0.80, 0.68, 0.62))
+        h.brett((x0 + 0.02, 0.73, zt), (x1 - 0.02, 0.74, zt), 0.56, 0.07); y = 0.775
+        if waren == 0: korb(h, (x0 + 0.34, y, zt), 0.20, 0.20); korb(h, (x0 + 0.80, y, zt + 0.04), 0.18, 0.18, "korn"); topf(h, (x1 - 0.55, y, zt - 0.04), 0.13, 0.28); topf(h, (x1 - 0.27, y, zt + 0.08), 0.10, 0.20, (0.80, 0.80, 0.62))
+        else: von = len(h.stuecke); [h.stamm((x1 - 0.42 + a, y + b, zt - 0.24), (x1 - 0.42 + a, y + b, zt + 0.24), 0.085, 0.085, 0.0, 1, 7, "stange", ("leinen", "leinen"), farbe=f) for a, b, f in ((-0.10, 0.085, v3(0.78, 0.30, 0.26)), (0.09, 0.085, v3(0.42, 0.62, 0.40)), (0.0, 0.235, v3(0.95, 0.72, 0.34)))]; kiste(h, (x0 + 0.42, y, zt), (0.50, 0.24, 0.40)); korb(h, (x0 + 0.88, y, zt), 0.17, 0.17)
+        for s in list(range(von, len(h.stuecke))) if waren else (): h.stuecke[s]["licht"] = 0.5
+    fass(h, (-1.62, 0, -0.98), 0.25, 0.62); fass(h, (-1.12, 0, -1.18), 0.23, 0.56, "korn"); kiste(h, (1.46, 0, -1.16), (0.60, 0.44, 0.48), um_y=8); kiste(h, (1.42, 0.44, -1.14), (0.42, 0.32, 0.36), um_y=-14); sack(h, (0.78, 0, -1.16), 0.22, 0.50); sack(h, (0.36, 0, 1.22), 0.21, 0.42, "korn"); sack(h, (0.82, 0, 1.26), 0.20, 0.46)
+    geruest(h, 2.0, 1.5, 2.9, 2.36); laterne(h, (0.02, 1.62, 1.02), 0.42)
+
+
+def feder(h, fuss, spitze, breit, normale):
+    """Riesige Schreibfeder: Kiel von fuss nach spitze mit leichtem Schwung, daran zwei Fahnen aus hellem Stoff mit eingerissenen Kanten. normale: wohin die Fläche zeigt."""
+    a, b = np.asarray(fuss, float), np.asarray(spitze, float); n = eins(np.asarray(normale, float)); lang = np.sqrt(((b - a) ** 2).sum()); quer = eins(np.cross(n, b - a)); ort = lambda t: zug(a, b, t) + quer * lang * 0.10 * SIN(PI * t) - OBEN * 0.16 * t ** 4 * lang
+    zeilen = [(0.20, 0.02, 0.02), (0.27, 0.55, 0.40), (0.40, 0.92, 0.62), (0.43, 0.66, 0.70), (0.56, 1.0, 0.78), (0.585, 0.97, 0.52), (0.70, 0.90, 0.72), (0.73, 0.62, 0.70), (0.84, 0.66, 0.50), (0.93, 0.36, 0.28), (1.0, 0.03, 0.03)]; G = []
+    for t, l, m in zeilen: p = ort(t); q = eins(np.cross(n, ort(min(1.02, t + 0.02)) - ort(t - 0.02))); auf = eins(b - a) * breit * 0.30; G.append([p + (q * l * breit * k + auf * l * k + n * 0.10 * breit * SIN(PI * k)) for k in (1.0, 0.5)] + [p] + [p + (-q * m * breit * k + auf * m * k + n * 0.10 * breit * SIN(PI * k)) for k in (0.5, 1.0)])
+    G = np.array(G)[::-1]; h.tuch(G, "leinen", 0.03, stoff="haus", farbe=v3(1, 0.985, 0.94)); grat(h, [ort(t) for t in np.linspace(0, 0.97, 7)], 0.050, 0.016, "stange", 5, (None, None))
+
+
+def scriptorium(h):
+    """Schreibstube: kleines Fachwerkhaus mit einem großen Bogenfenster, dahinter Schreibpult, Buch und Regal. Das Dach ist oben gekappt und trägt ein Tintenfass aus Bronze, darin steckt eine riesige Feder. Auf dem Dach vorn ein Tuch mit einem Buch."""
+    r = h.r; dunkel = v3(0.72, 0.58, 0.52); mauer(h, (-1.38, -1.32, 1.38, 1.24, -0.02), (-1.36, -1.30, 1.36, 1.22, 0.42), 1, bauch=0, teile=3, dach="bretter"); x, zh, zv, y0, y1 = 1.28, -1.22, 1.14, 0.42, 2.12
+    fachwerk(h, (x, zv), (x, zh), y0, y1, (1, 0), (0, 0.42, 1), ((0.97, 0.46),), farbe=dunkel); fachwerk(h, (x, zh), (-x, zh), y0, y1, (0, -1), (0, 0.32, 0.68, 1), ((0.02, 0.29), (0.98, 0.71)), farbe=dunkel); fachwerk(h, (-x, zh), (-x, zv), y0, y1, (-1, 0), (0, 0.5, 1), ((0.03, 0.46), (0.97, 0.54)), farbe=dunkel)
+    # Vorderwand mit Bogenfenster: Putz rund um den Bogen, dahinter ein heller Raum
+    P = bogen(h, (0, 0.60, zv + 0.02), 1.46, 1.34, 0.15, 0.20, 9)[:, :2]; oben = [(min(x, max(-x, a * 1.75)), y1) if 0 < i < 10 else (x if a > 0 else -x, b) for i, (a, b) in enumerate(P)]; oben[1], oben[9] = (x, P[1][1]), (-x, P[9][1]); oben[2], oben[8] = (x, y1), (-x, y1); auf = lambda p, z: v3(p[0], p[1], z)
+    for i in range(10): h.viereck([auf(oben[i + 1], zv), auf(P[i + 1], zv), auf(P[i], zv), auf(oben[i], zv)], "putz", farbe=v3(1, 0.99, 0.97), voll=False)
+    flaeche(h, [(-x, y0, zv), (x, y0, zv), (x, 0.60, zv), (-x, 0.60, zv)], "putz", farbe=v3(1, 0.99, 0.97)); zi = 0.18; von = len(h.stuecke)
+    for i in range(10): h.viereck([auf(P[i], zv), auf(P[i + 1], zv), auf(P[i + 1], zi), auf(P[i], zi)][::-1], "putz", voll=False, farbe=v3(0.95, 0.80, 0.62))
+    h.deckel([auf(p, zi) for p in P], "putz", zeigt=(0, 0, 1), farbe=v3(0.92, 0.76, 0.58)); flaeche(h, [(-0.73, 0.605, zv), (0.73, 0.605, zv), (0.73, 0.605, zi), (-0.73, 0.605, zi)], "bretter")
+    for t in h.stuecke[von:]: t["licht"] = 0.75
+    for sx in (-1, 1): h.balken((sx * x, y0 + 0.05, zv), (sx * x, y1 - 0.05, zv), 0.16, 0.16, 0.01, 1, enden=(None, None), farbe=dunkel)
+    for y in (y0 + 0.06, y1 - 0.03): h.balken((-x - 0.05, y, zv), (x + 0.05, y, zv), 0.17, 0.13, 0.01, 1, farbe=dunkel)
+    h.quader((0, 0.57, zv + 0.08), (1.86, 0.12, 0.26), fase=0.025, uneben=0.05, ohne="h")
+    # Oberlicht aus gelbem Glas mit drei Strahlen, darunter offen
+    k, q = 1.21, 0.73; P2 = np.array([(q * COS(a), k + q * SIN(a), zv - 0.05) for a in np.linspace(0, PI, 9)]); gx, gy, gw, gh, _ = FELDER["gluteisen"]; F = np.array([(0, i, i + 1) for i in range(1, 8)]); h.netz(P2, F, np.stack([gx + gw * (0.56 + 0.36 * (P2[:, 1] - k) / q), gy + gh * (0.66 + 0.08 * P2[:, 0])], 1)[F], "glow", 30, v3(1, 1, 1)); h.brett((-q, k, zv - 0.02), (q, k, zv - 0.02), 0.075, 0.06, v3(0, 0, 1), enden=(None, None), krumm=0.0, farbe=dunkel)
+    for a in (45, 90, 135): h.brett((0, k, zv - 0.03), (q * COS(np.radians(a)), k + q * SIN(np.radians(a)), zv - 0.03), 0.055, 0.045, v3(0, 0, 1), enden=(None, None), krumm=0.0, farbe=dunkel)
+    # Schreibpult mit Buch und Kerze, hinten ein Bücherbrett
+    von = len(h.stuecke); h.quader((0, 0.72, 0.62), (0.58, 0.26, 0.34), feld="brett1", fase=0, ohne="uh"); v2 = len(h.stuecke); h.quader((0, 0, 0), (0.80, 0.05, 0.50), feld="brett2", fase=0.012, uneben=0.02); flaeche(h, [(-0.27, 0.045, 0.19), (0.27, 0.045, 0.19), (0.27, 0.045, -0.17), (-0.27, 0.045, -0.17)], "buch"); stellen(h, v2, (0, 0.91, 0.66), um_x=38, ganz=False)
+    h.stamm((0.50, 0.60, 0.72), (0.50, 0.98, 0.72), 0.035, 0.030, 0.0, 1, 6, "leinen", (None, "leinen"), farbe=v3(1, 1, 0.95)); h.loft([[(0.50 + b * COS(a), 0.98 + y, 0.72 + b * SIN(a)) for a in np.arange(5) * 2 * PI / 5] for b, y in ((0.012, 0), (0.030, 0.05), (0.004, 0.14))], "gluteisen", "u", stoff="glow", strecken=(0.4, 0.6), farbe=v3(1, 1, 1))
+    for y in (1.02,): h.brett((-0.72, y, zi + 0.09), (0.72, y, zi + 0.09), 0.17, 0.04, krumm=0.0, farbe=dunkel)
+    a = -0.68
+    while a < 0.62: b = r.uniform(0.055, 0.10); hoch = r.uniform(0.17, 0.27); h.quader((a + b / 2, 1.04 + hoch / 2, zi + 0.09), (b * 0.94, hoch, 0.13), feld="leder", fase=0, uneben=0.03, ohne="uh", kante=30, farbe=[v3(0.80, 0.36, 0.30), v3(0.45, 0.62, 0.42), v3(1.0, 0.80, 0.42), v3(0.62, 0.50, 0.62), v3(1.0, 0.86, 0.70)][int(r.integers(5))]); a += b + (r.random() < 0.15) * 0.10
+    for t in h.stuecke[von:]: t["licht"] = 0.65
+    h.feuer.append(((0.20, 1.10, 0.85), 1.1, 1.0))
+    # Dach mit Tintenfass und Feder
+    q, y = [1.74, 1.38, 0.94, 0.50], [1.98, 2.36, 2.92, 3.54]; zeltdach(h, (0, -0.04), q, y, reihen=5, stueck=0.44); h.quader((0, 3.56, -0.04), (1.14, 0.12, 1.14), feld="balken1", fase=0.03, farbe=v3(0.66, 0.52, 0.48))
+    h.gedreht((0, 3.61, -0.04), [(0.36, 0), (0.47, 0.13), (0.47, 0.32), (0.28, 0.48), (0.25, 0.54), (0.34, 0.60), (0.34, 0.67), (0.24, 0.67), (0.23, 0.58)], 10, "bronze", kante=35, dreh=0.3); h.deckel([(0.24 * COS(a), 4.20, -0.04 + 0.24 * SIN(a)) for a in np.arange(10) * PI / 5], "kohle", zeigt=OBEN, farbe=v3(0.35, 0.30, 0.55)); feder(h, (-0.08, 3.85, -0.04), (0.86, 6.30, -0.62), 0.46, (-0.10, 0.42, 0.90))
+    K = [(0, b + 0.075, a - 0.04 + 0.065) for a, b in ((0.60, 3.40), (0.94, 2.92), (1.16, 2.64), (1.38, 2.36), (1.74, 1.98))]; von = len(h.stuecke); G = dachtuch(h, K, 1.42, teile=5, wellen=0.008); aufnaeher(h, G, BUCH, 0.5, 0.52, 0.52, luft=0.034); aufnaeher(h, G, ZEILEN, 0.5, 0.52, 0.52, luft=0.058, farbe=TINTE); [streif(h, G, *b, luft=0.012) for b in ((0.03, 0.08), (0.92, 0.97))]; stellen(h, von)
+    # Tür rechts, Fenster links und hinten
+    for i in range(3): h.brett((1.345, 0.42, 0.92 - i * 0.22), (1.345, 1.78, 0.92 - i * 0.22), 0.21, 0.05, v3(1, 0, 0), enden=(None, None), krumm=0.0, farbe=v3(0.86, 0.72, 0.62))
+    for y in (0.74, 1.46): h.brett((1.385, y, 1.02), (1.385, y, 0.38), 0.08, 0.03, v3(1, 0, 0), "eisen", krumm=0.0, farbe=EISEN)
+    h.quader((1.42, 0.14, 0.70), (0.16, 0.30, 0.74), fase=0.02, ohne="ul"); fenster(h, (-1.335, 1.32, 0.62), 0.34, 0.50, -90, False); fenster(h, (0, 1.32, -1.275), 0.44, 0.50, 180)
+    geruest(h, 1.5, 1.5, 3.0, 2.36); laterne(h, (1.46, 1.52, 1.06), 0.42)
+
+
+KUGEL = [[(0.42 * COS(a) - 0.40, 0.42 * SIN(a) - 0.40) for a in np.arange(10) * PI / 5]] + [[(-0.40 + a * 0.71 - b * 0.71, -0.40 + a * 0.71 + b * 0.71), (-0.40 + a * 0.71 + b * 0.71, -0.40 + a * 0.71 - b * 0.71), (-0.40 + l * 0.71 + c * 0.71, -0.40 + l * 0.71 - c * 0.71)] for a, b, c, l in ((0.50, 0.11, 0.0, 1.98), (0.44, 0.11, 0.0, 1.0), (0.44, 0.11, 0.0, 1.0))]  # Kugel mit Feuerschweif, die äußeren Zungen verschiebt _zunge
+KUGEL[2:] = [[(x + dx, y + dy) for x, y in KUGEL[2]] for dx, dy in ((0.24, -0.24), (-0.24, 0.24))]
+
+
+def kugel(h, ort, q, farbe=(0.62, 0.52, 0.50)):
+    """Kanonenkugel aus dunklem Eisen."""
+    h.gedreht(ort, [(q * 0.5, -q * 0.87), (q * 0.97, -q * 0.30), (q * 0.97, q * 0.30), (q * 0.5, q * 0.87)], 7, "eisen", kappen=(None, "eisen"), kante=70, strecken=(0.8, 0.3), farbe=v3(*farbe))
+
+
+def cannon_tower(h):
+    """Kanonenturm: gedrungener runder Turm mit Eisenreifen, darauf eine Plattform aus dunklen Bohlen. Ein Bronzerohr, fast so lang wie der Turm breit, liegt auf einer Holzlafette und schaut weit über den Rand. Vorn ein Tuch mit fliegender Kugel."""
+    r = h.r; dunkel = v3(0.66, 0.52, 0.48); auf = lambda q, grad, y: v3(SIN(np.radians(grad)) * q, y, COS(np.radians(grad)) * q); ring = rundmauer(h, (0, 0), [(1.45, -0.02), (1.34, 0.58), (1.28, 1.48), (1.24, 2.38), (1.22, 3.14)], 14)
+    for q, y in ((1.335, 0.96), (1.27, 2.30)): h.loft([ring(q + 0.004, y - 0.06), ring(q, y + 0.06)], "eisen", "u", kante=40, strecken=(1, 0), farbe=EISEN)
+    # Plattform auf zehn Streben
+    for i in range(10): a = i * 36 + 18; h.balken(auf(1.18, a, 2.44), auf(1.60, a, 3.06), 0.13, 0.14, 0.0, 1, enden=(None, None), farbe=dunkel)
+    h.loft([ring(1.18, 3.10), ring(1.66, 3.10), ring(1.66, 3.30), ring(1.18, 3.30)], "bretter", "u", kante=20, farbe=dunkel); h.deckel(ring(1.60, 3.305), "bretter", zeigt=OBEN, farbe=v3(0.90, 0.80, 0.74)); h.loft([ring(1.69, 3.15), ring(1.69, 3.25)], "eisen", "u", kante=40, strecken=(1, 0), farbe=EISEN)
+    for i in range(17):  # Brüstung aus Bohlen, vorn offen für das Rohr
+        a = 38 + i * 284 / 16; o = r.uniform(3.94, 4.08) if 0 < i < 16 else 4.16; h.brett(auf(1.60, a, 3.26), auf(1.62, a + r.normal() * 0.4, o), 0.50, 0.075, auf(1, a, 0), enden=(None, "hirn6"), krumm=0.0, farbe=dunkel * r.uniform(0.94, 1.12))
+    w = np.radians(np.linspace(35, 325, 15)); h.loft([[v3(SIN(b) * q, y, COS(b) * q) for b in w] for q, y in ((1.665, 3.62), (1.670, 3.74))], "eisen", "u", zu=False, kante=40, strecken=(1, 0), farbe=EISEN, um=False)
+    # Rohr und Lafette
+    von = len(h.stuecke); teile = ([(0.05, -0.20), (0.115, -0.14), (0.06, -0.06), (0.24, 0.0), (0.34, 0.08), (0.34, 0.20)], [(0.31, 0.20), (0.30, 0.74)], [(0.355, 0.72), (0.355, 0.86)], [(0.29, 0.86), (0.255, 1.60)], [(0.30, 1.58), (0.30, 1.68)], [(0.245, 1.68), (0.225, 2.24)], [(0.24, 2.22), (0.33, 2.36), (0.345, 2.46), (0.30, 2.54), (0.18, 2.54), (0.17, 2.30)])
+    for i, t in enumerate(teile): h.gedreht((0, 0, 0), t, 11, "bronze", kante=38, dreh=0, strecken=(0.95, 0.15) if i % 2 else (0.5, 0.05), farbe=v3(1, 0.95, 0.90) * (0.92 if i % 2 else 1.0), kappen=(None, "kohle") if i == 6 else (None, "bronze" if i in (0, 2, 4) else None) if i in (2, 4) else (None, None))
+    for s in (-1, 1): h.stamm((s * 0.24, 1.02, 0), (s * 0.50, 1.02, 0), 0.075, 0.070, 0.0, 1, 7, "bronze", (None, "bronze"))
+    stellen(h, von, (0, 4.02, -0.86), um_x=83)
+    for s in (-1, 1):
+        h.balken((s * 0.42, 3.46, -1.06), (s * 0.42, 3.84, 0.52), 0.14, 0.30, 0.0, 1, farbe=v3(0.86, 0.68, 0.60)); h.quader((s * 0.42, 4.00, 0.24), (0.15, 0.22, 0.34), feld="balken2", fase=0.02, ohne="u", farbe=v3(0.86, 0.68, 0.60)); m = v3(s * 0.60, 3.68, 0.30); w = np.arange(10) * PI / 5; rad = lambda q, x: [(m[0] + s * x, m[1] + COS(a) * q, m[2] + SIN(a) * q) for a in w]
+        h.loft([rad(0.36, -0.06), rad(0.375, -0.055), rad(0.375, 0.055), rad(0.36, 0.06)], "eisen", "u", kante=30, farbe=EISEN); h.deckel(rad(0.36, 0.058), "hirn2", zeigt=(s, 0, 0), farbe=v3(0.90, 0.74, 0.64)); h.deckel(rad(0.36, -0.058), "hirn2", zeigt=(-s, 0, 0), farbe=v3(0.7, 0.6, 0.55)); h.stamm(m, m + v3(s * 0.12, 0, 0), 0.07, 0.055, 0.0, 1, 6, "eisen", (None, "eisen"), farbe=EISEN)
+    h.stamm((-0.6, 3.68, 0.30), (0.6, 3.68, 0.30), 0.055, 0.055, 0.0, 1, 6, "stange", (None, None)); h.balken((-0.40, 3.50, -0.90), (0.40, 3.50, -0.90), 0.14, 0.14, 0.0, 1, enden=(None, None), farbe=dunkel)
+    for x, y, z in ((1.02, 3.44, -0.40), (1.16, 3.44, -0.12), (0.88, 3.44, -0.14), (1.02, 3.66, -0.21)): kugel(h, (x, y, z), 0.145)
+    pulverfass(h, (-1.02, 3.31, -0.34), 0.19, 0.44)
+    # Tür, Kugelstapel und Pulverfass am Fuß, Schießscharten
+    P = bogen(h, (0, 0, 1.36), 0.80, 1.40, 0.16, 0.28); h.deckel(P + v3(0, 0, 0.065), "bretter", zeigt=(0, 0, 1), dreh=PI / 2, farbe=v3(0.80, 0.64, 0.56)); [h.brett((-0.39, y, 1.445), (0.39, y + 0.01, 1.445), 0.10, 0.035, v3(0, 0, 1), "eisen", krumm=0.0, farbe=EISEN) for y in (0.34, 0.98)]
+    w = np.arange(7) * PI / 3.5; h.seil(np.stack([0.24 + 0.055 * SIN(w), 0.68 - 0.055 * COS(w), np.full(7, 1.45)], 1), 0.013, 4, True, "bronze")
+    for x, y, z in ((-1.24, 0.15, 1.10), (-0.94, 0.15, 1.22), (-1.02, 0.15, 0.96), (-1.07, 0.38, 1.10)): kugel(h, (x, y, z), 0.155)
+    pulverfass(h, (1.06, 0, 1.12), 0.20, 0.46, False)
+    for a, y in ((90, 1.70), (-90, 1.90), (180, 1.35)): scharte(h, auf(1.265, a, y), a, 0.12, 0.46)
+    # Tuch, Fahne
+    h.stamm((-0.66, 3.02, 1.47), (0.66, 3.03, 1.47), 0.034, 0.032, 0.0, 1, 5, "stange", ("hirn3", "hirn3")); von = len(h.stuecke); G = fahne(h, 1.14, 1.16, 0.18, 5, 6, 0.012); aufnaeher(h, G, KUGEL, 0.5, 0.50, 0.42, luft=0.036); [streif(h, G, *q, luft=0.012) for q in ((0.04, 0.10), (0.90, 0.96))]; stellen(h, von, (0, 3.02, 1.475))
+    for a in (-146, 146):  # über die hintere Brüstung gelegt, so sieht man sie auch aus der Karte
+        von = len(h.stuecke); G = np.array([[(x * (1 + 0.03 * SIN(i * 2.0)), y - 0.05 * (i in (0, 5)) * COS(x * 9), z + 0.010 * SIN(x * 8 + i)) for x in np.linspace(-0.44, 0.44, 4)] for i, (z, y) in enumerate(((1.545, 3.42), (1.555, 4.06), (1.60, 4.16), (1.685, 4.12), (1.700, 3.70), (1.695, 3.36)))]); h.tuch(G, "tuch", 0.022); [streif(h, G, *q, luft=0.014) for q in ((0.05, 0.14), (0.86, 0.95))]
+        stellen(h, von, um_y=a)
+    wimpel(h, (0.0, 3.30, -1.50), 2.25, 1.10, -14)
+    geruest(h, 1.5, 1.5, 3.2, 2.44); laterne(h, (0.74, 1.44, 1.32), 0.40)
+
+
+def great_portal(h):
+    """Großes Portal: Zwei schräge Hörner aus gestapeltem Fels wachsen aus einer Platte und biegen sich zu einem Ring, der oben offen bleibt, das rechte greift über das linke. Stumpfe graue Kristalle sitzen daran.
+    Eigener Knoten "light" (an): Licht im Ring, leuchtende Kristalle und Kerben. Ausgeblendet ist das Portal grau und tot."""
+    r = h.r
+    for x0, x1 in ((-3.44, -1.76), (-1.74, 0.02), (0.04, 1.80), (1.82, 3.44)):  # Platte aus großen Steinen
+        for z0, z1 in ((-1.44, r.uniform(-0.12, 0.12)), (None, 1.44)): z0 = z1alt if z0 is None else z0; z1alt = z1 + 0.02; hoch = r.uniform(0.20, 0.27); h.quader(((x0 + x1) / 2, hoch / 2 - 0.01, (z0 + z1) / 2), (x1 - x0, hoch, z1 - z0), feld="fels", fase=0.05, uneben=0.06, ohne="u")
+    q = np.radians(np.arange(8) * 45 + 22.5); hoerner = []
+    for s, W, dicken, n in ((1, [(2.42, 0.10, 0.12), (2.90, 1.20, 0.10), (2.96, 2.60, 0.04), (2.52, 3.98, -0.04), (1.52, 5.12, -0.12), (0.18, 5.72, -0.20)], (0.66, 0.54, 0.49, 0.42, 0.30, 0.07), 11), (-1, [(-2.42, 0.10, -0.10), (-2.92, 1.30, -0.06), (-2.90, 2.70, 0.02), (-2.36, 3.96, 0.10), (-1.46, 4.76, 0.18), (-0.66, 5.06, 0.24)], (0.70, 0.56, 0.50, 0.42, 0.30, 0.09), 10)):
+        W = weich(W, n); d = np.interp(np.linspace(0, 1, len(W)), np.linspace(0, 1, 6), dicken); L = eins(np.gradient(W, axis=0)); ringe = []
+        for i, (p, l) in enumerate(zip(W, L)): x = eins(np.cross(l, (0, 0, 1))); z = np.cross(x, l); ringe.append((p, x, z, l))
+        for i in range(len(W) - 1):
+            k = 1 + r.normal(0, 0.035, 8); ring = lambda j, f: ringe[j][0] + (COS(q) * d[j] * f * k)[:, None] * ringe[j][1] + (SIN(q) * d[j] * f * k)[:, None] * ringe[j][2]
+            h.loft([ring(i, 1.07), ring(i + 1, 0.97)], "fels", "u", kappen=("fels" if i else None, "fels"), kante=22, strecken=(1, 0), farbe=np.clip(v3(0.93, 0.92, 0.95) * (1 + r.normal() * 0.05), 0, 1)); h.stuecke[-1 - (2 if i else 1)].pop("an", None)
+        hoerner.append((s, W, d, ringe))
+        for nr, i in enumerate((2, 4, 6)):  # Kerben auf der Vorder- und Rückseite
+            for seite in (1, -1): p, x, z, l = ringe[i]; m = zug(W[i], W[i + 1], 0.5); a = 0.5 * (d[i] * 1.07 + d[i + 1] * 0.97) * 0.945; g = 0.15 * d[i] / 0.5; kerben(h, np.array(RUNEN[(nr + (0 if s > 0 else 3)) % len(RUNEN)]) * g, 0.017, lambda u, v, luft: m + z * seite * (a + luft + 0.012) - x * u * seite + l * v); h.stuecke[-1]["gruppe"] = "light"
+    # Kristalle: jeder zweimal, einmal grau, einmal etwas größer und leuchtend
+    def an(s, t, dreh, lang, dick, kipp=0.5): _, W, d, ringe = hoerner[0 if s > 0 else 1]; i = int(t * (len(W) - 1)); p, x, z, l = ringe[i]; a = np.radians(dreh); raus = x * COS(a) + z * SIN(a); b = p + raus * d[i] * 0.72; return b, b + eins(raus + l * kipp) * lang, dick
+    fx, fy = FELDER["kristall"][:2]; sx, sy = FELDER["fels"][:2]
+    for fuss, spitze, dick in (an(1, 0.24, 52, 0.66, 0.17, 2.6), an(1, 0.50, 8, 0.92, 0.19, 1.3), an(1, 0.70, 20, 0.80, 0.15, 0.6), an(1, 0.42, 62, 0.66, 0.12, 1.0), an(-1, 0.36, 160, 0.88, 0.19, 1.6), an(-1, 0.60, 186, 0.84, 0.16, 0.9), an(-1, 0.80, 165, 0.62, 0.12, 0.6),
+                               (v3(1.62, 0.12, 0.62), v3(1.40, 1.36, 0.80), 0.22), (v3(1.95, 0.12, 0.92), v3(2.06, 0.86, 1.18), 0.15), (v3(-1.70, 0.12, 0.60), v3(-1.44, 1.10, 0.84), 0.20), (v3(-2.10, 0.12, 0.90), v3(-2.36, 0.92, 1.10), 0.15), (v3(-1.80, 0.12, -0.72), v3(-1.60, 1.02, -0.92), 0.18), (v3(1.80, 0.12, -0.72), v3(1.62, 1.20, -0.90), 0.20)):
+        st = r.bit_generator.state; kristall(h, fuss, spitze, dick, bauch=0.72); t = h.stuecke[-1]; t["stoff"] = 0; t["uv"] = t["uv"] + [sx - fx + 40, sy - fy + 30]; t["C"] = t["C"] * v3(0.88, 0.86, 0.98)
+        r.bit_generator.state = st; l = eins(spitze - fuss); kristall(h, fuss, spitze + l * 0.05, dick * 1.10, bauch=0.72); h.stuecke[-1]["gruppe"] = "light"
+    # Licht im Ring: dunkler Grund, darauf Wirbel aus zwei Lagen heller Zungen, in der Mitte weiß. Von beiden Seiten
+    m = v3(0, 2.72, 0); R = np.concatenate([hoerner[0][1], hoerner[1][1][::-1]]) - m; w = np.arctan2(R[:, 1], R[:, 0]); o = np.argsort(w); rand = lambda a: np.interp((a + PI) % (2 * PI) - PI, w[o], np.sqrt((R[:, :2] ** 2).sum(1))[o], period=2 * PI) - 0.10; rand2 = lambda a: min(rand(a), 2.62 / max(1e-3, -SIN(a)) if SIN(a) < 0 else 9)
+    h.gruppe = "light"; fx, fy, fw, fh, px = FELDER["kristall"]; ton = lambda u, v: np.stack(np.broadcast_arrays(fx + fw * np.asarray(u, float), fy + fh * np.asarray(v, float)), -1); ort = lambda t, a, z: m + v3(COS(a) * t * rand2(a), SIN(a) * t * rand2(a), z)
+    for seite in (1, -1):
+        a = np.arange(26) * 2 * PI / 26; P = np.array([ort(t, b, 0.02 * seite) for t in (0.45, 0.80, 1.0) for b in a] + [ort(0, 0, 0.02 * seite)]); F = [(i, (i + 1) % 26, 78) for i in range(26)] + [f for j in (0, 1) for i in range(26) for f in ((j * 26 + i, j * 26 + 26 + i, j * 26 + 26 + (i + 1) % 26), (j * 26 + i, j * 26 + 26 + (i + 1) % 26, j * 26 + (i + 1) % 26))]; F = np.array(F)[:, ::seite]; h.netz(P, F, ton(0.63, np.append(np.repeat([0.66, 0.90, 0.96], 26), 0.40))[F], "glow", 80, v3(1, 1, 1))
+        for lage, (zahl, breit, dreh, start, u0, v0, v1) in enumerate(((7, 0.36, 2.5, 0.99, 0.46, 0.94, 0.40), (7, 0.17, 2.7, 0.90, 0.02, 0.72, 0.05))):  # Farbtreppe aus einem Streifen des Kristallfelds, außen dunkel
+            for k in range(zahl):
+                t = np.linspace(start, 0.10, 8); a = k * 2 * PI / zahl + 0.35 * lage + r.normal() * 0.05 + dreh * (1 - t) ** 1.15; b = breit * SIN(PI * np.clip((start - t) / start * 0.86 + 0.02, 0, 1)) ** 0.8; P = np.array([[ort(u, c - e, 0.035 * seite * (1 + lage)), ort(u, c + e, 0.035 * seite * (1 + lage))] for u, c, e in zip(t, a, b)]).reshape(-1, 3); F = np.array([f for i in range(7) for f in ((2 * i, 2 * i + 1, 2 * i + 3), (2 * i, 2 * i + 3, 2 * i + 2))]); n = np.cross(P[F[:, 1]] - P[F[:, 0]], P[F[:, 2]] - P[F[:, 0]])[:, 2].sum(); F = F if n * seite > 0 else F[:, ::-1]
+                h.netz(P, F, ton(u0, np.repeat(np.linspace(v0, v1, 8), 2))[F], "glow", 80, v3(1, 1, 1))
+        P = np.array([ort(0.17 * (1 if i % 2 else 0.62), i * PI / 8, 0.12 * seite) for i in range(16)] + [ort(0, 0, 0.16 * seite)]); F = np.array([(i, (i + 1) % 16, 16) for i in range(16)])[:, ::seite]; h.netz(P, F, ton(0.68, np.append(np.full(16, 0.10), 0.03))[F], "glow", 80, v3(1, 1, 1))
+    h.gruppe = "haus"
+    # Volksfarbe: Läufer auf der Platte, um beide Hörner gewickelte Tücher mit flatternden Enden
+    G = [[(x + 0.03 * SIN(z * 5), 0.30 + 0.012 * SIN(x * 7 + z * 4), z) for x in np.linspace(-0.80, 0.80, 5)] for z in (-1.20, -0.4, 0.4, 1.10, 1.42)]; h.tuch(G, "banner", 0.03, hinten=False); [streif(h, np.array(G), *b, luft=0.012) for b in ((0.05, 0.12), (0.88, 0.95))]
+    for s, W, d, ringe in hoerner:
+        for i in (3, 7):
+            p, x, z, l = ringe[i]; ring = lambda t, f: p + l * t + (COS(q) * (d[i] * 1.07 + f))[:, None] * x + (SIN(q) * (d[i] * 1.07 + f))[:, None] * z; h.loft([ring(-0.13, 0.02), ring(-0.10, 0.06), ring(0.10, 0.05), ring(0.13, 0.0)], "tuch", "u", stoff="cloth", kante=40, farbe=v3(1, 1, 1))
+        i = 7; p = ringe[i][0]; von = len(h.stuecke); G = fahne(h, 0.40, 1.42 if s > 0 else 1.20, -0.18, 6, 3, 0.05); streif(h, G, 0.36, 0.64, luft=0.012); stellen(h, von, p + v3(0, -d[i] * 0.55, d[i] + 0.10))
+    geruest(h, 3.5, 1.5, 3.4, 2.5)
+
+
+def camp(h):
+    """Verlassenes Lager: ein Zelt aus geflicktem Leinen, hinten eingesunken, weil die Stange gebrochen ist, eine kalte Feuerstelle mit Kessel und eine Truhe mit Eisenbändern. Der Deckel ist ein eigener Knoten "lid", Drehpunkt an der Angel hinten oben."""
+    r = h.r; h.grund = (2.5, 2.5); hell = v3(0.90, 0.80, 0.62)
+    # Zelt: First vorn hoch, hinten geknickt
+    von = len(h.stuecke); zf = np.linspace(1.30, -1.30, 6); yf = np.array([1.86, 1.72, 1.52, 1.22, 0.92, 0.74]); xf = np.array([0.0, 0.02, 0.05, 0.10, 0.18, 0.22]); fuss = np.array([1.14, 1.16, 1.15, 1.10, 1.02, 0.90])
+    for s in (-1, 1):
+        G = np.array([[(x + s * (f * v), y * (1 - v) - 0.16 * SIN(PI * v) * (y / 1.8) * (0.7 + 0.3 * COS(i * 2.1)) + 0.02, z + 0.03 * SIN(v * 7 + i)) for i, (x, y, z, f) in enumerate(zip(xf, yf, zf, fuss))][::s] for v in np.linspace(0, 1, 6)]); h.tuch(G, "tuch", 0.035, stoff="haus", farbe=hell); g = len(h.stuecke)
+        for u, v, a, f in (((0.30, 0.52, 0.19, v3(0.80, 0.56, 0.42)), (0.70, 0.30, 0.14, v3(0.62, 0.62, 0.46))) if s > 0 else ((0.44, 0.40, 0.17, v3(0.72, 0.60, 0.62)),)): w = r.normal() * 0.2; aufnaeher(h, G, [[(COS(b + w) * 1.1, SIN(b + w)) for b in np.radians([225, 315, 45, 135])]], u, v, a, luft=0.030, farbe=f)
+    G = [[(xf[-1] + q * fuss[-1] * v * 0.98, yf[-1] * (1 - v) + 0.02, -1.30 - 0.03 * SIN(q * 5)) for q in (1, 0.5, 0, -0.5, -1)] for v in (0.0, 0.34, 0.67, 1.0)]; h.tuch(G, "tuch", 0.03, stoff="haus", farbe=hell * 0.94)
+    for s in (-1, 1): h.stamm((s * 1.04, 0, 1.22), (-s * 0.12, 2.06, 1.26), 0.045, 0.038, 0.02, 1, 5, "stange", (None, "hirn3")); G = [[(s * (0.10 + 0.98 * v) - s * u * (0.10 + 0.42 * v), 1.76 * (1 - v) + 0.05 + 0.02 * u, 1.32 + 0.10 * u * (0.4 + v) + 0.02 * SIN(v * 8)) for u in (0, 0.5, 1)][::-s] for v in np.linspace(0, 1, 5)]; h.tuch(G, "tuch", 0.03, stoff="haus", farbe=hell * 1.04)  # vorn zwei zurückgeschlagene Bahnen
+    h.stamm((0.02, 1.88, 1.42), (0.08, 1.50, 0.20), 0.040, 0.036, 0.0, 1, 5, "stange", ("hirn3", None)); h.stamm((0.26, 0, -1.40), (0.16, 0.96, -1.36), 0.042, 0.036, 0.0, 1, 5, "stange", (None, "hirn3")); h.stamm((0.46, 0.06, -1.50), (1.12, 0.05, -1.42), 0.036, 0.034, 0.0, 1, 5, "stange", ("hirn3", "hirn3"))
+    for x, z, a, b in ((-1.62, 1.70, 0.0, 1.98), (1.62, 1.66, 0.0, 1.98)): h.seil([(a, b, 1.26), (zug(a, x, 0.5), b * 0.46, zug(1.26, z, 0.5)), (x, 0.10, z)], 0.014, 3, kappen=(None, None)); h.stamm((x * 1.02, 0, z * 1.01), (x * 0.96, 0.20, z * 0.97), 0.028, 0.024, 0.0, 1, 4, "stange", (None, "hirn3"))
+    for t in h.stuecke[von:]: t["C"] = t["C"] * (v3(0.66, 0.56, 0.50) + (1 - v3(0.66, 0.56, 0.50)) * np.clip(t["P"][..., 1:2] / 0.55, 0, 1))  # unten vom Boden braun
+    h.stamm((-0.20, 0.15, 1.30), (0.52, 0.15, 1.36), 0.145, 0.140, 0.0, 1, 8, "leder", ("leinen", "leinen"), farbe=v3(0.70, 0.50, 0.46)); stellen(h, von, (-0.98, 0, -0.62), um_y=14, ganz=False)
+    # Feuerstelle: Steinkranz, Asche, verkohlte Scheite, Dreibein mit Kessel
+    fx, fz = 0.28, 1.30
+    for i in range(9): a = i * 2 * PI / 9 + r.normal() * 0.08; b = r.uniform(0.20, 0.28); h.quader((fx + COS(a) * 0.50, b * 0.32, fz + SIN(a) * 0.50), (b, b * 0.78, b * 1.15), achsen=[(-SIN(a), 0, COS(a)), (0, 1, 0), (COS(a), 0, SIN(a))], fase=0.03, uneben=0.22, ohne="u")
+    h.deckel([(fx + COS(a) * 0.46, 0.03, fz + SIN(a) * 0.46) for a in np.arange(9) * 2 * PI / 9], "kohle", mitte=(fx, 0.10, fz), zeigt=OBEN, farbe=v3(0.95, 0.90, 0.92))
+    for a, l in ((0.5, 0.36), (2.5, 0.34), (4.4, 0.38)): h.stamm((fx + COS(a) * l, 0.08, fz + SIN(a) * l), (fx - COS(a) * 0.08, 0.22, fz - SIN(a) * 0.08), 0.060, 0.045, 0.02, 1, 6, "rinde", ("hirn0", None), farbe=v3(0.34, 0.28, 0.30))
+    for a in (0.2, 2.3, 4.4): h.stamm((fx + COS(a) * 0.72, 0, fz + SIN(a) * 0.72), (fx - COS(a) * 0.07, 1.34, fz - SIN(a) * 0.07), 0.034, 0.028, 0.01, 1, 5, "stange", (None, "hirn3"))
+    h.seil([(fx, 1.24, fz), (fx, 0.80, fz)], 0.012, 3, kappen=(None, None)); h.gedreht((fx, 0.42, fz), [(0.08, 0), (0.19, 0.08), (0.21, 0.20), (0.17, 0.30), (0.20, 0.34), (0.16, 0.32), (0.15, 0.22)], 9, "eisen", kante=40, kappen=("eisen", "kohle"), farbe=v3(0.52, 0.44, 0.44)); w = np.linspace(0, PI, 5); h.seil(np.stack([fx + COS(w) * 0.19, 0.75 + SIN(w) * 0.10, np.full(5, fz)], 1), 0.012, 3, kappen=(None, None), feld="eisen")
+    h.stamm((-0.62, 0.16, 1.96), (0.72, 0.17, 2.20), 0.165, 0.155, 0.03, 2, 8)  # Sitzstamm
+    # Truhe: offener Kasten mit Inhalt, Eisenbänder, dazu der gewölbte Deckel
+    bx, bz, B, T, H = 1.62, 0.30, 1.06, 0.66, 0.46; holz = v3(0.94, 0.72, 0.58)
+    for z, ohne in ((bz + T / 2 - 0.04, "u"), (bz - T / 2 + 0.04, "u")): h.quader((bx, H / 2, z), (B, H, 0.08), feld="brett2", fase=0.012, uneben=0.02, ohne=ohne, farbe=holz)
+    for s in (-1, 1): h.quader((bx + s * (B / 2 - 0.04), H / 2, bz), (0.08, H, T - 0.10), feld="brett3", fase=0, uneben=0.02, ohne="u", farbe=holz * 0.94)
+    h.deckel([(bx + a * (B / 2 - 0.06), 0.30, bz + b * (T / 2 - 0.06)) for a, b in ((-1, 1), (0, 1), (1, 1), (1, -1), (0, -1), (-1, -1))], "bronze", mitte=(bx, 0.45, bz - 0.02), zeigt=OBEN); [kugel(h, (bx + a, 0.42, bz + b), 0.075, f) for a, b, f in ((-0.24, 0.10, (0.9, 0.35, 0.35)), (0.26, 0.06, (0.4, 0.75, 0.9)))]
+    for x in (-0.36, 0.36): h.brett((bx + x, 0.0, bz + T / 2 + 0.012), (bx + x, H - 0.01, bz + T / 2 + 0.012), 0.10, 0.026, v3(0, 0, 1), "eisen", enden=(None, None), krumm=0.0, farbe=EISEN); h.brett((bx + x, 0.0, bz - T / 2 - 0.012), (bx + x, H - 0.01, bz - T / 2 - 0.012), 0.10, 0.026, v3(0, 0, -1), "eisen", enden=(None, None), krumm=0.0, farbe=EISEN)
+    h.brett((bx - B / 2 - 0.01, 0.06, bz + T / 2 + 0.018), (bx + B / 2 + 0.01, 0.06, bz + T / 2 + 0.018), 0.10, 0.03, v3(0, 0, 1), "eisen", enden=(None, None), krumm=0.0, farbe=EISEN); h.quader((bx, H - 0.10, bz + T / 2 + 0.02), (0.20, 0.18, 0.05), feld="bronze", fase=0.015, ohne="h")
+    von = len(h.stuecke); h.gruppe = "lid"
+    prof = lambda x, f: np.array([(x, 0.02 + 0.27 * f * SIN(a), T / 2 - (T / 2 + 0.015) * f * COS(a)) for a in np.linspace(0, PI, 8)] + [(x, 0.0, T / 2 + (T / 2 + 0.015) * f), (x, 0.0, T / 2 - (T / 2 + 0.015) * f)])
+    h.loft([prof(-B / 2 - 0.015, 1), prof(B / 2 + 0.015, 1)], "bretter", "v", kappen=("brett1", "brett1"), kante=40, farbe=holz); [h.loft([prof(x - 0.055, 1.07), prof(x + 0.055, 1.07)], "eisen", "v", kappen=("eisen", "eisen"), kante=40, farbe=EISEN) for x in (-0.36, 0.36)]
+    h.quader((0, 0.02, T + 0.022), (0.13, 0.17, 0.05), feld="bronze", fase=0.015); stellen(h, von, (bx, H + 0.004, bz - T / 2)); h.dreh["lid"] = (bx, H + 0.004, bz - T / 2); h.gruppe = "haus"
+    # Spaten im Boden, Sack
+    h.stamm((2.18, 0.02, -0.62), (2.26, 1.20, -0.56), 0.030, 0.026, 0.01, 1, 6, "stange", (None, None)); h.stamm((2.14, 1.20, -0.56), (2.38, 1.21, -0.56), 0.026, 0.026, 0.0, 1, 5, "stange", ("hirn3", "hirn3")); h.brett((2.175, -0.02, -0.62), (2.195, 0.28, -0.608), 0.24, 0.03, v3(0, 0, 1), "eisen", krumm=0.0, farbe=EISEN); sack(h, (1.30, 0, -0.52), 0.26, 0.54)
+    h.gedreht((-0.36, 0, 1.24), [(0.10, 0), (0.12, 0.10), (0.09, 0.16)], 7, "lehm", kante=50, kappen=(None, "kohle"), farbe=v3(0.90, 0.70, 0.62))
+
+
 HAEUSER = {"hut": (hut, 11), "storehouse": (storehouse, 23), "smithy": (smithy, 31), "study": (study, 41), "smelter": (smelter, 53), "bloomery": (bloomery, 61), "crystal_shrine": (crystal_shrine, 73), "rune_table": (rune_table, 83), "workbench": (workbench, 97), "barracks": (barracks, 103), "powder_mill": (powder_mill, 113),
-    "watchtower": (watchtower, 127), "gate": (gate, 131), "stone_house": (stone_house, 137)}
+    "watchtower": (watchtower, 127), "gate": (gate, 131), "stone_house": (stone_house, 137), "castle": (castle, 139), "market": (market, 149), "scriptorium": (scriptorium, 151), "cannon_tower": (cannon_tower, 157), "great_portal": (great_portal, 163), "camp": (camp, 167)}
 
 
 if __name__ == "__main__":
