@@ -144,16 +144,133 @@ func test_recipe_only_at_its_building() -> void:
 	assert_str(_window._title.text).is_equal("Inventar")
 
 
-func test_recipe_list_explains_the_selected_recipe() -> void:
-	assert_int(_window._recipe_list.item_count).is_equal(RECIPES.size())
-	_window._recipe_list.select(2)
-	_window._recipe_list.item_selected.emit(2)
-	assert_str(_window._pattern.text).is_equal("[S]\nS = stone\nGeht nur hier: Schmiede")
+## Fenster mit den echten Rezepten in der kleinsten Bildgröße, an diesem Gebäude offen ("" = unterwegs).
+func _open_real(station: String, researched: Array[String] = []) -> InventoryWindow:
+	var screen: SubViewport = auto_free(SubViewport.new())
+	screen.size = Vector2i(1152, 648)
+	add_child(screen)
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var research := Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	for id: String in researched:
+		research.researched[id] = true
+	_inventory = Inventory.new(items, 9, 18)
+	var window := InventoryWindow.new()
+	window.theme = WindowFrame.look()
+	window.set_anchors_preset(Control.PRESET_FULL_RECT)
+	screen.add_child(window)
+	window.setup(_inventory, items)
+	window.setup_crafting(GameData.load_json(GameData.RECIPES_PATH), GameData.load_json(GameData.BUILDINGS_PATH), research)
+	window.show_station(station)
+	window.open()
+	for i: int in 3:
+		await get_tree().process_frame
+	return window
+
+
+## Ein echter Mausklick auf dieses Feld.
+func _click(slot: ItemSlot) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.position = slot.get_global_rect().get_center()
+		slot.get_viewport().push_input(event)
+	await get_tree().process_frame
+
+
+func test_every_recipe_is_in_sight_and_each_group_has_its_own_rows() -> void:
+	var window: InventoryWindow = await _open_real("")
+	var recipes: Dictionary = GameData.load_json(GameData.RECIPES_PATH)
+	assert_array(window._recipe_slots.keys()).contains_exactly_in_any_order(recipes.keys())
+	var row_of: Dictionary = {}  # Höhe im Bild -> Gruppe
+	for id: String in recipes:
+		var rect: Rect2 = window._recipe_slots[id].get_global_rect()
+		assert_bool(window._frame.get_global_rect().encloses(rect)).override_failure_message("Rezept %s liegt außerhalb: %s" % [id, rect]).is_true()
+		assert_str(row_of.get_or_add(rect.position.y, recipes[id]["group"])).is_equal(recipes[id]["group"])
+	assert_int(row_of.size()).is_greater_equal(6)
+	assert_float(window._frame.size.x).is_equal(764.0)  # breiter verdeckt es den Kasten „Nächster Schritt“
+	# Kein Text ist höher als das Raster daneben, sonst springt das Fenster beim Zeigen.
+	var height: float = window._frame.size.y
+	for station: String in ["", "workbench", "smithy"]:
+		window._station = station
+		for id: String in recipes:
+			window._point_at(id)
+			await get_tree().process_frame
+			assert_float(window._frame.get_combined_minimum_size().y).override_failure_message("%s an „%s“: der Text ist zu lang" % [id, station]).is_equal(height)
+
+
+func test_a_chosen_recipe_lies_pale_in_the_grid() -> void:
+	var window: InventoryWindow = await _open_real("workbench", ["stone_tools"])
+	_inventory.add("stone", 1)
+	_inventory.add("stick", 5)
+	assert_str(window._needs.text).is_equal(InventoryWindow.HOW)
+	var before: Dictionary = _inventory.save_state()
+	await _click(window._recipe_slots["stone_axe"])
+	var shown := func() -> Array: return window._grid_slots.map(func(slot: ItemSlot) -> String:
+		return "" if slot._icon.texture == null else slot._icon.texture.resource_path.get_file().get_basename())
+	assert_array(shown.call()).is_equal(["stone", "", "", "stone", "stick", "", "", "stick", ""])
+	assert_float(window._grid_slots[0]._icon.modulate.a).is_equal_approx(ItemSlot.GHOST, 0.01)
+	assert_object(window._result_slot._icon.texture).is_same(window._recipe_slots["stone_axe"]._icon.texture)
+	assert_float(window._result_slot._icon.modulate.a).is_equal_approx(ItemSlot.GHOST, 0.01)
+	assert_array([window._name.text, window._needs.text, window._problem.text]).is_equal(["Steinaxt", "2 Stein, 2 Stock", "Es fehlen: 1 Stein"])
+	assert_dict(_inventory.save_state()).is_equal(before)  # nichts bewegt, nichts verbraucht
+	await _click(window._slots[0])  # ein echter Stein auf das blasse Feld: verdeckt es
+	await _click(window._grid_slots[0])
+	assert_dict(_inventory.grid[0]).is_equal({"item": "stone", "count": 1})
+	assert_float(window._grid_slots[0]._icon.modulate.a).is_equal(1.0)
+	assert_float(window._grid_slots[3]._icon.modulate.a).is_equal_approx(ItemSlot.GHOST, 0.01)
+	await _click(window._grid_slots[0])
+	await _click(window._recipe_slots["stone_axe"])  # zweiter Klick: Wahl weg
+	assert_str("".join(shown.call())).is_empty()
+	assert_object(window._result_slot._icon.texture).is_null()
+
+
+func test_pointing_at_a_recipe_explains_it() -> void:
+	var window: InventoryWindow = await _open_real("workbench", ["stone_tools"])
+	assert_float(window._recipe_slots["stone_axe"]._icon.modulate.a).is_equal(1.0)
+	assert_float(window._recipe_slots["iron_axe"]._icon.modulate.a).is_equal_approx(PictureButton.PALE, 0.01)  # geht hier nicht
+	window._recipe_slots["iron_axe"].mouse_entered.emit()
+	assert_array([window._name.text, window._needs.text, window._problem.text]).is_equal(["Eisenaxt", "2 Eisen, 2 Stock", "Geht nur hier: Schmiede"])
+	window._recipe_slots["iron_axe"].mouse_exited.emit()
+	assert_array([window._name.visible, window._needs.text, window._problem.text]).is_equal([false, InventoryWindow.HOW, ""])
+	window.choose("planks")
+	assert_str(window._name.text).is_equal("Bretter ×3")
+	window._recipe_slots["torch"].mouse_entered.emit()  # Zeigen geht vor, danach gilt wieder das angeklickte
+	assert_array([window._name.text, window._problem.text]).is_equal(["Fackel ×3", "Braucht Feuer"])
+	window._recipe_slots["torch"].mouse_exited.emit()
+	assert_str(window._name.text).is_equal("Bretter ×3")
+
+
+func test_a_big_recipe_shows_the_big_grid_on_the_road() -> void:
+	var window: InventoryWindow = await _open_real("")
+	var seen := func() -> int: return window._grid_slots.filter(func(slot: ItemSlot) -> bool: return slot.visible).size()
+	window.choose("planks")
+	assert_int(seen.call()).is_equal(4)
+	window.choose("wood_pickaxe")
+	assert_int(seen.call()).is_equal(9)
+	assert_str(window._problem.text).starts_with("Braucht das große Raster: Werkbank")
+	window.close()
+	window.open()  # wieder offen: nichts gewählt
+	assert_int(seen.call()).is_equal(4)
+
+
+func test_crafting_counts_for_the_goals() -> void:
+	var research := Research.new({}, {}, ITEMS, {"first": {"points": 5, "trigger": {"type": "craft", "id": "stone"}}})
+	var window: InventoryWindow = auto_free(InventoryWindow.new())
+	window.setup(_inventory, ITEMS)
+	window.setup_crafting(RECIPES, BUILDINGS, research)
+	window.open()
+	window.click_slot(InventoryWindow.RESULT)  # leeres Raster: nichts gemacht, nichts gemeldet
+	assert_float(research.points).is_equal(0.0)
+	window.click_slot(0)
+	window.click_slot(Inventory.GRID)
+	window.click_slot(InventoryWindow.RESULT)
+	assert_float(research.points).is_equal(5.0)
 
 
 func test_window_shows_all_slots() -> void:
-	# Inventar-Felder, Rüstungsfeld, 9 Raster-Felder, Ergebnisfeld und der Stapel am Mauszeiger
-	assert_int(_window.find_children("*", "ItemSlot", true, false).size()).is_equal(_inventory.size() + 1 + 9 + 1 + 1)
+	# Inventar-Felder, Rüstungsfeld, 9 Raster-Felder, Ergebnisfeld, ein Feld je Rezept und der Stapel am Mauszeiger
+	assert_int(_window.find_children("*", "ItemSlot", true, false).size()).is_equal(_inventory.size() + 1 + 9 + 1 + RECIPES.size() + 1)
 
 
 func test_armor_slot_takes_only_armor() -> void:

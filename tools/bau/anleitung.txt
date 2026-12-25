@@ -737,8 +737,11 @@ DAS FENSTER:
   Rechtsklick legt ein einzelnes Stück ab bzw. nimmt die Hälfte.
 - Liegt ein gültiges Muster im Raster, zeigt das Feld rechts das Ergebnis.
   Ein Klick darauf stellt ein Stück her (aus jedem Feld geht 1 weg).
-- Rechts steht die Liste aller Rezepte. Anklicken zeigt, wie es gelegt
-  wird. Blasse Rezepte gehen hier (noch) nicht - der Grund steht darunter.
+- Rechts stehen alle Rezepte als Bilder, nach Material geordnet. Zeig auf
+  eines: Links steht, wie es heißt, was es braucht und was dir noch fehlt.
+- Klick es an: Die Zutaten liegen blass im Raster, genau dort, wo sie
+  hingehören. Leg deine darauf. Noch ein Klick nimmt das Rezept wieder weg.
+- Blasse Rezepte gehen hier (noch) nicht, der Grund steht links in Orange.
 - Das Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Beim Schließen wandert alles aus dem Raster zurück ins Inventar.
 
