@@ -416,14 +416,26 @@ func test_milestones_reference_known_things() -> void:
 		.is_equal(["bronze", "iron", "crystal"])
 
 
-## Bronze- und Eisenzeit bringen genug zu erforschen (ohne die Seite „Magie“), zu bauen und auszubilden.
-func test_bronze_and_iron_age_are_full() -> void:
+## Bronzezeit, Eisenzeit und Mittelalter bringen genug zu erforschen (ohne die Seite „Magie“), zu bauen und auszubilden.
+func test_the_ages_in_the_middle_are_full() -> void:
 	var least: Dictionary = {GameData.TECHS_PATH: 5, GameData.BUILDINGS_PATH: 3, GameData.UNITS_PATH: 2}
 	for path: String in least:
-		for age: int in [2, 3]:
+		for age: int in [2, 3, 4]:
 			var new: Array = GameData.load_json(path).values().filter(func(entry: Dictionary) -> bool:
 				return int(entry.get("age", 1)) == age and entry.get("category", "") != "magic")
 			assert_int(new.size()).override_failure_message("%s: zu wenig Neues in Zeitalter %d" % [path, age]).is_greater_equal(least[path])
+
+
+## Der Markt verkauft Stein schneller, als die Sammler ihn bringen. Was er liegen lässt, muss für alles reichen, was Stein kostet: Sonst käme mit einem
+## Markt nie jemand in die nächste Zeit.
+func test_the_market_leaves_enough_stone_for_every_price() -> void:
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var keep: int = int(buildings["market"]["recipe"]["keep"]["stone"])
+	for path: String in [GameData.BUILDINGS_PATH, GameData.TECHS_PATH, GameData.AGES_PATH]:
+		var entries: Dictionary = GameData.load_json(path)
+		for id: String in entries:
+			var price: Dictionary = entries[id].get("advance_cost", entries[id].get("cost", {}))
+			assert_int(int(price.get("stone", 0))).override_failure_message("'%s' kostet mehr Stein, als der Markt liegen lässt" % id).is_less_equal(keep)
 
 
 ## „Eins von beiden“: immer genau zwei aus demselben Zeitalter, die im Baum direkt untereinander stehen. Nur dort passt das Schild „oder“ hin.

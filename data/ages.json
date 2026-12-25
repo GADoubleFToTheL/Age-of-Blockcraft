@@ -31,12 +31,24 @@
 			{ "icon": "items/crystal", "text": "„Eisenwerkzeug“: Schwertkämpfer, dann Kristalle und Magie." }
 		]
 	},
+	"medieval_age": {
+		"name": "Mittelalter",
+		"icon": "icons/buildings/castle",
+		"number": 4,
+		"advance_cost": { "stone": 400, "clay": 80, "iron": 10 },
+		"required_techs": ["iron_tools", "masonry"],
+		"news": [
+			{ "icon": "icons/buildings/castle", "text": "„Burgenbau“: eine Burg, die schießt, und Ritter." },
+			{ "icon": "items/crossbow", "text": "„Armbrüste“ schlagen durch jede Rüstung." },
+			{ "icon": "icons/buildings/market", "text": "„Handel“: Der Markt macht aus Stein Holz." }
+		]
+	},
 	"powder_age": {
 		"name": "Pulverzeit",
 		"icon": "items/gunpowder",
-		"number": 4,
-		"advance_cost": { "wood": 200, "stone": 150, "iron": 20 },
-		"required_techs": ["iron_tools"],
+		"number": 5,
+		"advance_cost": { "wood": 200, "stone": 500, "iron": 25 },
+		"required_techs": ["iron_tools", "castles"],
 		"news": [
 			{ "icon": "items/sulfur", "text": "Schwefel abbauen. Die Bronze-Spitzhacke reicht." },
 			{ "icon": "icons/buildings/powder_mill", "text": "„Schusswaffen“: Pulvermühle und Pistolenschützen." },

@@ -6,7 +6,7 @@ extends CanvasLayer
 signal building_chosen(id: String)
 
 const HINT_SECONDS: float = 2.0
-const TILE := Vector2(122, 92)  ## Kachel der Gebäude-Leiste: Zehn passen in 1280 Punkten in eine Reihe, und drei Preise wie 120, 30 und 10 passen hinein
+const TILE := Vector2(112, 92)  ## Kachel der Gebäude-Leiste: Zehn passen auch bei der größten Oberfläche (1152 Punkte) in eine Reihe, und drei Preise wie 800, 60 und 200 passen hinein
 const TILE_PICTURE: float = 48.0
 const STOCK_COLUMNS: int = 7  ## so stehen alle 14 Rohstoffe in zwei Reihen
 const STOCK_ICON: float = 32.0  ## kleiner sehen Erde und Holz gleich aus
@@ -203,6 +203,7 @@ static func about_text(data: Dictionary, items: Dictionary, village: Village = n
 		"places": int(data.get("population", 0)), "people": (data.get("spawns", []) as Array).size(),
 		"points": roundi((points if village == null else village.stat("research_speed", points)) * 60.0), "range": roundi(float(data.get("attack_range", 0.0))),
 		"input": BuildMode.cost_text(work.get("input", {}), items), "output": BuildMode.cost_text(work.get("output", {}), items),
+		"keep": BuildMode.cost_text(work.get("keep", {}), items),
 		"seconds": roundi(float(work.get("seconds", 0.0)))})
 
 

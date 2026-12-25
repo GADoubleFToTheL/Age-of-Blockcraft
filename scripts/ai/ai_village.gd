@@ -176,13 +176,15 @@ static func affordable(cost: Dictionary, reserved: Dictionary, stock: Dictionary
 ## Was die Sammler holen müssen, damit das Fehlende zusammenkommt: Hergestelltes (z. B. Bronze) wird durch die Zutaten
 ## seines Rezepts ersetzt ("recipe" in buildings.json), alles andere bleibt. Zutaten, die schon im Vorrat (stock)
 ## liegen, zählen nicht mit: sonst holten die Sammler weiter Kupfer, obwohl nur noch Zinn fehlt.
+## Was ein Markt eintauscht ("keep"), gilt nicht als hergestellt: Holz holt man im Wald.
 static func raw_needs(missing: Dictionary, buildings: Dictionary, stock: Dictionary = {}) -> Dictionary:
 	var result: Dictionary = {}
 	for item_id: String in missing:
 		var recipe: Dictionary = {}
 		for building: Dictionary in buildings.values():
-			if (building.get("recipe", {}).get("output", {}) as Dictionary).has(item_id):
-				recipe = building["recipe"]
+			var made: Dictionary = building.get("recipe", {})
+			if not made.has("keep") and (made.get("output", {}) as Dictionary).has(item_id):
+				recipe = made
 				break
 		if recipe.is_empty():
 			result[item_id] = int(result.get(item_id, 0)) + int(missing[item_id])

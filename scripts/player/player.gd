@@ -647,7 +647,7 @@ func _update_held() -> void:
 		_held = null if item.is_empty() else Models.weapon(model)
 		var kind: String = "empty" if item.is_empty() else "thing"
 		if _held != null:
-			var barrel: bool = gun and equipment["ranged"].has("flash")  # mit Lauf und Mündungsfeuer, also kein Bogen
+			var barrel: bool = gun and equipment["ranged"].has("flash")  # mit Lauf, also kein Bogen; die Armbrust hat "flash": 0
 			Models.show_in_front(_held)
 			kind = "gun" if barrel else "bow" if gun else "tool"
 			_held.rotation_degrees = GRIPS[kind][1]

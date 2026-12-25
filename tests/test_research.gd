@@ -100,8 +100,8 @@ func test_advance_to_iron_age() -> void:
 	_village.stock["bronze"] = 20
 	assert_bool(_research.advance(_village, _inventory)).is_true()
 	assert_str(_research.age_name(_research.age)).is_equal("Eisenzeit")
-	assert_str(_research.advance_problem(_village, _inventory)).starts_with("Braucht Eisenwerkzeug. Es fehlen: ")  # für die Pulverzeit
-	_research.age = 4
+	assert_str(_research.advance_problem(_village, _inventory)).starts_with("Braucht Eisenwerkzeug und Mauerwerk. Es fehlen: ")  # fürs Mittelalter
+	_research.age = 5
 	assert_str(_research.advance_problem(_village, _inventory)).is_equal("Letztes Zeitalter erreicht")
 	_research.age = 3
 	assert_str(_research.mine_problem(GameData.load_json(GameData.BLOCKS_PATH)["crystal_ore"])).is_equal("Braucht die Forschung „Eisenwerkzeug“ (R)")
@@ -128,6 +128,29 @@ func test_saved_age_survives_a_new_one_in_between() -> void:
 	var unknown := Research.new({}, today, {})
 	unknown.load_state({"age": 3, "age_id": "from_a_newer_version"})  # lieber die Nummer als zurück in die Steinzeit
 	assert_int(unknown.age).is_equal(3)
+
+
+## „Runenkunde II“ gehörte früher zur Eisenzeit. Wer sie dort schon erforscht hat, behält sie und darf damit weiter verzaubern.
+func test_research_that_moved_to_a_later_age_stays() -> void:
+	var research := Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), {})
+	research.load_state({"age": 3, "age_id": "iron_age", "researched": {"rune_lore": true, "rune_lore_2": true}})
+	assert_int(research.age).is_equal(3)
+	assert_str(research.building_problem({"requires_tech": "rune_lore_2"})).is_empty()  # so fragt auch der Runentisch
+
+
+## Das Ziel zum Mittelalter kam später dazu als die Pulverzeit: Wer schon weiter ist, hat es still erreicht. Wer noch davor steht, bekommt es
+## beim Aufstieg wie jeder.
+func test_an_age_that_came_later_counts_as_reached() -> void:
+	var goals: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
+	var expected: Dictionary = {3: ["bronze_age", "iron_age"], 4: ["bronze_age", "iron_age", "medieval_age", "powder_age"]}
+	for number: int in expected:  # die Nummern von damals: 3 = Eisenzeit, 4 = Pulverzeit
+		var research := Research.new({}, GameData.load_json(GameData.AGES_PATH), {}, goals)
+		var told: Array = []
+		research.milestone.connect(func(title: String, _points: int) -> void: told.append(title))
+		research.load_state({"age": number, "points": 12.0, "reached": {"bronze_age": true}})
+		assert_array(research.reached.keys()).contains_exactly_in_any_order(expected[number])
+		assert_array(told).is_empty()
+		assert_float(research.points).is_equal(12.0)
 
 
 func test_mine_and_building_problems() -> void:
@@ -224,6 +247,10 @@ func test_research_buildings_only_when_finished() -> void:
 	assert_float(_village.research_per_second()).is_equal(0.2)  # 12 pro Minute
 	_research.researched["scribes"] = true
 	assert_float(_village.research_per_second()).is_equal_approx(0.2 * 1.33, 0.0001)
+	var scriptorium: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	scriptorium.setup("scriptorium", GameData.load_json(GameData.BUILDINGS_PATH)["scriptorium"], Vector3i(9, 0, 0))
+	_village.buildings.append(scriptorium)
+	assert_float(_village.research_per_second()).is_equal_approx(0.4 * 1.33, 0.0001)  # „Schreiber“ gilt für beide Häuser
 
 
 ## Testwelt nur aus einer Liste von Blöcken, ohne echtes Gelände.

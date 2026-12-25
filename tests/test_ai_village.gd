@@ -69,6 +69,8 @@ func test_raw_needs_replace_crafted_items_by_ingredients() -> void:
 	assert_dict(AiVillage.raw_needs({}, buildings)).is_empty()
 	# Kupfererz liegt schon genug im Vorrat: nur noch Zinn (und das fehlende Holz) holen
 	assert_dict(AiVillage.raw_needs({"bronze": 5}, buildings, {"copper_ore": 40, "wood": 1})).is_equal({"tin_ore": 3, "wood": 2})
+	# Der Markt macht aus Stein Holz. Fehlt dem Gegner Holz, holen seine Sammler trotzdem Holz und nicht 80 Stein.
+	assert_dict(AiVillage.raw_needs({"wood": 20}, GameData.load_json(GameData.BUILDINGS_PATH))).is_equal({"wood": 20})
 
 
 func test_help_due_gives_whole_pieces_over_time() -> void:

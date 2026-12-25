@@ -223,7 +223,7 @@ func test_enemy_can_get_gunpowder() -> void:
 	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
 	assert_bool(needs.has("sulfur")).is_true()
 	assert_bool(WorkPlanner.gatherable(jobs, blocks, research).has("sulfur")).is_false()  # nicht vor der Pulverzeit
-	research.age = 4
+	research.age = 5
 	research.researched["iron_tools"] = true
 	for item_id: String in needs:
 		assert_bool(WorkPlanner.gatherable(jobs, blocks, research).has(item_id)).override_failure_message("'%s' holt keiner" % item_id).is_true()

@@ -130,7 +130,7 @@
 		"cost": { "clay": 40, "wood": 20 },
 		"requires": [],
 		"choice": "bronze",
-		"description": "Die Denkerhütte bringt ein Drittel mehr Forschungspunkte.",
+		"description": "Denkerhütte und Schreibstube bringen ein Drittel mehr Forschungspunkte.",
 		"effects": [
 			{ "stat": "research_speed", "op": "mul", "value": 1.33 }
 		]
@@ -194,7 +194,7 @@
 		"cost": { "stone": 150, "flint": 20 },
 		"requires": [],
 		"choice": "iron",
-		"description": "Türme machen 50 % mehr Schaden, alle Gebäude halten 50 % mehr aus.",
+		"description": "Türme und Burg machen 50 % mehr Schaden, alle Gebäude halten 50 % mehr aus.",
 		"effects": [
 			{ "stat": "tower_damage", "op": "mul", "value": 1.5 },
 			{ "stat": "toughness", "op": "mul", "value": 1.5 }
@@ -214,6 +214,63 @@
 			{ "stat": "damage", "op": "mul", "value": 1.2 }
 		]
 	},
+	"castles": {
+		"name": "Burgenbau",
+		"icon": "icons/buildings/castle",
+		"category": "building",
+		"age": 4,
+		"points": 110,
+		"cost": { "stone": 200, "wood": 40 },
+		"requires": ["stone_houses"],
+		"description": "Die Burg schießt auf Angreifer und bildet Ritter aus.",
+		"effects": []
+	},
+	"crossbows": {
+		"name": "Armbrüste",
+		"icon": "items/crossbow",
+		"category": "military",
+		"age": 4,
+		"points": 150,
+		"cost": { "wood": 40, "flint": 30 },
+		"requires": ["castles"],
+		"description": "Ihre Pfeile schlagen durch jede Rüstung.",
+		"effects": []
+	},
+	"plate_armor": {
+		"name": "Plattenrüstung",
+		"icon": "items/plate_armor",
+		"category": "military",
+		"age": 4,
+		"points": 150,
+		"cost": { "iron": 25 },
+		"requires": ["castles"],
+		"description": "Alle im Dorf bekommen 1 Rüstung mehr, auch du.",
+		"effects": [
+			{ "stat": "armor", "op": "add", "value": 1 }
+		]
+	},
+	"letters": {
+		"name": "Schreibkunst",
+		"icon": "icons/buildings/scriptorium",
+		"category": "economy",
+		"age": 4,
+		"points": 150,
+		"cost": { "clay": 60, "wood": 40 },
+		"requires": [],
+		"description": "Die Schreibstube bringt noch einmal so viele Forschungspunkte wie die Denkerhütte.",
+		"effects": []
+	},
+	"trade": {
+		"name": "Handel",
+		"icon": "icons/buildings/market",
+		"category": "economy",
+		"age": 4,
+		"points": 120,
+		"cost": { "wood": 60, "stone": 100 },
+		"requires": [],
+		"description": "Der Markt tauscht übrigen Stein gegen Holz.",
+		"effects": []
+	},
 	"rune_lore": {
 		"name": "Runenkunde",
 		"icon": "icons/buildings/crystal_shrine",
@@ -229,8 +286,8 @@
 		"name": "Runenkunde II",
 		"icon": "icons/buildings/rune_table",
 		"category": "magic",
-		"age": 3,
-		"points": 50,
+		"age": 4,
+		"points": 150,
 		"cost": { "crystal": 5, "mana": 20 },
 		"requires": ["rune_lore"],
 		"description": "Verzauberungen der Stufe II.",
@@ -240,8 +297,8 @@
 		"name": "Runenmeisterschaft",
 		"icon": "items/mana",
 		"category": "magic",
-		"age": 3,
-		"points": 80,
+		"age": 5,
+		"points": 200,
 		"cost": { "crystal": 8, "mana": 40 },
 		"requires": ["rune_lore_2"],
 		"description": "Verzauberungen der Stufe III.",
@@ -251,7 +308,7 @@
 		"name": "Schusswaffen",
 		"icon": "items/pistol",
 		"category": "tools",
-		"age": 4,
+		"age": 5,
 		"points": 50,
 		"cost": { "iron": 10, "sulfur": 10 },
 		"requires": ["iron_tools"],
@@ -262,7 +319,7 @@
 		"name": "Dauerfeuer",
 		"icon": "items/machine_gun",
 		"category": "tools",
-		"age": 4,
+		"age": 5,
 		"points": 80,
 		"cost": { "iron": 20, "gunpowder": 20 },
 		"requires": ["firearms"],
@@ -273,7 +330,7 @@
 		"name": "Raketentechnik",
 		"icon": "items/rocket_launcher",
 		"category": "tools",
-		"age": 4,
+		"age": 5,
 		"points": 120,
 		"cost": { "iron": 30, "gunpowder": 40 },
 		"requires": ["machine_guns"],

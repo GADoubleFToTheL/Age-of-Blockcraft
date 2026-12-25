@@ -7,7 +7,7 @@ signal changed  ## nicht bei jedem Bruchteil eines Punkts, erst wenn sich die ga
 signal milestone(title: String, points: int)
 
 ## Werte, die Forschung ändern kann ("stat" in techs.json).
-## luck, move_speed und armor kommen bisher nur von Ausrüstung und Verzauberungen (data/items.json, data/enchantments.json).
+## luck und move_speed kommen bisher nur von Ausrüstung und Verzauberungen (data/items.json, data/enchantments.json).
 ## tower_damage: Schaden der Türme. toughness: So viel mal mehr halten alle Gebäude aus, ihre Lebenszahl bleibt.
 const STATS: Array[String] = ["mining_speed", "carry_capacity", "unit_speed", "population", "build_speed", "research_speed",
 	"luck", "move_speed", "damage", "armor", "tower_damage", "toughness"]
@@ -46,6 +46,10 @@ func load_state(state: Dictionary) -> void:
 	points = float(state.get("points", 0.0))
 	researched = (state.get("researched", {}) as Dictionary).duplicate()
 	reached = (state.get("reached", {}) as Dictionary).duplicate()
+	for milestone_id: String in _milestones:  # kam ein Zeitalter später ins Spiel, gilt es hier still als erreicht: ohne Meldung und Punkte
+		var trigger: Dictionary = _milestones[milestone_id].get("trigger", {})
+		if trigger.get("type", "") == "age" and int(_ages.get(trigger.get("id", ""), {}).get("number", age + 1)) <= age:
+			reached[milestone_id] = true
 	changed.emit()
 
 

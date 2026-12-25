@@ -228,7 +228,7 @@ func test_advancing_is_the_top_tile_of_the_next_column() -> void:
 	var shown := func() -> Array: return tree._advances.keys().filter(func(age: int) -> bool: return tree._advances[age].visible)
 	assert_array(shown.call()).is_equal([2])
 	var board: PictureButton = tree._advances[2]
-	assert_vector(board.get_rect().position).is_equal(ResearchTree.node_rect(Vector3i(1, 0, 0), 4).position)
+	assert_vector(board.get_rect().position).is_equal(ResearchTree.node_rect(Vector3i(1, 0, 0), 5).position)
 	assert_bool(board.disabled).is_true()
 	assert_array(_numbers(board.cost)).is_equal(["100", "60", "5"])
 	assert_str(board._badge.texture.resource_path).ends_with("lock.png")
@@ -258,10 +258,10 @@ func test_advancing_is_the_top_tile_of_the_next_column() -> void:
 	assert_object(tree._tiles["smelting"]).is_same(smelting)
 	assert_float(smelting.position.y).is_equal(board.position.y)  # rückt an die freie Stelle
 	assert_array(tree._headers.map(func(header: Label) -> Color: return header.get_theme_color("font_color"))) \
-		.is_equal([WindowFrame.TEXT, WindowFrame.GOLD, WindowFrame.QUIET, WindowFrame.QUIET])
+		.is_equal([WindowFrame.TEXT, WindowFrame.GOLD, WindowFrame.QUIET, WindowFrame.QUIET, WindowFrame.QUIET])
 	assert_array(tree._marks.map(func(mark: TextureRect) -> String: return "" if mark.texture == null else mark.texture.resource_path.get_file())) \
-		.is_equal(["check.png", "", "lock.png", "lock.png"])
-	research.age = 4
+		.is_equal(["check.png", "", "lock.png", "lock.png", "lock.png"])
+	research.age = 5
 	tree._refresh()
 	assert_array(shown.call()).is_empty()
 

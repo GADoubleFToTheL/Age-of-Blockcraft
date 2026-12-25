@@ -8,6 +8,8 @@ class Driver extends "res://_schau/helfer.gd":
 	## SPIELER=1: Gemessen wird das Dorf des Spielers. Ein zweites AiVillage führt es nach _spielerplan, niemand greift an. Von einer Wahl nimmt es
 	## die obere Seite, WAHL=<Kennung der Forschung> die andere, mehrere mit Komma. Magie fehlt: Kristall baut nur die Figur ab. Je Minute steht da,
 	## was gerade zu erforschen ist, und am Ende je Zeitalter, wie viele Minuten lang nichts offen war oder etwas offen, aber noch nicht bezahlbar.
+	## FUNDE=<Minuten> dazu: So lange nach dem Rauch hat die Figur die Kiste geöffnet, für jeden Fund aus world.json. Ohne Angabe holt sie keine.
+	## EILIG=1 dazu: Es spart auf den Aufstieg, sobald nichts mehr zu erforschen ist. Sonst baut es vorher alles aus HAEUSER, auch Soldaten für Eisen.
 	## Am Ende steht für den Tag und jede Nacht, wie oft die Sammler weit weg vom Lager waren.
 	var w: Node; var ai: AiVillage; var en: Village; var raids: int = 0
 	func _count(list: Array, key: String) -> Dictionary:
@@ -36,22 +38,25 @@ class Driver extends "res://_schau/helfer.gd":
 		1: [["storehouse", 2], ["hut", 1], ["study", 1], ["storehouse", 3], ["barracks", 1], ["clubman", 2], ["hut", 2], ["storehouse", 4]],
 		2: [["hut", 3], ["smelter", 1], ["storehouse", 5], ["smithy", 1], ["watchtower", 1], ["slinger", 2], ["spearman", 2], ["hut", 4], ["storehouse", 6]],
 		3: [["hut", 5], ["bloomery", 1], ["storehouse", 7], ["swordsman", 2], ["stone_house", 1], ["archer", 2], ["watchtower", 2], ["stone_house", 2]],
-		4: [["hut", 7], ["powder_mill", 1], ["pistoleer", 2], ["machine_gunner", 2], ["rocketeer", 1]]}
+		4: [["castle", 1], ["market", 1], ["knight", 2], ["scriptorium", 1], ["crossbowman", 2], ["stone_house", 3]],
+		5: [["hut", 7], ["powder_mill", 1], ["pistoleer", 2], ["machine_gunner", 2], ["rocketeer", 1]]}
 	## Je Zeitalter abwechselnd ein Haus und eine Forschung, die Forschungen im Baum von oben nach unten, dann der Aufstieg.
 	func _spielerplan() -> Array:
 		var plan: Array = []; var techs: Dictionary = ResearchTree.filter_techs(w._village.research.get_techs(), false)
 		var baum: Array = ResearchTree.layout(techs, ResearchTree.ages_of(techs)).keys(); var wahl: String = OS.get_environment("WAHL")
 		var gewaehlt: Dictionary = {}  # Gruppe -> Forschung
+		var eilig: bool = OS.get_environment("EILIG") != ""
 		for id: String in baum:
 			var gruppe: String = techs[id].get("choice", "")
 			if gruppe != "" and (not gewaehlt.has(gruppe) or id in wahl.split(",")): gewaehlt[gruppe] = id
 		for alter: int in HAEUSER:
-			if alter > 1: plan.append({"advance": alter})
+			if alter > 1 and not eilig: plan.append({"advance": alter})
 			var neu: Array = baum.filter(func(id: String) -> bool: return int(techs[id]["age"]) == alter and gewaehlt.get(techs[id].get("choice", ""), id) == id)
 			var haus: Array = HAEUSER[alter].filter(func(h: Array) -> bool: return w._buildings_data.has(h[0]) or w._units_data.has(h[0]))  # in älteren Ständen fehlt manches
 			for i: int in maxi(haus.size(), neu.size()):
 				if i < haus.size(): plan.append({"build" if w._buildings_data.has(haus[i][0]) else "train": haus[i][0], "count": haus[i][1]})
 				if i < neu.size(): plan.append({"research": neu[i]})
+				if eilig and i == neu.size() - 1 and alter < HAEUSER.size(): plan.append({"advance": alter + 1})
 		return plan
 	func _spieler(wa: WorldAccess) -> AiVillage:
 		var kopf := AiVillage.new(); kopf.name = "Spieler"; w.add_child(kopf)
@@ -71,6 +76,15 @@ class Driver extends "res://_schau/helfer.gd":
 		if not frei.has(r.age): frei[r.age] = [0, 0, 0]
 		frei[r.age][0 if offen.is_empty() else 2 if geht else 1] += 1
 		print("~ %5.1f min  FP %d  offen: %s | Aufstieg: %s" % [ai._time / 60.0, r.points, ", ".join(offen) if not offen.is_empty() else "NICHTS", r.advance_problem(en, null)])
+	## Öffnet die Figur eine Kiste, liegt die Beute im Lager wie in Finds.open_chest.
+	var geholt: Array[String] = []
+	func _funde() -> void:
+		if OS.get_environment("FUNDE") == "": return
+		for id: String in w._finds._finds:
+			var fund: Dictionary = w._finds._finds[id]
+			if id in geholt or ai._time < 60.0 * (float(fund["minute"]) + float(OS.get_environment("FUNDE"))): continue
+			geholt.append(id); en.give_back(fund["loot"]); en.research.add_points(fund.get("points", 0)); en.research.notice("find", id)
+			print("> %5.1f min  FUND %s %s" % [ai._time / 60.0, id, fund["loot"]])
 	func run() -> void:
 		var modus: String = OS.get_environment("MODUS") if OS.get_environment("MODUS") != "" else "Normal"
 		var dauer: float = float(OS.get_environment("DAUER")) if OS.get_environment("DAUER") != "" else 90.0
@@ -126,7 +140,7 @@ class Driver extends "res://_schau/helfer.gd":
 			if ai != w._ai:
 				for id: String in en.research.researched:
 					if not bekannt.has(id): bekannt[id] = ai._time / 60.0; print("> %5.1f min  ERFORSCHT %s, danach %d Punkte" % [bekannt[id], id, en.research.points])
-				if ai._time >= minute: minute += 60.0; _forschbar()
+				if ai._time >= minute: minute += 60.0; _funde(); _forschbar()
 			if n_bild % 5 == 0:
 				var dt: float = ai._time - letzte; letzte = ai._time
 				for g: Variant in en.units:
