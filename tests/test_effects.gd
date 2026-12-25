@@ -217,6 +217,7 @@ func test_splinters_and_dust_come_from_one_fixed_store() -> void:
 	_effects._process(0.01)
 	assert_int(_effects._next[Effects.CHIP]).is_equal(Effects.MOST_BURSTS * 12)
 	assert_int(_effects._next[Effects.PUFF]).is_equal(Effects.MOST_BURSTS * 2)
+	assert_bool(_effects._shown.all(func(pool: Node3D) -> bool: return pool.visible)).is_true()
 	for frame: int in 200:
 		_effects._process(0.01)
 		for i: int in 10:
@@ -225,6 +226,9 @@ func test_splinters_and_dust_come_from_one_fixed_store() -> void:
 	for kind: int in [Effects.CHIP, Effects.PUFF]:
 		assert_int(_effects._pools[kind].instance_count).is_equal(Effects.MOST[kind])
 		assert_int(_effects._next[kind]).is_between(0, Effects.MOST[kind] - 1)
+	_effects._process(0.01)  # die letzten zerspringen noch
+	_effects._process(2.0)
+	assert_bool(_effects._shown.any(func(pool: Node3D) -> bool: return pool.visible)).is_false()  # leer wird er gar nicht gezeichnet
 
 
 ## Aus der Karte und in der Ferne wäre ein Splitter kleiner als ein Bildpunkt.
@@ -278,6 +282,16 @@ func test_explosions_do_not_flicker() -> void:
 	assert_int(_effects._next[Effects.PUFF]).is_equal(17 + 16 + 17)
 
 
+## Funken fliegen immer, Brocken nur, wo ein Krater entsteht.
+func test_a_crater_throws_out_its_blocks() -> void:
+	_camera(Vector3(0, 2, 8))
+	Effects.blast(Vector3.ZERO, 3.0, Color.ORANGE)
+	assert_int(_effects._next[Effects.CHIP]).is_equal(16)
+	Effects.burst(Vector3i(1, -1, 0), {"color": "#938e88"})
+	Effects.blast(Vector3.ZERO, 3.0, Color.ORANGE)
+	assert_int(_effects._next[Effects.CHIP]).is_equal(16 + 16 + 24)
+
+
 func _shot(from: Vector3, to: Vector3, more: Dictionary = {}) -> Arrow:
 	return Arrow.create(self, from, to, 1.0, {"model": "arrow", "lands": "arrow_hit"}.merged(more), null, _world)
 
@@ -329,9 +343,9 @@ func test_only_so_many_arrows_stick() -> void:
 	assert_int(_effects._stuck.size()).is_equal(Effects.MOST_STUCK)
 
 
-## Rakete und Feuerkugel rauchen alle zwei Blöcke, ein Pfeil nie.
+## Rakete und Feuerkugel rauchen alle anderthalb Blöcke, ein Pfeil nie.
 func test_only_what_explodes_leaves_a_trail() -> void:
-	for shot: Array in [[{}, 0], [{"explosion": {"radius": 2.0}}, 4]]:
+	for shot: Array in [[{}, 0], [{"explosion": {"radius": 2.0}}, 5]]:
 		_effects._next[Effects.PUFF] = 0
 		var arrow: Arrow = _shot(Vector3.ZERO, Vector3(0, 0, -30), shot[0])
 		while Vector3.ZERO.distance_to(arrow.global_position) < 9.0:

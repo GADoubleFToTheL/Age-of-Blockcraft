@@ -27,6 +27,8 @@ var _fallen: Array[Fallen] = []
 var _stuck: Array[Stuck] = []
 var _pools: Array[MultiMesh] = []
 var _looks: Array[ShaderMaterial] = []
+var _shown: Array[MultiMeshInstance3D] = []
+var _until: Array[float] = [1.0, 1.0]  ## so lange fliegt aus diesem Vorrat noch etwas; am Anfang kurz, damit der Shader hinter dem Ladebild fertig wird
 var _next: Array[int] = [0, 0]  ## je Vorrat: dieses Teilchen fliegt als nächstes
 var _now: float = 0.0  ## Uhr aller Teilchen, steht im Esc-Menü
 var _broken: Array[Array] = []  ## seit dem letzten Bild verschwundene Blöcke: [Mitte, Block]
@@ -57,7 +59,6 @@ func setup(world: WorldAccess) -> void:
 	add_child(_light)
 
 
-## Immer im Bild: Leer kostet ein Vorrat nichts, und sein Shader ist schon hinter dem Ladebild fertig.
 func _add_pool(kind: int) -> void:
 	var look := ShaderMaterial.new()
 	look.shader = load("res://assets/effects/%s.gdshader" % ["splinter", "puff"][kind])
@@ -80,6 +81,7 @@ func _add_pool(kind: int) -> void:
 	add_child(node)
 	_pools.append(pool)
 	_looks.append(look)
+	_shown.append(node)
 
 
 func _enter_tree() -> void:
@@ -139,34 +141,51 @@ func _shatter(middle: Vector3, block: Dictionary) -> void:
 		var at: Vector3 = middle + off * 0.8
 		_throw(CHIP, at, off * randf_range(2.0, 4.5) + Vector3.UP * randf_range(1.0, 2.6), randf_range(0.08, 0.17), 1.0, at.y - ground, _shade(color, 0.14))
 	for i: int in 0 if thin else 2:
-		_throw(PUFF, middle + _any(0.2), _any(0.8), 1.3, 0.6, 0.5, _shade(color.lerp(Color("#d8cdb8"), 0.4), 0.05))
+		_throw(PUFF, middle + _any(0.2), _any(0.8), 1.3, 0.6, 0.5, _shade(color.lerp(Color("#d8cdb8"), 0.4), 0.05), 0.0, ground)
 
 
 ## Explosion, radius = so weit reicht der Schaden: ein heller Ball, dann Feuer, das zu Rauch wird, Funken und ein Licht.
 static func blast(at: Vector3, radius: float, color: Color) -> void:
 	if _node == null:
 		return
+	var ground: float = at.y
+	for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		ground = minf(ground, _node._ground_under(at + side * radius + Vector3.UP))  # neben dem Krater, am Hang der tiefste
 	if _node._now - _node._flashed >= Figure.FLASH_PAUSE:  # alle Explosionen zusammen blitzen höchstens dreimal in der Sekunde
 		_node._flashed = _node._now
-		_node._throw(PUFF, at + Vector3.UP * 0.4, Vector3.ZERO, radius * 2.2, 0.12, 1.0, Color(1.0, 0.92, 0.72, 2.0))
+		_node._throw(PUFF, at + Vector3.UP * 0.4, Vector3.ZERO, radius * 2.2, 0.12, 1.0, Color(1.0, 0.92, 0.72, 2.0), 0.0, ground)
 		_node._light.global_position = at + Vector3.UP
 		_node._light.omni_range = radius * 3.0
 		_node._light.light_color = color.lerp(Color.WHITE, 0.3)
 	for i: int in 10:
 		var out: Vector3 = _any(1.0)
 		out.y = absf(out.y) * 0.9
-		_node._throw(PUFF, at + out * radius * 0.15, out * radius * randf_range(1.6, 2.8), radius * randf_range(0.75, 1.05), randf_range(0.8, 1.2), 0.95, Color(color, 1.0))
+		_node._throw(PUFF, at + out * radius * 0.15, out * radius * randf_range(1.6, 2.8), radius * randf_range(0.75, 1.05), randf_range(0.8, 1.2), 0.95, Color(color, 1.0),
+			0.0, ground)
 	for i: int in 6:
 		_node._throw(PUFF, at + _any(radius * 0.4) + Vector3.UP * 0.6, _any(0.6) + Vector3.UP * randf_range(1.5, 3.5), radius * randf_range(1.0, 1.35),
-			randf_range(1.5, 2.1), 0.65, _shade(Color("#7d756f"), 0.1), randf_range(0.1, 0.3))
+			randf_range(1.5, 2.1), 0.65, _shade(Color("#7d756f"), 0.1), randf_range(0.1, 0.3), ground)
 	for i: int in 16:
-		_node._throw(CHIP, at, _any(randf_range(7.0, 12.0)) + Vector3.UP * 3.0, randf_range(0.05, 0.1), randf_range(0.35, 0.6), 0.0, Color(1.0, 0.78, 0.35, 1.0))
+		_node._throw(CHIP, at, _any(randf_range(7.0, 12.0)) + Vector3.UP * 3.0, randf_range(0.06, 0.12), randf_range(0.35, 0.6), 0.0, Color(1.0, 0.62, 0.18, 1.0))
+	_node._hurl(at, radius)
+
+
+## Was der Krater hergab, fliegt im Bogen heraus und bleibt ringsum liegen.
+func _hurl(at: Vector3, radius: float) -> void:
+	var torn: Array[Array] = _broken.filter(func(entry: Array) -> bool: return at.distance_to(entry[0]) <= radius)
+	for i: int in 0 if torn.is_empty() else 24:
+		var entry: Array = torn.pick_random()
+		var start := Vector3(entry[0].x, at.y, entry[0].z)
+		var up: float = randf_range(5.0, 10.0)
+		var out: Vector3 = (start - at) * randf_range(1.0, 2.5)
+		var ground: float = _ground_under(start + out * 2.0 * up / GRAVITY)
+		_throw(CHIP, start, out + Vector3.UP * up, randf_range(0.12, 0.26), 1.6, start.y - ground, _shade(Color(entry[1].get("color", "#ff00ff")), 0.14))
 
 
 ## Eine kleine Rauchwolke hinter einer Rakete oder Feuerkugel.
 static func trail(at: Vector3) -> void:
 	if _node != null:
-		_node._throw(PUFF, at, _any(0.2), 0.5, 0.5, 0.5, Color(Color("#9a938c"), 0.0))
+		_node._throw(PUFF, at, _any(0.2), 0.7, 0.7, 0.75, _shade(Color("#b9b1a8"), 0.06))
 
 
 ## Ein Geschoss, das danebenging, bleibt noch stecken. Nur sein Aussehen wandert hierher, es selbst endet wie jedes andere.
@@ -198,8 +217,9 @@ func _process(delta: float) -> void:
 	for entry: Array in _broken.slice(0, MOST_BURSTS):
 		_shatter(entry[0], entry[1])
 	_broken.clear()
-	for look: ShaderMaterial in _looks:
-		look.set_shader_parameter("now", _now)
+	for kind: int in [CHIP, PUFF]:
+		_looks[kind].set_shader_parameter("now", _now)
+		_shown[kind].visible = _now < _until[kind]
 	_light.light_energy = 3.0 * maxf(0.0, 1.0 - (_now - _flashed) / SHINING)
 	_light.visible = _light.light_energy > 0.0
 	_fallen = _fallen.filter(_lies.bind(delta))
@@ -235,12 +255,15 @@ func _sticks(stuck: Stuck, delta: float) -> bool:
 
 ## Schickt ein Teilchen los; was die Zahlen bedeuten, lesen die beiden Shader genau so wieder heraus. size in Blöcken, life in Sekunden.
 ## last: beim Splitter, wie viele Blöcke tiefer er liegen bleibt, bei der Wolke ihre Deckkraft. color.a: 0 = matt, ab 1 = glüht.
-func _throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0) -> void:
+## ground: Höhe des Bodens, zu dem hin eine Wolke ausläuft.
+func _throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0, ground: float = -1000.0) -> void:
 	var i: int = _next[kind]
 	_next[kind] = (i + 1) % MOST[kind]
-	_pools[kind].set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(size, life, maxf(last, 0.01))), at))
+	_pools[kind].set_instance_transform(i, Transform3D(Vector3(size, ground, 0.0), Vector3(0.0, life, 0.0), Vector3(0.0, 0.0, maxf(last, 0.01)), at))
 	_pools[kind].set_instance_color(i, color.srgb_to_linear())
 	_pools[kind].set_instance_custom_data(i, Color(speed.x, speed.y, speed.z, _now + delay))
+	_until[kind] = maxf(_until[kind], _now + delay + life)
+	_shown[kind].visible = true
 
 
 func _is_near(at: Vector3) -> bool:

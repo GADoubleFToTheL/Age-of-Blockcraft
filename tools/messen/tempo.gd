@@ -35,8 +35,12 @@ class Driver extends "res://_schau/helfer.gd":
 		var haeuser: Array = w._village.buildings.duplicate()
 		for i in anzahl: w._spawn_unit(haeuser[i % haeuser.size()], id, job)
 	## Was kosten die Wirkungen (Effects)? 25 gegen 25 auf freiem Feld vor der Figur, alle Waffen, vierzigfaches Leben. Alle Viertelsekunde fällt einer und
-	## wird ersetzt, jede Sekunde platzt etwas, daneben die Splitter von vier Sammlern. Fünfmal im Wechsel 10 s mit und ohne.
-	## Aufruf: TEIL=kampf SAAT=1 EXTRA="--headless --max-fps 60". Mit Bild (EXTRA="", RES=960x540) zählt dazu, wie lange die Grafikkarte zeichnet.
+	## wird ersetzt, jede Sekunde platzt etwas, daneben die Splitter von vier Sammlern. Fünfmal im Wechsel SEK Sekunden (Vorgabe 10) mit und ohne.
+	## Aufruf: TEIL=kampf SAAT=1 EXTRA="--headless --max-fps 60". Fürs Zeichnen mit Bild: SEK=2 RES=960x540 EXTRA="--fixed-fps 60". Dort zählt die Zahl
+	## „alle Fäden“: Ohne Grafikkarte zeichnet das Programm selbst, und seine Rechenzeit hängt nicht daran, was der Rechner sonst tut.
+	const WARM: int = 150  # Spielschritte, bis so viele umfallen und liegen wie danach auch
+	func _threads() -> float:  # Rechenzeit aller Fäden in ms, auf 10 ms genau
+		var parts: PackedStringArray = FileAccess.open("/proc/self/stat", FileAccess.READ).get_line().split(" "); return (float(parts[13]) + float(parts[14])) * 10.0
 	func _kampf() -> void:
 		seed(int(OS.get_environment("SAAT"))); var w: Node = await _start("Normal", "Krieger"); GameSession.slot = 0; w._autosave_seconds = 0.0
 		var o: Vector3 = Vector3(await _flat(w, 14)) + Vector3(0.5, 0.05, 0.5); var sides: Array[Village] = [w._village, w._ai.village]; w._player._protected_left = 1e9; w._player._head.rotation.x = -0.15
@@ -45,12 +49,18 @@ class Driver extends "res://_schau/helfer.gd":
 			var unit: Villager = _put(w, sides[side], kinds[randi() % kinds.size()], o + Vector3(randf_range(-8.0, 8.0), 0.0, -4.0 - side * 5.0 - randf() * 3.0)); fighters[side].append(unit)
 			unit.max_health *= 40.0; unit.health = unit.max_health; if not fighters[1 - side].is_empty(): unit.order_attack(fighters[1 - side].pick_random())
 		for village: Village in sides: village.unit_limit = 500
+		await _f(5); await _settled(600.0)
 		for i: int in 25: join.call(0); join.call(1)
-		var effects: Effects = Effects._node; var view: RID = get_viewport().get_viewport_rid(); RenderingServer.viewport_set_measure_render_time(view, true); var sums: Array = [[], []]; var draws: Array = [[], []]; await _f(120)
+		var effects: Effects = Effects._node; var ticks: int = int(60.0 * float(OS.get_environment("SEK") if OS.get_environment("SEK") != "" else "10")); var sums: Array = [[], []]; var draws: Array = [[], []]; await _f(120)
 		for part: int in 10:
-			var on: int = 1 - part % 2; Effects._node = effects if on == 1 else null; await _f(20)
-			var from: int = Engine.get_physics_frames(); var last: int = from - 1; var cost: float = _cpu(); var worst: float = 0.0; var gpu: float = 0.0; var frames: int = 0
-			while Engine.get_physics_frames() - from < 600:
+			var on: int = 1 - part % 2; Effects._node = effects if on == 1 else null
+			if on == 0:  # was vom Abschnitt davor noch liegt, steckt und fliegt, zählt hier nicht
+				for lies: Effects.Fallen in effects._fallen: lies.figure.queue_free()
+				for sticks: Effects.Stuck in effects._stuck: sticks.look.queue_free()
+				effects._fallen.clear(); effects._stuck.clear(); effects._until = [0.0, 0.0]
+			var from: int = Engine.get_physics_frames() + WARM; var last: int = from - WARM - 1; var cost: float = 0.0; var all: float = 0.0; var worst: float = 0.0; var frames: int = 0
+			while Engine.get_physics_frames() - from < ticks:
+				if frames == 0 and Engine.get_physics_frames() >= from: cost = _cpu(); all = _threads()
 				for tick: int in range(last + 1, Engine.get_physics_frames() + 1):
 					if tick % 15 == 0: var side: int = tick / 15 % 2; fighters[side].pop_front().take_damage(1e9, w._player); join.call(side)
 					if tick % 60 == 0: Explosion.blast(o + Vector3(randf_range(-6.0, 6.0), 0.5, -8.0), 20.0, {"radius": 3.0}, null, null, sides[0])
@@ -58,11 +68,11 @@ class Driver extends "res://_schau/helfer.gd":
 						var cell := Vector3i(o) + Vector3i(i * 2 - 3, 0, -3)
 						if tick % 18 == i * 4: Effects.chips(AABB(Vector3(cell), Vector3.ONE), o + Vector3.UP, {}, 2)
 						if tick % 120 == i * 30: Effects.burst(cell, {})
-				last = Engine.get_physics_frames(); var before: float = _cpu(); await get_tree().process_frame; worst = maxf(worst, _cpu() - before); frames += 1; gpu += RenderingServer.viewport_get_measured_render_time_gpu(view)
-			sums[on].append((_cpu() - cost) / (Engine.get_physics_frames() - from)); draws[on].append(gpu / frames)
-			print("* Kampf %s: %.2f ms je Spielschritt, längstes Bild %.0f ms, Zeichnen %.1f ms je Bild, %d Leute" % [["ohne", "mit"][on], sums[on][-1], worst, draws[on][-1], fighters[0].size() + fighters[1].size()])
+				last = Engine.get_physics_frames(); var before: float = _cpu(); await get_tree().process_frame; if cost > 0.0: worst = maxf(worst, _cpu() - before); frames += 1
+			sums[on].append((_cpu() - cost) / (Engine.get_physics_frames() - from)); draws[on].append((_threads() - all) / frames)
+			print("* Kampf %s: %.2f ms je Spielschritt, längstes Bild %.0f ms, alle Fäden %.1f ms je Bild, %d Leute" % [["ohne", "mit"][on], sums[on][-1], worst, draws[on][-1], fighters[0].size() + fighters[1].size()])
 		Effects._node = effects; var mean: Callable = func(list: Array) -> float: return list.reduce(func(a: float, b: float) -> float: return a + b) / list.size()
-		print("* Kampf: Rechnen ohne %.2f, mit %.2f ms je Spielschritt = %+.1f %%. Zeichnen ohne %.1f, mit %.1f ms je Bild = %+.1f %%" % [mean.call(sums[0]), mean.call(sums[1]), 100.0 * (mean.call(sums[1]) / mean.call(sums[0]) - 1.0),
+		print("* Kampf: Rechnen ohne %.2f, mit %.2f ms je Spielschritt = %+.1f %%. Alle Fäden ohne %.1f, mit %.1f ms je Bild = %+.1f %%" % [mean.call(sums[0]), mean.call(sums[1]), 100.0 * (mean.call(sums[1]) / mean.call(sums[0]) - 1.0),
 			mean.call(draws[0]), mean.call(draws[1]), 100.0 * (mean.call(draws[1]) / maxf(0.001, mean.call(draws[0])) - 1.0)]); get_tree().quit(0)
 	func run() -> void:
 		if OS.get_environment("TEIL") == "kampf": await _kampf(); return

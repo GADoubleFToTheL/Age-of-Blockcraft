@@ -8,7 +8,7 @@ extends Node3D
 ## Mit "explosion" platzt es am Ende (siehe Explosion).
 
 const MODEL_LENGTH: float = 0.6  ## so lang ist ein Geschoss mit eigenem Modell ("model"), wenn "length" nichts anderes sagt
-const PUFFS: float = 2.0  ## Rakete und Feuerkugel: alle so viele Blöcke ein Rauchwölkchen
+const PUFFS: float = 1.5  ## Rakete und Feuerkugel: alle so viele Blöcke ein Rauchwölkchen
 const HIDDEN: float = 1.0  ## so weit fliegt der eigene Schuss unsichtbar: sonst hinge er riesig neben der Waffe vor der Kamera
 
 var _target: Node3D

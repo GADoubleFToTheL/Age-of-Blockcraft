@@ -1,7 +1,7 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Alles Kurzlebige (Effects) als Bildfolgen. Aufruf mit EXTRA="--fixed-fps 60": Dann ist ein Schritt genau 1/60 s, egal wie voll der Rechner
 	## ist. Auswahl mit BLICKE: treffer, tod, rand, abbau, farben, geschosse, pfeil, rakete, explosion, nacht, karte,
-	## karte_explosion, niederlage.
+	## karte_explosion, fenster, niederlage.
 	## BLICKE="treffer tod" RES=960x540 EXTRA="--fixed-fps 60" tools/schauen.sh <name> tools/schau/wirkung.gd 900
 	const LONG: Array[int] = [0, 2, 6, 12, 21, 36, 60, 90, 132]  # 0,03 bis 2,2 s
 	var _w: Node
@@ -41,7 +41,7 @@ class Driver extends "res://_schau/helfer.gd":
 	func run() -> void:
 		_blind(); OS.set_environment("STUFE", "Schwer")
 		_w = await _start("Normal", "Krieger"); GameSession.slot = 0; _w._autosave_seconds = 0.0; _w._viewer.view_distance = 80; _w._ai.village.unit_limit = 99
-		_p = _w._player; await _settled(600.0); var ground: Vector3i = await _flat(_w, 14); await _settled(600.0)
+		_p = _w._player; await _settled(600.0); var ground: Vector3i = await _flat(_w, 14); await _f(5); await _settled(600.0)
 		_at = Vector3(ground) + Vector3(0.5, 0.0, 0.5); _p._set_window(null); _p.inventory.load_state({}); _p._hud.visible = false; _p._head.rotation.x = -0.12; await _f(5); _photo(20)
 		if _wants("treffer"):
 			var front: Villager = _foe("swordsman", -0.9, 3.4, PI); var side: Villager = _foe("archer", 0.9, 3.4, PI / 2.0); await _f(30)
@@ -62,7 +62,7 @@ class Driver extends "res://_schau/helfer.gd":
 				images.append(_photo()); _w._world_access.remove(cell); await _f(8); images.append(_photo()); await _f(80)
 			_sheet("farben", images, 8, 0.4, Rect2(0.25, 0.25, 0.5, 0.5))
 		if _wants("geschosse"):  # stehen still in der Luft: von der Seite, darunter schräg von hinten
-			var kinds: Array = [_ranged(GameData.ITEMS_PATH, "bow"), _ranged(GameData.UNITS_PATH, "spearman"), _ranged(GameData.ITEMS_PATH, "rocket_launcher"), _ranged(GameData.UNITS_PATH, "rocketeer")]
+			var kinds: Array = [_ranged(GameData.ITEMS_PATH, "bow"), _ranged(GameData.UNITS_PATH, "leader"), _ranged(GameData.ITEMS_PATH, "rocket_launcher"), _ranged(GameData.UNITS_PATH, "rocketeer")]
 			var images: Array = []
 			for away: Vector3 in [Vector3(9, 0, 0), Vector3(5, 0.5, -9)]:
 				for kind: Dictionary in kinds:
@@ -71,7 +71,7 @@ class Driver extends "res://_schau/helfer.gd":
 		if _wants("pfeil"):
 			for y: int in 3: _w._world_access.set_block(Vector3i(_at.floor()) + Vector3i(1, y, -6), "log")
 			await _f(5); await _settled(300.0); _sheet("pfeil", await _film([0, 6, 12, 18, 30, 120, 370, 385], func() -> void:
-				_fly(Vector3(0.2, 1.4, -1.0), Vector3(1.0, 1.7, -5.5), _ranged(GameData.ITEMS_PATH, "bow")); _fly(Vector3(-0.2, 1.4, -1.0), Vector3(-1.6, 0.8, -5.0), _ranged(GameData.ITEMS_PATH, "bow")); _fly(Vector3(0.0, 1.4, -1.0), Vector3(-0.3, 0.9, -5.5), _ranged(GameData.UNITS_PATH, "spearman"))), 4)
+				_fly(Vector3(0.2, 1.4, -1.0), Vector3(1.0, 1.7, -5.5), _ranged(GameData.ITEMS_PATH, "bow")); _fly(Vector3(-0.2, 1.4, -1.0), Vector3(-1.6, 0.8, -5.0), _ranged(GameData.ITEMS_PATH, "bow")); _fly(Vector3(0.0, 1.4, -1.0), Vector3(-0.3, 0.9, -5.5), _ranged(GameData.UNITS_PATH, "leader"))), 4)
 		if _wants("rakete"):
 			_sheet("rakete", await _film([0, 4, 9, 14, 19, 24, 27, 33, 45], func() -> void: _fly(Vector3(0.3, 1.3, -0.8), Vector3(-1.5, 0.2, -11.0), _ranged(GameData.ITEMS_PATH, "rocket_launcher"))), 3); await _f(120)
 		if _wants("explosion"): _p.rotation.y = PI / 2.0; await _f(3); await _bang("explosion", Vector3(-8.0, 0.3, 0.0))
@@ -85,6 +85,10 @@ class Driver extends "res://_schau/helfer.gd":
 			_p._set_map_view(true); await _f(60); await _settled(300.0)
 			_sheet("karte_explosion", await _film(LONG, func() -> void:
 				for x: int in [-5, 5]: Explosion.blast(_at + Vector3(x, 0.3, 6.0), 1.0, {"radius": 3.0}, null, null, null)), 3, 0.5, Rect2(0.25, 0.25, 0.5, 0.5)); _p._set_map_view(false); await _f(5)
+		if _wants("fenster"):  # getroffen und dann besiegt, während das Inventar offen ist
+			_p._hud.visible = true; _p._set_window(_p._hud.inventory_window); await _f(30)
+			var images: Array = await _film([0, 3, 60], func() -> void: _p.take_damage(1.0)); images.append_array(await _film([1, 40, 110], func() -> void: _p.take_damage(1e6)))
+			_sheet("fenster", images, 3); _p._hud.visible = false; await _f(60)
 		if _wants("niederlage"):
 			_sheet("niederlage", await _film([0, 1, 10, 30, 45, 60, 75, 100], func() -> void: _p.take_damage(1e6)), 4)
 		get_tree().quit(0)
