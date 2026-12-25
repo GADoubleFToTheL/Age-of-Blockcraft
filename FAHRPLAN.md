@@ -190,6 +190,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Ziel: Risse und Splitter in der Farbe des Blocks, Staub beim Einsturz, Rauch, Funken und Licht bei Explosionen. Getroffene blitzen kurz auf, Besiegte fallen um und verblassen.
   Fertig, wenn: Bildfolgen zeigen alles davon. Ein Besiegter ist noch mindestens eine Sekunde zu sehen, zählt aber sofort nicht mehr als Ziel (Test). Im Kampf mit 50 Leuten steigt die Rechenzeit je Bild um höchstens 10 %.
   Hinweis: Jede Figur bringt eine Sterbe-Bewegung mit, die nie abgespielt wird.
+  Bauauftrag: `tools/bau/entwurf_4_treffer.md`, so soll es aussehen: `tools/bau/entwurf_4_treffer_skizze.jpg`.
   Hinweis: Der größte Eindruck gehört in die ersten 60 Millisekunden. Bildfolge zu festen Zeiten (0,03 / 0,1 / 0,2 / 0,35 / 0,6 / 1 / 1,5 / 2,2 s). Teilchen immer mit fester Obergrenze. Aufblitzen je Figur, nie am geteilten Material. Kein kurzes Anhalten über `Engine.time_scale`, das bremst auch das Dorf.
 - [x] **4.6 Jedes Haus zeigt, was es ist** (mittel) – fertig am 25.12.2026
   Ergebnis: Elf Gebäude, elf eigene Modelle. Man erkennt sie am Umriss, auch aus der Karte. Hütte und Schmiede rauchen, Schmelze und Rennofen nur bei der Arbeit, an der Pulvermühle dreht sich dann das Rad. Die Volksfarbe tragen Fahnen, Planen und Schilde. Eine Baustelle wächst Schicht für Schicht zwischen Gerüststangen. Bäume, die ein Haus verdecken, fehlen in der Karte ganz.
@@ -197,6 +198,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - [ ] **4.7 Ich-Sicht mit Hand** (mittel)
   Heute: Leere Hand zeigt nichts, Gegenstände schweben ohne Hand im Bild, beim Springen steht die Figur steif in der Luft. (Der Block in der Hand zeigt seit 24.12.2026 seine echten Bilder.)
   Fertig, wenn: Fünf Bilder (leer, Block, Werkzeug, Schwert, Bogen) zeigen immer eine Hand im Ärmel der Klasse, der Block sieht aus wie in der Welt, Springen und Fallen haben eine eigene Haltung.
+  Bauauftrag: `tools/bau/entwurf_4_hand.md`, so soll es aussehen: `tools/bau/entwurf_4_hand_skizze.jpg`.
   Hinweis: Die Modelle bringen 27 Bewegungen mit, aber keine für den Sprung. Die muss gebaut werden.
   Hinweis: Werkzeug und Waffen in der Hand sind noch glatt und grau. Sie bekommen gemalte Oberflächen, die zu ihren neuen Bildern in der Leiste passen (Wunsch vom 24.12.2026: Bilder selbst machen).
 - [x] **4.8 Scharfe Bilder, erkennbares Eisenerz** (klein) – fertig am 24.12.2026, erledigt mit 4.0
@@ -338,5 +340,8 @@ Vorschläge des Agenten, noch nicht freigegeben.
 - **Speichern auf einem anderen Platz, Platz löschen:** Heute speichert eine Partie immer auf ihrem eigenen Platz, und einen alten Stand wird man nur durch Überschreiben los.
 - **Tab bei offenem Fenster:** Heute schließt Tab nur das Fenster, erst der zweite Druck öffnet die Karte. Beides in einem wäre flüssiger.
 - **Werkzeug zerbrochen:** Die Holz-Spitzhacke hält 60 Blöcke. Danach sagt niemand, dass man eine neue braucht.
+- **Angeschlagene Häuser rauchen:** Ab halbem Leben steigt dunkler Rauch auf, so sieht man auch in der Karte, wo es brennt.
+- **Der Anführer fällt langsamer:** mit eigenem Hornstoß, damit man den großen Moment nicht verpasst.
+- **Zweite Hand an Bogen und langen Waffen:** In der Ich-Sicht hält heute nur die rechte Hand die Waffe.
 
 ## Erledigt

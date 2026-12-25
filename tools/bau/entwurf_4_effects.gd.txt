@@ -1,0 +1,56 @@
+extends Node3D
+## Prototyp von scripts/world/effects.gd: zwei Vorräte, die sich alle teilen.
+enum { CHIP, PUFF }
+const MOST: Array[int] = [384, 192]
+var now: float = 100.0
+var _pools: Array[MultiMesh] = []
+var _looks: Array[ShaderMaterial] = []
+var _next: Array[int] = [0, 0]
+var count: Array[int] = [0, 0]
+func _init() -> void:
+	for kind: int in [CHIP, PUFF]:
+		var look := ShaderMaterial.new(); look.shader = load("res://_probe/%s.gdshader" % ["splinter", "puff"][kind])
+		if kind == PUFF: look.set_shader_parameter("picture", load("res://assets/effects/smoke.png"))
+		var pool := MultiMesh.new()
+		pool.transform_format = MultiMesh.TRANSFORM_3D; pool.use_colors = true; pool.use_custom_data = true
+		pool.mesh = BoxMesh.new() if kind == CHIP else QuadMesh.new(); pool.instance_count = MOST[kind]
+		pool.custom_aabb = AABB(Vector3.ONE * -1e4, Vector3.ONE * 2e4)
+		for i in MOST[kind]: pool.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3.ZERO)); pool.set_instance_custom_data(i, Color(0, 0, 0, -1000))
+		var node := MultiMeshInstance3D.new(); node.multimesh = pool; node.material_override = look
+		node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF; add_child(node); _pools.append(pool); _looks.append(look)
+func tick() -> void:
+	for look: ShaderMaterial in _looks: look.set_shader_parameter("now", now)
+## last: beim Splitter, wie viele Blöcke tiefer er liegen bleibt, bei der Wolke ihre Deckkraft
+func throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0) -> void:
+	var i: int = _next[kind]; _next[kind] = (i + 1) % MOST[kind]; count[kind] += 1
+	_pools[kind].set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(size, life, maxf(last, 0.01))), at))
+	_pools[kind].set_instance_color(i, color.srgb_to_linear()); _pools[kind].set_instance_custom_data(i, Color(speed.x, speed.y, speed.z, now + delay))
+func shade(color: Color, by: float = 0.14) -> Color:
+	var f: float = randf_range(1.0 - by, 1.0 + by); return Color(color.r * f, color.g * f, color.b * f, 0.0)
+func side(out: float) -> Vector3: return Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized() * out
+## Schlag auf Block oder Haus
+func chips(box: AABB, from: Vector3, color: Color, many: int, ground: float, delay: float = 0.0) -> void:
+	var at: Vector3 = from.clamp(box.position, box.end); var out: Vector3 = at.direction_to(from)
+	for i in many: throw(CHIP, at + side(0.12), out * randf_range(1.2, 2.4) + side(1.0) + Vector3.UP * randf_range(0.8, 2.0), randf_range(0.05, 0.09), 0.8, at.y - ground, shade(color), delay)
+## Block weg
+func burst(cell: Vector3, color: Color, ground: float, delay: float = 0.0) -> void:
+	for i in 12:
+		var off := Vector3(randf(), randf(), randf()) - Vector3.ONE * 0.5
+		throw(CHIP, cell + Vector3.ONE * 0.5 + off * 0.8, off * randf_range(2.0, 4.5) + Vector3.UP * randf_range(1.0, 2.6), randf_range(0.08, 0.17), 1.0, maxf(0.0, cell.y + 0.5 + off.y * 0.8 - ground), shade(color), delay)
+	for i in 2: throw(PUFF, cell + Vector3.ONE * 0.5 + side(0.2), side(0.8), 1.3, 0.6, 0.5, shade(color.lerp(Color("#d8cdb8"), 0.4), 0.05), delay)
+func blast(at: Vector3, radius: float, color: Color, delay: float = 0.0) -> void:
+	throw(PUFF, at + Vector3.UP * 0.4, Vector3.ZERO, radius * 2.2, 0.12, 1.0, Color(1.0, 0.92, 0.72, 2.0), delay)  # Blitz
+	for i in 10:
+		var dir: Vector3 = side(1.0); dir.y = absf(dir.y) * 0.9
+		throw(PUFF, at + dir * 0.15 * radius, dir * radius * randf_range(1.6, 2.8), radius * randf_range(0.75, 1.05), randf_range(0.8, 1.2), 0.95, Color(color, 1.0), delay)
+	for i in 6: throw(PUFF, at + side(radius * 0.4) + Vector3.UP * 0.6, side(0.6) + Vector3.UP * randf_range(1.5, 3.5), radius * randf_range(1.0, 1.35), randf_range(1.5, 2.1), 0.65, shade(Color("#7d756f"), 0.1), delay + randf_range(0.10, 0.30))
+	for i in 16: throw(CHIP, at + side(0.2), side(randf_range(7.0, 12.0)) + Vector3.UP * 3.0, randf_range(0.05, 0.10), randf_range(0.35, 0.6), 0.0, Color(1.0, 0.78, 0.35, 1.0), delay)
+func collapse(box: AABB, delay: float = 0.0) -> void:
+	var c: Vector3 = box.get_center(); var wide: float = clampf(maxf(box.size.x, box.size.z) * 0.75, 2.0, 5.0)
+	for i in 16:
+		var w: float = TAU * (i + randf()) / 16.0; var d := Vector3(cos(w), 0, sin(w)); var edge := Vector3(clampf(d.x * box.size.x, -box.size.x / 2, box.size.x / 2), 0, clampf(d.z * box.size.z, -box.size.z / 2, box.size.z / 2))
+		throw(PUFF, Vector3(c.x, box.position.y + wide * 0.2, c.z) + edge, d * randf_range(1.5, 3.5), wide * randf_range(0.8, 1.2), randf_range(1.2, 1.9), 0.9, shade(Color("#b9aa92"), 0.08), delay + randf_range(0.0, 0.25))
+	for i in 8: throw(PUFF, c + Vector3(randf_range(-0.35, 0.35) * box.size.x, box.size.y * randf_range(-0.35, 0.2), randf_range(-0.35, 0.35) * box.size.z), side(0.6), wide * randf_range(0.8, 1.2), randf_range(1.0, 1.6), 0.85, shade(Color("#b9aa92"), 0.08), delay + randf_range(0.05, 0.4))
+	for i in 24:
+		var p := box.position + Vector3(randf(), randf() * 0.8, randf()) * box.size; var o := (p - c); o.y = 0
+		throw(CHIP, p, o.normalized() * randf_range(1.5, 4.0) + Vector3.UP * randf_range(1.0, 3.0), randf_range(0.1, 0.24), 1.3, p.y - box.position.y, shade(Color("#b3865a"), 0.25), delay)
