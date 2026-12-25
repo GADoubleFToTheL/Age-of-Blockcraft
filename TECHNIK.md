@@ -104,7 +104,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   was fehlt, im Kasten über der Leiste (`Bottom/About`), nicht in `tooltip_text`: Godots Kästchen verdeckt die Meldungen und schluckt das erste Esc.
 - **Türme:** Jedes Haus mit `"ranged"` in `data/buildings.json` schießt (`Building.tick_tower`), dazu gehören `"damage"`, `"attack_range"` (ab der Mitte des Hauses),
   `"attack_cooldown"` und in `"ranged"` `"at"`: Dort startet das Geschoss. Ziel ist der Nächste aus allen `village.enemies`, den er sieht. Verdeckt ist, was
-  hinter Blöcken steht, Häuser zählen nicht. Wer weiterläuft, weicht aus, wie bei jedem Pfeil. Ohne Ziel sieht er nur zweimal je Sekunde nach. Jeder Turm fängt
+  hinter Blöcken steht, Häuser zählen nicht. Wer weiterläuft, weicht aus, wie bei jedem Pfeil. Ohne Ziel sieht er nur zweimal je Sekunde nach. Wen er erreicht,
+  sagt `Building.covers`: Danach richten sich auch die Angreifer (`AiVillage._command_soldiers`), sie nehmen sich zuerst den Turm vor. Jeder Turm fängt
   versetzt an (`_towers`) und zählt mit `+=` weiter: Werden zwei zugleich fertig, schießen sie nie im selben Bild. Im Spielstand steht davon nichts.
 - **Anführer:** `village.leader` ist beim Spieler die Figur, beim Gegner eine Einheit (`"leader": true` in `data/units.json`). Er steht nicht in
   `village.units` und braucht keinen Platz im Dorf. Wer alle Einheiten samt Anführer braucht, nimmt `village.people()` oder `all_units()`.

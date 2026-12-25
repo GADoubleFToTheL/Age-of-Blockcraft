@@ -1,9 +1,10 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Was bringt ein Wachturm? Echte Angreifer, geführt vom Gegner-Volk wie im Spiel, gegen ein Lager mit und ohne Türme und Verteidiger, auf ebenem Boden.
 	## Rest: + so viel ihres Lebens behalten die Verteidiger (Türme und Leute zusammen), − so viel behalten die Angreifer. LAEUFE je Fall (Vorgabe 6).
-	## Zuerst greifen sie das Haus an, das ihnen am nächsten steht: „davor“ ist das der Turm, „neben“ das Lager.
+	## Die Angreifer gehen zuerst auf das Haus los, das ihnen am nächsten steht: Steht der Turm „davor“, ist er das, sonst das Lager. Die eigenen Leute stehen
+	## acht Blöcke vor dem Lager, wer angreift, trifft zuerst auf sie.
 	const FAELLE: Array = [  # Angreifer, eigene Leute, Türme davor, Türme neben dem Lager
-		[{"clubman": 4}, {"clubman": 3}, 0, 0], [{"clubman": 4}, {"clubman": 3}, 0, 1], [{"clubman": 4}, {"clubman": 3}, 1, 0], [{"clubman": 4}, {}, 1, 0], [{"clubman": 4}, {}, 2, 0], [{"clubman": 4}, {}, 0, 1]]
+		[{"clubman": 4}, {"clubman": 3}, 0, 0], [{"clubman": 4}, {"clubman": 3}, 1, 0], [{"clubman": 4}, {}, 1, 0], [{"clubman": 4}, {}, 2, 0], [{"clubman": 4}, {}, 0, 1], [{"clubman": 8}, {}, 0, 1]]
 	var w: Node; var o: Vector3i
 	func _haus(id: String, wo: Vector3i) -> Building:
 		var data: Dictionary = w._buildings_data[id].duplicate(); data.erase("cost"); data.erase("spawns")
@@ -16,7 +17,7 @@ class Driver extends "res://_schau/helfer.gd":
 		var lager: Building = _haus("storehouse", Vector3i(-1, 0, -2))
 		for i: int in int(fall[2]): tuerme.append(_haus("watchtower", Vector3i(-1 + 4 * i, 0, -8)))  # die Angreifer kommen aus -z
 		for i: int in int(fall[3]): tuerme.append(_haus("watchtower", Vector3i(4, 0, -1)))
-		for seite: Array in [[fall[1], w._village, -4.0, eigen], [fall[0], ai.village, -26.0, fremd]]:
+		for seite: Array in [[fall[1], w._village, -10.0, eigen], [fall[0], ai.village, -26.0, fremd]]:
 			for id: String in seite[0]:
 				for i: int in int(seite[0][id]): seite[3].append(_put(w, seite[1], id, Vector3(o) + Vector3(0.5 + (i - (int(seite[0][id]) - 1) / 2.0) * 1.5 + randf_range(-0.4, 0.4), 0.1, seite[2] + randf_range(-1.0, 1.0))))
 		ai.village.raid.assign(fremd); ai._raiding = true; ai._next_attack = INF

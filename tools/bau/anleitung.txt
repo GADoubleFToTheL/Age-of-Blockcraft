@@ -107,8 +107,10 @@ auf.
   und wer rennt, weicht aus.
 - Der Wächter braucht einen Platz im Dorf. Ist alles voll, steht auf der Kachel
   "Kein Platz": Bau zuerst eine Hütte.
+- Er zieht die Angreifer auf sich: Solange er steht, lassen sie dein Lager in
+  Ruhe. Stell ihn also in die Nähe des Lagers.
 - Allein hält er einen Angriff nur auf. Zusammen mit deinen Soldaten hilft er
-  viel. Stell ihn dorthin, wo die Angreifer zuschlagen: neben dein Lager.
+  viel.
 - Das Rote Volk baut auch einen, sobald es Eisen verarbeitet.
 
 EIN NEUES ZEITALTER (neu)

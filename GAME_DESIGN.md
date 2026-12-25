@@ -498,6 +498,8 @@ Kommt ein Angriff, während man im Stollen ist, soll zu Hause jemand aufpassen, 
 - **Was er tut:** Der Wächter in der Krone schießt alle zwei Sekunden einen Pfeil mit fünf Schaden auf den nächsten Angreifer in 14 Blöcken, den er sieht.
   Auf Häuser schießt er nie, durch einen Berg auch nicht, und eine Baustelle ist noch unbesetzt. Wer weiterläuft, weicht dem Pfeil oft aus.
 - **Was er aushält:** 400 Leben. Er lässt sich reparieren, drehen und abreißen wie jedes Haus.
+- **Er zieht die Angreifer auf sich:** Wer in seiner Reichweite auf ein anderes Haus losgeht, nimmt sich zuerst den Turm vor. Solange er steht, bleibt das
+  Lager heil. Ohne diese Regel schlugen sie stur weiter auf das Lager ein, und ein einziger Turm schoss sie dabei alle nieder.
 - Das Gegner-Volk baut nach dem Eisenwerkzeug selbst einen. Wer dann sein Dorf angreift, kommt unter Beschuss.
 
 ## 7. Gegner
