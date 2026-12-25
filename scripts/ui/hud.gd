@@ -53,6 +53,7 @@ var _ammo_label: Label  ## Munition der Schusswaffe in der Hand
 var stock_window: StockWindow  ## Dorf-Vorrat am Lager; baut sich selbst auf
 var _abilities: Abilities  ## der Figur; null = ohne Klasse
 var _level_fade: Tween  ## blendet die Meldung über den Aufstieg wieder aus
+var _banner: AgeBanner  ## Feier zum neuen Zeitalter, solange sie läuft
 var _lines: Dictionary[Label, String] = {}  ## Zeile -> ihr Text mit Platzhaltern für Tasten (_write)
 @onready var _interact_hint: Label = $InteractHint
 
@@ -232,7 +233,7 @@ func show_hero(player: Player) -> void:
 	show_status.call()
 	hero.changed.connect(show_status)
 	Options.start(get_tree()).changed.connect(show_status)
-	hero.level_up.connect(_show_level_up)
+	hero.level_up.connect(_show_level_up, CONNECT_DEFERRED)  # erst am Ende des Bildes: Ein Aufstieg bringt oft eine Stufe mit, bevor sein Banner da ist
 
 
 ## Kasten „Nächster Schritt“; ist die Einführung schon vorbei, kommt keiner. Nach show_village aufrufen.
@@ -243,8 +244,20 @@ func show_guide(guide: Guide) -> void:
 		card.setup(guide, _village, _inventory)
 
 
-## Eigene Zeile statt show_hint: ein Meilenstein bringt oft Meldung und Aufstieg im selben Augenblick.
+## Feier zum neuen Zeitalter, age: sein Eintrag aus ages.json. Das Banner hängt hinter den Fenstern: Wer gleich weiterforscht, sieht den Baum.
+func show_age(age: Dictionary) -> void:
+	_banner = AgeBanner.new(age)
+	_banner.gone.connect(func() -> void: _banner = null)
+	add_child(_banner)
+	move_child(_banner, inventory_window.get_index())
+
+
+## Eigene Zeile statt show_hint: ein Meilenstein bringt oft Meldung und Aufstieg im selben Augenblick. Sie stünde mitten auf dem Banner zum
+## neuen Zeitalter und wartet samt Ton, bis es weg ist.
 func _show_level_up(level: int) -> void:
+	if _banner != null:
+		_banner.gone.connect(func() -> void: _show_level_up(level))  # nicht mit bind: Eine zweite Stufe hielte Godot für dieselbe Verbindung
+		return
 	Sounds.ui("level_up")
 	_write(_level_label, "Stufe %d erreicht! Neuer Klassenpunkt ({class_tree})" % level)
 	Program.note(_level_label.text)

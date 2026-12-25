@@ -1,0 +1,65 @@
+extends GdUnitTestSuite
+## Feier zum neuen Zeitalter: Banner, was es Platz braucht, und dass „Stufe N erreicht!“ darauf wartet.
+
+const SMALLEST := Vector2i(1152, 648)
+
+var _screen: SubViewport
+var _hud: Hud
+var _ages: Dictionary = GameData.load_json(GameData.AGES_PATH)
+
+
+func before_test() -> void:
+	_screen = auto_free(SubViewport.new())
+	_screen.size = SMALLEST
+	add_child(_screen)
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	_hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	_screen.add_child(_hud)
+	_hud.setup(Inventory.new(items, 1, 1), items, GameData.load_json(GameData.BUILDINGS_PATH))
+	_hud.show_village(Village.new(10))
+
+
+## Aufgerollt liegt es zwischen Vorrat und Fadenkreuz und lässt den Kasten „Nächster Schritt“ frei, und alles darauf liegt auf dem Tuch.
+func test_the_banner_leaves_crosshair_and_card_free() -> void:
+	for size: Vector2i in [SMALLEST, Vector2i(1280, 720)]:
+		_screen.size = size
+		for age_id: String in _ages.keys().slice(1):
+			_hud.show_age(_ages[age_id])
+			var banner: AgeBanner = _hud._banner
+			assert_float(banner.size.y).is_equal(0.0)
+			banner._tween.custom_step(AgeBanner.UNROLL)
+			for i: int in 2:
+				await get_tree().process_frame
+			var area: Rect2 = banner.get_global_rect()
+			assert_vector(area.size).is_equal_approx(AgeBanner.AREA, Vector2.ONE)
+			assert_bool(area.intersects((_hud.get_node("Crosshair/Plus") as Control).get_global_rect())).is_false()
+			assert_float(area.end.x).is_less(size.x - GuideCard.MARGIN - GuideCard.AREA.x)
+			var free := Rect2(area.position + AgeBanner.TEXT.position, AgeBanner.TEXT.size)
+			for part: Control in banner.find_children("*", "Label", true, false) + banner.find_children("*", "HBoxContainer", true, false):
+				assert_bool(free.encloses(part.get_global_rect())).override_failure_message(
+					"%s in %s: %s ragt aus %s" % [age_id, size, part.get_global_rect(), free]).is_true()
+			for part: Control in [banner] + banner.find_children("*", "Control", true, false):
+				if part is not Label:
+					assert_int(part.mouse_filter).is_equal(Control.MOUSE_FILTER_IGNORE)
+			banner.free()
+
+
+## Ein Aufstieg bringt oft eine Stufe mit, noch bevor das Banner da ist. Ihre Zeile samt Ton kommt erst, wenn es weg ist.
+func test_the_level_line_waits_for_the_banner() -> void:
+	var line: Label = _hud._level_label
+	_hud._show_level_up.call_deferred(2)  # wie hero.level_up verbunden ist
+	_hud.show_age(_ages["bronze_age"])
+	await get_tree().process_frame
+	assert_bool(line.visible).is_false()
+	var banner: AgeBanner = _hud._banner
+	_hud._show_level_up(3)
+	banner._tween.custom_step(AgeBanner.UNROLL + AgeBanner.SECONDS)
+	assert_bool(line.visible).is_false()
+	banner._tween.custom_step(1.0)
+	assert_bool(line.visible).is_true()
+	assert_str(line.text).starts_with("Stufe 3 erreicht!")
+	assert_object(_hud._banner).is_null()
+	await get_tree().process_frame
+	assert_bool(is_instance_valid(banner)).is_false()
+	_hud._show_level_up(4)  # ohne Banner wie immer
+	assert_str(line.text).starts_with("Stufe 4 erreicht!")

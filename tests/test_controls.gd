@@ -254,6 +254,7 @@ func test_the_running_game_follows() -> void:
 	var player: Player = world._player
 	var hud: Hud = player._hud
 	player.hero.gain("milestone", 1000.0)
+	await await_idle_frame()  # die Zeile zur neuen Stufe kommt am Ende des Bildes
 	hud.show_interact_hint("{interact}: Werkbank benutzen")
 	hud.show_hint(player._map_view.release(), 99.0)
 	for change: Array in [["interact", KEY_J], ["class_tree", KEY_U], ["map_view", KEY_O], ["ability_2", MOUSE_BUTTON_MIDDLE], ["inventory", KEY_N],
