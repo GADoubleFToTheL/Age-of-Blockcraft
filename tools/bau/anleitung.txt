@@ -40,6 +40,10 @@ Ab und zu taucht draußen etwas auf, was du dir holen kannst.
   Was darin war, liegt sofort in deinem Lager.
 - Später kommen noch drei, jeder mit besserer Beute. Holen musst du nichts
   davon, und es läuft dir auch nicht weg.
+- An zweien lagern Räuber in hellem Leinen. Sie greifen an, wer nah kommt, und
+  kehren um, wenn du weit genug wegläufst. In dein Dorf kommen sie nie. Die
+  Kiste geht erst auf, wenn sie besiegt sind. Nimm Soldaten mit: In der Karte
+  (Tab) auswählen, zurück zur Figur, dann folgen sie dir mit F.
 - In Welten von früher, ohne Zahl, gibt es das nicht.
 
 JEDES SPIEL EINE NEUE WELT (neu)

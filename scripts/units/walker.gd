@@ -119,6 +119,11 @@ func get_jobs() -> Dictionary:
 	return _data.get("jobs", {})
 
 
+## Wer steht, dreht sich zu dieser Stelle hin.
+func face(point: Vector3) -> void:
+	_heading = atan2(global_position.x - point.x, global_position.z - point.z)
+
+
 ## Farbiger Schein, solange eine Fähigkeit wirkt.
 func glow(color: Color, seconds: float) -> void:
 	if _figure != null:

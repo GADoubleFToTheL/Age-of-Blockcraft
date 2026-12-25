@@ -537,27 +537,34 @@ Kommt ein Angriff, während man im Stollen ist, soll zu Hause jemand aufpassen, 
 Es soll sich lohnen, das eigene Dorf auch einmal zu verlassen. Zur festen Minute taucht in der Umgebung etwas auf, was man holen kann, aber nicht muss.
 Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur ein weiterer Eintrag.
 
-- **So merkt man es:** Eine Rauchsäule steigt auf, höher als jeder Baum. Dazu ein leiser Ton, eine Meldung und oben links eine Zeile: „Verlassenes Lager: 72
-  Blöcke, links“. Die Zeile bleibt, bis die Kiste offen ist. Bei mehreren zeigt sie den nächsten.
+- **So merkt man es:** Eine dunkle Rauchsäule steigt auf, höher als jeder Baum, nachts von der Glut beleuchtet. Dazu ein leiser Ton, eine
+  Meldung und oben links eine Zeile: „Verlassenes Lager: 72 Blöcke, links“. Die Zeile bleibt, bis die Kiste offen ist. Bei mehreren zeigt sie den nächsten.
 - **Dort steht** ein Zelt mit Feuerstelle und Kiste. Wer davorsteht und die Kiste ansieht, öffnet sie mit `E`: Der Deckel klappt auf, der Rauch verweht, und
   was darin war, liegt sofort im Lager des Dorfs. Jede Kiste gibt genau einmal etwas. Das Lager bleibt stehen, abreißen kann man es nicht.
 - **Beute zählt nicht als gesammelt:** Für Bronze aus der Kiste gibt es also keine Forschungspunkte und kein Ziel „Erste Bronze“. Das erste Öffnen selbst
   ist ein Ziel („Erster Fund“, 10 Punkte).
 
-| Minute | Fund | Entfernung vom Hauptlager | In der Kiste |
-|---|---|---|---|
-| 5 | Verlassenes Lager | 55 bis 85 | 10 Bronze, 10 Feuerstein |
-| 11 | Räuberlager | 70 bis 110 | 10 Bronze, 6 Eisen |
-| 28 | Lager der Bergleute | 80 bis 130, im Gebirge | 12 Eisen, 4 Kristall |
-| 52 | Räuberbande | 90 bis 140 | 20 Eisen, 20 Schießpulver, 30 Forschungspunkte |
+| Minute | Fund | Entfernung vom Hauptlager | In der Kiste | Wachen |
+|---|---|---|---|---|
+| 5 | Verlassenes Lager | 55 bis 85 | 10 Bronze, 10 Feuerstein | keine |
+| 11 | Räuberlager | 70 bis 110 | 10 Bronze, 6 Eisen | 3 Keulenkämpfer |
+| 28 | Lager der Bergleute | 80 bis 130, im Gebirge | 12 Eisen, 4 Kristall | keine |
+| 52 | Räuberbande | 90 bis 140 | 20 Eisen, 20 Schießpulver, 30 Forschungspunkte | 2 Schwertkämpfer, 3 Bogenschützen, 2 Keulenkämpfer |
 
+- **Räuber** sind ein drittes Volk in hellem, ungefärbtem Leinen, mit dem Lebensbalken der Gegner. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
+  greifen an, wer in Sicht kommt (12 bis 14 Blöcke), laufen aber niemandem weiter als 20 Blöcke nach (`"guard"`: `"leash"`). Das Dorf überfallen sie nie, auch
+  ein Haus gleich neben ihrem Lager lassen sie stehen. Die Kiste geht erst auf, wenn keiner mehr in der Nähe ist: „Erst die Räuber besiegen“.
+- Sie geben Erfahrung wie andere Gegner und zählen als besiegt. Wer geht und wiederkommt, trifft auf die, die noch leben, mit vollem Leben.
+- In der friedlichen Welt gibt es dieselben Funde ohne Räuber, mit eigener Meldung („Räuber sind weitergezogen. Ihre Kiste steht noch da.“).
 - Im Modus „Schnell“ kommen sie doppelt so früh, in „Lang“ anderthalbmal so spät (`find_time` in `data/modes.json`).
 - **Der Platz** ist eben und trocken, frei von Bäumen und mindestens 40 Blöcke weg von jedem Haus und von der Figur. Hat dort schon jemand gegraben oder
   gebaut, nimmt der Fund den nächsten freien. Dieselbe Zahl der Welt gibt dieselben Plätze, solange das Hauptlager an derselben Stelle steht.
-- **Spielstände:** Gemerkt wird, was schon aufgetaucht ist, wo es steht und ob die Kiste offen ist. Ein Stand von früher holt nach, was schon fällig war, eins
-  nach dem anderen im Abstand von zwei Minuten. In der alten Welt ohne Zahl gibt es keine Funde.
+- **Spielstände:** Gemerkt wird, was schon aufgetaucht ist, wo es steht, ob die Kiste offen ist und wie viele Wachen noch leben. Ein Stand von
+  früher holt nach, was schon fällig war, eins nach dem anderen im Abstand von zwei Minuten. In der alten Welt ohne Zahl gibt es keine Funde.
 
 ## 7. Gegner
+
+Dieser Abschnitt beschreibt das Rote Volk. Die Räuber, die manche Funde bewachen, stehen in 6l.
 
 KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mit Technik- oder Magie-Schwerpunkt.
 

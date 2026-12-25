@@ -61,11 +61,11 @@ func _village(peaceful: bool = false) -> Village:
 func _finds_in(land: LandGenerator, village: Village = _village()) -> Finds:
 	var finds: Finds = auto_free(Finds.new())
 	add_child(finds)
-	finds.setup(_config, _items, WorldAccess.new(auto_free(VoxelTerrain.new()), _library, _blocks, land), village, auto_free(Player.new()),
-		func(text: String) -> bool:
-			if _listens:
-				_told.append(text)
-			return _listens)
+	var tell: Callable = func(text: String) -> bool:
+		if _listens:
+			_told.append(text)
+		return _listens
+	finds.setup(_config, _items, WorldAccess.new(auto_free(VoxelTerrain.new()), _library, _blocks, land), village, auto_free(Player.new()), tell, Callable())
 	return finds
 
 
@@ -333,6 +333,21 @@ func test_the_chest_is_only_for_who_stands_near_and_looks_at_it() -> void:
 	assert_dict(world._village.stock).is_empty()
 
 
+## Am Tag dunkel vor dem Himmel, nachts von der Glut beleuchtet. Mit der Kiste ist es vorbei.
+func test_the_fire_lights_its_smoke_at_night() -> void:
+	var world: Node = _world_with("camp")
+	var finds: Finds = world._finds
+	var camp: Building = finds._camps["camp"]
+	var half: int = finds._colors.size() / 2
+	for night: int in 2:
+		finds.shine(night)
+		assert_str(finds._ramp.colors[half].to_html()).is_equal((finds._colors[half][1 + night] as String).trim_prefix("#"))
+		assert_bool(camp._light.visible).is_equal(night == 1)
+	finds.open_chest()
+	finds.shine(1.0)
+	assert_bool(camp._light.visible).is_false()
+
+
 ## Das Lager gehört niemandem, steht aber allen im Weg: beim Bauen, für die Wegsuche und für die Figur. Zwischen Zelt und Feuer kommt man durch.
 func test_the_camp_stands_in_the_way() -> void:
 	var world: Node = _world_with("camp")
@@ -361,7 +376,7 @@ func test_a_new_find_is_only_data() -> void:
 	add_child(finds)
 	var land: LandGenerator = _land(7)
 	finds.setup(config, _items, WorldAccess.new(auto_free(VoxelTerrain.new()), _library, _blocks, land), _village(), auto_free(Player.new()),
-		func(_text: String) -> bool: return true)
+		func(_text: String) -> bool: return true, Callable())
 	_run(finds, 1)
 	var at: Vector3i = finds.state["relic"]["at"]
 	for x: int in 9:
@@ -369,3 +384,195 @@ func test_a_new_find_is_only_data() -> void:
 			assert_int(land.get_height(at.x + x, at.z + z)).is_equal(at.y - 1)
 	assert_that(finds._camps["relic"].size).is_equal(Vector3i(9, 2, 9))
 	assert_float(Models.bounds_of(finds._camps["relic"]._model).size.x).is_greater(6.0)
+
+
+## Eine Welt mit dem Räuberlager gleich neben dem Start: Das Gelände ist da, die Wachen stehen.
+func _world_with_guards(left: Dictionary) -> Node:
+	var world: Node = _world_with("robbers", {"left": left})
+	world._ai.set_process(false)
+	for i: int in 900:
+		if world._world_access.is_area_loaded(world._finds._camps["robbers"].get_aabb().grow(2.0)):
+			break
+		await get_tree().process_frame
+	_think(world)
+	for guard: Villager in world._finds._robbers.units:
+		guard.set_physics_process(false)  # sie stehen dort, wo der Test sie hinstellt, und tun nur, was er sagt
+		guard.order_stop()
+	return world
+
+
+func _think(world: Node) -> void:
+	world._finds._think_left = 0.0
+	world._finds.tick(0.0, 0.0)
+
+
+## Gemerkt wird nur, wie viele noch leben. Weit weg sind sie nicht da, und wer zurückkommt, trifft auf den Rest.
+func test_guards_are_there_while_the_figure_is_near() -> void:
+	var world: Node = await _world_with_guards({"clubman": 3.0})
+	var finds: Finds = world._finds
+	var camp: Building = finds._camps["robbers"]
+	assert_array(finds._robbers.units).has_size(3)
+	for guard: Villager in finds._robbers.units:
+		assert_float(guard.global_position.distance_to(camp.position)).is_less(6.0)
+		assert_bool(camp.get_aabb().intersects(guard.get_body_aabb())).is_false()
+	var near: Vector3 = world._player.position
+	(finds._robbers.units[0] as Villager).take_damage(999.0)
+	assert_dict(finds.state["robbers"]["left"]).is_equal({"clubman": 2.0})
+	world._player.position = camp.position + Vector3(Finds.GUARDS_GO + 1.0, 0, 0)
+	_think(world)
+	assert_array(finds._robbers.units).is_empty()
+	assert_dict(finds.state["robbers"]["left"]).is_equal({"clubman": 2.0})
+	world._player.position = camp.position + Vector3(Finds.GUARDS_COME + 1.0, 0, 0)
+	_think(world)
+	assert_array(finds._robbers.units).is_empty()
+	world._player.position = near
+	_think(world)
+	assert_array(finds._robbers.units).has_size(2)
+
+
+## Sie laufen niemandem weiter als 20 Blöcke nach. Auf dem Heimweg zählt nur, wer ihnen nahe kommt, danach stehen sie wieder am Feuer.
+func test_guards_turn_back_and_return_to_the_fire() -> void:
+	var world: Node = await _world_with_guards({"clubman": 1.0})
+	var guard: Villager = world._finds._robbers.units[0]
+	var post: Vector3 = world._finds._posts["robbers"][guard]
+	guard.order_attack(world._player)
+	guard.global_position = post + Vector3(19, 0, 0)
+	world._player.global_position = post + Vector3(29, 0, 0)
+	_think(world)
+	assert_object(guard.foe()).is_same(world._player)
+	guard.global_position = post + Vector3(21, 0, 0)
+	_think(world)
+	assert_object(guard.foe()).is_null()
+	assert_vector(guard._goal).is_equal(post)
+	guard._look_out()
+	assert_object(guard.foe()).is_null()  # zehn Blöcke weg, trotzdem dreht er nicht wieder um
+	world._player.global_position = guard.global_position + Vector3(3, 0, 0)
+	_think(world)
+	assert_object(guard.foe()).is_same(world._player)
+	world._player.global_position = post + Vector3(60, 0, 0)
+	guard.order_stop()
+	guard.global_position = post + Vector3(9, 0, 0)
+	_think(world)
+	assert_bool(guard.is_idle()).is_false()
+	assert_vector(guard._goal).is_equal(post)
+
+
+func test_the_chest_waits_until_the_guards_are_beaten() -> void:
+	var world: Node = await _world_with_guards({"clubman": 2.0})
+	var village: Village = world._village
+	var guards: Array = world._finds._robbers.units.duplicate()
+	assert_bool(world._finds.open_chest()).is_true()  # E war gemeint, darum kommt kein zweiter Ton
+	assert_str(world._player._hud._hint.text).is_equal("Erst die Räuber besiegen")
+	assert_dict(village.stock).is_empty()
+	(guards[0] as Villager).take_damage(999.0)
+	world._finds.open_chest()
+	assert_dict(village.stock).is_empty()
+	(guards[1] as Villager).global_position.x += 25.0  # weggelockt
+	world._finds.open_chest()
+	assert_dict(village.stock).is_equal({"bronze": 10, "iron": 6})
+
+
+## Jede Stelle, die bisher nur zwei Völker kannte. Die Räuber stehen nicht in _villages: kein Vorrat, keine Punkte, nicht im Spielstand, und die
+## Leistungs-Probe findet an zweiter Stelle weiter den Gegner.
+func test_robbers_are_a_third_people() -> void:
+	GameSession.class_id = "warrior"
+	var world: Node = await _world_with_guards({"clubman": 3.0})
+	var own: Village = world._village
+	var robbers: Village = world._finds._robbers
+	var enemy: Village = world._ai.village
+	assert_array(world._villages).is_equal([own, enemy])
+	assert_array(own.enemies).is_equal([enemy, robbers])
+	assert_array(enemy.enemies).is_equal([own])
+	assert_array(robbers.enemies).is_equal([own])
+	# Anzeige: ein Angriff der Räuber ist kein Überfall auf das Dorf
+	var hud: Hud = world._player._hud
+	for guard: Villager in robbers.units:
+		guard.order_attack(world._player)
+	hud._process(0.0)
+	assert_bool(hud._raid_label.visible).is_false()
+	# Fähigkeit, Erfahrung, Zähler, Spielende
+	var hero: Hero = world._player.hero
+	hero.researched["whirl"] = true
+	world._player.abilities.energy = 999.0
+	var before: float = hero.xp
+	var first: Villager = robbers.units[0]
+	first.health = 1.0
+	first.global_position = world._player.global_position + Vector3(2, 0, 0)
+	world._player.abilities.use(2)
+	assert_array(robbers.units).not_contains([first])
+	assert_float(hero.xp - before).is_equal(first.max_health * float(hero._config["experience"]["enemy"]))
+	assert_int(own.counts["enemy"]).is_equal(1)
+	# Kampfmusik
+	var sounds: Sounds = Sounds._get_node()
+	sounds._battle_left = 0.0
+	(robbers.units[0] as Villager).take_damage(1.0, world._player)
+	assert_float(sounds._battle_left).is_greater(0.0)
+	# Turm
+	var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)["watchtower"].duplicate()
+	data.erase("cost")
+	var foe: Villager = robbers.units[0]
+	var tower: Building = BuildMode.place("watchtower", data, Vector3i(foe.global_position) + Vector3i(5, 4, 0), own, null, null, world.get_node("Buildings"), false)
+	tower.tick_tower(1.0, world._world_access)
+	var arrows: Array = world.get_node("Buildings").get_children().filter(func(node: Node) -> bool: return node is Arrow)
+	assert_array(arrows).has_size(1)
+	assert_bool((arrows[0] as Arrow)._target in robbers.units).is_true()
+	for guard: Node3D in robbers.units.duplicate():
+		(guard as Villager).take_damage(999.0)
+	assert_str(world._reported).is_empty()  # alle Räuber besiegt ist kein Sieg
+	GameSession.class_id = ""
+
+
+## Soldaten schickt man gegen sie wie gegen jeden Gegner: mit dem Rechtsklick in der Karte und mit dem Blick der Figur.
+func test_soldiers_are_sent_against_robbers() -> void:
+	var world: Node = await _world_with_guards({"clubman": 1.0})
+	var guard: Villager = world._finds._robbers.units[0]
+	var player: Player = world._player
+	player._camera.look_at(guard.global_position + Vector3.UP * 0.9)
+	assert_object(player._interaction.pointed_foe(40.0)).is_same(guard)
+	var soldier: Villager = world._add_unit(world._village, "clubman", "", player.global_position)
+	for i: int in 900:
+		if world._world_access.has_collision(Vector3i(soldier.global_position.floor())):  # vorher heißt es „zu weit weg“
+			break
+		await get_tree().process_frame
+	var map: MapView = player._map_view
+	player._set_map_view(true)
+	map._place_camera()
+	map._select([soldier] as Array[Villager])
+	var mouse: Vector2 = get_viewport().get_mouse_position()
+	guard.global_position = map._camera.project_ray_origin(mouse) + map._camera.project_ray_normal(mouse) * 5.0 + Vector3.DOWN * 0.9
+	map._command()
+	assert_object(soldier.foe()).is_same(guard)
+
+
+## Ein Haus neben ihrem Lager lassen sie stehen, auch wenn sonst niemand da ist. Die Leute daraus nicht.
+func test_robbers_leave_houses_alone() -> void:
+	var world: Node = await _world_with_guards({"clubman": 1.0})
+	var guard: Villager = world._finds._robbers.units[0]
+	world._player.global_position = guard.global_position + Vector3(50, 0, 0)
+	BuildMode.place("hut", {"size": [3, 2, 3], "health": 100.0}, Vector3i(guard.global_position) + Vector3i(5, 0, 0), world._village, null, null,
+		world.get_node("Buildings"), false)
+	guard._look_out()
+	assert_object(guard.foe()).is_null()
+	var worker: Villager = world._add_unit(world._village, "gatherer", "", guard.global_position + Vector3(8, 0, 0))
+	guard._look_out()
+	assert_object(guard.foe()).is_same(worker)
+	var raider: Villager = world._add_unit(world._ai.village, "clubman", "", guard.global_position + Vector3(60, 0, 0))
+	raider.global_position = guard.global_position + Vector3(6, 0, 3)
+	worker.take_damage(999.0)
+	raider._look_out()
+	assert_bool(raider.foe() is Building).is_true()  # die Soldaten des Gegners greifen Häuser weiter an
+
+
+## Mitten im Kampf gespeichert und geladen: Es fehlt, wer schon besiegt ist. Die Räuber selbst stehen nicht im Spielstand.
+func test_a_fight_survives_saving() -> void:
+	var world: Node = await _world_with_guards({"clubman": 3.0})
+	(world._finds._robbers.units[0] as Villager).take_damage(999.0)
+	assert_bool(await world.save_game()).is_true()
+	world.free()
+	GameSession.load_save = true
+	world = auto_free(WORLD.instantiate())
+	add_child(world)
+	assert_array(world._village.units + world._ai.village.units).is_empty()
+	assert_dict(world._finds.state["robbers"]["left"]).is_equal({"clubman": 2.0})
+	assert_bool(world._finds.state["robbers"]["open"]).is_false()
+	GameSession.load_save = false

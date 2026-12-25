@@ -2,18 +2,24 @@ class_name Finds
 extends Node3D
 ## Etwas zu entdecken: Zur genannten Minute steigt irgendwo Rauch auf. Dort steht ein Lager mit einer Kiste ("finds" in data/world.json).
 ## Der Platz kommt aus der Zahl der Welt und davon, wo der Spieler wohnt. Die Welt von früher hat keine Zahl und darum keine Funde.
-## "find_site" sagt, wie ein Lager aussieht: "size" (quadratisch), "model" und "solid" wie in data/buildings.json, dazu "fire" (dort steigt der
-## Rauch auf) und "chest" (die Kiste), beide in Blöcken ab Mitte der Grundfläche. Das Teil "lid" ist ihr Deckel. Ein Fund kann unter "site" ein
-## eigenes Lager nennen.
+## "find_site" sagt, wie ein Lager aussieht: "size" (quadratisch), "model", "light" und "solid" wie in data/buildings.json, dazu "fire" (dort steigt
+## der Rauch auf) und "chest" (die Kiste), beide in Blöcken ab Mitte der Grundfläche. Das Teil "lid" ist ihr Deckel. Ein Fund kann unter "site"
+## ein eigenes Lager nennen. "find_smoke": die Farben des Rauchs von unten nach oben, je [Alter 0 bis 1, am Tag, in der Nacht].
+## Manche haben Wachen ("guards": Einheit aus data/units.json -> Anzahl). Sie sind ein drittes Volk, die Räuber, und nur dem Spieler feind.
 
 signal pointed(text: String)  ## was E gerade täte, für den Hinweis am Fadenkreuz; "" = nichts
 
+const COLUMN: PackedScene = preload("res://scenes/buildings/smoke_column.tscn")
 const APART: float = 40.0  ## so weit ist ein Fund von allen Häusern, von den anderen Funden und von der Figur weg, wenn er auftaucht
 const REST: float = 10.0  ## Sekunden nach dem Start oder Laden ohne Meldung: Da steht oben links noch, worum es geht
 const PAUSE: float = 120.0  ## Sekunden zwischen zwei Meldungen. In einem Spielstand von früher ist oft mehreres zugleich fällig
 const REACH: float = 4.0  ## so nah muss die Figur an der Kiste stehen
 const CHEST := Vector3(1.4, 1.0, 1.1)  ## so groß ist sie zum Zielen, etwas mehr als zu sehen ist
 const LID_OPEN: float = -105.0  ## Grad
+const GUARDS_COME: float = 60.0  ## Wachen stehen erst da, wenn die Figur so nah ist (dort ist das Gelände geladen) …
+const GUARDS_GO: float = 90.0  ## … und verschwinden, wenn sie so weit weg ist. Gemerkt wird nur, wie viele noch leben
+const THINK: float = 0.5  ## so oft (Sekunden) entscheiden sie neu
+const CLOSE: float = 4.0  ## wer einer Wache so nah kommt, den lässt sie nicht stehen, auch nicht auf dem Heimweg
 
 ## Kennung -> {"at" (untere Ecke; fehlt = in dieser Welt ist kein Platz dafür), "open" (die Kiste), "left" (Wache -> wie viele noch leben)}.
 ## So steht es im Spielstand. Wer hier fehlt, ist noch nicht aufgetaucht.
@@ -27,8 +33,16 @@ var _land: LandGenerator
 var _village: Village
 var _player: Player
 var _tell: Callable  ## zeigt eine Meldung; false = gerade nicht möglich
+var _add_guard: Callable  ## stellt eine Wache neben ein Lager, siehe World._add_guard
+var _robbers: Village  ## das Volk der Wachen, nur dem Spieler feind; null in der friedlichen Welt
+var _leash: float  ## so weit laufen sie jemandem nach, dann kehren sie um
+var _posts: Dictionary[String, Dictionary] = {}  ## Kennung -> lebende Wache (Villager) -> ihr Platz am Feuer
+var _think_left: float = 0.0
 var _camps: Dictionary[String, Building] = {}  ## Kennung -> das Lager
 var _smokes: Dictionary[String, GPUParticles3D] = {}  ## … und sein Rauch, solange die Kiste zu ist
+var _colors: Array  ## "find_smoke" aus den Daten
+var _ramp: Gradient  ## dieselbe für alle Säulen
+var _night: float = -1.0
 var _landmarks: Array[Node3D] = []  ## alle Lager, für Village.landmarks
 var _overgrown: Array[Building] = []  ## Lager, auf deren Platz noch Gras und Blumen stehen
 var _aimed: String = ""  ## der Fund, dessen Kiste die Figur anschaut
@@ -40,7 +54,7 @@ var _rank: int  ## Platz der besten Landschaft bisher in "lands"
 var _spot: Variant  ## die untere Ecke dort (Vector3i); null = noch keine
 
 
-func setup(config: Dictionary, items: Dictionary, world: WorldAccess, village: Village, player: Player, tell: Callable) -> void:
+func setup(config: Dictionary, items: Dictionary, world: WorldAccess, village: Village, player: Player, tell: Callable, add_guard: Callable) -> void:
 	_finds = config["finds"]
 	_site = config["find_site"]
 	_items = items
@@ -49,6 +63,21 @@ func setup(config: Dictionary, items: Dictionary, world: WorldAccess, village: V
 	_village = village
 	_player = player
 	_tell = tell
+	_add_guard = add_guard
+	_leash = config["guard"]["leash"]
+	_colors = config["find_smoke"]
+	var column: GPUParticles3D = COLUMN.instantiate()
+	_ramp = ((column.process_material as ParticleProcessMaterial).color_ramp as GradientTexture1D).gradient
+	column.free()
+	if not village.enemies.is_empty():
+		_robbers = Village.new(0)
+		_robbers.name = "Räuber"
+		_robbers.is_foe = true
+		_robbers.spares_houses = true
+		_robbers.cloth = Color.html(config["guard"]["cloth"])
+		_robbers.planner = village.planner  # nur, damit auch sie sich nach einem Kampf erholen
+		_robbers.enemies = [village]
+		village.enemies.append(_robbers)  # hinten: enemies[0] bleibt das Volk, das man besiegen muss
 	for one: Village in [village] + village.enemies:
 		one.landmarks = _landmarks
 
@@ -62,6 +91,11 @@ func tick(delta: float, play_time: float) -> void:
 		if _world.is_area_loaded(camp.get_aabb().grow(1.0)):  # da ist die Figur noch weit weg
 			_overgrown.erase(camp)
 			_mow(camp)
+	_think_left -= delta
+	if _think_left <= 0.0:
+		_think_left = THINK
+		for id: String in _camps:
+			_lead(id)
 	_wait -= delta
 	if _wait <= 0.0 and not _player.untargetable:  # tot, oder die Leistungs-Probe läuft
 		_announce(play_time)
@@ -69,6 +103,17 @@ func tick(delta: float, play_time: float) -> void:
 	if aimed != _aimed:
 		_aimed = aimed
 		pointed.emit("" if aimed.is_empty() else "{interact}: Kiste öffnen")
+
+
+## Nachts (night = 1) glimmt das Feuer und beleuchtet seinen Rauch von unten: Sonst fände man ihn im Dunkeln nicht.
+func shine(night: float) -> void:
+	for id: String in _smokes:
+		_camps[id].shine(night if _smokes[id].emitting else 0.0)
+	if night == _night:
+		return
+	_night = night
+	_ramp.offsets = PackedFloat32Array(_colors.map(func(row: Array) -> float: return row[0]))
+	_ramp.colors = PackedColorArray(_colors.map(func(row: Array) -> Color: return Color.html(row[1]).lerp(Color.html(row[2]), night)))
 
 
 ## Das nächste Lager, dessen Kiste noch zu ist; null = es gibt gerade keins.
@@ -85,6 +130,10 @@ func open_chest() -> bool:
 	var id: String = _aimed
 	if id.is_empty():
 		return false
+	if _posts[id].keys().any(func(guard: Villager) -> bool: return guard.global_position.distance_to(_camps[id].position) <= _leash):
+		Sounds.ui("denied")
+		_tell.call("Erst die Räuber besiegen")
+		return true
 	_aimed = ""  # sonst gäbe ein zweites E im selben Bild die Beute noch einmal
 	pointed.emit("")
 	var find: Dictionary = _finds[id]
@@ -137,34 +186,68 @@ func _pitch(id: String, burning: bool) -> void:
 	add_child(camp)
 	camp.setup(id, site, corner, false, null, posmod(roundi(atan2(home.x, home.y) / (PI / 2.0)), 4))
 	_camps[id] = camp
+	_posts[id] = {}
 	_landmarks.append(camp)
 	_overgrown.append(camp)
 	if state[id]["open"]:
 		(camp.find_child("lid", true, false) as Node3D).rotation_degrees.x = LID_OPEN
 		return
-	_smokes[id] = _new_smoke()
+	_smokes[id] = COLUMN.instantiate()
 	_smokes[id].position = _on_site(camp, "fire")
 	_smokes[id].preprocess = _smokes[id].lifetime if burning else 0.0
 	camp.add_child(_smokes[id])
 	_smokes[id].emitting = true
 
 
-## Der Rauch der Häuser, nur so hoch, dass man ihn über Bäume und Hügel hinweg sieht. Die Oberfläche bleibt dieselbe, Daylight färbt sie nachts um.
-func _new_smoke() -> GPUParticles3D:
-	var smoke: GPUParticles3D = Building.SMOKE.instantiate()
-	smoke.amount = 26
-	smoke.lifetime = 13.0
-	smoke.visibility_range_end = 0.0
-	smoke.visibility_aabb = AABB(Vector3(-6.0, -2.0, -6.0), Vector3(18.0, 42.0, 16.0))
-	var rise: ParticleProcessMaterial = smoke.process_material.duplicate()
-	rise.initial_velocity_min = 2.0
-	rise.initial_velocity_max = 2.4
-	rise.spread = 3.0
-	rise.gravity *= 0.4
-	rise.scale_min = 4.5
-	rise.scale_max = 6.0
-	smoke.process_material = rise
-	return smoke
+## Wer in Sicht kommt, den greifen die Wachen von selbst an (Unit._look_out). Hier steht nur, wann sie da sind und wann sie umkehren.
+func _lead(id: String) -> void:
+	var camp: Building = _camps[id]
+	var posts: Dictionary = _posts[id]
+	var away: float = camp.position.distance_to(_player.position)
+	if away > GUARDS_GO:
+		for guard: Villager in posts:
+			_robbers.units.erase(guard)
+			guard.queue_free()
+		posts.clear()
+	elif posts.is_empty() and away < GUARDS_COME and _world.is_area_loaded(camp.get_aabb().grow(2.0)):
+		_post_guards(id)
+	if posts.is_empty():
+		return
+	var foes: Array[Node3D] = Combat.targets_of([_village], false)
+	for guard: Villager in posts:
+		var post: Vector3 = posts[guard]
+		var close: Node3D = Combat.nearest(foes, guard.global_position, CLOSE)
+		if close != null:
+			if not guard.is_attacking():
+				guard.order_attack(close)
+		elif guard.is_attacking():
+			if guard.global_position.distance_to(post) > _leash:
+				guard.order_move(post)  # sieht unterwegs niemanden mehr: Sonst drehte er am Ende der Leine ständig um
+		elif guard.is_idle():
+			if guard.global_position.distance_to(post) > 1.5:
+				guard.order_advance(post)
+			else:
+				guard.face(camp.to_global(_on_site(camp, "fire")))
+
+
+## Stellt alle, die noch leben, im Halbkreis vor das Feuer. Hinter ihm steht das Zelt.
+func _post_guards(id: String) -> void:
+	var camp: Building = _camps[id]
+	var left: Dictionary = state[id]["left"]
+	var living: Array[String] = []
+	for unit_id: String in left:
+		for i: int in int(left[unit_id]):
+			living.append(unit_id)
+	for i: int in living.size():
+		var angle: float = deg_to_rad(210.0) * ((i + 0.5) / living.size() - 0.5)
+		var wish: Vector3 = camp.to_global(_on_site(camp, "fire") + Vector3(sin(angle), 0.0, cos(angle)) * 3.0)
+		var guard: Villager = _add_guard.call(_robbers, living[i], camp, wish)
+		if guard == null:
+			continue  # rundherum ist alles verstellt
+		_posts[id][guard] = guard.global_position
+		guard.died.connect(func() -> void:
+			_posts[id].erase(guard)
+			left[living[i]] -= 1)
 
 
 ## Gras und Blumen auf seinem Platz.

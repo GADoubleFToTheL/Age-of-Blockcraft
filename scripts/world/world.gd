@@ -11,7 +11,7 @@ const MENU_SCENE: String = "res://scenes/menu.tscn"
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/units/villager.tscn")
 
 var _village: Village  ## das Dorf des Spielers
-var _villages: Array[Village] = []  ## alle Völker
+var _villages: Array[Village] = []  ## die Völker mit einem Dorf: Spieler und Gegner. Die Räuber gehören nur zu enemies (siehe Finds)
 var _village_view_distance: int
 var _world_access: WorldAccess
 var _units_data: Dictionary
@@ -176,7 +176,7 @@ func _ready() -> void:
 		_finds = Finds.new()
 		_finds.name = "Finds"
 		add_child(_finds)
-		_finds.setup(GameData.load_game(GameData.WORLD_PATH), items, _world_access, _village, _player, _tell)
+		_finds.setup(GameData.load_game(GameData.WORLD_PATH), items, _world_access, _village, _player, _tell, _add_guard)
 		_player.finds = _finds
 		var hud: Hud = _player.get_node("HUD")
 		hud.finds = _finds
@@ -310,11 +310,12 @@ func _process(delta: float) -> void:
 			else "Fackeln brauchen die Forschung „Feuer“.") + " Freie Leute bleiben nachts lieber nahe am Lager.")
 	else:
 		_night = _daylight.night
-	if _finds != null:
-		_finds.tick(delta, _play_time)
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
 	var glow: float = smoothstep(0.15, 0.6, _daylight.night)  # in der Dämmerung gehen in den Dörfern die Lichter an
 	_lights.shine(glow)
+	if _finds != null:
+		_finds.tick(delta, _play_time)
+		_finds.shine(glow)
 	_hold_ground()
 	for village: Village in _villages:
 		village.night_reach = 1.0 if _daylight.night < 0.5 else float(village.planner.config["night_reach"])  # die Sonne ist weg
@@ -514,6 +515,14 @@ func _add_unit(village: Village, unit_id: String, job: String, at: Vector3) -> V
 		for other: Village in village.enemies:
 			other.count("enemy"))
 	return villager
+
+
+## Eine Wache an einem Lager (siehe Finds): auf den freien Platz daneben, der wish am nächsten ist, aber nie in die Figur hinein.
+## null = rundherum ist alles verstellt.
+func _add_guard(village: Village, unit_id: String, camp: Building, wish: Vector3) -> Villager:
+	var free: Array[Vector3] = _spawn_positions(camp).filter(func(at: Vector3) -> bool: return at.distance_to(_player.global_position) > 2.0)
+	free.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_squared_to(wish) < b.distance_squared_to(wish))
+	return null if free.is_empty() else _add_unit(village, unit_id, "", free[0])
 
 
 ## Der Anführer des Gegners steht (wieder) an seinem Lager. Wer in der Nähe ist, hört die Trommel.

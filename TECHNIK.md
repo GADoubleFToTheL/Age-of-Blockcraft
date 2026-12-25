@@ -71,7 +71,13 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   (`"finds"`): Wer dort fehlt, ist noch nicht aufgetaucht, ohne `"at"` gibt es in dieser Welt keinen Platz für ihn. `tick` sucht den Platz über viele Bilder
   (je Bild eine Säule von 16 × 16 Blöcken, die Höhen der fernen kennt noch niemand) und stellt jedes Lager aus `state` hin, auch nach dem Laden. Ein Lager
   ist ein `Building` ohne Volk: Es steht in `Village.landmarks`, eine Liste für alle Völker, und damit in `all_buildings`. Angreifen und benutzen lässt es sich
-  nicht. Die Rauchsäule ist der Rauch der Häuser mit anderen Werten, die Oberfläche bleibt dieselbe, damit `Daylight` sie nachts umfärbt.
+  nicht. Die Rauchsäule (`scenes/buildings/smoke_column.tscn`) steht auch über dem Dunst (`disable_fog`). Ihre Farben für Tag und Nacht stehen in
+  `"find_smoke"`, `Finds.shine` mischt sie: am Tag dunkel vor dem hellen Himmel, nachts unten von der Glut beleuchtet, sonst fände man sie nicht.
+- **Drei Völker:** `World._villages` sind Spieler und Gegner: Vorrat, Forschung, Spielstand, Ausbildung. Die Räuber (Wachen der Funde) sind auch ein `Village`,
+  stehen aber nur hinten in `_village.enemies`, und nur, wenn es einen Gegner gibt. Darum gilt: Wer auf Feinde schießt, zielt oder ihnen ausweicht, nimmt
+  `enemies` und trifft sie von selbst mit. Wer das Volk meint, das man besiegen muss (Spielende, Warnung vor Angriffen, „Gegner-Dorf“), nimmt `enemies[0]`.
+  Räuber haben keine Gebäude, kein `research` und kein `main_building`. `spares_houses` heißt: Ihre Leute greifen nur Leute an. Wann sie da sind und wann sie
+  umkehren, entscheidet `Finds._lead` zweimal je Sekunde; gemerkt wird nur ihre Zahl (`"left"`).
 - **Offene Gebäude:** Mit `"solid"` in den Daten stößt man nur gegen die genannten Kästen, sonst gegen den ganzen Grundriss. Wo zwischen ihnen ein Mensch Platz
   hat, führt auch die Wegsuche hindurch (`Building._gaps`).
 - **Spielende:** `World._check_end` fragt `GameMode.outcome`, `_summary` stellt die Bilanz aus Spielzeit, Zeitalter, Klasse und `Village.counts` zusammen,

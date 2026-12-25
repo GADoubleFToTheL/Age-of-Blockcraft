@@ -15,6 +15,7 @@ var name: String = ""
 var tint: Color = Color.WHITE  ## färbt die schlichten Formen ohne Modell (Weiß = unverändert)
 var cloth: Color = Color.WHITE  ## Volksfarbe: Fahnen, Planen und Vorhänge seiner Häuser, Kleidung seiner Leute
 var is_foe: bool = false  ## Gegner der Figur: Leute und Gebäude tragen immer einen Lebensbalken mit hellem Rand und Dreieck
+var spares_houses: bool = false  ## seine Leute greifen nur Leute an, keine Häuser (Räuber)
 var main_building: Building  ## erstes fertiges Lager
 var enemies: Array[Village] = []  ## die anderen Völker der Welt
 var landmarks: Array[Node3D] = []  ## was niemandem gehört und doch im Weg steht: die Lager der Funde (dieselbe Liste für alle Völker, siehe Finds)

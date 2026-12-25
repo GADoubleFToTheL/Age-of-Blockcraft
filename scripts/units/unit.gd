@@ -231,7 +231,7 @@ func _look_out() -> void:
 	var siege: Node3D = null
 	var targets: Array[Node3D] = []
 	if _is_on_guard():
-		targets = Combat.targets_of(village.enemies)
+		targets = Combat.targets_of(village.enemies, not village.spares_houses)
 	elif foe() is Building and not self in village.raid:
 		siege = _foe
 		targets = Combat.targets_of(village.enemies, false).filter(func(target: Node3D) -> bool:
@@ -361,7 +361,7 @@ func _physics_process(delta: float) -> void:
 				else:
 					_make_room(delta, func(point: Vector3) -> bool:
 						return _distance_to_foe(point, box) <= _attack_range - 0.1)
-					_heading = atan2(global_position.x - _goal.x, global_position.z - _goal.z)
+					face(_goal)
 					if _attack_left <= 0.0 and absf(angle_difference(rotation.y, _heading)) < PI / 6.0 and _is_far_enough(_foe):  # erst hindrehen
 						_attack_left = _stat("attack_cooldown", _attack_cooldown)
 						_since_fight = 0.0
