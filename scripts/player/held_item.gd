@@ -3,7 +3,7 @@ extends RefCounted
 ## Was man in der Ich-Sicht in der Hand hält, wenn es dafür kein Modell gibt (Werkzeug und Waffen: Models.weapon):
 ## Was man setzen kann, ist ein kleiner Würfel mit den Bildern seines Blocks oder dessen Modell (Fackel), alles andere zeigt sein Bild aus dem Inventar.
 
-const SHADER: Shader = preload("res://assets/items/held.gdshader")
+const SHADER: Shader = preload("res://assets/blocks/held.gdshader")
 const PLACE := Vector3(0.0, 0.025, 0.0)  ## etwas über dem Griff der Hand, damit nichts in der Schnellleiste steckt
 const CUBE_SIZE: float = 0.135
 const CUBE_TURN := Vector3(0.0, 15.0, 0.0)  ## so gedreht, dass man oben und zwei Seiten sieht (Grad)

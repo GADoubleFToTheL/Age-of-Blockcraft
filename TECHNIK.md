@@ -76,7 +76,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   `assets/skylight.gdshaderinc` macht daraus die Helligkeit an einem Bildpunkt, `SkyMap.openness` rechnet dasselbe für einen Ort. Ein neuer Shader für
   etwas, das in der Welt steht, nimmt sein `AO` mal `skylight(Ort)` und schickt seine Farbe durch `by_night`, sonst leuchtet es im Stollen heraus.
   Jedes Modell bekommt deshalb schon in `Models.open` den `house.gdshader` statt des Materials aus der Datei, auch Waffen und Werkzeug. Blöcke und
-  Bilder in der Hand zeigt `held.gdshader`. Die Lampe der Figur hängt an `Daylight`. Was man in der Hand hält, liegt auf einer eigenen Ebene (`HAND_LAYER`) und
+  Bilder in der Hand zeigt `assets/blocks/held.gdshader`. Die Lampe der Figur hängt an `Daylight`. Was man in der Hand hält, liegt auf einer eigenen Ebene (`HAND_LAYER`) und
   bekommt weniger davon, sonst wäre es nachts heller als am Tag. Was ein Drehbuch mit `_tool` an `WorldAccess` vorbei gräbt, sieht `SkyMap` nicht: Dort bleibt
   es hell.
 - **Kampf:** Regeln in `combat.gd`, gemeinsam für Figur, Einheiten und Gebäude. `Combat.targets_of` liefert eine neue Liste, über die man
