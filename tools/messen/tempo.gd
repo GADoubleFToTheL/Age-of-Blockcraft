@@ -121,6 +121,7 @@ class Driver extends "res://_schau/helfer.gd":
 		var tuerme: Array = []; var ticks: int = int(60.0 * _env("SEK", 4.0))
 		for wo: Vector2i in AiVillage.site_wishes(Vector2i(p.x, p.z), 40, 5):
 			if tuerme.size() < 12 and _haus(w, "watchtower", wo): tuerme.append(w._village.buildings.back())
+		for turm: Building in tuerme: turm.health = 1e9; turm.max_health = 1e9  # sonst fallen sie mitten in der Messung
 		var ranged: Dictionary = tuerme[0].data["ranged"]; print("* gebaut: %d Türme, %d Leute" % [tuerme.size(), w._village.units.size()])
 		for angreifer: int in [0, 24]:
 			for i: int in angreifer:
