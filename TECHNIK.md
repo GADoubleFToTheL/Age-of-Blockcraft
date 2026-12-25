@@ -110,11 +110,13 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Kästen (Pfeiler, Sturz) und einem eigenen Körper im Durchgang (`_make_passage`) auf Ebene 8 (Tore des Spielers) oder 16 (Tore seiner Gegner, `is_foe`). Wer
   woran stößt, sagt `Building.mask_of`: jedes Volk nur an fremde. Als Baustelle ist der ganze Kasten zu (`_show_progress`). Für die Wegsuche lässt
   `blocked_columns(häuser, volk)` die eigenen Durchgänge offen; ohne Volk sind sie zu, so bleibt dort keiner stehen (`_make_room`). Die Flügel (`tick_gate`)
-  sind nur fürs Auge und stehen nicht im Spielstand.
+  sind nur fürs Auge und stehen nicht im Spielstand. Stehen sie offen, geht auch ein Schuss oder Zielstrahl hindurch (`get_aim_parts`).
 - **Karte am Tor:** `Pathfinder` untersucht je Suche höchstens 300 Felder, um eine Ringmauer herum braucht man tausende. Findet ein Weg nicht ans Ziel, fragt
   `_plan_path` deshalb das nächste eigene Tor (`gate_between`, `way`). Das rechnet einmal alle Wege seiner Gegend aus (`Pathfinder.map_around`, 200 Felder je
   Bild, höchstens 15000), und alle Leute benutzen diese Karte. Neu gerechnet wird, wenn auf einem Weg daraus etwas steht oder wenn sie keinen Weg kennt und
-  älter als 30 Sekunden ist. Wer auf sie wartet (`_asks_gate`), geht schon los und gräbt nicht.
+  älter als 30 Sekunden ist. Was seitdem gegraben wurde, kennt sie nicht: Dann führt sie bis auf vier Blöcke heran, den Rest findet die kurze Suche. Wer
+  auf die Karte wartet (`_map_grows`), geht schon los, und wer ein Tor in der Nähe hat, gräbt erst, wenn er am Ende seines Wegs noch einmal gefragt hat
+  (`_asks_gate`).
 - **Anführer:** `village.leader` ist beim Spieler die Figur, beim Gegner eine Einheit (`"leader": true` in `data/units.json`). Er steht nicht in
   `village.units` und braucht keinen Platz im Dorf. Wer alle Einheiten samt Anführer braucht, nimmt `village.people()` oder `all_units()`.
   Beim Gegner entscheidet `AiVillage` über ihn: wann er wiederkommt, wen er angreift, wann er ganz verschwindet (kein Lager mehr oder Sieg).
