@@ -109,13 +109,13 @@
 		},
 		"train_time": 15.0,
 		"trained_in": "barracks",
-		"health": 30.0,
+		"health": 40.0,
 		"damage": 5.0,
 		"armor": 0.0,
 		"attack_range": 10.0,
 		"attack_cooldown": 1.5,
 		"ranged": {
-			"projectile_speed": 22.0,
+			"projectile_speed": 45.0,
 			"hit_radius": 0.8,
 			"model": "pebble",
 			"length": 0.18,
@@ -302,7 +302,7 @@
 				"radius": 3.0,
 				"edge_damage": 0.25,
 				"crater": 1.5,
-				"building_factor": 4.0
+				"building_factor": 5.0
 			},
 			"sound": "rocket",
 			"flash": 0.7
