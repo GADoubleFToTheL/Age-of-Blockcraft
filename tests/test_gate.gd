@@ -329,8 +329,9 @@ func test_people_reach_a_pit_the_map_does_not_know_yet() -> void:
 	var wall: Vector3i = miner._path[-1]
 	assert_that(Vector2i(wall.y, wall.z)).is_equal(Vector2i(0, 31))  # so weit reicht die kurze Suche
 	miner.global_position = Vector3(wall) + Vector3(0.5, 0, 0.5)
+	miner._path.clear()  # am Ende dieses Wegs
 	miner._replan_left = 1.0
-	miner._walk(FRAME)  # am Ende dieses Wegs
+	miner._walk(FRAME)
 	assert_int(miner._state).is_equal(Villager.State.MOVE)
 	miner._plan_path()
 	assert_that(miner._path[-1]).is_equal(Vector3i(0, 0, 26))
