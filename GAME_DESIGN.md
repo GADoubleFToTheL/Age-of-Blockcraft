@@ -484,7 +484,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Sie fällt dorthin, wo Platz ist: nach hinten, vor einer Wand oder an einer
   Kante zur Seite, zuletzt nach vorn. Ist nirgends Platz, sinkt sie in sich zusammen. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein
   Ziel und belegt keinen Platz im Dorf.
-- **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich am Lager wieder, sobald das Land
+- **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich vor dem Lager wieder, sobald das Land
   dort gezeichnet ist, spätestens nach drei Sekunden. So lange steht die Figur still, und niemand kann sie angreifen.
 - **Abbauen:** Auf dem Block wachsen Risse, und bei jedem Schlag fliegen Splitter, die aussehen wie ein Stück von ihm: vier mit dem passenden Werkzeug, sonst
   zwei. Ist er weg, zerspringt er und staubt kurz in seiner Farbe. Bei den Leuten im Dorf sieht man es auch, aber nur aus der Nähe. Eine Fackel bekommt keine
@@ -541,7 +541,8 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   es forscht, steigt auf und bildet Soldaten aus. Es arbeitet eine feste Liste ab (`plan`) – feste Regeln, nichts Gelerntes.
 - Erster Angriff auf „Mittel“ im Modus Normal frühestens nach 20 Minuten, mit der Zeit werden die Angriffe größer (`attack`).
 - Soldaten aus der Kaserne: Keulenkämpfer (Steinzeit), Speerträger (Bronzezeit), Schwertkämpfer und Bogenschütze (Eisenzeit).
-- Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind. Das Fenster dazu zieht Bilanz:
+- Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind. Das Fenster dazu kommt
+  erst, wenn man das Lager einstürzen sah, und zieht Bilanz:
   Spielzeit, Zeitalter, besiegte Gegner (egal, wer sie besiegt hat), selbst abgebaute Blöcke, Klasse und Stufe, Stärke des Gegners, verlorene Leute
   (die Figur zählt nicht). Das Spiel merkt sich, mit welcher Klasse man auf welchem Schwierigkeitsgrad schon gewonnen hat. Es zählt der leichteste, auf dem die
   Partie lief, sonst stellte man kurz vor dem Sieg auf „Schwer“. „Noch eine Partie auf Schwer“ geht gleich weiter: derselbe Modus, nach einem Sieg der
