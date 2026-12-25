@@ -30,6 +30,7 @@ var _data: Dictionary = GameData.load_json(GameData.MENU_PATH)
 var _buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 var _units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
 var _cloth: Color = Color.html(GameData.load_json(GameData.PLAYER_PATH)["cloth"])  ## Volksfarbe des Spielers
+var _started: int = Time.get_ticks_msec()
 var _steps: Array[Callable] = []  ## was noch aufzubauen ist; jeder Schritt sagt, ob er fertig ist
 var _library: VoxelBlockyLibrary
 var _ground: Ground
@@ -87,7 +88,7 @@ func _ready() -> void:
 	_steps = [_pause, _build_blocks, _build_ground]
 	_steps.append_array((_data["buildings"] as Array).map(func(entry: Dictionary) -> Callable: return _add_house.bind(entry)))
 	_steps.append_array((_data["people"] as Array).map(func(entry: Dictionary) -> Callable: return _add_person.bind(entry)))
-	_steps.append_array([_light, _appear])
+	_steps.append_array([_light, _appear, _report])
 
 
 func _exit_tree() -> void:
@@ -222,6 +223,12 @@ func _appear() -> bool:
 	_apply_options(GameData.load_game(GameData.SETTINGS_PATH))
 	_shown = self
 	create_tween().tween_property(self, "modulate:a", 1.0, FADE)
+	return true
+
+
+## Ein Bild später ist es gezeichnet. Beim allerersten Start übersetzt die Grafikkarte dafür Shader, so lange steht das Menü.
+func _report() -> bool:
+	Program.note("Das Dorf ist nach %.1f s zu sehen" % ((Time.get_ticks_msec() - _started) / 1000.0))
 	return true
 
 

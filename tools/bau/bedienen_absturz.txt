@@ -2,6 +2,7 @@
 # auch wenn das Fenster hinter dem Ladebild geschlossen wird (dann ohne Speichern). Drei bis fünf Minuten.
 start
 steht Startbildschirm
+steht Das Dorf ist nach
 fehlt Der letzte Lauf endete nicht normal
 klick 216 198
 warte 5
@@ -34,6 +35,7 @@ klick 216 500
 ende
 start
 steht Startbildschirm
+steht Das Dorf ist nach
 fehlt Der letzte Lauf endete nicht normal
 bild 4_kein_hinweis
 klick 216 198
@@ -44,6 +46,7 @@ fehlt Ladebild zu
 fehlt Gespeichert
 start
 steht Startbildschirm
+steht Das Dorf ist nach
 fehlt Der letzte Lauf endete nicht normal
 klick 216 198
 steht Welt bereit: Platz 1, gespeichert
@@ -54,12 +57,14 @@ steht Fenster: PauseMenu
 klick 640 422
 steht Gespeichert
 steht Startbildschirm
+steht Das Dorf ist nach
 warte 3
 bild 5_startbildschirm
 zu
 ende
 start
 steht Startbildschirm
+steht Das Dorf ist nach
 fehlt Der letzte Lauf endete nicht normal
 klick 216 500
 ende

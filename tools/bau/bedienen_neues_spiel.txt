@@ -1,6 +1,7 @@
 # Neues Spiel (Normal, Schwer, Schütze), Fenster ansehen, speichern und beenden, dann weiterspielen
 start
 steht Startbildschirm
+steht Das Dorf ist nach
 bild 1_start
 klick 216 198
 warte 2
@@ -35,6 +36,7 @@ klick 640 472
 ende
 start
 steht Startbildschirm
+steht Das Dorf ist nach
 bild 9_belegt
 klick 216 198
 steht Welt bereit: Platz 1, gespeichert

@@ -75,8 +75,12 @@ func show_result(result: String, text: String, rows: Array, note: String, again:
 	_to_menu.text = "Speichern und zum Startbildschirm" if GameSession.slot > 0 else "Zum Startbildschirm"
 
 
+## Der Sieg fällt mitten im Kampf: Wie im OverwriteWindow soll der nächste Klick daraus noch keine Antwort sein.
 func open() -> void:
 	visible = true
+	for button: Button in [_again, _to_menu]:
+		button.disabled = true
+		get_tree().create_timer(OverwriteWindow.lock_seconds).timeout.connect(button.set_disabled.bind(false))
 
 
 func close() -> void:
