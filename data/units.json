@@ -212,6 +212,31 @@
 		"model": "archer",
 		"weapon": "bow"
 	},
+	"knight": {
+		"name": "Ritter",
+		"icon": "icons/units/knight",
+		"description": "Pfeile und Maschinengewehre prallen fast ab. Schwach gegen Armbrust und Pistole.",
+		"age": 4,
+		"requires_tech": "castles",
+		"cost": {
+			"iron": 12,
+			"wood": 10
+		},
+		"train_time": 40.0,
+		"trained_in": "castle",
+		"health": 140.0,
+		"damage": 12.0,
+		"armor": 6.0,
+		"attack_range": 1.6,
+		"attack_cooldown": 1.2,
+		"sight": 12.0,
+		"speed": 3.4,
+		"mining_speed": 0.3,
+		"reach": 5.0,
+		"color": "#a7adb6",
+		"model": "knight",
+		"weapon": "iron_sword"
+	},
 	"crossbowman": {
 		"name": "Armbrustschütze",
 		"icon": "icons/units/crossbowman",
@@ -244,31 +269,6 @@
 		"color": "#6a6f4a",
 		"model": "crossbowman",
 		"weapon": "crossbow"
-	},
-	"knight": {
-		"name": "Ritter",
-		"icon": "icons/units/knight",
-		"description": "Pfeile und Maschinengewehre prallen fast ab. Schwach gegen Armbrust und Pistole.",
-		"age": 4,
-		"requires_tech": "castles",
-		"cost": {
-			"iron": 12,
-			"wood": 10
-		},
-		"train_time": 40.0,
-		"trained_in": "castle",
-		"health": 140.0,
-		"damage": 12.0,
-		"armor": 6.0,
-		"attack_range": 1.6,
-		"attack_cooldown": 1.2,
-		"sight": 12.0,
-		"speed": 3.4,
-		"mining_speed": 0.3,
-		"reach": 5.0,
-		"color": "#a7adb6",
-		"model": "knight",
-		"weapon": "iron_sword"
 	},
 	"pistoleer": {
 		"name": "Pistolenschütze",
