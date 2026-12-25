@@ -304,8 +304,8 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		_refuse("Inventar voll")
 		_set_progress(0.0)
 		return
-	var duration: float = mining_time(float(block.get("hardness", 0.0)),
-		_player.stat("mining_speed", _mining_speed, fits) * (1.0 if harvest else no_harvest_speed))
+	var duration: float = 0.0 if world.is_torch(position) else mining_time(float(block.get("hardness", 0.0)),
+		_player.stat("mining_speed", _mining_speed, fits) * (1.0 if harvest else no_harvest_speed))  # eine Fackel geht mit dem kürzesten Klick weg
 	_set_progress(1.0 if duration <= 0.0 else _mining_progress + delta / duration)
 	if _mining_progress >= CRACKS_FROM and not block.has("model"):  # eine Fackel ist mit einem Schlag weg, und um sie herum hingen die Risse in der Luft
 		_cracks.position = Vector3(position) + Vector3.ONE * 0.5
@@ -395,6 +395,9 @@ func _place_selected() -> void:
 		return
 	var hit: VoxelRaycastResult = pointed_voxel(-1.0, true)
 	var solid: bool = _blocks[block_name].get("solid", true)
+	if not solid and pointed_thing(hit) is Building:
+		_refuse("Fackeln stehen auf dem Boden")
+		return
 	if hit == null or pointed_thing(hit) != null or world.is_torch(hit.position) or world.is_torch(hit.previous_position) \
 			or (solid and block_overlaps_body(hit.previous_position, _player.get_body_aabb())):
 		Sounds.ui("denied")
