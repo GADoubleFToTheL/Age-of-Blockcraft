@@ -174,7 +174,7 @@ func flood_of(cell: Vector3i) -> Variant:
 **Fertig, wenn:** Bilder von Wiese, Wald, Sand, Schnee und einem Ufer (Mittag, Abend, Nacht) · in Ich-Sicht und Karte sieht man den Grund unter dem Wasser · `test_water.gd` grün · ein Angriff durch einen See kommt an (Bild) · dieselbe Zahl zweimal eingetippt zeigt dieselbe Welt.
 
 **Gebaut. Anders als oben, und was C und D wissen müssen:**
-- Was ein Block anders macht, steht bei ihm in `blocks.json`: `"material"` = eigener Shader und Bild gleichen Namens in `assets/blocks/`, man sieht hindurch · `"height"` = niedriger als ein Block · `"speed"` = so viel vom Tempo bleibt, wer darin watet. Wie durchsichtig etwas ist, steht in `BlockLibrary.CLEAR` (Wasser 2). D trägt dort `"glass": 3` ein, C gibt seinen Netzen selbst die 4.
+- Was ein Block anders macht, steht bei ihm in `blocks.json`: `"material"` = eigener Shader und Bild gleichen Namens in `assets/blocks/`, man sieht hindurch · `"height"` = niedriger als ein Block, als Netz gezeichnet (als Würfel fehlte dem Wasser unter jeder Brücke die Oberfläche) · `"speed"` = so viel vom Tempo bleibt, wer darin watet. Wie durchsichtig etwas ist, steht in `BlockLibrary.CLEAR` (Wasser 2). D trägt dort `"glass": 3` ein, C gibt seinen Netzen selbst die 4.
 - `is_torch` heißt „hat ein `"model"`“. Für die Laterne in D stimmt das, für die Pflanzen in C nicht, denn sie haben ein `"mesh"`.
 - Läuft Wasser nach, spült es jeden nicht festen Block weg (`flood_of`), auch Pflanzen. Damm, Krater und Bauplatz fragen dieselbe Funktion.
 - `COMING` in `tests/test_land.gd` nennt nur noch die Pflanzen. Trägt C sie in `"land"` ein, ändert sich die Prüfsumme von Welt 1 (`FIRST_WORLD`), obwohl die Rechnung dieselbe ist: erst ohne die Pflanzen vergleichen, dann neu festschreiben. `OLD_WORLD` bleibt immer.
@@ -225,6 +225,7 @@ Direkt nach B, denn Welten aus B bleiben ohne Pflanzen (ihre Daten liegen im Sta
 
 ## Schritt E – Messen und die vier Bilder (B)
 Siehe „Messen“.
+**Gemessen am 25.12.2026** (alle Zahlen am Ende von `tools/messen/messwerte.txt`): Der Gegner lebt in Welt 1 selbst im Sand, in Welt 10 auch, in Welt 14 im Nadelwald. Angriffe und Holz sind überall gleich (höchstens ein Mann und 8 % Holz weniger), `"village_trees"` bleibt deshalb 0,565. Zeitalter 3 kommt in Welt 14 nach 22 bis 23 und in Welt 10 nach 21 Minuten, in Welt 1 erst nach 28 bis 29. Bäume ändern daran nichts, er wartet auf Zinn. Wer das angleichen will, dreht am Zinn (`"tin_ore"` in `data/blocks.json`, gilt aber auch für den Spieler) oder schenkt ihm welches (`help_per_minute` in `data/ai.json`).
 
 ## Daten
 Alle Einträge liegen fertig in `neu/`. **Blöcke** genau in dieser Reihenfolge **hinter `torch`**, je Schritt nur die, deren Bilder schon da sind:

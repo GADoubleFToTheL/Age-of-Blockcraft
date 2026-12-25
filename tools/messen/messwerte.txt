@@ -527,3 +527,17 @@ Zwölf Türme und acht Tore, kein Angreifer: 0,07 ms je Spielschritt = 0,7 % (±
 Zwölf Türme und acht Tore, 24 Angreifer mitten darin: 0,27 ms je Spielschritt = 0,9 % (± 0,2) von 29,9 ms
 Karte eines Tors (drei gemessen, alle 15000 Felder groß): zusammen 284 bis 291 ms, je Bild 200 Felder in 3,8 ms, längstens 6,8 bis 11,8 ms, 75 Bilder lang.
   Mit 40 Leuten 7 Karten in 150 s = im Mittel 1,4 % Rechenzeit. Mehrere Tore rechnen nacheinander, nie im selben Bild
+
+# Gegner in Sand und Wald (Fahrplan 7.3, Bauplan Welt Schritt E, Dezember 2026)
+## dorf.gd, Normal, Mittel, RAID=tot, LEICHT=1, HZ=30, 46 min (zweite Läufe 31 min): Angriffe; heimgebrachtes Holz bis Minute 30 / 45; Zeitalter 2, 3 ab Minute;
+## heimgebrachtes Zinn bis Minute 20 / 25. Niemand blieb hängen. Verglichen wird mit Welt 1, denn auch dort lebt der Gegner im Sand
+Welt 1 (Sand 86 %, 68 Bäume im Umkreis 48):	20:4 25:6 29:8 34:10 39:12 43:14; 1649 / 2668; 15,0 28,2; 0 / 12
+Welt 1, zweiter Lauf:	20:4 25:6 29:8; 1727; 15,0 29,1; 1 / 10
+Welt 10 (Sand 91 %, 71 Bäume):	20:4 25:6 29:8 34:10 39:12 43:14; 1682 / 2614; 15,0 20,9; 12 / 26
+Welt 14 (Nadelwald 98 %, 51 Bäume):	20:4 25:5 30:8 34:10 39:12 44:14; 1552 / 2584; 16,1 22,2; 2 / 17
+Welt 14, zweiter Lauf:	20:4 25:5 30:8; 1582; 15,7 23,1; 9 / 18
+Holz höchstens 8 %, Angriffe höchstens einen Mann und 0,8 min neben Welt 1, erlaubt waren 15 %. "village_trees" bleibt 0,565
+Zeitalter 3 kommt in Welt 1 beide Male spät, in den anderen 19 bis 27 % früher, also außerhalb der Grenze. An den Bäumen liegt es nicht: In allen fünf Läufen
+fehlt in Minute 20 nur noch Zinn (20 Bronze brauchen 10), in Welt 1 auch in Minute 25. Holz liegen da schon 180 bis 280, gebraucht werden 150. Zinn gibt es
+überall gleich viel (Umkreis 24, 16 tief: 153 bis 181 Blöcke), aber die ersten Treppen treffen es verschieden früh. In der Welt von früher war es genauso:
+auf „Mittel“ 23,2 bis 29,6 min
