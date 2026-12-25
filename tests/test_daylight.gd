@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Die Uhr der Welt: die Tabelle in data/daylight.json, das Überblenden, die Sonne und der Spielstand.
 
 const WORLD: PackedScene = preload("res://scenes/world.tscn")
-const COLORS: Array[String] = ["light", "ambient", "sky", "horizon", "cloud", "cloud_shade"]
+const COLORS: Array[String] = ["light", "ambient", "sky", "horizon", "cloud", "cloud_shade", "sun_core", "glow"]
 
 
 class Cave extends SkyMap:

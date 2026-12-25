@@ -140,6 +140,13 @@ func _apply() -> void:
 	RenderingServer.global_shader_parameter_set("cave_light", cave_light)
 	Models.set_shade(lerpf(cave_light, 1.0, open))
 	RenderingServer.global_shader_parameter_set("night_grey", _data["night_grey"] * night)
+	var colors: Dictionary[String, Color] = {"sky_high": now["sky"], "sky_low": now["horizon"], "sun_core": now["sun_core"], "sun_glow": Color(now["glow"], now["glow_strength"])}
+	for key: String in colors:
+		RenderingServer.global_shader_parameter_set(key, colors[key].srgb_to_linear())  # bei globalen Werten rechnet Godot nicht selbst um
+	RenderingServer.global_shader_parameter_set("sun_place", direction(now["sun"]))
+	RenderingServer.global_shader_parameter_set("sun_glow_size", now["glow_size"])
+	var seen: Environment = _environment if camera == null or camera.environment == null else camera.environment
+	RenderingServer.global_shader_parameter_set("haze_range", Vector2(seen.fog_depth_begin, seen.fog_depth_end) if seen.fog_enabled else Vector2(1e6, 2e6))
 	_smoke.albedo_color = Color.WHITE.lerp(Color.html(_data["night_smoke"]), night)
 	# In der Karte muss man nachts führen können. In der Dämmerung sind Sonne und Mond aus, trotzdem wird sie nie dunkler als in der Nacht
 	var map_night: float = _brightness * float(_data["map_night"])
@@ -154,9 +161,7 @@ func _apply() -> void:
 		return
 	_sky_step = floori(time * SKY_STEPS)
 	var sky: ShaderMaterial = _environment.sky.sky_material
-	for key: String in ["horizon", "light", "cloud", "cloud_shade", "night"]:
+	for key: String in ["light", "cloud", "cloud_shade", "night"]:
 		sky.set_shader_parameter(key, now[key])
-	sky.set_shader_parameter("top", now["sky"])
-	sky.set_shader_parameter("sun", direction(now["sun"]))
 	# Am Ende des Tages ist das Wolkenbild eine ganze Zahl von Malen durchgezogen, sonst spränge es
 	sky.set_shader_parameter("drift", Vector2(ceilf(float(_data["day_seconds"]) * float(_data["cloud_speed"])) * time, 0.0))

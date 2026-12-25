@@ -3,6 +3,7 @@ shader_type spatial;
 // ferne Flächen laufen also nicht ineinander. Jeder Block nimmt nach seinem Platz in der Welt eine andere Fassung seines Bildes,
 // dazu kommen weiche Farbflecken über viele Blöcke: große Flächen wiederholen sich nicht sichtbar.
 #include "res://assets/skylight.gdshaderinc"
+#include "res://assets/sky/haze.gdshaderinc"
 
 // repeat_disable: sonst rutscht an der Unterkante der Grasseite der obere Grasrand herein und zieht unter jedem Grasblock einen grünen Strich
 uniform sampler2DArray pictures : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -49,6 +50,11 @@ void vertex() {
 		}
 	}
 #endif
+	// Ganz im Dunst ist nichts zu zeichnen: Dort steht der Himmel selbst, sonst schnitte der Block Kanten in die Wolken
+	vec3 middle = floor(place - NORMAL * 0.5 + TANGENT * (0.5 - UV.x) + BINORMAL * (UV.y - 0.5)) + 0.5; // gerundet: an allen vier Ecken derselbe
+	if (distance(middle, MAIN_CAM_INV_VIEW_MATRIX[3].xyz) > haze_range.y) {
+		VERTEX = vec3(0.0);
+	}
 }
 
 uint scramble(ivec3 p) {
@@ -78,4 +84,5 @@ void fragment() {
 	NORMAL_MAP = vec3(relief.rg, 1.0);
 	ROUGHNESS = relief.b;
 	SPECULAR = 0.3;
+	FOG = haze(place - CAMERA_POSITION_WORLD);
 }
