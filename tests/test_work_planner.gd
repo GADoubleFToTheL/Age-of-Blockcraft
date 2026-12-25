@@ -379,8 +379,12 @@ func test_at_night_stairs_far_out_wait_for_the_morning() -> void:
 	unit._quarry_step = 12  # so tief gräbt er nur für Zinn
 	world.cells[Vector3i(42, -12, 36)] = "tin_ore"
 	assert_that(goes_to.call(0.5)).is_equal(clay)
-	village.planner.known = {}
-	assert_that(goes_to.call(0.5)).is_equal(Vector3i(42, -12, 36))  # sonst nichts zu tun: Er gräbt da weiter, wo er war
+	village.stock["clay"] = 20  # genug: Für mehr gräbt er nachts keine Grube neben das Lager, er macht da weiter, wo er war
+	assert_that(goes_to.call(0.5)).is_equal(Vector3i(42, -12, 36))
+	unit._quarry_step = 0
+	unit._quarry_count = 0  # jetzt ginge auch wieder eine Treppe in der Nähe
+	village.planner.needs = {"clay": 5}
+	assert_that(goes_to.call(0.5)).is_equal(clay)  # aber Lehm fehlt fürs nächste Vorhaben
 
 
 func test_free_villager_digs_up_a_known_deposit() -> void:

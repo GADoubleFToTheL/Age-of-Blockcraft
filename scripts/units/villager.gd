@@ -688,7 +688,8 @@ func _choose_work(near: bool = false) -> Variant:
 
 
 ## Nächster Block seiner Arbeit (setzt auch _goal, wo er sich dafür hinstellt); null = gerade nichts zu finden.
-## near: Eine Treppe, die weit draußen angekommen ist, bleibt, wie sie ist. Sonst finge er für jeden Rohstoff eine neue an.
+## near: Er sucht nur nahe am Lager. Offen Liegendes gräbt er dann nur ab, wenn es dem Dorf fehlt, sonst entstünde dort Nacht für Nacht
+## eine große Grube. Eine Treppe, die weit draußen angekommen ist, bleibt, wie sie ist, sonst finge er für jeden Rohstoff eine neue an.
 func _find_target(near: bool = false) -> Variant:
 	var target: Variant = null
 	_target_is_deposit = false
@@ -702,7 +703,8 @@ func _find_target(near: bool = false) -> Variant:
 			_ignored.clear()  # nichts mehr gefunden: beim nächsten Mal auch die übersprungenen Bäume wieder versuchen
 	elif _method == "quarry":
 		if _is_free():
-			if _wanted_item in (village.planner.config.get("follow_veins_of", []) as Array):
+			if _wanted_item in (village.planner.config.get("follow_veins_of", []) as Array) \
+					and (not near or village.planner.is_short_of(_wanted_item, village.stock)):
 				target = _find_deposit()
 				if target != null:
 					_target_is_deposit = true

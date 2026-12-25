@@ -48,6 +48,11 @@ static func pick_item(wanted: Dictionary, stock: Dictionary, village_needs: Dict
 	return best
 
 
+## Fehlt davon etwas für den Wunsch-Vorrat oder das nächste Vorhaben?
+func is_short_of(item_id: String, stock: Dictionary) -> bool:
+	return needs.has(item_id) or int(stock.get(item_id, 0)) < int((config.get("wanted_stock", {}) as Dictionary).get(item_id, 0))
+
+
 ## Was ein Dorfbewohner holen kann: Gegenstand -> Aufgabe (job-id). Aus den Blöcken seiner Aufgaben (units.json),
 ## die etwas fallen lassen und die das Dorf schon abbauen darf (Zeitalter, Werkzeug).
 static func gatherable(jobs: Dictionary, blocks: Dictionary, research: Research) -> Dictionary:
