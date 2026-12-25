@@ -15,6 +15,7 @@ func before() -> void:
 	DirAccess.make_dir_recursive_absolute(SaveGame.dir)
 	GameSession.slot = 1
 	GameSession.load_save = true
+	GameSession.world_seed = 7  # gilt nur für ein neues Spiel
 
 
 func after() -> void:
@@ -26,6 +27,7 @@ func after() -> void:
 	SaveGame.dir = "user://saves"
 	GameSession.slot = 0
 	GameSession.load_save = false
+	GameSession.world_seed = 0
 	GameSession.mode_id = "normal"
 	GameSession.class_id = ""
 	GameSession.difficulty_id = GameSession.DEFAULT_DIFFICULTY
@@ -46,6 +48,7 @@ func test_old_saves_still_load() -> void:
 		var saved: Dictionary = SaveGame.read(1)
 		var world: Node = WORLD.instantiate()
 		add_child(world)
+		assert_bool(world._world_access.generator is LandGenerator).override_failure_message(file + ": steht in der falschen Welt").is_equal(header.has("world"))
 		for i: int in (saved["villages"] as Array).size():
 			var before_load: Dictionary = saved["villages"][i]
 			var village: Village = world._villages[i]

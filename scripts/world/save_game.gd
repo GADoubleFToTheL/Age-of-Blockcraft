@@ -7,13 +7,14 @@ extends RefCounted
 enum {LAST, PREVIOUS, OTHER_GAME}  ## der letzte Stand, der davor, das vorige Spiel (von vor „Neues Spiel“ auf diesem Platz)
 
 const VERSION: int = 1  ## erhöhen, wenn sich der Aufbau des Spielstands ändert: ältere Stände werden dann abgelehnt
+const WORLD_VERSION: int = 2  ## die neueste Rechnung der Welt, die dieses Spiel kennt (LandGenerator)
 const SLOTS: int = 3
 const NO_SAVE: String = "Kein Spielstand"
 const BROKEN: String = "Der Spielstand ist beschädigt"
 ## Was der Startbildschirm und die Welt ungeprüft benutzen. Stände von früher haben keine Prüfzahl: dort fällt ein Schaden sonst
 ## erst als Skriptfehler auf, und der beendet die gebaute Fassung.
 const TYPES: Dictionary = {"mode": TYPE_STRING, "difficulty": TYPE_STRING, "class": TYPE_STRING, "saved_at": TYPE_STRING,
-	"game_version": TYPE_STRING, "game": TYPE_INT, "branch": TYPE_INT, "level": TYPE_INT, "version": TYPE_INT, "play_time": TYPE_FLOAT, "block_names": TYPE_ARRAY, "terrain": TYPE_DICTIONARY,
+	"game_version": TYPE_STRING, "game": TYPE_INT, "branch": TYPE_INT, "level": TYPE_INT, "version": TYPE_INT, "play_time": TYPE_FLOAT, "block_names": TYPE_ARRAY, "world": TYPE_DICTIONARY, "terrain": TYPE_DICTIONARY,
 	"player": TYPE_DICTIONARY, "villages": TYPE_ARRAY, "forest": TYPE_DICTIONARY, "lights": TYPE_DICTIONARY, "ai": TYPE_DICTIONARY, "end": TYPE_DICTIONARY, "daytime": TYPE_FLOAT}
 
 static var dir: String = "user://saves"  ## Tests schreiben woanders hin
@@ -377,7 +378,7 @@ static func problem(header: Dictionary, block_names: Array, modes: Dictionary) -
 	var saved: Array = header.get("block_names", [])
 	var class_id: String = header.get("class", "")  # "" = von früher, dann wird sie noch gewählt
 	if saved.size() > block_names.size() and saved.slice(0, block_names.size()) == block_names \
-			or not class_id.is_empty() and not _classes.has(class_id):
+			or not class_id.is_empty() and not _classes.has(class_id) or header.get("world", {}).get("version", 0) > WORLD_VERSION:
 		return "Stammt aus einer neueren Spielversion"
 	if saved != block_names.slice(0, saved.size()):
 		return "Passt nicht mehr zu den Blöcken des Spiels"
