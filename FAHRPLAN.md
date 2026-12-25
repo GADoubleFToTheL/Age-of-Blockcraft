@@ -78,6 +78,8 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Spielzeit heißt überall „1 Std 23 min“** (25.12.2026, zu 5.6): vorher „1:23 h“, das las sich wie eine Uhrzeit. Zurückdrehen: `play_time_text` in `scripts/world/save_game.gd`.
 - **Siegfenster wartet eine Sekunde** (25.12.2026, zu 5.6): Der Sieg fällt mitten im Kampf, der nächste Schlag träfe sonst gleich einen Knopf. Zurückdrehen: `lock_seconds` in `scripts/ui/overwrite_window.gd`.
 - **Der Gegner bekommt nur einen brauchbaren Platz** (25.12.2026, zu 7.2): Bei 10 von 300 Zahlen der Welt hätte er im See oder ohne genug Lehm gewohnt. Dann nimmt er jetzt die nächste Himmelsrichtung (nachgerechnet für 1500 Welten). Zurückdrehen: `_is_home_good() and` in `find_enemy` (`scripts/world/land_generator.gd`) streichen.
+- **Laub heller** (25.12.2026, zu 7.3): Die Kronen standen als dunkle, harte Klötze auf der Wiese. Gleiche Blätter, hellere Töne. Zurückdrehen: `FOLIAGE` und `SUNLIT` in `tools/malen/bloecke.py`.
+- **Bilder der neuen Welt** (25.12.2026, zu 7.3 und 7.4): 82 neue Block-Bilder kosten rund 57 MB Grafikspeicher, dafür wiederholt sich kein Muster. Zurückdrehen: weniger Fassungen je Bild in `BLOCKS` (`tools/malen/bloecke.py`).
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
 
 ## Etappe 1 – Reparieren
