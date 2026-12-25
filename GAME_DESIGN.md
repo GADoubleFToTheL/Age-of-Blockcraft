@@ -19,14 +19,24 @@ Alle Tasten hier sind Vorgaben. Der Spieler kann sie umlegen (siehe 6f).
   man auch von hier aus, bezahlt wird wie beim Bauen erst aus dem Dorf-Vorrat, dann aus dem Rucksack. Was die Figur in die Hand nehmen muss
   (Rohstoffe herausnehmen, herstellen, verzaubern, umwandeln), geht nur vor Ort, und das steht dann im Fenster. Es soll im Kampf nicht stören:
   Wer vor dem Haus steht, geht beim Klick vor, Ziehen öffnet nie ein Fenster, und ein Klick daneben schließt es und gilt gleich.
+  Ganz unten im Fenster bricht man einen Bau ab (ein Klick, alles kommt zurück) oder reißt ein fertiges Haus ab: Nach einer Rückfrage kommt
+  die Hälfte zurück, je Rohstoff abgerundet, auch bei einem beschädigten (`"demolish_share"` in `data/work.json`). Beides geht in den
+  Dorf-Vorrat und zählt nicht als gesammelt, bringt also keine Forschungspunkte. Stehen bleiben das letzte fertige Lager, sonst wäre das
+  Spiel verloren, und ein Haus, in dem gerade jemand ausgebildet wird. Der Gegner reißt nichts ab.
   Unter jedem Haus und jeder Einheit liegt Boden: Die Karte lädt ihn dort nach, wo sie hinsieht (`"view_extra"` bei `"map_camera"` in
   `data/settings.json`: so viele Blöcke weiter als um die Figur). Wo er endet, liegt Dunst. Genauso weit lässt sie sich um die Figur
   schieben, von zu Hause also bis zum Gegner. Einheiten gehen nur dorthin, wo Figur oder Dorf das Gelände halten, sonst kommt
   „Zu weit weg“.
+- **Bauen:** Im Bau-Modus steht das Haus halb durchsichtig in einem Kasten, grün = geht, rot = geht nicht. `Y` dreht es um 90 Grad, in der
+  Karte und bei der Figur, und die Richtung bleibt für das nächste Haus. Einmal gesetzt, dreht es sich nicht mehr. Der Eingang ist nur
+  Aussehen: Leute gehen an die nächste freie Stelle der Wand. Der Gegner dreht nichts.
 - **Dorfbewohner** arbeiten nach einem Befehl selbstständig weiter (Baum fällen → zum Lager → nächster Baum).
   Ohne Befehl entscheiden sie selbst (siehe 2b). Ein Befehl gilt, bis du sie wieder freigibst (Taste `X`).
-- **Soldaten** steuerst du über die Kartenansicht. In der Figur-Ansicht folgen dir ausgewählte Einheiten
-  (Taste `F` = „folgt mir", `G` = „greift an, worauf ich ziele").
+- **Soldaten** steuerst du über die Kartenansicht. Im Auswahlrechteck gehen sie vor: Ist einer darin, sind nur Soldaten ausgewählt, und das
+  Dorf arbeitet weiter. `Strg` und eine Zahl von 1 bis 9 merkt sich die Auswahl als Gruppe, die Zahl allein ruft sie auf, auch nach dem
+  Laden. Jeder ist in höchstens einer Gruppe, wer fällt, fehlt. `G` lässt sie bis zur Maus vorrücken: Unterwegs greifen sie alles an, was in
+  Sicht kommt, auch Häuser, und gehen danach weiter. Ein Rechtsklick führt an Gegnern vorbei. In der Figur-Ansicht folgen dir ausgewählte
+  Einheiten (Taste `F` = „folgt mir", `G` = „greift an, worauf ich ziele"), und die Zahlen wählen den Gegenstand.
 
 ## 1b. Plattformen
 
@@ -79,6 +89,12 @@ Gilt für dich und das Gegner-Volk gleich:
 - Wer verletzt ist und 20 Sekunden lang weder getroffen wird noch zuschlägt, bekommt je Sekunde 0,5 % seines vollen Lebens zurück (`recovery` in
   `data/work.json`), also nach weniger als vier Minuten alles. Das gilt für alle Einheiten beider Völker, auch für den Anführer. Im Kampf
   hilft es nicht, dort vergehen keine 20 Sekunden ohne Schlag: Der Heiler bleibt wichtig.
+- Hatte ein beschädigtes Haus 10 Sekunden Ruhe, gehen freie Sammler von selbst hin und reparieren es, höchstens zwei je Haus und Baustellen
+  zuerst. Auf Befehl (Rechtsklick in der Karte) packen alle Ausgewählten an, auch Soldaten. Es kostet den halben Baupreis mal dem Anteil, der
+  fehlt, einmal im Voraus aus dem Dorf-Vorrat. Jeder schafft 10 Leben je Sekunde, die Bau-Forschung hilft mit (`repair` in `data/work.json`).
+  Beim nächsten Treffer hören alle auf: Zwei Leute reparieren schneller, als vier Keulenkämpfer zuschlagen, ein Lager wäre sonst für kleine
+  Trupps unbesiegbar. Beim Gegner gilt dasselbe. Sein Anführer repariert nicht, deine Figur auch nicht (nur mit Fähigkeiten der Klasse).
+- Fällt ein Haus, in dem noch ausgebildet wird, kommt der Preis dieser Leute ganz in den Vorrat zurück.
 - Oben links steht „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten auf eine Hütte)“, darunter der Vorrat: je Rohstoff ein
   Bild mit Zahl, höchstens zwei Reihen, Leeres fehlt. Beim Zeigen auf einen Bauknopf steht, was das Gebäude bringt.
 - Das Gegner-Volk verzichtet auf Wartende, wenn es für jedes Lager schon zwei Sammler hat. Sonst könnten die Sammler immer neu
@@ -299,8 +315,8 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 - Der eigene Schuss, „Gebäude fertig“, „Einheit fertig“ und die Alarmglocke vor einem Angriff haben keinen Ort: man hört sie
   immer, auch in der Karte.
 - Schritte hört man nur von der eigenen Figur.
-- Umgebung: Es ist nie totenstill. Draußen hört man Wind und Vögel, unter Tage ein dumpfes Rauschen mit einzelnen Tropfen, nahe an einem Dorf Feuer
-  und Treiben. Das wechselt weich, in der Karte nach der Bildmitte, und schweigt im Esc-Menü. Eine Schleife mit Grillen liegt für die Nacht bereit.
+- Umgebung: Es ist nie totenstill. Draußen hört man Wind und Vögel, nachts Grillen, unter Tage ein dumpfes Rauschen mit einzelnen Tropfen, nahe an
+  einem Dorf Feuer und Treiben. Das wechselt weich, in der Karte nach der Bildmitte, und schweigt im Esc-Menü.
 - Musik: elf ruhige Stücke (gut 27 Minuten) in zufälliger Reihenfolge, dazwischen Pausen. Nie läuft dasselbe zweimal hintereinander.
 - Kampfmusik: drei Stücke. Sie beginnt, wenn in der Nähe die Figur, eigene Leute oder eigene Gebäude getroffen werden oder die Figur einen Gegner
   trifft. 30 Sekunden nach dem letzten Treffer wird es wieder ruhig. Kämpfe weit weg hört man nicht. In der Karte zählt, was man gerade ansieht.
@@ -344,7 +360,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 ## 6f. Einstellungen
 - Ein Fenster für alles, erreichbar vom Startbildschirm und im Menü (Esc). Jede Änderung wirkt sofort und gilt auch nach dem Neustart.
 - **Allgemein:** Vollbild (auch F11), Größe der Oberfläche (80 bis 110 %), Blickfeld (60 bis 90 Grad), Empfindlichkeit der Maus, hoch und runter
-  umkehren, Lautstärke gesamt, Geräusche und Musik, Kasten „Nächster Schritt“ an oder aus.
+  umkehren, Lautstärke gesamt, Geräusche und Musik, Helligkeit bei Nacht und unter der Erde (70 bis 200 %), Kasten „Nächster Schritt“ an oder aus.
 - **Grafik:** drei Stufen (Niedrig, Mittel, Hoch), dazu einzeln Sichtweite, Schatten, Kantenglättung, Auflösung der Welt und Bilder pro Sekunde.
   Wer einzeln umstellt, spielt mit „Eigenen Werten“. Eine Stufe zu wählen verwirft sie, nur die Bildrate bleibt.
 - **Steuerung:** jede Eingabe mit ihrer Taste auf einen Blick, geordnet nach Figur, Karte und Leute befehlen. Umlegen: Taste anklicken, neue
@@ -357,16 +373,27 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   Vorgaben aus einer neuen Fassung auch bei ihm an.
 - Ist ein anderes Programm vorne (Alt+Tab), wartet das Spiel im Menü.
 
-## 6g. Tageszeiten und dunkle Stollen
+## 6g. Tag, Nacht und dunkle Stollen
 
 - **Ein Tag dauert 15 Minuten.** Ein neues Spiel beginnt am Morgen. Der Spielstand merkt sich die Tageszeit, Stände von früher beginnen am Morgen.
 - Die Sonne wandert von Osten über Süden nach Westen und die Schatten mit ihr: morgens golden, mittags weiß, abends orange, in der Dämmerung violett
-  und ohne Sonne. Haufenwolken ziehen über den Himmel. Der Dunst in der Ferne hat immer die Farbe des Horizonts.
+  und ohne Sonne. Dicke Haufenwolken ziehen über den Himmel, ihre helle Seite zeigt immer zu Sonne oder Mond. Der Dunst in der Ferne hat immer die Farbe
+  des Horizonts.
 - Das Menü (Esc) hält auch die Sonne an, die Karte nicht.
-- Noch gibt es keine Nacht: Auf die Dämmerung folgt das Frühlicht. Tageszeit und Dunkelheit ändern nur das Aussehen, an Arbeit und Kampf nichts.
+- **Nach der Dämmerung kommt die Nacht:** blau, mit Mond, Mondschatten und Sternen. Ohne Sonne sind rund 3:40 von 15 Minuten, tiefe Nacht davon 2:15.
+  Sie ist nie schwarz: Den Weg vor den Füßen und jeden Gegner in der Nähe erkennt man auch ohne Lampe. In der Karte ist das Bild nachts gut ein Drittel
+  heller, denn dort muss man führen können. Der Regler „Helligkeit“ (6f) macht alles Dunkle heller oder dunkler, am Tag ändert er nichts.
+- **In den Dörfern gehen in der Dämmerung die Lichter an**, auch beim Gegner: Laternen, Herdfeuer und Öfen leuchten warm, Schrein und Runentisch blau.
+  So findet man nachts jedes fertige Haus, aus der Karte und zu Fuß. Baustellen bleiben dunkel, die Werkbank hat kein Licht. Wo es sitzt, steht als `"light"` in `data/buildings.json`.
+- **Fackeln** stellt man selbst auf: drei Stück aus Holz über Stock, sobald „Feuer“ erforscht ist. Man setzt sie wie einen Block auf festen Boden, auch auf Holz, nicht auf Laub. Zeigt man
+  auf eine Wand, steht sie an deren Fuß (bis zu drei Blöcke tiefer). Ein Schlag nimmt sie zurück. Sie leuchtet immer, gut fünf Blöcke weit, im Freien und im Stollen, am hellen Tag im Freien nur schwach. Leute, Pfeile und Klicks in der
+  Karte gehen hindurch, und neben ihr wachsen Bäume nach. Auf dem Platz eines gefällten Baums hält sie ihn nur auf, bis sie weg ist.
+  Freie Leute graben nicht unter ihr. Wer selbst den Boden darunter weggräbt oder ein Haus darüberbaut, verliert sie; eine Sprengung bringt sie in den Rucksack. Der Gegner stellt keine auf.
+- Am ersten Abend jedes Spielstarts sagt ein Hinweis, dass Fackeln Licht machen, aber nur, solange keine steht.
+- Tageszeit und Dunkelheit ändern nur das Aussehen, an Arbeit und Kampf nichts.
 - **Unter der Erde ist es dunkel.** In Treppe und Stollen nimmt das Licht hinter dem letzten Stück Himmel über fünf Blöcke ab. Tief unten ist es zu
   jeder Tageszeit gleich dunkel. Offene Gruben, Krater, der Platz unter Laub und selbst gebaute Hütten bleiben so hell wie draußen.
-- Im Dunkeln trägt die Figur Licht: Ein warmer Schein von rund 8 Blöcken geht von selbst an und draußen wieder aus, in der Dämmerung leuchtet er halb.
+- Im Dunkeln trägt die Figur Licht: Ein warmer Schein von rund 8 Blöcken geht von selbst an, unter der Erde und nachts, und im Hellen wieder aus.
 - Alle Zahlen und Farben stehen in `data/daylight.json`, eine Zeile je Tageszeit.
 
 ## 6h. Einführung: „Nächster Schritt“
@@ -489,6 +516,11 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Nachgemessen zu 3.2, vorher und nachher je ein Lauf auf „Leicht“ und „Schwer“: Derselbe Magier kam jedes Mal gar nicht bis ans Lager, es
   hatte in Minute 15 noch 3100 bis 3200 Leben. Vorher war dann kaum noch jemand vom Gegner übrig. Jetzt, wo er Verluste ersetzt, sind es
   8 bis 12 Sammler und 3 bis 4 Keulenkämpfer.
+- Nachgemessen zu 3.3 (der Gegner repariert), „Leicht“: **Allein geht es kaum noch.** Auf dem schnellsten Weg, nur ums Lager laufen und
+  zuschlagen, hatte es nach 28 Minuten und 26 Niederlagen noch 1355 von 3200 Leben. Am Reparieren liegt das nicht, denn er besiegt jedes
+  Mal zuerst die Sammler (alle drei bis vier Minuten sind wieder zwei da). Warum es länger dauert als zu 1.1b, ist nicht geklärt. Wer die
+  Sammler leben lässt, dem reparieren sie das Lager zwischen zwei Anläufen wieder (gerechnet: rund 440 Leben, er selbst schafft je Anlauf
+  rund 150). Mit Soldaten dauert es so lange wie vorher.
 - Mit Soldaten geht es (nur der Anführer daheim, die Figur hilft nicht mit): acht Schwertkämpfer brauchen rund 40 Sekunden, vier 80, sechs
   Speerträger 106, zehn Keulenkämpfer 111. Mit acht Keulenkämpfern dauert es rund drei Minuten und ist knapp (einer von sechs Läufen ging
   verloren). Sechs verlieren immer, denn er kommt alle 30 Sekunden mit vollem Leben wieder.

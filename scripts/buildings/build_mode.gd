@@ -1,8 +1,8 @@
 class_name BuildMode
 extends Node
 ## Bau-Modus (Taste B für das Lager, oder ein Knopf der Gebäude-Leiste in der Kartenansicht):
-## ein halb durchsichtiger Kasten zeigt den Bauplatz, grün = geht, rot = geht nicht.
-## Linksklick setzt die Baustelle; B, Esc oder (in der Karte) Rechtsklick bricht ab.
+## ein halb durchsichtiger Kasten mit dem Haus darin zeigt den Bauplatz, grün = geht, rot = geht nicht.
+## Linksklick setzt die Baustelle; Y dreht das Haus um 90 Grad; B, Esc oder (in der Karte) Rechtsklick bricht ab.
 ## Der Boden unter dem Gebäude wird aufgefüllt, darüber freigeräumt.
 
 signal building_placed(building: Building)
@@ -25,6 +25,8 @@ var _items: Dictionary
 var _inventory: Inventory
 var _root: Node3D
 var _ghost: MeshInstance3D
+var _house: Node3D  ## das Haus im Kasten; null = es hat kein Modell
+var _turn: int = 0  ## Vierteldrehungen; die Richtung bleibt für das nächste Haus
 var _material: StandardMaterial3D
 var _origin: Vector3i
 var _problem: String = ""  ## warum hier nicht gebaut werden kann; leer = es geht
@@ -45,6 +47,7 @@ func setup(village: Village, buildings: Dictionary, items: Dictionary, inventory
 	_material = StandardMaterial3D.new()
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_material.render_priority = 1  # immer über dem Haus: Lägen beide gleich weit weg, wäre grün oder rot mal vorn, mal dahinter
 	var box := BoxMesh.new()
 	box.size = Vector3(Building.size_of(_buildings.get(building_id, {})))
 	box.material = _material
@@ -59,7 +62,7 @@ func set_active(enabled: bool, id: String = DEFAULT_ID) -> void:
 		return
 	if enabled and _buildings.has(id):  # vor der Prüfung unten, damit ein anderer Knopf das Gebäude wechselt
 		building_id = id
-		(_ghost.mesh as BoxMesh).size = Vector3(Building.size_of(_buildings[id]))
+		_show_house()
 		_shown_hint = ""
 	if enabled == active:
 		return
@@ -71,6 +74,25 @@ func set_active(enabled: bool, id: String = DEFAULT_ID) -> void:
 	_shown_hint = ""
 	if not enabled:
 		hint.emit("", 0.0)
+
+
+## Stellt das Haus halb durchsichtig in den Kasten: Bei quadratischen sähe man sonst nicht, wohin es schaut.
+func _show_house() -> void:
+	var data: Dictionary = _buildings[building_id]
+	var size := Vector3(Building.size_of(data))
+	(_ghost.mesh as BoxMesh).size = size
+	if _house != null:
+		_house.queue_free()
+	_house = Building.build_model(data.get("model", []))
+	if _house == null:
+		return
+	Models.dye(_house, _village.cloth)
+	Models.show_site(_house, size, true)
+	for mesh: MeshInstance3D in _house.find_children("*", "MeshInstance3D", true, false):
+		mesh.transparency = 0.5
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_house.position.y = -size.y / 2.0
+	_ghost.add_child(_house)
 
 
 ## Grundfläche: Gebäude steht mittig auf dem anvisierten Block (untere Ecke, kleinstes x/z).
@@ -116,7 +138,7 @@ func _process(_delta: float) -> void:
 	if not active:
 		return
 	var data: Dictionary = _buildings.get(building_id, {})
-	var size: Vector3i = Building.size_of(data)
+	var size: Vector3i = Building.size_of(data, _turn)
 	var hit: VoxelRaycastResult = _map_view.pointed_voxel() if _map_view.active else _interaction.pointed_voxel(BUILD_REACH)
 	_ghost.visible = hit != null
 	if hit == null:
@@ -124,11 +146,13 @@ func _process(_delta: float) -> void:
 	else:
 		_origin = footprint_origin(hit.position, size)
 		_ghost.position = Vector3(_origin) + Vector3(size) / 2.0
+		_ghost.rotation_degrees.y = 90.0 * _turn
 		var wild: bool = is_wild_plant(_world.block_at(hit.position), _world.blocks, _items)
 		_problem = "Nicht auf Bäumen bauen" if wild else _find_problem(data, size)
 	_material.albedo_color = COLOR_OK if _problem.is_empty() else COLOR_BAD
 	var text: String = "%s bauen (%s) – %s: abbrechen" % [String(data.get("name", building_id)), cost_text(data.get("cost", {}), _items),
-		"Linksklick: bauen, Rechtsklick/Esc" if _map_view.active else "{mine}: bauen, {build}/Esc"]
+		"Linksklick: bauen, {rotate_building}: drehen, Rechtsklick/Esc" if _map_view.active
+		else "{mine}: bauen, {rotate_building}: drehen, {build}/Esc"]
 	if not _problem.is_empty():
 		text += "\n" + _problem
 	if text != _shown_hint:
@@ -147,6 +171,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_place()
 		else:
 			Sounds.ui("denied")
+	elif event.is_action_pressed("rotate_building"):
+		get_viewport().set_input_as_handled()
+		_turn = (_turn + 1) % 4
+		Sounds.ui("click")
 	elif _map_view.active and event.is_action_pressed("map_command"):
 		get_viewport().set_input_as_handled()
 		set_active(false)
@@ -186,10 +214,10 @@ static func site_problem(origin: Vector3i, size: Vector3i, village: Village, wor
 ## Setzt ein Gebäude für dieses Dorf: bezahlen, Boden darunter auffüllen, Platz freiräumen.
 ## null (und nichts bezahlt), wenn es nicht reicht. inventory = null: nur aus dem Dorf-Vorrat.
 static func place(id: String, data: Dictionary, origin: Vector3i, village: Village, inventory: Inventory,
-		world: WorldAccess, root: Node3D, as_site: bool = true) -> Building:
+		world: WorldAccess, root: Node3D, as_site: bool = true, turn: int = 0) -> Building:
 	if not village.pay(data.get("cost", {}), inventory):
 		return null
-	var size: Vector3i = Building.size_of(data)
+	var size: Vector3i = Building.size_of(data, turn)
 	if world != null:
 		for cell: Vector3i in cells_to_fill(origin, size, FILL_DEPTH):
 			if not world.is_solid(cell):
@@ -198,13 +226,13 @@ static func place(id: String, data: Dictionary, origin: Vector3i, village: Villa
 			world.remove(cell)
 	var building: Building = BUILDING_SCENE.instantiate()
 	root.add_child(building)
-	building.setup(id, data, origin, as_site, village)
+	building.setup(id, data, origin, as_site, village, turn)
 	village.buildings.append(building)
 	return building
 
 
 func _place() -> void:
-	var building: Building = place(building_id, _buildings[building_id], _origin, _village, _inventory, _world, _root)
+	var building: Building = place(building_id, _buildings[building_id], _origin, _village, _inventory, _world, _root, true, _turn)
 	if building == null:
 		Sounds.ui("denied")
 		return
@@ -215,7 +243,7 @@ func _place() -> void:
 		var text: String = "Baustelle gesetzt – zum Bauen darauf halten: {mine}"
 		if _map_view.active:
 			text = "Baustelle gesetzt – zum Bauen {map_view} drücken, dann darauf halten: {mine}" if _village.units.is_empty() \
-				else "Baustelle gesetzt – freie Dorfbewohner bauen sie von selbst"
+				else "Baustelle gesetzt – freie Dorfbewohner bauen sie von selbst. Klick darauf: abbrechen"
 		hint.emit(text, 4.0)
 
 

@@ -25,7 +25,7 @@ static func blast(root: Node, at: Vector3, damage: float, explosion: Dictionary,
 		var boxes: Array[AABB] = building_boxes(village)
 		var take: Callable = explosion.get("take", Callable())
 		for cell: Vector3i in crater_cells(at, float(explosion.get("crater", 0.0))):
-			if not carries_building(cell, boxes) and not carries_tree(cell, world.generator) and world.is_loaded(cell, 0) and world.is_solid(cell) \
+			if not carries_building(cell, boxes) and not carries_tree(cell, world.generator) and world.is_loaded(cell, 0) and not world.block_at(cell).is_empty() \
 					and (take.is_null() or take.call(cell)):
 				world.remove(cell)
 	var cloud := Explosion.new()
@@ -39,7 +39,7 @@ static func damage_at(damage: float, distance: float, radius: float, edge: float
 	return 0.0 if distance > radius or radius <= 0.0 else damage * lerpf(1.0, edge, distance / radius)
 
 
-## Blöcke, deren Mitte höchstens radius von at entfernt ist.
+## Blöcke, deren Mitte höchstens radius von at entfernt ist, von oben nach unten: So kommt eine Fackel vor ihrem Boden dran und fällt nicht vorher um.
 static func crater_cells(at: Vector3, radius: float) -> Array[Vector3i]:
 	var result: Array[Vector3i] = []
 	if radius <= 0.0:
@@ -47,7 +47,7 @@ static func crater_cells(at: Vector3, radius: float) -> Array[Vector3i]:
 	var low := Vector3i((at - Vector3.ONE * radius).floor())
 	var high := Vector3i((at + Vector3.ONE * radius).floor())
 	for x: int in range(low.x, high.x + 1):
-		for y: int in range(low.y, high.y + 1):
+		for y: int in range(high.y, low.y - 1, -1):
 			for z: int in range(low.z, high.z + 1):
 				if at.distance_to(Vector3(x, y, z) + Vector3.ONE * 0.5) <= radius:
 					result.append(Vector3i(x, y, z))

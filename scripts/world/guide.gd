@@ -75,6 +75,9 @@ func status() -> String:
 	var problem: String = ""
 	match String(step["trigger"]["type"]):
 		"item":
+			var from: String = step.get("from", "")  # daraus wird es gemacht: nach einer Niederlage ist nichts mehr davon da
+			if not from.is_empty() and not _carries(from):
+				return String(data["lacks"]).format({"item": _items[from]["name"]})
 			return step.get("status", "") if count(open) == 1 else String(data["amount"]).format({
 				"item": _items[id]["name"], "have": _amount(id), "count": count(open)})
 		"building":
@@ -101,6 +104,11 @@ func status() -> String:
 func _amount(item_id: String) -> int:
 	return _village.get_stock(item_id) + _inventory.count(item_id) \
 		+ (int(_inventory.hand["count"]) if _inventory.hand.get("item") == item_id else 0)
+
+
+## Hat die Figur etwas davon bei sich, auch am Mauszeiger oder im Raster zum Herstellen?
+func _carries(item_id: String) -> bool:
+	return _inventory.count(item_id) > 0 or ([_inventory.hand] + _inventory.grid).any(func(slot: Dictionary) -> bool: return slot.get("item") == item_id)
 
 
 ## Ein eigenes Gebäude dieser Art, am liebsten ein fertiges; null = keins, auch keine Baustelle.

@@ -122,6 +122,19 @@ func test_buildings_are_obstacles_and_goal_is_their_edge() -> void:
 	assert_bool(past.any(func(cell: Vector3i) -> bool: return blocked.has(Vector2i(cell.x, cell.z)))).is_false()  # außen herum
 
 
+## Quer gestellt ist die Kaserne drei breit und vier tief: Der Weg führt um das herum, was dort wirklich steht.
+func test_people_walk_around_a_turned_building() -> void:
+	var barracks: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	barracks.setup("barracks", {"size": [4, 2, 3]}, Vector3i(3, 1, -2), false, null, 1)
+	var blocked: Dictionary = Building.blocked_columns([barracks])
+	assert_int(blocked.size()).is_equal(12)
+	var past: Array[Vector3i] = _path(Vector3i(0, 1, 0), _point(8.5, 1, 0.5), 0.6, blocked)
+	assert_that(past[-1]).is_equal(Vector3i(8, 1, 0))
+	for cell: Vector3i in past:
+		assert_bool(barracks.get_aabb().has_point(Vector3(cell) + Vector3.ONE * 0.5)).is_false()
+	assert_that(_path(Vector3i(9, 1, 0), barracks.get_aabb(), 1.0, blocked)[-1]).is_equal(Vector3i(6, 1, 0))  # so nah heran, wie sie jetzt steht
+
+
 func test_search_limit_gives_partial_path() -> void:
 	var path: Array[Vector3i] = _path(Vector3i(-10, 1, 0), _point(10.5, 1, 0.5), 0.6, {}, 5)
 	assert_int(path.size()).is_between(1, 5)

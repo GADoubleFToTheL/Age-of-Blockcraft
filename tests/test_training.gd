@@ -25,6 +25,12 @@ class EmptyWorld extends WorldAccess:
 		return false
 
 
+## Ebener Boden bis y = 0.
+class FlatWorld extends EmptyWorld:
+	func is_solid(pos: Vector3i) -> bool:
+		return pos.y < 0
+
+
 func _barracks(village: Village, as_site: bool = false) -> Building:
 	var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 	add_child(building)
@@ -202,6 +208,51 @@ func test_empty_path_does_not_reset_stuck_time() -> void:
 	assert_float(soldier._stuck_time).is_equal(2.0)
 
 
+## Vorrücken: Unterwegs fällt, was in Sicht kommt, danach geht es weiter bis ans Ziel. Ein einfacher Befehl führt an den Gegnern vorbei.
+func test_soldiers_fight_their_way_to_the_goal() -> void:
+	var world := FlatWorld.new(auto_free(VoxelTerrain.new()))
+	var ground: StaticBody3D = auto_free(StaticBody3D.new())
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(60, 1, 40)
+	shape.position = Vector3(15, -0.5, 0)
+	ground.add_child(shape)
+	add_child(ground)
+	var goal := Vector3(30.5, 0, 0.5)
+	for advance: bool in [true, false]:
+		var village := Village.new(9)
+		var enemy := Village.new(9)
+		village.enemies = [enemy]
+		enemy.enemies = [village]
+		for z: int in 5:
+			_unit(village, "club", Vector3(0.5, 0.02, z - 1.5), world)
+		for x: float in [8.5, 16.5]:  # vom Ziel aus sieht sie keiner mehr
+			_unit(enemy, "club", Vector3(x, 0.02, 0.5), world)
+		var soldiers: Array = village.units.duplicate()
+		var everyone: Array = soldiers + enemy.units.duplicate()
+		for unit: Villager in everyone:
+			unit.set_physics_process(false)
+		await get_tree().physics_frame
+		for soldier: Villager in soldiers:
+			if advance:
+				soldier.order_advance(goal)
+			else:
+				soldier.order_move(goal)
+		for i: int in 3000:
+			for unit: Villager in everyone if advance else soldiers:  # beim Vorbeigehen halten die Gegner still
+				if unit.health > 0.0:
+					unit._physics_process(1.0 / 60.0)
+			if soldiers.all(func(soldier: Villager) -> bool: return soldier.is_idle()):
+				break
+		assert_array(enemy.units).has_size(0 if advance else 2)
+		assert_array(village.units).has_size(5)
+		for soldier: Villager in soldiers:
+			assert_float(soldier.global_position.distance_to(goal)).override_failure_message("vorrücken: %s, steht bei %s" % [advance, soldier.global_position]).is_less(3.0)
+		(soldiers[0] as Villager).order_advance(goal)
+		(soldiers[0] as Villager).order_move(goal)  # jeder andere Befehl beendet das Vorrücken
+		assert_that((soldiers[0] as Villager)._march).is_null()
+
+
 ## Wer schon am Ziel steht, ist für nachrückende Angreifer ein Hindernis; Laufende, das Ziel und man selbst nicht.
 func test_standing_units_block_the_path_of_attackers() -> void:
 	var village := Village.new(9)
@@ -263,6 +314,30 @@ func test_soldier_stands_ready_again_after_building() -> void:
 	for i: int in 3:
 		soldier._physics_process(0.1)
 	assert_int(soldier._state).is_equal(Villager.State.IDLE)  # nicht "Arbeit suchen": dort hält er nicht nach Feinden Ausschau
+
+
+## Wird das Haus abgerissen, an dem jemand baut oder das jemand angreift, macht er mit etwas anderem weiter.
+func test_builders_and_attackers_forget_a_demolished_house() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	var world := EmptyWorld.new(auto_free(VoxelTerrain.new()))
+	var site: Building = _barracks(village, true)
+	var builder: Villager = _unit(village, "club", Vector3(19.5, 0, 1), world)
+	var attacker: Villager = _unit(enemy, "club", Vector3(24.5, 0, 1), world)
+	builder.order_build(site)
+	attacker.order_attack(site)
+	for unit: Villager in [builder, attacker, builder, attacker]:  # beim ersten Mal kommen sie erst an
+		unit.set_physics_process(false)
+		unit._physics_process(0.1)
+	assert_float(site.progress).is_greater(0.0)
+	assert_float(site.health).is_less(site.max_health)
+	site.demolish()
+	for i: int in 3:
+		for unit: Villager in [builder, attacker]:
+			unit._physics_process(0.1)
+		await get_tree().process_frame  # vom zweiten Mal an ist es wirklich gelöscht
+	assert_bool(is_instance_valid(site)).is_false()
+	assert_array([builder._state, attacker._state]).is_equal([Villager.State.IDLE, Villager.State.IDLE])
 
 
 func test_follower_only_steps_aside_within_stopping_distance() -> void:

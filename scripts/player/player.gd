@@ -119,6 +119,9 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_interaction.mining_progress_changed.connect(_hud.set_mining_progress)
 	_interaction.attack_charge_changed.connect(_hud.set_attack_charge)
 	_interaction.hint.connect(_hud.show_hint)
+	_hud.train_window.demolished.connect(func(text: String) -> void:
+		_set_window(null)
+		_hud.show_hint(text, 4.0))
 	_build_mode.setup(village, buildings, items, inventory, buildings_root, world)
 	_build_mode.hint.connect(_hud.show_hint)
 	_hud.show_village(village)
@@ -280,17 +283,21 @@ func _input(event: InputEvent) -> void:
 		return
 	var button: int = Controls.code_in(event)
 	if button in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2] or (button == MOUSE_BUTTON_RIGHT and _window != _hud.inventory_window):
-		_set_window(null)
-		get_viewport().set_input_as_handled()
+		_close_window()
+
+
+## Der Spieler schließt das offene Fenster selbst: hörbar, anders als wenn es von allein zugeht.
+func _close_window() -> void:
+	Sounds.ui("bag_close" if _window == _hud.inventory_window else "book_close")
+	_set_window(null)
+	get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if inventory != null and _window != null:
 		# Ein Fenster ist offen: Esc oder seine eigene Taste schließt es, alles andere (Tab, I, R, Bauen …) ist gesperrt.
 		if event.is_action_pressed("release_mouse") or event.is_action_pressed(_window_action):
-			Sounds.ui("bag_close" if _window == _hud.inventory_window else "book_close")
-			_set_window(null)
-			get_viewport().set_input_as_handled()
+			_close_window()
 		return
 	if inventory != null and event.is_action_pressed("map_view"):
 		_set_map_view(not _map_view.active)
@@ -393,7 +400,8 @@ func _physics_process(delta: float) -> void:
 			_set_window(null)  # fängt die Maus, nicht früher: Beim Laden gehört sie vielleicht einem anderen Programm
 		return
 	if _uses_building and not Combat.is_alive(_used_building):
-		_set_window(null)  # das Gebäude wurde zerstört: sein Fenster geht zu
+		_set_window(null)
+		_hud.show_hint("Dieses Gebäude wurde gerade zerstört", 4.0)  # sonst verschwände das Fenster ohne ein Wort
 	buffs.tick(delta)
 	abilities.tick(delta)
 	_since_hit += delta
@@ -479,8 +487,9 @@ func _handle_ability_input(event: InputEvent) -> bool:
 	for i: int in Hero.ABILITY_SLOTS:
 		if event.is_action_pressed("ability_%d" % (i + 1)):
 			var problem: String = abilities.use(i + 1) if _ground_loaded and not is_building() else ""
-			if not problem.is_empty():
+			if not problem.is_empty() or is_building():
 				Sounds.ui("denied")
+			if not problem.is_empty():  # im Bau-Modus bleibt der Hinweis zum Bauen stehen
 				_hud.show_hint(problem)
 			return true
 	return false

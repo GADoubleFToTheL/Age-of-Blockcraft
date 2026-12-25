@@ -4,6 +4,16 @@ extends GdUnitTestSuite
 const WORLD: PackedScene = preload("res://scenes/world.tscn")
 
 
+## Schreibt mit, was die Engine als Fehler meldet: In Skripten fällt davon nichts auf, im Bericht des Spielers steht es.
+class Errors extends Logger:
+	var codes: Array[String] = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, _rationale: String, _editor_notify: bool, error_type: int,
+			_script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_ERROR:
+			codes.append(code)
+
+
 func before() -> void:
 	SaveGame.dir = "user://test_saves_world"
 	GameSession.slot = 1
@@ -24,10 +34,10 @@ func after() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func _place(world: Node, village: Village, id: String, origin: Vector3i, finish: bool) -> Building:
+func _place(world: Node, village: Village, id: String, origin: Vector3i, finish: bool, turn: int = 0) -> Building:
 	var data: Dictionary = (world._buildings_data[id] as Dictionary).duplicate()
 	data.erase("cost")
-	var building: Building = BuildMode.place(id, data, origin, village, null, null, world.get_node("Buildings"))
+	var building: Building = BuildMode.place(id, data, origin, village, null, null, world.get_node("Buildings"), true, turn)
 	world._on_building_placed(building)
 	if finish:
 		building.add_work(9999.0)
@@ -48,8 +58,9 @@ func test_world_comes_back_as_it_was() -> void:
 	_place(world, village, "storehouse", Vector3i(10, 20, 10), true)  # bringt zwei Dorfbewohner mit
 	var site: Building = _place(world, village, "storehouse", Vector3i(20, 20, 10), false)
 	site.add_work(5.0)
-	var barracks: Building = _place(world, village, "barracks", Vector3i(30, 20, 10), true)
+	var barracks: Building = _place(world, village, "barracks", Vector3i(30, 20, 10), true, 1)
 	barracks.train_queue.append("clubman")
+	_place(world, village, "barracks", Vector3i(40, 20, 10), false, 3).add_work(5.0)
 	_place(world, enemy, "storehouse", Vector3i(160, 20, 0), true)
 	world._ai._started = true
 	world._ai._time = 700.0
@@ -61,6 +72,7 @@ func test_world_comes_back_as_it_was() -> void:
 	village.research.researched["stone_tools"] = true
 	(village.units[0] as Villager).order_follow(world._player)
 	(village.units[1] as Villager).carried = {"stone": 4}
+	(village.units[1] as Villager).group = 2
 	world._player.inventory.add("wood", 9)
 	world._player.global_position = Vector3(12.5, 23.0, 14.5)
 	world._play_time = 321.0
@@ -90,8 +102,11 @@ func test_world_comes_back_as_it_was() -> void:
 	assert_float((enemy.leader as Villager).health).is_equal(leader_health)
 	loaded._ai.think()
 	assert_int(village.all_units().size()).is_equal(5)  # zwei eigene, zwei Sammler, ein Anführer: kein zweiter
-	assert_int(village.buildings.size()).is_equal(3)
+	assert_int(village.buildings.size()).is_equal(4)
 	assert_int(enemy.buildings.size()).is_equal(1)
+	for turned: int in [2, 3]:  # die Kaserne und die Baustelle stehen wieder quer
+		assert_that((village.buildings[turned] as Building).size).is_equal(Vector3i(3, 2, 4))
+		assert_float(absf((village.buildings[turned] as Building).global_basis.z.x)).is_equal_approx(1.0, 0.001)
 	assert_dict(village.stock).is_equal({"wood": 77, "stone": 31})  # nichts bezahlt, nichts geschenkt
 	assert_float(village.research.points).is_equal(12.5)  # keine Meilenstein-Punkte ein zweites Mal
 	assert_str(village.main_building.building_id).is_equal("storehouse")
@@ -99,6 +114,7 @@ func test_world_comes_back_as_it_was() -> void:
 	assert_bool(loaded._had_storehouse).is_true()
 	assert_float(loaded._play_time).is_equal(321.0)
 	assert_bool((village.units[0] as Villager).is_following()).is_true()
+	assert_array(village.units.map(func(unit: Villager) -> int: return unit.group)).is_equal([0, 2])
 	assert_int(loaded._player.inventory.count("wood")).is_equal(9)
 	# Die Baustelle wird nach dem Laden ganz normal fertig; das Hauptlager des Gegners zählt wieder als Ziel.
 	var second: Building = village.buildings[1]
@@ -397,6 +413,115 @@ func test_the_hut_replaces_gatherers() -> void:
 
 
 ## Karte über geladenem Boden, nah heran. Das Lager steht weit weg, und seine zwei Leute auch: Niemand steht im Weg.
+## Soldaten führen: Im Rahmen gehen sie den Sammlern dazwischen vor, Strg und eine Zahl merkt sie sich als Gruppe, die Zahl ruft sie auf,
+## G lässt sie bis zur Maus vorrücken. Die Sammler arbeiten dabei weiter.
+func test_soldiers_are_led_while_the_others_work() -> void:
+	var world: Node = await _open_map()
+	var player: Player = world._player
+	var map: MapView = player._map_view
+	var hint: Label = player._hud._hint
+	var people: Array[Villager] = []
+	for i: int in 15:
+		var at: Vector3 = map.global_basis * Vector3(i % 5 - 2.0, 0.0, floori(i / 5.0) - 1.0)
+		people.append(world._add_unit(world._village, "gatherer" if i < 10 else "clubman", "", map.global_position + at))
+		people[i].process_mode = Node.PROCESS_MODE_DISABLED
+	var gatherers: Array[Villager] = people.slice(0, 10)
+	var soldiers: Array[Villager] = people.slice(10)
+	var middle: Vector2 = map._camera.unproject_position(map.global_position)
+	var frame := func() -> void:
+		await _click(middle - Vector2(250, 200), Vector2(500, 400))
+		await get_tree().process_frame
+	# Eine Taste, auf Wunsch mit gehaltenem Strg, wie vom Betriebssystem. Ergebnis: der Hinweis danach.
+	var key := func(code: Key, with_ctrl: bool = false) -> String:
+		for step: Array in [[KEY_CTRL, true], [code, true], [code, false], [KEY_CTRL, false]] if with_ctrl else [[code, true], [code, false]]:
+			var event := InputEventKey.new()
+			event.physical_keycode = step[0]
+			event.pressed = step[1]
+			event.ctrl_pressed = with_ctrl
+			Input.parse_input_event(event)
+		await get_tree().process_frame
+		return hint.text
+	var sounds: Sounds = Sounds._get_node()
+	var heard := func(id: String) -> bool:
+		var found: bool = sounds._last.has([id, sounds.get_instance_id()])
+		sounds._last.clear()
+		return found
+
+	await frame.call()
+	assert_array(map.selected).is_equal(soldiers)
+	assert_str(hint.text).is_equal("5 Soldaten ausgewählt – Rechtsklick: hingehen oder angreifen, G: vorrücken, Strg + Zahl: Gruppe merken")
+	await _click(middle + Vector2(0, 100), Vector2.ZERO, MOUSE_BUTTON_RIGHT)
+	for person: Villager in people:
+		assert_bool(person._state == Villager.State.MOVE).is_equal(person in soldiers)
+	assert_bool(gatherers.any(func(person: Villager) -> bool: return person.is_ordered())).is_false()
+	for soldier: Villager in soldiers:
+		soldier.global_position.x += 5000.0
+	await frame.call()
+	assert_array(map.selected).is_equal(gatherers)
+	assert_str(hint.text).starts_with("10 ausgewählt (10 frei, 0 mit Befehl)")
+	assert_str(await key.call(KEY_G)).is_equal("Nur Soldaten können angreifen")
+	assert_bool(gatherers.any(func(person: Villager) -> bool: return person.is_ordered())).is_false()
+	for soldier: Villager in soldiers:
+		soldier.global_position.x -= 5000.0
+
+	await frame.call()
+	sounds._last.clear()
+	assert_str(await key.call(KEY_2, true)).is_equal("Gruppe 2: 5 gemerkt")
+	assert_bool(heard.call("order")).is_true()
+	await _click(middle - Vector2(0, 200))  # dort steht niemand
+	await get_tree().process_frame
+	assert_array(map.selected).is_empty()
+	assert_str(await key.call(KEY_2, true)).is_equal("Niemand ausgewählt – in der Kartenansicht (Tab) auswählen")
+	sounds._last.clear()
+	assert_str(await key.call(KEY_2)).is_equal("Gruppe 2: 5 ausgewählt")
+	assert_array(map.selected).is_equal(soldiers)
+	assert_bool(heard.call("selected")).is_true()
+	assert_str(await key.call(KEY_3)).is_equal("Gruppe 3 ist leer – erst auswählen, dann Strg+3")
+	assert_bool(heard.call("denied")).is_true()
+	assert_array(map.selected).is_equal(soldiers)
+	# Jeder ist in höchstens einer Gruppe, neu merken ersetzt die alte, und wer fällt, fehlt.
+	map._select([soldiers[0]])
+	assert_str(await key.call(KEY_3, true)).is_equal("Gruppe 3: 1 gemerkt")
+	soldiers[1].take_damage(9999.0)
+	assert_str(await key.call(KEY_2)).is_equal("Gruppe 2: 3 ausgewählt")
+	map._select([soldiers[0]])
+	assert_str(await key.call(KEY_2, true)).is_equal("Gruppe 2: 1 gemerkt")
+	assert_str(await key.call(KEY_2)).is_equal("Gruppe 2: 1 ausgewählt")
+	assert_str(await key.call(KEY_3)).starts_with("Gruppe 3 ist leer")
+
+	await _click(middle + Vector2(0, 100), Vector2.ZERO, MOUSE_BUTTON_RIGHT)
+	map._select([gatherers[0], soldiers[0]])
+	sounds._last.clear()
+	assert_str(await key.call(KEY_G)).is_equal("1 rückt vor")
+	assert_bool(heard.call("order_attack")).is_true()
+	assert_that(soldiers[0]._march).is_not_null()
+	assert_bool(gatherers[0].is_ordered()).is_false()
+	map._select(soldiers.slice(2))
+	assert_str(await key.call(KEY_G)).is_equal("3 rücken vor")
+	# Zeigt die Maus auf ein Haus des Gegners, greifen sie es an.
+	var house: Building = _place(world, world._ai.village, "barracks", Vector3i(map.global_position.floor()) - Vector3i(8, 0, 0), true)
+	await _click(_roof_on_map(map, house), Vector2.ZERO, MOUSE_BUTTON_RIGHT)
+	soldiers[2].order_stop()
+	assert_str(await key.call(KEY_G)).is_equal("3 greifen an")
+	assert_object(soldiers[2].foe()).is_same(house)
+	# Beim Bauen steht unten, was es kostet, und bei der Figur wählen die Zahlen nur den Gegenstand.
+	player._build_mode.set_active(true, "hut")
+	await get_tree().process_frame
+	assert_str(await key.call(KEY_2)).starts_with("Hütte bauen")
+	player._build_mode.set_active(false)
+	player._set_map_view(false)
+	var before: String = hint.text
+	assert_str(await key.call(KEY_2)).is_equal(before)
+	assert_array(map.selected).is_equal(soldiers.slice(2))
+	var two := InputEventAction.new()  # ohne Bildschirm fängt das Spiel die Maus nicht ein, darum ohne den Umweg über die Eingabe
+	two.action = "hotbar_2"
+	two.pressed = true
+	assert_bool(player._handle_hotbar_input(two)).is_true()
+	assert_int(player.inventory.selected).is_equal(1)
+	assert_array(map.selected).is_equal(soldiers.slice(2))
+	world.free()
+
+
 func _open_map() -> Node:
 	GameSession.load_save = false
 	var world: Node = _small_world()
@@ -467,6 +592,128 @@ func test_a_click_on_the_map_opens_every_building() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_str(_text_of(window)).starts_with("Kaserne\nLeben 400 von 400\n").contains("Keulenkämpfer (25 Holz)")
+	site.take_damage(99999.0)
+	player._physics_process(0.01)
+	assert_object(player._window).is_null()
+	assert_str(player._hud._hint.text).is_equal("Dieses Gebäude wurde gerade zerstört")
+	world.free()
+
+
+## Die Taste dreht das Haus vor dem Bauen, in der Karte und bei der Figur. Gebaut wird es so, wie es im Kasten steht, und die Richtung
+## bleibt für das nächste.
+func test_a_house_is_turned_before_it_is_placed() -> void:
+	var world: Node = await _open_map()
+	var player: Player = world._player
+	var map: MapView = player._map_view
+	var village: Village = world._village
+	var mode: BuildMode = player._build_mode
+	village.stock = {"wood": 40, "stone": 20}
+	mode.set_active(true, "barracks")
+	assert_vector(mode._house.get_parent_node_3d().rotation).is_equal(Vector3.ZERO)
+	Sounds._get_node()._last.clear()
+	await _press("rotate_building")
+	assert_dict(Sounds._get_node()._last).contains_keys([["click", Sounds._get_node().get_instance_id()]])
+	var spot: Vector2
+	for way: Vector3 in [Vector3(-7, 0, 0), Vector3(7, 0, 0), Vector3(0, 0, -7), Vector3(-7, 0, -6), Vector3(7, 0, -6)]:  # in der Mitte steht die Figur
+		spot = map._camera.unproject_position(map.global_position + way)
+		var motion := InputEventMouseMotion.new()
+		motion.position = spot * get_viewport().get_stretch_transform().get_scale()
+		motion.global_position = motion.position
+		Input.parse_input_event(motion)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if mode._problem.is_empty():
+			break
+	assert_float(mode._ghost.rotation_degrees.y).is_equal_approx(90.0, 0.001)
+	assert_str(player._hud._hint.text).starts_with("Kaserne bauen (40 Holz, 20 Stein) – Linksklick: bauen, %s: drehen, Rechtsklick/Esc: abbrechen"
+		% Controls.text_of("rotate_building"))
+	assert_str(mode._problem).is_empty()
+	var ghost: Transform3D = mode._ghost.global_transform
+	await _click(spot)
+	var barracks: Building = village.buildings[-1]
+	assert_str(barracks.building_id).is_equal("barracks")
+	assert_int(barracks.turn).is_equal(1)
+	assert_that(barracks.size).is_equal(Vector3i(3, 2, 4))
+	assert_bool(barracks.global_transform.is_equal_approx(ghost)).is_true()
+	player._set_map_view(false)
+	mode.set_active(true, "hut")
+	assert_int(mode._turn).is_equal(1)
+	for turn: int in [2, 3, 0]:
+		await _press("rotate_building")
+		assert_int(mode._turn).is_equal(turn)
+	mode.set_active(false)
+	await _press("rotate_building")
+	assert_int(mode._turn).is_equal(0)  # ohne Haus in der Hand tut die Taste nichts
+	world.free()
+
+
+## Reparieren in der Karte: Die Zeile im Fenster und der Rechtsklick sagen dasselbe. Auf Befehl packen auch Soldaten an.
+func test_the_map_says_when_and_for_what_a_house_is_repaired() -> void:
+	var world: Node = await _open_map()
+	var player: Player = world._player
+	var map: MapView = player._map_view
+	var village: Village = world._village
+	var window: TrainWindow = player._hud.train_window
+	var at := Vector3i(map.global_position.floor())
+	var house: Building = _place(world, village, "hut", at, true)
+	house.data = world._buildings_data["hut"]  # mit dem Preis, den lässt _place weg
+	var roof: Vector2 = _roof_on_map(map, house)
+	var soldier: Villager = world._add_unit(village, "clubman", "", map.global_position + Vector3(-4, 0, 0))
+	soldier.process_mode = Node.PROCESS_MODE_DISABLED
+	var line := func() -> String:
+		await _click(roof)
+		await get_tree().process_frame
+		assert_bool(window._repair.is_visible_in_tree()).is_equal(not window._repair.text.is_empty())
+		player._set_window(null)
+		return window._repair.text
+	var command := func() -> String:
+		soldier.order_stop()
+		map.selected.assign([soldier])
+		await _click(roof, Vector2.ZERO, MOUSE_BUTTON_RIGHT)
+		return player._hud._hint.text
+	assert_str(await line.call()).is_empty()  # heil
+	assert_str(await command.call()).is_equal("Hingehen")
+	house.take_damage(100.0)
+	assert_str(await line.call()).is_equal("Repariert wird, sobald 10 Sekunden lang niemand angreift.")
+	assert_str(await command.call()).is_equal("Hingehen")  # dort wird gekämpft
+	assert_object(soldier.building_site()).is_null()
+	world._process(10.0)
+	village.stock = {"wood": 5}
+	Sounds._get_node()._last.clear()
+	assert_str(await line.call()).is_equal("Reparieren geht nicht. Es fehlen: 3 Holz")
+	assert_str(await command.call()).is_equal("Reparieren geht nicht. Es fehlen: 3 Holz")
+	assert_int(soldier._state).is_equal(Villager.State.IDLE)
+	assert_dict(Sounds._get_node()._last).not_contains_keys([["order", Sounds._get_node().get_instance_id()]])
+	village.stock = {"wood": 8}
+	assert_str(await line.call()).is_equal("Reparieren kostet 8 Holz. Freie Leute tun es von selbst.")
+	assert_str(await command.call()).is_equal("Reparieren")
+	assert_object(soldier.building_site()).is_same(house)
+	assert_dict(Sounds._get_node()._last).contains_keys([["order", Sounds._get_node().get_instance_id()]])
+	assert_str(await line.call()).is_equal("Wird repariert.")
+	soldier.order_stop()
+	house.heal(99.0)
+	assert_str(await line.call()).is_equal("Reparieren kostet nichts. Freie Leute tun es von selbst.")
+	await _click(roof)
+	await get_tree().process_frame
+	var button: Rect2 = window._demolish.get_global_rect()
+	house.heal(99.0)  # wird heil, während das Fenster offen ist: Die Knöpfe bleiben, wo sie sind
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_str(window._repair.text).is_empty()
+	assert_that(window._demolish.get_global_rect()).is_equal(button)
+	player._set_window(null)
+
+	# Auch das Start-Lager des Gegners kennt seinen Preis, sonst reparierte er es bis zum ersten Laden umsonst. Bezahlt hat er es nicht.
+	house.demolish()
+	soldier.take_damage(9999.0)
+	var ai: AiVillage = world._ai
+	ai._start_origin = at
+	ai._try_start()
+	var start: Building = ai.village.buildings[-1]
+	assert_that(start.origin).is_equal(at)
+	assert_bool(start.is_finished()).is_true()
+	start.health *= 0.5
+	assert_dict(start.repair_cost()).is_equal({"wood": 5})
 	world.free()
 
 
@@ -560,6 +807,93 @@ func test_the_window_on_the_map_never_gets_in_the_way() -> void:
 		assert_object(person.building_site() if owner == village else soldier.foe()).is_same(target)
 		assert_object(player._window).is_null()
 	world.free()
+
+
+## Abreißen verlangt zwei Entscheidungen: Ein Doppelklick reißt nichts ab, Esc auch nicht. Eine Baustelle ist mit einem Klick weg.
+func test_only_yes_tears_a_house_down() -> void:
+	var world: Node = await _open_map()
+	var player: Player = world._player
+	var hint: Label = player._hud._hint
+	var window: TrainWindow = player._hud.train_window
+	var village: Village = world._village
+	var at := Vector3i(player._map_view.global_position.floor())
+	var open := func(id: String, finish: bool) -> Building:
+		var building: Building = _place(world, village, id, at, finish)
+		building.data = world._buildings_data[id]  # mit dem Preis, den lässt _place weg
+		await _click(_roof_on_map(player._map_view, building))
+		await get_tree().process_frame
+		return building
+	var barracks: Building = await open.call("barracks", true)
+	assert_str(_text_of(window)).not_contains("bekommst")
+	var button: Rect2 = window._demolish.get_global_rect()
+	for asked: bool in [true, false, true]:
+		await _click(button.end - Vector2.ONE)  # ganz am Rand: Auch dort liegt danach „Nein“ und nicht „Ja, abreißen“
+		await get_tree().process_frame
+		assert_str(window._demolish.text).is_equal("Nein" if asked else "Abreißen")
+		assert_bool(_text_of(window).contains("Wirklich abreißen? Du bekommst 20 Holz, 10 Stein zurück.")).is_equal(asked)
+		assert_that(window._demolish.get_global_rect()).is_equal(button)
+	await _press("release_mouse")
+	assert_object(player._window).is_null()
+	assert_bool(Combat.is_alive(barracks)).is_true()
+	await _click(_roof_on_map(player._map_view, barracks))
+	await get_tree().process_frame
+	assert_str(_text_of(window)).not_contains("Wirklich")  # die Frage gilt nicht für später
+	await _click(button.get_center())
+	await get_tree().process_frame
+	assert_dict(village.stock).is_empty()
+	Sounds._get_node()._last.clear()
+	await _click(window._yes.get_global_rect().get_center())
+	assert_bool(Combat.is_alive(barracks)).is_false()  # gelöscht wird es erst am Ende des Bildes
+	assert_object(player._window).is_null()
+	assert_dict(village.stock).is_equal({"wood": 20, "stone": 10})
+	assert_str(hint.text).is_equal("Kaserne abgerissen: 20 Holz, 10 Stein wieder im Vorrat")
+	assert_dict(Sounds._get_node()._last).contains_keys([["building_destroyed", 0]])  # 0: am Haus, nicht in der Oberfläche
+
+	await open.call("hut", false)
+	assert_str(window._demolish.text).is_equal("Bau abbrechen")
+	assert_str(_text_of(window)).contains("Du bekommst 30 Holz zurück.").not_contains("Wirklich")
+	await _click(window._demolish.get_global_rect().get_center())
+	assert_object(player._window).is_null()
+	assert_dict(village.stock).is_equal({"wood": 50, "stone": 10})
+	assert_str(hint.text).is_equal("Bau abgebrochen: 30 Holz wieder im Vorrat")
+
+	player._use_building(village.main_building)
+	await get_tree().process_frame
+	assert_bool(window._demolish.disabled).is_true()
+	assert_str(_text_of(window)).contains("Dein letztes Lager kannst du nicht abreißen")
+	player._set_window(null)
+
+	# Eins weg und eins neu, während die Karte zu ist: Sie zeigt trotzdem Häuser und nicht Bäume, wo jetzt eins steht.
+	var hut: Building = _place(world, village, "hut", at, true)
+	await get_tree().process_frame
+	player._set_map_view(false)
+	hut.take_damage(99999.0)
+	_place(world, village, "hut", at + Vector3i(10, 0, 0), true)
+	player._set_map_view(true)
+	var roofs: Image = BlockLibrary._material.get_shader_parameter("roofs").get_image()
+	var corner := Vector2i(BlockLibrary._material.get_shader_parameter("roofs_corner"))
+	assert_float(roofs.get_pixelv(Vector2i(at.x + 1, at.z + 1) - corner).g).is_equal(0.0)
+	assert_float(roofs.get_pixelv(Vector2i(at.x + 11, at.z + 1) - corner).g).is_greater(at.y)
+	world.free()
+
+
+## Fällt ein Haus, in dem noch ausgebildet wird, kommt der Preis zurück: bei beiden Völkern, neu gebaut und nach dem Laden.
+func test_a_fallen_barracks_returns_what_its_recruits_cost() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	for i: int in 2:
+		_place(world, world._villages[i], "barracks", Vector3i(30 + 130 * i, 20, 10), true).train_queue.assign(["clubman", "clubman"])
+	assert_bool(await world.save_game()).is_true()
+	GameSession.load_save = true
+	var loaded: Node = WORLD.instantiate()
+	add_child(loaded)
+	for village: Village in world._villages + loaded._villages:
+		village.stock = {}
+		village.buildings[0].take_damage(99999.0)
+		assert_dict(village.stock).is_equal({"wood": 50})
+	world.free()
+	loaded.free()
 
 
 func _press(action: String) -> void:
@@ -717,8 +1051,13 @@ func test_own_ovens_follow_the_class() -> void:
 func test_start_items_are_given_once() -> void:
 	GameSession.load_save = false
 	GameSession.class_id = "archer"
+	var errors := Errors.new()
+	OS.add_logger(errors)
 	var world: Node = WORLD.instantiate()
 	add_child(world)
+	await get_tree().process_frame
+	OS.remove_logger(errors)
+	assert_array(errors.codes).is_empty()  # der Bogen, gebaut und noch im selben Bild weggeworfen, meldete einen
 	var inventory: Inventory = world._player.inventory
 	assert_int(inventory.count("bow")).is_equal(1)
 	assert_int(inventory.count("arrow")).is_equal(32)

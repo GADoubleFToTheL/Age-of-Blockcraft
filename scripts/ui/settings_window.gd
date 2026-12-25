@@ -136,7 +136,7 @@ func _build_general() -> void:
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 24)
 	_page.add_child(columns)
-	var left: VBoxContainer = _add_column(columns)
+	var left: VBoxContainer = _add_column(columns, 10)
 	_add_heading(left, "Bild")
 	_add_row(left, "Vollbild", _choice("display", "fullscreen", ["An", "Aus"]), "auch mit F11")
 	_add_row(left, "Größe der Oberfläche", _choice("display", "ui_scale", ["80 %", "90 %", "100 %", "110 %"]))
@@ -144,10 +144,12 @@ func _build_general() -> void:
 	_add_heading(left, "Maus")
 	_add_row(left, "Empfindlichkeit", _slider("mouse", "sensitivity", "%d %%", 100.0))
 	_add_row(left, "Hoch und runter umkehren", _choice("mouse", "invert", ["An", "Aus"]))
-	var right: VBoxContainer = _add_column(columns)
+	var right: VBoxContainer = _add_column(columns, 10)
 	_add_heading(right, "Ton")
 	for entry: Array in [["Gesamt", "master"], ["Geräusche", "effects"], ["Musik", "music"]]:
 		_add_row(right, entry[0], _slider("volume", entry[1], "%d %%", 100.0))
+	_add_heading(right, "Nacht")
+	_add_row(right, "Helligkeit\nauch unter der Erde", _slider("display", "night_brightness", "%d %%", 100.0))
 	_add_heading(right, "Hilfe")
 	_add_row(right, "Nächsten Schritt anzeigen", _choice("display", "guide", ["An", "Aus"]))
 

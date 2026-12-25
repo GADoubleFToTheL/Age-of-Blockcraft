@@ -5,6 +5,7 @@ extends StaticBody3D
 ## "scale" (Zahl oder [x, y, z]), "turn" (Grad)}. Ohne "model" bleibt der einfarbige Kasten.
 ## Als Baustelle (as_site) wächst es mit dem Baufortschritt Schicht für Schicht von unten nach oben und trägt ein Gerüst.
 ## "smoke" (Blöcke ab Mitte der Grundfläche): dort steigt Rauch auf, mit "recipe" nur, solange gearbeitet wird, sonst immer.
+## "light": Laterne oder Feuer, "at" ebenso gemessen. Es leuchtet nachts, sobald das Gebäude fertig ist.
 ## Heißt ein Teil des Modells "wheel", dreht es sich bei der Arbeit.
 
 signal finished
@@ -19,34 +20,41 @@ const WHEEL_SPEED: float = 0.7  ## Drehung des Mühlrads, Bogenmaß je Sekunde
 var building_id: String
 var data: Dictionary
 var origin: Vector3i  ## untere Ecke (kleinstes x, y, z) in Block-Koordinaten
-var size: Vector3i
+var size: Vector3i  ## wie es steht, also gedreht
+var turn: int = 0  ## Vierteldrehungen, 0 bis 3. Der ganze Knoten dreht sich: Was an ihm hängt, rechnet mit der ungedrehten Größe
 var progress: float = 1.0  ## 0 = gerade begonnen, 1 = fertig
 var village: Village  ## wem es gehört (null in Tests)
 var health: float = 1.0
 var max_health: float = 1.0
 
 var train_queue: Array[String] = []  ## Einheiten (id aus units.json), die noch ausgebildet werden; bezahlt sind sie schon
+var calm: float = 0.0  ## Sekunden seit dem letzten Treffer (zählt die Welt); nach dem Laden beginnt die Ruhe von vorn
 var waiting: int = 0  ## so viele Leute aus "spawns" warten noch auf einen Platz im Dorf (die hintersten der Liste)
 
 var _material: StandardMaterial3D
 var _model: Node3D  ## Teile aus "model"; null = einfarbiger Kasten
 var _smoke: GPUParticles3D  ## null = raucht nie
+var _light: OmniLight3D  ## null = leuchtet nie
 var _wheel: Node3D  ## null = hat kein Rad
 var _top: float  ## sichtbare Höhe über dem Boden
 var _train_time: float = 0.0  ## Sekunden Ausbildung der vordersten Einheit
 var _recipe_time: float = 0.0  ## Sekunden seit Beginn des laufenden Durchgangs
+var _paid: float = 0.0  ## so viel Leben ist schon bezahlt, aber noch nicht repariert
 var _health_bar: MeshInstance3D
 
 
-func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: bool = false, owner_village: Village = null) -> void:
+func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: bool = false, owner_village: Village = null,
+		quarter_turns: int = 0) -> void:
 	village = owner_village
 	building_id = id
 	data = building_data
 	origin = corner
-	size = size_of(building_data)
+	turn = quarter_turns
+	size = size_of(building_data, turn)
 	position = Vector3(origin) + Vector3(size) / 2.0
+	rotation_degrees.y = 90.0 * turn
 	var box := BoxMesh.new()
-	box.size = Vector3(size)
+	box.size = Vector3(size_of(building_data))
 	_material = StandardMaterial3D.new()
 	_material.albedo_color = Color.html(String(building_data.get("color", "#ffffff"))) * (Color.WHITE if village == null else village.tint)
 	box.material = _material
@@ -65,23 +73,29 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 		_smoke = SMOKE.instantiate()
 		_smoke.position = Vector3(at[0], at[1] - size.y / 2.0, at[2])
 		add_child(_smoke)
+	if building_data.has("light"):
+		var at: Array = building_data["light"]["at"]
+		_light = Lights.create(building_data["light"])
+		_light.position = Vector3(at[0], at[1] - size.y / 2.0, at[2])
+		_light.visible = false
+		add_child(_light)
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(size)
+	shape.size = box.size
 	($Collision as CollisionShape3D).shape = shape
 	progress = 0.0 if as_site and build_time() > 0.0 else 1.0
 	_top = size.y if _model == null else maxf(size.y, Models.bounds_of(_model).end.y)
 	_show_progress()
 	max_health = float(building_data.get("health", 100.0))
 	health = max_health
-	_health_bar = Combat.make_health_bar(size.x, village)
+	_health_bar = Combat.make_health_bar(box.size.x, village)
 	_health_bar.position.y = _top - size.y / 2.0 + 0.5
 	add_child(_health_bar)
 
 
 ## Für den Spielstand: was sich an einem Gebäude ändert (alles andere steht in buildings.json).
 func save_state() -> Dictionary:
-	return {"id": building_id, "origin": origin, "progress": progress, "health": health, "max_health": max_health,
-		"queue": train_queue.duplicate(), "train_time": _train_time, "recipe_time": _recipe_time, "waiting": waiting}
+	return {"id": building_id, "origin": origin, "turn": turn, "progress": progress, "health": health, "max_health": max_health,
+		"paid": _paid, "queue": train_queue.duplicate(), "train_time": _train_time, "recipe_time": _recipe_time, "waiting": waiting}
 
 
 ## Nach setup(): Baufortschritt, Leben und Warteschlange aus dem Spielstand.
@@ -91,6 +105,7 @@ func load_state(state: Dictionary) -> void:
 	# volles Leben: Damals war es die Zahl, nach der sich jetzt noch die Erfahrung richtet.
 	var full: float = float(state.get("max_health", worth()))
 	health = clampf(max_health * float(state.get("health", full)) / full, 1.0, max_health)
+	_paid = clampf(max_health * float(state.get("paid", 0.0)) / full, 0.0, max_health - health)
 	train_queue.assign(state.get("queue", []))
 	_train_time = float(state.get("train_time", 0.0))
 	_recipe_time = float(state.get("recipe_time", 0.0))
@@ -109,6 +124,7 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 	if health <= 0.0:
 		return
 	Combat.sound_battle(self, village, attacker)
+	calm = 0.0
 	health -= Combat.damage_after_armor(amount, 0.0, strength)
 	Combat.show_health(_health_bar, health / max_health, village)
 	Sounds.at("building_destroyed" if health <= 0.0 else "hit_building", global_position)
@@ -119,10 +135,81 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 		queue_free()
 
 
-## Reparieren, z. B. durch eine Fähigkeit der Figur.
+## Was Abreißen dem Dorf zurückgibt: eine Baustelle alles, ein fertiges Haus den Anteil "demolish_share" (work.json), je Rohstoff abgerundet.
+func refund() -> Dictionary:
+	return _cost_part(float(village.planner.config["demolish_share"]) if is_finished() else 1.0)
+
+
+## share vom Baupreis: je Rohstoff extra dazu, dann abgerundet (extra 0.5 rundet also wie gewohnt). Wovon nichts bleibt, der fehlt.
+func _cost_part(share: float, extra: float = 0.0) -> Dictionary:
+	var result: Dictionary = {}
+	for item_id: String in data.get("cost", {}):
+		var amount: int = floori(int(data["cost"][item_id]) * share + extra)
+		if amount > 0:
+			result[item_id] = amount
+	return result
+
+
+## Warum der Spieler dieses Gebäude (noch) nicht abreißen darf; "" = es geht. Einen Bau abbrechen darf er immer.
+func demolish_problem() -> String:
+	if is_dropoff() and not village.buildings.any(func(other: Building) -> bool: return other != self and other.is_dropoff()):
+		return "Dein letztes Lager kannst du nicht abreißen"  # damit wäre das Spiel verloren
+	return "" if train_queue.is_empty() else "Erst wenn die Ausbildung fertig ist"
+
+
+## Reißt es ab, bei einer Baustelle: bricht den Bau ab. Gibt zurück, was dafür in den Dorf-Vorrat kam. Wer hier gerade baut oder angreift,
+## merkt es wie bei einem zerstörten.
+func demolish() -> Dictionary:
+	var back: Dictionary = refund()
+	village.give_back(back)
+	if is_finished():
+		Sounds.at("building_destroyed", global_position)
+	else:
+		Sounds.ui("build")
+	health = 0.0
+	village.remove_building(self)
+	queue_free()
+	return back
+
+
+## Regeln zum Reparieren aus work.json ("repair"); ohne sie repariert niemand (Tests ohne Planer).
+func _repair_rule() -> Dictionary:
+	return {} if village == null or village.planner == null else village.planner.config.get("repair", {})
+
+
+## Ist der letzte Treffer lange genug her? Sonst wäre ein Lager für kleine Trupps unbesiegbar: Zwei Leute reparieren schneller, als vier
+## Keulenkämpfer zuschlagen.
+func is_calm() -> bool:
+	return calm >= float(_repair_rule().get("calm_seconds", INF))
+
+
+func is_damaged() -> bool:
+	return is_finished() and health < max_health
+
+
+## Was das Reparieren noch kostet: der halbe Baupreis ("cost_share") mal dem Anteil des Lebens, der fehlt und noch nicht bezahlt ist.
+func repair_cost() -> Dictionary:
+	return _cost_part(float(_repair_rule().get("cost_share", 0.0)) * (max_health - health - _paid) / max_health, 0.5)
+
+
+## Warum gerade niemand reparieren kann; "" = es kann losgehen oder weitergehen. Bezahlt wird nur aus dem Dorf-Vorrat.
+func repair_problem(items: Dictionary = {}) -> String:
+	if not is_calm():
+		return "Repariert wird, sobald %d Sekunden lang niemand angreift." % int(_repair_rule().get("calm_seconds", 0))
+	var lacking: Dictionary = {} if _paid > 0.0 else village.missing(repair_cost(), null)
+	return "" if lacking.is_empty() else "Reparieren geht nicht. Es fehlen: " + BuildMode.cost_text(lacking, items)
+
+
+## Gibt es hier für Leute etwas zu tun: bauen, oder reparieren und es geht gerade?
+func needs_work() -> bool:
+	return health > 0.0 and (not is_finished() or (is_damaged() and repair_problem().is_empty()))
+
+
+## Leben zurück, durch Leute (add_work) oder eine Fähigkeit der Figur.
 func heal(amount: float) -> void:
 	if health > 0.0:
 		health = minf(health + amount, max_health)
+		_paid = minf(_paid, max_health - health)
 		Combat.show_health(_health_bar, health / max_health, village)
 
 
@@ -227,8 +314,19 @@ static func progress_after(current: float, seconds: float, time_needed: float) -
 	return minf(1.0, current + seconds / time_needed)
 
 
+## So viele Sekunden Arbeit von einem: Eine Baustelle wächst, ein beschädigtes Haus wird repariert. Bezahlt wird das vorher, für alles, was
+## in diesem Augenblick fehlt; neuer Schaden kostet neu.
 func add_work(seconds: float) -> void:
+	if not needs_work():  # auch: abgebrochen oder zerstört, aber bis zum Ende des Bildes noch da
+		return
 	if is_finished():
+		if _paid <= 0.0:
+			village.pay(repair_cost(), null)
+			_paid = max_health - health
+		var step: float = minf(seconds * float(_repair_rule()["health_per_second"]), _paid)
+		_paid -= step
+		heal(step)
+		Sounds.at("build", global_position, self)
 		return
 	progress = progress_after(progress, seconds, build_time())
 	_show_progress()
@@ -309,6 +407,13 @@ static func build_model(parts: Array) -> Node3D:
 	return model
 
 
+## Laterne oder Feuer: 0 = aus, 1 = ganz hell. Eine Baustelle bleibt dunkel.
+func shine(part: float) -> void:
+	if _light != null:
+		_light.visible = part > 0.0 and is_finished()
+		_light.light_energy = data["light"]["energy"] * part
+
+
 func _show_smoke(shown: bool) -> void:
 	if _smoke != null and _smoke.emitting != shown:
 		_smoke.emitting = shown
@@ -317,7 +422,8 @@ func _show_smoke(shown: bool) -> void:
 func _show_progress() -> void:
 	_show_smoke(is_finished() and not data.has("recipe"))
 	if _model != null:
-		Models.show_site(_model, Vector3(size.x / 2.0, maxf(progress * _top, SITE_START), size.z / 2.0), is_finished())
+		var half: Vector3 = Vector3(size_of(data)) / 2.0
+		Models.show_site(_model, Vector3(half.x, maxf(progress * _top, SITE_START), half.z), is_finished())
 		return
 	var mesh: MeshInstance3D = $Mesh
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED if is_finished() else BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -340,6 +446,7 @@ static func ring_cells(corner: Vector3i, building_size: Vector3i) -> Array[Vecto
 	return cells
 
 
-static func size_of(building_data: Dictionary) -> Vector3i:
+## Blöcke in x, y und z. Nach einer oder drei Vierteldrehungen sind Breite und Tiefe vertauscht.
+static func size_of(building_data: Dictionary, quarter_turns: int = 0) -> Vector3i:
 	var s: Array = building_data.get("size", [1, 1, 1])
-	return Vector3i(int(s[0]), int(s[1]), int(s[2]))
+	return Vector3i(int(s[2]), int(s[1]), int(s[0])) if quarter_turns % 2 == 1 else Vector3i(int(s[0]), int(s[1]), int(s[2]))

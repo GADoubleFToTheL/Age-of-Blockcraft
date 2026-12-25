@@ -185,3 +185,56 @@ Stein-, Bronze- und Pulverzeit erkennt man am Material: erst Stroh, Häute, Lehm
 - Säume und Zeichen genau auf das Tuch legen. Zwei Flächen in derselben Ebene flimmern (Test `models`), 2 bis 4 Hundertstel davor reichen.
 - Balkenenden und verdeckte Seiten weglassen, die man aus einem anderen Winkel doch sieht. `BLICKE="loch"` zählt sie und legt Bilder ab,
   jeder Fleck größer als eine Schindelfuge ist ein Fehler.
+
+## Fackel
+
+`fackel.py` baut das Modell aus den Bauteilen und dem Bild der Häuser, `assets/blocks/flame.gdshader` malt und bewegt die Flamme, `torch()` in `ausruestung.py` malt das Bild
+fürs Inventar. Modell, Hand und Bild zeigen dieselben Teile in denselben Farben.
+
+Man erkennt sie in dieser Reihenfolge: die Flamme (ein gutes Drittel der Höhe), das Bündel in Pech zwischen drei Zinken, der krumme Ast mit Rinde und Stummel, drei Steine am Fuß.
+Ihr Merkmal ist der oben gespaltene Ast: Er hält das Feuer wie eine Hand. Ein gerader Stab mit gelber Spitze gehört anderen Spielen.
+- **Flamme:** ein großer Tropfen mit schiefer Spitze, daneben zwei kleine, ungleich hoch. Undurchsichtig, fünf Farben mit klaren Grenzen von `#d8481c` bis `#fff6cf`: Der Shader nimmt sie aus Höhe
+  und Blickwinkel, darum ist jede Flamme von allen Seiten außen rot und innen hell. Nur die Spitzen schwingen, jede Fackel in ihrem eigenen Takt.
+- Gleich hohe Spitzen sehen aus wie eine Krone, zwei wie eine Tulpe.
+- Direkt unter der Flamme muss es dunkel sein (Pech). Vor hellem Holz und Seil verliert sie ihren unteren Rand.
+- Seil um etwas herum: Das Seilfeld läuft um den Ring (`rund="u"`), jede Windung ist ein eigener Ring. Längs aufgelegt sieht es aus wie zerknülltes Papier.
+- Die Steine lehnen am Ast und fallen nach außen ab. Senkrecht daneben sehen sie aus wie Becher.
+
+## Himmel
+
+`himmel.py` malt das Wolkenbild und den Mond, `assets/sky/sky.gdshader` beleuchtet die Wolken. Ansehen im Spiel: `tools/schauen.sh <name> tools/schau/tageszeit.gd`,
+dazu immer einmal steil nach oben und einmal flach zum Horizont.
+
+**Wolken:** neun dicke Haufenwolken in drei Größen, ungleich verteilt mit großen Lücken, auf rund einem Viertel des Himmels. Oben runde Köpfe mit klarem Rand, unten ein flacher,
+weicher Boden. Die helle Seite zeigt immer zur Sonne, der Boden ist dunkler und kühler, vor der Sonne tragen sie einen hellen Saum.
+Darum hat das Bild keine Farben: Rot ist der Abstand zum Umriss (0,5 = Rand, dort fein abgestuft, sonst wird die Kante zackig), Grün und Blau sind die Neigung der gemalten Fläche.
+Fest gemaltes Licht stünde auf einer Seite des Himmels auf dem Kopf. Die Farben stehen in `data/daylight.json` (`cloud`, `cloud_shade`).
+- Eine Wolke ist gebaut aus ein bis drei großen Bällen, Köpfen in ungleichen Größen um ihren Rand und runden Tupfern darüber. Eckige Tupfer sehen aus wie zerrissenes Papier,
+  viele kleine am Boden wie Schuppen, gleichmäßig verteilte Wolken wie Popcorn.
+- Einige Wolken liegen über dem Bildrand, sonst läuft eine leere Gasse über den ganzen Himmel. Zwischen zweien bleiben mindestens 40 Bildpunkte frei, sonst entsteht ein grauer Saum.
+- Jede Form (letzte Zahl in `WOLKEN`) zuerst aus allen vier Richtungen ansehen. Von zehn taugen zwei: Eckige sehen aus wie Zuckerstücke, zerklüftete wie Bimsstein.
+- Die Wölbung (`up + 0.5` im Shader) hält sie auch am Horizont als Wolken. Je flacher die Decke gespannt ist, desto mehr werden sie dort zu Strichen.
+
+**Mond:** Scheibe `#faf4e3`, warm gegen das Blau der Nacht, Licht von links oben, rechts unten `#c6c7d3`. Die kühlen grauen Flecken liegen als Bogen nur links, rechts unten bleibt es leer:
+Flecken auf beiden Seiten und unten liest jeder sofort als Gesicht. Keine Ringe um die Krater, klein sehen sie aus wie Augen.
+
+## Bedienteile
+
+`oberflaeche.py` malt Rahmen, Knöpfe, Felder, Zeichen, Banner und Zierseil nach `assets/ui/`. Holz, Seil und Tuch sind dieselben wie an den Häusern, das Licht kommt auch hier von links oben.
+Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat mindestens 4,5 : 1 (prüft das Skript bei jedem Lauf).
+
+| Teil | Farbe | Merkmal |
+|---|---|---|
+| Rundholz (Rahmen, Rollbalken) | `#7f5434` | deutlich dunkler als alles, was man drücken kann. Äste und Risse nur in den Ecken, dort drei Windungen Seil |
+| Brett (Knopf) | `#c99d66`, Kante `#7f4f2d` | Fase mit scharf geknickten, ungleich gekappten Ecken, zwei Risse von den Enden her, unten sieht man die Dicke |
+| Tuch (Fensterkopf, gewählt, Banner) | `#2f57a2`, Saum `#f4ead6` | heller Saum, Falten nur an den Enden, vom breiten Fuß am Saum zur Spitze |
+| Feld, Rinne | `#1c140e`, Rand `#8f6a49` | vertieft: Schatten fällt von links oben hinein, rechts unten eine helle Lippe |
+| Umrisse | Holz `#1b100b`, Tuch `#0f1730`, Seil `#2a180d` | ein Punkt breit, nie Schwarz |
+
+- **Dreifach gemalt:** Ein Punkt der Grundgröße 1280 × 720 sind drei Bildpunkte. Was schmaler ist als ein Punkt, sieht man nur auf großen Bildschirmen, also darf nichts Wichtiges darin stecken.
+- **Gestreckt:** Zwischen den festen Rändern (`TEILE`) macht `strecken()` einen weichen Übergang. Risse, Äste und Falten bleiben ganz in den Ecken, sonst läuft an der Grenze ein Schmierstreifen über den Knopf.
+- **Zustände auch ohne Farbe:** Maus darüber = heller Rand ringsum. Gedrückt = zwei Punkte tiefer, oben ein dunkler Spalt, kaum noch Kante. Gesperrt = flach, ohne helle Kante. Gewählt = Tuch
+  mit hellem Saum. Erledigt = dazu das Haken-Bild. Verzaubert = doppelter Rand.
+- **Zeichen** kommen aus dem Studio der Gegenstände (`STIL_BILDER.md`), aber mit doppelt so dickem Umriss: Man sieht sie in 14 bis 36 Punkten.
+- **Häufige Fehler:** weiche Flecken auf dem Tuch (sieht aus wie Tarnmuster, lange ruhige Bahnen nehmen) · Schatten auf Blau mit der Farbtreppe für Holz (leuchtet, `ton()` rechnet Blau anders) ·
+  Strähnen eines Seilendes aus einem einzigen Punkt (wird ein Fischschwanz) · Grate im Herz (wird ein Edelstein).

@@ -277,7 +277,7 @@ func test_the_running_game_follows() -> void:
 	assert_str(ResearchTree.hero_text(player.hero, "frost_ring")).contains("Fähigkeit [M3] · ")
 	player._build_mode.active = true
 	player._build_mode._process(0.0)
-	assert_str(hud._hint.text).contains("– Strg: bauen, P/Esc: abbrechen")
+	assert_str(hud._hint.text).contains("– Strg: bauen, Z: drehen, P/Esc: abbrechen")
 	player._build_mode.set_active(false)
 	player._ground_loaded = true
 	_window.queue_free()

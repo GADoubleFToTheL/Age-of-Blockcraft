@@ -1,6 +1,6 @@
 class_name Daylight
 extends Node
-## Die Uhr der Welt: stellt Sonne, Umgebungslicht, Dunst und Himmel nach der Tageszeit. Alle Werte stehen in data/daylight.json.
+## Die Uhr der Welt: stellt Sonne, Mond, Umgebungslicht, Dunst und Himmel nach der Tageszeit. Alle Werte stehen in data/daylight.json.
 ## Wo es dunkel ist, gibt sie der Figur Licht mit.
 
 const STEP: float = 0.1  ## Grad: So weit rückt die Sonne auf einmal, sonst flimmern die Schattenkanten
@@ -9,6 +9,7 @@ const FADE: float = 0.6  ## Sekunden, in denen die Lampe der Figur auf- oder abb
 const LAMP := Vector3(0.3, 0.2, 0.3)  ## Platz der Lampe vom Kopf aus: hinter der Schulter steckt sie nie in der Wand
 
 var time: float = 0.0  ## Anteil des Tages, 0 = Morgen
+var night: float = 0.0  ## 0 = Tag, 0.5 = Dämmerung, 1 = Nacht
 
 var _data: Dictionary
 var _sun: DirectionalLight3D
@@ -19,6 +20,8 @@ var _sky_map: SkyMap
 var _lamp: OmniLight3D
 var _eyes: Camera3D  ## Kamera der Figur: im Kopf oder weiter hinten
 var _dark: float = 0.0  ## 0 = freier Himmel bei Tag, 1 = Nacht oder tief unter der Erde
+var _brightness: float = 1.0  ## Regler „Helligkeit“: So viel heller ist das Bild, wo es dunkel ist
+var _smoke: StandardMaterial3D  ## Rauch aller Häuser. Er leuchtet von selbst, nachts wäre er grellweiß
 
 
 func setup(data: Dictionary, sun: DirectionalLight3D, environment: Environment, from: float) -> void:
@@ -26,6 +29,10 @@ func setup(data: Dictionary, sun: DirectionalLight3D, environment: Environment, 
 	_sun = sun
 	_environment = environment
 	time = from
+	var puff: GPUParticles3D = Building.SMOKE.instantiate()
+	_smoke = (puff.draw_pass_1 as QuadMesh).material
+	puff.free()
+	(_environment.sky.sky_material as ShaderMaterial).set_shader_parameter("moon", direction(angles(_data["moon"])))
 	_apply()
 
 
@@ -48,12 +55,18 @@ func hold(at_time: float) -> void:
 	_apply()
 
 
+## Rechnet gleich nach: Im Esc-Menü steht _process still.
+func set_brightness(value: float) -> void:
+	_brightness = value
+	_apply()
+
+
 func _process(delta: float) -> void:
 	if not _held:
 		time = fposmod(time + delta / float(_data["day_seconds"]), 1.0)
 	if _lamp != null:
 		var head: Vector3 = (_lamp.get_parent() as Node3D).global_position
-		_dark = move_toward(_dark, maxf(at(_data["times"], time)["night"], 1.0 - _sky_map.openness(head)), delta / FADE)
+		_dark = move_toward(_dark, maxf(night, 1.0 - _sky_map.openness(head)), delta / FADE)
 		_lamp.light_energy = _data["figure_light"]["energy"] * _dark
 		_lamp.visible = _dark > 0.0
 		_lamp.position = LAMP + Vector3.BACK * 0.4 * head.distance_to(_eyes.global_position)
@@ -61,8 +74,10 @@ func _process(delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	RenderingServer.global_shader_parameter_set("cave_light", 1.0)  # der Startbildschirm liegt nicht unter der Erde
+	RenderingServer.global_shader_parameter_set("cave_light", 1.0)  # im Startbildschirm ist Tag, und er liegt nicht unter der Erde
+	RenderingServer.global_shader_parameter_set("night_grey", 0.0)
 	Models.set_shade(1.0)
+	_smoke.albedo_color = Color.WHITE
 
 
 ## Die Werte zu dieser Tageszeit: zwischen zwei Zeilen der Tabelle gleichmäßig überblendet, nach der letzten folgt wieder die erste.
@@ -95,8 +110,9 @@ static func direction(degrees: Vector2) -> Vector3:
 
 func _apply() -> void:
 	var now: Dictionary = at(_data["times"], time)
+	night = now["night"]
 	# Ein Licht für beide: An den zwei Wechseln leuchtet es nicht, man sieht keinen Sprung
-	var place: Vector2 = now["sun"] if now["night"] < 0.5 else angles(_data["moon"])
+	var place: Vector2 = now["sun"] if night < 0.5 else angles(_data["moon"])
 	_sun.basis = Basis.looking_at(-direction(place.snappedf(STEP)))
 	_sun.light_color = now["light"]
 	var camera: Camera3D = get_viewport().get_camera_3d()
@@ -107,11 +123,15 @@ func _apply() -> void:
 	var cave_light: float = minf(1.0, _data["cave_light"] / ((now["ambient"] as Color).srgb_to_linear().get_luminance() * now["ambient_energy"]))
 	RenderingServer.global_shader_parameter_set("cave_light", cave_light)
 	Models.set_shade(lerpf(cave_light, 1.0, open))
+	RenderingServer.global_shader_parameter_set("night_grey", _data["night_grey"] * night)
+	_smoke.albedo_color = Color.WHITE.lerp(Color.html(_data["night_smoke"]), night)
 	for environment: Environment in [_environment, null if camera == null else camera.environment]:  # die Karte hat eine eigene
 		if environment != null:
 			environment.ambient_light_color = now["ambient"]
 			environment.ambient_light_energy = now["ambient_energy"]
 			environment.fog_light_color = now["horizon"]
+			environment.tonemap_exposure = lerpf(1.0, _brightness, _dark) if environment == _environment \
+				else lerpf(1.0, _brightness * float(_data["map_night"]), night)  # in der Karte muss man nachts führen können
 	if floori(time * SKY_STEPS) == _sky_step:
 		return
 	_sky_step = floori(time * SKY_STEPS)

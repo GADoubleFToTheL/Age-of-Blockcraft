@@ -177,6 +177,32 @@ func test_smelter_site_and_other_buildings_make_nothing() -> void:
 	assert_int(village.get_stock("bronze")).is_equal(0)
 
 
+## Jedes Haus leuchtet nachts, sobald es fertig ist, nur die Werkbank nicht. Sein Licht hängt an ihm und nicht irgendwo.
+func test_finished_houses_shine_at_night() -> void:
+	var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	for id: String in data:
+		assert_bool(data[id].has("light")).override_failure_message(id).is_equal(id != "workbench")
+		var house: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+		house.setup(id, data[id], Vector3i(4, 6, 8), true)
+		if id == "workbench":
+			house.shine(1.0)  # tut nichts
+			continue
+		add_child(house)
+		assert_bool(house.get_aim_aabb().grow(0.5).has_point(house._light.global_position)).override_failure_message("%s: Licht bei %s" % [id, house._light.position]).is_true()
+		house.shine(1.0)
+		assert_bool(house._light.visible).is_false()  # Baustelle
+		house.add_work(house.build_time())
+		house.shine(0.5)
+		assert_bool(house._light.visible).is_true()
+		assert_float(house._light.light_energy).is_equal_approx(data[id]["light"]["energy"] / 2.0, 0.001)
+		house.shine(0.0)
+		assert_bool(house._light.visible).is_false()
+		var turned: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+		add_child(turned)
+		turned.setup(id, data[id], Vector3i(4, 6, 8), true, null, 1)
+		assert_vector(turned._light.global_position - turned.global_position).is_equal_approx(house._light.position.rotated(Vector3.UP, PI / 2.0), Vector3.ONE * 0.001)
+
+
 ## Rauch und Rad zeigen, dass gearbeitet wird: bei der Schmelze nur mit Erz und Holz, bei der Hütte immer, auf einer Baustelle nie.
 func test_smoke_and_wheel_only_when_a_finished_building_works() -> void:
 	var village := Village.new(5)
@@ -255,6 +281,116 @@ func test_place_pays_registers_and_marks_owner() -> void:
 	assert_bool(building.is_finished()).is_false()  # Baustelle
 	assert_that(building.origin).is_equal(Vector3i(4, 0, 4))
 	assert_float(building._material.albedo_color.g).is_less(Color.html(String(data["color"])).g)  # in der Dorf-Farbe getönt
+
+
+## Ein Dorf mit den Zahlen aus work.json und eigener Forschung.
+func _village() -> Village:
+	var village := Village.new(10)
+	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH),
+		GameData.load_json(GameData.ITEMS_PATH), GameData.load_json(GameData.MILESTONES_PATH))
+	return village
+
+
+func _own(village: Village, id: String, as_site: bool = false) -> Building:
+	var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(building)
+	building.setup(id, GameData.load_json(GameData.BUILDINGS_PATH)[id], Vector3i(20 * village.buildings.size(), 0, 0), as_site, village)
+	village.buildings.append(building)
+	return building
+
+
+## Abreißen gibt die Hälfte zurück, auch bei einem beschädigten Haus, Abbrechen alles. Eine Punkte-Maschine ist es nicht: Zurückgegebenes zählt
+## nicht als gesammelt.
+func test_demolishing_returns_half_and_cancelling_everything() -> void:
+	var village: Village = _village()
+	for case: Array in [["barracks", false, {"wood": 20, "stone": 10}], ["barracks", true, {"wood": 40, "stone": 20}],
+			["smithy", false, {"stone": 15, "wood": 10, "bronze": 2}]]:  # 5 Bronze: abgerundet
+		village.stock = {"wood": 1}
+		var building: Building = _own(village, case[0], case[1])
+		building.take_damage(50.0)
+		assert_dict(building.refund()).is_equal(case[2])
+		assert_dict(building.demolish()).is_equal(case[2])
+		for item_id: String in case[2]:
+			assert_int(village.get_stock(item_id)).is_equal(case[2][item_id] + (1 if item_id == "wood" else 0))
+		assert_array(village.buildings).is_empty()
+		assert_bool(Combat.is_alive(building)).is_false()
+		building.add_work(99.0)  # wer im selben Bild noch klopft, baut nichts mehr fertig
+		assert_bool(building.is_finished()).is_equal(not case[1])
+	assert_float(village.research.points).is_equal(0.0)
+	assert_dict(village.research.reached).is_empty()
+
+
+func test_the_last_storehouse_and_a_house_with_recruits_stay() -> void:
+	var village: Village = _village()
+	var first: Building = _own(village, "storehouse")
+	village.main_building = first
+	var second: Building = _own(village, "storehouse", true)
+	assert_str(first.demolish_problem()).is_equal("Dein letztes Lager kannst du nicht abreißen")  # das zweite ist noch nicht fertig
+	assert_str(second.demolish_problem()).is_empty()
+	second.add_work(99.0)
+	assert_str(first.demolish_problem()).is_empty()
+	first.demolish()
+	assert_object(village.main_building).is_same(second)
+	assert_str(second.demolish_problem()).is_equal("Dein letztes Lager kannst du nicht abreißen")
+	var barracks: Building = _own(village, "barracks")
+	assert_str(barracks.demolish_problem()).is_empty()
+	barracks.train_queue.append("clubman")
+	assert_str(barracks.demolish_problem()).is_equal("Erst wenn die Ausbildung fertig ist")
+
+
+## Reparieren kostet den halben Baupreis mal dem Anteil, der fehlt, einmal im Voraus. Neuer Schaden kostet neu, ein Kratzer nichts.
+func test_repairing_is_paid_in_advance_and_only_once() -> void:
+	var village: Village = _village()
+	var house: Building = _own(village, "storehouse")
+	assert_bool(house.needs_work()).is_false()
+	house.take_damage(1600.0)
+	village.stock = {"wood": 6}
+	assert_dict(house.repair_cost()).is_equal({"wood": 5})
+	assert_str(house.repair_problem()).is_equal("Repariert wird, sobald 10 Sekunden lang niemand angreift.")
+	house.add_work(1.0)
+	assert_float(house.health).is_equal(1600.0)
+	house.calm = 10.0
+	house.add_work(1.0)
+	assert_float(house.health).is_equal(1610.0)
+	assert_dict(village.stock).is_equal({"wood": 1})
+	assert_dict(house.repair_cost()).is_empty()
+
+	var loaded: Building = _own(_village(), "storehouse")  # leerer Vorrat: Bezahltes geht trotzdem weiter
+	loaded.load_state(house.save_state())
+	assert_bool(loaded.needs_work()).is_false()  # nach dem Laden beginnt die Ruhe von vorn
+	loaded.calm = 10.0
+	var old: Dictionary = house.save_state()
+	old.erase("paid")  # Stand von früher
+	var unpaid: Building = _own(_village(), "storehouse")
+	unpaid.load_state(old)
+	unpaid.calm = 10.0
+	assert_str(unpaid.repair_problem({"wood": {"name": "Holz"}})).is_equal("Reparieren geht nicht. Es fehlen: 5 Holz")
+	for building: Building in [loaded, unpaid]:
+		for second: int in 159:
+			building.add_work(1.0)
+	assert_bool(loaded.is_damaged()).is_false()
+	assert_float(unpaid.health).is_equal(1610.0)
+
+	house.take_damage(640.0)  # neuer Schaden mitten in der Arbeit
+	assert_dict(house.repair_cost()).is_equal({"wood": 2})
+	house.calm = 10.0
+	for second: int in 300:
+		house.add_work(1.0)
+	assert_float(house.health).is_equal(3200.0 - 640.0)  # das Bezahlte ist fertig, fürs Neue fehlt ein Holz
+	assert_dict(village.stock).is_equal({"wood": 1})
+	village.stock["wood"] = 2
+	for second: int in 64:
+		house.add_work(1.0)
+	assert_bool(house.is_damaged()).is_false()
+	assert_int(village.get_stock("wood")).is_equal(0)
+	house.take_damage(40.0)
+	house.calm = 10.0
+	assert_dict(house.repair_cost()).is_empty()
+	assert_bool(house.needs_work()).is_true()
+	house.add_work(4.0)
+	assert_float(house.health).is_equal(3200.0)
+	assert_bool(house.needs_work()).is_false()
 
 
 func test_site_problem_sees_buildings_and_units_of_all_villages() -> void:
@@ -375,7 +511,51 @@ func test_village_colour_touches_only_the_cloth() -> void:
 	assert_bool(Models.dye(auto_free(Models.weapon("axe")), Color.RED)).is_false()
 
 
-## Jedes Haus sieht anders aus und steht auf seiner Grundfläche: In Laufhöhe ragt nichts über sie hinaus, darüber höchstens ein Dachrand.
+## Wie man ein Haus auch dreht: Kollision, Klick-Kasten, gesperrte Spalten und Stehplätze ringsum passen zusammen.
+func test_turned_buildings_fit_together_in_every_direction() -> void:
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	assert_int(buildings.size()).is_equal(11)
+	for id: String in buildings:
+		for turn: int in 4:
+			var house: Building = _turned(id, turn)
+			var box: AABB = house.get_aabb()
+			var collision: CollisionShape3D = house.get_node("Collision")
+			var block: Vector3 = (collision.shape as BoxShape3D).size
+			var solid: AABB = collision.global_transform * AABB(-block / 2.0, block)
+			assert_vector(solid.position).is_equal_approx(box.position, Vector3.ONE * 0.001)
+			assert_vector(solid.end).is_equal_approx(box.end, Vector3.ONE * 0.001)
+			var aim: AABB = house.get_aim_aabb()
+			assert_that([aim.position, aim.end.x, aim.end.z]).is_equal([box.position, box.end.x, box.end.z])
+			var columns: Dictionary = Building.blocked_columns([house])
+			var ring: Array[Vector2i] = Building.ring_cells(house.origin, house.size)
+			for x: int in range(house.origin.x - 2, house.origin.x + 7):
+				for z: int in range(house.origin.z - 2, house.origin.z + 7):
+					var middle := Vector3(x + 0.5, box.get_center().y, z + 0.5)
+					var inside: bool = solid.has_point(middle)
+					var beside: bool = not inside and [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK].any(
+						func(way: Vector3) -> bool: return solid.has_point(middle + way))
+					assert_array([columns.has(Vector2i(x, z)), Vector2i(x, z) in ring]).override_failure_message(
+						"%s, %d-mal gedreht, Spalte %d/%d" % [id, turn, x, z]).is_equal([inside, beside])
+
+
+func _turned(id: String, turn: int) -> Building:
+	var house: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(house)
+	house.setup(id, GameData.load_json(GameData.BUILDINGS_PATH)[id], Vector3i(4, 10, -6), false, null, turn)
+	return house
+
+
+## Die Baustelle der Kaserne ist auch quer an allen Seiten da: Der Schnitt rechnet mit den Maßen des Modells, nicht mit dem Platz in der Welt.
+func test_a_turned_site_is_cut_like_the_model() -> void:
+	for turn: int in 4:
+		var site: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+		site.setup("barracks", GameData.load_json(GameData.BUILDINGS_PATH)["barracks"], Vector3i.ZERO, true, null, turn)
+		var built: Vector3 = (site._model.find_child("haus", true, false) as MeshInstance3D).get_instance_shader_parameter("built")
+		assert_vector(Vector3(built.x, 0, built.z)).is_equal(Vector3(2.0, 0, 1.5))
+
+
+## Jedes Haus sieht anders aus und steht auf seiner Grundfläche, wie man es auch dreht: In Laufhöhe ragt nichts über sie hinaus, darüber
+## höchstens ein Dachrand.
 func test_every_building_has_its_own_model_that_fits_its_footprint() -> void:
 	const WALK: float = 1.9  ## so hoch kommt eine Figur mit dem Kopf
 	const EAVES: float = 0.35
@@ -384,20 +564,22 @@ func test_every_building_has_its_own_model_that_fits_its_footprint() -> void:
 	for id: String in buildings:
 		assert_array(seen).override_failure_message("%s sieht aus wie ein anderes Haus" % id).not_contains([buildings[id]["model"]])
 		seen.append(buildings[id]["model"])
-		var half: Vector3 = Vector3(Building.size_of(buildings[id])) / 2.0
-		var model: Node3D = auto_free(Building.build_model(buildings[id]["model"]))
-		var out: Vector2 = Vector2.ZERO  # größter Überstand unten und oben
-		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-			if mesh.name == Models.SCAFFOLD:
-				continue
-			for point: Vector3 in mesh.mesh.get_faces():
-				var over: float = maxf(absf(point.x + mesh.position.x) - half.x, absf(point.z + mesh.position.z) - half.z)
-				if point.y + mesh.position.y < WALK:
-					out.x = maxf(out.x, over)
-				else:
-					out.y = maxf(out.y, over)
-		assert_float(out.x).override_failure_message("%s steht unten %.2f Blöcke über" % [id, out.x]).is_less(0.03)
-		assert_float(out.y).override_failure_message("%s steht oben %.2f Blöcke über" % [id, out.y]).is_less(EAVES + 0.03)
+		for turn: int in 4:
+			var house: Building = _turned(id, turn)
+			var box: AABB = house.get_aabb()
+			var middle: Vector3 = box.get_center()
+			var out: Vector2 = Vector2.ZERO  # größter Überstand unten und oben
+			for mesh: MeshInstance3D in house._model.find_children("*", "MeshInstance3D", true, false):
+				if mesh.name == Models.SCAFFOLD:
+					continue
+				for point: Vector3 in mesh.global_transform * mesh.mesh.get_faces():
+					var over: float = maxf(absf(point.x - middle.x) - box.size.x / 2.0, absf(point.z - middle.z) - box.size.z / 2.0)
+					if point.y - box.position.y < WALK:
+						out.x = maxf(out.x, over)
+					else:
+						out.y = maxf(out.y, over)
+			assert_float(out.x).override_failure_message("%s steht unten %.2f Blöcke über" % [id, out.x]).is_less(0.03)
+			assert_float(out.y).override_failure_message("%s steht oben %.2f Blöcke über" % [id, out.y]).is_less(EAVES + 0.03)
 
 
 func test_every_building_part_in_the_data_exists() -> void:

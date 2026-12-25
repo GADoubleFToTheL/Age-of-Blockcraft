@@ -1,0 +1,407 @@
+--- a/scenes/player.tscn
++++ b/scenes/player.tscn
+@@ -49,6 +49,8 @@
+ [node name="HandLens" type="Node3D" parent="Head/ShoulderArm/SpringArm3D/Camera3D"]
+ physics_interpolation_mode = 2
+ 
++[node name="Sway" type="Node3D" parent="Head/ShoulderArm/SpringArm3D/Camera3D/HandLens"]
++
+ [node name="Ears" type="AudioListener3D" parent="Head"]
+ current = true
+ 
+--- a/scripts/player/player.gd
++++ b/scripts/player/player.gd
+@@ -16,10 +16,12 @@
+ const HARD_LANDING: float = 9.0  ## … und so schnell ist es ein schwerer: ab etwa vier Blöcken Tiefe
+ const HELD_POSITION := Vector3(0.32, -0.28, -0.55)  ## Gegenstand in der Hand, unten rechts vor der Kamera …
+ const HELD_FOV: float = 80.0  ## … bei diesem Blickfeld (Grad), siehe _apply_options
+-const TOOL_OFFSET := Vector3(0.07, -0.19, -0.12)  ## Werkzeug und Schwert, dazu verschoben …
+-const TOOL_TURN := Vector3(-25.0, 50.0, 0.0)  ## … und gedreht, damit man sie schräg von der Seite sieht (Grad)
+-const BOW_OFFSET := Vector3(0.12, 0.02, -0.5)  ## dasselbe für den Bogen
+-const BOW_TURN := Vector3(-10.0, 55.0, -5.0)
++const GRIPS: Dictionary[String, Array] = {  ## Art -> Ort des Gegenstands, Drehung (Grad), Faust daneben, wohin der Unterarm zeigt, Rollen (Grad)
++	"empty": [Vector3.ZERO, Vector3.ZERO, Vector3(0.0, 0.02, -0.02), Vector3(-0.38, 0.42, -0.82), 10.0],
++	"thing": [Vector3(0.0, 0.07, 0.0), Vector3.ZERO, Vector3(0.03, -0.105, 0.03), Vector3(-0.38, 0.42, -0.82), 10.0],
++	"tool": [Vector3(0.09, -0.09, -0.10), Vector3(-25.0, 50.0, 0.0), Vector3.ZERO, Vector3(-0.42, 0.42, -0.80), 15.0],
++	"bow": [Vector3(0.06, 0.0, -0.28), Vector3(-10.0, 55.0, -5.0), Vector3(0.028, 0.0, 0.0), Vector3(-0.22, 0.55, -0.80), 0.0],
++	"gun": [Vector3(0.0, 0.0, -0.20), Vector3.ZERO, Vector3(0.03, -0.03, 0.07), Vector3(-0.25, 0.42, -0.87), 0.0]}
+ const SWING_MOVE := Vector3(-0.2, 0.07, -0.08)  ## ein Hieb bewegt die Hand so weit zum Fadenkreuz hin …
+ const SWING_TURN := Vector3(-60.0, 30.0, 0.0)  ## … und kippt sie dabei nach vorn (Grad)
+ const LEAP_SECONDS: float = 0.4  ## so lange trägt ein Ausweichsprung
+@@ -42,6 +44,7 @@
+ @onready var _spring_arm: SpringArm3D = $Head/ShoulderArm/SpringArm3D
+ @onready var _camera: Camera3D = $Head/ShoulderArm/SpringArm3D/Camera3D
+ @onready var _hand_lens: Node3D = $Head/ShoulderArm/SpringArm3D/Camera3D/HandLens  ## darin die Hand der Ich-Sicht
++@onready var _sway: Node3D = $Head/ShoulderArm/SpringArm3D/Camera3D/HandLens/Sway  ## … sie geht beim Laufen, Springen und Landen mit
+ @onready var _ears: AudioListener3D = $Head/Ears  ## hier hört man, auch wenn die Kamera hinter der Figur steht
+ @onready var _body: MeshInstance3D = $Body
+ @onready var _interaction: BlockInteraction = $BlockInteraction
+@@ -75,6 +78,10 @@
+ var _figure: Figure  ## Modell aus player.json "model"; null = schlichte Kapsel
+ var _hand: Node3D  ## Hand in der Ich-Sicht, darin _held; sie schwingt beim Abbauen und Schlagen
+ var _swing: Tween
++var _arm: MeshInstance3D  ## der rechte Arm der Figur; null = Klasse ohne Modell
++var _fist: Vector3  ## so weit neben _hand liegt die Faust
++var _foot: float = 1.0  ## welcher Fuß gerade vorn ist, 1 oder -1
++var _dip: float = 0.0  ## so tief drückt die Landung die Hand noch hinunter
+ var _held: Node3D  ## der gewählte Gegenstand in der Ich-Sicht: Modell von Waffe oder Werkzeug, sonst HeldItem; null = leere Hand
+ var _held_id: String = ""
+ var _muzzle: Vector3  ## Mündung von _held, wenn es eine Schusswaffe ist
+@@ -360,8 +367,9 @@
+ 		get_viewport().set_input_as_handled()
+ 
+ 
+-func _process(_delta: float) -> void:
++func _process(delta: float) -> void:
+ 	_place_head()
++	_sway_hand(delta)
+ 
+ 
+ ## Gerechnet wird 60-mal je Sekunde, gezeichnet auf schnellen Bildschirmen öfter: Der Körper gleitet dazwischen (physics_interpolation),
+@@ -378,6 +386,8 @@
+ 	for arm: SpringArm3D in [_shoulder_arm, _spring_arm]:
+ 		arm.notification(NOTIFICATION_INTERNAL_PHYSICS_PROCESS)  # sofort messen, sonst steht die Kamera der Außensicht ein Bild lang im Kopf
+ 	reset_physics_interpolation()
++	_dip = 0.0
++	_sway.transform = Transform3D.IDENTITY
+ 
+ 
+ func _physics_process(delta: float) -> void:
+@@ -419,7 +429,8 @@
+ 		velocity.z = _leap.z
+ 	if _figure != null:
+ 		var busy: bool = Input.is_action_pressed("mine") and not _map_view.active and _window == null
+-		_figure.play(Figure.animation_for(direction != Vector3.ZERO, busy, busy and _figure.is_armed(), _figure.is_armed()))
++		_figure.play(Figure.animation_for(direction != Vector3.ZERO, busy, busy and _figure.is_armed(), _figure.is_armed(),
++			_figure.lift(is_on_floor(), velocity.y)))
+ 	var before: Vector3 = global_position
+ 	var fall: float = 0.0 if is_on_floor() else -velocity.y
+ 	move_and_slide()
+@@ -427,9 +438,11 @@
+ 	_walked += Vector2(global_position.x - before.x, global_position.z - before.z).length()
+ 	if is_on_floor() and (_walked >= STEP_LENGTH or fall > LANDING):
+ 		_walked = 0.0
++		_foot = -_foot
+ 		_step_sound()
+ 		if fall > LANDING:
+ 			Sounds.ui("land_hard" if fall > HARD_LANDING else "land")
++			_dip = 0.24 if fall > HARD_LANDING else 0.14
+ 
+ 
+ ## Wohin die Tasten W A S D die Figur gerade schicken; ZERO = sie steht.
+@@ -555,7 +568,10 @@
+ 	if _hand == null:
+ 		_hand = Node3D.new()  # gleitet nicht (HandLens): Ihr Schwung läuft schon in jedem Bild
+ 		_hand.position = HELD_POSITION
+-		_hand_lens.add_child(_hand)
++		_sway.add_child(_hand)
++		_arm = null if _figure == null else _figure.copy_hand()
++		if _arm != null:
++			_sway.add_child(_arm)
+ 	var id: String = String(inventory.get_selected().get("item", ""))
+ 	var item: Dictionary = _items.get(id, {})
+ 	var equipment: Dictionary = item.get("equipment", {})
+@@ -564,25 +580,50 @@
+ 	var gun: bool = equipment.has("ranged")
+ 	if _figure != null:
+ 		_figure.hold(model, color, gun)
+-	if id != _held_id:
++	if id != _held_id or _fist == Vector3.ZERO:
+ 		_held_id = id
+ 		if _held != null:
+ 			_held.queue_free()
+ 		_held = null if item.is_empty() else Models.weapon(model, color)
++		var kind: String = "empty" if item.is_empty() else "thing"
+ 		if _held != null:
+ 			var barrel: bool = gun and equipment["ranged"].has("flash")  # mit Lauf und Mündungsfeuer, also kein Bogen
+ 			Models.show_in_front(_held)
+-			_held.position = Vector3(0.0, 0.0, -0.2) if barrel else BOW_OFFSET if gun else TOOL_OFFSET
++			kind = "gun" if barrel else "bow" if gun else "tool"
++			_held.rotation_degrees = GRIPS[kind][1]
+ 			if barrel:
+ 				_muzzle = Models.muzzle_of(_held)
+-			else:
+-				_held.rotation_degrees = BOW_TURN if gun else TOOL_TURN
+ 		elif not item.is_empty():
+ 			_held = HeldItem.create(item, _blocks)
+ 		if _held != null:
++			_held.position = GRIPS[kind][0]
+ 			_hand.add_child(_held)
+-	if _held != null:
+-		_held.visible = _spring_arm.spring_length == 0.0 and not _map_view.active
++		_fist = GRIPS[kind][0] + GRIPS[kind][2]
++		if _arm != null:
++			_arm.basis = Figure.arm_basis(GRIPS[kind][3], GRIPS[kind][4])
++		_place_arm()
++	_sway.visible = _spring_arm.spring_length == 0.0 and not _map_view.active
++
++
++## Der Arm folgt der Faust, dreht sich beim Hieb aber nicht mit: Sonst sähe man sein Ende an der Schulter.
++func _place_arm() -> void:
++	if _arm != null:
++		_arm.position = _hand.transform * _fist - _arm.basis * Figure.FIST
++
++
++## Die Hand geht mit: beim Gehen wippt sie im Takt der Schritte, in der Luft bleibt sie zurück, beim Landen federt sie. Die Kamera bleibt ruhig.
++func _sway_hand(delta: float) -> void:
++	var aim := Vector3.ZERO
++	if not is_on_floor():
++		aim.y = clampf(velocity.y * -0.008, -0.04, 0.05)  # höher käme die Schulterplatte des Kriegers ins Bild
++	elif Vector2(velocity.x, velocity.z).length() > 0.5:
++		var step: float = _walked / STEP_LENGTH  # 0 = der Fuß setzt auf, genau dann klingt der Schritt
++		aim = Vector3(sin(PI * step) * 0.012 * _foot, cos(PI * step) ** 2.0 * -0.022, 0.0)
++	_dip = move_toward(_dip, 0.0, delta * 0.8)
++	aim.y -= _dip
++	var part: float = 1.0 - exp(-12.0 * delta)
++	_sway.position = _sway.position.lerp(aim, part)
++	_sway.rotation.x = lerpf(_sway.rotation.x, 0.0, part)
+ 
+ 
+ ## Ein Hieb mit der Hand in der Ich-Sicht: schnell nach vorn, langsamer zurück. Solange einer läuft, beginnt kein neuer.
+@@ -590,13 +631,23 @@
+ 	if _swing != null and _swing.is_running():
+ 		return
+ 	_swing = create_tween()
+-	_swing.tween_property(_hand, "transform", Transform3D(Basis.from_euler(SWING_TURN * PI / 180.0), HELD_POSITION + SWING_MOVE), SWING_SECONDS / 3.0)
+-	_swing.tween_property(_hand, "transform", Transform3D(Basis.IDENTITY, HELD_POSITION), SWING_SECONDS * 2.0 / 3.0)
++	_swing.tween_method(_swing_to, 0.0, 1.0, SWING_SECONDS / 3.0)
++	_swing.tween_method(_swing_to, 1.0, 0.0, SWING_SECONDS * 2.0 / 3.0)
++
++
++## Der Hieb von 0 (Ruhe) bis 1 (ganz vorn).
++func _swing_to(part: float) -> void:
++	_hand.transform = Transform3D(Basis.IDENTITY, HELD_POSITION).interpolate_with(
++		Transform3D(Basis.from_euler(SWING_TURN * PI / 180.0), HELD_POSITION + SWING_MOVE), part)
++	_place_arm()
+ 
+ 
+ ## Mündungsfeuer an der Schusswaffe in der Hand, in der Ich-Sicht oder an der Figur – je nachdem, was gerade zu sehen ist.
+ func flash(size: float) -> void:
+ 	MuzzleFlash.fire(_held, _muzzle, size, true)
++	if size > 0.0:
++		_sway.position.z += 0.05
++		_sway.rotation.x += deg_to_rad(4.0)
+ 	if _figure != null:
+ 		_figure.flash(size)
+ 
+--- a/scripts/units/figure.gd
++++ b/scripts/units/figure.gd
+@@ -15,6 +15,14 @@
+ const FAR: float = 20.0  ## je so viele Blöcke von der Kamera weg ein Schritt Pause mehr
+ const MOST_PAUSES: int = 4
+ 
++const DEEP_FALL: float = 5.5  ## Blöcke je Sekunde: Erst so schnell ist es ein Fall. Eine Stufe hinunter bringt 4,4, sonst zuckte jeder auf jeder Treppe.
++const POSES: Dictionary[String, Dictionary] = {  ## Haltung in der Luft: Eine Bewegung dafür bringen die Modelle nicht mit
++	"jump": {"leg-left": Vector3(22, 0, 0), "leg-right": Vector3(-38, 0, 0), "torso": Vector3(6, 0, 0),
++		"arm-left": Vector3(-62, 0, 14), "arm-right": Vector3(28, 0, -14), "head": Vector3(-8, 0, 0)},
++	"fall": {"leg-left": Vector3(-14, 0, 8), "leg-right": Vector3(12, 0, -8), "torso": Vector3(10, 0, 0),
++		"arm-left": Vector3(-20, 0, 52), "arm-right": Vector3(-20, 0, -52), "head": Vector3(12, 0, 0)}}
++
++static var _near: Shader  ## derselbe Shader für die Hand der Ich-Sicht: Sie steckt nie in einer Wand
+ static var _skins: Dictionary[String, ShaderMaterial] = {}  ## Modell und Volksfarbe -> Oberfläche; gleiche Figuren teilen sie sich
+ 
+ var _animations: AnimationPlayer
+@@ -43,12 +51,57 @@
+ 	if figure._animations != null:
+ 		figure._animations.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL  # siehe _process
+ 		figure._animations.mixer_applied.connect(figure._keep_aim)
++		_add_poses(figure._animations)
+ 	for mesh: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
+ 		mesh.material_override = _skin(model, mesh, cloth)
+ 		mesh.lod_bias = LOD_BIAS
+ 	return figure
+ 
+ 
++## Aus create. Alle Figuren eines Modells teilen sich die Sammlung: Nur die erste legt sie an.
++static func _add_poses(player: AnimationPlayer) -> void:
++	var library: AnimationLibrary = player.get_animation_library("")
++	for pose: String in POSES:
++		if library.has_animation(pose):
++			continue
++		var animation := Animation.new()
++		for part: String in POSES[pose]:
++			var track: int = animation.add_track(Animation.TYPE_ROTATION_3D)
++			animation.track_set_path(track, player.get_node(player.root_node).get_path_to(player.get_parent().find_child(part, true, false)))
++			animation.rotation_track_insert_key(track, 0.0, Quaternion.from_euler(POSES[pose][part] * PI / 180.0))
++		library.add_animation(pose, animation)
++
++
++## 1 = steigt, -1 = fällt, 0 = am Boden (oder nur eine Stufe hinunter). Wer gesprungen ist, bleibt bis zur Landung in der Luft.
++func lift(on_floor: bool, speed_y: float) -> int:
++	if on_floor or (speed_y <= 0.0 and speed_y > -DEEP_FALL and not _shown in ["jump", "fall"]):
++		return 0
++	return 1 if speed_y > 0.0 else -1
++
++
++## Der rechte Arm noch einmal, für die Ich-Sicht. null, wenn das Modell keinen hat.
++func copy_hand() -> MeshInstance3D:
++	var arm := find_child("arm-right", true, false) as MeshInstance3D
++	if arm == null:
++		return null
++	if _near == null:
++		_near = Shader.new()
++		_near.code = SHADER.code.replace("void vertex() {", "void vertex() {\n\tZ_CLIP_SCALE = 0.1;")
++	var copy := MeshInstance3D.new()
++	copy.mesh = arm.mesh
++	copy.material_override = arm.material_override.duplicate()
++	(copy.material_override as ShaderMaterial).shader = _near
++	copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
++	return copy
++
++
++## Haltung des Arms, dessen Unterarm nach along zeigt. Maßstab wie an der Figur: Dort ist die Waffe WEAPON_SCALE-mal so groß.
++static func arm_basis(along: Vector3, roll: float) -> Basis:
++	var ahead: Vector3 = along.normalized()
++	var side: Vector3 = Vector3.UP.cross(ahead).normalized()
++	return (Basis(ahead, deg_to_rad(roll)) * Basis(side, -ahead, ahead.cross(side))).scaled(Vector3.ONE / WEAPON_SCALE)
++
++
+ static func _skin(model: String, mesh: MeshInstance3D, cloth: Color) -> ShaderMaterial:
+ 	var key: String = model + cloth.to_html()
+ 	if not _skins.has(key):
+@@ -81,7 +134,9 @@
+ 
+ 
+ ## Welche Bewegung zu sehen ist. Laufen geht vor, damit niemand im Stehen über den Boden rutscht.
+-static func animation_for(moving: bool, working: bool, attacking: bool, armed: bool = false) -> String:
++static func animation_for(moving: bool, working: bool, attacking: bool, armed: bool = false, lift: int = 0) -> String:
++	if lift != 0:
++		return "jump" if lift > 0 else "fall"
+ 	if moving:
+ 		return "walk"
+ 	if attacking:
+@@ -116,7 +171,7 @@
+ 
+ ## Beim Laufen schwingt der Arm mit – mit Schusswaffe bleibt er oben, sonst ginge das Mündungsfeuer in den Boden.
+ func _keep_aim() -> void:
+-	if _aims and _animations.assigned_animation == "walk":
++	if _aims and _animations.assigned_animation in ["walk", "jump", "fall"]:
+ 		(_weapon.get_parent() as Node3D).rotation = Vector3(-PI / 2.0, 0.0, 0.0)
+ 
+ 
+--- a/scripts/units/villager.gd
++++ b/scripts/units/villager.gd
+@@ -609,7 +609,7 @@
+ 			armed = armed and not attacking
+ 			_figure.show_weapon(not thrown)
+ 		_figure.play(Figure.animation_for(Vector2(velocity.x, velocity.z).length() > 0.1,
+-			_state == State.MINE or _state == State.BUILD, attacking, armed))
++			_state == State.MINE or _state == State.BUILD, attacking, armed, _figure.lift(is_on_floor(), velocity.y)))
+ 	# Wer auf festem Boden stehen bleibt, muss dafür nicht gegen das Gelände geprüft werden: Das ist das Teuerste an ihm.
+ 	if not rests or not velocity.is_zero_approx() or not _world.is_solid(Vector3i((global_position + Vector3.DOWN * 0.1).floor())):
+ 		velocity *= steps  # move_and_slide bewegt ihn immer nur um einen Schritt
+--- /dev/null
++++ b/tests/test_hand.gd
+@@ -0,0 +1,112 @@
++extends GdUnitTestSuite
++## Die Hand der Ich-Sicht und die Haltung in der Luft.
++
++const KINDS: Array[String] = ["", "stone", "iron_pickaxe", "iron_sword", "bow", "pistol"]
++
++
++func _player_with(model: String, id: String) -> Player:
++	var player: Player = auto_free((load("res://scenes/player.tscn") as PackedScene).instantiate())
++	add_child(player)
++	player._items = GameData.load_json(GameData.ITEMS_PATH)
++	player._blocks = GameData.load_json(GameData.BLOCKS_PATH)
++	player.inventory = Inventory.new(player._items, 3, 3)
++	if id != "":
++		player.inventory.add(id, 1)
++	player._figure = Figure.create(model, Player.BODY_HEIGHT, Color.ORANGE)
++	player._body.add_child(player._figure)
++	player._update_held()
++	return player
++
++
++func _models() -> Array[String]:
++	var models: Array[String] = [String(GameData.load_json(GameData.PLAYER_PATH)["model"])]
++	for entry: Dictionary in GameData.load_json(GameData.CLASSES_PATH)["classes"].values():
++		models.append(String(entry["model"]))
++	return models
++
++
++## Höchster Punkt des Arms oberhalb des Ellbogens, 1 = unterer Bildrand, größer = darunter.
++func _shoulder(player: Player) -> float:
++	var highest: float = 99.0
++	for at: Vector3 in player._arm.mesh.get_faces():
++		if at.y > 0.0:
++			var eye: Vector3 = player._camera.to_local(player._arm.to_global(at))
++			if eye.z < -0.001:
++				highest = minf(highest, -eye.y / -eye.z / tan(deg_to_rad(player._camera.fov / 2.0)))
++	return highest
++
++
++func test_there_is_always_a_hand_and_never_a_shoulder() -> void:
++	assert_int(_models().size()).is_equal(6)
++	for model: String in _models():
++		for id: String in KINDS:
++			var player: Player = _player_with(model, id)
++			assert_object(player._arm).is_not_null()
++			assert_object(player._arm.mesh).is_same((player._figure.find_child("arm-right", true, false) as MeshInstance3D).mesh)
++			assert_that((player._arm.material_override as ShaderMaterial).get_shader_parameter("cloth")).is_equal(Color.ORANGE)
++			for part: float in [0.0, 1.0]:
++				player._swing_to(part)
++				var fist: Vector3 = player._arm.transform * Figure.FIST
++				assert_vector(fist).is_equal_approx(player._hand.transform * player._fist, Vector3.ONE * 0.001)
++				assert_float(_shoulder(player)).override_failure_message("%s mit '%s': Schulter im Bild" % [model, id]).is_greater(1.05)
++			player.free()
++
++
++func test_hand_shows_only_in_first_person() -> void:
++	var player: Player = _player_with("gatherer", "stone")
++	assert_bool(player._arm.is_visible_in_tree()).is_true()
++	player._set_third_person(true)
++	assert_bool(player._arm.is_visible_in_tree()).is_false()
++	player._set_third_person(false)
++	assert_bool(player._arm.is_visible_in_tree()).is_true()
++
++
++func test_landing_and_shot_move_the_hand_but_not_the_camera() -> void:
++	var player: Player = _player_with("gatherer", "pistol")
++	var eye: Transform3D = player._camera.transform
++	player._dip = 0.14
++	for i: int in 6:
++		player._sway_hand(1.0 / 60.0)
++	assert_float(player._sway.position.y).is_less(-0.035)
++	player.flash(0.5)
++	assert_float(player._sway.position.z).is_greater(0.04)
++	for i: int in 36:
++		player._sway_hand(1.0 / 60.0)
++	assert_vector(player._sway.position).is_equal_approx(Vector3.ZERO, Vector3.ONE * 0.003)
++	assert_that(player._camera.transform).is_equal(eye)
++
++
++func test_a_step_down_is_no_fall() -> void:
++	var figure: Figure = auto_free(Figure.create("gatherer", 1.8, Color.WHITE))
++	add_child(figure)
++	assert_int(figure.lift(true, 0.0)).is_equal(0)
++	assert_int(figure.lift(false, -4.4)).is_equal(0)
++	assert_int(figure.lift(false, -6.0)).is_equal(-1)
++	assert_int(figure.lift(false, 4.8)).is_equal(1)
++	figure.play(Figure.animation_for(true, true, false, false, 1))
++	assert_str(figure._shown).is_equal("jump")
++	assert_int(figure.lift(false, -2.0)).is_equal(-1)
++	assert_int(figure.lift(true, -2.0)).is_equal(0)
++
++
++func test_every_model_can_jump_and_stands_straight_again() -> void:
++	var count: int = 0
++	for file: String in ResourceLoader.list_directory(Figure.MODEL_DIR):
++		if not file.ends_with(".glb"):
++			continue
++		count += 1
++		var figure: Figure = auto_free(Figure.create(file.get_basename(), 1.8, Color.WHITE))
++		add_child(figure)
++		for pose: String in Figure.POSES:
++			assert_int(Figure.POSES[pose].size()).is_equal(6)
++			figure.play(pose)
++			for i: int in 8:
++				figure._animations.advance(0.05)
++			for part: String in Figure.POSES[pose]:
++				var limb := figure.find_child(part, true, false) as Node3D
++				assert_vector(limb.rotation_degrees).is_equal_approx(Figure.POSES[pose][part], Vector3.ONE * 0.5)
++		figure.play("idle")
++		for i: int in 8:
++			figure._animations.advance(0.05)
++		assert_float((figure.find_child("leg-left", true, false) as Node3D).rotation_degrees.length()).is_less(1.0)
++	assert_int(count).is_equal(14)

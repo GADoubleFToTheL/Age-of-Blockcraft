@@ -18,7 +18,7 @@
 		"points": 10,
 		"cost": { "wood": 10, "flint": 3 },
 		"requires": [],
-		"description": "Voraussetzung für die Bronzezeit.",
+		"description": "Du kannst Fackeln herstellen. Voraussetzung für die Bronzezeit.",
 		"effects": []
 	},
 	"paths": {
