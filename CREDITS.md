@@ -109,7 +109,7 @@ Welche Datei aus welcher Aufnahme entstand, steht einzeln in `assets/sounds/quel
 - Schritte auf Erde und Stein: Fantozzi, aufbereitet von qubodup
   (https://opengameart.org/content/fantozzis-footsteps-grasssand-stone)
 
-Musik in `assets/music/`, alles CC0, nur im Ganzen leiser oder lauter gestellt (`data/settings.json`):
+Musik in `assets/music/`, alles CC0, nur im Ganzen leiser oder lauter gestellt (`data/settings.json`), zwei Stücke sind gekürzt:
 
 | Stück | Urheber | Seite: opengameart.org/content/… |
 |---|---|---|

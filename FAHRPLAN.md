@@ -234,13 +234,13 @@ Bauauftrag für 5.1 und 5.3 bis 5.6: `tools/bau/entwurf_5_oberflaeche.md`, so so
 - [x] **6.1 Karte hörbar, Befehle bestätigt** (klein) – fertig am 24.12.2026, Dauer rund 1 Std.
   Ergebnis: In der Karte hörst du dein Dorf arbeiten und kämpfen, so laut wie nötig und beim Herauszoomen leiser (Zoom 10: −27, Zoom 35: −29, Zoom 80: −33 LUFS im Mittel). Auswählen klingt wie ein Tipp auf Holz, ein Befehl wie zwei Holzschläge nach oben, ein Angriffsbefehl wie zwei Trommelschläge mit Klinge. Geht ein Befehl nicht, bleibt er stumm. Die Töne sind gemessen, nicht angehört.
   Zum Ausprobieren: Mit Tab in die Karte, ein paar Leute mit der Maus auswählen und mit der rechten Maustaste losschicken; dann herauszoomen und auf die Arbeit hören.
-- [~] **6.2 Umgebungsgeräusche** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+- [x] **6.2 Umgebungsgeräusche** (mittel) – fertig am 25.12.2026
   Ergebnis: Die Welt ist nie mehr totenstill. Draußen hört man leise Wind und ab und zu einen Vogel, unter der Erde ein dumpfes Rauschen mit seltenen Tropfen, nahe an einem Dorf Feuer und Leute. Das wechselt in 3 Sekunden weich, in der Karte nach der Bildmitte, und schweigt im Esc-Menü. Es hängt am Regler „Geräusche“. Gemessen: −42 LUFS draußen, unter Tage und am Dorf (verlangt: zwischen −50 und −36).
-  Zum Ausprobieren: Musik auf 0 stellen, draußen stehen bleiben, dann vier Blöcke tief graben und danach neben das Hauptlager gehen.
-- [~] **6.3 Mehr Musik, Kampfmusik** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+  Zum Ausprobieren: Musik auf 0 stellen, draußen stehen bleiben, dann sechs Blöcke tief graben und danach neben das Hauptlager gehen.
+- [x] **6.3 Mehr Musik, Kampfmusik** (mittel) – fertig am 25.12.2026
   Ergebnis: Elf ruhige Stücke (27 Minuten) statt drei, nie zweimal dasselbe hintereinander. Wird in deiner Nähe gekämpft, wechselt die Musik in 2 Sekunden zu einem von drei Kampfstücken, 30 Sekunden nach dem letzten Treffer wird es wieder ruhig. Ob die Stücke passen, entscheidest du beim Hören: Hier sind sie nur gemessen.
   Zum Ausprobieren: Zum Gegner-Dorf laufen und jemanden schlagen, dann 30 Sekunden weglaufen.
-- [~] **6.4 Jede Handlung klingt** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+- [x] **6.4 Jede Handlung klingt** (mittel) – fertig am 25.12.2026
   Ergebnis: Alles, was die Figur tut, klingt jetzt: springen, aufkommen, danebenschlagen, Bogen spannen und lösen, Block aufheben, Sachen nehmen und ablegen, Rüstung anlegen, herstellen, umwandeln, Fenster und Karte auf und zu. Klopft es dumpf, geht etwas gerade nicht. Wer getroffen wird, ruft; die eigene Figur hat eigene Stimmen. Stumm sind nur Ansicht, Zoom, Vollbild und Speichern.
   Zum Ausprobieren: Inventar öffnen, einen Gegenstand hin- und herlegen, dann draußen springen und mit E ins Leere greifen.
 

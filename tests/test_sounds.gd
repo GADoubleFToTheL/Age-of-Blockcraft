@@ -153,7 +153,12 @@ func test_windows_map_and_bow_answer() -> void:
 	ability.pressed = true
 	player._handle_ability_input(ability)
 	assert_array(_heard()).contains(["denied"])  # beim Bauen gehen Fähigkeiten nicht, und das hört man
+	player._interaction._place_selected()
+	assert_array(_heard()).contains(["denied"])
 	player._build_mode.set_active(false)
+	player.inventory.select(range(9).filter(func(i: int) -> bool: return player.inventory.get_slot(i).is_empty())[0])
+	player._interaction._place_selected()
+	assert_array(_heard()).contains(["denied"])  # mit leerer Hand auch
 	player.inventory.add("bow", 1)
 	player.inventory.select(range(9).filter(func(i: int) -> bool: return player.inventory.get_slot(i).get("item") == "bow")[0])
 	_heard()

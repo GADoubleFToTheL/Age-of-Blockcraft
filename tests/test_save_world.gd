@@ -732,7 +732,7 @@ func test_only_yes_tears_a_house_down() -> void:
 	assert_dict(village.stock).is_empty()
 	Sounds._get_node()._last.clear()
 	await _click(window._yes.get_global_rect().get_center())
-	assert_bool(is_instance_valid(barracks)).is_false()
+	assert_bool(Combat.is_alive(barracks)).is_false()  # gelöscht wird es erst am Ende des Bildes
 	assert_object(player._window).is_null()
 	assert_dict(village.stock).is_equal({"wood": 20, "stone": 10})
 	assert_str(hint.text).is_equal("Kaserne abgerissen: 20 Holz, 10 Stein wieder im Vorrat")
