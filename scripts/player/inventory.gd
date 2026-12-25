@@ -158,6 +158,19 @@ func stow() -> bool:
 	return done
 
 
+## Räumt nur das Raster zurück in die Felder. false = nicht alles passt hinein, dann bleibt alles, wie es ist.
+func clear_grid() -> bool:
+	var before: Array = [_slots.duplicate(), grid.duplicate()]
+	for i: int in grid.size():
+		grid[i] = _stowed(grid[i])
+	var done: bool = grid.all(func(cell: Dictionary) -> bool: return cell.is_empty())
+	if not done:
+		_slots.assign(before[0])
+		grid.assign(before[1])
+	changed.emit()
+	return done
+
+
 ## Legt ein ganzes Feld ins Inventar zurück; gibt den Rest zurück, der keinen Platz fand.
 func _stowed(slot: Dictionary) -> Dictionary:
 	if slot.is_empty():

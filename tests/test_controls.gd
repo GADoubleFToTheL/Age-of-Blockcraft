@@ -289,11 +289,11 @@ func test_the_running_game_follows() -> void:
 	assert_object(player._window).is_same(hud.inventory_window)
 	await _press(KEY_N)
 	assert_object(player._window).is_null()
-	# Reiter im Tuch der Forschung: Die andere Seite geht auf, und ihre eigene Taste schließt sie. „Ziele“ hat keine, dort ist es die der Forschung.
+	# Reiter im Tuch der Forschung: Die andere Seite geht auf, und ihre eigene Taste schließt sie. „Ziele“ hat keine, dort ist es Esc.
 	await _press(KEY_H)
 	assert_object(player._window).is_same(hud.research_tree)
 	for page: Array in [[hud.research_tree, "class_tree", hud.class_tree, KEY_U], [hud.research_tree, "magic", hud.magic_tree, KEY_L],
-			[hud.magic_tree, "goals", player._goals, KEY_H], [player._goals, "class_tree", hud.class_tree, KEY_U]]:
+			[hud.magic_tree, "goals", player._goals, KEY_ESCAPE], [player._goals, "class_tree", hud.class_tree, KEY_U]]:
 		player._set_window(page[0], "research")
 		var tab: Array = page[0]._frame.head.find_children("*", "Button", true, false).filter(func(one: Button) -> bool: return one.text == ResearchTree.PAGES[page[1]])
 		(tab[0] as Button).pressed.emit()
@@ -301,6 +301,11 @@ func test_the_running_game_follows() -> void:
 		assert_array([page[0].visible, page[2].visible]).is_equal([false, true])
 		await _press(page[3])
 		assert_object(player._window).is_null()
+	# Auf jeder anderen Seite springt eine Taste auf ihre.
+	player._show_page("goals")
+	for page: Array in [[KEY_H, hud.research_tree], [KEY_L, hud.magic_tree], [KEY_U, hud.class_tree], [KEY_H, hud.research_tree], [KEY_H, null]]:
+		await _press(page[0])
+		assert_object(player._window).is_same(page[1])
 	# Taste eines Fensters auf der Maus: Der Klick schließt es auch dann, wenn er mitten hineingeht. Rechts bedient Inventar und Lager.
 	Controls.rebind("inventory", MOUSE_BUTTON_XBUTTON1)
 	Controls.rebind("interact", MOUSE_BUTTON_RIGHT)

@@ -36,7 +36,8 @@ func setup(world: WorldAccess) -> void:
 	for section: Vector3i in world.saved_sections:
 		var tile := Vector2i(section.x, section.z)
 		# Auch die Oberfläche muss da sein: Was noch nicht geladen ist, sieht aus wie Luft
-		var box := AABB(Vector3(tile.x * TILE, -WorldGenerator.HEIGHT_AMPLITUDE, tile.y * TILE), Vector3(TILE, 2.0 * WorldGenerator.HEIGHT_AMPLITUDE + 1.0, TILE))
+		var lowest: int = world.generator.lowest
+		var box := AABB(Vector3(tile.x * TILE, lowest, tile.y * TILE), Vector3(TILE, world.generator.highest - lowest + 1, TILE))
 		_unread[tile] = (_unread.get(tile, box) as AABB).merge(AABB(section * TILE, Vector3.ONE * TILE))
 	_image.fill(UNTOUCHED)
 	_texture = ImageTexture.create_from_image(_image)

@@ -16,9 +16,10 @@ Alle Tasten hier sind Vorgaben. Der Spieler kann sie umlegen (siehe 6f).
   Einheiten mit Auswahlrechteck markieren, Rechtsklick = Befehl (bewegen, abbauen, angreifen, bauen).
   Gebäude-Platzierung und Forschungsmenü sind hier am bequemsten.
   Ein Klick auf ein eigenes Gebäude oder eine Baustelle öffnet sein Fenster: Name, Leben oder Baufortschritt, was es bringt. Soldaten bildet
-  man auch von hier aus, bezahlt wird wie beim Bauen erst aus dem Dorf-Vorrat, dann aus dem Rucksack. Was die Figur in die Hand nehmen muss
+  man auch von hier aus, bezahlt wird wie beim Bauen erst aus dem Dorf-Vorrat, dann aus dem Inventar. Was die Figur in die Hand nehmen muss
   (Rohstoffe herausnehmen, herstellen, verzaubern, umwandeln), geht nur vor Ort, und das steht dann im Fenster. Es soll im Kampf nicht stören:
   Wer vor dem Haus steht, geht beim Klick vor, Ziehen öffnet nie ein Fenster, und ein Klick daneben schließt es und gilt gleich.
+  Solange es offen ist, ist die Gebäude-Leiste weg.
   Ganz unten im Fenster bricht man einen Bau ab (ein Klick, alles kommt zurück) oder reißt ein fertiges Haus ab: Nach einer Rückfrage kommt
   die Hälfte zurück, je Rohstoff abgerundet, auch bei einem beschädigten (`"demolish_share"` in `data/work.json`). Beides geht in den
   Dorf-Vorrat und zählt nicht als gesammelt, bringt also keine Forschungspunkte. Stehen bleiben das letzte fertige Lager, sonst wäre das
@@ -82,7 +83,7 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
 - **Freund und Feind:** Über Leuten und Gebäuden des Gegners steht immer ein Lebensbalken mit hellem Rand und weißem Dreieck, auch aus der
   Ferne und in der Karte. So erkennt sie auch, wer Rot und Grün schlecht unterscheidet. Eigene zeigen den Balken erst, wenn etwas fehlt.
 
-## 2c. Einwohner und Platz
+## 2c. Leute und Platz
 
 Gilt für dich und das Gegner-Volk gleich:
 - Jeder Sammler und jeder Soldat braucht einen Platz. Anfangs hat ein Dorf 4, jede Hütte bringt 5 dazu, die Forschung
@@ -100,7 +101,7 @@ Gilt für dich und das Gegner-Volk gleich:
   Beim nächsten Treffer hören alle auf: Zwei Leute reparieren schneller, als vier Keulenkämpfer zuschlagen, ein Lager wäre sonst für kleine
   Trupps unbesiegbar. Beim Gegner gilt dasselbe. Sein Anführer repariert nicht, deine Figur auch nicht (nur mit Fähigkeiten der Klasse).
 - Fällt ein Haus, in dem noch ausgebildet wird, kommt der Preis dieser Leute ganz in den Vorrat zurück.
-- Oben links steht „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten auf eine Hütte)“, darunter der Vorrat: je Rohstoff ein
+- Oben links stehen Zeitalter, Forschungspunkte (ihr Bild mit Zahl) und „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten auf eine Hütte)“, darunter der Vorrat: je Rohstoff ein
   Bild mit Zahl, höchstens zwei Reihen, Leeres fehlt. Reichte das bis zum Kasten „Nächster Schritt“, werden es mehr.
 - In der Karte steht unten je Gebäude eine Kachel mit Bild, Name und Preis, was fehlt, ist orange. Beim Zeigen steht darüber, was das Gebäude
   bringt und in Worten, was noch fehlt. In Kaserne und Hütte ist jede Einheit so eine Kachel: Ein Klick bildet sie aus.
@@ -190,17 +191,19 @@ Einheitentypen** („alle Schwertkämpfer: Schärfe I").
 - **Magie:** eigener Baum (siehe oben)
 - **Raketen:** roter Faden durch die Technik-Zeitalter
 
-**Forschungsbaum (Taste R):** Forschungen kosten **Forschungspunkte (FP)** und etwas Rohstoffe und wirken sofort.
+**Forschungsbaum (Taste R):** Forschungen kosten **Forschungspunkte** und etwas Rohstoffe und wirken sofort.
 Punkte gibt es durch:
 - **Forschungsgebäude** (Denkerhütte): Punkte pro Sekunde
 - **Sammeln:** jeder Rohstoff, der im Dorf-Vorrat ankommt, bringt etwas (`research_value` in `items.json`)
 - **Meilensteine** (`data/milestones.json`): einmalige Punkte für 25 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
-  Einwohner), Rohstoffe (z. B. erstes Kupfer, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
+  Leute), Rohstoffe (z. B. erstes Kupfer, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
 
 Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
-stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte. **Forschung, Magie, Klasse und Ziele** sind Reiter eines
-Fensters, die Tasten `R`, `M` und `K` führen direkt zu ihrer Seite. **Ziele** zeigt alle Meilensteine mit Haken, Punkten und Stand („12/50“) und
+stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte und zeigt seinen Preis immer; fehlt noch eine Forschung, hängt
+ein Schloss daran. Beim Zeigen steht unten, was eine Forschung bringt, was sie freischaltet („Neu: Schmiede, Speerträger …“, aus den Daten) und alles,
+was noch fehlt. **Forschung, Magie, Klasse und Ziele** sind Reiter eines Fensters, die Tasten `R`, `M` und `K` führen direkt zu ihrer Seite, auch von
+einer anderen aus. **Ziele** zeigt alle Meilensteine mit Haken, Punkten und Stand („12/50“) und
 darüber, was im laufenden Zeitalter neu ist (`"news"` in `ages.json`). Abzuholen ist dort nichts, die Punkte kommen von selbst.
 
 **Ein neues Zeitalter wird gefeiert:** Nach dem Klick auf „Aufsteigen“ geht das Fenster zu, und oben rollt für zehn Sekunden ein Banner auf: der Name
@@ -211,10 +214,12 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 
 **Herstellen im Raster.** Das Inventar (Taste I) hat ein Raster mit 2×2 Feldern, **Werkbank** und **Schmiede**
 (Taste E) eines mit 3×3. Man legt Rohstoffe in einem Muster hinein und nimmt das Ergebnis heraus.
-- Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte.
+- Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte. Ziehen mit
+  gehaltener Taste geht auch: Losgelassen wird über dem Feld, in das der Stapel soll.
 - Rechts im Fenster stehen alle Rezepte als Bilder (`data/recipes.json`, eigene Rezepte), jede Gruppe in eigenen Reihen: Grundlagen, Holz,
-  Stein, Bronze, Eisen, Pulver. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt. Ein Klick legt das
-  Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
+  Stein, Bronze, Eisen, Pulver. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt, bei einer
+  Forschung auch die Taste dorthin. Es zählt nur, was man bei sich hat; liegt Fehlendes im Dorf-Vorrat, steht dabei, dass man es am Lager holt. Ein Klick legt das Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Was von etwas anderem noch dort
+  liegt, geht dabei zurück ins Inventar; passt es nicht hinein, bleibt alles, wie es ist. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Stein-Werkzeug braucht die Forschung Steinwerkzeug. Bronze und Eisen gehen nur an der Schmiede und nach der
   passenden Forschung.
 - Bezahlt wird nur aus dem Inventar. Am **Lager** (Taste E) nimmt man Rohstoffe aus dem Dorf-Vorrat heraus: je Sorte ein Feld mit Zahl,
@@ -253,10 +258,11 @@ Teilen.
 - **Startbildschirm:** Dahinter lebt ein Dorf im Abendlicht, die Kamera umkreist es langsam (`data/menu.json`: Lage, Häuser, Leute, Bäume, Kamera). Bei
   Grafik „Niedrig“ und auf einem PC, der nicht mitkommt, ist es ein stehendes Bild.
   - „Weiterspielen“ lädt mit einem Klick den jüngsten Stand, der sich laden lässt; welcher das ist, steht darunter. „Neues Spiel“ nimmt den ersten leeren
-    der drei Plätze, sonst wählt der Spieler in der Liste. Danach kommen Modus, Schwierigkeitsgrad (siehe 7) und Klasse (siehe 6e).
+    der drei Plätze, sonst wählt der Spieler in der Liste. Danach kommen Modus mit der Zahl der Welt (siehe 6j), Schwierigkeitsgrad (siehe 7) und
+    Klasse (siehe 6e).
   - „Spielstände“ ist die Liste aller drei Plätze mit „Weiterspielen“, „Neues Spiel“ und „Löschen“.
-  - Ab dem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse man auf welchem Grad schon gewonnen hat (siehe 7).
-  - Esc geht auf jeder Seite dorthin, wohin auch „Zurück“ führt. Alles geht auch mit Pfeiltasten und Enter.
+  - Ab dem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse man auf welchem Schwierigkeitsgrad schon gewonnen hat (siehe 7).
+  - Esc geht auf jeder Seite dorthin, wohin auch „Zurück“ führt. Alles geht auch mit Pfeiltasten und Enter: Der gewählte Knopf hat einen goldenen Rand, lange Texte rollen mit den Pfeiltasten.
 - **Löschen** räumt nach einer Rückfrage den ganzen Platz. Die Dateien bleiben mit neuem Namen im Ordner der Spielstände, das Spiel zeigt sie nur nicht mehr.
 - **Mitwirkende und Lizenzen:** Der Text aus `assets/lizenzen.txt`, dieselbe Datei wie `LIZENZEN.txt` in der ZIP.
 - Danach steht ein Ladebild mit Balken und dem Ziel des Modus, bis die Landschaft fertig ist (höchstens rund 10 Sekunden, dann genügt das Land
@@ -302,9 +308,9 @@ Teilen.
   Meldungen an den Spieler, geöffnete Fenster, Angriffe und Fehler. Die letzten fünf bleiben. Endete das Spiel nicht normal, steht das beim nächsten
   Start auf dem Startbildschirm, mit dem Knopf „Bericht-Ordner öffnen“. Verschickt wird nichts.
 - Bewusst einfach: Einheiten merken sich Ort, Leben, Getragenes und den Befehl des Spielers – nicht, was sie in dem
-  Augenblick gerade taten. Fliegende Pfeile gehen verloren. Die Landschaft ist in jedem neuen Spiel dieselbe.
+  Augenblick gerade taten. Fliegende Pfeile gehen verloren.
 - Solange das Menü (Esc) offen ist, steht das Spiel still.
-- Offen (Vorschläge): zufällige Landschaft je Spiel, Spielstand umbenennen.
+- Offen (Vorschlag): Spielstand umbenennen.
 
 ## 6c. Schusswaffen (Pulverzeit)
 
@@ -421,7 +427,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   auf eine Wand aus Blöcken, steht sie an deren Fuß (bis zu drei Blöcke tiefer), bei einem Haus sagt ein Hinweis, dass sie auf den Boden gehört.
   Der kürzeste Klick nimmt sie zurück. Sie leuchtet immer, gut fünf Blöcke weit, im Freien und im Stollen, am hellen Tag im Freien nur schwach. Leute, Pfeile und Klicks in der
   Karte gehen hindurch, und neben ihr wachsen Bäume nach. Auf dem Platz eines gefällten Baums hält sie ihn nur auf, bis sie weg ist.
-  Freie Leute graben nicht unter ihr. Wer selbst den Boden darunter weggräbt oder ein Haus darüberbaut, verliert sie; eine Sprengung bringt sie in den Rucksack. Der Gegner stellt keine auf.
+  Freie Leute graben nicht unter ihr. Wer selbst den Boden darunter weggräbt oder ein Haus darüberbaut, verliert sie; eine Sprengung bringt sie ins Inventar. Der Gegner stellt keine auf.
 - Am ersten Abend jedes Spielstarts sagt ein Hinweis, dass Fackeln Licht machen und freie Leute nahe am Lager bleiben, aber nur, solange keine Fackel steht.
 - Auf die Arbeit wirkt nur die Nacht: Freie Leute suchen sie sich dann zuerst nahe am Lager (2b). Am Kampf ändern Tageszeit und Dunkelheit nichts.
 - **Unter der Erde ist es dunkel.** In Treppe und Stollen nimmt das Licht hinter dem letzten Stück Himmel über fünf Blöcke ab. Tief unten ist es zu
@@ -459,6 +465,24 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - Eine Figur blitzt höchstens alle 0,35 Sekunden, egal wie viele auf sie einschlagen, und alle Explosionen zusammen ebenso: Schneller als dreimal je Sekunde
   darf nichts blinken.
 
+## 6j. Die Welt: vier Landschaften und Seen
+
+Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behalten ihre alte Welt, Block für Block.
+
+- **Jedes neue Spiel ist eine andere Gegend.** Sie entsteht aus einer Zahl von 1 bis 999999. Auf der Seite mit den Spielmodi lässt sie sich eintippen,
+  leer heißt: irgendeine. Dieselbe Zahl gibt immer dieselbe Welt, auch mit anderem Modus oder Schwierigkeitsgrad. „Noch eine Partie“ nimmt eine neue. Das
+  Menü (Esc) zeigt sie unten an, so kann man eine schöne Welt weitergeben.
+- **Vier Landschaften**, jede mit eigenem Boden und eigenen Bäumen: Wiese mit runden und schlanken Laubbäumen, Nadelwald auf braunem Waldboden, Sandland mit
+  flachen Schirmkronen, Gebirge mit nacktem Fels an den steilen Hängen, oben Schnee und weiße Tannen. Fels und Schnee geben Stein, Waldboden gibt Erde, Sand gibt Sand.
+- **Beide Dörfer haben es gleich gut:** ebener Platz, genug Bäume, jedes Erz in der Nähe, Seen frühestens nach 24 Blöcken. Das rote Dorf liegt immer 160 Blöcke
+  weit weg, aber jedes Mal in einer anderen Richtung.
+- **Seen** liegen alle gleich hoch und sind einen Block tief. Man watet hindurch, mit 0,7 des Tempos (`"speed"` bei `water` in `data/blocks.json`), auch im
+  Sprung. Das gilt für die Figur, beide Völker und jeden Angriff: Ein See hält niemanden auf, er bremst nur.
+- **Wasser läuft nach.** Wer am Ufer gräbt, verlängert den See, höchstens um 64 Felder auf einmal. Den Grund eines Sees und die letzte Wand vor einem tiefen
+  Loch kann niemand wegnehmen, auch keine Rakete: „Hier würde Wasser einbrechen“. Ein Block im Wasser ist Weg oder Damm; nimmt man ihn weg, ist das Wasser
+  wieder da. Fließendes Wasser, Schwimmen und Eimer gibt es bewusst nicht.
+- **Im und direkt am Wasser steht kein Haus,** und eine Fackel geht darin aus. Sammler graben weder am Ufer noch unter einem See.
+
 ## 7. Gegner
 
 KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mit Technik- oder Magie-Schwerpunkt.
@@ -470,9 +494,10 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Soldaten aus der Kaserne: Keulenkämpfer (Steinzeit), Speerträger (Bronzezeit), Schwertkämpfer und Bogenschütze (Eisenzeit).
 - Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind. Das Fenster dazu zieht Bilanz:
   Spielzeit, Zeitalter, besiegte Gegner (egal, wer sie besiegt hat), selbst abgebaute Blöcke, Klasse und Stufe, Stärke des Gegners, verlorene Leute
-  (die Figur zählt nicht). Das Spiel merkt sich, mit welcher Klasse man auf welchem Grad schon gewonnen hat. Es zählt der leichteste Grad, auf dem die
-  Partie lief, sonst stellte man kurz vor dem Sieg auf „Schwer“. „Noch eine Partie“ geht gleich weiter: derselbe Modus, nach einem Sieg eine Stufe
-  schwerer, nach einer Niederlage auf demselben Grad. Vorher wird gespeichert, danach wählt man nur noch die Klasse.
+  (die Figur zählt nicht). Das Spiel merkt sich, mit welcher Klasse man auf welchem Schwierigkeitsgrad schon gewonnen hat. Es zählt der leichteste, auf dem die
+  Partie lief, sonst stellte man kurz vor dem Sieg auf „Schwer“. „Noch eine Partie auf Schwer“ geht gleich weiter: derselbe Modus, nach einem Sieg der
+  nächste Schwierigkeitsgrad, nach einer Niederlage derselbe. Vorher wird gespeichert, danach wählt man nur noch die Klasse. Wer lieber weiterspielt, hat
+  kein Ziel mehr: Auf dem Ladebild und als Hinweis steht dann „Gewonnen – du spielst weiter.“
 - Ein Lager hat auf beiden Seiten 3200 Leben (`health`), damit niemand nach zwei Minuten mit bloßen Händen gewinnt: Allein und ohne Waffe
   dauert es länger als eine Viertelstunde. Acht Schwertkämpfer brauchen gut eine halbe Minute.
   Die ersten vier Angreifer brauchen für ein unverteidigtes Lager rund vier Minuten (vorher 24 Sekunden), zwei auf „Leicht“ acht.
@@ -547,7 +572,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Der Spieler hat eine Figur, die nach einer Niederlage wieder am Lager steht. Jetzt hat das Rote Volk auch so jemanden: den Anführer mit
   der goldenen Krone. 30 Sekunden nach einer Niederlage (`return_seconds` bei `leader` in `data/ai.json`) steht er wieder da, angekündigt
   von drei Trommelschlägen, solange noch ein Lager steht. Fällt das letzte Lager oder ist die Partie gewonnen, verschwindet er; sonst liefe
-  er der Figur bis nach Hause nach. Er braucht wie die Figur keinen Platz im Dorf.
+  er der Figur bis nach Hause nach. „Anführer besiegt“ steht oben links nur, wenn ihn wirklich schon einmal jemand besiegt hat. Er braucht wie die Figur keinen Platz im Dorf.
 - Er wirft Speere, 5 Blöcke weit: Mit bloßer Faust wäre jeder vor ihm sicher, der auf das Dach oder auf drei Blöcke Erde steigt.
   150 Leben, 6 Schaden alle 1,2 Sekunden, auf jeder Stufe gleich (`leader` in `data/units.json`).
 - Wände halten seinen Speer nicht auf, und wie hoch oder tief das Ziel ist, zählt nicht, nur die Entfernung am Boden. Sonst wäre man neben
@@ -633,7 +658,7 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
   Jede Figur ist an einem Merkmal zu erkennen, jeder Soldat hält seine Waffe (`"weapon"`). Blau oder Rot (`"cloth"` in `data/player.json` / `data/ai.json`) färbt nur Kleidung und Armbinden.
 - Gebäude: je ein eigenes Modell in `assets/buildings/` (Stil in `tools/malen/STIL.md`), Zuordnung als `"model"` in `data/buildings.json`. Jedes hat einen eigenen Umriss und ein Zeichen
   für seine Aufgabe, nur der Stoff trägt die Volksfarbe. Eine Baustelle wächst Schicht für Schicht, Öfen rauchen und das Mühlrad dreht sich, solange gearbeitet wird.
-- Gegenstände: eigene Bilder in `assets/items/` (Stil in `tools/malen/STIL_BILDER.md`), Zuordnung als `"icon"` in `data/items.json`. Fenster: Rundhölzer mit Seil, blaues Tuch mit dem Namen, helle Bretter zum Drücken, ein gemeinsames Aussehen in `assets/ui/theme.tres`. Gewählt ist blau mit hellem Rand, erledigt grün mit Haken, was fehlt orange mit Worten: nie die Farbe allein.
+- Gegenstände: eigene Bilder in `assets/items/` (Stil in `tools/malen/STIL_BILDER.md`), Zuordnung als `"icon"` in `data/items.json`. Fenster: Rundhölzer mit Seil, blaues Tuch mit dem Namen, helle Bretter zum Drücken, ein gemeinsames Aussehen in `assets/ui/theme.tres`. Gewählt ist blau mit hellem Rand, erledigt grün mit Haken, was fehlt orange mit Worten: nie die Farbe allein. Was ein offenes Fenster anschneiden würde, ist so lange ausgeblendet, was frei daneben steht, bleibt.
 - Himmel, Licht und Dunst je Tageszeit in `data/daylight.json` (siehe 6g); Dunst schaltbar über `"fog"` bei `"graphics"` in `data/settings.json` (in der Karte ist er
   immer an: Er verdeckt, wo der Boden aufhört), glatte Kanten ebenso über `"smooth"`.
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).

@@ -48,6 +48,7 @@ var _advances: Dictionary[int, PictureButton] = {}  ## Zeitalter -> „Aufsteige
 var _status: Label  ## Klasse, Stufe und Erfahrung
 var _respec: PictureButton
 var _info: Label
+var _news: Dictionary[String, String] = {}  ## Forschung -> news_of
 var _pointed: String = ""  ## Kachel unter der Maus: id, ADVANCE oder RESPEC
 var _refresh_queued: bool = false
 
@@ -74,6 +75,9 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 		_points = _add_amount("Forschungspunkte", load("res://assets/ui/points.png"))
 		for item_id: String in ["mana", "crystal"] if magic else []:
 			_amounts[item_id] = _add_amount(items[item_id]["name"], ItemSlot.icon_of(items[item_id]))
+		var data: Array = [GameData.BUILDINGS_PATH, GameData.UNITS_PATH, GameData.RECIPES_PATH].map(GameData.load_json)
+		for id: String in _techs:
+			_news[id] = news_of(id, data[0], data[1], data[2], items)
 	else:
 		_points = _add_text(_frame.head)
 	_canvas = Control.new()
@@ -257,6 +261,19 @@ static func picture_of(tech: Dictionary, techs: Dictionary) -> Texture2D:
 	return AbilitySlot.icon_of(ability)
 
 
+## Was diese Forschung freischaltet: Gebäude, Einheiten und Rezepte, die sie nennen ("requires_tech"), z. B. „Neu: Schmiede, Speerträger,
+## Bronze-Spitzhacke und vier weitere Rezepte.“ mit einem Leerzeichen davor; "" = nichts davon.
+static func news_of(tech_id: String, buildings: Dictionary, units: Dictionary, recipes: Dictionary, items: Dictionary) -> String:
+	const NUMBERS: Array[String] = ["zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"]
+	var needs_it := func(entry: Dictionary) -> bool: return entry.get("requires_tech", "") == tech_id
+	var names: Array = (buildings.values() + units.values()).filter(needs_it).map(func(entry: Dictionary) -> String: return entry["name"])
+	var made: Array = recipes.values().filter(needs_it).map(func(recipe: Dictionary) -> String: return items[recipe["result"]["item"]]["name"])
+	var rest: int = made.size() - 1
+	if rest > 1:  # alle fünf Werkzeuge einer Stufe füllten die Zeile
+		made = [made[0], "%s weitere Rezepte" % (NUMBERS[rest - 2] if rest - 2 < NUMBERS.size() else str(rest))]
+	return "" if names.is_empty() and made.is_empty() else " Neu: %s." % Research.listed(names + made)
+
+
 ## Wie viel davon im Dorf-Vorrat und im Inventar ist (so wird auch bezahlt).
 func _have(id: String) -> int:
 	return floori(_research.points) if id == CostRow.POINTS else _village.get_stock(id) + _inventory.count(id)
@@ -376,16 +393,13 @@ func _refresh_tile(id: String) -> void:
 		_energies[id].text = str(roundi(ability["energy"]))
 
 
-## Fehlt eine Forschung, steht sie statt des Preises da: Mit Sammeln allein geht es dann nicht weiter.
+## Fehlt eine Forschung, hängt ein Schloss daran: Mit Sammeln allein geht es dann nicht weiter. Welche, steht beim Zeigen in der Zeile unten.
 func _refresh_advance() -> void:
 	var board: PictureButton = _advances[_next]
 	var next: Dictionary = _research.next_age()
-	var problem: String = _research.advance_problem(_village, _inventory)
-	_enable_board(board, problem.is_empty())
-	if next.get("required_techs", []).all(func(needed: String) -> bool: return _research.researched.has(needed)):
-		board.show_cost(next.get("advance_cost", {}), _have)
-	else:
-		board.show_note(problem, true)
+	_enable_board(board, _research.advance_problem(_village, _inventory).is_empty())
+	board.show_cost(next.get("advance_cost", {}), _have)
+	board.show_badge("" if next.get("required_techs", []).all(func(needed: String) -> bool: return _research.researched.has(needed)) else "lock")
 
 
 func _refresh_hero() -> void:
@@ -424,11 +438,13 @@ func _describe() -> void:
 		problem = _hero.respec_problem(_village, _inventory)
 	elif not _pointed.is_empty():
 		var tech: Dictionary = _techs[_pointed]
-		text = "%s: %s" % [tech.get("name", _pointed), tech.get("description", "") if _hero == null else _hero.description(_pointed)]
+		text = "%s: %s" % [tech.get("name", _pointed), tech.get("description", "") + _news[_pointed] if _hero == null else _hero.description(_pointed)]
 		problem = _research.research_problem(_pointed, _village, _inventory)
 		if _research.researched.has(_pointed):
 			problem = "erforscht" if _hero == null else "gelernt"
-	_info.text = Controls.fill(text if problem.is_empty() else "%s (%s)" % [text, problem])
+	if not problem.is_empty():  # „(Nur im Kampf · Ab Stufe 4)“ statt zwei Klammern hintereinander
+		text = "%s · %s)" % [text.trim_suffix(")"), problem] if text.ends_with(")") else "%s (%s)" % [text, problem]
+	_info.text = Controls.fill(text)
 	_info.theme_type_variation = &"HelpLabel" if _pointed.is_empty() else &""
 
 

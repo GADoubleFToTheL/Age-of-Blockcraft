@@ -141,7 +141,7 @@ func test_every_step_is_ticked_off() -> void:
 	assert_str(_open()).is_equal("building study")
 	_build("study")
 	assert_str(_open()).is_equal("tech stone_tools")
-	assert_str(_guide.status()).is_equal("Noch 10 Forschungspunkte")
+	assert_str(_guide.status()).is_equal("Es fehlen: 10 Forschungspunkte, 8 Holz, 5 Stein")
 	_village.research.researched["stone_tools"] = true
 	assert_str(_open()).is_equal("building barracks")
 	var barracks: Building = _build("barracks")

@@ -6,7 +6,7 @@ steht Das Dorf ist nach
 fehlt Der letzte Lauf endete nicht normal
 klick 216 198
 warte 5
-klick 375 313
+klick 375 293
 warte 5
 klick 375 460
 warte 5
@@ -18,7 +18,7 @@ taste Escape
 steht Fenster: PauseMenu
 warte 2
 bild 1_menue
-klick 640 372
+klick 640 361
 steht Gespeichert
 taste i
 steht Fenster: InventoryWindow
@@ -55,7 +55,7 @@ steht Ladebild zu
 warte 12
 taste Escape
 steht Fenster: PauseMenu
-klick 640 422
+klick 640 411
 steht Gespeichert
 steht Startbildschirm
 steht Das Dorf ist nach

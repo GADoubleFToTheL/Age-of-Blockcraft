@@ -22,7 +22,6 @@ func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: 
 	custom_minimum_size = tile
 	var box := BoxContainer.new()
 	box.vertical = not lying
-	box.alignment = BoxContainer.ALIGNMENT_CENTER if box.vertical else BoxContainer.ALIGNMENT_BEGIN
 	box.add_theme_constant_override("separation", 8 if lying else 2)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.grow_horizontal = Control.GROW_DIRECTION_BOTH  # ist der Inhalt größer, fehlt auf beiden Seiten gleich viel Rand
@@ -43,6 +42,10 @@ func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: 
 	for line: Control in [title, cost, note]:
 		line.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if lying else Control.SIZE_SHRINK_CENTER
 		lines.add_child(line)
+	if not lying:  # ein Grund braucht hier zwei Zeilen; Bild und Name bleiben oben, damit sie in jeder Kachel der Reihe gleich hoch stehen
+		note.size_flags_horizontal = Control.SIZE_FILL
+		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.visible = false
 	add_child(_badge)
 	_badge.size = Vector2(BADGE, BADGE)
@@ -62,7 +65,7 @@ func show_cost(price: Dictionary, have: Callable, points: int = 0) -> void:
 	note.visible = false
 
 
-## Ein Satz statt des Preises: orange ein Grund („Braucht Bronzewerkzeug“), sonst leise ein Zusatz („Verbesserung“).
+## Ein Satz statt des Preises: orange ein Grund („Ab Bronzezeit“), sonst leise ein Zusatz („Verbesserung“).
 func show_note(text: String, missing: bool = false) -> void:
 	note.text = text
 	note.add_theme_color_override("font_color", WindowFrame.MISSING if missing else WindowFrame.QUIET)
@@ -70,12 +73,17 @@ func show_note(text: String, missing: bool = false) -> void:
 	cost.visible = false
 
 
+## Zeichen in der Ecke: "check", "lock" oder "" = keins.
+func show_badge(picture: String) -> void:
+	_badge.texture = null if picture.is_empty() else load("res://assets/ui/%s.png" % picture)
+
+
 ## LOCKED: blass, mit Schloss. DONE: grün, mit Haken. Beide lassen sich nicht drücken. badge = false lässt das Zeichen weg, wenn schon über
 ## der ganzen Reihe eins steht.
 func set_state(state: State, badge: bool = true) -> void:
 	disabled = state != State.OPEN
 	theme_type_variation = &"DoneTile" if state == State.DONE else &"TileButton"
-	_badge.texture = null if state == State.OPEN else load("res://assets/ui/%s.png" % ("check" if state == State.DONE else "lock"))
+	show_badge("" if state == State.OPEN else "check" if state == State.DONE else "lock")
 	_badge.visible = badge
 	_picture.modulate.a = PALE if state == State.LOCKED else 1.0
 	title.add_theme_color_override("font_color", WindowFrame.QUIET if state == State.LOCKED else WindowFrame.TEXT)

@@ -17,8 +17,13 @@ const BLOCKS: Dictionary = {
 	"leaves": {"drop": null, "plant": true},
 	"clay": {"drop": {"item": "clay", "amount": 1}},
 	"tin_ore": {"age": 2, "required_tool": "stone_tools", "drop": {"item": "tin_ore", "amount": 1}, "ore": {"min_depth": 3, "max_depth": 12}},
-	"torch": {"drop": {"item": "torch", "amount": 1}, "solid": false},
+	"torch": {"drop": {"item": "torch", "amount": 1}, "solid": false, "model": "torch"},
 }
+
+
+class FlatLand extends WorldGenerator:
+	func get_height(_x: int, _z: int) -> int:
+		return 0
 
 
 ## Testwelt aus einzelnen Blöcken; alles andere ist Luft.
@@ -26,7 +31,7 @@ class BlockWorld extends WorldAccess:
 	var cells: Dictionary = {}
 
 	func _init(terrain: VoxelTerrain, block_data: Dictionary) -> void:
-		super(terrain, null, block_data, null)
+		super(terrain, null, block_data, FlatLand.new())
 
 	func block_at(pos: Vector3i) -> String:
 		return cells.get(pos, "")

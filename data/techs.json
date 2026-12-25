@@ -20,7 +20,7 @@
 		"points": 10,
 		"cost": { "wood": 10, "flint": 3 },
 		"requires": [],
-		"description": "Du kannst Fackeln herstellen. Voraussetzung für die Bronzezeit.",
+		"description": "Voraussetzung für die Bronzezeit.",
 		"effects": []
 	},
 	"paths": {
@@ -31,7 +31,7 @@
 		"points": 15,
 		"cost": { "stone": 15 },
 		"requires": [],
-		"description": "Dorfbewohner laufen 20 % schneller.",
+		"description": "Deine Leute laufen 20 % schneller.",
 		"effects": [
 			{ "stat": "unit_speed", "op": "mul", "value": 1.2 }
 		]
@@ -70,7 +70,7 @@
 		"points": 25,
 		"cost": { "wood": 30, "clay": 10 },
 		"requires": ["fire"],
-		"description": "Platz für 5 Dorfbewohner mehr.",
+		"description": "Platz für 5 Leute mehr.",
 		"effects": [
 			{ "stat": "population", "op": "add", "value": 5 }
 		]
@@ -83,7 +83,7 @@
 		"points": 20,
 		"cost": { "stone": 20, "clay": 10 },
 		"requires": ["fire"],
-		"description": "Schaltet die Schmelze frei: Sie macht aus Kupfer- und Zinnerz Bronze.",
+		"description": "Die Schmelze macht aus Kupfer- und Zinnerz Bronze.",
 		"effects": []
 	},
 	"bronze_tools": {
@@ -107,7 +107,7 @@
 		"points": 30,
 		"cost": { "stone": 20, "bronze": 10 },
 		"requires": ["smelting"],
-		"description": "Schaltet den Rennofen frei: Er macht aus Eisenerz Eisen.",
+		"description": "Der Rennofen macht aus Eisenerz Eisen.",
 		"effects": []
 	},
 	"iron_tools": {
@@ -131,7 +131,7 @@
 		"points": 30,
 		"cost": { "crystal": 3 },
 		"requires": ["iron_tools"],
-		"description": "Schaltet Kristallschrein und Runentisch frei. Verzauberungen der Stufe I.",
+		"description": "Verzauberungen der Stufe I.",
 		"effects": []
 	},
 	"rune_lore_2": {
@@ -164,7 +164,7 @@
 		"points": 50,
 		"cost": { "iron": 10, "sulfur": 10 },
 		"requires": ["iron_tools"],
-		"description": "Schaltet die Pulvermühle frei: Sie macht aus Schwefel und Holz Schießpulver. Dazu Pistole und Kugeln (Schmiede) und den Pistolenschützen (Kaserne).",
+		"description": "Die Pulvermühle macht aus Schwefel und Holz Schießpulver.",
 		"effects": []
 	},
 	"machine_guns": {
@@ -175,7 +175,7 @@
 		"points": 80,
 		"cost": { "iron": 20, "gunpowder": 20 },
 		"requires": ["firearms"],
-		"description": "Maschinengewehr (Schmiede) und MG-Schütze (Kaserne): schießen, solange du die Taste hältst.",
+		"description": "Das Maschinengewehr schießt, solange du die Taste hältst.",
 		"effects": []
 	},
 	"rocketry": {
@@ -186,7 +186,7 @@
 		"points": 120,
 		"cost": { "iron": 30, "gunpowder": 40 },
 		"requires": ["machine_guns"],
-		"description": "Raketenwerfer und Raketen (Schmiede) und der Raketenschütze (Kaserne). Explosionen reißen Krater.",
+		"description": "Raketen reißen Krater.",
 		"effects": []
 	}
 }

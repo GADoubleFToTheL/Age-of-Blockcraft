@@ -100,13 +100,8 @@ func research_problem(id: String, village: Village, inventory: Inventory) -> Str
 		return "Schon erforscht"
 	if int(tech.get("age", 1)) > age:
 		return "Ab " + age_name(int(tech.get("age", 1)))
-	for required: String in tech.get("requires", []):
-		if not researched.has(required):
-			return "Braucht " + _tech_name(required)
-	var lacking_points: float = float(tech.get("points", 0)) - points
-	if lacking_points > 0.0:
-		return _points_problem(lacking_points)
-	return _cost_problem(tech.get("cost", {}), village, inventory)
+	var required: String = _requires_problem(tech.get("requires", []))
+	return required if not required.is_empty() else _price_problem(tech, village, inventory)
 
 
 ## Erforscht sofort: zieht Punkte ab und bezahlt (erst Dorf-Vorrat, dann Inventar). false, wenn es nicht geht.
@@ -126,10 +121,8 @@ func advance_problem(village: Village, inventory: Inventory) -> String:
 	var next: Dictionary = next_age()
 	if next.is_empty():
 		return "Letztes Zeitalter erreicht"
-	for required: String in next.get("required_techs", []):
-		if not researched.has(required):
-			return "Braucht " + _tech_name(required)
-	return _cost_problem(next.get("advance_cost", {}), village, inventory)
+	return ". ".join([_requires_problem(next.get("required_techs", [])), _cost_problem(next.get("advance_cost", {}), village, inventory)]
+		.filter(func(problem: String) -> bool: return not problem.is_empty()))
 
 
 func advance(village: Village, inventory: Inventory) -> bool:
@@ -205,7 +198,7 @@ func mine_problem(block_data: Dictionary, needs_tech: bool = true) -> String:
 		return "Ab " + age_name(block_age)
 	var tool: String = String(block_data.get("required_tool", "none"))
 	if needs_tech and tool != "none" and not researched.has(tool):
-		return "Braucht " + _tech_name(tool)
+		return _tech_problem(tool)
 	return ""
 
 
@@ -216,12 +209,33 @@ func building_problem(building_data: Dictionary) -> String:
 		return "Ab " + age_name(building_age)
 	var tech: String = String(building_data.get("requires_tech", ""))
 	if not tech.is_empty() and not researched.has(tech):
-		return "Braucht " + _tech_name(tech)
+		return _tech_problem(tech)
 	return ""
 
 
-func _points_problem(lacking: float) -> String:
-	return "Noch %d Forschungspunkte" % ceili(lacking)
+## Außerhalb des Forschungsfensters: Hier muss man sehen, dass eine Forschung gemeint ist und mit welcher Taste man hinkommt.
+func _tech_problem(id: String) -> String:
+	return Controls.fill("Braucht die Forschung „%s“ ({research})" % _tech_name(id))
+
+
+## Alle diese Forschungen, die noch fehlen, fürs Forschungsfenster selbst: „Braucht Steinwerkzeug und Feuer“.
+func _requires_problem(ids: Array) -> String:
+	var lacking: Array = ids.filter(func(id: String) -> bool: return not researched.has(id)).map(_tech_name)
+	return "" if lacking.is_empty() else "Braucht " + listed(lacking)
+
+
+## Was am Preis dieser Forschung fehlt, Punkte und Rohstoffe zusammen.
+func _price_problem(tech: Dictionary, village: Village, inventory: Inventory) -> String:
+	var lacking: Dictionary = {}
+	if float(tech.get("points", 0)) > points:
+		lacking[CostRow.POINTS] = ceili(float(tech["points"]) - points)
+	lacking.merge(village.missing(tech.get("cost", {}), inventory))
+	return BuildMode.missing_text(lacking, _items)
+
+
+## „Feuer“, „Feuer und Schmelzen“, „Feuer, Schmelzen und Bronzewerkzeug“.
+static func listed(names: Array) -> String:
+	return names[0] if names.size() == 1 else "%s und %s" % [", ".join(names.slice(0, -1)), names[-1]]
 
 
 func _tech_name(id: String) -> String:

@@ -87,7 +87,7 @@ Die Töne in `assets/sounds/` wurden geschnitten, teils gemischt (z. B. Explosio
 Welche Datei aus welcher Aufnahme entstand, steht einzeln in `assets/sounds/quellen.txt`.
 
 - Schüsse: „The Free Firearm Sound Library“ (https://opengameart.org/content/the-free-firearm-sound-library)
-- Schläge, Würfe, Steine, Holz, Metall, Explosionen: rubberduck – „100 CC0 SFX“ (https://opengameart.org/content/100-cc0-sfx),
+- Schläge, Würfe, Steine, Holz, Metall, Explosionen, Waten und Platschen im See: rubberduck – „100 CC0 SFX“ (https://opengameart.org/content/100-cc0-sfx),
   „100 CC0 SFX #2“ (https://opengameart.org/content/100-cc0-sfx-2), „25 CC0 bang / firework SFX“
   (https://opengameart.org/content/25-cc0-bang-firework-sfx), „80 CC0 RPG SFX“ (https://opengameart.org/content/80-cc0-rpg-sfx);
   daraus auch das Feuer der Fähigkeiten (`fire_1`, `fire_2`, `fire_big`, `fire_hit`)
@@ -100,7 +100,7 @@ Welche Datei aus welcher Aufnahme entstand, steht einzeln in `assets/sounds/quel
 - Vogelstimmen (`outside`): aus „Birds and Wind Ambient“ von Spring, Vögel von isaiah658, syncopika und pauliuw
   (https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth)
 - Wind, Grillen, Höhle und Feuer in den Schleifen der Umgebung (`outside`, `night`, `underground`, `village`): eigene Arbeit, berechnet
-- Schritte auf Erde und Stein: Fantozzi, aufbereitet von qubodup
+- Schritte auf Erde, Stein, Sand und Schnee, Graben im Sand: Fantozzi, aufbereitet von qubodup
   (https://opengameart.org/content/fantozzis-footsteps-grasssand-stone)
 
 Musik in `assets/music/`, alles CC0, nur im Ganzen leiser oder lauter gestellt (`data/settings.json`), zwei Stücke sind gekürzt:

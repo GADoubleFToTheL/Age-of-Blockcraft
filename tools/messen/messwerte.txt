@@ -361,3 +361,19 @@ Normal, Schütze   2:15  6:22  8:30  9:30 11:01
 ## dorf.gd, Normal, Mittel, RAID=tot, 61 min, LEICHT=1, HZ=30, je ein Lauf: mit den alten Zielen / mit den neuen
 Soldaten nach 60 min 5 / 4, Angreifer in den neun Angriffen zusammen 92 / 90. Forschungspunkte übrig nach 20 min 532 / 513, nach 60 min 2094 / 2172:
 Punkte fehlen dem Gegner nie, die neuen Ziele bringen ihm deshalb keine Soldaten. Eisenzeit nach 28,9 / 23,2 min, bis dahin hatte der neue Lauf weniger Punkte
+
+# Neue Welt: vier Landschaften und Seen (Fahrplan 7.2 und 7.3, Dezember 2026)
+## Laden ohne Bild, vom Klick auf die Klasse an, je drei Läufe abwechselnd: Stand davor (die eine Welt von früher) / jetzt (Welt 1), in Sekunden
+Ladebild zu, Uhr 11,7 11,4 11,7 / 12,2 11,3 12,0; Rechenzeit aller Fäden 4,2 5,2 5,2 / 5,4 5,4 5,1
+Ganze Sichtweite da, Uhr 29,8 24,3 25,2 / 12,8 12,0 16,6; Rechenzeit 10,8 11,0 11,1 / 5,5 5,6 6,8
+## Rechenzeit je Bild (Messrechner ohne Grafikkarte, 960x540, Sichtweite 128, Mittag), nur Gelände, Himmel und Licht. Beide Welten im selben Lauf,
+## abwechselnd gezeichnet, je Ort vier Richtungen: früher / jetzt in ms (tausend Dreiecke, Zeichenaufrufe)
+Augenhöhe: Start 391 / 344 (343 / 291, 397 / 366), Nadelwald 334 / 368 (350 / 310, 391 / 437), See im Sand 333 / 313 (335 / 255, 425 / 323),
+See an der Wiese 388 / 385 (331 / 300, 397 / 416). Zusammen -2,4 %, am teuersten ist der Nadelwald mit +10 %
+Karte: Start 625 / 560 (571 / 484, 662 / 611), Nadelwald 522 / 562 (539 / 505, 609 / 718), See im Sand 652 / 569 (561 / 394, 711 / 507),
+See an der Wiese 652 / 600 (564 / 486, 681 / 658). Zusammen -6,5 %
+## Grafikspeicher davor / jetzt: 182 / 209 MB, davon Bilder 109 / 142 MB
+## dorf.gd, Normal, Mittel, RAID=tot, 26 min, LEICHT=1, HZ=30, je ein Lauf, nur zum Nachsehen, ob jemand hängen bleibt (die Messung über 45 min kommt mit Schritt E):
+## ZAHL=10 (Gegner im Sand, 11 Blöcke See auf dem Weg) / ZAHL=14 (Gegner im Nadelwald)
+Zeitalter 2 und 3 nach 15,0 21,7 / 15,9 25,3 min; Angriffe 20:4 24:6 / 20:4 24:5; Holz bis Minute 25 1308 / 1220; Bäume im Umkreis 48 71 / 51.
+Der erste Angriff kam beide Male vollzählig an, keiner hing fest. Der zweite war am Ende des Laufs noch unterwegs

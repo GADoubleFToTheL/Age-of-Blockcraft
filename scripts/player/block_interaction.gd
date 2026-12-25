@@ -283,7 +283,7 @@ static func spread(direction: Vector3, degrees: float, a: float, b: float) -> Ve
 
 func _mine_step(position: Vector3i, delta: float) -> void:
 	var block: Dictionary = _blocks.get(_block_name_at(position), {})
-	var problem: String = _age_problem(block)
+	var problem: String = _dig_problem(position, block)
 	if not problem.is_empty():
 		_refuse(problem)
 		_set_progress(0.0)
@@ -336,6 +336,11 @@ func _refuse(text: String) -> void:
 	_refused = Input.is_action_pressed("mine")
 
 
+## Warum dieser Block stehen bleibt; "" = er darf weg.
+func _dig_problem(cell: Vector3i, block: Dictionary) -> String:
+	return "Hier würde Wasser einbrechen" if world.flood_of(cell) == null else _age_problem(block)
+
+
 ## Z. B. „Kupfererz: Ab Bronzezeit“; "" = in diesem Zeitalter abbaubar.
 ## Für die Figur zählt das Zeitalter und das Werkzeug in der Hand – die Werkzeug-Forschung nur für Dorfbewohner.
 func _age_problem(block: Dictionary) -> String:
@@ -358,7 +363,7 @@ func _take(drop: Dictionary) -> void:
 ## Hand, nur zählt jedes Werkzeug im Rucksack, nicht bloß das in der Hand.
 func harvest_problem(cell: Vector3i) -> String:
 	var block: Dictionary = world.blocks.get(world.block_at(cell), {})
-	var problem: String = _age_problem(block)
+	var problem: String = _dig_problem(cell, block)
 	if not problem.is_empty():
 		return problem
 	if not range(_inventory.size()).any(func(i: int) -> bool: return Equipment.can_harvest(_inventory.get_slot(i), block, _items)):
@@ -409,6 +414,9 @@ func _place_selected() -> void:
 			_refuse("Eine Fackel braucht festen Boden unter sich")
 			return
 		cell = foot
+		if world.is_water(cell):
+			_refuse("Im Wasser geht das Licht aus")
+			return
 		if world.is_torch(cell) or _village.all_buildings().any(func(building: Building) -> bool: return building.get_aabb().has_point(Vector3(cell) + Vector3.ONE * 0.5)):
 			_refuse("Hier steht schon etwas")  # auch vom Hang in das Haus davor gerutscht: Dort käme man nicht mehr an sie heran
 			return

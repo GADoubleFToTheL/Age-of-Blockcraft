@@ -8,7 +8,6 @@ signal building_chosen(id: String)
 const HINT_SECONDS: float = 2.0
 const TILE := Vector2(110, 92)  ## Kachel der Gebäude-Leiste: Alle elf stehen in 1280 Punkten in einer Reihe
 const TILE_PICTURE: float = 48.0
-const BAR_SPACE: float = TILE.y + 6.0  ## hält ein Fenster in der Karte unten frei: die unterste Reihe bis auf 6 Punkte, dort ist noch kein Bild
 const STOCK_COLUMNS: int = 7  ## so stehen alle 14 Rohstoffe in zwei Reihen
 const STOCK_ICON: float = 32.0  ## kleiner sehen Erde und Holz gleich aus
 const STOCK_COUNT_WIDTH: float = 44.0  ## vier Ziffern: Die Spalten springen nicht, wenn eine Zahl wächst
@@ -32,7 +31,8 @@ var _stock_counts: Dictionary[String, Label] = {}  ## Gegenstand-id -> Zahl nebe
 @onready var _about: PanelContainer = $Bottom/About  ## Name, Preis und Nutzen des Gebäudes, auf dessen Kachel die Maus zeigt
 @onready var _hotbar: HBoxContainer = $Bottom/Hotbar
 @onready var _build_bar: HFlowContainer = $Bottom/BuildBar  ## bricht um, wenn die Kacheln nicht in eine Reihe passen
-@onready var _village_label: Label = $TopLeft/Village
+@onready var _age_label: Label = $TopLeft/Village/Age
+@onready var _village_label: Label = $TopLeft/Village/People  ## Forschungspunkte (davor ihr Bild) und Leute
 @onready var _stock: GridContainer = $TopLeft/Stock  ## Dorf-Vorrat: je Gegenstand ein Bild mit Zahl
 @onready var _enemy_label: Label = $TopLeft/Enemy
 @onready var _raid_label: Label = $Raid  ## Warnung vor einem Angriff: rechts neben der ersten Zeile, über den Fenstern und ihren Listen
@@ -55,6 +55,7 @@ var _abilities: Abilities  ## der Figur; null = ohne Klasse
 var _level_fade: Tween  ## blendet die Meldung über den Aufstieg wieder aus
 var _banner: AgeBanner  ## Feier zum neuen Zeitalter, solange sie läuft
 var _lines: Dictionary[Label, String] = {}  ## Zeile -> ihr Text mit Platzhaltern für Tasten (_write)
+var _is_clear: bool = true  ## kein Fenster ist offen, alles ist zu sehen (_clear_behind_windows)
 @onready var _interact_hint: Label = $InteractHint
 
 
@@ -66,6 +67,7 @@ func _ready() -> void:
 		_apply_look(child, look)
 	child_entered_tree.connect(_apply_look.bind(look))
 	Options.start(get_tree()).changed.connect(_refresh_keys)
+	get_tree().process_frame.connect(_clear_behind_windows)  # nicht _process: Das steht im Esc-Menü still
 
 
 func _apply_look(child: Node, look: Theme) -> void:
@@ -134,6 +136,47 @@ func show_hint(text: String, seconds: float = HINT_SECONDS) -> void:
 	_hint_time_left = seconds if _hint.visible else 0.0
 
 
+## Was ein offenes Fenster anschneidet, ist so lange unsichtbar: Sonst schauten halbe Buchstaben und Bilder dahinter hervor. Was frei daneben
+## steht, bleibt, und alles behält seinen Platz. Nicht mit modulate: Damit blenden sich manche Teile selbst aus.
+func _clear_behind_windows() -> void:
+	var areas: Array[Rect2] = []
+	for frame: WindowFrame in get_tree().get_nodes_in_group(WindowFrame.GROUP):
+		if frame.is_visible_in_tree():
+			areas.append_array(frame.areas())
+	if _is_clear:
+		if areas.is_empty():
+			return
+		_point_at("")  # der Kasten zur Baukachel stünde sonst nach dem Schließen wieder da, auch wenn die Maus längst woanders ist
+	_is_clear = areas.is_empty()
+	var parts: Array[Node] = get_children().filter(func(child: Node) -> bool:  # die Warnung vor einem Angriff liegt über den Fenstern
+		return child is AgeBanner or child is Label and child != _raid_label)
+	for box: Container in [$TopLeft, $Bottom, _stock, _hotbar, _build_bar]:
+		parts.append_array(box.get_children())
+	for part: Control in parts:
+		if part not in [_stock, _hotbar, _build_bar]:  # dort zählt jedes Feld für sich
+			var place: Rect2 = _place_of(part)
+			_show_part(part, not areas.any(func(area: Rect2) -> bool: return area.intersects(place)))
+	_show_part(_build_bar, not train_window.visible)  # dem Gebäude-Fenster macht sie ganz Platz
+
+
+## Wo dieser Teil wirklich etwas zeigt.
+func _place_of(part: Control) -> Rect2:
+	var place: Rect2 = part.get_global_rect()
+	if part in [_health_bar, _energy_bar] and _energy_bar.visible:  # nur zusammen: Einer allein sähe aus wie vergessen
+		return _health_bar.get_global_rect().merge(_energy_bar.get_global_rect())
+	if part is Label or part is HBoxContainer:  # über und unter der Schrift ist Luft
+		place = place.grow_individual(0.0, -4.0, 0.0, -4.0)
+	if part.get_parent() == _stock:  # hinter einer kurzen Zahl auch
+		place.size.x -= STOCK_COUNT_WIDTH - minf(STOCK_COUNT_WIDTH, (part.get_child(1) as Label).get_minimum_size().x)
+	return place
+
+
+## Unsichtbar heißt auch: Klicks gehen hindurch.
+func _show_part(part: Control, on: bool) -> void:
+	part.visibility_layer = int(on)
+	part.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED if on else Control.MOUSE_BEHAVIOR_DISABLED
+
+
 ## Kleiner Hinweis unter dem Fadenkreuz, z. B. „E: Schmiede benutzen“; leer blendet ihn aus.
 ## Eigenes Label, damit er „Ziel geschafft: …“ im normalen Hinweis nicht überschreibt.
 func show_interact_hint(text: String) -> void:
@@ -185,14 +228,11 @@ func show_village(village: Village) -> void:
 		village.research.milestone.connect(func(title: String, points: int) -> void:
 			Sounds.ui("milestone")
 			show_hint("Ziel geschafft: %s! +%d Forschungspunkte" % [title, points], 4.0))
-	inventory_window.setup_crafting(GameData.load_game(GameData.RECIPES_PATH), _buildings, village.research)
+	inventory_window.setup_crafting(GameData.load_game(GameData.RECIPES_PATH), _buildings, village.research, village)
 	inventory_window.hint.connect(show_hint)
 	convert_window.setup(village, _inventory, _items)
 	enchant_window.setup(village, _inventory, _items, _enchantments, _picture_of("enchanting"))
 	train_window.setup(village, _inventory, _items, GameData.load_game(GameData.UNITS_PATH))
-	train_window.visibility_changed.connect(func() -> void:
-		if train_window.visible and _build_bar.visible:
-			show_hint(""))  # der lange Hinweis zur Karte ragte links und rechts hinter dem Fenster hervor
 	stock_window = StockWindow.new()
 	add_child(stock_window)
 	stock_window.setup(village, _inventory, _items, _picture_of("stock"))
@@ -200,8 +240,6 @@ func show_village(village: Village) -> void:
 	add_child(end_window)
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
-	# Eine Meldung ragte sonst links und rechts hinter dem Menü hervor. Ihre Zeit steht dort still, danach ist sie wieder da.
-	pause_menu.visibility_changed.connect(func() -> void: _hint.modulate.a = 0.0 if pause_menu.visible else 1.0)
 	_refresh_village()
 	_rebuild_build_bar()
 
@@ -353,7 +391,7 @@ func _build_stock() -> void:
 		_stock.add_child(entry)
 
 
-## Einwohner als Text, z. B. „Leute 4/9“; wer noch keinen Platz hat, steht dahinter: „Leute 4/4 (2 warten auf eine Hütte)“.
+## Leute als Text, z. B. „Leute 4/9“; wer noch keinen Platz hat, steht dahinter: „Leute 4/4 (2 warten auf eine Hütte)“.
 static func people_text(village: Village) -> String:
 	var waiting: int = village.waiting_units()
 	return "Leute %d/%d" % [village.head_count(), village.unit_capacity()] \
@@ -377,7 +415,7 @@ func _process(delta: float) -> void:
 		return
 	var here: Vector3 = camera.get_parent_node_3d().global_position  # bei der Figur; in der Karte die Bildmitte
 	if _enemy_label.visible:
-		var beaten: bool = _village.enemies[0].leader == null and _village.enemies[0].had_leader
+		var beaten: bool = _village.enemies[0].leader == null and _village.counts.has("leader")  # ohne Lager und nach dem Sieg geht er von selbst
 		_enemy_label.text = "Gegner-Dorf: " + direction_text(here, -camera.global_basis.z, enemy.global_position) + (" · Anführer besiegt" if beaten else "")
 	if _village != null and not _village.enemies.is_empty():
 		_warn_of_raid(_village.enemies[0].raid, here, -camera.global_basis.z)
@@ -406,11 +444,11 @@ static func direction_text(from: Vector3, forward: Vector3, to: Vector3) -> Stri
 
 
 func _refresh_village() -> void:
-	var text: String = people_text(_village)
-	if _village.research != null:
-		var research: Research = _village.research
-		text = "%s · %d FP · %s" % [research.age_name(research.age), floori(research.points), text]
-	_village_label.text = text
+	var research: Research = _village.research
+	_village_label.text = people_text(_village)
+	if research != null:
+		_age_label.text = research.age_name(research.age) + " ·"
+		_village_label.text = "%d · %s" % [floori(research.points), _village_label.text]
 	var kinds: int = 0
 	for item_id: String in _stock_counts:
 		var amount: int = _village.get_stock(item_id)

@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Forschung: Werte-Rechnung, Voraussetzungen, Punkte, Kosten, Zeitalter-Aufstieg, Sperren, Einwohner-Limit.
+## Forschung: Werte-Rechnung, Voraussetzungen, Punkte, Kosten, Zeitalter-Aufstieg, Sperren, Platz für Leute.
 
 var _research: Research
 var _village: Village
@@ -28,7 +28,7 @@ func test_apply_effects_add_before_mul() -> void:
 
 func test_research_needs_points_cost_and_requirements() -> void:
 	assert_str(_research.research_problem("baskets", _village, _inventory)).is_equal("Braucht Steinwerkzeug")
-	assert_str(_research.research_problem("stone_tools", _village, _inventory)).is_equal("Noch 10 Forschungspunkte")
+	assert_str(_research.research_problem("stone_tools", _village, _inventory)).is_equal("Es fehlen: 10 Forschungspunkte, 10 Holz, 5 Stein")
 	_research.points = 12.0
 	assert_str(_research.research_problem("stone_tools", _village, _inventory)).starts_with("Es fehlen: ")
 	assert_bool(_research.research("stone_tools", _village, _inventory)).is_false()
@@ -37,6 +37,8 @@ func test_research_needs_points_cost_and_requirements() -> void:
 	_inventory.add("stone", 5)
 	assert_bool(_research.research("stone_tools", _village, _inventory)).is_true()
 	assert_float(_research.points).is_equal(2.0)
+	_research.points = 14.5
+	assert_str(_research.research_problem("baskets", _village, _inventory)).starts_with("Es fehlen: 1 Forschungspunkt, ")
 	assert_int(_village.get_stock("wood")).is_equal(0)  # erst aus dem Vorrat
 	assert_int(_inventory.count("wood")).is_equal(14)
 	assert_int(_inventory.count("stone")).is_equal(0)
@@ -56,7 +58,7 @@ func test_unknown_and_later_age() -> void:
 
 func test_advance_to_bronze_age() -> void:
 	assert_int(_research.age).is_equal(1)
-	assert_str(_research.advance_problem(_village, _inventory)).is_equal("Braucht Steinwerkzeug")
+	assert_str(_research.advance_problem(_village, _inventory)).is_equal("Braucht Steinwerkzeug und Feuer. Es fehlen: 100 Holz, 60 Stein, 5 Feuerstein")
 	_research.researched = {"stone_tools": true, "fire": true}
 	assert_str(_research.advance_problem(_village, _inventory)).starts_with("Es fehlen: ")
 	for item: String in ["wood", "stone", "flint"]:
@@ -65,7 +67,7 @@ func test_advance_to_bronze_age() -> void:
 	assert_int(_research.age).is_equal(2)
 	assert_str(_research.age_name(_research.age)).is_equal("Bronzezeit")
 	assert_int(_village.get_stock("wood")).is_equal(0)
-	assert_str(_research.advance_problem(_village, _inventory)).is_equal("Braucht Bronzewerkzeug")
+	assert_str(_research.advance_problem(_village, _inventory)).starts_with("Braucht Bronzewerkzeug. Es fehlen: ")
 
 
 func test_advance_to_iron_age() -> void:
@@ -76,24 +78,24 @@ func test_advance_to_iron_age() -> void:
 	_village.stock["bronze"] = 20
 	assert_bool(_research.advance(_village, _inventory)).is_true()
 	assert_str(_research.age_name(_research.age)).is_equal("Eisenzeit")
-	assert_str(_research.advance_problem(_village, _inventory)).is_equal("Braucht Eisenwerkzeug")  # für die Pulverzeit
+	assert_str(_research.advance_problem(_village, _inventory)).starts_with("Braucht Eisenwerkzeug. Es fehlen: ")  # für die Pulverzeit
 	_research.age = 4
 	assert_str(_research.advance_problem(_village, _inventory)).is_equal("Letztes Zeitalter erreicht")
 	_research.age = 3
-	assert_str(_research.mine_problem(GameData.load_json(GameData.BLOCKS_PATH)["crystal_ore"])).is_equal("Braucht Eisenwerkzeug")
+	assert_str(_research.mine_problem(GameData.load_json(GameData.BLOCKS_PATH)["crystal_ore"])).is_equal("Braucht die Forschung „Eisenwerkzeug“ (R)")
 
 
 func test_mine_and_building_problems() -> void:
 	var ore := {"age": 2, "required_tool": "stone_tools"}
 	assert_str(_research.mine_problem(ore)).is_equal("Ab Bronzezeit")
 	_research.age = 2
-	assert_str(_research.mine_problem(ore)).is_equal("Braucht Steinwerkzeug")
+	assert_str(_research.mine_problem(ore)).is_equal("Braucht die Forschung „Steinwerkzeug“ (R)")
 	assert_str(_research.mine_problem(ore, false)).is_empty()  # die Figur: Zeitalter ja, Werkzeug-Forschung nein
 	_research.researched["stone_tools"] = true
 	assert_str(_research.mine_problem(ore)).is_empty()
 	assert_str(_research.mine_problem({"age": 1, "required_tool": "none"})).is_empty()
 	assert_str(_research.building_problem({"age": 3})).starts_with("Ab ")
-	assert_str(_research.building_problem({"age": 2, "requires_tech": "fire"})).is_equal("Braucht Feuer")
+	assert_str(_research.building_problem({"age": 2, "requires_tech": "fire"})).is_equal("Braucht die Forschung „Feuer“ (R)")
 	assert_str(_research.building_problem({"age": 1})).is_empty()
 
 
@@ -177,7 +179,7 @@ class FakeWorld extends WorldAccess:
 	var cells: Dictionary = {}
 
 	func _init(terrain: VoxelTerrain) -> void:
-		super(terrain, null, GameData.load_json(GameData.BLOCKS_PATH), null)
+		super(terrain, null, GameData.load_json(GameData.BLOCKS_PATH), WorldGenerator.new())
 
 	func block_at(pos: Vector3i) -> String:
 		return cells.get(pos, "")

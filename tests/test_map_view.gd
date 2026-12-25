@@ -120,7 +120,7 @@ func test_only_the_map_sees_through_its_eye() -> void:
 		figure.view_distance = 48
 		figure.position.y = figure_y
 		terrain.add_child(figure)
-		var world := WorldAccess.new(terrain, library, blocks, null)
+		var world := WorldAccess.new(terrain, library, blocks, WorldGenerator.new())
 		await _until(func() -> bool: return terrain.is_area_meshed(AABB(Vector3(-48, floorf(figure_y / 16.0) * 16.0 - 48.0, -48), Vector3.ONE * 96.0)))
 		var alone: Array = _answers(world)
 		var eye := VoxelViewer.new()
@@ -155,9 +155,29 @@ func test_roof_image_marks_every_building_and_its_surroundings() -> void:
 
 
 ## Damit ein Baum ganz verschwindet und nicht in Fetzen, muss der Shader zu jedem Stück Laub den Baum kennen, auch über Null und bei jedem Gebäude.
+## Auch bei den breiten und hohen Kronen der neuen Welt.
 func test_tree_image_knows_every_tree_near_a_building() -> void:
-	var generator: WorldGenerator = auto_free(WorldGenerator.new()) as WorldGenerator
-	generator.tree_chance = 0.7
+	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	var library := VoxelBlockyLibrary.new()
+	for block_name: String in ["air"] + WorldAccess.block_names(blocks):
+		var model := VoxelBlockyModelEmpty.new()
+		model.resource_name = block_name
+		library.add_model(model)
+	var land := LandGenerator.new()
+	land.use_blocks(blocks, library)
+	var data: Dictionary = GameData.load_json(GameData.WORLD_PATH)["land"].duplicate(true)
+	for entry: Dictionary in data["lands"]:
+		entry["trees"] = 0.7
+		entry["kinds"] = {"round": 1, "slim": 1, "fir": 1, "umbrella": 1, "snow_fir": 1}
+	data["village_trees"] = 0.7
+	land.configure({"seed": 1, "distance": 160.0, "enemy": 0.0, "land": data}, library)
+	var old := WorldGenerator.new()
+	old.tree_chance = 0.7
+	for generator: WorldGenerator in [old, land]:
+		_check_tree_image(generator)
+
+
+func _check_tree_image(generator: WorldGenerator) -> void:
 	var corner := Vector2i(-64, -96)
 	var image: Image = BlockLibrary.tree_image(generator, [AABB(Vector3(-3, 5, -20), Vector3(3, 4.5, 3)), AABB(Vector3(9, 5, -20), Vector3(3, 4.5, 3))], corner, 128)
 	assert_vector(image.get_size()).is_equal(Vector2i(16, 16))
@@ -171,11 +191,11 @@ func test_tree_image_knows_every_tree_near_a_building() -> void:
 				continue
 			trees += 1
 			var top := Vector3(pixel.r, pixel.b, pixel.g)
-			for offset: Vector3i in WorldGenerator.crown_offsets(tree["height"]) + [Vector3i.ZERO]:
+			for offset: Vector3i in generator.crown_of(tree) + [Vector3i.ZERO]:
 				var block: Vector3i = tree["base"] + offset
 				assert_vector(Vector2i(floori(block.x / 8.0), floori(block.z / 8.0)) + Vector2i(8, 12)).is_equal(Vector2i(x, z))  # so findet der Shader seinen Baum
 				var away: Vector3 = (Vector3(block) + Vector3.ONE * 0.5 - top).abs()
-				assert_bool(maxf(away.x, away.z) < 2.6 and block.y + 0.5 < top.y).is_true()
+				assert_bool(maxf(away.x, away.z) < pixel.a and block.y + 0.5 < top.y).is_true()
 	assert_int(trees).is_greater(20)
 	for cell: Vector2i in [Vector2i(0, 9), Vector2i(8, 1), Vector2i(8, 15), Vector2i(15, 9)]:
 		assert_bool(image.get_pixelv(cell) == BlockLibrary.NO_TREE).override_failure_message("Feld %s liegt zu weit weg" % cell).is_true()
@@ -197,7 +217,7 @@ func test_ground_has_a_face_under_trees() -> void:
 	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
 	for block_id: String in blocks:
 		var model: VoxelBlockyModel = library.get_model(library.get_model_index_from_resource_name(block_id))
-		assert_int(model.transparency_index).override_failure_message(block_id).is_equal(int(blocks[block_id].get("plant", false)))
+		assert_int(model.transparency_index).override_failure_message(block_id).is_equal(2 if block_id == "water" else int(blocks[block_id].get("plant", false)))
 
 
 ## Alle Fragen, die Dörfer und Einheiten an die Welt stellen, entlang einer Linie quer durch beide Bereiche.

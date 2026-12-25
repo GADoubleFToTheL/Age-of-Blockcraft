@@ -57,11 +57,11 @@ Am Rand ist das Bild genauso hell, dicht und scharf wie in der Mitte. Keine Rand
 Über den Rand ragen mittelgroße Formen, große nur von Hand gesetzt (`BROAD`): Kleine an den Ecken zählt man in jeder Reihe mit. Formen genau umfahren (`reach`).
 Von weitem zählt das Auge alles, was als Ganzes heller, dunkler oder bunter ist als der Rest. Solche Ausreißer stauchen (`calm`, `tanh` in `grass_sheets`).
 Wiederholung (`messen.py`: rechts, unten, schräg) bei Böden und Wänden unter 0,3, 0,3 und 0,65, im Foto unter 0,45. Rinde, Grasseite und Erze haben eine feste Ordnung und liegen höher.
-Ränder unter 2,0, bei Bild und Relief (Test `block_pictures`). Zusammen höchstens 128 Fassungen (belegt 67, mit allen Bildern der neuen Welt 149), sonst `variants[128]` in `blocks.gdshader` und den Test in `test_world.gd` anheben.
+Ränder unter 2,0, bei Bild und Relief (Test `block_pictures`). Zusammen höchstens 256 Fassungen (belegt 110, mit den Baublöcken 149), sonst `variants[256]` in `blocks.gdshader` und den Test in `test_world.gd` anheben.
 
 **Wasser** (`water.png`, 512 Punkte, läuft in alle Richtungen um) ist kein Bild, sondern Maß für einen Shader: Rot und Grün Neigung runder Wellen, Blau das Netz aus Lichtlinien,
 das die Sonne auf den Grund wirft, Alpha weiche Flecken für den Schaum am Ufer. Von oben klar und türkis, flach gesehen spiegelt es den Himmel. Beim Einlesen muss `process/fix_alpha_border` aus sein,
-sonst ändert Godot die Farben dort, wo Alpha klein ist. Vorschlag für den Shader: `tools/bau/welt/neu/water.gdshader`.
+sonst ändert Godot die Farben dort, wo Alpha klein ist. Der Shader dazu: `assets/blocks/water.gdshader`, von oben und von weitem mit Absicht kräftiger.
 
 **Würfel fürs Inventar** (`CUBES`, `wuerfel.py`): Block-Bild und gemalte Höhe liegen auf einem echten Würfel im Studio der Gegenstände (`STIL_BILDER.md`).
 Jede Seite zeigt nur gut die Hälfte des Block-Bilds, sonst sind Krumen und Platten in 40 Punkten zu klein. Der Würfel muss in 24 Punkten neben Brettern, Stock und Holz

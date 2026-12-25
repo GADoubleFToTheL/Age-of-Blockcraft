@@ -55,6 +55,8 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, enchantmen
 		row.add_child(tile)
 		var reason := Label.new()
 		reason.theme_type_variation = &"QuietLabel"
+		reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # sonst verschöbe ein langer Grund das ganze Fenster
+		reason.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(reason)
 		_rows[id] = row
 		_tiles[id] = tile
