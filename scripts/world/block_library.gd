@@ -98,6 +98,7 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 		if blocks[block_id].has("model"):  # gezeichnet wird er in Lights
 			var thin := VoxelBlockyModelEmpty.new()
 			thin.resource_name = block_id
+			thin.color = Color(blocks[block_id]["color"])
 			thin.collision_mask = THIN_LAYER
 			thin.collision_aabbs = [THIN_BOX]
 			models.append(thin)
