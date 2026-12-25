@@ -23,6 +23,7 @@ const UNSEEN_DISTANCE: float = 60.0  ## so viele Blöcke von der Kamera weg sieh
 const CAMERA_CLOSE: float = 2.0  ## ist die Kamera so nah an ihm, rechnet er immer jeden Schritt (sie könnte gleich in ihm stecken)
 
 var group: int = 0  ## Gruppe (1 bis 9), als die der Spieler ihn sich gemerkt hat; 0 = keine
+var home: Variant = null  ## fester Platz (Vector3) einer Wache: Von dort zählt, wie weit sie jemandem nachläuft, und dorthin kehrt sie um; null = hat er nicht
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _wait_left: float = 0.0
@@ -214,7 +215,7 @@ func _attack(target: Node3D, afterwards: State) -> void:
 ## Von selbst angreifen. Wer dafür seinen Platz verlässt, merkt ihn sich.
 func _engage(target: Node3D) -> void:
 	var afterwards: State = _after_attack if is_attacking() else State.IDLE if _is_returning() else _state
-	_post = global_position if afterwards == State.IDLE else null
+	_post = home if home != null else global_position if afterwards == State.IDLE else null
 	_attack(target, afterwards)
 
 

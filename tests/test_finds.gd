@@ -430,31 +430,47 @@ func test_guards_are_there_while_the_figure_is_near() -> void:
 	assert_array(finds._robbers.units).has_size(2)
 
 
-## Sie laufen niemandem weiter als 20 Blöcke nach. Auf dem Heimweg zählt nur, wer ihnen nahe kommt, danach stehen sie wieder am Feuer.
+## Wie weit sie jemandem nachlaufen, zählt vom Feuer aus und nicht von dort, wo er sie zuletzt traf: Sonst lockte man sie Stück für Stück davon.
+## Ist der Kampf vorbei, gehen sie zurück ans Feuer. Unterwegs greifen sie an, wen sie sehen, und auch dann gilt die Grenze.
 func test_guards_turn_back_and_return_to_the_fire() -> void:
 	var world: Node = await _world_with_guards({"clubman": 1.0})
 	var guard: Villager = world._finds._robbers.units[0]
-	var post: Vector3 = world._finds._posts["robbers"][guard]
-	guard.order_attack(world._player)
-	guard.global_position = post + Vector3(19, 0, 0)
-	world._player.global_position = post + Vector3(29, 0, 0)
-	_think(world)
-	assert_object(guard.foe()).is_same(world._player)
-	guard.global_position = post + Vector3(21, 0, 0)
-	_think(world)
-	assert_object(guard.foe()).is_null()
-	assert_vector(guard._goal).is_equal(post)
+	var player: Player = world._player
+	var limit: float = Unit.CHASE * guard.sight()
+	for i: int in 900:
+		if world._world_access.has_collision(Vector3i((guard.home + Vector3(limit + 1.0, 0, 0)).floor())):
+			break
+		await get_tree().process_frame
+	var chase := func(x: float) -> void:
+		guard.global_position = guard.home + Vector3(x, 0, 0)
+		player.global_position = guard.home + Vector3(x + 8.0, 0, 0)
+		guard._physics_process(0.01)
+	player.global_position = guard.home + Vector3(8, 0, 0)
 	guard._look_out()
-	assert_object(guard.foe()).is_null()  # zehn Blöcke weg, trotzdem dreht er nicht wieder um
-	world._player.global_position = guard.global_position + Vector3(3, 0, 0)
-	_think(world)
-	assert_object(guard.foe()).is_same(world._player)
-	world._player.global_position = post + Vector3(60, 0, 0)
+	chase.call(limit - 1.0)
+	assert_object(guard.foe()).is_same(player)
+	chase.call(limit + 1.0)
+	assert_object(guard.foe()).is_null()
+	assert_vector(guard._goal).is_equal(guard.home)
+	guard._look_out()
+	assert_object(guard.foe()).is_null()  # acht Blöcke weg, trotzdem dreht er nicht wieder um …
+	guard.global_position = guard.home + Vector3(limit - 5.0, 0, 0)
+	guard.take_damage(1.0, player)
+	assert_object(guard.foe()).is_same(player)  # … außer er wird getroffen
+	chase.call(limit + 1.0)
+	assert_object(guard.foe()).is_null()
+	assert_vector(guard._goal).is_equal(guard.home)
 	guard.order_stop()
-	guard.global_position = post + Vector3(9, 0, 0)
+	guard.global_position = guard.home + Vector3(9, 0, 0)
+	player.global_position = guard.home + Vector3(50, 0, 0)
 	_think(world)
 	assert_bool(guard.is_idle()).is_false()
-	assert_vector(guard._goal).is_equal(post)
+	assert_vector(guard._goal).is_equal(guard.home)
+	player.global_position = guard.global_position + Vector3(5, 0, 0)
+	guard._look_out()
+	assert_object(guard.foe()).is_same(player)
+	chase.call(limit + 1.0)
+	assert_object(guard.foe()).is_null()
 
 
 func test_the_chest_waits_until_the_guards_are_beaten() -> void:

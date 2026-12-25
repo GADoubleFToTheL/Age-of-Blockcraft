@@ -78,8 +78,9 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Drei Völker:** `World._villages` sind Spieler und Gegner: Vorrat, Forschung, Spielstand, Ausbildung. Die Räuber (Wachen der Funde) sind auch ein `Village`,
   stehen aber nur hinten in `_village.enemies`, und nur, wenn es einen Gegner gibt. Darum gilt: Wer auf Feinde schießt, zielt oder ihnen ausweicht, nimmt
   `enemies` und trifft sie von selbst mit. Wer das Volk meint, das man besiegen muss (Spielende, Warnung vor Angriffen, „Gegner-Dorf“), nimmt `enemies[0]`.
-  Räuber haben keine Gebäude, kein `research` und kein `main_building`. `spares_houses` heißt: Ihre Leute greifen nur Leute an. Wann sie da sind und wann sie
-  umkehren, entscheidet `Finds._lead` zweimal je Sekunde; gemerkt wird nur ihre Zahl (`"left"`).
+  Räuber haben keine Gebäude, kein `research` und kein `main_building`. `spares_houses` heißt: Ihre Leute greifen nur Leute an. Wann sie da sind,
+  entscheidet `Finds._lead` zweimal je Sekunde; gemerkt wird nur ihre Zahl (`"left"`). Umkehren lässt sie wie jeden Soldaten `Unit._lets_go`, nur dass sie einen
+  festen Platz am Feuer haben (`Unit.home`), von dem aus es zählt.
 - **Offene Gebäude:** Mit `"solid"` in den Daten stößt man nur gegen die genannten Kästen, sonst gegen den ganzen Grundriss. Wo zwischen ihnen ein Mensch Platz
   hat, führt auch die Wegsuche hindurch (`Building._gaps`).
 - **Spielende:** `World._check_end` fragt `GameMode.outcome`, `_summary` stellt die Bilanz aus Spielzeit, Zeitalter, Klasse und `Village.counts` zusammen,

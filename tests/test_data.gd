@@ -595,7 +595,7 @@ func test_finds_data() -> void:
 		for unit_id: String in find.get("guards", {}):
 			assert_bool(int(find["guards"][unit_id]) > 0 and float(units.get(unit_id, {}).get("damage", 0.0)) > 0.0) \
 				.override_failure_message(name + "Wache '%s' kämpft nicht" % unit_id).is_true()
-	assert_float(world["guard"]["leash"]).is_between(1.0, Finds.GUARDS_COME)
+	assert_float(world["guard"]["watch"]).is_between(1.0, Finds.GUARDS_COME)
 	assert_bool(Color.html_is_valid(world["guard"]["cloth"])).is_true()
 	var smoke: Array = world["find_smoke"]
 	assert_array([smoke[0][0], smoke[-1][0]]).is_equal([0.0, 1.0])

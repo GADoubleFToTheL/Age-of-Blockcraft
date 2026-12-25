@@ -21,7 +21,7 @@
 			"calm_text": "Eine Räuberbande hat ihre Beute liegen lassen.",
 			"loot": {"iron": 20, "gunpowder": 20}, "points": 30, "guards": {"swordsman": 2, "archer": 3, "clubman": 2}}
 	},
-	"guard": {"cloth": "#d8c79c", "leash": 20},
+	"guard": {"cloth": "#d8c79c", "watch": 20},
 	"find_site": {
 		"size": [5, 2, 5],
 		"model": [{"part": "camp"}],

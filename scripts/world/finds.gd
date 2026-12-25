@@ -19,7 +19,6 @@ const LID_OPEN: float = -105.0  ## Grad
 const GUARDS_COME: float = 60.0  ## Wachen stehen erst da, wenn die Figur so nah ist (dort ist das Gelände geladen) …
 const GUARDS_GO: float = 90.0  ## … und verschwinden, wenn sie so weit weg ist. Gemerkt wird nur, wie viele noch leben
 const THINK: float = 0.5  ## so oft (Sekunden) entscheiden sie neu
-const CLOSE: float = 4.0  ## wer einer Wache so nah kommt, den lässt sie nicht stehen, auch nicht auf dem Heimweg
 
 ## Kennung -> {"at" (untere Ecke; fehlt = in dieser Welt ist kein Platz dafür), "open" (die Kiste), "left" (Wache -> wie viele noch leben)}.
 ## So steht es im Spielstand. Wer hier fehlt, ist noch nicht aufgetaucht.
@@ -35,8 +34,8 @@ var _player: Player
 var _tell: Callable  ## zeigt eine Meldung; false = gerade nicht möglich
 var _add_guard: Callable  ## stellt eine Wache neben ein Lager, siehe World._add_guard
 var _robbers: Village  ## das Volk der Wachen, nur dem Spieler feind; null in der friedlichen Welt
-var _leash: float  ## so weit laufen sie jemandem nach, dann kehren sie um
-var _posts: Dictionary[String, Dictionary] = {}  ## Kennung -> lebende Wache (Villager) -> ihr Platz am Feuer
+var _watch: float  ## solange eine von ihnen so nah am Lager ist, bleibt die Kiste zu
+var _guards: Dictionary[String, Array] = {}  ## Kennung -> seine Wachen (Villager), die gerade dort sind und leben
 var _think_left: float = 0.0
 var _camps: Dictionary[String, Building] = {}  ## Kennung -> das Lager
 var _smokes: Dictionary[String, GPUParticles3D] = {}  ## … und sein Rauch, solange die Kiste zu ist
@@ -64,7 +63,7 @@ func setup(config: Dictionary, items: Dictionary, world: WorldAccess, village: V
 	_player = player
 	_tell = tell
 	_add_guard = add_guard
-	_leash = config["guard"]["leash"]
+	_watch = config["guard"]["watch"]
 	_colors = config["find_smoke"]
 	var column: GPUParticles3D = COLUMN.instantiate()
 	_ramp = ((column.process_material as ParticleProcessMaterial).color_ramp as GradientTexture1D).gradient
@@ -130,7 +129,7 @@ func open_chest() -> bool:
 	var id: String = _aimed
 	if id.is_empty():
 		return false
-	if _posts[id].keys().any(func(guard: Villager) -> bool: return guard.global_position.distance_to(_camps[id].position) <= _leash):
+	if _guards[id].any(func(guard: Villager) -> bool: return guard.global_position.distance_to(_camps[id].position) <= _watch):
 		Sounds.ui("denied")
 		_tell.call("Erst die Räuber besiegen")
 		return true
@@ -186,7 +185,7 @@ func _pitch(id: String, burning: bool) -> void:
 	add_child(camp)
 	camp.setup(id, site, corner, false, null, posmod(roundi(atan2(home.x, home.y) / (PI / 2.0)), 4))
 	_camps[id] = camp
-	_posts[id] = {}
+	_guards[id] = []
 	_landmarks.append(camp)
 	_overgrown.append(camp)
 	if state[id]["open"]:
@@ -199,35 +198,26 @@ func _pitch(id: String, burning: bool) -> void:
 	_smokes[id].emitting = true
 
 
-## Wer in Sicht kommt, den greifen die Wachen von selbst an (Unit._look_out). Hier steht nur, wann sie da sind und wann sie umkehren.
+## Wer in Sicht kommt, den greifen die Wachen von selbst an, und wer weit genug wegläuft, den lassen sie laufen (Unit.home). Hier steht nur, wann sie
+## da sind und dass sie nach einem Kampf an ihr Feuer zurückgehen.
 func _lead(id: String) -> void:
 	var camp: Building = _camps[id]
-	var posts: Dictionary = _posts[id]
+	var guards: Array = _guards[id]
 	var away: float = camp.position.distance_to(_player.position)
 	if away > GUARDS_GO:
-		for guard: Villager in posts:
+		for guard: Villager in guards:
 			_robbers.units.erase(guard)
 			guard.queue_free()
-		posts.clear()
-	elif posts.is_empty() and away < GUARDS_COME and _world.is_area_loaded(camp.get_aabb().grow(2.0)):
+		guards.clear()
+	elif guards.is_empty() and away < GUARDS_COME and _world.is_area_loaded(camp.get_aabb().grow(2.0)):
 		_post_guards(id)
-	if posts.is_empty():
-		return
-	var foes: Array[Node3D] = Combat.targets_of([_village], false)
-	for guard: Villager in posts:
-		var post: Vector3 = posts[guard]
-		var close: Node3D = Combat.nearest(foes, guard.global_position, CLOSE)
-		if close != null:
-			if not guard.is_attacking():
-				guard.order_attack(close)
-		elif guard.is_attacking():
-			if guard.global_position.distance_to(post) > _leash:
-				guard.order_move(post)  # sieht unterwegs niemanden mehr: Sonst drehte er am Ende der Leine ständig um
-		elif guard.is_idle():
-			if guard.global_position.distance_to(post) > 1.5:
-				guard.order_advance(post)
-			else:
-				guard.face(camp.to_global(_on_site(camp, "fire")))
+	for guard: Villager in guards:
+		if not guard.is_idle():
+			continue
+		if guard.global_position.distance_to(guard.home) > 1.5:
+			guard.order_advance(guard.home)
+		else:
+			guard.face(camp.to_global(_on_site(camp, "fire")))
 
 
 ## Stellt alle, die noch leben, im Halbkreis vor das Feuer. Hinter ihm steht das Zelt.
@@ -244,9 +234,10 @@ func _post_guards(id: String) -> void:
 		var guard: Villager = _add_guard.call(_robbers, living[i], camp, wish)
 		if guard == null:
 			continue  # rundherum ist alles verstellt
-		_posts[id][guard] = guard.global_position
+		guard.home = guard.global_position
+		_guards[id].append(guard)
 		guard.died.connect(func() -> void:
-			_posts[id].erase(guard)
+			_guards[id].erase(guard)
 			left[living[i]] -= 1)
 
 
