@@ -1,8 +1,8 @@
 class_name Explosion
 extends RefCounted
 ## Explosion einer Rakete ("explosion" in items.json/units.json) oder einer Fähigkeit: "radius" (Blöcke, so weit reicht der Schaden),
-## "edge_damage" (Anteil des Schadens am Rand, in der Mitte 1), "crater" (Radius des Kraters; 0 = keiner), "sound" (sonst "explosion"),
-## "color" (Farbe des Feuers). Zu sehen ist davon, was Effects.blast zeigt.
+## "edge_damage" (Anteil des Schadens am Rand, in der Mitte 1), "building_factor" (so viel vom Schaden kommt an Gebäuden an),
+## "crater" (Radius des Kraters; 0 = keiner), "sound" (sonst "explosion"), "color" (Farbe des Feuers). Zu sehen ist davon, was Effects.blast zeigt.
 ## Mit "take" (Callable, bekommt die Zelle) verschwinden nur die Blöcke, für die das true ergibt: Fähigkeiten sammeln sie ein.
 ## Schaden nehmen nur Feinde des Schützen. Unter Gebäuden bleibt der Boden stehen, sonst hingen sie in der Luft;
 ## unter Bäumen auch, sonst wüchsen sie nie nach. Am Ufer läuft der Krater voll, unter einem See bleibt der Grund heil.
@@ -17,7 +17,7 @@ static func blast(at: Vector3, damage: float, explosion: Dictionary, shooter: No
 		for target: Node3D in Combat.targets_of(village.enemies):
 			if Combat.is_alive(target):
 				var amount: float = damage_at(damage, Combat.distance_to_box(at, Combat.aim_box_of(target)), radius,
-					float(explosion.get("edge_damage", 0.25)))
+					float(explosion.get("edge_damage", 0.25))) * (float(explosion.get("building_factor", 1.0)) if target is Building else 1.0)
 				if amount > 0.0:
 					target.call("take_damage", amount, shooter)
 	if world != null:

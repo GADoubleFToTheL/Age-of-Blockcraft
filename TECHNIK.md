@@ -98,6 +98,14 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Anführer:** `village.leader` ist beim Spieler die Figur, beim Gegner eine Einheit (`"leader": true` in `data/units.json`). Er steht nicht in
   `village.units` und braucht keinen Platz im Dorf. Wer alle Einheiten samt Anführer braucht, nimmt `village.people()` oder `all_units()`.
   Beim Gegner entscheidet `AiVillage` über ihn: wann er wiederkommt, wen er angreift, wann er ganz verschwindet (kein Lager mehr oder Sieg).
+- **Mindestweite:** `"min_range"` in `data/units.json` (Raketenschütze: 6). Wer näher ist, wird nicht beschossen: `_look_out` in `unit.gd` nimmt
+  den nächsten weiter weg, sonst wartet der Schütze. Ein Gebäude ist nie zu nah (`Combat.nearest`, letzter Wert). `"building_factor"` sagt, wie viel
+  vom Schaden an Gebäuden ankommt; bei Geschossen, die platzen, steht es unter `"explosion"`.
+- **Wer beschossen wird, wehrt sich:** Wer bereitsteht, folgt oder vorrückt (`_is_on_guard`), geht auf den los, der ihn trifft, auch wenn der
+  weiter weg steht, als er sieht. Alle, die bei ihm bereitstehen, gehen mit (`_call_for_help`). Sonst fiele ein Trupp, ohne sich zu rühren:
+  MG und Rakete schießen 16 und 20 Blöcke weit, die meisten sehen 12. Für die Angreifer des Gegners entscheidet `AiVillage`.
+- **Satz zur Einheit:** `"description"` in `data/units.json`, zu sehen beim Zeigen auf die Kachel. Er muss in eine Zeile passen (`test_training`) und
+  nennt nur Einheiten, die es gibt.
 - **Werfer:** Ist die Waffe in der Hand dasselbe Modell wie das Geschoss, wirft die Einheit (`_throws` in `unit.gd`). Sie trifft auch
   durch Wände, und für ihre Reichweite zählt nur die Entfernung am Boden, nicht die Höhe (`_distance_to_foe`). Bogen und Gewehr brauchen freie
   Bahn; dabei zählen nur Blöcke, keine Gebäude.
@@ -397,7 +405,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 |---|---|---|
 | `sturm.gd` | Wie schnell gewinnt, wer gleich zum Gegner läuft und sein Lager schlägt? Mit `SAMMLER=1` besiegt er erst dessen Sammler, mit `Q=1` benutzt er seine Fähigkeit. Tricks gegen den Anführer: `KREIS`, `TANZ`, `HOCH` (auch eingemauert), `FERN`, `SCHWERT`. Mit `TRUPP=8`: Wie lange brauchen acht Schwertkämpfer? | `--rendering-method dummy --fixed-fps 60 --disable-render-loop` |
 | `dorf.gd` | Was hat das Gegner-Dorf wann, wie groß sind seine Angriffe, wie viele Sammler sind nachts weit draußen? (Nur hier läuft die Uhr mit, sonst ist immer Mittag.) | wie oben |
-| `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? | wie oben |
+| `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? Mit `PAARE="machine_gunner:6/pistoleer:10"`: Welcher Trupp gewinnt ohne die Figur, egal wer angreift? | wie oben, die Paare mit `--headless --fixed-fps 60 --disable-render-loop` |
 | `chaos.gd` | Verträgt das Spiel wildes Durcheinander ohne Fehler? | `--headless --fixed-fps 60 --disable-render-loop` |
 | `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? Mit `TEIL=kampf`: Was kosten Treffer, Splitter und Explosionen im Kampf 25 gegen 25? | `--headless --max-fps 60`, der Kampf mit `--headless --fixed-fps 60 --disable-render-loop` |
 | `ton.gd` | Wie laut kommt jeder Ton beim Spieler an, übersteuern 40 hämmernde Leute mit Rakete, was hört man im Dorf, in der Karte, in Ruhe? Mit `TEIL=musik`: Wie laut ist jedes Musikstück, wie klingt der Wechsel zur Kampfmusik? Mit `TEIL=umgebung`: die Schleifen draußen, unter Tage, am Dorf und nachts. Braucht `ffmpeg`, läuft in Echtzeit. | wie `tempo.gd` |

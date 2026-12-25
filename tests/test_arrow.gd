@@ -159,3 +159,43 @@ func test_soldier_at_a_building_fights_back_first() -> void:
 	soldier._physics_process(0.1)
 	assert_object(soldier.foe()).is_same(hut)
 	village.enemies.clear()
+
+
+## Mit "min_range" (Rakete) schießt er auf niemanden, der näher ist. Er nimmt den nächsten weiter weg, und ist da keiner, wartet er.
+## An einem Gebäude darf er auch direkt danebenstehen.
+func test_too_close_to_shoot() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var shooter: Villager = _unit(village, ARCHER.merged({"min_range": 6.0}), Vector3.ZERO, WallWorld.new(auto_free(VoxelTerrain.new())))
+	var arrows := func() -> Array[Node]: return get_children().filter(func(child: Node) -> bool: return child is Arrow)
+	var shots := func() -> int:  # erst hindrehen, dann schießen; auf wen, entscheidet er alle SCAN_SECONDS neu
+		arrows.call().map(func(arrow: Node) -> void: arrow.free())
+		for i: int in 2:
+			shooter.global_position = Vector3.ZERO
+			shooter._attack_left = 0.0
+			shooter._physics_process(Villager.SCAN_SECONDS)
+		return arrows.call().size()
+	var near: Villager = _unit(enemy, ARCHER, Vector3(4, 0, 0))
+	assert_int(shots.call()).is_equal(0)
+	assert_bool(shooter.is_idle()).is_true()
+	shooter.order_attack(near)  # auch auf Befehl nicht
+	assert_int(shots.call()).is_equal(0)
+	assert_object(shooter.foe()).is_same(near)
+	near.global_position = Vector3(7, 0, 0)  # geht er ein Stück weg, trifft es ihn
+	assert_int(shots.call()).is_equal(2)
+	near.global_position = Vector3(4, 0, 0)
+	var far: Villager = _unit(enemy, ARCHER, Vector3(0, 0, -9))
+	assert_int(shots.call()).is_greater_equal(1)
+	assert_object(shooter.foe()).is_same(far)
+	far.global_position = Vector3(0, 0, -4)
+	var hut: Building = _hut(enemy, Vector3i(-4, 0, -1))
+	assert_int(shots.call()).is_greater_equal(1)
+	assert_object(shooter.foe()).is_same(hut)
+	far.global_position = Vector3(0, 0, -9)  # er wendet sich wieder dem Kämpfer zu und macht danach am Haus weiter
+	assert_int(shots.call()).is_greater_equal(1)
+	assert_object(shooter.foe()).is_same(far)
+	far.global_position = Vector3(0, 0, -4)
+	shots.call()
+	assert_object(shooter.foe()).is_same(hut)
+	village.enemies.clear()

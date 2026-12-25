@@ -77,6 +77,8 @@ GEBÄUDE UND SOLDATEN ALS BILDER (neu)
   bringt und wie viel noch fehlt.
 - Kaserne und Hütte: Ein Klick auf das Bild bildet einen aus. Blasse Bilder mit
   Schloss kommen später, ab wann, steht darauf.
+- Zeig auf eine Einheit: Darunter steht, wofür sie gut ist, auch wenn du sie
+  noch nicht ausbilden kannst.
 - Runentisch: links wählst du den Gegenstand, rechts stehen die Verzauberungen
   mit ihrem Preis. Ein Klick verzaubert.
 - Kristallschrein: Bilder zeigen, was hineinkommt und was herauskommt.
@@ -803,9 +805,12 @@ SCHIESSEN:
   Die Waffe behältst du.
 
 DEINE SCHÜTZEN (Kaserne):
-- Pistolenschütze: 5 Eisen, 5 Schießpulver
-- MG-Schütze: 10 Eisen, 10 Schießpulver
-- Raketenschütze: 12 Eisen, 15 Schießpulver
+- Pistolenschütze (6 Eisen, 5 Schießpulver): schnell, schießt nur 8 Blöcke
+  weit. Er schlägt Raketenschützen und verliert gegen MG-Schützen.
+- MG-Schütze (10 Eisen, 10 Schießpulver): langsam, hält aber ganze Trupps auf.
+- Raketenschütze (12 Eisen, 15 Schießpulver): schießt am weitesten und richtet
+  an Gebäuden doppelten Schaden an. Wer näher als 6 Blöcke an ihm dran ist,
+  den kann er nicht treffen: Stell Schwertkämpfer davor.
 - Sie brauchen danach keine Munition.
 - Der Gegner forscht auch so weit, wenn du ihm Zeit lässt!
 
