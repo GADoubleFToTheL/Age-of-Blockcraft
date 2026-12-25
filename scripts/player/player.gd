@@ -26,6 +26,7 @@ const GRIPS: Dictionary[String, Array] = {  ## Art -> Ort des Gegenstands, Drehu
 const SWING_MOVE := Vector3(-0.2, 0.07, -0.08)  ## ein Hieb bewegt die Hand so weit zum Fadenkreuz hin …
 const SWING_TURN := Vector3(-60.0, 30.0, 0.0)  ## … und kippt sie dabei nach vorn (Grad)
 const LEAP_SECONDS: float = 0.4  ## so lange trägt ein Ausweichsprung
+const SIGHT: float = 64.0  ## So weit muss man nach einer Niederlage sehen, bevor das Schwarz aufgeht: Bald dahinter beginnt der Dunst
 const SWING_SECONDS: float = 0.3  ## hin und zurück; so oft klingt auch ein Block beim Abbauen ("gap" in sounds.json)
 
 @export var speed: float = 5.0
@@ -419,7 +420,7 @@ func _physics_process(delta: float) -> void:
 	if not _is_terrain_ready():
 		return  # nicht fallen, bevor das Gelände (mit Kollision) geladen ist, auch nicht beim Loslaufen in frisches Gelände
 	if not _ground_loaded:  # gerade erst hierher gestellt: Start, Laden oder Niederlage
-		_ground_loaded = _is_ground_below()
+		_ground_loaded = _is_ground_below() and _hurt.may_wake(delta, _is_land_drawn())
 		while _is_in_block():  # z. B. im Laub über dem Lagerdach: von selbst käme sie dort nie mehr heraus
 			_put_at(global_position + Vector3.UP)
 		if _ground_loaded and (_away or not DisplayServer.window_is_focused()):  # der Wechsel kam vielleicht, bevor es die Figur gab
@@ -717,6 +718,14 @@ func _is_ground_below() -> bool:
 ## Trägt das Gelände rund um die Figur schon?
 func _is_terrain_ready() -> bool:
 	return _interaction.world == null or _interaction.world.has_collision(Vector3i(global_position.floor()))
+
+
+## Ist rund um die Figur Land zu sehen? Bei einem Dorf sagt das Gelände immer ja: Dort hält der Anker den Boden bereit, ungezeichnet. Darum darf
+## beim Zeichnen auch kein Stau sein. Ein paar Bodenstücke sind im Alltag immer in Arbeit (jemand gräbt), und was noch lädt, liegt weiter weg.
+func _is_land_drawn() -> bool:
+	var tasks: Dictionary = VoxelEngine.get_stats()["tasks"]
+	return int(tasks["meshing"]) + int(tasks["main_thread"]) < MapView.BACKLOG \
+		and (_interaction.world == null or _interaction.world.is_visible_around(global_position, SIGHT))
 
 
 ## Stecken Füße oder Kopf in einem Block?

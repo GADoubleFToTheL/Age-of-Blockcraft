@@ -230,6 +230,20 @@ func test_the_edge_of_the_picture_does_not_blink() -> void:
 	assert_int(edge.layer).is_equal(0)  # unter der Anzeige
 
 
+## Besiegt: Es bleibt schwarz, bis das Land am Lager gezeichnet ist, aber nie ewig. Nach dem Laden eines Spielstands ist nichts schwarz.
+func test_the_black_waits_for_the_land_but_not_forever() -> void:
+	var edge: HurtEdge = auto_free(HurtEdge.new())
+	add_child(edge)
+	assert_bool(edge.may_wake(0.02, false)).is_true()
+	for round: int in 2:  # auch bei der nächsten Niederlage von vorn
+		for drawn: bool in [true, false]:
+			edge.darken()
+			var seconds: float = 0.0
+			while not edge.may_wake(0.02, drawn):
+				seconds += 0.02
+			assert_float(seconds).is_equal_approx(HurtEdge.SHORTEST if drawn else HurtEdge.LONGEST, 0.03)
+
+
 func test_the_player_sees_that_it_was_hit() -> void:
 	var player: Player = auto_free(load("res://scenes/player.tscn").instantiate())
 	add_child(player)
