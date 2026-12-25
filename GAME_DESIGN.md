@@ -530,6 +530,8 @@ Kommt ein Angriff, während man im Stollen ist, soll zu Hause jemand aufpassen, 
 - **Was er aushält:** 400 Leben. Er lässt sich reparieren, drehen und abreißen wie jedes Haus.
 - **Er zieht die Angreifer auf sich:** Wer in seiner Reichweite auf ein anderes Haus losgeht, nimmt sich zuerst den Turm vor. Solange er steht, bleibt das
   Lager heil. Ohne diese Regel schlugen sie stur weiter auf das Lager ein, und ein einziger Turm schoss sie dabei alle nieder.
+- **Was er wert ist (gemessen):** Vier Keulenkämpfer besiegen einen einzelnen Turm, brauchen dafür aber rund 40 Sekunden. Zwei Türme besiegen sie, ein Turm
+  mit drei eigenen Keulenkämpfern auch, dann überleben alle drei. Ohne Turm verlieren die drei. Er hilft also, ersetzt aber kein Heer.
 - Das Gegner-Volk baut nach dem Eisenwerkzeug selbst einen. Wer dann sein Dorf angreift, kommt unter Beschuss.
 
 ## 7. Gegner

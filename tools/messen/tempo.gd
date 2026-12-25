@@ -126,16 +126,22 @@ class Driver extends "res://_schau/helfer.gd":
 		for angreifer: int in [0, 24]:
 			for i: int in angreifer:
 				var turm: Node3D = tuerme[i % tuerme.size()]; var feind: Villager = _put(w, w._ai.village, "clubman", turm.global_position + Vector3(randf_range(-3.0, 3.0), 0.5, 3.0)); feind.health = 1e9; feind.max_health = 1e9
-			var sums: Array = [[], []]; await _f(200)
+			var sums: Array = [[], []]; await _f(200); var ganz: float = await _schritt(4 * ticks)
+			var alle: Array = w._village.units + w._ai.village.units  # Sie halten still: Ihre Arbeit schwankt von Sekunde zu Sekunde mehr, als die Türme kosten
+			for unit: Villager in alle: unit.process_mode = Node.PROCESS_MODE_DISABLED
 			for part: int in 2 * int(_env("PAARE", 12.0)):
 				var on: int = [1, 0, 0, 1][part % 4]
 				for turm: Building in tuerme:
 					if on == 1: turm.data["ranged"] = ranged
 					else: turm.data.erase("ranged")
-				await _f(30); var from: int = Engine.get_physics_frames(); var cost: float = _cpu()
-				while Engine.get_physics_frames() - from < ticks: await get_tree().process_frame
-				sums[on].append((_cpu() - cost) / (Engine.get_physics_frames() - from))
-			print("* Zwölf Türme, %d Angreifer: ohne %.2f, mit %.2f ms je Spielschritt = %+.1f %% (± %.1f)" % ([angreifer] + _more(sums)))
+				await _f(60); sums[on].append(await _schritt(ticks))
+			for unit: Villager in alle: unit.process_mode = Node.PROCESS_MODE_INHERIT
+			var more: Array = _more(sums); var teil: float = 100.0 / ganz
+			print("* Zwölf Türme, %d Angreifer: %.3f ms je Spielschritt = %.2f %% (± %.2f) von %.2f ms mit 200 Leuten in Bewegung" % [angreifer, more[1] - more[0], (more[1] - more[0]) * teil, more[3] * more[0] / 100.0 * teil, ganz])
+	func _schritt(ticks: int) -> float:  # Rechenzeit je Spielschritt in ms, über so viele Schritte
+		var from: int = Engine.get_physics_frames(); var cost: float = _cpu()
+		while Engine.get_physics_frames() - from < ticks: await get_tree().process_frame
+		return (_cpu() - cost) / (Engine.get_physics_frames() - from)
 	func run() -> void:
 		if OS.get_environment("TEIL") == "kampf": await _kampf(); return
 		var w: Node = await _start("Normal", "Krieger"); GameSession.slot = 0; w._autosave_seconds = 0.0; var p := Vector3i(w._player.global_position.floor()); var z := Zeichnen.new(); w.add_child(z)

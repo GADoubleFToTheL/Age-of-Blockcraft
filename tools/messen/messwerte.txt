@@ -507,3 +507,6 @@ Vier Keulenkämpfer, niemand daheim: ein Turm vor dem Lager -0,46 (-0,32), zwei 
 Acht Keulenkämpfer (Minute 29), niemand daheim, ein Turm: -0,89, er steht 21 s
 Ohne die Regel „zuerst auf den Turm, der sie erreicht“: ein Turm neben dem Lager +1,00 in 70 s. Sie schlugen weiter auf das Lager ein (noch 83 %), der Turm
 bekam keinen Schlag ab. Standen die eigenen Leute direkt am Lager, ging es sogar ohne Turm +1,00 aus: Wer auf ein Haus schlägt, wehrt sich nicht
+## tempo.gd, TEIL=turm PAARE=10 SEK=3: Rechenzeit von zwölf Türmen in einem Dorf mit 200 Leuten (erlaubt waren 3 %)
+Kein Angreifer da: 0,026 ms je Spielschritt = 0,4 % (± 0,1) von 7,3 ms. 24 Angreifer mitten im Dorf, alle Türme schießen: 0,099 ms = 0,4 % (± 0,2) von 24,9 ms
+Mit laufenden Leuten gemessen kam ohne Angreifer +8,7 % (± 4,3) heraus: Ihre Arbeit schwankt mehr, als die Türme kosten. Darum halten sie jetzt dabei still
