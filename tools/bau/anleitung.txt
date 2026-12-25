@@ -133,6 +133,9 @@ TAG, NACHT UND DUNKLE STOLLEN (neu)
   Sonne wieder auf. Das Menü (Esc) hält die Zeit an.
 - In den Dörfern gehen abends die Lichter an, auch beim Gegner. Baustellen
   bleiben dunkel.
+- Nachts bleiben deine freien Leute nahe am Lager, solange es dort etwas zu
+  tun gibt. Schickst du sie in der Karte selbst weiter weg, gehen sie auch
+  nachts. Das Rote Volk macht es genauso.
 - FACKELN (nach der Forschung "Feuer"): Holz über Stock ins Raster legen,
   das gibt drei Stück. Setzen wie einen Block, auf festen Boden oder Holz.
   Zeigst du auf eine Wand, steht sie unten davor. Ein Schlag nimmt sie
@@ -1090,8 +1093,8 @@ gemacht.
 NEU: MEHR WALD, UND BÄUME WACHSEN NACH
 -------------------------------------
 - Es stehen etwa doppelt so viele Bäume in der Welt.
-- Ein gefällter Baum wächst wieder: nach 4 Minuten Pause Block für Block
-  der Stamm, zuletzt die Krone (zusammen rund 6 Minuten).
+- Ein gefällter Baum wächst wieder: nach gut 3 Minuten Pause Block für Block
+  der Stamm, zuletzt die Krone (zusammen gut 5 Minuten).
 - Näher als 6 Blöcke an einem Gebäude wächst nichts nach, und auch nicht
   dort, wo du selbst Blöcke hinsetzt. Dein Dorf bleibt also frei.
 - Dorfbewohner lassen wachsende Bäume stehen, bis sie fertig sind.

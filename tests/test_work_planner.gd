@@ -289,17 +289,102 @@ func test_woodcutters_go_as_far_as_their_village_allows() -> void:
 	world.generator = WorldGenerator.new()
 	var village: Village = _village()
 	var home: Vector3 = _building(village, Vector3i(-1, 0, -1), false).get_aabb().get_center()
-	for cell_x: int in range(6, 9):  # der einzige Baum steht mehr als 48, aber keine 72 Blöcke weit weg
-		var tree: Dictionary = world.generator.tree_in_cell(cell_x, 0)
-		if not tree.is_empty() and Vector2(tree["base"].x + 0.5 - home.x, tree["base"].z + 0.5 - home.z).length() > 49.0:
-			world.cells[tree["base"]] = "log"
-			break
-	assert_int(world.cells.size()).is_equal(1)
+	var tree: Vector3i = _plant(world, home, 49.0, 71.0)
 	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
 	unit.set_job("wood")
 	assert_that(unit._find_target()).is_null()
 	village.tree_radius = 72
-	assert_that(unit._find_target()).is_equal(world.cells.keys()[0])
+	assert_that(unit._find_target()).is_equal(tree)
+
+
+## Der einzige Baum der Testwelt, so weit von home weg.
+func _plant(world: BlockWorld, home: Vector3, from: float, to: float) -> Vector3i:
+	for cell_x: int in range(1, 10):
+		var tree: Dictionary = world.generator.tree_in_cell(cell_x, 0)
+		var distance: float = 0.0 if tree.is_empty() else Vector2(tree["base"].x + 0.5 - home.x, tree["base"].z + 0.5 - home.z).length()
+		if distance > from and distance < to:
+			world.cells[tree["base"]] = "log"
+			return tree["base"]
+	fail("Hier wächst kein Baum")
+	return Vector3i.ZERO
+
+
+## Nachts holt Holz von weit draußen nur, wer den Befehl dazu hat, wer dort seine Ladung voll macht oder wer sonst nichts zu tun hätte.
+func test_at_night_free_people_stay_near_the_storehouse() -> void:
+	for radius: int in [48, 72]:  # dein Dorf und das des Gegners auf „Schwer“
+		var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+		world.generator = WorldGenerator.new()
+		var village: Village = _village(WORK.merged({"wanted_stock": {"wood": 60, "clay": 20}}, true))
+		village.tree_radius = radius
+		village.stock = {"clay": 10}  # Holz fehlt mehr
+		var home: Vector3 = _building(village, Vector3i(-1, 0, -1), false).get_aabb().get_center()
+		var tree: Vector3i = _plant(world, home, radius * 0.5 + 3.0, radius - 1.0)
+		var clay := Vector3i(5, -1, 0)
+		world.cells[clay] = "clay"
+		village.planner.known = {Vector2i(5, 0): [[clay, "clay"]]}
+		var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
+		var outside: Vector3 = Vector3(tree) + Vector3(2, 0, 0)
+		var goes_to := func(night_reach: float, from: Vector3, wood: int) -> Vector3i:
+			village.night_reach = night_reach
+			unit.release()
+			unit.set_job("wood")
+			unit._wanted_item = "wood"
+			unit.global_position = from
+			unit.carried = {"wood": wood} if wood > 0 else {}
+			unit._find_work()
+			return unit._target if unit._state == Villager.State.WALK else Vector3i.ZERO
+		assert_that(goes_to.call(1.0, Vector3.ZERO, 0)).is_equal(tree)  # am Tag
+		village.night_reach = 0.5
+		for i: int in 10:
+			unit._physics_process(0.1)
+		assert_that([unit._state, unit._target]).is_equal([Villager.State.WALK, tree])  # auf halbem Weg dreht niemand um
+		assert_that(goes_to.call(0.5, Vector3.ZERO, 0)).is_equal(clay)
+		assert_that(goes_to.call(0.5, Vector3.ZERO, 5)).is_equal(clay)  # wer am Lager steht, füllt mit etwas anderem auf
+		assert_that(goes_to.call(0.5, outside, 5)).is_equal(tree)  # wer noch draußen ist, macht die Ladung dort voll
+		assert_that(goes_to.call(0.5, outside, 0)).is_equal(clay)  # und kommt dann heim
+		assert_that(goes_to.call(0.5, outside, 10)).is_equal(Vector3i.ZERO)
+		assert_int(unit._state).is_equal(Villager.State.RETURN)
+		unit.carried = {}
+		unit.order_work("wood", Vector3i.ZERO)
+		unit._find_work()
+		assert_that(unit._target).is_equal(tree)  # ein Befehl gilt auch nachts
+		village.planner.known = {}
+		assert_that(goes_to.call(0.5, Vector3.ZERO, 0)).is_equal(tree)  # sonst nichts zu tun: lieber weit weg als herumstehen
+
+
+## Auch eine Treppe zählt nachts nur, wenn sie nahe am Lager liegt. Eine weit draußen bleibt bis zum Morgen, wie sie ist.
+func test_at_night_stairs_far_out_wait_for_the_morning() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	for x: int in range(-50, 51):
+		for z: int in range(-50, 51):
+			world.cells[Vector3i(x, -1, z)] = "stone"
+	var village: Village = _village(WORK.merged({"wanted_stock": {"tin_ore": 10, "stone": 40, "clay": 20}, "dig_stairs_for": ["tin_ore", "stone"],
+		"max_stair_steps": 16}, true))
+	village.stock = {"stone": 10, "clay": 10}  # am meisten fehlt Zinn, dann Stein
+	_building(village, Vector3i(-1, 0, -1), false)
+	var unit: Villager = _unit(village, DIGGER.merged({"jobs": {"stone": {"method": "quarry", "blocks": ["stone", "tin_ore", "clay"]}}}, true),
+		Vector3.ZERO, world)
+	var clay := Vector3i(0, -1, 5)
+	world.cells[clay] = "clay"
+	village.planner.known = {Vector2i(0, 5): [[clay, "clay"]]}
+	var goes_to := func(night_reach: float) -> Vector3i:
+		village.night_reach = night_reach
+		unit._find_work()
+		return unit._target if unit._state == Villager.State.WALK else Vector3i.ZERO
+	assert_that(goes_to.call(0.5)).is_equal(Vector3i(7, -1, 0))  # seine erste Treppe beginnt sechs Blöcke vom Lager
+	unit._quarry_step = 0
+	unit._quarry_count = 48  # die 49. beginnt 30 Blöcke weit weg und 36 zur Seite
+	assert_that(goes_to.call(0.5)).is_equal(clay)
+	assert_that(goes_to.call(1.0)).is_equal(Vector3i(31, -1, 36))
+	unit._quarry_step = 12  # so tief gräbt er nur für Zinn
+	world.cells[Vector3i(42, -12, 36)] = "tin_ore"
+	assert_that(goes_to.call(0.5)).is_equal(clay)
+	village.stock["clay"] = 20  # genug: Für mehr gräbt er nachts keine Grube neben das Lager, er macht da weiter, wo er war
+	assert_that(goes_to.call(0.5)).is_equal(Vector3i(42, -12, 36))
+	unit._quarry_step = 0
+	unit._quarry_count = 0  # jetzt ginge auch wieder eine Treppe in der Nähe
+	village.planner.needs = {"clay": 5}
+	assert_that(goes_to.call(0.5)).is_equal(clay)  # aber Lehm fehlt fürs nächste Vorhaben
 
 
 func test_free_villager_digs_up_a_known_deposit() -> void:
@@ -341,6 +426,10 @@ func test_stairs_leave_torches_standing() -> void:
 		unit._quarry_count = 0  # die erste Richtung: +x
 		assert_bool(unit._start_quarry()).override_failure_message("Fackel bei %d" % x).is_equal(x == 10)
 		world.cells.erase(Vector3i(x, 0, 0))
+	assert_that(unit._next_quarry_block()).is_equal(Vector3i(7, -1, 0))
+	world.cells[Vector3i(9, 0, 0)] = "torch"  # erst aufgestellt, als er schon gräbt
+	unit._quarry_step = 3
+	assert_that(unit._next_quarry_block()).is_equal(Vector3i(0, -1, 7))
 
 
 ## Er war schon unterwegs, da hat jemand anderes an seinem Ziel gegraben und eine Fackel aufgestellt.
