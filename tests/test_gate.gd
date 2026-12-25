@@ -190,6 +190,7 @@ func test_the_path_leads_through_the_own_gate_only() -> void:
 		for i: int in range(-30, 31):  # Mauer quer durchs Land, das Tor darin
 			if i < -2 or i > 1:
 				_world.walls[Vector2i(i, 0) if turn % 2 == 0 else Vector2i(0, i)] = 3
+		assert_array(gate._lane).contains_exactly_in_any_order([Vector2i(-1, 0) if turn % 2 == 0 else Vector2i(0, -1), Vector2i(0, 0)])
 		var goal := AABB(Vector3(5.5, 0, 5.5), Vector3.ZERO)
 		var path: Array[Vector3i] = Pathfinder.find_path(Vector3i(-5, 0, -5), goal, 0.8, _world.is_solid, Building.blocked_columns([gate], _village))
 		assert_that(path[-1]).is_equal(Vector3i(5, 0, 5))
@@ -206,6 +207,7 @@ func test_a_gate_on_a_hill() -> void:
 	for x: int in range(-30, 31):
 		for z: int in range(-2, 3):
 			_world.walls[Vector2i(x, z)] = 3 - absi(z) + (3 if z == 0 and (x < -2 or x > 1) else 0)
+	_world.walls[Vector2i(5, 9)] = -2
 	var gate: Building = _gate(0, false, _village, 3)
 	var goal := AABB(Vector3(0.5, 0, 7.5), Vector3.ZERO)
 	var houses: Dictionary = Building.blocked_columns([gate], _village)
@@ -214,10 +216,12 @@ func test_a_gate_on_a_hill() -> void:
 	for path: Array[Vector3i] in [Pathfinder.find_path(Vector3i(0, 0, -7), goal, 0.8, _world.is_solid, houses), map.way_between(Vector3i(0, 0, -7), goal, 0.8, houses)]:
 		assert_that(path[-1]).is_equal(Vector3i(0, 0, 7))
 		assert_bool(path.any(func(cell: Vector3i) -> bool: return cell.y == 3 and Vector2i(cell.x, cell.z) in gate._lane)).is_true()
+	assert_array(map.way_between(Vector3i(5, -2, 9), goal, 0.8, houses)).is_empty()  # hinunter käme man, aber nicht wieder heraus
 	var foe: Villager = _unit(_enemy, Vector3(0.5, 0, -1.2))
 	foe.order_attack(gate)
 	await _run(2.0)
 	assert_float(gate.health).is_less(600.0)
+	assert_float(foe.global_position.z).is_equal_approx(-1.2, 0.1)  # er steht schon richtig
 
 
 ## Das Tor liegt auf der abgewandten Seite: weiter, als eine einzelne Suche reicht. Trotzdem gräbt sich keiner durch die eigene Mauer.
@@ -272,6 +276,7 @@ func test_the_gate_draws_a_new_map_when_the_wall_has_changed() -> void:
 	assert_int(gate._map._done.size()).is_equal(0)
 	assert_bool(gate.tick_gate(FRAME)).is_true()
 	assert_int(gate._map._done.size()).is_equal(Building.MAP_STEP)
+	assert_that(ask.call()).is_null()  # noch nicht fertig: kein Weg bekannt heißt nicht, dass es keinen gibt
 	grow.call()
 	var path: Array[Vector3i] = ask.call()
 	assert_that(path[-1]).is_equal(Vector3i(0, 0, 25))
@@ -319,7 +324,7 @@ func test_people_reach_a_pit_the_map_does_not_know_yet() -> void:
 	assert_that(miner._path[-1]).is_equal(Vector3i(0, -4, 38))
 
 	miner.global_position = bottom
-	miner._goal = Vector3(3.5, 0, 26.5)
+	miner._goal = Vector3(0.5, 0, 26.5)  # gerade durch die Mauer
 	miner._plan_path()
 	var wall: Vector3i = miner._path[-1]
 	assert_that(Vector2i(wall.y, wall.z)).is_equal(Vector2i(0, 31))  # so weit reicht die kurze Suche
@@ -328,7 +333,7 @@ func test_people_reach_a_pit_the_map_does_not_know_yet() -> void:
 	miner._walk(FRAME)  # am Ende dieses Wegs
 	assert_int(miner._state).is_equal(Villager.State.MOVE)
 	miner._plan_path()
-	assert_that(miner._path[-1]).is_equal(Vector3i(3, 0, 26))
+	assert_that(miner._path[-1]).is_equal(Vector3i(0, 0, 26))
 	assert_bool(miner._path_complete).is_true()
 
 
@@ -344,6 +349,23 @@ func test_people_do_not_dig_through_the_wall_towards_a_steep_hill() -> void:
 	await _run(60.0)
 	assert_array(_world.dug).is_not_empty()
 	assert_bool(_world.dug.all(func(cell: Vector3i) -> bool: return cell.z >= 38)).override_failure_message(str(_world.dug)).is_true()
+
+
+## In den Hang hat inzwischen jemand Stufen gegraben, die noch nicht auf der Karte sind: Er steigt sie gleich hinauf.
+func test_people_use_stairs_the_map_does_not_know_yet() -> void:
+	var gate: Building = _gate()
+	for x: int in range(-2, 3):
+		for z: int in range(38, 43):
+			_world.walls[Vector2i(x, z)] = 5
+	var man: Villager = _unit(_village, Vector3(0.5, 0, 30.5), CARRIER)
+	man._goal = Vector3(0.5, 5, 40.5)
+	man._plan_path()
+	while not gate._map.is_grown():
+		gate.tick_gate(FRAME)
+	_world.walls[Vector2i(0, 38)] = 1
+	_world.walls[Vector2i(0, 39)] = 2
+	man._plan_path()
+	assert_that(man._path[-1]).is_equal(Vector3i(0, 2, 39))
 
 
 ## Wer angreift, schlägt auf das Tor ein, das ihm im Weg steht, und kommt nicht hinein, solange es steht.
