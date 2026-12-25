@@ -149,6 +149,7 @@
 		"ranged": {
 			"projectile_speed": 20.0,
 			"hit_radius": 0.8,
+			"model": "arrow",
 			"sound": "bow",
 			"lands": "arrow_hit"
 		},

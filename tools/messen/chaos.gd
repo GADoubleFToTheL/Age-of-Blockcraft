@@ -63,7 +63,7 @@ class Driver extends "res://_schau/helfer.gd":
 								if h != null: h.order_build(b)
 							if randi() % 3 == 0: await _f(3); b.take_damage(100000.0)
 							elif randi() % 2 == 0: b.add_work(10000.0)
-				13: if u != null: Explosion.blast(w, u.global_position, 60.0, {"radius": 4.0, "crater": 2.0}, z if z is Villager else null, w._world_access, geg)
+				13: if u != null: Explosion.blast(u.global_position, 60.0, {"radius": 4.0, "crater": 2.0}, z if z is Villager else null, w._world_access, geg)
 				14: if u != null and z != null: Arrow.shoot(w, u.global_position + Vector3.UP, z, 50.0, {"projectile_speed": 20.0, "hit_radius": 0.8, "explosion": {"radius": 3.0, "crater": 1.5}} if randi() % 2 == 0 else {"projectile_speed": 20.0, "hit_radius": 0.8}, u, w._world_access); if randi() % 2 == 0 and z is Villager: z.take_damage(1000.0, u); if randi() % 2 == 0: u.take_damage(1000.0)
 				15: await _act(["ability_1", "ability_2", "ability_3"][randi() % 3]) if InputMap.has_action("ability_1") else pl.abilities.use(randi() % 3)
 				16: await _act(["inventory", "research", "class_tree", "build", "map_view", "release_mouse", "toggle_view", "magic"][randi() % 8])

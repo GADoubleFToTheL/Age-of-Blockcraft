@@ -383,7 +383,7 @@ func test_shots_and_explosions_are_heard() -> void:
 	root.add_child(target)
 	Arrow.shoot(root, Vector3.ONE, target, 1.0, {"sound": "bow"}, null)
 	Arrow.fire(root, Vector3.ZERO, Vector3.FORWARD, 1.0, {"sound": "bow"}, null, null, null)
-	Explosion.blast(root, Vector3.ZERO, 1.0, {}, null, null, null)
+	Explosion.blast(Vector3.ZERO, 1.0, {}, null, null, null)
 	var heard: Array = _players().map(func(p: Node) -> AudioStream: return p.get("stream"))
 	assert_array(heard).has_size(3)
 	assert_that(heard[0]).is_same(_node._streams["bow"])

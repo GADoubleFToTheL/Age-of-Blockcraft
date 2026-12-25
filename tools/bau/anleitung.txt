@@ -51,10 +51,12 @@ DEINE HAND (neu)
 - Mit Taste V siehst du dich von außen: Im Sprung und im Fall hat deine Figur
   jetzt eine eigene Haltung, deine Leute auch.
 
-TREFFER UND ABBAU SIEHT MAN JETZT (neu)
----------------------------------------
+TREFFER, ABBAU UND EXPLOSIONEN SIEHT MAN JETZT (neu)
+----------------------------------------------------
 - Baust du einen Block ab, wachsen Risse darauf, und bei jedem Schlag fliegen
   Splitter. Mit dem richtigen Werkzeug sind es doppelt so viele.
+- Explosionen haben Feuer, Rauch und Funken. Raketen und Feuerkugeln ziehen
+  eine Rauchspur, und Pfeile, die danebengehen, bleiben kurz stecken.
 - Wer getroffen wird, blitzt kurz auf und zuckt weg, Freund und Feind.
 - Wer besiegt ist, kippt um, liegt kurz da und verblasst.
 - Wirst du selbst getroffen, wird der Bildrand kurz rot. Das Bild wackelt nicht.

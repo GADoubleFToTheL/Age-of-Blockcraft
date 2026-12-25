@@ -19,7 +19,7 @@ func after_test() -> void:
 	_own.enemies.clear()
 	_enemy.enemies.clear()
 	for child: Node in get_children():
-		if child is Arrow or child is Explosion or child is AbilityRing or child is ArrowRain:
+		if child is Arrow or child is AbilityRing or child is ArrowRain:
 			child.free()
 
 

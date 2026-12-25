@@ -52,8 +52,8 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
 - `assets/blocks/` und daraus die Würfel `dirt`, `stone`, `wood` und `clay` in `assets/items/`: `bloecke.py` mit `malkasten.py` und `wuerfel.py`.
 - Alle übrigen Bilder in `assets/items/`, alle in `assets/abilities/` und `assets/effects/flame.png`: als Körper gerechnet und beleuchtet
   mit `formen.py` und `werkstoffe.py`, die Motive stehen in `rohstoffe.py`, `werkzeug.py`, `ausruestung.py` und `faehigkeiten.py`.
-- `assets/units/` (Körper, Kleidung, Gesichter und Bilder aller Einheiten und Klassen) und in `assets/weapons/` alle Waffen und Werkzeuge, die unten nicht bei Kenney
-  stehen: `figuren.py` mit `huellen.py`, Waffen und Werkzeug aus denselben Formen wie ihre Bilder in der Leiste.
+- `assets/units/` (Körper, Kleidung, Gesichter und Bilder aller Einheiten und Klassen) und `assets/weapons/` (alle Waffen, Werkzeuge und Geschosse):
+  `figuren.py` mit `huellen.py`, Waffen und Werkzeug aus denselben Formen wie ihre Bilder in der Leiste.
   Fremd ist daran nur das Gerüst mit den Bewegungen, siehe „Blocky Characters“ unten.
 - `assets/sky/`: Wolken und Mond, `himmel.py`. `assets/blocks/torch.glb`: die Fackel, `fackel.py` mit Bauteilen und Bild der Häuser.
 - `assets/buildings/`: alle Gebäude, Modelle aus `haeuser.py` mit `zimmerei.py`, ihr gemeinsames Bild aus `hausblatt.py`. `assets/effects/smoke.png` aus `rauch.py`,
@@ -80,7 +80,6 @@ Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
   `theme.tres` (gemeinsames Aussehen der Fenster) ist eigene Arbeit auf Basis dieser Bilder.
 - `assets/units/` – Gerüst und Bewegungen aus „Blocky Characters“ 2.0 (https://opengameart.org/content/blocky-characters), unverändert.
   Körper und Bilder sind eigene Arbeit, siehe oben.
-- `assets/weapons/smoke` aus „Blaster Kit“ 2.1 (https://opengameart.org/content/blaster-kit), Farben (`colormap.png`) geändert.
 - `assets/effects/flash_*.png` – Mündungsfeuer aus dem „Particle Pack“ (https://opengameart.org/content/particle-pack-80-sprites), verkleinert.
 
 ## Töne und Musik (CC0)

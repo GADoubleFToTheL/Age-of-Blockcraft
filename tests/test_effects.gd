@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Alles Kurzlebige (Effects): Getroffene blitzen und zucken, Besiegte fallen um, Splitter fliegen, der Bildrand der Figur.
+## Alles Kurzlebige (Effects): Getroffene blitzen und zucken, Besiegte fallen um, Splitter fliegen, Explosionen, steckende Pfeile, der Bildrand der Figur.
 
 const CellWorld = preload("res://tests/test_firearms.gd").CellWorld
 const SOLDIER: Dictionary = {"health": 10.0, "damage": 1.0, "model": "swordsman", "weapon": "iron_sword"}
@@ -148,6 +148,9 @@ func test_without_a_world_nothing_happens() -> void:
 	Effects.fall(null)
 	Effects.chips(AABB(Vector3.ZERO, Vector3.ONE), Vector3.UP, {}, 4)
 	Effects.burst(Vector3i.ZERO, {})
+	Effects.blast(Vector3.ZERO, 3.0, Color.ORANGE)
+	Effects.trail(Vector3.ZERO)
+	Effects.stick(figure)
 	assert_bool(_shines(figure)).is_false()
 	assert_object(figure.get_parent()).is_same(self)
 	add_child(_effects)
@@ -250,3 +253,88 @@ func test_splinters_fall_to_the_ground_below() -> void:
 	assert_float(_effects._ground_under(Vector3(0.5, 0.5, 0.5))).is_equal(0.0)
 	assert_float(_effects._ground_under(Vector3(4.5, 0.5, 0.5))).is_equal(-3.0)
 	assert_float(_effects._ground_under(Vector3(9.5, 0.5, 0.5))).is_equal(-6.0)  # tiefer sucht sie nicht
+
+
+
+
+## Zwei Raketen kurz nacheinander: Feuer und Rauch gibt es zweimal, den grellen Ball und das Licht nur einmal. Schneller als dreimal in der
+## Sekunde darf nichts blitzen.
+func test_explosions_do_not_flicker() -> void:
+	Effects.blast(Vector3.ZERO, 3.0, Color.ORANGE)
+	assert_int(_effects._next[Effects.PUFF]).is_equal(17)
+	_effects._process(0.1)
+	assert_bool(_effects._light.visible).is_true()
+	assert_bool(_effects._light.shadow_enabled).is_false()
+	var energy: float = _effects._light.light_energy
+	Effects.blast(Vector3(9, 0, 0), 3.0, Color.ORANGE)
+	assert_int(_effects._next[Effects.PUFF]).is_equal(17 + 16)
+	assert_float(_effects._light.global_position.x).is_equal(0.0)
+	_effects._process(0.05)
+	assert_float(_effects._light.light_energy).is_less(energy)
+	_effects._process(0.15)
+	assert_bool(_effects._light.visible).is_false()
+	_effects._process(0.1)
+	Effects.blast(Vector3(9, 0, 0), 3.0, Color.ORANGE)
+	assert_int(_effects._next[Effects.PUFF]).is_equal(17 + 16 + 17)
+
+
+func _shot(from: Vector3, to: Vector3, more: Dictionary = {}) -> Arrow:
+	return Arrow.create(self, from, to, 1.0, {"model": "arrow", "lands": "arrow_hit"}.merged(more), null, _world)
+
+
+## Danebengeschossenes steckt im Block, bis er weg ist oder ein paar Sekunden vorbei sind.
+func test_a_missed_arrow_sticks_in_its_block() -> void:
+	for gone: bool in [false, true]:
+		_world.solid = {Vector3i(0, 0, -1): "log"}
+		var arrow: Arrow = _shot(Vector3(0.5, 0.5, 3.0), Vector3(0.5, 0.5, 0.0))
+		arrow.global_position = arrow._aim
+		var look: Node3D = arrow.get_child(0)
+		var place: Transform3D = look.global_transform
+		arrow._land(null)
+		assert_bool(arrow.is_queued_for_deletion()).is_true()
+		assert_object(look.get_parent()).is_same(_effects)
+		assert_that(look.global_transform.is_equal_approx(place)).is_true()
+		_effects._process(5.0)
+		assert_bool(look.is_queued_for_deletion()).is_false()
+		if gone:
+			_world.solid.clear()
+		_effects._process(0.1 if gone else 1.1)
+		assert_bool(look.is_queued_for_deletion()).is_true()
+
+
+## Einheiten zielen auf die Körpermitte: Weicht einer aus, steckt der Pfeil dahinter schräg im Boden. Ist da keiner, verschwindet er.
+func test_an_arrow_past_its_target_sticks_in_the_ground() -> void:
+	_world.solid = {Vector3i(0, -1, -1): "grass"}
+	var arrow: Arrow = _shot(Vector3(0.5, 1.0, 9.0), Vector3(0.5, 0.9, 0.2))
+	arrow.global_position = arrow._aim
+	var look: Node3D = arrow.get_child(0)
+	arrow._land(null)
+	assert_object(look.get_parent()).is_same(_effects)
+	assert_vector(look.global_position).is_equal_approx(Vector3(0.5, 0.0, -0.3), Vector3.ONE * 0.01)
+	assert_float(-arrow.global_basis.z.y).is_equal_approx(-sin(Effects.SLANT), 0.001)
+	_world.solid.clear()
+	arrow = _shot(Vector3(0.5, 1.0, 9.0), Vector3(0.5, 0.9, 0.2))
+	arrow.global_position = arrow._aim
+	look = arrow.get_child(0)
+	arrow._land(null)
+	assert_object(look.get_parent()).is_same(arrow)
+
+
+func test_only_so_many_arrows_stick() -> void:
+	_world.solid = {Vector3i(0, 0, -1): "log"}
+	for i: int in 40:
+		var arrow: Arrow = _shot(Vector3(0.5, 0.5, 3.0), Vector3(0.5, 0.5, 0.0))
+		arrow.global_position = arrow._aim
+		arrow._land(null)
+	assert_int(_effects._stuck.size()).is_equal(Effects.MOST_STUCK)
+
+
+## Rakete und Feuerkugel rauchen alle zwei Blöcke, ein Pfeil nie.
+func test_only_what_explodes_leaves_a_trail() -> void:
+	for shot: Array in [[{}, 0], [{"explosion": {"radius": 2.0}}, 4]]:
+		_effects._next[Effects.PUFF] = 0
+		var arrow: Arrow = _shot(Vector3.ZERO, Vector3(0, 0, -30), shot[0])
+		while Vector3.ZERO.distance_to(arrow.global_position) < 9.0:
+			arrow._process(0.02)
+		assert_int(_effects._next[Effects.PUFF]).is_equal(shot[1])
+		arrow.free()

@@ -1,16 +1,15 @@
 class_name Explosion
-extends Node3D
+extends RefCounted
 ## Explosion einer Rakete ("explosion" in items.json/units.json) oder einer Fähigkeit: "radius" (Blöcke, so weit reicht der Schaden),
-## "edge_damage" (Anteil des Schadens am Rand, in der Mitte 1), "crater" (Radius des Kraters; 0 = keiner), "sound" (sonst "explosion").
+## "edge_damage" (Anteil des Schadens am Rand, in der Mitte 1), "crater" (Radius des Kraters; 0 = keiner), "sound" (sonst "explosion"),
+## "color" (Farbe des Feuers). Zu sehen ist davon, was Effects.blast zeigt.
 ## Mit "take" (Callable, bekommt die Zelle) verschwinden nur die Blöcke, für die das true ergibt: Fähigkeiten sammeln sie ein.
 ## Schaden nehmen nur Feinde des Schützen. Unter Gebäuden bleibt der Boden stehen, sonst hingen sie in der Luft;
 ## unter Bäumen auch, sonst wüchsen sie nie nach.
 ## shortcut: Wände schützen nicht vor dem Schaden; bei Bedarf Combat.has_sight je Ziel prüfen.
 
-const SECONDS: float = 0.5  ## so lange ist die Wolke zu sehen
 
-
-static func blast(root: Node, at: Vector3, damage: float, explosion: Dictionary, shooter: Node3D,
+static func blast(at: Vector3, damage: float, explosion: Dictionary, shooter: Node3D,
 		world: WorldAccess, village: Village) -> void:
 	Sounds.at(String(explosion.get("sound", "explosion")), at)
 	var radius: float = float(explosion.get("radius", 3.0))
@@ -28,10 +27,7 @@ static func blast(root: Node, at: Vector3, damage: float, explosion: Dictionary,
 			if not carries_building(cell, boxes) and not carries_tree(cell, world.generator) and world.is_loaded(cell, 0) and not world.block_at(cell).is_empty() \
 					and (take.is_null() or take.call(cell)):
 				world.remove(cell)
-	var cloud := Explosion.new()
-	root.add_child(cloud)
-	cloud.global_position = at
-	cloud._show(radius)
+	Effects.blast(at, radius, Color(explosion.get("color", "#ff8a2a")))
 
 
 ## Schaden in dieser Entfernung: in der Mitte voll, bis zum Rand auf den Anteil edge gesunken, dahinter 0.
@@ -74,25 +70,3 @@ static func carries_building(cell: Vector3i, boxes: Array[AABB]) -> bool:
 static func carries_tree(cell: Vector3i, generator: WorldGenerator) -> bool:
 	var base: Vector3i = cell if generator == null else Forest.tree_of(generator, cell).get("base", cell)
 	return cell.x == base.x and cell.z == base.z and cell.y < base.y
-
-
-## Wolke, die aufgeht, von Feuer zu Rauch wird und verschwindet.
-func _show(radius: float) -> void:
-	var cloud: Node3D = Models.weapon("smoke")
-	if cloud == null:
-		queue_free()
-		return
-	add_child(cloud)
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.albedo_color = Color(1.0, 0.75, 0.25)
-	for mesh: MeshInstance3D in cloud.find_children("*", "MeshInstance3D", true, false):
-		mesh.material_override = material
-	var full: Vector3 = Vector3.ONE * radius * 1.4 / Models.bounds_of(cloud).size.x
-	cloud.scale = full * 0.2
-	var tween: Tween = create_tween()
-	tween.tween_property(cloud, "scale", full, SECONDS * 0.4).set_ease(Tween.EASE_OUT)
-	tween.parallel().tween_property(material, "albedo_color", Color(0.85, 0.3, 0.1), SECONDS * 0.4)
-	tween.tween_property(material, "albedo_color", Color(0.25, 0.25, 0.27, 0.0), SECONDS * 0.6)
-	tween.tween_callback(queue_free)

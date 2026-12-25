@@ -151,7 +151,7 @@ func test_nothing_in_the_hand_or_in_the_air_flickers() -> void:
 			var figure: Figure = Figure.create(hero, Player.BODY_HEIGHT, Color.WHITE)
 			figure.hold(String(equipment["model"]), equipment.has("ranged"))
 			_check("Figur mit '%s'" % id, figure)
-	var missiles: Array[String] = ["smoke"]  # die Rauchwolke steht nicht in den Daten, sondern in explosion.gd
+	var missiles: Array[String] = []
 	for path: String in [GameData.UNITS_PATH, GameData.ITEMS_PATH, GameData.CLASSES_PATH]:
 		_add_missiles(GameData.load_json(path), missiles)
 	assert_int(missiles.size()).is_greater(1)

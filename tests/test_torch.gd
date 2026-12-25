@@ -251,7 +251,7 @@ func test_a_blast_brings_the_torch_back() -> void:
 	var cell: Vector3i = _feet + Vector3i(2, 0, -2)
 	_access.place(cell, "torch")
 	var player: Player = _world._player
-	Explosion.blast(_world, Vector3(cell) + Vector3(0.5, -0.5, 0.5), 0.0, {"crater": 1.1, "take": player._interaction.harvest}, player, _access, _world._village)
+	Explosion.blast(Vector3(cell) + Vector3(0.5, -0.5, 0.5), 0.0, {"crater": 1.1, "take": player._interaction.harvest}, player, _access, _world._village)
 	assert_dict(_world._lights.torches).is_empty()
 	assert_str(_access.block_at(cell + Vector3i.DOWN)).is_empty()
 	assert_int(player.inventory.count("torch")).is_equal(1)

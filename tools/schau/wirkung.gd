@@ -1,6 +1,7 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Alles Kurzlebige (Effects) als Bildfolgen. Aufruf mit EXTRA="--fixed-fps 60": Dann ist ein Schritt genau 1/60 s, egal wie voll der Rechner
-	## ist. Auswahl mit BLICKE: treffer, tod, rand, abbau, farben, karte, niederlage.
+	## ist. Auswahl mit BLICKE: treffer, tod, rand, abbau, farben, geschosse, pfeil, rakete, explosion, nacht, karte,
+	## karte_explosion, niederlage.
 	## BLICKE="treffer tod" RES=960x540 EXTRA="--fixed-fps 60" tools/schauen.sh <name> tools/schau/wirkung.gd 900
 	const LONG: Array[int] = [0, 2, 6, 12, 21, 36, 60, 90, 132]  # 0,03 bis 2,2 s
 	var _w: Node
@@ -24,6 +25,12 @@ class Driver extends "res://_schau/helfer.gd":
 		_p._interaction._cursor.transform = Transform3D(Basis.IDENTITY, Vector3(cell)); _p._interaction._cursor.visible = true; await _f(5); await _settled(300.0)
 		var digger := Digger.new(); digger.world = _w; digger.cell = cell; digger.seconds = seconds; digger.many = 2 if tool == "" else 4
 		_sheet(name, await _film(steps, func() -> void: _w.add_child(digger)), 5); digger.free(); _p._interaction.set_process(true); await _f(90)
+	func _ranged(path: String, id: String) -> Dictionary:
+		var data: Dictionary = GameData.load_json(path)[id]; return data.get("equipment", data)["ranged"]
+	func _fly(from: Vector3, to: Vector3, ranged: Dictionary) -> Arrow:
+		return Arrow.create(_w, _at + from, _at + to, 1.0, ranged, null, _w._world_access)
+	func _bang(name: String, at: Vector3) -> void:
+		_sheet(name, await _film(LONG, func() -> void: Explosion.blast(_at + at, 1.0, _ranged(GameData.ITEMS_PATH, "rocket_launcher")["explosion"], null, _w._world_access, null)), 3); await _f(120)
 	func _foe(id: String, side: float, ahead: float, turn: float) -> Villager:
 		var unit: Villager = _put(_w, _w._ai.village, id, _at + Vector3(side, 0.05, -ahead)); unit.set_physics_process(false); unit.rotation.y = turn; return unit
 	func _gone(units: Array) -> void:
@@ -51,11 +58,30 @@ class Driver extends "res://_schau/helfer.gd":
 				var cell: Vector3i = Vector3i(_at.floor()) + Vector3i(0, 1, -3); _w._world_access.set_block(cell, block); await _f(5); await _settled(300.0)
 				images.append(_photo()); _w._world_access.remove(cell); await _f(8); images.append(_photo()); await _f(80)
 			_sheet("farben", images, 8, 0.4, Rect2(0.25, 0.25, 0.5, 0.5))
+		if _wants("geschosse"):  # stehen still in der Luft: von der Seite, darunter schräg von hinten
+			var kinds: Array = [_ranged(GameData.ITEMS_PATH, "bow"), _ranged(GameData.UNITS_PATH, "spearman"), _ranged(GameData.ITEMS_PATH, "rocket_launcher"), _ranged(GameData.UNITS_PATH, "rocketeer")]
+			var images: Array = []
+			for away: Vector3 in [Vector3(9, 0, 0), Vector3(5, 0.5, -9)]:
+				for kind: Dictionary in kinds:
+					var shot: Arrow = _fly(Vector3(-0.3, 1.5, -1.9), Vector3(-0.3, 1.5, -1.9) + away, kind); shot.set_process(false); await _f(3); images.append(_photo()); shot.free()
+			_sheet("geschosse", images, 4, 1.0, Rect2(0.25, 0.25, 0.5, 0.5))
+		if _wants("pfeil"):
+			for y: int in 3: _w._world_access.set_block(Vector3i(_at.floor()) + Vector3i(1, y, -6), "log")
+			await _f(5); await _settled(300.0); _sheet("pfeil", await _film([0, 6, 12, 18, 30, 120, 370, 385], func() -> void:
+				_fly(Vector3(0.2, 1.4, -1.0), Vector3(1.0, 1.7, -5.5), _ranged(GameData.ITEMS_PATH, "bow")); _fly(Vector3(-0.2, 1.4, -1.0), Vector3(-1.6, 0.8, -5.0), _ranged(GameData.ITEMS_PATH, "bow")); _fly(Vector3(0.0, 1.4, -1.0), Vector3(-0.3, 0.9, -5.5), _ranged(GameData.UNITS_PATH, "spearman"))), 4)
+		if _wants("rakete"):
+			_sheet("rakete", await _film([0, 4, 9, 14, 19, 24, 27, 33, 45], func() -> void: _fly(Vector3(0.3, 1.3, -0.8), Vector3(-1.5, 0.2, -11.0), _ranged(GameData.ITEMS_PATH, "rocket_launcher"))), 3); await _f(120)
+		if _wants("explosion"): _p.rotation.y = PI / 2.0; await _f(3); await _bang("explosion", Vector3(-8.0, 0.3, 0.0))
+		if _wants("nacht"): _w._daylight.hold(0.86); _p.rotation.y = -PI / 2.0; await _f(90); _photo(10); await _bang("explosion_nacht", Vector3(8.0, 0.3, 0.0)); _w._daylight.hold(0.35); _p.rotation.y = 0.0; await _f(60)
 		if _wants("karte"):
 			var units: Array = range(8).map(func(i: int) -> Villager: return _foe(["swordsman", "archer", "clubman", "spearman"][i % 4], i % 4 * 1.6 - 2.4, 2.0 + i / 4 * 2.0, PI))
 			_p._set_map_view(true); await _f(60); await _settled(300.0)
 			_sheet("karte", await _film(LONG, func() -> void:
 				for i: int in units.size(): units[i].take_damage(1.0 if i % 2 == 0 else 1e5, _p)), 3, 0.5, Rect2(0.25, 0.25, 0.5, 0.5)); _p._set_map_view(false); await _f(5)
+		if _wants("karte_explosion"):
+			_p._set_map_view(true); await _f(60); await _settled(300.0)
+			_sheet("karte_explosion", await _film(LONG, func() -> void:
+				for x: int in [-5, 5]: Explosion.blast(_at + Vector3(x, 0.3, 6.0), 1.0, {"radius": 3.0}, null, null, null)), 3, 0.5, Rect2(0.25, 0.25, 0.5, 0.5)); _p._set_map_view(false); await _f(5)
 		if _wants("niederlage"):
 			_sheet("niederlage", await _film([0, 1, 10, 30, 45, 60, 75, 100], func() -> void: _p.take_damage(1e6)), 4)
 		get_tree().quit(0)
