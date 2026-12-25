@@ -290,7 +290,7 @@ func _process(delta: float) -> void:
 			save_game("auto")
 	if _night <= 0.1 and _daylight.night > 0.1 and _daylight.night < 1.0 and not _told_dusk and _lights.torches.is_empty():
 		_told_dusk = _tell("Es wird dunkel. " + ("Fackeln (Holz über Stock) machen Licht." if _village.research.researched.has("fire")
-			else "Fackeln brauchen die Forschung „Feuer“.") + " Freie Leute bleiben nachts nahe am Lager.")
+			else "Fackeln brauchen die Forschung „Feuer“.") + " Freie Leute bleiben nachts lieber nahe am Lager.")
 	else:
 		_night = _daylight.night
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
