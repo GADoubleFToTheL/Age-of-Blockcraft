@@ -83,7 +83,7 @@ func test_landing_and_shot_move_the_hand_but_not_the_camera() -> void:
 	for i: int in 6:
 		player._sway_hand(1.0 / 60.0)
 	assert_float(player._sway.position.y).is_less(-0.035)
-	player.flash(0.5)
+	player.flash(0.0)  # auch der Bogen ruckt, nur ohne Feuer
 	assert_float(player._sway.position.z).is_greater(0.04)
 	for i: int in 36:
 		player._sway_hand(1.0 / 60.0)
