@@ -78,6 +78,12 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Spielzeit heißt überall „1 Std 23 min“** (25.12.2026, zu 5.6): vorher „1:23 h“, das las sich wie eine Uhrzeit. Zurückdrehen: `play_time_text` in `scripts/world/save_game.gd`.
 - **Siegfenster wartet eine Sekunde** (25.12.2026, zu 5.6): Der Sieg fällt mitten im Kampf, der nächste Schlag träfe sonst gleich einen Knopf. Zurückdrehen: `lock_seconds` in `scripts/ui/overwrite_window.gd`.
 - **Der Gegner bekommt nur einen brauchbaren Platz** (25.12.2026, zu 7.2): Bei 10 von 300 Zahlen der Welt hätte er im See oder ohne genug Lehm gewohnt. Dann nimmt er jetzt die nächste Himmelsrichtung (nachgerechnet für 1500 Welten). Zurückdrehen: `_is_home_good() and` in `find_enemy` (`scripts/world/land_generator.gd`) streichen.
+- **Berge zeigen Fels, Hänge sind ausgefranst** (25.12.2026, zu 7.3): Steile Hänge waren nur Erde und sahen aus wie ein Acker, die Stufen waren zu gleichmäßig. Pfützen unter sechs Blöcken werden zu Ufersand. Alles gilt nur für neue Spiele. Zurückdrehen: in `data/world.json` unter `"land"` die Werte `"steep"` auf 99, `"slopes"` und `"smallest"` auf 0.
+- **Im Wasser geht es langsamer** (25.12.2026, zu 7.3): Man watet mit 70 % des Tempos, das Rote Volk auch. Schwimmen gibt es nicht, die Seen sind flach. Zurückdrehen: `"speed"` bei `water` in `data/blocks.json` auf 1.
+- **Leistungs-Probe immer in Welt 1** (25.12.2026, zu 7.2): So bleiben künftige Ergebnisse vergleichbar, mit älteren sind sie es nicht. Zurückdrehen: `world_seed = 1` in `scripts/world/benchmark.gd` streichen.
+- **Frische Seiten warten kurz** (25.12.2026, zu 5.1): Eine eben geöffnete Seite im Startbildschirm nimmt 0,4 Sekunden lang keinen Klick an, sonst wählt ein Doppelklick gleich auf der nächsten Seite mit. Tasten gehen sofort. Zurückdrehen: `FRESH = 0` in `scripts/ui/main_menu.gd`.
+- **Hinter Fenstern steht nichts Halbes mehr** (25.12.2026, zu 5.3): Was ein offenes Fenster anschneidet, ist so lange ganz weg, auch die Bauleiste neben einem Gebäude-Fenster. Nur die Warnung vor einem Angriff bleibt immer sichtbar. Zurückdrehen: die Zeile mit `_clear_behind_windows` in `scripts/ui/hud.gd`.
+- **Ein Wort für eine Sache** (25.12.2026, zu 5.3): überall „Schwierigkeitsgrad“, „Leute“, „Inventar“ und „Erfahrung“ statt „Stufe“, „Einwohner“, „Rucksack“ und „EP“. Für die Forschungspunkte steht oben links ihr Bild statt „FP“.
 - **Laub heller** (25.12.2026, zu 7.3): Die Kronen standen als dunkle, harte Klötze auf der Wiese. Gleiche Blätter, hellere Töne. Zurückdrehen: `FOLIAGE` und `SUNLIT` in `tools/malen/bloecke.py`.
 - **Bilder der neuen Welt** (25.12.2026, zu 7.3 und 7.4): 82 neue Block-Bilder kosten rund 57 MB Grafikspeicher, dafür wiederholt sich kein Muster. Zurückdrehen: weniger Fassungen je Bild in `BLOCKS` (`tools/malen/bloecke.py`).
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
@@ -232,7 +238,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 
 Bauauftrag für 5.1 und 5.3 bis 5.6: `tools/bau/entwurf_5_oberflaeche.md`, so soll es aussehen: `tools/bau/entwurf_5_skizze.jpg`. Schriften, Rahmen und Bilder sofort, die Fenster erst nach 2.7 und 3.1 bis 3.4.
 
-- [~] **5.1 Startbildschirm** (mittel) – gebaut am 25.12.2026, unabhängige Prüfung der ganzen Etappe läuft
+- [x] **5.1 Startbildschirm** (mittel) – fertig am 25.12.2026, unabhängig geprüft, alle Funde behoben
   Ergebnis: Hinter dem Menü steht ein Dorf aus dem eigenen Spiel in der Abendsonne, mit Leuten, die arbeiten, und die Kamera kreist langsam darum. Links stehen Schriftzug und sechs Knöpfe. „Weiterspielen“ nimmt deinen letzten Spielstand und nennt darunter Modus, Klasse, Stufe und Spielzeit. „Neues Spiel“ nimmt den ersten freien Platz. „Spielstände“ zeigt alle drei Plätze, dort kannst du einen auch löschen, nach einer Rückfrage. Neu ist die Seite „Mitwirkende und Lizenzen“. Esc geht von jeder Seite eine zurück. Auf dem Messrechner ohne Grafikkarte baut sich das Dorf in rund fünf Sekunden auf, die Knöpfe gehen sofort. Wie lange es auf deinem PC dauert, steht danach im Bericht des Spiels.
   Zum Ausprobieren: Spiel starten und eine halbe Minute zusehen. Dann „Spielstände“, „Löschen“, und mit Esc zurück.
 - [x] **5.2 Vorrat und Dorf auf einen Blick** (klein) – fertig am 24.12.2026, Dauer rund 20 Min.
@@ -247,9 +253,9 @@ Bauauftrag für 5.1 und 5.3 bis 5.6: `tools/bau/entwurf_5_oberflaeche.md`, so so
 - [x] **5.5 Neues Zeitalter wird gefeiert, Seite „Ziele“** (klein) – fertig am 25.12.2026
   Ergebnis: Beim Aufstieg schließt die Forschung, oben rollt zehn Sekunden lang ein Banner mit dem Namen und drei Dingen auf, die jetzt gehen. Die Seite „Ziele“ (Taste R, vierter Reiter) zeigt alle 25 Ziele in drei Spalten mit Haken, Punkten und Stand („12/50“), acht davon sind neu, darüber noch einmal das Neue im Zeitalter. Die acht neuen Ziele machen den Gegner nicht stärker (nachgemessen über 61 Minuten, ein Lauf je Seite).
   Zum Ausprobieren: R, dann „Aufsteigen“ (100 Holz, 60 Stein, 5 Feuerstein, dazu Steinwerkzeug und Feuer).
-- [~] **5.6 Siegfenster mit Bilanz** (klein) – gebaut am 25.12.2026, unabhängige Prüfung der ganzen Etappe läuft
+- [x] **5.6 Siegfenster mit Bilanz** (klein) – fertig am 25.12.2026, unabhängig geprüft, alle Funde behoben
   Ergebnis: Nach Sieg oder Niederlage siehst du Spielzeit, Zeitalter, Klasse mit Stufe, besiegte Gegner, verlorene Leute und abgebaute Blöcke. Ein Knopf startet gleich die nächste Partie, nach einem Sieg eine Stufe schwerer. Auf dem Startbildschirm zeigt eine kleine Tafel, mit welcher Klasse du auf welcher Stufe schon gewonnen hast (15 Felder). Sie erscheint nach dem ersten Sieg.
-  Zum Ausprobieren: Eine Partie auf „Leicht“ gewinnen, dann „Noch eine Partie, eine Stufe schwerer“ drücken.
+  Zum Ausprobieren: Eine Partie auf „Leicht“ gewinnen, dann „Noch eine Partie auf Mittel“ drücken.
 
 ## Etappe 6 – Klang
 
@@ -275,12 +281,10 @@ Bauauftrag für 7.5 bis 7.11: `tools/bau/entwurf_7_inhalte.md` (zwölf Schritte)
   Heute: 1175 Zeilen steuern Laufen, Graben, Arbeit, Kampf und Befehle zugleich. Von 33 Änderungen daran waren 11 Nachbesserungen.
   Ziel: Drei Dateien ohne neues Verhalten. Der Spieler merkt davon nichts, aber alles Weitere in dieser Etappe wird sicherer.
   Fertig, wenn: Keine Datei in `scripts/units/` hat über 600 Zeilen. Alle Tests sind grün, ohne dass ein Test geändert wurde. Das heimgebrachte Holz über 45 Spielminuten weicht höchstens 10 % ab.
-- [~] **7.2 Jede Partie eine andere Welt** (mittel) – die Rechnung dahinter ist gebaut und geprüft (25.12.2026), im Spiel sieht man davon noch nichts. Landschaften, Seen und das Feld im Menü sind in Arbeit
-  Heute: Jedes neue Spiel hat dieselbe Karte, der Gegner sitzt immer am selben Fleck.
-  Ziel: Eine Zufallszahl je Spiel steuert Gelände, Bäume, Erze und die Richtung des Gegners. Alte Spielstände behalten ihre Welt.
-  Fertig, wenn: Zwei neue Spiele sind verschieden, ein Stand lädt dieselbe Welt, alte Stände laden wie bisher (Tests). Für 20 Zufallszahlen: Beide Dörfer haben ebenen Platz und mindestens 40 Bäume im Umkreis 48, alle Erze sind erreichbar, der Gegner kommt zu Fuß an.
-  Hinweis: Je Bereich (Gelände, Bäume, Erze, Gegner) ein eigener, aus der Zahl abgeleiteter Zufall, dazu die Fassung des Generators im Spielstand. Dieselbe Zahl in zwei Programmläufen muss dieselbe Prüfsumme ergeben. Die schlechtesten der 20 Welten als Bild ansehen.
-- [ ] **7.3 Vier Landschaften** (groß, in Teilen)
+- [~] **7.2 Jede Partie eine andere Welt** (mittel) – gebaut am 25.12.2026, unabhängige Prüfung im Spiel steht noch aus
+  Ergebnis: Jedes neue Spiel beginnt in einer anderen Gegend. Die Zahl der Welt steht im Menü (Esc). Beim neuen Spiel kannst du sie eintippen und bekommst dieselbe Welt noch einmal, leer lassen heißt: eine neue. Alte Spielstände behalten ihre Welt. Für 1500 Zahlen nachgerechnet: Beide Dörfer haben Platz, Bäume und Erz, der Gegner kommt zu Fuß an.
+  Zum Ausprobieren: „Neues Spiel“, bei „Zahl der Welt“ eine 1 eintippen, nach dem Start Tab drücken und die Karte rund 100 Blöcke nach links unten schieben. Dort liegen Wiese, Nadelwald, ein See und ein verschneiter Berg nebeneinander.
+- [~] **7.3 Vier Landschaften** (groß, in Teilen) – Landschaften, Bäume und Seen gebaut am 25.12.2026. Offen: Gras, Blumen und Steine (Schritt C)
   Ziel: Wiese, Nadelwald, trockenes Sandland, Schnee auf den Höhen, als Daten beschrieben. Eigene Baumformen, Gras, Blumen, Steine. Flache Seen, durch die man watet, kein Schwimmen.
   Fertig, wenn: Über 1200x1200 Blöcke keine Bodenart über 60 %, mindestens vier Baumformen, beide Dörfer trocken, der Gegner kommt an (Test). Vier Bilder von vier Orten kann ein Laie auseinanderhalten.
 - [ ] **7.4 Baublöcke** (mittel)
