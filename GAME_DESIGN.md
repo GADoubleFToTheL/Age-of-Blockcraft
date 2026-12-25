@@ -231,8 +231,14 @@ Teilen.
 - **Endlose Welt:** die eigene Welt bleibt gespeichert, das Spiel ist nie „aus“
 
 **Stand Etappe 10 (umgesetzt):**
-- Startbildschirm mit drei Speicherplätzen: „Weiterspielen“ oder „Neues Spiel“ mit Wahl von Modus, Schwierigkeitsgrad (siehe 7)
-  und Klasse (siehe 6e).
+- **Startbildschirm:** Dahinter lebt ein Dorf im Abendlicht, die Kamera umkreist es langsam (`data/menu.json`: Lage, Häuser, Leute, Bäume, Kamera). Bei
+  Grafik „Niedrig“ und auf einem PC, der nicht mitkommt, ist es ein stehendes Bild.
+  - „Weiterspielen“ lädt mit einem Klick den jüngsten Stand, der sich laden lässt; welcher das ist, steht darunter. „Neues Spiel“ nimmt den ersten leeren
+    der drei Plätze, sonst wählt der Spieler in der Liste. Danach kommen Modus, Schwierigkeitsgrad (siehe 7) und Klasse (siehe 6e).
+  - „Spielstände“ ist die Liste aller drei Plätze mit „Weiterspielen“, „Neues Spiel“ und „Löschen“.
+  - Esc geht auf jeder Seite dorthin, wohin auch „Zurück“ führt. Alles geht auch mit Pfeiltasten und Enter.
+- **Löschen** räumt nach einer Rückfrage den ganzen Platz. Die Dateien bleiben mit neuem Namen im Ordner der Spielstände, das Spiel zeigt sie nur nicht mehr.
+- **Mitwirkende und Lizenzen:** Der Text aus `assets/lizenzen.txt`, dieselbe Datei wie `LIZENZEN.txt` in der ZIP.
 - Danach steht ein Ladebild mit Balken und dem Ziel des Modus, bis die Landschaft fertig ist (höchstens rund 10 Sekunden, dann genügt das Land
   in der Nähe). So lange vergeht keine Spielzeit. Wer das Fenster dabei schließt, geht ohne Speichern.
 - Modi stehen in `data/modes.json`. Jeder hat ein Ziel (`goal`) und Tempo-Faktoren (`factors`), die beim Einlesen auf
@@ -253,12 +259,12 @@ Teilen.
   Frisch Gespeichertes liegt erst nach einigen Sekunden wirklich auf der Platte: So trifft ein Stromausfall nicht beide Stände.
 - **Zwei Spiele je Platz:** Wer auf einem belegten Platz „Neues Spiel“ wählt, behält das alte. Es steht als „voriges Spiel“ darunter, mit dem Knopf
   „Voriges Spiel laden“. Dann tauschen die beiden. Weiterspielen ersetzt das andere nie. Erst ein drittes Spiel auf demselben Platz verdrängt das vorige
-  vom Startbildschirm; davor steht orange da, welches. Gelöscht wird es auch dann nicht, seine Datei bleibt mit neuem Namen im selben Ordner.
+  aus der Liste; davor steht orange da, welches. Gelöscht wird es auch dann nicht, seine Datei bleibt mit neuem Namen im selben Ordner.
   Erkannt werden Spiele an einer Kennung in den Kopfdaten (`game`), bei Ständen von früher ergibt sie sich aus dem Inhalt.
 - **Stand aus einer neueren Fassung** (jemand startet noch einmal eine ältere):
   - Hat er neue Blöcke oder eine Klasse, die es hier nicht gibt, steht er als „nicht ladbar: Stammt aus einer neueren Spielversion“ da, auch als voriges
     Spiel. Lädt der Stand davor noch, bietet der Platz ihn an. Wer ihn nimmt, sieht den neueren danach als voriges Spiel. Ist das schon belegt, steht
-    vorher orange da, dass der neuere vom Startbildschirm verschwindet, und seine Datei bleibt.
+    vorher orange da, dass der neuere aus der Liste verschwindet, und seine Datei bleibt.
   - Kennt die ältere nur einzelne Gebäude, Leute, Gegenstände oder Fähigkeiten nicht, lädt sie ihn ohne diese. 20 Sekunden lang steht unten, was fehlt,
     z. B. „2 Gebäude, 1 Mensch“, und dass man am besten die neueste Version startet. Gespeichert wird weiter. Weil schon das Beenden speichert, steht der
     volle Stand ab dem Laden auch als voriges Spiel da: Dort findet ihn die neueste Version wieder. Ist das schon belegt, bleibt nur seine Datei.
@@ -266,7 +272,7 @@ Teilen.
 - **Speichern geht sofort,** auch kurz nach dem Start, wenn die Landschaft noch lädt. Der Stand zeigt genau den Augenblick, in dem es beginnt.
 - **Rückfrage vor dem Überschreiben:** Liegt auf dem Platz inzwischen ein anderer Stand (Spiel in zwei Fenstern offen, Datei hineinkopiert), steht
   das Spiel still und zeigt beide mit Klasse, Spielzeit und Datum: „Überschreiben“, „Nicht speichern“ oder Esc. Verschwindet dadurch ein weiteres Spiel
-  vom Startbildschirm, steht auch das da. Die erste Sekunde sind die Knöpfe grau, damit kein Klick aus dem Kampf antwortet. Kommt während der Frage
+  aus der Liste, steht auch das da. Die erste Sekunde sind die Knöpfe grau, damit kein Klick aus dem Kampf antwortet. Kommt während der Frage
   noch ein neuerer Stand auf den Platz, fragt das Spiel mit den neuen Angaben noch einmal. Der überschriebene Stand bleibt liegen: als voriger, wenn er
   aus demselben Spiel ist, sonst als voriges Spiel. Das automatische Speichern fragt wegen desselben Stands nur einmal.
 - **Solange nicht gespeichert wird** (abgelehnt oder fehlgeschlagen), steht oben links: „Wird gerade nicht gespeichert! Zum Speichern: Esc, dann
@@ -278,7 +284,7 @@ Teilen.
 - Bewusst einfach: Einheiten merken sich Ort, Leben, Getragenes und den Befehl des Spielers – nicht, was sie in dem
   Augenblick gerade taten. Fliegende Pfeile gehen verloren. Die Landschaft ist in jedem neuen Spiel dieselbe.
 - Solange das Menü (Esc) offen ist, steht das Spiel still.
-- Offen (Vorschläge): zufällige Landschaft je Spiel, Spielstand löschen/umbenennen.
+- Offen (Vorschläge): zufällige Landschaft je Spiel, Spielstand umbenennen.
 
 ## 6c. Schusswaffen (Pulverzeit)
 

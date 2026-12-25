@@ -110,6 +110,7 @@ func test_everything_grows_with_the_window() -> void:
 
 
 ## Voller geht es nicht: auf jedem Platz ein beschädigter Stand, der vorige und noch ein zweites Spiel, dazu die Meldung nach einem Absturz.
+## Die erste Seite ist am vollsten, solange auf dem dritten Platz noch einer lädt.
 func test_every_page_of_the_menu_fits_the_smallest_screen() -> void:
 	SaveGame.dir = "user://test_saves_screen"
 	SaveGame.settle_seconds = 0.0
@@ -117,22 +118,35 @@ func test_every_page_of_the_menu_fits_the_smallest_screen() -> void:
 	for slot: int in range(1, SaveGame.SLOTS + 1):
 		for game: int in [1, 2, 2]:
 			SaveGame.write(slot, header.merged({"game": game}), {"wood": game})
+	for slot: int in [1, 2]:
 		FileAccess.open(SaveGame.path(slot), FileAccess.WRITE).store_string("kaputt")
 	SaveGame._sound.clear()
 	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
 	_screen.add_child(menu)
 	Program.crash_report = "user://berichte/bericht.log"
-	menu._show_slots()
 	assert_vector(get_window().min_size).is_equal(MainMenu.SMALLEST_WINDOW)
-	assert_int(menu.find_children("*", "Button", true, false).size()).is_equal(3 * 3 + 3)
+	menu._show_home()  # jetzt mit dem Hinweis
+	assert_int(menu.find_children("*", "Button", true, false).size()).is_equal(7)
+	await _check_home(menu)
+	FileAccess.open(SaveGame.path(3), FileAccess.WRITE).store_string("kaputt")
+	SaveGame._sound.clear()
+	menu._show_slots("Alle drei Plätze sind belegt. Wähle, wo das neue Spiel hin soll.")
+	menu._say(MainMenu.CHANGED)
+	assert_int(menu.find_children("*", "Button", true, false).size()).is_equal(3 * 4 + 1)
 	await _check(menu, "")
-	SettingsWindow.open_over(menu, menu._panel)
+	menu._show_delete(1)
+	await _check(menu, "")
+	menu._show_credits()
+	assert_int((menu.find_children("*", "RichTextLabel", true, false)[0] as RichTextLabel).text.length()).is_greater(50000)
+	await _check(menu, "")
+	menu._show_home()
+	SettingsWindow.open_over(menu, menu._home)
 	var settings: SettingsWindow = menu.find_children("*", "SettingsWindow", true, false)[0]
 	for page: String in settings._pages:
 		settings._show_page(page)
 		await _check(settings, "")
 	settings.free()
-	assert_bool(menu._panel.visible).is_true()
+	assert_bool(menu._home.visible).is_true()
 	menu._show_modes(1)
 	await _check(menu, "")
 	for mode_id: String in menu._modes:
@@ -189,13 +203,26 @@ func test_the_start_screen_works_without_a_mouse() -> void:
 		var button := get_viewport().gui_get_focus_owner() as Button
 		return button.text if button != null and button.has_focus(ignore_hidden) else ""
 	assert_array([chosen.call(false), chosen.call(true)]).is_equal(["Neues Spiel", ""])
-	for step: Array in [[KEY_DOWN, "Neues Spiel"], [KEY_DOWN, "Neues Spiel"], [KEY_DOWN, "Einstellungen"], [KEY_ENTER, "Allgemein"],
+	for step: Array in [[KEY_DOWN, "Spielstände"], [KEY_DOWN, "Einstellungen"], [KEY_ENTER, "Allgemein"],
 			[KEY_RIGHT, "Grafik"], [KEY_ENTER, "Grafik"], [KEY_ESCAPE, "Neues Spiel"], [KEY_ENTER, "Schnell"], [KEY_DOWN, "Normal"],
-			[KEY_ENTER, "Leicht"], [KEY_ENTER, "Magier"], [KEY_RIGHT, "Heiler"]]:
+			[KEY_ENTER, "Leicht"], [KEY_ENTER, "Magier"], [KEY_RIGHT, "Heiler"], [KEY_ESCAPE, "Leicht"]]:
 		await _tap(step[0])
 		assert_str(chosen.call(true)).override_failure_message("Nach %s: „%s“ statt „%s“" % [
 			OS.get_keycode_string(step[0]), chosen.call(true), step[1]]).is_equal(step[1])
 	SaveGame.dir = "user://saves"
+
+
+## Auf der ersten Seite steht alles frei auf dem Bild: Nichts ragt hinaus, nichts liegt übereinander.
+func _check_home(menu: MainMenu) -> void:
+	for i: int in 3:
+		await get_tree().process_frame
+	var parts: Array = menu._home.get_children().slice(1)  # das erste ist der dunkle Verlauf
+	assert_int(parts.size()).is_equal(5)
+	for part: Control in parts:
+		assert_bool(_screen.get_visible_rect().encloses(part.get_global_rect())).override_failure_message("%s ragt hinaus: %s" % [part, part.get_global_rect()]).is_true()
+		for other: Control in parts:
+			assert_bool(part == other or not part.get_global_rect().intersects(other.get_global_rect())).override_failure_message(
+				"%s und %s liegen übereinander: %s, %s" % [part, other, part.get_global_rect(), other.get_global_rect()]).is_true()
 
 
 func _check(window: Control, open: String = "open") -> void:

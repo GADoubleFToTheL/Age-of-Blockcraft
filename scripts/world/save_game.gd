@@ -239,6 +239,14 @@ static func take(slot: int, which: int) -> bool:
 	return true
 
 
+## Räumt den ganzen Platz. Gelöscht wird nichts, jede Datei liegt danach beiseite, auch die Zwischendateien: Sonst holte _recover eine
+## davon beim nächsten Blick zurück. Der letzte Stand geht zuletzt. false = etwas ließ sich nicht umbenennen und liegt noch da.
+static func clear(slot: int) -> bool:
+	_recover(slot)
+	return [path(slot) + ".tmp", replaced_path(slot), previous_path(slot), other_game_path(slot), path(slot)].all(func(file_path: String) -> bool:
+		return not FileAccess.file_exists(file_path) or _set_aside(file_path, slot))
+
+
 ## Der letzte Stand ist aus einer neueren Fassung, und hier fehlt etwas daraus. Schon beim Beenden wird er überschrieben. Damit ihn die
 ## neuere noch anbietet, steht er deshalb auch als voriges Spiel da. false = dort liegt ein anderes, dann bleibt nur seine Datei.
 static func keep_whole(slot: int) -> bool:

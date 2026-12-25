@@ -10,6 +10,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Ladebild:** `main_menu.gd` öffnet `LoadingScreen` und hängt es vor dem Szenenwechsel unter die Wurzel, damit es ihn überlebt. `world.gd` meldet am
   Ende von `_ready` die fertige Welt (`wait_for`). Solange es steht, ist das Spiel angehalten und 3D aus, nur das Gelände wächst weiter. Ohne Ladebild
   (Tests, Leistungs-Probe) läuft die Welt gleich los. Zahlen: `"loading"` in `data/settings.json`. Drehbücher warten auf die Meldung „Ladebild zu“.
+- **Startbildschirm** (`main_menu.gd`): Die erste Seite (`_home`) steht frei auf der Bühne, alles andere sind Seiten in einem Fenster (`_open_page` …
+  `_finish_page`). `_back` ist der eine Weg zurück, für den Knopf und für Esc. Zurück aus der Wahl des Modus geht es dorthin, woher man kam (`_came_from`).
 - **Bühne:** Das Dorf hinter dem Startbildschirm (`menu_stage.gd`, zusammengestellt in `data/menu.json`) ist eine eigene kleine Welt in einem
   `SubViewport`: Gelände aus dem `WorldGenerator` als ein einziges Netz, darauf Modelle, `Daylight` mit stehender Uhr und die Umgebung des Spiels
   (`assets/sky/environment.tres`) als Kopie. Kein VoxelTerrain, keine Physik, keine KI. Sie entsteht nach dem ersten Bild, je Bild ein Schritt. Sie
@@ -136,8 +138,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Zwei Spiele je Platz: Hat der ersetzte Stand eine andere Kennung (`game` in den Kopfdaten) als der neue, wird er nicht zum vorigen Stand, sondern zum
   vorigen Spiel (`_make_previous`). Weiterspielen ersetzt es nie; `take` tauscht die beiden. Stände von früher haben keine Kennung, `_load` nimmt dann
   eine aus dem Inhalt. Testdaten brauchen `game`, sonst zählt jeder Stand als eigenes Spiel.
-- Was gleich vom Startbildschirm verschwindet, sagt `displaced` voraus (Warnung bei „Neues Spiel“, Rückfrage), bei „Vorigen Stand laden“ die orange
-  Zeile in `MainMenu._show_slots`. Ändert sich das Umräumen in `store`, `_make_previous` oder `take`, müssen beide mitziehen:
+- „Löschen“ (`clear`) benennt alle Dateien des Platzes in `slot_1_replaced_N.sav` um, auch die Zwischendateien: Sonst holte `_recover` eine zurück.
+- Was gleich aus der Liste „Spielstände“ verschwindet, sagt `displaced` voraus (Warnung bei „Neues Spiel“, Rückfrage), bei „Vorigen Stand laden“ die orange
+  Zeile in `MainMenu._lines_of`. Ändert sich das Umräumen in `store`, `_make_previous` oder `take`, müssen beide mitziehen:
   `test_nothing_disappears_unannounced` geht alle Lagen durch.
 - `World.save_game` sammelt alles im selben Bild ein. Das Gelände liegt schon bereit: `WorldAccess` packt jeden geänderten Abschnitt am Ende des Bildes
   (`saved_sections`). Aus dem Zwischenspeicher des Geländes (`VoxelStreamMemory`) dauerte es manchmal über eine Minute, weil Laden dort Vorrang hat.

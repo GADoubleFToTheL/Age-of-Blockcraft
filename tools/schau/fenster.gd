@@ -1,9 +1,13 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Jede Seite des Startbildschirms und jedes Fenster im Spiel, voll mit Inhalt, in den fünf üblichen Bildgrößen:
 	## RES=3840x2160 tools/schauen.sh fenster tools/schau/fenster.gd 900
-	## Umgebung: BLICKE="13 18" nur Bilder, deren Name so anfängt, OBERFLAECHE=1.1 Größe der Oberfläche (0.8 bis 1.1)
+	## Umgebung: BLICKE="13 18" nur Bilder, deren Name so anfängt, OBERFLAECHE=1.1 Größe der Oberfläche (0.8 bis 1.1), BUEHNE=1 mit dem Dorf
+	## hinter dem Startbildschirm
 	## Die Welt dahinter wird nicht gezeichnet (ohne Grafikkarte dauert ein Bild in 4K sonst halbe Minuten).
 	const SIZES: Array[Vector2i] = [Vector2i(1280, 720), Vector2i(1920, 1080), Vector2i(2560, 1440), Vector2i(3440, 1440), Vector2i(3840, 2160)]
+
+	func _init() -> void:
+		MenuStage.on = OS.get_environment("BUEHNE") == "1"
 
 	func _page(name: String) -> void:
 		var wanted: Array = Array(OS.get_environment("BLICKE").split(" ", false))
@@ -29,9 +33,15 @@ class Driver extends "res://_schau/helfer.gd":
 		var header: Dictionary = {"mode": "normal", "block_names": [], "class": "builder", "level": 8, "play_time": 36000.0, "saved_at": "24.12.2026 14:03"}
 		for game: int in [1, 2]:
 			SaveGame.write(1, header.merged({"game": game}), {"wood": 1})
-		await _f(20); await _page("01_start")
+		await _f(20)
+		while MenuStage.on and MenuStage.picture() == null: await _f(1)
+		if MenuStage.on: await _sec(1.0)
+		await _page("01_start")
 		await _settings("01")
-		_click("Neues Spiel"); await _page("02_modus")
+		_click("Spielstände"); await _page("01_liste")
+		_click("Löschen"); await _page("01_loeschen")
+		_click("Nein"); _click("Zurück"); _click("Mitwirkende"); await _sec(1.0); await _page("01_mitwirkende")
+		_click("Zurück"); _click("Neues Spiel"); await _page("02_modus")
 		_click("Normal"); await _page("03_stufe")
 		_click("Mittel"); await _page("04_klasse")
 		_click("Magier")

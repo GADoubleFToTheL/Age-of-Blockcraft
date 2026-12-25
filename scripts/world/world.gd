@@ -504,7 +504,6 @@ func _spawn_positions(building: Building) -> Array[Vector3]:
 	return result
 
 
-## ID eines Blocks aus blocks.json; meldet einen Fehler, wenn der Block dort fehlt.
 ## Schreibt den Spielstand auf den gewählten Platz (ohne Platz: nichts). Als Hintergrund-Aufgabe (await): Geschrieben wird erst im
 ## nächsten Bild, und vielleicht fragt sie vorher den Spieler. true = gespeichert.
 ## cause: "auto" = automatisches Speichern, "leave" = beim Verlassen, "" = der Spieler will es so.
