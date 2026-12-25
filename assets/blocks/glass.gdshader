@@ -1,6 +1,7 @@
 shader_type spatial;
-render_mode depth_draw_never, shadows_disabled;
+render_mode depth_draw_never;
 // Fensterglas: Holzrahmen und Blei decken ganz, die Scheiben lassen durchsehen. Je schräger man schaut, desto mehr spiegelt sich der Himmel darin.
+// Anders als das Wasser nimmt es Schatten an: Sonst leuchten die Rahmen abends auch von innen.
 #include "res://assets/skylight.gdshaderinc"
 
 global uniform vec3 sky_top : source_color;
