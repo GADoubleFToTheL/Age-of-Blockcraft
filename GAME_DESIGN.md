@@ -560,7 +560,8 @@ Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur e
   greifen an, wer in Sicht kommt (12 bis 14 Blöcke), laufen aber wie jeder Soldat niemandem weiter als zwei Sichtweiten nach. Bei ihnen zählt das vom Feuer
   aus, weglocken lassen sie sich also nicht. Das Dorf überfallen sie nie, auch ein Haus gleich neben ihrem Lager lassen sie stehen, nur gegen einen Turm, der
   auf sie schießt, wehren sie sich. Die Kiste geht erst auf, wenn keiner mehr im Umkreis von 20 Blöcken ist (`"guard"`: `"watch"`): „Erst die Räuber besiegen“.
-- Sie geben Erfahrung wie andere Gegner und zählen als besiegt. Wer geht und wiederkommt, trifft auf die, die noch leben, mit vollem Leben.
+- Sie geben Erfahrung wie andere Gegner und zählen als besiegt. Auch von daheim sieht man sie in der Karte und kann Soldaten hinschicken. Wer weit weggeht
+  und wiederkommt, trifft auf die, die noch leben, mit vollem Leben.
 - In der friedlichen Welt gibt es dieselben Funde ohne Räuber, mit eigener Meldung („Räuber sind weitergezogen. Ihre Kiste steht noch da.“).
 - Im Modus „Schnell“ kommen sie doppelt so früh, in „Lang“ anderthalbmal so spät (`find_time` in `data/modes.json`).
 - **Der Platz** ist eben und trocken, frei von Bäumen und mindestens 40 Blöcke weg von jedem Haus und von der Figur. Hat dort schon jemand gegraben oder

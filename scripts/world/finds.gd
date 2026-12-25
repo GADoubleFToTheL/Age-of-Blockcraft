@@ -16,9 +16,7 @@ const PAUSE: float = 120.0  ## Sekunden zwischen zwei Meldungen. In einem Spiels
 const REACH: float = 4.0  ## so nah muss die Figur an der Kiste stehen
 const CHEST := Vector3(1.4, 1.0, 1.1)  ## so groß ist sie zum Zielen, etwas mehr als zu sehen ist
 const LID_OPEN: float = -105.0  ## Grad
-const GUARDS_COME: float = 60.0  ## Wachen stehen erst da, wenn die Figur so nah ist (dort ist das Gelände geladen) …
-const GUARDS_GO: float = 90.0  ## … und verschwinden, wenn sie so weit weg ist. Gemerkt wird nur, wie viele noch leben
-const THINK: float = 0.5  ## so oft (Sekunden) entscheiden sie neu
+const THINK: float = 0.5  ## so oft (Sekunden) entscheiden die Wachen neu
 
 ## Kennung -> {"at" (untere Ecke; fehlt = in dieser Welt ist kein Platz dafür), "open" (die Kiste), "left" (Wache -> wie viele noch leben)}.
 ## So steht es im Spielstand. Wer hier fehlt, ist noch nicht aufgetaucht.
@@ -198,18 +196,18 @@ func _pitch(id: String, burning: bool) -> void:
 	_smokes[id].emitting = true
 
 
-## Wer in Sicht kommt, den greifen die Wachen von selbst an, und wer weit genug wegläuft, den lassen sie laufen (Unit.home). Hier steht nur, wann sie
-## da sind und dass sie nach einem Kampf an ihr Feuer zurückgehen.
+## Wer in Sicht kommt, den greifen die Wachen von selbst an, und wer weit genug wegläuft, den lassen sie laufen (Unit.home). Hier steht nur, dass sie
+## nach einem Kampf an ihr Feuer zurückgehen und wann sie da sind: solange das Gelände da ist, so sieht man sie auch von daheim in der Karte.
+## Danach wird nur gemerkt, wie viele noch leben.
 func _lead(id: String) -> void:
 	var camp: Building = _camps[id]
 	var guards: Array = _guards[id]
-	var away: float = camp.position.distance_to(_player.position)
-	if away > GUARDS_GO:
+	if not _world.is_area_loaded(camp.get_aabb().grow(2.0)):
 		for guard: Villager in guards:
 			_robbers.units.erase(guard)
 			guard.queue_free()
 		guards.clear()
-	elif guards.is_empty() and away < GUARDS_COME and _world.is_area_loaded(camp.get_aabb().grow(2.0)):
+	elif guards.is_empty():
 		_post_guards(id)
 	for guard: Villager in guards:
 		if not guard.is_idle():
