@@ -130,7 +130,7 @@ func test_every_step_is_ticked_off() -> void:
 	assert_str(_guide.status()).is_equal("Alles da!")
 	_build("workbench")
 	assert_str(_open()).is_equal("item wood_pickaxe")
-	assert_str(_guide.status()).is_empty()
+	assert_str(_guide.status()).is_equal("Dafür: 3 Bretter und 2 Stöcke")  # wer besiegt wurde, hat keine Bretter mehr
 	_inventory.add("wood_pickaxe", 1)
 	assert_str(_open()).is_equal("building study")
 	_build("study")
