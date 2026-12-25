@@ -35,6 +35,13 @@ Das Feld des Baumeisters ist heller als die anderen (`HELL`), Braun verschwindet
 Flammen, Wind, Schweife: `zungen()` in drei bis vier Tönen mit klaren Rändern, dunkel außen, hell innen. Schall und Druck: zwei bis drei gewölbte Sicheln, nach außen größer, vorn hell, hinten dunkel. Ein Gesicht braucht Haut, Augen auf Schwarz liest man klein als Loch. Feste Dinge (Hammer, Fass, Stiefel) mit `photo()` als Modell bauen, `entwickeln()`, dann `auflegen()`.
 Heilergrün auf Grün, Gelb auf Bernstein, Rosa auf Rot: Motiv fast weiß im Kern, dunkler Saum in der Schattenfarbe des Feldes.
 
+## Gebäude, Einheiten, Klassen
+`aufnahme.py` fotografiert die Modelle des Spiels und gibt jedem Foto Kantenlicht, Umriss und Schatten der Gegenstände. Nichts nachmalen: Nach jedem neuen Modell läuft das Skript noch einmal.
+- **Licht** wie oben, die Volksfarbe ist das Blau des Spielers. Das Motiv füllt 0.92 des Bilds, damit es in 40 bis 64 Punkten groß genug ist.
+- **Gebäude** schräg von rechts oben, ganz im Bild. **Einheiten** vom Gürtel an, die Waffe ganz im Bild. **Klassen** nur Kopf und Brust: Sie stehen im Spiel am kleinsten.
+- Personen enden unten im Bogen wie eine Büste. Gerade abgeschnitten sehen sie ausgerissen aus.
+- Eine lange Waffe macht die Person klein. Der Speer rutscht deshalb für das Foto durch die Faust (`SPEAR_GRIP`), die Spitze steht nur knapp über dem Kopf.
+
 ## Verboten
 Verläufe über Kanten hinweg · Zufallsrauschen als Oberfläche · gerade Reihen aus gleichen Teilen · Schrift, Rahmenlinien, Funkelsterne · reines Schwarz oder Weiß als Fläche · eigene Farben neben den Werkstoffen · erkennbare Formen aus anderen Spielen.
 

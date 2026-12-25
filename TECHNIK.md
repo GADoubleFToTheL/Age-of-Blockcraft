@@ -83,6 +83,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `tools/schauen.sh <name> tools/schau/figuren.gd 400` | alle Einheiten (blau und rot) und Klassen in acht festen Blicken, dazu gemessen, wie viel dunkler sie im Schatten sind. Einzelne Blicke mit `BLICKE="1 7"`, einzelne Figuren groß mit `ATELIER="clubman mage*"` |
 | `tools/schauen.sh <name> tools/schau/tageszeit.gd 1500` | ein Dorf zu jeder Zeile aus `data/daylight.json`: aus der Figur, zur Sonne und aus der Karte, dazu die Farbabstände. Einzelne Zeiten mit `ZEITEN="Morgen Abend"` |
 | `python3 tools/malen/oberflaeche.py [namen]` | Rahmen, Knöpfe, Felder und Zeichen der Fenster nach `assets/ui/` malen, alle zusammen in rund zwei Minuten. Feste Ränder je Bild in `TEILE`. Stil in `tools/malen/STIL.md`, „Bedienteile“ |
+| `python3 tools/malen/aufnahme.py [buildings/hut units/leader …]` | Bilder der Gebäude, Einheiten und Klassen für die Fenster nach `assets/icons/`, aufgenommen aus ihren Modellen. Ohne Namen alle. Nach jedem neuen Modell laufen lassen, danach `--import` |
 | `python3 tools/malen/messen.py [namen]` | Kontrast, Wiederholung und Ränder der Block-Bilder in Zahlen |
 | `python3 tools/malen/ansicht.py <ordner> <bild.png> [namen]` | Block-Bilder in Sekunden ansehen, ohne das Spiel zu starten |
 | `tools/bauen.sh [verkauf] [commit]` | Windows-ZIP und Linux-Fassung aus dem letzten Commit; Datum und Kennung des Commits kommen in die Versionsnummer. Ohne `verkauf` wird es eine Testfassung (siehe „Berichte und Beenden“) |
@@ -255,7 +256,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   keine Durchsichtigkeit. Ab 20 Blöcken Entfernung verstärkt der Shader die Farbe, sonst wird sie beim Verkleinern blass und Freund und Feind sehen auf der weggezoomten Karte gleich aus.
   Gebäude färbt weiter `"color"` in `data/ai.json`. Gleiche Figuren eines Volkes teilen sich eine Oberfläche, wer eine davon ändert, ändert alle.
 - Ab gut 10 Blöcken zeichnet Godot einfachere Fassungen der Figuren (`LOD_BIAS` in `figure.gd`). Fehlt aus der Nähe ein Teil von Hut oder Saum, ist der Wert zu klein.
-- Neue Figur = Modell mit denselben sechs Teilen und Bewegungen (`tools/malen/figuren.py`) und der Name als `"model"` in den Daten.
+- Neue Figur = Modell mit denselben sechs Teilen und Bewegungen (`tools/malen/figuren.py`) und der Name als `"model"` in den Daten. Danach `tools/malen/aufnahme.py` für ihr Bild in den Fenstern.
 - Frisches Gelände trägt erst, wenn seine Kollision geladen ist. Figur und Einheiten warten so lange (`has_collision` in `WorldAccess`), sonst
   fallen sie endlos durch die Welt.
 - Gelände trägt nur an seiner Oberfläche: Wer mitten in einem Block steckt, fällt durch die Welt. Code, der Blöcke setzt, prüft deshalb
