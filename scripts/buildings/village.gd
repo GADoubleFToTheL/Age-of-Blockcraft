@@ -100,6 +100,14 @@ func pay(cost: Dictionary, inventory: Inventory) -> bool:
 	return true
 
 
+## Schon Bezahltes kommt in den Vorrat zurück. Nicht add_stock: Das zählte als gesammelt, und Bauen und Abbrechen brächte endlos
+## Forschungspunkte.
+func give_back(cost: Dictionary) -> void:
+	for item_id: String in cost:
+		stock[item_id] = get_stock(item_id) + int(cost[item_id])
+	changed.emit()
+
+
 ## Wert nach der Forschung (z. B. mining_speed); ohne Forschung unverändert.
 func stat(stat_name: String, base: float) -> float:
 	return base if research == null else research.stat(stat_name, base)

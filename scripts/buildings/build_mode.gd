@@ -215,7 +215,7 @@ func _place() -> void:
 		var text: String = "Baustelle gesetzt – zum Bauen darauf halten: {mine}"
 		if _map_view.active:
 			text = "Baustelle gesetzt – zum Bauen {map_view} drücken, dann darauf halten: {mine}" if _village.units.is_empty() \
-				else "Baustelle gesetzt – freie Dorfbewohner bauen sie von selbst"
+				else "Baustelle gesetzt – freie Dorfbewohner bauen sie von selbst. Klick darauf: abbrechen"
 		hint.emit(text, 4.0)
 
 

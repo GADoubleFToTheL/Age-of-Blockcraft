@@ -19,6 +19,10 @@ Alle Tasten hier sind Vorgaben. Der Spieler kann sie umlegen (siehe 6f).
   man auch von hier aus, bezahlt wird wie beim Bauen erst aus dem Dorf-Vorrat, dann aus dem Rucksack. Was die Figur in die Hand nehmen muss
   (Rohstoffe herausnehmen, herstellen, verzaubern, umwandeln), geht nur vor Ort, und das steht dann im Fenster. Es soll im Kampf nicht stören:
   Wer vor dem Haus steht, geht beim Klick vor, Ziehen öffnet nie ein Fenster, und ein Klick daneben schließt es und gilt gleich.
+  Ganz unten im Fenster bricht man einen Bau ab (ein Klick, alles kommt zurück) oder reißt ein fertiges Haus ab: Nach einer Rückfrage kommt
+  die Hälfte zurück, je Rohstoff abgerundet, auch bei einem beschädigten (`"demolish_share"` in `data/work.json`). Beides geht in den
+  Dorf-Vorrat und zählt nicht als gesammelt, bringt also keine Forschungspunkte. Stehen bleiben das letzte fertige Lager, sonst wäre das
+  Spiel verloren, und ein Haus, in dem gerade jemand ausgebildet wird. Der Gegner reißt nichts ab.
   Unter jedem Haus und jeder Einheit liegt Boden: Die Karte lädt ihn dort nach, wo sie hinsieht (`"view_extra"` bei `"map_camera"` in
   `data/settings.json`: so viele Blöcke weiter als um die Figur). Wo er endet, liegt Dunst. Genauso weit lässt sie sich um die Figur
   schieben, von zu Hause also bis zum Gegner. Einheiten gehen nur dorthin, wo Figur oder Dorf das Gelände halten, sonst kommt

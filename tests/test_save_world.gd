@@ -562,6 +562,93 @@ func test_the_window_on_the_map_never_gets_in_the_way() -> void:
 	world.free()
 
 
+## Abreißen verlangt zwei Entscheidungen: Ein Doppelklick reißt nichts ab, Esc auch nicht. Eine Baustelle ist mit einem Klick weg.
+func test_only_yes_tears_a_house_down() -> void:
+	var world: Node = await _open_map()
+	var player: Player = world._player
+	var hint: Label = player._hud._hint
+	var window: TrainWindow = player._hud.train_window
+	var village: Village = world._village
+	var at := Vector3i(player._map_view.global_position.floor())
+	var open := func(id: String, finish: bool) -> Building:
+		var building: Building = _place(world, village, id, at, finish)
+		building.data = world._buildings_data[id]  # mit dem Preis, den lässt _place weg
+		await _click(_roof_on_map(player._map_view, building))
+		await get_tree().process_frame
+		return building
+	var barracks: Building = await open.call("barracks", true)
+	assert_str(_text_of(window)).not_contains("bekommst")
+	var button: Rect2 = window._demolish.get_global_rect()
+	for asked: bool in [true, false, true]:
+		await _click(button.end - Vector2.ONE)  # ganz am Rand: Auch dort liegt danach „Nein“ und nicht „Ja, abreißen“
+		await get_tree().process_frame
+		assert_str(window._demolish.text).is_equal("Nein" if asked else "Abreißen")
+		assert_bool(_text_of(window).contains("Wirklich abreißen? Du bekommst 20 Holz, 10 Stein zurück.")).is_equal(asked)
+		assert_that(window._demolish.get_global_rect()).is_equal(button)
+	await _press("release_mouse")
+	assert_object(player._window).is_null()
+	assert_bool(Combat.is_alive(barracks)).is_true()
+	await _click(_roof_on_map(player._map_view, barracks))
+	await get_tree().process_frame
+	assert_str(_text_of(window)).not_contains("Wirklich")  # die Frage gilt nicht für später
+	await _click(button.get_center())
+	await get_tree().process_frame
+	assert_dict(village.stock).is_empty()
+	Sounds._get_node()._last.clear()
+	await _click(window._yes.get_global_rect().get_center())
+	assert_bool(is_instance_valid(barracks)).is_false()
+	assert_object(player._window).is_null()
+	assert_dict(village.stock).is_equal({"wood": 20, "stone": 10})
+	assert_str(hint.text).is_equal("Kaserne abgerissen: 20 Holz, 10 Stein wieder im Vorrat")
+	assert_dict(Sounds._get_node()._last).contains_keys([["building_destroyed", 0]])  # 0: am Haus, nicht in der Oberfläche
+
+	await open.call("hut", false)
+	assert_str(window._demolish.text).is_equal("Bau abbrechen")
+	assert_str(_text_of(window)).contains("Du bekommst 30 Holz zurück.").not_contains("Wirklich")
+	await _click(window._demolish.get_global_rect().get_center())
+	assert_object(player._window).is_null()
+	assert_dict(village.stock).is_equal({"wood": 50, "stone": 10})
+	assert_str(hint.text).is_equal("Bau abgebrochen: 30 Holz wieder im Vorrat")
+
+	player._use_building(village.main_building)
+	await get_tree().process_frame
+	assert_bool(window._demolish.disabled).is_true()
+	assert_str(_text_of(window)).contains("Dein letztes Lager kannst du nicht abreißen")
+	player._set_window(null)
+
+	# Eins weg und eins neu, während die Karte zu ist: Sie zeigt trotzdem Häuser und nicht Bäume, wo jetzt eins steht.
+	var hut: Building = _place(world, village, "hut", at, true)
+	await get_tree().process_frame
+	player._set_map_view(false)
+	hut.take_damage(99999.0)
+	_place(world, village, "hut", at + Vector3i(10, 0, 0), true)
+	player._set_map_view(true)
+	var roofs: Image = BlockLibrary._material.get_shader_parameter("roofs").get_image()
+	var corner := Vector2i(BlockLibrary._material.get_shader_parameter("roofs_corner"))
+	assert_float(roofs.get_pixelv(Vector2i(at.x + 1, at.z + 1) - corner).g).is_equal(0.0)
+	assert_float(roofs.get_pixelv(Vector2i(at.x + 11, at.z + 1) - corner).g).is_greater(at.y)
+	world.free()
+
+
+## Fällt ein Haus, in dem noch ausgebildet wird, kommt der Preis zurück: bei beiden Völkern, neu gebaut und nach dem Laden.
+func test_a_fallen_barracks_returns_what_its_recruits_cost() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	for i: int in 2:
+		_place(world, world._villages[i], "barracks", Vector3i(30 + 130 * i, 20, 10), true).train_queue.assign(["clubman", "clubman"])
+	assert_bool(await world.save_game()).is_true()
+	GameSession.load_save = true
+	var loaded: Node = WORLD.instantiate()
+	add_child(loaded)
+	for village: Village in world._villages + loaded._villages:
+		village.stock = {}
+		village.buildings[0].take_damage(99999.0)
+		assert_dict(village.stock).is_equal({"wood": 50})
+	world.free()
+	loaded.free()
+
+
 func _press(action: String) -> void:
 	for pressed: bool in [true, false]:
 		var event := InputEventAction.new()

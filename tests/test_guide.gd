@@ -31,6 +31,7 @@ func after_test() -> void:
 ## Ein leeres Dorf und die Einführung dazu.
 func _start(enemy: bool = true) -> void:
 	_village = Village.new(50)
+	_village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
 	_village.research = Research.new(_techs, GameData.load_json(GameData.AGES_PATH), _items, _milestones)
 	if enemy:
 		_village.enemies = [Village.new(50)]

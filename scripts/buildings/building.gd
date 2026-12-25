@@ -119,6 +119,39 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 		queue_free()
 
 
+## Was Abreißen dem Dorf zurückgibt: eine Baustelle alles, ein fertiges Haus den Anteil "demolish_share" (work.json), je Rohstoff abgerundet.
+func refund() -> Dictionary:
+	var share: float = float(village.planner.config["demolish_share"]) if is_finished() else 1.0
+	var result: Dictionary = {}
+	for item_id: String in data.get("cost", {}):
+		var amount: int = floori(int(data["cost"][item_id]) * share)
+		if amount > 0:
+			result[item_id] = amount
+	return result
+
+
+## Warum der Spieler dieses Gebäude (noch) nicht abreißen darf; "" = es geht. Einen Bau abbrechen darf er immer.
+func demolish_problem() -> String:
+	if is_dropoff() and not village.buildings.any(func(other: Building) -> bool: return other != self and other.is_dropoff()):
+		return "Dein letztes Lager kannst du nicht abreißen"  # damit wäre das Spiel verloren
+	return "" if train_queue.is_empty() else "Erst wenn die Ausbildung fertig ist"
+
+
+## Reißt es ab, bei einer Baustelle: bricht den Bau ab. Gibt zurück, was dafür in den Dorf-Vorrat kam. Wer hier gerade baut oder angreift,
+## merkt es wie bei einem zerstörten.
+func demolish() -> Dictionary:
+	var back: Dictionary = refund()
+	village.give_back(back)
+	if is_finished():
+		Sounds.at("building_destroyed", global_position)
+	else:
+		Sounds.ui("build")
+	health = 0.0
+	village.remove_building(self)
+	queue_free()
+	return back
+
+
 ## Reparieren, z. B. durch eine Fähigkeit der Figur.
 func heal(amount: float) -> void:
 	if health > 0.0:
@@ -228,7 +261,7 @@ static func progress_after(current: float, seconds: float, time_needed: float) -
 
 
 func add_work(seconds: float) -> void:
-	if is_finished():
+	if is_finished() or health <= 0.0:  # abgebrochen oder zerstört, aber bis zum Ende des Bildes noch da: Fertig wird es nicht mehr
 		return
 	progress = progress_after(progress, seconds, build_time())
 	_show_progress()

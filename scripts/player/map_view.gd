@@ -70,6 +70,7 @@ func set_active(on: bool) -> void:
 		rotation = Vector3(0.0, _player.rotation.y, 0.0)
 		_distance = clampf(_zoom_start, _zoom_min, _zoom_max)
 		_place_camera()
+		_marked = []  # Seit dem letzten Mal kann ein Haus weg und ein anderes neu sein: Die Zahl allein verrät das nicht
 		_clear_view()
 		_camera.environment = own_haze(_camera.get_world_3d().environment)
 		_reach = _visible_reach()
