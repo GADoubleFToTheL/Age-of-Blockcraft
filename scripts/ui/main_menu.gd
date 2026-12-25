@@ -562,15 +562,18 @@ func _add_number() -> void:
 	field.name = "WorldNumber"
 	field.text = _number
 	field.placeholder_text = "Zufall"
-	field.max_length = 6
 	field.select_all_on_focus = true
 	field.context_menu_enabled = false
 	field.custom_minimum_size.x = 110
 	field.focus_entered.connect(field.edit)  # mit den Pfeiltasten angekommen gleich tippen
 	field.gui_input.connect(_unhandled_input)  # Esc beendete sonst nur das Tippen
+	field.gui_input.connect(func(event: InputEvent) -> void:  # hoch und runter behielte das Feld für sich, man käme nicht mehr hinaus
+		if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
+			field.find_valid_focus_neighbor(SIDE_TOP if event.is_action("ui_up") else SIDE_BOTTOM).grab_focus()
+			field.accept_event())
 	field.text_submitted.connect(func(_text: String) -> void: _focus_first(_page))
-	field.text_changed.connect(func(text: String) -> void:
-		_number = "".join(Array(text.split("")).filter(func(letter: String) -> bool: return letter.is_valid_int()))
+	field.text_changed.connect(func(text: String) -> void:  # ohne max_length: Das schnitte Eingefügtes ab, bevor hier die Ziffern herausgesucht sind
+		_number = "".join(Array(text.split("")).filter(func(letter: String) -> bool: return letter.is_valid_int())).left(6)
 		if _number != text:
 			field.text = _number
 			field.caret_column = _number.length())

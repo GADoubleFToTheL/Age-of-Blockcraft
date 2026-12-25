@@ -6,7 +6,7 @@ const WORLD: PackedScene = preload("res://scenes/world.tscn")
 const SAVES: String = "res://tests/saves"
 ## Bei diesem Schritt geht die Einführung weiter, sonst beim ersten. Wo 4 steht, hat das Dorf schon ein Lager, wo 2 steht, die Figur Holz.
 const FIRST_STEP: Dictionary = {"leute_warten.sav": 4, "mit_klasse_44min.sav": 4, "mit_pruefzahl.sav": 4, "mit_fackeln.sav": 2, "einfuehrung_fertig.sav": 11,
-	"haus_gedreht_gruppe.sav": 4, "gewonnen_mit_bilanz.sav": 4}
+	"haus_gedreht_gruppe.sav": 4, "gewonnen_mit_bilanz.sav": 4, "pulverzeit.sav": 4, "welt_ohne_pflanzen.sav": 4, "welt_mit_pflanzen.sav": 4}
 
 
 func before() -> void:
@@ -55,8 +55,9 @@ func test_old_saves_still_load() -> void:
 			assert_int(village.buildings.size()).override_failure_message(file + ": Gebäude fehlen").is_equal((before_load["buildings"] as Array).size())
 			assert_int(village.people().size()).override_failure_message(file + ": Leute fehlen").is_equal((before_load["units"] as Array).size())
 			for u: int in village.people().size():
-				assert_float((village.people()[u] as Villager).health).is_equal(float(before_load["units"][u]["health"]))
-				assert_int((village.people()[u] as Villager).group).is_equal(int(before_load["units"][u].get("group", 0)))  # früher gab es keine Gruppen
+				var person := village.people()[u] as Villager
+				assert_float(person.health).is_equal(minf(float(before_load["units"][u]["health"]), person.max_health))  # Pistolenschützen hatten früher 80 Leben
+				assert_int(person.group).is_equal(int(before_load["units"][u].get("group", 0)))  # früher gab es keine Gruppen
 			for b: int in village.buildings.size():
 				var old: Dictionary = before_load["buildings"][b]
 				assert_int((village.buildings[b] as Building).waiting).is_equal(int(old.get("waiting", 0)))
@@ -68,7 +69,9 @@ func test_old_saves_still_load() -> void:
 						.override_failure_message(file + ": Lager beschädigt").is_equal_approx(float(old["health"]) / 300.0, 0.001)
 			assert_dict(village.stock).is_equal(before_load["stock"])
 			assert_dict(village.counts).is_equal(before_load.get("counts", {"incomplete": 1}))  # früher wurde nicht gezählt
-			assert_int(village.research.age).is_equal(int(before_load["research"]["age"]))
+			var research: Dictionary = before_load["research"]
+			assert_str(village.research.age_id(village.research.age)).override_failure_message(file + ": falsches Zeitalter") \
+				.is_equal(research.get("age_id", Research.OLD_AGES[int(research["age"]) - 1]))  # früher stand dort nur die Nummer
 		assert_dict(world._lights.torches).is_equal(saved.get("lights", {}))
 		assert_vector(world._player.global_position).is_equal_approx(saved["player"]["position"], Vector3.ONE * 0.1)
 		assert_float(world._play_time).is_equal(float(saved["play_time"]))
@@ -78,5 +81,9 @@ func test_old_saves_still_load() -> void:
 		assert_float(world._ai._leader_left).is_equal(float(saved["ai"].get("leader_left", 0.0)))  # Wartezeit des Anführers
 		assert_int(world._guide.open + 1).override_failure_message("%s beginnt die Einführung bei Schritt %d" % [file, world._guide.open + 1]) \
 			.is_equal(FIRST_STEP.get(file, 1))
-		assert_bool(world._guide.done).is_equal(file in ["einfuehrung_fertig.sav", "gewonnen_mit_bilanz.sav"])  # die Hütte fehlt dort, vorbei bleibt vorbei
+		assert_bool(world._guide.done).is_equal(file in ["einfuehrung_fertig.sav", "gewonnen_mit_bilanz.sav", "pulverzeit.sav"])  # die Hütte fehlt dort, vorbei bleibt vorbei
+		if file == "pulverzeit.sav":  # zwei Denkerhütten von früher: Beide bleiben und arbeiten, eine dritte geht nicht mehr
+			var mine: Village = world._villages[0]
+			assert_float(mine.research_per_second()).is_equal_approx(0.4, 0.0001)
+			assert_str(BuildMode.limit_problem("study", GameData.load_json(GameData.BUILDINGS_PATH)["study"], mine)).is_equal("Steht schon")
 		world.free()

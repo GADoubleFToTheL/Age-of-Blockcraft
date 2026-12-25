@@ -461,7 +461,7 @@ func test_upgrades_change_abilities() -> void:
 	var builder: Player = _player("builder")
 	var helper: Villager = _unit(_own, Vector3(8, 0, 0))
 	builder.abilities.use(1)
-	assert_float(helper.mining_duration(3.0)).is_equal(1.5)  # Vorarbeiter: der Arbeitsrausch reicht bis zu den Leuten
+	assert_float(helper.mining_duration(3.0)).is_equal(1.5)  # Vorbild: der Arbeitsrausch reicht bis zu den Leuten
 
 
 ## Sparsam und Werkzeugpflege entscheiden jedes Mal neu: über viele Schüsse und Schläge nachgezählt.
@@ -522,7 +522,29 @@ func test_slot_shows_state() -> void:
 			assert_object(slot._icon.texture).override_failure_message("Bild fehlt: %s, Taste %d" % [class_id, i + 1]).is_not_null()
 
 
-## Nach einer Niederlage steht die Figur auf dem Lagerdach. Liegt dort Laub (Lager unter einem Baum), kommt sie darüber heraus:
+## Nach einer Niederlage steht die Figur vor dem Lager und sieht es an, auch wenn es gedreht ist. Ist die Stelle zugebaut, nimmt sie die nächste.
+func test_defeated_player_wakes_in_front_of_the_camp() -> void:
+	var player: Player = _player("warrior", false)
+	var solid: Dictionary = (player._interaction.world as CellWorld).solid
+	for x: int in 24:
+		for z: int in 24:
+			solid[Vector3i(x, -1, z)] = "dirt"
+	var camp: Building = _building(_own, Vector3i(10, 0, 10))
+	_own.main_building = camp
+	for case: Array in [[0, Vector3(11.5, 0, 16.5)], [1, Vector3(16.5, 0, 11.5)], [2, Vector3(11.5, 0, 6.5)], [3, Vector3(6.5, 0, 11.5)]]:
+		camp.setup("hut", camp.data, camp.origin, false, _own, case[0])
+		player.rotation.y = 1.0
+		player._head.rotation.x = 1.0
+		player._die(null)
+		assert_vector(player.global_position).is_equal_approx(case[1], Vector3.ONE * 0.01)
+		assert_vector(-player._camera.global_basis.z).is_equal_approx((Vector3(11.5, 0, 11.5) - (case[1] as Vector3)).normalized(), Vector3.ONE * 0.01)
+	for y: int in 3:
+		solid[Vector3i(6, y, 11)] = "stone"
+	player._die(null)
+	assert_float(player.global_position.distance_to(Vector3(6.5, 0, 11.5))).is_equal_approx(1.0, 0.01)
+
+
+## Ist rund um das Lager kein Platz, steht sie auf seinem Dach. Liegt dort Laub (Lager unter einem Baum), kommt sie darüber heraus:
 ## Den Block, in dem der eigene Kopf steckt, könnte man nicht abbauen.
 func test_defeated_player_is_never_stuck_in_leaves() -> void:
 	var player: Player = _player("warrior", false)

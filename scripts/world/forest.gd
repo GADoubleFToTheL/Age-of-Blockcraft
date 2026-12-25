@@ -117,7 +117,8 @@ func _step(base: Vector3i) -> void:
 		return
 	if range(tree["height"]).any(func(y: int) -> bool: return _world.is_torch(base + Vector3i(0, y, 0))):
 		return  # auf seinem Platz hält sie ihn nur auf
-	var step: Dictionary = next_step(tree, _world.block_at) if _world.is_ground(base + Vector3i.DOWN) else {}
+	var block_at: Callable = func(pos: Vector3i) -> String: return "" if _world.is_flora(pos) else _world.block_at(pos)  # Gras hält keinen Baum auf
+	var step: Dictionary = next_step(tree, block_at) if _world.is_ground(base + Vector3i.DOWN) else {}
 	if step.is_empty():
 		_done(base)
 		return

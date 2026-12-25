@@ -5,6 +5,7 @@ const ARCHER: Dictionary = {"health": 45.0, "damage": 6.0, "attack_range": 12.0,
 	"ranged": {"projectile_speed": 20.0, "hit_radius": 0.8}}
 const THROWER: Dictionary = {"health": 45.0, "damage": 6.0, "attack_range": 12.0, "attack_cooldown": 1.8, "sight": 14.0, "weapon": "spear",
 	"ranged": {"projectile_speed": 20.0, "hit_radius": 0.8, "model": "spear"}}
+const FIGHTER: Dictionary = {"health": 40.0, "damage": 4.0, "attack_range": 1.6, "attack_cooldown": 1.0, "sight": 12.0}
 const TARGET: Dictionary = {"health": 25.0, "armor": 1.0, "jobs": {"wood": {"method": "trees"}}}
 
 
@@ -158,4 +159,111 @@ func test_soldier_at_a_building_fights_back_first() -> void:
 	guard.take_damage(999.0)
 	soldier._physics_process(0.1)
 	assert_object(soldier.foe()).is_same(hut)
+	village.enemies.clear()
+
+
+## Läuft jemand weg, den er von selbst angriff, kehrt er nach zwei Sichtweiten um und greift unterwegs nur an, wer ihn trifft.
+## Schickt ihn der Spieler, gibt es keine Grenze.
+func test_a_guard_does_not_chase_across_the_whole_land() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var guard: Villager = _unit(village, FIGHTER, Vector3(2, 0, 0), WallWorld.new(auto_free(VoxelTerrain.new())))
+	var runaway: Villager = _unit(enemy, ARCHER, Vector3(12, 0, 0))
+	var chase := func(x: float) -> void:
+		guard.global_position = Vector3(x, 0, 0)
+		runaway.global_position = Vector3(x + 5.0, 0, 0)
+		guard._physics_process(0.01)
+	guard._look_out()
+	chase.call(25.0)
+	assert_object(guard.foe()).is_same(runaway)
+	chase.call(27.0)
+	assert_object(guard.foe()).is_null()
+	assert_vector(guard._goal).is_equal(Vector3(2, 0, 0))
+	guard._look_out()
+	assert_object(guard.foe()).is_null()
+	guard.take_damage(1.0, runaway)
+	assert_object(guard.foe()).is_same(runaway)
+	runaway.take_damage(999.0)
+	guard._physics_process(0.01)
+	assert_bool(guard.is_idle()).is_true()
+	var hut: Building = _hut(enemy, Vector3i(30, 0, 0))  # von einem Haus weggelockt: Er geht dorthin zurück
+	var lure: Villager = _unit(enemy, ARCHER, Vector3(36, 0, 0))
+	guard.order_attack(hut)
+	guard._look_out()
+	assert_object(guard.foe()).is_same(lure)
+	guard.global_position.x = 60.0
+	lure.global_position.x = 66.0
+	guard._physics_process(0.01)
+	assert_object(guard.foe()).is_same(hut)
+	guard.order_attack(lure)
+	guard.global_position.x = 200.0
+	guard._physics_process(0.01)
+	assert_object(guard.foe()).is_same(lure)
+	village.enemies.clear()
+
+
+## Wer ohne Fernwaffe auf ein Haus einschlägt, kommt auch an eines auf einem Sockel heran, aber nicht an jemanden, der dort oben steht.
+func test_a_house_on_a_mound_is_within_reach() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var world := WallWorld.new(auto_free(VoxelTerrain.new()))
+	var hut: Building = _hut(enemy, Vector3i(1, 6, -1))
+	var fighter: Villager = _unit(village, FIGHTER, Vector3.ZERO, world)
+	fighter.rotation.y = -PI / 2.0  # schaut schon hin
+	fighter._heading = fighter.rotation.y
+	fighter.order_attack(hut)
+	fighter._physics_process(0.01)
+	assert_float(hut.health).is_equal(196.0)
+	fighter.order_attack(_unit(enemy, ARCHER, Vector3(1, 6, 0)))
+	assert_float(fighter._distance_to_foe(Vector3.ZERO, Combat.box_of(fighter.foe()))).is_greater(4.0)
+	village.enemies.clear()
+
+
+## Mit "min_range" (Rakete) schießt er auf niemanden, der näher ist. Er nimmt den nächsten weiter weg, und ist da keiner, wartet er.
+## An einem Gebäude darf er auch direkt danebenstehen.
+func test_too_close_to_shoot() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var shooter: Villager = _unit(village, ARCHER.merged({"min_range": 6.0}), Vector3.ZERO, WallWorld.new(auto_free(VoxelTerrain.new())))
+	var arrows := func() -> Array[Node]: return get_children().filter(func(child: Node) -> bool: return child is Arrow)
+	var shots := func() -> int:  # erst hindrehen, dann schießen; auf wen, entscheidet er alle SCAN_SECONDS neu
+		arrows.call().map(func(arrow: Node) -> void: arrow.free())
+		for i: int in 2:
+			shooter.global_position = Vector3.ZERO
+			shooter._attack_left = 0.0
+			shooter._physics_process(Villager.SCAN_SECONDS)
+		return arrows.call().size()
+	var near: Villager = _unit(enemy, ARCHER, Vector3(4, 0, 0))
+	assert_int(shots.call()).is_equal(0)
+	assert_bool(shooter.is_idle()).is_true()
+	shooter.order_attack(near)  # auch auf Befehl nicht
+	assert_int(shots.call()).is_equal(0)
+	assert_object(shooter.foe()).is_same(near)
+	near.global_position = Vector3(7, 0, 0)  # geht er ein Stück weg, trifft es ihn
+	assert_int(shots.call()).is_equal(2)
+	near.global_position = Vector3(4, 0, 0)
+	var far: Villager = _unit(enemy, ARCHER, Vector3(0, 0, -9))
+	assert_int(shots.call()).is_greater_equal(1)
+	assert_object(shooter.foe()).is_same(far)
+	far.global_position = Vector3(0, 0, -4)
+	var hut: Building = _hut(enemy, Vector3i(-4, 0, -1))
+	assert_int(shots.call()).is_greater_equal(1)
+	assert_object(shooter.foe()).is_same(hut)
+	enemy.buildings.erase(hut)
+	var camp: Building = _hut(enemy, Vector3i(-40, 0, -1))  # weiter weg, als er sieht: Nach zwei Kämpfern macht er dort weiter
+	shooter.order_attack(camp)
+	near.global_position = Vector3(8, 0, 0)
+	shots.call()
+	assert_object(shooter.foe()).is_same(near)
+	near.global_position = Vector3(4, 0, 0)
+	far.global_position = Vector3(0, 0, -9)
+	shots.call()
+	assert_object(shooter.foe()).is_same(far)
+	near.health = 0.0
+	far.health = 0.0
+	shots.call()
+	assert_object(shooter.foe()).is_same(camp)
 	village.enemies.clear()

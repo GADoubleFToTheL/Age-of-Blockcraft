@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Dunkel unter der Erde: Wie hell ist es wo? Nachgestellte Welt, flach, oberster Block bei y = -1. Tief unten bleiben 17 % (mittags).
 
 const CAVE: float = 0.17
-const BLOCKS: Dictionary = {"stone": {}, "log": {"plant": true}}
+const BLOCKS: Dictionary = {"stone": {}, "log": {"plant": true}, "glass": {"material": "glass"}}
 
 
 class FlatLand extends WorldGenerator:
@@ -82,6 +82,20 @@ func test_stairs_get_dark_behind_the_entrance() -> void:
 	assert_float(_light(map, 40.5, -5.0, 0.5)).is_equal(1.0)  # wo niemand gegraben hat, sieht auch niemand hin
 
 
+## Die Lampe der Figur geht schon im engen Einstieg an, wo über ihr noch Himmel ist. In eine weite Grube scheint er hinein.
+func test_it_is_gloomy_from_the_second_step_on() -> void:
+	var world: DugWorld = _world()
+	for step: int in range(1, 17):
+		world.dig(Vector3i(step - 1, -step, 0), Vector3i(step - 1, -step + 2, 0))
+	world.dig(Vector3i(-20, -6, -20), Vector3i(-12, -1, -12))
+	world.dig(Vector3i(-30, -1, 20), Vector3i(-30, -1, 20))
+	var map: SkyMap = _map(world)
+	for step: int in range(0, 17):
+		assert_float(map.gloom(Vector3(step - 0.5, -step + 1.6, 0.5))).override_failure_message("Stufe %d" % step).is_equal_approx(1.0 if step > 1 else 0.0, 0.05)
+	assert_float(map.gloom(Vector3(-15.5, -4.4, -15.5))).is_equal(0.0)  # mitten in der Grube
+	assert_float(map.gloom(Vector3(-29.5, 0.6, 20.5))).is_equal(0.0)  # nur bis zu den Knien im Boden
+
+
 func test_an_open_pit_is_outside_and_a_tunnel_from_it_is_not() -> void:
 	var world: DugWorld = _world()
 	world.dig(Vector3i(0, -8, 0), Vector3i(4, -1, 4))
@@ -123,6 +137,9 @@ func test_a_block_on_top_closes_the_hole_and_a_roof_does_not() -> void:
 	world.put(Vector3i(8, -1, 8), "stone")
 	_settle(map)
 	assert_float(_light(map, 8.5, -4.9, 8.5)).is_equal_approx(CAVE, 0.001)
+	world.put(Vector3i(8, -1, 8), "glass")  # durch ein Fenster im Boden fällt Licht
+	_settle(map)
+	assert_float(_light(map, 8.5, -4.9, 8.5)).is_equal(1.0)
 	world.put(Vector3i(8, -1, 8), "")
 	_settle(map)
 	assert_float(_light(map, 8.5, -4.9, 8.5)).is_equal(1.0)

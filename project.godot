@@ -284,11 +284,47 @@ night_grey={
 "type": "float",
 "value": 0.0
 }
-sky_top={
+sky_high={
+"type": "vec3",
+"value": Vector3(0.03, 0.15, 0.49)
+}
+sky_low={
+"type": "vec3",
+"value": Vector3(0.49, 0.67, 0.82)
+}
+sun_place={
+"type": "vec3",
+"value": Vector3(0, 1, 0)
+}
+sun_core={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+sun_glow={
 "type": "color",
-"value": Color(0.18, 0.43, 0.73, 1)
+"value": Color(1, 1, 1, 0)
+}
+sun_glow_size={
+"type": "float",
+"value": 1.0
+}
+haze_range={
+"type": "vec2",
+"value": Vector2(1e+06, 2e+06)
+}
+map_ground={
+"type": "vec3",
+"value": Vector3(1, 1, 1)
+}
+map_lamp={
+"type": "float",
+"value": 1.0
+}
+sky_top={
+"type": "vec3",
+"value": Vector3(0.18, 0.43, 0.73)
 }
 sky_horizon={
-"type": "color",
-"value": Color(0.73, 0.84, 0.92, 1)
+"type": "vec3",
+"value": Vector3(0.73, 0.84, 0.92)
 }

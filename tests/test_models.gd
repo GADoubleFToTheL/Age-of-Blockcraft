@@ -230,7 +230,6 @@ func test_the_check_finds_known_faults() -> void:
 
 ## Von jeder Oberfläche bleibt eine so, wie sie aus der Datei kam: Sonst übersetzt Godot ihren Shader für jedes weitere Modell neu.
 func test_one_of_each_surface_stays_as_loaded() -> void:
-	for model: Array in [["buildings/hut", "haus"], ["units/gatherer", "gatherer"]]:
-		var root: Node3D = auto_free(Models.open("res://assets/%s.glb" % model[0]))
-		var used := (root.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh.surface_get_material(0) as BaseMaterial3D
-		assert_array([used.resource_name, used.ao_enabled, (Models._as_loaded[model[1]] as BaseMaterial3D).ao_enabled]).is_equal([model[1], true, false])
+	var root: Node3D = auto_free(Models.open("res://assets/buildings/hut.glb"))
+	var used := (root.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh.surface_get_material(0) as BaseMaterial3D
+	assert_array([used.resource_name, used.vertex_color_use_as_albedo, (Models._as_loaded["haus"] as BaseMaterial3D).vertex_color_use_as_albedo]).is_equal(["haus", true, false])

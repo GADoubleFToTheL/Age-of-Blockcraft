@@ -1,6 +1,7 @@
 shader_type spatial;
 // Oberfläche fertiger Häuser, siehe Models.show_site: das Bild aus der Datei, dazu das Dunkel unter der Erde (eine Werkbank im Stollen).
 #include "res://assets/skylight.gdshaderinc"
+#include "res://assets/sky/haze.gdshaderinc"
 
 uniform sampler2D painting : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -20,4 +21,5 @@ void fragment() {
 	NORMAL_MAP = texture(relief, UV).rgb;
 	ROUGHNESS = 1.0;
 	AO = skylight(place);
+	FOG = haze(place - CAMERA_POSITION_WORLD);
 }

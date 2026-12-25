@@ -15,7 +15,7 @@
 				"requires": [
 					"stone_tools"
 				],
-				"description": "Die Kaserne bildet Schleuderer aus. Sie kosten fast nur Stein.",
+				"description": "Schleuderer kosten fast nur Stein.",
 				"effects": []
 			},
 			"masonry": {
@@ -31,7 +31,7 @@
 				"requires": [
 					"scaffolding"
 				],
-				"description": "Du kannst Wachtürme und Tore bauen.",
+				"description": "Der Wachturm schießt auf Angreifer, durch das Tor kommen nur du und deine Leute.",
 				"effects": []
 			},
 			"scribes": {
@@ -65,7 +65,7 @@
 					"wood": 60
 				},
 				"requires": [],
-				"description": "Deine Leute bauen 25 % schneller ab und laufen 10 % schneller.",
+				"description": "Figur und Dorfbewohner bauen 25 % schneller ab, deine Leute laufen 10 % schneller.",
 				"effects": [
 					{
 						"stat": "mining_speed",
@@ -93,7 +93,7 @@
 				"requires": [
 					"masonry"
 				],
-				"description": "Du kannst Steinhäuser bauen: Platz für 10 Leute fast ohne Holz.",
+				"description": "Ein Steinhaus hat Platz für 10 Leute und kostet kaum Holz.",
 				"effects": []
 			},
 			"guards": {
@@ -156,7 +156,7 @@
 				"requires": [
 					"stone_houses"
 				],
-				"description": "Du kannst eine Burg bauen. Dort bildest du Ritter aus.",
+				"description": "Die Burg schießt auf Angreifer und bildet Ritter aus.",
 				"effects": []
 			},
 			"crossbows": {
@@ -172,7 +172,7 @@
 				"requires": [
 					"castles"
 				],
-				"description": "Die Burg bildet Armbrustschützen aus, die Schmiede macht eine Armbrust für dich.",
+				"description": "Bolzen schlagen durch jede Rüstung.",
 				"effects": []
 			},
 			"plate_armor": {
@@ -187,7 +187,7 @@
 				"requires": [
 					"castles"
 				],
-				"description": "Alle Soldaten bekommen 1 Rüstung mehr. Die Schmiede macht eine Plattenrüstung für dich.",
+				"description": "Alle Soldaten bekommen 1 Rüstung mehr.",
 				"effects": [
 					{
 						"stat": "armor",
@@ -207,7 +207,7 @@
 					"wood": 40
 				},
 				"requires": [],
-				"description": "Du kannst eine Schreibstube bauen. Sie bringt noch einmal so viele Forschungspunkte wie die Denkerhütte.",
+				"description": "Die Schreibstube bringt noch einmal so viele Forschungspunkte wie die Denkerhütte.",
 				"effects": []
 			},
 			"trade": {
@@ -221,7 +221,7 @@
 					"stone": 100
 				},
 				"requires": [],
-				"description": "Du kannst einen Markt bauen, der übrigen Stein gegen Holz tauscht.",
+				"description": "Der Markt tauscht übrigen Stein gegen Holz.",
 				"effects": []
 			},
 			"cannon_towers": {
@@ -237,7 +237,7 @@
 				"requires": [
 					"firearms"
 				],
-				"description": "Du kannst Geschütztürme bauen. Ihre Kugeln treffen mehrere auf einmal.",
+				"description": "Die Kugeln des Geschützturms treffen mehrere auf einmal.",
 				"effects": []
 			},
 			"recruits": {
@@ -303,7 +303,7 @@
 				"requires": [
 					"rune_mastery"
 				],
-				"description": "Du kannst das Große Portal bauen. Steht es nach dem Einschalten fünf Minuten, hast du es geschafft.",
+				"description": "Steht das Große Portal nach dem Einschalten fünf Minuten, hast du es geschafft.",
 				"effects": []
 			}
 		},

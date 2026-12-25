@@ -266,16 +266,17 @@ func test_advancing_is_the_top_tile_of_the_next_column() -> void:
 	assert_array(shown.call()).is_empty()
 
 
-## Was eine Forschung freischaltet, steht in den Daten der Gebäude, Einheiten und Rezepte. Ab drei Rezepten wird nur das erste genannt.
+## Was eine Forschung freischaltet, steht in den Daten der Gebäude, Einheiten und Rezepte. Ab fünf Rezepten wird nur das erste genannt.
 func test_news_come_from_the_data() -> void:
 	var items: Dictionary = {}
 	var recipes: Dictionary = {}
-	for i: int in 5:
+	for i: int in 9:
 		items["thing%d" % i] = {"name": "Ding %d" % i}
-		recipes["thing%d" % i] = {"result": {"item": "thing%d" % i}, "requires_tech": "fire" if i < 2 else "iron"}
+		recipes["thing%d" % i] = {"result": {"item": "thing%d" % i}, "requires_tech": "fire" if i < 4 else "iron"}
+	recipes["again"] = {"result": {"item": "thing1"}, "requires_tech": "fire"}  # dasselbe auf eine zweite Art
 	var buildings: Dictionary = {"hut": {"name": "Hütte"}, "forge": {"name": "Esse", "requires_tech": "fire"}}
 	var units: Dictionary = {"smith": {"name": "Schmied", "requires_tech": "fire"}, "guard": {"name": "Wächter", "requires_tech": "wood"}}
-	for case: Array in [["fire", " Neu: Esse, Schmied, Ding 0 und Ding 1."], ["wood", " Neu: Wächter."], ["iron", " Neu: Ding 2 und zwei weitere Rezepte."], ["clay", ""]]:
+	for case: Array in [["fire", " Neu: Esse, Schmied, Ding 0, Ding 1, Ding 2 und Ding 3."], ["wood", " Neu: Wächter."], ["iron", " Neu: Ding 4 und vier weitere Rezepte."], ["clay", ""]]:
 		assert_str(ResearchTree.news_of(case[0], buildings, units, recipes, items)).is_equal(case[1])
 	var tree: ResearchTree = await _open()
 	tree._point_at("bronze_tools")
@@ -361,3 +362,61 @@ func test_tabs_choose_the_page() -> void:
 	assert_array(tabs.map(func(tab: Button) -> bool: return tab.button_pressed)).is_equal(ResearchTree.PAGES.keys().map(func(id: String) -> bool: return id == "magic"))
 	var plain: ResearchTree = await _open(false, null, false)
 	assert_array(plain._frame.head.find_children("*", "Button", true, false).map(func(tab: Button) -> String: return tab.text)).not_contains(["Klasse"])
+
+
+## „Eins von beiden“: Der erste Klick fragt nach, ein Doppelklick zählt nur als einer, der nächste gilt für immer. Zeigt die Maus woandershin,
+## ist die Frage vergessen. Das Schild auf der Fuge verdeckt nichts.
+func test_a_choice_asks_before_it_is_final() -> void:
+	const QUESTION: String = "Noch einmal klicken: Vorarbeiter gilt für immer, Schreiber fällt weg."
+	var research: Research = _village.research
+	var tree: ResearchTree = await _open()
+	var upper: PictureButton = tree._tiles["scribes"]
+	var lower: PictureButton = tree._tiles["overseers"]
+	assert_array(tree._signs.keys()).is_equal(["scribes"])
+	var board: Label = tree._signs["scribes"]
+	assert_that(board.self_modulate).is_equal(WindowFrame.QUIET)  # die Bronzezeit kommt erst noch
+	research.age = 2
+	research.points = 100.0
+	_village.stock = {"wood": 100, "clay": 100}
+	research.changed.emit()
+	await get_tree().process_frame
+	assert_vector(board.size).is_equal(ResearchTree.SIGN)
+	assert_float(board.get_rect().get_center().y).is_equal((upper.get_rect().end.y + lower.position.y) / 2.0)
+	for part: Control in [upper.title, upper.cost, lower.title, lower.cost, lower._badge]:
+		assert_bool(part.get_global_rect().intersects(board.get_global_rect())).override_failure_message("Das Schild verdeckt %s" % part).is_false()
+	assert_that(board.self_modulate).is_equal(WindowFrame.GOLD)
+	var click: Callable = _click.bind(lower.get_global_rect().get_center(), tree.get_viewport())
+	tree._point_at("overseers")
+	assert_str(tree._info.text).ends_with(" Nur eins von beiden: Schreiber oder Vorarbeiter.")
+	for i: int in 4:  # ein Doppelklick, dann einer, der gleich noch zweimal klickt
+		if i > 1:
+			tree._asked_at -= BuildMode.DOUBLE_CLICK / 2
+		await click.call()
+		assert_dict(research.researched).is_empty()
+		assert_str(tree._info.text).is_equal(QUESTION)
+		assert_that(tree._info.get_theme_color("font_color")).is_equal(WindowFrame.MISSING)
+		assert_str(lower.note.text).is_equal("noch einmal klicken")
+		assert_bool(lower.note.visible and not lower.disabled).is_true()
+	tree._point_at("")
+	tree._point_at("overseers")
+	assert_bool(tree._info.has_theme_color_override("font_color")).is_false()
+	assert_bool(lower.cost.visible and not lower.note.visible).is_true()  # wieder der Preis
+	tree._asked_at -= BuildMode.DOUBLE_CLICK
+	await click.call()  # die Maus war woanders: Er fragt noch einmal
+	assert_dict(research.researched).is_empty()
+	_village.add_stock("stone", 1)  # jemand liefert ab: Die Frage bleibt stehen
+	await get_tree().process_frame
+	assert_str(tree._info.text).is_equal(QUESTION)
+	tree._asked_at -= BuildMode.DOUBLE_CLICK
+	await click.call()
+	await get_tree().process_frame
+	assert_array(research.researched.keys()).is_equal(["overseers"])
+	assert_str(lower.theme_type_variation).is_equal("DoneTile")
+	assert_str(tree._info.text).ends_with("(erforscht)").not_contains("Nur eins von beiden")
+	assert_bool(upper.disabled).is_true()
+	assert_str(upper._badge.texture.resource_path).ends_with("lock.png")
+	assert_str(upper.note.text).is_equal("nicht gewählt")
+	assert_bool(upper.note.visible and not upper.cost.visible).is_true()
+	assert_that(board.self_modulate).is_equal(WindowFrame.QUIET)
+	tree._point_at("scribes")
+	assert_str(tree._info.text).ends_with("(Du hast „Vorarbeiter“ gewählt)").not_contains("Nur eins von beiden")

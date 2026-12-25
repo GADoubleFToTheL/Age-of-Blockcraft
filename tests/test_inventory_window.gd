@@ -442,8 +442,8 @@ func test_all_windows_share_one_look() -> void:
 	assert_object(later.theme).is_same(look)
 
 
-## Alle elf Kacheln stehen in 1280 Punkten in einer Reihe, bei der größten Oberfläche (1152) in höchstens zwei. Beim Zeigen steht darüber,
-## was das Gebäude bringt und was dafür fehlt, auch das passt ins Bild.
+## Alle Kacheln stehen in höchstens zwei gleich langen Reihen, auch bei der größten Oberfläche (1152). Beim Zeigen steht darüber, was das Gebäude bringt
+## und was dafür fehlt, auch das passt ins Bild.
 func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 	var window: SubViewport = auto_free(SubViewport.new())
 	add_child(window)
@@ -471,7 +471,7 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 		var rows: Dictionary = {}
 		for id: String in hud._tiles:
 			var tile: PictureButton = hud._tiles[id]
-			rows[tile.global_position.y] = true
+			rows[tile.global_position.y] = int(rows.get(tile.global_position.y, 0)) + 1
 			assert_bool(window.get_visible_rect().encloses(tile.get_global_rect())).override_failure_message(
 				"Kachel %s liegt außerhalb des Fensters: %s" % [id, tile.get_global_rect()]).is_true()
 			tile.mouse_entered.emit()
@@ -479,10 +479,11 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 			await await_idle_frame()
 			assert_bool(about.visible and window.get_visible_rect().encloses(about.get_global_rect())).override_failure_message(
 				"Kasten zu %s fehlt oder ragt hinaus: %s" % [id, about.get_global_rect()]).is_true()
-			assert_str((about.get_node("Lines/Text") as Label).text).is_equal(Hud.about_text(buildings[id], items))
+			assert_str((about.get_node("Lines/Text") as Label).text).is_equal(Hud.about_text(buildings[id], items, village))
 			tile.mouse_exited.emit()
 			assert_bool(about.visible).is_false()
-		assert_int(rows.size()).is_less_equal(1 if size.x == 1280 else 2)
+		assert_int(rows.size()).is_less_equal(2)
+		assert_int(rows.values().max() - rows.values().min()).is_less_equal(1)  # keine Kachel steht allein
 	# Schmiede: 30 Stein, 20 Holz, 5 Bronze. Kommt etwas dazu, ändern sich nur die Zahlen, sonst verschluckt die Leiste den Klick.
 	var smithy: PictureButton = hud._tiles["smithy"]
 	var missing: Label = about.get_node("Lines/Missing")
@@ -499,3 +500,28 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 	assert_str(missing.text).is_equal("Es fehlt: 1 Holz")
 	village.research.changed.emit()
 	assert_object(hud._tiles["smithy"]).is_same(smithy)
+	# Eine Denkerhütte je Dorf: Schon mit der Baustelle ist die Kachel blass und sagt es statt des Preises, im Kasten auch. Abgebrochen geht es wieder.
+	village.stock = {"wood": 40, "stone": 10}
+	var root: Node3D = auto_free(Node3D.new())
+	add_child(root)
+	var tile: PictureButton = hud._tiles["study"]
+	tile.mouse_entered.emit()
+	var site: Building = BuildMode.place("study", buildings["study"], Vector3i.ZERO, village, null, null, root)
+	for there: bool in [true, false]:
+		assert_bool(tile.disabled).is_equal(there)
+		assert_bool(tile.cost.visible).is_equal(not there)
+		assert_bool(hud._about_cost.visible).is_equal(not there)
+		assert_bool(missing.visible).is_equal(there)
+		if there:
+			assert_str(tile.note.text).is_equal("Steht schon")
+			assert_str(missing.text).is_equal("Steht schon")
+			site.demolish()
+	# Volles Dorf: Der Wächter im Turm fände keinen Platz. Auf der Kachel steht es kurz, im Kasten auch, was hilft.
+	while village.has_room_for_unit():
+		village.units.append(auto_free(Node3D.new()))
+	village.changed.emit()
+	var tower: PictureButton = hud._tiles["watchtower"]
+	tower.mouse_entered.emit()
+	assert_bool(tower.disabled).is_true()
+	assert_str(tower.note.text).is_equal("Kein Platz")
+	assert_str(missing.text).is_equal("Kein Platz (9 von 9) – bau eine Hütte")

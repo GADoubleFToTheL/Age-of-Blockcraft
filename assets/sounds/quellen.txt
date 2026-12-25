@@ -37,6 +37,9 @@ bow_draw_2          E creak1.ogg + E handleSmallLeather2.ogg
 bow_draw_3          E creak2.ogg + E handleSmallLeather.ogg
 break_earth_1       G Fantozzi-SandL1.ogg + G Fantozzi-SandL2.ogg + E footstep04.ogg
 break_earth_2       G Fantozzi-SandR1.ogg + G Fantozzi-SandR2.ogg + E footstep05.ogg
+break_glass_1       A glass_04.ogg + B sfx100v2_glass_03.ogg
+break_glass_2       A glass_05.ogg + B sfx100v2_glass_02.ogg
+break_glass_3       A glass_03.ogg + B sfx100v2_glass_05.ogg
 break_leaves_1      A noise_01.ogg + E cloth4.ogg
 break_leaves_2      A noise_02.ogg + D wood_01.ogg + E cloth2.ogg
 break_leaves_3      A paper_04.ogg + E cloth3.ogg + D wood_02.ogg
@@ -77,6 +80,9 @@ hit_building_3      B sfx100v2_wood_hit_03.ogg
 hit_earth_1         G Fantozzi-SandL1.ogg + E footstep04.ogg
 hit_earth_2         G Fantozzi-SandR1.ogg + E footstep05.ogg
 hit_earth_3         G Fantozzi-SandL2.ogg + E footstep06.ogg
+hit_glass_1         B sfx100v2_glass_01.ogg
+hit_glass_2         B sfx100v2_glass_04.ogg
+hit_glass_3         A glass_02.ogg
 hit_leaves_1        A paper_01.ogg
 hit_leaves_2        A paper_02.ogg
 hit_sand_1          G Fantozzi-SandL1.ogg + E footstep04.ogg
@@ -141,6 +147,9 @@ pistol_2            H 1911/A_42P.wav
 place_earth_1       E footstep07.ogg + G Fantozzi-SandL3.ogg
 place_earth_2       E footstep08.ogg + G Fantozzi-SandR2.ogg
 place_earth_3       E footstep09.ogg + G Fantozzi-SandR3.ogg
+place_glass_1       E bookPlace1.ogg + B sfx100v2_glass_04.ogg
+place_glass_2       E bookPlace2.ogg + B sfx100v2_glass_01.ogg
+place_glass_3       E bookPlace3.ogg + A glass_02.ogg
 place_leaves_1      E cloth2.ogg + A paper_02.ogg
 place_leaves_2      E cloth4.ogg + A paper_01.ogg
 place_leaves_3      E cloth3.ogg + A paper_02.ogg

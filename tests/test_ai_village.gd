@@ -104,6 +104,7 @@ const BUILDINGS: Dictionary = {
 	"hut": {"size": [3, 2, 3], "cost": {"wood": 30}, "population": 5},
 	"barracks": {"size": [4, 2, 3], "opens": "training"},
 }
+const TOWER: Dictionary = {"size": [2, 5, 2], "attack_range": 14.0, "ranged": {}}
 const UNITS: Dictionary = {"clubman": {"trained_in": "barracks", "cost": {"wood": 25}, "train_time": 15.0, "health": 40.0, "damage": 4.0, "sight": 12.0}}
 const ITEMS: Dictionary = {"wood": {"name": "Holz"}, "stone": {"name": "Stein"}, "flint": {"name": "Feuerstein"}}
 
@@ -180,6 +181,36 @@ func test_brain_does_the_next_affordable_step_while_something_is_missing() -> vo
 	village.add_stock("stone", 5)
 	ai.think()
 	assert_bool(village.research.researched.has("stone_tools")).is_false()  # was übrig ist, spart der nächste Keulenkämpfer an
+
+
+## Punkte für die frühere Forschung bleiben liegen, auch wenn ihr noch ein Rohstoff fehlt: Sonst kaufte er Billiges und stiege nie auf.
+func test_brain_puts_points_aside_for_the_earlier_research() -> void:
+	var ai: AiVillage = _brain([{"research": "stone_tools"}, {"research": "fire"}, {"train": "clubman"}])
+	var village: Village = ai.village
+	var barracks: Building = _building(village, "barracks", Vector3i(10, 0, 0))
+	village.stock = {"wood": 20, "flint": 3}  # für Steinwerkzeug (10 Punkte) fehlt der Stein
+	village.research.points = 19.0
+	ai.think()
+	assert_dict(village.research.researched).is_empty()
+	village.research.points = 20.0
+	ai.think()
+	assert_array(village.research.researched.keys()).is_equal(["fire"])
+	assert_float(village.research.points).is_equal(10.0)
+	village.stock = {"wood": 35}
+	ai.think()
+	assert_array(barracks.train_queue).is_equal(["clubman"])  # was keine Punkte kostet, wartet nicht
+
+
+## Er hält sich an dieselbe Obergrenze wie der Spieler.
+func test_brain_builds_only_one_study() -> void:
+	var ai: PaperVillage = _paper_brain([{"build": "study", "count": 2}], GameData.load_json(GameData.BUILDINGS_PATH))
+	ai.village.add_stock("stone", 100)
+	ai.think()
+	assert_array(ai.built).is_equal(["study"])
+	var study: Building = _building(ai.village, "hut", Vector3i(20, 0, 0), true)
+	study.building_id = "study"
+	ai.think()
+	assert_array(ai.built).is_equal(["study"])
 
 
 func test_brain_advances_one_age_at_a_time_and_not_too_early() -> void:
@@ -273,6 +304,27 @@ func test_brain_ends_a_raid_that_never_arrives() -> void:
 	ai._time = 301.0
 	ai.think()  # und nach der Pause der nächste, wie sonst auch mit einem mehr
 	assert_int(soldiers.filter(func(s: Villager) -> bool: return s.foe() == target).size()).is_equal(2)
+	ai.village.enemies.clear()
+
+
+## Wer auf ein Haus losgeht, nimmt sich zuerst den Turm vor, der ihn erreicht. Ein ferner und eine Baustelle zählen nicht.
+func test_raiders_turn_on_the_tower_that_covers_them() -> void:
+	var ai: AiVillage = _brain([], {"first_after": 100.0, "size": 1, "defend_radius": 30.0})
+	var player_village := Village.new(10)
+	ai.village.enemies = [player_village]
+	var hut: Building = _building(player_village, "hut", Vector3i(40, 0, 0))
+	_building(player_village, "hut", Vector3i(60, 0, 0)).data = TOWER
+	_building(player_village, "storehouse", Vector3i(44, 0, 0), true).data = TOWER
+	var soldier: Villager = _soldier(ai.village, Vector3(38, 0, 0))
+	ai._time = 100.0
+	for i: int in 2:
+		ai.think()
+		assert_object(soldier.foe()).is_same(hut)
+	var tower: Building = _building(player_village, "hut", Vector3i(40, 0, 6))
+	tower.data = TOWER
+	for i: int in 2:
+		ai.think()
+		assert_object(soldier.foe()).is_same(tower)
 	ai.village.enemies.clear()
 
 
@@ -686,6 +738,18 @@ func test_brain_skips_buildings_of_a_later_age() -> void:
 	var ai: PaperVillage = _paper_brain([{"build": "smelter"}, {"build": "hut"}], {"smelter": {"age": 2, "cost": {"wood": 5}}, "hut": BUILDINGS["hut"]})
 	ai.think()
 	assert_array(ai.built).contains_exactly(["hut"])
+
+
+## Auch er braucht für den Wächter im Turm einen Platz im Dorf. Ist es voll, kommt erst eine Hütte.
+func test_brain_makes_room_for_the_guard_of_a_tower() -> void:
+	var ai: PaperVillage = _paper_brain([{"build": "watchtower"}], {"hut": BUILDINGS["hut"], "watchtower": {"cost": {"wood": 20}, "population": -1}})
+	for i: int in 3:
+		_soldier(ai.village, Vector3(i, 0, 5))
+	ai.think()
+	assert_array(ai.built).contains_exactly(["watchtower"])
+	_soldier(ai.village, Vector3(3, 0, 5))  # Steinzeit: Platz für 4
+	ai.think()
+	assert_array(ai.built).contains_exactly(["watchtower", "hut"])
 
 
 func test_brain_builds_no_house_when_the_unit_limit_is_reached() -> void:

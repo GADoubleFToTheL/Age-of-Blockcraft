@@ -6,6 +6,8 @@ extends StaticBody3D
 ## Als Baustelle (as_site) wächst es mit dem Baufortschritt Schicht für Schicht von unten nach oben und trägt ein Gerüst.
 ## "smoke" (Blöcke ab Mitte der Grundfläche): dort steigt Rauch auf, mit "recipe" nur, solange gearbeitet wird, sonst immer.
 ## "light": Laterne oder Feuer, "at" ebenso gemessen. Es leuchtet nachts, sobald das Gebäude fertig ist.
+## "ranged": Es schießt auf Angreifer, mit "damage", "attack_range" (Blöcke ab der Mitte) und "attack_cooldown" (Sekunden). Das Geschoss startet
+## bei "at", ebenso gemessen.
 ## Heißt ein Teil des Modells "wheel", dreht es sich bei der Arbeit.
 
 signal finished
@@ -16,6 +18,9 @@ const SITE_START: float = 0.3  ## so viele Blöcke hoch steht jede Baustelle von
 const PART_DIR: String = "res://assets/buildings/"
 const SMOKE: PackedScene = preload("res://scenes/buildings/smoke.tscn")
 const WHEEL_SPEED: float = 0.7  ## Drehung des Mühlrads, Bogenmaß je Sekunde
+const SCAN_SECONDS: float = 0.5  ## so oft hält ein Turm Ausschau, solange kein Angreifer da ist
+
+static var _towers: int = 0  ## so viele Türme gab es schon, siehe setup
 
 var building_id: String
 var data: Dictionary
@@ -40,6 +45,7 @@ var _top: float  ## sichtbare Höhe über dem Boden
 var _train_time: float = 0.0  ## Sekunden Ausbildung der vordersten Einheit
 var _recipe_time: float = 0.0  ## Sekunden seit Beginn des laufenden Durchgangs
 var _paid: float = 0.0  ## so viel Leben ist schon bezahlt, aber noch nicht repariert
+var _shot_left: float = 0.0  ## Sekunden, bis ein Turm wieder schießt oder Ausschau hält
 var _health_bar: MeshInstance3D
 
 
@@ -69,16 +75,17 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 		add_child(_model)
 		_wheel = _model.find_child("wheel", true, false) as Node3D
 	if building_data.has("smoke"):
-		var at: Array = building_data["smoke"]
 		_smoke = SMOKE.instantiate()
-		_smoke.position = Vector3(at[0], at[1] - size.y / 2.0, at[2])
+		_smoke.position = _spot(building_data["smoke"])
 		add_child(_smoke)
 	if building_data.has("light"):
-		var at: Array = building_data["light"]["at"]
 		_light = Lights.create(building_data["light"])
-		_light.position = Vector3(at[0], at[1] - size.y / 2.0, at[2])
+		_light.position = _spot(building_data["light"]["at"])
 		_light.visible = false
 		add_child(_light)
+	if building_data.has("ranged"):
+		_towers += 1
+		_shot_left = SCAN_SECONDS * fposmod(_towers * 0.618, 1.0)  # jeder fängt versetzt an: Schössen zwei im selben Bild, klänge es wie einer
 	var shape := BoxShape3D.new()
 	shape.size = box.size
 	($Collision as CollisionShape3D).shape = shape
@@ -309,6 +316,28 @@ func train_seconds_left(units: Dictionary) -> float:
 	return maxf(0.0, float(units.get(train_queue[0], {}).get("train_time", 10.0)) - _train_time)
 
 
+## Liegt target in Reichweite dieses Turms? Andere Häuser und Baustellen erreichen nichts.
+func covers(target: Node3D) -> bool:
+	return data.has("ranged") and is_finished() and Combat.distance_to_box(global_position, Combat.box_of(target)) <= float(data["attack_range"])
+
+
+## Ein Haus mit "ranged" schießt auf den nächsten Angreifer, den es sieht, nie auf Gebäude.
+func tick_tower(delta: float, world: WorldAccess) -> void:
+	if not data.has("ranged") or not is_finished():
+		return
+	_shot_left -= delta
+	if _shot_left > 0.0:
+		return
+	var from: Vector3 = _spot(data["ranged"]["at"])
+	var eye: Vector3 = to_global(Vector3(0.0, from.y, 0.0))  # nicht from: Stünde vor der Krone ein Block, wäre er ringsum blind
+	var foes: Array[Node3D] = Combat.targets_of(village.enemies, false).filter(func(foe: Node3D) -> bool:
+		return Combat.is_alive(foe) and covers(foe) and Combat.has_sight(world, eye, Combat.box_of(foe).get_center()))
+	var target: Node3D = Combat.nearest(foes, global_position, INF)
+	_shot_left += SCAN_SECONDS if target == null else float(data["attack_cooldown"])  # += und nicht =: So bleiben zwei Türme versetzt
+	if target != null:
+		Arrow.shoot(get_parent(), to_global(from), target, float(data["damage"]), data["ranged"], self, world)
+
+
 ## Baufortschritt nach seconds Arbeit; mehrere Arbeiter rufen das jeder für sich auf.
 static func progress_after(current: float, seconds: float, time_needed: float) -> float:
 	if time_needed <= 0.0:
@@ -351,6 +380,12 @@ static func pick(candidates: Array[Node3D], from: Vector3, direction: Vector3, m
 			best_distance = from.distance_to(hit)
 			best = building
 	return best
+
+
+## Stelle am Haus aus buildings.json (Blöcke ab Mitte der Grundfläche), für alles, was an ihm hängt.
+func _spot(at: Array) -> Vector3:
+	return Vector3(at[0], at[1] - size.y / 2.0, at[2])
+
 
 func get_aabb() -> AABB:
 	return AABB(Vector3(origin), Vector3(size))
@@ -446,6 +481,22 @@ static func ring_cells(corner: Vector3i, building_size: Vector3i) -> Array[Vecto
 	for x: int in building_size.x:
 		cells.append(Vector2i(corner.x + x, corner.z - 1))
 	return cells
+
+
+## Freie Stehplätze im Ring um das Gebäude, gap Blöcke von der Wand: Boden darunter, 2 Blöcke Luft, in keinem anderen Gebäude, keine Einheit dort.
+func free_spots(world: WorldAccess, gap: int = 0) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	for cell: Vector2i in ring_cells(origin - Vector3i(gap, 0, gap), size + Vector3i(gap, 0, gap) * 2):
+		var y: int = world.ground_y(cell.x, cell.y, origin.y + 8, 24)
+		if y < -999 or world.is_solid(Vector3i(cell.x, y, cell.y)) or world.is_solid(Vector3i(cell.x, y + 1, cell.y)):
+			continue
+		var space := AABB(Vector3(cell.x, y, cell.y), Vector3(1, 2, 1))
+		if village.all_buildings().any(func(other: Building) -> bool: return other.get_aabb().intersects(space)):
+			continue
+		if village.all_units().any(func(unit: Villager) -> bool: return unit.get_body_aabb().intersects(space)):
+			continue
+		result.append(Vector3(cell.x + 0.5, y, cell.y + 0.5))
+	return result
 
 
 ## Blöcke in x, y und z. Nach einer oder drei Vierteldrehungen sind Breite und Tiefe vertauscht.

@@ -264,15 +264,16 @@ func test_another_game_starts_with_the_class() -> void:
 	assert_bool(_menu._home.visible).is_true()
 
 
-## Die Zahl aus dem Feld gilt, gezählt werden nur Ziffern, und beim Blättern bleibt sie stehen. Leer oder 0: irgendeine Welt.
+## Die Zahl aus dem Feld gilt, gezählt werden nur Ziffern, auch beim Einfügen, und beim Blättern bleibt sie stehen. Leer oder 0: irgendeine Welt.
 func test_the_number_decides_which_world() -> void:
 	var worlds: Array[int] = []
-	for typed: String in ["48x39 21", "0", "", ""]:
+	for typed: String in ["Welt 48x39 21", "0", "", ""]:
 		_open()
 		_click("Neues Spiel")
 		var field := _menu.find_child("WorldNumber", true, false) as LineEdit
-		field.text = typed
-		field.text_changed.emit(typed)
+		field.clear()
+		field.insert_text_at_caret(typed)
+		field.text_changed.emit(field.text)
 		_click("Normal")
 		_click("Zurück")
 		assert_str((_menu.find_child("WorldNumber", true, false) as LineEdit).text).is_equal("483921" if typed.length() > 1 else typed)

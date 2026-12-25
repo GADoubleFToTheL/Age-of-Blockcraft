@@ -6,8 +6,12 @@ extends Node
 const STEP: float = 0.1  ## Grad: So weit rückt die Sonne auf einmal, sonst flimmern die Schattenkanten
 const SKY_STEPS: float = 10000.0  ## so oft am Tag (elfmal je Sekunde) bekommt der Himmel neue Werte: Nach jedem Mal rechnet Godot auch sein Spiegelbild neu
 const FADE: float = 0.6  ## Sekunden, in denen die Lampe der Figur auf- oder abblendet
-const LIT: float = 0.75  ## So viel vom Land liegt in Sonne oder Mond, der Rest im Schatten (aus zwei Kartenbildern gemessen: 0,64 und 0,78)
+const LIT: float = 0.78  ## So viel vom Land liegt in Sonne oder Mond (zwei Kartenbilder: 0,64 und 0,78; der höhere Wert, sonst fiele eine freie Wiese in der Dämmerung zu tief)
+const LOW: float = 30.0  ## Grad: Steht sie tiefer, liegt immer mehr davon in langen Schatten
 const LAMP := Vector3(0.3, 0.2, 0.3)  ## Platz der Lampe vom Kopf aus: hinter der Schulter steckt sie nie in der Wand
+const HAND_LAYER: int = 2  ## Ebene von allem, was man in der Ich-Sicht in der Hand hält
+const HAND_LIGHT: float = 0.5  ## So viel vom Licht der Lampe bekommt es, wie der Boden ein paar Blöcke weiter: Ganz nah davor wäre es nachts heller als am Tag
+const MAP_LAMP := Vector3(0.0, 3.0, 0.3)  ## … und in der Karte: hoch darüber, sonst glühen Helm und Schultern weiß
 
 var time: float = 0.0  ## Anteil des Tages, 0 = Morgen
 var night: float = 0.0  ## 0 = Tag, 0.5 = Dämmerung, 1 = Nacht
@@ -19,8 +23,10 @@ var _held: bool = false
 var _sky_step: int = -1
 var _sky_map: SkyMap
 var _lamp: OmniLight3D
+var _hand_lamp: OmniLight3D  ## dieselbe Lampe nur für die Hand der Ich-Sicht
 var _eyes: Camera3D  ## Kamera der Figur: im Kopf oder weiter hinten
 var _dark: float = 0.0  ## 0 = freier Himmel bei Tag, 1 = Nacht oder tief unter der Erde
+var _glow: float = 0.0  ## So weit ist die Lampe an: bei Nacht und unter der Erde schon im Einstieg
 var _brightness: float = 1.0  ## Regler „Helligkeit“: So viel heller ist das Bild, wo es dunkel ist
 var _night_light: float  ## ground_light in tiefer Nacht
 var _smoke: StandardMaterial3D  ## Rauch aller Häuser. Er leuchtet von selbst, nachts wäre er grellweiß
@@ -46,8 +52,11 @@ func follow(player: Player, sky_map: SkyMap) -> void:
 	_eyes = player.get_node("Head/ShoulderArm/SpringArm3D/Camera3D")
 	_lamp = OmniLight3D.new()
 	_lamp.light_color = Color.html(_data["figure_light"]["color"])
-	_lamp.omni_range = _data["figure_light"]["range"]
 	_lamp.omni_attenuation = 0.7
+	_hand_lamp = _lamp.duplicate()
+	_hand_lamp.light_cull_mask = HAND_LAYER
+	_lamp.light_cull_mask &= ~HAND_LAYER
+	_lamp.add_child(_hand_lamp)
 	_lamp.visible = false
 	player.get_node("Head").add_child(_lamp)
 
@@ -70,17 +79,23 @@ func _process(delta: float) -> void:
 		time = fposmod(time + delta / float(_data["day_seconds"]), 1.0)
 	if _lamp != null:
 		var head: Vector3 = (_lamp.get_parent() as Node3D).global_position
-		_dark = move_toward(_dark, maxf(night, 1.0 - _sky_map.openness(head)), delta / FADE)
-		_lamp.light_energy = _data["figure_light"]["energy"] * _dark
-		_lamp.visible = _dark > 0.0
-		_lamp.position = LAMP + Vector3.BACK * 0.4 * head.distance_to(_eyes.global_position)
+		var open: float = _sky_map.openness(head)
+		_dark = move_toward(_dark, maxf(night, 1.0 - open), delta / FADE)
+		_glow = move_toward(_glow, maxf(night, _sky_map.gloom(head)), delta / FADE)
+		var light: Dictionary = _data["figure_light"]
+		var own_eyes: bool = get_viewport().get_camera_3d() == _eyes
+		_lamp.light_energy = _glow * light["energy" if own_eyes else "map_energy"] * lerpf(light["deep"], 1.0, pow(open, 4.0))  # sonst wäre es unten heller als am Eingang
+		_lamp.omni_range = light["range" if own_eyes else "map_range"]
+		_hand_lamp.light_energy = _lamp.light_energy * HAND_LIGHT
+		_hand_lamp.omni_range = _lamp.omni_range
+		_lamp.visible = _glow > 0.0
+		_lamp.position = LAMP + Vector3.BACK * 0.4 * head.distance_to(_eyes.global_position) if own_eyes else MAP_LAMP
 	_apply()
 
 
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set("cave_light", 1.0)  # im Startbildschirm ist Tag, und er liegt nicht unter der Erde
 	RenderingServer.global_shader_parameter_set("night_grey", 0.0)
-	Models.set_shade(1.0)
 	_smoke.albedo_color = Color.WHITE
 
 
@@ -112,10 +127,23 @@ static func direction(degrees: Vector2) -> Vector3:
 	return Vector3.FORWARD.rotated(Vector3.RIGHT, deg_to_rad(degrees.y)).rotated(Vector3.DOWN, deg_to_rad(degrees.x))
 
 
-## So hell ist das Land im Mittel: überall das Licht des Himmels, auf dem Teil LIT dazu Sonne oder Mond, je nachdem, wie hoch sie stehen (place).
+## So viel vom Land liegt in Sonne oder Mond, wenn sie so viele Grad hoch stehen.
+static func lit(height: float) -> float:
+	return LIT * clampf(height / LOW, 0.0, 1.0)
+
+
+## So hell ist das Land in der Karte im Mittel: überall das Licht des Himmels, auf einem Teil dazu Sonne oder Mond, je nachdem, wie hoch sie
+## stehen (place). Das Blau, in dem der Boden nachts liegt, schluckt davon so viel wie in blocks.gdshader: im Mondlicht nur die Wurzel.
 static func ground_light(now: Dictionary, place: Vector2) -> float:
-	return (now["ambient"] as Color).srgb_to_linear().get_luminance() * now["ambient_energy"] \
-		+ (now["light"] as Color).srgb_to_linear().get_luminance() * now["energy"] * smoothstep(0.0, 4.0, place.y) * maxf(0.0, sin(deg_to_rad(place.y))) * LIT
+	var ground: Color = (now["map_ground"] as Color).srgb_to_linear()
+	return ((now["ambient"] as Color).srgb_to_linear() * ground).get_luminance() * now["ambient_energy"] \
+		+ ((now["light"] as Color).srgb_to_linear() * Color(sqrt(ground.r), sqrt(ground.g), sqrt(ground.b))).get_luminance() \
+		* now["energy"] * smoothstep(0.0, 4.0, place.y) * maxf(0.0, sin(deg_to_rad(place.y))) * lit(place.y)
+
+
+## Farbe für alle Shader. In project.godot steht sie als „vec3“: „color“ hieße dort vec4, und der Editor lehnt den Shader ab
+func _share(key: String, color: Color) -> void:
+	RenderingServer.global_shader_parameter_set(key, Vector3(color.r, color.g, color.b))
 
 
 func _apply() -> void:
@@ -132,27 +160,36 @@ func _apply() -> void:
 	# Tief unter der Erde ist es zu jeder Tageszeit gleich dunkel
 	var cave_light: float = minf(1.0, _data["cave_light"] / ((now["ambient"] as Color).srgb_to_linear().get_luminance() * now["ambient_energy"]))
 	RenderingServer.global_shader_parameter_set("cave_light", cave_light)
-	Models.set_shade(lerpf(cave_light, 1.0, open))
 	RenderingServer.global_shader_parameter_set("night_grey", _data["night_grey"] * night)
-	RenderingServer.global_shader_parameter_set("sky_top", now["sky"])  # der Himmel, den man im Wasser sieht
-	RenderingServer.global_shader_parameter_set("sky_horizon", now["horizon"])
+	var seen: Environment = _environment if camera == null or camera.environment == null else camera.environment
+	var ground: Color = Color.WHITE if seen == _environment else now["map_ground"]  # nur die Karte hat eine eigene Umgebung
+	var colors: Dictionary[String, Color] = {"map_ground": ground, "sky_high": now["sky"] * ground, "sky_low": now["horizon"] * ground,
+		"sun_core": now["sun_core"]}
+	for key: String in colors:
+		_share(key, colors[key].srgb_to_linear())  # bei globalen Werten rechnet Godot nicht selbst um
+	RenderingServer.global_shader_parameter_set("sun_glow", Color(now["glow"], now["glow_strength"]).srgb_to_linear())
+	RenderingServer.global_shader_parameter_set("sun_place", direction(now["sun"]))
+	RenderingServer.global_shader_parameter_set("sun_glow_size", now["glow_size"])
+	RenderingServer.global_shader_parameter_set("haze_range", Vector2(seen.fog_depth_begin, seen.fog_depth_end) if seen.fog_enabled else Vector2(1e6, 2e6))
+	_share("sky_top", now["sky"])  # der Himmel, den man im Wasser sieht
+	_share("sky_horizon", now["horizon"])
 	_smoke.albedo_color = Color.WHITE.lerp(Color.html(_data["night_smoke"]), night)
 	# In der Karte muss man nachts führen können. In der Dämmerung sind Sonne und Mond aus, trotzdem wird sie nie dunkler als in der Nacht
 	var map_night: float = _brightness * float(_data["map_night"])
-	var map_exposure: float = maxf(lerpf(1.0, map_night, night), map_night * _night_light / ground_light(now, place))
+	var lack: float = _night_light / ground_light(now, place)
+	var map_exposure: float = maxf(lerpf(1.0, map_night, night), map_night * lack)
+	RenderingServer.global_shader_parameter_set("map_lamp", maxf(1.0, lack))  # die Lampen sollen dabei nicht greller werden als in der Nacht
 	for environment: Environment in [_environment, null if camera == null else camera.environment]:  # die Karte hat eine eigene
 		if environment != null:
 			environment.ambient_light_color = now["ambient"]
 			environment.ambient_light_energy = now["ambient_energy"]
-			environment.fog_light_color = now["horizon"]
+			environment.fog_light_color = now["horizon"] if environment == _environment else now["horizon"] * ground
 			environment.tonemap_exposure = lerpf(1.0, _brightness, _dark) if environment == _environment else map_exposure
 	if floori(time * SKY_STEPS) == _sky_step:
 		return
 	_sky_step = floori(time * SKY_STEPS)
 	var sky: ShaderMaterial = _environment.sky.sky_material
-	for key: String in ["horizon", "light", "cloud", "cloud_shade", "night"]:
+	for key: String in ["light", "cloud", "cloud_shade", "night"]:
 		sky.set_shader_parameter(key, now[key])
-	sky.set_shader_parameter("top", now["sky"])
-	sky.set_shader_parameter("sun", direction(now["sun"]))
 	# Am Ende des Tages ist das Wolkenbild eine ganze Zahl von Malen durchgezogen, sonst spränge es
 	sky.set_shader_parameter("drift", Vector2(ceilf(float(_data["day_seconds"]) * float(_data["cloud_speed"])) * time, 0.0))

@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 ## Prüft die JSON-Dateien auf Tippfehler und fehlende Verweise.
 
 const WORLD_BLOCKS: Array[String] = ["grass", "dirt", "stone", "log", "leaves", "clay", "flint"]  ## Blöcke, die world.gd braucht
+const BUILDING_BLOCKS: Array[String] = ["planks", "bricks", "rubble", "half_timber", "plaster", "thatch", "shingles", "cobbles", "glass", "lantern"]  ## was man nur zum Bauen herstellt
 
 var _blocks: Dictionary
 var _items: Dictionary
@@ -130,6 +131,26 @@ func test_input_actions_exist() -> void:
 		assert_bool(InputMap.has_action(action)).override_failure_message("Input-Action '%s' fehlt" % action).is_true()
 
 
+## Beim Spielen prüft Godot das nicht, erst beim Einlesen lehnt es den Shader ab.
+func test_global_shader_values_have_the_type_from_the_project() -> void:
+	var line := RegEx.create_from_string("(?m)^\\s*global\\s+uniform\\s+(\\w+)\\s+(\\w+)")
+	var folders: Array[String] = ["res://assets"]
+	var found: int = 0
+	while not folders.is_empty():
+		var folder: String = folders.pop_back()
+		for inner: String in DirAccess.get_directories_at(folder):
+			folders.append(folder.path_join(inner))
+		for file: String in DirAccess.get_files_at(folder):
+			if not file.get_extension() in ["gdshader", "gdshaderinc"]:
+				continue
+			for value: RegExMatch in line.search_all(FileAccess.get_file_as_string(folder.path_join(file))):
+				var type: String = ProjectSettings.get_setting("shader_globals/" + value.get_string(2), {}).get("type", "fehlt")
+				assert_str("vec4" if type == "color" else type).override_failure_message("%s: '%s' ist dort %s, in project.godot %s („color“ gilt als vec4)" \
+					% [file, value.get_string(2), value.get_string(1), type]).is_equal(value.get_string(1))
+				found += 1
+	assert_int(found).is_greater(10)
+
+
 func test_job_blocks_are_known_and_unique() -> void:
 	var seen: Dictionary = {}
 	for unit: Dictionary in GameData.load_json(GameData.UNITS_PATH).values():
@@ -157,6 +178,7 @@ func test_buildings_have_size_and_color() -> void:
 		assert_int(size.size()).override_failure_message("%s: size braucht 3 Zahlen" % building_id).is_equal(3)
 		for n: Variant in size:
 			assert_int(int(n)).override_failure_message("%s: size muss > 0 sein" % building_id).is_greater(0)
+		assert_int(int(data.get("limit", 1))).override_failure_message("%s: limit muss > 0 sein" % building_id).is_greater(0)
 		assert_bool(Color.html_is_valid(String(data.get("color", "")))).override_failure_message("%s: Farbe" % building_id).is_true()
 
 
@@ -235,6 +257,9 @@ func test_trained_units() -> void:
 	for building_id: String in buildings:
 		if String(buildings[building_id].get("opens", "")) == "training":
 			assert_array(TrainWindow.units_at(building_id, units)).override_failure_message("In '%s' wird niemand ausgebildet" % building_id).is_not_empty()
+		if buildings[building_id].has("ranged"):  # Turm
+			for key: String in ["damage", "attack_range", "attack_cooldown", "projectile_speed", "hit_radius"]:
+				assert_float(float(buildings[building_id].merged(buildings[building_id]["ranged"]).get(key, 0.0))).override_failure_message("'%s': '%s' fehlt" % [building_id, key]).is_greater(0.0)
 	var soldiers: int = 0
 	for unit_id: String in units:
 		var unit: Dictionary = units[unit_id]
@@ -256,6 +281,8 @@ func test_trained_units() -> void:
 		if unit.has("ranged"):  # Fernkämpfer: Geschoss-Tempo und Trefferbreite
 			assert_float(float(unit["ranged"].get("projectile_speed", 0.0))).is_greater(0.0)
 			assert_float(float(unit["ranged"].get("hit_radius", 0.0))).is_greater(0.0)
+			assert_float(float(unit["sight"])).override_failure_message("'%s' sieht nicht so weit, wie er schießt" % unit_id).is_greater_equal(float(unit["attack_range"]))
+			assert_float(float(unit.get("min_range", 0.0))).override_failure_message("'%s' ist jeder zu nah" % unit_id).is_less(float(unit["attack_range"]))
 	assert_int(soldiers).is_greater_equal(3)
 	assert_float(float(GameData.load_json(GameData.PLAYER_PATH).get("order_reach", 0.0))).is_greater(0.0)
 
@@ -383,8 +410,26 @@ func test_milestones_reference_known_things() -> void:
 		assert_int(int(milestones[milestone_id].get("points", 0))).is_greater(0)
 		assert_bool(String(milestones[milestone_id].get("description", "")).ends_with(".")).override_failure_message("Meilenstein '%s' ohne Beschreibung" % milestone_id).is_true()
 		assert_array(["Dorf", "Rohstoffe", "Kampf und Magie"]).override_failure_message("Meilenstein '%s': unbekannte Gruppe" % milestone_id).contains([milestones[milestone_id].get("group", "")])
-	for item_id: String in _items:
-		assert_float(float(_items[item_id].get("research_value", 0.0))).is_greater_equal(0.0)
+	# Punkte kommen aus Zeit und Taten, nicht aus Abraum: Von Stein kommen über hundert Stück je Minute, da bliebe nie etwas knapp.
+	assert_array(_items.keys().filter(func(item_id: String) -> bool: return float(_items[item_id].get("research_value", 0.0)) != 0.0)) \
+		.is_equal(["bronze", "iron", "crystal"])
+
+
+## „Eins von beiden“: immer genau zwei aus demselben Zeitalter, die im Baum direkt untereinander stehen. Nur dort passt das Schild „oder“ hin.
+func test_choices_are_pairs_next_to_each_other() -> void:
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	var cells: Dictionary[String, Vector3i] = ResearchTree.layout(techs, ResearchTree.ages_of(techs))
+	var research := Research.new(techs, {}, {})
+	var sides: Array = techs.keys().filter(func(id: String) -> bool: return techs[id].has("choice"))
+	assert_array(sides).is_not_empty()
+	for id: String in sides:
+		var rivals: Array = research.rivals(id)
+		assert_int(rivals.size()).override_failure_message("'%s': eine Wahl hat genau zwei Seiten" % id).is_equal(1)
+		assert_vector((cells[id] - cells[rivals[0]]).abs()).override_failure_message("'%s' und '%s' stehen nicht untereinander" % [id, rivals[0]]) \
+			.is_equal(Vector3i(0, 1, 0))
+	for age: Dictionary in GameData.load_json(GameData.AGES_PATH).values():
+		for needed: String in age.get("required_techs", []):
+			assert_bool(needed in sides).override_failure_message("Wer nicht '%s' wählt, steigt nie auf" % needed).is_false()
 
 
 ## Erz, das ein Dorfbewohner abbauen soll, muss so flach liegen, dass seine Treppe hinkommt.
@@ -475,6 +520,8 @@ func test_ai_data() -> void:
 		if step.has("build"):
 			what = buildings.get(step["build"], {})
 			built[step["build"]] = true
+			assert_int(int(step.get("count", 1))).override_failure_message("Plan: %s ist mehr, als ein Dorf haben darf" % str(step)) \
+				.is_less_equal(int(what.get("limit", 999)))  # sonst läge der Preis dafür für immer beiseite
 		elif step.has("train"):
 			what = units.get(step["train"], {})
 			assert_bool(built.has(String(what.get("trained_in", "")))).override_failure_message("Plan: Gebäude für '%s' fehlt davor" % step["train"]).is_true()
@@ -483,6 +530,8 @@ func test_ai_data() -> void:
 			what = techs.get(step["research"], {})
 			for required: String in what.get("requires", []):
 				assert_bool(researched.has(required)).override_failure_message("Plan: '%s' braucht vorher '%s'" % [step["research"], required]).is_true()
+			for rival: String in Research.new(techs, {}, {}).rivals(step["research"]):  # seine Punkte lägen für immer beiseite
+				assert_bool(researched.has(rival)).override_failure_message("Plan: '%s' geht nach '%s' nie mehr" % [step["research"], rival]).is_false()
 			researched[step["research"]] = true
 		elif step.has("advance"):
 			assert_int(int(step["advance"])).is_equal(age + 1)
@@ -664,6 +713,31 @@ func test_block_tools_can_be_crafted() -> void:
 			found = found or (equipment.get("tool", "") == kind and int(equipment.get("level", 0)) >= maxi(level, 1))
 		assert_bool(found).override_failure_message(
 			"Block '%s' braucht Werkzeug '%s' ab Stufe %d, das lässt sich nicht herstellen" % [block_id, kind, level]).is_true()
+
+
+## Baublöcke macht man im Inventar, so viele, wie Rohstoffe hineingehen, und beim Abbauen kommt jeder ganz zurück, egal womit: Umbauen kostet nichts.
+func test_building_blocks_are_made_anywhere_and_come_back() -> void:
+	var recipes: Dictionary = GameData.load_json(GameData.RECIPES_PATH)
+	for id: String in BUILDING_BLOCKS:
+		var block: Dictionary = _blocks[id]
+		assert_dict(BlockInteraction.get_drop(block)).override_failure_message(id + " kommt nicht zurück").is_equal({"item": id, "amount": 1})
+		assert_str(String(block["required_tool"])).is_equal("none")
+		assert_int(int(block.get("tool_level", 0))).override_failure_message(id + " braucht Werkzeug").is_equal(0)
+		assert_bool(block.get("made", false) == block.get("solid", true)).override_failure_message(id + ": Sammler grüben ihn weg").is_true()
+		assert_str(String(_items[id].get("places_block", ""))).is_equal(id)
+		assert_bool(BlockLibrary.is_textured(block) or block.has("material") or block.has("model")).override_failure_message(id + " ist einfarbig").is_true()
+		var ways: Array = recipes.keys().filter(func(way: String) -> bool: return recipes[way]["result"]["item"] == id)
+		assert_array(ways).override_failure_message(id + " lässt sich nicht herstellen").is_not_empty()
+		for way: String in ways:
+			var cells: Array = ["", "", "", ""]
+			var rows: Array = Crafting.rows_of(recipes[way])
+			for y: int in mini(rows.size(), Crafting.SMALL):
+				for x: int in mini((rows[y] as Array).size(), Crafting.SMALL):
+					cells[y * Crafting.SMALL + x] = rows[y][x]
+			assert_str(Crafting.find(cells, Crafting.SMALL, recipes)).override_failure_message(way + " geht nicht im Inventar").is_equal(way)
+			assert_str(Crafting.problem(recipes[way], "", null, {})).is_empty()
+			if recipes[way]["group"] == "Bauen":  # die Laterne ist ein Gerät: zwei aus drei Teilen
+				assert_int(int(recipes[way]["result"]["count"])).override_failure_message(way + ": weniger Blöcke als Rohstoffe").is_greater_equal(cells.size() - cells.count(""))
 
 
 ## Liegt jeder ausgelieferten Fassung bei: Sie muss nennen, was im Programm steckt.

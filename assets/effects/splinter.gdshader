@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode skip_vertex_transform, shadows_disabled;
 // Splitter: Den ganzen Flug rechnet die Grafikkarte, das Programm sagt nur, wo, wohin und wann er losfliegt (Effects._throw).
 #include "res://assets/skylight.gdshaderinc"
+#include "res://assets/sky/haze.gdshaderinc"
 const float GRAVITY = 16.0;
 const float PIECE = 0.25; // so viel vom Bild des Blocks zeigt eine Seite
 uniform float now; // Uhr der Effekte, steht im Esc-Menü
@@ -32,4 +33,5 @@ void fragment() {
 	AO = skylight(place);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
+	FOG = haze(place - CAMERA_POSITION_WORLD);
 }
