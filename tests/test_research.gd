@@ -52,21 +52,24 @@ func test_research_needs_points_cost_and_requirements() -> void:
 
 ## Eins von beiden, und das für immer, auch nach dem Laden.
 func test_a_choice_closes_the_other_side() -> void:
-	assert_array(_research.rivals("scribes")).is_equal(["overseers"])
-	assert_array(_research.rivals("overseers")).is_equal(["scribes"])
 	assert_array(_research.rivals("stone_tools")).is_empty()
-	_research.age = 2
-	_research.points = 500.0
-	_village.stock = {"wood": 500, "clay": 500}
-	assert_str(_research.research_problem("scribes", _village, _inventory)).is_empty()
-	assert_bool(_research.research("overseers", _village, _inventory)).is_true()
-	var loaded := Research.new(_research.get_techs(), GameData.load_json(GameData.AGES_PATH), {})
-	loaded.load_state(_research.save_state())
-	for research: Research in [_research, loaded]:
-		assert_bool(research.researched.has("overseers")).is_true()
-		assert_str(research.research_problem("scribes", _village, _inventory)).is_equal("Du hast „Vorarbeiter“ gewählt")
-		assert_bool(research.research("scribes", _village, _inventory)).is_false()
-		assert_float(research.points).is_equal(430.0)
+	_village.stock = {"wood": 500, "clay": 500, "stone": 500, "flint": 500}
+	for choice: Array in [["overseers", "scribes", 2, "Vorarbeiter"], ["guards", "warlords", 3, "Wächter"]]:
+		var taken: String = choice[0]
+		var other: String = choice[1]
+		assert_array(_research.rivals(other)).is_equal([taken])
+		assert_array(_research.rivals(taken)).is_equal([other])
+		_research.age = choice[2]
+		_research.points = 500.0
+		assert_str(_research.research_problem(other, _village, _inventory)).is_empty()
+		assert_bool(_research.research(taken, _village, _inventory)).is_true()
+		var loaded := Research.new(_research.get_techs(), GameData.load_json(GameData.AGES_PATH), {})
+		loaded.load_state(_research.save_state())
+		for research: Research in [_research, loaded]:
+			assert_bool(research.researched.has(taken)).is_true()
+			assert_str(research.research_problem(other, _village, _inventory)).is_equal("Du hast „%s“ gewählt" % choice[3])
+			assert_bool(research.research(other, _village, _inventory)).is_false()
+			assert_float(research.points).is_equal(500.0 - float(_research.get_techs()[taken]["points"]))
 
 
 func test_unknown_and_later_age() -> void:
@@ -92,7 +95,7 @@ func test_advance_to_bronze_age() -> void:
 func test_advance_to_iron_age() -> void:
 	_research.age = 2
 	_research.researched = {"bronze_tools": true}
-	_village.stock = {"wood": 150, "stone": 100, "bronze": 19}
+	_village.stock = {"wood": 150, "stone": 200, "bronze": 19}
 	assert_str(_research.advance_problem(_village, _inventory)).is_equal("Es fehlt: 1 Bronze")
 	_village.stock["bronze"] = 20
 	assert_bool(_research.advance(_village, _inventory)).is_true()

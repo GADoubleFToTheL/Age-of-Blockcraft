@@ -48,12 +48,12 @@ func _tower(corner: Vector3i = Vector3i.ZERO, as_site: bool = false, turn: int =
 	return _building(_village, "watchtower", TOWER, corner, as_site, turn)
 
 
-func _attacker(at: Vector3) -> Villager:
+func _attacker(at: Vector3, village: Village = _enemy) -> Villager:
 	var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
 	add_child(unit)
 	unit.global_position = at
-	unit.setup(SOLDIER, "", null, _enemy)
-	_enemy.units.append(unit)
+	unit.setup(SOLDIER, "", null, village)
+	village.units.append(unit)
 	return unit
 
 
@@ -143,6 +143,20 @@ func test_an_idle_tower_looks_twice_a_second() -> void:
 	_world.wall = AABB(Vector3(-4, 0, -9), Vector3(1, 9, 18))
 	assert_array(_watch(tower, 10.0)).is_empty()
 	assert_int(_world.looks).is_equal(20)
+
+
+## „Wächter“ gilt sofort, auch für Türme, die schon stehen, und für den Gegner genauso. Wer es nicht erforscht hat, schießt wie immer.
+func test_guards_make_towers_hit_harder() -> void:
+	_enemy.enemies = [_village]
+	for side: Array in [[_village, _enemy], [_enemy, _village]]:
+		var tower: Building = _building(side[0], "watchtower", TOWER, Vector3i.ZERO)
+		var foe: Villager = _attacker(Vector3(-8, 0, 1), side[1])
+		(side[0] as Village).research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), {})
+		_watch(tower, 1.0)
+		assert_float(foe.health).is_equal(35.0)
+		(side[0] as Village).research.researched["guards"] = true
+		_watch(tower, 2.0)
+		assert_float(foe.health).is_equal(27.5)
 
 
 ## Der Wächter braucht seinen Platz ab der Baustelle, die Hütte bringt ihren erst, wenn sie steht. Ist das Dorf voll, geht kein Turm.

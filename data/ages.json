@@ -23,7 +23,7 @@
 		"name": "Eisenzeit",
 		"icon": "items/iron",
 		"number": 3,
-		"advance_cost": { "wood": 150, "stone": 100, "bronze": 20 },
+		"advance_cost": { "wood": 150, "stone": 200, "bronze": 20 },
 		"required_techs": ["bronze_tools"],
 		"news": [
 			{ "icon": "items/iron_ore", "text": "Eisenerz abbauen. Dazu brauchst du die Bronze-Spitzhacke." },

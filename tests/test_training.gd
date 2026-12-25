@@ -104,7 +104,7 @@ func test_a_tile_trains_and_says_why_not() -> void:
 	window.open()
 	var club: PictureButton = window.get_button("clubman")
 	var spear: PictureButton = window.get_button("spearman")
-	assert_int(window._tiles.size()).is_equal(7)
+	assert_int(window._tiles.size()).is_equal(8)
 	assert_bool(club.disabled and club.cost.visible and not club.note.visible).is_true()
 	assert_bool(spear.disabled and spear.note.visible and not spear.cost.visible).is_true()
 	assert_str(spear.note.text).is_equal("Ab Bronzezeit")

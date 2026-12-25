@@ -99,6 +99,17 @@
 			{ "stat": "mining_speed", "op": "mul", "value": 1.25 }
 		]
 	},
+	"slings": {
+		"name": "Steinschleudern",
+		"icon": "icons/units/slinger",
+		"category": "military",
+		"age": 2,
+		"points": 30,
+		"cost": { "wood": 15, "stone": 40 },
+		"requires": [],
+		"description": "Schleuderer kosten fast nur Stein.",
+		"effects": []
+	},
 	"masonry": {
 		"name": "Mauerwerk",
 		"icon": "items/rubble",
@@ -112,7 +123,7 @@
 	},
 	"scribes": {
 		"name": "Schreiber",
-		"icon": "icons/buildings/study",
+		"icon": "items/clay_tablet",
 		"category": "economy",
 		"age": 2,
 		"points": 70,
@@ -163,12 +174,52 @@
 			{ "stat": "mining_speed", "op": "mul", "value": 1.25 }
 		]
 	},
+	"stone_houses": {
+		"name": "Steinhäuser",
+		"icon": "icons/buildings/stone_house",
+		"category": "building",
+		"age": 3,
+		"points": 80,
+		"cost": { "stone": 100, "clay": 30 },
+		"requires": ["masonry"],
+		"description": "Ein Steinhaus hat Platz für 10 Leute und kostet kaum Holz.",
+		"effects": []
+	},
+	"guards": {
+		"name": "Wächter",
+		"icon": "icons/buildings/watchtower",
+		"category": "military",
+		"age": 3,
+		"points": 130,
+		"cost": { "stone": 150, "flint": 20 },
+		"requires": [],
+		"choice": "iron",
+		"description": "Türme machen 50 % mehr Schaden, alle Gebäude halten 50 % mehr aus.",
+		"effects": [
+			{ "stat": "tower_damage", "op": "mul", "value": 1.5 },
+			{ "stat": "toughness", "op": "mul", "value": 1.5 }
+		]
+	},
+	"warlords": {
+		"name": "Feldherren",
+		"icon": "abilities/horn_call",
+		"category": "military",
+		"age": 3,
+		"points": 130,
+		"cost": { "wood": 60, "flint": 20 },
+		"requires": [],
+		"choice": "iron",
+		"description": "Deine Soldaten und du machen 20 % mehr Schaden.",
+		"effects": [
+			{ "stat": "damage", "op": "mul", "value": 1.2 }
+		]
+	},
 	"rune_lore": {
 		"name": "Runenkunde",
 		"icon": "icons/buildings/crystal_shrine",
 		"category": "magic",
 		"age": 3,
-		"points": 30,
+		"points": 60,
 		"cost": { "crystal": 3 },
 		"requires": ["iron_tools"],
 		"description": "Verzauberungen der Stufe I.",
