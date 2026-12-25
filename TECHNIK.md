@@ -256,6 +256,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Häuser: alle teilen ein Bild (`haeuser.png` mit Relief) und höchstens drei Materialien. `cloth` färbt `Models.dye` in der Volksfarbe, ein Stoff je Volk für alle Häuser.
   In der Eckenfarbe steckt der gemalte Schatten, im Alphawert die Höhe für die Baustelle (`site.gdshader`). `Models.show_site` tauscht dafür die Materialien aus, ein fertiges Haus kostet nichts extra.
 - `"smoke"` in `data/buildings.json` setzt `scenes/buildings/smoke.tscn` an diese Stelle: sechs Ballen, ab 60 Blöcken Abstand aus. Ein Teil namens `wheel` dreht `tick_recipe`, also nur bei der Arbeit.
+- Bewegliches am Haus ist ein eigener Knoten im Modell, sein Nullpunkt ist die Achse: Torflügel `leaf_left` und `leaf_right` (offen: `rotation_degrees.y` +95 und −95), Truhendeckel `lid` im Lager (offen: `rotation_degrees.x` −105).
+  Im Großen Portal ist `light` alles, was leuchtet: ausblenden heißt aus. `Models.show_site` blendet am Ende der Baustelle jeden Knoten wieder ein, danach also noch einmal ausblenden.
 - `"light"` in `data/buildings.json` ist die Laterne oder das Feuer des Hauses: `at` wie bei `"smoke"`, dazu Farbe, Stärke und Reichweite in Blöcken. `Lights.create` (`lights.gd`) baut daraus ein Licht ohne
   Schatten, `world.gd` dreht es über `Building.shine` in der Dämmerung auf. Weiter weg als `"light_distance"` (`"graphics"` in `data/settings.json`, bei „Niedrig“ die Hälfte) ist jedes Licht aus.
 - **Fackel:** ein Block mit `"model"` (aus `assets/blocks/`), `"solid": false` und `"light"`. Im Gelände ist er leer und hat nur einen schmalen Zielkasten (`THIN_BOX` in
