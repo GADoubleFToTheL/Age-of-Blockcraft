@@ -746,6 +746,7 @@
 		"stack_size": 64,
 		"color": "#d9bb6a",
 		"icon": "items/straw",
+		"source": "Stroh kommt von hohem Gras, Farn und Schilf",
 		"research_value": 0.0
 	},
 	"glass": {

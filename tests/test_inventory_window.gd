@@ -333,6 +333,8 @@ func test_pointing_at_a_recipe_explains_it() -> void:
 	assert_array([window._name.text, window._problem.text]).is_equal(["Fackel ×3", "Braucht die Forschung „Feuer“ (R)"])
 	window._recipe_slots["torch"].mouse_exited.emit()
 	assert_str(window._name.text).is_equal("Bretter ×3")
+	window.choose("thatch")
+	assert_str(window._problem.text).is_equal("Es fehlen: 4 Stroh – Stroh kommt von hohem Gras, Farn und Schilf")
 
 
 func test_a_big_recipe_shows_the_big_grid_on_the_road() -> void:

@@ -318,6 +318,10 @@ func _describe() -> void:
 		_problem.text = BuildMode.missing_text(lacking, _items)
 		if _village != null and lacking.keys().any(func(item_id: String) -> bool: return _village.get_stock(item_id) > 0):
 			_problem.text += " – Vorrat erst am Lager holen"  # oben links steht er, hier zählt er aber nicht
+		else:
+			for item_id: String in lacking:
+				if _items[item_id].has("source"):  # nur, wo der Name nicht verrät, wovon es kommt
+					_problem.text += " – " + _items[item_id]["source"]
 
 
 ## Warum dieses Rezept hier (noch) nicht geht; leer = es geht (oder es gibt keins).
