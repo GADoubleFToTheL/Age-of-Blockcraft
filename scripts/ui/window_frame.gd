@@ -119,10 +119,11 @@ func _process(_delta: float) -> void:
 
 
 ## Rückt nach links, bis der Kasten „Nächster Schritt“ daneben frei ist. Reicht der Platz nicht, bleibt es in der Mitte, und der Kasten geht.
+## Die Mitte ist die des Fensters: _center bleibt zu hoch hängen, wenn Inhalt und Bildgröße im selben Bild wechseln (test_screen).
 func _make_room() -> void:
-	var at: float = floorf((_center.size.x - size.x) / 2.0)
+	var at: Vector2 = ((_center.get_parent_area_size() - size) / 2.0).floor()
 	var card := get_tree().get_first_node_in_group(GuideCard.GROUP) as GuideCard
-	if card != null and card.is_due() and card.area().intersects(Rect2(at - GAP, position.y, size.x + 2.0 * GAP, size.y)):
+	if card != null and card.is_due() and card.area().intersects(Rect2(at.x - GAP, at.y, size.x + 2.0 * GAP, size.y)):
 		var beside: float = card.area().position.x - GAP - size.x
-		at = beside if beside >= EDGE else at
-	position.x = at
+		at.x = beside if beside >= EDGE else at.x
+	position = at

@@ -41,7 +41,7 @@ func _ready() -> void:
 	_panel = WindowFrame.open_in(self, "")
 	_panel.shade.hide()
 	_panel.visibility_changed.connect(func() -> void:
-		if _panel.visible:
+		if _panel.is_visible_in_tree():
 			_focus_first(_panel))  # zurück aus den Einstellungen
 	var box: VBoxContainer = _panel.body
 	box.add_child(title())

@@ -154,6 +154,19 @@ func test_every_page_of_the_menu_fits_the_smallest_screen() -> void:
 	SaveGame.settle_seconds = 60.0
 
 
+## Wechselt die Seite im selben Bild wie die Bildgröße, darf das Fenster nicht unter dem Rand hängen bleiben.
+func test_a_window_stays_in_the_middle() -> void:
+	var settings: SettingsWindow = auto_free(SettingsWindow.new())
+	settings.theme = WindowFrame.look()
+	_screen.add_child(settings)
+	for page: String in ["general", "graphics", "controls", "graphics"]:
+		settings._show_page(page)
+		_screen.size = SMALLEST if _screen.size == Vector2i(1280, 720) else Vector2i(1280, 720)
+		await _check(settings, "")
+		var panel: Control = settings.find_children("*", "WindowFrame", true, false)[0]
+		assert_vector(panel.get_global_rect().get_center()).is_equal_approx(_screen.size / 2.0, Vector2.ONE)
+
+
 func _tap(key: Key) -> void:
 	for down: bool in [true, false]:
 		var event := InputEventKey.new()
