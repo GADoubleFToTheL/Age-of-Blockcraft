@@ -36,7 +36,8 @@ class Driver extends "res://_schau/helfer.gd":
 		1: [["storehouse", 2], ["hut", 1], ["study", 1], ["storehouse", 3], ["barracks", 1], ["clubman", 2], ["hut", 2], ["storehouse", 4]],
 		2: [["hut", 3], ["smelter", 1], ["storehouse", 5], ["smithy", 1], ["watchtower", 1], ["slinger", 2], ["spearman", 2], ["hut", 4], ["storehouse", 6]],
 		3: [["hut", 5], ["bloomery", 1], ["storehouse", 7], ["swordsman", 2], ["stone_house", 1], ["archer", 2], ["watchtower", 2], ["stone_house", 2]],
-		4: [["hut", 7], ["powder_mill", 1], ["pistoleer", 2], ["machine_gunner", 2], ["rocketeer", 1]]}
+		4: [["castle", 1], ["market", 1], ["knight", 2], ["scriptorium", 1], ["crossbowman", 2], ["stone_house", 3]],
+		5: [["hut", 7], ["powder_mill", 1], ["pistoleer", 2], ["machine_gunner", 2], ["rocketeer", 1]]}
 	## Je Zeitalter abwechselnd ein Haus und eine Forschung, die Forschungen im Baum von oben nach unten, dann der Aufstieg.
 	func _spielerplan() -> Array:
 		var plan: Array = []; var techs: Dictionary = ResearchTree.filter_techs(w._village.research.get_techs(), false)

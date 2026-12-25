@@ -136,9 +136,10 @@ Man muss nicht beides voll ausbauen. Wer stark auf Magie geht, ist in Technik la
 | 7 | Moderne | Aluminium, Kunststoff, Stahlbeton, Kupferkabel | Raffinerie, Flugfeld; Soldat, Panzer, Flugzeug | Treibstoff, Funk, Raketentechnik |
 | 8 | Raumfahrt | Titan, Verbundstoff, Solarpaneel | Raketenwerk, Startrampe; Drohne, Raketenwerfer | Raketenantrieb, Satellit, **Raketenstart** |
 
-**Stand im Spiel:** Umgesetzt sind Zeitalter 1–3 und danach direkt die **Pulverzeit** als Zeitalter 4 (Schwefel,
+**Stand im Spiel:** Umgesetzt sind Zeitalter 1–4 und danach direkt die **Pulverzeit** als Zeitalter 5 (Schwefel,
 Schießpulver, Pulvermühle, Schusswaffen – siehe 6c). Sie fasst die Waffen der Zeitalter 5–7 in einem Schritt zusammen.
-Die Tabelle bleibt die Ideensammlung; kommen Mittelalter & Co. dazu, wandert die Pulverzeit nach hinten.
+Die Tabelle bleibt die Ideensammlung; kommt noch ein Zeitalter dazu, wandert die Pulverzeit weiter nach hinten. Alte Spielstände bleiben dabei,
+wo sie waren: In der Pulverzeit gespeichert heißt in der Pulverzeit geladen, und das Ziel „Mittelalter erreicht“ gilt dort still als geschafft.
 
 **Raketenforschung** zieht sich als roter Faden durch: Feuerwerk (5) → Kriegsraketen (6) → Flüssigtreibstoff (7)
 → Orbitalrakete (8). Siegbedingung „Technik": eine Rakete erfolgreich starten.
@@ -200,7 +201,7 @@ Punkte gibt es durch:
   einem alten Spielstand mehrere hat, behält sie, und alle arbeiten. Eine neue geht erst, wenn keine mehr steht
 - **Seltenes:** Bronze und Eisen bringen einen halben Punkt, sobald sie im Dorf-Vorrat ankommen, Kristall einen ganzen (`research_value` in
   `items.json`). Stein, Holz, Lehm, Erde, Sand und Erze bringen nichts
-- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 27 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
+- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 28 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
   Leute), Rohstoffe (z. B. erstes Kupfer, erster Fund, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
 

@@ -156,6 +156,16 @@
 		},
 		"points": 20
 	},
+	"medieval_age": {
+		"name": "Mittelalter erreicht",
+		"description": "Steige ins Mittelalter auf.",
+		"group": "Dorf",
+		"trigger": {
+			"type": "age",
+			"id": "medieval_age"
+		},
+		"points": 30
+	},
 	"powder_age": {
 		"name": "Pulverzeit erreicht",
 		"description": "Steige in die Pulverzeit auf.",

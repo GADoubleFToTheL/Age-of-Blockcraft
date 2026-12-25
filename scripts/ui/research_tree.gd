@@ -346,7 +346,7 @@ func _build() -> void:
 			_advances[_ages[column]] = board
 	for id: String in _techs:
 		var tile := PictureButton.new(picture_of(_techs[id], _techs), String(_techs[id].get("name", id)), Vector2.ZERO, PICTURE, true)
-		tile.title.add_theme_font_size_override("font_size", 15)
+		tile.title.add_theme_font_size_override("font_size", 14 if _ages.size() > 4 else 15)  # sonst stößt ein langer Name ans Schloss
 		tile.mouse_entered.connect(_point_at.bind(id))
 		tile.mouse_exited.connect(_point_at.bind(""))
 		tile.pressed.connect(_choose.bind(id))

@@ -46,6 +46,10 @@ func load_state(state: Dictionary) -> void:
 	points = float(state.get("points", 0.0))
 	researched = (state.get("researched", {}) as Dictionary).duplicate()
 	reached = (state.get("reached", {}) as Dictionary).duplicate()
+	for milestone_id: String in _milestones:  # kam ein Zeitalter später ins Spiel, gilt es hier still als erreicht: ohne Meldung und Punkte
+		var trigger: Dictionary = _milestones[milestone_id].get("trigger", {})
+		if trigger.get("type", "") == "age" and int(_ages.get(trigger.get("id", ""), {}).get("number", age + 1)) <= age:
+			reached[milestone_id] = true
 	changed.emit()
 
 

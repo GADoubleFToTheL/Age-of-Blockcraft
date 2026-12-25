@@ -205,6 +205,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Unbekanntes weglassen. Alte Stände liegen in `tests/saves/` und müssen laden.
 - Das Zeitalter steht als Kennung im Stand (`age_id`), die Nummer daneben ist nur für Stände von früher: Bei ihnen zählt die feste Liste
   `Research.OLD_AGES`. So darf in `ages.json` ein Zeitalter dazwischenkommen und die Nummern dahinter weiterrücken, ohne dass jemand verrutscht.
+  Die Nummer steht außerdem als `"age"` in `techs.json`, `buildings.json`, `units.json` und `blocks.json`, als `"advance"` in `ai.json` und in
+  `HAEUSER` von `tools/messen/dorf.gd`: Alles dahinter rückt mit. Ziele zu Zeitaltern, die ein Stand schon hinter sich hat, hakt
+  `Research.load_state` still ab.
 - Lesen und schreiben nur über `SaveGame`. Je Platz: `slot_1.sav` (letzter Stand), `slot_1_previous.sav` (voriger), `slot_1_other_game.sav`
   (das vorige Spiel, von vor „Neues Spiel“ auf dem Platz), `slot_1_replaced_1.sav` … (heile Stände, für die kein Fach mehr frei war) und
   `slot_1_damaged_1.sav` … (beschädigte): Beide bleiben liegen. Dazu nur während des Schreibens `slot_1.sav.tmp` (der neue) und

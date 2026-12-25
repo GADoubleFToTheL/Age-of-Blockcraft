@@ -455,7 +455,7 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	var village := Village.new(10)
 	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
-	village.research.age = 4
+	village.research.age = 5
 	for tech_id: String in GameData.load_json(GameData.TECHS_PATH):
 		village.research.researched[tech_id] = true
 	village.stock = {"stone": 100, "wood": 19, "bronze": 2}

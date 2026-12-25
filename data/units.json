@@ -216,7 +216,7 @@
 		"name": "Pistolenschütze",
 		"icon": "icons/units/pistoleer",
 		"description": "Schnell und nah dran: gut gegen Raketenschützen, schwach gegen MG-Schützen.",
-		"age": 4,
+		"age": 5,
 		"requires_tech": "firearms",
 		"cost": {
 			"iron": 6,
@@ -248,7 +248,7 @@
 		"name": "MG-Schütze",
 		"icon": "icons/units/machine_gunner",
 		"description": "Hält ganze Trupps auf, läuft aber langsam. Gut gegen Pistolenschützen.",
-		"age": 4,
+		"age": 5,
 		"requires_tech": "machine_guns",
 		"cost": {
 			"iron": 10,
@@ -280,7 +280,7 @@
 		"name": "Raketenschütze",
 		"icon": "icons/units/rocketeer",
 		"description": "Gegen Gebäude und dichte Trupps. Aus der Nähe wehrlos: Stell jemanden davor.",
-		"age": 4,
+		"age": 5,
 		"requires_tech": "rocketry",
 		"cost": {
 			"iron": 12,

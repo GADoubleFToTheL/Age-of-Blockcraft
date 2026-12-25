@@ -880,12 +880,12 @@ Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kase
 
 NEU: PULVERZEIT UND SCHUSSWAFFEN
 --------------------------------
-Nach der Eisenzeit gibt es ein viertes Zeitalter mit Pistole,
-Maschinengewehr und Raketenwerfer.
+Nach dem Mittelalter kommt die Pulverzeit mit Pistole, Maschinengewehr
+und Raketenwerfer.
 
 DER WEG DAHIN:
-1. Eisenzeit: "Eisenwerkzeug" erforschen, dann im Forschungsbaum (R)
-   aufsteigen: 200 Holz, 150 Stein, 20 Eisen.
+1. Im Mittelalter im Forschungsbaum (R) aufsteigen: 200 Holz, 150 Stein,
+   20 Eisen. Dafür muss "Eisenwerkzeug" erforscht sein.
 2. Schwefel suchen: Stein mit gelben Punkten, 2 bis 10 Blöcke tief im Stein.
    Du brauchst eine Bronze- oder Eisen-Spitzhacke. Ein Block gibt 2 Stück.
    Deine Steinhauer holen ihn auch.
