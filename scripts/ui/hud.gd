@@ -247,9 +247,15 @@ func show_guide(guide: Guide) -> void:
 ## Feier zum neuen Zeitalter, age: sein Eintrag aus ages.json. Das Banner hängt hinter den Fenstern: Wer gleich weiterforscht, sieht den Baum.
 func show_age(age: Dictionary) -> void:
 	_banner = AgeBanner.new(age)
-	_banner.gone.connect(func() -> void: _banner = null)
 	add_child(_banner)
 	move_child(_banner, inventory_window.get_index())
+	var beside: Array[Label] = [_hero_label, _enemy_label]  # lang, wie sie sind, liefen sie sonst hinter das Tuch
+	for line: Label in beside:
+		line.modulate.a = 0.0
+	_banner.gone.connect(func() -> void:
+		_banner = null
+		for line: Label in beside:
+			line.modulate.a = 1.0)
 
 
 ## Eigene Zeile statt show_hint: ein Meilenstein bringt oft Meldung und Aufstieg im selben Augenblick. Sie stünde mitten auf dem Banner zum

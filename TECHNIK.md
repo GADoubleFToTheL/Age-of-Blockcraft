@@ -245,8 +245,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   - Ein Fenster misst höchstens 1128 × 624, mit Bild im Kopf 604 hoch (es ragt 22 hinaus). `→` haben die Schriften nicht, dafür gibt es `assets/ui/arrow.png` (Test `theme`).
 - **Feier zum neuen Zeitalter:** `Hud.show_age(eintrag aus ages.json)` lässt `AgeBanner` oben in der Mitte aufrollen, `"news"` sind genau drei Zeilen mit
   Bild. `Player` ruft es nach `ResearchTree.advanced`, aber nur, wenn die Forschung noch offen ist: Endet das Spiel mit dem Aufstieg, steht da schon
-  „Gewonnen!“. Es hängt hinter den Fenstern und lässt Klicks durch. Solange es da ist, wartet „Stufe N erreicht!“ auf sein Signal `gone`. Eine Funktion `close`
-  darf es nicht haben, sonst hält `GuideCard` es für ein Fenster.
+  „Gewonnen!“. Es hängt hinter den Fenstern und lässt Klicks durch. Bis zu seinem Signal `gone` wartet „Stufe N erreicht!“, und die langen Zeilen
+  für Klasse und Gegner-Dorf sind ausgeblendet. Eine Funktion `close` darf es nicht haben, sonst hält `GuideCard` es für ein Fenster.
 - Soll ein Klick neben ein Fenster ankommen (Karte, Gebäude-Leiste), braucht auch sein Wurzelknoten `MOUSE_FILTER_IGNORE`: Ab Werk schluckt er
   jeden Klick auf dem ganzen Bildschirm. Das Gebäude-Fenster (`train_window.gd`) macht es so, `map_view.gd` schließt es beim Klick daneben.
   Damit die Leiste darunter zu treffen bleibt, hält es unten eine Reihe Kacheln frei (`WindowFrame.keep_free`), solange oben Platz ist.
