@@ -153,6 +153,7 @@ func test_buildings_have_size_and_color() -> void:
 		assert_int(size.size()).override_failure_message("%s: size braucht 3 Zahlen" % building_id).is_equal(3)
 		for n: Variant in size:
 			assert_int(int(n)).override_failure_message("%s: size muss > 0 sein" % building_id).is_greater(0)
+		assert_int(int(data.get("limit", 1))).override_failure_message("%s: limit muss > 0 sein" % building_id).is_greater(0)
 		assert_bool(Color.html_is_valid(String(data.get("color", "")))).override_failure_message("%s: Farbe" % building_id).is_true()
 
 
@@ -379,8 +380,23 @@ func test_milestones_reference_known_things() -> void:
 		assert_int(int(milestones[milestone_id].get("points", 0))).is_greater(0)
 		assert_bool(String(milestones[milestone_id].get("description", "")).ends_with(".")).override_failure_message("Meilenstein '%s' ohne Beschreibung" % milestone_id).is_true()
 		assert_array(["Dorf", "Rohstoffe", "Kampf und Magie"]).override_failure_message("Meilenstein '%s': unbekannte Gruppe" % milestone_id).contains([milestones[milestone_id].get("group", "")])
-	for item_id: String in _items:
-		assert_float(float(_items[item_id].get("research_value", 0.0))).is_greater_equal(0.0)
+	# Punkte kommen aus Zeit und Taten, nicht aus Abraum: Von Stein kommen über hundert Stück je Minute, da bliebe nie etwas knapp.
+	assert_array(_items.keys().filter(func(item_id: String) -> bool: return float(_items[item_id].get("research_value", 0.0)) != 0.0)) \
+		.is_equal(["bronze", "iron", "crystal"])
+
+
+## „Eins von beiden“: immer genau zwei aus demselben Zeitalter, die im Baum direkt untereinander stehen. Nur dort passt das Schild „oder“ hin.
+func test_choices_are_pairs_next_to_each_other() -> void:
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	var cells: Dictionary[String, Vector3i] = ResearchTree.layout(techs, ResearchTree.ages_of(techs))
+	var research := Research.new(techs, {}, {})
+	var sides: Array = techs.keys().filter(func(id: String) -> bool: return techs[id].has("choice"))
+	assert_array(sides).is_not_empty()
+	for id: String in sides:
+		var rivals: Array = research.rivals(id)
+		assert_int(rivals.size()).override_failure_message("'%s': eine Wahl hat genau zwei Seiten" % id).is_equal(1)
+		assert_vector((cells[id] - cells[rivals[0]]).abs()).override_failure_message("'%s' und '%s' stehen nicht untereinander" % [id, rivals[0]]) \
+			.is_equal(Vector3i(0, 1, 0))
 
 
 ## Erz, das ein Dorfbewohner abbauen soll, muss so flach liegen, dass seine Treppe hinkommt.
@@ -471,6 +487,8 @@ func test_ai_data() -> void:
 		if step.has("build"):
 			what = buildings.get(step["build"], {})
 			built[step["build"]] = true
+			assert_int(int(step.get("count", 1))).override_failure_message("Plan: %s ist mehr, als ein Dorf haben darf" % str(step)) \
+				.is_less_equal(int(what.get("limit", 999)))  # sonst läge der Preis dafür für immer beiseite
 		elif step.has("train"):
 			what = units.get(step["train"], {})
 			assert_bool(built.has(String(what.get("trained_in", "")))).override_failure_message("Plan: Gebäude für '%s' fehlt davor" % step["train"]).is_true()

@@ -17,9 +17,10 @@ func before_test() -> void:
 	_screen.add_child(_hud)
 	_hud.setup(Inventory.new(items, 1, 1), items, GameData.load_json(GameData.BUILDINGS_PATH))
 	var village := Village.new(10)
-	for item_id: String in items:
-		if float(items[item_id].get("research_value", 0.0)) > 0.0:  # alles, was Leute ins Lager tragen: zwei volle Reihen
-			village.stock[item_id] = 230
+	for item_id: String in ["wood", "stone", "dirt", "clay", "flint", "copper_ore", "tin_ore", "bronze", "iron_ore", "iron", "crystal", "mana",
+			"sulfur", "gunpowder"]:  # alles, was im Lager zusammenkommt: zwei volle Reihen
+		assert_bool(items.has(item_id)).is_true()
+		village.stock[item_id] = 230
 	_hud.show_village(village)
 	_hud._hero_label.text = "Baumeister · Stufe 7 · 3888/4000 EP · 2 Punkte frei (K)"
 	_hud._hero_label.show()

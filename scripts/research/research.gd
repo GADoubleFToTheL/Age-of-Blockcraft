@@ -8,7 +8,7 @@ signal milestone(title: String, points: int)
 
 ## Werte, die Forschung ändern kann ("stat" in techs.json).
 ## luck, move_speed, damage und armor kommen bisher nur von Ausrüstung und Verzauberungen (data/items.json, data/enchantments.json).
-const STATS: Array[String] = ["mining_speed", "carry_capacity", "unit_speed", "population", "build_speed",
+const STATS: Array[String] = ["mining_speed", "carry_capacity", "unit_speed", "population", "build_speed", "research_speed",
 	"luck", "move_speed", "damage", "armor"]
 ## Die Zeitalter von Ständen, in denen nur eine Nummer steht (bis zum Mittelalter): Nummer 1 ist das erste. Hier ändert sich nie etwas.
 const OLD_AGES: Array[String] = ["stone_age", "bronze_age", "iron_age", "powder_age"]
@@ -96,6 +96,14 @@ func next_age() -> Dictionary:
 	return age_data(age + 1)
 
 
+## Die anderen Seiten derselben Wahl ("choice" in techs.json: alle Seiten nennen denselben Namen). Von ihnen geht nur eine, und die gilt für
+## immer. Leer = keine Wahl.
+func rivals(id: String) -> Array:
+	var choice: String = _techs.get(id, {}).get("choice", "")
+	return [] if choice.is_empty() else _techs.keys().filter(func(other: String) -> bool:
+		return other != id and _techs[other].get("choice", "") == choice)
+
+
 ## Warum diese Forschung (noch) nicht geht; leer = sie geht.
 func research_problem(id: String, village: Village, inventory: Inventory) -> String:
 	var tech: Dictionary = _techs.get(id, {})
@@ -103,6 +111,9 @@ func research_problem(id: String, village: Village, inventory: Inventory) -> Str
 		return "Unbekannte Forschung"
 	if researched.has(id):
 		return "Schon erforscht"
+	for rival: String in rivals(id):
+		if researched.has(rival):
+			return "Du hast „%s“ gewählt" % _tech_name(rival)
 	if int(tech.get("age", 1)) > age:
 		return "Ab " + age_name(int(tech.get("age", 1)))
 	for required: String in tech.get("requires", []):

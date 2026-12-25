@@ -191,12 +191,19 @@ Einheitentypen** („alle Schwertkämpfer: Schärfe I").
 - **Raketen:** roter Faden durch die Technik-Zeitalter
 
 **Forschungsbaum (Taste R):** Forschungen kosten **Forschungspunkte (FP)** und etwas Rohstoffe und wirken sofort.
-Punkte gibt es durch:
-- **Forschungsgebäude** (Denkerhütte): Punkte pro Sekunde
-- **Sammeln:** jeder Rohstoff, der im Dorf-Vorrat ankommt, bringt etwas (`research_value` in `items.json`)
+Punkte sind knapp, man muss sich entscheiden. Sie kommen aus Zeit und aus Taten, nicht aus Abraum:
+- **Denkerhütte:** 12 Punkte je Minute, und jedes Dorf darf nur eine haben (`"limit"` in `buildings.json`, die Baustelle zählt schon). Wer aus
+  einem alten Spielstand mehrere hat, behält sie, und alle arbeiten. Eine neue geht erst, wenn keine mehr steht
+- **Seltenes:** Bronze und Eisen bringen einen halben Punkt, sobald sie im Dorf-Vorrat ankommen, Kristall einen ganzen (`research_value` in
+  `items.json`). Stein, Holz, Lehm, Erde und Erze bringen nichts
 - **Meilensteine** (`data/milestones.json`): einmalige Punkte für 25 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
   Einwohner), Rohstoffe (z. B. erstes Kupfer, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
+
+**Eins von beiden:** An einer Stelle wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (die Denkerhütte bringt
+ein Drittel mehr Punkte, gut für Magie) oder **Vorarbeiter** (alle bauen 25 % schneller ab, die Leute laufen 10 % schneller, gut für ein großes Heer).
+Beide Kacheln stehen direkt untereinander, auf der Fuge sitzt das Schild „oder“. Der erste Klick fragt nach („Noch einmal klicken: … gilt für immer,
+… fällt weg.“), der zweite gilt. Die andere Seite bleibt danach zu, auch nach dem Laden. Weitere Wahlen kommen mit Eisenzeit und Pulverzeit.
 
 Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
 stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte. **Forschung, Magie, Klasse und Ziele** sind Reiter eines
@@ -266,7 +273,7 @@ Teilen.
   - Schnell: alles doppelt so schnell; wer zuerst die Bronzezeit erreicht, gewinnt (Hauptlager zerstören zählt auch).
     Der Gegner erreicht sie auf „Mittel“ nach etwa 15 Minuten (`after` im Bauplan in `data/ai.json`).
   - Normal: Hauptlager des Gegners zerstören.
-  - Lang: langsamer; alle Gebäude des Gegners zerstören.
+  - Lang: Bauen, Ausbilden und Schmelzen dauern anderthalbmal so lang, Forschungspunkte gibt es zwei Drittel so viele; alle Gebäude des Gegners zerstören.
   - Endlose Welt: kein Spielende, mit Gegner. Endlose Welt, friedlich: ohne Gegner (`"enemy": false`).
 - Gespeichert wird automatisch alle 5 Minuten (`autosave_minutes` in `data/settings.json`), beim Beenden und von Hand
   im Menü (Esc). Im Spielstand: Schwierigkeitsgrad, geändertes Gelände, Figur mit Inventar, Klasse, Erfahrung und Klassenbaum, beide Dörfer (Vorrat, Gebäude, Baustellen,

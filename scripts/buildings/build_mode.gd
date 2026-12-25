@@ -204,6 +204,13 @@ func _find_problem(data: Dictionary, size: Vector3i) -> String:
 	return site_problem(_origin, size, _village, _world)
 
 
+## Hat das Dorf davon schon genug ("limit" in buildings.json: so viele je Dorf, Baustellen zählen mit)? Leer = es geht noch eins.
+## Gilt für die Figur genauso wie für das Gegner-Volk.
+static func limit_problem(id: String, data: Dictionary, village: Village) -> String:
+	var there: int = village.buildings.filter(func(building: Building) -> bool: return building.building_id == id).size()
+	return "Steht schon" if data.has("limit") and there >= int(data["limit"]) else ""
+
+
 ## Was dem Bauplatz im Weg ist (Einheiten und Gebäude aller Völker, ungeladenes Gelände); leer = frei.
 ## Gilt für die Figur genauso wie für das Gegner-Volk.
 static func site_problem(origin: Vector3i, size: Vector3i, village: Village, world: WorldAccess) -> String:

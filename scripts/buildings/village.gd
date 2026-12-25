@@ -133,13 +133,13 @@ func population_limit() -> int:
 	return int(stat("population", total))
 
 
-## Forschungspunkte pro Sekunde aus fertigen Gebäuden ("research_per_second", z. B. Denkerhütte).
+## Forschungspunkte pro Sekunde aus fertigen Gebäuden ("research_per_second", z. B. Denkerhütte), dazu Forschung („Schreiber“).
 func research_per_second() -> float:
 	var total: float = 0.0
 	for building: Node3D in buildings:
 		if (building as Building).is_finished():
 			total += float((building as Building).data.get("research_per_second", 0.0))
-	return total
+	return stat("research_speed", total)
 
 
 ## Einheiten, die gerade ausgebildet werden; ihr Platz ist schon vergeben.

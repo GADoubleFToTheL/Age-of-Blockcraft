@@ -1176,8 +1176,10 @@ AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
 --------------------------------------
 - Oben links stehen jetzt Zeitalter und Forschungspunkte (FP).
 - Forschungspunkte bekommst du durch:
-  * die Denkerhütte (40 Holz, 10 Stein): bringt laufend Punkte
-  * Sammeln: jeder Rohstoff, den Dorfbewohner ins Lager bringen
+  * die Denkerhütte (40 Holz, 10 Stein): bringt jede Minute 12 Punkte.
+    Jedes Dorf darf eine haben
+  * Bronze, Eisen und Kristall, sobald sie im Lager ankommen. Stein, Holz
+    und Erde bringen keine Punkte mehr
   * Ziele, z. B. erstes Lager, erster Feuerstein, erstes Kupfer
     (alle stehen auf der Seite "Ziele": Taste R, dann oben "Ziele" anklicken)
 - Taste R öffnet den Forschungsbaum, je Zeitalter eine Spalte. Kästchen
