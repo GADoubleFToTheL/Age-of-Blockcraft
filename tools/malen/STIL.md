@@ -174,3 +174,24 @@ Stein-, Bronze- und Pulverzeit erkennt man am Material: erst Stroh, Häute, Lehm
 - Säume und Zeichen genau auf das Tuch legen. Zwei Flächen in derselben Ebene flimmern (Test `models`), 2 bis 4 Hundertstel davor reichen.
 - Balkenenden und verdeckte Seiten weglassen, die man aus einem anderen Winkel doch sieht. `BLICKE="loch"` zählt sie und legt Bilder ab,
   jeder Fleck größer als eine Schindelfuge ist ein Fehler.
+
+## Bedienteile
+
+`oberflaeche.py` malt Rahmen, Knöpfe, Felder, Zeichen, Banner und Zierseil nach `assets/ui/`. Holz, Seil und Tuch sind dieselben wie an den Häusern, das Licht kommt auch hier von links oben.
+Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat mindestens 4,5 : 1 (prüft das Skript bei jedem Lauf).
+
+| Teil | Farbe | Merkmal |
+|---|---|---|
+| Rundholz (Rahmen, Rollbalken) | `#7f5434` | deutlich dunkler als alles, was man drücken kann. Äste und Risse nur in den Ecken, dort drei Windungen Seil |
+| Brett (Knopf) | `#c99d66`, Kante `#7f4f2d` | Fase mit scharf geknickten, ungleich gekappten Ecken, zwei Risse von den Enden her, unten sieht man die Dicke |
+| Tuch (Fensterkopf, gewählt, Banner) | `#2f57a2`, Saum `#f4ead6` | heller Saum, Falten nur an den Enden, vom breiten Fuß am Saum zur Spitze |
+| Feld, Rinne | `#1c140e`, Rand `#8f6a49` | vertieft: Schatten fällt von links oben hinein, rechts unten eine helle Lippe |
+| Umrisse | Holz `#1b100b`, Tuch `#0f1730`, Seil `#2a180d` | ein Punkt breit, nie Schwarz |
+
+- **Dreifach gemalt:** Ein Punkt der Grundgröße 1280 × 720 sind drei Bildpunkte. Was schmaler ist als ein Punkt, sieht man nur auf großen Bildschirmen, also darf nichts Wichtiges darin stecken.
+- **Gestreckt:** Zwischen den festen Rändern (`TEILE`) macht `strecken()` einen weichen Übergang. Risse, Äste und Falten bleiben ganz in den Ecken, sonst läuft an der Grenze ein Schmierstreifen über den Knopf.
+- **Zustände auch ohne Farbe:** Maus darüber = heller Rand ringsum. Gedrückt = zwei Punkte tiefer, oben ein dunkler Spalt, kaum noch Kante. Gesperrt = flach, ohne helle Kante. Gewählt = Tuch
+  mit hellem Saum. Erledigt = dazu das Haken-Bild. Verzaubert = doppelter Rand.
+- **Zeichen** kommen aus dem Studio der Gegenstände (`STIL_BILDER.md`), aber mit doppelt so dickem Umriss: Man sieht sie in 14 bis 36 Punkten.
+- **Häufige Fehler:** weiche Flecken auf dem Tuch (sieht aus wie Tarnmuster, lange ruhige Bahnen nehmen) · Schatten auf Blau mit der Farbtreppe für Holz (leuchtet, `ton()` rechnet Blau anders) ·
+  Strähnen eines Seilendes aus einem einzigen Punkt (wird ein Fischschwanz) · Grate im Herz (wird ein Edelstein).
