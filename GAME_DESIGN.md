@@ -19,6 +19,7 @@ Alle Tasten hier sind Vorgaben. Der Spieler kann sie umlegen (siehe 6f).
   man auch von hier aus, bezahlt wird wie beim Bauen erst aus dem Dorf-Vorrat, dann aus dem Rucksack. Was die Figur in die Hand nehmen muss
   (Rohstoffe herausnehmen, herstellen, verzaubern, umwandeln), geht nur vor Ort, und das steht dann im Fenster. Es soll im Kampf nicht stören:
   Wer vor dem Haus steht, geht beim Klick vor, Ziehen öffnet nie ein Fenster, und ein Klick daneben schließt es und gilt gleich.
+  Solange es offen ist, ist die Gebäude-Leiste weg.
   Ganz unten im Fenster bricht man einen Bau ab (ein Klick, alles kommt zurück) oder reißt ein fertiges Haus ab: Nach einer Rückfrage kommt
   die Hälfte zurück, je Rohstoff abgerundet, auch bei einem beschädigten (`"demolish_share"` in `data/work.json`). Beides geht in den
   Dorf-Vorrat und zählt nicht als gesammelt, bringt also keine Forschungspunkte. Stehen bleiben das letzte fertige Lager, sonst wäre das
@@ -206,8 +207,10 @@ Beide Kacheln stehen direkt untereinander, auf der Fuge sitzt das Schild „oder
 … fällt weg.“), der zweite gilt. Die andere Seite bleibt danach zu, auch nach dem Laden. Weitere Wahlen kommen mit Eisenzeit und Pulverzeit.
 
 Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
-stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte. **Forschung, Magie, Klasse und Ziele** sind Reiter eines
-Fensters, die Tasten `R`, `M` und `K` führen direkt zu ihrer Seite. **Ziele** zeigt alle Meilensteine mit Haken, Punkten und Stand („12/50“) und
+stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte und zeigt seinen Preis immer; fehlt noch eine Forschung, hängt
+ein Schloss daran. Beim Zeigen steht unten, was eine Forschung bringt, was sie freischaltet („Neu: Schmiede, Speerträger …“, aus den Daten) und alles,
+was noch fehlt. **Forschung, Magie, Klasse und Ziele** sind Reiter eines Fensters, die Tasten `R`, `M` und `K` führen direkt zu ihrer Seite, auch von
+einer anderen aus. **Ziele** zeigt alle Meilensteine mit Haken, Punkten und Stand („12/50“) und
 darüber, was im laufenden Zeitalter neu ist (`"news"` in `ages.json`). Abzuholen ist dort nichts, die Punkte kommen von selbst.
 
 **Ein neues Zeitalter wird gefeiert:** Nach dem Klick auf „Aufsteigen“ geht das Fenster zu, und oben rollt für zehn Sekunden ein Banner auf: der Name
@@ -263,7 +266,7 @@ Teilen.
     der drei Plätze, sonst wählt der Spieler in der Liste. Danach kommen Modus, Schwierigkeitsgrad (siehe 7) und Klasse (siehe 6e).
   - „Spielstände“ ist die Liste aller drei Plätze mit „Weiterspielen“, „Neues Spiel“ und „Löschen“.
   - Ab dem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse man auf welchem Grad schon gewonnen hat (siehe 7).
-  - Esc geht auf jeder Seite dorthin, wohin auch „Zurück“ führt. Alles geht auch mit Pfeiltasten und Enter.
+  - Esc geht auf jeder Seite dorthin, wohin auch „Zurück“ führt. Alles geht auch mit Pfeiltasten und Enter: Der gewählte Knopf hat einen goldenen Rand, lange Texte rollen mit den Pfeiltasten.
 - **Löschen** räumt nach einer Rückfrage den ganzen Platz. Die Dateien bleiben mit neuem Namen im Ordner der Spielstände, das Spiel zeigt sie nur nicht mehr.
 - **Mitwirkende und Lizenzen:** Der Text aus `assets/lizenzen.txt`, dieselbe Datei wie `LIZENZEN.txt` in der ZIP.
 - Danach steht ein Ladebild mit Balken und dem Ziel des Modus, bis die Landschaft fertig ist (höchstens rund 10 Sekunden, dann genügt das Land
@@ -474,7 +477,8 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   Spielzeit, Zeitalter, besiegte Gegner (egal, wer sie besiegt hat), selbst abgebaute Blöcke, Klasse und Stufe, Stärke des Gegners, verlorene Leute
   (die Figur zählt nicht). Das Spiel merkt sich, mit welcher Klasse man auf welchem Grad schon gewonnen hat. Es zählt der leichteste Grad, auf dem die
   Partie lief, sonst stellte man kurz vor dem Sieg auf „Schwer“. „Noch eine Partie“ geht gleich weiter: derselbe Modus, nach einem Sieg eine Stufe
-  schwerer, nach einer Niederlage auf demselben Grad. Vorher wird gespeichert, danach wählt man nur noch die Klasse.
+  schwerer, nach einer Niederlage auf demselben Grad. Vorher wird gespeichert, danach wählt man nur noch die Klasse. Wer lieber weiterspielt, hat
+  kein Ziel mehr: Auf dem Ladebild und als Hinweis steht dann „Gewonnen – du spielst weiter.“
 - Ein Lager hat auf beiden Seiten 3200 Leben (`health`), damit niemand nach zwei Minuten mit bloßen Händen gewinnt: Allein und ohne Waffe
   dauert es länger als eine Viertelstunde. Acht Schwertkämpfer brauchen gut eine halbe Minute.
   Die ersten vier Angreifer brauchen für ein unverteidigtes Lager rund vier Minuten (vorher 24 Sekunden), zwei auf „Leicht“ acht.
@@ -549,7 +553,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Der Spieler hat eine Figur, die nach einer Niederlage wieder am Lager steht. Jetzt hat das Rote Volk auch so jemanden: den Anführer mit
   der goldenen Krone. 30 Sekunden nach einer Niederlage (`return_seconds` bei `leader` in `data/ai.json`) steht er wieder da, angekündigt
   von drei Trommelschlägen, solange noch ein Lager steht. Fällt das letzte Lager oder ist die Partie gewonnen, verschwindet er; sonst liefe
-  er der Figur bis nach Hause nach. Er braucht wie die Figur keinen Platz im Dorf.
+  er der Figur bis nach Hause nach. „Anführer besiegt“ steht oben links nur, wenn ihn wirklich schon einmal jemand besiegt hat. Er braucht wie die Figur keinen Platz im Dorf.
 - Er wirft Speere, 5 Blöcke weit: Mit bloßer Faust wäre jeder vor ihm sicher, der auf das Dach oder auf drei Blöcke Erde steigt.
   150 Leben, 6 Schaden alle 1,2 Sekunden, auf jeder Stufe gleich (`leader` in `data/units.json`).
 - Wände halten seinen Speer nicht auf, und wie hoch oder tief das Ziel ist, zählt nicht, nur die Entfernung am Boden. Sonst wäre man neben
@@ -635,7 +639,7 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
   Jede Figur ist an einem Merkmal zu erkennen, jeder Soldat hält seine Waffe (`"weapon"`). Blau oder Rot (`"cloth"` in `data/player.json` / `data/ai.json`) färbt nur Kleidung und Armbinden.
 - Gebäude: je ein eigenes Modell in `assets/buildings/` (Stil in `tools/malen/STIL.md`), Zuordnung als `"model"` in `data/buildings.json`. Jedes hat einen eigenen Umriss und ein Zeichen
   für seine Aufgabe, nur der Stoff trägt die Volksfarbe. Eine Baustelle wächst Schicht für Schicht, Öfen rauchen und das Mühlrad dreht sich, solange gearbeitet wird.
-- Gegenstände: eigene Bilder in `assets/items/` (Stil in `tools/malen/STIL_BILDER.md`), Zuordnung als `"icon"` in `data/items.json`. Fenster: Rundhölzer mit Seil, blaues Tuch mit dem Namen, helle Bretter zum Drücken, ein gemeinsames Aussehen in `assets/ui/theme.tres`. Gewählt ist blau mit hellem Rand, erledigt grün mit Haken, was fehlt orange mit Worten: nie die Farbe allein.
+- Gegenstände: eigene Bilder in `assets/items/` (Stil in `tools/malen/STIL_BILDER.md`), Zuordnung als `"icon"` in `data/items.json`. Fenster: Rundhölzer mit Seil, blaues Tuch mit dem Namen, helle Bretter zum Drücken, ein gemeinsames Aussehen in `assets/ui/theme.tres`. Gewählt ist blau mit hellem Rand, erledigt grün mit Haken, was fehlt orange mit Worten: nie die Farbe allein. Was ein offenes Fenster anschneiden würde, ist so lange ausgeblendet, was frei daneben steht, bleibt.
 - Himmel, Licht und Dunst je Tageszeit in `data/daylight.json` (siehe 6g); Dunst schaltbar über `"fog"` bei `"graphics"` in `data/settings.json` (in der Karte ist er
   immer an: Er verdeckt, wo der Boden aufhört), glatte Kanten ebenso über `"smooth"`.
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).

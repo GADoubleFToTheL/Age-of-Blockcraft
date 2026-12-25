@@ -12,6 +12,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   (Tests, Leistungs-Probe) läuft die Welt gleich los. Zahlen: `"loading"` in `data/settings.json`. Drehbücher warten auf die Meldung „Ladebild zu“.
 - **Startbildschirm** (`main_menu.gd`): Die erste Seite (`_home`) steht frei auf der Bühne, alles andere sind Seiten in einem Fenster (`_open_page` …
   `_finish_page`). `_back` ist der eine Weg zurück, für den Knopf und für Esc. Zurück aus der Wahl des Modus geht es dorthin, woher man kam (`_came_from`).
+  Jede neue Seite geht durch `_focus_first` und nimmt danach 0,4 Sekunden keinen Klick an (`FRESH`): Sonst trifft sie der zweite eines Doppelklicks.
 - **Welt:** Es gibt zwei Rechnungen. `WorldGenerator` (Fassung 1) baut die eine Welt von früher und ändert sich nie, das prüft `tests/test_land.gd`.
   `LandGenerator` (Fassung 2) baut aus einer Zahl und `"land"` in `data/world.json` jedes Mal eine andere: bei einem neuen Spiel, wenn
   `GameSession.world_seed` über 0 ist. Das Menü setzt die Zahl noch nicht. Zahl, Richtung des Gegners und eine Kopie von `"land"` stehen danach als
@@ -62,7 +63,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Spielende:** `World._check_end` fragt `GameMode.outcome`, `_summary` stellt die Bilanz aus Spielzeit, Zeitalter, Klasse und `Village.counts` zusammen,
   `EndWindow` zeigt sie. Stände von vor den Zählern bekommen beim Laden `counts["incomplete"]`, dann sagt das Fenster dazu, dass Zahlen fehlen.
   Für den Sieg zählt der leichteste Grad, auf dem die Partie lief (`_easiest`, im Stand unter `end`). `Wins` merkt sich je Klasse die gewonnenen Grade in
-  `user://siege.cfg`, unabhängig von den Spielständen; ein gewonnener Stand trägt sich beim Laden nach. Tests setzen `Wins.path`.
+  `user://siege.cfg`, unabhängig von den Spielständen; ein gewonnener Stand trägt sich beim Laden nach. Tests setzen `Wins.path`. In den Kopfdaten
+  steht dann `"won"`, damit schon das Ladebild kein Ziel mehr nennt (`GameMode.goal_text`).
   „Noch eine Partie“ gibt Modus und Grad (`World._next_grade`) über `GameSession.next` an den Startbildschirm, der dann gleich nach der Klasse fragt.
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
 - **Boden laden:** drei Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes Dorf nur Kollision
@@ -267,18 +269,20 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - **Fenster** bauen kein eigenes Aussehen, sie nehmen vier Bauteile aus `scripts/ui/`:
   - `WindowFrame.open_in(self, "Titel", bild)` legt dunklen Grund, Mitte, Rahmen und Tuch an. Inhalt in `body`, Reiter oder Zahlen rechts im Tuch in `head`, die leise Zeile unten
     mit `show_help("{interact} oder Esc: schließen")`. Leerer Titel = kein Tuch. Er rückt von selbst neben den Kasten „Nächster Schritt“, solange er höchstens 882 breit ist. Die Farben stehen
-    dort als Konstanten (`TEXT`, `QUIET`, `MISSING`, `DONE`, `GOLD`), das gemeinsame Aussehen gibt `WindowFrame.look()`: Es macht aus dem 96er Bild den kleinen Knauf der Regler.
+    dort als Konstanten (`TEXT`, `QUIET`, `MISSING`, `DONE`, `GOLD`), das gemeinsame Aussehen gibt `WindowFrame.look()`: Es macht aus dem 96er Bild den kleinen Knauf der Regler, für den gewählten einen helleren.
   - `CostRow`: ein Preis als Bilder mit Zahlen. `show_cost(preis, wie_viel_ist_da, punkte)`, was fehlt, ist orange. Auf einem hellen Brett braucht er dunkle Zahlen (`ink`). `PictureButton`: Kachel mit Bild, Name und Preis oder Grund, stehend oder liegend.
     Kacheln nur neu bauen, wenn andere da sein müssen (`_rebuild_build_bar`, `TrainWindow._rebuild`): Ein Neubau mitten im Klick verschluckt ihn. Was fehlt, steht daneben immer auch in Worten.
   - `SharpBox` zeichnet die dreifach feinen Bilder aus `assets/ui/` als Neun-Felder-Rahmen, scharf bis 4K. Innenabstände stehen immer in `theme.tres`. Weitere Typen dort: `BigButton`, `ChoiceButton` (gewählt =
     blau), `TabButton` (auf dem Tuch), `TileButton`, `DoneTile`, `KeyButton`, `Slot…` für Felder, `TitleLabel`, `ColumnLabel`, `QuietLabel`, `HelpLabel` und `HudLabel` (mit Umriss, nur über dem 3D-Bild).
-  - Knöpfe im Spiel haben `FOCUS_NONE`, sonst drückt die Leertaste (Springen) sie. Auf dem Startbildschirm und in den Einstellungen darüber wandert der helle Rand mit den Pfeiltasten.
+  - Knöpfe im Spiel haben `FOCUS_NONE`, sonst drückt die Leertaste (Springen) sie. Auf dem Startbildschirm und in den Einstellungen darüber wandert der goldene Rand (`focus`
+    in `theme.tres`) mit den Pfeiltasten, ein gewählter Regler füllt sich golden. Der helle Rand des großen Knopfs gehört zu seinem Brett. Lange Texte rollen dort mit den Pfeiltasten (`MainMenu._unhandled_input`).
   - `ItemSlot`: ein Feld mit Bild und Zahl. `show_ghost(id, items)` zeigt den Gegenstand nur blass, ohne Zahl: So liegt ein angeklicktes Rezept im Raster und so stehen
     Rezepte da, die hier nicht gehen. Die Reihen der Rezepte macht `"group"` in `recipes.json`, Reihenfolge = erstes Auftreten in der Datei. Bis zu zehn Reihen passen.
     Das Lager zeigt seine Sorten in der Reihenfolge von `items.json`, neun je Reihe. Was ausgeht, bleibt blass stehen, bis es zugeht: Sonst nähme der nächste Klick die Sorte daneben.
   - **Forschung, Magie, Klasse** (`research_tree.gd`) und **Ziele** (`goals_window.gd`) sind Seiten eines Fensters, alle 1128 × 624, sonst sprängen die Reiter (`ResearchTree.tabs`)
     unter der Maus weg. Die Seite wechselt `Player._show_page`. `layout` stellt je Zeitalter (Klasse: Stufe) eine Spalte auf, Folgen eingerückt unter ihrer Voraussetzung, sonst in der Reihenfolge der Datei. Es passen
     fünf Spalten mit je sechs Forschungen und „Aufsteigen“ darüber. Linien gehen nur innerhalb einer Spalte und aus der Spalte davor, alles andere nennt die Zeile unten.
+    Was eine Forschung freischaltet („Neu: …“), liest `news_of` aus `"requires_tech"` der Gebäude, Einheiten und Rezepte: In `"description"` steht nur, was sie sonst noch bewirkt.
     Bild: `"icon"` in `techs.json`, `ages.json` und an Verbesserungen in `classes.json`; eine Fähigkeit und was sie verbessert (`"fireball.radius"`) bekommen es von selbst. Nach dem
     Klick auf „Aufsteigen“ kommt das Signal `advanced`, später als `Research.changed`.
   - Ein Fenster misst höchstens 1128 × 624, mit Bild im Kopf 604 hoch (es ragt 22 hinaus). `→` haben die Schriften nicht, dafür gibt es `assets/ui/arrow.png` (Test `theme`).
@@ -288,7 +292,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   für Klasse und Gegner-Dorf sind ausgeblendet. Eine Funktion `close` darf es nicht haben, sonst hält `GuideCard` es für ein Fenster.
 - Soll ein Klick neben ein Fenster ankommen (Karte, Gebäude-Leiste), braucht auch sein Wurzelknoten `MOUSE_FILTER_IGNORE`: Ab Werk schluckt er
   jeden Klick auf dem ganzen Bildschirm. Das Gebäude-Fenster (`train_window.gd`) macht es so, `map_view.gd` schließt es beim Klick daneben und bei allem, was in der Karte befiehlt (`COMMANDS`, Zahlen 1–9), und führt es gleich aus.
-  Damit die Leiste darunter zu treffen bleibt, hält es unten eine Reihe Kacheln frei (`WindowFrame.keep_free`), solange oben Platz ist.
+  Solange es offen ist, ist die Gebäude-Leiste weg.
+- Was ein offenes Fenster anschneidet, macht `Hud._clear_behind_windows` unsichtbar, was frei daneben steht, bleibt. Es findet die Fenster über die
+  Gruppe `WindowFrame.GROUP` und nimmt `visibility_layer`: So springt nichts, und wer sich mit `modulate` selbst ausblendet, merkt nichts davon.
+  Zeilen unter `TopLeft` und `Bottom` und jedes `Label` direkt in der Anzeige sind von selbst dabei. Nur die Warnung vor einem Angriff liegt mit Absicht darüber.
 - Entfernung bis zu einem getroffenen Block: `VoxelRaycastResult.distance`. Der Abstand zu `position` misst bis zur Ecke des Blocks, bis zu 1,7 daneben:
   Ein Klick auf den Fuß einer Wand träfe dann den Boden davor.
 - Das Spiel startet im Vollbild (`window/size/mode` in `project.godot`), die Werkzeuge starten es mit `--windowed`.

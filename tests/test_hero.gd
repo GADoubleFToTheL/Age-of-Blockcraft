@@ -86,7 +86,7 @@ func test_ability_numbers_follow_level_and_upgrades() -> void:
 
 func test_respec_costs_per_learned_field_and_gives_all_points_back() -> void:
 	var hero: Hero = _hero()
-	assert_str(hero.respec_problem(_village, _inventory)).is_equal("Noch nichts gelernt")
+	assert_str(hero.respec_problem(_village, _inventory)).is_equal("Noch keine Punkte verteilt")
 	hero.gain("block", 60.0)
 	hero.research("tough", _village, _inventory)
 	hero.research("wide", _village, _inventory)

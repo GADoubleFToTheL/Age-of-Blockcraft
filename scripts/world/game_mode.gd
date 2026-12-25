@@ -54,6 +54,11 @@ static func _scale(node: Variant, keys: Array, factor: float) -> void:
 		node[key] = float(node[key]) * factor
 
 
+## Das Ziel, wie es auf dem Ladebild und zu Beginn als Hinweis steht. Wer gewonnen hat, hat keins mehr.
+static func goal_text(mode: Dictionary, won: bool) -> String:
+	return "Gewonnen – du spielst weiter." if won else String(mode.get("goal_text", ""))
+
+
 ## Beschreibung eines Schwierigkeitsgrads mit den Minuten, die in diesem Spielmodus gelten: {attack} = so lange kein Angriff,
 ## {bronze} = vorher steigt der Gegner nicht in die Bronzezeit auf. Angefangene Minuten zählen nicht mit.
 static func difficulty_text(mode_id: String, difficulty_id: String) -> String:

@@ -96,7 +96,6 @@ func load_state(state: Dictionary) -> void:
 	_attack_size = int(state.get("attack_size", _attack_size))
 	_raiding = bool(state.get("raiding", false))
 	_leader_left = float(state.get("leader_left", 0.0))  # Stand von früher, noch ohne ihn: gleich da
-	village.had_leader = _leader_left > 0.0  # die Uhr steht seit seinem ersten Auftritt nie mehr auf 0
 	if _raiding and _next_attack < _time:  # Stand von früher, noch ohne spätestes Ende: sonst bräche der Angriff gleich ab
 		_next_attack = _raid_end()
 	village.raid.clear()

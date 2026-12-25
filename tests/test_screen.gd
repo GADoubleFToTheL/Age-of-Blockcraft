@@ -127,45 +127,100 @@ func test_a_huge_stock_leaves_the_card_free() -> void:
 			assert_float(entry.get_global_rect().end.x).is_less_equal(size.x - GuideCard.MARGIN - GuideCard.AREA.x - WindowFrame.GAP)
 
 
-## In der Karte hält das Fenster der Kaserne die unterste Reihe der Gebäude-Leiste frei, auch wenn es zwei sind. Leben und Energie darüber sind
-## ganz zu sehen oder ganz verdeckt, und der lange Hinweis, der hinter dem Fenster hervorragte, ist weg.
-func test_the_barracks_on_the_map_leave_the_bar_free() -> void:
+## Kein Fenster schneidet die Anzeige an: Was es berührt, ist weg, solange es offen ist, was frei daneben steht, bleibt. Danach ist alles wieder
+## da, wo es war. In der Karte macht die Gebäude-Leiste dem Fenster eines Gebäudes ganz Platz, und ein offener Kasten zur Kachel schließt.
+func test_no_window_cuts_the_display() -> void:
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)
+	var ages: Dictionary = GameData.load_json(GameData.AGES_PATH)
 	var village := Village.new(10)
-	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), ages, items)
 	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
 	village.research.age = 4
 	for tech_id: String in GameData.load_json(GameData.TECHS_PATH):
 		village.research.researched[tech_id] = true
+	for item_id: String in items:
+		village.stock[item_id] = 230
 	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
 	_screen.add_child(hud)
-	hud.setup(Inventory.new(items, 1, 1), items, buildings)
+	var inventory := Inventory.new(items, 9, 27)
+	inventory.add("musket", 1)  # darüber steht die Munition
+	hud.setup(inventory, items, buildings, GameData.load_json(GameData.ENCHANTMENTS_PATH))
 	hud.show_village(village)
-	hud._energy_bar.visible = true  # wie bei einer Klasse mit Fähigkeiten
-	var barracks: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
-	barracks.setup("barracks", buildings["barracks"], Vector3i.ZERO, false, village)
-	var frame: WindowFrame = hud.train_window._frame
-	for size: Vector2i in [SMALLEST, Vector2i(1280, 720)]:
+	hud.set_process(false)  # sonst laufen die Meldungen ab, und ohne Kamera ginge die Zeile zum Gegner aus
+	hud.class_tree.setup(village, inventory, items, Hero.new(classes, "builder", items))
+	hud.end_window.show_result("won", "Das Hauptlager des Gegners ist zerstört.", [[["Spielzeit", "1 Std"]], [["Gegner", "Schwer"]]], "", ["Noch eine", ""])
+	for line: Label in [hud._hero_label, hud._enemy_label, hud._level_label, hud._interact_hint, hud.get_node("TopLeft/Unsaved")]:
+		line.text = "Eine Zeile, wie sie im Spiel dasteht"
+		line.show()
+	hud._energy_bar.show()
+	hud.show_age(ages["bronze_age"])
+	hud._banner._tween.custom_step(AgeBanner.UNROLL)
+	hud._banner._tween.pause()
+	hud._hero_label.modulate.a = 1.0
+	var house: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	house.setup("crystal_shrine", buildings["crystal_shrine"], Vector3i.ZERO, false, village)
+	hud.convert_window.show_building(house)
+	var goals := GoalsWindow.new()
+	hud.add_child(goals)
+	goals.setup(village, GameData.load_json(GameData.MILESTONES_PATH), true)
+	var windows: Array[Control] = [hud.inventory_window, hud.research_tree, hud.magic_tree, hud.class_tree, goals, hud.convert_window, hud.enchant_window,
+		hud.train_window, hud.stock_window, hud.end_window, hud.pause_menu]
+	var rows: Array[Node] = [hud.get_node("TopLeft"), hud.get_node("Bottom"), hud._stock, hud._hotbar, hud._build_bar]
+	for size: Vector2i in [Vector2i(1600, 900), Vector2i(1280, 720), SMALLEST]:  # Oberfläche 80, 100 und 110 %
 		_screen.size = size
-		for on_map: bool in [true, false]:
+		for on_map: bool in [false, true]:
 			hud.set_map_mode(on_map)
-			assert_bool(hud._hint.visible).is_equal(on_map)
-			hud.train_window.show_building(barracks, on_map)
-			await _check(hud.train_window)
-			hud.train_window.open()
+			hud.show_hint("Ein Hinweis, der weit nach links und rechts reicht: verschieben, zoomen, drehen, zurück, ein Gebäude bedienen", INF)
+			hud.train_window.show_building(house, on_map)
 			for i: int in 3:
 				await get_tree().process_frame
-			var area: Rect2 = frame.get_global_rect()
-			if on_map:
-				assert_float(area.end.y).is_less_equal(hud._tiles["barracks"].global_position.y + PictureButton.INSET)  # die letzte Kachel
-				for bar: Control in [hud._health_bar, hud._energy_bar]:
-					assert_bool(area.encloses(bar.get_global_rect()) or not area.intersects(bar.get_global_rect())).override_failure_message(
-						"%s ist halb verdeckt: %s hinter %s" % [bar.name, bar.get_global_rect(), area]).is_true()
-				assert_bool(hud._hint.visible).is_false()
-			else:
-				assert_float(area.get_center().y).is_equal_approx(size.y / 2.0, 1.0)  # bei der Figur steht es in der Mitte
-			hud.train_window.close()
+			var before: Dictionary[Control, Rect2] = _parts_seen(hud)
+			assert_int(before.size()).is_greater(50)
+			for window: Control in windows:
+				var title: String = "%s, %s, Karte: %s" % [window.get_script().get_global_name(), size, on_map]
+				if on_map:
+					hud._tiles["barracks"].mouse_entered.emit()
+				get_tree().paused = window == hud.pause_menu  # die Anzeige steht dort still, weggeräumt wird trotzdem
+				window.call("open")
+				for i: int in 3:
+					await get_tree().process_frame
+				var areas: Array[Rect2] = (window.find_children("*", "WindowFrame", true, false)[0] as WindowFrame).areas()
+				var seen: Dictionary[Control, Rect2] = _parts_seen(hud)
+				var wrong: Array = before.keys().filter(func(part: Control) -> bool:
+					if window == hud.train_window and hud._build_bar.is_ancestor_of(part):
+						return seen.has(part)
+					if areas.any(func(area: Rect2) -> bool: return area.intersects(before[part])):
+						return seen.has(part) and not areas[0].encloses(before[part])  # ganz dahinter ist auch gut: Das Holz ist dicht
+					return part.get_parent() in rows and part is not ProgressBar and not seen.has(part))  # Leben und Energie gehen zusammen
+				assert_array(wrong).override_failure_message("%s: angeschnitten oder grundlos weg: %s" % [title, wrong]).is_empty()
+				assert_bool(hud._about.visible).override_failure_message(title).is_false()
+				assert_bool(seen.has(hud._health_bar)).override_failure_message(title).is_equal(seen.has(hud._energy_bar))
+				window.call("close")
+				await get_tree().process_frame
+				get_tree().paused = false
+				assert_bool(_parts_seen(hud) == before).override_failure_message(title).is_true()
+
+
+## Was von der Anzeige zu sehen ist, ohne Fenster und ohne die Warnung vor einem Angriff (sie liegt darüber): Teil -> wo. Schrift und Bilder
+## haben oben und unten 4 Punkte Luft, und rechts von einer Zahl ist nichts mehr.
+func _parts_seen(hud: Hud) -> Dictionary[Control, Rect2]:
+	var seen: Dictionary[Control, Rect2] = {}
+	for child: Node in hud.get_children():
+		if child == hud._raid_label or not child.find_children("*", "WindowFrame", true, false).is_empty():
+			continue
+		for part: Control in [child] + child.find_children("*", "Control", true, false):
+			var at: Node = part
+			while at is Control and (at as Control).visible and (at as Control).visibility_layer > 0 and (at as Control).modulate.a > 0.0:
+				at = at.get_parent()
+			if at == hud and (part is Label or part is TextureRect or part is ProgressBar or part is PanelContainer or part is Button):
+				seen[part] = part.get_global_rect()
+				if part is Label or part is TextureRect:
+					seen[part] = seen[part].grow_individual(0.0, -4.0, 0.0, -4.0)
+				if part is Label and (part as Label).horizontal_alignment == HORIZONTAL_ALIGNMENT_LEFT:
+					seen[part].size.x = part.get_minimum_size().x
+	return seen
 
 
 ## Auf einem Full-HD-Bildschirm ist die Oberfläche genauso eingeteilt wie auf 1280 x 720, nur größer gezeichnet.
