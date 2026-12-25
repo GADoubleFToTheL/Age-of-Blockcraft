@@ -1,10 +1,12 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Was bringt ein Wachturm? Echte Angreifer, geführt vom Gegner-Volk wie im Spiel, gegen ein Lager mit und ohne Türme und Verteidiger, auf ebenem Boden.
-	## Rest: + so viel ihres Lebens behalten die Verteidiger (Türme und Leute zusammen), − so viel behalten die Angreifer. LAEUFE je Fall (Vorgabe 6).
+	## Rest: + so viel ihres Lebens behalten die Verteidiger (Türme und Leute zusammen), − so viel behalten die Angreifer. LAEUFE je Fall (Vorgabe 6),
+	## AB: erst ab diesem Fall (Vorgabe 0).
 	## Die Angreifer gehen zuerst auf das Haus los, das ihnen am nächsten steht: Steht der Turm „davor“, ist er das, sonst das Lager. Die eigenen Leute stehen
 	## acht Blöcke vor dem Lager, wer angreift, trifft zuerst auf sie.
 	const FAELLE: Array = [  # Angreifer, eigene Leute, Türme davor, Türme neben dem Lager
-		[{"clubman": 4}, {"clubman": 3}, 0, 0], [{"clubman": 4}, {"clubman": 3}, 1, 0], [{"clubman": 4}, {}, 1, 0], [{"clubman": 4}, {}, 2, 0], [{"clubman": 4}, {}, 0, 1], [{"clubman": 8}, {}, 0, 1]]
+		[{"clubman": 4}, {"clubman": 3}, 0, 0], [{"clubman": 4}, {"clubman": 3}, 1, 0], [{"clubman": 4}, {}, 1, 0], [{"clubman": 4}, {}, 2, 0], [{"clubman": 4}, {}, 0, 1], [{"clubman": 8}, {}, 0, 1],
+		[{"clubman": 6, "spearman": 4}, {"clubman": 6}, 0, 0], [{"clubman": 6, "spearman": 4}, {"clubman": 6}, 1, 0], [{"clubman": 6, "spearman": 4}, {"clubman": 6}, 2, 0]]
 	var w: Node; var o: Vector3i
 	func _haus(id: String, wo: Vector3i) -> Building:
 		var data: Dictionary = w._buildings_data[id].duplicate(); data.erase("cost"); data.erase("spawns")
@@ -43,7 +45,7 @@ class Driver extends "res://_schau/helfer.gd":
 			tool.value = 0 if schicht[0] == "" else w._world_access._library.get_model_index_from_resource_name(schicht[0]); tool.do_box(o + Vector3i(-16, schicht[1], -32), o + Vector3i(16, schicht[2], 12))
 		for einheit: Villager in w._ai.village.units.duplicate(): w._ai.village.units.erase(einheit); einheit.queue_free()
 		await _settled(300.0)
-		for fall: Array in FAELLE:
+		for fall: Array in FAELLE.slice(int(OS.get_environment("AB"))):
 			var reste: Array = []; var texte: Array = []
 			for i: int in laeufe:
 				var e: Array = await _kampf(fall); reste.append(e[0]); texte.append("%+.2f (%.0f s, Lager %.0f %%, %d Leute)" % [e[0], e[1], 100.0 * e[2], e[3]])
