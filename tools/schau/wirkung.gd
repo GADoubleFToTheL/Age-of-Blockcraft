@@ -15,10 +15,13 @@ class Driver extends "res://_schau/helfer.gd":
 	class Digger extends Node:
 		var world: Node; var cell: Vector3i; var seconds: float; var many: int; var time: float = 0.0
 		func _process(delta: float) -> void:
-			var player: Player = world._player; var block: Dictionary = world._world_access.blocks[world._world_access.block_at(cell)]; player.swing(); player._interaction._set_progress(time / seconds)
-			if floorf(time / 0.3) > floorf((time - delta) / 0.3): Effects.chips(AABB(Vector3(cell), Vector3.ONE), player._head.global_position, block, many)
+			var player: Player = world._player; var mining: BlockInteraction = player._interaction
+			if time < seconds:
+				player.swing(); mining._cracks.visible = true; mining._cracks.position = Vector3(cell) + Vector3.ONE * 0.5; mining._cracks.material_override.set_shader_parameter("progress", time / seconds)
+				if floorf(time / 0.3) > floorf((time - delta) / 0.3): Effects.chips(AABB(Vector3(cell), Vector3.ONE), player._head.global_position, world._world_access.blocks[world._world_access.block_at(cell)], many)
 			time += delta
-			if time >= seconds: player._interaction._set_progress(0.0); player._interaction._cursor.visible = false; world._world_access.remove(cell); set_process(false)
+			if time >= seconds and mining._cursor.visible: mining._cursor.visible = false; world._world_access.remove(cell)
+			if time >= seconds + BlockInteraction.CRACKS_STAY: mining._cracks.visible = false; set_process(false)
 	func _dig(name: String, block: String, tool: String, seconds: float, steps: Array) -> void:
 		var cell: Vector3i = Vector3i(_at.floor()) + Vector3i(0, 1, -2); _w._world_access.set_block(cell + Vector3i.DOWN, "stone"); _w._world_access.set_block(cell, block)
 		_p.inventory.load_state({}); _p.inventory._slots[0] = {} if tool == "" else {"item": tool, "count": 1}; _p.inventory.select(0); _p._interaction.set_process(false)

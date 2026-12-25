@@ -210,7 +210,10 @@ func test_a_block_cracks_but_a_torch_does_not() -> void:
 		mining._mine_step(cell, 0.001)
 		assert_float(mining._mining_progress).is_greater(0.0)
 		assert_bool(mining._cracks.visible).is_equal(block == "dirt")  # um den Stiel der Fackel hingen sie in der Luft
+		mining._process(0.02)
+		assert_bool(mining._cracks.visible).is_equal(block == "dirt")  # so lange braucht das Gelände, den Block neu zu zeichnen
 		mining._set_progress(0.0)
+		mining._process(BlockInteraction.CRACKS_STAY + 0.01)
 		assert_bool(mining._cracks.visible).is_false()
 		_access.remove(cell)
 
