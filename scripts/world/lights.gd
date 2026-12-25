@@ -10,6 +10,8 @@ static var _distance: float = 160.0  ## Blöcke bis zur Kamera: Weiter weg ist j
 var torches: Dictionary = {}  ## Zelle (Vector3i) -> Block, für den Spielstand
 var _models: Dictionary[Vector3i, Node3D] = {}
 var _world: WorldAccess
+var _sky: SkyMap
+var _night: float = 1.0  ## 0 = Tag, 1 = Nacht
 
 
 ## light: "color", "energy" und "range" aus den Daten.
@@ -36,11 +38,26 @@ static func _fade(lamp: OmniLight3D) -> void:
 
 
 ## saved: torches aus dem Spielstand, in Ständen von früher leer.
-func setup(world: WorldAccess, saved: Dictionary) -> void:
+func setup(world: WorldAccess, saved: Dictionary, sky: SkyMap) -> void:
 	_world = world
+	_sky = sky
 	for pos: Vector3i in saved:
 		_add(pos, saved[pos])
 	world.changed.connect(_on_changed)
+	sky.redrawn.connect(func() -> void: _models.keys().map(_dim))
+
+
+func shine(night: float) -> void:
+	if night != _night:
+		_night = night
+		_models.keys().map(_dim)
+
+
+## Am Tag leuchtet eine Fackel unter freiem Himmel nur schwach ("day" = so viel bleibt), sonst wird das Gras um sie grell gelbgrün.
+func _dim(pos: Vector3i) -> void:
+	var light: Dictionary = _world.blocks[torches[pos]]["light"]
+	var dark: float = maxf(_night, 1.0 - _sky.openness(Vector3(pos) + Vector3.ONE * 0.5))
+	(_models[pos].get_child(-1) as OmniLight3D).light_energy = light["energy"] * lerpf(light["day"], 1.0, dark)
 
 
 func _on_changed(pos: Vector3i) -> void:
@@ -71,3 +88,4 @@ func _add(pos: Vector3i, block_name: String) -> void:
 	add_child(model)
 	torches[pos] = block_name
 	_models[pos] = model
+	_dim(pos)

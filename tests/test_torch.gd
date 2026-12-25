@@ -3,6 +3,13 @@ extends GdUnitTestSuite
 
 const WORLD: PackedScene = preload("res://scenes/world.tscn")
 
+
+## Kein Himmel, nirgends.
+class Cave extends SkyMap:
+	func openness(_place: Vector3) -> float:
+		return 0.0
+
+
 var _world: Node  ## eine ganze Welt mit Figur, für alle Tests hier
 var _access: WorldAccess
 var _feet: Vector3i  ## hier steht die Figur, ringsum ist ebener Boden. Sie schaut waagerecht nach -z
@@ -202,6 +209,28 @@ func test_torches_need_fire() -> void:
 	assert_str(Crafting.problem(recipes["torch"], "", research, _world._buildings_data)).contains("Feuer")
 	research.researched["fire"] = true
 	assert_str(Crafting.problem(recipes["torch"], "", research, _world._buildings_data)).is_empty()
+
+
+## Am Tag unter freiem Himmel leuchtet sie schwächer. Wird es dunkel oder verschwindet der Himmel über ihr, gleich wieder voll.
+func test_it_shines_less_in_daylight() -> void:
+	var cell: Vector3i = _feet + Vector3i(0, 0, -3)
+	_world._daylight.hold(0.35)
+	_world._process(0.0)
+	_access.place(cell, "torch")
+	var light: Dictionary = _access.blocks["torch"]["light"]
+	var lamp: OmniLight3D = _lamps()[0]
+	assert_float(lamp.light_energy).is_equal_approx(light["energy"] * light["day"], 0.001)
+	_world._daylight.hold(0.86)
+	_world._process(0.0)
+	assert_float(lamp.light_energy).is_equal_approx(light["energy"], 0.001)
+	_world._daylight.hold(0.35)
+	_world._process(0.0)
+	assert_float(lamp.light_energy).is_equal_approx(light["energy"] * light["day"], 0.001)
+	var sky: SkyMap = _world._lights._sky
+	_world._lights._sky = auto_free(Cave.new())
+	sky.redrawn.emit()
+	assert_float(lamp.light_energy).is_equal_approx(light["energy"], 0.001)
+	_world._lights._sky = sky
 
 
 ## Was aus dem Krater in den Rucksack kommt, gilt auch für sie: Sie darf nicht vorher umfallen, weil ihr Boden schon weg ist.

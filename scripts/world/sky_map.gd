@@ -3,6 +3,8 @@ extends Node
 ## Wohin kommt Himmelslicht? Dunkel ist es nur unter gewachsenem Boden, und dort auch nicht nahe einer Säule, die jemand von oben her aufgegraben
 ## hat. Ein Bild mit einem Punkt je Blocksäule sagt das den Shadern (assets/skylight.gdshaderinc), openness rechnet dasselbe für einen Ort.
 
+signal redrawn  ## openness kann sich geändert haben
+
 const TILE: int = WorldAccess.SECTION  ## Kantenlänge einer Kachel: So viele Säulen werden auf einmal gerechnet
 const SIZE: int = 256  ## Kantenlänge des Bildes in Säulen
 const SHIFT: int = 32  ## in solchen Schritten folgt es der Kamera
@@ -93,6 +95,7 @@ func _process(delta: float) -> void:
 	if redraw:
 		_texture.update(_image)
 		RenderingServer.global_shader_parameter_set("sky_map_corner", Vector2(_corner))
+		redrawn.emit()
 
 
 static func _nearest(tiles: Array, center: Vector2) -> Vector2i:

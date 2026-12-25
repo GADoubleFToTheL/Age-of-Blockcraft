@@ -213,7 +213,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   `block_library.gd`), denn das Netz des Geländes wirft die gemalten Farben der Ecken weg. Modell und Licht stellt `Lights` auf und räumt sie ab, sobald `WorldAccess.changed`
   die Zelle meldet. Im Spielstand stehen sie als `"lights"`: Das Gelände lädt nur in der Nähe, ihr Licht sieht man weiter. Für `is_solid`, `is_ground` und `raycast` ist sie Luft,
   also für Wege, Pfeile und Klicks in der Karte. Nur wer abbaut oder setzt, trifft sie (`pointed_voxel` mit `torches`). Wer Boden wegnimmt oder wachsen lässt,
-  fragt `WorldAccess.is_torch`. Das Material `flame` bekommt in `Models` den Shader der Flamme.
+  fragt `WorldAccess.is_torch`. Das Material `flame` bekommt in `Models` den Shader der Flamme. Am Tag bleibt unter freiem Himmel
+  nur der Anteil `"day"` ihres Lichts (`Lights.shine`), sonst wird das Gras grell; gerechnet wird das nur, wenn es dunkel oder hell wird oder `SkyMap` sich ändert.
 - **Oberfläche in Punkten:** Sie ist für 1280 × 720 gebaut und wächst mit dem Bildschirm (`[display]` in `project.godot`). Alle Maße im Code sind solche
   Punkte, nur echte Mausbewegungen (`screen_relative`) und nachgestellte Klicks in Tests sind Bildpunkte. Jedes Fenster passt in 1152 × 648 Punkte
   (`tests/test_screen.gd` öffnet alle), lange Listen rollen in einem `FittedScroll`. Bühnen für 3D-Bilder in Fenstern (`SubViewport`) wachsen nicht von

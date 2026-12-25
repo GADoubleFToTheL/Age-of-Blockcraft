@@ -227,6 +227,6 @@
 		"sound": "wood",
 		"model": "torch",
 		"solid": false,
-		"light": {"at": [0.5, 1.15, 0.5], "color": "#ffb870", "energy": 2.0, "range": 5.5}
+		"light": {"at": [0.5, 1.15, 0.5], "color": "#ffb870", "energy": 2.0, "day": 0.33, "range": 5.5}
 	}
 }

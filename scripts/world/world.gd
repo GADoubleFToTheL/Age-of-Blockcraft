@@ -105,14 +105,14 @@ func _ready() -> void:
 	_village.leader = _player  # gegnerische Soldaten greifen auch die Figur an
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
 	_world_access.saved_sections = saved.get("terrain", {})  # bleiben im Stand, auch wenn dort nichts Neues passiert
-	_lights = Lights.new()
-	_lights.name = "Lights"
-	add_child(_lights)
-	_lights.setup(_world_access, saved.get("lights", {}))
 	var sky_map := SkyMap.new()
 	sky_map.name = "SkyMap"
 	add_child(sky_map)
 	sky_map.setup(_world_access)
+	_lights = Lights.new()
+	_lights.name = "Lights"
+	add_child(_lights)
+	_lights.setup(_world_access, saved.get("lights", {}), sky_map)
 	_daylight.follow(_player, sky_map)
 	_world_access.removed.connect(func(pos: Vector3i, block_name: String) -> void:
 		Sounds.at(Sounds.of_block("break", blocks.get(block_name, {})), Vector3(pos) + Vector3.ONE * 0.5))
@@ -271,6 +271,7 @@ func _process(delta: float) -> void:
 		_night = _daylight.night
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
 	var glow: float = smoothstep(0.15, 0.6, _daylight.night)  # in der Dämmerung gehen in den Dörfern die Lichter an
+	_lights.shine(glow)
 	for village: Village in _villages:
 		village.research.add_points(village.research_per_second() * delta)
 		if village.main_building != null:  # die Gegend ums Hauptlager erkunden, ein paar Spalten pro Bild
