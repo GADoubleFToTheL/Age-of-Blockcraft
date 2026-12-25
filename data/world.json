@@ -5,6 +5,23 @@
 		"grow_seconds": 20,
 		"village_clearance": 6
 	},
+	"finds": {
+		"camp": {"name": "Verlassenes Lager", "minute": 5, "distance": [55, 85], "lands": ["forest", "meadow"],
+			"text": "Rauch am Himmel: Dort steht ein verlassenes Lager.",
+			"loot": {"bronze": 10, "flint": 10}},
+		"robbers": {"name": "Räuberlager", "minute": 11, "distance": [70, 110], "lands": ["meadow", "forest"],
+			"text": "Räuber lagern in der Nähe. Sie bewachen eine Kiste.",
+			"calm_text": "Räuber sind weitergezogen. Ihre Kiste steht noch da.",
+			"loot": {"bronze": 10, "iron": 6}, "guards": {"clubman": 3}},
+		"miners": {"name": "Lager der Bergleute", "minute": 28, "distance": [80, 130], "lands": ["rock", "snow"],
+			"text": "Bergleute haben ihr Lager aufgegeben.",
+			"loot": {"iron": 12, "crystal": 4}},
+		"band": {"name": "Räuberbande", "minute": 52, "distance": [90, 140], "lands": ["sand", "forest"],
+			"text": "Eine Räuberbande teilt ihre Beute. Nimm Soldaten mit.",
+			"calm_text": "Eine Räuberbande hat ihre Beute liegen lassen.",
+			"loot": {"iron": 20, "gunpowder": 20}, "points": 30, "guards": {"swordsman": 2, "archer": 3, "clubman": 2}}
+	},
+	"find_site": {"size": [5, 2, 5]},
 	"land": {
 		"water": -5,
 		"hills": {"size": 128, "octaves": 4},

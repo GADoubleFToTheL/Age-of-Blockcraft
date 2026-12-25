@@ -545,6 +545,34 @@ func test_world_data() -> void:
 		assert_float(float(trees.get(key, 0.0))).override_failure_message("world.json: '%s' fehlt" % key).is_greater(0.0)
 
 
+## Funde: Beute, Wachen und Landschaften muss es geben, sonst steht man vor einer leeren Kiste.
+func test_finds_data() -> void:
+	var world: Dictionary = GameData.load_json(GameData.WORLD_PATH)
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	var lands: Array = world["land"]["lands"].map(func(land: Dictionary) -> String: return land["id"])
+	var minute: float = 0.0
+	assert_dict(world["finds"]).is_not_empty()
+	for id: String in world["finds"]:
+		var find: Dictionary = world["finds"][id]
+		var name: String = "world.json, Fund '%s': " % id
+		assert_str(find["name"]).is_not_empty()
+		assert_str(find["text"]).is_not_empty()
+		assert_float(find["minute"]).override_failure_message(name + "steht nicht der Zeit nach").is_greater(minute)
+		minute = find["minute"]
+		assert_float(find["distance"][0]).override_failure_message(name + "zu nah am Dorf").is_greater_equal(Finds.APART)
+		assert_float(find["distance"][1]).is_greater(find["distance"][0])
+		assert_array(find["lands"]).is_not_empty()
+		for land: String in find["lands"]:
+			assert_bool(land in lands).override_failure_message(name + "Landschaft '%s' gibt es nicht" % land).is_true()
+		assert_dict(find["loot"]).is_not_empty()
+		for item_id: String in find["loot"]:
+			assert_bool(_items.has(item_id) and int(find["loot"][item_id]) > 0).override_failure_message(name + "Beute '%s'" % item_id).is_true()
+		assert_bool(find.has("calm_text")).override_failure_message(name + "ohne Gegner fehlt der Text").is_equal(find.has("guards"))
+		for unit_id: String in find.get("guards", {}):
+			assert_bool(int(find["guards"][unit_id]) > 0 and float(units.get(unit_id, {}).get("damage", 0.0)) > 0.0) \
+				.override_failure_message(name + "Wache '%s' kämpft nicht" % unit_id).is_true()
+
+
 ## Regeln der freien Dorfbewohner: Alles Genannte muss es geben und von einem Dorfbewohner abbaubar sein.
 func test_work_data() -> void:
 	var work: Dictionary = GameData.load_json(GameData.WORK_PATH)

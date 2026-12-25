@@ -11,6 +11,7 @@
 			"recipe_time": 0.5,
 			"research_points": 2.0,
 			"regrow_time": 0.5,
+			"find_time": 0.5,
 			"first_attack": 0.5,
 			"attack_pause": 0.5
 		}
@@ -32,6 +33,7 @@
 			"train_time": 1.5,
 			"recipe_time": 1.5,
 			"research_points": 0.67,
+			"find_time": 1.5,
 			"first_attack": 1.5
 		}
 	},

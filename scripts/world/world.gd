@@ -27,6 +27,7 @@ var _buildings_data: Dictionary
 var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände (für den Spielstand)
 var _record: Dictionary  ## woraus diese Welt entsteht (LandGenerator.configure), steht als "world" in den Kopfdaten; {} = die Welt von früher
 var _forest: Forest
+var _finds: Finds  ## null in der Welt von früher
 var _lights: Lights
 var _daylight: Daylight
 var _night: float = 1.0  ## wie dunkel es im letzten Bild draußen war. Bleibt stehen, solange „Es wird dunkel“ noch zu sagen ist
@@ -171,6 +172,11 @@ func _ready() -> void:
 			if _village.main_building != null:  # nur wer sein Lager noch hat, hat den Angriff abgewehrt
 				_village.count("raid"))
 		_add_anchor(_ai.center)
+	if generator is LandGenerator:
+		_finds = Finds.new()
+		_finds.name = "Finds"
+		add_child(_finds)
+		_finds.setup(GameData.load_game(GameData.WORLD_PATH), _world_access, _village, _player, _tell)
 	_village.research.milestone.connect(func(_title: String, points: int) -> void: _player.hero.gain("milestone", points))
 	var errors: int = Program.script_errors
 	if not saved.is_empty():
@@ -300,6 +306,8 @@ func _process(delta: float) -> void:
 			else "Fackeln brauchen die Forschung „Feuer“.") + " Freie Leute bleiben nachts lieber nahe am Lager.")
 	else:
 		_night = _daylight.night
+	if _finds != null:
+		_finds.tick(delta, _play_time)
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
 	var glow: float = smoothstep(0.15, 0.6, _daylight.night)  # in der Dämmerung gehen in den Dörfern die Lichter an
 	_lights.shine(glow)
@@ -575,7 +583,7 @@ func _write_save(cause: String) -> bool:
 	if _reported == "won":
 		header["won"] = true  # fürs Ladebild
 	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "daytime": _daylight.time, "player": _player.save_state(),
-		"villages": _villages.map(_village_state), "forest": _forest.save_state(), "lights": _lights.torches,
+		"villages": _villages.map(_village_state), "forest": _forest.save_state(), "finds": {} if _finds == null else _finds.state, "lights": _lights.torches,
 		"ai": {} if _ai == null else _ai.save_state(),
 		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported, "easiest": _easiest},
 		"guide_done": _guide.done}
@@ -625,6 +633,8 @@ func _restore(saved: Dictionary) -> void:
 		_restore_village(_villages[i], villages[i])
 	_player.load_state(saved.get("player", {}))
 	_forest.load_state(saved.get("forest", {}))
+	if _finds != null:
+		_finds.state = saved.get("finds", {})
 	if _ai != null:
 		_ai.load_state(saved.get("ai", {}))
 		if _reported == "won":

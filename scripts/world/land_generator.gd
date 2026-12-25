@@ -333,6 +333,11 @@ func land_at(x: int, z: int) -> int:
 	return part_at(x >> 4, z >> 4).lands[(z & 15) << 4 | (x & 15)]
 
 
+## Dieselbe Landschaft mit ihrer Kennung aus data/world.json, z. B. "forest".
+func land_name(x: int, z: int) -> String:
+	return _land["lands"][land_at(x, z)]["id"]
+
+
 ## Liegt unter dem obersten Block Lehm? i ist der Platz der Säule in part.
 func _has_clay(part: Part, i: int, x: int, z: int) -> bool:
 	return part.lands[i] < ROCK and part.heights[i] <= CLAY_LINE and _clay_noise.get_noise_2d(x, z) > CLAY_THRESHOLD
