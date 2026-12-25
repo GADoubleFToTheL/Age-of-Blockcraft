@@ -155,6 +155,9 @@ func _ready() -> void:
 		_ai.setup(_world_access, buildings_root, _player.global_position)
 		_ai.building_placed.connect(_on_building_placed)
 		_ai.leader_due.connect(_on_leader_due)
+		_ai.raid_over.connect(func() -> void:
+			if _village.main_building != null:  # nur wer sein Lager noch hat, hat den Angriff abgewehrt
+				_village.count("raid"))
 		_add_anchor(_ai.center)
 	_village.research.milestone.connect(func(_title: String, points: int) -> void: _player.hero.gain("milestone", points))
 	var errors: int = Program.script_errors
@@ -200,7 +203,12 @@ func _ready() -> void:
 	elif not missing.is_empty():
 		note = "Dieser Spielstand stammt aus einer neueren Spielversion. Hier fehlt deshalb etwas: %s.\nStarte am besten die neueste Version%s." \
 			% [missing, " und lade dort auf Platz %d das vorige Spiel" % GameSession.slot if SaveGame.keep_whole(GameSession.slot) else ""]
-	_player.show_message(note, 8.0 if GameSession.slot > 0 and missing.is_empty() else 20.0)
+	var warns: bool = GameSession.slot <= 0 or not missing.is_empty()
+	var goals: int = _village.research.reached.size()
+	for village: Village in _villages:  # alte Stände: Für „Zehn Einwohner“ zählt, wer schon da ist
+		village.research.notice("people", "", village.head_count())
+	if warns or _village.research.reached.size() == goals:  # ein eben erreichtes Ziel bleibt stehen, eine Warnung geht vor
+		_player.show_message(note, 20.0 if warns else 8.0)
 	LoadingScreen.wait_for(_player, _terrain, _viewer.view_distance)
 
 
@@ -407,6 +415,7 @@ func _spawn_unit(building: Building, unit_id: String, job: String) -> void:
 	var roof := Vector3(building.get_aabb().get_center().x, building.origin.y + building.size.y, building.get_aabb().get_center().z)
 	_add_unit(building.village, unit_id, job, roof if free.is_empty() else free[0])
 	building.village.changed.emit()
+	building.village.research.notice("people", "", building.village.head_count())
 
 
 func _add_unit(village: Village, unit_id: String, job: String, at: Vector3) -> Villager:
@@ -425,6 +434,10 @@ func _add_unit(village: Village, unit_id: String, job: String, at: Vector3) -> V
 	else:
 		village.units.append(villager)
 	_watch_enemy(village, villager.died, "enemy", float(data.get("worth", villager.max_health)))
+	villager.died.connect(func() -> void:
+		village.count("lost")
+		for other: Village in village.enemies:
+			other.count("enemy"))
 	return villager
 
 
@@ -436,6 +449,7 @@ func _on_leader_due(unit_id: String) -> void:
 
 ## Der Anführer des Gegners ist besiegt. Wer nicht weiß, dass er wiederkommt, hält das für einen Fehler.
 func _on_leader_fallen() -> void:
+	_village.count("leader")  # vor der Meldung: Dass er wiederkommt, muss stehen bleiben
 	var seconds: int = _ai.leader_returns_in()
 	_tell("Anführer des Gegners besiegt!"
 		+ ("" if seconds == 0 else " In %d Sekunden ist er wieder da, solange ein Lager von ihm steht." % seconds))
@@ -532,7 +546,7 @@ func _may_overwrite(header: Dictionary, cause: String) -> bool:
 
 ## Ein Dorf für den Spielstand. Das Hauptlager als Platz in der Gebäude-Liste (-1 = keins).
 func _village_state(village: Village) -> Dictionary:
-	return {"stock": village.stock.duplicate(), "research": village.research.save_state(),
+	return {"stock": village.stock.duplicate(), "counts": village.counts.duplicate(), "research": village.research.save_state(),
 		"main": village.buildings.find(village.main_building),
 		"buildings": village.buildings.map(func(building: Building) -> Dictionary: return building.save_state()),
 		"units": village.people().map(func(unit: Villager) -> Dictionary: return unit.save_state())}
@@ -586,6 +600,7 @@ func _missing(saved: Dictionary, items: Dictionary) -> String:
 ## Gebäude und Einheiten entstehen ohne Bezahlen, ohne Meilensteine und ohne die Start-Dorfbewohner eines Lagers.
 func _restore_village(village: Village, state: Dictionary) -> void:
 	village.stock = (state.get("stock", {}) as Dictionary).duplicate()
+	village.counts = (state.get("counts", {}) as Dictionary).duplicate()
 	village.research.load_state(state.get("research", {}))
 	var buildings: Array = state.get("buildings", [])
 	for i: int in buildings.size():
