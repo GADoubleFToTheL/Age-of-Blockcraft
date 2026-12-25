@@ -1,6 +1,6 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Alles Kurzlebige (Effects) als Bildfolgen. Aufruf mit EXTRA="--fixed-fps 60": Dann ist ein Schritt genau 1/60 s, egal wie voll der Rechner
-	## ist. Auswahl mit BLICKE: treffer, tod, rand, abbau, farben, geschosse, pfeil, rakete, haus, explosion, nacht, karte,
+	## ist. Auswahl mit BLICKE: treffer, tod, liegen, rand, abbau, farben, geschosse, pfeil, rakete, haus, explosion, nacht, karte,
 	## karte_explosion, karte_haus, fenster, niederlage.
 	## BLICKE="treffer tod" RES=960x540 EXTRA="--fixed-fps 60" tools/schauen.sh <name> tools/schau/wirkung.gd 900
 	const LONG: Array[int] = [0, 2, 6, 12, 21, 36, 60, 90, 132]  # 0,03 bis 2,2 s
@@ -55,6 +55,21 @@ class Driver extends "res://_schau/helfer.gd":
 		if _wants("tod"):
 			var front: Villager = _foe("swordsman", -1.1, 3.8, PI); var side: Villager = _foe("archer", 1.1, 3.8, PI / 2.0); await _f(30)
 			_sheet("tod", await _film(LONG, func() -> void: front.take_damage(1e5, _p); side.take_damage(1e5, _p)), 3)
+		if _wants("liegen"):  # von links: Rücken zur Wand, zur Grube und zum Haus, auf einer Säule, in einem Loch
+			var world: WorldAccess = _w._world_access; var o := Vector3i(_at.floor()); var house: Building = _house("hut", Vector3(0.5, 0.0, -9.0))
+			for x: int in range(-6, -2):
+				for y: int in 3: world.set_block(o + Vector3i(x, y, -6), "stone")
+			for x: int in range(-2, 0):
+				for z: int in range(-8, -5):
+					for y: int in 3: world.remove(o + Vector3i(x, -1 - y, z))
+			world.set_block(o + Vector3i(4, 0, -5), "stone"); world.remove(o + Vector3i(6, -1, -5))
+			for y: int in 2: world.set_block(o + Vector3i(0, y, 0), "stone")
+			await _f(5); await _settled(300.0); _p._put_at(_at + Vector3(0.0, 2.05, 0.0)); _p._head.rotation.x = -0.3; await _f(20)
+			var units: Array = [_foe("spearman", -4.0, 4.7, PI), _foe("clubman", -1.5, 4.5, PI), _foe("swordsman", 1.2, 0.0, PI), _foe("archer", 4.0, 5.0, PI), _foe("pistoleer", 6.0, 5.0, PI)]
+			units[2].global_position.z = house.get_aim_aabb().end.z + 0.45; units[3].global_position.y += 1.0; units[4].global_position.y -= 1.0; await _f(30)
+			_sheet("liegen", await _film([0, 8, 16, 24, 40, 80], func() -> void: units.map(func(unit: Villager) -> void: unit.take_damage(1e5, _p))), 2); await _f(90)
+			house.queue_free(); for y: int in 2: world.remove(o + Vector3i(0, y, 0))
+			_p._put_at(_at + Vector3(0.0, 0.05, 0.0)); _p._head.rotation.x = -0.12; await _f(20)
 		if _wants("rand"):
 			var foe: Villager = _foe("swordsman", 0.0, 2.2, PI); await _f(30)
 			_sheet("rand", await _film([0, 1, 6, 12, 18, 24, 30, 38], func() -> void: _p.take_damage(1.0, foe)), 4); _gone([foe])

@@ -77,7 +77,6 @@ func _add(pos: Vector3i, block_name: String) -> void:
 	if not block.has("model"):
 		return
 	var model: Node3D = Models.open(BlockLibrary.TILE_DIR + block["model"] + ".glb")
-	Models.show_site(model, Vector3.ZERO, true)  # Farben, Nacht und Dunkel im Stollen wie bei einem fertigen Haus
 	for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # nur ein blasser Strich im Gras, aber jede Fackel würde noch einmal je Schattenbild gezeichnet
 	model.position = pos

@@ -125,45 +125,47 @@ Der zweite Lauf gilt für Schritt 2, solange es noch vier Zeitalter gibt. Mit de
 | erster Klick auf eine von beiden | sie bleibt hell | stattdessen in Orange: „Noch einmal klicken: Feldherren gilt für immer, Wächter fällt weg.“ Zeigt die Maus woandershin, ist das vergessen |
 | zweiter Klick | gewählte grün mit Haken, andere blass mit Schloss, statt Preis „nicht gewählt“, Schild grau | „Wächter: … (Du hast „Feldherren“ gewählt)“ |
 
+**Sätze:** Was eine Forschung freischaltet, hängt das Fenster selbst an („Neu: Burg und Ritter.“, aus `"requires_tech"`), hier steht nur der Rest. „Schreiber“ nennt die Schreibstube und „Wächter“ die Burg erst ab Schritt 7, vorher gibt es beide nicht.
+
 | Kennung | Name | Punkte | Kosten | Braucht | Wirkung | Satz für den Spieler |
 |---|---|---|---|---|---|---|
 | | **1 Steinzeit (wie heute)** | | | | | |
 | `stone_tools` | Steinwerkzeug | 10 | 10 Holz 5 Stein | – | `mining_speed` ×1,25 | Figur und Dorfbewohner bauen 25 % schneller ab. |
 | `baskets` | Tragekörbe | 15 | 20 Holz | Steinwerkzeug | `carry_capacity` +5 | Dorfbewohner tragen 5 Stück mehr. |
 | `scaffolding` | Baugerüst | 15 | 20 Holz | Steinwerkzeug | `build_speed` ×1,5 | Baustellen werden 50 % schneller fertig. |
-| `fire` | Feuer | 10 | 10 Holz 3 Feuerstein | – | – | Du kannst Fackeln herstellen. Voraussetzung für die Bronzezeit. |
-| `community` | Dorfgemeinschaft | 25 | 30 Holz 10 Lehm | Feuer | `population` +5 | Platz für 5 Dorfbewohner mehr. |
-| `paths` | Trampelpfade | 15 | 15 Stein | – | `unit_speed` ×1,2 | Dorfbewohner laufen 20 % schneller. |
+| `fire` | Feuer | 10 | 10 Holz 3 Feuerstein | – | – | Voraussetzung für die Bronzezeit. |
+| `community` | Dorfgemeinschaft | 25 | 30 Holz 10 Lehm | Feuer | `population` +5 | Platz für 5 Leute mehr. |
+| `paths` | Trampelpfade | 15 | 15 Stein | – | `unit_speed` ×1,2 | Deine Leute laufen 20 % schneller. |
 | | **2 Bronzezeit** | | | | | |
-| `smelting` | Schmelzen | 20 | 20 Stein 10 Lehm | Feuer | – | Schaltet die Schmelze frei: Sie macht aus Kupfer- und Zinnerz Bronze. |
+| `smelting` | Schmelzen | 20 | 20 Stein 10 Lehm | Feuer | – | Die Schmelze macht aus Kupfer- und Zinnerz Bronze. |
 | `bronze_tools` | Bronzewerkzeug | 30 | 10 Bronze 10 Holz | Steinwerkzeug, Schmelzen | `mining_speed` ×1,25 | Figur und Dorfbewohner bauen noch einmal 25 % schneller ab. |
-| `slings` | **neu** Steinschleudern | 30 | 15 Holz 40 Stein | Steinwerkzeug | – | Die Kaserne bildet Schleuderer aus. Sie kosten fast nur Stein. |
-| `masonry` | **neu** Mauerwerk | 50 | 80 Stein 20 Lehm | Baugerüst | – | Du kannst Wachtürme und Tore bauen. |
+| `slings` | **neu** Steinschleudern | 30 | 15 Holz 40 Stein | Steinwerkzeug | – | Schleuderer kosten fast nur Stein. |
+| `masonry` | **neu** Mauerwerk | 50 | 80 Stein 20 Lehm | Baugerüst | – | Der Wachturm schießt auf Angreifer, durch das Tor kommen nur du und deine Leute. |
 | `scribes` | **neu** Schreiber **Wahl** | 70 | 40 Lehm 20 Holz | – | `research_speed` ×1,33 | Denkerhütte und Schreibstube bringen ein Drittel mehr Forschungspunkte. |
-| `overseers` | **neu** Vorarbeiter **Wahl** | 70 | 60 Holz | – | `mining_speed` ×1,25 `unit_speed` ×1,1 | Deine Leute bauen 25 % schneller ab und laufen 10 % schneller. |
+| `overseers` | **neu** Vorarbeiter **Wahl** | 70 | 60 Holz | – | `mining_speed` ×1,25 `unit_speed` ×1,1 | Figur und Dorfbewohner bauen 25 % schneller ab, deine Leute laufen 10 % schneller. |
 | | **3 Eisenzeit** | | | | | |
-| `iron_working` | Eisenverhüttung | 40 (heute 30) | 20 Stein 10 Bronze | Schmelzen | – | Schaltet den Rennofen frei: Er macht aus Eisenerz Eisen. |
+| `iron_working` | Eisenverhüttung | 40 (heute 30) | 20 Stein 10 Bronze | Schmelzen | – | Der Rennofen macht aus Eisenerz Eisen. |
 | `iron_tools` | Eisenwerkzeug | 60 (heute 40) | 10 Eisen 10 Holz | Bronzewerkzeug, Eisenverhüttung | `mining_speed` ×1,25 | Figur und Dorfbewohner bauen noch einmal 25 % schneller ab. Nötig für Kristallerz. |
-| `stone_houses` | **neu** Steinhäuser | 80 | 100 Stein 30 Lehm | Mauerwerk | – | Du kannst Steinhäuser bauen: Platz für 10 Leute fast ohne Holz. |
+| `stone_houses` | **neu** Steinhäuser | 80 | 100 Stein 30 Lehm | Mauerwerk | – | Ein Steinhaus hat Platz für 10 Leute und kostet kaum Holz. |
 | `guards` | **neu** Wächter **Wahl** | 130 | 150 Stein 20 Feuerstein | – | `tower_damage` ×1,5 `toughness` ×1,5 | Türme und Burg machen 50 % mehr Schaden, alle Gebäude halten 50 % mehr aus. |
 | `warlords` | **neu** Feldherren **Wahl** | 130 | 60 Holz 20 Feuerstein | – | `damage` ×1,2 | Deine Soldaten und du machen 20 % mehr Schaden. |
-| `rune_lore` | Runenkunde | 60 (heute 30) | 3 Kristall | Eisenwerkzeug | – | Schaltet Kristallschrein und Runentisch frei. Verzauberungen der Stufe I. |
+| `rune_lore` | Runenkunde | 60 (heute 30) | 3 Kristall | Eisenwerkzeug | – | Verzauberungen der Stufe I. |
 | | **4 Mittelalter** | | | | | |
-| `castles` | **neu** Burgenbau | 110 | 200 Stein 40 Holz | Steinhäuser | – | Du kannst eine Burg bauen. Dort bildest du Ritter aus. |
-| `crossbows` | **neu** Armbrüste | 150 | 40 Holz 30 Feuerstein | Burgenbau | – | Die Burg bildet Armbrustschützen aus, die Schmiede macht eine Armbrust für dich. |
-| `plate_armor` | **neu** Plattenrüstung | 150 | 25 Eisen | Burgenbau | `armor` +1 | Alle Soldaten bekommen 1 Rüstung mehr. Die Schmiede macht eine Plattenrüstung für dich. |
-| `letters` | **neu** Schreibkunst | 150 | 60 Lehm 40 Holz | – | – | Du kannst eine Schreibstube bauen. Sie bringt noch einmal so viele Forschungspunkte wie die Denkerhütte. |
-| `trade` | **neu** Handel | 120 | 60 Holz 100 Stein | – | – | Du kannst einen Markt bauen, der übrigen Stein gegen Holz tauscht. |
+| `castles` | **neu** Burgenbau | 110 | 200 Stein 40 Holz | Steinhäuser | – | Die Burg schießt auf Angreifer und bildet Ritter aus. |
+| `crossbows` | **neu** Armbrüste | 150 | 40 Holz 30 Feuerstein | Burgenbau | – | Bolzen schlagen durch jede Rüstung. |
+| `plate_armor` | **neu** Plattenrüstung | 150 | 25 Eisen | Burgenbau | `armor` +1 | Alle Soldaten bekommen 1 Rüstung mehr. |
+| `letters` | **neu** Schreibkunst | 150 | 60 Lehm 40 Holz | – | – | Die Schreibstube bringt noch einmal so viele Forschungspunkte wie die Denkerhütte. |
+| `trade` | **neu** Handel | 120 | 60 Holz 100 Stein | – | – | Der Markt tauscht übrigen Stein gegen Holz. |
 | `rune_lore_2` | Runenkunde II | 150 (heute 50, Eisenzeit) | 5 Kristall 20 Mana | Runenkunde | – | Verzauberungen der Stufe II. |
 | | **5 Pulverzeit** | | | | | |
-| `firearms` | Schusswaffen | 100 (heute 50) | 10 Eisen 10 Schwefel | Eisenwerkzeug | – | Schaltet die Pulvermühle frei: Sie macht aus Schwefel und Holz Schießpulver. Dazu Pistole und Kugeln (Schmiede) und den Pistolenschützen (Kaserne). |
-| `machine_guns` | Dauerfeuer | 150 (heute 80) | 20 Eisen 20 Schießpulver | Schusswaffen | – | Maschinengewehr (Schmiede) und MG-Schütze (Kaserne): schießen, solange du die Taste hältst. |
-| `rocketry` | Raketentechnik | 250 (heute 120) | 30 Eisen 40 Schießpulver | Dauerfeuer | – | Raketenwerfer und Raketen (Schmiede) und der Raketenschütze (Kaserne). Explosionen reißen Krater. |
-| `cannon_towers` | **neu** Geschütztürme | 200 | 20 Eisen 200 Stein | Schusswaffen | – | Du kannst Geschütztürme bauen. Ihre Kugeln treffen mehrere auf einmal. |
+| `firearms` | Schusswaffen | 100 (heute 50) | 10 Eisen 10 Schwefel | Eisenwerkzeug | – | Die Pulvermühle macht aus Schwefel und Holz Schießpulver. |
+| `machine_guns` | Dauerfeuer | 150 (heute 80) | 20 Eisen 20 Schießpulver | Schusswaffen | – | Das Maschinengewehr schießt, solange du die Taste hältst. |
+| `rocketry` | Raketentechnik | 250 (heute 120) | 30 Eisen 40 Schießpulver | Dauerfeuer | – | Raketen reißen Krater. |
+| `cannon_towers` | **neu** Geschütztürme | 200 | 20 Eisen 200 Stein | Schusswaffen | – | Die Kugeln des Geschützturms treffen mehrere auf einmal. |
 | `recruits` | **neu** Rekruten **Wahl** | 250 | 150 Holz | – | `population` +10 `train_speed` ×2 | Platz für 10 Leute mehr, und die Ausbildung dauert nur halb so lange. |
 | `elite` | **neu** Garde **Wahl** | 250 | 30 Eisen | – | `damage` ×1,25 `armor` +1 | Deine Soldaten und du machen 25 % mehr Schaden und haben 1 Rüstung mehr. |
 | `rune_mastery` | Runenmeisterschaft | 200 (heute 80, Eisenzeit) | 8 Kristall 40 Mana | Runenkunde II | – | Verzauberungen der Stufe III. |
-| `portal_lore` | **neu** Portalkunde | 250 | 10 Kristall 40 Mana | Runenmeisterschaft | – | Du kannst das Große Portal bauen. Steht es nach dem Einschalten fünf Minuten, hast du es geschafft. |
+| `portal_lore` | **neu** Portalkunde | 250 | 10 Kristall 40 Mana | Runenmeisterschaft | – | Steht das Große Portal nach dem Einschalten fünf Minuten, hast du es geschafft. |
 
 **Warum diese drei Wahlen:** Es geht jedes Mal darum, wen man einsetzt, und beide Seiten stimmen für jemanden.
 

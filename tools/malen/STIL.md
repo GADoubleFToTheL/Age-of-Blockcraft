@@ -171,6 +171,8 @@ Volksfarbe. Alle drei müssen aus der Karte lesbar sein, dort ist ein Haus nur 8
 | Kristallschrein | vier gebogene Pfeiler | großer Kristall |
 | Runentisch | runde Platte, vier Ecksteine | leuchtender Zeichenring, Buch |
 | Pulvermühle | schmaler Giebel, großes Rad | ein großer gezackter Knall auf dem Vordach, orange mit hellem Rand (ein Fass daneben verschwimmt in der Karte zu einem hellen Fleck) |
+| Wachturm | schlanker Steinsockel, breiter Holzkorb, spitzes Dach mit Wimpel | wachsames Auge auf dem Tuch über der Brüstung, dahinter ein Bogenschütze |
+| Tor | zwei Pfeiler mit spitzen Hauben, dazwischen ein Dach aus Tuch | Torbogen aus Keilsteinen (kein Schlüssel: Weiß auf Rot wäre er ein Stadtwappen) |
 
 **Volksfarbe** tragen nur Stoffe (Material `cloth`, hell und neutral gemalt): Banner, Planen, Vorhänge, Kragen. Sie liegt oben, 10 bis 20 % der Fläche in der Karte.
 Das Zeichen darauf ist cremeweiß und besteht aus höchstens neun großen Vielecken, von weitem bleibt sonst nur ein zerknitterter Fleck.

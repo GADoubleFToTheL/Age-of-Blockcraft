@@ -87,12 +87,19 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Laub heller** (25.12.2026, zu 7.3): Die Kronen standen als dunkle, harte Klötze auf der Wiese. Gleiche Blätter, hellere Töne. Zurückdrehen: `FOLIAGE` und `SUNLIT` in `tools/malen/bloecke.py`.
 - **Bilder der neuen Welt** (25.12.2026, zu 7.3 und 7.4): 82 neue Block-Bilder kosten rund 57 MB Grafikspeicher, dafür wiederholt sich kein Muster. Zurückdrehen: weniger Fassungen je Bild in `BLOCKS` (`tools/malen/bloecke.py`).
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
-- **Inhalte der Etappe 7** (25.12.2026, zu 7.5 bis 7.11, noch nicht gebaut): Der ganze Plan mit allen Zahlen und dem Weg zurück steht in `tools/bau/entwurf_7_inhalte.md`, Abschnitt 12. Die wichtigsten Punkte:
+- **Inhalte der Etappe 7** (25.12.2026, zu 7.5 bis 7.11, die Schritte 1 und 2 von 12 sind gebaut): Der ganze Plan mit allen Zahlen und dem Weg zurück steht in `tools/bau/entwurf_7_inhalte.md`, Abschnitt 12. Die wichtigsten Punkte:
   - Forschungspunkte gibt es nur noch aus der Denkerhütte (eine je Dorf), aus Zielen und aus Bronze, Eisen und Kristall, nicht mehr aus Stein, Holz und Erde. Sonst ist nach 20 Minuten alles erforscht.
   - Dreimal wählst du endgültig A oder B: Schreiber oder Vorarbeiter, Wächter oder Feldherren, Rekruten oder Garde. Vor dem zweiten Klick warnt das Fenster.
   - Wachturm und Tor kommen schon in der Bronzezeit, weil der erste Angriff in Minute 20 kommt. Jeder Turm kostet einen Platz im Dorf, sonst gewinnt, wer nur Türme baut.
   - Durch das Mittelalter kommt der Gegner rund zehn Minuten später in die Pulverzeit. Geschenkt bekommt er weiter nichts.
   - Der Gegner darf Magie, aber nur für das Große Portal. Steht seines fünf Minuten, hast du verloren. Auf „Mittel“ kann er frühestens in Minute 118 damit beginnen, auf „Schwer“ in Minute 94.
+- **Knappe Forschungspunkte** (25.12.2026, zu 7.5), das Wichtigste zum Zurückdrehen:
+  - Eine Denkerhütte je Dorf, die Baustelle zählt mit, sonst baut man einfach noch eine: `"limit"` in `data/buildings.json`.
+  - Eine endgültige Wahl braucht zwei Klicks, ein Doppelklick zählt als einer: ohne `"choice"` in `data/techs.json` geht wieder beides.
+  - „Eisenverhüttung“ kostet 40 statt 30 Punkte, „Eisenwerkzeug“ 60 statt 40: `"points"` in `data/techs.json`.
+  - Im Modus „Lang“ gibt es zwei Drittel statt halb so viele Punkte, auch Klassen-Erfahrung, weil Rohstoffe dort auch nichts mehr bringen: `research_points` in `data/modes.json`.
+  - Die Verbesserung des Baumeisters heißt „Vorbild“ statt „Vorarbeiter“, weil jetzt eine Forschung so heißt: ein Wort in `data/classes.json`.
+- **Nachts nahe am Lager** (25.12.2026, zu 4.2): Freie Leute arbeiten nachts zuerst höchstens 24 Blöcke vom Lager weg, aber nur, solange es dort etwas zu tun gibt. Ausschalten: `"night_reach": 1` in `data/work.json`. Zum Ausgleich wachsen Bäume nach 200 statt 240 Sekunden nach: `"regrow_seconds"` in `data/world.json`.
 
 ## Etappe 1 – Reparieren
 
@@ -204,10 +211,10 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - [x] **4.1 Licht, Himmel, Dunkelheit unter Tage** (mittel) – fertig am 25.12.2026, unabhängig geprüft und bestanden
   Ergebnis: Die Sonne wandert in 15 Minuten über den Himmel: morgens golden, mittags weiß, abends orange, danach violette Dämmerung. Die Schatten wandern mit. Darüber ziehen gemalte Haufenwolken, ihre helle Seite zeigt immer zu Sonne oder Mond. Der Dunst hat immer die Farbe des Horizonts. Stein im Schatten ist grau statt hellblau. Unter der Erde wird es hinter dem Eingang über fünf Blöcke dunkel, am Ende einer Treppe mit 16 Stufen ist es noch 38 % so hell wie früher. Die Figur trägt dort von selbst ein warmes Licht. Der Spielstand merkt sich die Tageszeit, alte Stände beginnen am Morgen. Auf dem Messrechner ohne Grafikkarte kostet der Himmel rund 6 % Rechenzeit, die Dunkelheit 2 bis 3 %.
   Zum Ausprobieren: Mit der Spitzhacke eine Treppe schräg nach unten graben, bis es dunkel wird. Nach rund 10 Minuten ist Abend.
-- [~] **4.2 Echte Nacht** (groß, in Teilen) – Nacht, Licht in den Häusern und Fackel gebaut am 25.12.2026. Offen: Leute bleiben nachts nahe am Lager (Schritt E)
+- [~] **4.2 Echte Nacht** (groß, in Teilen) – gebaut am 25.12.2026, unabhängige Nachprüfung am gemeinsamen Stand steht noch aus
   Ergebnis: Auf den Abend folgt eine blaue Nacht mit Mond, Sternen, Mondschatten und Grillen, nach knapp vier Minuten wird es wieder Morgen. In beiden Dörfern gehen in der Dämmerung die Laternen und Feuer an. So findest du jedes fertige Haus auch im Dunkeln, zu Fuß und in der Karte. Neu ist die Fackel: Nach der Forschung „Feuer“ machst du aus Holz und einem Stock drei Stück. Du setzt sie wie einen Block auf den Boden, sie leuchtet immer, auch im Stollen, am hellen Tag im Freien nur schwach, und steht nach dem Laden noch da. Leute laufen hindurch und graben ihr den Boden nicht weg, ein Schlag nimmt sie wieder mit. Ist es dir zu dunkel, macht der neue Regler „Helligkeit“ (Esc, Einstellungen, Allgemein) Nacht und Stollen heller, der Tag bleibt, wie er ist. Alte Spielstände laden wie bisher. 40 Fackeln im Bild kosten auf dem Messrechner rund 9 % Rechenzeit (Grenze: 10 %).
-  Zum Ausprobieren: Neues Spiel, „Feuer“ erforschen (R), dann im Inventar (I) Holz über einen Stock legen: Das gibt drei Fackeln. Nach rund 11 Minuten wird es dunkel. Steck mit den Fackeln einen Weg zum Lager ab und sieh ihn dir mit Tab in der Karte an.
-  Noch offen (Schritt E): Freie Leute bleiben nachts nahe am Lager, Befehle gelten weiter, für den Gegner gilt dasselbe. Fertig, wenn Wirtschaft und Angriffe über 90 Minuten neu gemessen sind und kein Zeitalter mehr als 3 Minuten später kommt als heute. Bauauftrag: `tools/bau/entwurf_4_licht_nacht.md`, Schritt E.
+  Nachts suchen sich deine freien Leute zuerst Arbeit nahe am Lager, höchstens 24 Blöcke weit. Wer noch draußen ist, macht seine Ladung voll und kommt dann heim. Gibt es in der Nähe nichts zu tun, gehen sie so weit wie am Tag, damit niemand herumsteht. Was du befiehlst, gilt auch nachts. Für den Gegner gilt dasselbe. Damit das Holz reicht, wachsen Bäume jetzt nach 3:20 statt 4 Minuten nach. In 14 Messläufen griff der Gegner zur gleichen Zeit an wie vorher, auf „Leicht“ einmal mit etwas weniger Leuten. Das dritte Zeitalter erreicht er auf „Schwer“ knapp zwei und auf „Leicht“ knapp drei Minuten später, auf „Mittel“ gleich. In einem großen Dorf sind ab der dritten Nacht trotzdem viele draußen, weil ihre Treppen dann weit weg liegen.
+  Zum Ausprobieren: Neues Spiel, „Feuer“ erforschen (R), dann im Inventar (I) Holz über einen Stock legen: Das gibt drei Fackeln. Nach rund 11 Minuten wird es dunkel. Steck mit den Fackeln einen Weg zum Lager ab und sieh ihn dir mit Tab in der Karte an. Dort siehst du auch, dass deine freien Leute jetzt rund ums Lager arbeiten.
 - [x] **4.3 Passende Kleidung und Waffen** (mittel) – fertig am 25.12.2026
   Ergebnis: Alle Einheiten, der Anführer und die fünf Klassen sind neu gemacht: Fell, Leinen, Leder, Kettenhemd, Uniformrock, Robe. Jede Figur hat ein eigenes Merkmal, und jeder Soldat hält die Waffe, mit der er kämpft. Die Volksfarbe sitzt nur auf Kleidung und Armbinden, das Gesicht bleibt natürlich, und auch der Krieger ist in der Karte als deiner zu erkennen. Im Schatten werden Figuren 28 % dunkler, vorher blieben sie dort hell.
   Zum Ausprobieren: Neues Spiel: Schon bei der Klassenwahl stehen die neuen Figuren da. Danach in der Kaserne Soldaten ausbilden.
@@ -290,7 +297,10 @@ Bauauftrag für 7.5 bis 7.11: `tools/bau/entwurf_7_inhalte.md` (zwölf Schritte)
 - [ ] **7.4 Baublöcke** (mittel)
   Heute: Nur Erde, Stein, Stamm und Lehm lassen sich setzen.
   Fertig, wenn: Mindestens acht neue mit Rezept, Bild und Ton: Bretter, Ziegel, Bruchstein, Fachwerk, Strohdach, Pflaster, Glas, Laterne. Bild: ein kleines Haus aus sechs Sorten mit Fenster. Tür und Treppe später.
-- [ ] **7.5 Forschung und Vorräte bleiben eine Entscheidung** (mittel)
+- [~] **7.5 Forschung und Vorräte bleiben eine Entscheidung** (mittel) – erster Teil gebaut am 25.12.2026
+  Bisher: Forschungspunkte kommen nur noch aus einer Denkerhütte je Dorf, aus Zielen und aus Bronze, Eisen und Kristall. In der Bronzezeit gibt es die erste endgültige Wahl: „Schreiber“ (die Denkerhütte bringt ein Drittel mehr Punkte) oder „Vorarbeiter“ (schneller abbauen und laufen). Der erste Klick fragt nach, der zweite gilt. Nach einer Stunde liegen in einem gespielten Dorf rund 800 statt 1640 Punkte herum, beim Gegner 751 statt rund 2300. Alte Spielstände laden, behalten ihr Zeitalter und auch mehrere Denkerhütten.
+  Zum Ausprobieren: In der Bronzezeit R drücken und auf „Schreiber“ oder „Vorarbeiter“ klicken.
+  Noch offen: die zweite und dritte Wahl (Eisenzeit, Pulverzeit), lohnende Verwendung für Stein und Lehm (Türme, Burg, neue Häuser), die Grenze von 150 Punkten (nach dem Mittelalter).
   Heute: Ab Minute 20 gibt es Forschungspunkte im Überfluss, am Ende ist immer alles erforscht. Nach einer Stunde lagen im Gegner-Dorf 2.500 bis 5.200 Stein ohne Verwendung.
   Fertig, wenn: Bis Minute 60 nie mehr als 150 Punkte übrig, der Gegner erreicht die Zeitalter höchstens 3 Minuten anders als heute (gemessen). Forschungen in Stufen, an zwei bis drei Stellen eine echte Wahl zwischen A und B, das Fenster sagt warum. Für Stein und Lehm gibt es bis Minute 60 immer eine lohnende Verwendung.
   Hinweis: Die meisten Punkte kommen aus abgelieferten Rohstoffen (`research_value` in `data/items.json`), nicht aus der Denkerhütte. Gemessen wurde bisher nur am Gegner, vorher einmal an einem gespielten Dorf nachmessen.
@@ -306,7 +316,8 @@ Bauauftrag für 7.5 bis 7.11: `tools/bau/entwurf_7_inhalte.md` (zwölf Schritte)
 - [ ] **7.10 Sieg durch das Große Portal** (mittel)
   Heute: Gewinnen kann man nur durch Krieg, die Magie führt zu keinem Ende.
   Fertig, wenn: Ein teures letztes Bauwerk muss nach dem Einschalten fünf Minuten stehen bleiben, dann ist gewonnen (Test, auch dass Zerstören es verhindert). Gilt in „Normal“, „Lang“ und als freiwilliges Ziel in der friedlichen Welt. Der Gegner kann es auch.
-- [ ] **7.11 Mittelalter** (groß, in Teilen)
+- [~] **7.11 Mittelalter** (groß, in Teilen) – Vorarbeit gebaut am 25.12.2026
+  Bisher: Spielstände merken sich ihr Zeitalter jetzt mit Namen statt mit Nummer. So rutscht niemand zurück, wenn das Mittelalter dazwischenkommt. Im Spiel ist davon noch nichts zu sehen.
   Ziel: Das Zeitalter aus dem Konzept zwischen Eisenzeit und Pulverzeit.
   Fertig, wenn: Es ist so gefüllt wie die anderen (7.7), alte Spielstände laden, die Angriffe sind neu gemessen.
 

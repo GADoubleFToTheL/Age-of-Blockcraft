@@ -8,8 +8,10 @@ signal milestone(title: String, points: int)
 
 ## Werte, die Forschung ändern kann ("stat" in techs.json).
 ## luck, move_speed, damage und armor kommen bisher nur von Ausrüstung und Verzauberungen (data/items.json, data/enchantments.json).
-const STATS: Array[String] = ["mining_speed", "carry_capacity", "unit_speed", "population", "build_speed",
+const STATS: Array[String] = ["mining_speed", "carry_capacity", "unit_speed", "population", "build_speed", "research_speed",
 	"luck", "move_speed", "damage", "armor"]
+## Die Zeitalter von Ständen, in denen nur eine Nummer steht (bis zum Mittelalter): Nummer 1 ist das erste. Hier ändert sich nie etwas.
+const OLD_AGES: Array[String] = ["stone_age", "bronze_age", "iron_age", "powder_age"]
 
 var age: int = 1  ## Nummer des aktuellen Zeitalters
 var points: float = 0.0  ## Forschungspunkte
@@ -32,11 +34,14 @@ func _init(techs: Dictionary, ages: Dictionary, items: Dictionary, milestones: D
 
 
 func save_state() -> Dictionary:
-	return {"age": age, "points": points, "researched": researched.duplicate(), "reached": reached.duplicate()}
+	return {"age": age, "age_id": age_id(age), "points": points, "researched": researched.duplicate(), "reached": reached.duplicate()}
 
 
+## Es zählt die Kennung des Zeitalters: Kommt später eins dazwischen, bleibt jeder, wo er war, auch wenn die Nummer dann eine andere ist.
 func load_state(state: Dictionary) -> void:
-	age = int(state.get("age", 1))
+	var number: int = int(state.get("age", 1))
+	var id: String = state.get("age_id", OLD_AGES[clampi(number, 1, OLD_AGES.size()) - 1])
+	age = int(_ages.get(id, {}).get("number", number))
 	points = float(state.get("points", 0.0))
 	researched = (state.get("researched", {}) as Dictionary).duplicate()
 	reached = (state.get("reached", {}) as Dictionary).duplicate()
@@ -91,6 +96,14 @@ func next_age() -> Dictionary:
 	return age_data(age + 1)
 
 
+## Die anderen Seiten derselben Wahl ("choice" in techs.json: alle Seiten nennen denselben Namen). Von ihnen geht nur eine, und die gilt für
+## immer. Leer = keine Wahl.
+func rivals(id: String) -> Array:
+	var choice: String = _techs.get(id, {}).get("choice", "")
+	return [] if choice.is_empty() else _techs.keys().filter(func(other: String) -> bool:
+		return other != id and _techs[other].get("choice", "") == choice)
+
+
 ## Warum diese Forschung (noch) nicht geht; leer = sie geht.
 func research_problem(id: String, village: Village, inventory: Inventory) -> String:
 	var tech: Dictionary = _techs.get(id, {})
@@ -98,6 +111,9 @@ func research_problem(id: String, village: Village, inventory: Inventory) -> Str
 		return "Unbekannte Forschung"
 	if researched.has(id):
 		return "Schon erforscht"
+	for rival: String in rivals(id):
+		if researched.has(rival):
+			return "Du hast „%s“ gewählt" % _tech_name(rival)
 	if int(tech.get("age", 1)) > age:
 		return "Ab " + age_name(int(tech.get("age", 1)))
 	var required: String = _requires_problem(tech.get("requires", []))

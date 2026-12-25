@@ -10,6 +10,27 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+SCHÖNER BAUEN (neu)
+-------------------
+Dein Haus muss nicht mehr aus Erde und Stein sein. Im Inventar (I) stehen
+rechts unten neue Rezepte, alle ohne Werkbank:
+- Fachwerk aus Brettern und Lehm, Lehmputz aus Lehm und Erde, Bruchstein
+  aus Stein und Lehm, Pflaster aus Stein, Holzschindeln aus Brettern.
+- Ziegel brennst du aus Lehm, sobald "Feuer" erforscht ist.
+- Ein Strohdach aus Stroh. Das gibt jedes Gras, das du abschlägst, auch
+  Farn und Schilf.
+- Glas aus Sand, oder aus Feuerstein, wenn es in deiner Welt keinen Sand
+  gibt. Auch dafür braucht es "Feuer". Durch ein Fenster siehst du hinaus,
+  und die Sonne scheint herein.
+- Laternen (oben neben der Fackel) aus Eisen, Glas und einer Fackel, zwei
+  Stück auf einmal. Sie leuchten etwas weiter als Fackeln und stehen wie sie
+  auf festem Boden.
+- Bretter kannst du jetzt auch setzen.
+Aus so vielen Rohstoffen, wie du hineinlegst, werden auch so viele Blöcke
+(nur bei Laternen zwei aus drei Teilen).
+Gefällt dir etwas nicht, schlag es ab: Du bekommst jeden Block ganz zurück,
+egal womit. Stärker als Stein ist keiner davon, sie sind nur schöner.
+
 JEDES SPIEL EINE NEUE WELT (neu)
 --------------------------------
 Jedes neue Spiel beginnt in einer anderen Gegend. Es gibt Wiesen, Nadelwald,
@@ -25,6 +46,10 @@ und dazwischen liegen Seen.
   wegschlagen, dann steht da "Hier würde Wasser einbrechen".
 - Blöcke im Wasser werden ein Weg oder ein Damm. Häuser brauchen einen Block
   Abstand zum Wasser, und Fackeln gehen darin aus.
+- Auf den Wiesen stehen Gras und Blumen, im Nadelwald Farn und Pilze, am See
+  Schilf. Du läufst einfach hindurch, ein Klick nimmt sie weg, und was du
+  darauf setzt oder baust, ersetzt sie. Eine Welt, die du vorher begonnen
+  hast, bleibt ohne.
 - Das Rote Volk wohnt so weit weg wie immer, aber jedes Mal in einer anderen
   Richtung.
 - Deine alten Spielstände behalten ihre Welt, so wie sie war.
@@ -77,9 +102,41 @@ GEBÄUDE UND SOLDATEN ALS BILDER (neu)
   bringt und wie viel noch fehlt.
 - Kaserne und Hütte: Ein Klick auf das Bild bildet einen aus. Blasse Bilder mit
   Schloss kommen später, ab wann, steht darauf.
+- Zeig auf eine Einheit: Darunter steht, wofür sie gut ist, auch wenn du sie
+  noch nicht ausbilden kannst.
 - Runentisch: links wählst du den Gegenstand, rechts stehen die Verzauberungen
   mit ihrem Preis. Ein Klick verzaubert.
 - Kristallschrein: Bilder zeigen, was hineinkommt und was herauskommt.
+
+FORSCHUNGSPUNKTE SIND KNAPP (neu)
+---------------------------------
+Bisher war am Ende immer alles erforscht. Jetzt entscheidest du, was zuerst
+kommt.
+- Punkte bringen deine Denkerhütte (12 je Minute), die Ziele und Bronze, Eisen
+  und Kristall im Lager. Stein, Holz und Erde bringen keine mehr.
+- Jedes Dorf darf eine Denkerhütte haben. Ist sie gebaut, steht unten in der
+  Karte "Steht schon". Stehen in deinem alten Spielstand mehrere, bleiben sie
+  und arbeiten alle weiter.
+- In der Bronzezeit wählst du zum ersten Mal für immer. SCHREIBER: Die
+  Denkerhütte bringt ein Drittel mehr Punkte. VORARBEITER: Alle bauen ein
+  Viertel schneller ab, und deine Leute laufen schneller. Beides geht nicht,
+  dazwischen steht "oder". Darum fragt das Fenster beim ersten Klick noch nach,
+  erst der zweite gilt.
+
+WACHTURM (neu)
+--------------
+Kommt ein Angriff, während du im Stollen bist, passt jetzt jemand auf dein Dorf
+auf.
+- Erforsche in der Bronzezeit "Mauerwerk" (R). Dann steht der Wachturm unten
+  in der Karte (Tab): 20 Holz und 60 Stein.
+- Oben steht ein Wächter mit Bogen. Er schießt alle zwei Sekunden auf den
+  nächsten Angreifer im Umkreis von 14 Blöcken. Durch einen Berg sieht er nicht,
+  und wer rennt, weicht aus.
+- Der Wächter braucht einen Platz im Dorf. Ist alles voll, steht auf der Kachel
+  "Kein Platz": Bau zuerst eine Hütte.
+- Allein hält er einen Angriff nur auf. Zusammen mit deinen Soldaten hilft er
+  viel. Stell ihn dorthin, wo die Angreifer zuschlagen: neben dein Lager.
+- Das Rote Volk baut auch einen, sobald es Eisen verarbeitet.
 
 EIN NEUES ZEITALTER (neu)
 -------------------------
@@ -255,7 +312,7 @@ Alle Einheiten, der Anführer und die fünf Klassen sind neu gemacht:
 
 JEDES HAUS ZEIGT, WAS ES IST (neu)
 ----------------------------------
-Alle elf Gebäude haben ein eigenes Modell. Man erkennt sie am Umriss, auch
+Alle zwölf Gebäude haben ein eigenes Modell. Man erkennt sie am Umriss, auch
 aus der Kartenansicht:
 - Hütte mit Strohhaube, Lager mit Waren und Banner, Schmiede mit Kamin und
   Hammer auf dem First, Kaserne mit Schilden auf dem Dach, Schmelze als runder
@@ -631,7 +688,7 @@ BAUMEISTER
   +  Werkzeugpflege (ab Stufe 1): Deine Werkzeuge und Waffen halten doppelt
      so lang.
   +  Zweite Schicht (ab Stufe 1): Der Arbeitsrausch hält 4 Sekunden länger.
-  +  Vorarbeiter (ab Stufe 4): Der Arbeitsrausch wirkt auch auf deine Leute
+  +  Vorbild (ab Stufe 4): Der Arbeitsrausch wirkt auch auf deine Leute
      im Umkreis von 10 Blöcken.
   +  Große Ladung (ab Stufe 4): Die Sprengladung reißt ein größeres Loch und
      kostet 15 Energie weniger.
@@ -807,9 +864,12 @@ SCHIESSEN:
   Die Waffe behältst du.
 
 DEINE SCHÜTZEN (Kaserne):
-- Pistolenschütze: 5 Eisen, 5 Schießpulver
-- MG-Schütze: 10 Eisen, 10 Schießpulver
-- Raketenschütze: 12 Eisen, 15 Schießpulver
+- Pistolenschütze (6 Eisen, 5 Schießpulver): schnell, schießt nur 8 Blöcke
+  weit. Er schlägt Raketenschützen und verliert gegen MG-Schützen.
+- MG-Schütze (10 Eisen, 10 Schießpulver): langsam, hält aber ganze Trupps auf.
+- Raketenschütze (12 Eisen, 15 Schießpulver): schießt am weitesten und richtet
+  an Gebäuden doppelten Schaden an. Wer näher als 6 Blöcke an ihm dran ist,
+  den kann er nicht treffen: Stell Schwertkämpfer davor.
 - Sie brauchen danach keine Munition.
 - Der Gegner forscht auch so weit, wenn du ihm Zeit lässt!
 
@@ -854,7 +914,8 @@ DAS FENSTER:
 - Beim Schließen wandert alles aus dem Raster zurück ins Inventar.
 
 WO GEHT WAS:
-- Im Inventar (2x2): Bretter, Stöcke, Schaufel, Pfeile, Fackeln.
+- Im Inventar (2x2): Bretter, Stöcke, Schaufel, Pfeile, Fackeln und alles
+  zum Bauen (Fachwerk, Ziegel, Strohdach ...).
 - Werkbank (3x3): alles aus Holz und Stein.
   Stein-Werkzeug erst nach der Forschung "Steinwerkzeug".
 - Schmiede (3x3): zusätzlich alles aus Bronze und Eisen, jeweils nach der
@@ -1026,6 +1087,44 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
    [B][ ][S]
    [I][I][I]
    I = Eisen, S = Stock, B = Bretter
+* Fachwerk x4  (geht überall, auch im Inventar)
+   [P][C]
+   [C][P]
+   P = Bretter, C = Lehm
+* Lehmputz x2  (geht überall, auch im Inventar)
+   [C]
+   [D]
+   C = Lehm, D = Erde
+* Bruchstein x4  (geht überall, auch im Inventar)
+   [S][S]
+   [S][C]
+   S = Stein, C = Lehm
+* Pflaster x2  (geht überall, auch im Inventar)
+   [S][S]
+   S = Stein
+* Holzschindeln x4  (geht überall, auch im Inventar)
+   [P][P]
+   [P][P]
+   P = Bretter
+* Strohdach x4  (geht überall, auch im Inventar)
+   [S][S]
+   [S][S]
+   S = Stroh
+* Ziegel x4  (geht überall, auch im Inventar; nach Forschung "Feuer")
+   [C][C]
+   [C][C]
+   C = Lehm
+* Glas x4  (geht überall, auch im Inventar; nach Forschung "Feuer")
+   [S][S]
+   [S][S]
+   S = Sand
+* Glas x2  (geht überall, auch im Inventar; nach Forschung "Feuer")
+   [F][F]
+   F = Feuerstein
+* Laterne x2  (geht überall, auch im Inventar; nach Forschung "Feuer")
+   [I][ ]
+   [G][T]
+   I = Eisen, G = Glas, T = Fackel
 
 NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
 -----------------------------------------
@@ -1105,7 +1204,6 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
   Da ist alles noch da. Lag auf dem Platz schon ein anderes voriges Spiel,
   ist der volle Stand nur noch eine Datei: slot_1_previous.sav oder die letzte
   mit "replaced". Zurückholen geht wie oben beschrieben.
-- Die Landschaft ist in jedem neuen Spiel dieselbe.
 
 AUS ETAPPE 9: OPTIK
 -------------------
@@ -1167,10 +1265,11 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   * Schwertkämpfer (ab Eisenzeit, nach "Eisenwerkzeug": 10 Holz, 8 Eisen)
   * Bogenschütze (ab Eisenzeit, nach "Eisenverhüttung": 30 Holz, 3 Eisen)
   Jeder Soldat braucht einen Platz im Dorf (Hütten bauen).
-- SOLDATEN greifen Feinde in ihrer Nähe von selbst an. Befehle: in der
-  Kartenansicht auswählen und Rechtsklick auf den Gegner oder sein Gebäude,
-  oder in der Figur-Ansicht mit G auf das, worauf du zielst. Mit F folgen
-  sie dir und verteidigen dich.
+- SOLDATEN greifen Feinde in ihrer Nähe von selbst an. Wird einer aus der
+  Ferne getroffen, gehen alle, die bei ihm bereitstehen, auf den Schützen
+  los. Befehle: in der Kartenansicht auswählen und Rechtsklick auf den Gegner
+  oder sein Gebäude, oder in der Figur-Ansicht mit G auf das, worauf du
+  zielst. Mit F folgen sie dir und verteidigen dich.
 - KLUGE DORFBEWOHNER: Ohne Befehl entscheiden sie selbst. Sie holen, was
   dem Dorf am meisten fehlt (Holz, Stein, Lehm, Feuerstein, später Erz),
   bauen Baustellen von selbst fertig (zwei pro Baustelle) und fliehen vor
@@ -1212,8 +1311,10 @@ AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
 - Oben links stehen jetzt Zeitalter und Forschungspunkte: der Stein mit der
   leuchtenden Spirale, die Zahl steht dahinter.
 - Forschungspunkte bekommst du durch:
-  * die Denkerhütte (40 Holz, 10 Stein): bringt laufend Punkte
-  * Sammeln: jeder Rohstoff, den Dorfbewohner ins Lager bringen
+  * die Denkerhütte (40 Holz, 10 Stein): bringt jede Minute 12 Punkte.
+    Jedes Dorf darf eine haben
+  * Bronze, Eisen und Kristall, sobald sie im Lager ankommen. Stein, Holz
+    und Erde bringen keine Punkte mehr
   * Ziele, z. B. erstes Lager, erster Feuerstein, erstes Kupfer
     (alle stehen auf der Seite "Ziele": Taste R, dann oben "Ziele" anklicken)
 - Taste R öffnet den Forschungsbaum, je Zeitalter eine Spalte. Kästchen

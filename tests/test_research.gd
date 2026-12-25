@@ -50,6 +50,25 @@ func test_research_needs_points_cost_and_requirements() -> void:
 	assert_str(_research.research_problem("baskets", _village, _inventory)).is_empty()
 
 
+## Eins von beiden, und das für immer, auch nach dem Laden.
+func test_a_choice_closes_the_other_side() -> void:
+	assert_array(_research.rivals("scribes")).is_equal(["overseers"])
+	assert_array(_research.rivals("overseers")).is_equal(["scribes"])
+	assert_array(_research.rivals("stone_tools")).is_empty()
+	_research.age = 2
+	_research.points = 500.0
+	_village.stock = {"wood": 500, "clay": 500}
+	assert_str(_research.research_problem("scribes", _village, _inventory)).is_empty()
+	assert_bool(_research.research("overseers", _village, _inventory)).is_true()
+	var loaded := Research.new(_research.get_techs(), GameData.load_json(GameData.AGES_PATH), {})
+	loaded.load_state(_research.save_state())
+	for research: Research in [_research, loaded]:
+		assert_bool(research.researched.has("overseers")).is_true()
+		assert_str(research.research_problem("scribes", _village, _inventory)).is_equal("Du hast „Vorarbeiter“ gewählt")
+		assert_bool(research.research("scribes", _village, _inventory)).is_false()
+		assert_float(research.points).is_equal(430.0)
+
+
 func test_unknown_and_later_age() -> void:
 	assert_str(_research.research_problem("does_not_exist", _village, _inventory)).is_equal("Unbekannte Forschung")
 	var research := Research.new({"later": {"name": "Später", "age": 2}}, GameData.load_json(GameData.AGES_PATH), {})
@@ -83,6 +102,29 @@ func test_advance_to_iron_age() -> void:
 	assert_str(_research.advance_problem(_village, _inventory)).is_equal("Letztes Zeitalter erreicht")
 	_research.age = 3
 	assert_str(_research.mine_problem(GameData.load_json(GameData.BLOCKS_PATH)["crystal_ore"])).is_equal("Braucht die Forschung „Eisenwerkzeug“ (R)")
+
+
+## Kommt ein Zeitalter dazwischen, rücken die Nummern dahinter weiter. Wer schon da war, bleibt trotzdem, wo er war.
+func test_saved_age_survives_a_new_one_in_between() -> void:
+	var today: Dictionary = GameData.load_json(GameData.AGES_PATH)
+	var later: Dictionary = GameData.load_json(GameData.AGES_PATH)
+	for age: Dictionary in later.values():
+		age["number"] = age["number"] + (1.0 if age["number"] >= 3.0 else 0.0)
+	later["between"] = {"name": "Dazwischen", "number": 3}
+	for i: int in Research.OLD_AGES.size():
+		var name: String = today[Research.OLD_AGES[i]]["name"]
+		var research := Research.new({}, later, {})
+		research.load_state({"age": i + 1})  # ein Stand von früher: nur die Nummer
+		assert_str(research.age_name(research.age)).is_equal(name)
+		var saving := Research.new({}, today, {})
+		saving.age = int(today[Research.OLD_AGES[i]]["number"])
+		research.load_state(saving.save_state())  # einer von heute: mit Kennung
+		assert_str(research.age_name(research.age)).is_equal(name)
+		assert_dict(research.save_state()).contains_key_value("age_id", Research.OLD_AGES[i])
+	assert_array(Research.OLD_AGES).is_equal(["stone_age", "bronze_age", "iron_age", "powder_age"])  # so sind die alten Stände entstanden
+	var unknown := Research.new({}, today, {})
+	unknown.load_state({"age": 3, "age_id": "from_a_newer_version"})  # lieber die Nummer als zurück in die Steinzeit
+	assert_int(unknown.age).is_equal(3)
 
 
 func test_mine_and_building_problems() -> void:
@@ -128,19 +170,24 @@ func test_existing_villager_gets_research_at_once() -> void:
 	assert_int(villager._carry_limit()).is_equal(capacity + 5)
 
 
+## Stein, Holz und Erz bringen nichts: Davon kommt genug von selbst. Bronze zählt halb.
 func test_points_from_stock_and_signal_only_on_whole_points() -> void:
+	_research.reached["first_bronze"] = true
 	var counter: Array[int] = [0]
 	_research.changed.connect(func() -> void: counter[0] += 1)
-	_village.add_stock("wood", 5)  # 5 × 0,1 = 0,5
+	for item_id: String in ["wood", "stone", "dirt", "clay"]:
+		_village.add_stock(item_id, 500)
+	assert_float(_research.points).is_equal(0.0)
+	_village.add_stock("bronze", 1)
 	assert_float(_research.points).is_equal_approx(0.5, 0.0001)
 	assert_int(counter[0]).is_equal(0)  # noch kein ganzer Punkt: die Anzeige muss nicht neu
-	_village.add_stock("flint", 2)  # +2, dazu Meilenstein „Erster Feuerstein“ +5
-	assert_float(_research.points).is_equal_approx(7.5, 0.0001)
+	_village.add_stock("flint", 2)  # nur der Meilenstein „Erster Feuerstein“ +5
+	assert_float(_research.points).is_equal_approx(5.5, 0.0001)
 	assert_int(counter[0]).is_greater(0)
 
 
 func test_half_milestone_points_are_rounded_up() -> void:
-	_research._milestones = {"half": {"points": 2.5, "trigger": {"type": "item", "id": "x"}}}  # z. B. Modus „Lang“: 5 × 0,5
+	_research._milestones = {"half": {"points": 2.5, "trigger": {"type": "item", "id": "x"}}}  # wie im Modus „Lang“: 5 × 0,67
 	_research.notice("item", "x")
 	assert_float(_research.points).is_equal(3.0)
 
@@ -172,6 +219,8 @@ func test_research_buildings_only_when_finished() -> void:
 	assert_float(_village.research_per_second()).is_equal(0.0)  # Baustelle
 	study.add_work(study.build_time())
 	assert_float(_village.research_per_second()).is_equal(0.2)  # 12 pro Minute
+	_research.researched["scribes"] = true
+	assert_float(_village.research_per_second()).is_equal_approx(0.2 * 1.33, 0.0001)
 
 
 ## Testwelt nur aus einer Liste von Blöcken, ohne echtes Gelände.

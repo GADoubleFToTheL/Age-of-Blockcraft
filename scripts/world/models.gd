@@ -6,7 +6,7 @@ const WEAPON_DIR: String = "res://assets/weapons/"
 const CLOTH: String = "cloth"  ## so heißt im Modell das Material von Fahnen, Planen und Vorhängen
 const FLAME: String = "flame"  ## so heißt im Modell das Material einer Flamme: Sie bewegt sich
 const SCAFFOLD: String = "site"  ## so heißt im Modell das Gerüst, das nur auf der Baustelle steht
-const Z_CLIP: float = 0.1  ## siehe show_in_front
+const Z_CLIP: float = 0.1  ## siehe near
 const SITE_SHADER: Shader = preload("res://assets/buildings/site.gdshader")
 const HOUSE_SHADER: Shader = preload("res://assets/buildings/house.gdshader")
 const FLAME_SHADER: Shader = preload("res://assets/blocks/flame.gdshader")
@@ -16,11 +16,12 @@ static var _cloths: Dictionary[Color, BaseMaterial3D] = {}  ## Volksfarbe -> Sto
 static var _sites: Dictionary[BaseMaterial3D, ShaderMaterial] = {}  ## Oberfläche aus der Datei -> dieselbe auf der Baustelle
 static var _houses: Dictionary[BaseMaterial3D, ShaderMaterial] = {}  ## und am fertigen Haus
 static var _as_loaded: Dictionary[String, Material] = {}  ## Name -> Oberfläche, wie sie aus der Datei kam, siehe open
-static var _shade: ImageTexture = ImageTexture.create_from_image(_pixel(1.0))  ## siehe shade
+static var _near: Dictionary[Shader, Shader] = {}  ## Shader -> derselbe für die Ich-Sicht, siehe near
 
 
 ## Lädt ein Modell; null, wenn die Datei fehlt. Jede Fläche ist nur von vorn zu sehen: Die Dateien verlangen „von beiden Seiten“, bei dünnen
 ## Teilen liegen Außen- und Innenfarbe aber genau aufeinander, und beide flimmerten durcheinander (so war das Dach der Schmiede rot-grau).
+## Jedes ist gleich gestrichen wie ein fertiges Haus: nachts grauer, im Stollen dunkel, so wie die Welt ringsum.
 static func open(path: String) -> Node3D:
 	if not ResourceLoader.exists(path):
 		return null
@@ -35,25 +36,8 @@ static func open(path: String) -> Node3D:
 			material.cull_mode = BaseMaterial3D.CULL_BACK
 			# Gemalte Schatten stecken in den Farben der Ecken; beim Einlesen vergisst Godot 4.7 sie bei der ersten Fläche jedes Modells.
 			material.vertex_color_use_as_albedo = mesh.mesh.surface_get_format(surface) & Mesh.ARRAY_FORMAT_COLOR != 0
-			shade(material)
+			mesh.set_surface_override_material(surface, _surface_of(material, true))
 	return root
-
-
-## Waffen und alles in der Hand haben keinen eigenen Shader, der ihren Platz in der Welt kennt. Sie teilen sich einen Bildpunkt mit dem Licht dort,
-## wo die Kamera ist (set_shade): So leuchtet unter der Erde nichts heraus.
-static func shade(material: BaseMaterial3D) -> void:
-	material.ao_enabled = true
-	material.ao_texture = _shade
-
-
-static func set_shade(light: float) -> void:
-	_shade.update(_pixel(light))
-
-
-static func _pixel(light: float) -> Image:
-	var image := Image.create_empty(1, 1, false, Image.FORMAT_L8)
-	image.fill(Color(light, light, light))
-	return image
 
 
 ## Waffe, Werkzeug oder Geschoss aus assets/weapons/; null, wenn kein Name genannt ist oder die Datei fehlt.
@@ -76,22 +60,21 @@ static func muzzle_of(root: Node3D) -> Vector3:
 	return front.get_center()
 
 
-## Gegenstand in der Ich-Sicht: er wird gezeichnet, als wäre er näher, damit er nicht in der Wand verschwindet,
-## wenn man direkt davor steht.
+## Gegenstand in der Ich-Sicht. Nur dieses eine Modell ändert sich, die Oberflächen selbst teilen sich alle.
 static func show_in_front(root: Node3D) -> void:
-	_change_materials(root, draw_in_front)
 	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		for surface: int in mesh.mesh.get_surface_count():
-			if mesh.get_active_material(surface).resource_name == FLAME:
-				var flame := ShaderMaterial.new()
-				flame.shader = FLAME_SHADER
-				flame.set_shader_parameter("nearer", Z_CLIP)
-				mesh.set_surface_override_material(surface, flame)
+			var material := mesh.get_active_material(surface).duplicate() as ShaderMaterial
+			material.shader = near(material.shader)
+			mesh.set_surface_override_material(surface, material)
 
 
-static func draw_in_front(material: BaseMaterial3D) -> void:
-	material.use_z_clip_scale = true
-	material.z_clip_scale = Z_CLIP
+## Derselbe Shader für die Ich-Sicht: Er zeichnet, als wäre alles näher, damit es nicht in der Wand verschwindet, wenn man direkt davor steht.
+static func near(shader: Shader) -> Shader:
+	if not _near.has(shader):
+		_near[shader] = Shader.new()
+		_near[shader].code = shader.code.replace("void vertex() {", "void vertex() {\n\tZ_CLIP_SCALE = %s;" % Z_CLIP)
+	return _near[shader]
 
 
 ## Der Platz, den alle Teile unter "root" zusammen einnehmen, in den Maßen von "root".
@@ -152,12 +135,3 @@ static func _surface_of(material: BaseMaterial3D, finished: bool) -> ShaderMater
 		surface.set_meta("own", material)
 		surfaces[material] = surface
 	return surfaces[material]
-
-
-## Ändert die Materialien nur dieses einen Modells (die Vorlage teilen sich alle, deshalb eigene Kopien).
-static func _change_materials(root: Node3D, change: Callable) -> void:
-	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
-		for surface: int in mesh.mesh.get_surface_count():
-			var material := mesh.get_active_material(surface).duplicate() as BaseMaterial3D
-			change.call(material)
-			mesh.set_surface_override_material(surface, material)

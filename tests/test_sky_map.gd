@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Dunkel unter der Erde: Wie hell ist es wo? Nachgestellte Welt, flach, oberster Block bei y = -1. Tief unten bleiben 17 % (mittags).
 
 const CAVE: float = 0.17
-const BLOCKS: Dictionary = {"stone": {}, "log": {"plant": true}}
+const BLOCKS: Dictionary = {"stone": {}, "log": {"plant": true}, "glass": {"material": "glass"}}
 
 
 class FlatLand extends WorldGenerator:
@@ -137,6 +137,9 @@ func test_a_block_on_top_closes_the_hole_and_a_roof_does_not() -> void:
 	world.put(Vector3i(8, -1, 8), "stone")
 	_settle(map)
 	assert_float(_light(map, 8.5, -4.9, 8.5)).is_equal_approx(CAVE, 0.001)
+	world.put(Vector3i(8, -1, 8), "glass")  # durch ein Fenster im Boden fällt Licht
+	_settle(map)
+	assert_float(_light(map, 8.5, -4.9, 8.5)).is_equal(1.0)
 	world.put(Vector3i(8, -1, 8), "")
 	_settle(map)
 	assert_float(_light(map, 8.5, -4.9, 8.5)).is_equal(1.0)

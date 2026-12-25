@@ -264,6 +264,10 @@ func test_the_figure_carries_a_light_underground() -> void:
 	assert_float(clock._lamp.light_energy).is_equal_approx(deep / 2.0, 0.001)
 	clock._process(Daylight.FADE)
 	assert_float(clock._lamp.light_energy).is_equal_approx(deep, 0.001)
+	assert_int(clock._lamp.light_cull_mask & Daylight.HAND_LAYER).is_equal(0)  # die Hand der Ich-Sicht hat ihre eigene, schwächere
+	assert_int(clock._hand_lamp.light_cull_mask).is_equal(Daylight.HAND_LAYER)
+	assert_float(clock._hand_lamp.light_energy).is_equal_approx(deep * Daylight.HAND_LIGHT, 0.001)
+	assert_vector(clock._hand_lamp.global_position).is_equal(clock._lamp.global_position)
 	world._player._set_map_view(true)
 	clock._process(0.0)
 	assert_vector(clock._lamp.position).is_equal(Daylight.MAP_LAMP)  # in der Karte hoch darüber, sonst glühen Helm und Schultern weiß

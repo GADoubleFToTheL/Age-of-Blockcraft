@@ -74,6 +74,7 @@ func test_world_comes_back_as_it_was() -> void:
 	enemy.stock = {"wood": 5}
 	village.research.points = 12.5
 	village.research.researched["stone_tools"] = true
+	village.research.researched["overseers"] = true
 	(village.units[0] as Villager).order_follow(world._player)
 	(village.units[1] as Villager).carried = {"stone": 4}
 	(village.units[1] as Villager).group = 2
@@ -114,6 +115,7 @@ func test_world_comes_back_as_it_was() -> void:
 		assert_float(absf((village.buildings[turned] as Building).global_basis.z.x)).is_equal_approx(1.0, 0.001)
 	assert_dict(village.stock).is_equal({"wood": 77, "stone": 31})  # nichts bezahlt, nichts geschenkt
 	assert_float(village.research.points).is_equal(12.5)  # keine Meilenstein-Punkte ein zweites Mal
+	assert_str(village.research.research_problem("scribes", village, loaded._player.inventory)).is_equal("Du hast „Vorarbeiter“ gewählt")
 	assert_str(village.main_building.building_id).is_equal("storehouse")
 	assert_bool(enemy.main_building != null).is_true()
 	assert_bool(loaded._had_storehouse).is_true()
@@ -339,6 +341,48 @@ func _small_world() -> Node:
 
 func _ground_below(world: Node, map: MapView) -> float:
 	return world._world_access.generator.get_height(floori(map.global_position.x), floori(map.global_position.z)) + 1.0
+
+
+## Weit weg besiegt: Am Lager gibt es zwar immer Boden, gezeichnet ist dort aber noch nichts, ohne Lager fehlt beides. So lange bleibt es
+## schwarz, und niemand läuft blind los.
+func test_it_stays_black_until_the_land_is_drawn() -> void:
+	GameSession.load_save = false
+	var world: Node = _small_world()
+	var player: Player = world._player
+	var dark: ColorRect = player._hurt._dark
+	world._viewer.view_distance = 80
+	for camp: bool in [false, true]:
+		if camp:
+			_place(world, world._village, "storehouse", Vector3i(0, 30, 0), true)
+			world._process(0.0)  # setzt den Anker
+			(world._terrain.get_child(-1) as VoxelViewer).view_distance = 80
+		player._put_at(Vector3(400, 80, 0))
+		for frame: int in 5000:
+			if frame > 3 and VoxelEngine.get_stats()["tasks"].values().max() == 0:
+				break
+			await get_tree().process_frame
+		assert_bool(dark.visible).is_false()
+		player.untargetable = false
+		player.take_damage(1e6)
+		var place: Vector3 = player.global_position
+		await get_tree().process_frame
+		assert_bool(world._world_access.is_visible_around(place, Player.SIGHT)).is_equal(camp)  # am Lager sagt das Gelände ja …
+		assert_bool(player._is_land_drawn()).is_false()  # … und trotzdem ist noch nichts zu sehen
+		Input.action_press("move_forward")
+		for step: int in 2000:
+			if player._ground_loaded:
+				break
+			assert_float(dark.modulate.a).is_equal(1.0)
+			assert_float(player.global_position.distance_to(place)).is_less(0.1)
+			await get_tree().physics_frame
+		Input.action_release("move_forward")
+		assert_bool(player._ground_loaded).is_true()
+		assert_bool(player._is_land_drawn() or player._hurt._waited >= HurtEdge.LONGEST).is_true()
+		assert_bool(dark.visible).is_true()
+		for tween: Tween in get_tree().get_processed_tweens():
+			tween.custom_step(HurtEdge.OPENING + 0.1)  # gleich ganz offen, ohne zu warten
+		assert_bool(dark.visible).is_false()
+	world.free()
 
 
 ## Schieben lässt sich die Karte um die Figur, so weit ihr Auge sieht, bei jeder Sichtweite: von zu Hause immer bis zum Gegner.
@@ -612,7 +656,7 @@ func test_a_click_on_the_map_opens_every_building() -> void:
 	var at := Vector3i(player._map_view.global_position.floor())
 	var on_site: Dictionary = {"storehouse": "Rohstoffe herausnehmen", "workbench": "Herstellen", "smithy": "Herstellen",
 		"rune_table": "Verzaubern", "crystal_shrine": "Umwandeln"}
-	assert_int(world._buildings_data.size()).is_equal(11)
+	assert_int(world._buildings_data.size()).is_equal(12)
 	for id: String in world._buildings_data:
 		var building: Building = _place(world, world._village, id, at, true)
 		_send_away(world)
@@ -1110,6 +1154,20 @@ func test_people_wait_for_a_hut() -> void:
 		_place(loaded, village, "storehouse", at + Vector3i(0, 0, 30), true).take_damage(99999.0)
 		assert_int(village.waiting_units()).is_equal(0)
 		assert_str(label.text).ends_with(" · Leute 9/9")
+
+
+## Türme schießen in der Welt von selbst, der eigene und der des Gegners. Worauf und wie oft, prüft test_tower.
+func test_the_towers_of_both_villages_shoot() -> void:
+	GameSession.load_save = false
+	var world: Node = auto_free(WORLD.instantiate())
+	add_child(world)
+	world._ai._started = true
+	for i: int in 2:
+		var at := Vector3i(10 + 150 * i, 90, 10)  # hoch in der Luft, ohne Berg dazwischen
+		_place(world, world._villages[i], "watchtower", at, true)
+		world._add_unit(world._villages[1 - i], "clubman", "", Vector3(at) + Vector3(6, 0, 0))
+		world._process(0.6)
+		assert_array(world.get_node("Buildings").get_children().filter(func(child: Node) -> bool: return child is Arrow)).has_size(i + 1)
 
 
 ## Heiße Öfen des Magiers: nur die eigenen laufen schneller, nicht die des Gegners.

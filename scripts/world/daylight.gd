@@ -9,6 +9,8 @@ const FADE: float = 0.6  ## Sekunden, in denen die Lampe der Figur auf- oder abb
 const LIT: float = 0.78  ## So viel vom Land liegt in Sonne oder Mond (zwei Kartenbilder: 0,64 und 0,78; der höhere Wert, sonst fiele eine freie Wiese in der Dämmerung zu tief)
 const LOW: float = 20.0  ## Grad: Steht sie tiefer, liegt immer mehr davon in langen Schatten
 const LAMP := Vector3(0.3, 0.2, 0.3)  ## Platz der Lampe vom Kopf aus: hinter der Schulter steckt sie nie in der Wand
+const HAND_LAYER: int = 2  ## Ebene von allem, was man in der Ich-Sicht in der Hand hält
+const HAND_LIGHT: float = 0.5  ## So viel vom Licht der Lampe bekommt es, wie der Boden ein paar Blöcke weiter: Ganz nah davor wäre es nachts heller als am Tag
 const MAP_LAMP := Vector3(0.0, 3.0, 0.3)  ## … und in der Karte: hoch darüber, sonst glühen Helm und Schultern weiß
 
 var time: float = 0.0  ## Anteil des Tages, 0 = Morgen
@@ -21,6 +23,7 @@ var _held: bool = false
 var _sky_step: int = -1
 var _sky_map: SkyMap
 var _lamp: OmniLight3D
+var _hand_lamp: OmniLight3D  ## dieselbe Lampe nur für die Hand der Ich-Sicht
 var _eyes: Camera3D  ## Kamera der Figur: im Kopf oder weiter hinten
 var _dark: float = 0.0  ## 0 = freier Himmel bei Tag, 1 = Nacht oder tief unter der Erde
 var _glow: float = 0.0  ## So weit ist die Lampe an: bei Nacht und unter der Erde schon im Einstieg
@@ -50,6 +53,10 @@ func follow(player: Player, sky_map: SkyMap) -> void:
 	_lamp = OmniLight3D.new()
 	_lamp.light_color = Color.html(_data["figure_light"]["color"])
 	_lamp.omni_attenuation = 0.7
+	_hand_lamp = _lamp.duplicate()
+	_hand_lamp.light_cull_mask = HAND_LAYER
+	_lamp.light_cull_mask &= ~HAND_LAYER
+	_lamp.add_child(_hand_lamp)
 	_lamp.visible = false
 	player.get_node("Head").add_child(_lamp)
 
@@ -79,6 +86,8 @@ func _process(delta: float) -> void:
 		var own_eyes: bool = get_viewport().get_camera_3d() == _eyes
 		_lamp.light_energy = _glow * light["energy" if own_eyes else "map_energy"] * lerpf(light["deep"], 1.0, pow(open, 4.0))  # sonst wäre es unten heller als am Eingang
 		_lamp.omni_range = light["range" if own_eyes else "map_range"]
+		_hand_lamp.light_energy = _lamp.light_energy * HAND_LIGHT
+		_hand_lamp.omni_range = _lamp.omni_range
 		_lamp.visible = _glow > 0.0
 		_lamp.position = LAMP + Vector3.BACK * 0.4 * head.distance_to(_eyes.global_position) if own_eyes else MAP_LAMP
 	_apply()
@@ -87,7 +96,6 @@ func _process(delta: float) -> void:
 func _exit_tree() -> void:
 	RenderingServer.global_shader_parameter_set("cave_light", 1.0)  # im Startbildschirm ist Tag, und er liegt nicht unter der Erde
 	RenderingServer.global_shader_parameter_set("night_grey", 0.0)
-	Models.set_shade(1.0)
 	_smoke.albedo_color = Color.WHITE
 
 
@@ -147,7 +155,6 @@ func _apply() -> void:
 	# Tief unter der Erde ist es zu jeder Tageszeit gleich dunkel
 	var cave_light: float = minf(1.0, _data["cave_light"] / ((now["ambient"] as Color).srgb_to_linear().get_luminance() * now["ambient_energy"]))
 	RenderingServer.global_shader_parameter_set("cave_light", cave_light)
-	Models.set_shade(lerpf(cave_light, 1.0, open))
 	RenderingServer.global_shader_parameter_set("night_grey", _data["night_grey"] * night)
 	var seen: Environment = _environment if camera == null or camera.environment == null else camera.environment
 	var ground: Color = Color.WHITE if seen == _environment else now["map_ground"]  # nur die Karte hat eine eigene Umgebung

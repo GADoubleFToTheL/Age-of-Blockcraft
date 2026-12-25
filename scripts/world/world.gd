@@ -219,6 +219,8 @@ func _ready() -> void:
 	if warns or _village.research.reached.size() == goals:  # ein eben erreichtes Ziel bleibt stehen, eine Warnung geht vor
 		_player.show_message(note, 20.0 if warns else 8.0)
 	LoadingScreen.wait_for(_player, _terrain, _viewer.view_distance)
+	if LoadingScreen.is_open():
+		Effects.rehearse(_units_data)
 
 
 func _exit_tree() -> void:
@@ -295,7 +297,7 @@ func _process(delta: float) -> void:
 			save_game("auto")
 	if _night <= 0.1 and _daylight.night > 0.1 and _daylight.night < 1.0 and not _told_dusk and _lights.torches.is_empty():
 		_told_dusk = _tell("Es wird dunkel. " + ("Fackeln (Holz über Stock) machen Licht." if _village.research.researched.has("fire")
-			else "Fackeln brauchen die Forschung „Feuer“.") + " Freie Leute bleiben nachts nahe am Lager.")
+			else "Fackeln brauchen die Forschung „Feuer“.") + " Freie Leute bleiben nachts lieber nahe am Lager.")
 	else:
 		_night = _daylight.night
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
@@ -313,6 +315,7 @@ func _process(delta: float) -> void:
 					_player.inventory if village == _village else null):
 				Sounds.at(String((building as Building).data.get("sound", "")), building.global_position)
 			(building as Building).shine(glow)
+			(building as Building).tick_tower(delta, _world_access)
 			_move_in(building as Building)  # seit dem letzten Bild kann ein Platz frei geworden sein
 			var trained: String = (building as Building).tick_training(delta, _units_data)
 			if not trained.is_empty():

@@ -37,6 +37,17 @@ func test_block_without_picture_keeps_its_colour() -> void:
 	assert_int(BlockLibrary.picture_stack().get_layers()).is_greater(1)
 
 
+## Durch ein Fenster sieht man, gehen und schießen kann niemand hindurch. Jede Seite zeigt das ganze Bild, und gezeichnet wird es nach dem Wasser dahinter.
+func test_glass_is_a_clear_wall() -> void:
+	var library: VoxelBlockyLibrary = BlockLibrary.build(GameData.load_json(GameData.BLOCKS_PATH))
+	var glass := library.models[library.get_model_index_from_resource_name("glass")] as VoxelBlockyModelCube
+	var water := library.models[library.get_model_index_from_resource_name("water")] as VoxelBlockyModelCube
+	assert_int(glass.collision_mask).is_equal(1)
+	assert_bool(glass.is_mesh_collision_enabled(0)).is_true()
+	assert_that(glass.atlas_size_in_tiles).is_equal(Vector2i.ONE)
+	assert_int(glass.get_material_override(0).render_priority).is_greater(water.get_material_override(0).render_priority)
+
+
 func test_block_faces_come_from_the_data() -> void:
 	assert_array(BlockLibrary.faces_of({"texture": "stone"})).is_equal(["stone", "stone", "stone"])
 	assert_array(BlockLibrary.faces_of({"texture": {"top": "a", "side": "b", "bottom": "c"}})).is_equal(["a", "b", "c"])

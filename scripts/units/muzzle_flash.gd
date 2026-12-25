@@ -5,6 +5,8 @@ extends Node3D
 
 const SECONDS: float = 0.05
 const COLOR := Color(1.0, 0.72, 0.35)
+const LIGHT: float = 0.4  ## so hell macht er die Umgebung: selbst im schwarzen Stollen noch kein Blitz (Helligkeitssprung unter 0,1)
+const AFTERGLOW: float = 0.3  ## Sekunden, bis das Licht wieder aus ist: länger als jede Pause im Dauerfeuer
 const FRONT: Texture2D = preload("res://assets/effects/flash_front.png")  ## Stern, von vorn und hinten gesehen
 const SIDE: Texture2D = preload("res://assets/effects/flash_side.png")  ## Feuerzunge, von der Seite gesehen
 
@@ -12,6 +14,19 @@ static var _materials: Dictionary = {}  ## einmal angelegt und behalten: sonst b
 
 var _left: float = SECONDS
 var _drawn: bool = false
+
+
+## Das Licht auf Wänden und Boden, eins je Waffe. Bei Dauerfeuer brennt es durch, denn von mehr als drei Blitzen in der Sekunde werden manche
+## Menschen krank (siehe Figure.FLASH_PAUSE).
+class Shine extends OmniLight3D:
+	var steady: float = 0.0  ## so lange brennt es noch gleich hell
+
+	func _process(delta: float) -> void:
+		steady -= delta
+		if steady <= 0.0:
+			light_energy -= LIGHT / AFTERGLOW * delta
+		if light_energy <= 0.0:
+			queue_free()
 
 
 ## at: Mündung in den Maßen der Waffe (siehe Models.muzzle_of). in_front: Waffe der Ich-Sicht (siehe Models.show_in_front).
@@ -25,14 +40,23 @@ static func fire(weapon: Node3D, at: Vector3, size: float, in_front: bool = fals
 	for side: float in [0.0, PI / 2.0]:  # zwei gekreuzte Zungen nach vorn (-Z): von jeder Seite ist eine zu sehen
 		var along := Basis(Vector3.BACK, turn + side) * Basis(Vector3.RIGHT, -PI / 2.0)  # im Bild zeigt die Zunge nach oben
 		flash._add_quad(_material(SIDE, in_front), Vector2.ONE * size * 1.4, Transform3D(along, Vector3.FORWARD * size * 0.6))
-	var light := OmniLight3D.new()
-	light.light_color = COLOR
-	light.light_energy = 0.8
-	light.omni_range = size * 8.0
-	flash.add_child(light)
-	weapon.add_child(flash)
-	flash.position = at
-	flash.scale = Vector3.ONE / weapon.global_basis.get_scale()  # die Größe gilt in Blöcken, egal wie groß die Waffe ist
+	_place(flash, weapon, at)
+	var shine := weapon.get_node_or_null(^"Shine") as Shine
+	if shine == null:
+		shine = Shine.new()
+		shine.name = &"Shine"
+		shine.light_color = COLOR
+		shine.omni_range = size * 8.0
+		_place(shine, weapon, at)
+	else:
+		shine.steady = AFTERGLOW
+	shine.light_energy = LIGHT
+
+
+static func _place(node: Node3D, weapon: Node3D, at: Vector3) -> void:
+	weapon.add_child(node)
+	node.position = at
+	node.scale = Vector3.ONE / weapon.global_basis.get_scale()  # die Größe gilt in Blöcken, egal wie groß die Waffe ist
 
 
 static func _material(texture: Texture2D, in_front: bool) -> StandardMaterial3D:
@@ -47,7 +71,8 @@ static func _material(texture: Texture2D, in_front: bool) -> StandardMaterial3D:
 	material.albedo_texture = texture
 	material.albedo_color = COLOR
 	if in_front:
-		Models.draw_in_front(material)
+		material.use_z_clip_scale = true
+		material.z_clip_scale = Models.Z_CLIP
 	_materials[key] = material
 	return material
 

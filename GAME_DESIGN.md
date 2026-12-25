@@ -88,6 +88,7 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
 Gilt für dich und das Gegner-Volk gleich:
 - Jeder Sammler und jeder Soldat braucht einen Platz. Anfangs hat ein Dorf 4, jede Hütte bringt 5 dazu, die Forschung
   „Dorfgemeinschaft“ noch einmal 5. Wer gerade ausgebildet wird, hat seinen Platz schon. Der Anführer braucht keinen.
+- Auch der Wächter im Wachturm braucht einen Platz, schon ab der Baustelle. In einem vollen Dorf geht deshalb kein Turm.
 - Jedes fertige Lager bringt zwei Sammler mit. Ist für sie kein Platz, warten sie und kommen, sobald einer frei wird: weil eine
   Hütte fertig ist, durch die Forschung oder weil jemand gefallen ist. Wird das Lager vorher zerstört, kommen sie nicht mehr.
 - Eine Hütte bringt von sich aus niemanden mit, bildet aber Sammler aus: 15 Holz, 15 Sekunden (`gatherer` in `data/units.json`). So ersetzt
@@ -125,8 +126,8 @@ Man muss nicht beides voll ausbauen. Wer stark auf Magie geht, ist in Technik la
 | # | Zeitalter | Neue Blöcke | Gebäude / Einheiten | Schlüssel-Forschungen |
 |---|---|---|---|---|
 | 1 | Steinzeit | Holz, Stein, Erde, Lehm, Feuerstein | Hütte, Lager; Sammler, Keulenkämpfer | Steinwerkzeug, Feuer |
-| 2 | Bronzezeit | Kupfererz, Zinnerz, Bronze, Ziegel | Schmelze, Kaserne; Speerträger | Bronzewerkzeug, Ziegelbau |
-| 3 | Eisenzeit | Eisenerz, Bruchsteinmauer, **Kristallerz** | Schmiede, Turm; Schwertkämpfer, Bogenschütze | Eisenwerkzeug, Mauerbau, *Magie freischalten* |
+| 2 | Bronzezeit | Kupfererz, Zinnerz, Bronze, Ziegel | Schmelze, Kaserne, Wachturm; Speerträger | Bronzewerkzeug, Mauerwerk, Ziegelbau |
+| 3 | Eisenzeit | Eisenerz, Bruchsteinmauer, **Kristallerz** | Schmiede; Schwertkämpfer, Bogenschütze | Eisenwerkzeug, *Magie freischalten* |
 | 4 | Mittelalter | Stahl, Burgstein, Glas | Burg, Belagerungswerkstatt; Ritter, Katapult | Stahl, Rammbock, Armbrust |
 | 5 | Renaissance | Schwefel, Salpeter, Schießpulver, Messing | Pulvermühle, Hafen; Musketier, Kanone | Schießpulver, Feuerwerk *(erste Rakete!)* |
 | 6 | Industrie | Kohle, Koks, Gusseisen, Beton | Fabrik, Kraftwerk, Schienen; Gewehrschütze, Dampfpanzer | Dampfkraft, Elektrizität |
@@ -193,11 +194,21 @@ Einheitentypen** („alle Schwertkämpfer: Schärfe I").
 
 **Forschungsbaum (Taste R):** Forschungen kosten **Forschungspunkte** und etwas Rohstoffe und wirken sofort.
 Punkte gibt es durch:
-- **Forschungsgebäude** (Denkerhütte): Punkte pro Sekunde
-- **Sammeln:** jeder Rohstoff, der im Dorf-Vorrat ankommt, bringt etwas (`research_value` in `items.json`)
-- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 25 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
+- **Denkerhütte:** 12 Punkte je Minute, und jedes Dorf darf nur eine haben (`"limit"` in `buildings.json`, die Baustelle zählt schon). Wer aus
+  einem alten Spielstand mehrere hat, behält sie, und alle arbeiten. Eine neue geht erst, wenn keine mehr steht
+- **Seltenes:** Bronze und Eisen bringen einen halben Punkt, sobald sie im Dorf-Vorrat ankommen, Kristall einen ganzen (`research_value` in
+  `items.json`). Stein, Holz, Lehm, Erde, Sand und Erze bringen nichts
+- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 26 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
   Leute), Rohstoffe (z. B. erstes Kupfer, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
+
+Punkte sind knapp, man muss sich entscheiden: Sie kommen aus Zeit und aus Taten, nicht aus Abraum.
+
+**Eins von beiden:** An einer Stelle wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (die Denkerhütte bringt
+ein Drittel mehr Punkte, gut für Magie) oder **Vorarbeiter** (alle bauen 25 % schneller ab, die Leute laufen 10 % schneller, gut für ein großes Heer).
+Beide Kacheln stehen direkt untereinander, auf der Fuge sitzt das Schild „oder“. Der erste Klick fragt nach („Noch einmal klicken: … gilt für immer,
+… fällt weg.“), der zweite gilt, ein Doppelklick zählt als einer. Die andere Seite bleibt danach zu („nicht gewählt“), auch nach dem Laden. Weitere
+Wahlen kommen mit Eisenzeit und Pulverzeit.
 
 Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
 stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte und zeigt seinen Preis immer; fehlt noch eine Forschung, hängt
@@ -217,7 +228,7 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 - Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte. Ziehen mit
   gehaltener Taste geht auch: Losgelassen wird über dem Feld, in das der Stapel soll.
 - Rechts im Fenster stehen alle Rezepte als Bilder (`data/recipes.json`, eigene Rezepte), jede Gruppe in eigenen Reihen: Grundlagen, Holz,
-  Stein, Bronze, Eisen, Pulver. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt, bei einer
+  Stein, Bronze, Eisen, Pulver, Bauen. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt, bei einer
   Forschung auch die Taste dorthin. Es zählt nur, was man bei sich hat; liegt Fehlendes im Dorf-Vorrat, steht dabei, dass man es am Lager holt. Ein Klick legt das Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Was von etwas anderem noch dort
   liegt, geht dabei zurück ins Inventar; passt es nicht hinein, bleibt alles, wie es ist. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Stein-Werkzeug braucht die Forschung Steinwerkzeug. Bronze und Eisen gehen nur an der Schmiede und nach der
@@ -226,13 +237,23 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
   Linksklick ein Stapel, Rechtsklick ein Stück.
 - Reihenfolge am Anfang: Holz mit der Hand → Bretter → Stöcke → Werkbank → Holz-Spitzhacke → Stein.
 
+**Baublöcke** machen ein selbst gebautes Haus schön, stärker als Stein ist keiner. Alle gehen im Inventar, ohne Werkbank (Gruppe „Bauen“):
+- Aus Lehm und dem, was man ohnehin hat: Fachwerk (Bretter, Lehm), Lehmputz (Lehm, Erde), Bruchstein (Stein, Lehm). Pflaster aus Stein, Holzschindeln aus
+  Brettern. Ziegel aus Lehm brauchen die Forschung „Feuer“. Bretter lassen sich jetzt auch setzen.
+- Strohdach aus Stroh: Das gibt jedes Gras, das man wegschlägt, auch Farn und Schilf. In einer Welt von früher wächst keins, dort geht nur dieses Dach nicht.
+- Glas aus Sand, in Welten ohne Sand aus Feuerstein, beides nach „Feuer“. Man sieht hindurch, und die Sonne scheint durchs Fenster ins Zimmer. Für alle
+  anderen ist es ein fester Block.
+- Laternen, zwei aus Eisen, Glas und Fackel: Sie leuchten einen Block weiter als eine Fackel und verhalten sich sonst wie sie (6g).
+- Es werden so viele Blöcke, wie Rohstoffe hineingehen (nur bei Laternen zwei aus drei Teilen), und jeder kommt beim Abbauen ganz zurück, egal womit:
+  Umbauen kostet nichts.
+
 **Werkzeug in der Hand.** Spitzhacke, Axt und Schaufel gibt es in Holz, Stein, Bronze und Eisen (Stufe 1–4).
 - Jeder Block nennt in `blocks.json` seine Werkzeug-Art (`tool`) und die nötige Stufe (`tool_level`).
 - Die passende Art baut schneller ab. Stein und Erz geben nur mit einer Spitzhacke ab der nötigen Stufe etwas her;
   sonst dauert es lange und es gibt nichts.
 - Wer mitten im Abbauen ein anderes Feld der Schnellleiste wählt, fängt den Block von vorn an.
 - In der Ich-Sicht sieht man immer die eigene Hand im Ärmel der Klasse, auch wenn sie leer ist. Sie wippt im Takt der Schritte, bleibt beim Springen zurück,
-  federt beim Landen und stößt beim Schuss zurück. Die Kamera wackelt dabei nie.
+  federt beim Landen und stößt beim Schuss zurück. Die Kamera wackelt dabei nie. Was in der Hand liegt, sieht aus wie in der Welt: nachts grauer, unter der Erde dunkel.
 - Von außen haben Sprung und Fall je eine eigene Haltung, bei der Figur und bei allen Leuten. Eine Stufe hinunter zählt nicht als Fall.
 - Für die Figur zählt das Werkzeug in der Hand. Für Dorfbewohner und das Gegner-Volk zählt weiter die Forschung.
 
@@ -272,7 +293,7 @@ Teilen.
   - Schnell: alles doppelt so schnell; wer zuerst die Bronzezeit erreicht, gewinnt (Hauptlager zerstören zählt auch).
     Der Gegner erreicht sie auf „Mittel“ nach etwa 15 Minuten (`after` im Bauplan in `data/ai.json`).
   - Normal: Hauptlager des Gegners zerstören.
-  - Lang: langsamer; alle Gebäude des Gegners zerstören.
+  - Lang: Bauen, Ausbilden und Schmelzen dauern anderthalbmal so lang, Forschungspunkte gibt es zwei Drittel so viele; alle Gebäude des Gegners zerstören.
   - Endlose Welt: kein Spielende, mit Gegner. Endlose Welt, friedlich: ohne Gegner (`"enemy": false`).
 - Gespeichert wird automatisch alle 5 Minuten (`autosave_minutes` in `data/settings.json`), beim Beenden und von Hand
   im Menü (Esc). Im Spielstand: Schwierigkeitsgrad, geändertes Gelände, Figur mit Inventar, Klasse, Erfahrung und Klassenbaum, beide Dörfer (Vorrat, Gebäude, Baustellen,
@@ -327,7 +348,16 @@ Teilen.
   Gebäuden und Bäumen bleibt stehen. Gesprengte Blöcke geben nichts her.
 - **Einheiten:** Pistolenschütze, MG-Schütze und Raketenschütze aus der Kaserne. Sie kosten Eisen und Schießpulver,
   brauchen danach aber keine Munition (wie der Bogenschütze). Auch das Gegner-Volk steigt so weit auf.
-- **Mündungsfeuer:** kurzer Lichtblitz an der Waffe bei jedem Schuss, bei der Figur und bei allen Schützen (`"flash"` = Größe in Blöcken).
+- **Jede ist gegen jemanden gut:** Rüstung zieht von jedem Treffer etwas ab, viele kleine Treffer prallen also an ihr ab, ein großer nicht.
+  - Pistolenschütze: der Schnellste, muss aber bis auf 8 Blöcke heran. Schlägt Raketenschützen, verliert gegen MG-Schützen.
+  - MG-Schütze: hält aus 16 Blöcken ganze Trupps auf, läuft aber am langsamsten.
+  - Raketenschütze: schießt mit 20 Blöcken am weitesten und richtet an Gebäuden doppelten Schaden an (`"building_factor"`). Wer näher als
+    6 Blöcke steht, den trifft er nicht (`"min_range"`), an einem Gebäude darf er direkt danebenstehen. Er braucht jemanden vor sich.
+  - Gemessen bei gleichem Eisen (60 je Seite), egal wer angreift: siehe `tools/messen/messwerte.txt`, „Rollen der Einheiten“.
+- **Wird einer getroffen, wehrt sich der ganze Trupp:** Wer bereitsteht, folgt oder vorrückt, geht auch auf einen Schützen los, der weiter weg
+  steht, als er selbst sieht, und wer bei ihm bereitsteht, geht mit.
+- **Mündungsfeuer:** kurzer Feuerstoß an der Waffe bei jedem Schuss, bei der Figur und bei allen Schützen (`"flash"` = Größe in Blöcken). Sein Licht
+  auf Wänden und Boden brennt bei Dauerfeuer gleichmäßig durch, es flackert nie.
 - **Daten:** Waffe der Figur = Block `"ranged"` bei `"equipment"` in `items.json`, Einheit = `"ranged"` in `units.json`,
   Explosion = `"explosion": {radius, edge_damage, crater, color}`. Eine weitere Schusswaffe braucht nur Daten.
 
@@ -428,7 +458,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   Der kürzeste Klick nimmt sie zurück. Sie leuchtet immer, gut fünf Blöcke weit, im Freien und im Stollen, am hellen Tag im Freien nur schwach. Leute, Pfeile und Klicks in der
   Karte gehen hindurch, und neben ihr wachsen Bäume nach. Auf dem Platz eines gefällten Baums hält sie ihn nur auf, bis sie weg ist.
   Freie Leute graben nicht unter ihr. Wer selbst den Boden darunter weggräbt oder ein Haus darüberbaut, verliert sie; eine Sprengung bringt sie ins Inventar. Der Gegner stellt keine auf.
-- Am ersten Abend jedes Spielstarts sagt ein Hinweis, dass Fackeln Licht machen und freie Leute nahe am Lager bleiben, aber nur, solange keine Fackel steht.
+- Am ersten Abend jedes Spielstarts sagt ein Hinweis, dass Fackeln Licht machen und freie Leute lieber nahe am Lager bleiben, aber nur, solange keine Fackel steht.
 - Auf die Arbeit wirkt nur die Nacht: Freie Leute suchen sie sich dann zuerst nahe am Lager (2b). Am Kampf ändern Tageszeit und Dunkelheit nichts.
 - **Unter der Erde ist es dunkel.** In Treppe und Stollen nimmt das Licht hinter dem letzten Stück Himmel über fünf Blöcke ab. Tief unten ist es zu
   jeder Tageszeit gleich dunkel. Offene Gruben, Krater, der Platz unter Laub und selbst gebaute Hütten bleiben so hell wie draußen.
@@ -451,9 +481,11 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 
 ## 6i. Was man sieht: Treffer, Besiegte, Abbau, Explosionen
 - **Getroffen:** Die Gestalt blitzt kurz hell auf und zuckt vom Angreifer weg. Kein Blut, keine Schadenszahlen.
-- **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein Ziel und
-  belegt keinen Platz im Dorf.
-- **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich am Lager wieder.
+- **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Sie fällt dorthin, wo Platz ist: nach hinten, vor einer Wand oder an einer
+  Kante zur Seite, zuletzt nach vorn. Ist nirgends Platz, sinkt sie in sich zusammen. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein
+  Ziel und belegt keinen Platz im Dorf.
+- **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich am Lager wieder, sobald das Land
+  dort gezeichnet ist, spätestens nach drei Sekunden. So lange steht die Figur still, und niemand kann sie angreifen.
 - **Abbauen:** Auf dem Block wachsen Risse, und bei jedem Schlag fliegen Splitter, die aussehen wie ein Stück von ihm: vier mit dem passenden Werkzeug, sonst
   zwei. Ist er weg, zerspringt er und staubt kurz in seiner Farbe. Bei den Leuten im Dorf sieht man es auch, aber nur aus der Nähe. Eine Fackel bekommt keine
   Risse, sie ist mit einem Schlag weg.
@@ -463,7 +495,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   seinem Staub, eine Baustelle ebenso. Im Spiel ist es sofort weg: Platz und Weg sind frei.
 - **Daneben:** Pfeil und Speer stecken noch sechs Sekunden im Block oder Boden, bis er weg ist oder die Zeit um.
 - Eine Figur blitzt höchstens alle 0,35 Sekunden, egal wie viele auf sie einschlagen, und alle Explosionen zusammen ebenso: Schneller als dreimal je Sekunde
-  darf nichts blinken.
+  darf nichts blinken, denn davon werden manche Menschen krank.
 
 ## 6j. Die Welt: vier Landschaften und Seen
 
@@ -481,7 +513,22 @@ Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behal
 - **Wasser läuft nach.** Wer am Ufer gräbt, verlängert den See, höchstens um 64 Felder auf einmal. Den Grund eines Sees und die letzte Wand vor einem tiefen
   Loch kann niemand wegnehmen, auch keine Rakete: „Hier würde Wasser einbrechen“. Ein Block im Wasser ist Weg oder Damm; nimmt man ihn weg, ist das Wasser
   wieder da. Fließendes Wasser, Schwimmen und Eimer gibt es bewusst nicht.
+- **Gras, Blumen und Steinchen** wachsen, wo sie hingehören: auf der Wiese Gras und Beete aus Mohn, Glockenblumen und Margeriten, im Nadelwald Farn und
+  Pilze, im Sandland dürres Gras, am Ufer Schilf, überall ein paar Steinchen (`"plants"` und `"shore_plants"`). Sie stehen niemandem im Weg: Man geht, schießt
+  und zielt hindurch, ein Klick nimmt sie weg, und was man darauf setzt oder baut, ersetzt sie. In der Karte fehlen sie, von so weit oben flimmerten sie nur.
+  Eine Welt aus der Zeit davor bleibt ohne.
 - **Im und direkt am Wasser steht kein Haus,** und eine Fackel geht darin aus. Sammler graben weder am Ufer noch unter einem See.
+
+## 6k. Der Wachturm
+
+Kommt ein Angriff, während man im Stollen ist, soll zu Hause jemand aufpassen, ohne dass man selbst überflüssig wird. Alle Werte stehen bei `watchtower` in
+`data/buildings.json`.
+
+- **Woher:** die Forschung „Mauerwerk“ (Bronzezeit, nach „Baugerüst“). Er kostet 20 Holz und 60 Stein und braucht einen Platz im Dorf (siehe 2c).
+- **Was er tut:** Der Wächter in der Krone schießt alle zwei Sekunden einen Pfeil mit fünf Schaden auf den nächsten Angreifer in 14 Blöcken, den er sieht.
+  Auf Häuser schießt er nie, durch einen Berg auch nicht, und eine Baustelle ist noch unbesetzt. Wer weiterläuft, weicht dem Pfeil oft aus.
+- **Was er aushält:** 400 Leben. Er lässt sich reparieren, drehen und abreißen wie jedes Haus.
+- Das Gegner-Volk baut nach dem Eisenwerkzeug selbst einen. Wer dann sein Dorf angreift, kommt unter Beschuss.
 
 ## 7. Gegner
 

@@ -2,15 +2,15 @@ class_name TrainWindow
 extends Control
 ## Gebäude-Fenster: Name, Leben oder Baufortschritt und was es bringt. In der Karte öffnet es ein Klick auf jedes Gebäude, auch auf
 ## Baustellen, vor Ort die Taste E dort, wo ausgebildet wird ("opens": "training", z. B. an der Kaserne): eine Kachel je Einheit, deren
-## "trained_in" dieses Gebäude ist. Ein Klick darauf bildet aus. Darauf steht der Preis oder was ihr noch im Weg steht, darunter, was für
-## alle gilt, und wer gerade ausgebildet wird. Ganz unten: Abreißen, bei einer Baustelle Bau abbrechen. Die Regeln selbst stehen in
-## Building (train_problem, train, demolish_problem, demolish).
+## "trained_in" dieses Gebäude ist. Ein Klick darauf bildet aus. Darauf steht der Preis oder was ihr noch im Weg steht, darunter beim Zeigen,
+## wofür sie gut ist ("description" in units.json), was fehlt oder für alle gilt, und wer gerade ausgebildet wird. Ganz unten: Abreißen, bei
+## einer Baustelle Bau abbrechen. Die Regeln selbst stehen in Building (train_problem, train, demolish_problem, demolish).
 
 signal demolished(text: String)  ## Das Gebäude ist weg; text sagt dem Spieler, was er zurückbekam
 
 const DEMOLISH_WIDTH: float = 140.0  ## Punkte, so breit wie „Bau abbrechen“: „Nein“ liegt überall, wo eben noch „Abreißen“ stand …
 const DEMOLISH_HEIGHT: float = 52.0  ## … und so hoch wie die Frage mit ihren zwei Zeilen: Das Fenster springt nicht, wenn sie erscheint
-const TEXT_WIDTH: float = 616.0  ## Punkte: So passt jeder Satz aus buildings.json in eine Zeile, und der Kasten „Nächster Schritt“ daneben
+const TEXT_WIDTH: float = 616.0  ## Punkte: So passt jeder Satz aus buildings.json und units.json in eine Zeile, und der Kasten „Nächster Schritt“ daneben
 const COLUMNS: int = 4
 const GAP: float = 8.0  ## zwischen zwei Kacheln
 const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 130)  ## So füllen vier die Breite, und ein Grund hat zwei Zeilen Platz
@@ -30,7 +30,8 @@ var _about: Label
 var _repair: Label
 var _on_site: Label
 var _grid: GridContainer  ## eine Kachel je Einheit
-var _reason: Label  ## warum gerade niemand ausgebildet werden kann, sonst was zu der Einheit unter der Maus fehlt, sonst was zu tun ist
+var _use: Label  ## wofür die Einheit unter der Maus gut ist, sonst was zu tun ist
+var _reason: Label  ## warum gerade niemand ausgebildet werden kann, sonst was zu der Einheit unter der Maus fehlt
 var _queue: Label
 var _demolish: Button  ## „Abreißen“ oder „Bau abbrechen“. Wird nachgefragt, steht hier „Nein“: Ein Doppelklick reißt also nichts ab
 var _yes: Button
@@ -60,10 +61,10 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	for direction: String in ["h_separation", "v_separation"]:
 		_grid.add_theme_constant_override(direction, int(GAP))
 	box.add_child(_grid)
-	_reason = Label.new()
-	box.add_child(_reason)
-	_queue = Label.new()
-	box.add_child(_queue)
+	_use = _add_line(box)
+	_reason = _add_line(box)
+	_reason.add_theme_color_override("font_color", WindowFrame.MISSING)
+	_queue = _add_line(box)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 12)
 	box.add_child(bottom)
@@ -90,6 +91,13 @@ func _add_text(box: VBoxContainer) -> Label:
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(text)
 	return text
+
+
+## Eine Zeile, die auch leer ihren Platz behält: Sonst sprängen die Knöpfe darunter, sobald die Maus über eine Kachel fährt.
+func _add_line(box: VBoxContainer) -> Label:
+	var line := Label.new()
+	box.add_child(line)
+	return line
 
 
 func _add_button(row: Container, action: Callable) -> Button:
@@ -133,7 +141,7 @@ func _rebuild(trains: bool) -> void:
 		tile.queue_free()
 	_tiles.clear()
 	_pointed = ""
-	for part: Control in [_grid, _reason, _queue]:
+	for part: Control in [_grid, _use, _reason, _queue]:
 		part.visible = trains
 	if not trains:
 		return
@@ -235,7 +243,8 @@ func _refresh() -> void:
 
 
 ## Fehlt ein Zeitalter oder eine Forschung, trägt die Kachel den Grund statt des Preises. Ist kein Platz mehr, gilt das für alle und steht
-## einmal darunter, sonst steht dort in Worten, was zu der Einheit unter der Maus fehlt.
+## einmal darunter, sonst steht dort in Worten, was zu der Einheit unter der Maus fehlt. Darüber, wofür sie gut ist, auch wenn sie noch
+## gesperrt ist.
 func _refresh_tiles() -> void:
 	var reason: String = "" if _village.has_room_for_unit() else _village.room_problem()
 	for unit_id: String in _tiles:
@@ -250,5 +259,6 @@ func _refresh_tiles() -> void:
 			tile.show_note(locked, true)
 		if unit_id == _pointed and locked.is_empty():
 			reason = problem
-	_reason.text = "Zum Ausbilden auf ein Bild klicken." if reason.is_empty() else reason
-	_reason.add_theme_color_override("font_color", WindowFrame.QUIET if reason.is_empty() else WindowFrame.MISSING)
+	_use.text = String(_units.get(_pointed, {}).get("description", "Zum Ausbilden auf ein Bild klicken." if reason.is_empty() else ""))
+	_use.add_theme_color_override("font_color", WindowFrame.QUIET if _pointed.is_empty() else WindowFrame.TEXT)
+	_reason.text = reason

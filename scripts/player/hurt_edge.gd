@@ -5,12 +5,15 @@ extends CanvasLayer
 
 const HOLD: float = 0.2  ## so viele Sekunden bleibt der Rand ganz da …
 const FADE: float = 0.4  ## … und so lange klingt er ab
+const SHORTEST: float = 0.2  ## so lange ist es mindestens schwarz: Erst nach ein, zwei Bildern meldet das Gelände, wie viel es zu zeichnen hat …
+const LONGEST: float = 3.0  ## … und so lange höchstens, auch wenn ein langsamer PC dann noch zeichnet
 const OPENING: float = 0.9  ## so lange öffnet sich das Schwarz
 const RED := Color("#a81c14", 0.75)  ## so in den Ecken, in der Mitte der Seiten halb so stark
 
 var _edge := TextureRect.new()
 var _dark := ColorRect.new()
 var _left: float = 0.0
+var _waited: float = 0.0
 
 
 func _ready() -> void:
@@ -43,11 +46,20 @@ func strike() -> void:
 ## Besiegt: sofort schwarz, bis wake es öffnet.
 func darken() -> void:
 	_left = 0.0
+	_waited = 0.0
 	_dark.modulate.a = 1.0
 	_dark.visible = true
 
 
+## Darf sich das Schwarz öffnen? drawn: Das Land am neuen Ort ist fertig gezeichnet.
+func may_wake(delta: float, drawn: bool) -> bool:
+	_waited += delta
+	return not _dark.visible or _waited >= (SHORTEST if drawn else LONGEST)
+
+
 func wake() -> void:
+	if not _dark.visible:  # nach dem Laden eines Spielstands
+		return
 	var tween: Tween = create_tween()
 	tween.tween_property(_dark, "modulate:a", 0.0, OPENING).set_trans(Tween.TRANS_SINE)
 	tween.tween_callback(_dark.hide)
