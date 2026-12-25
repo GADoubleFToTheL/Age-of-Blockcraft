@@ -31,6 +31,9 @@ func test_world_stands_still_until_the_land_is_there() -> void:
 	Input.parse_input_event(_key("release_mouse"))
 	await get_tree().process_frame
 	assert_object(player._window).is_null()  # Esc wirkt noch nicht
+	var figure: Figure = world.get_node("Effects")._fallen[0].figure  # einmal blitzen und verblassen, solange es keiner sieht
+	assert_object(figure.get_parent()).is_same(get_viewport().get_camera_3d())
+	assert_object(figure._weapon).is_not_null()
 	await _wait_until_open()
 	assert_bool(get_tree().paused).is_false()
 	assert_bool(get_viewport().disable_3d).is_false()
@@ -42,6 +45,7 @@ func test_world_stands_still_until_the_land_is_there() -> void:
 		await get_tree().physics_frame
 	assert_bool(player.is_on_floor()).is_true()
 	assert_float(player.global_position.y).is_equal_approx(height, 0.1)  # sie fällt nicht vom Himmel
+	assert_bool(is_instance_valid(figure)).is_false()
 	remove_child(world)
 	world.free()
 

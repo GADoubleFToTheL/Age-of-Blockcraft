@@ -100,6 +100,26 @@ func _exit_tree() -> void:
 		_node = null
 
 
+## Hinter dem Ladebild blitzt und verblasst einmal ein Bewaffneter vor der Kamera, im ersten Bild des Spiels ist er wieder weg. Sonst richtet
+## sich die Grafikkarte erst beim ersten Treffer und beim ersten Besiegten darauf ein, und das Bild stockt. units: data/units.json.
+static func rehearse(units: Dictionary) -> void:
+	var armed: Array = units.values().filter(func(unit: Dictionary) -> bool: return unit.has("weapon"))
+	if _node == null or armed.is_empty():
+		return
+	var figure: Figure = Figure.create(String(armed[0].get("model", "")), Player.BODY_HEIGHT, Color.WHITE)
+	if figure == null:
+		return
+	figure.hold(String(armed[0]["weapon"]))
+	_node.get_viewport().get_camera_3d().add_child(figure)
+	figure.position = Vector3(0.0, -1.0, -3.0)
+	figure.strike(Vector3.ZERO)
+	figure.fade(0.5)
+	var fallen := Fallen.new()
+	fallen.figure = figure
+	fallen.age = LYING + FADING
+	_node._fallen.append(fallen)
+
+
 ## Getroffen: Die Gestalt blitzt auf und zuckt vom Angreifer weg.
 static func hit(figure: Figure, attacker: Node3D) -> void:
 	if _node != null and figure != null:
