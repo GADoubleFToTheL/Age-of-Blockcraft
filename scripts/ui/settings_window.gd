@@ -3,9 +3,9 @@ extends Control
 ## Einstellungen: ein Fenster für alles, aus Startbildschirm und Esc-Menü (open_over). Jede Änderung geht gleich an Options und wirkt
 ## sofort. Was gilt, kommt von dort zurück (_refresh), auch nach F11.
 
-const SIZE := Vector2(1100, 610)  ## für alle Seiten gleich, sonst springen die Knöpfe beim Blättern
+const SIZE := Vector2(1116, 610)  ## für alle Seiten gleich, sonst springen die Knöpfe beim Blättern
 const HINT_HEIGHT: float = 49.0  ## Platz für zwei Zeilen Text: „… liegt jetzt auf …, … dafür auf …“
-const LABEL_WIDTH: float = 215.0
+const LABEL_WIDTH: float = 205.0
 const ROW_HEIGHT: float = 48.0  ## Platz für zwei Zeilen Text
 const CHOICE_WIDTH: float = 510.0  ## Seite „Grafik“: rechts davon stehen die Sätze, alle in einer Spalte
 const ACTION_WIDTH: float = 180.0  ## Seite „Steuerung“: So passen drei Spalten nebeneinander und 14 Zeilen untereinander, ohne Rollen
@@ -37,22 +37,13 @@ static func open_over(menu: Control, panel: Control) -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = SIZE
-	center.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
-	panel.add_child(box)
-	var head := HBoxContainer.new()
-	box.add_child(head)
-	var title: Label = _add_label(head, "Einstellungen", 28)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var frame: WindowFrame = WindowFrame.open_in(self, "Einstellungen")
+	frame.shade.hide()  # das Menü dahinter hat schon einen dunklen Grund
+	frame.custom_minimum_size = SIZE
 	for id: String in _pages:
-		_tabs[id] = _add_button(head, _pages[id][0], _show_page.bind(id), 170.0, true)
-	box.add_child(HSeparator.new())
+		_tabs[id] = _add_button(frame.head, _pages[id][0], _show_page.bind(id), 150.0, true)
+		_tabs[id].theme_type_variation = &"TabButton"
+	var box: VBoxContainer = frame.body
 	_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_page.add_theme_constant_override("separation", 14)
 	box.add_child(_page)
@@ -255,13 +246,12 @@ func _add_row(box: VBoxContainer, text: String, control: Control, note: String =
 	return label
 
 
-## Knöpfe nebeneinander, der gewählte ist grün. names: Beschriftungen in der Reihenfolge von Options.CHOICES.
+## Knöpfe nebeneinander, der gewählte ist blau. names: Beschriftungen in der Reihenfolge von Options.CHOICES.
 func _choice(section: String, key: String, names: Array) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	for i: int in names.size():
 		var value: Variant = Options.CHOICES[section][key][i]
-		var button: Button = _add_button(row, names[i], Options.set_value.bind(section, key, value), 0.0, true)
-		button.custom_minimum_size.x = maxf(64.0, button.get_combined_minimum_size().x + 12.0)  # Luft neben langen Wörtern
+		var button: Button = _add_button(row, names[i], Options.set_value.bind(section, key, value), 64.0, true)
 		_updates.append(func(settings: Dictionary) -> void: button.set_pressed_no_signal(settings[section][key] == value))
 	return row
 
@@ -301,21 +291,20 @@ func _add_column(parent: HBoxContainer, separation: int = 14) -> VBoxContainer:
 
 ## Überschrift, näher an den Zeilen darunter als an denen darüber.
 func _add_heading(column: VBoxContainer, text: String, height: float = 40.0) -> void:
-	var heading: Label = _add_label(column, text, 20)
+	var heading: Label = _add_label(column, text)
+	heading.theme_type_variation = &"ColumnLabel"
 	heading.custom_minimum_size.y = height
 	heading.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 
 
-func _add_label(parent: Control, text: String, font_size: int = 0) -> Label:
+func _add_label(parent: Control, text: String) -> Label:
 	var label := Label.new()
 	label.text = text
-	if font_size > 0:
-		label.add_theme_font_size_override("font_size", font_size)
 	parent.add_child(label)
 	return label
 
 
-## choice: bleibt gedrückt und ist dann grün (Thema: ChoiceButton).
+## choice: bleibt gedrückt und ist dann blau (Thema: ChoiceButton).
 func _add_button(parent: Control, text: String, action: Callable, width: float = 0.0, choice: bool = false) -> Button:
 	var button := Button.new()
 	button.text = text

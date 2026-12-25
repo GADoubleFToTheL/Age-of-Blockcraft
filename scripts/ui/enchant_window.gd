@@ -19,35 +19,19 @@ var _buttons: Dictionary = {}  ## Verzauberung-id -> Knopf
 var _reasons: Dictionary = {}  ## Verzauberung-id -> Label mit dem Grund einer Sperre
 var _rows: Dictionary = {}  ## Verzauberung-id -> Zeile (nur sichtbar, wenn sie zum Gegenstand passt)
 var _refresh_queued: bool = false
-var _help: Label
+var _frame: WindowFrame
 
 
-func setup(village: Village, inventory: Inventory, items: Dictionary, enchantments: Dictionary) -> void:
+## picture: der Runentisch, für den Fensterkopf.
+func setup(village: Village, inventory: Inventory, items: Dictionary, enchantments: Dictionary, picture: Texture2D = null) -> void:
 	_village = village
 	_inventory = inventory
 	_items = items
 	_enchantments = enchantments
-	var background := ColorRect.new()
-	background.color = Color(0, 0, 0, 0.6)
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
-	var title := Label.new()
-	title.text = "Runentisch"
-	box.add_child(title)
-	box.add_child(HSeparator.new())
+	_frame = WindowFrame.open_in(self, "Runentisch", picture)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 16)
-	box.add_child(columns)
+	_frame.body.add_child(columns)
 	_item_list = VBoxContainer.new()
 	_item_list.custom_minimum_size.x = 260.0
 	columns.add_child(FittedScroll.new(_item_list))
@@ -69,14 +53,12 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, enchantmen
 				Sounds.ui("enchant"))
 		row.add_child(button)
 		var reason := Label.new()
-		reason.modulate = Color(1, 1, 1, 0.6)
+		reason.theme_type_variation = &"QuietLabel"
+		reason.add_theme_color_override("font_color", WindowFrame.MISSING)
 		row.add_child(reason)
 		_rows[id] = row
 		_buttons[id] = button
 		_reasons[id] = reason
-	box.add_child(HSeparator.new())
-	_help = Label.new()
-	box.add_child(_help)
 	village.changed.connect(_queue_refresh)
 	inventory.changed.connect(_queue_refresh)
 	if village.research != null:
@@ -85,7 +67,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, enchantmen
 
 func open() -> void:
 	visible = true
-	_help.text = Controls.fill("Links Gegenstand wählen, rechts verzaubern · {interact} oder Esc: schließen")
+	_frame.show_help("Links Gegenstand wählen, rechts verzaubern · {interact} oder Esc: schließen")
 	_refresh()
 
 
@@ -169,6 +151,7 @@ func _rebuild_item_list(indices: Array[int]) -> void:
 	for index: int in indices:
 		var button := Button.new()
 		button.toggle_mode = true
+		button.theme_type_variation = &"ChoiceButton"
 		button.focus_mode = Control.FOCUS_NONE
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.pressed.connect(select.bind(index))

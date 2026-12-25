@@ -160,7 +160,8 @@ func _check(window: Control, open: String = "open") -> void:
 	for i: int in 3:
 		await get_tree().process_frame
 	var panel: PanelContainer = window.find_children("*", "PanelContainer", true, false)[0]
-	assert_bool(_screen.get_visible_rect().encloses(panel.get_global_rect())).override_failure_message(
+	var up: float = WindowFrame.PICTURE_UP if panel is WindowFrame and (panel as WindowFrame)._picture_place.is_visible_in_tree() else 0.0
+	assert_bool(_screen.get_visible_rect().encloses(panel.get_global_rect().grow_side(SIDE_TOP, up))).override_failure_message(
 		"%s passt nicht ins Bild: %s" % [window.name, panel.get_global_rect()]).is_true()
 	if not open.is_empty():
 		window.call("close")

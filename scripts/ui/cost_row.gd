@@ -4,8 +4,8 @@ extends HBoxContainer
 ## Farbe allein reicht nicht jedem: Wer diese Zeile zeigt, nennt das Fehlende auch in Worten („Es fehlen: 12 Holz“, Kasten oder Infozeile).
 
 const POINTS: String = "points"  ## mit diesem Namen fragt show_cost nach den Forschungspunkten
-const PAIR_GAP: int = 2  ## zwischen Bild und Zahl; so sind drei Preise höchstens 102 breit (Kachel der Bauleiste)
-const GAP: int = 6
+const PAIR_GAP: int = 2  ## zwischen Bild und Zahl
+const GAP: float = 0.3  ## zwischen zwei Preisen, mal Bildgröße: So passen drei in eine Kachel der Bauleiste (test_cost_row)
 
 static var _items: Dictionary = {}  ## items.json, einmal für alle Zeilen
 
@@ -21,7 +21,7 @@ func _init(picture_size: float = 14.0, font_size: int = 13, both: bool = false) 
 	_font_size = font_size
 	_both = both
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override("separation", GAP)
+	add_theme_constant_override("separation", roundi(GAP * picture_size))
 
 
 ## have(id) -> wie viel davon da ist. Neu gebaut wird nur, wenn sich ändert, was es kostet; sonst ändern sich nur Zahl und Farbe.

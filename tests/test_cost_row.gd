@@ -4,13 +4,14 @@ extends GdUnitTestSuite
 
 func test_what_is_missing_is_orange_until_it_is_there() -> void:
 	var stock: Dictionary = {"wood": 12}
+	var have := func(id: String) -> int: return stock[id]
 	var tile: PictureButton = auto_free(PictureButton.new(null, "Hütte", Vector2(110, 92), 48.0))
-	tile.show_cost({"wood": 20}, stock.get)
+	tile.show_cost({"wood": 20}, have)
 	var number: Label = tile.cost._numbers["wood"]
 	assert_str(number.text).is_equal("20")
 	assert_that(number.get_theme_color("font_color")).is_equal(WindowFrame.MISSING)
 	stock["wood"] = 20
-	tile.show_cost({"wood": 20}, stock.get)
+	tile.show_cost({"wood": 20}, have)
 	assert_that(number.get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
 	assert_object(tile.cost._numbers["wood"]).is_same(number)  # nicht neu gebaut, sonst verschluckt die Kachel den Klick
 

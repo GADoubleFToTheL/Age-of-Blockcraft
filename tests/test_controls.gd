@@ -18,6 +18,7 @@ func before_test() -> void:
 	Options.start(get_tree())
 	await get_tree().process_frame
 	_window = auto_free(SettingsWindow.new())
+	_window.theme = WindowFrame.look()
 	add_child(_window)
 	_window._show_page("controls")
 	await get_tree().process_frame
@@ -81,8 +82,8 @@ func test_every_input_is_on_the_page() -> void:
 
 
 func test_the_data_fits_the_inputs() -> void:
-	var font: Font = ThemeDB.fallback_font
-	var width := func(text: String) -> float: return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	var look: Theme = WindowFrame.look()
+	var width := func(text: String) -> float: return look.get_font("font", "Button").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, look.default_font_size).x
 	var names: Array = []
 	for action: String in Controls.actions():
 		var entry: Dictionary = Controls.actions()[action]

@@ -28,6 +28,7 @@ func _ready() -> void:
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
 	var panel := PanelContainer.new()
 	panel.theme = WindowFrame.look()
+	panel.theme_type_variation = &"TooltipPanel"
 	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, 12)
 	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	add_child(panel)

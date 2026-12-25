@@ -7,14 +7,13 @@ extends Control
 const WORLD_SCENE: String = "res://scenes/world.tscn"
 const SMALLEST_WINDOW := Vector2i(960, 540)  ## dort ist die Schrift noch 12 Bildpunkte hoch
 const CARD_SIZE := Vector2i(190, 190)  ## Bild einer Klasse; fünf nebeneinander passen in die kleinste Bildbreite
-const WARNING_COLOR := Color("#ffb060")
 
 var _modes: Dictionary
 var _difficulties: Dictionary
 var _classes: Dictionary
 var _block_names: Array
 var _cloth: Color  ## Volksfarbe des Spielers
-var _panel := PanelContainer.new()
+var _panel: WindowFrame
 var _slots_box: VBoxContainer  ## Seite 1: die Speicherplätze
 var _mode_box: VBoxContainer  ## Seite 2 bis 4: Spielmodus, Schwierigkeitsgrad, dann Klasse wählen
 var _status: Label
@@ -38,16 +37,12 @@ func _ready() -> void:
 	_block_names = WorldAccess.block_names(GameData.load_json(GameData.BLOCKS_PATH))
 	_cloth = Color.html(String(GameData.load_json(GameData.PLAYER_PATH).get("cloth", "#ffffff")))
 	add_child(backdrop())
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	center.add_child(_panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
-	_panel.add_child(box)
+	_panel = WindowFrame.open_in(self, "")
+	_panel.shade.hide()
+	var box: VBoxContainer = _panel.body
 	box.add_child(title())
 	_slots_box = VBoxContainer.new()
-	_slots_box.add_theme_constant_override("separation", 4)  # mit mehr passt die vollste Seite nicht ins kleinste Bild
+	_slots_box.add_theme_constant_override("separation", 3)  # mit mehr passt die vollste Seite nicht ins kleinste Bild
 	box.add_child(_slots_box)
 	_mode_box = VBoxContainer.new()
 	_mode_box.add_theme_constant_override("separation", 6)
@@ -56,6 +51,7 @@ func _ready() -> void:
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # ein ganzer Pfad (_open_report) macht das Fenster sonst breiter
 	box.add_child(_status)
+	_say("")
 	_show_slots()
 
 
@@ -70,7 +66,8 @@ static func backdrop() -> Control:
 static func title() -> Label:
 	var label := Label.new()
 	label.text = "Age of Blockcraft"
-	label.add_theme_font_size_override("font_size", 40)
+	label.theme_type_variation = &"TitleLabel"
+	label.add_theme_font_size_override("font_size", 44)  # größer passt die vollste Seite nicht ins kleinste Bild
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	return label
 
@@ -146,7 +143,7 @@ func _show_slots() -> void:
 			warning.text = "Platz %d – %s. %s:" % [slot, "Der letzte Spielstand ist beschädigt oder fehlt" \
 				if problem == SaveGame.BROKEN else "Der letzte Spielstand ist nicht ladbar: " + problem,
 				"Er steht nicht mehr hier, sobald du den vorigen lädst" if gone else "Der vorige ist noch da"]
-			warning.add_theme_color_override("font_color", WARNING_COLOR)
+			warning.add_theme_color_override("font_color", WindowFrame.MISSING)
 			_slots_box.add_child(warning)
 			problem = ""
 		var header: Dictionary = SaveGame.read_header(slot, which)
@@ -168,11 +165,11 @@ func _show_slots() -> void:
 				"Was zuletzt geschah, steht in einem Bericht auf deinem PC. Schick ihn mit, wenn du den Fehler meldest."]:
 			var hint := Label.new()
 			hint.text = line
-			hint.add_theme_color_override("font_color", WARNING_COLOR)
+			hint.add_theme_color_override("font_color", WindowFrame.MISSING)
 			_slots_box.add_child(hint)
-		_add_button(_slots_box, "Bericht-Ordner öffnen", _open_report)
-	_add_button(_slots_box, "Einstellungen", SettingsWindow.open_over.bind(self, _panel))
-	_add_button(_slots_box, "Beenden", func() -> void: Program.quit(get_tree()))
+		_add_wide_button(_slots_box, "Bericht-Ordner öffnen", _open_report)
+	_add_wide_button(_slots_box, "Einstellungen", SettingsWindow.open_over.bind(self, _panel))
+	_add_wide_button(_slots_box, "Beenden", func() -> void: Program.quit(get_tree()))
 	var version := Label.new()
 	version.text = "Version %s" % Program.version()
 	version.modulate.a = 0.7
@@ -203,8 +200,8 @@ func _play(slot: int, which: int, header: Dictionary) -> void:
 		and (which != SaveGame.PREVIOUS or _shows_previous(slot, _block_names, _modes))
 	if not unchanged or which != SaveGame.LAST and not SaveGame.take(slot, which):
 		_show_slots()
-		_status.text = "Das hat nicht geklappt. Starte den PC neu und versuch es noch einmal." if unchanged \
-			else "Auf dem Platz hat sich gerade etwas geändert. Oben steht, was jetzt da ist."
+		_say("Das hat nicht geklappt. Starte den PC neu und versuch es noch einmal." if unchanged
+			else "Auf dem Platz hat sich gerade etwas geändert. Oben steht, was jetzt da ist.")
 		return
 	var class_id: String = String(header.get("class", ""))
 	if _classes.has(class_id):
@@ -213,17 +210,23 @@ func _play(slot: int, which: int, header: Dictionary) -> void:
 		_show_classes(slot, String(header["mode"]), true)
 
 
+## Die Zeile ganz unten; leer nimmt sie keinen Platz weg.
+func _say(text: String) -> void:
+	_status.text = text
+	_status.visible = not text.is_empty()
+
+
 ## Öffnet den Ordner im Explorer, der Bericht vom letzten Mal ist dort schon ausgewählt.
 func _open_report() -> void:
 	var file_path: String = ProjectSettings.globalize_path(Program.crash_report)
 	var opened: bool = OS.shell_show_in_file_manager(file_path) == OK
-	_status.text = "Der Bericht vom letzten Mal: %s" % (file_path.get_file() if opened else file_path)
+	_say("Der Bericht vom letzten Mal: %s" % (file_path.get_file() if opened else file_path))
 
 
 func _show_modes(slot: int) -> void:
 	_clear(_slots_box)
 	_clear(_mode_box)
-	_status.text = ""
+	_say("")
 	var title := Label.new()
 	title.text = "Neues Spiel auf Platz %d – wähle einen Spielmodus" % slot
 	_mode_box.add_child(title)
@@ -232,7 +235,7 @@ func _show_modes(slot: int) -> void:
 	if not displaced.is_empty():
 		var warning := Label.new()
 		warning.text = "Achtung: Auf einen Platz passen zwei Spiele. Sobald das neue gespeichert ist, steht nicht mehr auf dem Startbildschirm:\n" + displaced
-		warning.add_theme_color_override("font_color", WARNING_COLOR)
+		warning.add_theme_color_override("font_color", WindowFrame.MISSING)
 		_mode_box.add_child(warning)
 	elif [SaveGame.LAST, SaveGame.PREVIOUS, SaveGame.OTHER_GAME].any(func(which: int) -> bool: return not SaveGame.read_header(slot, which).is_empty()):
 		var hint := Label.new()
@@ -241,7 +244,7 @@ func _show_modes(slot: int) -> void:
 	for mode_id: String in _modes:
 		_add_choice(String(_modes[mode_id].get("name", mode_id)), String(_modes[mode_id].get("description", "")),
 			_show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_classes.bind(slot, mode_id, false))
-	_add_button(_mode_box, "Zurück", _show_slots)
+	_add_wide_button(_mode_box, "Zurück", _show_slots)
 
 
 ## Schwierigkeitsgrad wählen (nur in Modi mit Gegner).
@@ -254,7 +257,7 @@ func _show_difficulties(slot: int, mode_id: String) -> void:
 		_mode_box.add_child(label)
 	for id: String in _difficulties:
 		_add_choice(String(_difficulties[id].get("name", id)), GameMode.difficulty_text(mode_id, id), _show_classes.bind(slot, mode_id, false, id))
-	_add_button(_mode_box, "Zurück", _show_modes.bind(slot))
+	_add_wide_button(_mode_box, "Zurück", _show_modes.bind(slot))
 
 
 ## Eine Wahl: links der Knopf, rechts die Beschreibung.
@@ -262,7 +265,9 @@ func _add_choice(text: String, description: String, action: Callable) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	_mode_box.add_child(row)
-	_add_button(row, text, action).custom_minimum_size.x = 230
+	var button: Button = _add_button(row, text, action)
+	button.custom_minimum_size.x = 230
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var label := Label.new()
 	label.text = Controls.fill(description)
 	label.custom_minimum_size.x = 520
@@ -288,9 +293,9 @@ func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: S
 		_add_button(card, String(_classes[class_id].get("name", class_id)), _start.bind(slot, mode_id, load_save, class_id, difficulty_id))
 		_add_text(card, String(_classes[class_id].get("description", "")))
 		if bool(_classes[class_id].get("combat", false)) and not _has_enemy(_modes[mode_id]):
-			_add_text(card, "Ohne Gegner bringt diese Klasse wenig.").add_theme_color_override("font_color", WARNING_COLOR)
+			_add_text(card, "Ohne Gegner bringt diese Klasse wenig.").add_theme_color_override("font_color", WindowFrame.MISSING)
 	var back: Callable = _show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_modes.bind(slot)
-	_add_button(_mode_box, "Zurück", _show_slots if load_save else back)
+	_add_wide_button(_mode_box, "Zurück", _show_slots if load_save else back)
 	_fit_stages()
 
 
@@ -369,6 +374,13 @@ func _add_button(parent: Control, text: String, action: Callable) -> Button:
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
+
+
+## Knopf in einer eigenen Zeile.
+func _add_wide_button(parent: Control, text: String, action: Callable) -> void:
+	var button: Button = _add_button(parent, text, action)
+	button.custom_minimum_size.x = PauseMenu.BUTTON_WIDTH
+	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 
 func _clear(box: Control) -> void:

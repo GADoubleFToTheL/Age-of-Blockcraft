@@ -183,17 +183,25 @@ func show_village(village: Village) -> void:
 	inventory_window.setup_crafting(GameData.load_game(GameData.RECIPES_PATH), _buildings, village.research)
 	inventory_window.hint.connect(show_hint)
 	convert_window.setup(village, _inventory, _items)
-	enchant_window.setup(village, _inventory, _items, _enchantments)
+	enchant_window.setup(village, _inventory, _items, _enchantments, _picture_of("enchanting"))
 	train_window.setup(village, _inventory, _items, GameData.load_game(GameData.UNITS_PATH))
 	stock_window = StockWindow.new()
 	add_child(stock_window)
-	stock_window.setup(village, _inventory, _items)
+	stock_window.setup(village, _inventory, _items, _picture_of("stock"))
 	end_window = EndWindow.new()
 	add_child(end_window)
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
 	_refresh_village()
 	_rebuild_build_bar()
+
+
+## Bild des Gebäudes, das dieses Fenster öffnet ("opens" in buildings.json), für den Fensterkopf.
+func _picture_of(opens: String) -> Texture2D:
+	for data: Dictionary in _buildings.values():
+		if data.get("opens") == opens:
+			return ItemSlot.icon_of(data)
+	return null
 
 
 ## Klasse der Figur: Zeile oben links, Fenster (Taste K), Meldung beim Aufstieg, Energie und die Fähigkeiten rechts neben

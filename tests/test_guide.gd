@@ -272,20 +272,26 @@ func test_every_step_fits_the_card() -> void:
 			assert_float(rect.position.y).is_greater_equal(_hud._raid_label.get_global_rect().end.y)
 
 
-## Neben dem Fenster, das man für einen Schritt braucht, muss man ihn lesen können. Was ihn berührt, verdeckt ihn ganz.
+## Neben dem Fenster, das man für einen Schritt braucht, muss man ihn lesen können, auch bei der größten Oberfläche (110 %): Dort rückt
+## das Fenster nach links. Was ihn trotzdem berührt, verdeckt ihn ganz.
 func test_windows_that_touch_the_card_hide_it() -> void:
 	for small: bool in [false, true]:
 		var card: GuideCard = _show_card(Vector2i(1152, 648) if small else Vector2i(1280, 720))
 		card._process(5.0)
 		_hud.train_window.show_building(_build("barracks"))
 		_hud.inventory_window.show_station("workbench")
-		var free: Array = [_hud.train_window, _hud.stock_window] + ([] if small else [_hud.inventory_window])
+		var free: Array = [_hud.train_window, _hud.stock_window, _hud.inventory_window]
 		for window: Control in [_hud.train_window, _hud.inventory_window, _hud.stock_window, _hud.research_tree, _hud.end_window]:
 			window.call("open")
 			for frame: int in 3:
 				await get_tree().process_frame
 			card._process(0.1)
-			assert_bool(card.visible).override_failure_message("%s, klein: %s" % [window.get_script().get_global_name(), small]).is_equal(window in free)
+			var name: String = "%s, klein: %s" % [window.get_script().get_global_name(), small]
+			assert_bool(card.visible).override_failure_message(name).is_equal(window in free)
+			var frame: Rect2 = (window.find_children("*", "PanelContainer", true, false)[0] as Control).get_global_rect()
+			if window in free:
+				assert_float(card.area().position.x - frame.end.x).override_failure_message(name).is_greater_equal(WindowFrame.GAP)
+				assert_float(frame.position.x).override_failure_message(name).is_greater_equal(WindowFrame.EDGE)
 			window.call("close")
 		card._process(0.1)
 		assert_bool(card.visible).is_true()
@@ -293,3 +299,4 @@ func test_windows_that_touch_the_card_hide_it() -> void:
 		card._process(0.1)
 		get_tree().paused = false
 		assert_bool(card.visible).is_false()
+		_hud.free()  # es gibt immer nur eine Anzeige, das Fenster sucht den Kasten im ganzen Spiel

@@ -11,47 +11,28 @@ var _shown: Array = []  ## Gegenstand-ids, für die gerade Zeilen stehen
 var _labels: Dictionary = {}  ## Gegenstand-id -> Label mit Name und Menge
 var _buttons: Dictionary = {}  ## Gegenstand-id -> [Knopf „1 nehmen“, Knopf „Stapel nehmen“ (nur bei Dingen, die sich stapeln)]
 var _refresh_queued: bool = false
-var _help: Label
+var _frame: WindowFrame
 
 
-func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
+## picture: das Lager, für den Fensterkopf.
+func setup(village: Village, inventory: Inventory, items: Dictionary, picture: Texture2D = null) -> void:
 	_village = village
 	_inventory = inventory
 	_items = items
 	visible = false
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var background := ColorRect.new()
-	background.color = Color(0, 0, 0, 0.6)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
-	var title := Label.new()
-	title.text = "Dorf-Vorrat"
-	box.add_child(title)
-	box.add_child(HSeparator.new())
+	_frame = WindowFrame.open_in(self, "Dorf-Vorrat", picture)
 	_rows = VBoxContainer.new()
 	_rows.custom_minimum_size.x = 420.0
-	box.add_child(FittedScroll.new(_rows))
-	box.add_child(HSeparator.new())
-	_help = Label.new()
-	box.add_child(_help)
+	_frame.body.add_child(FittedScroll.new(_rows))
 	village.changed.connect(_queue_refresh)
 	inventory.changed.connect(_queue_refresh)
 
 
 func open() -> void:
 	visible = true
-	_help.text = Controls.fill("Nehmen legt die Rohstoffe ins Inventar · {interact} oder Esc: schließen")
+	_frame.show_help("Nehmen legt die Rohstoffe ins Inventar · {interact} oder Esc: schließen")
 	_refresh()
 
 
@@ -108,12 +89,7 @@ func _rebuild() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		_rows.add_child(row)
-		var icon := TextureRect.new()
-		icon.texture = ItemSlot.icon_of(_items.get(item_id, {}))
-		icon.custom_minimum_size = Vector2(24, 24)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		row.add_child(icon)
+		row.add_child(WindowFrame.image(ItemSlot.icon_of(_items.get(item_id, {})), 24.0))
 		var label := Label.new()
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(label)
