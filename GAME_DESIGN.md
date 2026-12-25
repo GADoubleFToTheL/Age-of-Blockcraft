@@ -311,7 +311,8 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
   höchstens vier Arbeitsschläge zugleich zu hören (`"map_voices"`). Herausgezoomt wird es leiser.
 - Jede Handlung klingt: springen und aufkommen, schlagen und danebenschlagen, Bogen spannen und lösen, Block aufheben, Fenster und Karte auf und zu,
   Gegenstand nehmen und ablegen, Rüstung anlegen, herstellen, umwandeln, zaubern. Stumm sind nur Ansicht wechseln, Zoom und Speichern.
-- Geht etwas nicht, klopft es dumpf und leise (`denied`), bei gehaltener Maustaste nur einmal. Eine Fähigkeit, die noch wartet, klopft anders (`not_ready`).
+- Geht etwas nicht, klopft es dumpf und leise (`denied`), auch beim Klick auf eine gesperrte Kachel, bei gehaltener Maustaste nur einmal.
+  Eine Fähigkeit, die noch wartet, klopft anders (`not_ready`).
 - Wer getroffen wird, ist zu hören: Aufprall und Stimme. Die eigene Figur hat eigene Stimmen, alle sind echte Aufnahmen.
 - Was oft kommt, ist leise, kurz und klingt nicht zweimal gleich: mehrere Fassungen, dazu leicht wechselnde Tonhöhe.
 - Auswählen, ein Befehl und ein Angriffsbefehl haben je einen eigenen kurzen Ton.

@@ -49,6 +49,12 @@ func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: 
 	_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 4)
 
 
+## Ein Klick auf etwas, das gerade nicht geht, klopft wie überall im Spiel. Fertiges bleibt still.
+func _gui_input(event: InputEvent) -> void:
+	if disabled and theme_type_variation != &"DoneTile" and event.is_action_pressed("inventory_select"):
+		Sounds.ui("denied")
+
+
 ## Preis unter dem Namen; have und points wie bei CostRow.
 func show_cost(price: Dictionary, have: Callable, points: int = 0) -> void:
 	cost.show_cost(price, have, points)

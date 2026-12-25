@@ -131,6 +131,29 @@ func test_a_tile_trains_and_says_why_not() -> void:
 	assert_str(spear.note.text).is_equal("Ab Bronzezeit")
 
 
+## Eine Kachel, die sich nicht drücken lässt, antwortet mit einem dumpfen Klopfen, eine fertige gar nicht.
+func test_a_click_on_a_locked_tile_knocks() -> void:
+	var sounds: Sounds = Sounds._get_node()
+	var tile: PictureButton = auto_free(PictureButton.new(null, "Speerträger", TrainWindow.TILE, TrainWindow.PORTRAIT))
+	add_child(tile)
+	await await_idle_frame()
+	var pressed: Array[int] = [0]
+	tile.pressed.connect(func() -> void: pressed[0] += 1)
+	for state: PictureButton.State in [PictureButton.State.OPEN, PictureButton.State.LOCKED, PictureButton.State.DONE]:
+		tile.set_state(state)
+		sounds._last.clear()
+		for down: bool in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = down
+			click.position = tile.get_global_rect().get_center()
+			click.global_position = click.position
+			tile.get_viewport().push_input(click, true)
+		var heard: Array = sounds._last.keys().map(func(key: Array) -> String: return key[0])
+		assert_array(heard).is_equal([["click"], ["denied"], []][state])
+	assert_int(pressed[0]).is_equal(1)
+
+
 ## Jeder Grund, den eine Kachel tragen kann, passt zwischen ihre Ränder (je 4 Punkte).
 func test_every_reason_fits_its_tile() -> void:
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
