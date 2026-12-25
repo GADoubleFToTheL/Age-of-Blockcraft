@@ -68,11 +68,14 @@ Bisher war am Ende immer alles erforscht. Jetzt entscheidest du, was zuerst
 kommt.
 - Punkte bringen deine Denkerhütte (12 je Minute), die Ziele und Bronze, Eisen
   und Kristall im Lager. Stein, Holz und Erde bringen keine mehr.
-- Jedes Dorf darf eine Denkerhütte haben. Stehen in deinem alten Spielstand
-  schon mehrere, bleiben sie und arbeiten alle weiter.
+- Jedes Dorf darf eine Denkerhütte haben. Ist sie gebaut, steht unten in der
+  Karte "Steht schon". Stehen in deinem alten Spielstand mehrere, bleiben sie
+  und arbeiten alle weiter.
 - In der Bronzezeit wählst du zum ersten Mal für immer. SCHREIBER: Die
   Denkerhütte bringt ein Drittel mehr Punkte. VORARBEITER: Alle bauen ein
-  Viertel schneller ab, und deine Leute laufen schneller. Beides geht nicht.
+  Viertel schneller ab, und deine Leute laufen schneller. Beides geht nicht,
+  dazwischen steht "oder". Darum fragt das Fenster beim ersten Klick noch nach,
+  erst der zweite gilt.
 
 EIN NEUES ZEITALTER (neu)
 -------------------------

@@ -204,7 +204,8 @@ Punkte sind knapp, man muss sich entscheiden. Sie kommen aus Zeit und aus Taten,
 **Eins von beiden:** An einer Stelle wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (die Denkerhütte bringt
 ein Drittel mehr Punkte, gut für Magie) oder **Vorarbeiter** (alle bauen 25 % schneller ab, die Leute laufen 10 % schneller, gut für ein großes Heer).
 Beide Kacheln stehen direkt untereinander, auf der Fuge sitzt das Schild „oder“. Der erste Klick fragt nach („Noch einmal klicken: … gilt für immer,
-… fällt weg.“), der zweite gilt. Die andere Seite bleibt danach zu, auch nach dem Laden. Weitere Wahlen kommen mit Eisenzeit und Pulverzeit.
+… fällt weg.“), der zweite gilt, ein Doppelklick zählt als einer. Die andere Seite bleibt danach zu („nicht gewählt“), auch nach dem Laden. Weitere
+Wahlen kommen mit Eisenzeit und Pulverzeit.
 
 Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
 stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte und zeigt seinen Preis immer; fehlt noch eine Forschung, hängt

@@ -344,6 +344,10 @@ func test_one_study_per_village() -> void:
 	assert_str(BuildMode.limit_problem("study", data["study"], village)).is_empty()
 	var site: Building = _own(village, "study", true)
 	assert_str(BuildMode.limit_problem("study", data["study"], village)).is_equal("Steht schon")
+	var mode: BuildMode = auto_free(BuildMode.new())  # wer sie noch im Bau-Modus hat, liest es dort
+	mode._village = village
+	mode.building_id = "study"
+	assert_str(mode._find_problem(data["study"], Vector3i.ONE)).is_equal("Steht schon")
 	assert_str(BuildMode.limit_problem("hut", data["hut"], village)).is_empty()
 	var old: Building = _own(village, "study")
 	site.add_work(site.build_time())

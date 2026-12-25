@@ -350,13 +350,19 @@ func _refresh_build_bar() -> void:
 		return
 	var have: Callable = CostRow.stock_of(_village, _inventory)
 	for building_id: String in _tiles:
+		var full: String = BuildMode.limit_problem(building_id, _buildings[building_id], _village)
+		_tiles[building_id].set_state(PictureButton.State.OPEN if full.is_empty() else PictureButton.State.LOCKED, false)
 		_tiles[building_id].show_cost(_buildings[building_id].get("cost", {}), have)
+		if not full.is_empty():
+			_tiles[building_id].show_note(full)
 	if not _pointed.is_empty():
 		var cost: Dictionary = _buildings[_pointed].get("cost", {})
 		var lacking: Dictionary = _village.missing(cost, _inventory)
+		var full: String = BuildMode.limit_problem(_pointed, _buildings[_pointed], _village)
 		_about_cost.show_cost(cost, have)
-		($Bottom/About/Lines/Missing as Label).text = BuildMode.missing_text(lacking, _items)
-		$Bottom/About/Lines/Missing.visible = not lacking.is_empty()
+		_about_cost.visible = full.is_empty()
+		($Bottom/About/Lines/Missing as Label).text = BuildMode.missing_text(lacking, _items) if full.is_empty() else full
+		$Bottom/About/Lines/Missing.visible = not (full.is_empty() and lacking.is_empty())
 
 
 ## Eigener Kasten statt tooltip_text: Godots Hinweis-Kästchen verdeckt die Meldungen unten, und Esc schließt erst nur das Kästchen.
