@@ -54,6 +54,7 @@ class Driver extends "res://_schau/helfer.gd":
 		var parts: PackedStringArray = FileAccess.open("/proc/self/stat", FileAccess.READ).get_line().split(" "); return (float(parts[13]) + float(parts[14])) * 10.0
 	func _kampf() -> void:
 		seed(int(OS.get_environment("SAAT"))); var w: Node = await _start("Normal", "Krieger"); GameSession.slot = 0; w._autosave_seconds = 0.0
+		get_tree().root.disable_3d = true; if DisplayServer.get_name() != "headless": w._viewer.view_distance = 80  # ohne Grafikkarte dauert ein Bild sonst zu lange
 		var o: Vector3 = Vector3(await _flat(w, 14)) + Vector3(0.5, 0.05, 0.5); var sides: Array[Village] = [w._village, w._ai.village]; w._player._protected_left = 1e9; w._player._head.rotation.x = -0.15
 		var kinds: Array[String] = ["clubman", "spearman", "swordsman", "archer", "pistoleer", "machine_gunner"]; var fighters: Array = [[], []]
 		var order: Array = [1, 0, 0, 1] if _env("RUHE", 0.0) == 0.0 else [1, 0, 0, 1, -1]; var still: Array[bool] = [false]; var fights: Array = []  # 1 = mit, 0 = ohne, -1 = der Kampf zum Teilen
