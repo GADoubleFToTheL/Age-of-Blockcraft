@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode skip_vertex_transform, shadows_disabled, depth_draw_never, cull_disabled;
+render_mode skip_vertex_transform, shadows_disabled, specular_disabled, depth_draw_never, cull_disabled;
 // Staub, Rauch und Feuer: eine gemalte Wolke, die aufgeht, langsamer wird und verschwindet.
 // COLOR.a: 0 = Staub, 1 = Feuer, das zu Rauch wird, 2 = heller Ball, der bis zuletzt glüht.
 #include "res://assets/skylight.gdshaderinc"

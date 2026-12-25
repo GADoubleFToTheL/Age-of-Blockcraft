@@ -416,3 +416,26 @@ func test_only_what_explodes_leaves_a_trail() -> void:
 			arrow._process(0.02)
 		assert_int(_effects._next[Effects.PUFF]).is_equal(shot[1])
 		arrow.free()
+
+
+## Wolken sind Achtecke, weil ein Viereck um sie zu drei Fünfteln leer wäre. Von der gemalten Wolke darf dabei nichts verloren gehen.
+func test_the_octagon_leaves_every_cloud_whole() -> void:
+	var picture: Image = (load("res://assets/effects/smoke.png") as Texture2D).get_image()
+	if picture.is_compressed():
+		picture.decompress()
+	var half: int = picture.get_width() / 2  # vier Wolken in einem Bild
+	var farthest: float = 0.0
+	for x: int in half * 2:
+		for y: int in half * 2:
+			if picture.get_pixel(x, y).a > 0.0:
+				farthest = maxf(farthest, (Vector2(x % half, y % half) + Vector2.ONE * (0.5 - half / 2.0)).length() / half)
+	assert_float(farthest).is_greater(0.1)
+	var arrays: Array = Effects._octagon().surface_get_arrays(0)
+	var corners: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	for i: int in 8:
+		assert_float(((corners[i] + corners[(i + 1) % 8]) / 2.0).length()).is_greater(farthest)
+	var order: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	assert_int(order.size()).is_equal(18)
+	for i: int in range(0, order.size(), 3):  # Vorderseite zur Kamera, sonst kommt das Licht von unten
+		var from: Vector3 = corners[order[i]]
+		assert_float((corners[order[i + 1]] - from).cross(corners[order[i + 2]] - from).z).is_less(0.0)

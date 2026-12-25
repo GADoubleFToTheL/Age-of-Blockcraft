@@ -12,6 +12,7 @@ const MOST: Array[int] = [384, 192]  ## so viele Splitter und Wolken gibt es, f�
 const MOST_FALLEN: int = 24  ## ebenso Besiegte …
 const MOST_STUCK: int = 32  ## … und steckende Pfeile
 const MOST_BURSTS: int = 4  ## so viele Blöcke zerspringen in einem Bild: Ein Krater nimmt bis zu 65 auf einmal weg
+const CLOUD: float = 0.88  ## so weit reicht die Farbe in jedem der vier Bilder von smoke.png, 1 = bis an seinen Rand
 const CHIP_VIEW: float = 24.0  ## weiter weg ist ein Splitter kleiner als drei Bildpunkte
 const LYING: float = 1.8  ## so viele Sekunden nach dem letzten Treffer verblasst ein Besiegter …
 const FADING: float = 0.6  ## … und so lange dauert das
@@ -75,7 +76,7 @@ func _add_pool(kind: int) -> void:
 	pool.transform_format = MultiMesh.TRANSFORM_3D
 	pool.use_colors = true
 	pool.use_custom_data = true
-	pool.mesh = BoxMesh.new() if kind == CHIP else QuadMesh.new()
+	pool.mesh = BoxMesh.new() if kind == CHIP else _octagon()
 	pool.custom_aabb = AABB(Vector3.ONE * -1e4, Vector3.ONE * 2e4)
 	pool.instance_count = MOST[kind]
 	for i: int in MOST[kind]:
@@ -89,6 +90,20 @@ func _add_pool(kind: int) -> void:
 	_pools.append(pool)
 	_looks.append(look)
 	_shown.append(node)
+
+
+## Achteck um eine gemalte Wolke. Ein Viereck wäre zu drei Fünfteln leer, und ein leerer Bildpunkt kostet die Grafikkarte so viel wie ein voller.
+static func _octagon() -> ArrayMesh:
+	var drawing := SurfaceTool.new()
+	drawing.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in 8:
+		var corner: Vector2 = Vector2.from_angle(TAU * i / 8.0) * CLOUD / 2.0 / cos(PI / 8.0)
+		drawing.set_uv(Vector2(0.5 + corner.x, 0.5 - corner.y))
+		drawing.add_vertex(Vector3(corner.x, corner.y, 0.0))
+	for i: int in range(2, 8):
+		for corner: int in [0, i, i - 1]:  # im Uhrzeigersinn: Von hinten gesehen dreht Godot das Licht um, und die Wolken werden dunkel
+			drawing.add_index(corner)
+	return drawing.commit()
 
 
 func _enter_tree() -> void:
