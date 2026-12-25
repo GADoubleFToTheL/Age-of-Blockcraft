@@ -1123,6 +1123,58 @@ func test_difficulty_comes_from_the_save() -> void:
 	assert_float(world._ai._attack["first_after"]).is_equal(first_after.call("medium"))
 
 
+## Reif für den Aufstieg: Die Forschungen sind da, der Preis liegt im Vorrat.
+func _let_advance(village: Village) -> void:
+	var next: Dictionary = village.research.next_age()
+	for tech: String in next["required_techs"]:
+		village.research.researched[tech] = true
+	village.stock.merge(next["advance_cost"], true)
+
+
+## Ein Klick auf „Aufsteigen“ schließt die Forschung und rollt das Banner auf, in beiden Ansichten. Erst wenn es weg ist, meldet sich die neue
+## Stufe. Endet das Spiel mit dem Aufstieg, steht nur „Gewonnen!“ da, und steigt der Gegner auf, kommt nichts.
+func test_a_new_age_is_celebrated_unless_it_ends_the_game() -> void:
+	GameSession.load_save = false
+	GameSession.class_id = "warrior"
+	for case: Array in [["normal", false], ["normal", true], ["fast", false]]:
+		GameSession.mode_id = case[0]
+		var wins: bool = case[0] == "fast"
+		var world: Node = auto_free(_small_world())
+		var player: Player = world._player
+		var hud: Hud = player._hud
+		var enemy: Village = world._village.enemies[0]
+		if not wins:  # auf „Schnell“ wäre damit verloren
+			_let_advance(enemy)
+			assert_bool(enemy.research.advance(enemy, null)).is_true()
+			assert_object(hud._banner).is_null()
+		player._set_map_view(case[1])
+		_let_advance(world._village)
+		player.hero.xp = 100.0  # der Meilenstein bringt 80, ab 120 ist es Stufe 2
+		await _press("research")
+		await get_tree().process_frame
+		assert_bool(hud.research_tree.visible).is_true()
+		var boards: Array = hud.research_tree.find_children("*", "PictureButton", true, false).filter(func(tile: PictureButton) -> bool:
+			return tile.is_visible_in_tree() and tile.title.text.begins_with("Aufsteigen"))
+		await _click((boards[0] as Control).get_global_rect().get_center())
+		await get_tree().process_frame
+		assert_int(world._village.research.age).is_equal(2)
+		assert_int(player.hero.age).is_equal(2)
+		assert_bool(hud.research_tree.visible).is_false()
+		assert_bool(hud.end_window.visible).is_equal(wins)
+		assert_bool(hud._banner == null).is_equal(wins)
+		assert_bool(hud._level_label.visible).is_equal(wins)
+		assert_bool(player._map_view.active).is_equal(case[1])
+		if not wins:
+			assert_object(player._window).is_null()
+			assert_str("\n".join(hud._banner.find_children("*", "Label", true, false).map(func(line: Label) -> String: return line.text))) \
+				.starts_with("Ein neues Zeitalter\nBronzezeit\nKupfer und Zinn abbauen.")
+			hud._banner._tween.custom_step(AgeBanner.SECONDS + 1.0)
+			assert_object(hud._banner).is_null()
+			assert_bool(hud._level_label.visible).is_true()
+	GameSession.mode_id = "normal"
+	GameSession.class_id = ""
+
+
 func test_lost_game_is_not_reported_again() -> void:
 	GameSession.load_save = false
 	var world: Node = WORLD.instantiate()
