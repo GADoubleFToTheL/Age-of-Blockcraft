@@ -408,6 +408,34 @@ Schnell, Krieger  2:10  6:05  7:51  8:53 10:15 (erster Angriff nach 10 Minuten)
 Normal, Schütze   2:15  6:22  8:30  9:30 11:01
 ## Rechenzeit des Kastens: je Bild 4 bis 6 Mikrosekunden (Inventar offen 85), einmal je Sekunde und nach Änderungen dazu 0,4 bis 0,6 Millisekunden
 
+# Hand, Treffer, Abbau, Explosion, Einsturz (Fahrplan 4.5 und 4.7, Dezember 2026)
+## tempo.gd TEIL=kampf, SAAT=1: 25 gegen 25 mit allen Waffen, viermal je Sekunde fällt einer, jede Sekunde eine Explosion, vier Blöcke werden abgebaut,
+## dahinter eine Hütte, die sechsmal je Sekunde getroffen wird und alle 5 s einstürzt. 24-mal im Wechsel 2 s mit und ohne Wirkungen, Rechenzeit je
+## Spielschritt. Soll höchstens +10 %
+Stand be070c8: ohne 5,67, mit 5,68 ms = +0,2 % (± 1,7). Längstes Bild je Abschnitt in der Mitte 11 / 10 ms, höchstens 15 / 17
+Vor den letzten Nachbesserungen, auf vollerem Rechner: 8,8 / 9,3 ms = +5,8 % (± 3,4). Längstes Bild in der Mitte 17 / 19 ms, höchstens 29 / 29
+Mit RUHE=1 (alle stehen still, die Treffer kommen vom Messprogramm), am genauesten: Wirkungen allein 0,21 ms, geteilt durch 5,70 ms Kampf = +3,7 % (± 0,4).
+Vor den letzten Nachbesserungen 0,29 von 7,9 ms = +3,8 % (± 2,0)
+Mit fünf langen Wechseln lag dasselbe auf vollem Rechner zwischen -6 und +8 %: Das misst den Rechner, nicht das Spiel
+Zeichnen mit Bild, aber ohne Grafikkarte (960x540, alle Fäden): Die Schlacht hält sechsmal an, die Wirkungen gehen im selben Bild je viermal an und aus,
+403 / 444 ms je Bild = +10,2 % (± 0,7). Das ist kein Maß für einen PC mit Grafikkarte, dort ist es nicht gemessen
+## Zum ersten Mal nach dem Laden, längstes / mittleres Bild im Haupt-Faden in ms (640x360). Soll höchstens 50 länger
+Treffer 7,5 / 4,7, Abbau 11,4 / 6,1, Umfallen 6,5 / 4,5, Verblassen 6,9 / 5,8, Explosion 6,5 / 4,8, Rakete 29,5 / 5,5 (ihr Modell kommt von der Platte),
+Haus getroffen 7,0 / 5,4, Einsturz 8,6 / 5,2, selbst getroffen 8,5 / 5,5, ein Werkzeug in die Hand nehmen 20,4 / 4,2
+Neue Oberflächen, die Godot erst im Spiel einrichtet (PIPELINE_COMPILATIONS_SURFACE): vorher beim ersten Treffer 1, beim ersten Verblassen 2, seit der
+Vorführung hinter dem Ladebild (Effects.rehearse) überall 0. Neue Programme beim Zeichnen (…_DRAW): immer 0
+## chaos.gd, SEK=40, SAAT 1, 2, 3 vor dem Einsturz, 4 mit
+512, 532, 489, 522 Runden, kein Fehler, kein vergessener Knoten
+## Flackern nach WCAG 2.3.1, große Blitze je Sekunde, erlaubt sind 3 (Leuchtdichte springt um mindestens 0,1 auf mehr als einem Viertel eines Fensters, das
+## ein Drittel mal ein Drittel des Bildes misst). Eigenes Maschinengewehr im Dauerfeuer: vorher jeder Schuss ein Licht / jetzt eins je Waffe, das durchbrennt
+Im Stollen 8 / 0, größtes Fenster 36 / 16 % voll. Bei Nacht vor einer Wand 8 / 0. Großkampf bei Nacht 7 / 1
+## Schwarz nach einer Niederlage, Sichtweite 128: Sekunden, bis es aufzugehen beginnt. Vorher immer im zweiten Bild
+165 Blöcke vom Lager: bei festen 60 Bildern je Sekunde 1,8 und 1,95, dann ist alles gezeichnet (das Land in der Nähe nach 0,7). Auf vollem Rechner mit 20
+bis 30 Bildern je Sekunde 3,0, das ist die Grenze. 60 Blöcke: 0,30. 32 Blöcke: 0,22
+Im Alltag sind höchstens zwei Bodenstücke zugleich in Arbeit, in 3 von 600 Bildern überhaupt eins. Als Stau gelten 100
+## hand.gd BLICKE=nacht: Farbsättigung eines Blocks in der Hand / desselben Blocks daneben in der Welt
+Tag: Erde 0,48 / 0,50, Stamm 0,45 / 0,47. Nacht vorher: Erde 0,57 / 0,36, Stamm 0,46 / 0,31. Nacht jetzt: Erde 0,36 / 0,34, Stamm 0,34 / 0,35
+
 # Acht neue Ziele (Etappe 5, Schritt 6, Dezember 2026)
 ## dorf.gd, Normal, Mittel, RAID=tot, 61 min, LEICHT=1, HZ=30, je ein Lauf: mit den alten Zielen / mit den neuen
 Soldaten nach 60 min 5 / 4, Angreifer in den neun Angriffen zusammen 92 / 90. Forschungspunkte übrig nach 20 min 532 / 513, nach 60 min 2094 / 2172:

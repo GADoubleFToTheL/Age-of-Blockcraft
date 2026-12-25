@@ -26,6 +26,7 @@ const GRIPS: Dictionary[String, Array] = {  ## Art -> Ort des Gegenstands, Drehu
 const SWING_MOVE := Vector3(-0.2, 0.07, -0.08)  ## ein Hieb bewegt die Hand so weit zum Fadenkreuz hin …
 const SWING_TURN := Vector3(-60.0, 30.0, 0.0)  ## … und kippt sie dabei nach vorn (Grad)
 const LEAP_SECONDS: float = 0.4  ## so lange trägt ein Ausweichsprung
+const HOME_GAP: int = 3  ## so viele Blöcke vor dem Lager steht man nach einer Niederlage wieder auf: Man sieht es ganz
 const SIGHT: float = 64.0  ## So weit muss man nach einer Niederlage sehen, bevor das Schwarz aufgeht: Bald dahinter beginnt der Dunst
 const SWING_SECONDS: float = 0.3  ## hin und zurück; so oft klingt auch ein Block beim Abbauen ("gap" in sounds.json)
 
@@ -224,7 +225,8 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 	_hud.set_health(health, max_health)
 
 
-## Besiegt: Die Figur steht mit vollem Leben wieder auf dem Hauptlager (ohne Lager am Startpunkt).
+## Besiegt: Die Figur steht mit vollem Leben wieder vor dem Hauptlager und sieht es an. Ist ringsum kein Platz, steht sie auf seinem Dach, ohne Lager
+## am Startpunkt.
 ## Rohstoffe im Inventar sind weg; Werkzeug, Waffe und Rüstung bleiben.
 func _die(attacker: Node3D) -> void:
 	_interaction.lock_until_release()  # sonst überschreibt „Keine Munition“ gleich die Meldung unten
@@ -238,8 +240,16 @@ func _die(attacker: Node3D) -> void:
 	untargetable = true  # sonst würden die Angreifer sie am Lager gleich wieder besiegen
 	_protected_left = _protection
 	var home: Building = village.main_building
-	_put_at(_spawn_point if home == null
-		else Vector3(home.get_aabb().get_center().x, home.get_aabb().end.y + 0.1, home.get_aabb().get_center().z))
+	var place: Vector3 = _spawn_point
+	if home != null:
+		var middle: Vector3 = Vector3(home.origin) + Vector3(home.size.x, 0.0, home.size.z) / 2.0
+		var front: Vector3 = middle + home.global_basis.z * (HOME_GAP + 2.0)
+		var spots: Array[Vector3] = home.free_spots(_interaction.world, HOME_GAP)
+		spots.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_squared_to(front) < b.distance_squared_to(front))
+		place = middle + Vector3.UP * (home.size.y + 0.1) if spots.is_empty() else spots[0]
+		rotation.y = atan2(place.x - middle.x, place.z - middle.z)
+		_head.rotation.x = 0.0
+	_put_at(place)
 	_hurt.darken()
 	_hud.show_hint("Der Anführer des Gegners hat dich besiegt. Rohstoffe verloren – komm mit Soldaten wieder!"
 		if attacker is Villager and attacker == (attacker as Villager).village.leader
