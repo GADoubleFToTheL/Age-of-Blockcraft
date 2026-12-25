@@ -13,6 +13,13 @@ static func blast(at: Vector3, damage: float, explosion: Dictionary, shooter: No
 		world: WorldAccess, village: Village) -> void:
 	Sounds.at(String(explosion.get("sound", "explosion")), at)
 	var radius: float = float(explosion.get("radius", 3.0))
+	if world != null:  # erst der Krater, dann der Schaden: Wer besiegt wird, sucht sich Platz auf dem Boden, der noch da ist
+		var boxes: Array[AABB] = building_boxes(village)
+		var take: Callable = explosion.get("take", Callable())
+		for cell: Vector3i in crater_cells(at, float(explosion.get("crater", 0.0))):
+			if not carries_building(cell, boxes) and not carries_tree(cell, world.generator) and world.is_loaded(cell, 0) and not world.block_at(cell).is_empty() \
+					and not world.is_water(cell) and world.flood_of(cell) != null and (take.is_null() or take.call(cell)):
+				world.remove(cell)
 	if village != null:
 		for target: Node3D in Combat.targets_of(village.enemies):
 			if Combat.is_alive(target):
@@ -20,15 +27,6 @@ static func blast(at: Vector3, damage: float, explosion: Dictionary, shooter: No
 					float(explosion.get("edge_damage", 0.25))) * (float(explosion.get("building_factor", 1.0)) if target is Building else 1.0)
 				if amount > 0.0:
 					target.call("take_damage", amount, shooter)
-	if world != null:
-		var boxes: Array[AABB] = building_boxes(village)
-		var take: Callable = explosion.get("take", Callable())
-		for cell: Vector3i in crater_cells(at, float(explosion.get("crater", 0.0))):
-			if not carries_building(cell, boxes) and not carries_tree(cell, world.generator) and world.is_loaded(cell, 0) and not world.block_at(cell).is_empty() \
-					and not world.is_water(cell) and world.flood_of(cell) != null and (take.is_null() or take.call(cell)):
-				if world.is_torch(cell + Vector3i.UP) and not take.is_null():
-					take.call(cell + Vector3i.UP)  # am Rand steht sie selbst nicht mehr im Krater, fällt aber gleich um
-				world.remove(cell)
 	Effects.blast(at, radius, Color(explosion.get("color", "#ff8a2a")))
 
 

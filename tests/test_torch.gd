@@ -369,6 +369,30 @@ func test_a_blast_brings_the_torch_back() -> void:
 		_access.set_block(cell + Vector3i.DOWN + offset, "dirt")
 
 
+## Wer ihr den Boden wegnimmt, bekommt sie mit. Passt sie nicht mehr ins Inventar, bleiben sie und ihr Boden stehen.
+func test_digging_below_brings_the_torch_back() -> void:
+	var cell: Vector3i = _feet + Vector3i(2, 0, -2)
+	var player: Player = _world._player
+	var bag: Inventory = player.inventory
+	_access.place(cell, "torch")
+	bag.add("dirt", 1)
+	bag.add("stone", bag.free_space_for("stone"))
+	Explosion.blast(Vector3(cell) + Vector3(0.5, -0.5, 0.5), 0.0, {"crater": 0.6, "take": player._interaction.harvest}, player, _access, _world._village)
+	for i: int in 3:
+		player._interaction._mine_step(cell + Vector3i.DOWN, 100.0)
+	assert_str(_access.block_at(cell)).is_equal("torch")
+	assert_str(_access.block_at(cell + Vector3i.DOWN)).is_equal("dirt")
+	bag.remove_item("stone", bag.count("stone"))
+	for i: int in 2:  # erst sie, dann der Boden
+		player._interaction._mine_step(cell + Vector3i.DOWN, 100.0)
+	assert_str(_access.block_at(cell)).is_empty()
+	assert_str(_access.block_at(cell + Vector3i.DOWN)).is_empty()
+	assert_array([bag.count("torch"), bag.count("dirt")]).is_equal([1, 2])
+	bag.remove_item("torch", 1)
+	bag.remove_item("dirt", 2)
+	_access.set_block(cell + Vector3i.DOWN, "dirt")
+
+
 ## Der Hinweis am Abend kommt einmal je Spielstart, und nur, solange keine Fackel steht.
 func test_the_evening_tells_about_torches() -> void:
 	var research: Research = _world._village.research
