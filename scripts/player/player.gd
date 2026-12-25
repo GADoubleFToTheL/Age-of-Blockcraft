@@ -400,7 +400,8 @@ func _physics_process(delta: float) -> void:
 			_set_window(null)  # fängt die Maus, nicht früher: Beim Laden gehört sie vielleicht einem anderen Programm
 		return
 	if _uses_building and not Combat.is_alive(_used_building):
-		_set_window(null)  # das Gebäude wurde zerstört: sein Fenster geht zu
+		_set_window(null)
+		_hud.show_hint("Dieses Gebäude wurde gerade zerstört", 4.0)  # sonst verschwände das Fenster ohne ein Wort
 	buffs.tick(delta)
 	abilities.tick(delta)
 	_since_hit += delta

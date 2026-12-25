@@ -139,7 +139,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Ergebnis: Taste anklicken, neue drücken, fertig. Liegt dort schon etwas, tauschen beide den Platz, so bleibt nichts ohne Taste. „Vorgabe wiederherstellen“ holt alles zurück, und nach einem Neustart gilt deine Belegung weiter. Jeder Hinweis im Spiel nennt die Taste, die gerade gilt.
   Zum Ausprobieren: Auf der Seite „Steuerung“ das Inventar auf eine andere Taste legen und danach im Spiel auf die Hinweise achten.
 
-- [~] **2.7 Das Spiel erklärt sich selbst** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+- [x] **2.7 Das Spiel erklärt sich selbst** (mittel) – fertig am 25.12.2026
   Ergebnis: Oben rechts steht jetzt ein Kasten „Nächster Schritt“. Er nennt immer nur eine Sache: was du tun kannst, mit welcher Taste, und in Orange, was dafür noch fehlt. Elf Schritte führen vom ersten Baum über Lager, Werkbank, Spitzhacke, Denkerhütte und Kaserne bis zum ersten Soldaten und einer Hütte. Geschafftes hakt sich selbst ab, auch wenn du es anders machst. Danach verschwindet der Kasten, ebenso mit der Bronzezeit oder einem Sieg. Ein Testlauf, der nur tut, was im Kasten steht, und bei jedem Schritt 20 Sekunden überlegt, hatte in allen vier Fassungen nach gut 2 Minuten das Lager, nach gut 6 die erste Forschung und nach 8 bis 9 die Kaserne (verlangt: vor Minute 15). In alten Spielständen geht es bei dem weiter, was dort noch fehlt. Der Schütze beginnt jetzt mit leerer Hand, sonst könnte er keinen Baum fällen.
   Zum Ausprobieren: Neues Spiel starten und nur tun, was oben rechts im Kasten steht. Abschalten: Esc, Einstellungen, Allgemein, „Nächsten Schritt anzeigen“ auf „Aus“.
 - [x] **2.8 Ladebild statt leerem Himmel** (klein) – fertig am 24.12.2026
@@ -148,10 +148,10 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 
 ## Etappe 3 – Dorf führen
 
-- [~] **3.1 Gebäude aus der Karte bedienen** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+- [x] **3.1 Gebäude aus der Karte bedienen** (mittel) – fertig am 25.12.2026
   Ergebnis: Ein Klick in der Karte auf ein eigenes Gebäude öffnet sein Fenster, auch bei einer Baustelle: Name, Leben oder Baufortschritt und was es bringt. In der Kaserne bildest du gleich dort Soldaten aus, deine Figur muss nicht mehr hinlaufen. Was sie in die Hand nehmen muss (Lager, Werkbank, Schmiede, Runentisch, Kristallschrein), geht weiter nur vor Ort, und das steht im Fenster. Esc oder Tab führt zurück in die Karte. Ein Klick neben das Fenster schließt es auch und gilt gleich, mitten im Kampf ist also nichts gesperrt. Steht jemand vor dem Haus, wählt der Klick ihn aus.
   Zum Ausprobieren: Mit Tab in die Karte und auf deine Kaserne klicken, dann dreimal auf „Ausbilden“ (je 25 Holz). Klick danach auf eine Baustelle: Dort steht, wie weit sie ist.
-- [~] **3.2 Verluste ersetzen, Verletzte erholen sich** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+- [x] **3.2 Verluste ersetzen, Verletzte erholen sich** (mittel) – fertig am 25.12.2026
   Ergebnis: Die Hütte bildet Sammler aus: 15 Holz, 15 Sekunden, solange im Dorf Platz ist. Der Neue sucht sich selbst Arbeit. Wer verletzt ist und 20 Sekunden lang weder getroffen wird noch zuschlägt, wird langsam wieder gesund (15 von 25 Leben sind nach 100 Sekunden voll). Das Rote Volk darf beides auch: Fallen ihm Sammler, bildet es neue aus, seine Angriffe warten nicht darauf. Gemessen auf „Leicht“, „Mittel“ und „Schwer“: Lässt man es in Ruhe, greift es bis Minute 45 so oft und so stark an wie vorher, danach streut es wie bisher. Fallen ihm vier von 18 Sammlern, sind sie nach 24 Sekunden ersetzt, und der nächste Angriff kommt pünktlich.
   Zum Ausprobieren: In der Karte (Tab) auf eine Hütte klicken und „Ausbilden“ drücken: Nach 15 Sekunden steht ein neuer Sammler daneben und geht los.
 - [ ] **3.3 Reparieren, Abreißen, Abbrechen, Drehen** (mittel, in Teilen)

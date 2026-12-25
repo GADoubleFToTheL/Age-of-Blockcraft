@@ -126,6 +126,11 @@ func test_every_step_is_ticked_off() -> void:
 	storehouse.progress = 1.0
 	assert_str(_open()).is_equal("item planks")
 	assert_str(_guide.status()).is_equal("Bretter: 0 von 12")
+	_inventory.remove_item("wood", 2)
+	assert_str(_guide.status()).is_equal("Dir fehlt Holz")
+	_inventory.grid[0] = {"item": "wood", "count": 2}  # im Raster liegt es schon richtig
+	assert_str(_guide.status()).is_equal("Bretter: 0 von 12")
+	_inventory.stow()
 	_inventory.hand = {"item": "planks", "count": 12}  # so liegen sie nach dem Herstellen am Mauszeiger
 	assert_str(_open()).is_equal("building workbench")
 	assert_str(_guide.status()).is_equal("Alles da!")
