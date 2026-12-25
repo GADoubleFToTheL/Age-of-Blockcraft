@@ -19,6 +19,8 @@ an den Ecken mit Seil gebunden, oben ein blaues Tuch mit dem Namen.
   fehlt etwas, was genau, steht dabei.
 - Die Schrift ist neu und auch auf großen Bildschirmen scharf.
 - In den Einstellungen wechselst du die Seite oben im blauen Tuch.
+- Im Lager hat jede Sorte ein Feld mit Bild und Zahl. Linksklick nimmt einen
+  Stapel, Rechtsklick ein Stück.
 - Auf dem Startbildschirm geht alles auch ohne Maus: Pfeiltasten und Enter.
   Der helle Rand zeigt, welcher Knopf dran ist.
 - Der Kasten "Nächster Schritt" bleibt auch bei großer Schrift (110 %) neben
@@ -753,8 +755,8 @@ WO GEHT WAS:
   Forschung "Bronzewerkzeug" bzw. "Eisenwerkzeug".
   Die frühere Liste "Herstellen" an der Schmiede gibt es nicht mehr.
 - Ins Raster kann nur, was in deinem Inventar liegt. Am LAGER (draufzielen,
-  E) nimmst du Rohstoffe aus dem Dorf-Vorrat: "1 nehmen" oder
-  "Stapel nehmen".
+  E) nimmst du Rohstoffe aus dem Dorf-Vorrat: Linksklick nimmt einen
+  Stapel, Rechtsklick ein Stück. Was du schon bei dir hast, steht darunter.
 
 WERKZEUG IN DER HAND:
 - Spitzhacke für Stein und Erz, Axt für Holz, Schaufel für Erde, Gras und

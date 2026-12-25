@@ -228,7 +228,7 @@ func test_a_chosen_recipe_lies_pale_in_the_grid() -> void:
 func test_pointing_at_a_recipe_explains_it() -> void:
 	var window: InventoryWindow = await _open_real("workbench", ["stone_tools"])
 	assert_float(window._recipe_slots["stone_axe"]._icon.modulate.a).is_equal(1.0)
-	assert_float(window._recipe_slots["iron_axe"]._icon.modulate.a).is_equal_approx(PictureButton.PALE, 0.01)  # geht hier nicht
+	assert_float(window._recipe_slots["iron_axe"]._icon.modulate.a).is_equal_approx(InventoryWindow.PALE, 0.01)  # geht hier nicht
 	window._recipe_slots["iron_axe"].mouse_entered.emit()
 	assert_array([window._name.text, window._needs.text, window._problem.text]).is_equal(["Eisenaxt", "2 Eisen, 2 Stock", "Geht nur hier: Schmiede"])
 	window._recipe_slots["iron_axe"].mouse_exited.emit()

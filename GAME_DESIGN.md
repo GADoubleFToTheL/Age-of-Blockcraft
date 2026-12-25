@@ -200,7 +200,8 @@ Der Baum ordnet sich selbst aus `techs.json` an (Voraussetzungen links, Zeitalte
   Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Stein-Werkzeug braucht die Forschung Steinwerkzeug. Bronze und Eisen gehen nur an der Schmiede und nach der
   passenden Forschung.
-- Bezahlt wird nur aus dem Inventar. Am **Lager** (Taste E) nimmt man Rohstoffe aus dem Dorf-Vorrat heraus.
+- Bezahlt wird nur aus dem Inventar. Am **Lager** (Taste E) nimmt man Rohstoffe aus dem Dorf-Vorrat heraus: je Sorte ein Feld mit Zahl,
+  Linksklick ein Stapel, Rechtsklick ein Stück.
 - Reihenfolge am Anfang: Holz mit der Hand → Bretter → Stöcke → Werkbank → Holz-Spitzhacke → Stein.
 
 **Werkzeug in der Hand.** Spitzhacke, Axt und Schaufel gibt es in Holz, Stein, Bronze und Eisen (Stufe 1–4).

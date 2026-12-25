@@ -288,11 +288,11 @@ func test_the_running_game_follows() -> void:
 	assert_object(player._window).is_same(hud.inventory_window)
 	await _press(KEY_N)
 	assert_object(player._window).is_null()
-	# Taste eines Fensters auf der Maus: Der Klick schließt es auch dann, wenn er mitten hineingeht. Rechts bedient das Inventar.
+	# Taste eines Fensters auf der Maus: Der Klick schließt es auch dann, wenn er mitten hineingeht. Rechts bedient Inventar und Lager.
 	Controls.rebind("inventory", MOUSE_BUTTON_XBUTTON1)
 	Controls.rebind("interact", MOUSE_BUTTON_RIGHT)
 	for change: Array in [[hud.inventory_window, "inventory", MOUSE_BUTTON_XBUTTON1, true], [hud.train_window, "interact", MOUSE_BUTTON_RIGHT, true],
-			[hud.stock_window, "interact", MOUSE_BUTTON_RIGHT, true], [hud.inventory_window, "interact", MOUSE_BUTTON_RIGHT, false]]:
+			[hud.stock_window, "interact", MOUSE_BUTTON_RIGHT, false], [hud.inventory_window, "interact", MOUSE_BUTTON_RIGHT, false]]:
 		player._set_window(change[0], change[1])
 		await get_tree().process_frame
 		await _press(change[2], change[0])

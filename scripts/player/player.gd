@@ -277,12 +277,13 @@ func _look(event: InputEventMouseMotion) -> void:
 
 
 ## Fenster fangen jeden Klick ab. Liegt ihre Taste auf der Maus, schließt der Klick sie darum schon hier.
-## Links bedient jedes Fenster, rechts das Inventar: Dort bleibt nur Esc.
+## Links bedient jedes Fenster, rechts Inventar und Lager: Dort bleibt nur Esc.
 func _input(event: InputEvent) -> void:
 	if _window == null or not event.is_action_pressed(_window_action):
 		return
 	var button: int = Controls.code_in(event)
-	if button in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2] or (button == MOUSE_BUTTON_RIGHT and _window != _hud.inventory_window):
+	if button in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2] \
+			or (button == MOUSE_BUTTON_RIGHT and _window not in [_hud.inventory_window, _hud.stock_window]):
 		_close_window()
 
 
