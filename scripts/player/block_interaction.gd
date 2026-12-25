@@ -333,7 +333,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 			_player.abilities.gain(_stat("energy_on_block", 0.0) * float(block.get("hardness", 0.0)))
 		_set_progress(0.0)
 		_mine_locked = duration <= 0.0
-		if duration > 0.0:
+		if duration > 0.0 and not block.has("mesh"):  # an einem Grasbüschel wird keine Hacke stumpf
 			_wear_held()
 
 

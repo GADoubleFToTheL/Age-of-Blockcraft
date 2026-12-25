@@ -134,6 +134,18 @@ func test_every_number_is_fair_to_both_villages() -> void:
 				assert_int(found[ore]).override_failure_message(where + "%s nur %d-mal" % [ore, found[ore]]).is_greater_equal(25)
 
 
+## Der erste Blick geht übers Land: Bis zum Rand der Sicht steigt der Boden nirgends deutlich über die Augen (vorher bis zu 14 Grad).
+func test_the_first_view_is_open() -> void:
+	for number: int in range(1, 13):
+		var world: LandGenerator = _world(number)
+		var from := Vector3(0.5, world.get_height(0, 0) + 1.0, 0.5)
+		var ahead: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, world.open_view(from))
+		for distance: int in range(2, 49):
+			var at: Vector3 = from + ahead * distance
+			var rise: float = world.get_height(floori(at.x), floori(at.z)) + 1.0 - from.y - 1.6
+			assert_float(rad_to_deg(atan2(rise, distance))).override_failure_message("Welt %d, %d Blöcke weit" % [number, distance]).is_less(4.0)
+
+
 func _trees_around(world: LandGenerator, site: Vector2i) -> int:
 	var count: int = 0
 	for x: int in range((site.x - 48) >> 3, ((site.x + 48) >> 3) + 1):
