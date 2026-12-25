@@ -192,7 +192,7 @@ Einheitentypen** („alle Schwertkämpfer: Schärfe I").
 - **Raketen:** roter Faden durch die Technik-Zeitalter
 
 **Forschungsbaum (Taste R):** Forschungen kosten **Forschungspunkte (FP)** und etwas Rohstoffe und wirken sofort.
-Punkte sind knapp, man muss sich entscheiden. Sie kommen aus Zeit und aus Taten, nicht aus Abraum:
+Punkte gibt es durch:
 - **Denkerhütte:** 12 Punkte je Minute, und jedes Dorf darf nur eine haben (`"limit"` in `buildings.json`, die Baustelle zählt schon). Wer aus
   einem alten Spielstand mehrere hat, behält sie, und alle arbeiten. Eine neue geht erst, wenn keine mehr steht
 - **Seltenes:** Bronze und Eisen bringen einen halben Punkt, sobald sie im Dorf-Vorrat ankommen, Kristall einen ganzen (`research_value` in
@@ -200,6 +200,8 @@ Punkte sind knapp, man muss sich entscheiden. Sie kommen aus Zeit und aus Taten,
 - **Meilensteine** (`data/milestones.json`): einmalige Punkte für 25 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
   Einwohner), Rohstoffe (z. B. erstes Kupfer, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
+
+Punkte sind knapp, man muss sich entscheiden: Sie kommen aus Zeit und aus Taten, nicht aus Abraum.
 
 **Eins von beiden:** An einer Stelle wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (die Denkerhütte bringt
 ein Drittel mehr Punkte, gut für Magie) oder **Vorarbeiter** (alle bauen 25 % schneller ab, die Leute laufen 10 % schneller, gut für ein großes Heer).

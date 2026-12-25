@@ -122,7 +122,7 @@
 		"cost": { "wood": 60 },
 		"requires": [],
 		"choice": "bronze",
-		"description": "Figur und Dorfbewohner bauen 25 % schneller ab, Dorfbewohner laufen 10 % schneller.",
+		"description": "Figur und Dorfbewohner bauen 25 % schneller ab, deine Leute laufen 10 % schneller.",
 		"effects": [
 			{ "stat": "mining_speed", "op": "mul", "value": 1.25 },
 			{ "stat": "unit_speed", "op": "mul", "value": 1.1 }

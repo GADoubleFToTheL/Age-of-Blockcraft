@@ -350,3 +350,11 @@ Normal, Schütze   2:15  6:22  8:30  9:30 11:01
 ## dorf.gd, Normal, Mittel, RAID=tot, 61 min, LEICHT=1, HZ=30, je ein Lauf: mit den alten Zielen / mit den neuen
 Soldaten nach 60 min 5 / 4, Angreifer in den neun Angriffen zusammen 92 / 90. Forschungspunkte übrig nach 20 min 532 / 513, nach 60 min 2094 / 2172:
 Punkte fehlen dem Gegner nie, die neuen Ziele bringen ihm deshalb keine Soldaten. Eisenzeit nach 28,9 / 23,2 min, bis dahin hatte der neue Lauf weniger Punkte
+
+# Forschungspunkte werden knapp (Fahrplan 7.5, Dezember 2026)
+## dorf.gd, SPIELER=1: Ein zweites Dorf wirtschaftet wie ein Spieler, ohne Angriffe und ohne Magie. Normal, Mittel, 60 min, LEICHT=1, HZ=30, je ein Lauf
+Punkte übrig nach 10, 20, 30, 40, 50, 60 min: vorher 82, 441, 895, 1210, 1440, 1641, jetzt 14, 112, 277, 452, 630, 798. Gegner daneben, nie gestört:
+vorher 177, 524, 936, 1234, 1645, 1984, jetzt 74, 210, 315, 495, 667, 811. Grenze nach diesem Schritt 850, nach dem Mittelalter 150
+Bronzezeit nach 11,4 / 11,8 min, Eisenzeit nach 26,4 / 26,7 min: Knappe Punkte bremsen den Aufstieg nicht
+Zwischen Minute 14,6 und 26,7 und nach 29,7 gibt es für dieses Dorf nichts mehr zu erforschen, dort sammelt sich der Rest an: Es fehlen Forschungen,
+nicht Punkte. Stein übrig nach 60 min 2643 / 2431, Lehm 222 / 225. Die Pulverzeit erreicht es in beiden Läufen nicht, dafür fehlt ihm Eisenerz

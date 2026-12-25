@@ -194,6 +194,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		Sounds.ui("book_close")
 
 
+## Hat das Dorf davon schon genug ("limit" in buildings.json: so viele je Dorf, Baustellen zählen mit)? Leer = es geht noch eins.
+## Gilt für die Figur genauso wie für das Gegner-Volk.
+static func limit_problem(id: String, data: Dictionary, village: Village) -> String:
+	if not data.has("limit"):
+		return ""
+	var there: int = village.buildings.filter(func(building: Building) -> bool: return building.building_id == id).size()
+	return "Steht schon" if there >= int(data["limit"]) else ""
+
+
 func _find_problem(data: Dictionary, size: Vector3i) -> String:
 	var full: String = limit_problem(building_id, data, _village)
 	if not full.is_empty():
@@ -206,15 +215,6 @@ func _find_problem(data: Dictionary, size: Vector3i) -> String:
 	if edit_area(_origin, size).intersects(_player.get_body_aabb()):
 		return "Du stehst im Weg"
 	return site_problem(_origin, size, _village, _world)
-
-
-## Hat das Dorf davon schon genug ("limit" in buildings.json: so viele je Dorf, Baustellen zählen mit)? Leer = es geht noch eins.
-## Gilt für die Figur genauso wie für das Gegner-Volk.
-static func limit_problem(id: String, data: Dictionary, village: Village) -> String:
-	if not data.has("limit"):
-		return ""
-	var there: int = village.buildings.filter(func(building: Building) -> bool: return building.building_id == id).size()
-	return "Steht schon" if there >= int(data["limit"]) else ""
 
 
 ## Was dem Bauplatz im Weg ist (Einheiten und Gebäude aller Völker, ungeladenes Gelände); leer = frei.
