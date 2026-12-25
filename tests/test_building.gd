@@ -257,6 +257,116 @@ func test_place_pays_registers_and_marks_owner() -> void:
 	assert_float(building._material.albedo_color.g).is_less(Color.html(String(data["color"])).g)  # in der Dorf-Farbe getönt
 
 
+## Ein Dorf mit den Zahlen aus work.json und eigener Forschung.
+func _village() -> Village:
+	var village := Village.new(10)
+	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH),
+		GameData.load_json(GameData.ITEMS_PATH), GameData.load_json(GameData.MILESTONES_PATH))
+	return village
+
+
+func _own(village: Village, id: String, as_site: bool = false) -> Building:
+	var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(building)
+	building.setup(id, GameData.load_json(GameData.BUILDINGS_PATH)[id], Vector3i(20 * village.buildings.size(), 0, 0), as_site, village)
+	village.buildings.append(building)
+	return building
+
+
+## Abreißen gibt die Hälfte zurück, auch bei einem beschädigten Haus, Abbrechen alles. Eine Punkte-Maschine ist es nicht: Zurückgegebenes zählt
+## nicht als gesammelt.
+func test_demolishing_returns_half_and_cancelling_everything() -> void:
+	var village: Village = _village()
+	for case: Array in [["barracks", false, {"wood": 20, "stone": 10}], ["barracks", true, {"wood": 40, "stone": 20}],
+			["smithy", false, {"stone": 15, "wood": 10, "bronze": 2}]]:  # 5 Bronze: abgerundet
+		village.stock = {"wood": 1}
+		var building: Building = _own(village, case[0], case[1])
+		building.take_damage(50.0)
+		assert_dict(building.refund()).is_equal(case[2])
+		assert_dict(building.demolish()).is_equal(case[2])
+		for item_id: String in case[2]:
+			assert_int(village.get_stock(item_id)).is_equal(case[2][item_id] + (1 if item_id == "wood" else 0))
+		assert_array(village.buildings).is_empty()
+		assert_bool(Combat.is_alive(building)).is_false()
+		building.add_work(99.0)  # wer im selben Bild noch klopft, baut nichts mehr fertig
+		assert_bool(building.is_finished()).is_equal(not case[1])
+	assert_float(village.research.points).is_equal(0.0)
+	assert_dict(village.research.reached).is_empty()
+
+
+func test_the_last_storehouse_and_a_house_with_recruits_stay() -> void:
+	var village: Village = _village()
+	var first: Building = _own(village, "storehouse")
+	village.main_building = first
+	var second: Building = _own(village, "storehouse", true)
+	assert_str(first.demolish_problem()).is_equal("Dein letztes Lager kannst du nicht abreißen")  # das zweite ist noch nicht fertig
+	assert_str(second.demolish_problem()).is_empty()
+	second.add_work(99.0)
+	assert_str(first.demolish_problem()).is_empty()
+	first.demolish()
+	assert_object(village.main_building).is_same(second)
+	assert_str(second.demolish_problem()).is_equal("Dein letztes Lager kannst du nicht abreißen")
+	var barracks: Building = _own(village, "barracks")
+	assert_str(barracks.demolish_problem()).is_empty()
+	barracks.train_queue.append("clubman")
+	assert_str(barracks.demolish_problem()).is_equal("Erst wenn die Ausbildung fertig ist")
+
+
+## Reparieren kostet den halben Baupreis mal dem Anteil, der fehlt, einmal im Voraus. Neuer Schaden kostet neu, ein Kratzer nichts.
+func test_repairing_is_paid_in_advance_and_only_once() -> void:
+	var village: Village = _village()
+	var house: Building = _own(village, "storehouse")
+	assert_bool(house.needs_work()).is_false()
+	house.take_damage(1600.0)
+	village.stock = {"wood": 6}
+	assert_dict(house.repair_cost()).is_equal({"wood": 5})
+	assert_str(house.repair_problem()).is_equal("Repariert wird, sobald 10 Sekunden lang niemand angreift.")
+	house.add_work(1.0)
+	assert_float(house.health).is_equal(1600.0)
+	house.calm = 10.0
+	house.add_work(1.0)
+	assert_float(house.health).is_equal(1610.0)
+	assert_dict(village.stock).is_equal({"wood": 1})
+	assert_dict(house.repair_cost()).is_empty()
+
+	var loaded: Building = _own(_village(), "storehouse")  # leerer Vorrat: Bezahltes geht trotzdem weiter
+	loaded.load_state(house.save_state())
+	assert_bool(loaded.needs_work()).is_false()  # nach dem Laden beginnt die Ruhe von vorn
+	loaded.calm = 10.0
+	var old: Dictionary = house.save_state()
+	old.erase("paid")  # Stand von früher
+	var unpaid: Building = _own(_village(), "storehouse")
+	unpaid.load_state(old)
+	unpaid.calm = 10.0
+	assert_str(unpaid.repair_problem({"wood": {"name": "Holz"}})).is_equal("Reparieren geht nicht. Es fehlen: 5 Holz")
+	for building: Building in [loaded, unpaid]:
+		for second: int in 159:
+			building.add_work(1.0)
+	assert_bool(loaded.is_damaged()).is_false()
+	assert_float(unpaid.health).is_equal(1610.0)
+
+	house.take_damage(640.0)  # neuer Schaden mitten in der Arbeit
+	assert_dict(house.repair_cost()).is_equal({"wood": 2})
+	house.calm = 10.0
+	for second: int in 300:
+		house.add_work(1.0)
+	assert_float(house.health).is_equal(3200.0 - 640.0)  # das Bezahlte ist fertig, fürs Neue fehlt ein Holz
+	assert_dict(village.stock).is_equal({"wood": 1})
+	village.stock["wood"] = 2
+	for second: int in 64:
+		house.add_work(1.0)
+	assert_bool(house.is_damaged()).is_false()
+	assert_int(village.get_stock("wood")).is_equal(0)
+	house.take_damage(40.0)
+	house.calm = 10.0
+	assert_dict(house.repair_cost()).is_empty()
+	assert_bool(house.needs_work()).is_true()
+	house.add_work(4.0)
+	assert_float(house.health).is_equal(3200.0)
+	assert_bool(house.needs_work()).is_false()
+
+
 func test_site_problem_sees_buildings_and_units_of_all_villages() -> void:
 	var village := Village.new(5)
 	var enemy := Village.new(5)

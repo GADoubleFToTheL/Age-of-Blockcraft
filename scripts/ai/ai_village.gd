@@ -354,7 +354,9 @@ func _try_start() -> void:
 	# Das Start-Lager steht fertig da und kostet nichts (wie das erste Lager des Spielers, nur ohne Bauzeit).
 	var free: Dictionary = data.duplicate()
 	free.erase("cost")
-	building_placed.emit(BuildMode.place(_start_id, free, _start_origin, village, null, _world, _root, false))
+	var building: Building = BuildMode.place(_start_id, free, _start_origin, village, null, _world, _root, false)
+	building.data = data  # sonst reparierte er es umsonst
+	building_placed.emit(building)
 
 
 ## Führt den ersten Schritt aus, der gerade geht. Was die Schritte davor kosten, bleibt für sie liegen: So hält ein

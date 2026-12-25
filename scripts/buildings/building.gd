@@ -26,6 +26,7 @@ var health: float = 1.0
 var max_health: float = 1.0
 
 var train_queue: Array[String] = []  ## Einheiten (id aus units.json), die noch ausgebildet werden; bezahlt sind sie schon
+var calm: float = 0.0  ## Sekunden seit dem letzten Treffer (zählt die Welt); nach dem Laden beginnt die Ruhe von vorn
 var waiting: int = 0  ## so viele Leute aus "spawns" warten noch auf einen Platz im Dorf (die hintersten der Liste)
 
 var _material: StandardMaterial3D
@@ -35,6 +36,7 @@ var _wheel: Node3D  ## null = hat kein Rad
 var _top: float  ## sichtbare Höhe über dem Boden
 var _train_time: float = 0.0  ## Sekunden Ausbildung der vordersten Einheit
 var _recipe_time: float = 0.0  ## Sekunden seit Beginn des laufenden Durchgangs
+var _paid: float = 0.0  ## so viel Leben ist schon bezahlt, aber noch nicht repariert
 var _health_bar: MeshInstance3D
 
 
@@ -81,7 +83,7 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 ## Für den Spielstand: was sich an einem Gebäude ändert (alles andere steht in buildings.json).
 func save_state() -> Dictionary:
 	return {"id": building_id, "origin": origin, "progress": progress, "health": health, "max_health": max_health,
-		"queue": train_queue.duplicate(), "train_time": _train_time, "recipe_time": _recipe_time, "waiting": waiting}
+		"paid": _paid, "queue": train_queue.duplicate(), "train_time": _train_time, "recipe_time": _recipe_time, "waiting": waiting}
 
 
 ## Nach setup(): Baufortschritt, Leben und Warteschlange aus dem Spielstand.
@@ -91,6 +93,7 @@ func load_state(state: Dictionary) -> void:
 	# volles Leben: Damals war es die Zahl, nach der sich jetzt noch die Erfahrung richtet.
 	var full: float = float(state.get("max_health", worth()))
 	health = clampf(max_health * float(state.get("health", full)) / full, 1.0, max_health)
+	_paid = clampf(max_health * float(state.get("paid", 0.0)) / full, 0.0, max_health - health)
 	train_queue.assign(state.get("queue", []))
 	_train_time = float(state.get("train_time", 0.0))
 	_recipe_time = float(state.get("recipe_time", 0.0))
@@ -109,6 +112,7 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 	if health <= 0.0:
 		return
 	Combat.sound_battle(self, village, attacker)
+	calm = 0.0
 	health -= Combat.damage_after_armor(amount, 0.0, strength)
 	Combat.show_health(_health_bar, health / max_health, village)
 	Sounds.at("building_destroyed" if health <= 0.0 else "hit_building", global_position)
@@ -119,10 +123,81 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 		queue_free()
 
 
-## Reparieren, z. B. durch eine Fähigkeit der Figur.
+## Was Abreißen dem Dorf zurückgibt: eine Baustelle alles, ein fertiges Haus den Anteil "demolish_share" (work.json), je Rohstoff abgerundet.
+func refund() -> Dictionary:
+	return _cost_part(float(village.planner.config["demolish_share"]) if is_finished() else 1.0)
+
+
+## share vom Baupreis: je Rohstoff extra dazu, dann abgerundet (extra 0.5 rundet also wie gewohnt). Wovon nichts bleibt, der fehlt.
+func _cost_part(share: float, extra: float = 0.0) -> Dictionary:
+	var result: Dictionary = {}
+	for item_id: String in data.get("cost", {}):
+		var amount: int = floori(int(data["cost"][item_id]) * share + extra)
+		if amount > 0:
+			result[item_id] = amount
+	return result
+
+
+## Warum der Spieler dieses Gebäude (noch) nicht abreißen darf; "" = es geht. Einen Bau abbrechen darf er immer.
+func demolish_problem() -> String:
+	if is_dropoff() and not village.buildings.any(func(other: Building) -> bool: return other != self and other.is_dropoff()):
+		return "Dein letztes Lager kannst du nicht abreißen"  # damit wäre das Spiel verloren
+	return "" if train_queue.is_empty() else "Erst wenn die Ausbildung fertig ist"
+
+
+## Reißt es ab, bei einer Baustelle: bricht den Bau ab. Gibt zurück, was dafür in den Dorf-Vorrat kam. Wer hier gerade baut oder angreift,
+## merkt es wie bei einem zerstörten.
+func demolish() -> Dictionary:
+	var back: Dictionary = refund()
+	village.give_back(back)
+	if is_finished():
+		Sounds.at("building_destroyed", global_position)
+	else:
+		Sounds.ui("build")
+	health = 0.0
+	village.remove_building(self)
+	queue_free()
+	return back
+
+
+## Regeln zum Reparieren aus work.json ("repair"); ohne sie repariert niemand (Tests ohne Planer).
+func _repair_rule() -> Dictionary:
+	return {} if village == null or village.planner == null else village.planner.config.get("repair", {})
+
+
+## Ist der letzte Treffer lange genug her? Sonst wäre ein Lager für kleine Trupps unbesiegbar: Zwei Leute reparieren schneller, als vier
+## Keulenkämpfer zuschlagen.
+func is_calm() -> bool:
+	return calm >= float(_repair_rule().get("calm_seconds", INF))
+
+
+func is_damaged() -> bool:
+	return is_finished() and health < max_health
+
+
+## Was das Reparieren noch kostet: der halbe Baupreis ("cost_share") mal dem Anteil des Lebens, der fehlt und noch nicht bezahlt ist.
+func repair_cost() -> Dictionary:
+	return _cost_part(float(_repair_rule().get("cost_share", 0.0)) * (max_health - health - _paid) / max_health, 0.5)
+
+
+## Warum gerade niemand reparieren kann; "" = es kann losgehen oder weitergehen. Bezahlt wird nur aus dem Dorf-Vorrat.
+func repair_problem(items: Dictionary = {}) -> String:
+	if not is_calm():
+		return "Repariert wird, sobald %d Sekunden lang niemand angreift." % int(_repair_rule().get("calm_seconds", 0))
+	var lacking: Dictionary = {} if _paid > 0.0 else village.missing(repair_cost(), null)
+	return "" if lacking.is_empty() else "Reparieren geht nicht. Es fehlen: " + BuildMode.cost_text(lacking, items)
+
+
+## Gibt es hier für Leute etwas zu tun: bauen, oder reparieren und es geht gerade?
+func needs_work() -> bool:
+	return health > 0.0 and (not is_finished() or (is_damaged() and repair_problem().is_empty()))
+
+
+## Leben zurück, durch Leute (add_work) oder eine Fähigkeit der Figur.
 func heal(amount: float) -> void:
 	if health > 0.0:
 		health = minf(health + amount, max_health)
+		_paid = minf(_paid, max_health - health)
 		Combat.show_health(_health_bar, health / max_health, village)
 
 
@@ -227,8 +302,19 @@ static func progress_after(current: float, seconds: float, time_needed: float) -
 	return minf(1.0, current + seconds / time_needed)
 
 
+## So viele Sekunden Arbeit von einem: Eine Baustelle wächst, ein beschädigtes Haus wird repariert. Bezahlt wird das vorher, für alles, was
+## in diesem Augenblick fehlt; neuer Schaden kostet neu.
 func add_work(seconds: float) -> void:
+	if not needs_work():  # auch: abgebrochen oder zerstört, aber bis zum Ende des Bildes noch da
+		return
 	if is_finished():
+		if _paid <= 0.0:
+			village.pay(repair_cost(), null)
+			_paid = max_health - health
+		var step: float = minf(seconds * float(_repair_rule()["health_per_second"]), _paid)
+		_paid -= step
+		heal(step)
+		Sounds.at("build", global_position, self)
 		return
 	progress = progress_after(progress, seconds, build_time())
 	_show_progress()

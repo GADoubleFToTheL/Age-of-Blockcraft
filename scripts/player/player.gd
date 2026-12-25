@@ -119,6 +119,9 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_interaction.mining_progress_changed.connect(_hud.set_mining_progress)
 	_interaction.attack_charge_changed.connect(_hud.set_attack_charge)
 	_interaction.hint.connect(_hud.show_hint)
+	_hud.train_window.demolished.connect(func(text: String) -> void:
+		_set_window(null)
+		_hud.show_hint(text, 4.0))
 	_build_mode.setup(village, buildings, items, inventory, buildings_root, world)
 	_build_mode.hint.connect(_hud.show_hint)
 	_hud.show_village(village)

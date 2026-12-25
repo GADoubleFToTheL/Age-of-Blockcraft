@@ -258,6 +258,7 @@ func _process(delta: float) -> void:
 		if village.main_building != null:  # die Gegend ums Hauptlager erkunden, ein paar Spalten pro Bild
 			village.planner.scan(_world_access, Vector3i(village.main_building.get_aabb().get_center().floor()))
 		for building: Node3D in village.buildings:
+			(building as Building).calm += delta
 			if (building as Building).tick_recipe(delta * (oven_speed if village == _village else 1.0), village,
 					_player.inventory if village == _village else null):
 				Sounds.at(String((building as Building).data.get("sound", "")), building.global_position)
@@ -292,7 +293,7 @@ func _surroundings() -> String:
 
 ## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".
 func _on_building_placed(building: Building) -> void:
-	_watch_enemy(building.village, building.destroyed, "enemy_building", building.worth())
+	_watch_building(building)
 	if building.is_finished():
 		_on_building_finished(building)
 	else:
@@ -319,6 +320,14 @@ func _on_building_finished(building: Building) -> void:
 func _watch_enemy(village: Village, fallen: Signal, kind: String, health: float) -> void:
 	if village != _village:
 		fallen.connect(_player.hero.gain.bind(kind, health))
+
+
+## Fällt ein Haus, kommt der Preis aller zurück, die dort noch auf ihre Ausbildung warteten: Bezahlt waren sie schon. Das gilt für beide Völker.
+func _watch_building(building: Building) -> void:
+	_watch_enemy(building.village, building.destroyed, "enemy_building", building.worth())
+	building.destroyed.connect(func() -> void:
+		for unit_id: String in building.train_queue:
+			building.village.give_back(_units_data[unit_id].get("cost", {})))
 
 
 func _set_main(village: Village, building: Building) -> void:
@@ -565,7 +574,7 @@ func _restore_village(village: Village, state: Dictionary) -> void:
 		$Buildings.add_child(building)
 		building.setup(id, _buildings_data[id], buildings[i]["origin"], true, village)
 		building.load_state(buildings[i])
-		_watch_enemy(village, building.destroyed, "enemy_building", building.worth())
+		_watch_building(building)
 		# Einheiten, die es in units.json nicht mehr gibt, fliegen aus der Warteschlange
 		building.train_queue.assign(building.train_queue.filter(func(unit_id: String) -> bool: return _units_data.has(unit_id)))
 		village.buildings.append(building)

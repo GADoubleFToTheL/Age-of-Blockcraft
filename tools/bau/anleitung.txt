@@ -76,6 +76,31 @@ verletzt war, wurde ohne Heiler nie wieder gesund.
   ohne eigenen Schlag füllt sich sein Balken langsam wieder.
 - Das Rote Volk darf das auch. Fallen ihm Sammler, bildet es neue aus.
 
+ABREISSEN UND BAU ABBRECHEN (neu)
+---------------------------------
+Bisher blieb ein falsch gesetztes Haus für immer stehen.
+- Klick in der Karte (Tab) auf das Haus oder die Baustelle. Ganz unten im
+  Fenster ist der Knopf.
+- "Bau abbrechen": ein Klick genügt, du bekommst alles zurück.
+- "Abreißen" fragt erst nach. Danach bekommst du die Hälfte zurück.
+- Dein letztes Lager bleibt stehen, denn ohne Lager hast du verloren. Ein Haus,
+  in dem gerade jemand ausgebildet wird, bleibt es so lange auch.
+- Zerstört der Gegner so ein Haus, bekommst du zurück, was die Leute in der
+  Ausbildung gekostet haben.
+
+HÄUSER REPARIEREN (neu)
+-----------------------
+Bisher blieb ein beschädigtes Haus für immer beschädigt.
+- Du musst nichts tun: Hat ein Haus 10 Sekunden lang Ruhe, gehen freie Leute
+  hin und reparieren es, höchstens zwei je Haus.
+- Eilt es, wähl in der Karte Leute aus und klick rechts auf das Haus. Dann
+  packen alle an, auch Soldaten.
+- Es kostet Rohstoffe aus dem Dorf-Vorrat, für ein halb zerstörtes Haus ein
+  Viertel des Baupreises. Was es kostet oder was fehlt, steht im Fenster des
+  Hauses (Klick darauf in der Karte).
+- Das Rote Volk repariert auch. Sein Lager allein nach und nach zu zerstören
+  geht jetzt kaum noch: Bring Soldaten mit.
+
 EIGENE FIGUREN (neu)
 --------------------
 Alle Einheiten, der Anführer und die fünf Klassen sind neu gemacht:
@@ -575,12 +600,14 @@ Q / E            Kamera drehen
 Linke Maustaste  Rahmen ziehen = Dorfbewohner auswählen (gelber Ring)
                  einfacher Klick = einen auswählen
                  Klick auf ein eigenes Gebäude = sein Fenster öffnen
-                 (Leben, Baufortschritt; in Hütte und Kaserne ausbilden)
+                 (Leben, Baufortschritt; in Hütte und Kaserne ausbilden;
+                 abreißen, Bau abbrechen)
 Rechte Maustaste Befehl an die Ausgewählten:
                  auf Boden = hingehen und warten
                  auf Baum = genau diesen Baum fällen
                  auf Stein/Erde = dort graben
                  auf eine Baustelle = sie aufbauen
+                 auf ein beschädigtes eigenes Haus = es reparieren
                  auf einen Gegner oder sein Gebäude = angreifen (nur Soldaten)
                  „Zu weit weg“ = dort kommt niemand hin, solange deine
                  Figur nicht näher dran ist

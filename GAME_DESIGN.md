@@ -19,6 +19,10 @@ Alle Tasten hier sind Vorgaben. Der Spieler kann sie umlegen (siehe 6f).
   man auch von hier aus, bezahlt wird wie beim Bauen erst aus dem Dorf-Vorrat, dann aus dem Rucksack. Was die Figur in die Hand nehmen muss
   (Rohstoffe herausnehmen, herstellen, verzaubern, umwandeln), geht nur vor Ort, und das steht dann im Fenster. Es soll im Kampf nicht stören:
   Wer vor dem Haus steht, geht beim Klick vor, Ziehen öffnet nie ein Fenster, und ein Klick daneben schließt es und gilt gleich.
+  Ganz unten im Fenster bricht man einen Bau ab (ein Klick, alles kommt zurück) oder reißt ein fertiges Haus ab: Nach einer Rückfrage kommt
+  die Hälfte zurück, je Rohstoff abgerundet, auch bei einem beschädigten (`"demolish_share"` in `data/work.json`). Beides geht in den
+  Dorf-Vorrat und zählt nicht als gesammelt, bringt also keine Forschungspunkte. Stehen bleiben das letzte fertige Lager, sonst wäre das
+  Spiel verloren, und ein Haus, in dem gerade jemand ausgebildet wird. Der Gegner reißt nichts ab.
   Unter jedem Haus und jeder Einheit liegt Boden: Die Karte lädt ihn dort nach, wo sie hinsieht (`"view_extra"` bei `"map_camera"` in
   `data/settings.json`: so viele Blöcke weiter als um die Figur). Wo er endet, liegt Dunst. Genauso weit lässt sie sich um die Figur
   schieben, von zu Hause also bis zum Gegner. Einheiten gehen nur dorthin, wo Figur oder Dorf das Gelände halten, sonst kommt
@@ -79,6 +83,12 @@ Gilt für dich und das Gegner-Volk gleich:
 - Wer verletzt ist und 20 Sekunden lang weder getroffen wird noch zuschlägt, bekommt je Sekunde 0,5 % seines vollen Lebens zurück (`recovery` in
   `data/work.json`), also nach weniger als vier Minuten alles. Das gilt für alle Einheiten beider Völker, auch für den Anführer. Im Kampf
   hilft es nicht, dort vergehen keine 20 Sekunden ohne Schlag: Der Heiler bleibt wichtig.
+- Hatte ein beschädigtes Haus 10 Sekunden Ruhe, gehen freie Sammler von selbst hin und reparieren es, höchstens zwei je Haus und Baustellen
+  zuerst. Auf Befehl (Rechtsklick in der Karte) packen alle Ausgewählten an, auch Soldaten. Es kostet den halben Baupreis mal dem Anteil, der
+  fehlt, einmal im Voraus aus dem Dorf-Vorrat. Jeder schafft 10 Leben je Sekunde, die Bau-Forschung hilft mit (`repair` in `data/work.json`).
+  Beim nächsten Treffer hören alle auf: Zwei Leute reparieren schneller, als vier Keulenkämpfer zuschlagen, ein Lager wäre sonst für kleine
+  Trupps unbesiegbar. Beim Gegner gilt dasselbe. Sein Anführer repariert nicht, deine Figur auch nicht (nur mit Fähigkeiten der Klasse).
+- Fällt ein Haus, in dem noch ausgebildet wird, kommt der Preis dieser Leute ganz in den Vorrat zurück.
 - Oben links steht „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten auf eine Hütte)“, darunter der Vorrat: je Rohstoff ein
   Bild mit Zahl, höchstens zwei Reihen, Leeres fehlt. Beim Zeigen auf einen Bauknopf steht, was das Gebäude bringt.
 - Das Gegner-Volk verzichtet auf Wartende, wenn es für jedes Lager schon zwei Sammler hat. Sonst könnten die Sammler immer neu

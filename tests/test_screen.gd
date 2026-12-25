@@ -20,6 +20,7 @@ func test_every_window_fits_the_smallest_screen() -> void:
 	var player: Dictionary = GameData.load_json(GameData.PLAYER_PATH)
 	var village := Village.new(10)
 	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
 	var inventory := Inventory.new(items, player["hotbar_slots"], player["inventory_slots"])
 	for item_id: String in items:
 		village.add_stock(item_id, 1000)
@@ -35,8 +36,15 @@ func test_every_window_fits_the_smallest_screen() -> void:
 		for as_site: bool in [false, true]:
 			var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 			building.setup(id, buildings[id], Vector3i.ZERO, as_site, village)
+			building.health *= 0.5  # beschädigt steht eine Zeile mehr im Fenster
+			building.calm = 99.0
 			hud.train_window.show_building(building, true)  # in der Karte bekommt jedes Gebäude dieses Fenster, auch als Baustelle
 			await _check(hud.train_window)
+			if not as_site:  # dasselbe mit der Frage „Wirklich abreißen?“
+				hud.train_window.open()
+				hud.train_window._on_demolish(false)
+				await _check(hud.train_window, "")
+				hud.train_window.close()
 			if buildings[id].has("convert"):
 				hud.convert_window.show_building(building)
 				await _check(hud.convert_window)

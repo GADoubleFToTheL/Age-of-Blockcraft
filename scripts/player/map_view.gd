@@ -70,6 +70,7 @@ func set_active(on: bool) -> void:
 		rotation = Vector3(0.0, _player.rotation.y, 0.0)
 		_distance = clampf(_zoom_start, _zoom_min, _zoom_max)
 		_place_camera()
+		_marked = []  # Seit dem letzten Mal kann ein Haus weg und ein anderes neu sein: Die Zahl allein verrät das nicht
 		_clear_view()
 		_camera.environment = own_haze(_camera.get_world_3d().environment)
 		_reach = _visible_reach()
@@ -354,7 +355,7 @@ func _finish_selection() -> void:
 		Sounds.ui("unselected")
 
 
-## Rechtsklick: Feind = angreifen, Baustelle = bauen, Block einer Aufgabe (units.json "blocks") = dort arbeiten, sonst hingehen.
+## Rechtsklick: Feind = angreifen, Baustelle = bauen, beschädigtes Haus = reparieren, Block einer Aufgabe (units.json "blocks") = dort arbeiten, sonst hingehen.
 func _command() -> void:
 	_drop_invalid()
 	if selected.is_empty():
@@ -375,11 +376,14 @@ func _command() -> void:
 		hint.emit(order_attack(foe), 2.0)
 		return
 	var site: Building = _pointed_building(_village.buildings)
-	if site != null and not site.is_finished():
+	if site != null and site.needs_work():
 		for villager: Villager in selected:
 			villager.order_build(site)
 		Sounds.ui("order")
-		hint.emit("Bauen", 2.0)
+		hint.emit("Reparieren" if site.is_finished() else "Bauen", 2.0)
+		return
+	if site != null and site.is_damaged() and site.is_calm():  # ohne Ruhe gehen sie hin: Dort wird gerade gekämpft
+		hint.emit(_refuse(site.repair_problem(_player._items)), 3.0)
 		return
 	if hit == null:
 		hint.emit(_refuse(TOO_FAR), 3.0)
