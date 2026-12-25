@@ -46,7 +46,6 @@ func setup(guide: Guide, village: Village, inventory: Inventory) -> void:
 		label.theme_type_variation = &"QuietLabel"
 		head.add_child(label)
 	_name.add_theme_color_override("font_color", WindowFrame.GOLD)
-	_status.add_theme_color_override("font_color", WindowFrame.MISSING)
 	for label: Label in [_name, _text, _status]:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(label)
@@ -112,6 +111,7 @@ func _write() -> void:
 	_text.text = String(_guide.data["done"]) if _praising else _guide.line(_shown, "text")
 	_text.add_theme_color_override("font_color", WindowFrame.DONE if _praising else WindowFrame.TEXT)
 	_status.text = "" if _praising or ended else _guide.status()
+	_status.add_theme_color_override("font_color", WindowFrame.DONE if _status.text == _guide.data["ready"] else WindowFrame.MISSING)
 	_status.visible = not _status.text.is_empty()
 
 

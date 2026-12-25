@@ -219,6 +219,14 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Punkte, nur echte Mausbewegungen (`screen_relative`) und nachgestellte Klicks in Tests sind Bildpunkte. Jedes Fenster passt in 1152 × 648 Punkte
   (`tests/test_screen.gd` öffnet alle), lange Listen rollen in einem `FittedScroll`. Bühnen für 3D-Bilder in Fenstern (`SubViewport`) wachsen nicht von
   selbst mit, sonst sind sie in 4K unscharf (`_fit_stages` in `main_menu.gd`). `tools/schau/fenster.gd` fotografiert alles in fünf Größen.
+- **Fenster** bauen kein eigenes Aussehen, sie nehmen vier Bauteile aus `scripts/ui/`:
+  - `WindowFrame.open_in(self, "Titel", bild)` legt dunklen Grund, Mitte, Rahmen und Tuch an. Inhalt in `body`, Reiter oder Zahlen rechts im Tuch in `head`, die leise Zeile unten
+    mit `show_help("{interact} oder Esc: schließen")`. Leerer Titel = kein Tuch. Er rückt von selbst neben den Kasten „Nächster Schritt“, solange er höchstens 882 breit ist. Die Farben stehen
+    dort als Konstanten (`TEXT`, `QUIET`, `MISSING`, `DONE`, `GOLD`), das gemeinsame Aussehen gibt `WindowFrame.look()`: Es macht aus dem 96er Bild den kleinen Knauf der Regler.
+  - `CostRow`: ein Preis als Bilder mit Zahlen. `show_cost(preis, wie_viel_ist_da, punkte)`, was fehlt, ist orange. `PictureButton`: Kachel mit Bild, Name und Preis oder Grund, stehend oder liegend.
+  - `SharpBox` zeichnet die dreifach feinen Bilder aus `assets/ui/` als Neun-Felder-Rahmen, scharf bis 4K. Innenabstände stehen immer in `theme.tres`. Weitere Typen dort: `BigButton`, `ChoiceButton` (gewählt =
+    blau), `TabButton` (auf dem Tuch), `TileButton`, `DoneTile`, `KeyButton`, `Slot…` für Felder, `TitleLabel`, `ColumnLabel`, `QuietLabel`, `HelpLabel` und `HudLabel` (mit Umriss, nur über dem 3D-Bild).
+  - Ein Fenster misst höchstens 1128 × 624, mit Bild im Kopf 604 hoch (es ragt 22 hinaus). `→` haben die Schriften nicht, dafür gibt es `assets/ui/arrow.png` (Test `theme`).
 - Soll ein Klick neben ein Fenster ankommen (Karte, Gebäude-Leiste), braucht auch sein Wurzelknoten `MOUSE_FILTER_IGNORE`: Ab Werk schluckt er
   jeden Klick auf dem ganzen Bildschirm. Das Gebäude-Fenster (`train_window.gd`) macht es so, `map_view.gd` schließt es beim Klick daneben.
 - Entfernung bis zu einem getroffenen Block: `VoxelRaycastResult.distance`. Der Abstand zu `position` misst bis zur Ecke des Blocks, bis zu 1,7 daneben:

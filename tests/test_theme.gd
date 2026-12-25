@@ -35,10 +35,10 @@ func test_the_fonts_have_every_letter() -> void:
 	var texts: String = "äöüÄÖÜß„“–…·×°"
 	for path: String in ResourceLoader.list_directory("res://data"):
 		texts += FileAccess.get_file_as_string("res://data/" + path)
-	for path: String in _scripts("res://scripts/"):  # was in Anführungszeichen steht, kann ein Text im Spiel sein
+	for path: String in _scripts("res://scripts/"):  # ohne Kommentare: Jeder andere Buchstabe kann in einem Text im Spiel stehen
 		for line: String in FileAccess.get_file_as_string(path).split("\n"):
 			if not line.strip_edges().begins_with("#"):
-				texts += "".join(Array(line.get_slice("  #", 0).split("\"")).filter(func(part: String) -> bool: return part.length() > 0))
+				texts += line.get_slice("  #", 0)
 	var fonts: Array[Font] = [_look.default_font, _look.get_font("font", "Button"), _look.get_font("font", "TitleLabel")]
 	var missing: Dictionary = {}
 	for i: int in texts.length():

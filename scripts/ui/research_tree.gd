@@ -45,8 +45,12 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 	_points_label = Label.new()
 	frame.head.add_child(_points_label)
 	var age_row := HBoxContainer.new()
-	age_row.visible = not magic  # Aufsteigen nur im Forschungsbaum
+	age_row.add_theme_constant_override("separation", 12)
 	box.add_child(age_row)
+	var line := HSeparator.new()
+	box.add_child(line)
+	for part: Control in [age_row, line]:
+		part.visible = not magic  # Aufsteigen nur im Forschungsbaum
 	_advance_button = Button.new()
 	_advance_button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
 	_advance_button.pressed.connect(func() -> void:
@@ -63,7 +67,6 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 			if hero.respec(village, inventory):
 				Sounds.ui("enchant"))
 		age_row.add_child(_respec_button)
-	box.add_child(HSeparator.new())
 	_canvas = Control.new()
 	_canvas.draw.connect(_draw_lines)
 	box.add_child(FittedScroll.new(_canvas))
@@ -80,7 +83,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 func open() -> void:
 	visible = true
 	_help = Controls.fill(HELP % (["lernen", "class_tree"] if _hero != null else ["erforschen", "magic" if magic else "research"]))
-	_info.text = _help
+	_show_info(_help)
 	_refresh()
 
 
@@ -162,6 +165,12 @@ func _have(item_id: String) -> int:
 	return _village.get_stock(item_id) + _inventory.count(item_id)
 
 
+## Zeile unten: was das Kästchen unter der Maus bringt, sonst leise die Hilfe.
+func _show_info(text: String) -> void:
+	_info.text = text
+	_info.theme_type_variation = &"HelpLabel" if text == _help else &""
+
+
 ## Mehrere Änderungen in einem Bild (z. B. Bezahlen) bauen den Baum nur einmal neu, und nie mitten im Knopfdruck.
 func _queue_refresh() -> void:
 	if visible and not _refresh_queued:
@@ -227,8 +236,8 @@ func _build_nodes() -> void:
 		check.position = Vector2(NODE_SIZE.x - CHECK - 5.0, 5.0)
 		button.add_child(check)
 		button.focus_mode = Control.FOCUS_NONE
-		button.mouse_entered.connect(func() -> void: _info.text = _infos.get(id, _help))
-		button.mouse_exited.connect(func() -> void: _info.text = _help)
+		button.mouse_entered.connect(func() -> void: _show_info(_infos.get(id, _help)))
+		button.mouse_exited.connect(func() -> void: _show_info(_help))
 		button.pressed.connect(func() -> void:
 			if _research.research(id, _village, _inventory):
 				Sounds.ui("research_done"))

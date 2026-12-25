@@ -139,7 +139,7 @@ func _add_crafting(parent: Control) -> void:
 	book.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(book)
 	_recipe_list = ItemList.new()
-	_recipe_list.custom_minimum_size = Vector2(230, 120)
+	_recipe_list.custom_minimum_size = Vector2(230, 135)  # fünf ganze Zeilen
 	_recipe_list.fixed_icon_size = Vector2i(20, 20)
 	_recipe_list.focus_mode = Control.FOCUS_NONE  # sonst schluckt die Liste die Tasten zum Schließen
 	_recipe_list.item_selected.connect(func(_index: int) -> void:

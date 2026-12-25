@@ -217,12 +217,15 @@ func test_all_windows_share_one_look() -> void:
 	hud.setup(Inventory.new(items, 9, 27), items, GameData.load_json(GameData.BUILDINGS_PATH), GameData.load_json(GameData.ENCHANTMENTS_PATH))
 	hud.show_village(village)
 	var panels: Array[Node] = hud.find_children("*", "PanelContainer", true, false)
-	assert_int(panels.size()).is_greater_equal(7)  # Inventar, Forschung, Magie, Schmiede, Schrein, Runentisch, Kaserne, Spielende
 	for panel: Node in panels:
-		# Die Felder haben bewusst ihren eigenen kleinen Rahmen; Rollflächen bringen ein Hilfsteil von Godot mit.
-		if not panel is ItemSlot and not panel.get_parent() is ScrollContainer:
+		if not panel.get_parent() is ScrollContainer:  # Rollflächen bringen ein Hilfsteil von Godot mit
 			assert_bool((panel as Control).has_theme_stylebox_override("panel")).override_failure_message(
 				"%s hat wieder einen eigenen Rahmen" % panel.get_path()).is_false()
+	var windows: Array = hud.get_children().filter(func(child: Node) -> bool: return child.has_method("close"))
+	assert_int(windows.size()).is_equal(10)  # Inventar, Forschung, Magie, Klasse, Schrein, Runentisch, Kaserne, Lager, Spielende, Esc-Menü
+	for window: Node in windows:
+		var panel: Array[Node] = window.find_children("*", "PanelContainer", true, false)
+		assert_bool(panel.is_empty() or panel[0] is WindowFrame).override_failure_message("%s ist nicht im gemeinsamen Rahmen" % window.name).is_true()
 	var later := Control.new()  # z. B. das Spielende-Fenster: kommt erst später dazu
 	hud.add_child(later)
 	assert_object(later.theme).is_same(look)

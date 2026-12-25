@@ -10,6 +10,18 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+FENSTER AUS HOLZ, SEIL UND TUCH (neu)
+-------------------------------------
+Alle Fenster sehen jetzt aus, als hätte sie dein Dorf gebaut: vier Rundhölzer,
+an den Ecken mit Seil gebunden, oben ein blaues Tuch mit dem Namen.
+- Was du drücken kannst, ist ein helles Brett oder ein Feld mit Holzrand.
+- Blau mit hellem Rand heißt: gewählt. Grün mit Haken: fertig. Orange: Es
+  fehlt etwas, was genau, steht dabei.
+- Die Schrift ist neu und auch auf großen Bildschirmen scharf.
+- In den Einstellungen wechselst du die Seite oben im blauen Tuch.
+- Der Kasten "Nächster Schritt" bleibt auch bei großer Schrift (110 %) neben
+  Inventar, Schmiede, Kaserne und Lager stehen.
+
 NÄCHSTER SCHRITT (neu)
 ----------------------
 Du musst nichts auswendig lernen. Oben rechts steht im Spiel ein Kasten: was du
@@ -985,16 +997,16 @@ Am Spielablauf hat sich nichts geändert, nur am Aussehen:
 - Blöcke haben Texturen (Gras, Erde, Stein, Stamm, Laub, Lehm, Erze).
 - Dorfbewohner, Soldaten und deine Figur sind kleine Figuren, die laufen,
   arbeiten und zuschlagen.
-- Alle Fenster, Knöpfe und die Leiste unten haben einen gemeinsamen braunen
-  Stil. Jeder Gegenstand hat ein eigenes Bild.
+- Alle Fenster, Knöpfe und die Leiste unten haben einen gemeinsamen Stil.
+  Jeder Gegenstand hat ein eigenes Bild.
 - Weicheres Licht und Dunst in der Ferne (in der Kartenansicht nur
   dort, wo der Boden aufhört).
 - Schräge Kanten sind glatt, vorher waren sie kleine Treppen.
 - Die Gebäude-Leiste der Kartenansicht bricht in eine zweite Zeile um,
   wenn nicht alle Knöpfe nebeneinander passen.
-Fenster, Mündungsfeuer, das Werkzeug in der Hand und die Bewegungen der Figuren
-stammen von Kenney (www.kenney.nl), Lizenz CC0. Alle übrigen Grafiken sind
-selbst gemacht.
+Mündungsfeuer, das Werkzeug in der Hand und die Bewegungen der Figuren stammen
+von Kenney (www.kenney.nl), Lizenz CC0. Alle übrigen Grafiken sind selbst
+gemacht.
 
 NEU: MEHR WALD, UND BÄUME WACHSEN NACH
 -------------------------------------
@@ -1083,8 +1095,8 @@ AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
   * Sammeln: jeder Rohstoff, den Dorfbewohner ins Lager bringen
   * Meilensteine, z. B. erstes Lager, erster Feuerstein, erstes Kupfer
 - Taste R öffnet den Forschungsbaum. Kästchen anklicken = erforschen
-  (kostet Punkte und etwas Rohstoffe, wirkt sofort). Grün = erforscht,
-  grau = noch gesperrt (Maus drauf zeigt den Grund).
+  (kostet Punkte und etwas Rohstoffe, wirkt sofort). Grün mit Haken =
+  erforscht, blass = noch gesperrt (Maus drauf zeigt den Grund).
 - Oben im Baum: Aufsteigen in die Bronzezeit
   (braucht Steinwerkzeug und Feuer, kostet 100 Holz, 60 Stein, 5 Feuerstein).
 - Unter der Erde liegen Kupfer- und Zinnerz. Abbauen geht erst in der

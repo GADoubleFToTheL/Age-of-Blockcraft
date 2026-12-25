@@ -2,15 +2,15 @@
 start
 steht Startbildschirm
 bild 1_start
-klick 853 290
+klick 854 314
 warte 2
-klick 375 321
+klick 375 346
 warte 2
 bild 2_stufen
-klick 358 472
+klick 375 483
 warte 3
 bild 3_klassen
-klick 1040 395
+klick 1040 435
 steht Welt bereit: Platz 1, neues Spiel
 bild 4_ladebild
 steht Ladebild zu
@@ -31,12 +31,12 @@ taste Escape
 steht Fenster: PauseMenu
 warte 2
 bild 8_menue
-klick 640 463
+klick 640 472
 ende
 start
 steht Startbildschirm
 bild 9_belegt
-klick 881 290
+klick 869 314
 steht Welt bereit: Platz 1, gespeichert
 steht Ladebild zu
 warte 12
@@ -44,5 +44,5 @@ bild 10_geladen
 taste Escape
 steht Fenster: PauseMenu
 warte 2
-klick 640 463
+klick 640 472
 ende
