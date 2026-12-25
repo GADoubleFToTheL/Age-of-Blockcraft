@@ -553,3 +553,5 @@ Zeitalter 3 kommt in Welt 1 beide Male spät, in den anderen 19 bis 27 % früher
 fehlt in Minute 20 nur noch Zinn (20 Bronze brauchen 10), in Welt 1 auch in Minute 25. Holz liegen da schon 180 bis 280, gebraucht werden 150. Zinn gibt es
 überall gleich viel (Umkreis 24, 16 tief: 153 bis 181 Blöcke), aber die ersten Treppen treffen es verschieden früh. In der Welt von früher war es genauso:
 auf „Mittel“ 23,2 bis 29,6 min
+## Laden ohne Bild, vom Klick auf die Klasse an, Welt 1, je vier Läufe abwechselnd: Daten ohne Pflanzen und Baublöcke / wie sie jetzt sind (gleicher Code)
+Ladebild zu, Uhr im Median 13,8 / 13,6 s. Ganze Sichtweite da, Rechenzeit aller Fäden 5,7 6,0 5,6 5,5 / 6,5 6,5 6,2 5,8, also +9 % (Grenze: 10 %)
