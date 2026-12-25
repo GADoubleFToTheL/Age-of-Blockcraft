@@ -2,7 +2,7 @@
 start
 steht Startbildschirm
 bild 1_start
-klick 869 314
+klick 869 300
 steht Welt bereit: Platz 1, gespeichert
 steht Ladebild zu
 warte 12

@@ -2,12 +2,12 @@
 start
 steht Startbildschirm
 bild 1_start
-klick 854 314
+klick 854 300
 warte 2
-klick 375 346
+klick 375 342
 warte 2
 bild 2_stufen
-klick 375 483
+klick 375 489
 warte 3
 bild 3_klassen
 klick 1040 435
@@ -36,7 +36,7 @@ ende
 start
 steht Startbildschirm
 bild 9_belegt
-klick 869 314
+klick 869 300
 steht Welt bereit: Platz 1, gespeichert
 steht Ladebild zu
 warte 12

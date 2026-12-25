@@ -46,10 +46,9 @@ func _ready() -> void:
 	var box: VBoxContainer = _panel.body
 	box.add_child(title())
 	_slots_box = VBoxContainer.new()
-	_slots_box.add_theme_constant_override("separation", 3)  # mit mehr passt die vollste Seite nicht ins kleinste Bild
 	box.add_child(_slots_box)
 	_mode_box = VBoxContainer.new()
-	_mode_box.add_theme_constant_override("separation", 6)
+	_mode_box.add_theme_constant_override("separation", 10)
 	box.add_child(_mode_box)
 	_status = Label.new()
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -193,6 +192,7 @@ func _show_slots() -> void:
 	version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	version.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_slots_box.add_child(version)
+	_slots_box.add_theme_constant_override("separation", 3 if _slots_box.get_child_count() > 10 else 10)  # die vollste Seite passt sonst nicht ins kleinste Bild
 	_focus_first(_panel)
 
 
