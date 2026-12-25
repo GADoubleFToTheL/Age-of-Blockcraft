@@ -149,6 +149,21 @@ func test_the_map_falls_evenly_to_its_night() -> void:
 				before_it = now
 
 
+## Nur in der Karte liegt der Dunst nachts im Blau des Bodens. Aus der Figur hat er die Farbe des Himmels, am Tag überall.
+func test_only_the_map_has_blue_haze_at_night() -> void:
+	var clock: Daylight = _clock()
+	var map: Camera3D = auto_free(Camera3D.new())
+	map.environment = Environment.new()
+	add_child(map)
+	map.make_current()
+	for at_time: float in [0.35, 0.86]:
+		clock.hold(at_time)
+		var horizon: Color = Daylight.at(_times, at_time)["horizon"]
+		assert_bool(clock._environment.fog_light_color.is_equal_approx(horizon)).is_true()
+		assert_bool(map.environment.fog_light_color.is_equal_approx(horizon)).is_equal(clock.night == 0.0)
+		assert_float(map.environment.fog_light_color.get_luminance()).is_less_equal(horizon.get_luminance() + 0.001)
+
+
 func test_a_day_takes_as_long_as_the_data_says() -> void:
 	var clock: Daylight = _clock()
 	clock._process(450.0)

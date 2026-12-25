@@ -16,12 +16,14 @@ uniform int plants[256]; // 1 = Bild von Stamm oder Laub
 uniform sampler2D roofs : filter_nearest, repeat_disable; // je Blocksäule Boden und Dach des Gebäudes dort (rot und grün), siehe BlockLibrary.roof_image
 uniform sampler2D trees : filter_nearest, repeat_disable; // je 8×8-Feld Mitte des Stamms (rot und grün), Spitze (blau) und halbe Breite (alpha) seines Baums, siehe BlockLibrary.tree_image
 uniform vec2 roofs_corner; // Blocksäule des ersten Bildpunkts
-global uniform vec3 map_ground; // nachts das Blau, in dem der Boden dort liegt, am Tag weiß
 #endif
 
 varying flat int first;
 varying flat vec3 side;
 varying vec3 place;
+#ifdef MAP
+varying vec3 ground;
+#endif
 
 void vertex() {
 	float x = UV.x * float(layers);
@@ -88,7 +90,9 @@ void fragment() {
 	SPECULAR = 0.3;
 	FOG = haze(place - CAMERA_POSITION_WORLD);
 #ifdef MAP
-	ALBEDO *= map_ground;
+	// Sand und Schnee nehmen nur wenig davon an und liegen silbern im Mondlicht: Blau sähen sie aus wie Wasser, und Leute davor fielen nicht auf
+	ground = mix(map_ground, pow(map_ground, vec3(0.3)), smoothstep(0.25, 0.55, dot(ALBEDO, vec3(0.2126, 0.7152, 0.0722))));
+	ALBEDO *= ground;
 #endif
 }
 
@@ -96,6 +100,6 @@ void fragment() {
 // Das Blau liegt satt im Schatten. Im Mondlicht ist das Gras noch zu ahnen, und im Schein der Lampen hat der Boden seine eigenen Farben: So sind Häuser und
 // Fackeln warme Inseln in der Nacht
 void light() {
-	DIFFUSE_LIGHT += max(dot(NORMAL, LIGHT), 0.0) * ATTENUATION * LIGHT_COLOR / PI / pow(map_ground, vec3(LIGHT_IS_DIRECTIONAL ? 0.5 : 1.25));
+	DIFFUSE_LIGHT += max(dot(NORMAL, LIGHT), 0.0) * ATTENUATION * LIGHT_COLOR / PI / pow(ground, vec3(LIGHT_IS_DIRECTIONAL ? 0.5 : 1.25));
 }
 #endif

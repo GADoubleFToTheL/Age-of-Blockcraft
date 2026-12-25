@@ -13,12 +13,12 @@
 		{"name": "Abend", "at": 0.67, "sun": [254, 22], "light": "#ffbb78", "energy": 1.7, "ambient": "#cfb8c4", "ambient_energy": 0.46,
 			"sky": "#4a5f9f", "horizon": "#ef9f72", "cloud": "#ffc68e", "cloud_shade": "#8f7391", "sun_core": "#fff0b8", "glow": "#ff9d60", "glow_strength": 0.8, "glow_size": 0.52, "map_ground": "#ffffff", "night": 0.0},
 		{"name": "Dämmerung", "at": 0.73, "sun": [269, -2], "light": "#ff9a56", "energy": 0.0, "ambient": "#a3a0c8", "ambient_energy": 0.6,
-			"sky": "#2f3f72", "horizon": "#b98591", "cloud": "#c9959c", "cloud_shade": "#57557e", "sun_core": "#ffc98a", "glow": "#ff8a5e", "glow_strength": 0.7, "glow_size": 0.55, "map_ground": "#7e90d4", "night": 0.5},
+			"sky": "#2f3f72", "horizon": "#b98591", "cloud": "#c9959c", "cloud_shade": "#57557e", "sun_core": "#ffc98a", "glow": "#ff8a5e", "glow_strength": 0.7, "glow_size": 0.55, "map_ground": "#7094bc", "night": 0.5},
 		{"name": "Nacht", "at": 0.78, "sun": [275, -12], "light": "#b8caff", "energy": 0.5, "ambient": "#7484b8", "ambient_energy": 0.31,
 			"sky": "#101a3a", "horizon": "#2a3b64", "cloud": "#42527e", "cloud_shade": "#1f2c50", "sun_core": "#ffc98a", "glow": "#ff8a5e", "glow_strength": 0.0, "glow_size": 0.55, "map_ground": "#4a8ec0", "night": 1.0},
 		{"name": "Nachtende", "at": 0.93, "sun": [88, -14], "light": "#b8caff", "energy": 0.5, "ambient": "#7484b8", "ambient_energy": 0.31,
 			"sky": "#101a3a", "horizon": "#2a3b64", "cloud": "#42527e", "cloud_shade": "#1f2c50", "sun_core": "#ffe0b0", "glow": "#ffb48c", "glow_strength": 0.0, "glow_size": 0.55, "map_ground": "#4a8ec0", "night": 1.0},
 		{"name": "Frühlicht", "at": 0.965, "sun": [91, -4], "light": "#ffc48c", "energy": 0.0, "ambient": "#a6a4c6", "ambient_energy": 0.6,
-			"sky": "#44608f", "horizon": "#dcb8a2", "cloud": "#dcb3a8", "cloud_shade": "#6c698c", "sun_core": "#ffe0b0", "glow": "#ffb48c", "glow_strength": 0.7, "glow_size": 0.55, "map_ground": "#8f97d6", "night": 0.5}
+			"sky": "#44608f", "horizon": "#dcb8a2", "cloud": "#dcb3a8", "cloud_shade": "#6c698c", "sun_core": "#ffe0b0", "glow": "#ffb48c", "glow_strength": 0.7, "glow_size": 0.55, "map_ground": "#8099c0", "night": 0.5}
 	]
 }

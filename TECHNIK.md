@@ -77,17 +77,20 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Wer wissen will, wie dunkel es draußen ist, fragt `night` (0 = Tag, 1 = Nacht).
   Ab 0,5 ist Nacht: `World._process` stellt dann `Village.night_reach` um, und danach richten sich die freien Leute (`_find_work` in `villager.gd`: zuerst nur
   nahe am Lager, sonst wie am Tag).
-- **Dunst:** `assets/sky/haze.gdshaderinc` rechnet den klaren Himmel samt Schein der Sonne (`clear_sky`), für den Himmel selbst und für alles, was in der
-  Welt steht: `FOG = haze(Ort - CAMERA_POSITION_WORLD);`. So hat es ganz im Dunst genau die Farbe, die der Himmel dahinter hat. Ein neuer Shader für etwas in
-  der Welt braucht diese Zeile, sonst nimmt es Godots eigenen Dunst in der Farbe des Horizonts und steht am Ende der Sicht wie ausgeschnitten vor dem Himmel.
-  Blöcke, die ganz im Dunst liegen, zeichnet `blocks.gdshader` nicht: Sie schnitten sonst Kanten in tiefe Wolken. Beginn und Ende (`haze_range`) nimmt
-  `Daylight` aus der Umgebung der Kamera, in der Karte also aus ihrer eigenen.
-- **Nacht in der Karte:** `map_ground` färbt nur den Boden und nur dort (`#ifdef MAP`). Häuser und Leute behalten ihre Farben und heben sich deshalb ab. Der Schatten
-  bekommt die Farbe ganz, das Mondlicht nur halb, und im Schein einer Lampe ist sie weg.
+- **Ein neuer Shader für etwas in der Welt** (Pflanze, Glas, Waffe) bindet `assets/skylight.gdshaderinc` und `assets/sky/haze.gdshaderinc` ein und braucht drei
+  Zeilen, sonst fällt er nachts, im Stollen oder am Ende der Sicht heraus: `ALBEDO = by_night(Farbe);`, `AO = skylight(Ort);` (mal der eigenen Verdeckung) und
+  `FOG = haze(Ort - CAMERA_POSITION_WORLD);`. Der Ort ist der in der Welt, nicht der im Modell. Gehört es zum Boden, dazu `ALBEDO *= map_ground;`: Wasser wird
+  damit nachts in der Karte tiefblau, Pflanzen brauchen auch das `light()` aus `blocks.gdshader`, sonst stehen sie im Mondlicht als dunkle Flecken auf der Wiese.
+  Was bis über den Horizont aufragen kann, lässt `vertex()` ganz im Dunst wegfallen wie in `blocks.gdshader`, sonst schneidet es Kanten in die Wolken.
+- **Dunst:** `haze.gdshaderinc` rechnet den klaren Himmel samt Schein der Sonne (`clear_sky`), für den Himmel selbst und für alles, was in der Welt steht. So hat
+  es ganz im Dunst genau die Farbe, die der Himmel dahinter hat. Ohne die Zeile nimmt es Godots eigenen Dunst in der Farbe des Horizonts und steht am
+  Ende der Sicht wie ausgeschnitten vor dem Himmel. Beginn und Ende (`haze_range`) nimmt `Daylight` aus der Umgebung der Kamera, in der Karte also aus ihrer eigenen.
+- **Nacht in der Karte:** `map_ground` ist dort nachts das Blau, in dem Boden, Seen und Dunst liegen, sonst überall weiß. Häuser und Leute behalten ihre Farben
+  und heben sich deshalb ab. Beim Boden bekommt der Schatten die Farbe ganz, das Mondlicht nur halb, und im Schein einer Lampe ist sie weg. Sand und Schnee
+  nehmen nur wenig davon an, sonst sähen sie aus wie Wasser.
 - **Dunkel unter der Erde:** `SkyMap` (`sky_map.gd`) merkt sich jede Blocksäule, deren oberster gewachsener Block fehlt, und rechnet daraus ein Bild von
   oben: ab welcher Höhe eine Säule freien Himmel hat und wie weit es sonst bis zur nächsten Öffnung ist. `skylight()` in
-  `assets/skylight.gdshaderinc` macht daraus die Helligkeit an einem Bildpunkt, `SkyMap.openness` rechnet dasselbe für einen Ort. Ein neuer Shader für
-  etwas, das in der Welt steht, nimmt sein `AO` mal `skylight(Ort)` und schickt seine Farbe durch `by_night`, sonst leuchtet es im Stollen heraus.
+  `assets/skylight.gdshaderinc` macht daraus die Helligkeit an einem Bildpunkt, `SkyMap.openness` rechnet dasselbe für einen Ort.
   Häuser zeigt deshalb `house.gdshader` statt des Materials aus der Datei. Waffen und alles in der Hand teilen sich das Licht an der Kamera
   (`Models.shade`). Die Lampe der Figur hängt an `Daylight`. Sie geht nach `SkyMap.gloom` an, also schon im engen Einstieg unter freiem Himmel, und wird
   tiefer unten schwächer (`deep`), sonst wäre es dort heller als am Eingang. In der Karte hängt sie drei Blöcke über der Figur (`map_energy`,

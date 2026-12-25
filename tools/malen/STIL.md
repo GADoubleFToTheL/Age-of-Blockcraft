@@ -278,7 +278,8 @@ Der Mond hat nur einen zarten, kühlen Hof. **Sterne:** wenige helle, viele schw
 
 **Nacht in der Karte:** Eine gleichmäßig aufgehellte Wiese sieht aus wie Eis, graublau wie Schnee. Mondnacht wird daraus durch drei Farben: Schatten sattes Tiefblau (`#041525`),
 Gras im Mondlicht blaugrün (`#264d5e`, das Grün gerade noch zu ahnen), Lichtflecken golden, nie orange, sonst liegt dort Sand. Die Dämmerung ist schieferblau. Leute und Häuser
-bekommen das Blau nicht ab, nur so stehen sie hell davor. Zahlen: `map_ground` (je dunkler, desto mehr heben sie sich ab), `map_night` (macht alles zusammen wieder hell).
+bekommen das Blau nicht ab, nur so stehen sie hell davor. Das Dunkelste und Blauste ist der See (`#16325b`, hell nur die Wellen), Sand und Schnee liegen silbern daneben
+(`#6a7d9a`, `#7595cf`): So blau wie die Wiese sähen sie selbst aus wie Wasser. Zahlen: `map_ground` (je dunkler, desto mehr heben sie sich ab), `map_night` (macht alles zusammen wieder hell).
 
 ## Bedienteile
 

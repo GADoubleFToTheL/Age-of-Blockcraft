@@ -143,13 +143,14 @@ func _apply() -> void:
 	RenderingServer.global_shader_parameter_set("cave_light", cave_light)
 	Models.set_shade(lerpf(cave_light, 1.0, open))
 	RenderingServer.global_shader_parameter_set("night_grey", _data["night_grey"] * night)
-	var colors: Dictionary[String, Color] = {"sky_high": now["sky"], "sky_low": now["horizon"], "sun_core": now["sun_core"], "sun_glow": Color(now["glow"], now["glow_strength"]),
-		"map_ground": now["map_ground"]}
+	var seen: Environment = _environment if camera == null or camera.environment == null else camera.environment
+	var ground: Color = Color.WHITE if seen == _environment else now["map_ground"]  # nur die Karte hat eine eigene Umgebung
+	var colors: Dictionary[String, Color] = {"map_ground": ground, "sky_high": now["sky"] * ground, "sky_low": now["horizon"] * ground,
+		"sun_core": now["sun_core"], "sun_glow": Color(now["glow"], now["glow_strength"])}
 	for key: String in colors:
 		RenderingServer.global_shader_parameter_set(key, colors[key].srgb_to_linear())  # bei globalen Werten rechnet Godot nicht selbst um
 	RenderingServer.global_shader_parameter_set("sun_place", direction(now["sun"]))
 	RenderingServer.global_shader_parameter_set("sun_glow_size", now["glow_size"])
-	var seen: Environment = _environment if camera == null or camera.environment == null else camera.environment
 	RenderingServer.global_shader_parameter_set("haze_range", Vector2(seen.fog_depth_begin, seen.fog_depth_end) if seen.fog_enabled else Vector2(1e6, 2e6))
 	RenderingServer.global_shader_parameter_set("sky_top", now["sky"])  # der Himmel, den man im Wasser sieht
 	RenderingServer.global_shader_parameter_set("sky_horizon", now["horizon"])
@@ -161,7 +162,7 @@ func _apply() -> void:
 		if environment != null:
 			environment.ambient_light_color = now["ambient"]
 			environment.ambient_light_energy = now["ambient_energy"]
-			environment.fog_light_color = now["horizon"]
+			environment.fog_light_color = now["horizon"] if environment == _environment else now["horizon"] * ground
 			environment.tonemap_exposure = lerpf(1.0, _brightness, _dark) if environment == _environment else map_exposure
 	if floori(time * SKY_STEPS) == _sky_step:
 		return
