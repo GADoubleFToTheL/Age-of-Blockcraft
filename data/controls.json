@@ -9,6 +9,7 @@
 		"place": {"name": "Block setzen", "group": "figure", "scope": "figure"},
 		"interact": {"name": "Benutzen", "group": "figure", "scope": "figure"},
 		"build": {"name": "Bauen", "group": "figure", "scope": "figure"},
+		"rotate_building": {"name": "Gebäude drehen", "group": "figure", "scope": "everywhere"},
 		"ability_1": {"name": "Fähigkeit 1", "group": "figure", "scope": "figure"},
 		"ability_2": {"name": "Fähigkeit 2", "group": "figure", "scope": "figure"},
 		"ability_3": {"name": "Fähigkeit 3", "group": "figure", "scope": "figure"},

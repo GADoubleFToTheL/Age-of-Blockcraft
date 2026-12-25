@@ -101,6 +101,14 @@ Bisher blieb ein beschädigtes Haus für immer beschädigt.
 - Das Rote Volk repariert auch. Sein Lager allein nach und nach zu zerstören
   geht jetzt kaum noch: Bring Soldaten mit.
 
+HÄUSER DREHEN (neu)
+-------------------
+Bisher schauten alle Häuser in dieselbe Richtung.
+- Beim Bauen siehst du jetzt das Haus selbst im grünen Kasten stehen. Y dreht
+  es, viermal ergibt wieder den Anfang. Das geht in der Karte und bei der
+  Figur, und die Richtung bleibt für das nächste Haus.
+- Ein Haus, das schon steht, lässt sich nicht mehr drehen.
+
 EIGENE FIGUREN (neu)
 --------------------
 Alle Einheiten, der Anführer und die fünf Klassen sind neu gemacht:
@@ -572,6 +580,7 @@ I                Inventar öffnen/schließen, mit kleinem Raster zum Herstellen
 B                Bau-Modus: Lager bauen (kostet 20 Holz)
                  grüner Kasten = hier geht's, Linksklick setzt die Baustelle,
                  B oder Esc bricht ab
+Y                das Haus beim Bauen drehen
 F                ausgewählte Dorfbewohner folgen dir (nochmal F: stehen bleiben)
 G                ausgewählte Soldaten greifen an, worauf du zielst
 X                ausgewählte Dorfbewohner freigeben: sie entscheiden wieder selbst
@@ -615,8 +624,8 @@ X                Ausgewählte freigeben (sie entscheiden wieder selbst)
 Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kaserne, ab Bronzezeit
                  Schmelze und Schmiede, ab Eisenzeit Rennofen, Kristall-
                  schrein und Runentisch, ab Pulverzeit Pulvermühle), dann
-                 Platz wählen und Linksklick; Rechtsklick oder Esc bricht
-                 ab. Mit der Maus darauf zeigen: was das Gebäude bringt
+                 Platz wählen und Linksklick; Y dreht es, Rechtsklick oder Esc
+                 bricht ab. Mit der Maus darauf zeigen: was das Gebäude bringt
 
 NEU: PULVERZEIT UND SCHUSSWAFFEN
 --------------------------------
