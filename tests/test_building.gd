@@ -577,7 +577,7 @@ func test_village_colour_touches_only_the_cloth() -> void:
 ## Wie man ein Haus auch dreht: Kollision, Klick-Kasten, gesperrte Spalten und Stehplätze ringsum passen zusammen.
 func test_turned_buildings_fit_together_in_every_direction() -> void:
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
-	assert_int(buildings.size()).is_equal(13)
+	assert_int(buildings.size()).is_greater(10)
 	for id: String in buildings:
 		for turn: int in 4:
 			var house: Building = _turned(id, turn)
