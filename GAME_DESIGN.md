@@ -172,9 +172,10 @@ Gebäude (800 Stein, 60 Eisen, 200 Mana, vier Minuten Bauzeit für einen Bauende
 - Zwischen den Hörnern geht man hindurch, zu treffen ist es dort trotzdem.
 - **Läuft dein Portal, kommt der Gegner mit allen Soldaten**, auch mit der Wache, und Neue folgen zu dritt. Unterwegs hält ihn nur auf, wer kämpft oder schießt, keine
   Hütten und keine Sammler. Wer ihm davonläuft, lockt ihn nicht weg. Ist das Portal zerstört, kehrt er um.
-- **Der Gegner baut selbst eins.** Ab Minute 75 erforscht er nur dafür die Magie, ab Minute 118 baut er („Mittel“, `after` im `plan`). Den Kristall graben seine Sammler,
-  sein Schrein macht Mana daraus, geschenkt wird ihm nichts. Beginnt er mit dem Bau, sagt es eine Meldung. Steht es, schaltet er es sofort ein, und alle seine Leute
-  bleiben daheim. Fällt es, baut er ein neues, sobald er es bezahlen kann. Laufen beide, verteidigt er seins, wenn es zuerst fertig wäre, sonst greift er deins an.
+- **Der Gegner baut selbst eins.** Ab Minute 75 erforscht er nur dafür die Magie und spart zugleich schon auf den Bau („Mittel“, `after` im `plan`), denn der
+  Kristall braucht seine Zeit: Ihn graben seine Sammler, sein Schrein macht Mana daraus, geschenkt wird ihm nichts. Fehlt ihm sonst nichts, beginnt er um Minute 125,
+  und zwei Minuten später läuft es (gemessen). Beginnt er mit dem Bau, sagt es eine Meldung. Steht es, schaltet er es sofort ein, und alle seine Leute bleiben
+  daheim. Fällt es, baut er ein neues, sobald er es bezahlen kann. Laufen beide, verteidigt er seins, wenn es zuerst fertig wäre, sonst greift er deins an.
 
 **Abgrenzung zu den Klassen (6e):** Fähigkeiten der Klasse sind angeboren, gelten ab der Steinzeit und kosten Energie,
 kein Mana. Der Magie-Baum bleibt Sache des Dorfes (Gebäude, Einheiten, Verzauberungen) und steht jeder Klasse offen.

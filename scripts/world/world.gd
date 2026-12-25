@@ -780,12 +780,10 @@ func _on_portal_held(village: Village) -> void:
 		_tell(_portal_text(village))
 
 
+## Gemeldet wird es auch, wenn es noch im Bau war.
 func _on_portal_destroyed(building: Building) -> void:
-	if building.village != _village:
-		if building.portal.left != Portal.OFF:
-			_tell(building.village.name + ": Das Große Portal ist zerstört!")
-	elif building.is_finished():
-		_tell("Dein Portal ist zerstört. Du kannst ein neues bauen.")
+	_tell("Dein Portal ist zerstört. Du kannst ein neues bauen." if building.village == _village
+		else building.village.name + ": Das Große Portal ist zerstört!")
 
 
 ## Wessen Portal das Spiel so ausgehen ließ; null = es lag nicht daran.

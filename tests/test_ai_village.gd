@@ -832,6 +832,12 @@ func test_brain_makes_mana_from_crystal() -> void:
 	village.add_stock("crystal", 3)
 	ai.think()
 	assert_dict(village.stock).is_equal({"crystal": 3, "mana": 20})
+	# Auf das Portal spart er, ehe er es bauen darf: Darum steht es im Plan schon ab Minute 75, nicht erst nach der Portalkunde.
+	ai._buildings = GameData.load_json(GameData.BUILDINGS_PATH)
+	ai._plan = [{"build": "great_portal"}]
+	ai.think()
+	assert_dict(village.stock).is_equal({"mana": 50})
+	assert_int(village.planner.needs["crystal"]).is_equal(15)
 
 
 ## Ein fertiges Großes Portal dieses Volkes, noch aus.
