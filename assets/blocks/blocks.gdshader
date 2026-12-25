@@ -94,7 +94,7 @@ void fragment() {
 #ifdef MAP
 	// Sand und Schnee nehmen nur wenig davon an und liegen silbern im Mondlicht: Blau sähen sie aus wie Wasser, und Leute davor fielen nicht auf
 	vec3 silver = pow(map_ground, vec3(0.3));
-	silver = mix(silver, vec3(dot(silver, vec3(0.2126, 0.7152, 0.0722))), sandiness(paint));
+	silver = mix(silver, dot(silver, vec3(0.2126, 0.7152, 0.0722)) * vec3(1.3, 1.0, 0.6), sandiness(paint)); // grau läse man Sand als Schnee
 	ground = mix(map_ground, silver, paleness(paint));
 	ALBEDO *= ground;
 #endif
