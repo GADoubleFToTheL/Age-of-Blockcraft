@@ -81,12 +81,13 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 | Anführer | goldene Krone, weißer Pelzkragen | Gold, Weiß |
 | Magier | großer geknickter Spitzhut mit Goldband | Blauviolett, Gold |
 | Heilerin | Blätterkranz, langer Zopf | Grün, Leinen |
-| Krieger | gewölbte Schulterplatten, roter Helmbusch | Rot, Eisen, Gold |
+| Krieger | gewölbte Schulterplatten, Helmbusch und Umhang in Volksfarbe, Schwert in der Scheide | dunkles Weinrot, Eisen, Gold |
 | Baumeister | Schürze mit Werkzeuggürtel, Planrolle, Schnauzbart | Ocker, Grau |
 | Schützin | Hut mit langer Feder, Schulterkragen | Petrol, Gold |
 
 - **Volksfarbe** nur auf Stoff (`VOLK`), nie auf Haut, Haar, Metall oder Waffe. Das Skript malt den Stoff hellgrau und schreibt in den Alpha-Kanal, wo gefärbt wird (1 = nie, 0,2 = ganz).
   Aus der Karte sieht man nur Kopf und Schultern: Jede Einheit trägt die Farbe an mindestens einer dieser Stellen. Klassen zeigen sie an Schärpe, Armbinde oder Ärmelband, ihre Hauptfarbe ist die ihrer Fähigkeitenbilder.
+  Ausnahme Krieger: Leuchtendes Rot heißt auf der Karte Gegner. Darum ist sein Rock dunkles Weinrot, und mindestens ein Fünftel von ihm trägt dort die Volksfarbe.
   Immer auch bei größtem Zoom (80, eine Figur ist dort 13 Punkte hoch) Blau neben Rot ansehen: Braunes Leder und Rot verschwimmen dort zuerst.
 - **Stoff** hat große ruhige Flächen und wenige tiefe Falten, die an Gürtel, Ellbogen und Saum entstehen. **Fell** steht nur an Rändern. **Metall** ist auf runden Flächen matt (`BLECH`, `HELMSTAHL`),
   sonst sieht es nach Chrom aus. **Haar** fällt von einem Scheitel, Strähnen aus einem Punkt sehen aus wie ein Strohdach. Enden die Strähnen oben auf dem Kopf in einem Ring, sieht er aus wie eine Baumscheibe.
@@ -107,6 +108,8 @@ nur die Vorderansicht prüfen, im Spiel sieht man fast immer den Rücken oder de
 ## Häuser
 
 `haeuser.py` baut sie aus den Bauteilen in `zimmerei.py`, `hausblatt.py` malt das eine Bild, das alle teilen (256 Bildpunkte je Block wie die Blöcke).
+**Rand:** Jedes Feld darin und jedes Stück auf dem Blatt einer Figur malt 12 Bildpunkte über seine Kante hinaus weiter (`RAND`), Farbe und Färbewert. Die Karte zeigt die Bilder bis zu
+16-mal verkleinert, dabei mischen sich Nachbarn ein: Mit weniger Rand standen helle Striche in jeder Dachnaht und auf den Mützen.
 Ansehen im Spiel: `tools/schauen.sh <name> tools/schau/haeuser.gd` (einzeln, als Dorf in beiden Volksfarben, Suche nach offenen Stellen).
 
 **Erkennen in dieser Reihenfolge:** schwarzer Umriss (jedes Haus hat eine eigene Dachform und etwas, das über den First ragt), ein Zeichen für die Aufgabe,
@@ -118,13 +121,13 @@ Volksfarbe. Alle drei müssen aus der Karte lesbar sein, dort ist ein Haus nur 8
 | Lager | Walmdach, Banner auf dem First | Kornähre, dazu Säcke, Fässer, Kisten auf allen Seiten |
 | Werkbank | halber Stamm auf Böcken | steckendes Beil |
 | Schmiede | Giebel, eckiger Kamin | Hammer auf dem First, Amboss auf dem Vordach |
-| Denkerhütte | spitzer Kegel aus Häuten, Hörner | Stern aus Tuch, Spiralstein |
+| Denkerhütte | spitzer Kegel aus Häuten, Hörner mit dunklen, nach außen gebogenen Spitzen (sonst sind sie eine Mondsichel) | Stern aus Tuch, Spiralstein |
 | Kaserne | steiles Bretterdach, gekreuzte Giebel, Mast | Schilde auf dem Dach, drei Krallenhiebe, Pfahlreihe |
 | Schmelze | runder Lehmofen mit Schlot | glühendes Maul, gestreiftes Sonnendach |
 | Rennofen | hoher Schacht mit Leiter und Kran | Banner mit Flamme |
 | Kristallschrein | vier gebogene Pfeiler | großer Kristall |
 | Runentisch | runde Platte, vier Ecksteine | leuchtender Zeichenring, Buch |
-| Pulvermühle | schmaler Giebel, großes Rad | Fass mit Funke auf dem Vordach |
+| Pulvermühle | schmaler Giebel, großes Rad | Fass aus stehenden Brettern, darüber ein gezackter Knall, auf dem Vordach |
 
 **Volksfarbe** tragen nur Stoffe (Material `cloth`, hell und neutral gemalt): Banner, Planen, Vorhänge, Kragen. Sie liegt oben, 10 bis 20 % der Fläche in der Karte.
 Das Zeichen darauf ist cremeweiß und besteht aus höchstens neun großen Vielecken, von weitem bleibt sonst nur ein zerknitterter Fleck.
