@@ -16,10 +16,17 @@ func before_test() -> void:
 	_hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
 	_screen.add_child(_hud)
 	_hud.setup(Inventory.new(items, 1, 1), items, GameData.load_json(GameData.BUILDINGS_PATH))
-	_hud.show_village(Village.new(10))
+	var village := Village.new(10)
+	for item_id: String in items:
+		if float(items[item_id].get("research_value", 0.0)) > 0.0:  # alles, was Leute ins Lager tragen: zwei volle Reihen
+			village.stock[item_id] = 230
+	_hud.show_village(village)
+	_hud._hero_label.text = "Baumeister · Stufe 7 · 3888/4000 EP · 2 Punkte frei (K)"
+	_hud._hero_label.show()
 
 
-## Aufgerollt liegt es zwischen Vorrat und Fadenkreuz und lässt den Kasten „Nächster Schritt“ frei, und alles darauf liegt auf dem Tuch.
+## Aufgerollt liegt es zwischen Vorrat und Fadenkreuz und lässt den Kasten „Nächster Schritt“ frei. Alles darauf liegt auf dem Tuch, und nichts
+## von oben links läuft dahinter.
 func test_the_banner_leaves_crosshair_and_card_free() -> void:
 	for size: Vector2i in [SMALLEST, Vector2i(1280, 720)]:
 		_screen.size = size
@@ -34,6 +41,10 @@ func test_the_banner_leaves_crosshair_and_card_free() -> void:
 			assert_vector(area.size).is_equal_approx(AgeBanner.AREA, Vector2.ONE)
 			assert_bool(area.intersects((_hud.get_node("Crosshair/Plus") as Control).get_global_rect())).is_false()
 			assert_float(area.end.x).is_less(size.x - GuideCard.MARGIN - GuideCard.AREA.x)
+			for line: Label in _hud.get_node("TopLeft").find_children("*", "Label", true, false):
+				if line.is_visible_in_tree() and line.modulate.a > 0.0:
+					assert_bool(area.intersects(Rect2(line.global_position, line.get_minimum_size()))).override_failure_message(
+						"„%s“ läuft hinter das Banner (%s)" % [line.text, size]).is_false()
 			var free := Rect2(area.position + AgeBanner.TEXT.position, AgeBanner.TEXT.size)
 			for part: Control in banner.find_children("*", "Label", true, false) + banner.find_children("*", "HBoxContainer", true, false):
 				assert_bool(free.encloses(part.get_global_rect())).override_failure_message(
@@ -70,6 +81,7 @@ func test_the_level_line_waits_for_the_banner() -> void:
 	assert_bool(line.visible).is_true()
 	assert_str(line.text).starts_with("Stufe 3 erreicht!")
 	assert_object(_hud._banner).is_null()
+	assert_float(_hud._hero_label.modulate.a).is_equal(1.0)
 	await get_tree().process_frame
 	assert_bool(is_instance_valid(banner)).is_false()
 	_hud._show_level_up(4)  # ohne Banner wie immer

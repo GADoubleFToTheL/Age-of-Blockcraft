@@ -131,6 +131,10 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	for page: ResearchTree in [_hud.research_tree, _hud.magic_tree, _hud.class_tree]:
 		page.show_tabs(not hero.class_id.is_empty())
 		page.page_chosen.connect(_show_page)
+	_hud.research_tree.advanced.connect(func() -> void:
+		if _window == _hud.research_tree:  # endet das Spiel mit dem Aufstieg, steht schon „Gewonnen!“ da
+			_set_window(null)
+			_hud.show_age(village.research.age_data(village.research.age)))
 	_goals = GoalsWindow.new()
 	_hud.add_child(_goals)
 	_goals.setup(village, GameData.load_game(GameData.MILESTONES_PATH), not hero.class_id.is_empty())

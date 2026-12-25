@@ -54,20 +54,6 @@ func test_every_building_unit_and_class_has_a_picture() -> void:
 					id + ": mipmaps/generate=true fehlt in der .import-Datei").is_true()
 
 
-func test_every_tech_class_node_and_age_has_a_picture() -> void:
-	var trees: Dictionary = {"Forschung": GameData.load_json(GameData.TECHS_PATH)}
-	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]
-	for class_id: String in classes:
-		trees[class_id] = classes[class_id]["tree"]
-	for tree: String in trees:
-		for id: String in trees[tree]:
-			assert_object(ResearchTree.picture_of(trees[tree][id], trees[tree])).override_failure_message(
-				"%s, '%s': \"icon\" fehlt oder das Bild in assets/ (eine Fähigkeit und was sie verbessert, bekommen es von selbst)" % [tree, id]).is_not_null()
-	var ages: Dictionary = GameData.load_json(GameData.AGES_PATH)
-	for age_id: String in ages:
-		assert_object(ItemSlot.icon_of(ages[age_id])).override_failure_message("Zeitalter '%s': \"icon\" fehlt" % age_id).is_not_null()
-
-
 ## Jedes Zeitalter ab dem zweiten sagt auf seinem Banner in drei Zeilen, was jetzt geht. Jede passt aufs Tuch.
 func test_every_new_age_brings_three_news() -> void:
 	var ages: Array = GameData.load_json(GameData.AGES_PATH).values()
@@ -80,6 +66,20 @@ func test_every_new_age_brings_three_news() -> void:
 			add_child(line)
 			assert_float(line.get_combined_minimum_size().x).override_failure_message("„%s“ ist zu breit" % entry["text"]) \
 				.is_less_equal(AgeBanner.TEXT.size.x)
+
+
+func test_every_tech_class_node_and_age_has_a_picture() -> void:
+	var trees: Dictionary = {"Forschung": GameData.load_json(GameData.TECHS_PATH)}
+	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]
+	for class_id: String in classes:
+		trees[class_id] = classes[class_id]["tree"]
+	for tree: String in trees:
+		for id: String in trees[tree]:
+			assert_object(ResearchTree.picture_of(trees[tree][id], trees[tree])).override_failure_message(
+				"%s, '%s': \"icon\" fehlt oder das Bild in assets/ (eine Fähigkeit und was sie verbessert, bekommen es von selbst)" % [tree, id]).is_not_null()
+	var ages: Dictionary = GameData.load_json(GameData.AGES_PATH)
+	for age_id: String in ages:
+		assert_object(ItemSlot.icon_of(ages[age_id])).override_failure_message("Zeitalter '%s': \"icon\" fehlt" % age_id).is_not_null()
 
 
 func test_pictures_are_large_and_stay_calm_when_small() -> void:

@@ -43,6 +43,13 @@ GEBÄUDE UND SOLDATEN ALS BILDER (neu)
   mit ihrem Preis. Ein Klick verzaubert.
 - Kristallschrein: Bilder zeigen, was hineinkommt und was herauskommt.
 
+EIN NEUES ZEITALTER (neu)
+-------------------------
+Klickst du bei der Forschung auf "Aufsteigen", geht das Fenster zu, und oben
+rollt ein Banner auf: der Name des Zeitalters und drei Dinge, die jetzt gehen.
+Du kannst dabei weiterspielen, nach zehn Sekunden rollt es wieder ein. Zum
+Nachlesen steht dasselbe danach bei der Forschung auf der Seite ZIELE.
+
 NÄCHSTER SCHRITT (neu)
 ----------------------
 Du musst nichts auswendig lernen. Oben rechts steht im Spiel ein Kasten: was du

@@ -198,6 +198,10 @@ stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächst
 Fensters, die Tasten `R`, `M` und `K` führen direkt zu ihrer Seite. **Ziele** zeigt alle Meilensteine mit Haken, Punkten und Stand („12/50“) und
 darüber, was im laufenden Zeitalter neu ist (`"news"` in `ages.json`). Abzuholen ist dort nichts, die Punkte kommen von selbst.
 
+**Ein neues Zeitalter wird gefeiert:** Nach dem Klick auf „Aufsteigen“ geht das Fenster zu, und oben rollt für zehn Sekunden ein Banner auf: der Name
+und drei Zeilen, was jetzt geht (`"news"` in `data/ages.json`). Das Spiel läuft weiter, Klicks gehen hindurch. Eine neue Stufe der Klasse meldet
+sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht nur „Gewonnen!“ da. Steigt der Gegner auf, kommt kein Banner.
+
 ## 6a. Herstellen, Werkzeug und Waffen der Figur
 
 **Herstellen im Raster.** Das Inventar (Taste I) hat ein Raster mit 2×2 Feldern, **Werkbank** und **Schmiede**
