@@ -81,7 +81,7 @@ func test_map_camera_values() -> void:
 func test_input_actions_exist() -> void:
 	# Jede Eingabe läuft über eine Input-Action (CLAUDE.md); fehlt eine, reagiert die Taste stumm nicht.
 	for action: String in ["map_view", "map_rotate_left", "map_rotate_right", "map_zoom_in", "map_zoom_out",
-			"map_select", "map_command", "follow", "research", "interact", "magic", "attack_target", "release_units", "rotate_building", "class_tree", "ability_1", "ability_2", "ability_3"]:
+			"map_select", "map_command", "follow", "research", "interact", "magic", "attack_target", "release_units", "store_group", "rotate_building", "class_tree", "ability_1", "ability_2", "ability_3"]:
 		assert_bool(InputMap.has_action(action)).override_failure_message("Input-Action '%s' fehlt" % action).is_true()
 
 
