@@ -128,12 +128,22 @@ static func is_wild_plant(block_name: String, blocks: Dictionary, items: Diction
 	return true
 
 
-## Kosten als Text, z. B. „20 Holz, 5 Stein“.
+## Kosten als Text, z. B. „20 Holz, 2 Stöcke“. Zählbares nennt in items.json beide Formen: "counted": ["Stock", "Stöcke"].
 static func cost_text(cost: Dictionary, items: Dictionary) -> String:
 	var parts: PackedStringArray = []
 	for item_id: String in cost:
-		parts.append("%d %s" % [int(cost[item_id]), String(items.get(item_id, {}).get("name", item_id))])
+		var amount: int = int(cost[item_id])
+		var item: Dictionary = items.get(item_id, {})
+		var item_name: String = String(item["counted"][0 if amount == 1 else 1] if item.has("counted") else item.get("name", item_id))
+		parts.append("%d %s" % [amount, item_name])
 	return ", ".join(parts)
+
+
+## „Es fehlen: 20 Holz, 2 Stöcke“, bei genau einem Stück „Es fehlt: 1 Eisen“; "" = es fehlt nichts.
+static func missing_text(lacking: Dictionary, items: Dictionary) -> String:
+	if lacking.is_empty():
+		return ""
+	return ("Es fehlt: " if lacking.size() == 1 and int(lacking.values()[0]) == 1 else "Es fehlen: ") + cost_text(lacking, items)
 
 
 func _process(_delta: float) -> void:
@@ -188,7 +198,7 @@ func _find_problem(data: Dictionary, size: Vector3i) -> String:
 	if _village.planner != null:
 		_village.planner.needs = lacking  # was fehlt, holen die freien Dorfbewohner zuerst
 	if not lacking.is_empty():
-		return "Es fehlen: " + cost_text(lacking, _items)
+		return missing_text(lacking, _items)
 	if edit_area(_origin, size).intersects(_player.get_body_aabb()):
 		return "Du stehst im Weg"
 	return site_problem(_origin, size, _village, _world)

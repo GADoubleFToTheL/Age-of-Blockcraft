@@ -212,7 +212,7 @@ func test_a_chosen_recipe_lies_pale_in_the_grid() -> void:
 	assert_float(window._grid_slots[0]._icon.modulate.a).is_equal_approx(ItemSlot.GHOST, 0.01)
 	assert_object(window._result_slot._icon.texture).is_same(window._recipe_slots["stone_axe"]._icon.texture)
 	assert_float(window._result_slot._icon.modulate.a).is_equal_approx(ItemSlot.GHOST, 0.01)
-	assert_array([window._name.text, window._needs.text, window._problem.text]).is_equal(["Steinaxt", "2 Stein, 2 Stock", "Es fehlen: 1 Stein"])
+	assert_array([window._name.text, window._needs.text, window._problem.text]).is_equal(["Steinaxt", "2 Stein, 2 Stöcke", "Es fehlt: 1 Stein"])
 	assert_dict(_inventory.save_state()).is_equal(before)  # nichts bewegt, nichts verbraucht
 	await _click(window._slots[0])  # ein echter Stein auf das blasse Feld: verdeckt es
 	await _click(window._grid_slots[0])
@@ -230,7 +230,7 @@ func test_pointing_at_a_recipe_explains_it() -> void:
 	assert_float(window._recipe_slots["stone_axe"]._icon.modulate.a).is_equal(1.0)
 	assert_float(window._recipe_slots["iron_axe"]._icon.modulate.a).is_equal_approx(InventoryWindow.PALE, 0.01)  # geht hier nicht
 	window._recipe_slots["iron_axe"].mouse_entered.emit()
-	assert_array([window._name.text, window._needs.text, window._problem.text]).is_equal(["Eisenaxt", "2 Eisen, 2 Stock", "Geht nur hier: Schmiede"])
+	assert_array([window._name.text, window._needs.text, window._problem.text]).is_equal(["Eisenaxt", "2 Eisen, 2 Stöcke", "Geht nur hier: Schmiede"])
 	window._recipe_slots["iron_axe"].mouse_exited.emit()
 	assert_array([window._name.visible, window._needs.text, window._problem.text]).is_equal([false, InventoryWindow.HOW, ""])
 	window.choose("planks")
@@ -402,6 +402,6 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 	assert_bool(missing.visible).is_false()
 	assert_that(smithy.cost._numbers["bronze"].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
 	inventory.remove_item("wood", 1)
-	assert_str(missing.text).is_equal("Es fehlen: 1 Holz")
+	assert_str(missing.text).is_equal("Es fehlt: 1 Holz")
 	village.research.changed.emit()
 	assert_object(hud._tiles["smithy"]).is_same(smithy)

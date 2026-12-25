@@ -89,7 +89,7 @@ func status() -> String:
 				var rest: int = int(_buildings[id]["cost"][item_id]) - _amount(item_id)
 				if rest > 0:
 					lacking[item_id] = rest
-			problem = "" if lacking.is_empty() else String(data["missing"]).format({"cost": BuildMode.cost_text(lacking, _items)})
+			problem = BuildMode.missing_text(lacking, _items)
 		"tech":
 			problem = _village.research.research_problem(id, _village, _inventory)
 		"milestone":  # eine Einheit ausbilden

@@ -229,5 +229,4 @@ func _tech_name(id: String) -> String:
 
 
 func _cost_problem(cost: Dictionary, village: Village, inventory: Inventory) -> String:
-	var lacking: Dictionary = village.missing(cost, inventory)
-	return "" if lacking.is_empty() else "Es fehlen: " + BuildMode.cost_text(lacking, _items)
+	return BuildMode.missing_text(village.missing(cost, inventory), _items)

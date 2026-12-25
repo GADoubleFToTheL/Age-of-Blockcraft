@@ -278,8 +278,8 @@ func _describe() -> void:
 	_needs.text = Crafting.ingredients_text(recipe, _items)
 	var lacking: Dictionary = Crafting.lacking(recipe, _inventory)
 	_problem.text = _problem_of(recipe_id)
-	if _problem.text.is_empty() and not lacking.is_empty():
-		_problem.text = "Es fehlen: " + BuildMode.cost_text(lacking, _items)
+	if _problem.text.is_empty():
+		_problem.text = BuildMode.missing_text(lacking, _items)
 
 
 ## Warum dieses Rezept hier (noch) nicht geht; leer = es geht (oder es gibt keins).
