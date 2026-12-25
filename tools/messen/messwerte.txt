@@ -582,3 +582,9 @@ Ritter 5 gegen Rakete 5 mit 12 Blöcken Sicht: +0,45 +0,05 +0,03 -0,83 / +0,34 +
   die stehenden Ritter, gerechnet 535 von 700 Leben. Mit 20 Blöcken Sicht laufen sie los, ehe er einschlägt: +0,57 +0,37 +0,24 +0,33 / +0,64 +0,30 +0,39 +0,46 / +0,13 +0,26 +0,17 -0,19.
   Gegen die Armbrust hilft es ihnen nicht: +0,82 +0,71 +0,71 +0,79 / +0,76 +0,76 +0,78 +0,71 / +0,83 +0,76 +0,79 +0,72
 Armbrust 6 gegen Keule 10 (120 Holz und 30 Eisen gegen 250 Holz), MAL=2: +0,42 +0,27 / +0,71 +0,62 / +0,42 +0,35
+## turm.gd HAUS=castle LAEUFE=3: echte Angreifer gegen Burg und Lager auf ebenem Boden. + = so viel Leben bleibt der Burg und ihren Leuten, - = so viel den Angreifern
+8 Keulen, 4 Speere, 2 Schwerter (wie um Minute 43), niemand hilft: Burg davor -0,61 -0,59 -0,59 nach 45 s, Burg neben dem Lager -0,61 -0,59 -0,60 nach 45 bis 47 s
+8 Keulen, 2 Speere, 2 Schwerter, 2 Ritter: -0,73 -0,82 -0,78 nach 39 bis 41 s (an Rittern prallen die Pfeile der Burg fast ab)
+5 Keulen, 2 Speere: +0,77 +0,77 +0,76 nach 40 s, die Burg gewinnt allein
+Der große Angriff gegen Burg und vier Keulen, drei Speere: -0,40 -0,35 -0,29 nach 57 bis 64 s
+In allen 15 Kämpfen blieb das Lager heil, solange die Burg stand. Länger als eine gute Minute steht dort niemand: `Building.covers` bleibt, wie es ist
