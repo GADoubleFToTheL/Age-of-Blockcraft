@@ -597,7 +597,8 @@ das man von weitem sieht, und zwei Soldaten, die einander und den alten etwas en
 
 - **Burg** (`castle`, Forschung „Burgenbau“ nach „Steinhäuser“): 350 Stein, 60 Holz, 10 Eisen, 2500 Leben, eine je Dorf. Sie bildet Ritter und
   Armbrustschützen aus. Oben zwischen den Zinnen steht ein Bogenschütze. Er schießt wie der im Wachturm, aber 16 Blöcke weit und alle 0,8 Sekunden mit acht
-  Schaden. Einen Platz im Dorf kostet er nicht.
+  Schaden. Einen Platz im Dorf kostet er nicht. Angreifer nehmen sich auch sie zuerst vor: Vierzehn, wie sie um Minute 43 kommen, brauchen dafür rund
+  45 Sekunden, und so lange bleibt das Lager daneben heil. Mit sieben wird sie allein fertig, allein gegen einen großen Angriff reicht sie also nicht.
 - **Ritter** (12 Eisen, 10 Holz): der härteste Nahkämpfer, 140 Leben und 6 Rüstung, dafür langsamer als alle anderen zu Fuß. Pfeile und die Kugeln des
   Maschinengewehrs machen ihm fast nichts. Armbrust und Pistole schon. Er sieht 20 Blöcke weit, so weit, wie Raketen reichen: Sonst trifft der erste Schub
   den stehenden Trupp, bevor er losläuft.
