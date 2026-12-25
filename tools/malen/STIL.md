@@ -185,7 +185,7 @@ Volksfarbe. Alle drei müssen aus der Karte lesbar sein, dort ist ein Haus nur 8
 | Markt | zwei gestreifte Sonnendächer, verschieden hoch | mannshohe Waage, Stein gegen Holz wie beim Tausch |
 | Schreibstube | Zeltdach, darauf ein Tintenfass mit riesiger Feder | aufgeschlagenes Buch auf dem Dachtuch, Schreibpult hinter dem Bogenfenster |
 | Kanonenturm | gedrungener runder Turm mit Bretterbrüstung | Bronzerohr, fliegende Kugel auf dem Tuch |
-| Großes Portal | zwei Hörner aus Fels, oben offen | Lichtwirbel im Ring, leuchtende Kristalle (aus: alles grau) |
+| Großes Portal | zwei Hörner aus Fels, oben offen | Lichtwirbel im Ring, leuchtende Kristalle, je drei Zeichen auf den Hörnern (aus: alles grau) |
 | Verlassenes Lager | halb eingesunkenes Zelt, Dreibein mit Kessel | Truhe mit Eisenbändern. Es gehört niemandem, darum trägt es keine Volksfarbe |
 
 **Volksfarbe** tragen nur Stoffe (Material `cloth`, hell und neutral gemalt): Banner, Planen, Vorhänge, Kragen. Sie liegt oben, 10 bis 20 % der Fläche in der Karte.
