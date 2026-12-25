@@ -267,6 +267,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - `Building.demolish` (Abreißen) sendet kein `destroyed`: Daran hängen Erfahrung, Sieg und der Preis der Leute, die dort noch in Ausbildung waren.
 - Ob ein Haus Leute braucht, sagt `Building.needs_work()`, für Baustellen und für Beschädigte. Reparieren geht erst nach zehn ruhigen Sekunden (`calm`, zählt
   `World._process`) und nur mit dem Eintrag `"repair"` in `work.json`: Tests brauchen dafür einen Planer und setzen `calm` selbst.
+- Ein gedrehtes Haus (`Building.turn`) dreht seinen ganzen Knoten. `origin` und `size` gelten, wie es steht (Breite und Tiefe sind bei 1 und 3
+  Vierteldrehungen vertauscht). Was am Knoten hängt, rechnet mit der ungedrehten `size_of(data)`, und eine Stelle im Haus ist immer
+  `to_global(...)`, nie `origin` plus Zahl.
 
 **Harmlose Meldungen:** Vulkan und ALSA beim Start, `Condition "status < 0"` (kein Tongerät), `resources still in use at exit`.
 

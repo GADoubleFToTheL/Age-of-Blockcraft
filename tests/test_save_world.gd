@@ -24,10 +24,10 @@ func after() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
-func _place(world: Node, village: Village, id: String, origin: Vector3i, finish: bool) -> Building:
+func _place(world: Node, village: Village, id: String, origin: Vector3i, finish: bool, turn: int = 0) -> Building:
 	var data: Dictionary = (world._buildings_data[id] as Dictionary).duplicate()
 	data.erase("cost")
-	var building: Building = BuildMode.place(id, data, origin, village, null, null, world.get_node("Buildings"))
+	var building: Building = BuildMode.place(id, data, origin, village, null, null, world.get_node("Buildings"), true, turn)
 	world._on_building_placed(building)
 	if finish:
 		building.add_work(9999.0)
@@ -48,8 +48,9 @@ func test_world_comes_back_as_it_was() -> void:
 	_place(world, village, "storehouse", Vector3i(10, 20, 10), true)  # bringt zwei Dorfbewohner mit
 	var site: Building = _place(world, village, "storehouse", Vector3i(20, 20, 10), false)
 	site.add_work(5.0)
-	var barracks: Building = _place(world, village, "barracks", Vector3i(30, 20, 10), true)
+	var barracks: Building = _place(world, village, "barracks", Vector3i(30, 20, 10), true, 1)
 	barracks.train_queue.append("clubman")
+	_place(world, village, "barracks", Vector3i(40, 20, 10), false, 3).add_work(5.0)
 	_place(world, enemy, "storehouse", Vector3i(160, 20, 0), true)
 	world._ai._started = true
 	world._ai._time = 700.0
@@ -90,8 +91,11 @@ func test_world_comes_back_as_it_was() -> void:
 	assert_float((enemy.leader as Villager).health).is_equal(leader_health)
 	loaded._ai.think()
 	assert_int(village.all_units().size()).is_equal(5)  # zwei eigene, zwei Sammler, ein Anführer: kein zweiter
-	assert_int(village.buildings.size()).is_equal(3)
+	assert_int(village.buildings.size()).is_equal(4)
 	assert_int(enemy.buildings.size()).is_equal(1)
+	for turned: int in [2, 3]:  # die Kaserne und die Baustelle stehen wieder quer
+		assert_that((village.buildings[turned] as Building).size).is_equal(Vector3i(3, 2, 4))
+		assert_float(absf((village.buildings[turned] as Building).global_basis.z.x)).is_equal_approx(1.0, 0.001)
 	assert_dict(village.stock).is_equal({"wood": 77, "stone": 31})  # nichts bezahlt, nichts geschenkt
 	assert_float(village.research.points).is_equal(12.5)  # keine Meilenstein-Punkte ein zweites Mal
 	assert_str(village.main_building.building_id).is_equal("storehouse")
@@ -467,6 +471,54 @@ func test_a_click_on_the_map_opens_every_building() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	assert_str(_text_of(window)).starts_with("Kaserne\nLeben 400 von 400\n").contains("Keulenkämpfer (25 Holz)")
+	world.free()
+
+
+## Die Taste dreht das Haus vor dem Bauen, in der Karte und bei der Figur. Gebaut wird es so, wie es im Kasten steht, und die Richtung
+## bleibt für das nächste.
+func test_a_house_is_turned_before_it_is_placed() -> void:
+	var world: Node = await _open_map()
+	var player: Player = world._player
+	var map: MapView = player._map_view
+	var village: Village = world._village
+	var mode: BuildMode = player._build_mode
+	village.stock = {"wood": 40, "stone": 20}
+	mode.set_active(true, "barracks")
+	assert_vector(mode._house.get_parent_node_3d().rotation).is_equal(Vector3.ZERO)
+	Sounds._get_node()._last.clear()
+	await _press("rotate_building")
+	assert_dict(Sounds._get_node()._last).contains_keys([["click", Sounds._get_node().get_instance_id()]])
+	var spot: Vector2
+	for way: Vector3 in [Vector3(-7, 0, 0), Vector3(7, 0, 0), Vector3(0, 0, -7), Vector3(-7, 0, -6), Vector3(7, 0, -6)]:  # in der Mitte steht die Figur
+		spot = map._camera.unproject_position(map.global_position + way)
+		var motion := InputEventMouseMotion.new()
+		motion.position = spot * get_viewport().get_stretch_transform().get_scale()
+		motion.global_position = motion.position
+		Input.parse_input_event(motion)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		if mode._problem.is_empty():
+			break
+	assert_float(mode._ghost.rotation_degrees.y).is_equal_approx(90.0, 0.001)
+	assert_str(player._hud._hint.text).starts_with("Kaserne bauen (40 Holz, 20 Stein) – Linksklick: bauen, %s: drehen, Rechtsklick/Esc: abbrechen"
+		% Controls.text_of("rotate_building"))
+	assert_str(mode._problem).is_empty()
+	var ghost: Transform3D = mode._ghost.global_transform
+	await _click(spot)
+	var barracks: Building = village.buildings[-1]
+	assert_str(barracks.building_id).is_equal("barracks")
+	assert_int(barracks.turn).is_equal(1)
+	assert_that(barracks.size).is_equal(Vector3i(3, 2, 4))
+	assert_bool(barracks.global_transform.is_equal_approx(ghost)).is_true()
+	player._set_map_view(false)
+	mode.set_active(true, "hut")
+	assert_int(mode._turn).is_equal(1)
+	for turn: int in [2, 3, 0]:
+		await _press("rotate_building")
+		assert_int(mode._turn).is_equal(turn)
+	mode.set_active(false)
+	await _press("rotate_building")
+	assert_int(mode._turn).is_equal(0)  # ohne Haus in der Hand tut die Taste nichts
 	world.free()
 
 

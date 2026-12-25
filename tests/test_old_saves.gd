@@ -52,6 +52,7 @@ func test_old_saves_still_load() -> void:
 			for b: int in village.buildings.size():
 				var old: Dictionary = before_load["buildings"][b]
 				assert_int((village.buildings[b] as Building).waiting).is_equal(int(old.get("waiting", 0)))
+				assert_int((village.buildings[b] as Building).turn).is_equal(int(old.get("turn", 0)))  # früher ließ sich nichts drehen
 				if old["id"] == "storehouse" and not old.has("max_health"):  # früher hatte ein Lager 300 Leben
 					assert_float(village.buildings[b].health / village.buildings[b].max_health) \
 						.override_failure_message(file + ": Lager beschädigt").is_equal_approx(float(old["health"]) / 300.0, 0.001)

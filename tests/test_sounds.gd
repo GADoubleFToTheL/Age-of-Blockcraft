@@ -238,7 +238,8 @@ func test_every_input_has_an_answer() -> void:
 	var answers: Dictionary = {"jump": "jump", "mine": "swing", "place": "place_stone", "release_mouse": "book_open", "inventory": "bag_open",
 		"inventory_select": "item_take", "inventory_one": "item_take", "build": "book_open", "map_view": "map_open", "map_select": "selected",
 		"map_command": "order", "follow": "order", "research": "book_open", "interact": "book_open", "magic": "book_open", "class_tree": "book_open",
-		"attack_target": "order_attack", "release_units": "order", "hotbar_next": "hotbar", "hotbar_prev": "hotbar"}
+		"attack_target": "order_attack", "release_units": "order", "rotate_building": "click",
+		"hotbar_next": "hotbar", "hotbar_prev": "hotbar"}
 	for i: int in range(1, 10):
 		answers["hotbar_%d" % i] = "hotbar"
 	for side: String in ["forward", "back", "left", "right"]:

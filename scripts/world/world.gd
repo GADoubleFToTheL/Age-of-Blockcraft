@@ -572,7 +572,7 @@ func _restore_village(village: Village, state: Dictionary) -> void:
 			continue  # dieses Gebäude gibt es in buildings.json nicht mehr
 		var building: Building = BuildMode.BUILDING_SCENE.instantiate()
 		$Buildings.add_child(building)
-		building.setup(id, _buildings_data[id], buildings[i]["origin"], true, village)
+		building.setup(id, _buildings_data[id], buildings[i]["origin"], true, village, int(buildings[i].get("turn", 0)))
 		building.load_state(buildings[i])
 		_watch_building(building)
 		# Einheiten, die es in units.json nicht mehr gibt, fliegen aus der Warteschlange

@@ -485,7 +485,51 @@ func test_village_colour_touches_only_the_cloth() -> void:
 	assert_bool(Models.dye(auto_free(Models.weapon("axe")), Color.RED)).is_false()
 
 
-## Jedes Haus sieht anders aus und steht auf seiner Grundfläche: In Laufhöhe ragt nichts über sie hinaus, darüber höchstens ein Dachrand.
+## Wie man ein Haus auch dreht: Kollision, Klick-Kasten, gesperrte Spalten und Stehplätze ringsum passen zusammen.
+func test_turned_buildings_fit_together_in_every_direction() -> void:
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	assert_int(buildings.size()).is_equal(11)
+	for id: String in buildings:
+		for turn: int in 4:
+			var house: Building = _turned(id, turn)
+			var box: AABB = house.get_aabb()
+			var collision: CollisionShape3D = house.get_node("Collision")
+			var block: Vector3 = (collision.shape as BoxShape3D).size
+			var solid: AABB = collision.global_transform * AABB(-block / 2.0, block)
+			assert_vector(solid.position).is_equal_approx(box.position, Vector3.ONE * 0.001)
+			assert_vector(solid.end).is_equal_approx(box.end, Vector3.ONE * 0.001)
+			var aim: AABB = house.get_aim_aabb()
+			assert_that([aim.position, aim.end.x, aim.end.z]).is_equal([box.position, box.end.x, box.end.z])
+			var columns: Dictionary = Building.blocked_columns([house])
+			var ring: Array[Vector2i] = Building.ring_cells(house.origin, house.size)
+			for x: int in range(house.origin.x - 2, house.origin.x + 7):
+				for z: int in range(house.origin.z - 2, house.origin.z + 7):
+					var middle := Vector3(x + 0.5, box.get_center().y, z + 0.5)
+					var inside: bool = solid.has_point(middle)
+					var beside: bool = not inside and [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK].any(
+						func(way: Vector3) -> bool: return solid.has_point(middle + way))
+					assert_array([columns.has(Vector2i(x, z)), Vector2i(x, z) in ring]).override_failure_message(
+						"%s, %d-mal gedreht, Spalte %d/%d" % [id, turn, x, z]).is_equal([inside, beside])
+
+
+func _turned(id: String, turn: int) -> Building:
+	var house: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(house)
+	house.setup(id, GameData.load_json(GameData.BUILDINGS_PATH)[id], Vector3i(4, 10, -6), false, null, turn)
+	return house
+
+
+## Die Baustelle der Kaserne ist auch quer an allen Seiten da: Der Schnitt rechnet mit den Maßen des Modells, nicht mit dem Platz in der Welt.
+func test_a_turned_site_is_cut_like_the_model() -> void:
+	for turn: int in 4:
+		var site: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+		site.setup("barracks", GameData.load_json(GameData.BUILDINGS_PATH)["barracks"], Vector3i.ZERO, true, null, turn)
+		var built: Vector3 = (site._model.find_child("haus", true, false) as MeshInstance3D).get_instance_shader_parameter("built")
+		assert_vector(Vector3(built.x, 0, built.z)).is_equal(Vector3(2.0, 0, 1.5))
+
+
+## Jedes Haus sieht anders aus und steht auf seiner Grundfläche, wie man es auch dreht: In Laufhöhe ragt nichts über sie hinaus, darüber
+## höchstens ein Dachrand.
 func test_every_building_has_its_own_model_that_fits_its_footprint() -> void:
 	const WALK: float = 1.9  ## so hoch kommt eine Figur mit dem Kopf
 	const EAVES: float = 0.35
@@ -494,20 +538,22 @@ func test_every_building_has_its_own_model_that_fits_its_footprint() -> void:
 	for id: String in buildings:
 		assert_array(seen).override_failure_message("%s sieht aus wie ein anderes Haus" % id).not_contains([buildings[id]["model"]])
 		seen.append(buildings[id]["model"])
-		var half: Vector3 = Vector3(Building.size_of(buildings[id])) / 2.0
-		var model: Node3D = auto_free(Building.build_model(buildings[id]["model"]))
-		var out: Vector2 = Vector2.ZERO  # größter Überstand unten und oben
-		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
-			if mesh.name == Models.SCAFFOLD:
-				continue
-			for point: Vector3 in mesh.mesh.get_faces():
-				var over: float = maxf(absf(point.x + mesh.position.x) - half.x, absf(point.z + mesh.position.z) - half.z)
-				if point.y + mesh.position.y < WALK:
-					out.x = maxf(out.x, over)
-				else:
-					out.y = maxf(out.y, over)
-		assert_float(out.x).override_failure_message("%s steht unten %.2f Blöcke über" % [id, out.x]).is_less(0.03)
-		assert_float(out.y).override_failure_message("%s steht oben %.2f Blöcke über" % [id, out.y]).is_less(EAVES + 0.03)
+		for turn: int in 4:
+			var house: Building = _turned(id, turn)
+			var box: AABB = house.get_aabb()
+			var middle: Vector3 = box.get_center()
+			var out: Vector2 = Vector2.ZERO  # größter Überstand unten und oben
+			for mesh: MeshInstance3D in house._model.find_children("*", "MeshInstance3D", true, false):
+				if mesh.name == Models.SCAFFOLD:
+					continue
+				for point: Vector3 in mesh.global_transform * mesh.mesh.get_faces():
+					var over: float = maxf(absf(point.x - middle.x) - box.size.x / 2.0, absf(point.z - middle.z) - box.size.z / 2.0)
+					if point.y - box.position.y < WALK:
+						out.x = maxf(out.x, over)
+					else:
+						out.y = maxf(out.y, over)
+			assert_float(out.x).override_failure_message("%s steht unten %.2f Blöcke über" % [id, out.x]).is_less(0.03)
+			assert_float(out.y).override_failure_message("%s steht oben %.2f Blöcke über" % [id, out.y]).is_less(EAVES + 0.03)
 
 
 func test_every_building_part_in_the_data_exists() -> void:
