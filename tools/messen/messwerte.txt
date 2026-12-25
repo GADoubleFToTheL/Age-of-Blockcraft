@@ -588,3 +588,11 @@ Armbrust 6 gegen Keule 10 (120 Holz und 30 Eisen gegen 250 Holz), MAL=2: +0,42 +
 5 Keulen, 2 Speere: +0,77 +0,77 +0,76 nach 40 s, die Burg gewinnt allein
 Der große Angriff gegen Burg und vier Keulen, drei Speere: -0,40 -0,35 -0,29 nach 57 bis 64 s
 In allen 15 Kämpfen blieb das Lager heil, solange die Burg stand. Länger als eine gute Minute steht dort niemand: `Building.covers` bleibt, wie es ist
+## dorf.gd, SPIELER=1 DAUER=60 LEICHT=1 HZ=30, Welt 1: Ein Plan statt eines Menschen führt das Dorf. Gewünscht: höchstens 150 Punkte übrig, nie länger als 10 min ohne neue Forschung
+Ohne Figur und ohne Kisten, erst alle Häuser und Soldaten, dann der Aufstieg: Zeitalter 2, 3, 4 nach 13,9 34,0 56,7 min. Höchstens 356 Punkte (Minute 56), über 150 in 22 von 60 Minuten,
+  in 16 davon war gar nichts offen. Längste Zeit ohne Neues 17,3 min (39,4 bis 56,7) und 11,9 (22,1 bis 34,0): Beide Male fehlte Erz für den Aufstieg (Zinn für Bronze, dann Eisen, weil der
+  Plan vorher 22 Eisen für Soldaten ausgibt), nie Punkte. In Schritt 6 genauso: 271 Punkte in Minute 36, da noch ohne Eisenzeit
+FUNDE=5 EILIG=1 (die Figur holt die Kisten, aufgestiegen wird, sobald nichts mehr zu erforschen ist): 11,8 27,0 35,9 min. Höchstens 175 Punkte (Minute 30), über 150 in drei Minuten, und jedes
+  Mal war etwas bezahlbar: Der Plan hält Punkte für die Eisenverhüttung zurück, der noch Bronze fehlt. Längste Zeit ohne Neues 8,9 min (46,6 bis 55,5), dann 7,7 und 5,7
+Aus diesem Lauf gerechnet, wenn jemand sofort klickt, sobald eine Forschung bezahlbar ist: höchstens 139 Punkte, längstens 8 min ohne Neues. Mit 0,18 statt 0,2 Punkten je Sekunde aus der
+  Denkerhütte 132 und auch 8 min, im ersten Lauf 281 statt 356 bei fast gleich langen Pausen. Weniger Punkte bringen also nichts, die Denkerhütte bleibt bei 0,2
