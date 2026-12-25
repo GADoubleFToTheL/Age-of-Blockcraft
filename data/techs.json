@@ -309,7 +309,7 @@
 		"icon": "items/pistol",
 		"category": "tools",
 		"age": 5,
-		"points": 50,
+		"points": 100,
 		"cost": { "iron": 10, "sulfur": 10 },
 		"requires": ["iron_tools"],
 		"description": "Die Pulvermühle macht aus Schwefel und Holz Schießpulver.",
@@ -320,7 +320,7 @@
 		"icon": "items/machine_gun",
 		"category": "tools",
 		"age": 5,
-		"points": 80,
+		"points": 150,
 		"cost": { "iron": 20, "gunpowder": 20 },
 		"requires": ["firearms"],
 		"description": "Das Maschinengewehr schießt, solange du die Taste hältst.",
@@ -331,11 +331,41 @@
 		"icon": "items/rocket_launcher",
 		"category": "tools",
 		"age": 5,
-		"points": 120,
+		"points": 250,
 		"cost": { "iron": 30, "gunpowder": 40 },
 		"requires": ["machine_guns"],
 		"description": "Raketen reißen Krater.",
 		"effects": []
+	},
+	"recruits": {
+		"name": "Rekruten",
+		"icon": "icons/buildings/barracks",
+		"category": "military",
+		"age": 5,
+		"points": 250,
+		"cost": { "wood": 150 },
+		"requires": [],
+		"choice": "powder",
+		"description": "Platz für 10 Leute mehr, und die Ausbildung dauert nur halb so lange.",
+		"effects": [
+			{ "stat": "population", "op": "add", "value": 10 },
+			{ "stat": "train_speed", "op": "mul", "value": 2.0 }
+		]
+	},
+	"elite": {
+		"name": "Garde",
+		"icon": "icons/units/knight",
+		"category": "military",
+		"age": 5,
+		"points": 250,
+		"cost": { "iron": 30 },
+		"requires": [],
+		"choice": "powder",
+		"description": "Deine Soldaten und du machen 25 % mehr Schaden und haben 1 Rüstung mehr.",
+		"effects": [
+			{ "stat": "damage", "op": "mul", "value": 1.25 },
+			{ "stat": "armor", "op": "add", "value": 1 }
+		]
 	},
 	"portal_lore": {
 		"name": "Portalkunde",

@@ -415,7 +415,8 @@ func tick_training(delta: float, units: Dictionary) -> String:
 func train_seconds_left(units: Dictionary) -> float:
 	if train_queue.is_empty():
 		return 0.0
-	return maxf(0.0, float(units.get(train_queue[0], {}).get("train_time", 10.0)) - _train_time)
+	var speed: float = 1.0 if village == null else village.stat("train_speed", 1.0)
+	return maxf(0.0, float(units.get(train_queue[0], {}).get("train_time", 10.0)) / speed - _train_time)
 
 
 ## Liegt target in Reichweite dieses Turms? Andere Häuser und Baustellen erreichen nichts.
