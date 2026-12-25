@@ -144,7 +144,7 @@ Maschinengewehr und Raketenwerfer haben eigene Formen in `figuren.py`: Ihre Bild
 dunkler Stahl oder Holz mit schmalem Goldrand, und es ist eine eigene Hülle mit zwei- bis dreifach feinerem Bild (`stueck`, `dichte`). Die Schleuder hängt nach unten: Schützen halten den Arm im Spiel immer nach vorn. Der Kiesel dient klein der
 Schleuder und groß der Kanone, seine Höhe misst das Spiel als Länge des Geschosses.
 
-**Häufige Fehler:** Hülle liegt mehr als 0,07 unter einem Band oder Riemen (dunkle Flecken) · Muster aus der Unterlage drückt durch den Stoff (glatte Unterlage nehmen) · Bart oder Hutrand schneidet beim Zuschlagen in den Kragen · Schädel oder Haube sticht an den Ecken durch den Hut (`gesicht(hut=…)` sagt, wo der Hut beginnt, dort hört der Schädel auf) · zu kleine Teile: unter 0,03 sieht sie im Spiel niemand ·
+**Häufige Fehler:** Kragen beginnt über dem oberen Ende des Rumpfs, dann scheint am Hals die Wiese durch (untere Kante bei 1,05 oder tiefer) · Hülle liegt mehr als 0,07 unter einem Band oder Riemen (dunkle Flecken) · Muster aus der Unterlage drückt durch den Stoff (glatte Unterlage nehmen) · Bart oder Hutrand schneidet beim Zuschlagen in den Kragen · Schädel oder Haube sticht an den Ecken durch den Hut (`gesicht(hut=…)` sagt, wo der Hut beginnt, dort hört der Schädel auf) · zu kleine Teile: unter 0,03 sieht sie im Spiel niemand ·
 Muster rundum nach dem Umfang legen (`borte(um=…)`, `rund`), nicht nach x + z: Das bleibt an zwei von vier Ecken stehen ·
 nur die Vorderansicht prüfen, im Spiel sieht man fast immer den Rücken oder den Scheitel.
 
@@ -234,7 +234,8 @@ Stein-, Bronze- und Pulverzeit erkennt man am Material: erst Stroh, Häute, Lehm
   einer mit zwei stumpfen Enden bleibt ein Hammer. Immer in Kartengröße ansehen und das Zeichen so drehen, dass es dort aufrecht steht.
 - Säume und Zeichen genau auf das Tuch legen. Zwei Flächen in derselben Ebene flimmern (Test `models`), 2 bis 4 Hundertstel davor reichen.
 - Balkenenden und verdeckte Seiten weglassen, die man aus einem anderen Winkel doch sieht. `BLICKE="loch"` zählt sie und legt Bilder ab,
-  jeder Fleck größer als eine Schindelfuge ist ein Fehler.
+  jeder Fleck größer als eine Schindelfuge ist ein Fehler. Der Lauf gehört zu jedem neuen Haus: Auch Flächen, die verkehrt herum liegen, sieht man sonst nicht
+  (die Kerben am Großen Portal fehlten im Spiel ganz, die Kapuze des Wächters von hinten).
 
 ## Pflanzen
 
