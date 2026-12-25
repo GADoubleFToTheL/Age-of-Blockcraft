@@ -889,9 +889,12 @@ func test_start_items_are_given_once() -> void:
 	var world: Node = WORLD.instantiate()
 	add_child(world)
 	await get_tree().process_frame
+	var inventory: Inventory = world._player.inventory
+	inventory.select(0)  # und dasselbe mit dem Mausrad: am Bogen vorbei
+	inventory.select_empty()
+	await get_tree().process_frame
 	OS.remove_logger(errors)
 	assert_array(errors.codes).is_empty()  # der Bogen, gebaut und noch im selben Bild weggeworfen, meldete einen
-	var inventory: Inventory = world._player.inventory
 	assert_int(inventory.count("bow")).is_equal(1)
 	assert_int(inventory.count("arrow")).is_equal(32)
 	assert_dict(inventory.get_selected()).is_empty()  # mit dem Bogen in der Hand fiele kein Baum

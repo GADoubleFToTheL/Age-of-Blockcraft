@@ -16,10 +16,12 @@ const LANDING: float = 4.6  ## so schnell (Blöcke je Sekunde) hört man den Auf
 const HARD_LANDING: float = 9.0  ## … und so schnell ist es ein schwerer: ab etwa vier Blöcken Tiefe
 const HELD_POSITION := Vector3(0.32, -0.28, -0.55)  ## Gegenstand in der Hand, unten rechts vor der Kamera …
 const HELD_FOV: float = 80.0  ## … bei diesem Blickfeld (Grad), siehe _apply_options
-const TOOL_OFFSET := Vector3(0.07, -0.19, -0.12)  ## Werkzeug und Schwert, dazu verschoben …
-const TOOL_TURN := Vector3(-25.0, 50.0, 0.0)  ## … und gedreht, damit man sie schräg von der Seite sieht (Grad)
-const BOW_OFFSET := Vector3(0.12, 0.02, -0.5)  ## dasselbe für den Bogen
-const BOW_TURN := Vector3(-10.0, 55.0, -5.0)
+const GRIPS: Dictionary[String, Array] = {  ## Art -> Ort des Gegenstands, Drehung (Grad), Faust daneben, wohin der Unterarm zeigt, Rollen (Grad)
+	"empty": [Vector3.ZERO, Vector3.ZERO, Vector3(0.0, 0.02, -0.02), Vector3(-0.38, 0.42, -0.82), 10.0],
+	"thing": [Vector3(0.0, 0.045, 0.0), Vector3.ZERO, Vector3(0.03, -0.08, 0.03), Vector3(-0.38, 0.42, -0.82), 10.0],
+	"tool": [Vector3(0.09, -0.09, -0.10), Vector3(-25.0, 50.0, 0.0), Vector3.ZERO, Vector3(-0.42, 0.42, -0.80), 15.0],
+	"bow": [Vector3(0.06, 0.0, -0.28), Vector3(-10.0, 55.0, -5.0), Vector3(0.028, 0.0, 0.0), Vector3(-0.22, 0.55, -0.80), 0.0],
+	"gun": [Vector3(0.0, 0.0, -0.20), Vector3.ZERO, Vector3(0.03, -0.03, 0.07), Vector3(-0.25, 0.42, -0.87), 0.0]}
 const SWING_MOVE := Vector3(-0.2, 0.07, -0.08)  ## ein Hieb bewegt die Hand so weit zum Fadenkreuz hin …
 const SWING_TURN := Vector3(-60.0, 30.0, 0.0)  ## … und kippt sie dabei nach vorn (Grad)
 const LEAP_SECONDS: float = 0.4  ## so lange trägt ein Ausweichsprung
@@ -42,6 +44,7 @@ var _away: bool = false  ## ein anderes Programm ist vorne
 @onready var _spring_arm: SpringArm3D = $Head/ShoulderArm/SpringArm3D
 @onready var _camera: Camera3D = $Head/ShoulderArm/SpringArm3D/Camera3D
 @onready var _hand_lens: Node3D = $Head/ShoulderArm/SpringArm3D/Camera3D/HandLens  ## darin die Hand der Ich-Sicht
+@onready var _sway: Node3D = $Head/ShoulderArm/SpringArm3D/Camera3D/HandLens/Sway  ## … sie geht beim Laufen, Springen und Landen mit
 @onready var _ears: AudioListener3D = $Head/Ears  ## hier hört man, auch wenn die Kamera hinter der Figur steht
 @onready var _body: MeshInstance3D = $Body
 @onready var _interaction: BlockInteraction = $BlockInteraction
@@ -75,8 +78,12 @@ var _uses_building: bool = false  ## eigener Merker: ein zerstörtes Gebäude si
 var _figure: Figure  ## Modell aus player.json "model"; null = schlichte Kapsel
 var _hand: Node3D  ## Hand in der Ich-Sicht, darin _held; sie schwingt beim Abbauen und Schlagen
 var _swing: Tween
+var _arm: MeshInstance3D  ## der rechte Arm der Figur; null = Klasse ohne Modell
+var _fist: Vector3  ## so weit neben _hand liegt die Faust
+var _foot: float = 1.0  ## welcher Fuß gerade vorn ist, 1 oder -1
+var _dip: float = 0.0  ## so tief drückt die Landung die Hand noch hinunter
 var _held: Node3D  ## der gewählte Gegenstand in der Ich-Sicht: Modell von Waffe oder Werkzeug, sonst HeldItem; null = leere Hand
-var _held_id: String = ""
+var _held_id: String = "?"  ## "?" = noch nie gewählt
 var _muzzle: Vector3  ## Mündung von _held, wenn es eine Schusswaffe ist
 var _leap: Vector3  ## Tempo des Ausweichsprungs …
 var _leap_left: float = 0.0  ## … und wie lange er noch trägt
@@ -138,7 +145,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_map_view.building_clicked.connect(_use_building)
 	_interaction.usable_building_changed.connect(func(building: Building) -> void:
 		_hud.show_interact_hint("" if building == null else "{interact}: %s benutzen" % String(building.data.get("name", "?"))))
-	inventory.changed.connect(_update_held)
+	inventory.changed.connect(_update_held, CONNECT_DEFERRED)  # zweimal Mausrad im selben Bild: Das Werkzeug dazwischen entsteht gar nicht erst
 	_update_held()
 	hero.changed.connect(_update_max_health)
 	_update_max_health()
@@ -367,8 +374,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_place_head()
+	_sway_hand(delta)
 
 
 ## Gerechnet wird 60-mal je Sekunde, gezeichnet auf schnellen Bildschirmen öfter: Der Körper gleitet dazwischen (physics_interpolation),
@@ -385,6 +393,8 @@ func _put_at(place: Vector3) -> void:
 	for arm: SpringArm3D in [_shoulder_arm, _spring_arm]:
 		arm.notification(NOTIFICATION_INTERNAL_PHYSICS_PROCESS)  # sofort messen, sonst steht die Kamera der Außensicht ein Bild lang im Kopf
 	reset_physics_interpolation()
+	_dip = 0.0
+	_sway.transform = Transform3D.IDENTITY
 
 
 func _physics_process(delta: float) -> void:
@@ -426,7 +436,8 @@ func _physics_process(delta: float) -> void:
 		velocity.z = _leap.z
 	if _figure != null:
 		var busy: bool = Input.is_action_pressed("mine") and not _map_view.active and _window == null
-		_figure.play(Figure.animation_for(direction != Vector3.ZERO, busy, busy and _figure.is_armed(), _figure.is_armed()))
+		_figure.play(Figure.animation_for(direction != Vector3.ZERO, busy, busy and _figure.is_armed(), _figure.is_armed(),
+			_figure.lift(is_on_floor(), velocity.y)))
 	var before: Vector3 = global_position
 	var fall: float = 0.0 if is_on_floor() else -velocity.y
 	move_and_slide()
@@ -434,9 +445,11 @@ func _physics_process(delta: float) -> void:
 	_walked += Vector2(global_position.x - before.x, global_position.z - before.z).length()
 	if is_on_floor() and (_walked >= STEP_LENGTH or fall > LANDING):
 		_walked = 0.0
+		_foot = -_foot
 		_step_sound()
 		if fall > LANDING:
 			Sounds.ui("land_hard" if fall > HARD_LANDING else "land")
+			_dip = 0.24 if fall > HARD_LANDING else 0.14
 
 
 ## Wohin die Tasten W A S D die Figur gerade schicken; ZERO = sie steht.
@@ -563,7 +576,10 @@ func _update_held() -> void:
 	if _hand == null:
 		_hand = Node3D.new()  # gleitet nicht (HandLens): Ihr Schwung läuft schon in jedem Bild
 		_hand.position = HELD_POSITION
-		_hand_lens.add_child(_hand)
+		_sway.add_child(_hand)
+		_arm = null if _figure == null else _figure.copy_hand()
+		if _arm != null:
+			_sway.add_child(_arm)
 	var id: String = String(inventory.get_selected().get("item", ""))
 	var item: Dictionary = _items.get(id, {})
 	var equipment: Dictionary = item.get("equipment", {})
@@ -577,20 +593,45 @@ func _update_held() -> void:
 		if _held != null:
 			_held.queue_free()
 		_held = null if item.is_empty() else Models.weapon(model, color)
+		var kind: String = "empty" if item.is_empty() else "thing"
 		if _held != null:
 			var barrel: bool = gun and equipment["ranged"].has("flash")  # mit Lauf und Mündungsfeuer, also kein Bogen
 			Models.show_in_front(_held)
-			_held.position = Vector3(0.0, 0.0, -0.2) if barrel else BOW_OFFSET if gun else TOOL_OFFSET
+			kind = "gun" if barrel else "bow" if gun else "tool"
+			_held.rotation_degrees = GRIPS[kind][1]
 			if barrel:
 				_muzzle = Models.muzzle_of(_held)
-			else:
-				_held.rotation_degrees = BOW_TURN if gun else TOOL_TURN
 		elif not item.is_empty():
 			_held = HeldItem.create(item, _blocks)
 		if _held != null:
+			_held.position += GRIPS[kind][0]
 			_hand.add_child(_held)
-	if _held != null:
-		_held.visible = _spring_arm.spring_length == 0.0 and not _map_view.active
+		_fist = GRIPS[kind][0] + GRIPS[kind][2]
+		if _arm != null:
+			_arm.basis = Figure.arm_basis(GRIPS[kind][3], GRIPS[kind][4])
+		_place_arm()
+	_sway.visible = _spring_arm.spring_length == 0.0 and not _map_view.active
+
+
+## Der Arm folgt der Faust, dreht sich beim Hieb aber nicht mit: Sonst sähe man sein Ende an der Schulter.
+func _place_arm() -> void:
+	if _arm != null:
+		_arm.position = _hand.transform * _fist - _arm.basis * Figure.FIST
+
+
+## Die Hand geht mit: beim Gehen wippt sie im Takt der Schritte, in der Luft bleibt sie zurück, beim Landen federt sie. Die Kamera bleibt ruhig.
+func _sway_hand(delta: float) -> void:
+	var aim := Vector3.ZERO
+	if not is_on_floor():
+		aim.y = clampf(velocity.y * -0.008, -0.04, 0.05)  # höher käme die Schulterplatte des Kriegers ins Bild
+	elif Vector2(velocity.x, velocity.z).length() > 0.5:
+		var step: float = _walked / STEP_LENGTH  # 0 = der Fuß setzt auf, genau dann klingt der Schritt
+		aim = Vector3(sin(PI * step) * 0.012 * _foot, cos(PI * step) ** 2.0 * -0.022, 0.0)
+	_dip = move_toward(_dip, 0.0, delta * 0.8)
+	aim.y -= _dip
+	var part: float = 1.0 - exp(-12.0 * delta)
+	_sway.position = _sway.position.lerp(aim, part)
+	_sway.rotation.x = lerpf(_sway.rotation.x, 0.0, part)
 
 
 ## Ein Hieb mit der Hand in der Ich-Sicht: schnell nach vorn, langsamer zurück. Solange einer läuft, beginnt kein neuer.
@@ -598,13 +639,23 @@ func swing() -> void:
 	if _swing != null and _swing.is_running():
 		return
 	_swing = create_tween()
-	_swing.tween_property(_hand, "transform", Transform3D(Basis.from_euler(SWING_TURN * PI / 180.0), HELD_POSITION + SWING_MOVE), SWING_SECONDS / 3.0)
-	_swing.tween_property(_hand, "transform", Transform3D(Basis.IDENTITY, HELD_POSITION), SWING_SECONDS * 2.0 / 3.0)
+	_swing.tween_method(_swing_to, 0.0, 1.0, SWING_SECONDS / 3.0)
+	_swing.tween_method(_swing_to, 1.0, 0.0, SWING_SECONDS * 2.0 / 3.0)
+
+
+## Der Hieb von 0 (Ruhe) bis 1 (ganz vorn).
+func _swing_to(part: float) -> void:
+	_hand.transform = Transform3D(Basis.IDENTITY, HELD_POSITION).interpolate_with(
+		Transform3D(Basis.from_euler(SWING_TURN * PI / 180.0), HELD_POSITION + SWING_MOVE), part)
+	_place_arm()
 
 
 ## Mündungsfeuer an der Schusswaffe in der Hand, in der Ich-Sicht oder an der Figur – je nachdem, was gerade zu sehen ist.
 func flash(size: float) -> void:
 	MuzzleFlash.fire(_held, _muzzle, size, true)
+	if size > 0.0:
+		_sway.position.z += 0.05
+		_sway.rotation.x += deg_to_rad(4.0)
 	if _figure != null:
 		_figure.flash(size)
 

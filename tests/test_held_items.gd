@@ -53,22 +53,23 @@ func test_figure_swaps_the_model_when_only_the_color_changes() -> void:
 	assert_that(_color_of(figure._weapon, Models.HEAD)).is_equal(Color.BLUE)
 
 
-## Beim Laufen schwingen die Arme; mit Schusswaffe bleibt der rechte oben, mit Werkzeug schwingt er mit.
+## Beim Laufen schwingen die Arme, in der Luft stehen sie ab; mit Schusswaffe bleibt der rechte oben, mit Werkzeug schwingt er mit.
 func test_gun_stays_up_while_walking() -> void:
 	var figure: Figure = auto_free(Figure.create("gatherer", 1.8, Color.WHITE))
 	add_child(figure)
 	figure._animations.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for gun: bool in [true, false]:
 		figure.hold("machine_gun" if gun else "axe", Color.TRANSPARENT, gun)
-		figure.play("walk")
-		var lowest: float = 0.0
-		for frame: int in 20:
-			figure._animations.advance(0.05)
-			lowest = minf(lowest, (-figure._weapon.global_basis.z).normalized().y)
-		if gun:
-			assert_float(lowest).is_greater(-0.1)
-		else:
-			assert_float(lowest).is_less(-0.8)
+		for move: String in ["walk", "jump", "fall"]:
+			figure.play(move)
+			var lowest: float = 0.0
+			for frame: int in 20:
+				figure._animations.advance(0.05)
+				lowest = minf(lowest, (-figure._weapon.global_basis.z).normalized().y)
+			if gun:
+				assert_float(lowest).override_failure_message("Lauf zeigt nach unten: " + move).is_greater(-0.1 if move == "walk" else -0.2)  # in der Luft beugt sie sich vor
+			elif move == "walk":
+				assert_float(lowest).is_less(-0.8)
 
 
 func test_muzzle_is_the_front_end_of_the_barrel() -> void:

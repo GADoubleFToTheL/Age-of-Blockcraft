@@ -15,6 +15,14 @@ const STEP: float = 1.0 / 30.0  ## Sekunden: Ein großes Dorf kostet zu viel, we
 const FAR: float = 20.0  ## je so viele Blöcke von der Kamera weg ein Schritt Pause mehr
 const MOST_PAUSES: int = 4
 
+const DEEP_FALL: float = 5.5  ## Blöcke je Sekunde: Erst so schnell ist es ein Fall. Eine Stufe hinunter bringt 4,4, sonst zuckte jeder auf jeder Treppe.
+const POSES: Dictionary[String, Dictionary] = {  ## Haltung in der Luft: Eine Bewegung dafür bringen die Modelle nicht mit
+	"jump": {"leg-left": Vector3(22, 0, 0), "leg-right": Vector3(-38, 0, 0), "torso": Vector3(6, 0, 0),
+		"arm-left": Vector3(-62, 0, 14), "arm-right": Vector3(28, 0, -14), "head": Vector3(-8, 0, 0)},
+	"fall": {"leg-left": Vector3(-14, 0, 8), "leg-right": Vector3(12, 0, -8), "torso": Vector3(10, 0, 0),
+		"arm-left": Vector3(-20, 0, 52), "arm-right": Vector3(-20, 0, -52), "head": Vector3(12, 0, 0)}}
+
+static var _near: Shader  ## derselbe Shader für die Hand der Ich-Sicht: Sie steckt nie in einer Wand
 static var _skins: Dictionary[String, ShaderMaterial] = {}  ## Modell und Volksfarbe -> Oberfläche; gleiche Figuren teilen sie sich
 
 var _animations: AnimationPlayer
@@ -43,10 +51,55 @@ static func create(model: String, height: float, cloth: Color) -> Figure:
 	if figure._animations != null:
 		figure._animations.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL  # siehe _process
 		figure._animations.mixer_applied.connect(figure._keep_aim)
+		_add_poses(figure._animations)
 	for mesh: MeshInstance3D in scene.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = _skin(model, mesh, cloth)
 		mesh.lod_bias = LOD_BIAS
 	return figure
+
+
+## Aus create. Alle Figuren eines Modells teilen sich die Sammlung: Nur die erste legt sie an.
+static func _add_poses(player: AnimationPlayer) -> void:
+	var library: AnimationLibrary = player.get_animation_library("")
+	for pose: String in POSES:
+		if library.has_animation(pose):
+			continue
+		var animation := Animation.new()
+		for part: String in POSES[pose]:
+			var track: int = animation.add_track(Animation.TYPE_ROTATION_3D)
+			animation.track_set_path(track, player.get_node(player.root_node).get_path_to(player.get_parent().find_child(part, true, false)))
+			animation.rotation_track_insert_key(track, 0.0, Quaternion.from_euler(POSES[pose][part] * PI / 180.0))
+		library.add_animation(pose, animation)
+
+
+## 1 = steigt, -1 = fällt, 0 = am Boden (oder nur eine Stufe hinunter). Wer gesprungen ist, bleibt bis zur Landung in der Luft.
+func lift(on_floor: bool, speed_y: float) -> int:
+	if on_floor or (speed_y <= 0.0 and speed_y > -DEEP_FALL and not _shown in ["jump", "fall"]):
+		return 0
+	return 1 if speed_y > 0.0 else -1
+
+
+## Der rechte Arm noch einmal, für die Ich-Sicht. null, wenn das Modell keinen hat.
+func copy_hand() -> MeshInstance3D:
+	var arm := find_child("arm-right", true, false) as MeshInstance3D
+	if arm == null:
+		return null
+	if _near == null:
+		_near = Shader.new()
+		_near.code = SHADER.code.replace("void vertex() {", "void vertex() {\n\tZ_CLIP_SCALE = 0.1;")
+	var copy := MeshInstance3D.new()
+	copy.mesh = arm.mesh
+	copy.material_override = arm.material_override.duplicate()
+	(copy.material_override as ShaderMaterial).shader = _near
+	copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return copy
+
+
+## Haltung des Arms, dessen Unterarm nach along zeigt. Maßstab wie an der Figur: Dort ist die Waffe WEAPON_SCALE-mal so groß.
+static func arm_basis(along: Vector3, roll: float) -> Basis:
+	var ahead: Vector3 = along.normalized()
+	var side: Vector3 = Vector3.UP.cross(ahead).normalized()
+	return (Basis(ahead, deg_to_rad(roll)) * Basis(side, -ahead, ahead.cross(side))).scaled(Vector3.ONE / WEAPON_SCALE)
 
 
 static func _skin(model: String, mesh: MeshInstance3D, cloth: Color) -> ShaderMaterial:
@@ -81,7 +134,9 @@ static func pauses(figure: Node3D, camera: Camera3D, idle: bool) -> int:
 
 
 ## Welche Bewegung zu sehen ist. Laufen geht vor, damit niemand im Stehen über den Boden rutscht.
-static func animation_for(moving: bool, working: bool, attacking: bool, armed: bool = false) -> String:
+static func animation_for(moving: bool, working: bool, attacking: bool, armed: bool = false, air: int = 0) -> String:
+	if air != 0:
+		return "jump" if air > 0 else "fall"
 	if moving:
 		return "walk"
 	if attacking:
@@ -116,7 +171,7 @@ func hold(model: String, color: Color = Color.TRANSPARENT, gun: bool = false) ->
 
 ## Beim Laufen schwingt der Arm mit – mit Schusswaffe bleibt er oben, sonst ginge das Mündungsfeuer in den Boden.
 func _keep_aim() -> void:
-	if _aims and _animations.assigned_animation == "walk":
+	if _aims and _animations.assigned_animation in ["walk", "jump", "fall"]:
 		(_weapon.get_parent() as Node3D).rotation = Vector3(-PI / 2.0, 0.0, 0.0)
 
 

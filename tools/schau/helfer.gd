@@ -73,3 +73,28 @@ func _settled(limit: float = 25.0) -> void:
 		if int(tasks["meshing"]) + int(tasks["main_thread"]) + int(tasks["generation"]) == 0:
 			return
 		await _f(2)
+
+
+## Das fertige Bild, so wie es gerade gezeichnet wurde.
+func _picture() -> Image:
+	await RenderingServer.frame_post_draw
+	var image: Image = get_viewport().get_texture().get_image(); image.convert(Image.FORMAT_RGB8); return image
+## Mehrere Bilder als eine Tafel; part = welcher Teil jedes Bilds (0 bis 1), scale = wie stark verkleinert.
+func _sheet(name: String, images: Array, columns: int, scale: float = 0.5, part: Rect2 = Rect2(0, 0, 1, 1)) -> void:
+	var whole := Vector2(images[0].get_size()); var size := Vector2i(whole * part.size * scale); var rows: int = ceili(images.size() / float(columns))
+	var sheet := Image.create_empty(columns * (size.x + 4), rows * (size.y + 4), false, Image.FORMAT_RGB8); sheet.fill(Color("#3a332c"))
+	for i: int in images.size():
+		var cut: Image = images[i].get_region(Rect2i(Rect2(whole * part.position, whole * part.size))); cut.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
+		sheet.blit_rect(cut, Rect2i(Vector2i.ZERO, size), Vector2i(i % columns, i / columns) * (size + Vector2i(4, 4)))
+	sheet.save_png("res://%s.png" % name); print("* ", name)
+## Bildfolge: steps[0] = 0 ist das Bild davor, dann läuft start, danach je ein Bild nach so vielen Schritten. Mit EXTRA="--fixed-fps 60" ist ein
+## Schritt 1/60 s. Dazwischen zeichnet die Grafikkarte die Welt nicht, das spart hier Minuten.
+func _film(steps: Array, start: Callable) -> Array:
+	var images: Array = []
+	for i: int in int(steps[-1]) + 1:
+		if i == 1: start.call()
+		get_viewport().disable_3d = not i in steps
+		if i in steps: images.append(await _picture())
+		await get_tree().process_frame
+	get_viewport().disable_3d = true
+	return images

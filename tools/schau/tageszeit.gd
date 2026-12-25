@@ -28,7 +28,7 @@ class Driver extends "res://_schau/helfer.gd":
 			var data: Dictionary = _w._buildings_data[entry[0]].duplicate(); data.erase("cost"); data.erase("spawns")
 			BuildMode.place(entry[0], data, at + Vector3i(entry[1], 1, entry[2]), _w._village, null, world, _w.get_node("Buildings"), false)
 		for entry: Array in PEOPLE: _put(_w, _w._village, entry[0], Vector3(at) + Vector3(entry[1], 1, entry[2])).process_mode = Node.PROCESS_MODE_DISABLED
-		player.set_physics_process(false); player.visible = false; player._hand.visible = false
+		player.set_physics_process(false); player.visible = false; player._sway.visible = false
 		player._interaction.process_mode = Node.PROCESS_MODE_DISABLED; player._interaction._cursor.visible = false
 		player.global_position = Vector3(at) + Vector3(0.5, 1.0, 8.0); player.reset_physics_interpolation()
 		var camera := Camera3D.new(); _w.add_child(camera); camera.far = 600.0; var eye: Vector3 = Vector3(at) + Vector3(0.5, 3.4, 9.0)

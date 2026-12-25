@@ -90,7 +90,7 @@ class Driver extends "res://_schau/helfer.gd":
 		for layer: Node in get_tree().root.find_children("*", "CanvasLayer", true, false): layer.visible = false
 		_tool = _w._world_access._tool; _tool.channel = VoxelBuffer.CHANNEL_TYPE; _tool.mode = VoxelTool.MODE_SET
 		_cam = Camera3D.new(); _w.add_child(_cam); _cam.far = 600.0
-		_w._player._hand.visible = false; _w._player.set_physics_process(false); _w._player.set_process(false)
+		_w._player._sway.visible = false; _w._player.set_physics_process(false); _w._player.set_process(false)
 		var o := Vector3i(_w._player.global_position.floor()); var generator: WorldGenerator = _w._world_access.generator
 		_at = Vector3i(o.x + 7, 0, o.z + 4); _at.y = generator.get_height(_at.x, _at.z)
 		_fill(_at + Vector3i(-14, 1, -12), _at + Vector3i(15, 14, 14), "")

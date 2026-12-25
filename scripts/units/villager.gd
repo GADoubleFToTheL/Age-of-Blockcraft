@@ -609,7 +609,7 @@ func _physics_process(delta: float) -> void:
 			armed = armed and not attacking
 			_figure.show_weapon(not thrown)
 		_figure.play(Figure.animation_for(Vector2(velocity.x, velocity.z).length() > 0.1,
-			_state == State.MINE or _state == State.BUILD, attacking, armed))
+			_state == State.MINE or _state == State.BUILD, attacking, armed, _figure.lift(is_on_floor(), velocity.y)))
 	# Wer auf festem Boden stehen bleibt, muss dafür nicht gegen das Gelände geprüft werden: Das ist das Teuerste an ihm.
 	if not rests or not velocity.is_zero_approx() or not _world.is_solid(Vector3i((global_position + Vector3.DOWN * 0.1).floor())):
 		velocity *= steps  # move_and_slide bewegt ihn immer nur um einen Schritt
