@@ -11,6 +11,9 @@ class Cave extends SkyMap:
 	func openness(_place: Vector3) -> float:
 		return open
 
+	func gloom(_head: Vector3) -> float:
+		return 1.0 - open
+
 
 var _data: Dictionary = GameData.load_json(GameData.DAYLIGHT_PATH)
 var _times: Array = _data["times"]
@@ -234,9 +237,14 @@ func test_the_figure_carries_a_light_underground() -> void:
 	assert_bool(clock._lamp.visible).is_false()
 	cave.open = 0.0
 	clock._process(Daylight.FADE / 2.0)
-	assert_float(clock._lamp.light_energy).is_equal_approx(_data["figure_light"]["energy"] / 2.0, 0.001)
+	var deep: float = _data["figure_light"]["energy"] * _data["figure_light"]["deep"]
+	assert_float(clock._lamp.light_energy).is_equal_approx(deep / 2.0, 0.001)
 	clock._process(Daylight.FADE)
-	assert_float(clock._lamp.light_energy).is_equal_approx(_data["figure_light"]["energy"], 0.001)
+	assert_float(clock._lamp.light_energy).is_equal_approx(deep, 0.001)
+	world._player._set_map_view(true)
+	clock._process(0.0)
+	assert_vector(clock._lamp.position).is_equal(Daylight.MAP_LAMP)  # in der Karte hoch darüber, sonst glühen Helm und Schultern weiß
+	world._player._set_map_view(false)
 	clock._sun.shadow_enabled = true
 	clock._process(0.0)
 	assert_float(clock._sun.light_energy).is_equal_approx(1.0, 0.001)

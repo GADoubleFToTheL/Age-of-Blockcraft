@@ -8,6 +8,7 @@ const SKY_STEPS: float = 10000.0  ## so oft am Tag (elfmal je Sekunde) bekommt d
 const FADE: float = 0.6  ## Sekunden, in denen die Lampe der Figur auf- oder abblendet
 const LIT: float = 0.75  ## So viel vom Land liegt in Sonne oder Mond, der Rest im Schatten (aus zwei Kartenbildern gemessen: 0,64 und 0,78)
 const LAMP := Vector3(0.3, 0.2, 0.3)  ## Platz der Lampe vom Kopf aus: hinter der Schulter steckt sie nie in der Wand
+const MAP_LAMP := Vector3(0.0, 3.0, 0.3)  ## … und in der Karte: hoch darüber, sonst glühen Helm und Schultern weiß
 
 var time: float = 0.0  ## Anteil des Tages, 0 = Morgen
 var night: float = 0.0  ## 0 = Tag, 0.5 = Dämmerung, 1 = Nacht
@@ -21,6 +22,7 @@ var _sky_map: SkyMap
 var _lamp: OmniLight3D
 var _eyes: Camera3D  ## Kamera der Figur: im Kopf oder weiter hinten
 var _dark: float = 0.0  ## 0 = freier Himmel bei Tag, 1 = Nacht oder tief unter der Erde
+var _glow: float = 0.0  ## So weit ist die Lampe an: bei Nacht und unter der Erde schon im Einstieg
 var _brightness: float = 1.0  ## Regler „Helligkeit“: So viel heller ist das Bild, wo es dunkel ist
 var _night_light: float  ## ground_light in tiefer Nacht
 var _smoke: StandardMaterial3D  ## Rauch aller Häuser. Er leuchtet von selbst, nachts wäre er grellweiß
@@ -46,7 +48,6 @@ func follow(player: Player, sky_map: SkyMap) -> void:
 	_eyes = player.get_node("Head/ShoulderArm/SpringArm3D/Camera3D")
 	_lamp = OmniLight3D.new()
 	_lamp.light_color = Color.html(_data["figure_light"]["color"])
-	_lamp.omni_range = _data["figure_light"]["range"]
 	_lamp.omni_attenuation = 0.7
 	_lamp.visible = false
 	player.get_node("Head").add_child(_lamp)
@@ -70,10 +71,15 @@ func _process(delta: float) -> void:
 		time = fposmod(time + delta / float(_data["day_seconds"]), 1.0)
 	if _lamp != null:
 		var head: Vector3 = (_lamp.get_parent() as Node3D).global_position
-		_dark = move_toward(_dark, maxf(night, 1.0 - _sky_map.openness(head)), delta / FADE)
-		_lamp.light_energy = _data["figure_light"]["energy"] * _dark
-		_lamp.visible = _dark > 0.0
-		_lamp.position = LAMP + Vector3.BACK * 0.4 * head.distance_to(_eyes.global_position)
+		var open: float = _sky_map.openness(head)
+		_dark = move_toward(_dark, maxf(night, 1.0 - open), delta / FADE)
+		_glow = move_toward(_glow, maxf(night, _sky_map.gloom(head)), delta / FADE)
+		var light: Dictionary = _data["figure_light"]
+		var own_eyes: bool = get_viewport().get_camera_3d() == _eyes
+		_lamp.light_energy = _glow * light["energy" if own_eyes else "map_energy"] * lerpf(light["deep"], 1.0, pow(open, 4.0))  # sonst wäre es unten heller als am Eingang
+		_lamp.omni_range = light["range" if own_eyes else "map_range"]
+		_lamp.visible = _glow > 0.0
+		_lamp.position = LAMP + Vector3.BACK * 0.4 * head.distance_to(_eyes.global_position) if own_eyes else MAP_LAMP
 	_apply()
 
 

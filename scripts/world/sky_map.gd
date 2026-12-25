@@ -11,6 +11,7 @@ const SHIFT: int = 32  ## in solchen Schritten folgt es der Kamera
 const REACH: int = 6  ## so viele Blöcke weit reicht das Licht einer Öffnung unter die Erde
 const DEPTH: int = 64  ## so tief unter der gewachsenen Höhe wird der Boden einer Öffnung gesucht
 const DIAGONAL: float = 1.41
+const AROUND: Array[Vector2i] = [Vector2i(2, 0), Vector2i(2, 2), Vector2i(0, 2), Vector2i(-2, 2), Vector2i(-2, 0), Vector2i(-2, -2), Vector2i(0, -2), Vector2i(2, -2)]
 const EDGE: int = TILE + 2 * REACH + 2  ## Kachel mit allem, was sie beeinflusst, und ringsum einem Feld Rand
 const UNTOUCHED := Color(-1000.0, REACH, 0.0)  ## hier hat noch niemand gegraben
 
@@ -57,6 +58,21 @@ func openness(place: Vector3) -> float:
 	var way: float = lerpf(lerpf(_way(from), _way(from + Vector2i(1, 0)), part.x), lerpf(_way(from + Vector2i(0, 1)), _way(from + Vector2i(1, 1)), part.x), part.y)
 	way += maxf(here.b - place.y - way - 1.0, 0.0) * 3.0
 	return 1.0 - clampf((way - 1.0) / 5.0, 0.0, 1.0)
+
+
+## So sehr fehlt hier das Tageslicht: 0 = auf dem Boden oder in einer weiten Grube, 1 = im Stollen und schon im engen Einstieg dazu. Dort ist noch Himmel
+## über einem, aber ringsum stehen die Wände im Schatten.
+func gloom(head: Vector3) -> float:
+	var at := Vector2i(floori(head.x), floori(head.z))
+	var below: float = _world.generator.get_height(at.x, at.y) + 1.0 - head.y
+	if below <= -0.5:
+		return 0.0
+	var walls: int = 0
+	for way: Vector2i in AROUND:
+		var column: Vector2i = at + way
+		if head.y < (_floors[column] if _floors.has(column) else _world.generator.get_height(column.x, column.y) + 1):
+			walls += 1
+	return maxf(1.0 - openness(head), smoothstep(-0.5, 0.5, below) * walls / AROUND.size())
 
 
 func _way(column: Vector2i) -> float:
