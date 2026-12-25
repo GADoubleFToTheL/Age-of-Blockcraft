@@ -455,7 +455,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - Das Menü (Esc) hält auch die Sonne an, die Karte nicht.
 - **Nach der Dämmerung kommt die Nacht:** blau, mit Mond, Mondschatten und Sternen. Ohne Sonne sind rund 3:40 von 15 Minuten, tiefe Nacht davon 2:15.
   Sie ist nie schwarz: Den Weg vor den Füßen und jeden Gegner in der Nähe erkennt man auch ohne Lampe. In der Karte liegt der Boden nachts tiefblau mit satten
-  Schatten, Seen sind noch dunkler, Schnee liegt silbern da, Sand grau und etwas warm. Leute und Häuser heben sich davon ab, und um jedes Licht liegt ein
+  Schatten, Seen sind noch dunkler, Schnee liegt silbern da, Sand bleibt sandfarben. Leute und Häuser heben sich davon ab, und um jedes Licht liegt ein
   warmer Fleck: Dort muss man führen können. Der Regler „Helligkeit“ (6f) macht alles Dunkle heller oder dunkler, am Tag ändert er nichts.
 - **In den Dörfern gehen in der Dämmerung die Lichter an**, auch beim Gegner: Laternen, Herdfeuer und Öfen leuchten warm, Schrein und Runentisch blau.
   So findet man nachts jedes fertige Haus, aus der Karte und zu Fuß. Baustellen bleiben dunkel, die Werkbank hat kein Licht. Wo es sitzt, steht als `"light"` in `data/buildings.json`.

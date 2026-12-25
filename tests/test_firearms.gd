@@ -254,7 +254,7 @@ func test_shot_does_not_stick_to_a_building_corner() -> void:
 	var gun: Dictionary = Equipment.ranged_of(act._inventory.get_selected(), act._items).duplicate()
 	gun["spread_degrees"] = 0.0
 	act._shoot(gun)
-	assert_float(_last_shot().distance_to(eye)).is_greater(0.2)  # frei: aus der Mündung
+	assert_float(_last_shot().global_position.distance_to(eye)).is_greater(0.2)  # frei: aus der Mündung
 	var hut: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 	add_child(hut)
 	hut.setup("hut", GameData.load_json(GameData.BUILDINGS_PATH)["hut"], Vector3i(0, 0, -4), false, _own)
@@ -262,12 +262,12 @@ func test_shot_does_not_stick_to_a_building_corner() -> void:
 	_own.buildings.append(hut)
 	act._charge = 1000.0
 	act._shoot(gun)
-	assert_float(_last_shot().distance_to(eye)).is_less(0.01)
+	assert_float(_last_shot().global_position.distance_to(eye)).is_less(0.01)
+	assert_float(_last_shot().hidden).is_greater(2.0)  # sonst läge er groß genau auf dem Fadenkreuz
 
 
-func _last_shot() -> Vector3:
-	var arrows: Array[Node] = get_children().filter(func(n: Node) -> bool: return n is Arrow)
-	return (arrows.back() as Arrow).global_position
+func _last_shot() -> Arrow:
+	return get_children().filter(func(n: Node) -> bool: return n is Arrow).back()
 
 
 ## Figur mit Maschinengewehr und zwei Kugeln in einer leeren Welt; sie blickt nach -Z.

@@ -273,7 +273,9 @@ func launch(gun: Dictionary, damage: float, turn: float = 0.0) -> void:
 	if (in_way != null and in_way != foe) or not Combat.has_sight(world, _head.global_position, muzzle) or _head.global_position.distance_to(aim) < 1.5 \
 			or not Combat.has_sight(world, muzzle, aim.move_toward(muzzle, 0.1)):
 		muzzle = _head.global_position
-	Arrow.fire(_player.get_parent(), muzzle, aim, damage, gun, _player, world, _village)
+	var shot: Arrow = Arrow.fire(_player.get_parent(), muzzle, aim, damage, gun, _player, world, _village)
+	if muzzle == _head.global_position:
+		shot.hidden = 3.0  # vom Auge aus läge er so lange groß auf dem Fadenkreuz
 
 
 ## Gedrückte Maustaste gilt erst nach dem Loslassen wieder (nach dem Tod der Figur).

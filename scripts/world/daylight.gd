@@ -160,9 +160,10 @@ func _apply() -> void:
 	# Tief unter der Erde ist es zu jeder Tageszeit gleich dunkel
 	var cave_light: float = minf(1.0, _data["cave_light"] / ((now["ambient"] as Color).srgb_to_linear().get_luminance() * now["ambient_energy"]))
 	RenderingServer.global_shader_parameter_set("cave_light", cave_light)
-	RenderingServer.global_shader_parameter_set("night_grey", _data["night_grey"] * night)
 	var seen: Environment = _environment if camera == null or camera.environment == null else camera.environment
 	var ground: Color = Color.WHITE if seen == _environment else now["map_ground"]  # nur die Karte hat eine eigene Umgebung
+	# In der Karte graut das Gras schon in der Dämmerung: Auf sattem Grün wird Fackelschein giftig gelbgrün
+	RenderingServer.global_shader_parameter_set("night_grey", _data["night_grey"] * (night if seen == _environment else minf(1.0, 1.6 * night)))
 	var colors: Dictionary[String, Color] = {"map_ground": ground, "sky_high": now["sky"] * ground, "sky_low": now["horizon"] * ground,
 		"sun_core": now["sun_core"]}
 	for key: String in colors:

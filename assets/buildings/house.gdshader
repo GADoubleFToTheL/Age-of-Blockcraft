@@ -16,7 +16,8 @@ void vertex() {
 
 void fragment() {
 	vec3 paint = texture(painting, UV).rgb;
-	ALBEDO = by_night(paint * COLOR.rgb * dye.rgb);
+	vec3 own = paint * COLOR.rgb * dye.rgb;
+	ALBEDO = mix(by_night(own), own, glow); // was selbst leuchtet, behält nachts seine Farbe
 	EMISSION = paint * glow;
 	NORMAL_MAP = texture(relief, UV).rgb;
 	ROUGHNESS = 1.0;
