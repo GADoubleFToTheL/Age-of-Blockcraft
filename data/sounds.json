@@ -59,6 +59,7 @@
 	"build": {"files": ["build_1", "build_2", "build_3"], "volume": -3, "pitch": 1.1, "range": 45, "gap": 0.45, "voices": 16},
 	"building_done": {"files": ["building_done"], "volume": -1, "range": 70},
 	"building_destroyed": {"files": ["building_destroyed"], "volume": 3, "pitch": 1.05, "range": 110, "gap": 0.1},
+	"gate": {"files": ["gate_1", "gate_2", "gate_3"], "volume": -2.5, "pitch": 1.05, "range": 25, "gap": 0.15},
 	"unit_ready": {"files": ["unit_ready"], "volume": -2, "range": 70},
 	"raid": {"files": ["raid"], "volume": -1},
 	"furnace": {"files": ["furnace_1", "furnace_2", "furnace_3"], "volume": -3, "pitch": 1.08, "range": 25},

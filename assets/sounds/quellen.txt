@@ -78,6 +78,9 @@ frost               eigene Arbeit (berechnet)
 furnace_1           D spell_fire_06.ogg + A metal_01.ogg
 furnace_2           D spell_fire_04.ogg + A metal_04.ogg
 furnace_3           D spell_fire_03.ogg + A metal_07.ogg
+gate_1              A metal_06.ogg + A door_01.ogg + A door_close_03.ogg + A metal_08.ogg
+gate_2              A metal_09.ogg + A door_02.ogg + A door_close_04.ogg + A metal_06.ogg
+gate_3              B sfx100v2_metal_06.ogg + A door_01.ogg + B sfx100v2_door_03.ogg + A metal_09.ogg
 great_heal          eigene Arbeit (berechnet)
 heal                eigene Arbeit (berechnet)
 hit_building_1      B sfx100v2_wood_hit_01.ogg
