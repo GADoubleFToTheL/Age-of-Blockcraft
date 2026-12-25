@@ -294,6 +294,10 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | `einfuehrung.gd` | Kommt ein Neuling, der nur den Kasten „Nächster Schritt“ liest, vor Minute 15 zu Lager, erster Forschung und Kaserne? Er denkt je Schritt 20 Sekunden nach, drückt die Tasten aus dem Text und klickt mit der Maus. | wie `sturm.gd` |
 | `ruckeln.gd` | Gleitet alles bei 144 Bildern je Sekunde? Schritte der Kamera beim Gehen, Blick nach der Maus, Drehung der Leute, Versetzen, Ausweichsprung. | `--rendering-method dummy --fixed-fps 144 --disable-render-loop` |
 
+Stürzt ein Messlauf mit „signal 11“ ab und steht davor `propagate_notification`, war es der Ton-Teil der Engine (zweimal in Dutzenden Läufen, nachgelesen in
+`audio_server.cpp`, `_mix_step`): Er kopiert die Lautstärke eines Tons, und zwei Bilder später gibt das Spiel sie frei. Im Zeitraffer auf vollem Rechner sind zwei
+Bilder sehr kurz. Einfach neu starten. Im Spiel müsste Windows den Ton genau dabei länger als 30 Millisekunden anhalten.
+
 Jeder Lauf braucht einen Kern: höchstens drei gleichzeitig, `tempo.gd` allein. Der Zufall ist jedes Mal anders, deshalb drei Läufe vergleichen statt einen.
 
 Bekannte Grenzen stehen im Code als `shortcut: …` (`grep -rn "shortcut:" scripts`).

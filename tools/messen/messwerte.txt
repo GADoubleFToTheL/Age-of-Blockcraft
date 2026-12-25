@@ -296,7 +296,7 @@ Leicht:	3200 (13/3), 8 Sammler und 2 Keulenkämpfer
 Schwer:	3200 (14/2), 8 Sammler und 3 Keulenkämpfer
 Bis ans Lager kam er wie schon zu 3.2 nicht
 ## dorf.gd (Angriffe, Holz, Zeitalter): nicht gemessen, abgebrochen in Minute 0,6. Dort greift niemand den Gegner an, es gibt also nichts zu reparieren
-## Abbruch in Minute 28 (Signal 11): im Ton-Teil der Engine, der nebenher läuft, beim Nachschlagen eines Bus-Namens. Einmal in diesen neun Läufen
+## Abbruch in Minute 28 (Signal 11): im Ton-Teil der Engine, der nebenher läuft, nicht im Spiel (TECHNIK.md, „Messen“). Einmal in diesen neun Läufen
 
 # Große Dörfer (Fahrplan 1.10, Dezember 2026)
 ## tempo.gd auf ruhigem Rechner (alle anderen Läufe angehalten), Zeichnen 5 / 9 ms: Bilder je Sekunde, längstes Bild, Rechenzeit je Spielschritt
