@@ -291,7 +291,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	var duration: float = mining_time(float(block.get("hardness", 0.0)),
 		_player.stat("mining_speed", _mining_speed, fits) * (1.0 if harvest else no_harvest_speed))
 	_set_progress(1.0 if duration <= 0.0 else _mining_progress + delta / duration)
-	Sounds.at(Sounds.of_block("hit", block), Vector3(position) + Vector3.ONE * 0.5, self)
+	Sounds.ui(Sounds.of_block("hit", block))  # nicht am Ort des Blocks: Neben zwanzig Leuten bei der Arbeit wäre kein Platz mehr dafür
 	if _mining_progress >= 1.0:
 		world.remove(position)
 		if not drop.is_empty():
@@ -353,15 +353,14 @@ func harvest(cell: Vector3i) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _terrain_tool == null or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or _player.is_building():
-		return
-	if event.is_action_pressed("place"):
+	if _terrain_tool != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and event.is_action_pressed("place"):
 		_place_selected()
 
 
 func _place_selected() -> void:
 	var slot: Dictionary = _inventory.get_selected()
-	if slot.is_empty():
+	if slot.is_empty() or _player.is_building():
+		Sounds.ui("denied")
 		return
 	var block_name: String = _items.get(slot["item"], {}).get("places_block", "")
 	var block_id: int = _library.get_model_index_from_resource_name(block_name) if not block_name.is_empty() else -1

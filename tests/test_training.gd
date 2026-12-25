@@ -265,6 +265,30 @@ func test_soldier_stands_ready_again_after_building() -> void:
 	assert_int(soldier._state).is_equal(Villager.State.IDLE)  # nicht "Arbeit suchen": dort hält er nicht nach Feinden Ausschau
 
 
+## Wird das Haus abgerissen, an dem jemand baut oder das jemand angreift, macht er mit etwas anderem weiter.
+func test_builders_and_attackers_forget_a_demolished_house() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	var world := EmptyWorld.new(auto_free(VoxelTerrain.new()))
+	var site: Building = _barracks(village, true)
+	var builder: Villager = _unit(village, "club", Vector3(19.5, 0, 1), world)
+	var attacker: Villager = _unit(enemy, "club", Vector3(24.5, 0, 1), world)
+	builder.order_build(site)
+	attacker.order_attack(site)
+	for unit: Villager in [builder, attacker, builder, attacker]:  # beim ersten Mal kommen sie erst an
+		unit.set_physics_process(false)
+		unit._physics_process(0.1)
+	assert_float(site.progress).is_greater(0.0)
+	assert_float(site.health).is_less(site.max_health)
+	site.demolish()
+	for i: int in 3:
+		for unit: Villager in [builder, attacker]:
+			unit._physics_process(0.1)
+		await get_tree().process_frame  # vom zweiten Mal an ist es wirklich gelöscht
+	assert_bool(is_instance_valid(site)).is_false()
+	assert_array([builder._state, attacker._state]).is_equal([Villager.State.IDLE, Villager.State.IDLE])
+
+
 func test_follower_only_steps_aside_within_stopping_distance() -> void:
 	var leader := Vector3(0.5, 0, 0.5)
 	assert_bool(Villager.follow_spot_ok(Vector3(2.5, 0, 0.5), leader)).is_true()

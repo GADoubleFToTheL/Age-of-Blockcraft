@@ -86,6 +86,39 @@ verletzt war, wurde ohne Heiler nie wieder gesund.
   ohne eigenen Schlag füllt sich sein Balken langsam wieder.
 - Das Rote Volk darf das auch. Fallen ihm Sammler, bildet es neue aus.
 
+ABREISSEN UND BAU ABBRECHEN (neu)
+---------------------------------
+Bisher blieb ein falsch gesetztes Haus für immer stehen.
+- Klick in der Karte (Tab) auf das Haus oder die Baustelle. Ganz unten im
+  Fenster ist der Knopf.
+- "Bau abbrechen": ein Klick genügt, du bekommst alles zurück.
+- "Abreißen" fragt erst nach. Danach bekommst du die Hälfte zurück.
+- Dein letztes Lager bleibt stehen, denn ohne Lager hast du verloren. Ein Haus,
+  in dem gerade jemand ausgebildet wird, bleibt es so lange auch.
+- Zerstört der Gegner so ein Haus, bekommst du zurück, was die Leute in der
+  Ausbildung gekostet haben.
+
+HÄUSER REPARIEREN (neu)
+-----------------------
+Bisher blieb ein beschädigtes Haus für immer beschädigt.
+- Du musst nichts tun: Hat ein Haus 10 Sekunden lang Ruhe, gehen freie Leute
+  hin und reparieren es, höchstens zwei je Haus.
+- Eilt es, wähl in der Karte Leute aus und klick rechts auf das Haus. Dann
+  packen alle an, auch Soldaten.
+- Es kostet Rohstoffe aus dem Dorf-Vorrat, für ein halb zerstörtes Haus ein
+  Viertel des Baupreises. Was es kostet oder was fehlt, steht im Fenster des
+  Hauses (Klick darauf in der Karte).
+- Das Rote Volk repariert auch. Sein Lager allein nach und nach zu zerstören
+  geht jetzt kaum noch: Bring Soldaten mit.
+
+HÄUSER DREHEN (neu)
+-------------------
+Bisher schauten alle Häuser in dieselbe Richtung.
+- Beim Bauen siehst du jetzt das Haus selbst im grünen Kasten stehen. Y dreht
+  es, viermal ergibt wieder den Anfang. Das geht in der Karte und bei der
+  Figur, und die Richtung bleibt für das nächste Haus.
+- Ein Haus, das schon steht, lässt sich nicht mehr drehen.
+
 EIGENE FIGUREN (neu)
 --------------------
 Alle Einheiten, der Anführer und die fünf Klassen sind neu gemacht:
@@ -557,6 +590,7 @@ I                Inventar öffnen/schließen, mit kleinem Raster zum Herstellen
 B                Bau-Modus: Lager bauen (kostet 20 Holz)
                  grüner Kasten = hier geht's, Linksklick setzt die Baustelle,
                  B oder Esc bricht ab
+Y                das Haus beim Bauen drehen
 F                ausgewählte Dorfbewohner folgen dir (nochmal F: stehen bleiben)
 G                ausgewählte Soldaten greifen an, worauf du zielst
 X                ausgewählte Dorfbewohner freigeben: sie entscheiden wieder selbst
@@ -585,12 +619,14 @@ Q / E            Kamera drehen
 Linke Maustaste  Rahmen ziehen = Dorfbewohner auswählen (gelber Ring)
                  einfacher Klick = einen auswählen
                  Klick auf ein eigenes Gebäude = sein Fenster öffnen
-                 (Leben, Baufortschritt; in Hütte und Kaserne ausbilden)
+                 (Leben, Baufortschritt; in Hütte und Kaserne ausbilden;
+                 abreißen, Bau abbrechen)
 Rechte Maustaste Befehl an die Ausgewählten:
                  auf Boden = hingehen und warten
                  auf Baum = genau diesen Baum fällen
                  auf Stein/Erde = dort graben
                  auf eine Baustelle = sie aufbauen
+                 auf ein beschädigtes eigenes Haus = es reparieren
                  auf einen Gegner oder sein Gebäude = angreifen (nur Soldaten)
                  „Zu weit weg“ = dort kommt niemand hin, solange deine
                  Figur nicht näher dran ist
@@ -598,8 +634,8 @@ X                Ausgewählte freigeben (sie entscheiden wieder selbst)
 Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kaserne, ab Bronzezeit
                  Schmelze und Schmiede, ab Eisenzeit Rennofen, Kristall-
                  schrein und Runentisch, ab Pulverzeit Pulvermühle), dann
-                 Platz wählen und Linksklick; Rechtsklick oder Esc bricht
-                 ab. Mit der Maus darauf zeigen: was das Gebäude bringt
+                 Platz wählen und Linksklick; Y dreht es, Rechtsklick oder Esc
+                 bricht ab. Mit der Maus darauf zeigen: was das Gebäude bringt
 
 NEU: PULVERZEIT UND SCHUSSWAFFEN
 --------------------------------

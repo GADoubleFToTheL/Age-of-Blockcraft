@@ -81,7 +81,7 @@ func test_map_camera_values() -> void:
 func test_input_actions_exist() -> void:
 	# Jede Eingabe läuft über eine Input-Action (CLAUDE.md); fehlt eine, reagiert die Taste stumm nicht.
 	for action: String in ["map_view", "map_rotate_left", "map_rotate_right", "map_zoom_in", "map_zoom_out",
-			"map_select", "map_command", "follow", "research", "interact", "magic", "attack_target", "release_units", "class_tree", "ability_1", "ability_2", "ability_3"]:
+			"map_select", "map_command", "follow", "research", "interact", "magic", "attack_target", "release_units", "rotate_building", "class_tree", "ability_1", "ability_2", "ability_3"]:
 		assert_bool(InputMap.has_action(action)).override_failure_message("Input-Action '%s' fehlt" % action).is_true()
 
 
@@ -615,5 +615,10 @@ func test_block_tools_can_be_crafted() -> void:
 ## Liegt jeder ausgelieferten Fassung bei: Sie muss nennen, was im Programm steckt.
 func test_licence_file_names_every_part() -> void:
 	var text: String = FileAccess.get_file_as_string("res://tools/bau/lizenzen.txt")
-	for part: String in ["=== Godot Engine ===", "godot_voxel", "LZ4", "FastNoise2", "FastNoise Lite", "meshoptimizer", "SQLite", "Kenney", "RandomMind"]:
+	for part: String in ["=== Godot Engine ===", "godot_voxel", "LZ4", "FastNoise2", "FastNoise Lite", "meshoptimizer", "SQLite", "Kenney", "RandomMind", "Grenze", "Signika"]:
 		assert_str(text).contains(part)
+	var credits: String = FileAccess.get_file_as_string("res://CREDITS.md").get_slice("## Töne und Musik (CC0)", 1).get_slice("\n## ", 0)
+	var pages: Array[RegExMatch] = RegEx.create_from_string("opengameart\\.org/content/([a-z0-9-]+)|\\| ([a-z0-9-]+) \\|\\n").search_all(credits)
+	assert_int(pages.size()).is_greater(20)
+	for page: RegExMatch in pages:
+		assert_str(text).contains(page.get_string(1) + page.get_string(2))

@@ -3,8 +3,13 @@ extends Control
 ## Gebäude-Fenster: Name, Leben oder Baufortschritt und was es bringt. In der Karte öffnet es ein Klick auf jedes Gebäude, auch auf
 ## Baustellen, vor Ort die Taste E dort, wo ausgebildet wird ("opens": "training", z. B. an der Kaserne): eine Zeile je Einheit, deren
 ## "trained_in" dieses Gebäude ist, mit Kosten, Knopf „Ausbilden“ und dem Grund, falls es (noch) nicht geht. Darunter steht, wer gerade
-## ausgebildet wird. Die Regeln selbst stehen in Building.train_problem und train.
+## ausgebildet wird. Ganz unten: Abreißen, bei einer Baustelle Bau abbrechen. Die Regeln selbst stehen in Building (train_problem, train,
+## demolish_problem, demolish).
 
+signal demolished(text: String)  ## Das Gebäude ist weg; text sagt dem Spieler, was er zurückbekam
+
+const DEMOLISH_WIDTH: float = 140.0  ## Punkte, so breit wie „Bau abbrechen“: „Nein“ liegt überall, wo eben noch „Abreißen“ stand …
+const DEMOLISH_HEIGHT: float = 52.0  ## … und so hoch wie die Frage mit ihren zwei Zeilen: Das Fenster springt nicht, wenn sie erscheint
 const TEXT_WIDTH: float = 616.0  ## Punkte: So passt jeder Satz aus buildings.json in eine Zeile, und der Kasten „Nächster Schritt“ daneben
 ## "opens" -> wofür es die Hände der Figur braucht: Aus der Karte geht es nicht.
 const ON_SITE: Dictionary = {"stock": "Rohstoffe herausnehmen", "crafting": "Herstellen", "enchanting": "Verzaubern", "convert": "Umwandeln"}
@@ -19,9 +24,14 @@ var _shade: ColorRect
 var _title: Label
 var _state: Label
 var _about: Label
+var _repair: Label
 var _on_site: Label
 var _rows: GridContainer  ## Name und Kosten, Knopf, Grund einer Sperre
 var _queue: Label
+var _demolish: Button  ## „Abreißen“ oder „Bau abbrechen“. Wird nachgefragt, steht hier „Nein“: Ein Doppelklick reißt also nichts ab
+var _yes: Button
+var _demolish_text: Label  ## was man zurückbekommt, oder warum es nicht geht
+var _asking: bool = false  ## „Wirklich abreißen?“ steht da
 var _shown: Array = []  ## Gebäude-Art und ihr "opens" (leer: Baustelle), wofür gerade Zeilen stehen
 var _buttons: Dictionary = {}  ## Einheiten-id -> Knopf
 var _reasons: Dictionary = {}  ## Einheiten-id -> Label mit dem Grund einer Sperre
@@ -58,6 +68,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	head.add_child(_state)
 	box.add_child(HSeparator.new())
 	_about = _add_text(box)
+	_repair = _add_text(box)
 	_on_site = _add_text(box)
 	_rows = GridContainer.new()
 	_rows.columns = 3
@@ -65,6 +76,19 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	box.add_child(_rows)
 	_queue = Label.new()
 	box.add_child(_queue)
+	var bottom := HBoxContainer.new()
+	bottom.add_theme_constant_override("separation", 12)
+	box.add_child(bottom)
+	_demolish = _add_button(bottom, _on_demolish.bind(false))
+	_demolish.custom_minimum_size.x = DEMOLISH_WIDTH
+	_yes = _add_button(bottom, _on_demolish.bind(true))
+	_yes.text = "Ja, abreißen"
+	_demolish_text = Label.new()
+	_demolish_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_demolish_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_demolish_text.custom_minimum_size.y = DEMOLISH_HEIGHT
+	_demolish_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bottom.add_child(_demolish_text)
 	box.add_child(HSeparator.new())
 	_help = Label.new()
 	box.add_child(_help)
@@ -81,6 +105,15 @@ func _add_text(box: VBoxContainer) -> Label:
 	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(text)
 	return text
+
+
+func _add_button(row: Container, action: Callable) -> Button:
+	var button := Button.new()
+	button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	button.pressed.connect(action)
+	row.add_child(button)
+	return button
 
 
 ## Einheiten, die in diesem Gebäude ausgebildet werden (Reihenfolge wie in units.json).
@@ -104,6 +137,7 @@ static func queue_text(queue: Array[String], seconds_left: float, units: Diction
 func show_building(building: Building, from_map: bool = false) -> void:
 	_building = building
 	_from_map = from_map
+	_repair.visible = false
 	_title.text = String(building.data.get("name", "?"))
 	_about.text = Hud.about_text(building.data, _items)
 
@@ -122,13 +156,10 @@ func _rebuild(trains: bool) -> void:
 		var label := Label.new()
 		label.text = "%s (%s)" % [String(_units[unit_id].get("name", unit_id)), BuildMode.cost_text(_units[unit_id].get("cost", {}), _items)]
 		_rows.add_child(label)
-		var button := Button.new()
-		button.text = "Ausbilden"
-		button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
-		button.pressed.connect(func() -> void:
+		var button: Button = _add_button(_rows, func() -> void:
 			if is_instance_valid(_building):  # das Gebäude kann inzwischen zerstört sein
 				_building.train(unit_id, _units, _items, _inventory))
-		_rows.add_child(button)
+		button.text = "Ausbilden"
 		var reason := Label.new()
 		reason.modulate = Color(1, 1, 1, 0.6)
 		_rows.add_child(reason)
@@ -138,6 +169,7 @@ func _rebuild(trains: bool) -> void:
 
 func open() -> void:
 	visible = true
+	_asking = false
 	_shade.visible = not _from_map  # dort bleibt daneben alles bedienbar, dunkel sähe es gesperrt aus
 	_help.text = Controls.fill("Esc: zurück zur Karte" if _from_map else "{interact} oder Esc: schließen")
 	_refresh()
@@ -151,11 +183,40 @@ func get_button(unit_id: String) -> Button:
 	return _buttons.get(unit_id)
 
 
+## Einen Bau bricht ein Klick ab, da geht nichts verloren. Bei einem fertigen Haus fragt der erste nur nach (oder nimmt die Frage zurück).
+## sure: „Ja, abreißen“.
+func _on_demolish(sure: bool) -> void:
+	if not Combat.is_alive(_building) or not _building.demolish_problem().is_empty():
+		return  # Es kann inzwischen zerstört sein oder das letzte Lager geworden
+	var finished: bool = _building.is_finished()
+	if finished and not sure:
+		_asking = not _asking
+		_refresh()
+		return
+	var what: String = "%s abgerissen" % _title.text if finished else "Bau abgebrochen"
+	demolished.emit("%s: %s wieder im Vorrat" % [what, BuildMode.cost_text(_building.demolish(), _items)])
+
+
 func _process(_delta: float) -> void:
 	if visible and is_instance_valid(_building):
 		_state.text = "Leben %d von %d" % [ceili(_building.health), ceili(_building.max_health)] if _building.is_finished() \
 			else "Im Bau: %d %%" % floori(_building.progress * 100.0)
 		_queue.text = queue_text(_building.train_queue, _building.train_seconds_left(_units), _units)
+		_repair.text = _repair_text()
+		_repair.visible = _repair.visible or not _repair.text.is_empty()  # wird es heil, bleibt der Platz: Sonst sprängen die Knöpfe unter der Maus
+
+
+## Was das Reparieren kostet oder warum es gerade nicht geht; "" = es ist heil oder noch im Bau.
+func _repair_text() -> String:
+	if not _building.is_damaged():
+		return ""
+	var problem: String = _building.repair_problem(_items)
+	if not problem.is_empty():
+		return problem
+	if _village.units.any(func(unit: Villager) -> bool: return unit.building_site() == _building):
+		return "Wird repariert."
+	var cost: String = BuildMode.cost_text(_building.repair_cost(), _items)
+	return "Reparieren kostet %s. Freie Leute tun es von selbst." % ("nichts" if cost.is_empty() else cost)
 
 
 func _queue_refresh() -> void:
@@ -177,6 +238,13 @@ func _refresh() -> void:
 			_rebuild(use == "training")
 		_on_site.visible = _from_map and ON_SITE.has(use)
 		_on_site.text = Controls.fill("%s geht nur vor Ort: Geh mit der Figur hin und drück {interact}." % ON_SITE.get(use, ""))
+		var problem: String = _building.demolish_problem()
+		var back: String = "Du bekommst %s zurück." % BuildMode.cost_text(_building.refund(), _items)
+		_asking = _asking and problem.is_empty() and _building.is_finished()
+		_demolish.text = "Bau abbrechen" if not _building.is_finished() else "Nein" if _asking else "Abreißen"
+		_demolish.disabled = not problem.is_empty()
+		_yes.visible = _asking
+		_demolish_text.text = back if not _building.is_finished() else "Wirklich abreißen? " + back if _asking else problem
 	for unit_id: String in _buttons:
 		var reason: String = "Gebäude zerstört" if not is_instance_valid(_building) \
 			else _building.train_problem(unit_id, _units, _items, _inventory)

@@ -139,7 +139,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Ergebnis: Taste anklicken, neue drücken, fertig. Liegt dort schon etwas, tauschen beide den Platz, so bleibt nichts ohne Taste. „Vorgabe wiederherstellen“ holt alles zurück, und nach einem Neustart gilt deine Belegung weiter. Jeder Hinweis im Spiel nennt die Taste, die gerade gilt.
   Zum Ausprobieren: Auf der Seite „Steuerung“ das Inventar auf eine andere Taste legen und danach im Spiel auf die Hinweise achten.
 
-- [~] **2.7 Das Spiel erklärt sich selbst** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+- [x] **2.7 Das Spiel erklärt sich selbst** (mittel) – fertig am 25.12.2026
   Ergebnis: Oben rechts steht jetzt ein Kasten „Nächster Schritt“. Er nennt immer nur eine Sache: was du tun kannst, mit welcher Taste, und in Orange, was dafür noch fehlt. Elf Schritte führen vom ersten Baum über Lager, Werkbank, Spitzhacke, Denkerhütte und Kaserne bis zum ersten Soldaten und einer Hütte. Geschafftes hakt sich selbst ab, auch wenn du es anders machst. Danach verschwindet der Kasten, ebenso mit der Bronzezeit oder einem Sieg. Ein Testlauf, der nur tut, was im Kasten steht, und bei jedem Schritt 20 Sekunden überlegt, hatte in allen vier Fassungen nach gut 2 Minuten das Lager, nach gut 6 die erste Forschung und nach 8 bis 9 die Kaserne (verlangt: vor Minute 15). In alten Spielständen geht es bei dem weiter, was dort noch fehlt. Der Schütze beginnt jetzt mit leerer Hand, sonst könnte er keinen Baum fällen.
   Zum Ausprobieren: Neues Spiel starten und nur tun, was oben rechts im Kasten steht. Abschalten: Esc, Einstellungen, Allgemein, „Nächsten Schritt anzeigen“ auf „Aus“.
 - [x] **2.8 Ladebild statt leerem Himmel** (klein) – fertig am 24.12.2026
@@ -148,10 +148,10 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 
 ## Etappe 3 – Dorf führen
 
-- [~] **3.1 Gebäude aus der Karte bedienen** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+- [x] **3.1 Gebäude aus der Karte bedienen** (mittel) – fertig am 25.12.2026
   Ergebnis: Ein Klick in der Karte auf ein eigenes Gebäude öffnet sein Fenster, auch bei einer Baustelle: Name, Leben oder Baufortschritt und was es bringt. In der Kaserne bildest du gleich dort Soldaten aus, deine Figur muss nicht mehr hinlaufen. Was sie in die Hand nehmen muss (Lager, Werkbank, Schmiede, Runentisch, Kristallschrein), geht weiter nur vor Ort, und das steht im Fenster. Esc oder Tab führt zurück in die Karte. Ein Klick neben das Fenster schließt es auch und gilt gleich, mitten im Kampf ist also nichts gesperrt. Steht jemand vor dem Haus, wählt der Klick ihn aus.
   Zum Ausprobieren: Mit Tab in die Karte und auf deine Kaserne klicken, dann dreimal auf „Ausbilden“ (je 25 Holz). Klick danach auf eine Baustelle: Dort steht, wie weit sie ist.
-- [~] **3.2 Verluste ersetzen, Verletzte erholen sich** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+- [x] **3.2 Verluste ersetzen, Verletzte erholen sich** (mittel) – fertig am 25.12.2026
   Ergebnis: Die Hütte bildet Sammler aus: 15 Holz, 15 Sekunden, solange im Dorf Platz ist. Der Neue sucht sich selbst Arbeit. Wer verletzt ist und 20 Sekunden lang weder getroffen wird noch zuschlägt, wird langsam wieder gesund (15 von 25 Leben sind nach 100 Sekunden voll). Das Rote Volk darf beides auch: Fallen ihm Sammler, bildet es neue aus, seine Angriffe warten nicht darauf. Gemessen auf „Leicht“, „Mittel“ und „Schwer“: Lässt man es in Ruhe, greift es bis Minute 45 so oft und so stark an wie vorher, danach streut es wie bisher. Fallen ihm vier von 18 Sammlern, sind sie nach 24 Sekunden ersetzt, und der nächste Angriff kommt pünktlich.
   Zum Ausprobieren: In der Karte (Tab) auf eine Hütte klicken und „Ausbilden“ drücken: Nach 15 Sekunden steht ein neuer Sammler daneben und geht los.
 - [ ] **3.3 Reparieren, Abreißen, Abbrechen, Drehen** (mittel, in Teilen)
@@ -190,6 +190,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Ziel: Risse und Splitter in der Farbe des Blocks, Staub beim Einsturz, Rauch, Funken und Licht bei Explosionen. Getroffene blitzen kurz auf, Besiegte fallen um und verblassen.
   Fertig, wenn: Bildfolgen zeigen alles davon. Ein Besiegter ist noch mindestens eine Sekunde zu sehen, zählt aber sofort nicht mehr als Ziel (Test). Im Kampf mit 50 Leuten steigt die Rechenzeit je Bild um höchstens 10 %.
   Hinweis: Jede Figur bringt eine Sterbe-Bewegung mit, die nie abgespielt wird.
+  Bauauftrag: `tools/bau/entwurf_4_treffer.md`, so soll es aussehen: `tools/bau/entwurf_4_treffer_skizze.jpg`.
   Hinweis: Der größte Eindruck gehört in die ersten 60 Millisekunden. Bildfolge zu festen Zeiten (0,03 / 0,1 / 0,2 / 0,35 / 0,6 / 1 / 1,5 / 2,2 s). Teilchen immer mit fester Obergrenze. Aufblitzen je Figur, nie am geteilten Material. Kein kurzes Anhalten über `Engine.time_scale`, das bremst auch das Dorf.
 - [x] **4.6 Jedes Haus zeigt, was es ist** (mittel) – fertig am 25.12.2026
   Ergebnis: Elf Gebäude, elf eigene Modelle. Man erkennt sie am Umriss, auch aus der Karte. Hütte und Schmiede rauchen, Schmelze und Rennofen nur bei der Arbeit, an der Pulvermühle dreht sich dann das Rad. Die Volksfarbe tragen Fahnen, Planen und Schilde. Eine Baustelle wächst Schicht für Schicht zwischen Gerüststangen. Bäume, die ein Haus verdecken, fehlen in der Karte ganz.
@@ -197,6 +198,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - [ ] **4.7 Ich-Sicht mit Hand** (mittel)
   Heute: Leere Hand zeigt nichts, Gegenstände schweben ohne Hand im Bild, beim Springen steht die Figur steif in der Luft. (Der Block in der Hand zeigt seit 24.12.2026 seine echten Bilder.)
   Fertig, wenn: Fünf Bilder (leer, Block, Werkzeug, Schwert, Bogen) zeigen immer eine Hand im Ärmel der Klasse, der Block sieht aus wie in der Welt, Springen und Fallen haben eine eigene Haltung.
+  Bauauftrag: `tools/bau/entwurf_4_hand.md`, so soll es aussehen: `tools/bau/entwurf_4_hand_skizze.jpg`.
   Hinweis: Die Modelle bringen 27 Bewegungen mit, aber keine für den Sprung. Die muss gebaut werden.
   Hinweis: Werkzeug und Waffen in der Hand sind noch glatt und grau. Sie bekommen gemalte Oberflächen, die zu ihren neuen Bildern in der Leiste passen (Wunsch vom 24.12.2026: Bilder selbst machen).
 - [x] **4.8 Scharfe Bilder, erkennbares Eisenerz** (klein) – fertig am 24.12.2026, erledigt mit 4.0
@@ -232,13 +234,13 @@ Bauauftrag für 5.1 und 5.3 bis 5.6: `tools/bau/entwurf_5_oberflaeche.md`, so so
 - [x] **6.1 Karte hörbar, Befehle bestätigt** (klein) – fertig am 24.12.2026, Dauer rund 1 Std.
   Ergebnis: In der Karte hörst du dein Dorf arbeiten und kämpfen, so laut wie nötig und beim Herauszoomen leiser (Zoom 10: −27, Zoom 35: −29, Zoom 80: −33 LUFS im Mittel). Auswählen klingt wie ein Tipp auf Holz, ein Befehl wie zwei Holzschläge nach oben, ein Angriffsbefehl wie zwei Trommelschläge mit Klinge. Geht ein Befehl nicht, bleibt er stumm. Die Töne sind gemessen, nicht angehört.
   Zum Ausprobieren: Mit Tab in die Karte, ein paar Leute mit der Maus auswählen und mit der rechten Maustaste losschicken; dann herauszoomen und auf die Arbeit hören.
-- [~] **6.2 Umgebungsgeräusche** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+- [x] **6.2 Umgebungsgeräusche** (mittel) – fertig am 25.12.2026
   Ergebnis: Die Welt ist nie mehr totenstill. Draußen hört man leise Wind und ab und zu einen Vogel, unter der Erde ein dumpfes Rauschen mit seltenen Tropfen, nahe an einem Dorf Feuer und Leute. Das wechselt in 3 Sekunden weich, in der Karte nach der Bildmitte, und schweigt im Esc-Menü. Es hängt am Regler „Geräusche“. Gemessen: −42 LUFS draußen, unter Tage und am Dorf (verlangt: zwischen −50 und −36).
-  Zum Ausprobieren: Musik auf 0 stellen, draußen stehen bleiben, dann vier Blöcke tief graben und danach neben das Hauptlager gehen.
-- [~] **6.3 Mehr Musik, Kampfmusik** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+  Zum Ausprobieren: Musik auf 0 stellen, draußen stehen bleiben, dann sechs Blöcke tief graben und danach neben das Hauptlager gehen.
+- [x] **6.3 Mehr Musik, Kampfmusik** (mittel) – fertig am 25.12.2026
   Ergebnis: Elf ruhige Stücke (27 Minuten) statt drei, nie zweimal dasselbe hintereinander. Wird in deiner Nähe gekämpft, wechselt die Musik in 2 Sekunden zu einem von drei Kampfstücken, 30 Sekunden nach dem letzten Treffer wird es wieder ruhig. Ob die Stücke passen, entscheidest du beim Hören: Hier sind sie nur gemessen.
   Zum Ausprobieren: Zum Gegner-Dorf laufen und jemanden schlagen, dann 30 Sekunden weglaufen.
-- [~] **6.4 Jede Handlung klingt** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung läuft
+- [x] **6.4 Jede Handlung klingt** (mittel) – fertig am 25.12.2026
   Ergebnis: Alles, was die Figur tut, klingt jetzt: springen, aufkommen, danebenschlagen, Bogen spannen und lösen, Block aufheben, Sachen nehmen und ablegen, Rüstung anlegen, herstellen, umwandeln, Fenster und Karte auf und zu. Klopft es dumpf, geht etwas gerade nicht. Wer getroffen wird, ruft; die eigene Figur hat eigene Stimmen. Stumm sind nur Ansicht, Zoom, Vollbild und Speichern.
   Zum Ausprobieren: Inventar öffnen, einen Gegenstand hin- und herlegen, dann draußen springen und mit E ins Leere greifen.
 
@@ -338,5 +340,8 @@ Vorschläge des Agenten, noch nicht freigegeben.
 - **Speichern auf einem anderen Platz, Platz löschen:** Heute speichert eine Partie immer auf ihrem eigenen Platz, und einen alten Stand wird man nur durch Überschreiben los.
 - **Tab bei offenem Fenster:** Heute schließt Tab nur das Fenster, erst der zweite Druck öffnet die Karte. Beides in einem wäre flüssiger.
 - **Werkzeug zerbrochen:** Die Holz-Spitzhacke hält 60 Blöcke. Danach sagt niemand, dass man eine neue braucht.
+- **Angeschlagene Häuser rauchen:** Ab halbem Leben steigt dunkler Rauch auf, so sieht man auch in der Karte, wo es brennt.
+- **Der Anführer fällt langsamer:** mit eigenem Hornstoß, damit man den großen Moment nicht verpasst.
+- **Zweite Hand an Bogen und langen Waffen:** In der Ich-Sicht hält heute nur die rechte Hand die Waffe.
 
 ## Erledigt
