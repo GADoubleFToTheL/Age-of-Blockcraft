@@ -331,7 +331,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   hinter dem Ladebild kurz im Bild. Ob im Spiel noch etwas entsteht, zählt Godot mit: `Performance.PIPELINE_COMPILATIONS_DRAW` und `…_SURFACE`.
 - Ein Splitter trägt ein Stück vom Bild seines Blocks (`BlockLibrary.any_side`), die Staubwolke hat `"color"` aus `data/blocks.json`.
   In `cracks.png` sagt die Helligkeit eines Punkts, ab welchem Fortschritt er ein Riss ist.
-- Eine Figur und alle Explosionen zusammen blitzen höchstens alle 0,35 s (`Figure.FLASH_PAUSE`).
+- Mehr als drei Blitze in der Sekunde über einem Viertel des Bildes machen manche Menschen krank (WCAG 2.3.1). Darum blitzen eine Figur und alle Explosionen
+  zusammen höchstens alle 0,35 s (`Figure.FLASH_PAUSE`), und das Licht des Mündungsfeuers (`MuzzleFlash.Shine`) brennt bei Dauerfeuer durch.
 
 **Einheiten**
 - Einheiten lesen `unit_speed`, die Figur `move_speed`. Grundwerte nie überschreiben, Wirkungen auf Zeit laufen über `buffs.gd`.

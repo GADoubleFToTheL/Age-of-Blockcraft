@@ -321,7 +321,8 @@ Teilen.
   Gebäuden und Bäumen bleibt stehen. Gesprengte Blöcke geben nichts her.
 - **Einheiten:** Pistolenschütze, MG-Schütze und Raketenschütze aus der Kaserne. Sie kosten Eisen und Schießpulver,
   brauchen danach aber keine Munition (wie der Bogenschütze). Auch das Gegner-Volk steigt so weit auf.
-- **Mündungsfeuer:** kurzer Lichtblitz an der Waffe bei jedem Schuss, bei der Figur und bei allen Schützen (`"flash"` = Größe in Blöcken).
+- **Mündungsfeuer:** kurzer Feuerstoß an der Waffe bei jedem Schuss, bei der Figur und bei allen Schützen (`"flash"` = Größe in Blöcken). Sein Licht
+  auf Wänden und Boden brennt bei Dauerfeuer gleichmäßig durch, es flackert nie.
 - **Daten:** Waffe der Figur = Block `"ranged"` bei `"equipment"` in `items.json`, Einheit = `"ranged"` in `units.json`,
   Explosion = `"explosion": {radius, edge_damage, crater, color}`. Eine weitere Schusswaffe braucht nur Daten.
 
@@ -452,7 +453,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   seinem Staub, eine Baustelle ebenso. Im Spiel ist es sofort weg: Platz und Weg sind frei.
 - **Daneben:** Pfeil und Speer stecken noch sechs Sekunden im Block oder Boden, bis er weg ist oder die Zeit um.
 - Eine Figur blitzt höchstens alle 0,35 Sekunden, egal wie viele auf sie einschlagen, und alle Explosionen zusammen ebenso: Schneller als dreimal je Sekunde
-  darf nichts blinken.
+  darf nichts blinken, denn davon werden manche Menschen krank.
 
 ## 7. Gegner
 

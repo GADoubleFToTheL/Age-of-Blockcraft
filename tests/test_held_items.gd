@@ -68,7 +68,7 @@ func test_flash_shows_for_a_moment() -> void:
 	MuzzleFlash.fire(gun, Vector3.FORWARD, 0.0)  # keine Größe angegeben: Bogen
 	assert_int(gun.get_child_count()).is_equal(0)
 	MuzzleFlash.fire(gun, Vector3.FORWARD, 0.5)
-	assert_int(gun.get_child_count()).is_equal(1)
+	assert_int(gun.get_child_count()).is_equal(2)  # Feuer und sein Licht
 	var flash: MuzzleFlash = gun.get_child(0)
 	assert_that(flash.position).is_equal(Vector3.FORWARD)
 	for tongue: int in [1, 2]:
@@ -80,7 +80,50 @@ func test_flash_shows_for_a_moment() -> void:
 	assert_bool(flash.is_queued_for_deletion()).is_true()
 	gun.visible = false
 	MuzzleFlash.fire(gun, Vector3.FORWARD, 0.5)
-	assert_int(gun.get_child_count()).is_equal(1)  # die Waffe ist gerade nicht zu sehen (z. B. Ich-Sicht von außen)
+	assert_int(gun.get_child_count()).is_equal(2)  # die Waffe ist gerade nicht zu sehen (z. B. Ich-Sicht von außen)
+
+
+## Mehr als drei Blitze in der Sekunde machen manche Menschen krank. Das Feuer sieht man bei jedem Schuss, sein Licht auf den Wänden brennt
+## bei Dauerfeuer gleichmäßig durch und geht danach aus.
+func test_continuous_fire_lights_the_walls_steadily() -> void:
+	var pauses: Array[float] = []
+	var items: Dictionary = _items()
+	for id: String in items:
+		var ranged: Dictionary = items[id].get("equipment", {}).get("ranged", {})
+		if ranged.has("flash"):
+			pauses.append(ranged["cooldown"])
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	for id: String in units:
+		if units[id].get("ranged", {}).has("flash"):
+			pauses.append(units[id]["attack_cooldown"])
+	assert_int(pauses.filter(func(pause: float) -> bool: return pause < 1.0 / 3.0).size()).is_equal(2)  # Maschinengewehr, in der eigenen Hand und beim Schützen
+	for pause: float in pauses:
+		var gun: Node3D = auto_free(Node3D.new())
+		add_child(gun)
+		var shots: int = 0
+		var bright: Array[float] = []
+		for step: int in 120:
+			if step >= shots * pause * 60.0:
+				MuzzleFlash.fire(gun, Vector3.FORWARD, 0.5)
+				shots += 1
+			var lights: Array[Node] = gun.find_children("*", "OmniLight3D", true, false).filter(func(light: Node) -> bool: return not light.is_queued_for_deletion())
+			assert_int(lights.size()).is_less_equal(1)
+			bright.append(0.0 if lights.is_empty() else (lights[0] as Light3D).light_energy)
+			for light: Node in lights:
+				light._process(1.0 / 60.0)
+				if light.is_queued_for_deletion():
+					light.free()
+		assert_int(gun.find_children("*", "MuzzleFlash", true, false).size()).is_equal(shots)
+		var flashes: int = 0
+		for step: int in range(ceili(pause * 60.0) + 1, 120):  # ab dem zweiten Schuss
+			flashes += int(bright[step] > bright[step - 1])
+		assert_int(flashes).override_failure_message("Pause %.2f s: %d Blitze in 2 s" % [pause, flashes]).is_less_equal(6 if pause >= 1.0 / 3.0 else 0)
+		if pause < 1.0 / 3.0:
+			assert_float(bright[-1]).is_equal_approx(MuzzleFlash.LIGHT, 0.001)
+			var shine: MuzzleFlash.Shine = gun.get_node("Shine")
+			for step: int in 40:
+				shine._process(1.0 / 60.0)
+			assert_bool(shine.is_queued_for_deletion()).is_true()
 
 
 func test_every_firearm_has_a_flash() -> void:
