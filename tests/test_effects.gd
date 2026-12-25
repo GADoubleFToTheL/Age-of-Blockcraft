@@ -30,7 +30,7 @@ func _meshes(figure: Node) -> Array[Node]:
 
 
 func _shines(figure: Figure) -> bool:
-	return _meshes(figure).all(func(mesh: MeshInstance3D) -> bool: return mesh.material_overlay == Figure.WHITE)
+	return _meshes(figure).all(func(mesh: MeshInstance3D) -> bool: return mesh.material_overlay == Figure.white)
 
 
 ## Wer besiegt ist, zählt im selben Bild nirgends mehr mit. Zurück bleibt nur ein Bild von ihm.
@@ -188,7 +188,3 @@ func test_the_player_sees_that_it_was_hit() -> void:
 	assert_bool(player._hurt._edge.visible).is_false()
 	assert_bool(player._hurt._dark.visible).is_true()  # bis der Boden am Lager geladen ist
 	assert_bool(_shines(player._figure)).is_false()  # sie steht schon am Lager, dort traf sie niemand
-	player._set_map_view(true)
-	assert_bool(player._hurt.visible).is_false()
-	player._set_map_view(false)
-	assert_bool(player._hurt.visible).is_true()

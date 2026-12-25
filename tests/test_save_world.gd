@@ -255,6 +255,7 @@ func test_the_eye_of_the_map_grows_and_closes() -> void:
 	assert_int(map._eye.view_distance).is_equal(0)
 	assert_float(map._camera.environment.fog_depth_end).is_less(map._camera.position.length())  # noch kein Boden, alles im Dunst
 	assert_str(player._hud._hint.text).is_equal(MapView.LOADING)
+	assert_bool(player._hurt.visible).is_false()  # kein roter Rand über der Karte, wenn die Figur unten getroffen wird
 	world._viewer.view_distance = 16
 	map._view_extra = 48
 	map.global_position.x = -1000.0  # so weit weg es geht: Dort hat nur das Auge Boden
@@ -274,6 +275,7 @@ func test_the_eye_of_the_map_grows_and_closes() -> void:
 	await get_tree().process_frame
 	assert_int(map._eye.view_distance).is_equal(0)
 	assert_bool(world._world_access.map_eye).is_false()
+	assert_bool(player._hurt.visible).is_true()
 	assert_int(world._viewer.view_distance).is_equal(16)  # die Figur behält ihren Boden
 	world.free()
 

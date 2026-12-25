@@ -6,7 +6,7 @@ extends CanvasLayer
 const HOLD: float = 0.2  ## so viele Sekunden bleibt der Rand ganz da …
 const FADE: float = 0.4  ## … und so lange klingt er ab
 const OPENING: float = 0.9  ## so lange öffnet sich das Schwarz
-const RED := Color("#8c1f1a", 0.55)
+const RED := Color("#a81c14", 0.75)  ## so in den Ecken, in der Mitte der Seiten halb so stark
 
 var _edge := TextureRect.new()
 var _dark := ColorRect.new()
@@ -16,7 +16,8 @@ var _left: float = 0.0
 func _ready() -> void:
 	layer = 0
 	var gradient := Gradient.new()
-	gradient.offsets = [0.7, 1.0]
+	gradient.interpolation_mode = Gradient.GRADIENT_INTERPOLATE_CUBIC
+	gradient.offsets = [0.42, 1.0]
 	gradient.colors = [Color(RED, 0.0), RED]
 	var picture := GradientTexture2D.new()
 	picture.gradient = gradient
@@ -24,7 +25,7 @@ func _ready() -> void:
 	picture.height = 256
 	picture.fill = GradientTexture2D.FILL_RADIAL
 	picture.fill_from = Vector2(0.5, 0.5)
-	picture.fill_to = Vector2(1.0, 0.5)
+	picture.fill_to = Vector2.ONE
 	_edge.texture = picture
 	_edge.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_dark.color = Color.BLACK

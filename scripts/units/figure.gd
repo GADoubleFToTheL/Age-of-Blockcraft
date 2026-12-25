@@ -22,6 +22,12 @@ const POSES: Dictionary[String, Dictionary] = {  ## Haltung in der Luft: Eine Be
 	"fall": {"leg-left": Vector3(-14, 0, 8), "leg-right": Vector3(12, 0, -8), "torso": Vector3(10, 0, 0),
 		"arm-left": Vector3(-20, 0, 52), "arm-right": Vector3(-20, 0, -52), "head": Vector3(12, 0, 0)}}
 
+const FLASH: float = 0.1  ## so viele Sekunden blitzt ein Getroffener hell auf …
+const FLASH_PAUSE: float = 0.35  ## … und frühestens so lange nach dem letzten Mal wieder: Schneller als dreimal in der Sekunde blitzt nichts
+const FLINCH: float = 0.18  ## so lange zuckt er vom Angreifer weg …
+const FLINCH_DEGREES: float = 12.0  ## … und so weit
+
+static var white: StandardMaterial3D = _shine(Color("#fff0d1"))  ## liegt beim Aufblitzen über der Gestalt, eins für alle
 static var _near: Shader  ## derselbe Shader für die Hand der Ich-Sicht: Sie steckt nie in einer Wand
 static var _skins: Dictionary[String, ShaderMaterial] = {}  ## Modell und Volksfarbe -> Oberfläche; gleiche Figuren teilen sie sich
 
@@ -34,6 +40,11 @@ var _weapon_key: String = ""
 var _muzzle: Vector3  ## Mündung der Schusswaffe in ihren Maßen
 var _aims: bool = false  ## die Hand hält eine Schusswaffe
 var _fade: Tween  ## lässt den Schein (glow) wieder verschwinden
+var _glow: Material  ## der Schein einer Fähigkeit, null = keiner
+var _rest: Transform3D  ## so steht das Modell, wenn es nicht zuckt
+var _away: Vector3  ## um diese Achse kippt es vom Angreifer weg
+var _since_hit: float = INF  ## Sekunden seit dem letzten Treffer
+var _since_flash: float = INF  ## … und seit dem Beginn des letzten Aufblitzens
 
 
 ## Modell laden und auf "height" Blöcke Höhe bringen (bis zum Scheitel). cloth: Volksfarbe, sie färbt nur Kleidung und Armbinden.
@@ -47,6 +58,7 @@ static func create(model: String, height: float, cloth: Color) -> Figure:
 	scene.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # ihre Bewegungen laufen schon in jedem Bild
 	var figure := Figure.new()
 	figure.add_child(scene)
+	figure._rest = scene.transform
 	figure._animations = scene.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	if figure._animations != null:
 		figure._animations.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL  # siehe _process
@@ -115,6 +127,7 @@ static func _skin(model: String, mesh: MeshInstance3D, cloth: Color) -> ShaderMa
 
 ## Bewegung weiterrücken: groß im Bild in jedem Bild, sonst seltener.
 func _process(delta: float) -> void:
+	_react(delta)
 	_due += delta
 	if _due < _pause:
 		return
@@ -191,24 +204,70 @@ func flash(size: float) -> void:
 		MuzzleFlash.fire(_weapon, _muzzle, size)
 
 
-## Farbiger Schein über der ganzen Gestalt, z. B. grün bei Heilung oder blau, solange sie friert.
-func glow(color: Color, seconds: float) -> void:
-	if _fade != null:
-		_fade.kill()
+## Getroffen: Sie blitzt hell auf und zuckt von der Stelle from weg.
+func strike(from: Vector3) -> void:
+	var way: Vector3 = (global_position - from) * Vector3(1.0, 0.0, 1.0)
+	_away = (Vector3.UP.cross(way) * global_basis).normalized()  # mal Basis von rechts: aus der Welt in die Maße der Figur
+	_since_hit = 0.0
+	if _since_flash >= FLASH_PAUSE:
+		_since_flash = 0.0
+		_cover()
+
+
+## Aufblitzen und Zucken laufen in jedem Bild, auch wenn ihre Bewegung Pause macht.
+func _react(delta: float) -> void:
+	if _since_hit < FLINCH:
+		_since_hit += delta
+		var left: float = maxf(0.0, 1.0 - _since_hit / FLINCH)
+		(get_child(0) as Node3D).transform = _rest if left == 0.0 or _away == Vector3.ZERO \
+			else Transform3D(Basis(_away, deg_to_rad(FLINCH_DEGREES) * left * left), Vector3.ZERO) * _rest
+	var flashed: bool = _since_flash < FLASH
+	_since_flash += delta
+	if flashed and _since_flash >= FLASH:
+		_cover()
+
+
+## Besiegt: Sie fällt um und bleibt so liegen.
+func collapse() -> void:
+	play("die")
+	_animations.speed_scale = 0.7
+	_animations.animation_finished.connect(func(_name: StringName) -> void: set_process(false))
+
+
+## Verblasst: 0 = ganz da, 1 = weg.
+func fade(part: float) -> void:
+	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
+		mesh.transparency = part
+		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+
+
+static func _shine(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.albedo_color = Color(color, 0.55)
-	_cover(material)
+	return material
+
+
+## Farbiger Schein über der ganzen Gestalt, z. B. grün bei Heilung oder blau, solange sie friert.
+func glow(color: Color, seconds: float) -> void:
+	if _fade != null:
+		_fade.kill()
+	_glow = _shine(color)
+	_cover()
 	_fade = create_tween()
 	_fade.tween_interval(maxf(0.0, seconds - 0.5))
-	_fade.tween_property(material, "albedo_color:a", 0.0, minf(seconds, 0.5))
-	_fade.tween_callback(_cover.bind(null))
+	_fade.tween_property(_glow, "albedo_color:a", 0.0, minf(seconds, 0.5))
+	_fade.tween_callback(func() -> void:
+		_glow = null
+		_cover())
 
 
-func _cover(material: Material) -> void:
+## Legt über die ganze Gestalt, was gerade gilt: Aufblitzen geht vor dem Schein einer Fähigkeit.
+func _cover() -> void:
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		mesh.material_overlay = material
+		if not mesh.get_parent() is MuzzleFlash:  # sonst wird aus dem Feuer ein helles Viereck
+			mesh.material_overlay = white if _since_flash < FLASH else _glow
 
 
 ## Bewegung zeigen. Eine zu Ende gelaufene Bewegung beginnt beim nächsten Aufruf von vorn.

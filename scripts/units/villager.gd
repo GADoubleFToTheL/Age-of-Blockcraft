@@ -211,6 +211,7 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 	_since_fight = 0.0
 	health -= Combat.damage_after_armor(amount, _stat("armor", float(_data.get("armor", 0.0))), strength)
 	Combat.show_health(_health_bar, health / max_health, village)
+	Effects.hit(_figure, attacker)
 	Sounds.at("unit_died" if health <= 0.0 else "hurt", global_position)
 	if health <= 0.0:
 		if village != null:
@@ -219,6 +220,8 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 				village.leader = null
 			village.changed.emit()  # ein Platz ist frei
 		died.emit()
+		Effects.fall(_figure)
+		_figure = null  # sie gehört ihm nicht mehr
 		queue_free()
 		return
 	Sounds.at("pain", global_position)

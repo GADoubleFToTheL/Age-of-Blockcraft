@@ -45,6 +45,7 @@ var _away: bool = false  ## ein anderes Programm ist vorne
 @onready var _camera: Camera3D = $Head/ShoulderArm/SpringArm3D/Camera3D
 @onready var _hand_lens: Node3D = $Head/ShoulderArm/SpringArm3D/Camera3D/HandLens  ## darin die Hand der Ich-Sicht
 @onready var _sway: Node3D = $Head/ShoulderArm/SpringArm3D/Camera3D/HandLens/Sway  ## … sie geht beim Laufen, Springen und Landen mit
+@onready var _hurt: HurtEdge = $HurtEdge
 @onready var _ears: AudioListener3D = $Head/Ears  ## hier hört man, auch wenn die Kamera hinter der Figur steht
 @onready var _body: MeshInstance3D = $Body
 @onready var _interaction: BlockInteraction = $BlockInteraction
@@ -204,6 +205,8 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 		_die(attacker)
 	else:
 		Sounds.ui("player_pain")
+		Effects.hit(_figure, attacker)
+		_hurt.strike()
 	_hud.set_health(health, max_health)
 
 
@@ -223,6 +226,7 @@ func _die(attacker: Node3D) -> void:
 	var home: Building = village.main_building
 	_put_at(_spawn_point if home == null
 		else Vector3(home.get_aabb().get_center().x, home.get_aabb().end.y + 0.1, home.get_aabb().get_center().z))
+	_hurt.darken()
 	_hud.show_hint("Der Anführer des Gegners hat dich besiegt. Rohstoffe verloren – komm mit Soldaten wieder!"
 		if attacker is Villager and attacker == (attacker as Villager).village.leader
 		else "Du wurdest besiegt – die Rohstoffe aus dem Inventar sind verloren", 6.0)
@@ -408,6 +412,8 @@ func _physics_process(delta: float) -> void:
 			notification(NOTIFICATION_APPLICATION_FOCUS_OUT)
 		elif _ground_loaded and _window == null:
 			_set_window(null)  # fängt die Maus, nicht früher: Beim Laden gehört sie vielleicht einem anderen Programm
+		if _ground_loaded:
+			_hurt.wake()
 		return
 	if _uses_building and not Combat.is_alive(_used_building):
 		_set_window(null)  # das Gebäude wurde zerstört: sein Fenster geht zu
@@ -514,6 +520,7 @@ func _set_map_view(open: bool) -> void:
 	if not _map_view.active:
 		_ears.make_current()
 	_body.visible = open or _spring_arm.spring_length > 0.0  # in der Karte sieht man die eigene Figur
+	_hurt.visible = not _map_view.active
 	_update_held()
 
 

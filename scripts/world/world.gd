@@ -101,6 +101,10 @@ func _ready() -> void:
 		enemy.enemies = [_village]
 	_village.leader = _player  # gegnerische Soldaten greifen auch die Figur an
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
+	var effects := Effects.new()
+	effects.name = "Effects"
+	add_child(effects)
+	effects.setup(_world_access)
 	_world_access.saved_sections = saved.get("terrain", {})  # bleiben im Stand, auch wenn dort nichts Neues passiert
 	var sky_map := SkyMap.new()
 	sky_map.name = "SkyMap"

@@ -31,7 +31,8 @@ func _enter_tree() -> void:
 
 
 func _exit_tree() -> void:
-	_node = null
+	if _node == self:  # beim Wechsel in die nächste Welt ist die neue vielleicht schon da
+		_node = null
 
 
 ## Getroffen: Die Gestalt blitzt auf und zuckt vom Angreifer weg.
@@ -65,13 +66,11 @@ func _lies(fallen: Fallen, delta: float) -> bool:
 		return false
 	if fallen.age > LYING:
 		fallen.figure.fade((fallen.age - LYING) / FADING)
-	var at: Vector3 = fallen.figure.global_position
-	if _world.is_solid(Vector3i((at + Vector3.DOWN * 0.05).floor())):
-		fallen.speed = 0.0
-		return true
 	fallen.speed += GRAVITY * delta
-	at.y -= fallen.speed * delta
+	var at: Vector3 = fallen.figure.global_position + Vector3.DOWN * fallen.speed * delta
 	if _world.is_solid(Vector3i(at.floor())):
 		at.y = floorf(at.y) + 1.0
-	fallen.figure.global_position = at
+		fallen.speed = 0.0
+	if at != fallen.figure.global_position:
+		fallen.figure.global_position = at
 	return true

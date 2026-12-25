@@ -245,6 +245,11 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Gehört wird am Knoten `Head/Ears` der Figur, in der Karte an `MapView/Ears`, ein Viertel des Weges von der Bildmitte zur Kamera. Entfernungen
   zum Ohr also ab `get_audio_listener_3d()` messen, nicht ab der Kamera.
 
+**Wirkungen fürs Auge**
+- `Effects` (`scripts/world/effects.gd`) zeigt alles Kurzlebige: Aufblitzen und Besiegte. Neue Wirkungen rufen dort an (`Effects.hit(…)`) und legen nie
+  eigene Teilchen-Knoten an. Feste Obergrenzen stehen oben in der Datei. Ohne Welt tun die Aufrufe nichts.
+- Eine Figur blitzt höchstens alle 0,35 s (`Figure.FLASH_PAUSE`).
+
 **Einheiten**
 - Einheiten lesen `unit_speed`, die Figur `move_speed`. Grundwerte nie überschreiben, Wirkungen auf Zeit laufen über `buffs.gd`.
 - Bremst man Gegner auf unter ein Viertel, geben sie nach 3 Sekunden ihr Ziel auf.

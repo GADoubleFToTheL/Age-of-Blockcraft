@@ -394,6 +394,13 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - Schritte, Texte und Sekunden stehen in `data/guide.json`. Ein weiterer Schritt ist eine Zeile dort.
 - Bewusst nicht: Pfeile in der Welt, gesperrte Tasten, Belohnungen, Schritte nach der Steinzeit.
 
+## 6i. Was man sieht: Treffer und Besiegte
+- **Getroffen:** Die Gestalt blitzt kurz hell auf und zuckt vom Angreifer weg. Kein Blut, keine Schadenszahlen.
+- **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein Ziel und
+  belegt keinen Platz im Dorf.
+- **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich am Lager wieder.
+- Eine Figur blitzt höchstens alle 0,35 Sekunden, egal wie viele auf sie einschlagen: Schneller als dreimal je Sekunde darf nichts blinken.
+
 ## 7. Gegner
 
 KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mit Technik- oder Magie-Schwerpunkt.
