@@ -361,9 +361,10 @@ func test_it_stays_black_until_the_land_is_drawn() -> void:
 			world._process(0.0)  # setzt den Anker
 			(world._terrain.get_child(-1) as VoxelViewer).view_distance = 80
 		player._put_at(Vector3(400, 80, 0))
-		for frame: int in 5000:
-			if frame > 3 and VoxelEngine.get_stats()["tasks"].values().max() == 0:
-				break
+		var quiet: int = 0
+		var until: int = Time.get_ticks_msec() + 60000
+		while quiet < 10 and Time.get_ticks_msec() < until:  # nach Zeit, nicht nach Bildern: Auf einem vollen Rechner laufen die dem Gelände davon
+			quiet = quiet + 1 if VoxelEngine.get_stats()["tasks"].values().max() == 0 else 0
 			await get_tree().process_frame
 		assert_bool(dark.visible).is_false()
 		player.untargetable = false
