@@ -73,6 +73,7 @@ class Driver extends "res://_schau/helfer.gd":
 				last = Engine.get_physics_frames(); var before: float = _cpu(); await get_tree().process_frame; if cost > 0.0: worst = maxf(worst, _cpu() - before); frames += 1
 			sums[on].append((_cpu() - cost) / (Engine.get_physics_frames() - from)); draws[on].append((_threads() - all) / frames)
 			print("* Kampf %s: %.2f ms je Spielschritt, längstes Bild %.0f ms, alle Fäden %.1f ms je Bild, %d Leute" % [["ohne", "mit"][on], sums[on][-1], worst, draws[on][-1], fighters[0].size() + fighters[1].size()])
+			if on == 1 and DisplayServer.get_name() != "headless": await _shot("kampf_%d" % part, 20)  # ein Drittel Sekunde nach der letzten Explosion: Wie viel verdeckt der Rauch?
 		Effects._node = effects; var mean: Callable = func(list: Array) -> float: return list.reduce(func(a: float, b: float) -> float: return a + b) / list.size()
 		print("* Kampf: Rechnen ohne %.2f, mit %.2f ms je Spielschritt = %+.1f %%. Alle Fäden ohne %.1f, mit %.1f ms je Bild = %+.1f %%" % [mean.call(sums[0]), mean.call(sums[1]), 100.0 * (mean.call(sums[1]) / mean.call(sums[0]) - 1.0),
 			mean.call(draws[0]), mean.call(draws[1]), 100.0 * (mean.call(draws[1]) / maxf(0.001, mean.call(draws[0])) - 1.0)]); get_tree().quit(0)

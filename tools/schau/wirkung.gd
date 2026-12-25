@@ -69,10 +69,13 @@ class Driver extends "res://_schau/helfer.gd":
 				for kind: Dictionary in kinds:
 					var shot: Arrow = _fly(Vector3(-0.3, 1.5, -1.9), Vector3(-0.3, 1.5, -1.9) + away, kind); shot.set_process(false); await _f(3); images.append(_photo()); shot.free()
 			_sheet("geschosse", images, 4, 1.0, Rect2(0.25, 0.25, 0.5, 0.5))
-		if _wants("pfeil"):
-			for y: int in 3: _w._world_access.set_block(Vector3i(_at.floor()) + Vector3i(1, y, -6), "log")
+		if _wants("pfeil"):  # nach vorn und quer durchs Bild, in Stämme und in den Boden: Pfeil und Speer
+			var ground_cell := Vector3i(_at.floor()); _w._world_access.remove(ground_cell + Vector3i(0, 0, -2))
+			for y: int in 3: _w._world_access.set_block(ground_cell + Vector3i(1, y, -6), "log"); _w._world_access.set_block(ground_cell + Vector3i(-3, y, -5), "log")
+			var bow: Dictionary = _ranged(GameData.ITEMS_PATH, "bow"); var spear: Dictionary = _ranged(GameData.UNITS_PATH, "leader")
 			await _f(5); await _settled(300.0); _sheet("pfeil", await _film([0, 6, 12, 18, 30, 120, 370, 385], func() -> void:
-				_fly(Vector3(0.2, 1.4, -1.0), Vector3(1.0, 1.7, -5.5), _ranged(GameData.ITEMS_PATH, "bow")); _fly(Vector3(-0.2, 1.4, -1.0), Vector3(-1.6, 0.8, -5.0), _ranged(GameData.ITEMS_PATH, "bow")); _fly(Vector3(0.0, 1.4, -1.0), Vector3(-0.3, 0.9, -5.5), _ranged(GameData.UNITS_PATH, "leader"))), 4)
+				for shot: Array in [[bow, Vector3(0.2, 1.4, -1.0), Vector3(1.0, 1.7, -5.5)], [bow, Vector3(-0.2, 1.4, -1.0), Vector3(-1.0, 0.8, -5.0)], [bow, Vector3(3.5, 1.4, -5.0), Vector3(-2.5, 2.1, -5.0)],
+					[spear, Vector3(3.5, 1.4, -4.8), Vector3(-2.5, 1.2, -4.8)], [spear, Vector3(3.0, 1.4, -3.5), Vector3(0.9, 0.9, -3.5)]]: _fly(shot[1], shot[2], shot[0])), 4)
 		if _wants("rakete"):
 			_sheet("rakete", await _film([0, 4, 9, 14, 19, 24, 27, 33, 45], func() -> void: _fly(Vector3(0.3, 1.3, -0.8), Vector3(-1.5, 0.2, -11.0), _ranged(GameData.ITEMS_PATH, "rocket_launcher"))), 3); await _f(120)
 		if _wants("explosion"): _p.rotation.y = PI / 2.0; await _f(3); await _bang("explosion", Vector3(-8.0, 0.3, 0.0))

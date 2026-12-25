@@ -20,7 +20,8 @@ const NO_CELL: Vector3i = Vector3i(0, -100000, 0)
 const SLIDE: int = 3  ## so viele Blöcke rutscht eine Fackel an der Wand hinunter, auf die man zeigt
 const DRAW: float = 0.35  ## nach diesem Teil der Pause zwischen zwei Schüssen spannt die Figur den Bogen neu
 const MUZZLE := Vector3(0.22, -0.2, -0.6)  ## Mündung der Waffe, vom Kopf aus gesehen
-const CRACKS_STAY: float = 0.05  ## so viele Sekunden bleiben die Risse nach dem letzten Schlag: Das Gelände zeigt einen Block etwas länger, als es ihn gibt
+const CRACKS_STAY: float = 0.15  ## so viele Sekunden bleiben die Risse nach dem letzten Schlag: Das Gelände zeigt einen Block etwas länger, als es ihn gibt
+const CRACKS_FROM: float = 0.1  ## ab so viel Fortschritt reißt ein Block, vorher gehören sie noch dem vorigen
 
 var reach: float = 10.0  ## Reichweite ab dem Kopf der Figur
 var attack_damage: float = 2.0  ## Schaden ohne Waffe (player.json); Schwert und Schärfe kommen über die Ausrüstung dazu
@@ -306,7 +307,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	var duration: float = mining_time(float(block.get("hardness", 0.0)),
 		_player.stat("mining_speed", _mining_speed, fits) * (1.0 if harvest else no_harvest_speed))
 	_set_progress(1.0 if duration <= 0.0 else _mining_progress + delta / duration)
-	if not block.has("model"):  # eine Fackel ist mit einem Schlag weg, und um sie herum hingen die Risse in der Luft
+	if _mining_progress >= CRACKS_FROM and not block.has("model"):  # eine Fackel ist mit einem Schlag weg, und um sie herum hingen die Risse in der Luft
 		_cracks.position = Vector3(position) + Vector3.ONE * 0.5
 		(_cracks.material_override as ShaderMaterial).set_shader_parameter("progress", _mining_progress)
 		_cracks.visible = true

@@ -15,10 +15,11 @@ const MOST_BURSTS: int = 4  ## so viele Blöcke zerspringen in einem Bild: Ein K
 const CHIP_VIEW: float = 24.0  ## weiter weg ist ein Splitter kleiner als drei Bildpunkte
 const LYING: float = 1.8  ## so viele Sekunden nach dem letzten Treffer verblasst ein Besiegter …
 const FADING: float = 0.6  ## … und so lange dauert das
-const STICKING: float = 6.0  ## so lange steckt ein Pfeil
+const STICKING: float = 6.0  ## so lange steckt ein Pfeil …
+const DEEP: float = 0.25  ## … und so tief seine Spitze
 const GRAVITY: float = 16.0  ## Blöcke je Sekunde², wie in splinter.gdshader
 const SLANT: float = deg_to_rad(40.0)  ## so schräg steckt er im Boden
-const SHINING: float = 0.25  ## so lange leuchtet eine Explosion
+const SHINING: float = 0.5  ## so lange leuchtet eine Explosion, wie ihr Feuer
 
 static var _node: Effects
 
@@ -56,6 +57,7 @@ func setup(world: WorldAccess) -> void:
 	for kind: int in [CHIP, PUFF]:
 		_add_pool(kind)
 	_light.visible = false
+	_light.omni_attenuation = 0.7  # wie bei Fackeln
 	add_child(_light)
 
 
@@ -154,7 +156,7 @@ static func blast(at: Vector3, radius: float, color: Color) -> void:
 	if _node._now - _node._flashed >= Figure.FLASH_PAUSE:  # alle Explosionen zusammen blitzen höchstens dreimal in der Sekunde
 		_node._flashed = _node._now
 		_node._throw(PUFF, at + Vector3.UP * 0.4, Vector3.ZERO, radius * 2.2, 0.12, 1.0, Color(1.0, 0.92, 0.72, 2.0), 0.0, ground)
-		_node._light.global_position = at + Vector3.UP
+		_node._light.global_position = at + Vector3.UP * 2.0
 		_node._light.omni_range = radius * 3.0
 		_node._light.light_color = color.lerp(Color.WHITE, 0.3)
 	for i: int in 10:
@@ -194,7 +196,7 @@ static func stick(arrow: Node3D) -> void:
 		return
 	var ahead: Vector3 = -arrow.global_basis.z
 	var stuck := Stuck.new()
-	stuck.cell = Vector3i((arrow.global_position + ahead * 0.25).floor())
+	stuck.cell = Vector3i((arrow.global_position + ahead * DEEP).floor())
 	if not _node._world.is_solid(stuck.cell):  # Einheiten zielen auf die Körpermitte: Was vorbeifliegt, landet einen halben Block weiter im Boden
 		var at: Vector3 = arrow.global_position + ahead * 0.5
 		var ground: int = _node._world.ground_y(floori(at.x), floori(at.z), floori(at.y), 4)
@@ -205,6 +207,8 @@ static func stick(arrow: Node3D) -> void:
 		ahead = (ahead * Vector3(1.0, 0.0, 1.0)).normalized() * cos(SLANT) + Vector3.DOWN * sin(SLANT)
 		arrow.global_basis = Basis.looking_at(ahead, Vector3.UP if absf(ahead.normalized().y) < 0.99 else Vector3.RIGHT)
 	stuck.look = arrow.get_child(0) as Node3D
+	var tip: float = -(stuck.look.transform * Models.bounds_of(stuck.look)).position.z
+	stuck.look.position.z += tip - DEEP  # im Flug sitzt die Mitte am Ziel, ein Speer steckte sonst bis zum Griff im Block
 	stuck.look.reparent(_node)
 	_node._stuck.append(stuck)
 	if _node._stuck.size() > MOST_STUCK:
@@ -220,7 +224,7 @@ func _process(delta: float) -> void:
 	for kind: int in [CHIP, PUFF]:
 		_looks[kind].set_shader_parameter("now", _now)
 		_shown[kind].visible = _now < _until[kind]
-	_light.light_energy = 3.0 * maxf(0.0, 1.0 - (_now - _flashed) / SHINING)
+	_light.light_energy = 5.0 * pow(maxf(0.0, 1.0 - (_now - _flashed) / SHINING), 2.0)
 	_light.visible = _light.light_energy > 0.0
 	_fallen = _fallen.filter(_lies.bind(delta))
 	_stuck = _stuck.filter(_sticks.bind(delta))
