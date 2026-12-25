@@ -886,7 +886,7 @@ DEINE SCHÜTZEN (Kaserne):
   weit. Er schlägt Raketenschützen und verliert gegen MG-Schützen.
 - MG-Schütze (10 Eisen, 10 Schießpulver): langsam, hält aber ganze Trupps auf.
 - Raketenschütze (12 Eisen, 15 Schießpulver): schießt am weitesten und richtet
-  an Gebäuden fünffachen Schaden an. Wer näher als 6 Blöcke an ihm dran ist,
+  an Gebäuden sechsfachen Schaden an. Wer näher als 6 Blöcke an ihm dran ist,
   den kann er nicht treffen: Stell Schwertkämpfer davor.
 - Sie brauchen danach keine Munition.
 - Der Gegner forscht auch so weit, wenn du ihm Zeit lässt!

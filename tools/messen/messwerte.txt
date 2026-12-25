@@ -514,3 +514,16 @@ bekam keinen Schlag ab. Standen die eigenen Leute direkt am Lager, ging es sogar
 ## tempo.gd, TEIL=turm PAARE=10 SEK=3: Rechenzeit von zwölf Türmen in einem Dorf mit 200 Leuten (erlaubt waren 3 %)
 Kein Angreifer da: 0,026 ms je Spielschritt = 0,4 % (± 0,1) von 7,3 ms. 24 Angreifer mitten im Dorf, alle Türme schießen: 0,099 ms = 0,4 % (± 0,2) von 24,9 ms
 Mit laufenden Leuten gemessen kam ohne Angreifer +8,7 % (± 4,3) heraus: Ihre Arbeit schwankt mehr, als die Türme kosten. Darum halten sie jetzt dabei still
+
+# Bronze- und Eisenzeit voll (Fahrplan 7.7, Inhalte Schritt 6, Dezember 2026)
+## kampf.gd, PAARE="slinger:4/clubman:4 slinger:4/spearman:3" MAL=2, je Lage zwei Kämpfe (beide rücken vor / links rückt vor / rechts rückt vor), + = Schleuderer gewinnen
+Schleuderer mit 30 Leben, Stein 22 schnell (wie im Entwurf): gegen vier Keulen -0,31 -0,25 / -0,19 -0,09 / -0,38 -0,38, gegen drei Speere -0,58 bis -0,69
+Der Stein fliegt dahin, wo das Ziel beim Wurf stand. Wer aus zehn Blöcken auf ihn zuläuft, ist dann 1,5 Blöcke weiter: Der erste Wurf ging immer daneben
+Jetzt, 40 Leben, Stein 45 schnell: gegen vier Keulen +0,23 +0,20 / +0,50 +0,55 / +0,28 +0,45 (nachgerechnet +0,23 / +0,35 / +0,28), gegen drei Speere -0,42 bis -0,56
+Bogenschützen haben denselben Fehler (Pfeil 20 schnell), nur nachgerechnet: vier gegen vier Keulen -0,06 / +0,61 / -0,19, mit 45 schnellem Pfeil +0,18 / +0,73 / +0,13
+## Rakete gegen das Lager (3200 Leben), gleich viel Eisen (60), Sekunden ab dem ersten Treffer. Erlaubt waren höchstens zwei Drittel der Zeit des Maschinengewehrs
+Faktor 2 (vorher): 5 Raketen 24,5, 6 Maschinengewehre 20,9, 10 Pistolen 25,6. Faktor 4: 13,0 gegen 17,9. Faktor 5: 12,0 gegen 17,6 und 17,9. Jetzt, Faktor 6: 8,5 gegen 17,9
+Eine Rakete platzt vor der Wand, davon kommen 80 % des Schadens an: Bei Faktor 5 braucht es 16 Treffer, also eine vierte Salve
+## dorf.gd, STUFE=Mittel RAID=tot DAUER=46 LEICHT=1 HZ=30, Welt 1, neuer Plan für Bronze- und Eisenzeit, ein Lauf (Kosten der ersten Fassung, er hatte nie unter 80 Punkte)
+Bronzezeit nach 15,0, Eisenzeit nach 27,5 min (vorher 25,1 bis 29,6). Angriffe 20,0:4 24,6:6 29,1:8 33,7:10 38,3:12 42,9:14 (vorher 20:4 25:6 30:8 34:10 39:12 44:14).
+Kampfwert ab Minute 34: 11, 20, 20 (früher 10 bis 11, 18 bis 20, 18 bis 19). Wachturm steht bis Minute 20, niemand blieb hängen

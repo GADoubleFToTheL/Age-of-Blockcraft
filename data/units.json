@@ -302,7 +302,7 @@
 				"radius": 3.0,
 				"edge_damage": 0.25,
 				"crater": 1.5,
-				"building_factor": 5.0
+				"building_factor": 6.0
 			},
 			"sound": "rocket",
 			"flash": 0.7
