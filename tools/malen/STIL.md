@@ -97,13 +97,24 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 - **Gesichter** sind freundlich: große Augen, ein Lächeln. Verschieden werden sie durch Hautton, Augenfarbe, Brauen, Nase, Bart und Frisur.
 - **Maße:** von der Sohle bis zum Scheitel 2,7. Hüte und Helme enden höchstens 1,35 über dem Hals: Darüber sitzt der Lebensbalken, und die Klassenauswahl schneidet ab.
   Was unter die Hüfte hängt, gehört geteilt an die Beine, sonst schneidet es beim Laufen durch. Nie zwei Flächen genau aufeinander.
+- **Hand** (`hand()`): Die rechte füllt aus der Ich-Sicht die Ecke des Bildschirms, gut dreimal so groß wie an der Figur. Vier Finger greifen als eine Reihe unter dem Griff durch, der Daumen liegt
+  schräg über ihren Spitzen, das Handgelenk ist schmaler als Hand und Ärmel. Nägel nur ohne Handschuh, Röte nur an Knöcheln und Kuppen. Der rechte Arm der sechs Spielerfiguren ist doppelt so dicht gemalt
+  wie der Rest (`dichte`). Vor die Kamera halten, bevor er fertig ist: Von dort sieht man nur Innenseite, Daumen und Ärmel.
 
-**Waffen in der Hand** (`club` bis `rocket_launcher` in `figuren.py`) entstehen aus denselben Formen und Werkstoffen wie ihr Bild in der Leiste (`waffe()`), damit beides zusammenpasst.
+**Waffen und Werkzeug in der Hand** (`club` bis `rocket` in `figuren.py`) entstehen aus denselben Formen und Werkstoffen wie ihr Bild in der Leiste (`waffe()`), damit beides zusammenpasst.
 Darum liegt eine einfache Hülle, die sich an einer Linie entlang selbst ausmisst (`umhuellen()`): 260 bis 620 Dreiecke, ein Bild mit 256 Punkten, 512 bei Waffen, die auch der Spieler vor der Kamera hält.
 Der Griff liegt im Nullpunkt, bei Schusswaffen und Bogen 0,13 dahinter, dann sitzt er in der Faust. Klingen spiegeln einen hellen Himmel (`KLINGE`), sonst wirken sie im Spiel schwarz. Nie Volksfarbe an einer Waffe.
+Die vier Stufen erkennt man am Umriss, auch ohne Farbe: Holz = Äste, mit Lederriemen gebunden, ein Aststumpf am Stiel · Stein = Splitter in dickem Seil · Bronze = gegossen, mit runden Wülsten · Eisen = kantiger Block mit
+goldenem Niet, dünne Spitzen. Jedes offene Ende einer Hülle steckt in einer anderen (Arm in der Tülle, Stiel im Kopf), sonst schaut man hinein. Ein Axtblatt ist eine einzige Hülle von der Schneide bis in die Tülle (`axtblatt()`).
 
 **Häufige Fehler:** Hülle liegt mehr als 0,07 unter einem Band oder Riemen (dunkle Flecken) · Muster aus der Unterlage drückt durch den Stoff (glatte Unterlage nehmen) · Bart oder Hutrand schneidet beim Zuschlagen in den Kragen · Schädel oder Haube sticht an den Ecken durch den Hut (`gesicht(hut=…)` sagt, wo der Hut beginnt, dort hört der Schädel auf) · zu kleine Teile: unter 0,03 sieht sie im Spiel niemand ·
 nur die Vorderansicht prüfen, im Spiel sieht man fast immer den Rücken oder den Scheitel.
+
+## Risse im Block
+
+`risse.py` malt `assets/effects/cracks.png`: Die Helligkeit eines Punkts sagt, ab welchem Fortschritt dort ein Riss ist. Die Linien sind von Hand gesetzt: Am Schlagpunkt bricht zuerst ein eckiges Stück heraus, von dort laufen
+fünf gerade Brüche mit harten Knicken zum Rand, gabeln sich an den Knicken und umschließen zuletzt Splitter. Breit am Schlagpunkt, dünn am Ende, nie rund und nie von allein mitten in der Fläche.
+Bedeckt sind nacheinander 0,3 / 1,8 / 4,5 / 8,0 / 11,5 % (prüft das Skript). An allen vier Rändern kreuzen sie dieselben Stellen, dann läuft der Riss um die Blockkante weiter.
 
 ## Häuser
 
