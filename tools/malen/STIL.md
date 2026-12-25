@@ -173,14 +173,23 @@ Volksfarbe. Alle drei müssen aus der Karte lesbar sein, dort ist ein Haus nur 8
 | Pulvermühle | schmaler Giebel, großes Rad | ein großer gezackter Knall auf dem Vordach, orange mit hellem Rand (ein Fass daneben verschwimmt in der Karte zu einem hellen Fleck) |
 | Wachturm | schlanker Steinsockel, breiter Holzkorb, spitzes Dach mit Wimpel | wachsames Auge auf dem Tuch über der Brüstung, dahinter ein Bogenschütze |
 | Tor | zwei Pfeiler mit spitzen Hauben, dazwischen ein Dach aus Tuch | Torbogen aus Keilsteinen (kein Schlüssel: Weiß auf Rot wäre er ein Stadtwappen) |
+| Steinhaus | Bruchstein, darüber vorstehendes Fachwerk, langes Schieferdach mit Zwerchgiebel, zwei ungleiche Kamine | Federbett mit Herz im Giebelfenster, Wäscheleine |
+| Burg | dicker runder Turm mit Zinnen und einem hohen Türmchen, davor ein Torbau zwischen zwei spitzen Ecktürmen | Ritterhelm von der Seite (von vorn wird er im Kleinen ein Totenkopf) |
+| Markt | zwei gestreifte Sonnendächer, verschieden hoch | mannshohe Waage, Stein gegen Holz wie beim Tausch |
+| Schreibstube | Zeltdach, darauf ein Tintenfass mit riesiger Feder | aufgeschlagenes Buch auf dem Dachtuch, Schreibpult hinter dem Bogenfenster |
+| Kanonenturm | gedrungener runder Turm mit Bretterbrüstung | Bronzerohr, fliegende Kugel auf dem Tuch |
+| Großes Portal | zwei Hörner aus Fels, oben offen | Lichtwirbel im Ring, leuchtende Kristalle (aus: alles grau) |
+| Verlassenes Lager | halb eingesunkenes Zelt, Dreibein mit Kessel | Truhe mit Eisenbändern. Es gehört niemandem, darum trägt es keine Volksfarbe |
 
 **Volksfarbe** tragen nur Stoffe (Material `cloth`, hell und neutral gemalt): Banner, Planen, Vorhänge, Kragen. Sie liegt oben, 10 bis 20 % der Fläche in der Karte.
 Das Zeichen darauf ist cremeweiß und besteht aus höchstens neun großen Vielecken, von weitem bleibt sonst nur ein zerknitterter Fleck.
 Es gehört auf ein Tuch, das sich steil nach vorn neigt oder senkrecht hängt. Auf den Seiten des Dachs steht es in der Karte schräg und wird unleserlich.
+Auf welligem Tuch liegt es 3,5 bis 6 Hundertstel Block über dem Stoff, sonst sticht eine Falte hindurch.
 Holz, Stein und Stroh haben in jedem Volk dieselbe Farbe. Eisenbänder bekommen einen warmen Ton, blaugrau hält man sie für Volksfarbe.
 
 **Zeichen erfinden, nicht abschreiben:** keine echten Runen (viele sind politisch besetzt), kein Stern mit Halbmond (auch nicht auf zwei Flächen nebeneinander), kein Sechseckstern, keine geteilte Raute, keine Sonne mit Strahlen
 (weiß auf Blau oder Rot steht sie auf Fahnen von Staaten und Parteien), nichts aus Wappen oder von Marken. Auf Stein stehen leuchtende Kerben aus geraden Strichen, darunter ein dunkler Rand.
+**Leuchtendes** (Material `glow`) nimmt seine Farbe nur aus dem Bild, eingefärbte Ecken wirken dort nicht. Einen anderen Ton sucht man im Feld: `kristall` reicht von fast weißem Türkis bis Nachtblau, `gluteisen` von Gelb bis Rot.
 
 **Gebaut wie von Hand:** Balken leicht krumm und verschieden dick, Bretter und Schindeln ungleich breit, nichts gespiegelt. Zuerst drei bis fünf große Formen,
 dann Dachlagen und Balken, Kleinkram nur an zwei, drei Stellen in Augenhöhe. Jede Seite hat etwas zu zeigen, auch die Rückwand.
