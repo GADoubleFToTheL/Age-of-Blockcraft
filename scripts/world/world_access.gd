@@ -54,7 +54,7 @@ func is_solid(pos: Vector3i) -> bool:
 	return _solid[_tool.get_voxel(pos)] == 1 and (not map_eye or _is_held(pos))
 
 
-## Strahl durch die Blockwelt (z. B. von der Kartenkamera durch den Mauszeiger); null ohne Treffer. Fackeln halten ihn nie auf,
+## Strahl durch die Blockwelt (z. B. von der Kartenkamera durch den Mauszeiger); null ohne Treffer. Fackeln, Gras und Blumen halten ihn nie auf,
 ## Stamm und Laub mit through_trees auch nicht.
 func raycast(from: Vector3, direction: Vector3, max_distance: float, through_trees: bool = false) -> VoxelRaycastResult:
 	var hit: VoxelRaycastResult = _tool.raycast(from, direction, max_distance,
@@ -69,6 +69,8 @@ func remove(pos: Vector3i) -> void:
 	_tool.set_voxel(pos, BlockLibrary.AIR_ID)
 	_note_change(pos)
 	removed.emit(pos, block_name)
+	if is_flora(pos + Vector3i.UP):  # ohne Boden steht keine Pflanze
+		remove(pos + Vector3i.UP)
 	if flooded:
 		for cell: Vector3i in flooded:
 			set_block(cell, "water")
@@ -174,6 +176,12 @@ func is_ground(pos: Vector3i) -> bool:
 	return not block_name.is_empty() and not bool(block.get("plant", false)) and bool(block.get("solid", true))
 
 
+## Wächst oder liegt hier etwas Kleines: Gras, eine Blume, Farn, Steinchen ("mesh" in blocks.json)? Man läuft hindurch, und wer hier etwas hinsetzt,
+## ersetzt es.
+func is_flora(pos: Vector3i) -> bool:
+	return blocks.get(block_at(pos), {}).has("mesh")
+
+
 ## Steht hier eine Fackel? Sie ist der einzige Block, den ein Modell zeichnet ("model" in blocks.json).
 func is_torch(pos: Vector3i) -> bool:
 	return blocks.get(block_at(pos), {}).has("model")
@@ -203,7 +211,7 @@ func flood_of(pos: Vector3i) -> Variant:
 			return null
 		for side: Vector3i in SIDES:
 			var next: Vector3i = cells[i] + side
-			if not is_solid(next) and not is_water(next) and not cells.has(next):  # eine Fackel geht dabei unter
+			if not is_solid(next) and not is_water(next) and not cells.has(next):  # eine Fackel oder Pflanze geht dabei unter
 				cells.append(next)
 		i += 1
 	return cells

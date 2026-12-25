@@ -307,7 +307,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	var duration: float = mining_time(float(block.get("hardness", 0.0)),
 		_player.stat("mining_speed", _mining_speed, fits) * (1.0 if harvest else no_harvest_speed))
 	_set_progress(1.0 if duration <= 0.0 else _mining_progress + delta / duration)
-	if _mining_progress >= CRACKS_FROM and not block.has("model"):  # eine Fackel ist mit einem Schlag weg, und um sie herum hingen die Risse in der Luft
+	if _mining_progress >= CRACKS_FROM and not block.has("model") and not block.has("mesh"):  # Fackel und Gras sind mit einem Schlag weg, und die Risse hingen in der Luft
 		_cracks.position = Vector3(position) + Vector3.ONE * 0.5
 		(_cracks.material_override as ShaderMaterial).set_shader_parameter("progress", _mining_progress)
 		_cracks.visible = true
@@ -400,11 +400,11 @@ func _place_selected() -> void:
 		return
 	var hit: VoxelRaycastResult = pointed_voxel(-1.0, true)
 	var solid: bool = _blocks[block_name].get("solid", true)
-	if hit == null or pointed_thing(hit) != null or world.is_torch(hit.position) or world.is_torch(hit.previous_position) \
-			or (solid and block_overlaps_body(hit.previous_position, _player.get_body_aabb())):
+	var cell: Vector3i = NO_CELL if hit == null else hit.position if world.is_flora(hit.position) else hit.previous_position  # auf Gras gesetzt, ersetzt er es
+	if hit == null or pointed_thing(hit) != null or world.is_torch(hit.position) or world.is_torch(cell) \
+			or (solid and block_overlaps_body(cell, _player.get_body_aabb())):
 		Sounds.ui("denied")
 		return  # nichts im Blick, ein Gebäude, ein Feind oder eine Fackel steht davor, oder die Figur steht selbst dort
-	var cell: Vector3i = hit.previous_position
 	if not solid:
 		var foot: Variant = foot_below(cell, world, _items)
 		if foot == null:
@@ -464,7 +464,7 @@ func _set_progress(value: float) -> void:
 
 
 ## Strahl von der Kamera aus, damit er in 1st und 3rd Person genau durchs Fadenkreuz geht.
-## Reichweite ab dem Kopf; ohne Angabe die normale Reichweite der Figur. torches: auch Fackeln zählen, zum Abbauen und Setzen.
+## Reichweite ab dem Kopf; ohne Angabe die normale Reichweite der Figur. torches: auch Fackeln und Pflanzen zählen, zum Abbauen und Setzen.
 func pointed_voxel(distance: float = -1.0, torches: bool = false) -> VoxelRaycastResult:
 	var from: Vector3 = _camera.global_position
 	var limit: float = (_stat("reach", reach) if distance < 0.0 else distance) + from.distance_to(_head.global_position)
@@ -472,10 +472,12 @@ func pointed_voxel(distance: float = -1.0, torches: bool = false) -> VoxelRaycas
 
 
 ## Was im Fadenkreuz steht und näher ist als der anvisierte Block: eigenes Gebäude, Baustelle
-## oder etwas vom Feind (Einheit, Gebäude); sonst null.
+## oder etwas vom Feind (Einheit, Gebäude); sonst null. Hohes Gras deckt niemanden.
 func pointed_thing(hit: VoxelRaycastResult) -> Node3D:
 	if _village == null:
 		return null
+	if hit != null and world.is_flora(hit.position):
+		hit = pointed_voxel()
 	var from: Vector3 = _camera.global_position
 	var direction: Vector3 = -_camera.global_basis.z
 	var max_distance: float = _stat("reach", reach) + from.distance_to(_head.global_position)

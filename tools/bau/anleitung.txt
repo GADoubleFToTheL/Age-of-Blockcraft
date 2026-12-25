@@ -25,6 +25,10 @@ und dazwischen liegen Seen.
   wegschlagen, dann steht da "Hier würde Wasser einbrechen".
 - Blöcke im Wasser werden ein Weg oder ein Damm. Häuser brauchen einen Block
   Abstand zum Wasser, und Fackeln gehen darin aus.
+- Auf den Wiesen stehen Gras und Blumen, im Nadelwald Farn und Pilze, am See
+  Schilf. Du läufst einfach hindurch, ein Klick nimmt sie weg, und was du
+  darauf setzt oder baust, ersetzt sie. Eine Welt, die du vorher begonnen
+  hast, bleibt ohne.
 - Das Rote Volk wohnt so weit weg wie immer, aber jedes Mal in einer anderen
   Richtung.
 - Deine alten Spielstände behalten ihre Welt, so wie sie war.
@@ -1101,7 +1105,6 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
   Da ist alles noch da. Lag auf dem Platz schon ein anderes voriges Spiel,
   ist der volle Stand nur noch eine Datei: slot_1_previous.sav oder die letzte
   mit "replaced". Zurückholen geht wie oben beschrieben.
-- Die Landschaft ist in jedem neuen Spiel dieselbe.
 
 AUS ETAPPE 9: OPTIK
 -------------------

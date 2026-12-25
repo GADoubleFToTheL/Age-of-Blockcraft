@@ -240,7 +240,12 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Wasser (`water.gdshader`): Der Grund scheint durch, je flacher der Blick, desto mehr Himmel spiegelt sich. Von oben und ab rund zehn Blöcken (`above`) zählt
   die Tiefe fünffach, sonst sähe der See in der Karte aus wie nasser Boden. Die Farbe des Himmels setzt `Daylight` als `sky_top` und
   `sky_horizon` für alle Shader. Was hinter Durchsichtigem gezeichnet bleibt, regelt `transparency_index`: 0 fest, 1 Laub, 2 Wasser (`CLEAR` in
-  `block_library.gd`), 3 ist für Glas und 4 für Pflanzen gedacht.
+  `block_library.gd`), 4 Pflanzen, 3 ist für Glas gedacht.
+- **Gras, Blumen, Steinchen:** ein Block mit `"mesh"` (Modell aus `assets/blocks/`) und `"solid": false`. Anders als die Fackel zeichnet ihn das Gelände selbst, alle mit
+  einem Bild (`plants.png`) und `plants.gdshader`: Der dreht jede Pflanze zufällig um die Mitte ihrer Zelle und wiegt sie im Wind, darum bleiben die Modelle in einem Kreis mit
+  Radius 0,44 und unter 0,95. Zwischen 48 und 60 Blöcken schrumpft sie weg, Schatten wirft sie nicht, in der Karte fehlt sie (`hidden`, setzt `set_map_view`). Fürs Gehen,
+  Schießen und Klicken in der Karte ist sie Luft wie die Fackel. `WorldAccess.is_flora` fragt danach: Was man auf sie setzt oder baut, ersetzt sie, und `remove` nimmt die Pflanze
+  auf dem Block mit. `"plant"` heißt dagegen Baum. Wo was wächst, steht in `data/world.json` bei jeder Landschaft unter `"plants"`: [Anteil der 8×8-Beete, Chance je Säule darin].
 - In der Karte fehlt jeder Baum, der ein Gebäude verdeckt, samt seinem Schatten: `map_view.gd` malt Boden- und Dachhöhe jedes Gebäudes und die Bäume
   rundum in zwei Bilder (`roof_image` und `tree_image` in `block_library.gd`), und eine zweite Fassung des Block-Shaders (`#ifdef MAP`) sieht nach, ob
   hinter dem Baum eines steht. Entschieden wird je Baum und nicht je Bildpunkt, sonst bleiben Fetzen und Stummel stehen. Das geht, weil jeder Baum der
