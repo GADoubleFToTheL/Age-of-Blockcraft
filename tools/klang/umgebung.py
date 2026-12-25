@@ -108,13 +108,13 @@ def village():
         dazu(spur, weg(datei, v), t + g.normal(0, .1), db, seite)
     return stark(feuer, -27) + stark(glut, -34) + stark(hall(spur, .7, 1800, 14, -2), -30) + stark(wind(n, 33, .02), -38)
 
-def portal_hum():  # ein tiefes D (73,4 Hz) mit drei Obertönen, dazu Luft. Es atmet: lauter wird auch heller. Über 800 Hz ist nichts, damit auf Dauer nichts pfeift; 50 und 100 Hz fehlen, sonst klingt es nach Trafo
+def portal_hum():  # ein tiefes D (73,4 Hz) mit drei Obertönen, dazu Luft. Es atmet: lauter wird auch heller. Töne gibt es nur bis 300 Hz, darüber nur Luft, damit auf Dauer nichts pfeift; 50 und 100 Hz fehlen, sonst klingt es nach Trafo
     n = 72 * SR; t = np.arange(n) / n; x = np.zeros((2, n)); ton = lambda k, p: np.sin(2 * np.pi * (k * t + p))  # k ganze Schwingungen je Umlauf: keine Naht
     atem = .5 - .5 * np.cos(2 * np.pi * (9 * t + .13 * np.sin(2 * np.pi * 2 * t)))  # neun Züge zu 7 bis 10 Sekunden
-    for i, (db, d) in enumerate(((-2, 5), (0, 7), (-7, 11), (-12, 13))):  # d: der zweite, leicht verstimmte Ton lässt den ersten langsam wandern
+    for i, (db, d) in enumerate(((-2, 5), (0, 7), (-5, 11), (-9, 13))):  # d: der zweite, leicht verstimmte Ton lässt den ersten langsam wandern
         k = 5286 * (i + 1); hz = k / 72
         x += np.stack([ton(k, .1 * i) + .2 * ton(k + d, s) + .2 * rauschen(n, 90 + i, hz * .985, hz * 1.015) for s in (0, .25 * min(i, 1))]) * 10 ** (db / 20) * (.58 + .42 * atem) ** (1 + .7 * i)
-    return stark(x, -26) + stark(zwei(n, 95, 170, 420) * (.25 + .75 * np.roll(atem, int(.8 * SR))) ** 1.5, -35)
+    return stark(x, -26) + stark(zwei(n, 95, 170, 420) * (.25 + .75 * np.roll(atem, int(.8 * SR))) ** 1.5, -33)
 
 for name in sys.argv[2:] or ('outside', 'night', 'underground', 'village', 'portal_hum'):
     x = globals()[name](); aus = sys.argv[1] + '/' + name + '.ogg'
