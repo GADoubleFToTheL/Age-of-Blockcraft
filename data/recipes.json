@@ -468,5 +468,106 @@
 		},
 		"at": "smithy",
 		"requires_tech": "rocketry"
+	},
+	"bricks": {
+		"group": "Bauen",
+		"pattern": [
+			"CC",
+			"CC"
+		],
+		"key": {
+			"C": "clay"
+		},
+		"result": {
+			"item": "bricks",
+			"count": 4
+		},
+		"requires_tech": "fire"
+	},
+	"rubble": {
+		"group": "Bauen",
+		"pattern": [
+			"SS",
+			"SC"
+		],
+		"key": {
+			"S": "stone",
+			"C": "clay"
+		},
+		"result": {
+			"item": "rubble",
+			"count": 4
+		}
+	},
+	"half_timber": {
+		"group": "Bauen",
+		"pattern": [
+			"PC",
+			"CP"
+		],
+		"key": {
+			"P": "planks",
+			"C": "clay"
+		},
+		"result": {
+			"item": "half_timber",
+			"count": 4
+		}
+	},
+	"plaster": {
+		"group": "Bauen",
+		"pattern": [
+			"C",
+			"D"
+		],
+		"key": {
+			"C": "clay",
+			"D": "dirt"
+		},
+		"result": {
+			"item": "plaster",
+			"count": 2
+		}
+	},
+	"thatch": {
+		"group": "Bauen",
+		"pattern": [
+			"SS",
+			"SS"
+		],
+		"key": {
+			"S": "straw"
+		},
+		"result": {
+			"item": "thatch",
+			"count": 4
+		}
+	},
+	"shingles": {
+		"group": "Bauen",
+		"pattern": [
+			"PP",
+			"PP"
+		],
+		"key": {
+			"P": "planks"
+		},
+		"result": {
+			"item": "shingles",
+			"count": 4
+		}
+	},
+	"cobbles": {
+		"group": "Bauen",
+		"pattern": [
+			"SS"
+		],
+		"key": {
+			"S": "stone"
+		},
+		"result": {
+			"item": "cobbles",
+			"count": 2
+		}
 	}
 }

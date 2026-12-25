@@ -10,6 +10,20 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+SCHÖNER BAUEN (neu)
+-------------------
+Dein Haus muss nicht mehr aus Erde und Stein sein. Im Inventar (I) stehen
+rechts unten neue Rezepte, alle ohne Werkbank:
+- Fachwerk aus Brettern und Lehm, Lehmputz aus Lehm und Erde, Bruchstein
+  aus Stein und Lehm, Pflaster aus Stein, Holzschindeln aus Brettern.
+- Ziegel brennst du aus Lehm, sobald "Feuer" erforscht ist.
+- Ein Strohdach aus Stroh. Das gibt jedes Gras, das du abschlägst, auch
+  Farn und Schilf.
+- Bretter kannst du jetzt auch setzen.
+Aus so vielen Rohstoffen, wie du hineinlegst, werden auch so viele Blöcke.
+Gefällt dir etwas nicht, schlag es ab: Du bekommst jeden Block ganz zurück,
+egal womit. Schwächer oder stärker sind die Blöcke nicht, nur schöner.
+
 JEDES SPIEL EINE NEUE WELT (neu)
 --------------------------------
 Jedes neue Spiel beginnt in einer anderen Gegend. Es gibt Wiesen, Nadelwald,
@@ -854,7 +868,8 @@ DAS FENSTER:
 - Beim Schließen wandert alles aus dem Raster zurück ins Inventar.
 
 WO GEHT WAS:
-- Im Inventar (2x2): Bretter, Stöcke, Schaufel, Pfeile, Fackeln.
+- Im Inventar (2x2): Bretter, Stöcke, Schaufel, Pfeile, Fackeln und alles
+  zum Bauen (Fachwerk, Ziegel, Strohdach ...).
 - Werkbank (3x3): alles aus Holz und Stein.
   Stein-Werkzeug erst nach der Forschung "Steinwerkzeug".
 - Schmiede (3x3): zusätzlich alles aus Bronze und Eisen, jeweils nach der
@@ -1026,6 +1041,33 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
    [B][ ][S]
    [I][I][I]
    I = Eisen, S = Stock, B = Bretter
+* Fachwerk x4  (geht überall, auch im Inventar)
+   [P][C]
+   [C][P]
+   P = Bretter, C = Lehm
+* Lehmputz x2  (geht überall, auch im Inventar)
+   [C]
+   [D]
+   C = Lehm, D = Erde
+* Bruchstein x4  (geht überall, auch im Inventar)
+   [S][S]
+   [S][C]
+   S = Stein, C = Lehm
+* Pflaster x2  (geht überall, auch im Inventar)
+   [S][S]
+   S = Stein
+* Holzschindeln x4  (geht überall, auch im Inventar)
+   [P][P]
+   [P][P]
+   P = Bretter
+* Strohdach x4  (geht überall, auch im Inventar)
+   [S][S]
+   [S][S]
+   S = Stroh
+* Ziegel x4  (geht überall, auch im Inventar; nach Forschung "Feuer")
+   [C][C]
+   [C][C]
+   C = Lehm
 
 NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
 -----------------------------------------
