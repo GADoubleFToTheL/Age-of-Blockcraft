@@ -87,19 +87,19 @@ Die Töne in `assets/sounds/` wurden geschnitten, teils gemischt (z. B. Explosio
 Welche Datei aus welcher Aufnahme entstand, steht einzeln in `assets/sounds/quellen.txt`.
 
 - Schüsse: „The Free Firearm Sound Library“ (https://opengameart.org/content/the-free-firearm-sound-library)
-- Schläge, Würfe, Steine, Holz, Glas, Metall, Explosionen, Waten und Platschen im See: rubberduck – „100 CC0 SFX“ (https://opengameart.org/content/100-cc0-sfx),
+- Schläge, Würfe, Armbrust, Kanone, Tor, Kiste, Münzen, Steine, Holz, Glas, Metall, Explosionen, Waten und Platschen im See: rubberduck – „100 CC0 SFX“ (https://opengameart.org/content/100-cc0-sfx),
   „100 CC0 SFX #2“ (https://opengameart.org/content/100-cc0-sfx-2), „25 CC0 bang / firework SFX“
   (https://opengameart.org/content/25-cc0-bang-firework-sfx), „80 CC0 RPG SFX“ (https://opengameart.org/content/80-cc0-rpg-sfx);
   daraus auch das Feuer der Fähigkeiten (`fire_1`, `fire_2`, `fire_big`, `fire_hit`)
 - Alarmglocke vor Angriffen (`raid`), Trommel des Anführers (`leader_back`), Stufenaufstieg und übrige Fähigkeiten (`level_up`, `heal`, `great_heal`, `blessing`, `frost`,
-  `horn`, `work_call`, `work_horn`, `whoosh`, `whirl`): eigene Arbeit, aus Sinustönen und Rauschen berechnet, keine fremden Aufnahmen
+  `horn`, `work_call`, `work_horn`, `whoosh`, `whirl`), Hornstoß des Portals (`portal_start`): eigene Arbeit, aus Sinustönen und Rauschen berechnet, keine fremden Aufnahmen
 - Stimmen von Figur und Einheiten (Schmerz und Tod): HaelDB – „Male Grunts and Yells“
   (https://opengameart.org/content/male-gruntyelling-sounds, wahlweise OGA-BY 3.0 oder CC0, hier unter CC0 genutzt), tiefer gemacht
-- Schritte auf Holz, Axt, Klinge, Blöcke setzen (`place_…`), Knöpfe, Fenster, Karte, Rüstung, Sachen nehmen und ablegen: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
+- Schritte auf Holz, Axt, Klinge, Blöcke setzen (`place_…`), Knöpfe, Fenster, Karte, Rüstung, Sachen nehmen und ablegen, Säcke am Markt: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
   „Interface Sounds“ (https://opengameart.org/content/interface-sounds)
 - Vogelstimmen (`outside`): aus „Birds and Wind Ambient“ von Spring, Vögel von isaiah658, syncopika und pauliuw
   (https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth)
-- Wind, Grillen, Höhle und Feuer in den Schleifen der Umgebung (`outside`, `night`, `underground`, `village`): eigene Arbeit, berechnet
+- Wind, Grillen, Höhle und Feuer in den Schleifen der Umgebung (`outside`, `night`, `underground`, `village`) und das Summen des Portals (`portal_hum`): eigene Arbeit, berechnet
 - Schritte auf Erde, Stein, Sand und Schnee, Graben im Sand: Fantozzi, aufbereitet von qubodup
   (https://opengameart.org/content/fantozzis-footsteps-grasssand-stone)
 

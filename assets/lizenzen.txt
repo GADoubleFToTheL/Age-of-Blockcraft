@@ -36,16 +36,16 @@ Alles Lizenz Creative Commons Zero (CC0) – frei verwendbar, auch verändert, N
 Die Töne in assets/sounds/ wurden geschnitten, teils gemischt (z. B. Explosion aus Kanone und Donner) und auf gleiche Lautstärke gebracht.
 
 - Schüsse: „The Free Firearm Sound Library“ (https://opengameart.org/content/the-free-firearm-sound-library)
-- Schläge, Würfe, Steine, Holz, Metall, Explosionen: rubberduck – „100 CC0 SFX“ (https://opengameart.org/content/100-cc0-sfx),
+- Schläge, Würfe, Armbrust, Kanone, Tor, Kiste, Münzen, Steine, Holz, Metall, Explosionen: rubberduck – „100 CC0 SFX“ (https://opengameart.org/content/100-cc0-sfx),
   „100 CC0 SFX #2“ (https://opengameart.org/content/100-cc0-sfx-2), „25 CC0 bang / firework SFX“
   (https://opengameart.org/content/25-cc0-bang-firework-sfx), „80 CC0 RPG SFX“ (https://opengameart.org/content/80-cc0-rpg-sfx)
-- Fähigkeiten der Klassen: Feuer aus „80 CC0 RPG SFX“; alle übrigen (Heilen, Segen, Frost, Horn, Stufenaufstieg …) und die Alarmglocke
+- Fähigkeiten der Klassen: Feuer aus „80 CC0 RPG SFX“; alle übrigen (Heilen, Segen, Frost, Horn, Stufenaufstieg …), die Alarmglocke und der Hornstoß des Portals
   selbst berechnet, keine fremden Aufnahmen
 - Stimmen von Figur und Einheiten: HaelDB – „Male Grunts and Yells“, tiefer gemacht
   (https://opengameart.org/content/male-gruntyelling-sounds, wahlweise OGA-BY 3.0 oder CC0, hier unter CC0 genutzt)
 - Vogelstimmen: aus „Birds and Wind Ambient“ von Spring, Vögel von isaiah658, syncopika und pauliuw
-  (https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth); Wind, Grillen, Höhle und Feuer selbst berechnet
-- Schritte auf Holz, Axt, Klinge, Blöcke setzen, Knöpfe, Fenster, Karte, Rüstung, Gegenstände: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
+  (https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth); Wind, Grillen, Höhle, Feuer und das Summen des Portals selbst berechnet
+- Schritte auf Holz, Axt, Klinge, Blöcke setzen, Knöpfe, Fenster, Karte, Rüstung, Gegenstände, Säcke am Markt: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
   „Interface Sounds“ (https://opengameart.org/content/interface-sounds)
 - Schritte auf Erde und Stein: Fantozzi, aufbereitet von qubodup
   (https://opengameart.org/content/fantozzis-footsteps-grasssand-stone)

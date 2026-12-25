@@ -409,10 +409,13 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - `Sounds.at` und `Sounds.ui` nehmen den Namen als Text in derselben Zeile: Ein Test liest ihn dort und meldet, wenn es ihn nicht gibt. Steht der
   Name in den Daten (`"sound"`, `"lands"`, `"draw"`, `"strike"`), erst in eine Variable holen.
 - Kurze Töne mischt `tools/klang/mischen.py` aus den Aufnahmen in `tools/vorrat/`, mit fester Lautheit je Datei. Im Spiel leiser oder lauter: `"volume"`.
+- `"pitch"` streut die Tonhöhe zufällig nach oben und unten (1,06 = 6 %). Werte unter 1 tun nichts, Godot hebt sie auf 1. Tiefer wird ein Ton nur in
+  der Datei (`speed` in `mischen.py`).
 - Musik: `Sounds.battle(ort)` meldet einen Treffer (über `Combat.sound_battle`), alles Weitere macht `sounds.gd`. Was dauernd läuft, hängt unter dem
   Musik-Spieler `_music`: Die Kinder von `Sounds` selbst sind die kurzen Töne, und die werden gezählt (`"voices"`).
 - Umgebung: Töne mit `"loop": true` in `data/sounds.json` laufen dauernd, `Sounds.surround(name)` blendet von einem zum nächsten. Welcher dran ist,
   entscheidet zweimal je Sekunde `World._surroundings`. Die Dateien rechnet `tools/klang/umgebung.py`, im Kreis, darum haben sie keine Naht.
+  `portal_hum` liegt bereit, gewählt wird es noch nirgends: Das geschieht dort, sobald es das Portal gibt. `portal_start` geht in seine Teiltöne über.
 - Neues Musikstück: Datei nach `assets/music/`, in `data/settings.json` mit seiner Lautstärke in Dezibel eintragen (ruhige Stücke kommen damit auf rund
   −19 LUFS, die für den Kampf auf −16,5), Herkunft in `quellen.txt` und `CREDITS.md`.
 - Gehört wird am Knoten `Head/Ears` der Figur, in der Karte an `MapView/Ears`, ein Viertel des Weges von der Bildmitte zur Kamera. Entfernungen

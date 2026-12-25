@@ -83,6 +83,9 @@ def spitze(*teile):  # wie mix, aber nach Spitze statt nach Lautheit (so waren d
 sand = lambda f, v, hell: klang(lp(speed(L(G + f), v), hell), .08, .3)  # weicher Boden: langsamer und dumpfer als auf Erde
 donner = cut(L(B + 'thunder_01'), 0, 2.6, 1.8)
 haupt = lambda f, t, v: cut(speed(L(f), v), t / v, .3)  # nur der zweite, eigentliche Anschlag einer Aufnahme (t = sein Beginn bei Tempo 1)
+def schlag(f, v=1.0):  # Aufnahme ab ihrem Anschlag, der Vorlauf ist weg: So treffen Schichten auf dieselbe Tausendstelsekunde
+    x = L(f); x = x[max(0, np.argmax(np.abs(x) > np.abs(x).max() * .3) - 40):].copy(); x[:40] *= np.linspace(0, 1, 40)
+    return speed(x, v)
 def zug(dauer, von, hoch, bis, saat, gipfel=.5, q=2.0):  # Luftzug eines Schwungs: Rauschen durch ein Band, das hinauf- und wieder hinabwandert
     n = int(dauer * SR); t = np.arange(n) / n; x = np.random.default_rng(saat).standard_normal(n)
     mitte = np.where(t < gipfel, von * (hoch / von) ** (t / gipfel), hoch * (bis / hoch) ** ((t - gipfel) / (1 - gipfel)))
@@ -96,6 +99,38 @@ def saite(hz, t20, saat):  # gezupfte, stark gedämpfte Sehne (Karplus-Strong)
 ruf = lambda f, v: hp(speed(L(J + f), v), 110)  # Stimme; v < 1: ein größerer Mann
 def sturz(v, stoff):  # ein Körper fällt um: dumpfer Schlag, darüber Stoff
     return mix((lp(speed(L(A + 'slam_02'), v), 600), 0, 0), (lp(stoff, 4000), -7, .03))
+def armbrust(v, abzug, holz, schaft):  # Abzug klickt, 12 ms später schlägt die Sehne auf, Holz knackt, der Schaft stößt dumpf nach; nichts schwingt
+    return mix((klang(lp(hp(schlag(abzug), 900), 6500), .003, .015), -9, 0), (klang(hp(schlag(B+'hit_02', .8 * v), 110), .008, .05), 0, .012), (klang(lp(schlag(holz, v), 5000), .006, .04), -2, .012),
+               (klang(lp(schlag(schaft, .75 * v), 800), .025, .1), -3, .013), (klang(lp(hp(speed(L(B+'air_03'), v), 700), 4500), .03, .08), -14, .02))
+def rohr(von, bis, t20):  # Druckstoß aus dem Rohr: ein tiefer Ton, der in den ersten Hundertsteln absackt; übersteuert, damit ihn auch kleine Lautsprecher zeigen
+    t = np.arange(int(t20 * 2.2 * SR)) / SR; f = bis + (von - bis) * np.exp(-t / .03)
+    return np.tanh(4 * np.sin(2 * np.pi * np.cumsum(f) / SR) * 10 ** (-t / t20)) * np.minimum(t / .002, 1)
+def rollen(von, v):  # Nachrollen: ein Stück Donner, langsamer, dumpf, weich dahinter
+    x = lp(speed(cut(L(B+'thunder_01'), von, von + 1.3, 1.0), v), 450); return x * np.minimum(np.arange(len(x)) / (.15 * SR), 1) ** 2
+def kanone(knall, v, bauch, bv, von, bis, donner_ab):  # harter Knall, tiefer Stoß, Rollen; ohne den zweiten Berg der Explosion, denn die folgt beim Einschlag
+    return mix((klang(lp(schlag(knall, v), 6000), .02, .14), 0, 0), (rohr(von, bis, .26), -3, .001), (klang(lp(schlag(bauch, bv), 1400), .03, .22), -4, .004), (rollen(donner_ab, .82), -9, .12))
+def tor(angel, von, v, qp, riegel, blatt, bv, eisen, ev):  # Riegel springt, die Angel knarrt, solange das Tor schwingt (0,45 s, wie GATE_SWING_SECONDS), dann schlägt das schwere Blatt an und das Eisen klirrt dumpf nach
+    q = lp(hp(speed(cut(L(A + angel), von, von + .44 * v, .01), v), 150), 1600); q *= np.sin(np.pi * np.linspace(.06, .97, len(q))) ** .7
+    return mix((klang(lp(schlag(riegel, .8), 5000), .02, .1), -7, 0), (q, qp, .015), (klang(lp(schlag(blatt, bv), 3500), .06, .3), 0, .43), (klang(lp(schlag(eisen, ev), 5000), .03, .22), -5, .435))
+def kiste(v, riegel, angel, von, deckel, dv, eisen):  # Riegel schnappt, das Scharnier quietscht kurz und hoch (kleiner Deckel), dann klappt das Holz an, der Beschlag klirrt
+    q = lp(hp(speed(cut(L(A + angel), von, von + .27 * v, .01), v), 300), 3200); q *= np.sin(np.pi * np.linspace(.08, .95, len(q)))
+    r = klang(lp(schlag(riegel), 7000), .008, .05)
+    return mix((r, -4, 0), (speed(r, 1.2), -9, .055), (q, -9, .08), (klang(lp(schlag(deckel, dv), 4000), .06, .25), 0, .36), (klang(lp(schlag(eisen, 1.25), 6500), .01, .09), -7, .363))
+def handel(sack, sv, korn, muenzen, mv, bis):  # ein Sack plumpst hin, Körner rieseln, dann werden ein paar schwere Münzen hingezählt; oben gekappt, damit nichts klingelt
+    return mix((klang(lp(schlag(sack, sv), 1600), .1, .35), 0, 0), (klang(lp(speed(L(korn), .6), 3000), .1, .4), -11, .04), (lp(hp(speed(cut(L(muenzen), 0, bis, .12), mv), 400), 5500), -3, .2))
+def portal_anfang():  # Stoß eines riesigen Horns auf D (147 Hz, fast eine Oktave unter dem Ruf der Fähigkeit): drei Stimmen, beim Anschwellen heller; übrig bleiben die Teiltöne von portal_hum (umgebung.py)
+    n = int(4.7 * SR); t = np.arange(n) / SR; g = np.random.default_rng(7); horn = np.zeros(n)
+    zittern = lambda hz, st: st * np.interp(t, np.arange(0, 5, 1 / hz), g.standard_normal(int(5 * hz)))
+    for cent, spaet in ((0, 0), (-4, .02), (3, .035)):
+        s = np.maximum(t - spaet, 0); b = np.interp(s, (0, .02, .08, .8, 1.3, 1.8, 2.6, 3.3), (0, .5, .85, 1, .95, .55, .15, 0)) * (1 + zittern(7, .025))
+        ph = 2 * np.pi * np.cumsum(146.83 * 2 ** ((cent + zittern(5, 3) - 60 * np.exp(-s / .04)) / 1200)) / SR; ph -= ph[int(.6 * SR)]  # bei 0,6 s ziehen alle drei gleich, vorher und nachher schweben sie gegeneinander
+        for k in range(1, 17): horn += np.sin(k * ph) * (.7 if k == 1 else 1) * 10 ** (-(k - 1) * (6 - 4.3 * b) / 20) * b
+    luft = lp(hp(g.standard_normal(n), 500), 2500) * np.interp(t, (0, .012, .06, .2, 1.35, 2.2), (0, 1, .8, .25, .4, 0))
+    summen = sum(np.sin(2 * np.pi * 73.417 * (i + 1) * t + i) * 10 ** (db / 20) for i, db in enumerate((-2, 0, -7, -12))) * np.interp(t, (0, .7, 2.0, 2.8, 4.65), (0, 0, 1, .7, 0)) ** 2
+    x = mix((horn, 0, 0), (luft, -20, 0), (summen, -13, 0))
+    raum = g.standard_normal(int(1.3 * SR)) * 10 ** (-np.arange(int(1.3 * SR)) / (.45 * SR)); raum[:int(.018 * SR)] = 0; raum = lp(hp(raum, 150), 1500)
+    m = n + len(raum); h = np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(raum / np.sqrt((raum ** 2).sum()), m), m)[:n]
+    return (x + .3 * h) * np.minimum((4.7 - t) / 1.0, 1) ** 2 * np.minimum(t / .004, 1)
 def knarz(f, von, bis, v):  # Holz und Sehne unter Spannung: langsam, dumpf, zum Ende hin stärker
     x = lp(speed(cut(L(E + f), von, bis), v), 1700); return x * np.linspace(.25, 1, len(x))
 T = {
@@ -135,12 +170,18 @@ T = {
  'bow_1': (-19, mix((saite(104, 0.13, 1), 0, 0), (speed(L(D+'wood_02'), 1.0), -4, 0), (klang(lp(hp(speed(L(B+'air_03'), 1.1), 900), 4500), .03, .12), -7, .01))),
  'bow_2': (-19, mix((saite(108, 0.12, 1), 0, 0), (speed(L(D+'wood_02'), 0.94), -4, 0), (klang(lp(hp(speed(L(B+'air_03'), 1.18), 900), 4500), .03, .12), -7, .01))),
  'bow_3': (-19, mix((saite(100, 0.14, 1), 0, 0), (speed(L(D+'wood_02'), 1.06), -4, 0), (klang(lp(hp(speed(L(B+'air_03'), 1.04), 900), 4500), .03, .12), -7, .01))),
+ 'crossbow_1': (-21, armbrust(1.0, A+'switch_02', E+'chop', D+'wood_03')),
+ 'crossbow_2': (-21, armbrust(.95, D+'lock_02', D+'wood_05', A+'hit_04')),
+ 'crossbow_3': (-21, armbrust(1.05, A+'switch_01', B+'wood_04', B+'hit_01')),
  'arrow_hit_1': (-21, mix((klang(speed(L(E+'chop'), 1.3), .015, .05), 0, 0), (lp(speed(L(D+'wood_03'), 1.1), 900), -3, .002))),
  'arrow_hit_2': (-21, mix((klang(speed(L(B+'wood_04'), 1.0), .015, .05), 0, 0), (lp(speed(L(D+'wood_05'), .95), 900), -2, .002))),
  'arrow_hit_3': (-21, mix((klang(speed(L(E+'chop'), 1.5), .015, .05), 0, 0), (lp(speed(L(D+'wood_03'), .95), 900), -3, .002), (klang(L(D+'wood_01'), .01, .04), -8, 0))),
  'rocket_1': (-14, mix((L(B+'air_02'), 0, 0), (L(C+'cannon_03'), -2, 0))),
  'rocket_2': (-14, mix((speed(L(B+'air_02'), .88), 0, 0), (L(C+'cannon_05'), -1, 0))),
  'rocket_3': (-14, mix((klang(lp(cut(L(B+'air_01'), .3, 1.4, .5), 9000), .15, .7), 0, 0), (speed(L(C+'cannon_03'), .88), -1, 0), (lp(L(C+'bang_05'), 1500), -4, 0))),
+ 'cannon_1': (-18, kanone(C+'bang_02', .78, C+'cannon_02', .65, 160, 66, .75)),
+ 'cannon_2': (-18, kanone(C+'cannon_05', .72, C+'bang_09', .62, 145, 61, 1.05)),
+ 'cannon_3': (-18, kanone(C+'bang_05', .8, C+'bang_01', .7, 170, 71, 1.3)),
  # Stimmen: ein Treffer tut weh, ein Tod endet mit dem Fall des Körpers
  'pain_1': (-19, ruf('3grunt1', .86)),
  'pain_2': (-19, ruf('3grunt4', .9)),
@@ -207,6 +248,17 @@ T = {
  'break_leaves_1': (-19, mix((klang(lp(L(A+'noise_01'), 8000), .08, .2), 0, 0), (hp(cut(L(E+'cloth4'), 0, .28), 200), -3, 0))),
  'break_leaves_2': (-19, mix((klang(lp(L(A+'noise_02'), 8000), .08, .22), 0, 0), (klang(speed(L(D+'wood_01'), 1.1), .01, .05), -5, .03), (hp(cut(L(E+'cloth2'), 0, .24), 200), -4, 0))),
  'break_leaves_3': (-19, mix((klang(lp(cut(L(A+'paper_04'), 0, .34), 8000), .1, .2), 0, 0), (hp(cut(L(E+'cloth3'), 0, .28), 200), -3, 0), (klang(speed(L(D+'wood_02'), 1.2), .01, .05), -6, .05))),
+ # Tor, Kiste der Räuber, Markt, Portal
+ 'gate_1': (-20, tor('door_01', .80, .62, -8, A+'metal_06', A+'door_close_03', .62, A+'metal_08', .85)),
+ 'gate_2': (-20, tor('door_02', .95, .56, -10, A+'metal_09', A+'door_close_04', .60, A+'metal_06', .62)),
+ 'gate_3': (-20, tor('door_01', .12, .55, -8, B+'metal_06', B+'door_03', .72, A+'metal_09', .75)),
+ 'chest_1': (-20, kiste(1.05, E+'metalLatch', 'door_02', .55, A+'wooded_box_open', .9, A+'metal_06')),
+ 'chest_2': (-20, kiste(1.15, D+'lock_03', 'door_01', .85, A+'wooded_box_open', .82, B+'metal_06')),
+ 'chest_3': (-20, kiste(.98, E+'metalLatch', 'door_01', .05, A+'wooded_box_open', .97, A+'metal_09')),
+ 'trade_1': (-22, handel(E+'dropLeather', .72, G+'SandL1', D+'item_coins_02', .84, .5)),
+ 'trade_2': (-22, handel(E+'cloth3', .8, G+'SandR2', D+'item_coins_03', .74, .42)),
+ 'trade_3': (-22, handel(E+'cloth1', .85, G+'SandL3', D+'item_coins_01', .78, .31)),
+ 'portal_start': (-16, portal_anfang()),
  # Sand und Schnee: dieselben Schritte wie auf Erde, nur weicher und länger (Sand), dumpf und knirschend (Schnee)
  'step_sand_1': (-20, sand('SandL1', .8, 5000)),
  'step_sand_2': (-20, sand('SandR1', .8, 5000)),
@@ -246,4 +298,4 @@ T = {
 }
 z = sys.argv[1]; os.makedirs(z, exist_ok=True)
 for n, (l, x) in T.items():
-    if not sys.argv[2:] or n in sys.argv[2:]: save(z, n, x, l, 1.2 if n.startswith('explosion') else 0.3 if n.startswith('rocket') else 0.03)
+    if not sys.argv[2:] or n in sys.argv[2:]: save(z, n, x, l, 1.2 if n.startswith('explosion') else 0.3 if n.startswith(('rocket', 'cannon')) else 0.5 if n == 'portal_start' else 0.03)

@@ -55,16 +55,16 @@ class Driver extends "res://_schau/helfer.gd":
 		var o := Vector3i(w._player.global_position.floor()); var data: Dictionary = w._buildings_data[id].duplicate(); data.erase("cost"); data.erase("spawns")
 		w._on_building_placed(BuildMode.place(id, data, Vector3i(o.x + x, w._world_access.ground_y(o.x + x, o.z + z, o.y + 12, 30), o.z + z), w._village, null, w._world_access, w.get_node("Buildings"), id == "hut"))
 
-	## Umgebung ohne Musik, wie das Spiel sie selbst wählt: am Start, acht Blöcke tiefer, neben einem Lager. Die Nacht wird von Hand gewählt.
+	## Umgebung ohne Musik, wie das Spiel sie selbst wählt: am Start, acht Blöcke tiefer, neben einem Lager. Nacht und Portal werden von Hand gewählt.
 	## „Naht“: je zwei Sekunden vor und nach dem Ende der Schleife.
 	func _umgebung(w: Node, n: Sounds) -> void:
 		var o: Vector3 = w._player.global_position; w._player.set_physics_process(false)
-		for ort: Array in [["draußen", 0.0], ["unter Tage", -8.0], ["am Dorf", 0.0], ["Nacht", 0.0]]:
+		for ort: Array in [["draußen", 0.0], ["unter Tage", -8.0], ["am Dorf", 0.0], ["Nacht", 0.0], ["Portal", 0.0]]:
 			w._player.global_position = o + Vector3.UP * ort[1]
 			if ort[0] == "am Dorf": _haus(w, "storehouse", 5, -8)
-			if ort[0] == "Nacht":
+			if ort[0] in ["Nacht", "Portal"]:
 				for t: Node in w.get_children(): if t is Timer: t.stop()
-				Sounds.surround("night")
+				Sounds.surround("night" if ort[0] == "Nacht" else "portal_hum")
 			await _sec(6.0)
 			print("* ", (await _aufnehmen("Umgebung %s (%s)" % [ort[0], n._around], 20.0))[1])
 			n._loops[n._around].seek(n._loops[n._around].stream.get_length() - 2.0); await _aufnehmen("Naht " + n._around, 3.5)

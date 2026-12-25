@@ -55,11 +55,20 @@ build_2             D wood_03.ogg
 build_3             B sfx100v2_wood_04.ogg
 building_destroyed  A slam_02.ogg + D stones_03.ogg + D stones_02.ogg + C cannon_02.ogg
 building_done       A bell_01.ogg
+cannon_1            C bang_02.ogg + C cannon_02.ogg + B sfx100v2_thunder_01.ogg + eigene Arbeit (berechnet)
+cannon_2            C cannon_05.ogg + C bang_09.ogg + B sfx100v2_thunder_01.ogg + eigene Arbeit (berechnet)
+cannon_3            C bang_05.ogg + C bang_01.ogg + B sfx100v2_thunder_01.ogg + eigene Arbeit (berechnet)
+chest_1             E metalLatch.ogg + A door_02.ogg + A wooded_box_open.ogg + A metal_06.ogg
+chest_2             D lock_03.ogg + A door_01.ogg + A wooded_box_open.ogg + B sfx100v2_metal_06.ogg
+chest_3             E metalLatch.ogg + A door_01.ogg + A wooded_box_open.ogg + A metal_09.ogg
 click               F click_002.ogg
 convert             A glass_02.ogg + A glass_04.ogg + D spell_02.ogg
 craft_1             D wood_03.ogg + A tools_02.ogg
 craft_2             D wood_05.ogg + B sfx100v2_wood_hit_03.ogg + A tools_04.ogg
 craft_3             D wood_03.ogg + D wood_05.ogg + A tools_03.ogg
+crossbow_1          A switch_02.ogg + B sfx100v2_hit_02.ogg + E chop.ogg + D wood_03.ogg + B sfx100v2_air_03.ogg
+crossbow_2          D lock_02.ogg + B sfx100v2_hit_02.ogg + D wood_05.ogg + A hit_04.ogg + B sfx100v2_air_03.ogg
+crossbow_3          A switch_01.ogg + B sfx100v2_hit_02.ogg + B sfx100v2_wood_04.ogg + B sfx100v2_hit_01.ogg + B sfx100v2_air_03.ogg
 denied              E bookPlace3.ogg
 enchant             D spell_02.ogg
 explosion_1         C cannon_01.ogg + B sfx100v2_thunder_01.ogg
@@ -72,6 +81,9 @@ frost               eigene Arbeit (berechnet)
 furnace_1           D spell_fire_06.ogg + A metal_01.ogg
 furnace_2           D spell_fire_04.ogg + A metal_04.ogg
 furnace_3           D spell_fire_03.ogg + A metal_07.ogg
+gate_1              A metal_06.ogg + A door_01.ogg + A door_close_03.ogg + A metal_08.ogg
+gate_2              A metal_09.ogg + A door_02.ogg + A door_close_04.ogg + A metal_06.ogg
+gate_3              B sfx100v2_metal_06.ogg + A door_01.ogg + B sfx100v2_door_03.ogg + A metal_09.ogg
 great_heal          eigene Arbeit (berechnet)
 heal                eigene Arbeit (berechnet)
 hit_building_1      B sfx100v2_wood_hit_01.ogg
@@ -171,6 +183,8 @@ player_pain_1       J yell12.ogg
 player_pain_2       J yell13.ogg
 player_pain_3       J 1yell10.ogg
 player_pain_4       J 1yell14.ogg
+portal_hum          eigene Arbeit (berechnet, tools/klang/umgebung.py)
+portal_start        eigene Arbeit (berechnet)
 punch_1             E bookClose.ogg + A hit_04.ogg + eigene Arbeit (berechnet)
 punch_2             E bookPlace2.ogg + A hit_03.ogg + eigene Arbeit (berechnet)
 punch_3             E dropLeather.ogg + B sfx100v2_hit_01.ogg + eigene Arbeit (berechnet)
@@ -221,6 +235,9 @@ swing_3             eigene Arbeit (berechnet)
 throw_1             B sfx100v2_air_03.ogg
 throw_2             B sfx100v2_air_03.ogg
 tool_broken         B sfx100v2_wood_03.ogg
+trade_1             E dropLeather.ogg + G Fantozzi-SandL1.ogg + D item_coins_02.ogg
+trade_2             E cloth3.ogg + G Fantozzi-SandR2.ogg + D item_coins_03.ogg
+trade_3             E cloth1.ogg + G Fantozzi-SandL3.ogg + D item_coins_01.ogg
 underground         eigene Arbeit (berechnet, tools/klang/umgebung.py)
 unit_died_1         A hit_03.ogg + E cloth1.ogg + J 1yell7.ogg + A slam_02.ogg
 unit_died_2         A hit_04.ogg + E cloth2.ogg + J yell3.ogg + A slam_02.ogg
