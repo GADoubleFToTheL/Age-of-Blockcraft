@@ -39,8 +39,9 @@ class Driver extends "res://_schau/helfer.gd":
 	## Sekunden stürzt sie ein. PAARE-mal (Vorgabe 24) im Wechsel SEK Sekunden (Vorgabe 2) mit und ohne: kurz und oft, dann hebt sich auf, was nebenher läuft.
 	## Auf vollem Rechner schwankt der Kampf trotzdem mehr, als die Wirkungen kosten. RUHE=1 misst sie dann genauer: Alle stehen still, die Treffer kommen von
 	## hier, 70 je Sekunde wie im Kampf. Was mit Wirkungen dazukommt, wird durch die Kosten des Kampfes ohne sie geteilt, der dazwischen immer wieder läuft.
-	## Aufruf: TEIL=kampf SAAT=1 EXTRA="--headless --fixed-fps 60 --disable-render-loop". Fürs Zeichnen mit Bild: PAARE=6 SEK=1 RES=960x540 EXTRA="--fixed-fps 60".
-	## Dort zählt die Zahl „alle Fäden“: Ohne Grafikkarte zeichnet das Programm selbst. Gezählt wird Rechenzeit, sie hängt kaum daran, was der Rechner sonst tut.
+	## Aufruf: TEIL=kampf SAAT=1 EXTRA="--headless --fixed-fps 60 --disable-render-loop".
+	## Das Zeichnen misst derselbe Aufruf mit Bild: PAARE=12 RES=960x540 EXTRA="--fixed-fps 60". Die Schlacht hält sechsmal an, je zehn Schritte später nach
+	## einer Explosion, und die Wirkungen gehen im selben Bild an und aus. Ohne Grafikkarte zeichnet das Programm selbst, darum zählen alle Fäden.
 	const WARM: int = 150  # Spielschritte, bis so viele umfallen und liegen wie danach auch
 	func _env(name: String, otherwise: float) -> float:
 		return float(OS.get_environment(name)) if OS.get_environment(name) != "" else otherwise
@@ -54,10 +55,11 @@ class Driver extends "res://_schau/helfer.gd":
 		var parts: PackedStringArray = FileAccess.open("/proc/self/stat", FileAccess.READ).get_line().split(" "); return (float(parts[13]) + float(parts[14])) * 10.0
 	func _kampf() -> void:
 		seed(int(OS.get_environment("SAAT"))); var w: Node = await _start("Normal", "Krieger"); GameSession.slot = 0; w._autosave_seconds = 0.0
-		get_tree().root.disable_3d = true; if DisplayServer.get_name() != "headless": w._viewer.view_distance = 80  # ohne Grafikkarte dauert ein Bild sonst zu lange
+		get_tree().root.disable_3d = true  # beim Vorlauf braucht es kein Bild
 		var o: Vector3 = Vector3(await _flat(w, 14)) + Vector3(0.5, 0.05, 0.5); var sides: Array[Village] = [w._village, w._ai.village]; w._player._protected_left = 1e9; w._player._head.rotation.x = -0.15
 		var kinds: Array[String] = ["clubman", "spearman", "swordsman", "archer", "pistoleer", "machine_gunner"]; var fighters: Array = [[], []]
-		var order: Array = [1, 0, 0, 1] if _env("RUHE", 0.0) == 0.0 else [1, 0, 0, 1, -1]; var still: Array[bool] = [false]; var fights: Array = []  # 1 = mit, 0 = ohne, -1 = der Kampf zum Teilen
+		var drawn: bool = DisplayServer.get_name() != "headless"
+		var order: Array = [1] if drawn else [1, 0, 0, 1] if _env("RUHE", 0.0) == 0.0 else [1, 0, 0, 1, -1]; var still: Array[bool] = [false]; var fights: Array = []  # 1 = mit, 0 = ohne, -1 = der Kampf zum Teilen
 		var join: Callable = func(side: int) -> void:
 			var unit: Villager = _put(w, sides[side], kinds[randi() % kinds.size()], o + Vector3(randf_range(-8.0, 8.0), 0.0, -4.0 - side * 5.0 - randf() * 3.0)); fighters[side].append(unit)
 			unit.max_health *= 40.0; unit.health = unit.max_health; if not fighters[1 - side].is_empty(): unit.order_attack(fighters[1 - side].pick_random())
@@ -66,7 +68,7 @@ class Driver extends "res://_schau/helfer.gd":
 		await _f(5); await _settled(600.0)
 		for i: int in 25: join.call(0); join.call(1)
 		var plan: Dictionary = w._buildings_data["hut"].duplicate(); plan.erase("cost"); plan.erase("spawns"); var hut: Array[Building] = [null]
-		var stone: Dictionary = w._world_access.blocks["stone"]; var effects: Effects = Effects._node; var ticks: int = int(60.0 * _env("SEK", 2.0)); var sums: Array = [[], []]; var draws: Array = [[], []]; await _f(120)
+		var stone: Dictionary = w._world_access.blocks["stone"]; var effects: Effects = Effects._node; var ticks: int = 0 if drawn else int(60.0 * _env("SEK", 2.0)); var sums: Array = [[], []]; var draws: Array = [[], []]; await _f(120)
 		for part: int in int(_env("PAARE", 24.0)) / 2 * order.size():
 			var kind: int = order[part % order.size()]; var on: int = maxi(kind, 0); Effects._node = effects if on == 1 else null; still[0] = order.size() == 5 and kind >= 0
 			for unit: Villager in fighters[0] + fighters[1]:
@@ -76,10 +78,8 @@ class Driver extends "res://_schau/helfer.gd":
 				for lies: Effects.Fallen in effects._fallen: lies.figure.queue_free()
 				for sticks: Effects.Stuck in effects._stuck: sticks.look.queue_free()
 				effects._fallen.clear(); effects._stuck.clear(); effects._until = [0.0, 0.0]
-			get_tree().root.disable_3d = true  # der Vorlauf braucht kein Bild
 			var from: int = Engine.get_physics_frames() + WARM; var last: int = from - WARM - 1; var cost: float = 0.0; var all: float = 0.0; var worst: float = 0.0; var frames: int = 0
-			while Engine.get_physics_frames() - from < ticks:
-				if Engine.get_physics_frames() >= from - 10: get_tree().root.disable_3d = false
+			while Engine.get_physics_frames() - from < ticks or drawn and Engine.get_physics_frames() % 60 != part * 10 % 60 + 5:
 				if frames == 0 and Engine.get_physics_frames() >= from: cost = _cpu(); all = _threads()
 				for tick: int in range(last + 1, Engine.get_physics_frames() + 1):
 					if tick % 15 == 0: var side: int = tick / 15 % 2; fighters[side].pop_front().take_damage(1e9, w._player); join.call(side)
@@ -95,11 +95,20 @@ class Driver extends "res://_schau/helfer.gd":
 						if tick % 18 == i * 4: Effects.chips(AABB(Vector3(cell), Vector3.ONE), o + Vector3.UP, stone, 2)
 						if tick % 120 == i * 30: Effects.burst(cell, stone)
 				last = Engine.get_physics_frames(); var before: float = _cpu(); await get_tree().process_frame; if cost > 0.0: worst = maxf(worst, _cpu() - before); frames += 1
+			if drawn:
+				get_tree().paused = true; get_tree().root.disable_3d = false; await _shot("kampf_%d" % part, 40 if part == 0 else 6)  # das erste Bild richtet noch alles ein
+				var bright: Array = w.find_children("*", "MeshInstance3D", true, false).filter(func(mesh: MeshInstance3D) -> bool: return mesh.material_overlay == Figure.white)
+				for shown: int in [1, 0, 0, 1, 1, 0, 0, 1]:
+					effects.visible = shown == 1
+					for mesh: MeshInstance3D in bright: mesh.material_overlay = Figure.white if shown == 1 else null
+					await _f(3); all = _threads(); await _f(3); draws[shown].append((_threads() - all) / 3.0)
+				print("* Halt %d: %d Liegende, ohne / mit %s ms je Bild" % [part, effects._fallen.size(), ", ".join(range(-4, 0).map(func(i: int) -> String: return "%.0f / %.0f" % [draws[0][i], draws[1][i]]))])
+				get_tree().root.disable_3d = true; get_tree().paused = false; continue
 			cost = (_cpu() - cost) / (Engine.get_physics_frames() - from); all = (_threads() - all) / frames
 			if kind < 0: fights.append(cost)
 			else: sums[on].append(cost); draws[on].append(all)
 			print("* %s %s: %.2f ms je Spielschritt, längstes Bild %.0f ms, alle Fäden %.1f ms je Bild, %d Leute" % ["Ruhe" if still[0] else "Kampf", ["ohne", "mit"][on], cost, worst, all, fighters[0].size() + fighters[1].size()])
-			if on == 1 and DisplayServer.get_name() != "headless": await _shot("kampf_%d" % part, 20)  # ein Drittel Sekunde nach der letzten Explosion: Wie viel verdeckt der Rauch?
+		if drawn: print("* Zeichnen: ohne %.0f, mit %.0f ms je Bild = %+.1f %% (± %.1f)" % _more(draws)); get_tree().quit(0); return
 		Effects._node = effects; var more: Array = _more(sums)
 		if not fights.is_empty():
 			var fight: float = fights.reduce(func(a: float, b: float) -> float: return a + b) / fights.size()
