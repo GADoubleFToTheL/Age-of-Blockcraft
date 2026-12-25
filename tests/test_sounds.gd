@@ -153,7 +153,12 @@ func test_windows_map_and_bow_answer() -> void:
 	ability.pressed = true
 	player._handle_ability_input(ability)
 	assert_array(_heard()).contains(["denied"])  # beim Bauen gehen Fähigkeiten nicht, und das hört man
+	player._interaction._place_selected()
+	assert_array(_heard()).contains(["denied"])
 	player._build_mode.set_active(false)
+	player.inventory.select(range(9).filter(func(i: int) -> bool: return player.inventory.get_slot(i).is_empty())[0])
+	player._interaction._place_selected()
+	assert_array(_heard()).contains(["denied"])  # mit leerer Hand auch
 	player.inventory.add("bow", 1)
 	player.inventory.select(range(9).filter(func(i: int) -> bool: return player.inventory.get_slot(i).get("item") == "bow")[0])
 	_heard()
@@ -254,7 +259,8 @@ func test_every_input_has_an_answer() -> void:
 	var answers: Dictionary = {"jump": "jump", "mine": "swing", "place": "place_stone", "release_mouse": "book_open", "inventory": "bag_open",
 		"inventory_select": "item_take", "inventory_one": "item_take", "build": "book_open", "map_view": "map_open", "map_select": "selected",
 		"map_command": "order", "follow": "order", "research": "book_open", "interact": "book_open", "magic": "book_open", "class_tree": "book_open",
-		"attack_target": "order_attack", "release_units": "order", "hotbar_next": "hotbar", "hotbar_prev": "hotbar"}
+		"attack_target": "order_attack", "release_units": "order", "store_group": "order", "rotate_building": "click",
+		"hotbar_next": "hotbar", "hotbar_prev": "hotbar"}
 	for i: int in range(1, 10):
 		answers["hotbar_%d" % i] = "hotbar"
 	for side: String in ["forward", "back", "left", "right"]:
@@ -583,7 +589,7 @@ func test_surroundings_fade_into_each_other() -> void:
 	_node.set_process(true)
 
 
-## Unter Tage, nahe am Dorf oder draußen: Es zählt, wo man hört. Am Rand bleibt es, wie es war.
+## Unter Tage, nahe am Dorf oder draußen, nachts mit Grillen: Es zählt, wo man hört. Am Rand bleibt es, wie es war.
 func test_where_you_listen_decides_the_surroundings() -> void:
 	GameSession.load_save = false
 	var world: Node = auto_free(WORLD.instantiate())
@@ -605,6 +611,11 @@ func test_where_you_listen_decides_the_surroundings() -> void:
 		world._around = case[2]
 		player._place_head(Vector3(0.5, height + 1.0 - case[0] - player._eye_height, 0.5))
 		assert_str(world._surroundings()).override_failure_message("%s: nicht %s, sondern %s" % [case, case[3], world._surroundings()]).is_equal(case[3])
+	world._daylight.hold(0.86)
+	for case: Array in [[-1.6, 200, "night"], [-1.6, 10, "village"], [4.0, 200, "underground"]]:  # die Grillen zirpen nur draußen
+		house.origin.x = case[1]
+		player._place_head(Vector3(0.5, height + 1.0 - case[0] - player._eye_height, 0.5))
+		assert_str(world._surroundings()).is_equal(case[2])
 	world._around = "underground"
 	player._set_map_view(true)  # die Figur steht im Stollen, gehört wird über der Bildmitte, auch wenn deren Ohr noch im Schacht hängt
 	assert_str(world._surroundings()).is_not_equal("underground")

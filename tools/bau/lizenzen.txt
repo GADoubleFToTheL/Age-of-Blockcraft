@@ -2,8 +2,16 @@ Lizenzen der Bestandteile von Age of Blockcraft
 
 === Eigene Grafiken ===
 
-Die Bilder der Blöcke, Gegenstände und Fähigkeiten, alle Gebäude, alle Figuren (Körper, Kleidung, Gesichter)
-und die Waffen der Soldaten sind eigene, mit KI-Hilfe berechnete Arbeit.
+Die Bilder der Blöcke, Gegenstände und Fähigkeiten, alle Gebäude, alle Figuren (Körper, Kleidung, Gesichter),
+die Waffen der Soldaten und die Rahmen, Knöpfe und Zeichen der Fenster sind eigene, mit KI-Hilfe berechnete Arbeit.
+
+=== Schriften ===
+
+Lizenz: SIL Open Font License 1.1, Wortlaut unten bei „OFL-1.1“. Beide Schriften sind unverändert.
+Grenze (Überschriften)
+  Copyright 2019, The Grenze Project Authors (https://github.com/Omnibus-Type/Grenze)
+Signika (Lesetext)
+  Copyright 2018 The Signika Project Authors (https://github.com/googlefonts/Signika)
 
 === Grafiken von Kenney (www.kenney.nl) ===
 

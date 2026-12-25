@@ -19,6 +19,7 @@ const HELD_FOV: float = 80.0  ## … bei diesem Blickfeld (Grad), siehe _apply_o
 const GRIPS: Dictionary[String, Array] = {  ## Art -> Ort des Gegenstands, Drehung (Grad), Faust daneben, wohin der Unterarm zeigt, Rollen (Grad)
 	"empty": [Vector3.ZERO, Vector3.ZERO, Vector3(0.0, 0.02, -0.02), Vector3(-0.38, 0.42, -0.82), 10.0],
 	"thing": [Vector3(0.0, 0.045, 0.0), Vector3.ZERO, Vector3(0.03, -0.08, 0.03), Vector3(-0.38, 0.42, -0.82), 10.0],
+	"torch": [Vector3.ZERO, Vector3.ZERO, HeldItem.MODEL_PLACE, Vector3(-0.38, 0.42, -0.82), 10.0],
 	"tool": [Vector3(0.09, -0.09, -0.10), Vector3(-25.0, 50.0, 0.0), Vector3.ZERO, Vector3(-0.42, 0.42, -0.80), 15.0],
 	"bow": [Vector3(0.06, 0.0, -0.28), Vector3(-10.0, 55.0, -5.0), Vector3(0.10, 0.0, 0.09), Vector3(-0.22, 0.55, -0.80), 0.0],
 	"gun": [Vector3(0.0, 0.0, -0.20), Vector3.ZERO, Vector3(0.0, -0.05, 0.17), Vector3(-0.25, 0.42, -0.87), 0.0]}
@@ -416,7 +417,8 @@ func _physics_process(delta: float) -> void:
 			_hurt.wake()
 		return
 	if _uses_building and not Combat.is_alive(_used_building):
-		_set_window(null)  # das Gebäude wurde zerstört: sein Fenster geht zu
+		_set_window(null)
+		_hud.show_hint("Dieses Gebäude wurde gerade zerstört", 4.0)  # sonst verschwände das Fenster ohne ein Wort
 	buffs.tick(delta)
 	abilities.tick(delta)
 	_since_hit += delta
@@ -610,6 +612,8 @@ func _update_held() -> void:
 				_muzzle = Models.muzzle_of(_held)
 		elif not item.is_empty():
 			_held = HeldItem.create(item, _blocks)
+			if not _held is MeshInstance3D:
+				kind = "torch"
 		if _held != null:
 			_held.position += GRIPS[kind][0]
 			_hand.add_child(_held)

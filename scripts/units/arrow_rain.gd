@@ -37,7 +37,8 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	_wave += 1
-	Sounds.at("bow", global_position)
+	if _wave > 1:  # beim ersten klingt die Fähigkeit selbst
+		Sounds.at("bow", global_position)
 	for i: int in ARROWS:
 		var side: Vector2 = Vector2.from_angle(randf() * TAU) * sqrt(randf()) * float(_ability["radius"])  # sqrt: überall gleich dicht
 		var top: Vector3 = global_position + Vector3(side.x, HEIGHT + randf() * 2.0, side.y)

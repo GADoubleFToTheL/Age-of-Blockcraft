@@ -4,8 +4,9 @@ extends GdUnitTestSuite
 
 const WORLD: PackedScene = preload("res://scenes/world.tscn")
 const SAVES: String = "res://tests/saves"
-## Bei diesem Schritt geht die Einführung weiter, sonst beim ersten. Wo 4 steht, hat das Dorf schon ein Lager.
-const FIRST_STEP: Dictionary = {"leute_warten.sav": 4, "mit_klasse_44min.sav": 4, "mit_pruefzahl.sav": 4, "einfuehrung_fertig.sav": 11}
+## Bei diesem Schritt geht die Einführung weiter, sonst beim ersten. Wo 4 steht, hat das Dorf schon ein Lager, wo 2 steht, die Figur Holz.
+const FIRST_STEP: Dictionary = {"leute_warten.sav": 4, "mit_klasse_44min.sav": 4, "mit_pruefzahl.sav": 4, "mit_fackeln.sav": 2, "einfuehrung_fertig.sav": 11,
+	"haus_gedreht_gruppe.sav": 4}
 
 
 func before() -> void:
@@ -49,14 +50,19 @@ func test_old_saves_still_load() -> void:
 			assert_int(village.people().size()).override_failure_message(file + ": Leute fehlen").is_equal((before_load["units"] as Array).size())
 			for u: int in village.people().size():
 				assert_float((village.people()[u] as Villager).health).is_equal(float(before_load["units"][u]["health"]))
+				assert_int((village.people()[u] as Villager).group).is_equal(int(before_load["units"][u].get("group", 0)))  # früher gab es keine Gruppen
 			for b: int in village.buildings.size():
 				var old: Dictionary = before_load["buildings"][b]
 				assert_int((village.buildings[b] as Building).waiting).is_equal(int(old.get("waiting", 0)))
+				assert_int((village.buildings[b] as Building).turn).is_equal(int(old.get("turn", 0)))  # früher ließ sich nichts drehen
+				assert_float((village.buildings[b] as Building)._paid / village.buildings[b].max_health) \
+					.is_equal_approx(float(old.get("paid", 0.0)) / float(old.get("max_health", 1.0)), 0.001)  # schon bezahlte Reparatur
 				if old["id"] == "storehouse" and not old.has("max_health"):  # früher hatte ein Lager 300 Leben
 					assert_float(village.buildings[b].health / village.buildings[b].max_health) \
 						.override_failure_message(file + ": Lager beschädigt").is_equal_approx(float(old["health"]) / 300.0, 0.001)
 			assert_dict(village.stock).is_equal(before_load["stock"])
 			assert_int(village.research.age).is_equal(int(before_load["research"]["age"]))
+		assert_dict(world._lights.torches).is_equal(saved.get("lights", {}))
 		assert_vector(world._player.global_position).is_equal_approx(saved["player"]["position"], Vector3.ONE * 0.1)
 		assert_float(world._play_time).is_equal(float(saved["play_time"]))
 		# Meldet die Welt hier etwas als fehlend, wurde es aus data/ entfernt. Dann stimmt ihr Hinweis nicht mehr (World._missing).

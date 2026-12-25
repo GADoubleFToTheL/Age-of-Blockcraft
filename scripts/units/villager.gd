@@ -56,6 +56,7 @@ var village: Village
 var health: float = 1.0
 var max_health: float = 1.0
 var buffs := Buffs.new()  ## Wirkungen auf Zeit, z. B. aus einer Fähigkeit der Figur
+var group: int = 0  ## Gruppe (1 bis 9), als die der Spieler ihn sich gemerkt hat; 0 = keine
 
 var _data: Dictionary
 var _world: WorldAccess
@@ -106,6 +107,7 @@ var _sight_blocked: bool = false  ## Schütze: ein Block ist in der Schussbahn, 
 var _foe: Node3D  ## wen er angreift
 var _siege: Node3D  ## das Gebäude, an dem er war, bevor er sich wehrte; null = keins
 var _after_attack: State = State.IDLE  ## was er nach dem Kampf wieder tut
+var _march: Variant = null  ## Vorrücken: bis dorthin (Vector3) greift er an, was er sieht; null = er geht nur hin
 var _attack_left: float = 0.0  ## Sekunden bis zum nächsten Schlag
 var _since_fight: float = 0.0  ## Sekunden seit dem letzten Treffer oder eigenen Schlag
 var _scan_left: float = 0.0
@@ -173,7 +175,7 @@ func save_state() -> Dictionary:
 	elif _ordered:
 		order = "stay"
 	return {"id": unit_id, "position": global_position, "health": health, "carried": carried.duplicate(), "job": job,
-		"order": order, "center": _work_center}
+		"order": order, "center": _work_center, "group": group}
 
 
 ## Nach setup(). leader: die Figur, der er folgt (Befehl "follow").
@@ -181,6 +183,7 @@ func load_state(state: Dictionary, leader: Node3D) -> void:
 	health = clampf(float(state.get("health", max_health)), 1.0, max_health)
 	Combat.show_health(_health_bar, health / max_health, village)
 	carried = (state.get("carried", {}) as Dictionary).duplicate()
+	group = int(state.get("group", 0))
 	match String(state.get("order", "")):
 		"follow":
 			if leader != null:
@@ -289,6 +292,7 @@ func release() -> void:
 func _take_order() -> void:
 	_ordered = true
 	_wanted_item = ""
+	_march = null
 	_has_work_center = false  # eine alte Arbeitsstelle gilt nicht mehr (order_work setzt die neue danach)
 
 
@@ -297,6 +301,12 @@ func order_move(point: Vector3) -> void:
 	_take_order()
 	_goal = point if village == null else Building.beside(point, village.all_buildings())
 	_start_walk(State.MOVE)
+
+
+## Vorrücken: hingehen und unterwegs alles angreifen, was in Sicht kommt. Danach geht es weiter bis zum Ziel.
+func order_advance(point: Vector3) -> void:
+	order_move(point)
+	_march = _goal
 
 
 ## Hingehen und bauen oder reparieren, bis dort nichts mehr zu tun ist; danach zurück an die eigene Arbeit.
@@ -350,13 +360,13 @@ func _attack(target: Node3D, afterwards: State) -> void:
 	_start_walk(State.ATTACK)
 
 
-## Ausschau halten: Wer bereitsteht oder folgt, greift das Nächste in Sichtweite an. Wer ein Gebäude angreift, wendet sich
+## Ausschau halten: Wer bereitsteht, folgt oder vorrückt, greift das Nächste in Sichtweite an. Wer ein Gebäude angreift, wendet sich
 ## zuerst Kämpfern zu und macht danach dort weiter: Sonst brächte ein einziger Verteidiger den ganzen Trupp um.
 ## Für die Angreifer des Gegner-Volks (raid) entscheidet AiVillage.
 func _look_out() -> void:
 	var siege: Node3D = null
 	var targets: Array[Node3D] = []
-	if _state == State.IDLE or _state == State.FOLLOW:
+	if _state == State.IDLE or _state == State.FOLLOW or (_state == State.MOVE and _march != null):
 		targets = Combat.targets_of(village.enemies)
 	elif foe() is Building and not self in village.raid:
 		siege = _foe
@@ -565,6 +575,8 @@ func _physics_process(delta: float) -> void:
 					_attack(_siege, _after_attack)
 				else:
 					_foe = null
+					if _march != null:
+						_goal = _march  # stand auf dem Gegner
 					_start_walk(_after_attack)
 			else:
 				var box: AABB = Combat.box_of(_foe)
@@ -673,7 +685,7 @@ func _find_target() -> Variant:
 	if _method == "trees":
 		var home: Vector3 = _work_center if _has_work_center else _home_position()
 		target = find_tree(_world.generator, home, TREE_SEARCH_RADIUS if village == null else village.tree_radius,
-			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log", _ignored.merged(_world.growing_trees).merged(_taken_trees()))
+			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log" and not _carries_torch(pos), _ignored.merged(_world.growing_trees).merged(_taken_trees()))
 		if target != null:
 			_goal = Vector3(target.x + 0.5, _tree_base_of(target).y, target.z + 0.5)  # er steht am Fuß, auch wenn unten schon gefällt ist
 		else:
@@ -727,22 +739,26 @@ func _find_deposit() -> Variant:
 	var cell: Vector3i = found
 	_deposit_cell = cell
 	for i: int in 3:
-		var above: String = _world.block_at(cell + Vector3i.UP)
-		if above.is_empty() or bool(_world.blocks.get(above, {}).get("plant", false)):
+		if not _world.is_ground(cell + Vector3i.UP):  # Laub, Stamm und Fackel sind keine Deckschicht
 			break
 		cell += Vector3i.UP
 	return cell
 
 
-## Stelle, an der er nicht abbauen soll: daran schon gescheitert, oder unter einem Gebäude.
+## Stelle, an der er nicht abbauen soll: daran schon gescheitert, unter einem Gebäude oder einer Fackel (auch auf der Deckschicht darüber).
 func _deposit_blocked(cell: Vector3i) -> bool:
-	if _bad_deposits.has(cell):
+	if _bad_deposits.has(cell) or range(4).any(func(i: int) -> bool: return _carries_torch(cell + Vector3i.UP * i)):
 		return true
 	for building: Node3D in village.all_buildings():
 		var other := building as Building
 		if BuildMode.edit_area(other.origin, other.size).grow(1.0).has_point(Vector3(cell) + Vector3(0.5, 0.5, 0.5)):
 			return true
 	return false
+
+
+## Steht auf diesem Block eine Fackel? Sie fiele mit ihm.
+func _carries_torch(cell: Vector3i) -> bool:
+	return _world.is_torch(cell + Vector3i.UP)
 
 
 ## Bäume, an denen schon ein anderer aus dem Dorf arbeitet oder zu denen er unterwegs ist (Fußpunkt -> true).
@@ -829,9 +845,11 @@ func _start_quarry() -> bool:
 	var y: int = _world.ground_y(start.x, start.z, center.y + 20, 60)
 	if y < -999 or not _world.is_loaded(Vector3i(start.x, y, start.z), 3):
 		return false
-	if _quarry_blocked(Vector3i(start.x, y, start.z), direction):
-		return false  # würde unter einem Gebäude graben; beim nächsten Mal andere Richtung
-	_quarry_origin = Vector3i(start.x, y, start.z)
+	var origin := Vector3i(start.x, y, start.z)
+	if _quarry_blocked(origin, direction) or range(1, _stair_limit() + 1).any(func(step: int) -> bool:
+			return quarry_step_blocks(origin, direction, step).any(_carries_torch)):
+		return false  # würde unter einem Gebäude oder einer Fackel graben; beim nächsten Mal andere Richtung
+	_quarry_origin = origin
 	_quarry_fails = 0
 	_quarry_direction = direction
 	_quarry_step = 1
@@ -1203,7 +1221,7 @@ func _begin_mining(cell: Vector3i, resume: State) -> void:
 
 func _mine(delta: float) -> void:
 	var block_name: String = _world.block_at(_mine_cell)
-	if block_name.is_empty():
+	if block_name.is_empty() or _world.is_torch(_mine_cell):  # inzwischen hat jemand anderes gegraben und dort eine Fackel aufgestellt
 		_after_mining()
 		return
 	if _mine_locked(block_name):

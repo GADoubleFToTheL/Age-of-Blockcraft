@@ -32,7 +32,7 @@ Alles wirkt sofort und ist beim nächsten Start noch da.
   Fenster und zurück.
 - ALLGEMEIN: Größe von Schrift und Knöpfen, Blickfeld, wie schnell die Maus
   dreht, hoch und runter umkehren, Lautstärke (Gesamt, Geräusche, Musik),
-  Kasten "Nächster Schritt" an oder aus.
+  Helligkeit bei Nacht und unter der Erde, Kasten "Nächster Schritt" an oder aus.
 - GRAFIK: Ruckelt das Spiel, nimm "Niedrig". Läuft es flüssig, probier "Hoch".
   Einzeln umstellen kannst du Sichtweite, Schatten, Kantenglättung, Auflösung
   der Welt und Bilder pro Sekunde.
@@ -58,12 +58,23 @@ TREFFER SIEHT MAN JETZT (neu)
 - Wirst du selbst getroffen, wird der Bildrand kurz rot. Das Bild wackelt nicht.
 - Wirst du besiegt, wird es kurz schwarz. Danach stehst du an deinem Lager.
 
-TAGESZEITEN UND DUNKLE STOLLEN (neu)
-------------------------------------
+TAG, NACHT UND DUNKLE STOLLEN (neu)
+-----------------------------------
 - Die Sonne wandert: Ein Tag dauert 15 Minuten. Er beginnt golden am Morgen,
   wird mittags hell und abends orange. Die Schatten wandern mit.
 - Am Himmel ziehen Wolken.
-- Eine dunkle Nacht gibt es noch nicht. Auf die Dämmerung folgt der Morgen.
+- Nach der Dämmerung kommt die Nacht: blau, mit Mond, Sternen und Grillen.
+  Deine Figur trägt dann von selbst Licht. Nach knapp vier Minuten geht die
+  Sonne wieder auf. Das Menü (Esc) hält die Zeit an.
+- In den Dörfern gehen abends die Lichter an, auch beim Gegner. Baustellen
+  bleiben dunkel.
+- FACKELN (nach der Forschung "Feuer"): Holz über Stock ins Raster legen,
+  das gibt drei Stück. Setzen wie einen Block, auf festen Boden oder Holz.
+  Zeigst du auf eine Wand, steht sie unten davor. Ein Schlag nimmt sie
+  wieder mit. Man läuft einfach hindurch. Deine Leute graben nicht unter
+  ihr. Gräbst du selbst den Boden darunter weg oder baust ein Haus darüber,
+  ist sie verloren.
+- Zu dunkel? Esc, "Einstellungen", "Allgemein": Regler "Helligkeit".
 - Unter der Erde wird es dunkel: hinter dem Eingang nach und nach, nach
   fünf Blöcken ganz. Deine Figur trägt dort von selbst Licht.
 - Stein im Schatten ist jetzt grau statt bläulich.
@@ -114,8 +125,28 @@ Bisher blieb ein beschädigtes Haus für immer beschädigt.
 - Es kostet Rohstoffe aus dem Dorf-Vorrat, für ein halb zerstörtes Haus ein
   Viertel des Baupreises. Was es kostet oder was fehlt, steht im Fenster des
   Hauses (Klick darauf in der Karte).
-- Das Rote Volk repariert auch. Sein Lager allein nach und nach zu zerstören
-  geht jetzt kaum noch: Bring Soldaten mit.
+- Das Rote Volk repariert auch. Sein Lager allein zu zerstören geht jetzt
+  kaum noch (im Test stand es nach 28 Minuten immer noch): Bring Soldaten mit.
+
+HÄUSER DREHEN (neu)
+-------------------
+Bisher schauten alle Häuser in dieselbe Richtung.
+- Beim Bauen siehst du jetzt das Haus selbst im grünen Kasten stehen. Y dreht
+  es, viermal ergibt wieder den Anfang. Das geht in der Karte und bei der
+  Figur, und die Richtung bleibt für das nächste Haus.
+- Ein Haus, das schon steht, lässt sich nicht mehr drehen.
+
+SOLDATEN FÜHREN (neu)
+---------------------
+Bisher liefen beim Rahmen die Sammler mit in den Kampf, und jeden Trupp
+musstest du jedes Mal neu zusammensuchen. In der Karte (Tab) gilt jetzt:
+- Rahmen ziehen wählt nur die Soldaten aus, wenn welche darin sind. Die Sammler
+  arbeiten weiter. Willst du Sammler, zieh den Rahmen ohne Soldaten.
+- Strg und eine Zahl (1 bis 9) merkt sich die Auswahl als Gruppe. Die Zahl
+  allein wählt sie wieder aus, auch nach dem Laden.
+- G lässt die Soldaten dorthin vorrücken, wo die Maus steht. Unterwegs greifen
+  sie alles an, was sie sehen, und gehen danach weiter. Mit Rechtsklick gehen
+  sie wie bisher an Gegnern vorbei.
 
 EIGENE FIGUREN (neu)
 --------------------
@@ -558,8 +589,8 @@ TÖNE UND MUSIK
   Einen Block setzen klingt dumpfer als ihn abbauen.
 - Alles, was du tust, klingt: springen, aufkommen, Fenster öffnen, Sachen
   nehmen und ablegen, herstellen. Klopft es dumpf, geht etwas gerade nicht.
-- Ganz still ist es nie: Draußen hörst du Wind und Vögel, unter der Erde
-  dumpfes Rauschen und Tropfen, nahe am Dorf Feuer und Treiben.
+- Ganz still ist es nie: Draußen hörst du Wind und Vögel, nachts Grillen, unter
+  der Erde dumpfes Rauschen und Tropfen, nahe am Dorf Feuer und Treiben.
 - Musik: elf ruhige Stücke in zufälliger Reihenfolge, dazwischen kurze Pausen.
   Wird in deiner Nähe gekämpft, wechselt sie zu Kampfmusik. Eine halbe Minute
   nach dem letzten Treffer wird es wieder ruhig.
@@ -588,6 +619,7 @@ I                Inventar öffnen/schließen, mit kleinem Raster zum Herstellen
 B                Bau-Modus: Lager bauen (kostet 20 Holz)
                  grüner Kasten = hier geht's, Linksklick setzt die Baustelle,
                  B oder Esc bricht ab
+Y                das Haus beim Bauen drehen
 F                ausgewählte Dorfbewohner folgen dir (nochmal F: stehen bleiben)
 G                ausgewählte Soldaten greifen an, worauf du zielst
 X                ausgewählte Dorfbewohner freigeben: sie entscheiden wieder selbst
@@ -614,6 +646,7 @@ W A S D          Kamera verschieben (die Figur bleibt stehen), auch bis
 Mausrad          zoomen
 Q / E            Kamera drehen
 Linke Maustaste  Rahmen ziehen = Dorfbewohner auswählen (gelber Ring)
+                 Sind Soldaten darin, nur die Soldaten
                  einfacher Klick = einen auswählen
                  Klick auf ein eigenes Gebäude = sein Fenster öffnen
                  (Leben, Baufortschritt; in Hütte und Kaserne ausbilden;
@@ -627,12 +660,16 @@ Rechte Maustaste Befehl an die Ausgewählten:
                  auf einen Gegner oder sein Gebäude = angreifen (nur Soldaten)
                  „Zu weit weg“ = dort kommt niemand hin, solange deine
                  Figur nicht näher dran ist
+G                ausgewählte Soldaten rücken bis zur Maus vor und greifen
+                 unterwegs an; auf einen Gegner gezeigt = angreifen
+Strg + 1 bis 9   Auswahl als Gruppe merken
+1 bis 9          Gruppe auswählen
 X                Ausgewählte freigeben (sie entscheiden wieder selbst)
 Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kaserne, ab Bronzezeit
                  Schmelze und Schmiede, ab Eisenzeit Rennofen, Kristall-
                  schrein und Runentisch, ab Pulverzeit Pulvermühle), dann
-                 Platz wählen und Linksklick; Rechtsklick oder Esc bricht
-                 ab. Mit der Maus darauf zeigen: was das Gebäude bringt
+                 Platz wählen und Linksklick; Y dreht es, Rechtsklick oder Esc
+                 bricht ab. Mit der Maus darauf zeigen: was das Gebäude bringt
 
 NEU: PULVERZEIT UND SCHUSSWAFFEN
 --------------------------------
@@ -708,7 +745,7 @@ DAS FENSTER:
 - Beim Schließen wandert alles aus dem Raster zurück ins Inventar.
 
 WO GEHT WAS:
-- Im Inventar (2x2): Bretter, Stöcke, Schaufel, Pfeile.
+- Im Inventar (2x2): Bretter, Stöcke, Schaufel, Pfeile, Fackeln.
 - Werkbank (3x3): alles aus Holz und Stein.
   Stein-Werkzeug erst nach der Forschung "Steinwerkzeug".
 - Schmiede (3x3): zusätzlich alles aus Bronze und Eisen, jeweils nach der
@@ -805,6 +842,10 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
    [F]
    [S]
    F = Feuerstein, S = Stock
+* Fackel x3  (geht überall, auch im Inventar; nach Forschung "Feuer")
+   [W]
+   [S]
+   W = Holz, S = Stock
 * Bronze-Spitzhacke  (nur an: Schmiede; nach Forschung "Bronzewerkzeug")
    [ ][M][ ]
    [M][S][M]

@@ -281,6 +281,23 @@ Schwer Min 28 12K gegen 8 K:	vorher Sieg 50 %, 5,5 Eigene übrig, Rest 10 %; jet
 Ein Kampf dauert 10 bis 15 s, die Erholung beginnt erst nach 20: Der Unterschied ist Zufall
 ## Rechenzeit der Erholung je Person und Schritt (eigenes Skript): gesund 0,15 Mikrosekunden, verletzt 0,75, wer gerade gesund wird 1,3
 
+# Häuser reparieren (Fahrplan 3.3, Dezember 2026)
+## vorher = 1d9f7cb (ohne Reparieren), jetzt = f4f0fce (10 Leben je Sekunde und Mann, nach 10 s Ruhe). Alles mit --headless, je ein Lauf, Leicht, wenn nicht anders genannt
+## sturm.gd, TRUPP gegen Lager samt Anführer, sonst niemand daheim, vom ersten Treffer an
+8 Schwertkämpfer:	vorher 38,9 s; jetzt 38,9 s
+10 Keulenkämpfer:	vorher 111,4 s; jetzt 110,9 s
+## sturm.gd, Magier Q=1 SAMMLER=1 KREIS=1 DAUER=1800, läuft nur ums Lager: Rest-Leben des Lagers von 3200 in Minute (in 1.1b fiel es in Minute 20,9 und 25,7)
+jetzt:	5: 2903, 10: 2683, 15: 2296, 20: 1971, 25: 1566, 28: 1355 (26-mal besiegt, 395 s am Lager), dann brach das Programm ab (siehe unten)
+vorher:	5: 2841, 6: 2815 (5-mal besiegt, 84 s am Lager), abgebrochen in Minute 6, weil der Rechner ausgelastet war
+Repariert wurde nur einmal, in Minute 2: Er besiegt jedes Mal zuerst die Sammler (alle drei bis vier Minuten sind wieder zwei da), und der Anführer
+repariert nicht. Dass es länger dauert als in 1.1b, liegt also nicht am Reparieren. Woran sonst, ist nicht geklärt
+## sturm.gd, derselbe Magier wehrt sich zuerst gegen den Anführer (kein KREIS), Minute 15, nur jetzt: Lager (Figur besiegt / Anführer besiegt), Leute des Gegners
+Leicht:	3200 (13/3), 8 Sammler und 2 Keulenkämpfer
+Schwer:	3200 (14/2), 8 Sammler und 3 Keulenkämpfer
+Bis ans Lager kam er wie schon zu 3.2 nicht
+## dorf.gd (Angriffe, Holz, Zeitalter): nicht gemessen, abgebrochen in Minute 0,6. Dort greift niemand den Gegner an, es gibt also nichts zu reparieren
+## Abbruch in Minute 28 (Signal 11): im Ton-Teil der Engine, der nebenher läuft, nicht im Spiel (TECHNIK.md, „Messen“). Einmal in diesen neun Läufen
+
 # Große Dörfer (Fahrplan 1.10, Dezember 2026)
 ## tempo.gd auf ruhigem Rechner (alle anderen Läufe angehalten), Zeichnen 5 / 9 ms: Bilder je Sekunde, längstes Bild, Rechenzeit je Spielschritt
 Anfang 131 / 94, 20 / 18 ms, 4,7 / 2,1 ms; 80 Leute 100 / 69, 30 / 29 ms, 7,7 / 5,9 ms; 140 Leute 82 / 54, 37 / 40 ms, 9,4 / 8,2 ms;
@@ -300,6 +317,26 @@ Himmel mit Wolken gegen den alten Verlauf, halbes Bild Himmel, 8 Wechsel: +6,5 %
 Dunkel unter der Erde, 8 Wechsel: draußen +2,4 % (301 / 308 ms), im Stollen +3,2 % (308 / 318 ms)
 Beim Graben (SkyMap), Mitte / längstes: eine Säule ansehen 5 / 40 Mikrosekunden, eine Kachel rechnen 726 / 845, das Bild hochladen 153 / 394,
 eine Kachel aus dem Spielstand lesen 654 / 990
+
+# Nacht, Licht in den Häusern, Fackeln (Fahrplan 4.2, Dezember 2026)
+## tageszeit.gd, 1280x720, ohne Oberfläche, Dorf mit Lichtern, Figur / Karte: Abstand vom 5. bis zum 95. Hundertstel der Helligkeit (0 bis 1, Soll über 0,25)
+Morgen 0,62 / 0,34, Abend 0,46 / 0,31, Nacht 0,29 / 0,29; ausgefressen höchstens 0,3 %, zugelaufen höchstens 0,1 %
+Farbabstand der Bilder (Soll 0,08): Morgen/Abend 0,143 / 0,082, Abend/Nacht 0,239 / 0,125, Nacht/Morgen 0,331 / 0,109
+## Tiefe Nacht, Lampe der Figur aus, Bildwerte 0 bis 255
+Weg drei Blöcke vor den Füßen 39 (Soll 30), Gras im Mondlicht / Mondschatten 78 / 39. Gegner in drei Blöcken gegen den Boden dahinter 2,58-mal (Soll 1,25)
+Verglichen wird je Bildpunkt, davon der mittlere Wert: Im Mittel über die ganze Figur heben sich helle und dunkle Stellen auf
+## Leute in der Karte bei Zoom 35 gegen den Boden dahinter, eigene / Angreifer (Soll 1,3)
+Nacht, vier Läufe: 1,27 / 1,36, 1,32 / 1,37, 1,31 / 1,37, 1,27 / 1,35. Mittag zum Vergleich: 1,17 / 1,16
+"map_night" höher macht es schlechter, denn auch der Boden wird heller: 1,35 (jetzt) 1,29 / 1,36; 1,6 1,26 / 1,32; 2,0 1,25 / 1,31
+## fackeln.gd: 40 Fackeln im Blick bei Nacht, Rechenzeit des Programms je Bild (Messrechner ohne Grafikkarte, 960x540), Grenze im Fahrplan 10 %
+Weite 7: 404 / 460 ms, +13,7 %. Weite 6: +9,2 und +9,1 %, Modelle ohne Schatten +7,4, +9,8 und +9,6 %
+Weite 5,5, Modelle ohne Schatten (jetzt): +10,7, +7,8 und +8,3 % (391 / 433, 398 / 429, 406 / 440 ms), auf fast ruhigem Rechner 312 / 337 ms, +8,0 %, je Paar +8,8 %
+(die Hälfte der Paare zwischen +7 und +10). Einzelne Läufe streuen um 1,5 Punkte, darum zählt der Vergleich im selben Lauf (20 Wechsel):
+mit Schatten der Modelle Weite 6 +12,6 %, Weite 5,5 +7,5 %, Weite 5 +5,9 %, nur die nächsten 24 Lichter +7,9 %, nur die Modelle +2,9 %, nur die Lichter +4,5 %
+ohne Schatten der Modelle Weite 6 +7,0 und +10,5 %, Weite 5,5 +6,7 %, dazu ohne Glanz der Lichter +10,2 und +7,4 %. Weite 5,5 gegen 6 im Bild: 1,6 von 255
+## tempo.gd vor und nach den Fackeln (is_solid fragt jetzt eine Liste nach Block-Nummer), je drei Läufe abwechselnd, Rechenzeit je Spielschritt in ms, Zeichnen 5 / 9 ms
+Anfang vorher 2,1 / 1,8, jetzt 2,2 / 1,8; 80 Leute 6,3 / 5,3, jetzt 5,8 / 4,9; 140 Leute 8,1 / 8,2, jetzt 8,1 / 7,2; 200 Leute 9,8 / 9,0, jetzt 9,9 / 9,4:
+alle Größen mit Leuten zusammen -3 %, Streuung rund 10 %, also nicht messbar langsamer. is_solid allein: 437 Nanosekunden je Frage vorher, 395 jetzt
 
 # Einführung „Nächster Schritt“ (Fahrplan 2.7, Dezember 2026)
 ## einfuehrung.gd, je ein Lauf, 20 Sekunden Bedenkzeit je Schritt, Stufe Mittel. Fertig nach Minute: Lager, Forschung, Kaserne, Soldat, Hütte

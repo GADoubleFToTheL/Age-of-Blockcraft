@@ -23,7 +23,10 @@ var _reported: String = ""
 var _buildings_data: Dictionary
 var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände (für den Spielstand)
 var _forest: Forest
+var _lights: Lights
 var _daylight: Daylight
+var _night: float = 1.0  ## wie dunkel es im letzten Bild draußen war. Bleibt stehen, solange „Es wird dunkel“ noch zu sagen ist
+var _told_dusk: bool = false  ## „Es wird dunkel“ stand schon da
 var _branch: int = 0  ## neu nach jedem Laden mit Verlust: Dieser Zweig ersetzt den vollen Stand nie
 var _game: int = randi()  ## Kennung dieses Spiels: daran merkt SaveGame, dass auf dem Platz vorher ein anderes lag
 var _play_time: float = 0.0  ## Sekunden, die in dieser Welt schon gespielt wurden
@@ -76,12 +79,12 @@ func _ready() -> void:
 
 	var settings: Dictionary = GameData.load_game(GameData.SETTINGS_PATH)
 	_terrain.max_view_distance = 512  # deckelt alle Betrachter; wie weit geladen wird, steht bei jedem selbst (Figur, Dörfer, Karte)
-	_apply_options(settings)
-	Options.start(get_tree()).changed.connect(_apply_options)
 	_daylight = Daylight.new()
 	_daylight.name = "Daylight"
 	add_child(_daylight)
 	_daylight.setup(GameData.load_game(GameData.DAYLIGHT_PATH), _sun, _environment, float(saved.get("daytime", 0.0)))
+	_apply_options(settings)
+	Options.start(get_tree()).changed.connect(_apply_options)
 
 	_village_view_distance = int(settings.get("village_view_distance", 96))
 	var items: Dictionary = GameData.load_game(GameData.ITEMS_PATH)
@@ -110,6 +113,10 @@ func _ready() -> void:
 	sky_map.name = "SkyMap"
 	add_child(sky_map)
 	sky_map.setup(_world_access)
+	_lights = Lights.new()
+	_lights.name = "Lights"
+	add_child(_lights)
+	_lights.setup(_world_access, saved.get("lights", {}), sky_map)
 	_daylight.follow(_player, sky_map)
 	_world_access.removed.connect(func(pos: Vector3i, block_name: String) -> void:
 		Sounds.at(Sounds.of_block("break", blocks.get(block_name, {})), Vector3(pos) + Vector3.ONE * 0.5))
@@ -216,6 +223,7 @@ func _apply_options(settings: Dictionary) -> void:
 	_environment.fog_enabled = graphics["fog"]
 	_environment.ssao_enabled = graphics["ssao"]
 	_environment.glow_enabled = graphics["glow"]
+	Lights.set_distance(get_tree(), graphics["light_distance"])
 	var shadows: Dictionary = settings["shadow_levels"][graphics["shadows"]]
 	_sun.shadow_enabled = not shadows.is_empty()
 	if _sun.shadow_enabled:
@@ -223,6 +231,7 @@ func _apply_options(settings: Dictionary) -> void:
 			else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		_sun.directional_shadow_max_distance = shadows["distance"]
 		RenderingServer.directional_shadow_atlas_set_size(int(shadows["size"]), true)
+	_daylight.set_brightness(settings["display"]["night_brightness"])  # zuletzt: rechnet gleich nach, auch ob die Sonne Schatten wirft
 
 
 ## Dunst: beginnt bei 55 % der Sichtweite und ist kurz vor ihrem Ende dicht – so sieht man den Rand der Welt nicht.
@@ -256,7 +265,14 @@ func _process(delta: float) -> void:
 		if _autosave_left <= 0.0:
 			_autosave_left = _autosave_seconds
 			save_game("auto")
+	if _night <= 0.1 and _daylight.night > 0.1 and _daylight.night < 1.0 and not _told_dusk and _lights.torches.is_empty():
+		_told_dusk = _tell("Es wird dunkel. " + ("Fackeln (Holz über Stock) machen Licht." if _village.research.researched.has("fire")
+			else "Fackeln brauchen die Forschung „Feuer“."))
+	else:
+		_night = _daylight.night
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
+	var glow: float = smoothstep(0.15, 0.6, _daylight.night)  # in der Dämmerung gehen in den Dörfern die Lichter an
+	_lights.shine(glow)
 	for village: Village in _villages:
 		village.research.add_points(village.research_per_second() * delta)
 		if village.main_building != null:  # die Gegend ums Hauptlager erkunden, ein paar Spalten pro Bild
@@ -266,6 +282,7 @@ func _process(delta: float) -> void:
 			if (building as Building).tick_recipe(delta * (oven_speed if village == _village else 1.0), village,
 					_player.inventory if village == _village else null):
 				Sounds.at(String((building as Building).data.get("sound", "")), building.global_position)
+			(building as Building).shine(glow)
 			_move_in(building as Building)  # seit dem letzten Bild kann ein Platz frei geworden sein
 			var trained: String = (building as Building).tick_training(delta, _units_data)
 			if not trained.is_empty():
@@ -276,7 +293,7 @@ func _process(delta: float) -> void:
 					Sounds.ui("unit_ready")  # Meldung ohne Ort: auch in der Karte und aus der Ferne zu hören
 
 
-## Welche leise Schleife hier passt: unter Tage, nahe an einem Dorf oder draußen. Es zählt, wo man hört, in der Karte also die Bildmitte.
+## Welche leise Schleife hier passt: unter Tage, nahe an einem Dorf, draußen oder draußen bei Nacht. Es zählt, wo man hört, in der Karte also die Bildmitte.
 ## Jede Grenze hat zwei Schwellen (hinein, hinaus), sonst wechselt es am Rand ständig.
 ## shortcut: Unter Tage ist alles unter der ursprünglichen Oberfläche, auch eine offene Grube; nach oben sehen, wenn das jemanden stört.
 func _surroundings() -> String:
@@ -292,7 +309,7 @@ func _surroundings() -> String:
 			if (building as Building).is_finished() \
 					and Combat.distance_to_box(place, (building as Building).get_aabb()) < float(_ambience["village"][int(_around == "village")]):
 				return "village"
-	return "outside"
+	return "night" if _daylight.night >= 0.5 else "outside"
 
 
 ## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".
@@ -425,10 +442,12 @@ func _on_leader_fallen() -> void:
 		+ ("" if seconds == 0 else " In %d Sekunden ist er wieder da, solange ein Lager von ihm steht." % seconds))
 
 
-## Meldung, die oben links auch steht. Der Bau-Hinweis und „Du wurdest besiegt“ gehen deshalb vor.
-func _tell(text: String) -> void:
-	if not _player.is_building() and not _player.untargetable:
-		_player.show_message(text, 6.0)
+## Meldung, die oben links auch steht. Der Bau-Hinweis und „Du wurdest besiegt“ gehen deshalb vor: dann false.
+func _tell(text: String) -> bool:
+	if _player.is_building() or _player.untargetable:
+		return false
+	_player.show_message(text, 6.0)
+	return true
 
 
 ## Freie Stehplätze rund ums Gebäude: Boden darunter, 2 Blöcke Luft, in keinem anderen Gebäude, keine Einheit dort.
@@ -485,7 +504,7 @@ func _write_save(cause: String) -> bool:
 		"game": _game, "branch": _branch, "play_time": _play_time, "block_names": _block_names, "game_version": Program.version(),
 		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
 	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "daytime": _daylight.time, "player": _player.save_state(),
-		"villages": _villages.map(_village_state), "forest": _forest.save_state(),
+		"villages": _villages.map(_village_state), "forest": _forest.save_state(), "lights": _lights.torches,
 		"ai": {} if _ai == null else _ai.save_state(),
 		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported},
 		"guide_done": _guide.done}
@@ -576,7 +595,7 @@ func _restore_village(village: Village, state: Dictionary) -> void:
 			continue  # dieses Gebäude gibt es in buildings.json nicht mehr
 		var building: Building = BuildMode.BUILDING_SCENE.instantiate()
 		$Buildings.add_child(building)
-		building.setup(id, _buildings_data[id], buildings[i]["origin"], true, village)
+		building.setup(id, _buildings_data[id], buildings[i]["origin"], true, village, int(buildings[i].get("turn", 0)))
 		building.load_state(buildings[i])
 		_watch_building(building)
 		# Einheiten, die es in units.json nicht mehr gibt, fliegen aus der Warteschlange

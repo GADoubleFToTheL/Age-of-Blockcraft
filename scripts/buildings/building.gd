@@ -5,6 +5,7 @@ extends StaticBody3D
 ## "scale" (Zahl oder [x, y, z]), "turn" (Grad)}. Ohne "model" bleibt der einfarbige Kasten.
 ## Als Baustelle (as_site) wächst es mit dem Baufortschritt Schicht für Schicht von unten nach oben und trägt ein Gerüst.
 ## "smoke" (Blöcke ab Mitte der Grundfläche): dort steigt Rauch auf, mit "recipe" nur, solange gearbeitet wird, sonst immer.
+## "light": Laterne oder Feuer, "at" ebenso gemessen. Es leuchtet nachts, sobald das Gebäude fertig ist.
 ## Heißt ein Teil des Modells "wheel", dreht es sich bei der Arbeit.
 
 signal finished
@@ -19,7 +20,8 @@ const WHEEL_SPEED: float = 0.7  ## Drehung des Mühlrads, Bogenmaß je Sekunde
 var building_id: String
 var data: Dictionary
 var origin: Vector3i  ## untere Ecke (kleinstes x, y, z) in Block-Koordinaten
-var size: Vector3i
+var size: Vector3i  ## wie es steht, also gedreht
+var turn: int = 0  ## Vierteldrehungen, 0 bis 3. Der ganze Knoten dreht sich: Was an ihm hängt, rechnet mit der ungedrehten Größe
 var progress: float = 1.0  ## 0 = gerade begonnen, 1 = fertig
 var village: Village  ## wem es gehört (null in Tests)
 var health: float = 1.0
@@ -32,6 +34,7 @@ var waiting: int = 0  ## so viele Leute aus "spawns" warten noch auf einen Platz
 var _material: StandardMaterial3D
 var _model: Node3D  ## Teile aus "model"; null = einfarbiger Kasten
 var _smoke: GPUParticles3D  ## null = raucht nie
+var _light: OmniLight3D  ## null = leuchtet nie
 var _wheel: Node3D  ## null = hat kein Rad
 var _top: float  ## sichtbare Höhe über dem Boden
 var _train_time: float = 0.0  ## Sekunden Ausbildung der vordersten Einheit
@@ -40,15 +43,18 @@ var _paid: float = 0.0  ## so viel Leben ist schon bezahlt, aber noch nicht repa
 var _health_bar: MeshInstance3D
 
 
-func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: bool = false, owner_village: Village = null) -> void:
+func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: bool = false, owner_village: Village = null,
+		quarter_turns: int = 0) -> void:
 	village = owner_village
 	building_id = id
 	data = building_data
 	origin = corner
-	size = size_of(building_data)
+	turn = quarter_turns
+	size = size_of(building_data, turn)
 	position = Vector3(origin) + Vector3(size) / 2.0
+	rotation_degrees.y = 90.0 * turn
 	var box := BoxMesh.new()
-	box.size = Vector3(size)
+	box.size = Vector3(size_of(building_data))
 	_material = StandardMaterial3D.new()
 	_material.albedo_color = Color.html(String(building_data.get("color", "#ffffff"))) * (Color.WHITE if village == null else village.tint)
 	box.material = _material
@@ -67,22 +73,28 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 		_smoke = SMOKE.instantiate()
 		_smoke.position = Vector3(at[0], at[1] - size.y / 2.0, at[2])
 		add_child(_smoke)
+	if building_data.has("light"):
+		var at: Array = building_data["light"]["at"]
+		_light = Lights.create(building_data["light"])
+		_light.position = Vector3(at[0], at[1] - size.y / 2.0, at[2])
+		_light.visible = false
+		add_child(_light)
 	var shape := BoxShape3D.new()
-	shape.size = Vector3(size)
+	shape.size = box.size
 	($Collision as CollisionShape3D).shape = shape
 	progress = 0.0 if as_site and build_time() > 0.0 else 1.0
 	_top = size.y if _model == null else maxf(size.y, Models.bounds_of(_model).end.y)
 	_show_progress()
 	max_health = float(building_data.get("health", 100.0))
 	health = max_health
-	_health_bar = Combat.make_health_bar(size.x, village)
+	_health_bar = Combat.make_health_bar(box.size.x, village)
 	_health_bar.position.y = _top - size.y / 2.0 + 0.5
 	add_child(_health_bar)
 
 
 ## Für den Spielstand: was sich an einem Gebäude ändert (alles andere steht in buildings.json).
 func save_state() -> Dictionary:
-	return {"id": building_id, "origin": origin, "progress": progress, "health": health, "max_health": max_health,
+	return {"id": building_id, "origin": origin, "turn": turn, "progress": progress, "health": health, "max_health": max_health,
 		"paid": _paid, "queue": train_queue.duplicate(), "train_time": _train_time, "recipe_time": _recipe_time, "waiting": waiting}
 
 
@@ -395,6 +407,13 @@ static func build_model(parts: Array) -> Node3D:
 	return model
 
 
+## Laterne oder Feuer: 0 = aus, 1 = ganz hell. Eine Baustelle bleibt dunkel.
+func shine(part: float) -> void:
+	if _light != null:
+		_light.visible = part > 0.0 and is_finished()
+		_light.light_energy = data["light"]["energy"] * part
+
+
 func _show_smoke(shown: bool) -> void:
 	if _smoke != null and _smoke.emitting != shown:
 		_smoke.emitting = shown
@@ -403,7 +422,8 @@ func _show_smoke(shown: bool) -> void:
 func _show_progress() -> void:
 	_show_smoke(is_finished() and not data.has("recipe"))
 	if _model != null:
-		Models.show_site(_model, Vector3(size.x / 2.0, maxf(progress * _top, SITE_START), size.z / 2.0), is_finished())
+		var half: Vector3 = Vector3(size_of(data)) / 2.0
+		Models.show_site(_model, Vector3(half.x, maxf(progress * _top, SITE_START), half.z), is_finished())
 		return
 	var mesh: MeshInstance3D = $Mesh
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED if is_finished() else BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -426,6 +446,7 @@ static func ring_cells(corner: Vector3i, building_size: Vector3i) -> Array[Vecto
 	return cells
 
 
-static func size_of(building_data: Dictionary) -> Vector3i:
+## Blöcke in x, y und z. Nach einer oder drei Vierteldrehungen sind Breite und Tiefe vertauscht.
+static func size_of(building_data: Dictionary, quarter_turns: int = 0) -> Vector3i:
 	var s: Array = building_data.get("size", [1, 1, 1])
-	return Vector3i(int(s[0]), int(s[1]), int(s[2]))
+	return Vector3i(int(s[2]), int(s[1]), int(s[0])) if quarter_turns % 2 == 1 else Vector3i(int(s[0]), int(s[1]), int(s[2]))

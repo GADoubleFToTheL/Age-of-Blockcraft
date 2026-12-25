@@ -63,7 +63,7 @@ scharf mit heller Unterkante (`scharf`), sonst wirken sie neben den Werkzeugen w
 ## Figuren
 
 Gemalt mit `figuren.py` (was jeder trägt) und `huellen.py` (Werkbank), Werkstoffe zum Teil aus `werkstoffe.py`. Kleidung, Haar und Gesicht entstehen als genaue Formen und
-werden mit gemaltem Licht auf eine einfache Hülle übertragen: etwa 950 bis 1600 Dreiecke und ein Bild mit 1024 Punkten je Figur. Gürtel, Säume und Falten sind gemalt und bekommen keine eigenen Flächen. Skelett und Bewegungen kommen aus „Blocky Characters“ (Kenney).
+werden mit gemaltem Licht auf eine einfache Hülle übertragen: etwa 1100 bis 1700 Dreiecke und ein Bild mit 1024 Punkten je Figur. Gürtel, Säume und Falten sind gemalt und bekommen keine eigenen Flächen. Skelett und Bewegungen kommen aus „Blocky Characters“ (Kenney).
 Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <name> tools/schau/figuren.gd 400`.
 
 **Ein Merkmal je Figur**, das man in 40 Punkten Höhe und als schwarzen Umriss erkennt, alles andere bleibt ruhig:
@@ -97,13 +97,27 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 - **Gesichter** sind freundlich: große Augen, ein Lächeln. Verschieden werden sie durch Hautton, Augenfarbe, Brauen, Nase, Bart und Frisur.
 - **Maße:** von der Sohle bis zum Scheitel 2,7. Hüte und Helme enden höchstens 1,35 über dem Hals: Darüber sitzt der Lebensbalken, und die Klassenauswahl schneidet ab.
   Was unter die Hüfte hängt, gehört geteilt an die Beine, sonst schneidet es beim Laufen durch. Nie zwei Flächen genau aufeinander.
+- **Hand** (`hand()`): Die rechte füllt aus der Ich-Sicht die Ecke des Bildschirms, gut dreimal so groß wie an der Figur. Vier Finger greifen als eine Reihe unter dem Griff durch, der Daumen liegt
+  schräg über ihren Spitzen, das Handgelenk ist schmaler als Hand und Ärmel. Nägel nur ohne Handschuh, Röte nur an Knöcheln und Kuppen. Der rechte Arm der sechs Spielerfiguren ist doppelt so dicht gemalt
+  wie der Rest (`dichte`). Vor die Kamera halten, bevor er fertig ist: Von dort sieht man nur Innenseite, Daumen und Ärmel.
 
-**Waffen in der Hand** (`club` bis `rocket_launcher` in `figuren.py`) entstehen aus denselben Formen und Werkstoffen wie ihr Bild in der Leiste (`waffe()`), damit beides zusammenpasst.
-Darum liegt eine einfache Hülle, die sich an einer Linie entlang selbst ausmisst (`umhuellen()`): 260 bis 620 Dreiecke, ein Bild mit 256 Punkten, 512 bei Waffen, die auch der Spieler vor der Kamera hält.
-Der Griff liegt im Nullpunkt, bei Schusswaffen und Bogen 0,13 dahinter, dann sitzt er in der Faust. Klingen spiegeln einen hellen Himmel (`KLINGE`), sonst wirken sie im Spiel schwarz. Nie Volksfarbe an einer Waffe.
+**Waffen und Werkzeug in der Hand** (`club` bis `rocket` in `figuren.py`) entstehen aus denselben Formen und Werkstoffen wie ihr Bild in der Leiste (`waffe()`), damit beides zusammenpasst.
+Darum liegt eine einfache Hülle, die sich an einer Linie entlang selbst ausmisst (`umhuellen()`): 200 bis 620 Dreiecke, ein Bild mit 256 Punkten, 512 bei Waffen, die auch der Spieler vor der Kamera hält.
+Der Griff liegt im Nullpunkt, bei Schusswaffen und Bogen 0,13 dahinter, dann sitzt er in der Faust. Kein Stiel ist dort genau 0,031 Blöcke halb dick: So hoch liegen die Finger, dann flimmert es. Klingen spiegeln einen hellen Himmel (`KLINGE`), sonst wirken sie im Spiel schwarz. Nie Volksfarbe an einer Waffe.
+Die vier Stufen erkennt man am Umriss, auch ohne Farbe: Holz = Äste, mit Lederriemen gebunden, ein Aststumpf am Stiel · Stein = Splitter in dickem Seil · Bronze = gegossen, mit runden Wülsten · Eisen = kantiger Block mit
+goldenem Niet, dünne Spitzen. Jedes offene Ende einer Hülle steckt in einer anderen (Arm in der Tülle, Stiel im Kopf), sonst schaut man hinein. Ein Axtblatt ist eine einzige Hülle von der Schneide bis in die Tülle (`axtblatt()`).
+Behauener Stein wird zur Spitze hin auch von der Seite dünn (`spitz()`): Das flache Bild der Leiste zeigt es nicht, in der Hand sah er sonst aus wie ein Fischschwanz.
 
 **Häufige Fehler:** Hülle liegt mehr als 0,07 unter einem Band oder Riemen (dunkle Flecken) · Muster aus der Unterlage drückt durch den Stoff (glatte Unterlage nehmen) · Bart oder Hutrand schneidet beim Zuschlagen in den Kragen · Schädel oder Haube sticht an den Ecken durch den Hut (`gesicht(hut=…)` sagt, wo der Hut beginnt, dort hört der Schädel auf) · zu kleine Teile: unter 0,03 sieht sie im Spiel niemand ·
+Muster rundum nach dem Umfang legen (`borte(um=…)`, `rund`), nicht nach x + z: Das bleibt an zwei von vier Ecken stehen ·
 nur die Vorderansicht prüfen, im Spiel sieht man fast immer den Rücken oder den Scheitel.
+
+## Risse im Block
+
+`risse.py` malt `assets/effects/cracks.png`: Die Helligkeit eines Punkts sagt, ab welchem Fortschritt dort ein Riss ist. Die Linien sind von Hand gesetzt: Am Schlagpunkt bricht zuerst ein eckiges Stück heraus, von dort laufen
+fünf gerade Brüche mit harten Knicken zum Rand, gabeln sich an den Knicken und umschließen zuletzt Splitter. Breit am Schlagpunkt, dünn am Ende, nie rund und nie von allein mitten in der Fläche.
+Bedeckt sind nacheinander 0,3 / 1,8 / 4,5 / 8,0 / 11,5 % (prüft das Skript). An allen vier Rändern kreuzen sie dieselben Stellen, dann läuft der Riss um die Blockkante weiter.
+Im Spiel nimmt der Riss den Block darunter mal, statt ihn zu übermalen: dunkle Linie, helle Kante auf der Seite zum Licht. Eine feste Farbe sieht am Tag wie Kreide aus und leuchtet nachts.
 
 ## Häuser
 
@@ -174,3 +188,56 @@ Stein-, Bronze- und Pulverzeit erkennt man am Material: erst Stroh, Häute, Lehm
 - Säume und Zeichen genau auf das Tuch legen. Zwei Flächen in derselben Ebene flimmern (Test `models`), 2 bis 4 Hundertstel davor reichen.
 - Balkenenden und verdeckte Seiten weglassen, die man aus einem anderen Winkel doch sieht. `BLICKE="loch"` zählt sie und legt Bilder ab,
   jeder Fleck größer als eine Schindelfuge ist ein Fehler.
+
+## Fackel
+
+`fackel.py` baut das Modell aus den Bauteilen und dem Bild der Häuser, `assets/blocks/flame.gdshader` malt und bewegt die Flamme, `torch()` in `ausruestung.py` malt das Bild
+fürs Inventar. Modell, Hand und Bild zeigen dieselben Teile in denselben Farben.
+
+Man erkennt sie in dieser Reihenfolge: die Flamme (ein gutes Drittel der Höhe), das Bündel in Pech zwischen drei Zinken, der krumme Ast mit Rinde und Stummel, drei Steine am Fuß.
+Ihr Merkmal ist der oben gespaltene Ast: Er hält das Feuer wie eine Hand. Ein gerader Stab mit gelber Spitze gehört anderen Spielen.
+- **Flamme:** ein großer Tropfen mit schiefer Spitze, daneben zwei kleine, ungleich hoch. Undurchsichtig, fünf Farben mit klaren Grenzen von `#d8481c` bis `#fff6cf`: Der Shader nimmt sie aus Höhe
+  und Blickwinkel, darum ist jede Flamme von allen Seiten außen rot und innen hell. Nur die Spitzen schwingen, jede Fackel in ihrem eigenen Takt.
+- Gleich hohe Spitzen sehen aus wie eine Krone, zwei wie eine Tulpe.
+- Direkt unter der Flamme muss es dunkel sein (Pech). Vor hellem Holz und Seil verliert sie ihren unteren Rand.
+- Seil um etwas herum: Das Seilfeld läuft um den Ring (`rund="u"`), jede Windung ist ein eigener Ring. Längs aufgelegt sieht es aus wie zerknülltes Papier.
+- Die Steine lehnen am Ast und fallen nach außen ab. Senkrecht daneben sehen sie aus wie Becher.
+
+## Himmel
+
+`himmel.py` malt das Wolkenbild und den Mond, `assets/sky/sky.gdshader` beleuchtet die Wolken. Ansehen im Spiel: `tools/schauen.sh <name> tools/schau/tageszeit.gd`,
+dazu immer einmal steil nach oben und einmal flach zum Horizont.
+
+**Wolken:** neun dicke Haufenwolken in drei Größen, ungleich verteilt mit großen Lücken, auf rund einem Viertel des Himmels. Oben runde Köpfe mit klarem Rand, unten ein flacher,
+weicher Boden. Die helle Seite zeigt immer zur Sonne, der Boden ist dunkler und kühler, vor der Sonne tragen sie einen hellen Saum.
+Darum hat das Bild keine Farben: Rot ist der Abstand zum Umriss (0,5 = Rand, dort fein abgestuft, sonst wird die Kante zackig), Grün und Blau sind die Neigung der gemalten Fläche.
+Fest gemaltes Licht stünde auf einer Seite des Himmels auf dem Kopf. Die Farben stehen in `data/daylight.json` (`cloud`, `cloud_shade`).
+- Eine Wolke ist gebaut aus ein bis drei großen Bällen, Köpfen in ungleichen Größen um ihren Rand und runden Tupfern darüber. Eckige Tupfer sehen aus wie zerrissenes Papier,
+  viele kleine am Boden wie Schuppen, gleichmäßig verteilte Wolken wie Popcorn.
+- Einige Wolken liegen über dem Bildrand, sonst läuft eine leere Gasse über den ganzen Himmel. Zwischen zweien bleiben mindestens 40 Bildpunkte frei, sonst entsteht ein grauer Saum.
+- Jede Form (letzte Zahl in `WOLKEN`) zuerst aus allen vier Richtungen ansehen. Von zehn taugen zwei: Eckige sehen aus wie Zuckerstücke, zerklüftete wie Bimsstein.
+- Die Wölbung (`up + 0.5` im Shader) hält sie auch am Horizont als Wolken. Je flacher die Decke gespannt ist, desto mehr werden sie dort zu Strichen.
+
+**Mond:** Scheibe `#faf4e3`, warm gegen das Blau der Nacht, Licht von links oben, rechts unten `#c6c7d3`. Die kühlen grauen Flecken liegen als Bogen nur links, rechts unten bleibt es leer:
+Flecken auf beiden Seiten und unten liest jeder sofort als Gesicht. Keine Ringe um die Krater, klein sehen sie aus wie Augen.
+
+## Bedienteile
+
+`oberflaeche.py` malt Rahmen, Knöpfe, Felder, Zeichen, Banner und Zierseil nach `assets/ui/`. Holz, Seil und Tuch sind dieselben wie an den Häusern, das Licht kommt auch hier von links oben.
+Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat mindestens 4,5 : 1 (prüft das Skript bei jedem Lauf).
+
+| Teil | Farbe | Merkmal |
+|---|---|---|
+| Rundholz (Rahmen, Rollbalken) | `#7f5434` | deutlich dunkler als alles, was man drücken kann. Äste und Risse nur in den Ecken, dort drei Windungen Seil |
+| Brett (Knopf) | `#c99d66`, Kante `#7f4f2d` | Fase mit scharf geknickten, ungleich gekappten Ecken, zwei Risse von den Enden her, unten sieht man die Dicke |
+| Tuch (Fensterkopf, gewählt, Banner) | `#2f57a2`, Saum `#f4ead6` | heller Saum, Falten nur an den Enden, vom breiten Fuß am Saum zur Spitze |
+| Feld, Rinne | `#1c140e`, Rand `#8f6a49` | vertieft: Schatten fällt von links oben hinein, rechts unten eine helle Lippe |
+| Umrisse | Holz `#1b100b`, Tuch `#0f1730`, Seil `#2a180d` | ein Punkt breit, nie Schwarz |
+
+- **Dreifach gemalt:** Ein Punkt der Grundgröße 1280 × 720 sind drei Bildpunkte. Was schmaler ist als ein Punkt, sieht man nur auf großen Bildschirmen, also darf nichts Wichtiges darin stecken.
+- **Gestreckt:** Zwischen den festen Rändern (`TEILE`) macht `strecken()` einen weichen Übergang. Risse, Äste und Falten bleiben ganz in den Ecken, sonst läuft an der Grenze ein Schmierstreifen über den Knopf.
+- **Zustände auch ohne Farbe:** Maus darüber = heller Rand ringsum. Gedrückt = zwei Punkte tiefer, oben ein dunkler Spalt, kaum noch Kante. Gesperrt = flach, ohne helle Kante. Gewählt = Tuch
+  mit hellem Saum. Erledigt = dazu das Haken-Bild. Verzaubert = doppelter Rand.
+- **Zeichen** kommen aus dem Studio der Gegenstände (`STIL_BILDER.md`), aber mit doppelt so dickem Umriss: Man sieht sie in 14 bis 36 Punkten.
+- **Häufige Fehler:** weiche Flecken auf dem Tuch (sieht aus wie Tarnmuster, lange ruhige Bahnen nehmen) · Schatten auf Blau mit der Farbtreppe für Holz (leuchtet, `ton()` rechnet Blau anders) ·
+  Strähnen eines Seilendes aus einem einzigen Punkt (wird ein Fischschwanz) · Grate im Herz (wird ein Edelstein).

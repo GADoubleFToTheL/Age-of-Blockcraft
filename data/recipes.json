@@ -175,6 +175,21 @@
 			"count": 4
 		}
 	},
+	"torch": {
+		"pattern": [
+			"W",
+			"S"
+		],
+		"key": {
+			"W": "wood",
+			"S": "stick"
+		},
+		"result": {
+			"item": "torch",
+			"count": 3
+		},
+		"requires_tech": "fire"
+	},
 	"bronze_pickaxe": {
 		"pattern": [
 			" M ",

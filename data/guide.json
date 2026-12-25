@@ -3,6 +3,7 @@
 	"done": "Geschafft!",
 	"amount": "{item}: {have} von {count}",
 	"missing": "Es fehlen: {cost}",
+	"lacks": "Dir fehlt {item}",
 	"site": "Im Bau: {percent} %",
 	"ready": "Alles da!",
 	"seconds": {"before": 4, "done": 2, "end": 12},
@@ -27,7 +28,8 @@
 		{
 			"name": "{count} Bretter machen",
 			"text": "Drück [{inventory}]. Klick auf dein Holz, dann auf ein Feld oben links, dann hinter dem Pfeil auf das Ergebnis, bis es {count} sind.",
-			"trigger": {"type": "item", "id": "planks", "count": 12}
+			"trigger": {"type": "item", "id": "planks", "count": 12},
+			"from": "wood"
 		},
 		{
 			"name": "Werkbank bauen",

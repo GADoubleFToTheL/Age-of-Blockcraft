@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## Die Hand der Ich-Sicht und die Haltung in der Luft.
 
-const KINDS: Array[String] = ["", "stone", "iron_pickaxe", "iron_sword", "bow", "pistol"]
+const KINDS: Array[String] = ["", "stone", "torch", "iron_pickaxe", "iron_sword", "bow", "pistol"]
 
 
 func _player_with(model: String, id: String) -> Player:
