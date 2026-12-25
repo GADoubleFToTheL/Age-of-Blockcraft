@@ -494,6 +494,7 @@ func test_work_data() -> void:
 				.is_less_equal(int(work.get("max_stair_steps", 0)))
 	for key: String in ["search_radius", "search_depth", "builders_per_site", "flee_radius", "calm_seconds"]:
 		assert_float(float(work.get(key, 0.0))).override_failure_message("work.json: '%s' fehlt" % key).is_greater(0.0)
+	assert_float(work["night_reach"]).is_between(0.1, 1.0)
 	var recovery: Dictionary = work["recovery"]
 	assert_float(recovery["after"]).is_greater(0.0)
 	assert_float(recovery["after"] + 10.0 / 25.0 / recovery["share_per_second"]) \

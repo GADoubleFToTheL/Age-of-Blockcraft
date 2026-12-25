@@ -266,13 +266,14 @@ func _process(delta: float) -> void:
 			save_game("auto")
 	if _night <= 0.1 and _daylight.night > 0.1 and _daylight.night < 1.0 and not _told_dusk and _lights.torches.is_empty():
 		_told_dusk = _tell("Es wird dunkel. " + ("Fackeln (Holz über Stock) machen Licht." if _village.research.researched.has("fire")
-			else "Fackeln brauchen die Forschung „Feuer“."))
+			else "Fackeln brauchen die Forschung „Feuer“.") + " Freie Leute bleiben nachts nahe am Lager.")
 	else:
 		_night = _daylight.night
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
 	var glow: float = smoothstep(0.15, 0.6, _daylight.night)  # in der Dämmerung gehen in den Dörfern die Lichter an
 	_lights.shine(glow)
 	for village: Village in _villages:
+		village.night_reach = 1.0 if _daylight.night < 0.5 else float(village.planner.config["night_reach"])  # die Sonne ist weg
 		village.research.add_points(village.research_per_second() * delta)
 		if village.main_building != null:  # die Gegend ums Hauptlager erkunden, ein paar Spalten pro Bild
 			village.planner.scan(_world_access, Vector3i(village.main_building.get_aabb().get_center().floor()))

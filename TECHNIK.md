@@ -43,6 +43,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   nach der Tabelle in `data/daylight.json`. Zwischen zwei Zeilen wird überblendet. `hold(0.35)` hält die Uhr mittags an: So machen es die
   Leistungs-Probe und alle Drehbücher, sonst wären Bilder und Messungen nicht vergleichbar. `horizon` ist zugleich die Farbe des Dunstes, darum
   bleibt der Rand der Welt unsichtbar. Wer wissen will, wie dunkel es draußen ist, fragt `night` (0 = Tag, 1 = Nacht).
+  Ab 0,5 ist Nacht: `World._process` stellt dann `Village.night_reach` um, und danach richten sich die freien Leute (`_find_work` in `villager.gd`).
 - **Dunkel unter der Erde:** `SkyMap` (`sky_map.gd`) merkt sich jede Blocksäule, deren oberster gewachsener Block fehlt, und rechnet daraus ein Bild von
   oben: ab welcher Höhe eine Säule freien Himmel hat und wie weit es sonst bis zur nächsten Öffnung ist. `skylight()` in
   `assets/skylight.gdshaderinc` macht daraus die Helligkeit an einem Bildpunkt, `SkyMap.openness` rechnet dasselbe für einen Ort. Ein neuer Shader für

@@ -4,6 +4,7 @@ class Driver extends "res://_schau/helfer.gd":
 	## RAID=aus (kein Angriff) oder tot (Angreifer fallen kurz vor dem Ziel, wie bei guter Verteidigung), HZ=30 rechnet gröber und schneller,
 	## LEICHT=1 lässt Figur und Anzeige weg, SPEICHERN=<Minute> legt einen Spielstand auf Platz 1,
 	## VERLUST=<Minute>: Dann fallen vier seiner Sammler. Gemeldet wird, wann er wieder so viele hat.
+	## NACHT=1: Freie Leute gehen nachts so weit wie am Tag ("night_reach" in work.json). Am Ende steht, wie oft sie weit weg vom Lager waren.
 	var w: Node; var ai: AiVillage; var en: Village; var raids: int = 0
 	func _count(list: Array, key: String) -> Dictionary:
 		var r: Dictionary = {}
@@ -44,6 +45,7 @@ class Driver extends "res://_schau/helfer.gd":
 			await _f(60)
 		else:
 			w = await _start(modus, "Krieger")
+			w._daylight._held = false; w._daylight.time = 0.0  # hier zählt auch die Nacht, sonst bleibt es immer Mittag
 		get_viewport().disable_3d = true
 		ai = w._ai; en = ai.village; GameSession.slot = 0; w._autosave_seconds = 0.0
 		var wa: WorldAccess = w._world_access
@@ -59,6 +61,7 @@ class Driver extends "res://_schau/helfer.gd":
 			w._on_building_placed(b); b.add_work(100.0)
 		b.max_health = 1e9; b.health = 1e9
 		if art == "aus": ai._next_attack = 1e12
+		if OS.get_environment("NACHT") != "": en.planner.config["night_reach"] = float(OS.get_environment("NACHT"))
 		w.process_mode = Node.PROCESS_MODE_INHERIT
 		Engine.max_fps = 0
 		if OS.get_environment("HZ") != "": Engine.physics_ticks_per_second = int(OS.get_environment("HZ"))
@@ -68,7 +71,7 @@ class Driver extends "res://_schau/helfer.gd":
 		var ms0: int = Time.get_ticks_msec(); var naechste: float = ai._time if laden else 0.0; var war: bool = false; var schritt: String = ""; var start: float = 0.0
 		var alter: int = 1; var verlust: float = float(OS.get_environment("VERLUST")) * 60.0; var soll: int = 0
 		var zeit_je: Dictionary = {}; var heim: Dictionary = {}; var vorher: Dictionary = {}; var letzte: float = ai._time; var n_bild: int = 0
-		var ausgegeben: Dictionary = {}; var baum_txt: String = ""
+		var wo: Dictionary = {}  # Tageszeit -> [Personen-Minuten, davon weit draußen, davon ohne Arbeit]
 		while ai._time < dauer * 60.0:
 			await get_tree().process_frame
 			n_bild += 1
@@ -78,6 +81,11 @@ class Driver extends "res://_schau/helfer.gd":
 					if g.can_fight(): continue
 					var was: String = "(baut)" if g.building_site() != null else (g._wanted_item if g._wanted_item != "" else "(nichts)")
 					zeit_je[was] = float(zeit_je.get(was, 0.0)) + dt / 60.0
+					var uhr: Daylight = w._daylight  # „draußen“: weiter vom Lager, als er nachts von sich aus geht (am Baum steht er bis zu zwei Blöcke dahinter)
+					var wann: String = "Tag" if uhr.night < 0.5 else "erste Nachtminute" if uhr.time < 0.8 else "Nacht danach"
+					var draussen: bool = g._distance_to_box(AABB(g._home_position(), Vector3.ZERO)) > en.tree_radius * 0.5 + 3.0
+					var bisher: Array = wo.get(wann, [0.0, 0.0, 0.0])
+					wo[wann] = [bisher[0] + dt / 60.0, bisher[1] + dt / 60.0 * int(draussen), bisher[2] + dt / 60.0 * int(was == "(nichts)")]
 					var alt: Dictionary = vorher.get(g, {})
 					if g.carried.is_empty() and not alt.is_empty():
 						for k: String in alt: heim[k] = int(heim.get(k, 0)) + int(alt[k])
@@ -135,4 +143,5 @@ class Driver extends "res://_schau/helfer.gd":
 				for id: String in ["wood", "stone", "clay", "flint", "copper_ore", "tin_ore", "bronze", "iron_ore", "iron", "sulfur", "gunpowder"]:
 					if en.get_stock(id) > 0: st[id] = en.get_stock(id)
 				print("= %5.1f min  Zeit.%d FP %4d  Leute: %s | Gebäude: %s | Vorrat: %s | fehlt: %s | sammeln: %s" % [ai._time / 60.0, en.research.age, en.research.points, _kurz(_count(en.units, "unit_id")), _kurz(_count(en.buildings, "building_id")), _kurz(st), _kurz(en.planner.needs), _kurz(_count(en.units.filter(func(u): return not u.can_fight()), "_wanted_item"))])
+		for wann: String in wo: print("= %s: %.0f Personen-Minuten, weit draußen %.1f %%, ohne Arbeit %.1f %%" % [wann, wo[wann][0], 100.0 * wo[wann][1] / wo[wann][0], 100.0 * wo[wann][2] / wo[wann][0]])
 		print("= FERTIG: %.0f Spielminuten in %.0f s" % [ai._time / 60.0, (Time.get_ticks_msec() - ms0) / 1000.0]); get_tree().quit(0)

@@ -9,6 +9,7 @@ var buildings: Array[Node3D] = []
 var units: Array[Node3D] = []
 var unit_limit: int  ## Leistungsgrenze aus settings.json
 var tree_radius: int = Villager.TREE_SEARCH_RADIUS  ## so weit vom nächsten Lager holen die Leute Holz (beim Gegner aus ai.json)
+var night_reach: float = 1.0  ## Anteil dieser Weite, den freie Leute gerade gehen: am Tag 1, nachts weniger (setzt World)
 var research: Research  ## null in Tests ohne Forschung
 var name: String = ""
 var tint: Color = Color.WHITE  ## färbt die schlichten Formen ohne Modell (Weiß = unverändert)

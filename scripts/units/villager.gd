@@ -7,6 +7,7 @@ extends CharacterBody3D
 ## Befehle aus der Kartenansicht: order_move (hingehen, warten), order_work (Arbeit an einer Stelle), order_follow, order_stop.
 ## Ohne Befehl entscheidet ein Sammler selbst (WorkPlanner, Werte aus data/work.json): welcher Rohstoff dem Dorf am meisten
 ## fehlt, wo er dicht unter der Oberfläche liegt (sonst Treppe), welche Baustelle Hilfe braucht. Ein Befehl gilt, bis release().
+## Nachts holt er ohne Befehl Holz nur nahe am Lager (Village.night_reach).
 ## Sammler fliehen vor feindlichen Soldaten zum nächsten Lager (FLEE), außer sie folgen der Figur.
 ## Einheiten stoßen nicht aneinander (eigene Kollisions-Ebene 2): so versperrt keiner dem anderen den Weg.
 ## Wer auf dem Fleck eines anderen stehen bleibt, rückt auf ein freies Nachbarfeld (_make_room).
@@ -655,15 +656,13 @@ func _find_work() -> void:
 		if full:
 			_start_return()  # voll und kein Lager: warten (eine Lager-Baustelle hätte er oben trotzdem gebaut)
 			return
-		var skipped: Dictionary = {}  # Rohstoffe, von denen er gerade nichts findet
-		if carried_total() == 0 or _wanted_item.is_empty():  # eine angefangene Ladung macht er mit demselben Rohstoff voll
-			_choose_item(skipped)
-		while not _wanted_item.is_empty():
-			target = _find_target()
-			if target != null:
-				break
-			skipped[_wanted_item] = true
-			_choose_item(skipped)
+		# Nachts bleibt er nahe am Lager. Wer da noch mit einer angefangenen Ladung draußen steht, macht sie dort voll und kommt dann heim.
+		var reach: float = village.night_reach
+		if carried_total() > 0 and _distance_to_box(AABB(_home_position(), Vector3.ZERO)) > village.tree_radius * reach:
+			reach = 1.0
+		target = _choose_work(reach)
+		if target == null and reach < 1.0:
+			target = _choose_work(1.0)  # in der Nähe ist gar nichts zu tun: Herumstehen soll niemand
 	if target == null:
 		if carried_total() > 0:
 			_start_return()  # keine Arbeit: wenigstens das Getragene abliefern
@@ -675,17 +674,32 @@ func _find_work() -> void:
 	_start_walk(State.WALK)
 
 
+## Ein freier Sammler sucht sich Rohstoff und Ziel, was dem Dorf am meisten fehlt zuerst; null = nichts zu tun.
+func _choose_work(reach: float) -> Variant:
+	var skipped: Dictionary = {}  # Rohstoffe, von denen er gerade nichts findet
+	if carried_total() == 0 or _wanted_item.is_empty():  # eine angefangene Ladung macht er mit demselben Rohstoff voll
+		_choose_item(skipped)
+	while not _wanted_item.is_empty():
+		var target: Variant = _find_target(reach)
+		if target != null:
+			return target
+		skipped[_wanted_item] = true
+		_choose_item(skipped)
+	return null
+
+
 ## Nächster Block seiner Arbeit (setzt auch _goal, wo er sich dafür hinstellt); null = gerade nichts zu finden.
-func _find_target() -> Variant:
+## reach: Anteil der Weite seines Dorfes, den er für Holz geht (Stein und Erz sucht er ohnehin nur nahe am Lager).
+func _find_target(reach: float = 1.0) -> Variant:
 	var target: Variant = null
 	_target_is_deposit = false
 	if _method == "trees":
 		var home: Vector3 = _work_center if _has_work_center else _home_position()
-		target = find_tree(_world.generator, home, TREE_SEARCH_RADIUS if village == null else village.tree_radius,
+		target = find_tree(_world.generator, home, roundi((TREE_SEARCH_RADIUS if village == null else village.tree_radius) * reach),
 			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log" and not _carries_torch(pos), _ignored.merged(_world.growing_trees).merged(_taken_trees()))
 		if target != null:
 			_goal = Vector3(target.x + 0.5, _tree_base_of(target).y, target.z + 0.5)  # er steht am Fuß, auch wenn unten schon gefällt ist
-		else:
+		elif reach == 1.0:
 			_ignored.clear()  # nichts mehr gefunden: beim nächsten Mal auch die übersprungenen Bäume wieder versuchen
 	elif _method == "quarry":
 		if _is_free():

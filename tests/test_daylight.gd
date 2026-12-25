@@ -175,6 +175,28 @@ func test_the_village_lights_up_at_night() -> void:
 	assert_array(get_tree().get_nodes_in_group("lights")).is_empty()
 
 
+## Solange die Sonne weg ist, bleiben freie Leute nahe am Lager: auch beim Gegner, und nach dem Laden mitten in der Nacht sofort.
+func test_at_night_the_people_of_both_villages_stay_near() -> void:
+	GameSession.mode_id = "normal"
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	var reach := func(of: Node) -> Array:
+		of._process(0.0)
+		return of._villages.map(func(village: Village) -> float: return village.night_reach)
+	for case: Array in [[0.7, 1.0], [0.74, 0.5], [0.96, 0.5], [0.97, 1.0], [0.86, 0.5]]:
+		world._daylight.hold(case[0])
+		assert_array(reach.call(world)).override_failure_message("Uhrzeit %.2f" % case[0]).is_equal([case[1], case[1]])
+	assert_bool(await world.save_game()).is_true()
+	world.free()
+	GameSession.load_save = true
+	world = WORLD.instantiate()
+	add_child(world)
+	assert_array(reach.call(world)).is_equal([0.5, 0.5])
+	world.free()
+	GameSession.mode_id = "endless_peaceful"
+
+
 ## Die Figur trägt nur im Dunkeln Licht. Ohne Schatten schiene die Sonne durch den Fels, also ist sie dort aus.
 func test_the_figure_carries_a_light_underground() -> void:
 	GameSession.load_save = false
