@@ -480,6 +480,12 @@ func _command_soldiers(more_coming: bool) -> void:
 		if target != null and (soldier.foe() == null or (near != null and near != soldier.foe() \
 				and Combat.distance_to_box(soldier.global_position, Combat.box_of(soldier.foe())) > soldier.sight())):
 			soldier.order_attack(target)
+		# Wer auf ein Haus losgeht, nimmt sich zuerst den Turm vor, der ihn erreicht: Sonst schösse einer allein den ganzen Trupp nieder.
+		if soldier.foe() is Building and not (soldier.foe() as Building).covers(soldier):
+			var tower: Node3D = Combat.nearest(foes.filter(func(foe: Node3D) -> bool:
+				return foe is Building and (foe as Building).covers(soldier)), soldier.global_position, INF)
+			if tower != null:
+				soldier.order_attack(tower)
 	if foes.is_empty() or _time > _next_attack:  # nichts mehr anzugreifen oder Zeit um
 		_turn_back()
 	if not village.raid.is_empty():
