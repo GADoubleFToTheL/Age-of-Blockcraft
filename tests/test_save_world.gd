@@ -72,6 +72,7 @@ func test_world_comes_back_as_it_was() -> void:
 	village.research.researched["stone_tools"] = true
 	(village.units[0] as Villager).order_follow(world._player)
 	(village.units[1] as Villager).carried = {"stone": 4}
+	(village.units[1] as Villager).group = 2
 	world._player.inventory.add("wood", 9)
 	world._player.global_position = Vector3(12.5, 23.0, 14.5)
 	world._play_time = 321.0
@@ -113,6 +114,7 @@ func test_world_comes_back_as_it_was() -> void:
 	assert_bool(loaded._had_storehouse).is_true()
 	assert_float(loaded._play_time).is_equal(321.0)
 	assert_bool((village.units[0] as Villager).is_following()).is_true()
+	assert_array(village.units.map(func(unit: Villager) -> int: return unit.group)).is_equal([0, 2])
 	assert_int(loaded._player.inventory.count("wood")).is_equal(9)
 	# Die Baustelle wird nach dem Laden ganz normal fertig; das Hauptlager des Gegners zählt wieder als Ziel.
 	var second: Building = village.buildings[1]
@@ -411,6 +413,115 @@ func test_the_hut_replaces_gatherers() -> void:
 
 
 ## Karte über geladenem Boden, nah heran. Das Lager steht weit weg, und seine zwei Leute auch: Niemand steht im Weg.
+## Soldaten führen: Im Rahmen gehen sie den Sammlern dazwischen vor, Strg und eine Zahl merkt sie sich als Gruppe, die Zahl ruft sie auf,
+## G lässt sie bis zur Maus vorrücken. Die Sammler arbeiten dabei weiter.
+func test_soldiers_are_led_while_the_others_work() -> void:
+	var world: Node = await _open_map()
+	var player: Player = world._player
+	var map: MapView = player._map_view
+	var hint: Label = player._hud._hint
+	var people: Array[Villager] = []
+	for i: int in 15:
+		var at: Vector3 = map.global_basis * Vector3(i % 5 - 2.0, 0.0, floori(i / 5.0) - 1.0)
+		people.append(world._add_unit(world._village, "gatherer" if i < 10 else "clubman", "", map.global_position + at))
+		people[i].process_mode = Node.PROCESS_MODE_DISABLED
+	var gatherers: Array[Villager] = people.slice(0, 10)
+	var soldiers: Array[Villager] = people.slice(10)
+	var middle: Vector2 = map._camera.unproject_position(map.global_position)
+	var frame := func() -> void:
+		await _click(middle - Vector2(250, 200), Vector2(500, 400))
+		await get_tree().process_frame
+	# Eine Taste, auf Wunsch mit gehaltenem Strg, wie vom Betriebssystem. Ergebnis: der Hinweis danach.
+	var key := func(code: Key, with_ctrl: bool = false) -> String:
+		for step: Array in [[KEY_CTRL, true], [code, true], [code, false], [KEY_CTRL, false]] if with_ctrl else [[code, true], [code, false]]:
+			var event := InputEventKey.new()
+			event.physical_keycode = step[0]
+			event.pressed = step[1]
+			event.ctrl_pressed = with_ctrl
+			Input.parse_input_event(event)
+		await get_tree().process_frame
+		return hint.text
+	var sounds: Sounds = Sounds._get_node()
+	var heard := func(id: String) -> bool:
+		var found: bool = sounds._last.has([id, sounds.get_instance_id()])
+		sounds._last.clear()
+		return found
+
+	await frame.call()
+	assert_array(map.selected).is_equal(soldiers)
+	assert_str(hint.text).is_equal("5 Soldaten ausgewählt – Rechtsklick: hingehen oder angreifen, G: vorrücken, Strg + Zahl: Gruppe merken")
+	await _click(middle + Vector2(0, 100), Vector2.ZERO, MOUSE_BUTTON_RIGHT)
+	for person: Villager in people:
+		assert_bool(person._state == Villager.State.MOVE).is_equal(person in soldiers)
+	assert_bool(gatherers.any(func(person: Villager) -> bool: return person.is_ordered())).is_false()
+	for soldier: Villager in soldiers:
+		soldier.global_position.x += 5000.0
+	await frame.call()
+	assert_array(map.selected).is_equal(gatherers)
+	assert_str(hint.text).starts_with("10 ausgewählt (10 frei, 0 mit Befehl)")
+	assert_str(await key.call(KEY_G)).is_equal("Nur Soldaten können angreifen")
+	assert_bool(gatherers.any(func(person: Villager) -> bool: return person.is_ordered())).is_false()
+	for soldier: Villager in soldiers:
+		soldier.global_position.x -= 5000.0
+
+	await frame.call()
+	sounds._last.clear()
+	assert_str(await key.call(KEY_2, true)).is_equal("Gruppe 2: 5 gemerkt")
+	assert_bool(heard.call("order")).is_true()
+	await _click(middle - Vector2(0, 200))  # dort steht niemand
+	await get_tree().process_frame
+	assert_array(map.selected).is_empty()
+	assert_str(await key.call(KEY_2, true)).is_equal("Niemand ausgewählt – in der Kartenansicht (Tab) auswählen")
+	sounds._last.clear()
+	assert_str(await key.call(KEY_2)).is_equal("Gruppe 2: 5 ausgewählt")
+	assert_array(map.selected).is_equal(soldiers)
+	assert_bool(heard.call("selected")).is_true()
+	assert_str(await key.call(KEY_3)).is_equal("Gruppe 3 ist leer – erst auswählen, dann Strg+3")
+	assert_bool(heard.call("denied")).is_true()
+	assert_array(map.selected).is_equal(soldiers)
+	# Jeder ist in höchstens einer Gruppe, neu merken ersetzt die alte, und wer fällt, fehlt.
+	map._select([soldiers[0]])
+	assert_str(await key.call(KEY_3, true)).is_equal("Gruppe 3: 1 gemerkt")
+	soldiers[1].take_damage(9999.0)
+	assert_str(await key.call(KEY_2)).is_equal("Gruppe 2: 3 ausgewählt")
+	map._select([soldiers[0]])
+	assert_str(await key.call(KEY_2, true)).is_equal("Gruppe 2: 1 gemerkt")
+	assert_str(await key.call(KEY_2)).is_equal("Gruppe 2: 1 ausgewählt")
+	assert_str(await key.call(KEY_3)).starts_with("Gruppe 3 ist leer")
+
+	await _click(middle + Vector2(0, 100), Vector2.ZERO, MOUSE_BUTTON_RIGHT)
+	map._select([gatherers[0], soldiers[0]])
+	sounds._last.clear()
+	assert_str(await key.call(KEY_G)).is_equal("1 rückt vor")
+	assert_bool(heard.call("order_attack")).is_true()
+	assert_that(soldiers[0]._march).is_not_null()
+	assert_bool(gatherers[0].is_ordered()).is_false()
+	map._select(soldiers.slice(2))
+	assert_str(await key.call(KEY_G)).is_equal("3 rücken vor")
+	# Zeigt die Maus auf ein Haus des Gegners, greifen sie es an.
+	var house: Building = _place(world, world._ai.village, "barracks", Vector3i(map.global_position.floor()) - Vector3i(8, 0, 0), true)
+	await _click(_roof_on_map(map, house), Vector2.ZERO, MOUSE_BUTTON_RIGHT)
+	soldiers[2].order_stop()
+	assert_str(await key.call(KEY_G)).is_equal("3 greifen an")
+	assert_object(soldiers[2].foe()).is_same(house)
+	# Beim Bauen steht unten, was es kostet, und bei der Figur wählen die Zahlen nur den Gegenstand.
+	player._build_mode.set_active(true, "hut")
+	await get_tree().process_frame
+	assert_str(await key.call(KEY_2)).starts_with("Hütte bauen")
+	player._build_mode.set_active(false)
+	player._set_map_view(false)
+	var before: String = hint.text
+	assert_str(await key.call(KEY_2)).is_equal(before)
+	assert_array(map.selected).is_equal(soldiers.slice(2))
+	var two := InputEventAction.new()  # ohne Bildschirm fängt das Spiel die Maus nicht ein, darum ohne den Umweg über die Eingabe
+	two.action = "hotbar_2"
+	two.pressed = true
+	assert_bool(player._handle_hotbar_input(two)).is_true()
+	assert_int(player.inventory.selected).is_equal(1)
+	assert_array(map.selected).is_equal(soldiers.slice(2))
+	world.free()
+
+
 func _open_map() -> Node:
 	GameSession.load_save = false
 	var world: Node = _small_world()

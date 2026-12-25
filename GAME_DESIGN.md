@@ -32,8 +32,11 @@ Alle Tasten hier sind Vorgaben. Der Spieler kann sie umlegen (siehe 6f).
   Aussehen: Leute gehen an die nächste freie Stelle der Wand. Der Gegner dreht nichts.
 - **Dorfbewohner** arbeiten nach einem Befehl selbstständig weiter (Baum fällen → zum Lager → nächster Baum).
   Ohne Befehl entscheiden sie selbst (siehe 2b). Ein Befehl gilt, bis du sie wieder freigibst (Taste `X`).
-- **Soldaten** steuerst du über die Kartenansicht. In der Figur-Ansicht folgen dir ausgewählte Einheiten
-  (Taste `F` = „folgt mir", `G` = „greift an, worauf ich ziele").
+- **Soldaten** steuerst du über die Kartenansicht. Im Auswahlrechteck gehen sie vor: Ist einer darin, sind nur Soldaten ausgewählt, und das
+  Dorf arbeitet weiter. `Strg` und eine Zahl von 1 bis 9 merkt sich die Auswahl als Gruppe, die Zahl allein ruft sie auf, auch nach dem
+  Laden. Jeder ist in höchstens einer Gruppe, wer fällt, fehlt. `G` lässt sie bis zur Maus vorrücken: Unterwegs greifen sie alles an, was in
+  Sicht kommt, auch Häuser, und gehen danach weiter. Ein Rechtsklick führt an Gegnern vorbei. In der Figur-Ansicht folgen dir ausgewählte
+  Einheiten (Taste `F` = „folgt mir", `G` = „greift an, worauf ich ziele"), und die Zahlen wählen den Gegenstand.
 
 ## 1b. Plattformen
 

@@ -272,6 +272,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Ein gedrehtes Haus (`Building.turn`) dreht seinen ganzen Knoten. `origin` und `size` gelten, wie es steht (Breite und Tiefe sind bei 1 und 3
   Vierteldrehungen vertauscht). Was am Knoten hängt, rechnet mit der ungedrehten `size_of(data)`, und eine Stelle im Haus ist immer
   `to_global(...)`, nie `origin` plus Zahl.
+- Nach einem Kampf zeigt `_goal` einer Einheit noch auf den Gegner: Wer danach weitergehen soll, braucht sein Ziel ein zweites Mal (`_march` beim Vorrücken).
+- Strg und eine Zahl lösen auch die Eingabe der Zahl allein aus: Zuerst fragen, ob `store_group` gehalten wird.
 
 **Harmlose Meldungen:** Vulkan und ALSA beim Start, `Condition "status < 0"` (kein Tongerät), `resources still in use at exit`.
 
