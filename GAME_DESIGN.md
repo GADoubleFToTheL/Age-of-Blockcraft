@@ -88,7 +88,8 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
 
 Gilt für dich und das Gegner-Volk gleich:
 - Jeder Sammler und jeder Soldat braucht einen Platz. Anfangs hat ein Dorf 4, jede Hütte bringt 5 dazu, die Forschung
-  „Dorfgemeinschaft“ noch einmal 5. Wer gerade ausgebildet wird, hat seinen Platz schon. Der Anführer braucht keinen.
+  „Dorfgemeinschaft“ noch einmal 5. In der Eisenzeit bringt „Steinhäuser“ das Steinhaus: Platz für 10 Leute auf einmal. Es kostet
+  120 Stein, 30 Lehm und nur 10 Holz, für dieselben Plätze brauchen zwei Hütten 60 Holz. Wer gerade ausgebildet wird, hat seinen Platz schon. Der Anführer braucht keinen.
 - Auch der Wächter im Wachturm braucht einen Platz, schon ab der Baustelle. In einem vollen Dorf geht deshalb kein Turm.
 - Jedes fertige Lager bringt zwei Sammler mit. Ist für sie kein Platz, warten sie und kommen, sobald einer frei wird: weil eine
   Hütte fertig ist, durch die Forschung oder weil jemand gefallen ist. Wird das Lager vorher zerstört, kommen sie nicht mehr.
@@ -127,8 +128,8 @@ Man muss nicht beides voll ausbauen. Wer stark auf Magie geht, ist in Technik la
 | # | Zeitalter | Neue Blöcke | Gebäude / Einheiten | Schlüssel-Forschungen |
 |---|---|---|---|---|
 | 1 | Steinzeit | Holz, Stein, Erde, Lehm, Feuerstein | Hütte, Lager; Sammler, Keulenkämpfer | Steinwerkzeug, Feuer |
-| 2 | Bronzezeit | Kupfererz, Zinnerz, Bronze, Ziegel | Schmelze, Kaserne, Wachturm; Speerträger | Bronzewerkzeug, Mauerwerk, Ziegelbau |
-| 3 | Eisenzeit | Eisenerz, Bruchsteinmauer, **Kristallerz** | Schmiede; Schwertkämpfer, Bogenschütze | Eisenwerkzeug, *Magie freischalten* |
+| 2 | Bronzezeit | Kupfererz, Zinnerz, Bronze, Ziegel | Schmelze, Kaserne, Wachturm; Schleuderer, Speerträger | Bronzewerkzeug, Steinschleudern, Mauerwerk, Ziegelbau |
+| 3 | Eisenzeit | Eisenerz, Bruchsteinmauer, **Kristallerz** | Schmiede, Steinhaus; Schwertkämpfer, Bogenschütze | Eisenwerkzeug, Steinhäuser, *Magie freischalten* |
 | 4 | Mittelalter | Stahl, Burgstein, Glas | Burg, Belagerungswerkstatt; Ritter, Katapult | Stahl, Rammbock, Armbrust |
 | 5 | Renaissance | Schwefel, Salpeter, Schießpulver, Messing | Pulvermühle, Hafen; Musketier, Kanone | Schießpulver, Feuerwerk *(erste Rakete!)* |
 | 6 | Industrie | Kohle, Koks, Gusseisen, Beton | Fabrik, Kraftwerk, Schienen; Gewehrschütze, Dampfpanzer | Dampfkraft, Elektrizität |
@@ -205,11 +206,14 @@ Punkte gibt es durch:
 
 Punkte sind knapp, man muss sich entscheiden: Sie kommen aus Zeit und aus Taten, nicht aus Abraum.
 
-**Eins von beiden:** An einer Stelle wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (die Denkerhütte bringt
+**Eins von beiden:** An zwei Stellen wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (die Denkerhütte bringt
 ein Drittel mehr Punkte, gut für Magie) oder **Vorarbeiter** (alle bauen 25 % schneller ab, die Leute laufen 10 % schneller, gut für ein großes Heer).
+In der Eisenzeit sind es **Wächter** (Türme machen 50 % mehr Schaden, alle Gebäude halten 50 % mehr aus, gut für den, der sich daheim verteidigt) oder
+**Feldherren** (Soldaten und Figur machen 20 % mehr Schaden, gut für den, der angreift). „Wächter“ gilt sofort auch für Häuser, die schon stehen. Ihre
+Lebenszahl bleibt, es geht nur weniger davon weg.
 Beide Kacheln stehen direkt untereinander, auf der Fuge sitzt das Schild „oder“. Der erste Klick fragt nach („Noch einmal klicken: … gilt für immer,
-… fällt weg.“), der zweite gilt, ein Doppelklick zählt als einer. Die andere Seite bleibt danach zu („nicht gewählt“), auch nach dem Laden. Weitere
-Wahlen kommen mit Eisenzeit und Pulverzeit.
+… fällt weg.“), der zweite gilt, ein Doppelklick zählt als einer. Die andere Seite bleibt danach zu („nicht gewählt“), auch nach dem Laden. Eine dritte
+Wahl kommt mit der Pulverzeit.
 
 Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
 stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte und zeigt seinen Preis immer; fehlt noch eine Forschung, hängt
@@ -352,7 +356,7 @@ Teilen.
 - **Jede ist gegen jemanden gut:** Rüstung zieht von jedem Treffer etwas ab, viele kleine Treffer prallen also an ihr ab, ein großer nicht.
   - Pistolenschütze: der Schnellste, muss aber bis auf 8 Blöcke heran. Schlägt Raketenschützen, verliert gegen MG-Schützen.
   - MG-Schütze: hält aus 16 Blöcken ganze Trupps auf, läuft aber am langsamsten.
-  - Raketenschütze: schießt mit 20 Blöcken am weitesten und richtet an Gebäuden doppelten Schaden an (`"building_factor"`). Wer näher als
+  - Raketenschütze: schießt mit 20 Blöcken am weitesten und richtet an Gebäuden vierfachen Schaden an (`"building_factor"`). Wer näher als
     6 Blöcke steht, den trifft er nicht (`"min_range"`), an einem Gebäude darf er direkt danebenstehen. Er braucht jemanden vor sich.
   - Gemessen bei gleichem Eisen (60 je Seite), egal wer angreift: siehe `tools/messen/messwerte.txt`, „Rollen der Einheiten“.
 - **Wird einer getroffen, wehrt sich der ganze Trupp:** Wer bereitsteht, folgt oder vorrückt, geht auch auf einen Schützen los, der weiter weg
@@ -545,7 +549,10 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Ein Gegner-Volk („Rotes Volk“, `data/ai.json`) mit denselben Regeln wie der Spieler: Eigene Dorfbewohner sammeln und bauen,
   es forscht, steigt auf und bildet Soldaten aus. Es arbeitet eine feste Liste ab (`plan`) – feste Regeln, nichts Gelerntes.
 - Erster Angriff auf „Mittel“ im Modus Normal frühestens nach 20 Minuten, mit der Zeit werden die Angriffe größer (`attack`).
-- Soldaten aus der Kaserne: Keulenkämpfer (Steinzeit), Speerträger (Bronzezeit), Schwertkämpfer und Bogenschütze (Eisenzeit).
+- Soldaten aus der Kaserne: Keulenkämpfer (Steinzeit), Schleuderer und Speerträger (Bronzezeit), Schwertkämpfer und Bogenschütze (Eisenzeit).
+- **Schleuderer** kommen mit „Steinschleudern“ und kosten fast nur Stein (20, dazu 5 Holz), also das, was ein Dorf ohnehin im Überfluss hat. Sie werfen zehn
+  Blöcke weit und halten wenig aus. Gegen Keulenkämpfer gewinnen sie, an Rüstung prallen ihre Steine ab. So hat die Bronzezeit einen Fernkämpfer, der
+  kein Erz braucht. Der Gegner bildet keine aus.
 - Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind. Das Fenster dazu kommt
   erst, wenn man das Lager einstürzen sah, und zieht Bilanz:
   Spielzeit, Zeitalter, besiegte Gegner (egal, wer sie besiegt hat), selbst abgebaute Blöcke, Klasse und Stufe, Stärke des Gegners, verlorene Leute

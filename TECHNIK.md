@@ -37,6 +37,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Forschung, knappe Punkte:** `"choice"` in `techs.json` macht aus zwei Forschungen „eins von beiden“: gleiches Wort, gleiches Zeitalter, in der Datei
   direkt hintereinander (nur dann stehen sie im Baum untereinander, `tests/test_data.gd` prüft es). `Research.rivals(id)` nennt die andere Seite, ist sie
   erforscht, sperrt `research_problem`. `"research_speed"` wirkt auf alle Punkte aus Gebäuden (`Village.research_per_second`), nicht auf die aus Zielen.
+  `"tower_damage"` wirkt auf jeden Schuss eines Hauses, `"toughness"` teilt den Schaden an jedem Haus (`Building.take_damage`). `max_health` bleibt,
+  sonst spränge die Lebenszahl aller Häuser.
   Der Gegner legt für frühere Forschungen seines Bauplans auch die Punkte beiseite, nicht nur die Rohstoffe (`AiVillage._work_on`).
 - **Obergrenze:** `"limit"` in `buildings.json` = so viele darf ein Dorf davon haben, Baustellen zählen mit. `BuildMode.limit_problem` fragen beide Völker.
   Alte Spielstände dürfen darüber liegen, es kommt nur keins dazu. Auch für den Wächter im Turm (`"population"` unter 0) verlangt es dort einen freien

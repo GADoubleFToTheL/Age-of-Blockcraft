@@ -123,6 +123,21 @@ kommt.
   Viertel schneller ab, und deine Leute laufen schneller. Beides geht nicht,
   dazwischen steht "oder". Darum fragt das Fenster beim ersten Klick noch nach,
   erst der zweite gilt.
+- In der Eisenzeit wählst du noch einmal. WÄCHTER: Türme machen die Hälfte mehr
+  Schaden, und alle deine Gebäude halten die Hälfte mehr aus, auch die, die schon
+  stehen. FELDHERREN: Du und deine Soldaten machen ein Fünftel mehr Schaden.
+
+MEHR IN BRONZEZEIT UND EISENZEIT (neu)
+--------------------------------------
+- Bronzezeit: "Steinschleudern" (R) bringt den SCHLEUDERER in die Kaserne. Er
+  kostet nur 20 Stein und 5 Holz und wirft zehn Blöcke weit. Gut gegen
+  Keulenkämpfer. An Rüstung prallen seine Steine ab, und aus der Nähe fällt er
+  schnell: Stell jemanden davor.
+- Eisenzeit: "Steinhäuser" (R) bringt das STEINHAUS: Platz für 10 Leute, doppelt
+  so viel wie eine Hütte, für viel Stein und Lehm und kaum Holz.
+- In die Eisenzeit aufzusteigen kostet jetzt 200 Stein (vorher 100), die
+  Runenkunde 60 Punkte (vorher 30).
+- Raketenschützen sind jetzt wirklich die Besten gegen Gebäude.
 
 WACHTURM (neu)
 --------------
@@ -825,8 +840,8 @@ Strg + 1 bis 9   Auswahl als Gruppe merken
 1 bis 9          Gruppe auswählen
 X                Ausgewählte freigeben (sie entscheiden wieder selbst)
 Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kaserne, ab Bronzezeit
-                 Schmelze und Schmiede, ab Eisenzeit Rennofen, Kristall-
-                 schrein und Runentisch, ab Pulverzeit Pulvermühle), dann
+                 Schmelze, Schmiede und Wachturm, ab Eisenzeit Steinhaus, Rennofen,
+                 Kristallschrein und Runentisch, ab Pulverzeit Pulvermühle), dann
                  Platz wählen und Linksklick; Y dreht es, Rechtsklick oder Esc
                  bricht ab. Mit der Maus darauf zeigen: was das Gebäude
                  bringt und was dir dafür noch fehlt (orange). Solange das
@@ -871,7 +886,7 @@ DEINE SCHÜTZEN (Kaserne):
   weit. Er schlägt Raketenschützen und verliert gegen MG-Schützen.
 - MG-Schütze (10 Eisen, 10 Schießpulver): langsam, hält aber ganze Trupps auf.
 - Raketenschütze (12 Eisen, 15 Schießpulver): schießt am weitesten und richtet
-  an Gebäuden doppelten Schaden an. Wer näher als 6 Blöcke an ihm dran ist,
+  an Gebäuden vierfachen Schaden an. Wer näher als 6 Blöcke an ihm dran ist,
   den kann er nicht treffen: Stell Schwertkämpfer davor.
 - Sie brauchen danach keine Munition.
 - Der Gegner forscht auch so weit, wenn du ihm Zeit lässt!
@@ -1264,6 +1279,7 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
 - KASERNE (40 Holz, 20 Stein): bauen, draufzielen, E drücken, Soldat anklicken
   (oder in der Karte anklicken).
   * Keulenkämpfer (25 Holz)
+  * Schleuderer (ab Bronzezeit, nach "Steinschleudern": 5 Holz, 20 Stein)
   * Speerträger (ab Bronzezeit, nach "Bronzewerkzeug": 20 Holz, 5 Bronze)
   * Schwertkämpfer (ab Eisenzeit, nach "Eisenwerkzeug": 10 Holz, 8 Eisen)
   * Bogenschütze (ab Eisenzeit, nach "Eisenverhüttung": 30 Holz, 3 Eisen)
@@ -1289,7 +1305,7 @@ AUS ETAPPE 7: EISENZEIT, WERKZEUGE UND MAGIE
   Rüstung aus Bronze her (später aus Eisen) - siehe oben "Herstellen".
   * Rüstung: Inventar (I) öffnen, Rüstung anklicken, dann das Rüstungsfeld.
 - EISENZEIT: Aufstieg im Forschungsbaum (braucht Bronzewerkzeug, kostet
-  150 Holz, 100 Stein, 20 Bronze). Danach gibt es Eisenerz (etwas tiefer,
+  150 Holz, 200 Stein, 20 Bronze). Danach gibt es Eisenerz (etwas tiefer,
   du brauchst eine Bronze-Spitzhacke) und den Rennofen ("Eisenverhüttung"):
   2 Eisenerz + 2 Holz = 1 Eisen alle 12 Sekunden.
 - Kristallerz liegt tief (9 bis 16 Blöcke unter dem Stein); du brauchst
@@ -1335,7 +1351,7 @@ AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
   2 Bronze. Erz nimmt sie aus dem Dorf-Vorrat und aus deinem Inventar.
 - Mit Bronze lässt sich "Bronzewerkzeug" erforschen (noch schneller abbauen,
   und die Rezepte für Bronze-Werkzeug werden frei).
-- Platz für Leute: anfangs 4, jede Hütte +5, Forschung
+- Platz für Leute: anfangs 4, jede Hütte +5, jedes Steinhaus +10, Forschung
   "Dorfgemeinschaft" +5.
 
 AUS ETAPPE 5
