@@ -526,4 +526,4 @@ Faktor 2 (vorher): 5 Raketen 24,5, 6 Maschinengewehre 20,9, 10 Pistolen 25,6. Fa
 Eine Rakete platzt vor der Wand, davon kommen 80 % des Schadens an: Bei Faktor 5 braucht es 16 Treffer, also eine vierte Salve
 ## dorf.gd, STUFE=Mittel RAID=tot DAUER=46 LEICHT=1 HZ=30, Welt 1, neuer Plan für Bronze- und Eisenzeit, ein Lauf (Kosten der ersten Fassung, er hatte nie unter 80 Punkte)
 Bronzezeit nach 15,0, Eisenzeit nach 27,5 min (vorher 25,1 bis 29,6). Angriffe 20,0:4 24,6:6 29,1:8 33,7:10 38,3:12 42,9:14 (vorher 20:4 25:6 30:8 34:10 39:12 44:14).
-Kampfwert ab Minute 34: 11, 20, 20 (früher 10 bis 11, 18 bis 20, 18 bis 19). Wachturm steht bis Minute 20, niemand blieb hängen
+Kampfwert der letzten drei: 11, 20, 20 (früher in drei Läufen 10 bis 17, 15 bis 20, 18 bis 20). Wachturm steht bis Minute 20, niemand blieb hängen
