@@ -14,6 +14,7 @@ const MOST_STUCK: int = 32  ## … und steckende Pfeile
 const MOST_BURSTS: int = 4  ## so viele Blöcke zerspringen in einem Bild: Ein Krater nimmt bis zu 65 auf einmal weg
 const CLOUD: float = 0.88  ## so weit reicht die Farbe in jedem der vier Bilder von smoke.png, 1 = bis an seinen Rand
 const CHIP_VIEW: float = 24.0  ## weiter weg ist ein Splitter kleiner als drei Bildpunkte
+const TURNING: float = 0.25  ## so viele Sekunden dreht sich ein Besiegter beim Umfallen dorthin, wo Platz ist
 const LYING: float = 1.8  ## so viele Sekunden nach dem letzten Treffer verblasst ein Besiegter …
 const FADING: float = 0.6  ## … und so lange dauert das
 const STICKING: float = 6.0  ## so lange steckt ein Pfeil …
@@ -146,7 +147,11 @@ static func fall(figure: Figure) -> void:
 	if _node == null or figure == null:
 		return
 	figure.reparent(_node)
-	figure.collapse()
+	var free: Array = [0.0, PI / 2.0, -PI / 2.0, PI].filter(func(turn: float) -> bool:  # nach hinten, zur Seite, notfalls nach vorn
+		return _node._has_room(figure.global_position, figure.global_basis.z.rotated(Vector3.UP, turn)))
+	figure.collapse("slump" if free.is_empty() else "die")
+	if not free.is_empty():
+		figure.create_tween().tween_property(figure, "rotation:y", figure.rotation.y + free[0], TURNING)
 	var fallen := Fallen.new()
 	fallen.figure = figure
 	_node._fallen.append(fallen)
@@ -369,6 +374,17 @@ func _ground_under(at: Vector3) -> float:
 			break
 		cell.y -= 1
 	return cell.y
+
+
+## Kann ein Besiegter in dieser Richtung liegen? Nichts ist im Weg, und überall ist Boden darunter. Wer in der Luft ist, landet erst.
+func _has_room(foot: Vector3, way: Vector3) -> bool:
+	foot.y = _ground_under(foot + Vector3.UP * 0.1)
+	for far: float in [0.6, 1.2, 1.8]:  # bis zum Helm
+		var cell := Vector3i((foot + way * far).floor())
+		if _world.is_solid(cell) or not _world.is_solid(cell + Vector3i.DOWN):
+			return false
+	var knee: Vector3 = foot + Vector3.UP * 0.4
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(knee, knee + way * 1.8, 1)).is_empty()  # ein Haus
 
 
 ## Irgendeine Richtung, so lang.

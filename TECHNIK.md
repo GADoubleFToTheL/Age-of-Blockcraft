@@ -327,6 +327,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Ob es um eine neu gemalte Wolke noch passt (`CLOUD`), sagt ein Test.
 - `Sounds.at` und `Sounds.ui` sagen zurück, ob der Ton kam, und nur dann fliegen Splitter: Bild und Ton gehören zusammen.
 - Besiegte und zerstörte Häuser sind am Bildende weg. Vorher geben sie ihre Gestalt oder ihr Modell an `Effects.fall` und `Effects.collapse` ab.
+  `fall` sucht unter vier Richtungen eine, in der keine Wand und kein Haus steht und überall Boden ist.
 - Neue Oberflächen richtet die Grafikkarte beim ersten Zeichnen ein, das kann stocken. Darum sind beide Vorräte und eine Figur, die blitzt und verblasst (`Effects.rehearse`), schon
   hinter dem Ladebild kurz im Bild. Ob im Spiel noch etwas entsteht, zählt Godot mit: `Performance.PIPELINE_COMPILATIONS_DRAW` und `…_SURFACE`.
 - Ein Splitter trägt ein Stück vom Bild seines Blocks (`BlockLibrary.any_side`), die Staubwolke hat `"color"` aus `data/blocks.json`.

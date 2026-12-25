@@ -41,7 +41,7 @@ func _lying() -> Array[Node]:
 
 ## Wer besiegt ist, zählt im selben Bild nirgends mehr mit. Zurück bleibt nur ein Bild von ihm.
 func test_the_defeated_leave_only_a_picture() -> void:
-	_world.solid[Vector3i(0, -1, 0)] = "grass"
+	_lay_ground()
 	var village := Village.new(2)
 	for id: String in ["soldat", "anfuehrer"]:
 		var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
@@ -72,6 +72,54 @@ func test_the_defeated_leave_only_a_picture() -> void:
 	_effects._process(0.4)
 	await get_tree().process_frame
 	assert_array(_lying()).is_empty()
+
+
+## Ebener Boden, auf dem ein Besiegter in jede Richtung fallen kann.
+func _lay_ground() -> void:
+	for x: int in range(-3, 4):
+		for z: int in range(-3, 4):
+			_world.solid[Vector3i(x, -1, z)] = "grass"
+
+
+## Er liegt nie in einer Wand oder einem Haus und ragt nie über eine Kante: Er fällt nach hinten, sonst zur Seite, zuletzt nach vorn.
+## Ist nirgends Platz, sinkt er in sich zusammen.
+func test_the_defeated_fall_where_there_is_room() -> void:
+	var house: StaticBody3D = auto_free(StaticBody3D.new())
+	var box := CollisionShape3D.new()
+	box.shape = BoxShape3D.new()
+	house.add_child(box)
+	add_child(house)
+	Engine.time_scale = 20.0
+	for turn: float in [0.0, PI / 2.0, PI]:
+		var back := Vector3i(Vector3.BACK.rotated(Vector3.UP, turn).round())
+		var right := Vector3i(Vector3.RIGHT.rotated(Vector3.UP, turn).round())
+		for case: Array in [["frei", back], ["Wand", right], ["Kante", right], ["Haus", right], ["Ecke", -right], ["Gang", -back], ["Schacht", Vector3i.ZERO]]:
+			_world.solid.clear()
+			_lay_ground()
+			house.position = Vector3(back) + Vector3(0.5, 0.5, 0.5) if case[0] == "Haus" else Vector3(0, 50, 0)
+			var walls: Array = {"Wand": [back], "Ecke": [back, right], "Gang": [back, right, -right], "Schacht": [back, right, -right, -back]}.get(case[0], [])
+			for wall: Vector3i in walls:
+				_world.solid[wall] = "stone"
+			if case[0] == "Kante":
+				_world.solid.erase(back + Vector3i.DOWN)
+			await get_tree().physics_frame
+			await get_tree().physics_frame
+			var figure: Figure = _figure(Vector3(0.5, 0.0, 0.5), turn)
+			Effects.fall(figure)
+			await get_tree().create_timer(Effects.TURNING + 0.1).timeout
+			figure._animations.advance(2.0)
+			var head: Vector3 = (figure.find_child("head", true, false) as Node3D).global_position
+			var name: String = "%s, Drehung %.1f: Kopf bei %s" % [case[0], turn, head]
+			if case[1] == Vector3i.ZERO:
+				assert_str(figure._shown).override_failure_message(name).is_equal("slump")
+				assert_float(head.y).override_failure_message(name).is_between(0.4, 1.0)
+				assert_float(Vector2(head.x - 0.5, head.z - 0.5).length()).override_failure_message(name).is_less(0.4)
+			else:
+				assert_str(figure._shown).override_failure_message(name).is_equal("die")
+				assert_vector(head * Vector3(1, 0, 1)).override_failure_message(name).is_equal_approx(Vector3(0.5, 0, 0.5) + Vector3(case[1]) * 1.2, Vector3.ONE * 0.25)
+			figure.free()
+			_effects._fallen.clear()
+	Engine.time_scale = 1.0
 
 
 ## Wird der Boden unter ihm abgebaut, fällt er bis zum nächsten Block.

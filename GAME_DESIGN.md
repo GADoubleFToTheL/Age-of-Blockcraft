@@ -441,8 +441,9 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 
 ## 6i. Was man sieht: Treffer, Besiegte, Abbau, Explosionen
 - **Getroffen:** Die Gestalt blitzt kurz hell auf und zuckt vom Angreifer weg. Kein Blut, keine Schadenszahlen.
-- **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein Ziel und
-  belegt keinen Platz im Dorf.
+- **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Sie fällt dorthin, wo Platz ist: nach hinten, vor einer Wand oder an einer
+  Kante zur Seite, zuletzt nach vorn. Ist nirgends Platz, sinkt sie in sich zusammen. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein
+  Ziel und belegt keinen Platz im Dorf.
 - **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich am Lager wieder.
 - **Abbauen:** Auf dem Block wachsen Risse, und bei jedem Schlag fliegen Splitter, die aussehen wie ein Stück von ihm: vier mit dem passenden Werkzeug, sonst
   zwei. Ist er weg, zerspringt er und staubt kurz in seiner Farbe. Bei den Leuten im Dorf sieht man es auch, aber nur aus der Nähe. Eine Fackel bekommt keine

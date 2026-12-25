@@ -113,13 +113,13 @@ func test_every_model_can_jump_and_stands_straight_again() -> void:
 		var figure: Figure = auto_free(Figure.create(file.get_basename(), 1.8, Color.WHITE))
 		add_child(figure)
 		for pose: String in Figure.POSES:
-			assert_int(Figure.POSES[pose].size()).is_equal(6)
+			assert_int(Figure.POSES[pose].size()).is_equal(7 if pose == "slump" else 6)  # wer zusammensinkt, kommt auch tiefer
 			figure.play(pose)
 			for i: int in 8:
 				figure._animations.advance(0.05)
 			for part: String in Figure.POSES[pose]:
 				var limb := figure.find_child(part, true, false) as Node3D
-				assert_vector(limb.rotation_degrees).is_equal_approx(Figure.POSES[pose][part], Vector3.ONE * 0.5)
+				assert_vector(limb.position if part == "root" else limb.rotation_degrees).is_equal_approx(Figure.POSES[pose][part], Vector3.ONE * 0.5)
 		figure.play("idle")
 		for i: int in 8:
 			figure._animations.advance(0.05)
