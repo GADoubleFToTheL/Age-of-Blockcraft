@@ -192,10 +192,18 @@ func test_too_close_to_shoot() -> void:
 	var hut: Building = _hut(enemy, Vector3i(-4, 0, -1))
 	assert_int(shots.call()).is_greater_equal(1)
 	assert_object(shooter.foe()).is_same(hut)
-	far.global_position = Vector3(0, 0, -9)  # er wendet sich wieder dem Kämpfer zu und macht danach am Haus weiter
-	assert_int(shots.call()).is_greater_equal(1)
-	assert_object(shooter.foe()).is_same(far)
-	far.global_position = Vector3(0, 0, -4)
+	enemy.buildings.erase(hut)
+	var camp: Building = _hut(enemy, Vector3i(-40, 0, -1))  # weiter weg, als er sieht: Nach zwei Kämpfern macht er dort weiter
+	shooter.order_attack(camp)
+	near.global_position = Vector3(8, 0, 0)
 	shots.call()
-	assert_object(shooter.foe()).is_same(hut)
+	assert_object(shooter.foe()).is_same(near)
+	near.global_position = Vector3(4, 0, 0)
+	far.global_position = Vector3(0, 0, -9)
+	shots.call()
+	assert_object(shooter.foe()).is_same(far)
+	near.health = 0.0
+	far.health = 0.0
+	shots.call()
+	assert_object(shooter.foe()).is_same(camp)
 	village.enemies.clear()

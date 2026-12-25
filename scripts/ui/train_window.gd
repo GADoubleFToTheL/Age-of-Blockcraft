@@ -61,9 +61,10 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	for direction: String in ["h_separation", "v_separation"]:
 		_grid.add_theme_constant_override(direction, int(GAP))
 	box.add_child(_grid)
-	_use = _add_line(box, WindowFrame.QUIET)
-	_reason = _add_line(box, WindowFrame.MISSING)
-	_queue = _add_line(box, WindowFrame.TEXT)
+	_use = _add_line(box)
+	_reason = _add_line(box)
+	_reason.add_theme_color_override("font_color", WindowFrame.MISSING)
+	_queue = _add_line(box)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 12)
 	box.add_child(bottom)
@@ -93,9 +94,8 @@ func _add_text(box: VBoxContainer) -> Label:
 
 
 ## Eine Zeile, die auch leer ihren Platz behält: Sonst sprängen die Knöpfe darunter, sobald die Maus über eine Kachel fährt.
-func _add_line(box: VBoxContainer, color: Color) -> Label:
+func _add_line(box: VBoxContainer) -> Label:
 	var line := Label.new()
-	line.add_theme_color_override("font_color", color)
 	box.add_child(line)
 	return line
 
@@ -260,4 +260,5 @@ func _refresh_tiles() -> void:
 		if unit_id == _pointed and locked.is_empty():
 			reason = problem
 	_use.text = String(_units.get(_pointed, {}).get("description", "Zum Ausbilden auf ein Bild klicken." if reason.is_empty() else ""))
+	_use.add_theme_color_override("font_color", WindowFrame.QUIET if _pointed.is_empty() else WindowFrame.TEXT)
 	_reason.text = reason
