@@ -358,3 +358,8 @@ vorher 177, 524, 936, 1234, 1645, 1984, jetzt 74, 210, 315, 495, 667, 811. Grenz
 Bronzezeit nach 11,4 / 11,8 min, Eisenzeit nach 26,4 / 26,7 min: Knappe Punkte bremsen den Aufstieg nicht
 Zwischen Minute 14,6 und 26,7 und nach 29,7 gibt es für dieses Dorf nichts mehr zu erforschen, dort sammelt sich der Rest an: Es fehlen Forschungen,
 nicht Punkte. Stein übrig nach 60 min 2643 / 2431, Lehm 222 / 225. Die Pulverzeit erreicht es in beiden Läufen nicht, dafür fehlt ihm Eisenerz
+## dorf.gd, STUFE=Mittel RAID=tot (der Gegner greift an), 60 min, LEICHT=1, HZ=30: zwei Läufe mit den alten Regeln / einer mit den neuen
+Punkte übrig nach 10, 20, 30, 40, 50, 60 min: 155, 549, 1065, 1547, 1932, 2348 und 153, 482, 926, 1380, 1790, 2243 / 71, 230, 358, 432, 631, 751
+Bronzezeit nach 15,0 und 15,1 / 15,0 min, Eisenzeit nach 24,9 und 28,3 / 28,6, Pulverzeit nach 54,9 und 56,3 / 49,2. Ab Minute 10 wartet er nie auf Punkte,
+nur auf Zinn und Eisen. Die frühe Pulverzeit ist Zufall: In Minute 45 lag mehr Eisenerz im Lager (10 statt 1), so weit streuen einzelne Läufe
+Angreifer in den ersten acht Angriffen zusammen 81 und 75 / 82, der achte zog nach 53,3 und 53,4 / 55,2 min los. Alles in der alten Welt (ZAHL=0)
