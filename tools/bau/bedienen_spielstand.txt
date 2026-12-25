@@ -2,7 +2,7 @@
 start
 steht Startbildschirm
 bild 1_start
-klick 881 290
+klick 869 300
 steht Welt bereit: Platz 1, gespeichert
 steht Ladebild zu
 warte 12
@@ -14,5 +14,5 @@ taste Tab
 taste Escape
 steht Fenster: PauseMenu
 warte 2
-klick 640 463
+klick 640 472
 ende

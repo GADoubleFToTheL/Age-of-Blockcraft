@@ -31,10 +31,10 @@ class FlatWorld extends EmptyWorld:
 		return pos.y < 0
 
 
-func _barracks(village: Village, as_site: bool = false) -> Building:
+func _barracks(village: Village, as_site: bool = false, at: Vector3i = Vector3i(20, 0, 0)) -> Building:
 	var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 	add_child(building)
-	building.setup("barracks", {"name": "Kaserne", "size": [4, 2, 3], "build_time": 20.0, "opens": "training"}, Vector3i(20, 0, 0), as_site, village)
+	building.setup("barracks", {"name": "Kaserne", "size": [4, 2, 3], "build_time": 20.0, "opens": "training"}, at, as_site, village)
 	village.buildings.append(building)
 	return building
 
@@ -228,6 +228,8 @@ func test_soldiers_fight_their_way_to_the_goal() -> void:
 			_unit(village, "club", Vector3(0.5, 0.02, z - 1.5), world)
 		for x: float in [8.5, 16.5]:  # vom Ziel aus sieht sie keiner mehr
 			_unit(enemy, "club", Vector3(x, 0.02, 0.5), world)
+		var house: Building = _barracks(enemy, false, Vector3i(11, 0, 4))  # näher als der zweite Kämpfer: Der geht trotzdem vor
+		house.health = 20.0
 		var soldiers: Array = village.units.duplicate()
 		var everyone: Array = soldiers + enemy.units.duplicate()
 		for unit: Villager in everyone:
@@ -245,6 +247,7 @@ func test_soldiers_fight_their_way_to_the_goal() -> void:
 			if soldiers.all(func(soldier: Villager) -> bool: return soldier.is_idle()):
 				break
 		assert_array(enemy.units).has_size(0 if advance else 2)
+		assert_bool(Combat.is_alive(house)).is_equal(not advance)
 		assert_array(village.units).has_size(5)
 		for soldier: Villager in soldiers:
 			assert_float(soldier.global_position.distance_to(goal)).override_failure_message("vorrücken: %s, steht bei %s" % [advance, soldier.global_position]).is_less(3.0)
@@ -314,6 +317,34 @@ func test_soldier_stands_ready_again_after_building() -> void:
 	for i: int in 3:
 		soldier._physics_process(0.1)
 	assert_int(soldier._state).is_equal(Villager.State.IDLE)  # nicht "Arbeit suchen": dort hält er nicht nach Feinden Ausschau
+
+
+## Wer baut, hält keine Ausschau. Wird er dabei selbst getroffen, wehrt er sich und baut danach weiter.
+func test_soldier_hits_back_while_building() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	enemy.enemies = [village]
+	var world := EmptyWorld.new(auto_free(VoxelTerrain.new()))
+	var site: Building = _barracks(village, true)
+	var soldier: Villager = _unit(village, "club", Vector3(19.5, 0, 1), world)
+	var gatherer: Villager = _unit(village, "gatherer", Vector3(19.5, 0, 2), world)
+	var foe: Villager = _unit(enemy, "club", Vector3(18.5, 0, 1), world)
+	for unit: Villager in [soldier, gatherer, foe]:
+		unit.set_physics_process(false)
+	for unit: Villager in [soldier, gatherer]:
+		unit.order_build(site)
+		unit._physics_process(0.1)
+		assert_object(unit.building_site()).is_same(site)
+		unit.take_damage(1.0, foe)
+	assert_object(soldier.foe()).is_same(foe)
+	assert_object(gatherer.foe()).is_null()
+	foe.take_damage(999.0, soldier)
+	soldier._physics_process(0.1)
+	assert_object(soldier.building_site()).is_same(site)
+	foe = _unit(enemy, "club", Vector3(-20.0, 0, 1), world)  # wer aus der Ferne schießt, lockt ihn nicht weg
+	soldier.take_damage(1.0, foe)
+	assert_object(soldier.building_site()).is_same(site)
 
 
 ## Wird das Haus abgerissen, an dem jemand baut oder das jemand angreift, macht er mit etwas anderem weiter.

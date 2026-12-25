@@ -18,6 +18,7 @@ var _units_data: Dictionary
 var _units_root: Node3D
 var _ai: AiVillage  ## null im Modus ohne Gegner
 var _had_storehouse: bool = false  ## der Spieler hatte schon ein fertiges Lager (vorher kann er nicht verlieren)
+var _anchored: int = 0  ## Nummer des Lagers, um das zuletzt ein Anker gesetzt wurde
 var _enemy_main_destroyed: bool = false
 var _reported: String = ""
 var _buildings_data: Dictionary
@@ -249,6 +250,15 @@ func _new_village(settings: Dictionary, items: Dictionary) -> Village:
 	return village
 
 
+## Hält das Gelände ums Hauptlager geladen, nach einem Umzug auch ums neue (fällt das alte, rückt das nächste nach).
+## Der alte Anker bleibt: Dort arbeiten vielleicht noch Leute.
+func _hold_ground() -> void:
+	var main: Building = _village.main_building
+	if main != null and main.get_instance_id() != _anchored:
+		_anchored = main.get_instance_id()
+		_add_anchor(main.get_aabb().get_center())
+
+
 ## Hält das Gelände um diese Stelle geladen (nur Kollision, keine Darstellung), damit ein Dorf weiterarbeitet,
 ## auch wenn die Figur weit weg ist.
 func _add_anchor(at: Vector3) -> void:
@@ -274,6 +284,7 @@ func _process(delta: float) -> void:
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
 	var glow: float = smoothstep(0.15, 0.6, _daylight.night)  # in der Dämmerung gehen in den Dörfern die Lichter an
 	_lights.shine(glow)
+	_hold_ground()
 	for village: Village in _villages:
 		village.research.add_points(village.research_per_second() * delta)
 		if village.main_building != null:  # die Gegend ums Hauptlager erkunden, ein paar Spalten pro Bild
@@ -356,7 +367,7 @@ func _set_main(village: Village, building: Building) -> void:
 	village.main_building = building
 	if village == _village:
 		_had_storehouse = true
-		_add_anchor(building.get_aabb().get_center())  # das Gegner-Dorf hat seinen Anker schon seit dem Start
+		_hold_ground()  # das Gegner-Dorf hat seinen Anker schon seit dem Start
 	else:  # Hauptlager des Gegners: fällt es, ist das Spiel gewonnen (je nach Ziel des Modus)
 		building.destroyed.connect(func() -> void:
 			_enemy_main_destroyed = true

@@ -3,13 +3,13 @@
 start
 steht Startbildschirm
 fehlt Der letzte Lauf endete nicht normal
-klick 853 290
+klick 854 300
 warte 5
-klick 375 321
+klick 375 342
 warte 5
-klick 358 472
+klick 375 489
 warte 5
-klick 1040 395
+klick 1040 435
 steht Welt bereit: Platz 1, neues Spiel
 steht Ladebild zu
 warte 12
@@ -17,7 +17,7 @@ taste Escape
 steht Fenster: PauseMenu
 warte 2
 bild 1_menue
-klick 640 373
+klick 640 372
 steht Gespeichert
 taste i
 steht Fenster: InventoryWindow
@@ -27,16 +27,16 @@ steht Der letzte Lauf endete nicht normal
 bericht Age of Blockcraft, Version 0.1 vom
 bericht Fenster: InventoryWindow
 bild 2_hinweis
-klick 640 421
+klick 640 458
 warte 2
 bild 3_ordner
-klick 640 499
+klick 640 536
 ende
 start
 steht Startbildschirm
 fehlt Der letzte Lauf endete nicht normal
 bild 4_kein_hinweis
-klick 881 290
+klick 869 300
 steht Welt bereit: Platz 1, gespeichert
 zu
 ende
@@ -45,13 +45,13 @@ fehlt Gespeichert
 start
 steht Startbildschirm
 fehlt Der letzte Lauf endete nicht normal
-klick 881 290
+klick 869 300
 steht Welt bereit: Platz 1, gespeichert
 steht Ladebild zu
 warte 12
 taste Escape
 steht Fenster: PauseMenu
-klick 640 418
+klick 640 422
 steht Gespeichert
 steht Startbildschirm
 warte 3
@@ -61,5 +61,5 @@ ende
 start
 steht Startbildschirm
 fehlt Der letzte Lauf endete nicht normal
-klick 640 446
+klick 640 488
 ende

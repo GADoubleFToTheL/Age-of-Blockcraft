@@ -1,6 +1,7 @@
 {
 	"gatherer": {
 		"name": "Sammler",
+		"icon": "icons/units/gatherer",
 		"age": 1,
 		"cost": {
 			"wood": 15
@@ -41,6 +42,7 @@
 	},
 	"leader": {
 		"name": "Anführer",
+		"icon": "icons/units/leader",
 		"leader": true,
 		"age": 1,
 		"health": 150.0,
@@ -65,6 +67,7 @@
 	},
 	"clubman": {
 		"name": "Keulenkämpfer",
+		"icon": "icons/units/clubman",
 		"age": 1,
 		"cost": {
 			"wood": 25
@@ -87,6 +90,7 @@
 	},
 	"spearman": {
 		"name": "Speerträger",
+		"icon": "icons/units/spearman",
 		"age": 2,
 		"requires_tech": "bronze_tools",
 		"cost": {
@@ -110,6 +114,7 @@
 	},
 	"swordsman": {
 		"name": "Schwertkämpfer",
+		"icon": "icons/units/swordsman",
 		"age": 3,
 		"requires_tech": "iron_tools",
 		"cost": {
@@ -133,6 +138,7 @@
 	},
 	"archer": {
 		"name": "Bogenschütze",
+		"icon": "icons/units/archer",
 		"age": 3,
 		"requires_tech": "iron_working",
 		"cost": {
@@ -163,6 +169,7 @@
 	},
 	"pistoleer": {
 		"name": "Pistolenschütze",
+		"icon": "icons/units/pistoleer",
 		"age": 4,
 		"requires_tech": "firearms",
 		"cost": {
@@ -193,6 +200,7 @@
 	},
 	"machine_gunner": {
 		"name": "MG-Schütze",
+		"icon": "icons/units/machine_gunner",
 		"age": 4,
 		"requires_tech": "machine_guns",
 		"cost": {
@@ -223,6 +231,7 @@
 	},
 	"rocketeer": {
 		"name": "Raketenschütze",
+		"icon": "icons/units/rocketeer",
 		"age": 4,
 		"requires_tech": "rocketry",
 		"cost": {

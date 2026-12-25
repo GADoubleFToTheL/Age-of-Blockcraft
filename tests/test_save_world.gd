@@ -473,7 +473,7 @@ func test_soldiers_are_led_while_the_others_work() -> void:
 	await _click(middle - Vector2(0, 200))  # dort steht niemand
 	await get_tree().process_frame
 	assert_array(map.selected).is_empty()
-	assert_str(await key.call(KEY_2, true)).is_equal("Niemand ausgewählt – in der Kartenansicht (Tab) auswählen")
+	assert_str(await key.call(KEY_2, true)).is_equal("Niemand ausgewählt – erst anklicken oder einen Rahmen ziehen")
 	sounds._last.clear()
 	assert_str(await key.call(KEY_2)).is_equal("Gruppe 2: 5 ausgewählt")
 	assert_array(map.selected).is_equal(soldiers)
@@ -500,6 +500,8 @@ func test_soldiers_are_led_while_the_others_work() -> void:
 	assert_bool(gatherers[0].is_ordered()).is_false()
 	map._select(soldiers.slice(2))
 	assert_str(await key.call(KEY_G)).is_equal("3 rücken vor")
+	assert_str(await key.call(KEY_X)).starts_with("Nur Sammler entscheiden selbst")
+	assert_that(soldiers[2]._march).is_not_null()
 	# Zeigt die Maus auf ein Haus des Gegners, greifen sie es an.
 	var house: Building = _place(world, world._ai.village, "barracks", Vector3i(map.global_position.floor()) - Vector3i(8, 0, 0), true)
 	await _click(_roof_on_map(map, house), Vector2.ZERO, MOUSE_BUTTON_RIGHT)
@@ -509,7 +511,8 @@ func test_soldiers_are_led_while_the_others_work() -> void:
 	# Beim Bauen steht unten, was es kostet, und bei der Figur wählen die Zahlen nur den Gegenstand.
 	player._build_mode.set_active(true, "hut")
 	await get_tree().process_frame
-	assert_str(await key.call(KEY_2)).starts_with("Hütte bauen")
+	for code: Key in [KEY_2, KEY_X]:
+		assert_str(await key.call(code)).starts_with("Hütte bauen")
 	player._build_mode.set_active(false)
 	player._set_map_view(false)
 	var before: String = hint.text
@@ -637,6 +640,14 @@ func test_a_house_is_turned_before_it_is_placed() -> void:
 	assert_int(barracks.turn).is_equal(1)
 	assert_that(barracks.size).is_equal(Vector3i(3, 2, 4))
 	assert_bool(barracks.global_transform.is_equal_approx(ghost)).is_true()
+	await _click(spot)  # Doppelklick beim Setzen: das Fenster der neuen Baustelle bleibt zu
+	await get_tree().process_frame
+	assert_object(player._window).is_null()
+	mode._placed_at -= BuildMode.DOUBLE_CLICK
+	await _click(spot)
+	await get_tree().process_frame
+	assert_object(player._window).is_same(player._hud.train_window)
+	player._set_window(null)
 	player._set_map_view(false)
 	mode.set_active(true, "hut")
 	assert_int(mode._turn).is_equal(1)
@@ -646,6 +657,26 @@ func test_a_house_is_turned_before_it_is_placed() -> void:
 	mode.set_active(false)
 	await _press("rotate_building")
 	assert_int(mode._turn).is_equal(0)  # ohne Haus in der Hand tut die Taste nichts
+	world.free()
+
+
+## Umzug: Fällt das Hauptlager, rückt das nächste nach. Auch dort bleibt das Gelände geladen, wenn die Figur weit weg ist.
+func test_the_ground_follows_the_main_storehouse() -> void:
+	GameSession.load_save = false
+	var world: Node = _small_world()
+	var village: Village = world._village
+	var houses: Array[Building] = [_place(world, village, "storehouse", Vector3i(10, 20, 10), true), _place(world, village, "storehouse", Vector3i(90, 20, 10), true)]
+	var spots: Array = houses.map(func(house: Building) -> Vector3: return house.get_aabb().get_center())
+	var anchors := func() -> Array:  # wie viele an welchem der beiden Orte
+		return spots.map(func(spot: Vector3) -> int: return world._terrain.get_children().filter(
+			func(node: Node) -> bool: return node is VoxelViewer and node.global_position.is_equal_approx(spot)).size())
+	assert_array(anchors.call()).is_equal([1, 0])
+	houses[0].demolish()
+	await get_tree().process_frame
+	assert_object(village.main_building).is_same(houses[1])
+	for i: int in 2:
+		world._process(0.0)
+		assert_array(anchors.call()).is_equal([1, 1])  # der alte bleibt, der neue kommt nur einmal
 	world.free()
 
 
@@ -780,6 +811,13 @@ func test_the_window_on_the_map_never_gets_in_the_way() -> void:
 	await get_tree().process_frame
 	assert_object(player._window).is_null()
 	assert_array(map.selected).is_equal([person])
+	# Tasten für die Ausgewählten ebenso: freigeben, vorrücken, Gruppe merken und aufrufen.
+	for action: String in ["release_units", "attack_target", "hotbar_1"]:
+		player._set_window(hud.train_window)
+		await _press(action)
+		assert_object(player._window).override_failure_message(action).is_null()
+		assert_str(hud._hint.text).is_equal({"release_units": "1 entscheidet wieder selbst", "attack_target": "Nur Soldaten können angreifen",
+			"hotbar_1": "Gruppe 1 ist leer – erst auswählen, dann Strg+1"}[action])
 	person.global_position = back
 	await _click(roof - Vector2(200, 150), Vector2(400, 300))
 	await get_tree().process_frame

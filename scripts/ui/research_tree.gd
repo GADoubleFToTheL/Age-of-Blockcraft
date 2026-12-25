@@ -8,11 +8,9 @@ extends Control
 
 const NODE_SIZE := Vector2(280, 58)  ## breit genug für den längsten Preis (test_research_tree prüft es)
 const GAP := Vector2(46, 16)
-const HEADER_HEIGHT: float = 26.0
-const COLOR_DONE := Color(0.45, 0.85, 0.45)
-const COLOR_LOCKED := Color(1, 1, 1, 0.45)
-const LINE_COLOR := Color(1, 1, 1, 0.35)
-const LINE_DONE := Color(0.45, 0.85, 0.45, 0.9)
+const HEADER_HEIGHT: float = 32.0
+const LINE_COLOR := Color(WindowFrame.QUIET, 0.45)
+const CHECK: float = 20.0  ## Haken in der Ecke eines erforschten Kästchens
 const HELP: String = "Kästchen anklicken = %s · {%s} oder Esc: schließen"
 
 @export var magic: bool = false
@@ -41,31 +39,18 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 	_research = village.research if hero == null else hero
 	_inventory = inventory
 	_items = items
-	var background := ColorRect.new()
-	background.color = Color(0, 0, 0, 0.6)
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
-	var top := HBoxContainer.new()
-	box.add_child(top)
-	var title := Label.new()
-	title.text = "Klasse: " + String(hero.info("name", "?")) if hero != null else "Magie" if magic else "Forschung"
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	top.add_child(title)
+	var frame: WindowFrame = WindowFrame.open_in(self,
+		"Klasse: " + String(hero.info("name", "?")) if hero != null else "Magie" if magic else "Forschung")
+	var box: VBoxContainer = frame.body
 	_points_label = Label.new()
-	top.add_child(_points_label)
+	frame.head.add_child(_points_label)
 	var age_row := HBoxContainer.new()
-	age_row.visible = not magic  # Aufsteigen nur im Forschungsbaum
+	age_row.add_theme_constant_override("separation", 12)
 	box.add_child(age_row)
+	var line := HSeparator.new()
+	box.add_child(line)
+	for part: Control in [age_row, line]:
+		part.visible = not magic  # Aufsteigen nur im Forschungsbaum
 	_advance_button = Button.new()
 	_advance_button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
 	_advance_button.pressed.connect(func() -> void:
@@ -82,14 +67,13 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 			if hero.respec(village, inventory):
 				Sounds.ui("enchant"))
 		age_row.add_child(_respec_button)
-	box.add_child(HSeparator.new())
 	_canvas = Control.new()
 	_canvas.draw.connect(_draw_lines)
 	box.add_child(FittedScroll.new(_canvas))
 	box.add_child(HSeparator.new())
 	_info = Label.new()
 	_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_info.custom_minimum_size.y = 52.0  # immer zwei Zeilen: sonst springt der Baum beim Zeigen unter der Maus weg
+	_info.custom_minimum_size.y = 46.0  # immer zwei Zeilen: sonst springt der Baum beim Zeigen unter der Maus weg
 	box.add_child(_info)
 	_research.changed.connect(_queue_refresh)
 	village.changed.connect(_queue_refresh)
@@ -99,7 +83,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 func open() -> void:
 	visible = true
 	_help = Controls.fill(HELP % (["lernen", "class_tree"] if _hero != null else ["erforschen", "magic" if magic else "research"]))
-	_info.text = _help
+	_show_info(_help)
 	_refresh()
 
 
@@ -181,6 +165,12 @@ func _have(item_id: String) -> int:
 	return _village.get_stock(item_id) + _inventory.count(item_id)
 
 
+## Zeile unten: was das Kästchen unter der Maus bringt, sonst leise die Hilfe.
+func _show_info(text: String) -> void:
+	_info.text = text
+	_info.theme_type_variation = &"HelpLabel" if text == _help else &""
+
+
 ## Mehrere Änderungen in einem Bild (z. B. Bezahlen) bauen den Baum nur einmal neu, und nie mitten im Knopfdruck.
 func _queue_refresh() -> void:
 	if visible and not _refresh_queued:
@@ -232,6 +222,7 @@ func _build_nodes() -> void:
 	for age: int in first_column:
 		var header := Label.new()
 		header.text = _research.age_name(age)
+		header.theme_type_variation = &"ColumnLabel"
 		header.position = Vector2(int(first_column[age]) * (NODE_SIZE.x + GAP.x), 0)
 		_canvas.add_child(header)
 	for id: String in cells:
@@ -241,9 +232,12 @@ func _build_nodes() -> void:
 		var button := Button.new()
 		button.position = at
 		button.size = NODE_SIZE
+		var check: TextureRect = WindowFrame.image(load("res://assets/ui/check.png"), CHECK)
+		check.position = Vector2(NODE_SIZE.x - CHECK - 5.0, 5.0)
+		button.add_child(check)
 		button.focus_mode = Control.FOCUS_NONE
-		button.mouse_entered.connect(func() -> void: _info.text = _infos.get(id, _help))
-		button.mouse_exited.connect(func() -> void: _info.text = _help)
+		button.mouse_entered.connect(func() -> void: _show_info(_infos.get(id, _help)))
+		button.mouse_exited.connect(func() -> void: _show_info(_help))
 		button.pressed.connect(func() -> void:
 			if _research.research(id, _village, _inventory):
 				Sounds.ui("research_done"))
@@ -253,20 +247,17 @@ func _build_nodes() -> void:
 		HEADER_HEIGHT + size_cells.y * (NODE_SIZE.y + GAP.y) - GAP.y)
 
 
-## Farbe: erforscht grün, gesperrt grau, möglich hell. Der Info-Text nennt den Grund einer Sperre.
+## Erforscht: grün mit Haken, gesperrt: blass, möglich: hell. Der Info-Text nennt den Grund einer Sperre.
 func _update_node(id: String) -> void:
 	var button: Button = _buttons[id]
 	var tech: Dictionary = _techs()[id]
 	var problem: String = _research.research_problem(id, _village, _inventory)
 	button.text = node_text(tech, _items) if _hero == null else hero_text(_hero, id)  # Verbesserungen ändern die Energie
-	button.modulate = Color.WHITE
-	button.remove_theme_color_override("font_disabled_color")
-	if _research.researched.has(id):
-		button.modulate = COLOR_DONE
-		button.add_theme_color_override("font_disabled_color", Color.WHITE)  # gut lesbar grün statt dunkelgrau
+	var done: bool = _research.researched.has(id)
+	if done:
 		problem = "erforscht" if _hero == null else "gelernt"
-	elif not problem.is_empty():
-		button.modulate = COLOR_LOCKED
+	button.theme_type_variation = &"DoneTile" if done else &"TileButton"
+	(button.get_child(0) as Control).visible = done
 	button.disabled = not problem.is_empty()
 	var info: String = "%s: %s" % [String(tech.get("name", id)), String(tech.get("description", "")) if _hero == null else _hero.description(id)]
 	if not problem.is_empty():
@@ -284,7 +275,7 @@ func _draw_lines() -> void:
 			if not _positions.has(required):
 				continue
 			var done: bool = _research.researched.has(required)
-			_canvas.draw_polyline(line_points(_positions[required], _positions[id]), LINE_DONE if done else LINE_COLOR, 2.0, true)
+			_canvas.draw_polyline(line_points(_positions[required], _positions[id]), WindowFrame.DONE if done else LINE_COLOR, 2.0, true)
 
 
 ## Linie zwischen zwei Kästchen (linke obere Ecken). Nachbarspalten: gerade. Überspringt sie Spalten,

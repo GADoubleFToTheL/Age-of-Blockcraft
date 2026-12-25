@@ -1,6 +1,7 @@
 {
 	"hut": {
 		"name": "Hütte",
+		"icon": "icons/buildings/hut",
 		"description": "Platz für {places} weitere Leute. Wer schon wartet, kommt, sobald ein Platz frei ist.\nHier bildest du auch Sammler aus. Soldaten kommen aus der Kaserne.",
 		"age": 1,
 		"cost": {
@@ -23,6 +24,7 @@
 	},
 	"storehouse": {
 		"name": "Lager",
+		"icon": "icons/buildings/storehouse",
 		"description": "Deine Leute liefern hier ab, was sie sammeln, und du nimmst Rohstoffe heraus.\nBringt {people} Sammler mit, sobald im Dorf Platz für sie ist.",
 		"age": 1,
 		"cost": {
@@ -55,6 +57,7 @@
 	},
 	"workbench": {
 		"name": "Werkbank",
+		"icon": "icons/buildings/workbench",
 		"description": "Hier stellst du Werkzeug und Waffen her:\nerst aus Holz, mit der passenden Forschung auch aus Stein.",
 		"age": 1,
 		"cost": {
@@ -74,6 +77,7 @@
 	},
 	"study": {
 		"name": "Denkerhütte",
+		"icon": "icons/buildings/study",
 		"description": "Bringt jede Minute {points} Forschungspunkte.",
 		"age": 1,
 		"cost": {
@@ -95,6 +99,7 @@
 	},
 	"smelter": {
 		"name": "Schmelze",
+		"icon": "icons/buildings/smelter",
 		"description": "Macht alle {seconds} Sekunden {output} aus {input}.",
 		"sound": "furnace",
 		"age": 2,
@@ -130,6 +135,7 @@
 	},
 	"bloomery": {
 		"name": "Rennofen",
+		"icon": "icons/buildings/bloomery",
 		"description": "Macht alle {seconds} Sekunden {output} aus {input}.",
 		"sound": "furnace",
 		"age": 3,
@@ -164,6 +170,7 @@
 	},
 	"powder_mill": {
 		"name": "Pulvermühle",
+		"icon": "icons/buildings/powder_mill",
 		"description": "Macht alle {seconds} Sekunden {output} aus {input}.\nDaraus werden an der Schmiede Kugeln und Raketen.",
 		"sound": "mill",
 		"age": 4,
@@ -197,6 +204,7 @@
 	},
 	"smithy": {
 		"name": "Schmiede",
+		"icon": "icons/buildings/smithy",
 		"description": "Für Werkzeug, Waffen und Rüstung: erst aus Bronze, später aus Eisen.\nMit der passenden Forschung auch Schusswaffen und Munition.",
 		"age": 2,
 		"requires_tech": "bronze_tools",
@@ -221,6 +229,7 @@
 	},
 	"crystal_shrine": {
 		"name": "Kristallschrein",
+		"icon": "icons/buildings/crystal_shrine",
 		"description": "Hier machst du aus {input} {output}.\nMana brauchst du zum Verzaubern und für Forschungen der Magie.",
 		"age": 3,
 		"requires_tech": "rune_lore",
@@ -251,6 +260,7 @@
 	},
 	"rune_table": {
 		"name": "Runentisch",
+		"icon": "icons/buildings/rune_table",
 		"description": "Hier verzauberst du Werkzeug, Waffen und Rüstung mit Mana und Kristall.",
 		"age": 3,
 		"requires_tech": "rune_lore",
@@ -274,6 +284,7 @@
 	},
 	"barracks": {
 		"name": "Kaserne",
+		"icon": "icons/buildings/barracks",
 		"description": "Hier bildest du Soldaten aus. Jeder braucht einen Platz im Dorf.",
 		"age": 1,
 		"cost": {

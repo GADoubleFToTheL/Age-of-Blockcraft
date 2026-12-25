@@ -95,7 +95,8 @@ func test_refresh_updates_buttons_in_place() -> void:
 	assert_bool(research.research("stone_tools", village, inventory)).is_true()
 	tree._refresh()
 	assert_object(tree._buttons["stone_tools"]).is_same(button)
-	assert_that(button.modulate).is_equal(ResearchTree.COLOR_DONE)
+	assert_str(button.theme_type_variation).is_equal("DoneTile")  # grün, und der Haken sagt es auch ohne Farbe
+	assert_bool((button.get_child(0) as Control).visible).is_true()
 	assert_bool(button.disabled).is_true()
 
 
@@ -134,6 +135,8 @@ func test_every_box_is_wide_enough() -> void:
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
 	var button: Button = auto_free(Button.new())
+	button.theme = WindowFrame.look()
+	button.theme_type_variation = &"DoneTile"
 	add_child(button)
 	for id: String in techs:
 		button.text = ResearchTree.node_text(techs[id], items)

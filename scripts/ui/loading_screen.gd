@@ -53,18 +53,13 @@ func _build(goal: String) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 100  # über allem
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_root.theme = load(Hud.THEME_PATH) as Theme
+	_root.theme = WindowFrame.look()
 	add_child(_root)
 	_root.add_child(MainMenu.backdrop())
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_root.add_child(center)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
-	var box := VBoxContainer.new()
+	var frame: WindowFrame = WindowFrame.open_in(_root, "")
+	frame.shade.hide()
+	var box: VBoxContainer = frame.body
 	box.custom_minimum_size.x = WIDTH
-	box.add_theme_constant_override("separation", 14)
-	panel.add_child(box)
 	box.add_child(MainMenu.title())
 	_add_line(box, String(_config["text"]))
 	_bar.max_value = 1.0

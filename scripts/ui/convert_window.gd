@@ -1,46 +1,40 @@
 class_name ConvertWindow
 extends Control
-## Umwandeln an einem Gebäude (Taste E, z. B. Kristallschrein): „1 Kristall → 10 Mana“ und „Alle umwandeln“.
+## Umwandeln an einem Gebäude (Taste E, z. B. Kristallschrein): „1 Kristall“, ein Pfeil, „10 Mana“, dazu „Umwandeln“ und „Alle umwandeln“.
 ## Was umgewandelt wird, steht in buildings.json unter "convert"; siehe Building.convert_items.
 
 var _village: Village
 var _inventory: Inventory
 var _items: Dictionary
 var _building: Building
-var _title: Label
+var _frame: WindowFrame
 var _stock: Label
+var _input: Label
+var _output: Label
 var _once: Button
 var _all: Button
 var _refresh_queued: bool = false
-var _help: Label
 
 
 func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	_village = village
 	_inventory = inventory
 	_items = items
-	var background := ColorRect.new()
-	background.color = Color(0, 0, 0, 0.6)
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
-	_title = Label.new()
-	box.add_child(_title)
-	box.add_child(HSeparator.new())
+	_frame = WindowFrame.open_in(self, "")
+	var box: VBoxContainer = _frame.body
 	_stock = Label.new()
 	box.add_child(_stock)
 	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
 	box.add_child(row)
+	_input = Label.new()
+	row.add_child(_input)
+	row.add_child(WindowFrame.image(load("res://assets/ui/arrow.png"), 28.0))
+	_output = Label.new()
+	_output.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(_output)
 	_once = Button.new()
+	_once.text = "Umwandeln"
 	_once.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
 	_once.pressed.connect(func() -> void: _convert(1))
 	row.add_child(_once)
@@ -49,9 +43,6 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	_all.focus_mode = Control.FOCUS_NONE
 	_all.pressed.connect(func() -> void: _convert(-1))
 	row.add_child(_all)
-	box.add_child(HSeparator.new())
-	_help = Label.new()
-	box.add_child(_help)
 	village.changed.connect(_queue_refresh)
 	inventory.changed.connect(_queue_refresh)
 
@@ -63,15 +54,15 @@ func _convert(times: int) -> void:
 
 func show_building(building: Building) -> void:
 	_building = building
-	_title.text = String(building.data.get("name", "?"))
+	_frame.show_title(String(building.data.get("name", "?")), ItemSlot.icon_of(building.data))
 	var recipe: Dictionary = building.data.get("convert", {})
-	_once.text = "%s → %s" % [BuildMode.cost_text(recipe.get("input", {}), _items),
-		BuildMode.cost_text(recipe.get("output", {}), _items)]
+	_input.text = BuildMode.cost_text(recipe.get("input", {}), _items)
+	_output.text = BuildMode.cost_text(recipe.get("output", {}), _items)
 
 
 func open() -> void:
 	visible = true
-	_help.text = Controls.fill("{interact} oder Esc: schließen")
+	_frame.show_help("{interact} oder Esc: schließen")
 	_refresh()
 
 

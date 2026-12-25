@@ -17,7 +17,7 @@ Signika (Lesetext)
 
 Lizenz: Creative Commons Zero (CC0 1.0) – frei verwendbar, auch verändert.
 https://creativecommons.org/publicdomain/zero/1.0/
-Verwendete Pakete: UI Pack - Adventure, Blocky Characters, Particle Pack.
+Verwendete Pakete: Blocky Characters, Particle Pack.
 Aus Blocky Characters stammen nur Gerüst und Bewegungen der Figuren.
 
 === Töne und Musik (CC0) ===

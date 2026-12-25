@@ -483,8 +483,7 @@ func test_menu_offers_the_previous_save_if_the_last_is_from_another_version() ->
 	SaveGame.write(1, header.merged({"mode": "gone"}, true), {"wood": 2})
 	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
 	add_child(menu)
-	assert_str((menu.find_children("*", "Label", true, false)[1] as Label).text).is_equal(
-		"Platz 1 – Der letzte Spielstand ist nicht ladbar: Den Spielmodus gibt es nicht mehr. Der vorige ist noch da:")
+	assert_array(_texts(menu, "Label")).contains(["Platz 1 – Der letzte Spielstand ist nicht ladbar: Den Spielmodus gibt es nicht mehr. Der vorige ist noch da:"])
 	_click(menu, "Vorigen Stand laden")
 	assert_bool(GameSession.load_save).is_true()
 	assert_array(_woods()).is_equal([1, 0, 2])
@@ -500,7 +499,8 @@ func _click(menu: MainMenu, text: String) -> void:
 
 
 func _texts(menu: Control, type: String) -> Array:
-	return menu.find_children("*", type, true, false).map(func(node: Control) -> String: return node.text)
+	return menu.find_children("*", type, true, false).map(func(node: Control) -> String: return node.text) \
+		.filter(func(text: String) -> bool: return not text.is_empty())
 
 
 ## Das Menü muss gleich weg, sonst startet die Welt.

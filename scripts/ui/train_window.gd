@@ -20,9 +20,8 @@ var _items: Dictionary
 var _units: Dictionary
 var _building: Building
 var _from_map: bool = false
-var _shade: ColorRect
-var _title: Label
-var _state: Label
+var _frame: WindowFrame
+var _state: Label  ## Leben oder Baufortschritt, rechts im Kopf
 var _about: Label
 var _repair: Label
 var _on_site: Label
@@ -36,7 +35,6 @@ var _shown: Array = []  ## Gebäude-Art und ihr "opens" (leer: Baustelle), wofü
 var _buttons: Dictionary = {}  ## Einheiten-id -> Knopf
 var _reasons: Dictionary = {}  ## Einheiten-id -> Label mit dem Grund einer Sperre
 var _refresh_queued: bool = false
-var _help: Label
 
 
 func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dictionary) -> void:
@@ -45,28 +43,10 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	_items = items
 	_units = units
 	mouse_filter = Control.MOUSE_FILTER_IGNORE  # ein Klick daneben kommt bis zur Karte (siehe MapView._unhandled_input)
-	_shade = ColorRect.new()
-	_shade.color = Color(0, 0, 0, 0.6)
-	_shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	_shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_shade)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
-	var head := HBoxContainer.new()
-	box.add_child(head)
-	_title = Label.new()
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(_title)
+	_frame = WindowFrame.open_in(self, "")
 	_state = Label.new()
-	head.add_child(_state)
-	box.add_child(HSeparator.new())
+	_frame.head.add_child(_state)
+	var box: VBoxContainer = _frame.body
 	_about = _add_text(box)
 	_repair = _add_text(box)
 	_on_site = _add_text(box)
@@ -89,9 +69,6 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	_demolish_text.custom_minimum_size.y = DEMOLISH_HEIGHT
 	_demolish_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bottom.add_child(_demolish_text)
-	box.add_child(HSeparator.new())
-	_help = Label.new()
-	box.add_child(_help)
 	village.changed.connect(_queue_refresh)
 	inventory.changed.connect(_queue_refresh)
 	if village.research != null:
@@ -138,7 +115,7 @@ func show_building(building: Building, from_map: bool = false) -> void:
 	_building = building
 	_from_map = from_map
 	_repair.visible = false
-	_title.text = String(building.data.get("name", "?"))
+	_frame.show_title(String(building.data.get("name", "?")), ItemSlot.icon_of(building.data))
 	_about.text = Hud.about_text(building.data, _items)
 
 
@@ -161,7 +138,8 @@ func _rebuild(trains: bool) -> void:
 				_building.train(unit_id, _units, _items, _inventory))
 		button.text = "Ausbilden"
 		var reason := Label.new()
-		reason.modulate = Color(1, 1, 1, 0.6)
+		reason.theme_type_variation = &"QuietLabel"
+		reason.add_theme_color_override("font_color", WindowFrame.MISSING)
 		_rows.add_child(reason)
 		_buttons[unit_id] = button
 		_reasons[unit_id] = reason
@@ -170,8 +148,8 @@ func _rebuild(trains: bool) -> void:
 func open() -> void:
 	visible = true
 	_asking = false
-	_shade.visible = not _from_map  # dort bleibt daneben alles bedienbar, dunkel sähe es gesperrt aus
-	_help.text = Controls.fill("Esc: zurück zur Karte" if _from_map else "{interact} oder Esc: schließen")
+	_frame.shade.visible = not _from_map  # dort bleibt daneben alles bedienbar, dunkel sähe es gesperrt aus
+	_frame.show_help("Esc: zurück zur Karte" if _from_map else "{interact} oder Esc: schließen")
 	_refresh()
 
 
@@ -193,7 +171,7 @@ func _on_demolish(sure: bool) -> void:
 		_asking = not _asking
 		_refresh()
 		return
-	var what: String = "%s abgerissen" % _title.text if finished else "Bau abgebrochen"
+	var what: String = "%s abgerissen" % _frame.title.text if finished else "Bau abgebrochen"
 	demolished.emit("%s: %s wieder im Vorrat" % [what, BuildMode.cost_text(_building.demolish(), _items)])
 
 

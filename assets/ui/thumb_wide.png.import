@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://w1qxuq7mkhpm"
-path="res://.godot/imported/button_brown.png-201f80d7b207e5be4eeb96724be5b524.ctex"
+uid="uid://bl6wflsa1iask"
+path="res://.godot/imported/thumb_wide.png-d6dd5ee1e46d0864bb8c955b93b10214.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/ui/button_brown.png"
-dest_files=["res://.godot/imported/button_brown.png-201f80d7b207e5be4eeb96724be5b524.ctex"]
+source_file="res://assets/ui/thumb_wide.png"
+dest_files=["res://.godot/imported/thumb_wide.png-d6dd5ee1e46d0864bb8c955b93b10214.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

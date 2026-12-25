@@ -499,7 +499,8 @@ func test_slot_shows_state() -> void:
 	slots[0]._process(0.0)
 	assert_float(slots[0]._wait.value).is_equal_approx(0.8, 0.001)
 	assert_str(slots[0]._seconds.text).is_equal("4")
-	assert_that(slots[0]._style.border_color).is_equal(slots[0]._color)
+	assert_bool(slots[0]._glow.visible).is_true()  # sie wirkt: Rand in ihrer Farbe
+	assert_that(slots[0]._glow.border_color).is_equal(slots[0]._color)
 	player.hero.researched["blessing"] = true
 	assert_str(player.abilities.use(2)).is_empty()
 	player.hero.researched.erase("blessing")  # umgelernt, während sie noch wartet
@@ -512,7 +513,7 @@ func test_slot_shows_state() -> void:
 	slots[0]._process(0.0)
 	assert_str(slots[0]._seconds.text).is_empty()
 	assert_float(slots[0]._icon.modulate.a).is_less(0.5)  # 25 Energie nötig
-	assert_that(slots[0]._style.border_color).is_equal(ItemSlot.BORDER_NORMAL)
+	assert_bool(slots[0]._glow.visible).is_false()
 	for class_id: String in GameData.load_json(GameData.CLASSES_PATH)["classes"]:
 		var other: Player = _player(class_id)
 		for i: int in 3:

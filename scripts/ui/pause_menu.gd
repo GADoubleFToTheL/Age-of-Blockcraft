@@ -4,38 +4,25 @@ extends Control
 ## Solange es offen ist, steht das Spiel still (alles außer diesem Menü ist angehalten) – deshalb schließt es sich mit Esc auch selbst.
 ## Vor dem Verlassen wird gespeichert, wenn ein Speicherplatz gewählt ist (GameSession.slot).
 
+const BUTTON_WIDTH: float = 320.0
+
 signal chosen(action: String)  ## "resume", "save", "menu", "quit" oder "difficulty" (umgestellt, dabei bleibt das Menü offen)
 
 var _difficulty: Button  ## null im Modus ohne Gegner
 var _save: Button
 var _to_menu: Button
 var _quit: Button
-var _help: Label
+var _help: Label  ## wie es weitergeht, oder dass diese Partie nicht gespeichert wird
 
 
 func _ready() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS  # das Menü selbst muss im angehaltenen Spiel weiter reagieren
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var background := ColorRect.new()
-	background.color = Color(0, 0, 0, 0.6)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
-	var title := Label.new()
-	title.text = "Menü"
-	title.add_theme_font_size_override("font_size", 28)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(title)
+	var frame: WindowFrame = WindowFrame.open_in(self, "Menü")
+	var box: VBoxContainer = frame.body
 	_add_button(box, "Weiterspielen", chosen.emit.bind("resume"))
-	_add_button(box, "Einstellungen", SettingsWindow.open_over.bind(self, panel))
+	_add_button(box, "Einstellungen", SettingsWindow.open_over.bind(self, frame))
 	if bool(GameData.mode().get("enemy", true)):
 		_difficulty = _add_button(box, "", _next_difficulty)
 		_show_difficulty()
@@ -55,11 +42,13 @@ func _show_saving() -> void:
 	_to_menu.text = "Speichern und zum Startbildschirm" if saves else "Zum Startbildschirm"
 	_quit.text = "Speichern und beenden" if saves else "Beenden"
 	_help.text = "Esc: weiterspielen" if saves else "Diese Partie wird nicht gespeichert"
+	_help.add_theme_color_override("font_color", WindowFrame.QUIET if saves else WindowFrame.MISSING)
 
 
 func _add_line(box: VBoxContainer, text: String) -> Label:
 	var line := Label.new()
 	line.text = text
+	line.theme_type_variation = &"HelpLabel"
 	line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(line)
 	return line
@@ -68,6 +57,8 @@ func _add_line(box: VBoxContainer, text: String) -> Label:
 func _add_button(box: VBoxContainer, text: String, action: Callable) -> Button:
 	var button := Button.new()
 	button.text = text
+	button.theme_type_variation = &"BigButton"
+	button.custom_minimum_size.x = BUTTON_WIDTH
 	button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
 	button.pressed.connect(action)
 	box.add_child(button)

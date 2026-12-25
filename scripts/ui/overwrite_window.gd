@@ -34,36 +34,27 @@ static func ask(hud: Node, header: Dictionary, leaving: bool, again: bool) -> St
 func _build(header: Dictionary, leaving: bool, again: bool) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # das Fenster selbst muss im angehaltenen Spiel weiter reagieren
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var background := ColorRect.new()
-	background.color = Color(0, 0, 0, 0.6)
-	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(background)
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(center)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
+	var frame: WindowFrame = WindowFrame.open_in(self, "Anderen Spielstand überschreiben?")
+	var box: VBoxContainer = frame.body
 	var modes: Dictionary = GameData.load_json(GameData.MODES_PATH)
 	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH).get("classes", {})
 	var difficulties: Dictionary = GameData.load_json(GameData.DIFFICULTIES_PATH)
 	var slot: int = GameSession.slot
 	var problem: String = SaveGame.slot_problem(slot, header["block_names"], modes)
-	_add_line(box, "Anderen Spielstand überschreiben?").add_theme_font_size_override("font_size", 28)
 	_add_line(box, ("Eben kam noch ein neuerer Spielstand auf deinen Platz." if again else "Auf deinem Platz liegt inzwischen ein anderer Spielstand.")
 		+ "\nVielleicht läuft das Spiel noch in einem zweiten Fenster.")
 	_add_line(box, MainMenu.slot_text(slot, SaveGame.read_header(slot), modes, problem, classes, difficulties)) \
-		.add_theme_color_override("font_color", MainMenu.WARNING_COLOR)
+		.add_theme_color_override("font_color", WindowFrame.MISSING)
 	_add_line(box, "Dieses Spiel – %s" % MainMenu.save_text(header, modes, classes, difficulties))
 	var displaced: String = MainMenu.displaced_text(slot, header, header["block_names"], modes, classes, difficulties)
 	if not displaced.is_empty():
 		_add_line(box, "Auf einen Platz passen zwei Spiele. Überschreibst du, steht nicht mehr auf dem Startbildschirm:\n" + displaced) \
-			.add_theme_color_override("font_color", MainMenu.WARNING_COLOR)
+			.add_theme_color_override("font_color", WindowFrame.MISSING)
 	_add_button(box, "Überschreiben", "overwrite")
 	_add_button(box, "Ohne Speichern gehen" if leaving else "Nicht speichern", "skip")
-	_esc = _add_line(box, "Esc: weiterspielen")
+	frame.show_help("Esc: weiterspielen")
+	_esc = frame.foot
+	_esc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_esc.modulate.a = 0.4
 
 
@@ -84,6 +75,7 @@ func _add_line(box: VBoxContainer, text: String) -> Label:
 func _add_button(box: VBoxContainer, text: String, answer: String) -> void:
 	var button := Button.new()
 	button.text = text
+	button.theme_type_variation = &"BigButton"
 	button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
 	button.disabled = true
 	button.pressed.connect(answered.emit.bind(answer))

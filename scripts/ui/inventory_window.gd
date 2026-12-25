@@ -1,7 +1,7 @@
 class_name InventoryWindow
 extends Control
 ## Inventar-Fenster (Taste I) und zugleich das Herstellen: oben das Raster mit dem Ergebnisfeld und der Liste
-## aller Rezepte, darunter Schnellleiste, Inventar und Rüstungsfeld.
+## aller Rezepte, darunter Schnellleiste mit Rüstungsfeld und Inventar.
 ## Unterwegs ist das Raster 2×2 Felder groß, an Werkbank und Schmiede (Taste E) 3×3.
 ## Linksklick nimmt einen Stapel an den Mauszeiger bzw. legt ihn ab, Rechtsklick legt ein Stück ab bzw. nimmt die Hälfte.
 ## Das Rüstungsfeld nimmt nur Rüstung an.
@@ -9,6 +9,7 @@ extends Control
 signal hint(text: String)
 
 const COLUMNS: int = 9
+const ARROW: float = 32.0  ## Bild zwischen Raster und Ergebnis
 const ARMOR: int = Inventory.ARMOR  ## Nummer des Rüstungsfelds für click_slot
 const RESULT: int = -3  ## Nummer des Ergebnisfelds für click_slot
 const HELP: String = "Linksklick: Stapel nehmen oder ablegen · Rechtsklick: ein Stück ablegen oder die Hälfte nehmen"
@@ -22,6 +23,7 @@ var _research: Research
 var _station: String = ""  ## Gebäude, an dem das Fenster offen ist ("" = Inventar unterwegs, kleines Raster)
 var _slots: Array[ItemSlot] = []
 var _armor_slot: ItemSlot
+var _frame: WindowFrame
 var _title: Label
 var _grid: GridContainer
 var _grid_slots: Array[ItemSlot] = []
@@ -37,39 +39,25 @@ func setup(inventory: Inventory, items: Dictionary, enchantments: Dictionary = {
 	_inventory = inventory
 	_items = items
 	_enchantments = enchantments
-	var background := ColorRect.new()  # dunkelt das Spiel ab; die Klicks fängt das Fenster selbst
-	background.color = Color(0, 0, 0, 0.5)
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
-	var box := VBoxContainer.new()
-	panel.add_child(box)
-	_title = Label.new()
-	box.add_child(_title)
+	_frame = WindowFrame.open_in(self, "Inventar")
+	_title = _frame.title
+	_frame.show_help(HELP)
+	var box: VBoxContainer = _frame.body
 	_add_crafting(box)
 	box.add_child(HSeparator.new())
-	var hotbar_grid := _add_grid(box, COLUMNS)
+	var hotbar_row := HBoxContainer.new()
+	box.add_child(hotbar_row)
+	var hotbar_grid := _add_grid(hotbar_row, COLUMNS)
 	box.add_child(HSeparator.new())
 	var bag_grid := _add_grid(box, COLUMNS)
 	for i: int in inventory.size():
 		_slots.append(_add_slot(hotbar_grid if i < inventory.hotbar_size else bag_grid, i))
-	box.add_child(HSeparator.new())
-	var armor_row := HBoxContainer.new()
-	box.add_child(armor_row)
-	var armor_label := Label.new()
+	var armor_label := Label.new()  # neben der Schnellleiste: in einer eigenen Zeile passt das Fenster nicht in 648
 	armor_label.text = "Rüstung:"
-	armor_row.add_child(armor_label)
-	_armor_slot = _add_slot(armor_row, ARMOR)
-	var help := Label.new()
-	help.text = HELP
-	help.modulate = Color(1, 1, 1, 0.6)
-	box.add_child(help)
+	armor_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	armor_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hotbar_row.add_child(armor_label)
+	_armor_slot = _add_slot(hotbar_row, ARMOR)
 	_hand = ItemSlot.new()  # zuletzt angehängt: liegt über allem; fängt selbst keine Klicks
 	_hand.self_modulate = Color(1, 1, 1, 0)  # nur das Bild, ohne Feld-Rahmen
 	_hand.visible = false
@@ -101,7 +89,8 @@ func show_station(building_id: String) -> void:
 
 
 func open() -> void:
-	_title.text = "Inventar" if _station.is_empty() else String(_buildings.get(_station, {}).get("name", "?"))
+	var station: Dictionary = _buildings.get(_station, {})
+	_frame.show_title("Inventar" if _station.is_empty() else String(station.get("name", "?")), ItemSlot.icon_of(station))
 	_recipe_list.deselect_all()
 	_pattern.text = "Rezept anklicken: zeigt, wie es gelegt wird"
 	visible = true
@@ -136,9 +125,7 @@ func _add_crafting(parent: Control) -> void:
 	_grid.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	for i: int in Crafting.SIZE * Crafting.SIZE:
 		_grid_slots.append(_add_slot(_grid, Inventory.GRID + i))
-	var arrow := Label.new()
-	arrow.text = "→"
-	row.add_child(arrow)
+	row.add_child(WindowFrame.image(load("res://assets/ui/arrow.png"), ARROW))
 	var result_box := CenterContainer.new()
 	row.add_child(result_box)
 	_result_slot = _add_slot(result_box, RESULT)
@@ -151,16 +138,19 @@ func _add_crafting(parent: Control) -> void:
 	var book := VBoxContainer.new()
 	book.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(book)
+	var field := PanelContainer.new()  # der Rahmen liegt um die Liste: Sie malt angeschnittene Zeilen bis an ihren eigenen Rand
+	field.theme_type_variation = &"Slot"
+	book.add_child(field)
 	_recipe_list = ItemList.new()
-	_recipe_list.custom_minimum_size = Vector2(230, 120)
+	_recipe_list.custom_minimum_size = Vector2(220, 125)  # fünf ganze Zeilen
 	_recipe_list.fixed_icon_size = Vector2i(20, 20)
 	_recipe_list.focus_mode = Control.FOCUS_NONE  # sonst schluckt die Liste die Tasten zum Schließen
 	_recipe_list.item_selected.connect(func(_index: int) -> void:
 		Sounds.ui("click")
 		_refresh())
-	book.add_child(_recipe_list)
+	field.add_child(_recipe_list)
 	_pattern = Label.new()
-	_pattern.custom_minimum_size.y = 162.0  # sechs Zeilen: das Fenster soll beim Anklicken nicht springen
+	_pattern.custom_minimum_size.y = 141.0  # sechs Zeilen: das Fenster soll beim Anklicken nicht springen
 	_pattern.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # ein langer Hinweis bricht um, statt das Fenster breiter zu machen
 	book.add_child(_pattern)
 
@@ -232,6 +222,6 @@ func _refresh_recipes() -> void:
 	for i: int in _recipe_ids.size():
 		var recipe: Dictionary = _recipes[_recipe_ids[i]]
 		var reason: String = Crafting.problem(recipe, _station, _research, _buildings)
-		_recipe_list.set_item_custom_fg_color(i, Color(1, 1, 1, 1.0 if reason.is_empty() else 0.4))
+		_recipe_list.set_item_custom_fg_color(i, WindowFrame.TEXT if reason.is_empty() else Color(WindowFrame.QUIET, 0.6))
 		if _recipe_list.is_selected(i):
 			_pattern.text = Crafting.pattern_text(recipe, _items) + ("" if reason.is_empty() else "\n" + reason)
