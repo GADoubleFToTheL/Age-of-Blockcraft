@@ -253,6 +253,7 @@ static func place(id: String, data: Dictionary, origin: Vector3i, village: Villa
 	root.add_child(building)
 	building.setup(id, data, origin, as_site, village, turn)
 	village.buildings.append(building)
+	village.changed.emit()  # „Steht schon“ gilt ab der Baustelle; pay hat sich schon davor gemeldet
 	return building
 
 
