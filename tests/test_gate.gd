@@ -342,10 +342,14 @@ func test_the_figure_and_the_enemy_with_real_ground() -> void:
 	var enemy := Village.new(5)
 	enemy.is_foe = true
 	enemy.main_building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	enemy.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	enemy.research.age = 2
+	enemy.research.researched["masonry"] = true
 	enemy.add_stock("wood", 30)
 	enemy.add_stock("stone", 40)
 	var ai: AiVillage = auto_free(AiVillage.new())
-	ai.configure(enemy, {"plan": [{"build": "gate"}], "think_seconds": 2.0}, world._buildings_data, {}, GameData.load_json(GameData.ITEMS_PATH))
+	ai.configure(enemy, {"plan": [{"build": "gate"}], "think_seconds": 2.0}, world._buildings_data, {}, items)
 	ai._world = access
 	ai._root = world.get_node("Buildings")
 	ai.center = Vector3(feet)
