@@ -7,6 +7,7 @@ const STEP: float = 0.1  ## Grad: So weit rückt die Sonne auf einmal, sonst fli
 const SKY_STEPS: float = 10000.0  ## so oft am Tag (elfmal je Sekunde) bekommt der Himmel neue Werte: Nach jedem Mal rechnet Godot auch sein Spiegelbild neu
 const FADE: float = 0.6  ## Sekunden, in denen die Lampe der Figur auf- oder abblendet
 const LIT: float = 0.78  ## So viel vom Land liegt in Sonne oder Mond (zwei Kartenbilder: 0,64 und 0,78; der höhere Wert, sonst fiele eine freie Wiese in der Dämmerung zu tief)
+const LOW: float = 20.0  ## Grad: Steht sie tiefer, liegt immer mehr davon in langen Schatten
 const LAMP := Vector3(0.3, 0.2, 0.3)  ## Platz der Lampe vom Kopf aus: hinter der Schulter steckt sie nie in der Wand
 const MAP_LAMP := Vector3(0.0, 3.0, 0.3)  ## … und in der Karte: hoch darüber, sonst glühen Helm und Schultern weiß
 
@@ -118,13 +119,18 @@ static func direction(degrees: Vector2) -> Vector3:
 	return Vector3.FORWARD.rotated(Vector3.RIGHT, deg_to_rad(degrees.y)).rotated(Vector3.DOWN, deg_to_rad(degrees.x))
 
 
-## So hell ist das Land in der Karte im Mittel: überall das Licht des Himmels, auf dem Teil LIT dazu Sonne oder Mond, je nachdem, wie hoch sie
+## So viel vom Land liegt in Sonne oder Mond, wenn sie so viele Grad hoch stehen.
+static func lit(height: float) -> float:
+	return LIT * clampf(height / LOW, 0.0, 1.0)
+
+
+## So hell ist das Land in der Karte im Mittel: überall das Licht des Himmels, auf einem Teil dazu Sonne oder Mond, je nachdem, wie hoch sie
 ## stehen (place). Das Blau, in dem der Boden nachts liegt, schluckt davon so viel wie in blocks.gdshader: im Mondlicht nur die Wurzel.
 static func ground_light(now: Dictionary, place: Vector2) -> float:
 	var ground: Color = (now["map_ground"] as Color).srgb_to_linear()
 	return ((now["ambient"] as Color).srgb_to_linear() * ground).get_luminance() * now["ambient_energy"] \
 		+ ((now["light"] as Color).srgb_to_linear() * Color(sqrt(ground.r), sqrt(ground.g), sqrt(ground.b))).get_luminance() \
-		* now["energy"] * smoothstep(0.0, 4.0, place.y) * maxf(0.0, sin(deg_to_rad(place.y))) * LIT
+		* now["energy"] * smoothstep(0.0, 4.0, place.y) * maxf(0.0, sin(deg_to_rad(place.y))) * lit(place.y)
 
 
 func _apply() -> void:
@@ -157,7 +163,9 @@ func _apply() -> void:
 	_smoke.albedo_color = Color.WHITE.lerp(Color.html(_data["night_smoke"]), night)
 	# In der Karte muss man nachts führen können. In der Dämmerung sind Sonne und Mond aus, trotzdem wird sie nie dunkler als in der Nacht
 	var map_night: float = _brightness * float(_data["map_night"])
-	var map_exposure: float = maxf(lerpf(1.0, map_night, night), map_night * _night_light / ground_light(now, place))
+	var lack: float = _night_light / ground_light(now, place)
+	var map_exposure: float = maxf(lerpf(1.0, map_night, night), map_night * lack)
+	RenderingServer.global_shader_parameter_set("map_lamp", maxf(1.0, lack))  # die Lampen sollen dabei nicht greller werden als in der Nacht
 	for environment: Environment in [_environment, null if camera == null else camera.environment]:  # die Karte hat eine eigene
 		if environment != null:
 			environment.ambient_light_color = now["ambient"]

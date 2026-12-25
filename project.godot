@@ -316,6 +316,10 @@ map_ground={
 "type": "color",
 "value": Color(1, 1, 1, 1)
 }
+map_lamp={
+"type": "float",
+"value": 1.0
+}
 sky_top={
 "type": "color",
 "value": Color(0.18, 0.43, 0.73, 1)

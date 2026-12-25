@@ -128,24 +128,25 @@ func test_the_map_falls_evenly_to_its_night() -> void:
 	add_child(map)
 	map.make_current()
 	var light := func(color: Color, ground: Color) -> float: return (color.srgb_to_linear() * ground).get_luminance()
-	var brightness := func(at_time: float, lit: float) -> float:
+	var brightness := func(at_time: float, meadow: bool = false) -> float:
 		clock.hold(at_time)
 		if clock.night == 0.0:
 			assert_float(map.environment.tonemap_exposure).override_failure_message("der Regler ändert den Tag bei %.4f" % at_time).is_equal(1.0)
 		var ground: Color = (Daylight.at(_times, at_time)["map_ground"] as Color).srgb_to_linear()
 		var moonlit := Color(sqrt(ground.r), sqrt(ground.g), sqrt(ground.b))
+		var height: float = clock._sun.basis.z.y
 		return map.environment.tonemap_exposure * (light.call(map.environment.ambient_light_color, ground) * map.environment.ambient_light_energy
-			+ lit * light.call(clock._sun.light_color, moonlit) * clock._sun.light_energy * maxf(0.0, clock._sun.basis.z.y))
+			+ (1.0 if meadow else Daylight.lit(rad_to_deg(asin(height)))) * light.call(clock._sun.light_color, moonlit) * clock._sun.light_energy * maxf(0.0, height))
 	for slider: float in [0.7, 1.0, 2.0]:
 		clock.set_brightness(slider)
-		var meadow: float = brightness.call(0.86, 1.0)
+		var meadow: float = brightness.call(0.86, true)
 		for way: Array in [[0.35, 0.86], [0.9999, 0.86]]:  # am Abend vorwärts, am Morgen rückwärts
-			var before_it: float = brightness.call(way[0], Daylight.LIT)
-			assert_float(before_it).is_greater(1.5 * brightness.call(0.86, Daylight.LIT))
+			var before_it: float = brightness.call(way[0])
+			assert_float(before_it).is_greater(1.5 * brightness.call(0.86))
 			for i: int in 201:
-				var now: float = brightness.call(lerpf(way[0], way[1], i / 200.0), Daylight.LIT)
+				var now: float = brightness.call(lerpf(way[0], way[1], i / 200.0))
 				assert_float(now).override_failure_message("wieder heller bei %.4f, Regler %.1f" % [clock.time, slider]).is_less(before_it * 1.01)
-				assert_float(brightness.call(clock.time, 1.0)).override_failure_message("Wiese zu dunkel bei %.4f, Regler %.1f" % [clock.time, slider]).is_greater(meadow * 0.8)
+				assert_float(brightness.call(clock.time, true)).override_failure_message("Wiese zu dunkel bei %.4f, Regler %.1f" % [clock.time, slider]).is_greater(meadow * 0.8)
 				before_it = now
 
 
