@@ -40,8 +40,7 @@ static func problem(slot: Dictionary, enchantment_id: String, items: Dictionary,
 		var locked: String = village.research.building_problem({"requires_tech": step.get("requires_tech", "")})
 		if not locked.is_empty():
 			return locked
-	var lacking: Dictionary = village.missing(step.get("cost", {}), inventory)
-	return "" if lacking.is_empty() else "Es fehlen: " + BuildMode.cost_text(lacking, items)
+	return BuildMode.missing_text(village.missing(step.get("cost", {}), inventory), items)
 
 
 ## Bezahlt und hebt die Verzauberung des Feldes index (auch Inventory.ARMOR) um eine Stufe.

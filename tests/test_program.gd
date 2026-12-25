@@ -113,7 +113,7 @@ func test_version_and_crash_hint_on_the_start_screen() -> void:
 		var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
 		add_child(menu)
 		Program.crash_report = FOLDER.path_join(LAST) if crashed else ""
-		menu._show_slots()
+		menu._show_home()
 		assert_bool(_has_text(menu, "Label", "Version " + Program.version())).is_true()
 		assert_bool(_has_text(menu, "Label", "Das Spiel wurde beim letzten Mal nicht normal beendet")).is_equal(crashed)
 		assert_bool(_has_text(menu, "Button", "Bericht-Ordner öffnen")).is_equal(crashed)

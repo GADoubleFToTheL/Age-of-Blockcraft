@@ -100,6 +100,15 @@ var generator: WorldGenerator = WorldGenerator.new() if record.is_empty() else L
 
 **Fertig, wenn:** `test_land.gd` 1, 3, 4, 5 (unten) grün · alle alten Tests grün · Laden dauert nicht länger als vorher.
 
+**Gebaut. Anders als oben, und was B wissen muss:**
+- `configure(record, library)` statt drei Werten, nach `use_blocks`: `record` ist gleich der Eintrag `"world"` des Spielstands, `"enemy"` schreibt es selbst hinein. Nummern gibt `number_of(name, library)`, die Fassung steht in `SaveGame.WORLD_VERSION`.
+- `find_enemy` prüft nicht nur den Weg, sondern auch den Platz (`_is_home_good`: trocken, genug Lehm). Sonst stünde der Gegner bei 10 von 300 Zahlen im See oder käme nie zur Schmelze. Der rote Punkt in `karten.py` ist nur die erste Richtung.
+- `"land"` steht schon in `data/world.json`, ohne Pflanzen. **Bis die acht Blöcke `sand`, `forest_floor`, `snow`, `water`, `needles`, `snowy_needles`, `dry_leaves`, `light_leaves` in genau dieser Reihenfolge am Ende von `blocks.json` stehen, hat jede Welt mit Zahl Löcher.** Danach dieselben Namen aus `COMING` in `tests/test_land.gd` streichen und Test 2 ergänzen.
+- `GameSession.world_seed` gilt, bis es jemand ändert: `main_menu._start` setzt es bei jedem neuen Spiel. Die Zahl eines Stands: `SaveGame.read_header(platz).get("world", {}).get("seed", 0)`, 0 = Welt von früher.
+- `get_height` ist im See der Grund (−6), das Wasser steht auf `generator.water` (−5). Fragen dazu: `is_wet(x, z)`, `land_at(x, z)`.
+- `tree_in_cell` gibt jedes Mal ein neues Dictionary, denn `Villager` schreibt `"distance"` hinein. Die Listen aus `crown_of` teilen sich alle Bäume, also nur lesen.
+- Noch mit den Festwerten von früher rechnen `forest.gd` (Zeilen 66, 100, 115, 141, 143), `block_library.gd` (`tree_image`), `sky_map.gd` (38) und `map_view.gd` (227, 229, 286). `villager.gd` (728) nimmt `DIRT_DEPTH` = 3 als Deckschicht: Das stimmt, solange keine Landschaft eine größere `"depth"` hat.
+
 ## Schritt B – Vier Landschaften und Seen (G Teil 1, dann B)
 **Sieht man:** Jedes neue Spiel ist eine andere Gegend, alte Stände sehen aus wie immer.
 

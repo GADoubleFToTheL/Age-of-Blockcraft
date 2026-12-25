@@ -71,6 +71,11 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Echte Stimmen, eigene für deine Figur** (24.12.2026, zu 6.4): Schmerz und Tod sind echte Aufnahmen, tiefer gestimmt. Zurückdrehen: andere Dateien in `data/sounds.json` eintragen.
 - **Kampfmusik ab dem ersten Treffer** (24.12.2026, zu 6.3): Es zählt jeder Treffer bis 40 Blöcke um dich (in der Karte um die Bildmitte), sie bleibt bis 30 Sekunden nach dem letzten. Zurückdrehen: `"battle"` in `data/settings.json`.
 - **„Unter Tage“ heißt für den Klang tiefer als drei Blöcke** (24.12.2026, zu 6.2): Das gilt auch in einer offenen Grube. Zurückdrehen: `"depth"` in `data/settings.json`.
+- **Startbild ist echt gebaut, kein Foto** (25.12.2026, zu 5.1): So passt es immer zum Spiel, auch wenn Häuser neu aussehen. Die Kamera beginnt dort, wo die Häuser im Licht liegen. Zurückdrehen: `"start"` und die übrigen Werte in `data/menu.json`.
+- **„Löschen“ löscht nichts** (25.12.2026, zu 5.1): Der Platz wird frei, die Dateien bekommen nur einen anderen Namen und bleiben im Spielstand-Ordner liegen. So ist nach einem falschen Klick nichts verloren. Zurückdrehen: `clear` in `scripts/world/save_game.gd`.
+- **Gewertet wird die leichteste Stufe** (25.12.2026, zu 5.6): Wer mitten in der Partie auf „Leicht“ stellt, gewinnt sie auf „Leicht“, auch wenn er zuletzt „Schwer“ spielt. Es zählt nur eine Stufe, auf der auch Zeit verging. In Spielständen von früher zählen Gegner, Leute und Blöcke erst ab dem Laden, das steht dann dabei.
+- **Siegfenster wartet eine Sekunde** (25.12.2026, zu 5.6): Der Sieg fällt mitten im Kampf, der nächste Schlag träfe sonst gleich einen Knopf. Zurückdrehen: `lock_seconds` in `scripts/ui/overwrite_window.gd`.
+- **Der Gegner bekommt nur einen brauchbaren Platz** (25.12.2026, zu 7.2): Bei 10 von 300 Zahlen der Welt hätte er im See oder ohne genug Lehm gewohnt. Dann nimmt er jetzt die nächste Himmelsrichtung (nachgerechnet für 1500 Welten). Zurückdrehen: `_is_home_good() and` in `find_enemy` (`scripts/world/land_generator.gd`) streichen.
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
 
 ## Etappe 1 – Reparieren
@@ -217,10 +222,9 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 
 Bauauftrag für 5.1 und 5.3 bis 5.6: `tools/bau/entwurf_5_oberflaeche.md`, so soll es aussehen: `tools/bau/entwurf_5_skizze.jpg`. Schriften, Rahmen und Bilder sofort, die Fenster erst nach 2.7 und 3.1 bis 3.4.
 
-- [ ] **5.1 Startbildschirm** (mittel)
-  Heute: Ein brauner Kasten auf leerem, dunkelgrünem Grund.
-  Ziel: Ein schönes Dorf aus dem eigenen Spiel im Hintergrund, langsam umkreist. Schriftzug, Versionsnummer, Seite „Mitwirkende und Lizenzen“, Spielstand löschen mit Rückfrage, Esc geht eine Seite zurück.
-  Fertig, wenn: Bild zeigt Welt, Schriftzug und Knöpfe. Löschen nur nach Rückfrage (Test), Esc von jeder Seite (Test). Der Startbildschirm ist trotzdem in wenigen Sekunden da.
+- [~] **5.1 Startbildschirm** (mittel) – gebaut am 25.12.2026, unabhängige Prüfung der ganzen Etappe läuft
+  Ergebnis: Hinter dem Menü steht ein Dorf aus dem eigenen Spiel in der Abendsonne, mit Leuten, die arbeiten, und die Kamera kreist langsam darum. Links stehen Schriftzug und sechs Knöpfe. „Weiterspielen“ nimmt deinen letzten Spielstand und nennt darunter Modus, Klasse, Stufe und Spielzeit. „Neues Spiel“ nimmt den ersten freien Platz. „Spielstände“ zeigt alle drei Plätze, dort kannst du einen auch löschen, nach einer Rückfrage. Neu ist die Seite „Mitwirkende und Lizenzen“. Esc geht von jeder Seite eine zurück. Auf dem Messrechner ohne Grafikkarte baut sich das Dorf in rund fünf Sekunden auf, die Knöpfe gehen sofort. Wie lange es auf deinem PC dauert, steht danach im Bericht des Spiels.
+  Zum Ausprobieren: Spiel starten und eine halbe Minute zusehen. Dann „Spielstände“, „Löschen“, und mit Esc zurück.
 - [x] **5.2 Vorrat und Dorf auf einen Blick** (klein) – fertig am 24.12.2026, Dauer rund 20 Min.
   Ergebnis: Oben links stehen Zeitalter, Forschungspunkte und Leute in einer Zeile. Darunter steht der Vorrat: je Rohstoff ein Bild mit Zahl, alle 14 in höchstens zwei Reihen. Jeder Rohstoff behält seine Stelle, und was leer ist, fehlt. Ein Test prüft das mit vollem Vorrat auf 1152x648, 1280x720 und 1920x1080.
   Zum Ausprobieren: Spielen und oben links hinsehen. Sobald etwas Neues ins Lager kommt, taucht sein Bild auf.
@@ -233,8 +237,9 @@ Bauauftrag für 5.1 und 5.3 bis 5.6: `tools/bau/entwurf_5_oberflaeche.md`, so so
 - [x] **5.5 Neues Zeitalter wird gefeiert, Seite „Ziele“** (klein) – fertig am 25.12.2026
   Ergebnis: Beim Aufstieg schließt die Forschung, oben rollt zehn Sekunden lang ein Banner mit dem Namen und drei Dingen auf, die jetzt gehen. Die Seite „Ziele“ (Taste R, vierter Reiter) zeigt alle 25 Ziele in drei Spalten mit Haken, Punkten und Stand („12/50“), acht davon sind neu, darüber noch einmal das Neue im Zeitalter. Die acht neuen Ziele machen den Gegner nicht stärker (nachgemessen über 61 Minuten, ein Lauf je Seite).
   Zum Ausprobieren: R, dann „Aufsteigen“ (100 Holz, 60 Stein, 5 Feuerstein, dazu Steinwerkzeug und Feuer).
-- [ ] **5.6 Siegfenster mit Bilanz** (klein)
-  Fertig, wenn: Spielzeit, Zeitalter, Stufe, besiegte Gegner, verlorene Leute, abgebaute Blöcke (Test vergleicht mit gezählten Werten). Knopf „Noch eine Partie, eine Stufe schwerer“. Auf dem Startbildschirm zeigt eine Tafel, welche Klasse auf welcher Stufe schon gewonnen hat.
+- [~] **5.6 Siegfenster mit Bilanz** (klein) – gebaut am 25.12.2026, unabhängige Prüfung der ganzen Etappe läuft
+  Ergebnis: Nach Sieg oder Niederlage siehst du Spielzeit, Zeitalter, Klasse mit Stufe, besiegte Gegner, verlorene Leute und abgebaute Blöcke. Ein Knopf startet gleich die nächste Partie, nach einem Sieg eine Stufe schwerer. Auf dem Startbildschirm zeigt eine kleine Tafel, mit welcher Klasse du auf welcher Stufe schon gewonnen hast (15 Felder). Sie erscheint nach dem ersten Sieg.
+  Zum Ausprobieren: Eine Partie auf „Leicht“ gewinnen, dann „Noch eine Partie, eine Stufe schwerer“ drücken.
 
 ## Etappe 6 – Klang
 
@@ -259,7 +264,7 @@ Bauauftrag für 7.2 bis 7.4: `tools/bau/entwurf_7_welt.md`, so soll es aussehen:
   Heute: 1175 Zeilen steuern Laufen, Graben, Arbeit, Kampf und Befehle zugleich. Von 33 Änderungen daran waren 11 Nachbesserungen.
   Ziel: Drei Dateien ohne neues Verhalten. Der Spieler merkt davon nichts, aber alles Weitere in dieser Etappe wird sicherer.
   Fertig, wenn: Keine Datei in `scripts/units/` hat über 600 Zeilen. Alle Tests sind grün, ohne dass ein Test geändert wurde. Das heimgebrachte Holz über 45 Spielminuten weicht höchstens 10 % ab.
-- [ ] **7.2 Jede Partie eine andere Welt** (mittel)
+- [~] **7.2 Jede Partie eine andere Welt** (mittel) – die Rechnung dahinter ist gebaut und geprüft (25.12.2026), im Spiel sieht man davon noch nichts. Landschaften, Seen und das Feld im Menü sind in Arbeit
   Heute: Jedes neue Spiel hat dieselbe Karte, der Gegner sitzt immer am selben Fleck.
   Ziel: Eine Zufallszahl je Spiel steuert Gelände, Bäume, Erze und die Richtung des Gegners. Alte Spielstände behalten ihre Welt.
   Fertig, wenn: Zwei neue Spiele sind verschieden, ein Stand lädt dieselbe Welt, alte Stände laden wie bisher (Tests). Für 20 Zufallszahlen: Beide Dörfer haben ebenen Platz und mindestens 40 Bäume im Umkreis 48, alle Erze sind erreichbar, der Gegner kommt zu Fuß an.
@@ -326,6 +331,7 @@ Der Agent bereitet vor, entscheiden und unterschreiben musst du.
 - [ ] **I Unter Windows ausprobieren** (nach 2.2): Vollbild, Alt+Tab, zweiter Bildschirm. Und eine E-Mail-Adresse nennen, an die Käufer Fehler melden.
 - [ ] **J Messe für Probefassungen.** Steam zeigt dort eine Woche lang neue Spiele, jedes Spiel darf nur ein einziges Mal mitmachen. Nächster Termin 14. bis 21. Juni 2027 (Anmeldung bis 25. April), danach Oktober 2027. Lieber den späteren nehmen als mit etwas Halbfertigem antreten.
 - [ ] **K Mit Kopfhörern anhören** (mit der nächsten Windows-Version): Alle Töne sind gemessen, gehört hat sie noch niemand. Drei Stellen: im Gegner-Dorf mit dem Schwert zuschlagen (klingen die Stimmen echt?), der Wechsel zur Kampfmusik und nach 30 Sekunden zurück (passt die Stimmung?), Musik auf 0 und eine Minute draußen, dann neben dem Hauptlager stehen (stören Vögel oder Knistern?).
+- [ ] **L Wer steht unter „Mitwirkende“?** Dort steht jetzt „Idee, Regeln und Leitung: der Entwickler dieses Spiels“ und „Programm, Texte und Grafiken: mit Hilfe einer KI nach seinen Vorgaben“. Sag vor dem Verkauf, ob dein Name hinein soll. Den Satz zur KI rate ich dir zu lassen: Auf Steam musst du es ohnehin angeben.
 
 ## Ideen
 Vorschläge des Agenten, noch nicht freigegeben.
@@ -346,11 +352,13 @@ Vorschläge des Agenten, noch nicht freigegeben.
 - **Noch mehr Leute flüssig:** Eine Person besteht aus 13 einzeln gezeichneten Teilen. Zu einem Teil zusammengefasst, zeichnet die Grafikkarte ein Dorf mit 200 Leuten deutlich leichter. Lohnt erst, wenn die Leistungs-Probe auf deinem PC zeigt, dass die Grafikkarte bremst.
 - **Gelände in größeren Stücken:** Das Gelände wird in Würfeln von 16 Blöcken gezeichnet. Mit 32 wären es viel weniger Einzelteile, dafür dauert jeder abgebaute Block etwas länger. Auch das erst nach der Leistungs-Probe.
 - **Genaue Fehlerberichte auch in der Verkaufsfassung:** Mit einer Einstellung (`always_track_call_stacks`) nennt auch die kleine Fassung im Bericht Datei und Zeile. Kostet auf dem Messrechner etwa 5 % Rechenzeit.
-- **Speichern auf einem anderen Platz, Platz löschen:** Heute speichert eine Partie immer auf ihrem eigenen Platz, und einen alten Stand wird man nur durch Überschreiben los.
+- **Speichern auf einem anderen Platz:** Heute speichert eine Partie immer auf ihrem eigenen Platz. Löschen geht seit 5.1.
 - **Tab bei offenem Fenster:** Heute schließt Tab nur das Fenster, erst der zweite Druck öffnet die Karte. Beides in einem wäre flüssiger.
 - **Werkzeug zerbrochen:** Die Holz-Spitzhacke hält 60 Blöcke. Danach sagt niemand, dass man eine neue braucht.
 - **Angeschlagene Häuser rauchen:** Ab halbem Leben steigt dunkler Rauch auf, so sieht man auch in der Karte, wo es brennt.
 - **Der Anführer fällt langsamer:** mit eigenem Hornstoß, damit man den großen Moment nicht verpasst.
 - **Zweite Hand an Bogen und langen Waffen:** In der Ich-Sicht hält heute nur die rechte Hand die Waffe.
+- **Rohstoffe je Landschaft** (zu 7.3 und 7.9): im Gebirge mehr Eisen, im Sand mehr Kupfer. Dann lohnt sich das Wandern.
+- **Geräusche je Landschaft** (zu 7.3): Grillen im Sandland, Wind auf den Höhen, Frösche am See.
 
 ## Erledigt

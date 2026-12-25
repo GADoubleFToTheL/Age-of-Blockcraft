@@ -539,6 +539,7 @@ func test_work_data() -> void:
 				.is_less_equal(int(work.get("max_stair_steps", 0)))
 	for key: String in ["search_radius", "search_depth", "builders_per_site", "flee_radius", "calm_seconds"]:
 		assert_float(float(work.get(key, 0.0))).override_failure_message("work.json: '%s' fehlt" % key).is_greater(0.0)
+	assert_float(work["night_reach"]).is_between(0.1, 1.0)
 	var recovery: Dictionary = work["recovery"]
 	assert_float(recovery["after"]).is_greater(0.0)
 	assert_float(recovery["after"] + 10.0 / 25.0 / recovery["share_per_second"]) \
@@ -661,8 +662,8 @@ func test_block_tools_can_be_crafted() -> void:
 
 ## Liegt jeder ausgelieferten Fassung bei: Sie muss nennen, was im Programm steckt.
 func test_licence_file_names_every_part() -> void:
-	var text: String = FileAccess.get_file_as_string("res://tools/bau/lizenzen.txt")
-	for part: String in ["=== Godot Engine ===", "godot_voxel", "LZ4", "FastNoise2", "FastNoise Lite", "meshoptimizer", "SQLite", "Kenney", "RandomMind", "Grenze", "Signika"]:
+	var text: String = FileAccess.get_file_as_string(MainMenu.LICENSES)
+	for part: String in ["=== Mitwirkende ===", "=== Godot Engine ===", "godot_voxel", "LZ4", "FastNoise2", "FastNoise Lite", "meshoptimizer", "SQLite", "Kenney", "RandomMind", "Grenze", "Signika"]:
 		assert_str(text).contains(part)
 	var credits: String = FileAccess.get_file_as_string("res://CREDITS.md").get_slice("## Töne und Musik (CC0)", 1).get_slice("\n## ", 0)
 	var pages: Array[RegExMatch] = RegEx.create_from_string("opengameart\\.org/content/([a-z0-9-]+)|\\| ([a-z0-9-]+) \\|\\n").search_all(credits)

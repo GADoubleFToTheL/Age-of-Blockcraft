@@ -15,6 +15,7 @@ const EMBERS: Color = Color(0.3, 0.42, 0.7)  ## Auf der Baustelle ist das Feuer 
 static var _cloths: Dictionary[Color, BaseMaterial3D] = {}  ## Volksfarbe -> Stoff; alle Häuser haben dasselbe Bild, deshalb teilen sie ihn
 static var _sites: Dictionary[BaseMaterial3D, ShaderMaterial] = {}  ## Oberfläche aus der Datei -> dieselbe auf der Baustelle
 static var _houses: Dictionary[BaseMaterial3D, ShaderMaterial] = {}  ## und am fertigen Haus
+static var _as_loaded: Dictionary[String, Material] = {}  ## Name -> Oberfläche, wie sie aus der Datei kam, siehe open
 static var _shade: ImageTexture = ImageTexture.create_from_image(_pixel(1.0))  ## siehe shade
 
 
@@ -27,6 +28,10 @@ static func open(path: String) -> Node3D:
 	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
 		for surface: int in mesh.mesh.get_surface_count():
 			var material := mesh.mesh.surface_get_material(surface) as BaseMaterial3D
+			# Solange es die unveränderte Oberfläche gibt, behält Godot ihren Shader. Sonst übersetzte es ihn für jedes Modell neu, und das Spiel stand.
+			if not _as_loaded.has(material.resource_name):
+				_as_loaded[material.resource_name] = material.duplicate()
+				_as_loaded[material.resource_name].get_rid()  # jetzt gleich, nicht erst nach den Änderungen am Original
 			material.cull_mode = BaseMaterial3D.CULL_BACK
 			# Gemalte Schatten stecken in den Farben der Ecken; beim Einlesen vergisst Godot 4.7 sie bei der ersten Fläche jedes Modells.
 			material.vertex_color_use_as_albedo = mesh.mesh.surface_get_format(surface) & Mesh.ARRAY_FORMAT_COLOR != 0

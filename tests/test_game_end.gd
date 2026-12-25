@@ -159,6 +159,46 @@ func test_the_easiest_grade_of_the_game_counts() -> void:
 	_world.free()
 
 
+## Aus dem Siegfenster gleich weiter: nach einem Sieg eine Stufe schwerer, auf „Schwer“ und nach einer Niederlage auf demselben Grad. Vorher
+## wird gespeichert. Klappt das nicht, bleibt man im Spiel, und die Wahl ist vergessen. Ein Klick aus dem Kampf drückt noch keinen Knopf.
+func test_another_game_after_the_end() -> void:
+	OverwriteWindow.lock_seconds = 0.1
+	for case: Array in [["medium", "won", "Noch eine Partie, eine Stufe schwerer", "Schwer"], ["hard", "won", "Noch eine Partie auf Schwer", "Schwer"],
+			["medium", "lost", "Noch eine Partie", "Mittel"]]:
+		GameSession.difficulty_id = case[0]
+		_start(false)
+		_world._enemy_main_destroyed = case[1] == "won"
+		_world._had_storehouse = true
+		_world._check_end()
+		var window: EndWindow = _world._player._hud.end_window
+		assert_array([_world._reported, window._again.text, window._again_line.text]).is_equal(
+			[case[1], case[2], "Normal, Gegner: %s · Dieses Spiel bleibt gespeichert" % case[3]])
+		assert_array([window._again.disabled, window._to_menu.disabled]).is_equal([true, true])
+		await get_tree().create_timer(0.2).timeout
+		assert_array([window._again.disabled, window._to_menu.disabled]).is_equal([false, false])
+		DirAccess.make_dir_recursive_absolute(SaveGame.path(1) + ".tmp")  # so scheitert das Schreiben
+		window._again.pressed.emit()
+		while _world._saving:
+			await get_tree().process_frame
+		DirAccess.remove_absolute(SaveGame.path(1) + ".tmp")
+		assert_bool(_world._leave_unsaved).is_true()
+		assert_dict(GameSession.next).is_empty()
+		window._again.pressed.emit()
+		var menu: MainMenu = null
+		for i: int in 60:
+			await get_tree().process_frame
+			menu = get_tree().root.find_child("Menu", false, false)
+			if menu != null and menu.is_node_ready():
+				break
+		assert_object(menu).is_not_null()
+		assert_int(int(SaveGame.read_header(1).get("game", 0))).is_equal(_world._game)
+		var texts: Array = menu._page.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+		assert_array(texts).contains(["Neues Spiel auf Platz 2, Modus „Normal“, Gegner: %s. Wähle deine Klasse – sie bleibt für die ganze Partie." % case[3]])
+		menu.free()
+		_world.free()
+	OverwriteWindow.lock_seconds = 1.0
+
+
 ## Ein Stand von früher zählt erst seit dem Laden, und das steht da, auch wenn er inzwischen neu gespeichert ist. Ohne Platz wird nicht
 ## gespeichert, dann verspricht der Knopf es auch nicht.
 func test_an_old_save_says_that_the_numbers_are_incomplete() -> void:

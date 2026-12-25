@@ -68,6 +68,11 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
   suchen mehrere danach (`per_trip` in `data/work.json`: so viel bringt einer davon im Schnitt heim). Das wirkt bisher nur
   beim Gegner-Volk: Deine Gebäude kosten kein rohes Erz, sondern Bronze und Eisen.
 - **Baustellen selbst bauen** und **bei Gefahr zum Lager fliehen**.
+- **Nachts nahe am Lager bleiben:** Solange die Sonne weg ist (rund dreieinhalb von 15 Minuten), suchen sie zuerst Arbeit, die höchstens 24 Blöcke von
+  einem Lager weg ist, ob Baum, Erz oder Treppe. Am Tag gehen sie für Holz bis zu 48 Blöcke weit, das Rote Volk auf „Schwer“ 72 und nachts 36
+  (`night_reach` in `data/work.json`). Offen Liegendes graben sie nachts nur ab, wenn es dem Dorf fehlt, sonst entstünde neben dem Lager eine Grube.
+  Wen die Dunkelheit weiter draußen trifft, der macht seine Ladung dort voll und kommt dann heim. Gibt es in der Nähe nichts Brauchbares, gehen sie so
+  weit wie am Tag: Herumstehen soll niemand. Dein Befehl gilt auch nachts. Baustellen, Ausbildung, Soldaten und Angriffe laufen weiter wie am Tag.
 - **Immer herausfinden:** Führt kein Weg ans Ziel (enger Schacht, zugebaut), graben sie sich Stufe für Stufe frei: gerade
   in das Nachbarfeld, das dem Ziel am nächsten liegt, und nicht zweimal im Kreis. Das gilt auch für Soldaten.
 - **Nicht an dir hängen bleiben:** Deine Leute und Soldaten gehen durch deine Figur hindurch. In wem dabei die Kamera steckt (in der
@@ -245,8 +250,15 @@ Teilen.
 - **Endlose Welt:** die eigene Welt bleibt gespeichert, das Spiel ist nie „aus“
 
 **Stand Etappe 10 (umgesetzt):**
-- Startbildschirm mit drei Speicherplätzen: „Weiterspielen“ oder „Neues Spiel“ mit Wahl von Modus, Schwierigkeitsgrad (siehe 7)
-  und Klasse (siehe 6e).
+- **Startbildschirm:** Dahinter lebt ein Dorf im Abendlicht, die Kamera umkreist es langsam (`data/menu.json`: Lage, Häuser, Leute, Bäume, Kamera). Bei
+  Grafik „Niedrig“ und auf einem PC, der nicht mitkommt, ist es ein stehendes Bild.
+  - „Weiterspielen“ lädt mit einem Klick den jüngsten Stand, der sich laden lässt; welcher das ist, steht darunter. „Neues Spiel“ nimmt den ersten leeren
+    der drei Plätze, sonst wählt der Spieler in der Liste. Danach kommen Modus, Schwierigkeitsgrad (siehe 7) und Klasse (siehe 6e).
+  - „Spielstände“ ist die Liste aller drei Plätze mit „Weiterspielen“, „Neues Spiel“ und „Löschen“.
+  - Ab dem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse man auf welchem Grad schon gewonnen hat (siehe 7).
+  - Esc geht auf jeder Seite dorthin, wohin auch „Zurück“ führt. Alles geht auch mit Pfeiltasten und Enter.
+- **Löschen** räumt nach einer Rückfrage den ganzen Platz. Die Dateien bleiben mit neuem Namen im Ordner der Spielstände, das Spiel zeigt sie nur nicht mehr.
+- **Mitwirkende und Lizenzen:** Der Text aus `assets/lizenzen.txt`, dieselbe Datei wie `LIZENZEN.txt` in der ZIP.
 - Danach steht ein Ladebild mit Balken und dem Ziel des Modus, bis die Landschaft fertig ist (höchstens rund 10 Sekunden, dann genügt das Land
   in der Nähe). So lange vergeht keine Spielzeit. Wer das Fenster dabei schließt, geht ohne Speichern.
 - Modi stehen in `data/modes.json`. Jeder hat ein Ziel (`goal`) und Tempo-Faktoren (`factors`), die beim Einlesen auf
@@ -267,12 +279,12 @@ Teilen.
   Frisch Gespeichertes liegt erst nach einigen Sekunden wirklich auf der Platte: So trifft ein Stromausfall nicht beide Stände.
 - **Zwei Spiele je Platz:** Wer auf einem belegten Platz „Neues Spiel“ wählt, behält das alte. Es steht als „voriges Spiel“ darunter, mit dem Knopf
   „Voriges Spiel laden“. Dann tauschen die beiden. Weiterspielen ersetzt das andere nie. Erst ein drittes Spiel auf demselben Platz verdrängt das vorige
-  vom Startbildschirm; davor steht orange da, welches. Gelöscht wird es auch dann nicht, seine Datei bleibt mit neuem Namen im selben Ordner.
+  aus der Liste; davor steht orange da, welches. Gelöscht wird es auch dann nicht, seine Datei bleibt mit neuem Namen im selben Ordner.
   Erkannt werden Spiele an einer Kennung in den Kopfdaten (`game`), bei Ständen von früher ergibt sie sich aus dem Inhalt.
 - **Stand aus einer neueren Fassung** (jemand startet noch einmal eine ältere):
   - Hat er neue Blöcke oder eine Klasse, die es hier nicht gibt, steht er als „nicht ladbar: Stammt aus einer neueren Spielversion“ da, auch als voriges
     Spiel. Lädt der Stand davor noch, bietet der Platz ihn an. Wer ihn nimmt, sieht den neueren danach als voriges Spiel. Ist das schon belegt, steht
-    vorher orange da, dass der neuere vom Startbildschirm verschwindet, und seine Datei bleibt.
+    vorher orange da, dass der neuere aus der Liste verschwindet, und seine Datei bleibt.
   - Kennt die ältere nur einzelne Gebäude, Leute, Gegenstände oder Fähigkeiten nicht, lädt sie ihn ohne diese. 20 Sekunden lang steht unten, was fehlt,
     z. B. „2 Gebäude, 1 Mensch“, und dass man am besten die neueste Version startet. Gespeichert wird weiter. Weil schon das Beenden speichert, steht der
     volle Stand ab dem Laden auch als voriges Spiel da: Dort findet ihn die neueste Version wieder. Ist das schon belegt, bleibt nur seine Datei.
@@ -280,7 +292,7 @@ Teilen.
 - **Speichern geht sofort,** auch kurz nach dem Start, wenn die Landschaft noch lädt. Der Stand zeigt genau den Augenblick, in dem es beginnt.
 - **Rückfrage vor dem Überschreiben:** Liegt auf dem Platz inzwischen ein anderer Stand (Spiel in zwei Fenstern offen, Datei hineinkopiert), steht
   das Spiel still und zeigt beide mit Klasse, Spielzeit und Datum: „Überschreiben“, „Nicht speichern“ oder Esc. Verschwindet dadurch ein weiteres Spiel
-  vom Startbildschirm, steht auch das da. Die erste Sekunde sind die Knöpfe grau, damit kein Klick aus dem Kampf antwortet. Kommt während der Frage
+  aus der Liste, steht auch das da. Die erste Sekunde sind die Knöpfe grau, damit kein Klick aus dem Kampf antwortet. Kommt während der Frage
   noch ein neuerer Stand auf den Platz, fragt das Spiel mit den neuen Angaben noch einmal. Der überschriebene Stand bleibt liegen: als voriger, wenn er
   aus demselben Spiel ist, sonst als voriges Spiel. Das automatische Speichern fragt wegen desselben Stands nur einmal.
 - **Solange nicht gespeichert wird** (abgelehnt oder fehlgeschlagen), steht oben links: „Wird gerade nicht gespeichert! Zum Speichern: Esc, dann
@@ -292,7 +304,7 @@ Teilen.
 - Bewusst einfach: Einheiten merken sich Ort, Leben, Getragenes und den Befehl des Spielers – nicht, was sie in dem
   Augenblick gerade taten. Fliegende Pfeile gehen verloren. Die Landschaft ist in jedem neuen Spiel dieselbe.
 - Solange das Menü (Esc) offen ist, steht das Spiel still.
-- Offen (Vorschläge): zufällige Landschaft je Spiel, Spielstand löschen/umbenennen.
+- Offen (Vorschläge): zufällige Landschaft je Spiel, Spielstand umbenennen.
 
 ## 6c. Schusswaffen (Pulverzeit)
 
@@ -407,8 +419,8 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   auf eine Wand, steht sie an deren Fuß (bis zu drei Blöcke tiefer). Ein Schlag nimmt sie zurück. Sie leuchtet immer, gut fünf Blöcke weit, im Freien und im Stollen, am hellen Tag im Freien nur schwach. Leute, Pfeile und Klicks in der
   Karte gehen hindurch, und neben ihr wachsen Bäume nach. Auf dem Platz eines gefällten Baums hält sie ihn nur auf, bis sie weg ist.
   Freie Leute graben nicht unter ihr. Wer selbst den Boden darunter weggräbt oder ein Haus darüberbaut, verliert sie; eine Sprengung bringt sie in den Rucksack. Der Gegner stellt keine auf.
-- Am ersten Abend jedes Spielstarts sagt ein Hinweis, dass Fackeln Licht machen, aber nur, solange keine steht.
-- Tageszeit und Dunkelheit ändern nur das Aussehen, an Arbeit und Kampf nichts.
+- Am ersten Abend jedes Spielstarts sagt ein Hinweis, dass Fackeln Licht machen und freie Leute nahe am Lager bleiben, aber nur, solange keine Fackel steht.
+- Auf die Arbeit wirkt nur die Nacht: Freie Leute suchen sie sich dann zuerst nahe am Lager (2b). Am Kampf ändern Tageszeit und Dunkelheit nichts.
 - **Unter der Erde ist es dunkel.** In Treppe und Stollen nimmt das Licht hinter dem letzten Stück Himmel über fünf Blöcke ab. Tief unten ist es zu
   jeder Tageszeit gleich dunkel. Offene Gruben, Krater, der Platz unter Laub und selbst gebaute Hütten bleiben so hell wie draußen.
 - Im Dunkeln trägt die Figur Licht: Ein warmer Schein von rund 8 Blöcken geht von selbst an, unter der Erde und nachts, und im Hellen wieder aus.
@@ -454,7 +466,8 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind. Das Fenster dazu zieht Bilanz:
   Spielzeit, Zeitalter, besiegte Gegner (egal, wer sie besiegt hat), selbst abgebaute Blöcke, Klasse und Stufe, Stärke des Gegners, verlorene Leute
   (die Figur zählt nicht). Das Spiel merkt sich, mit welcher Klasse man auf welchem Grad schon gewonnen hat. Es zählt der leichteste Grad, auf dem die
-  Partie lief, sonst stellte man kurz vor dem Sieg auf „Schwer“.
+  Partie lief, sonst stellte man kurz vor dem Sieg auf „Schwer“. „Noch eine Partie“ geht gleich weiter: derselbe Modus, nach einem Sieg eine Stufe
+  schwerer, nach einer Niederlage auf demselben Grad. Vorher wird gespeichert, danach wählt man nur noch die Klasse.
 - Ein Lager hat auf beiden Seiten 3200 Leben (`health`), damit niemand nach zwei Minuten mit bloßen Händen gewinnt: Allein und ohne Waffe
   dauert es länger als eine Viertelstunde. Acht Schwertkämpfer brauchen gut eine halbe Minute.
   Die ersten vier Angreifer brauchen für ein unverteidigtes Lager rund vier Minuten (vorher 24 Sekunden), zwei auf „Leicht“ acht.

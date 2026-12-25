@@ -200,7 +200,7 @@ func repair_problem(items: Dictionary = {}) -> String:
 	if not is_calm():
 		return "Repariert wird, sobald %d Sekunden lang niemand angreift." % int(_repair_rule().get("calm_seconds", 0))
 	var lacking: Dictionary = {} if _paid > 0.0 else village.missing(repair_cost(), null)
-	return "" if lacking.is_empty() else "Reparieren geht nicht. Es fehlen: " + BuildMode.cost_text(lacking, items)
+	return "" if lacking.is_empty() else "Reparieren geht nicht. " + BuildMode.missing_text(lacking, items)
 
 
 ## Gibt es hier für Leute etwas zu tun: bauen, oder reparieren und es geht gerade?
@@ -279,8 +279,7 @@ func train_problem(unit_id: String, units: Dictionary, items: Dictionary, invent
 			return locked
 	if not village.has_room_for_unit():
 		return village.room_problem()
-	var lacking: Dictionary = village.missing(unit.get("cost", {}), inventory)
-	return "" if lacking.is_empty() else "Es fehlen: " + BuildMode.cost_text(lacking, items)
+	return BuildMode.missing_text(village.missing(unit.get("cost", {}), inventory), items)
 
 
 ## Bezahlt (wie beim Bauen) und reiht die Einheit ein. false (und nichts bezahlt), wenn es nicht geht.

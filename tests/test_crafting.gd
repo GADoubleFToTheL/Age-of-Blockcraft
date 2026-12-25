@@ -50,8 +50,10 @@ func test_fits() -> void:
 
 
 func test_ingredients_and_what_is_lacking() -> void:
-	var items: Dictionary = {"planks": {"name": "Bretter"}, "stick": {"name": "Stock"}}
-	assert_str(Crafting.ingredients_text(RECIPES["axe"], items)).is_equal("2 Bretter, 2 Stock")
+	var items: Dictionary = {"planks": {"name": "Bretter"}, "stick": {"name": "Stock", "counted": ["Stock", "Stöcke"]}}
+	assert_str(Crafting.ingredients_text(RECIPES["axe"], items)).is_equal("2 Bretter, 2 Stöcke")
+	assert_array([BuildMode.missing_text({"stick": 1}, items), BuildMode.missing_text({"stick": 1.0, "planks": 3.0}, items), BuildMode.missing_text({}, items)]) \
+		.is_equal(["Es fehlt: 1 Stock", "Es fehlen: 1 Stock, 3 Bretter", ""])
 	var inventory := Inventory.new(items, 2, 0)
 	assert_dict(Crafting.lacking(RECIPES["axe"], inventory)).is_equal({"planks": 2, "stick": 2})
 	inventory.add("stick", 1)

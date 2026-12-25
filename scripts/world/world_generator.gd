@@ -2,8 +2,10 @@ class_name WorldGenerator
 extends VoxelGeneratorScript
 ## Hügelgelände: oben Gras, darunter Erde (in Tälern stellenweise Lehm), tiefer Stein mit Feuerstein-Adern.
 ## Dazu Bäume. Angepasst aus Zylann/voxelgame (MIT), siehe CREDITS.md.
+## Das ist die Welt aller Spielstände von früher (Fassung 1). Sie bleibt Block für Block, wie sie ist (tests/test_land.gd). Fassung 2: LandGenerator.
 
 const CHANNEL: int = VoxelBuffer.CHANNEL_TYPE
+const BLOCKS: Array[String] = ["grass", "dirt", "stone", "log", "leaves", "clay", "flint"]  ## daraus besteht es, dazu kommen die Erze
 const HEIGHT_AMPLITUDE: float = 24.0
 const DIRT_DEPTH: int = 3
 
@@ -17,6 +19,10 @@ const CLAY_THRESHOLD: float = 0.2
 const FLINT_DEPTH: int = 12  ## Feuerstein nur in den obersten Steinschichten
 const FLINT_THRESHOLD: float = 0.65
 
+var highest: int = 24  ## höher liegt der Boden nirgends …
+var lowest: int = -24  ## … und tiefer auch nicht
+var middle: int = 0  ## auf dieser Höhe sitzt das Auge der Karte
+var water: int = -1000000  ## auf dieser Höhe steht das Wasser der Seen: Hier gibt es keine
 var tree_chance: float = 0.3  ## Anteil der Felder mit Baum (data/world.json)
 var grass_id: int = 0
 var dirt_id: int = 0
@@ -47,12 +53,28 @@ func _get_used_channels_mask() -> int:
 	return 1 << CHANNEL
 
 
+## Unter welchen Nummern die Blöcke im Gelände stehen, und welche davon Erze sind (blocks: data/blocks.json).
+func use_blocks(blocks: Dictionary, library: VoxelBlockyLibrary) -> void:
+	for block_name: String in BLOCKS:
+		set(block_name + "_id", number_of(block_name, library))
+	ores = ores_from_blocks(blocks, number_of.bind(library))
+
+
+## Nummer dieses Blocks im Gelände. Fehlt er in den Daten, bleibt dort Luft.
+static func number_of(block_name: String, library: VoxelBlockyLibrary) -> int:
+	var id: int = library.get_model_index_from_resource_name(block_name)
+	if id < 0:
+		push_error("Block '%s' fehlt in data/blocks.json" % block_name)
+	return maxi(id, BlockLibrary.AIR_ID)
+
+
 ## Höhe (y) des obersten Grasblocks an dieser Stelle.
 func get_height(x: int, z: int) -> int:
 	return roundi(_noise.get_noise_2d(x, z) * HEIGHT_AMPLITUDE)
 
 
-## Baum in einem 8×8-Feld: {} oder {"base": Fußpunkt des Stamms, "height": Stammhöhe}.
+## Baum in einem 8×8-Feld: {} oder {"base": Fußpunkt des Stamms, "height": Stammhöhe, "leaves": Block der Krone, "reach": so weit ragt sie zur
+## Seite, "top": so hoch über dem Fußpunkt liegt ihr oberster Block}.
 ## Fester Zufall aus den Feld-Koordinaten, damit jeder Start und jeder Block denselben Baum sieht.
 func tree_in_cell(cell_x: int, cell_z: int) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
@@ -61,7 +83,8 @@ func tree_in_cell(cell_x: int, cell_z: int) -> Dictionary:
 		return {}
 	var x: int = cell_x * TREE_CELL + rng.randi_range(LEAF_RADIUS, TREE_CELL - 1 - LEAF_RADIUS)
 	var z: int = cell_z * TREE_CELL + rng.randi_range(LEAF_RADIUS, TREE_CELL - 1 - LEAF_RADIUS)
-	return {"base": Vector3i(x, get_height(x, z) + 1, z), "height": rng.randi_range(TREE_MIN_HEIGHT, TREE_MAX_HEIGHT)}
+	var height: int = rng.randi_range(TREE_MIN_HEIGHT, TREE_MAX_HEIGHT)
+	return {"base": Vector3i(x, get_height(x, z) + 1, z), "height": height, "leaves": "leaves", "reach": LEAF_RADIUS, "top": height}
 
 
 func _generate_block(buffer: VoxelBuffer, origin: Vector3i, _lod: int) -> void:
@@ -134,11 +157,22 @@ func _add_trees(buffer: VoxelBuffer, origin: Vector3i) -> void:
 			if tree.is_empty():
 				continue
 			var base: Vector3i = tree["base"] - origin
-			var height: int = tree["height"]
-			for y: int in height:
+			if base.y >= size.y or base.y + int(tree["top"]) < 0:
+				continue  # liegt ganz darüber oder darunter
+			for y: int in int(tree["height"]):
 				_set_if_inside(buffer, base + Vector3i(0, y, 0), log_id, false)
-			for offset: Vector3i in crown_offsets(height):
-				_set_if_inside(buffer, base + offset, leaves_id, true)
+			for offset: Vector3i in crown_of(tree):
+				_set_if_inside(buffer, base + offset, _leaves_of(tree), true)
+
+
+## Nummer des Laubs an diesem Baum.
+func _leaves_of(_tree: Dictionary) -> int:
+	return leaves_id
+
+
+## Laub-Zellen an diesem Baum aus tree_in_cell, gemessen vom Fußpunkt des Stamms.
+func crown_of(tree: Dictionary) -> Array[Vector3i]:
+	return crown_offsets(tree["height"])
 
 
 ## Laub-Zellen einer Krone, gemessen vom Fußpunkt des Stamms (auch für nachwachsende Bäume, siehe Forest).

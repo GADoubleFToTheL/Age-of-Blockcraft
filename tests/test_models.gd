@@ -226,3 +226,11 @@ func test_the_check_finds_known_faults() -> void:
 	assert_int(_flicker(twice).size()).is_greater(20)
 	var ground: Node3D = auto_free(Building.build_model([{"part": "workbench", "at": [0, -0.7, 0]}]))  # Tischplatte auf Höhe des Bodens
 	assert_int(_flicker(ground, true).size()).is_greater(1)
+
+
+## Von jeder Oberfläche bleibt eine so, wie sie aus der Datei kam: Sonst übersetzt Godot ihren Shader für jedes weitere Modell neu.
+func test_one_of_each_surface_stays_as_loaded() -> void:
+	for model: Array in [["buildings/hut", "haus"], ["units/gatherer", "gatherer"]]:
+		var root: Node3D = auto_free(Models.open("res://assets/%s.glb" % model[0]))
+		var used := (root.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh.surface_get_material(0) as BaseMaterial3D
+		assert_array([used.resource_name, used.ao_enabled, (Models._as_loaded[model[1]] as BaseMaterial3D).ao_enabled]).is_equal([model[1], true, false])

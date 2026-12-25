@@ -7,6 +7,7 @@ extends CharacterBody3D
 ## Befehle aus der Kartenansicht: order_move (hingehen, warten), order_work (Arbeit an einer Stelle), order_follow, order_stop.
 ## Ohne Befehl entscheidet ein Sammler selbst (WorkPlanner, Werte aus data/work.json): welcher Rohstoff dem Dorf am meisten
 ## fehlt, wo er dicht unter der Oberfläche liegt (sonst Treppe), welche Baustelle Hilfe braucht. Ein Befehl gilt, bis release().
+## Nachts holt er ohne Befehl nur, was nahe am Lager liegt, solange es dort etwas gibt (Village.night_reach).
 ## Sammler fliehen vor feindlichen Soldaten zum nächsten Lager (FLEE), außer sie folgen der Figur.
 ## Einheiten stoßen nicht aneinander (eigene Kollisions-Ebene 2): so versperrt keiner dem anderen den Weg.
 ## Wer auf dem Fleck eines anderen stehen bleibt, rückt auf ein freies Nachbarfeld (_make_room).
@@ -660,15 +661,11 @@ func _find_work() -> void:
 		if full:
 			_start_return()  # voll und kein Lager: warten (eine Lager-Baustelle hätte er oben trotzdem gebaut)
 			return
-		var skipped: Dictionary = {}  # Rohstoffe, von denen er gerade nichts findet
-		if carried_total() == 0 or _wanted_item.is_empty():  # eine angefangene Ladung macht er mit demselben Rohstoff voll
-			_choose_item(skipped)
-		while not _wanted_item.is_empty():
-			target = _find_target()
-			if target != null:
-				break
-			skipped[_wanted_item] = true
-			_choose_item(skipped)
+		# Nachts bleibt er nahe am Lager. Wer da noch mit einer angefangenen Ladung draußen steht, macht sie dort voll und kommt dann heim.
+		if village.night_reach < 1.0 and (carried_total() == 0 or _is_near_camp(global_position)):
+			target = _choose_work(true)
+		if target == null:  # am Tag, oder in der Nähe ist gar nichts zu tun: Herumstehen soll niemand
+			target = _choose_work()
 	if target == null:
 		if carried_total() > 0:
 			_start_return()  # keine Arbeit: wenigstens das Getragene abliefern
@@ -680,8 +677,25 @@ func _find_work() -> void:
 	_start_walk(State.WALK)
 
 
+## Ein freier Sammler sucht sich Rohstoff und Ziel, was dem Dorf am meisten fehlt zuerst; null = nichts zu tun.
+## near: nur, was nahe am Lager liegt.
+func _choose_work(near: bool = false) -> Variant:
+	var skipped: Dictionary = {}  # Rohstoffe, von denen er gerade nichts findet
+	if carried_total() == 0 or _wanted_item.is_empty():  # eine angefangene Ladung macht er mit demselben Rohstoff voll
+		_choose_item(skipped)
+	while not _wanted_item.is_empty():
+		var target: Variant = _find_target(near)
+		if target != null and (not near or _is_near_camp(_goal)):
+			return target
+		skipped[_wanted_item] = true
+		_choose_item(skipped)
+	return null
+
+
 ## Nächster Block seiner Arbeit (setzt auch _goal, wo er sich dafür hinstellt); null = gerade nichts zu finden.
-func _find_target() -> Variant:
+## near: Er sucht nur nahe am Lager. Offen Liegendes gräbt er dann nur ab, wenn es dem Dorf fehlt, sonst entstünde dort Nacht für Nacht
+## eine große Grube. Eine Treppe, die weit draußen angekommen ist, bleibt, wie sie ist, sonst finge er für jeden Rohstoff eine neue an.
+func _find_target(near: bool = false) -> Variant:
 	var target: Variant = null
 	_target_is_deposit = false
 	if _method == "trees":
@@ -694,7 +708,8 @@ func _find_target() -> Variant:
 			_ignored.clear()  # nichts mehr gefunden: beim nächsten Mal auch die übersprungenen Bäume wieder versuchen
 	elif _method == "quarry":
 		if _is_free():
-			if _wanted_item in (village.planner.config.get("follow_veins_of", []) as Array):
+			if _wanted_item in (village.planner.config.get("follow_veins_of", []) as Array) \
+					and (not near or village.planner.is_short_of(_wanted_item, village.stock)):
 				target = _find_deposit()
 				if target != null:
 					_target_is_deposit = true
@@ -702,9 +717,11 @@ func _find_target() -> Variant:
 					return target
 			if not _wanted_item in (village.planner.config.get("dig_stairs_for", []) as Array):
 				return null  # liegt nur offen oder gar nicht (z. B. Lehm): keine Treppe dafür
+			if near and _quarry_step > 0 and not _is_near_camp(_stair_position()):
+				return null
 		target = _next_quarry_block()
-		if target != null:  # hinstellen auf die Stufe davor (jede Stufe liegt eine Lage tiefer)
-			_goal = Vector3(_quarry_origin + _quarry_direction * (_quarry_step - 1)) + Vector3(0.5, 1.0 - _quarry_step, 0.5)
+		if target != null:
+			_goal = _stair_position()
 	return target
 
 
@@ -826,11 +843,20 @@ func _next_quarry_block() -> Variant:
 		if _quarry_step == 0 or _quarry_step > _stair_steps:
 			if not _start_quarry():
 				return null
-		for cell: Vector3i in quarry_step_blocks(_quarry_origin, _quarry_direction, _quarry_step):
+		var cells: Array[Vector3i] = quarry_step_blocks(_quarry_origin, _quarry_direction, _quarry_step)
+		if cells.any(_carries_torch):  # inzwischen steht dort eine: neue Treppe anfangen
+			_quarry_step = 0
+			continue
+		for cell: Vector3i in cells:
 			if _world.is_solid(cell):
 				return cell
 		_quarry_step += 1  # Stufe schon frei (z. B. alte Treppe): weiter
 	return null
+
+
+## Wo er in seiner Treppe gerade gräbt: auf der Stufe davor (jede Stufe liegt eine Lage tiefer).
+func _stair_position() -> Vector3:
+	return Vector3(_quarry_origin + _quarry_direction * (_quarry_step - 1)) + Vector3(0.5, 1.0 - _quarry_step, 0.5)
 
 
 ## Neue Treppe: abwechselnd in alle vier Richtungen vom Lager weg, jede Runde etwas weiter und versetzt.
@@ -1126,7 +1152,7 @@ func _walk(delta: float) -> void:
 			var feet := Vector3i((global_position + Vector3(0.0, 0.1, 0.0)).floor())
 			if _dig_from == null or (feet != _dig_from and is_on_floor()):
 				_dig_from = feet
-				_dig_to = dig_cell(feet, _path_target()[0], _world.is_solid, Building.blocked_columns(village.all_buildings()), _dig_seen)
+				_dig_to = dig_cell(feet, _path_target()[0], _world.is_solid, _spared_columns(feet), _dig_seen)
 			may_dig = feet == _dig_from  # schon über dem nächsten Feld: erst landen
 			# zur Feldmitte: am Rand stieße er beim Springen an die Blöcke daneben
 			direction = Vector2(_dig_to.x + 0.5 - global_position.x, _dig_to.z + 0.5 - global_position.z).normalized()
@@ -1163,7 +1189,7 @@ func _give_up() -> void:
 ## Notfall-Graben: das Nachbarfeld, das ihn dem Ziel am nächsten bringt, gemessen wie in der Wegsuche. Wo Stein ist, zählt die
 ## Stufe darauf, über einem Loch der Boden darunter. Nur gerade: über Eck passt er zwischen zwei Blöcken nicht durch.
 ## seen (Feld -> wie oft er schon dort war oder hinwollte, wird hier weitergezählt) zählt wie ein Umweg, so läuft er nicht
-## endlos im Kreis. Unter Gebäude (blocked: Building.blocked_columns) nur im Notfall: im Fundament käme er nicht hoch.
+## endlos im Kreis. In blocked (siehe _spared_columns) nur im Notfall.
 static func dig_cell(from: Vector3i, goal: AABB, is_solid: Callable, blocked: Dictionary, seen: Dictionary) -> Vector3i:
 	var best: Vector3i = from
 	var best_distance: float = INF
@@ -1185,6 +1211,17 @@ static func dig_cell(from: Vector3i, goal: AABB, is_solid: Callable, blocked: Di
 	for cell: Vector3i in [from, best]:
 		seen[cell] = int(seen.get(cell, 0)) + 1
 	return best
+
+
+## Wohin er sich nur im Notfall gräbt: unter Gebäude (im Fundament käme er nicht hoch), und wo er dafür einer Fackel den Boden nähme.
+func _spared_columns(feet: Vector3i) -> Dictionary:
+	var columns: Dictionary = Building.blocked_columns(village.all_buildings())
+	for direction: Vector3i in QUARRY_DIRECTIONS:
+		var front: Vector3i = feet + direction
+		if _carries_torch(front + Vector3i.UP) or (_world.is_solid(front)
+				and (_carries_torch(front + Vector3i.UP * 2) or _carries_torch(feet + Vector3i.UP * 2))):  # was er für eine Stufe wegnimmt (step_action)
+			columns[Vector2i(front.x, front.z)] = true
+	return columns
 
 
 ## Prüft den Block vor ihm; gibt true zurück, wenn er stattdessen abbaut (dann nicht weiterlaufen).
@@ -1341,13 +1378,19 @@ func _home_position() -> Vector3:
 	return dropoff.get_aabb().get_center() if dropoff != null else global_position
 
 
-func _nearest_dropoff() -> Building:
+## Liegt dieser Punkt so nahe an einem Lager, dass freie Leute auch nachts hingehen?
+func _is_near_camp(point: Vector3) -> bool:
+	var camp: Building = _nearest_dropoff(point)
+	return camp != null and _distance_to_box(camp.get_aabb(), point) <= village.tree_radius * village.night_reach
+
+
+func _nearest_dropoff(point: Vector3 = global_position) -> Building:
 	var best: Building = null
 	var best_distance: float = INF
 	for node: Node3D in village.buildings:
 		var building := node as Building
 		if building != null and building.is_dropoff():
-			var distance: float = _distance_to_box(building.get_aabb())
+			var distance: float = _distance_to_box(building.get_aabb(), point)
 			if distance < best_distance:
 				best_distance = distance
 				best = building

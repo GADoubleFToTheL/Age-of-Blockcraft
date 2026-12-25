@@ -266,16 +266,18 @@ func test_it_shines_less_in_daylight() -> void:
 	_world._lights._sky = sky
 
 
-## Was aus dem Krater in den Rucksack kommt, gilt auch für sie: Sie darf nicht vorher umfallen, weil ihr Boden schon weg ist.
+## Was aus dem Krater in den Rucksack kommt, gilt auch für sie: Sie darf nicht vorher umfallen, weil ihr Boden schon weg ist. Auch nicht am Rand:
+## Von der zweiten liegt nur der Boden im Krater.
 func test_a_blast_brings_the_torch_back() -> void:
 	var cell: Vector3i = _feet + Vector3i(2, 0, -2)
 	_access.place(cell, "torch")
+	_access.place(cell + Vector3i.LEFT, "torch")
 	var player: Player = _world._player
 	Explosion.blast(Vector3(cell) + Vector3(0.5, -0.5, 0.5), 0.0, {"crater": 1.1, "take": player._interaction.harvest}, player, _access, _world._village)
 	assert_dict(_world._lights.torches).is_empty()
 	assert_str(_access.block_at(cell + Vector3i.DOWN)).is_empty()
-	assert_int(player.inventory.count("torch")).is_equal(1)
-	player.inventory.remove_item("torch", 1)
+	assert_int(player.inventory.count("torch")).is_equal(2)
+	player.inventory.remove_item("torch", 2)
 	player.inventory.remove_item("dirt", player.inventory.count("dirt"))
 	for offset: Vector3i in [Vector3i.ZERO, Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK, Vector3i.DOWN]:
 		_access.set_block(cell + Vector3i.DOWN + offset, "dirt")
@@ -294,12 +296,12 @@ func test_the_evening_tells_about_torches() -> void:
 	_access.place(_feet, "torch")
 	assert_str(evening.call()).is_empty()
 	_access.remove(_feet)
-	assert_str(evening.call()).is_equal("Es wird dunkel. Fackeln brauchen die Forschung „Feuer“.")
+	assert_str(evening.call()).is_equal("Es wird dunkel. Fackeln brauchen die Forschung „Feuer“. Freie Leute bleiben nachts nahe am Lager.")
 	assert_str(evening.call()).is_empty()
 	_world._told_dusk = false
 	_world._daylight.hold(0.6)
 	_world._process(0.0)
-	for step: Array in [[0.7, true, ""], [0.72, false, "Es wird dunkel. Fackeln brauchen die Forschung „Feuer“."]]:  # der Bau-Hinweis geht vor, dann kommt er nach
+	for step: Array in [[0.7, true, ""], [0.72, false, "Es wird dunkel. Fackeln brauchen die Forschung „Feuer“. Freie Leute bleiben nachts nahe am Lager."]]:  # der Bau-Hinweis geht vor, dann kommt er nach
 		hint.text = ""
 		_world._player._build_mode.active = step[1]
 		_world._daylight.hold(step[0])
@@ -307,7 +309,7 @@ func test_the_evening_tells_about_torches() -> void:
 		assert_str(hint.text).is_equal(step[2])
 	_world._told_dusk = false
 	research.researched["fire"] = true
-	assert_str(evening.call()).is_equal("Es wird dunkel. Fackeln (Holz über Stock) machen Licht.")
+	assert_str(evening.call()).is_equal("Es wird dunkel. Fackeln (Holz über Stock) machen Licht. Freie Leute bleiben nachts nahe am Lager.")
 	research.researched.erase("fire")
 
 

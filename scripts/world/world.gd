@@ -25,6 +25,7 @@ var _easiest: String  ## leichtester Schwierigkeitsgrad, auf dem diese Partie bi
 var _grades: Array = GameData.load_json(GameData.DIFFICULTIES_PATH).keys()  ## vom leichtesten zum schwersten
 var _buildings_data: Dictionary
 var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände (für den Spielstand)
+var _record: Dictionary  ## woraus diese Welt entsteht (LandGenerator.configure), steht als "world" in den Kopfdaten; {} = die Welt von früher
 var _forest: Forest
 var _lights: Lights
 var _daylight: Daylight
@@ -63,15 +64,17 @@ func _ready() -> void:
 	var mesher := VoxelMesherBlocky.new()
 	mesher.library = library
 
-	var generator := WorldGenerator.new()
-	generator.grass_id = _block_id(library, "grass")
-	generator.dirt_id = _block_id(library, "dirt")
-	generator.stone_id = _block_id(library, "stone")
-	generator.log_id = _block_id(library, "log")
-	generator.leaves_id = _block_id(library, "leaves")
-	generator.clay_id = _block_id(library, "clay")
-	generator.flint_id = _block_id(library, "flint")
-	generator.ores = WorldGenerator.ores_from_blocks(blocks, func(block_name: String) -> int: return _block_id(library, block_name))
+	var ai_config: Dictionary = GameData.load_game(GameData.AI_PATH)
+	_record = header.get("world", {})
+	if saved.is_empty() and GameSession.world_seed > 0:
+		_record = {"version": SaveGame.WORLD_VERSION, "seed": GameSession.world_seed, "distance": ai_config["distance"],
+			"land": GameData.load_game(GameData.WORLD_PATH)["land"]}
+	var generator: WorldGenerator = WorldGenerator.new() if _record.is_empty() else LandGenerator.new()
+	generator.use_blocks(blocks, library)
+	if generator is LandGenerator:
+		(generator as LandGenerator).configure(_record, library)
+		ai_config["direction_degrees"] = _record["enemy"]
+		ai_config["distance"] = _record["distance"]
 	var trees: Dictionary = GameData.load_game(GameData.WORLD_PATH).get("trees", {})
 	generator.tree_chance = float(trees.get("chance", generator.tree_chance))
 
@@ -92,7 +95,6 @@ func _ready() -> void:
 
 	_village_view_distance = int(settings.get("village_view_distance", 96))
 	var items: Dictionary = GameData.load_game(GameData.ITEMS_PATH)
-	var ai_config: Dictionary = GameData.load_game(GameData.AI_PATH)
 	var player_data: Dictionary = GameData.load_game(GameData.PLAYER_PATH)
 	_village = _new_village(settings, items)
 	_village.cloth = Color.html(String(player_data.get("cloth", "#ffffff")))
@@ -294,7 +296,7 @@ func _process(delta: float) -> void:
 			save_game("auto")
 	if _night <= 0.1 and _daylight.night > 0.1 and _daylight.night < 1.0 and not _told_dusk and _lights.torches.is_empty():
 		_told_dusk = _tell("Es wird dunkel. " + ("Fackeln (Holz über Stock) machen Licht." if _village.research.researched.has("fire")
-			else "Fackeln brauchen die Forschung „Feuer“."))
+			else "Fackeln brauchen die Forschung „Feuer“.") + " Freie Leute bleiben nachts nahe am Lager.")
 	else:
 		_night = _daylight.night
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
@@ -302,6 +304,7 @@ func _process(delta: float) -> void:
 	_lights.shine(glow)
 	_hold_ground()
 	for village: Village in _villages:
+		village.night_reach = 1.0 if _daylight.night < 0.5 else float(village.planner.config["night_reach"])  # die Sonne ist weg
 		village.research.add_points(village.research_per_second() * delta)
 		if village.main_building != null:  # die Gegend ums Hauptlager erkunden, ein paar Spalten pro Bild
 			village.planner.scan(_world_access, Vector3i(village.main_building.get_aabb().get_center().floor()))
@@ -404,7 +407,7 @@ func _check_end() -> void:
 			_ai.give_up()
 		_guide.done = true
 		Wins.add(_player.hero.class_id, _easiest)
-	_player.show_end(result, _end_text(result), _summary(), _summary_note())
+	_player.show_end(result, _end_text(result), _summary(), _summary_note(), _again_text(result))
 
 
 ## Ein Satz, warum das Spiel so ausging.
@@ -441,6 +444,19 @@ func _summary_note() -> String:
 	if _easiest != GameSession.difficulty_id:
 		notes.append("Gewertet wird der leichteste Grad dieser Partie.")
 	return "\n".join(notes)
+
+
+## Grad der nächsten Partie: nach einem Sieg eine Stufe schwerer als der gewertete, sonst derselbe.
+func _next_grade(result: String) -> String:
+	return _grades[clampi(_grades.find(_easiest) + int(result == "won"), 0, _grades.size() - 1)]
+
+
+## Der Knopf für die nächste Partie und die Zeile darunter.
+func _again_text(result: String) -> Array:
+	var next: String = _next_grade(result)
+	var grade: String = GameData.load_json(GameData.DIFFICULTIES_PATH).get(next, {}).get("name", "?")
+	return ["Noch eine Partie" + ("" if result == "lost" else " auf " + grade if next == _easiest else ", eine Stufe schwerer"),
+		"%s, Gegner: %s%s" % [_mode.get("name", ""), grade, " · Dieses Spiel bleibt gespeichert" if GameSession.slot > 0 else ""]]
 
 
 ## Dorfbewohner aus "spawns" neben das Gebäude stellen, solange im Dorf Platz ist. Wer keinen hat, wartet darauf.
@@ -526,15 +542,6 @@ func _spawn_positions(building: Building) -> Array[Vector3]:
 	return result
 
 
-## ID eines Blocks aus blocks.json; meldet einen Fehler, wenn der Block dort fehlt.
-func _block_id(library: VoxelBlockyLibrary, block_name: String) -> int:
-	var id: int = library.get_model_index_from_resource_name(block_name)
-	if id < 0:
-		push_error("Block '%s' fehlt in data/blocks.json" % block_name)
-		return BlockLibrary.AIR_ID
-	return id
-
-
 ## Schreibt den Spielstand auf den gewählten Platz (ohne Platz: nichts). Als Hintergrund-Aufgabe (await): Geschrieben wird erst im
 ## nächsten Bild, und vielleicht fragt sie vorher den Spieler. true = gespeichert.
 ## cause: "auto" = automatisches Speichern, "leave" = beim Verlassen, "" = der Spieler will es so.
@@ -563,6 +570,8 @@ func _write_save(cause: String) -> bool:
 	var header: Dictionary = {"mode": GameSession.mode_id, "difficulty": GameSession.difficulty_id, "class": _player.hero.class_id, "level": _player.hero.age,
 		"game": _game, "branch": _branch, "play_time": _play_time, "block_names": _block_names, "game_version": Program.version(),
 		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
+	if not _record.is_empty():
+		header["world"] = _record
 	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "daytime": _daylight.time, "player": _player.save_state(),
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(), "lights": _lights.torches,
 		"ai": {} if _ai == null else _ai.save_state(),
@@ -676,19 +685,22 @@ func _restore_village(village: Village, state: Dictionary) -> void:
 	village.changed.emit()
 
 
-## Aus dem Esc-Menü: speichern, Schwierigkeitsgrad umgestellt, zum Startbildschirm oder beenden (vorher wird gespeichert).
+## Aus dem Esc-Menü und dem Siegfenster: speichern, Schwierigkeitsgrad umgestellt, zum Startbildschirm, noch eine Partie oder beenden (vor
+## den letzten drei wird gespeichert).
 func _on_menu_chosen(action: String) -> void:
 	if action == "save":
 		save_game()
 	elif action == "difficulty":
 		_ai.change_difficulty(GameData.load_game(GameData.AI_PATH))
+	elif action == "again":
+		_leave(true, {"mode": GameSession.mode_id, "difficulty": _next_grade(_reported)})
 	else:
 		_leave(action == "menu")
 
 
 ## Scheitert das Speichern, bleibt das Spiel offen (sonst wäre der Fortschritt ohne Warnung weg). Erst die zweite
-## Wahl verlässt es dann ohne Speichern.
-func _leave(to_menu: bool) -> void:
+## Wahl verlässt es dann ohne Speichern. next: siehe GameSession.next.
+func _leave(to_menu: bool, next: Dictionary = {}) -> void:
 	if GameSession.slot > 0 and not await save_game("leave"):
 		if _answer == "back":
 			return
@@ -697,6 +709,7 @@ func _leave(to_menu: bool) -> void:
 			_player.show_message("Speichern fehlgeschlagen! Noch einmal wählen, um ohne Speichern zu gehen.", 10.0)
 			return
 	if to_menu:
+		GameSession.next = next
 		# Erst die Welt wegräumen. Beim bloßen Wechsel baut die Voxel-Engine noch Gelände ohne Welt und füllt den Bericht mit Fehlern.
 		get_tree().unload_current_scene.call_deferred()
 		get_tree().change_scene_to_file.call_deferred(MENU_SCENE)

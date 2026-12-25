@@ -26,6 +26,8 @@ static func blast(at: Vector3, damage: float, explosion: Dictionary, shooter: No
 		for cell: Vector3i in crater_cells(at, float(explosion.get("crater", 0.0))):
 			if not carries_building(cell, boxes) and not carries_tree(cell, world.generator) and world.is_loaded(cell, 0) and not world.block_at(cell).is_empty() \
 					and (take.is_null() or take.call(cell)):
+				if world.is_torch(cell + Vector3i.UP) and not take.is_null():
+					take.call(cell + Vector3i.UP)  # am Rand steht sie selbst nicht mehr im Krater, fällt aber gleich um
 				world.remove(cell)
 	Effects.blast(at, radius, Color(explosion.get("color", "#ff8a2a")))
 

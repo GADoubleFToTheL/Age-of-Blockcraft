@@ -318,7 +318,7 @@ func _refresh_build_bar() -> void:
 		var cost: Dictionary = _buildings[_pointed].get("cost", {})
 		var lacking: Dictionary = _village.missing(cost, _inventory)
 		_about_cost.show_cost(cost, have)
-		($Bottom/About/Lines/Missing as Label).text = "Es fehlen: " + BuildMode.cost_text(lacking, _items)
+		($Bottom/About/Lines/Missing as Label).text = BuildMode.missing_text(lacking, _items)
 		$Bottom/About/Lines/Missing.visible = not lacking.is_empty()
 
 

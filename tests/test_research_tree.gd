@@ -194,7 +194,7 @@ func test_refresh_updates_tiles_in_place() -> void:
 	assert_array(_numbers(tile.cost)).is_equal(["10", "10", "5"])
 	assert_array(tile.cost._numbers.values().map(func(number: Label) -> Color: return number.get_theme_color("font_color"))) \
 		.is_equal([WindowFrame.TEXT, WindowFrame.TEXT, WindowFrame.MISSING])
-	assert_str(tree._info.text).ends_with("(Es fehlen: 1 Stein)")
+	assert_str(tree._info.text).ends_with("(Es fehlt: 1 Stein)")
 	_inventory.add("stone", 1)
 	await get_tree().process_frame
 	assert_object(tree._tiles["stone_tools"]).is_same(tile)

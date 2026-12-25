@@ -2,7 +2,6 @@
 	"title": "Nächster Schritt",
 	"done": "Geschafft!",
 	"amount": "{item}: {have} von {count}",
-	"missing": "Es fehlen: {cost}",
 	"lacks": "Dir fehlt {item}",
 	"site": "Im Bau: {percent} %",
 	"ready": "Alles da!",

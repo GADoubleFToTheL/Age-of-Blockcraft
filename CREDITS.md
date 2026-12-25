@@ -25,7 +25,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ## godot_voxel und seine Bestandteile
 
 Die Voxel-Welt rechnet https://github.com/Zylann/godot_voxel (v1.7, MIT). Darin stecken FastNoise2, FastNoise Lite und meshoptimizer (MIT), LZ4 (BSD 2-Clause)
-und SQLite (gemeinfrei). Alle Lizenztexte liegen jeder Fassung des Spiels bei: `tools/bau/lizenzen.txt`.
+und SQLite (gemeinfrei). Alle Lizenztexte liegen jeder Fassung des Spiels bei: `assets/lizenzen.txt`.
 
 ## Wo KI beteiligt war
 
@@ -49,13 +49,14 @@ used. Music and recorded sounds are free works by other artists. Nothing is gene
 
 Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerator. Jedes Bild entsteht aus einem Skript in `tools/malen/`:
 
-- `assets/blocks/` und daraus die Würfel `dirt`, `stone`, `wood` und `clay` in `assets/items/`: `bloecke.py` mit `malkasten.py` und `wuerfel.py`.
+- `assets/blocks/` und daraus alle Würfel in `assets/items/` (`dirt` bis `glass`, Liste `CUBES`): `bloecke.py` mit `malkasten.py` und `wuerfel.py`.
 - Alle übrigen Bilder in `assets/items/`, alle in `assets/abilities/` und `assets/effects/flame.png`: als Körper gerechnet und beleuchtet
   mit `formen.py` und `werkstoffe.py`, die Motive stehen in `rohstoffe.py`, `werkzeug.py`, `ausruestung.py` und `faehigkeiten.py`.
 - `assets/units/` (Körper, Kleidung, Gesichter und Bilder aller Einheiten und Klassen) und `assets/weapons/` (alle Waffen, Werkzeuge und Geschosse):
   `figuren.py` mit `huellen.py`, Waffen und Werkzeug aus denselben Formen wie ihre Bilder in der Leiste.
   Fremd ist daran nur das Gerüst mit den Bewegungen, siehe „Blocky Characters“ unten.
-- `assets/sky/`: Wolken und Mond, `himmel.py`. `assets/blocks/torch.glb`: die Fackel, `fackel.py` mit Bauteilen und Bild der Häuser.
+- Pflanzen und Steinchen in `assets/blocks/` (`tall_grass` bis `pebbles`, `plants.png`): `pflanzen.py`.
+- `assets/sky/`: Wolken und Mond, `himmel.py`. `assets/blocks/torch.glb` und `lantern.glb`: Fackel und Laterne, `fackel.py` und `laterne.py` mit Bauteilen und Bild der Häuser.
 - `assets/buildings/`: alle Gebäude, Modelle aus `haeuser.py` mit `zimmerei.py`, ihr gemeinsames Bild aus `hausblatt.py`. `assets/effects/smoke.png` aus `rauch.py`,
   `assets/effects/cracks.png` (Risse im Block) aus `risse.py`.
 - `assets/icons/`: Gebäude, Einheiten und Klassen, mit `aufnahme.py` aus den eigenen Modellen aufgenommen.
@@ -64,7 +65,7 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
 ## Schriften (SIL Open Font License 1.1)
 
 In `assets/fonts/`, unverändert aus den Paketen `@fontsource/grenze` und `@fontsource/signika` 5.3.1. Lizenztext mit beiden Urheberzeilen: `assets/fonts/OFL.txt`, für den Spieler in
-`tools/bau/lizenzen.txt`. Schriften mit dieser Lizenz dürfen in einem verkauften Spiel stecken, nur nicht einzeln verkauft werden.
+`assets/lizenzen.txt`. Schriften mit dieser Lizenz dürfen in einem verkauften Spiel stecken, nur nicht einzeln verkauft werden.
 
 - **Grenze** ExtraBold (Überschriften): Copyright 2019, The Grenze Project Authors (https://github.com/Omnibus-Type/Grenze).
 - **Signika** 500 und 600 (Lesetext): Copyright 2018 The Signika Project Authors (https://github.com/googlefonts/Signika).

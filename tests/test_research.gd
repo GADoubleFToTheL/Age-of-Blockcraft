@@ -72,7 +72,7 @@ func test_advance_to_iron_age() -> void:
 	_research.age = 2
 	_research.researched = {"bronze_tools": true}
 	_village.stock = {"wood": 150, "stone": 100, "bronze": 19}
-	assert_str(_research.advance_problem(_village, _inventory)).is_equal("Es fehlen: 1 Bronze")
+	assert_str(_research.advance_problem(_village, _inventory)).is_equal("Es fehlt: 1 Bronze")
 	_village.stock["bronze"] = 20
 	assert_bool(_research.advance(_village, _inventory)).is_true()
 	assert_str(_research.age_name(_research.age)).is_equal("Eisenzeit")

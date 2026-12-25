@@ -40,6 +40,7 @@
 	},
 	"planks": {
 		"name": "Bretter",
+		"counted": ["Brett", "Bretter"],
 		"stack_size": 64,
 		"color": "#c58b4a",
 		"icon": "items/planks",
@@ -47,6 +48,7 @@
 	},
 	"stick": {
 		"name": "Stock",
+		"counted": ["Stock", "Stöcke"],
 		"stack_size": 64,
 		"color": "#96622f",
 		"icon": "items/stick",
@@ -103,6 +105,7 @@
 	},
 	"crystal": {
 		"name": "Kristall",
+		"counted": ["Kristall", "Kristalle"],
 		"stack_size": 64,
 		"color": "#7fd6e8",
 		"icon": "items/crystal",
@@ -531,6 +534,7 @@
 	},
 	"bullets": {
 		"name": "Kugeln",
+		"counted": ["Kugel", "Kugeln"],
 		"stack_size": 64,
 		"color": "#d9b14a",
 		"icon": "items/bullets",
@@ -538,6 +542,7 @@
 	},
 	"rocket": {
 		"name": "Rakete",
+		"counted": ["Rakete", "Raketen"],
 		"stack_size": 16,
 		"color": "#b23a2e",
 		"icon": "items/rocket",
@@ -655,6 +660,7 @@
 	},
 	"arrow": {
 		"name": "Pfeile",
+		"counted": ["Pfeil", "Pfeile"],
 		"stack_size": 64,
 		"color": "#d9b28a",
 		"icon": "items/arrow",
@@ -662,6 +668,7 @@
 	},
 	"torch": {
 		"name": "Fackel",
+		"counted": ["Fackel", "Fackeln"],
 		"stack_size": 64,
 		"color": "#c98a3e",
 		"icon": "items/torch",

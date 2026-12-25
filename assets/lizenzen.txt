@@ -1,4 +1,14 @@
-Lizenzen der Bestandteile von Age of Blockcraft
+=== Mitwirkende ===
+
+Idee, Regeln und Leitung: der Entwickler dieses Spiels
+Programm, Texte und Grafiken: mit Hilfe einer KI nach seinen Vorgaben
+Gerüst und Bewegungen der Figuren, einige Werkzeuge und Geschosse: Kenney
+Musik: RandomMind, DST, cynicmusic, pauliuw und skrjablin
+Töne: rubberduck, Kenney, HaelDB, Fantozzi, qubodup, Spring, isaiah658, syncopika, pauliuw und die Free Firearm Sound Library
+Schriften: Grenze (The Grenze Project Authors), Signika (The Signika Project Authors)
+Technik: Godot Engine, Voxel Tools von Marc Gilleron
+
+Danke an alle, die ihre Arbeit frei verfügbar machen. Woher jedes Teil stammt und unter welcher Lizenz es steht, folgt hier.
 
 === Eigene Grafiken ===
 
