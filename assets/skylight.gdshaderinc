@@ -3,6 +3,7 @@ global uniform sampler2D sky_map; // je Blocksäule: rot = ab dieser Höhe freie
 global uniform vec2 sky_map_corner; // Blocksäule des ersten Bildpunkts
 global uniform float cave_light;
 global uniform float night_grey;
+global uniform vec3 map_ground; // in der Karte nachts das Blau, in dem Boden und Seen liegen, sonst weiß
 
 float skylight(vec3 spot) {
 	vec2 at = spot.xz - sky_map_corner;

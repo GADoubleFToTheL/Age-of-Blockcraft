@@ -273,6 +273,16 @@ Fest gemaltes Licht stünde auf einer Seite des Himmels auf dem Kopf. Die Farben
 **Mond:** Scheibe `#faf4e3`, warm gegen das Blau der Nacht, Licht von links oben, rechts unten `#c6c7d3`. Die kühlen grauen Flecken liegen als Bogen nur links, rechts unten bleibt es leer:
 Flecken auf beiden Seiten und unten liest jeder sofort als Gesicht. Keine Ringe um die Krater, klein sehen sie aus wie Augen.
 
+**Sonne:** kein gelber Kreis. Ein Kern, der in der Mitte weiß ist, ein weicher Rand, dicht darum Gleißen, dann ein Schein, der den Himmel färbt und weit draußen von selbst
+aufhört. Mittags klein, hell und fast weiß (`#e8f3ff`), morgens cremefarben, abends groß und orange (`#ff9d60`). Vor Blau nie Pfirsich: Das mischt sich zu schmutzigem Grau.
+Wolken im Schein nehmen seine Farbe an, dicht vor der Sonne glüht nur ihr Rand. Zahlen: `sun_core`, `glow`, `glow_strength`, `glow_size`.
+Der Mond hat nur einen zarten, kühlen Hof. **Sterne:** wenige helle, viele schwache, ohne Reihen, nie vor einer Wolke.
+
+**Nacht in der Karte:** Eine gleichmäßig aufgehellte Wiese sieht aus wie Eis, graublau wie Schnee. Mondnacht wird daraus durch drei Farben: Schatten sattes Tiefblau (`#041525`),
+Gras im Mondlicht blaugrün (`#264d5e`, das Grün gerade noch zu ahnen), Lichtflecken golden, nie orange, sonst liegt dort Sand. Die Dämmerung ist schieferblau. Leute und Häuser
+bekommen das Blau nicht ab, nur so stehen sie hell davor. Das Dunkelste und Blauste ist der See (`#16325b`, hell nur die Wellen), Sand und Schnee liegen silbern daneben
+(`#6a7d9a`, `#7595cf`): So blau wie die Wiese sähen sie selbst aus wie Wasser. Zahlen: `map_ground` (je dunkler, desto mehr heben sie sich ab), `map_night` (macht alles zusammen wieder hell).
+
 ## Bedienteile
 
 `oberflaeche.py` malt Rahmen, Knöpfe, Felder, Zeichen, Banner und Zierseil nach `assets/ui/`. Holz, Seil und Tuch sind dieselben wie an den Häusern, das Licht kommt auch hier von links oben.

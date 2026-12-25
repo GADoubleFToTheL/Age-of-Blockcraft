@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Die Uhr der Welt: die Tabelle in data/daylight.json, das Überblenden, die Sonne und der Spielstand.
 
 const WORLD: PackedScene = preload("res://scenes/world.tscn")
-const COLORS: Array[String] = ["light", "ambient", "sky", "horizon", "cloud", "cloud_shade"]
+const COLORS: Array[String] = ["light", "ambient", "sky", "horizon", "cloud", "cloud_shade", "sun_core", "glow", "map_ground"]
 
 
 class Cave extends SkyMap:
@@ -10,6 +10,9 @@ class Cave extends SkyMap:
 
 	func openness(_place: Vector3) -> float:
 		return open
+
+	func gloom(_head: Vector3) -> float:
+		return 1.0 - open
 
 
 var _data: Dictionary = GameData.load_json(GameData.DAYLIGHT_PATH)
@@ -117,26 +120,48 @@ func test_at_night_the_moon_shines() -> void:
 
 ## Die Karte ist nachts künstlich heller. Auf dem Weg dorthin darf sie nicht dunkler werden als in der Nacht, sonst ginge es nach der Dämmerung wieder
 ## aufwärts. Gerechnet aus dem, was wirklich leuchtet. Eine Wiese ohne Schatten sieht den Mond ganz: Sie darf etwas darunter liegen.
+## Das gilt bei jeder Stellung des Reglers „Helligkeit“, und am Tag ändert er nichts.
 func test_the_map_falls_evenly_to_its_night() -> void:
 	var clock: Daylight = _clock()
 	var map: Camera3D = auto_free(Camera3D.new())
 	map.environment = Environment.new()
 	add_child(map)
 	map.make_current()
-	var light := func(color: Color) -> float: return color.srgb_to_linear().get_luminance()
+	var light := func(color: Color, ground: Color) -> float: return (color.srgb_to_linear() * ground).get_luminance()
 	var brightness := func(at_time: float, lit: float) -> float:
 		clock.hold(at_time)
-		return map.environment.tonemap_exposure * (light.call(map.environment.ambient_light_color) * map.environment.ambient_light_energy
-			+ lit * light.call(clock._sun.light_color) * clock._sun.light_energy * maxf(0.0, clock._sun.basis.z.y))
-	var meadow: float = brightness.call(0.86, 1.0)
-	for way: Array in [[0.6, 0.86], [0.9999, 0.86]]:  # am Abend vorwärts, am Morgen rückwärts
-		var before_it: float = brightness.call(way[0], Daylight.LIT)
-		assert_float(before_it).is_greater(1.5 * brightness.call(0.86, Daylight.LIT))
-		for i: int in 201:
-			var now: float = brightness.call(lerpf(way[0], way[1], i / 200.0), Daylight.LIT)
-			assert_float(now).override_failure_message("wieder heller bei %.4f" % clock.time).is_less(before_it * 1.01)
-			assert_float(brightness.call(clock.time, 1.0)).override_failure_message("Wiese zu dunkel bei %.4f" % clock.time).is_greater(meadow * 0.8)
-			before_it = now
+		if clock.night == 0.0:
+			assert_float(map.environment.tonemap_exposure).override_failure_message("der Regler ändert den Tag bei %.4f" % at_time).is_equal(1.0)
+		var ground: Color = (Daylight.at(_times, at_time)["map_ground"] as Color).srgb_to_linear()
+		var moonlit := Color(sqrt(ground.r), sqrt(ground.g), sqrt(ground.b))
+		return map.environment.tonemap_exposure * (light.call(map.environment.ambient_light_color, ground) * map.environment.ambient_light_energy
+			+ lit * light.call(clock._sun.light_color, moonlit) * clock._sun.light_energy * maxf(0.0, clock._sun.basis.z.y))
+	for slider: float in [0.7, 1.0, 2.0]:
+		clock.set_brightness(slider)
+		var meadow: float = brightness.call(0.86, 1.0)
+		for way: Array in [[0.35, 0.86], [0.9999, 0.86]]:  # am Abend vorwärts, am Morgen rückwärts
+			var before_it: float = brightness.call(way[0], Daylight.LIT)
+			assert_float(before_it).is_greater(1.5 * brightness.call(0.86, Daylight.LIT))
+			for i: int in 201:
+				var now: float = brightness.call(lerpf(way[0], way[1], i / 200.0), Daylight.LIT)
+				assert_float(now).override_failure_message("wieder heller bei %.4f, Regler %.1f" % [clock.time, slider]).is_less(before_it * 1.01)
+				assert_float(brightness.call(clock.time, 1.0)).override_failure_message("Wiese zu dunkel bei %.4f, Regler %.1f" % [clock.time, slider]).is_greater(meadow * 0.8)
+				before_it = now
+
+
+## Nur in der Karte liegt der Dunst nachts im Blau des Bodens. Aus der Figur hat er die Farbe des Himmels, am Tag überall.
+func test_only_the_map_has_blue_haze_at_night() -> void:
+	var clock: Daylight = _clock()
+	var map: Camera3D = auto_free(Camera3D.new())
+	map.environment = Environment.new()
+	add_child(map)
+	map.make_current()
+	for at_time: float in [0.35, 0.86]:
+		clock.hold(at_time)
+		var horizon: Color = Daylight.at(_times, at_time)["horizon"]
+		assert_bool(clock._environment.fog_light_color.is_equal_approx(horizon)).is_true()
+		assert_bool(map.environment.fog_light_color.is_equal_approx(horizon)).is_equal(clock.night == 0.0)
+		assert_float(map.environment.fog_light_color.get_luminance()).is_less_equal(horizon.get_luminance() + 0.001)
 
 
 func test_a_day_takes_as_long_as_the_data_says() -> void:
@@ -234,13 +259,18 @@ func test_the_figure_carries_a_light_underground() -> void:
 	assert_bool(clock._lamp.visible).is_false()
 	cave.open = 0.0
 	clock._process(Daylight.FADE / 2.0)
-	assert_float(clock._lamp.light_energy).is_equal_approx(_data["figure_light"]["energy"] / 2.0, 0.001)
+	var deep: float = _data["figure_light"]["energy"] * _data["figure_light"]["deep"]
+	assert_float(clock._lamp.light_energy).is_equal_approx(deep / 2.0, 0.001)
 	clock._process(Daylight.FADE)
-	assert_float(clock._lamp.light_energy).is_equal_approx(_data["figure_light"]["energy"], 0.001)
+	assert_float(clock._lamp.light_energy).is_equal_approx(deep, 0.001)
 	assert_int(clock._lamp.light_cull_mask & Daylight.HAND_LAYER).is_equal(0)  # die Hand der Ich-Sicht hat ihre eigene, schwächere
 	assert_int(clock._hand_lamp.light_cull_mask).is_equal(Daylight.HAND_LAYER)
-	assert_float(clock._hand_lamp.light_energy).is_equal_approx(_data["figure_light"]["energy"] * Daylight.HAND_LIGHT, 0.001)
+	assert_float(clock._hand_lamp.light_energy).is_equal_approx(deep * Daylight.HAND_LIGHT, 0.001)
 	assert_vector(clock._hand_lamp.global_position).is_equal(clock._lamp.global_position)
+	world._player._set_map_view(true)
+	clock._process(0.0)
+	assert_vector(clock._lamp.position).is_equal(Daylight.MAP_LAMP)  # in der Karte hoch darüber, sonst glühen Helm und Schultern weiß
+	world._player._set_map_view(false)
 	clock._sun.shadow_enabled = true
 	clock._process(0.0)
 	assert_float(clock._sun.light_energy).is_equal_approx(1.0, 0.001)

@@ -180,7 +180,8 @@ TREFFER, ABBAU UND EXPLOSIONEN SIEHT MAN JETZT (neu)
 TAG, NACHT UND DUNKLE STOLLEN (neu)
 -----------------------------------
 - Die Sonne wandert: Ein Tag dauert 15 Minuten. Er beginnt golden am Morgen,
-  wird mittags hell und abends orange. Die Schatten wandern mit.
+  wird mittags hell und abends orange. Die Schatten wandern mit. Um die Sonne
+  leuchtet der Himmel, abends am weitesten.
 - Am Himmel ziehen Wolken.
 - Nach der Dämmerung kommt die Nacht: blau, mit Mond, Sternen und Grillen.
   Deine Figur trägt dann von selbst Licht. Nach knapp vier Minuten geht die
@@ -192,13 +193,16 @@ TAG, NACHT UND DUNKLE STOLLEN (neu)
   nachts. Das Rote Volk macht es genauso.
 - FACKELN (nach der Forschung "Feuer"): Holz über Stock ins Raster legen,
   das gibt drei Stück. Setzen wie einen Block, auf festen Boden oder Holz.
-  Zeigst du auf eine Wand, steht sie unten davor. Ein Schlag nimmt sie
-  wieder mit. Man läuft einfach hindurch. Deine Leute graben nicht unter
+  Zeigst du auf eine Wand, steht sie unten davor, an ein Haus passt sie
+  nicht. Ein kurzer Klick mit der linken Maustaste nimmt sie wieder mit.
+  Man läuft einfach hindurch. Deine Leute graben nicht unter
   ihr. Gräbst du selbst den Boden darunter weg oder baust ein Haus darüber,
   ist sie verloren.
 - Zu dunkel? Esc, "Einstellungen", "Allgemein": Regler "Helligkeit".
 - Unter der Erde wird es dunkel: hinter dem Eingang nach und nach, nach
-  fünf Blöcken ganz. Deine Figur trägt dort von selbst Licht.
+  fünf Blöcken ganz. Deine Figur trägt schon im Einstieg von selbst Licht.
+- In der Karte ist die Nacht tiefblau. Häuser, Fackeln und deine Leute
+  leuchten daraus hervor.
 - Stein im Schatten ist jetzt grau statt bläulich.
 
 GEBÄUDE AUS DER KARTE BEDIENEN (neu)

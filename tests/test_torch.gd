@@ -166,6 +166,21 @@ func test_it_stands_at_the_foot_of_the_wall() -> void:
 		_access.remove(_feet + Vector3i(0, y, -4))
 
 
+## An eine Hauswand passt keine Fackel. Wer es versucht, liest warum.
+func test_a_house_wall_carries_no_torch() -> void:
+	var data: Dictionary = _world._buildings_data["workbench"].duplicate()
+	data.erase("cost")
+	var house: Building = BuildMode.place("workbench", data, _feet + Vector3i(0, 0, -4), _world._village, null, _access, _world.get_node("Buildings"))
+	_look(20.0)
+	assert_object(_world._player._interaction.pointed_thing(null)).is_same(house)
+	assert_str(_place("torch")).is_equal("Fackeln stehen auf dem Boden")
+	assert_dict(_world._lights.torches).is_empty()
+	assert_int(_world._player.inventory.count("torch")).is_equal(1)
+	_world._player.inventory.remove_item("torch", 1)
+	_world._village.buildings.erase(house)
+	house.free()
+
+
 ## Eine Fackel passt auch dorthin, wo jemand steht. Danach zielt man auf sie nur mit ihrem schmalen Kasten, und kein Block kommt an ihre Stelle.
 func test_a_torch_keeps_its_place() -> void:
 	var interaction: BlockInteraction = _world._player._interaction
@@ -202,20 +217,26 @@ func test_an_enemy_in_front_of_the_torch_comes_first() -> void:
 	unit.free()
 
 
-func test_a_block_cracks_but_a_torch_does_not() -> void:
+func test_a_block_cracks_but_a_torch_is_gone_at_once() -> void:
 	var cell: Vector3i = _feet + Vector3i(0, 1, -2)
 	var mining: BlockInteraction = _world._player._interaction
-	for block: String in ["dirt", "torch"]:
-		_access.set_block(cell, block)
-		mining._mine_step(cell, 0.06)
-		assert_float(mining._mining_progress).is_between(BlockInteraction.CRACKS_FROM, 0.9)
-		assert_bool(mining._cracks.visible).is_equal(block == "dirt")  # um den Stiel der Fackel hingen sie in der Luft
-		mining._process(0.02)
-		assert_bool(mining._cracks.visible).is_equal(block == "dirt")  # so lange braucht das Gelände, den Block neu zu zeichnen
-		mining._set_progress(0.0)
-		mining._process(BlockInteraction.CRACKS_STAY + 0.01)
-		assert_bool(mining._cracks.visible).is_false()
-		_access.remove(cell)
+	_access.set_block(cell, "dirt")
+	mining._mine_step(cell, 0.06)
+	assert_float(mining._mining_progress).is_between(BlockInteraction.CRACKS_FROM, 0.9)
+	assert_bool(mining._cracks.visible).is_true()
+	mining._process(0.02)
+	assert_bool(mining._cracks.visible).is_true()  # so lange braucht das Gelände, den Block neu zu zeichnen
+	mining._set_progress(0.0)
+	mining._process(BlockInteraction.CRACKS_STAY + 0.01)
+	assert_bool(mining._cracks.visible).is_false()
+	_access.set_block(cell, "torch")
+	mining._mine_step(cell, 0.001)  # der kürzeste Klick: ein einziges Bild
+	assert_str(_access.block_at(cell)).is_empty()
+	assert_int(_world._player.inventory.count("torch")).is_equal(1)
+	assert_bool(mining._cracks.visible).is_false()  # um ihren Stiel hingen sie in der Luft
+	assert_bool(mining._mine_locked).is_true()  # ein längerer nimmt nicht gleich noch den Block dahinter mit
+	mining._mine_locked = false
+	_world._player.inventory.remove_item("torch", 1)
 
 
 ## Wer die Taste gedrückt hält, ist sofort beim nächsten Block. Die Risse bleiben am alten, bis das Gelände ihn neu gezeichnet hat, sonst stünde er noch einmal heil da.

@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode unshaded;
 // Die Flamme der Fackel (Fläche 1 in torch.glb) in klaren Farbfeldern: innen und unten heiß, zum Rand und zur Spitze kühler.
 // UV.y läuft von 0 (unten) bis 1 (Spitze). Der Takt hängt am Ort in der Welt: So flackert jede Fackel anders, und in der Hand läuft er ohne Sprung mit.
+#include "res://assets/sky/haze.gdshaderinc"
 
 const vec3 COLORS[5] = {vec3(0.687, 0.065, 0.012), vec3(0.871, 0.181, 0.014), vec3(1.0, 0.407, 0.027), vec3(1.0, 0.761, 0.195), vec3(1.0, 0.922, 0.624)}; // #d8481c bis #fff6cf
 const vec4 STEPS = vec4(0.30, 0.52, 0.74, 0.92); // ab dieser Hitze die nächste Farbe
@@ -20,4 +21,5 @@ void fragment() {
 	for (int i = 0; i < 4; i++) {
 		ALBEDO = mix(ALBEDO, COLORS[i + 1], smoothstep(-soft, soft, heat - STEPS[i]));
 	}
+	FOG = haze(mat3(INV_VIEW_MATRIX) * VERTEX);
 }
