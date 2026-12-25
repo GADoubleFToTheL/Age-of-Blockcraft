@@ -54,6 +54,19 @@ func test_there_is_always_a_hand_and_never_a_shoulder() -> void:
 			player.free()
 
 
+## Arm und Gegenstand bekommen nur das schwächere Licht der Lampe, sonst wären sie nachts heller als am Tag.
+func test_only_the_hand_has_its_own_lamp() -> void:
+	for id: String in KINDS + ["stick"]:
+		var player: Player = _player_with("gatherer", id)
+		var parts: Array[Node] = player._sway.find_children("*", "MeshInstance3D", true, false)
+		assert_int(parts.size()).is_greater_equal(1 if id == "" else 2)
+		for part: MeshInstance3D in parts:
+			assert_int(part.layers).override_failure_message("'%s': %s" % [id, part.name]).is_equal(Daylight.HAND_LAYER)
+		for part: MeshInstance3D in player._body.find_children("*", "MeshInstance3D", true, false):
+			assert_int(part.layers & Daylight.HAND_LAYER).is_equal(0)
+		player.free()
+
+
 func test_hand_shows_only_in_first_person() -> void:
 	var player: Player = _player_with("gatherer", "stone")
 	assert_bool(player._arm.is_visible_in_tree()).is_true()

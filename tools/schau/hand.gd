@@ -1,7 +1,8 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Die Hand der Ich-Sicht und die Haltung in der Luft. Aufruf mit EXTRA="--fixed-fps 60": Dann ist ein Bild genau 1/60 s, egal wie voll der
 	## Rechner ist. Tafeln (RES=640x360): tafel = sechs Ärmel mal leere Hand, Block, Fackel, Spitzhacke, Schwert, Bogen, Pistole, darunter der Höhepunkt des
-	## Hiebs; hoehle = dasselbe unter Tage; weit = Blickfeld 60 und 90; gehen, sprung, tief, schuss, wechsel = Bildfolgen; werkzeuge = jedes neben seinem Bild aus der Leiste; aussen = Sprung und Fall von vorn und
+	## Hiebs; hoehle = dasselbe unter Tage; weit = Blickfeld 60 und 90; gehen, sprung, tief, schuss, wechsel = Bildfolgen; werkzeuge = jedes neben seinem Bild aus der Leiste;
+	## nacht = derselbe Block in der Welt und in der Hand, dazu Werkzeug und Waffen: Tag, Nacht, unter Tage; bilder = alles, was kein Modell hat; aussen = Sprung und Fall von vorn und
 	## seitlich; treppe = ein Sammler geht hinauf und hinab. Einzelne Bilder mit Anzeige: figur, wand, schulter, karte.
 	## Nur einzelne: BLICKE="tafel sprung" EXTRA="--fixed-fps 60" tools/schauen.sh <name> tools/schau/hand.gd 1500
 	const HELD: Array[String] = ["", "stone", "torch", "iron_pickaxe", "iron_sword", "bow", "pistol"]
@@ -58,6 +59,17 @@ class Driver extends "res://_schau/helfer.gd":
 		for layer: Node in get_tree().root.find_children("*", "CanvasLayer", true, false): layer.visible = false
 		if _wants("tafel"): await _table("tafel")
 		if _wants("hoehle"): await _stand(Vector3(_at) + Vector3(0.5, -19.95, 1.5)); await _table("hoehle"); await _stand(here)
+		if _wants("nacht"):
+			_w._world_access.set_block(_at + Vector3i(-1, 1, -3), "dirt"); _w._world_access.set_block(_at + Vector3i(0, 1, -3), "log"); await _f(5); await _settled(60.0); var images: Array = []; _p._swing_to(0.0)
+			for hour: float in [0.35, 0.86, 0.36]:
+				_w._daylight.hold(hour); await _stand(here if hour != 0.36 else Vector3(_at) + Vector3(0.5, -19.95, 1.5)); await _f(20)
+				for id: String in ["", "dirt", "wood", "stone", "torch", "stick", "iron_pickaxe", "bow", "machine_gun"]: await _take(id); images.append(_photo())
+			_sheet("nacht", images, 9, 0.75, Rect2(0.25, 0.25, 0.75, 0.75)); _w._daylight.hold(0.35); await _stand(here); _fill(_at + Vector3i(-1, 1, -3), _at + Vector3i(0, 1, -3), "")
+		if _wants("bilder"):
+			var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH); var images: Array = []
+			for id: String in items:
+				if not items[id].has("places_block") and not items[id].get("equipment", {}).has("model"): await _take(id); images.append(_photo())
+			_sheet("bilder", images, 7, 1.0, Rect2(0.5, 0.25, 0.5, 0.75))
 		_wear("gatherer")
 		if _wants("weit"):
 			var images: Array = []

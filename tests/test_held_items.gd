@@ -104,7 +104,7 @@ func test_everything_without_a_model_shows_its_pictures() -> void:
 		var held: MeshInstance3D = auto_free(HeldItem.create(items[id], blocks))
 		var shown: Array[String] = []
 		for surface: int in held.mesh.get_surface_count():
-			var picture: Texture2D = (held.mesh.surface_get_material(surface) as StandardMaterial3D).albedo_texture
+			var picture: Texture2D = (held.mesh.surface_get_material(surface) as ShaderMaterial).get_shader_parameter("painting")
 			shown.append("nichts" if picture == null else picture.resource_path)
 		var wanted: Array[String] = ["%s%s.png" % [ItemSlot.ICON_DIR, items[id]["icon"]]]
 		if items[id].has("places_block"):
@@ -114,20 +114,31 @@ func test_everything_without_a_model_shows_its_pictures() -> void:
 		assert_array(shown).override_failure_message("'%s' zeigt in der Hand %s" % [id, shown]).is_equal(wanted)
 
 
-## Unter der Erde leuchtet nichts aus der Hand heraus: Alles darin teilt sich das Licht, das an der Kamera ankommt (Models.set_shade).
-func test_everything_in_the_hand_is_dark_underground() -> void:
+## Alles in der Hand sieht aus wie die Welt ringsum: nachts grauer, im Stollen dunkel, und in der Ich-Sicht steckt es nie in einer Wand.
+func test_everything_in_the_hand_looks_like_the_world_around() -> void:
 	var items: Dictionary = _items()
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	for id: String in units:
+		if units[id].has("weapon"):
+			items[id] = {"equipment": {"model": units[id]["weapon"]}}
 	var flames: int = 0
 	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
 	for id: String in items:
 		var model: String = items[id].get("equipment", {}).get("model", "")
-		var held: Node3D = auto_free(HeldItem.create(items[id], blocks) if model.is_empty() else Models.weapon(model))
-		for mesh: MeshInstance3D in ([held] if held is MeshInstance3D else []) + held.find_children("*", "MeshInstance3D", true, false):
-			for surface: int in mesh.mesh.get_surface_count():
-				if mesh.get_active_material(surface) is ShaderMaterial:  # nur eine Flamme leuchtet von selbst
-					assert_object((mesh.get_active_material(surface) as ShaderMaterial).shader).is_same(Models.FLAME_SHADER)
-					flames += 1
-					continue
-				var material := mesh.get_active_material(surface) as BaseMaterial3D
-				assert_bool(material.ao_enabled and material.ao_texture == Models._shade).override_failure_message("'%s' leuchtet im Dunkeln" % id).is_true()
+		for near: bool in [false, true]:
+			if model.is_empty() and not near:
+				continue  # was kein Modell hat, sieht man nur in der Ich-Sicht
+			var held: Node3D = auto_free(HeldItem.create(items[id], blocks) if model.is_empty() else Models.weapon(model))
+			if near and not model.is_empty():
+				Models.show_in_front(held)
+			for mesh: MeshInstance3D in ([held] if held is MeshInstance3D else []) + held.find_children("*", "MeshInstance3D", true, false):
+				for surface: int in mesh.mesh.get_surface_count():
+					var shader: Shader = (mesh.get_active_material(surface) as ShaderMaterial).shader
+					assert_bool(shader.code.contains("Z_CLIP_SCALE")).override_failure_message("'%s' steckt in der Wand" % id).is_equal(near)
+					if shader == Models.near(Models.FLAME_SHADER):  # nur eine Flamme leuchtet von selbst
+						flames += 1
+						continue
+					assert_bool(shader.code.contains("ALBEDO = by_night(")).override_failure_message("'%s' ist nachts zu bunt" % id).is_true()
+					assert_bool(Array(shader.code.split("\n")).any(func(line: String) -> bool: return line.contains("AO = ") and line.contains("skylight("))).override_failure_message(
+						"'%s' leuchtet im Dunkeln" % id).is_true()
 	assert_int(flames).is_equal(1)  # die der Fackel: ohne Models.FLAME bliebe sie starr

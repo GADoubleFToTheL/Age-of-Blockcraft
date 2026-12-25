@@ -641,6 +641,8 @@ func _update_held() -> void:
 		if _arm != null:
 			_arm.basis = Figure.arm_basis(GRIPS[kind][3], GRIPS[kind][4])
 		_place_arm()
+		for part: MeshInstance3D in _sway.find_children("*", "MeshInstance3D", true, false):
+			part.layers = Daylight.HAND_LAYER
 	_sway.visible = _spring_arm.spring_length == 0.0 and not _map_view.active
 
 

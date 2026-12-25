@@ -227,7 +227,7 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
   sonst dauert es lange und es gibt nichts.
 - Wer mitten im Abbauen ein anderes Feld der Schnellleiste wählt, fängt den Block von vorn an.
 - In der Ich-Sicht sieht man immer die eigene Hand im Ärmel der Klasse, auch wenn sie leer ist. Sie wippt im Takt der Schritte, bleibt beim Springen zurück,
-  federt beim Landen und stößt beim Schuss zurück. Die Kamera wackelt dabei nie.
+  federt beim Landen und stößt beim Schuss zurück. Die Kamera wackelt dabei nie. Was in der Hand liegt, sieht aus wie in der Welt: nachts grauer, unter der Erde dunkel.
 - Von außen haben Sprung und Fall je eine eigene Haltung, bei der Figur und bei allen Leuten. Eine Stufe hinunter zählt nicht als Fall.
 - Für die Figur zählt das Werkzeug in der Hand. Für Dorfbewohner und das Gegner-Volk zählt weiter die Forschung.
 

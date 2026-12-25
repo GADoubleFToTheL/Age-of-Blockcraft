@@ -28,7 +28,6 @@ const FLINCH: float = 0.18  ## so lange zuckt er vom Angreifer weg …
 const FLINCH_DEGREES: float = 12.0  ## … und so weit
 
 static var white: StandardMaterial3D = _shine(Color("#fff0d1"))  ## liegt beim Aufblitzen über der Gestalt, eins für alle
-static var _near: Shader  ## derselbe Shader für die Hand der Ich-Sicht: Sie steckt nie in einer Wand
 static var _skins: Dictionary[String, ShaderMaterial] = {}  ## Modell und Volksfarbe -> Oberfläche; gleiche Figuren teilen sie sich
 
 var _animations: AnimationPlayer
@@ -96,13 +95,10 @@ func copy_hand() -> MeshInstance3D:
 	var arm := find_child("arm-right", true, false) as MeshInstance3D
 	if arm == null:
 		return null
-	if _near == null:
-		_near = Shader.new()
-		_near.code = SHADER.code.replace("void vertex() {", "void vertex() {\n\tZ_CLIP_SCALE = 0.1;")
 	var copy := MeshInstance3D.new()
 	copy.mesh = arm.mesh
 	copy.material_override = arm.material_override.duplicate()
-	(copy.material_override as ShaderMaterial).shader = _near
+	(copy.material_override as ShaderMaterial).shader = Models.near(SHADER)
 	copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return copy
 

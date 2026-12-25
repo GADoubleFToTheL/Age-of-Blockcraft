@@ -47,7 +47,8 @@ static func _material(texture: Texture2D, in_front: bool) -> StandardMaterial3D:
 	material.albedo_texture = texture
 	material.albedo_color = COLOR
 	if in_front:
-		Models.draw_in_front(material)
+		material.use_z_clip_scale = true
+		material.z_clip_scale = Models.Z_CLIP
 	_materials[key] = material
 	return material
 
