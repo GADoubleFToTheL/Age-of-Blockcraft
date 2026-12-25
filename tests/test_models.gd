@@ -138,7 +138,7 @@ func test_no_unit_or_class_flickers() -> void:
 
 func _check_figure(title: String, data: Dictionary, aims: bool) -> void:
 	var figure: Figure = Figure.create(String(data["model"]), Player.BODY_HEIGHT, Color.WHITE)
-	figure.hold(String(data.get("weapon", "")), Color.TRANSPARENT, aims)
+	figure.hold(String(data.get("weapon", "")), aims)
 	_check(title, figure)
 
 
@@ -149,7 +149,7 @@ func test_nothing_in_the_hand_or_in_the_air_flickers() -> void:
 		var equipment: Dictionary = items[id].get("equipment", {})
 		if equipment.has("model"):
 			var figure: Figure = Figure.create(hero, Player.BODY_HEIGHT, Color.WHITE)
-			figure.hold(String(equipment["model"]), Color.html(String(items[id]["color"])), equipment.has("ranged"))
+			figure.hold(String(equipment["model"]), equipment.has("ranged"))
 			_check("Figur mit '%s'" % id, figure)
 	var missiles: Array[String] = ["smoke"]  # die Rauchwolke steht nicht in den Daten, sondern in explosion.gd
 	for path: String in [GameData.UNITS_PATH, GameData.ITEMS_PATH, GameData.CLASSES_PATH]:

@@ -6,9 +6,9 @@ extends RefCounted
 const PLACE := Vector3(0.0, 0.025, 0.0)  ## etwas über dem Griff der Hand, damit nichts in der Schnellleiste steckt
 const CUBE_SIZE: float = 0.135
 const CUBE_TURN := Vector3(0.0, 15.0, 0.0)  ## so gedreht, dass man oben und zwei Seiten sieht (Grad)
-const MODEL_SIZE: float = 0.3  ## Fackel: gegenüber der Welt
-const MODEL_GRIP := Vector3(0.5, 0.35, 0.5)  ## dieser Punkt des Modells …
-const MODEL_PLACE := Vector3(0.135, -0.11, 0.0)  ## … liegt hier: rechts neben der Leiste und so tief, dass die Steine am Fuß unter dem Bildrand bleiben
+const MODEL_SIZE: float = 0.33  ## Fackel: gegenüber der Welt
+const MODEL_GRIP := Vector3(0.5, 0.15, 0.5)  ## diesen Punkt des Modells hält die Faust, die Steine am Fuß verschwinden darin …
+const MODEL_PLACE := Vector3(0.10, -0.09, -0.06)  ## … und hier liegt er
 const MODEL_TURN := Vector3(-8.0, 0.0, 10.0)  ## leicht geneigt, wie man sie trägt (Grad)
 const PICTURE_SIZE: float = 0.2
 const PICTURE_TURN := Vector3(0.0, -12.0, -6.0)

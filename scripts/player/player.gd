@@ -20,7 +20,7 @@ const GRIPS: Dictionary[String, Array] = {  ## Art -> Ort des Gegenstands, Drehu
 	"empty": [Vector3.ZERO, Vector3.ZERO, Vector3(0.0, 0.02, -0.02), Vector3(-0.38, 0.42, -0.82), 10.0],
 	"thing": [Vector3(0.0, 0.045, 0.0), Vector3.ZERO, Vector3(0.03, -0.08, 0.03), Vector3(-0.38, 0.42, -0.82), 10.0],
 	"torch": [Vector3.ZERO, Vector3.ZERO, HeldItem.MODEL_PLACE, Vector3(-0.38, 0.42, -0.82), 10.0],
-	"tool": [Vector3(0.09, -0.09, -0.10), Vector3(-25.0, 50.0, 0.0), Vector3.ZERO, Vector3(-0.42, 0.42, -0.80), 15.0],
+	"tool": [Vector3(0.09, -0.09, -0.10), Vector3(-25.0, 50.0, 0.0), Vector3(-0.013, 0.012, 0.021), Vector3(-0.42, 0.42, -0.80), 15.0],
 	"bow": [Vector3(0.06, 0.0, -0.28), Vector3(-10.0, 55.0, -5.0), Vector3(0.10, 0.0, 0.09), Vector3(-0.22, 0.55, -0.80), 0.0],
 	"gun": [Vector3(0.0, 0.0, -0.20), Vector3.ZERO, Vector3(0.0, -0.05, 0.17), Vector3(-0.25, 0.42, -0.87), 0.0]}
 const SWING_MOVE := Vector3(-0.2, 0.07, -0.08)  ## ein Hieb bewegt die Hand so weit zum Fadenkreuz hin …
@@ -579,8 +579,8 @@ func _use_building(building: Building) -> void:
 	_uses_building = _window != null
 
 
-## Gewählter Gegenstand in der Hand: Werkzeug und Waffen als Modell ("model" bei "equipment"), Klinge oder Kopf in der
-## Farbe des Gegenstands; alles andere als HeldItem, das man nur in der Ich-Sicht sieht.
+## Gewählter Gegenstand in der Hand: Werkzeug und Waffen als Modell ("model" bei "equipment"), alles andere als HeldItem, das man nur in der
+## Ich-Sicht sieht.
 func _update_held() -> void:
 	if _hand == null:
 		_hand = Node3D.new()  # gleitet nicht (HandLens): Ihr Schwung läuft schon in jedem Bild
@@ -593,15 +593,14 @@ func _update_held() -> void:
 	var item: Dictionary = _items.get(id, {})
 	var equipment: Dictionary = item.get("equipment", {})
 	var model: String = String(equipment.get("model", ""))
-	var color := Color.html(String(item.get("color", "#ff00ff")))
 	var gun: bool = equipment.has("ranged")
 	if _figure != null:
-		_figure.hold(model, color, gun)
+		_figure.hold(model, gun)
 	if id != _held_id:
 		_held_id = id
 		if _held != null:
 			_held.queue_free()
-		_held = null if item.is_empty() else Models.weapon(model, color)
+		_held = null if item.is_empty() else Models.weapon(model)
 		var kind: String = "empty" if item.is_empty() else "thing"
 		if _held != null:
 			var barrel: bool = gun and equipment["ranged"].has("flash")  # mit Lauf und Mündungsfeuer, also kein Bogen

@@ -36,7 +36,7 @@ var _shown: String = ""  ## diese Bewegung ist zu sehen
 var _due: float = randf() * STEP  ## Sekunden, um die ihre Bewegung noch weiterrücken muss (gestreut: sonst rücken alle im selben Bild)
 var _pause: float = 0.0  ## … und ab wie vielen das geschieht
 var _weapon: Node3D  ## Waffe oder Werkzeug in der rechten Hand, null = leer
-var _weapon_key: String = ""
+var _weapon_model: String = ""
 var _muzzle: Vector3  ## Mündung der Schusswaffe in ihren Maßen
 var _aims: bool = false  ## die Hand hält eine Schusswaffe
 var _fade: Tween  ## lässt den Schein (glow) wieder verschwinden
@@ -159,16 +159,15 @@ static func animation_for(moving: bool, working: bool, attacking: bool, armed: b
 	return "holding-right" if armed else "idle"  # die Schusswaffe bleibt im Anschlag
 
 
-## Waffe oder Werkzeug in die rechte Hand geben (Modell aus assets/weapons/, color für Klinge oder Kopf); "" = Hand leer.
+## Waffe oder Werkzeug in die rechte Hand geben (Modell aus assets/weapons/); "" = Hand leer.
 ## gun: Schusswaffe – sie bleibt im Anschlag, alles andere wird geschwungen.
-func hold(model: String, color: Color = Color.TRANSPARENT, gun: bool = false) -> void:
-	var key: String = model + color.to_html()
-	if key == _weapon_key:
+func hold(model: String, gun: bool = false) -> void:
+	if model == _weapon_model:
 		return
-	_weapon_key = key
+	_weapon_model = model
 	if _weapon != null:
 		_weapon.queue_free()
-	_weapon = Models.weapon(model, color)
+	_weapon = Models.weapon(model)
 	_aims = gun and _weapon != null
 	var arm: Node3D = find_child("arm-right", true, false) as Node3D
 	if _weapon == null or arm == null:

@@ -68,7 +68,7 @@ class Driver extends "res://_schau/helfer.gd":
 		var shown: Array[Node3D] = []; var stand := func(id: String, color: Color, at: Vector3, turn: float, move: String, second: float) -> void:
 			var data: Dictionary = classes[id.trim_suffix("*")] if id.ends_with("*") else units[id]
 			var figure: Figure = Figure.create(String(data["model"]), float(data.get("height", 1.7 if units.has(id) else Player.BODY_HEIGHT)), color); add_child(figure); shown.append(figure)
-			figure.hold(String(data.get("weapon", "")), Color.TRANSPARENT, data.has("ranged") or id.ends_with("*")); figure.position = at; figure.rotation.y = turn
+			figure.hold(String(data.get("weapon", "")), data.has("ranged") or id.ends_with("*")); figure.position = at; figure.rotation.y = turn
 			figure.play(move if move != "" else Figure.animation_for(false, false, false, figure.is_armed())); figure._animations.seek(second, true); figure._animations.pause()
 		_cam = Camera3D.new(); add_child(_cam); _cam.current = true
 		for id: String in ids:

@@ -1,10 +1,10 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Die Hand der Ich-Sicht und die Haltung in der Luft. Aufruf mit EXTRA="--fixed-fps 60": Dann ist ein Bild genau 1/60 s, egal wie voll der
-	## Rechner ist. Tafeln (RES=640x360): tafel = sechs Ärmel mal leere Hand, Block, Spitzhacke, Schwert, Bogen, Pistole, darunter der Höhepunkt des
-	## Hiebs; hoehle = dasselbe unter Tage; weit = Blickfeld 60 und 90; gehen, sprung, tief, schuss, wechsel = Bildfolgen; aussen = Sprung und Fall von vorn und
+	## Rechner ist. Tafeln (RES=640x360): tafel = sechs Ärmel mal leere Hand, Block, Fackel, Spitzhacke, Schwert, Bogen, Pistole, darunter der Höhepunkt des
+	## Hiebs; hoehle = dasselbe unter Tage; weit = Blickfeld 60 und 90; gehen, sprung, tief, schuss, wechsel = Bildfolgen; werkzeuge = jedes neben seinem Bild aus der Leiste; aussen = Sprung und Fall von vorn und
 	## seitlich; treppe = ein Sammler geht hinauf und hinab. Einzelne Bilder mit Anzeige: figur, wand, schulter, karte.
 	## Nur einzelne: BLICKE="tafel sprung" EXTRA="--fixed-fps 60" tools/schauen.sh <name> tools/schau/hand.gd 1500
-	const HELD: Array[String] = ["", "stone", "iron_pickaxe", "iron_sword", "bow", "pistol"]
+	const HELD: Array[String] = ["", "stone", "torch", "iron_pickaxe", "iron_sword", "bow", "pistol"]
 	var _w: Node
 	var _p: Player
 	var _at: Vector3i  ## Boden unter der Figur
@@ -82,16 +82,31 @@ class Driver extends "res://_schau/helfer.gd":
 			await _take("iron_pickaxe"); _p.inventory._slots[1] = {"item": "bow", "count": 1}; _p.inventory._slots[2] = {"item": "iron_sword", "count": 1}
 			var images: Array = await _film([0, 1, 2, 4], func() -> void: _p.inventory.select(1); _p.inventory.select(2))
 			_sheet("wechsel", images + await _film([1, 2], func() -> void: _p.inventory.select(3)), 3); _p.inventory.load_state({})
+		if _wants("werkzeuge"): await _tools()
 		if _wants("aussen"): await _outside(here)
 		if _wants("treppe"): await _stairs()
 		get_tree().quit(0)
+	## Jedes Werkzeug und Schwert in der Hand, in der Ecke sein Bild aus der Leiste; dazu alle an der Figur von außen.
+	func _tools() -> void:
+		var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH); var ids: Array = items.keys().filter(func(id: String) -> bool: return items[id].get("equipment", {}).has("model") and not items[id]["equipment"].has("ranged"))
+		var images: Array = []; var camera := Camera3D.new(); _w.add_child(camera); camera.fov = 34.0; var shown: Array[Node3D] = []
+		for i: int in ids.size():
+			await _take(ids[i]); var image: Image = _photo(); image.convert(Image.FORMAT_RGBA8)
+			var icon: Image = (load("%s%s.png" % [ItemSlot.ICON_DIR, items[ids[i]]["icon"]]) as Texture2D).get_image(); icon.convert(Image.FORMAT_RGBA8); var size: int = image.get_height() / 4; icon.resize(size, size, Image.INTERPOLATE_LANCZOS)
+			image.blend_rect(icon, Rect2i(0, 0, size, size), Vector2i(image.get_width() - size, image.get_height() / 4)); image.convert(Image.FORMAT_RGB8); images.append(image)
+			var figure: Figure = Figure.create("gatherer", 1.8, _w._village.cloth); _w.add_child(figure); shown.append(figure); figure.global_position = Vector3(_at) + Vector3(-4.7 + i % 8 * 1.5, 1.0, -14.0 + i / 8 * 5.0)
+			figure.rotation.y = PI - 0.9; figure.hold(ids[i]); figure.play("attack-melee-right"); figure._animations.advance(0.12); figure._animations.pause(); figure.set_process(false)
+		_sheet("werkzeuge", images, 4, 0.8, Rect2(0.5, 0.25, 0.5, 0.75)); images = []
+		for row: int in 2: camera.look_at_from_position(Vector3(_at) + Vector3(0.5, 3.0, -4.0 + row * 5.0), Vector3(_at) + Vector3(0.5, 2.0, -14.0 + row * 5.0)); camera.current = true; shown.slice(8).map(func(figure: Node3D) -> void: figure.visible = row == 1); await _f(5); images.append(_photo())
+		_sheet("werkzeuge_aussen", images, 1, 1.0, Rect2(0, 0.2, 1, 0.6)); for figure: Node3D in shown: figure.queue_free()
+		camera.queue_free(); _p._camera.current = true; await _f(3)
 	## Stehen, Sprung, Fall mit leerer Hand, Werkzeug und Pistole, von vorn und von der Seite; dazu ein echter Sprung in der Schulter-Sicht.
 	func _outside(here: Vector3) -> void:
 		var camera := Camera3D.new(); _w.add_child(camera); var shown: Array[Node3D] = []
 		for i: int in 9:
 			var figure: Figure = Figure.create(["gatherer", "warrior", "archer"][i / 3], 1.8, _w._village.cloth); _w.add_child(figure); shown.append(figure)
 			figure.global_position = Vector3(_at) + Vector3(-5.5 + i * 1.5, 1.0 if i % 3 == 0 else 1.9, -14.0)
-			figure.hold(["", "axe", "pistol"][i / 3], Color("#8a8f96") if i / 3 == 1 else Color.TRANSPARENT, i / 3 == 2); figure.play(Figure.animation_for(false, false, false, figure.is_armed(), [0, 1, -1][i % 3]))
+			figure.hold(["", "iron_axe", "pistol"][i / 3], i / 3 == 2); figure.play(Figure.animation_for(false, false, false, figure.is_armed(), [0, 1, -1][i % 3]))
 		for view: Array in [["vorn", PI], ["seite", PI - 1.35], ["hinten", 0.0]]:
 			for figure: Node3D in shown: figure.rotation.y = view[1]
 			camera.fov = 34.0; camera.look_at_from_position(Vector3(_at) + Vector3(0.5, 3.6, -1.0), Vector3(_at) + Vector3(0.5, 2.0, -14.0)); camera.current = true; await _f(30)

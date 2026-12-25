@@ -594,5 +594,5 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).
 - Werkzeug und Waffen in der Hand: Modelle in `assets/weapons/`, Zuordnung als `"model"` bei `"equipment"` in `data/items.json`.
   Blöcke hält die Figur als kleinen Würfel mit ihren Bildern, alles andere als sein Bild aus dem Inventar (`held_item.gd`).
-  Ein Modell je Art (Spitzhacke, Axt, Schaufel, Schwert); Klinge oder Kopf bekommt die `"color"` des Gegenstands.
+  Jedes Werkzeug und jede Waffe hat ihr eigenes gemaltes Modell, in derselben Form wie ihr Bild in der Leiste.
 - Jeder Gegenstand hat ein Bild (`"icon"` in `data/items.json`, geprüft in `tests/test_data.gd`). Offen (Vorschlag): eigene Schrift.
