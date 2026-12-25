@@ -8,7 +8,7 @@ import sys, time
 from huellen import *
 from huellen import _naechste
 from werkstoffe import _spiegel
-import ausruestung, werkzeug  # Waffen: dieselben Formen wie ihre Bilder in der Leiste
+import ausruestung, faehigkeiten, werkzeug  # Waffen: dieselben Formen wie ihre Bilder in der Leiste
 
 SEITEN = {"left": 1, "right": -1}  # ihre linke Seite liegt bei +x
 
@@ -157,16 +157,15 @@ def bein_huelle(f, seite, *abschnitte):
 
 def arm(f, seite, aermel, handschuh=None, ton="hell", kurz=-0.48, rolle=True, falte=0.013, seed=0, schiene=None, muster=None):
     """Arm mit Ärmel bis zur Höhe kurz (umgekrempelt), darunter Haut und Faust, auf Wunsch mit geschnürter Armschiene. Ergibt die Ringe der Hülle."""
-    s = SEITEN[seite]; m = 0.205 * s; g = f["arm-" + seite]; h = haut(ton)
-    faust = [(-1.0, 0.105, 0.115, 0.05, m), (-0.975, 0.138, 0.148, 0.06, m), (-0.85, 0.146, 0.156, 0.06, m), (-0.79, 0.122, 0.132, 0.06, m)]
-    unterarm = [(kurz - 0.02 if rolle else kurz, 0.142, 0.150, 0.06, m)]
-    g.form(finger(rohrform(faust + unterarm, weich=0.055), m, s), handschuh or h)
+    s = SEITEN[seite]; m = 0.205 * s; g = f["arm-" + seite]
+    unterarm = [(-0.70, 0.112, 0.122, 0.06, m)] * (kurz > -0.60 and not schiene) + [(kurz - 0.02 if rolle else kurz, 0.142, 0.150, 0.06, m)]; faust = hand(g, s, unterarm, ton, handschuh)
     rollen = [(kurz - 0.13, 0.166, 0.174, 0.07, m), (kurz - 0.11, 0.180, 0.188, 0.08, m), (kurz - 0.02, 0.180, 0.188, 0.08, m), (kurz, 0.166, 0.174, 0.07, m)] if rolle else []
     oben = [(kurz, 0.158, 0.168, 0.07, m), (kurz + 0.18, 0.172, 0.178, 0.07, m), (-0.05, 0.182, 0.190, 0.08, m), (0.04, 0.172, 0.180, 0.10, m), (0.085, 0.142, 0.150, 0.10, m), (0.105, 0.10, 0.105, 0.09, m)]
-    k = rohrform(oben); a, b = stauch(k.halb, kurz - 0.02, kurz + 0.22, 3, seed + s), falten(k.halb, 0.10, -0.40, 8, 0.045, seed=seed + s + 3)
+    k = rohrform([(kurz - 0.05, *oben[0][1:])] + oben)  # reicht unter die Rolle, sonst schaut man am Saum in einen Spalt
+    a, b = stauch(k.halb, kurz - 0.02, kurz + 0.22, 3, seed + s), falten(k.halb, 0.10, -0.40, 8, 0.045, seed=seed + s + 3)
     g.form(uneven(k, auf(k, muster(k.halb) if muster else lambda s, y: np.clip(0.5 * a(s, y) + 0.6 * b(s, y) + 0.1, 0, 1)), falte), aermel)
     if rolle: r = rohrform(rollen); g.form(uneven(r, auf(r, stauch(r.halb, kurz - 0.14, kurz + 0.01, 2.4, seed + 11 + s)), 0.012), mit(aermel, labs=aermel.labs * [1.02, 1, 1]))
-    unterarm[0] = (rollen[0][0] if rolle else kurz, *unterarm[0][1:]); mitte = []
+    unterarm[-1] = (rollen[0][0] if rolle else kurz, *unterarm[-1][1:]); mitte = []
     if schiene:
         mitte = [(-0.79, 0.146, 0.156, 0.07, m), (-0.775, 0.158, 0.168, 0.07, m), (-0.55, 0.164, 0.174, 0.07, m), (-0.535, 0.152, 0.162, 0.07, m)]
         w = stueck(g, mitte, schiene, huelle=False)
@@ -174,11 +173,29 @@ def arm(f, seite, aermel, handschuh=None, ton="hell", kurz=-0.48, rolle=True, fa
     return faust + (mitte or unterarm) + rollen + oben
 
 
-def finger(teil, m, s):
-    """Vier Finger, die sich um einen Griff schließen, und der Daumen davor."""
-    linien = [[(z, -0.99), (z, -0.90), (z * 0.9, -0.865)] for z in (-0.075, 0.0, 0.075)]; aussen = "links" if s > 0 else "rechts"
-    hand = rille(rille(teil, linien, aussen, 0.017, 0.014), [[(m - 0.10, -0.955), (m + 0.10, -0.955)], [(m - 0.11, -0.905), (m + 0.11, -0.905)]], "vorn", 0.015, 0.010)
-    return melt(0.025, hand, rod((m - 0.06 * s, -0.83, 0.115), (m - 0.045 * s, -0.915, 0.142), 0.040, 0.034))
+def hand(g, s, weiter, ton="hell", leder=None):
+    """Faust um einen Griff, der von hinten nach vorn durch (m, -0.9) läuft. Die Finger greifen von außen darunter hindurch, der Daumen legt sich innen über ihre Spitzen: So sieht der Spieler sie vor sich.
+    weiter = Ringe des Unterarms aus demselben Werkstoff, leder = Handschuh statt Haut. Ergibt vier Ringe, sie kommen unten an die Hülle des Arms."""
+    m = np.array([0.205 * s, 0, 0]); hin = lambda i, y, z: np.array([-s * i, y, z]); setz = lambda teil, stoff: g.form(move(teil, m), stoff); haut_ = haut(ton)  # gebaut um x = 0, i > 0 ist innen, zum Körper hin
+    rot = lambda p: np.clip(0.45 * np.exp(-((p[:, 1] + 0.835) / 0.028) ** 2) + 0.30 * stufe(-p[:, 1], 0.92, 1.0), 0, 1)  # Knöchel und Fingerkuppen
+    stoff = leder or mit(haut_, where=rot); nagel = mit(haut_, labs=haut_.labs * [1.0, 1, 1] + [0.02, 0.014, -0.010], where=None, second=None, gloss=0.10, tight=10)
+    ringe = [(-0.850, 0.129, 0.147, 0.06, m[0] + 0.010 * s), (-0.830, 0.129, 0.147, 0.06, m[0] + 0.009 * s), (-0.800, 0.129, 0.145, 0.06, m[0] + 0.006 * s), (-0.785, 0.127, 0.142, 0.06, m[0] + 0.004 * s)]
+    finger = [(0.117, 0.146, 0.126, -0.985, -0.828), (0.039, 0.146, 0.132, -1.0, -0.818), (-0.039, 0.145, 0.129, -0.994, -0.822), (-0.117, 0.138, 0.118, -0.970, -0.834)]  # Zeigefinger bis kleiner Finger: z, außen, innen, unten, oben
+    ballen = melt(0.022, move(rohrform([(-0.90, 0.10, 0.12, 0.05, m[0])] + ringe + weiter, weich=0.055), -m), ball(hin(0.075, -0.775, 0.075), (0.055, 0.080, 0.060)))
+    faust = melt(0.022, ballen, union(*[box(hin((i - a) / 2, (u + o) / 2, z), ((i + a) / 2, (o - u) / 2, 0.0385), 0.030) for z, a, i, u, o in finger]))
+    alles = setz(rille(faust, [[(z - 0.026, -0.952), (z + 0.026, -0.952)] for z, *_ in finger], "links" if s > 0 else "rechts", 0.010, 0.005), stoff); nah = [g.form(lambda p: alles(p), stoff)]  # die Hülle der Finger sieht nur die Hand, sonst malt sie den Saum der Stulpe mit
+    A, B, C = hin(0.046, -0.745, 0.072), hin(0.114, -0.825, 0.122), hin(0.137, -0.915, 0.086); M, _ = stelle(A, C - A, hin(1.0, 0, 0.35)); n = M[:, 2]
+    eigen = [setz(melt(0.045, ballen, melt(0.02, rod(A, B, 0.044, 0.039), rod(B, C, 0.038, 0.033))), stoff)]  # am Ansatz geht der Daumen in den Ballen über
+    platte = lambda ort, r, n: setz(common(ball(ort, r), lambda p: (p - ort.astype(F)) @ n.astype(F) - 0.0065), nagel)  # Fingernagel: flach, sonst sieht er aus wie eine Perle
+    if not leder:
+        for z, _, i, _, o in finger: nah.append(platte(hin(i - 0.003, o - 0.042, z), (0.016, 0.025, 0.020), hin(1.0, 0, 0)))
+        eigen.append(platte(C + 0.030 * n, (0.016, 0.027, 0.022), n))
+    ring_ = lambda z, a, i, u, o, weg, auf=0.014: (z, (i + a) / 2 - weg, (o - u - 0.6 * weg - auf) / 2, 0.0, -s * (i - a) / 2, -(u + 0.6 * weg + o - auf) / 2)
+    reihe = [ring_(-0.156, *finger[3][1:], 0.010)]  # Hülle der Finger: quer dazu von hinten nach vorn, zwischen zwei Fingern schmaler
+    for z, *rest in reversed(finger[:3]): reihe += [ring_(z - 0.039, *rest, 0.022), ring_(z, *rest, 0.0)]
+    g.huelle(reihe + [ring_(0.156, *finger[0][1:], 0.022, 0.030)], ecke=0, lage=(np.array([[1.0, 0, 0], [0, 0, -1], [0, 1, 0]]), m), nur=nah)
+    b, c = (B - A) @ M, (C - A) @ M
+    g.huelle([(0.0, 0.036, 0.036, 0.0), (b[1], 0.041, 0.039, 0.0, b[0], b[2]), (c[1] + 0.006, 0.035, 0.033, 0.0, c[0], c[2]), (c[1] + 0.032, 0.022, 0.020, 0.0, c[0], c[2])], ecke=0, unten=False, lage=(M, A + m), nur=eigen); return ringe
 
 
 def rumpf(f, stoff, ringe=None, falte=0.013, gurt_y=0.42, seed=0, zahl=16):
@@ -560,8 +577,7 @@ def clubman():
         bein_huelle(f, seite, schuh, b[:2], saum, rock[-1:])
         # Arme: kurzer Ärmel in der Volksfarbe mit Pelzsaum, Lederwickel am Unterarm
         g = f["arm-" + seite]; m = 0.205 * s
-        arm_ = [(-1.0, 0.105, 0.115, 0.05, m), (-0.975, 0.140, 0.150, 0.06, m), (-0.85, 0.148, 0.158, 0.06, m), (-0.79, 0.126, 0.136, 0.06, m), (-0.60, 0.148, 0.158, 0.07, m), (-0.46, 0.142, 0.152, 0.07, m), (-0.24, 0.166, 0.176, 0.08, m), (0.0, 0.170, 0.180, 0.09, m)]
-        k = rohrform(arm_, weich=0.05); g.form(finger(k, m, s), h)
+        arm_ = hand(g, s, [(-0.70, 0.112, 0.122, 0.06, m), (-0.60, 0.148, 0.158, 0.07, m), (-0.46, 0.142, 0.152, 0.07, m), (-0.24, 0.166, 0.176, 0.08, m), (0.0, 0.170, 0.180, 0.09, m)], "warm")
         wickel = [(-0.785, 0.140, 0.150, 0.06, m), (-0.77, 0.152, 0.162, 0.07, m), (-0.60, 0.166, 0.176, 0.07, m), (-0.585, 0.154, 0.164, 0.07, m)]
         w = rohrform(wickel, kappe=0.01); g.form(uneven(w, auf(w, stauch(w.halb, -0.80, -0.57, 3.3, 4 + s)), 0.012), GURT)
         schulter = [(-0.31, 0.194, 0.204, 0.09, m + 0.004 * s), (-0.28, 0.204, 0.214, 0.10, m + 0.006 * s), (-0.02, 0.198, 0.208, 0.11, m + 0.004 * s), (0.07, 0.165, 0.175, 0.12, m), (0.12, 0.105, 0.115, 0.09, m)]
@@ -597,8 +613,7 @@ def robe(f, stoff, ton="hell", saum=GOLDBORTE, seed=5):
         teile["leg-" + seite] = t = stueck(g, r, stoff, lambda k: falten(k, 0.05, -1.0, 9, 0.062, 0.03, seed - 2 + s, 1.0), 0.020, oben=False)
         g.schatten(box((0, 0.35, 0), (0.42, 0.33, 0.30))); borte(g, t, -0.885, 0.085, saum)
         g = f["arm-" + seite]; m = 0.205 * s
-        faust = [(-1.0, 0.100, 0.110, 0.05, m), (-0.975, 0.130, 0.140, 0.06, m), (-0.85, 0.138, 0.148, 0.06, m), (-0.72, 0.115, 0.125, 0.06, m)]
-        g.form(finger(rohrform(faust), m, s), h); g.huelle(faust, oben=False)
+        weiter = [(-0.72, 0.115, 0.125, 0.06, m)]; g.huelle(hand(g, s, weiter, ton) + weiter, oben=False)
         m2 = 0.225 * s
         weit = [(-0.80, 0.196, 0.226, 0.09, m2, 0.0), (-0.76, 0.206, 0.238, 0.10, m2, 0.0), (-0.45, 0.180, 0.198, 0.08, m + 0.004 * s), (-0.05, 0.184, 0.192, 0.09, m), (0.04, 0.174, 0.182, 0.10, m), (0.085, 0.144, 0.152, 0.10, m), (0.105, 0.10, 0.105, 0.09, m)]
         def wurf(k):
@@ -1236,8 +1251,8 @@ def waffe(bild, griff, k, vorn_x=False):
 
 def umhuellen(g, formen, linie, rund=0.6, z=0.0, ecke=1, weit=0.7, rohr=False, **mehr):
     """Hülle entlang einer Linie in der Bildebene (Lauf, krummer Griff, Bogenarm, Bügel). An jedem Punkt der Linie wird quer dazu und nach vorn und hinten gemessen, bis wohin die Formen reichen (höchstens weit).
-    rohr: rund um die Linie gleich dick, gemessen wird nur vorn und hinten (unten hängt oft ein Griff daran)."""
-    l = np.array([(*q, z) for q in linie], float); weg = np.concatenate([[0], np.cumsum(np.sqrt((np.diff(l, axis=0) ** 2).sum(1)))])
+    rohr: rund um die Linie gleich dick, gemessen wird nur vorn und hinten (unten hängt oft ein Griff daran). Punkte (x, y) liegen in der Tiefe z, (x, y, z) in ihrer eigenen."""
+    l = np.array([(*q, z)[:3] for q in linie], float); weg = np.concatenate([[0], np.cumsum(np.sqrt((np.diff(l, axis=0) ** 2).sum(1)))])
     vor, s = np.array([0, 0, 1.0]), np.linspace(0, weit, 281)[:, None]
     t = np.gradient(l, weg, axis=0); t /= np.sqrt((t * t).sum(1, keepdims=True)); n = np.stack([t[:, 1], -t[:, 0], 0 * t[:, 0]], 1); ringe = []
     for i, w in enumerate(weg):
@@ -1250,6 +1265,20 @@ def umhuellen(g, formen, linie, rund=0.6, z=0.0, ecke=1, weit=0.7, rohr=False, *
     def biegen(p):
         c, q = (np.stack([np.interp(p[..., 1], w_, f[:, i]) for i in range(3)], -1) for f in (l_, n_)); return c + p[..., :1] * q + p[..., 2:] * vor
     return g.huelle(ringe, ecke=ecke, biegen=biegen, **mehr)
+
+
+def axtblatt(g, form, bogen, mitte, innen, teile=(0.0, 0.2, 0.4, 0.6, 0.8, 1.0), dick=0.012):
+    """Hülle eines Axtblatts aus einem Stück, von der Schneide bis in den Stiel: Ringe von der Unterkante zur Oberkante, jeder läuft von der Schneide über die Linie mitte zur Linie innen.
+    So folgt die Kante dem Bogen und der Bart behält seine Kehle. bogen = werkzeug.schneide(…), mitte = Punkte (x, y) von unten nach oben, innen = (x, unten, oben, halbe Dicke) im Stiel."""
+    t = np.array(teile, float); bei = lambda k, t: np.stack([np.interp(t, np.linspace(0, 1, len(k)), np.array(k, float)[:, i]) for i in (0, 1)] + [0 * t], 1); vor = np.array([0, 0, 1.0]); z = np.linspace(0, 0.4, 161)[:, None]
+    linien = np.stack([bei(k, t) for k in (bogen[2][::-1], mitte, [(innen[0], innen[1]), (innen[0], innen[2])])]); knapp = bei(mitte, np.clip(t, 0.07, 0.93))  # die Dicke am Rand ein Stück weiter innen messen
+    dicken = np.stack([0 * t + dick, [float(z[np.argmin(form((o + z * vor).astype(F)) < 0.004), 0]) for o in knapp], 0 * t + innen[3]]); lang = float(np.sqrt((np.diff(linien, axis=0) ** 2).sum(-1)).sum(0).max()); hoch = bogen[1] * 1.5; tief = float(dicken.max())
+    def biegen(p):
+        u, v = np.clip(p[..., 0] / lang, 0, 1) * 2, p[..., 1] / hoch; k = np.minimum(u.astype(int), 1); u = u - k
+        o, q = (np.stack([np.stack([np.interp(v, t, f[j, :, i]) for i in range(f.shape[2])], -1) for j in range(3)]) for f in (linien, dicken[..., None])); w = lambda f: np.take_along_axis(f, k[None, ..., None], 0)[0] * (1 - u)[..., None] + np.take_along_axis(f, k[None, ..., None] + 1, 0)[0] * u[..., None]
+        return w(o) + p[..., 2:] / tief * w(q) * vor
+    r = lambda t, d=tief: (t * hoch, lang / 2, d, 0.0, lang / 2, 0.0)
+    return g.huelle([r(t[0], 0.0), r(t[0]), *map(r, t), r(t[-1]), r(t[-1], 0.0)], ecke=0, grat=True, unten=False, oben=False, biegen=biegen, nur=[form])  # Unter- und Oberkante laufen als schmale Streifen mit
 
 
 KLINGE = heller_himmel(werkzeug.SCHMIEDE, 0.35, 0.45)  # flache Seite hell, linke Schneide mittel, rechte dunkel, wie im Bild der Leiste
@@ -1271,10 +1300,190 @@ def iron_sword():
     """Schwert der Schwertkämpfer."""
     g = waffe(werkzeug.iron_sword()[0], (0, -0.97), 0.262); klinge, eisen, leder, _ = g.teile; g.stoffe[0] = KLINGE
     g.stoffe[1] = mit(werkzeug.SCHMIEDE, metal=0.35, labs=werkzeug.SCHMIEDE.labs * [0.86, 1, 1])  # dunkler als die Klinge, sonst ein weißer Fleck
-    umhuellen(g, [klinge], [(0, -0.60), (0, 0.95), (0, 1.24), (0, 1.40), (0, 1.55)], 0.98, unten=False, oben=False)
+    umhuellen(g, [klinge], [(0, -0.60), (0, 0.95), (0, 1.24), (0, 1.40), (0, 1.55)], 0.98, unten=False)
     umhuellen(g, [eisen], [(-0.735, -0.45), (-0.70, -0.475), (-0.56, -0.585), (-0.28, -0.655), (-0.17, -0.66), (0.17, -0.66), (0.28, -0.655), (0.56, -0.585), (0.70, -0.475), (0.735, -0.45)])
-    umhuellen(g, [leder], [(0, -0.70), (0, -0.745), (0, -1.195)], unten=False, oben=False); umhuellen(g, [eisen], [(0, -1.17), (0, -1.245), (0, -1.36), (0, -1.47), (0, -1.55)])
+    umhuellen(g, [leder], [(0, -0.70), (0, -0.745), (0, -1.195)]); umhuellen(g, [eisen], [(0, -1.17), (0, -1.245), (0, -1.36), (0, -1.47), (0, -1.55)])
     return {"iron_sword": g}
+
+
+# --- Werkzeug und Schwerter des Spielers: Jede Stufe hat die Form ihres Bilds in der Leiste ---------------------------
+
+BRONZEKLINGE = heller_himmel(werkzeug.GUSS, 0.35, 0.45)
+
+
+def stab(g, teile, hoehen, ende=None, z=0.0):
+    """Griff von unten bis in den Kopf hinein (sonst schaut man darunter hindurch) und sein Ende, das oben herausragt. Er sieht nur sich, sonst läge der Kopf noch einmal gemalt auf ihm."""
+    umhuellen(g, teile, [(0, y) for y in hoehen], z=z, oben=False, nur=teile)
+    if ende: umhuellen(g, teile[:1], [(0, y) for y in ende], z=z, unten=False, nur=teile)
+
+
+def zweig(g, holz, hoehe, winkel, dick=0.15, z=0.0):
+    """Zweigstumpf am Ast, siehe werkzeug.stiel(ast=…)."""
+    hin = np.array([2 * np.cos(winkel), 1.0, 2 * np.sin(winkel)]) * dick; r = 0.55 * dick
+    g.huelle([(0.0, r * 1.15, r * 1.15, r * 0.6), (np.sqrt(hin @ hin), r, r, r * 0.6)], unten=False, lage=stelle((0, hoehe, z), hin), nur=[holz])
+
+
+def falz(steil):
+    """Biegung für Schaufelblätter: Die Ränder kommen nach vorn."""
+    return {"grat": True, "biegen": lambda p: p + steil * np.abs(p[..., :1]) * np.array([0, 0, 1.0])}
+
+
+def wood_pickaxe():
+    """Holz: Ast mit Zweigstumpf, der Kopf mit Leder über Kreuz angebunden."""
+    g = waffe(werkzeug.wood_pickaxe()[0], (0, -0.66), 0.23); kopf, holz, leder = g.teile
+    stab(g, [holz, leder], (-1.06, -0.97, -0.60, -0.10, 0.20, 0.25, 0.60), (0.98, 1.155)); zweig(g, holz, -0.42, 2.6)
+    g.huelle([(0.52, 0.19, 0.21, 0.09), (0.60, 0.25, 0.265, 0.11), (0.98, 0.25, 0.265, 0.11), (1.06, 0.18, 0.20, 0.08)], nur=g.teile)
+    umhuellen(g, [kopf], [(-0.12, 0.79), (-0.45, 0.715), (-0.76, 0.56), (-0.95, 0.375), (-1.03, 0.29)], 0.8, unten=False, nur=[kopf])
+    umhuellen(g, [kopf], [(0.12, 0.79), (0.45, 0.72), (0.76, 0.56), (0.92, 0.405), (1.00, 0.32)], 0.8, unten=False, nur=[kopf]); return {"wood_pickaxe": g}
+
+
+def schnurkreuz(g, unten=0.24, oben=1.10):
+    """Hülle um die dicke Schnur an Steinwerkzeug: unten zwei Windungen, darüber über Kreuz."""
+    g.huelle([(unten, 0.17, 0.17, 0.08), (unten + 0.05, 0.25, 0.25, 0.11), (unten + 0.21, 0.26, 0.26, 0.11), (unten + 0.28, 0.31, 0.32, 0.13), (oben - 0.10, 0.31, 0.32, 0.13), (oben, 0.21, 0.22, 0.09)], nur=g.teile)
+
+
+def stone_pickaxe():
+    """Stein: behauene Sichel, mit Schnur über Kreuz angebunden, ein Ende hängt heraus."""
+    g = waffe(werkzeug.stone_pickaxe()[0], (0, -0.66), 0.23); kopf, holz, schnur = g.teile
+    stab(g, [holz], (-1.02, -0.93, -0.55, 0.0, 0.35), (1.00, 1.175)); schnurkreuz(g)
+    faden = [(-0.08, 0.32, 0.14), (-0.18, 0.24, 0.18), (-0.24, 0.12, 0.15), (-0.22, 0.02, 0.13)]; umhuellen(g, [tube(faden, 0.062)], faden, ecke=0, unten=False, nur=[schnur])
+    umhuellen(g, [kopf], [(-0.15, 0.775), (-0.46, 0.69), (-0.70, 0.565), (-0.88, 0.37), (-1.00, 0.16)], 0.9, unten=False, nur=[kopf])
+    umhuellen(g, [kopf], [(0.15, 0.775), (0.46, 0.69), (0.70, 0.545), (0.88, 0.34), (0.98, 0.14)], 0.9, unten=False, nur=[kopf]); return {"stone_pickaxe": g}
+
+
+def bronze_pickaxe():
+    """Bronze: aus einem Guss, mit Wülsten um die Tülle und an beiden Armen, dunkler Griff."""
+    g = waffe(werkzeug.bronze_pickaxe()[0], (0, -0.66), 0.23); guss, holz, leder = g.teile; g.stoffe[0] = BRONZEKLINGE
+    stab(g, [holz, leder], (-1.00, -0.91, -0.55, 0.08, 0.13, 0.42), (1.06, 1.20))
+    g.huelle([(0.39, 0.20, 0.20, 0.11), (0.46, 0.255, 0.255, 0.13), (0.53, 0.245, 0.205, 0.12), (1.02, 0.245, 0.20, 0.12), (1.09, 0.245, 0.245, 0.13), (1.155, 0.18, 0.18, 0.10)], nur=[guss])
+    bogen = lambda w: (1.2 * np.sin(np.radians(w)), -0.414 + 1.2 * np.cos(np.radians(w)))
+    for s, bis in ((-1, (-36, -50, -60, -65)), (1, (36, 50, 61.5))):  # der Ansatz steckt in der Tülle, dort wird nur der Arm selbst gemessen
+        arm_ = [common(guss, lambda p, s=s: 0.24 - s * p[:, 0]), rod((*bogen(3 * s), 0), (*bogen(13 * s), 0), 0.185)]; umhuellen(g, arm_, [bogen(w) for w in (4 * s, 17.2 * s, 20 * s, 22.8 * s, *bis)], unten=False, nur=[guss])
+    return {"bronze_pickaxe": g}
+
+
+def iron_pickaxe():
+    """Eisen: schlank und spitz, kantiges Auge mit Niet, Leder unten am Griff."""
+    g = waffe(werkzeug.iron_pickaxe()[0], (0, -0.66), 0.23); kopf, holz, leder, niet = g.teile; g.stoffe[0] = KLINGE
+    stab(g, [holz, leder], (-1.08, -1.00, -0.88, -0.84, -0.38, -0.34, 0.45), (0.98, 1.175)); g.huelle([(0.38, 0.172, 0.172, 0.09), (0.57, 0.172, 0.172, 0.09)], oben=False, nur=[kopf])
+    umhuellen(g, [ausschnitt(g, 0, (0, 0.80, 0), (0.29, 0.28, 0.3)), niet], [(0, 0.57), (0, 0.70), (0, 1.04)], 0.3, nur=[kopf, niet])
+    for s in (-1, 1):  # der Ansatz steckt im Auge, dort wird nur der Arm selbst gemessen
+        umhuellen(g, [common(kopf, lambda p, s=s: 0.285 - s * p[:, 0]), rod((0.0, 0.80, 0), (0.28 * s, 0.795, 0), 0.135)], [(s * x, y) for x, y in ((0.10, 0.80), (0.30, 0.795), (0.48, 0.755), (0.79, 0.615), (1.00, 0.44), (1.16, 0.25))], 0.9, unten=False, nur=[kopf])
+    return {"iron_pickaxe": g}
+
+
+def wood_axe():
+    """Holz: breiter geschnitzter Fächer am Ast."""
+    g = waffe(werkzeug.wood_axe()[0], (0, -0.60), 0.23); kopf, holz, leder = g.teile
+    stab(g, [holz, leder], (-0.96, -0.87, -0.50, 0.0, 0.10, 0.15, 0.46), (0.98, 1.215)); zweig(g, holz, -0.30, 0.6, 0.155)
+    g.huelle([(0.42, 0.19, 0.21, 0.09), (0.50, 0.285, 0.29, 0.12, 0.035), (0.97, 0.285, 0.29, 0.12, 0.035), (1.05, 0.20, 0.21, 0.08, 0.03)], nur=g.teile)
+    axtblatt(g, kopf, werkzeug.schneide((-0.98, 1.30), (-1.16, 0.62), (-0.62, -0.16)), [(-0.44, 0.27), (-0.56, 0.68), (-0.60, 1.09)], (-0.12, 0.48, 0.98, 0.20)); return {"wood_axe": g}
+
+
+def stone_axe():
+    """Stein: roher Keil, der hinten durch die Schnur ragt."""
+    g = waffe(werkzeug.stone_axe()[0], (0, -0.60), 0.23); kopf, holz, schnur = g.teile
+    stab(g, [holz], (-1.02, -0.93, -0.50, 0.0, 0.33), (1.00, 1.215)); schnurkreuz(g, 0.22, 1.09); tief = lambda x: 0.249 * x
+    umhuellen(g, [kopf], [(x, y, tief(x)) for x, y in ((-0.12, 0.76), (-0.45, 0.70), (-0.72, 0.655), (-0.88, 0.64), (-0.955, 0.63))], 0.9, unten=False, nur=[kopf])
+    umhuellen(g, [kopf], [(x, y, tief(x)) for x, y in ((0.12, 0.76), (0.36, 0.755), (0.46, 0.77))], 0.7, unten=False, nur=[kopf]); return {"stone_axe": g}
+
+
+def bronze_axe():
+    """Bronze: gegossener Halbmond mit Wulst, hinten ein Zapfen."""
+    g = waffe(werkzeug.bronze_axe()[0], (0, -0.60), 0.23); guss, holz, leder = g.teile; g.stoffe[0] = BRONZEKLINGE
+    stab(g, [holz, leder], (-1.00, -0.91, -0.50, 0.0, 0.05, 0.38), (1.02, 1.18))
+    g.huelle([(0.335, 0.20, 0.20, 0.11), (0.41, 0.265, 0.265, 0.14), (0.485, 0.218, 0.218, 0.12), (0.98, 0.21, 0.21, 0.12), (1.05, 0.255, 0.255, 0.14), (1.12, 0.17, 0.17, 0.09)], nur=[guss])
+    umhuellen(g, [common(guss, lambda p: 0.24 - p[:, 0]), rod((0, 0.73, 0), (0.24, 0.73, 0), 0.15)], [(0.10, 0.73), (0.305, 0.73), (0.37, 0.73), (0.42, 0.73)], unten=False, nur=[guss])
+    axtblatt(g, guss, werkzeug.schneide((-0.80, 1.40), (-1.20, 0.66), (-0.84, -0.08)), [(-0.50, 0.33), (-0.70, 0.70), (-0.52, 1.08)], (-0.10, 0.50, 0.94, 0.19)); return {"bronze_axe": g}
+
+
+def iron_axe():
+    """Eisen: blankes Bartblatt am kantigen Auge mit Niet."""
+    g = waffe(werkzeug.iron_axe()[0], (0, -0.60), 0.23); kopf, holz, leder, niet = g.teile; g.stoffe[0] = KLINGE
+    stab(g, [holz, leder], (-1.00, -0.92, -0.82, -0.78, -0.30, -0.26, 0.60), (0.98, 1.175))
+    umhuellen(g, [ausschnitt(g, 0, (0.05, 0.78, 0), (0.27, 0.30, 0.3)), niet], [(0.03, 0.52), (0.03, 0.62), (0.03, 0.94), (0.03, 1.04)], 0.3, nur=[kopf, niet])
+    axtblatt(g, kopf, werkzeug.schneide((-0.92, 1.34), (-1.15, 0.62), (-0.58, -0.28)), [(-0.48, 0.33), (-0.62, 0.70), (-0.56, 1.09)], (-0.10, 0.55, 0.99, 0.17)); return {"iron_axe": g}
+
+
+def wood_shovel():
+    """Holz: breites geschnitztes Brett, vorn an den Ast gebunden."""
+    g = waffe(werkzeug.wood_shovel()[0], (0, -0.73), 0.24); blatt_, holz, leder = g.teile
+    stab(g, [holz], (-1.44, -1.35, -0.98, -0.46, 0.05), (0.30, 0.44), 0.10); zweig(g, holz, -0.72, 2.7, 0.155, 0.10)
+    g.huelle([(-0.04, 0.17, 0.17, 0.10, 0, 0.09), (0.03, 0.28, 0.225, 0.17, 0, 0.07), (0.33, 0.28, 0.225, 0.17, 0, 0.07), (0.39, 0.18, 0.15, 0.10, 0, 0.09)], nur=g.teile)
+    g.huelle([(0.035, 0.19, 0.085, 0.04, 0, -0.025), (0.13, 0.395, 0.085, 0.04, 0, -0.025), (0.50, 0.432, 0.08, 0.04, 0, -0.04), (0.92, 0.42, 0.07, 0.04, 0, -0.06), (1.065, 0.35, 0.06, 0.04, 0, -0.06), (1.125, 0.12, 0.05, 0.03, 0, -0.06)], nur=[blatt_], **falz(0.20))
+    return {"wood_shovel": g}
+
+
+def stone_shovel():
+    """Stein: behauenes Spatenblatt mit Schultern und Spitze."""
+    g = waffe(werkzeug.stone_shovel()[0], (0, -0.73), 0.24); blatt_, holz, schnur = g.teile
+    stab(g, [holz], (-1.66, -1.57, -1.10, -0.60, -0.20), (0.06, 0.205), 0.13)
+    g.huelle([(-0.34, 0.17, 0.17, 0.09, 0, 0.12), (-0.28, 0.235, 0.235, 0.13, 0, 0.10), (0.03, 0.235, 0.235, 0.13, 0, 0.10), (0.09, 0.17, 0.17, 0.09, 0, 0.12)], nur=g.teile)
+    umhuellen(g, [blatt_], [(0, y) for y in (-0.17, -0.03, 0.05, 0.14, 0.42, 0.70, 0.97, 1.16, 1.27)], 0.9, nur=[blatt_]); return {"stone_shovel": g}
+
+
+def bronze_shovel():
+    """Bronze: gegossene Schale mit Mittelgrat, Quergriff in einer Muffe."""
+    g = waffe(werkzeug.bronze_shovel()[0], (0, -0.73), 0.24); guss, holz, quer, muffe = g.teile; g.stoffe[0] = g.stoffe[3] = BRONZEKLINGE
+    stab(g, [holz], (-1.10, -0.30))
+    g.huelle([(-0.41, 0.18, 0.18, 0.10), (-0.34, 0.24, 0.24, 0.13), (-0.27, 0.185, 0.185, 0.10), (0.02, 0.160, 0.160, 0.09), (0.08, 0.197, 0.197, 0.11), (0.15, 0.13, 0.13, 0.07)], nur=[guss])
+    g.huelle([(0.10, 0.118, 0.118, 0.06, 0, 0.0), (0.98, 0.030, 0.030, 0.015, 0, -0.055)], ecke=0, unten=False, nur=[guss])
+    g.huelle([(0.105, 0.20, 0.06, 0.03, 0, -0.072), (0.14, 0.42, 0.075, 0.03, 0, -0.072), (0.25, 0.462, 0.075, 0.03, 0, -0.072), (0.68, 0.462, 0.075, 0.03, 0, -0.072), (0.95, 0.385, 0.075, 0.03, 0, -0.072), (1.12, 0.24, 0.07, 0.03, 0, -0.072), (1.195, 0.06, 0.05, 0.02, 0, -0.072)], nur=[guss], **falz(0.42))
+    g.huelle([(-1.36, 0.105, 0.105, 0.06), (-1.25, 0.168, 0.168, 0.09), (-1.04, 0.152, 0.152, 0.08)], unten=False, nur=[muffe]); umhuellen(g, [quer], [(x, -1.40) for x in (-0.405, -0.35, 0.35, 0.405)], nur=[quer])
+    umhuellen(g, [muffe, quer], [(x, -1.40) for x in (-0.115, 0.115)], rohr=True, nur=[muffe, quer]); return {"bronze_shovel": g}
+
+
+def iron_shovel():
+    """Eisen: gefalztes, spitzes Blatt mit Tritten, Niet und Bügelgriff."""
+    g = waffe(werkzeug.iron_shovel()[0], (0, -0.73), 0.24); kopf, holz, buegel, quer, niet = g.teile; g.stoffe[0] = KLINGE
+    g.stoffe[2] = mit(werkzeug.SCHMIEDE, metal=0.35, labs=werkzeug.SCHMIEDE.labs * [0.86, 1, 1])
+    stab(g, [holz], (-1.12, -0.38)); g.huelle([(-0.425, 0.178, 0.178, 0.10), (0.57, 0.072, 0.072, 0.04)], nur=[kopf, niet])
+    g.huelle([(0.115, 0.17, 0.05, 0.02, 0, -0.05), (0.18, 0.42, 0.062, 0.02, 0, -0.05), (0.50, 0.44, 0.062, 0.02, 0, -0.05), (0.80, 0.392, 0.062, 0.02, 0, -0.05), (1.06, 0.242, 0.062, 0.02, 0, -0.05), (1.285, 0.015, 0.014, 0.005, 0, -0.05)], nur=[kopf], **falz(0.44))
+    for s in (-1, 1): umhuellen(g, [rod((0.10 * s, 0.18, 0.02), (0.41 * s, 0.18, 0.13), 0.066)], [(0.10 * s, 0.18, 0.02), (0.45 * s, 0.18, 0.144)], unten=False, nur=[kopf])
+    umhuellen(g, [buegel], [(-0.28, -1.42), (-0.288, -1.28), (-0.20, -1.12), (0, -1.045), (0.20, -1.12), (0.288, -1.28), (0.28, -1.42)], unten=False, oben=False, nur=[buegel])
+    umhuellen(g, [quer], [(x, -1.46) for x in (-0.405, -0.34, 0.34, 0.405)], nur=[quer]); return {"iron_shovel": g}
+
+
+def wood_sword():
+    """Holz: geschnitztes Übungsschwert mit Kerben, ein Ast als Querstange."""
+    g = waffe(werkzeug.wood_sword()[0], (0, -0.76), 0.262); klinge, ast, leder, knauf = g.teile
+    umhuellen(g, [klinge], [(0, -0.30), (0, 0.30), (0, 0.75), (0, 1.03), (0.0, 1.28), (0.025, 1.49)], 0.95, unten=False, nur=[klinge])
+    umhuellen(g, [ast], [(x, -0.34 - 0.105 * x) for x in (-0.585, -0.50, 0.50, 0.585)], z=0.03, nur=[ast])
+    g.huelle([(-0.53, 0.14, 0.14, 0.08, 0, 0.01), (-0.46, 0.205, 0.215, 0.12, 0, 0.02), (-0.22, 0.205, 0.215, 0.12, 0, 0.02), (-0.15, 0.14, 0.14, 0.07, 0, 0.02)], nur=g.teile)
+    umhuellen(g, [rod((0, -0.40, 0), (0, -1.10, 0), 0.115), leder], [(0, -0.50), (0, -1.04)], nur=[leder]); umhuellen(g, [knauf], [(0, -1.04), (0, -1.11), (0, -1.22), (0, -1.305)], nur=[knauf]); return {"wood_sword": g}
+
+
+def stone_sword():
+    """Stein: behauene Klinge mit ausgebrochenen Kerben, mit Schnur gebunden."""
+    g = waffe(werkzeug.stone_sword()[0], (0, -0.80), 0.262); klinge, holz, quer, schnur = g.teile
+    umhuellen(g, [klinge], [(0, y) for y in (-0.30, 0.10, 0.18, 0.25, 0.32, 0.40, 0.48, 0.66, 0.73, 0.80, 0.86, 0.94, 1.08, 1.32, 1.50)], 0.95, unten=False, nur=[klinge])
+    umhuellen(g, [quer], [(x, -0.38 + 0.0875 * x) for x in (-0.585, -0.50, 0.50, 0.585)], nur=[quer])
+    stab(g, [holz], (-1.18, -1.10, -0.95, -0.45)); g.huelle([(-0.93, 0.16, 0.16, 0.08), (-0.88, 0.235, 0.235, 0.12), (-0.68, 0.235, 0.235, 0.12), (-0.60, 0.26, 0.27, 0.13), (-0.16, 0.26, 0.27, 0.13), (-0.08, 0.16, 0.18, 0.08)], nur=g.teile); return {"stone_sword": g}
+
+
+def bronze_sword():
+    """Bronze: gegossenes Blatt, oben am breitesten, mit Mittelgrat und geschwungenem Heft."""
+    g = waffe(werkzeug.bronze_sword()[0], (0, -0.80), 0.262); guss, leder, knauf = g.teile; g.stoffe[0] = g.stoffe[2] = BRONZEKLINGE
+    umhuellen(g, [common(guss, lambda p: -0.22 - p[:, 1]), box((0, -0.28, 0.04), (0.19, 0.12, 0.06))], [(0, y) for y in (-0.36, -0.18, 0.10, 0.40, 0.66, 0.90, 1.12, 1.32, 1.52)], 0.95, unten=False, nur=[guss])
+    umhuellen(g, [common(guss, box((0, -0.41, 0), (0.45, 0.17, 0.2)))], [(-0.385, -0.31), (-0.32, -0.36), (-0.17, -0.42), (0.17, -0.42), (0.32, -0.36), (0.385, -0.31)], nur=[guss])
+    g.huelle([(-0.665, 0.13, 0.13, 0.07), (-0.60, 0.176, 0.176, 0.10), (-0.53, 0.14, 0.14, 0.07)], nur=[guss])
+    umhuellen(g, [rod((0, -0.50, 0), (0, -1.02, 0), 0.12), leder], [(0, -0.60), (0, -1.05)], nur=[leder]); umhuellen(g, [knauf], [(0, -1.02), (0, -1.05), (0, -1.15), (0, -1.265)], nur=[knauf]); return {"bronze_sword": g}
+
+
+def arrow():
+    """Pfeil: Feuersteinspitze, vier Fahnen über Kreuz (im Bild sind es zwei, von der Seite wären sie weg)."""
+    g = waffe(faehigkeiten.pfeil(2.3, 1.02, 0.25), (0, 0), 0.2); schaft, spitze, fahnen, leder = g.teile; quer = g.form(turn(fahnen, yaw=90), g.stoffe[2])
+    umhuellen(g, [schaft, leder], [(0, y) for y in (-1.16, 0.50, 0.535, 0.735)], nur=[schaft, leder]); umhuellen(g, [spitze], [(0, y) for y in (0.66, 0.79, 0.97, 1.135)], 0.95, nur=[spitze])
+    for w in (14, 166, 104, 256): g.huelle([(-1.19, 0.11, 0.040, 0.0, 0.14), (-0.88, 0.11, 0.040, 0.0, 0.14), (-0.575, 0.03, 0.040, 0.0, 0.06)], ecke=0, lage=(matrix(yaw=w), (0, 0, 0)), nur=[fahnen, quer])
+    return {"arrow": g}
+
+
+def rocket():
+    """Rakete, Spitze nach oben."""
+    g = waffe(ausruestung.rocket()[0], (0, 0), 0.25); rumpf, spitze, messing, flossen = g.teile; voll = rod((0, -0.98, 0), (0, 1.1, 0), 0.01)
+    umhuellen(g, [rumpf, spitze, messing, voll], [(0, y) for y in (-0.975, -0.67, -0.47, -0.40, -0.33, 0.0, 0.30, 0.50, 0.62, 0.92, 1.15)], ecke=2, nur=[rumpf, spitze, messing])
+    for w in (12, -108, 132): g.huelle([(-1.08, 0.055, 0.065, 0.0, 0.655), (-0.88, 0.17, 0.065, 0.0, 0.55), (-0.50, 0.20, 0.065, 0.0, 0.42), (-0.17, 0.08, 0.065, 0.0, 0.27)], ecke=0, lage=(matrix(yaw=w), (0, 0, 0)), nur=[flossen])
+    return {"rocket": g}
 
 
 def bow():
@@ -1344,8 +1553,9 @@ def rocket_launcher():
 
 STEIN_ZAHN = werk(["#1f1d28", "#3f3c45", "#686462", "#968e7e", "#d0c4aa"], gloss=0.1, tight=10, grain=lambda p: facets(p, 0.035, 5), grain_by=0.5, edge=0.9)
 ALLE_FIGUREN = [gatherer, clubman, spearman, swordsman, archer, pistoleer, machine_gunner, rocketeer, leader, mage, healer, warrior, builder, marksman]
-ALLE_WAFFEN = [club, spear, bow, iron_sword, pistol, machine_gun, rocket_launcher]
-NAH = {bow, pistol, machine_gun, rocket_launcher}  # hält auch der Spieler, groß vor der Kamera: feinere Bilder
+WERKZEUG = [wood_pickaxe, stone_pickaxe, bronze_pickaxe, iron_pickaxe, wood_axe, stone_axe, bronze_axe, iron_axe, wood_shovel, stone_shovel, bronze_shovel, iron_shovel, wood_sword, stone_sword, bronze_sword, iron_sword]
+ALLE_WAFFEN = [club, spear, bow, pistol, machine_gun, rocket_launcher, arrow, rocket, *WERKZEUG]
+NAH = {bow, pistol, machine_gun, rocket_launcher, *WERKZEUG}  # hält auch der Spieler, groß vor der Kamera: feinere Bilder
 
 
 # --- Alles machen -----------------------------------------------------------------------------------------------------
@@ -1357,6 +1567,8 @@ if __name__ == "__main__":
         if wahl and name not in wahl: continue
         t = time.time(); print(name, flush=True)
         blatt_, netz = bauen(mach(), (BLATT // 2 if mach in NAH else BLATT // 4 if allein else BLATT) // (2 if probe else 1), 1 if probe else 2)
-        if not probe: speichern_ding(os.path.join(ZIEL, "weapons"), name, blatt_, netz[name]) if allein else speichern_figur(os.path.join(ZIEL, "units"), name, blatt_, netz)
+        # shortcut: "neu" (für Godot unsichtbar), solange die alten grauen Modelle arrow und rocket noch gebraucht werden, danach streichen
+        waffen = os.path.join(ZIEL, "weapons", "neu" if mach in (arrow, rocket) else "")
+        if not probe: speichern_ding(waffen, name, blatt_, netz[name]) if allein else speichern_figur(os.path.join(ZIEL, "units"), name, blatt_, netz)
         tafel(os.path.join(ansichten, name + ".png"), blatt_, netz, **({"gelenke": {name: np.array([0, 1.45, 0]) - (netz[name][0].min(0) + netz[name][0].max(0)) / 2}, "spanne": 1.15 * np.ptp(netz[name][0], 0).max()} if allein else {}))
         Image.fromarray((blatt_[..., :3] * 255).astype(np.uint8)).save(os.path.join(ansichten, name + "_blatt.png")); print(f"  {time.time() - t:.0f} s", flush=True)

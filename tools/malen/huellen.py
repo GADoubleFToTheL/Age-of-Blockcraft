@@ -59,6 +59,7 @@ class Rohr:
         for a, b in zip(hart[:-1], hart[1:]):
             for i in range(a, b):
                 d = self.V[min(i + 1, b - 1)] - self.V[max(i - 1, a)]; aus = (d * flach).sum(-1); n = flach * d[:, 1:2] - np.array([0, 1, 0]) * aus[:, None]
+                n[np.abs(n).sum(-1) < 1e-9] = n.mean(0)  # schließt sich ein Ring zur Linie, nehmen Punkte genau in ihr die Richtung der übrigen
                 self.N[i] = n / np.maximum(np.sqrt((n * n).sum(-1, keepdims=True)), 1e-9)
         self.strahl = self.N * np.where([1, 0, 1], 1.0, stufe(np.abs(self.N[..., 1:2]), 0.35, 0.75))  # Blick beim Malen: an steilen Seiten waagerecht, sonst knicken Gürtel und Borten an den Ecken
         self.breit = np.sqrt(((self.V[:, 1:] - self.V[:, :-1]) ** 2).sum(-1)).max(0); self.hoch = np.sqrt(((self.V[1:] - self.V[:-1]) ** 2).sum(-1)).max(1)
@@ -154,6 +155,7 @@ def rohrform(ringe, mehr=0.0, weich=0.012, kappe=0.0, bogen=False, scheitel=0.0)
             x = x - scheitel * hx; x = x / (1 - scheitel * np.sign(x)); innen = np.clip(np.maximum(np.abs(x) / hx, (np.abs(z) / hz - 0.6) / 0.4), 1e-3, 1)
             l = l + (1 - innen) * np.minimum(hx, hz); x, z = x / innen, z / (0.6 + 0.4 * innen)
         ax, az = np.abs(x), np.abs(z)
+        if not bogen: k = np.maximum(np.maximum(ax / hx, az / hz), 0.5); ax, az, z = ax / k, az / k, z / k  # auf die ungebrochene Ecke, sonst springen Falten dort, wo Vorderseite und Seite sich treffen
         vorn = ax * hz <= az * hx
         s = np.where(vorn, np.where(z > 0, ax, 2 * hx + 2 * hz - ax), hx + hz - np.clip(z, -hz, hz)); s = s * np.sign(x) * halb / (2 * hx + 2 * hz)
         return s, l if bogen else p[:, 1]
