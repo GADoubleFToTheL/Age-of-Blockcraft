@@ -89,7 +89,6 @@ func test_the_defeated_fall_where_there_is_room() -> void:
 	box.shape = BoxShape3D.new()
 	house.add_child(box)
 	add_child(house)
-	Engine.time_scale = 20.0
 	for turn: float in [0.0, PI / 2.0, PI]:
 		var back := Vector3i(Vector3.BACK.rotated(Vector3.UP, turn).round())
 		var right := Vector3i(Vector3.RIGHT.rotated(Vector3.UP, turn).round())
@@ -106,7 +105,8 @@ func test_the_defeated_fall_where_there_is_room() -> void:
 			await get_tree().physics_frame
 			var figure: Figure = _figure(Vector3(0.5, 0.0, 0.5), turn)
 			Effects.fall(figure)
-			await get_tree().create_timer(Effects.TURNING + 0.1).timeout
+			for tween: Tween in get_tree().get_processed_tweens():
+				tween.custom_step(1.0)  # gleich fertig gedreht. Mit einer Wartezeit hinge der Test davon ab, wie voll der Rechner ist
 			figure._animations.advance(2.0)
 			var head: Vector3 = (figure.find_child("head", true, false) as Node3D).global_position
 			var name: String = "%s, Drehung %.1f: Kopf bei %s" % [case[0], turn, head]
@@ -119,7 +119,6 @@ func test_the_defeated_fall_where_there_is_room() -> void:
 				assert_vector(head * Vector3(1, 0, 1)).override_failure_message(name).is_equal_approx(Vector3(0.5, 0, 0.5) + Vector3(case[1]) * 1.2, Vector3.ONE * 0.25)
 			figure.free()
 			_effects._fallen.clear()
-	Engine.time_scale = 1.0
 
 
 ## Wird der Boden unter ihm abgebaut, fällt er bis zum nächsten Block.
