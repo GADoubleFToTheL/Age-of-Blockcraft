@@ -40,13 +40,16 @@ static func open_in(window: Control, title_text: String, picture: Texture2D = nu
 	return frame
 
 
-## Das gemeinsame Aussehen. Godot zeichnet den Knauf eines Reglers in voller Bildgröße, das wären 96 statt 24.
+## Das gemeinsame Aussehen. Godot zeichnet den Knauf eines Reglers in voller Bildgröße, das wären 96 statt 24. Gewählt ist er heller.
 static func look() -> Theme:
 	var theme_of_all := load("res://assets/ui/theme.tres") as Theme
 	if theme_of_all.get_icon("grabber", "HSlider") is not ImageTexture:
-		var knob := ImageTexture.create_from_image((load("res://assets/ui/knob.png") as Texture2D).get_image())
-		knob.set_size_override(Vector2i(24, 24))
 		for state: String in ["grabber", "grabber_highlight", "grabber_disabled"]:
+			var picture: Image = (load("res://assets/ui/knob.png") as Texture2D).get_image()
+			if state == "grabber_highlight":
+				picture.adjust_bcs(1.3, 1.0, 1.0)
+			var knob := ImageTexture.create_from_image(picture)
+			knob.set_size_override(Vector2i(24, 24))
 			theme_of_all.set_icon(state, "HSlider", knob)
 	return theme_of_all
 

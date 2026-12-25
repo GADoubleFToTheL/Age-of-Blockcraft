@@ -28,7 +28,7 @@ var _page := VBoxContainer.new()  ## … und ihr Inhalt
 var _status: Label
 var _back: Callable  ## dorthin führen „Zurück“ und Esc; leer auf der ersten Seite
 var _came_from: Callable = _show_home  ## von dort kam, wer gerade ein neues Spiel anlegt oder eine Klasse nachholt: erste Seite oder Liste
-var _keys: bool = false  ## zuletzt kam eine Taste, nicht die Maus: Dann zeigt der erste Knopf einer neuen Seite gleich seinen hellen Rand
+var _keys: bool = false  ## zuletzt kam eine Taste, nicht die Maus: Dann zeigt der erste Knopf einer neuen Seite gleich seinen goldenen Rand
 var _unseen: int = 0  ## so viele Bilder, bis die neue Seite wirklich zu sehen ist
 var _open_from: int = 0  ## ab dieser Uhrzeit in Millisekunden nimmt sie Klicks an
 
@@ -99,12 +99,21 @@ func _focus_first(page: Node) -> void:
 	(page.find_children("*", "Button", true, false)[0] as Button).grab_focus(not _keys)
 
 
-## Esc führt dorthin, wohin auch „Zurück“ führt. Die Einstellungen schließen sich selbst.
+## Esc führt dorthin, wohin auch „Zurück“ führt. Die Einstellungen schließen sich selbst. Lange Texte rollen mit Pfeilen, Bild auf und ab,
+## Pos1 und Ende; „Zurück“ bleibt dabei gewählt.
 func _unhandled_input(event: InputEvent) -> void:
 	if _back.is_valid() and event.is_action_pressed("release_mouse"):
 		get_viewport().set_input_as_handled()
 		Sounds.ui("book_close")
 		_back.call()
+		return
+	for text: RichTextLabel in _page.find_children("*", "RichTextLabel", true, false):
+		var bar: VScrollBar = text.get_v_scroll_bar()
+		var ways: Dictionary = {"ui_up": -bar.page / 8.0, "ui_down": bar.page / 8.0, "ui_page_up": -bar.page, "ui_page_down": bar.page,
+			"ui_home": -bar.max_value, "ui_end": bar.max_value}  # ein Achtel: so viel wie das Mausrad
+		for action: String in ways:
+			if event.is_action_pressed(action, true):
+				bar.value += ways[action]
 
 
 ## Hintergrund und Schriftzug, auch für das Ladebild. Dahinter bleibt das letzte Bild der Bühne abgedunkelt stehen; hat sie noch keines,
@@ -231,12 +240,11 @@ func _show_home() -> void:
 	var slot: int = _newest()
 	if slot > 0:
 		var header: Dictionary = SaveGame.read_header(slot)
-		var pair := VBoxContainer.new()  # die Zeile steht dicht unter ihrem Knopf
-		pair.add_theme_constant_override("separation", 0)
+		var pair := VBoxContainer.new()  # die Zeile steht dicht unter ihrem Knopf, aber nicht unter dessen goldenem Rand
+		pair.add_theme_constant_override("separation", 4)
 		column.add_child(pair)
 		_add_home_button(pair, "Weiterspielen", _play.bind(slot, SaveGame.LAST, header))
-		# nur nach einem „·“ umbrechen, sonst steht „42“ über „min“
-		_add_note(pair, save_text(header, _modes, _classes, _difficulties).replace(" ", "\u00a0").replace("·\u00a0", "· "), WindowFrame.QUIET)
+		_add_note(pair, _in_lines(save_text(header, _modes, _classes, _difficulties)), WindowFrame.QUIET)
 	_add_home_button(column, "Neues Spiel", _new_game)
 	_add_home_button(column, "Spielstände", _show_slots)
 	_add_home_button(column, "Einstellungen", func() -> void:
@@ -268,6 +276,19 @@ func _add_home_button(column: Control, text: String, action: Callable) -> void:
 	var button: Button = _add_button(column, text, action)
 	button.theme_type_variation = &"BigButton"
 	button.custom_minimum_size = BUTTON
+
+
+## So breit wie ein Knopf und nur zwischen zwei Angaben umbrochen, dort ohne den Punkt: Sonst stünde „42“ über „min“ oder ein „·“ am Ende.
+func _in_lines(text: String) -> String:
+	var lines: PackedStringArray = [""]
+	for part: String in text.split(" · "):
+		var longer: String = part if lines[-1].is_empty() else lines[-1] + " · " + part
+		if get_theme_font("font", "QuietLabel").get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1,
+				get_theme_font_size("font_size", "QuietLabel")).x <= BUTTON.x:
+			lines[-1] = longer
+		else:
+			lines.append(part)
+	return "\n".join(lines)
 
 
 ## Ein Satz zwischen oder unter den Knöpfen der ersten Seite.
@@ -534,7 +555,7 @@ func _add_displaced(slot: int) -> void:
 	SaveGame.remember(slot)  # von genau diesem Stand ist jetzt die Rede, vor jedem späteren fragt das Spiel beim Speichern
 	var displaced: String = displaced_text(slot, {}, _block_names, _modes, _classes, _difficulties)
 	if not displaced.is_empty():
-		_add_line("Achtung: Auf einen Platz passen zwei Spiele. Sobald das neue gespeichert ist, steht nicht mehr unter „Spielstände“:\n"
+		_add_line("Achtung: Auf einen Platz passen nur zwei Spiele. Sobald das neue gespeichert ist, verschwindet aus deiner Liste:\n"
 			+ displaced, WindowFrame.MISSING)
 	elif [SaveGame.LAST, SaveGame.PREVIOUS, SaveGame.OTHER_GAME].any(func(which: int) -> bool: return not SaveGame.read_header(slot, which).is_empty()):
 		_add_line("Das Spiel, das hier schon liegt, bleibt erhalten: Es steht dann als „voriges Spiel“ unter „Spielstände“.")

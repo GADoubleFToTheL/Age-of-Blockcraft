@@ -46,7 +46,8 @@ an den Ecken mit Seil gebunden, oben ein blaues Tuch mit dem Namen.
 - Im Lager hat jede Sorte ein Feld mit Bild und Zahl. Linksklick nimmt einen
   Stapel, Rechtsklick ein Stück.
 - Auf dem Startbildschirm geht alles auch ohne Maus: Pfeiltasten und Enter.
-  Der helle Rand zeigt, welcher Knopf dran ist.
+  Der goldene Rand zeigt, welcher Knopf dran ist, ein gewählter Regler wird
+  golden. "Mitwirkende" rollst du mit den Pfeiltasten oder Bild auf und ab.
 - Der Kasten "Nächster Schritt" bleibt auch bei großer Schrift (110 %) neben
   Inventar, Schmiede, Kaserne und Lager stehen.
 

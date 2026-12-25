@@ -589,6 +589,8 @@ func test_modes_data() -> void:
 		for key: String in ["name", "description", "goal_text"]:
 			assert_str(String(mode.get(key, ""))).override_failure_message("Modus '%s': '%s' fehlt" % [mode_id, key]).is_not_empty()
 		assert_bool(String(mode.get("goal", "")) in GameMode.GOALS).override_failure_message("Modus '%s': unbekanntes Ziel" % mode_id).is_true()
+		if mode["goal"] != "none":  # schon beim Wählen muss man wissen, worum es geht
+			assert_str(mode["description"]).contains("Gewonnen hast du, wenn ")
 		if mode["goal"] == "age":
 			assert_bool(ages.values().any(func(age: Dictionary) -> bool: return int(age["number"]) == int(mode.get("goal_age", 0)))) \
 				.override_failure_message("Modus '%s': goal_age gibt es nicht in ages.json" % mode_id).is_true()

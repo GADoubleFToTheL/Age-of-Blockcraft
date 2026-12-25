@@ -61,10 +61,11 @@ func _click(text: String) -> void:
 	fail("Diesen Knopf gibt es nicht: " + text)
 
 
-func _press_esc() -> void:
+func _press(code: Key) -> void:
 	for down: bool in [true, false]:
 		var event := InputEventKey.new()
-		event.physical_keycode = KEY_ESCAPE
+		event.keycode = code
+		event.physical_keycode = code
 		event.pressed = down
 		Input.parse_input_event(event)
 		await get_tree().process_frame
@@ -120,11 +121,11 @@ func test_esc_and_back_lead_to_the_page_before() -> void:
 			while pages.size() > 1:
 				pages.pop_back()
 				if by_key:
-					await _press_esc()
+					await _press(KEY_ESCAPE)
 				else:
 					_click("Nein, behalten" if _texts().has("Nein, behalten") else "Zurück")
 				assert_array(_texts()).override_failure_message("%s, mit Esc: %s" % [way.slice(0, pages.size()), by_key]).is_equal(pages[-1])
-	await _press_esc()
+	await _press(KEY_ESCAPE)
 	assert_bool(_menu._home.visible and _texts().has("Beenden")).is_true()
 
 
@@ -166,7 +167,7 @@ func test_continue_takes_the_newest_save_that_loads() -> void:
 	SaveGame.write(3, HEADER.merged({"saved_at": "03.01.2027 08:00", "mode": "gone"}, true), {"wood": 3})
 	_open()
 	assert_array(_texts().map(func(text: String) -> String: return text.replace("\u00a0", " "))).contains([
-		"Normal · Gegner: Mittel · Magier, Stufe 3 · 1 min · 02.01.2027 08:00", "Platz 3: Der letzte Spielstand lädt nicht. Mehr unter „Spielstände“."])
+		"Normal · Gegner: Mittel · Magier, Stufe 3\n1 min · 02.01.2027 08:00", "Platz 3: Der letzte Spielstand lädt nicht. Mehr unter „Spielstände“."])
 	var first: Button = _buttons()[0]
 	assert_array([first.text, first.theme_type_variation, _buttons()[1].theme_type_variation]).is_equal(["Weiterspielen", &"MainButton", &"BigButton"])
 	first.pressed.emit()
@@ -188,6 +189,35 @@ func test_the_loading_screen_names_the_goal() -> void:
 		_menu._start(1, "normal", true, "mage")
 		var goal: String = _texts().filter(func(text: String) -> bool: return text.begins_with("Ziel: ") or text.begins_with("Gewonnen"))[0]
 		assert_str(goal.replace("\n", " ")).is_equal("Gewonnen – du spielst weiter." if won else GameData.load_json(GameData.MODES_PATH)["normal"]["goal_text"])
+
+
+## Unter „Weiterspielen“ steht alles aus dem Stand, umbrochen nur zwischen zwei Angaben und ohne Punkt am Rand einer Zeile.
+func test_the_line_under_continue_breaks_between_two_facts() -> void:
+	_open()
+	for mode_id: String in _menu._modes:
+		for class_id: String in _menu._classes:
+			for grade: String in _menu._difficulties:
+				var text: String = MainMenu.save_text(HEADER.merged({"mode": mode_id, "class": class_id, "difficulty": grade, "level": 8, "play_time": 99999.0}, true),
+					_menu._modes, _menu._classes, _menu._difficulties)
+				var lines: PackedStringArray = _menu._in_lines(text).split("\n")
+				assert_int(lines.size()).override_failure_message(text).is_between(2, 3)
+				assert_str(" · ".join(lines)).is_equal(text)
+
+
+## Die Mitwirkenden sind lang: Pfeile, Bild auf und ab, Pos1 und Ende rollen. „Zurück“ bleibt dabei gewählt.
+func test_keys_roll_a_long_page() -> void:
+	_open()
+	_click("Mitwirkende und Lizenzen")
+	var text: RichTextLabel = _menu.find_children("*", "RichTextLabel", true, false)[0]
+	while not text.is_finished():
+		await get_tree().process_frame
+	await get_tree().process_frame
+	var bar: VScrollBar = text.get_v_scroll_bar()
+	assert_float(bar.max_value).is_greater(bar.page * 10.0)
+	for step: Array in [[KEY_DOWN, 0.125], [KEY_PAGEDOWN, 1.125], [KEY_UP, 1.0], [KEY_PAGEUP, 0.0], [KEY_END, bar.max_value / bar.page - 1.0], [KEY_HOME, 0.0]]:
+		await _press(step[0])
+		assert_float(bar.value / bar.page).override_failure_message("Taste %s: %s" % [OS.get_keycode_string(step[0]), bar.value]).is_equal_approx(step[1], 0.01)
+	assert_str((get_viewport().gui_get_focus_owner() as Button).text).is_equal("Zurück")
 
 
 func test_new_game_takes_the_first_empty_slot() -> void:
@@ -263,7 +293,7 @@ func test_deleting_empties_the_slot_and_keeps_every_file() -> void:
 		DirAccess.copy_absolute(SaveGame.path(1), SaveGame.path(2) + ".tmp")
 		before = _files()
 		if answer.is_empty():
-			await _press_esc()
+			await _press(KEY_ESCAPE)
 		else:
 			_click(answer)
 		assert_bool(_files() == before).is_equal(answer != "Ja, löschen")
