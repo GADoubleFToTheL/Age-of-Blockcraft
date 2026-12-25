@@ -233,16 +233,18 @@ func test_it_shines_less_in_daylight() -> void:
 	_world._lights._sky = sky
 
 
-## Was aus dem Krater in den Rucksack kommt, gilt auch für sie: Sie darf nicht vorher umfallen, weil ihr Boden schon weg ist.
+## Was aus dem Krater in den Rucksack kommt, gilt auch für sie: Sie darf nicht vorher umfallen, weil ihr Boden schon weg ist. Auch nicht am Rand:
+## Von der zweiten liegt nur der Boden im Krater.
 func test_a_blast_brings_the_torch_back() -> void:
 	var cell: Vector3i = _feet + Vector3i(2, 0, -2)
 	_access.place(cell, "torch")
+	_access.place(cell + Vector3i.LEFT, "torch")
 	var player: Player = _world._player
 	Explosion.blast(_world, Vector3(cell) + Vector3(0.5, -0.5, 0.5), 0.0, {"crater": 1.1, "take": player._interaction.harvest}, player, _access, _world._village)
 	assert_dict(_world._lights.torches).is_empty()
 	assert_str(_access.block_at(cell + Vector3i.DOWN)).is_empty()
-	assert_int(player.inventory.count("torch")).is_equal(1)
-	player.inventory.remove_item("torch", 1)
+	assert_int(player.inventory.count("torch")).is_equal(2)
+	player.inventory.remove_item("torch", 2)
 	player.inventory.remove_item("dirt", player.inventory.count("dirt"))
 	for offset: Vector3i in [Vector3i.ZERO, Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK, Vector3i.DOWN]:
 		_access.set_block(cell + Vector3i.DOWN + offset, "dirt")
