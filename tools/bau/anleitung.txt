@@ -52,6 +52,11 @@ TAG, NACHT UND DUNKLE STOLLEN (neu)
   Sonne wieder auf. Das Menü (Esc) hält die Zeit an.
 - In den Dörfern gehen abends die Lichter an, auch beim Gegner. Baustellen
   bleiben dunkel.
+- FACKELN (nach der Forschung "Feuer"): Holz über Stock ins Raster legen,
+  das gibt drei Stück. Setzen wie einen Block, auf festen Boden. Zeigst du
+  auf eine Wand, steht sie unten davor. Ein Schlag nimmt sie wieder mit.
+  Man läuft einfach hindurch. Gräbst du den Boden darunter weg oder baust
+  ein Haus darüber, ist sie verloren.
 - Zu dunkel? Esc, "Einstellungen", "Allgemein": Regler "Helligkeit".
 - Unter der Erde wird es dunkel: hinter dem Eingang nach und nach, nach
   fünf Blöcken ganz. Deine Figur trägt dort von selbst Licht.
@@ -669,7 +674,7 @@ DAS FENSTER:
 - Beim Schließen wandert alles aus dem Raster zurück ins Inventar.
 
 WO GEHT WAS:
-- Im Inventar (2x2): Bretter, Stöcke, Schaufel, Pfeile.
+- Im Inventar (2x2): Bretter, Stöcke, Schaufel, Pfeile, Fackeln.
 - Werkbank (3x3): alles aus Holz und Stein.
   Stein-Werkzeug erst nach der Forschung "Steinwerkzeug".
 - Schmiede (3x3): zusätzlich alles aus Bronze und Eisen, jeweils nach der
@@ -766,6 +771,10 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
    [F]
    [S]
    F = Feuerstein, S = Stock
+* Fackel x3  (geht überall, auch im Inventar; nach Forschung "Feuer")
+   [W]
+   [S]
+   W = Holz, S = Stock
 * Bronze-Spitzhacke  (nur an: Schmiede; nach Forschung "Bronzewerkzeug")
    [ ][M][ ]
    [M][S][M]

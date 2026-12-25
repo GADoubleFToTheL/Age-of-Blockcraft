@@ -23,7 +23,10 @@ var _reported: String = ""
 var _buildings_data: Dictionary
 var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände (für den Spielstand)
 var _forest: Forest
+var _lights: Lights
 var _daylight: Daylight
+var _night: float = 1.0  ## wie dunkel es im letzten Bild draußen war
+var _told_dusk: bool = false  ## „Es wird dunkel“ stand schon da
 var _branch: int = 0  ## neu nach jedem Laden mit Verlust: Dieser Zweig ersetzt den vollen Stand nie
 var _game: int = randi()  ## Kennung dieses Spiels: daran merkt SaveGame, dass auf dem Platz vorher ein anderes lag
 var _play_time: float = 0.0  ## Sekunden, die in dieser Welt schon gespielt wurden
@@ -102,6 +105,10 @@ func _ready() -> void:
 	_village.leader = _player  # gegnerische Soldaten greifen auch die Figur an
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
 	_world_access.saved_sections = saved.get("terrain", {})  # bleiben im Stand, auch wenn dort nichts Neues passiert
+	_lights = Lights.new()
+	_lights.name = "Lights"
+	add_child(_lights)
+	_lights.setup(_world_access, saved.get("lights", {}))
 	var sky_map := SkyMap.new()
 	sky_map.name = "SkyMap"
 	add_child(sky_map)
@@ -254,8 +261,12 @@ func _process(delta: float) -> void:
 		if _autosave_left <= 0.0:
 			_autosave_left = _autosave_seconds
 			save_game("auto")
+	if _night <= 0.1 and _daylight.night > 0.1 and not _told_dusk and _lights.torches.is_empty():
+		_told_dusk = _tell("Es wird dunkel. " + ("Fackeln (Holz über Stock) machen Licht." if _village.research.researched.has("fire")
+			else "Fackeln brauchen die Forschung „Feuer“."))
+	_night = _daylight.night
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
-	var glow: float = smoothstep(0.15, 0.6, _daylight.night)  # in der Dämmerung gehen in den Dörfern die Lichter an
+	var glow: float = smoothstep(0.15, 0.6, _night)  # in der Dämmerung gehen in den Dörfern die Lichter an
 	for village: Village in _villages:
 		village.research.add_points(village.research_per_second() * delta)
 		if village.main_building != null:  # die Gegend ums Hauptlager erkunden, ein paar Spalten pro Bild
@@ -416,10 +427,12 @@ func _on_leader_fallen() -> void:
 		+ ("" if seconds == 0 else " In %d Sekunden ist er wieder da, solange ein Lager von ihm steht." % seconds))
 
 
-## Meldung, die oben links auch steht. Der Bau-Hinweis und „Du wurdest besiegt“ gehen deshalb vor.
-func _tell(text: String) -> void:
-	if not _player.is_building() and not _player.untargetable:
-		_player.show_message(text, 6.0)
+## Meldung, die oben links auch steht. Der Bau-Hinweis und „Du wurdest besiegt“ gehen deshalb vor: dann false.
+func _tell(text: String) -> bool:
+	if _player.is_building() or _player.untargetable:
+		return false
+	_player.show_message(text, 6.0)
+	return true
 
 
 ## Freie Stehplätze rund ums Gebäude: Boden darunter, 2 Blöcke Luft, in keinem anderen Gebäude, keine Einheit dort.
@@ -476,7 +489,7 @@ func _write_save(cause: String) -> bool:
 		"game": _game, "branch": _branch, "play_time": _play_time, "block_names": _block_names, "game_version": Program.version(),
 		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
 	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "daytime": _daylight.time, "player": _player.save_state(),
-		"villages": _villages.map(_village_state), "forest": _forest.save_state(),
+		"villages": _villages.map(_village_state), "forest": _forest.save_state(), "lights": _lights.torches,
 		"ai": {} if _ai == null else _ai.save_state(),
 		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported},
 		"guide_done": _guide.done}

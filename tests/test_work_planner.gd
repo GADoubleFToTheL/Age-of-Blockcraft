@@ -17,6 +17,7 @@ const BLOCKS: Dictionary = {
 	"leaves": {"drop": null, "plant": true},
 	"clay": {"drop": {"item": "clay", "amount": 1}},
 	"tin_ore": {"age": 2, "required_tool": "stone_tools", "drop": {"item": "tin_ore", "amount": 1}, "ore": {"min_depth": 3, "max_depth": 12}},
+	"torch": {"drop": {"item": "torch", "amount": 1}, "solid": false},
 }
 
 
@@ -257,6 +258,9 @@ func test_free_villager_digs_up_a_known_deposit() -> void:
 	assert_that(unit._find_target()).is_equal(Vector3i(5, -1, 0))  # erst das Gras darüber (der Stamm zählt nicht als Deckschicht)
 	world.cells.erase(Vector3i(5, -1, 0))
 	assert_that(unit._find_target()).is_equal(Vector3i(5, -2, 0))
+	world.cells[Vector3i(5, -1, 0)] = "torch"  # auch sie nicht: sonst nähme er sie dem Spieler weg
+	assert_that(unit._find_target()).is_equal(Vector3i(5, -2, 0))
+	world.cells.erase(Vector3i(5, -1, 0))
 	var store: Building = _building(village, Vector3i(4, 0, -1), false)  # jetzt steht ein Gebäude darüber
 	assert_that(unit._find_target()).is_null()  # Lehm gibt es nur offen: keine Treppe dafür
 	village.buildings.erase(store)

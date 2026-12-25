@@ -368,6 +368,10 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   heller, denn dort muss man führen können. Der Regler „Helligkeit“ (6f) macht alles Dunkle heller oder dunkler, am Tag ändert er nichts.
 - **In den Dörfern gehen in der Dämmerung die Lichter an**, auch beim Gegner: Laternen, Herdfeuer und Öfen leuchten warm, Schrein und Runentisch blau.
   So findet man nachts jedes fertige Haus, aus der Karte und zu Fuß. Baustellen bleiben dunkel, die Werkbank hat kein Licht. Wo es sitzt, steht als `"light"` in `data/buildings.json`.
+- **Fackeln** stellt man selbst auf: drei Stück aus Holz über Stock, sobald „Feuer“ erforscht ist. Man setzt sie wie einen Block auf festen Boden. Zeigt man auf eine Wand,
+  steht sie an deren Fuß (bis zu drei Blöcke tiefer). Ein Schlag nimmt sie zurück. Sie leuchtet immer, sieben Blöcke weit, im Freien und im Stollen. Leute, Pfeile und Klicks in der
+  Karte gehen hindurch, und neben ihr wachsen Bäume nach. Wer den Boden darunter weggräbt oder ein Haus darüberbaut, verliert sie. Der Gegner stellt keine auf.
+- Am ersten Abend jedes Spielstarts sagt ein Hinweis, dass Fackeln Licht machen, aber nur, solange keine steht.
 - Tageszeit und Dunkelheit ändern nur das Aussehen, an Arbeit und Kampf nichts.
 - **Unter der Erde ist es dunkel.** In Treppe und Stollen nimmt das Licht hinter dem letzten Stück Himmel über fünf Blöcke ab. Tief unten ist es zu
   jeder Tageszeit gleich dunkel. Offene Gruben, Krater, der Platz unter Laub und selbst gebaute Hütten bleiben so hell wie draußen.

@@ -659,5 +659,13 @@
 		"color": "#d9b28a",
 		"icon": "items/arrow",
 		"research_value": 0.0
+	},
+	"torch": {
+		"name": "Fackel",
+		"stack_size": 64,
+		"color": "#c98a3e",
+		"icon": "items/torch",
+		"places_block": "torch",
+		"research_value": 0.0
 	}
 }

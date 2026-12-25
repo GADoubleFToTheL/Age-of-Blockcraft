@@ -1,8 +1,15 @@
 class_name Lights
-extends RefCounted
-## Lichter in der Welt: Laternen und Feuer der Häuser. Keines wirft Schatten: Dafür zeichnete jedes seine Umgebung bis zu sechsmal neu.
+extends Node3D
+## Lichter in der Welt: Laternen und Feuer der Häuser (create) und die Fackeln. Keines wirft Schatten: Dafür zeichnete jedes seine Umgebung
+## bis zu sechsmal neu.
+## Eine Fackel ist ein Block wie jeder andere, gezeichnet wird sie aber hier als eigenes Modell: Das Netz des Geländes wirft die gemalten Farben der
+## Ecken weg. Sie leuchtet immer und fällt um, sobald der Boden unter ihr fehlt.
 
 static var _distance: float = 160.0  ## Blöcke bis zur Kamera: Weiter weg ist jedes Licht aus ("light_distance" in data/settings.json)
+
+var torches: Dictionary = {}  ## Zelle (Vector3i) -> Block, für den Spielstand
+var _models: Dictionary[Vector3i, Node3D] = {}
+var _world: WorldAccess
 
 
 ## light: "color", "energy" und "range" aus den Daten.
@@ -26,3 +33,39 @@ static func set_distance(tree: SceneTree, distance: float) -> void:
 static func _fade(lamp: OmniLight3D) -> void:
 	lamp.distance_fade_begin = _distance * 0.75
 	lamp.distance_fade_length = _distance * 0.25
+
+
+## saved: torches aus dem Spielstand, in Ständen von früher leer.
+func setup(world: WorldAccess, saved: Dictionary) -> void:
+	_world = world
+	for pos: Vector3i in saved:
+		_add(pos, saved[pos])
+	world.changed.connect(_on_changed)
+
+
+func _on_changed(pos: Vector3i) -> void:
+	var block_name: String = _world.block_at(pos)
+	if torches.has(pos) and torches[pos] != block_name:
+		torches.erase(pos)
+		_models[pos].free()
+		_models.erase(pos)
+	if not torches.has(pos):
+		_add(pos, block_name)
+	if torches.has(pos + Vector3i.UP) and not _world.is_ground(pos):
+		_world.remove(pos + Vector3i.UP)
+
+
+func _add(pos: Vector3i, block_name: String) -> void:
+	var block: Dictionary = _world.blocks.get(block_name, {})
+	if not block.has("model"):
+		return
+	var model: Node3D = Models.open(BlockLibrary.TILE_DIR + block["model"] + ".glb")
+	Models.show_site(model, Vector3.ZERO, true)  # Farben, Nacht und Dunkel im Stollen wie bei einem fertigen Haus
+	model.position = pos
+	var lamp: OmniLight3D = create(block["light"])
+	var at: Array = block["light"]["at"]
+	lamp.position = Vector3(at[0], at[1], at[2])
+	model.add_child(lamp)
+	add_child(model)
+	torches[pos] = block_name
+	_models[pos] = model

@@ -24,6 +24,7 @@ var _changed: Dictionary = {}  ## in diesem Bild geänderte Abschnitte, noch nic
 ## Gelände nicht.
 var map_eye: bool = false
 
+var _solid := PackedByteArray([0])  ## je Block-Nummer: 1 = fest. Eine Liste, weil jede Wegsuche tausendfach danach fragt
 var _tool: VoxelTool
 var _terrain: VoxelTerrain
 var _library: VoxelBlockyLibrary
@@ -35,6 +36,8 @@ func _init(terrain: VoxelTerrain, library: VoxelBlockyLibrary, block_data: Dicti
 	_tool.channel = VoxelBuffer.CHANNEL_TYPE
 	_library = library
 	blocks = block_data
+	for block: Dictionary in block_data.values():
+		_solid.append(int(block.get("solid", true)))
 	generator = world_generator
 
 
@@ -44,13 +47,16 @@ func block_at(pos: Vector3i) -> String:
 	return _library.models[id].resource_name if id > 0 and id < _library.models.size() and (not map_eye or _is_held(pos)) else ""
 
 
+## Steht hier ein fester Block? Eine Fackel ist keiner ("solid" in blocks.json): Man läuft hindurch.
 func is_solid(pos: Vector3i) -> bool:
-	return _tool.get_voxel(pos) != BlockLibrary.AIR_ID and (not map_eye or _is_held(pos))
+	return _solid[_tool.get_voxel(pos)] == 1 and (not map_eye or _is_held(pos))
 
 
-## Strahl durch die Blockwelt (z. B. von der Kartenkamera durch den Mauszeiger); null ohne Treffer. through_trees: Stamm und Laub halten ihn nicht auf.
+## Strahl durch die Blockwelt (z. B. von der Kartenkamera durch den Mauszeiger); null ohne Treffer. Fackeln halten ihn nie auf,
+## Stamm und Laub mit through_trees auch nicht.
 func raycast(from: Vector3, direction: Vector3, max_distance: float, through_trees: bool = false) -> VoxelRaycastResult:
-	var hit: VoxelRaycastResult = _tool.raycast(from, direction, max_distance, ~BlockLibrary.PLANT_LAYER if through_trees else -1)
+	var hit: VoxelRaycastResult = _tool.raycast(from, direction, max_distance,
+		~(BlockLibrary.THIN_LAYER | (BlockLibrary.PLANT_LAYER if through_trees else 0)))
 	return hit if hit != null and (not map_eye or _is_held(hit.position)) else null
 
 
@@ -155,7 +161,8 @@ func is_visible_around(pos: Vector3, radius: float) -> bool:
 ## Boden = fester Block, der keine Pflanze ist ("plant" in blocks.json, z. B. Stamm und Laub).
 func is_ground(pos: Vector3i) -> bool:
 	var block_name: String = block_at(pos)
-	return not block_name.is_empty() and not bool(blocks.get(block_name, {}).get("plant", false))
+	var block: Dictionary = blocks.get(block_name, {})
+	return not block_name.is_empty() and not bool(block.get("plant", false)) and bool(block.get("solid", true))
 
 
 ## Höhe (y) des ersten Blocks über dem Boden, von oben gesucht; Bäume zählen nicht als Boden.

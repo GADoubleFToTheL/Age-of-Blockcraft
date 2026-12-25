@@ -94,7 +94,7 @@ func _on_removed(pos: Vector3i, block_name: String) -> void:
 ## wieder. Bei Bedarf gesperrte Fußpunkte merken.
 func _on_placed(pos: Vector3i) -> void:
 	var tree: Dictionary = tree_of(_world.generator, pos)
-	if tree.is_empty():
+	if tree.is_empty() or not _world.blocks.get(_world.block_at(pos), {}).get("solid", true):  # eine Fackel hindert keinen Baum
 		return
 	var base: Vector3i = tree["base"]
 	var reach: int = WorldGenerator.LEAF_RADIUS

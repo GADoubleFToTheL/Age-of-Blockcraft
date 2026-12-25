@@ -213,5 +213,20 @@
 			"threshold": 0.72
 		},
 		"sound": "stone"
+	},
+	"torch": {
+		"name": "Fackel",
+		"age": 1,
+		"hardness": 0.1,
+		"required_tool": "none",
+		"drop": {
+			"item": "torch",
+			"amount": 1
+		},
+		"color": "#c98a3e",
+		"sound": "wood",
+		"model": "torch",
+		"solid": false,
+		"light": {"at": [0.5, 1.15, 0.5], "color": "#ffb870", "energy": 2.0, "range": 7.0}
 	}
 }

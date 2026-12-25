@@ -62,7 +62,7 @@ func test_the_whole_stock_fits_in_two_rows() -> void:
 	assert_array(shown.call()).is_empty()
 	var raw: Dictionary = {}  # was Leute abbauen und Gebäude herstellen
 	for block: Dictionary in GameData.load_json(GameData.BLOCKS_PATH).values():
-		if block.get("drop") != null:
+		if block.get("drop") != null and block.get("solid", true):  # eine Fackel holt sich nur die Figur zurück
 			raw[block["drop"]["item"]] = 9999
 	for building: Dictionary in GameData.load_json(GameData.BUILDINGS_PATH).values():
 		for work: String in ["recipe", "convert"]:

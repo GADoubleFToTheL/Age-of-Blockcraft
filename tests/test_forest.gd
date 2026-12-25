@@ -265,3 +265,18 @@ func test_leader_fetches_wood_and_builds() -> void:
 	village.buildings.append(buildings[1])
 	leader._find_work()
 	assert_object(leader.building_site()).is_same(buildings[1])
+
+
+## Wer eine Fackel neben einen gefällten Baum stellt, baut dort noch nichts: Er wächst nach, die Fackel bleibt.
+func test_a_torch_does_not_stop_a_tree() -> void:
+	var village := Village.new(5)
+	var parts: Array = _forest(village)
+	var forest: Forest = parts[0]
+	var world: TreeWorld = parts[1]
+	world.blocks = GameData.load_json(GameData.BLOCKS_PATH)
+	var base: Vector3i = parts[2]["base"]
+	world.remove(base)
+	world.place(base + Vector3i.RIGHT, "torch")
+	forest._process(101.0)
+	assert_str(world.block_at(base)).is_equal("log")
+	assert_str(world.block_at(base + Vector3i.RIGHT)).is_equal("torch")

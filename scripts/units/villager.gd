@@ -723,8 +723,7 @@ func _find_deposit() -> Variant:
 	var cell: Vector3i = found
 	_deposit_cell = cell
 	for i: int in 3:
-		var above: String = _world.block_at(cell + Vector3i.UP)
-		if above.is_empty() or bool(_world.blocks.get(above, {}).get("plant", false)):
+		if not _world.is_ground(cell + Vector3i.UP):  # Laub, Stamm und Fackel sind keine Deckschicht
 			break
 		cell += Vector3i.UP
 	return cell

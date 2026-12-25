@@ -17,7 +17,7 @@
 		],
 		"color": "#c9a46e",
 		"model": [{"part": "hut"}],
-		"light": {"at": [0, 1.45, 1.6], "color": "#ffb870", "energy": 1.8, "range": 7.0},
+		"light": {"at": [0, 1.05, 1.75], "color": "#ffb870", "energy": 1.8, "range": 7.0},
 		"smoke": [0, 3.4, 0],
 		"foundation": "dirt"
 	},
@@ -38,7 +38,7 @@
 		],
 		"color": "#a07850",
 		"model": [{"part": "storehouse"}],
-		"light": {"at": [-0.55, 1.4, 1.4], "color": "#ffb870", "energy": 1.8, "range": 7.0},
+		"light": {"at": [-0.35, 1.25, 1.75], "color": "#ffb870", "energy": 1.8, "range": 7.0},
 		"foundation": "dirt",
 		"dropoff": true,
 		"opens": "stock",
@@ -182,7 +182,7 @@
 		],
 		"color": "#5b5a52",
 		"model": [{"part": "powder_mill"}],
-		"light": {"at": [-0.6, 1.6, 1.7], "color": "#ffb870", "energy": 1.8, "range": 7.0},
+		"light": {"at": [-0.45, 2.7, 1.5], "color": "#ffb870", "energy": 1.8, "range": 7.0},
 		"foundation": "stone",
 		"recipe": {
 			"input": {
@@ -289,7 +289,7 @@
 		],
 		"color": "#7a4b3a",
 		"model": [{"part": "barracks"}],
-		"light": {"at": [0.9, 1.5, 1.7], "color": "#ffb870", "energy": 1.8, "range": 7.0},
+		"light": {"at": [-0.3, 1.05, 1.75], "color": "#ffb870", "energy": 1.8, "range": 7.0},
 		"foundation": "dirt",
 		"opens": "training"
 	}
