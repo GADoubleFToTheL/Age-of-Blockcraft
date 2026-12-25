@@ -103,12 +103,13 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 
 **Waffen und Werkzeug in der Hand** (`club` bis `rocket` in `figuren.py`) entstehen aus denselben Formen und Werkstoffen wie ihr Bild in der Leiste (`waffe()`), damit beides zusammenpasst.
 Darum liegt eine einfache Hülle, die sich an einer Linie entlang selbst ausmisst (`umhuellen()`): 200 bis 620 Dreiecke, ein Bild mit 256 Punkten, 512 bei Waffen, die auch der Spieler vor der Kamera hält.
-Der Griff liegt im Nullpunkt, bei Schusswaffen und Bogen 0,13 dahinter, dann sitzt er in der Faust. Klingen spiegeln einen hellen Himmel (`KLINGE`), sonst wirken sie im Spiel schwarz. Nie Volksfarbe an einer Waffe.
+Der Griff liegt im Nullpunkt, bei Schusswaffen und Bogen 0,13 dahinter, dann sitzt er in der Faust. Kein Stiel ist dort genau 0,031 Blöcke halb dick: So hoch liegen die Finger, dann flimmert es. Klingen spiegeln einen hellen Himmel (`KLINGE`), sonst wirken sie im Spiel schwarz. Nie Volksfarbe an einer Waffe.
 Die vier Stufen erkennt man am Umriss, auch ohne Farbe: Holz = Äste, mit Lederriemen gebunden, ein Aststumpf am Stiel · Stein = Splitter in dickem Seil · Bronze = gegossen, mit runden Wülsten · Eisen = kantiger Block mit
 goldenem Niet, dünne Spitzen. Jedes offene Ende einer Hülle steckt in einer anderen (Arm in der Tülle, Stiel im Kopf), sonst schaut man hinein. Ein Axtblatt ist eine einzige Hülle von der Schneide bis in die Tülle (`axtblatt()`).
 Behauener Stein wird zur Spitze hin auch von der Seite dünn (`spitz()`): Das flache Bild der Leiste zeigt es nicht, in der Hand sah er sonst aus wie ein Fischschwanz.
 
 **Häufige Fehler:** Hülle liegt mehr als 0,07 unter einem Band oder Riemen (dunkle Flecken) · Muster aus der Unterlage drückt durch den Stoff (glatte Unterlage nehmen) · Bart oder Hutrand schneidet beim Zuschlagen in den Kragen · Schädel oder Haube sticht an den Ecken durch den Hut (`gesicht(hut=…)` sagt, wo der Hut beginnt, dort hört der Schädel auf) · zu kleine Teile: unter 0,03 sieht sie im Spiel niemand ·
+Muster rundum nach dem Umfang legen (`borte(um=…)`, `rund`), nicht nach x + z: Das bleibt an zwei von vier Ecken stehen ·
 nur die Vorderansicht prüfen, im Spiel sieht man fast immer den Rücken oder den Scheitel.
 
 ## Risse im Block

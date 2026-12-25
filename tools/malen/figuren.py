@@ -1295,7 +1295,7 @@ def spear():
     schaft = tube(curve([(0.016, -1.08, 0), (-0.012, 0.0, 0.008), (0.016, 1.40, -0.008), (0.0, 2.96, 0)], False, 6), 0.082)
     klinge = blade([(-0.064, -0.60), (-0.12, -0.38), (-0.264, -0.14), (-0.24, 0.08), (-0.12, 0.40), (0.0, 0.60), (0.12, 0.40), (0.24, 0.08), (0.264, -0.14), (0.12, -0.38), (0.064, -0.60)], 0.105, 0.5)
     eisen = union(move(klinge, (0, 3.4, 0)), rod((0, 2.66, 0), (0, 3.12, 0), 0.110, 0.064)); holz = uneven(schaft, lambda p: facets(p, 0.20, 6, (1, 0.35, 1)), 0.009)
-    schnur, leder = lash(schaft, (0, 2.56, 0), (0.03, 1, 0.02), 0.034, 5, strands=16, seed=2), lash(schaft, (0, 0.02, 0), (0.02, 1, 0.03), 0.036, 11, strands=0, seed=5)
+    schnur, leder = lash(schaft, (0, 2.56, 0), (0.03, 1, 0.02), 0.034, 5, strands=16, seed=2), lash(schaft, (0, 0.02, 0), (0.02, 1, 0.03), 0.042, 11, strands=0, seed=5)  # mit 0,036 läge das Leder genau auf den Fingern der Faust
     kappe = rod((0, -1.14, 0), (0, -0.94, 0), 0.108, 0.106)
     g = waffe([(holz, HOLZ), (eisen, KLINGE), (schnur, SCHNUR), (leder, LEDER_DUNKEL), (kappe, BRONZE)], (0, 0), 0.25)
     umhuellen(g, g.teile, [(0, y) for y in (-1.13, -1.05, -0.94, -0.90, -0.37, -0.33, 0.37, 0.41, 2.36, 2.41, 2.71, 2.75)], oben=False)
