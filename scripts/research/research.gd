@@ -10,6 +10,8 @@ signal milestone(title: String, points: int)
 ## luck, move_speed, damage und armor kommen bisher nur von Ausrüstung und Verzauberungen (data/items.json, data/enchantments.json).
 const STATS: Array[String] = ["mining_speed", "carry_capacity", "unit_speed", "population", "build_speed",
 	"luck", "move_speed", "damage", "armor"]
+## Die Zeitalter von Ständen, in denen nur eine Nummer steht (bis zum Mittelalter): Nummer 1 ist das erste. Hier ändert sich nie etwas.
+const OLD_AGES: Array[String] = ["stone_age", "bronze_age", "iron_age", "powder_age"]
 
 var age: int = 1  ## Nummer des aktuellen Zeitalters
 var points: float = 0.0  ## Forschungspunkte
@@ -32,11 +34,14 @@ func _init(techs: Dictionary, ages: Dictionary, items: Dictionary, milestones: D
 
 
 func save_state() -> Dictionary:
-	return {"age": age, "points": points, "researched": researched.duplicate(), "reached": reached.duplicate()}
+	return {"age": age, "age_id": age_id(age), "points": points, "researched": researched.duplicate(), "reached": reached.duplicate()}
 
 
+## Es zählt die Kennung des Zeitalters: Kommt später eins dazwischen, bleibt jeder, wo er war, auch wenn die Nummer dann eine andere ist.
 func load_state(state: Dictionary) -> void:
-	age = int(state.get("age", 1))
+	var number: int = int(state.get("age", 1))
+	var id: String = state.get("age_id", OLD_AGES[clampi(number, 1, OLD_AGES.size()) - 1])
+	age = int(_ages.get(id, {}).get("number", number))
 	points = float(state.get("points", 0.0))
 	researched = (state.get("researched", {}) as Dictionary).duplicate()
 	reached = (state.get("reached", {}) as Dictionary).duplicate()

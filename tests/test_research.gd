@@ -83,6 +83,29 @@ func test_advance_to_iron_age() -> void:
 	assert_str(_research.mine_problem(GameData.load_json(GameData.BLOCKS_PATH)["crystal_ore"])).is_equal("Braucht Eisenwerkzeug")
 
 
+## Kommt ein Zeitalter dazwischen, rücken die Nummern dahinter weiter. Wer schon da war, bleibt trotzdem, wo er war.
+func test_saved_age_survives_a_new_one_in_between() -> void:
+	var today: Dictionary = GameData.load_json(GameData.AGES_PATH)
+	var later: Dictionary = GameData.load_json(GameData.AGES_PATH)
+	for age: Dictionary in later.values():
+		age["number"] = age["number"] + (1.0 if age["number"] >= 3.0 else 0.0)
+	later["between"] = {"name": "Dazwischen", "number": 3}
+	for i: int in Research.OLD_AGES.size():
+		var name: String = today[Research.OLD_AGES[i]]["name"]
+		var research := Research.new({}, later, {})
+		research.load_state({"age": i + 1})  # ein Stand von früher: nur die Nummer
+		assert_str(research.age_name(research.age)).is_equal(name)
+		var saving := Research.new({}, today, {})
+		saving.age = int(today[Research.OLD_AGES[i]]["number"])
+		research.load_state(saving.save_state())  # einer von heute: mit Kennung
+		assert_str(research.age_name(research.age)).is_equal(name)
+		assert_dict(research.save_state()).contains_key_value("age_id", Research.OLD_AGES[i])
+	assert_array(Research.OLD_AGES).is_equal(["stone_age", "bronze_age", "iron_age", "powder_age"])  # so sind die alten Stände entstanden
+	var unknown := Research.new({}, today, {})
+	unknown.load_state({"age": 3, "age_id": "from_a_newer_version"})  # lieber die Nummer als zurück in die Steinzeit
+	assert_int(unknown.age).is_equal(3)
+
+
 func test_mine_and_building_problems() -> void:
 	var ore := {"age": 2, "required_tool": "stone_tools"}
 	assert_str(_research.mine_problem(ore)).is_equal("Ab Bronzezeit")

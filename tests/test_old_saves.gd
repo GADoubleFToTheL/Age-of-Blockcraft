@@ -68,7 +68,9 @@ func test_old_saves_still_load() -> void:
 						.override_failure_message(file + ": Lager beschädigt").is_equal_approx(float(old["health"]) / 300.0, 0.001)
 			assert_dict(village.stock).is_equal(before_load["stock"])
 			assert_dict(village.counts).is_equal(before_load.get("counts", {"incomplete": 1}))  # früher wurde nicht gezählt
-			assert_int(village.research.age).is_equal(int(before_load["research"]["age"]))
+			var research: Dictionary = before_load["research"]
+			assert_str(village.research.age_id(village.research.age)).override_failure_message(file + ": falsches Zeitalter") \
+				.is_equal(research.get("age_id", Research.OLD_AGES[int(research["age"]) - 1]))  # früher stand dort nur die Nummer
 		assert_dict(world._lights.torches).is_equal(saved.get("lights", {}))
 		assert_vector(world._player.global_position).is_equal_approx(saved["player"]["position"], Vector3.ONE * 0.1)
 		assert_float(world._play_time).is_equal(float(saved["play_time"]))
