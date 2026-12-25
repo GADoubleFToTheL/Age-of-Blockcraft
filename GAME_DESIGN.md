@@ -233,7 +233,8 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 - Glas aus Sand, in Welten ohne Sand aus Feuerstein, beides nach „Feuer“. Man sieht hindurch, und die Sonne scheint durchs Fenster ins Zimmer. Für alle
   anderen ist es ein fester Block.
 - Laternen, zwei aus Eisen, Glas und Fackel: Sie leuchten einen Block weiter als eine Fackel und verhalten sich sonst wie sie (6g).
-- Es werden so viele Blöcke, wie Rohstoffe hineingehen (nur bei Laternen zwei aus drei Teilen), und jeder kommt beim Abbauen ganz zurück, egal womit: Umbauen kostet nichts.
+- Es werden so viele Blöcke, wie Rohstoffe hineingehen (nur bei Laternen zwei aus drei Teilen), und jeder kommt beim Abbauen ganz zurück, egal womit:
+  Umbauen kostet nichts.
 
 **Werkzeug in der Hand.** Spitzhacke, Axt und Schaufel gibt es in Holz, Stein, Bronze und Eisen (Stufe 1–4).
 - Jeder Block nennt in `blocks.json` seine Werkzeug-Art (`tool`) und die nötige Stufe (`tool_level`).

@@ -220,6 +220,7 @@ Direkt nach B, denn Welten aus B bleiben ohne Pflanzen (ihre Daten liegen im Sta
 - **`fire`** behält seinen Satz: Was neu geht, schreibt das Forschungsfenster selbst aus den Rezepten.
 - **Glas** hat `render_priority` 0 und das Wasser −1 statt 1 und 0: Mit 1 läge es über dem Rauch davor. Risse zeigt es beim Abbauen keine, ihr Shader braucht die Tiefe,
   die Durchsichtiges nicht hat; Splitter und Ton gibt es. Liegt es im gewachsenen Boden, ist darunter Tag (`SkyMap._look`). In der Hand sieht man sein Bild.
+- **Laterne** leuchtet mit 1,7 statt 2,4: Heller Putz direkt daneben war sonst nachts ein gelber Fleck ohne Zeichnung. Ab vier Blöcken ist sie trotzdem heller als die Fackel.
 - **Fackel und Laterne:** Zielkasten und Griff kommen aus dem Modell statt aus festen Zahlen (`BlockLibrary._mesh_of`, `HeldItem.MODEL_OUT`).
 
 ## Schritt E – Messen und die vier Bilder (B)

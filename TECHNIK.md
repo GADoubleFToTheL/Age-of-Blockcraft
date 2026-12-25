@@ -237,7 +237,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   haben kein Relief und gehören zu eigenen Shadern (`tools/malen/STIL.md`, „Wasser“ und „Glas“).
   Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
 - Ein Block mit `"material"` in `data/blocks.json` bekommt diesen Shader aus `assets/blocks/` statt des gemeinsamen, `"height"` macht ihn niedriger. Glas
-  (`glass.gdshader`) zeigt auf jeder Seite sein ganzes Bild und spiegelt schräg den Himmel. Wasser (`water.gdshader`): Der Grund scheint durch, je flacher der Blick, desto mehr Himmel spiegelt sich. Von oben und ab rund zehn Blöcken (`above`) zählt
+  (`glass.gdshader`) zeigt auf jeder Seite sein ganzes Bild und spiegelt schräg den Himmel.
+  Wasser (`water.gdshader`): Der Grund scheint durch, je flacher der Blick, desto mehr Himmel spiegelt sich. Von oben und ab rund zehn Blöcken (`above`) zählt
   die Tiefe fünffach, sonst sähe der See in der Karte aus wie nasser Boden. Die Farbe des Himmels setzt `Daylight` als `sky_top` und
   `sky_horizon` für alle Shader. Was hinter Durchsichtigem gezeichnet bleibt, regelt `transparency_index`: 0 fest, 1 Laub, 2 Wasser (`CLEAR` in
   `block_library.gd`), 3 Glas, 4 Pflanzen. Gezeichnet wird erst das Wasser, dann das Glas (`render_priority`), beide werfen keinen Schatten. Glas im

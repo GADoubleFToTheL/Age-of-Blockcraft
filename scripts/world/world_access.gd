@@ -182,7 +182,7 @@ func is_flora(pos: Vector3i) -> bool:
 	return blocks.get(block_at(pos), {}).has("mesh")
 
 
-## Steht hier eine Fackel? Sie ist der einzige Block, den ein Modell zeichnet ("model" in blocks.json).
+## Steht hier eine Fackel oder Laterne? Nur sie zeichnet ein eigenes Modell ("model" in blocks.json).
 func is_torch(pos: Vector3i) -> bool:
 	return blocks.get(block_at(pos), {}).has("model")
 
