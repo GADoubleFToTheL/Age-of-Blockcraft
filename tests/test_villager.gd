@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 ## Kleine Mine: unter y = 0 ist alles Stein, außer was in dug steht.
 class Mine extends WorldAccess:
 	var dug: Dictionary = {}
+	var torches: Array[Vector3i] = []
 
 	func _init(terrain: VoxelTerrain) -> void:
 		super(terrain, null, {}, null)
@@ -14,6 +15,9 @@ class Mine extends WorldAccess:
 
 	func block_at(pos: Vector3i) -> String:
 		return "stone" if is_solid(pos) else ""
+
+	func is_torch(pos: Vector3i) -> bool:
+		return pos in torches
 
 	func has_collision(_pos: Vector3i) -> bool:
 		return true
@@ -152,6 +156,37 @@ func test_emergency_digging_goes_straight_and_through_the_middle() -> void:
 	villager.global_position = Vector3(0.5, -3.9, -0.4)  # im Sprung schon über der Stufe: erst landen, nicht gleich weitergraben
 	villager._walk(0.1)
 	assert_int(villager._state).is_equal(Villager.State.MOVE)
+
+
+## Er gräbt sich frei, ohne einer Fackel den Boden zu nehmen, und kommt trotzdem hinaus: aus dem Schacht, neben dem eine steht, und aus dem Gang,
+## über oder hinter dessen Ende eine steht. Nur wenn auf allen Seiten eine steht, nimmt er eine mit, sonst säße er für immer fest.
+func test_emergency_digging_spares_torches() -> void:
+	for case: Array in [[[Vector3i(1, 0, 0)], 0], [[Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)], 0], [[Vector3i(0, 0, 0)], 3],
+			[[Vector3i(1, 0, 0)], 3], [[Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1), Vector3i(-1, 0, 0)], 0]]:  # Fackeln, Länge des Gangs hinter ihm
+		var mine := Mine.new(auto_free(VoxelTerrain.new()))
+		mine.torches.assign(case[0])
+		var deep: int = -3 if case[1] > 0 else -2
+		for x: int in range(-case[1], 1):
+			mine.dug[Vector3i(x, deep, 0)] = true
+			mine.dug[Vector3i(x, deep + 1, 0)] = true
+		var villager: Villager = _digger(mine, Vector3(0.5, deep, 0.5), Vector3(9.5, 0, 0.5))
+		for i: int in 60:
+			if villager.global_position.y > -0.5:
+				break
+			villager._state = Villager.State.MOVE
+			villager._path_planned = true
+			villager._path_complete = false  # kein Weg: graben
+			villager._replan_left = 10.0
+			villager.velocity = Vector3.ZERO
+			villager._walk(0.1)
+			if villager._state == Villager.State.MINE:
+				mine.dug[villager._mine_cell] = true
+			else:
+				villager.global_position = Vector3(villager._dig_to) + Vector3(0.5, 0.0, 0.5)
+				villager._dig_from = null  # gelandet
+		assert_float(villager.global_position.y).override_failure_message("sitzt fest: %s" % [case]).is_equal(0.0)
+		var fallen: int = mine.torches.filter(func(torch: Vector3i) -> bool: return not mine.is_solid(torch + Vector3i.DOWN)).size()
+		assert_int(fallen).override_failure_message("Fackeln weg: %s" % [case]).is_equal(1 if mine.torches.size() == 4 else 0)
 
 
 ## Durch die Figur des Spielers gehen seine Leute hindurch, aber keiner bleibt in ihr stehen, sobald sie steht: Er rückt heraus,

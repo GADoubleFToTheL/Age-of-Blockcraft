@@ -426,6 +426,10 @@ func test_stairs_leave_torches_standing() -> void:
 		unit._quarry_count = 0  # die erste Richtung: +x
 		assert_bool(unit._start_quarry()).override_failure_message("Fackel bei %d" % x).is_equal(x == 10)
 		world.cells.erase(Vector3i(x, 0, 0))
+	assert_that(unit._next_quarry_block()).is_equal(Vector3i(7, -1, 0))
+	world.cells[Vector3i(9, 0, 0)] = "torch"  # erst aufgestellt, als er schon gräbt
+	unit._quarry_step = 3
+	assert_that(unit._next_quarry_block()).is_equal(Vector3i(0, -1, 7))
 
 
 ## Er war schon unterwegs, da hat jemand anderes an seinem Ziel gegraben und eine Fackel aufgestellt.

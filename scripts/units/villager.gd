@@ -838,7 +838,11 @@ func _next_quarry_block() -> Variant:
 		if _quarry_step == 0 or _quarry_step > _stair_steps:
 			if not _start_quarry():
 				return null
-		for cell: Vector3i in quarry_step_blocks(_quarry_origin, _quarry_direction, _quarry_step):
+		var cells: Array[Vector3i] = quarry_step_blocks(_quarry_origin, _quarry_direction, _quarry_step)
+		if cells.any(_carries_torch):  # inzwischen steht dort eine: neue Treppe anfangen
+			_quarry_step = 0
+			continue
+		for cell: Vector3i in cells:
 			if _world.is_solid(cell):
 				return cell
 		_quarry_step += 1  # Stufe schon frei (z. B. alte Treppe): weiter
@@ -1143,7 +1147,7 @@ func _walk(delta: float) -> void:
 			var feet := Vector3i((global_position + Vector3(0.0, 0.1, 0.0)).floor())
 			if _dig_from == null or (feet != _dig_from and is_on_floor()):
 				_dig_from = feet
-				_dig_to = dig_cell(feet, _path_target()[0], _world.is_solid, Building.blocked_columns(village.all_buildings()), _dig_seen)
+				_dig_to = dig_cell(feet, _path_target()[0], _world.is_solid, _spared_columns(feet), _dig_seen)
 			may_dig = feet == _dig_from  # schon über dem nächsten Feld: erst landen
 			# zur Feldmitte: am Rand stieße er beim Springen an die Blöcke daneben
 			direction = Vector2(_dig_to.x + 0.5 - global_position.x, _dig_to.z + 0.5 - global_position.z).normalized()
@@ -1180,7 +1184,7 @@ func _give_up() -> void:
 ## Notfall-Graben: das Nachbarfeld, das ihn dem Ziel am nächsten bringt, gemessen wie in der Wegsuche. Wo Stein ist, zählt die
 ## Stufe darauf, über einem Loch der Boden darunter. Nur gerade: über Eck passt er zwischen zwei Blöcken nicht durch.
 ## seen (Feld -> wie oft er schon dort war oder hinwollte, wird hier weitergezählt) zählt wie ein Umweg, so läuft er nicht
-## endlos im Kreis. Unter Gebäude (blocked: Building.blocked_columns) nur im Notfall: im Fundament käme er nicht hoch.
+## endlos im Kreis. In blocked (siehe _spared_columns) nur im Notfall.
 static func dig_cell(from: Vector3i, goal: AABB, is_solid: Callable, blocked: Dictionary, seen: Dictionary) -> Vector3i:
 	var best: Vector3i = from
 	var best_distance: float = INF
@@ -1202,6 +1206,17 @@ static func dig_cell(from: Vector3i, goal: AABB, is_solid: Callable, blocked: Di
 	for cell: Vector3i in [from, best]:
 		seen[cell] = int(seen.get(cell, 0)) + 1
 	return best
+
+
+## Wohin er sich nur im Notfall gräbt: unter Gebäude (im Fundament käme er nicht hoch), und wo er dafür einer Fackel den Boden nähme.
+func _spared_columns(feet: Vector3i) -> Dictionary:
+	var columns: Dictionary = Building.blocked_columns(village.all_buildings())
+	for direction: Vector3i in QUARRY_DIRECTIONS:
+		var front: Vector3i = feet + direction
+		if _carries_torch(front + Vector3i.UP) or (_world.is_solid(front)
+				and (_carries_torch(front + Vector3i.UP * 2) or _carries_torch(feet + Vector3i.UP * 2))):  # was er für eine Stufe wegnimmt (step_action)
+			columns[Vector2i(front.x, front.z)] = true
+	return columns
 
 
 ## Prüft den Block vor ihm; gibt true zurück, wenn er stattdessen abbaut (dann nicht weiterlaufen).
