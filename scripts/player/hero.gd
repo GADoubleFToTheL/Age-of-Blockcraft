@@ -94,13 +94,13 @@ func advance_problem(_village: Village, _inventory: Inventory) -> String:
 	return "höchste Stufe erreicht" if age >= levels.size() else "noch %d Erfahrung bis Stufe %d" % [ceili(float(levels[age]) - xp), age + 1]
 
 
-## Zeile für die Anzeige, z. B. „Magier · Stufe 3 · 45/550 EP · 1 Punkt frei (K)“.
+## Zeile für die Anzeige, z. B. „Magier · Stufe 3 · Erfahrung 45/550 · 1 Punkt frei (K)“.
 func status_text() -> String:
 	var levels: Array = _config.get("levels", [])
 	var text: String = "%s · Stufe %d" % [info("name", "?"), age]
 	if age < levels.size():
 		var start: float = float(levels[age - 1])
-		text += " · %d/%d EP" % [floori(xp - start), roundi(float(levels[age]) - start)]
+		text += " · Erfahrung %d/%d" % [floori(xp - start), roundi(float(levels[age]) - start)]
 	return text if points < 1.0 else Controls.fill("%s · %d %s frei ({class_tree})" % [text, roundi(points), "Punkt" if roundi(points) == 1 else "Punkte"])
 
 

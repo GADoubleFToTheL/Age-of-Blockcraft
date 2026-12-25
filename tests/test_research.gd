@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Forschung: Werte-Rechnung, Voraussetzungen, Punkte, Kosten, Zeitalter-Aufstieg, Sperren, Einwohner-Limit.
+## Forschung: Werte-Rechnung, Voraussetzungen, Punkte, Kosten, Zeitalter-Aufstieg, Sperren, Platz für Leute.
 
 var _research: Research
 var _village: Village

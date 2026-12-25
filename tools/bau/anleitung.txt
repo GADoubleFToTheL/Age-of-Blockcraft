@@ -695,9 +695,9 @@ B                Bau-Modus: Lager bauen (kostet 20 Holz)
                  grüner Kasten = hier geht's, Linksklick setzt die Baustelle,
                  B oder Esc bricht ab
 Y                das Haus beim Bauen drehen
-F                ausgewählte Dorfbewohner folgen dir (nochmal F: stehen bleiben)
+F                ausgewählte Leute folgen dir (nochmal F: stehen bleiben)
 G                ausgewählte Soldaten greifen an, worauf du zielst
-X                ausgewählte Dorfbewohner freigeben: sie entscheiden wieder selbst
+X                ausgewählte Leute freigeben: sie entscheiden wieder selbst
 Q / C / T        Fähigkeiten deiner Klasse
 K                Klassenbaum öffnen/schließen
 R                Forschungsbaum öffnen/schließen (auch Esc schließt)
@@ -721,7 +721,7 @@ W A S D          Kamera verschieben (die Figur bleibt stehen), auch bis
                  ist noch kein Boden geladen
 Mausrad          zoomen
 Q / E            Kamera drehen
-Linke Maustaste  Rahmen ziehen = Dorfbewohner auswählen (gelber Ring)
+Linke Maustaste  Rahmen ziehen = Leute auswählen (gelber Ring)
                  Sind Soldaten darin, nur die Soldaten
                  einfacher Klick = einen auswählen
                  Klick auf ein eigenes Gebäude = sein Fenster öffnen
@@ -1122,7 +1122,8 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   ist (andere Modi: siehe SPIELMODI). VERLOREN, wenn alle deine Lager zerstört
   sind. Im Fenster dazu steht, wie die Partie lief: Spielzeit, Zeitalter,
   besiegte Gegner, abgebaute Blöcke, verlorene Leute, deine Klasse und Stufe.
-  "Noch eine Partie" geht gleich weiter, nach einem Sieg eine Stufe schwerer.
+  "Noch eine Partie auf Schwer" geht gleich weiter: nach einem Sieg auf dem
+  nächsten Schwierigkeitsgrad, nach einer Niederlage auf demselben.
   Dieses Spiel wird vorher gespeichert, du wählst nur noch die Klasse. Der
   andere Knopf führt zum Startbildschirm; Esc lässt dich weiterspielen.
 - LEBEN: Roter Balken über der Schnellleiste. Nach 8 Sekunden ohne Treffer
@@ -1185,7 +1186,8 @@ AUS ETAPPE 7: EISENZEIT, WERKZEUGE UND MAGIE
 
 AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
 --------------------------------------
-- Oben links stehen jetzt Zeitalter und Forschungspunkte (FP).
+- Oben links stehen jetzt Zeitalter und Forschungspunkte: der Stein mit der
+  leuchtenden Spirale, die Zahl steht dahinter.
 - Forschungspunkte bekommst du durch:
   * die Denkerhütte (40 Holz, 10 Stein): bringt laufend Punkte
   * Sammeln: jeder Rohstoff, den Dorfbewohner ins Lager bringen
@@ -1206,7 +1208,7 @@ AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
   2 Bronze. Erz nimmt sie aus dem Dorf-Vorrat und aus deinem Inventar.
 - Mit Bronze lässt sich "Bronzewerkzeug" erforschen (noch schneller abbauen,
   und die Rezepte für Bronze-Werkzeug werden frei).
-- Platz für Dorfbewohner: anfangs 4, jede Hütte +5, Forschung
+- Platz für Leute: anfangs 4, jede Hütte +5, Forschung
   "Dorfgemeinschaft" +5.
 
 AUS ETAPPE 5

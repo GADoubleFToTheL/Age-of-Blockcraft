@@ -42,13 +42,13 @@ func test_experience_raises_the_level_and_gives_points() -> void:
 	var hero: Hero = _hero()
 	var levels: Array[int] = []
 	hero.level_up.connect(func(level: int) -> void: levels.append(level))
-	assert_str(hero.status_text()).is_equal("Prüfer · Stufe 1 · 0/10 EP")
+	assert_str(hero.status_text()).is_equal("Prüfer · Stufe 1 · Erfahrung 0/10")
 	hero.gain("block", 9.5)
 	assert_int(hero.age).is_equal(1)
 	hero.gain("unknown", 100.0)  # wofür es keine Erfahrung gibt, das zählt nicht
 	hero.gain("block", 0.5)
 	assert_int(hero.age).is_equal(2)
-	assert_str(hero.status_text()).is_equal("Prüfer · Stufe 2 · 0/20 EP · 1 Punkt frei (K)")
+	assert_str(hero.status_text()).is_equal("Prüfer · Stufe 2 · Erfahrung 0/20 · 1 Punkt frei (K)")
 	assert_str(hero.advance_problem(_village, _inventory)).is_equal("noch 20 Erfahrung bis Stufe 3")
 	hero.gain("building", 30.0)  # 60 Erfahrung auf einmal: zwei Stufen, zwei Punkte
 	assert_int(hero.age).is_equal(4)

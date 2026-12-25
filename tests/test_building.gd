@@ -422,7 +422,7 @@ func test_site_problem_sees_buildings_and_units_of_all_villages() -> void:
 	add_child(unit)
 	unit.global_position = Vector3(11.5, 0.0, 11.5)
 	enemy.units.append(unit)
-	assert_str(BuildMode.site_problem(Vector3i(10, 0, 10), size, village, null)).is_equal("Ein Dorfbewohner steht im Weg")
+	assert_str(BuildMode.site_problem(Vector3i(10, 0, 10), size, village, null)).is_equal("Jemand steht im Weg")
 	enemy.leader = unit  # die Figur des anderen Volkes zählt genauso
 	enemy.units.clear()
 	assert_str(BuildMode.site_problem(Vector3i(10, 0, 10), size, village, null)).is_equal("Jemand steht im Weg")

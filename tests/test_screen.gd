@@ -31,8 +31,8 @@ func test_every_window_fits_the_smallest_screen() -> void:
 	hud.end_window.show_result("won", "Das Hauptlager des Gegners ist zerstört.", [
 		[["Spielzeit", "101 Std 23 min"], ["Zeitalter", "Schwarzpulverzeit"], ["Besiegte Gegner", "1054"], ["Abgebaute Blöcke", "124000"]],
 		[["Klasse", "Baumeister, Stufe 10"], ["Gegner", "Schwer"], ["Verlorene Leute", "1012"]]],
-		"Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Fassung.\nGewertet wird der leichteste Grad dieser Partie.",
-		["Noch eine Partie, eine Stufe schwerer", "Schnell, Gegner: Schwer · Dieses Spiel bleibt gespeichert"])
+		"Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Version.\nGewertet wird der leichteste Schwierigkeitsgrad dieser Partie.",
+		["Noch eine Partie auf Schwer", "Schnell, Gegner: Schwer · Dieses Spiel bleibt gespeichert"])
 	for window: Control in [hud.inventory_window, hud.research_tree, hud.magic_tree, hud.enchant_window, hud.stock_window,
 			hud.pause_menu, hud.end_window]:
 		await _check(window, "open", window in [hud.inventory_window, hud.stock_window, hud.research_tree, hud.magic_tree])
@@ -102,7 +102,8 @@ func test_the_whole_stock_fits_in_two_rows() -> void:
 		assert_int(rows.size()).is_equal(2)
 		assert_float(hud._stock.global_position.y).is_greater_equal(hud._raid_label.get_global_rect().end.y)  # die Warnung vor einem Angriff bleibt frei
 	assert_str(hud._stock_counts["wood"].text).is_equal("9999")
-	assert_str(hud._village_label.text).starts_with("Steinzeit · ").contains(" FP · Leute 0/")
+	assert_str(hud._age_label.text).is_equal("Steinzeit ·")
+	assert_str(hud._village_label.text).is_equal("%d · Leute 0/4" % floori(village.research.points))
 	assert_bool(village.pay({"wood": 9999}, null)).is_true()
 	assert_int(shown.call().size()).is_equal(13)
 
@@ -167,7 +168,7 @@ func test_no_window_cuts_the_display() -> void:
 	goals.setup(village, GameData.load_json(GameData.MILESTONES_PATH), true)
 	var windows: Array[Control] = [hud.inventory_window, hud.research_tree, hud.magic_tree, hud.class_tree, goals, hud.convert_window, hud.enchant_window,
 		hud.train_window, hud.stock_window, hud.end_window, hud.pause_menu]
-	var rows: Array[Node] = [hud.get_node("TopLeft"), hud.get_node("Bottom"), hud._stock, hud._hotbar, hud._build_bar]
+	var rows: Array[Node] = [hud.get_node("TopLeft"), hud.get_node("TopLeft/Village"), hud.get_node("Bottom"), hud._stock, hud._hotbar, hud._build_bar]
 	for size: Vector2i in [Vector2i(1600, 900), Vector2i(1280, 720), SMALLEST]:  # Oberfläche 80, 100 und 110 %
 		_screen.size = size
 		for on_map: bool in [false, true]:

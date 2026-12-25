@@ -213,7 +213,7 @@ func _ready() -> void:
 			% [missing, " und lade dort auf Platz %d das vorige Spiel" % GameSession.slot if SaveGame.keep_whole(GameSession.slot) else ""]
 	var warns: bool = GameSession.slot <= 0 or not missing.is_empty()
 	var goals: int = _village.research.reached.size()
-	for village: Village in _villages:  # alte Stände: Für „Zehn Einwohner“ zählt, wer schon da ist
+	for village: Village in _villages:  # alte Stände: Für „Zehn Leute“ zählt, wer schon da ist
 		village.research.notice("people", "", village.head_count())
 	if warns or _village.research.reached.size() == goals:  # ein eben erreichtes Ziel bleibt stehen, eine Warnung geht vor
 		_player.show_message(note, 20.0 if warns else 8.0)
@@ -440,20 +440,19 @@ func _summary_note() -> String:
 	if _village.counts.has("incomplete"):
 		notes.append("Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Version.")
 	if _easiest != GameSession.difficulty_id:
-		notes.append("Gewertet wird der leichteste Grad dieser Partie.")
+		notes.append("Gewertet wird der leichteste Schwierigkeitsgrad dieser Partie.")
 	return "\n".join(notes)
 
 
-## Grad der nächsten Partie: nach einem Sieg eine Stufe schwerer als der gewertete, sonst derselbe.
+## Schwierigkeitsgrad der nächsten Partie: nach einem Sieg der nächste nach dem gewerteten, sonst derselbe.
 func _next_grade(result: String) -> String:
 	return _grades[clampi(_grades.find(_easiest) + int(result == "won"), 0, _grades.size() - 1)]
 
 
 ## Der Knopf für die nächste Partie und die Zeile darunter.
 func _again_text(result: String) -> Array:
-	var next: String = _next_grade(result)
-	var grade: String = GameData.load_json(GameData.DIFFICULTIES_PATH).get(next, {}).get("name", "?")
-	return ["Noch eine Partie" + ("" if result == "lost" else " auf " + grade if next == _easiest else ", eine Stufe schwerer"),
+	var grade: String = GameData.load_json(GameData.DIFFICULTIES_PATH).get(_next_grade(result), {}).get("name", "?")
+	return ["Noch eine Partie auf " + grade,
 		"%s, Gegner: %s%s" % [_mode.get("name", ""), grade, " · Dieses Spiel bleibt gespeichert" if GameSession.slot > 0 else ""]]
 
 

@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/ui/convert_window.gd" id="5_convert"]
 [ext_resource type="Script" path="res://scripts/ui/enchant_window.gd" id="6_enchant"]
 [ext_resource type="Script" path="res://scripts/ui/train_window.gd" id="7_train"]
+[ext_resource type="Texture2D" path="res://assets/ui/points.png" id="8_points"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health"]
 bg_color = Color(0.8, 0.15, 0.12, 1)
@@ -98,9 +99,26 @@ offset_bottom = 60.0
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="Village" type="Label" parent="TopLeft"]
+[node name="Village" type="HBoxContainer" parent="TopLeft"]
 layout_mode = 2
 size_flags_horizontal = 0
+mouse_filter = 2
+
+[node name="Age" type="Label" parent="TopLeft/Village"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HudLabel"
+
+[node name="Points" type="TextureRect" parent="TopLeft/Village"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("8_points")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="People" type="Label" parent="TopLeft/Village"]
+layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HudLabel"
 

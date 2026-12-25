@@ -21,7 +21,7 @@ func before_test() -> void:
 		if float(items[item_id].get("research_value", 0.0)) > 0.0:  # alles, was Leute ins Lager tragen: zwei volle Reihen
 			village.stock[item_id] = 230
 	_hud.show_village(village)
-	_hud._hero_label.text = "Baumeister · Stufe 7 · 3888/4000 EP · 2 Punkte frei (K)"
+	_hud._hero_label.text = "Baumeister · Stufe 7 · Erfahrung 3888/4000 · 2 Punkte frei (K)"
 	_hud._hero_label.show()
 
 

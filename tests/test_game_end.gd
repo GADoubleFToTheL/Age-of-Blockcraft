@@ -150,7 +150,7 @@ func test_the_easiest_grade_of_the_game_counts() -> void:
 	_world._enemy_main_destroyed = true
 	_world._check_end()
 	assert_str(_shown()["Gegner"]).is_equal("Mittel")
-	assert_str(_shown()["note"]).is_equal("Gewertet wird der leichteste Grad dieser Partie.")
+	assert_str(_shown()["note"]).is_equal("Gewertet wird der leichteste Schwierigkeitsgrad dieser Partie.")
 	assert_dict(Wins.all()).is_equal({"mage": ["medium"]})
 	menu = _world._player._hud.pause_menu
 	menu._difficulty.pressed.emit()  # nach dem Sieg auf „Leicht“: Das ist kein zweiter
@@ -159,12 +159,12 @@ func test_the_easiest_grade_of_the_game_counts() -> void:
 	_world.free()
 
 
-## Aus dem Siegfenster gleich weiter: nach einem Sieg eine Stufe schwerer, auf „Schwer“ und nach einer Niederlage auf demselben Grad. Vorher
+## Aus dem Siegfenster gleich weiter: nach einem Sieg auf dem nächsten Schwierigkeitsgrad, auf „Schwer“ und nach einer Niederlage auf demselben. Vorher
 ## wird gespeichert. Klappt das nicht, bleibt man im Spiel, und die Wahl ist vergessen. Ein Klick aus dem Kampf drückt noch keinen Knopf.
 func test_another_game_after_the_end() -> void:
 	OverwriteWindow.lock_seconds = 0.1
-	for case: Array in [["medium", "won", "Noch eine Partie, eine Stufe schwerer", "Schwer"], ["hard", "won", "Noch eine Partie auf Schwer", "Schwer"],
-			["medium", "lost", "Noch eine Partie", "Mittel"]]:
+	for case: Array in [["medium", "won", "Noch eine Partie auf Schwer", "Schwer"], ["hard", "won", "Noch eine Partie auf Schwer", "Schwer"],
+			["medium", "lost", "Noch eine Partie auf Mittel", "Mittel"]]:
 		GameSession.difficulty_id = case[0]
 		_start(false)
 		_world._enemy_main_destroyed = case[1] == "won"
