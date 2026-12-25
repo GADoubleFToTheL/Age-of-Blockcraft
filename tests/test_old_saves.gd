@@ -6,7 +6,7 @@ const WORLD: PackedScene = preload("res://scenes/world.tscn")
 const SAVES: String = "res://tests/saves"
 ## Bei diesem Schritt geht die Einführung weiter, sonst beim ersten. Wo 4 steht, hat das Dorf schon ein Lager, wo 2 steht, die Figur Holz.
 const FIRST_STEP: Dictionary = {"leute_warten.sav": 4, "mit_klasse_44min.sav": 4, "mit_pruefzahl.sav": 4, "mit_fackeln.sav": 2, "einfuehrung_fertig.sav": 11,
-	"haus_gedreht_gruppe.sav": 4, "gewonnen_mit_bilanz.sav": 4}
+	"haus_gedreht_gruppe.sav": 4, "gewonnen_mit_bilanz.sav": 4, "pulverzeit.sav": 4}
 
 
 func before() -> void:
@@ -78,5 +78,5 @@ func test_old_saves_still_load() -> void:
 		assert_float(world._ai._leader_left).is_equal(float(saved["ai"].get("leader_left", 0.0)))  # Wartezeit des Anführers
 		assert_int(world._guide.open + 1).override_failure_message("%s beginnt die Einführung bei Schritt %d" % [file, world._guide.open + 1]) \
 			.is_equal(FIRST_STEP.get(file, 1))
-		assert_bool(world._guide.done).is_equal(file in ["einfuehrung_fertig.sav", "gewonnen_mit_bilanz.sav"])  # die Hütte fehlt dort, vorbei bleibt vorbei
+		assert_bool(world._guide.done).is_equal(file in ["einfuehrung_fertig.sav", "gewonnen_mit_bilanz.sav", "pulverzeit.sav"])  # die Hütte fehlt dort, vorbei bleibt vorbei
 		world.free()
