@@ -327,6 +327,18 @@ func test_harvest_problem_names_the_reason() -> void:
 	assert_str(act.harvest_problem(Vector3i.DOWN)).is_equal("Inventar voll")
 
 
+## Mit Glück gibt ein gewachsener Block doppelt. Ein gesetzter nicht, sonst baute man ihn hin und her und hätte jedes Mal einen mehr.
+func test_luck_does_not_multiply_what_is_built() -> void:
+	var player: Player = _player("archer")
+	player.buffs.add("test", [{"stat": "luck", "op": "add", "value": 1.0}], 100.0)
+	var act: BlockInteraction = player._interaction
+	var top := Vector3i(0, act.world.generator.get_height(0, 0), 0)
+	(act.world as CellWorld).solid = {top: "dirt", top + Vector3i.UP: "dirt", top + Vector3i.DOWN: "thatch"}
+	assert_bool(act._is_lucky(top, 1, true)).is_true()
+	assert_bool(act._is_lucky(top + Vector3i.UP, 1, true)).is_false()
+	assert_bool(act._is_lucky(top + Vector3i.DOWN, 1, true)).is_false()
+
+
 ## Gesteinsglut: Die Feuerkugel holt Blöcke heraus, ohne die Verbesserung bleibt die Welt heil.
 func test_molten_rock_breaks_blocks() -> void:
 	var player: Player = _player("mage", false)

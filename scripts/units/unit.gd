@@ -23,7 +23,7 @@ const UNSEEN_DISTANCE: float = 60.0  ## so viele Blöcke von der Kamera weg sieh
 const CAMERA_CLOSE: float = 2.0  ## ist die Kamera so nah an ihm, rechnet er immer jeden Schritt (sie könnte gleich in ihm stecken)
 
 var group: int = 0  ## Gruppe (1 bis 9), als die der Spieler ihn sich gemerkt hat; 0 = keine
-var home: Variant = null  ## fester Platz (Vector3) einer Wache: Von dort zählt, wie weit sie jemandem nachläuft, und dorthin kehrt sie um; null = hat er nicht
+var home: Variant = null  ## fester Platz (Vector3) einer Wache; null = hat er nicht, siehe _place
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _wait_left: float = 0.0
@@ -34,7 +34,8 @@ var _site: Building  ## woran er baut oder repariert
 var _sight_blocked: bool = false  ## Schütze: ein Block ist in der Schussbahn, er muss näher heran
 var _siege: Node3D  ## das Gebäude, an dem er war, bevor er sich wehrte; null = keins
 var _after_attack: State = State.IDLE  ## was er nach dem Kampf wieder tut
-var _post: Variant = null  ## sein Platz (Vector3), als er zuletzt von selbst jemanden angriff; null = er wurde geschickt, folgt oder rückt vor
+var _post: Variant = null  ## sein Platz (Vector3), siehe _place; null = er hat seit dem letzten Befehl noch keinen
+var _chases: bool = false  ## er greift von selbst jemanden an: Dann läuft er ihm nicht beliebig weit nach und kommt danach zurück
 var _march: Variant = null  ## Vorrücken: bis dorthin (Vector3) greift er an, was er sieht; null = er geht nur hin
 var _attack_left: float = 0.0  ## Sekunden bis zum nächsten Schlag
 var _since_fight: float = 0.0  ## Sekunden seit dem letzten Treffer oder eigenen Schlag
@@ -105,7 +106,7 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 	if _flees():
 		_flee()
 	elif can_fight() and building_site() != null and Combat.nearest([attacker], global_position, _sight, _min_range) != null:
-		_attack(attacker, State.BUILD)  # wer baut, hält keine Ausschau: Er wehrt sich und baut danach weiter
+		_engage(attacker)  # wer baut, hält keine Ausschau: Er wehrt sich und baut danach weiter
 	elif village != null and _is_on_guard():
 		_call_for_help(attacker)
 
@@ -161,8 +162,15 @@ func order_advance(point: Vector3) -> void:
 	_march = _goal
 
 
+## Umkehren: Dort ist ab jetzt sein Platz. Unterwegs wehrt er sich nur.
+func order_return(point: Vector3) -> void:
+	order_move(point)
+	_post = _goal
+
+
 ## Hingehen und bauen oder reparieren, bis dort nichts mehr zu tun ist; danach zurück an die eigene Arbeit.
 func order_build(site: Building) -> void:
+	_post = null
 	_site = site
 	_goal = site.get_aabb().get_center()
 	_start_walk(State.BUILD)
@@ -184,6 +192,11 @@ func order_attack(target: Node3D) -> bool:
 
 func is_attacking() -> bool:
 	return _state == State.ATTACK or (_state == State.MINE and _resume == State.ATTACK)
+
+
+## Läuft sie gerade jemandem hinterher, den sie nicht erreicht?
+func is_chasing() -> bool:
+	return foe() != null and _distance_to_foe(global_position, Combat.box_of(_foe)) > _attack_range
 
 
 ## Steht sie bereit (kein Befehl in Arbeit, kein Kampf)?
@@ -208,33 +221,66 @@ func foe() -> Node3D:
 func _attack(target: Node3D, afterwards: State) -> void:
 	_foe = target
 	_siege = null
+	_chases = false
 	_after_attack = afterwards
 	_start_walk(State.ATTACK)
 
 
-## Von selbst angreifen. Wer dafür seinen Platz verlässt, merkt ihn sich.
+## Von selbst angreifen.
 func _engage(target: Node3D) -> void:
-	var afterwards: State = _after_attack if is_attacking() else State.IDLE if _is_returning() else _state
-	_post = home if home != null else global_position if afterwards == State.IDLE else null
-	_attack(target, afterwards)
+	_place()  # merken, ehe er losläuft: Vielleicht hatte er noch keinen
+	_attack(target, State.IDLE if _is_returning() else _task())
+	_chases = not target is Building
 
 
-## Läuft ihm jemand weg, lässt er ihn irgendwann laufen: Sonst stünde er am Ende allein vor dem Dorf des Gegners. Wer an einem Gebäude war,
-## macht dort weiter, sonst geht es zurück auf seinen Platz.
+## Was er zu tun hat, auch solange er dafür ein Hindernis wegräumt oder kämpft.
+func _task() -> State:
+	var state: State = _resume if _state == State.MINE else _state
+	return _after_attack if state == State.ATTACK else state
+
+
+## Wo er hingehört: wer folgt, zur Figur, eine Wache auf ihren festen Platz, alle anderen dorthin, wo sie zuletzt bereitstanden. Wer vorrückt oder
+## ein Haus angreift, war dort, wo er seinem Ziel bisher am nächsten kam: So zieht ihn auch einer nach dem anderen nicht Stück für Stück davon.
+func _place() -> Vector3:
+	if _task() == State.FOLLOW and is_instance_valid(_leader):
+		return _leader.global_position
+	var house: Node3D = _siege if Combat.is_alive(_siege) else foe()
+	var goal: Variant = Combat.box_of(house).get_center() if house is Building else _march
+	if home != null:
+		_post = home
+	elif _post == null or (goal != null and global_position.distance_to(goal) < (_post as Vector3).distance_to(goal)):
+		_post = global_position
+	return _post
+
+
+## Läuft ihm jemand weg, lässt er ihn irgendwann laufen: Sonst stünde er am Ende allein vor dem Dorf des Gegners.
 func _lets_go() -> bool:
-	if _post == null or _foe is Building or global_position.distance_to(_post) <= CHASE * _sight:
+	if not _chases or global_position.distance_to(_place()) <= CHASE * _sight:
 		return false
-	if Combat.is_alive(_siege):
-		_attack(_siege, _after_attack)
-	else:
-		_goal = _post
-		_start_walk(State.MOVE)
+	_end_fight()
 	return true
 
 
-## Kehrt er gerade auf seinen Platz zurück? Dann greift er nur an, wer ihn trifft, sonst liefe er dem Flüchtenden gleich wieder nach.
+## Der Gegner ist besiegt oder über alle Berge: Er macht weiter, wo er war. Wer nur bereitstand, geht auf seinen Platz zurück.
+func _end_fight() -> void:
+	if Combat.is_alive(_siege):
+		_attack(_siege, _after_attack)
+		return
+	var next: State = _after_attack
+	if next == State.IDLE and _chases:
+		next = State.MOVE
+		_goal = _place()
+	elif next == State.MOVE:
+		_goal = _march
+	elif next == State.BUILD and is_instance_valid(_site):
+		_goal = _site.get_aabb().get_center()
+	_foe = null
+	_start_walk(next)
+
+
+## Kehrt er gerade auf seinen Platz zurück?
 func _is_returning() -> bool:
-	return _state == State.MOVE and _post != null
+	return _state == State.MOVE and _march == null and _post != null
 
 
 ## Steht er bereit, folgt er oder rückt er vor? Dann greift er von selbst an.
@@ -255,10 +301,8 @@ func _call_for_help(attacker: Node3D) -> void:
 ## Ausschau halten: Wer bereitsteht, folgt oder vorrückt, greift das Nächste in Sichtweite an. Wer ein Gebäude angreift, wendet sich
 ## zuerst Kämpfern zu und macht danach dort weiter: Sonst brächte ein einziger Verteidiger den ganzen Trupp um.
 ## Für die Angreifer des Gegner-Volks (raid) entscheidet AiVillage. Kommt einem Raketenschützen sein Ziel zu nah, nimmt er das nächste
-## weiter weg. Ist da keins, wartet er.
+## weiter weg. Ist da keins, wartet er. Wer zu weit von seinem Platz weg ist, bleibt unbehelligt, sonst liefe er einem Flüchtenden gleich wieder nach.
 func _look_out() -> void:
-	if _is_returning():
-		return
 	var siege: Node3D = null
 	var targets: Array[Node3D] = []
 	if _is_on_guard():
@@ -270,6 +314,11 @@ func _look_out() -> void:
 	elif foe() != null and not _is_far_enough(_foe):
 		siege = _siege
 		targets = Combat.targets_of(village.enemies)
+	else:
+		return
+	var place: Vector3 = _place()
+	if global_position.distance_to(place) > (CHASE - 1.0) * _sight:  # näher daran liegt alles, was er sieht, noch diesseits der Grenze
+		targets = targets.filter(func(target: Node3D) -> bool: return Combat.distance_to_box(place, Combat.box_of(target)) <= CHASE * _sight)
 	var found: Node3D = Combat.nearest(targets, global_position, _sight, _min_range)
 	if found != null:
 		_engage(found)
@@ -368,13 +417,7 @@ func _physics_process(delta: float) -> void:
 				_walk(delta)
 		State.ATTACK:
 			if not Combat.is_alive(_foe):
-				if Combat.is_alive(_siege):
-					_attack(_siege, _after_attack)
-				else:
-					_foe = null
-					if _march != null:
-						_goal = _march  # stand auf dem Gegner
-					_start_walk(_after_attack)
+				_end_fight()
 			else:
 				var box: AABB = Combat.box_of(_foe)
 				_goal = box.get_center()
@@ -522,6 +565,7 @@ func _give_up() -> void:
 	super()
 	if _state == State.MOVE:
 		_state = State.IDLE  # kommt nicht hin: bleibt stehen, wo er ist
+		_post = null
 	elif _state == State.FOLLOW or _state == State.BUILD or _state == State.ATTACK or _state == State.FLEE:
 		_start_walk(_state)  # Befehl nicht vergessen: weiter versuchen
 

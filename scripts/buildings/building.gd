@@ -486,11 +486,6 @@ func way(start: Vector3i, goal: AABB, arrive: float, is_solid: Callable, blocked
 	return null
 
 
-## Steht diese Stelle auf der Karte dieses Tors? Ein Loch, das jemand nach dem Zeichnen gegraben hat, fehlt darauf.
-func knows(cell: Vector3i) -> bool:
-	return _map != null and _map.knows(cell)
-
-
 ## Baufortschritt nach seconds Arbeit; mehrere Arbeiter rufen das jeder für sich auf.
 static func progress_after(current: float, seconds: float, time_needed: float) -> float:
 	if time_needed <= 0.0:

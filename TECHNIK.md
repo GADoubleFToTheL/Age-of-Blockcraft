@@ -114,7 +114,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Ende der Sicht wie ausgeschnitten vor dem Himmel. Beginn und Ende (`haze_range`) nimmt `Daylight` aus der Umgebung der Kamera, in der Karte also aus ihrer eigenen.
 - **Nacht in der Karte:** `map_ground` ist dort nachts das Blau, in dem Boden, Seen und Dunst liegen, sonst überall weiß. Häuser und Leute behalten ihre Farben
   und heben sich deshalb ab. Beim Boden bekommt der Schatten die Farbe ganz, das Mondlicht nur halb, und im Schein einer Lampe ist sie weg. Sand und Schnee
-  nehmen nur wenig davon an, sonst sähen sie aus wie Wasser. Helles und Warmes wird nachts auch kaum grauer (`sandy` in `blocks.gdshader`, in beiden Ansichten),
+  nehmen nur wenig davon an, sonst sähen sie aus wie Wasser. Helles und Warmes wird nachts auch kaum grauer (`block_by_night` in `skylight.gdshaderinc`, in beiden Ansichten und in der Hand),
   sonst läse man Sand als Schnee. In der Dämmerung sind Sonne und Mond aus oder werfen lange Schatten: `Daylight.ground_light` rechnet
   aus, wie viel Licht dem Land gegen die Nacht fehlt, die Belichtung der Karte gleicht es aus, und `map_lamp` dämpft die Lampen am Boden um dasselbe.
 - **Dunkel unter der Erde:** `SkyMap` (`sky_map.gd`) merkt sich jede Blocksäule, deren oberster gewachsener Block fehlt, und rechnet daraus ein Bild von

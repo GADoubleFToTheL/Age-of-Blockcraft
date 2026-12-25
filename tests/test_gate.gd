@@ -7,8 +7,10 @@ const CARRIER: Dictionary = {"health": 25.0, "speed": 4.0, "jobs": {"stone": {}}
 
 
 class FlatLand extends WorldGenerator:
-	func get_height(_x: int, _z: int) -> int:
-		return -1
+	var hills: Dictionary = {}  # Spalte -> oberster gewachsener Block
+
+	func get_height(x: int, z: int) -> int:
+		return hills.get(Vector2i(x, z), -1)
 
 
 ## Flaches Gelände: fester Boden unter y = 0, dazu Mauern (Spalte -> Höhe). Merkt sich, was jemand abbaut.
@@ -245,21 +247,35 @@ func test_behind_a_wall_people_walk_around_to_the_gate() -> void:
 	assert_float(foe.global_position.z).is_less(29.0)
 
 
-## Beim Sammeln hat er sich dicht an der Mauer eingegraben. Dieses Loch kennt die Karte des Tors nicht: Er gräbt sich zur Seite heraus, nicht
-## unter der Mauer hindurch, obwohl das kürzer wäre. Nur wenn das nichts hilft, tut er es doch.
-func test_nobody_digs_through_the_wall_out_of_a_hole() -> void:
+## Beim Sammeln hat er sich dicht an der Mauer eingegraben: Er gräbt sich zur Seite heraus, nicht unter der Mauer hindurch, obwohl das kürzer
+## wäre. Nur wenn das nichts hilft, tut er es doch, und wer bloß irgendwohin gehen soll, nie. Fremde hält sie nicht auf.
+func test_nobody_digs_through_the_own_wall_out_of_a_hole() -> void:
 	_ring()
 	_world.walls[Vector2i(0, 31)] = -2
-	var man: Villager = _unit(_village, Vector3(0.5, -2, 31.5), CARRIER)
-	man._goal = Vector3(0.5, 0, 26.5)
 	var hole := Vector3i(0, -2, 31)
-	var digs_to := func() -> int: return Walker.dig_cell(hole, AABB(man._goal, Vector3.ZERO), _world.is_solid, man._spared_columns(hole), man._dig_seen).z
-	assert_int(digs_to.call()).is_equal(30)  # ohne Tor bleibt nur die Mauer
-	_gate()
-	man._dig_seen.clear()
-	for i: int in 3:
-		assert_int(digs_to.call()).is_not_equal(30)
-	assert_bool(range(12).any(func(_i: int) -> bool: return digs_to.call() == 30)).is_true()
+	var digs_through := func(village: Village, state: Walker.State, tries: int) -> bool:
+		var man: Villager = _unit(village, Vector3(0.5, -2, 31.5), CARRIER)
+		man._goal = Vector3(0.5, 0, 26.5)
+		man._state = state
+		return range(tries).any(func(_i: int) -> bool:
+			return Walker.dig_cell(hole, AABB(man._goal, Vector3.ZERO), _world.is_solid, man._spared_columns(hole), man._dig_seen).z == 30)
+	assert_bool(digs_through.call(_village, Walker.State.WALK, 3)).is_false()
+	assert_bool(digs_through.call(_village, Walker.State.WALK, 15)).is_true()
+	assert_bool(digs_through.call(_village, Walker.State.MOVE, 100)).is_false()
+	assert_bool(digs_through.call(_enemy, Walker.State.MOVE, 1)).is_true()
+
+
+## Ohne Tor kommt nicht hinein, wen man hineinschickt: Er bleibt davor stehen, statt die Mauer einzureißen.
+func test_without_a_gate_the_own_wall_stays_whole() -> void:
+	_ring()
+	for x: int in range(-2, 2):
+		_world.walls[Vector2i(x, 0)] = 3
+	var man: Villager = _unit(_village, Vector3(0.5, 0, 34.5))
+	man.order_move(Vector3(0.5, 0, 26.5))
+	await _run(12.0)
+	assert_array(_world.dug).is_empty()
+	assert_bool(man.is_idle()).is_true()
+	assert_float(man.global_position.z).is_between(31.0, 36.0)
 
 
 func test_the_gate_draws_a_new_map_when_the_wall_has_changed() -> void:
@@ -345,6 +361,7 @@ func test_people_do_not_dig_through_the_wall_towards_a_steep_hill() -> void:
 	for x: int in range(-2, 3):
 		for z: int in range(38, 43):
 			_world.walls[Vector2i(x, z)] = 5
+			(_world.generator as FlatLand).hills[Vector2i(x, z)] = 4
 	var man: Villager = _unit(_village, Vector3(0.5, 0, 25.5), CARRIER)
 	man.order_move(Vector3(0.5, 5, 40.5))
 	await _run(60.0)

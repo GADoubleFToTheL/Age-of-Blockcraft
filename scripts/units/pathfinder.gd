@@ -75,10 +75,6 @@ func is_grown() -> bool:
 	return _open_cells.is_empty() or _done.size() >= MAP_NODES
 
 
-func knows(cell: Vector3i) -> bool:
-	return _done.has(cell)
-
-
 ## Untersucht so viele weitere Zellen.
 func grow(nodes: int) -> void:
 	if is_grown():

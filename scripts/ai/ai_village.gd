@@ -18,6 +18,7 @@ const SITE_SEARCH_RADIUS: int = 12  ## so weit um den Wunschort wird nach ebenem
 const SITE_STEP: int = 5  ## Raster der Bauplätze ums Hauptlager
 const POST_RADIUS: float = 4.0  ## so nah an der Dorfmitte steht der Anführer, wenn nichts los ist: Von außerhalb seines Schutzkreises (34) trifft ihn dort kein Bogen (30)
 const RAID_PAUSES: float = 3.0  ## so viele Pausen ("pause" bei "attack") dauert ein Angriff höchstens
+const LET_GO: float = 1.5  ## so viele Umkreise ("defend_radius") von der Dorfmitte weg lassen die Wachen einen Eindringling laufen
 
 var village: Village
 var center: Vector3  ## Mitte des Dorfes (Bauplatz des Start-Lagers)
@@ -459,13 +460,18 @@ func _command_soldiers(more_coming: bool) -> void:
 	var foes: Array[Node3D] = Combat.targets_of(village.enemies)
 	# Ohne Typ: Gefallene sind hier schon gelöscht, und Gelöschtes darf nicht in einen Parameter mit Typ.
 	village.raid = village.raid.filter(func(soldier: Variant) -> bool: return Combat.is_alive(soldier))
+	var defend_radius: float = float(_attack.get("defend_radius", 30.0))
 	var home: Array[Villager] = []  # Soldaten im Dorf, die gerade nicht kämpfen
 	for node: Node3D in village.units:
 		var soldier := node as Villager
-		if soldier.can_fight() and not soldier in village.raid and not soldier.is_attacking():
+		if not soldier.can_fight() or soldier in village.raid:
+			continue
+		if not soldier.is_attacking():
 			home.append(soldier)
+		elif soldier.is_chasing() and soldier.global_position.distance_to(center) > LET_GO * defend_radius:
+			soldier.order_return(center)  # sonst lockte man alle Wachen vom Dorf weg, bis vor die eigenen Türme
 	# Verteidigung: Feinde (Einheiten, Figur) nahe der Dorfmitte greifen alle freien Soldaten an.
-	var intruder: Node3D = Combat.nearest(Combat.targets_of(village.enemies, false), center, float(_attack.get("defend_radius", 30.0)))
+	var intruder: Node3D = Combat.nearest(Combat.targets_of(village.enemies, false), center, defend_radius)
 	if intruder != null:
 		for soldier: Villager in home:
 			soldier.order_attack(intruder)

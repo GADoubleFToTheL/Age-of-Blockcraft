@@ -22,3 +22,8 @@ float skylight(vec3 spot) {
 }
 
 vec3 by_night(vec3 color) { return mix(color, vec3(dot(color, vec3(0.2126, 0.7152, 0.0722))), night_grey); } // nachts sieht man weniger Farbe
+
+// Dasselbe für Blöcke: Sand behält seine Wärme, sonst läse man ihn als Schnee
+float paleness(vec3 color) { return smoothstep(0.25, 0.55, dot(color, vec3(0.2126, 0.7152, 0.0722))); }
+float sandiness(vec3 color) { return 0.7 * paleness(color) * smoothstep(0.0, 0.15, color.r - color.g); }
+vec3 block_by_night(vec3 color) { return mix(by_night(color), color, sandiness(color)); }
