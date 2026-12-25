@@ -505,6 +505,8 @@ Vier Keulenkämpfer gegen drei eigene: ohne Turm -0,53 (-0,57), mit einem Turm +
 und die drei eigenen blieben alle am Leben. Das Lager hatte jedes Mal noch 100 %
 Vier Keulenkämpfer, niemand daheim: ein Turm vor dem Lager -0,46 (-0,32), zwei +0,63 (+0,69), einer neben dem Lager -0,43. Allein steht er rund 40 s
 Acht Keulenkämpfer (Minute 29), niemand daheim, ein Turm: -0,89, er steht 21 s
+Sechs Keulen und vier Speere (Minute 34) gegen sechs eigene Keulen, je zwei Läufe: ohne Turm -0,85, mit einem -0,44, mit zweien +0,31 und -0,64.
+Gerechnet war: bis drei Türme verloren. Der größere Angriff bleibt also auch mit Turm gefährlich
 Ohne die Regel „zuerst auf den Turm, der sie erreicht“: ein Turm neben dem Lager +1,00 in 70 s. Sie schlugen weiter auf das Lager ein (noch 83 %), der Turm
 bekam keinen Schlag ab. Standen die eigenen Leute direkt am Lager, ging es sogar ohne Turm +1,00 aus: Wer auf ein Haus schlägt, wehrt sich nicht
 ## tempo.gd, TEIL=turm PAARE=10 SEK=3: Rechenzeit von zwölf Türmen in einem Dorf mit 200 Leuten (erlaubt waren 3 %)
