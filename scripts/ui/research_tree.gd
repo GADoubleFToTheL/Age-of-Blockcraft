@@ -77,7 +77,9 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 	_frame.custom_minimum_size = WINDOW
 	_frame.head.add_theme_constant_override("separation", 14)
 	if hero == null:
-		_points = _add_amount("Forschungspunkte", load("res://assets/ui/points.png"))
+		var rare: Array = items.values().filter(func(item: Dictionary) -> bool: return float(item.get("research_value", 0.0)) > 0.0)
+		_points = _add_amount("Forschungspunkte bringen die Denkerhütte, Ziele und\nseltene Rohstoffe im Dorf-Vorrat (%s)" % ", ".join(
+			rare.map(func(item: Dictionary) -> String: return item["name"])), load("res://assets/ui/points.png"))
 		for item_id: String in ["mana", "crystal"] if magic else []:
 			_amounts[item_id] = _add_amount(items[item_id]["name"], ItemSlot.icon_of(items[item_id]))
 		var data: Array = [GameData.BUILDINGS_PATH, GameData.UNITS_PATH, GameData.RECIPES_PATH].map(GameData.load_json)
