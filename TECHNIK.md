@@ -67,17 +67,25 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Tageszeit:** `Daylight` (`daylight.gd`, legt `world.gd` an) zählt die Uhr und stellt in jedem Bild Sonne oder Mond (dasselbe Licht), Umgebungslicht,
   Dunst und Belichtung (nachts in der Karte heller, dazu der Regler „Helligkeit“), elfmal je Sekunde auch den Himmel (`assets/sky/sky.gdshader`),
   nach der Tabelle in `data/daylight.json`. Zwischen zwei Zeilen wird überblendet. `hold(0.35)` hält die Uhr mittags an: So machen es die
-  Leistungs-Probe und alle Drehbücher, sonst wären Bilder und Messungen nicht vergleichbar. `horizon` ist zugleich die Farbe des Dunstes, darum
-  bleibt der Rand der Welt unsichtbar. Wer wissen will, wie dunkel es draußen ist, fragt `night` (0 = Tag, 1 = Nacht).
+  Leistungs-Probe und alle Drehbücher, sonst wären Bilder und Messungen nicht vergleichbar.
+  Wer wissen will, wie dunkel es draußen ist, fragt `night` (0 = Tag, 1 = Nacht).
   Ab 0,5 ist Nacht: `World._process` stellt dann `Village.night_reach` um, und danach richten sich die freien Leute (`_find_work` in `villager.gd`: zuerst nur
   nahe am Lager, sonst wie am Tag).
+- **Dunst:** `assets/sky/haze.gdshaderinc` rechnet den klaren Himmel samt Schein der Sonne (`clear_sky`), für den Himmel selbst und für alles, was in der
+  Welt steht: `FOG = haze(Ort - CAMERA_POSITION_WORLD);`. So hat es ganz im Dunst genau die Farbe, die der Himmel dahinter hat. Ein neuer Shader für etwas in
+  der Welt braucht diese Zeile, sonst nimmt es Godots eigenen Dunst in der Farbe des Horizonts und steht am Ende der Sicht wie ausgeschnitten vor dem Himmel.
+  Blöcke, die ganz im Dunst liegen, zeichnet `blocks.gdshader` nicht: Sie schnitten sonst Kanten in tiefe Wolken. Beginn und Ende (`haze_range`) nimmt
+  `Daylight` aus der Umgebung der Kamera, in der Karte also aus ihrer eigenen.
+- **Nacht in der Karte:** `map_ground` färbt nur den Boden und nur dort (`#ifdef MAP`). Häuser und Leute behalten ihre Farben und heben sich deshalb ab. Der Schatten
+  bekommt die Farbe ganz, das Mondlicht nur halb, und im Schein einer Lampe ist sie weg.
 - **Dunkel unter der Erde:** `SkyMap` (`sky_map.gd`) merkt sich jede Blocksäule, deren oberster gewachsener Block fehlt, und rechnet daraus ein Bild von
   oben: ab welcher Höhe eine Säule freien Himmel hat und wie weit es sonst bis zur nächsten Öffnung ist. `skylight()` in
   `assets/skylight.gdshaderinc` macht daraus die Helligkeit an einem Bildpunkt, `SkyMap.openness` rechnet dasselbe für einen Ort. Ein neuer Shader für
   etwas, das in der Welt steht, nimmt sein `AO` mal `skylight(Ort)` und schickt seine Farbe durch `by_night`, sonst leuchtet es im Stollen heraus.
   Häuser zeigt deshalb `house.gdshader` statt des Materials aus der Datei. Waffen und alles in der Hand teilen sich das Licht an der Kamera
-  (`Models.shade`). Die Lampe der Figur hängt an `Daylight`. Was ein Drehbuch mit `_tool` an `WorldAccess` vorbei gräbt, sieht `SkyMap` nicht: Dort bleibt
-  es hell.
+  (`Models.shade`). Die Lampe der Figur hängt an `Daylight`. Sie geht nach `SkyMap.gloom` an, also schon im engen Einstieg unter freiem Himmel, und wird
+  tiefer unten schwächer (`deep`), sonst wäre es dort heller als am Eingang. In der Karte hängt sie drei Blöcke über der Figur (`map_energy`,
+  `map_range`). Was ein Drehbuch mit `_tool` an `WorldAccess` vorbei gräbt, sieht `SkyMap` nicht: Dort bleibt es hell.
 - **Kampf:** Regeln in `combat.gd`, gemeinsam für Figur, Einheiten und Gebäude. `Combat.targets_of` liefert eine neue Liste, über die man
   gefahrlos laufen kann, während Ziele sterben. Alle Lebensbalken sind ein und dasselbe Netz mit eigenen Werten je Balken
   (`assets/ui/health_bar.gdshader`), damit viele zusammen kaum etwas kosten. Wer Gegner ist, sagt `Village.is_foe`.
@@ -222,6 +230,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Ob es flüssig läuft, lässt sich ohne Grafikkarte nicht sagen, nur ob etwas mehr Rechenzeit braucht als vorher.
 - Himmel im Dunst verschwinden lassen: `fog_sky_affect = 1` (so macht es die Karte). Eine Hintergrundfarbe (`BG_COLOR`) passt nie zum Dunst,
   weil Godot sie bei eingeschaltetem Dunst zweimal umrechnet: Sie wird deutlich dunkler.
+- `fog_aerial_perspective` hilft nicht gegen Hügel, die vor dem Himmel stehen: Es nimmt ein unscharfes Bild des ganzen Himmels, sie bleiben als hellere Umrisse stehen.
+- `source_color` wirkt bei globalen Shader-Werten nicht. Farben also schon umgerechnet hineingeben: `color.srgb_to_linear()`.
 - Umgebungslicht ist eine feste Farbe, nicht der Himmel: Sonst ist Stein im Schatten hellblau. Was nur ohne Sonne dunkler sein soll, gehört im Shader in
   `AO` (so die festen Seitenhelligkeiten der Blöcke). Das trifft allein das Umgebungslicht, Sonne und Lampen zeichnen ihre Kanten selbst.
 - Block-Bilder: 256 breit, Fassungen untereinander, dazu `<name>_n.png` als Relief (rot und grün Neigung, blau Rauheit). Jedes Bild hat eine gerade Zahl

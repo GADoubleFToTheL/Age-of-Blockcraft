@@ -407,23 +407,28 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 
 - **Ein Tag dauert 15 Minuten.** Ein neues Spiel beginnt am Morgen. Der Spielstand merkt sich die Tageszeit, Stände von früher beginnen am Morgen.
 - Die Sonne wandert von Osten über Süden nach Westen und die Schatten mit ihr: morgens golden, mittags weiß, abends orange, in der Dämmerung violett
-  und ohne Sonne. Dicke Haufenwolken ziehen über den Himmel, ihre helle Seite zeigt immer zu Sonne oder Mond. Der Dunst in der Ferne hat immer die Farbe
-  des Horizonts.
+  und ohne Sonne. Sie glüht in der Mitte weiß und färbt den Himmel um sich: mittags klein und hell, morgens und abends groß und warm. Dicke Haufenwolken
+  ziehen über den Himmel und verdecken Sonne, Mond und Sterne. Ihre helle Seite zeigt immer zu Sonne oder Mond, dicht vor der Sonne glüht ihr Rand.
+- Was am Ende der Sicht im Dunst verschwindet, geht in genau die Farbe über, die der Himmel dahinter hat: Hügel lösen sich auf, statt als Umriss davor zu stehen.
 - Das Menü (Esc) hält auch die Sonne an, die Karte nicht.
 - **Nach der Dämmerung kommt die Nacht:** blau, mit Mond, Mondschatten und Sternen. Ohne Sonne sind rund 3:40 von 15 Minuten, tiefe Nacht davon 2:15.
-  Sie ist nie schwarz: Den Weg vor den Füßen und jeden Gegner in der Nähe erkennt man auch ohne Lampe. In der Karte ist das Bild nachts gut ein Drittel
-  heller, denn dort muss man führen können. Der Regler „Helligkeit“ (6f) macht alles Dunkle heller oder dunkler, am Tag ändert er nichts.
+  Sie ist nie schwarz: Den Weg vor den Füßen und jeden Gegner in der Nähe erkennt man auch ohne Lampe. In der Karte liegt der Boden nachts tiefblau mit satten
+  Schatten, Leute und Häuser heben sich hell davon ab, und um jedes Licht liegt ein warmer Fleck: Dort muss man führen können. Der Regler „Helligkeit“ (6f)
+  macht alles Dunkle heller oder dunkler, am Tag ändert er nichts.
 - **In den Dörfern gehen in der Dämmerung die Lichter an**, auch beim Gegner: Laternen, Herdfeuer und Öfen leuchten warm, Schrein und Runentisch blau.
   So findet man nachts jedes fertige Haus, aus der Karte und zu Fuß. Baustellen bleiben dunkel, die Werkbank hat kein Licht. Wo es sitzt, steht als `"light"` in `data/buildings.json`.
 - **Fackeln** stellt man selbst auf: drei Stück aus Holz über Stock, sobald „Feuer“ erforscht ist. Man setzt sie wie einen Block auf festen Boden, auch auf Holz, nicht auf Laub. Zeigt man
-  auf eine Wand, steht sie an deren Fuß (bis zu drei Blöcke tiefer). Ein Schlag nimmt sie zurück. Sie leuchtet immer, gut fünf Blöcke weit, im Freien und im Stollen, am hellen Tag im Freien nur schwach. Leute, Pfeile und Klicks in der
+  auf eine Wand aus Blöcken, steht sie an deren Fuß (bis zu drei Blöcke tiefer), bei einem Haus sagt ein Hinweis, dass sie auf den Boden gehört.
+  Der kürzeste Klick nimmt sie zurück. Sie leuchtet immer, gut fünf Blöcke weit, im Freien und im Stollen, am hellen Tag im Freien nur schwach. Leute, Pfeile und Klicks in der
   Karte gehen hindurch, und neben ihr wachsen Bäume nach. Auf dem Platz eines gefällten Baums hält sie ihn nur auf, bis sie weg ist.
   Freie Leute graben nicht unter ihr. Wer selbst den Boden darunter weggräbt oder ein Haus darüberbaut, verliert sie; eine Sprengung bringt sie in den Rucksack. Der Gegner stellt keine auf.
 - Am ersten Abend jedes Spielstarts sagt ein Hinweis, dass Fackeln Licht machen und freie Leute nahe am Lager bleiben, aber nur, solange keine Fackel steht.
 - Auf die Arbeit wirkt nur die Nacht: Freie Leute suchen sie sich dann zuerst nahe am Lager (2b). Am Kampf ändern Tageszeit und Dunkelheit nichts.
 - **Unter der Erde ist es dunkel.** In Treppe und Stollen nimmt das Licht hinter dem letzten Stück Himmel über fünf Blöcke ab. Tief unten ist es zu
   jeder Tageszeit gleich dunkel. Offene Gruben, Krater, der Platz unter Laub und selbst gebaute Hütten bleiben so hell wie draußen.
-- Im Dunkeln trägt die Figur Licht: Ein warmer Schein von rund 8 Blöcken geht von selbst an, unter der Erde und nachts, und im Hellen wieder aus.
+- Im Dunkeln trägt die Figur Licht: Ein warmer Schein von rund 8 Blöcken geht von selbst an, nachts und unter der Erde, und im Hellen wieder aus. In einem
+  engen Schacht oder Einstieg ist er schon da, sobald der Kopf unter dem Boden ist, in einer weiten Grube bleibt er am Tag aus. Tief unten ist er schwächer: Auf dem
+  Weg hinunter wird es immer dunkler, nie wieder heller.
 - Alle Zahlen und Farben stehen in `data/daylight.json`, eine Zeile je Tageszeit.
 
 ## 6h. Einführung: „Nächster Schritt“

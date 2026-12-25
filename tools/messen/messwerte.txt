@@ -338,6 +338,17 @@ ohne Schatten der Modelle Weite 6 +7,0 und +10,5 %, Weite 5,5 +6,7 %, dazu ohne 
 Anfang vorher 2,1 / 1,8, jetzt 2,2 / 1,8; 80 Leute 6,3 / 5,3, jetzt 5,8 / 4,9; 140 Leute 8,1 / 8,2, jetzt 8,1 / 7,2; 200 Leute 9,8 / 9,0, jetzt 9,9 / 9,4:
 alle Größen mit Leuten zusammen -3 %, Streuung rund 10 %, also nicht messbar langsamer. is_solid allein: 437 Nanosekunden je Frage vorher, 395 jetzt
 
+# Himmel, Dunst und Nacht, Feinschliff (Fahrplan 4.1 und 4.2, 25. Dezember 2026), Bildwerte 0 bis 255, vorher = 67909f2
+## Karte bei Nacht, Zoom 35, dieselbe Stelle vorher / jetzt
+Wiese im Mondlicht 75,99,101 / 38,77,94, im Schatten 28,40,45 / 4,21,37. Dämmerung 72,90,70 / 45,66,76. Morgen und Abend gleich
+Leute gegen den Boden dahinter, eigene / Angreifer (Soll 1,3): Nacht 1,37 / 2,13, Dämmerung 1,41 / 1,36. Je dunkler "map_ground", desto mehr heben sie sich ab.
+Steht jemand im Schein der Figur, sinkt es: "map_range" 10 statt 7 gab nachts 1,27 / 1,70
+Regler „Helligkeit“ auf 200 %, Belichtung am Abend (18 Uhr): vorher 1,21, jetzt 1,00
+## Treppe in den Fels bei Tag, Mittel des Bilds auf Stufe 1, 2, 3, 4, 5, 7, 10, 13, 16 (von 101 vor dem Eingang)
+vorher 96, 56, 48, 46, 58, 77, 91, 89, 91; jetzt 96, 88, 82, 81, 81, 78, 73, 71, 72
+## Nur der Himmel, bildfüllend 960x540, Prozessorzeit je Bild mit einem Faden (LP_NUM_THREADS=1), Mitte aus 9 Wechseln zu je 12 Bildern, vorher / jetzt
+07 Uhr 92,5 / 92,5 ms, 12 Uhr 84,2 / 83,3, 0 Uhr 105,0 / 101,7: nicht teurer. Nach der Uhr gemessen streut derselbe Vergleich auf dem vollen Rechner zwischen -37 und +16 %
+
 # Einführung „Nächster Schritt“ (Fahrplan 2.7, Dezember 2026)
 ## einfuehrung.gd, je ein Lauf, 20 Sekunden Bedenkzeit je Schritt, Stufe Mittel. Fertig nach Minute: Lager, Forschung, Kaserne, Soldat, Hütte
 Normal, Krieger   2:15  6:21  8:30  9:30 10:58
