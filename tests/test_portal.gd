@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 const WORLD: PackedScene = preload("res://scenes/world.tscn")
 const DATA: Dictionary = {"name": "Großes Portal", "size": [7, 6, 3], "build_time": 10.0, "health": 100.0, "model": [{"part": "great_portal"}],
-	"opens": "portal", "portal": {"seconds": 300.0}}
+	"opens": "portal", "portal": {"seconds": 300.0, "light": {"at": [0, 2.5, 0.8], "color": "#73dbff", "energy": 3.0, "range": 10.0}}}
 
 var _world: Node
 var _own: Village
@@ -50,7 +50,9 @@ func _start(mode: String = "normal", load_save: bool = false) -> void:
 func _place(village: Village) -> Portal:
 	var data: Dictionary = (_world._buildings_data["great_portal"] as Dictionary).duplicate()
 	data.erase("cost")
-	var building: Building = BuildMode.place("great_portal", data, Vector3i(20 if village == _own else 160, 20, 10), village, null, null, _world.get_node("Buildings"), true)
+	var x: int = 20 if village == _own else 160
+	var at := Vector3i(x, _world._world_access.generator.get_height(x, 10) + 1, 10)
+	var building: Building = BuildMode.place("great_portal", data, at, village, null, null, _world.get_node("Buildings"), true)
 	_world._on_building_placed(building)
 	building.add_work(9999.0)
 	return building.portal
@@ -70,8 +72,11 @@ func _bare(as_site: bool = false) -> Portal:
 	return building.portal
 
 
+## Leuchtet es?
 func _light(portal: Portal) -> bool:
-	return (portal.building.find_child("light", true, false) as Node3D).visible
+	portal._process(0.0)
+	assert_bool(portal._beam.visible).is_equal(portal._lamp.visible)
+	return portal._beam.visible
 
 
 func test_it_is_switched_on_once_and_only_when_finished() -> void:
@@ -86,8 +91,9 @@ func test_it_is_switched_on_once_and_only_when_finished() -> void:
 	portal._process(1000.0)
 	assert_array(heard).is_empty()
 	portal.start()
+	portal._process(50.0)
 	assert_bool(_light(portal)).is_true()
-	portal._process(100.0)
+	portal._process(50.0)
 	portal.start()  # ein zweiter Klick stellt die Uhr nicht zurück
 	assert_float(portal.left).is_equal(200.0)
 	assert_str(portal.building.demolish_problem()).is_equal("Erst wenn die fünf Minuten um sind")
@@ -189,8 +195,11 @@ func test_a_destroyed_portal_wins_nothing_and_can_be_built_again() -> void:
 func test_the_portal_of_the_enemy_is_lost_after_five_minutes() -> void:
 	_start()
 	var portal: Portal = _place(_foe)
+	var sounds: Sounds = Sounds._get_node()
+	sounds._last.clear()
 	portal.start()
 	assert_str(_hud()._hint.text).is_equal("%s: Das Große Portal läuft. Zerstöre es in fünf Minuten!" % _foe.name)
+	assert_dict(sounds._last).contains_keys([["portal_start", sounds.get_instance_id()], ["raid", sounds.get_instance_id()]])  # Horn und Alarmglocke
 	portal._process(48.0)
 	assert_str(_hud()._foe_portal_label.text).starts_with("Portal (%s): 4:12 · " % _foe.name).contains(" Blöcke, ")
 	assert_bool(_hud()._portal_label.visible).is_false()
@@ -297,3 +306,89 @@ func test_a_world_without_an_end_goes_on() -> void:
 	foe._process(300.0)
 	assert_str(_world._reported).is_empty()
 	assert_str(_hud()._hint.text).is_equal("%s: Das Große Portal stand fünf Minuten." % _foe.name)
+
+
+## Erst geht der Ring auf, dann schießt die Säule hinauf, und kurz ist alles heller. Genauso am Ende.
+func test_the_light_comes_in_steps() -> void:
+	var portal: Portal = _bare()
+	portal.start()
+	portal._process(Portal.OPENING * 0.6)
+	assert_array([portal._lamp.visible, portal._beam.visible]).is_equal([true, false])
+	portal._process(Portal.OPENING * 0.6)
+	assert_bool(portal._beam.visible).is_true()
+	var burst: float = portal._lamp.light_energy
+	portal._process(50.0)
+	portal._process(0.1)
+	var calm: float = portal._lamp.light_energy
+	assert_float(burst).is_greater(calm * 1.5)
+	portal._process(portal.left - 0.1)
+	portal._process(0.2)
+	assert_float(portal._lamp.light_energy).is_greater(burst)
+	portal._process(50.0)
+	portal._process(0.1)
+	assert_float(portal._lamp.light_energy).is_equal_approx(calm, 0.001)  # leuchtet ruhig weiter
+
+
+## Mehr als drei Blitze je Sekunde sind gefährlich. Hier ist es einer, und nur in den letzten 30 Sekunden.
+func test_it_beats_once_per_second() -> void:
+	var beats: Array[float] = []
+	for i: int in range(1, 6000):
+		var now: float = i / 120.0
+		if Portal.pulse(now) > Portal.pulse(now - 1.0 / 120.0) and Portal.pulse(now) >= Portal.pulse(now + 1.0 / 120.0):
+			beats.append(now)
+	assert_int(beats.size()).is_between(28, 32)
+	for i: int in range(1, beats.size()):
+		assert_float(beats[i] - beats[i - 1]).is_greater(0.8)
+
+
+## Fällt es, reißt die Säule von unten her ab, statt einfach weg zu sein. Von einem, das aus war, bleibt nichts.
+func test_the_column_breaks_off() -> void:
+	for on: bool in [true, false]:
+		var portal: Portal = _bare()
+		if on:
+			portal.start()
+			portal._process(5.0)
+		var beam: MeshInstance3D = portal._beam
+		portal.building.take_damage(999.0)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		assert_bool(is_instance_valid(beam)).is_equal(on)
+		await get_tree().create_timer(Portal.BREAKING + 0.2).timeout
+		assert_bool(is_instance_valid(beam)).is_false()
+
+
+## Nur wer in der Nähe ist, hört es summen, und bis zum Ende schwillt es an.
+func test_it_hums() -> void:
+	_start()
+	var portal: Portal = _place(_own)
+	var near := Vector3(23.5, maxf(portal.building.global_position.y, _world._world_access.generator.get_height(23, 20) + 3.0), 20.5)
+	_world._player._place_head(near)
+	assert_str(_world._surroundings()).is_not_equal("portal_hum")
+	portal.start()
+	assert_str(_world._surroundings()).is_equal("portal_hum")
+	assert_float(portal.swell()).is_equal(0.0)
+	portal._process(299.0)
+	assert_float(portal.swell()).is_equal_approx(Portal.SWELL, 0.1)
+	var hum: AudioStreamPlayer = Sounds._get_node()._loops["portal_hum"]
+	Sounds.surround("portal_hum")
+	var before: float = hum.get_meta("volume")
+	Sounds.surround("portal_hum", portal.swell())
+	assert_float(hum.get_meta("volume") - before).is_equal_approx(Portal.SWELL, 0.1)
+	Sounds.surround("")
+	portal._process(2.0)
+	assert_float(portal.swell()).is_equal(0.0)
+	assert_str(_world._surroundings()).is_equal("portal_hum")  # geschafft: Es leuchtet und summt weiter
+	_world._player._place_head(near + Vector3.UP * 60.0)
+	assert_str(_world._surroundings()).is_not_equal("portal_hum")
+
+
+## In den letzten 30 Sekunden wird die Zeile größer.
+func test_the_clock_grows_at_the_end() -> void:
+	_start()
+	_place(_own).start()
+	_place(_foe).start()
+	var sizes := func() -> Array: return [_hud()._portal_label, _hud()._foe_portal_label].map(func(label: Label) -> int: return label.get_theme_font_size(&"font_size"))
+	assert_array(sizes.call()).is_equal([Hud.CLOCK_SIZE, Hud.CLOCK_SIZE])
+	for village: Village in [_own, _foe]:
+		Portal.running(village)._process(299.9)
+	assert_array(sizes.call()).is_equal(Hud.CLOCK_GROWS)

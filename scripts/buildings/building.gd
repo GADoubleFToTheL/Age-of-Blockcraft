@@ -205,7 +205,7 @@ func load_state(state: Dictionary) -> void:
 	_recipe_time = float(state.get("recipe_time", 0.0))
 	waiting = clampi(int(state.get("waiting", 0)), 0, (data.get("spawns", []) as Array).size())
 	if portal != null:
-		portal.left = float(state.get("portal", Portal.OFF))
+		portal.load_state(float(state.get("portal", Portal.OFF)))
 	_show_progress()
 	Combat.show_health(_health_bar, health / max_health, village)
 
@@ -226,11 +226,17 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 	if Sounds.at("building_destroyed" if health <= 0.0 else "hit_building", global_position) and health > 0.0 and attacker != null:
 		Effects.knock(get_aim_aabb(), attacker.global_position + Vector3.UP)
 	if health <= 0.0:
-		Effects.collapse(_model, get_aim_aabb())
+		_sink()
 		if village != null:
 			village.remove_building(self)
 		destroyed.emit()
 		queue_free()
+
+
+func _sink() -> void:
+	if portal != null:
+		portal.break_off()
+	Effects.collapse(_model, get_aim_aabb())
 
 
 ## Was Abreißen dem Dorf zurückgibt: eine Baustelle alles, ein fertiges Haus den Anteil "demolish_share" (work.json), je Rohstoff abgerundet.
@@ -267,7 +273,7 @@ func demolish() -> Dictionary:
 	else:
 		Sounds.ui("build")
 	health = 0.0
-	Effects.collapse(_model, get_aim_aabb())
+	_sink()
 	village.remove_building(self)
 	queue_free()
 	return back

@@ -83,6 +83,10 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   sie wie jeden Soldaten `Unit._lets_go`, nur dass sie einen festen Platz am Feuer haben (`Unit.home`), von dem aus es zählt.
 - **Offene Gebäude:** Mit `"solid"` in den Daten stößt man nur gegen die genannten Kästen, sonst gegen den ganzen Grundriss. Wo zwischen ihnen ein Mensch Platz
   hat, führt auch die Wegsuche hindurch (`Building._gaps`), und nur die Kästen verdecken, worauf man zielt (`Building.get_aim_parts`).
+- **Großes Portal:** Was es tut und was man davon sieht, steht in `Portal` (`portal.gd`). Es hängt an jedem Gebäude, dessen Daten `"portal"` nennen (`"seconds"`,
+  `"light"`). `left` ist die Uhr: `OFF` = aus, über 0 = sie läuft, 0 = geschafft. Sie zählt mit `delta`, steht also im Esc-Menü, und liegt im Spielstand beim
+  Gebäude. `World` hört auf `started`, `held` und `destroyed` (Meldung, Horn, `counts["portal"]`, Spielende), `Hud._show_portals` zeigt die Zeilen, und
+  `Portal.running(village)` sagt jedem, ob eins läuft. Getroffen wird die ganze Scheibe im Ring, obwohl man zwischen den Hörnern hindurchgeht.
 - **Spielende:** `World._check_end` fragt `GameMode.outcome`, `_summary` stellt die Bilanz aus Spielzeit, Zeitalter, Klasse und `Village.counts` zusammen,
   `EndWindow` zeigt sie. Stände von vor den Zählern bekommen beim Laden `counts["incomplete"]`, dann sagt das Fenster dazu, dass Zahlen fehlen.
   Für den Sieg zählt der leichteste Schwierigkeitsgrad, auf dem die Partie lief (`_easiest`, im Stand unter `end`). `Wins` merkt sich je Klasse die gewonnenen in
@@ -107,6 +111,9 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   `FOG = haze(Ort - CAMERA_POSITION_WORLD);`. Der Ort ist der in der Welt, nicht der im Modell. Gehört es zum Boden, dazu `ALBEDO *= map_ground;`: Wasser wird
   damit nachts in der Karte tiefblau, Pflanzen brauchen auch das `light()` aus `blocks.gdshader`, sonst stehen sie im Mondlicht als dunkle Flecken auf der Wiese.
   Was bis über den Horizont aufragen kann, lässt `vertex()` ganz im Dunst wegfallen wie in `blocks.gdshader`, sonst schneidet es Kanten in die Wolken.
+  Eine Ausnahme ist die Lichtsäule des Großen Portals (`assets/effects/beam.gdshader`): Sie ist selbst das Licht, darum kein `by_night` und kein `skylight`,
+  und sie zeigt den Weg dorthin, auch weiter als die Sicht reicht, darum kein Dunst. Nur ihr Fuß verblasst ab `haze_range`, dort ist kein Boden mehr zu sehen.
+  Der Wirbel im Ring (`portal.gdshader`) leuchtet nachts ebenso, hält sich aber an den Dunst, die Kristalle daneben halten sich an alle drei Zeilen.
 - **Dunst:** `haze.gdshaderinc` rechnet den klaren Himmel samt Schein der Sonne (`clear_sky`), für den Himmel selbst und für alles, was in der Welt steht. So hat
   es ganz im Dunst genau die Farbe, die der Himmel dahinter hat. Ohne die Zeile nimmt es Godots eigenen Dunst in der Farbe des Horizonts und steht am
   Ende der Sicht wie ausgeschnitten vor dem Himmel. Beginn und Ende (`haze_range`) nimmt `Daylight` aus der Umgebung der Kamera, in der Karte also aus ihrer eigenen.
@@ -336,7 +343,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   In der Eckenfarbe steckt der gemalte Schatten, im Alphawert die Höhe für die Baustelle (`site.gdshader`). `Models.show_site` tauscht dafür die Materialien aus, ein fertiges Haus kostet nichts extra.
 - `"smoke"` in `data/buildings.json` setzt `scenes/buildings/smoke.tscn` an diese Stelle: sechs Ballen, ab 60 Blöcken Abstand aus. Ein Teil namens `wheel` dreht `tick_recipe`, also nur bei der Arbeit.
 - Bewegliches am Haus ist ein eigener Knoten im Modell, sein Nullpunkt ist die Achse: Torflügel `leaf_left` und `leaf_right` (offen: `rotation_degrees.y` +95 und −95), Truhendeckel `lid` im Lager (offen: `rotation_degrees.x` −105).
-  Im Großen Portal ist `light` alles, was leuchtet: ausblenden heißt aus. `Models.show_site` blendet am Ende der Baustelle jeden Knoten wieder ein, danach also noch einmal ausblenden.
+  Im Großen Portal ist `light` alles, was leuchtet: der Wirbel und die Kristalle, gezeichnet von `portal.gdshader`. Er erkennt den Wirbel daran, wo eine Ecke im Modell
+  liegt: Wer das Modell ändert, sieht dort nach. `Models.show_site` blendet am Ende der Baustelle jeden Knoten wieder ein, darum ruft `Building` danach `Portal.refresh`.
+  Ein eigener Shader am Haus braucht `set_meta("own", Material aus dem Modell)`, sonst weiß `show_site` nicht, wie er als Gerüst aussieht.
 - `"light"` in `data/buildings.json` ist die Laterne oder das Feuer des Hauses: `at` wie bei `"smoke"`, dazu Farbe, Stärke und Reichweite in Blöcken. `Lights.create` (`lights.gd`) baut daraus ein Licht ohne
   Schatten, `world.gd` dreht es über `Building.shine` in der Dämmerung auf. Weiter weg als `"light_distance"` (`"graphics"` in `data/settings.json`, bei „Niedrig“ die Hälfte) ist jedes Licht aus.
 - **Fackel und Laterne:** ein Block mit `"model"` (aus `assets/blocks/`), `"solid": false` und `"light"`. Im Gelände ist er leer und hat nur einen Zielkasten so groß wie sein
@@ -413,9 +422,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   der Datei (`speed` in `mischen.py`).
 - Musik: `Sounds.battle(ort)` meldet einen Treffer (über `Combat.sound_battle`), alles Weitere macht `sounds.gd`. Was dauernd läuft, hängt unter dem
   Musik-Spieler `_music`: Die Kinder von `Sounds` selbst sind die kurzen Töne, und die werden gezählt (`"voices"`).
-- Umgebung: Töne mit `"loop": true` in `data/sounds.json` laufen dauernd, `Sounds.surround(name)` blendet von einem zum nächsten. Welcher dran ist,
+- Umgebung: Töne mit `"loop": true` in `data/sounds.json` laufen dauernd, `Sounds.surround(name, lauter)` blendet von einem zum nächsten. Welcher dran ist,
   entscheidet zweimal je Sekunde `World._surroundings`. Die Dateien rechnet `tools/klang/umgebung.py`, im Kreis, darum haben sie keine Naht.
-  `portal_hum` liegt bereit, gewählt wird es noch nirgends: Das geschieht dort, sobald es das Portal gibt. `portal_start` geht in seine Teiltöne über.
+  `portal_hum` läuft nahe an einem eingeschalteten Portal und schwillt bis zum Ende an (`Portal.swell`). `portal_start` geht in seine Teiltöne über.
 - Neues Musikstück: Datei nach `assets/music/`, in `data/settings.json` mit seiner Lautstärke in Dezibel eintragen (ruhige Stücke kommen damit auf rund
   −19 LUFS, die für den Kampf auf −16,5), Herkunft in `quellen.txt` und `CREDITS.md`.
 - Gehört wird am Knoten `Head/Ears` der Figur, in der Karte an `MapView/Ears`, ein Viertel des Weges von der Bildmitte zur Kamera. Entfernungen

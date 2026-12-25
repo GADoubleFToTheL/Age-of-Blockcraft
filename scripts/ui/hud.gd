@@ -6,6 +6,8 @@ extends CanvasLayer
 signal building_chosen(id: String)
 
 const HINT_SECONDS: float = 2.0
+const CLOCK_SIZE: int = 24  ## Schrift der Uhr eines Portals …
+const CLOCK_GROWS: Array[int] = [40, 30]  ## … und so groß wird sie zum Schluss, die eigene und die des Gegners (seine Zeile ist lang)
 const TILE := Vector2(110, 92)  ## Kachel der Gebäude-Leiste: Elf passen in 1280 Punkten in eine Reihe
 const TILE_PICTURE: float = 48.0
 const STOCK_COLUMNS: int = 7  ## so stehen alle 14 Rohstoffe in zwei Reihen
@@ -456,17 +458,27 @@ func _warn_of_raid(raid: Array[Node3D], from: Vector3, forward: Vector3) -> void
 	_raid_label.visible = not raiders.is_empty()
 
 
-## Steht da, solange die Uhr eines Portals läuft. Der Name des Volkes in Klammern passt in der Einzahl wie in der Mehrzahl.
+## Steht da, solange die Uhr eines Portals läuft; beim Gegner läutet dazu die Alarmglocke, auch nach dem Laden. Der Name des Volkes in Klammern
+## passt in der Einzahl wie in der Mehrzahl.
 func _show_portals(from: Vector3, forward: Vector3) -> void:
 	var own: Portal = Portal.running(_village)
-	_portal_label.visible = own != null
-	if own != null:
-		_portal_label.text = "Portal: " + Portal.clock(own.left)
 	var foe: Portal = null if _village == null or _village.enemies.is_empty() else Portal.running(_village.enemies[0])
-	_foe_portal_label.visible = foe != null
-	if foe != null:
-		_foe_portal_label.text = "Portal (%s): %s · %s" % [_village.enemies[0].name, Portal.clock(foe.left),
-			direction_text(from, forward, foe.building.global_position)]
+	if foe != null and not _foe_portal_label.visible:
+		Sounds.ui("raid")
+	_show_clock(_portal_label, own, "Portal: %s", CLOCK_GROWS[0])
+	_show_clock(_foe_portal_label, foe, "" if foe == null else "Portal (%s): %%s · %s" % [_village.enemies[0].name,
+		direction_text(from, forward, foe.building.global_position)], CLOCK_GROWS[1])
+
+
+## In den letzten Sekunden wird die Zeile größer, statt zu blinken.
+func _show_clock(label: Label, portal: Portal, text: String, grows: int) -> void:
+	label.visible = portal != null
+	if portal == null:
+		return
+	label.text = text % Portal.clock(portal.left)
+	var size: int = roundi(lerpf(CLOCK_SIZE, grows, Portal.close(portal.left)))
+	if label.get_theme_font_size(&"font_size") != size:
+		label.add_theme_font_size_override(&"font_size", size)
 
 
 ## Entfernung und Richtung relativ zur Blickrichtung, z. B. „152 Blöcke, rechts vorne“.

@@ -386,6 +386,6 @@
 		"solid": [[-2.6, 0, 1.8, 3, 6], [2.6, 0, 1.8, 3, 6]],
 		"opens": "portal",
 		"limit": 1,
-		"portal": {"seconds": 300.0}
+		"portal": {"seconds": 300.0, "light": {"at": [0, 2.5, 0.8], "color": "#73dbff", "energy": 3.0, "range": 10.0}}
 	}
 }

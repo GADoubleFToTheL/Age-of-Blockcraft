@@ -62,3 +62,13 @@ func _build(ids: Array) -> void:
 		number.add_theme_font_size_override("font_size", _font_size)
 		pair.add_child(number)
 		_numbers[id] = number
+
+
+## Ein langer Preis („800 60 200“) rückt zusammen, sonst ragt er aus seiner Kachel. Die Schrift bleibt, wie sie ist.
+func fit(width: float) -> void:
+	if get_combined_minimum_size().x <= width:
+		return
+	add_theme_constant_override("separation", 3)
+	for pair: Control in get_children():
+		pair.add_theme_constant_override("separation", 0)
+		pair.get_child(0).custom_minimum_size = Vector2.ONE * 0.8 * _picture_size
