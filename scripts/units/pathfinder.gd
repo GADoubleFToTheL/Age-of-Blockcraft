@@ -13,7 +13,7 @@ const SEARCHES_PER_FRAME: int = 1  ## im ganzen Spiel; wer nicht drankommt, plan
 const HEURISTIC_WEIGHT: float = 1.2  ## > 1: sucht zielstrebiger, der Weg ist dann nicht immer der allerkürzeste
 const ARRIVE_HEIGHT: float = 1.5  ## so viel Höhenunterschied zum Ziel gilt noch als angekommen
 const MAP_NODES: int = 15000  ## so viele Zellen kennt eine Karte: in offenem Gelände rund 70 Blöcke um ihre Mitte
-const MAP_BESIDE: float = 4.0  ## kennt sie am Ziel keine Stelle, führt sie bis zu einer, die höchstens so weit daneben liegt
+const MAP_BESIDE: int = 16  ## kommt man nicht bis ans Ziel, führt sie zur nächsten Stelle so weit ringsum
 const DIRECTIONS: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1),
 	Vector3i(1, 0, 1), Vector3i(1, 0, -1), Vector3i(-1, 0, 1), Vector3i(-1, 0, -1)]
 
@@ -32,6 +32,7 @@ var _came_from: Dictionary = {}
 var _done: Dictionary = {}
 var _open_keys := PackedFloat32Array()  ## offene Zellen, sortiert nach −(Weg bisher + geschätzter Rest): die beste steht hinten
 var _open_cells: Array[Vector3i] = []
+var _columns: Dictionary = {}  ## nur in einer Karte: Spalte (x, z) -> eine bekannte Zelle darin
 
 
 ## true, wenn in diesem Bild noch eine Suche erlaubt ist (zählt sie dann mit).
@@ -76,15 +77,20 @@ func is_grown() -> bool:
 
 ## Untersucht so viele weitere Zellen.
 func grow(nodes: int) -> void:
-	if not is_grown():
-		_search(AABB(), -1.0, mini(_done.size() + nodes, MAP_NODES))
-		if is_grown():  # nur zum Rechnen gebraucht, und es sind Megabyte
-			_cache.clear()
-			_stand_cache.clear()
+	if is_grown():
+		return
+	var known: int = _done.size()
+	_search(AABB(), -1.0, mini(known + nodes, MAP_NODES))
+	for cell: Vector3i in _done.keys().slice(known):
+		_columns[Vector2i(cell.x, cell.z)] = cell
+	if is_grown():  # nur zum Rechnen gebraucht, und es sind Megabyte
+		_cache.clear()
+		_stand_cache.clear()
 
 
-## Wie find_path, aber aus der Karte. Kennt sie am Ziel keine Stelle (dort hat inzwischen jemand gegraben), endet der Weg an der nächsten daneben.
-## Leer = (noch) kein Weg bekannt. Start und Ziel laufen auf ihre Mitte zu, bis die Wege zusammenkommen. blocked: Häuser von heute.
+## Wie find_path, aber aus der Karte. Kennt sie am Ziel keine Stelle (es liegt auf einem steilen Hang, oder dort hat inzwischen jemand gegraben),
+## endet der Weg an der nächsten daneben. Leer = (noch) kein Weg bekannt. Start und Ziel laufen auf ihre Mitte zu, bis die Wege zusammenkommen.
+## blocked: Häuser von heute.
 func way_between(start: Vector3i, goal: AABB, arrive: float, blocked: Dictionary) -> Array[Vector3i]:
 	var from: Vector3i = start
 	for i: int in MAX_DROP:
@@ -95,25 +101,21 @@ func way_between(start: Vector3i, goal: AABB, arrive: float, blocked: Dictionary
 	var now: Pathfinder = _today(blocked)
 	var to: Vector3i = from
 	var best: float = INF
-	for around: Vector3 in [Vector3(arrive, ARRIVE_HEIGHT, arrive), Vector3.ONE * MAP_BESIDE]:
-		if best < INF:
-			break
-		var low := Vector3i((goal.position - around).floor())
-		var high := Vector3i((goal.end + around).floor())
-		for x: int in range(low.x, high.x + 1):
-			for z: int in range(low.z, high.z + 1):
-				for y: int in range(low.y, high.y + 1):
-					var cell := Vector3i(x, y, z)
-					if not _done.has(cell):
-						continue
-					var rank: float = INF
-					if around.y == MAP_BESIDE:
-						rank = goal_distance(cell, goal)
-					elif is_arrived(cell, goal, arrive):
-						rank = _cost[cell]
-					if rank < best and now._standable(cell):
-						best = rank
-						to = cell
+	for x: int in range(floori(goal.position.x - arrive), floori(goal.end.x + arrive) + 1):
+		for z: int in range(floori(goal.position.z - arrive), floori(goal.end.z + arrive) + 1):
+			for y: int in range(floori(goal.position.y - ARRIVE_HEIGHT), floori(goal.end.y + ARRIVE_HEIGHT) + 1):
+				var cell := Vector3i(x, y, z)
+				if _done.has(cell) and is_arrived(cell, goal, arrive) and _cost[cell] < best and now._standable(cell):
+					best = _cost[cell]
+					to = cell
+	if best == INF:
+		var middle := Vector3i(goal.get_center().floor())
+		for x: int in range(middle.x - MAP_BESIDE, middle.x + MAP_BESIDE + 1):
+			for z: int in range(middle.z - MAP_BESIDE, middle.z + MAP_BESIDE + 1):
+				var beside: Variant = _columns.get(Vector2i(x, z))
+				if beside != null and goal_distance(beside, goal) < best and now._standable(beside):
+					best = goal_distance(beside, goal)
+					to = beside
 	var there: Array[Vector3i] = _way_to(to)
 	var back: Array[Vector3i] = _way_to(from)
 	var same: int = 0

@@ -219,12 +219,17 @@ func test_behind_a_wall_people_walk_around_to_the_gate() -> void:
 func test_the_gate_draws_a_new_map_when_the_wall_has_changed() -> void:
 	_ring()
 	var gate: Building = _gate()
+	assert_bool(gate.tick_gate(FRAME)).is_false()  # nichts zu rechnen
 	var ask := func() -> Variant: return gate.way(Vector3i(0, 0, 36), AABB(Vector3(0.5, 0, 25.5), Vector3.ZERO), 0.8, _world.is_solid,
 		Building.blocked_columns([gate], _village))
 	var grow := func() -> void:
 		while not gate._map.is_grown():
 			gate.tick_gate(FRAME)
 	assert_that(ask.call()).is_null()  # fängt erst an
+	assert_bool(gate.tick_gate(FRAME, true)).is_false()  # ein anderes Tor ist dran
+	assert_int(gate._map._done.size()).is_equal(0)
+	assert_bool(gate.tick_gate(FRAME)).is_true()
+	assert_int(gate._map._done.size()).is_equal(Building.MAP_STEP)
 	grow.call()
 	var path: Array[Vector3i] = ask.call()
 	assert_that(path[-1]).is_equal(Vector3i(0, 0, 25))
@@ -240,7 +245,8 @@ func test_the_gate_draws_a_new_map_when_the_wall_has_changed() -> void:
 		_world.walls[Vector2i(x, 1)] = 3
 	assert_that(ask.call()).is_null()
 	grow.call()
-	assert_array(ask.call()).is_empty()  # frisch gerechnet: Da führt kein Weg hin
+	path = ask.call()  # frisch gerechnet: Da führt kein Weg hin, nur bis vor die Mauer
+	assert_int(path[-1].z).is_equal(31)
 	gate._map_age = Building.MAP_SECONDS
 	assert_that(ask.call()).is_null()  # später sieht es noch einmal nach
 
@@ -282,6 +288,20 @@ func test_people_reach_a_pit_the_map_does_not_know_yet() -> void:
 	miner._plan_path()
 	assert_that(miner._path[-1]).is_equal(Vector3i(3, 0, 26))
 	assert_bool(miner._path_complete).is_true()
+
+
+## Zu einem Ziel, das man nur grabend erreicht (Baum auf einem steilen Hang), geht er durchs Tor und gräbt erst dort.
+func test_people_do_not_dig_through_the_wall_towards_a_steep_hill() -> void:
+	_ring()
+	_gate()
+	for x: int in range(-2, 3):
+		for z: int in range(38, 43):
+			_world.walls[Vector2i(x, z)] = 5
+	var man: Villager = _unit(_village, Vector3(0.5, 0, 25.5), CARRIER)
+	man.order_move(Vector3(0.5, 5, 40.5))
+	await _run(60.0)
+	assert_array(_world.dug).is_not_empty()
+	assert_bool(_world.dug.all(func(cell: Vector3i) -> bool: return cell.z >= 38)).override_failure_message(str(_world.dug)).is_true()
 
 
 ## Wer angreift, schlägt auf das Tor ein, das ihm im Weg steht, und kommt nicht hinein, solange es steht.

@@ -393,11 +393,13 @@ func tick_tower(delta: float, world: WorldAccess) -> void:
 
 ## Ein fertiges Tor geht auf, wenn jemand vom eigenen Volk kommt, und hinter dem Letzten wieder zu. Das ist nur fürs Auge: Wer durchdarf, regelt
 ## die Kollision, so klemmt auch niemand zwischen den Flügeln.
-func tick_gate(delta: float) -> void:
+## Gibt zurück, ob es dabei an seiner Karte (way) gerechnet hat. waits: Das tut in diesem Bild schon ein anderes Tor.
+func tick_gate(delta: float, waits: bool = false) -> bool:
 	if _passage == null or village == null or not is_finished():
-		return
-	if _map != null:
-		_map_age += delta
+		return false
+	_map_age += delta
+	var draws: bool = _map != null and not _map.is_grown() and not waits
+	if draws:
 		_map.grow(MAP_STEP)
 	_stay_left -= delta
 	_look_left -= delta
@@ -409,12 +411,13 @@ func tick_gate(delta: float) -> void:
 			_stay_left = GATE_STAY_SECONDS
 	var goal: float = float(_stay_left > 0.0)
 	if _open == goal:
-		return
+		return draws
 	if _open == 1.0:
 		Sounds.at("gate", global_position)
 	_open = move_toward(_open, goal, delta / GATE_SWING_SECONDS)
 	for i: int in _leaves.size():
 		_leaves[i].rotation_degrees.y = 95.0 * smoothstep(0.0, 1.0, _open) * (1.0 if i == 0 else -1.0)
+	return draws
 
 
 ## Kommt jemand vom eigenen Volk? Stehen Fremde davor, zählt er erst kurz vor dem Durchgang: Sonst schlügen sie vor einem offenen Tor in die Luft.

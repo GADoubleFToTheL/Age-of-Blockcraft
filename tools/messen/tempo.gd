@@ -101,10 +101,11 @@ class Driver extends "res://_schau/helfer.gd":
 		var ranged: Dictionary = tuerme[0].data["ranged"]; var passages: Array = tore.map(func(tor: Building) -> StaticBody3D: return tor._passage)
 		print("* gebaut: %d Türme, %d Tore, %d Leute" % [tuerme.size(), tore.size(), w._village.units.size()])
 		for tor: Building in tore.slice(0, 3):
-			var blocked: Dictionary = Building.blocked_columns(w._village.all_buildings(), w._village); var began: float = _cpu()
+			var blocked: Dictionary = Building.blocked_columns(w._village.all_buildings(), w._village)
 			var map: Pathfinder = Pathfinder.map_around(Vector3i(tor._lane[0].x, tor.origin.y, tor._lane[0].y), w._world_access.is_solid, blocked)
-			while not map.is_grown(): map.grow(Building.MAP_STEP)
-			print("* Karte eines Tors: %d Felder in %.0f ms, je Bild %.1f ms" % [map._done.size(), _cpu() - began, (_cpu() - began) * Building.MAP_STEP / maxf(1.0, map._done.size())])
+			var whole: float = 0.0; var worst: float = 0.0
+			while not map.is_grown(): var step: float = _cpu(); map.grow(Building.MAP_STEP); step = _cpu() - step; whole += step; worst = maxf(worst, step)
+			print("* Karte eines Tors: %d Felder in %.0f ms, je Bild %d Felder in %.1f ms, längstens %.1f ms" % [map._done.size(), whole, Building.MAP_STEP, whole * Building.MAP_STEP / maxf(1.0, map._done.size()), worst])
 		for angreifer: int in [0, 24]:
 			for i: int in angreifer:
 				var turm: Node3D = tuerme[i % tuerme.size()]; var feind: Villager = _put(w, w._ai.village, "clubman", turm.global_position + Vector3(randf_range(-3.0, 3.0), 0.5, 3.0)); feind.health = 1e9; feind.max_health = 1e9
