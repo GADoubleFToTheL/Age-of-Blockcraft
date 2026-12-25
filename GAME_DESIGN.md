@@ -32,8 +32,11 @@ Alle Tasten hier sind Vorgaben. Der Spieler kann sie umlegen (siehe 6f).
   Aussehen: Leute gehen an die nächste freie Stelle der Wand. Der Gegner dreht nichts.
 - **Dorfbewohner** arbeiten nach einem Befehl selbstständig weiter (Baum fällen → zum Lager → nächster Baum).
   Ohne Befehl entscheiden sie selbst (siehe 2b). Ein Befehl gilt, bis du sie wieder freigibst (Taste `X`).
-- **Soldaten** steuerst du über die Kartenansicht. In der Figur-Ansicht folgen dir ausgewählte Einheiten
-  (Taste `F` = „folgt mir", `G` = „greift an, worauf ich ziele").
+- **Soldaten** steuerst du über die Kartenansicht. Im Auswahlrechteck gehen sie vor: Ist einer darin, sind nur Soldaten ausgewählt, und das
+  Dorf arbeitet weiter. `Strg` und eine Zahl von 1 bis 9 merkt sich die Auswahl als Gruppe, die Zahl allein ruft sie auf, auch nach dem
+  Laden. Jeder ist in höchstens einer Gruppe, wer fällt, fehlt. `G` lässt sie bis zur Maus vorrücken: Unterwegs greifen sie alles an, was in
+  Sicht kommt, auch Häuser, und gehen danach weiter. Ein Rechtsklick führt an Gegnern vorbei. In der Figur-Ansicht folgen dir ausgewählte
+  Einheiten (Taste `F` = „folgt mir", `G` = „greift an, worauf ich ziele"), und die Zahlen wählen den Gegenstand.
 
 ## 1b. Plattformen
 
@@ -502,6 +505,11 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Nachgemessen zu 3.2, vorher und nachher je ein Lauf auf „Leicht“ und „Schwer“: Derselbe Magier kam jedes Mal gar nicht bis ans Lager, es
   hatte in Minute 15 noch 3100 bis 3200 Leben. Vorher war dann kaum noch jemand vom Gegner übrig. Jetzt, wo er Verluste ersetzt, sind es
   8 bis 12 Sammler und 3 bis 4 Keulenkämpfer.
+- Nachgemessen zu 3.3 (der Gegner repariert), „Leicht“: **Allein geht es kaum noch.** Auf dem schnellsten Weg, nur ums Lager laufen und
+  zuschlagen, hatte es nach 28 Minuten und 26 Niederlagen noch 1355 von 3200 Leben. Am Reparieren liegt das nicht, denn er besiegt jedes
+  Mal zuerst die Sammler (alle drei bis vier Minuten sind wieder zwei da). Warum es länger dauert als zu 1.1b, ist nicht geklärt. Wer die
+  Sammler leben lässt, dem reparieren sie das Lager zwischen zwei Anläufen wieder (gerechnet: rund 440 Leben, er selbst schafft je Anlauf
+  rund 150). Mit Soldaten dauert es so lange wie vorher.
 - Mit Soldaten geht es (nur der Anführer daheim, die Figur hilft nicht mit): acht Schwertkämpfer brauchen rund 40 Sekunden, vier 80, sechs
   Speerträger 106, zehn Keulenkämpfer 111. Mit acht Keulenkämpfern dauert es rund drei Minuten und ist knapp (einer von sechs Läufen ging
   verloren). Sechs verlieren immer, denn er kommt alle 30 Sekunden mit vollem Leben wieder.

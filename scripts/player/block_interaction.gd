@@ -351,15 +351,14 @@ func harvest(cell: Vector3i) -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _terrain_tool == null or Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or _player.is_building():
-		return
-	if event.is_action_pressed("place"):
+	if _terrain_tool != null and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and event.is_action_pressed("place"):
 		_place_selected()
 
 
 func _place_selected() -> void:
 	var slot: Dictionary = _inventory.get_selected()
-	if slot.is_empty():
+	if slot.is_empty() or _player.is_building():
+		Sounds.ui("denied")
 		return
 	var block_name: String = _items.get(slot["item"], {}).get("places_block", "")
 	var block_id: int = _library.get_model_index_from_resource_name(block_name) if not block_name.is_empty() else -1

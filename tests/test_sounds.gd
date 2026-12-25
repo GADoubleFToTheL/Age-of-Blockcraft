@@ -153,7 +153,12 @@ func test_windows_map_and_bow_answer() -> void:
 	ability.pressed = true
 	player._handle_ability_input(ability)
 	assert_array(_heard()).contains(["denied"])  # beim Bauen gehen Fähigkeiten nicht, und das hört man
+	player._interaction._place_selected()
+	assert_array(_heard()).contains(["denied"])
 	player._build_mode.set_active(false)
+	player.inventory.select(range(9).filter(func(i: int) -> bool: return player.inventory.get_slot(i).is_empty())[0])
+	player._interaction._place_selected()
+	assert_array(_heard()).contains(["denied"])  # mit leerer Hand auch
 	player.inventory.add("bow", 1)
 	player.inventory.select(range(9).filter(func(i: int) -> bool: return player.inventory.get_slot(i).get("item") == "bow")[0])
 	_heard()
@@ -254,7 +259,7 @@ func test_every_input_has_an_answer() -> void:
 	var answers: Dictionary = {"jump": "jump", "mine": "swing", "place": "place_stone", "release_mouse": "book_open", "inventory": "bag_open",
 		"inventory_select": "item_take", "inventory_one": "item_take", "build": "book_open", "map_view": "map_open", "map_select": "selected",
 		"map_command": "order", "follow": "order", "research": "book_open", "interact": "book_open", "magic": "book_open", "class_tree": "book_open",
-		"attack_target": "order_attack", "release_units": "order", "rotate_building": "click",
+		"attack_target": "order_attack", "release_units": "order", "store_group": "order", "rotate_building": "click",
 		"hotbar_next": "hotbar", "hotbar_prev": "hotbar"}
 	for i: int in range(1, 10):
 		answers["hotbar_%d" % i] = "hotbar"

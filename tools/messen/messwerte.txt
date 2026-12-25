@@ -281,6 +281,23 @@ Schwer Min 28 12K gegen 8 K:	vorher Sieg 50 %, 5,5 Eigene übrig, Rest 10 %; jet
 Ein Kampf dauert 10 bis 15 s, die Erholung beginnt erst nach 20: Der Unterschied ist Zufall
 ## Rechenzeit der Erholung je Person und Schritt (eigenes Skript): gesund 0,15 Mikrosekunden, verletzt 0,75, wer gerade gesund wird 1,3
 
+# Häuser reparieren (Fahrplan 3.3, Dezember 2026)
+## vorher = 1d9f7cb (ohne Reparieren), jetzt = f4f0fce (10 Leben je Sekunde und Mann, nach 10 s Ruhe). Alles mit --headless, je ein Lauf, Leicht, wenn nicht anders genannt
+## sturm.gd, TRUPP gegen Lager samt Anführer, sonst niemand daheim, vom ersten Treffer an
+8 Schwertkämpfer:	vorher 38,9 s; jetzt 38,9 s
+10 Keulenkämpfer:	vorher 111,4 s; jetzt 110,9 s
+## sturm.gd, Magier Q=1 SAMMLER=1 KREIS=1 DAUER=1800, läuft nur ums Lager: Rest-Leben des Lagers von 3200 in Minute (in 1.1b fiel es in Minute 20,9 und 25,7)
+jetzt:	5: 2903, 10: 2683, 15: 2296, 20: 1971, 25: 1566, 28: 1355 (26-mal besiegt, 395 s am Lager), dann brach das Programm ab (siehe unten)
+vorher:	5: 2841, 6: 2815 (5-mal besiegt, 84 s am Lager), abgebrochen in Minute 6, weil der Rechner ausgelastet war
+Repariert wurde nur einmal, in Minute 2: Er besiegt jedes Mal zuerst die Sammler (alle drei bis vier Minuten sind wieder zwei da), und der Anführer
+repariert nicht. Dass es länger dauert als in 1.1b, liegt also nicht am Reparieren. Woran sonst, ist nicht geklärt
+## sturm.gd, derselbe Magier wehrt sich zuerst gegen den Anführer (kein KREIS), Minute 15, nur jetzt: Lager (Figur besiegt / Anführer besiegt), Leute des Gegners
+Leicht:	3200 (13/3), 8 Sammler und 2 Keulenkämpfer
+Schwer:	3200 (14/2), 8 Sammler und 3 Keulenkämpfer
+Bis ans Lager kam er wie schon zu 3.2 nicht
+## dorf.gd (Angriffe, Holz, Zeitalter): nicht gemessen, abgebrochen in Minute 0,6. Dort greift niemand den Gegner an, es gibt also nichts zu reparieren
+## Abbruch in Minute 28 (Signal 11): im Ton-Teil der Engine, der nebenher läuft, beim Nachschlagen eines Bus-Namens. Einmal in diesen neun Läufen
+
 # Große Dörfer (Fahrplan 1.10, Dezember 2026)
 ## tempo.gd auf ruhigem Rechner (alle anderen Läufe angehalten), Zeichnen 5 / 9 ms: Bilder je Sekunde, längstes Bild, Rechenzeit je Spielschritt
 Anfang 131 / 94, 20 / 18 ms, 4,7 / 2,1 ms; 80 Leute 100 / 69, 30 / 29 ms, 7,7 / 5,9 ms; 140 Leute 82 / 54, 37 / 40 ms, 9,4 / 8,2 ms;

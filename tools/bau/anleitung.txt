@@ -98,8 +98,8 @@ Bisher blieb ein beschädigtes Haus für immer beschädigt.
 - Es kostet Rohstoffe aus dem Dorf-Vorrat, für ein halb zerstörtes Haus ein
   Viertel des Baupreises. Was es kostet oder was fehlt, steht im Fenster des
   Hauses (Klick darauf in der Karte).
-- Das Rote Volk repariert auch. Sein Lager allein nach und nach zu zerstören
-  geht jetzt kaum noch: Bring Soldaten mit.
+- Das Rote Volk repariert auch. Sein Lager allein zu zerstören geht jetzt
+  kaum noch (im Test stand es nach 28 Minuten immer noch): Bring Soldaten mit.
 
 HÄUSER DREHEN (neu)
 -------------------
@@ -108,6 +108,18 @@ Bisher schauten alle Häuser in dieselbe Richtung.
   es, viermal ergibt wieder den Anfang. Das geht in der Karte und bei der
   Figur, und die Richtung bleibt für das nächste Haus.
 - Ein Haus, das schon steht, lässt sich nicht mehr drehen.
+
+SOLDATEN FÜHREN (neu)
+---------------------
+Bisher liefen beim Rahmen die Sammler mit in den Kampf, und jeden Trupp
+musstest du jedes Mal neu zusammensuchen. In der Karte (Tab) gilt jetzt:
+- Rahmen ziehen wählt nur die Soldaten aus, wenn welche darin sind. Die Sammler
+  arbeiten weiter. Willst du Sammler, zieh den Rahmen ohne Soldaten.
+- Strg und eine Zahl (1 bis 9) merkt sich die Auswahl als Gruppe. Die Zahl
+  allein wählt sie wieder aus, auch nach dem Laden.
+- G lässt die Soldaten dorthin vorrücken, wo die Maus steht. Unterwegs greifen
+  sie alles an, was sie sehen, und gehen danach weiter. Mit Rechtsklick gehen
+  sie wie bisher an Gegnern vorbei.
 
 EIGENE FIGUREN (neu)
 --------------------
@@ -607,6 +619,7 @@ W A S D          Kamera verschieben (die Figur bleibt stehen), auch bis
 Mausrad          zoomen
 Q / E            Kamera drehen
 Linke Maustaste  Rahmen ziehen = Dorfbewohner auswählen (gelber Ring)
+                 Sind Soldaten darin, nur die Soldaten
                  einfacher Klick = einen auswählen
                  Klick auf ein eigenes Gebäude = sein Fenster öffnen
                  (Leben, Baufortschritt; in Hütte und Kaserne ausbilden;
@@ -620,6 +633,10 @@ Rechte Maustaste Befehl an die Ausgewählten:
                  auf einen Gegner oder sein Gebäude = angreifen (nur Soldaten)
                  „Zu weit weg“ = dort kommt niemand hin, solange deine
                  Figur nicht näher dran ist
+G                ausgewählte Soldaten rücken bis zur Maus vor und greifen
+                 unterwegs an; auf einen Gegner gezeigt = angreifen
+Strg + 1 bis 9   Auswahl als Gruppe merken
+1 bis 9          Gruppe auswählen
 X                Ausgewählte freigeben (sie entscheiden wieder selbst)
 Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kaserne, ab Bronzezeit
                  Schmelze und Schmiede, ab Eisenzeit Rennofen, Kristall-

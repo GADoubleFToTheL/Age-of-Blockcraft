@@ -3,6 +3,7 @@ extends Node3D
 ## Kartenansicht (Taste Tab): Kamera schräg von oben. W A S D verschieben, Mausrad zoomen, Q/E drehen.
 ## Dieser Knoten ist der Drehpunkt am Boden; die Kamera hängt schräg darüber und schaut auf ihn.
 ## Linke Maustaste ziehen/klicken wählt Dorfbewohner aus, ein Klick auf ein eigenes Gebäude öffnet sein Fenster, Rechtsklick gibt einen Befehl.
+## G lässt die ausgewählten Soldaten bis zur Maus vorrücken. Strg und eine Zahl merkt sich die Auswahl als Gruppe, die Zahl allein ruft sie auf.
 ##
 ## Boden: Die Figur hat Gelände nur um sich herum, Dörfer haben keins zum Ansehen. Wo die Karte weiter hinsieht, lädt ihr „Auge“
 ## (ein VoxelViewer nur für Bilder) den Boden nach. Dahinter liegt Dunst: nirgends ein Haus ohne Boden, nirgends eine Kante.
@@ -12,6 +13,7 @@ signal building_clicked(building: Building)  ## eigenes Gebäude, auch eine Baus
 
 const TOO_FAR: String = "Zu weit weg – geh mit der Figur näher heran"
 const LOADING: String = "Das Gelände lädt noch …"
+const NOBODY: String = "Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen"
 const CLICK_GROW: float = 8.0  ## ein einfacher Klick zählt als kleines Rechteck um den Mauszeiger
 const EARS: float = 0.25  ## so weit auf dem Weg von der Bildmitte zur Kamera hört man: nah genug am Dorf, und herausgezoomt wird es leiser
 const HAZE_SPEED: float = 60.0  ## Blöcke pro Sekunde, um die der Dunst zurückweicht, sobald neuer Boden da ist
@@ -153,7 +155,7 @@ func _pointed_building(buildings: Array[Node3D]) -> Building:
 func toggle_follow(leader: Node3D) -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return _refuse("Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen")
+		return _refuse(NOBODY)
 	Sounds.ui("order")
 	if selected.all(func(v: Villager) -> bool: return v.is_following()):
 		for villager: Villager in selected:
@@ -168,7 +170,7 @@ func toggle_follow(leader: Node3D) -> String:
 func order_attack(target: Node3D) -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return _refuse("Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen")
+		return _refuse(NOBODY)
 	var count: int = 0
 	for villager: Villager in selected:
 		if villager.order_attack(target):
@@ -176,7 +178,7 @@ func order_attack(target: Node3D) -> String:
 	if count == 0:
 		return _refuse("Nur Soldaten können angreifen")
 	Sounds.ui("order_attack")
-	return "%d greifen an" % count
+	return "1 greift an" if count == 1 else "%d greifen an" % count
 
 
 ## Geht nicht: der Ton dafür, der Hinweis kommt zurück.
@@ -189,7 +191,7 @@ func _refuse(text: String) -> String:
 func release() -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return _refuse("Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen")
+		return _refuse(NOBODY)
 	Sounds.ui("order")
 	for villager: Villager in selected:
 		villager.release()
@@ -303,16 +305,27 @@ func _unhandled_input(event: InputEvent) -> void:
 		_dragging = true
 	elif event.is_action_pressed("map_command") and not _player.is_building():
 		_command()
+	elif event.is_action_pressed("attack_target") and not _player.is_building():
+		_command(true)
 	elif event.is_action_pressed("release_units"):
 		hint.emit(release(), 2.0)
 	elif event.is_action_pressed("map_zoom_in", true):  # true: auf eine Taste gelegt, zoomt sie weiter, solange man sie hält
 		_distance = clampf(_distance - _zoom_step, _zoom_min, _zoom_max)
 	elif event.is_action_pressed("map_zoom_out", true):
 		_distance = clampf(_distance + _zoom_step, _zoom_min, _zoom_max)
-	else:
+	elif _player.is_building() or not _handle_group_input(event):  # beim Bauen steht unten, was es kostet
 		return
 	_place_camera()
 	get_viewport().set_input_as_handled()
+
+
+## Zahlen: mit Strg die Auswahl als Gruppe merken, allein die Gruppe aufrufen. Gibt true zurück, wenn die Eingabe dazu gehörte.
+func _handle_group_input(event: InputEvent) -> bool:
+	for number: int in range(1, 10):
+		if event.is_action_pressed("hotbar_%d" % number):
+			hint.emit(_store_group(number) if Input.is_action_pressed("store_group") else _call_group(number), 2.0)
+			return true
+	return false
 
 
 ## Auswahl nach dem Loslassen. Ein Klick (kaum bewegt) trifft auch ein Gebäude, Personen davor gehen vor.
@@ -337,14 +350,17 @@ func _finish_selection() -> void:
 		if house != null:
 			hidden_from = minf(hidden_from, Combat.ray_distance(house, eye, eye.direction_to(middle)))  # … oder hinter dem angeklickten Haus
 		visible_flags.append(not _camera.is_position_behind(middle) and eye.distance_to(middle) < hidden_from)
-	for villager: Villager in selected:
-		if is_instance_valid(villager):
-			villager.set_selected(false)
-	selected.clear()
+	var found: Array[Villager] = []
 	for i: int in indices_in_rect(points, visible_flags, rect):
-		selected.append(units[i])
-		units[i].set_selected(true)
-	if not selected.is_empty():
+		found.append(units[i])
+	# Soldaten gehen vor: Sonst liefen die Sammler, die zwischen ihnen arbeiten, mit in den Kampf.
+	var fighters: Array[Villager] = found.filter(func(unit: Villager) -> bool: return unit.can_fight())
+	_select(found if fighters.is_empty() else fighters)
+	if not fighters.is_empty():
+		Sounds.ui("selected")
+		hint.emit("%s ausgewählt – Rechtsklick: hingehen oder angreifen, {attack_target}: vorrücken, {store_group}: Gruppe merken" % (
+			"1 Soldat" if fighters.size() == 1 else "%d Soldaten" % fighters.size()), 3.0)
+	elif not selected.is_empty():
 		Sounds.ui("selected")
 		var ordered: int = selected.filter(func(v: Villager) -> bool: return v.is_ordered()).size()
 		hint.emit("%d ausgewählt (%d frei, %d mit Befehl) – Rechtsklick: Befehl, {release_units}: freigeben" % [
@@ -355,8 +371,44 @@ func _finish_selection() -> void:
 		Sounds.ui("unselected")
 
 
+func _select(units: Array[Villager]) -> void:
+	_drop_invalid()
+	for villager: Villager in selected:
+		villager.set_selected(false)
+	selected = units
+	for villager: Villager in selected:
+		villager.set_selected(true)
+
+
+## Die Ausgewählten sind ab jetzt diese Gruppe, wer vorher darin war, nicht mehr. Gibt den Hinweis zurück.
+func _store_group(number: int) -> String:
+	_drop_invalid()
+	if selected.is_empty():
+		return _refuse(NOBODY)
+	for unit: Villager in _village.units:
+		if unit in selected:
+			unit.group = number
+		elif unit.group == number:
+			unit.group = 0
+	Sounds.ui("order")
+	return "Gruppe %d: %d gemerkt" % [number, selected.size()]
+
+
+func _call_group(number: int) -> String:
+	var members: Array[Villager] = []
+	for unit: Villager in _village.units:
+		if unit.group == number:
+			members.append(unit)
+	if members.is_empty():
+		return _refuse("Gruppe %d ist leer – erst auswählen, dann %s+{hotbar_%d}" % [number, Controls.name_of(Controls.code_of("store_group")), number])
+	_select(members)
+	Sounds.ui("selected")
+	return "Gruppe %d: %d ausgewählt" % [number, members.size()]
+
+
 ## Rechtsklick: Feind = angreifen, Baustelle = bauen, beschädigtes Haus = reparieren, Block einer Aufgabe (units.json "blocks") = dort arbeiten, sonst hingehen.
-func _command() -> void:
+## advance (Taste G): Feind = angreifen, sonst rücken die Soldaten unter den Ausgewählten bis dorthin vor.
+func _command(advance: bool = false) -> void:
 	_drop_invalid()
 	if selected.is_empty():
 		hint.emit(_refuse("Erst Dorfbewohner auswählen ({map_select} ziehen)"), 2.0)
@@ -374,6 +426,16 @@ func _command() -> void:
 		foe = _pointed_building(_buildings_of(_village.enemies))
 	if foe != null:
 		hint.emit(order_attack(foe), 2.0)
+		return
+	if advance:
+		var fighters: Array[Villager] = selected.filter(func(unit: Villager) -> bool: return unit.can_fight())
+		if fighters.is_empty() or hit == null:
+			hint.emit(_refuse("Nur Soldaten können angreifen" if fighters.is_empty() else TOO_FAR), 3.0)
+			return
+		for unit: Villager in fighters:
+			unit.order_advance(Vector3(hit.position) + Vector3(0.5, 1.0, 0.5))
+		Sounds.ui("order_attack")
+		hint.emit("1 rückt vor" if fighters.size() == 1 else "%d rücken vor" % fighters.size(), 2.0)
 		return
 	var site: Building = _pointed_building(_village.buildings)
 	if site != null and site.needs_work():
