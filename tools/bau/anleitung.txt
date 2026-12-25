@@ -22,8 +22,12 @@ rechts unten neue Rezepte, alle ohne Werkbank:
 - Glas aus Sand, oder aus Feuerstein, wenn es in deiner Welt keinen Sand
   gibt. Auch dafür braucht es "Feuer". Durch ein Fenster siehst du hinaus,
   und die Sonne scheint herein.
+- Laternen (oben neben der Fackel) aus Eisen, Glas und einer Fackel, zwei
+  Stück auf einmal. Sie leuchten etwas weiter als Fackeln und stehen wie sie
+  auf festem Boden.
 - Bretter kannst du jetzt auch setzen.
-Aus so vielen Rohstoffen, wie du hineinlegst, werden auch so viele Blöcke.
+Aus so vielen Rohstoffen, wie du hineinlegst, werden auch so viele Blöcke
+(nur bei Laternen zwei aus drei Teilen).
 Gefällt dir etwas nicht, schlag es ab: Du bekommst jeden Block ganz zurück,
 egal womit. Stärker als Stein ist keiner davon, sie sind nur schöner.
 
@@ -1078,6 +1082,10 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
 * Glas x2  (geht überall, auch im Inventar; nach Forschung "Feuer")
    [F][F]
    F = Feuerstein
+* Laterne x2  (geht überall, auch im Inventar; nach Forschung "Feuer")
+   [I][ ]
+   [G][T]
+   I = Eisen, G = Glas, T = Fackel
 
 NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
 -----------------------------------------

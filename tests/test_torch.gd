@@ -172,6 +172,20 @@ func test_it_stands_at_the_foot_of_the_wall() -> void:
 		_access.remove(_feet + Vector3i(0, y, -4))
 
 
+## Eine Laterne ist die schönere Fackel: Sie steht und leuchtet genauso, nur weiter, und Meldungen nennen ihren Namen.
+func test_a_lantern_is_a_brighter_torch() -> void:
+	var leaves: Vector3i = _feet + Vector3i(0, 0, -2)
+	_access.set_block(leaves, "leaves")
+	_look(19.0)  # oben auf das Laub
+	assert_str(_place("lantern")).is_equal("Laterne braucht festen Boden unter sich")
+	_access.remove(leaves)
+	_look(45.0)
+	assert_str(_place("lantern")).is_empty()
+	assert_array(_world._lights.torches.values()).is_equal(["lantern"])
+	assert_float((_lamps()[0] as OmniLight3D).omni_range).is_greater(float(_access.blocks["torch"]["light"]["range"]))
+	_world._player.inventory.remove_item("lantern", 1)
+
+
 ## Eine Fackel passt auch dorthin, wo jemand steht. Danach zielt man auf sie nur mit ihrem schmalen Kasten, und kein Block kommt an ihre Stelle.
 func test_a_torch_keeps_its_place() -> void:
 	var interaction: BlockInteraction = _world._player._interaction

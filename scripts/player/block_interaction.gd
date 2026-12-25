@@ -408,7 +408,7 @@ func _place_selected() -> void:
 	if not solid:
 		var foot: Variant = foot_below(cell, world, _items)
 		if foot == null:
-			_refuse("Eine Fackel braucht festen Boden unter sich")
+			_refuse("%s braucht festen Boden unter sich" % _items[slot["item"]]["name"])
 			return
 		cell = foot
 		if world.is_water(cell):

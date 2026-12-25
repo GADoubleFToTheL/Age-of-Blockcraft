@@ -214,6 +214,14 @@ Direkt nach B, denn Welten aus B bleiben ohne Pflanzen (ihre Daten liegen im Sta
 
 **Fertig, wenn:** ein kleines Haus aus mindestens sechs Sorten mit Fenster und Laterne (Skizze), Bild bei Tag und Nacht, von außen und innen · jedes Rezept lässt sich im Inventar herstellen (Test) · jeder neue Block hat Bild, Ton und Splitterfarbe.
 
+**Gebaut. Anders als oben:**
+- **Rezepte:** Die Baublöcke stehen als eigene Gruppe „Bauen“ am Ende der Liste. Die Laterne steht oben neben der Fackel, liegt als `I /GT` (`I/G/T` passt nicht ins
+  2 × 2 des Inventars) und braucht wie die Fackel `fire`.
+- **`fire`** behält seinen Satz: Was neu geht, schreibt das Forschungsfenster selbst aus den Rezepten.
+- **Glas** hat `render_priority` 0 und das Wasser −1 statt 1 und 0: Mit 1 läge es über dem Rauch davor. Risse zeigt es beim Abbauen keine, ihr Shader braucht die Tiefe,
+  die Durchsichtiges nicht hat; Splitter und Ton gibt es. Liegt es im gewachsenen Boden, ist darunter Tag (`SkyMap._look`). In der Hand sieht man sein Bild.
+- **Fackel und Laterne:** Zielkasten und Griff kommen aus dem Modell statt aus festen Zahlen (`BlockLibrary._mesh_of`, `HeldItem.MODEL_OUT`).
+
 ## Schritt E – Messen und die vier Bilder (B)
 Siehe „Messen“.
 

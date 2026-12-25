@@ -755,5 +755,14 @@
 		"icon": "items/glass",
 		"places_block": "glass",
 		"research_value": 0.0
+	},
+	"lantern": {
+		"name": "Laterne",
+		"counted": ["Laterne", "Laternen"],
+		"stack_size": 64,
+		"color": "#ffd08a",
+		"icon": "items/lantern",
+		"places_block": "lantern",
+		"research_value": 0.0
 	}
 }

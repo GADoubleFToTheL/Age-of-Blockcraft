@@ -203,6 +203,23 @@
 		},
 		"requires_tech": "fire"
 	},
+	"lantern": {
+		"group": "Grundlagen",
+		"pattern": [
+			"I ",
+			"GT"
+		],
+		"key": {
+			"I": "iron",
+			"G": "glass",
+			"T": "torch"
+		},
+		"result": {
+			"item": "lantern",
+			"count": 2
+		},
+		"requires_tech": "fire"
+	},
 	"bronze_pickaxe": {
 		"group": "Bronze",
 		"pattern": [

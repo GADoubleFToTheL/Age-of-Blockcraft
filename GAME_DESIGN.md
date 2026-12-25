@@ -232,7 +232,8 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 - Strohdach aus Stroh: Das gibt jedes Gras, das man wegschlägt, auch Farn und Schilf. In einer Welt von früher wächst keins, dort geht nur dieses Dach nicht.
 - Glas aus Sand, in Welten ohne Sand aus Feuerstein, beides nach „Feuer“. Man sieht hindurch, und die Sonne scheint durchs Fenster ins Zimmer. Für alle
   anderen ist es ein fester Block.
-- Es werden so viele Blöcke, wie Rohstoffe hineingehen, und jeder kommt beim Abbauen ganz zurück, egal womit: Umbauen kostet nichts.
+- Laternen, zwei aus Eisen, Glas und Fackel: Sie leuchten einen Block weiter als eine Fackel und verhalten sich sonst wie sie (6g).
+- Es werden so viele Blöcke, wie Rohstoffe hineingehen (nur bei Laternen zwei aus drei Teilen), und jeder kommt beim Abbauen ganz zurück, egal womit: Umbauen kostet nichts.
 
 **Werkzeug in der Hand.** Spitzhacke, Axt und Schaufel gibt es in Holz, Stein, Bronze und Eisen (Stufe 1–4).
 - Jeder Block nennt in `blocks.json` seine Werkzeug-Art (`tool`) und die nötige Stufe (`tool_level`).

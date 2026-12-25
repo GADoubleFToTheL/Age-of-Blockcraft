@@ -20,7 +20,6 @@ const TILE_PIXELS: int = 256
 const SHADER: Shader = preload("res://assets/blocks/blocks.gdshader")
 const FLAT: Color = Color(0.5, 0.5, 1.0)  ## Relief ohne Neigung, ganz rau
 const THIN_LAYER: int = 4  ## Kollisions-Ebene der Fackeln und Pflanzen: Nur wer abbaut oder setzt, trifft sie
-const THIN_BOX := AABB(Vector3(0.35, 0.0, 0.35), Vector3(0.3, 0.95, 0.3))  ## so viel ihrer Zelle zählt dann als Treffer
 const PLANT_LAYER: int = 2  ## Stamm und Laub liegen auf einer eigenen Kollisions-Ebene: WorldAccess.raycast kann durch sie hindurchzielen
 const TREE_REACH: float = 33.0  ## so weit kann ein Baum von einem Gebäude weg stehen und es in der Karte noch verdecken, siehe blocks.gdshader
 const NO_TREE: Color = Color(0.0, 0.0, -1000.0, 0.0)
@@ -122,7 +121,7 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 			thin.resource_name = block_id
 			thin.color = Color(blocks[block_id]["color"])
 			thin.collision_mask = THIN_LAYER
-			thin.collision_aabbs = [THIN_BOX]
+			thin.collision_aabbs = [_mesh_of(blocks[block_id]["model"]).get_aabb()]
 			models.append(thin)
 			continue
 		if blocks[block_id].has("mesh"):
@@ -158,11 +157,9 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 
 ## Gras, Blume, Steinchen: ein kleines Netz in seiner Zelle. Der Shader dreht es, darum ist der Zielkasten nach allen Seiten gleich breit.
 static func _small_mesh(block_id: String, block: Dictionary) -> VoxelBlockyModelMesh:
-	var scene: Node = (load(TILE_DIR + String(block["mesh"]) + ".glb") as PackedScene).instantiate()
 	var small := VoxelBlockyModelMesh.new()
 	small.resource_name = block_id
-	small.mesh = (scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
-	scene.free()
+	small.mesh = _mesh_of(block["mesh"])
 	small.color = Color(block["color"])
 	small.transparency_index = 4  # siehe CLEAR: Der Boden darunter bleibt gezeichnet
 	small.collision_mask = THIN_LAYER
@@ -170,6 +167,13 @@ static func _small_mesh(block_id: String, block: Dictionary) -> VoxelBlockyModel
 	small.set_material_override(0, _meshes)
 	small.set_mesh_collision_enabled(0, false)
 	return small
+
+
+static func _mesh_of(model: String) -> Mesh:
+	var scene: Node = (load(TILE_DIR + model + ".glb") as PackedScene).instantiate()
+	var mesh: Mesh = (scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	scene.free()
+	return mesh
 
 
 ## Ein Block mit eigenem Shader. Ist er nicht fest, gehen Figuren und Strahlen hindurch.

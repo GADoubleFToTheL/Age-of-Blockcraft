@@ -7,8 +7,8 @@ const PLACE := Vector3(0.0, 0.025, 0.0)  ## etwas über dem Griff der Hand, dami
 const CUBE_SIZE: float = 0.135
 const CUBE_TURN := Vector3(0.0, 15.0, 0.0)  ## so gedreht, dass man oben und zwei Seiten sieht (Grad)
 const MODEL_SIZE: float = 0.33  ## Fackel: gegenüber der Welt
-const MODEL_GRIP := Vector3(0.5, 0.15, 0.5)  ## diesen Punkt des Modells hält die Faust, die Steine am Fuß verschwinden darin …
-const MODEL_PLACE := Vector3(0.10, -0.09, -0.06)  ## … und hier liegt er
+const MODEL_OUT: float = 0.8  ## so weit reicht es über die Faust hinaus, gemessen wie in der Welt: Der Fuß der Fackel steckt darin, die Laterne steht darauf
+const MODEL_PLACE := Vector3(0.10, -0.09, -0.06)  ## Platz der Faust
 const MODEL_TURN := Vector3(-8.0, 0.0, 10.0)  ## leicht geneigt, wie man sie trägt (Grad)
 const PICTURE_SIZE: float = 0.2
 const PICTURE_TURN := Vector3(0.0, -12.0, -6.0)
@@ -22,7 +22,7 @@ static func create(item: Dictionary, blocks: Dictionary) -> Node3D:
 	if block.has("model"):
 		var model: Node3D = Models.open(BlockLibrary.TILE_DIR + block["model"] + ".glb")
 		Models.show_in_front(model)
-		model.transform = Transform3D(Basis.from_euler(MODEL_TURN * PI / 180.0), MODEL_PLACE).scaled_local(Vector3.ONE * MODEL_SIZE).translated_local(-MODEL_GRIP)
+		model.transform = Transform3D(Basis.from_euler(MODEL_TURN * PI / 180.0), MODEL_PLACE).scaled_local(Vector3.ONE * MODEL_SIZE).translated_local(-Vector3(0.5, Models.bounds_of(model).end.y - MODEL_OUT, 0.5))
 		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		return model

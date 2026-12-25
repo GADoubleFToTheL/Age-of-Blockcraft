@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## Prüft die JSON-Dateien auf Tippfehler und fehlende Verweise.
 
 const WORLD_BLOCKS: Array[String] = ["grass", "dirt", "stone", "log", "leaves", "clay", "flint"]  ## Blöcke, die world.gd braucht
-const BUILDING_BLOCKS: Array[String] = ["planks", "bricks", "rubble", "half_timber", "plaster", "thatch", "shingles", "cobbles", "glass"]  ## was man nur zum Bauen herstellt
+const BUILDING_BLOCKS: Array[String] = ["planks", "bricks", "rubble", "half_timber", "plaster", "thatch", "shingles", "cobbles", "glass", "lantern"]  ## was man nur zum Bauen herstellt
 
 var _blocks: Dictionary
 var _items: Dictionary
@@ -687,7 +687,8 @@ func test_building_blocks_are_made_anywhere_and_come_back() -> void:
 					cells[y * Crafting.SMALL + x] = rows[y][x]
 			assert_str(Crafting.find(cells, Crafting.SMALL, recipes)).override_failure_message(way + " geht nicht im Inventar").is_equal(way)
 			assert_str(Crafting.problem(recipes[way], "", null, {})).is_empty()
-			assert_int(int(recipes[way]["result"]["count"])).override_failure_message(way + ": weniger Blöcke als Rohstoffe").is_greater_equal(cells.size() - cells.count(""))
+			if recipes[way]["group"] == "Bauen":  # die Laterne ist ein Gerät: zwei aus drei Teilen
+				assert_int(int(recipes[way]["result"]["count"])).override_failure_message(way + ": weniger Blöcke als Rohstoffe").is_greater_equal(cells.size() - cells.count(""))
 
 
 ## Liegt jeder ausgelieferten Fassung bei: Sie muss nennen, was im Programm steckt.
