@@ -6,6 +6,7 @@ extends PanelContainer
 
 const SLOT_SIZE: Vector2 = Vector2(48, 48)
 const ICON_DIR: String = "res://assets/"
+const GHOST: float = 0.35
 
 var _swatch: ColorRect
 var _icon: TextureRect
@@ -59,6 +60,7 @@ func _init() -> void:
 func show_slot(slot: Dictionary, items: Dictionary, enchantments: Dictionary = {}) -> void:
 	_icon.texture = null if slot.is_empty() else icon_of(items.get(slot["item"], {}))
 	_swatch.visible = not slot.is_empty() and _icon.texture == null
+	_fade(1.0)
 	_enchanted = not slot.get("enchantments", {}).is_empty()
 	_update_border()
 	var full: int = Equipment.durability_of(slot, items)
@@ -75,6 +77,17 @@ func show_slot(slot: Dictionary, items: Dictionary, enchantments: Dictionary = {
 	_swatch.color = Color.html(String(data.get("color", "#ff00ff")))
 	_count.text = str(int(slot["count"])) if int(slot["count"]) > 1 else ""
 	tooltip_text = tooltip(slot, items, enchantments)
+
+
+## Nur angedeutet: blasses Bild ohne Zahl, was hier liegen könnte. Das nächste show_slot zeigt wieder volle Farbe.
+func show_ghost(item_id: String, items: Dictionary, strength: float = GHOST) -> void:
+	show_slot({"item": item_id, "count": 1}, items)
+	_fade(strength)
+
+
+func _fade(strength: float) -> void:
+	_icon.modulate.a = strength
+	_swatch.modulate.a = strength
 
 
 ## Bild eines Gegenstands aus items.json "icon"; null, wenn keins genannt ist oder die Datei fehlt.

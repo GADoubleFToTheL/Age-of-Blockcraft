@@ -46,6 +46,7 @@
 				},
 				"hot_ovens": {
 					"name": "Heiße Öfen",
+					"icon": "icons/buildings/smelter",
 					"level": 1,
 					"description": "Schmelze, Rennofen und Pulvermühle in deinem Dorf arbeiten 50 % schneller, als am Bauknopf steht.",
 					"effects": [
@@ -112,6 +113,7 @@
 				},
 				"wide_mind": {
 					"name": "Weiter Geist",
+					"icon": "ui/energy",
 					"level": 6,
 					"description": "50 Energie mehr, und sie lädt 30 % schneller.",
 					"effects": [
@@ -170,6 +172,7 @@
 				},
 				"tough_heart": {
 					"name": "Zähes Herz",
+					"icon": "ui/heart",
 					"level": 1,
 					"description": "30 Leben mehr, und die Erholung beginnt schon nach 4 statt 8 Sekunden. (Nur im Kampf)",
 					"effects": [
@@ -230,6 +233,7 @@
 				},
 				"inner_calm": {
 					"name": "Innere Ruhe",
+					"icon": "ui/energy",
 					"level": 6,
 					"description": "Deine Energie lädt 50 % schneller.",
 					"effects": [
@@ -287,6 +291,7 @@
 				},
 				"strong_arms": {
 					"name": "Starke Arme",
+					"icon": "items/stone_axe",
 					"level": 1,
 					"description": "Du baust 25 % schneller ab, und deine Schläge und Schüsse machen 15 % mehr Schaden.",
 					"effects": [
@@ -311,6 +316,7 @@
 				},
 				"rock": {
 					"name": "Fels in der Brandung",
+					"icon": "items/iron_armor",
 					"level": 4,
 					"description": "1 Schaden weniger je Treffer, 24 Leben mehr und doppelt so schnelle Erholung. (Nur im Kampf)",
 					"effects": [
@@ -321,6 +327,7 @@
 				},
 				"quick_blade": {
 					"name": "Flinke Klinge",
+					"icon": "items/iron_sword",
 					"level": 4,
 					"description": "Deine Schläge laden sich 30 % schneller auf. (Nur im Kampf)",
 					"effects": [
@@ -349,6 +356,7 @@
 				},
 				"second_wind": {
 					"name": "Zweite Luft",
+					"icon": "ui/energy",
 					"level": 6,
 					"description": "Deine Energie lädt doppelt so schnell, und du hast 24 Leben mehr.",
 					"effects": [
@@ -395,6 +403,7 @@
 				},
 				"tool_care": {
 					"name": "Werkzeugpflege",
+					"icon": "items/iron_pickaxe",
 					"level": 1,
 					"description": "Deine Werkzeuge und Waffen halten doppelt so lang.",
 					"effects": [
@@ -446,6 +455,7 @@
 				},
 				"long_arm": {
 					"name": "Langer Arm",
+					"icon": "items/bronze_shovel",
 					"level": 4,
 					"description": "Beim Abbauen und Bauen reichst du 4 Blöcke weiter.",
 					"effects": [
@@ -464,6 +474,7 @@
 				},
 				"reserves": {
 					"name": "Kraftreserve",
+					"icon": "ui/energy",
 					"level": 6,
 					"description": "Deine Energie lädt 50 % schneller.",
 					"effects": [
@@ -509,6 +520,7 @@
 				},
 				"thrifty": {
 					"name": "Sparsam",
+					"icon": "items/arrow",
 					"level": 1,
 					"description": "4 von 10 Schüssen kosten keine Munition. (Nur im Kampf)",
 					"effects": [
@@ -517,6 +529,7 @@
 				},
 				"sharp_eye": {
 					"name": "Scharfes Auge",
+					"icon": "items/crystal",
 					"level": 1,
 					"description": "Beim Abbauen gibt es in 15 von 100 Fällen die doppelte Menge.",
 					"effects": [
@@ -554,6 +567,7 @@
 				},
 				"quick_hands": {
 					"name": "Schnelle Hände",
+					"icon": "items/pistol",
 					"level": 4,
 					"description": "Bogen und Schusswaffen sind 25 % schneller wieder schussbereit. (Nur im Kampf)",
 					"effects": [
@@ -572,6 +586,7 @@
 				},
 				"master_archer": {
 					"name": "Meisterschütze",
+					"icon": "items/bow",
 					"level": 6,
 					"description": "Bogen und Schusswaffen machen 30 % mehr Schaden. (Nur im Kampf)",
 					"effects": [

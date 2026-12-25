@@ -16,12 +16,14 @@ const PICTURE := Vector2(64, 64)
 const PICTURE_UP: float = 22.0  ## so weit ragt das Bild oben über den Rahmen
 const EDGE: float = 12.0  ## näher rückt das Fenster nicht an den Rand
 const GAP: float = 10.0  ## so viel bleibt bis zum Kasten „Nächster Schritt“ frei
+const STATUS: float = 40.0  ## so hoch stehen Leben und Energie über der Gebäude-Leiste
 
 var shade := ColorRect.new()  ## dunkler Grund; lässt Klicks durch
 var title := Label.new()
 var head := HBoxContainer.new()
 var body := VBoxContainer.new()
 var foot := Label.new()
+var keep_free: float = 0.0  ## so viel bleibt unter dem Rahmen frei, wenn oben Platz ist (Gebäude-Leiste in der Karte)
 var _center := CenterContainer.new()
 var _cloth := PanelContainer.new()
 var _picture: TextureRect = image(null, PICTURE.x)
@@ -118,7 +120,8 @@ func _process(_delta: float) -> void:
 		_make_room()
 
 
-## Rückt nach links, bis der Kasten „Nächster Schritt“ daneben frei ist. Reicht der Platz nicht, bleibt es in der Mitte, und der Kasten geht.
+## Rückt nach links, bis der Kasten „Nächster Schritt“ daneben frei ist, und so weit nach oben oder unten, dass die Leiste frei ist und Leben
+## und Energie darüber nicht halb verdeckt sind. Reicht der Platz nicht, bleibt es in der Mitte, und der Kasten geht.
 ## Die Mitte ist die des Fensters: _center bleibt zu hoch hängen, wenn Inhalt und Bildgröße im selben Bild wechseln (test_screen).
 func _make_room() -> void:
 	var at: Vector2 = ((_center.get_parent_area_size() - size) / 2.0).floor()
@@ -126,4 +129,7 @@ func _make_room() -> void:
 	if card != null and card.is_due() and card.area().intersects(Rect2(at.x - GAP, at.y, size.x + 2.0 * GAP, size.y)):
 		var beside: float = card.area().position.x - GAP - size.x
 		at.x = beside if beside >= EDGE else at.x
+	var above: float = _center.get_parent_area_size().y - keep_free - size.y
+	if keep_free > 0.0 and above >= PICTURE_UP and at.y > above - STATUS:
+		at.y = above
 	position = at

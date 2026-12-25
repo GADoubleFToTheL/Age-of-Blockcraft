@@ -384,7 +384,7 @@ static func slot_problem(slot: int, block_names: Array, modes: Dictionary, which
 	return BROKEN if header.is_empty() else problem(header, block_names, modes)
 
 
-## Spielzeit als Text, z. B. „1:05 h“ oder „12 min“.
+## Spielzeit als Text, z. B. „1 Std 5 min“ oder „12 min“.
 static func play_time_text(seconds: float) -> String:
 	var minutes: int = floori(seconds / 60.0)
-	return "%d min" % minutes if minutes < 60 else "%d:%02d h" % [minutes / 60, minutes % 60]
+	return "%d min" % minutes if minutes < 60 else "%d Std %d min" % [minutes / 60, minutes % 60]

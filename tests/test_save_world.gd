@@ -16,6 +16,7 @@ class Errors extends Logger:
 
 func before() -> void:
 	SaveGame.dir = "user://test_saves_world"
+	Wins.path = "user://test_siege.cfg"
 	GameSession.slot = 1
 	GameSession.mode_id = "normal"
 	OverwriteWindow.lock_seconds = 0.0
@@ -26,6 +27,8 @@ func after() -> void:
 	for file: String in DirAccess.get_files_at(SaveGame.dir):
 		DirAccess.remove_absolute(SaveGame.dir.path_join(file))
 	DirAccess.remove_absolute(SaveGame.dir)
+	DirAccess.remove_absolute(Wins.path)
+	Wins.path = "user://siege.cfg"
 	SaveGame.dir = "user://saves"
 	GameSession.slot = 0
 	GameSession.load_save = false
@@ -596,7 +599,7 @@ func test_a_click_on_the_map_opens_every_building() -> void:
 	site.add_work(99.0)  # wird fertig, während das Fenster offen ist
 	await get_tree().process_frame
 	await get_tree().process_frame
-	assert_str(_text_of(window)).starts_with("Kaserne\nLeben 400 von 400\n").contains("Keulenkämpfer (25 Holz)")
+	assert_str(_text_of(window)).starts_with("Kaserne\nLeben 400 von 400\n").contains("\nKeulenkämpfer\n25\n")
 	site.take_damage(99999.0)
 	player._physics_process(0.01)
 	assert_object(player._window).is_null()
@@ -787,7 +790,9 @@ func test_the_window_on_the_map_never_gets_in_the_way() -> void:
 	await _press("release_mouse")
 	await _press("release_mouse")
 	assert_object(player._window).is_same(hud.pause_menu)
+	var behind_the_menu: float = hud._hint.modulate.a
 	player._set_window(null)  # bliebe das Spiel angehalten, hinge der ganze Testlauf
+	assert_array([behind_the_menu, hud._hint.modulate.a]).is_equal([0.0, 1.0])  # keine halbe Meldung links und rechts hinter dem Menü
 	await _press("map_view")
 	assert_bool(map.active).is_false()
 	player._set_map_view(true)
@@ -981,6 +986,7 @@ func test_class_earns_experience_and_comes_back() -> void:
 	player.take_damage(9999.0, enemy.leader)
 	var defeated: String = player._hud._hint.text
 	assert_str(defeated).starts_with("Der Anführer des Gegners hat dich besiegt")
+	world._village.research.reached["leader_down"] = true  # das Ziel hat er schon: Beim ersten Mal käme noch dessen Erfahrung dazu
 	(enemy.leader as Villager).take_damage(9999.0)  # er kommt immer wieder: dafür gibt es weniger, als er Leben hat
 	expected += world._units_data["leader"]["worth"] * given["enemy"]
 	assert_float(hero.xp).is_equal_approx(expected, 0.01)
@@ -1163,6 +1169,58 @@ func test_difficulty_comes_from_the_save() -> void:
 	add_child(world)
 	assert_str(GameSession.difficulty_id).is_equal(GameSession.DEFAULT_DIFFICULTY)
 	assert_float(world._ai._attack["first_after"]).is_equal(first_after.call("medium"))
+
+
+## Reif für den Aufstieg: Die Forschungen sind da, der Preis liegt im Vorrat.
+func _let_advance(village: Village) -> void:
+	var next: Dictionary = village.research.next_age()
+	for tech: String in next["required_techs"]:
+		village.research.researched[tech] = true
+	village.stock.merge(next["advance_cost"], true)
+
+
+## Ein Klick auf „Aufsteigen“ schließt die Forschung und rollt das Banner auf, in beiden Ansichten. Erst wenn es weg ist, meldet sich die neue
+## Stufe. Endet das Spiel mit dem Aufstieg, steht nur „Gewonnen!“ da, und steigt der Gegner auf, kommt nichts.
+func test_a_new_age_is_celebrated_unless_it_ends_the_game() -> void:
+	GameSession.load_save = false
+	GameSession.class_id = "warrior"
+	for case: Array in [["normal", false], ["normal", true], ["fast", false]]:
+		GameSession.mode_id = case[0]
+		var wins: bool = case[0] == "fast"
+		var world: Node = auto_free(_small_world())
+		var player: Player = world._player
+		var hud: Hud = player._hud
+		var enemy: Village = world._village.enemies[0]
+		if not wins:  # auf „Schnell“ wäre damit verloren
+			_let_advance(enemy)
+			assert_bool(enemy.research.advance(enemy, null)).is_true()
+			assert_object(hud._banner).is_null()
+		player._set_map_view(case[1])
+		_let_advance(world._village)
+		player.hero.xp = 100.0  # der Meilenstein bringt 80, ab 120 ist es Stufe 2
+		await _press("research")
+		await get_tree().process_frame
+		assert_bool(hud.research_tree.visible).is_true()
+		var boards: Array = hud.research_tree.find_children("*", "PictureButton", true, false).filter(func(tile: PictureButton) -> bool:
+			return tile.is_visible_in_tree() and tile.title.text.begins_with("Aufsteigen"))
+		await _click((boards[0] as Control).get_global_rect().get_center())
+		await get_tree().process_frame
+		assert_int(world._village.research.age).is_equal(2)
+		assert_int(player.hero.age).is_equal(2)
+		assert_bool(hud.research_tree.visible).is_false()
+		assert_bool(hud.end_window.visible).is_equal(wins)
+		assert_bool(hud._banner == null).is_equal(wins)
+		assert_bool(hud._level_label.visible).is_equal(wins)
+		assert_bool(player._map_view.active).is_equal(case[1])
+		if not wins:
+			assert_object(player._window).is_null()
+			assert_str("\n".join(hud._banner.find_children("*", "Label", true, false).map(func(line: Label) -> String: return line.text))) \
+				.starts_with("Ein neues Zeitalter\nBronzezeit\nKupfer und Zinn abbauen.")
+			hud._banner._tween.custom_step(AgeBanner.SECONDS + 1.0)
+			assert_object(hud._banner).is_null()
+			assert_bool(hud._level_label.visible).is_true()
+	GameSession.mode_id = "normal"
+	GameSession.class_id = ""
 
 
 func test_lost_game_is_not_reported_again() -> void:

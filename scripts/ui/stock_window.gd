@@ -1,15 +1,18 @@
 class_name StockWindow
 extends Control
-## Dorf-Vorrat am Lager (Taste E): je Rohstoff eine Zeile mit „1 nehmen“ und „Stapel nehmen“ – ins Inventar der Figur.
-## Gebraucht wird das zum Herstellen: ins Raster kann nur, was im Inventar liegt.
+## Dorf-Vorrat am Lager (Taste E): je Sorte ein Feld mit Bild und Zahl, in der Reihenfolge von items.json. Linksklick nimmt einen Stapel
+## ins Inventar der Figur, Rechtsklick ein Stück. Gebraucht wird das zum Herstellen: Ins Raster kann nur, was im Inventar liegt.
+
+const COLUMNS: int = 9  ## wie im Inventar
 
 var _village: Village
 var _inventory: Inventory
 var _items: Dictionary
-var _rows: VBoxContainer
-var _shown: Array = []  ## Gegenstand-ids, für die gerade Zeilen stehen
-var _labels: Dictionary = {}  ## Gegenstand-id -> Label mit Name und Menge
-var _buttons: Dictionary = {}  ## Gegenstand-id -> [Knopf „1 nehmen“, Knopf „Stapel nehmen“ (nur bei Dingen, die sich stapeln)]
+var _grid: GridContainer
+var _slots: Dictionary[String, ItemSlot] = {}  ## Gegenstand-id -> sein Feld
+var _info: Label
+var _pointed: String = ""  ## Gegenstand unter der Maus
+var _full: bool = false  ## der letzte Klick ging nicht: kein Platz im Inventar
 var _refresh_queued: bool = false
 var _frame: WindowFrame
 
@@ -23,16 +26,23 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, picture: T
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame = WindowFrame.open_in(self, "Dorf-Vorrat", picture)
-	_rows = VBoxContainer.new()
-	_rows.custom_minimum_size.x = 420.0
-	_frame.body.add_child(FittedScroll.new(_rows))
+	_grid = GridContainer.new()
+	_grid.columns = COLUMNS
+	_grid.custom_minimum_size.x = (ItemSlot.SLOT_SIZE.x + InventoryWindow.GAP) * COLUMNS - InventoryWindow.GAP
+	for side: String in ["h_separation", "v_separation"]:
+		_grid.add_theme_constant_override(side, InventoryWindow.GAP)
+	_frame.body.add_child(_grid)
+	_info = Label.new()
+	_frame.body.add_child(_info)
 	village.changed.connect(_queue_refresh)
 	inventory.changed.connect(_queue_refresh)
 
 
 func open() -> void:
 	visible = true
-	_frame.show_help("Nehmen legt die Rohstoffe ins Inventar · {interact} oder Esc: schließen")
+	_frame.show_help("Linksklick: Stapel nehmen · Rechtsklick: ein Stück · {interact} oder Esc: schließen")
+	_rebuild([])
+	_point_at("")
 	_refresh()
 
 
@@ -51,8 +61,25 @@ static func take(item_id: String, amount: int, village: Village, inventory: Inve
 	return moved
 
 
-func get_buttons(item_id: String) -> Array:
-	return _buttons.get(item_id, [])
+## Klick auf eine Sorte: ein Stapel, mit one nur ein Stück.
+func click_item(item_id: String, one: bool = false) -> void:
+	var taken: int = take(item_id, 1 if one else maxi(1, int(_items[item_id].get("stack_size", 1))), _village, _inventory)
+	_full = taken == 0 and _village.get_stock(item_id) > 0
+	Sounds.ui("click" if taken > 0 else "denied")
+	_describe()
+
+
+func _on_slot_input(event: InputEvent, item_id: String) -> void:
+	for action: String in ["inventory_select", "inventory_one"]:
+		if event.is_action_pressed(action):
+			click_item(item_id, action == "inventory_one")
+			accept_event()
+
+
+func _point_at(item_id: String) -> void:
+	_pointed = item_id
+	_full = false
+	_describe()
 
 
 func _queue_refresh() -> void:
@@ -61,45 +88,42 @@ func _queue_refresh() -> void:
 		_refresh.call_deferred()
 
 
-## Zeilen nur neu bauen, wenn ein Rohstoff dazukommt oder ausgeht (ein Neubau mitten im Klick würde ihn verschlucken).
+## Was ausgeht, bleibt blass stehen, bis das Fenster zugeht: Sonst rückt die nächste Sorte unter die Maus und der nächste Klick nimmt sie.
 func _refresh() -> void:
 	_refresh_queued = false
 	if not visible:
 		return
-	if _village.stock.keys() != _shown:
-		_shown = _village.stock.keys()
-		_rebuild()
-	for item_id: String in _shown:
-		(_labels[item_id] as Label).text = "%s: %d" % [String(_items.get(item_id, {}).get("name", item_id)), _village.get_stock(item_id)]
-		for button: Button in _buttons[item_id]:
-			button.disabled = _inventory.free_space_for(item_id) < 1
-			button.tooltip_text = "Inventar voll" if button.disabled else ""
+	var ids: Array = _items.keys().filter(func(id: String) -> bool: return _slots.has(id) or _village.get_stock(id) > 0)
+	if ids != _slots.keys():
+		_rebuild(ids)
+	for item_id: String in _slots:
+		if _village.get_stock(item_id) > 0:
+			_slots[item_id].show_slot({"item": item_id, "count": _village.get_stock(item_id)}, _items)
+		else:
+			_slots[item_id].show_ghost(item_id, _items)
+	_describe()
 
 
-func _rebuild() -> void:
-	for child: Node in _rows.get_children():
-		child.queue_free()
-	_labels.clear()
-	_buttons.clear()
-	if _shown.is_empty():
-		var empty := Label.new()
-		empty.text = "Der Vorrat ist leer."
-		_rows.add_child(empty)
-	for item_id: String in _shown:
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 12)
-		_rows.add_child(row)
-		row.add_child(WindowFrame.image(ItemSlot.icon_of(_items.get(item_id, {})), 24.0))
-		var label := Label.new()
-		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(label)
-		_labels[item_id] = label
-		var stack: int = maxi(1, int(_items.get(item_id, {}).get("stack_size", 1)))
-		_buttons[item_id] = []
-		for amount: int in ([1] if stack == 1 else [1, stack]):
-			var button := Button.new()
-			button.text = "1 nehmen" if amount == 1 else "Stapel nehmen (%d)" % stack
-			button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
-			button.pressed.connect(func() -> void: take(item_id, amount, _village, _inventory))
-			row.add_child(button)
-			(_buttons[item_id] as Array).append(button)
+func _rebuild(ids: Array) -> void:
+	for child: Node in _grid.get_children():
+		child.free()
+	_slots.clear()
+	for item_id: String in ids:
+		var slot := ItemSlot.new()
+		slot.mouse_filter = Control.MOUSE_FILTER_STOP
+		slot.gui_input.connect(_on_slot_input.bind(item_id))
+		slot.mouse_entered.connect(_point_at.bind(item_id))
+		slot.mouse_exited.connect(_point_at.bind(""))
+		_grid.add_child(slot)
+		_slots[item_id] = slot
+
+
+## Die Zeile unter den Feldern: was unter der Maus liegt oder warum der Klick nichts nahm.
+func _describe() -> void:
+	_info.add_theme_color_override("font_color", WindowFrame.MISSING if _full else WindowFrame.TEXT)
+	if _full:
+		_info.text = "Inventar voll"
+	elif not _pointed.is_empty():
+		_info.text = "%s: %d im Dorf, %d bei dir" % [_items[_pointed].get("name", _pointed), _village.get_stock(_pointed), _inventory.count(_pointed)]
+	else:
+		_info.text = "Der Vorrat ist leer." if _slots.is_empty() else ""

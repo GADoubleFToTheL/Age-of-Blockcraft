@@ -9,6 +9,7 @@ const GAP: float = 0.3  ## zwischen zwei Preisen, mal Bildgröße: So passen dre
 
 static var _items: Dictionary = {}  ## items.json, einmal für alle Zeilen
 
+var ink: Color = WindowFrame.TEXT  ## Farbe der Zahlen, die reichen; auf einem hellen Brett muss sie dunkel sein
 var _picture_size: float
 var _font_size: int
 var _both: bool
@@ -24,6 +25,11 @@ func _init(picture_size: float = 14.0, font_size: int = 13, both: bool = false) 
 	add_theme_constant_override("separation", roundi(GAP * picture_size))
 
 
+## have für show_cost: womit man im Dorf bezahlt, erst aus dem Vorrat, dann aus dem Inventar.
+static func stock_of(village: Village, inventory: Inventory) -> Callable:
+	return func(item_id: String) -> int: return village.get_stock(item_id) + inventory.count(item_id)
+
+
 ## have(id) -> wie viel davon da ist. Neu gebaut wird nur, wenn sich ändert, was es kostet; sonst ändern sich nur Zahl und Farbe.
 func show_cost(cost: Dictionary, have: Callable, points: int = 0) -> void:
 	var needed: Dictionary = {POINTS: points} if points > 0 else {}
@@ -34,7 +40,9 @@ func show_cost(cost: Dictionary, have: Callable, points: int = 0) -> void:
 		var there: int = int(have.call(id))
 		var lacking: bool = there < int(needed[id])
 		_numbers[id].text = "%d/%d" % [there, int(needed[id])] if _both and lacking else str(int(needed[id]))
-		_numbers[id].add_theme_color_override("font_color", WindowFrame.MISSING if lacking else WindowFrame.TEXT)
+		var color: Color = WindowFrame.MISSING if lacking else ink
+		if _numbers[id].get_theme_color("font_color") != color:  # die Leiste fragt bei jeder Änderung im Dorf, und das Setzen ist teuer
+			_numbers[id].add_theme_color_override("font_color", color)
 
 
 func _build(ids: Array) -> void:

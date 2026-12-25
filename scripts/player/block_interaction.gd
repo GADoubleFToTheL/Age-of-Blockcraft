@@ -316,6 +316,8 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		Effects.chips(_cursor.transform * AABB(Vector3.ZERO, Vector3.ONE), _head.global_position, block, 4 if fits else 2)
 	if _mining_progress >= 1.0:
 		world.remove(position)
+		if _village != null:
+			_village.count("block")
 		if not drop.is_empty():
 			_take(drop)
 			_player.hero.gain("block", float(block.get("hardness", 0.0)))
@@ -371,6 +373,8 @@ func harvest(cell: Vector3i) -> bool:
 	var drop: Dictionary = get_drop(world.blocks.get(world.block_at(cell), {}))
 	if not drop.is_empty():
 		_take(drop)
+	if _village != null:
+		_village.count("block")
 	return true
 
 

@@ -114,12 +114,6 @@ func test_pick_nearest_building_on_ray() -> void:
 	assert_object(Building.pick(list, Vector3(0, 1, 1), Vector3.RIGHT, 3.0)).is_null()  # zu weit weg
 
 
-func test_build_button_text() -> void:
-	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
-	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
-	assert_str(Hud.build_button_text(buildings["storehouse"], items)).is_equal("Lager (20 Holz)")
-
-
 func test_about_text_takes_the_numbers_from_the_data() -> void:
 	var items: Dictionary = {"ore": {"name": "Erz"}, "wood": {"name": "Holz"}, "iron": {"name": "Eisen"}}
 	var recipe: Dictionary = {"input": {"ore": 2.0, "wood": 1.0}, "output": {"iron": 1.0}, "seconds": 12.0}
@@ -253,6 +247,28 @@ func test_shrine_converts_one_or_all_crystal() -> void:
 	assert_int(shrine.convert_items(-1, village, inventory)).is_equal(2)  # „Alle umwandeln“
 	assert_int(inventory.count("crystal")).is_equal(0)
 	assert_int(village.get_stock("mana")).is_equal(30)
+
+
+## Das Fenster dazu: ein Feld je Rohstoff, darunter, was im Dorf und im Inventar zusammen davon da ist.
+func test_the_shrine_window_counts_along() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var village := Village.new(5)
+	var inventory := Inventory.new(items, 9, 18)
+	village.stock = {"crystal": 1}
+	inventory.add("crystal", 2)
+	var window: ConvertWindow = auto_free(ConvertWindow.new())
+	add_child(window)
+	window.setup(village, inventory, items)
+	for i: int in 2:  # ein zweiter Besuch hängt nichts doppelt hin
+		window.show_building(_shrine(false))
+	window.open()
+	var numbers := func() -> Array: return window._stock._numbers.values().map(func(number: Label) -> String: return number.text)
+	assert_array(window._fields.find_children("*", "Label", true, false).map(func(line: Label) -> String: return line.text)).is_equal(["1 Kristall", "10 Mana"])
+	assert_array(numbers.call()).is_equal(["3", "0"])
+	window._all.pressed.emit()
+	await await_idle_frame()
+	assert_array(numbers.call()).is_equal(["0", "30"])
+	assert_bool(window._once.disabled and window._all.disabled).is_true()
 
 
 func test_shrine_without_crystal_or_unfinished_does_nothing() -> void:

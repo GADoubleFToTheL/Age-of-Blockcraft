@@ -551,7 +551,7 @@ func _header(game: int, hours: int, newer: bool = false) -> Dictionary:
 
 
 func _line(hours: int) -> String:
-	return "Normal · Gegner: Mittel · Magier, Stufe 3 · %d:00 h · heute" % hours
+	return "Normal · Gegner: Mittel · Magier, Stufe 3 · %d Std 0 min · heute" % hours
 
 
 ## Neue Gebäude oder Leute stehen nicht in den Kopfdaten: Eine ältere Fassung lädt den Stand, und beim nächsten Speichern fehlen sie. Der
@@ -798,7 +798,7 @@ func test_problem_tells_why_a_save_cannot_be_loaded() -> void:
 func test_play_time_and_slot_text() -> void:
 	assert_str(SaveGame.play_time_text(59.0)).is_equal("0 min")
 	assert_str(SaveGame.play_time_text(42 * 60.0 + 5.0)).is_equal("42 min")
-	assert_str(SaveGame.play_time_text(3900.0)).is_equal("1:05 h")
+	assert_str(SaveGame.play_time_text(3900.0)).is_equal("1 Std 5 min")
 	assert_str(MainMenu.slot_text(2, {}, MODES, "Kein Spielstand")).is_equal("Platz 2 – leer")
 	var header: Dictionary = {"mode": "normal", "play_time": 2520.0, "saved_at": "17.12.2026 14:03"}
 	assert_str(MainMenu.slot_text(1, header, MODES, "")).is_equal("Platz 1 – Normal · 42 min · 17.12.2026 14:03")

@@ -7,7 +7,7 @@ enum State { OPEN, LOCKED, DONE }
 
 const INSET: float = 6.0
 const BADGE: float = 20.0  ## Haken oder Schloss in der Ecke
-const PALE: float = 0.45
+const PALE: float = 0.6
 
 var title := Label.new()
 var cost := CostRow.new()
@@ -25,6 +25,8 @@ func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: 
 	box.alignment = BoxContainer.ALIGNMENT_CENTER if box.vertical else BoxContainer.ALIGNMENT_BEGIN
 	box.add_theme_constant_override("separation", 8 if lying else 2)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH  # ist der Inhalt größer, fehlt auf beiden Seiten gleich viel Rand
+	box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(box)
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int(INSET))
 	_picture = WindowFrame.image(picture, picture_size)
@@ -47,6 +49,12 @@ func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: 
 	_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 4)
 
 
+## Ein Klick auf etwas, das gerade nicht geht, klopft wie überall im Spiel. Fertiges bleibt still.
+func _gui_input(event: InputEvent) -> void:
+	if disabled and theme_type_variation != &"DoneTile" and event.is_action_pressed("inventory_select"):
+		Sounds.ui("denied")
+
+
 ## Preis unter dem Namen; have und points wie bei CostRow.
 func show_cost(price: Dictionary, have: Callable, points: int = 0) -> void:
 	cost.show_cost(price, have, points)
@@ -58,14 +66,16 @@ func show_cost(price: Dictionary, have: Callable, points: int = 0) -> void:
 func show_note(text: String, missing: bool = false) -> void:
 	note.text = text
 	note.add_theme_color_override("font_color", WindowFrame.MISSING if missing else WindowFrame.QUIET)
-	note.visible = true
+	note.visible = not text.is_empty()  # sonst rückt der Name in die obere Hälfte
 	cost.visible = false
 
 
-## LOCKED: blass, mit Schloss. DONE: grün, mit Haken. Beide lassen sich nicht drücken.
-func set_state(state: State) -> void:
+## LOCKED: blass, mit Schloss. DONE: grün, mit Haken. Beide lassen sich nicht drücken. badge = false lässt das Zeichen weg, wenn schon über
+## der ganzen Reihe eins steht.
+func set_state(state: State, badge: bool = true) -> void:
 	disabled = state != State.OPEN
 	theme_type_variation = &"DoneTile" if state == State.DONE else &"TileButton"
 	_badge.texture = null if state == State.OPEN else load("res://assets/ui/%s.png" % ("check" if state == State.DONE else "lock"))
+	_badge.visible = badge
 	_picture.modulate.a = PALE if state == State.LOCKED else 1.0
 	title.add_theme_color_override("font_color", WindowFrame.QUIET if state == State.LOCKED else WindowFrame.TEXT)
