@@ -111,6 +111,7 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	_meshes = ShaderMaterial.new()
 	_meshes.shader = load(TILE_DIR + "plants.gdshader")
 	_meshes.set_shader_parameter("painting", load(TILE_DIR + "plants.png"))
+	_meshes.render_priority = -1  # vor allem wirklich Durchsichtigen: Sonst stünde Gras vor dem Rauch, der es verdeckt
 
 	var air := VoxelBlockyModelEmpty.new()
 	air.resource_name = "air"
