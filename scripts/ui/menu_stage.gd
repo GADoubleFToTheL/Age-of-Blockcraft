@@ -179,7 +179,7 @@ func _add_person(entry: Dictionary) -> bool:
 	var unit: Dictionary = _units[entry["unit"]]
 	var figure: Figure = Figure.create(unit["model"], unit.get("height", Villager.BODY_HEIGHT), _cloth)
 	if figure != null:
-		figure.hold(unit.get("weapon", ""), Color.TRANSPARENT, unit.has("ranged"))
+		figure.hold(unit.get("weapon", ""), unit.has("ranged"))
 		_place(figure, entry)
 		_people[figure] = entry
 	return true

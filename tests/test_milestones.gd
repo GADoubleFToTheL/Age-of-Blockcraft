@@ -135,7 +135,7 @@ func _mine(id: String, trigger: Dictionary, feet: Vector3i) -> void:
 	hand._mine_step(feet + Vector3i.DOWN, 99.0)
 	assert_int(_own.counts["block"]).is_equal(int(trigger["count"]) - 1)
 	assert_bool(_reached(id)).is_false()
-	Explosion.blast(_world, Vector3(feet) + Vector3(1.5, -0.5, 0.5), 0.0, {"crater": 0.6, "take": hand.harvest}, _world._player, _world._world_access, _own)
+	Explosion.blast(Vector3(feet) + Vector3(1.5, -0.5, 0.5), 0.0, {"crater": 0.6, "take": hand.harvest}, _world._player, _world._world_access, _own)
 
 
 func _survive(id: String, _trigger: Dictionary) -> void:
