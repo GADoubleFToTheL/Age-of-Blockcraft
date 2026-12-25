@@ -361,7 +361,8 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 
 - **Ein Tag dauert 15 Minuten.** Ein neues Spiel beginnt am Morgen. Der Spielstand merkt sich die Tageszeit, Stände von früher beginnen am Morgen.
 - Die Sonne wandert von Osten über Süden nach Westen und die Schatten mit ihr: morgens golden, mittags weiß, abends orange, in der Dämmerung violett
-  und ohne Sonne. Haufenwolken ziehen über den Himmel. Der Dunst in der Ferne hat immer die Farbe des Horizonts.
+  und ohne Sonne. Dicke Haufenwolken ziehen über den Himmel, ihre helle Seite zeigt immer zu Sonne oder Mond. Der Dunst in der Ferne hat immer die Farbe
+  des Horizonts.
 - Das Menü (Esc) hält auch die Sonne an, die Karte nicht.
 - **Nach der Dämmerung kommt die Nacht:** blau, mit Mond, Mondschatten und Sternen. Ohne Sonne sind rund 3:40 von 15 Minuten, tiefe Nacht davon 2:15.
   Sie ist nie schwarz: Den Weg vor den Füßen und jeden Gegner in der Nähe erkennt man auch ohne Lampe. In der Karte ist das Bild nachts gut ein Drittel

@@ -33,7 +33,7 @@ und SQLite (gemeinfrei). Alle Lizenztexte liegen jeder Fassung des Spiels bei: `
 |---|---|
 | Programm, Zahlen und Regeln in `data/` | Ja. Geschrieben von einem KI-Programm nach den Vorgaben und Entscheidungen des Besitzers. |
 | Alle Texte im Spiel, Anleitung | Ja, ebenso. |
-| Blöcke, Gegenstände, Fähigkeiten, Figuren, Gebäude, Rauch („Eigene Grafiken“) | Ja. Die KI schrieb die Skripte, die jedes Bild und Modell berechnen. Kein Bildgenerator. |
+| Blöcke, Gegenstände, Fähigkeiten, Figuren, Gebäude, Rauch, Himmel („Eigene Grafiken“) | Ja. Die KI schrieb die Skripte, die jedes Bild und Modell berechnen. Kein Bildgenerator. |
 | Grafiken von Kenney | Nein. Umgefärbt und gedreht mit Hilfe der KI. |
 | Töne aus Aufnahmen | Nein, soweit die Quellen es sagen. Geschnitten und gemischt mit Hilfe der KI. |
 | Selbst berechnete Töne (in `assets/sounds/quellen.txt` als eigene Arbeit genannt) | Ja, auf dieselbe Art wie die Bilder. |
@@ -54,7 +54,7 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
 - `assets/units/` (Körper, Kleidung, Gesichter und Bilder aller Einheiten und Klassen) und in `assets/weapons/` die Waffen `club`, `spear`, `bow`, `iron_sword`,
   `pistol`, `machine_gun` und `rocket_launcher`: `figuren.py` mit `huellen.py`, die Waffen aus denselben Formen wie ihre Bilder in der Leiste.
   Fremd ist daran nur das Gerüst mit den Bewegungen, siehe „Blocky Characters“ unten.
-- `assets/sky/clouds.png`: die Wolken, `himmel.py`.
+- `assets/sky/`: Wolken und Mond, `himmel.py`.
 - `assets/buildings/`: alle Gebäude, Modelle aus `haeuser.py` mit `zimmerei.py`, ihr gemeinsames Bild aus `hausblatt.py`. `assets/effects/smoke.png` aus `rauch.py`.
 
 ## Grafiken von Kenney (CC0)
