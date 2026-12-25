@@ -131,6 +131,26 @@ func test_input_actions_exist() -> void:
 		assert_bool(InputMap.has_action(action)).override_failure_message("Input-Action '%s' fehlt" % action).is_true()
 
 
+## Beim Spielen prüft Godot das nicht, erst beim Einlesen lehnt es den Shader ab.
+func test_global_shader_values_have_the_type_from_the_project() -> void:
+	var line := RegEx.create_from_string("(?m)^\\s*global\\s+uniform\\s+(\\w+)\\s+(\\w+)")
+	var folders: Array[String] = ["res://assets"]
+	var found: int = 0
+	while not folders.is_empty():
+		var folder: String = folders.pop_back()
+		for inner: String in DirAccess.get_directories_at(folder):
+			folders.append(folder.path_join(inner))
+		for file: String in DirAccess.get_files_at(folder):
+			if not file.get_extension() in ["gdshader", "gdshaderinc"]:
+				continue
+			for value: RegExMatch in line.search_all(FileAccess.get_file_as_string(folder.path_join(file))):
+				var type: String = ProjectSettings.get_setting("shader_globals/" + value.get_string(2), {}).get("type", "fehlt")
+				assert_str("vec4" if type == "color" else type).override_failure_message("%s: '%s' ist dort %s, in project.godot %s („color“ gilt als vec4)" \
+					% [file, value.get_string(2), value.get_string(1), type]).is_equal(value.get_string(1))
+				found += 1
+	assert_int(found).is_greater(10)
+
+
 func test_job_blocks_are_known_and_unique() -> void:
 	var seen: Dictionary = {}
 	for unit: Dictionary in GameData.load_json(GameData.UNITS_PATH).values():
