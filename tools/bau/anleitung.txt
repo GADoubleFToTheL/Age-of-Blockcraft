@@ -31,6 +31,17 @@ Aus so vielen Rohstoffen, wie du hineinlegst, werden auch so viele Blöcke
 Gefällt dir etwas nicht, schlag es ab: Du bekommst jeden Block ganz zurück,
 egal womit. Stärker als Stein ist keiner davon, sie sind nur schöner.
 
+RAUCH AM HIMMEL (neu)
+---------------------
+Ab und zu taucht draußen etwas auf, was du dir holen kannst.
+- Nach fünf Minuten steigt irgendwo eine Rauchsäule auf. Oben links steht, wie
+  weit es ist und wohin: "Verlassenes Lager: 72 Blöcke, links".
+- Dort steht ein Zelt mit einer Kiste. Geh nah heran, schau sie an und drück E.
+  Was darin war, liegt sofort in deinem Lager.
+- Später kommen noch drei, jeder mit besserer Beute. Holen musst du nichts
+  davon, und es läuft dir auch nicht weg.
+- In Welten von früher, ohne Zahl, gibt es das nicht.
+
 JEDES SPIEL EINE NEUE WELT (neu)
 --------------------------------
 Jedes neue Spiel beginnt in einer anderen Gegend. Es gibt Wiesen, Nadelwald,

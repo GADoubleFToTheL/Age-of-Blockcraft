@@ -17,6 +17,7 @@ var cloth: Color = Color.WHITE  ## Volksfarbe: Fahnen, Planen und Vorhänge sein
 var is_foe: bool = false  ## Gegner der Figur: Leute und Gebäude tragen immer einen Lebensbalken mit hellem Rand und Dreieck
 var main_building: Building  ## erstes fertiges Lager
 var enemies: Array[Village] = []  ## die anderen Völker der Welt
+var landmarks: Array[Node3D] = []  ## was niemandem gehört und doch im Weg steht: die Lager der Funde (dieselbe Liste für alle Völker, siehe Finds)
 var raid: Array[Node3D] = []  ## Soldaten, die gerade ein anderes Volk angreifen (füllt AiVillage; davor warnt die Anzeige)
 var leader: Node3D  ## die Figur des Spielers oder der Anführer des Gegner-Volks (für Gegner ein Ziel); zählt nicht zu den units
 var planner: WorkPlanner  ## Entscheidungen der freien Dorfbewohner; null in Tests ohne (dann arbeiten sie nur ihre Aufgabe ab)
@@ -49,9 +50,9 @@ func add_stock(item_id: String, amount: int) -> void:
 		research.stock_added(item_id, amount)
 
 
-## Gebäude aller Völker (eigene und fremde), z. B. als Hindernis beim Bauen.
+## Gebäude aller Völker (eigene, fremde und herrenlose), z. B. als Hindernis beim Bauen.
 func all_buildings() -> Array[Node3D]:
-	var result: Array[Node3D] = buildings.duplicate()
+	var result: Array[Node3D] = buildings + landmarks
 	for other: Village in enemies:
 		result.append_array(other.buildings)
 	return result

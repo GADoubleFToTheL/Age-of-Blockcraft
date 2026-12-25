@@ -13,6 +13,7 @@ func before() -> void:
 	SaveGame.dir = "user://test_milestones"
 	GameSession.slot = 1
 	GameSession.mode_id = "normal"
+	GameSession.world_seed = 7  # nur in einer Welt mit Zahl gibt es Funde
 
 
 func after() -> void:
@@ -21,6 +22,7 @@ func after() -> void:
 	DirAccess.remove_absolute(SaveGame.dir)
 	SaveGame.dir = "user://saves"
 	GameSession.slot = 0
+	GameSession.world_seed = 0
 	GameSession.load_save = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -60,7 +62,7 @@ func test_every_goal_is_reached_by_playing() -> void:
 	_world._ai.raid_over.emit()
 	assert_dict(_own.counts).is_empty()  # wer kein Lager hat, hat auch keinen Angriff abgewehrt
 	var cases: Dictionary = {"item": _bring, "building": _build, "age": _advance, "enchant": _enchant, "unit": _train, "craft": _craft,
-		"people": _settle, "block": _mine.bind(feet), "raid": _survive, "leader": _fell_leader, "enemy": _fell}
+		"people": _settle, "block": _mine.bind(feet), "raid": _survive, "leader": _fell_leader, "enemy": _fell, "find": _discover}
 	var goals: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
 	for id: String in goals:
 		var trigger: Dictionary = goals[id]["trigger"]
@@ -120,6 +122,14 @@ func _craft(_id: String, trigger: Dictionary) -> void:
 	var window: InventoryWindow = _world._player._hud.inventory_window
 	window.show_station(recipe["at"])
 	window.click_slot(InventoryWindow.RESULT)
+
+
+## Ein Lager ist aufgetaucht, die Figur schaut auf die Kiste und drückt E.
+func _discover(_id: String, _trigger: Dictionary) -> void:
+	_world._finds.state["camp"] = {"at": Vector3i(40, 20, 40), "open": false, "left": {}}
+	_world._finds.tick(0.0, 0.0)
+	_world._finds._aimed = "camp"
+	assert_bool(_world._finds.open_chest()).is_true()
 
 
 func _settle(id: String, trigger: Dictionary) -> void:

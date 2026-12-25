@@ -2,44 +2,105 @@ class_name Finds
 extends Node3D
 ## Etwas zu entdecken: Zur genannten Minute steigt irgendwo Rauch auf. Dort steht ein Lager mit einer Kiste ("finds" in data/world.json).
 ## Der Platz kommt aus der Zahl der Welt und davon, wo der Spieler wohnt. Die Welt von früher hat keine Zahl und darum keine Funde.
+## "find_site" sagt, wie ein Lager aussieht: "size" (quadratisch), "model" und "solid" wie in data/buildings.json, dazu "fire" (dort steigt der
+## Rauch auf) und "chest" (die Kiste), beide in Blöcken ab Mitte der Grundfläche. Das Teil "lid" ist ihr Deckel. Ein Fund kann unter "site" ein
+## eigenes Lager nennen.
+
+signal pointed(text: String)  ## was E gerade täte, für den Hinweis am Fadenkreuz; "" = nichts
 
 const APART: float = 40.0  ## so weit ist ein Fund von allen Häusern, von den anderen Funden und von der Figur weg, wenn er auftaucht
 const REST: float = 10.0  ## Sekunden nach dem Start oder Laden ohne Meldung: Da steht oben links noch, worum es geht
 const PAUSE: float = 120.0  ## Sekunden zwischen zwei Meldungen. In einem Spielstand von früher ist oft mehreres zugleich fällig
+const REACH: float = 4.0  ## so nah muss die Figur an der Kiste stehen
+const CHEST := Vector3(1.4, 1.0, 1.1)  ## so groß ist sie zum Zielen, etwas mehr als zu sehen ist
+const LID_OPEN: float = -105.0  ## Grad
 
 ## Kennung -> {"at" (untere Ecke; fehlt = in dieser Welt ist kein Platz dafür), "open" (die Kiste), "left" (Wache -> wie viele noch leben)}.
 ## So steht es im Spielstand. Wer hier fehlt, ist noch nicht aufgetaucht.
 var state: Dictionary = {}
 
 var _finds: Dictionary
-var _size: Vector3i
+var _site: Dictionary
+var _items: Dictionary
 var _world: WorldAccess
 var _land: LandGenerator
 var _village: Village
 var _player: Player
 var _tell: Callable  ## zeigt eine Meldung; false = gerade nicht möglich
+var _camps: Dictionary[String, Building] = {}  ## Kennung -> das Lager
+var _smokes: Dictionary[String, GPUParticles3D] = {}  ## … und sein Rauch, solange die Kiste zu ist
+var _landmarks: Array[Node3D] = []  ## alle Lager, für Village.landmarks
+var _overgrown: Array[Building] = []  ## Lager, auf deren Platz noch Gras und Blumen stehen
+var _aimed: String = ""  ## der Fund, dessen Kiste die Figur anschaut
 var _wait: float = REST  ## Sekunden bis zur nächsten Meldung
 var _due: String = ""  ## dieser Fund sucht seinen Platz …
+var _size: Vector3i  ## … so groß muss er sein …
 var _columns: Array[Vector2i] = []  ## … noch in diesen Säulen von 16 × 16 Blöcken
 var _rank: int  ## Platz der besten Landschaft bisher in "lands"
 var _spot: Variant  ## die untere Ecke dort (Vector3i); null = noch keine
 
 
-func setup(config: Dictionary, world: WorldAccess, village: Village, player: Player, tell: Callable) -> void:
+func setup(config: Dictionary, items: Dictionary, world: WorldAccess, village: Village, player: Player, tell: Callable) -> void:
 	_finds = config["finds"]
-	_size = Building.size_of(config["find_site"])
+	_site = config["find_site"]
+	_items = items
 	_world = world
 	_land = world.generator
 	_village = village
 	_player = player
 	_tell = tell
+	for one: Village in [village] + village.enemies:
+		one.landmarks = _landmarks
 
 
 ## Einmal je Bild. play_time: so viele Sekunden wurden in dieser Welt schon gespielt.
 func tick(delta: float, play_time: float) -> void:
+	for id: String in state:
+		if _finds.has(id) and state[id].has("at") and not _camps.has(id):
+			_pitch(id, true)  # aus dem Spielstand
+	for camp: Building in _overgrown.duplicate():
+		if _world.is_area_loaded(camp.get_aabb().grow(1.0)):  # da ist die Figur noch weit weg
+			_overgrown.erase(camp)
+			_mow(camp)
 	_wait -= delta
 	if _wait <= 0.0 and not _player.untargetable:  # tot, oder die Leistungs-Probe läuft
 		_announce(play_time)
+	var aimed: String = _chest_in_sight()
+	if aimed != _aimed:
+		_aimed = aimed
+		pointed.emit("" if aimed.is_empty() else "{interact}: Kiste öffnen")
+
+
+## Das nächste Lager, dessen Kiste noch zu ist; null = es gibt gerade keins.
+func nearest(from: Vector3) -> Building:
+	var best: Building = null
+	for id: String in _camps:
+		if not state[id]["open"] and (best == null or _camps[id].position.distance_to(from) < best.position.distance_to(from)):
+			best = _camps[id]
+	return best
+
+
+## Die Figur drückt E. false = hier ist nichts zu öffnen.
+func open_chest() -> bool:
+	var id: String = _aimed
+	if id.is_empty():
+		return false
+	_aimed = ""  # sonst gäbe ein zweites E im selben Bild die Beute noch einmal
+	pointed.emit("")
+	var find: Dictionary = _finds[id]
+	var lid: Node3D = _camps[id].find_child("lid", true, false)
+	state[id]["open"] = true
+	_smokes[id].emitting = false  # was schon aufgestiegen ist, verweht
+	create_tween().tween_property(lid, "rotation_degrees:x", LID_OPEN, 0.55).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	Sounds.at("chest", lid.global_position)
+	var gain: Dictionary = find["loot"].duplicate()
+	_village.give_back(gain)
+	if find.has("points"):
+		gain[CostRow.POINTS] = find["points"]
+		_village.research.add_points(find["points"])
+	_village.research.notice("find", id)  # vor der Meldung: Was in der Kiste war, muss stehen bleiben
+	_tell.call("Gefunden: %s. Alles liegt jetzt im Lager." % BuildMode.cost_text(gain, _items))
+	return true
 
 
 ## Der nächste fällige Fund sucht sich über ein paar Bilder seinen Platz. Mit der Meldung ist er da.
@@ -60,13 +121,88 @@ func _announce(play_time: float) -> void:
 		var find: Dictionary = _finds[_due]
 		var peaceful: bool = _village.enemies.is_empty()
 		if _tell.call(find.get("calm_text", find["text"]) if peaceful else find["text"]):
+			Sounds.ui("find")
 			state[_due] = {"at": _spot, "open": false, "left": {} if peaceful else find.get("guards", {}).duplicate()}
+			_pitch(_due, false)
 			_due = ""
 			_wait = PAUSE
 
 
+## Stellt das Lager hin, vorn zum Dorf des Spielers. burning: Der Rauch steht schon am Himmel, sonst steigt er jetzt erst auf.
+func _pitch(id: String, burning: bool) -> void:
+	var site: Dictionary = _site_of(id).merged({"name": _finds[id]["name"]})
+	var corner: Vector3i = state[id]["at"]
+	var home: Vector2 = Vector2(_land.sites[0]) - Vector2(corner.x, corner.z)
+	var camp: Building = load("res://scenes/buildings/building.tscn").instantiate()  # BuildMode.BUILDING_SCENE ergäbe hier einen Ring beim Einlesen
+	add_child(camp)
+	camp.setup(id, site, corner, false, null, posmod(roundi(atan2(home.x, home.y) / (PI / 2.0)), 4))
+	_camps[id] = camp
+	_landmarks.append(camp)
+	_overgrown.append(camp)
+	if state[id]["open"]:
+		(camp.find_child("lid", true, false) as Node3D).rotation_degrees.x = LID_OPEN
+		return
+	_smokes[id] = _new_smoke()
+	_smokes[id].position = _on_site(camp, "fire")
+	_smokes[id].preprocess = _smokes[id].lifetime if burning else 0.0
+	camp.add_child(_smokes[id])
+	_smokes[id].emitting = true
+
+
+## Der Rauch der Häuser, nur so hoch, dass man ihn über Bäume und Hügel hinweg sieht. Die Oberfläche bleibt dieselbe, Daylight färbt sie nachts um.
+func _new_smoke() -> GPUParticles3D:
+	var smoke: GPUParticles3D = Building.SMOKE.instantiate()
+	smoke.amount = 26
+	smoke.lifetime = 13.0
+	smoke.visibility_range_end = 0.0
+	smoke.visibility_aabb = AABB(Vector3(-6.0, -2.0, -6.0), Vector3(18.0, 42.0, 16.0))
+	var rise: ParticleProcessMaterial = smoke.process_material.duplicate()
+	rise.initial_velocity_min = 2.0
+	rise.initial_velocity_max = 2.4
+	rise.spread = 3.0
+	rise.gravity *= 0.4
+	rise.scale_min = 4.5
+	rise.scale_max = 6.0
+	smoke.process_material = rise
+	return smoke
+
+
+## Gras und Blumen auf seinem Platz.
+func _mow(camp: Building) -> void:
+	for x: int in range(camp.origin.x, camp.origin.x + camp.size.x):
+		for z: int in range(camp.origin.z, camp.origin.z + camp.size.z):
+			if _world.is_flora(Vector3i(x, camp.origin.y, z)):
+				_world.remove(Vector3i(x, camp.origin.y, z))
+
+
+## Der Fund, dessen geschlossene Kiste im Fadenkreuz und in Reichweite ist; "" = keiner.
+func _chest_in_sight() -> String:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null or _player.untargetable or not _player.is_aiming():
+		return ""
+	for id: String in _camps:
+		var chest: Vector3 = _camps[id].to_global(_on_site(_camps[id], "chest"))
+		if state[id]["open"] or chest.distance_to(_player.position) > REACH:
+			continue
+		var hit: Variant = AABB(chest - CHEST / 2.0, CHEST).intersects_ray(camera.global_position, -camera.global_basis.z)
+		if hit != null and _world.raycast(camera.global_position, -camera.global_basis.z, camera.global_position.distance_to(hit)) == null:
+			return id
+	return ""
+
+
+func _site_of(id: String) -> Dictionary:
+	return _finds[id].get("site", _site)
+
+
+## Stelle im Lager ("fire" oder "chest"), von der Mitte des Knotens aus.
+static func _on_site(camp: Building, what: String) -> Vector3:
+	var at: Array = camp.data[what]
+	return Vector3(at[0], at[1] - camp.size.y / 2.0, at[2])
+
+
 func _begin(id: String) -> void:
 	_due = id
+	_size = Building.size_of(_site_of(id))
 	_rank = 1 << 20
 	_spot = null
 	var home: Vector2 = _home()
@@ -115,16 +251,14 @@ func _is_level(part: LandGenerator.Part, from_x: int, from_z: int) -> bool:
 
 ## Liegt der Platz mit dieser unteren Ecke im Ring, weit genug weg von allen, frei von Bäumen, und hat dort noch niemand gegraben oder gebaut?
 func _is_free(corner: Vector3i) -> bool:
-	var middle: Vector2 = _middle(corner)
+	var middle := Vector2(corner.x + _size.x / 2.0, corner.z + _size.z / 2.0)
 	var ring: Array = _finds[_due]["distance"]
 	var distance: float = middle.distance_to(_home())
-	if distance < ring[0] or distance > ring[1] or middle.distance_to(Vector2(_player.position.x, _player.position.z)) < APART:
+	if distance < ring[0] or distance > ring[1] or middle.distance_to(_flat(_player.position)) < APART:
 		return false
 	if _land.sites.any(func(site: Vector2i) -> bool: return middle.distance_to(site) < APART):
 		return false
-	if _village.all_buildings().any(func(building: Building) -> bool: return middle.distance_to(_flat(building.get_aabb().get_center())) < APART):
-		return false
-	if state.values().any(func(find: Dictionary) -> bool: return find.has("at") and middle.distance_to(_middle(find["at"])) < APART):
+	if _village.all_buildings().any(func(building: Building) -> bool: return middle.distance_to(_flat(building.position)) < APART):
 		return false
 	var ground := Rect2i(corner.x - 1, corner.z - 1, _size.x + 2, _size.z + 2)
 	for x: int in range(ground.position.x >> 3, (ground.end.x - 1 >> 3) + 1):
@@ -138,11 +272,7 @@ func _is_free(corner: Vector3i) -> bool:
 
 ## Von hier aus zählt die Entfernung: vom Hauptlager, davor vom Start.
 func _home() -> Vector2:
-	return Vector2(_land.sites[0]) if _village.main_building == null else _flat(_village.main_building.get_aabb().get_center())
-
-
-func _middle(corner: Vector3i) -> Vector2:
-	return Vector2(corner.x + _size.x / 2.0, corner.z + _size.z / 2.0)
+	return Vector2(_land.sites[0]) if _village.main_building == null else _flat(_village.main_building.position)
 
 
 static func _flat(at: Vector3) -> Vector2:

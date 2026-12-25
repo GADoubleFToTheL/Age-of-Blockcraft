@@ -375,6 +375,7 @@ func test_milestones_reference_known_things() -> void:
 		"unit": GameData.load_json(GameData.UNITS_PATH),
 		"craft": _items,
 		"people": {}, "block": {}, "enemy": {}, "raid": {}, "leader": {},
+		"find": GameData.load_json(GameData.WORLD_PATH)["finds"],
 	}
 	var milestones: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
 	assert_bool(milestones.is_empty()).is_false()

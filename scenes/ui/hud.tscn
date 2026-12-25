@@ -142,6 +142,13 @@ visible = false
 mouse_filter = 2
 theme_type_variation = &"HudLabel"
 
+[node name="Find" type="Label" parent="TopLeft"]
+layout_mode = 2
+size_flags_horizontal = 0
+visible = false
+mouse_filter = 2
+theme_type_variation = &"HudLabel"
+
 [node name="Unsaved" type="Label" parent="TopLeft"]
 layout_mode = 2
 size_flags_horizontal = 0

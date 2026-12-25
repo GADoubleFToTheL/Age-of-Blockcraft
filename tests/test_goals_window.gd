@@ -8,6 +8,7 @@ var _goals: Dictionary
 
 
 func before_test() -> void:
+	GameSession.world_seed = 7
 	_goals = GameData.load_json(GameData.MILESTONES_PATH)
 	_village = Village.new(50)
 	_village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH),
@@ -15,6 +16,10 @@ func before_test() -> void:
 	_village.enemies = [Village.new(10)]
 	for i: int in PEOPLE:
 		_village.units.append(auto_free(Node3D.new()))
+
+
+func after() -> void:
+	GameSession.world_seed = 0
 
 
 func _open(goals: Dictionary = _goals, has_class: bool = true) -> GoalsWindow:
@@ -46,6 +51,12 @@ func test_a_peaceful_world_has_no_goals_against_an_enemy() -> void:
 	var page: GoalsWindow = _open()
 	assert_array(page._goals.keys()).not_contains(hostile).has_size(_goals.size() - hostile.size())
 	assert_str(page._total.text).is_equal("0 von %d erreicht" % (_goals.size() - hostile.size()))
+
+
+## In der Welt von früher gibt es nichts zu entdecken.
+func test_the_world_of_old_has_no_goal_for_a_find() -> void:
+	GameSession.world_seed = 0
+	assert_array(_open()._goals.keys()).not_contains(["first_find"]).has_size(_goals.size() - 1)
 
 
 ## Was dasteht, ist, was man bekommt: im Modus „Lang“ halbe Punkte, aufgerundet.

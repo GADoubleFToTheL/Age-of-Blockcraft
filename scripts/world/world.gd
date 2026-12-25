@@ -176,7 +176,11 @@ func _ready() -> void:
 		_finds = Finds.new()
 		_finds.name = "Finds"
 		add_child(_finds)
-		_finds.setup(GameData.load_game(GameData.WORLD_PATH), _world_access, _village, _player, _tell)
+		_finds.setup(GameData.load_game(GameData.WORLD_PATH), items, _world_access, _village, _player, _tell)
+		_player.finds = _finds
+		var hud: Hud = _player.get_node("HUD")
+		hud.finds = _finds
+		_finds.pointed.connect(hud.show_interact_hint)
 	_village.research.milestone.connect(func(_title: String, points: int) -> void: _player.hero.gain("milestone", points))
 	var errors: int = Program.script_errors
 	if not saved.is_empty():

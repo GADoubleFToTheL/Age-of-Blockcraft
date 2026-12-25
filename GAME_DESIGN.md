@@ -198,8 +198,8 @@ Punkte gibt es durch:
   einem alten Spielstand mehrere hat, behält sie, und alle arbeiten. Eine neue geht erst, wenn keine mehr steht
 - **Seltenes:** Bronze und Eisen bringen einen halben Punkt, sobald sie im Dorf-Vorrat ankommen, Kristall einen ganzen (`research_value` in
   `items.json`). Stein, Holz, Lehm, Erde, Sand und Erze bringen nichts
-- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 26 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
-  Leute), Rohstoffe (z. B. erstes Kupfer, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
+- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 27 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
+  Leute), Rohstoffe (z. B. erstes Kupfer, erster Fund, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
 
 Punkte sind knapp, man muss sich entscheiden: Sie kommen aus Zeit und aus Taten, nicht aus Abraum.
@@ -297,7 +297,7 @@ Teilen.
   - Endlose Welt: kein Spielende, mit Gegner. Endlose Welt, friedlich: ohne Gegner (`"enemy": false`).
 - Gespeichert wird automatisch alle 5 Minuten (`autosave_minutes` in `data/settings.json`), beim Beenden und von Hand
   im Menü (Esc). Im Spielstand: Schwierigkeitsgrad, geändertes Gelände, Figur mit Inventar, Klasse, Erfahrung und Klassenbaum, beide Dörfer (Vorrat, Gebäude, Baustellen,
-  Warteschlangen, Forschung), Einheiten, Anführer und Angriffs-Uhr des Gegners, nachwachsende Bäume, Spielende, Spielzeit, Tageszeit und ob die
+  Warteschlangen, Forschung), Einheiten, Anführer und Angriffs-Uhr des Gegners, nachwachsende Bäume, Funde, Spielende, Spielzeit, Tageszeit und ob die
   Einführung vorbei ist.
 - **Kein Stand geht verloren:** Je Platz liegen der letzte und der vorige Stand auf der Platte. Eine Prüfzahl verrät jeden Schaden an der Datei,
   etwa nach einem Stromausfall. Dann steht am Platz „Der letzte Spielstand ist beschädigt oder fehlt“ mit den Daten des vorigen Stands und dem
@@ -531,6 +531,31 @@ Kommt ein Angriff, während man im Stollen ist, soll zu Hause jemand aufpassen, 
 - **Er zieht die Angreifer auf sich:** Wer in seiner Reichweite auf ein anderes Haus losgeht, nimmt sich zuerst den Turm vor. Solange er steht, bleibt das
   Lager heil. Ohne diese Regel schlugen sie stur weiter auf das Lager ein, und ein einziger Turm schoss sie dabei alle nieder.
 - Das Gegner-Volk baut nach dem Eisenwerkzeug selbst einen. Wer dann sein Dorf angreift, kommt unter Beschuss.
+
+## 6l. Funde: Rauch am Himmel
+
+Es soll sich lohnen, das eigene Dorf auch einmal zu verlassen. Zur festen Minute taucht in der Umgebung etwas auf, was man holen kann, aber nicht muss.
+Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur ein weiterer Eintrag.
+
+- **So merkt man es:** Eine Rauchsäule steigt auf, höher als jeder Baum. Dazu ein leiser Ton, eine Meldung und oben links eine Zeile: „Verlassenes Lager: 72
+  Blöcke, links“. Die Zeile bleibt, bis die Kiste offen ist. Bei mehreren zeigt sie den nächsten.
+- **Dort steht** ein Zelt mit Feuerstelle und Kiste. Wer davorsteht und die Kiste ansieht, öffnet sie mit `E`: Der Deckel klappt auf, der Rauch verweht, und
+  was darin war, liegt sofort im Lager des Dorfs. Jede Kiste gibt genau einmal etwas. Das Lager bleibt stehen, abreißen kann man es nicht.
+- **Beute zählt nicht als gesammelt:** Für Bronze aus der Kiste gibt es also keine Forschungspunkte und kein Ziel „Erste Bronze“. Das erste Öffnen selbst
+  ist ein Ziel („Erster Fund“, 10 Punkte).
+
+| Minute | Fund | Entfernung vom Hauptlager | In der Kiste |
+|---|---|---|---|
+| 5 | Verlassenes Lager | 55 bis 85 | 10 Bronze, 10 Feuerstein |
+| 11 | Räuberlager | 70 bis 110 | 10 Bronze, 6 Eisen |
+| 28 | Lager der Bergleute | 80 bis 130, im Gebirge | 12 Eisen, 4 Kristall |
+| 52 | Räuberbande | 90 bis 140 | 20 Eisen, 20 Schießpulver, 30 Forschungspunkte |
+
+- Im Modus „Schnell“ kommen sie doppelt so früh, in „Lang“ anderthalbmal so spät (`find_time` in `data/modes.json`).
+- **Der Platz** ist eben und trocken, frei von Bäumen und mindestens 40 Blöcke weg von jedem Haus und von der Figur. Hat dort schon jemand gegraben oder
+  gebaut, nimmt der Fund den nächsten freien. Dieselbe Zahl der Welt gibt dieselben Plätze, solange das Hauptlager an derselben Stelle steht.
+- **Spielstände:** Gemerkt wird, was schon aufgetaucht ist, wo es steht und ob die Kiste offen ist. Ein Stand von früher holt nach, was schon fällig war, eins
+  nach dem anderen im Abstand von zwei Minuten. In der alten Welt ohne Zahl gibt es keine Funde.
 
 ## 7. Gegner
 

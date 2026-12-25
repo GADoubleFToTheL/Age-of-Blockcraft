@@ -4,6 +4,7 @@ extends GdUnitTestSuite
 const WORLD: PackedScene = preload("res://scenes/world.tscn")
 
 var _config: Dictionary = GameData.load_json(GameData.WORLD_PATH)
+var _items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 var _blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
 var _library := VoxelBlockyLibrary.new()
 var _told: Array = []  ## Meldungen in dieser Reihenfolge
@@ -59,7 +60,8 @@ func _village(peaceful: bool = false) -> Village:
 ## Funde in einer Welt ohne Szene. Die Figur steht am Start.
 func _finds_in(land: LandGenerator, village: Village = _village()) -> Finds:
 	var finds: Finds = auto_free(Finds.new())
-	finds.setup(_config, WorldAccess.new(auto_free(VoxelTerrain.new()), _library, _blocks, land), village, auto_free(Player.new()),
+	add_child(finds)
+	finds.setup(_config, _items, WorldAccess.new(auto_free(VoxelTerrain.new()), _library, _blocks, land), village, auto_free(Player.new()),
 		func(text: String) -> bool:
 			if _listens:
 				_told.append(text)
@@ -256,3 +258,114 @@ func test_the_world_of_old_has_no_finds() -> void:
 	assert_bool(await world.save_game()).is_true()
 	get_tree().paused = false
 	assert_dict(SaveGame.read(1)["finds"]).is_empty()
+
+
+## Eine Welt, in der dieser Fund schon da ist, gleich neben dem Start. Die Figur steht davor und schaut auf die Kiste.
+func _world_with(id: String, state: Dictionary = {}) -> Node:
+	var world: Node = auto_free(WORLD.instantiate())
+	add_child(world)
+	world._player.set_physics_process(false)
+	var corner := Vector3i(14, world._world_access.generator.get_height(16, 16) + 1, 14)
+	world._finds.state[id] = {"at": corner, "open": false, "left": {}}.merged(state, true)
+	world._finds.tick(0.0, 0.0)
+	_look_at_chest(world, id, 2.0)
+	return world
+
+
+func _look_at_chest(world: Node, id: String, distance: float) -> void:
+	var camp: Building = world._finds._camps[id]
+	var chest: Vector3 = camp.to_global(Finds._on_site(camp, "chest"))
+	world._player._put_at(Vector3(chest.x, camp.origin.y, chest.z) + camp.global_basis.z * distance)
+	world._player._camera.look_at(chest)
+	world._finds.tick(0.0, 0.0)
+
+
+func test_the_chest_gives_its_loot_once() -> void:
+	var world: Node = _world_with("camp")
+	var village: Village = world._village
+	var hint: Label = world._player._hud._interact_hint
+	assert_bool(hint.visible).is_true()
+	assert_str(hint.text).is_equal("E: Kiste öffnen")
+	world._player._hud._process(0.0)
+	assert_bool(world._player._hud._find_label.visible).is_true()
+	assert_str(world._player._hud._find_label.text).starts_with("Verlassenes Lager: ")
+	assert_bool(world._finds._smokes["camp"].emitting).is_true()
+
+	assert_bool(world._finds.open_chest()).is_true()
+	assert_bool(world._finds.open_chest()).is_false()  # zweimal E im selben Bild
+	assert_dict(village.stock).is_equal({"bronze": 10, "flint": 10})
+	assert_str(world._player._hud._hint.text).is_equal("Gefunden: 10 Bronze, 10 Feuerstein. Alles liegt jetzt im Lager.")
+	assert_bool(village.research.reached.has("first_find")).is_true()
+	assert_bool(village.research.reached.has("first_bronze")).is_false()  # gefunden ist nicht gemacht
+	assert_bool(world._finds._smokes["camp"].emitting).is_false()
+	world._finds.tick(0.0, 0.0)
+	world._player._hud._process(0.0)
+	assert_bool(hint.visible).is_false()
+	assert_bool(world._player._hud._find_label.visible).is_false()
+	assert_bool(world._finds.open_chest()).is_false()
+	assert_dict(village.stock).is_equal({"bronze": 10, "flint": 10})
+	await get_tree().create_timer(0.8).timeout
+	assert_float((world._finds._camps["camp"].find_child("lid", true, false) as Node3D).rotation_degrees.x).is_equal_approx(Finds.LID_OPEN, 0.1)
+
+
+## Punkte stehen mit in der Meldung, und eine offene Kiste bleibt nach dem Laden offen.
+func test_points_and_an_open_chest() -> void:
+	var world: Node = _world_with("band")
+	var before: float = world._village.research.points
+	world._finds.open_chest()
+	assert_str(world._player._hud._hint.text).is_equal("Gefunden: 20 Eisen, 20 Schießpulver, 30 Forschungspunkte. Alles liegt jetzt im Lager.")
+	assert_float(world._village.research.points - before).is_equal(30.0 + 10.0)  # dazu das Ziel „Erster Fund“
+	world.free()
+	world = _world_with("camp", {"open": true})
+	assert_float((world._finds._camps["camp"].find_child("lid", true, false) as Node3D).rotation_degrees.x).is_equal_approx(Finds.LID_OPEN, 0.1)
+	assert_bool(world._player._hud._interact_hint.visible).is_false()
+	assert_object(world._finds.nearest(Vector3.ZERO)).is_null()
+
+
+func test_the_chest_is_only_for_who_stands_near_and_looks_at_it() -> void:
+	var world: Node = _world_with("camp")
+	_look_at_chest(world, "camp", Finds.REACH + 0.5)
+	assert_bool(world._finds.open_chest()).is_false()
+	_look_at_chest(world, "camp", 2.0)
+	world._player._camera.rotate_y(PI)
+	world._finds.tick(0.0, 0.0)
+	assert_bool(world._finds.open_chest()).is_false()
+	assert_dict(world._village.stock).is_empty()
+
+
+## Das Lager gehört niemandem, steht aber allen im Weg: beim Bauen, für die Wegsuche und für die Figur. Zwischen Zelt und Feuer kommt man durch.
+func test_the_camp_stands_in_the_way() -> void:
+	var world: Node = _world_with("camp")
+	var camp: Building = world._finds._camps["camp"]
+	for village: Village in world._villages:
+		assert_array(village.all_buildings()).contains([camp])
+	assert_array(Combat.targets_of(world._villages)).not_contains([camp])
+	assert_str(BuildMode.site_problem(camp.origin, Vector3i(3, 3, 3), world._village, null)).is_equal("Hier steht schon etwas")
+	var blocked: Dictionary = Building.blocked_columns([camp])
+	var column: Callable = func(x: float, z: float) -> Vector2i:  # ab der Mitte des Lagers, vorn ist +z
+		var at: Vector3 = camp.to_global(Vector3(x, 0, z))
+		return Vector2i(floori(at.x), floori(at.z))
+	for place: Vector2 in [Vector2(-1, -1), Vector2(-2, 0), Vector2(1, 0), Vector2(0, 1)]:  # Zelt, Zelt, Kiste, Feuer
+		assert_bool(blocked.has(column.call(place.x, place.y))).override_failure_message("%s ist frei" % place).is_true()
+	for place: Vector2 in [Vector2(1, -2), Vector2(1, 1), Vector2(1, 2), Vector2(-1, 2), Vector2(2, 1)]:
+		assert_bool(blocked.has(column.call(place.x, place.y))).override_failure_message("%s ist zu" % place).is_false()
+
+
+## Der fünfte Fund (Altes Portal) soll nur ein Eintrag in den Daten sein: eigenes Aussehen, größerer Platz, andere Beute.
+func test_a_new_find_is_only_data() -> void:
+	var config: Dictionary = _config.duplicate(true)
+	config["finds"] = {"relic": {"name": "Altes Portal", "minute": 78, "distance": [110, 170], "lands": ["snow", "rock", "sand"], "text": "…",
+		"loot": {"crystal": 12, "mana": 60}, "points": 100, "site": {"size": [9, 2, 9], "fire": [0, 0.2, 3], "chest": [1.62, 0.35, 0.3],
+			"model": [{"part": "camp"}, {"part": "great_portal", "at": [0, -2, -3], "turn": 12}], "solid": [[0, -3, 7, 3, 6]]}}}
+	var finds: Finds = auto_free(Finds.new())
+	add_child(finds)
+	var land: LandGenerator = _land(7)
+	finds.setup(config, _items, WorldAccess.new(auto_free(VoxelTerrain.new()), _library, _blocks, land), _village(), auto_free(Player.new()),
+		func(_text: String) -> bool: return true)
+	_run(finds, 1)
+	var at: Vector3i = finds.state["relic"]["at"]
+	for x: int in 9:
+		for z: int in 9:
+			assert_int(land.get_height(at.x + x, at.z + z)).is_equal(at.y - 1)
+	assert_that(finds._camps["relic"].size).is_equal(Vector3i(9, 2, 9))
+	assert_float(Models.bounds_of(finds._camps["relic"]._model).size.x).is_greater(6.0)

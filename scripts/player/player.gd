@@ -62,6 +62,7 @@ var _enchantments: Dictionary
 var village: Village
 var hero := Hero.new()  ## Klasse der Figur; die Welt setzt sie vor setup(), ohne sie ändert sich nichts
 var abilities := Abilities.new()
+var finds: Finds  ## was es zu entdecken gibt (die Welt setzt es); null in der Welt von früher
 var buffs := Buffs.new()  ## Wirkungen auf Zeit, z. B. aus einer Fähigkeit
 var health: float = 1.0
 var max_health: float = 1.0
@@ -266,6 +267,11 @@ func is_map_view() -> bool:
 	return _map_view.active
 
 
+## Sieht der Spieler durch das Fadenkreuz, ohne Fenster davor und ohne zu bauen? Nur dann gilt, worauf er zeigt.
+func is_aiming() -> bool:
+	return _window == null and not is_building() and not is_map_view()
+
+
 func _ready() -> void:
 	_shoulder_arm.add_excluded_object(get_rid())
 	_spring_arm.add_excluded_object(get_rid())
@@ -357,10 +363,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_set_window(_hud.inventory_window, "inventory")
 		get_viewport().set_input_as_handled()
 	elif captured and inventory != null and event.is_action_pressed("interact"):
-		if _interaction.usable_building == null:
-			Sounds.ui("denied")
-		else:
+		if _interaction.usable_building != null:
 			_use_building(_interaction.usable_building)
+		elif finds == null or not finds.open_chest():
+			Sounds.ui("denied")
 		get_viewport().set_input_as_handled()
 	elif captured and inventory != null and event.is_action_pressed("build"):
 		_build_mode.set_active(not _build_mode.active)

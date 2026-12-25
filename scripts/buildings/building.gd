@@ -9,6 +9,7 @@ extends StaticBody3D
 ## "ranged": Es schießt auf Angreifer, mit "damage", "attack_range" (Blöcke ab der Mitte) und "attack_cooldown" (Sekunden). Das Geschoss startet
 ## bei "at", ebenso gemessen.
 ## Heißt ein Teil des Modells "wheel", dreht es sich bei der Arbeit.
+## "solid": Nur gegen diese Kästen stößt man, je [x, z, Breite, Tiefe, Höhe] ab Mitte der Grundfläche. Ohne ist der ganze Grundriss fest.
 
 signal finished
 signal destroyed
@@ -47,6 +48,7 @@ var _recipe_time: float = 0.0  ## Sekunden seit Beginn des laufenden Durchgangs
 var _paid: float = 0.0  ## so viel Leben ist schon bezahlt, aber noch nicht repariert
 var _shot_left: float = 0.0  ## Sekunden, bis ein Turm wieder schießt oder Ausschau hält
 var _health_bar: MeshInstance3D
+var _gaps: Array[Vector2i] = []  ## Spalten (x, z) seines Grundrisses, durch die man gehen kann ("solid")
 
 
 func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: bool = false, owner_village: Village = null,
@@ -89,6 +91,8 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	var shape := BoxShape3D.new()
 	shape.size = box.size
 	($Collision as CollisionShape3D).shape = shape
+	if building_data.has("solid"):
+		_open_up()
 	progress = 0.0 if as_site and build_time() > 0.0 else 1.0
 	_top = size.y if _model == null else maxf(size.y, Models.bounds_of(_model).end.y)
 	_show_progress()
@@ -97,6 +101,24 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	_health_bar = Combat.make_health_bar(box.size.x, village)
 	_health_bar.position.y = _top - size.y / 2.0 + 0.5
 	add_child(_health_bar)
+
+
+## Nur die Kästen aus "solid" sind fest. Wo zwischen ihnen ein Mensch Platz hat, führt auch die Wegsuche hindurch.
+func _open_up() -> void:
+	($Collision as CollisionShape3D).disabled = true
+	for part: Array in data["solid"]:
+		var shape := BoxShape3D.new()
+		shape.size = Vector3(part[2], part[4], part[3])
+		var body := CollisionShape3D.new()
+		body.shape = shape
+		body.position = _spot([part[0], part[4] / 2.0, part[1]])
+		add_child(body)
+	for x: int in range(origin.x, origin.x + size.x):
+		for z: int in range(origin.z, origin.z + size.z):
+			var at: Vector3 = transform.affine_inverse() * Vector3(x + 0.5, origin.y, z + 0.5)
+			if not data["solid"].any(func(part: Array) -> bool: return absf(at.x - part[0]) < part[2] / 2.0 + Villager.BODY_RADIUS \
+					and absf(at.z - part[1]) < part[3] / 2.0 + Villager.BODY_RADIUS):
+				_gaps.append(Vector2i(x, z))
 
 
 ## Für den Spielstand: was sich an einem Gebäude ändert (alles andere steht in buildings.json).
@@ -404,6 +426,8 @@ static func blocked_columns(buildings: Array[Node3D]) -> Dictionary:
 		for x: int in building.size.x:
 			for z: int in building.size.z:
 				columns[Vector2i(building.origin.x + x, building.origin.z + z)] = Vector2i(building.origin.y, building.origin.y + building.size.y)
+		for gap: Vector2i in building._gaps:
+			columns.erase(gap)
 	return columns
 
 

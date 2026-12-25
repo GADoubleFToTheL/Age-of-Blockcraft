@@ -35,6 +35,7 @@ var _stock_counts: Dictionary[String, Label] = {}  ## Gegenstand-id -> Zahl nebe
 @onready var _village_label: Label = $TopLeft/Village/People  ## Forschungspunkte (davor ihr Bild) und Leute
 @onready var _stock: GridContainer = $TopLeft/Stock  ## Dorf-Vorrat: je Gegenstand ein Bild mit Zahl
 @onready var _enemy_label: Label = $TopLeft/Enemy
+@onready var _find_label: Label = $TopLeft/Find  ## wo der nächste Fund ist, bis seine Kiste offen ist
 @onready var _raid_label: Label = $Raid  ## Warnung vor einem Angriff: rechts neben der ersten Zeile, über den Fenstern und ihren Listen
 @onready var _hero_label: Label = $TopLeft/Hero
 @onready var _level_label: Label = $LevelUp
@@ -52,6 +53,7 @@ var pause_menu: PauseMenu  ## Esc-Menü; baut sich selbst auf
 var _ammo_label: Label  ## Munition der Schusswaffe in der Hand
 var stock_window: StockWindow  ## Dorf-Vorrat am Lager; baut sich selbst auf
 var _abilities: Abilities  ## der Figur; null = ohne Klasse
+var finds: Finds  ## setzt die Welt; null in der Welt von früher
 var _level_fade: Tween  ## blendet die Meldung über den Aufstieg wieder aus
 var _banner: AgeBanner  ## Feier zum neuen Zeitalter, solange sie läuft
 var _lines: Dictionary[Label, String] = {}  ## Zeile -> ihr Text mit Platzhaltern für Tasten (_write)
@@ -290,7 +292,7 @@ func show_age(age: Dictionary) -> void:
 	_banner = AgeBanner.new(age)
 	add_child(_banner)
 	move_child(_banner, inventory_window.get_index())
-	var beside: Array[Label] = [_hero_label, _enemy_label]  # lang, wie sie sind, liefen sie sonst hinter das Tuch
+	var beside: Array[Label] = [_hero_label, _enemy_label, _find_label]  # lang, wie sie sind, liefen sie sonst hinter das Tuch
 	for line: Label in beside:
 		line.modulate.a = 0.0
 	_banner.gone.connect(func() -> void:
@@ -429,6 +431,10 @@ func _process(delta: float) -> void:
 	if _enemy_label.visible:
 		var beaten: bool = _village.enemies[0].leader == null and _village.counts.has("leader")  # ohne Lager und nach dem Sieg geht er von selbst
 		_enemy_label.text = "Gegner-Dorf: " + direction_text(here, -camera.global_basis.z, enemy.global_position) + (" · Anführer besiegt" if beaten else "")
+	var find: Building = null if finds == null else finds.nearest(here)
+	_find_label.visible = find != null
+	if find != null:
+		_find_label.text = "%s: %s" % [find.data["name"], direction_text(here, -camera.global_basis.z, find.global_position)]
 	if _village != null and not _village.enemies.is_empty():
 		_warn_of_raid(_village.enemies[0].raid, here, -camera.global_basis.z)
 

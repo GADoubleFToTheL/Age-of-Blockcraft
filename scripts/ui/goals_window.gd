@@ -8,7 +8,7 @@ signal page_chosen(id: String)  ## Klick auf einen anderen Reiter (ResearchTree.
 
 const COLUMN: float = 346.0
 const GAP: int = 19  ## zwischen den Spalten: Drei passen genau ins Fenster
-const ROW: float = 44.0  ## je Ziel: Neun passen unter die Zeilen zum Zeitalter
+const ROW: float = 41.0  ## je Ziel: Zehn passen unter die Zeilen zum Zeitalter
 const BOX := Vector2(24, 24)  ## Kästchen für den Haken
 
 var _village: Village
@@ -40,6 +40,8 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 	for id: String in goals:
 		if goals[id].get("enemy", false) and village.enemies.is_empty():
 			continue  # in der friedlichen Welt ist niemand zu besiegen
+		if goals[id]["trigger"]["type"] == "find" and GameSession.world_seed == 0:
+			continue  # in der Welt von früher gibt es nichts zu entdecken
 		_goals[id] = goals[id]
 		var group: String = goals[id].get("group", "")
 		if not columns.has(group):
