@@ -200,6 +200,19 @@ Stein-, Bronze- und Pulverzeit erkennt man am Material: erst Stroh, Häute, Lehm
 - Balkenenden und verdeckte Seiten weglassen, die man aus einem anderen Winkel doch sieht. `BLICKE="loch"` zählt sie und legt Bilder ab,
   jeder Fleck größer als eine Schindelfuge ist ein Fehler.
 
+## Pflanzen
+
+`pflanzen.py` baut Gras, Blumen, Farn, Pilze, Schilf und Steinchen als kleine Modelle (`assets/blocks/<name>.glb`) mit einem gemeinsamen Bild (`plants.png`, 512 Punkte, Felder mit 12 Punkten Rand).
+Jede Pflanze steht im Umkreis 0,44 um die Mitte ihrer Zelle, ist niedriger als 0,95 und hat höchstens 40 Dreiecke (Schilf 60, Gras 28), das prüft das Skript.
+
+- **Halme und Blätter sind gebogene, spitze Flächen**, die von der Mitte nach außen fallen. Nie zwei gekreuzte Bilder, nie durchsichtige Löcher im Bild: Der Umriss ist gebaut, die Feinheit gemalt.
+- Beleuchtet wird jede Pflanze wie der Boden darunter (Normale nach oben) und sie dreht sich zufällig. Licht ist darum so gemalt, dass es aus jeder Richtung stimmt: Fuß dunkel und kühl, Spitze hell und warm,
+  eine Hälfte des Blatts dunkler. Eine Blüte liest man als Schale, weil ihre Mitte dunkel ist und zwei ihrer Blätter tiefer liegen.
+- **Merkmale:** Mohn vier runde Blätter um eine dunkle Mitte, Glockenblume hängt am Bogen und hat drei helle Zipfel, Margerite gelber Knopf, Farn Wedel aus kleinen Wedeln, Steinpilz dicker Stiel unter braunem Hut
+  (nie rot mit Punkten), Schilf mit samtigen Kolben, dürres Gras struppig und strohfarben.
+- Halme verschieden weit um ihre Achse drehen, sonst sind von einer Seite alle dünn wie ein Strich.
+- Vorschlag für den Shader (Drehung, Wind, Verschwinden ab 48 Blöcken, kein Schatten): `tools/bau/welt/neu/plants.gdshader`.
+
 ## Fackel
 
 `fackel.py` baut das Modell aus den Bauteilen und dem Bild der Häuser, `assets/blocks/flame.gdshader` malt und bewegt die Flamme, `torch()` in `ausruestung.py` malt das Bild
