@@ -61,7 +61,7 @@ class Driver extends "res://_schau/helfer.gd":
 	func _atelier(ids: PackedStringArray) -> void:
 		var world: Node = (load("res://scenes/world.tscn") as PackedScene).instantiate(); get_tree().current_scene.queue_free()
 		for part: String in ["Sun", "WorldEnvironment"]: var node: Node = world.get_node(part); node.owner = null; world.remove_child(node); add_child(node)
-		($Sun as DirectionalLight3D).shadow_enabled = true; world.free(); get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
+		($Sun as DirectionalLight3D).shadow_enabled = true; world.free(); var daylight := Daylight.new(); add_child(daylight); daylight.setup(GameData.load_json(GameData.DAYLIGHT_PATH), $Sun, ($WorldEnvironment as WorldEnvironment).environment, 0.0); daylight.hold(0.35); get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 		var ground := CSGBox3D.new(); ground.size = Vector3(200, 1, 200); ground.position.y = -0.5; var grass := StandardMaterial3D.new(); grass.albedo_color = Color("#5c9440"); ground.material = grass; add_child(ground)
 		var units: Dictionary = GameData.load_json(GameData.UNITS_PATH); var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]
 		var colors: Array[Color] = [Color.html(String(GameData.load_json(GameData.PLAYER_PATH)["cloth"])), Color.html(String(GameData.load_json(GameData.AI_PATH)["cloth"]))]

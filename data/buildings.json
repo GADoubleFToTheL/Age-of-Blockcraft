@@ -1,13 +1,14 @@
 {
 	"hut": {
 		"name": "Hütte",
-		"description": "Platz für {places} weitere Leute. Wer schon wartet, kommt, sobald ein Platz frei ist.\nSammler kommen mit einem Lager, Soldaten aus der Kaserne.",
+		"description": "Platz für {places} weitere Leute. Wer schon wartet, kommt, sobald ein Platz frei ist.\nHier bildest du auch Sammler aus. Soldaten kommen aus der Kaserne.",
 		"age": 1,
 		"cost": {
 			"wood": 30
 		},
 		"health": 200.0,
 		"population": 5,
+		"opens": "training",
 		"build_time": 20.0,
 		"size": [
 			3,
@@ -21,7 +22,7 @@
 	},
 	"storehouse": {
 		"name": "Lager",
-		"description": "Hier liefern deine Leute ab, was sie sammeln, und du nimmst dir Rohstoffe heraus.\nBringt {people} Sammler mit, sobald im Dorf Platz für sie ist.",
+		"description": "Deine Leute liefern hier ab, was sie sammeln, und du nimmst Rohstoffe heraus.\nBringt {people} Sammler mit, sobald im Dorf Platz für sie ist.",
 		"age": 1,
 		"cost": {
 			"wood": 20
@@ -190,7 +191,7 @@
 	},
 	"smithy": {
 		"name": "Schmiede",
-		"description": "Hier stellst du Werkzeug, Waffen und Rüstung her: erst aus Bronze, später aus Eisen.\nMit der passenden Forschung auch Schusswaffen und Munition.",
+		"description": "Für Werkzeug, Waffen und Rüstung: erst aus Bronze, später aus Eisen.\nMit der passenden Forschung auch Schusswaffen und Munition.",
 		"age": 2,
 		"requires_tech": "bronze_tools",
 		"cost": {

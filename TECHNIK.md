@@ -27,18 +27,35 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - Gemerkt wird die Lage auf der Tastatur, benannt wie auf einer US-Tastatur (`[keys]` in `user://options.cfg`, unter 32 eine Maustaste), gezeigt, was
   dort auf der Taste steht: Die Lage „Z“ heißt auf einer deutschen Tastatur „Y“. Nach jedem Umlegen lässt `Controls.apply` alle Eingaben los, sonst
   bliebe eine gedrückt, deren Taste gerade eine andere Bedeutung bekam, und die Figur liefe von selbst.
+- **Einführung:** Die Schritte stehen in `data/guide.json`. Auslöser wie in `data/milestones.json` (`item`, dazu `"count"`, und `building`), neu sind
+  `tech` (erforscht) und `milestone` (erreicht; `"unit"` sagt der untersten Zeile, um welche Einheit es geht). `"enemy": true` = nur mit Gegner.
+  `guide.gd` rechnet ohne Anzeige aus, welcher Schritt offen ist, `guide_card.gd` zeichnet den Kasten und stößt das Rechnen an: ein Bild nach
+  jeder Änderung an Dorf, Inventar oder Forschung und einmal je Sekunde. Im Spielstand steht nur `guide_done`, alles andere ergibt sich aus dem Spiel.
+  Ändern sich Texte, Kosten oder Fenster, `tools/messen/einfuehrung.gd` laufen lassen: Es tut nur, was im Kasten steht.
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
 - **Boden laden:** drei Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes Dorf nur Kollision
   (`_add_anchor` in `world.gd`), das „Auge“ der Karte (`Player/MapEye`, gesteuert von `map_view.gd`) nur Bilder. Es öffnet erst, wenn der Boden
   der Figur nicht bis in die Bildecken reicht, wächst Ring um Ring, damit nie viel auf einmal ansteht, und schließt mit der Karte. Was nur das
   Auge geladen hat, gibt es für Dörfer und Einheiten nicht: `WorldAccess` antwortet, als wäre es nicht da (`map_eye`). So ändert Hinsehen
   nichts am Spiel.
+- **Tageszeit:** `Daylight` (`daylight.gd`, legt `world.gd` an) zählt die Uhr und stellt in jedem Bild Sonne, Umgebungslicht und Dunst, elfmal je Sekunde
+  auch den Himmel (`assets/sky/sky.gdshader`), nach der Tabelle in `data/daylight.json`. Zwischen zwei Zeilen wird überblendet. `hold(0.35)` hält die
+  Uhr mittags an: So machen es die Leistungs-Probe und alle Drehbücher, sonst wären Bilder und Messungen nicht vergleichbar. `horizon` ist zugleich die
+  Farbe des Dunstes, darum bleibt der Rand der Welt unsichtbar.
+- **Dunkel unter der Erde:** `SkyMap` (`sky_map.gd`) merkt sich jede Blocksäule, deren oberster gewachsener Block fehlt, und rechnet daraus ein Bild von
+  oben: ab welcher Höhe eine Säule freien Himmel hat und wie weit es sonst bis zur nächsten Öffnung ist. `skylight()` in
+  `assets/skylight.gdshaderinc` macht daraus die Helligkeit an einem Bildpunkt, `SkyMap.openness` rechnet dasselbe für einen Ort. Ein neuer Shader für
+  etwas, das in der Welt steht, nimmt sein `AO` mal `skylight(Ort)` und schickt seine Farbe durch `by_night`, sonst leuchtet es im Stollen heraus.
+  Häuser zeigt deshalb `house.gdshader` statt des Materials aus der Datei. Waffen und alles in der Hand teilen sich das Licht an der Kamera
+  (`Models.shade`). Die Lampe der Figur hängt an `Daylight`. Was ein Drehbuch mit `_tool` an `WorldAccess` vorbei gräbt, sieht `SkyMap` nicht: Dort bleibt
+  es hell.
 - **Kampf:** Regeln in `combat.gd`, gemeinsam für Figur, Einheiten und Gebäude. `Combat.targets_of` liefert eine neue Liste, über die man
   gefahrlos laufen kann, während Ziele sterben. Alle Lebensbalken sind ein und dasselbe Netz mit eigenen Werten je Balken
   (`assets/ui/health_bar.gdshader`), damit viele zusammen kaum etwas kosten. Wer Gegner ist, sagt `Village.is_foe`.
 - **Platz im Dorf:** `Village.head_count()` zählt Einheiten und alle in Ausbildung. Wer mit einem Lager kommt (`"spawns"`) und keinen Platz
   hat, wartet als Zahl in `Building.waiting` (steht auch im Spielstand). `_move_in` in `world.gd` sieht in jedem Bild nach, ob einer nachrücken
-  kann, egal wodurch der Platz frei wurde. Der Gegner lässt niemanden warten, den er nicht braucht (`_forgo_surplus` in `ai_village.gd`).
+  kann, egal wodurch der Platz frei wurde. Der Gegner lässt niemanden warten, den er nicht braucht (`_forgo_surplus` in `ai_village.gd`),
+  und bildet Sammler nach, die ihm fehlen (`_lost_gatherer`). Das Maß ist beide Male, wie viele seine fertigen Lager mitbringen.
   `Village.changed` meldet auch neue und gefallene Einheiten.
 - **Satz am Bauknopf:** `"description"` in `data/buildings.json`. Zahlen stehen darin als Platzhalter (`{places}`, `{people}`, `{points}`, `{input}`,
   `{output}`, `{seconds}`), denn manche ändert der Spielmodus. `Hud.about_text` setzt sie ein. Er steht in einer eigenen Zeile der Anzeige
@@ -64,6 +81,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `python3 tools/malen/{rohstoffe,werkzeug,ausruestung,faehigkeiten}.py [namen]` | Bilder der Gegenstände und Fähigkeiten: als Körper gerechnet und beleuchtet, rund eine Minute je Bild. Stil in `tools/malen/STIL_BILDER.md`, Übersicht danach in `/tmp/aob/malen/` |
 | `python3 tools/malen/figuren.py [namen]` | Einheiten, Klassen und die Waffen der Soldaten malen: Modell und Bild je Figur, zwei bis vier Minuten je Figur, `--probe` in einer Minute nur zum Ansehen. Werkbank dazu: `huellen.py`, Stil in `tools/malen/STIL.md` |
 | `tools/schauen.sh <name> tools/schau/figuren.gd 400` | alle Einheiten (blau und rot) und Klassen in acht festen Blicken, dazu gemessen, wie viel dunkler sie im Schatten sind. Einzelne Blicke mit `BLICKE="1 7"`, einzelne Figuren groß mit `ATELIER="clubman mage*"` |
+| `tools/schauen.sh <name> tools/schau/tageszeit.gd 1500` | ein Dorf zu jeder Zeile aus `data/daylight.json`: aus der Figur, zur Sonne und aus der Karte, dazu die Farbabstände. Einzelne Zeiten mit `ZEITEN="Morgen Abend"` |
 | `python3 tools/malen/messen.py [namen]` | Kontrast, Wiederholung und Ränder der Block-Bilder in Zahlen |
 | `python3 tools/malen/ansicht.py <ordner> <bild.png> [namen]` | Block-Bilder in Sekunden ansehen, ohne das Spiel zu starten |
 | `tools/bauen.sh [verkauf] [commit]` | Windows-ZIP und Linux-Fassung aus dem letzten Commit; Datum und Kennung des Commits kommen in die Versionsnummer. Ohne `verkauf` wird es eine Testfassung (siehe „Berichte und Beenden“) |
@@ -87,7 +105,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   zählt Gebäude, Leute, Gegenstände und Fähigkeiten im Stand, die `data/` nicht kennt. Fehlt etwas, legt `keep_whole` den vollen Stand als voriges
   Spiel daneben, und die Partie wird ein neuer Zweig (`branch` in den Kopfdaten): Er ersetzt den vollen nie, auch wenn er weiter gespielt ist, und der
   Startbildschirm nennt ihn „unvollständig“, solange beide dastehen. Das stimmt nur, solange aus `data/` nichts entfernt wird. `test_old_saves`
-  schlägt dann an, aber nur bei dem, was in den alten Ständen vorkommt (5 von 11 Gebäuden, 3 von 9 Einheiten). Alles andere Unbekannte (Forschung,
+  schlägt dann an, aber nur bei dem, was in den alten Ständen vorkommt (6 von 11 Gebäuden, 3 von 9 Einheiten). Alles andere Unbekannte (Forschung,
   Dorf-Vorrat, Verzauberungen) bleibt beim Laden und Speichern unverändert im Stand.
 - Godot kann nicht erzwingen, dass etwas wirklich auf der Platte ist, und Windows löscht beim Umbenennen erst das Ziel. Deshalb die Reihenfolge in
   `SaveGame.store`: neuen schreiben und zurücklesen, bisherigen beiseite, neuer bekommt seinen Namen, erst dann wird der bisherige zum vorigen. Scheitert
@@ -166,13 +184,16 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Ob es flüssig läuft, lässt sich ohne Grafikkarte nicht sagen, nur ob etwas mehr Rechenzeit braucht als vorher.
 - Himmel im Dunst verschwinden lassen: `fog_sky_affect = 1` (so macht es die Karte). Eine Hintergrundfarbe (`BG_COLOR`) passt nie zum Dunst,
   weil Godot sie bei eingeschaltetem Dunst zweimal umrechnet: Sie wird deutlich dunkler.
+- Umgebungslicht ist eine feste Farbe, nicht der Himmel: Sonst ist Stein im Schatten hellblau. Was nur ohne Sonne dunkler sein soll, gehört im Shader in
+  `AO` (so die festen Seitenhelligkeiten der Blöcke). Das trifft allein das Umgebungslicht, Sonne und Lampen zeichnen ihre Kanten selbst.
 - Block-Bilder: 256 breit, Fassungen untereinander, dazu `<name>_n.png` als Relief (rot und grün Neigung, blau Rauheit). Jedes Bild hat eine gerade Zahl
   von Fassungen oder genau eine, zusammen höchstens 128 (`variants[128]` in `assets/blocks/blocks.gdshader`), belegt sind 67.
   Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
-- In der Karte sind Bäume vor Gebäuden durchsichtig: `map_view.gd` malt Boden- und Dachhöhe jedes Gebäudes in ein Bild (`roof_image` in
-  `block_library.gd`), und eine zweite Fassung des Block-Shaders (`#ifdef MAP`) lässt Laub und Stämme weg, hinter denen eines steht. Zwei Fassungen,
-  weil Weglassen (`discard`) auch dann bremst, wenn nichts wegfällt. Was ein Baum ist, sagt `"plant"` in `data/blocks.json`; ein Klick geht
-  durch dieselben Blöcke hindurch (`through_trees` bei `raycast`).
+- In der Karte fehlt jeder Baum, der ein Gebäude verdeckt, samt seinem Schatten: `map_view.gd` malt Boden- und Dachhöhe jedes Gebäudes und die Bäume
+  rundum in zwei Bilder (`roof_image` und `tree_image` in `block_library.gd`), und eine zweite Fassung des Block-Shaders (`#ifdef MAP`) sieht nach, ob
+  hinter dem Baum eines steht. Entschieden wird je Baum und nicht je Bildpunkt, sonst bleiben Fetzen und Stummel stehen. Das geht, weil jeder Baum der
+  Welt in seinem eigenen 8×8-Feld steht; selbst gesetzte Stämme und Blätter bleiben sichtbar. Zwei Fassungen, damit die Figur dafür nichts bezahlt.
+  Was ein Baum ist, sagt `"plant"` in `data/blocks.json`; ein Klick geht durch alle diese Blöcke hindurch (`through_trees` bei `raycast`).
 - Bilder der Gegenstände und Fähigkeiten: 256 breit, gezeigt mit 20 bis 80 Punkten. Darum brauchen neue Bilder in ihrer `.import`-Datei
   `mipmaps/generate=true`, sonst flimmern feine Linien (Test `data`).
 - Modelle nur mit `Models.open` laden: Es zeichnet jede Fläche nur von vorn. Die Dateien von Kenney verlangen „von beiden Seiten“, dann flimmern bei
@@ -185,6 +206,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Punkte, nur echte Mausbewegungen (`screen_relative`) und nachgestellte Klicks in Tests sind Bildpunkte. Jedes Fenster passt in 1152 × 648 Punkte
   (`tests/test_screen.gd` öffnet alle), lange Listen rollen in einem `FittedScroll`. Bühnen für 3D-Bilder in Fenstern (`SubViewport`) wachsen nicht von
   selbst mit, sonst sind sie in 4K unscharf (`_fit_stages` in `main_menu.gd`). `tools/schau/fenster.gd` fotografiert alles in fünf Größen.
+- Soll ein Klick neben ein Fenster ankommen (Karte, Gebäude-Leiste), braucht auch sein Wurzelknoten `MOUSE_FILTER_IGNORE`: Ab Werk schluckt er
+  jeden Klick auf dem ganzen Bildschirm. Das Gebäude-Fenster (`train_window.gd`) macht es so, `map_view.gd` schließt es beim Klick daneben.
+- Entfernung bis zu einem getroffenen Block: `VoxelRaycastResult.distance`. Der Abstand zu `position` misst bis zur Ecke des Blocks, bis zu 1,7 daneben:
+  Ein Klick auf den Fuß einer Wand träfe dann den Boden davor.
 - Das Spiel startet im Vollbild (`window/size/mode` in `project.godot`), die Werkzeuge starten es mit `--windowed`.
 - Das Blickfeld ist einstellbar. Was der Spieler in der Hand hält, hängt an `HandLens` vor der Kamera: Es streckt sich so, dass die Hand bei jedem
   Blickfeld gleich aussieht. Neues in der Ich-Sicht gehört auch dorthin.
@@ -203,6 +228,15 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 **Töne**
 - Lautstärken im Spiel messen (`tools/messen/ton.gd`), nicht an der Datei: Reichweite, Regler und Begrenzer verändern sie.
 - `AudioStreamPlayer3D` nimmt jedem Ton ab Werk die Höhen, auch ganz nah, je leiser, desto mehr. `sounds.gd` schaltet das ab.
+- `Sounds.at` und `Sounds.ui` nehmen den Namen als Text in derselben Zeile: Ein Test liest ihn dort und meldet, wenn es ihn nicht gibt. Steht der
+  Name in den Daten (`"sound"`, `"lands"`, `"draw"`, `"strike"`), erst in eine Variable holen.
+- Kurze Töne mischt `tools/klang/mischen.py` aus den Aufnahmen in `tools/vorrat/`, mit fester Lautheit je Datei. Im Spiel leiser oder lauter: `"volume"`.
+- Musik: `Sounds.battle(ort)` meldet einen Treffer (über `Combat.sound_battle`), alles Weitere macht `sounds.gd`. Was dauernd läuft, hängt unter dem
+  Musik-Spieler `_music`: Die Kinder von `Sounds` selbst sind die kurzen Töne, und die werden gezählt (`"voices"`).
+- Umgebung: Töne mit `"loop": true` in `data/sounds.json` laufen dauernd, `Sounds.surround(name)` blendet von einem zum nächsten. Welcher dran ist,
+  entscheidet zweimal je Sekunde `World._surroundings`. Die Dateien rechnet `tools/klang/umgebung.py`, im Kreis, darum haben sie keine Naht.
+- Neues Musikstück: Datei nach `assets/music/`, in `data/settings.json` mit seiner Lautstärke in Dezibel eintragen (ruhige Stücke kommen damit auf rund
+  −19 LUFS, die für den Kampf auf −16,5), Herkunft in `quellen.txt` und `CREDITS.md`.
 - Gehört wird am Knoten `Head/Ears` der Figur, in der Karte an `MapView/Ears`, ein Viertel des Weges von der Bildmitte zur Kamera. Entfernungen
   zum Ohr also ab `get_audio_listener_3d()` messen, nicht ab der Kamera.
 
@@ -243,8 +277,9 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? | wie oben |
 | `chaos.gd` | Verträgt das Spiel wildes Durcheinander ohne Fehler? | `--headless --fixed-fps 60 --disable-render-loop` |
 | `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? | `--headless --max-fps 60` |
-| `ton.gd` | Wie laut kommt jeder Ton beim Spieler an, übersteuern 40 hämmernde Leute mit Rakete, was hört man im Dorf, in der Karte, in Ruhe? Braucht `ffmpeg`, läuft in Echtzeit. | wie `tempo.gd` |
+| `ton.gd` | Wie laut kommt jeder Ton beim Spieler an, übersteuern 40 hämmernde Leute mit Rakete, was hört man im Dorf, in der Karte, in Ruhe? Mit `TEIL=musik`: Wie laut ist jedes Musikstück, wie klingt der Wechsel zur Kampfmusik? Mit `TEIL=umgebung`: die Schleifen draußen, unter Tage, am Dorf und nachts. Braucht `ffmpeg`, läuft in Echtzeit. | wie `tempo.gd` |
 | `heimweg.gd` | Kommen die Leute ins Lager, wenn die Figur sieben Minuten davorsteht? Vorrat nach 375 Sekunden, längster Heimweg, wie lange jemand in ihr steht. | wie `sturm.gd` |
+| `einfuehrung.gd` | Kommt ein Neuling, der nur den Kasten „Nächster Schritt“ liest, vor Minute 15 zu Lager, erster Forschung und Kaserne? Er denkt je Schritt 20 Sekunden nach, drückt die Tasten aus dem Text und klickt mit der Maus. | wie `sturm.gd` |
 | `ruckeln.gd` | Gleitet alles bei 144 Bildern je Sekunde? Schritte der Kamera beim Gehen, Blick nach der Maus, Drehung der Leute, Versetzen, Ausweichsprung. | `--rendering-method dummy --fixed-fps 144 --disable-render-loop` |
 
 Jeder Lauf braucht einen Kern: höchstens drei gleichzeitig, `tempo.gd` allein. Der Zufall ist jedes Mal anders, deshalb drei Läufe vergleichen statt einen.

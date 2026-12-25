@@ -40,6 +40,7 @@ ROBE = werk(["#130b38", "#2d2178", "#4f3db4", "#7f6cdc", "#c3b6fa"])  # Magier: 
 GOLDBORTE = werk(["#3d200c", "#8a5414", "#d29a2a", "#f3cf62", "#fff2b8"], gloss=0.25, tight=16, grain=flecken(0.06, 0.02), grain_by=0.22)
 GRUEN = werk(["#0c2a24", "#1c523c", "#388552", "#72b86c", "#c3e7a3"])  # Heiler, Krieger, Schütze, Baumeister: Farben ihrer Fähigkeitenbilder
 ROT = werk(["#2a0812", "#5f1422", "#9c2531", "#cf4c45", "#f4a088"])
+WEINROT = werk(["#16060e", "#330f1b", "#561b28", "#7d3338", "#ac6257"])  # Krieger: so dunkel, dass er auf der Karte nicht als Gegner gilt
 PETROL = werk(["#062430", "#0d4350", "#196d75", "#409c98", "#9ad8c8"])
 OCKER = werk(["#34160a", "#743a12", "#b86a22", "#e29c48", "#fcd696"])
 OLIV = werk(["#191d16", "#383f2a", "#626a44", "#939867", "#cecfa0"])
@@ -837,8 +838,8 @@ def federhut(f, stoff=PETROL, feder=FEDER):
     g.form(niete((0.452, 0.705, 0.09), (1, 0, 0), 0.036), GOLDEN)
 
 
-def helmbusch(f, farben=("#2a0812", "#5f1422", "#9c2531", "#cb4339", "#e5765a"), y=0.94):
-    """Bürste aus Rosshaar längs über den Helm."""
+def helmbusch(f, farben=("#38345a", "#777299", "#bbb5c2", "#ebe5e0", "#ffffff"), y=0.94):
+    """Bürste aus gefärbtem Rosshaar längs über den Helm, in der Volksfarbe: Von oben sieht man sie zuerst."""
     g = f["head"]
     r = [(y - 0.12, 0.040, 0.37, 0.03, 0, -0.02), (y, 0.062, 0.45, 0.04, 0, -0.045), (y + 0.15, 0.080, 0.50, 0.055, 0, -0.070), (y + 0.27, 0.072, 0.46, 0.05, 0, -0.075), (y + 0.335, 0.044, 0.33, 0.03, 0, -0.075)]
     k = rohrform(r, kappe=0.015)
@@ -849,7 +850,7 @@ def helmbusch(f, farben=("#2a0812", "#5f1422", "#9c2531", "#cb4339", "#e5765a"),
         u = u + 0.33 * np.sin(u * 1.9 + 1) + 0.25 * np.sin(u * 0.7) + 32; i = np.floor(u).astype(int)  # ungleich breit
         h = 1 - (0.25 + 0.75 * z[np.round(u).astype(int) % 64, 1]) * (1 - np.abs(np.sin(np.pi * u)) ** 0.9); fein = 0.5 + 0.5 * np.sin(u * 19 + 2 * np.sin(p[:, 1] * 23))
         return h * (0.7 + 0.2 * z[i % 64, 0]) + 0.1 * fein, 0.40 * h + 0.16 * fein + 0.16 * z[i % 64, 0] + 0.28 * np.clip((p[:, 1] - y) / 0.33, 0, 1)
-    t, w = zotteln(k, haare, 0.018, farben, 0.6); g.form(common(t, lambda p: (y + 0.03 - p[:, 1]) * 0.8), w)
+    t, w = zotteln(k, haare, 0.018, farben, 0.6, volk=True); g.form(common(t, lambda p: (y + 0.03 - p[:, 1]) * 0.8), w)
     g.form(common(grow(k, 0.012), lambda p: (p[:, 1] - y - 0.045) * 0.9), GOLDEN); g.huelle(r)
 
 
@@ -1099,8 +1100,20 @@ def healer():
     zopf(f, haarfarbe, [(0.385, 0.36, 0.13), (0.375, 0.16, 0.28), (0.345, -0.04, 0.43), (0.305, -0.20, 0.49), (0.29, -0.40, 0.46)], 0.082); return f
 
 
+def scheide(f):
+    """Schwert in der Scheide an der linken Hüfte, Griff nach vorn. Es hängt neben dem Bein (weiter außen als der Rock), dann kann es am Körper fest sein."""
+    g = f["torso"]; l = stelle((0.482, -0.46, -0.27), (-0.03, 0.72, 0.60), (1, 0, 0)); n = lambda y, a, b, r=0.02: (y, a, b, r)
+    blatt = [n(0.0, 0.020, 0.016), n(0.05, 0.046, 0.026), n(0.78, 0.058, 0.030), n(0.80, 0.058, 0.030)]; schief(g, blatt, l, STIEFELLEDER, huelle=False)
+    for r in ([n(0.0, 0.022, 0.018), n(0.05, 0.051, 0.031), n(0.16, 0.054, 0.032)], [n(0.70, 0.063, 0.036), n(0.80, 0.064, 0.036)]): schief(g, r, l, GOLDEN, huelle=False)
+    parier = [n(0.812, 0.135, 0.030), n(0.850, 0.135, 0.030)]; schief(g, parier, l, GOLDEN, huelle=False)
+    griff = [n(0.855, 0.030, 0.026), n(1.035, 0.028, 0.024)]; schief(g, griff, l, GURT, huelle=False, muster=lambda h: stauch(h, 0.85, 1.05, 6, 3), falte=0.012)
+    knauf = [n(1.04, 0.046, 0.036, 0.03), n(1.07, 0.056, 0.044, 0.035), n(1.11, 0.040, 0.032, 0.03)]; schief(g, knauf, l, GOLDEN, huelle=False)
+    g.huelle([n(0.0, 0.022, 0.018), n(0.05, 0.051, 0.031), n(0.80, 0.064, 0.036), n(0.80, 0.064, 0.036), n(0.812, 0.135, 0.030), n(0.850, 0.135, 0.030), n(0.850, 0.135, 0.030), n(0.855, 0.030, 0.026), n(1.035, 0.028, 0.024), n(1.04, 0.046, 0.036, 0.03)] + knauf[1:], ecke=0, lage=l)
+
+
 def warrior():
-    """Krieger: große gewölbte Schulterplatten aus Eisen mit Goldrand, Helm mit rotem Rosshaarbusch, roter Waffenrock. Schärpe und Armbinde in der Volksfarbe."""
+    """Krieger: große gewölbte Schulterplatten aus Eisen mit Goldrand, Waffenrock in dunklem Weinrot, Schwert in der Scheide an der linken Hüfte.
+    Rosshaarbusch, Umhang, Schärpe und Armbinde in der Volksfarbe."""
     f = neu(); netz = lambda h: ketten(h, 0.050)
     for seite, s in SEITEN.items():
         g = f["leg-" + seite]; schuh = stiefel(f, seite, STIEFELLEDER, -0.70); hose, _ = bein(f, seite, WOLLE_GRAU, seed=82, bund=-0.56)
@@ -1109,7 +1122,7 @@ def warrior():
         g.formen([(strap(t, (0, y, 0), (0, 1, 0), 0.035, 0.009, 0.004), GOLDEN) for y in (-0.845, -0.485)]); knie = ball((0, -0.42, 0.17), (0.105, 0.105, 0.060))
         g.form(knie, BLECH); g.form(niete((0, -0.42, 0.228), radius=0.026), GOLDEN)
         g.huelle([(-0.50, 0.060, 0.030, 0.03, 0, 0.18), (-0.44, 0.100, 0.052, 0.04, 0, 0.18), (-0.38, 0.098, 0.050, 0.04, 0, 0.18), (-0.32, 0.055, 0.025, 0.02, 0, 0.18)], ecke=1)
-        rock, t = schoss(f, seite, ROT, -0.36, 0.026, seed=68); borte(g, t, -0.310, 0.060)
+        rock, t = schoss(f, seite, WEINROT, -0.36, 0.026, seed=68); borte(g, t, -0.310, 0.060)
         bein_huelle(f, seite, [(-1.0, 0.165, 0.215, 0.09, 0, 0.022), (-0.955, 0.180, 0.232, 0.10, 0, 0.026), (-0.90, 0.180, 0.226, 0.10, 0, 0.016)], schiene, [(-0.44, 0.176, 0.186, 0.07)], rock)
         a = arm(f, seite, KETTE, GURT, "warm", kurz=-0.46, rolle=False, muster=netz, falte=0.008); g = f["arm-" + seite]; m = 0.205 * s
         w = [(-0.80, 0.150, 0.160, 0.07, m), (-0.78, 0.168, 0.178, 0.08, m), (-0.50, 0.184, 0.194, 0.09, m), (-0.48, 0.172, 0.182, 0.08, m)]; t = stueck(g, w, BLECH, huelle=False)
@@ -1117,12 +1130,17 @@ def warrior():
         g.form(rille(t, [[(m, -0.75), (m, -0.52)]], "vorn", 0.028, -0.012), BLECH); g.huelle(a[:4] + w + a[-5:])
         if seite == "left": armbinde(f, seite, y=-0.46)
         schulterplatte(f, seite)
-    g = f["torso"]; _, t = rumpf(f, ROT, seed=73)
+    g = f["torso"]; _, t = rumpf(f, WEINROT, seed=73)
     [g.form(band(t, [(x * k, 1.22), (x * k, 0.1)], 0.040, 0.012, v), GOLDBORTE) for x in (0.27,) for k in (1, -1) for v in ("vorn", "hinten")]
     g.form(abzeichen(t, 0, 0.80, 0.180, 4, 0.36, 0.018), GOLDBORTE); g.form(ball((0, 0.80, 0.292), (0.046, 0.046, 0.022)), GOLDEN)
     g.huelle(RUMPF[:2] + [(0.335, 0.404, 0.300, 0.08), *schaerpe(f, x=-0.20, seed=28), (0.525, 0.390, 0.284, 0.08)] + BRUST)
     f["leg-right"].form(uneven(auflage(rohrform(rock), Flaeche([(-0.09, 0.05), (0.07, 0.05), (0.09, -0.30), (-0.10, -0.30)]), 0.034), auf(rohrform([(-0.5, 0.21, 0.22, 0.08), (0.06, 0.19, 0.20, 0.08)]), falten(0.8, 0.05, -0.4, 26, 0.022, 0.03, 8, 0.9)), 0.010), VOLK)
-    stueck(g, [(0.98, 0.400, 0.310, 0.12, 0, 0.012), (1.00, 0.430, 0.352, 0.14, 0, 0.018), (1.12, 0.440, 0.396, 0.16, 0, 0.022), (1.22, 0.425, 0.400, 0.16, 0, 0.020), (1.25, 0.400, 0.385, 0.15, 0, 0.016)], KETTE, netz, 0.008)
+    stueck(g, [(0.98, 0.400, 0.310, 0.12, 0, 0.012), (1.00, 0.430, 0.352, 0.14, 0, 0.018), (1.12, 0.436, 0.388, 0.16, 0, 0.018)], KETTE, netz, 0.008, oben=False)
+    # Umhang mit Kragen, bis knapp unter die Schärpe. Unten schwingt er aus: Beim Laufen reicht das hintere Bein dort bis 0,45 zurück
+    t = stueck(g, [(0.285, 0.386, 0.024, 0.02, 0, -0.482), (0.55, 0.388, 0.026, 0.02, 0, -0.434), (0.85, 0.386, 0.026, 0.02, 0, -0.405), (1.17, 0.360, 0.024, 0.02, 0, -0.398)], VOLK, lambda h: falten(h, 1.30, 0.05, 13, 0.060, 0.05, 41, 1.0), 0.018, ecke=0, oben=False)
+    borte(g, t, 0.318, 0.045)
+    stueck(g, [(1.075, 0.425, 0.392, 0.15, 0, 0.0), (1.095, 0.446, 0.428, 0.16, 0, -0.006), (1.20, 0.440, 0.426, 0.17, 0, -0.004), (1.255, 0.405, 0.392, 0.15, 0, 0.008)], VOLK, lambda h: stauch(h, 1.06, 1.27, 2.4, 9), 0.014, 0.015, unten=False)
+    scheide(f)
     gesicht(f, "warm", "#6a5a34", "kastanie", mund="", nase=1.2, offen=0.90, brauenlage=0.12, buschig=1.2, ohren=False); bart(f, "kastanie", -0.10, 0.27, 0.09, 32)
     frisur_kurz(f, "kastanie", nacken=0.02, kotelett=0.2, seed=33); helm(f, BLECH, GOLDEN); wangenklappen(f, BLECH, 0.10, GOLDEN); helmbusch(f); return f
 

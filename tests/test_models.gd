@@ -167,6 +167,54 @@ func _add_missiles(data: Variant, missiles: Array[String]) -> void:
 		_add_missiles(part, missiles)
 
 
+## In der Karte zeigt die Grafikkarte verkleinerte Bilder, darin mischt sich, was nebeneinander liegt. Wo eine Fläche rundum läuft und sich wieder
+## trifft, stößt der linke an den rechten Rand ihres Bildes: Malen beide nicht weit genug über die Kante hinaus (RAND in tools/malen), steht dort ein
+## heller Strich, wie früher an Strohdächern und Mützen.
+func test_seams_stay_closed_on_the_map() -> void:
+	var models: Array[String] = ["res://assets/buildings/hut.glb", "res://assets/buildings/study.glb", "res://assets/buildings/barracks.glb"]
+	for file: String in ResourceLoader.list_directory(Figure.MODEL_DIR):
+		if file.ends_with(".glb"):
+			models.append(Figure.MODEL_DIR + file)
+	assert_int(models.size()).is_greater(10)
+	for model: String in models:
+		assert_float(_seam_gap(auto_free(Models.open(model)))).override_failure_message(model + ": Naht ist von weitem zu sehen").is_between(0.0, 0.03)
+
+
+## Wie verschieden die beiden Seiten aller Nähte im Mittel sind, wenn das Bild auf ein Achtel verkleinert ist (0..1, Farbe und Färbewert).
+func _seam_gap(root: Node3D) -> float:
+	var sum: float = 0.0
+	var seams: int = 0
+	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		for surface: int in mesh.mesh.get_surface_count():
+			var small: Image = (mesh.mesh.surface_get_material(surface) as BaseMaterial3D).albedo_texture.get_image().duplicate()  # ohne Bildschirm gibt es sonst das eine, das alle teilen
+			var full: Vector2 = small.get_size()
+			small.decompress()
+			small.clear_mipmaps()
+			for i: int in 3:
+				small.shrink_x2()
+			var arrays: Array = mesh.mesh.surface_get_arrays(surface)
+			var first: Dictionary[Array, Vector2] = {}  # Ecke und Richtung -> ihre erste Stelle im Bild
+			for i: int in arrays[Mesh.ARRAY_VERTEX].size():
+				var uv: Vector2 = arrays[Mesh.ARRAY_TEX_UV][i]
+				var key: Array = [arrays[Mesh.ARRAY_VERTEX][i].snappedf(0.002), arrays[Mesh.ARRAY_NORMAL][i].snappedf(0.05)]
+				var way: Vector2 = ((uv - first.get_or_add(key, uv)) * full).abs()
+				if way.x > 40.0 and way.y < 1.5:  # gleiche Höhe, anderes Ende
+					var a: Color = _blend(small, uv)
+					var b: Color = _blend(small, first[key])
+					sum += maxf(maxf(absf(a.r - b.r), absf(a.g - b.g)), maxf(absf(a.b - b.b), absf(a.a - b.a)))
+					seams += 1
+	assert_int(seams).is_greater(20)
+	return sum / seams
+
+
+## Farbe zwischen den vier Bildpunkten rundum, wie die Grafikkarte sie mischt.
+func _blend(image: Image, uv: Vector2) -> Color:
+	var at: Vector2 = uv * Vector2(image.get_size()) - Vector2(0.5, 0.5)
+	var part: Vector2 = at - at.floor()
+	var pixel := func(x: int, y: int) -> Color: return image.get_pixelv((Vector2i(at.floor()) + Vector2i(x, y)).clamp(Vector2i.ZERO, image.get_size() - Vector2i.ONE))
+	return pixel.call(0, 0).lerp(pixel.call(1, 0), part.x).lerp(pixel.call(0, 1).lerp(pixel.call(1, 1), part.x), part.y)
+
+
 ## Findet die Prüfung überhaupt etwas? Zwei Werkbänke genau ineinander, eine davon rot, und eine Platte auf Höhe des Bodens.
 func test_the_check_finds_known_faults() -> void:
 	var twice: Node3D = auto_free(Building.build_model([{"part": "workbench"}, {"part": "workbench"}]))

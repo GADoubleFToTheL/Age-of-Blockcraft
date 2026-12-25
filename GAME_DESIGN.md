@@ -15,6 +15,10 @@ Alle Tasten hier sind Vorgaben. Der Spieler kann sie umlegen (siehe 6f).
 - **Kartenansicht (Taste `Tab`):** Kamera fährt nach oben, Spiel läuft weiter (optional langsamer).
   Einheiten mit Auswahlrechteck markieren, Rechtsklick = Befehl (bewegen, abbauen, angreifen, bauen).
   Gebäude-Platzierung und Forschungsmenü sind hier am bequemsten.
+  Ein Klick auf ein eigenes Gebäude oder eine Baustelle öffnet sein Fenster: Name, Leben oder Baufortschritt, was es bringt. Soldaten bildet
+  man auch von hier aus, bezahlt wird wie beim Bauen erst aus dem Dorf-Vorrat, dann aus dem Rucksack. Was die Figur in die Hand nehmen muss
+  (Rohstoffe herausnehmen, herstellen, verzaubern, umwandeln), geht nur vor Ort, und das steht dann im Fenster. Es soll im Kampf nicht stören:
+  Wer vor dem Haus steht, geht beim Klick vor, Ziehen öffnet nie ein Fenster, und ein Klick daneben schließt es und gilt gleich.
   Unter jedem Haus und jeder Einheit liegt Boden: Die Karte lädt ihn dort nach, wo sie hinsieht (`"view_extra"` bei `"map_camera"` in
   `data/settings.json`: so viele Blöcke weiter als um die Figur). Wo er endet, liegt Dunst. Genauso weit lässt sie sich um die Figur
   schieben, von zu Hause also bis zum Gegner. Einheiten gehen nur dorthin, wo Figur oder Dorf das Gelände halten, sonst kommt
@@ -70,11 +74,17 @@ Gilt für dich und das Gegner-Volk gleich:
   „Dorfgemeinschaft“ noch einmal 5. Wer gerade ausgebildet wird, hat seinen Platz schon. Der Anführer braucht keinen.
 - Jedes fertige Lager bringt zwei Sammler mit. Ist für sie kein Platz, warten sie und kommen, sobald einer frei wird: weil eine
   Hütte fertig ist, durch die Forschung oder weil jemand gefallen ist. Wird das Lager vorher zerstört, kommen sie nicht mehr.
-- Eine Hütte bringt von sich aus niemanden mit.
+- Eine Hütte bringt von sich aus niemanden mit, bildet aber Sammler aus: 15 Holz, 15 Sekunden (`gatherer` in `data/units.json`). So ersetzt
+  man Verluste. Wachsen bleibt über Lager billiger: Mit Wohnplatz kostet ein Kopf dort 16 Holz, über die Hütte 21.
+- Wer verletzt ist und 20 Sekunden lang weder getroffen wird noch zuschlägt, bekommt je Sekunde 0,5 % seines vollen Lebens zurück (`recovery` in
+  `data/work.json`), also nach weniger als vier Minuten alles. Das gilt für alle Einheiten beider Völker, auch für den Anführer. Im Kampf
+  hilft es nicht, dort vergehen keine 20 Sekunden ohne Schlag: Der Heiler bleibt wichtig.
 - Oben links steht „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten auf eine Hütte)“, darunter der Vorrat: je Rohstoff ein
   Bild mit Zahl, höchstens zwei Reihen, Leeres fehlt. Beim Zeigen auf einen Bauknopf steht, was das Gebäude bringt.
 - Das Gegner-Volk verzichtet auf Wartende, wenn es für jedes Lager schon zwei Sammler hat. Sonst könnten die Sammler immer neu
   gebauter Lager seinen Soldaten mit der Zeit alle Plätze wegnehmen, und es griffe nicht mehr an.
+- Fehlen ihm Sammler, bildet es sie in seiner Hütte nach, bevor es weiterplant: nur so viele, wie seine Lager mitgebracht haben. Seine
+  Angriffe warten nicht darauf (gemessen auf „Mittel“: Vier von 18 waren nach 24 Sekunden ersetzt, der nächste Angriff kam pünktlich).
 
 ## 3. Zwei Fortschrittswege
 
@@ -215,7 +225,8 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
   - Endlose Welt: kein Spielende, mit Gegner. Endlose Welt, friedlich: ohne Gegner (`"enemy": false`).
 - Gespeichert wird automatisch alle 5 Minuten (`autosave_minutes` in `data/settings.json`), beim Beenden und von Hand
   im Menü (Esc). Im Spielstand: Schwierigkeitsgrad, geändertes Gelände, Figur mit Inventar, Klasse, Erfahrung und Klassenbaum, beide Dörfer (Vorrat, Gebäude, Baustellen,
-  Warteschlangen, Forschung), Einheiten, Anführer und Angriffs-Uhr des Gegners, nachwachsende Bäume, Spielende, Spielzeit.
+  Warteschlangen, Forschung), Einheiten, Anführer und Angriffs-Uhr des Gegners, nachwachsende Bäume, Spielende, Spielzeit, Tageszeit und ob die
+  Einführung vorbei ist.
 - **Kein Stand geht verloren:** Je Platz liegen der letzte und der vorige Stand auf der Platte. Eine Prüfzahl verrät jeden Schaden an der Datei,
   etwa nach einem Stromausfall. Dann steht am Platz „Der letzte Spielstand ist beschädigt oder fehlt“ mit den Daten des vorigen Stands und dem
   Knopf „Vorigen Stand laden“. Ein beschädigter Stand (der letzte wie der vorige) wird nie gelöscht, nur beiseitegelegt.
@@ -271,18 +282,29 @@ legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
 
 ## 6d. Töne und Musik
 - Alle Töne stehen in `data/sounds.json` (Dateien, Lautstärke, Hörweite). Blöcke nennen ihr Material (`"sound": "stone"`),
-  Schusswaffen und Gebäude mit Rezept ihren Ton. Ein neuer Block oder eine neue Waffe braucht dafür keinen Code.
+  Schusswaffen und Gebäude mit Rezept ihren Ton. Geschosse nennen, wie sie stecken bleiben (`"lands"`), der Bogen das Spannen (`"draw"`),
+  Einheiten ihren Schlag (`"strike"`). Ein neuer Block oder eine neue Waffe braucht dafür keinen Code.
 - Jedes Material hat vier Töne: schlagen (`hit_…`), abbauen (`break_…`), setzen (`place_…`, kurz und dumpf) und betreten (`step_…`).
-- Wichtiges ist lauter: Warnung und eigener Schaden, dann die eigene Handlung, Kampf in der Nähe, Dorf, Musik.
+- Wichtiges ist lauter: Warnung und eigener Schaden, dann die eigene Handlung, Kampf in der Nähe, Dorf, Musik, ganz leise die Umgebung.
 - In der Welt kommen Töne aus ihrer Richtung und werden mit der Entfernung leiser; außer Hörweite wird nichts abgespielt.
   Gehört wird am Kopf der Figur, auch in der Außensicht.
 - In der Karte hört man, was in der Bildmitte geschieht: Jeder Ton reicht dort weiter (`"map_range"` in `data/settings.json`), dafür sind
   höchstens vier Arbeitsschläge zugleich zu hören (`"map_voices"`). Herausgezoomt wird es leiser.
-- Auswählen, ein Befehl und ein Angriffsbefehl haben je einen eigenen kurzen Ton. Geht ein Befehl nicht, bleibt er aus.
+- Jede Handlung klingt: springen und aufkommen, schlagen und danebenschlagen, Bogen spannen und lösen, Block aufheben, Fenster und Karte auf und zu,
+  Gegenstand nehmen und ablegen, Rüstung anlegen, herstellen, umwandeln, zaubern. Stumm sind nur Ansicht wechseln, Zoom und Speichern.
+- Geht etwas nicht, klopft es dumpf und leise (`denied`), bei gehaltener Maustaste nur einmal. Eine Fähigkeit, die noch wartet, klopft anders (`not_ready`).
+- Wer getroffen wird, ist zu hören: Aufprall und Stimme. Die eigene Figur hat eigene Stimmen, alle sind echte Aufnahmen.
+- Was oft kommt, ist leise, kurz und klingt nicht zweimal gleich: mehrere Fassungen, dazu leicht wechselnde Tonhöhe.
+- Auswählen, ein Befehl und ein Angriffsbefehl haben je einen eigenen kurzen Ton.
 - Der eigene Schuss, „Gebäude fertig“, „Einheit fertig“ und die Alarmglocke vor einem Angriff haben keinen Ort: man hört sie
   immer, auch in der Karte.
 - Schritte hört man nur von der eigenen Figur.
-- Musik: drei ruhige Stücke in zufälliger Reihenfolge, dazwischen Pausen. Bei Sieg und Niederlage erklingt eine eigene Melodie.
+- Umgebung: Es ist nie totenstill. Draußen hört man Wind und Vögel, unter Tage ein dumpfes Rauschen mit einzelnen Tropfen, nahe an einem Dorf Feuer
+  und Treiben. Das wechselt weich, in der Karte nach der Bildmitte, und schweigt im Esc-Menü. Eine Schleife mit Grillen liegt für die Nacht bereit.
+- Musik: elf ruhige Stücke (gut 27 Minuten) in zufälliger Reihenfolge, dazwischen Pausen. Nie läuft dasselbe zweimal hintereinander.
+- Kampfmusik: drei Stücke. Sie beginnt, wenn in der Nähe die Figur, eigene Leute oder eigene Gebäude getroffen werden oder die Figur einen Gegner
+  trifft. 30 Sekunden nach dem letzten Treffer wird es wieder ruhig. Kämpfe weit weg hört man nicht. In der Karte zählt, was man gerade ansieht.
+- Bei Sieg und Niederlage erklingt eine eigene Melodie, solange schweigt alle andere Musik.
 - Drei Regler in den Einstellungen (siehe 6f): Gesamt, Geräusche, Musik.
 
 ## 6e. Klassen der Figur
@@ -296,7 +318,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 | Heiler | erholt sich dreimal so schnell | Heilkreis | Schutzsegen | Große Heilung |
 | Krieger | mehr Leben, Treffer geben Energie | Sturmlauf | Rundumschlag | Hornstoß |
 | Baumeister | baut doppelt so schnell, Abbauen gibt Energie | Arbeitsrausch | Sprengladung | Alle anpacken |
-| Schütze | stärkere Fernwaffen, etwas weniger Leben, startet mit Bogen | Ausweichsprung | Pfeilfächer | Pfeilregen |
+| Schütze | stärkere Fernwaffen, etwas weniger Leben, startet mit Bogen im Gepäck | Ausweichsprung | Pfeilfächer | Pfeilregen |
 
 - **Erfahrung** gibt es für abgebaute Blöcke (nach Härte), fertige eigene Gebäude, besiegte Gegner (auch durch eigene Soldaten)
   und Meilensteine. Acht Stufen; jeder Aufstieg bringt einen **Klassenpunkt** und macht alle Fähigkeiten 10 % stärker.
@@ -322,7 +344,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 ## 6f. Einstellungen
 - Ein Fenster für alles, erreichbar vom Startbildschirm und im Menü (Esc). Jede Änderung wirkt sofort und gilt auch nach dem Neustart.
 - **Allgemein:** Vollbild (auch F11), Größe der Oberfläche (80 bis 110 %), Blickfeld (60 bis 90 Grad), Empfindlichkeit der Maus, hoch und runter
-  umkehren, Lautstärke gesamt, Geräusche und Musik.
+  umkehren, Lautstärke gesamt, Geräusche und Musik, Kasten „Nächster Schritt“ an oder aus.
 - **Grafik:** drei Stufen (Niedrig, Mittel, Hoch), dazu einzeln Sichtweite, Schatten, Kantenglättung, Auflösung der Welt und Bilder pro Sekunde.
   Wer einzeln umstellt, spielt mit „Eigenen Werten“. Eine Stufe zu wählen verwirft sie, nur die Bildrate bleibt.
 - **Steuerung:** jede Eingabe mit ihrer Taste auf einen Blick, geordnet nach Figur, Karte und Leute befehlen. Umlegen: Taste anklicken, neue
@@ -334,6 +356,30 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - Vorgaben und Stufen stehen in `data/settings.json`. Gemerkt wird nur, was der Spieler anders haben will (`user://options.cfg`): So kommen bessere
   Vorgaben aus einer neuen Fassung auch bei ihm an.
 - Ist ein anderes Programm vorne (Alt+Tab), wartet das Spiel im Menü.
+
+## 6g. Tageszeiten und dunkle Stollen
+
+- **Ein Tag dauert 15 Minuten.** Ein neues Spiel beginnt am Morgen. Der Spielstand merkt sich die Tageszeit, Stände von früher beginnen am Morgen.
+- Die Sonne wandert von Osten über Süden nach Westen und die Schatten mit ihr: morgens golden, mittags weiß, abends orange, in der Dämmerung violett
+  und ohne Sonne. Haufenwolken ziehen über den Himmel. Der Dunst in der Ferne hat immer die Farbe des Horizonts.
+- Das Menü (Esc) hält auch die Sonne an, die Karte nicht.
+- Noch gibt es keine Nacht: Auf die Dämmerung folgt das Frühlicht. Tageszeit und Dunkelheit ändern nur das Aussehen, an Arbeit und Kampf nichts.
+- **Unter der Erde ist es dunkel.** In Treppe und Stollen nimmt das Licht hinter dem letzten Stück Himmel über fünf Blöcke ab. Tief unten ist es zu
+  jeder Tageszeit gleich dunkel. Offene Gruben, Krater, der Platz unter Laub und selbst gebaute Hütten bleiben so hell wie draußen.
+- Im Dunkeln trägt die Figur Licht: Ein warmer Schein von rund 8 Blöcken geht von selbst an und draußen wieder aus, in der Dämmerung leuchtet er halb.
+- Alle Zahlen und Farben stehen in `data/daylight.json`, eine Zeile je Tageszeit.
+
+## 6h. Einführung: „Nächster Schritt“
+- Wer nie eine Anleitung liest, weiß trotzdem immer, was er als Nächstes tun kann. Oben rechts steht ein Kasten mit genau einem Schritt: was zu tun
+  ist, mit den eigenen Tasten, und in Orange, was dafür noch fehlt. Geschafftes hakt sich selbst ab, dann kommt der nächste offene Schritt.
+- Elf Schritte, alles Steinzeit: erstes Holz, 24 Holz, Lager, Bretter, Werkbank, Holz-Spitzhacke, Denkerhütte, Steinwerkzeug, Kaserne, erster
+  Soldat, Hütte. Ohne Gegner fallen Kaserne und Soldat weg.
+- Wer anders vorgeht, sieht Erledigtes nie. Rohstoffe wieder auszugeben nimmt kein Häkchen zurück. Wird ein Gebäude zerstört, kommt sein Schritt wieder.
+- Vorbei ist die Einführung nach dem letzten Schritt, ab der Bronzezeit und nach einem Sieg. Abschalten lässt sie sich in den Einstellungen (6f).
+- Unsichtbar ist der Kasten hinter dem Menü, dem Spielende und jedem Fenster, das in seine Ecke reicht: zum Beispiel der Forschung, bei 110 %
+  Oberfläche auch dem Inventar. Neben Inventar, Werkbank, Lager und Kaserne steht er sonst lesbar daneben.
+- Schritte, Texte und Sekunden stehen in `data/guide.json`. Ein weiterer Schritt ist eine Zeile dort.
+- Bewusst nicht: Pfeile in der Welt, gesperrte Tasten, Belohnungen, Schritte nach der Steinzeit.
 
 ## 7. Gegner
 
@@ -349,16 +395,16 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   dauert es länger als eine Viertelstunde. Acht Schwertkämpfer brauchen gut eine halbe Minute.
   Die ersten vier Angreifer brauchen für ein unverteidigtes Lager rund vier Minuten (vorher 24 Sekunden), zwei auf „Leicht“ acht.
   Viel höher darf die Zahl nicht werden: In „Schnell“ auf „Leicht“ kehren die Angreifer nach neun Minuten um.
-- Der Gegner startet mit zwei Sammlern und bildet keine nach. Damit nicht gewinnt, wer sie gleich zu Beginn besiegt, hat er einen
+- Der Gegner startet mit zwei Sammlern und noch ohne Hütte, die sie ersetzt. Damit nicht gewinnt, wer sie gleich zu Beginn besiegt, hat er einen
   Anführer (siehe „Stand Punkt 1.1b“ unten).
 - Die Erfahrung für ein zerstörtes Lager richtet sich nach `worth` (300), nicht nach dem Leben: 75 Punkte wie ein anderes großes Gebäude.
 
 **Bewusste Abweichungen vom ursprünglichen Konzept:**
 - Die Kaserne gibt es schon in der Steinzeit (sonst gäbe es den Keulenkämpfer nie).
-- Soldaten kosten Holz, Bronze und Eisen. Nahrung gibt es noch nicht.
+- Einheiten kosten Holz, Bronze, Eisen und Schießpulver. Nahrung gibt es nicht.
 - Die KI nutzt keine Magie.
 - Die KI bekommt nichts geschenkt (`help_per_minute` ist leer). Erze findet sie nur mit Glück beim Graben. Die Eisenzeit erreicht
-  sie im Modus Normal auf „Mittel“ nach 22 bis 28 Minuten, auf „Schwer“ nach 19 bis 28, auf „Leicht“ nach 40 bis 51.
+  sie im Modus Normal auf „Mittel“ nach 20 bis 28 Minuten, auf „Schwer“ nach 19 bis 28, auf „Leicht“ nach 39 bis 51.
 
 **Stand Etappe 16 (stärkeres Gegner-Volk, umgesetzt; alle Zahlen gelten für „Mittel“):**
 - Vorher kamen immer nur drei Keulenkämpfer, denn die Sammler standen sich im Weg und der Bauplan wartete stur auf jeden
@@ -431,14 +477,18 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Er greift jeden an, der näher als 34 Blöcke an die Dorfmitte kommt (`defend_radius`), und läuft höchstens 48 Blöcke weit hinterher
   (`tree_radius`, auf „Schwer“ 72). Danach geht er auf seinen Posten in der Dorfmitte zurück. An Angriffen nimmt er nicht teil.
 - Lebt kein Sammler mehr, holt er selbst Holz und baut ein neues Lager. Das bringt wieder zwei Sammler (gemessen
-  rund zwei Minuten, nachdem der letzte Sammler besiegt war und wenn ihn niemand stört).
+  rund zwei Minuten, nachdem der letzte Sammler besiegt war und wenn ihn niemand stört). Das geht auch ohne Hütte; steht eine, bildet sie
+  danach die übrigen nach.
 - Ganz gleich sind Figur und Anführer nicht: Er hat mehr Leben und braucht keine Munition. Dafür hat er keine Klasse und keine Rüstung, erholt
-  sich nicht und fehlt nach einer Niederlage 30 Sekunden (die Figur steht sofort wieder da, muss aber erst wieder hinlaufen).
+  sich langsamer (siehe 2c) und fehlt nach einer Niederlage 30 Sekunden (die Figur steht sofort wieder da, muss aber erst wieder hinlaufen).
 - Erfahrung für einen Sieg über ihn: nur 10 Punkte (`worth`), sonst wäre er alle 30 Sekunden eine Goldgrube.
 - Gemessen (Magier, besiegt zuerst die Sammler, nutzt Q, Lager mit 3200 Leben): In Minute 15 steht das Lager auf „Leicht“ und „Schwer“ noch.
   Wehrt er sich zuerst gegen den Anführer, hat es noch 1550 bis 2350 Leben, mauert er sich daneben ein, rund 2200. Läuft er nur ums Lager
   herum und schlägt zu (der schnellste Weg), sind es 1050 bis 1550. Wer so weitermacht, gewinnt doch noch: auf „Leicht“ nach 21 bis 26
   Minuten und rund 20 Niederlagen.
+- Nachgemessen zu 3.2, vorher und nachher je ein Lauf auf „Leicht“ und „Schwer“: Derselbe Magier kam jedes Mal gar nicht bis ans Lager, es
+  hatte in Minute 15 noch 3100 bis 3200 Leben. Vorher war dann kaum noch jemand vom Gegner übrig. Jetzt, wo er Verluste ersetzt, sind es
+  8 bis 12 Sammler und 3 bis 4 Keulenkämpfer.
 - Mit Soldaten geht es (nur der Anführer daheim, die Figur hilft nicht mit): acht Schwertkämpfer brauchen rund 40 Sekunden, vier 80, sechs
   Speerträger 106, zehn Keulenkämpfer 111. Mit acht Keulenkämpfern dauert es rund drei Minuten und ist knapp (einer von sechs Läufen ging
   verloren). Sechs verlieren immer, denn er kommt alle 30 Sekunden mit vollem Leben wieder.
@@ -497,7 +547,7 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
 - Gebäude: je ein eigenes Modell in `assets/buildings/` (Stil in `tools/malen/STIL.md`), Zuordnung als `"model"` in `data/buildings.json`. Jedes hat einen eigenen Umriss und ein Zeichen
   für seine Aufgabe, nur der Stoff trägt die Volksfarbe. Eine Baustelle wächst Schicht für Schicht, Öfen rauchen und das Mühlrad dreht sich, solange gearbeitet wird.
 - Gegenstände: eigene Bilder in `assets/items/` (Stil in `tools/malen/STIL_BILDER.md`), Zuordnung als `"icon"` in `data/items.json`. Fenster: ein gemeinsames Aussehen in `assets/ui/theme.tres`.
-- Himmel, Licht und Dunst in `scenes/world.tscn`; Dunst schaltbar über `"fog"` bei `"graphics"` in `data/settings.json` (in der Karte ist er
+- Himmel, Licht und Dunst je Tageszeit in `data/daylight.json` (siehe 6g); Dunst schaltbar über `"fog"` bei `"graphics"` in `data/settings.json` (in der Karte ist er
   immer an: Er verdeckt, wo der Boden aufhört), glatte Kanten ebenso über `"smooth"`.
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).
 - Werkzeug und Waffen in der Hand: Modelle in `assets/weapons/`, Zuordnung als `"model"` bei `"equipment"` in `data/items.json`.

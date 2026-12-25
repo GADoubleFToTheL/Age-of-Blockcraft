@@ -17,6 +17,7 @@ signal usable_building_changed(building: Building)  ## null = kein benutzbares G
 signal attack_charge_changed(charge: float)  ## 0.0 (gerade zugeschlagen) … 1.0 (volle Kraft)
 
 const NO_CELL: Vector3i = Vector3i(0, -100000, 0)
+const DRAW: float = 0.35  ## nach diesem Teil der Pause zwischen zwei Schüssen spannt die Figur den Bogen neu
 const MUZZLE := Vector3(0.22, -0.2, -0.6)  ## Mündung der Waffe, vom Kopf aus gesehen
 
 var reach: float = 10.0  ## Reichweite ab dem Kopf der Figur
@@ -44,6 +45,7 @@ var _building_hold: bool = false  ## dieses Halten baut eine Baustelle oder käm
 var _charge: float = 1000.0  ## Sekunden seit dem letzten Schlag oder Schuss (am Anfang längst aufgeladen)
 var _shown_charge: float = 1.0
 var _trigger_used: bool = false  ## bei diesem Halten ist schon ein Schuss gefallen
+var _refused: bool = false  ## bei diesem Halten hieß es schon „geht nicht“
 var _lucky: bool = false  ## Glück-Wurf für den Block, der gerade abgebaut wird
 var _cursor: MeshInstance3D
 var _village: Village
@@ -120,12 +122,16 @@ func _process(delta: float) -> void:
 		usable_building = usable
 		usable_building_changed.emit(usable)
 	_cursor.visible = hit != null and thing == null
+	var charged: float = _charge
 	_charge += delta
 	var gun: Dictionary = Equipment.ranged_of(_inventory.get_selected(), _items)
 	var pause: float = _stat("attack_cooldown", attack_cooldown)
 	if not gun.is_empty():
 		gun = gun.duplicate()
 		gun["cooldown"] = _stat("ranged_cooldown", float(gun.get("cooldown", 0.5)))
+		if charged < gun["cooldown"] * DRAW and _charge >= gun["cooldown"] * DRAW:
+			var draw: String = gun.get("draw", "")
+			Sounds.ui(draw)
 	_show_charge(pause if gun.is_empty() else gun["cooldown"])
 	if hit != null:
 		_cursor.position = Vector3(hit.position)
@@ -134,6 +140,7 @@ func _process(delta: float) -> void:
 		_mine_locked = true
 	elif not Input.is_action_pressed("mine"):
 		_mine_locked = false
+		_refused = false
 		_building_hold = false
 		_trigger_used = false
 	if _mine_locked or not Input.is_action_pressed("mine"):
@@ -150,7 +157,9 @@ func _process(delta: float) -> void:
 		_mining_target = NO_CELL
 		_set_progress(0.0)
 		if _charge >= pause or Input.is_action_just_pressed("mine"):  # Halten wartet auf volle Kraft, ein neuer Klick nicht
-			Sounds.ui("strike")
+			var held: Dictionary = _items.get(_inventory.get_selected().get("item", ""), {}).get("equipment", {})
+			var armed: bool = held.get("slot") == "weapon"
+			Sounds.ui("strike" if armed else "punch")
 			_player.swing()
 			var strength: float = attack_strength(_charge, pause, attack_min_strength)
 			foe.call("take_damage", _stat("damage", attack_damage), _player, strength)
@@ -174,6 +183,7 @@ func _process(delta: float) -> void:
 		_set_progress(0.0)
 		return
 	if hit == null or thing != null:  # ein Gebäude oder Feind verdeckt den Block dahinter
+		Sounds.ui("swing")
 		_set_progress(0.0)
 		return
 	if hit.position != _mining_target or _inventory.selected != _mining_slot:
@@ -257,7 +267,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	var block: Dictionary = _blocks.get(_block_name_at(position), {})
 	var problem: String = _age_problem(block)
 	if not problem.is_empty():
-		hint.emit(problem)
+		_refuse(problem)
 		_set_progress(0.0)
 		return
 	var held: Dictionary = _inventory.get_selected()
@@ -273,7 +283,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		if has_room_for_drop(_inventory, doubled):
 			drop = doubled  # passt das Doppelte nicht mehr, gibt es die einfache Menge statt „Inventar voll“
 	if not has_room_for_drop(_inventory, drop):
-		hint.emit("Inventar voll")
+		_refuse("Inventar voll")
 		_set_progress(0.0)
 		return
 	var duration: float = mining_time(float(block.get("hardness", 0.0)),
@@ -292,6 +302,14 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 			_wear_held()
 
 
+## Geht nicht: Hinweis und Ton. Wer die Maustaste gedrückt hält, hört ihn nur einmal.
+func _refuse(text: String) -> void:
+	hint.emit(text)
+	if not _refused:
+		Sounds.ui("denied")
+	_refused = Input.is_action_pressed("mine")
+
+
 ## Z. B. „Kupfererz: Ab Bronzezeit“; "" = in diesem Zeitalter abbaubar.
 ## Für die Figur zählt das Zeitalter und das Werkzeug in der Hand – die Werkzeug-Forschung nur für Dorfbewohner.
 func _age_problem(block: Dictionary) -> String:
@@ -305,6 +323,7 @@ func _tool_problem(block: Dictionary) -> String:
 
 func _take(drop: Dictionary) -> void:
 	_inventory.add(drop["item"], drop["amount"])
+	Sounds.ui("pickup")
 	if _village != null and _village.research != null:
 		_village.research.notice("item", drop["item"])  # Meilenstein, z. B. erster Feuerstein
 
@@ -345,13 +364,14 @@ func _place_selected() -> void:
 	var block_name: String = _items.get(slot["item"], {}).get("places_block", "")
 	var block_id: int = _library.get_model_index_from_resource_name(block_name) if not block_name.is_empty() else -1
 	if block_id < 0:
-		hint.emit("Das lässt sich nicht platzieren")
+		_refuse("Das lässt sich nicht platzieren")
 		return
 	var hit: VoxelRaycastResult = pointed_voxel()
 	if hit == null or pointed_thing(hit) != null or block_overlaps_body(hit.previous_position, _player.get_body_aabb()):
+		Sounds.ui("denied")
 		return  # nichts im Blick, ein Gebäude oder Feind steht davor, oder die Figur steht selbst dort
 	if _village.all_units().any(func(unit: Villager) -> bool: return block_overlaps_body(hit.previous_position, unit.get_body_aabb().grow(-0.01))):
-		hint.emit("Jemand steht im Weg")  # egal, wem er gehört: Er klemmte im Block fest und fiele mit dem nächsten durch die Welt. Unter den Füßen ist Platz (-0.01: sie schwanken)
+		_refuse("Jemand steht im Weg")  # egal, wem er gehört: Er klemmte im Block fest und fiele mit dem nächsten durch die Welt. Unter den Füßen ist Platz (-0.01: sie schwanken)
 		return
 	world.place(hit.previous_position, block_name)
 	_inventory.remove_from_slot(_inventory.selected)

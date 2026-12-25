@@ -64,6 +64,7 @@ static func _add_side(mesh: ArrayMesh, size: float, depth: float, turn: Vector3,
 	var surface := SurfaceTool.new()
 	surface.append_from(quad, 0, Transform3D(Basis.from_euler(turn * PI / 180.0), Vector3.ZERO))
 	material.roughness = 0.9
+	Models.shade(material)
 	Models.draw_in_front(material)
 	surface.set_material(material)
 	surface.commit(mesh)

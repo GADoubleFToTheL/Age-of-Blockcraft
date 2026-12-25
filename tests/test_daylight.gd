@@ -1,0 +1,167 @@
+extends GdUnitTestSuite
+## Die Uhr der Welt: die Tabelle in data/daylight.json, das Überblenden, die Sonne und der Spielstand.
+
+const WORLD: PackedScene = preload("res://scenes/world.tscn")
+const COLORS: Array[String] = ["light", "ambient", "sky", "horizon", "cloud", "cloud_shade"]
+
+
+class Cave extends SkyMap:
+	var open: float = 1.0
+
+	func openness(_place: Vector3) -> float:
+		return open
+
+
+var _data: Dictionary = GameData.load_json(GameData.DAYLIGHT_PATH)
+var _times: Array = _data["times"]
+
+
+func before() -> void:
+	SaveGame.dir = "user://test_daylight"
+	GameSession.slot = 1
+	GameSession.mode_id = "endless_peaceful"
+
+
+func after() -> void:
+	for file: String in DirAccess.get_files_at(SaveGame.dir):
+		DirAccess.remove_absolute(SaveGame.dir.path_join(file))
+	DirAccess.remove_absolute(SaveGame.dir)
+	SaveGame.dir = "user://saves"
+	GameSession.slot = 0
+	GameSession.load_save = false
+	GameSession.mode_id = "normal"
+	GameSession.class_id = ""
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+## Eine Uhr mit eigenem Licht und eigener Umgebung, ohne Welt.
+func _clock() -> Daylight:
+	var clock: Daylight = auto_free(Daylight.new())
+	add_child(clock)
+	var environment := Environment.new()
+	environment.sky = Sky.new()
+	environment.sky.sky_material = ShaderMaterial.new()
+	clock.setup(_data, auto_free(DirectionalLight3D.new()), environment, 0.0)
+	return clock
+
+
+func test_the_table_is_sorted_and_complete() -> void:
+	assert_float(_times[0]["at"]).is_equal(0.0)
+	var before_it: float = -1.0
+	for row: Dictionary in _times:
+		assert_array(row.keys()).contains_exactly_in_any_order((_times[0] as Dictionary).keys())
+		assert_float(row["at"]).is_greater(before_it).is_less(1.0)
+		before_it = row["at"]
+		for key: String in COLORS:
+			assert_bool(Color.html_is_valid(row[key])).override_failure_message("%s: %s" % [row["name"], key]).is_true()
+
+
+func test_values_between_two_rows_are_blended() -> void:
+	var morning: Dictionary = _times[0]
+	var later: Dictionary = _times[1]
+	var middle: Dictionary = Daylight.at(_times, (morning["at"] + later["at"]) / 2.0)
+	assert_float(middle["energy"]).is_equal_approx((morning["energy"] + later["energy"]) / 2.0, 0.0001)
+	assert_vector(middle["sun"]).is_equal_approx((Daylight.angles(morning["sun"]) + Daylight.angles(later["sun"])) / 2.0, Vector2.ONE * 0.001)
+	for key: String in COLORS:
+		assert_bool((middle[key] as Color).is_equal_approx(Color.html(morning[key]).lerp(Color.html(later[key]), 0.5))).is_true()
+	# Genau auf einer Zeile gilt sie, und nach der letzten kommt wieder der Morgen
+	assert_float(Daylight.at(_times, later["at"])["energy"]).is_equal_approx(later["energy"], 0.0001)
+	var last: Dictionary = _times.back()
+	assert_float(Daylight.at(_times, 0.99)["energy"]).is_equal_approx(
+		remap(0.99, last["at"], 1.0, last["energy"], morning["energy"]), 0.0001)
+
+
+func test_the_sun_rises_in_the_east_and_stands_in_the_south() -> void:
+	var clock: Daylight = _clock()
+	var from: Vector3 = clock._sun.basis.z  # das Licht scheint nach -z, kommt also von +z
+	assert_float(from.x).is_greater(0.9)
+	assert_float(from.y).is_equal_approx(sin(deg_to_rad(_times[0]["sun"][1])), 0.001)
+	clock.hold(0.35)
+	from = clock._sun.basis.z
+	assert_float(from.z).is_greater(0.4)
+	assert_float(absf(from.x)).is_less(0.01)
+
+
+## Sonne und Mond sind dasselbe Licht. Wo es von einem zum anderen springt, muss es aus sein.
+func test_the_light_is_out_when_it_changes_places() -> void:
+	var clock: Daylight = _clock()
+	var changes: int = 0
+	var was_day: bool = true
+	for i: int in 2001:
+		clock.hold(fposmod(i / 2000.0, 1.0))
+		var is_day: bool = float(Daylight.at(_times, clock.time)["night"]) < 0.5
+		if is_day != was_day:
+			changes += 1
+			assert_float(clock._sun.light_energy).override_failure_message("Sprung bei %.4f" % clock.time).is_less(0.02)
+		was_day = is_day
+	assert_int(changes).is_equal(2)
+
+
+func test_a_day_takes_as_long_as_the_data_says() -> void:
+	var clock: Daylight = _clock()
+	clock._process(450.0)
+	assert_float(clock.time).is_equal_approx(0.5, 0.0001)
+	clock._process(451.0)
+	assert_float(clock.time).is_equal_approx(1.0 / 900.0, 0.0001)
+	clock.hold(0.35)
+	clock._process(100.0)
+	assert_float(clock.time).is_equal(0.35)  # angehalten
+
+
+func test_clouds_do_not_jump_at_the_end_of_the_day() -> void:
+	var clock: Daylight = _clock()
+	clock.hold(1.0)
+	var drift: Vector2 = (clock._environment.sky.sky_material as ShaderMaterial).get_shader_parameter("drift")
+	assert_vector(drift.posmod(1.0)).is_equal(Vector2.ZERO)
+	assert_float(drift.length()).is_greater(0.0)
+
+
+func test_the_time_of_day_is_saved() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	assert_float(world._daylight.time).is_equal(0.0)  # ein neues Spiel beginnt am Morgen
+	world._daylight.hold(0.6)
+	assert_bool(await world.save_game()).is_true()
+	world.free()
+	GameSession.load_save = true
+	world = WORLD.instantiate()
+	add_child(world)
+	assert_float(world._daylight.time).is_equal(0.6)
+	world.free()
+	# Ein Stand von früher kennt keine Uhr: Er beginnt am Morgen
+	assert_int(DirAccess.copy_absolute("res://tests/saves/mit_pruefzahl.sav", SaveGame.path(1))).is_equal(OK)
+	assert_bool(SaveGame.read(1).has("daytime")).is_false()
+	world = WORLD.instantiate()
+	add_child(world)
+	assert_float(world._daylight.time).is_equal(0.0)
+	world.free()
+
+
+## Die Figur trägt nur im Dunkeln Licht. Ohne Schatten schiene die Sonne durch den Fels, also ist sie dort aus.
+func test_the_figure_carries_a_light_underground() -> void:
+	GameSession.load_save = false
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	var clock: Daylight = world._daylight
+	var cave: Cave = auto_free(Cave.new())
+	clock._sky_map = cave
+	clock.hold(0.35)
+	clock._process(1.0)
+	assert_bool(clock._lamp.visible).is_false()
+	cave.open = 0.0
+	clock._process(Daylight.FADE / 2.0)
+	assert_float(clock._lamp.light_energy).is_equal_approx(_data["figure_light"]["energy"] / 2.0, 0.001)
+	clock._process(Daylight.FADE)
+	assert_float(clock._lamp.light_energy).is_equal_approx(_data["figure_light"]["energy"], 0.001)
+	clock._sun.shadow_enabled = true
+	clock._process(0.0)
+	assert_float(clock._sun.light_energy).is_equal_approx(1.0, 0.001)
+	clock._sun.shadow_enabled = false
+	clock._process(0.0)
+	assert_bool(clock._sun.visible).is_false()
+	cave.open = 1.0
+	clock._process(Daylight.FADE)
+	assert_bool(clock._lamp.visible).is_false()
+	assert_bool(clock._sun.visible).is_true()
+	world.free()

@@ -67,8 +67,9 @@ func use(slot: int) -> String:
 	if id.is_empty():
 		return ""
 	if not hero.researched.has(id):
-		return Controls.fill("%s: erst im Klassenbaum lernen ({class_tree})" % String(hero.get_techs()[id].get("name", id)))
+		return "%s: erst im Klassenbaum lernen ({class_tree})" % String(hero.get_techs()[id].get("name", id))
 	if wait_left(id) > 0.0:
+		Sounds.ui("not_ready")
 		return ""
 	var ability: Dictionary = hero.ability(id)
 	if energy < ability["energy"]:

@@ -528,6 +528,73 @@ func test_brain_waits_only_for_gatherers_it_lacks() -> void:
 	assert_int(rebuilt.waiting).is_equal(0)
 
 
+## Vier von sechs Sammlern fallen: Die Hütte bildet genau vier nach, vor allem anderen im Plan, und kein Angriff wartet auf sie.
+func test_brain_replaces_lost_gatherers() -> void:
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	var ai: PaperVillage = _paper_brain([], buildings)  # mit 200 Holz und einem Lager
+	var village: Village = ai.village
+	ai.configure(village, {"plan": [{"advance": 2}], "attack": {"first_after": 100.0, "size": 2, "defend_radius": 30.0}, "think_seconds": 2.0},
+		buildings, units, ITEMS)
+	var last: Building
+	for x: int in [20, 30]:
+		last = _building(village, "storehouse", Vector3i(x, 0, 0))
+	var hut: Building = _building(village, "hut", Vector3i(40, 0, 0))
+	hut.progress = 0.5
+	for building: Building in village.buildings:
+		building.data = buildings[building.building_id]
+	for i: int in 6:
+		var gatherer: Villager = _unit(village, units["gatherer"], Vector3(i, 0, 5))
+		gatherer.unit_id = "gatherer"
+		village.units.append(gatherer)
+	var soldier: Villager = _soldier(village, Vector3(0, 0, 8))
+	var player_village := Village.new(10)
+	village.enemies = [player_village]
+	_building(player_village, "hut", Vector3i(200, 0, 0))
+	var think := func(times: int) -> void:
+		for i: int in times:
+			ai.think()
+	think.call(2)
+	for gatherer: Villager in village.people().slice(0, 4):
+		gatherer.take_damage(999.0)
+	think.call(2)
+	assert_int(village.get_stock("wood")).is_equal(200)
+	assert_str(ai._lost_gatherer(ai.plan_state()["units"])).is_empty()  # keine fertige Hütte: Er legt dafür auch nichts zurück
+	hut.progress = 1.0
+	think.call(2)
+	assert_int(village.get_stock("wood")).is_equal(170)
+	assert_bool(soldier.is_attacking()).is_false()
+	ai._time = 100.0
+	think.call(1)
+	assert_bool(soldier.is_attacking()).is_true()  # zwei sollten es sein, aber auf Sammler wartet der Angriff nicht
+	think.call(9)
+	assert_int(village.get_stock("wood")).is_equal(140)
+	assert_array(hut.train_queue).is_equal(["gatherer", "gatherer", "gatherer", "gatherer"])
+	# Wer noch auf einen Platz wartet, kommt von selbst. Ist das Dorf voll, geht eine Hütte vor.
+	hut.train_queue.clear()
+	last.waiting = 2
+	think.call(9)
+	assert_array(hut.train_queue).is_equal(["gatherer", "gatherer"])
+	assert_array(ai.built).is_empty()
+	last.waiting = 0
+	while village.has_room_for_unit():
+		_soldier(village, Vector3(9, 0, 8))
+	think.call(1)
+	assert_int(hut.train_queue.size()).is_equal(2)
+	assert_array(ai.built).contains_exactly(["hut"])
+	# Lebt keiner mehr, geht ein neues Lager allem vor.
+	ai.built.clear()
+	hut.train_queue.clear()
+	ai._leader = {"unit": "leader", "return_seconds": 5.0}
+	for unit: Villager in village.people():
+		if not unit.can_fight():
+			unit.take_damage(999.0)
+	think.call(1)
+	assert_array(ai.built).contains_exactly(["storehouse"])
+	assert_array(hut.train_queue).is_empty()
+	village.enemies.clear()
+
+
 func test_brain_keeps_a_guard_at_home() -> void:
 	var ai: AiVillage = _brain([], {"first_after": 100.0, "size": 3, "guard": 2, "defend_radius": 30.0})
 	var player_village := Village.new(10)

@@ -9,14 +9,37 @@ E  50 RPG sound effects, Kenney          https://opengameart.org/content/50-rpg-
 F  Interface Sounds, Kenney              https://opengameart.org/content/interface-sounds
 G  Footsteps, Fantozzi / qubodup         https://opengameart.org/content/fantozzis-footsteps-grasssand-stone
 H  The Free Firearm Sound Library        https://opengameart.org/content/the-free-firearm-sound-library
-I  Medieval-Reihe, RandomMind            https://opengameart.org/content/ (medieval-exploration, medieval-harvest-season, medieval-the-old-tower-inn, medieval-rejoicing, medieval-defeat-theme)
+I  Medieval-Reihe, RandomMind            https://opengameart.org/content/ (medieval-exploration, medieval-harvest-season, medieval-the-old-tower-inn, medieval-rejoicing, medieval-defeat-theme,
+                                         medieval-kings-feast, medieval-market-day, medieval-minstrel-dance, medieval-the-bards-tale, fantasy-lament-for-a-warriors-soul, medieval-battle)
+J  Male Grunts and Yells, HaelDB         https://opengameart.org/content/male-gruntyelling-sounds (wahlweise OGA-BY 3.0 oder CC0, hier unter CC0)
+K  GrassLands Theme, DST                 https://opengameart.org/content/grasslands-theme
+L  Town Theme RPG und Battle Theme A, cynicmusic  https://opengameart.org/content/town-theme-rpg, https://opengameart.org/content/battle-theme-a
+M  The Field Of Dreams, pauliuw          https://opengameart.org/content/the-field-of-dreams
+N  The Final Battle, skrjablin           https://opengameart.org/content/the-final-battle
+O  Birds and Wind Ambient, Spring        https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth (Vogelstimmen von isaiah658, syncopika, pauliuw)
 
 sounds/
+armor_1             E clothBelt2.ogg + E metalLatch.ogg
+armor_2             D chain_02.ogg + E cloth1.ogg + E metalLatch.ogg
+arrow_hit_1         E chop.ogg + D wood_03.ogg
+arrow_hit_2         B sfx100v2_wood_04.ogg + D wood_05.ogg
+arrow_hit_3         E chop.ogg + D wood_03.ogg + D wood_01.ogg
+bag_close           E cloth2.ogg + E dropLeather.ogg + E metalLatch.ogg
+bag_open            E beltHandle2.ogg + E cloth3.ogg + E handleSmallLeather.ogg
 blessing            eigene Arbeit (berechnet)
-bow                 B sfx100v2_air_03.ogg + D wood_02.ogg
+book_close          E bookFlip3.ogg + E bookClose.ogg
+book_open           E bookOpen.ogg + E bookFlip2.ogg
+bow_1               D wood_02.ogg + B sfx100v2_air_03.ogg + eigene Arbeit (berechnet)
+bow_2               D wood_02.ogg + B sfx100v2_air_03.ogg + eigene Arbeit (berechnet)
+bow_3               D wood_02.ogg + B sfx100v2_air_03.ogg + eigene Arbeit (berechnet)
+bow_draw_1          E creak3.ogg + E handleSmallLeather.ogg
+bow_draw_2          E creak1.ogg + E handleSmallLeather2.ogg
+bow_draw_3          E creak2.ogg + E handleSmallLeather.ogg
 break_earth_1       G Fantozzi-SandL1.ogg + G Fantozzi-SandL2.ogg + E footstep04.ogg
 break_earth_2       G Fantozzi-SandR1.ogg + G Fantozzi-SandR2.ogg + E footstep05.ogg
-break_leaves        A noise_01.ogg
+break_leaves_1      A noise_01.ogg + E cloth4.ogg
+break_leaves_2      A noise_02.ogg + D wood_01.ogg + E cloth2.ogg
+break_leaves_3      A paper_04.ogg + E cloth3.ogg + D wood_02.ogg
 break_stone_1       D stones_01.ogg
 break_stone_2       D stones_02.ogg
 break_stone_3       D stones_04.ogg
@@ -28,7 +51,11 @@ build_3             B sfx100v2_wood_04.ogg
 building_destroyed  A slam_02.ogg + D stones_03.ogg + D stones_02.ogg + C cannon_02.ogg
 building_done       A bell_01.ogg
 click               F click_002.ogg
-craft               A tools_04.ogg
+convert             A glass_02.ogg + A glass_04.ogg + D spell_02.ogg
+craft_1             D wood_03.ogg + A tools_02.ogg
+craft_2             D wood_05.ogg + B sfx100v2_wood_hit_03.ogg + A tools_04.ogg
+craft_3             D wood_03.ogg + D wood_05.ogg + A tools_03.ogg
+denied              E bookPlace3.ogg
 enchant             D spell_02.ogg
 explosion_1         C cannon_01.ogg + B sfx100v2_thunder_01.ogg
 explosion_2         C bang_03.ogg + C cannon_04.ogg + B sfx100v2_thunder_01.ogg
@@ -37,7 +64,9 @@ fire_2              D spell_fire_06.ogg
 fire_big            D spell_fire_03.ogg
 fire_hit            D spell_fire_02.ogg
 frost               eigene Arbeit (berechnet)
-furnace             D spell_fire_06.ogg
+furnace_1           D spell_fire_06.ogg + A metal_01.ogg
+furnace_2           D spell_fire_04.ogg + A metal_04.ogg
+furnace_3           D spell_fire_03.ogg + A metal_07.ogg
 great_heal          eigene Arbeit (berechnet)
 heal                eigene Arbeit (berechnet)
 hit_building_1      B sfx100v2_wood_hit_01.ogg
@@ -55,21 +84,53 @@ hit_wood_1          E chop.ogg
 hit_wood_2          B sfx100v2_wood_hit_03.ogg
 hit_wood_3          B sfx100v2_wood_02.ogg
 horn                eigene Arbeit (berechnet)
+hotbar_1            A switch_01.ogg
+hotbar_2            A switch_01.ogg
+hotbar_3            A switch_01.ogg
 hurt_1              A hit_03.ogg
 hurt_2              A hit_04.ogg
 hurt_3              B sfx100v2_hit_01.ogg
+item_put_1          E bookPlace1.ogg + E handleSmallLeather.ogg
+item_put_2          E bookPlace3.ogg + E handleSmallLeather2.ogg
+item_put_3          E bookPlace2.ogg + E cloth4.ogg
+item_take_1         E handleSmallLeather.ogg + A switch_01.ogg
+item_take_2         E handleSmallLeather2.ogg + A switch_01.ogg
+item_take_3         E cloth4.ogg + A switch_01.ogg
+jump_1              E cloth4.ogg + G Fantozzi-SandL3.ogg
+jump_2              E cloth2.ogg + G Fantozzi-SandR2.ogg
+jump_3              E handleSmallLeather.ogg + G Fantozzi-SandR3.ogg
+land_1              E footstep06.ogg + E cloth2.ogg
+land_2              E footstep09.ogg + E cloth3.ogg
+land_3              E footstep05.ogg + E cloth4.ogg
+land_hard_1         A slam_02.ogg + E cloth1.ogg + G Fantozzi-SandL1.ogg
+land_hard_2         B sfx100v2_wood_hit_01.ogg + E cloth2.ogg + G Fantozzi-SandR1.ogg
+land_hard_3         A slam_03.ogg + E dropLeather.ogg + G Fantozzi-SandL2.ogg
 leader_back         eigene Arbeit (berechnet)
 level_up            eigene Arbeit (berechnet)
 lost                I defeat.wav (Medieval: Defeat Theme)
 machine_gun_1       H Carl Gustav M45/G_31P.wav
 machine_gun_2       H Carl Gustav M45/G_31P.wav
 machine_gun_3       H Carl Gustav M45/G_31P.wav
+map_close           A paper_04.ogg + E bookClose.ogg
+map_open            D book_04.ogg + A paper_02.ogg + E bookOpen.ogg
 milestone           F confirmation_002.ogg
-mill                E creak2.ogg
+mill_1              E creak2.ogg + G Fantozzi-SandL1.ogg + B sfx100v2_wood_hit_02.ogg
+mill_2              E creak1.ogg + G Fantozzi-SandR1.ogg + B sfx100v2_wood_hit_01.ogg
+mill_3              E creak3.ogg + E creak1.ogg + G Fantozzi-SandL2.ogg + B sfx100v2_wood_hit_02.ogg
 new_age             A gong_01.ogg
+night               eigene Arbeit (berechnet, tools/klang/umgebung.py)
 no_ammo             E metalClick.ogg
+not_ready           E bookPlace2.ogg + D misc_02.ogg
 order               E chop.ogg
 order_attack        D misc_02.ogg + D blade_02.ogg
+outside             Vogelstimmen aus O voegel_und_wind.ogg, Wind: eigene Arbeit (berechnet, tools/klang/umgebung.py)
+pain_1              J 3grunt1.ogg
+pain_2              J 3grunt4.ogg
+pain_3              J 3grunt5.ogg
+pain_4              J 1yell9.ogg
+pickup_1            F drop_003.ogg + E handleSmallLeather2.ogg
+pickup_2            F drop_002.ogg + E handleSmallLeather.ogg
+pickup_3            F drop_003.ogg + E handleSmallLeather2.ogg
 pistol_1            H 1911/A_42P.wav
 pistol_2            H 1911/A_42P.wav
 place_earth_1       E footstep07.ogg + G Fantozzi-SandL3.ogg
@@ -84,10 +145,23 @@ place_stone_3       D item_stone_01.ogg + E footstep08.ogg + A hit_02.ogg
 place_wood_1        E bookPlace1.ogg + A wooden_01.ogg
 place_wood_2        E bookPlace2.ogg + A pot_01.ogg
 place_wood_3        E bookPlace3.ogg + B sfx100v2_wood_hit_03.ogg
+player_died_1       A slam_02.ogg + E cloth1.ogg + J 1yell3.ogg
+player_died_2       A slam_02.ogg + E cloth1.ogg + J 3yell11.ogg
+player_died_3       A slam_02.ogg + E cloth1.ogg + J 2yell2.ogg
+player_died_4       A slam_02.ogg + E cloth1.ogg + J 3yell5.ogg
 player_hurt         A slam_02.ogg
+player_pain_1       J yell12.ogg
+player_pain_2       J yell13.ogg
+player_pain_3       J 1yell10.ogg
+player_pain_4       J 1yell14.ogg
+punch_1             E bookClose.ogg + A hit_04.ogg + eigene Arbeit (berechnet)
+punch_2             E bookPlace2.ogg + A hit_03.ogg + eigene Arbeit (berechnet)
+punch_3             E dropLeather.ogg + B sfx100v2_hit_01.ogg + eigene Arbeit (berechnet)
 raid                eigene Arbeit (berechnet)
 research_done       F confirmation_001.ogg
-rocket              B sfx100v2_air_02.ogg + C cannon_03.ogg
+rocket_1            B sfx100v2_air_02.ogg + C cannon_03.ogg
+rocket_2            B sfx100v2_air_02.ogg + C cannon_05.ogg
+rocket_3            B sfx100v2_air_01.ogg + C cannon_03.ogg + C bang_05.ogg
 selected            D misc_01.ogg
 step_earth_1        G Fantozzi-SandL1.ogg
 step_earth_2        G Fantozzi-SandR1.ogg
@@ -105,20 +179,42 @@ step_wood_1         E footstep00.ogg
 step_wood_2         E footstep01.ogg
 step_wood_3         E footstep02.ogg
 step_wood_4         E footstep03.ogg
-strike_1            E knifeSlice.ogg
-strike_2            E knifeSlice2.ogg
+strike_1            E knifeSlice.ogg + A hit_03.ogg
+strike_2            E knifeSlice2.ogg + A hit_04.ogg
+strike_3            D blade_02.ogg + B sfx100v2_hit_01.ogg + eigene Arbeit (berechnet)
+strike_4            D blade_03.ogg + B sfx100v2_metal_02.ogg + A hit_03.ogg + eigene Arbeit (berechnet)
+swing_1             eigene Arbeit (berechnet)
+swing_2             eigene Arbeit (berechnet)
+swing_3             eigene Arbeit (berechnet)
 throw_1             B sfx100v2_air_03.ogg
 throw_2             B sfx100v2_air_03.ogg
 tool_broken         B sfx100v2_wood_03.ogg
-unit_died           A door_close_03.ogg
+underground         eigene Arbeit (berechnet, tools/klang/umgebung.py)
+unit_died_1         A hit_03.ogg + E cloth1.ogg + J 1yell7.ogg + A slam_02.ogg
+unit_died_2         A hit_04.ogg + E cloth2.ogg + J yell3.ogg + A slam_02.ogg
+unit_died_3         B sfx100v2_hit_01.ogg + E dropLeather.ogg + J 3grunt6.ogg + A slam_02.ogg
+unit_died_4         A hit_03.ogg + E cloth3.ogg + J yell8.ogg + A slam_02.ogg
 unit_ready          A bell_02.ogg
+unselected          D misc_01.ogg
+village             E footstep00 bis 09, cloth1, cloth3, cloth4, chop, metalPot1, metalPot3, doorOpen_1, doorOpen_2, doorClose_2, bookPlace1 bis 3, creak2.ogg; Feuer: eigene Arbeit (berechnet, tools/klang/umgebung.py)
 whirl               eigene Arbeit (berechnet)
 whoosh              eigene Arbeit (berechnet)
 won                 I Loop_Rejoicing.wav (Medieval: Rejoicing)
 work_call           eigene Arbeit (berechnet)
 work_horn           eigene Arbeit (berechnet)
 
-music/
+music/ (ab bards_tale aus tools/vorrat/musik/)
 exploration         I Exploration.wav (Medieval: Exploration)
 harvest_season      I harvestseason.wav (Medieval: Harvest Season)
 old_tower_inn       I The_Old_Tower_Inn.mp3 (Medieval: The Old Tower Inn)
+bards_tale          I ruhig_bards_tale.ogg (Medieval: The Bard's Tale)
+battle              I kampf_medieval_battle.ogg (Medieval: Battle), Stille am Ende weggeschnitten
+battle_theme        L kampf_battle_theme_a.ogg (Battle Theme A)
+field_of_dreams     M ruhig_field_of_dreams.ogg (The Field Of Dreams)
+final_battle        N kampf_final_battle.ogg (The Final Battle), ab 0:48, ohne die leise Einleitung
+grasslands          K ruhig_grasslands.ogg (GrassLands Theme)
+kings_feast         I ruhig_kings_feast.ogg (Medieval: King's Feast)
+lament              I ruhig_lament.ogg (Fantasy: Lament for a Warrior's Soul)
+market_day          I ruhig_market_day.ogg (Medieval: Market Day)
+minstrel_dance      I ruhig_minstrel_dance.ogg (Medieval: Minstrel Dance)
+town_theme          L ruhig_town_theme.ogg (Town Theme RPG)

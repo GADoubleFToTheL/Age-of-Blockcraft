@@ -71,16 +71,24 @@ func _ready() -> void:
 	Options.start(get_tree()).changed.connect(_refresh)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and not _waiting.is_empty():
+		_wait_for("")
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("release_mouse"):
 		get_viewport().set_input_as_handled()  # sonst schlösse sich das Esc-Menü gleich mit
+		Sounds.ui("book_close")
 		queue_free()
 
 
 ## Solange eine Taste wartet, gehört ihr die nächste, auch Esc und F11. Ein Klick daneben bricht ab und wirkt dann wie immer.
+## Strg, Umschalt und Alt zählen erst beim Loslassen: Bei Alt+Tab läge sonst Alt auf der Eingabe.
 func _input(event: InputEvent) -> void:
 	var code: int = Controls.code_in(event)
-	if _waiting.is_empty() or not (event is InputEventKey or event is InputEventMouseButton) or not event.is_pressed() or event.is_echo():
+	if _waiting.is_empty() or not (event is InputEventKey or event is InputEventMouseButton) or event.is_echo() \
+			or event.is_pressed() == (code in [KEY_CTRL, KEY_SHIFT, KEY_ALT]):
 		return
 	var click := event as InputEventMouseButton
 	if code == MOUSE_BUTTON_LEFT and not (_page.find_child(_waiting, true, false) as Control).get_global_rect().has_point(click.position):
@@ -89,6 +97,7 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 	if event.is_action_pressed("release_mouse"):
 		_wait_for("")
+		Sounds.ui("click")
 	elif click == null or not click.double_click:  # ein Doppelklick auf den Knopf legte sonst die linke Maustaste darauf
 		var action: String = _waiting
 		var answer: String = Controls.rebind(action, code)
@@ -96,7 +105,7 @@ func _input(event: InputEvent) -> void:
 		if worked:
 			_wait_for("")
 		_hint.text = answer
-		Sounds.ui("click" if worked else "no_ammo")
+		Sounds.ui("click" if worked else "denied")
 
 
 func _reset() -> void:
@@ -139,6 +148,8 @@ func _build_general() -> void:
 	_add_heading(right, "Ton")
 	for entry: Array in [["Gesamt", "master"], ["Geräusche", "effects"], ["Musik", "music"]]:
 		_add_row(right, entry[0], _slider("volume", entry[1], "%d %%", 100.0))
+	_add_heading(right, "Hilfe")
+	_add_row(right, "Nächsten Schritt anzeigen", _choice("display", "guide", ["An", "Aus"]))
 
 
 func _build_graphics() -> void:

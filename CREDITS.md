@@ -54,6 +54,7 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
 - `assets/units/` (Körper, Kleidung, Gesichter und Bilder aller Einheiten und Klassen) und in `assets/weapons/` die Waffen `club`, `spear`, `bow`, `iron_sword`,
   `pistol`, `machine_gun` und `rocket_launcher`: `figuren.py` mit `huellen.py`, die Waffen aus denselben Formen wie ihre Bilder in der Leiste.
   Fremd ist daran nur das Gerüst mit den Bewegungen, siehe „Blocky Characters“ unten.
+- `assets/sky/clouds.png`: die Wolken, `himmel.py`.
 - `assets/buildings/`: alle Gebäude, Modelle aus `haeuser.py` mit `zimmerei.py`, ihr gemeinsames Bild aus `hausblatt.py`. `assets/effects/smoke.png` aus `rauch.py`.
 
 ## Grafiken von Kenney (CC0)
@@ -86,14 +87,36 @@ Welche Datei aus welcher Aufnahme entstand, steht einzeln in `assets/sounds/quel
   daraus auch das Feuer der Fähigkeiten (`fire_1`, `fire_2`, `fire_big`, `fire_hit`)
 - Alarmglocke vor Angriffen (`raid`), Trommel des Anführers (`leader_back`), Stufenaufstieg und übrige Fähigkeiten (`level_up`, `heal`, `great_heal`, `blessing`, `frost`,
   `horn`, `work_call`, `work_horn`, `whoosh`, `whirl`): eigene Arbeit, aus Sinustönen und Rauschen berechnet, keine fremden Aufnahmen
-- Schritte auf Holz, Axt, Klinge, Blöcke setzen (`place_…`), Knöpfe: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
+- Stimmen von Figur und Einheiten (Schmerz und Tod): HaelDB – „Male Grunts and Yells“
+  (https://opengameart.org/content/male-gruntyelling-sounds, wahlweise OGA-BY 3.0 oder CC0, hier unter CC0 genutzt), tiefer gemacht
+- Schritte auf Holz, Axt, Klinge, Blöcke setzen (`place_…`), Knöpfe, Fenster, Karte, Rüstung, Sachen nehmen und ablegen: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
   „Interface Sounds“ (https://opengameart.org/content/interface-sounds)
+- Vogelstimmen (`outside`): aus „Birds and Wind Ambient“ von Spring, Vögel von isaiah658, syncopika und pauliuw
+  (https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth)
+- Wind, Grillen, Höhle und Feuer in den Schleifen der Umgebung (`outside`, `night`, `underground`, `village`): eigene Arbeit, berechnet
 - Schritte auf Erde und Stein: Fantozzi, aufbereitet von qubodup
   (https://opengameart.org/content/fantozzis-footsteps-grasssand-stone)
-- Musik in `assets/music/`: RandomMind – „Medieval: Exploration“, „Medieval: Harvest Season“, „Medieval: The Old Tower Inn“;
-  Sieg und Niederlage aus „Medieval: Rejoicing“ und „Medieval: Defeat Theme“
-  (https://opengameart.org/content/medieval-exploration, …/medieval-harvest-season, …/medieval-the-old-tower-inn,
-  …/medieval-rejoicing, …/medieval-defeat-theme)
+
+Musik in `assets/music/`, alles CC0, nur im Ganzen leiser oder lauter gestellt (`data/settings.json`):
+
+| Stück | Urheber | Seite: opengameart.org/content/… |
+|---|---|---|
+| Medieval: Exploration (`exploration`) | RandomMind | medieval-exploration |
+| Medieval: Harvest Season (`harvest_season`) | RandomMind | medieval-harvest-season |
+| Medieval: The Old Tower Inn (`old_tower_inn`) | RandomMind | medieval-the-old-tower-inn |
+| Medieval: King's Feast (`kings_feast`) | RandomMind | medieval-kings-feast |
+| Medieval: Market Day (`market_day`) | RandomMind | medieval-market-day |
+| Medieval: Minstrel Dance (`minstrel_dance`) | RandomMind | medieval-minstrel-dance |
+| Medieval: The Bard's Tale (`bards_tale`) | RandomMind | medieval-the-bards-tale |
+| Fantasy: Lament for a Warrior's Soul (`lament`) | RandomMind | fantasy-lament-for-a-warriors-soul |
+| GrassLands Theme (`grasslands`) | DST | grasslands-theme |
+| Town Theme RPG (`town_theme`) | cynicmusic | town-theme-rpg |
+| The Field Of Dreams (`field_of_dreams`) | pauliuw | the-field-of-dreams |
+| Kampf: Medieval: Battle (`battle`) | RandomMind | medieval-battle |
+| Kampf: Battle Theme A (`battle_theme`) | cynicmusic | battle-theme-a |
+| Kampf: The Final Battle (`final_battle`, ab 0:48) | skrjablin | the-final-battle |
+| Sieg: aus Medieval: Rejoicing (`won`) | RandomMind | medieval-rejoicing |
+| Niederlage: aus Medieval: Defeat Theme (`lost`) | RandomMind | medieval-defeat-theme |
 
 ## gdUnit4 (Test-Werkzeug)
 

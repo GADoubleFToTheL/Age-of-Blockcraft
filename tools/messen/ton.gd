@@ -1,7 +1,7 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Lautheit im Spiel: nimmt den fertigen Mischton auf (Hauptkanal, hinter dem Begrenzer, Regler auf Vorgabe) und misst ihn mit ffmpeg (ebur128).
 	## „laut“ = die lautesten 0,4 Sekunden in LUFS, „im Mittel“ = die ganze Aufnahme, Spitze in dB (true peak). Jede Aufnahme liegt danach als WAV neben lauf.log.
-	## Umgebung: TEIL (was gemessen wird, siehe run, Vorgabe alles), TOENE (Namen aus data/sounds.json mit Leerzeichen, Vorgabe alle), ABSTAND (Blöcke vor der Figur,
+	## Umgebung: TEIL (was gemessen wird, siehe run, Vorgabe alles außer „musik“ und „umgebung“), TOENE (Namen aus data/sounds.json mit Leerzeichen, Vorgabe alle), ABSTAND (Blöcke vor der Figur,
 	## Vorgabe 3), SICHT=aussen (Taste V), KARTE (Zoom: Dorf und Gedränge aus der Kartenansicht hören statt aus der Figur). Läuft in Echtzeit, alles zusammen fünf Minuten:
 	## EXTRA="--headless --max-fps 60" tools/schauen.sh ton tools/messen/ton.gd 600
 	var _band := AudioEffectRecord.new()
@@ -51,14 +51,30 @@ class Driver extends "res://_schau/helfer.gd":
 			for i: int in 4: Sounds.at("unit_died", _vorn(5.0, i - 1.5))))[1])
 		get_tree().process_frame.disconnect(haemmern)
 
+	func _haus(w: Node, id: String, x: int, z: int) -> void:
+		var o := Vector3i(w._player.global_position.floor()); var data: Dictionary = w._buildings_data[id].duplicate(); data.erase("cost"); data.erase("spawns")
+		w._on_building_placed(BuildMode.place(id, data, Vector3i(o.x + x, w._world_access.ground_y(o.x + x, o.z + z, o.y + 12, 30), o.z + z), w._village, null, w._world_access, w.get_node("Buildings"), id == "hut"))
+
+	## Umgebung ohne Musik, wie das Spiel sie selbst wählt: am Start, acht Blöcke tiefer, neben einem Lager. Die Nacht wird von Hand gewählt.
+	## „Naht“: je zwei Sekunden vor und nach dem Ende der Schleife.
+	func _umgebung(w: Node, n: Sounds) -> void:
+		var o: Vector3 = w._player.global_position; w._player.set_physics_process(false)
+		for ort: Array in [["draußen", 0.0], ["unter Tage", -8.0], ["am Dorf", 0.0], ["Nacht", 0.0]]:
+			w._player.global_position = o + Vector3.UP * ort[1]
+			if ort[0] == "am Dorf": _haus(w, "storehouse", 5, -8)
+			if ort[0] == "Nacht":
+				for t: Node in w.get_children(): if t is Timer: t.stop()
+				Sounds.surround("night")
+			await _sec(6.0)
+			print("* ", (await _aufnehmen("Umgebung %s (%s)" % [ort[0], n._around], 20.0))[1])
+			n._loops[n._around].seek(n._loops[n._around].stream.get_length() - 2.0); await _aufnehmen("Naht " + n._around, 3.5)
+
 	## Zwölf Leute arbeiten wirklich: Lager, Schmelze, Mühle, zwei Baustellen, Holz und Stein in der Nähe der Figur.
 	func _dorf(w: Node) -> void:
 		var o := Vector3i(w._player.global_position.floor()); var v: Village = w._village; v.unit_limit = 100
 		for id: String in ["copper_ore", "tin_ore", "sulfur", "wood"]: v.add_stock(id, 900)
 		for h: Array in [["storehouse", 5, -8], ["smelter", -4, -7], ["powder_mill", -10, -9], ["hut", 9, -3], ["hut", 14, -3]]:
-			var data: Dictionary = w._buildings_data[h[0]].duplicate(); data.erase("cost"); data.erase("spawns")
-			var b: Building = BuildMode.place(h[0], data, Vector3i(o.x + h[1], w._world_access.ground_y(o.x + h[1], o.z + h[2], o.y + 12, 30), o.z + h[2]), v, null, w._world_access, w.get_node("Buildings"), h[0] == "hut")
-			w._on_building_placed(b)
+			_haus(w, h[0], h[1], h[2])
 		for i: int in 12:
 			var x: int = o.x + (i % 6) * 2 - 5; var z: int = o.z - 4 - (i / 6) * 2
 			w._add_unit(v, "gatherer", "wood" if i % 2 == 0 else "stone", Vector3(x + 0.5, w._world_access.ground_y(x, z, o.y + 12, 30) + 0.1, z + 0.5))
@@ -69,6 +85,16 @@ class Driver extends "res://_schau/helfer.gd":
 			for id: String in ["milestone", "level_up", "building_done", "unit_ready"]: Sounds._get_node()._sounds[id]["volume"] = -80.0  # sonst misst man nur sie statt der Arbeit
 			await _sec(2.0)
 		print("* ", (await _aufnehmen("Dorf, 12 Leute arbeiten, aus der " + ("Figur" if zoom == "" else "Karte, Zoom " + zoom), 25.0))[1])
+
+	## Jedes Musikstück zwölf Sekunden ab seiner Mitte, dann ein Treffer im ruhigen Stück: fünf Sekunden ruhig, Kampf, nach 30 Sekunden wieder ruhig.
+	func _musik(n: Sounds) -> void:
+		for spieler: AudioStreamPlayer in [n._music, n._battle]:
+			for stueck: String in n._tracks[spieler]:
+				n._waiting[spieler] = [stueck]; n._battle_left = 20.0 if spieler == n._battle else 0.0; n._next_track(spieler)
+				spieler.seek(spieler.stream.get_length() * 0.5); await _sec(2.5)
+				print("* ", (await _aufnehmen("Musik " + stueck, 12.0))[1])
+		n._battle_left = 0.0; await _sec(2.5); n._next_track(n._music); n._music.seek(40.0); await _sec(1.0)
+		print("* ", (await _aufnehmen("Treffer, Kampf, wieder ruhig", 42.0, func() -> void: await _sec(5.0); Sounds.battle(_kopf.global_position)))[1])
 
 	func _karte(w: Node, zoom: String) -> void:
 		if not w._player._map_view.active: w._player._set_map_view(true)
@@ -81,8 +107,10 @@ class Driver extends "res://_schau/helfer.gd":
 		var n: Sounds = Sounds._get_node()
 		AudioServer.add_bus_effect(0, _band)  # hinten angehängt, also hinter dem Begrenzer
 		if "ruhe" in teile: await _sec(3.0); print("* ", (await _aufnehmen("Stehen, mit Musik", 15.0))[1])
+		if "musik" in teile: await _musik(n)
 		n._music.stop(); n._pause.stop(); await _sec(0.5)
 		if "ruhe" in teile: print("* ", (await _aufnehmen("Stehen, Musikpause", 5.0))[1])
+		if "umgebung" in teile: await _umgebung(w, n)
 		if "einzeln" in teile: await _einzeln()
 		if "gedraenge" in teile:
 			if OS.get_environment("KARTE") != "": _karte(w, OS.get_environment("KARTE"))

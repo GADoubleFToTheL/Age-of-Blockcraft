@@ -107,5 +107,11 @@ static func show_health(bar: MeshInstance3D, ratio: float, village: Village) -> 
 	bar.set_instance_shader_parameter(&"ratio", clampf(ratio, 0.0, 1.0))
 
 
+## Kampfmusik, wenn der Treffer die eigene Seite trifft oder von der Figur kommt.
+static func sound_battle(target: Node3D, village: Village, attacker: Node3D) -> void:
+	if attacker is Player or (village != null and not village.is_foe):
+		Sounds.battle(target.global_position)
+
+
 static func _is_foe(village: Village) -> bool:
 	return village != null and village.is_foe

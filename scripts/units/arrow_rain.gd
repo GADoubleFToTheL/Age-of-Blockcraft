@@ -6,7 +6,7 @@ extends Node3D
 const PAUSE: float = 0.5  ## Sekunden zwischen zwei Wellen
 const HEIGHT: float = 10.0  ## so hoch über der Stelle erscheinen die Pfeile
 const ARROWS: int = 10  ## Pfeile je Welle
-const LOOK: Dictionary = {"model": "arrow", "projectile_speed": 24.0}
+const LOOK: Dictionary = {"model": "arrow", "projectile_speed": 24.0, "lands": "arrow_hit"}
 
 var _ability: Dictionary
 var _player: Player

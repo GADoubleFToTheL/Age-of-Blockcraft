@@ -93,7 +93,7 @@
 		"Kp Multiply": {"name": "Num *", "short": "N*"},
 		"Kp Divide": {"name": "Num /", "short": "N/"},
 		"Kp Period": {"name": "Num ,", "short": "N,"},
-		"Kp Enter": {"name": "Num Eingabe", "short": "Eing"},
+		"Kp Enter": {"name": "Num Eingabe", "short": "NE"},
 		"Comma": {"name": "Komma", "short": ","},
 		"Period": {"name": "Punkt", "short": "."},
 		"QuoteLeft": {"name": "^"},

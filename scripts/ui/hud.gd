@@ -167,7 +167,7 @@ func set_map_mode(on: bool) -> void:
 	set_mining_progress(0.0)
 	set_attack_charge(1.0)
 	show_hint("Kartenansicht – {move_forward}/{move_left}/{move_back}/{move_right}: verschieben, {map_zoom_in}/{map_zoom_out}: zoomen, "
-		+ "{map_rotate_left}/{map_rotate_right}: drehen, {map_view}: zurück" if on else "", 4.0)
+		+ "{map_rotate_left}/{map_rotate_right}: drehen, {map_view}: zurück, Klick auf ein Gebäude: bedienen" if on else "", 4.0)
 
 
 func show_village(village: Village) -> void:
@@ -222,10 +222,18 @@ func show_hero(player: Player) -> void:
 	hero.level_up.connect(_show_level_up)
 
 
+## Kasten „Nächster Schritt“; ist die Einführung schon vorbei, kommt keiner. Nach show_village aufrufen.
+func show_guide(guide: Guide) -> void:
+	if not guide.done:
+		var card := GuideCard.new()
+		add_child(card)
+		card.setup(guide, _village, _inventory)
+
+
 ## Eigene Zeile statt show_hint: ein Meilenstein bringt oft Meldung und Aufstieg im selben Augenblick.
 func _show_level_up(level: int) -> void:
 	Sounds.ui("level_up")
-	_write(_level_label, "Stufe %d erreicht! Neuer Klassenpunkt (Taste {class_tree})" % level)
+	_write(_level_label, "Stufe %d erreicht! Neuer Klassenpunkt ({class_tree})" % level)
 	Program.note(_level_label.text)
 	_level_label.modulate.a = 1.0
 	_level_label.visible = true

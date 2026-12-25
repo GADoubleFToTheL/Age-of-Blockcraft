@@ -2,19 +2,20 @@ class_name MapView
 extends Node3D
 ## Kartenansicht (Taste Tab): Kamera schräg von oben. W A S D verschieben, Mausrad zoomen, Q/E drehen.
 ## Dieser Knoten ist der Drehpunkt am Boden; die Kamera hängt schräg darüber und schaut auf ihn.
-## Linke Maustaste ziehen/klicken wählt Dorfbewohner aus, Rechtsklick gibt einen Befehl.
+## Linke Maustaste ziehen/klicken wählt Dorfbewohner aus, ein Klick auf ein eigenes Gebäude öffnet sein Fenster, Rechtsklick gibt einen Befehl.
 ##
 ## Boden: Die Figur hat Gelände nur um sich herum, Dörfer haben keins zum Ansehen. Wo die Karte weiter hinsieht, lädt ihr „Auge“
 ## (ein VoxelViewer nur für Bilder) den Boden nach. Dahinter liegt Dunst: nirgends ein Haus ohne Boden, nirgends eine Kante.
 
 signal hint(text: String, seconds: float)
+signal building_clicked(building: Building)  ## eigenes Gebäude, auch eine Baustelle
 
 const TOO_FAR: String = "Zu weit weg – geh mit der Figur näher heran"
 const LOADING: String = "Das Gelände lädt noch …"
 const CLICK_GROW: float = 8.0  ## ein einfacher Klick zählt als kleines Rechteck um den Mauszeiger
 const EARS: float = 0.25  ## so weit auf dem Weg von der Bildmitte zur Kamera hört man: nah genug am Dorf, und herausgezoomt wird es leiser
 const HAZE_SPEED: float = 60.0  ## Blöcke pro Sekunde, um die der Dunst zurückweicht, sobald neuer Boden da ist
-const CLEAR_SIZE: int = 384  ## Blöcke: so groß ist die Fläche rund um den Drehpunkt, in der Bäume vor Gebäuden durchsichtig werden …
+const CLEAR_SIZE: int = 384  ## Blöcke: so groß ist die Fläche rund um den Drehpunkt, in der Bäume vor Gebäuden wegfallen …
 const CLEAR_STEP: int = 32  ## … und in solchen Schritten rückt sie nach
 const BACKLOG: int = 100  ## Hat die Engine so viele Bodenstücke in Arbeit, wächst das Auge der Karte erst einmal nicht weiter
 
@@ -36,7 +37,7 @@ var _reach: float = 0.0  ## so weit liegt rund um den Drehpunkt sichtbarer Boden
 var _eye_loaded: int = 0  ## so weit hat das Auge seinen Boden beisammen (view_distance: so weit hat es ihn bestellt)
 var _drag_from: Vector2
 var _dragging: bool = false
-var _marked: Array = []  ## für welche Gebäude und welche Stelle die Bäume zuletzt durchsichtig gemacht wurden
+var _marked: Array = []  ## für welche Gebäude und welche Stelle die Bäume zuletzt weggelassen wurden
 
 @onready var _player: Player = get_parent()
 @onready var _camera: Camera3D = $Camera
@@ -137,11 +138,21 @@ func pointed_voxel() -> VoxelRaycastResult:
 	return hit if hit != null and _world.has_collision(hit.position) else null
 
 
+## Das vorderste dieser Gebäude unter dem Mauszeiger, sonst null. Ein Hügel davor verdeckt es, ein Baum nicht: Durch den sieht man hier
+## hindurch (_clear_view).
+func _pointed_building(buildings: Array[Node3D]) -> Building:
+	var mouse: Vector2 = get_viewport().get_mouse_position()
+	var from: Vector3 = _camera.project_ray_origin(mouse)
+	var direction: Vector3 = _camera.project_ray_normal(mouse)
+	var ground: VoxelRaycastResult = _world.raycast(from, direction, _camera.environment.fog_depth_end, true)
+	return Building.pick(buildings, from, direction, _camera.environment.fog_depth_end if ground == null else ground.distance)
+
+
 ## Taste F: ausgewählte Dorfbewohner folgen der Figur; folgen schon alle, bleiben sie stehen. Gibt den Hinweis zurück.
 func toggle_follow(leader: Node3D) -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return "Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen"
+		return _refuse("Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen")
 	Sounds.ui("order")
 	if selected.all(func(v: Villager) -> bool: return v.is_following()):
 		for villager: Villager in selected:
@@ -156,22 +167,28 @@ func toggle_follow(leader: Node3D) -> String:
 func order_attack(target: Node3D) -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return "Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen"
+		return _refuse("Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen")
 	var count: int = 0
 	for villager: Villager in selected:
 		if villager.order_attack(target):
 			count += 1
 	if count == 0:
-		return "Nur Soldaten können angreifen"
+		return _refuse("Nur Soldaten können angreifen")
 	Sounds.ui("order_attack")
 	return "%d greifen an" % count
+
+
+## Geht nicht: der Ton dafür, der Hinweis kommt zurück.
+func _refuse(text: String) -> String:
+	Sounds.ui("denied")
+	return text
 
 
 ## Taste X: Ausgewählte entscheiden wieder selbst (ihr Befehl ist aufgehoben). Gibt den Hinweis zurück.
 func release() -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return "Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen"
+		return _refuse("Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen")
 	Sounds.ui("order")
 	for villager: Villager in selected:
 		villager.release()
@@ -211,7 +228,7 @@ func _process(delta: float) -> void:
 	_show_ground(delta)
 
 
-## Bäume vor Gebäuden durchsichtig machen: sagt dem Shader der Blöcke, wo Gebäude stehen, sobald sich daran etwas ändert.
+## Bäume vor Gebäuden weglassen: sagt dem Shader der Blöcke, wo Gebäude und Bäume stehen, sobald sich daran etwas ändert.
 func _clear_view() -> void:
 	var buildings: Array[Node3D] = _buildings_of([_village] + _village.enemies)
 	var middle := Vector2i((Vector2(global_position.x, global_position.z) / CLEAR_STEP).round()) * CLEAR_STEP
@@ -222,7 +239,7 @@ func _clear_view() -> void:
 	for building: Building in buildings:
 		boxes.append(building.get_aim_aabb())
 	var corner: Vector2i = middle - Vector2i.ONE * (CLEAR_SIZE / 2)
-	BlockLibrary.show_roofs(BlockLibrary.roof_image(boxes, corner, CLEAR_SIZE), corner)
+	BlockLibrary.show_roofs(BlockLibrary.roof_image(boxes, corner, CLEAR_SIZE), BlockLibrary.tree_image(_world.generator, boxes, corner, CLEAR_SIZE), corner)
 
 
 static func _buildings_of(villages: Array) -> Array[Node3D]:
@@ -275,6 +292,9 @@ func _visible_reach() -> float:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	# Neben dem Gebäude-Fenster schließt ein Klick es und gilt gleich: Sonst sperrte ein Fehlklick mitten im Kampf Rahmen und Befehle.
+	if active and _player._window == _hud.train_window and (event.is_action_pressed("map_select") or event.is_action_pressed("map_command")):
+		_player._set_window(null)
 	if not active or _player._window != null:  # am Ende einer Liste reicht das Mausrad sonst bis zur Karte dahinter
 		return
 	if event.is_action_pressed("map_select") and not _player.is_building():
@@ -294,10 +314,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
+## Auswahl nach dem Loslassen. Ein Klick (kaum bewegt) trifft auch ein Gebäude, Personen davor gehen vor.
 func _finish_selection() -> void:
 	_dragging = false
-	var rect: Rect2 = drag_rect(_drag_from, get_viewport().get_mouse_position())
+	var mouse: Vector2 = get_viewport().get_mouse_position()
+	var rect: Rect2 = drag_rect(_drag_from, mouse)
 	_hud.show_selection_box(Rect2())
+	var house: Building = _pointed_building(_village.buildings) if _drag_from.distance_to(mouse) < CLICK_GROW else null
+	var eye: Vector3 = _camera.global_position
 	var units: Array[Villager] = []
 	var points: Array[Vector2] = []
 	var visible_flags: Array[bool] = []
@@ -308,8 +332,10 @@ func _finish_selection() -> void:
 		var middle: Vector3 = villager.global_position + Vector3.UP * 0.9
 		units.append(villager)
 		points.append(_camera.unproject_position(middle))
-		visible_flags.append(not _camera.is_position_behind(middle)
-			and _camera.global_position.distance_to(middle) < _camera.environment.fog_depth_end)  # nicht, wer ganz im Dunst steht
+		var hidden_from: float = _camera.environment.fog_depth_end  # nicht, wer ganz im Dunst steht …
+		if house != null:
+			hidden_from = minf(hidden_from, Combat.ray_distance(house, eye, eye.direction_to(middle)))  # … oder hinter dem angeklickten Haus
+		visible_flags.append(not _camera.is_position_behind(middle) and eye.distance_to(middle) < hidden_from)
 	for villager: Villager in selected:
 		if is_instance_valid(villager):
 			villager.set_selected(false)
@@ -322,32 +348,33 @@ func _finish_selection() -> void:
 		var ordered: int = selected.filter(func(v: Villager) -> bool: return v.is_ordered()).size()
 		hint.emit("%d ausgewählt (%d frei, %d mit Befehl) – Rechtsklick: Befehl, {release_units}: freigeben" % [
 			selected.size(), selected.size() - ordered, ordered], 3.0)
+	elif house != null:
+		building_clicked.emit(house)  # das Fenster hat seinen eigenen Ton
+	else:
+		Sounds.ui("unselected")
 
 
 ## Rechtsklick: Feind = angreifen, Baustelle = bauen, Block einer Aufgabe (units.json "blocks") = dort arbeiten, sonst hingehen.
 func _command() -> void:
 	_drop_invalid()
 	if selected.is_empty():
-		hint.emit("Erst Dorfbewohner auswählen ({map_select} ziehen)", 2.0)
+		hint.emit(_refuse("Erst Dorfbewohner auswählen ({map_select} ziehen)"), 2.0)
 		return
 	if not selected.any(func(v: Villager) -> bool: return _world.has_collision(Vector3i(v.global_position.floor()))):
-		hint.emit(TOO_FAR, 3.0)  # Wo nur das Auge der Karte Boden hat, trägt er nicht: Dort geht niemand los
+		hint.emit(_refuse(TOO_FAR), 3.0)  # Wo nur das Auge der Karte Boden hat, trägt er nicht: Dort geht niemand los
 		return
 	var hit: VoxelRaycastResult = pointed_voxel()
 	var mouse: Vector2 = get_viewport().get_mouse_position()
 	var from: Vector3 = _camera.project_ray_origin(mouse)
 	var direction: Vector3 = _camera.project_ray_normal(mouse)
 	var max_distance: float = from.distance_to(Vector3(hit.position)) if hit != null else _camera.environment.fog_depth_end
-	# Gebäude sieht man hier durch Bäume hindurch (_clear_view), also trifft der Klick sie auch dort.
-	var ground: VoxelRaycastResult = _world.raycast(from, direction, _camera.environment.fog_depth_end, true)
-	var open_distance: float = from.distance_to(Vector3(ground.position)) if ground != null else max_distance
 	var foe: Node3D = Combat.pick(Combat.targets_of(_village.enemies), from, direction, max_distance)
 	if foe == null:
-		foe = Building.pick(_buildings_of(_village.enemies), from, direction, open_distance)
+		foe = _pointed_building(_buildings_of(_village.enemies))
 	if foe != null:
 		hint.emit(order_attack(foe), 2.0)
 		return
-	var site: Building = Building.pick(_village.buildings, from, direction, open_distance)
+	var site: Building = _pointed_building(_village.buildings)
 	if site != null and not site.is_finished():
 		for villager: Villager in selected:
 			villager.order_build(site)
@@ -355,13 +382,13 @@ func _command() -> void:
 		hint.emit("Bauen", 2.0)
 		return
 	if hit == null:
-		hint.emit(TOO_FAR, 3.0)
+		hint.emit(_refuse(TOO_FAR), 3.0)
 		return
 	var block_name: String = _world.block_at(hit.position)
 	var block: Dictionary = _world.blocks.get(block_name, {})
 	var problem: String = "" if _village.research == null else _village.research.mine_problem(block)
 	if not problem.is_empty():
-		hint.emit("%s: %s" % [String(block.get("name", "?")), problem], 2.0)
+		hint.emit(_refuse("%s: %s" % [String(block.get("name", "?")), problem]), 2.0)
 		return
 	var text: String = ""
 	for villager: Villager in selected:
@@ -373,7 +400,7 @@ func _command() -> void:
 		elif villager.order_work(job_id, hit.position):
 			text = String(jobs[job_id].get("name", job_id))
 	if text.is_empty():
-		hint.emit("Hier kann nicht gegraben werden", 2.0)
+		hint.emit(_refuse("Hier kann nicht gegraben werden"), 2.0)
 		return
 	Sounds.ui("order")
 	hint.emit(text, 2.0)

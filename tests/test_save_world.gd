@@ -36,7 +36,7 @@ func _place(world: Node, village: Village, id: String, origin: Vector3i, finish:
 
 func _snapshot(world: Node) -> Dictionary:
 	return {"villages": world._villages.map(world._village_state), "player": world._player.save_state(),
-		"ai": world._ai.save_state(), "forest": world._forest.save_state()}
+		"ai": world._ai.save_state(), "forest": world._forest.save_state(), "guide_done": world._guide.done}
 
 
 func test_world_comes_back_as_it_was() -> void:
@@ -64,6 +64,7 @@ func test_world_comes_back_as_it_was() -> void:
 	world._player.inventory.add("wood", 9)
 	world._player.global_position = Vector3(12.5, 23.0, 14.5)
 	world._play_time = 321.0
+	world._guide.done = true
 	get_tree().paused = true  # sonst läuft die Welt weiter, bis der Stand auf der Platte liegt
 	assert_bool(await world.save_game()).is_true()
 	assert_str(SaveGame.read_header(1)["game_version"]).is_equal(Program.version())
@@ -353,6 +354,223 @@ func test_a_click_on_the_map_hits_who_stands_there() -> void:
 	get_tree().root.size = size
 
 
+## Die Hütte bildet Sammler aus, bis das Dorf voll ist. Der Neue geht von selbst Holz holen. „Erster Soldat“ ist erst ein Soldat.
+func test_the_hut_replaces_gatherers() -> void:
+	GameSession.load_save = false
+	var world: Node = _small_world()
+	var village: Village = world._village
+	var units: Dictionary = world._units_data
+	var items: Dictionary = world._player._items
+	var at := Vector3i(world._player.global_position.floor())
+	at.y = world._world_access.generator.get_height(at.x, at.z) + 1
+	_place(world, village, "storehouse", at + Vector3i(5, 0, 0), true)
+	var hut: Building = _place(world, village, "hut", at + Vector3i(-7, 0, 0), true)
+	_send_away(world)  # die zwei vom Lager
+	for item_id: String in ["stone", "clay", "flint"]:
+		village.add_stock(item_id, 100)  # sonst fehlte dem Dorf anderes mehr
+	village.add_stock("wood", 120)
+	for i: int in 7:
+		assert_bool(hut.train("gatherer", units, items, null)).is_true()
+	assert_bool(hut.train("gatherer", units, items, null)).is_false()
+	assert_str(hut.train_problem("gatherer", units, items, null)).is_equal("Kein Platz (9 von 9) – bau eine Hütte")
+	assert_int(village.get_stock("wood")).is_equal(15)
+	world._process(14.0)
+	assert_int(village.units.size()).is_equal(2)
+	world._process(1.0)
+	assert_int(village.units.size()).is_equal(3)
+	assert_bool(village.research.reached.has("first_soldier")).is_false()
+	var fresh: Villager = village.units[2]
+	for frame: int in 2000:
+		await get_tree().process_frame
+		if not fresh.wanted_item().is_empty():
+			break
+	assert_str(fresh.wanted_item()).is_equal("wood")
+	assert_str(world._world_access.block_at(fresh._target)).is_equal("log")
+	assert_bool(fresh.is_ordered()).is_false()
+	hut.train_queue.clear()
+	village.add_stock("wood", 10)
+	var barracks: Building = _place(world, village, "barracks", at + Vector3i(0, 0, 8), true)
+	assert_bool(barracks.train("clubman", units, items, null)).is_true()
+	world._process(15.0)
+	assert_bool(village.research.reached.has("first_soldier")).is_true()
+	world.free()
+
+
+## Karte über geladenem Boden, nah heran. Das Lager steht weit weg, und seine zwei Leute auch: Niemand steht im Weg.
+func _open_map() -> Node:
+	GameSession.load_save = false
+	var world: Node = _small_world()
+	var map: MapView = world._player._map_view
+	world._player._set_map_view(true)
+	map._distance = 12.0
+	map._place_camera()
+	_place(world, world._village, "storehouse", Vector3i(10, 20, 10), true)
+	_send_away(world)
+	for frame: int in 2000:  # auch die Karte gleitet erst noch auf den Boden hinunter
+		await get_tree().process_frame
+		if map._camera.environment.fog_depth_end > 20.0 and absf(map.global_position.y - _ground_below(world, map)) < 0.01:
+			break
+	return world
+
+
+func _send_away(world: Node) -> void:
+	for unit: Node3D in world._village.units:
+		unit.process_mode = Node.PROCESS_MODE_DISABLED
+		unit.global_position = Vector3(5000.0, 0.0, 0.0)
+
+
+## Wo das Dach dieses Gebäudes in der Karte zu sehen ist.
+func _roof_on_map(map: MapView, building: Building) -> Vector2:
+	var box: AABB = building.get_aim_aabb()
+	return map._camera.unproject_position(Vector3(box.get_center().x, box.end.y, box.get_center().z))
+
+
+## Alles, was in diesem Fenster zu lesen ist.
+func _text_of(window: Control) -> String:
+	return "\n".join(window.find_children("*", "Label", true, false).filter(func(line: Label) -> bool: return line.is_visible_in_tree())
+		.map(func(line: Label) -> String: return line.text))
+
+
+## Ein Klick in der Karte öffnet für jedes eigene Gebäude dasselbe Fenster, auch für eine Baustelle. Was die Figur in die Hand nehmen
+## muss, geht nur vor Ort, und das steht dort.
+func test_a_click_on_the_map_opens_every_building() -> void:
+	var world: Node = await _open_map()
+	var player: Player = world._player
+	var window: TrainWindow = player._hud.train_window
+	var at := Vector3i(player._map_view.global_position.floor())
+	var on_site: Dictionary = {"storehouse": "Rohstoffe herausnehmen", "workbench": "Herstellen", "smithy": "Herstellen",
+		"rune_table": "Verzaubern", "crystal_shrine": "Umwandeln"}
+	assert_int(world._buildings_data.size()).is_equal(11)
+	for id: String in world._buildings_data:
+		var building: Building = _place(world, world._village, id, at, true)
+		_send_away(world)
+		building.take_damage(5.5)
+		await _click(_roof_on_map(player._map_view, building))
+		await get_tree().process_frame
+		assert_object(player._window).override_failure_message("Klick auf '%s' öffnet nichts" % id).is_same(window)
+		var text: String = _text_of(window)
+		assert_str(text).starts_with("%s\nLeben %d von %d\n" % [building.data["name"], building.max_health - 5, building.max_health])
+		assert_str(text).contains(Hud.about_text(building.data, player._items)).ends_with("\nEsc: zurück zur Karte")
+		if on_site.has(id):
+			assert_str(text).contains(on_site[id] + " geht nur vor Ort: Geh mit der Figur hin und drück E.")
+		else:
+			assert_str(text).not_contains("vor Ort")
+		assert_bool(text.contains("Niemand in Ausbildung")).is_equal(building.data.get("opens", "") == "training")
+		building.take_damage(99999.0)
+		player._set_window(null)
+	var site: Building = _place(world, world._village, "barracks", at, false)
+	site.add_work(7.0)
+	await _click(_roof_on_map(player._map_view, site))
+	await get_tree().process_frame
+	assert_str(_text_of(window)).starts_with("Kaserne\nIm Bau: 35 %\n").not_contains("Ausbildung")
+	site.add_work(99.0)  # wird fertig, während das Fenster offen ist
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_str(_text_of(window)).starts_with("Kaserne\nLeben 400 von 400\n").contains("Keulenkämpfer (25 Holz)")
+	world.free()
+
+
+## Das Fenster in der Karte: Ausbilden wie vor Ort, Esc und die Karten-Taste führen zurück in die Karte, ein Klick daneben auch, und er
+## gilt gleich.
+func test_the_window_on_the_map_never_gets_in_the_way() -> void:
+	var world: Node = await _open_map()
+	var player: Player = world._player
+	var hud: Hud = player._hud
+	var map: MapView = player._map_view
+	var village: Village = world._village
+	var barracks: Building = _place(world, village, "barracks", Vector3i(map.global_position.floor()), true)
+	var roof: Vector2 = _roof_on_map(map, barracks)
+	village.add_stock("wood", 20)
+	player.inventory.add("wood", 10)
+	Sounds._get_node()._last.clear()
+	await _click(roof)
+	await get_tree().process_frame
+	assert_object(player._window).is_same(hud.train_window)
+	assert_dict(Sounds._get_node()._last).contains_keys([["book_open", Sounds._get_node().get_instance_id()]])
+	await _click(hud.train_window.get_button("clubman").get_global_rect().get_center())
+	assert_object(player._window).is_same(hud.train_window)  # bleibt offen
+	assert_int(village.get_stock("wood")).is_equal(0)  # 25 Holz: erst aus dem Vorrat, der Rest aus dem Rucksack
+	assert_int(player.inventory.count("wood")).is_equal(5)
+	world._process(15.0)
+	assert_array(village.units.map(func(unit: Villager) -> String: return unit.unit_id)).is_equal(["gatherer", "gatherer", "clubman"])
+	_send_away(world)
+	# Esc und die Karten-Taste schließen erst das Fenster, dann das, was dahinter liegt.
+	var place: Vector3 = map.global_position
+	for action: String in ["release_mouse", "map_view"]:
+		await _press(action)
+		assert_object(player._window).is_null()
+		assert_bool(map.active).is_true()
+		assert_vector(map.global_position).is_equal_approx(place, Vector3.ONE * 0.01)
+		await _click(roof)
+		await get_tree().process_frame
+		assert_object(player._window).is_same(hud.train_window)
+	await _press("release_mouse")
+	await _press("release_mouse")
+	assert_object(player._window).is_same(hud.pause_menu)
+	player._set_window(null)  # bliebe das Spiel angehalten, hinge der ganze Testlauf
+	await _press("map_view")
+	assert_bool(map.active).is_false()
+	player._set_map_view(true)
+	map._distance = 12.0
+	map._place_camera()
+	# Wer vor dem Haus steht, geht vor. Wer dahinter steht, ist verdeckt: Dann gilt der Klick dem Haus.
+	var person: Villager = village.units[0]
+	var back: Vector3 = barracks.global_position * Vector3(1, 0, 1) + Vector3(0, barracks.origin.y, 0) + map.global_basis.z * -2.0
+	for z: float in [4.0, 0.0]:
+		person.global_position = back + map.global_basis.z * z
+		await _click(map._camera.unproject_position(person.global_position + Vector3.UP * 0.9))
+		await get_tree().process_frame
+		assert_array(map.selected).is_equal([person] if z > 0.0 else [])
+		assert_object(player._window).is_same(null if z > 0.0 else hud.train_window)
+	# Ein Klick neben das offene Fenster schließt es und gilt gleich, Ziehen über ein Haus öffnet nie eins und wählt auch, wer dahinter steht.
+	person.global_position = map.global_position + map.global_basis.x * -13.0
+	var beside: Vector2 = map._camera.unproject_position(person.global_position + Vector3.UP * 0.9)
+	var panel: Control = hud.train_window.find_children("*", "PanelContainer", true, false)[0]
+	assert_bool(panel.get_global_rect().has_point(beside)).is_false()
+	await _click(beside)
+	await get_tree().process_frame
+	assert_object(player._window).is_null()
+	assert_array(map.selected).is_equal([person])
+	person.global_position = back
+	await _click(roof - Vector2(200, 150), Vector2(400, 300))
+	await get_tree().process_frame
+	assert_object(player._window).is_null()
+	assert_array(map.selected).is_equal([person])
+	# Durch einen Baum hindurch trifft der Klick das Haus, durch einen Hügel nicht.
+	var eye: Vector3 = map._camera.global_position
+	var between := Vector3i(eye.lerp(barracks.get_aim_aabb().get_center() + Vector3.UP * barracks._top / 2.0, 0.5).floor())
+	for block: String in ["stone", "log"]:
+		world._world_access.set_block(between, block)
+		await _click(roof)
+		await get_tree().process_frame
+		assert_object(player._window).override_failure_message("dazwischen: " + block).is_same(null if block == "stone" else hud.train_window)
+	# Neben dem offenen Fenster ist auch die Gebäude-Leiste zu treffen.
+	await _click((hud._build_bar.find_children("*", "Button", true, false)[0] as Button).get_global_rect().get_center())
+	assert_object(player._window).is_null()
+	assert_bool(player.is_building()).is_true()
+	player._build_mode.set_active(false)
+	# Auch Befehle gehen durch den Baum: Rechtsklick auf die eigene Baustelle heißt bauen, auf das fremde Haus angreifen.
+	var soldier: Villager = village.units[2]
+	for owner: Village in [village, world._ai.village]:
+		var before: Building = world.get_node("Buildings").get_child(-1)
+		before.take_damage(99999.0)
+		var target: Building = _place(world, owner, "barracks", before.origin, false)
+		map.selected.assign([person, soldier])
+		await _click(roof, Vector2.ZERO, MOUSE_BUTTON_RIGHT)
+		assert_object(person.building_site() if owner == village else soldier.foe()).is_same(target)
+		assert_object(player._window).is_null()
+	world.free()
+
+
+func _press(action: String) -> void:
+	for pressed: bool in [true, false]:
+		var event := InputEventAction.new()
+		event.action = action
+		event.pressed = pressed
+		Input.parse_input_event(event)
+	await get_tree().process_frame
+
+
 ## Klasse: Leben und Aussehen gelten vom Start an, Bauen, Meilensteine und besiegte Gegner geben Erfahrung, alles steht im Spielstand.
 func test_class_earns_experience_and_comes_back() -> void:
 	GameSession.load_save = false
@@ -504,6 +722,7 @@ func test_start_items_are_given_once() -> void:
 	var inventory: Inventory = world._player.inventory
 	assert_int(inventory.count("bow")).is_equal(1)
 	assert_int(inventory.count("arrow")).is_equal(32)
+	assert_dict(inventory.get_selected()).is_empty()  # mit dem Bogen in der Hand fiele kein Baum
 	inventory.remove_item("arrow", 30)
 	assert_bool(await world.save_game()).is_true()
 	world.free()
@@ -599,6 +818,7 @@ func test_victory_ends_a_running_raid() -> void:
 	enemy.raid.assign(soldiers)
 	main.take_damage(99999.0)
 	assert_str(world._reported).is_equal("won")
+	assert_bool(world._guide.done).is_true()
 	world._player._interaction.world = null  # hier gibt es kein Gelände, auf das sie warten könnte
 	world._player._ground_loaded = true
 	world._player._physics_process(0.1)
@@ -621,6 +841,7 @@ func test_victory_ends_a_running_raid() -> void:
 	assert_array(fighters.map(func(s: Villager) -> bool: return s.is_attacking() or s.is_idle())).is_equal([false, false])  # beide gehen heim
 	assert_array(enemy.raid).is_empty()
 	assert_bool(loaded._ai.is_processing()).is_false()
+	assert_bool(loaded._guide.done).is_true()
 	assert_object(enemy.leader).is_null()
 	assert_str(loaded._player._hud._hint.text).not_contains("neueren Spielversion")  # er geht, weil gewonnen ist, nicht weil er unbekannt ist
 
@@ -870,14 +1091,14 @@ func test_question_ignores_clicks_in_the_first_second() -> void:
 
 
 ## Klick auf eine Stelle der Oberfläche. Die Maus meldet Bildpunkte, und die Oberfläche ist mit dem Bildschirm gewachsen.
-func _click(at: Vector2) -> void:
-	at *= get_viewport().get_stretch_transform().get_scale()
+## drag: So weit zieht er die Maus bis zum Loslassen.
+func _click(at: Vector2, drag: Vector2 = Vector2.ZERO, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
 	for pressed: bool in [true, false]:
 		var event := InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
+		event.button_index = button
 		event.pressed = pressed
-		event.position = at
-		event.global_position = at
+		event.position = (at if pressed else at + drag) * get_viewport().get_stretch_transform().get_scale()
+		event.global_position = event.position
 		Input.parse_input_event(event)
 	await get_tree().process_frame
 

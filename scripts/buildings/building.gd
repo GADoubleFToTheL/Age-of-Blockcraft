@@ -105,9 +105,10 @@ func worth() -> float:
 
 
 ## Treffer (auch auf Baustellen). Bei 0 Leben verschwindet das Gebäude; was es dem Dorf brachte, entfällt.
-func take_damage(amount: float, _attacker: Node3D = null, strength: float = 1.0) -> void:
+func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) -> void:
 	if health <= 0.0:
 		return
+	Combat.sound_battle(self, village, attacker)
 	health -= Combat.damage_after_armor(amount, 0.0, strength)
 	Combat.show_health(_health_bar, health / max_health, village)
 	Sounds.at("building_destroyed" if health <= 0.0 else "hit_building", global_position)

@@ -57,8 +57,8 @@ func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 
 
 func _convert(times: int) -> void:
-	if is_instance_valid(_building):  # das Gebäude kann inzwischen zerstört sein
-		_building.convert_items(times, _village, _inventory)
+	if is_instance_valid(_building) and _building.convert_items(times, _village, _inventory) > 0:  # es kann inzwischen zerstört sein
+		Sounds.ui("convert")
 
 
 func show_building(building: Building) -> void:

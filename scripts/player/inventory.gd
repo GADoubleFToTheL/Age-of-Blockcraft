@@ -306,5 +306,12 @@ func select(index: int) -> void:
 	changed.emit()
 
 
+## Leere Hand: das erste leere Feld der Schnellleiste. Ist keins frei, bleibt es, wie es war.
+func select_empty() -> void:
+	var free: int = _slots.find({})
+	if free >= 0 and free < hotbar_size:
+		select(free)
+
+
 func _stack_size(item_id: String) -> int:
 	return maxi(1, int(_items.get(item_id, {}).get("stack_size", 1)))

@@ -1,0 +1,114 @@
+class_name GuideCard
+extends VBoxContainer
+## Kasten „Nächster Schritt“ oben rechts. Welcher Schritt dran ist, weiß Guide, Texte und Sekunden stehen in data/guide.json.
+## Klicks gehen hindurch. Hinter Menü, Spielende und jedem Fenster, das ihn berühren würde, ist er weg, nach dem letzten Schritt für immer.
+
+const AREA := Vector2(236, 260)  ## so groß wird er höchstens (test_guide); reicht ein Fenster hinein, ist er weg
+const TOP: float = 40.0  ## darüber steht die Warnung vor einem Angriff
+const MARGIN: float = 12.0
+const FADE: float = 0.4
+const NAME_COLOR := Color(1, 0.85, 0.35)
+
+var _guide: Guide
+var _on: bool  ## Einstellungen, „Nächsten Schritt anzeigen“
+var _shown: int = -1  ## dieser Schritt steht da, steps.size() = die Zeile am Ende; -1 = noch keiner
+var _praising: bool = false  ## statt seines Textes steht „Geschafft!“ da
+var _wait: float  ## Pause am Anfang: So lange liest man unten das Ziel
+var _left: float = 0.0  ## so lange stehen „Geschafft!“ und die Zeile am Ende noch da
+var _update_in: float = 0.0  ## Sekunden, bis neu gerechnet wird
+var _panel := PanelContainer.new()  ## so hoch wie sein Text; der Behälter darum würde nur wachsen
+var _number := Label.new()
+var _name := Label.new()
+var _text := Label.new()
+var _status := Label.new()
+
+
+func setup(guide: Guide, village: Village, inventory: Inventory) -> void:
+	_guide = guide
+	_wait = float(guide.data["seconds"]["before"])
+	process_mode = Node.PROCESS_MODE_ALWAYS  # sonst bliebe er über dem Esc-Menü stehen
+	z_index = 1  # über dem Dunkel, das ein Fenster um sich legt
+	set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	offset_left = -MARGIN - AREA.x
+	offset_right = -MARGIN
+	offset_top = TOP
+	_panel.theme_type_variation = &"TooltipPanel"
+	add_child(_panel)
+	var box := VBoxContainer.new()
+	_panel.add_child(box)
+	var head := HBoxContainer.new()
+	box.add_child(head)
+	var title := Label.new()
+	title.text = guide.data["title"]
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for label: Label in [title, _number]:
+		label.modulate.a = 0.7
+		head.add_child(label)
+	_name.add_theme_color_override("font_color", NAME_COLOR)
+	_status.add_theme_color_override("font_color", MainMenu.WARNING_COLOR)
+	for label: Label in [_name, _text, _status]:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		box.add_child(label)
+	for part: Control in [self, _panel, box, head]:  # Schrift lässt Klicks von selbst durch
+		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for source: Signal in [village.changed, inventory.changed, village.research.changed]:
+		source.connect(func() -> void: _update_in = 0.0)  # erst im nächsten Bild: Eine Baustelle ist bezahlt, bevor sie im Dorf steht
+	_apply_options(GameData.load_game(GameData.SETTINGS_PATH))
+	Options.start(get_tree()).changed.connect(_apply_options)
+
+
+func _apply_options(settings: Dictionary) -> void:
+	_on = settings["display"]["guide"]
+	_update_in = 0.0  # auch die Tasten können andere sein
+
+
+func _process(delta: float) -> void:
+	_update_in -= delta
+	var stale: bool = _update_in <= 0.0
+	if stale:
+		_update_in = 1.0
+		_guide.update()
+	var paused: bool = get_tree().paused
+	if not paused:
+		_wait -= delta
+	var idle: bool = not _on or _wait > 0.0
+	visible = not (idle or paused or _is_covered())
+	if idle:  # danach steht gleich der offene Schritt da, ohne „Geschafft!“ für den davor
+		_shown = -1
+		_praising = false
+		_left = 0.0
+	elif visible:
+		_left -= delta
+	var last: int = _guide.steps.size()
+	if _guide.done and (idle or _guide.open < last or (_shown == last and _left <= 0.0)):
+		queue_free()
+	elif not idle:
+		if _left <= 0.0 and (_praising or _shown != _guide.open):
+			_praising = not _praising and _shown >= 0 and _shown < _guide.open  # zurück, weil etwas zerstört wurde, geht es ohne Lob
+			if not _praising:
+				_shown = _guide.open
+				modulate.a = 0.0
+				create_tween().tween_property(self, "modulate:a", 1.0, FADE)
+			_left = float(_guide.data["seconds"]["done" if _praising else "end"]) if _praising or _shown == last else 0.0
+			stale = true
+		if stale:
+			_write()
+
+
+func _write() -> void:
+	var ended: bool = _shown == _guide.steps.size()
+	_number.text = "" if ended else "%d/%d" % [_shown + 1, _guide.steps.size()]
+	_name.text = _guide.line(_shown, "name")
+	_text.text = String(_guide.data["done"]) if _praising else _guide.line(_shown, "text")
+	_text.modulate = ResearchTree.COLOR_DONE if _praising else Color.WHITE
+	_status.text = "" if _praising or ended else _guide.status()
+	_status.visible = not _status.text.is_empty()
+
+
+## Das Spielende verdeckt ihn immer, ein Fenster nur, wenn es bis in seine Ecke reicht.
+func _is_covered() -> bool:
+	for window: Node in get_parent().get_children():
+		if window.has_method("close") and (window as Control).visible and (window is EndWindow or (
+				window.find_children("*", "PanelContainer", true, false)[0] as Control).get_global_rect().intersects(Rect2(global_position, AREA))):
+			return true
+	return false

@@ -23,6 +23,7 @@ var _reported: String = ""
 var _buildings_data: Dictionary
 var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände (für den Spielstand)
 var _forest: Forest
+var _daylight: Daylight
 var _branch: int = 0  ## neu nach jedem Laden mit Verlust: Dieser Zweig ersetzt den vollen Stand nie
 var _game: int = randi()  ## Kennung dieses Spiels: daran merkt SaveGame, dass auf dem Platz vorher ein anderes lag
 var _play_time: float = 0.0  ## Sekunden, die in dieser Welt schon gespielt wurden
@@ -33,6 +34,9 @@ var _last_save_ok: bool = false
 var _leave_unsaved: bool = false  ## das Speichern beim Verlassen ist schon einmal gescheitert: die nächste Wahl geht ohne
 var _answer: String = "overwrite"  ## letzte Antwort auf die Frage, ob ein anderer Stand überschrieben werden darf (OverwriteWindow)
 var _declined: String = ""  ## Kennung des Stands, der bleiben soll: seinetwegen fragt das automatische Speichern nicht noch einmal
+var _guide: Guide  ## Einführung „Nächster Schritt“
+var _ambience: Dictionary  ## "ambience" aus den Einstellungen: ab wann es unter Tage ist und ab wann nahe am Dorf
+var _around: String = ""  ## die Umgebung, die man gerade hört (_surroundings)
 var _mode: Dictionary  ## gewählter Spielmodus (data/modes.json): Ziel und ob es einen Gegner gibt
 
 
@@ -74,6 +78,10 @@ func _ready() -> void:
 	_terrain.max_view_distance = 512  # deckelt alle Betrachter; wie weit geladen wird, steht bei jedem selbst (Figur, Dörfer, Karte)
 	_apply_options(settings)
 	Options.start(get_tree()).changed.connect(_apply_options)
+	_daylight = Daylight.new()
+	_daylight.name = "Daylight"
+	add_child(_daylight)
+	_daylight.setup(GameData.load_game(GameData.DAYLIGHT_PATH), _sun, _environment, float(saved.get("daytime", 0.0)))
 
 	_village_view_distance = int(settings.get("village_view_distance", 96))
 	var items: Dictionary = GameData.load_game(GameData.ITEMS_PATH)
@@ -94,11 +102,24 @@ func _ready() -> void:
 	_village.leader = _player  # gegnerische Soldaten greifen auch die Figur an
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
 	_world_access.saved_sections = saved.get("terrain", {})  # bleiben im Stand, auch wenn dort nichts Neues passiert
+	var sky_map := SkyMap.new()
+	sky_map.name = "SkyMap"
+	add_child(sky_map)
+	sky_map.setup(_world_access)
+	_daylight.follow(_player, sky_map)
 	_world_access.removed.connect(func(pos: Vector3i, block_name: String) -> void:
 		Sounds.at(Sounds.of_block("break", blocks.get(block_name, {})), Vector3(pos) + Vector3.ONE * 0.5))
 	_world_access.placed.connect(func(pos: Vector3i) -> void:
 		Sounds.at(Sounds.of_block("place", blocks.get(_world_access.block_at(pos), {})), Vector3(pos) + Vector3.ONE * 0.5))
 	Sounds.start_music()
+	_ambience = settings["sound"]["ambience"]
+	var listen := Timer.new()
+	listen.wait_time = 0.5
+	listen.autostart = true
+	listen.timeout.connect(func() -> void:
+		_around = _surroundings()
+		Sounds.surround(_around))
+	add_child(listen)
 	_block_names = WorldAccess.block_names(blocks)
 	_buildings_data = GameData.load_game(GameData.BUILDINGS_PATH)
 	_units_data = GameData.load_game(GameData.UNITS_PATH)
@@ -144,12 +165,17 @@ func _ready() -> void:
 			if rest > 0:
 				_village.add_stock(item_id, rest)
 				note = "Rucksack voll: Deine Start-Ausrüstung liegt im Dorf-Vorrat"
+		if not Equipment.ranged_of(_player.inventory.get_selected(), items).is_empty():
+			_player.inventory.select_empty()  # mit dem Bogen in der Hand schießt die Maustaste immer: So fiele kein Baum
 	elif not incomplete:
 		missing = _missing(saved, items)
 	_branch = int(header.get("branch", 0)) if missing.is_empty() else randi()
 	_autosave_seconds = float(settings.get("autosave_minutes", 5.0)) * 60.0
 	_autosave_left = _autosave_seconds
 	_player.menu_chosen.connect(_on_menu_chosen)
+	_guide = Guide.new(GameData.load_game(GameData.GUIDE_PATH), _village, _player.inventory, items, _buildings_data, _units_data)
+	_guide.done = _guide.done or saved.get("guide_done", false) or _reported == "won"
+	(_player.get_node("HUD") as Hud).show_guide(_guide)
 	get_tree().auto_accept_quit = false  # siehe _notification
 	for village: Village in _villages:
 		village.changed.connect(_check_end)  # ein zerstörtes Gebäude meldet das Dorf als Änderung
@@ -239,9 +265,29 @@ func _process(delta: float) -> void:
 			var trained: String = (building as Building).tick_training(delta, _units_data)
 			if not trained.is_empty():
 				_spawn_unit(building as Building, trained, "")
-				village.research.notice("unit", trained)
+				if float(_units_data[trained].get("damage", 0.0)) > 0.0:  # „Erster Soldat“: ein Sammler zählt nicht
+					village.research.notice("unit", trained)
 				if village == _village:
 					Sounds.ui("unit_ready")  # Meldung ohne Ort: auch in der Karte und aus der Ferne zu hören
+
+
+## Welche leise Schleife hier passt: unter Tage, nahe an einem Dorf oder draußen. Es zählt, wo man hört, in der Karte also die Bildmitte.
+## Jede Grenze hat zwei Schwellen (hinein, hinaus), sonst wechselt es am Rand ständig.
+## shortcut: Unter Tage ist alles unter der ursprünglichen Oberfläche, auch eine offene Grube; nach oben sehen, wenn das jemanden stört.
+func _surroundings() -> String:
+	var ears: Node3D = get_viewport().get_audio_listener_3d()
+	if ears == null:
+		return _around
+	var place: Vector3 = ears.global_position
+	var depth: float = _world_access.generator.get_height(floori(place.x), floori(place.z)) + 1.0 - place.y
+	if depth > float(_ambience["depth"][int(_around == "underground")]):
+		return "underground"
+	for village: Village in _villages:
+		for building: Node3D in village.buildings:
+			if (building as Building).is_finished() \
+					and Combat.distance_to_box(place, (building as Building).get_aabb()) < float(_ambience["village"][int(_around == "village")]):
+				return "village"
+	return "outside"
 
 
 ## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".
@@ -297,6 +343,7 @@ func _check_end() -> void:
 	_reported = result
 	if result == "won" and _ai != null:
 		_ai.give_up()
+		_guide.done = true
 	_player.show_end(result, _end_text(result))
 
 
@@ -313,7 +360,7 @@ func _end_text(result: String) -> String:
 
 
 ## Dorfbewohner aus "spawns" neben das Gebäude stellen, solange im Dorf Platz ist. Wer keinen hat, wartet darauf.
-## shortcut: jedes Lager bringt Dorfbewohner mit; ersetzen, sobald die Hütte Einheiten ausbildet.
+## Die Hütte bildet auch Sammler aus, das Lager bringt trotzdem welche mit: Sonst wäre der Anfang ein anderes Spiel.
 func _move_in(building: Building) -> void:
 	while building.waiting > 0 and building.village.has_room_for_unit():
 		var spawn: Dictionary = building.data["spawns"][-building.waiting]
@@ -424,10 +471,11 @@ func _write_save(cause: String) -> bool:
 	var header: Dictionary = {"mode": GameSession.mode_id, "difficulty": GameSession.difficulty_id, "class": _player.hero.class_id, "level": _player.hero.age,
 		"game": _game, "branch": _branch, "play_time": _play_time, "block_names": _block_names, "game_version": Program.version(),
 		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
-	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "player": _player.save_state(),
+	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "daytime": _daylight.time, "player": _player.save_state(),
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(),
 		"ai": {} if _ai == null else _ai.save_state(),
-		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported}}
+		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported},
+		"guide_done": _guide.done}
 	var content: PackedByteArray = SaveGame.pack(header, state)
 	await get_tree().process_frame  # Einsammeln und Schreiben auf zwei Bilder verteilt: Bei großen Ständen ruckelt es sonst
 	return await _may_overwrite(header, cause) and SaveGame.store(GameSession.slot, content)

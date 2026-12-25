@@ -29,6 +29,7 @@ func _ready() -> void:
 	get_viewport().size_changed.connect(_fit_stages)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # aus dem Spiel kommend ist die Maus noch gefangen
 	Sounds.start_music()
+	Sounds.surround("")
 	theme = load(Hud.THEME_PATH) as Theme
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_modes = GameData.load_json(GameData.MODES_PATH)

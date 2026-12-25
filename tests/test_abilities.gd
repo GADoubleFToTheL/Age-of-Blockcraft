@@ -90,7 +90,7 @@ func test_ability_costs_energy_and_has_to_wait() -> void:
 	var abilities: Abilities = player.abilities
 	var ring: Dictionary = player.hero.ability("healing_ring")
 	assert_float(abilities.energy).is_equal(100.0)
-	assert_str(abilities.use(2)).is_equal("Schutzsegen: erst im Klassenbaum lernen (K)")
+	assert_str(abilities.use(2)).is_equal("Schutzsegen: erst im Klassenbaum lernen ({class_tree})")
 	player.health = 50.0
 	assert_str(abilities.use(1)).is_empty()
 	assert_float(player.health).is_equal(50.0 + ring["heal"])

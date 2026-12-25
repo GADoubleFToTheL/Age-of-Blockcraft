@@ -331,7 +331,7 @@ func test_building_with_model_hides_the_box_and_stands_on_the_ground() -> void:
 	assert_float(hut.position.y + hut._model.position.y).is_equal_approx(10.0, 0.001)
 
 
-## Die Baustelle wird von unten nach oben sichtbar statt gestaucht. Fertig hat das Haus wieder seine eigenen Oberflächen und kein Gerüst.
+## Die Baustelle wird von unten nach oben sichtbar statt gestaucht. Fertig ist das Haus ganz da und hat kein Gerüst.
 func test_site_is_cut_off_at_the_progress_and_whole_when_finished() -> void:
 	var village := Village.new(5)
 	village.cloth = Color.RED
@@ -350,11 +350,11 @@ func test_site_is_cut_off_at_the_progress_and_whole_when_finished() -> void:
 			site.add_work(5.0)
 		for surface: int in house.mesh.get_surface_count():
 			var own := house.mesh.surface_get_material(surface) as BaseMaterial3D
-			var now: Material = house.get_active_material(surface)
-			var color: Color = Color.RED if own.resource_name == Models.CLOTH else Color.WHITE
-			assert_that(now.albedo_color if finished else now.get_shader_parameter("dye")).is_equal(color)
-			if finished and own.resource_name != Models.CLOTH:
-				assert_object(now).is_same(own)
+			var now := house.get_active_material(surface) as ShaderMaterial
+			assert_object(now.shader).is_same(Models.HOUSE_SHADER if finished else Models.SITE_SHADER)
+			assert_object(now.get_shader_parameter("painting")).is_same(own.albedo_texture)
+			var dye: Color = Models.EMBERS if own.emission_enabled and not finished else Color.WHITE  # die Laterne brennt erst am fertigen Haus
+			assert_that(now.get_shader_parameter("dye")).is_equal(Color.RED if own.resource_name == Models.CLOTH else dye)
 	assert_bool(scaffold.visible).is_false()
 
 

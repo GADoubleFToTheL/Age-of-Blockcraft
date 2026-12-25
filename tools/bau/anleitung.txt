@@ -10,6 +10,20 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+NÄCHSTER SCHRITT (neu)
+----------------------
+Du musst nichts auswendig lernen. Oben rechts steht im Spiel ein Kasten: was du
+als Nächstes tun kannst, mit welcher Taste, und in der orangen Zeile, was dafür
+noch fehlt.
+- Elf Schritte, vom ersten Baum bis zum ersten Soldaten und einer Hütte. In der
+  friedlichen Welt sind es neun, dort gibt es keinen Gegner.
+- Jeder Schritt hakt sich selbst ab, auch wenn du eine andere Reihenfolge nimmst.
+- Danach verschwindet der Kasten, ebenso mit der Bronzezeit oder einem Sieg.
+- Kennst du das Spiel schon: Esc, Einstellungen, Allgemein, "Nächsten Schritt
+  anzeigen" auf "Aus".
+- Der Schütze beginnt jetzt mit leerer Hand, denn mit dem Bogen in der Hand kann
+  er kein Holz hacken. Den Bogen nimmst du mit Taste 1.
+
 EINSTELLUNGEN (neu)
 -------------------
 Auf dem Startbildschirm oder im Spiel mit Esc: auf "Einstellungen" klicken.
@@ -17,7 +31,8 @@ Alles wirkt sofort und ist beim nächsten Start noch da.
 - Das Spiel startet jetzt im Vollbild. Mit F11 wechselst du jederzeit ins
   Fenster und zurück.
 - ALLGEMEIN: Größe von Schrift und Knöpfen, Blickfeld, wie schnell die Maus
-  dreht, hoch und runter umkehren, Lautstärke (Gesamt, Geräusche, Musik).
+  dreht, hoch und runter umkehren, Lautstärke (Gesamt, Geräusche, Musik),
+  Kasten "Nächster Schritt" an oder aus.
 - GRAFIK: Ruckelt das Spiel, nimm "Niedrig". Läuft es flüssig, probier "Hoch".
   Einzeln umstellen kannst du Sichtweite, Schatten, Kantenglättung, Auflösung
   der Welt und Bilder pro Sekunde.
@@ -26,6 +41,40 @@ Alles wirkt sofort und ist beim nächsten Start noch da.
   Spiel nennen danach deine Taste.
 - "Vorgabe wiederherstellen" setzt nur die Seite zurück, die gerade offen ist.
 - Wechselst du zu einem anderen Programm (Alt+Tab), wartet das Spiel im Menü.
+
+TAGESZEITEN UND DUNKLE STOLLEN (neu)
+------------------------------------
+- Die Sonne wandert: Ein Tag dauert 15 Minuten. Er beginnt golden am Morgen,
+  wird mittags hell und abends orange. Die Schatten wandern mit.
+- Am Himmel ziehen Wolken.
+- Eine dunkle Nacht gibt es noch nicht. Auf die Dämmerung folgt der Morgen.
+- Unter der Erde wird es dunkel: hinter dem Eingang nach und nach, nach
+  fünf Blöcken ganz. Deine Figur trägt dort von selbst Licht.
+- Stein im Schatten ist jetzt grau statt bläulich.
+
+GEBÄUDE AUS DER KARTE BEDIENEN (neu)
+------------------------------------
+Bisher musste deine Figur zur Kaserne laufen, um Soldaten auszubilden.
+- Klick in der Karte (Tab) auf eines deiner Gebäude: Ein Fenster zeigt, wie
+  viel Leben es hat und was es bringt, bei einer Baustelle, wie weit sie ist.
+- In der Kaserne bildest du gleich dort Soldaten aus. Bezahlt wird erst aus dem
+  Dorf-Vorrat, dann aus deinem Rucksack.
+- Was deine Figur in die Hand nehmen muss, geht weiter nur vor Ort: Rohstoffe
+  herausnehmen, herstellen, verzaubern, umwandeln. Das Fenster sagt es dir.
+- Esc oder Tab bringt dich zurück in die Karte. Ein Klick neben das Fenster
+  schließt es auch und gilt gleich: Rahmen ziehen, Befehl, nächstes Gebäude.
+- Steht jemand vor dem Haus, wählt der Klick ihn aus. Klick dann aufs Dach.
+
+VERLUSTE ERSETZEN, VERLETZTE ERHOLEN SICH (neu)
+-----------------------------------------------
+Bisher kam nur mit einem neuen Lager wieder ein Sammler ins Dorf, und wer
+verletzt war, wurde ohne Heiler nie wieder gesund.
+- Die Hütte bildet jetzt Sammler aus: in der Karte (Tab) anklicken oder davor E
+  drücken, dann "Ausbilden". Einer kostet 15 Holz und kommt nach 15 Sekunden.
+  Er braucht einen Platz im Dorf und sucht sich selbst Arbeit.
+- Wer verletzt ist, wird von selbst gesund: Nach 20 Sekunden ohne Treffer und
+  ohne eigenen Schlag füllt sich sein Balken langsam wieder.
+- Das Rote Volk darf das auch. Fallen ihm Sammler, bildet es neue aus.
 
 EIGENE FIGUREN (neu)
 --------------------
@@ -75,7 +124,8 @@ GRÖSSERE SCHRIFT, WEICHERE BEWEGUNG (neu)
 - Große Dörfer brauchen rund ein Drittel weniger Rechenzeit als bisher.
 - Gegner erkennst du jetzt auch ohne Farbe: Über ihren Leuten und Gebäuden
   steht immer ein Lebensbalken mit weißem Dreieck, auch in der Karte.
-- In der Karte (Tab) sind Bäume vor Häusern jetzt durchsichtig.
+- In der Karte (Tab) verschwinden Bäume, die ein Haus verdecken, ganz und
+  mit ihrem Schatten. In der Welt stehen sie weiter.
 - In der Karte hörst du jetzt dein Dorf arbeiten und kämpfen. Auswählen,
   Befehl und Angriff haben je einen eigenen kurzen Ton.
 
@@ -151,8 +201,8 @@ bekam die zwei Sammler dieses Lagers nie. Jetzt warten sie.
   Darunter steht der Vorrat des Dorfes.
 - Fällt jemand im Kampf, rückt gleich ein Wartender nach. Wird ein Lager
   zerstört, kommen seine Wartenden nicht mehr.
-- Eine Hütte allein bringt niemanden mit. Sammler kommen mit einem Lager,
-  Soldaten aus der Kaserne.
+- Eine Hütte allein bringt niemanden mit, aber sie bildet Sammler aus.
+  Soldaten kommen aus der Kaserne.
 - Was bringt welches Gebäude? In der Kartenansicht (Tab) mit der Maus auf
   einen Bauknopf zeigen, dann steht es darüber.
 - Für das Rote Volk gilt dasselbe. Es holt aber nur Ersatz für Sammler, die ihm
@@ -180,7 +230,8 @@ der nach einer Niederlage wieder aufsteht, so wie du:
   ohne getroffen zu werden.
 - Bei Angriffen auf dein Dorf ist er nie dabei.
 - Hat das Rote Volk keinen Sammler mehr, holt er selbst Holz und baut ein
-  neues Lager. Das bringt wieder zwei Sammler.
+  neues Lager. Das bringt wieder zwei Sammler. Steht eine Hütte, bildet sie
+  die übrigen nach.
 - Alte Spielstände laden wie bisher. Dort steht er gleich mit im Dorf.
 - Behoben: Stand dein Lager unter einem Baum, steckte deine Figur nach einer
   Niederlage im Laub fest. Jetzt steht sie oben auf dem Baum und kommt weg.
@@ -316,7 +367,7 @@ EHRLICH GESAGT:
 
 BOGEN UND PFEILE kann jede Klasse herstellen: den Bogen an der Werkbank nach
 der Forschung "Steinwerkzeug", Pfeile überall aus Feuerstein und Stock.
-Der Schütze startet mit Bogen und 32 Pfeilen.
+Der Schütze startet mit Bogen und 32 Pfeilen, den Bogen nimmst du mit Taste 1.
 
 DIE FÜNF KLASSEN (+ = Verbesserung im Klassenbaum; Zahlen für Stufe 1):
 
@@ -464,7 +515,13 @@ TÖNE UND MUSIK
   leiser. Am besten hört man das mit Kopfhörern.
 - Jedes Material klingt anders: Stein, Erde, Holz und Laub.
   Einen Block setzen klingt dumpfer als ihn abbauen.
-- Musik: drei ruhige Stücke in zufälliger Reihenfolge, dazwischen kurze Pausen.
+- Alles, was du tust, klingt: springen, aufkommen, Fenster öffnen, Sachen
+  nehmen und ablegen, herstellen. Klopft es dumpf, geht etwas gerade nicht.
+- Ganz still ist es nie: Draußen hörst du Wind und Vögel, unter der Erde
+  dumpfes Rauschen und Tropfen, nahe am Dorf Feuer und Treiben.
+- Musik: elf ruhige Stücke in zufälliger Reihenfolge, dazwischen kurze Pausen.
+  Wird in deiner Nähe gekämpft, wechselt sie zu Kampfmusik. Eine halbe Minute
+  nach dem letzten Treffer wird es wieder ruhig.
   Bei Sieg und Niederlage erklingt eine eigene Melodie.
 
 STEUERUNG
@@ -499,7 +556,7 @@ R                Forschungsbaum öffnen/schließen (auch Esc schließt)
 M                Magie-Fenster öffnen/schließen (ab Eisenzeit sinnvoll)
 E                auf ein fertiges Gebäude zielen und E drücken = benutzen
                  (Werkbank, Lager, Schmiede, Kristallschrein, Runentisch,
-                 Kaserne)
+                 Kaserne, Hütte)
 Tab              Kartenansicht öffnen/schließen
 V                Ansicht wechseln (Ich-Sicht / von hinten)
 Esc              offenes Fenster schließen bzw. Bauen abbrechen;
@@ -517,6 +574,8 @@ Mausrad          zoomen
 Q / E            Kamera drehen
 Linke Maustaste  Rahmen ziehen = Dorfbewohner auswählen (gelber Ring)
                  einfacher Klick = einen auswählen
+                 Klick auf ein eigenes Gebäude = sein Fenster öffnen
+                 (Leben, Baufortschritt; in Hütte und Kaserne ausbilden)
 Rechte Maustaste Befehl an die Ausgewählten:
                  auf Boden = hingehen und warten
                  auf Baum = genau diesen Baum fällen
@@ -822,8 +881,8 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
 - GESPEICHERT WIRD: der Schwierigkeitsgrad, alles Abgebaute und Gebaute, deine
   Figur mit Inventar, Klasse, Erfahrung und Klassenbaum,
   beide Dörfer (Vorrat, Gebäude, Baustellen, Ausbildung, Forschung),
-  alle Einheiten, der Anführer und die Angriffs-Uhr des Gegners und
-  nachwachsende Bäume.
+  alle Einheiten, der Anführer und die Angriffs-Uhr des Gegners,
+  nachwachsende Bäume und die Tageszeit.
 - NICHT GANZ GLEICH nach dem Laden: Einheiten wissen noch, wo sie waren,
   was sie tragen und welchen Befehl du ihnen gegeben hast - aber nicht,
   was sie in dem Augenblick gerade taten. Sie suchen sich ihre Arbeit neu.
@@ -901,7 +960,8 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   Händen dauert es über eine Viertelstunde.
   Acht Schwertkämpfer schaffen es in gut einer halben Minute, acht
   Keulenkämpfer in gut drei Minuten (solange nur der Anführer dort ist).
-- KASERNE (40 Holz, 20 Stein): bauen, draufzielen, E drücken, "Ausbilden".
+- KASERNE (40 Holz, 20 Stein): bauen, draufzielen, E drücken, "Ausbilden"
+  (oder in der Karte anklicken).
   * Keulenkämpfer (25 Holz)
   * Speerträger (ab Bronzezeit, nach "Bronzewerkzeug": 20 Holz, 5 Bronze)
   * Schwertkämpfer (ab Eisenzeit, nach "Eisenwerkzeug": 10 Holz, 8 Eisen)

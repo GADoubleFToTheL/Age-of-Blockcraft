@@ -196,6 +196,18 @@ def geruest(h, bx, bz, hoch=2.75, brett=2.42):
     h.gruppe = "haus"
 
 
+def laterne(h, nach, strick):
+    """Geschlossene Laterne, 0,22 breit und 0,32 hoch: dunkles Gestell, vier Scheiben, spitzes Dach. nach: Mitte der Scheiben, strick: so weit darüber hängt sie. Auf der Baustelle ist sie aus.
+    Erst nach geruest() bauen: So bleibt der Zufall aller anderen Teile, wie er war."""
+    von = len(h.stuecke); ring = lambda q, y, m=(0, 0): [(sx * q + m[0], y, sz * q + m[1]) for sx, sz in ECKEN]; dunkel = v3(0.20, 0.15, 0.13)
+    x, y, w, hoch, _ = FELDER["gluteisen"]; u = np.repeat([[x + w * 0.50], [x + w * 0.90]], 4, 1); rand = lambda q: np.stack([u, np.full((2, 4), y + hoch * q)], -1)
+    h.loft([ring(0.072, -0.10), ring(0.072, 0.09)], "gluteisen", uv=(rand(0.60), rand(0.76)), stoff="glow", kante=20, farbe=v3(1, 1, 1))  # unten Bernstein, oben rot: wie um eine Flamme, am Tag nicht zu hell
+    h.loft([ring(0.098, -0.128), ring(0.098, -0.098)], "eisen", kappen=("eisen", "eisen"), farbe=dunkel)
+    for sx, sz in ECKEN: h.loft([ring(0.013, t, (sx * 0.072, sz * 0.072)) for t in (-0.10, 0.09)], "eisen", farbe=dunkel)
+    h.loft([ring(0.112, 0.085), ring(0.045, 0.150), ring(0.030, 0.190)], "eisen", kappen=("eisen", "eisen"), kante=20, farbe=dunkel * 1.3)
+    h.seil([(0, 0.18, 0), (0, strick, 0)], 0.013, 3, kappen=(None, None)); stellen(h, von, nach)
+
+
 # --- Die Häuser ---------------------------------------------------------------------------------------------------------
 
 def hut(h):
@@ -219,6 +231,7 @@ def hut(h):
     h.tuch(G, "tuch", 0.03); topf(h, (1.22, 0, 1.18), 0.21, 0.42); topf(h, (0.99, 0, 1.33), 0.14, 0.26, (1, 0.86, 0.74))
     for i, (x, y) in enumerate(((-1.34, 0.07), (-1.18, 0.07), (-1.02, 0.07), (-1.26, 0.20), (-1.10, 0.20))): h.stamm((x, y, 1.02 + 0.03 * (i % 3)), (x + 0.02, y, 1.44 - 0.03 * (i % 2)), 0.075, 0.07, 0, 1, 6, "rinde", (("hirn1", "hirn3"), ("hirn0", "hirn2")))
     geruest(h, 1.5, 1.5)
+    laterne(h, (0, 1.055, 1.385), 0.55)  # im Eingang, an der Kreuzung der Stämme
 
 
 def dachtuch(h, punkte, breit, feld="tuch", teile=6, quer=(1, 0, 0), wellen=0.012, schraeg=0.0):
@@ -262,6 +275,7 @@ def storehouse(h):
     kiste(h, (-0.60, 0.17, -1.10), (0.62, 0.50, 0.50), um_y=4); kiste(h, (0.12, 0.17, -1.12), (0.56, 0.44, 0.44), um_y=-6); kiste(h, (-0.58, 0.655, -1.08), (0.50, 0.42, 0.42), um_y=-5); sack(h, (0.72, 0.17, -1.06), 0.26, 0.54)
     for s in h.stuecke[vorrat:]: s["licht"] = 0.6
     geruest(h, 1.5, 1.5)
+    h.stamm((-0.33, 1.71, 1.20), (-0.33, 1.73, 1.47), 0.030, 0.026, 0.0, 1, 5, "stange", (None, "hirn3")); laterne(h, (-0.33, 1.26, 1.385), 0.46)  # am vorderen Balken, vor den Vorräten
 
 
 def giebel(h, x0, x1, unten, dach, z, k, breit=(0.22, 0.38)):
@@ -363,7 +377,7 @@ def study(h):
     h.loft(R, "haut", uv=T, um=True, kante=34, farbe=v3(1, 1, 1)); innen = np.array([(1.02 * SIN(a), 1.28, 1.02 * COS(a)) for a in w]); h.loft([R[-1], innen], "haut", "u", um=True, strecken=(0.1, 0.5), farbe=v3(0.55, 0.5, 0.55))
     saum = [R[-1] + v3(0, 0.06, 0) - 0.03 * eins(R[-1] * [1, 0, 1]), R[-1] + v3(0, 0.05, 0) + 0.018 * eins(R[-1] * [1, 0, 1]), R[-1] + v3(0, -0.03, 0) + 0.035 * eins(R[-1] * [1, 0, 1]), R[-1] + v3(0, -0.13, 0) + r.normal(0, 0.012, (n, 3)), R[-1] + v3(0, -0.02, 0) - 0.05 * eins(R[-1] * [1, 0, 1])]; h.loft(saum, "fell", "u", um=True, strecken=(0, 1), kante=75, farbe=v3(1, 1, 1))  # Pelz am Saum
     for y in (0.0, 0.44, 0.88): h.loft([[(q * SIN(a), z, q * COS(a)) for a in np.arange(20) * PI / 10] for q, z in ((1.19, y), (1.17, y + 0.45))], "korb", "u", um=False, strecken=(1, 0), ton=0.03)  # geflochtene Wand
-    for k in range(1, 10): a = np.radians(36 * k); o = dach(a, 0.985); h.stamm((o[0] * 0.985, 0, o[2] * 0.985), (o[0] * 0.97, o[1] - 0.02, o[2] * 0.97), 0.062 * r.uniform(0.9, 1.15), 0.05, 0.02, 1, 6, enden=(None, None))
+    for k in range(1, 10): a = np.radians(36 * k); innen = k == 5; o = dach(a, 0.92 if innen else 0.985); h.stamm((o[0] * 0.985, 0, o[2] * 0.985), (o[0] * 0.97, o[1] - (0.08 if innen else 0.02), o[2] * 0.97), 0.062 * r.uniform(0.9, 1.15), 0.05, 0.02, 1, 6, enden=(None, None))  # innen: Der hinterste stünde sonst mitten in der Sternkarte
     # Stern aus Tuch über der Spitze: fünf Zipfel auf den Nähten
     for k in range(5):
         m = np.radians(36 + 72 * k); lang = 0.66 * r.uniform(0.95, 1.05); G = []
@@ -377,7 +391,9 @@ def study(h):
     e = np.arange(8) * PI / 4
     for y, q in ((-0.02, 0.115), (0.045, 0.105)): h.seil(spitze + np.stack([q * COS(e), y + 0.02 * SIN(e + y * 60), q * SIN(e)], 1), 0.032, 4, True)
     g = np.radians(16)
-    for s in (-1, 1): P = weich([(0, 0.02, 0), (0.24, 0.02, 0), (0.44, 0.20, 0.03), (0.42, 0.50, 0.05), (0.30, 0.66, 0.06)], 7) * [s, 1, 1]; P = np.stack([P[:, 0] * COS(g) + P[:, 2] * SIN(g), P[:, 1], P[:, 2] * COS(g) - P[:, 0] * SIN(g)], 1) + spitze + v3(0, 0.05, 0.05); h.gruppe = "haus"; von = len(h.stuecke); grat(h, P, 0.088, 0.012, "putz", 6, (None, None)); stellen(h, von)
+    for s in (-1, 1):  # Die Spitzen biegen nach außen und sind dunkel: Nach innen gebogen und einfarbig hält man das Paar für eine Mondsichel
+        P = weich([(0, 0.02, 0), (0.24, 0.00, 0), (0.42, 0.16, 0.03), (0.44, 0.40, 0.05), (0.54, 0.60, 0.06), (0.76, 0.70, 0.06)], 7) * [s, 1, 1]; P = np.stack([P[:, 0] * COS(g) + P[:, 2] * SIN(g), P[:, 1], P[:, 2] * COS(g) - P[:, 0] * SIN(g)], 1) + spitze + v3(0, 0.05, 0.05); h.gruppe = "haus"; von = len(h.stuecke); grat(h, P, 0.098, 0.014, "putz", 6, (None, None)); stellen(h, von)
+        q = h.stuecke[-1]; t = np.sqrt(((q["P"][:, :, None] - P) ** 2).sum(-1)).argmin(-1) / (len(P) - 1); q["C"] = q["C"] * zug(v3(1, 1, 1), v3(0.09, 0.065, 0.07), np.clip((t - 0.62) / 0.16, 0, 1)[..., None])
     # Eingang: zwei Stoßzähne, dazwischen der Vorhang
     for s in (-1, 1): P = weich([(s * 0.60, -0.02, 1.32), (s * 0.70, 0.55, 1.41), (s * 0.60, 1.18, 1.40), (s * 0.30, 1.66, 1.36), (-s * 0.10, 1.86 + 0.05 * s, 1.36 + 0.03 * s)], 8); grat(h, P, 0.115, 0.030, "putz", 7, (None, None))
     e = np.arange(7) * 2 * PI / 7; h.seil(np.stack([0.13 * COS(e), 1.80 + 0.09 * SIN(e), 1.37 + 0.10 * SIN(e)], 1), 0.03, 4, True)
@@ -696,10 +712,12 @@ def barracks(h):
     # hinten: Brennholz und Wasserfass unter der Traufe
     holzstapel(h, -1.30, 0.10, 0.0, 0.72, -1.48, -1.21, 0.095); fass(h, (0.72, 0, -1.27), 0.20, 0.54, "wasser")
     geruest(h, 2.0, 1.5)
+    h.stamm((-0.60, 1.30, 1.31), (-0.22, 1.43, 1.39), 0.032, 0.026, 0.0, 1, 5, "stange", (None, "hirn3")); laterne(h, (-0.31, 1.07, 1.385), 0.33)  # neben der Tür, am letzten Pfahl
 
 
-FASS = [[(-0.44, -0.86), (0.44, -0.86), (0.62, -0.30), (0.62, 0.14), (0.44, 0.66), (-0.44, 0.66), (-0.62, 0.14), (-0.62, -0.30)]]  # Fass mit zwei Reifen
-FUNKE = [[(0.62, 0.62), (0.76, 1.02), (0.62, 1.50), (0.48, 1.02)], [(0.20, 1.02), (0.62, 0.89), (1.04, 1.02), (0.62, 1.15)]]  # Funke darüber
+_ZACKEN = ((8, 1.0), (48, 0.66), (88, 1.0), (130, 0.70), (172, 0.92), (214, 0.66), (262, 1.0), (312, 0.76), (368, 1.0))  # Winkel und Länge, ungleich: sonst wird aus dem Knall eine Blume oder Sonne
+KNALL = lambda r: [[(0, 0)] + [(-r * q * SIN(np.radians(w)), 0.58 * r * q * COS(np.radians(w))) for (a, l), (b, _) in zip(_ZACKEN, _ZACKEN[1:]) for w, q in ((a, l), ((a + b) / 2, 0.44))] + [(-r * SIN(np.radians(8)), 0.58 * r * COS(np.radians(8)))]]
+GLUT = (0.85, 0.30, 0.04)
 
 
 def pulverfass(h, nach, r=0.15, hoch=0.38, tuch=True, **lage):
@@ -739,10 +757,10 @@ def powder_mill(h):
     for i in range(3): h.brett((-1.095 + i * 0.195, 0.10, z1 + 0.10), (-1.095 + i * 0.195, 1.50, z1 + 0.10), 0.19, 0.05, v3(0, 0, 1), enden=(None, "hirn6"), farbe=v3(0.80, 0.66, 0.60), krumm=0.0)
     for y in (0.42, 1.18): h.brett((-1.19, y, z1 + 0.135), (-0.70, y, z1 + 0.135), 0.075, 0.03, v3(0, 0, 1), "eisen", krumm=0.0, farbe=EISEN)
     von = len(h.stuecke); h.gedreht((0, 0, 0), [(0.34, 0), (0.345, 0.12), (0.32, 0.15), (0.11, 0.13)], 14, "fels", "u", kante=40, uneben=0.012, farbe=v3(1, 0.97, 0.90)); w = np.arange(10) * PI / 5; h.deckel(np.stack([COS(w) * 0.125, np.full(10, 0.126), -SIN(w) * 0.125], 1), "kohle", zeigt=OBEN); stellen(h, von, (-0.94, 0, 1.13), um_y=12)
-    # Vordach aus Tuch über der Tür, vorn geneigt: darauf das Fass mit dem Funken
+    # Vordach aus Tuch über der Tür, vorn geneigt: darauf das Fass, darüber der Knall
     von = len(h.stuecke)
     for x in (-1.38, -0.68): h.stamm((x, 1.86, z1 + 0.04), (x, 1.24, 1.43), 0.030, 0.026, 0.0, 1, 5, "stange", (None, "hirn3"), farbe=dunkel); h.stamm((x, 1.02, z1 + 0.02), (x, 1.36, 1.28), 0.024, 0.022, 0.0, 1, 5, "stange", (None, None), farbe=dunkel)
-    h.stamm((-1.48, 1.25, 1.43), (-0.58, 1.26, 1.43), 0.030, 0.028, 0.0, 1, 5, "stange", ("hirn3", "hirn3"), farbe=dunkel); G = np.array([[(-1.03 + u * 0.42, zug(1.93, 1.29, v) - 0.03 * SIN(v * PI) * (1 - u * u), zug(z1 + 0.05, 1.445, v)) for u in np.linspace(-1, 1, 5)] for v in np.linspace(0, 1, 4)]); G = np.concatenate([G, [[(p[0], p[1] - 0.20 + 0.10 * (i % 2 == 0), p[2] + 0.02) for i, p in enumerate(G[-1])]]]); h.tuch(G, "tuch", 0.022); aufnaeher(h, G, FASS + FUNKE, 0.5, 0.46, 0.21, luft=0.012); aufnaeher(h, G, [[(-0.58, y_), (0.58, y_), (0.60, y_ + 0.16), (-0.60, y_ + 0.16)] for y_ in (-0.52, 0.16)], 0.5, 0.46, 0.21, luft=0.017, farbe=v3(0.45, 0.33, 0.30)); [streif(h, G, *u, luft=0.007) for u in ((0.02, 0.09), (0.91, 0.98))]; stellen(h, von)
+    h.stamm((-1.48, 1.25, 1.43), (-0.58, 1.26, 1.43), 0.030, 0.028, 0.0, 1, 5, "stange", ("hirn3", "hirn3"), farbe=dunkel); G = np.array([[(-1.03 + u * 0.42, zug(1.93, 1.29, v) - 0.03 * SIN(v * PI) * (1 - u * u), zug(z1 + 0.05, 1.445, v)) for u in np.linspace(-1, 1, 5)] for v in np.linspace(0, 1, 4)]); G = np.concatenate([G, [[(p[0], p[1] - 0.20 + 0.10 * (i % 2 == 0), p[2] + 0.02) for i, p in enumerate(G[-1])]]]); h.tuch(G, "tuch", 0.022); aufnaeher(h, G, KNALL(0.46), 0.5, 0.45, 1.0, luft=0.014); aufnaeher(h, G, KNALL(0.31), 0.5, 0.45, 1.0, luft=0.020, farbe=GLUT); [streif(h, G, *u, luft=0.007) for u in ((0.02, 0.09), (0.91, 0.98))]; stellen(h, von)
     # Rad im Steintrog
     cx, cy, cz, R = 0.46, 1.18, 1.17, 0.92
     for z in (0.90, 1.44): h.quader((0.44, 0.13, z), (2.08, 0.30, 0.09), feld="bruchstein", fase=0.02, ohne="u", passen=False)
@@ -761,6 +779,7 @@ def powder_mill(h):
     # Kleine Fässer an der Tür
     pulverfass(h, (-1.32, 0, 1.30), 0.145, 0.36)
     geruest(h, 1.5, 1.5)
+    laterne(h, (m, 2.73, 1.10), 0.50)  # hoch oben am Giebel, weit weg vom Pulver
 
 
 HAEUSER = {"hut": (hut, 11), "storehouse": (storehouse, 23), "smithy": (smithy, 31), "study": (study, 41), "smelter": (smelter, 53), "bloomery": (bloomery, 61), "crystal_shrine": (crystal_shrine, 73), "rune_table": (rune_table, 83), "workbench": (workbench, 97), "barracks": (barracks, 103), "powder_mill": (powder_mill, 113)}
