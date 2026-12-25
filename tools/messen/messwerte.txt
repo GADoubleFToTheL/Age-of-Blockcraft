@@ -514,3 +514,8 @@ bekam keinen Schlag ab. Standen die eigenen Leute direkt am Lager, ging es sogar
 ## tempo.gd, TEIL=turm PAARE=10 SEK=3: Rechenzeit von zwölf Türmen in einem Dorf mit 200 Leuten (erlaubt waren 3 %)
 Kein Angreifer da: 0,026 ms je Spielschritt = 0,4 % (± 0,1) von 7,3 ms. 24 Angreifer mitten im Dorf, alle Türme schießen: 0,099 ms = 0,4 % (± 0,2) von 24,9 ms
 Mit laufenden Leuten gemessen kam ohne Angreifer +8,7 % (± 4,3) heraus: Ihre Arbeit schwankt mehr, als die Türme kosten. Darum halten sie jetzt dabei still
+
+# Tor (Fahrplan 7.6, Inhalte Schritt 5, Dezember 2026)
+## mauer.gd: Ringmauer in echtem Gelände, Lager in der Mitte, Holz, Stein und Lehm draußen, je ein Lauf
+RADIUS=12, Tor auf der abgewandten Seite, 8 Leute, 180 s: 44-mal durchs Tor, 4 Karten gerechnet, aus der Mauer fehlt kein Block, Holz 200
+RADIUS=15, 40 Leute, 150 s: 108-mal durchs Tor, 8 Karten, aus der Mauer fehlt kein Block, Holz 308, Lehm 165

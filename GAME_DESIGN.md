@@ -127,7 +127,7 @@ Man muss nicht beides voll ausbauen. Wer stark auf Magie geht, ist in Technik la
 | # | Zeitalter | Neue Blöcke | Gebäude / Einheiten | Schlüssel-Forschungen |
 |---|---|---|---|---|
 | 1 | Steinzeit | Holz, Stein, Erde, Lehm, Feuerstein | Hütte, Lager; Sammler, Keulenkämpfer | Steinwerkzeug, Feuer |
-| 2 | Bronzezeit | Kupfererz, Zinnerz, Bronze, Ziegel | Schmelze, Kaserne, Wachturm; Speerträger | Bronzewerkzeug, Mauerwerk, Ziegelbau |
+| 2 | Bronzezeit | Kupfererz, Zinnerz, Bronze, Ziegel | Schmelze, Kaserne, Wachturm, Tor; Speerträger | Bronzewerkzeug, Mauerwerk, Ziegelbau |
 | 3 | Eisenzeit | Eisenerz, Bruchsteinmauer, **Kristallerz** | Schmiede; Schwertkämpfer, Bogenschütze | Eisenwerkzeug, *Magie freischalten* |
 | 4 | Mittelalter | Stahl, Burgstein, Glas | Burg, Belagerungswerkstatt; Ritter, Katapult | Stahl, Rammbock, Armbrust |
 | 5 | Renaissance | Schwefel, Salpeter, Schießpulver, Messing | Pulvermühle, Hafen; Musketier, Kanone | Schießpulver, Feuerwerk *(erste Rakete!)* |
@@ -520,7 +520,7 @@ Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behal
   Eine Welt aus der Zeit davor bleibt ohne.
 - **Im und direkt am Wasser steht kein Haus,** und eine Fackel geht darin aus. Sammler graben weder am Ufer noch unter einem See.
 
-## 6k. Der Wachturm
+## 6k. Wachturm und Tor
 
 Kommt ein Angriff, während man im Stollen ist, soll zu Hause jemand aufpassen, ohne dass man selbst überflüssig wird. Alle Werte stehen bei `watchtower` in
 `data/buildings.json`.
@@ -536,6 +536,20 @@ Kommt ein Angriff, während man im Stollen ist, soll zu Hause jemand aufpassen, 
 - **Ein Erdhaufen schützt ihn nicht:** Wer ohne Fernwaffe auf ein Haus einschlägt, erreicht es vom Boden aus, egal wie hoch es steht.
 - Das Gegner-Volk baut selbst einen. In seinem Plan steht er nach dem Eisenwerkzeug, fertig ist er aber oft schon in der Bronzezeit: Während er auf Zinn
   wartet, baut er weiter, was schon geht. Wer sein Dorf angreift, kommt unter Beschuss.
+
+Eine Mauer um das Dorf nützte bisher nichts, sie sperrte die eigenen Leute aus. Dafür gibt es das Tor (`gate`), auch aus „Mauerwerk“:
+
+- **Was es ist:** zwei Pfeiler, ein Dach und zwei Flügel, vier Blöcke breit, der Durchgang zwei breit und drei hoch. 30 Holz und 40 Stein, kein Platz im
+  Dorf. Die Mauer daneben setzt der Spieler selbst aus Blöcken. Zeigt er auf eine fertige Mauer, setzt sich das Tor
+  hinein, nicht obenauf.
+- **Wer hindurchkommt:** die Figur und ihre Leute, in beide Richtungen und auch mehrere zugleich. Für alle anderen Völker ist es eine Wand. Als Baustelle
+  ist es für jeden zu. Ist die Mauer dann schon dicht, graben sich die eigenen Leute wie früher hindurch.
+- **Flügel:** Sie gehen auf, wenn jemand vom eigenen Volk näher als drei Blöcke kommt, und eine Sekunde nach dem Letzten wieder zu, beides knarrt. Stehen
+  Gegner davor, bleiben sie zu, bis jemand schon fast darin steht. Die Flügel sind nur zu sehen: Es klemmt niemand darin fest, auch nicht, wenn das Tor
+  fällt, während er im Durchgang steht.
+- **Wege:** Wer hinter einer Mauer arbeitet, läuft durch das Tor, auch wenn es auf der anderen Seite liegt, und gräbt sich nicht mehr durch die eigene Mauer.
+- **Angreifer** schlagen auf das Tor ein (600 Leben), wenn es ihr nächstes Ziel ist, sonst graben sie sich wie bisher durch die Mauer.
+- Das Gegner-Volk kann es bauen, hat es aber nicht in seinem Plan: Es setzt keine Mauern, da stünde es allein auf der Wiese.
 
 ## 7. Gegner
 

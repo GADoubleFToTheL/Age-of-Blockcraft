@@ -428,10 +428,10 @@ func _place_selected() -> void:
 		if world.is_water(cell):
 			_refuse("Im Wasser geht das Licht aus")
 			return
-		if world.is_torch(cell) or _village.all_buildings().any(func(building: Building) -> bool: return building.get_aabb().has_point(Vector3(cell) + Vector3.ONE * 0.5)):
-			_refuse("Hier steht schon etwas")  # auch vom Hang in das Haus davor gerutscht: Dort käme man nicht mehr an sie heran
-			return
-	elif _village.all_units().any(func(unit: Villager) -> bool: return block_overlaps_body(cell, unit.get_body_aabb().grow(-0.01))):
+	if world.is_torch(cell) or _village.all_buildings().any(func(building: Building) -> bool: return building.get_aabb().has_point(Vector3(cell) + Vector3.ONE * 0.5)):
+		_refuse("Hier steht schon etwas")  # Fackel vom Hang in das Haus davor gerutscht oder Block in den Durchgang eines Tors
+		return
+	if solid and _village.all_units().any(func(unit: Villager) -> bool: return block_overlaps_body(cell, unit.get_body_aabb().grow(-0.01))):
 		_refuse("Jemand steht im Weg")  # egal, wem er gehört: Er klemmte im Block fest und fiele mit dem nächsten durch die Welt. Unter den Füßen ist Platz (-0.01: sie schwanken)
 		return
 	world.place(cell, block_name)

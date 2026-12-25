@@ -115,14 +115,23 @@ class Driver extends "res://_schau/helfer.gd":
 			print("* Wirkungen allein: %.2f ms je Spielschritt, der Kampf ohne sie %.2f ms, also %+.1f %% (± %.1f)" % [more[1] - more[0], fight, 100.0 * (more[1] - more[0]) / fight, more[3] * more[0] / fight])
 			get_tree().quit(0); return
 		print("* Kampf: Rechnen ohne %.2f, mit %.2f ms je Spielschritt = %+.1f %% (± %.1f). Alle Fäden ohne %.1f, mit %.1f ms je Bild = %+.1f %% (± %.1f)" % (more + _more(draws))); get_tree().quit(0)
-	## Was kosten zwölf Wachtürme bei 200 Leuten? PAARE-mal (Vorgabe 12) im Wechsel SEK Sekunden (Vorgabe 4) mit und ohne schießende Türme, zuerst ist kein
+	## Was kosten zwölf Wachtürme und acht Tore bei 200 Leuten? PAARE-mal (Vorgabe 12) im Wechsel SEK Sekunden (Vorgabe 4) mit und ohne, zuerst ist kein
 	## Angreifer da, dann stehen 24 mitten im Dorf, denen nichts etwas anhat. Aufruf: TEIL=turm EXTRA="--headless --fixed-fps 60 --disable-render-loop".
+	## Die Karte eines Tors (Building.way) steht einzeln da: Sie wird höchstens alle 30 Sekunden neu gerechnet, und nur, wenn jemand sie braucht.
 	func _tuerme(w: Node, p: Vector3i) -> void:
-		var tuerme: Array = []; var ticks: int = int(60.0 * _env("SEK", 4.0))
+		var tuerme: Array = []; var tore: Array = []; var ticks: int = int(60.0 * _env("SEK", 4.0))
 		for wo: Vector2i in AiVillage.site_wishes(Vector2i(p.x, p.z), 40, 5):
 			if tuerme.size() < 12 and _haus(w, "watchtower", wo): tuerme.append(w._village.buildings.back())
-		for turm: Building in tuerme: turm.health = 1e9; turm.max_health = 1e9  # sonst fallen sie mitten in der Messung
-		var ranged: Dictionary = tuerme[0].data["ranged"]; print("* gebaut: %d Türme, %d Leute" % [tuerme.size(), w._village.units.size()])
+			elif tore.size() < 8 and _haus(w, "gate", wo): tore.append(w._village.buildings.back())
+		for haus: Building in tuerme + tore: haus.health = 1e9; haus.max_health = 1e9  # sonst fallen sie mitten in der Messung
+		var ranged: Dictionary = tuerme[0].data["ranged"]; var passages: Array = tore.map(func(tor: Building) -> StaticBody3D: return tor._passage)
+		print("* gebaut: %d Türme, %d Tore, %d Leute" % [tuerme.size(), tore.size(), w._village.units.size()])
+		for tor: Building in tore.slice(0, 3):
+			var blocked: Dictionary = Building.blocked_columns(w._village.all_buildings(), w._village)
+			var map: Pathfinder = Pathfinder.map_around(Vector3i(tor._lane[0].x, tor.origin.y, tor._lane[0].y), w._world_access.is_solid, blocked)
+			var whole: float = 0.0; var worst: float = 0.0
+			while not map.is_grown(): var step: float = _cpu(); map.grow(Building.MAP_STEP); step = _cpu() - step; whole += step; worst = maxf(worst, step)
+			print("* Karte eines Tors: %d Felder in %.0f ms, je Bild %d Felder in %.1f ms, längstens %.1f ms" % [map._done.size(), whole, Building.MAP_STEP, whole * Building.MAP_STEP / maxf(1.0, map._done.size()), worst])
 		for angreifer: int in [0, 24]:
 			for i: int in angreifer:
 				var turm: Node3D = tuerme[i % tuerme.size()]; var feind: Villager = _put(w, w._ai.village, "clubman", turm.global_position + Vector3(randf_range(-3.0, 3.0), 0.5, 3.0)); feind.health = 1e9; feind.max_health = 1e9
@@ -134,10 +143,11 @@ class Driver extends "res://_schau/helfer.gd":
 				for turm: Building in tuerme:
 					if on == 1: turm.data["ranged"] = ranged
 					else: turm.data.erase("ranged")
+				for i: int in tore.size(): tore[i]._passage = passages[i] if on == 1 else null
 				await _f(60); sums[on].append(await _schritt(ticks))
 			for unit: Villager in alle: unit.process_mode = Node.PROCESS_MODE_INHERIT
 			var more: Array = _more(sums); var teil: float = 100.0 / ganz
-			print("* Zwölf Türme, %d Angreifer: %.3f ms je Spielschritt = %.2f %% (± %.2f) von %.2f ms mit 200 Leuten in Bewegung" % [angreifer, more[1] - more[0], (more[1] - more[0]) * teil, more[3] * more[0] / 100.0 * teil, ganz])
+			print("* Zwölf Türme und acht Tore, %d Angreifer: %.3f ms je Spielschritt = %.2f %% (± %.2f) von %.2f ms mit 200 Leuten in Bewegung" % [angreifer, more[1] - more[0], (more[1] - more[0]) * teil, more[3] * more[0] / 100.0 * teil, ganz])
 	func _schritt(ticks: int) -> float:  # Rechenzeit je Spielschritt in ms, über so viele Schritte
 		var from: int = Engine.get_physics_frames(); var cost: float = _cpu()
 		while Engine.get_physics_frames() - from < ticks: await get_tree().process_frame

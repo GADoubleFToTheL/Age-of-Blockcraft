@@ -12,6 +12,7 @@ const DEFAULT_ID: String = "storehouse"  ## Taste B baut das Lager
 const BUILDING_SCENE: PackedScene = preload("res://scenes/buildings/building.tscn")
 const FILL_DEPTH: int = 3  ## so tief wird unter dem Gebäude aufgefüllt
 const BUILD_REACH: float = 20.0
+const WALL_HEIGHT: int = 8  ## höhere Mauern lohnen sich nicht, dort bliebe ein Tor obenauf
 const DOUBLE_CLICK: int = 500  ## Millisekunden
 const POINTS: Dictionary = {"counted": ["Forschungspunkt", "Forschungspunkte"]}  ## so heißt CostRow.POINTS in einem Preis
 const COLOR_OK: Color = Color(0.2, 0.9, 0.3, 0.35)
@@ -83,7 +84,7 @@ func set_active(enabled: bool, id: String = DEFAULT_ID) -> void:
 func _show_house() -> void:
 	var data: Dictionary = _buildings[building_id]
 	var size := Vector3(Building.size_of(data))
-	(_ghost.mesh as BoxMesh).size = size
+	(_ghost.mesh as BoxMesh).size = size + Vector3.ONE * 0.04  # sonst verschwände der Kasten eines Tors in der Mauer, in die es kommt
 	if _house != null:
 		_house.queue_free()
 	_house = Building.build_model(data.get("model", []))
@@ -101,6 +102,16 @@ func _show_house() -> void:
 ## Grundfläche: Gebäude steht mittig auf dem anvisierten Block (untere Ecke, kleinstes x/z).
 static func footprint_origin(ground: Vector3i, size: Vector3i) -> Vector3i:
 	return Vector3i(ground.x - floori(size.x / 2.0), ground.y + 1, ground.z - floori(size.z / 2.0))
+
+
+## Ein Tor kommt in die Mauer, auf die man zeigt, nicht obenauf: Es steht so tief wie der Boden davor oder dahinter (der höhere von beiden).
+static func wall_foot(pointed: Vector3i, turn: int, world: WorldAccess) -> Vector3i:
+	var across: Vector3i = Vector3i.BACK if turn % 2 == 0 else Vector3i.RIGHT
+	for depth: int in WALL_HEIGHT:
+		var cell: Vector3i = pointed + Vector3i.DOWN * depth
+		if world.is_ground(cell + across) or world.is_ground(cell - across):
+			return cell
+	return pointed
 
 
 ## Blöcke, die frei werden: das Gebäude selbst und eine Lage Luft darüber.
@@ -157,7 +168,7 @@ func _process(_delta: float) -> void:
 	if hit == null:
 		_problem = MapView.TOO_FAR if _map_view.active else "Zeig auf den Boden"
 	else:
-		_origin = footprint_origin(hit.position, size)
+		_origin = footprint_origin(wall_foot(hit.position, _turn, _world) if data.has("passage") else hit.position, size)
 		_ghost.position = Vector3(_origin) + Vector3(size) / 2.0
 		_ghost.rotation_degrees.y = 90.0 * _turn
 		var wild: bool = is_wild_plant(_world.block_at(hit.position), _world.blocks, _items)

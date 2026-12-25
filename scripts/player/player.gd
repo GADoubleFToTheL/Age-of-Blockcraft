@@ -103,6 +103,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_enchantments = enchantments
 	_blocks = blocks
 	village = own_village
+	collision_mask = Building.mask_of(village)
 	_base_health = float(player_data.get("health", 100.0))
 	_regen = float(player_data.get("health_regen", 1.0))
 	_regen_delay = float(player_data.get("health_regen_delay", 8.0))

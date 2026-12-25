@@ -8,6 +8,8 @@ extends StaticBody3D
 ## "light": Laterne oder Feuer, "at" ebenso gemessen. Es leuchtet nachts, sobald das Gebäude fertig ist.
 ## "ranged": Es schießt auf Angreifer, mit "damage", "attack_range" (Blöcke ab der Mitte) und "attack_cooldown" (Sekunden). Das Geschoss startet
 ## bei "at", ebenso gemessen.
+## "passage": Tor. Die Spalten von der ersten bis zur letzten genannten (gezählt über die Breite) sind für das eigene Volk offen, PASSAGE_HEIGHT
+## Blöcke hoch. Alle anderen stoßen dort an. Die Teile "leaf_left" und "leaf_right" gehen auf, wenn jemand kommt.
 ## Heißt ein Teil des Modells "wheel", dreht es sich bei der Arbeit.
 
 signal finished
@@ -19,6 +21,15 @@ const PART_DIR: String = "res://assets/buildings/"
 const SMOKE: PackedScene = preload("res://scenes/buildings/smoke.tscn")
 const WHEEL_SPEED: float = 0.7  ## Drehung des Mühlrads, Bogenmaß je Sekunde
 const SCAN_SECONDS: float = 0.5  ## so oft hält ein Turm Ausschau, solange kein Angreifer da ist
+const PASSAGE_HEIGHT: int = 3
+const OWN_GATE: int = 8  ## Kollisions-Ebene im Durchgang der Tore des Spielers, daran stoßen Gegner (mask_of)
+const FOE_GATE: int = 16  ## … und der Tore seiner Gegner, daran stößt er
+const GATE_LOOK_SECONDS: float = 0.2  ## so oft sieht ein Tor nach, ob jemand kommt
+const GATE_SWING_SECONDS: float = 0.45
+const GATE_STAY_SECONDS: float = 1.0  ## so lange bleibt es hinter dem Letzten offen
+const GATE_REACH: float = 130.0  ## so lang darf der Weg über ein Tor höchstens sein (Luftlinie hin und weiter), weiter kennt es die Gegend nicht
+const MAP_STEP: int = 200  ## so viele Felder je Bild wächst die Karte eines Tors (gemessen 25 µs je Feld), nur wenn jemand sie braucht
+const MAP_SECONDS: float = 30.0  ## älter glaubt man ihr nicht mehr, dass kein Weg hinführt
 
 static var _towers: int = 0  ## so viele Türme gab es schon, siehe setup
 
@@ -46,6 +57,15 @@ var _train_time: float = 0.0  ## Sekunden Ausbildung der vordersten Einheit
 var _recipe_time: float = 0.0  ## Sekunden seit Beginn des laufenden Durchgangs
 var _paid: float = 0.0  ## so viel Leben ist schon bezahlt, aber noch nicht repariert
 var _shot_left: float = 0.0  ## Sekunden, bis ein Turm wieder schießt oder Ausschau hält
+var _passage: StaticBody3D  ## Durchgang eines Tors; null = kein Tor
+var _frame: Array[CollisionShape3D] = []  ## was vom Kasten bleibt, wenn das Tor fertig ist: Pfeiler und Sturz
+var _lane: Array[Vector2i] = []  ## Spalten (x, z) des Durchgangs in der Welt
+var _leaves: Array[Node3D] = []  ## die zwei Flügel
+var _open: float = 0.0  ## 0 = zu, 1 = ganz offen; nur fürs Auge
+var _stay_left: float = 0.0  ## Sekunden, die es noch offen bleibt
+var _look_left: float = 0.0
+var _map: Pathfinder  ## Wege rund ums Tor (way); null = noch hat niemand danach gefragt
+var _map_age: float = 0.0
 var _health_bar: MeshInstance3D
 
 
@@ -89,6 +109,8 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	var shape := BoxShape3D.new()
 	shape.size = box.size
 	($Collision as CollisionShape3D).shape = shape
+	if building_data.has("passage"):
+		_make_passage()
 	progress = 0.0 if as_site and build_time() > 0.0 else 1.0
 	_top = size.y if _model == null else maxf(size.y, Models.bounds_of(_model).end.y)
 	_show_progress()
@@ -97,6 +119,42 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	_health_bar = Combat.make_health_bar(box.size.x, village)
 	_health_bar.position.y = _top - size.y / 2.0 + 0.5
 	add_child(_health_bar)
+
+
+## Der Durchgang ist ein eigener Körper: Das eigene Volk spürt ihn nicht (mask_of), er steht und fällt aber mit dem Tor.
+func _make_passage() -> void:
+	var whole := Vector3(size_of(data))
+	var first: int = int(data["passage"][0])
+	var after: int = int(data["passage"][-1]) + 1
+	for part: AABB in [AABB(Vector3.ZERO, Vector3(first, whole.y, whole.z)), AABB(Vector3(after, 0, 0), Vector3(whole.x - after, whole.y, whole.z)),
+			AABB(Vector3(first, PASSAGE_HEIGHT, 0), Vector3(after - first, whole.y - PASSAGE_HEIGHT, whole.z))]:
+		_frame.append(_add_shape(self, part))
+	_passage = StaticBody3D.new()
+	_passage.collision_mask = 0
+	add_child(_passage)
+	_add_shape(_passage, AABB(Vector3(first, 0, 0), Vector3(after - first, PASSAGE_HEIGHT, whole.z)))
+	for x: int in range(first, after):
+		for z: int in int(whole.z):
+			var middle: Vector3 = transform * (Vector3(x + 0.5, 0.0, z + 0.5) - whole / 2.0)
+			_lane.append(Vector2i(floori(middle.x), floori(middle.z)))
+	for leaf: String in ["leaf_left", "leaf_right"] if _model != null else []:
+		_leaves.append(_model.find_child(leaf, true, false))
+
+
+## Fester Kasten an body. part: Blöcke ab der unteren linken Ecke des ungedrehten Gebäudes.
+func _add_shape(body: StaticBody3D, part: AABB) -> CollisionShape3D:
+	var node := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = part.size
+	node.shape = box
+	node.position = part.get_center() - Vector3(size_of(data)) / 2.0
+	body.add_child(node)
+	return node
+
+
+## Woran sich die Leute eines Volkes stoßen: an der Welt und an fremden Toren, an den eigenen nicht.
+static func mask_of(owner_village: Village) -> int:
+	return 1 | (OWN_GATE if owner_village != null and owner_village.is_foe else FOE_GATE)
 
 
 ## Für den Spielstand: was sich an einem Gebäude ändert (alles andere steht in buildings.json).
@@ -338,6 +396,80 @@ func tick_tower(delta: float, world: WorldAccess) -> void:
 		Arrow.shoot(get_parent(), to_global(from), target, float(data["damage"]), data["ranged"], self, world)
 
 
+## Ein fertiges Tor geht auf, wenn jemand vom eigenen Volk kommt, und hinter dem Letzten wieder zu. Das ist nur fürs Auge: Wer durchdarf, regelt
+## die Kollision, so klemmt auch niemand zwischen den Flügeln.
+## Gibt zurück, ob es dabei an seiner Karte (way) gerechnet hat. waits: Das tut in diesem Bild schon ein anderes Tor.
+func tick_gate(delta: float, waits: bool = false) -> bool:
+	if _passage == null or village == null or not is_finished():
+		return false
+	_map_age += delta
+	var draws: bool = _map != null and not _map.is_grown() and not waits
+	if draws:
+		_map.grow(MAP_STEP)
+	_stay_left -= delta
+	_look_left -= delta
+	if _look_left <= 0.0:
+		_look_left = GATE_LOOK_SECONDS * randf_range(0.8, 1.2)  # viele Tore sehen nicht alle im selben Bild nach
+		if _is_awaited():
+			if _stay_left <= 0.0:
+				Sounds.at("gate", global_position)
+			_stay_left = GATE_STAY_SECONDS
+	var goal: float = float(_stay_left > 0.0)
+	if _open == goal:
+		return draws
+	if _open == 1.0:
+		Sounds.at("gate", global_position)
+	_open = move_toward(_open, goal, delta / GATE_SWING_SECONDS)
+	for i: int in _leaves.size():
+		_leaves[i].rotation_degrees.y = 95.0 * smoothstep(0.0, 1.0, _open) * (1.0 if i == 0 else -1.0)
+	return draws
+
+
+## Kommt jemand vom eigenen Volk? Stehen Fremde davor, zählt er erst kurz vor dem Durchgang: Sonst schlügen sie vor einem offenen Tor in die Luft.
+func _is_awaited() -> bool:
+	var door: Vector3 = global_position + Vector3.DOWN * size.y / 2.0
+	var near: float = INF
+	for one: Node3D in Combat.targets_of([village], false):
+		near = minf(near, one.global_position.distance_to(door) - (2.0 if one is Player else 0.0))  # ihre Kamera hängt weit hinter ihr
+	return near < 1.5 or (near < 3.0 and Combat.nearest(Combat.targets_of(village.enemies, false), door, 6.0) == null)
+
+
+## Das eigene Tor, über das man am kürzesten von from nach to kommt; null = keins in der Nähe.
+static func gate_between(buildings: Array[Node3D], from: Vector3, to: Vector3) -> Building:
+	var best: Building = null
+	var best_way: float = GATE_REACH
+	for node: Node3D in buildings:
+		var gate := node as Building
+		var way_long: float = gate.position.distance_to(from) + gate.position.distance_to(to)
+		if gate._passage != null and gate.is_finished() and way_long < best_way:
+			best_way = way_long
+			best = gate
+	return best
+
+
+## Weg für das eigene Volk, wo die kurze Suche keinen findet, z. B. um eine Mauer herum und durch dieses Tor: von start bis auf arrive an goal
+## heran oder wenigstens dicht daneben. Leer = es gibt keinen. null = die Karte der Gegend wächst noch, gleich noch einmal fragen.
+func way(start: Vector3i, goal: AABB, arrive: float, is_solid: Callable, blocked: Dictionary) -> Variant:
+	if _map != null:
+		var path: Array[Vector3i] = _map.way_between(start, goal, arrive, blocked)
+		var whole: bool = not path.is_empty() and Pathfinder.is_arrived(path[-1], goal, arrive)
+		var free: bool = _map.is_free(path, blocked)
+		if whole and free:
+			return path
+		if not _map.is_grown():
+			return null
+		if free and _map_age < MAP_SECONDS:
+			return path
+	_map = Pathfinder.map_around(Vector3i(_lane[0].x, origin.y, _lane[0].y), is_solid, blocked)
+	_map_age = 0.0
+	return null
+
+
+## Steht diese Stelle auf der Karte dieses Tors? Ein Loch, das jemand nach dem Zeichnen gegraben hat, fehlt darauf.
+func knows(cell: Vector3i) -> bool:
+	return _map != null and _map.knows(cell)
+
+
 ## Baufortschritt nach seconds Arbeit; mehrere Arbeiter rufen das jeder für sich auf.
 static func progress_after(current: float, seconds: float, time_needed: float) -> float:
 	if time_needed <= 0.0:
@@ -396,14 +528,27 @@ func get_aim_aabb() -> AABB:
 	return AABB(Vector3(origin), Vector3(size.x, _top, size.z))
 
 
+## Woraus der Kasten zum Zielen gerade besteht: Von einem offenen Tor bleiben Pfeiler und Sturz, dazwischen kann man hindurchschießen.
+func get_aim_parts() -> Array[AABB]:
+	var parts: Array[AABB] = []
+	for shape: CollisionShape3D in _frame if _open > 0.5 else []:
+		var part: AABB = transform * shape.transform * AABB(-shape.shape.size / 2.0, shape.shape.size)
+		parts.append(part.merge(AABB(part.position, Vector3(part.size.x, origin.y + _top - part.position.y, part.size.z))))
+	return [get_aim_aabb()] if parts.is_empty() else parts
+
+
 ## Spalten (x, z), in denen ein Gebäude steht -> Vector2i(unterste Höhe, oberste Höhe + 1). Für die Wegsuche.
-static func blocked_columns(buildings: Array[Node3D]) -> Dictionary:
+## people: wer dort läuft. Für ihn sind die eigenen fertigen Tore offen.
+static func blocked_columns(buildings: Array[Node3D], people: Village = null) -> Dictionary:
 	var columns: Dictionary = {}
 	for node: Node3D in buildings:
 		var building := node as Building
 		for x: int in building.size.x:
 			for z: int in building.size.z:
 				columns[Vector2i(building.origin.x + x, building.origin.z + z)] = Vector2i(building.origin.y, building.origin.y + building.size.y)
+		if people != null and building.village == people and building.is_finished():
+			for column: Vector2i in building._lane:
+				columns[column] = Vector2i(building.origin.y + PASSAGE_HEIGHT, building.origin.y + building.size.y)
 	return columns
 
 
@@ -458,6 +603,11 @@ func _show_smoke(shown: bool) -> void:
 
 func _show_progress() -> void:
 	_show_smoke(is_finished() and not data.has("recipe"))
+	if _passage != null:  # die Baustelle ist für alle zu
+		($Collision as CollisionShape3D).disabled = is_finished()
+		for shape: CollisionShape3D in _frame:
+			shape.disabled = not is_finished()
+		_passage.collision_layer = 0 if not is_finished() else FOE_GATE if village != null and village.is_foe else OWN_GATE
 	if _model != null:
 		var half: Vector3 = Vector3(size_of(data)) / 2.0
 		Models.show_site(_model, Vector3(half.x, maxf(progress * _top, SITE_START), half.z), is_finished())

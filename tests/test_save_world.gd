@@ -656,7 +656,7 @@ func test_a_click_on_the_map_opens_every_building() -> void:
 	var at := Vector3i(player._map_view.global_position.floor())
 	var on_site: Dictionary = {"storehouse": "Rohstoffe herausnehmen", "workbench": "Herstellen", "smithy": "Herstellen",
 		"rune_table": "Verzaubern", "crystal_shrine": "Umwandeln"}
-	assert_int(world._buildings_data.size()).is_equal(12)
+	assert_int(world._buildings_data.size()).is_equal(13)
 	for id: String in world._buildings_data:
 		var building: Building = _place(world, world._village, id, at, true)
 		_send_away(world)

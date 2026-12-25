@@ -16,7 +16,7 @@
 		"news": [
 			{ "icon": "items/copper_ore", "text": "Kupfer und Zinn abbauen. Die Stein-Spitzhacke reicht." },
 			{ "icon": "icons/buildings/smithy", "text": "„Schmelzen“, „Bronzewerkzeug“: Schmiede, Speerträger." },
-			{ "icon": "icons/buildings/watchtower", "text": "„Mauerwerk“: Ein Wachturm hält Angreifer auf." }
+			{ "icon": "icons/buildings/watchtower", "text": "„Mauerwerk“: Wachturm und Tor halten Angreifer auf." }
 		]
 	},
 	"iron_age": {

@@ -123,6 +123,19 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   hinter Blöcken steht, Häuser zählen nicht. Wer weiterläuft, weicht aus, wie bei jedem Pfeil. Ohne Ziel sieht er nur zweimal je Sekunde nach. Wen er erreicht,
   sagt `Building.covers`: Danach richten sich auch die Angreifer (`AiVillage._command_soldiers`), sie nehmen sich zuerst den Turm vor. Jeder Turm fängt
   versetzt an (`_towers`) und zählt mit `+=` weiter: Werden zwei zugleich fertig, schießen sie nie im selben Bild. Im Spielstand steht davon nichts.
+- **Tore:** Jedes Haus mit `"passage"` in `data/buildings.json` (erste und letzte offene Spalte über die Breite) ist ein Tor. Fertig besteht es aus drei festen
+  Kästen (Pfeiler, Sturz) und einem eigenen Körper im Durchgang (`_make_passage`) auf Ebene 8 (Tore des Spielers) oder 16 (Tore seiner Gegner, `is_foe`). Wer
+  woran stößt, sagt `Building.mask_of`: jedes Volk nur an fremde. Als Baustelle ist der ganze Kasten zu (`_show_progress`). Für die Wegsuche lässt
+  `blocked_columns(häuser, volk)` die eigenen Durchgänge offen; ohne Volk sind sie zu, so bleibt dort keiner stehen (`_make_room`). Die Flügel (`tick_gate`)
+  sind nur fürs Auge und stehen nicht im Spielstand. Stehen sie offen, geht auch ein Schuss oder Zielstrahl hindurch (`get_aim_parts`). Im Bau-Modus rutscht
+  es an den Fuß der Mauer, auf die man zeigt (`BuildMode.wall_foot`).
+- **Karte am Tor:** `Pathfinder` untersucht je Suche höchstens 300 Felder, um eine Ringmauer herum braucht man tausende. Findet ein Weg nicht ans Ziel, fragt
+  `_plan_path` deshalb das nächste eigene Tor (`gate_between`, `way`). Das rechnet einmal alle Wege seiner Gegend aus (`Pathfinder.map_around`, höchstens
+  15000 Felder, `MAP_STEP` je Bild und nur ein Tor je Bild), und alle Leute benutzen diese Karte. Neu gerechnet wird, wenn auf einem Weg daraus etwas steht oder
+  wenn sie keinen Weg kennt und älter als 30 Sekunden ist. Kommt man laufend nicht ans Ziel (steiler Hang, frisch gegraben), führt sie zur nächsten Stelle
+  daneben, dort sucht oder gräbt er weiter. Wer auf die Karte wartet (`_map_grows`), geht schon los, und wer ein Tor in der Nähe hat, gräbt erst, wenn er am
+  Ende seines Wegs noch einmal gefragt hat (`_asks_gate`). Steckt er in einem Loch, das nicht auf der Karte ist
+  (selbst gegraben), gräbt er sich zuerst dorthin heraus, wo keine Mauer steht (`_spared_columns`).
 - **Anführer:** `village.leader` ist beim Spieler die Figur, beim Gegner eine Einheit (`"leader": true` in `data/units.json`). Er steht nicht in
   `village.units` und braucht keinen Platz im Dorf. Wer alle Einheiten samt Anführer braucht, nimmt `village.people()` oder `all_units()`.
   Beim Gegner entscheidet `AiVillage` über ihn: wann er wiederkommt, wen er angreift, wann er ganz verschwindet (kein Lager mehr oder Sieg).
@@ -187,7 +200,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   zählt Gebäude, Leute, Gegenstände und Fähigkeiten im Stand, die `data/` nicht kennt. Fehlt etwas, legt `keep_whole` den vollen Stand als voriges
   Spiel daneben, und die Partie wird ein neuer Zweig (`branch` in den Kopfdaten): Er ersetzt den vollen nie, auch wenn er weiter gespielt ist, und der
   Startbildschirm nennt ihn „unvollständig“, solange beide dastehen. Das stimmt nur, solange aus `data/` nichts entfernt wird. `test_old_saves`
-  schlägt dann an, aber nur bei dem, was in den alten Ständen vorkommt (11 von 12 Gebäuden, 4 von 9 Einheiten). Alles andere Unbekannte (Forschung,
+  schlägt dann an, aber nur bei dem, was in den alten Ständen vorkommt (11 von 13 Gebäuden, 4 von 9 Einheiten). Alles andere Unbekannte (Forschung,
   Dorf-Vorrat, Verzauberungen) bleibt beim Laden und Speichern unverändert im Stand.
 - Godot kann nicht erzwingen, dass etwas wirklich auf der Platte ist, und Windows löscht beim Umbenennen erst das Ziel. Deshalb die Reihenfolge in
   `SaveGame.store`: neuen schreiben und zurücklesen, bisherigen beiseite, neuer bekommt seinen Namen, erst dann wird der bisherige zum vorigen. Scheitert
@@ -418,7 +431,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     für die übrigen `super()`. Keine Datei über 600 Zeilen.
 - Einheiten lesen `unit_speed`, die Figur `move_speed`. Grundwerte nie überschreiben, Wirkungen auf Zeit laufen über `buffs.gd`.
 - Bremst man Gegner auf unter ein Viertel, geben sie nach 3 Sekunden ihr Ziel auf.
-- Einheiten liegen auf Kollisions-Ebene 2 und stoßen nur an Ebene 1 (Gelände, Gebäude, Figur), nie aneinander. Für die eigenen Leute setzt
+- Einheiten liegen auf Kollisions-Ebene 2 und stoßen nur an Ebene 1 (Gelände, Gebäude, Figur) und an fremde Tore (8 oder 16), nie aneinander. Für die eigenen Leute setzt
   `World._add_unit` eine Ausnahme mit der Figur. Damit keiner in ihr stehen bleibt, ruft jeder Zustand, in dem eine Einheit steht, `_make_room`
   auf (`unit.gd`, `_physics_process`); ein neuer solcher Zustand gehört dort und in `_can_go_on_from` dazu. Unsichtbar ist eine eigene
   Einheit nur, solange die Kamera in ihr steckt (`_camera_inside`).
@@ -463,8 +476,9 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? Mit `PAARE="machine_gunner:6/pistoleer:10"`: Welcher Trupp gewinnt ohne die Figur, egal wer angreift? | wie oben, die Paare mit `--headless --fixed-fps 60 --disable-render-loop` |
 | `turm.gd` | Wie viel hält ein Wachturm gegen den ersten Angriff, allein und neben Verteidigern? | wie `sturm.gd` |
 | `chaos.gd` | Verträgt das Spiel wildes Durcheinander ohne Fehler? | `--headless --fixed-fps 60 --disable-render-loop` |
-| `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? Mit `TEIL=kampf`: Was kosten Treffer, Splitter und Explosionen im Kampf 25 gegen 25? Auf vollem Rechner dazu `RUHE=1`, das misst nur sie. Mit Bild misst derselbe Aufruf das Zeichnen. Mit `TEIL=turm`: Was kosten zwölf Wachtürme bei 200 Leuten? | `--headless --max-fps 60`, der Kampf mit `--headless --fixed-fps 60 --disable-render-loop` |
+| `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? Mit `TEIL=kampf`: Was kosten Treffer, Splitter und Explosionen im Kampf 25 gegen 25? Auf vollem Rechner dazu `RUHE=1`, das misst nur sie. Mit Bild misst derselbe Aufruf das Zeichnen. Mit `TEIL=turm`: Was kosten zwölf Wachtürme und acht Tore bei 200 Leuten? | `--headless --max-fps 60`, Kampf und Turm mit `--headless --fixed-fps 60 --disable-render-loop` |
 | `ton.gd` | Wie laut kommt jeder Ton beim Spieler an, übersteuern 40 hämmernde Leute mit Rakete, was hört man im Dorf, in der Karte, in Ruhe? Mit `TEIL=musik`: Wie laut ist jedes Musikstück, wie klingt der Wechsel zur Kampfmusik? Mit `TEIL=umgebung`: die Schleifen draußen, unter Tage, am Dorf und nachts. Braucht `ffmpeg`, läuft in Echtzeit. | wie `tempo.gd` |
+| `mauer.gd` | Bringen die Sammler ihre Sachen durch das Tor einer Ringmauer heim, ohne an ihr zu graben? Mit `OFFEN=1` zum Vergleich ohne Mauer. | wie `sturm.gd` |
 | `heimweg.gd` | Kommen die Leute ins Lager, wenn die Figur sieben Minuten davorsteht? Vorrat nach 375 Sekunden, längster Heimweg, wie lange jemand in ihr steht. | wie `sturm.gd` |
 | `einfuehrung.gd` | Kommt ein Neuling, der nur den Kasten „Nächster Schritt“ liest, vor Minute 15 zu Lager, erster Forschung und Kaserne? Er denkt je Schritt 20 Sekunden nach, drückt die Tasten aus dem Text und klickt mit der Maus. | wie `sturm.gd` |
 | `fackeln.gd` | Wie viel länger rechnet ein Nachtbild mit 40 Fackeln im Blick? Dreißigmal abwechselnd ohne und mit. | keines, dafür `RES=960x540` |

@@ -26,6 +26,7 @@ const ROOM_SECONDS: float = 0.5  ## so oft prüft ein Stehender, ob er Platz mac
 const ROOM_TRY_SECONDS: float = 2.0  ## so lange versucht er, das freie Feld zu erreichen
 const DIG_MAX_FALL: int = 20  ## Notfall-Graben: so tief schaut er in ein Loch hinunter
 const DIG_UNDER_BUILDING: float = 20.0  ## ... so viele Felder Umweg sind besser, als unter ein Gebäude zu graben
+const DIG_THROUGH_WALL: float = 3.0  ## ... und so viele, als aus einem Loch heraus durch die eigene Mauer
 
 var unit_id: String = ""  ## id aus units.json (setzt, wer die Einheit erzeugt)
 var job: String = ""
@@ -64,6 +65,8 @@ var _path: Array[Vector3i] = []  ## Zellen, die er der Reihe nach abläuft
 var _path_goal: Vector3  ## Ziel, für das der Weg geplant wurde
 var _path_planned: bool = false
 var _path_complete: bool = true  ## der Weg führt bis ans Ziel; false = am Ende durchgraben (Notfall)
+var _map_grows: bool = false  ## das nächste Tor sucht noch einen Umweg: Er geht schon los und fragt gleich noch einmal
+var _asks_gate: bool = false  ## … oder kennt vielleicht einen, wenn er am Ende dieses Wegs steht: bis dahin wird nicht gegraben
 var _replan_left: float = 0.0
 var _spot: Variant = null  ## freies Feld (Vector3), auf das er gerade ausweicht
 var _dig_from: Variant = null  ## Notfall-Graben: Feld (Vector3i), für das er sich zuletzt entschieden hat; null = neu entscheiden
@@ -78,6 +81,7 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	_data = unit_data
 	_world = world
 	village = owner_village
+	collision_mask = Building.mask_of(village)
 	max_health = float(unit_data.get("health", 25.0))
 	health = max_health
 	_health_bar = Combat.make_health_bar(0.8, village)
@@ -177,20 +181,31 @@ func _path_target() -> Array:
 func _plan_path() -> void:
 	var target: Array = _path_target()
 	var start := Vector3i((global_position + Vector3(0.0, 0.1, 0.0)).floor())
-	var blocked: Dictionary = Building.blocked_columns(village.all_buildings())
+	var houses: Dictionary = Building.blocked_columns(village.all_buildings(), village)
+	var blocked: Dictionary = houses
 	if _state == State.ATTACK:
-		blocked.merge(standing_columns(village.all_units(), self, _foe, global_position, CROWD_RADIUS))
+		blocked = houses.merged(standing_columns(village.all_units(), self, _foe, global_position, CROWD_RADIUS))
 	_path = Pathfinder.find_path(start, target[0], target[1], _world.is_solid, blocked)
-	_path_complete = Pathfinder.is_arrived(start if _path.is_empty() else _path[-1], target[0], target[1])
+	var end: Vector3i = start if _path.is_empty() else _path[-1]
+	_path_complete = Pathfinder.is_arrived(end, target[0], target[1])
+	var gate: Building = null if _path_complete else Building.gate_between(village.buildings, global_position, _goal)
+	var way: Variant = [] if gate == null else gate.way(start, target[0], target[1], _world.is_solid, houses)
+	if way != null and not way.is_empty():  # durchs Tor statt durch die Mauer, notfalls nur bis dicht ans Ziel
+		var whole: bool = Pathfinder.is_arrived(way[-1], target[0], target[1])
+		if whole or Pathfinder.goal_distance(way[-1], target[0]) < Pathfinder.goal_distance(end, target[0]) - 0.5:
+			_path = way
+			_path_complete = whole
 	if _path_complete or _path_goal.distance_to(_goal) > REPLAN_GOAL_MOVED:
 		_dig_seen.clear()  # nicht mehr graben oder ein neues Ziel: von vorn entscheiden
 		_dig_from = null
 	elif not _path.is_empty() and _dig_seen.has(_path[-1]):
 		_path.clear()  # von dort kam er beim Graben schon einmal nicht weiter: nicht zurück, sondern weitergraben
+	_map_grows = way == null
+	_asks_gate = _map_grows or (gate != null and not _path.is_empty())
 	_path_goal = _goal
 	_path_planned = true
 	_replan_left = REPLAN_SECONDS
-	if not _path.is_empty():  # ein leerer Weg ist kein Neuanfang: sonst gäbe er nie auf (jede Sekunde wird neu geplant)
+	if not _path.is_empty() or _map_grows:  # ein leerer Weg ist kein Neuanfang: sonst gäbe er nie auf (jede Sekunde wird neu geplant)
 		_stuck_time = 0.0
 		_best_distance = INF
 
@@ -339,7 +354,7 @@ func _walk(delta: float) -> void:
 	_spot = null  # er läuft wirklich weiter: ein altes Ausweichfeld gilt am nächsten Halt nicht mehr
 	# Weg planen: beim Loslaufen, und danach höchstens alle REPLAN_SECONDS, wenn der Weg zu Ende ist oder das Ziel wandert.
 	_replan_left -= delta
-	var outdated: bool = _path.is_empty() or _path_goal.distance_to(_goal) > REPLAN_GOAL_MOVED
+	var outdated: bool = _path.is_empty() or _map_grows or _path_goal.distance_to(_goal) > REPLAN_GOAL_MOVED
 	if (not _path_planned or (outdated and _replan_left <= 0.0)) and Pathfinder.take_slot():
 		_plan_path()
 	var direction: Vector2 = to_goal.normalized()
@@ -362,7 +377,7 @@ func _walk(delta: float) -> void:
 			return
 	# Ohne Wegpunkt (Weg zu Ende oder keiner gefunden) geradeaus; graben nur, wenn kein Weg bis ans Ziel führt.
 	if waypoint == null:
-		var may_dig: bool = not _path_complete
+		var may_dig: bool = not _path_complete and not _asks_gate
 		if may_dig:
 			# Neu entscheiden nur in einem neuen Feld und am Boden: im Sprung oder nach jedem Block finge er sonst überall an.
 			var feet := Vector3i((global_position + Vector3(0.0, 0.1, 0.0)).floor())
@@ -393,7 +408,7 @@ func _give_up() -> void:
 ## Notfall-Graben: das Nachbarfeld, das ihn dem Ziel am nächsten bringt, gemessen wie in der Wegsuche. Wo Stein ist, zählt die
 ## Stufe darauf, über einem Loch der Boden darunter. Nur gerade: über Eck passt er zwischen zwei Blöcken nicht durch.
 ## seen (Feld -> wie oft er schon dort war oder hinwollte, wird hier weitergezählt) zählt wie ein Umweg, so läuft er nicht
-## endlos im Kreis. In blocked (siehe _spared_columns) nur im Notfall.
+## endlos im Kreis. In blocked (siehe _spared_columns, eine Zahl darin = so viele Felder Umweg) nur im Notfall.
 static func dig_cell(from: Vector3i, goal: AABB, is_solid: Callable, blocked: Dictionary, seen: Dictionary) -> Vector3i:
 	var best: Vector3i = from
 	var best_distance: float = INF
@@ -407,8 +422,9 @@ static func dig_cell(from: Vector3i, goal: AABB, is_solid: Callable, blocked: Di
 					break
 				cell += Vector3i.DOWN
 		var distance: float = Pathfinder.goal_distance(cell, goal) + int(seen.get(cell, 0))
-		if blocked.has(Vector2i(cell.x, cell.z)):
-			distance += DIG_UNDER_BUILDING
+		var spared: Variant = blocked.get(Vector2i(cell.x, cell.z))
+		if spared != null:
+			distance += spared if spared is float else DIG_UNDER_BUILDING
 		if distance < best_distance:
 			best_distance = distance
 			best = cell
@@ -417,14 +433,19 @@ static func dig_cell(from: Vector3i, goal: AABB, is_solid: Callable, blocked: Di
 	return best
 
 
-## Wohin er sich nur im Notfall gräbt: unter Gebäude (im Fundament käme er nicht hoch), und wo er dafür einer Fackel den Boden nähme.
+## Wohin er sich nur im Notfall gräbt: unter Gebäude (im Fundament käme er nicht hoch), und wo er dafür einer Fackel den Boden nähme. Steckt er in
+## einem Loch, das die Karte des nächsten Tors nicht kennt, auch durch keine Mauer: Oben weiß das Tor den Weg wieder.
 func _spared_columns(feet: Vector3i) -> Dictionary:
 	var columns: Dictionary = Building.blocked_columns(village.all_buildings())
+	var gate: Building = Building.gate_between(village.buildings, global_position, _goal)
+	var in_hole: bool = gate != null and not gate.knows(feet)
 	for direction: Vector3i in QUARRY_DIRECTIONS:
 		var front: Vector3i = feet + direction
 		if _carries_torch(front + Vector3i.UP) or (_world.is_solid(front)
 				and (_carries_torch(front + Vector3i.UP * 2) or _carries_torch(feet + Vector3i.UP * 2))):  # was er für eine Stufe wegnimmt (step_action)
 			columns[Vector2i(front.x, front.z)] = true
+		elif in_hole and _world.is_built(Vector3i(front.x, _world.generator.get_height(front.x, front.z) + 1, front.z)):
+			columns.get_or_add(Vector2i(front.x, front.z), DIG_THROUGH_WALL)
 	return columns
 
 
