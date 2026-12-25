@@ -553,7 +553,8 @@ Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur e
 
 - **Räuber** sind ein drittes Volk in hellem, ungefärbtem Leinen, mit dem Lebensbalken der Gegner. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
   greifen an, wer in Sicht kommt (12 bis 14 Blöcke), laufen aber niemandem weiter als 20 Blöcke nach (`"guard"`: `"leash"`). Das Dorf überfallen sie nie, auch
-  ein Haus gleich neben ihrem Lager lassen sie stehen. Die Kiste geht erst auf, wenn keiner mehr in der Nähe ist: „Erst die Räuber besiegen“.
+  ein Haus gleich neben ihrem Lager lassen sie stehen, nur gegen einen Turm, der auf sie schießt, wehren sie sich. Die Kiste geht erst auf, wenn keiner
+  mehr in der Nähe ist: „Erst die Räuber besiegen“.
 - Sie geben Erfahrung wie andere Gegner und zählen als besiegt. Wer geht und wiederkommt, trifft auf die, die noch leben, mit vollem Leben.
 - In der friedlichen Welt gibt es dieselben Funde ohne Räuber, mit eigener Meldung („Räuber sind weitergezogen. Ihre Kiste steht noch da.“).
 - Im Modus „Schnell“ kommen sie doppelt so früh, in „Lang“ anderthalbmal so spät (`find_time` in `data/modes.json`).
