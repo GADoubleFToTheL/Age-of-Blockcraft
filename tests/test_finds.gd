@@ -425,8 +425,8 @@ func _think(world: Node) -> void:
 	world._finds.tick(0.0, 0.0)
 
 
-## Gemerkt wird nur, wie viele noch leben. Weit weg sind sie nicht da, und wer zurückkommt, trifft auf den Rest.
-func test_guards_are_there_while_the_figure_is_near() -> void:
+## Gemerkt wird nur, wie viele noch leben. Ist das Gelände weg, sind sie es auch, und wer zurückkommt, trifft auf den Rest.
+func test_guards_are_there_while_the_ground_is() -> void:
 	var world: Node = await _world_with_guards({"clubman": 3.0})
 	var finds: Finds = world._finds
 	var camp: Building = finds._camps["robbers"]
@@ -437,14 +437,19 @@ func test_guards_are_there_while_the_figure_is_near() -> void:
 	var near: Vector3 = world._player.position
 	(finds._robbers.units[0] as Villager).take_damage(999.0)
 	assert_dict(finds.state["robbers"]["left"]).is_equal({"clubman": 2.0})
-	world._player.position = camp.position + Vector3(Finds.GUARDS_GO + 1.0, 0, 0)
+	world._player.position = camp.position + Vector3(100, 0, 0)  # so weit weg wohnt man, und in der Karte schaut man hin
+	_think(world)
+	assert_array(finds._robbers.units).has_size(2)
+	world._player.position = camp.position + Vector3(400, 0, 0)
+	for i: int in 900:
+		if not world._world_access.is_area_loaded(camp.get_aabb()):
+			break
+		await get_tree().process_frame
 	_think(world)
 	assert_array(finds._robbers.units).is_empty()
 	assert_dict(finds.state["robbers"]["left"]).is_equal({"clubman": 2.0})
-	world._player.position = camp.position + Vector3(Finds.GUARDS_COME + 1.0, 0, 0)
-	_think(world)
-	assert_array(finds._robbers.units).is_empty()
 	world._player.position = near
+	await _ground(world, "robbers")
 	_think(world)
 	assert_array(finds._robbers.units).has_size(2)
 
