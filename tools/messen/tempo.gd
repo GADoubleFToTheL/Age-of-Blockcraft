@@ -68,7 +68,9 @@ class Driver extends "res://_schau/helfer.gd":
 		var stone: Dictionary = w._world_access.blocks["stone"]; var effects: Effects = Effects._node; var ticks: int = int(60.0 * _env("SEK", 2.0)); var sums: Array = [[], []]; var draws: Array = [[], []]; await _f(120)
 		for part: int in int(_env("PAARE", 24.0)) / 2 * order.size():
 			var kind: int = order[part % order.size()]; var on: int = maxi(kind, 0); Effects._node = effects if on == 1 else null; still[0] = order.size() == 5 and kind >= 0
-			for unit: Villager in fighters[0] + fighters[1]: unit.set_physics_process(not still[0])
+			for unit: Villager in fighters[0] + fighters[1]:
+				unit.set_physics_process(not still[0])
+				if still[0]: unit._figure.play("idle")  # sonst schlägt er weiter, bis er ersetzt ist, und das kostet nur am Anfang der Ruhe
 			if on == 0:  # was vom Abschnitt davor noch liegt, steckt und fliegt, zählt hier nicht
 				for lies: Effects.Fallen in effects._fallen: lies.figure.queue_free()
 				for sticks: Effects.Stuck in effects._stuck: sticks.look.queue_free()
