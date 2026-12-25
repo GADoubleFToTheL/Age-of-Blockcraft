@@ -410,7 +410,7 @@ func _check_end() -> void:
 			_ai.give_up()
 		_guide.done = true
 		Wins.add(_player.hero.class_id, _easiest)
-	if _last_look > 0.0 and (_enemy_main_destroyed or _village.main_building == null):
+	if _last_look > 0.0 and (_enemy_main_destroyed or _had_storehouse and _village.main_building == null):
 		await get_tree().create_timer(_last_look, false).timeout
 	_player.show_end(result, _end_text(result), _summary(), _summary_note(), _again_text(result))
 

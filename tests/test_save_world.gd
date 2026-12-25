@@ -1342,6 +1342,7 @@ func test_victory_ends_a_running_raid() -> void:
 	GameSession.load_save = false
 	var world: Node = WORLD.instantiate()
 	add_child(world)
+	world._last_look = 0.0  # der Einsturz bekommt hier keine Zeit, das Fenster kommt sofort
 	var enemy: Village = world._village.enemies[0]
 	var main: Building = _place(world, enemy, "storehouse", Vector3i(160, 20, 0), true)
 	_place(world, enemy, "hut", Vector3i(170, 20, 0), true)  # solange etwas steht, zeigt die Anzeige dorthin
