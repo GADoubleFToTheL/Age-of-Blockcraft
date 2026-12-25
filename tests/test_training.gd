@@ -258,7 +258,8 @@ func test_soldier_strikes_in_range_with_pause() -> void:
 	assert_float(foe.health).is_equal(17.0)
 	foe.take_damage(100.0)
 	step.call(0.1)
-	assert_int(soldier._state).is_equal(Villager.State.IDLE)  # Ziel besiegt: wieder bereit
+	step.call(0.1)
+	assert_int(soldier._state).is_equal(Villager.State.IDLE)  # Ziel besiegt und noch auf seinem Platz: wieder bereit
 	village.enemies.clear()
 
 

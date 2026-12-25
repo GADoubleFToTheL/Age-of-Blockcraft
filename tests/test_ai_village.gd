@@ -717,6 +717,33 @@ func test_brain_defends_its_village() -> void:
 	village.enemies.clear()
 
 
+## Lockt man sie vom Dorf weg, kehren sie um, statt bis vor fremde Türme mitzulaufen. Wer sie dabei trifft, den greifen sie wieder an.
+func test_guards_let_an_intruder_go() -> void:
+	var ai: AiVillage = _brain([], {"first_after": 1000.0, "size": 3, "defend_radius": 30.0})
+	var village: Village = ai.village
+	var player_village := Village.new(10)
+	village.enemies = [player_village]
+	var guard: Villager = _soldier(village, Vector3(5, 0, 5))
+	var lure: Villager = _soldier(player_village, Vector3(25, 0, 0))
+	ai.think()
+	var run_to := func(x: float, ahead: float) -> void:
+		guard.global_position = Vector3(ai.center.x + x, 0, 1.5)
+		lure.global_position = guard.global_position + Vector3(ahead, 0, 0)
+		ai.think()
+	run_to.call(44.0, 8.0)
+	assert_object(guard.foe()).is_same(lure)
+	run_to.call(46.0, 1.0)
+	assert_object(guard.foe()).is_same(lure)  # er hat ihn erreicht: zu Ende kämpfen
+	run_to.call(46.0, 8.0)
+	assert_object(guard.foe()).is_null()
+	assert_float(guard._goal.distance_to(ai.center)).is_less(5.0)
+	guard._look_out()
+	assert_object(guard.foe()).is_null()
+	guard.take_damage(1.0, lure)
+	assert_object(guard.foe()).is_same(lure)
+	village.enemies.clear()
+
+
 ## Merkt sich nur, was es bauen würde: ohne Welt gibt es keine Bauplätze.
 class PaperVillage extends AiVillage:
 	var built: Array[String] = []
