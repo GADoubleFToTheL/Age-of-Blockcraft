@@ -28,7 +28,10 @@ func test_every_window_fits_the_smallest_screen() -> void:
 			inventory.add(item_id, 1)
 	hud.setup(inventory, items, buildings, GameData.load_json(GameData.ENCHANTMENTS_PATH))
 	hud.show_village(village)
-	hud.end_window.show_result("Gewonnen!", "Du hast das Lager des Gegners zerstört. Das hat 1 Stunde und 23 Minuten gedauert.")
+	hud.end_window.show_result("won", "Das Hauptlager des Gegners ist zerstört.", [
+		[["Spielzeit", "101 Std 23 min"], ["Zeitalter", "Schwarzpulverzeit"], ["Besiegte Gegner", "1054"], ["Abgebaute Blöcke", "124000"]],
+		[["Klasse", "Baumeister, Stufe 10"], ["Gegner", "Schwer"], ["Verlorene Leute", "1012"]]],
+		"Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Fassung.\nGewertet wird der leichteste Grad dieser Partie.")
 	for window: Control in [hud.inventory_window, hud.research_tree, hud.magic_tree, hud.enchant_window, hud.stock_window,
 			hud.pause_menu, hud.end_window]:
 		await _check(window, "open", window in [hud.inventory_window, hud.stock_window, hud.research_tree, hud.magic_tree])

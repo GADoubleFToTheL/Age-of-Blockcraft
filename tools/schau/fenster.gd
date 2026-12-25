@@ -62,7 +62,8 @@ class Driver extends "res://_schau/helfer.gd":
 			window.show_building(building); player._set_window(window); await _page("13_" + id)
 			player._set_window(null)
 			building.free()
-		player.show_end("won", "Du hast das Lager des Gegners zerstört. Das hat 1 Stunde und 23 Minuten gedauert."); await _page("16_ende")
+		world._play_time = 4980.0; world._village.counts = {"enemy": 54, "lost": 12, "block": 1240}
+		player.show_end("won", world._end_text("won"), world._summary(), world._summary_note()); await _page("16_ende")
 		player._set_window(null)
 		player._set_map_view(true); await _page("17_karte")
 		for id: String in world._buildings_data.keys() + ["baustelle"]:  # in der Karte angeklickt

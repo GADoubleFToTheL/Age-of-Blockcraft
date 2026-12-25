@@ -38,6 +38,10 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Figur baut ab, auch durch Sprengen), `leader`, `raid` (Angriff vorbei, Lager steht). Diese Zahlen (`Village.counts`) stehen im Spielstand, auch für die
   Bilanz am Ende. Eine neue Art braucht ihre Meldung im Code und einen Fall in `tests/test_milestones.gd`, ein neues Ziel einer vorhandenen Art nur Daten.
   Beide Völker bekommen die Punkte.
+- **Spielende:** `World._check_end` fragt `GameMode.outcome`, `_summary` stellt die Bilanz aus Spielzeit, Zeitalter, Klasse und `Village.counts` zusammen,
+  `EndWindow` zeigt sie. Stände von vor den Zählern bekommen beim Laden `counts["incomplete"]`, dann sagt das Fenster dazu, dass Zahlen fehlen.
+  Für den Sieg zählt der leichteste Grad, auf dem die Partie lief (`_easiest`, im Stand unter `end`). `Wins` merkt sich je Klasse die gewonnenen Grade in
+  `user://siege.cfg`, unabhängig von den Spielständen; ein gewonnener Stand trägt sich beim Laden nach. Tests setzen `Wins.path`.
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
 - **Boden laden:** drei Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes Dorf nur Kollision
   (`_add_anchor` in `world.gd`), das „Auge“ der Karte (`Player/MapEye`, gesteuert von `map_view.gd`) nur Bilder. Es öffnet erst, wenn der Boden

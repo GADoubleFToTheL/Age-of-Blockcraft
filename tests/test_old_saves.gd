@@ -6,11 +6,12 @@ const WORLD: PackedScene = preload("res://scenes/world.tscn")
 const SAVES: String = "res://tests/saves"
 ## Bei diesem Schritt geht die Einführung weiter, sonst beim ersten. Wo 4 steht, hat das Dorf schon ein Lager, wo 2 steht, die Figur Holz.
 const FIRST_STEP: Dictionary = {"leute_warten.sav": 4, "mit_klasse_44min.sav": 4, "mit_pruefzahl.sav": 4, "mit_fackeln.sav": 2, "einfuehrung_fertig.sav": 11,
-	"haus_gedreht_gruppe.sav": 4}
+	"haus_gedreht_gruppe.sav": 4, "gewonnen_mit_bilanz.sav": 4}
 
 
 func before() -> void:
 	SaveGame.dir = "user://test_old_saves"
+	Wins.path = "user://test_siege.cfg"
 	DirAccess.make_dir_recursive_absolute(SaveGame.dir)
 	GameSession.slot = 1
 	GameSession.load_save = true
@@ -20,6 +21,8 @@ func after() -> void:
 	for file: String in DirAccess.get_files_at(SaveGame.dir):
 		DirAccess.remove_absolute(SaveGame.dir.path_join(file))
 	DirAccess.remove_absolute(SaveGame.dir)
+	DirAccess.remove_absolute(Wins.path)
+	Wins.path = "user://siege.cfg"
 	SaveGame.dir = "user://saves"
 	GameSession.slot = 0
 	GameSession.load_save = false
@@ -61,14 +64,16 @@ func test_old_saves_still_load() -> void:
 					assert_float(village.buildings[b].health / village.buildings[b].max_health) \
 						.override_failure_message(file + ": Lager beschädigt").is_equal_approx(float(old["health"]) / 300.0, 0.001)
 			assert_dict(village.stock).is_equal(before_load["stock"])
+			assert_dict(village.counts).is_equal(before_load.get("counts", {"incomplete": 1}))  # früher wurde nicht gezählt
 			assert_int(village.research.age).is_equal(int(before_load["research"]["age"]))
 		assert_dict(world._lights.torches).is_equal(saved.get("lights", {}))
 		assert_vector(world._player.global_position).is_equal_approx(saved["player"]["position"], Vector3.ONE * 0.1)
 		assert_float(world._play_time).is_equal(float(saved["play_time"]))
+		assert_str(world._easiest).is_equal(saved["end"].get("easiest", GameSession.difficulty_id))
 		# Meldet die Welt hier etwas als fehlend, wurde es aus data/ entfernt. Dann stimmt ihr Hinweis nicht mehr (World._missing).
 		assert_str(world._player._hud._hint.text).override_failure_message("%s: %s" % [file, world._player._hud._hint.text]).not_contains("neueren Spielversion")
 		assert_float(world._ai._leader_left).is_equal(float(saved["ai"].get("leader_left", 0.0)))  # Wartezeit des Anführers
 		assert_int(world._guide.open + 1).override_failure_message("%s beginnt die Einführung bei Schritt %d" % [file, world._guide.open + 1]) \
 			.is_equal(FIRST_STEP.get(file, 1))
-		assert_bool(world._guide.done).is_equal(file == "einfuehrung_fertig.sav")  # die Hütte fehlt dort wieder, vorbei bleibt vorbei
+		assert_bool(world._guide.done).is_equal(file in ["einfuehrung_fertig.sav", "gewonnen_mit_bilanz.sav"])  # die Hütte fehlt dort, vorbei bleibt vorbei
 		world.free()
