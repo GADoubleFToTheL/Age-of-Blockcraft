@@ -132,7 +132,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 			_set_window(null)
 		if action != "resume":
 			menu_chosen.emit(action))
-	_hud.end_window.menu_requested.connect(func() -> void: menu_chosen.emit("menu"))
+	_hud.end_window.menu_requested.connect(menu_chosen.emit)
 	_map_view.setup(world, village, map_camera)
 	_map_view.hint.connect(_hud.show_hint)
 	_map_view.building_clicked.connect(_use_building)
@@ -530,10 +530,10 @@ func show_message(text: String, seconds: float) -> void:
 	_hud.show_hint(text, seconds)
 
 
-## Spielende anzeigen: "won" oder "lost" (GameMode.outcome). Esc schließt das Fenster wieder.
-func show_end(result: String, text: String) -> void:
+## Spielende anzeigen (siehe EndWindow.show_result). Esc schließt das Fenster wieder.
+func show_end(result: String, text: String, rows: Array, note: String) -> void:
 	Sounds.ui(result)
-	_hud.end_window.show_result(result, text)
+	_hud.end_window.show_result(result, text, rows, note)
 	_set_window(_hud.end_window, "release_mouse")
 
 

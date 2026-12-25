@@ -336,6 +336,8 @@ So viele Angreifer kamen beim Messen auf einmal (Modus "Normal"):
   Klick schaltet eine Stufe weiter, das gilt sofort. Was der Gegner schon
   hat, behält er. Bleibt die Maus kurz auf dem Knopf, steht dort, was die
   Stufe bedeutet (nach einem Klick die Maus ein kleines Stück bewegen).
+  Gewinnst du, zählt die leichteste Stufe, auf der du in dieser Partie
+  gespielt hast.
 - VORSICHT, solange noch kein Angriff kam: Ist die ruhige Zeit der neuen Stufe
   (Tabelle oben) schon vorbei, kann der erste Angriff gleich nach dem
   Umstellen kommen.
@@ -1029,8 +1031,10 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   (Tabelle bei SCHWIERIGKEITSGRAD). Mit der Zeit werden die Angriffe größer.
 - GEWONNEN hast du im Modus "Normal", wenn das Hauptlager des Gegners zerstört
   ist (andere Modi: siehe SPIELMODI). VERLOREN, wenn alle deine Lager zerstört
-  sind. Im Fenster dazu führt ein Knopf zum Startbildschirm (dort beginnst du
-  ein neues Spiel); Esc lässt dich weiterspielen.
+  sind. Im Fenster dazu steht, wie die Partie lief: Spielzeit, Zeitalter,
+  besiegte Gegner, abgebaute Blöcke, verlorene Leute, deine Klasse und Stufe.
+  Ein Knopf führt zum Startbildschirm (dort beginnst du ein neues Spiel);
+  Esc lässt dich weiterspielen.
 - LEBEN: Roter Balken über der Schnellleiste. Nach 8 Sekunden ohne Treffer
   erholst du dich langsam. Wirst du besiegt, stehst du wieder am Lager;
   die Rohstoffe aus dem Inventar sind weg, Werkzeug, Waffe und Rüstung

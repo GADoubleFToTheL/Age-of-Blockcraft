@@ -419,7 +419,10 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   es forscht, steigt auf und bildet Soldaten aus. Es arbeitet eine feste Liste ab (`plan`) – feste Regeln, nichts Gelerntes.
 - Erster Angriff auf „Mittel“ im Modus Normal frühestens nach 20 Minuten, mit der Zeit werden die Angriffe größer (`attack`).
 - Soldaten aus der Kaserne: Keulenkämpfer (Steinzeit), Speerträger (Bronzezeit), Schwertkämpfer und Bogenschütze (Eisenzeit).
-- Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind.
+- Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind. Das Fenster dazu zieht Bilanz:
+  Spielzeit, Zeitalter, besiegte Gegner (egal, wer sie besiegt hat), selbst abgebaute Blöcke, Klasse und Stufe, Stärke des Gegners, verlorene Leute
+  (die Figur zählt nicht). Das Spiel merkt sich, mit welcher Klasse man auf welchem Grad schon gewonnen hat. Es zählt der leichteste Grad, auf dem die
+  Partie lief, sonst stellte man kurz vor dem Sieg auf „Schwer“.
 - Ein Lager hat auf beiden Seiten 3200 Leben (`health`), damit niemand nach zwei Minuten mit bloßen Händen gewinnt: Allein und ohne Waffe
   dauert es länger als eine Viertelstunde. Acht Schwertkämpfer brauchen gut eine halbe Minute.
   Die ersten vier Angreifer brauchen für ein unverteidigtes Lager rund vier Minuten (vorher 24 Sekunden), zwei auf „Leicht“ acht.

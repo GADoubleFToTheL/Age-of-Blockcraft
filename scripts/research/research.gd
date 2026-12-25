@@ -69,8 +69,8 @@ func notice(type: String, id: String, count: int = 1) -> void:
 			continue
 		reached[milestone_id] = true
 		var gained: int = ceili(float(entry.get("points", 0)))  # ein Modus-Faktor kann halbe Punkte ergeben: aufrunden
+		milestone.emit(String(entry.get("name", milestone_id)), gained)  # vor changed: Das kann die Partie beenden (siehe advance)
 		add_points(gained)
-		milestone.emit(String(entry.get("name", milestone_id)), gained)
 		changed.emit()
 
 
@@ -137,8 +137,8 @@ func advance(village: Village, inventory: Inventory) -> bool:
 		return false
 	village.pay(next_age().get("advance_cost", {}), inventory)
 	age += 1
+	notice("age", age_id(age))  # zuerst: Endet mit dem Aufstieg die Partie, gehört seine Erfahrung noch in die Bilanz
 	changed.emit()
-	notice("age", age_id(age))
 	return true
 
 

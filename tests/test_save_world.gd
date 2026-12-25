@@ -16,6 +16,7 @@ class Errors extends Logger:
 
 func before() -> void:
 	SaveGame.dir = "user://test_saves_world"
+	Wins.path = "user://test_siege.cfg"
 	GameSession.slot = 1
 	GameSession.mode_id = "normal"
 	OverwriteWindow.lock_seconds = 0.0
@@ -26,6 +27,8 @@ func after() -> void:
 	for file: String in DirAccess.get_files_at(SaveGame.dir):
 		DirAccess.remove_absolute(SaveGame.dir.path_join(file))
 	DirAccess.remove_absolute(SaveGame.dir)
+	DirAccess.remove_absolute(Wins.path)
+	Wins.path = "user://siege.cfg"
 	SaveGame.dir = "user://saves"
 	GameSession.slot = 0
 	GameSession.load_save = false
