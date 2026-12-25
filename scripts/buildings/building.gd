@@ -211,7 +211,7 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 		return
 	Combat.sound_battle(self, village, attacker)
 	calm = 0.0
-	health -= Combat.damage_after_armor(amount, 0.0, strength)
+	health -= Combat.damage_after_armor(amount, 0.0, strength) / (1.0 if village == null else village.stat("toughness", 1.0))
 	Combat.show_health(_health_bar, health / max_health, village)
 	if Sounds.at("building_destroyed" if health <= 0.0 else "hit_building", global_position) and health > 0.0 and attacker != null:
 		Effects.knock(get_aim_aabb(), attacker.global_position + Vector3.UP)
@@ -414,7 +414,7 @@ func tick_tower(delta: float, world: WorldAccess) -> void:
 	var target: Node3D = Combat.nearest(foes, global_position, INF)
 	_shot_left += SCAN_SECONDS if target == null else float(data["attack_cooldown"])  # += und nicht =: So bleiben zwei Türme versetzt
 	if target != null:
-		Arrow.shoot(get_parent(), to_global(from), target, float(data["damage"]), data["ranged"], self, world)
+		Arrow.shoot(get_parent(), to_global(from), target, village.stat("tower_damage", float(data["damage"])), data["ranged"], self, world)
 
 
 ## Ein fertiges Tor geht auf, wenn jemand vom eigenen Volk kommt, und hinter dem Letzten wieder zu. Das ist nur fürs Auge: Wer durchdarf, regelt

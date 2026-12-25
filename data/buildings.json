@@ -22,6 +22,31 @@
 		"smoke": [0, 3.4, 0],
 		"foundation": "dirt"
 	},
+	"stone_house": {
+		"name": "Steinhaus",
+		"icon": "icons/buildings/stone_house",
+		"description": "Platz für {places} weitere Leute. Braucht viel Stein und kaum Holz.",
+		"age": 3,
+		"requires_tech": "stone_houses",
+		"cost": {
+			"stone": 120,
+			"clay": 30,
+			"wood": 10
+		},
+		"health": 500.0,
+		"population": 10,
+		"build_time": 25.0,
+		"size": [
+			4,
+			3,
+			3
+		],
+		"color": "#8d8880",
+		"model": [{"part": "stone_house", "scale": [1, 1.065, 1]}],
+		"light": {"at": [0.10, 1.17, 1.65], "color": "#ffb870", "energy": 1.8, "range": 7.0},
+		"smoke": [-1.75, 5.54, -0.06],
+		"foundation": "stone"
+	},
 	"storehouse": {
 		"name": "Lager",
 		"icon": "icons/buildings/storehouse",

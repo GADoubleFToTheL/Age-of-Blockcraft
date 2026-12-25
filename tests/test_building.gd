@@ -437,6 +437,24 @@ func test_repairing_is_paid_in_advance_and_only_once() -> void:
 	assert_bool(house.needs_work()).is_false()
 
 
+## „Wächter“: Jedes Haus des Dorfes hält sofort anderthalbmal so viel aus, auch wenn es schon steht. Seine Lebenszahl springt dabei nicht,
+## und das andere Volk hat nichts davon.
+func test_guards_make_every_house_tougher() -> void:
+	var village: Village = _village()
+	var old: Building = _own(village, "storehouse")
+	old.take_damage(300.0)
+	village.research.researched["guards"] = true
+	assert_float(old.health).is_equal(2900.0)
+	assert_float(old.max_health).is_equal(3200.0)
+	for house: Building in [old, _own(village, "hut"), _own(village, "watchtower", true)]:
+		var before: float = house.health
+		house.take_damage(30.0)
+		assert_float(before - house.health).is_equal_approx(20.0, 0.001)
+	var foreign: Building = _own(_village(), "hut")
+	foreign.take_damage(30.0)
+	assert_float(foreign.health).is_equal(170.0)
+
+
 func test_site_problem_sees_buildings_and_units_of_all_villages() -> void:
 	var village := Village.new(5)
 	var enemy := Village.new(5)

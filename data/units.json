@@ -97,6 +97,39 @@
 		"weapon": "club",
 		"strike": "punch"
 	},
+	"slinger": {
+		"name": "Schleuderer",
+		"icon": "icons/units/slinger",
+		"description": "Fernkämpfer aus fast nur Stein. Gut gegen Keulenkämpfer, prallt an Rüstung ab.",
+		"age": 2,
+		"requires_tech": "slings",
+		"cost": {
+			"wood": 5,
+			"stone": 20
+		},
+		"train_time": 15.0,
+		"trained_in": "barracks",
+		"health": 40.0,
+		"damage": 5.0,
+		"armor": 0.0,
+		"attack_range": 10.0,
+		"attack_cooldown": 1.5,
+		"ranged": {
+			"projectile_speed": 45.0,
+			"hit_radius": 0.8,
+			"model": "pebble",
+			"length": 0.18,
+			"sound": "throw",
+			"lands": "arrow_hit"
+		},
+		"sight": 12.0,
+		"speed": 4.0,
+		"mining_speed": 0.3,
+		"reach": 5.0,
+		"color": "#9a8560",
+		"model": "slinger",
+		"weapon": "sling"
+	},
 	"spearman": {
 		"name": "Speerträger",
 		"icon": "icons/units/spearman",
@@ -269,7 +302,7 @@
 				"radius": 3.0,
 				"edge_damage": 0.25,
 				"crater": 1.5,
-				"building_factor": 2.0
+				"building_factor": 6.0
 			},
 			"sound": "rocket",
 			"flash": 0.7

@@ -416,6 +416,16 @@ func test_milestones_reference_known_things() -> void:
 		.is_equal(["bronze", "iron", "crystal"])
 
 
+## Bronze- und Eisenzeit bringen genug zu erforschen (ohne die Seite „Magie“), zu bauen und auszubilden.
+func test_bronze_and_iron_age_are_full() -> void:
+	var least: Dictionary = {GameData.TECHS_PATH: 5, GameData.BUILDINGS_PATH: 3, GameData.UNITS_PATH: 2}
+	for path: String in least:
+		for age: int in [2, 3]:
+			var new: Array = GameData.load_json(path).values().filter(func(entry: Dictionary) -> bool:
+				return int(entry.get("age", 1)) == age and entry.get("category", "") != "magic")
+			assert_int(new.size()).override_failure_message("%s: zu wenig Neues in Zeitalter %d" % [path, age]).is_greater_equal(least[path])
+
+
 ## „Eins von beiden“: immer genau zwei aus demselben Zeitalter, die im Baum direkt untereinander stehen. Nur dort passt das Schild „oder“ hin.
 func test_choices_are_pairs_next_to_each_other() -> void:
 	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)

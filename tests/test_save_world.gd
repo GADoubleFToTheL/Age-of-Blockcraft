@@ -75,6 +75,7 @@ func test_world_comes_back_as_it_was() -> void:
 	village.research.points = 12.5
 	village.research.researched["stone_tools"] = true
 	village.research.researched["overseers"] = true
+	village.research.researched["guards"] = true
 	(village.units[0] as Villager).order_follow(world._player)
 	(village.units[1] as Villager).carried = {"stone": 4}
 	(village.units[1] as Villager).group = 2
@@ -116,6 +117,9 @@ func test_world_comes_back_as_it_was() -> void:
 	assert_dict(village.stock).is_equal({"wood": 77, "stone": 31})  # nichts bezahlt, nichts geschenkt
 	assert_float(village.research.points).is_equal(12.5)  # keine Meilenstein-Punkte ein zweites Mal
 	assert_str(village.research.research_problem("scribes", village, loaded._player.inventory)).is_equal("Du hast „Vorarbeiter“ gewählt")
+	village.research.age = 3
+	assert_str(village.research.research_problem("warlords", village, loaded._player.inventory)).is_equal("Du hast „Wächter“ gewählt")
+	village.research.age = 1
 	assert_str(village.main_building.building_id).is_equal("storehouse")
 	assert_bool(enemy.main_building != null).is_true()
 	assert_bool(loaded._had_storehouse).is_true()

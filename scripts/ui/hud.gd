@@ -6,7 +6,7 @@ extends CanvasLayer
 signal building_chosen(id: String)
 
 const HINT_SECONDS: float = 2.0
-const TILE := Vector2(110, 92)  ## Kachel der Gebäude-Leiste: Elf passen in 1280 Punkten in eine Reihe
+const TILE := Vector2(122, 92)  ## Kachel der Gebäude-Leiste: Zehn passen in 1280 Punkten in eine Reihe, und drei Preise wie 120, 30 und 10 passen hinein
 const TILE_PICTURE: float = 48.0
 const STOCK_COLUMNS: int = 7  ## so stehen alle 14 Rohstoffe in zwei Reihen
 const STOCK_ICON: float = 32.0  ## kleiner sehen Erde und Holz gleich aus
