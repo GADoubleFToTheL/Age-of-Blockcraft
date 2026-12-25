@@ -7,7 +7,7 @@ enum State { OPEN, LOCKED, DONE }
 
 const INSET: float = 6.0
 const BADGE: float = 20.0  ## Haken oder Schloss in der Ecke
-const PALE: float = 0.45
+const PALE: float = 0.6
 
 var title := Label.new()
 var cost := CostRow.new()
@@ -25,6 +25,8 @@ func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: 
 	box.alignment = BoxContainer.ALIGNMENT_CENTER if box.vertical else BoxContainer.ALIGNMENT_BEGIN
 	box.add_theme_constant_override("separation", 8 if lying else 2)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH  # ist der Inhalt größer, fehlt auf beiden Seiten gleich viel Rand
+	box.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(box)
 	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int(INSET))
 	_picture = WindowFrame.image(picture, picture_size)
@@ -58,7 +60,7 @@ func show_cost(price: Dictionary, have: Callable, points: int = 0) -> void:
 func show_note(text: String, missing: bool = false) -> void:
 	note.text = text
 	note.add_theme_color_override("font_color", WindowFrame.MISSING if missing else WindowFrame.QUIET)
-	note.visible = true
+	note.visible = not text.is_empty()  # sonst rückt der Name in die obere Hälfte
 	cost.visible = false
 
 

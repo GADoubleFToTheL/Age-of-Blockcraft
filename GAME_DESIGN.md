@@ -96,7 +96,9 @@ Gilt für dich und das Gegner-Volk gleich:
   Trupps unbesiegbar. Beim Gegner gilt dasselbe. Sein Anführer repariert nicht, deine Figur auch nicht (nur mit Fähigkeiten der Klasse).
 - Fällt ein Haus, in dem noch ausgebildet wird, kommt der Preis dieser Leute ganz in den Vorrat zurück.
 - Oben links steht „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten auf eine Hütte)“, darunter der Vorrat: je Rohstoff ein
-  Bild mit Zahl, höchstens zwei Reihen, Leeres fehlt. Beim Zeigen auf einen Bauknopf steht, was das Gebäude bringt.
+  Bild mit Zahl, höchstens zwei Reihen, Leeres fehlt. Reichte das bis zum Kasten „Nächster Schritt“, werden es mehr.
+- In der Karte steht unten je Gebäude eine Kachel mit Bild, Name und Preis, was fehlt, ist orange. Beim Zeigen steht darüber, was das Gebäude
+  bringt und in Worten, was noch fehlt. In Kaserne und Hütte ist jede Einheit so eine Kachel: Ein Klick bildet sie aus.
 - Das Gegner-Volk verzichtet auf Wartende, wenn es für jedes Lager schon zwei Sammler hat. Sonst könnten die Sammler immer neu
   gebauter Lager seinen Soldaten mit der Zeit alle Plätze wegnehmen, und es griffe nicht mehr an.
 - Fehlen ihm Sammler, bildet es sie in seiner Hütte nach, bevor es weiterplant: nur so viele, wie seine Lager mitgebracht haben. Seine
@@ -154,7 +156,8 @@ kein Mana. Der Magie-Baum bleibt Sache des Dorfes (Gebäude, Einheiten, Verzaube
 ### Verzauberungen
 
 Am **Runentisch** werden Werkzeuge, Waffen und Rüstungen verzaubert. Kosten: Mana + Kristall
-(+ höhere Stufen brauchen Forschung). Jeder Gegenstand hat **Slots** (Bronze 1, Eisen 2, Stahl 3, …).
+(+ höhere Stufen brauchen Forschung). Links wählt man den Gegenstand, rechts kostet jede Verzauberung einen Klick auf ihre Kachel.
+Jeder Gegenstand hat **Slots** (Bronze 1, Eisen 2, Stahl 3, …).
 
 | Verzauberung | Für | Wirkung |
 |---|---|---|

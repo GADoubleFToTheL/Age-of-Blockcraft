@@ -91,7 +91,7 @@ class Driver extends "res://_schau/helfer.gd":
 	## Klickt einen sichtbaren Knopf an, auf dem dieser Text steht; false = keiner da oder er ist gesperrt.
 	func _knopf(text: String) -> bool:
 		for b: Button in hud.find_children("*", "Button", true, false):
-			if b.is_visible_in_tree() and b.text.begins_with(text) and not b.disabled:
+			if b.is_visible_in_tree() and (b.title.text if b is PictureButton else b.text).begins_with(text) and not b.disabled:
 				await _klicke(_mitte(b)); return true
 		return false
 
@@ -319,7 +319,7 @@ class Driver extends "res://_schau/helfer.gd":
 		if p.inventory.count("stick") < 2: await _lege("Stock", {"planks": [0]})
 		await _lege("Holz-Spitzhacke", {"planks": [1, 3, 5], "stick": [4, 7]})
 
-	## Klickt in der Karte auf das Dach der Kaserne und in ihrem Fenster auf „Ausbilden“.
+	## Klickt in der Karte auf das Dach der Kaserne und in ihrem Fenster auf den Keulenkämpfer.
 	func _soldat() -> void:
 		if _stand().begins_with("In Ausbildung"): await _warte(2.0); return
 		if _stand().begins_with("Es fehlen"): await _hole_was_fehlt(); return

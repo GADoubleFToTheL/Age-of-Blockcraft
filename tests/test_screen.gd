@@ -96,6 +96,67 @@ func test_the_whole_stock_fits_in_two_rows() -> void:
 	assert_int(shown.call().size()).is_equal(13)
 
 
+## Mit allem, was es gibt, im Vorrat werden es mehr Reihen: Nichts läuft hinter den Kasten „Nächster Schritt“.
+func test_a_huge_stock_leaves_the_card_free() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var village := Village.new(10)
+	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	_screen.add_child(hud)
+	hud.setup(Inventory.new(items, 1, 1), items, GameData.load_json(GameData.BUILDINGS_PATH))
+	hud.show_village(village)
+	for size: Vector2i in [SMALLEST, Vector2i(1280, 720)]:
+		_screen.size = size
+		for item_id: String in items:
+			village.stock[item_id] = 9999
+		village.changed.emit()
+		for i: int in 3:
+			await get_tree().process_frame
+		assert_int(hud._stock.get_children().filter(func(entry: Control) -> bool: return entry.visible).size()).is_equal(items.size())
+		for entry: Control in hud._stock.get_children():
+			assert_float(entry.get_global_rect().end.x).is_less_equal(size.x - GuideCard.MARGIN - GuideCard.AREA.x - WindowFrame.GAP)
+
+
+## In der Karte hält das Fenster der Kaserne die unterste Reihe der Gebäude-Leiste frei, auch wenn es zwei sind. Leben und Energie darüber sind
+## ganz zu sehen oder ganz verdeckt, und der lange Hinweis, der hinter dem Fenster hervorragte, ist weg.
+func test_the_barracks_on_the_map_leave_the_bar_free() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var village := Village.new(10)
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
+	village.research.age = 4
+	for tech_id: String in GameData.load_json(GameData.TECHS_PATH):
+		village.research.researched[tech_id] = true
+	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	_screen.add_child(hud)
+	hud.setup(Inventory.new(items, 1, 1), items, buildings)
+	hud.show_village(village)
+	hud._energy_bar.visible = true  # wie bei einer Klasse mit Fähigkeiten
+	var barracks: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	barracks.setup("barracks", buildings["barracks"], Vector3i.ZERO, false, village)
+	var frame: WindowFrame = hud.train_window._frame
+	for size: Vector2i in [SMALLEST, Vector2i(1280, 720)]:
+		_screen.size = size
+		for on_map: bool in [true, false]:
+			hud.set_map_mode(on_map)
+			assert_bool(hud._hint.visible).is_equal(on_map)
+			hud.train_window.show_building(barracks, on_map)
+			await _check(hud.train_window)
+			hud.train_window.open()
+			for i: int in 3:
+				await get_tree().process_frame
+			var area: Rect2 = frame.get_global_rect()
+			if on_map:
+				assert_float(area.end.y).is_less_equal(hud._tiles["barracks"].global_position.y + PictureButton.INSET)  # die letzte Kachel
+				for bar: Control in [hud._health_bar, hud._energy_bar]:
+					assert_bool(area.encloses(bar.get_global_rect()) or not area.intersects(bar.get_global_rect())).override_failure_message(
+						"%s ist halb verdeckt: %s hinter %s" % [bar.name, bar.get_global_rect(), area]).is_true()
+				assert_bool(hud._hint.visible).is_false()
+			else:
+				assert_float(area.get_center().y).is_equal_approx(size.y / 2.0, 1.0)  # bei der Figur steht es in der Mitte
+			hud.train_window.close()
+
+
 ## Auf einem Full-HD-Bildschirm ist die Oberfläche genauso eingeteilt wie auf 1280 x 720, nur größer gezeichnet.
 func test_everything_grows_with_the_window() -> void:
 	var root: Window = get_tree().root

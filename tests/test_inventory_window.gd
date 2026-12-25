@@ -231,31 +231,60 @@ func test_all_windows_share_one_look() -> void:
 	assert_object(later.theme).is_same(look)
 
 
+## Alle elf Kacheln stehen in 1280 Punkten in einer Reihe, bei der größten Oberfläche (1152) in höchstens zwei. Beim Zeigen steht darüber,
+## was das Gebäude bringt und was dafür fehlt, auch das passt ins Bild.
 func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
-	var window: SubViewport = auto_free(SubViewport.new())  # so groß wie das Spielfenster beim Start
-	window.size = Vector2i(1152, 648)
+	var window: SubViewport = auto_free(SubViewport.new())
 	add_child(window)
 	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
 	window.add_child(hud)
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
-	hud.setup(Inventory.new(items, 9, 27), items, buildings)  # ohne Dorf: alle Gebäude
+	var village := Village.new(10)
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	village.research.age = 4
+	for tech_id: String in GameData.load_json(GameData.TECHS_PATH):
+		village.research.researched[tech_id] = true
+	village.stock = {"stone": 100, "wood": 19, "bronze": 2}
+	var inventory := Inventory.new(items, 9, 27)
+	inventory.add("wood", 1)  # bezahlt wird auch aus dem Inventar
+	hud.setup(inventory, items, buildings)
+	hud.show_village(village)
 	hud.set_map_mode(true)
-	await await_idle_frame()
-	await await_idle_frame()
-	var screen: Rect2 = hud.get_viewport().get_visible_rect()
-	var bar := hud.get_node("Bottom/BuildBar") as Control
-	assert_int(bar.get_child_count()).is_equal(buildings.size())
-	assert_float(bar.size.x).is_less_equal(screen.size.x)
-	var about := hud.get_node("Bottom/About") as Control
-	for button: Button in bar.get_children():
-		assert_bool(screen.encloses(button.get_global_rect())).override_failure_message(
-			"Knopf %s liegt außerhalb des Fensters: %s" % [button.text, button.get_global_rect()]).is_true()
-		# Beim Zeigen auf den Knopf steht darüber, was das Gebäude bringt – auch das passt ins Fenster.
-		button.mouse_entered.emit()
+	var about: Control = hud._about
+	assert_array(hud._tiles.keys()).is_equal(buildings.keys())
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1152, 648)]:
+		window.size = size
 		await await_idle_frame()
-		assert_bool(about.visible and screen.encloses(about.get_global_rect())).override_failure_message(
-			"Beschreibung zu %s fehlt oder ragt hinaus: %s" % [button.text, about.get_global_rect()]).is_true()
-		assert_str((about.get_node("Text") as Label).text).is_equal(Hud.about_text(buildings.values()[button.get_index()], items))
-		button.mouse_exited.emit()
-		assert_bool(about.visible).is_false()
+		await await_idle_frame()
+		var rows: Dictionary = {}
+		for id: String in hud._tiles:
+			var tile: PictureButton = hud._tiles[id]
+			rows[tile.global_position.y] = true
+			assert_bool(window.get_visible_rect().encloses(tile.get_global_rect())).override_failure_message(
+				"Kachel %s liegt außerhalb des Fensters: %s" % [id, tile.get_global_rect()]).is_true()
+			tile.mouse_entered.emit()
+			await await_idle_frame()
+			await await_idle_frame()
+			assert_bool(about.visible and window.get_visible_rect().encloses(about.get_global_rect())).override_failure_message(
+				"Kasten zu %s fehlt oder ragt hinaus: %s" % [id, about.get_global_rect()]).is_true()
+			assert_str((about.get_node("Lines/Text") as Label).text).is_equal(Hud.about_text(buildings[id], items))
+			tile.mouse_exited.emit()
+			assert_bool(about.visible).is_false()
+		assert_int(rows.size()).is_less_equal(1 if size.x == 1280 else 2)
+	# Schmiede: 30 Stein, 20 Holz, 5 Bronze. Kommt etwas dazu, ändern sich nur die Zahlen, sonst verschluckt die Leiste den Klick.
+	var smithy: PictureButton = hud._tiles["smithy"]
+	var missing: Label = about.get_node("Lines/Missing")
+	smithy.mouse_entered.emit()
+	assert_str((about.get_node("Lines/Head/Name") as Label).text).is_equal("Schmiede")
+	assert_array(hud._about_cost._numbers.values().map(func(number: Label) -> String: return number.text)).is_equal(["30", "20", "2/5"])
+	assert_str(missing.text).is_equal("Es fehlen: 3 Bronze")
+	assert_that(smithy.cost._numbers["bronze"].get_theme_color("font_color")).is_equal(WindowFrame.MISSING)
+	assert_that(smithy.cost._numbers["wood"].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
+	village.add_stock("bronze", 3)
+	assert_bool(missing.visible).is_false()
+	assert_that(smithy.cost._numbers["bronze"].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
+	inventory.remove_item("wood", 1)
+	assert_str(missing.text).is_equal("Es fehlen: 1 Holz")
+	village.research.changed.emit()
+	assert_object(hud._tiles["smithy"]).is_same(smithy)

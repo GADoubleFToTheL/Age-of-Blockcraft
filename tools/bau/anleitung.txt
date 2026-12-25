@@ -24,6 +24,17 @@ an den Ecken mit Seil gebunden, oben ein blaues Tuch mit dem Namen.
 - Der Kasten "Nächster Schritt" bleibt auch bei großer Schrift (110 %) neben
   Inventar, Schmiede, Kaserne und Lager stehen.
 
+GEBÄUDE UND SOLDATEN ALS BILDER (neu)
+-------------------------------------
+- In der Karte (Tab) steht unten von jedem Gebäude ein Bild mit Name und Preis.
+  Was dir fehlt, ist orange. Zeig mit der Maus darauf: Darüber steht, was es
+  bringt und wie viel noch fehlt.
+- Kaserne und Hütte: Ein Klick auf das Bild bildet einen aus. Blasse Bilder mit
+  Schloss kommen später, ab wann, steht darauf.
+- Runentisch: links wählst du den Gegenstand, rechts stehen die Verzauberungen
+  mit ihrem Preis. Ein Klick verzaubert.
+- Kristallschrein: Bilder zeigen, was hineinkommt und was herauskommt.
+
 NÄCHSTER SCHRITT (neu)
 ----------------------
 Du musst nichts auswendig lernen. Oben rechts steht im Spiel ein Kasten: was du
@@ -82,8 +93,9 @@ GEBÄUDE AUS DER KARTE BEDIENEN (neu)
 Bisher musste deine Figur zur Kaserne laufen, um Soldaten auszubilden.
 - Klick in der Karte (Tab) auf eines deiner Gebäude: Ein Fenster zeigt, wie
   viel Leben es hat und was es bringt, bei einer Baustelle, wie weit sie ist.
-- In der Kaserne bildest du gleich dort Soldaten aus. Bezahlt wird erst aus dem
-  Dorf-Vorrat, dann aus deinem Rucksack.
+- In der Kaserne bildest du gleich dort Soldaten aus: Klick auf das Bild des
+  Soldaten, den du willst. Bezahlt wird erst aus dem Dorf-Vorrat, dann aus
+  deinem Rucksack.
 - Was deine Figur in die Hand nehmen muss, geht weiter nur vor Ort: Rohstoffe
   herausnehmen, herstellen, verzaubern, umwandeln. Das Fenster sagt es dir.
 - Esc oder Tab bringt dich zurück in die Karte. Ein Klick neben das Fenster
@@ -95,7 +107,8 @@ VERLUSTE ERSETZEN, VERLETZTE ERHOLEN SICH (neu)
 Bisher kam nur mit einem neuen Lager wieder ein Sammler ins Dorf, und wer
 verletzt war, wurde ohne Heiler nie wieder gesund.
 - Die Hütte bildet jetzt Sammler aus: in der Karte (Tab) anklicken oder davor E
-  drücken, dann "Ausbilden". Einer kostet 15 Holz und kommt nach 15 Sekunden.
+  drücken, dann auf den Sammler klicken. Einer kostet 15 Holz und kommt nach
+  15 Sekunden.
   Er braucht einen Platz im Dorf und sucht sich selbst Arbeit.
 - Wer verletzt ist, wird von selbst gesund: Nach 20 Sekunden ohne Treffer und
   ohne eigenen Schlag füllt sich sein Balken langsam wieder.
@@ -274,7 +287,7 @@ bekam die zwei Sammler dieses Lagers nie. Jetzt warten sie.
 - Eine Hütte allein bringt niemanden mit, aber sie bildet Sammler aus.
   Soldaten kommen aus der Kaserne.
 - Was bringt welches Gebäude? In der Kartenansicht (Tab) mit der Maus auf
-  einen Bauknopf zeigen, dann steht es darüber.
+  das Bild eines Gebäudes unten zeigen, dann steht es darüber.
 - Für das Rote Volk gilt dasselbe. Es holt aber nur Ersatz für Sammler, die ihm
   fehlen.
 - Alte Spielstände laden wie bisher. Leute, die dort schon verloren gegangen
@@ -667,7 +680,8 @@ Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kase
                  Schmelze und Schmiede, ab Eisenzeit Rennofen, Kristall-
                  schrein und Runentisch, ab Pulverzeit Pulvermühle), dann
                  Platz wählen und Linksklick; Y dreht es, Rechtsklick oder Esc
-                 bricht ab. Mit der Maus darauf zeigen: was das Gebäude bringt
+                 bricht ab. Mit der Maus darauf zeigen: was das Gebäude
+                 bringt und was dir dafür noch fehlt (orange)
 
 NEU: PULVERZEIT UND SCHUSSWAFFEN
 --------------------------------
@@ -1005,7 +1019,7 @@ Am Spielablauf hat sich nichts geändert, nur am Aussehen:
   dort, wo der Boden aufhört).
 - Schräge Kanten sind glatt, vorher waren sie kleine Treppen.
 - Die Gebäude-Leiste der Kartenansicht bricht in eine zweite Zeile um,
-  wenn nicht alle Knöpfe nebeneinander passen.
+  wenn nicht alle Gebäude nebeneinander passen.
 Mündungsfeuer, das Werkzeug in der Hand und die Bewegungen der Figuren stammen
 von Kenney (www.kenney.nl), Lizenz CC0. Alle übrigen Grafiken sind selbst
 gemacht.
@@ -1042,7 +1056,7 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   Händen dauert es über eine Viertelstunde.
   Acht Schwertkämpfer schaffen es in gut einer halben Minute, acht
   Keulenkämpfer in gut drei Minuten (solange nur der Anführer dort ist).
-- KASERNE (40 Holz, 20 Stein): bauen, draufzielen, E drücken, "Ausbilden"
+- KASERNE (40 Holz, 20 Stein): bauen, draufzielen, E drücken, Soldat anklicken
   (oder in der Karte anklicken).
   * Keulenkämpfer (25 Holz)
   * Speerträger (ab Bronzezeit, nach "Bronzewerkzeug": 20 Holz, 5 Bronze)
