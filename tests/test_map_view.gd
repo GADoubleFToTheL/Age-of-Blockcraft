@@ -217,7 +217,8 @@ func test_ground_has_a_face_under_trees() -> void:
 	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
 	for block_id: String in blocks:
 		var model: VoxelBlockyModel = library.get_model(library.get_model_index_from_resource_name(block_id))
-		assert_int(model.transparency_index).override_failure_message(block_id).is_equal(2 if block_id == "water" else int(blocks[block_id].get("plant", false)))
+		var clear: int = 4 if blocks[block_id].has("mesh") else 2 if block_id == "water" else int(blocks[block_id].get("plant", false))
+		assert_int(model.transparency_index).override_failure_message(block_id).is_equal(clear)
 
 
 ## Alle Fragen, die Dörfer und Einheiten an die Welt stellen, entlang einer Linie quer durch beide Bereiche.

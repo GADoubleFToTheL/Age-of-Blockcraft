@@ -196,6 +196,12 @@ Direkt nach B, denn Welten aus B bleiben ohne Pflanzen (ihre Daten liegen im Sta
 
 **Fertig, wenn:** Bild der Wiese in Augenhöhe, Bild von Farn und Schilf · ein Haus auf der Blumenwiese: keine Pflanze ragt durch den Boden · ein Gegner hinter hohem Gras lässt sich treffen (Test) · Messung unten bestanden.
 
+**Gebaut. Anders als oben:**
+- Der Shader gibt die Pflanzen als durchsichtig aus (`ALPHA = 1.0`). So entfallen Schatten- und Tiefenlauf von selbst, `IN_SHADOW_PASS` braucht es nicht. Als normale Netze
+  kosteten sie am dichtesten Farn 14 % mehr Rechenzeit je Bild, so 3 bis 7 % (Ende von `tools/messen/messwerte.txt`). Dichte und Sichtweite blieben deshalb wie geplant.
+- Pflanzen tragen `transparency_index` 4: Der Boden darunter bleibt gezeichnet. Der Zielkasten einer Pflanze ist so hoch wie ihr Netz.
+- `tests/saves/welt_ohne_pflanzen.sav` ist ein Stand aus Schritt B, `welt_mit_pflanzen.sav` einer aus C, beide aus Welt 7.
+
 ## Schritt D – Baublöcke (G Teil 3 und 4, dann B)
 **Sieht man:** zehn neue Blöcke, Fenster, durch die man sieht, und Laternen, die das Haus abends warm machen.
 - Jeder Baublock gibt sich selbst zurück, mit jedem Werkzeug: Umbauen kostet nichts.
