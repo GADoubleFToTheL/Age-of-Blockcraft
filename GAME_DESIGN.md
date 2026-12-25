@@ -130,7 +130,7 @@ Man muss nicht beides voll ausbauen. Wer stark auf Magie geht, ist in Technik la
 | 1 | Steinzeit | Holz, Stein, Erde, Lehm, Feuerstein | Hütte, Lager; Sammler, Keulenkämpfer | Steinwerkzeug, Feuer |
 | 2 | Bronzezeit | Kupfererz, Zinnerz, Bronze, Ziegel | Schmelze, Kaserne, Wachturm, Tor; Schleuderer, Speerträger | Bronzewerkzeug, Steinschleudern, Mauerwerk, Ziegelbau |
 | 3 | Eisenzeit | Eisenerz, Bruchsteinmauer, **Kristallerz** | Schmiede, Steinhaus; Schwertkämpfer, Bogenschütze | Eisenwerkzeug, Steinhäuser, *Magie freischalten* |
-| 4 | Mittelalter | – | Burg; Ritter, Armbrustschütze | Burgenbau, Armbrüste, Plattenrüstung |
+| 4 | Mittelalter | – | Burg, Schreibstube, Markt; Ritter, Armbrustschütze | Burgenbau, Armbrüste, Plattenrüstung, Schreibkunst, Handel |
 | 5 | Renaissance | Schwefel, Salpeter, Schießpulver, Messing | Pulvermühle, Hafen; Musketier, Kanone | Schießpulver, Feuerwerk *(erste Rakete!)* |
 | 6 | Industrie | Kohle, Koks, Gusseisen, Beton | Fabrik, Kraftwerk, Schienen; Gewehrschütze, Dampfpanzer | Dampfkraft, Elektrizität |
 | 7 | Moderne | Aluminium, Kunststoff, Stahlbeton, Kupferkabel | Raffinerie, Flugfeld; Soldat, Panzer, Flugzeug | Treibstoff, Funk, Raketentechnik |
@@ -197,7 +197,7 @@ Einheitentypen** („alle Schwertkämpfer: Schärfe I").
 
 **Forschungsbaum (Taste R):** Forschungen kosten **Forschungspunkte** und etwas Rohstoffe und wirken sofort.
 Punkte gibt es durch:
-- **Denkerhütte:** 12 Punkte je Minute, und jedes Dorf darf nur eine haben (`"limit"` in `buildings.json`, die Baustelle zählt schon). Wer aus
+- **Denkerhütte:** 12 Punkte je Minute (ab dem Mittelalter die Schreibstube noch einmal so viele), und jedes Dorf darf nur eine haben (`"limit"` in `buildings.json`, die Baustelle zählt schon). Wer aus
   einem alten Spielstand mehrere hat, behält sie, und alle arbeiten. Eine neue geht erst, wenn keine mehr steht
 - **Seltenes:** Bronze und Eisen bringen einen halben Punkt, sobald sie im Dorf-Vorrat ankommen, Kristall einen ganzen (`research_value` in
   `items.json`). Stein, Holz, Lehm, Erde, Sand und Erze bringen nichts
@@ -207,7 +207,7 @@ Punkte gibt es durch:
 
 Punkte sind knapp, man muss sich entscheiden: Sie kommen aus Zeit und aus Taten, nicht aus Abraum.
 
-**Eins von beiden:** An zwei Stellen wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (die Denkerhütte bringt
+**Eins von beiden:** An zwei Stellen wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (Denkerhütte und Schreibstube bringen
 ein Drittel mehr Punkte, gut für Magie) oder **Vorarbeiter** (alle bauen 25 % schneller ab, die Leute laufen 10 % schneller, gut für ein großes Heer).
 In der Eisenzeit sind es **Wächter** (Türme und Burg machen 50 % mehr Schaden, alle Gebäude halten 50 % mehr aus, gut für den, der sich daheim verteidigt) oder
 **Feldherren** (Soldaten und Figur machen 20 % mehr Schaden, gut für den, der angreift). „Wächter“ gilt sofort auch für Häuser, die schon stehen. Ihre
@@ -603,6 +603,11 @@ das man von weitem sieht, und zwei Soldaten, die einander und den alten etwas en
   Sekunden laden. Allein gegen viele Billige ist er verloren.
 - **„Plattenrüstung“** gibt allen im Dorf eine Rüstung mehr, auch Sammlern, Anführer und Figur.
 - **Aufstieg in die Pulverzeit** kostet jetzt 500 Stein (vorher 150) und verlangt „Burgenbau“: Wohin mit dem vielen Stein, war lange ohne Antwort.
+- **Schreibstube** (`scriptorium`, Forschung „Schreibkunst“): 60 Holz, 60 Lehm, 60 Stein, eine je Dorf. Sie bringt noch einmal 12 Forschungspunkte je Minute,
+  so viel wie die Denkerhütte, und braucht dafür endlich Lehm.
+- **Markt** (`market`, Forschung „Handel“): macht aus 20 Stein 5 Holz, alle zehn Sekunden, von allein. 800 Stein bleiben immer liegen (`"keep"`): Er nimmt
+  120 Stein je Minute, ein Dorf in dieser Zeit bringt aber nur 40 bis 70 herein. Mit weniger Rest käme man nie auf die 500 für die Pulverzeit. An den
+  Rucksack der Figur geht er nicht. Fehlt dem Gegner Holz, schickt er seine Leute trotzdem in den Wald.
 - **Pfeile der Bogenschützen** fliegen so schnell wie der Stein des Schleuderers (45 statt 20 Blöcke je Sekunde). Vorher trafen sie niemanden, der auf sie
   zulief, und vier Bogenschützen verloren gegen vier Keulenkämpfer. Bogen und Armbrust der Figur sind davon nicht berührt.
 - Wer schon in der Pulverzeit gespeichert hat, behält alles Erforschte und kann die Burg nachholen.
@@ -661,7 +666,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   Raketenwerfer kam es in 95 Minuten nie.
 - Seit Etappe 7 erforscht er in der Bronze- und Eisenzeit auch „Baugerüst“, „Mauerwerk“ und „Vorarbeiter“, baut um Minute 20 einen Wachturm und in der
   Eisenzeit zuerst den Rennofen. Im Mittelalter baut er ein Steinhaus und die Burg, wählt „Feldherren“, stellt bis zu vier Ritter auf und erforscht
-  „Plattenrüstung“. „Wächter“, Schleuderer, Bogen- und Armbrustschützen lässt er aus. Nachgemessen (Welt 1): Eisenzeit nach 27,5 Minuten,
+  „Plattenrüstung“. Auch Markt und Schreibstube stehen bei ihm. „Wächter“, Schleuderer, Bogen- und Armbrustschützen lässt er aus. Nachgemessen (Welt 1): Eisenzeit nach 27,5 Minuten,
   die Angriffe bis Minute 45 sind gleich groß wie vorher.
 - Probekämpfe: Den ersten Angriff schafft jede Klasse allein (der Baumeister mit zwei eigenen Keulenkämpfern). Ab etwa
   Minute 35 braucht man eigene Soldaten: rund halb so viele, wie Angreifer kommen, wenn sie so gut ausgerüstet sind wie seine.

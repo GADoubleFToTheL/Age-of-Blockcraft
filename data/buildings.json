@@ -123,6 +123,66 @@
 		"research_per_second": 0.2,
 		"limit": 1
 	},
+	"scriptorium": {
+		"name": "Schreibstube",
+		"icon": "icons/buildings/scriptorium",
+		"description": "Bringt jede Minute {points} Forschungspunkte.\nEine Schreibstube je Dorf.",
+		"age": 4,
+		"requires_tech": "letters",
+		"cost": {
+			"wood": 60,
+			"clay": 60,
+			"stone": 60
+		},
+		"health": 250.0,
+		"build_time": 25.0,
+		"size": [
+			3,
+			3,
+			3
+		],
+		"color": "#6f7fa8",
+		"model": [{"part": "scriptorium", "scale": [0.97, 1, 1]}],
+		"light": {"at": [0.0, 1.2, 1.35], "color": "#ffb870", "energy": 1.6, "range": 6.0},
+		"foundation": "stone",
+		"research_per_second": 0.2,
+		"limit": 1
+	},
+	"market": {
+		"name": "Markt",
+		"icon": "icons/buildings/market",
+		"description": "Tauscht alle {seconds} Sekunden {input} gegen {output}.\n{keep} bleiben immer im Lager liegen.",
+		"age": 4,
+		"requires_tech": "trade",
+		"cost": {
+			"wood": 80,
+			"stone": 60
+		},
+		"health": 250.0,
+		"build_time": 20.0,
+		"size": [
+			4,
+			2,
+			3
+		],
+		"color": "#a8703c",
+		"sound": "trade",
+		"model": [{"part": "market"}],
+		"light": {"at": [0.02, 1.5, 1.5], "color": "#ffb870", "energy": 1.6, "range": 6.0},
+		"foundation": "stone",
+		"recipe": {
+			"input": {
+				"stone": 20
+			},
+			"output": {
+				"wood": 5
+			},
+			"seconds": 10.0,
+			"keep": {
+				"stone": 800
+			}
+		}
+	},
 	"smelter": {
 		"name": "Schmelze",
 		"icon": "icons/buildings/smelter",

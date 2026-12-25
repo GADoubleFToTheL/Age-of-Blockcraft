@@ -23,6 +23,10 @@ kannst du im Forschungsbaum (R), sobald "Eisenwerkzeug" erforscht ist.
 - "Armbrüste" bringt den ARMBRUSTSCHÜTZEN. Sein Schuss geht durch jede Rüstung,
   dann lädt er drei Sekunden lang. Gut gegen Ritter und Schwertkämpfer.
 - "Plattenrüstung" gibt allen in deinem Dorf mehr Rüstung, auch dir.
+- "Schreibkunst" bringt die SCHREIBSTUBE: noch einmal 12 Forschungspunkte je
+  Minute, so viele wie die Denkerhütte. Jedes Dorf darf eine haben.
+- "Handel" bringt den MARKT. Er macht von allein aus 20 Stein 5 Holz. 800 Stein
+  lässt er immer liegen, damit es für alles reicht, was du bauen willst.
 - In die Pulverzeit aufzusteigen kostet jetzt 500 Stein (vorher 150), und
   "Burgenbau" muss erforscht sein.
 - Bogenschützen treffen endlich auch den, der auf sie zuläuft.
@@ -152,8 +156,8 @@ kommt.
 - Jedes Dorf darf eine Denkerhütte haben. Ist sie gebaut, steht unten in der
   Karte "Steht schon". Stehen in deinem alten Spielstand mehrere, bleiben sie
   und arbeiten alle weiter.
-- In der Bronzezeit wählst du zum ersten Mal für immer. SCHREIBER: Die
-  Denkerhütte bringt ein Drittel mehr Punkte. VORARBEITER: Alle bauen ein
+- In der Bronzezeit wählst du zum ersten Mal für immer. SCHREIBER: Denkerhütte
+  und Schreibstube bringen ein Drittel mehr Punkte. VORARBEITER: Alle bauen ein
   Viertel schneller ab, und deine Leute laufen schneller. Beides geht nicht,
   dazwischen steht "oder". Darum fragt das Fenster beim ersten Klick noch nach,
   erst der zweite gilt.
@@ -892,8 +896,8 @@ Strg + 1 bis 9   Auswahl als Gruppe merken
 X                Ausgewählte freigeben (sie entscheiden wieder selbst)
 Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kaserne, ab Bronzezeit
                  Schmelze, Schmiede und Wachturm, ab Eisenzeit Steinhaus, Rennofen,
-                 Kristallschrein und Runentisch, ab Mittelalter Burg, ab
-                 Pulverzeit Pulvermühle), dann
+                 Kristallschrein und Runentisch, ab Mittelalter Burg,
+                 Schreibstube und Markt, ab Pulverzeit Pulvermühle), dann
                  Platz wählen und Linksklick; Y dreht es, Rechtsklick oder Esc
                  bricht ab. Mit der Maus darauf zeigen: was das Gebäude
                  bringt und was dir dafür noch fehlt (orange). Solange das

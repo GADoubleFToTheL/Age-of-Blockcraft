@@ -314,12 +314,17 @@ func is_finished() -> bool:
 ## Rezept aus buildings.json ("recipe": input, output, seconds), z. B. Schmelze: Erz + Holz → Bronze.
 ## Läuft nur, wenn das Gebäude fertig ist und alles da ist (erst Dorf-Vorrat, dann Inventar der Figur);
 ## sonst wartet es. Ergebnis kommt in den Dorf-Vorrat. true = ein Durchgang ist fertig geworden.
+## "keep": So viel bleibt danach im Dorf-Vorrat liegen, und das Inventar der Figur zählt nicht mit (der Markt verkauft nur, was übrig ist).
 func tick_recipe(delta: float, village: Village, inventory: Inventory) -> bool:
 	var recipe: Dictionary = data.get("recipe", {})
 	if recipe.is_empty() or not is_finished():
 		return false
 	var input: Dictionary = recipe.get("input", {})
-	var working: bool = village.missing(input, inventory).is_empty()
+	var needed: Dictionary = input.duplicate()
+	for item_id: String in recipe.get("keep", {}):
+		needed[item_id] = int(needed.get(item_id, 0)) + int(recipe["keep"][item_id])
+		inventory = null
+	var working: bool = village.missing(needed, inventory).is_empty()
 	_show_smoke(working)
 	if not working:
 		_recipe_time = 0.0

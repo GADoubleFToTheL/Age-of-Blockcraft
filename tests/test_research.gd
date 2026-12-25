@@ -239,6 +239,10 @@ func test_research_buildings_only_when_finished() -> void:
 	assert_float(_village.research_per_second()).is_equal(0.2)  # 12 pro Minute
 	_research.researched["scribes"] = true
 	assert_float(_village.research_per_second()).is_equal_approx(0.2 * 1.33, 0.0001)
+	var scriptorium: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	scriptorium.setup("scriptorium", GameData.load_json(GameData.BUILDINGS_PATH)["scriptorium"], Vector3i(9, 0, 0))
+	_village.buildings.append(scriptorium)
+	assert_float(_village.research_per_second()).is_equal_approx(0.4 * 1.33, 0.0001)  # „Schreiber“ gilt für beide Häuser
 
 
 ## Testwelt nur aus einer Liste von Blöcken, ohne echtes Gelände.

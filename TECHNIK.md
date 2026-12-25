@@ -134,7 +134,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   und bildet Sammler nach, die ihm fehlen (`_lost_gatherer`). Das Maß ist beide Male, wie viele seine fertigen Lager mitbringen.
   `Village.changed` meldet auch neue und gefallene Einheiten.
 - **Satz zum Gebäude:** `"description"` in `data/buildings.json`. Zahlen stehen darin als Platzhalter (`{places}`, `{people}`, `{points}`, `{range}`, `{input}`,
-  `{output}`, `{seconds}`), denn manche ändert der Spielmodus. `Hud.about_text` setzt sie ein. In der Karte steht er mit Name, Preis und dem,
+  `{output}`, `{keep}`, `{seconds}`), denn manche ändert der Spielmodus. `Hud.about_text` setzt sie ein. In der Karte steht er mit Name, Preis und dem,
   was fehlt, im Kasten über der Leiste (`Bottom/About`), nicht in `tooltip_text`: Godots Kästchen verdeckt die Meldungen und schluckt das erste Esc.
 - **Türme:** Jedes Haus mit `"ranged"` in `data/buildings.json` schießt (`Building.tick_tower`), dazu gehören `"damage"`, `"attack_range"` (ab der Mitte des Hauses),
   `"attack_cooldown"` und in `"ranged"` `"at"`: Dort startet das Geschoss. Ziel ist der Nächste aus allen `village.enemies`, den er sieht. Verdeckt ist, was
@@ -142,6 +142,9 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   sagt `Building.covers`: Danach richten sich auch die Angreifer (`AiVillage._command_soldiers`), sie nehmen sich zuerst den Turm vor. Jeder Turm fängt
   versetzt an (`_towers`) und zählt mit `+=` weiter: Werden zwei zugleich fertig, schießen sie nie im selben Bild. Im Spielstand steht davon nichts.
   Auch die Burg ist so ein Turm: Sie schießt genauso, bildet nebenbei aus und kostet mangels `"population"` keinen Platz.
+- **Rest im Lager:** `"keep"` in einem `"recipe"` (Markt): So viel bleibt danach im Dorf-Vorrat liegen, das Inventar der Figur zählt nicht mit
+  (`Building.tick_recipe`). `AiVillage.raw_needs` überspringt solche Rezepte, sonst holten die Sammler des Gegners Stein, sobald Holz fehlt. Der Rest muss für
+  jeden Preis in Stein reichen (`test_data.gd`), denn der Markt verkauft schneller, als die Sammler liefern.
 - **Tore:** Jedes Haus mit `"passage"` in `data/buildings.json` (erste und letzte offene Spalte über die Breite) ist ein Tor. Fertig besteht es aus drei festen
   Kästen (Pfeiler, Sturz) und einem eigenen Körper im Durchgang (`_make_passage`) auf Ebene 8 (Tore des Spielers) oder 16 (Tore seiner Gegner, `is_foe`). Wer
   woran stößt, sagt `Building.mask_of`: jedes Volk nur an fremde. Als Baustelle ist der ganze Kasten zu (`_show_progress`). Für die Wegsuche lässt

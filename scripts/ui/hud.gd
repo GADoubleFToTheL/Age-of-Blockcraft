@@ -203,6 +203,7 @@ static func about_text(data: Dictionary, items: Dictionary, village: Village = n
 		"places": int(data.get("population", 0)), "people": (data.get("spawns", []) as Array).size(),
 		"points": roundi((points if village == null else village.stat("research_speed", points)) * 60.0), "range": roundi(float(data.get("attack_range", 0.0))),
 		"input": BuildMode.cost_text(work.get("input", {}), items), "output": BuildMode.cost_text(work.get("output", {}), items),
+		"keep": BuildMode.cost_text(work.get("keep", {}), items),
 		"seconds": roundi(float(work.get("seconds", 0.0)))})
 
 

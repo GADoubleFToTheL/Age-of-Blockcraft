@@ -130,7 +130,7 @@
 		"cost": { "clay": 40, "wood": 20 },
 		"requires": [],
 		"choice": "bronze",
-		"description": "Die Denkerhütte bringt ein Drittel mehr Forschungspunkte.",
+		"description": "Denkerhütte und Schreibstube bringen ein Drittel mehr Forschungspunkte.",
 		"effects": [
 			{ "stat": "research_speed", "op": "mul", "value": 1.33 }
 		]
@@ -248,6 +248,28 @@
 		"effects": [
 			{ "stat": "armor", "op": "add", "value": 1 }
 		]
+	},
+	"letters": {
+		"name": "Schreibkunst",
+		"icon": "icons/buildings/scriptorium",
+		"category": "economy",
+		"age": 4,
+		"points": 150,
+		"cost": { "clay": 60, "wood": 40 },
+		"requires": [],
+		"description": "Die Schreibstube bringt noch einmal so viele Forschungspunkte wie die Denkerhütte.",
+		"effects": []
+	},
+	"trade": {
+		"name": "Handel",
+		"icon": "icons/buildings/market",
+		"category": "economy",
+		"age": 4,
+		"points": 120,
+		"cost": { "wood": 60, "stone": 100 },
+		"requires": [],
+		"description": "Der Markt tauscht übrigen Stein gegen Holz.",
+		"effects": []
 	},
 	"rune_lore": {
 		"name": "Runenkunde",

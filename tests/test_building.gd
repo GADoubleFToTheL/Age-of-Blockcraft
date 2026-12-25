@@ -175,6 +175,27 @@ func test_smelter_site_and_other_buildings_make_nothing() -> void:
 	assert_int(village.get_stock("bronze")).is_equal(0)
 
 
+## Der Markt verkauft nur, was übrig ist: Der Rest im Lager ("keep") bleibt liegen, und an den Rucksack der Figur geht er nicht.
+func test_the_market_sells_only_what_the_village_can_spare() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var village := Village.new(5)
+	var inventory := Inventory.new(items, 9, 18)
+	inventory.add("stone", 60)
+	var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)["market"]
+	var keep: int = int(data["recipe"]["keep"]["stone"])
+	village.stock = {"stone": keep + 41}
+	var market: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	market.setup("market", data, Vector3i.ZERO)
+	assert_array(range(5).map(func(_i: int) -> bool: return market.tick_recipe(10.0, village, inventory))).is_equal([true, true, false, false, false])
+	assert_dict(village.stock).is_equal({"stone": keep + 1, "wood": 10})
+	assert_int(inventory.count("stone")).is_equal(60)
+	village.add_stock("stone", 18)
+	assert_bool(market.tick_recipe(10.0, village, inventory)).is_false()  # danach wäre es einer zu wenig
+	village.add_stock("stone", 1)
+	assert_bool(market.tick_recipe(10.0, village, inventory)).is_true()
+	assert_int(village.get_stock("stone")).is_equal(keep)
+
+
 ## Jedes Haus leuchtet nachts, sobald es fertig ist, nur die Werkbank nicht. Sein Licht hängt an ihm und nicht irgendwo.
 func test_finished_houses_shine_at_night() -> void:
 	var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
