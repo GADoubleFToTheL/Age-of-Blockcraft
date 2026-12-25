@@ -84,10 +84,11 @@ class Driver extends "res://_schau/helfer.gd":
 		if _wants("rakete"):
 			_sheet("rakete", await _film([0, 4, 9, 14, 19, 24, 27, 33, 45], func() -> void: _fly(Vector3(0.3, 1.3, -0.8), Vector3(-1.5, 0.2, -11.0), _ranged(GameData.ITEMS_PATH, "rocket_launcher"))), 3); await _f(120)
 		if _wants("haus"):  # getroffen, dann stürzt es ein; dasselbe mit einer Baustelle und einem großen Haus
-			var hut: Building = _house("hut", Vector3(0.0, 0.0, -7.0)); await _f(30); _sheet("haus_treffer", await _film([0, 1, 3, 6, 12, 21, 36, 48], func() -> void: hut.take_damage(1.0, _p)), 4)
+			for y: int in 2: _w._world_access.remove(Vector3i(_at.floor()) + Vector3i(0, y, -2))  # steht nach „abbau“ noch im Weg
+			var hut: Building = _house("hut", Vector3(0.0, 0.0, -5.0)); await _f(30); _sheet("haus_treffer", await _film([0, 1, 3, 6, 12, 21, 36, 48], func() -> void: hut.take_damage(1.0, _p)), 4)
 			_sheet("haus_einsturz", await _film(LONG, func() -> void: hut.take_damage(1e6, _p)), 3); await _f(30)
-			var site: Building = _house("hut", Vector3(0.0, 0.0, -7.0), true); await _f(30); _sheet("haus_baustelle", await _film(LONG, func() -> void: site.demolish()), 3); await _f(30)
-			var hall: Building = _house("barracks", Vector3(0.0, 0.0, -9.0)); await _f(30); _sheet("haus_gross", await _film(LONG, func() -> void: hall.take_damage(1e6, _p)), 3); await _f(30)
+			var site: Building = _house("hut", Vector3(0.0, 0.0, -5.0), true); await _f(30); _sheet("haus_baustelle", await _film(LONG, func() -> void: site.demolish()), 3); await _f(30)
+			var hall: Building = _house("barracks", Vector3(0.0, 0.0, -7.0)); await _f(30); _sheet("haus_gross", await _film(LONG, func() -> void: hall.take_damage(1e6, _p)), 3); await _f(30)
 		if _wants("explosion"): _p.rotation.y = PI / 2.0; await _f(3); await _bang("explosion", Vector3(-8.0, 0.3, 0.0))
 		if _wants("nacht"): _w._daylight.hold(0.86); _p.rotation.y = -PI / 2.0; await _f(90); _photo(10); await _bang("explosion_nacht", Vector3(8.0, 0.3, 0.0)); _w._daylight.hold(0.35); _p.rotation.y = 0.0; await _f(60)
 		if _wants("karte"):

@@ -120,7 +120,7 @@ static func fall(figure: Figure) -> void:
 
 
 ## Ein Schlag auf einen Block (box): Splitter fliegen dem entgegen, der bei from steht. Nur rufen, wenn auch der Ton kam, so gehört beides zusammen.
-static func chips(box: AABB, from: Vector3, block: Dictionary, many: int) -> void:
+static func chips(box: AABB, from: Vector3, block: Dictionary, many: int, size: float = 0.07) -> void:
 	if _node == null or not _node._is_near(box.get_center()):
 		return
 	var at: Vector3 = from.clamp(box.position, box.end)
@@ -128,7 +128,7 @@ static func chips(box: AABB, from: Vector3, block: Dictionary, many: int) -> voi
 	var drop: float = at.y - _node._ground_under(at + out * 0.3)
 	for i: int in many:
 		_node._splinter(block, at + _any(0.12), out * randf_range(1.2, 2.4) + _any(1.0) + Vector3.UP * randf_range(0.8, 2.0),
-			randf_range(0.05, 0.09), 0.8, drop)
+			size * randf_range(0.7, 1.3), 0.8, drop)
 
 
 ## Ein Block ist weg: Er zerspringt und staubt. Verschwinden viele zugleich, sieht man es nur bei ein paar davon, über den Krater verteilt.
@@ -153,9 +153,12 @@ func _shatter(middle: Vector3, block: Dictionary) -> void:
 
 ## Ein Haus (box) ist getroffen: Dort, wo es dem bei from am nächsten ist, fliegen Splitter und Staub. Auch nur rufen, wenn der Ton kam.
 static func knock(box: AABB, from: Vector3) -> void:
-	chips(box, from, WOOD, 3)
-	if _node != null:
-		_node._throw(PUFF, from.clamp(box.position, box.end), _any(0.5), 1.0, 0.6, 0.6, _shade(DUST, 0.08), 0.0, box.position.y)
+	chips(box, from, WOOD, 3, 0.14)
+	if _node == null:
+		return
+	var at: Vector3 = from.clamp(box.position, box.end)
+	var out: Vector3 = at.direction_to(from)
+	_node._throw(PUFF, at + out * 0.6, out + _any(0.5), 2.0, 0.7, 0.85, _shade(DUST, 0.08), 0.0, box.position.y)
 
 
 ## Ein Haus (box) stürzt ein: Sein Modell neigt sich und versinkt in seinem Staub. null = Es hat keins, dann staubt es nur.
@@ -168,9 +171,10 @@ static func collapse(model: Node3D, box: AABB) -> void:
 	var width: float = clampf(maxf(half.x, half.z) * 1.5, 2.0, 5.0)
 	for i: int in 16:  # schießt ringsum am Fuß heraus
 		var out: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + randf()) / 16.0)
-		var at: Vector3 = Vector3(middle.x, foot + width * 0.2, middle.z) + (out * 2.0 * half).clamp(-half, half)
+		var wall: Vector3 = out / maxf(absf(out.x) / half.x, absf(out.z) / half.z)
+		var at: Vector3 = Vector3(middle.x, foot + width * 0.2, middle.z) + wall + out * 0.4  # davor: Zu Wänden hin läuft eine Wolke aus
 		_node._throw(PUFF, at, out * randf_range(1.5, 3.5), width * randf_range(0.8, 1.2), randf_range(1.2, 1.9), 0.9, _shade(DUST, 0.08),
-			randf_range(0.0, 0.25), foot)
+			0.0 if i % 2 == 0 else randf_range(0.0, 0.25), foot)
 	for i: int in 8:
 		_node._throw(PUFF, middle + half * Vector3(randf_range(-0.7, 0.7), randf_range(-0.7, 0.4), randf_range(-0.7, 0.7)), _any(0.6),
 			width * randf_range(0.8, 1.2), randf_range(1.0, 1.6), 0.85, _shade(DUST, 0.08), randf_range(0.05, 0.4), foot)
@@ -183,7 +187,7 @@ static func collapse(model: Node3D, box: AABB) -> void:
 	model.reparent(_node)
 	var sink: Tween = _node.create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	sink.tween_property(model, "position:y", model.position.y - box.size.y - 0.3, SINKING)
-	sink.tween_property(model, "rotation", model.rotation + Vector3(deg_to_rad(5.0), 0.0, deg_to_rad(-7.0)), SINKING)
+	sink.tween_property(model, "rotation", model.rotation + Vector3(deg_to_rad(5.0), 0.0, deg_to_rad(-7.0)), SINKING / 2.0).set_ease(Tween.EASE_OUT)  # der Ruck
 	sink.chain().tween_callback(model.queue_free)
 
 

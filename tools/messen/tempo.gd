@@ -35,7 +35,8 @@ class Driver extends "res://_schau/helfer.gd":
 		var haeuser: Array = w._village.buildings.duplicate()
 		for i in anzahl: w._spawn_unit(haeuser[i % haeuser.size()], id, job)
 	## Was kosten die Wirkungen (Effects)? 25 gegen 25 auf freiem Feld vor der Figur, alle Waffen, vierzigfaches Leben. Alle Viertelsekunde fällt einer und
-	## wird ersetzt, jede Sekunde platzt etwas, daneben die Splitter von vier Sammlern. Fünfmal im Wechsel SEK Sekunden (Vorgabe 10) mit und ohne.
+	## wird ersetzt, jede Sekunde platzt etwas, daneben die Splitter von vier Sammlern. Hinten wird eine Hütte sechsmal je Sekunde getroffen, alle fünf
+	## Sekunden stürzt sie ein. Fünfmal im Wechsel SEK Sekunden (Vorgabe 10) mit und ohne.
 	## Aufruf: TEIL=kampf SAAT=1 EXTRA="--headless --fixed-fps 60 --disable-render-loop". Fürs Zeichnen mit Bild: SEK=1 RES=960x540 EXTRA="--fixed-fps 60".
 	## Dort zählt die Zahl „alle Fäden“: Ohne Grafikkarte zeichnet das Programm selbst. Gezählt wird Rechenzeit, sie hängt kaum daran, was der Rechner sonst tut.
 	const WARM: int = 150  # Spielschritte, bis so viele umfallen und liegen wie danach auch
@@ -51,6 +52,7 @@ class Driver extends "res://_schau/helfer.gd":
 		for village: Village in sides: village.unit_limit = 500
 		await _f(5); await _settled(600.0)
 		for i: int in 25: join.call(0); join.call(1)
+		var plan: Dictionary = w._buildings_data["hut"].duplicate(); plan.erase("cost"); plan.erase("spawns"); var hut: Array[Building] = [null]
 		var stone: Dictionary = w._world_access.blocks["stone"]; var effects: Effects = Effects._node; var ticks: int = int(60.0 * float(OS.get_environment("SEK") if OS.get_environment("SEK") != "" else "10")); var sums: Array = [[], []]; var draws: Array = [[], []]; await _f(120)
 		for part: int in 10:
 			var on: int = 1 - part % 2; Effects._node = effects if on == 1 else null
@@ -66,6 +68,10 @@ class Driver extends "res://_schau/helfer.gd":
 				for tick: int in range(last + 1, Engine.get_physics_frames() + 1):
 					if tick % 15 == 0: var side: int = tick / 15 % 2; fighters[side].pop_front().take_damage(1e9, w._player); join.call(side)
 					if tick % 60 == 0: Explosion.blast(o + Vector3(randf_range(-6.0, 6.0), 0.5, -8.0), 20.0, {"radius": 3.0}, null, null, sides[0])
+					if tick % 300 == 0:
+						if is_instance_valid(hut[0]): hut[0].take_damage(1e9, w._player)
+						hut[0] = BuildMode.place("hut", plan, Vector3i(o) + Vector3i(-1, 0, -13), sides[0], null, w._world_access, w.get_node("Buildings"))
+					elif tick % 10 == 0 and is_instance_valid(hut[0]): hut[0].take_damage(0.01, w._player)
 					for i: int in 4:
 						var cell := Vector3i(o) + Vector3i(i * 2 - 3, 0, -3)
 						if tick % 18 == i * 4: Effects.chips(AABB(Vector3(cell), Vector3.ONE), o + Vector3.UP, stone, 2)
