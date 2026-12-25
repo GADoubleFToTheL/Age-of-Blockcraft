@@ -1,7 +1,7 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Alles Kurzlebige (Effects) als Bildfolgen. Aufruf mit EXTRA="--fixed-fps 60": Dann ist ein Schritt genau 1/60 s, egal wie voll der Rechner
-	## ist. Auswahl mit BLICKE: treffer, tod, rand, abbau, farben, geschosse, pfeil, rakete, explosion, nacht, karte,
-	## karte_explosion, fenster, niederlage.
+	## ist. Auswahl mit BLICKE: treffer, tod, rand, abbau, farben, geschosse, pfeil, rakete, haus, explosion, nacht, karte,
+	## karte_explosion, karte_haus, fenster, niederlage.
 	## BLICKE="treffer tod" RES=960x540 EXTRA="--fixed-fps 60" tools/schauen.sh <name> tools/schau/wirkung.gd 900
 	const LONG: Array[int] = [0, 2, 6, 12, 21, 36, 60, 90, 132]  # 0,03 bis 2,2 s
 	var _w: Node
@@ -36,6 +36,11 @@ class Driver extends "res://_schau/helfer.gd":
 		_sheet(name, await _film(LONG, func() -> void: Explosion.blast(_at + at, 1.0, _ranged(GameData.ITEMS_PATH, "rocket_launcher")["explosion"], null, _w._world_access, null)), 3); await _f(120)
 	func _foe(id: String, side: float, ahead: float, turn: float) -> Villager:
 		var unit: Villager = _put(_w, _w._ai.village, id, _at + Vector3(side, 0.05, -ahead)); unit.set_physics_process(false); unit.rotation.y = turn; return unit
+	func _house(id: String, at: Vector3, as_site: bool = false) -> Building:
+		var data: Dictionary = _w._buildings_data[id].duplicate(); data.erase("cost"); data.erase("spawns"); var size: Vector3i = Building.size_of(data)
+		var house: Building = BuildMode.place(id, data, Vector3i((_at + at).floor()) - Vector3i(size.x / 2, 0, size.z / 2), _w._village, null, _w._world_access, _w.get_node("Buildings"), as_site)
+		if as_site: house.add_work(house.build_time() * 0.6)
+		return house
 	func _gone(units: Array) -> void:
 		for unit: Villager in units: _w._ai.village.units.erase(unit); unit.queue_free()
 	func run() -> void:
@@ -78,6 +83,11 @@ class Driver extends "res://_schau/helfer.gd":
 					[spear, Vector3(3.5, 1.4, -4.8), Vector3(-2.5, 1.2, -4.8)], [spear, Vector3(3.0, 1.4, -3.5), Vector3(0.9, 0.9, -3.5)]]: _fly(shot[1], shot[2], shot[0])), 4)
 		if _wants("rakete"):
 			_sheet("rakete", await _film([0, 4, 9, 14, 19, 24, 27, 33, 45], func() -> void: _fly(Vector3(0.3, 1.3, -0.8), Vector3(-1.5, 0.2, -11.0), _ranged(GameData.ITEMS_PATH, "rocket_launcher"))), 3); await _f(120)
+		if _wants("haus"):  # getroffen, dann stürzt es ein; dasselbe mit einer Baustelle und einem großen Haus
+			var hut: Building = _house("hut", Vector3(0.0, 0.0, -7.0)); await _f(30); _sheet("haus_treffer", await _film([0, 1, 3, 6, 12, 21, 36, 48], func() -> void: hut.take_damage(1.0, _p)), 4)
+			_sheet("haus_einsturz", await _film(LONG, func() -> void: hut.take_damage(1e6, _p)), 3); await _f(30)
+			var site: Building = _house("hut", Vector3(0.0, 0.0, -7.0), true); await _f(30); _sheet("haus_baustelle", await _film(LONG, func() -> void: site.demolish()), 3); await _f(30)
+			var hall: Building = _house("barracks", Vector3(0.0, 0.0, -9.0)); await _f(30); _sheet("haus_gross", await _film(LONG, func() -> void: hall.take_damage(1e6, _p)), 3); await _f(30)
 		if _wants("explosion"): _p.rotation.y = PI / 2.0; await _f(3); await _bang("explosion", Vector3(-8.0, 0.3, 0.0))
 		if _wants("nacht"): _w._daylight.hold(0.86); _p.rotation.y = -PI / 2.0; await _f(90); _photo(10); await _bang("explosion_nacht", Vector3(8.0, 0.3, 0.0)); _w._daylight.hold(0.35); _p.rotation.y = 0.0; await _f(60)
 		if _wants("karte"):
@@ -89,6 +99,11 @@ class Driver extends "res://_schau/helfer.gd":
 			_p._set_map_view(true); await _f(60); await _settled(300.0)
 			_sheet("karte_explosion", await _film(LONG, func() -> void:
 				for x: int in [-5, 5]: Explosion.blast(_at + Vector3(x, 0.3, 6.0), 1.0, {"radius": 3.0}, null, null, null)), 3, 0.5, Rect2(0.25, 0.25, 0.5, 0.5)); _p._set_map_view(false); await _f(5)
+		if _wants("karte_haus"):  # links getroffen, in der Mitte stürzt eins ein, rechts eine Baustelle
+			var houses: Array = [_house("hut", Vector3(-7.0, 0.0, 0.0)), _house("barracks", Vector3(1.0, 0.0, -6.0)), _house("hut", Vector3(8.0, 0.0, 1.0), true)]
+			_p._set_map_view(true); await _f(60); await _settled(300.0)
+			_sheet("karte_haus", await _film(LONG, func() -> void: houses[0].take_damage(1.0, _p); houses[1].take_damage(1e6, _p); houses[2].take_damage(1e6, _p)), 3, 0.7, Rect2(0.15, 0.15, 0.7, 0.7))
+			houses[0].take_damage(1e6); _p._set_map_view(false); await _f(5)
 		if _wants("fenster"):  # getroffen und dann besiegt, während das Inventar offen ist
 			_p._hud.visible = true; _p._set_window(_p._hud.inventory_window); await _f(30)
 			var images: Array = await _film([0, 3, 60], func() -> void: _p.take_damage(1.0)); images.append_array(await _film([1, 40, 110], func() -> void: _p.take_damage(1e6)))

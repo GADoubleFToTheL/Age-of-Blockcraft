@@ -127,8 +127,10 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 	calm = 0.0
 	health -= Combat.damage_after_armor(amount, 0.0, strength)
 	Combat.show_health(_health_bar, health / max_health, village)
-	Sounds.at("building_destroyed" if health <= 0.0 else "hit_building", global_position)
+	if Sounds.at("building_destroyed" if health <= 0.0 else "hit_building", global_position) and health > 0.0 and attacker != null:
+		Effects.knock(get_aim_aabb(), attacker.global_position + Vector3.UP)
 	if health <= 0.0:
+		Effects.collapse(_model, get_aim_aabb())
 		if village != null:
 			village.remove_building(self)
 		destroyed.emit()
@@ -167,6 +169,7 @@ func demolish() -> Dictionary:
 	else:
 		Sounds.ui("build")
 	health = 0.0
+	Effects.collapse(_model, get_aim_aabb())
 	village.remove_building(self)
 	queue_free()
 	return back

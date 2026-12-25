@@ -152,6 +152,8 @@ func test_without_a_world_nothing_happens() -> void:
 	Effects.blast(Vector3.ZERO, 3.0, Color.ORANGE)
 	Effects.trail(Vector3.ZERO)
 	Effects.stick(figure)
+	Effects.knock(AABB(Vector3.ZERO, Vector3.ONE), Vector3.UP)
+	Effects.collapse(figure, AABB(Vector3.ZERO, Vector3.ONE))
 	assert_bool(_shines(figure)).is_false()
 	assert_object(figure.get_parent()).is_same(self)
 	add_child(_effects)
@@ -207,6 +209,53 @@ func _camera(at: Vector3) -> Camera3D:
 	camera.position = at
 	camera.make_current()
 	return camera
+
+
+func _hut(village: Village, as_site: bool) -> Building:
+	var hut: Building = BuildMode.BUILDING_SCENE.instantiate()
+	add_child(hut)
+	hut.setup("hut", GameData.load_json(GameData.BUILDINGS_PATH)["hut"], Vector3i.ZERO, as_site, village)
+	village.buildings.append(hut)
+	return hut
+
+
+## Ein Haus ist im selben Bild weg, ob zerstört oder abgerissen, fertig oder nicht. Was versinkt, ist nur noch sein Modell.
+func test_a_house_sinks_into_its_dust() -> void:
+	var village := Village.new(2)
+	for way: String in ["destroyed", "site destroyed", "site torn down"]:
+		var hut: Building = _hut(village, way != "destroyed")
+		var model: Node3D = hut._model
+		var stood: float = model.global_position.y
+		_effects._next = [0, 0]
+		if way == "site torn down":
+			hut.demolish()
+		else:
+			hut.take_damage(1e6)
+		assert_array(village.buildings).override_failure_message(way).is_empty()
+		assert_bool(hut.is_queued_for_deletion()).is_true()
+		assert_object(model.get_parent()).is_same(_effects)
+		assert_array(model.find_children("*", "CollisionObject3D", true, false)).is_empty()
+		assert_float(model.global_position.y).is_equal_approx(stood, 0.001)
+		assert_array(_effects._next).is_equal([24, 24] as Array[int])
+		for tween: Tween in get_tree().get_processed_tweens():
+			tween.custom_step(Effects.SINKING - 0.01)
+		assert_float(model.global_position.y).is_less(stood - hut._top + 0.1)  # gleich ist es ganz unter der Erde
+		assert_bool(model.is_queued_for_deletion()).is_false()
+		for tween: Tween in get_tree().get_processed_tweens():
+			tween.custom_step(0.02)
+		assert_bool(model.is_queued_for_deletion()).override_failure_message(way).is_true()
+
+
+## Jeder Treffer, den man hört, staubt an der Seite, von der er kam.
+func test_a_house_splinters_where_it_was_hit() -> void:
+	_camera(Vector3(0, 2, 8))
+	var hut: Building = auto_free(_hut(Village.new(2), false))
+	hut.take_damage(1.0)
+	assert_array(_effects._next).is_equal([0, 0] as Array[int])  # niemand hat geschlagen
+	await get_tree().process_frame  # der Knoten der Töne hängt erst jetzt im Spiel
+	OS.delay_msec(100)  # so lange schweigt der Ton nach dem ersten Schlag
+	hut.take_damage(1.0, auto_free(_figure(Vector3(1.0, 0.0, 6.0))))
+	assert_array(_effects._next).is_equal([3, 1] as Array[int])
 
 
 ## Ein Krater nimmt bis zu 65 Blöcke auf einmal weg. Es entsteht trotzdem kein Knoten und kein Teilchen mehr, als es geben darf.

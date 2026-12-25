@@ -298,6 +298,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Splitter und Wolken sind je ein fester Vorrat (`MultiMesh`). Das Programm schreibt beim Losfliegen einmal Ort, Richtung und Zeit, den Flug rechnet die
   Grafikkarte (`assets/effects/`). Sind alle unterwegs, geht das älteste.
 - `Sounds.at` und `Sounds.ui` sagen zurück, ob der Ton kam, und nur dann fliegen Splitter: Bild und Ton gehören zusammen.
+- Besiegte und zerstörte Häuser sind am Bildende weg. Vorher geben sie ihre Gestalt oder ihr Modell an `Effects.fall` und `Effects.collapse` ab.
 - Ein Splitter trägt ein Stück vom Bild seines Blocks (`BlockLibrary.any_side`), die Staubwolke hat `"color"` aus `data/blocks.json`.
   In `cracks.png` sagt die Helligkeit eines Punkts, ab welchem Fortschritt er ein Riss ist.
 - Eine Figur und alle Explosionen zusammen blitzen höchstens alle 0,35 s (`Figure.FLASH_PAUSE`).

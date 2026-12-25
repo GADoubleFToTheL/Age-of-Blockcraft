@@ -20,6 +20,9 @@ const DEEP: float = 0.25  ## … und so tief seine Spitze
 const GRAVITY: float = 16.0  ## Blöcke je Sekunde², wie in splinter.gdshader
 const SLANT: float = deg_to_rad(40.0)  ## so schräg steckt er im Boden
 const SHINING: float = 0.5  ## so lange leuchtet eine Explosion, wie ihr Feuer
+const SINKING: float = 0.7  ## so viele Sekunden versinkt ein Haus in seinem Staub
+const WOOD: Dictionary = {"color": "#b3865a", "texture": "log_top"}  ## Splitter eines Hauses sehen aus wie frisches Holz …
+const DUST := Color("#b9aa92")  ## … und das ist sein Staub
 
 static var _node: Effects
 
@@ -146,6 +149,42 @@ func _shatter(middle: Vector3, block: Dictionary) -> void:
 		_splinter(block, at, off * randf_range(2.0, 4.5) + Vector3.UP * randf_range(1.0, 2.6), randf_range(0.08, 0.17), 1.0, at.y - ground)
 	for i: int in 0 if thin else 2:
 		_throw(PUFF, middle + _any(0.2), _any(0.8), 1.3, 0.6, 0.5, _shade(dust, 0.05), 0.0, ground)
+
+
+## Ein Haus (box) ist getroffen: Dort, wo es dem bei from am nächsten ist, fliegen Splitter und Staub. Auch nur rufen, wenn der Ton kam.
+static func knock(box: AABB, from: Vector3) -> void:
+	chips(box, from, WOOD, 3)
+	if _node != null:
+		_node._throw(PUFF, from.clamp(box.position, box.end), _any(0.5), 1.0, 0.6, 0.6, _shade(DUST, 0.08), 0.0, box.position.y)
+
+
+## Ein Haus (box) stürzt ein: Sein Modell neigt sich und versinkt in seinem Staub. null = Es hat keins, dann staubt es nur.
+static func collapse(model: Node3D, box: AABB) -> void:
+	if _node == null:
+		return
+	var foot: float = box.position.y
+	var middle: Vector3 = box.get_center()
+	var half: Vector3 = box.size / 2.0
+	var width: float = clampf(maxf(half.x, half.z) * 1.5, 2.0, 5.0)
+	for i: int in 16:  # schießt ringsum am Fuß heraus
+		var out: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + randf()) / 16.0)
+		var at: Vector3 = Vector3(middle.x, foot + width * 0.2, middle.z) + (out * 2.0 * half).clamp(-half, half)
+		_node._throw(PUFF, at, out * randf_range(1.5, 3.5), width * randf_range(0.8, 1.2), randf_range(1.2, 1.9), 0.9, _shade(DUST, 0.08),
+			randf_range(0.0, 0.25), foot)
+	for i: int in 8:
+		_node._throw(PUFF, middle + half * Vector3(randf_range(-0.7, 0.7), randf_range(-0.7, 0.4), randf_range(-0.7, 0.7)), _any(0.6),
+			width * randf_range(0.8, 1.2), randf_range(1.0, 1.6), 0.85, _shade(DUST, 0.08), randf_range(0.05, 0.4), foot)
+	for i: int in 24:
+		var off := half * Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 0.6), randf_range(-1.0, 1.0))
+		_node._splinter(WOOD, middle + off, (off * Vector3(1.0, 0.0, 1.0)).normalized() * randf_range(1.5, 4.0) + Vector3.UP * randf_range(1.0, 3.0),
+			randf_range(0.1, 0.24), 1.3, middle.y + off.y - foot)
+	if model == null:
+		return
+	model.reparent(_node)
+	var sink: Tween = _node.create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	sink.tween_property(model, "position:y", model.position.y - box.size.y - 0.3, SINKING)
+	sink.tween_property(model, "rotation", model.rotation + Vector3(deg_to_rad(5.0), 0.0, deg_to_rad(-7.0)), SINKING)
+	sink.chain().tween_callback(model.queue_free)
 
 
 ## Explosion, radius = so weit reicht der Schaden: ein heller Ball, dann Feuer, das zu Rauch wird, Funken und ein Licht.

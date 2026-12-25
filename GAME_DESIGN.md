@@ -436,6 +436,8 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   Risse, sie ist mit einem Schlag weg.
 - **Explosion:** ein heller Ball und Licht, dann Feuer, das zu Rauch wird, dazu Funken und Brocken aus dem Krater. Rakete und Feuerkugel ziehen eine Rauchspur.
   Dicht vor den Augen wird Rauch durchsichtig, und das Bild wackelt nicht.
+- **Haus:** Getroffen splittert und staubt es an der Seite, von der der Schlag kam. Zerstört oder abgerissen neigt es sich und versinkt in 0,7 Sekunden in
+  seinem Staub, eine Baustelle ebenso. Im Spiel ist es sofort weg: Platz und Weg sind frei.
 - **Daneben:** Pfeil und Speer stecken noch sechs Sekunden im Block oder Boden, bis er weg ist oder die Zeit um.
 - Eine Figur blitzt höchstens alle 0,35 Sekunden, egal wie viele auf sie einschlagen, und alle Explosionen zusammen ebenso: Schneller als dreimal je Sekunde
   darf nichts blinken.

@@ -102,6 +102,8 @@ TREFFER, ABBAU UND EXPLOSIONEN SIEHT MAN JETZT (neu)
   danebengehen, bleiben kurz stecken.
 - Wer getroffen wird, blitzt kurz auf und zuckt weg, Freund und Feind.
 - Wer besiegt ist, kippt um, liegt kurz da und verblasst.
+- Häuser splittern, wo man sie trifft, und stürzen in einer Staubwolke ein,
+  statt einfach zu verschwinden. Beim Abreißen auch.
 - Wirst du selbst getroffen, wird der Bildrand kurz rot. Das Bild wackelt nicht.
 - Wirst du besiegt, wird es kurz schwarz. Danach stehst du an deinem Lager.
 
