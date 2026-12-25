@@ -45,7 +45,7 @@ Heilergrün auf Grün, Gelb auf Bernstein, Rosa auf Rot: Motiv fast weiß im Ker
 - **Licht** wie oben, die Volksfarbe ist das Blau des Spielers. Das Motiv füllt 0.92 des Bilds, damit es in 40 bis 64 Punkten groß genug ist.
 - **Gebäude** schräg von rechts oben, ganz im Bild. **Einheiten** vom Gürtel an, die Waffe ganz im Bild. **Klassen** nur Kopf und Brust: Sie stehen im Spiel am kleinsten.
 - Personen enden unten im Bogen wie eine Büste. Gerade abgeschnitten sehen sie ausgerissen aus.
-- Eine lange Waffe macht die Person klein. Der Speer rutscht deshalb für das Foto durch die Faust (`SPEAR_GRIP`), die Spitze steht nur knapp über dem Kopf.
+- Eine lange Waffe macht die Person klein. Der Speer rutscht deshalb für das Foto durch die Faust (`SLIDE`), die Spitze steht nur knapp über dem Kopf. Die Armbrust ist gekippt (`ROLL`): Flach gehalten wäre ihr Bogen ein breiter Strich.
 
 ## Verboten
 Verläufe über Kanten hinweg · Zufallsrauschen als Oberfläche · gerade Reihen aus gleichen Teilen · Schrift, Rahmenlinien, Funkelsterne · reines Schwarz oder Weiß als Fläche · eigene Farben neben den Werkstoffen · erkennbare Formen aus anderen Spielen.
