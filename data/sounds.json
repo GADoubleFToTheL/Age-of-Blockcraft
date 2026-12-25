@@ -85,6 +85,7 @@
 	"enchant": {"files": ["enchant"], "volume": -4},
 	"research_done": {"files": ["research_done"], "volume": 0},
 	"milestone": {"files": ["milestone"], "volume": -1},
+	"chest": {"files": ["chest_1", "chest_2", "chest_3"], "volume": 2.5, "pitch": 1.05, "range": 30},
 	"level_up": {"files": ["level_up"], "volume": -5},
 	"heal": {"files": ["heal"], "volume": -6, "pitch": 1.05},
 	"great_heal": {"files": ["great_heal"], "volume": -4},

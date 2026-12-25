@@ -36,7 +36,7 @@ Alles Lizenz Creative Commons Zero (CC0) – frei verwendbar, auch verändert, N
 Die Töne in assets/sounds/ wurden geschnitten, teils gemischt (z. B. Explosion aus Kanone und Donner) und auf gleiche Lautstärke gebracht.
 
 - Schüsse: „The Free Firearm Sound Library“ (https://opengameart.org/content/the-free-firearm-sound-library)
-- Schläge, Würfe, Armbrust, Kanone, Tor, Steine, Holz, Metall, Explosionen: rubberduck – „100 CC0 SFX“ (https://opengameart.org/content/100-cc0-sfx),
+- Schläge, Würfe, Armbrust, Kanone, Tor, Kiste, Steine, Holz, Metall, Explosionen: rubberduck – „100 CC0 SFX“ (https://opengameart.org/content/100-cc0-sfx),
   „100 CC0 SFX #2“ (https://opengameart.org/content/100-cc0-sfx-2), „25 CC0 bang / firework SFX“
   (https://opengameart.org/content/25-cc0-bang-firework-sfx), „80 CC0 RPG SFX“ (https://opengameart.org/content/80-cc0-rpg-sfx)
 - Fähigkeiten der Klassen: Feuer aus „80 CC0 RPG SFX“; alle übrigen (Heilen, Segen, Frost, Horn, Stufenaufstieg …) und die Alarmglocke
