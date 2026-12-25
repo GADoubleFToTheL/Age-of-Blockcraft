@@ -29,9 +29,12 @@ func test_block_without_picture_keeps_its_colour() -> void:
 		var cube := library.models[library.get_model_index_from_resource_name(id)] as VoxelBlockyModelCube
 		assert_that(cube.color).override_failure_message("%s hat nicht seine Farbe" % id).is_equal(Color(blocks[id]["color"]))
 		assert_that(cube.get_tile(VoxelBlockyModel.SIDE_POSITIVE_Y)).is_equal(Vector2i.ZERO)  # das weiße Feld
+		assert_int(BlockLibrary.any_side(blocks[id])).is_equal(0)  # ebenso seine Splitter
 	var stone := library.models[library.get_model_index_from_resource_name("stone")] as VoxelBlockyModelCube
 	assert_that(stone.color).is_equal(Color.WHITE)
 	assert_that(stone.get_tile(VoxelBlockyModel.SIDE_POSITIVE_Y)).is_not_equal(Vector2i.ZERO)
+	assert_int(BlockLibrary.any_side(blocks["stone"])).is_equal(stone.get_tile(VoxelBlockyModel.SIDE_POSITIVE_Y).x)
+	assert_int(BlockLibrary.picture_stack().get_layers()).is_greater(1)
 
 
 func test_block_faces_come_from_the_data() -> void:

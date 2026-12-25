@@ -66,6 +66,8 @@ func _add_pool(kind: int) -> void:
 	look.shader = load("res://assets/effects/%s.gdshader" % ["splinter", "puff"][kind])
 	if kind == PUFF:
 		look.set_shader_parameter("picture", load("res://assets/effects/smoke.png"))
+	else:
+		look.set_shader_parameter("pictures", BlockLibrary.picture_stack())
 	var pool := MultiMesh.new()
 	pool.transform_format = MultiMesh.TRANSFORM_3D
 	pool.use_colors = true
@@ -118,13 +120,12 @@ static func fall(figure: Figure) -> void:
 static func chips(box: AABB, from: Vector3, block: Dictionary, many: int) -> void:
 	if _node == null or not _node._is_near(box.get_center()):
 		return
-	var color := Color(block.get("color", "#ff00ff"))
 	var at: Vector3 = from.clamp(box.position, box.end)
 	var out: Vector3 = at.direction_to(from)
 	var drop: float = at.y - _node._ground_under(at + out * 0.3)
 	for i: int in many:
-		_node._throw(CHIP, at + _any(0.12), out * randf_range(1.2, 2.4) + _any(1.0) + Vector3.UP * randf_range(0.8, 2.0),
-			randf_range(0.05, 0.09), 0.8, drop, _shade(color, 0.14))
+		_node._splinter(block, at + _any(0.12), out * randf_range(1.2, 2.4) + _any(1.0) + Vector3.UP * randf_range(0.8, 2.0),
+			randf_range(0.05, 0.09), 0.8, drop)
 
 
 ## Ein Block ist weg: Er zerspringt und staubt. Verschwinden viele zugleich, sieht man es nur bei ein paar davon, über den Krater verteilt.
@@ -136,15 +137,15 @@ static func burst(cell: Vector3i, block: Dictionary) -> void:
 
 
 func _shatter(middle: Vector3, block: Dictionary) -> void:
-	var color := Color(block.get("color", "#ff00ff"))
+	var dust: Color = Color(block.get("color", "#ff00ff")).lerp(Color("#d8cdb8"), 0.4)
 	var ground: float = _ground_under(middle)
 	var thin: bool = block.has("model")  # eine Fackel: wenige Späne aus ihrem Stiel, kein Staub
 	for i: int in 4 if thin else 12:
 		var off := Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * (Vector3(0.3, 1.0, 0.3) if thin else Vector3.ONE)
 		var at: Vector3 = middle + off * 0.8
-		_throw(CHIP, at, off * randf_range(2.0, 4.5) + Vector3.UP * randf_range(1.0, 2.6), randf_range(0.08, 0.17), 1.0, at.y - ground, _shade(color, 0.14))
+		_splinter(block, at, off * randf_range(2.0, 4.5) + Vector3.UP * randf_range(1.0, 2.6), randf_range(0.08, 0.17), 1.0, at.y - ground)
 	for i: int in 0 if thin else 2:
-		_throw(PUFF, middle + _any(0.2), _any(0.8), 1.3, 0.6, 0.5, _shade(color.lerp(Color("#d8cdb8"), 0.4), 0.05), 0.0, ground)
+		_throw(PUFF, middle + _any(0.2), _any(0.8), 1.3, 0.6, 0.5, _shade(dust, 0.05), 0.0, ground)
 
 
 ## Explosion, radius = so weit reicht der Schaden: ein heller Ball, dann Feuer, das zu Rauch wird, Funken und ein Licht.
@@ -182,13 +183,13 @@ func _hurl(at: Vector3, radius: float) -> void:
 		var up: float = randf_range(5.0, 10.0)
 		var out: Vector3 = (start - at) * randf_range(1.0, 2.5)
 		var ground: float = _ground_under(start + out * 2.0 * up / GRAVITY)
-		_throw(CHIP, start, out + Vector3.UP * up, randf_range(0.12, 0.26), 1.6, start.y - ground, _shade(Color(entry[1].get("color", "#ff00ff")), 0.14))
+		_splinter(entry[1], start, out + Vector3.UP * up, randf_range(0.12, 0.26), 1.6, start.y - ground)
 
 
 ## Eine kleine Rauchwolke hinter einer Rakete oder Feuerkugel.
 static func trail(at: Vector3) -> void:
 	if _node != null:
-		_node._throw(PUFF, at, _any(0.2), 0.7, 0.7, 0.75, _shade(Color("#b9b1a8"), 0.06))
+		_node._throw(PUFF, at, _any(0.2), 0.7, 0.7, 0.75, _shade(Color("#b9b1a8"), 0.06), 0.0, -1000.0)
 
 
 ## Ein Geschoss, das danebenging, bleibt noch stecken. Nur sein Aussehen wandert hierher, es selbst endet wie jedes andere.
@@ -258,13 +259,19 @@ func _sticks(stuck: Stuck, delta: float) -> bool:
 	return false
 
 
+## Ein Splitter von diesem Block: Er trägt ein Stück von seinem Bild, ohne Bild seine Farbe. Zahlen wie bei _throw.
+func _splinter(block: Dictionary, at: Vector3, speed: Vector3, size: float, life: float, drop: float) -> void:
+	var side: int = BlockLibrary.any_side(block)
+	_throw(CHIP, at, speed, size, life, drop, _shade(Color.WHITE if side > 0 else Color(block.get("color", "#ff00ff")), 0.14), 0.0, side)
+
+
 ## Schickt ein Teilchen los; was die Zahlen bedeuten, lesen die beiden Shader genau so wieder heraus. size in Blöcken, life in Sekunden.
 ## last: beim Splitter, wie viele Blöcke tiefer er liegen bleibt, bei der Wolke ihre Deckkraft. color.a: 0 = matt, ab 1 = glüht.
-## ground: Höhe des Bodens, zu dem hin eine Wolke ausläuft.
-func _throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0, ground: float = -1000.0) -> void:
+## more: beim Splitter der Platz seines Bildes (BlockLibrary.any_side), bei der Wolke die Höhe des Bodens, zu dem hin sie ausläuft.
+func _throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0, more: float = 0.0) -> void:
 	var i: int = _next[kind]
 	_next[kind] = (i + 1) % MOST[kind]
-	_pools[kind].set_instance_transform(i, Transform3D(Vector3(size, ground, 0.0), Vector3(0.0, life, 0.0), Vector3(0.0, 0.0, maxf(last, 0.01)), at))
+	_pools[kind].set_instance_transform(i, Transform3D(Vector3(size, more, 0.0), Vector3(0.0, life, 0.0), Vector3(0.0, 0.0, maxf(last, 0.01)), at))
 	_pools[kind].set_instance_color(i, color.srgb_to_linear())
 	_pools[kind].set_instance_custom_data(i, Color(speed.x, speed.y, speed.z, _now + delay))
 	_until[kind] = maxf(_until[kind], _now + delay + life)

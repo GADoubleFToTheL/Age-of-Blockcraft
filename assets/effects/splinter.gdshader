@@ -3,8 +3,11 @@ render_mode skip_vertex_transform, shadows_disabled;
 // Splitter: Den ganzen Flug rechnet die Grafikkarte, das Programm sagt nur, wo, wohin und wann er losfliegt (Effects._throw).
 #include "res://assets/skylight.gdshaderinc"
 const float GRAVITY = 16.0;
+const float PIECE = 0.25; // so viel vom Bild des Blocks zeigt eine Seite
 uniform float now; // Uhr der Effekte, steht im Esc-Menü
+uniform sampler2DArray pictures : source_color, filter_linear_mipmap, repeat_disable; // Bilder der Blöcke, Feld 0 ist weiß
 varying vec3 place;
+varying flat float picture;
 
 void vertex() {
 	float age = now - INSTANCE_CUSTOM.w;
@@ -12,16 +15,19 @@ void vertex() {
 	float up = INSTANCE_CUSTOM.y;
 	float air = clamp(age, 0.0, (up + sqrt(up * up + 2.0 * GRAVITY * MODEL_MATRIX[2].z)) / GRAVITY); // danach liegt er
 	float size = MODEL_MATRIX[0].x * (age < 0.0 ? 0.0 : 1.0 - smoothstep(0.7 * life, life, age));
-	vec2 turn = air * vec2(9.0, 7.0) + vec2(float(INSTANCE_ID % 7), float(INSTANCE_ID % 5));
+	vec2 number = vec2(float(INSTANCE_ID % 7), float(INSTANCE_ID % 5));
+	vec2 turn = air * vec2(9.0, 7.0) + number;
 	mat3 spin = mat3(vec3(cos(turn.x), 0.0, -sin(turn.x)), vec3(0.0, 1.0, 0.0), vec3(sin(turn.x), 0.0, cos(turn.x)))
 		* mat3(vec3(1.0, 0.0, 0.0), vec3(0.0, cos(turn.y), sin(turn.y)), vec3(0.0, -sin(turn.y), cos(turn.y)));
 	place = MODEL_MATRIX[3].xyz + INSTANCE_CUSTOM.xyz * air - vec3(0.0, 0.5 * GRAVITY * air * air, 0.0) + spin * VERTEX * size;
+	picture = MODEL_MATRIX[0].y;
+	UV = 0.5 + PIECE * ((abs(NORMAL.y) > 0.5 ? VERTEX.xz : abs(NORMAL.x) > 0.5 ? VERTEX.zy : VERTEX.xy) + number * vec2(0.3, 0.45) - 0.9); // eher aus der Mitte: Dort liegt das Erz
 	VERTEX = (VIEW_MATRIX * vec4(place, 1.0)).xyz;
 	NORMAL = (VIEW_MATRIX * vec4(spin * NORMAL, 0.0)).xyz;
 }
 
 void fragment() {
-	ALBEDO = by_night(COLOR.rgb);
+	ALBEDO = by_night(COLOR.rgb * texture(pictures, vec3(UV, picture)).rgb);
 	EMISSION = COLOR.rgb * COLOR.a * 2.0; // Funken glühen
 	AO = skylight(place);
 	ROUGHNESS = 1.0;

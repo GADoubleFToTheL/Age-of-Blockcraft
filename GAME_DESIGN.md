@@ -416,8 +416,9 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein Ziel und
   belegt keinen Platz im Dorf.
 - **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich am Lager wieder.
-- **Abbauen:** Auf dem Block wachsen Risse, und bei jedem Schlag fliegen Splitter in seiner Farbe: vier mit dem passenden Werkzeug, sonst zwei. Ist er weg,
-  zerspringt er und staubt kurz. Bei den Leuten im Dorf sieht man es auch, aber nur aus der Nähe. Eine Fackel bekommt keine Risse, sie ist mit einem Schlag weg.
+- **Abbauen:** Auf dem Block wachsen Risse, und bei jedem Schlag fliegen Splitter, die aussehen wie ein Stück von ihm: vier mit dem passenden Werkzeug, sonst
+  zwei. Ist er weg, zerspringt er und staubt kurz in seiner Farbe. Bei den Leuten im Dorf sieht man es auch, aber nur aus der Nähe. Eine Fackel bekommt keine
+  Risse, sie ist mit einem Schlag weg.
 - **Explosion:** ein heller Ball und Licht, dann Feuer, das zu Rauch wird, dazu Funken und Brocken aus dem Krater. Rakete und Feuerkugel ziehen eine Rauchspur.
   Dicht vor den Augen wird Rauch durchsichtig, und das Bild wackelt nicht.
 - **Daneben:** Pfeil und Speer stecken noch sechs Sekunden im Block oder Boden, bis er weg ist oder die Zeit um.
