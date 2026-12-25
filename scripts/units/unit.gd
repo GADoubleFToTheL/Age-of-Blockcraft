@@ -566,6 +566,8 @@ func _give_up() -> void:
 	if _state == State.MOVE:
 		_state = State.IDLE  # kommt nicht hin: bleibt stehen, wo er ist
 		_post = null
+	elif _state == State.ATTACK and _chases and _distance_to_foe(global_position, Combat.box_of(_foe)) > _sight:
+		_end_fight()  # er steht z. B. auf einer Mauer, und der andere ist längst fort
 	elif _state == State.FOLLOW or _state == State.BUILD or _state == State.ATTACK or _state == State.FLEE:
 		_start_walk(_state)  # Befehl nicht vergessen: weiter versuchen
 

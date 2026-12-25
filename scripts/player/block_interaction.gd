@@ -440,6 +440,7 @@ func _place_selected() -> void:
 		_refuse("Jemand steht im Weg")  # egal, wem er gehört: Er klemmte im Block fest und fiele mit dem nächsten durch die Welt. Unter den Füßen ist Platz (-0.01: sie schwanken)
 		return
 	world.place(cell, block_name)
+	_player.swing()
 	_inventory.remove_from_slot(_inventory.selected)
 
 

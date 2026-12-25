@@ -706,12 +706,11 @@ func _swing_to(part: float) -> void:
 	_place_arm()
 
 
-## Mündungsfeuer an der Schusswaffe in der Hand, in der Ich-Sicht oder an der Figur – je nachdem, was gerade zu sehen ist.
+## Ein Schuss: Die Hand ruckt zurück, und Schusswaffen (size über 0, der Bogen nicht) zeigen Mündungsfeuer, in der Ich-Sicht oder an der Figur.
 func flash(size: float) -> void:
 	MuzzleFlash.fire(_held, _muzzle, size, true)
-	if size > 0.0:
-		_sway.position.z += 0.05
-		_sway.rotation.x += deg_to_rad(4.0)
+	_sway.position.z += 0.05
+	_sway.rotation.x += deg_to_rad(4.0)
 	if _figure != null:
 		_figure.flash(size)
 

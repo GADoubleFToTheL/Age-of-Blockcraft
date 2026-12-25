@@ -252,6 +252,26 @@ func test_whoever_lets_go_carries_on_with_his_task() -> void:
 	village.enemies.clear()
 
 
+## Wer nicht zu seinem Gegner kommt (z. B. oben auf einer Mauer), behält ihn nur, solange er ihn sieht. Sonst wartete er auf ihn, während andere
+## neben ihm angreifen. Ein Befehl gilt weiter.
+func test_whoever_is_stuck_forgets_a_foe_out_of_sight() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var guard: Villager = _unit(village, FIGHTER, Vector3.ZERO, WallWorld.new(auto_free(VoxelTerrain.new())))
+	var runaway: Villager = _unit(enemy, ARCHER, Vector3(8, 0, 0))
+	guard._look_out()
+	guard._give_up()
+	assert_object(guard.foe()).is_same(runaway)
+	runaway.global_position.x = 20.0
+	guard._give_up()
+	assert_object(guard.foe()).is_null()
+	guard.order_attack(runaway)
+	guard._give_up()
+	assert_object(guard.foe()).is_same(runaway)
+	village.enemies.clear()
+
+
 ## Wer ohne Fernwaffe auf ein Haus einschlägt, kommt auch an eines auf einem Sockel heran, aber nicht an jemanden, der dort oben steht.
 func test_a_house_on_a_mound_is_within_reach() -> void:
 	var village := Village.new(5)
