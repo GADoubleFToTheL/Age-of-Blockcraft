@@ -196,11 +196,12 @@ func show_selection_box(rect: Rect2) -> void:
 
 
 ## Was ein Gebäude bringt: "description" aus buildings.json, die Zahlen dazu aus denselben Daten.
-static func about_text(data: Dictionary, items: Dictionary) -> String:
+static func about_text(data: Dictionary, items: Dictionary, village: Village = null) -> String:
 	var work: Dictionary = data.get("recipe", data.get("convert", {}))
+	var points: float = float(data.get("research_per_second", 0.0))
 	return String(data.get("description", "")).format({
 		"places": int(data.get("population", 0)), "people": (data.get("spawns", []) as Array).size(),
-		"points": roundi(float(data.get("research_per_second", 0.0)) * 60.0), "range": roundi(float(data.get("attack_range", 0.0))),
+		"points": roundi((points if village == null else village.stat("research_speed", points)) * 60.0), "range": roundi(float(data.get("attack_range", 0.0))),
 		"input": BuildMode.cost_text(work.get("input", {}), items), "output": BuildMode.cost_text(work.get("output", {}), items),
 		"seconds": roundi(float(work.get("seconds", 0.0)))})
 
@@ -380,7 +381,7 @@ func _point_at(building_id: String) -> void:
 	_about.visible = not building_id.is_empty()
 	if _about.visible:
 		($Bottom/About/Lines/Head/Name as Label).text = String(_buildings[building_id].get("name", "?"))
-		($Bottom/About/Lines/Text as Label).text = Controls.fill(about_text(_buildings[building_id], _items))
+		($Bottom/About/Lines/Text as Label).text = Controls.fill(about_text(_buildings[building_id], _items, _village))
 		_refresh_build_bar()
 
 

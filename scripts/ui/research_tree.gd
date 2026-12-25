@@ -54,7 +54,7 @@ var _info: Label
 var _news: Dictionary[String, String] = {}  ## Forschung -> news_of
 var _pointed: String = ""  ## Kachel unter der Maus: id, ADVANCE oder RESPEC
 var _asked: String = ""  ## Seite einer Wahl, die schon einmal angeklickt ist: Der nächste Klick gilt für immer
-var _asked_at: int = 0  ## Uhrzeit davon in Millisekunden
+var _asked_at: int = 0  ## Uhrzeit des letzten Klicks darauf in Millisekunden
 var _refresh_queued: bool = false
 
 
@@ -77,7 +77,9 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 	_frame.custom_minimum_size = WINDOW
 	_frame.head.add_theme_constant_override("separation", 14)
 	if hero == null:
-		_points = _add_amount("Forschungspunkte", load("res://assets/ui/points.png"))
+		var rare: Array = items.values().filter(func(item: Dictionary) -> bool: return float(item.get("research_value", 0.0)) > 0.0)
+		_points = _add_amount("Forschungspunkte bringen die Denkerhütte, Ziele und\nseltene Rohstoffe im Dorf-Vorrat (%s)" % ", ".join(
+			rare.map(func(item: Dictionary) -> String: return item["name"])), load("res://assets/ui/points.png"))
 		for item_id: String in ["mana", "crystal"] if magic else []:
 			_amounts[item_id] = _add_amount(items[item_id]["name"], ItemSlot.icon_of(items[item_id]))
 		var data: Array = [GameData.BUILDINGS_PATH, GameData.UNITS_PATH, GameData.RECIPES_PATH].map(GameData.load_json)
@@ -272,9 +274,13 @@ static func news_of(tech_id: String, buildings: Dictionary, units: Dictionary, r
 	const NUMBERS: Array[String] = ["zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf"]
 	var needs_it := func(entry: Dictionary) -> bool: return entry.get("requires_tech", "") == tech_id
 	var names: Array = (buildings.values() + units.values()).filter(needs_it).map(func(entry: Dictionary) -> String: return entry["name"])
-	var made: Array = recipes.values().filter(needs_it).map(func(recipe: Dictionary) -> String: return items[recipe["result"]["item"]]["name"])
+	var made: Array = []
+	for recipe: Dictionary in recipes.values().filter(needs_it):
+		var item_name: String = items[recipe["result"]["item"]]["name"]
+		if not item_name in made:  # Glas gibt es auf zwei Arten
+			made.append(item_name)
 	var rest: int = made.size() - 1
-	if rest > 1:  # alle fünf Werkzeuge einer Stufe füllten die Zeile
+	if rest > 3:  # alle fünf Werkzeuge einer Stufe füllten die Zeile
 		made = [made[0], "%s weitere Rezepte" % (NUMBERS[rest - 2] if rest - 2 < NUMBERS.size() else str(rest))]
 	return "" if names.is_empty() and made.is_empty() else " Neu: %s." % Research.listed(names + made)
 
@@ -444,11 +450,11 @@ func _enable_board(board: PictureButton, on: bool) -> void:
 ## Ein Klick erforscht. „Eins von beiden“ gilt für immer und braucht zwei, ein Doppelklick zählt als einer.
 func _choose(id: String) -> void:
 	var sure: bool = _asked == id and Time.get_ticks_msec() - _asked_at >= BuildMode.DOUBLE_CLICK
+	_asked_at = Time.get_ticks_msec()  # auch wer schnell weiterklickt, hat die Frage noch nicht gelesen
 	if sure or _research.rivals(id).is_empty():
 		if _research.research(id, _village, _inventory):
 			Sounds.ui("research_done")
 	elif _asked != id:
-		_asked_at = Time.get_ticks_msec()
 		Sounds.ui("click")
 		_ask(id)
 

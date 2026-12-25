@@ -131,6 +131,26 @@ func test_input_actions_exist() -> void:
 		assert_bool(InputMap.has_action(action)).override_failure_message("Input-Action '%s' fehlt" % action).is_true()
 
 
+## Beim Spielen prüft Godot das nicht, erst beim Einlesen lehnt es den Shader ab.
+func test_global_shader_values_have_the_type_from_the_project() -> void:
+	var line := RegEx.create_from_string("(?m)^\\s*global\\s+uniform\\s+(\\w+)\\s+(\\w+)")
+	var folders: Array[String] = ["res://assets"]
+	var found: int = 0
+	while not folders.is_empty():
+		var folder: String = folders.pop_back()
+		for inner: String in DirAccess.get_directories_at(folder):
+			folders.append(folder.path_join(inner))
+		for file: String in DirAccess.get_files_at(folder):
+			if not file.get_extension() in ["gdshader", "gdshaderinc"]:
+				continue
+			for value: RegExMatch in line.search_all(FileAccess.get_file_as_string(folder.path_join(file))):
+				var type: String = ProjectSettings.get_setting("shader_globals/" + value.get_string(2), {}).get("type", "fehlt")
+				assert_str("vec4" if type == "color" else type).override_failure_message("%s: '%s' ist dort %s, in project.godot %s („color“ gilt als vec4)" \
+					% [file, value.get_string(2), value.get_string(1), type]).is_equal(value.get_string(1))
+				found += 1
+	assert_int(found).is_greater(10)
+
+
 func test_job_blocks_are_known_and_unique() -> void:
 	var seen: Dictionary = {}
 	for unit: Dictionary in GameData.load_json(GameData.UNITS_PATH).values():
@@ -237,6 +257,9 @@ func test_trained_units() -> void:
 	for building_id: String in buildings:
 		if String(buildings[building_id].get("opens", "")) == "training":
 			assert_array(TrainWindow.units_at(building_id, units)).override_failure_message("In '%s' wird niemand ausgebildet" % building_id).is_not_empty()
+		if buildings[building_id].has("ranged"):  # Turm
+			for key: String in ["damage", "attack_range", "attack_cooldown", "projectile_speed", "hit_radius"]:
+				assert_float(float(buildings[building_id].merged(buildings[building_id]["ranged"]).get(key, 0.0))).override_failure_message("'%s': '%s' fehlt" % [building_id, key]).is_greater(0.0)
 	var soldiers: int = 0
 	for unit_id: String in units:
 		var unit: Dictionary = units[unit_id]
@@ -739,6 +762,7 @@ func test_building_blocks_are_made_anywhere_and_come_back() -> void:
 		assert_dict(BlockInteraction.get_drop(block)).override_failure_message(id + " kommt nicht zurück").is_equal({"item": id, "amount": 1})
 		assert_str(String(block["required_tool"])).is_equal("none")
 		assert_int(int(block.get("tool_level", 0))).override_failure_message(id + " braucht Werkzeug").is_equal(0)
+		assert_bool(block.get("made", false) == block.get("solid", true)).override_failure_message(id + ": Sammler grüben ihn weg").is_true()
 		assert_str(String(_items[id].get("places_block", ""))).is_equal(id)
 		assert_bool(BlockLibrary.is_textured(block) or block.has("material") or block.has("model")).override_failure_message(id + " ist einfarbig").is_true()
 		var ways: Array = recipes.keys().filter(func(way: String) -> bool: return recipes[way]["result"]["item"] == id)

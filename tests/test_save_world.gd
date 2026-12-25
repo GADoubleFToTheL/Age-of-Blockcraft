@@ -726,6 +726,7 @@ func test_a_house_is_turned_before_it_is_placed() -> void:
 	assert_int(barracks.turn).is_equal(1)
 	assert_that(barracks.size).is_equal(Vector3i(3, 2, 4))
 	assert_bool(barracks.global_transform.is_equal_approx(ghost)).is_true()
+	mode._placed_at = Time.get_ticks_msec()  # auf vollem Rechner ist bis hier schon mehr Zeit vergangen als bei einem Doppelklick
 	await _click(spot)  # Doppelklick beim Setzen: das Fenster der neuen Baustelle bleibt zu
 	await get_tree().process_frame
 	assert_object(player._window).is_null()
@@ -1342,6 +1343,7 @@ func test_victory_ends_a_running_raid() -> void:
 	GameSession.load_save = false
 	var world: Node = WORLD.instantiate()
 	add_child(world)
+	world._last_look = 0.0  # der Einsturz bekommt hier keine Zeit, das Fenster kommt sofort
 	var enemy: Village = world._village.enemies[0]
 	var main: Building = _place(world, enemy, "storehouse", Vector3i(160, 20, 0), true)
 	_place(world, enemy, "hut", Vector3i(170, 20, 0), true)  # solange etwas steht, zeigt die Anzeige dorthin

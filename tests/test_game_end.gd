@@ -48,6 +48,7 @@ func after() -> void:
 func _start(load_save: bool) -> void:
 	GameSession.load_save = load_save
 	_world = WORLD.instantiate()
+	_world._last_look = 0.0  # das Fenster sofort
 	add_child(_world)
 
 
@@ -109,6 +110,23 @@ func test_the_end_shows_what_happened() -> void:
 	_start(true)
 	assert_dict(Wins.all()).is_equal({"mage": ["medium"]})
 	_world.free()
+
+
+## Fällt ein Hauptlager, sieht man erst, wie es einstürzt. Im Esc-Menü läuft diese Zeit nicht ab.
+func test_the_camp_falls_before_the_window_opens() -> void:
+	for own: bool in [false, true]:
+		_start(false)
+		_world._last_look = 0.2
+		var village: Village = _world._village if own else _world._village.enemies[0]
+		_storehouse(village, 10).take_damage(99999.0)
+		assert_str(_world._reported).is_equal("lost" if own else "won")
+		var window: EndWindow = _world._player._hud.end_window
+		for paused: bool in [true, false]:
+			assert_bool(window.visible).is_false()
+			get_tree().paused = paused
+			await get_tree().create_timer(0.4).timeout
+		assert_bool(window.visible).is_true()
+		_world.free()
 
 
 ## In „Schnell“ gewinnt der Aufstieg selbst. Seine Erfahrung hebt die Figur noch vor der Bilanz auf Stufe 2.

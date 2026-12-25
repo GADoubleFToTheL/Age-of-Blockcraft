@@ -51,6 +51,7 @@ BLECH = mit(KETTE, labs=KETTE.labs * [0.90, 1, 1], gloss=0.50, tight=14, grain=f
 HELMSTAHL = werk(["#0c1013", "#222a29", "#424d46", "#6f7a6c", "#b4bca4"], gloss=0.35, tight=12, grain=flecken(0.25, 0.05), grain_by=0.12, edge=0.9)
 HERMELIN = ["#4b4452", "#928a93", "#d3ccc6", "#f6f0e4", "#fffdf6"]
 HARTLEDER = werk(["#170a0c", "#3a1b18", "#643224", "#935436", "#cc9264"], gloss=0.35, tight=12, grain=flecken(0.30, 0.05), grain_by=0.14, edge=0.75)  # Panzer und Kappen aus gehärtetem Leder
+KIESEL = werk(["#1b1d28", "#454751", "#7f7e7c", "#b9b5aa", "#f3ecdc"], grain=flecken(0.12, 0.04), grain_by=0.25, edge=0.6)
 DUNKEL = werk(["#120d14", "#1c151d", "#2a2028", "#3a2e34", "#54464a"], grain=None)
 
 
@@ -963,6 +964,89 @@ def archer():
     kapuze(f, VOLK, seed=6); return f
 
 
+def slinger():
+    """Schleuderer: heller Kittel, darüber quer der dunkle Riemen mit einem offenen Beutel voller Kiesel. Stirnband mit flatternden Enden und Ärmel in der Volksfarbe, braunes Haar (blondes las sich von oben als Strohhut, schwarzes als grauer Stein)."""
+    f = neu()
+    for seite, s in SEITEN.items():
+        schuh = schuh_weich(f, seite, WILDLEDER, GURT, -0.64); hose, _ = bein(f, seite, WOLLE, seed=104, bund=-0.64); rock, t = schoss(f, seite, LEIN, -0.31, 0.022, seed=88)
+        f["leg-" + seite].form(common(auflage(t, lambda u, v: np.abs(v + 0.268) - 0.022, 0.008), lambda p: p[:, 1] - 9), VOLK); bein_huelle(f, seite, schuh, hose[1:2], rock)
+        f["arm-" + seite].huelle(arm(f, seite, VOLK, ton="warm", kurz=-0.33, seed=66, schiene=WILDLEDER if s < 0 else None))  # nur der Wurfarm ist gewickelt
+    g = f["torso"]; _, t = rumpf(f, LEIN, seed=93); g.form(auflage(t, Flaeche([(-0.095, 1.25), (0.095, 1.25), (0.0, 0.90)]), 0.004), VOLK)
+    g.formen([(band(t, [(0.105 * k, 1.25), (0.0, 0.875)], 0.034, 0.012), WOLLE) for k in (1, -1)])
+    g.formen(gurt(t, 0.42, 0.085, vorn=0.292, x=-0.14)); g.huelle(RUMPF + [(0.385, 0.408, 0.298, 0.09), (0.465, 0.404, 0.294, 0.09), (0.466, 0.386, 0.280, 0.08)] + BRUST)
+    for v, k in (("vorn", 1), ("hinten", -1)): g.formen(riemenband(t, [(-0.37 * k, 1.13), (0.0, 0.80), (0.38 * k, 0.45)], 0.105, GURT, 0.030, v))
+    vorher = len(g.teile); x, z = 0.170, 0.360; sack = [(0.215, 0.090, 0.040, 0.03, x, z - 0.015), (0.255, 0.170, 0.085, 0.07, x, z), (0.38, 0.196, 0.108, 0.09, x, z + 0.012), (0.49, 0.168, 0.090, 0.07, x, z + 0.004), (0.545, 0.150, 0.080, 0.06, x, z)]
+    rand = [(0.545, 0.170, 0.098, 0.07, x, z), (0.560, 0.184, 0.110, 0.08, x, z), (0.600, 0.182, 0.108, 0.08, x, z), (0.615, 0.166, 0.092, 0.07, x, z)]
+    stueck(g, sack, WILDLEDER, lambda h: falten(h, 0.55, 0.20, 9, 0.045, 0.05, 5, 1.0), 0.014, huelle=False); stueck(g, rand, GURT, huelle=False); k = rohrform(sack)
+    g.form(naht(k, [[(x - 0.14, 0.520), (x + 0.14, 0.520)]], "vorn", 0.006), FADEN); g.form(ball((x, 0.610, z), (0.155, 0.02, 0.085)), DUNKEL); g.huelle(sack + rand); g.huellen[-1].nur = g.teile[vorher:]
+    for (a, y, c), r, ton in (((x - 0.090, 0.636, z + 0.014), 0.078, [0.86, 1, 1]), ((x + 0.082, 0.632, z + 0.020), 0.074, [0.66, 1, 1]), ((x + 0.006, 0.668, z - 0.030), 0.076, [0.76, 3.0, 3.4])):  # Kiesel, einer davon rötlich
+        stein = g.form(uneven(ball((a, y, c), (r * 1.08, r, r)), lambda p: facets(p, 0.10, 3), 0.006), mit(KIESEL, labs=KIESEL.labs * ton)); g.huelle([(y - r * 0.55, r * 0.92, r * 0.84, r * 0.5, a, c), (y + r * 0.12, r * 1.10, r * 1.02, r * 0.6, a, c), (y + r * 0.72, r * 0.76, r * 0.70, r * 0.4, a, c), (y + r * 1.0, r * 0.28, r * 0.26, r * 0.15, a, c)], ecke=1, unten=False, nur=[stein])
+    stueck(g, [(1.10, 0.300, 0.250, 0.12, 0, 0.02), (1.13, 0.330, 0.300, 0.13, 0, 0.012), (1.205, 0.335, 0.310, 0.14, 0, 0.008), (1.225, 0.310, 0.285, 0.13, 0, 0.008)], LEIN, lambda h: stauch(h, 1.08, 1.24, 1.6, 3), 0.008)
+    gesicht(f, "warm", "#5d7a4a", "braun", sommer=True, nase=0.95, brauenlage=0.05, ohren=False); maehne(f, "braun", 13, unten=0.02, stirn=0.635, scheitel=-0.15); g = f["head"]
+    b = [(0.545, 0.428, 0.428, 0.12), (0.557, 0.450, 0.450, 0.13), (0.655, 0.456, 0.456, 0.13), (0.667, 0.438, 0.438, 0.12)]; k = rohrform(b, kappe=0.008); g.form(uneven(k, auf(k, stauch(k.halb, 0.53, 0.69, 1.5, 5)), 0.006), VOLK); g.huelle(b, oben=False)
+    schief(g, [(-0.055, 0.035, 0.028, 0.02), (-0.03, 0.058, 0.044, 0.03), (0.03, 0.058, 0.044, 0.03), (0.055, 0.035, 0.028, 0.02)], stelle((0.10, 0.605, -0.485), (1, 0.15, 0), (0, 0, -1)), VOLK, ecke=1)  # Knoten hinten, etwas neben der Mitte
+    for a, weg, lang in ((0.13, (0.42, -0.80, -0.40), 0.40), (0.07, (-0.22, -0.88, -0.34), 0.33)): schief(g, [(0.0, 0.032, 0.022, 0.012), (0.10, 0.052, 0.016, 0.010), (lang - 0.02, 0.068, 0.013, 0.006), (lang, 0.060, 0.010, 0.004)], stelle((a, 0.60, -0.49), weg, (0, 0.3, -1)), VOLK, lambda h: falten(h, 0.0, lang, 5, 0.02, 0.03, 3, 1.0), 0.007, ecke=0, unten=False)
+    return f
+
+
+def crossbowman():
+    """Armbrustschütze: breiter Eisenhut mit Stoffband und Schulterkragen in der Volksfarbe, gesteppte Jacke in Waldgrün, vorn an der Hüfte eine große Bolzentasche."""
+    f = neu(); jacke = mit(OLIV, labs=OLIV.labs * [0.94, 1.1, 1.1]); steppen = lambda u, o: lambda h: (lambda s, y, n=round(2 * h / 0.098): np.abs(np.sin(np.pi * n * (s / (2 * h) + 0.5))) ** 0.55 * stufe(y, u, u + 0.05) * stufe(y, o, o - 0.05)); leder = mit(GURT, labs=GURT.labs * [1.12, 1, 1])
+    for seite, s in SEITEN.items():
+        schuh = stiefel(f, seite, STIEFELLEDER, -0.54); hose, _ = bein(f, seite, WOLLE_GRAU, seed=112, bund=-0.54); rock, t = schoss(f, seite, jacke, -0.40, 0.030, seed=98, muster=steppen(-0.350, 0.3))
+        f["leg-" + seite].form(strap(rohrform(rock), (0, -0.375, 0), (0, 1, 0), 0.052, 0.012, 0.006), leder); bein_huelle(f, seite, schuh, hose[1:2], rock)
+        f["arm-" + seite].huelle(arm(f, seite, jacke, GURT, kurz=-0.58, rolle=False, seed=76, muster=steppen(-0.535, -0.02), falte=0.011, schiene=leder))
+    g = f["torso"]; ringe = [(0.14, 0.408, 0.292, 0.08), (0.20, 0.410, 0.294, 0.08), (0.40, 0.390, 0.276, 0.08), (0.62, 0.382, 0.274, 0.08), (0.90, 0.392, 0.282, 0.09), (1.08, 0.392, 0.276, 0.10), (1.16, 0.372, 0.255, 0.11), (1.20, 0.325, 0.210, 0.11)]
+    k = rohrform(ringe); t = g.form(uneven(k, auf(k, steppen(0.0, 1.10)(k.halb)), 0.012), jacke); g.schatten(box((0, 1.62, 0), (0.40, 0.40, 0.40))); glatt = grow(k, 0.002)
+    g.form(band(glatt, [(0.0, 1.2), (0.0, 0.1)], 0.075, 0.014), leder); knoepfe(g, [(0, y, 0.300) for y in (0.54, 0.65, 0.76)], GOLDEN, 0.020)
+    g.formen(gurt(glatt, 0.42, 0.095, 0.026, GURT, vorn=0.292, x=0.15)); g.huelle(RUMPF + [(0.385, 0.412, 0.304, 0.09), (0.470, 0.408, 0.300, 0.09), (0.471, 0.390, 0.288, 0.08)] + BRUST)
+    umhang(f, VOLK, 0.90, zipfel=False, seed=7); g.form(strap(rohrform([(0.86, 0.430, 0.342, 0.12, 0, 0.005), (1.0, 0.436, 0.356, 0.13, 0, 0.010)]), (0, 0.918, 0), (0, 1, 0), 0.042, 0.012, 0.005), LEIN)
+    vorher = len(g.teile); l = stelle((-0.190, 0.02, 0.385), (-0.16, 1.0, 0.05), (-0.18, 0, 1)); m, o = l[0].astype(F), l[1].astype(F); lokal = lambda q: lambda p: q((p - o) @ m)  # Bolzentasche: unten schmal, oben weit offen
+    r = [(0.0, 0.082, 0.046, 0.03), (0.02, 0.102, 0.062, 0.04), (0.40, 0.166, 0.090, 0.06), (0.415, 0.186, 0.108, 0.07), (0.485, 0.190, 0.112, 0.07), (0.50, 0.172, 0.094, 0.06)]
+    schief(g, r, l, leder, huelle=False); k = rohrform(r); g.form(lokal(strap(k, (0, 0.450, 0), (0, 1, 0), 0.055, 0.010, 0.005)), SCHUERZE); g.form(lokal(strap(k, (0, 0.045, 0), (0, 1, 0), 0.050, 0.010, 0.005)), SCHUERZE)
+    g.form(lokal(naht(k, [[(-0.070, 0.11), (-0.112, 0.38)], [(0.070, 0.11), (0.112, 0.38)]], "vorn", 0.007)), FADEN); g.form(lokal(box((0, 0.485, 0), (0.158, 0.022, 0.080), 0.02)), DUNKEL); g.huelle(r, lage=l, nur=g.teile[vorher:])
+    for i, (a, c, h, w) in enumerate(((-0.108, 0.010, 0.215, 24), (-0.040, -0.030, 0.265, 68), (0.034, 0.034, 0.225, -18), (0.105, -0.008, 0.245, 40))):  # Bolzen stecken mit den Federn nach oben darin
+        q = m @ np.array([np.cos(np.radians(w)), 0, np.sin(np.radians(w))]); schief(g, [(0.0, 0.017, 0.017, 0.012), (h - 0.150, 0.017, 0.017, 0.012), (h - 0.130, 0.058, 0.017, 0.007), (h - 0.035, 0.064, 0.017, 0.007), (h, 0.036, 0.013, 0.006)], stelle(o + m @ np.array([a, 0.48, c]), m[:, 1], np.cross(q, m[:, 1])), (FEDER, GOLDBORTE)[i % 2], ecke=0, unten=False)
+    gesicht(f, "hell", "#6b7a86", "kastanie", mund="", nase=1.1, offen=0.92, brauenlage=0.10, ohren=False); frisur_kurz(f, "kastanie", nacken=0.04, kotelett=0.14, seed=22); schnurrbart(f, "kastanie", 0.19, 0.055, 0.030)
+    f["head"].form(tube(curve([(-0.055, 0.118, VORN), (0, 0.103, VORN + 0.004), (0.055, 0.118, VORN)], False, 4), 0.011), MUND); eisenhut(f, mit(BLECH, labs=BLECH.labs * [0.80, 1.2, 1.2]))
+    stueck(f["head"], [(0.640, 0.456, 0.456, 0.21), (0.652, 0.474, 0.474, 0.23), (0.730, 0.460, 0.460, 0.25), (0.745, 0.436, 0.436, 0.24)], VOLK, lambda h: stauch(h, 0.62, 0.76, 1.6, 4), 0.008, unten=False, oben=False); return f
+
+
+def knight():
+    """Ritter: von Kopf bis Fuß in hellem Eisen, geschlossener Topfhelm mit schmalem Sehschlitz, sehr breite Schulterplatten. Wulst um den Helm, Kragen und kurzer Umhang in der Volksfarbe. Kein Kreuz und kein Wappen."""
+    f = neu(); netz = lambda h: ketten(h, 0.050); eisen = mit(BLECH, labs=np.array([oklab(rgb(c)) for c in ("#141824", "#343d4e", "#667181", "#9ca7b1", "#dfe4e4")]), grain_by=0.10)
+    for seite, s in SEITEN.items():
+        g = f["leg-" + seite]; fuss = [(-1.0, 0.168, 0.226, 0.09, 0, 0.028), (-0.955, 0.186, 0.246, 0.10, 0, 0.032), (-0.90, 0.184, 0.238, 0.11, 0, 0.026), (-0.84, 0.172, 0.200, 0.09, 0, 0.004)]
+        t = g.form(rille(rohrform(fuss), [[(-0.22, y), (0, y + 0.018), (0.22, y)] for y in (-0.955, -0.905)], "vorn", 0.016, 0.010), eisen)  # geschobener Schuh
+        schiene = [(-0.87, 0.184, 0.206, 0.09, 0, 0.004), (-0.85, 0.196, 0.220, 0.10, 0, 0.006), (-0.62, 0.202, 0.216, 0.10), (-0.50, 0.200, 0.216, 0.09, 0, 0.004), (-0.48, 0.188, 0.204, 0.08, 0, 0.004)]
+        t = stueck(g, schiene, eisen, huelle=False); g.form(rille(t, [[(0, -0.85), (0, -0.50)]], "vorn", 0.034, -0.015), eisen); g.formen([(strap(t, (0, y, 0), (0, 1, 0), 0.034, 0.009, 0.004), GOLDEN) for y in (-0.832, -0.502)])
+        k = rohrform([(-0.52, 0.172, 0.184, 0.07), (-0.30, 0.180, 0.194, 0.07)]); g.form(uneven(k, auf(k, netz(k.halb)), 0.008), KETTE); knie = [(-0.52, 0.070, 0.030, 0.03, 0, 0.180), (-0.47, 0.128, 0.066, 0.05, 0, 0.180), (-0.38, 0.126, 0.064, 0.05, 0, 0.180), (-0.33, 0.066, 0.028, 0.02, 0, 0.180)]
+        stueck(g, knie, eisen, kappe=0.02, ecke=1); g.form(niete((0, -0.425, 0.246), radius=0.028), GOLDEN); rock, _ = schoss(f, seite, KETTE, -0.35, 0.026, muster=netz, falte=0.008); glatt = rohrform(rock)
+        for v in ("vorn", "hinten", "links", "rechts"):  # zwei Reihen Platten über dem Kettenrock
+            for y0, y1, breit, dick in ((-0.255, -0.115, 0.158, 0.020), (-0.135, 0.05, 0.164, 0.034)): q = auflage(glatt, Flaeche([(-breit, y1), (breit, y1), (breit, y0 + 0.03), (breit * 0.55, y0), (-breit * 0.55, y0), (-breit, y0 + 0.03)]), dick, v); g.form(q, eisen)
+            g.form(band(glatt, [(-0.158, -0.222), (-0.088, -0.247), (0.088, -0.247), (0.158, -0.222)], 0.024, 0.028, v), GOLDEN)
+        bein_huelle(f, seite, fuss, schiene, [(-0.36, 0.180, 0.194, 0.07)], [(-0.35, 0.216, 0.238, 0.07, 0.019 * s), (-0.30, 0.216, 0.238, 0.08, 0.019 * s), (-0.255, 0.226, 0.250, 0.08, 0.019 * s), (0.0, 0.198, 0.228, 0.07)])
+        a = arm(f, seite, KETTE, GURT, kurz=-0.44, rolle=False, muster=netz, falte=0.008); g = f["arm-" + seite]; m = 0.205 * s
+        w = [(-0.81, 0.166, 0.176, 0.08, m), (-0.79, 0.184, 0.194, 0.09, m), (-0.66, 0.166, 0.176, 0.08, m), (-0.48, 0.186, 0.196, 0.09, m), (-0.46, 0.172, 0.182, 0.08, m)]; t = stueck(g, w, eisen, huelle=False)
+        g.formen([(strap(t, (m, y, 0), (0, 1, 0), 0.030, 0.009, 0.004), GOLDEN) for y in (-0.775, -0.485)]); g.huelle(a[:4] + w + a[-5:]); schulterplatte(f, seite, eisen, GOLDEN, 1.20)
+    g = f["torso"]; bauch = [(0.14, 0.408, 0.300, 0.08), (0.44, 0.392, 0.284, 0.08)]; k = rohrform(bauch); g.form(k, eisen); g.schatten(box((0, 1.62, 0), (0.42, 0.42, 0.42)))
+    for i, y in enumerate((0.385, 0.315, 0.245)): g.form(rohrform([(y - 0.085, 0.420 + 0.004 * i, 0.312 + 0.004 * i, 0.09), (y, 0.402, 0.294, 0.09)]), eisen)  # Bauchreifen, jeder über dem nächsten
+    brust = [(0.40, 0.398, 0.296, 0.10), (0.46, 0.396, 0.306, 0.11), (0.72, 0.408, 0.344, 0.14), (0.92, 0.406, 0.336, 0.15), (1.08, 0.392, 0.292, 0.14), (1.18, 0.350, 0.240, 0.12)]; t = rohrform(brust, kappe=0.03, weich=0.03)
+    g.form(rille(t, [[(0, 1.12), (0, 0.42)]], "vorn", 0.050, -0.018), eisen); g.formen([(band(t, [(-0.40, 1.02), (0.0, 0.955), (0.40, 1.02)], 0.040, 0.014, v), GOLDEN) for v in ("vorn", "hinten")]); g.formen(gurt(t, 0.425, 0.080, 0.024, GURT, vorn=0.306))
+    g.formen([(niete((x, y, z), (0, 0, 1), 0.020), GOLDEN) for x, y, z in ((-0.31, 0.885, 0.330), (0.31, 0.885, 0.330), (-0.30, 0.545, 0.318), (0.30, 0.545, 0.318))]); g.huelle([(0.16, 0.424, 0.318, 0.09), (0.30, 0.420, 0.312, 0.09), (0.385, 0.418, 0.322, 0.10), (0.465, 0.416, 0.326, 0.11), (0.466, 0.398, 0.308, 0.11)] + brust[2:5])
+    t = stueck(g, [(0.255, 0.420, 0.026, 0.02, 0, -0.488), (0.55, 0.408, 0.028, 0.02, 0, -0.444), (0.85, 0.396, 0.028, 0.02, 0, -0.418), (1.17, 0.366, 0.026, 0.02, 0, -0.404)], VOLK, lambda h: falten(h, 1.30, 0.05, 13, 0.060, 0.05, 47, 1.0), 0.018, ecke=0, oben=False); borte(g, t, 0.290, 0.045)
+    stueck(g, [(1.070, 0.425, 0.392, 0.15, 0, 0.0), (1.095, 0.452, 0.436, 0.16, 0, -0.006), (1.20, 0.446, 0.434, 0.17, 0, -0.004), (1.255, 0.405, 0.392, 0.15, 0, 0.004)], VOLK, lambda h: stauch(h, 1.06, 1.27, 2.4, 19), 0.014, 0.015, unten=False)
+    g.formen([(ball((0.17 * k, 1.115, 0.425), (0.050, 0.050, 0.026)), GOLDEN) for k in (1, -1)]); g.form(tube(curve([(-0.17, 1.10, 0.445), (0, 1.055, 0.452), (0.17, 1.10, 0.445)], False, 4), 0.014), GOLDEN)  # Spange des Umhangs
+    g = f["head"]; topf = [(0.0, 0.372, 0.382, 0.16), (0.015, 0.396, 0.408, 0.17), (0.20, 0.426, 0.446, 0.19), (0.42, 0.440, 0.464, 0.21), (0.62, 0.438, 0.458, 0.21), (0.80, 0.415, 0.428, 0.22), (0.92, 0.345, 0.352, 0.21), (0.965, 0.22, 0.22, 0.15), (0.98, 0.08, 0.08, 0.06)]
+    k = rohrform(topf, kappe=0.02, weich=0.035); schlitz = box((0, 0.425, 0.42), (0.315, 0.036, 0.20), 0.016); atem = union(*[box((x, y, 0.44), (0.017, 0.036, 0.20), 0.012) for x, y in ((-0.105, 0.225), (-0.175, 0.235), (-0.245, 0.245), (-0.140, 0.120), (-0.210, 0.130), (0.105, 0.225), (0.175, 0.235))])  # Luftlöcher, links mehr als rechts
+    helm_ = cut(rille(k, [[(0, 0.33), (0, 0.02)]], "vorn", 0.050, -0.018), union(schlitz, atem)); g.form(helm_, eisen); g.form(cut(strap(k, (0, 0.425, 0), (0, 1, 0), 0.150, 0.016, 0.006), schlitz), GOLDEN); g.form(strap(k, (0, 0.030, 0), (0, 1, 0), 0.040, 0.010, 0.004), GOLDEN)
+    g.form(grow(rohrform(topf[1:7]), -0.045), DUNKEL); g.formen([(niete((0.462 * k, 0.425, z), (k, 0, 0), 0.022), eisen) for k in (1, -1) for z in (-0.22, 0.0, 0.22)])
+    for s in (1, -1):  # im Schlitz sieht man die Augen
+        x = 0.150 * s; g.form(ball((x, 0.424, 0.424), (0.076, 0.034, 0.014)), WEISS); g.form(ball((x - 0.004 * s, 0.426, 0.432), (0.030, 0.036, 0.012)), PUPILLE); g.form(ball((x - 0.016, 0.440, 0.444), (0.009, 0.009, 0.005)), GLANZ)
+    g.huelle(topf, ecke=2); wulst = [(0.735, 0.432, 0.448, 0.20), (0.755, 0.474, 0.490, 0.22), (0.835, 0.470, 0.484, 0.23), (0.875, 0.400, 0.412, 0.21)]
+    stueck(g, wulst, VOLK, lambda h: lambda s, y: np.abs(np.sin(np.pi * (s * 8 / h + y * 8))) ** 0.7, 0.016, 0.03, weich=0.03, oben=False, unten=False); return f
+
+
 def pistoleer():
     """Pistolenschütze: Zweispitz mit Kokarde, langer Rock in der Volksfarbe mit hellen Aufschlägen, weißer Schulterriemen, gezwirbelter Schnurrbart."""
     f = neu(); riemen = werk(["#6a5a58", "#a89a8c", "#dcd0ba", "#f7efdd", "#fffdf4"], grain_by=0.06)
@@ -1250,12 +1334,13 @@ def waffe(bild, griff, k, vorn_x=False):
     g.formen(bild); return g
 
 
-def umhuellen(g, formen, linie, rund=0.6, z=0.0, ecke=1, weit=0.7, rohr=False, **mehr):
+def umhuellen(g, formen, linie, rund=0.6, z=0.0, ecke=1, weit=0.7, rohr=False, vor=(0, 0, 1), stueck=slice(None), **mehr):
     """Hülle entlang einer Linie in der Bildebene (Lauf, krummer Griff, Bogenarm, Bügel). An jedem Punkt der Linie wird quer dazu und nach vorn und hinten gemessen, bis wohin die Formen reichen (höchstens weit).
-    rohr: rund um die Linie gleich dick, gemessen wird nur vorn und hinten (unten hängt oft ein Griff daran). Punkte (x, y) liegen in der Tiefe z, (x, y, z) in ihrer eigenen."""
+    rohr: rund um die Linie gleich dick, gemessen wird nur vorn und hinten (unten hängt oft ein Griff daran). Punkte (x, y) liegen in der Tiefe z, (x, y, z) in ihrer eigenen.
+    vor: quer zur Ebene der Linie. stueck: nur diese Ringe. Zwei Aufrufe mit derselben Linie passen genau aneinander, so bekommt ein Stück ein feineres Bild (dichte)."""
     l = np.array([(*q, z)[:3] for q in linie], float); weg = np.concatenate([[0], np.cumsum(np.sqrt((np.diff(l, axis=0) ** 2).sum(1)))])
-    vor, s = np.array([0, 0, 1.0]), np.linspace(0, weit, 281)[:, None]
-    t = np.gradient(l, weg, axis=0); t /= np.sqrt((t * t).sum(1, keepdims=True)); n = np.stack([t[:, 1], -t[:, 0], 0 * t[:, 0]], 1); ringe = []
+    vor, s = np.array(vor, float), np.linspace(0, weit, 281)[:, None]
+    t = np.gradient(l, weg, axis=0); t /= np.sqrt((t * t).sum(1, keepdims=True)); n = np.cross(t, vor); ringe = []
     for i, w in enumerate(weg):
         def bis(r):
             d = _naechste(formen, (l[i] + s * r).astype(F), range(len(formen))) < 0.004; assert d[0], f"{linie[i]} liegt nicht in der Form"
@@ -1265,7 +1350,7 @@ def umhuellen(g, formen, linie, rund=0.6, z=0.0, ecke=1, weit=0.7, rohr=False, *
     w_, l_, n_ = np.concatenate([[-1], weg, [weg[-1] + 1]]), np.concatenate([l[:1] - t[:1], l, l[-1:] + t[-1:]]), np.concatenate([n[:1], n, n[-1:]])  # an den Enden gerade weiter
     def biegen(p):
         c, q = (np.stack([np.interp(p[..., 1], w_, f[:, i]) for i in range(3)], -1) for f in (l_, n_)); return c + p[..., :1] * q + p[..., 2:] * vor
-    return g.huelle(ringe, ecke=ecke, biegen=biegen, **mehr)
+    return g.huelle(ringe[stueck], ecke=ecke, biegen=biegen, **mehr)
 
 
 def spitz(g, i, *enden, steil=0.34):
@@ -1532,37 +1617,102 @@ def pistol():
 
 
 def machine_gun():
-    """Maschinengewehr."""
-    g = waffe(ausruestung.machine_gun()[0], (-0.07, -0.35), 0.30, True); lauf, stahl, _, messing, holz = g.teile; voll = cylinder((1.2, 0.10, 0), (1.399, 0.10, 0), 0.14)
-    g.stoffe[4] = griffholz(g.stoffe[4], -0.15, -0.85)
-    umhuellen(g, [lauf, voll, common(messing, box((0.72, 0.10, 0), (0.06, 0.30, 0.30)))], [(x, 0.10) for x in (0.085, 0.15, 0.54, 0.575, 0.66, 0.68, 0.76, 0.78, 1.22, 1.27, 1.395)], rohr=True)
-    umhuellen(g, [box((-0.24, 0.10, 0), (0.34, 0.23, 0.18), 0.05)], [(x, 0.10) for x in (-0.575, -0.54, 0.06, 0.095)], 0.35)
+    """Maschinengewehr. Eigene Formen: Das Bild in der Leiste ist seither gedrungener gemalt, Maße und Haltung in der Hand bleiben. Die Kolbenplatte steht dem Spieler eine Handbreit vor dem Auge:
+    dunkler Stahl mit Riffeln, zwei Schrauben und schmalem Goldrand, als eigene Hülle viel feiner aufgelöst als der Rest."""
+    x, beule, messing = ausruestung._x, ausruestung.beule, ausruestung.HUELSE; platte, m = ausruestung.PLATTE, (0.02, -0.32)
+    lauf = cut(union(x(0.10, 1.36, 0.128, 0.120, 0.10), x(1.24, 1.40, 0.155, 0.168, 0.10)), x(1.30, 1.7, 0.095, y=0.10, rund=0.01)); mantel = union(x(0.08, 0.60, 0.140, y=0.10), *[x(a, a + 0.095, r, y=0.10, rund=0.028) for a, r in ((0.14, 0.215), (0.30, 0.205), (0.46, 0.195))])
+    trommel = near(union(cylinder((*m, -0.16), (*m, 0.20), 0.310, rounding=0.05), cylinder((*m, 0.15), (*m, 0.225), 0.150, rounding=0.035)), (*m, 0), radius=0.42); ringe = [near(ring((0.72, 0.10, 0), (1, 0, 0), 0.135, 0.050), (0.72, 0.1, 0), radius=0.21), near(x(-0.62, -0.52, 0.175, y=0.05), (-0.57, 0.05, 0), radius=0.22)]
+    patronen = [near(cylinder((*q, 0.12), (*q, 0.245), 0.047, rounding=0.018), (*q, 0.18), radius=0.09) for q in np.array(m) + 0.232 * np.stack([np.cos(np.radians(np.arange(6) * 60 + 12)), np.sin(np.radians(np.arange(6) * 60 + 12))], 1)]
+    glatt = plate(curve([(-0.46, 0.17), (-0.72, 0.15), (-1.02, 0.14), (-1.36, 0.13), (-1.42, -0.16), (-1.40, -0.50), (-1.28, -0.55), (-1.00, -0.35), (-0.74, -0.14), (-0.46, -0.06)], steps=5), 0.27, 0.07); kolben = beule(glatt, lambda p: facets(p, 0.3, 4, (0.5, 1, 1)), 0.006)
+    fuss = near(common(grow(glatt, 0.035), lambda p: p[:, 0] + 1.27), (-1.36, -0.2, 0), radius=0.46); hinten = lambda p: stufe(-p[:, 0], 1.33, 1.36)
+    riffel = lambda p: hinten(p) * 0.012 * (1 - np.abs(np.sin(np.pi * p[:, 1] / 0.062))) * stufe(0.078 - np.abs(p[:, 2]), 0, 0.012) * stufe(0.150 - np.abs(p[:, 1] + 0.205), 0, 0.012)
+    def saum(p): q = np.abs(p[:, 1:] - np.array([-0.205, 0], F)) - np.array([0.258, 0.056], F); return hinten(p) * (1 - stufe(np.abs(np.sqrt((np.maximum(q, 0) ** 2).sum(1)) + np.minimum(q.max(1), 0) - 0.042), 0.006, 0.012))
+    schrauben = [(near(cut(ball((-1.415, y, 0), (0.030, 0.050, 0.050)), box((-1.46, y, 0), (0.030, 0.008, 0.08))), (-1.415, y, 0), radius=0.08), platte) for y in (0.035, -0.445)]
+    griff_h = near(holm(curve([(-0.42, -0.06), (-0.50, -0.28), (-0.62, -0.56)], False, 4), [0.115, 0.11, 0.10, 0.10, 0.105, 0.11, 0.115, 0.125, 0.125], 0.12, 0.06), (-0.42, -0.1, 0), (-0.62, -0.56, 0), 0.18)
+    schiene = near(holm([(0.06, -0.10), (0.60, -0.085), (0.78, -0.03)], [0.085, 0.08, 0.055], 0.11, 0.05), (0.1, -0.1, 0), (0.78, -0.03, 0), 0.15); holz = union(near(kolben, (-0.5, 0.0, 0), (-1.22, -0.16, 0), 0.46), griff_h, schiene)
+    visier = near(holm([(1.24, 0.19), (1.22, 0.33)], [0.060, 0.045], 0.045, 0.02), (1.23, 0.26, 0), radius=0.16); hebel = near(common(union(rod((-0.34, 0.12, 0.15), (-0.34, 0.12, 0.27), 0.035), ball((-0.34, 0.12, 0.30), 0.065)), lambda p: 0.185 - p[:, 2]), (-0.34, 0.12, 0.23), radius=0.17)
+    g = waffe([(union(near(lauf, (0.1, 0.1, 0), (1.40, 0.1, 0), 0.18), near(mantel, (0.08, 0.1, 0), (0.6, 0.1, 0), 0.23)), platte), (union(box((-0.24, 0.07, 0), (0.34, 0.195, 0.175), 0.05), near(box((-0.26, 0.275, 0), (0.22, 0.055, 0.12), 0.03), (-0.26, 0.27, 0), radius=0.30), trommel), STAHL_DUNKEL),
+        (near(x(1.20, 1.375, 0.110, y=0.10), (1.28, 0.1, 0), radius=0.17), ausruestung.SEELE), (union(near(ring((*m, 0.180), (0, 0, 1), 0.306, 0.022), (*m, 0.17), radius=0.37), *patronen, *ringe), messing), (holz, griffholz(ausruestung.NUSS, -0.15, -0.85)),
+        (lambda p: fuss(p) + riffel(p), mit(STAHL_DUNKEL, gloss=0.35, second=messing.labs, where=saum)), (near(common(grow(glatt, 0.045), lambda p: np.abs(p[:, 0] + 1.286) - 0.017), (-1.29, -0.2, 0), radius=0.46), messing), *schrauben], (-0.07, -0.35), 0.30, True)
+    umhuellen(g, [lauf, mantel, cylinder((1.2, 0.10, 0), (1.399, 0.10, 0), 0.14), ringe[0]], [(a, 0.10) for a in (0.085, 0.15, 0.54, 0.575, 0.66, 0.68, 0.76, 0.78, 1.22, 1.27, 1.395)], rohr=True)
+    umhuellen(g, [box((-0.24, 0.10, 0), (0.34, 0.23, 0.18), 0.05)], [(a, 0.10) for a in (-0.575, -0.54, 0.06, 0.095)], 0.35)
     umhuellen(g, [holz], [(0.0, -0.10), (0.06, -0.10), (0.60, -0.075), (0.78, -0.03), (0.82, -0.02)], weit=0.13)
-    umhuellen(g, [holz, messing], [(-0.50, 0.05), (-0.74, 0.005), (-1.00, -0.10), (-1.25, -0.19), (-1.39, -0.18), (-1.425, -0.18)], 0.45, weit=0.36)
+    for stueck, dichte, ende in ((slice(0, 4), 1.4, False), (slice(3, 6), 3.0, True)):  # Kolben, dann seine Platte
+        umhuellen(g, [holz, fuss, ringe[1]], [(-0.50, 0.05), (-0.74, 0.005), (-1.00, -0.10), (-1.25, -0.19), (-1.39, -0.18), (-1.425, -0.18)], 0.45, weit=0.36, stueck=stueck, dichte=dichte, unten=not ende, oben=ende)
     umhuellen(g, [holz], [(-0.44, -0.10), (-0.50, -0.28), (-0.62, -0.56), (-0.65, -0.65)], weit=0.16)
-    g.huelle([(-0.165, 0.27, 0.27, 0.269), (-0.13, 0.315, 0.315, 0.314), (0.17, 0.328, 0.328, 0.327), (0.205, 0.290, 0.290, 0.289)], ecke=3, lage=stelle((0.02, -0.32, 0), (0, 0, 1), (0, 1, 0)))
-    ansatz(g, ausschnitt(g, 1, (1.23, 0.30, 0), (0.08, 0.10, 0.08)), [(1.235, 0.22), (1.22, 0.36)])
-    ansatz(g, ausschnitt(g, 3, (-0.34, 0.12, 0.28), (0.10, 0.10, 0.095)), [(-0.40, 0.12), (-0.34, 0.12), (-0.28, 0.12)], 0.30); return {"machine_gun": g}
+    g.huelle([(-0.165, 0.27, 0.27, 0.269), (-0.13, 0.315, 0.315, 0.314), (0.17, 0.328, 0.328, 0.327), (0.205, 0.290, 0.290, 0.289)], ecke=3, lage=stelle((*m, 0), (0, 0, 1), (0, 1, 0)))
+    ansatz(g, g.form(visier, STAHL_DUNKEL), [(1.235, 0.22), (1.22, 0.36)]); ansatz(g, g.form(hebel, messing), [(-0.40, 0.12), (-0.34, 0.12), (-0.28, 0.12)], 0.30); return {"machine_gun": g}
 
 
 def rocket_launcher():
-    """Raketenwerfer. Die Hand hält ihn an der hinteren Stütze, dann ragt der Trichter nicht in den Kopf."""
-    g = waffe(ausruestung.rocket_launcher()[0], (0.15, -0.42), 0.22, True); rohr, messing, holz, leder, _, _, spitze = g.teile
-    voll = union(cylinder((-1.0, 0, 0), (1.16, 0, 0), 0.20), ausruestung._x(-1.395, -1.0, 0.44, 0.20)); g.stoffe[2] = griffholz(g.stoffe[2], -0.32)
-    umhuellen(g, [rohr, messing, holz, leder, voll], [(x, 0.0) for x in (-1.39, -1.35, -1.04, -0.925, -0.90, -0.69, -0.66, 0.73, 0.76, 1.01, 1.03, 1.155)], rohr=True)
-    umhuellen(g, [spitze], [(x, 0.0) for x in (0.95, 1.08, 1.20, 1.285)], rohr=True, unten=False)
-    umhuellen(g, [holz], [(0.29, -0.28), (0.24, -0.50), (0.165, -0.76), (0.14, -0.87)], weit=0.17)
-    umhuellen(g, [leder], [(-0.44, -0.26), (-0.50, -0.56)], weit=0.17, oben=False, unten=False)
-    umhuellen(g, [leder], [(-0.13, -0.69), (-0.17, -0.675), (-0.34, -0.60), (-0.62, -0.59), (-0.83, -0.675), (-0.88, -0.70)], weit=0.22)
-    ansatz(g, ausschnitt(g, 1, (0.41, -0.46, 0), (0.30, 0.16, 0.2)), [(0.62, -0.31), (0.60, -0.46), (0.42, -0.55), (0.18, -0.52)])
-    ansatz(g, ausschnitt(g, 0, (0.45, -0.36, 0), (0.10, 0.10, 0.1)), [(0.455, -0.28), (0.43, -0.34), (0.455, -0.41)]); return {"rocket_launcher": g}
+    """Raketenwerfer, eigene Formen wie beim Maschinengewehr. Die Hand hält ihn an der hinteren Stütze, dann ragt der Trichter nicht in den Kopf. In den Trichter schaut der Spieler aus nächster Nähe:
+    dunkler, gerippter Stahl mit Ruß und schmalem Goldrand, tief drinnen die Düse der Rakete zwischen ihren roten Flossen. Feiner aufgelöst als der Rest."""
+    x, beule, messing, platte, leder_ = ausruestung._x, ausruestung.beule, ausruestung.HUELSE, ausruestung.PLATTE, ausruestung.DUNKLES_LEDER; R = 0.225; stab = x(-1.3, 1.5, R); rohr = near(cut(x(-1.00, 1.16, R), x(0.7, 1.5, R - 0.035)), (-1.0, 0, 0), (1.16, 0, 0), 0.25)
+    winkel = lambda p: np.arctan2(p[:, 2], p[:, 1]); aussen = union(x(-1.36, -1.00, 0.44, 0.21, rund=0.03), ring((-1.35, 0, 0), (1, 0, 0), 0.425, 0.045)); innen = x(-1.7, -1.12, 0.40, 0.19, rund=0.01)
+    trichter = near(cut(aussen, lambda p: innen(p) + 0.011 * (0.5 - 0.5 * np.cos(winkel(p) * 12)) * stufe(-p[:, 0], 1.14, 1.20)), (-1.2, 0, 0), radius=0.52); radius_ = lambda p: np.sqrt(p[:, 1] ** 2 + p[:, 2] ** 2)
+    russ = mit(STAHL_DUNKEL, labs=STAHL_DUNKEL.labs * [[1], [1.05], [1.10], [1.02], [0.95]], gloss=0.4, second=STAHL_DUNKEL.labs * [0.45, 1, 1], where=lambda p: stufe(-p[:, 0], 1.05, 1.10) * (1 - stufe(radius_(p) + 0.05 * noise(p, 0.10, 2, seed=3), 0.20, 0.37)))
+    mantel = near(beule(x(-0.66, 0.74, R + 0.075, rund=0.045), lambda p: 0.5 + 0.5 * np.cos(winkel(p) * 8), 0.010), (-0.66, 0, 0), (0.74, 0, 0), 0.34)
+    ringe = union(*[near(strap(stab, (a, 0, 0), (1, 0, 0), b, h, 0.03), (a, 0, 0), radius=0.40) for a, b, h in ((1.09, 0.14, 0.075), (0.68, 0.10, 0.115), (-0.62, 0.10, 0.115), (-0.98, 0.10, 0.07))])
+    leder = near(beule(strap(stab, (0.06, 0, 0), (1, 0, 0), 0.42, 0.115, 0.03), lambda p: waves(p, 0.30, 3), 0.010), (-0.1, 0, 0), (0.22, 0, 0), 0.40); naht_ = near(stitch(leder, Strokes([l for k in (-0.10, 0.22) for l in dashes([(k, -0.4), (k + 0.01, 0.4)], 0.08, 0.05, seed=3)]), 0.018), (-0.1, 0, 0), (0.22, 0, 0), 0.42)
+    seele = union(near(cut(x(0.60, 1.162, R - 0.022, rund=0.01), x(0.72, 1.6, R - 0.055)), (0.65, 0, 0), (1.1, 0, 0), 0.24), near(x(-1.128, -1.08, 0.182, rund=0.004), (-1.10, 0, 0), radius=0.2)); spitze = near(move(turn(drehteil(curve([(0, 0.30), (0.03, 0.285), (0.09, 0.18), (0.130, 0.04), (0.140, -0.10), (0.140, -0.3), (0, -0.3)], False, 6)), roll=-90), (1.00, 0, 0)), (0.96, 0, 0), radius=0.38)
+    duese = near(cut(x(-1.165, -1.10, 0.092, rund=0.010), x(-1.3, -1.11, 0.062, rund=0.004)), (-1.13, 0, 0), radius=0.12); flossen = near(union(*[turn(box((-1.13, 0.125, 0), (0.022, 0.050, 0.013), 0.004), pitch=w) for w in (0, 120, 240)]), (-1.13, 0, 0), radius=0.2)
+    bogen = near(holm(curve([(-0.16, -0.68), (-0.34, -0.60), (-0.62, -0.59), (-0.84, -0.68)], False, 5), np.interp(np.linspace(0, 1, 16), [0, 0.5, 1], [0.10, 0.145, 0.10]), 0.21, 0.08), (-0.51, -0.66, 0), radius=0.54); stuetze = union(near(holm([(-0.44, -0.20), (-0.50, -0.56)], [0.15, 0.13], 0.14, 0.05), (-0.47, -0.38, 0), radius=0.33), bogen)
+    griff_v = near(holm(curve([(0.30, -0.24), (0.25, -0.48), (0.15, -0.78)], False, 4), [0.12, 0.115, 0.105, 0.105, 0.11, 0.115, 0.125, 0.135, 0.135], 0.125, 0.06), (0.30, -0.24, 0), (0.15, -0.78, 0), 0.19)
+    buegel = near(holm(curve([(0.62, -0.26), (0.60, -0.46), (0.42, -0.55), (0.20, -0.52)], False, 4), 0.036, 0.065, 0.02), (0.42, -0.42, 0), radius=0.33); abzug = near(holm(curve([(0.46, -0.26), (0.43, -0.34), (0.46, -0.42)], False, 3), 0.030, 0.035, 0.015), (0.45, -0.34, 0), radius=0.14)
+    g = waffe([(rohr, platte), (trichter, russ), (near(ring((-1.374, 0, 0), (1, 0, 0), 0.449, 0.019), (-1.37, 0, 0), radius=0.5), messing), (ringe, messing), (union(mantel, griff_v), griffholz(ausruestung.NUSS, -0.32)), (union(leder, stuetze), leder_), (naht_, SCHNUR), (seele, ausruestung.SEELE), (duese, platte), (flossen, ausruestung.ROT), (spitze, ausruestung.ROT)], (0.15, -0.42), 0.22, True)
+    masse = [rohr, aussen, ringe, mantel, leder, cylinder((-1.0, 0, 0), (1.16, 0, 0), 0.20), x(-1.395, -1.0, 0.44, 0.20)]; linie = [(a, 0.0) for a in (-1.39, -1.35, -1.04, -0.925, -0.90, -0.69, -0.66, 0.73, 0.76, 1.01, 1.03, 1.155)]
+    umhuellen(g, masse, linie, rohr=True, stueck=slice(3, None), unten=False); umhuellen(g, masse, linie[::-1], rohr=True, stueck=slice(-4, None), unten=False, dichte=2.2)  # von vorn nach hinten: So ist die Scheibe ein oberer Deckel, die unteren sind gröber
+    umhuellen(g, [spitze], [(a, 0.0) for a in (0.95, 1.08, 1.20, 1.285)], rohr=True, unten=False)
+    umhuellen(g, [griff_v], [(0.29, -0.28), (0.24, -0.50), (0.165, -0.76), (0.14, -0.87)], weit=0.17)
+    umhuellen(g, [stuetze], [(-0.44, -0.26), (-0.50, -0.56)], weit=0.17, oben=False, unten=False)
+    umhuellen(g, [stuetze], [(-0.13, -0.69), (-0.17, -0.675), (-0.34, -0.60), (-0.62, -0.59), (-0.83, -0.675), (-0.88, -0.70)], weit=0.22)
+    ansatz(g, g.form(buegel, messing), [(0.62, -0.31), (0.60, -0.46), (0.42, -0.55), (0.18, -0.52)]); ansatz(g, g.form(abzug, platte), [(0.455, -0.28), (0.43, -0.34), (0.455, -0.41)]); return {"rocket_launcher": g}
+
+
+def crossbow():
+    """Armbrust aus den Formen ihres Bilds: hinten der Kolben, vorn der gespannte Bogen quer. Der Spieler sieht vor allem den Kolben, darum ist er feiner aufgelöst."""
+    g = waffe(ausruestung.armbrust(), (-0.03, -0.16), 0.29, True); schaft, schiene, arme, bauch, enden, rot, schnur, _, messing, bolzen, spitze, _ = g.teile; quer = (0, 1, 0)
+    stock = [(1.045, -0.02), (1.00, -0.02), (0.72, -0.028), (0.48, -0.03), (0.16, -0.04), (-0.12, -0.055), (-0.30, -0.073), (-0.47, -0.10), (-0.72, -0.15), (-1.00, -0.22), (-1.20, -0.27), (-1.225, -0.276)]
+    for stueck, dichte, ende in ((slice(0, 7), 1.0, False), (slice(6, 12), 1.8, True)): umhuellen(g, [schaft, schiene, messing], stock, 0.5, weit=0.30, stueck=stueck, dichte=dichte, unten=not ende, oben=ende)
+    halb = [(0.875, 0, 0.0), (0.870, 0, 0.25), (0.815, 0, 0.52), (0.700, 0, 0.80), (0.550, 0, 1.02), (0.485, 0, 1.15), (0.485, 0, 1.28)]
+    umhuellen(g, [arme, bauch, enden, rot], [(x, y, -z) for x, y, z in halb[:0:-1]] + halb, vor=quer, weit=0.25)
+    sehne = ausschnitt(g, 6, (0.26, 0.10, 0), (0.30, 0.20, 1.30))
+    for k in (1, -1): umhuellen(g, [sehne], [(0.485, 0.0, 1.185 * k), (0.26, 0.09, 0.60 * k), (0.035, 0.158, 0.0)], vor=quer, ecke=0, weit=0.1, nur=[sehne], unten=False, oben=False)
+    buegel = ausschnitt(g, 7, (1.25, -0.03, 0), (0.30, 0.10, 0.30)); rund_ = [(0.97, -0.02, 0.098), (1.10, -0.03, 0.175), (1.22, -0.03, 0.130), (1.26, -0.03, 0.0)]
+    umhuellen(g, [buegel], rund_ + [(x, y, -z) for x, y, z in rund_[-2::-1]], vor=quer, ecke=0, weit=0.1, nur=[buegel], unten=False, oben=False)
+    g.huelle([(0.09, 0.088, 0.088, 0.02), (0.175, 0.078, 0.088, 0.02), (0.226, 0.040, 0.070, 0.01, -0.03)], unten=False, nur=[ausschnitt(g, 7, (0, 0.15, 0), (0.12, 0.10, 0.12))])
+    ansatz(g, ausschnitt(g, 7, (-0.37, -0.32, 0), (0.44, 0.17, 0.10)), [(0.0, -0.18), (-0.16, -0.31), (-0.48, -0.36), (-0.755, -0.429)], weit=0.1)
+    umhuellen(g, [bolzen], [(0.06, 0.150), (1.195, 0.150)], ecke=0, weit=0.1, nur=[bolzen], oben=False); umhuellen(g, [spitze], [(1.192, 0.150), (1.25, 0.150), (1.53, 0.150)], ecke=0, weit=0.15, nur=[spitze])
+    ansatz(g, ausschnitt(g, 11, (0.26, 0.225, 0), (0.20, 0.052, 0.03)), [(0.115, 0.205), (0.15, 0.215), (0.33, 0.205), (0.40, 0.185)], weit=0.12); return {"crossbow": g}
+
+
+def sling():
+    """Schleuder: zwei gedrehte Schnüre hängen aus der Faust und halten die Ledertasche mit dem Stein. Sie hängt immer nach unten, denn wer schießt, hebt im Spiel den Arm nach vorn."""
+    stein = near(uneven(ball((0, -1.21, 0), (0.31, 0.29, 0.28)), lambda p: facets(p, 0.26, 3), 0.026), (0, -1.21, 0), radius=0.36); leder = mit(GURT, labs=GURT.labs * [1.18, 1, 1]); hoch = lambda x: 0.75 * x ** 2  # zu den Schnüren hin steigt der Rand
+    tasche = near(uneven(cut(ball((0, -1.30, 0), (0.56, 0.29, 0.325)), lambda p: -1.335 + hoch(p[:, 0]) - p[:, 1], ball((0, -1.22, 0), (0.50, 0.28, 0.275))), lambda p: waves(p, 0.3, 4), 0.012), (0, -1.32, 0), radius=0.62)
+    saum = near(stitch(tasche, Strokes(dashes([(x, -1.405 + hoch(x)) for x in np.linspace(-0.44, 0.44, 15)], 0.070, 0.045, seed=2)), 0.016), (0, -1.32, 0), radius=0.62)
+    schnuere = [near(union(rope([(0.50 * k, -1.14, 0), (0.33 * k, -0.76, 0), (0.15 * k, -0.34, 0), (0.05 * k, 0.12, 0)], 0.036, 9), ball((0.505 * k, -1.145, 0), (0.066, 0.075, 0.075)), ball((0.475 * k, -1.075, 0), (0.050, 0.045, 0.052))), (0.52 * k, -1.2, 0), (0.05 * k, 0.12, 0), 0.13) for k in (1, -1)]
+    ende = near(union(rope([(-0.03, 0.05, 0.06), (-0.16, -0.20, 0.10), (-0.15, -0.52, 0.09)], 0.032, 9), ball((-0.150, -0.50, 0.09), 0.056)), (-0.03, 0.05, 0.06), (-0.15, -0.55, 0.09), 0.15)
+    g = waffe([(stein, KIESEL), (tasche, leder), (saum, FADEN), *[(q, SCHNUR) for q in schnuere], (ende, SCHNUR)], (0, 0), 0.25); g.lage = (matrix(yaw=60), *g.lage[1:])  # schräg zur Schussrichtung: von vorn und von der Seite sieht man die Schlaufe
+    stein, tasche, saum, *schnuere, ende = g.teile
+    g.huelle([(-1.40, 0.23, 0.205, 0.19), (-1.22, 0.318, 0.288, 0.27), (-1.05, 0.255, 0.230, 0.21), (-0.93, 0.115, 0.105, 0.09)], unten=False, nur=[stein])
+    g.huelle([(-1.590, 0.15, 0.09, 0.08), (-1.545, 0.33, 0.19, 0.17), (-1.44, 0.490, 0.282, 0.25), (-1.330, 0.560, 0.326, 0.30), (-1.328, 0.505, 0.280, 0.25), (-1.44, 0.34, 0.185, 0.16)], biegen=lambda p: p + np.stack([0 * p[..., 0], hoch(p[..., 0]) * stufe(p[..., 1], -1.58, -1.34), 0 * p[..., 0]], -1), nur=[tasche, saum])  # über den Rand und innen wieder hinunter
+    for q, k in zip(schnuere, (1, -1)): umhuellen(g, [q], [(0.525 * k, -1.205), (0.505 * k, -1.145), (0.475 * k, -1.06), (0.445 * k, -1.01), (0.33 * k, -0.76), (0.15 * k, -0.34), (0.05 * k, 0.10)], ecke=0, weit=0.12, nur=[q], unten=False)
+    umhuellen(g, [ende], [(-0.03, 0.04, 0.06), (-0.16, -0.20, 0.10), (-0.152, -0.43, 0.092), (-0.150, -0.50, 0.09), (-0.150, -0.55, 0.09)], ecke=0, weit=0.12, nur=[ende], unten=False); return {"sling": g}
+
+
+def pebble():
+    """Runder Stein: Schleudergeschoss und, größer gezeigt, Kanonenkugel. Das Spiel misst seine Höhe (y) als Länge des Geschosses.
+    Wenig Hell und Dunkel: Er fliegt mit der Oberseite voran, gemaltes Licht von oben stünde dann falsch."""
+    g = waffe([(uneven(ball((0, 0, 0), (0.50, 0.46, 0.48)), lambda p: 0.8 * facets(p, 0.42, 3) + 0.2 * noise(p, 0.30, 2, seed=2), 0.045), werk(["#3b3a42", "#5b5a5d", "#7d7b78", "#a09c92", "#c6bfb0"], grain=lambda p: 0.7 * facets(p, 0.42, 3) + 0.3 * noise(p, 0.10, 2, seed=6), grain_by=0.45))], (0, 0), 0.36)
+    g.huelle([(y, r, r * 0.96, r * 0.94) for y, r in ((-0.455, 0.15), (-0.38, 0.30), (-0.20, 0.462), (0.0, 0.508), (0.20, 0.462), (0.38, 0.30), (0.455, 0.15))], ecke=2); return {"pebble": g}
 
 
 STEIN_ZAHN = werk(["#1f1d28", "#3f3c45", "#686462", "#968e7e", "#d0c4aa"], gloss=0.1, tight=10, grain=lambda p: facets(p, 0.035, 5), grain_by=0.5, edge=0.9)
-ALLE_FIGUREN = [gatherer, clubman, spearman, swordsman, archer, pistoleer, machine_gunner, rocketeer, leader, mage, healer, warrior, builder, marksman]
+ALLE_FIGUREN = [gatherer, clubman, spearman, slinger, swordsman, archer, crossbowman, knight, pistoleer, machine_gunner, rocketeer, leader, mage, healer, warrior, builder, marksman]
 WERKZEUG = [wood_pickaxe, stone_pickaxe, bronze_pickaxe, iron_pickaxe, wood_axe, stone_axe, bronze_axe, iron_axe, wood_shovel, stone_shovel, bronze_shovel, iron_shovel, wood_sword, stone_sword, bronze_sword, iron_sword]
-ALLE_WAFFEN = [club, spear, bow, pistol, machine_gun, rocket_launcher, arrow, rocket, *WERKZEUG]
-NAH = {bow, pistol, machine_gun, rocket_launcher, *WERKZEUG}  # hält auch der Spieler, groß vor der Kamera: feinere Bilder
+ALLE_WAFFEN = [club, sling, spear, bow, crossbow, pistol, machine_gun, rocket_launcher, arrow, pebble, rocket, *WERKZEUG]
+NAH = {machine_gun: 1, rocket_launcher: 1, **{mach: 2 for mach in (bow, crossbow, pistol, *WERKZEUG)}}  # hält auch der Spieler, groß vor der Kamera: feinere Bilder (Teiler von BLATT, sonst 4)
 
 
 # --- Alles machen -----------------------------------------------------------------------------------------------------
@@ -1575,7 +1725,7 @@ if __name__ == "__main__":
         t = time.time(); print(name, flush=True); ding = mach()
         if mach in (gatherer, mage, healer, warrior, builder, marksman):
             for r in ding["arm-right"].huellen: r.dichte *= 2.0  # dieser Arm des Spielers füllt aus der Ich-Sicht die Ecke des Bildschirms
-        blatt_, netz = bauen(ding, (BLATT // 2 if mach in NAH else BLATT // 4 if allein else BLATT) // (2 if probe else 1), 1 if probe else 2)
+        blatt_, netz = bauen(ding, (BLATT // NAH.get(mach, 4) if allein else BLATT) // (2 if probe else 1), 1 if probe else 2)
         # shortcut: "neu" (für Godot unsichtbar), solange die alten grauen Modelle arrow und rocket noch gebraucht werden, danach streichen
         waffen = os.path.join(ZIEL, "weapons", "neu" if mach in (arrow, rocket) else "")
         if not probe: speichern_ding(waffen, name, blatt_, netz[name]) if allein else speichern_figur(os.path.join(ZIEL, "units"), name, blatt_, netz)

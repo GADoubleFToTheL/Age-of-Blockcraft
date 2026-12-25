@@ -58,7 +58,8 @@ und dazwischen liegen Seen.
 - Durch einen See watest du, etwas langsamer als an Land. Deine Leute und das
   Rote Volk auch: Ein See hält keinen Angriff auf.
 - Gräbst du am Ufer, läuft das Wasser nach. Den Grund eines Sees kann niemand
-  wegschlagen, dann steht da "Hier würde Wasser einbrechen".
+  wegschlagen, dann steht da "Hier würde Wasser einbrechen". So ist es auch
+  bei der letzten Wand vor einer Grube, die zu groß oder zu tief ist.
 - Blöcke im Wasser werden ein Weg oder ein Damm. Häuser brauchen einen Block
   Abstand zum Wasser, und Fackeln gehen darin aus.
 - Auf den Wiesen stehen Gras und Blumen, im Nadelwald Farn und Pilze, am See
@@ -153,7 +154,7 @@ auf.
   Ruhe. Stell ihn also in die Nähe des Lagers.
 - Allein hält er einen Angriff nur auf. Zusammen mit deinen Soldaten hilft er
   viel.
-- Das Rote Volk baut auch einen, sobald es Eisen verarbeitet.
+- Das Rote Volk baut auch einen, oft schon in der Bronzezeit.
 
 EIN NEUES ZEITALTER (neu)
 -------------------------

@@ -9,7 +9,8 @@ const HOUSE_VIEW := Vector3(0.62, 0.60, 0.95)
 const STEEP: Dictionary = {"bloomery": 1.3}  ## so hoch statt 0.60: Ein schlanker Turm wird von oben kürzer und füllt das Bild besser
 const TOOLS: Dictionary = {"units/gatherer": "stone_axe"}  ## für Leute ohne Waffe
 const TURN: float = -28.0  ## Grad, um die Personen sich nach links drehen: So sieht man Gesicht, Brust und die Waffe daneben
-const SPEAR_GRIP: float = 0.4  ## so weit rutscht der Speer durch die Faust, sonst macht die Spitze hoch oben alles andere klein
+const SLIDE: Dictionary = {"spear": -0.4, "sling": 0.14}  ## so weit rutscht die Waffe in der Faust nach oben: Die Spitze des Speers macht sonst alles andere klein, die Schleuder hängt aus dem Bild
+const ROLL: Dictionary = {"crossbow": 55.0}  ## Grad um die Schussrichtung: Flach gehalten ist ihr Bogen nur ein breiter Strich
 
 var _stage := SubViewport.new()
 var _camera := Camera3D.new()
@@ -86,8 +87,9 @@ func _person(name: String, data: Dictionary) -> void:
 	var gun: bool = data.has("ranged") and weapon != "spear" or weapon == "bow"
 	var figure: Figure = Figure.create(data["model"], 1.8, _cloth)
 	figure.hold(weapon, gun)
-	if weapon == "spear":
-		figure._weapon.translate_object_local(Vector3.DOWN * SPEAR_GRIP)
+	if figure._weapon != null:
+		figure._weapon.translate_object_local(Vector3.UP * float(SLIDE.get(weapon, 0.0)))
+		figure._weapon.rotate_object_local(Vector3.BACK, deg_to_rad(ROLL.get(weapon, 0.0)))
 	_stage.add_child(figure)
 	figure.set_process(false)
 	figure._animations.play("holding-right" if gun else "attack-melee-right" if weapon else "idle")

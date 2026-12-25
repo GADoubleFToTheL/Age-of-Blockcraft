@@ -176,6 +176,17 @@ func is_ground(pos: Vector3i) -> bool:
 	return not block_name.is_empty() and not bool(block.get("plant", false)) and bool(block.get("solid", true))
 
 
+## Hat das jemand gebaut? Baublöcke ("made" in blocks.json) wachsen nirgends. Sonst zählt jeder feste Block über dem gewachsenen Boden, der zu
+## keinem Baum der Welt gehört, auch der Stamm einer Blockhütte.
+func is_built(pos: Vector3i) -> bool:
+	var block_name: String = block_at(pos)
+	if bool(blocks.get(block_name, {}).get("made", false)):
+		return true
+	if not is_solid(pos) or pos.y <= generator.get_height(pos.x, pos.z):
+		return false
+	return is_ground(pos) or (block_name == "log" and Forest.trunk_base(generator, pos) == null)
+
+
 ## Wächst oder liegt hier etwas Kleines: Gras, eine Blume, Farn, Steinchen ("mesh" in blocks.json)? Man läuft hindurch, und wer hier etwas hinsetzt,
 ## ersetzt es.
 func is_flora(pos: Vector3i) -> bool:
@@ -190,6 +201,16 @@ func is_torch(pos: Vector3i) -> bool:
 ## Steht hier Wasser? Das gibt es nur auf einer Höhe, darum kostet die Frage fast nie etwas.
 func is_water(pos: Vector3i) -> bool:
 	return pos.y == generator.water and block_at(pos) == "water"
+
+
+## Nach so vielen Blöcken taucht, wer von hier in diese Richtung geht, in einen See ein; INF = nie.
+func way_to_water(from: Vector3, direction: Vector3) -> float:
+	var top: float = generator.water + 1.0  # knapp über der Oberfläche
+	if direction.y >= 0.0 or from.y <= top:
+		return INF
+	var way: float = (top - from.y) / direction.y
+	var at: Vector3 = from + direction * way
+	return way if is_water(Vector3i(floori(at.x), generator.water, floori(at.z))) else INF
 
 
 ## So viel vom Tempo bleibt jemandem, dessen Füße hier sind ("speed" in blocks.json): Im Wasser watet er, auch wenn er gerade hochspringt.

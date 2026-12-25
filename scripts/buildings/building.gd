@@ -507,6 +507,23 @@ static func ring_cells(corner: Vector3i, building_size: Vector3i) -> Array[Vecto
 	return cells
 
 
+## Freie Stehplätze im Ring um das Gebäude, gap Blöcke von der Wand: Boden darunter, 2 Blöcke Luft, in keinem anderen Gebäude, keine Einheit dort.
+## people: ein Dorf, das alle kennt, die dort im Weg sein können. Ein Lager gehört keinem.
+func free_spots(world: WorldAccess, gap: int = 0, people: Village = village) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	for cell: Vector2i in ring_cells(origin - Vector3i(gap, 0, gap), size + Vector3i(gap, 0, gap) * 2):
+		var y: int = world.ground_y(cell.x, cell.y, origin.y + 8, 24)
+		if y < -999 or world.is_solid(Vector3i(cell.x, y, cell.y)) or world.is_solid(Vector3i(cell.x, y + 1, cell.y)):
+			continue
+		var space := AABB(Vector3(cell.x, y, cell.y), Vector3(1, 2, 1))
+		if people.all_buildings().any(func(other: Building) -> bool: return other.get_aabb().intersects(space)):
+			continue
+		if people.all_units().any(func(unit: Villager) -> bool: return unit.get_body_aabb().intersects(space)):
+			continue
+		result.append(Vector3(cell.x + 0.5, y, cell.y + 0.5))
+	return result
+
+
 ## Blöcke in x, y und z. Nach einer oder drei Vierteldrehungen sind Breite und Tiefe vertauscht.
 static func size_of(building_data: Dictionary, quarter_turns: int = 0) -> Vector3i:
 	var s: Array = building_data.get("size", [1, 1, 1])

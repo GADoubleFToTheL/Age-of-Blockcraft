@@ -124,4 +124,4 @@ func test_every_model_can_jump_and_stands_straight_again() -> void:
 		for i: int in 8:
 			figure._animations.advance(0.05)
 		assert_float((figure.find_child("leg-left", true, false) as Node3D).rotation_degrees.length()).is_less(1.0)
-	assert_int(count).is_equal(14)
+	assert_int(count).is_equal(17)

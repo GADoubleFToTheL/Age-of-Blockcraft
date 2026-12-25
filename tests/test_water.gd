@@ -106,6 +106,7 @@ func test_a_big_pit_stays_dry() -> void:
 		for z: int in range(-2, 6):
 			_access.remove(_at(x, -1, z))
 	assert_that(_access.flood_of(_at(0, -1, -3))).is_null()  # 73 Zellen
+	assert_str(_hint_of(_world._player._interaction._mine_step.bind(_at(0, -1, -3), 9.0))).is_equal("Hier würde Wasser einbrechen: Die Grube ist zu groß oder zu tief")
 
 
 func test_water_follows_the_spade() -> void:
@@ -139,6 +140,29 @@ func test_nobody_digs_through_the_bottom() -> void:
 	assert_str(_access.block_at(bottom)).is_equal("sand")
 	assert_str(_hint_of(mining._mine_step.bind(_at(0, -1, -3), 9.0))).is_empty()  # am Ufer gräbt man, und das Wasser kommt
 	assert_bool(_access.is_water(_at(0, -1, -3))).is_true()
+	bottom = _at(0, -2, -3)  # darauf zeigt man jetzt, und die Maustaste ist noch gedrückt
+	assert_str(_hint_of(mining._mine_step.bind(bottom, 0.1))).is_empty()
+	mining._process(BlockInteraction.QUIET)
+	assert_str(_hint_of(mining._mine_step.bind(bottom, 0.1))).is_equal("Hier würde Wasser einbrechen")
+
+
+## Von unten sieht man das Wasser nicht, der See sähe leer aus. In einer trockenen Grube darf die Kamera so tief wie immer.
+func test_the_outside_camera_stays_above_the_lake() -> void:
+	var player: Player = _world._player
+	player._set_third_person(true)
+	for up: float in [0.0, 12.0, 20.0, 50.0, 85.0]:
+		_stand(Vector3i(3, -1, -5), -up)
+		player.rotation.y = -PI / 2.0  # vor ihr das Ufer, hinter ihr der ganze See
+		player._put_at(player.global_position)
+		var above: float = player._camera.global_position.y - _at(0, -1, -5).y - float(_access.blocks["water"]["height"])
+		assert_float(above).override_failure_message("%d Grad: %.2f über dem Wasser" % [up, above]).is_greater(0.1)
+	assert_float(player._spring_arm.spring_length).is_less(1.0)
+	_access.remove(_at(0, -1, 1))
+	_stand(Vector3i(0, 0, 0), -50.0)
+	player.rotation.y = 0.0
+	player._put_at(player.global_position)
+	assert_float(player._spring_arm.spring_length).is_equal(Player.THIRD_PERSON_DISTANCE)
+	player._set_third_person(false)
 
 
 func test_a_crater_at_the_shore() -> void:
