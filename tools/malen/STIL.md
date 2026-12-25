@@ -175,6 +175,38 @@ Stein-, Bronze- und Pulverzeit erkennt man am Material: erst Stroh, Häute, Lehm
 - Balkenenden und verdeckte Seiten weglassen, die man aus einem anderen Winkel doch sieht. `BLICKE="loch"` zählt sie und legt Bilder ab,
   jeder Fleck größer als eine Schindelfuge ist ein Fehler.
 
+## Fackel
+
+`fackel.py` baut das Modell aus den Bauteilen und dem Bild der Häuser, `assets/blocks/flame.gdshader` malt und bewegt die Flamme, `torch()` in `ausruestung.py` malt das Bild
+fürs Inventar. Modell, Hand und Bild zeigen dieselben Teile in denselben Farben.
+
+Man erkennt sie in dieser Reihenfolge: die Flamme (ein gutes Drittel der Höhe), das Bündel in Pech zwischen drei Zinken, der krumme Ast mit Rinde und Stummel, drei Steine am Fuß.
+Ihr Merkmal ist der oben gespaltene Ast: Er hält das Feuer wie eine Hand. Ein gerader Stab mit gelber Spitze gehört anderen Spielen.
+- **Flamme:** ein großer Tropfen mit schiefer Spitze, daneben zwei kleine, ungleich hoch. Undurchsichtig, fünf Farben mit klaren Grenzen von `#d8481c` bis `#fff6cf`: Der Shader nimmt sie aus Höhe
+  und Blickwinkel, darum ist jede Flamme von allen Seiten außen rot und innen hell. Nur die Spitzen schwingen, jede Fackel in ihrem eigenen Takt.
+- Gleich hohe Spitzen sehen aus wie eine Krone, zwei wie eine Tulpe.
+- Direkt unter der Flamme muss es dunkel sein (Pech). Vor hellem Holz und Seil verliert sie ihren unteren Rand.
+- Seil um etwas herum: Das Seilfeld läuft um den Ring (`rund="u"`), jede Windung ist ein eigener Ring. Längs aufgelegt sieht es aus wie zerknülltes Papier.
+- Die Steine lehnen am Ast und fallen nach außen ab. Senkrecht daneben sehen sie aus wie Becher.
+
+## Himmel
+
+`himmel.py` malt das Wolkenbild und den Mond, `assets/sky/sky.gdshader` beleuchtet die Wolken. Ansehen im Spiel: `tools/schauen.sh <name> tools/schau/tageszeit.gd`,
+dazu immer einmal steil nach oben und einmal flach zum Horizont.
+
+**Wolken:** neun dicke Haufenwolken in drei Größen, ungleich verteilt mit großen Lücken, auf rund einem Viertel des Himmels. Oben runde Köpfe mit klarem Rand, unten ein flacher,
+weicher Boden. Die helle Seite zeigt immer zur Sonne, der Boden ist dunkler und kühler, vor der Sonne tragen sie einen hellen Saum.
+Darum hat das Bild keine Farben: Rot ist der Abstand zum Umriss (0,5 = Rand, dort fein abgestuft, sonst wird die Kante zackig), Grün und Blau sind die Neigung der gemalten Fläche.
+Fest gemaltes Licht stünde auf einer Seite des Himmels auf dem Kopf. Die Farben stehen in `data/daylight.json` (`cloud`, `cloud_shade`).
+- Eine Wolke ist gebaut aus ein bis drei großen Bällen, Köpfen in ungleichen Größen um ihren Rand und runden Tupfern darüber. Eckige Tupfer sehen aus wie zerrissenes Papier,
+  viele kleine am Boden wie Schuppen, gleichmäßig verteilte Wolken wie Popcorn.
+- Einige Wolken liegen über dem Bildrand, sonst läuft eine leere Gasse über den ganzen Himmel. Zwischen zweien bleiben mindestens 40 Bildpunkte frei, sonst entsteht ein grauer Saum.
+- Jede Form (letzte Zahl in `WOLKEN`) zuerst aus allen vier Richtungen ansehen. Von zehn taugen zwei: Eckige sehen aus wie Zuckerstücke, zerklüftete wie Bimsstein.
+- Die Wölbung (`up + 0.5` im Shader) hält sie auch am Horizont als Wolken. Je flacher die Decke gespannt ist, desto mehr werden sie dort zu Strichen.
+
+**Mond:** Scheibe `#faf4e3`, warm gegen das Blau der Nacht, Licht von links oben, rechts unten `#c6c7d3`. Die kühlen grauen Flecken liegen als Bogen nur links, rechts unten bleibt es leer:
+Flecken auf beiden Seiten und unten liest jeder sofort als Gesicht. Keine Ringe um die Krater, klein sehen sie aus wie Augen.
+
 ## Bedienteile
 
 `oberflaeche.py` malt Rahmen, Knöpfe, Felder, Zeichen, Banner und Zierseil nach `assets/ui/`. Holz, Seil und Tuch sind dieselben wie an den Häusern, das Licht kommt auch hier von links oben.

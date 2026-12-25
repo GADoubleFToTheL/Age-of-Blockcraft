@@ -97,6 +97,24 @@ func test_the_light_is_out_when_it_changes_places() -> void:
 	assert_int(changes).is_equal(2)
 
 
+## Nachts ist dasselbe Licht der Mond. Der Rauch leuchtet von selbst: Er wird mit dunkel, im Startbildschirm ist er wieder weiß.
+func test_at_night_the_moon_shines() -> void:
+	var clock: Daylight = _clock()
+	clock.hold(0.86)
+	assert_float(clock.night).is_equal(1.0)
+	assert_vector(clock._sun.basis.z).is_equal_approx(Daylight.direction(Daylight.angles(_data["moon"])), Vector3.ONE * 0.01)
+	assert_float(clock._sun.light_energy).is_greater(0.0)
+	assert_bool(clock._sun.visible).is_true()
+	var smoke: StandardMaterial3D = ((auto_free(Building.SMOKE.instantiate()) as GPUParticles3D).draw_pass_1 as QuadMesh).material
+	assert_bool(smoke.albedo_color.is_equal_approx(Color.html(_data["night_smoke"]))).is_true()
+	clock.hold(0.35)
+	assert_float(clock.night).is_equal(0.0)
+	assert_bool(smoke.albedo_color == Color.WHITE).is_true()
+	clock.hold(0.86)
+	clock.free()
+	assert_bool(smoke.albedo_color == Color.WHITE).is_true()
+
+
 func test_a_day_takes_as_long_as_the_data_says() -> void:
 	var clock: Daylight = _clock()
 	clock._process(450.0)
@@ -138,6 +156,25 @@ func test_the_time_of_day_is_saved() -> void:
 	world.free()
 
 
+## In den Dörfern gehen abends die Lichter an, im Hellen aus. Ist das Haus weg, ist auch sein Licht weg.
+func test_the_village_lights_up_at_night() -> void:
+	GameSession.load_save = false
+	var world: Node = auto_free(WORLD.instantiate())
+	add_child(world)
+	world._terrain.set_process(false)  # hier braucht niemand Boden
+	var house: Building = BuildMode.BUILDING_SCENE.instantiate()
+	world.add_child(house)
+	house.setup("hut", world._buildings_data["hut"], Vector3i.ZERO, false, world._village)
+	world._village.buildings.append(house)
+	for case: Array in [[0.35, false], [0.7, true], [0.86, true], [0.0, false]]:
+		world._daylight.hold(case[0])
+		world._process(0.0)
+		assert_bool(house._light.visible).override_failure_message("Uhrzeit %.2f" % case[0]).is_equal(case[1])
+	house.take_damage(100000.0)
+	await get_tree().process_frame
+	assert_array(get_tree().get_nodes_in_group("lights")).is_empty()
+
+
 ## Die Figur trägt nur im Dunkeln Licht. Ohne Schatten schiene die Sonne durch den Fels, also ist sie dort aus.
 func test_the_figure_carries_a_light_underground() -> void:
 	GameSession.load_save = false
@@ -160,6 +197,11 @@ func test_the_figure_carries_a_light_underground() -> void:
 	clock._sun.shadow_enabled = false
 	clock._process(0.0)
 	assert_bool(clock._sun.visible).is_false()
+	var settings: Dictionary = GameData.load_game(GameData.SETTINGS_PATH).duplicate(true)
+	for shadows: String in ["fine", "off"]:  # im Esc-Menü umgestellt: gilt sofort, ohne dass das Spiel weiterläuft
+		settings["graphics"]["shadows"] = shadows
+		world._apply_options(settings)
+		assert_bool(clock._sun.visible).override_failure_message(shadows).is_equal(shadows == "fine")
 	cave.open = 1.0
 	clock._process(Daylight.FADE)
 	assert_bool(clock._lamp.visible).is_false()

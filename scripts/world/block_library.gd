@@ -9,6 +9,7 @@ extends RefCounted
 ## Eine Bilddatei enthält eine oder mehrere Fassungen untereinander (256 breit, je 256 hoch), das Gelände mischt sie.
 ## Gleicher Name mit „_n“ am Ende: das Relief dazu (Neigung und Rauheit), damit Licht und Schatten auf der Fläche spielen.
 ## Ohne "texture" – oder wenn ein genanntes Bild fehlt – bleibt der Block einfarbig ("color").
+## "model" (z. B. die Fackel) nennt stattdessen ein Modell aus demselben Ordner: Ihn zeichnet Lights, hier ist er leer.
 ## Gezeichnet wird mit assets/blocks/blocks.gdshader. Die Bilder malt tools/malen/bloecke.py.
 
 const AIR_ID: int = 0
@@ -16,6 +17,8 @@ const TILE_DIR: String = "res://assets/blocks/"
 const TILE_PIXELS: int = 256
 const SHADER: Shader = preload("res://assets/blocks/blocks.gdshader")
 const FLAT: Color = Color(0.5, 0.5, 1.0)  ## Relief ohne Neigung, ganz rau
+const THIN_LAYER: int = 4  ## Kollisions-Ebene der Fackeln: Nur wer abbaut oder setzt, trifft sie
+const THIN_BOX := AABB(Vector3(0.35, 0.0, 0.35), Vector3(0.3, 0.95, 0.3))  ## so viel ihrer Zelle zählt dann als Treffer
 const PLANT_LAYER: int = 2  ## Stamm und Laub liegen auf einer eigenen Kollisions-Ebene: WorldAccess.raycast kann durch sie hindurchzielen
 const TREE_REACH: float = 28.0  ## so weit kann ein Baum von einem Gebäude weg stehen und es in der Karte noch verdecken, siehe blocks.gdshader
 const NO_TREE: Color = Color(0.0, 0.0, -1000.0, 0.0)
@@ -92,6 +95,14 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	air.resource_name = "air"
 	var models: Array[VoxelBlockyModel] = [air]
 	for block_id: String in blocks:
+		if blocks[block_id].has("model"):  # gezeichnet wird er in Lights
+			var thin := VoxelBlockyModelEmpty.new()
+			thin.resource_name = block_id
+			thin.color = Color(blocks[block_id]["color"])
+			thin.collision_mask = THIN_LAYER
+			thin.collision_aabbs = [THIN_BOX]
+			models.append(thin)
+			continue
 		var faces := faces_of(blocks[block_id])
 		var textured := is_textured(blocks[block_id])
 		var cube := VoxelBlockyModelCube.new()

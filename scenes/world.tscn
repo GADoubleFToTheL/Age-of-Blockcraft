@@ -4,10 +4,12 @@
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_k0juu"]
 [ext_resource type="Shader" path="res://assets/sky/sky.gdshader" id="3_sky"]
 [ext_resource type="Texture2D" path="res://assets/sky/clouds.png" id="4_clouds"]
+[ext_resource type="Texture2D" path="res://assets/sky/moon.png" id="5_moon"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("3_sky")
 shader_parameter/clouds = ExtResource("4_clouds")
+shader_parameter/moon_face = ExtResource("5_moon")
 
 [sub_resource type="Sky" id="Sky_i7141"]
 sky_material = SubResource("ShaderMaterial_sky")

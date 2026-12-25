@@ -265,3 +265,47 @@ func test_leader_fetches_wood_and_builds() -> void:
 	village.buildings.append(buildings[1])
 	leader._find_work()
 	assert_object(leader.building_site()).is_same(buildings[1])
+
+
+## Wer eine Fackel neben einen gefällten Baum stellt, baut dort noch nichts: Er wächst nach, die Fackel bleibt.
+func test_a_torch_does_not_stop_a_tree() -> void:
+	var village := Village.new(5)
+	var parts: Array = _forest(village)
+	var forest: Forest = parts[0]
+	var world: TreeWorld = parts[1]
+	world.blocks = GameData.load_json(GameData.BLOCKS_PATH)
+	var base: Vector3i = parts[2]["base"]
+	world.remove(base)
+	world.place(base + Vector3i.RIGHT, "torch")
+	forest._process(101.0)
+	assert_str(world.block_at(base)).is_equal("log")
+	assert_str(world.block_at(base + Vector3i.RIGHT)).is_equal("torch")
+
+
+## Auf dem Platz des Stamms oder auf dem Stumpf hält sie ihn nur auf. In dem Loch, in dem sie steht, wächst nichts über ihr.
+func test_a_tree_waits_for_a_torch_on_its_place() -> void:
+	var parts: Array = _forest(Village.new(5))
+	var forest: Forest = parts[0]
+	var world: TreeWorld = parts[1]
+	world.blocks = GameData.load_json(GameData.BLOCKS_PATH)
+	var base: Vector3i = parts[2]["base"]
+	for y: int in int(parts[2]["height"]):
+		world.remove(base + Vector3i(0, y, 0))
+	world.place(base, "torch")
+	forest._process(101.0)
+	assert_str(world.block_at(base)).is_equal("torch")
+	world.remove(base)
+	forest._process(Forest.RETRY_SECONDS)
+	assert_str(world.block_at(base)).is_equal("log")
+	world.place(base + Vector3i.UP, "torch")
+	forest._process(CONFIG["grow_seconds"])
+	assert_int(_logs(world, parts[2])).is_equal(1)
+	world.remove(base + Vector3i.UP)
+	forest._process(Forest.RETRY_SECONDS)
+	assert_int(_logs(world, parts[2])).is_equal(2)
+	for y: int in 2:
+		world.remove(base + Vector3i(0, y, 0))
+	world.cells[base + Vector3i.DOWN] = "torch"
+	forest._process(101.0)
+	assert_int(_logs(world, parts[2])).is_equal(0)
+	assert_dict(forest._left).is_empty()

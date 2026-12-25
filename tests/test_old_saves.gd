@@ -4,8 +4,8 @@ extends GdUnitTestSuite
 
 const WORLD: PackedScene = preload("res://scenes/world.tscn")
 const SAVES: String = "res://tests/saves"
-## Bei diesem Schritt geht die Einführung weiter, sonst beim ersten. Wo 4 steht, hat das Dorf schon ein Lager.
-const FIRST_STEP: Dictionary = {"leute_warten.sav": 4, "mit_klasse_44min.sav": 4, "mit_pruefzahl.sav": 4, "einfuehrung_fertig.sav": 11,
+## Bei diesem Schritt geht die Einführung weiter, sonst beim ersten. Wo 4 steht, hat das Dorf schon ein Lager, wo 2 steht, die Figur Holz.
+const FIRST_STEP: Dictionary = {"leute_warten.sav": 4, "mit_klasse_44min.sav": 4, "mit_pruefzahl.sav": 4, "mit_fackeln.sav": 2, "einfuehrung_fertig.sav": 11,
 	"haus_gedreht_gruppe.sav": 4}
 
 
@@ -62,6 +62,7 @@ func test_old_saves_still_load() -> void:
 						.override_failure_message(file + ": Lager beschädigt").is_equal_approx(float(old["health"]) / 300.0, 0.001)
 			assert_dict(village.stock).is_equal(before_load["stock"])
 			assert_int(village.research.age).is_equal(int(before_load["research"]["age"]))
+		assert_dict(world._lights.torches).is_equal(saved.get("lights", {}))
 		assert_vector(world._player.global_position).is_equal_approx(saved["player"]["position"], Vector3.ONE * 0.1)
 		assert_float(world._play_time).is_equal(float(saved["play_time"]))
 		# Meldet die Welt hier etwas als fehlend, wurde es aus data/ entfernt. Dann stimmt ihr Hinweis nicht mehr (World._missing).
