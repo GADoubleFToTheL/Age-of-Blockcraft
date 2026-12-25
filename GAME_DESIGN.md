@@ -514,7 +514,7 @@ Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behal
   flachen Schirmkronen, Gebirge mit nacktem Fels an den steilen Hängen, oben Schnee und weiße Tannen. Fels und Schnee geben Stein, Waldboden gibt Erde, Sand gibt Sand.
 - **Beide Dörfer haben es gleich gut:** ebener Platz, genug Bäume, jedes Erz in der Nähe, Seen frühestens nach 24 Blöcken. Das rote Dorf liegt immer 160 Blöcke
   weit weg, aber jedes Mal in einer anderen Richtung. Gemessen auf „Mittel“: Ob im Sand oder im Wald, er greift gleich oft an, mit höchstens einem Mann Unterschied.
-  Nur in die Eisenzeit kommt er je nach Welt nach 21 bis 29 Minuten, denn er stößt verschieden früh auf Zinn.
+  Nur in die Eisenzeit kommt er mal nach 21, mal erst nach 29 Minuten, denn er stößt verschieden früh auf Zinn.
 - **Seen** liegen alle gleich hoch und sind einen Block tief. Man watet hindurch, mit 0,7 des Tempos (`"speed"` bei `water` in `data/blocks.json`), auch im
   Sprung. Das gilt für die Figur, beide Völker und jeden Angriff: Ein See hält niemanden auf, er bremst nur.
 - **Wasser läuft nach.** Wer am Ufer gräbt, verlängert den See, höchstens um 64 Felder auf einmal. Den Grund eines Sees und die letzte Wand vor

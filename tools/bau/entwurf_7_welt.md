@@ -225,7 +225,7 @@ Direkt nach B, denn Welten aus B bleiben ohne Pflanzen (ihre Daten liegen im Sta
 
 ## Schritt E – Messen und die vier Bilder (B)
 Siehe „Messen“.
-**Gemessen am 25.12.2026** (alle Zahlen am Ende von `tools/messen/messwerte.txt`): Der Gegner lebt in Welt 1 selbst im Sand, in Welt 10 auch, in Welt 14 im Nadelwald. Angriffe und Holz sind überall gleich (höchstens ein Mann und 8 % Holz weniger), `"village_trees"` bleibt deshalb 0,565. Zeitalter 3 kommt in Welt 14 nach 22 bis 23 und in Welt 10 nach 21 Minuten, in Welt 1 erst nach 28 bis 29. Bäume ändern daran nichts, er wartet auf Zinn. Wer das angleichen will, dreht am Zinn (`"tin_ore"` in `data/blocks.json`, gilt aber auch für den Spieler) oder schenkt ihm welches (`help_per_minute` in `data/ai.json`).
+**Gemessen am 25.12.2026** (alle Zahlen am Ende von `tools/messen/messwerte.txt`): Der Gegner lebt in Welt 1 selbst im Sand, in Welt 10 auch, in Welt 14 im Nadelwald. Im fertigen Stand liegt alles höchstens 15 % neben Welt 1 (Zeitalter 3: -9 % im Sand, +11 % im Wald, Holz 0 und -14 %, Angriffe höchstens ein Mann weniger), `"village_trees"` bleibt deshalb 0,565. Zeitalter 3 streut aber von selbst zwischen 21 und 29 Minuten, auch in derselben Welt: Er wartet auf Zinn, Bäume ändern daran nichts. Wer das angleichen will, dreht am Zinn (`"tin_ore"` in `data/blocks.json`, gilt aber auch für den Spieler) oder schenkt ihm welches (`help_per_minute` in `data/ai.json`).
 
 ## Daten
 Alle Einträge liegen fertig in `neu/`. **Blöcke** genau in dieser Reihenfolge **hinter `torch`**, je Schritt nur die, deren Bilder schon da sind:
