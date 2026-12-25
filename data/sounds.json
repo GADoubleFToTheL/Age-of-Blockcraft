@@ -3,6 +3,7 @@
 	"machine_gun": {"files": ["machine_gun_1", "machine_gun_2", "machine_gun_3"], "volume": 1, "pitch": 1.05, "range": 90},
 	"rocket": {"files": ["rocket_1", "rocket_2", "rocket_3"], "volume": -5, "pitch": 1.05, "range": 80},
 	"explosion": {"files": ["explosion_1", "explosion_2"], "volume": 8, "pitch": 1.08, "range": 140, "gap": 0.08},
+	"cannon": {"files": ["cannon_1", "cannon_2", "cannon_3"], "volume": 3.5, "pitch": 1.05, "range": 120, "gap": 0.08},
 	"bow": {"files": ["bow_1", "bow_2", "bow_3"], "volume": -2, "pitch": 1.06, "range": 40},
 	"bow_draw": {"files": ["bow_draw_1", "bow_draw_2", "bow_draw_3"], "volume": -5, "pitch": 1.06},
 	"crossbow": {"files": ["crossbow_1", "crossbow_2", "crossbow_3"], "volume": 1.5, "pitch": 1.05, "range": 50},
