@@ -591,7 +591,7 @@ func test_a_click_on_the_map_opens_every_building() -> void:
 	site.add_work(99.0)  # wird fertig, während das Fenster offen ist
 	await get_tree().process_frame
 	await get_tree().process_frame
-	assert_str(_text_of(window)).starts_with("Kaserne\nLeben 400 von 400\n").contains("Keulenkämpfer (25 Holz)")
+	assert_str(_text_of(window)).starts_with("Kaserne\nLeben 400 von 400\n").contains("\nKeulenkämpfer\n25\n")
 	site.take_damage(99999.0)
 	player._physics_process(0.01)
 	assert_object(player._window).is_null()

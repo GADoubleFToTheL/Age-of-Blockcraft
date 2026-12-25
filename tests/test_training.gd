@@ -87,6 +87,88 @@ func test_no_room_says_what_helps() -> void:
 	assert_str(barracks.train_problem("club", UNITS, ITEMS, null)).is_equal("Kein Platz (4 von 4)")
 
 
+## Ein Klick auf die Kachel bildet aus. Auf ihr steht der Preis oder was der Einheit noch im Weg steht, darunter in Worten, was zu der unter
+## der Maus fehlt oder was für alle gilt.
+func test_a_tile_trains_and_says_why_not() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var village := Village.new(5)
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
+	var inventory := Inventory.new(items, 9, 18)
+	var barracks: Building = _barracks(village)
+	var window: TrainWindow = auto_free(TrainWindow.new())
+	add_child(window)
+	window.setup(village, inventory, items, GameData.load_json(GameData.UNITS_PATH))
+	window.show_building(barracks)
+	window.open()
+	var club: PictureButton = window.get_button("clubman")
+	var spear: PictureButton = window.get_button("spearman")
+	assert_int(window._tiles.size()).is_equal(7)
+	assert_bool(club.disabled and club.cost.visible and not club.note.visible).is_true()
+	assert_bool(spear.disabled and spear.note.visible and not spear.cost.visible).is_true()
+	assert_str(spear.note.text).is_equal("Ab Bronzezeit")
+	assert_str(window._reason.text).is_equal("Zum Ausbilden auf ein Bild klicken.")
+	club.mouse_entered.emit()
+	assert_str(window._reason.text).is_equal("Es fehlen: 25 Holz")
+	club.mouse_exited.emit()
+	spear.mouse_entered.emit()
+	assert_str(window._reason.text).is_equal("Zum Ausbilden auf ein Bild klicken.")  # der Grund steht schon auf der Kachel
+	spear.mouse_exited.emit()
+	inventory.add("wood", 5)
+	village.add_stock("wood", 30)
+	await await_idle_frame()
+	assert_bool(club.disabled).is_false()
+	assert_that(club.cost._numbers["wood"].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
+	assert_object(window.get_button("clubman")).is_same(club)  # ein Neubau verschluckte den Klick
+	club.pressed.emit()
+	assert_array(barracks.train_queue).is_equal(["clubman"])
+	assert_int(village.get_stock("wood")).is_equal(5)
+	village.unit_limit = 1  # der eine Platz ist vergeben
+	village.changed.emit()
+	await await_idle_frame()
+	assert_str(window._reason.text).is_equal("Kein Platz (1 von 1)")
+	assert_bool(club.disabled and club.cost.visible).is_true()
+	assert_str(spear.note.text).is_equal("Ab Bronzezeit")
+
+
+## Eine Kachel, die sich nicht drücken lässt, antwortet mit einem dumpfen Klopfen, eine fertige gar nicht.
+func test_a_click_on_a_locked_tile_knocks() -> void:
+	var sounds: Sounds = Sounds._get_node()
+	var tile: PictureButton = auto_free(PictureButton.new(null, "Speerträger", TrainWindow.TILE, TrainWindow.PORTRAIT))
+	add_child(tile)
+	await await_idle_frame()
+	var pressed: Array[int] = [0]
+	tile.pressed.connect(func() -> void: pressed[0] += 1)
+	for state: PictureButton.State in [PictureButton.State.OPEN, PictureButton.State.LOCKED, PictureButton.State.DONE]:
+		tile.set_state(state)
+		sounds._last.clear()
+		for down: bool in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = down
+			click.position = tile.get_global_rect().get_center()
+			click.global_position = click.position
+			tile.get_viewport().push_input(click, true)
+		var heard: Array = sounds._last.keys().map(func(key: Array) -> String: return key[0])
+		assert_array(heard).is_equal([["click"], ["denied"], []][state])
+	assert_int(pressed[0]).is_equal(1)
+
+
+## Jeder Grund, den eine Kachel tragen kann, passt zwischen ihre Ränder (je 4 Punkte).
+func test_every_reason_fits_its_tile() -> void:
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	var research := Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), ITEMS)
+	for age: int in [1, 4]:
+		research.age = age
+		for unit_id: String in units:
+			var tile: PictureButton = auto_free(PictureButton.new(null, "", TrainWindow.TILE, TrainWindow.PORTRAIT))
+			tile.theme = WindowFrame.look()
+			add_child(tile)
+			tile.show_note(research.building_problem(units[unit_id]), true)
+			assert_float(tile.note.get_combined_minimum_size().x).override_failure_message("„%s“ ist zu breit" % tile.note.text) \
+				.is_less_equal(TrainWindow.TILE.x - 8.0)
+
+
 func test_queue_trains_one_after_the_other() -> void:
 	var village := Village.new(5)
 	var barracks: Building = _barracks(village)

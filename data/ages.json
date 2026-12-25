@@ -12,20 +12,35 @@
 		"icon": "items/bronze",
 		"number": 2,
 		"advance_cost": { "wood": 100, "stone": 60, "flint": 5 },
-		"required_techs": ["stone_tools", "fire"]
+		"required_techs": ["stone_tools", "fire"],
+		"news": [
+			{ "icon": "items/copper_ore", "text": "Kupfer und Zinn abbauen. Die Stein-Spitzhacke reicht." },
+			{ "icon": "icons/buildings/smelter", "text": "„Schmelzen“ erforschen: Die Schmelze macht Bronze." },
+			{ "icon": "icons/buildings/smithy", "text": "„Bronzewerkzeug“: Schmiede, Rüstung, Speerträger." }
+		]
 	},
 	"iron_age": {
 		"name": "Eisenzeit",
 		"icon": "items/iron",
 		"number": 3,
 		"advance_cost": { "wood": 150, "stone": 100, "bronze": 20 },
-		"required_techs": ["bronze_tools"]
+		"required_techs": ["bronze_tools"],
+		"news": [
+			{ "icon": "items/iron_ore", "text": "Eisenerz abbauen. Dazu brauchst du die Bronze-Spitzhacke." },
+			{ "icon": "icons/buildings/bloomery", "text": "„Eisenverhüttung“: Rennofen und Bogenschützen." },
+			{ "icon": "items/crystal", "text": "„Eisenwerkzeug“: Schwertkämpfer, dann Kristalle und Magie." }
+		]
 	},
 	"powder_age": {
 		"name": "Pulverzeit",
 		"icon": "items/gunpowder",
 		"number": 4,
 		"advance_cost": { "wood": 200, "stone": 150, "iron": 20 },
-		"required_techs": ["iron_tools"]
+		"required_techs": ["iron_tools"],
+		"news": [
+			{ "icon": "items/sulfur", "text": "Schwefel abbauen. Die Bronze-Spitzhacke reicht." },
+			{ "icon": "icons/buildings/powder_mill", "text": "„Schusswaffen“: Pulvermühle und Pistolenschützen." },
+			{ "icon": "items/rocket_launcher", "text": "Danach „Dauerfeuer“ und „Raketentechnik“." }
+		]
 	}
 }
