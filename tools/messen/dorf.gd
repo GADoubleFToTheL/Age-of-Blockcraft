@@ -8,6 +8,7 @@ class Driver extends "res://_schau/helfer.gd":
 	## SPIELER=1: Gemessen wird das Dorf des Spielers. Ein zweites AiVillage führt es nach _spielerplan, niemand greift an. Von einer Wahl nimmt es
 	## die obere Seite, WAHL=<Kennung der Forschung> die andere, mehrere mit Komma. Magie fehlt: Kristall baut nur die Figur ab. Je Minute steht da,
 	## was gerade zu erforschen ist, und am Ende je Zeitalter, wie viele Minuten lang nichts offen war oder etwas offen, aber noch nicht bezahlbar.
+	## FUNDE=<Minuten> dazu: So lange nach dem Rauch hat die Figur die Kiste geöffnet, für jeden Fund aus world.json. Ohne Angabe holt sie keine.
 	## Am Ende steht für den Tag und jede Nacht, wie oft die Sammler weit weg vom Lager waren.
 	var w: Node; var ai: AiVillage; var en: Village; var raids: int = 0
 	func _count(list: Array, key: String) -> Dictionary:
@@ -72,6 +73,15 @@ class Driver extends "res://_schau/helfer.gd":
 		if not frei.has(r.age): frei[r.age] = [0, 0, 0]
 		frei[r.age][0 if offen.is_empty() else 2 if geht else 1] += 1
 		print("~ %5.1f min  FP %d  offen: %s | Aufstieg: %s" % [ai._time / 60.0, r.points, ", ".join(offen) if not offen.is_empty() else "NICHTS", r.advance_problem(en, null)])
+	## Öffnet die Figur eine Kiste, liegt die Beute im Lager wie in Finds.open_chest.
+	var geholt: Array[String] = []
+	func _funde() -> void:
+		if OS.get_environment("FUNDE") == "": return
+		for id: String in w._finds._finds:
+			var fund: Dictionary = w._finds._finds[id]
+			if id in geholt or ai._time < 60.0 * (float(fund["minute"]) + float(OS.get_environment("FUNDE"))): continue
+			geholt.append(id); en.give_back(fund["loot"]); en.research.add_points(fund.get("points", 0)); en.research.notice("find", id)
+			print("> %5.1f min  FUND %s %s" % [ai._time / 60.0, id, fund["loot"]])
 	func run() -> void:
 		var modus: String = OS.get_environment("MODUS") if OS.get_environment("MODUS") != "" else "Normal"
 		var dauer: float = float(OS.get_environment("DAUER")) if OS.get_environment("DAUER") != "" else 90.0
@@ -127,7 +137,7 @@ class Driver extends "res://_schau/helfer.gd":
 			if ai != w._ai:
 				for id: String in en.research.researched:
 					if not bekannt.has(id): bekannt[id] = ai._time / 60.0; print("> %5.1f min  ERFORSCHT %s, danach %d Punkte" % [bekannt[id], id, en.research.points])
-				if ai._time >= minute: minute += 60.0; _forschbar()
+				if ai._time >= minute: minute += 60.0; _funde(); _forschbar()
 			if n_bild % 5 == 0:
 				var dt: float = ai._time - letzte; letzte = ai._time
 				for g: Variant in en.units:
