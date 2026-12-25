@@ -55,7 +55,7 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
 - `assets/units/` (Körper, Kleidung, Gesichter und Bilder aller Einheiten und Klassen) und in `assets/weapons/` die Waffen `club`, `spear`, `bow`, `iron_sword`,
   `pistol`, `machine_gun` und `rocket_launcher`: `figuren.py` mit `huellen.py`, die Waffen aus denselben Formen wie ihre Bilder in der Leiste.
   Fremd ist daran nur das Gerüst mit den Bewegungen, siehe „Blocky Characters“ unten.
-- `assets/sky/`: Wolken und Mond, `himmel.py`.
+- `assets/sky/`: Wolken und Mond, `himmel.py`. `assets/blocks/torch.glb`: die Fackel, `fackel.py` mit Bauteilen und Bild der Häuser.
 - `assets/buildings/`: alle Gebäude, Modelle aus `haeuser.py` mit `zimmerei.py`, ihr gemeinsames Bild aus `hausblatt.py`. `assets/effects/smoke.png` aus `rauch.py`.
 - `assets/icons/`: Gebäude, Einheiten und Klassen, mit `aufnahme.py` aus den eigenen Modellen aufgenommen.
 - Rahmen, Knöpfe, Felder und Zeichen der Fenster in `assets/ui/`: `oberflaeche.py`, mit Holz, Seil und Tuch aus `hausblatt.py`. Nicht von dort sind `button_*`, `checkbox_*`
