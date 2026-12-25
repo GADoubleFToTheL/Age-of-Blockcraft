@@ -19,10 +19,13 @@ rechts unten neue Rezepte, alle ohne Werkbank:
 - Ziegel brennst du aus Lehm, sobald "Feuer" erforscht ist.
 - Ein Strohdach aus Stroh. Das gibt jedes Gras, das du abschlägst, auch
   Farn und Schilf.
+- Glas aus Sand, oder aus Feuerstein, wenn es in deiner Welt keinen Sand
+  gibt. Auch dafür braucht es "Feuer". Durch ein Fenster siehst du hinaus,
+  und die Sonne scheint herein.
 - Bretter kannst du jetzt auch setzen.
 Aus so vielen Rohstoffen, wie du hineinlegst, werden auch so viele Blöcke.
 Gefällt dir etwas nicht, schlag es ab: Du bekommst jeden Block ganz zurück,
-egal womit. Schwächer oder stärker sind die Blöcke nicht, nur schöner.
+egal womit. Stärker als Stein ist keiner davon, sie sind nur schöner.
 
 JEDES SPIEL EINE NEUE WELT (neu)
 --------------------------------
@@ -1068,6 +1071,13 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
    [C][C]
    [C][C]
    C = Lehm
+* Glas x4  (geht überall, auch im Inventar; nach Forschung "Feuer")
+   [S][S]
+   [S][S]
+   S = Sand
+* Glas x2  (geht überall, auch im Inventar; nach Forschung "Feuer")
+   [F][F]
+   F = Feuerstein
 
 NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
 -----------------------------------------

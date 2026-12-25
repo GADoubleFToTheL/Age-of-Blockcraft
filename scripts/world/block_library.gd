@@ -11,7 +11,7 @@ extends RefCounted
 ## Ohne "texture" – oder wenn ein genanntes Bild fehlt – bleibt der Block einfarbig ("color").
 ## "model" (z. B. die Fackel) nennt stattdessen ein Modell aus demselben Ordner: Ihn zeichnet Lights, hier ist er leer.
 ## "mesh" (Gras, Blumen, Steinchen) nennt auch ein Modell, das zeichnet aber das Gelände mit: So kosten Tausende davon wenig.
-## "material" (das Wasser) nennt einen eigenen Shader und das Bild dazu, durch so einen Block sieht man hindurch. "height": er ist niedriger als ein Block.
+## "material" (Wasser, Glas) nennt einen eigenen Shader und das Bild dazu, durch so einen Block sieht man hindurch. "height": er ist niedriger als ein Block.
 ## Gezeichnet wird mit assets/blocks/blocks.gdshader. Die Bilder malt tools/malen/bloecke.py.
 
 const AIR_ID: int = 0
@@ -25,7 +25,7 @@ const PLANT_LAYER: int = 2  ## Stamm und Laub liegen auf einer eigenen Kollision
 const TREE_REACH: float = 33.0  ## so weit kann ein Baum von einem Gebäude weg stehen und es in der Karte noch verdecken, siehe blocks.gdshader
 const NO_TREE: Color = Color(0.0, 0.0, -1000.0, 0.0)
 ## Wie durchsichtig ein Block mit "material" ist (0 = gar nicht, 1 = Stamm und Laub): Hinter ihm bleibt gezeichnet, was weniger durchsichtig ist.
-const CLEAR: Dictionary[String, int] = {"water": 2}
+const CLEAR: Dictionary[String, int] = {"water": 2, "glass": 3}
 
 static var _material: ShaderMaterial  ## aller Blöcke
 static var _places: Dictionary[String, int] = {}  ## Bild-Name -> Platz der ersten Fassung im Stapel
@@ -178,10 +178,12 @@ static func _clear_cube(block_id: String, block: Dictionary) -> VoxelBlockyModel
 	var material := ShaderMaterial.new()
 	material.shader = load(TILE_DIR + look + ".gdshader")
 	material.set_shader_parameter("painting", load(TILE_DIR + look + ".png"))
+	material.render_priority = CLEAR[look] - 3  # erst das Wasser, dann das Glas: So sieht man den See durchs Fenster
 	var cube := VoxelBlockyModelCube.new()
 	cube.resource_name = block_id
 	cube.color = Color(block["color"])
 	cube.height = block.get("height", 1.0)
+	cube.atlas_size_in_tiles = Vector2i.ONE  # eine Seite zeigt das ganze Bild
 	cube.transparency_index = CLEAR[look]
 	cube.set_material_override(0, material)
 	if not block.get("solid", true):

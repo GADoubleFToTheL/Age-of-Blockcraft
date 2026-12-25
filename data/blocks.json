@@ -253,5 +253,6 @@
 	"plaster": {"name": "Lehmputz", "age": 1, "hardness": 0.8, "required_tool": "none", "tool": "pickaxe", "tool_level": 0, "drop": {"item": "plaster", "amount": 1}, "color": "#dccba8", "texture": "plaster", "sound": "earth"},
 	"thatch": {"name": "Strohdach", "age": 1, "hardness": 0.4, "required_tool": "none", "tool": "axe", "tool_level": 0, "drop": {"item": "thatch", "amount": 1}, "color": "#b58d45", "texture": {"top": "thatch_top", "side": "thatch", "bottom": "thatch"}, "sound": "leaves"},
 	"shingles": {"name": "Holzschindeln", "age": 1, "hardness": 1.0, "required_tool": "none", "tool": "axe", "tool_level": 0, "drop": {"item": "shingles", "amount": 1}, "color": "#7d5138", "texture": "shingles", "sound": "wood"},
-	"cobbles": {"name": "Pflaster", "age": 1, "hardness": 2.0, "required_tool": "none", "tool": "pickaxe", "tool_level": 0, "drop": {"item": "cobbles", "amount": 1}, "color": "#a09a90", "texture": "cobbles", "sound": "stone"}
+	"cobbles": {"name": "Pflaster", "age": 1, "hardness": 2.0, "required_tool": "none", "tool": "pickaxe", "tool_level": 0, "drop": {"item": "cobbles", "amount": 1}, "color": "#a09a90", "texture": "cobbles", "sound": "stone"},
+	"glass": {"name": "Glas", "age": 1, "hardness": 0.3, "required_tool": "none", "drop": {"item": "glass", "amount": 1}, "material": "glass", "color": "#cfe6e4", "sound": "glass"}
 }

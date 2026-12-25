@@ -230,6 +230,8 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 - Aus Lehm und dem, was man ohnehin hat: Fachwerk (Bretter, Lehm), Lehmputz (Lehm, Erde), Bruchstein (Stein, Lehm). Pflaster aus Stein, Holzschindeln aus
   Brettern. Ziegel aus Lehm brauchen die Forschung „Feuer“. Bretter lassen sich jetzt auch setzen.
 - Strohdach aus Stroh: Das gibt jedes Gras, das man wegschlägt, auch Farn und Schilf. In einer Welt von früher wächst keins, dort geht nur dieses Dach nicht.
+- Glas aus Sand, in Welten ohne Sand aus Feuerstein, beides nach „Feuer“. Man sieht hindurch, und die Sonne scheint durchs Fenster ins Zimmer. Für alle
+  anderen ist es ein fester Block.
 - Es werden so viele Blöcke, wie Rohstoffe hineingehen, und jeder kommt beim Abbauen ganz zurück, egal womit: Umbauen kostet nichts.
 
 **Werkzeug in der Hand.** Spitzhacke, Axt und Schaufel gibt es in Holz, Stein, Bronze und Eisen (Stufe 1–4).

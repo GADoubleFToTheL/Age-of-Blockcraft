@@ -236,11 +236,13 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   `water.png` und `glass.png` zählen nicht mit: Sie sind durchsichtig,
   haben kein Relief und gehören zu eigenen Shadern (`tools/malen/STIL.md`, „Wasser“ und „Glas“).
   Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
-- Ein Block mit `"material"` in `data/blocks.json` bekommt diesen Shader aus `assets/blocks/` statt des gemeinsamen, `"height"` macht ihn niedriger. Bisher nur
-  Wasser (`water.gdshader`): Der Grund scheint durch, je flacher der Blick, desto mehr Himmel spiegelt sich. Von oben und ab rund zehn Blöcken (`above`) zählt
+- Ein Block mit `"material"` in `data/blocks.json` bekommt diesen Shader aus `assets/blocks/` statt des gemeinsamen, `"height"` macht ihn niedriger. Glas
+  (`glass.gdshader`) zeigt auf jeder Seite sein ganzes Bild und spiegelt schräg den Himmel. Wasser (`water.gdshader`): Der Grund scheint durch, je flacher der Blick, desto mehr Himmel spiegelt sich. Von oben und ab rund zehn Blöcken (`above`) zählt
   die Tiefe fünffach, sonst sähe der See in der Karte aus wie nasser Boden. Die Farbe des Himmels setzt `Daylight` als `sky_top` und
   `sky_horizon` für alle Shader. Was hinter Durchsichtigem gezeichnet bleibt, regelt `transparency_index`: 0 fest, 1 Laub, 2 Wasser (`CLEAR` in
-  `block_library.gd`), 4 Pflanzen, 3 ist für Glas gedacht.
+  `block_library.gd`), 3 Glas, 4 Pflanzen. Gezeichnet wird erst das Wasser, dann das Glas (`render_priority`), beide werfen keinen Schatten. Glas im
+  gewachsenen Boden zählt für `SkyMap` als offen, darunter ist es also hell. Eine Scheibe steht nicht in der Tiefe des Bildes: Risse zeigt sie beim Abbauen
+  deshalb nicht, nur Splitter.
 - **Gras, Blumen, Steinchen:** ein Block mit `"mesh"` (Modell aus `assets/blocks/`) und `"solid": false`. Anders als die Fackel zeichnet ihn das Gelände selbst, alle mit
   einem Bild (`plants.png`) und `plants.gdshader`: Der dreht jede Pflanze zufällig um die Mitte ihrer Zelle und wiegt sie im Wind, darum bleiben die Modelle in einem Kreis mit
   Radius 0,44 und unter 0,95. Zwischen 48 und 60 Blöcken schrumpft sie weg, in der Karte fehlt sie (`hidden`, setzt `set_map_view`). Der Shader gibt sich als durchsichtig aus

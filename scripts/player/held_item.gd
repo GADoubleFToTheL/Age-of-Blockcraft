@@ -29,7 +29,7 @@ static func create(item: Dictionary, blocks: Dictionary) -> Node3D:
 	var held := MeshInstance3D.new()
 	held.position = PLACE
 	held.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # er schwebt vor der Kamera, sein Schatten läge irgendwo am Boden
-	if block.is_empty():
+	if block.is_empty() or block.has("material"):  # der Shader des Glases passt nicht in die Hand
 		held.mesh = _picture(item)
 		held.rotation_degrees = PICTURE_TURN
 	else:

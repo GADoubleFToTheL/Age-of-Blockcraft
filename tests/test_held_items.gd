@@ -107,7 +107,7 @@ func test_everything_without_a_model_shows_its_pictures() -> void:
 			var picture: Texture2D = (held.mesh.surface_get_material(surface) as StandardMaterial3D).albedo_texture
 			shown.append("nichts" if picture == null else picture.resource_path)
 		var wanted: Array[String] = ["%s%s.png" % [ItemSlot.ICON_DIR, items[id]["icon"]]]
-		if items[id].has("places_block"):
+		if items[id].has("places_block") and not blocks[items[id]["places_block"]].has("material"):  # Glas zeigt sein Bild, der Würfel wäre einfarbig
 			wanted.assign(BlockLibrary.faces_of(blocks[items[id]["places_block"]]).map(
 				func(tile_name: String) -> String: return BlockLibrary.TILE_DIR + tile_name + ".png"))
 			wanted = [wanted[0], wanted[2], wanted[1], wanted[1], wanted[1], wanted[1]]  # oben, unten, vier Seiten

@@ -726,6 +726,7 @@
 	},
 	"shingles": {
 		"name": "Holzschindeln",
+		"counted": ["Holzschindel", "Holzschindeln"],
 		"stack_size": 64,
 		"color": "#7d5138",
 		"icon": "items/shingles",
@@ -745,6 +746,14 @@
 		"stack_size": 64,
 		"color": "#d9bb6a",
 		"icon": "items/straw",
+		"research_value": 0.0
+	},
+	"glass": {
+		"name": "Glas",
+		"stack_size": 64,
+		"color": "#cfe6e4",
+		"icon": "items/glass",
+		"places_block": "glass",
 		"research_value": 0.0
 	}
 }

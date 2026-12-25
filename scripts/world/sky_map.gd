@@ -123,6 +123,8 @@ func _look(column: Vector2i) -> void:
 	if not _tiles.has(tile):
 		_stale[tile] = true  # auch wer waagerecht unter sie gräbt, braucht ihre Höhen
 	var top: int = _world.generator.get_height(column.x, column.y)
+	if _world.blocks.get(_world.block_at(Vector3i(column.x, top, column.y)), {}).get("material") == "glass":
+		top -= 1  # durch eine Scheibe im Boden fällt Licht in den Keller. shortcut: nur in der obersten Schicht, sonst müsste ground_y hindurchsehen
 	var opened: bool = not _world.is_ground(Vector3i(column.x, top, column.y))
 	if opened and not _world.is_area_loaded(AABB(Vector3(column.x, top, column.y), Vector3.ONE)):
 		return  # nur nicht geladen

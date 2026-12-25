@@ -569,5 +569,34 @@
 			"item": "cobbles",
 			"count": 2
 		}
+	},
+	"glass": {
+		"group": "Bauen",
+		"pattern": [
+			"SS",
+			"SS"
+		],
+		"key": {
+			"S": "sand"
+		},
+		"result": {
+			"item": "glass",
+			"count": 4
+		},
+		"requires_tech": "fire"
+	},
+	"glass_flint": {
+		"group": "Bauen",
+		"pattern": [
+			"FF"
+		],
+		"key": {
+			"F": "flint"
+		},
+		"result": {
+			"item": "glass",
+			"count": 2
+		},
+		"requires_tech": "fire"
 	}
 }
