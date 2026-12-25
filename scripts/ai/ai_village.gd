@@ -12,6 +12,7 @@ extends Node
 
 signal building_placed(building: Building)
 signal leader_due(unit_id: String)  ## der Anführer soll ans Hauptlager: beim Start des Dorfes und einige Zeit nach jeder Niederlage
+signal raid_over  ## ein Angriff ist vorbei: Alle Angreifer sind gefallen oder umgekehrt
 
 const SITE_SEARCH_RADIUS: int = 12  ## so weit um den Wunschort wird nach ebenem Boden fürs Start-Lager gesucht
 const SITE_STEP: int = 5  ## Raster der Bauplätze ums Hauptlager
@@ -481,6 +482,7 @@ func _command_soldiers(more_coming: bool) -> void:
 		_raiding = false
 		_next_attack = _time + float(_attack.get("pause", 240.0))
 		_attack_size += roundi(_attack.get("growth", 2))
+		raid_over.emit()
 	more_coming = more_coming or village.buildings.any(func(b: Building) -> bool:
 		return b.train_queue.any(func(id: String) -> bool: return float(_units.get(id, {}).get("damage", 0.0)) > 0.0))
 	var size: int = raid_size(home.size() - int(_attack.get("guard", 0)), _attack_size, more_coming)

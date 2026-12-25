@@ -186,7 +186,9 @@ Einheitentypen** („alle Schwertkämpfer: Schärfe I").
 Punkte gibt es durch:
 - **Forschungsgebäude** (Denkerhütte): Punkte pro Sekunde
 - **Sammeln:** jeder Rohstoff, der im Dorf-Vorrat ankommt, bringt etwas (`research_value` in `items.json`)
-- **Meilensteine** (`data/milestones.json`): einmalige Punkte, z. B. erstes Lager, erstes Kupfer, Bronzezeit erreicht
+- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 25 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
+  Einwohner), Rohstoffe (z. B. erstes Kupfer, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
+  Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
 
 Der Baum ordnet sich selbst aus `techs.json` an (Voraussetzungen links, Zeitalter als Spaltengruppen).
 

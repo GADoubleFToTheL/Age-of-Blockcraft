@@ -337,6 +337,8 @@ func test_milestones_reference_known_things() -> void:
 		"age": GameData.load_json(GameData.AGES_PATH),
 		"enchant": GameData.load_json(GameData.ENCHANTMENTS_PATH),
 		"unit": GameData.load_json(GameData.UNITS_PATH),
+		"craft": _items,
+		"people": {}, "block": {}, "enemy": {}, "raid": {}, "leader": {},
 	}
 	var milestones: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
 	assert_bool(milestones.is_empty()).is_false()
@@ -347,6 +349,8 @@ func test_milestones_reference_known_things() -> void:
 		assert_bool(not trigger.has("id") or known.get(type, {}).has(trigger.get("id", ""))).override_failure_message(  # ohne id: jedes
 			"Meilenstein '%s': '%s' gibt es nicht" % [milestone_id, trigger.get("id", "")]).is_true()
 		assert_int(int(milestones[milestone_id].get("points", 0))).is_greater(0)
+		assert_bool(String(milestones[milestone_id].get("description", "")).ends_with(".")).override_failure_message("Meilenstein '%s' ohne Beschreibung" % milestone_id).is_true()
+		assert_array(["Dorf", "Rohstoffe", "Kampf und Magie"]).override_failure_message("Meilenstein '%s': unbekannte Gruppe" % milestone_id).contains([milestones[milestone_id].get("group", "")])
 	for item_id: String in _items:
 		assert_float(float(_items[item_id].get("research_value", 0.0))).is_greater_equal(0.0)
 
