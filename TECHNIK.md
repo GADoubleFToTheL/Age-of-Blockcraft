@@ -146,7 +146,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `tools/einrichten.sh [bau]` | holt Godot, mit `bau` auch die Bau-Vorlagen |
 | `tools/test.sh data research` | einzelne Testreihen, wenige Sekunden |
 | `tools/pruefen.sh` | alles: einlesen, alle Tests, Spielstart. Letzte Zeile GRÜN oder ROT |
-| `tools/schauen.sh <name> <treiber.gd>` | das Spiel mit einem kleinen Treiber starten und Bilder machen (Vorlage `tools/schau/beispiel.gd`) |
+| `tools/schauen.sh <name> <treiber.gd>` | das Spiel mit einem kleinen Treiber starten und Bilder machen (Vorlage `tools/schau/beispiel.gd`). Höchstens drei Läufe mit Bild gleichzeitig, weitere warten von selbst: Jeder braucht zwei Gigabyte |
 | `ORTE="wiese,-144,-160,120,-8" tools/schauen.sh <name> tools/schau/land.gd 900` | Landschaft ohne Spiel: Stellen (x, z, Blick, Neigung, Höhe) einer Welt (`ZAHL`) zu mehreren Zeiten (`ZEITEN="0.35 0.67 0.86"`), aus Augenhöhe oder wie in der Karte |
 | `tools/schauen.sh <name> tools/schau/bloecke.gd` | acht feste Blicke auf die Block-Bilder (Landschaft, nah, Musterwand, Grube, Wald, Karte, Flächen, Dorf), einzelne mit `BLICKE="2 3"` |
 | `python3 tools/malen/bloecke.py [namen]` | Block-Bilder malen, dazu die Würfel fürs Inventar. Jedes Mal dasselbe Ergebnis. Stil und Zielwerte stehen in `tools/malen/STIL.md` |
