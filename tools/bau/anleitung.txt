@@ -19,6 +19,11 @@ an den Ecken mit Seil gebunden, oben ein blaues Tuch mit dem Namen.
   fehlt etwas, was genau, steht dabei.
 - Die Schrift ist neu und auch auf großen Bildschirmen scharf.
 - In den Einstellungen wechselst du die Seite oben im blauen Tuch.
+- Ebenso bei Forschung, Magie und Klasse: Sie sind jetzt Seiten eines Fensters.
+  R, M und K führen weiter direkt hin. Jede Forschung hat ein Bild, und der
+  Preis steht als Bilder mit Zahlen darunter.
+- Im Lager hat jede Sorte ein Feld mit Bild und Zahl. Linksklick nimmt einen
+  Stapel, Rechtsklick ein Stück.
 - Auf dem Startbildschirm geht alles auch ohne Maus: Pfeiltasten und Enter.
   Der helle Rand zeigt, welcher Knopf dran ist.
 - Der Kasten "Nächster Schritt" bleibt auch bei großer Schrift (110 %) neben
@@ -440,8 +445,8 @@ ERFAHRUNG UND KLASSENBAUM (Taste K):
   100 Minuten (gerechnet, nicht im echten Spiel gestoppt).
 - Im Klassenbaum gibst du die Punkte aus. Du hast am Ende 7 Punkte für neun
   Felder - du musst dich also entscheiden.
-- UMLERNEN: Der Knopf oben rechts im Klassenbaum gibt alle Punkte zurück. Das kostet
-  10 Holz und 10 Stein je gelerntem Feld.
+- UMLERNEN: "Punkte neu verteilen" unten rechts gibt alle Punkte zurück. Das
+  kostet 10 Holz und 10 Stein je gelerntem Feld.
 
 EHRLICH GESAGT:
 - Der Gegner hat keine Klassen. Dafür kommt er mit mehr Soldaten.
@@ -751,8 +756,11 @@ DAS FENSTER:
   Rechtsklick legt ein einzelnes Stück ab bzw. nimmt die Hälfte.
 - Liegt ein gültiges Muster im Raster, zeigt das Feld rechts das Ergebnis.
   Ein Klick darauf stellt ein Stück her (aus jedem Feld geht 1 weg).
-- Rechts steht die Liste aller Rezepte. Anklicken zeigt, wie es gelegt
-  wird. Blasse Rezepte gehen hier (noch) nicht - der Grund steht darunter.
+- Rechts stehen alle Rezepte als Bilder, nach Material geordnet. Zeig auf
+  eines: Links steht, wie es heißt, was es braucht und was dir noch fehlt.
+- Klick es an: Die Zutaten liegen blass im Raster, genau dort, wo sie
+  hingehören. Leg deine darauf. Noch ein Klick nimmt das Rezept wieder weg.
+- Blasse Rezepte gehen hier (noch) nicht, der Grund steht links in Orange.
 - Das Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Beim Schließen wandert alles aus dem Raster zurück ins Inventar.
 
@@ -764,8 +772,8 @@ WO GEHT WAS:
   Forschung "Bronzewerkzeug" bzw. "Eisenwerkzeug".
   Die frühere Liste "Herstellen" an der Schmiede gibt es nicht mehr.
 - Ins Raster kann nur, was in deinem Inventar liegt. Am LAGER (draufzielen,
-  E) nimmst du Rohstoffe aus dem Dorf-Vorrat: "1 nehmen" oder
-  "Stapel nehmen".
+  E) nimmst du Rohstoffe aus dem Dorf-Vorrat: Linksklick nimmt einen
+  Stapel, Rechtsklick ein Stück. Was du schon bei dir hast, steht darunter.
 
 WERKZEUG IN DER HAND:
 - Spitzhacke für Stein und Erz, Axt für Holz, Schaufel für Erde, Gras und
@@ -1110,11 +1118,12 @@ AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
   * die Denkerhütte (40 Holz, 10 Stein): bringt laufend Punkte
   * Sammeln: jeder Rohstoff, den Dorfbewohner ins Lager bringen
   * Meilensteine, z. B. erstes Lager, erster Feuerstein, erstes Kupfer
-- Taste R öffnet den Forschungsbaum. Kästchen anklicken = erforschen
-  (kostet Punkte und etwas Rohstoffe, wirkt sofort). Grün mit Haken =
-  erforscht, blass = noch gesperrt (Maus drauf zeigt den Grund).
-- Oben im Baum: Aufsteigen in die Bronzezeit
-  (braucht Steinwerkzeug und Feuer, kostet 100 Holz, 60 Stein, 5 Feuerstein).
+- Taste R öffnet den Forschungsbaum, je Zeitalter eine Spalte. Kästchen
+  anklicken = erforschen (kostet Punkte und etwas Rohstoffe, wirkt sofort).
+  Grün mit Haken = erforscht, orange Zahl = davon fehlt etwas, blass = noch
+  gesperrt (Maus drauf nennt den Grund).
+- "Aufsteigen" steht oben in der Spalte des nächsten Zeitalters. Die Bronzezeit
+  braucht Steinwerkzeug und Feuer, 100 Holz, 60 Stein und 5 Feuerstein.
 - Unter der Erde liegen Kupfer- und Zinnerz. Abbauen geht erst in der
   Bronzezeit: du mit einer Stein-Spitzhacke, die Dorfbewohner (Steinhauer)
   nach der Forschung "Steinwerkzeug".

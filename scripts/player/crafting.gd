@@ -3,7 +3,7 @@ extends RefCounted
 ## Herstellen im Raster. Rezepte stehen in data/recipes.json: ein Muster ("pattern", Zeilen von oben nach unten;
 ## jedes Zeichen steht über "key" für einen Gegenstand, ein Leerzeichen für ein leeres Feld) und ein Ergebnis ("result").
 ## Das Muster darf im Raster beliebig verschoben und seitlich gespiegelt liegen.
-## "at" nennt ein Gebäude, an dem es nur geht (z. B. die Schmiede), "requires_tech" eine nötige Forschung.
+## "at" nennt ein Gebäude, an dem es nur geht (z. B. die Schmiede), "requires_tech" eine nötige Forschung, "group" die Reihe im Fenster.
 
 const SIZE: int = 3  ## Kantenlänge des großen Rasters (Werkbank, Schmiede)
 const SMALL: int = 2  ## Kantenlänge des kleinen Rasters im Inventar
@@ -107,16 +107,29 @@ static func fits(recipe: Dictionary, size: int) -> bool:
 	return rows.size() <= size and (rows.is_empty() or (rows[0] as Array).size() <= size)
 
 
-## Das Muster zum Nachlesen, z. B. „[ ][B][ ] / [B][S][B] / [ ][S][ ] – B = Bretter, S = Stock“.
-static func pattern_text(recipe: Dictionary, items: Dictionary) -> String:
-	var lines: Array[String] = []
-	for line: String in recipe.get("pattern", []):
-		var text: String = ""
-		for letter: String in line:
-			text += "[%s]" % letter
-		lines.append(text)
-	var legend: Array[String] = []
-	var key: Dictionary = recipe.get("key", {})
-	for letter: String in key:
-		legend.append("%s = %s" % [letter, String(items.get(key[letter], {}).get("name", key[letter]))])
-	return "\n".join(lines) + "\n" + ", ".join(legend)
+## Was ein Rezept verbraucht: Gegenstand-id -> Stück, in der Reihenfolge des Musters.
+static func ingredients(recipe: Dictionary) -> Dictionary:
+	var result: Dictionary = {}
+	for row: Array in rows_of(recipe):
+		for item_id: String in row:
+			if not item_id.is_empty():
+				result[item_id] = int(result.get(item_id, 0)) + 1
+	return result
+
+
+## Die Zutaten zum Lesen, z. B. „3 Eisen, 2 Stock“.
+static func ingredients_text(recipe: Dictionary, items: Dictionary) -> String:
+	return BuildMode.cost_text(ingredients(recipe), items)
+
+
+## Was zum Herstellen noch fehlt. Gezählt wird, was die Figur bei sich hat: Inventar, Hand und Raster.
+static func lacking(recipe: Dictionary, inventory: Inventory) -> Dictionary:
+	var result: Dictionary = ingredients(recipe)
+	for item_id: String in result.keys():
+		result[item_id] -= inventory.count(item_id)
+		for slot: Dictionary in [inventory.hand] + inventory.grid:
+			if slot.get("item") == item_id:
+				result[item_id] -= int(slot["count"])
+		if result[item_id] <= 0:
+			result.erase(item_id)
+	return result

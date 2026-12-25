@@ -1,6 +1,7 @@
 {
 	"stone_age": {
 		"name": "Steinzeit",
+		"icon": "items/flint",
 		"number": 1,
 		"population": 4,
 		"advance_cost": {},
@@ -8,6 +9,7 @@
 	},
 	"bronze_age": {
 		"name": "Bronzezeit",
+		"icon": "items/bronze",
 		"number": 2,
 		"advance_cost": { "wood": 100, "stone": 60, "flint": 5 },
 		"required_techs": ["stone_tools", "fire"],
@@ -19,6 +21,7 @@
 	},
 	"iron_age": {
 		"name": "Eisenzeit",
+		"icon": "items/iron",
 		"number": 3,
 		"advance_cost": { "wood": 150, "stone": 100, "bronze": 20 },
 		"required_techs": ["bronze_tools"],
@@ -30,6 +33,7 @@
 	},
 	"powder_age": {
 		"name": "Pulverzeit",
+		"icon": "items/gunpowder",
 		"number": 4,
 		"advance_cost": { "wood": 200, "stone": 150, "iron": 20 },
 		"required_techs": ["iron_tools"],

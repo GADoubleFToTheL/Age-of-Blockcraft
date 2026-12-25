@@ -9,6 +9,7 @@ const GAP: float = 0.3  ## zwischen zwei Preisen, mal Bildgröße: So passen dre
 
 static var _items: Dictionary = {}  ## items.json, einmal für alle Zeilen
 
+var ink: Color = WindowFrame.TEXT  ## Farbe der Zahlen, die reichen; auf einem hellen Brett muss sie dunkel sein
 var _picture_size: float
 var _font_size: int
 var _both: bool
@@ -39,7 +40,7 @@ func show_cost(cost: Dictionary, have: Callable, points: int = 0) -> void:
 		var there: int = int(have.call(id))
 		var lacking: bool = there < int(needed[id])
 		_numbers[id].text = "%d/%d" % [there, int(needed[id])] if _both and lacking else str(int(needed[id]))
-		var color: Color = WindowFrame.MISSING if lacking else WindowFrame.TEXT
+		var color: Color = WindowFrame.MISSING if lacking else ink
 		if _numbers[id].get_theme_color("font_color") != color:  # die Leiste fragt bei jeder Änderung im Dorf, und das Setzen ist teuer
 			_numbers[id].add_theme_color_override("font_color", color)
 

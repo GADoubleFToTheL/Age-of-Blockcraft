@@ -30,23 +30,78 @@ func test_take_is_limited_by_stock_and_free_space() -> void:
 	assert_int(StockWindow.take("stone", 1, _village, _inventory)).is_equal(0)  # nichts mehr da
 
 
-func test_window_has_a_row_per_item_and_buttons_take() -> void:
-	var window: StockWindow = auto_free(StockWindow.new())
-	add_child(window)
+func _open() -> StockWindow:
+	var screen: SubViewport = auto_free(SubViewport.new())
+	screen.size = Vector2i(1152, 648)
+	add_child(screen)
+	var window := StockWindow.new()
+	window.theme = WindowFrame.look()
+	screen.add_child(window)
 	window.setup(_village, _inventory, ITEMS)
 	window.open()
-	assert_int(window.get_buttons("wood").size()).is_equal(2)
-	(window.get_buttons("wood")[1] as Button).pressed.emit()  # Stapel nehmen
+	await _settle()
+	return window
+
+
+func _settle() -> void:
+	for i: int in 3:
+		await get_tree().process_frame
+
+
+## Ein echter Mausklick auf die Sorte.
+func _click(window: StockWindow, item_id: String, button: MouseButton = MOUSE_BUTTON_LEFT) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = button
+		event.pressed = down
+		event.position = window._slots[item_id].get_global_rect().get_center()
+		window.get_viewport().push_input(event)
+	await _settle()
+
+
+func test_left_takes_a_stack_and_right_takes_one() -> void:
+	_village.add_stock("backpack", 2)
+	_village.add_stock("stone", 3)
+	var window: StockWindow = await _open()
+	assert_array(window._slots.keys()).is_equal(["wood", "stone", "backpack"])  # wie in items.json, nicht wie sie hereinkamen
+	assert_str(window._slots["wood"]._count.text).is_equal("100")
+	await _click(window, "wood")
 	assert_int(_inventory.count("wood")).is_equal(64)
-	(window.get_buttons("wood")[0] as Button).pressed.emit()
-	assert_int(_village.get_stock("wood")).is_equal(35)
-	_village.add_stock("stone", 3)  # neuer Rohstoff: Zeile kommt dazu
-	await await_idle_frame()
-	assert_int(window.get_buttons("stone").size()).is_equal(2)
-	_village.add_stock("backpack", 2)  # nicht stapelbar: kein zweiter, gleicher Knopf
-	await await_idle_frame()
-	assert_int(window.get_buttons("backpack").size()).is_equal(1)
-	_inventory.add("wood", 63)  # Inventar voll: Knöpfe aus
-	await await_idle_frame()
-	assert_bool((window.get_buttons("stone")[0] as Button).disabled).is_true()
-	assert_bool((window.get_buttons("wood")[0] as Button).disabled).is_true()
+	assert_str(window._slots["wood"]._count.text).is_equal("36")
+	await _click(window, "stone", MOUSE_BUTTON_RIGHT)
+	assert_array([_inventory.count("stone"), _village.get_stock("stone")]).is_equal([1, 2])
+	window._slots["wood"].mouse_entered.emit()
+	assert_str(window._info.text).is_equal("Holz: 36 im Dorf, 64 bei dir")
+	await _click(window, "wood")  # beide Felder sind belegt: nichts geht verloren, und es steht da, warum
+	assert_array([_inventory.count("wood"), _village.get_stock("wood")]).is_equal([64, 36])
+	assert_str(window._info.text).is_equal("Inventar voll")
+	window._slots["wood"].mouse_exited.emit()
+	assert_str(window._info.text).is_empty()
+
+
+## Was ausgeht, bleibt blass an seinem Platz: Sonst nimmt der nächste schnelle Klick die Sorte daneben.
+func test_an_emptied_item_keeps_its_place_until_the_window_closes() -> void:
+	_village.add_stock("stone", 5)
+	_village.add_stock("backpack", 1)
+	var window: StockWindow = await _open()
+	await _click(window, "stone")
+	assert_array(window._slots.keys()).is_equal(["wood", "stone", "backpack"])
+	assert_float(window._slots["stone"]._icon.modulate.a + window._slots["stone"]._swatch.modulate.a).is_less(1.0)
+	_village.add_stock("stone", 7)
+	await _settle()
+	assert_str(window._slots["stone"]._count.text).is_equal("7")
+	_village.pay({"stone": 7, "wood": 100, "backpack": 1}, null)
+	window.close()
+	window.open()
+	await _settle()
+	assert_int(window._grid.get_child_count()).is_equal(0)
+	assert_str(window._info.text).is_equal("Der Vorrat ist leer.")
+	_village.add_stock("stone", 1)  # neue Sorte bei offenem Fenster: Feld kommt dazu
+	await _settle()
+	assert_array(window._slots.keys()).is_equal(["stone"])
+
+
+func test_four_digits_fit_the_field() -> void:
+	_village.add_stock("stone", 9999)
+	var window: StockWindow = await _open()
+	assert_vector(window._slots["stone"].size).is_equal(ItemSlot.SLOT_SIZE)

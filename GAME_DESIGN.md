@@ -189,20 +189,26 @@ Einheitentypen** („alle Schwertkämpfer: Schärfe I").
 Punkte gibt es durch:
 - **Forschungsgebäude** (Denkerhütte): Punkte pro Sekunde
 - **Sammeln:** jeder Rohstoff, der im Dorf-Vorrat ankommt, bringt etwas (`research_value` in `items.json`)
-- **Meilensteine** (`data/milestones.json`): einmalige Punkte, z. B. erstes Lager, erstes Kupfer, Bronzezeit erreicht
+- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 25 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
+  Einwohner), Rohstoffe (z. B. erstes Kupfer, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
+  Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
 
-Der Baum ordnet sich selbst aus `techs.json` an (Voraussetzungen links, Zeitalter als Spaltengruppen).
+Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
+stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte. **Forschung, Magie und Klasse** sind Reiter eines Fensters,
+die Tasten `R`, `M` und `K` führen direkt zu ihrer Seite.
 
 ## 6a. Herstellen, Werkzeug und Waffen der Figur
 
 **Herstellen im Raster.** Das Inventar (Taste I) hat ein Raster mit 2×2 Feldern, **Werkbank** und **Schmiede**
 (Taste E) eines mit 3×3. Man legt Rohstoffe in einem Muster hinein und nimmt das Ergebnis heraus.
 - Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte.
-- Die Muster stehen in `data/recipes.json` (eigene Rezepte); die Liste im Fenster zeigt jedes Rezept und warum es
-  gerade nicht geht. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
+- Rechts im Fenster stehen alle Rezepte als Bilder (`data/recipes.json`, eigene Rezepte), jede Gruppe in eigenen Reihen: Grundlagen, Holz,
+  Stein, Bronze, Eisen, Pulver. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt. Ein Klick legt das
+  Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Stein-Werkzeug braucht die Forschung Steinwerkzeug. Bronze und Eisen gehen nur an der Schmiede und nach der
   passenden Forschung.
-- Bezahlt wird nur aus dem Inventar. Am **Lager** (Taste E) nimmt man Rohstoffe aus dem Dorf-Vorrat heraus.
+- Bezahlt wird nur aus dem Inventar. Am **Lager** (Taste E) nimmt man Rohstoffe aus dem Dorf-Vorrat heraus: je Sorte ein Feld mit Zahl,
+  Linksklick ein Stapel, Rechtsklick ein Stück.
 - Reihenfolge am Anfang: Holz mit der Hand → Bretter → Stöcke → Werkbank → Holz-Spitzhacke → Stein.
 
 **Werkzeug in der Hand.** Spitzhacke, Axt und Schaufel gibt es in Holz, Stein, Bronze und Eisen (Stufe 1–4).
@@ -220,8 +226,8 @@ der Taste). Rüstung hält ewig.
 Halten schlägt im Takt mit voller Kraft; wer schneller klickt, trifft schwächer. Die Rüstung des Gegners zählt
 zuerst, dann die Aufladung. Anzeige über dem Fadenkreuz.
 
-Offen (Vorschläge): Bretter als setzbarer Block, mehrere Stücke auf einmal herstellen, Rezept per Klick ins Raster
-legen, Reparieren von Werkzeug, Rüstung im Raster in mehreren Teilen.
+Offen (Vorschläge): Bretter als setzbarer Block, mehrere Stücke auf einmal herstellen, Reparieren von Werkzeug, Rüstung im Raster in mehreren
+Teilen.
 
 ## 6b. Spielmodi und Speichern
 
@@ -345,7 +351,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   Gerechnet ist die höchste Stufe im Modus „Normal“ nach etwa 100 Minuten erreicht.
 - **Klassenbaum (Taste K):** je Klasse drei Fähigkeiten und sieben Verbesserungen auf den Stufen 1, 4 und 6. Q ist von Anfang an
   gelernt; für die übrigen neun Felder gibt es nur sieben Punkte, man muss sich also entscheiden.
-- **Umlernen:** ein Knopf im Klassenbaum gibt alle Punkte zurück, kostet aber Holz und Stein je gelerntem Feld.
+- **Umlernen:** „Punkte neu verteilen“ unter dem Klassenbaum gibt alle Punkte zurück, kostet aber Holz und Stein je gelerntem Feld.
 - **Energie und Wartezeit:** Fähigkeiten kosten Energie (blaue Leiste unter dem Leben, lädt von selbst nach) und brauchen danach
   eine Pause. Fähigkeiten gehen nicht in der Kartenansicht und nicht im Bau-Modus.
 - **Bogen und Pfeile** kann jede Klasse herstellen (Bogen nach der Forschung Steinwerkzeug, Pfeile sofort).

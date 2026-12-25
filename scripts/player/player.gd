@@ -127,6 +127,9 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_hud.show_village(village)
 	abilities.setup(self)
 	_hud.show_hero(self)
+	for page: ResearchTree in [_hud.research_tree, _hud.magic_tree, _hud.class_tree]:
+		page.show_tabs(not hero.class_id.is_empty())
+		page.page_chosen.connect(_show_page)
 	_hud.pause_menu.chosen.connect(func(action: String) -> void:
 		if action != "difficulty":
 			_set_window(null)
@@ -277,12 +280,13 @@ func _look(event: InputEventMouseMotion) -> void:
 
 
 ## Fenster fangen jeden Klick ab. Liegt ihre Taste auf der Maus, schließt der Klick sie darum schon hier.
-## Links bedient jedes Fenster, rechts das Inventar: Dort bleibt nur Esc.
+## Links bedient jedes Fenster, rechts Inventar und Lager: Dort bleibt nur Esc.
 func _input(event: InputEvent) -> void:
 	if _window == null or not event.is_action_pressed(_window_action):
 		return
 	var button: int = Controls.code_in(event)
-	if button in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2] or (button == MOUSE_BUTTON_RIGHT and _window != _hud.inventory_window):
+	if button in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2] \
+			or (button == MOUSE_BUTTON_RIGHT and _window not in [_hud.inventory_window, _hud.stock_window]):
 		_close_window()
 
 
@@ -523,6 +527,11 @@ func _set_window(window: Control, close_action: String = "") -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif not _map_view.active:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Ein Reiter im Tuch der Forschung: Die andere Seite geht auf, ihre eigene Taste schließt sie.
+func _show_page(id: String) -> void:
+	_set_window({"research": _hud.research_tree, "magic": _hud.magic_tree, "class_tree": _hud.class_tree}[id], id)
 
 
 ## Kurze Meldung unten, z. B. das Ziel des Spielmodus beim Start.

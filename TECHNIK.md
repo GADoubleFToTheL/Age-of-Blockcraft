@@ -32,6 +32,12 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   `guide.gd` rechnet ohne Anzeige aus, welcher Schritt offen ist, `guide_card.gd` zeichnet den Kasten und stößt das Rechnen an: ein Bild nach
   jeder Änderung an Dorf, Inventar oder Forschung und einmal je Sekunde. Im Spielstand steht nur `guide_done`, alles andere ergibt sich aus dem Spiel.
   Ändern sich Texte, Kosten oder Fenster, `tools/messen/einfuehrung.gd` laufen lassen: Es tut nur, was im Kasten steht.
+- **Ziele** (im Spiel „Meilenstein“) stehen in `data/milestones.json`, Seite und Meldung lesen `"name"`, `"description"` und `"group"` von dort. Was geschieht,
+  meldet das Spiel mit `Research.notice(Art, id, Anzahl)`: `item`, `building`, `age`, `unit` (Kämpfer), `craft`, `enchant` (Anzahl = Stufe), `people`
+  (Anzahl = `head_count`). Was sich über die Partie summiert, zählt `Village.count` und meldet es selbst: `enemy` und `lost` (jemand fällt), `block` (die
+  Figur baut ab, auch durch Sprengen), `leader`, `raid` (Angriff vorbei, Lager steht). Diese Zahlen (`Village.counts`) stehen im Spielstand, auch für die
+  Bilanz am Ende. Eine neue Art braucht ihre Meldung im Code und einen Fall in `tests/test_milestones.gd`, ein neues Ziel einer vorhandenen Art nur Daten.
+  Beide Völker bekommen die Punkte.
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
 - **Boden laden:** drei Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes Dorf nur Kollision
   (`_add_anchor` in `world.gd`), das „Auge“ der Karte (`Player/MapEye`, gesteuert von `map_view.gd`) nur Bilder. Es öffnet erst, wenn der Boden
@@ -228,6 +234,14 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   - `SharpBox` zeichnet die dreifach feinen Bilder aus `assets/ui/` als Neun-Felder-Rahmen, scharf bis 4K. Innenabstände stehen immer in `theme.tres`. Weitere Typen dort: `BigButton`, `ChoiceButton` (gewählt =
     blau), `TabButton` (auf dem Tuch), `TileButton`, `DoneTile`, `KeyButton`, `Slot…` für Felder, `TitleLabel`, `ColumnLabel`, `QuietLabel`, `HelpLabel` und `HudLabel` (mit Umriss, nur über dem 3D-Bild).
   - Knöpfe im Spiel haben `FOCUS_NONE`, sonst drückt die Leertaste (Springen) sie. Auf dem Startbildschirm und in den Einstellungen darüber wandert der helle Rand mit den Pfeiltasten.
+  - `ItemSlot`: ein Feld mit Bild und Zahl. `show_ghost(id, items)` zeigt den Gegenstand nur blass, ohne Zahl: So liegt ein angeklicktes Rezept im Raster und so stehen
+    Rezepte da, die hier nicht gehen. Die Reihen der Rezepte macht `"group"` in `recipes.json`, Reihenfolge = erstes Auftreten in der Datei. Bis zu zehn Reihen passen.
+    Das Lager zeigt seine Sorten in der Reihenfolge von `items.json`, neun je Reihe. Was ausgeht, bleibt blass stehen, bis es zugeht: Sonst nähme der nächste Klick die Sorte daneben.
+  - **Forschung, Magie, Klasse** (`research_tree.gd`) sind Seiten eines Fensters, alle 1128 × 624, sonst sprängen die Reiter (`ResearchTree.tabs`) unter der Maus weg. Die Seite
+    wechselt `Player._show_page`. `layout` stellt je Zeitalter (Klasse: Stufe) eine Spalte auf, Folgen eingerückt unter ihrer Voraussetzung, sonst in der Reihenfolge der Datei. Es passen
+    fünf Spalten mit je sechs Forschungen und „Aufsteigen“ darüber. Linien gehen nur innerhalb einer Spalte und aus der Spalte davor, alles andere nennt die Zeile unten.
+    Bild: `"icon"` in `techs.json`, `ages.json` und an Verbesserungen in `classes.json`; eine Fähigkeit und was sie verbessert (`"fireball.radius"`) bekommen es von selbst. Nach dem
+    Klick auf „Aufsteigen“ kommt das Signal `advanced`, später als `Research.changed`.
   - Ein Fenster misst höchstens 1128 × 624, mit Bild im Kopf 604 hoch (es ragt 22 hinaus). `→` haben die Schriften nicht, dafür gibt es `assets/ui/arrow.png` (Test `theme`).
 - **Feier zum neuen Zeitalter:** `Hud.show_age(eintrag aus ages.json)` lässt `AgeBanner` oben in der Mitte aufrollen, `"news"` sind genau drei Zeilen mit
   Bild. Es hängt hinter den Fenstern und lässt Klicks durch. Solange es da ist, wartet „Stufe N erreicht!“ auf sein Signal `gone`. Eine Funktion `close`

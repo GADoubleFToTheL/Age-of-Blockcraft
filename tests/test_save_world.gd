@@ -941,6 +941,7 @@ func test_class_earns_experience_and_comes_back() -> void:
 	player.take_damage(9999.0, enemy.leader)
 	var defeated: String = player._hud._hint.text
 	assert_str(defeated).starts_with("Der Anführer des Gegners hat dich besiegt")
+	world._village.research.reached["leader_down"] = true  # das Ziel hat er schon: Beim ersten Mal käme noch dessen Erfahrung dazu
 	(enemy.leader as Villager).take_damage(9999.0)  # er kommt immer wieder: dafür gibt es weniger, als er Leben hat
 	expected += world._units_data["leader"]["worth"] * given["enemy"]
 	assert_float(hero.xp).is_equal_approx(expected, 0.01)

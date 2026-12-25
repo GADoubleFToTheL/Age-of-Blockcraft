@@ -23,7 +23,7 @@ func test_every_window_fits_the_smallest_screen() -> void:
 	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
 	var inventory := Inventory.new(items, player["hotbar_slots"], player["inventory_slots"])
 	for item_id: String in items:
-		village.add_stock(item_id, 1000)
+		village.add_stock(item_id, 9999)
 		if items[item_id].has("equipment"):
 			inventory.add(item_id, 1)
 	hud.setup(inventory, items, buildings, GameData.load_json(GameData.ENCHANTMENTS_PATH))
@@ -31,7 +31,7 @@ func test_every_window_fits_the_smallest_screen() -> void:
 	hud.end_window.show_result("Gewonnen!", "Du hast das Lager des Gegners zerstört. Das hat 1 Stunde und 23 Minuten gedauert.")
 	for window: Control in [hud.inventory_window, hud.research_tree, hud.magic_tree, hud.enchant_window, hud.stock_window,
 			hud.pause_menu, hud.end_window]:
-		await _check(window)
+		await _check(window, "open", window in [hud.inventory_window, hud.stock_window, hud.research_tree, hud.magic_tree])
 	for id: String in buildings:
 		for as_site: bool in [false, true]:
 			var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
@@ -54,7 +54,7 @@ func test_every_window_fits_the_smallest_screen() -> void:
 		tree.set_anchors_preset(Control.PRESET_FULL_RECT)
 		hud.add_child(tree)
 		tree.setup(village, inventory, items, Hero.new(classes, class_id, items))
-		await _check(tree)
+		await _check(tree, "open", true)
 
 
 ## Oben links: Zeitalter, Punkte und Leute in einer Zeile, darunter der Vorrat als Bilder mit Zahl. Leeres fehlt, nichts läuft aus dem Bild.
@@ -256,7 +256,8 @@ func test_the_start_screen_works_without_a_mouse() -> void:
 	SaveGame.dir = "user://saves"
 
 
-func _check(window: Control, open: String = "open") -> void:
+## still: Hier ist alles auf einmal zu sehen, nichts rollt.
+func _check(window: Control, open: String = "open", still: bool = false) -> void:
 	if not open.is_empty():
 		window.call(open)
 	for i: int in 3:
@@ -265,6 +266,8 @@ func _check(window: Control, open: String = "open") -> void:
 	var up: float = WindowFrame.PICTURE_UP if panel is WindowFrame and (panel as WindowFrame)._picture_place.is_visible_in_tree() else 0.0
 	assert_bool(_screen.get_visible_rect().encloses(panel.get_global_rect().grow_side(SIDE_TOP, up))).override_failure_message(
 		"%s passt nicht ins Bild: %s" % [window.name, panel.get_global_rect()]).is_true()
+	for bar: Control in window.find_children("*", "ScrollBar", true, false):
+		assert_bool(still and bar.is_visible_in_tree()).override_failure_message("%s zeigt einen Rollbalken" % window.name).is_false()
 	if not open.is_empty():
 		window.call("close")
 

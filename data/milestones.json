@@ -1,6 +1,8 @@
 {
 	"first_storehouse": {
 		"name": "Erstes Lager",
+		"description": "Baue ein Lager.",
+		"group": "Dorf",
 		"trigger": {
 			"type": "building",
 			"id": "storehouse"
@@ -9,6 +11,8 @@
 	},
 	"first_flint": {
 		"name": "Erster Feuerstein",
+		"description": "Baue Feuerstein ab.",
+		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
 			"id": "flint"
@@ -17,6 +21,8 @@
 	},
 	"first_study": {
 		"name": "Erste Denkerhütte",
+		"description": "Baue eine Denkerhütte.",
+		"group": "Dorf",
 		"trigger": {
 			"type": "building",
 			"id": "study"
@@ -25,6 +31,8 @@
 	},
 	"bronze_age": {
 		"name": "Bronzezeit erreicht",
+		"description": "Steige in die Bronzezeit auf.",
+		"group": "Dorf",
 		"trigger": {
 			"type": "age",
 			"id": "bronze_age"
@@ -33,6 +41,8 @@
 	},
 	"first_copper": {
 		"name": "Erstes Kupfer",
+		"description": "Baue Kupfererz ab.",
+		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
 			"id": "copper_ore"
@@ -41,6 +51,8 @@
 	},
 	"first_tin": {
 		"name": "Erstes Zinn",
+		"description": "Baue Zinnerz ab. Es liegt etwas tiefer.",
+		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
 			"id": "tin_ore"
@@ -49,6 +61,8 @@
 	},
 	"first_bronze": {
 		"name": "Erste Bronze",
+		"description": "Die Schmelze macht sie aus Erz.",
+		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
 			"id": "bronze"
@@ -57,6 +71,8 @@
 	},
 	"iron_age": {
 		"name": "Eisenzeit erreicht",
+		"description": "Steige in die Eisenzeit auf.",
+		"group": "Dorf",
 		"trigger": {
 			"type": "age",
 			"id": "iron_age"
@@ -65,6 +81,8 @@
 	},
 	"first_iron": {
 		"name": "Erstes Eisen",
+		"description": "Der Rennofen macht es aus Eisenerz.",
+		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
 			"id": "iron"
@@ -73,6 +91,8 @@
 	},
 	"first_crystal": {
 		"name": "Erster Kristall",
+		"description": "Baue tief unten Kristallerz ab.",
+		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
 			"id": "crystal"
@@ -81,6 +101,8 @@
 	},
 	"first_mana": {
 		"name": "Erstes Mana",
+		"description": "Wandle im Kristallschrein Kristall um.",
+		"group": "Kampf und Magie",
 		"trigger": {
 			"type": "item",
 			"id": "mana"
@@ -89,6 +111,8 @@
 	},
 	"first_enchant": {
 		"name": "Erste Verzauberung",
+		"description": "Verzaubere etwas am Runentisch.",
+		"group": "Kampf und Magie",
 		"trigger": {
 			"type": "enchant"
 		},
@@ -96,6 +120,8 @@
 	},
 	"first_barracks": {
 		"name": "Erste Kaserne",
+		"description": "Baue eine Kaserne.",
+		"group": "Kampf und Magie",
 		"trigger": {
 			"type": "building",
 			"id": "barracks"
@@ -104,6 +130,8 @@
 	},
 	"first_soldier": {
 		"name": "Erster Soldat",
+		"description": "Bilde in der Kaserne jemanden aus.",
+		"group": "Kampf und Magie",
 		"trigger": {
 			"type": "unit"
 		},
@@ -111,6 +139,8 @@
 	},
 	"powder_age": {
 		"name": "Pulverzeit erreicht",
+		"description": "Steige in die Pulverzeit auf.",
+		"group": "Dorf",
 		"trigger": {
 			"type": "age",
 			"id": "powder_age"
@@ -119,6 +149,8 @@
 	},
 	"first_sulfur": {
 		"name": "Erster Schwefel",
+		"description": "Baue Schwefel ab.",
+		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
 			"id": "sulfur"
@@ -127,10 +159,93 @@
 	},
 	"first_gunpowder": {
 		"name": "Erstes Schießpulver",
+		"description": "Die Pulvermühle macht es.",
+		"group": "Rohstoffe",
 		"trigger": {
 			"type": "item",
 			"id": "gunpowder"
 		},
 		"points": 15
+	},
+	"people_10": {
+		"name": "Zehn Einwohner",
+		"description": "Zehn Leute leben in deinem Dorf.",
+		"group": "Dorf",
+		"trigger": {
+			"type": "people",
+			"count": 10
+		},
+		"points": 15
+	},
+	"people_40": {
+		"name": "Vierzig Einwohner",
+		"description": "Vierzig Leute leben in deinem Dorf.",
+		"group": "Dorf",
+		"trigger": {
+			"type": "people",
+			"count": 40
+		},
+		"points": 30
+	},
+	"blocks_1000": {
+		"name": "Tausend Blöcke abgebaut",
+		"description": "Baue mit deiner Figur tausend Blöcke ab.",
+		"group": "Rohstoffe",
+		"trigger": {
+			"type": "block",
+			"count": 1000
+		},
+		"points": 20
+	},
+	"first_raid": {
+		"name": "Erster Angriff abgewehrt",
+		"description": "Ein Angriff ist vorbei, und dein Lager steht noch.",
+		"group": "Kampf und Magie",
+		"enemy": true,
+		"trigger": {
+			"type": "raid"
+		},
+		"points": 20
+	},
+	"leader_down": {
+		"name": "Anführer besiegt",
+		"description": "Besiege den Anführer des Gegners.",
+		"group": "Kampf und Magie",
+		"enemy": true,
+		"trigger": {
+			"type": "leader"
+		},
+		"points": 25
+	},
+	"enemies_50": {
+		"name": "Fünfzig Gegner besiegt",
+		"description": "Du und deine Leute besiegen fünfzig Gegner.",
+		"group": "Kampf und Magie",
+		"enemy": true,
+		"trigger": {
+			"type": "enemy",
+			"count": 50
+		},
+		"points": 30
+	},
+	"iron_armor": {
+		"name": "Eisenrüstung geschmiedet",
+		"description": "Stelle in der Schmiede eine Eisenrüstung her.",
+		"group": "Kampf und Magie",
+		"trigger": {
+			"type": "craft",
+			"id": "iron_armor"
+		},
+		"points": 15
+	},
+	"enchant_3": {
+		"name": "Verzauberung der Stufe III",
+		"description": "Verzaubere ein Stück bis zur Stufe III.",
+		"group": "Kampf und Magie",
+		"trigger": {
+			"type": "enchant",
+			"count": 3
+		},
+		"points": 25
 	}
 }
