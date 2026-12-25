@@ -81,6 +81,12 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **Laub heller** (25.12.2026, zu 7.3): Die Kronen standen als dunkle, harte Klötze auf der Wiese. Gleiche Blätter, hellere Töne. Zurückdrehen: `FOLIAGE` und `SUNLIT` in `tools/malen/bloecke.py`.
 - **Bilder der neuen Welt** (25.12.2026, zu 7.3 und 7.4): 82 neue Block-Bilder kosten rund 57 MB Grafikspeicher, dafür wiederholt sich kein Muster. Zurückdrehen: weniger Fassungen je Bild in `BLOCKS` (`tools/malen/bloecke.py`).
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
+- **Inhalte der Etappe 7** (25.12.2026, zu 7.5 bis 7.11, noch nicht gebaut): Der ganze Plan mit allen Zahlen und dem Weg zurück steht in `tools/bau/entwurf_7_inhalte.md`, Abschnitt 12. Die wichtigsten Punkte:
+  - Forschungspunkte gibt es nur noch aus der Denkerhütte (eine je Dorf), aus Zielen und aus Bronze, Eisen und Kristall, nicht mehr aus Stein, Holz und Erde. Sonst ist nach 20 Minuten alles erforscht.
+  - Dreimal wählst du endgültig A oder B: Schreiber oder Vorarbeiter, Wächter oder Feldherren, Rekruten oder Garde. Vor dem zweiten Klick warnt das Fenster.
+  - Wachturm und Tor kommen schon in der Bronzezeit, weil der erste Angriff in Minute 20 kommt. Jeder Turm kostet einen Platz im Dorf, sonst gewinnt, wer nur Türme baut.
+  - Durch das Mittelalter kommt der Gegner rund zehn Minuten später in die Pulverzeit. Geschenkt bekommt er weiter nichts.
+  - Der Gegner darf Magie, aber nur für das Große Portal. Steht seines fünf Minuten, hast du verloren. Auf „Mittel“ kann er frühestens in Minute 118 damit beginnen, auf „Schwer“ in Minute 94.
 
 ## Etappe 1 – Reparieren
 
@@ -189,7 +195,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   Ergebnis: Alle 14 Blöcke, 43 Gegenstände und 15 Fähigkeiten sind selbst gemalt, in einem Stil: Licht von oben links, warme Sonnenseiten, kühle Schatten, echte Tiefe im Stein und im Laub. Große Flächen wechseln zwischen mehreren Fassungen. Zwei unabhängige Kritiker, die nicht wussten, welche Bilder neu sind, gaben den Blöcken 8,0 und 8,2 von 10, den Gegenständen und Fähigkeiten 8,0 und 8,3, ohne ein einziges „muss“. Die sechs Erze unterscheiden sich in Farbe und Form, auch im Schatten.
   Zum Ausprobieren: Neues Spiel, einen Wald ansehen, dann in einen Hang graben, bis Erz kommt. Danach das Inventar öffnen (I).
 
-- [~] **4.1 Licht, Himmel, Dunkelheit unter Tage** (mittel) – gebaut am 24.12.2026, unabhängige Prüfung zusammen mit 4.2
+- [x] **4.1 Licht, Himmel, Dunkelheit unter Tage** (mittel) – fertig am 25.12.2026, unabhängig geprüft und bestanden
   Ergebnis: Die Sonne wandert in 15 Minuten über den Himmel: morgens golden, mittags weiß, abends orange, danach violette Dämmerung. Die Schatten wandern mit. Darüber ziehen gemalte Haufenwolken, ihre helle Seite zeigt immer zu Sonne oder Mond. Der Dunst hat immer die Farbe des Horizonts. Stein im Schatten ist grau statt hellblau. Unter der Erde wird es hinter dem Eingang über fünf Blöcke dunkel, am Ende einer Treppe mit 16 Stufen ist es noch 38 % so hell wie früher. Die Figur trägt dort von selbst ein warmes Licht. Der Spielstand merkt sich die Tageszeit, alte Stände beginnen am Morgen. Auf dem Messrechner ohne Grafikkarte kostet der Himmel rund 6 % Rechenzeit, die Dunkelheit 2 bis 3 %.
   Zum Ausprobieren: Mit der Spitzhacke eine Treppe schräg nach unten graben, bis es dunkel wird. Nach rund 10 Minuten ist Abend.
 - [~] **4.2 Echte Nacht** (groß, in Teilen) – Nacht, Licht in den Häusern und Fackel gebaut am 25.12.2026. Offen: Leute bleiben nachts nahe am Lager (Schritt E)
@@ -263,6 +269,7 @@ Bauauftrag für 5.1 und 5.3 bis 5.6: `tools/bau/entwurf_5_oberflaeche.md`, so so
 ## Etappe 7 – Mehr Spiel
 
 Bauauftrag für 7.2 bis 7.4: `tools/bau/entwurf_7_welt.md`, so soll es aussehen: `tools/bau/entwurf_7_welt_skizze.jpg`, Vorlagen und Landkarten-Werkzeug in `tools/bau/welt/`. Reihenfolge: Bilder, dann die Welt aus einer Zahl, Landschaften und Seen, Pflanzen, Baublöcke, Messen.
+Bauauftrag für 7.5 bis 7.11: `tools/bau/entwurf_7_inhalte.md` (zwölf Schritte), so sieht der neue Forschungsbaum aus: `tools/bau/entwurf_7_inhalte_skizze.jpg`, fertige Einträge für die Daten: `tools/bau/entwurf_7_inhalte_daten.json`.
 
 - [ ] **7.1 Vorarbeit: das Skript der Leute aufteilen** (groß)
   Heute: 1175 Zeilen steuern Laufen, Graben, Arbeit, Kampf und Befehle zugleich. Von 33 Änderungen daran waren 11 Nachbesserungen.
@@ -365,5 +372,8 @@ Vorschläge des Agenten, noch nicht freigegeben.
 - **Zweite Hand an Bogen und langen Waffen:** In der Ich-Sicht hält heute nur die rechte Hand die Waffe.
 - **Rohstoffe je Landschaft** (zu 7.3 und 7.9): im Gebirge mehr Eisen, im Sand mehr Kupfer. Dann lohnt sich das Wandern.
 - **Geräusche je Landschaft** (zu 7.3): Grillen im Sandland, Wind auf den Höhen, Frösche am See.
+- **Belagerungswerkstatt** (zu 7.11): ein Katapult für das Mittelalter, falls Mauern beliebt werden.
+- **Nachbarn mit Gesicht** (zu 7.8): Der Anführer jedes Volkes sagt beim ersten Angriff einen eigenen Satz.
+- **Räuber merken sich dich** (zu 7.9): Wer ihr Lager ausräumt, bekommt später Besuch.
 
 ## Erledigt
