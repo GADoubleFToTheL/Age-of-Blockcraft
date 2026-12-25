@@ -99,12 +99,41 @@
 			{ "stat": "mining_speed", "op": "mul", "value": 1.25 }
 		]
 	},
+	"scribes": {
+		"name": "Schreiber",
+		"icon": "icons/buildings/study",
+		"category": "economy",
+		"age": 2,
+		"points": 70,
+		"cost": { "clay": 40, "wood": 20 },
+		"requires": [],
+		"choice": "bronze",
+		"description": "Die Denkerhütte bringt ein Drittel mehr Forschungspunkte.",
+		"effects": [
+			{ "stat": "research_speed", "op": "mul", "value": 1.33 }
+		]
+	},
+	"overseers": {
+		"name": "Vorarbeiter",
+		"icon": "abilities/work_rush",
+		"category": "economy",
+		"age": 2,
+		"points": 70,
+		"cost": { "wood": 60 },
+		"requires": [],
+		"choice": "bronze",
+		"description": "Figur und Dorfbewohner bauen 25 % schneller ab, deine Leute laufen 10 % schneller.",
+		"effects": [
+			{ "stat": "mining_speed", "op": "mul", "value": 1.25 },
+			{ "stat": "unit_speed", "op": "mul", "value": 1.1 }
+		]
+	},
 	"iron_working": {
 		"name": "Eisenverhüttung",
 		"icon": "icons/buildings/bloomery",
 		"category": "economy",
 		"age": 3,
-		"points": 30,
+		"points": 40,
 		"cost": { "stone": 20, "bronze": 10 },
 		"requires": ["smelting"],
 		"description": "Der Rennofen macht aus Eisenerz Eisen.",
@@ -115,7 +144,7 @@
 		"icon": "items/iron_pickaxe",
 		"category": "tools",
 		"age": 3,
-		"points": 40,
+		"points": 60,
 		"cost": { "iron": 10, "wood": 10 },
 		"requires": ["bronze_tools", "iron_working"],
 		"description": "Figur und Dorfbewohner bauen noch einmal 25 % schneller ab. Nötig für Kristallerz.",

@@ -5,7 +5,7 @@
 		"color": "#7a5230",
 		"icon": "items/dirt",
 		"places_block": "dirt",
-		"research_value": 0.05
+		"research_value": 0.0
 	},
 	"stone": {
 		"name": "Stein",
@@ -13,7 +13,7 @@
 		"color": "#808080",
 		"icon": "items/stone",
 		"places_block": "stone",
-		"research_value": 0.1
+		"research_value": 0.0
 	},
 	"wood": {
 		"name": "Holz",
@@ -21,7 +21,7 @@
 		"color": "#d1a26a",
 		"icon": "items/wood",
 		"places_block": "log",
-		"research_value": 0.1
+		"research_value": 0.0
 	},
 	"clay": {
 		"name": "Lehm",
@@ -29,7 +29,7 @@
 		"color": "#b8935a",
 		"icon": "items/clay",
 		"places_block": "clay",
-		"research_value": 0.2
+		"research_value": 0.0
 	},
 	"sand": {
 		"name": "Sand",
@@ -37,14 +37,14 @@
 		"color": "#dcc58f",
 		"icon": "items/sand",
 		"places_block": "sand",
-		"research_value": 0.05
+		"research_value": 0.0
 	},
 	"flint": {
 		"name": "Feuerstein",
 		"stack_size": 64,
 		"color": "#3f4650",
 		"icon": "items/flint",
-		"research_value": 1.0
+		"research_value": 0.0
 	},
 	"planks": {
 		"name": "Bretter",
@@ -81,35 +81,35 @@
 		"stack_size": 64,
 		"color": "#b5703f",
 		"icon": "items/copper_ore",
-		"research_value": 0.5
+		"research_value": 0.0
 	},
 	"tin_ore": {
 		"name": "Zinnerz",
 		"stack_size": 64,
 		"color": "#b9bcc8",
 		"icon": "items/tin_ore",
-		"research_value": 0.5
+		"research_value": 0.0
 	},
 	"bronze": {
 		"name": "Bronze",
 		"stack_size": 64,
 		"color": "#cd7f32",
 		"icon": "items/bronze",
-		"research_value": 1.0
+		"research_value": 0.5
 	},
 	"iron_ore": {
 		"name": "Eisenerz",
 		"stack_size": 64,
 		"color": "#8c6f5e",
 		"icon": "items/iron_ore",
-		"research_value": 0.5
+		"research_value": 0.0
 	},
 	"iron": {
 		"name": "Eisen",
 		"stack_size": 64,
 		"color": "#a7adb4",
 		"icon": "items/iron",
-		"research_value": 1.0
+		"research_value": 0.5
 	},
 	"crystal": {
 		"name": "Kristall",
@@ -117,7 +117,7 @@
 		"stack_size": 64,
 		"color": "#7fd6e8",
 		"icon": "items/crystal",
-		"research_value": 2.0
+		"research_value": 1.0
 	},
 	"bronze_pickaxe": {
 		"name": "Bronze-Spitzhacke",
@@ -531,14 +531,14 @@
 		"stack_size": 64,
 		"color": "#e0c62f",
 		"icon": "items/sulfur",
-		"research_value": 0.5
+		"research_value": 0.0
 	},
 	"gunpowder": {
 		"name": "Schießpulver",
 		"stack_size": 64,
 		"color": "#3a3a40",
 		"icon": "items/gunpowder",
-		"research_value": 0.5
+		"research_value": 0.0
 	},
 	"bullets": {
 		"name": "Kugeln",

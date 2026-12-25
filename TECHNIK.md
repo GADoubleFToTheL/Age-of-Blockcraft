@@ -32,6 +32,12 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Zahlen:** Daten immer über `GameData.load_game` lesen, nur dort wirken Modus und Schwierigkeitsgrad. Forschung, Verzauberung, Klasse und
   Wirkungen auf Zeit ändern Werte einheitlich als `{"stat", "op", "value"}`; abgefragt wird mit `stat("name", grundwert)`: `Research` → `Village` → `Player`
   (nur die Figur kennt die Klasse).
+- **Forschung, knappe Punkte:** `"choice"` in `techs.json` macht aus zwei Forschungen „eins von beiden“: gleiches Wort, gleiches Zeitalter, in der Datei
+  direkt hintereinander (nur dann stehen sie im Baum untereinander, `tests/test_data.gd` prüft es). `Research.rivals(id)` nennt die andere Seite, ist sie
+  erforscht, sperrt `research_problem`. `"research_speed"` wirkt auf alle Punkte aus Gebäuden (`Village.research_per_second`), nicht auf die aus Zielen.
+  Der Gegner legt für frühere Forschungen seines Bauplans auch die Punkte beiseite, nicht nur die Rohstoffe (`AiVillage._work_on`).
+- **Obergrenze:** `"limit"` in `buildings.json` = so viele darf ein Dorf davon haben, Baustellen zählen mit. `BuildMode.limit_problem` fragen beide Völker.
+  Alte Spielstände dürfen darüber liegen, es kommt nur keins dazu.
 - **Einstellungen:** Vorgaben und Grafik-Stufen stehen in `data/settings.json`, in `user://options.cfg` nur, was der Spieler anders haben will.
   `GameData.load_game` legt es übereinander: Vorgabe, dann Stufe, dann einzelne Werte. Umstellen nur über `Options` (`set_value`, `set_preset`,
   `reset`): Es prüft, speichert und meldet `changed` an Figur, Welt und Fenster. Ein neuer Wert braucht seine Vorgabe, die erlaubten Werte in
@@ -136,6 +142,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 **Spielstände**
 - Neue Blöcke in `data/blocks.json` immer ans Ende. `SaveGame.VERSION` bleibt 1: Neue Werte beim Laden mit `get(name, vorgabe)` lesen,
   Unbekanntes weglassen. Alte Stände liegen in `tests/saves/` und müssen laden.
+- Das Zeitalter steht als Kennung im Stand (`age_id`), die Nummer daneben ist nur für Stände von früher: Bei ihnen zählt die feste Liste
+  `Research.OLD_AGES`. So darf in `ages.json` ein Zeitalter dazwischenkommen und die Nummern dahinter weiterrücken, ohne dass jemand verrutscht.
 - Lesen und schreiben nur über `SaveGame`. Je Platz: `slot_1.sav` (letzter Stand), `slot_1_previous.sav` (voriger), `slot_1_other_game.sav`
   (das vorige Spiel, von vor „Neues Spiel“ auf dem Platz), `slot_1_replaced_1.sav` … (heile Stände, für die kein Fach mehr frei war) und
   `slot_1_damaged_1.sav` … (beschädigte): Beide bleiben liegen. Dazu nur während des Schreibens `slot_1.sav.tmp` (der neue) und
@@ -149,7 +157,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   zählt Gebäude, Leute, Gegenstände und Fähigkeiten im Stand, die `data/` nicht kennt. Fehlt etwas, legt `keep_whole` den vollen Stand als voriges
   Spiel daneben, und die Partie wird ein neuer Zweig (`branch` in den Kopfdaten): Er ersetzt den vollen nie, auch wenn er weiter gespielt ist, und der
   Startbildschirm nennt ihn „unvollständig“, solange beide dastehen. Das stimmt nur, solange aus `data/` nichts entfernt wird. `test_old_saves`
-  schlägt dann an, aber nur bei dem, was in den alten Ständen vorkommt (6 von 11 Gebäuden, 3 von 9 Einheiten). Alles andere Unbekannte (Forschung,
+  schlägt dann an, aber nur bei dem, was in den alten Ständen vorkommt (alle 11 Gebäude, 4 von 9 Einheiten). Alles andere Unbekannte (Forschung,
   Dorf-Vorrat, Verzauberungen) bleibt beim Laden und Speichern unverändert im Stand.
 - Godot kann nicht erzwingen, dass etwas wirklich auf der Platte ist, und Windows löscht beim Umbenennen erst das Ziel. Deshalb die Reihenfolge in
   `SaveGame.store`: neuen schreiben und zurücklesen, bisherigen beiseite, neuer bekommt seinen Namen, erst dann wird der bisherige zum vorigen. Scheitert
@@ -284,6 +292,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   - **Forschung, Magie, Klasse** (`research_tree.gd`) und **Ziele** (`goals_window.gd`) sind Seiten eines Fensters, alle 1128 × 624, sonst sprängen die Reiter (`ResearchTree.tabs`)
     unter der Maus weg. Die Seite wechselt `Player._show_page`. `layout` stellt je Zeitalter (Klasse: Stufe) eine Spalte auf, Folgen eingerückt unter ihrer Voraussetzung, sonst in der Reihenfolge der Datei. Es passen
     fünf Spalten mit je sechs Forschungen und „Aufsteigen“ darüber. Linien gehen nur innerhalb einer Spalte und aus der Spalte davor, alles andere nennt die Zeile unten.
+    Eins von beiden (`"choice"`): Auf der Fuge zwischen den Kacheln sitzt das Schild „oder“ (`SignLabel`, seine Farbe gibt `self_modulate`). Der erste Klick fragt nur nach (`_asked`), auf der
+    Kachel und in der Zeile unten. Ein Doppelklick zählt als einer, und zeigt die Maus woandershin, ist die Frage vergessen.
     Was eine Forschung freischaltet („Neu: …“), liest `news_of` aus `"requires_tech"` der Gebäude, Einheiten und Rezepte: In `"description"` steht nur, was sie sonst noch bewirkt.
     Bild: `"icon"` in `techs.json`, `ages.json` und an Verbesserungen in `classes.json`; eine Fähigkeit und was sie verbessert (`"fireball.radius"`) bekommen es von selbst. Nach dem
     Klick auf „Aufsteigen“ kommt das Signal `advanced`, später als `Research.changed`.
@@ -396,7 +406,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | Datei | Beantwortet | `EXTRA` |
 |---|---|---|
 | `sturm.gd` | Wie schnell gewinnt, wer gleich zum Gegner läuft und sein Lager schlägt? Mit `SAMMLER=1` besiegt er erst dessen Sammler, mit `Q=1` benutzt er seine Fähigkeit. Tricks gegen den Anführer: `KREIS`, `TANZ`, `HOCH` (auch eingemauert), `FERN`, `SCHWERT`. Mit `TRUPP=8`: Wie lange brauchen acht Schwertkämpfer? | `--rendering-method dummy --fixed-fps 60 --disable-render-loop` |
-| `dorf.gd` | Was hat das Gegner-Dorf wann, wie groß sind seine Angriffe, wie viele Sammler sind nachts weit draußen? (Nur hier läuft die Uhr mit, sonst ist immer Mittag.) | wie oben |
+| `dorf.gd` | Was hat das Gegner-Dorf wann, wie groß sind seine Angriffe, wie viele Sammler sind nachts weit draußen? (Nur hier läuft die Uhr mit, sonst ist immer Mittag.) Mit `SPIELER=1` wirtschaftet daneben ein zweites Dorf, das wie ein Spieler alles bauen und erforschen will, ohne Angriffe und ohne Magie: Wie viele Punkte bleiben ihm übrig? `WAHL=<Forschung>` nimmt bei „eins von beiden“ die andere Seite | wie oben |
 | `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? | wie oben |
 | `chaos.gd` | Verträgt das Spiel wildes Durcheinander ohne Fehler? | `--headless --fixed-fps 60 --disable-render-loop` |
 | `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? Mit `TEIL=kampf`: Was kosten Treffer, Splitter und Explosionen im Kampf 25 gegen 25? | `--headless --max-fps 60`, der Kampf mit `--headless --fixed-fps 60 --disable-render-loop` |

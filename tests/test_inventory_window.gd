@@ -499,3 +499,19 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 	assert_str(missing.text).is_equal("Es fehlt: 1 Holz")
 	village.research.changed.emit()
 	assert_object(hud._tiles["smithy"]).is_same(smithy)
+	# Eine Denkerhütte je Dorf: Schon mit der Baustelle ist die Kachel blass und sagt es statt des Preises, im Kasten auch. Abgebrochen geht es wieder.
+	village.stock = {"wood": 40, "stone": 10}
+	var root: Node3D = auto_free(Node3D.new())
+	add_child(root)
+	var tile: PictureButton = hud._tiles["study"]
+	tile.mouse_entered.emit()
+	var site: Building = BuildMode.place("study", buildings["study"], Vector3i.ZERO, village, null, null, root)
+	for there: bool in [true, false]:
+		assert_bool(tile.disabled).is_equal(there)
+		assert_bool(tile.cost.visible).is_equal(not there)
+		assert_bool(hud._about_cost.visible).is_equal(not there)
+		assert_bool(missing.visible).is_equal(there)
+		if there:
+			assert_str(tile.note.text).is_equal("Steht schon")
+			assert_str(missing.text).is_equal("Steht schon")
+			site.demolish()

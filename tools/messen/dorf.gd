@@ -5,6 +5,8 @@ class Driver extends "res://_schau/helfer.gd":
 	## LEICHT=1 lässt Figur und Anzeige weg, SPEICHERN=<Minute> legt einen Spielstand auf Platz 1,
 	## VERLUST=<Minute>: Dann fallen vier seiner Sammler. Gemeldet wird, wann er wieder so viele hat.
 	## NACHT=1: Freie Leute gehen nachts so weit wie am Tag ("night_reach" in work.json), WALD=<Sekunden> statt "regrow_seconds" in world.json.
+	## SPIELER=1: Gemessen wird das Dorf des Spielers. Ein zweites AiVillage führt es nach _spielerplan, niemand greift an. Von einer Wahl nimmt es
+	## die obere Seite, WAHL=<Kennung der Forschung> die andere. Magie fehlt: Kristall baut nur die Figur ab.
 	## Am Ende steht für den Tag und jede Nacht, wie oft die Sammler weit weg vom Lager waren.
 	var w: Node; var ai: AiVillage; var en: Village; var raids: int = 0
 	func _count(list: Array, key: String) -> Dictionary:
@@ -28,6 +30,34 @@ class Driver extends "res://_schau/helfer.gd":
 			for z: int in range(-3, 4): bild += "#" if wa.is_solid(c + Vector3i(0, y, z)) else "."
 		return "%s bei %s Zustand %s weiter %s Weg %d ganz %s hängt %.1f Ziel %s Foe %s v %s Boden %s Block %s%s" % [s.unit_id, s.global_position.snapped(Vector3.ONE * 0.1), Villager.State.keys()[s._state], Villager.State.keys()[s._resume],
 			s._path.size(), s._path_complete, s._stuck_time, s._goal.round(), s._foe != null, s.velocity.snapped(Vector3.ONE * 0.1), s.is_on_floor(), wa.block_at(s._mine_cell), bild]
+	## Häuser und Leute im Dorf des Spielers je Zeitalter: [Kennung, wie viele dann stehen]
+	const HAEUSER: Dictionary = {
+		1: [["storehouse", 2], ["hut", 1], ["study", 1], ["storehouse", 3], ["barracks", 1], ["clubman", 2], ["hut", 2], ["storehouse", 4]],
+		2: [["hut", 3], ["smelter", 1], ["storehouse", 5], ["smithy", 1], ["spearman", 2], ["hut", 4], ["storehouse", 6]],
+		3: [["hut", 5], ["bloomery", 1], ["storehouse", 7], ["swordsman", 2], ["archer", 2], ["hut", 6]],
+		4: [["hut", 7], ["powder_mill", 1], ["pistoleer", 2], ["machine_gunner", 2], ["rocketeer", 1]]}
+	## Je Zeitalter abwechselnd ein Haus und eine Forschung, die Forschungen im Baum von oben nach unten, dann der Aufstieg.
+	func _spielerplan() -> Array:
+		var plan: Array = []; var techs: Dictionary = ResearchTree.filter_techs(w._village.research.get_techs(), false)
+		var baum: Array = ResearchTree.layout(techs, ResearchTree.ages_of(techs)).keys(); var wahl: String = OS.get_environment("WAHL")
+		var gewaehlt: Dictionary = {}  # Gruppe -> Forschung
+		for id: String in baum:
+			var gruppe: String = techs[id].get("choice", "")
+			if gruppe != "" and (not gewaehlt.has(gruppe) or id == wahl): gewaehlt[gruppe] = id
+		for alter: int in HAEUSER:
+			if alter > 1: plan.append({"advance": alter})
+			var neu: Array = baum.filter(func(id: String) -> bool: return int(techs[id]["age"]) == alter and gewaehlt.get(techs[id].get("choice", ""), id) == id)
+			for i: int in maxi(HAEUSER[alter].size(), neu.size()):
+				if i < HAEUSER[alter].size(): plan.append({"build" if w._buildings_data.has(HAEUSER[alter][i][0]) else "train": HAEUSER[alter][i][0], "count": HAEUSER[alter][i][1]})
+				if i < neu.size(): plan.append({"research": neu[i]})
+		return plan
+	func _spieler(wa: WorldAccess) -> AiVillage:
+		var kopf := AiVillage.new(); kopf.name = "Spieler"; w.add_child(kopf)
+		kopf.configure(w._village, {"distance": 14, "direction_degrees": 270, "plan": _spielerplan(), "attack": {"first_after": 1e12}}, w._buildings_data, w._units_data, w._player.inventory._items)
+		kopf.setup(wa, w.get_node("Buildings"), w._player.global_position); kopf.building_placed.connect(w._on_building_placed)
+		w._ai._next_attack = 1e12
+		print("* Plan: ", kopf._plan)
+		return kopf
 	func run() -> void:
 		var modus: String = OS.get_environment("MODUS") if OS.get_environment("MODUS") != "" else "Normal"
 		var dauer: float = float(OS.get_environment("DAUER")) if OS.get_environment("DAUER") != "" else 90.0
@@ -51,8 +81,10 @@ class Driver extends "res://_schau/helfer.gd":
 		ai = w._ai; en = ai.village; GameSession.slot = 0; w._autosave_seconds = 0.0
 		var wa: WorldAccess = w._world_access
 		var p := Vector3i(w._player.global_position.floor())
-		var b: Building
-		if laden:
+		var b: Building  # Lager der Figur; null, wenn ihr Dorf selbst gemessen wird
+		if OS.get_environment("SPIELER") != "":
+			ai = _spieler(wa); en = ai.village
+		elif laden:
 			b = w._village.buildings[0]; print("* geladen: Minute %.1f, Dorf %s" % [ai._time / 60.0, _kurz(_count(en.units, "unit_id"))])
 		else:
 			var data: Dictionary = w._buildings_data["storehouse"].duplicate(); data.erase("spawns")
@@ -60,7 +92,7 @@ class Driver extends "res://_schau/helfer.gd":
 			w._village.add_stock("wood", 40)
 			b = BuildMode.place("storehouse", data, origin, w._village, w._player.inventory, wa, w.get_node("Buildings"))
 			w._on_building_placed(b); b.add_work(100.0)
-		b.max_health = 1e9; b.health = 1e9
+		if b != null: b.max_health = 1e9; b.health = 1e9
 		if art == "aus": ai._next_attack = 1e12
 		if OS.get_environment("NACHT") != "": en.planner.config["night_reach"] = float(OS.get_environment("NACHT"))
 		if OS.get_environment("WALD") != "": w._forest._regrow = float(OS.get_environment("WALD"))
@@ -105,7 +137,8 @@ class Driver extends "res://_schau/helfer.gd":
 			if en.research.age != alter:
 				alter = en.research.age; print("= %5.1f min  ZEITALTER %d" % [ai._time / 60.0, alter])
 			if OS.get_environment("SPEICHERN") != "" and ai._time > 60.0 * float(OS.get_environment("SPEICHERN")) and not ai._raiding:
-				GameSession.slot = 1; b.max_health = 300.0; b.health = 300.0
+				GameSession.slot = 1
+				if b != null: b.max_health = 300.0; b.health = 300.0
 				print("= gespeichert bei %.1f: %s" % [ai._time / 60.0, await w.save_game()]); get_tree().quit(0); return
 			if ai._raiding and not war:
 				raids += 1; start = ai._time
@@ -147,6 +180,7 @@ class Driver extends "res://_schau/helfer.gd":
 				for id: String in ["wood", "stone", "clay", "flint", "copper_ore", "tin_ore", "bronze", "iron_ore", "iron", "sulfur", "gunpowder"]:
 					if en.get_stock(id) > 0: st[id] = en.get_stock(id)
 				print("= %5.1f min  Zeit.%d FP %4d  Leute: %s | Gebäude: %s | Vorrat: %s | fehlt: %s | sammeln: %s" % [ai._time / 60.0, en.research.age, en.research.points, _kurz(_count(en.units, "unit_id")), _kurz(_count(en.buildings, "building_id")), _kurz(st), _kurz(en.planner.needs), _kurz(_count(en.units.filter(func(u): return not u.can_fight()), "_wanted_item"))])
+				if ai != w._ai: print("= %5.1f min  Gegner daneben: Zeit.%d FP %4d" % [ai._time / 60.0, w._ai.village.research.age, w._ai.village.research.points])
 		for wann: String in wo:
 			var z: Array = wo[wann]
 			print("= %s: %.0f Personen-Minuten, weit draußen %.0f %% (beim Holz %.0f), ohne Arbeit %.1f %%" % [wann, z[0], 100.0 * (z[1] + z[2]) / z[0], 100.0 * z[1] / z[0], 100.0 * z[3] / z[0]])

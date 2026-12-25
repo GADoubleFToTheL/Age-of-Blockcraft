@@ -337,6 +337,30 @@ func test_demolishing_returns_half_and_cancelling_everything() -> void:
 	assert_dict(village.research.reached).is_empty()
 
 
+## Eine Denkerhütte je Dorf, die Baustelle zählt schon. Wer aus einem alten Spielstand zwei hat, behält beide, und beide arbeiten.
+func test_one_study_per_village() -> void:
+	var village: Village = _village()
+	var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	assert_str(BuildMode.limit_problem("study", data["study"], village)).is_empty()
+	var site: Building = _own(village, "study", true)
+	assert_str(BuildMode.limit_problem("study", data["study"], village)).is_equal("Steht schon")
+	var mode: BuildMode = auto_free(BuildMode.new())  # wer sie noch im Bau-Modus hat, liest es dort
+	mode._village = village
+	mode.building_id = "study"
+	assert_str(mode._find_problem(data["study"], Vector3i.ONE)).is_equal("Steht schon")
+	assert_str(BuildMode.limit_problem("hut", data["hut"], village)).is_empty()
+	var old: Building = _own(village, "study")
+	site.add_work(site.build_time())
+	assert_float(village.research_per_second()).is_equal_approx(0.4, 0.0001)
+	site.demolish()
+	assert_str(BuildMode.limit_problem("study", data["study"], village)).is_equal("Steht schon")
+	old.demolish()
+	assert_str(BuildMode.limit_problem("study", data["study"], village)).is_empty()
+	_own(village, "hut")
+	_own(village, "hut")
+	assert_str(BuildMode.limit_problem("hut", data["hut"], village)).is_empty()  # ohne "limit" beliebig viele
+
+
 func test_the_last_storehouse_and_a_house_with_recruits_stay() -> void:
 	var village: Village = _village()
 	var first: Building = _own(village, "storehouse")
