@@ -11,6 +11,7 @@ extends StaticBody3D
 ## "passage": Tor. Die Spalten von der ersten bis zur letzten genannten (gezählt über die Breite) sind für das eigene Volk offen, PASSAGE_HEIGHT
 ## Blöcke hoch. Alle anderen stoßen dort an. Die Teile "leaf_left" und "leaf_right" gehen auf, wenn jemand kommt.
 ## Heißt ein Teil des Modells "wheel", dreht es sich bei der Arbeit.
+## "solid": Nur gegen diese Kästen stößt man, je [x, z, Breite, Tiefe, Höhe] ab Mitte der Grundfläche. Ohne ist der ganze Grundriss fest.
 
 signal finished
 signal destroyed
@@ -67,6 +68,8 @@ var _look_left: float = 0.0
 var _map: Pathfinder  ## Wege rund ums Tor (way); null = noch hat niemand danach gefragt
 var _map_age: float = 0.0
 var _health_bar: MeshInstance3D
+var _solid: Array[AABB] = []  ## seine festen Teile in der Welt, wenn man zwischen ihnen hindurchgehen kann ("solid")
+var _gaps: Array[Vector2i] = []  ## Spalten (x, z) seines Grundrisses, durch die man gehen kann ("solid")
 
 
 func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: bool = false, owner_village: Village = null,
@@ -111,6 +114,8 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	($Collision as CollisionShape3D).shape = shape
 	if building_data.has("passage"):
 		_make_passage()
+	if building_data.has("solid"):
+		_open_up()
 	progress = 0.0 if as_site and build_time() > 0.0 else 1.0
 	_top = size.y if _model == null else maxf(size.y, Models.bounds_of(_model).end.y)
 	_show_progress()
@@ -155,6 +160,22 @@ func _add_shape(body: StaticBody3D, part: AABB) -> CollisionShape3D:
 ## Woran sich die Leute eines Volkes stoßen: an der Welt und an fremden Toren, an den eigenen nicht.
 static func mask_of(owner_village: Village) -> int:
 	return 1 | (OWN_GATE if owner_village != null and owner_village.is_foe else FOE_GATE)
+
+
+## Nur die Kästen aus "solid" sind fest. Wo zwischen ihnen ein Mensch Platz hat, führt auch die Wegsuche hindurch.
+func _open_up() -> void:
+	($Collision as CollisionShape3D).disabled = true
+	var middle := Vector3(size_of(data)) / 2.0
+	for part: Array in data["solid"]:
+		var wide := Vector3(part[2], part[4], part[3])
+		var shape: CollisionShape3D = _add_shape(self, AABB(Vector3(part[0] + middle.x, 0.0, part[1] + middle.z) - Vector3(wide.x, 0.0, wide.z) / 2.0, wide))
+		_solid.append(transform * AABB(shape.position - wide / 2.0, wide))
+	for x: int in range(origin.x, origin.x + size.x):
+		for z: int in range(origin.z, origin.z + size.z):
+			var at: Vector3 = transform.affine_inverse() * Vector3(x + 0.5, origin.y, z + 0.5)
+			if not data["solid"].any(func(part: Array) -> bool: return absf(at.x - part[0]) < part[2] / 2.0 + Villager.BODY_RADIUS \
+					and absf(at.z - part[1]) < part[3] / 2.0 + Villager.BODY_RADIUS):
+				_gaps.append(Vector2i(x, z))
 
 
 ## Für den Spielstand: was sich an einem Gebäude ändert (alles andere steht in buildings.json).
@@ -528,8 +549,11 @@ func get_aim_aabb() -> AABB:
 	return AABB(Vector3(origin), Vector3(size.x, _top, size.z))
 
 
-## Woraus der Kasten zum Zielen gerade besteht: Von einem offenen Tor bleiben Pfeiler und Sturz, dazwischen kann man hindurchschießen.
+## Woraus der Kasten zum Zielen gerade besteht: bei "solid" nur aus den festen Teilen. Von einem offenen Tor bleiben Pfeiler und Sturz,
+## dazwischen kann man hindurchschießen.
 func get_aim_parts() -> Array[AABB]:
+	if not _solid.is_empty():
+		return _solid
 	var parts: Array[AABB] = []
 	for shape: CollisionShape3D in _frame if _open > 0.5 else []:
 		var part: AABB = transform * shape.transform * AABB(-shape.shape.size / 2.0, shape.shape.size)
@@ -549,6 +573,8 @@ static func blocked_columns(buildings: Array[Node3D], people: Village = null) ->
 		if people != null and building.village == people and building.is_finished():
 			for column: Vector2i in building._lane:
 				columns[column] = Vector2i(building.origin.y + PASSAGE_HEIGHT, building.origin.y + building.size.y)
+		for gap: Vector2i in building._gaps:
+			columns.erase(gap)
 	return columns
 
 
@@ -634,16 +660,17 @@ static func ring_cells(corner: Vector3i, building_size: Vector3i) -> Array[Vecto
 
 
 ## Freie Stehplätze im Ring um das Gebäude, gap Blöcke von der Wand: Boden darunter, 2 Blöcke Luft, in keinem anderen Gebäude, keine Einheit dort.
-func free_spots(world: WorldAccess, gap: int = 0) -> Array[Vector3]:
+## people: ein Dorf, das alle kennt, die dort im Weg sein können. Ein Lager gehört keinem.
+func free_spots(world: WorldAccess, gap: int = 0, people: Village = village) -> Array[Vector3]:
 	var result: Array[Vector3] = []
 	for cell: Vector2i in ring_cells(origin - Vector3i(gap, 0, gap), size + Vector3i(gap, 0, gap) * 2):
 		var y: int = world.ground_y(cell.x, cell.y, origin.y + 8, 24)
 		if y < -999 or world.is_solid(Vector3i(cell.x, y, cell.y)) or world.is_solid(Vector3i(cell.x, y + 1, cell.y)):
 			continue
 		var space := AABB(Vector3(cell.x, y, cell.y), Vector3(1, 2, 1))
-		if village.all_buildings().any(func(other: Building) -> bool: return other.get_aabb().intersects(space)):
+		if people.all_buildings().any(func(other: Building) -> bool: return other.get_aabb().intersects(space)):
 			continue
-		if village.all_units().any(func(unit: Villager) -> bool: return unit.get_body_aabb().intersects(space)):
+		if people.all_units().any(func(unit: Villager) -> bool: return unit.get_body_aabb().intersects(space)):
 			continue
 		result.append(Vector3(cell.x + 0.5, y, cell.y + 0.5))
 	return result

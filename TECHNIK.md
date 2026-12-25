@@ -62,11 +62,27 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Ändern sich Texte, Kosten oder Fenster, `tools/messen/einfuehrung.gd` laufen lassen: Es tut nur, was im Kasten steht.
 - **Ziele** (im Code `milestone`) stehen in `data/milestones.json`, Seite und Meldung lesen `"name"`, `"description"` und `"group"` von dort. Was geschieht,
   meldet das Spiel mit `Research.notice(Art, id, Anzahl)`: `item`, `building`, `age`, `unit` (Kämpfer), `craft`, `enchant` (Anzahl = Stufe), `people`
-  (Anzahl = `head_count`). Was sich über die Partie summiert, zählt `Village.count` und meldet es selbst: `enemy` und `lost` (jemand fällt), `block` (die
+  (Anzahl = `head_count`), `find` (eine Kiste geöffnet). Was sich über die Partie summiert, zählt `Village.count` und meldet es selbst: `enemy` und `lost` (jemand fällt), `block` (die
   Figur baut ab, auch durch Sprengen), `leader`, `raid` (Angriff vorbei, Lager steht). Diese Zahlen (`Village.counts`) stehen im Spielstand, auch für die
   Bilanz am Ende. Eine neue Art braucht ihre Meldung im Code und einen Fall in `tests/test_milestones.gd`, ein neues Ziel einer vorhandenen Art nur Daten.
-  Beide Völker bekommen die Punkte. Die Seite „Ziele“ (`goals_window.gd`) zeigt je `"group"` eine Spalte in der Reihenfolge der Datei, höchstens neun
-  untereinander. Den Stand („12/50“) kennt sie bei `people`, `block` und `enemy`. Was `"enemy": true` hat, fehlt in der friedlichen Welt.
+  Beide Völker bekommen die Punkte. Die Seite „Ziele“ (`goals_window.gd`) zeigt je `"group"` eine Spalte in der Reihenfolge der Datei, höchstens zehn
+  untereinander. Den Stand („12/50“) kennt sie bei `people`, `block` und `enemy`. Was `"enemy": true` hat, fehlt in der friedlichen Welt, die Art
+  `find` in der Welt von früher.
+- **Funde** (`finds.gd`, nur mit `LandGenerator`): `"finds"` in `data/world.json` sagt, wann was wo auftaucht, `"find_site"`, wie ein Lager aussieht (`"model"`
+  und `"solid"` wie bei einem Gebäude, dazu `"fire"` und `"chest"`). Ein Fund kann unter `"site"` ein eigenes nennen. `state` steht so im Spielstand
+  (`"finds"`): Wer dort fehlt, ist noch nicht aufgetaucht, ohne `"at"` gibt es in dieser Welt keinen Platz für ihn. `tick` sucht den Platz über viele Bilder
+  (je Bild eine Säule von 16 × 16 Blöcken, die Höhen der fernen kennt noch niemand) und stellt jedes Lager aus `state` hin, auch nach dem Laden. Ein Lager
+  ist ein `Building` ohne Volk: Es steht in `Village.landmarks`, eine Liste für alle Völker, und damit in `all_buildings`. Angreifen und benutzen lässt es sich
+  nicht. Die Rauchsäule (`scenes/buildings/smoke_column.tscn`) steht auch über dem Dunst (`disable_fog`). Ihre Farben für Tag und Nacht stehen in
+  `"find_smoke"`, `Finds.shine` mischt sie: am Tag dunkel vor dem hellen Himmel, nachts unten von der Glut beleuchtet, sonst fände man sie nicht.
+- **Drei Völker:** `World._villages` sind Spieler und Gegner: Vorrat, Forschung, Spielstand, Ausbildung. Die Räuber (Wachen der Funde) sind auch ein `Village`,
+  stehen aber nur hinten in `_village.enemies`, und nur, wenn es einen Gegner gibt. Darum gilt: Wer auf Feinde schießt, zielt oder ihnen ausweicht, nimmt
+  `enemies` und trifft sie von selbst mit. Wer das Volk meint, das man besiegen muss (Spielende, Warnung vor Angriffen, „Gegner-Dorf“), nimmt `enemies[0]`.
+  Räuber haben keine Gebäude, kein `research` und kein `main_building`. `spares_houses` heißt: Ihre Leute greifen nur Leute an. Wann sie da sind,
+  entscheidet `Finds._lead` zweimal je Sekunde; gemerkt wird nur ihre Zahl (`"left"`). Umkehren lässt sie wie jeden Soldaten `Unit._lets_go`, nur dass sie einen
+  festen Platz am Feuer haben (`Unit.home`), von dem aus es zählt.
+- **Offene Gebäude:** Mit `"solid"` in den Daten stößt man nur gegen die genannten Kästen, sonst gegen den ganzen Grundriss. Wo zwischen ihnen ein Mensch Platz
+  hat, führt auch die Wegsuche hindurch (`Building._gaps`), und nur die Kästen verdecken, worauf man zielt (`Building.get_aim_parts`).
 - **Spielende:** `World._check_end` fragt `GameMode.outcome`, `_summary` stellt die Bilanz aus Spielzeit, Zeitalter, Klasse und `Village.counts` zusammen,
   `EndWindow` zeigt sie. Stände von vor den Zählern bekommen beim Laden `counts["incomplete"]`, dann sagt das Fenster dazu, dass Zahlen fehlen.
   Für den Sieg zählt der leichteste Schwierigkeitsgrad, auf dem die Partie lief (`_easiest`, im Stand unter `end`). `Wins` merkt sich je Klasse die gewonnenen in

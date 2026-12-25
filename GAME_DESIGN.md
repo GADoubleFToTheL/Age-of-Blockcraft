@@ -199,8 +199,8 @@ Punkte gibt es durch:
   einem alten Spielstand mehrere hat, behält sie, und alle arbeiten. Eine neue geht erst, wenn keine mehr steht
 - **Seltenes:** Bronze und Eisen bringen einen halben Punkt, sobald sie im Dorf-Vorrat ankommen, Kristall einen ganzen (`research_value` in
   `items.json`). Stein, Holz, Lehm, Erde, Sand und Erze bringen nichts
-- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 26 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
-  Leute), Rohstoffe (z. B. erstes Kupfer, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
+- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 27 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
+  Leute), Rohstoffe (z. B. erstes Kupfer, erster Fund, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
 
 Punkte sind knapp, man muss sich entscheiden: Sie kommen aus Zeit und aus Taten, nicht aus Abraum.
@@ -298,7 +298,7 @@ Teilen.
   - Endlose Welt: kein Spielende, mit Gegner. Endlose Welt, friedlich: ohne Gegner (`"enemy": false`).
 - Gespeichert wird automatisch alle 5 Minuten (`autosave_minutes` in `data/settings.json`), beim Beenden und von Hand
   im Menü (Esc). Im Spielstand: Schwierigkeitsgrad, geändertes Gelände, Figur mit Inventar, Klasse, Erfahrung und Klassenbaum, beide Dörfer (Vorrat, Gebäude, Baustellen,
-  Warteschlangen, Forschung), Einheiten, Anführer und Angriffs-Uhr des Gegners, nachwachsende Bäume, Spielende, Spielzeit, Tageszeit und ob die
+  Warteschlangen, Forschung), Einheiten, Anführer und Angriffs-Uhr des Gegners, nachwachsende Bäume, Funde, Spielende, Spielzeit, Tageszeit und ob die
   Einführung vorbei ist.
 - **Kein Stand geht verloren:** Je Platz liegen der letzte und der vorige Stand auf der Platte. Eine Prüfzahl verrät jeden Schaden an der Datei,
   etwa nach einem Stromausfall. Dann steht am Platz „Der letzte Spielstand ist beschädigt oder fehlt“ mit den Daten des vorigen Stands und dem
@@ -551,7 +551,40 @@ Eine Mauer um das Dorf nützte bisher nichts, sie sperrte die eigenen Leute aus.
 - **Angreifer** schlagen auf das Tor ein (600 Leben), wenn es ihr nächstes Ziel ist, sonst graben sie sich wie bisher durch die Mauer.
 - Das Gegner-Volk kann es bauen, hat es aber nicht in seinem Plan: Es setzt keine Mauern, da stünde es allein auf der Wiese.
 
+## 6l. Funde: Rauch am Himmel
+
+Es soll sich lohnen, das eigene Dorf auch einmal zu verlassen. Zur festen Minute taucht in der Umgebung etwas auf, was man holen kann, aber nicht muss.
+Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur ein weiterer Eintrag.
+
+- **So merkt man es:** Eine dunkle Rauchsäule steigt auf, höher als jeder Baum, nachts von der Glut beleuchtet. Dazu ein leiser Ton, eine
+  Meldung und oben links eine Zeile: „Verlassenes Lager: 72 Blöcke, links“. Die Zeile bleibt, bis die Kiste offen ist. Bei mehreren zeigt sie den nächsten.
+- **Dort steht** ein Zelt mit Feuerstelle und Kiste. Wer davorsteht und die Kiste ansieht, öffnet sie mit `E`: Der Deckel klappt auf, der Rauch verweht, und
+  was darin war, liegt sofort im Lager des Dorfs. Jede Kiste gibt genau einmal etwas. Das Lager bleibt stehen, abreißen kann man es nicht.
+- **Beute zählt nicht als gesammelt:** Für Bronze aus der Kiste gibt es also keine Forschungspunkte und kein Ziel „Erste Bronze“. Das erste Öffnen selbst
+  ist ein Ziel („Erster Fund“, 10 Punkte).
+
+| Minute | Fund | Entfernung vom Hauptlager | In der Kiste | Wachen |
+|---|---|---|---|---|
+| 5 | Verlassenes Lager | 55 bis 85 | 10 Bronze, 10 Feuerstein | keine |
+| 11 | Räuberlager | 70 bis 110 | 10 Bronze, 6 Eisen | 3 Keulenkämpfer |
+| 28 | Lager der Bergleute | 80 bis 130, im Gebirge | 12 Eisen, 4 Kristall | keine |
+| 52 | Räuberbande | 90 bis 140 | 20 Eisen, 20 Schießpulver, 30 Forschungspunkte | 2 Schwertkämpfer, 3 Bogenschützen, 2 Keulenkämpfer |
+
+- **Räuber** sind ein drittes Volk in hellem, ungefärbtem Leinen, mit dem Lebensbalken der Gegner. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
+  greifen an, wer in Sicht kommt (12 bis 14 Blöcke), laufen aber wie jeder Soldat niemandem weiter als zwei Sichtweiten nach. Bei ihnen zählt das vom Feuer
+  aus, weglocken lassen sie sich also nicht. Das Dorf überfallen sie nie, auch ein Haus gleich neben ihrem Lager lassen sie stehen, nur gegen einen Turm, der
+  auf sie schießt, wehren sie sich. Die Kiste geht erst auf, wenn keiner mehr im Umkreis von 20 Blöcken ist (`"guard"`: `"watch"`): „Erst die Räuber besiegen“.
+- Sie geben Erfahrung wie andere Gegner und zählen als besiegt. Wer geht und wiederkommt, trifft auf die, die noch leben, mit vollem Leben.
+- In der friedlichen Welt gibt es dieselben Funde ohne Räuber, mit eigener Meldung („Räuber sind weitergezogen. Ihre Kiste steht noch da.“).
+- Im Modus „Schnell“ kommen sie doppelt so früh, in „Lang“ anderthalbmal so spät (`find_time` in `data/modes.json`).
+- **Der Platz** ist eben und trocken, frei von Bäumen und mindestens 40 Blöcke weg von jedem Haus und von der Figur. Hat dort schon jemand gegraben oder
+  gebaut, nimmt der Fund den nächsten freien. Dieselbe Zahl der Welt gibt dieselben Plätze, solange das Hauptlager an derselben Stelle steht.
+- **Spielstände:** Gemerkt wird, was schon aufgetaucht ist, wo es steht, ob die Kiste offen ist und wie viele Wachen noch leben. Ein Stand von
+  früher holt nach, was schon fällig war, eins nach dem anderen im Abstand von zwei Minuten. In der alten Welt ohne Zahl gibt es keine Funde.
+
 ## 7. Gegner
+
+Dieser Abschnitt beschreibt das Rote Volk. Die Räuber, die manche Funde bewachen, stehen in 6l.
 
 KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mit Technik- oder Magie-Schwerpunkt.
 

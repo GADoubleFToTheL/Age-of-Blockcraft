@@ -23,6 +23,7 @@ const UNSEEN_DISTANCE: float = 60.0  ## so viele Blöcke von der Kamera weg sieh
 const CAMERA_CLOSE: float = 2.0  ## ist die Kamera so nah an ihm, rechnet er immer jeden Schritt (sie könnte gleich in ihm stecken)
 
 var group: int = 0  ## Gruppe (1 bis 9), als die der Spieler ihn sich gemerkt hat; 0 = keine
+var home: Variant = null  ## fester Platz (Vector3) einer Wache: Von dort zählt, wie weit sie jemandem nachläuft, und dorthin kehrt sie um; null = hat er nicht
 
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 var _wait_left: float = 0.0
@@ -214,7 +215,7 @@ func _attack(target: Node3D, afterwards: State) -> void:
 ## Von selbst angreifen. Wer dafür seinen Platz verlässt, merkt ihn sich.
 func _engage(target: Node3D) -> void:
 	var afterwards: State = _after_attack if is_attacking() else State.IDLE if _is_returning() else _state
-	_post = global_position if afterwards == State.IDLE else null
+	_post = home if home != null else global_position if afterwards == State.IDLE else null
 	_attack(target, afterwards)
 
 
@@ -261,7 +262,7 @@ func _look_out() -> void:
 	var siege: Node3D = null
 	var targets: Array[Node3D] = []
 	if _is_on_guard():
-		targets = Combat.targets_of(village.enemies)
+		targets = Combat.targets_of(village.enemies, not village.spares_houses)
 	elif foe() is Building and not self in village.raid:
 		siege = _foe
 		targets = Combat.targets_of(village.enemies, false).filter(func(target: Node3D) -> bool:
@@ -393,7 +394,7 @@ func _physics_process(delta: float) -> void:
 				else:
 					_make_room(delta, func(point: Vector3) -> bool:
 						return _distance_to_foe(point, box) <= _attack_range - 0.1)
-					_heading = atan2(global_position.x - _goal.x, global_position.z - _goal.z)
+					face(_goal)
 					if _attack_left <= 0.0 and absf(angle_difference(rotation.y, _heading)) < PI / 6.0 and _is_far_enough(_foe):  # erst hindrehen
 						_attack_left = _stat("attack_cooldown", _attack_cooldown)
 						_since_fight = 0.0

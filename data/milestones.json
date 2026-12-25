@@ -39,6 +39,15 @@
 		},
 		"points": 20
 	},
+	"first_find": {
+		"name": "Erster Fund",
+		"description": "Öffne die Kiste in einem verlassenen Lager.",
+		"group": "Rohstoffe",
+		"trigger": {
+			"type": "find"
+		},
+		"points": 10
+	},
 	"first_copper": {
 		"name": "Erstes Kupfer",
 		"description": "Baue Kupfererz ab.",

@@ -83,6 +83,8 @@
 	"enchant": {"files": ["enchant"], "volume": -4},
 	"research_done": {"files": ["research_done"], "volume": 0},
 	"milestone": {"files": ["milestone"], "volume": -1},
+	"find": {"files": ["milestone"], "volume": -7, "pitch": 0.94},
+	"chest": {"files": ["bow_draw_1", "bow_draw_2", "bow_draw_3"], "volume": 0, "pitch": 0.72, "range": 30},
 	"level_up": {"files": ["level_up"], "volume": -5},
 	"heal": {"files": ["heal"], "volume": -6, "pitch": 1.05},
 	"great_heal": {"files": ["great_heal"], "volume": -4},

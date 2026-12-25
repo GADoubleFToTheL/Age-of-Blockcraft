@@ -398,6 +398,7 @@ func test_milestones_reference_known_things() -> void:
 		"unit": GameData.load_json(GameData.UNITS_PATH),
 		"craft": _items,
 		"people": {}, "block": {}, "enemy": {}, "raid": {}, "leader": {},
+		"find": GameData.load_json(GameData.WORLD_PATH)["finds"],
 	}
 	var milestones: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
 	assert_bool(milestones.is_empty()).is_false()
@@ -566,6 +567,44 @@ func test_world_data() -> void:
 	assert_float(float(trees.get("chance", 0.0))).is_between(0.01, 1.0)
 	for key: String in ["regrow_seconds", "grow_seconds", "village_clearance"]:
 		assert_float(float(trees.get(key, 0.0))).override_failure_message("world.json: '%s' fehlt" % key).is_greater(0.0)
+
+
+## Funde: Beute, Wachen und Landschaften muss es geben, sonst steht man vor einer leeren Kiste.
+func test_finds_data() -> void:
+	var world: Dictionary = GameData.load_json(GameData.WORLD_PATH)
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	var lands: Array = world["land"]["lands"].map(func(land: Dictionary) -> String: return land["id"])
+	var minute: float = 0.0
+	assert_dict(world["finds"]).is_not_empty()
+	for id: String in world["finds"]:
+		var find: Dictionary = world["finds"][id]
+		var name: String = "world.json, Fund '%s': " % id
+		assert_str(find["name"]).is_not_empty()
+		assert_str(find["text"]).is_not_empty()
+		assert_float(find["minute"]).override_failure_message(name + "steht nicht der Zeit nach").is_greater(minute)
+		minute = find["minute"]
+		assert_float(find["distance"][0]).override_failure_message(name + "zu nah am Dorf").is_greater_equal(Finds.APART)
+		assert_float(find["distance"][1]).is_greater(find["distance"][0])
+		assert_array(find["lands"]).is_not_empty()
+		for land: String in find["lands"]:
+			assert_bool(land in lands).override_failure_message(name + "Landschaft '%s' gibt es nicht" % land).is_true()
+		assert_dict(find["loot"]).is_not_empty()
+		for item_id: String in find["loot"]:
+			assert_bool(_items.has(item_id) and int(find["loot"][item_id]) > 0).override_failure_message(name + "Beute '%s'" % item_id).is_true()
+		assert_bool(find.has("calm_text")).override_failure_message(name + "ohne Gegner fehlt der Text").is_equal(find.has("guards"))
+		for unit_id: String in find.get("guards", {}):
+			assert_bool(int(find["guards"][unit_id]) > 0 and float(units.get(unit_id, {}).get("damage", 0.0)) > 0.0) \
+				.override_failure_message(name + "Wache '%s' kämpft nicht" % unit_id).is_true()
+	assert_float(world["guard"]["watch"]).is_between(1.0, Finds.GUARDS_COME)
+	assert_bool(Color.html_is_valid(world["guard"]["cloth"])).is_true()
+	var smoke: Array = world["find_smoke"]
+	assert_array([smoke[0][0], smoke[-1][0]]).is_equal([0.0, 1.0])
+	for i: int in smoke.size():
+		assert_float(smoke[i][0]).is_greater(-1.0 if i == 0 else smoke[i - 1][0])
+		for color: String in [smoke[i][1], smoke[i][2]]:
+			assert_bool(Color.html_is_valid(color)).is_true()
+			if i == 0 or i == smoke.size() - 1:
+				assert_float(Color.html(color).a).override_failure_message("world.json: Rauch taucht plötzlich auf oder verschwindet plötzlich").is_equal(0.0)
 
 
 ## Regeln der freien Dorfbewohner: Alles Genannte muss es geben und von einem Dorfbewohner abbaubar sein.

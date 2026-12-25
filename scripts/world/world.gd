@@ -11,7 +11,7 @@ const MENU_SCENE: String = "res://scenes/menu.tscn"
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/units/villager.tscn")
 
 var _village: Village  ## das Dorf des Spielers
-var _villages: Array[Village] = []  ## alle Völker
+var _villages: Array[Village] = []  ## die Völker mit einem Dorf: Spieler und Gegner. Die Räuber gehören nur zu enemies (siehe Finds)
 var _village_view_distance: int
 var _world_access: WorldAccess
 var _units_data: Dictionary
@@ -28,6 +28,7 @@ var _buildings_data: Dictionary
 var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände (für den Spielstand)
 var _record: Dictionary  ## woraus diese Welt entsteht (LandGenerator.configure), steht als "world" in den Kopfdaten; {} = die Welt von früher
 var _forest: Forest
+var _finds: Finds  ## null in der Welt von früher
 var _lights: Lights
 var _daylight: Daylight
 var _night: float = 1.0  ## wie dunkel es im letzten Bild draußen war. Bleibt stehen, solange „Es wird dunkel“ noch zu sagen ist
@@ -174,6 +175,15 @@ func _ready() -> void:
 			if _village.main_building != null:  # nur wer sein Lager noch hat, hat den Angriff abgewehrt
 				_village.count("raid"))
 		_add_anchor(_ai.center)
+	if generator is LandGenerator:
+		_finds = Finds.new()
+		_finds.name = "Finds"
+		add_child(_finds)
+		_finds.setup(GameData.load_game(GameData.WORLD_PATH), items, _world_access, _village, _player, _tell, _add_guard)
+		_player.finds = _finds
+		var hud: Hud = _player.get_node("HUD")
+		hud.finds = _finds
+		_finds.pointed.connect(hud.show_interact_hint)
 	_village.research.milestone.connect(func(_title: String, points: int) -> void: _player.hero.gain("milestone", points))
 	var errors: int = Program.script_errors
 	if not saved.is_empty():
@@ -306,6 +316,9 @@ func _process(delta: float) -> void:
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
 	var glow: float = smoothstep(0.15, 0.6, _daylight.night)  # in der Dämmerung gehen in den Dörfern die Lichter an
 	_lights.shine(glow)
+	if _finds != null:
+		_finds.tick(delta, _play_time)
+		_finds.shine(glow)
 	_hold_ground()
 	var drawing: bool = false  # an seiner Karte der Wege rechnet höchstens ein Tor je Bild
 	for village: Village in _villages:
@@ -511,6 +524,14 @@ func _add_unit(village: Village, unit_id: String, job: String, at: Vector3) -> V
 	return villager
 
 
+## Eine Wache an einem Lager (siehe Finds): auf den freien Platz daneben, der wish am nächsten ist, aber nie in die Figur hinein.
+## null = rundherum ist alles verstellt.
+func _add_guard(village: Village, unit_id: String, camp: Building, wish: Vector3) -> Villager:
+	var free: Array[Vector3] = camp.free_spots(_world_access, 0, _village).filter(func(at: Vector3) -> bool: return at.distance_to(_player.global_position) > 2.0)
+	free.sort_custom(func(a: Vector3, b: Vector3) -> bool: return a.distance_squared_to(wish) < b.distance_squared_to(wish))
+	return null if free.is_empty() else _add_unit(village, unit_id, "", free[0])
+
+
 ## Der Anführer des Gegners steht (wieder) an seinem Lager. Wer in der Nähe ist, hört die Trommel.
 func _on_leader_due(unit_id: String) -> void:
 	_spawn_unit(_ai.village.main_building, unit_id, "")
@@ -566,7 +587,7 @@ func _write_save(cause: String) -> bool:
 	if _reported == "won":
 		header["won"] = true  # fürs Ladebild
 	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "daytime": _daylight.time, "player": _player.save_state(),
-		"villages": _villages.map(_village_state), "forest": _forest.save_state(), "lights": _lights.torches,
+		"villages": _villages.map(_village_state), "forest": _forest.save_state(), "finds": {} if _finds == null else _finds.state, "lights": _lights.torches,
 		"ai": {} if _ai == null else _ai.save_state(),
 		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported, "easiest": _easiest},
 		"guide_done": _guide.done}
@@ -616,6 +637,8 @@ func _restore(saved: Dictionary) -> void:
 		_restore_village(_villages[i], villages[i])
 	_player.load_state(saved.get("player", {}))
 	_forest.load_state(saved.get("forest", {}))
+	if _finds != null:
+		_finds.state = saved.get("finds", {})
 	if _ai != null:
 		_ai.load_state(saved.get("ai", {}))
 		if _reported == "won":

@@ -485,8 +485,8 @@ func pointed_voxel(distance: float = -1.0, torches: bool = false) -> VoxelRaycas
 	return _terrain_tool.raycast(from, -_camera.global_basis.z, limit) if torches else world.raycast(from, -_camera.global_basis.z, limit)
 
 
-## Was im Fadenkreuz steht und näher ist als der anvisierte Block: eigenes Gebäude, Baustelle
-## oder etwas vom Feind (Einheit, Gebäude); sonst null. Hohes Gras deckt niemanden.
+## Was im Fadenkreuz steht und näher ist als der anvisierte Block: eigenes Gebäude, Baustelle,
+## etwas vom Feind (Einheit, Gebäude) oder das Lager eines Funds; sonst null. Hohes Gras deckt niemanden.
 func pointed_thing(hit: VoxelRaycastResult) -> Node3D:
 	if _village == null:
 		return null
@@ -499,7 +499,7 @@ func pointed_thing(hit: VoxelRaycastResult) -> Node3D:
 		var entry: Variant = AABB(Vector3(hit.position), Vector3.ONE).intersects_ray(from, direction)
 		if entry != null:
 			max_distance = minf(max_distance, maxf(from.distance_to(entry), hit.distance))  # eine Fackel füllt ihre Zelle nicht: Jemand kann vor ihr darin stehen
-	return Combat.pick(_village.buildings + Combat.targets_of(_village.enemies), from, direction, max_distance)
+	return Combat.pick(_village.buildings + _village.landmarks + Combat.targets_of(_village.enemies), from, direction, max_distance)
 
 
 ## Feind im Fadenkreuz bis max_distance (weiter als die eigene Reichweite, für Befehle an Soldaten), sonst null.
@@ -510,9 +510,10 @@ func pointed_foe(max_distance: float) -> Node3D:
 		max_distance + from.distance_to(_head.global_position) if hit == null else hit.distance)
 
 
+## Kann die Figur das mit der Hand treffen? Das Lager eines Funds gehört niemandem und geht nicht kaputt.
 func _in_attack_reach(target: Node3D) -> bool:
 	var from: Vector3 = _camera.global_position
-	return Combat.ray_distance(target, from, -_camera.global_basis.z) <= attack_reach + from.distance_to(_head.global_position)
+	return not target in _village.landmarks and Combat.ray_distance(target, from, -_camera.global_basis.z) <= attack_reach + from.distance_to(_head.global_position)
 
 
 ## Drahtwürfel als Markierung für den anvisierten Block.

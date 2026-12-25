@@ -238,7 +238,7 @@ func _process(delta: float) -> void:
 
 ## Bäume vor Gebäuden weglassen: sagt dem Shader der Blöcke, wo Gebäude und Bäume stehen, sobald sich daran etwas ändert.
 func _clear_view() -> void:
-	var buildings: Array[Node3D] = _buildings_of([_village] + _village.enemies)
+	var buildings: Array[Node3D] = _village.all_buildings()  # auch die Lager der Funde: Sie stehen oft im Wald
 	var middle := Vector2i((Vector2(global_position.x, global_position.z) / CLEAR_STEP).round()) * CLEAR_STEP
 	if _marked == [buildings.size(), middle]:
 		return

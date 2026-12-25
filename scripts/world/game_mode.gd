@@ -18,6 +18,8 @@ const RULES: Array = [
 	["research_points", GameData.CLASSES_PATH, ["experience", "enemy_building"]],
 	["regrow_time", GameData.WORLD_PATH, ["trees", "regrow_seconds"]],
 	["regrow_time", GameData.WORLD_PATH, ["trees", "grow_seconds"]],
+	["find_time", GameData.WORLD_PATH, ["finds", "*", "minute"]],
+	["research_points", GameData.WORLD_PATH, ["finds", "*", "points"]],
 	["first_attack", GameData.AI_PATH, ["attack", "first_after"]],
 	["attack_pause", GameData.AI_PATH, ["attack", "pause"]],
 	["attack_size", GameData.AI_PATH, ["attack", "size"]],
