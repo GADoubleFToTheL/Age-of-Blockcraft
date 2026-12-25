@@ -27,6 +27,7 @@ const FOE_GATE: int = 16  ## … und der Tore seiner Gegner, daran stößt er
 const GATE_LOOK_SECONDS: float = 0.2  ## so oft sieht ein Tor nach, ob jemand kommt
 const GATE_SWING_SECONDS: float = 0.45
 const GATE_STAY_SECONDS: float = 1.0  ## so lange bleibt es hinter dem Letzten offen
+const GATE_REACH: float = 130.0  ## so lang darf der Weg über ein Tor höchstens sein (Luftlinie hin und weiter), weiter kennt es die Gegend nicht
 const MAP_STEP: int = 200  ## so viele Felder je Bild wächst die Karte eines Tors (gemessen 25 µs je Feld), nur wenn jemand sie braucht
 const MAP_SECONDS: float = 30.0  ## älter glaubt man ihr nicht mehr, dass kein Weg hinführt
 
@@ -425,10 +426,10 @@ func _is_awaited() -> bool:
 	return near < 1.5 or (near < 3.0 and Combat.nearest(Combat.targets_of(village.enemies, false), door, 6.0) == null)
 
 
-## Das eigene Tor, über das man am kürzesten von from nach to kommt. null = keins in der Nähe, seine Karte reicht nicht so weit.
+## Das eigene Tor, über das man am kürzesten von from nach to kommt; null = keins in der Nähe.
 static func gate_between(buildings: Array[Node3D], from: Vector3, to: Vector3) -> Building:
 	var best: Building = null
-	var best_way: float = 130.0
+	var best_way: float = GATE_REACH
 	for node: Node3D in buildings:
 		var gate := node as Building
 		var way_long: float = gate.position.distance_to(from) + gate.position.distance_to(to)

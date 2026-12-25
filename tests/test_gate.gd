@@ -294,3 +294,75 @@ func test_from_inside_the_gate_is_not_in_the_way() -> void:
 	var targets: Array[Node3D] = [_gate()]
 	assert_object(Combat.pick(targets, Vector3(0.5, 1.5, 0.5), Vector3.BACK, 10.0)).is_null()
 	assert_object(Combat.pick(targets, Vector3(0.5, 1.5, -3.0), Vector3.BACK, 10.0)).is_same(targets[0])
+
+
+## In einer echten Welt: Die Figur geht durch ihr Tor und mauert den Durchgang nicht zu. Der Gegner baut eins, wenn es in seinem Plan steht,
+## und durch das kommt sie nicht.
+func test_the_figure_and_the_enemy_with_real_ground() -> void:
+	SaveGame.dir = "user://test_gate"
+	GameSession.slot = 1
+	GameSession.mode_id = "endless_peaceful"
+	GameSession.load_save = false
+	var world: Node = load("res://scenes/world.tscn").instantiate()
+	add_child(world)
+	var player: Player = world._player
+	player.set_physics_process(false)
+	var access: WorldAccess = world._world_access
+	var feet := Vector3i(player.global_position.floor())
+	for i: int in 600:  # das Gelände lädt im Hintergrund
+		await get_tree().process_frame
+		if access.is_loaded(feet, 9):
+			break
+	for x: int in range(-4, 4):
+		for z: int in range(-7, 4):
+			access.set_block(feet + Vector3i(x, -1, z), "dirt")
+			for y: int in 5:
+				access.remove(feet + Vector3i(x, y, z))
+	var data: Dictionary = _gate_data.duplicate()
+	data.erase("cost")
+	BuildMode.place("gate", data, feet + Vector3i(-2, 0, -4), world._village, null, access, world.get_node("Buildings"), false)
+	player.global_position = Vector3(feet) + Vector3(0.5, 0.05, 0.5)
+	assert_float(await _push(player, Vector3.FORWARD) + feet.z).is_greater(4.5)
+
+	player._interaction.world = access
+	player.inventory.add("stone", 2)
+	player.inventory.select(range(player.inventory.size()).filter(func(i: int) -> bool: return player.inventory.get_slot(i).get("item", "") == "stone")[0])
+	var hints: Array[String] = []
+	player._interaction.hint.connect(func(text: String) -> void: hints.append(text))
+	player.rotation.y = -PI / 2.0  # steht links im Durchgang und sieht rechts neben sich auf den Boden
+	player._head.rotation_degrees.x = -55.0
+	for z: float in [-3.5, 0.5]:
+		player.global_position = Vector3(feet) + Vector3(-0.5, 0.0, z)
+		player._place_head(player.global_position)
+		player._interaction._place_selected()
+	assert_array(hints).is_equal(["Hier steht schon etwas"])
+	assert_bool(access.is_solid(feet + Vector3i(0, 0, -4))).is_false()
+	assert_bool(access.is_solid(feet)).is_true()  # vor dem Tor geht es
+
+	var enemy := Village.new(5)
+	enemy.is_foe = true
+	enemy.main_building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	enemy.add_stock("wood", 30)
+	enemy.add_stock("stone", 40)
+	var ai: AiVillage = auto_free(AiVillage.new())
+	ai.configure(enemy, {"plan": [{"build": "gate"}], "think_seconds": 2.0}, world._buildings_data, {}, GameData.load_json(GameData.ITEMS_PATH))
+	ai._world = access
+	ai._root = world.get_node("Buildings")
+	ai.center = Vector3(feet)
+	ai.think()
+	assert_int(enemy.buildings.size()).is_equal(1)
+	var gate: Building = enemy.buildings[0]
+	assert_str(gate.building_id).is_equal("gate")
+	gate.add_work(15.0)
+	assert_int(player.collision_mask & gate._passage.collision_layer).is_greater(0)
+	assert_int(Building.mask_of(enemy) & gate._passage.collision_layer).is_equal(0)
+	world.free()
+
+
+func after() -> void:
+	for file: String in DirAccess.get_files_at(SaveGame.dir) if SaveGame.dir != "user://saves" else PackedStringArray():
+		DirAccess.remove_absolute(SaveGame.dir.path_join(file))
+	SaveGame.dir = "user://saves"
+	GameSession.slot = 0
+	GameSession.mode_id = "normal"
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
