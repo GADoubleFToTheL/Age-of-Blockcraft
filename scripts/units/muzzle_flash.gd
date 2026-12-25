@@ -1,7 +1,7 @@
 class_name MuzzleFlash
 extends Node3D
 ## Mündungsfeuer: kurzer Feuerstoß an der Mündung einer Schusswaffe, der für einen Augenblick auch die Umgebung erhellt.
-## Wie groß er ist (Blöcke), steht als "flash" bei "ranged" in items.json und units.json; ohne Angabe gibt es keinen.
+## Wie groß er ist (Blöcke), steht als "flash" bei "ranged" in items.json und units.json; ohne Angabe oder bei 0 gibt es keinen.
 
 const SECONDS: float = 0.05
 const COLOR := Color(1.0, 0.72, 0.35)

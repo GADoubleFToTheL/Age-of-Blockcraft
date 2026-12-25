@@ -72,6 +72,7 @@ func test_old_saves_still_load() -> void:
 			var research: Dictionary = before_load["research"]
 			assert_str(village.research.age_id(village.research.age)).override_failure_message(file + ": falsches Zeitalter") \
 				.is_equal(research.get("age_id", Research.OLD_AGES[int(research["age"]) - 1]))  # früher stand dort nur die Nummer
+			assert_dict(village.research.researched).override_failure_message(file + ": Forschungen fehlen").is_equal(research["researched"])
 		assert_dict(world._lights.torches).is_equal(saved.get("lights", {}))
 		assert_vector(world._player.global_position).is_equal_approx(saved["player"]["position"], Vector3.ONE * 0.1)
 		assert_float(world._play_time).is_equal(float(saved["play_time"]))
@@ -84,6 +85,8 @@ func test_old_saves_still_load() -> void:
 		assert_bool(world._guide.done).is_equal(file in ["einfuehrung_fertig.sav", "gewonnen_mit_bilanz.sav", "pulverzeit.sav"])  # die Hütte fehlt dort, vorbei bleibt vorbei
 		if file == "pulverzeit.sav":  # zwei Denkerhütten von früher: Beide bleiben und arbeiten, eine dritte geht nicht mehr
 			var mine: Village = world._villages[0]
+			assert_str(mine.research.age_name(mine.research.age)).is_equal("Pulverzeit")
+			assert_bool(mine.research.reached.has("medieval_age")).is_true()  # das kam später dazwischen und gilt als geschafft
 			assert_float(mine.research_per_second()).is_equal_approx(0.4, 0.0001)
 			assert_str(BuildMode.limit_problem("study", GameData.load_json(GameData.BUILDINGS_PATH)["study"], mine)).is_equal("Steht schon")
 		world.free()

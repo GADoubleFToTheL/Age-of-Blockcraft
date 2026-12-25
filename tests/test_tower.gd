@@ -159,6 +159,23 @@ func test_guards_make_towers_hit_harder() -> void:
 		assert_float(foe.health).is_equal(27.5)
 
 
+## Die Burg schießt wie ein Turm, nur weiter und öfter, und braucht dafür keinen Platz im Dorf. Eine zweite geht nicht.
+func test_the_castle_guards_the_village_without_taking_a_place() -> void:
+	var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)["castle"]
+	var castle: Building = _building(_village, "castle", data, Vector3i(-3, 0, -2), true)
+	var foe: Villager = _attacker(Vector3(15.5, 0, 0))
+	foe.health = 100.0
+	assert_array(_watch(castle, 3.0)).is_empty()  # die Baustelle noch nicht
+	castle.add_work(999.0)
+	assert_int(_watch(castle, 8.0).size()).is_equal(10)
+	assert_float(foe.health).is_equal(20.0)
+	assert_bool(castle.covers(foe)).is_true()
+	foe.global_position.x = 17.0
+	assert_array(_watch(castle, 3.0)).is_empty()
+	assert_int(int(data.get("population", 0))).is_equal(0)
+	assert_str(BuildMode.limit_problem("castle", data, _village)).is_equal("Steht schon")
+
+
 ## Der Wächter braucht seinen Platz ab der Baustelle, die Hütte bringt ihren erst, wenn sie steht. Ist das Dorf voll, geht kein Turm.
 func test_the_guard_needs_a_place() -> void:
 	const HUT: Dictionary = {"size": [3, 2, 3], "build_time": 10.0, "population": 2}

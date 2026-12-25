@@ -396,6 +396,43 @@
 		"at": "smithy",
 		"requires_tech": "iron_tools"
 	},
+	"crossbow": {
+		"group": "Mittelalter",
+		"pattern": [
+			"SIS",
+			" P ",
+			" P "
+		],
+		"key": {
+			"S": "stick",
+			"I": "iron",
+			"P": "planks"
+		},
+		"result": {
+			"item": "crossbow",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "crossbows"
+	},
+	"plate_armor": {
+		"group": "Mittelalter",
+		"pattern": [
+			"MBM",
+			"MMM",
+			"MMM"
+		],
+		"key": {
+			"M": "iron",
+			"B": "bronze"
+		},
+		"result": {
+			"item": "plate_armor",
+			"count": 1
+		},
+		"at": "smithy",
+		"requires_tech": "plate_armor"
+	},
 	"bullets": {
 		"group": "Pulver",
 		"pattern": [

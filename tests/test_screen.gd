@@ -139,7 +139,7 @@ func test_no_window_cuts_the_display() -> void:
 	var village := Village.new(10)
 	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), ages, items)
 	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
-	village.research.age = 4
+	village.research.age = 5
 	for tech_id: String in GameData.load_json(GameData.TECHS_PATH):
 		village.research.researched[tech_id] = true
 	for item_id: String in items:

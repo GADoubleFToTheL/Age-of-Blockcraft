@@ -130,15 +130,16 @@ Man muss nicht beides voll ausbauen. Wer stark auf Magie geht, ist in Technik la
 | 1 | Steinzeit | Holz, Stein, Erde, Lehm, Feuerstein | Hütte, Lager; Sammler, Keulenkämpfer | Steinwerkzeug, Feuer |
 | 2 | Bronzezeit | Kupfererz, Zinnerz, Bronze, Ziegel | Schmelze, Kaserne, Wachturm, Tor; Schleuderer, Speerträger | Bronzewerkzeug, Steinschleudern, Mauerwerk, Ziegelbau |
 | 3 | Eisenzeit | Eisenerz, Bruchsteinmauer, **Kristallerz** | Schmiede, Steinhaus; Schwertkämpfer, Bogenschütze | Eisenwerkzeug, Steinhäuser, *Magie freischalten* |
-| 4 | Mittelalter | Stahl, Burgstein, Glas | Burg, Belagerungswerkstatt; Ritter, Katapult | Stahl, Rammbock, Armbrust |
+| 4 | Mittelalter | – | Burg, Schreibstube, Markt; Ritter, Armbrustschütze | Burgenbau, Armbrüste, Plattenrüstung, Schreibkunst, Handel |
 | 5 | Renaissance | Schwefel, Salpeter, Schießpulver, Messing | Pulvermühle, Hafen; Musketier, Kanone | Schießpulver, Feuerwerk *(erste Rakete!)* |
 | 6 | Industrie | Kohle, Koks, Gusseisen, Beton | Fabrik, Kraftwerk, Schienen; Gewehrschütze, Dampfpanzer | Dampfkraft, Elektrizität |
 | 7 | Moderne | Aluminium, Kunststoff, Stahlbeton, Kupferkabel | Raffinerie, Flugfeld; Soldat, Panzer, Flugzeug | Treibstoff, Funk, Raketentechnik |
 | 8 | Raumfahrt | Titan, Verbundstoff, Solarpaneel | Raketenwerk, Startrampe; Drohne, Raketenwerfer | Raketenantrieb, Satellit, **Raketenstart** |
 
-**Stand im Spiel:** Umgesetzt sind Zeitalter 1–3 und danach direkt die **Pulverzeit** als Zeitalter 4 (Schwefel,
+**Stand im Spiel:** Umgesetzt sind Zeitalter 1–4 und danach direkt die **Pulverzeit** als Zeitalter 5 (Schwefel,
 Schießpulver, Pulvermühle, Schusswaffen – siehe 6c). Sie fasst die Waffen der Zeitalter 5–7 in einem Schritt zusammen.
-Die Tabelle bleibt die Ideensammlung; kommen Mittelalter & Co. dazu, wandert die Pulverzeit nach hinten.
+Die Tabelle bleibt die Ideensammlung; kommt noch ein Zeitalter dazu, wandert die Pulverzeit weiter nach hinten. Alte Spielstände bleiben dabei,
+wo sie waren: In der Pulverzeit gespeichert heißt in der Pulverzeit geladen, und das Ziel „Mittelalter erreicht“ gilt dort still als geschafft.
 
 **Raketenforschung** zieht sich als roter Faden durch: Feuerwerk (5) → Kriegsraketen (6) → Flüssigtreibstoff (7)
 → Orbitalrakete (8). Siegbedingung „Technik": eine Rakete erfolgreich starten.
@@ -196,19 +197,19 @@ Einheitentypen** („alle Schwertkämpfer: Schärfe I").
 
 **Forschungsbaum (Taste R):** Forschungen kosten **Forschungspunkte** und etwas Rohstoffe und wirken sofort.
 Punkte gibt es durch:
-- **Denkerhütte:** 12 Punkte je Minute, und jedes Dorf darf nur eine haben (`"limit"` in `buildings.json`, die Baustelle zählt schon). Wer aus
+- **Denkerhütte:** 12 Punkte je Minute (ab dem Mittelalter die Schreibstube noch einmal so viele), und jedes Dorf darf nur eine haben (`"limit"` in `buildings.json`, die Baustelle zählt schon). Wer aus
   einem alten Spielstand mehrere hat, behält sie, und alle arbeiten. Eine neue geht erst, wenn keine mehr steht
 - **Seltenes:** Bronze und Eisen bringen einen halben Punkt, sobald sie im Dorf-Vorrat ankommen, Kristall einen ganzen (`research_value` in
   `items.json`). Stein, Holz, Lehm, Erde, Sand und Erze bringen nichts
-- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 27 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
+- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 28 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
   Leute), Rohstoffe (z. B. erstes Kupfer, erster Fund, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
 
 Punkte sind knapp, man muss sich entscheiden: Sie kommen aus Zeit und aus Taten, nicht aus Abraum.
 
-**Eins von beiden:** An zwei Stellen wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (die Denkerhütte bringt
+**Eins von beiden:** An zwei Stellen wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (Denkerhütte und Schreibstube bringen
 ein Drittel mehr Punkte, gut für Magie) oder **Vorarbeiter** (alle bauen 25 % schneller ab, die Leute laufen 10 % schneller, gut für ein großes Heer).
-In der Eisenzeit sind es **Wächter** (Türme machen 50 % mehr Schaden, alle Gebäude halten 50 % mehr aus, gut für den, der sich daheim verteidigt) oder
+In der Eisenzeit sind es **Wächter** (Türme und Burg machen 50 % mehr Schaden, alle Gebäude halten 50 % mehr aus, gut für den, der sich daheim verteidigt) oder
 **Feldherren** (Soldaten und Figur machen 20 % mehr Schaden, gut für den, der angreift). „Wächter“ gilt sofort auch für Häuser, die schon stehen. Ihre
 Lebenszahl bleibt, es geht nur weniger davon weg.
 „Schreiber“ ist billig (50 Punkte) und hat sie nach gut zwölf Minuten wieder hereingeholt, „Vorarbeiter“ wirkt stärker und kostet 90.
@@ -234,7 +235,7 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 - Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte. Ziehen mit
   gehaltener Taste geht auch: Losgelassen wird über dem Feld, in das der Stapel soll.
 - Rechts im Fenster stehen alle Rezepte als Bilder (`data/recipes.json`, eigene Rezepte), jede Gruppe in eigenen Reihen: Grundlagen, Holz,
-  Stein, Bronze, Eisen, Pulver, Bauen. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt, bei einer
+  Stein, Bronze, Eisen, Mittelalter, Pulver, Bauen. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt, bei einer
   Forschung auch die Taste dorthin. Es zählt nur, was man bei sich hat; liegt Fehlendes im Dorf-Vorrat, steht dabei, dass man es am Lager holt. Ein Klick legt das Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Was von etwas anderem noch dort
   liegt, geht dabei zurück ins Inventar; passt es nicht hinein, bleibt alles, wie es ist. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Stein-Werkzeug braucht die Forschung Steinwerkzeug. Bronze und Eisen gehen nur an der Schmiede und nach der
@@ -341,7 +342,7 @@ Teilen.
 
 ## 6c. Schusswaffen (Pulverzeit)
 
-- **Weg dahin:** Eisenwerkzeug → Aufstieg in die Pulverzeit → Forschung Schusswaffen (Pistole) →
+- **Weg dahin:** Eisenwerkzeug und Burgenbau → Aufstieg in die Pulverzeit (500 Stein) → Forschung Schusswaffen (Pistole) →
   Dauerfeuer (Maschinengewehr) → Raketentechnik.
 - **Schwefel** (gelbe Punkte im Stein, 2–10 Blöcke unter der Steinoberkante, mindestens Bronze-Spitzhacke) und Holz
   werden in der **Pulvermühle** zu Schießpulver. Aus Eisen und Schießpulver entstehen an der Schmiede Kugeln und Raketen.
@@ -355,7 +356,7 @@ Teilen.
 - **Einheiten:** Pistolenschütze, MG-Schütze und Raketenschütze aus der Kaserne. Sie kosten Eisen und Schießpulver,
   brauchen danach aber keine Munition (wie der Bogenschütze). Auch das Gegner-Volk steigt so weit auf.
 - **Jede ist gegen jemanden gut:** Rüstung zieht von jedem Treffer etwas ab, viele kleine Treffer prallen also an ihr ab, ein großer nicht.
-  - Pistolenschütze: der Schnellste, muss aber bis auf 8 Blöcke heran. Schlägt Raketenschützen, verliert gegen MG-Schützen.
+  - Pistolenschütze: der Schnellste, muss aber bis auf 8 Blöcke heran. Schlägt Ritter und Raketenschützen, verliert gegen MG-Schützen.
   - MG-Schütze: hält aus 16 Blöcken ganze Trupps auf, läuft aber am langsamsten.
   - Raketenschütze: schießt mit 20 Blöcken am weitesten und richtet an Gebäuden sechsfachen Schaden an (`"building_factor"`). Wer näher als
     6 Blöcke steht, den trifft er nicht (`"min_range"`), an einem Gebäude darf er direkt danebenstehen. Er braucht jemanden vor sich.
@@ -589,6 +590,31 @@ Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur e
 - **Spielstände:** Gemerkt wird, was schon aufgetaucht ist, wo es steht, ob die Kiste offen ist und wie viele Wachen noch leben. Ein Stand von
   früher holt nach, was schon fällig war, eins nach dem anderen im Abstand von zwei Minuten. In der alten Welt ohne Zahl gibt es keine Funde.
 
+## 6m. Mittelalter: Burg, Ritter und Armbrustschütze
+
+Zwischen Schwert und Pistole fehlte eine Stufe: Aus der Eisenzeit ging es geradewegs zum Schießpulver. Jetzt kommt davor das Mittelalter mit einem Haus,
+das man von weitem sieht, und zwei Soldaten, die einander und den alten etwas entgegensetzen.
+
+- **Burg** (`castle`, Forschung „Burgenbau“ nach „Steinhäuser“): 350 Stein, 60 Holz, 10 Eisen, 2500 Leben, eine je Dorf. Sie bildet Ritter und
+  Armbrustschützen aus. Oben schießt jemand wie im Wachturm, aber 16 Blöcke weit und alle 0,8 Sekunden mit acht Schaden. Einen Platz im Dorf kostet sie nicht.
+- **Ritter** (12 Eisen, 10 Holz): der härteste Nahkämpfer, 140 Leben und 6 Rüstung, dafür langsamer als alle anderen zu Fuß. Pfeile und die Kugeln des
+  Maschinengewehrs machen ihm fast nichts. Armbrust und Pistole schon.
+- **Armbrustschütze** (20 Holz, 5 Eisen, Forschung „Armbrüste“): ein einzelner schwerer Schuss mit 26 Schaden, der durch jede Rüstung geht, danach drei
+  Sekunden laden. Allein gegen viele Billige ist er verloren.
+- **„Plattenrüstung“** gibt allen im Dorf eine Rüstung mehr, auch Sammlern, Anführer und Figur.
+- **Für die Figur**, beides an der Schmiede: die **Armbrust** (1 Eisen, 26 Schaden, 2,2 Sekunden Pause, dieselben Pfeile wie der Bogen)
+  und die **Plattenrüstung** (8 Eisen, 1 Bronze, 6 Rüstung statt 4, drei Plätze für Verzauberungen). „Runenkunde II“ kommt jetzt mit dem Mittelalter
+  (150 Punkte), „Runenmeisterschaft“ mit der Pulverzeit (200 Punkte): So hat auch die Seite „Magie“ in jedem Zeitalter etwas.
+- **Aufstieg in die Pulverzeit** kostet jetzt 500 Stein (vorher 150) und verlangt „Burgenbau“: Wohin mit dem vielen Stein, war lange ohne Antwort.
+- **Schreibstube** (`scriptorium`, Forschung „Schreibkunst“): 60 Holz, 60 Lehm, 60 Stein, eine je Dorf. Sie bringt noch einmal 12 Forschungspunkte je Minute,
+  so viel wie die Denkerhütte, und braucht dafür endlich Lehm.
+- **Markt** (`market`, Forschung „Handel“): macht aus 20 Stein 5 Holz, alle zehn Sekunden, von allein. 800 Stein bleiben immer liegen (`"keep"`): Er nimmt
+  120 Stein je Minute, ein Dorf in dieser Zeit bringt aber nur 40 bis 70 herein. Mit weniger Rest käme man nie auf die 500 für die Pulverzeit. An den
+  Rucksack der Figur geht er nicht. Fehlt dem Gegner Holz, schickt er seine Leute trotzdem in den Wald.
+- **Pfeile der Bogenschützen** fliegen so schnell wie der Stein des Schleuderers (45 statt 20 Blöcke je Sekunde). Vorher trafen sie niemanden, der auf sie
+  zulief, und vier Bogenschützen verloren gegen vier Keulenkämpfer. Bogen und Armbrust der Figur sind davon nicht berührt.
+- Wer schon in der Pulverzeit gespeichert hat, behält alles Erforschte und kann die Burg nachholen.
+
 ## 7. Gegner
 
 Dieser Abschnitt beschreibt das Rote Volk. Die Räuber, die manche Funde bewachen, stehen in 6l.
@@ -599,10 +625,10 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Ein Gegner-Volk („Rotes Volk“, `data/ai.json`) mit denselben Regeln wie der Spieler: Eigene Dorfbewohner sammeln und bauen,
   es forscht, steigt auf und bildet Soldaten aus. Es arbeitet eine feste Liste ab (`plan`) – feste Regeln, nichts Gelerntes.
 - Erster Angriff auf „Mittel“ im Modus Normal frühestens nach 20 Minuten, mit der Zeit werden die Angriffe größer (`attack`).
-- Soldaten aus der Kaserne: Keulenkämpfer (Steinzeit), Schleuderer und Speerträger (Bronzezeit), Schwertkämpfer und Bogenschütze (Eisenzeit).
+- Soldaten aus der Kaserne: Keulenkämpfer (Steinzeit), Schleuderer und Speerträger (Bronzezeit), Schwertkämpfer und Bogenschütze (Eisenzeit). Ritter und Armbrustschütze kommen aus der Burg (6m).
 - **Schleuderer** kommen mit „Steinschleudern“ und kosten fast nur Stein (20, dazu 5 Holz), also das, was ein Dorf ohnehin im Überfluss hat. Sie werfen zehn
   Blöcke weit. Gegen gleich viele Keulenkämpfer gewinnen sie, an Rüstung prallen ihre Steine ab: Drei Speerträger schlagen vier von ihnen. So hat die
-  Bronzezeit einen Fernkämpfer, der kein Erz braucht. Der Stein fliegt doppelt so schnell wie ein Pfeil (`projectile_speed`), sonst ginge er an jedem
+  Bronzezeit einen Fernkämpfer, der kein Erz braucht. Der Stein fliegt mit 45 Blöcken je Sekunde (`projectile_speed`), langsamer ginge er an jedem
   vorbei, der auf den Schützen zuläuft. Der Gegner bildet keine aus.
 - Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind. Das Fenster dazu kommt
   erst, wenn man das Lager einstürzen sah, und zieht Bilanz:
@@ -631,7 +657,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   fehlenden Rohstoff. Jetzt teilen sie sich auf (siehe 2b), und solange etwas fehlt, macht das Volk mit dem nächsten Schritt
   weiter, den es bezahlen kann. Was die Schritte davor kosten, legt es zurück.
 - `after` an einem Schritt im Plan: vorher (Sekunden seit dem Start) ist er nicht dran. Damit kommt der Gegner nicht vor Minute 15
-  in die Bronzezeit und spart erst ab Minute 45 für die Pulverzeit. Die Spielmodi ändern diese Zeiten nicht, der
+  in die Bronzezeit, nicht vor Minute 36 ins Mittelalter und spart erst ab Minute 58 für die Pulverzeit. Die Spielmodi ändern diese Zeiten nicht, der
   Schwierigkeitsgrad schon.
 - `guard` bei `attack`: So viele Soldaten bleiben bei jedem Angriff als Wache daheim, dazu der Anführer.
 - Ein Angriff dauert höchstens drei Pausen (`pause` bei `attack`). Danach kehrt er um: Ein einzelner Nachzügler darf nicht alle
@@ -642,7 +668,8 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   65 Minuten; ab Minute 70 kommen 12 bis 19 auf einmal, meist mit 1 bis 4 Pistolenschützen. Bis zu Maschinengewehr und
   Raketenwerfer kam es in 95 Minuten nie.
 - Seit Etappe 7 erforscht er in der Bronze- und Eisenzeit auch „Baugerüst“, „Mauerwerk“ und „Vorarbeiter“, baut um Minute 20 einen Wachturm und in der
-  Eisenzeit zuerst den Rennofen. „Wächter“, „Feldherren“, Schleuderer und Steinhäuser lässt er aus. Nachgemessen (Welt 1): Eisenzeit nach 27,5 Minuten,
+  Eisenzeit zuerst den Rennofen. Im Mittelalter baut er ein Steinhaus und die Burg, wählt „Feldherren“, stellt bis zu vier Ritter auf und erforscht
+  „Plattenrüstung“. Auch Markt und Schreibstube stehen bei ihm. „Wächter“, Schleuderer, Bogen- und Armbrustschützen lässt er aus. Nachgemessen (Welt 1): Eisenzeit nach 27,5 Minuten,
   die Angriffe bis Minute 45 sind gleich groß wie vorher.
 - Probekämpfe: Den ersten Angriff schafft jede Klasse allein (der Baumeister mit zwei eigenen Keulenkämpfern). Ab etwa
   Minute 35 braucht man eigene Soldaten: rund halb so viele, wie Angreifer kommen, wenn sie so gut ausgerüstet sind wie seine.

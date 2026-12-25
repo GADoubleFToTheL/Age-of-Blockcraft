@@ -195,7 +195,7 @@
 	},
 	"sulfur_ore": {
 		"name": "Schwefel",
-		"age": 4,
+		"age": 5,
 		"hardness": 4.0,
 		"required_tool": "iron_tools",
 		"tool": "pickaxe",

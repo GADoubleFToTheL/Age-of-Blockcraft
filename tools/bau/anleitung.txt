@@ -10,6 +10,35 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+DAS MITTELALTER (neu)
+---------------------
+Zwischen Eisenzeit und Pulverzeit liegt jetzt ein ganzes Zeitalter. Aufsteigen
+kannst du im Forschungsbaum (R), sobald "Eisenwerkzeug" erforscht ist.
+- "Burgenbau" (nach "Steinhäuser") bringt die BURG: 350 Stein, 60 Holz und
+  10 Eisen. Sie schießt von allein auf Angreifer, 16 Blöcke weit, und braucht
+  keinen Platz im Dorf. Jedes Dorf darf eine haben.
+- In der Burg (E, oder in der Karte anklicken) bildest du RITTER aus. Pfeile
+  und Maschinengewehre machen ihnen kaum etwas. Vor Armbrust und Pistole
+  müssen sie sich hüten.
+- "Armbrüste" bringt den ARMBRUSTSCHÜTZEN. Sein Schuss geht durch jede Rüstung,
+  dann lädt er drei Sekunden lang. Gut gegen Ritter und Schwertkämpfer.
+- "Plattenrüstung" gibt allen in deinem Dorf mehr Rüstung, auch dir.
+- "Schreibkunst" bringt die SCHREIBSTUBE: noch einmal 12 Forschungspunkte je
+  Minute, so viele wie die Denkerhütte. Jedes Dorf darf eine haben.
+- "Handel" bringt den MARKT. Er macht von allein aus 20 Stein 5 Holz. 800 Stein
+  lässt er immer liegen, damit es für alles reicht, was du bauen willst.
+- An der Schmiede baust du dir selbst eine ARMBRUST (nach "Armbrüste"): ein
+  schwerer Schuss, dann zwei Sekunden Pause. Sie nimmt dieselben Pfeile wie der
+  Bogen. Nach "Plattenrüstung" gibt es dort die PLATTENRÜSTUNG: Sie schützt
+  besser als Eisen und hat Platz für drei Verzauberungen.
+- "Runenkunde II" kommt jetzt mit dem Mittelalter (150 Punkte), die
+  "Runenmeisterschaft" mit der Pulverzeit (200 Punkte).
+- In die Pulverzeit aufzusteigen kostet jetzt 500 Stein (vorher 150), und
+  "Burgenbau" muss erforscht sein.
+- Bogenschützen treffen endlich auch den, der auf sie zuläuft.
+- Dein alter Spielstand geht weiter. Was erforscht war, bleibt erforscht. Bist
+  du schon in der Pulverzeit, kannst du die Burg nachholen.
+
 SCHÖNER BAUEN (neu)
 -------------------
 Dein Haus muss nicht mehr aus Erde und Stein sein. Im Inventar (I) stehen
@@ -133,14 +162,15 @@ kommt.
 - Jedes Dorf darf eine Denkerhütte haben. Ist sie gebaut, steht unten in der
   Karte "Steht schon". Stehen in deinem alten Spielstand mehrere, bleiben sie
   und arbeiten alle weiter.
-- In der Bronzezeit wählst du zum ersten Mal für immer. SCHREIBER: Die
-  Denkerhütte bringt ein Drittel mehr Punkte. VORARBEITER: Alle bauen ein
+- In der Bronzezeit wählst du zum ersten Mal für immer. SCHREIBER: Denkerhütte
+  und Schreibstube bringen ein Drittel mehr Punkte. VORARBEITER: Alle bauen ein
   Viertel schneller ab, und deine Leute laufen schneller. Beides geht nicht,
   dazwischen steht "oder". Darum fragt das Fenster beim ersten Klick noch nach,
   erst der zweite gilt.
-- In der Eisenzeit wählst du noch einmal. WÄCHTER: Türme machen die Hälfte mehr
-  Schaden, und alle deine Gebäude halten die Hälfte mehr aus, auch die, die schon
-  stehen. FELDHERREN: Du und deine Soldaten machen ein Fünftel mehr Schaden.
+- In der Eisenzeit wählst du noch einmal. WÄCHTER: Türme und Burg machen die
+  Hälfte mehr Schaden, und alle deine Gebäude halten die Hälfte mehr aus, auch
+  die, die schon stehen. FELDHERREN: Du und deine Soldaten machen ein Fünftel
+  mehr Schaden.
 
 MEHR IN BRONZEZEIT UND EISENZEIT (neu)
 --------------------------------------
@@ -872,7 +902,8 @@ Strg + 1 bis 9   Auswahl als Gruppe merken
 X                Ausgewählte freigeben (sie entscheiden wieder selbst)
 Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kaserne, ab Bronzezeit
                  Schmelze, Schmiede und Wachturm, ab Eisenzeit Steinhaus, Rennofen,
-                 Kristallschrein und Runentisch, ab Pulverzeit Pulvermühle), dann
+                 Kristallschrein und Runentisch, ab Mittelalter Burg,
+                 Schreibstube und Markt, ab Pulverzeit Pulvermühle), dann
                  Platz wählen und Linksklick; Y dreht es, Rechtsklick oder Esc
                  bricht ab. Mit der Maus darauf zeigen: was das Gebäude
                  bringt und was dir dafür noch fehlt (orange). Solange das
@@ -880,12 +911,12 @@ Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kase
 
 NEU: PULVERZEIT UND SCHUSSWAFFEN
 --------------------------------
-Nach der Eisenzeit gibt es ein viertes Zeitalter mit Pistole,
-Maschinengewehr und Raketenwerfer.
+Nach dem Mittelalter kommt die Pulverzeit mit Pistole, Maschinengewehr
+und Raketenwerfer.
 
 DER WEG DAHIN:
-1. Eisenzeit: "Eisenwerkzeug" erforschen, dann im Forschungsbaum (R)
-   aufsteigen: 200 Holz, 150 Stein, 20 Eisen.
+1. Im Mittelalter im Forschungsbaum (R) aufsteigen: 200 Holz, 500 Stein,
+   25 Eisen. Dafür müssen "Eisenwerkzeug" und "Burgenbau" erforscht sein.
 2. Schwefel suchen: Stein mit gelben Punkten, 2 bis 10 Blöcke tief im Stein.
    Du brauchst eine Bronze- oder Eisen-Spitzhacke. Ein Block gibt 2 Stück.
    Deine Steinhauer holen ihn auch.
@@ -1113,6 +1144,16 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
    [M][M][M]
    [ ][M][ ]
    M = Eisen
+* Armbrust  (nur an: Schmiede; nach Forschung "Armbrüste")
+   [S][I][S]
+   [ ][P][ ]
+   [ ][P][ ]
+   S = Stock, I = Eisen, P = Bretter
+* Plattenrüstung  (nur an: Schmiede; nach Forschung "Plattenrüstung")
+   [M][B][M]
+   [M][M][M]
+   [M][M][M]
+   M = Eisen, B = Bronze
 * Kugeln x12  (nur an: Schmiede; nach Forschung "Schusswaffen")
    [I]
    [P]
@@ -1315,6 +1356,9 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   * Schwertkämpfer (ab Eisenzeit, nach "Eisenwerkzeug": 10 Holz, 8 Eisen)
   * Bogenschütze (ab Eisenzeit, nach "Eisenverhüttung": 30 Holz, 3 Eisen)
   Jeder Soldat braucht einen Platz im Dorf (Hütten bauen).
+- BURG (350 Stein, 60 Holz, 10 Eisen, ab Mittelalter, nach "Burgenbau"):
+  * Ritter (10 Holz, 12 Eisen)
+  * Armbrustschütze (nach "Armbrüste": 20 Holz, 5 Eisen)
 - SOLDATEN greifen Feinde in ihrer Nähe von selbst an. Wird einer aus der
   Ferne getroffen, gehen alle, die bei ihm bereitstehen, auf den Schützen
   los. Befehle: in der Kartenansicht auswählen und Rechtsklick auf den Gegner
@@ -1352,8 +1396,8 @@ AUS ETAPPE 7: EISENZEIT, WERKZEUGE UND MAGIE
   * Glück I-III (Werkzeug): Chance auf doppelten Ertrag
   * Leichtfuß (Rüstung): schneller laufen
   * Schärfe I-III (Waffe): mehr Schaden
-  Bronze hat 1 Platz für Verzauberungen, Eisen 2. Stufe II und III
-  brauchen Runenkunde II bzw. Runenmeisterschaft.
+  Bronze hat 1 Platz für Verzauberungen, Eisen 2, die Plattenrüstung 3.
+  Stufe II und III brauchen Runenkunde II bzw. Runenmeisterschaft.
   Verzauberte Gegenstände haben einen violetten Rand.
 
 AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT

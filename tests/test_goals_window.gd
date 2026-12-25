@@ -87,12 +87,12 @@ func test_counted_goals_show_how_far_they_are() -> void:
 func test_the_news_follow_the_age() -> void:
 	var page: GoalsWindow = _open()
 	assert_bool(page._news.visible).is_false()  # Steinzeit
-	for number: int in [2, 3, 4]:
+	for number: int in [2, 3, 4, 5]:
 		_village.research.age = number
 		_village.research.changed.emit()
 		var texts: Array = page._news.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
 		var age: Dictionary = _village.research.age_data(number)
-		assert_array(texts).is_equal(["Neu in der %s:" % age["name"]] + age["news"].map(func(entry: Dictionary) -> String: return entry["text"]))
+		assert_array(texts).is_equal(["%s – das ist neu:" % age["name"]] + age["news"].map(func(entry: Dictionary) -> String: return entry["text"]))
 		assert_bool(page._news.visible).is_true()
 
 

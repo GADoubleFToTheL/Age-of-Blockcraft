@@ -78,7 +78,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 	_frame.head.add_theme_constant_override("separation", 14)
 	if hero == null:
 		var rare: Array = items.values().filter(func(item: Dictionary) -> bool: return float(item.get("research_value", 0.0)) > 0.0)
-		_points = _add_amount("Forschungspunkte bringen die Denkerhütte, Ziele und\nseltene Rohstoffe im Dorf-Vorrat (%s)" % ", ".join(
+		_points = _add_amount("Forschungspunkte bringen Denkerhütte, Schreibstube, Ziele\nund seltene Rohstoffe im Dorf-Vorrat (%s)" % ", ".join(
 			rare.map(func(item: Dictionary) -> String: return item["name"])), load("res://assets/ui/points.png"))
 		for item_id: String in ["mana", "crystal"] if magic else []:
 			_amounts[item_id] = _add_amount(items[item_id]["name"], ItemSlot.icon_of(items[item_id]))
@@ -346,7 +346,7 @@ func _build() -> void:
 			_advances[_ages[column]] = board
 	for id: String in _techs:
 		var tile := PictureButton.new(picture_of(_techs[id], _techs), String(_techs[id].get("name", id)), Vector2.ZERO, PICTURE, true)
-		tile.title.add_theme_font_size_override("font_size", 15)
+		tile.title.add_theme_font_size_override("font_size", 14 if _ages.size() > 4 else 15)  # sonst stößt ein langer Name ans Schloss
 		tile.mouse_entered.connect(_point_at.bind(id))
 		tile.mouse_exited.connect(_point_at.bind(""))
 		tile.pressed.connect(_choose.bind(id))

@@ -4,8 +4,8 @@ extends HBoxContainer
 ## Farbe allein reicht nicht jedem: Wer diese Zeile zeigt, nennt das Fehlende auch in Worten („Es fehlen: 12 Holz“, Kasten oder Infozeile).
 
 const POINTS: String = "points"  ## mit diesem Namen fragt show_cost nach den Forschungspunkten
-const PAIR_GAP: int = 2  ## zwischen Bild und Zahl
-const GAP: float = 0.3  ## zwischen zwei Preisen, mal Bildgröße: So passen drei in eine Kachel der Bauleiste (test_cost_row)
+const PAIR_GAP: int = 0  ## zwischen Bild und Zahl; die Bilder haben selbst etwas Rand
+const GAP: float = 0.25  ## zwischen zwei Preisen, mal Bildgröße: So passen drei in eine Kachel der Bauleiste (test_cost_row)
 
 static var _items: Dictionary = {}  ## items.json, einmal für alle Zeilen
 
@@ -17,7 +17,7 @@ var _numbers: Dictionary[String, Label] = {}
 
 
 ## both: Fehlt etwas, steht „2/5“ da statt nur der nötigen 5.
-func _init(picture_size: float = 14.0, font_size: int = 13, both: bool = false) -> void:
+func _init(picture_size: float = 13.0, font_size: int = 13, both: bool = false) -> void:
 	_picture_size = picture_size
 	_font_size = font_size
 	_both = both

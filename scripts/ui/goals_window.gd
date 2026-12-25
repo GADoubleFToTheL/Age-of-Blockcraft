@@ -135,7 +135,7 @@ func _show_news() -> void:
 	if not _news.visible:
 		return
 	var head: Label = _add_text(_news, &"QuietLabel")
-	head.text = "Neu in der %s:" % age["name"]
+	head.text = "%s – das ist neu:" % age["name"]
 	head.add_theme_color_override("font_color", WindowFrame.GOLD)
 	var row: HBoxContainer = _add_row(_news)
 	for entry: Dictionary in age["news"]:
