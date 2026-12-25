@@ -54,6 +54,19 @@ func test_there_is_always_a_hand_and_never_a_shoulder() -> void:
 			player.free()
 
 
+## Arm und Gegenstand bekommen nur das schwächere Licht der Lampe, sonst wären sie nachts heller als am Tag.
+func test_only_the_hand_has_its_own_lamp() -> void:
+	for id: String in KINDS + ["stick"]:
+		var player: Player = _player_with("gatherer", id)
+		var parts: Array[Node] = player._sway.find_children("*", "MeshInstance3D", true, false)
+		assert_int(parts.size()).is_greater_equal(1 if id == "" else 2)
+		for part: MeshInstance3D in parts:
+			assert_int(part.layers).override_failure_message("'%s': %s" % [id, part.name]).is_equal(Daylight.HAND_LAYER)
+		for part: MeshInstance3D in player._body.find_children("*", "MeshInstance3D", true, false):
+			assert_int(part.layers & Daylight.HAND_LAYER).is_equal(0)
+		player.free()
+
+
 func test_hand_shows_only_in_first_person() -> void:
 	var player: Player = _player_with("gatherer", "stone")
 	assert_bool(player._arm.is_visible_in_tree()).is_true()
@@ -100,15 +113,15 @@ func test_every_model_can_jump_and_stands_straight_again() -> void:
 		var figure: Figure = auto_free(Figure.create(file.get_basename(), 1.8, Color.WHITE))
 		add_child(figure)
 		for pose: String in Figure.POSES:
-			assert_int(Figure.POSES[pose].size()).is_equal(6)
+			assert_int(Figure.POSES[pose].size()).is_equal(7 if pose == "slump" else 6)  # wer zusammensinkt, kommt auch tiefer
 			figure.play(pose)
 			for i: int in 8:
 				figure._animations.advance(0.05)
 			for part: String in Figure.POSES[pose]:
 				var limb := figure.find_child(part, true, false) as Node3D
-				assert_vector(limb.rotation_degrees).is_equal_approx(Figure.POSES[pose][part], Vector3.ONE * 0.5)
+				assert_vector(limb.position if part == "root" else limb.rotation_degrees).is_equal_approx(Figure.POSES[pose][part], Vector3.ONE * 0.5)
 		figure.play("idle")
 		for i: int in 8:
 			figure._animations.advance(0.05)
 		assert_float((figure.find_child("leg-left", true, false) as Node3D).rotation_degrees.length()).is_less(1.0)
-	assert_int(count).is_equal(14)
+	assert_int(count).is_equal(17)

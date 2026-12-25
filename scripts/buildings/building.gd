@@ -374,6 +374,11 @@ func train_seconds_left(units: Dictionary) -> float:
 	return maxf(0.0, float(units.get(train_queue[0], {}).get("train_time", 10.0)) - _train_time)
 
 
+## Liegt target in Reichweite dieses Turms? Andere Häuser und Baustellen erreichen nichts.
+func covers(target: Node3D) -> bool:
+	return data.has("ranged") and is_finished() and Combat.distance_to_box(global_position, Combat.box_of(target)) <= float(data["attack_range"])
+
+
 ## Ein Haus mit "ranged" schießt auf den nächsten Angreifer, den es sieht, nie auf Gebäude.
 func tick_tower(delta: float, world: WorldAccess) -> void:
 	if not data.has("ranged") or not is_finished():
@@ -383,8 +388,8 @@ func tick_tower(delta: float, world: WorldAccess) -> void:
 		return
 	var from: Vector3 = _spot(data["ranged"]["at"])
 	var eye: Vector3 = to_global(Vector3(0.0, from.y, 0.0))  # nicht from: Stünde vor der Krone ein Block, wäre er ringsum blind
-	var foes: Array[Node3D] = Combat.around(Combat.targets_of(village.enemies, false), global_position, float(data["attack_range"])).filter(
-		func(foe: Node3D) -> bool: return Combat.has_sight(world, eye, Combat.box_of(foe).get_center()))
+	var foes: Array[Node3D] = Combat.targets_of(village.enemies, false).filter(func(foe: Node3D) -> bool:
+		return Combat.is_alive(foe) and covers(foe) and Combat.has_sight(world, eye, Combat.box_of(foe).get_center()))
 	var target: Node3D = Combat.nearest(foes, global_position, INF)
 	_shot_left += SCAN_SECONDS if target == null else float(data["attack_cooldown"])  # += und nicht =: So bleiben zwei Türme versetzt
 	if target != null:
@@ -621,6 +626,22 @@ static func ring_cells(corner: Vector3i, building_size: Vector3i) -> Array[Vecto
 	for x: int in building_size.x:
 		cells.append(Vector2i(corner.x + x, corner.z - 1))
 	return cells
+
+
+## Freie Stehplätze im Ring um das Gebäude, gap Blöcke von der Wand: Boden darunter, 2 Blöcke Luft, in keinem anderen Gebäude, keine Einheit dort.
+func free_spots(world: WorldAccess, gap: int = 0) -> Array[Vector3]:
+	var result: Array[Vector3] = []
+	for cell: Vector2i in ring_cells(origin - Vector3i(gap, 0, gap), size + Vector3i(gap, 0, gap) * 2):
+		var y: int = world.ground_y(cell.x, cell.y, origin.y + 8, 24)
+		if y < -999 or world.is_solid(Vector3i(cell.x, y, cell.y)) or world.is_solid(Vector3i(cell.x, y + 1, cell.y)):
+			continue
+		var space := AABB(Vector3(cell.x, y, cell.y), Vector3(1, 2, 1))
+		if village.all_buildings().any(func(other: Building) -> bool: return other.get_aabb().intersects(space)):
+			continue
+		if village.all_units().any(func(unit: Villager) -> bool: return unit.get_body_aabb().intersects(space)):
+			continue
+		result.append(Vector3(cell.x + 0.5, y, cell.y + 0.5))
+	return result
 
 
 ## Blöcke in x, y und z. Nach einer oder drei Vierteldrehungen sind Breite und Tiefe vertauscht.

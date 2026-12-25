@@ -132,7 +132,7 @@ func show_building(building: Building, from_map: bool = false) -> void:
 	_from_map = from_map
 	_repair.visible = false
 	_frame.show_title(String(building.data.get("name", "?")), ItemSlot.icon_of(building.data))
-	_about.text = Hud.about_text(building.data, _items)
+	_about.text = Hud.about_text(building.data, _items, building.village)
 
 
 ## Kacheln zum Ausbilden, eine je Einheit.

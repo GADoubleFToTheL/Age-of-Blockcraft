@@ -12,7 +12,9 @@ const MOST: Array[int] = [384, 192]  ## so viele Splitter und Wolken gibt es, f�
 const MOST_FALLEN: int = 24  ## ebenso Besiegte …
 const MOST_STUCK: int = 32  ## … und steckende Pfeile
 const MOST_BURSTS: int = 4  ## so viele Blöcke zerspringen in einem Bild: Ein Krater nimmt bis zu 65 auf einmal weg
+const CLOUD: float = 0.88  ## so weit reicht die Farbe in jedem der vier Bilder von smoke.png, 1 = bis an seinen Rand
 const CHIP_VIEW: float = 24.0  ## weiter weg ist ein Splitter kleiner als drei Bildpunkte
+const TURNING: float = 0.25  ## so viele Sekunden dreht sich ein Besiegter beim Umfallen dorthin, wo Platz ist
 const LYING: float = 1.8  ## so viele Sekunden nach dem letzten Treffer verblasst ein Besiegter …
 const FADING: float = 0.6  ## … und so lange dauert das
 const STICKING: float = 6.0  ## so lange steckt ein Pfeil …
@@ -75,7 +77,7 @@ func _add_pool(kind: int) -> void:
 	pool.transform_format = MultiMesh.TRANSFORM_3D
 	pool.use_colors = true
 	pool.use_custom_data = true
-	pool.mesh = BoxMesh.new() if kind == CHIP else QuadMesh.new()
+	pool.mesh = BoxMesh.new() if kind == CHIP else _octagon()
 	pool.custom_aabb = AABB(Vector3.ONE * -1e4, Vector3.ONE * 2e4)
 	pool.instance_count = MOST[kind]
 	for i: int in MOST[kind]:
@@ -91,6 +93,20 @@ func _add_pool(kind: int) -> void:
 	_shown.append(node)
 
 
+## Achteck um eine gemalte Wolke. Ein Viereck wäre zu drei Fünfteln leer, und ein leerer Bildpunkt kostet die Grafikkarte so viel wie ein voller.
+static func _octagon() -> ArrayMesh:
+	var drawing := SurfaceTool.new()
+	drawing.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i: int in 8:
+		var corner: Vector2 = Vector2.from_angle(TAU * i / 8.0) * CLOUD / 2.0 / cos(PI / 8.0)
+		drawing.set_uv(Vector2(0.5 + corner.x, 0.5 - corner.y))
+		drawing.add_vertex(Vector3(corner.x, corner.y, 0.0))
+	for i: int in range(2, 8):
+		for corner: int in [0, i, i - 1]:  # im Uhrzeigersinn: Von hinten gesehen dreht Godot das Licht um, und die Wolken werden dunkel
+			drawing.add_index(corner)
+	return drawing.commit()
+
+
 func _enter_tree() -> void:
 	_node = self
 
@@ -98,6 +114,26 @@ func _enter_tree() -> void:
 func _exit_tree() -> void:
 	if _node == self:  # beim Wechsel in die nächste Welt ist die neue vielleicht schon da
 		_node = null
+
+
+## Hinter dem Ladebild blitzt und verblasst einmal ein Bewaffneter vor der Kamera, im ersten Bild des Spiels ist er wieder weg. Sonst richtet
+## sich die Grafikkarte erst beim ersten Treffer und beim ersten Besiegten darauf ein, und das Bild stockt. units: data/units.json.
+static func rehearse(units: Dictionary) -> void:
+	var armed: Array = units.values().filter(func(unit: Dictionary) -> bool: return unit.has("weapon"))
+	if _node == null or armed.is_empty():
+		return
+	var figure: Figure = Figure.create(String(armed[0].get("model", "")), Player.BODY_HEIGHT, Color.WHITE)
+	if figure == null:
+		return
+	figure.hold(String(armed[0]["weapon"]))
+	_node.get_viewport().get_camera_3d().add_child(figure)
+	figure.position = Vector3(0.0, -1.0, -3.0)
+	figure.strike(Vector3.ZERO)
+	figure.fade(0.5)
+	var fallen := Fallen.new()
+	fallen.figure = figure
+	fallen.age = LYING + FADING
+	_node._fallen.append(fallen)
 
 
 ## Getroffen: Die Gestalt blitzt auf und zuckt vom Angreifer weg.
@@ -111,7 +147,11 @@ static func fall(figure: Figure) -> void:
 	if _node == null or figure == null:
 		return
 	figure.reparent(_node)
-	figure.collapse()
+	var free: Array = [0.0, PI / 2.0, -PI / 2.0, PI].filter(func(turn: float) -> bool:  # nach hinten, zur Seite, notfalls nach vorn
+		return _node._has_room(figure.global_position, figure.global_basis.z.rotated(Vector3.UP, turn)))
+	figure.collapse("slump" if free.is_empty() else "die")
+	if not free.is_empty():
+		figure.create_tween().tween_property(figure, "rotation:y", figure.rotation.y + free[0], TURNING)
 	var fallen := Fallen.new()
 	fallen.figure = figure
 	_node._fallen.append(fallen)
@@ -142,7 +182,7 @@ static func burst(cell: Vector3i, block: Dictionary) -> void:
 func _shatter(middle: Vector3, block: Dictionary) -> void:
 	var dust: Color = Color(block.get("color", "#ff00ff")).lerp(Color("#d8cdb8"), 0.4)
 	var ground: float = _ground_under(middle)
-	var thin: bool = block.has("model")  # eine Fackel: wenige Späne aus ihrem Stiel, kein Staub
+	var thin: bool = block.has("model") or block.has("mesh")  # eine Fackel: wenige Späne aus ihrem Stiel, kein Staub
 	for i: int in 4 if thin else 12:
 		var off := Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * (Vector3(0.3, 1.0, 0.3) if thin else Vector3.ONE)
 		var at: Vector3 = middle + off * 0.8
@@ -334,6 +374,17 @@ func _ground_under(at: Vector3) -> float:
 			break
 		cell.y -= 1
 	return cell.y
+
+
+## Kann ein Besiegter in dieser Richtung liegen? Nichts ist im Weg, und überall ist Boden darunter. Wer in der Luft ist, landet erst.
+func _has_room(foot: Vector3, way: Vector3) -> bool:
+	foot.y = _ground_under(foot + Vector3.UP * 0.1)
+	for far: float in [0.6, 1.2, 1.8]:  # bis zum Helm
+		var cell := Vector3i((foot + way * far).floor())
+		if _world.is_solid(cell) or not _world.is_solid(cell + Vector3i.DOWN):
+			return false
+	var knee: Vector3 = foot + Vector3.UP * 0.4
+	return get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(knee, knee + way * 1.8, 1)).is_empty()  # ein Haus
 
 
 ## Irgendeine Richtung, so lang.

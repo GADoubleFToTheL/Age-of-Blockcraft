@@ -3,6 +3,7 @@ render_mode cull_disabled;
 // Baustelle: zeichnet ein Haus nur, so weit es schon steht, siehe Models.show_site. Kleine Teile (Stein, Schindel, Fass) sind ganz da oder noch gar nicht,
 // Wände und Pfosten enden stufig, als lägen die obersten Bretter noch nicht alle. Von innen sieht man rohes Holz: So hat das offene Haus keine Löcher.
 #include "res://assets/skylight.gdshaderinc"
+#include "res://assets/sky/haze.gdshaderinc"
 
 uniform sampler2D painting : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D relief : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -37,5 +38,6 @@ void fragment() {
 	}
 	ALBEDO = by_night(ALBEDO);
 	AO = skylight(world_place);
+	FOG = haze(world_place - CAMERA_POSITION_WORLD);
 	ROUGHNESS = 1.0;
 }

@@ -2,6 +2,7 @@ shader_type spatial;
 // Lebensbalken über Leuten und Gebäuden (Combat.make_health_bar), immer zur Kamera gedreht. Der Gegner hat dazu einen hellen Rand und ein
 // Dreieck: So erkennt ihn auch, wer Rot und Grün schlecht unterscheidet. Alle Maße in Blöcken.
 render_mode unshaded, skip_vertex_transform, shadows_disabled;
+#include "res://assets/sky/haze.gdshaderinc"
 
 instance uniform float width = 0.8;
 instance uniform float ratio = 1.0; // Leben, 1 = voll
@@ -44,4 +45,5 @@ void fragment() {
 	vec3 inside = mix(life, border_color, foe * clamp(bar / dot + 0.5, 0.0, 1.0));
 	ALBEDO = mix(inside, dark_color, clamp(shape / dot + 0.5, 0.0, 1.0));
 	ALPHA = clamp((LINE - shape) / dot + 0.5, 0.0, 1.0);
+	FOG = haze(mat3(INV_VIEW_MATRIX) * VERTEX);
 }

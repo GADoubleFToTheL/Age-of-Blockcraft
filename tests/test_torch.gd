@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
-## Die Fackel: setzen, zielen, Licht, Wegsuche, Rezept, Speichern und Laden. Dass neben ihr ein Baum nachwächst, steht in test_forest.gd.
+## Die Fackel: setzen, zielen, Licht, Wegsuche, Rezept, Speichern und Laden. Dazu Gras und Blumen, durch die man ebenso hindurchgeht. Dass neben
+## beiden ein Baum nachwächst, steht in test_forest.gd.
 
 const WORLD: PackedScene = preload("res://scenes/world.tscn")
 
@@ -112,11 +113,16 @@ func test_the_light_follows_the_block() -> void:
 
 func test_a_house_replaces_the_torch() -> void:
 	var inside: Vector3i = _feet + Vector3i(-1, 0, -4)
-	for cell: Vector3i in [inside, inside + Vector3i(4, 0, 0)]:
-		_access.place(cell, "torch")
 	var data: Dictionary = _world._buildings_data["workbench"].duplicate()
 	data.erase("cost")
+	var cells: Array[Vector3i] = BuildMode._cells(inside, Building.size_of(data))
+	for cell: Vector3i in cells:
+		if cell.y == inside.y:
+			_access.set_block(cell, "flower_blue")
+	for cell: Vector3i in [inside, inside + Vector3i(4, 0, 0)]:
+		_access.place(cell, "torch")
 	var house: Building = BuildMode.place("workbench", data, inside, _world._village, null, _access, _world.get_node("Buildings"))
+	assert_array(cells.filter(_access.is_flora)).is_empty()  # auch keine Blume ragt durch den Boden
 	assert_dict(_world._lights.torches).is_equal({inside + Vector3i(4, 0, 0): "torch"})
 	assert_array(_lamps()).has_size(1)
 	_world._village.buildings.erase(house)
@@ -166,6 +172,35 @@ func test_it_stands_at_the_foot_of_the_wall() -> void:
 		_access.remove(_feet + Vector3i(0, y, -4))
 
 
+## An eine Hauswand passt keine Fackel. Wer es versucht, liest warum.
+func test_a_house_wall_carries_no_torch() -> void:
+	var data: Dictionary = _world._buildings_data["workbench"].duplicate()
+	data.erase("cost")
+	var house: Building = BuildMode.place("workbench", data, _feet + Vector3i(0, 0, -4), _world._village, null, _access, _world.get_node("Buildings"))
+	_look(20.0)
+	assert_object(_world._player._interaction.pointed_thing(null)).is_same(house)
+	assert_str(_place("torch")).is_equal("Fackel braucht festen Boden unter sich")
+	assert_dict(_world._lights.torches).is_empty()
+	assert_int(_world._player.inventory.count("torch")).is_equal(1)
+	_world._player.inventory.remove_item("torch", 1)
+	_world._village.buildings.erase(house)
+	house.free()
+
+
+## Eine Laterne ist die schönere Fackel: Sie steht und leuchtet genauso, nur weiter, und Meldungen nennen ihren Namen.
+func test_a_lantern_is_a_brighter_torch() -> void:
+	var leaves: Vector3i = _feet + Vector3i(0, 0, -2)
+	_access.set_block(leaves, "leaves")
+	_look(19.0)  # oben auf das Laub
+	assert_str(_place("lantern")).is_equal("Laterne braucht festen Boden unter sich")
+	_access.remove(leaves)
+	_look(45.0)
+	assert_str(_place("lantern")).is_empty()
+	assert_array(_world._lights.torches.values()).is_equal(["lantern"])
+	assert_float((_lamps()[0] as OmniLight3D).omni_range).is_greater(float(_access.blocks["torch"]["light"]["range"]))
+	_world._player.inventory.remove_item("lantern", 1)
+
+
 ## Eine Fackel passt auch dorthin, wo jemand steht. Danach zielt man auf sie nur mit ihrem schmalen Kasten, und kein Block kommt an ihre Stelle.
 func test_a_torch_keeps_its_place() -> void:
 	var interaction: BlockInteraction = _world._player._interaction
@@ -202,20 +237,26 @@ func test_an_enemy_in_front_of_the_torch_comes_first() -> void:
 	unit.free()
 
 
-func test_a_block_cracks_but_a_torch_does_not() -> void:
+func test_a_block_cracks_but_a_torch_is_gone_at_once() -> void:
 	var cell: Vector3i = _feet + Vector3i(0, 1, -2)
 	var mining: BlockInteraction = _world._player._interaction
-	for block: String in ["dirt", "torch"]:
-		_access.set_block(cell, block)
-		mining._mine_step(cell, 0.06)
-		assert_float(mining._mining_progress).is_between(BlockInteraction.CRACKS_FROM, 0.9)
-		assert_bool(mining._cracks.visible).is_equal(block == "dirt")  # um den Stiel der Fackel hingen sie in der Luft
-		mining._process(0.02)
-		assert_bool(mining._cracks.visible).is_equal(block == "dirt")  # so lange braucht das Gelände, den Block neu zu zeichnen
-		mining._set_progress(0.0)
-		mining._process(BlockInteraction.CRACKS_STAY + 0.01)
-		assert_bool(mining._cracks.visible).is_false()
-		_access.remove(cell)
+	_access.set_block(cell, "dirt")
+	mining._mine_step(cell, 0.06)
+	assert_float(mining._mining_progress).is_between(BlockInteraction.CRACKS_FROM, 0.9)
+	assert_bool(mining._cracks.visible).is_true()
+	mining._process(0.02)
+	assert_bool(mining._cracks.visible).is_true()  # so lange braucht das Gelände, den Block neu zu zeichnen
+	mining._set_progress(0.0)
+	mining._process(BlockInteraction.CRACKS_STAY + 0.01)
+	assert_bool(mining._cracks.visible).is_false()
+	_access.set_block(cell, "torch")
+	mining._mine_step(cell, 0.001)  # der kürzeste Klick: ein einziges Bild
+	assert_str(_access.block_at(cell)).is_empty()
+	assert_int(_world._player.inventory.count("torch")).is_equal(1)
+	assert_bool(mining._cracks.visible).is_false()  # um ihren Stiel hingen sie in der Luft
+	assert_bool(mining._mine_locked).is_true()  # ein längerer nimmt nicht gleich noch den Block dahinter mit
+	mining._mine_locked = false
+	_world._player.inventory.remove_item("torch", 1)
 
 
 ## Wer die Taste gedrückt hält, ist sofort beim nächsten Block. Die Risse bleiben am alten, bis das Gelände ihn neu gezeichnet hat, sonst stünde er noch einmal heil da.
@@ -233,6 +274,50 @@ func test_cracks_stay_on_the_last_block() -> void:
 	assert_vector(mining._cracks.position).is_equal(Vector3(cell + Vector3i.RIGHT) + Vector3.ONE * 0.5)
 	mining._set_progress(0.0)
 	_access.remove(cell + Vector3i.RIGHT)
+
+
+## Gras hält niemanden auf: weder wer geht, noch wer schießt, noch wer auf einen Gegner dahinter zielt.
+func test_grass_is_in_nobodys_way() -> void:
+	var cell: Vector3i = _feet + Vector3i(0, 0, -2)
+	_access.set_block(cell, "tall_grass")
+	assert_bool(_access.is_solid(cell)).is_false()
+	assert_bool(_access.is_ground(cell)).is_false()
+	var from: Vector3 = Vector3(_feet) + Vector3(0.5, 0.3, 0.5)
+	assert_bool(Combat.has_sight(_access, from, from + Vector3.FORWARD * 4.0)).is_true()
+	var foe := Village.new(5)
+	_world._village.enemies.append(foe)
+	var unit: Villager = _world._add_unit(foe, "clubman", "", Vector3(cell) + Vector3(0.5, 0.0, -0.5))
+	unit.set_physics_process(false)
+	_look(25.0)
+	var interaction: BlockInteraction = _world._player._interaction
+	var hit: VoxelRaycastResult = interaction.pointed_voxel(-1.0, true)
+	assert_that(hit.position).is_equal(cell)
+	assert_object(interaction.pointed_thing(hit)).is_same(unit)
+	_world._village.enemies.erase(foe)
+	unit.free()
+	_access.remove(cell)
+
+
+## Was man auf eine Pflanze setzt, ersetzt sie. Ein Schlag genügt für sie, und ohne Boden steht sie nicht.
+func test_flowers_give_way() -> void:
+	var cell: Vector3i = _feet + Vector3i(0, 0, -2)
+	var mining: BlockInteraction = _world._player._interaction
+	_look(35.0)
+	for item: String in ["stone", "torch"]:
+		_access.set_block(cell, "flower_red")
+		assert_that(mining.pointed_voxel(-1.0, true).position).is_equal(cell)
+		assert_str(_place(item)).is_empty()
+		assert_str(_access.block_at(cell)).is_equal(item)
+		_access.remove(cell)
+	_access.set_block(cell, "fern")
+	mining._cracks.visible = false
+	mining._mine_step(cell, 0.06)
+	assert_str(_access.block_at(cell)).is_empty()
+	assert_bool(mining._cracks.visible).is_false()
+	_access.set_block(cell, "pebbles")
+	_access.remove(cell + Vector3i.DOWN)
+	assert_str(_access.block_at(cell)).is_empty()
+	_access.set_block(cell + Vector3i.DOWN, "dirt")
 
 
 func test_torches_need_fire() -> void:

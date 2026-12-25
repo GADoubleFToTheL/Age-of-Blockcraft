@@ -442,7 +442,7 @@ func test_all_windows_share_one_look() -> void:
 	assert_object(later.theme).is_same(look)
 
 
-## Alle Kacheln stehen in höchstens zwei Reihen, auch bei der größten Oberfläche (1152). Beim Zeigen steht darüber, was das Gebäude bringt
+## Alle Kacheln stehen in höchstens zwei gleich langen Reihen, auch bei der größten Oberfläche (1152). Beim Zeigen steht darüber, was das Gebäude bringt
 ## und was dafür fehlt, auch das passt ins Bild.
 func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 	var window: SubViewport = auto_free(SubViewport.new())
@@ -471,7 +471,7 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 		var rows: Dictionary = {}
 		for id: String in hud._tiles:
 			var tile: PictureButton = hud._tiles[id]
-			rows[tile.global_position.y] = true
+			rows[tile.global_position.y] = int(rows.get(tile.global_position.y, 0)) + 1
 			assert_bool(window.get_visible_rect().encloses(tile.get_global_rect())).override_failure_message(
 				"Kachel %s liegt außerhalb des Fensters: %s" % [id, tile.get_global_rect()]).is_true()
 			tile.mouse_entered.emit()
@@ -479,10 +479,11 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 			await await_idle_frame()
 			assert_bool(about.visible and window.get_visible_rect().encloses(about.get_global_rect())).override_failure_message(
 				"Kasten zu %s fehlt oder ragt hinaus: %s" % [id, about.get_global_rect()]).is_true()
-			assert_str((about.get_node("Lines/Text") as Label).text).is_equal(Hud.about_text(buildings[id], items))
+			assert_str((about.get_node("Lines/Text") as Label).text).is_equal(Hud.about_text(buildings[id], items, village))
 			tile.mouse_exited.emit()
 			assert_bool(about.visible).is_false()
 		assert_int(rows.size()).is_less_equal(2)
+		assert_int(rows.values().max() - rows.values().min()).is_less_equal(1)  # keine Kachel steht allein
 	# Schmiede: 30 Stein, 20 Holz, 5 Bronze. Kommt etwas dazu, ändern sich nur die Zahlen, sonst verschluckt die Leiste den Klick.
 	var smithy: PictureButton = hud._tiles["smithy"]
 	var missing: Label = about.get_node("Lines/Missing")

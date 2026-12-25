@@ -121,6 +121,10 @@ func test_about_text_takes_the_numbers_from_the_data() -> void:
 	assert_str(Hud.about_text({"description": "{output} aus {input}", "convert": recipe}, items)).is_equal("1 Eisen aus 2 Erz, 1 Holz")
 	assert_str(Hud.about_text({"description": "{places} Plätze, {people} Leute, {points} FP, {range} Blöcke", "population": 5.0, "spawns": [{}, {}],
 		"research_per_second": 0.2, "attack_range": 14.0}, items)).is_equal("5 Plätze, 2 Leute, 12 FP, 14 Blöcke")
+	var village: Village = _village()
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), {})
+	village.research.researched["scribes"] = true  # „Schreiber“: ein Drittel mehr
+	assert_str(Hud.about_text({"description": "{points} FP", "research_per_second": 0.2}, items, village)).is_equal("16 FP")
 
 
 func test_no_building_on_wild_plants_only() -> void:
@@ -543,7 +547,8 @@ func test_village_colour_touches_only_the_cloth() -> void:
 			assert_bool(Models.dye(model, color)).is_true()
 			for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 				for surface: int in mesh.mesh.get_surface_count():
-					var material := mesh.get_active_material(surface) as BaseMaterial3D
+					var shown: Material = mesh.get_active_material(surface)
+					var material := shown.get_meta("own", shown) as BaseMaterial3D
 					assert_that(material.albedo_color).is_equal(color if material.resource_name == Models.CLOTH else Color.WHITE)
 					assert_bool(material.vertex_color_use_as_albedo).is_true()  # sonst fehlen die gemalten Schatten
 					if material.resource_name == Models.CLOTH:

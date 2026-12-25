@@ -381,6 +381,29 @@ Ab der dritten Nacht ist in der Nähe oft nichts mehr: Die Treppen fangen je Man
 rund 900 Lehm zu viel, eine große Grube neben dem Lager. Jetzt gräbt nachts niemand etwas ab, was dem Dorf nicht fehlt
 ## Rechenzeit der Suche je Mann (eigenes Skript): am Tag 0,5 ms, nachts mit Arbeit in der Nähe 0,5, ohne 1,2 bis 1,3 (längste 3,1, am Tag 2,7), einmal je Weg
 
+# Himmel, Dunst und Nacht, Feinschliff (Fahrplan 4.1 und 4.2, 25. Dezember 2026), Bildwerte 0 bis 255, vorher = 67909f2
+## Karte bei Nacht, Zoom 35, dieselbe Stelle vorher / jetzt
+Wiese im Mondlicht 75,99,101 / 38,77,94, im Schatten 28,40,45 / 4,21,37. Dämmerung 72,90,70 / 41,70,69. Morgen und Abend gleich
+Leute gegen den Boden dahinter, eigene / Angreifer (Soll 1,3): Nacht 1,37 / 2,13. Je dunkler "map_ground", desto mehr heben sie sich ab.
+Steht jemand im Schein der Figur, sinkt es: "map_range" 10 statt 7 gab nachts 1,27 / 1,70
+Regler „Helligkeit“ auf 200 %, Belichtung am Abend (18 Uhr): vorher 1,21, jetzt 1,00
+## Neue Welt in der Karte (Zoom 35, vorher = dacb10b): Helligkeit des Sees gegen Wiese / Sand
+Mittag 122 gegen 147 / 203 (wie vorher). Nacht 47 gegen 68 / 122, vorher 74 gegen 92 / 125. Dämmerung 75 gegen 64 / 129, vorher 85 gegen 83 / 115
+Mit blauem Boden, aber altem Wasser wären es nachts 83 gegen 68 gewesen: Der See leuchtete, der blaue Sand sah aus wie Wasser
+Leute gegen den Boden, eigene / Angreifer: Sand Nacht 1,43 / 1,45, Dämmerung 1,31 / 1,29; Schnee 1,60 / 1,44, 1,52 / 1,56; Wiese 1,43 / 1,94, 1,40 / 1,50.
+Vorher Sand 1,66 / 1,67, 1,66 / 1,64; Schnee Dämmerung 1,77 / 1,88; Wiese 1,39 / 1,30, 1,34 / 1,18: Auf hellem Boden stehen sie jetzt etwas schwächer, auf Gras stärker
+## Sand und Schnee bei Nacht (0 Uhr), damit man Sand nicht als Schnee liest: Sand vorher / jetzt, Schnee (gleich geblieben)
+Augenhöhe 102,108,126 / 105,107,111, Schnee 111,127,169. Karte 110,128,157 / 123,126,129, Schnee 115,147,205. Gleich hell, nur der Blaustich ist weg: Leute auf Sand
+heben sich vorher wie jetzt 1,45- / 1,40-fach ab. "night_grey" 0,3 statt 0,55 half nur aus Augenhöhe und machte die Wiese grün
+## Dorf in der Karte, echtes Spiel, mittlere Helligkeit des ganzen Bilds (Dorf zwischen Wald, Wiese und Sand, drei Fackeln)
+Mittag 119,6, Nacht 57,3, Dämmerung 62 bis 64, Frühlicht 58 bis 63: Es wird nie dunkler als in der Nacht. Umschalten zwischen Figur (75,5) und Karte ohne Aufblitzen
+Bevor die Belichtung die tiefe Sonne mitrechnete, fiel sie kurz vor der Nacht auf 52, bei 56 in der Nacht (andere Welt)
+Grenzen für die nächste Prüfung: Nacht nicht unter 54, Dämmerung und Frühlicht nicht unter der Nacht desselben Laufs. „Nie unter 68“ galt für den grauen Boden von früher
+## Treppe in den Fels bei Tag, Mittel des Bilds auf Stufe 1, 2, 3, 4, 5, 7, 10, 13, 16 (von 101 vor dem Eingang)
+vorher 96, 56, 48, 46, 58, 77, 91, 89, 91; jetzt 96, 88, 82, 81, 81, 78, 73, 71, 72
+## Nur der Himmel, bildfüllend 960x540, Prozessorzeit je Bild mit einem Faden (LP_NUM_THREADS=1), Mitte aus 9 Wechseln zu je 12 Bildern, vorher / jetzt
+07 Uhr 92,5 / 92,5 ms, 12 Uhr 84,2 / 83,3, 0 Uhr 105,0 / 101,7: nicht teurer. Nach der Uhr gemessen streut derselbe Vergleich auf dem vollen Rechner zwischen -37 und +16 %
+
 # Einführung „Nächster Schritt“ (Fahrplan 2.7, Dezember 2026)
 ## einfuehrung.gd, je ein Lauf, 20 Sekunden Bedenkzeit je Schritt, Stufe Mittel. Fertig nach Minute: Lager, Forschung, Kaserne, Soldat, Hütte
 Normal, Krieger   2:15  6:21  8:30  9:30 10:58
@@ -388,6 +411,34 @@ Lang, Krieger     2:20  6:31  8:44  9:54 11:37
 Schnell, Krieger  2:10  6:05  7:51  8:53 10:15 (erster Angriff nach 10 Minuten)
 Normal, Schütze   2:15  6:22  8:30  9:30 11:01
 ## Rechenzeit des Kastens: je Bild 4 bis 6 Mikrosekunden (Inventar offen 85), einmal je Sekunde und nach Änderungen dazu 0,4 bis 0,6 Millisekunden
+
+# Hand, Treffer, Abbau, Explosion, Einsturz (Fahrplan 4.5 und 4.7, Dezember 2026)
+## tempo.gd TEIL=kampf, SAAT=1: 25 gegen 25 mit allen Waffen, viermal je Sekunde fällt einer, jede Sekunde eine Explosion, vier Blöcke werden abgebaut,
+## dahinter eine Hütte, die sechsmal je Sekunde getroffen wird und alle 5 s einstürzt. 24-mal im Wechsel 2 s mit und ohne Wirkungen, Rechenzeit je
+## Spielschritt. Soll höchstens +10 %
+Stand be070c8: ohne 5,67, mit 5,68 ms = +0,2 % (± 1,7). Längstes Bild je Abschnitt in der Mitte 11 / 10 ms, höchstens 15 / 17
+Vor den letzten Nachbesserungen, auf vollerem Rechner: 8,8 / 9,3 ms = +5,8 % (± 3,4). Längstes Bild in der Mitte 17 / 19 ms, höchstens 29 / 29
+Mit RUHE=1 (alle stehen still, die Treffer kommen vom Messprogramm), am genauesten: Wirkungen allein 0,21 ms, geteilt durch 5,70 ms Kampf = +3,7 % (± 0,4).
+Vor den letzten Nachbesserungen 0,29 von 7,9 ms = +3,8 % (± 2,0)
+Mit fünf langen Wechseln lag dasselbe auf vollem Rechner zwischen -6 und +8 %: Das misst den Rechner, nicht das Spiel
+Zeichnen mit Bild, aber ohne Grafikkarte (960x540, alle Fäden): Die Schlacht hält sechsmal an, die Wirkungen gehen im selben Bild je viermal an und aus,
+403 / 444 ms je Bild = +10,2 % (± 0,7). Das ist kein Maß für einen PC mit Grafikkarte, dort ist es nicht gemessen
+## Zum ersten Mal nach dem Laden, längstes / mittleres Bild im Haupt-Faden in ms (640x360). Soll höchstens 50 länger
+Treffer 7,5 / 4,7, Abbau 11,4 / 6,1, Umfallen 6,5 / 4,5, Verblassen 6,9 / 5,8, Explosion 6,5 / 4,8, Rakete 29,5 / 5,5 (ihr Modell kommt von der Platte),
+Haus getroffen 7,0 / 5,4, Einsturz 8,6 / 5,2, selbst getroffen 8,5 / 5,5, ein Werkzeug in die Hand nehmen 20,4 / 4,2
+Neue Oberflächen, die Godot erst im Spiel einrichtet (PIPELINE_COMPILATIONS_SURFACE): vorher beim ersten Treffer 1, beim ersten Verblassen 2, seit der
+Vorführung hinter dem Ladebild (Effects.rehearse) überall 0. Neue Programme beim Zeichnen (…_DRAW): immer 0
+## chaos.gd, SEK=40, SAAT 1, 2, 3 vor dem Einsturz, 4 mit
+512, 532, 489, 522 Runden, kein Fehler, kein vergessener Knoten
+## Flackern nach WCAG 2.3.1, große Blitze je Sekunde, erlaubt sind 3 (Leuchtdichte springt um mindestens 0,1 auf mehr als einem Viertel eines Fensters, das
+## ein Drittel mal ein Drittel des Bildes misst). Eigenes Maschinengewehr im Dauerfeuer: vorher jeder Schuss ein Licht / jetzt eins je Waffe, das durchbrennt
+Im Stollen 8 / 0, größtes Fenster 36 / 16 % voll. Bei Nacht vor einer Wand 8 / 0. Großkampf bei Nacht 7 / 1
+## Schwarz nach einer Niederlage, Sichtweite 128: Sekunden, bis es aufzugehen beginnt. Vorher immer im zweiten Bild
+165 Blöcke vom Lager: bei festen 60 Bildern je Sekunde 1,8 und 1,95, dann ist alles gezeichnet (das Land in der Nähe nach 0,7). Auf vollem Rechner mit 20
+bis 30 Bildern je Sekunde 3,0, das ist die Grenze. 60 Blöcke: 0,30. 32 Blöcke: 0,22
+Im Alltag sind höchstens zwei Bodenstücke zugleich in Arbeit, in 3 von 600 Bildern überhaupt eins. Als Stau gelten 100
+## hand.gd BLICKE=nacht: Farbsättigung eines Blocks in der Hand / desselben Blocks daneben in der Welt
+Tag: Erde 0,48 / 0,50, Stamm 0,45 / 0,47. Nacht vorher: Erde 0,57 / 0,36, Stamm 0,46 / 0,31. Nacht jetzt: Erde 0,36 / 0,34, Stamm 0,34 / 0,35
 
 # Acht neue Ziele (Etappe 5, Schritt 6, Dezember 2026)
 ## dorf.gd, Normal, Mittel, RAID=tot, 61 min, LEICHT=1, HZ=30, je ein Lauf: mit den alten Zielen / mit den neuen
@@ -439,6 +490,28 @@ Min 20 4K mit 2 K: 100 %, 49, 0,7 / 100 %, 59, 0,7
 Min 68 (3 Pistolen dabei) gegen 4 Sp + 6 Schw: 100 %, 21, 5,3 / 100 %, 33, 6,7
 Min 76 (4 Pistolen dabei) gegen 6 Schw + 4 P: 67 %, 118, 5,7 / 67 %, 65, 5,3
 Schwer Min 57 (2 Pistolen dabei) gegen 6 Sp + 6 Schw: 100 %, 57, 7,3 / 100 %, 0, 9,0
+
+# Gras, Blumen, Farn, Schilf und Steinchen (Fahrplan 7.3, Dezember 2026)
+## Rechenzeit aller Fäden je Bild ohne / mit Pflanzen, Welt 1, im selben Lauf abwechselnd (Messrechner ohne Grafikkarte, 960x540, Sichtweite 128, Mittag), nur
+## Gelände, Himmel und Licht. Je Ort vier Richtungen, gezählt wird das mittlere Paar, denn der Rechner war voll (Last 30 bis 50). Grenze: +10 % an jedem Ort
+Augenhöhe: Farn im Nadelwald (-24, -168) +6,7 %, Nadelwald (-64, 80) +4,7 %, Start (0, 0) +3,1 %, Wiese mit See (-144, -160) +5,9 %
+Karte (Pflanzen sind dort weg, ihre Ecken rechnet er trotzdem): +3,2 %, +0,9 %, +0,8 %, an der Wiese nicht fertig gemessen
+Zeichenaufrufe in Augenhöhe 446 / 542, 439 / 554, 369 / 474, 420 / 536; tausend Dreiecke 337 / 572, 312 / 466, 293 / 483, 304 / 545
+Als undurchsichtige Netze, also mit eigenem Lauf für Tiefe und Schatten, kosteten sie am Farn +14,1 % (446 / 761 Aufrufe)
+# Wachturm (Fahrplan 7.6, Dezember 2026)
+## turm.gd: echte Angreifer, vom Gegner-Volk geführt wie im Spiel, ebener Boden, je drei Läufe. Rest: + so viel ihres Lebens behalten die Verteidiger
+## (Leute und Türme zusammen), - so viel die Angreifer. In Klammern gerechnet aus tools/bau/entwurf_7_inhalte.md, 5.2
+Vier Keulenkämpfer gegen drei eigene: ohne Turm -0,53 (-0,57), mit einem Turm +0,78 (+0,34). Besser als gerechnet, denn sie hielten sich an den Turm
+und die drei eigenen blieben alle am Leben. Das Lager hatte jedes Mal noch 100 %
+Vier Keulenkämpfer, niemand daheim: ein Turm vor dem Lager -0,46 (-0,32), zwei +0,63 (+0,69), einer neben dem Lager -0,43. Allein steht er rund 40 s
+Acht Keulenkämpfer (Minute 29), niemand daheim, ein Turm: -0,89, er steht 21 s
+Sechs Keulen und vier Speere (Minute 34) gegen sechs eigene Keulen, je zwei Läufe: ohne Turm -0,85, mit einem -0,44, mit zweien +0,31 und -0,64.
+Gerechnet war: bis drei Türme verloren. Der größere Angriff bleibt also auch mit Turm gefährlich
+Ohne die Regel „zuerst auf den Turm, der sie erreicht“: ein Turm neben dem Lager +1,00 in 70 s. Sie schlugen weiter auf das Lager ein (noch 83 %), der Turm
+bekam keinen Schlag ab. Standen die eigenen Leute direkt am Lager, ging es sogar ohne Turm +1,00 aus: Wer auf ein Haus schlägt, wehrt sich nicht
+## tempo.gd, TEIL=turm PAARE=10 SEK=3: Rechenzeit von zwölf Türmen in einem Dorf mit 200 Leuten (erlaubt waren 3 %)
+Kein Angreifer da: 0,026 ms je Spielschritt = 0,4 % (± 0,1) von 7,3 ms. 24 Angreifer mitten im Dorf, alle Türme schießen: 0,099 ms = 0,4 % (± 0,2) von 24,9 ms
+Mit laufenden Leuten gemessen kam ohne Angreifer +8,7 % (± 4,3) heraus: Ihre Arbeit schwankt mehr, als die Türme kosten. Darum halten sie jetzt dabei still
 
 # Tor (Fahrplan 7.6, Inhalte Schritt 5, Dezember 2026)
 ## mauer.gd: Ringmauer in echtem Gelände, Lager in der Mitte, Holz, Stein und Lehm draußen, je ein Lauf

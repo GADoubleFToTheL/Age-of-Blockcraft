@@ -3,6 +3,7 @@ render_mode depth_draw_never, shadows_disabled;
 // Oberfläche der Seen, ein Block tief. Zwei Lagen von water.png wandern gegeneinander: rot und grün kippen die Fläche, blau ist das Lichtnetz auf dem Grund,
 // alpha der Schaum am Ufer. Der Himmel spiegelt sich in denselben zwei Farben, die Daylight dem Himmel gibt: So wird das Wasser abends golden, nachts dunkelblau.
 #include "res://assets/skylight.gdshaderinc"
+#include "res://assets/sky/haze.gdshaderinc"
 
 global uniform vec3 sky_top : source_color;
 global uniform vec3 sky_horizon : source_color;
@@ -49,10 +50,11 @@ void fragment() {
 	float up = clamp(reflect(-look, normal).y, 0.0, 1.0);
 	vec3 sky = mix(sky_horizon, sky_top, 1.0 - pow(1.0 - clamp(up / 0.75, 0.0, 1.0), 2.2)) * light;
 	float full = 1.0 - (1.0 - cover) * (1.0 - mirror);
-	ALBEDO = by_night(paint) * cover * (1.0 - mirror) / full;
-	EMISSION = sky * mirror / full;
+	ALBEDO = by_night(paint) * mix(map_ground, vec3(1.0), 0.6 * net) * cover * (1.0 - mirror) / full; // nachts in der Karte tiefblau wie der Boden, silbern nur die Wellen
+	EMISSION = sky * sqrt(map_ground) * mirror / full;
 	ALPHA = full;
 	AO = light;
 	ROUGHNESS = 0.08;
 	SPECULAR = 0.35;
+	FOG = haze(place - CAMERA_POSITION_WORLD);
 }

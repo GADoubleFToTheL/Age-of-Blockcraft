@@ -7,9 +7,9 @@ extends GdUnitTestSuite
 const OLD_WORLD: String = "e63d70b88a22b149790e6a5bb10300d4"
 ## Prüfsumme der Welt mit der Zahl 1. Ihre Werte liegen im Spielstand, die Rechnung in land_generator.gd: Ändert die sich, stehen Häuser und
 ## Gruben im Fremden. Dann bekommt SaveGame.WORLD_VERSION eine neue Nummer, und die alte Rechnung bleibt für alte Stände da.
-const FIRST_WORLD: String = "2387f2f1d81203032b3a85dad023ac14"
-## Fehlen noch in data/blocks.json (Pflanzen) und kommen dort in dieser Reihenfolge dazu. Dann fällt diese Liste weg.
-const COMING: Array[String] = ["tall_grass", "reeds"]
+const FIRST_WORLD: String = "dca3cc10b555062940fdcfd5096e3d62"
+## Dieselbe Welt, als es noch keine Pflanzen gab: So bleibt sie in Ständen aus dieser Zeit (tests/saves/welt_ohne_pflanzen.sav).
+const BARE_WORLD: String = "2387f2f1d81203032b3a85dad023ac14"
 const TYPE: int = VoxelBuffer.CHANNEL_TYPE
 
 var _blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
@@ -20,11 +20,10 @@ var _worlds: Dictionary[int, LandGenerator] = {}  ## Zahl -> ihre Welt: Jede kos
 
 ## Blöcke unter denselben Nummern wie im Spiel, aber ohne Bilder: Die dauern Sekunden.
 func before() -> void:
-	for block_name: String in ["air"] + WorldAccess.block_names(_blocks) + COMING:
-		if _library.get_model_index_from_resource_name(block_name) < 0:
-			var model := VoxelBlockyModelEmpty.new()
-			model.resource_name = block_name
-			_library.add_model(model)
+	for block_name: String in ["air"] + WorldAccess.block_names(_blocks):
+		var model := VoxelBlockyModelEmpty.new()
+		model.resource_name = block_name
+		_library.add_model(model)
 
 
 ## Die Welt von früher, eingerichtet wie in world.gd.
@@ -85,11 +84,19 @@ func test_every_block_of_the_land_exists() -> void:
 	var world: LandGenerator = _world(1)
 	var numbers: Array = Array(world._ground) + Array(world._under) + [world._shore_id, world._water_id]
 	numbers.append_array(world._kinds.values().map(func(kind: Dictionary) -> int: return kind["number"]))
+	for plants: Array in world._plants + [world._shore_plants]:
+		assert_array(plants).is_not_empty()
+		numbers.append_array(plants.map(func(plant: Array) -> int: return plant[0]))
 	assert_int(numbers.count(BlockLibrary.AIR_ID)).is_equal(0)
 
 
 func test_the_first_world_stays_as_it_was() -> void:
 	assert_str(_checksum(_world(1))).is_equal(FIRST_WORLD)
+	var bare: Dictionary = _land.duplicate(true)
+	bare.erase("shore_plants")
+	for land: Dictionary in bare["lands"]:
+		land.erase("plants")
+	assert_str(_checksum(_world_from({"seed": 1, "distance": 160.0, "land": bare}))).is_equal(BARE_WORLD)
 
 
 ## Beim Laden steht die Richtung des Gegners schon im Stand, und die Werte kommen aus der Kopie dort.
@@ -208,7 +215,8 @@ func test_crowns_stay_in_their_own_cell() -> void:
 ## Ein See ist einen Block tief und hat rundum Ufer. Pflanzen stehen auf ihrem Boden, Schilf nur am Wasser.
 func test_lakes_and_plants() -> void:
 	var land: Dictionary = _land.duplicate(true)
-	land["lands"][LandGenerator.MEADOW]["plants"] = {"tall_grass": [1.0, 0.1]}
+	for kind: Dictionary in land["lands"]:
+		kind["plants"] = {"tall_grass": [1.0, 0.1]} if kind["id"] == "meadow" else {}
 	land["shore_plants"] = {"reeds": [1.0, 0.35]}
 	var world: LandGenerator = _world_from({"seed": 1, "distance": 160.0, "land": land})
 	var id: Callable = _library.get_model_index_from_resource_name

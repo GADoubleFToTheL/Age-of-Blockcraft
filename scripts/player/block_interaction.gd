@@ -17,6 +17,8 @@ signal usable_building_changed(building: Building)  ## null = kein benutzbares G
 signal attack_charge_changed(charge: float)  ## 0.0 (gerade zugeschlagen) … 1.0 (volle Kraft)
 
 const NO_CELL: Vector3i = Vector3i(0, -100000, 0)
+const NEEDS_FLOOR: String = "%s braucht festen Boden unter sich"  ## Fackel oder Laterne an einer Hauswand oder auf Laub
+const QUIET: float = 0.7  ## so lange heißt es nicht „geht nicht“, nachdem das Wasser nachlief: Die Maustaste ist nur noch nicht losgelassen
 const SLIDE: int = 3  ## so viele Blöcke rutscht eine Fackel an der Wand hinunter, auf die man zeigt
 const DRAW: float = 0.35  ## nach diesem Teil der Pause zwischen zwei Schüssen spannt die Figur den Bogen neu
 const MUZZLE := Vector3(0.22, -0.2, -0.6)  ## Mündung der Waffe, vom Kopf aus gesehen
@@ -49,6 +51,7 @@ var _charge: float = 1000.0  ## Sekunden seit dem letzten Schlag oder Schuss (am
 var _shown_charge: float = 1.0
 var _trigger_used: bool = false  ## bei diesem Halten ist schon ein Schuss gefallen
 var _refused: bool = false  ## bei diesem Halten hieß es schon „geht nicht“
+var _since_flood: float = QUIET  ## Sekunden, seit hier Wasser nachlief, siehe QUIET
 var _lucky: bool = false  ## Glück-Wurf für den Block, der gerade abgebaut wird
 var _cursor: MeshInstance3D
 var _cracks: MeshInstance3D  ## Risse auf dem Block, sie wachsen mit dem Abbau …
@@ -72,6 +75,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_mining_speed = mining_speed
 	_cursor = MeshInstance3D.new()
 	_cursor.mesh = _create_wirecube_mesh()
+	_cursor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_cursor.visible = false
 	terrain.add_child(_cursor)
 	var look := ShaderMaterial.new()
@@ -126,6 +130,7 @@ static func get_drop(block_data: Dictionary) -> Dictionary:
 func _process(delta: float) -> void:
 	if _terrain_tool == null:
 		return
+	_since_flood += delta
 	_cracks_left -= delta
 	_cracks.visible = _cracks_left > 0.0
 	var aiming: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not _player.is_building()
@@ -159,6 +164,7 @@ func _process(delta: float) -> void:
 	elif not Input.is_action_pressed("mine"):
 		_mine_locked = false
 		_refused = false
+		_since_flood = QUIET  # ein neuer Klick bekommt gleich seine Antwort
 		_building_hold = false
 		_trigger_used = false
 	if _mine_locked or not Input.is_action_pressed("mine"):
@@ -285,7 +291,8 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	var block: Dictionary = _blocks.get(_block_name_at(position), {})
 	var problem: String = _dig_problem(position, block)
 	if not problem.is_empty():
-		_refuse(problem)
+		if _since_flood >= QUIET:
+			_refuse(problem)
 		_set_progress(0.0)
 		return
 	var held: Dictionary = _inventory.get_selected()
@@ -304,10 +311,10 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		_refuse("Inventar voll")
 		_set_progress(0.0)
 		return
-	var duration: float = mining_time(float(block.get("hardness", 0.0)),
-		_player.stat("mining_speed", _mining_speed, fits) * (1.0 if harvest else no_harvest_speed))
+	var duration: float = 0.0 if world.is_torch(position) else mining_time(float(block.get("hardness", 0.0)),
+		_player.stat("mining_speed", _mining_speed, fits) * (1.0 if harvest else no_harvest_speed))  # eine Fackel geht mit dem kürzesten Klick weg
 	_set_progress(1.0 if duration <= 0.0 else _mining_progress + delta / duration)
-	if _mining_progress >= CRACKS_FROM and not block.has("model"):  # eine Fackel ist mit einem Schlag weg, und um sie herum hingen die Risse in der Luft
+	if _mining_progress >= CRACKS_FROM and not block.has("model") and not block.has("mesh"):  # Fackel und Gras sind mit einem Schlag weg, und die Risse hingen in der Luft
 		_cracks.position = Vector3(position) + Vector3.ONE * 0.5
 		(_cracks.material_override as ShaderMaterial).set_shader_parameter("progress", _mining_progress)
 		_cracks.visible = true
@@ -316,6 +323,8 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		Effects.chips(_cursor.transform * AABB(Vector3.ZERO, Vector3.ONE), _head.global_position, block, 4 if fits else 2)
 	if _mining_progress >= 1.0:
 		world.remove(position)
+		if world.is_water(position):
+			_since_flood = 0.0  # jetzt zeigt man auf den Grund des Sees
 		if _village != null:
 			_village.count("block")
 		if not drop.is_empty():
@@ -338,7 +347,9 @@ func _refuse(text: String) -> void:
 
 ## Warum dieser Block stehen bleibt; "" = er darf weg.
 func _dig_problem(cell: Vector3i, block: Dictionary) -> String:
-	return "Hier würde Wasser einbrechen" if world.flood_of(cell) == null else _age_problem(block)
+	if world.flood_of(cell) != null:
+		return _age_problem(block)
+	return "Hier würde Wasser einbrechen" + (": Die Grube ist zu groß oder zu tief" if cell.y == world.generator.water else "")
 
 
 ## Z. B. „Kupfererz: Ab Bronzezeit“; "" = in diesem Zeitalter abbaubar.
@@ -400,15 +411,18 @@ func _place_selected() -> void:
 		return
 	var hit: VoxelRaycastResult = pointed_voxel(-1.0, true)
 	var solid: bool = _blocks[block_name].get("solid", true)
-	if hit == null or pointed_thing(hit) != null or world.is_torch(hit.position) or world.is_torch(hit.previous_position) \
-			or (solid and block_overlaps_body(hit.previous_position, _player.get_body_aabb())):
+	var cell: Vector3i = NO_CELL if hit == null else hit.position if world.is_flora(hit.position) else hit.previous_position  # auf Gras gesetzt, ersetzt er es
+	if not solid and pointed_thing(hit) is Building:
+		_refuse(NEEDS_FLOOR % _items[slot["item"]]["name"])
+		return
+	if hit == null or pointed_thing(hit) != null or world.is_torch(hit.position) or world.is_torch(cell) \
+			or (solid and block_overlaps_body(cell, _player.get_body_aabb())):
 		Sounds.ui("denied")
 		return  # nichts im Blick, ein Gebäude, ein Feind oder eine Fackel steht davor, oder die Figur steht selbst dort
-	var cell: Vector3i = hit.previous_position
 	if not solid:
 		var foot: Variant = foot_below(cell, world, _items)
 		if foot == null:
-			_refuse("Eine Fackel braucht festen Boden unter sich")
+			_refuse(NEEDS_FLOOR % _items[slot["item"]]["name"])
 			return
 		cell = foot
 		if world.is_water(cell):
@@ -464,7 +478,7 @@ func _set_progress(value: float) -> void:
 
 
 ## Strahl von der Kamera aus, damit er in 1st und 3rd Person genau durchs Fadenkreuz geht.
-## Reichweite ab dem Kopf; ohne Angabe die normale Reichweite der Figur. torches: auch Fackeln zählen, zum Abbauen und Setzen.
+## Reichweite ab dem Kopf; ohne Angabe die normale Reichweite der Figur. torches: auch Fackeln und Pflanzen zählen, zum Abbauen und Setzen.
 func pointed_voxel(distance: float = -1.0, torches: bool = false) -> VoxelRaycastResult:
 	var from: Vector3 = _camera.global_position
 	var limit: float = (_stat("reach", reach) if distance < 0.0 else distance) + from.distance_to(_head.global_position)
@@ -472,10 +486,12 @@ func pointed_voxel(distance: float = -1.0, torches: bool = false) -> VoxelRaycas
 
 
 ## Was im Fadenkreuz steht und näher ist als der anvisierte Block: eigenes Gebäude, Baustelle
-## oder etwas vom Feind (Einheit, Gebäude); sonst null.
+## oder etwas vom Feind (Einheit, Gebäude); sonst null. Hohes Gras deckt niemanden.
 func pointed_thing(hit: VoxelRaycastResult) -> Node3D:
 	if _village == null:
 		return null
+	if hit != null and world.is_flora(hit.position):
+		hit = pointed_voxel()
 	var from: Vector3 = _camera.global_position
 	var direction: Vector3 = -_camera.global_basis.z
 	var max_distance: float = _stat("reach", reach) + from.distance_to(_head.global_position)

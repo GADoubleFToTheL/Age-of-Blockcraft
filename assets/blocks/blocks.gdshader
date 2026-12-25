@@ -3,6 +3,7 @@ shader_type spatial;
 // ferne Flächen laufen also nicht ineinander. Jeder Block nimmt nach seinem Platz in der Welt eine andere Fassung seines Bildes,
 // dazu kommen weiche Farbflecken über viele Blöcke: große Flächen wiederholen sich nicht sichtbar.
 #include "res://assets/skylight.gdshaderinc"
+#include "res://assets/sky/haze.gdshaderinc"
 
 // repeat_disable: sonst rutscht an der Unterkante der Grasseite der obere Grasrand herein und zieht unter jedem Grasblock einen grünen Strich
 uniform sampler2DArray pictures : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -15,11 +16,15 @@ uniform int plants[256]; // 1 = Bild von Stamm oder Laub
 uniform sampler2D roofs : filter_nearest, repeat_disable; // je Blocksäule Boden und Dach des Gebäudes dort (rot und grün), siehe BlockLibrary.roof_image
 uniform sampler2D trees : filter_nearest, repeat_disable; // je 8×8-Feld Mitte des Stamms (rot und grün), Spitze (blau) und halbe Breite (alpha) seines Baums, siehe BlockLibrary.tree_image
 uniform vec2 roofs_corner; // Blocksäule des ersten Bildpunkts
+global uniform float map_lamp; // so viel heller als nachts steht die Karte in der Dämmerung
 #endif
 
 varying flat int first;
 varying flat vec3 side;
 varying vec3 place;
+#ifdef MAP
+varying vec3 ground;
+#endif
 
 void vertex() {
 	float x = UV.x * float(layers);
@@ -50,6 +55,11 @@ void vertex() {
 		}
 	}
 #endif
+	// Ganz im Dunst ist nichts zu zeichnen: Dort steht der Himmel selbst, sonst schnitte der Block Kanten in die Wolken
+	vec3 middle = floor(place - NORMAL * 0.5 + TANGENT * (0.5 - UV.x) + BINORMAL * (UV.y - 0.5)) + 0.5; // gerundet: an allen vier Ecken derselbe
+	if (distance(middle, MAIN_CAM_INV_VIEW_MATRIX[3].xyz) > haze_range.y) {
+		VERTEX = vec3(0.0);
+	}
 }
 
 uint scramble(ivec3 p) {
@@ -73,10 +83,30 @@ void fragment() {
 	float patch = texture(patches, place.xz * 0.009 + place.y * 0.013).r * 0.6 + texture(patches, place.zx * 0.041 - place.y * 0.03).r * 0.4;
 	vec3 tint = mix(vec3(0.86, 0.93, 0.98), vec3(1.10, 1.05, 0.94), smoothstep(0.25, 0.75, patch));
 	tint *= 0.985 + 0.03 * float((number >> 8u) & 255u) / 255.0; // mehr zeichnet auf glatten Bildern wie Lehm Kacheln
-	ALBEDO = by_night(first == 0 ? pow(COLOR.rgb, vec3(2.2)) : texture(pictures, at).rgb * COLOR.rgb * tint); // Feld 0: Block ohne Bild, nur Farbe
+	vec3 paint = first == 0 ? pow(COLOR.rgb, vec3(2.2)) : texture(pictures, at).rgb * COLOR.rgb * tint; // Feld 0: Block ohne Bild, nur Farbe
+	float pale = smoothstep(0.25, 0.55, dot(paint, vec3(0.2126, 0.7152, 0.0722)));
+	float sandy = 0.7 * pale * smoothstep(0.0, 0.15, paint.r - paint.g); // Sand behält nachts seine Wärme, sonst läse man ihn als Schnee
+	ALBEDO = mix(by_night(paint), paint, sandy);
 	// Jede Seite hat ihre feste Helligkeit, aber nur im Umgebungslicht: Sonne und Lampen zeichnen ihre Kanten selbst
 	AO = (abs(side.x) > 0.5 ? 0.74 : abs(side.z) > 0.5 ? 0.90 : 1.0) * skylight(place + side * 0.5);
 	NORMAL_MAP = vec3(relief.rg, 1.0);
 	ROUGHNESS = relief.b;
 	SPECULAR = 0.3;
+	FOG = haze(place - CAMERA_POSITION_WORLD);
+#ifdef MAP
+	// Sand und Schnee nehmen nur wenig davon an und liegen silbern im Mondlicht: Blau sähen sie aus wie Wasser, und Leute davor fielen nicht auf
+	vec3 silver = pow(map_ground, vec3(0.3));
+	silver = mix(silver, vec3(dot(silver, vec3(0.2126, 0.7152, 0.0722))), sandy);
+	ground = mix(map_ground, silver, pale);
+	ALBEDO *= ground;
+#endif
 }
+
+#ifdef MAP
+// Das Blau liegt satt im Schatten. Im Mondlicht ist das Gras noch zu ahnen, und im Schein der Lampen hat der Boden seine eigenen Farben: So sind Häuser und
+// Fackeln warme Inseln in der Nacht
+void light() {
+	vec3 own = LIGHT_IS_DIRECTIONAL ? sqrt(ground) : pow(ground, vec3(1.25)) * map_lamp;
+	DIFFUSE_LIGHT += max(dot(NORMAL, LIGHT), 0.0) * ATTENUATION * LIGHT_COLOR / PI / own;
+}
+#endif

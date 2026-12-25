@@ -1,24 +1,24 @@
 {
-	"day_seconds": 900, "moon": [150, 45], "night_grey": 0.55, "map_night": 1.35, "night_smoke": "#565e7a", "cave_light": 0.055, "cloud_speed": 0.002,
-	"figure_light": {"color": "#ffd194", "energy": 1.9, "range": 13.0},
+	"day_seconds": 900, "moon": [150, 45], "night_grey": 0.55, "map_night": 1.75, "night_smoke": "#565e7a", "cave_light": 0.055, "cloud_speed": 0.002,
+	"figure_light": {"color": "#ffd194", "energy": 1.9, "range": 13.0, "deep": 0.6, "map_energy": 1.1, "map_range": 7.0},
 	"times": [
 		{"name": "Morgen", "at": 0.0, "sun": [101, 20], "light": "#ffdcae", "energy": 1.7, "ambient": "#d0d6e6", "ambient_energy": 0.52,
-			"sky": "#6f9fcc", "horizon": "#f5e3c0", "cloud": "#fff6e4", "cloud_shade": "#b4b5c8", "night": 0.0},
+			"sky": "#6f9fcc", "horizon": "#f5e3c0", "cloud": "#fff6e4", "cloud_shade": "#b4b5c8", "sun_core": "#fff6dc", "glow": "#ffeccb", "glow_strength": 0.65, "glow_size": 0.42, "map_ground": "#ffffff", "night": 0.0},
 		{"name": "Vormittag", "at": 0.10, "sun": [118, 32], "light": "#ffe8c8", "energy": 1.1, "ambient": "#d2d8e2", "ambient_energy": 0.48,
-			"sky": "#3d79be", "horizon": "#c6dbe8", "cloud": "#ffffff", "cloud_shade": "#a9bccd", "night": 0.0},
+			"sky": "#3d79be", "horizon": "#c6dbe8", "cloud": "#ffffff", "cloud_shade": "#a9bccd", "sun_core": "#fffdf6", "glow": "#f6f5f4", "glow_strength": 0.5, "glow_size": 0.3, "map_ground": "#ffffff", "night": 0.0},
 		{"name": "Mittag", "at": 0.35, "sun": [180, 58], "light": "#fff4e2", "energy": 1.0, "ambient": "#d6dce6", "ambient_energy": 0.46,
-			"sky": "#2f6db9", "horizon": "#bad6ea", "cloud": "#ffffff", "cloud_shade": "#a3b8cb", "night": 0.0},
+			"sky": "#2f6db9", "horizon": "#bad6ea", "cloud": "#ffffff", "cloud_shade": "#a3b8cb", "sun_core": "#fffef8", "glow": "#e8f3ff", "glow_strength": 0.5, "glow_size": 0.24, "map_ground": "#ffffff", "night": 0.0},
 		{"name": "Nachmittag", "at": 0.58, "sun": [238, 33], "light": "#ffe4bc", "energy": 1.1, "ambient": "#d8d6dc", "ambient_energy": 0.48,
-			"sky": "#3a72b6", "horizon": "#d2dcda", "cloud": "#fff6e6", "cloud_shade": "#aab4c4", "night": 0.0},
+			"sky": "#3a72b6", "horizon": "#d2dcda", "cloud": "#fff6e6", "cloud_shade": "#aab4c4", "sun_core": "#fffbee", "glow": "#f8f3ec", "glow_strength": 0.5, "glow_size": 0.32, "map_ground": "#ffffff", "night": 0.0},
 		{"name": "Abend", "at": 0.67, "sun": [254, 22], "light": "#ffbb78", "energy": 1.7, "ambient": "#cfb8c4", "ambient_energy": 0.46,
-			"sky": "#4a5f9f", "horizon": "#ef9f72", "cloud": "#ffc68e", "cloud_shade": "#8f7391", "night": 0.0},
+			"sky": "#4a5f9f", "horizon": "#ef9f72", "cloud": "#ffc68e", "cloud_shade": "#8f7391", "sun_core": "#fff0b8", "glow": "#ff9d60", "glow_strength": 0.8, "glow_size": 0.52, "map_ground": "#ffffff", "night": 0.0},
 		{"name": "Dämmerung", "at": 0.73, "sun": [269, -2], "light": "#ff9a56", "energy": 0.0, "ambient": "#a3a0c8", "ambient_energy": 0.6,
-			"sky": "#2f3f72", "horizon": "#b98591", "cloud": "#c9959c", "cloud_shade": "#57557e", "night": 0.5},
+			"sky": "#2f3f72", "horizon": "#b98591", "cloud": "#c9959c", "cloud_shade": "#57557e", "sun_core": "#ffc98a", "glow": "#ff8a5e", "glow_strength": 0.7, "glow_size": 0.55, "map_ground": "#7094bc", "night": 0.5},
 		{"name": "Nacht", "at": 0.78, "sun": [275, -12], "light": "#b8caff", "energy": 0.5, "ambient": "#7484b8", "ambient_energy": 0.31,
-			"sky": "#101a3a", "horizon": "#2a3b64", "cloud": "#42527e", "cloud_shade": "#1f2c50", "night": 1.0},
+			"sky": "#101a3a", "horizon": "#2a3b64", "cloud": "#42527e", "cloud_shade": "#1f2c50", "sun_core": "#ffc98a", "glow": "#ff8a5e", "glow_strength": 0.0, "glow_size": 0.55, "map_ground": "#4a8ec0", "night": 1.0},
 		{"name": "Nachtende", "at": 0.93, "sun": [88, -14], "light": "#b8caff", "energy": 0.5, "ambient": "#7484b8", "ambient_energy": 0.31,
-			"sky": "#101a3a", "horizon": "#2a3b64", "cloud": "#42527e", "cloud_shade": "#1f2c50", "night": 1.0},
+			"sky": "#101a3a", "horizon": "#2a3b64", "cloud": "#42527e", "cloud_shade": "#1f2c50", "sun_core": "#ffe0b0", "glow": "#ffb48c", "glow_strength": 0.0, "glow_size": 0.55, "map_ground": "#4a8ec0", "night": 1.0},
 		{"name": "Frühlicht", "at": 0.965, "sun": [91, -4], "light": "#ffc48c", "energy": 0.0, "ambient": "#a6a4c6", "ambient_energy": 0.6,
-			"sky": "#44608f", "horizon": "#dcb8a2", "cloud": "#dcb3a8", "cloud_shade": "#6c698c", "night": 0.5}
+			"sky": "#44608f", "horizon": "#dcb8a2", "cloud": "#dcb3a8", "cloud_shade": "#6c698c", "sun_core": "#ffe0b0", "glow": "#ffb48c", "glow_strength": 0.7, "glow_size": 0.55, "map_ground": "#8099c0", "night": 0.5}
 	]
 }

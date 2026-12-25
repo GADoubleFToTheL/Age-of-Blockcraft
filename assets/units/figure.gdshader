@@ -3,6 +3,7 @@ shader_type spatial;
 // Der Alpha-Kanal sagt, wo die Volksfarbe hinkommt: 1 = nirgends (Haut, Haar, Leder, Waffe), 0,2 = ganz (Stoff in der Volksfarbe).
 // Tiefer geht er nicht: Beim Einlesen übermalt Godot Stellen, die es für durchsichtig hält.
 #include "res://assets/skylight.gdshaderinc"
+#include "res://assets/sky/haze.gdshaderinc"
 
 uniform sampler2D picture : source_color, filter_linear_mipmap;
 uniform vec4 cloth : source_color = vec4(1.0);
@@ -23,4 +24,5 @@ void fragment() {
 	AO = skylight(place);
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.2;
+	FOG = haze(place - CAMERA_POSITION_WORLD);
 }

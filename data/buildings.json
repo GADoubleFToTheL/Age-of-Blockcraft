@@ -308,7 +308,7 @@
 	"watchtower": {
 		"name": "Wachturm",
 		"icon": "icons/buildings/watchtower",
-		"description": "Schießt auf Angreifer im Umkreis von {range} Blöcken. Allein hält er sie nur auf.\nDer Wächter darin braucht einen Platz im Dorf.",
+		"description": "Schießt auf Angreifer im Umkreis von {range} Blöcken. Sie gehen zuerst auf ihn los.\nAllein hält er sie nur auf. Der Wächter darin braucht einen Platz im Dorf.",
 		"age": 2,
 		"requires_tech": "masonry",
 		"cost": {

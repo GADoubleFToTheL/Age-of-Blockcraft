@@ -64,7 +64,8 @@ Blöcke abbauen → Rohstoffe → Gebäude → Einheiten → Forschung → näch
 
 Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir genauso wie beim Gegner-Volk:
 - **Aufgabe selbst wählen:** Sie sammeln, was dem Dorf am meisten fehlt (Wunsch-Vorrat in `data/work.json`).
-- **Klüger abbauen:** nächstes offen liegendes Vorkommen suchen, einer Ader folgen, nur wenn nötig eine Treppe graben.
+- **Klüger abbauen:** nächstes offen liegendes Vorkommen suchen, einer Ader folgen, nur wenn nötig eine Treppe graben. Was jemand
+  selbst gebaut hat (Haus, Blockhütte, Pflaster), lassen sie dabei stehen.
 - **Sich absprechen:** Jeder nimmt sich einen Baum, zu dem noch keiner unterwegs ist. Fehlt für ein Vorhaben seltenes Erz,
   suchen mehrere danach (`per_trip` in `data/work.json`: so viel bringt einer davon im Schnitt heim). Das wirkt bisher nur
   beim Gegner-Volk: Deine Gebäude kosten kein rohes Erz, sondern Bronze und Eisen.
@@ -228,7 +229,7 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 - Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte. Ziehen mit
   gehaltener Taste geht auch: Losgelassen wird über dem Feld, in das der Stapel soll.
 - Rechts im Fenster stehen alle Rezepte als Bilder (`data/recipes.json`, eigene Rezepte), jede Gruppe in eigenen Reihen: Grundlagen, Holz,
-  Stein, Bronze, Eisen, Pulver. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt, bei einer
+  Stein, Bronze, Eisen, Pulver, Bauen. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt, bei einer
   Forschung auch die Taste dorthin. Es zählt nur, was man bei sich hat; liegt Fehlendes im Dorf-Vorrat, steht dabei, dass man es am Lager holt. Ein Klick legt das Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Was von etwas anderem noch dort
   liegt, geht dabei zurück ins Inventar; passt es nicht hinein, bleibt alles, wie es ist. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Stein-Werkzeug braucht die Forschung Steinwerkzeug. Bronze und Eisen gehen nur an der Schmiede und nach der
@@ -237,13 +238,23 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
   Linksklick ein Stapel, Rechtsklick ein Stück.
 - Reihenfolge am Anfang: Holz mit der Hand → Bretter → Stöcke → Werkbank → Holz-Spitzhacke → Stein.
 
+**Baublöcke** machen ein selbst gebautes Haus schön, stärker als Stein ist keiner. Alle gehen im Inventar, ohne Werkbank (Gruppe „Bauen“):
+- Aus Lehm und dem, was man ohnehin hat: Fachwerk (Bretter, Lehm), Lehmputz (Lehm, Erde), Bruchstein (Stein, Lehm). Pflaster aus Stein, Holzschindeln aus
+  Brettern. Ziegel aus Lehm brauchen die Forschung „Feuer“. Bretter lassen sich jetzt auch setzen.
+- Strohdach aus Stroh: Das gibt jedes Gras, das man wegschlägt, auch Farn und Schilf. In einer Welt von früher wächst keins, dort geht nur dieses Dach nicht.
+- Glas aus Sand, in Welten ohne Sand aus Feuerstein, beides nach „Feuer“. Man sieht hindurch, und die Sonne scheint durchs Fenster ins Zimmer. Für alle
+  anderen ist es ein fester Block.
+- Laternen, zwei aus Eisen, Glas und Fackel: Sie leuchten einen Block weiter als eine Fackel und verhalten sich sonst wie sie (6g).
+- Es werden so viele Blöcke, wie Rohstoffe hineingehen (nur bei Laternen zwei aus drei Teilen), und jeder kommt beim Abbauen ganz zurück, egal womit:
+  Umbauen kostet nichts.
+
 **Werkzeug in der Hand.** Spitzhacke, Axt und Schaufel gibt es in Holz, Stein, Bronze und Eisen (Stufe 1–4).
 - Jeder Block nennt in `blocks.json` seine Werkzeug-Art (`tool`) und die nötige Stufe (`tool_level`).
 - Die passende Art baut schneller ab. Stein und Erz geben nur mit einer Spitzhacke ab der nötigen Stufe etwas her;
   sonst dauert es lange und es gibt nichts.
 - Wer mitten im Abbauen ein anderes Feld der Schnellleiste wählt, fängt den Block von vorn an.
 - In der Ich-Sicht sieht man immer die eigene Hand im Ärmel der Klasse, auch wenn sie leer ist. Sie wippt im Takt der Schritte, bleibt beim Springen zurück,
-  federt beim Landen und stößt beim Schuss zurück. Die Kamera wackelt dabei nie.
+  federt beim Landen und stößt beim Schuss zurück. Die Kamera wackelt dabei nie. Was in der Hand liegt, sieht aus wie in der Welt: nachts grauer, unter der Erde dunkel.
 - Von außen haben Sprung und Fall je eine eigene Haltung, bei der Figur und bei allen Leuten. Eine Stufe hinunter zählt nicht als Fall.
 - Für die Figur zählt das Werkzeug in der Hand. Für Dorfbewohner und das Gegner-Volk zählt weiter die Forschung.
 
@@ -346,7 +357,8 @@ Teilen.
   - Gemessen bei gleichem Eisen (60 je Seite), egal wer angreift: siehe `tools/messen/messwerte.txt`, „Rollen der Einheiten“.
 - **Wird einer getroffen, wehrt sich der ganze Trupp:** Wer bereitsteht, folgt oder vorrückt, geht auch auf einen Schützen los, der weiter weg
   steht, als er selbst sieht, und wer bei ihm bereitsteht, geht mit.
-- **Mündungsfeuer:** kurzer Lichtblitz an der Waffe bei jedem Schuss, bei der Figur und bei allen Schützen (`"flash"` = Größe in Blöcken).
+- **Mündungsfeuer:** kurzer Feuerstoß an der Waffe bei jedem Schuss, bei der Figur und bei allen Schützen (`"flash"` = Größe in Blöcken). Sein Licht
+  auf Wänden und Boden brennt bei Dauerfeuer gleichmäßig durch, es flackert nie.
 - **Daten:** Waffe der Figur = Block `"ranged"` bei `"equipment"` in `items.json`, Einheit = `"ranged"` in `units.json`,
   Explosion = `"explosion": {radius, edge_damage, crater, color}`. Eine weitere Schusswaffe braucht nur Daten.
 
@@ -432,23 +444,28 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 
 - **Ein Tag dauert 15 Minuten.** Ein neues Spiel beginnt am Morgen. Der Spielstand merkt sich die Tageszeit, Stände von früher beginnen am Morgen.
 - Die Sonne wandert von Osten über Süden nach Westen und die Schatten mit ihr: morgens golden, mittags weiß, abends orange, in der Dämmerung violett
-  und ohne Sonne. Dicke Haufenwolken ziehen über den Himmel, ihre helle Seite zeigt immer zu Sonne oder Mond. Der Dunst in der Ferne hat immer die Farbe
-  des Horizonts.
+  und ohne Sonne. Sie glüht in der Mitte weiß und färbt den Himmel um sich: mittags klein und hell, morgens und abends groß und warm. Dicke Haufenwolken
+  ziehen über den Himmel und verdecken Sonne, Mond und Sterne. Ihre helle Seite zeigt immer zu Sonne oder Mond, dicht vor der Sonne glüht ihr Rand.
+- Was am Ende der Sicht im Dunst verschwindet, geht in genau die Farbe über, die der Himmel dahinter hat: Hügel lösen sich auf, statt als Umriss davor zu stehen.
 - Das Menü (Esc) hält auch die Sonne an, die Karte nicht.
 - **Nach der Dämmerung kommt die Nacht:** blau, mit Mond, Mondschatten und Sternen. Ohne Sonne sind rund 3:40 von 15 Minuten, tiefe Nacht davon 2:15.
-  Sie ist nie schwarz: Den Weg vor den Füßen und jeden Gegner in der Nähe erkennt man auch ohne Lampe. In der Karte ist das Bild nachts gut ein Drittel
-  heller, denn dort muss man führen können. Der Regler „Helligkeit“ (6f) macht alles Dunkle heller oder dunkler, am Tag ändert er nichts.
+  Sie ist nie schwarz: Den Weg vor den Füßen und jeden Gegner in der Nähe erkennt man auch ohne Lampe. In der Karte liegt der Boden nachts tiefblau mit satten
+  Schatten, Seen sind noch dunkler, Schnee liegt silbern da, Sand grau und etwas warm. Leute und Häuser heben sich davon ab, und um jedes Licht liegt ein
+  warmer Fleck: Dort muss man führen können. Der Regler „Helligkeit“ (6f) macht alles Dunkle heller oder dunkler, am Tag ändert er nichts.
 - **In den Dörfern gehen in der Dämmerung die Lichter an**, auch beim Gegner: Laternen, Herdfeuer und Öfen leuchten warm, Schrein und Runentisch blau.
   So findet man nachts jedes fertige Haus, aus der Karte und zu Fuß. Baustellen bleiben dunkel, die Werkbank hat kein Licht. Wo es sitzt, steht als `"light"` in `data/buildings.json`.
 - **Fackeln** stellt man selbst auf: drei Stück aus Holz über Stock, sobald „Feuer“ erforscht ist. Man setzt sie wie einen Block auf festen Boden, auch auf Holz, nicht auf Laub. Zeigt man
-  auf eine Wand, steht sie an deren Fuß (bis zu drei Blöcke tiefer). Ein Schlag nimmt sie zurück. Sie leuchtet immer, gut fünf Blöcke weit, im Freien und im Stollen, am hellen Tag im Freien nur schwach. Leute, Pfeile und Klicks in der
+  auf eine Wand aus Blöcken, steht sie an deren Fuß (bis zu drei Blöcke tiefer), bei einem Haus sagt ein Hinweis, dass sie auf den Boden gehört.
+  Der kürzeste Klick nimmt sie zurück. Sie leuchtet immer, gut fünf Blöcke weit, im Freien und im Stollen, am hellen Tag im Freien nur schwach. Leute, Pfeile und Klicks in der
   Karte gehen hindurch, und neben ihr wachsen Bäume nach. Auf dem Platz eines gefällten Baums hält sie ihn nur auf, bis sie weg ist.
   Freie Leute graben nicht unter ihr. Wer selbst den Boden darunter weggräbt oder ein Haus darüberbaut, verliert sie; eine Sprengung bringt sie ins Inventar. Der Gegner stellt keine auf.
 - Am ersten Abend jedes Spielstarts sagt ein Hinweis, dass Fackeln Licht machen und freie Leute lieber nahe am Lager bleiben, aber nur, solange keine Fackel steht.
 - Auf die Arbeit wirkt nur die Nacht: Freie Leute suchen sie sich dann zuerst nahe am Lager (2b). Am Kampf ändern Tageszeit und Dunkelheit nichts.
 - **Unter der Erde ist es dunkel.** In Treppe und Stollen nimmt das Licht hinter dem letzten Stück Himmel über fünf Blöcke ab. Tief unten ist es zu
   jeder Tageszeit gleich dunkel. Offene Gruben, Krater, der Platz unter Laub und selbst gebaute Hütten bleiben so hell wie draußen.
-- Im Dunkeln trägt die Figur Licht: Ein warmer Schein von rund 8 Blöcken geht von selbst an, unter der Erde und nachts, und im Hellen wieder aus.
+- Im Dunkeln trägt die Figur Licht: Ein warmer Schein von rund 8 Blöcken geht von selbst an, nachts und unter der Erde, und im Hellen wieder aus. In einem
+  engen Schacht oder Einstieg ist er schon da, sobald der Kopf unter dem Boden ist, in einer weiten Grube bleibt er am Tag aus. Tief unten ist er schwächer: Auf dem
+  Weg hinunter wird es immer dunkler, nie wieder heller.
 - Alle Zahlen und Farben stehen in `data/daylight.json`, eine Zeile je Tageszeit.
 
 ## 6h. Einführung: „Nächster Schritt“
@@ -465,9 +482,11 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 
 ## 6i. Was man sieht: Treffer, Besiegte, Abbau, Explosionen
 - **Getroffen:** Die Gestalt blitzt kurz hell auf und zuckt vom Angreifer weg. Kein Blut, keine Schadenszahlen.
-- **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein Ziel und
-  belegt keinen Platz im Dorf.
-- **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich am Lager wieder.
+- **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Sie fällt dorthin, wo Platz ist: nach hinten, vor einer Wand oder an einer
+  Kante zur Seite, zuletzt nach vorn. Ist nirgends Platz, sinkt sie in sich zusammen. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein
+  Ziel und belegt keinen Platz im Dorf.
+- **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich vor dem Lager wieder, sobald das Land
+  dort gezeichnet ist, spätestens nach drei Sekunden. So lange steht die Figur still, und niemand kann sie angreifen.
 - **Abbauen:** Auf dem Block wachsen Risse, und bei jedem Schlag fliegen Splitter, die aussehen wie ein Stück von ihm: vier mit dem passenden Werkzeug, sonst
   zwei. Ist er weg, zerspringt er und staubt kurz in seiner Farbe. Bei den Leuten im Dorf sieht man es auch, aber nur aus der Nähe. Eine Fackel bekommt keine
   Risse, sie ist mit einem Schlag weg.
@@ -477,7 +496,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   seinem Staub, eine Baustelle ebenso. Im Spiel ist es sofort weg: Platz und Weg sind frei.
 - **Daneben:** Pfeil und Speer stecken noch sechs Sekunden im Block oder Boden, bis er weg ist oder die Zeit um.
 - Eine Figur blitzt höchstens alle 0,35 Sekunden, egal wie viele auf sie einschlagen, und alle Explosionen zusammen ebenso: Schneller als dreimal je Sekunde
-  darf nichts blinken.
+  darf nichts blinken, denn davon werden manche Menschen krank.
 
 ## 6j. Die Welt: vier Landschaften und Seen
 
@@ -492,9 +511,13 @@ Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behal
   weit weg, aber jedes Mal in einer anderen Richtung.
 - **Seen** liegen alle gleich hoch und sind einen Block tief. Man watet hindurch, mit 0,7 des Tempos (`"speed"` bei `water` in `data/blocks.json`), auch im
   Sprung. Das gilt für die Figur, beide Völker und jeden Angriff: Ein See hält niemanden auf, er bremst nur.
-- **Wasser läuft nach.** Wer am Ufer gräbt, verlängert den See, höchstens um 64 Felder auf einmal. Den Grund eines Sees und die letzte Wand vor einem tiefen
-  Loch kann niemand wegnehmen, auch keine Rakete: „Hier würde Wasser einbrechen“. Ein Block im Wasser ist Weg oder Damm; nimmt man ihn weg, ist das Wasser
-  wieder da. Fließendes Wasser, Schwimmen und Eimer gibt es bewusst nicht.
+- **Wasser läuft nach.** Wer am Ufer gräbt, verlängert den See, höchstens um 64 Felder auf einmal. Den Grund eines Sees und die letzte Wand vor
+  einer zu großen oder zu tiefen Grube kann niemand wegnehmen, auch keine Rakete: „Hier würde Wasser einbrechen“, an der Wand steht dabei, woran es liegt.
+  Ein Block im Wasser ist Weg oder Damm; nimmt man ihn weg, ist das Wasser wieder da. Fließendes Wasser, Schwimmen und Eimer gibt es bewusst nicht.
+- **Gras, Blumen und Steinchen** wachsen, wo sie hingehören: auf der Wiese Gras und Beete aus Mohn, Glockenblumen und Margeriten, im Nadelwald Farn und
+  Pilze, im Sandland dürres Gras, am Ufer Schilf, überall ein paar Steinchen (`"plants"` und `"shore_plants"`). Sie stehen niemandem im Weg: Man geht, schießt
+  und zielt hindurch, ein Klick nimmt sie weg, und was man darauf setzt oder baut, ersetzt sie. In der Karte fehlen sie, von so weit oben flimmerten sie nur.
+  Eine Welt aus der Zeit davor bleibt ohne.
 - **Im und direkt am Wasser steht kein Haus,** und eine Fackel geht darin aus. Sammler graben weder am Ufer noch unter einem See.
 
 ## 6k. Wachturm und Tor
@@ -506,7 +529,13 @@ Kommt ein Angriff, während man im Stollen ist, soll zu Hause jemand aufpassen, 
 - **Was er tut:** Der Wächter in der Krone schießt alle zwei Sekunden einen Pfeil mit fünf Schaden auf den nächsten Angreifer in 14 Blöcken, den er sieht.
   Auf Häuser schießt er nie, durch einen Berg auch nicht, und eine Baustelle ist noch unbesetzt. Wer weiterläuft, weicht dem Pfeil oft aus.
 - **Was er aushält:** 400 Leben. Er lässt sich reparieren, drehen und abreißen wie jedes Haus.
-- Das Gegner-Volk baut nach dem Eisenwerkzeug selbst einen. Wer dann sein Dorf angreift, kommt unter Beschuss.
+- **Er zieht die Angreifer auf sich:** Wer in seiner Reichweite auf ein anderes Haus losgeht, nimmt sich zuerst den Turm vor. Solange er steht, bleibt das
+  Lager heil. Ohne diese Regel schlugen sie stur weiter auf das Lager ein, und ein einziger Turm schoss sie dabei alle nieder.
+- **Was er wert ist (gemessen):** Vier Keulenkämpfer besiegen einen einzelnen Turm, brauchen dafür aber rund 40 Sekunden. Zwei Türme besiegen sie, ein Turm
+  mit drei eigenen Keulenkämpfern auch, dann überleben alle drei. Ohne Turm verlieren die drei. Er hilft also, ersetzt aber kein Heer.
+- **Ein Erdhaufen schützt ihn nicht:** Wer ohne Fernwaffe auf ein Haus einschlägt, erreicht es vom Boden aus, egal wie hoch es steht.
+- Das Gegner-Volk baut selbst einen. In seinem Plan steht er nach dem Eisenwerkzeug, fertig ist er aber oft schon in der Bronzezeit: Während er auf Zinn
+  wartet, baut er weiter, was schon geht. Wer sein Dorf angreift, kommt unter Beschuss.
 
 Eine Mauer um das Dorf nützte bisher nichts, sie sperrte die eigenen Leute aus. Dafür gibt es das Tor (`gate`), auch aus „Mauerwerk“:
 
@@ -531,7 +560,8 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   es forscht, steigt auf und bildet Soldaten aus. Es arbeitet eine feste Liste ab (`plan`) – feste Regeln, nichts Gelerntes.
 - Erster Angriff auf „Mittel“ im Modus Normal frühestens nach 20 Minuten, mit der Zeit werden die Angriffe größer (`attack`).
 - Soldaten aus der Kaserne: Keulenkämpfer (Steinzeit), Speerträger (Bronzezeit), Schwertkämpfer und Bogenschütze (Eisenzeit).
-- Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind. Das Fenster dazu zieht Bilanz:
+- Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind. Das Fenster dazu kommt
+  erst, wenn man das Lager einstürzen sah, und zieht Bilanz:
   Spielzeit, Zeitalter, besiegte Gegner (egal, wer sie besiegt hat), selbst abgebaute Blöcke, Klasse und Stufe, Stärke des Gegners, verlorene Leute
   (die Figur zählt nicht). Das Spiel merkt sich, mit welcher Klasse man auf welchem Schwierigkeitsgrad schon gewonnen hat. Es zählt der leichteste, auf dem die
   Partie lief, sonst stellte man kurz vor dem Sieg auf „Schwer“. „Noch eine Partie auf Schwer“ geht gleich weiter: derselbe Modus, nach einem Sieg der
@@ -646,6 +676,8 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Dazu geändert, für beide Völker: Soldaten, die auf ein Gebäude schlagen, wehren sich zuerst gegen Kämpfer in ihrer Nähe und machen danach
   weiter (nur die Angreifer des Gegners nicht, darauf sind seine Angriffe abgestimmt). Und hinter dem Fenster „Gewonnen!“ kann der Figur
   nichts mehr passieren.
+- Wer bereitsteht und von selbst angreift, läuft niemandem übers ganze Land nach: Nach zwei Sichtweiten (24 Blöcke, Schützen bis 40) kehrt er auf
+  seinen Platz zurück und wehrt sich unterwegs nur gegen den, der ihn trifft. Schickst du ihn los, gibt es keine Grenze.
 
 **Wald (`data/world.json`):** Gefällte Bäume wachsen nach: nach einer Pause der Stamm Block für Block, zuletzt die
 Krone. Nahe an Gebäuden und dort, wo von Hand gebaut wird, wächst nichts nach. So geht das Holz keinem Volk aus.

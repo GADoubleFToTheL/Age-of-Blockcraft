@@ -343,6 +343,48 @@ func _ground_below(world: Node, map: MapView) -> float:
 	return world._world_access.generator.get_height(floori(map.global_position.x), floori(map.global_position.z)) + 1.0
 
 
+## Weit weg besiegt: Am Lager gibt es zwar immer Boden, gezeichnet ist dort aber noch nichts, ohne Lager fehlt beides. So lange bleibt es
+## schwarz, und niemand läuft blind los.
+func test_it_stays_black_until_the_land_is_drawn() -> void:
+	GameSession.load_save = false
+	var world: Node = _small_world()
+	var player: Player = world._player
+	var dark: ColorRect = player._hurt._dark
+	world._viewer.view_distance = 80
+	for camp: bool in [false, true]:
+		if camp:
+			_place(world, world._village, "storehouse", Vector3i(0, 30, 0), true)
+			world._process(0.0)  # setzt den Anker
+			(world._terrain.get_child(-1) as VoxelViewer).view_distance = 80
+		player._put_at(Vector3(400, 80, 0))
+		for frame: int in 5000:
+			if frame > 3 and VoxelEngine.get_stats()["tasks"].values().max() == 0:
+				break
+			await get_tree().process_frame
+		assert_bool(dark.visible).is_false()
+		player.untargetable = false
+		player.take_damage(1e6)
+		var place: Vector3 = player.global_position
+		await get_tree().process_frame
+		assert_bool(world._world_access.is_visible_around(place, Player.SIGHT)).is_equal(camp)  # am Lager sagt das Gelände ja …
+		assert_bool(player._is_land_drawn()).is_false()  # … und trotzdem ist noch nichts zu sehen
+		Input.action_press("move_forward")
+		for step: int in 2000:
+			if player._ground_loaded:
+				break
+			assert_float(dark.modulate.a).is_equal(1.0)
+			assert_float(player.global_position.distance_to(place)).is_less(0.1)
+			await get_tree().physics_frame
+		Input.action_release("move_forward")
+		assert_bool(player._ground_loaded).is_true()
+		assert_bool(player._is_land_drawn() or player._hurt._waited >= HurtEdge.LONGEST).is_true()
+		assert_bool(dark.visible).is_true()
+		for tween: Tween in get_tree().get_processed_tweens():
+			tween.custom_step(HurtEdge.OPENING + 0.1)  # gleich ganz offen, ohne zu warten
+		assert_bool(dark.visible).is_false()
+	world.free()
+
+
 ## Schieben lässt sich die Karte um die Figur, so weit ihr Auge sieht, bei jeder Sichtweite: von zu Hause immer bis zum Gegner.
 func test_the_map_reaches_the_enemy_at_any_view_distance() -> void:
 	GameSession.load_save = false
@@ -684,6 +726,7 @@ func test_a_house_is_turned_before_it_is_placed() -> void:
 	assert_int(barracks.turn).is_equal(1)
 	assert_that(barracks.size).is_equal(Vector3i(3, 2, 4))
 	assert_bool(barracks.global_transform.is_equal_approx(ghost)).is_true()
+	mode._placed_at = Time.get_ticks_msec()  # auf vollem Rechner ist bis hier schon mehr Zeit vergangen als bei einem Doppelklick
 	await _click(spot)  # Doppelklick beim Setzen: das Fenster der neuen Baustelle bleibt zu
 	await get_tree().process_frame
 	assert_object(player._window).is_null()
@@ -1300,6 +1343,7 @@ func test_victory_ends_a_running_raid() -> void:
 	GameSession.load_save = false
 	var world: Node = WORLD.instantiate()
 	add_child(world)
+	world._last_look = 0.0  # der Einsturz bekommt hier keine Zeit, das Fenster kommt sofort
 	var enemy: Village = world._village.enemies[0]
 	var main: Building = _place(world, enemy, "storehouse", Vector3i(160, 20, 0), true)
 	_place(world, enemy, "hut", Vector3i(170, 20, 0), true)  # solange etwas steht, zeigt die Anzeige dorthin

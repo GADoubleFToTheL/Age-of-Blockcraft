@@ -232,6 +232,16 @@ T = {
  'step_water_3': (-20, L(B+'footstep_wet_03')),
  'splash_1': (-20, L(A+'splash_01')),
  'splash_2': (-20, L(A+'splash_02')),
+ # Glas: antippen, zerspringen, einsetzen (der Holzrahmen sitzt, die Scheibe klirrt leise mit)
+ 'hit_glass_1': (-21, klang(lp(speed(L(B+'glass_01'), .95), 6500), .03, .12)),
+ 'hit_glass_2': (-21, klang(lp(speed(L(B+'glass_04'), .8), 6500), .03, .12)),
+ 'hit_glass_3': (-21, klang(lp(speed(L(A+'glass_02'), 1.05), 6500), .04, .12)),
+ 'break_glass_1': (-19, mix((lp(cut(L(A+'glass_04'), 0, .7, .25), 9000), 0, 0), (lp(cut(L(B+'glass_03'), 0, .5, .2), 8000), -4, .05), (koerper(B+'glass_03', .6), -8, 0))),
+ 'break_glass_2': (-19, mix((lp(cut(L(A+'glass_05'), 0, .7, .25), 9000), 0, 0), (lp(cut(L(B+'glass_02'), 0, .5, .2), 8000), -4, .06), (koerper(B+'glass_02', .6), -8, 0))),
+ 'break_glass_3': (-19, mix((lp(L(A+'glass_03'), 9000), 0, 0), (lp(cut(L(B+'glass_05'), 0, .5, .2), 8000), -4, .05))),
+ 'place_glass_1': (-21, mix((lp(tipp(E+'bookPlace1', .92, .028, .032, .014), 4500), 0, 0), (cut(speed(L(B+'glass_04'), .9), 0, .14, .06), -8, .016))),
+ 'place_glass_2': (-21, mix((lp(tipp(E+'bookPlace2', .92, .03, .046, .016), 4500), 0, 0), (cut(speed(L(B+'glass_01'), .85), 0, .14, .06), -8, .02))),
+ 'place_glass_3': (-21, mix((lp(tipp(E+'bookPlace3', .92, .02, .022, .014), 4500), 0, 0), (cut(speed(L(A+'glass_02'), .9), 0, .16, .07), -8, .018))),
  'explosion_2': (-18.2, spitze((L(C+'bang_03'), 0, 0), (L(C+'cannon_04'), -6, .02), (donner, -5, .05))),
 }
 z = sys.argv[1]; os.makedirs(z, exist_ok=True)

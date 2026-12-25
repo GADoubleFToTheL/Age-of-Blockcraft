@@ -1,8 +1,9 @@
 shader_type spatial;
-render_mode skip_vertex_transform, shadows_disabled, depth_draw_never, cull_disabled;
+render_mode skip_vertex_transform, shadows_disabled, specular_disabled, depth_draw_never, cull_disabled;
 // Staub, Rauch und Feuer: eine gemalte Wolke, die aufgeht, langsamer wird und verschwindet.
 // COLOR.a: 0 = Staub, 1 = Feuer, das zu Rauch wird, 2 = heller Ball, der bis zuletzt glüht.
 #include "res://assets/skylight.gdshaderinc"
+#include "res://assets/sky/haze.gdshaderinc"
 uniform sampler2D picture : source_color, filter_linear_mipmap;
 uniform sampler2D depth : hint_depth_texture, filter_nearest, repeat_disable;
 uniform float now;
@@ -37,4 +38,5 @@ void fragment() {
 	AO = skylight(place);
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
+	FOG = haze(place - CAMERA_POSITION_WORLD);
 }
