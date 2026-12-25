@@ -244,6 +244,15 @@ script = ExtResource("sharp_box")
 texture = ExtResource("field")
 edge = Vector4(8, 8, 8, 8)
 
+[sub_resource type="StyleBox" id="input"]
+content_margin_left = 12.0
+content_margin_top = 5.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+script = ExtResource("sharp_box")
+texture = ExtResource("field")
+edge = Vector4(8, 8, 8, 8)
+
 [sub_resource type="StyleBox" id="slotchosen"]
 content_margin_left = 5.0
 content_margin_top = 5.0
@@ -555,6 +564,13 @@ KeyButton/styles/normal = SubResource("key")
 KeyButton/styles/pressed = SubResource("key_chosen")
 Label/colors/font_color = Color(0.9569, 0.9176, 0.8392, 1)
 Label/constants/line_spacing = 2
+LineEdit/colors/caret_color = Color(0.9569, 0.9176, 0.8392, 1)
+LineEdit/colors/font_color = Color(0.9569, 0.9176, 0.8392, 1)
+LineEdit/colors/font_placeholder_color = Color(0.7882, 0.7176, 0.6118, 1)
+LineEdit/colors/font_selected_color = Color(0.9569, 0.9176, 0.8392, 1)
+LineEdit/colors/selection_color = Color(0.149, 0.2902, 0.549, 1)
+LineEdit/styles/focus = SubResource("focus")
+LineEdit/styles/normal = SubResource("input")
 MainButton/base_type = &"BigButton"
 MainButton/colors/font_color = Color(0.9569, 0.9176, 0.8392, 1)
 MainButton/colors/font_focus_color = Color(0.9569, 0.9176, 0.8392, 1)

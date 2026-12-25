@@ -134,6 +134,8 @@ func _apply() -> void:
 	RenderingServer.global_shader_parameter_set("cave_light", cave_light)
 	Models.set_shade(lerpf(cave_light, 1.0, open))
 	RenderingServer.global_shader_parameter_set("night_grey", _data["night_grey"] * night)
+	RenderingServer.global_shader_parameter_set("sky_top", now["sky"])  # der Himmel, den man im Wasser sieht
+	RenderingServer.global_shader_parameter_set("sky_horizon", now["horizon"])
 	_smoke.albedo_color = Color.WHITE.lerp(Color.html(_data["night_smoke"]), night)
 	# In der Karte muss man nachts führen können. In der Dämmerung sind Sonne und Mond aus, trotzdem wird sie nie dunkler als in der Nacht
 	var map_night: float = _brightness * float(_data["map_night"])

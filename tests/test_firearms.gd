@@ -14,7 +14,7 @@ class CellWorld extends WorldAccess:
 	var solid: Dictionary = {}
 
 	func _init(terrain: VoxelTerrain, block_data: Dictionary = {}) -> void:
-		super(terrain, null, block_data, null)
+		super(terrain, null, block_data, WorldGenerator.new())
 
 	func block_at(pos: Vector3i) -> String:
 		return str(solid.get(pos, ""))

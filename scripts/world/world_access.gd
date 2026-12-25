@@ -3,8 +3,10 @@ extends RefCounted
 ## Gemeinsamer Zugriff auf die Blockwelt für Dorfbewohner: Block lesen, abbauen, prüfen ob geladen.
 
 const SECTION: int = 16  ## Kantenlänge eines Gelände-Abschnitts (Vorgabe von VoxelTerrain)
-const EYE_SECTIONS: int = 2  ## so viele Abschnitte über und unter y = 0 lädt das Auge der Karte: alle Hügel, Täler und Bäume liegen darin
+const EYE_SECTIONS: int = 2  ## so viele Abschnitte über und unter sich (WorldGenerator.middle) lädt das Auge der Karte: alle Berge, Täler und Bäume liegen darin
 const EYE_HEIGHT: int = EYE_SECTIONS * SECTION
+const SIDES: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1)]
+const MOST_FLOODED: int = 64  ## so viele Zellen füllt ein See höchstens auf einmal, für mehr reicht sein Wasser nicht
 
 signal removed(pos: Vector3i, block_name: String)  ## ein Block wurde abgebaut (für den Wald: Bäume wachsen nach)
 signal placed(pos: Vector3i)  ## ein Block wurde von Hand gesetzt (für den Wald: dort wächst nichts nach)
@@ -60,11 +62,17 @@ func raycast(from: Vector3, direction: Vector3, max_distance: float, through_tre
 	return hit if hit != null and (not map_eye or _is_held(hit.position)) else null
 
 
+## Am See läuft das Wasser nach. Wo es keinen Halt fände, bleibt es stehen: Danach fragt vorher, wer dort nicht graben soll (flood_of).
 func remove(pos: Vector3i) -> void:
 	var block_name: String = block_at(pos)
+	var flooded: Variant = flood_of(pos)
 	_tool.set_voxel(pos, BlockLibrary.AIR_ID)
 	_note_change(pos)
 	removed.emit(pos, block_name)
+	if flooded:
+		for cell: Vector3i in flooded:
+			set_block(cell, "water")
+		Sounds.at("splash", Vector3(pos) + Vector3.ONE * 0.5)
 
 
 ## Setzt einen Block aus blocks.json; unbekannter Name = nichts.
@@ -126,19 +134,20 @@ func is_area_loaded(area: AABB) -> bool:
 	return _tool.is_area_editable(_beyond_eye(area, EYE_HEIGHT + SECTION) if map_eye else area)  # Daten reichen einen Abschnitt weiter als Bilder
 
 
-## Das Auge lädt nur bis height über und unter y = 0, Figur und Dörfer weiter. Nach oben und unten darüber hinaus verlängert,
+## Das Auge lädt nur bis height über und unter sich, Figur und Dörfer weiter. Nach oben und unten darüber hinaus verlängert,
 ## ist area also nur dort ganz geladen, wo Figur oder Dorf das Gelände halten.
 # shortcut: Steckt die Figur über 50 Blöcke tief (oder hoch), warten Einheiten bei ihr außerhalb der Dörfer, solange das Auge offen ist;
 # genauer rechnen, wenn es dort unten etwas zu holen gibt (Erz liegt höchstens 16 Blöcke tief)
-static func _beyond_eye(area: AABB, height: int) -> AABB:
-	return area.merge(AABB(Vector3(area.position.x, -height - 1, area.position.z), Vector3(area.size.x, 2 * height + 2, area.size.z)))
+func _beyond_eye(area: AABB, height: int) -> AABB:
+	return area.merge(AABB(Vector3(area.position.x, generator.middle - height - 1, area.position.z), Vector3(area.size.x, 2 * height + 2, area.size.z)))
 
 
 ## Dasselbe für einen einzelnen Block, den es gibt: Halten ihn Figur oder Dorf? Je Wegsuche tausendfach gefragt, darum kürzer
 ## (gemessen 0,4 statt 1,5 µs): Nur die Abschnitte gleich über und unter dem Auge nachschlagen.
 func _is_held(pos: Vector3i) -> bool:
-	return _terrain.has_data_block(Vector3i(pos.x >> 4, -EYE_SECTIONS - 2, pos.z >> 4)) \
-		and _terrain.has_data_block(Vector3i(pos.x >> 4, EYE_SECTIONS + 1, pos.z >> 4))
+	var eye: int = generator.middle >> 4
+	return _terrain.has_data_block(Vector3i(pos.x >> 4, eye - EYE_SECTIONS - 2, pos.z >> 4)) \
+		and _terrain.has_data_block(Vector3i(pos.x >> 4, eye + EYE_SECTIONS + 1, pos.z >> 4))
 
 
 ## true, wenn das Gelände rund um diese Stelle geladen ist (sonst nicht bewegen, nicht abbauen).
@@ -155,7 +164,7 @@ func has_collision(pos: Vector3i) -> bool:
 
 ## Ist rund um diese Stelle in jede Richtung radius weit Gelände zu sehen? Auch solches, das nur das Auge der Karte lädt.
 func is_visible_around(pos: Vector3, radius: float) -> bool:
-	return _terrain.is_area_meshed(AABB(Vector3(pos.x - radius, -EYE_HEIGHT, pos.z - radius), Vector3(radius, EYE_HEIGHT, radius) * 2.0))
+	return _terrain.is_area_meshed(AABB(Vector3(pos.x - radius, generator.middle - EYE_HEIGHT, pos.z - radius), Vector3(radius, EYE_HEIGHT, radius) * 2.0))
 
 
 ## Boden = fester Block, der keine Pflanze ist ("plant" in blocks.json, z. B. Stamm und Laub).
@@ -165,9 +174,44 @@ func is_ground(pos: Vector3i) -> bool:
 	return not block_name.is_empty() and not bool(block.get("plant", false)) and bool(block.get("solid", true))
 
 
-## Steht hier eine Fackel? Sie hat keinen festen Körper ("solid" in blocks.json).
+## Steht hier eine Fackel? Sie ist der einzige Block, den ein Modell zeichnet ("model" in blocks.json).
 func is_torch(pos: Vector3i) -> bool:
-	return not blocks.get(block_at(pos), {}).get("solid", true)
+	return blocks.get(block_at(pos), {}).has("model")
+
+
+## Steht hier Wasser? Das gibt es nur auf einer Höhe, darum kostet die Frage fast nie etwas.
+func is_water(pos: Vector3i) -> bool:
+	return pos.y == generator.water and block_at(pos) == "water"
+
+
+## So viel vom Tempo bleibt jemandem, dessen Füße hier sind ("speed" in blocks.json): Im Wasser watet er, auch wenn er gerade hochspringt.
+func wading(feet: Vector3) -> float:
+	var cell := Vector3i((feet + Vector3.UP * 0.1).floor())
+	return float(blocks["water"]["speed"]) if is_water(cell) or is_water(cell + Vector3i.DOWN) else 1.0
+
+
+## Welche Zellen laufen voll, wenn dieser Block verschwindet? [] = keine, null = das Wasser fände keinen Halt.
+func flood_of(pos: Vector3i) -> Variant:
+	if pos.y == generator.water - 1 and is_water(pos + Vector3i.UP):
+		return null
+	if pos.y != generator.water or not SIDES.any(func(side: Vector3i) -> bool: return is_water(pos + side)):
+		return []
+	var cells: Array[Vector3i] = [pos]
+	var i: int = 0
+	while i < cells.size():
+		if cells.size() > MOST_FLOODED or not is_solid(cells[i] + Vector3i.DOWN):
+			return null
+		for side: Vector3i in SIDES:
+			var next: Vector3i = cells[i] + side
+			if not is_solid(next) and not is_water(next) and not cells.has(next):  # eine Fackel geht dabei unter
+				cells.append(next)
+		i += 1
+	return cells
+
+
+## Käme Wasser, wenn dieser Block verschwindet? Sammler lassen ihn dann stehen.
+func holds_water(pos: Vector3i) -> bool:
+	return flood_of(pos) != []
 
 
 ## Höhe (y) des ersten Blocks über dem Boden, von oben gesucht; Bäume zählen nicht als Boden.

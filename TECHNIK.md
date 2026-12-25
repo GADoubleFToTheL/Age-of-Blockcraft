@@ -15,9 +15,13 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Jede neue Seite geht durch `_focus_first` und nimmt danach 0,4 Sekunden keinen Klick an (`FRESH`): Sonst trifft sie der zweite eines Doppelklicks.
 - **Welt:** Es gibt zwei Rechnungen. `WorldGenerator` (Fassung 1) baut die eine Welt von früher und ändert sich nie, das prüft `tests/test_land.gd`.
   `LandGenerator` (Fassung 2) baut aus einer Zahl und `"land"` in `data/world.json` jedes Mal eine andere: bei einem neuen Spiel, wenn
-  `GameSession.world_seed` über 0 ist. Das Menü setzt die Zahl noch nicht. Zahl, Richtung des Gegners und eine Kopie von `"land"` stehen danach als
+  `GameSession.world_seed` über 0 ist. Das Menü setzt immer eine (`_start` in `main_menu.gd`), 0 gibt es nur ohne Menü, also in Tests. Nach dem Laden steht
+  dort die Zahl der Partie. Zahl, Richtung des Gegners und eine Kopie von `"land"` stehen als
   `"world"` in den Kopfdaten des Spielstands; ohne diesen Eintrag ist es Fassung 1. Neue Werte in `"land"` gelten also nur für neue Spiele, eine
   andere Rechnung braucht eine Fassung 3. Jeder Bereich hat eigenen Zufall (`seed_of`): Ein neues Erz verschiebt keinen Hügel.
+- **Wasser** liegt immer auf `WorldGenerator.water` (y −5), einen Block tief. Für `is_solid`, `raycast` und die Wegsuche ist es Luft, wie eine Fackel. Wer Blöcke
+  wegnimmt, fragt vorher `WorldAccess.flood_of`: welche Zellen laufen voll (`[]` = keine), `null` = das Wasser fände keinen Halt, also stehen lassen. `remove`
+  füllt danach von selbst. Wer dort gar nicht graben soll (Sammler), fragt `holds_water`. Notfall-Graben fragt bewusst nicht, sonst wäre man hinter einem See sicher.
 - **Bühne:** Das Dorf hinter dem Startbildschirm (`menu_stage.gd`, zusammengestellt in `data/menu.json`) ist eine eigene kleine Welt in einem
   `SubViewport`: Gelände aus dem `WorldGenerator` als ein einziges Netz, darauf Modelle, `Daylight` mit stehender Uhr und die Umgebung des Spiels
   (`assets/sky/environment.tres`) als Kopie. Kein VoxelTerrain, keine Physik, keine KI. Sie entsteht nach dem ersten Bild, je Bild ein Schritt. Sie
@@ -113,6 +117,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `tools/test.sh data research` | einzelne Testreihen, wenige Sekunden |
 | `tools/pruefen.sh` | alles: einlesen, alle Tests, Spielstart. Letzte Zeile GRÜN oder ROT |
 | `tools/schauen.sh <name> <treiber.gd>` | das Spiel mit einem kleinen Treiber starten und Bilder machen (Vorlage `tools/schau/beispiel.gd`) |
+| `ORTE="wiese,-144,-160,120,-8" tools/schauen.sh <name> tools/schau/land.gd 900` | Landschaft ohne Spiel: Stellen (x, z, Blick, Neigung, Höhe) einer Welt (`ZAHL`) zu mehreren Zeiten (`ZEITEN="0.35 0.67 0.86"`), aus Augenhöhe oder wie in der Karte |
 | `tools/schauen.sh <name> tools/schau/bloecke.gd` | acht feste Blicke auf die Block-Bilder (Landschaft, nah, Musterwand, Grube, Wald, Karte, Flächen, Dorf), einzelne mit `BLICKE="2 3"` |
 | `python3 tools/malen/bloecke.py [namen]` | Block-Bilder malen, dazu die Würfel fürs Inventar. Jedes Mal dasselbe Ergebnis. Stil und Zielwerte stehen in `tools/malen/STIL.md` |
 | `python3 tools/malen/{rohstoffe,werkzeug,ausruestung,faehigkeiten}.py [namen]` | Bilder der Gegenstände und Fähigkeiten: als Körper gerechnet und beleuchtet, rund eine Minute je Bild. Stil in `tools/malen/STIL_BILDER.md`, Übersicht danach in `/tmp/aob/malen/` |
@@ -126,7 +131,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `tools/schauen.sh <name> tools/schau/tageszeit.gd 1500` | ein Dorf zu jeder Zeile aus `data/daylight.json`: aus der Figur, zu Sonne oder Mond und aus der Karte. Dazu gemessen: ausgefressen, zugelaufen und Spanne je Bild, Abstand zwischen den Zeiten, nachts auch, wie weit sich Leute und Angreifer vom Boden abheben. Einzelne Zeiten mit `ZEITEN="Morgen Abend Nacht"` |
 | `python3 tools/malen/oberflaeche.py [namen]` | Rahmen, Knöpfe, Felder und Zeichen der Fenster nach `assets/ui/` malen, alle zusammen in rund zwei Minuten. Feste Ränder je Bild in `TEILE`. Stil in `tools/malen/STIL.md`, „Bedienteile“ |
 | `python3 tools/malen/aufnahme.py [buildings/hut units/leader …]` | Bilder der Gebäude, Einheiten und Klassen für die Fenster nach `assets/icons/`, aufgenommen aus ihren Modellen. Ohne Namen alle. Nach jedem neuen Modell laufen lassen, danach `--import` |
-| `python3 tools/bau/welt/karten.py 1 2 3` | Landkarten der Welten 1, 2 und 3 ohne das Spiel, dieselbe Rechnung wie `LandGenerator`. Rot ist die erste Richtung des Gegners. Taugt sie nicht, wohnt er im Spiel woanders (`find_enemy`) |
+| `python3 tools/bau/welt/karten.py 1 2 3` | Landkarten der Welten 1, 2 und 3 ohne das Spiel, dieselbe Rechnung wie `LandGenerator`, nur ohne Fels am steilen Hang, ausgefranste Stufen und zugeschüttete Pfützen. Rot ist die erste Richtung des Gegners. Taugt sie nicht, wohnt er im Spiel woanders (`find_enemy`) |
 | `python3 tools/malen/messen.py [namen]` | Kontrast, Wiederholung und Ränder der Block-Bilder in Zahlen |
 | `python3 tools/malen/ansicht.py <ordner> <bild.png> [namen]` | Block-Bilder in Sekunden ansehen, ohne das Spiel zu starten |
 | `tools/bauen.sh [verkauf] [commit]` | Windows-ZIP und Linux-Fassung aus dem letzten Commit; Datum und Kennung des Commits kommen in die Versionsnummer. Ohne `verkauf` wird es eine Testfassung (siehe „Berichte und Beenden“) |
@@ -235,10 +240,15 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Umgebungslicht ist eine feste Farbe, nicht der Himmel: Sonst ist Stein im Schatten hellblau. Was nur ohne Sonne dunkler sein soll, gehört im Shader in
   `AO` (so die festen Seitenhelligkeiten der Blöcke). Das trifft allein das Umgebungslicht, Sonne und Lampen zeichnen ihre Kanten selbst.
 - Block-Bilder: 256 breit, Fassungen untereinander, dazu `<name>_n.png` als Relief (rot und grün Neigung, blau Rauheit). Jedes Bild hat eine gerade Zahl
-  von Fassungen oder genau eine, zusammen höchstens 128 (`variants[128]` in `assets/blocks/blocks.gdshader`), belegt sind 67. Die Bilder der neuen Welt
+  von Fassungen oder genau eine, zusammen höchstens 256 (`variants[256]` in `assets/blocks/blocks.gdshader`), belegt sind 110. Die Bilder der Baublöcke
   liegen schon bereit, mit ihnen sind es 149. `water.png` und `glass.png` zählen nicht mit: Sie sind durchsichtig,
   haben kein Relief und gehören zu eigenen Shadern (`tools/malen/STIL.md`, „Wasser“ und „Glas“).
   Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
+- Ein Block mit `"material"` in `data/blocks.json` bekommt diesen Shader aus `assets/blocks/` statt des gemeinsamen, `"height"` macht ihn niedriger. Bisher nur
+  Wasser (`water.gdshader`): Der Grund scheint durch, je flacher der Blick, desto mehr Himmel spiegelt sich. Von oben und ab rund zehn Blöcken (`above`) zählt
+  die Tiefe fünffach, sonst sähe der See in der Karte aus wie nasser Boden. Die Farbe des Himmels setzt `Daylight` als `sky_top` und
+  `sky_horizon` für alle Shader. Was hinter Durchsichtigem gezeichnet bleibt, regelt `transparency_index`: 0 fest, 1 Laub, 2 Wasser (`CLEAR` in
+  `block_library.gd`), 3 ist für Glas und 4 für Pflanzen gedacht.
 - In der Karte fehlt jeder Baum, der ein Gebäude verdeckt, samt seinem Schatten: `map_view.gd` malt Boden- und Dachhöhe jedes Gebäudes und die Bäume
   rundum in zwei Bilder (`roof_image` und `tree_image` in `block_library.gd`), und eine zweite Fassung des Block-Shaders (`#ifdef MAP`) sieht nach, ob
   hinter dem Baum eines steht. Entschieden wird je Baum und nicht je Bildpunkt, sonst bleiben Fetzen und Stummel stehen. Das geht, weil jeder Baum der
@@ -260,7 +270,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   `block_library.gd`), denn das Netz des Geländes wirft die gemalten Farben der Ecken weg. Modell und Licht stellt `Lights` auf und räumt sie ab, sobald `WorldAccess.changed`
   die Zelle meldet. Im Spielstand stehen sie als `"lights"`: Das Gelände lädt nur in der Nähe, ihr Licht sieht man weiter. Für `is_solid`, `is_ground` und `raycast` ist sie Luft,
   also für Wege, Pfeile und Klicks in der Karte. Nur wer abbaut oder setzt, trifft sie (`pointed_voxel` mit `torches`). Wer Boden wegnimmt oder wachsen lässt,
-  fragt `WorldAccess.is_torch`. Das Material `flame` bekommt in `Models` den Shader der Flamme. Am Tag bleibt unter freiem Himmel
+  fragt `WorldAccess.is_torch` (nur was ein `"model"` hat, Wasser ist auch nicht fest). Das Material `flame` bekommt in `Models` den Shader der Flamme. Am Tag bleibt unter freiem Himmel
   nur der Anteil `"day"` ihres Lichts (`Lights.shine`), sonst wird das Gras grell; gerechnet wird das nur, wenn es dunkel oder hell wird oder `SkyMap` sich ändert.
 - **Oberfläche in Punkten:** Sie ist für 1280 × 720 gebaut und wächst mit dem Bildschirm (`[display]` in `project.godot`). Alle Maße im Code sind solche
   Punkte, nur echte Mausbewegungen (`screen_relative`) und nachgestellte Klicks in Tests sind Bildpunkte. Jedes Fenster passt in 1152 × 648 Punkte

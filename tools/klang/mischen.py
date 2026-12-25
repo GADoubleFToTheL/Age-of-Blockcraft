@@ -80,6 +80,7 @@ def spitze(*teile):  # wie mix, aber nach Spitze statt nach Lautheit (so waren d
     m = max(len(x) + int(t * SR) for x, g, t in teile); y = np.zeros(m)
     for x, g, t in teile: a = int(t * SR); y[a:a + len(x)] += x / np.abs(x).max() * 10 ** (g / 20)
     return y
+sand = lambda f, v, hell: klang(lp(speed(L(G + f), v), hell), .08, .3)  # weicher Boden: langsamer und dumpfer als auf Erde
 donner = cut(L(B + 'thunder_01'), 0, 2.6, 1.8)
 haupt = lambda f, t, v: cut(speed(L(f), v), t / v, .3)  # nur der zweite, eigentliche Anschlag einer Aufnahme (t = sein Beginn bei Tempo 1)
 def zug(dauer, von, hoch, bis, saat, gipfel=.5, q=2.0):  # Luftzug eines Schwungs: Rauschen durch ein Band, das hinauf- und wieder hinabwandert
@@ -206,6 +207,31 @@ T = {
  'break_leaves_1': (-19, mix((klang(lp(L(A+'noise_01'), 8000), .08, .2), 0, 0), (hp(cut(L(E+'cloth4'), 0, .28), 200), -3, 0))),
  'break_leaves_2': (-19, mix((klang(lp(L(A+'noise_02'), 8000), .08, .22), 0, 0), (klang(speed(L(D+'wood_01'), 1.1), .01, .05), -5, .03), (hp(cut(L(E+'cloth2'), 0, .24), 200), -4, 0))),
  'break_leaves_3': (-19, mix((klang(lp(cut(L(A+'paper_04'), 0, .34), 8000), .1, .2), 0, 0), (hp(cut(L(E+'cloth3'), 0, .28), 200), -3, 0), (klang(speed(L(D+'wood_02'), 1.2), .01, .05), -6, .05))),
+ # Sand und Schnee: dieselben Schritte wie auf Erde, nur weicher und länger (Sand), dumpf und knirschend (Schnee)
+ 'step_sand_1': (-20, sand('SandL1', .8, 5000)),
+ 'step_sand_2': (-20, sand('SandR1', .8, 5000)),
+ 'step_sand_3': (-20, sand('SandL2', .76, 5000)),
+ 'step_sand_4': (-20, sand('SandR2', .8, 5000)),
+ 'step_sand_5': (-20, sand('SandL3', .84, 5000)),
+ 'step_sand_6': (-20, sand('SandR3', .84, 5000)),
+ 'hit_sand_1': (-20, mix((sand('SandL1', .7, 4500), 0, 0), (koerper(E+'footstep04', .8), -9, 0))),
+ 'hit_sand_2': (-20, mix((sand('SandR1', .7, 4500), 0, 0), (koerper(E+'footstep05', .8), -9, 0))),
+ 'hit_sand_3': (-20, mix((sand('SandL2', .66, 4500), 0, 0), (koerper(E+'footstep06', .8), -9, 0))),
+ 'break_sand_1': (-19, mix((sand('SandL1', .75, 5000), 0, 0), (sand('SandL2', .6, 3500), -2, .12))),
+ 'break_sand_2': (-19, mix((sand('SandR1', .75, 5000), 0, 0), (sand('SandR2', .62, 3500), -2, .12))),
+ 'place_sand_1': (-21, mix((cut(sand('SandL3', .7, 3000), 0, .22, .1), 0, 0), (lp(speed(L(E+'footstep07'), .6), 700), -6, 0))),
+ 'place_sand_2': (-21, mix((cut(sand('SandR2', .7, 3000), 0, .22, .1), 0, 0), (lp(speed(L(E+'footstep08'), .6), 700), -6, 0))),
+ 'place_sand_3': (-21, mix((cut(sand('SandR3', .68, 3000), 0, .22, .1), 0, 0), (lp(speed(L(E+'footstep09'), .6), 700), -6, 0))),
+ 'step_snow_1': (-20, lp(speed(L(G+'SandL1'), .85), 4000)),
+ 'step_snow_2': (-20, lp(speed(L(G+'SandR1'), .85), 4000)),
+ 'step_snow_3': (-20, lp(speed(L(G+'SandL2'), .85), 4000)),
+ 'step_snow_4': (-20, lp(speed(L(G+'SandR2'), .85), 4000)),
+ # Wasser: waten, und es läuft in eine Grube nach
+ 'step_water_1': (-20, L(B+'footstep_wet_01')),
+ 'step_water_2': (-20, L(B+'footstep_wet_02')),
+ 'step_water_3': (-20, L(B+'footstep_wet_03')),
+ 'splash_1': (-20, L(A+'splash_01')),
+ 'splash_2': (-20, L(A+'splash_02')),
  'explosion_2': (-18.2, spitze((L(C+'bang_03'), 0, 0), (L(C+'cannon_04'), -6, .02), (donner, -5, .05))),
 }
 z = sys.argv[1]; os.makedirs(z, exist_ok=True)

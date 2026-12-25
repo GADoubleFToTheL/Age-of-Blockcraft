@@ -26,7 +26,7 @@ for k, name, haerte, werkzeug, ton, farbe, bild in (("planks", "Bretter", 1.2, "
     B[k] = block(name, haerte, k, farbe, ton, bild, werkzeug)
 B["glass"] = block("Glas", 0.3, "glass", "#cfe6e4", "glass", material="glass")
 B["lantern"] = block("Laterne", 0.1, "lantern", "#ffd08a", "glass", model="lantern", solid=False, light={"at": [0.5, 0.4, 0.5], "color": "#ffd08a", "energy": 2.4, "day": 0.33, "range": 6.5})
-I = {k: {"name": B[k]["name"], "stack_size": 64, "color": B[k]["color"], "icon": f"items/{k}", "places_block": k, "research_value": 0.05 if k == "sand" else 0.0} for k in ("sand", "bricks", "rubble", "half_timber", "plaster", "thatch", "shingles", "cobbles", "glass", "lantern")}
+I = {k: {"name": B[k]["name"], "stack_size": 64, "color": B[k]["color"], "icon": f"items/{k}", "places_block": k, "research_value": 0.0} for k in ("sand", "bricks", "rubble", "half_timber", "plaster", "thatch", "shingles", "cobbles", "glass", "lantern")}
 I["straw"] = {"name": "Stroh", "stack_size": 64, "color": "#d9bb6a", "icon": "items/straw", "research_value": 0.0}
 R = {}
 for k, muster, key, gibt, zahl, tech in (("bricks", "CC/CC", {"C": "clay"}, "bricks", 4, 1), ("rubble", "SS/SC", {"S": "stone", "C": "clay"}, "rubble", 4, 0), ("half_timber", "PC/CP", {"P": "planks", "C": "clay"}, "half_timber", 4, 0), ("plaster", "C/D", {"C": "clay", "D": "dirt"}, "plaster", 2, 0),

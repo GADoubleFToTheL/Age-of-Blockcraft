@@ -160,6 +160,7 @@ func test_the_world_from_a_number_comes_back() -> void:
 	GameSession.world_seed = 8
 	var loaded: Node = auto_free(WORLD.instantiate())
 	add_child(loaded)
+	assert_int(GameSession.world_seed).is_equal(7)  # steht im Menü (Esc)
 	GameSession.world_seed = 0
 	var again: LandGenerator = loaded._world_access.generator
 	assert_int(again.world_seed).is_equal(7)

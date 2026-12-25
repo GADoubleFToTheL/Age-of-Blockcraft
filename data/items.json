@@ -31,6 +31,14 @@
 		"places_block": "clay",
 		"research_value": 0.0
 	},
+	"sand": {
+		"name": "Sand",
+		"stack_size": 64,
+		"color": "#dcc58f",
+		"icon": "items/sand",
+		"places_block": "sand",
+		"research_value": 0.0
+	},
 	"flint": {
 		"name": "Feuerstein",
 		"stack_size": 64,

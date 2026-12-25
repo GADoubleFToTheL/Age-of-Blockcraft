@@ -8,7 +8,7 @@ class Mine extends WorldAccess:
 	var torches: Array[Vector3i] = []
 
 	func _init(terrain: VoxelTerrain) -> void:
-		super(terrain, null, {}, null)
+		super(terrain, null, {}, WorldGenerator.new())
 
 	func is_solid(pos: Vector3i) -> bool:
 		return pos.y < 0 and not dug.has(pos)

@@ -45,6 +45,7 @@ func _process(_delta: float) -> void:
 
 func _run() -> void:
 	GameSession.slot = 0  # nichts speichern
+	GameSession.world_seed = 1
 	get_tree().change_scene_to_file(MainMenu.WORLD_SCENE)
 	while get_tree().current_scene == null or get_tree().current_scene.get("_world_access") == null:
 		await get_tree().process_frame

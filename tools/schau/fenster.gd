@@ -41,7 +41,7 @@ class Driver extends "res://_schau/helfer.gd":
 		_click("Spielstände"); await _page("01_liste")
 		_click("Löschen"); await _page("01_loeschen")
 		_click("Nein"); _click("Zurück"); _click("Mitwirkende"); await _sec(1.0); await _page("01_mitwirkende")
-		_click("Zurück"); _click("Neues Spiel"); await _page("02_modus")
+		_click("Zurück"); _click("Neues Spiel"); await _page("02_modus"); _number()
 		_click("Normal"); await _page("03_stufe")
 		_click("Mittel"); await _page("04_klasse")
 		_click("Magier")

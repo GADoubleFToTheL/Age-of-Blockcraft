@@ -13,7 +13,7 @@ class WallWorld extends WorldAccess:
 	var wall: bool = false
 
 	func _init(terrain: VoxelTerrain) -> void:
-		super(terrain, null, {}, null)
+		super(terrain, null, {}, WorldGenerator.new())
 
 	func has_collision(_pos: Vector3i) -> bool:
 		return true

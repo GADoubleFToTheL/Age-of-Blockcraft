@@ -10,6 +10,25 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+JEDES SPIEL EINE NEUE WELT (neu)
+--------------------------------
+Jedes neue Spiel beginnt in einer anderen Gegend. Es gibt Wiesen, Nadelwald,
+Sandland und Gebirge mit Schnee, jedes mit eigenem Boden und eigenen Bäumen,
+und dazwischen liegen Seen.
+- Gefällt dir eine Welt, merk dir ihre Zahl. Sie steht im Menü (Esc) ganz
+  unten. Bei "Neues Spiel" trägst du sie unter den Spielmodi bei "Zahl der
+  Welt" ein, dann ist es dieselbe Gegend. Bleibt das Feld leer, bekommst du
+  eine neue.
+- Durch einen See watest du, etwas langsamer als an Land. Deine Leute und das
+  Rote Volk auch: Ein See hält keinen Angriff auf.
+- Gräbst du am Ufer, läuft das Wasser nach. Den Grund eines Sees kann niemand
+  wegschlagen, dann steht da "Hier würde Wasser einbrechen".
+- Blöcke im Wasser werden ein Weg oder ein Damm. Häuser brauchen einen Block
+  Abstand zum Wasser, und Fackeln gehen darin aus.
+- Das Rote Volk wohnt so weit weg wie immer, aber jedes Mal in einer anderen
+  Richtung.
+- Deine alten Spielstände behalten ihre Welt, so wie sie war.
+
 STARTBILDSCHIRM MIT DORF (neu)
 ------------------------------
 Hinter dem Menü lebt jetzt ein Dorf im Abendlicht.
