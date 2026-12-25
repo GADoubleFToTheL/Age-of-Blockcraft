@@ -70,6 +70,34 @@ func _press_esc() -> void:
 		await get_tree().process_frame
 
 
+## Echte Mausklicks auf die Mitte dieses Knopfs, alle in einem Bild.
+func _click_really(text: String, times: int = 1) -> void:
+	var at: Vector2 = _buttons().filter(func(button: Button) -> bool: return button.text == text)[0].get_global_rect().get_center()
+	for i: int in 2 * times:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = i % 2 == 0
+		event.position = at
+		_menu.get_viewport().push_input(event, true)
+	await get_tree().process_frame
+
+
+func _press_enter(down: bool, held: bool = false) -> void:
+	var event := InputEventKey.new()
+	event.keycode = KEY_ENTER
+	event.pressed = down
+	event.echo = held
+	Input.parse_input_event(event)
+	await get_tree().process_frame
+
+
+## Die Seite steht lange genug da, dass ein Klick darauf gewollt ist.
+func _look() -> void:
+	for i: int in 3:
+		await get_tree().process_frame
+	OS.delay_msec(MainMenu.FRESH)
+
+
 ## Alles, was gerade zu lesen ist.
 func _texts() -> Array:
 	return (_menu.find_children("*", "Label", true, false) + _buttons()).filter(func(node: Control) -> bool: return node.is_visible_in_tree()) \
@@ -98,6 +126,37 @@ func test_esc_and_back_lead_to_the_page_before() -> void:
 				assert_array(_texts()).override_failure_message("%s, mit Esc: %s" % [way.slice(0, pages.size()), by_key]).is_equal(pages[-1])
 	await _press_esc()
 	assert_bool(_menu._home.visible and _texts().has("Beenden")).is_true()
+
+
+## Der zweite Klick eines Doppelklicks und ein Enter, das noch gedrückt ist, treffen nicht die Seite, die gerade erst aufgegangen ist: Unter
+## „Normal“ liegt „Leicht“, unter „Noch eine Partie“ der „Krieger“. Danach geht beides, und nichts sieht zwischendurch gesperrt aus.
+func test_a_double_click_stops_at_the_new_page() -> void:
+	_open()
+	_menu._show_modes(1)
+	await _look()
+	await _click_really("Normal", 2)
+	var grade: Button = _buttons()[0]
+	assert_array([_menu._panel.title.text, grade.text, grade.disabled]).is_equal(["Schwierigkeitsgrad", "Leicht", false])
+	for i: int in 3:
+		await _click_really("Leicht")  # gezeichnet ist sie jetzt, aber noch keine 0,4 Sekunden lang
+	assert_str(_menu._panel.title.text).is_equal("Schwierigkeitsgrad")
+	await _look()
+	await _press_enter(true)
+	await _press_enter(false)
+	assert_str(_menu._panel.title.text).is_equal("Klasse")
+	for i: int in 3:
+		await _press_enter(true, true)  # noch gedrückt
+	await _press_enter(false)
+	assert_array([_menu._panel.title.text, GameSession.class_id]).is_equal(["Klasse", ""])
+	_menu.free()
+	GameSession.slot = 1
+	GameSession.next = {"mode": "normal", "difficulty": "hard"}  # aus dem Siegfenster
+	_open()
+	await _click_really("Krieger")
+	assert_array([_menu._panel.title.text, GameSession.class_id]).is_equal(["Klasse", ""])
+	await _look()
+	await _click_really("Zurück")
+	assert_str(_menu._panel.title.text).is_equal("Schwierigkeitsgrad")
 
 
 ## „Weiterspielen“ nimmt den jüngsten Stand, der lädt, nach Datum und nicht nach Alphabet. Lädt keiner, führt „Neues Spiel“ an.

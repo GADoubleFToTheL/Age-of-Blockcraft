@@ -12,6 +12,7 @@ const LICENSES: String = "res://assets/lizenzen.txt"
 const LEFT: float = 56.0  ## dort beginnen Schriftzug und Knöpfe der ersten Seite
 const LETTERING := Vector2(520, 96)  ## größer wird der Schriftzug nicht
 const BUTTON := Vector2(320, 44)
+const FRESH: int = 400  ## Millisekunden: So lange nimmt eine eben aufgegangene Seite keinen Klick an, sonst trifft sie der zweite eines Doppelklicks
 const FAILED: String = "Das hat nicht geklappt. Starte den PC neu und versuch es noch einmal."
 const CHANGED: String = "Auf dem Platz hat sich gerade etwas geändert. Oben steht, was jetzt da ist."
 
@@ -28,6 +29,8 @@ var _status: Label
 var _back: Callable  ## dorthin führen „Zurück“ und Esc; leer auf der ersten Seite
 var _came_from: Callable = _show_home  ## von dort kam, wer gerade ein neues Spiel anlegt oder eine Klasse nachholt: erste Seite oder Liste
 var _keys: bool = false  ## zuletzt kam eine Taste, nicht die Maus: Dann zeigt der erste Knopf einer neuen Seite gleich seinen hellen Rand
+var _unseen: int = 0  ## so viele Bilder, bis die neue Seite wirklich zu sehen ist
+var _open_from: int = 0  ## ab dieser Uhrzeit in Millisekunden nimmt sie Klicks an
 
 
 func _ready() -> void:
@@ -79,10 +82,20 @@ func _ready() -> void:
 
 func _input(event: InputEvent) -> void:
 	_keys = not event is InputEventMouse
+	if event is InputEventMouseButton and event.is_pressed() and (_unseen > 0 or Time.get_ticks_msec() < _open_from):
+		get_viewport().set_input_as_handled()
 
 
-## Ab dem ersten Knopf der Seite gehen Pfeiltasten und Enter.
+## Die Zeit zählt erst, wenn die neue Seite einmal gezeichnet ist: Das allein kann bei den Figuren der Klassen länger dauern als FRESH.
+func _process(_delta: float) -> void:
+	if _unseen > 0:
+		_unseen -= 1
+		_open_from = Time.get_ticks_msec() + FRESH
+
+
+## Eine neue Seite ist da: Ab ihrem ersten Knopf gehen Pfeiltasten und Enter.
 func _focus_first(page: Node) -> void:
+	_unseen = 2
 	(page.find_children("*", "Button", true, false)[0] as Button).grab_focus(not _keys)
 
 

@@ -12,6 +12,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   (Tests, Leistungs-Probe) läuft die Welt gleich los. Zahlen: `"loading"` in `data/settings.json`. Drehbücher warten auf die Meldung „Ladebild zu“.
 - **Startbildschirm** (`main_menu.gd`): Die erste Seite (`_home`) steht frei auf der Bühne, alles andere sind Seiten in einem Fenster (`_open_page` …
   `_finish_page`). `_back` ist der eine Weg zurück, für den Knopf und für Esc. Zurück aus der Wahl des Modus geht es dorthin, woher man kam (`_came_from`).
+  Jede neue Seite geht durch `_focus_first` und nimmt danach 0,4 Sekunden keinen Klick an (`FRESH`): Sonst trifft sie der zweite eines Doppelklicks.
 - **Welt:** Es gibt zwei Rechnungen. `WorldGenerator` (Fassung 1) baut die eine Welt von früher und ändert sich nie, das prüft `tests/test_land.gd`.
   `LandGenerator` (Fassung 2) baut aus einer Zahl und `"land"` in `data/world.json` jedes Mal eine andere: bei einem neuen Spiel, wenn
   `GameSession.world_seed` über 0 ist. Das Menü setzt die Zahl noch nicht. Zahl, Richtung des Gegners und eine Kopie von `"land"` stehen danach als
