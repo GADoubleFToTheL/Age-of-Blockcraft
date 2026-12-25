@@ -16,6 +16,7 @@ uniform int plants[128]; // 1 = Bild von Stamm oder Laub
 uniform sampler2D roofs : filter_nearest, repeat_disable; // je Blocksäule Boden und Dach des Gebäudes dort (rot und grün), siehe BlockLibrary.roof_image
 uniform sampler2D trees : filter_nearest, repeat_disable; // je 8×8-Feld Mitte des Stamms (rot und grün) und Spitze (blau) seines Baums, siehe BlockLibrary.tree_image
 uniform vec2 roofs_corner; // Blocksäule des ersten Bildpunkts
+global uniform vec3 map_ground; // nachts das Blau, in dem der Boden dort liegt, am Tag weiß
 #endif
 
 varying flat int first;
@@ -85,4 +86,15 @@ void fragment() {
 	ROUGHNESS = relief.b;
 	SPECULAR = 0.3;
 	FOG = haze(place - CAMERA_POSITION_WORLD);
+#ifdef MAP
+	ALBEDO *= map_ground;
+#endif
 }
+
+#ifdef MAP
+// Das Blau liegt satt im Schatten. Im Mondlicht ist das Gras noch zu ahnen, und im Schein der Lampen hat der Boden seine eigenen Farben: So sind Häuser und
+// Fackeln warme Inseln in der Nacht
+void light() {
+	DIFFUSE_LIGHT += max(dot(NORMAL, LIGHT), 0.0) * ATTENUATION * LIGHT_COLOR / PI / pow(map_ground, vec3(LIGHT_IS_DIRECTIONAL ? 0.5 : 1.25));
+}
+#endif

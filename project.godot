@@ -312,3 +312,7 @@ haze_range={
 "type": "vec2",
 "value": Vector2(1e+06, 2e+06)
 }
+map_ground={
+"type": "color",
+"value": Color(1, 1, 1, 1)
+}
