@@ -511,7 +511,8 @@ Kommt ein Angriff, während man im Stollen ist, soll zu Hause jemand aufpassen, 
 Eine Mauer um das Dorf nützte bisher nichts, sie sperrte die eigenen Leute aus. Dafür gibt es das Tor (`gate`), auch aus „Mauerwerk“:
 
 - **Was es ist:** zwei Pfeiler, ein Dach und zwei Flügel, vier Blöcke breit, der Durchgang zwei breit und drei hoch. 30 Holz und 40 Stein, kein Platz im
-  Dorf. Die Mauer daneben setzt der Spieler selbst aus Blöcken. Ein Tor lässt sich auch mitten in eine fertige Mauer bauen.
+  Dorf. Die Mauer daneben setzt der Spieler selbst aus Blöcken. Zeigt er auf eine fertige Mauer, setzt sich das Tor
+  hinein, nicht obenauf.
 - **Wer hindurchkommt:** die Figur und ihre Leute, in beide Richtungen und auch mehrere zugleich. Für alle anderen Völker ist es eine Wand. Als Baustelle
   ist es für jeden zu. Ist die Mauer dann schon dicht, graben sich die eigenen Leute wie früher hindurch.
 - **Flügel:** Sie gehen auf, wenn jemand vom eigenen Volk näher als drei Blöcke kommt, und eine Sekunde nach dem Letzten wieder zu, beides knarrt. Stehen

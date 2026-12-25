@@ -863,7 +863,8 @@ def gate(h):
     mit Eisenbändern: eigene Knoten "leaf_left" und "leaf_right", Drehpunkt an der Angel. Die Durchfahrt ist zwei Blöcke breit und drei hoch."""
     r = h.r; wand = lambda y: 0.475 - 0.05 * y / 3.2
     for s in (-1, 1):
-        u, o = (s * 1.5 - 0.475, -0.475, s * 1.5 + 0.475, 0.475, -0.02), (s * 1.5 - 0.425, -0.425, s * 1.5 + 0.425, 0.425, 3.20); mauer(h, u, o, 4, bauch=0.010); ecksteine(h, u, o, 0.02, 3.16, hoch=(0.32, 0.48), lang=(0.36, 0.52), kurz=(0.20, 0.30), vor=0.016)
+        fuss = lambda q: (s * 1.5 - (q if s > 0 else 0.5), -q, s * 1.5 + (0.5 if s > 0 else q), q)  # außen senkrecht bis an die Mauer, sonst fällt durch den Spalt Sonne
+        u, o = (*fuss(0.475), -0.02), (*fuss(0.425), 3.20); mauer(h, u, o, 4, bauch=0.010); ecksteine(h, u, o, 0.02, 3.16, hoch=(0.32, 0.48), lang=(0.36, 0.52), kurz=(0.20, 0.30), vor=0.016)
         h.quader((s * 1.5, 3.28, 0), (1.06, 0.17, 1.06), fase=0.035, uneben=0.04); zeltdach(h, (s * 1.5, 0), [0.70, 0.50, 0.28, 0.04], [3.40, 3.70, 4.16, 4.66], reihen=4, stueck=0.36, dick=0.05)
         h.gedreht((s * 1.5, 4.60, 0), [(0.045, 0), (0.095, 0.05), (0.085, 0.11), (0.012, 0.24)], 7, "bronze", kante=30)
         for k in (1, -1): scharte(h, (s * 1.5, 1.62 + 0.10 * s, k * wand(1.7)), 0 if k > 0 else 180, 0.09, 0.46)

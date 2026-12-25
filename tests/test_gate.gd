@@ -373,7 +373,20 @@ func test_shots_pass_an_open_gate() -> void:
 		targets[0].free()
 
 
-## In einer echten Welt: Die Figur geht durch ihr Tor und mauert den Durchgang nicht zu. Der Gegner baut eins, wenn es in seinem Plan steht,
+## Zeigt man auf eine Mauer, kommt das Tor hinein, auch wenn der Boden auf einer Seite höher liegt. Quer zu ihr und auf freiem Feld steht es auf
+## dem Block, auf den man zeigt, wie jedes Haus.
+func test_a_gate_goes_into_the_wall_one_points_at() -> void:
+	for x: int in range(-5, 6):
+		_world.walls[Vector2i(x, 0)] = 3
+	for height: int in 3:
+		assert_vector(BuildMode.wall_foot(Vector3i(0, height, 0), 0, _world)).is_equal(Vector3i(0, -1, 0))
+		assert_vector(BuildMode.wall_foot(Vector3i(0, height, 0), 1, _world)).is_equal(Vector3i(0, height, 0))
+	assert_vector(BuildMode.wall_foot(Vector3i(0, -1, 5), 0, _world)).is_equal(Vector3i(0, -1, 5))
+	_world.walls[Vector2i(0, 1)] = 1
+	assert_vector(BuildMode.wall_foot(Vector3i(0, 2, 0), 2, _world)).is_equal(Vector3i(0, 0, 0))
+
+
+## In einer echten Welt: Die Figur zeigt auf eine Mauer und das Tor kommt hinein. Sie geht durch ihr Tor und mauert den Durchgang nicht zu. Der Gegner baut eins, wenn es in seinem Plan steht,
 ## und durch das kommt sie nicht.
 func test_the_figure_and_the_enemy_with_real_ground() -> void:
 	SaveGame.dir = "user://test_gate"
@@ -395,9 +408,17 @@ func test_the_figure_and_the_enemy_with_real_ground() -> void:
 			access.set_block(feet + Vector3i(x, -1, z), "dirt")
 			for y: int in 5:
 				access.remove(feet + Vector3i(x, y, z))
+		for y: int in 3:
+			access.set_block(feet + Vector3i(x, y, -4), "stone")
+	player.global_position = Vector3(feet) + Vector3(0.5, 0.0, 0.5)
+	player._place_head(player.global_position)
+	player._build_mode.set_active(true, "gate")
+	player._build_mode._process(0.0)
+	player._build_mode.set_active(false)
+	assert_vector(player._build_mode._origin).is_equal(feet + Vector3i(-2, 0, -4))
 	var data: Dictionary = _gate_data.duplicate()
 	data.erase("cost")
-	var own: Building = BuildMode.place("gate", data, feet + Vector3i(-2, 0, -4), world._village, null, access, world.get_node("Buildings"), false)
+	var own: Building = BuildMode.place("gate", data, player._build_mode._origin, world._village, null, access, world.get_node("Buildings"), false)
 	player.global_position = Vector3(feet) + Vector3(0.5, 0.05, 0.5)
 	assert_float(await _push(player, Vector3.FORWARD) + feet.z).is_greater(4.5)
 

@@ -357,7 +357,7 @@
 			1
 		],
 		"color": "#7d6a50",
-		"model": [{"part": "gate", "scale": [1.02, 1, 0.97]}],
+		"model": [{"part": "gate", "scale": [1, 1, 0.97]}],
 		"light": {"at": [0.0, 2.1, 0.95], "color": "#ffb870", "energy": 1.8, "range": 7.0},
 		"foundation": "stone",
 		"passage": [1, 2]
