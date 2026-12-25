@@ -9,6 +9,7 @@ class Driver extends "res://_schau/helfer.gd":
 	## die obere Seite, WAHL=<Kennung der Forschung> die andere, mehrere mit Komma. Magie fehlt: Kristall baut nur die Figur ab. Je Minute steht da,
 	## was gerade zu erforschen ist, und am Ende je Zeitalter, wie viele Minuten lang nichts offen war oder etwas offen, aber noch nicht bezahlbar.
 	## FUNDE=<Minuten> dazu: So lange nach dem Rauch hat die Figur die Kiste geöffnet, für jeden Fund aus world.json. Ohne Angabe holt sie keine.
+	## EILIG=1 dazu: Es spart auf den Aufstieg, sobald nichts mehr zu erforschen ist. Sonst baut es vorher alles aus HAEUSER, auch Soldaten für Eisen.
 	## Am Ende steht für den Tag und jede Nacht, wie oft die Sammler weit weg vom Lager waren.
 	var w: Node; var ai: AiVillage; var en: Village; var raids: int = 0
 	func _count(list: Array, key: String) -> Dictionary:
@@ -44,16 +45,18 @@ class Driver extends "res://_schau/helfer.gd":
 		var plan: Array = []; var techs: Dictionary = ResearchTree.filter_techs(w._village.research.get_techs(), false)
 		var baum: Array = ResearchTree.layout(techs, ResearchTree.ages_of(techs)).keys(); var wahl: String = OS.get_environment("WAHL")
 		var gewaehlt: Dictionary = {}  # Gruppe -> Forschung
+		var eilig: bool = OS.get_environment("EILIG") != ""
 		for id: String in baum:
 			var gruppe: String = techs[id].get("choice", "")
 			if gruppe != "" and (not gewaehlt.has(gruppe) or id in wahl.split(",")): gewaehlt[gruppe] = id
 		for alter: int in HAEUSER:
-			if alter > 1: plan.append({"advance": alter})
+			if alter > 1 and not eilig: plan.append({"advance": alter})
 			var neu: Array = baum.filter(func(id: String) -> bool: return int(techs[id]["age"]) == alter and gewaehlt.get(techs[id].get("choice", ""), id) == id)
 			var haus: Array = HAEUSER[alter].filter(func(h: Array) -> bool: return w._buildings_data.has(h[0]) or w._units_data.has(h[0]))  # in älteren Ständen fehlt manches
 			for i: int in maxi(haus.size(), neu.size()):
 				if i < haus.size(): plan.append({"build" if w._buildings_data.has(haus[i][0]) else "train": haus[i][0], "count": haus[i][1]})
 				if i < neu.size(): plan.append({"research": neu[i]})
+				if eilig and i == neu.size() - 1 and alter < HAEUSER.size(): plan.append({"advance": alter + 1})
 		return plan
 	func _spieler(wa: WorldAccess) -> AiVillage:
 		var kopf := AiVillage.new(); kopf.name = "Spieler"; w.add_child(kopf)
