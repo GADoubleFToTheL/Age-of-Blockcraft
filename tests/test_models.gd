@@ -127,6 +127,15 @@ func test_no_building_flickers() -> void:
 			_check("Gebäude '%s'" % id, Building.build_model(buildings[id]["model"]), true)
 
 
+## Was bei den Funden steht, kennt buildings.json nicht.
+func test_no_find_flickers() -> void:
+	var world: Dictionary = GameData.load_json(GameData.WORLD_PATH)
+	_check("Das Lager der Funde", Building.build_model(world["find_site"]["model"]), true)
+	for id: String in world["finds"]:
+		if world["finds"][id].has("site"):
+			_check("Fund '%s'" % id, Building.build_model(world["finds"][id]["site"]["model"]), true)
+
+
 func test_no_unit_or_class_flickers() -> void:
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
 	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]

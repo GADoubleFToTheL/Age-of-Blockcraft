@@ -617,6 +617,12 @@ func test_finds_data() -> void:
 		for unit_id: String in find.get("guards", {}):
 			assert_bool(int(find["guards"][unit_id]) > 0 and float(units.get(unit_id, {}).get("damage", 0.0)) > 0.0) \
 				.override_failure_message(name + "Wache '%s' kämpft nicht" % unit_id).is_true()
+		var site: Dictionary = find.get("site", world["find_site"])
+		assert_array(site.keys()).override_failure_message(name + "am Lager fehlt etwas").contains(["size", "model", "solid", "fire", "chest", "light"])
+		assert_float(site["size"][0]).override_failure_message(name + "der Platz ist nicht quadratisch").is_equal(site["size"][2])
+		var model: Node3D = auto_free(Building.build_model(site["model"]))
+		assert_object(model).override_failure_message(name + "ein Teil des Modells fehlt").is_not_null()
+		assert_object(model.find_child("lid", true, false)).override_failure_message(name + "die Kiste hat keinen Deckel").is_not_null()
 	assert_float(world["guard"]["watch"]).is_between(1.0, Finds.APART)
 	assert_bool(Color.html_is_valid(world["guard"]["cloth"])).is_true()
 	var smoke: Array = world["find_smoke"]
