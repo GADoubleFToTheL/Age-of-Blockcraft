@@ -395,6 +395,10 @@ Vorher Sand 1,66 / 1,67, 1,66 / 1,64; Schnee Dämmerung 1,77 / 1,88; Wiese 1,39 
 ## Sand und Schnee bei Nacht (0 Uhr), damit man Sand nicht als Schnee liest: Sand vorher / jetzt, Schnee (gleich geblieben)
 Augenhöhe 102,108,126 / 105,107,111, Schnee 111,127,169. Karte 110,128,157 / 123,126,129, Schnee 115,147,205. Gleich hell, nur der Blaustich ist weg: Leute auf Sand
 heben sich vorher wie jetzt 1,45- / 1,40-fach ab. "night_grey" 0,3 statt 0,55 half nur aus Augenhöhe und machte die Wiese grün
+## Dorf in der Karte, echtes Spiel, mittlere Helligkeit des ganzen Bilds (Dorf zwischen Wald, Wiese und Sand, drei Fackeln)
+Mittag 119,6, Nacht 57,3, Dämmerung 62 bis 64, Frühlicht 58 bis 63: Es wird nie dunkler als in der Nacht. Umschalten zwischen Figur (75,5) und Karte ohne Aufblitzen
+Bevor die Belichtung die tiefe Sonne mitrechnete, fiel sie kurz vor der Nacht auf 52, bei 56 in der Nacht (andere Welt)
+Grenzen für die nächste Prüfung: Nacht nicht unter 54, Dämmerung und Frühlicht nicht unter der Nacht desselben Laufs. „Nie unter 68“ galt für den grauen Boden von früher
 ## Treppe in den Fels bei Tag, Mittel des Bilds auf Stufe 1, 2, 3, 4, 5, 7, 10, 13, 16 (von 101 vor dem Eingang)
 vorher 96, 56, 48, 46, 58, 77, 91, 89, 91; jetzt 96, 88, 82, 81, 81, 78, 73, 71, 72
 ## Nur der Himmel, bildfüllend 960x540, Prozessorzeit je Bild mit einem Faden (LP_NUM_THREADS=1), Mitte aus 9 Wechseln zu je 12 Bildern, vorher / jetzt
