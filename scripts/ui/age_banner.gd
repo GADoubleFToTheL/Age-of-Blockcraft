@@ -6,6 +6,7 @@ extends Control
 
 signal gone
 
+const CLOTH: Texture2D = preload("res://assets/ui/banner.png")  ## gleich beim Start geladen: Erst beim Klick kostete es rund 50 ms
 const AREA := Vector2(560, 200)
 const TOP: float = 104.0  ## endet bei 304, das Fadenkreuz bleibt frei
 const TEXT := Rect2(40, 20, 480, 148)  ## zwischen Rundholz und Saum; breiter darf eine Zeile samt Bild nicht sein (test_data)
@@ -27,7 +28,7 @@ func _init(age: Dictionary) -> void:
 	offset_right = AREA.x / 2.0
 	offset_top = TOP
 	offset_bottom = TOP
-	var cloth: TextureRect = WindowFrame.image(load("res://assets/ui/banner.png"), 0.0)
+	var cloth: TextureRect = WindowFrame.image(CLOTH, 0.0)
 	cloth.size = AREA
 	add_child(cloth)
 	var lines := VBoxContainer.new()
