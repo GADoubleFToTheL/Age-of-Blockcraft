@@ -108,7 +108,7 @@ def rohr(von, bis, t20):  # Druckstoß aus dem Rohr: ein tiefer Ton, der in den 
 def rollen(von, v):  # Nachrollen: ein Stück Donner, langsamer, dumpf, weich dahinter
     x = lp(speed(cut(L(B+'thunder_01'), von, von + 1.3, 1.0), v), 450); return x * np.minimum(np.arange(len(x)) / (.15 * SR), 1) ** 2
 def kanone(knall, v, bauch, bv, von, bis, donner_ab):  # harter Knall, tiefer Stoß, Rollen; ohne den zweiten Berg der Explosion, denn die folgt beim Einschlag
-    return mix((klang(lp(schlag(knall, v), 6000), .02, .14), 0, 0), (rohr(von, bis, .26), -3, .001), (klang(lp(schlag(bauch, bv), 1400), .03, .22), -4, .004), (rollen(donner_ab, .82), -9, .12))
+    return mix((klang(lp(schlag(knall, v), 6000), .02, .14), 0, 0), (rohr(von, bis, .22), -6, .001), (klang(lp(schlag(bauch, bv), 1400), .03, .22), -2, .004), (rollen(donner_ab, .82), -9, .12))
 def tor(angel, von, v, qp, riegel, blatt, bv, eisen, ev):  # Riegel springt, die Angel knarrt, solange das Tor schwingt (0,45 s, wie GATE_SWING_SECONDS), dann schlägt das schwere Blatt an und das Eisen klirrt dumpf nach
     q = lp(hp(speed(cut(L(A + angel), von, von + .44 * v, .01), v), 150), 1600); q *= np.sin(np.pi * np.linspace(.06, .97, len(q))) ** .7
     return mix((klang(lp(schlag(riegel, .8), 5000), .02, .1), -7, 0), (q, qp, .015), (klang(lp(schlag(blatt, bv), 3500), .06, .3), 0, .43), (klang(lp(schlag(eisen, ev), 5000), .03, .22), -5, .435))
@@ -126,7 +126,7 @@ def portal_anfang():  # Stoß eines riesigen Horns auf D (147 Hz, fast eine Okta
         ph = 2 * np.pi * np.cumsum(146.83 * 2 ** ((cent + zittern(5, 3) - 60 * np.exp(-s / .04)) / 1200)) / SR; ph -= ph[int(.6 * SR)]  # bei 0,6 s ziehen alle drei gleich, vorher und nachher schweben sie gegeneinander
         for k in range(1, 17): horn += np.sin(k * ph) * (.7 if k == 1 else 1) * 10 ** (-(k - 1) * (6 - 4.3 * b) / 20) * b
     luft = lp(hp(g.standard_normal(n), 500), 2500) * np.interp(t, (0, .012, .06, .2, 1.35, 2.2), (0, 1, .8, .25, .4, 0))
-    summen = sum(np.sin(2 * np.pi * 73.417 * (i + 1) * t + i) * 10 ** (db / 20) for i, db in enumerate((-2, 0, -7, -12))) * np.interp(t, (0, .7, 2.0, 2.8, 4.65), (0, 0, 1, .7, 0)) ** 2
+    summen = sum(np.sin(2 * np.pi * 73.417 * (i + 1) * t + i) * 10 ** (db / 20) for i, db in enumerate((-2, 0, -5, -9))) * np.interp(t, (0, .7, 2.0, 2.8, 4.65), (0, 0, 1, .7, 0)) ** 2
     x = mix((horn, 0, 0), (luft, -20, 0), (summen, -13, 0))
     raum = g.standard_normal(int(1.3 * SR)) * 10 ** (-np.arange(int(1.3 * SR)) / (.45 * SR)); raum[:int(.018 * SR)] = 0; raum = lp(hp(raum, 150), 1500)
     m = n + len(raum); h = np.fft.irfft(np.fft.rfft(x, m) * np.fft.rfft(raum / np.sqrt((raum ** 2).sum()), m), m)[:n]
