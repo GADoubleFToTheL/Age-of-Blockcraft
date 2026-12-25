@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode skip_vertex_transform, shadows_disabled;
+render_mode skip_vertex_transform;
 // Splitter: Den ganzen Flug rechnet die Grafikkarte, das Programm sagt nur, wo, wohin und wann er losfliegt (Effects._throw).
 #include "res://assets/skylight.gdshaderinc"
 #include "res://assets/sky/haze.gdshaderinc"
@@ -28,7 +28,7 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = by_night(COLOR.rgb * texture(pictures, vec3(UV, picture)).rgb);
+	ALBEDO = block_by_night(COLOR.rgb * texture(pictures, vec3(UV, picture)).rgb);
 	EMISSION = COLOR.rgb * COLOR.a * 2.0; // Funken glühen
 	AO = skylight(place);
 	ROUGHNESS = 1.0;

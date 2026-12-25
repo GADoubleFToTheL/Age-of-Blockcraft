@@ -200,7 +200,7 @@ func test_everything_in_the_hand_looks_like_the_world_around() -> void:
 					if shader == Models.near(Models.FLAME_SHADER):  # nur eine Flamme leuchtet von selbst
 						flames += 1
 						continue
-					assert_bool(shader.code.contains("ALBEDO = by_night(")).override_failure_message("'%s' ist nachts zu bunt" % id).is_true()
+					assert_bool(shader.code.contains("by_night(")).override_failure_message("'%s' ist nachts zu bunt" % id).is_true()
 					assert_bool(Array(shader.code.split("\n")).any(func(line: String) -> bool: return line.contains("AO = ") and line.contains("skylight("))).override_failure_message(
 						"'%s' leuchtet im Dunkeln" % id).is_true()
 	assert_int(flames).is_equal(1)  # die der Fackel: ohne Models.FLAME bliebe sie starr

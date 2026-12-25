@@ -287,6 +287,11 @@ static func spread(direction: Vector3, degrees: float, a: float, b: float) -> Ve
 	return direction.rotated(side, deg_to_rad(degrees) * a).rotated(direction, TAU * b).normalized()
 
 
+## Gibt dieser Block die doppelte Menge? Was jemand gebaut hat, nie: Setzen und Abbauen brächte sonst Blöcke aus dem Nichts.
+func _is_lucky(position: Vector3i, amount: int, fits: bool) -> bool:
+	return not world.is_built(position) and drop_amount(amount, _player.stat("luck", 0.0, fits), randf()) > amount
+
+
 func _mine_step(position: Vector3i, delta: float) -> void:
 	var block: Dictionary = _blocks.get(_block_name_at(position), {})
 	var problem: String = _dig_problem(position, block)
@@ -302,7 +307,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	if not harvest and _mining_progress == 0.0:
 		hint.emit(_tool_problem(block))
 	if _mining_progress == 0.0:  # einmal je Block würfeln
-		_lucky = not drop.is_empty() and drop_amount(drop["amount"], _player.stat("luck", 0.0, fits), randf()) > drop["amount"]
+		_lucky = not drop.is_empty() and _is_lucky(position, drop["amount"], fits)
 	if _lucky and not drop.is_empty():
 		var doubled: Dictionary = {"item": drop["item"], "amount": drop["amount"] * 2}
 		if has_room_for_drop(_inventory, doubled):
