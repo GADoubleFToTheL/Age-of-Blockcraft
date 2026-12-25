@@ -71,7 +71,9 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   untereinander. Den Stand („12/50“) kennt sie bei `people`, `block` und `enemy`. Was `"enemy": true` hat, fehlt in der friedlichen Welt, die Art
   `find` in der Welt von früher.
 - **Funde** (`finds.gd`, nur mit `LandGenerator`): `"finds"` in `data/world.json` sagt, wann was wo auftaucht, `"find_site"`, wie ein Lager aussieht (`"model"`
-  und `"solid"` wie bei einem Gebäude, dazu `"fire"` und `"chest"`). Ein Fund kann unter `"site"` ein eigenes nennen. `state` steht so im Spielstand
+  und `"solid"` wie bei einem Gebäude, dazu `"fire"` und `"chest"`). Ein Fund kann unter `"site"` ein eigenes nennen, so das Alte Portal: sein Modell
+  und darin das Teil `camp`, von dem Zelt, Feuer, Kiste und Deckel kommen. Je größer der Platz, desto eher landet er in einer fremden Landschaft (7 × 7 Blöcke: in
+  20 Welten nie, 9 × 9: zweimal). `state` steht so im Spielstand
   (`"finds"`): Wer dort fehlt, ist noch nicht aufgetaucht, ohne `"at"` gibt es in dieser Welt keinen Platz für ihn. `tick` sucht den Platz über viele Bilder
   (je Bild eine Säule von 16 × 16 Blöcken, die Höhen der fernen kennt noch niemand) und stellt jedes Lager aus `state` hin, auch nach dem Laden. Ein Lager
   ist ein `Building` ohne Volk: Es steht in `Village.landmarks`, eine Liste für alle Völker, und damit in `all_buildings`. Angreifen und benutzen lässt es sich

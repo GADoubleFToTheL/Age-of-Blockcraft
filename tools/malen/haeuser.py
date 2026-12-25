@@ -1235,8 +1235,9 @@ def camp(h):
 
 
 def old_portal(h):
-    """Altes Portal: derselbe Steinring wie great_portal (gleiche Linien, gleiche Zeichen), vor langer Zeit zerbrochen und tot. Das rechte Horn greift noch über die Lücke, das linke ist auf halber Höhe gebrochen, sein oberes Stück liegt davor im Boden.
-    Kristalle erloschen oder abgeschlagen, Moos auf allem, was nach oben zeigt, Ranken am Horn. Nichts leuchtet, nichts trägt Volksfarbe. Unter dem Ring und vorn rechts ist Platz für das Teil camp (in data/world.json)."""
+    """Altes Portal: derselbe Steinring wie great_portal (gleiche Linien, gleiche Zeichen), vor langer Zeit zerbrochen und tot. Das große Horn greift noch über die Lücke, das andere ist auf halber Höhe gebrochen, sein oberes Stück liegt davor im Boden.
+    Kristalle erloschen oder abgeschlagen, Moos auf allem, was nach oben zeigt, Ranken am Horn. Nichts leuchtet, nichts trägt Volksfarbe. Unter dem Ring und vorn rechts ist Platz für das Teil camp (in data/world.json).
+    Man sieht den Ring von hinten (am Ende halb gedreht): So steht das große Horn links, und der Rauch vom Feuer rechts steigt durch die Lücke, statt es zu verdecken. Darum heißt bis dahin „vorn“ minus z."""
     r = h.r; h.grund = (3.5, 3.5); mitte = v3(0, -0.2, -2.2); q = np.radians(np.arange(8) * 45 + 22.5); bruch = v3(1, 0.97, 0.90); MOOS = (v3(0.43, 0.66, 0.34), v3(0.58, 0.84, 0.44), v3(0.78, 1.0, 0.58))
     fx, fy, fw, fh, px = FELDER["fels"]; tx, ty, tw, th, _ = FELDER["tuch"]
 
@@ -1300,26 +1301,30 @@ def old_portal(h):
     # Platte: dieselben acht Steine, verkantet und abgesackt
     for x0, x1, (h0, k0), (h1, k1) in ((-3.44, -1.76, (0.05, 5), (0.10, -7)), (-1.74, 0.02, (0.05, 1), (0.035, -1)), (0.04, 1.80, (0.04, -1), (0.055, 1)), (1.82, 3.44, (0.06, -4), (0.08, 5))):
         for z0, z1, hoch, kipp in ((-3.44, -2.24, h0, k0), (-2.20, -1.04, h1, k1)): a, b = np.radians(kipp), np.radians(kipp * 0.6); h.quader(((x0 + x1) / 2, hoch - 0.12, (z0 + z1) / 2), (x1 - x0 - 0.04, 0.24, z1 - z0 - 0.03), achsen=[(COS(a), SIN(a), 0), (-SIN(a), COS(a), 0), (0, SIN(b), COS(b))], feld="fels", fase=0.05, uneben=0.10, ohne="u", farbe=np.clip(v3(0.84, 0.83, 0.86) * (1 + r.normal() * 0.07), 0, 1))
-    # Rechtes Horn: steht noch, ein Stein ist verrutscht
-    steine(rechts, 0, 6); von = len(h.stuecke); steine(rechts, 6, 7); c = rechts[0][6]; stellen(h, von, -c); stellen(h, von, c + v3(0.05, 0.01, 0.07), um_y=9, um_x=4); steine(rechts, 7, 11); [zeichen(rechts, i, nr) for nr, i in enumerate((2, 4, 7))]; riss(rechts, 3, [(0.15, 0.30), (0.05, 0.16), (0.11, 0.02), (-0.04, -0.12), (0.02, -0.30)]); riss(rechts, 5, [(-0.12, 0.28), (-0.02, 0.10), (-0.10, -0.04), (0.03, -0.26)], -1)
-    moos(rechts, 4.6, 10.6, 0.07); moosfuss(rechts, 0.55, -60, 1)
-    # Linkes Horn: auf halber Höhe gebrochen
-    von = len(h.stuecke); steine(links, 0, 6, oben=np.array([-0.02, -0.26, -0.10, -0.24, 0.10, 0.34, 0.12, 0.30])); [zeichen(links, i, 3 + nr) for nr, i in enumerate((2, 4))]; riss(links, 5, [(0.10, 0.12), (0.00, 0.02), (0.07, -0.12), (-0.06, -0.24), (-0.03, -0.34)]); riss(links, 3, [(0.10, 0.30), (0.0, 0.12), (0.08, -0.06), (-0.05, -0.28)], -1); am(links, 0.36, 160, 0.88, 0.19, 1.6, 1); moosfuss(links, 0.75, 150, 1); fuss = links[0][0]; stellen(h, von, -fuss); stellen(h, von, fuss + v3(0.19, -0.04, 0), um_z=4.5, um_x=-2)
+    # Großes Horn: steht noch, ein Stein ist verrutscht
+    ring = len(h.stuecke)
+    steine(rechts, 0, 6); von = len(h.stuecke); steine(rechts, 6, 7); c = rechts[0][6]; stellen(h, von, -c); stellen(h, von, c + v3(0.05, 0.01, -0.07), um_y=9, um_x=4); steine(rechts, 7, 11); [zeichen(rechts, i, nr) for nr, i in enumerate((2, 4, 7))]; riss(rechts, 3, [(0.15, 0.30), (0.05, 0.16), (0.11, 0.02), (-0.04, -0.12), (0.02, -0.30)], -1); riss(rechts, 5, [(-0.12, 0.28), (-0.02, 0.10), (-0.10, -0.04), (0.03, -0.26)])
+    moos(rechts, 4.6, 10.6, 0.07); moosfuss(rechts, 0.55, 60, 1)
+    # Das andere: auf halber Höhe gebrochen, der Bruch fällt nach vorn ab
+    von = len(h.stuecke); steine(links, 0, 6, oben=np.array([0.30, 0.12, 0.34, 0.10, -0.24, -0.10, -0.26, -0.02])); [zeichen(links, i, 3 + nr) for nr, i in enumerate((2, 4))]; riss(links, 5, [(0.10, 0.12), (0.00, 0.02), (0.07, -0.12), (-0.06, -0.24), (-0.03, -0.34)], -1); riss(links, 3, [(0.10, 0.30), (0.0, 0.12), (0.08, -0.06), (-0.05, -0.28)]); am(links, 0.36, -160, 0.88, 0.19, 1.6, 1); moosfuss(links, 0.75, -150, 1); fuss = links[0][0]; stellen(h, von, -fuss); stellen(h, von, fuss + v3(0.19, -0.04, 0), um_z=4.5, um_x=-2)
     # Das abgebrochene Stück: drei Steine mit dem dritten Zeichen, dahinter die Spitze. Es liegt so da, wie es gefallen ist
+    a0 = len(h.stuecke)
     for a, b, unten, oben, nach, dreh in ((6, 9, np.array([0.0, 0.2, 0.1, -0.1, 0.1, 0.0, 0.2, 0.1]), np.array([0.1, -0.1, 0.05, 0.2, 0.0, -0.1, 0.1, 0.15]), (-2.05, 0.31, 1.55), (-46, -58, 30)), (8, 10, np.array([0.1, 0.0, 0.1, 0.0, 0.1, 0.05, 0.0, 0.1]), None, (2.72, 0.13, 2.72), (-8, -50, 200))):
         von = len(h.stuecke); steine(links, a, b, unten, oben); c = zug(links[0][(a + b) // 2], links[0][(a + b + 1) // 2], 0.5)
         if a == 6: zeichen(links, 7, 5); am(links, 0.80, 165, 0.62, 0.14, 0.6, 0.5); moos(links, 6.2, 7.5, 0.05, auf=eins(v3(-0.65, 0.70, 0.10)), offen=0.70)
         stellen(h, von, -c); stellen(h, von, nach, um_z=dreh[0], um_x=dreh[1], um_y=dreh[2])
+    liegt = h.stuecke[a0:]; del h.stuecke[a0:]
     # Kristalle an denselben Stellen
-    for t, dreh, lang, dick, kipp, ganz in ((0.24, 52, 0.66, 0.17, 2.6, 0.5), (0.50, 8, 0.92, 0.19, 1.3, 1), (0.70, 20, 0.80, 0.15, 0.6, 0.35), (0.42, 62, 0.66, 0.12, 1.0, 0.45)): am(rechts, t, dreh, lang, dick, kipp, ganz)
-    for fuss, spitze, dick, ganz in (((1.62, 0.12, 0.62), (1.40, 1.36, 0.80), 0.22, 0.45), ((-1.70, 0.12, 0.60), (-1.44, 1.10, 0.84), 0.20, 1), ((-2.10, 0.12, 0.90), (-2.36, 0.92, 1.10), 0.15, 0.4), ((-1.80, 0.12, -0.72), (-1.60, 1.02, -0.92), 0.18, 0.5), ((1.80, 0.12, -0.72), (1.62, 1.20, -0.90), 0.20, 1)): kristallrest(fuss, spitze, dick, ganz)
-    # Moospolster, wo die Steine in den Boden gehen
-    for x, z, b, hh, t, ton in ((-3.02, -1.42, 0.8, 0.26, 0.5, 1), (-2.0, -1.55, 0.7, 0.22, 0.5, 2), (2.9, -2.95, 0.9, 0.26, 0.5, 1), (-2.62, 1.36, 0.9, 0.26, 0.5, 1), (-1.35, 1.35, 0.7, 0.20, 0.4, 2), (3.0, 2.66, 0.6, 0.16, 0.45, 1)): polster(x, z, b, hh, t, ton)
-    # Ranken: eine am linken Horn hinauf, drei hängen frei vom rechten
+    for t, dreh, lang, dick, kipp, ganz in ((0.24, -52, 0.66, 0.17, 2.6, 0.5), (0.50, -8, 0.92, 0.19, 1.3, 1), (0.70, -20, 0.80, 0.15, 0.6, 0.35), (0.42, -62, 0.66, 0.12, 1.0, 0.45)): am(rechts, t, dreh, lang, dick, kipp, ganz)
+    for fuss, spitze, dick, ganz in (((1.62, 0.12, -0.62), (1.40, 1.36, -0.80), 0.22, 0.45), ((-1.70, 0.12, -0.60), (-1.44, 1.10, -0.84), 0.20, 1), ((-2.10, 0.12, -0.90), (-2.36, 0.92, -1.10), 0.15, 0.4), ((-1.80, 0.12, 0.72), (-1.60, 1.02, 0.92), 0.18, 0.5), ((1.80, 0.12, 0.72), (1.62, 1.20, 0.90), 0.20, 1)): kristallrest(fuss, spitze, dick, ganz)
+    # Ranken hängen frei vom großen Horn
     W, d, X, Z, L = rechts
-    for i, lang in ((7.2, 0.7), (7.8, 1.75), (8.25, 1.1), (9.6, 0.8)): p = v3(*[np.interp(i, np.arange(12), W[:, j]) for j in range(3)]) + v3(0, -np.interp(i, np.arange(12), d) * 0.6, 0.10); ranke([p, p + v3(0.05, -lang * 0.4, 0.04), p + v3(-0.05, -lang * 0.75, 0.0), p + v3(0.04, -lang, 0.03)], max(4, round(lang * 6)), 0.024, 0.20)
+    for i, lang in ((7.2, 0.7), (7.8, 1.75), (8.25, 1.1), (9.6, 0.8)): p = v3(*[np.interp(i, np.arange(12), W[:, j]) for j in range(3)]) + v3(0, -np.interp(i, np.arange(12), d) * 0.6, -0.10); ranke([p, p + v3(0.05, -lang * 0.4, 0.04), p + v3(-0.05, -lang * 0.75, 0.0), p + v3(0.04, -lang, 0.03)], max(4, round(lang * 6)), 0.024, 0.20)
     for ton in range(3):
         P = np.array([p for t, p in blaetter if t == ton]).reshape(-1, 3); k = np.arange(0, len(P), 4)[:, None]; F = np.concatenate([k + [0, 1, 2], k + [0, 2, 3], k + [0, 2, 1], k + [0, 3, 2]]); T = np.array([(0.3, 0.9), (0.8, 0.5), (0.3, 0.1), (0.0, 0.5)]) * 44 + [tx + tw * 0.62, ty + th * 0.4]; h.netz(P, F, T[F % 4], "haus", 20, MOOS[ton] * v3(0.68, 0.70, 0.56))
+    stellen(h, ring, -mitte); stellen(h, ring, mitte, um_y=180); h.stuecke += liegt
+    # Moospolster, wo die Steine in den Boden gehen
+    for x, z, b, hh, t, ton in ((-3.02, -1.42, 0.8, 0.26, 0.5, 1), (-2.0, -1.55, 0.7, 0.22, 0.5, 2), (2.9, -2.95, 0.9, 0.26, 0.5, 1), (-2.62, 1.36, 0.9, 0.26, 0.5, 1), (-1.35, 1.35, 0.7, 0.20, 0.4, 2), (3.0, 2.66, 0.6, 0.16, 0.45, 1)): polster(x, z, b, hh, t, ton)
 
 
 HAEUSER = {"hut": (hut, 11), "storehouse": (storehouse, 23), "smithy": (smithy, 31), "study": (study, 41), "smelter": (smelter, 53), "bloomery": (bloomery, 61), "crystal_shrine": (crystal_shrine, 73), "rune_table": (rune_table, 83), "workbench": (workbench, 97), "barracks": (barracks, 103), "powder_mill": (powder_mill, 113),
