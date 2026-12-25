@@ -130,16 +130,25 @@ def stick():
 STROH = [Material(c, gloss=0.10, tight=12, grain=maser(1, 0.06), grain_by=0.25, edge=0.55) for c in (["#3c2712", "#8a6527", "#c29a48", "#e6c878", "#fbeab4"], ["#432c14", "#9d7731", "#d6b460", "#f3da94", "#fff4cc"], ["#4d3417", "#ad8639", "#e6c877", "#fbe8ad", "#fffadf"])]
 
 
+def stalks(ways, radii, low, high):
+    """Viele aufrechte Halme auf einmal, jeder unten und oben gerade abgeschnitten. Gemessen wird in der Höhe des Punktes, quer zur Neigung des Halms: zehnmal so schnell wie tube() für jeden."""
+    y = np.linspace(-1.2, 1.2, 49); centre = np.array([[np.interp(y, w[:, 1], w[:, k]) for k in (0, 2)] for w in ways]); lean = np.gradient(centre, y[1] - y[0], axis=2); lean /= np.sqrt(1 + (lean ** 2).sum(1, keepdims=True))
+    table = np.concatenate([centre, lean], 1).transpose(2, 1, 0).astype(F); r, low, high = (np.array(v, F) for v in (radii, low, high))
+    def part(p):
+        s = np.clip((p[:, 1] + 1.2) * 20, 0, 47.99); i = s.astype(int); t = (s - i).astype(F)[:, None, None]; c = table[i] * (1 - t) + table[i + 1] * t; x, z = p[:, :1] - c[:, 0], p[:, 2:] - c[:, 1]
+        return np.maximum(np.sqrt(np.maximum(x * x + z * z - (x * c[:, 2] + z * c[:, 3]) ** 2, 0)) - r, np.maximum(p[:, 1:2] - high, low - p[:, 1:2])).min(1)
+    return lambda p: np.concatenate([part(q) for q in np.array_split(p, len(p) // 20000 + 1)])
+
+
 def straw():
     """Bündel Stroh, in der Mitte mit einem gedrehten Halm gebunden: oben und unten spreizen sich die Halme verschieden weit, glatt abgeschnitten. Ohne Ähren, sonst läse man Getreide."""
     r = np.random.default_rng(21); halme = [[], [], []]; n = 46
     for i in range(n):
         w = i * 2.399963; k = np.sqrt((i + 0.5) / n); quer = np.array((np.cos(w), np.sin(w) * 0.62)) * k; oben, unten = quer * r.uniform(0.50, 0.66), quer * r.uniform(0.42, 0.56); mitte = quer * 0.205; l1, l2 = r.uniform(0.84, 1.10), r.uniform(0.80, 1.06)
-        l = curve([(unten[0], -l2, unten[1]), (unten[0] * 0.60, -0.46, unten[1] * 0.60), (mitte[0], 0.0, mitte[1]), (oben[0] * 0.60, 0.46, oben[1] * 0.60), (oben[0], l1, oben[1])], False, 4); dick = r.uniform(0.036, 0.048)
-        halme[i % 3].append(near(common(tube(l, dick), lambda p, a=-l2 + 0.02, b=l1 - 0.02: np.maximum(p[:, 1] - b, a - p[:, 1])), l[0], l[-1], 0.46))
+        l = curve([(unten[0], -l2, unten[1]), (unten[0] * 0.60, -0.46, unten[1] * 0.60), (mitte[0], 0.0, mitte[1]), (oben[0] * 0.60, 0.46, oben[1] * 0.60), (oben[0], l1, oben[1])], False, 4); halme[i % 3].append((l, r.uniform(0.036, 0.048), -l2 + 0.02, l1 - 0.02))
     kern = melt(0.06, rod((0, -0.55, 0), (0, 0, 0), 0.17, 0.14), rod((0, 0, 0), (0, 0.55, 0), 0.14, 0.18)); taille = cylinder((0, -0.14, 0), (0, 0.14, 0), 0.225, 0.225)
     band = near(lash(taille, (0, 0.0, 0), (0.10, 1, 0.05), 0.066, 2, strands=9, seed=4), (0, 0, 0), radius=0.42); enden = [near(tube(curve(p, False, 5), np.linspace(0.046, 0.028, 16)), p[0], p[-1], 0.25) for p in ([(0.10, 0.02, 0.25), (0.26, 0.10, 0.33), (0.42, 0.06, 0.36), (0.54, -0.07, 0.36)], [(0.10, 0.00, 0.25), (0.22, -0.10, 0.34), (0.27, -0.26, 0.38), (0.25, -0.40, 0.38)])]
-    return [(near(kern, (0, -0.6, 0), (0, 0.6, 0), 0.34), mit(STROH[0], grain=maser(1, 0.05, 3), grain_by=0.7))] + [(union(*h), m) for h, m in zip(halme, STROH)] + [(union(band, ball((0.12, 0.01, 0.26), 0.080), *enden), mit(STROH[2], grain=maser(0, 0.05)))], "werkzeug"
+    return [(near(kern, (0, -0.6, 0), (0, 0.6, 0), 0.34), mit(STROH[0], grain=maser(1, 0.05, 3), grain_by=0.7))] + [(stalks(*zip(*h)), m) for h, m in zip(halme, STROH)] + [(union(band, ball((0.12, 0.01, 0.26), 0.080), *enden), mit(STROH[2], grain=maser(0, 0.05)))], "werkzeug"
 
 
 def copper_ore():
