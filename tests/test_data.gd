@@ -236,6 +236,9 @@ func test_trained_units() -> void:
 	for building_id: String in buildings:
 		if String(buildings[building_id].get("opens", "")) == "training":
 			assert_array(TrainWindow.units_at(building_id, units)).override_failure_message("In '%s' wird niemand ausgebildet" % building_id).is_not_empty()
+		if buildings[building_id].has("ranged"):  # Turm
+			for key: String in ["damage", "attack_range", "attack_cooldown", "projectile_speed", "hit_radius"]:
+				assert_float(float(buildings[building_id].merged(buildings[building_id]["ranged"]).get(key, 0.0))).override_failure_message("'%s': '%s' fehlt" % [building_id, key]).is_greater(0.0)
 	var soldiers: int = 0
 	for unit_id: String in units:
 		var unit: Dictionary = units[unit_id]
