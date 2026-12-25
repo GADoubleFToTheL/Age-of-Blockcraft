@@ -353,8 +353,8 @@ func test_the_camp_stands_in_the_way() -> void:
 	var world: Node = _world_with("camp")
 	var camp: Building = world._finds._camps["camp"]
 	for village: Village in world._villages:
-		assert_array(village.all_buildings()).contains([camp])
-	assert_array(Combat.targets_of(world._villages)).not_contains([camp])
+		assert_array(village.all_buildings()).contains_same([camp])
+	assert_array(Combat.targets_of(world._villages)).not_contains_same([camp])
 	assert_str(BuildMode.site_problem(camp.origin, Vector3i(3, 3, 3), world._village, null)).is_equal("Hier steht schon etwas")
 	var blocked: Dictionary = Building.blocked_columns([camp])
 	var column: Callable = func(x: float, z: float) -> Vector2i:  # ab der Mitte des Lagers, vorn ist +z
@@ -364,6 +364,20 @@ func test_the_camp_stands_in_the_way() -> void:
 		assert_bool(blocked.has(column.call(place.x, place.y))).override_failure_message("%s ist frei" % place).is_true()
 	for place: Vector2 in [Vector2(1, -2), Vector2(1, 1), Vector2(1, 2), Vector2(-1, 2), Vector2(2, 1)]:
 		assert_bool(blocked.has(column.call(place.x, place.y))).override_failure_message("%s ist zu" % place).is_false()
+
+
+## Es verdeckt, was dahinter liegt: Durch Zelt und Kiste zielt und gräbt man nicht, zwischen ihnen schon. Angreifen kann man es nicht.
+func test_the_camp_hides_the_ground_behind_it() -> void:
+	var world: Node = _world_with("camp")
+	await _ground(world, "camp")
+	var camp: Building = world._finds._camps["camp"]
+	var interaction: BlockInteraction = world._player._interaction
+	assert_object(interaction.pointed_voxel()).is_not_null()
+	assert_object(interaction.pointed_thing(interaction.pointed_voxel())).is_same(camp)
+	assert_bool(interaction._in_attack_reach(camp)).is_false()
+	world._player._camera.look_at(camp.to_global(Vector3(1.6, -camp.size.y / 2.0, 1.6)))
+	assert_object(interaction.pointed_voxel()).is_not_null()
+	assert_object(interaction.pointed_thing(interaction.pointed_voxel())).is_null()
 
 
 ## Der fünfte Fund (Altes Portal) soll nur ein Eintrag in den Daten sein: eigenes Aussehen, größerer Platz, andere Beute.
@@ -390,15 +404,20 @@ func test_a_new_find_is_only_data() -> void:
 func _world_with_guards(left: Dictionary) -> Node:
 	var world: Node = _world_with("robbers", {"left": left})
 	world._ai.set_process(false)
-	for i: int in 900:
-		if world._world_access.is_area_loaded(world._finds._camps["robbers"].get_aabb().grow(2.0)):
-			break
-		await get_tree().process_frame
+	await _ground(world, "robbers")
 	_think(world)
 	for guard: Villager in world._finds._robbers.units:
 		guard.set_physics_process(false)  # sie stehen dort, wo der Test sie hinstellt, und tun nur, was er sagt
 		guard.order_stop()
 	return world
+
+
+## Wartet, bis das Gelände um das Lager da ist.
+func _ground(world: Node, id: String) -> void:
+	for i: int in 900:
+		if world._world_access.is_area_loaded(world._finds._camps[id].get_aabb().grow(2.0)):
+			break
+		await get_tree().process_frame
 
 
 func _think(world: Node) -> void:
@@ -515,7 +534,7 @@ func test_robbers_are_a_third_people() -> void:
 	first.health = 1.0
 	first.global_position = world._player.global_position + Vector3(2, 0, 0)
 	world._player.abilities.use(2)
-	assert_array(robbers.units).not_contains([first])
+	assert_array(robbers.units).not_contains_same([first])
 	assert_float(hero.xp - before).is_equal(first.max_health * float(hero._config["experience"]["enemy"]))
 	assert_int(own.counts["enemy"]).is_equal(1)
 	# Kampfmusik

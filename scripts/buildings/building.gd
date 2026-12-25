@@ -48,6 +48,7 @@ var _recipe_time: float = 0.0  ## Sekunden seit Beginn des laufenden Durchgangs
 var _paid: float = 0.0  ## so viel Leben ist schon bezahlt, aber noch nicht repariert
 var _shot_left: float = 0.0  ## Sekunden, bis ein Turm wieder schießt oder Ausschau hält
 var _health_bar: MeshInstance3D
+var _solid: Array[AABB] = []  ## seine festen Teile in der Welt, wenn man zwischen ihnen hindurchgehen kann ("solid")
 var _gaps: Array[Vector2i] = []  ## Spalten (x, z) seines Grundrisses, durch die man gehen kann ("solid")
 
 
@@ -113,6 +114,7 @@ func _open_up() -> void:
 		body.shape = shape
 		body.position = _spot([part[0], part[4] / 2.0, part[1]])
 		add_child(body)
+		_solid.append(transform * AABB(body.position - shape.size / 2.0, shape.size))
 	for x: int in range(origin.x, origin.x + size.x):
 		for z: int in range(origin.z, origin.z + size.z):
 			var at: Vector3 = transform.affine_inverse() * Vector3(x + 0.5, origin.y, z + 0.5)
@@ -416,6 +418,11 @@ func get_aabb() -> AABB:
 ## Kasten zum Zielen: so hoch wie das, was man sieht (ein Modell kann höher sein als "size").
 func get_aim_aabb() -> AABB:
 	return AABB(Vector3(origin), Vector3(size.x, _top, size.z))
+
+
+## Woraus der Kasten zum Zielen besteht: Bei einem offenen Gebäude sind es nur die festen Teile.
+func get_aim_parts() -> Array[AABB]:
+	return [get_aim_aabb()] if _solid.is_empty() else _solid
 
 
 ## Spalten (x, z), in denen ein Gebäude steht -> Vector2i(unterste Höhe, oberste Höhe + 1). Für die Wegsuche.
