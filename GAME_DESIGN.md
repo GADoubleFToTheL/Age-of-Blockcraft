@@ -84,7 +84,7 @@ Gilt für dich und das Gegner-Volk gleich:
 - Das Gegner-Volk verzichtet auf Wartende, wenn es für jedes Lager schon zwei Sammler hat. Sonst könnten die Sammler immer neu
   gebauter Lager seinen Soldaten mit der Zeit alle Plätze wegnehmen, und es griffe nicht mehr an.
 - Fehlen ihm Sammler, bildet es sie in seiner Hütte nach, bevor es weiterplant: nur so viele, wie seine Lager mitgebracht haben. Seine
-  Angriffe warten nicht darauf.
+  Angriffe warten nicht darauf (gemessen auf „Mittel“: Vier von 18 waren nach 24 Sekunden ersetzt, der nächste Angriff kam pünktlich).
 
 ## 3. Zwei Fortschrittswege
 
@@ -404,7 +404,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Einheiten kosten Holz, Bronze, Eisen und Schießpulver. Nahrung gibt es nicht.
 - Die KI nutzt keine Magie.
 - Die KI bekommt nichts geschenkt (`help_per_minute` ist leer). Erze findet sie nur mit Glück beim Graben. Die Eisenzeit erreicht
-  sie im Modus Normal auf „Mittel“ nach 22 bis 28 Minuten, auf „Schwer“ nach 19 bis 28, auf „Leicht“ nach 40 bis 51.
+  sie im Modus Normal auf „Mittel“ nach 20 bis 28 Minuten, auf „Schwer“ nach 19 bis 28, auf „Leicht“ nach 39 bis 51.
 
 **Stand Etappe 16 (stärkeres Gegner-Volk, umgesetzt; alle Zahlen gelten für „Mittel“):**
 - Vorher kamen immer nur drei Keulenkämpfer, denn die Sammler standen sich im Weg und der Bauplan wartete stur auf jeden
@@ -486,6 +486,9 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   Wehrt er sich zuerst gegen den Anführer, hat es noch 1550 bis 2350 Leben, mauert er sich daneben ein, rund 2200. Läuft er nur ums Lager
   herum und schlägt zu (der schnellste Weg), sind es 1050 bis 1550. Wer so weitermacht, gewinnt doch noch: auf „Leicht“ nach 21 bis 26
   Minuten und rund 20 Niederlagen.
+- Nachgemessen zu 3.2, vorher und nachher je ein Lauf auf „Leicht“ und „Schwer“: Derselbe Magier kam jedes Mal gar nicht bis ans Lager, es
+  hatte in Minute 15 noch 3100 bis 3200 Leben. Vorher war dann kaum noch jemand vom Gegner übrig. Jetzt, wo er Verluste ersetzt, sind es
+  8 bis 12 Sammler und 3 bis 4 Keulenkämpfer.
 - Mit Soldaten geht es (nur der Anführer daheim, die Figur hilft nicht mit): acht Schwertkämpfer brauchen rund 40 Sekunden, vier 80, sechs
   Speerträger 106, zehn Keulenkämpfer 111. Mit acht Keulenkämpfern dauert es rund drei Minuten und ist knapp (einer von sechs Läufen ging
   verloren). Sechs verlieren immer, denn er kommt alle 30 Sekunden mit vollem Leben wieder.
