@@ -134,6 +134,39 @@ func test_the_defeated_fall_with_the_ground() -> void:
 	assert_float(figure.global_position.y).is_equal(-3.0)
 
 
+## Wen eine Rakete besiegt, der liegt im Krater und steckt nicht in dessen Wand.
+func test_the_defeated_lie_in_the_crater() -> void:
+	var own := Village.new(1)
+	var foe := Village.new(1)
+	own.enemies = [foe]
+	var stuck: Array[String] = []
+	for x: float in [-1.0, -0.4, 0.0, 0.4, 1.0]:
+		_lay_ground()
+		for cell: Vector3i in _world.solid.keys():
+			for deep: int in [1, 2, 3]:
+				_world.solid[cell + Vector3i.DOWN * deep] = "dirt"
+		var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+		add_child(unit)
+		unit.global_position = Vector3(0.5 + x, 0.0, 0.5)
+		unit.setup(SOLDIER, "", null, foe)
+		foe.units.append(unit)
+		Explosion.blast(Vector3(0.5, 0.0, 0.5), 99.0, {"crater": 1.6}, null, _world, own)
+		var figure: Figure = _lying()[0]
+		for tween: Tween in get_tree().get_processed_tweens():
+			tween.custom_step(1.0)
+		figure._animations.advance(2.0)
+		for i: int in 60:
+			_effects._process(1.0 / 60.0)
+		for mesh: MeshInstance3D in _meshes(figure):
+			var middle: Vector3 = mesh.global_transform * mesh.get_aabb().get_center()
+			if mesh.name != "iron_sword" and _world.is_solid(Vector3i(middle.floor())):  # die Waffe darf in der Erde stecken
+				stuck.append("Abstand %.1f: %s bei %.1v (%s)" % [x, mesh.name, middle, figure._shown])
+		figure.free()
+		_effects._fallen.clear()
+	assert_array(stuck).is_empty()
+	own.enemies.clear()
+
+
 func test_only_so_many_lie_around() -> void:
 	var figures: Array[Figure] = []
 	for i: int in 40:

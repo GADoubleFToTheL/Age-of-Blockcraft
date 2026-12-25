@@ -270,8 +270,8 @@ TAG, NACHT UND DUNKLE STOLLEN (neu)
   Zeigst du auf eine Wand, steht sie unten davor, an ein Haus passt sie
   nicht. Ein kurzer Klick mit der linken Maustaste nimmt sie wieder mit.
   Man läuft einfach hindurch. Deine Leute graben nicht unter
-  ihr. Gräbst du selbst den Boden darunter weg oder baust ein Haus darüber,
-  ist sie verloren.
+  ihr. Gräbst du selbst den Boden darunter weg, kommt sie mit ins Inventar.
+  Baust du ein Haus darüber, ist sie verloren.
 - Zu dunkel? Esc, "Einstellungen", "Allgemein": Regler "Helligkeit".
 - Unter der Erde wird es dunkel: hinter dem Eingang nach und nach, nach
   fünf Blöcken ganz. Deine Figur trägt schon im Einstieg von selbst Licht.

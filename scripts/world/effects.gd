@@ -150,8 +150,12 @@ static func fall(figure: Figure) -> void:
 	var free: Array = [0.0, PI / 2.0, -PI / 2.0, PI].filter(func(turn: float) -> bool:  # nach hinten, zur Seite, notfalls nach vorn
 		return _node._has_room(figure.global_position, figure.global_basis.z.rotated(Vector3.UP, turn)))
 	figure.collapse("slump" if free.is_empty() else "die")
-	if not free.is_empty():
-		figure.create_tween().tween_property(figure, "rotation:y", figure.rotation.y + free[0], TURNING)
+	var turning: Tween = figure.create_tween().set_parallel()
+	if free.is_empty():  # in die Mitte des Lochs, sonst steckten Arm und Bein in der Wand
+		turning.tween_property(figure, "position:x", floorf(figure.position.x) + 0.5, TURNING)
+		turning.tween_property(figure, "position:z", floorf(figure.position.z) + 0.5, TURNING)
+	else:
+		turning.tween_property(figure, "rotation:y", figure.rotation.y + free[0], TURNING)
 	var fallen := Fallen.new()
 	fallen.figure = figure
 	_node._fallen.append(fallen)
