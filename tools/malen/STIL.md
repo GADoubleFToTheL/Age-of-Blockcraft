@@ -21,31 +21,54 @@ Es füllt ein Fünftel bis ein Drittel des Blocks mit zwei bis vier Stücken, ni
 | Gras oben | `#67a145` | 0,02 | kurze flache Halme, wechselnde Richtung |
 | Lehm | `#d6ae81` | 0,02 | blasser Ocker in weichen, leicht fallenden Schichten, je Block drei gebogene Fingerrillen oder ein feines Rissnetz, halb so viel Relief wie sonst |
 | Erde | `#855e46` | 0,04 | runde Krumen in ungleichen Nestern, dazwischen Ruhe, breite feuchte Stellen, höchstens ein Kiesel |
+| Sand | `#dfc58f` | 0,02 | drei lange Windwellen je Block, die sich gabeln, enden und stellenweise ganz verlaufen |
+| Waldboden | `#66653f` | 0,04 | braune Nadelstreu, darauf Inseln aus runden Moospolstern. Beide sind gleich hell, sie trennt nur der Farbton |
+| Schnee | `#dee8ee` | 0,01 | wenige flache Wehen mit hellem Kamm und bläulichem Schatten, kein Glitzer. An Kanten hängen ein, zwei breite Wülste |
 | Stein | `#928d88` | 0,06 | kantige Platten übereinander, große laufen über die Blockecken, Fugen am Rand halb so dunkel |
 | Laub, Rinde | `#316f2f`, `#755440` | 0,10 und 0,15 | Blätter in drei Lagen, nur ein Büschel je Block voll im Licht; senkrechte Risse |
+| Tanne, verschneit | `#2c5f4d` | 0,10 | gezackte Zweige an brauner Rippe, der Schnee liegt auf dem oberen Drittel |
+| Pappel, Schirmbaum | `#578c42`, `#79864a` | 0,09 | helle Herzblätter an hängenden Stielen; kleine ledrige Blätter in dichten Büscheln |
 | Holz (Schnitt) | `#b3865a` | 0,22 | Jahresringe |
 | Erze im Stein | je Erz eigene | 0,17 bis 0,36 | wenige große Stücke in der Mitte |
+| Bretter | `#a37950` | 0,10 | drei ungleich breite, von Hand gehobelte Bretter, je Block höchstens ein Stoß mit Holznägeln |
+| Lehmputz | `#dccba8` | 0,01 | ruhigste Wand von allen: flache Kellenzüge im Bogen, einzelne Strohhalme, ein Haarriss |
+| Fachwerk | `#9f8468` | 0,44 | dunkle Balken um Putz, die Strebe je Fassung andersherum: Im Schachbrett ergeben sie große V |
+| Ziegel | `#965a48` | 0,20 | fünf Reihen ungleich langer Ziegel, helle Fugen, ab und zu ein dunkel gebrannter |
+| Bruchstein | `#9e9483` | 0,11 | wenige große, viele kleine Feldsteine, der Mörtel ist heller als sie |
+| Stroh, oben | `#ad8847`, `#aa8546` | 0,09 | hängende Strähnen in zwei Lagen mit spitzen Fransen; oben liegende Bündel unter zwei Haselruten |
+| Schindeln | `#7d543c` | 0,13 | vier Reihen, ungleich breit, unten rund abgenutzt, ab und zu eine graue |
+| Pflaster | `#999187` | 0,12 | kleine Kopfsteine in Bögen, die Fugen dunkel und sandig |
 
-Vorschläge für später: Bretter `#a67c52` (0,10, breite Bretter mit kräftigen Fugen, dunkler als Lehm), Ziegel `#94483a` (0,10, dunkler und röter als Lehm, helle Fugen),
-Sand `#dcc58f` (0,02, lange weiche Wellen), Schnee `#dfe8ee` (0,015, Schatten bläulich), Nadelwald `#2f6550` (0,15, kühler und dunkler als Laub).
+**Gebautes** hat eine feste Ordnung, darum zählt der Blockrand doppelt. Fugen liegen nie genau darauf, sonst zieht jede Kante einen harten Strich: Die fünfte Ziegelreihe, die unterste Schindelreihe
+und die obere Strohlage laufen darüber hinweg. Balken liegen mittig auf der Kante, zwei Nachbarn ergeben einen ganzen. Mauern unterscheidet die Fuge: hell und warm beim Bruchstein, dunkel beim Pflaster, keine beim gewachsenen Stein.
+
+**Glas** (`glass.png`, 256 Punkte, durchsichtig, eine Fassung, kein Relief): vier Rauten in Blei, rundum ein schmaler Holzrahmen. Rahmen und Blei decken ganz, jede Scheibe ist ein wenig anders gefärbt und bricht die zwei Lichtstreifen
+an ihrer Bleirute. Vorschlag für den Shader: `tools/bau/welt/neu/glass.gdshader`.
+
 Zwei Materialien, die nebeneinander vorkommen, unterscheiden sich in Graustufen um mindestens 15 von 255 oder deutlich im Farbton.
 
 **Fassungen:** zwei bis sechs je Bild, immer eine gerade Zahl oder genau eine. Der Shader verteilt gerade und ungerade wie ein Schachbrett: Kein Bild liegt neben sich selbst,
 ab vier Fassungen auch nicht zwei Blöcke weiter in derselben Reihe oder Spalte. Die meisten ruhig, eine anders, höchstens eine mit etwas Besonderem.
 Was den Rand berührt, ist in allen gleich (`scatter`, `pave`), Auffälliges bleibt innen.
-Doppelblatt (`wide=2`, für Stein, Erde, Lehm): zwei Blöcke nebeneinander, gerade und ungerade Fassung mit eigenem Rand. Dieselbe Randform kommt erst zwei Blöcke weiter wieder.
+Doppelblatt (`wide=2`, für alle Böden und Wände): zwei Blöcke nebeneinander, gerade und ungerade Fassung mit eigenem Rand. Dieselbe Randform kommt erst zwei Blöcke weiter wieder.
 Dafür verlangt `scatter` in allen Blättern dieselbe Anzahl; ausdünnen erst danach und nur innen.
 Am Rand ist das Bild genauso hell, dicht und scharf wie in der Mitte. Keine Randzeile oder -spalte liegt mehr als eine Helligkeitsstufe unter dem Bildmittel
 (Spalte „Saum“ in `messen.py`, Test `block_pictures`), dafür sorgt `flatten(rows=True)`.
 Über den Rand ragen mittelgroße Formen, große nur von Hand gesetzt (`BROAD`): Kleine an den Ecken zählt man in jeder Reihe mit. Formen genau umfahren (`reach`).
 Von weitem zählt das Auge alles, was als Ganzes heller, dunkler oder bunter ist als der Rest. Solche Ausreißer stauchen (`calm`, `tanh` in `grass_sheets`).
 Wiederholung (`messen.py`: rechts, unten, schräg) bei Böden und Wänden unter 0,3, 0,3 und 0,65, im Foto unter 0,45. Rinde, Grasseite und Erze haben eine feste Ordnung und liegen höher.
-Ränder unter 2,0, bei Bild und Relief (Test `block_pictures`). Zusammen höchstens 128 Fassungen (belegt 67), sonst `variants[128]` in `blocks.gdshader` und den Test in `test_world.gd` anheben.
+Ränder unter 2,0, bei Bild und Relief (Test `block_pictures`). Zusammen höchstens 128 Fassungen (belegt 67, mit allen Bildern der neuen Welt 149), sonst `variants[128]` in `blocks.gdshader` und den Test in `test_world.gd` anheben.
+
+**Wasser** (`water.png`, 512 Punkte, läuft in alle Richtungen um) ist kein Bild, sondern Maß für einen Shader: Rot und Grün Neigung runder Wellen, Blau das Netz aus Lichtlinien,
+das die Sonne auf den Grund wirft, Alpha weiche Flecken für den Schaum am Ufer. Von oben klar und türkis, flach gesehen spiegelt es den Himmel. Beim Einlesen muss `process/fix_alpha_border` aus sein,
+sonst ändert Godot die Farben dort, wo Alpha klein ist. Vorschlag für den Shader: `tools/bau/welt/neu/water.gdshader`.
 
 **Würfel fürs Inventar** (`CUBES`, `wuerfel.py`): Block-Bild und gemalte Höhe liegen auf einem echten Würfel im Studio der Gegenstände (`STIL_BILDER.md`).
 Jede Seite zeigt nur gut die Hälfte des Block-Bilds, sonst sind Krumen und Platten in 40 Punkten zu klein. Der Würfel muss in 24 Punkten neben Brettern, Stock und Holz
 ohne Text zu erkennen sein: Erde an den Krumen, Lehm an drei schräg gezogenen Fingerspuren und runden Kanten. Vorn oben und in der Mitte eine helle Kante (`kante`), Fugen
 scharf mit heller Unterkante (`scharf`), sonst wirken sie neben den Werkzeugen weich. Erde ist im Würfel absichtlich heller als im Block, das Feld ist dunkel.
+Schwierige Paare trennt je ein Merkmal: Sand gelb mit einer Windwelle über die Kante, Putz fast weiß mit Haarriss, Bruchstein wenige große Steine in hellem Mörtel (`lighter_joints`), Pflaster viele kleine mit dunklen Fugen,
+Schindeln in Reihen statt Maserung. Glas steht vor gemaltem Himmelblau (`window`), durchsichtig wäre es im dunklen Feld ein schwarzes Loch.
 
 **Häufige Fehler**
 - Braun mit waagerechten Strichen liest jeder als Holz, drei gerade Rillen als drei Bretter: Erde bekommt keine Maserung, die Schichten im Lehm fallen schräg und verlaufen.
@@ -58,6 +81,12 @@ scharf mit heller Unterkante (`scharf`), sonst wirken sie neben den Werkzeugen w
 - Kühles Dunkelgrau. Im Schatten der Grube bleiben von Rot, Grün, Blau etwa 51, 57, 70 %: Stahlblau wird marineblau, darum ist am Feuerstein nur der Glanz kühl.
 - Helle Dreiecke, spitze Splitter, ein dicker Knoten mit dünnem Hals: Das Auge macht Krallenspuren, Vögel und Füchse daraus. Brocken höchstens anderthalbmal so lang wie breit.
 - Graue Töne kippen beim Drehen des Farbwinkels ins Olive. Bei Grau die Abstände in OKLab fest angeben (`GREYS`).
+- Viele schmale Schneezungen sehen aus wie ein Spitzendeckchen, einzelne Kissen wie Watte. Mulden mit hartem Rand sind Fußspuren.
+- Nadeln als Fächer liest man als Palme oder Ginkgo: Eine Tanne ist ein Zweig mit Rippe und kurzen Zacken. Hängen Blätter in waagerechten Reihen, werden Girlanden daraus.
+- Kellenstriche mit Umriss rundherum sehen aus wie Blätter. Putz bekommt nur die Schattenseite eines Bogens.
+- Strähnen mit geradem Anfang: Wo die Lage darüber eine Lücke hat, sieht man einen Schlitz. Der Anfang taucht weich unter (`stalk`).
+- `window` reicht nur knapp einen halben Block weit. Was von Rand zu Rand läuft, braucht eine Bahn (`level`, `upright`), sonst fehlt am Rand eine Spalte.
+- Kronen mit mehr als 0,10 Kontrast: Aus zehn Blöcken Entfernung wird aus den Blättern Körnung.
 - Nur das einzelne Bild ansehen. Entscheidend ist die Wand aus gemischten Fassungen: nah, aus der Ferne, in Graustufen, in der Karte.
 
 ## Figuren
@@ -189,6 +218,19 @@ Stein-, Bronze- und Pulverzeit erkennt man am Material: erst Stroh, Häute, Lehm
 - Balkenenden und verdeckte Seiten weglassen, die man aus einem anderen Winkel doch sieht. `BLICKE="loch"` zählt sie und legt Bilder ab,
   jeder Fleck größer als eine Schindelfuge ist ein Fehler.
 
+## Pflanzen
+
+`pflanzen.py` baut Gras, Blumen, Farn, Pilze, Schilf und Steinchen als kleine Modelle (`assets/blocks/<name>.glb`) mit einem gemeinsamen Bild (`plants.png`, 512 Punkte, Felder mit 12 Punkten Rand).
+Jede Pflanze steht im Umkreis 0,44 um die Mitte ihrer Zelle, ist niedriger als 0,95 und hat höchstens 40 Dreiecke (Schilf 60, Gras 28), das prüft das Skript.
+
+- **Halme und Blätter sind gebogene, spitze Flächen**, die von der Mitte nach außen fallen. Nie zwei gekreuzte Bilder, nie durchsichtige Löcher im Bild: Der Umriss ist gebaut, die Feinheit gemalt.
+- Beleuchtet wird jede Pflanze wie der Boden darunter (Normale nach oben) und sie dreht sich zufällig. Licht ist darum so gemalt, dass es aus jeder Richtung stimmt: Fuß dunkel und kühl, Spitze hell und warm,
+  eine Hälfte des Blatts dunkler. Eine Blüte liest man als Schale, weil ihre Mitte dunkel ist und zwei ihrer Blätter tiefer liegen.
+- **Merkmale:** Mohn vier runde Blätter um eine dunkle Mitte, Glockenblume hängt am Bogen und hat drei helle Zipfel, Margerite gelber Knopf, Farn Wedel aus kleinen Wedeln, Steinpilz dicker Stiel unter braunem Hut
+  (nie rot mit Punkten), Schilf mit samtigen Kolben, dürres Gras struppig und strohfarben.
+- Halme verschieden weit um ihre Achse drehen, sonst sind von einer Seite alle dünn wie ein Strich.
+- Vorschlag für den Shader (Drehung, Wind, Verschwinden ab 48 Blöcken, kein Schatten): `tools/bau/welt/neu/plants.gdshader`.
+
 ## Fackel
 
 `fackel.py` baut das Modell aus den Bauteilen und dem Bild der Häuser, `assets/blocks/flame.gdshader` malt und bewegt die Flamme, `torch()` in `ausruestung.py` malt das Bild
@@ -202,6 +244,14 @@ Ihr Merkmal ist der oben gespaltene Ast: Er hält das Feuer wie eine Hand. Ein g
 - Direkt unter der Flamme muss es dunkel sein (Pech). Vor hellem Holz und Seil verliert sie ihren unteren Rand.
 - Seil um etwas herum: Das Seilfeld läuft um den Ring (`rund="u"`), jede Windung ist ein eigener Ring. Längs aufgelegt sieht es aus wie zerknülltes Papier.
 - Die Steine lehnen am Ast und fallen nach außen ab. Senkrecht daneben sehen sie aus wie Becher.
+
+## Laterne
+
+`laterne.py` baut das Modell (`assets/blocks/lantern.glb`, höchstens 300 Dreiecke) aus Bauteilen und Bild der Häuser, `lantern()` in `ausruestung.py` malt das Bild fürs Inventar.
+Man erkennt sie am spitzen Blechdach mit Ring über vier leuchtenden Scheiben, 0,42 breit und 0,72 hoch: neben der Fackel gedrungen, eckig und ruhig statt flackernd.
+- Die Kerze ist auf jede Scheibe gemalt. So sieht man sie von allen Seiten, ohne dass Glas durchsichtig sein muss.
+- **Glut:** rund um die Flamme Honiggelb, zum Rand hin Bernstein und Orange, nur Kerze und Flamme blasser. Ist die Scheibe selbst schon hellgelb, verschwindet die Kerze und es bleibt eine Glühbirne.
+- Scheiben und Kerze sind die Fläche `glow`: Sie leuchten mit der Farbe des Bilds, die Eckfarbe färbt sie nicht. Alles andere ist dunkles Eisen, damit das Licht der hellste Punkt bleibt.
 
 ## Himmel
 

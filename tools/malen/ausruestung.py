@@ -1,4 +1,4 @@
-"""Waffen und Ausrüstung: zwölf Bilder. python3 ausruestung.py macht alle und das Blatt, python3 ausruestung.py bow nur eines.
+"""Waffen und Ausrüstung: dreizehn Bilder. python3 ausruestung.py macht alle und das Blatt, python3 ausruestung.py bow nur eines.
 Schusswaffen sind waagerecht gebaut (Mündung bei +x, unten ist -y), die Kamera WAFFE legt sie schräg wie das Werkzeug."""
 from werkstoffe import *
 from werkstoffe import _auftreffen, _vec3, _ziel
@@ -303,7 +303,32 @@ def torch():
     n = faehigkeiten.GR; out = leuchten(finish(c, a, None, n, 0.016, 0.35), "#ff9a3c"); out.save(_ziel("items/torch") if n == 256 else os.path.join(PROBE, "torch_probe.png"), optimize=True)
 
 
-ALLE_BILDER = ["bow", "arrow", "pistol", "machine_gun", "rocket_launcher", "bullets", "rocket", "bronze_armor", "iron_armor", "leather_pouch", "backpack", "torch"]
+class Scheibe(Material):
+    """Glas vor einer Kerze: rund um die Flamme blassgelb, zum Rand hin Bernstein, davor hell die Kerze. Malt auf die Seiten, die nach vorn und nach rechts zeigen."""
+    FLAMME = -0.22  # Höhe der Flamme
+
+    def colour(self, v, p):
+        q = np.where(np.abs(p[:, 2]) > np.abs(p[:, 0]), p[:, 0], -p[:, 2]); y = p[:, 1] - self.FLAMME; weit = np.sqrt((q / 0.36) ** 2 + (np.where(y > 0, y / 0.56, y / 0.66)) ** 2); farben = np.array([oklab(rgb(c)) for c in ("#fff3b4", "#ffdc72", "#ffb53e", "#ee8420", "#b9541a")])
+        lab = np.stack([np.interp(weit, [0.10, 0.42, 0.78, 1.05, 1.35], farben[:, i]) for i in range(3)], -1); kerze = stufe(np.abs(q) - 0.125, 0.012, -0.012) * stufe(y, -0.115, -0.15); wachs = oklab(rgb("#fbd68a")) + np.stack([0.05 * stufe(-q, -0.02, 0.08) - 0.06 * stufe(q, 0.0, 0.10) + 0.05 * stufe(y, -0.34, -0.14), 0 * q, 0 * q], -1)
+        saum = stufe(np.abs(np.abs(q) - 0.132), 0.020, 0.006) * stufe(y, -0.10, -0.14); lab = lab + (wachs - lab) * kerze[:, None]; lab[:, 0] -= 0.10 * saum; docht = stufe(np.abs(q + 0.012 * np.sin(y * 20)) - 0.014, 0.008, -0.008) * stufe(np.abs(y + 0.09), 0.045, 0.035)
+        t = np.clip((y + 0.075) / 0.36, 0, 1); flamme = 0.080 * np.clip(np.sin(np.pi * t ** 0.62), 0, 1) ** 0.9 - np.abs(q - 0.018 * np.sin(5 * t)); hell = stufe(flamme, -0.004, 0.014) * (t > 0) * (t < 1); lab = lab + (oklab(rgb("#fffbe2")) - lab) * hell[:, None]
+        return lab + (oklab(rgb("#5c2a16")) - lab) * (docht * (1 - 0.4 * hell))[:, None]
+
+
+def vierkant(profil):
+    """Körper mit quadratischem Querschnitt: profil = (halbe Breite, Höhe) von unten nach oben. Fuß, Glas und Dach der Laterne."""
+    q, h = np.array(profil).T
+    return lambda p: np.maximum((np.maximum(np.abs(p[:, 0]), np.abs(p[:, 2])) - np.interp(p[:, 1], h, q)) * 0.62, np.maximum(p[:, 1] - h[-1], h[0] - p[:, 1]))
+
+
+def lantern():
+    """Laterne wie das Modell in laterne.py, alles eine Spur kräftiger: Fuß, vier Streben, spitzes Dach mit Ring, hinter dem Glas eine brennende Kerze."""
+    fuss = vierkant([(0.53, -1.0), (0.55, -0.93), (0.54, -0.90), (0.40, -0.80)]); streben = union(*[rod((a * 0.335, -0.86, b * 0.335), (a * 0.425, 0.24, b * 0.425), 0.052) for a, b in ((-1, 1), (1, 1), (1, -1), (-1, -1))]); glas = vierkant([(0.300, -0.88), (0.385, 0.22)])
+    dach = vierkant([(0.50, 0.17), (0.585, 0.175), (0.575, 0.235), (0.335, 0.40), (0.175, 0.60), (0.115, 0.72)]); knauf = ball((0, 0.735, 0), (0.105, 0.06, 0.105)); oese = ring((0, 0.875, 0), (0.25, 0, 1), 0.105, 0.036); blech = mit(STAHL_DUNKEL, labs=STAHL_DUNKEL.labs * [[1.2], [1.15], [1.0], [0.86], [0.84]], edge=1.0)
+    return [(fuss, blech), (streben, blech), (glas, Scheibe(["#5a2a10", "#fff0b0"], gloss=0.10, tight=30, edge=0, dirt=0)), (union(dach, knauf), blech), (oese, blech)], "behaelter", dict(leuchtet="#ffb648", fuelle=0.84)
+
+
+ALLE_BILDER = ["bow", "arrow", "pistol", "machine_gun", "rocket_launcher", "bullets", "rocket", "bronze_armor", "iron_armor", "leather_pouch", "backpack", "torch", "lantern"]
 
 if __name__ == "__main__":
     start = time.time()

@@ -110,7 +110,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `python3 tools/malen/{rohstoffe,werkzeug,ausruestung,faehigkeiten}.py [namen]` | Bilder der Gegenstände und Fähigkeiten: als Körper gerechnet und beleuchtet, rund eine Minute je Bild. Stil in `tools/malen/STIL_BILDER.md`, Übersicht danach in `/tmp/aob/malen/` |
 | `python3 tools/malen/figuren.py [namen]` | Einheiten, Klassen, Waffen und Werkzeug malen: Modell und Bild, zwei bis vier Minuten je Figur, `--probe` in einer Minute nur zum Ansehen. Werkbank dazu: `huellen.py`, Stil in `tools/malen/STIL.md` |
 | `python3 tools/malen/himmel.py` | Wolken und Mond malen, wenige Sekunden. Das Wolkenbild trägt Umriss und Neigung statt Farben, das Licht rechnet `sky.gdshader`. Stil in `tools/malen/STIL.md` |
-| `python3 tools/malen/fackel.py` | Modell der Fackel, eine Sekunde. Es nutzt Bauteile und Bild der Häuser: nach jeder Änderung an `hausblatt.py` neu starten, sonst sitzen Holz und Stein falsch |
+| `python3 tools/malen/pflanzen.py` | Pflanzen und Steinchen: neun Modelle und ihr gemeinsames Bild `plants.png`, zwei Sekunden. Prüft dabei Größe und Zahl der Dreiecke. Stil in `tools/malen/STIL.md`, „Pflanzen“ |
+| `python3 tools/malen/{fackel,laterne}.py` | Modell der Fackel und der Laterne, je eine Sekunde. Sie nutzen Bauteile und Bild der Häuser: nach jeder Änderung an `hausblatt.py` neu starten, sonst sitzen Holz, Stein und Eisen falsch |
 | `tools/schauen.sh <name> tools/schau/figuren.gd 400` | alle Einheiten (blau und rot) und Klassen in acht festen Blicken, dazu gemessen, wie viel dunkler sie im Schatten sind. Einzelne Blicke mit `BLICKE="1 7"`, einzelne Figuren groß mit `ATELIER="clubman mage*"` |
 | `tools/schauen.sh <name> tools/schau/hand.gd 1500` | die Hand der Ich-Sicht bei jeder Klasse und jeder Art von Gegenstand, im Gehen, Springen, Fallen und Schießen, dazu Sprung und Fall von außen. Mit `EXTRA="--fixed-fps 60"`, einzelne Blicke mit `BLICKE="tafel sprung"` |
 | `tools/schauen.sh <name> tools/schau/wirkung.gd 900` | Treffer, Besiegte, roter Bildrand, Niederlage, Abbau, Explosion und Geschosse als Bildfolgen mit festen Zeiten. Mit `EXTRA="--fixed-fps 60"`, einzelne mit `BLICKE="treffer tod"` |
@@ -224,7 +225,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Umgebungslicht ist eine feste Farbe, nicht der Himmel: Sonst ist Stein im Schatten hellblau. Was nur ohne Sonne dunkler sein soll, gehört im Shader in
   `AO` (so die festen Seitenhelligkeiten der Blöcke). Das trifft allein das Umgebungslicht, Sonne und Lampen zeichnen ihre Kanten selbst.
 - Block-Bilder: 256 breit, Fassungen untereinander, dazu `<name>_n.png` als Relief (rot und grün Neigung, blau Rauheit). Jedes Bild hat eine gerade Zahl
-  von Fassungen oder genau eine, zusammen höchstens 128 (`variants[128]` in `assets/blocks/blocks.gdshader`), belegt sind 67.
+  von Fassungen oder genau eine, zusammen höchstens 128 (`variants[128]` in `assets/blocks/blocks.gdshader`), belegt sind 67. Die Bilder der neuen Welt
+  liegen schon bereit, mit ihnen sind es 149. `water.png` und `glass.png` zählen nicht mit: Sie sind durchsichtig,
+  haben kein Relief und gehören zu eigenen Shadern (`tools/malen/STIL.md`, „Wasser“ und „Glas“).
   Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
 - In der Karte fehlt jeder Baum, der ein Gebäude verdeckt, samt seinem Schatten: `map_view.gd` malt Boden- und Dachhöhe jedes Gebäudes und die Bäume
   rundum in zwei Bilder (`roof_image` und `tree_image` in `block_library.gd`), und eine zweite Fassung des Block-Shaders (`#ifdef MAP`) sieht nach, ob
