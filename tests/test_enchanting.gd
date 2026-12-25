@@ -61,7 +61,7 @@ func test_wrong_item_and_research_lock_and_missing_cost() -> void:
 	assert_str(_problem(1, "sharpness")).is_equal("Passt nicht zu diesem Gegenstand")
 	_research.researched.erase("rune_lore_2")
 	assert_bool(_enchant(0, "sharpness")).is_true()
-	assert_str(_problem(0, "sharpness")).is_equal("Braucht Runenkunde II")
+	assert_str(_problem(0, "sharpness")).is_equal("Braucht die Forschung „Runenkunde II“ (R)")
 	_village.stock = {}
 	_inventory.add("bronze_pickaxe", 1)
 	assert_str(_problem(2, "efficiency")).is_equal("Es fehlen: 10 Mana, 1 Kristall")

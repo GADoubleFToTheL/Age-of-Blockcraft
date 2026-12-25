@@ -2,9 +2,10 @@ class_name InventoryWindow
 extends Control
 ## Inventar-Fenster (Taste I) und zugleich das Herstellen: links oben das Raster mit dem Ergebnisfeld, darunter Schnellleiste,
 ## Inventar und Rüstungsfeld, rechts alle Rezepte als Bilder. Ein angeklicktes Rezept liegt blass im Raster und im Ergebnisfeld,
-## daneben steht, was es braucht und was noch fehlt. Bewegt oder verbraucht wird dabei nichts.
+## daneben steht, was es braucht und was noch fehlt. Was von etwas anderem noch im Raster liegt, kommt dabei zurück ins Inventar.
 ## Unterwegs ist das Raster 2×2 Felder groß, an Werkbank und Schmiede (Taste E) 3×3.
 ## Linksklick nimmt einen Stapel an den Mauszeiger bzw. legt ihn ab, Rechtsklick legt ein Stück ab bzw. nimmt die Hälfte.
+## Mit gehaltener Taste gezogen, liegt er beim Loslassen im Feld unter dem Zeiger.
 ## Das Rüstungsfeld nimmt nur Rüstung an.
 
 signal hint(text: String)
@@ -26,6 +27,7 @@ var _enchantments: Dictionary
 var _recipes: Dictionary
 var _buildings: Dictionary
 var _research: Research
+var _village: Village  ## null = es gibt keinen Vorrat
 var _station: String = ""  ## Gebäude, an dem das Fenster offen ist ("" = Inventar unterwegs, kleines Raster)
 var _slots: Array[ItemSlot] = []
 var _armor_slot: ItemSlot
@@ -43,6 +45,9 @@ var _chosen: String = ""  ## angeklicktes Rezept, es liegt blass im Raster
 var _pointed: String = ""  ## Rezept unter der Maus
 var _laid: String = ""  ## Rezept, das im Raster liegt
 var _hand: ItemSlot  ## Stapel am Mauszeiger
+var _numbers: Dictionary[ItemSlot, int] = {}  ## Feld -> Nummer für click_slot
+var _drag_from: ItemSlot  ## hier hat die noch gehaltene Maustaste etwas aufgenommen …
+var _drag_at: Vector2  ## … und zwar an dieser Stelle
 
 
 func setup(inventory: Inventory, items: Dictionary, enchantments: Dictionary = {}) -> void:
@@ -80,12 +85,13 @@ func setup(inventory: Inventory, items: Dictionary, enchantments: Dictionary = {
 	inventory.changed.connect(_refresh)
 
 
-## Rezepte (data/recipes.json), Gebäude (für Namen in den Sperr-Gründen) und die Forschung des Dorfes.
-## Ohne diesen Aufruf bleibt das Raster ohne Wirkung.
-func setup_crafting(recipes: Dictionary, buildings: Dictionary, research: Research) -> void:
+## Rezepte (data/recipes.json), Gebäude (für Namen in den Sperr-Gründen), die Forschung des Dorfes und das Dorf selbst (für den Hinweis auf
+## seinen Vorrat). Ohne diesen Aufruf bleibt das Raster ohne Wirkung.
+func setup_crafting(recipes: Dictionary, buildings: Dictionary, research: Research, village: Village = null) -> void:
 	_recipes = recipes
 	_buildings = buildings
 	_research = research
+	_village = village
 	var rows: Dictionary[String, GridContainer] = {}  # jede Gruppe beginnt eine neue Reihe
 	for recipe_id: String in recipes:
 		var group: String = recipes[recipe_id].get("group", "")
@@ -95,7 +101,8 @@ func setup_crafting(recipes: Dictionary, buildings: Dictionary, research: Resear
 		slot.mouse_filter = Control.MOUSE_FILTER_STOP
 		slot.gui_input.connect(func(event: InputEvent) -> void:
 			if event.is_action_pressed("inventory_select"):
-				choose(recipe_id)
+				if not (event as InputEventMouseButton).double_click:  # der zweite Druck nähme die Wahl gleich wieder weg
+					choose(recipe_id)
 				slot.accept_event())
 		slot.mouse_entered.connect(_point_at.bind(recipe_id))
 		slot.mouse_exited.connect(_point_at.bind(""))
@@ -123,7 +130,12 @@ func close() -> void:
 	visible = false
 	_station = ""
 	if not _inventory.stow():
-		hint.emit("Inventar voll – der Rest bleibt im Raster liegen")
+		var places: PackedStringArray = []
+		if not _inventory.hand.is_empty():
+			places.append("am Mauszeiger")
+		if _inventory.grid.any(func(cell: Dictionary) -> bool: return not cell.is_empty()):
+			places.append("im Raster")
+		hint.emit("Inventar voll – der Rest wartet " + " und ".join(places))
 
 
 ## Klick auf ein Feld (Nummer wie in Inventory.click, dazu RESULT für das Ergebnisfeld).
@@ -133,6 +145,8 @@ func click_slot(index: int, one: bool = false) -> void:
 		Sounds.ui("craft" if made else "denied")
 		if made and _research != null:
 			_research.notice("craft", String(_inventory.hand["item"]))
+		elif not made and not _laid.is_empty() and _problem_of(_laid).is_empty():
+			_problem.text = "Leg erst ab, was am Mauszeiger hängt"
 		return
 	var before: Dictionary = _inventory.hand.duplicate()
 	_inventory.click(index, one)
@@ -142,8 +156,13 @@ func click_slot(index: int, one: bool = false) -> void:
 		Sounds.ui("denied")  # passt nicht dorthin
 
 
-## Klick auf ein Rezept: legt es blass ins Raster, ein zweiter nimmt es wieder weg.
+## Klick auf ein Rezept: legt es blass ins Raster, ein zweiter nimmt es wieder weg. Liegt dort noch etwas anderes, macht es Platz: Sonst
+## gehörten Text und Ergebnis weiter dazu.
 func choose(recipe_id: String) -> void:
+	if not recipe_id in [_chosen, _laid] and not _inventory.clear_grid():
+		Sounds.ui("denied")
+		_problem.text = "Kein Platz im Inventar für das, was noch im Raster liegt"
+		return
 	Sounds.ui("unselected" if _chosen == recipe_id else "selected")
 	_chosen = "" if _chosen == recipe_id else recipe_id
 	_refresh()
@@ -197,16 +216,33 @@ func _add_grid(parent: Control, columns: int) -> GridContainer:
 func _add_slot(parent: Control, index: int) -> ItemSlot:
 	var slot := ItemSlot.new()
 	slot.mouse_filter = Control.MOUSE_FILTER_STOP
-	slot.gui_input.connect(_on_slot_input.bind(index))
+	slot.gui_input.connect(_on_slot_input.bind(slot))
 	parent.add_child(slot)
+	_numbers[slot] = index
 	return slot
 
 
-func _on_slot_input(event: InputEvent, index: int) -> void:
+## Das Loslassen meldet Godot dem Feld, auf dem gedrückt wurde, auch wenn die Maus längst woanders ist.
+func _on_slot_input(event: InputEvent, slot: ItemSlot) -> void:
 	for action: String in ["inventory_select", "inventory_one"]:
 		if event.is_action_pressed(action):
-			click_slot(index, action == "inventory_one")
+			var before: Dictionary = _inventory.hand
+			click_slot(_numbers[slot], action == "inventory_one")
+			_drag_from = slot if _inventory.hand != before and (before.is_empty() or slot == _result_slot) else null
+			_drag_at = (event as InputEventMouse).global_position
 			accept_event()
+		elif event.is_action_released(action) and _drag_from != null:
+			_drop((event as InputEventMouse).global_position)
+
+
+## Gezogen und losgelassen: Der Stapel kommt in das Feld unter der Maus. Dasselbe Feld, das Ergebnisfeld, alles daneben und ein Klick, bei
+## dem die Maus nur etwas gerutscht ist, zählen nicht: Dann bleibt er am Zeiger.
+func _drop(at: Vector2) -> void:
+	for slot: ItemSlot in _numbers:
+		if slot.is_visible_in_tree() and slot.get_global_rect().has_point(at) and not slot in [_drag_from, _result_slot] \
+				and at.distance_to(_drag_at) > get_viewport().gui_drag_threshold:
+			click_slot(_numbers[slot])
+	_drag_from = null
 
 
 ## Der Stapel in der Hand hängt am Mauszeiger.
@@ -280,6 +316,8 @@ func _describe() -> void:
 	_problem.text = _problem_of(recipe_id)
 	if _problem.text.is_empty():
 		_problem.text = BuildMode.missing_text(lacking, _items)
+		if _village != null and lacking.keys().any(func(item_id: String) -> bool: return _village.get_stock(item_id) > 0):
+			_problem.text += " – Vorrat erst am Lager holen"  # oben links steht er, hier zählt er aber nicht
 
 
 ## Warum dieses Rezept hier (noch) nicht geht; leer = es geht (oder es gibt keins).

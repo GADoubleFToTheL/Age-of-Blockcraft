@@ -31,7 +31,8 @@ var _stock_counts: Dictionary[String, Label] = {}  ## Gegenstand-id -> Zahl nebe
 @onready var _about: PanelContainer = $Bottom/About  ## Name, Preis und Nutzen des Gebäudes, auf dessen Kachel die Maus zeigt
 @onready var _hotbar: HBoxContainer = $Bottom/Hotbar
 @onready var _build_bar: HFlowContainer = $Bottom/BuildBar  ## bricht um, wenn die Kacheln nicht in eine Reihe passen
-@onready var _village_label: Label = $TopLeft/Village
+@onready var _age_label: Label = $TopLeft/Village/Age
+@onready var _village_label: Label = $TopLeft/Village/People  ## Forschungspunkte (davor ihr Bild) und Leute
 @onready var _stock: GridContainer = $TopLeft/Stock  ## Dorf-Vorrat: je Gegenstand ein Bild mit Zahl
 @onready var _enemy_label: Label = $TopLeft/Enemy
 @onready var _raid_label: Label = $Raid  ## Warnung vor einem Angriff: rechts neben der ersten Zeile, über den Fenstern und ihren Listen
@@ -163,7 +164,7 @@ func _place_of(part: Control) -> Rect2:
 	var place: Rect2 = part.get_global_rect()
 	if part in [_health_bar, _energy_bar] and _energy_bar.visible:  # nur zusammen: Einer allein sähe aus wie vergessen
 		return _health_bar.get_global_rect().merge(_energy_bar.get_global_rect())
-	if part is Label or part.get_parent() == _stock:  # über und unter der Schrift ist Luft
+	if part is Label or part is HBoxContainer:  # über und unter der Schrift ist Luft
 		place = place.grow_individual(0.0, -4.0, 0.0, -4.0)
 	if part.get_parent() == _stock:  # hinter einer kurzen Zahl auch
 		place.size.x -= STOCK_COUNT_WIDTH - minf(STOCK_COUNT_WIDTH, (part.get_child(1) as Label).get_minimum_size().x)
@@ -227,7 +228,7 @@ func show_village(village: Village) -> void:
 		village.research.milestone.connect(func(title: String, points: int) -> void:
 			Sounds.ui("milestone")
 			show_hint("Ziel geschafft: %s! +%d Forschungspunkte" % [title, points], 4.0))
-	inventory_window.setup_crafting(GameData.load_game(GameData.RECIPES_PATH), _buildings, village.research)
+	inventory_window.setup_crafting(GameData.load_game(GameData.RECIPES_PATH), _buildings, village.research, village)
 	inventory_window.hint.connect(show_hint)
 	convert_window.setup(village, _inventory, _items)
 	enchant_window.setup(village, _inventory, _items, _enchantments, _picture_of("enchanting"))
@@ -396,7 +397,7 @@ func _build_stock() -> void:
 		_stock.add_child(entry)
 
 
-## Einwohner als Text, z. B. „Leute 4/9“; wer noch keinen Platz hat, steht dahinter: „Leute 4/4 (2 warten auf eine Hütte)“.
+## Leute als Text, z. B. „Leute 4/9“; wer noch keinen Platz hat, steht dahinter: „Leute 4/4 (2 warten auf eine Hütte)“.
 static func people_text(village: Village) -> String:
 	var waiting: int = village.waiting_units()
 	return "Leute %d/%d" % [village.head_count(), village.unit_capacity()] \
@@ -449,11 +450,11 @@ static func direction_text(from: Vector3, forward: Vector3, to: Vector3) -> Stri
 
 
 func _refresh_village() -> void:
-	var text: String = people_text(_village)
-	if _village.research != null:
-		var research: Research = _village.research
-		text = "%s · %d FP · %s" % [research.age_name(research.age), floori(research.points), text]
-	_village_label.text = text
+	var research: Research = _village.research
+	_village_label.text = people_text(_village)
+	if research != null:
+		_age_label.text = research.age_name(research.age) + " ·"
+		_village_label.text = "%d · %s" % [floori(research.points), _village_label.text]
 	var kinds: int = 0
 	for item_id: String in _stock_counts:
 		var amount: int = _village.get_stock(item_id)

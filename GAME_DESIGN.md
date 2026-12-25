@@ -16,7 +16,7 @@ Alle Tasten hier sind Vorgaben. Der Spieler kann sie umlegen (siehe 6f).
   Einheiten mit Auswahlrechteck markieren, Rechtsklick = Befehl (bewegen, abbauen, angreifen, bauen).
   Gebäude-Platzierung und Forschungsmenü sind hier am bequemsten.
   Ein Klick auf ein eigenes Gebäude oder eine Baustelle öffnet sein Fenster: Name, Leben oder Baufortschritt, was es bringt. Soldaten bildet
-  man auch von hier aus, bezahlt wird wie beim Bauen erst aus dem Dorf-Vorrat, dann aus dem Rucksack. Was die Figur in die Hand nehmen muss
+  man auch von hier aus, bezahlt wird wie beim Bauen erst aus dem Dorf-Vorrat, dann aus dem Inventar. Was die Figur in die Hand nehmen muss
   (Rohstoffe herausnehmen, herstellen, verzaubern, umwandeln), geht nur vor Ort, und das steht dann im Fenster. Es soll im Kampf nicht stören:
   Wer vor dem Haus steht, geht beim Klick vor, Ziehen öffnet nie ein Fenster, und ein Klick daneben schließt es und gilt gleich.
   Solange es offen ist, ist die Gebäude-Leiste weg.
@@ -83,7 +83,7 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
 - **Freund und Feind:** Über Leuten und Gebäuden des Gegners steht immer ein Lebensbalken mit hellem Rand und weißem Dreieck, auch aus der
   Ferne und in der Karte. So erkennt sie auch, wer Rot und Grün schlecht unterscheidet. Eigene zeigen den Balken erst, wenn etwas fehlt.
 
-## 2c. Einwohner und Platz
+## 2c. Leute und Platz
 
 Gilt für dich und das Gegner-Volk gleich:
 - Jeder Sammler und jeder Soldat braucht einen Platz. Anfangs hat ein Dorf 4, jede Hütte bringt 5 dazu, die Forschung
@@ -101,7 +101,7 @@ Gilt für dich und das Gegner-Volk gleich:
   Beim nächsten Treffer hören alle auf: Zwei Leute reparieren schneller, als vier Keulenkämpfer zuschlagen, ein Lager wäre sonst für kleine
   Trupps unbesiegbar. Beim Gegner gilt dasselbe. Sein Anführer repariert nicht, deine Figur auch nicht (nur mit Fähigkeiten der Klasse).
 - Fällt ein Haus, in dem noch ausgebildet wird, kommt der Preis dieser Leute ganz in den Vorrat zurück.
-- Oben links steht „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten auf eine Hütte)“, darunter der Vorrat: je Rohstoff ein
+- Oben links stehen Zeitalter, Forschungspunkte (ihr Bild mit Zahl) und „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten auf eine Hütte)“, darunter der Vorrat: je Rohstoff ein
   Bild mit Zahl, höchstens zwei Reihen, Leeres fehlt. Reichte das bis zum Kasten „Nächster Schritt“, werden es mehr.
 - In der Karte steht unten je Gebäude eine Kachel mit Bild, Name und Preis, was fehlt, ist orange. Beim Zeigen steht darüber, was das Gebäude
   bringt und in Worten, was noch fehlt. In Kaserne und Hütte ist jede Einheit so eine Kachel: Ein Klick bildet sie aus.
@@ -191,14 +191,14 @@ Einheitentypen** („alle Schwertkämpfer: Schärfe I").
 - **Magie:** eigener Baum (siehe oben)
 - **Raketen:** roter Faden durch die Technik-Zeitalter
 
-**Forschungsbaum (Taste R):** Forschungen kosten **Forschungspunkte (FP)** und etwas Rohstoffe und wirken sofort.
+**Forschungsbaum (Taste R):** Forschungen kosten **Forschungspunkte** und etwas Rohstoffe und wirken sofort.
 Punkte gibt es durch:
 - **Denkerhütte:** 12 Punkte je Minute, und jedes Dorf darf nur eine haben (`"limit"` in `buildings.json`, die Baustelle zählt schon). Wer aus
   einem alten Spielstand mehrere hat, behält sie, und alle arbeiten. Eine neue geht erst, wenn keine mehr steht
 - **Seltenes:** Bronze und Eisen bringen einen halben Punkt, sobald sie im Dorf-Vorrat ankommen, Kristall einen ganzen (`research_value` in
   `items.json`). Stein, Holz, Lehm, Erde und Erze bringen nichts
 - **Meilensteine** (`data/milestones.json`): einmalige Punkte für 25 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
-  Einwohner), Rohstoffe (z. B. erstes Kupfer, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
+  Leute), Rohstoffe (z. B. erstes Kupfer, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
 
 Punkte sind knapp, man muss sich entscheiden: Sie kommen aus Zeit und aus Taten, nicht aus Abraum.
@@ -224,10 +224,12 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 
 **Herstellen im Raster.** Das Inventar (Taste I) hat ein Raster mit 2×2 Feldern, **Werkbank** und **Schmiede**
 (Taste E) eines mit 3×3. Man legt Rohstoffe in einem Muster hinein und nimmt das Ergebnis heraus.
-- Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte.
+- Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte. Ziehen mit
+  gehaltener Taste geht auch: Losgelassen wird über dem Feld, in das der Stapel soll.
 - Rechts im Fenster stehen alle Rezepte als Bilder (`data/recipes.json`, eigene Rezepte), jede Gruppe in eigenen Reihen: Grundlagen, Holz,
-  Stein, Bronze, Eisen, Pulver. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt. Ein Klick legt das
-  Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
+  Stein, Bronze, Eisen, Pulver. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt, bei einer
+  Forschung auch die Taste dorthin. Es zählt nur, was man bei sich hat; liegt Fehlendes im Dorf-Vorrat, steht dabei, dass man es am Lager holt. Ein Klick legt das Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Was von etwas anderem noch dort
+  liegt, geht dabei zurück ins Inventar; passt es nicht hinein, bleibt alles, wie es ist. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Stein-Werkzeug braucht die Forschung Steinwerkzeug. Bronze und Eisen gehen nur an der Schmiede und nach der
   passenden Forschung.
 - Bezahlt wird nur aus dem Inventar. Am **Lager** (Taste E) nimmt man Rohstoffe aus dem Dorf-Vorrat heraus: je Sorte ein Feld mit Zahl,
@@ -268,7 +270,7 @@ Teilen.
   - „Weiterspielen“ lädt mit einem Klick den jüngsten Stand, der sich laden lässt; welcher das ist, steht darunter. „Neues Spiel“ nimmt den ersten leeren
     der drei Plätze, sonst wählt der Spieler in der Liste. Danach kommen Modus, Schwierigkeitsgrad (siehe 7) und Klasse (siehe 6e).
   - „Spielstände“ ist die Liste aller drei Plätze mit „Weiterspielen“, „Neues Spiel“ und „Löschen“.
-  - Ab dem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse man auf welchem Grad schon gewonnen hat (siehe 7).
+  - Ab dem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse man auf welchem Schwierigkeitsgrad schon gewonnen hat (siehe 7).
   - Esc geht auf jeder Seite dorthin, wohin auch „Zurück“ führt. Alles geht auch mit Pfeiltasten und Enter: Der gewählte Knopf hat einen goldenen Rand, lange Texte rollen mit den Pfeiltasten.
 - **Löschen** räumt nach einer Rückfrage den ganzen Platz. Die Dateien bleiben mit neuem Namen im Ordner der Spielstände, das Spiel zeigt sie nur nicht mehr.
 - **Mitwirkende und Lizenzen:** Der Text aus `assets/lizenzen.txt`, dieselbe Datei wie `LIZENZEN.txt` in der ZIP.
@@ -431,7 +433,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - **Fackeln** stellt man selbst auf: drei Stück aus Holz über Stock, sobald „Feuer“ erforscht ist. Man setzt sie wie einen Block auf festen Boden, auch auf Holz, nicht auf Laub. Zeigt man
   auf eine Wand, steht sie an deren Fuß (bis zu drei Blöcke tiefer). Ein Schlag nimmt sie zurück. Sie leuchtet immer, gut fünf Blöcke weit, im Freien und im Stollen, am hellen Tag im Freien nur schwach. Leute, Pfeile und Klicks in der
   Karte gehen hindurch, und neben ihr wachsen Bäume nach. Auf dem Platz eines gefällten Baums hält sie ihn nur auf, bis sie weg ist.
-  Freie Leute graben nicht unter ihr. Wer selbst den Boden darunter weggräbt oder ein Haus darüberbaut, verliert sie; eine Sprengung bringt sie in den Rucksack. Der Gegner stellt keine auf.
+  Freie Leute graben nicht unter ihr. Wer selbst den Boden darunter weggräbt oder ein Haus darüberbaut, verliert sie; eine Sprengung bringt sie ins Inventar. Der Gegner stellt keine auf.
 - Am ersten Abend jedes Spielstarts sagt ein Hinweis, dass Fackeln Licht machen und freie Leute nahe am Lager bleiben, aber nur, solange keine Fackel steht.
 - Auf die Arbeit wirkt nur die Nacht: Freie Leute suchen sie sich dann zuerst nahe am Lager (2b). Am Kampf ändern Tageszeit und Dunkelheit nichts.
 - **Unter der Erde ist es dunkel.** In Treppe und Stollen nimmt das Licht hinter dem letzten Stück Himmel über fünf Blöcke ab. Tief unten ist es zu
@@ -478,9 +480,9 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Soldaten aus der Kaserne: Keulenkämpfer (Steinzeit), Speerträger (Bronzezeit), Schwertkämpfer und Bogenschütze (Eisenzeit).
 - Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind. Das Fenster dazu zieht Bilanz:
   Spielzeit, Zeitalter, besiegte Gegner (egal, wer sie besiegt hat), selbst abgebaute Blöcke, Klasse und Stufe, Stärke des Gegners, verlorene Leute
-  (die Figur zählt nicht). Das Spiel merkt sich, mit welcher Klasse man auf welchem Grad schon gewonnen hat. Es zählt der leichteste Grad, auf dem die
-  Partie lief, sonst stellte man kurz vor dem Sieg auf „Schwer“. „Noch eine Partie“ geht gleich weiter: derselbe Modus, nach einem Sieg eine Stufe
-  schwerer, nach einer Niederlage auf demselben Grad. Vorher wird gespeichert, danach wählt man nur noch die Klasse. Wer lieber weiterspielt, hat
+  (die Figur zählt nicht). Das Spiel merkt sich, mit welcher Klasse man auf welchem Schwierigkeitsgrad schon gewonnen hat. Es zählt der leichteste, auf dem die
+  Partie lief, sonst stellte man kurz vor dem Sieg auf „Schwer“. „Noch eine Partie auf Schwer“ geht gleich weiter: derselbe Modus, nach einem Sieg der
+  nächste Schwierigkeitsgrad, nach einer Niederlage derselbe. Vorher wird gespeichert, danach wählt man nur noch die Klasse. Wer lieber weiterspielt, hat
   kein Ziel mehr: Auf dem Ladebild und als Hinweis steht dann „Gewonnen – du spielst weiter.“
 - Ein Lager hat auf beiden Seiten 3200 Leben (`health`), damit niemand nach zwei Minuten mit bloßen Händen gewinnt: Allein und ohne Waffe
   dauert es länger als eine Viertelstunde. Acht Schwertkämpfer brauchen gut eine halbe Minute.

@@ -424,7 +424,7 @@ func _call_group(number: int) -> String:
 func _command(advance: bool = false) -> void:
 	_drop_invalid()
 	if selected.is_empty():
-		hint.emit(_refuse("Erst Dorfbewohner auswählen ({map_select} ziehen)"), 2.0)
+		hint.emit(_refuse("Erst Leute auswählen ({map_select} ziehen)"), 2.0)
 		return
 	if not selected.any(func(v: Villager) -> bool: return _world.has_collision(Vector3i(v.global_position.floor()))):
 		hint.emit(_refuse(TOO_FAR), 3.0)  # Wo nur das Auge der Karte Boden hat, trägt er nicht: Dort geht niemand los

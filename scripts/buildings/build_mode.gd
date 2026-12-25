@@ -226,7 +226,7 @@ static func site_problem(origin: Vector3i, size: Vector3i, village: Village, wor
 			return "Jemand steht im Weg"
 	for unit: Node3D in village.all_units():
 		if is_instance_valid(unit) and area.intersects((unit as Villager).get_body_aabb()):
-			return "Ein Dorfbewohner steht im Weg"
+			return "Jemand steht im Weg"
 	for building: Node3D in village.all_buildings():
 		var other := building as Building
 		if area.intersects(edit_area(other.origin, other.size)):
@@ -270,7 +270,7 @@ func _place() -> void:
 		var text: String = "Baustelle gesetzt – zum Bauen darauf halten: {mine}"
 		if _map_view.active:
 			text = "Baustelle gesetzt – zum Bauen {map_view} drücken, dann darauf halten: {mine}" if _village.units.is_empty() \
-				else "Baustelle gesetzt – freie Dorfbewohner bauen sie von selbst. Klick darauf: abbrechen"
+				else "Baustelle gesetzt. Freie Dorfbewohner bauen sie. Anklicken: abbrechen."
 		hint.emit(text, 4.0)
 
 

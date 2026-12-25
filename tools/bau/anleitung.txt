@@ -172,7 +172,7 @@ Bisher musste deine Figur zur Kaserne laufen, um Soldaten auszubilden.
   viel Leben es hat und was es bringt, bei einer Baustelle, wie weit sie ist.
 - In der Kaserne bildest du gleich dort Soldaten aus: Klick auf das Bild des
   Soldaten, den du willst. Bezahlt wird erst aus dem Dorf-Vorrat, dann aus
-  deinem Rucksack.
+  deinem Inventar.
 - Was deine Figur in die Hand nehmen muss, geht weiter nur vor Ort: Rohstoffe
   herausnehmen, herstellen, verzaubern, umwandeln. Das Fenster sagt es dir.
 - Esc oder Tab bringt dich zurück in die Karte. Ein Klick neben das Fenster
@@ -546,7 +546,7 @@ MAGIER
   +  Heiße Öfen (ab Stufe 1): Schmelze, Rennofen und Pulvermühle in deinem
      Dorf arbeiten 50 % schneller.
   +  Gesteinsglut (ab Stufe 1): Die Feuerkugel bricht Blöcke heraus, die du
-     auch von Hand abbauen könntest. Sie landen im Rucksack.
+     auch von Hand abbauen könntest. Sie landen im Inventar.
   +  Flächenbrand (ab Stufe 4): Der Umkreis der Feuerkugel wächst um 1,5
      Blöcke. (Nur im Kampf)
   +  Feuerlanze (ab Stufe 4): Die Feuerkugel macht 40 % mehr Schaden und
@@ -610,12 +610,12 @@ KRIEGER
      hast 24 Leben mehr.
 
 BAUMEISTER
-  Baut doppelt so schnell und sprengt Gestein in den Rucksack. Treibt seine
+  Baut doppelt so schnell und sprengt Gestein ins Inventar. Treibt seine
   Leute an. Abbauen gibt ihm Energie.
   Q  Arbeitsrausch (von Anfang an): 8 Sekunden lang baust du doppelt so
      schnell ab und auf. Kostet 35 Energie, Wartezeit 15 s.
   C  Sprengladung (ab Stufe 1): Sprengt ein Loch in den Block im Fadenkreuz.
-     Was du auch von Hand abbauen könntest, landet im Rucksack. Gegner
+     Was du auch von Hand abbauen könntest, landet im Inventar. Gegner
      daneben nehmen bis zu 15 Schaden. Kostet 40 Energie, Wartezeit 12 s.
   T  Alle anpacken (ab Stufe 4): Im Umkreis von 14 Blöcken: Alle arbeiten 25
      Sekunden lang 60 % schneller und laufen 20 % schneller, Gebäude werden
@@ -710,9 +710,9 @@ B                Bau-Modus: Lager bauen (kostet 20 Holz)
                  grüner Kasten = hier geht's, Linksklick setzt die Baustelle,
                  B oder Esc bricht ab
 Y                das Haus beim Bauen drehen
-F                ausgewählte Dorfbewohner folgen dir (nochmal F: stehen bleiben)
+F                ausgewählte Leute folgen dir (nochmal F: stehen bleiben)
 G                ausgewählte Soldaten greifen an, worauf du zielst
-X                ausgewählte Dorfbewohner freigeben: sie entscheiden wieder selbst
+X                ausgewählte Leute freigeben: sie entscheiden wieder selbst
 Q / C / T        Fähigkeiten deiner Klasse
 K                Klassenbaum öffnen/schließen
 R                Forschungsbaum öffnen/schließen (auch Esc schließt)
@@ -736,7 +736,7 @@ W A S D          Kamera verschieben (die Figur bleibt stehen), auch bis
                  ist noch kein Boden geladen
 Mausrad          zoomen
 Q / E            Kamera drehen
-Linke Maustaste  Rahmen ziehen = Dorfbewohner auswählen (gelber Ring)
+Linke Maustaste  Rahmen ziehen = Leute auswählen (gelber Ring)
                  Sind Soldaten darin, nur die Soldaten
                  einfacher Klick = einen auswählen
                  Klick auf ein eigenes Gebäude = sein Fenster öffnen
@@ -830,13 +830,18 @@ SO FÄNGST DU AN:
 DAS FENSTER:
 - Linksklick nimmt einen ganzen Stapel an den Mauszeiger bzw. legt ihn ab.
   Rechtsklick legt ein einzelnes Stück ab bzw. nimmt die Hälfte.
+  Du kannst einen Stapel auch mit gehaltener Taste in ein anderes Feld ziehen.
 - Liegt ein gültiges Muster im Raster, zeigt das Feld rechts das Ergebnis.
   Ein Klick darauf stellt ein Stück her (aus jedem Feld geht 1 weg).
 - Rechts stehen alle Rezepte als Bilder, nach Material geordnet. Zeig auf
   eines: Links steht, wie es heißt, was es braucht und was dir noch fehlt.
+  Gezählt wird, was du bei dir hast. Liegt es im Dorf-Vorrat, hol es erst
+  am Lager.
 - Klick es an: Die Zutaten liegen blass im Raster, genau dort, wo sie
   hingehören. Leg deine darauf. Noch ein Klick nimmt das Rezept wieder weg.
+  Lag dort noch etwas anderes, kommt es zurück ins Inventar.
 - Blasse Rezepte gehen hier (noch) nicht, der Grund steht links in Orange.
+  Fehlt eine Forschung, steht die Taste dabei, die dorthin führt.
 - Das Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Beim Schließen wandert alles aus dem Raster zurück ins Inventar.
 
@@ -1132,7 +1137,8 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   ist (andere Modi: siehe SPIELMODI). VERLOREN, wenn alle deine Lager zerstört
   sind. Im Fenster dazu steht, wie die Partie lief: Spielzeit, Zeitalter,
   besiegte Gegner, abgebaute Blöcke, verlorene Leute, deine Klasse und Stufe.
-  "Noch eine Partie" geht gleich weiter, nach einem Sieg eine Stufe schwerer.
+  "Noch eine Partie auf Schwer" geht gleich weiter: nach einem Sieg auf dem
+  nächsten Schwierigkeitsgrad, nach einer Niederlage auf demselben.
   Dieses Spiel wird vorher gespeichert, du wählst nur noch die Klasse. Der
   andere Knopf führt zum Startbildschirm; Esc lässt dich weiterspielen.
 - LEBEN: Roter Balken über der Schnellleiste. Nach 8 Sekunden ohne Treffer
@@ -1195,7 +1201,8 @@ AUS ETAPPE 7: EISENZEIT, WERKZEUGE UND MAGIE
 
 AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
 --------------------------------------
-- Oben links stehen jetzt Zeitalter und Forschungspunkte (FP).
+- Oben links stehen jetzt Zeitalter und Forschungspunkte: der Stein mit der
+  leuchtenden Spirale, die Zahl steht dahinter.
 - Forschungspunkte bekommst du durch:
   * die Denkerhütte (40 Holz, 10 Stein): bringt jede Minute 12 Punkte.
     Jedes Dorf darf eine haben
@@ -1218,7 +1225,7 @@ AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
   2 Bronze. Erz nimmt sie aus dem Dorf-Vorrat und aus deinem Inventar.
 - Mit Bronze lässt sich "Bronzewerkzeug" erforschen (noch schneller abbauen,
   und die Rezepte für Bronze-Werkzeug werden frei).
-- Platz für Dorfbewohner: anfangs 4, jede Hütte +5, Forschung
+- Platz für Leute: anfangs 4, jede Hütte +5, Forschung
   "Dorfgemeinschaft" +5.
 
 AUS ETAPPE 5

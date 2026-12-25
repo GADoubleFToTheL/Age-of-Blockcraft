@@ -56,7 +56,7 @@
 				"molten_rock": {
 					"name": "Gesteinsglut",
 					"level": 1,
-					"description": "Die Feuerkugel bricht Blöcke heraus, die du auch von Hand abbauen könntest. Sie landen im Rucksack.",
+					"description": "Die Feuerkugel bricht Blöcke heraus, die du auch von Hand abbauen könntest. Sie landen im Inventar.",
 					"effects": [
 						{ "stat": "fireball.crater", "op": "add", "value": 1.2 }
 					]
@@ -369,7 +369,7 @@
 		"builder": {
 			"name": "Baumeister",
 			"icon": "icons/classes/builder",
-			"description": "Baut doppelt so schnell und sprengt Gestein in den Rucksack. Treibt seine Leute an. Abbauen gibt ihm Energie.",
+			"description": "Baut doppelt so schnell und sprengt Gestein ins Inventar. Treibt seine Leute an. Abbauen gibt ihm Energie.",
 			"model": "builder",
 			"effects": [
 				{ "stat": "build_speed", "op": "mul", "value": 2.0 },
@@ -394,7 +394,7 @@
 				"blast_charge": {
 					"name": "Sprengladung",
 					"level": 1,
-					"description": "Sprengt ein Loch in den Block im Fadenkreuz. Was du auch von Hand abbauen könntest, landet im Rucksack. Gegner daneben nehmen bis zu {damage} Schaden.",
+					"description": "Sprengt ein Loch in den Block im Fadenkreuz. Was du auch von Hand abbauen könntest, landet im Inventar. Gegner daneben nehmen bis zu {damage} Schaden.",
 					"ability": {
 						"icon": "blast_charge", "color": "#ff9f40",
 						"slot": 2, "kind": "blast", "energy": 40, "cooldown": 12,

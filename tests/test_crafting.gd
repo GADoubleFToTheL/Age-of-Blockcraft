@@ -34,12 +34,14 @@ func test_pattern_may_be_mirrored() -> void:
 	assert_str(Crafting.find(axe, 3, RECIPES)).is_empty()
 
 
-func test_problem_names_place_and_research() -> void:
+## Erst die Forschung, dann der Ort: Ohne sie gibt es das Gebäude oft noch gar nicht.
+func test_problem_names_research_and_place() -> void:
 	var research := Research.new({"tools": {"name": "Werkzeugkunde"}}, {}, {})
 	assert_str(Crafting.problem(RECIPES["planks"], "", research, BUILDINGS)).is_empty()
-	assert_str(Crafting.problem(RECIPES["axe"], "", research, BUILDINGS)).is_equal("Geht nur hier: Schmiede")
-	assert_str(Crafting.problem(RECIPES["axe"], "smithy", research, BUILDINGS)).is_equal("Braucht Werkzeugkunde")
+	for station: String in ["", "smithy"]:
+		assert_str(Crafting.problem(RECIPES["axe"], station, research, BUILDINGS)).is_equal("Braucht die Forschung „Werkzeugkunde“ (R)")
 	research.researched["tools"] = true
+	assert_str(Crafting.problem(RECIPES["axe"], "", research, BUILDINGS)).is_equal("Geht nur hier: Schmiede")
 	assert_str(Crafting.problem(RECIPES["axe"], "smithy", research, BUILDINGS)).is_empty()
 
 

@@ -31,7 +31,7 @@
 		"points": 15,
 		"cost": { "stone": 15 },
 		"requires": [],
-		"description": "Dorfbewohner laufen 20 % schneller.",
+		"description": "Deine Leute laufen 20 % schneller.",
 		"effects": [
 			{ "stat": "unit_speed", "op": "mul", "value": 1.2 }
 		]
@@ -70,7 +70,7 @@
 		"points": 25,
 		"cost": { "wood": 30, "clay": 10 },
 		"requires": ["fire"],
-		"description": "Platz für 5 Dorfbewohner mehr.",
+		"description": "Platz für 5 Leute mehr.",
 		"effects": [
 			{ "stat": "population", "op": "add", "value": 5 }
 		]

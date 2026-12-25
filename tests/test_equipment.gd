@@ -102,7 +102,7 @@ func _craft(station: String) -> bool:
 
 func test_crafting_is_locked_without_tech() -> void:
 	var recipe: Dictionary = _lay("bronze_pickaxe")
-	assert_str(Crafting.problem(recipe, "smithy", _research, {})).is_equal("Braucht Bronzewerkzeug")
+	assert_str(Crafting.problem(recipe, "smithy", _research, {})).is_equal("Braucht die Forschung „Bronzewerkzeug“ (R)")
 	assert_bool(_craft("smithy")).is_false()
 	assert_str(_inventory.grid[1]["item"]).is_equal("bronze")  # nichts verbraucht
 

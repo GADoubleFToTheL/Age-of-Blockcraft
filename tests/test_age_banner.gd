@@ -22,7 +22,7 @@ func before_test() -> void:
 		assert_bool(items.has(item_id)).is_true()
 		village.stock[item_id] = 230
 	_hud.show_village(village)
-	_hud._hero_label.text = "Baumeister · Stufe 7 · 3888/4000 EP · 2 Punkte frei (K)"
+	_hud._hero_label.text = "Baumeister · Stufe 7 · Erfahrung 3888/4000 · 2 Punkte frei (K)"
 	_hud._hero_label.show()
 
 
