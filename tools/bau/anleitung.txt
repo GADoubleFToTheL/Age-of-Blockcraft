@@ -623,7 +623,7 @@ BAUMEISTER
   +  Werkzeugpflege (ab Stufe 1): Deine Werkzeuge und Waffen halten doppelt
      so lang.
   +  Zweite Schicht (ab Stufe 1): Der Arbeitsrausch hält 4 Sekunden länger.
-  +  Vorarbeiter (ab Stufe 4): Der Arbeitsrausch wirkt auch auf deine Leute
+  +  Vorbild (ab Stufe 4): Der Arbeitsrausch wirkt auch auf deine Leute
      im Umkreis von 10 Blöcken.
   +  Große Ladung (ab Stufe 4): Die Sprengladung reißt ein größeres Loch und
      kostet 15 Energie weniger.
