@@ -516,17 +516,21 @@ Kein Angreifer da: 0,026 ms je Spielschritt = 0,4 % (± 0,1) von 7,3 ms. 24 Angr
 Mit laufenden Leuten gemessen kam ohne Angreifer +8,7 % (± 4,3) heraus: Ihre Arbeit schwankt mehr, als die Türme kosten. Darum halten sie jetzt dabei still
 
 # Gegner in Sand und Wald (Fahrplan 7.3, Bauplan Welt Schritt E, Dezember 2026)
-## dorf.gd, Normal, Mittel, RAID=tot, LEICHT=1, HZ=30, 46 min (zweite Läufe 31 min): Angriffe; heimgebrachtes Holz bis Minute 30 / 45; Zeitalter 2, 3 ab Minute;
-## heimgebrachtes Zinn bis Minute 20 / 25. Niemand blieb hängen. Verglichen wird mit Welt 1, denn auch dort lebt der Gegner im Sand
-Welt 1 (Sand 86 %, 68 Bäume im Umkreis 48):	20:4 25:6 29:8 34:10 39:12 43:14; 1649 / 2668; 15,0 28,2; 0 / 12
-Welt 1, zweiter Lauf:	20:4 25:6 29:8; 1727; 15,0 29,1; 1 / 10
-Welt 10 (Sand 91 %, 71 Bäume):	20:4 25:6 29:8 34:10 39:12 43:14; 1682 / 2614; 15,0 20,9; 12 / 26
-Welt 14 (Nadelwald 98 %, 51 Bäume):	20:4 25:5 30:8 34:10 39:12 44:14; 1552 / 2584; 16,1 22,2; 2 / 17
-Welt 14, zweiter Lauf:	20:4 25:5 30:8; 1582; 15,7 23,1; 9 / 18
-Holz höchstens 8 %, Angriffe höchstens einen Mann und 0,8 min neben Welt 1, erlaubt waren 15 %. "village_trees" bleibt 0,565
-Zeitalter 3 kommt in Welt 1 beide Male spät, in den anderen 19 bis 27 % früher, also außerhalb der Grenze. An den Bäumen liegt es nicht: In allen fünf Läufen
-fehlt in Minute 20 nur noch Zinn (20 Bronze brauchen 10), in Welt 1 auch in Minute 25. Holz liegen da schon 180 bis 280, gebraucht werden 150. Zinn gibt es
-überall gleich viel (Umkreis 24, 16 tief: 153 bis 181 Blöcke), aber die ersten Treppen treffen es verschieden früh. In der Welt von früher war es genauso:
-auf „Mittel“ 23,2 bis 29,6 min
+## dorf.gd, Normal, Mittel, RAID=tot, LEICHT=1, HZ=30: Angriffe; heimgebrachtes Holz bis Minute 30 / 45; Zeitalter 2, 3 ab Minute; Zinn bis Minute 20 / 25.
+## Welt 1: Gegner im Sand (86 %, 68 Bäume im Umkreis 48), Welt 10: Sand (91 %, 71 Bäume), Welt 14: Nadelwald (98 %, 51 Bäume). Niemand blieb hängen
+Fertiger Stand, je ein Lauf über 31 min:
+Welt 1	20:4 25:6 29:8; 1815; 15,0 25,1; 4 / 15
+Welt 10	20:4 25:6 29:8; 1810; 15,0 22,8; 14 / 20
+Welt 14	20:4 25:5 30:8; 1564; 15,3 27,8; 3 / 11
+Stand davor (393d966, Sammler fingen Treppen auch auf Gebautem an), 46 min, zweite Läufe 31 min:
+Welt 1	20:4 25:6 29:8 34:10 39:12 43:14; 1649 / 2668; 15,0 28,2; 0 / 12
+Welt 1	20:4 25:6 29:8; 1727; 15,0 29,1; 1 / 10
+Welt 10	20:4 25:6 29:8 34:10 39:12 43:14; 1682 / 2614; 15,0 20,9; 12 / 26
+Welt 14	20:4 25:5 30:8 34:10 39:12 44:14; 1552 / 2584; 16,1 22,2; 2 / 17
+Welt 14	20:4 25:5 30:8; 1582; 15,7 23,1; 9 / 18
+Im fertigen Stand liegt alles höchstens 15 % neben Welt 1: Zeitalter 3 -9 % im Sand und +11 % im Wald, Holz 0 und -14 %, Angriffe höchstens ein Mann weniger.
+"village_trees" bleibt 0,565. Zeitalter 3 streut von selbst zwischen 21 und 29 min, auch in derselben Welt (in der von früher einmal 25,1 und 29,6): In Minute
+20 fehlt jedes Mal nur Zinn für 20 Bronze, Holz liegen dann 180 bis 230 da, gebraucht werden 150. Zinn gibt es überall gleich viel (Umkreis 24, 16 tief:
+153 bis 181 Blöcke), aber die Treppen treffen es verschieden früh
 ## Laden ohne Bild, vom Klick auf die Klasse an, Welt 1, je vier Läufe abwechselnd: Daten ohne Pflanzen und Baublöcke / wie sie jetzt sind (gleicher Code)
 Ladebild zu, Uhr im Median 13,8 / 13,6 s. Ganze Sichtweite da, Rechenzeit aller Fäden 5,7 6,0 5,6 5,5 / 6,5 6,5 6,2 5,8, also +9 % (Grenze: 10 %)
