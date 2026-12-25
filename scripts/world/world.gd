@@ -63,14 +63,7 @@ func _ready() -> void:
 	mesher.library = library
 
 	var generator := WorldGenerator.new()
-	generator.grass_id = _block_id(library, "grass")
-	generator.dirt_id = _block_id(library, "dirt")
-	generator.stone_id = _block_id(library, "stone")
-	generator.log_id = _block_id(library, "log")
-	generator.leaves_id = _block_id(library, "leaves")
-	generator.clay_id = _block_id(library, "clay")
-	generator.flint_id = _block_id(library, "flint")
-	generator.ores = WorldGenerator.ores_from_blocks(blocks, func(block_name: String) -> int: return _block_id(library, block_name))
+	generator.use_blocks(blocks, library)
 	var trees: Dictionary = GameData.load_game(GameData.WORLD_PATH).get("trees", {})
 	generator.tree_chance = float(trees.get("chance", generator.tree_chance))
 
@@ -512,14 +505,6 @@ func _spawn_positions(building: Building) -> Array[Vector3]:
 
 
 ## ID eines Blocks aus blocks.json; meldet einen Fehler, wenn der Block dort fehlt.
-func _block_id(library: VoxelBlockyLibrary, block_name: String) -> int:
-	var id: int = library.get_model_index_from_resource_name(block_name)
-	if id < 0:
-		push_error("Block '%s' fehlt in data/blocks.json" % block_name)
-		return BlockLibrary.AIR_ID
-	return id
-
-
 ## Schreibt den Spielstand auf den gewählten Platz (ohne Platz: nichts). Als Hintergrund-Aufgabe (await): Geschrieben wird erst im
 ## nächsten Bild, und vielleicht fragt sie vorher den Spieler. true = gespeichert.
 ## cause: "auto" = automatisches Speichern, "leave" = beim Verlassen, "" = der Spieler will es so.

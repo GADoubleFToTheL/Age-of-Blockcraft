@@ -1,0 +1,25 @@
+{
+	"center": [-390, -560], "level": -2, "side": 128, "flat": 13, "blend": 34, "trees": [[-47, -68], [-46, -70], [-49, -74], [-52, -73], [-53, -71], [-50, -67]],
+	"time": 0.67, "haze": [34, 84],
+	"camera": {"radius": 23.0, "height": 8.5, "look_up": 2.2, "fov": 45.0, "shift": -5.0, "seconds": 240.0, "start": 290.0},
+	"buildings": [
+		{"id": "storehouse", "at": [0.0, 0.0], "turn": 0},
+		{"id": "hut", "at": [-5.6, -2.6], "turn": 60},
+		{"id": "hut", "at": [-4.6, 4.2], "turn": 130},
+		{"id": "hut", "at": [1.6, 6.6], "turn": 175},
+		{"id": "study", "at": [5.4, -4.4], "turn": -40},
+		{"id": "smithy", "at": [5.8, 2.2], "turn": -80},
+		{"id": "barracks", "at": [-0.4, -6.8], "turn": 0},
+		{"id": "workbench", "at": [-2.6, 2.6], "turn": 20},
+		{"id": "smelter", "at": [9.6, -1.4], "turn": -80},
+		{"id": "crystal_shrine", "at": [-9.6, 1.6], "turn": 90}
+	],
+	"people": [
+		{"unit": "gatherer", "at": [-2.4, 3.6], "turn": 0, "show": "interact-right"},
+		{"unit": "gatherer", "at": [4.4, 5.6], "turn": 20, "show": "idle"},
+		{"unit": "clubman", "at": [2.6, -5.0], "turn": 200, "show": "idle"},
+		{"unit": "spearman", "at": [3.4, -5.8], "turn": 210, "show": "idle"},
+		{"unit": "gatherer", "at": [2.9, 1.9], "to": [2.8, -2.4]},
+		{"unit": "gatherer", "at": [-3.2, 0.2], "to": [-2.8, -3.2]}
+	]
+}

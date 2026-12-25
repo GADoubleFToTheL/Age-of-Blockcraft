@@ -6,6 +6,7 @@ extends Control
 
 const WORLD_SCENE: String = "res://scenes/world.tscn"
 const SMALLEST_WINDOW := Vector2i(960, 540)  ## dort ist die Schrift noch 12 Bildpunkte hoch
+const DIMMED: float = 0.45  ## so hell ist das Dorf hinter dem Ladebild noch
 const CARD_SIZE := Vector2i(190, 190)  ## Bild einer Klasse; fünf nebeneinander passen in die kleinste Bildbreite
 
 var _modes: Dictionary
@@ -13,6 +14,7 @@ var _difficulties: Dictionary
 var _classes: Dictionary
 var _block_names: Array
 var _cloth: Color  ## Volksfarbe des Spielers
+var _stage: MenuStage  ## das Dorf dahinter, es bewegt sich nur auf der ersten Seite; null ohne Bildschirm (Tests)
 var _panel: WindowFrame
 var _slots_box: VBoxContainer  ## Seite 1: die Speicherplätze
 var _mode_box: VBoxContainer  ## Seite 2 bis 4: Spielmodus, Schwierigkeitsgrad, dann Klasse wählen
@@ -38,9 +40,13 @@ func _ready() -> void:
 	_block_names = WorldAccess.block_names(GameData.load_json(GameData.BLOCKS_PATH))
 	_cloth = Color.html(String(GameData.load_json(GameData.PLAYER_PATH).get("cloth", "#ffffff")))
 	add_child(backdrop())
+	if MenuStage.on:
+		_stage = MenuStage.new()
+		add_child(_stage)
 	_panel = WindowFrame.open_in(self, "")
 	_panel.shade.hide()
 	_panel.visibility_changed.connect(func() -> void:
+		_run_stage(_panel.is_visible_in_tree())
 		if _panel.is_visible_in_tree():
 			_focus_first(_panel))  # zurück aus den Einstellungen
 	var box: VBoxContainer = _panel.body
@@ -67,11 +73,27 @@ func _focus_first(page: Node) -> void:
 	(page.find_children("*", "Button", true, false)[0] as Button).grab_focus(not _keys)
 
 
-## Hintergrund und Schriftzug, auch für das Ladebild.
+func _run_stage(on: bool) -> void:
+	if _stage != null:
+		_stage.running = on
+
+
+## Hintergrund und Schriftzug, auch für das Ladebild. Dahinter bleibt das letzte Bild der Bühne abgedunkelt stehen; hat sie noch keines,
+## ist es ein dunkler Verlauf.
 static func backdrop() -> Control:
-	var background := ColorRect.new()
-	background.color = Color("#2f3b2a")
+	var background := TextureRect.new()
+	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.texture = MenuStage.picture()
+	if background.texture != null:
+		background.modulate = Color(DIMMED, DIMMED, DIMMED)
+		return background
+	var fade := GradientTexture2D.new()
+	fade.gradient = Gradient.new()
+	fade.gradient.colors = [Color("#3b2c22"), Color("#120c08")]
+	fade.fill_to = Vector2(0.0, 1.0)
+	background.texture = fade
 	return background
 
 
@@ -141,6 +163,7 @@ static func _shows_previous(slot: int, block_names: Array, modes: Dictionary) ->
 
 
 func _show_slots() -> void:
+	_run_stage(true)
 	_clear(_mode_box)
 	_clear(_slots_box)
 	for slot: int in range(1, SaveGame.SLOTS + 1):
@@ -240,6 +263,7 @@ func _open_report() -> void:
 
 
 func _show_modes(slot: int) -> void:
+	_run_stage(false)
 	_clear(_slots_box)
 	_clear(_mode_box)
 	_say("")
@@ -295,6 +319,7 @@ func _add_choice(text: String, description: String, action: Callable) -> void:
 
 ## Klasse wählen: bei einem neuen Spiel als Letztes, sonst einmalig beim Weiterspielen eines Stands ohne Klasse.
 func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: String = GameSession.DEFAULT_DIFFICULTY) -> void:
+	_run_stage(false)
 	_clear(_slots_box)
 	_clear(_mode_box)
 	var title := Label.new()
