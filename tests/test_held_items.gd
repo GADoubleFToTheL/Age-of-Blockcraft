@@ -90,7 +90,7 @@ func test_continuous_fire_lights_the_walls_steadily() -> void:
 	var items: Dictionary = _items()
 	for id: String in items:
 		var ranged: Dictionary = items[id].get("equipment", {}).get("ranged", {})
-		if ranged.has("flash"):
+		if ranged.get("flash", 0.0) > 0.0:
 			pauses.append(ranged["cooldown"])
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
 	for id: String in units:
@@ -131,7 +131,7 @@ func test_every_firearm_has_a_flash() -> void:
 	for id: String in items:
 		var ranged: Dictionary = items[id].get("equipment", {}).get("ranged", {})
 		if not ranged.is_empty():
-			assert_bool(ranged.has("flash")).override_failure_message("'%s'" % id).is_equal(ranged["ammo"] != "arrow")  # Bögen haben keins
+			assert_bool(ranged.get("flash", 0.0) > 0.0).override_failure_message("'%s'" % id).is_equal(ranged["ammo"] != "arrow")  # Bogen und Armbrust haben keins
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
 	for id: String in ["pistoleer", "machine_gunner", "rocketeer"]:
 		assert_float(float(units[id]["ranged"].get("flash", 0.0))).is_greater(0.0)

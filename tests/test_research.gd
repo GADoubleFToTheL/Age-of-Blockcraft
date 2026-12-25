@@ -130,6 +130,14 @@ func test_saved_age_survives_a_new_one_in_between() -> void:
 	assert_int(unknown.age).is_equal(3)
 
 
+## „Runenkunde II“ gehörte früher zur Eisenzeit. Wer sie dort schon erforscht hat, behält sie und darf damit weiter verzaubern.
+func test_research_that_moved_to_a_later_age_stays() -> void:
+	var research := Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), {})
+	research.load_state({"age": 3, "age_id": "iron_age", "researched": {"rune_lore": true, "rune_lore_2": true}})
+	assert_int(research.age).is_equal(3)
+	assert_str(research.building_problem({"requires_tech": "rune_lore_2"})).is_empty()  # so fragt auch der Runentisch
+
+
 ## Das Ziel zum Mittelalter kam später dazu als die Pulverzeit: Wer schon weiter ist, hat es still erreicht. Wer noch davor steht, bekommt es
 ## beim Aufstieg wie jeder.
 func test_an_age_that_came_later_counts_as_reached() -> void:

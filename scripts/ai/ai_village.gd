@@ -173,8 +173,9 @@ static func affordable(cost: Dictionary, reserved: Dictionary, stock: Dictionary
 
 
 ## Was die Sammler holen müssen, damit das Fehlende zusammenkommt: Hergestelltes (z. B. Bronze) wird durch die Zutaten
-## seines Rezepts ersetzt ("recipe" in buildings.json), alles andere bleibt, auch was ein Markt ("keep") eintauscht: Holz holt man im Wald. Zutaten, die schon im Vorrat (stock)
+## seines Rezepts ersetzt ("recipe" in buildings.json), alles andere bleibt. Zutaten, die schon im Vorrat (stock)
 ## liegen, zählen nicht mit: sonst holten die Sammler weiter Kupfer, obwohl nur noch Zinn fehlt.
+## Was ein Markt eintauscht ("keep"), gilt nicht als hergestellt: Holz holt man im Wald.
 static func raw_needs(missing: Dictionary, buildings: Dictionary, stock: Dictionary = {}) -> Dictionary:
 	var result: Dictionary = {}
 	for item_id: String in missing:

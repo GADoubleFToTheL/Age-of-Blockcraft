@@ -235,7 +235,7 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 - Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte. Ziehen mit
   gehaltener Taste geht auch: Losgelassen wird über dem Feld, in das der Stapel soll.
 - Rechts im Fenster stehen alle Rezepte als Bilder (`data/recipes.json`, eigene Rezepte), jede Gruppe in eigenen Reihen: Grundlagen, Holz,
-  Stein, Bronze, Eisen, Pulver, Bauen. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt, bei einer
+  Stein, Bronze, Eisen, Mittelalter, Pulver, Bauen. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt, bei einer
   Forschung auch die Taste dorthin. Es zählt nur, was man bei sich hat; liegt Fehlendes im Dorf-Vorrat, steht dabei, dass man es am Lager holt. Ein Klick legt das Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Was von etwas anderem noch dort
   liegt, geht dabei zurück ins Inventar; passt es nicht hinein, bleibt alles, wie es ist. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Stein-Werkzeug braucht die Forschung Steinwerkzeug. Bronze und Eisen gehen nur an der Schmiede und nach der
@@ -602,6 +602,9 @@ das man von weitem sieht, und zwei Soldaten, die einander und den alten etwas en
 - **Armbrustschütze** (20 Holz, 5 Eisen, Forschung „Armbrüste“): ein einzelner schwerer Schuss mit 26 Schaden, der durch jede Rüstung geht, danach drei
   Sekunden laden. Allein gegen viele Billige ist er verloren.
 - **„Plattenrüstung“** gibt allen im Dorf eine Rüstung mehr, auch Sammlern, Anführer und Figur.
+- **Für die Figur**, beides an der Schmiede: die **Armbrust** (1 Eisen, 26 Schaden, 2,2 Sekunden Pause, dieselben Pfeile wie der Bogen)
+  und die **Plattenrüstung** (8 Eisen, 1 Bronze, 6 Rüstung statt 4, drei Plätze für Verzauberungen). „Runenkunde II“ kommt jetzt mit dem Mittelalter
+  (150 Punkte), „Runenmeisterschaft“ mit der Pulverzeit (200 Punkte): So hat auch die Seite „Magie“ in jedem Zeitalter etwas.
 - **Aufstieg in die Pulverzeit** kostet jetzt 500 Stein (vorher 150) und verlangt „Burgenbau“: Wohin mit dem vielen Stein, war lange ohne Antwort.
 - **Schreibstube** (`scriptorium`, Forschung „Schreibkunst“): 60 Holz, 60 Lehm, 60 Stein, eine je Dorf. Sie bringt noch einmal 12 Forschungspunkte je Minute,
   so viel wie die Denkerhütte, und braucht dafür endlich Lehm.

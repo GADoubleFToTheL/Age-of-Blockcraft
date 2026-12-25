@@ -27,6 +27,12 @@ kannst du im Forschungsbaum (R), sobald "Eisenwerkzeug" erforscht ist.
   Minute, so viele wie die Denkerhütte. Jedes Dorf darf eine haben.
 - "Handel" bringt den MARKT. Er macht von allein aus 20 Stein 5 Holz. 800 Stein
   lässt er immer liegen, damit es für alles reicht, was du bauen willst.
+- An der Schmiede baust du dir selbst eine ARMBRUST (nach "Armbrüste"): ein
+  schwerer Schuss, dann zwei Sekunden Pause. Sie nimmt dieselben Pfeile wie der
+  Bogen. Nach "Plattenrüstung" gibt es dort die PLATTENRÜSTUNG: Sie schützt
+  besser als Eisen und hat Platz für drei Verzauberungen.
+- "Runenkunde II" kommt jetzt mit dem Mittelalter (150 Punkte), die
+  "Runenmeisterschaft" mit der Pulverzeit (200 Punkte).
 - In die Pulverzeit aufzusteigen kostet jetzt 500 Stein (vorher 150), und
   "Burgenbau" muss erforscht sein.
 - Bogenschützen treffen endlich auch den, der auf sie zuläuft.
@@ -1138,6 +1144,16 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
    [M][M][M]
    [ ][M][ ]
    M = Eisen
+* Armbrust  (nur an: Schmiede; nach Forschung "Armbrüste")
+   [S][I][S]
+   [ ][P][ ]
+   [ ][P][ ]
+   S = Stock, I = Eisen, P = Bretter
+* Plattenrüstung  (nur an: Schmiede; nach Forschung "Plattenrüstung")
+   [M][B][M]
+   [M][M][M]
+   [M][M][M]
+   M = Eisen, B = Bronze
 * Kugeln x12  (nur an: Schmiede; nach Forschung "Schusswaffen")
    [I]
    [P]
@@ -1380,8 +1396,8 @@ AUS ETAPPE 7: EISENZEIT, WERKZEUGE UND MAGIE
   * Glück I-III (Werkzeug): Chance auf doppelten Ertrag
   * Leichtfuß (Rüstung): schneller laufen
   * Schärfe I-III (Waffe): mehr Schaden
-  Bronze hat 1 Platz für Verzauberungen, Eisen 2. Stufe II und III
-  brauchen Runenkunde II bzw. Runenmeisterschaft.
+  Bronze hat 1 Platz für Verzauberungen, Eisen 2, die Plattenrüstung 3.
+  Stufe II und III brauchen Runenkunde II bzw. Runenmeisterschaft.
   Verzauberte Gegenstände haben einen violetten Rand.
 
 AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT

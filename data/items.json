@@ -765,5 +765,51 @@
 		"icon": "items/lantern",
 		"places_block": "lantern",
 		"research_value": 0.0
+	},
+	"crossbow": {
+		"name": "Armbrust",
+		"stack_size": 1,
+		"color": "#8a6a4a",
+		"icon": "items/crossbow",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "weapon",
+			"durability": 200,
+			"enchant_slots": 2,
+			"effects": [],
+			"model": "crossbow",
+			"ranged": {
+				"ammo": "arrow",
+				"damage": 26,
+				"cooldown": 2.2,
+				"automatic": false,
+				"range": 45,
+				"spread_degrees": 0.2,
+				"projectile_speed": 60.0,
+				"model": "arrow",
+				"length": 0.6,
+				"sound": "crossbow",
+				"lands": "arrow_hit",
+				"flash": 0.0
+			}
+		}
+	},
+	"plate_armor": {
+		"name": "Plattenrüstung",
+		"stack_size": 1,
+		"color": "#b4bac3",
+		"icon": "items/plate_armor",
+		"research_value": 0.0,
+		"equipment": {
+			"slot": "armor",
+			"enchant_slots": 3,
+			"effects": [
+				{
+					"stat": "armor",
+					"op": "add",
+					"value": 6
+				}
+			]
+		}
 	}
 }
