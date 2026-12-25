@@ -596,11 +596,13 @@ Zwischen Schwert und Pistole fehlte eine Stufe: Aus der Eisenzeit ging es gerade
 das man von weitem sieht, und zwei Soldaten, die einander und den alten etwas entgegensetzen.
 
 - **Burg** (`castle`, Forschung „Burgenbau“ nach „Steinhäuser“): 350 Stein, 60 Holz, 10 Eisen, 2500 Leben, eine je Dorf. Sie bildet Ritter und
-  Armbrustschützen aus. Oben schießt jemand wie im Wachturm, aber 16 Blöcke weit und alle 0,8 Sekunden mit acht Schaden. Einen Platz im Dorf kostet sie nicht.
+  Armbrustschützen aus. Oben zwischen den Zinnen steht ein Bogenschütze. Er schießt wie der im Wachturm, aber 16 Blöcke weit und alle 0,8 Sekunden mit acht
+  Schaden. Einen Platz im Dorf kostet er nicht.
 - **Ritter** (12 Eisen, 10 Holz): der härteste Nahkämpfer, 140 Leben und 6 Rüstung, dafür langsamer als alle anderen zu Fuß. Pfeile und die Kugeln des
-  Maschinengewehrs machen ihm fast nichts. Armbrust und Pistole schon.
+  Maschinengewehrs machen ihm fast nichts. Armbrust und Pistole schon. Er sieht 20 Blöcke weit, so weit, wie Raketen reichen: Sonst trifft der erste Schub
+  den stehenden Trupp, bevor er losläuft.
 - **Armbrustschütze** (20 Holz, 5 Eisen, Forschung „Armbrüste“): ein einzelner schwerer Schuss mit 26 Schaden, der durch jede Rüstung geht, danach drei
-  Sekunden laden. Allein gegen viele Billige ist er verloren.
+  Sekunden laden. Bei gleich viel Eisen schlägt er Schwertkämpfer und Ritter, und sechs von ihnen halten auch zehn Keulenkämpfer auf.
 - **„Plattenrüstung“** gibt allen im Dorf eine Rüstung mehr, auch Sammlern, Anführer und Figur.
 - **Für die Figur**, beides an der Schmiede: die **Armbrust** (1 Eisen, 26 Schaden, 2,2 Sekunden Pause, dieselben Pfeile wie der Bogen)
   und die **Plattenrüstung** (8 Eisen, 1 Bronze, 6 Rüstung statt 4, drei Plätze für Verzauberungen). „Runenkunde II“ kommt jetzt mit dem Mittelalter

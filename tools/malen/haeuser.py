@@ -1000,7 +1000,7 @@ def wimpel(h, fuss, hoch, lang=1.05, grad=-26.0):
 
 def castle(h):
     """Burg: ein dicker runder Turm mit Zinnen, an ihm ein schlankes Treppentürmchen mit Schieferspitze und Wimpel. Davor eine niedrige Ringmauer mit zwei Ecktürmen und dem Torbau, das Fallgitter ist halb oben.
-    Vom Turm hängt ein langes Tuch mit einem Topfhelm: Hier lernen Ritter."""
+    Vom Turm hängt ein langes Tuch mit einem Topfhelm: Hier lernen Ritter. Oben zwischen den Zinnen hält ein Bogenschütze Wache."""
     r = h.r; cx, cz = 0.0, -0.52; auf = lambda q, grad, y: v3(cx + SIN(np.radians(grad)) * q, y, cz + COS(np.radians(grad)) * q)
     flaeche(h, [(-2.6, 0.02, 1.8), (2.6, 0.02, 1.8), (2.6, 0.02, -2.2), (-2.6, 0.02, -2.2)], "fels", 3, farbe=v3(0.80, 0.78, 0.80))
     # Ringmauer mit Zinnen
@@ -1030,6 +1030,7 @@ def castle(h):
     for a in (-58, 58): von = len(h.stuecke); G = fahne(h, 0.80, 1.50, -0.22, 5, 4); [streif(h, G, *q, luft=0.012) for q in ((0.05, 0.14), (0.86, 0.95))]; h.stamm((-0.46, 0.02, 0), (0.46, 0.02, 0), 0.034, 0.032, 0.0, 1, 5, "stange", ("hirn3", "hirn3")); stellen(h, von, auf(1.99, a, 4.24), um_y=a)
     geruest(h, 3.0, 2.5, 3.2, 2.44)
     for s in (-1, 1): h.stamm((s * 0.80, 1.74, 2.16), (s * 0.80, 1.78, 2.38), 0.024, 0.020, 0.0, 1, 5, "eisen", (None, "eisen"), farbe=v3(*EISEN) * 0.8); laterne(h, (s * 0.80, 1.40, 2.355), 0.36); mauer(h, (s * 1.7 - 0.8, -2.40, s * 1.7 + 0.8, -2.06, -0.02), (s * 1.7 - 0.78, -2.38, s * 1.7 + 0.78, -2.08, 1.46), 1, bauch=0, teile=1, seiten=(1 if s < 0 else 3,))  # Enden der hinteren Mauer, neben dem Turm zu sehen
+    waechter(h, (0.02, 3.74, 0.38), 4)  # steht hinter den Zinnen, die Pfeile fliegen vorn zwischen ihnen heraus
 
 
 def waage(h, fuss, hoch, halb, neigt=0.10):

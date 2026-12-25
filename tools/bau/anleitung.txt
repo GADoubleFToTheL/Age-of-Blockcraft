@@ -13,7 +13,8 @@ STARTEN
 DAS MITTELALTER (neu)
 ---------------------
 Zwischen Eisenzeit und Pulverzeit liegt jetzt ein ganzes Zeitalter. Aufsteigen
-kannst du im Forschungsbaum (R), sobald "Eisenwerkzeug" erforscht ist.
+kannst du im Forschungsbaum (R), sobald "Eisenwerkzeug" und "Mauerwerk"
+erforscht sind. Das kostet 400 Stein, 80 Lehm und 10 Eisen.
 - "Burgenbau" (nach "Steinhäuser") bringt die BURG: 350 Stein, 60 Holz und
   10 Eisen. Sie schießt von allein auf Angreifer, 16 Blöcke weit, und braucht
   keinen Platz im Dorf. Jedes Dorf darf eine haben.

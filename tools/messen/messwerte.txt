@@ -568,3 +568,17 @@ Eine Rakete platzt vor der Wand, davon kommen 80 % des Schadens an: Bei Faktor 5
 ## dorf.gd, STUFE=Mittel RAID=tot DAUER=46 LEICHT=1 HZ=30, Welt 1, neuer Plan für Bronze- und Eisenzeit, ein Lauf (Kosten der ersten Fassung, er hatte nie unter 80 Punkte)
 Bronzezeit nach 15,0, Eisenzeit nach 27,5 min (vorher 25,1 bis 29,6). Angriffe 20,0:4 24,6:6 29,1:8 33,7:10 38,3:12 42,9:14 (vorher 20:4 25:6 30:8 34:10 39:12 44:14).
 Kampfwert der letzten drei: 11, 20, 20 (früher in drei Läufen 10 bis 17, 15 bis 20, 18 bis 20). Wachturm steht bis Minute 20, niemand blieb hängen
+
+# Mittelalter (Fahrplan 7.11, Inhalte Schritt 7, Dezember 2026)
+## kampf.gd, je Paar gleich viel Eisen (rund 60), MAL=4: beide rücken vor / links rückt vor / rechts rückt vor, + = links gewinnt, Zahl = Leben, das übrig bleibt
+Armbrust 12 gegen Schwert 7: +0,37 +0,48 +0,55 +0,35 / +0,83 +0,72 +0,77 +0,72 / +0,52 +0,40 +0,37 +0,55
+Armbrust 12 gegen Ritter 5: +0,71 +0,60 +0,62 +0,71 / +0,83 +0,80 +0,83 +0,82 / +0,53 +0,38 +0,58 +0,53
+Ritter 5 gegen Maschinengewehr 6: +0,38 +0,39 +0,48 +0,49 / +0,41 +0,43 +0,36 +0,46 / +0,41 +0,44 +0,40 +0,43
+Pistole 10 gegen Ritter 5: +0,70 +0,70 +0,70 +0,72 / +0,67 +0,67 +0,69 +0,72 / +0,72 +0,76 +0,72 +0,76
+Pistole 10 gegen Rakete 5: +0,49 +0,60 +0,64 +0,33 / +0,37 +0,29 +0,27 +0,67 / +0,42 +0,46 +0,34 +0,36
+Maschinengewehr 6 gegen Pistole 10: +0,62 +0,55 +0,55 +0,51 / +0,55 +0,55 +0,48 +0,53 / +0,60 +0,65 +0,58 +0,50
+Bogen 4 gegen Keule 4 (Pfeil jetzt 45 statt 20 schnell): +0,46 +0,58 +0,51 +0,43 / +0,64 +0,48 +0,64 +0,57 / +0,62 +0,57 +0,62 +0,67
+Ritter 5 gegen Rakete 5 mit 12 Blöcken Sicht: +0,45 +0,05 +0,03 -0,83 / +0,34 +0,18 +0,40 +0,12 / -0,90 -0,90 -0,90 +0,06. Raketen schießen 20 weit: Der erste Schub traf
+  die stehenden Ritter, gerechnet 535 von 700 Leben. Mit 20 Blöcken Sicht laufen sie los, ehe er einschlägt: +0,57 +0,37 +0,24 +0,33 / +0,64 +0,30 +0,39 +0,46 / +0,13 +0,26 +0,17 -0,19.
+  Gegen die Armbrust hilft es ihnen nicht: +0,82 +0,71 +0,71 +0,79 / +0,76 +0,76 +0,78 +0,71 / +0,83 +0,76 +0,79 +0,72
+Armbrust 6 gegen Keule 10 (120 Holz und 30 Eisen gegen 250 Holz), MAL=2: +0,42 +0,27 / +0,71 +0,62 / +0,42 +0,35
