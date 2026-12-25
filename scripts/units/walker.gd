@@ -199,7 +199,7 @@ func _plan_path() -> void:
 	_path_goal = _goal
 	_path_planned = true
 	_replan_left = REPLAN_SECONDS
-	if not _path.is_empty():  # ein leerer Weg ist kein Neuanfang: sonst gäbe er nie auf (jede Sekunde wird neu geplant)
+	if not _path.is_empty() or _asks_gate:  # ein leerer Weg ist kein Neuanfang: sonst gäbe er nie auf (jede Sekunde wird neu geplant)
 		_stuck_time = 0.0
 		_best_distance = INF
 

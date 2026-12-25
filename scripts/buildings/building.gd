@@ -513,6 +513,15 @@ func get_aim_aabb() -> AABB:
 	return AABB(Vector3(origin), Vector3(size.x, _top, size.z))
 
 
+## Woraus der Kasten zum Zielen gerade besteht: Von einem offenen Tor bleiben Pfeiler und Sturz, dazwischen kann man hindurchschießen.
+func get_aim_parts() -> Array[AABB]:
+	var parts: Array[AABB] = []
+	for shape: CollisionShape3D in _frame if _open > 0.5 else []:
+		var part: AABB = transform * shape.transform * AABB(-shape.shape.size / 2.0, shape.shape.size)
+		parts.append(part.merge(AABB(part.position, Vector3(part.size.x, origin.y + _top - part.position.y, part.size.z))))
+	return [get_aim_aabb()] if parts.is_empty() else parts
+
+
 ## Spalten (x, z), in denen ein Gebäude steht -> Vector2i(unterste Höhe, oberste Höhe + 1). Für die Wegsuche.
 ## people: wer dort läuft. Für ihn sind die eigenen fertigen Tore offen.
 static func blocked_columns(buildings: Array[Node3D], people: Village = null) -> Dictionary:

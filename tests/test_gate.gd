@@ -207,8 +207,13 @@ func test_behind_a_wall_people_walk_around_to_the_gate() -> void:
 	assert_vector(home.global_position).is_equal_approx(Vector3(3.5, 0, 26.5), Vector3(1, 0.1, 1))
 	assert_vector(out.global_position).is_equal_approx(Vector3(3.5, 0, 36.5), Vector3(1, 0.1, 1))
 	assert_array(_world.dug).is_empty()
-	# Gerechnet hat es nur einmal, für beide.
-	assert_float(gate._map_age).is_greater(30.0)
+	assert_float(gate._map_age).is_greater(30.0)  # gerechnet hat es nur einmal, für beide
+	_village.units.clear()  # sonst kämpft er mit ihnen
+	var foe: Villager = _unit(_enemy, Vector3(0.5, 0, 33.5))
+	foe.order_move(Vector3(0.5, 0, 27.5))
+	await _run(15.0)
+	assert_array(_world.dug).is_not_empty()  # Fremde graben sich weiter durch
+	assert_float(foe.global_position.z).is_less(29.0)
 
 
 func test_the_gate_draws_a_new_map_when_the_wall_has_changed() -> void:
@@ -289,11 +294,24 @@ func test_the_wings_open_for_the_own_people_and_close_behind_them() -> void:
 	assert_array(_wings(site)).is_equal([0.0, 0.0])
 
 
-## Wer im Durchgang steht, zielt an seinem Tor vorbei: Sonst träfe jeder Schuss von dort das eigene Tor.
-func test_from_inside_the_gate_is_not_in_the_way() -> void:
-	var targets: Array[Node3D] = [_gate()]
-	assert_object(Combat.pick(targets, Vector3(0.5, 1.5, 0.5), Vector3.BACK, 10.0)).is_null()
-	assert_object(Combat.pick(targets, Vector3(0.5, 1.5, -3.0), Vector3.BACK, 10.0)).is_same(targets[0])
+## Durch ein offenes Tor kann man schießen, hacken und zeigen, durch ein geschlossenes nicht: Sonst bliebe der eigene Pfeil in der Luft stecken.
+func test_shots_pass_an_open_gate() -> void:
+	for turn: int in 4:
+		var targets: Array[Node3D] = [_gate(turn)]
+		var way: Vector3 = Vector3.BACK if turn % 2 == 0 else Vector3.RIGHT
+		var side: Vector3 = way.cross(Vector3.UP)
+		var hit := func(from: Vector3) -> bool: return Combat.pick(targets, from, way, 10.0) != null
+		var before: Vector3 = way * -3.0 + side * 0.5 + Vector3.UP * 1.5
+		assert_bool(hit.call(before)).is_true()
+		var own: Villager = _unit(_village, way * 1.2)
+		for i: int in 60:
+			targets[0].tick_gate(FRAME)
+		assert_bool(hit.call(before)).is_false()
+		assert_bool(hit.call(before + way * 3.5)).is_false()  # von drinnen
+		for beside: Vector3 in [side, side * -2.0, Vector3.UP * 2.0, Vector3.UP * 2.8]:  # Pfeiler, Sturz und das Dach darüber
+			assert_bool(hit.call(before + beside)).override_failure_message("%d-mal gedreht, %s daneben" % [turn, beside]).is_true()
+		_village.units.erase(own)
+		targets[0].free()
 
 
 ## In einer echten Welt: Die Figur geht durch ihr Tor und mauert den Durchgang nicht zu. Der Gegner baut eins, wenn es in seinem Plan steht,
@@ -320,7 +338,7 @@ func test_the_figure_and_the_enemy_with_real_ground() -> void:
 				access.remove(feet + Vector3i(x, y, z))
 	var data: Dictionary = _gate_data.duplicate()
 	data.erase("cost")
-	BuildMode.place("gate", data, feet + Vector3i(-2, 0, -4), world._village, null, access, world.get_node("Buildings"), false)
+	var own: Building = BuildMode.place("gate", data, feet + Vector3i(-2, 0, -4), world._village, null, access, world.get_node("Buildings"), false)
 	player.global_position = Vector3(feet) + Vector3(0.5, 0.05, 0.5)
 	assert_float(await _push(player, Vector3.FORWARD) + feet.z).is_greater(4.5)
 
@@ -334,6 +352,8 @@ func test_the_figure_and_the_enemy_with_real_ground() -> void:
 	for z: float in [-3.5, 0.5]:
 		player.global_position = Vector3(feet) + Vector3(-0.5, 0.0, z)
 		player._place_head(player.global_position)
+		for i: int in 60:
+			own.tick_gate(FRAME)
 		player._interaction._place_selected()
 	assert_array(hints).is_equal(["Hier steht schon etwas"])
 	assert_bool(access.is_solid(feet + Vector3i(0, 0, -4))).is_false()
