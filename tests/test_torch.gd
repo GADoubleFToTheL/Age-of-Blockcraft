@@ -68,6 +68,7 @@ func _start(load_save: bool) -> Node:
 func _look(down: float, aside: Vector3 = Vector3.ZERO) -> void:
 	var player: Player = _world._player
 	player.global_position = Vector3(_feet) + Vector3(0.5, 0.0, 0.5) + aside
+	player.rotation.y = 0.0  # in einer neuen Welt dreht sie sich am Anfang dorthin, wo das Land offen ist
 	player._place_head(player.global_position)
 	player._head.rotation_degrees.x = -down
 

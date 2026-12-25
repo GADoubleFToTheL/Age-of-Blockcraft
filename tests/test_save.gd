@@ -513,6 +513,7 @@ func _forget_choice(menu: MainMenu) -> void:
 	GameSession.slot = 0
 	GameSession.load_save = false
 	GameSession.class_id = ""
+	GameSession.world_seed = 0
 
 
 ## Neues Spiel auf belegtem Platz: Das alte steht daneben und lässt sich laden. Wer es nimmt, tauscht die beiden. Erst vor einem
