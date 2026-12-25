@@ -169,7 +169,7 @@ func test_an_old_save_counts_who_is_already_there() -> void:
 	village["research"]["points"] = 0.0
 	village.erase("counts")
 	assert_bool(SaveGame.write(1, header, state)).is_true()
-	for text: String in ["Meilenstein: Zehn Einwohner! +15 Forschungspunkte", GameData.load_json(GameData.MODES_PATH)["normal"]["goal_text"]]:
+	for text: String in ["Ziel geschafft: Zehn Einwohner! +15 Forschungspunkte", GameData.load_json(GameData.MODES_PATH)["normal"]["goal_text"]]:
 		_start(true)
 		assert_str(_world._player._hud._hint.text).is_equal(text)
 		assert_bool(_reached("people_10")).is_true()
