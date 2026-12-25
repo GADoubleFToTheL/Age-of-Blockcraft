@@ -281,7 +281,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   für Klasse und Gegner-Dorf sind ausgeblendet. Eine Funktion `close` darf es nicht haben, sonst hält `GuideCard` es für ein Fenster.
 - Soll ein Klick neben ein Fenster ankommen (Karte, Gebäude-Leiste), braucht auch sein Wurzelknoten `MOUSE_FILTER_IGNORE`: Ab Werk schluckt er
   jeden Klick auf dem ganzen Bildschirm. Das Gebäude-Fenster (`train_window.gd`) macht es so, `map_view.gd` schließt es beim Klick daneben und bei allem, was in der Karte befiehlt (`COMMANDS`, Zahlen 1–9), und führt es gleich aus.
-  Damit die Leiste darunter zu treffen bleibt, hält es unten eine Reihe Kacheln frei (`WindowFrame.keep_free`), solange oben Platz ist.
+  Solange es offen ist, ist die Gebäude-Leiste weg.
+- Was ein offenes Fenster anschneidet, macht `Hud._clear_behind_windows` unsichtbar, was frei daneben steht, bleibt. Es findet die Fenster über die
+  Gruppe `WindowFrame.GROUP` und nimmt `visibility_layer`: So springt nichts, und wer sich mit `modulate` selbst ausblendet, merkt nichts davon.
+  Zeilen unter `TopLeft` und `Bottom` und jedes `Label` direkt in der Anzeige sind von selbst dabei. Nur die Warnung vor einem Angriff liegt mit Absicht darüber.
 - Entfernung bis zu einem getroffenen Block: `VoxelRaycastResult.distance`. Der Abstand zu `position` misst bis zur Ecke des Blocks, bis zu 1,7 daneben:
   Ein Klick auf den Fuß einer Wand träfe dann den Boden davor.
 - Das Spiel startet im Vollbild (`window/size/mode` in `project.godot`), die Werkzeuge starten es mit `--windowed`.

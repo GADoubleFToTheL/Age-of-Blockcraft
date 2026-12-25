@@ -16,14 +16,13 @@ const PICTURE := Vector2(64, 64)
 const PICTURE_UP: float = 22.0  ## so weit ragt das Bild oben über den Rahmen
 const EDGE: float = 12.0  ## näher rückt das Fenster nicht an den Rand
 const GAP: float = 10.0  ## so viel bleibt bis zum Kasten „Nächster Schritt“ frei
-const STATUS: float = 40.0  ## so hoch stehen Leben und Energie über der Gebäude-Leiste
+const GROUP: StringName = &"window_frame"  ## so findet ihn die Anzeige und räumt weg, was er anschneidet
 
 var shade := ColorRect.new()  ## dunkler Grund; lässt Klicks durch
 var title := Label.new()
 var head := HBoxContainer.new()
 var body := VBoxContainer.new()
 var foot := Label.new()
-var keep_free: float = 0.0  ## so viel bleibt unter dem Rahmen frei, wenn oben Platz ist (Gebäude-Leiste in der Karte)
 var _center := CenterContainer.new()
 var _cloth := PanelContainer.new()
 var _picture: TextureRect = image(null, PICTURE.x)
@@ -64,6 +63,7 @@ static func image(texture: Texture2D, side: float) -> TextureRect:
 
 
 func _init() -> void:
+	add_to_group(GROUP)
 	shade.color = Color(0, 0, 0, 0.55)
 	_cloth.theme_type_variation = &"WindowHead"
 	_cloth.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -104,6 +104,14 @@ func show_title(text: String, picture: Texture2D = null) -> void:
 	theme_type_variation = &"WindowFrame" if _cloth.visible else &""
 
 
+## Was er auf dem Bildschirm bedeckt: er selbst und das Bild, das oben hinausragt.
+func areas() -> Array[Rect2]:
+	var result: Array[Rect2] = [get_global_rect()]
+	if _picture_place.is_visible_in_tree():
+		result.append(_picture.get_global_rect())
+	return result
+
+
 ## Unterste Zeile, leise: welche Taste was tut (Platzhalter wie {interact}).
 func show_help(text: String) -> void:
 	foot.text = Controls.fill(text)
@@ -120,8 +128,7 @@ func _process(_delta: float) -> void:
 		_make_room()
 
 
-## Rückt nach links, bis der Kasten „Nächster Schritt“ daneben frei ist, und so weit nach oben oder unten, dass die Leiste frei ist und Leben
-## und Energie darüber nicht halb verdeckt sind. Reicht der Platz nicht, bleibt es in der Mitte, und der Kasten geht.
+## Rückt nach links, bis der Kasten „Nächster Schritt“ daneben frei ist. Reicht der Platz nicht, bleibt es in der Mitte, und der Kasten geht.
 ## Die Mitte ist die des Fensters: _center bleibt zu hoch hängen, wenn Inhalt und Bildgröße im selben Bild wechseln (test_screen).
 func _make_room() -> void:
 	var at: Vector2 = ((_center.get_parent_area_size() - size) / 2.0).floor()
@@ -129,7 +136,4 @@ func _make_room() -> void:
 	if card != null and card.is_due() and card.area().intersects(Rect2(at.x - GAP, at.y, size.x + 2.0 * GAP, size.y)):
 		var beside: float = card.area().position.x - GAP - size.x
 		at.x = beside if beside >= EDGE else at.x
-	var above: float = _center.get_parent_area_size().y - keep_free - size.y
-	if keep_free > 0.0 and above >= PICTURE_UP and at.y > above - STATUS:
-		at.y = above
 	position = at

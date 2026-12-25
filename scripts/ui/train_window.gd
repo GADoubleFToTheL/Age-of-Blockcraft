@@ -13,7 +13,7 @@ const DEMOLISH_HEIGHT: float = 52.0  ## … und so hoch wie die Frage mit ihren 
 const TEXT_WIDTH: float = 616.0  ## Punkte: So passt jeder Satz aus buildings.json in eine Zeile, und der Kasten „Nächster Schritt“ daneben
 const COLUMNS: int = 4
 const GAP: float = 8.0  ## zwischen zwei Kacheln
-const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 112)  ## So füllen vier die Breite, und das Fenster passt über die Leiste
+const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 112)  ## So füllen vier die Breite
 const PORTRAIT: float = 64.0
 ## "opens" -> wofür es die Hände der Figur braucht: Aus der Karte geht es nicht.
 const ON_SITE: Dictionary = {"stock": "Rohstoffe herausnehmen", "crafting": "Herstellen", "enchanting": "Verzaubern", "convert": "Umwandeln"}
@@ -122,7 +122,6 @@ static func queue_text(queue: Array[String], seconds_left: float, units: Diction
 func show_building(building: Building, from_map: bool = false) -> void:
 	_building = building
 	_from_map = from_map
-	_frame.keep_free = Hud.BAR_SPACE if from_map else 0.0
 	_repair.visible = false
 	_frame.show_title(String(building.data.get("name", "?")), ItemSlot.icon_of(building.data))
 	_about.text = Hud.about_text(building.data, _items)

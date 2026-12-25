@@ -828,9 +828,7 @@ func test_the_window_on_the_map_never_gets_in_the_way() -> void:
 	await _press("release_mouse")
 	await _press("release_mouse")
 	assert_object(player._window).is_same(hud.pause_menu)
-	var behind_the_menu: float = hud._hint.modulate.a
 	player._set_window(null)  # bliebe das Spiel angehalten, hinge der ganze Testlauf
-	assert_array([behind_the_menu, hud._hint.modulate.a]).is_equal([0.0, 1.0])  # keine halbe Meldung links und rechts hinter dem Menü
 	await _press("map_view")
 	assert_bool(map.active).is_false()
 	player._set_map_view(true)
@@ -874,11 +872,7 @@ func test_the_window_on_the_map_never_gets_in_the_way() -> void:
 		await _click(roof)
 		await get_tree().process_frame
 		assert_object(player._window).override_failure_message("dazwischen: " + block).is_same(null if block == "stone" else hud.train_window)
-	# Neben dem offenen Fenster ist auch die Gebäude-Leiste zu treffen.
-	await _click((hud._build_bar.find_children("*", "Button", true, false)[0] as Button).get_global_rect().get_center())
-	assert_object(player._window).is_null()
-	assert_bool(player.is_building()).is_true()
-	player._build_mode.set_active(false)
+	player._set_window(null)
 	# Auch Befehle gehen durch den Baum: Rechtsklick auf die eigene Baustelle heißt bauen, auf das fremde Haus angreifen.
 	var soldier: Villager = village.units[2]
 	for owner: Village in [village, world._ai.village]:

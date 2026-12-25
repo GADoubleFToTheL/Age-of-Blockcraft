@@ -742,7 +742,8 @@ Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kase
                  schrein und Runentisch, ab Pulverzeit Pulvermühle), dann
                  Platz wählen und Linksklick; Y dreht es, Rechtsklick oder Esc
                  bricht ab. Mit der Maus darauf zeigen: was das Gebäude
-                 bringt und was dir dafür noch fehlt (orange)
+                 bringt und was dir dafür noch fehlt (orange). Solange das
+                 Fenster eines Gebäudes offen ist, ist die Leiste weg
 
 NEU: PULVERZEIT UND SCHUSSWAFFEN
 --------------------------------

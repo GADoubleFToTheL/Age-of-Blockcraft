@@ -124,7 +124,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_interaction.setup(terrain, library, blocks, items, inventory, float(player_data.get("mining_speed", 1.0)), village)
 	_hud.setup(inventory, items, buildings, enchantments)
 	_hud.building_chosen.connect(func(id: String) -> void:
-		_set_window(null)  # die Leiste ist auch neben dem offenen Gebäude-Fenster zu treffen
+		_set_window(null)  # in der Karte bleibt neben manchem Fenster eine Kachel frei, z. B. unter „Gewonnen!“
 		_build_mode.set_active(true, id))
 	_interaction.mining_progress_changed.connect(_hud.set_mining_progress)
 	_interaction.attack_charge_changed.connect(_hud.set_attack_charge)
