@@ -75,6 +75,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
 - **„Löschen“ löscht nichts** (25.12.2026, zu 5.1): Der Platz wird frei, die Dateien bekommen nur einen anderen Namen und bleiben im Spielstand-Ordner liegen. So ist nach einem falschen Klick nichts verloren. Zurückdrehen: `clear` in `scripts/world/save_game.gd`.
 - **Gewertet wird die leichteste Stufe** (25.12.2026, zu 5.6): Wer mitten in der Partie auf „Leicht“ stellt, gewinnt sie auf „Leicht“, auch wenn er zuletzt „Schwer“ spielt. Es zählt nur eine Stufe, auf der auch Zeit verging. In Spielständen von früher zählen Gegner, Leute und Blöcke erst ab dem Laden, das steht dann dabei.
 - **Siegfenster wartet eine Sekunde** (25.12.2026, zu 5.6): Der Sieg fällt mitten im Kampf, der nächste Schlag träfe sonst gleich einen Knopf. Zurückdrehen: `lock_seconds` in `scripts/ui/overwrite_window.gd`.
+- **Der Gegner bekommt nur einen brauchbaren Platz** (25.12.2026, zu 7.2): Bei 10 von 300 Zahlen der Welt hätte er im See oder ohne genug Lehm gewohnt. Dann nimmt er jetzt die nächste Himmelsrichtung (nachgerechnet für 1500 Welten). Zurückdrehen: `_is_home_good() and` in `find_enemy` (`scripts/world/land_generator.gd`) streichen.
 - **Skills von GitHub** (24.12.2026, dein Auftrag): 15 frei lizenzierte Anleitungen, vor dem Einbau Datei für Datei gelesen. Sie helfen nur dem Bau-Team, im Spiel steckt davon nichts. Zurückdrehen: Ordner in `.claude/skills/` löschen.
 
 ## Etappe 1 – Reparieren
@@ -263,7 +264,7 @@ Bauauftrag für 7.2 bis 7.4: `tools/bau/entwurf_7_welt.md`, so soll es aussehen:
   Heute: 1175 Zeilen steuern Laufen, Graben, Arbeit, Kampf und Befehle zugleich. Von 33 Änderungen daran waren 11 Nachbesserungen.
   Ziel: Drei Dateien ohne neues Verhalten. Der Spieler merkt davon nichts, aber alles Weitere in dieser Etappe wird sicherer.
   Fertig, wenn: Keine Datei in `scripts/units/` hat über 600 Zeilen. Alle Tests sind grün, ohne dass ein Test geändert wurde. Das heimgebrachte Holz über 45 Spielminuten weicht höchstens 10 % ab.
-- [ ] **7.2 Jede Partie eine andere Welt** (mittel)
+- [~] **7.2 Jede Partie eine andere Welt** (mittel) – die Rechnung dahinter ist gebaut und geprüft (25.12.2026), im Spiel sieht man davon noch nichts. Landschaften, Seen und das Feld im Menü sind in Arbeit
   Heute: Jedes neue Spiel hat dieselbe Karte, der Gegner sitzt immer am selben Fleck.
   Ziel: Eine Zufallszahl je Spiel steuert Gelände, Bäume, Erze und die Richtung des Gegners. Alte Spielstände behalten ihre Welt.
   Fertig, wenn: Zwei neue Spiele sind verschieden, ein Stand lädt dieselbe Welt, alte Stände laden wie bisher (Tests). Für 20 Zufallszahlen: Beide Dörfer haben ebenen Platz und mindestens 40 Bäume im Umkreis 48, alle Erze sind erreichbar, der Gegner kommt zu Fuß an.
