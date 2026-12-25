@@ -400,6 +400,10 @@ func _watch_building(building: Building) -> void:
 	building.destroyed.connect(func() -> void:
 		for unit_id: String in building.train_queue:
 			building.village.give_back(_units_data[unit_id].get("cost", {})))
+	if building.portal != null:
+		building.portal.started.connect(_on_portal_started.bind(building.village))
+		building.portal.held.connect(_on_portal_held.bind(building.village))
+		building.destroyed.connect(_on_portal_destroyed.bind(building))
 
 
 func _set_main(village: Village, building: Building) -> void:
@@ -418,7 +422,8 @@ func _set_main(village: Village, building: Building) -> void:
 func _check_end() -> void:
 	var enemy: Village = null if _village.enemies.is_empty() else _village.enemies[0]
 	var result: String = GameMode.outcome(_mode, _enemy_main_destroyed, 0 if enemy == null else enemy.buildings.size(),
-		_had_storehouse, _village.main_building != null, _village.research.age, 1 if enemy == null else enemy.research.age)
+		_had_storehouse, _village.main_building != null, _village.research.age, 1 if enemy == null else enemy.research.age,
+		_village.counts.has("portal"), enemy != null and enemy.counts.has("portal"))
 	if result.is_empty() or result == _reported:
 		return  # wer nach "Verloren" weiterspielt, kann noch gewinnen
 	_reported = result
@@ -434,6 +439,9 @@ func _check_end() -> void:
 
 ## Ein Satz, warum das Spiel so ausging.
 func _end_text(result: String) -> String:
+	var portals: Array = _villages.filter(func(village: Village) -> bool: return village.counts.has("portal"))
+	if portals.size() == 1 and (portals[0] == _village) == (result == "won"):
+		return _portal_text(portals[0])
 	var age_name: String = _village.research.age_name(int(_mode.get("goal_age", 2)))
 	if result == "won":
 		if not _enemy_main_destroyed:
@@ -741,3 +749,30 @@ func _notification(what: int) -> void:
 			Program.quit(get_tree())
 		else:
 			_leave(false)
+
+
+## Ein Portal ist eingeschaltet. Wie lange es noch stehen muss, steht oben links (Hud).
+func _on_portal_started(village: Village) -> void:
+	_tell("Das Portal läuft. Halte es fünf Minuten!" if village == _village
+		else village.name + ": Das Große Portal läuft. Zerstöre es in fünf Minuten!")
+
+
+## Es stand lange genug: Sieg oder Niederlage. Wo das Spiel kein Ende hat, bleibt es beim erreichten Ziel, und es leuchtet weiter.
+func _on_portal_held(village: Village) -> void:
+	village.count("portal")
+	_check_end()
+	if village != _village and _reported.is_empty():
+		_tell(_portal_text(village))
+
+
+func _on_portal_destroyed(building: Building) -> void:
+	if building.village != _village:
+		if building.portal.left != Portal.OFF:
+			_tell(building.village.name + ": Das Große Portal ist zerstört!")
+	elif building.is_finished():
+		_tell("Dein Portal ist zerstört. Du kannst ein neues bauen.")
+
+
+## Der Name des Volkes steht vor einem Doppelpunkt: So passt er in der Einzahl („Rotes Volk“) wie in der Mehrzahl.
+func _portal_text(village: Village) -> String:
+	return "Dein Großes Portal stand fünf Minuten." if village == _village else village.name + ": Das Große Portal stand fünf Minuten."

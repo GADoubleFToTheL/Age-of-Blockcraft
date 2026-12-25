@@ -40,7 +40,7 @@
 		"news": [
 			{ "icon": "items/sulfur", "text": "Schwefel abbauen. Die Bronze-Spitzhacke reicht." },
 			{ "icon": "icons/buildings/powder_mill", "text": "„Schusswaffen“: Pulvermühle und Pistolenschützen." },
-			{ "icon": "items/rocket_launcher", "text": "Danach „Dauerfeuer“ und „Raketentechnik“." }
+			{ "icon": "icons/buildings/great_portal", "text": "Auf der Seite „Magie“: der Weg zum Großen Portal." }
 		]
 	}
 }

@@ -228,5 +228,16 @@
 		"requires": ["machine_guns"],
 		"description": "Raketen reißen Krater.",
 		"effects": []
+	},
+	"portal_lore": {
+		"name": "Portalkunde",
+		"icon": "icons/buildings/great_portal",
+		"category": "magic",
+		"age": 4,
+		"points": 250,
+		"cost": { "crystal": 10, "mana": 40 },
+		"requires": ["rune_mastery"],
+		"description": "Steht das Große Portal nach dem Einschalten fünf Minuten, hast du es geschafft.",
+		"effects": []
 	}
 }

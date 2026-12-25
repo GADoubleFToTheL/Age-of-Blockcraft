@@ -5,8 +5,10 @@ extends Control
 ## "trained_in" dieses Gebäude ist. Ein Klick darauf bildet aus. Darauf steht der Preis oder was ihr noch im Weg steht, darunter beim Zeigen,
 ## wofür sie gut ist ("description" in units.json), was fehlt oder für alle gilt, und wer gerade ausgebildet wird. Ganz unten: Abreißen, bei
 ## einer Baustelle Bau abbrechen. Die Regeln selbst stehen in Building (train_problem, train, demolish_problem, demolish).
+## Am Großen Portal ("opens": "portal") steht statt der Kacheln der Knopf zum Einschalten.
 
 signal demolished(text: String)  ## Das Gebäude ist weg; text sagt dem Spieler, was er zurückbekam
+signal switched_on  ## Das Portal läuft: Das Fenster soll die Sicht darauf freigeben
 
 const DEMOLISH_WIDTH: float = 140.0  ## Punkte, so breit wie „Bau abbrechen“: „Nein“ liegt überall, wo eben noch „Abreißen“ stand …
 const DEMOLISH_HEIGHT: float = 52.0  ## … und so hoch wie die Frage mit ihren zwei Zeilen: Das Fenster springt nicht, wenn sie erscheint
@@ -15,6 +17,7 @@ const COLUMNS: int = 4
 const GAP: float = 8.0  ## zwischen zwei Kacheln
 const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 130)  ## So füllen vier die Breite, und ein Grund hat zwei Zeilen Platz
 const PORTRAIT: float = 64.0
+const SWITCH := Vector2(240, 44)
 ## "opens" -> wofür es die Hände der Figur braucht: Aus der Karte geht es nicht.
 const ON_SITE: Dictionary = {"stock": "Rohstoffe herausnehmen", "crafting": "Herstellen", "enchanting": "Verzaubern", "convert": "Umwandeln"}
 
@@ -33,6 +36,8 @@ var _grid: GridContainer  ## eine Kachel je Einheit
 var _use: Label  ## wofür die Einheit unter der Maus gut ist, sonst was zu tun ist
 var _reason: Label  ## warum gerade niemand ausgebildet werden kann, sonst was zu der Einheit unter der Maus fehlt
 var _queue: Label
+var _switch: Button  ## „Einschalten“, danach steht darauf, wie lange das Portal noch stehen muss
+var _switch_text: Label
 var _demolish: Button  ## „Abreißen“ oder „Bau abbrechen“. Wird nachgefragt, steht hier „Nein“: Ein Doppelklick reißt also nichts ab
 var _yes: Button
 var _demolish_text: Label  ## was man zurückbekommt, oder warum es nicht geht
@@ -65,6 +70,15 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	_reason = _add_line(box)
 	_reason.add_theme_color_override("font_color", WindowFrame.MISSING)
 	_queue = _add_line(box)
+	_switch = _add_button(box, func() -> void:
+		if Combat.is_alive(_building):
+			_building.portal.start()
+			switched_on.emit())
+	_switch.theme_type_variation = &"MainButton"
+	_switch.custom_minimum_size = SWITCH
+	_switch.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_switch_text = _add_text(box)
+	_switch_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 12)
 	box.add_child(bottom)
@@ -198,6 +212,8 @@ func _process(_delta: float) -> void:
 		_queue.text = queue_text(_building.train_queue, _building.train_seconds_left(_units), _units)
 		_repair.text = _repair_text()
 		_repair.visible = _repair.visible or not _repair.text.is_empty()  # wird es heil, bleibt der Platz: Sonst sprängen die Knöpfe unter der Maus
+		if _switch.visible:
+			_show_portal(_building.portal.left)
 
 
 ## Was das Reparieren kostet oder warum es gerade nicht geht; "" = es ist heil oder noch im Bau.
@@ -230,6 +246,8 @@ func _refresh() -> void:
 		if _shown != [_building.building_id, use]:
 			_shown = [_building.building_id, use]
 			_rebuild(use == "training")
+			_switch.visible = use == "portal"
+			_switch_text.visible = _switch.visible
 		_on_site.visible = _from_map and ON_SITE.has(use)
 		_on_site.text = Controls.fill("%s geht nur vor Ort: Geh mit der Figur hin und drück {interact}." % ON_SITE.get(use, ""))
 		var problem: String = _building.demolish_problem()
@@ -262,3 +280,12 @@ func _refresh_tiles() -> void:
 	_use.text = String(_units.get(_pointed, {}).get("description", "Zum Ausbilden auf ein Bild klicken." if reason.is_empty() else ""))
 	_use.add_theme_color_override("font_color", WindowFrame.QUIET if _pointed.is_empty() else WindowFrame.TEXT)
 	_reason.text = reason
+
+
+## Vor dem Einschalten steht da, was danach geschieht: Gefragt wird nicht mehr, und abschalten kann man es nicht.
+func _show_portal(left: float) -> void:
+	_switch.disabled = left != Portal.OFF
+	_switch.text = "Einschalten" if left == Portal.OFF else "Noch " + Portal.clock(left) if left > 0.0 else "Geschafft"
+	var hunted: bool = _village.enemies.any(func(foe: Village) -> bool: return foe.main_building != null)  # besiegt schickt er niemanden mehr
+	_switch_text.text = "Es stand fünf Minuten und leuchtet weiter." if left == 0.0 \
+		else "Danach muss es fünf Minuten stehen bleiben." + (" Der Gegner schickt alle seine Soldaten." if hunted else "")

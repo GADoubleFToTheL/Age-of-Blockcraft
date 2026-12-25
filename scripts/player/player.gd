@@ -136,6 +136,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_hud.train_window.demolished.connect(func(text: String) -> void:
 		_set_window(null)
 		_hud.show_hint(text, 4.0))
+	_hud.train_window.switched_on.connect(_set_window.bind(null))
 	_build_mode.setup(village, buildings, items, inventory, buildings_root, world)
 	_build_mode.hint.connect(_hud.show_hint)
 	_hud.show_village(village)
@@ -616,7 +617,7 @@ func _use_building(building: Building) -> void:
 			_set_window(_hud.enchant_window, "interact")
 		"stock":
 			_set_window(_hud.stock_window, "interact")
-		"training":
+		"training", "portal":
 			_hud.train_window.show_building(building, _map_view.active)
 			_set_window(_hud.train_window, "map_view" if _map_view.active else "interact")
 	_used_building = building

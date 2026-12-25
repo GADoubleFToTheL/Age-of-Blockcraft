@@ -12,6 +12,7 @@ extends StaticBody3D
 ## Blöcke hoch. Alle anderen stoßen dort an. Die Teile "leaf_left" und "leaf_right" gehen auf, wenn jemand kommt.
 ## Heißt ein Teil des Modells "wheel", dreht es sich bei der Arbeit.
 ## "solid": Nur gegen diese Kästen stößt man, je [x, z, Breite, Tiefe, Höhe] ab Mitte der Grundfläche. Ohne ist der ganze Grundriss fest.
+## "portal": Das Große Portal, siehe Portal.
 
 signal finished
 signal destroyed
@@ -47,6 +48,7 @@ var max_health: float = 1.0
 var train_queue: Array[String] = []  ## Einheiten (id aus units.json), die noch ausgebildet werden; bezahlt sind sie schon
 var calm: float = 0.0  ## Sekunden seit dem letzten Treffer (zählt die Welt); nach dem Laden beginnt die Ruhe von vorn
 var waiting: int = 0  ## so viele Leute aus "spawns" warten noch auf einen Platz im Dorf (die hintersten der Liste)
+var portal: Portal  ## null = keins
 
 var _material: StandardMaterial3D
 var _model: Node3D  ## Teile aus "model"; null = einfarbiger Kasten
@@ -116,6 +118,9 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 		_make_passage()
 	if building_data.has("solid"):
 		_open_up()
+	if building_data.has("portal"):
+		portal = Portal.new(self)
+		add_child(portal)
 	progress = 0.0 if as_site and build_time() > 0.0 else 1.0
 	_top = size.y if _model == null else maxf(size.y, Models.bounds_of(_model).end.y)
 	_show_progress()
@@ -180,8 +185,11 @@ func _open_up() -> void:
 
 ## Für den Spielstand: was sich an einem Gebäude ändert (alles andere steht in buildings.json).
 func save_state() -> Dictionary:
-	return {"id": building_id, "origin": origin, "turn": turn, "progress": progress, "health": health, "max_health": max_health,
+	var state: Dictionary = {"id": building_id, "origin": origin, "turn": turn, "progress": progress, "health": health, "max_health": max_health,
 		"paid": _paid, "queue": train_queue.duplicate(), "train_time": _train_time, "recipe_time": _recipe_time, "waiting": waiting}
+	if portal != null:
+		state["portal"] = portal.left
+	return state
 
 
 ## Nach setup(): Baufortschritt, Leben und Warteschlange aus dem Spielstand.
@@ -196,6 +204,8 @@ func load_state(state: Dictionary) -> void:
 	_train_time = float(state.get("train_time", 0.0))
 	_recipe_time = float(state.get("recipe_time", 0.0))
 	waiting = clampi(int(state.get("waiting", 0)), 0, (data.get("spawns", []) as Array).size())
+	if portal != null:
+		portal.left = float(state.get("portal", Portal.OFF))
 	_show_progress()
 	Combat.show_health(_health_bar, health / max_health, village)
 
@@ -242,6 +252,8 @@ func _cost_part(share: float, extra: float = 0.0) -> Dictionary:
 func demolish_problem() -> String:
 	if is_dropoff() and not village.buildings.any(func(other: Building) -> bool: return other != self and other.is_dropoff()):
 		return "Dein letztes Lager kannst du nicht abreißen"  # damit wäre das Spiel verloren
+	if portal != null and portal.left > 0.0:
+		return "Erst wenn die fünf Minuten um sind"
 	return "" if train_queue.is_empty() else "Erst wenn die Ausbildung fertig ist"
 
 
@@ -552,6 +564,8 @@ func get_aim_aabb() -> AABB:
 ## Woraus der Kasten zum Zielen gerade besteht: bei "solid" nur aus den festen Teilen. Von einem offenen Tor bleiben Pfeiler und Sturz,
 ## dazwischen kann man hindurchschießen.
 func get_aim_parts() -> Array[AABB]:
+	if portal != null:  # der Ring in der Mitte samt seinem Licht: Es ist zu treffen, obwohl man hindurchgehen kann, und wer davorsteht, trifft frei
+		return [transform * AABB(Vector3(-size_of(data).x / 2.0, -size.y / 2.0, -Portal.RING_DEPTH / 2.0), Vector3(size_of(data).x, _top, Portal.RING_DEPTH))]
 	if not _solid.is_empty():
 		return _solid
 	var parts: Array[AABB] = []
@@ -637,6 +651,8 @@ func _show_progress() -> void:
 	if _model != null:
 		var half: Vector3 = Vector3(size_of(data)) / 2.0
 		Models.show_site(_model, Vector3(half.x, maxf(progress * _top, SITE_START), half.z), is_finished())
+		if portal != null:
+			portal.refresh()
 		return
 	var mesh: MeshInstance3D = $Mesh
 	_material.transparency = BaseMaterial3D.TRANSPARENCY_DISABLED if is_finished() else BaseMaterial3D.TRANSPARENCY_ALPHA
