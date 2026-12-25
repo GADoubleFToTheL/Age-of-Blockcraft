@@ -127,7 +127,7 @@ Volksfarbe. Alle drei müssen aus der Karte lesbar sein, dort ist ein Haus nur 8
 | Rennofen | hoher Schacht mit Leiter und Kran | Banner mit Flamme |
 | Kristallschrein | vier gebogene Pfeiler | großer Kristall |
 | Runentisch | runde Platte, vier Ecksteine | leuchtender Zeichenring, Buch |
-| Pulvermühle | schmaler Giebel, großes Rad | Fass aus stehenden Brettern, darüber ein gezackter Knall, auf dem Vordach |
+| Pulvermühle | schmaler Giebel, großes Rad | ein großer gezackter Knall auf dem Vordach, orange mit hellem Rand (ein Fass daneben verschwimmt in der Karte zu einem hellen Fleck) |
 
 **Volksfarbe** tragen nur Stoffe (Material `cloth`, hell und neutral gemalt): Banner, Planen, Vorhänge, Kragen. Sie liegt oben, 10 bis 20 % der Fläche in der Karte.
 Das Zeichen darauf ist cremeweiß und besteht aus höchstens neun großen Vielecken, von weitem bleibt sonst nur ein zerknitterter Fleck.

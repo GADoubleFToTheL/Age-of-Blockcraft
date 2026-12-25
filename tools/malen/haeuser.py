@@ -715,9 +715,6 @@ def barracks(h):
     h.stamm((-0.60, 1.30, 1.31), (-0.22, 1.43, 1.39), 0.032, 0.026, 0.0, 1, 5, "stange", (None, "hirn3")); laterne(h, (-0.31, 1.07, 1.385), 0.33)  # neben der Tür, am letzten Pfahl
 
 
-_bauch = lambda y: 0.20 * (1 - 0.34 * y * y)  # halbe Breite des Fasses, y von -1 bis 1
-FASS = [[(a * _bauch(y) + 0.012 * (a > -1), 0.152 * y), (b * _bauch(y) - 0.012 * (b < 1), 0.152 * y), (b * _bauch(y + 0.5) - 0.012 * (b < 1), 0.152 * y + 0.076), (a * _bauch(y + 0.5) + 0.012 * (a > -1), 0.152 * y + 0.076)]
-    for a, b in ((-1, -1 / 3), (-1 / 3, 1 / 3), (1 / 3, 1)) for y in (-1, -0.5, 0, 0.5)]  # drei stehende Bretter mit Lücken dazwischen. Quer gestreift sah das Fass mit dem Funken wie eine Hand mit Daumen aus
 _ZACKEN = ((8, 1.0), (48, 0.66), (88, 1.0), (130, 0.70), (172, 0.92), (214, 0.66), (262, 1.0), (312, 0.76), (368, 1.0))  # Winkel und Länge, ungleich: sonst wird aus dem Knall eine Blume oder Sonne
 KNALL = lambda r: [[(0, 0)] + [(-r * q * SIN(np.radians(w)), 0.58 * r * q * COS(np.radians(w))) for (a, l), (b, _) in zip(_ZACKEN, _ZACKEN[1:]) for w, q in ((a, l), ((a + b) / 2, 0.44))] + [(-r * SIN(np.radians(8)), 0.58 * r * COS(np.radians(8)))]]
 GLUT = (0.85, 0.30, 0.04)
@@ -763,7 +760,7 @@ def powder_mill(h):
     # Vordach aus Tuch über der Tür, vorn geneigt: darauf das Fass, darüber der Knall
     von = len(h.stuecke)
     for x in (-1.38, -0.68): h.stamm((x, 1.86, z1 + 0.04), (x, 1.24, 1.43), 0.030, 0.026, 0.0, 1, 5, "stange", (None, "hirn3"), farbe=dunkel); h.stamm((x, 1.02, z1 + 0.02), (x, 1.36, 1.28), 0.024, 0.022, 0.0, 1, 5, "stange", (None, None), farbe=dunkel)
-    h.stamm((-1.48, 1.25, 1.43), (-0.58, 1.26, 1.43), 0.030, 0.028, 0.0, 1, 5, "stange", ("hirn3", "hirn3"), farbe=dunkel); G = np.array([[(-1.03 + u * 0.42, zug(1.93, 1.29, v) - 0.03 * SIN(v * PI) * (1 - u * u), zug(z1 + 0.05, 1.445, v)) for u in np.linspace(-1, 1, 5)] for v in np.linspace(0, 1, 4)]); G = np.concatenate([G, [[(p[0], p[1] - 0.20 + 0.10 * (i % 2 == 0), p[2] + 0.02) for i, p in enumerate(G[-1])]]]); h.tuch(G, "tuch", 0.022); aufnaeher(h, G, FASS, 0.5, 0.590, 1.0, luft=0.014); aufnaeher(h, G, KNALL(0.32), 0.5, 0.230, 1.0, luft=0.014); aufnaeher(h, G, KNALL(0.195), 0.5, 0.230, 1.0, luft=0.020, farbe=GLUT); [streif(h, G, *u, luft=0.007) for u in ((0.02, 0.09), (0.91, 0.98))]; stellen(h, von)
+    h.stamm((-1.48, 1.25, 1.43), (-0.58, 1.26, 1.43), 0.030, 0.028, 0.0, 1, 5, "stange", ("hirn3", "hirn3"), farbe=dunkel); G = np.array([[(-1.03 + u * 0.42, zug(1.93, 1.29, v) - 0.03 * SIN(v * PI) * (1 - u * u), zug(z1 + 0.05, 1.445, v)) for u in np.linspace(-1, 1, 5)] for v in np.linspace(0, 1, 4)]); G = np.concatenate([G, [[(p[0], p[1] - 0.20 + 0.10 * (i % 2 == 0), p[2] + 0.02) for i, p in enumerate(G[-1])]]]); h.tuch(G, "tuch", 0.022); aufnaeher(h, G, KNALL(0.46), 0.5, 0.45, 1.0, luft=0.014); aufnaeher(h, G, KNALL(0.31), 0.5, 0.45, 1.0, luft=0.020, farbe=GLUT); [streif(h, G, *u, luft=0.007) for u in ((0.02, 0.09), (0.91, 0.98))]; stellen(h, von)
     # Rad im Steintrog
     cx, cy, cz, R = 0.46, 1.18, 1.17, 0.92
     for z in (0.90, 1.44): h.quader((0.44, 0.13, z), (2.08, 0.30, 0.09), feld="bruchstein", fase=0.02, ohne="u", passen=False)
