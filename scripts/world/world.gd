@@ -219,6 +219,8 @@ func _ready() -> void:
 	if warns or _village.research.reached.size() == goals:  # ein eben erreichtes Ziel bleibt stehen, eine Warnung geht vor
 		_player.show_message(note, 20.0 if warns else 8.0)
 	LoadingScreen.wait_for(_player, _terrain, _viewer.view_distance)
+	if LoadingScreen.is_open():
+		Effects.rehearse(_units_data)
 
 
 func _exit_tree() -> void:

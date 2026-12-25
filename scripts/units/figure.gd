@@ -16,11 +16,13 @@ const FAR: float = 20.0  ## je so viele Blöcke von der Kamera weg ein Schritt P
 const MOST_PAUSES: int = 4
 
 const DEEP_FALL: float = 5.5  ## Blöcke je Sekunde: Erst so schnell ist es ein Fall. Eine Stufe hinunter bringt 4,4, sonst zuckte jeder auf jeder Treppe.
-const POSES: Dictionary[String, Dictionary] = {  ## Haltung in der Luft: Eine Bewegung dafür bringen die Modelle nicht mit
+const POSES: Dictionary[String, Dictionary] = {  ## Haltungen, für die Modelle keine Bewegung mitbringen: Drehung der Teile in Grad, "root" = Platz der Hüfte
 	"jump": {"leg-left": Vector3(22, 0, 0), "leg-right": Vector3(-38, 0, 0), "torso": Vector3(6, 0, 0),
 		"arm-left": Vector3(-62, 0, 14), "arm-right": Vector3(28, 0, -14), "head": Vector3(-8, 0, 0)},
 	"fall": {"leg-left": Vector3(-14, 0, 8), "leg-right": Vector3(12, 0, -8), "torso": Vector3(10, 0, 0),
-		"arm-left": Vector3(-20, 0, 52), "arm-right": Vector3(-20, 0, -52), "head": Vector3(12, 0, 0)}}
+		"arm-left": Vector3(-20, 0, 52), "arm-right": Vector3(-20, 0, -52), "head": Vector3(12, 0, 0)},
+	"slump": {"root": Vector3(0, -0.8, 0), "leg-left": Vector3(-88, 12, 0), "leg-right": Vector3(-88, -12, 0), "torso": Vector3(14, 0, 0),
+		"arm-left": Vector3(-52, 0, 10), "arm-right": Vector3(-46, 0, -12), "head": Vector3(38, 0, 6)}}
 
 const FLASH: float = 0.1  ## so viele Sekunden blitzt ein Getroffener hell auf …
 const FLASH_PAUSE: float = 0.35  ## … und frühestens so lange nach dem letzten Mal wieder: Schneller als dreimal in der Sekunde blitzt nichts
@@ -28,7 +30,6 @@ const FLINCH: float = 0.18  ## so lange zuckt er vom Angreifer weg …
 const FLINCH_DEGREES: float = 12.0  ## … und so weit
 
 static var white: StandardMaterial3D = _shine(Color("#fff0d1"))  ## liegt beim Aufblitzen über der Gestalt, eins für alle
-static var _near: Shader  ## derselbe Shader für die Hand der Ich-Sicht: Sie steckt nie in einer Wand
 static var _skins: Dictionary[String, ShaderMaterial] = {}  ## Modell und Volksfarbe -> Oberfläche; gleiche Figuren teilen sie sich
 
 var _animations: AnimationPlayer
@@ -78,9 +79,10 @@ static func _add_poses(player: AnimationPlayer) -> void:
 			continue
 		var animation := Animation.new()
 		for part: String in POSES[pose]:
-			var track: int = animation.add_track(Animation.TYPE_ROTATION_3D)
+			var moves: bool = part == "root"
+			var track: int = animation.add_track(Animation.TYPE_POSITION_3D if moves else Animation.TYPE_ROTATION_3D)
 			animation.track_set_path(track, player.get_node(player.root_node).get_path_to(player.get_parent().find_child(part, true, false)))
-			animation.rotation_track_insert_key(track, 0.0, Quaternion.from_euler(POSES[pose][part] * PI / 180.0))
+			animation.track_insert_key(track, 0.0, POSES[pose][part] if moves else Quaternion.from_euler(POSES[pose][part] * PI / 180.0))
 		library.add_animation(pose, animation)
 
 
@@ -96,13 +98,10 @@ func copy_hand() -> MeshInstance3D:
 	var arm := find_child("arm-right", true, false) as MeshInstance3D
 	if arm == null:
 		return null
-	if _near == null:
-		_near = Shader.new()
-		_near.code = SHADER.code.replace("void vertex() {", "void vertex() {\n\tZ_CLIP_SCALE = 0.1;")
 	var copy := MeshInstance3D.new()
 	copy.mesh = arm.mesh
 	copy.material_override = arm.material_override.duplicate()
-	(copy.material_override as ShaderMaterial).shader = _near
+	(copy.material_override as ShaderMaterial).shader = Models.near(SHADER)
 	copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return copy
 
@@ -226,9 +225,9 @@ func _react(delta: float) -> void:
 		_cover()
 
 
-## Besiegt: Sie fällt um und bleibt so liegen.
-func collapse() -> void:
-	play("die")
+## Besiegt: "die" = sie fällt auf den Rücken, "slump" = sie sinkt in sich zusammen. So bleibt sie.
+func collapse(how: String) -> void:
+	play(how)
 	_animations.speed_scale = 0.7
 	_animations.animation_finished.connect(func(_name: StringName) -> void: set_process(false))
 

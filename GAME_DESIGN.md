@@ -242,7 +242,7 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
   sonst dauert es lange und es gibt nichts.
 - Wer mitten im Abbauen ein anderes Feld der Schnellleiste wählt, fängt den Block von vorn an.
 - In der Ich-Sicht sieht man immer die eigene Hand im Ärmel der Klasse, auch wenn sie leer ist. Sie wippt im Takt der Schritte, bleibt beim Springen zurück,
-  federt beim Landen und stößt beim Schuss zurück. Die Kamera wackelt dabei nie.
+  federt beim Landen und stößt beim Schuss zurück. Die Kamera wackelt dabei nie. Was in der Hand liegt, sieht aus wie in der Welt: nachts grauer, unter der Erde dunkel.
 - Von außen haben Sprung und Fall je eine eigene Haltung, bei der Figur und bei allen Leuten. Eine Stufe hinunter zählt nicht als Fall.
 - Für die Figur zählt das Werkzeug in der Hand. Für Dorfbewohner und das Gegner-Volk zählt weiter die Forschung.
 
@@ -337,7 +337,8 @@ Teilen.
   Gebäuden und Bäumen bleibt stehen. Gesprengte Blöcke geben nichts her.
 - **Einheiten:** Pistolenschütze, MG-Schütze und Raketenschütze aus der Kaserne. Sie kosten Eisen und Schießpulver,
   brauchen danach aber keine Munition (wie der Bogenschütze). Auch das Gegner-Volk steigt so weit auf.
-- **Mündungsfeuer:** kurzer Lichtblitz an der Waffe bei jedem Schuss, bei der Figur und bei allen Schützen (`"flash"` = Größe in Blöcken).
+- **Mündungsfeuer:** kurzer Feuerstoß an der Waffe bei jedem Schuss, bei der Figur und bei allen Schützen (`"flash"` = Größe in Blöcken). Sein Licht
+  auf Wänden und Boden brennt bei Dauerfeuer gleichmäßig durch, es flackert nie.
 - **Daten:** Waffe der Figur = Block `"ranged"` bei `"equipment"` in `items.json`, Einheit = `"ranged"` in `units.json`,
   Explosion = `"explosion": {radius, edge_damage, crater, color}`. Eine weitere Schusswaffe braucht nur Daten.
 
@@ -456,9 +457,11 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 
 ## 6i. Was man sieht: Treffer, Besiegte, Abbau, Explosionen
 - **Getroffen:** Die Gestalt blitzt kurz hell auf und zuckt vom Angreifer weg. Kein Blut, keine Schadenszahlen.
-- **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein Ziel und
-  belegt keinen Platz im Dorf.
-- **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich am Lager wieder.
+- **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Sie fällt dorthin, wo Platz ist: nach hinten, vor einer Wand oder an einer
+  Kante zur Seite, zuletzt nach vorn. Ist nirgends Platz, sinkt sie in sich zusammen. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein
+  Ziel und belegt keinen Platz im Dorf.
+- **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich am Lager wieder, sobald das Land
+  dort gezeichnet ist, spätestens nach drei Sekunden. So lange steht die Figur still, und niemand kann sie angreifen.
 - **Abbauen:** Auf dem Block wachsen Risse, und bei jedem Schlag fliegen Splitter, die aussehen wie ein Stück von ihm: vier mit dem passenden Werkzeug, sonst
   zwei. Ist er weg, zerspringt er und staubt kurz in seiner Farbe. Bei den Leuten im Dorf sieht man es auch, aber nur aus der Nähe. Eine Fackel bekommt keine
   Risse, sie ist mit einem Schlag weg.
@@ -468,7 +471,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   seinem Staub, eine Baustelle ebenso. Im Spiel ist es sofort weg: Platz und Weg sind frei.
 - **Daneben:** Pfeil und Speer stecken noch sechs Sekunden im Block oder Boden, bis er weg ist oder die Zeit um.
 - Eine Figur blitzt höchstens alle 0,35 Sekunden, egal wie viele auf sie einschlagen, und alle Explosionen zusammen ebenso: Schneller als dreimal je Sekunde
-  darf nichts blinken.
+  darf nichts blinken, denn davon werden manche Menschen krank.
 
 ## 6j. Die Welt: vier Landschaften und Seen
 

@@ -237,6 +237,10 @@ func test_the_figure_carries_a_light_underground() -> void:
 	assert_float(clock._lamp.light_energy).is_equal_approx(_data["figure_light"]["energy"] / 2.0, 0.001)
 	clock._process(Daylight.FADE)
 	assert_float(clock._lamp.light_energy).is_equal_approx(_data["figure_light"]["energy"], 0.001)
+	assert_int(clock._lamp.light_cull_mask & Daylight.HAND_LAYER).is_equal(0)  # die Hand der Ich-Sicht hat ihre eigene, schwächere
+	assert_int(clock._hand_lamp.light_cull_mask).is_equal(Daylight.HAND_LAYER)
+	assert_float(clock._hand_lamp.light_energy).is_equal_approx(_data["figure_light"]["energy"] * Daylight.HAND_LIGHT, 0.001)
+	assert_vector(clock._hand_lamp.global_position).is_equal(clock._lamp.global_position)
 	clock._sun.shadow_enabled = true
 	clock._process(0.0)
 	assert_float(clock._sun.light_energy).is_equal_approx(1.0, 0.001)

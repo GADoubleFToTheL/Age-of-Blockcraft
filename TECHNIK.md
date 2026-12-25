@@ -87,8 +87,9 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   oben: ab welcher Höhe eine Säule freien Himmel hat und wie weit es sonst bis zur nächsten Öffnung ist. `skylight()` in
   `assets/skylight.gdshaderinc` macht daraus die Helligkeit an einem Bildpunkt, `SkyMap.openness` rechnet dasselbe für einen Ort. Ein neuer Shader für
   etwas, das in der Welt steht, nimmt sein `AO` mal `skylight(Ort)` und schickt seine Farbe durch `by_night`, sonst leuchtet es im Stollen heraus.
-  Häuser zeigt deshalb `house.gdshader` statt des Materials aus der Datei. Waffen und alles in der Hand teilen sich das Licht an der Kamera
-  (`Models.shade`). Die Lampe der Figur hängt an `Daylight`. Was ein Drehbuch mit `_tool` an `WorldAccess` vorbei gräbt, sieht `SkyMap` nicht: Dort bleibt
+  Jedes Modell bekommt deshalb schon in `Models.open` den `house.gdshader` statt des Materials aus der Datei, auch Waffen und Werkzeug. Blöcke und
+  Bilder in der Hand zeigt `held.gdshader`. Die Lampe der Figur hängt an `Daylight`. Was man in der Hand hält, liegt auf einer eigenen Ebene (`HAND_LAYER`) und
+  bekommt weniger davon, sonst wäre es nachts heller als am Tag. Was ein Drehbuch mit `_tool` an `WorldAccess` vorbei gräbt, sieht `SkyMap` nicht: Dort bleibt
   es hell.
 - **Kampf:** Regeln in `combat.gd`, gemeinsam für Figur, Einheiten und Gebäude. `Combat.targets_of` liefert eine neue Liste, über die man
   gefahrlos laufen kann, während Ziele sterben. Alle Lebensbalken sind ein und dasselbe Netz mit eigenen Werten je Balken
@@ -126,7 +127,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `python3 tools/malen/pflanzen.py` | Pflanzen und Steinchen: neun Modelle und ihr gemeinsames Bild `plants.png`, zwei Sekunden. Prüft dabei Größe und Zahl der Dreiecke. Stil in `tools/malen/STIL.md`, „Pflanzen“ |
 | `python3 tools/malen/{fackel,laterne}.py` | Modell der Fackel und der Laterne, je eine Sekunde. Sie nutzen Bauteile und Bild der Häuser: nach jeder Änderung an `hausblatt.py` neu starten, sonst sitzen Holz, Stein und Eisen falsch |
 | `tools/schauen.sh <name> tools/schau/figuren.gd 400` | alle Einheiten (blau und rot) und Klassen in acht festen Blicken, dazu gemessen, wie viel dunkler sie im Schatten sind. Einzelne Blicke mit `BLICKE="1 7"`, einzelne Figuren groß mit `ATELIER="clubman mage*"` |
-| `tools/schauen.sh <name> tools/schau/hand.gd 1500` | die Hand der Ich-Sicht bei jeder Klasse und jeder Art von Gegenstand, im Gehen, Springen, Fallen und Schießen, dazu Sprung und Fall von außen. Mit `EXTRA="--fixed-fps 60"`, einzelne Blicke mit `BLICKE="tafel sprung"` |
+| `tools/schauen.sh <name> tools/schau/hand.gd 1500` | die Hand der Ich-Sicht bei jeder Klasse und jeder Art von Gegenstand, im Gehen, Springen, Fallen und Schießen, neben demselben Block in der Welt bei Tag, bei Nacht und unter Tage, dazu Sprung und Fall von außen. Mit `EXTRA="--fixed-fps 60"`, einzelne Blicke mit `BLICKE="tafel sprung"` |
 | `tools/schauen.sh <name> tools/schau/wirkung.gd 900` | Treffer, Besiegte, roter Bildrand, Niederlage, Abbau, Explosion und Geschosse als Bildfolgen mit festen Zeiten. Mit `EXTRA="--fixed-fps 60"`, einzelne mit `BLICKE="treffer tod"` |
 | `tools/schauen.sh <name> tools/schau/tageszeit.gd 1500` | ein Dorf zu jeder Zeile aus `data/daylight.json`: aus der Figur, zu Sonne oder Mond und aus der Karte. Dazu gemessen: ausgefressen, zugelaufen und Spanne je Bild, Abstand zwischen den Zeiten, nachts auch, wie weit sich Leute und Angreifer vom Boden abheben. Einzelne Zeiten mit `ZEITEN="Morgen Abend Nacht"` |
 | `python3 tools/malen/oberflaeche.py [namen]` | Rahmen, Knöpfe, Felder und Zeichen der Fenster nach `assets/ui/` malen, alle zusammen in rund zwei Minuten. Feste Ränder je Bild in `TEILE`. Stil in `tools/malen/STIL.md`, „Bedienteile“ |
@@ -349,12 +350,20 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - `Effects` (`scripts/world/effects.gd`) zeigt alles Kurzlebige: Aufblitzen, Besiegte, Splitter, Wolken, steckende Pfeile. Neue Wirkungen rufen dort an (`Effects.hit(…)`)
   und legen nie eigene Teilchen-Knoten an. Feste Obergrenzen stehen oben in der Datei. Ohne Welt tun die Aufrufe nichts.
 - Splitter und Wolken sind je ein fester Vorrat (`MultiMesh`). Das Programm schreibt beim Losfliegen einmal Ort, Richtung und Zeit, den Flug rechnet die
-  Grafikkarte (`assets/effects/`). Sind alle unterwegs, geht das älteste.
+  Grafikkarte (`assets/effects/`). Sind alle unterwegs, geht das älteste. Beim Zeichnen kosten die Wolken am meisten, darum ist jede ein knappes Achteck (`_octagon`).
+  Ob es um eine neu gemalte Wolke noch passt (`CLOUD`), sagt ein Test.
 - `Sounds.at` und `Sounds.ui` sagen zurück, ob der Ton kam, und nur dann fliegen Splitter: Bild und Ton gehören zusammen.
 - Besiegte und zerstörte Häuser sind am Bildende weg. Vorher geben sie ihre Gestalt oder ihr Modell an `Effects.fall` und `Effects.collapse` ab.
+  `fall` sucht unter vier Richtungen eine, in der keine Wand und kein Haus steht und überall Boden ist.
+- An einem Dorf hat das Gelände immer Kollision (Anker in `world.gd`), auch wenn dort noch nichts gezeichnet ist. `has_collision` und `is_visible_around` sagen
+  dort also nicht, ob man etwas sieht. Das Schwarz nach einer Niederlage (`HurtEdge`) fragt darum auch, ob die Engine beim Zeichnen einen Stau hat
+  (`Player._is_land_drawn`).
+- Neue Oberflächen richtet die Grafikkarte beim ersten Zeichnen ein, das kann stocken. Darum sind beide Vorräte und eine Figur, die blitzt und verblasst (`Effects.rehearse`), schon
+  hinter dem Ladebild kurz im Bild. Ob im Spiel noch etwas entsteht, zählt Godot mit: `Performance.PIPELINE_COMPILATIONS_DRAW` und `…_SURFACE`.
 - Ein Splitter trägt ein Stück vom Bild seines Blocks (`BlockLibrary.any_side`), die Staubwolke hat `"color"` aus `data/blocks.json`.
   In `cracks.png` sagt die Helligkeit eines Punkts, ab welchem Fortschritt er ein Riss ist.
-- Eine Figur und alle Explosionen zusammen blitzen höchstens alle 0,35 s (`Figure.FLASH_PAUSE`).
+- Mehr als drei Blitze in der Sekunde über einem Viertel des Bildes machen manche Menschen krank (WCAG 2.3.1). Darum blitzen eine Figur und alle Explosionen
+  zusammen höchstens alle 0,35 s (`Figure.FLASH_PAUSE`), und das Licht des Mündungsfeuers (`MuzzleFlash.Shine`) brennt bei Dauerfeuer durch.
 
 **Einheiten**
 - Drei Schichten in `scripts/units/`, jede erbt von der davor. Im Spiel gibt es nur `Villager`, auch jeder Soldat ist einer.
@@ -409,7 +418,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | `dorf.gd` | Was hat das Gegner-Dorf wann, wie groß sind seine Angriffe, wie viele Sammler sind nachts weit draußen? (Nur hier läuft die Uhr mit, sonst ist immer Mittag.) Mit `SPIELER=1` wirtschaftet daneben ein zweites Dorf, das wie ein Spieler alles bauen und erforschen will, ohne Angriffe und ohne Magie: Wie viele Punkte bleiben ihm übrig? `WAHL=<Forschung>` nimmt bei „eins von beiden“ die andere Seite | wie oben |
 | `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? | wie oben |
 | `chaos.gd` | Verträgt das Spiel wildes Durcheinander ohne Fehler? | `--headless --fixed-fps 60 --disable-render-loop` |
-| `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? Mit `TEIL=kampf`: Was kosten Treffer, Splitter und Explosionen im Kampf 25 gegen 25? | `--headless --max-fps 60`, der Kampf mit `--headless --fixed-fps 60 --disable-render-loop` |
+| `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? Mit `TEIL=kampf`: Was kosten Treffer, Splitter und Explosionen im Kampf 25 gegen 25? Auf vollem Rechner dazu `RUHE=1`, das misst nur sie. Mit Bild misst derselbe Aufruf das Zeichnen | `--headless --max-fps 60`, der Kampf mit `--headless --fixed-fps 60 --disable-render-loop` |
 | `ton.gd` | Wie laut kommt jeder Ton beim Spieler an, übersteuern 40 hämmernde Leute mit Rakete, was hört man im Dorf, in der Karte, in Ruhe? Mit `TEIL=musik`: Wie laut ist jedes Musikstück, wie klingt der Wechsel zur Kampfmusik? Mit `TEIL=umgebung`: die Schleifen draußen, unter Tage, am Dorf und nachts. Braucht `ffmpeg`, läuft in Echtzeit. | wie `tempo.gd` |
 | `heimweg.gd` | Kommen die Leute ins Lager, wenn die Figur sieben Minuten davorsteht? Vorrat nach 375 Sekunden, längster Heimweg, wie lange jemand in ihr steht. | wie `sturm.gd` |
 | `einfuehrung.gd` | Kommt ein Neuling, der nur den Kasten „Nächster Schritt“ liest, vor Minute 15 zu Lager, erster Forschung und Kaserne? Er denkt je Schritt 20 Sekunden nach, drückt die Tasten aus dem Text und klickt mit der Maus. | wie `sturm.gd` |
