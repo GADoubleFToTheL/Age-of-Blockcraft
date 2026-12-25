@@ -12,7 +12,7 @@ from hausblatt import BLATT, FELDER
 
 STOFFE = ("haus", "cloth", "glow")  # Malerei, Volksfarbe, Leuchtendes
 OBEN = np.array([0.0, 1.0, 0.0])
-HOCH = 6.0  # höher ist kein Haus; dieselbe Zahl steht in assets/buildings/site.gdshader
+HOCH = 6.0  # was noch höher sitzt (Wimpel am Turm), kommt auf der Baustelle zusammen mit den Teilen dieser Höhe; dieselbe Zahl steht in assets/buildings/site.gdshader
 
 
 def v3(*p): return np.array(p, float)
@@ -286,7 +286,7 @@ class Haus:
             p = np.concatenate([s["P"].reshape(-1, 3) for s in teile]); a, b = p.min(0), p.max(0); x, y, z = (a + b) / 2; breit, hoch, tief = b - a
             gross = wer < 0 and (hoch > 0.5 or hoch < 0.1 and min(breit, tief) > 1.5); rand = y > 1.9 and (abs(x) > self.grund[0] - 0.12 or abs(z) > self.grund[1] - 0.12)
             ab = y if a[1] < 0.3 and hoch < 1 else b[1]  # was am Boden liegt, kommt früh, was hängt oder hoch ist, erst mit der Wand dahinter
-            for s in teile: s["ab"] = 255 if gross else 254 if rand else round(max(0, ab) / HOCH * 255)
+            for s in teile: s["ab"] = 255 if gross else 254 if rand else min(253, round(max(0, ab) / HOCH * 255))
         daten = bytearray(); j = dict(asset=dict(version="2.0", generator="tools/malen/haeuser.py"), scene=0, scenes=[dict(nodes=[])], nodes=[], meshes=[], accessors=[], bufferViews=[], materials=[], images=[dict(uri=bilder + "haeuser.png"), dict(uri=bilder + "haeuser_n.png")], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=10497, wrapT=10497)], textures=[dict(source=0, sampler=0), dict(source=1, sampler=0)])
         def ablegen(feld, art, zahl, ziel):
             while len(daten) % 4: daten.append(0)
