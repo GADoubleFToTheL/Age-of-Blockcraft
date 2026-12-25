@@ -309,7 +309,7 @@ func _make(from_x: int, from_z: int) -> Part:
 		part.lowest = mini(part.lowest, height)
 		part.highest = maxi(part.highest, height)
 	# Pfützen werden Ufer: So klein sähe man fast nur den Schaum am Rand. shortcut: Was in die nächste 16er-Säule reicht, bleibt, auch wenn es
-	# klein ist, denn deren Höhen fehlen hier noch. Das ist rund eine Pfütze je Welt.
+	# klein ist, denn deren Höhen fehlen hier noch. Das ist rund eine Pfütze auf 1200 x 1200 Blöcke.
 	var puddle: Array = range(PART * PART).filter(func(i: int) -> bool: return part.wet[i] == 1) if part.wet.has(1) else []
 	if puddle.size() < int(_land["lakes"]["smallest"]) and puddle.all(func(i: int) -> bool: return (i & 15) in range(1, 15) and (i >> 4) in range(1, 15)):
 		for i: int in puddle:

@@ -464,8 +464,8 @@ Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behal
   Menü (Esc) zeigt sie unten an, so kann man eine schöne Welt weitergeben.
 - **Vier Landschaften**, jede mit eigenem Boden und eigenen Bäumen: Wiese mit runden und schlanken Laubbäumen, Nadelwald auf braunem Waldboden, Sandland mit
   flachen Schirmkronen, Gebirge mit nacktem Fels an den steilen Hängen, oben Schnee und weiße Tannen. Fels und Schnee geben Stein, Waldboden gibt Erde, Sand gibt Sand.
-- **Beide Dörfer haben es gleich gut:** ebener Platz, genug Bäume, jedes Erz in der Nähe, kein See im Weg. Das rote Dorf liegt immer 160 Blöcke weit weg, aber
-  jedes Mal in einer anderen Richtung.
+- **Beide Dörfer haben es gleich gut:** ebener Platz, genug Bäume, jedes Erz in der Nähe, Seen frühestens nach 24 Blöcken. Das rote Dorf liegt immer 160 Blöcke
+  weit weg, aber jedes Mal in einer anderen Richtung.
 - **Seen** liegen alle gleich hoch und sind einen Block tief. Man watet hindurch, mit 0,7 des Tempos (`"speed"` bei `water` in `data/blocks.json`), auch im
   Sprung. Das gilt für die Figur, beide Völker und jeden Angriff: Ein See hält niemanden auf, er bremst nur.
 - **Wasser läuft nach.** Wer am Ufer gräbt, verlängert den See, höchstens um 64 Felder auf einmal. Den Grund eines Sees und die letzte Wand vor einem tiefen

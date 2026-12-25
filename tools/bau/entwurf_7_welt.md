@@ -179,7 +179,9 @@ func flood_of(cell: Vector3i) -> Variant:
 - Läuft Wasser nach, spült es jeden nicht festen Block weg (`flood_of`), auch Pflanzen. Damm, Krater und Bauplatz fragen dieselbe Funktion.
 - `COMING` in `tests/test_land.gd` nennt nur noch die Pflanzen. Trägt C sie in `"land"` ein, ändert sich die Prüfsumme von Welt 1 (`FIRST_WORLD`), obwohl die Rechnung dieselbe ist: erst ohne die Pflanzen vergleichen, dann neu festschreiben. `OLD_WORLD` bleibt immer.
 - Neue Bilder in `tests/test_block_pictures.gd` eintragen: `CALM`, was über viele Blöcke läuft, `UNDER`, was unten an einen anderen Block stößt.
-- Der Bilderstapel trägt 256 Fassungen. Belegt sind 110, mit den Baublöcken 149. Der Grafikspeicher dafür wächst laut Grafiker von 47 auf 104 MB, in E nachmessen.
+- Der Bilderstapel trägt 256 Fassungen. Belegt sind 110, mit den Baublöcken 149. Grafikspeicher aller Bilder gemessen: 109 MB vor B, 142 MB jetzt, mit den Baublöcken gerechnet rund 27 MB mehr.
+- Gemessen ist B schon (Ende von `tools/messen/messwerte.txt`): Ein Bild kostet im Schnitt so viel wie in der alten Welt, im Nadelwald 10 % mehr. Dort ist für die
+  Pflanzen in C also am wenigsten Luft.
 - `tools/schauen.sh <name> tools/schau/land.gd` fotografiert nur das Gelände, ohne Partie: `ORTE`, `ZEITEN`, `ZAHL`. Für Bilder von Pflanzen reicht das, geladen ist ein Ort nach rund zehn Sekunden, ein zweiter nach dreißig.
 
 ## Schritt C – Pflanzen (G Teil 2, dann B)
