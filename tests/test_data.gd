@@ -589,6 +589,8 @@ func test_recipes_reference_known_things() -> void:
 			for letter: String in line:
 				assert_bool(letter == " " or (recipe.get("key", {}) as Dictionary).has(letter)).override_failure_message(
 					"Rezept '%s': Zeichen '%s' steht nicht in \"key\"" % [recipe_id, letter]).is_true()
+		assert_str(recipe.get("group", "")).override_failure_message(
+			"Rezept '%s' hat keine Gruppe: Im Fenster stünde es allein in einer Reihe" % recipe_id).is_not_empty()
 		var result: Dictionary = recipe.get("result", {})
 		assert_bool(_items.has(result.get("item", ""))).override_failure_message(
 			"Rezept '%s' ergibt '%s', das fehlt in items.json" % [recipe_id, result.get("item", "")]).is_true()
