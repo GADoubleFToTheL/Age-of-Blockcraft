@@ -10,6 +10,27 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+SCHÖNER BAUEN (neu)
+-------------------
+Dein Haus muss nicht mehr aus Erde und Stein sein. Im Inventar (I) stehen
+rechts unten neue Rezepte, alle ohne Werkbank:
+- Fachwerk aus Brettern und Lehm, Lehmputz aus Lehm und Erde, Bruchstein
+  aus Stein und Lehm, Pflaster aus Stein, Holzschindeln aus Brettern.
+- Ziegel brennst du aus Lehm, sobald "Feuer" erforscht ist.
+- Ein Strohdach aus Stroh. Das gibt jedes Gras, das du abschlägst, auch
+  Farn und Schilf.
+- Glas aus Sand, oder aus Feuerstein, wenn es in deiner Welt keinen Sand
+  gibt. Auch dafür braucht es "Feuer". Durch ein Fenster siehst du hinaus,
+  und die Sonne scheint herein.
+- Laternen (oben neben der Fackel) aus Eisen, Glas und einer Fackel, zwei
+  Stück auf einmal. Sie leuchten etwas weiter als Fackeln und stehen wie sie
+  auf festem Boden.
+- Bretter kannst du jetzt auch setzen.
+Aus so vielen Rohstoffen, wie du hineinlegst, werden auch so viele Blöcke
+(nur bei Laternen zwei aus drei Teilen).
+Gefällt dir etwas nicht, schlag es ab: Du bekommst jeden Block ganz zurück,
+egal womit. Stärker als Stein ist keiner davon, sie sind nur schöner.
+
 JEDES SPIEL EINE NEUE WELT (neu)
 --------------------------------
 Jedes neue Spiel beginnt in einer anderen Gegend. Es gibt Wiesen, Nadelwald,
@@ -25,6 +46,10 @@ und dazwischen liegen Seen.
   wegschlagen, dann steht da "Hier würde Wasser einbrechen".
 - Blöcke im Wasser werden ein Weg oder ein Damm. Häuser brauchen einen Block
   Abstand zum Wasser, und Fackeln gehen darin aus.
+- Auf den Wiesen stehen Gras und Blumen, im Nadelwald Farn und Pilze, am See
+  Schilf. Du läufst einfach hindurch, ein Klick nimmt sie weg, und was du
+  darauf setzt oder baust, ersetzt sie. Eine Welt, die du vorher begonnen
+  hast, bleibt ohne.
 - Das Rote Volk wohnt so weit weg wie immer, aber jedes Mal in einer anderen
   Richtung.
 - Deine alten Spielstände behalten ihre Welt, so wie sie war.
@@ -889,7 +914,8 @@ DAS FENSTER:
 - Beim Schließen wandert alles aus dem Raster zurück ins Inventar.
 
 WO GEHT WAS:
-- Im Inventar (2x2): Bretter, Stöcke, Schaufel, Pfeile, Fackeln.
+- Im Inventar (2x2): Bretter, Stöcke, Schaufel, Pfeile, Fackeln und alles
+  zum Bauen (Fachwerk, Ziegel, Strohdach ...).
 - Werkbank (3x3): alles aus Holz und Stein.
   Stein-Werkzeug erst nach der Forschung "Steinwerkzeug".
 - Schmiede (3x3): zusätzlich alles aus Bronze und Eisen, jeweils nach der
@@ -1061,6 +1087,44 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
    [B][ ][S]
    [I][I][I]
    I = Eisen, S = Stock, B = Bretter
+* Fachwerk x4  (geht überall, auch im Inventar)
+   [P][C]
+   [C][P]
+   P = Bretter, C = Lehm
+* Lehmputz x2  (geht überall, auch im Inventar)
+   [C]
+   [D]
+   C = Lehm, D = Erde
+* Bruchstein x4  (geht überall, auch im Inventar)
+   [S][S]
+   [S][C]
+   S = Stein, C = Lehm
+* Pflaster x2  (geht überall, auch im Inventar)
+   [S][S]
+   S = Stein
+* Holzschindeln x4  (geht überall, auch im Inventar)
+   [P][P]
+   [P][P]
+   P = Bretter
+* Strohdach x4  (geht überall, auch im Inventar)
+   [S][S]
+   [S][S]
+   S = Stroh
+* Ziegel x4  (geht überall, auch im Inventar; nach Forschung "Feuer")
+   [C][C]
+   [C][C]
+   C = Lehm
+* Glas x4  (geht überall, auch im Inventar; nach Forschung "Feuer")
+   [S][S]
+   [S][S]
+   S = Sand
+* Glas x2  (geht überall, auch im Inventar; nach Forschung "Feuer")
+   [F][F]
+   F = Feuerstein
+* Laterne x2  (geht überall, auch im Inventar; nach Forschung "Feuer")
+   [I][ ]
+   [G][T]
+   I = Eisen, G = Glas, T = Fackel
 
 NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
 -----------------------------------------
@@ -1140,7 +1204,6 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
   Da ist alles noch da. Lag auf dem Platz schon ein anderes voriges Spiel,
   ist der volle Stand nur noch eine Datei: slot_1_previous.sav oder die letzte
   mit "replaced". Zurückholen geht wie oben beschrieben.
-- Die Landschaft ist in jedem neuen Spiel dieselbe.
 
 AUS ETAPPE 9: OPTIK
 -------------------

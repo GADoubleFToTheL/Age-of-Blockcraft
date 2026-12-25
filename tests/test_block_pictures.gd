@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## (Schachbrett im Shader), diese Ränder müssen zueinander passen. Gemalt werden die Bilder von tools/malen/bloecke.py, genauer misst tools/malen/messen.py.
 
 const SEAM: float = 2.0  ## so oft stärker als mitten im Bild darf der Sprung am Rand sein, darüber sieht man eine Linie
-const CALM: Array[String] = ["grass_top", "dirt", "stone", "clay", "leaves", "sand", "forest_floor_top", "snow_top", "needles", "dry_leaves", "light_leaves"]  ## laufen über viele Blöcke, ein dunkler Rand zeichnet dort ein Gitter
+const CALM: Array[String] = ["grass_top", "dirt", "stone", "clay", "leaves", "sand", "forest_floor_top", "snow_top", "needles", "dry_leaves", "light_leaves", "plaster", "rubble"]  ## laufen über viele Blöcke, ein dunkler Rand zeichnet dort ein Gitter
 const UNDER: Dictionary[String, String] = {"grass_side": "dirt", "forest_floor_side": "dirt", "snow_side": "stone", "snowy_needles": "needles"}  ## unter diesem Block geht es damit weiter, sonst mit seinesgleichen
 const DARKER: float = 1.0  ## so viele Helligkeitsstufen (von 255) darf ein Rand höchstens unter dem Bildmittel liegen
 

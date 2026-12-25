@@ -182,7 +182,7 @@ static func burst(cell: Vector3i, block: Dictionary) -> void:
 func _shatter(middle: Vector3, block: Dictionary) -> void:
 	var dust: Color = Color(block.get("color", "#ff00ff")).lerp(Color("#d8cdb8"), 0.4)
 	var ground: float = _ground_under(middle)
-	var thin: bool = block.has("model")  # eine Fackel: wenige Späne aus ihrem Stiel, kein Staub
+	var thin: bool = block.has("model") or block.has("mesh")  # eine Fackel: wenige Späne aus ihrem Stiel, kein Staub
 	for i: int in 4 if thin else 12:
 		var off := Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * (Vector3(0.3, 1.0, 0.3) if thin else Vector3.ONE)
 		var at: Vector3 = middle + off * 0.8

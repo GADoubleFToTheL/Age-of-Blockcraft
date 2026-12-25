@@ -10,7 +10,8 @@ extends RefCounted
 ## Gleicher Name mit „_n“ am Ende: das Relief dazu (Neigung und Rauheit), damit Licht und Schatten auf der Fläche spielen.
 ## Ohne "texture" – oder wenn ein genanntes Bild fehlt – bleibt der Block einfarbig ("color").
 ## "model" (z. B. die Fackel) nennt stattdessen ein Modell aus demselben Ordner: Ihn zeichnet Lights, hier ist er leer.
-## "material" (das Wasser) nennt einen eigenen Shader und das Bild dazu, durch so einen Block sieht man hindurch. "height": er ist niedriger als ein Block.
+## "mesh" (Gras, Blumen, Steinchen) nennt auch ein Modell, das zeichnet aber das Gelände mit: So kosten Tausende davon wenig.
+## "material" (Wasser, Glas) nennt einen eigenen Shader und das Bild dazu, durch so einen Block sieht man hindurch. "height": er ist niedriger als ein Block.
 ## Gezeichnet wird mit assets/blocks/blocks.gdshader. Die Bilder malt tools/malen/bloecke.py.
 
 const AIR_ID: int = 0
@@ -18,17 +19,17 @@ const TILE_DIR: String = "res://assets/blocks/"
 const TILE_PIXELS: int = 256
 const SHADER: Shader = preload("res://assets/blocks/blocks.gdshader")
 const FLAT: Color = Color(0.5, 0.5, 1.0)  ## Relief ohne Neigung, ganz rau
-const THIN_LAYER: int = 4  ## Kollisions-Ebene der Fackeln: Nur wer abbaut oder setzt, trifft sie
-const THIN_BOX := AABB(Vector3(0.35, 0.0, 0.35), Vector3(0.3, 0.95, 0.3))  ## so viel ihrer Zelle zählt dann als Treffer
+const THIN_LAYER: int = 4  ## Kollisions-Ebene der Fackeln und Pflanzen: Nur wer abbaut oder setzt, trifft sie
 const PLANT_LAYER: int = 2  ## Stamm und Laub liegen auf einer eigenen Kollisions-Ebene: WorldAccess.raycast kann durch sie hindurchzielen
 const TREE_REACH: float = 33.0  ## so weit kann ein Baum von einem Gebäude weg stehen und es in der Karte noch verdecken, siehe blocks.gdshader
 const NO_TREE: Color = Color(0.0, 0.0, -1000.0, 0.0)
 ## Wie durchsichtig ein Block mit "material" ist (0 = gar nicht, 1 = Stamm und Laub): Hinter ihm bleibt gezeichnet, was weniger durchsichtig ist.
-const CLEAR: Dictionary[String, int] = {"water": 2}
+const CLEAR: Dictionary[String, int] = {"water": 2, "glass": 3}
 
 static var _material: ShaderMaterial  ## aller Blöcke
 static var _places: Dictionary[String, int] = {}  ## Bild-Name -> Platz der ersten Fassung im Stapel
 static var _map_shader: Shader  ## derselbe Shader mit MAP
+static var _meshes: ShaderMaterial  ## aller Blöcke mit "mesh"
 
 
 ## Bild-Namen eines Blocks: [oben, Seite, unten]. Leer = einfarbig.
@@ -106,6 +107,11 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	material.set_shader_parameter("variants", variants)
 	material.set_shader_parameter("plants", plants)
 
+	_meshes = ShaderMaterial.new()
+	_meshes.shader = load(TILE_DIR + "plants.gdshader")
+	_meshes.set_shader_parameter("painting", load(TILE_DIR + "plants.png"))
+	_meshes.render_priority = -1  # vor allem wirklich Durchsichtigen: Sonst stünde Gras vor dem Rauch, der es verdeckt
+
 	var air := VoxelBlockyModelEmpty.new()
 	air.resource_name = "air"
 	var models: Array[VoxelBlockyModel] = [air]
@@ -115,8 +121,11 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 			thin.resource_name = block_id
 			thin.color = Color(blocks[block_id]["color"])
 			thin.collision_mask = THIN_LAYER
-			thin.collision_aabbs = [THIN_BOX]
+			thin.collision_aabbs = [_mesh_of(blocks[block_id]["model"]).get_aabb()]
 			models.append(thin)
+			continue
+		if blocks[block_id].has("mesh"):
+			models.append(_small_mesh(block_id, blocks[block_id]))
 			continue
 		if blocks[block_id].has("material"):
 			models.append(_clear_cube(block_id, blocks[block_id]))
@@ -146,16 +155,39 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	return library
 
 
+## Gras, Blume, Steinchen: ein kleines Netz in seiner Zelle. Der Shader dreht es, darum ist der Zielkasten nach allen Seiten gleich breit.
+static func _small_mesh(block_id: String, block: Dictionary) -> VoxelBlockyModelMesh:
+	var small := VoxelBlockyModelMesh.new()
+	small.resource_name = block_id
+	small.mesh = _mesh_of(block["mesh"])
+	small.color = Color(block["color"])
+	small.transparency_index = 4  # siehe CLEAR: Der Boden darunter bleibt gezeichnet
+	small.collision_mask = THIN_LAYER
+	small.collision_aabbs = [AABB(Vector3(0.2, 0.0, 0.2), Vector3(0.6, small.mesh.get_aabb().end.y, 0.6))]
+	small.set_material_override(0, _meshes)
+	small.set_mesh_collision_enabled(0, false)
+	return small
+
+
+static func _mesh_of(model: String) -> Mesh:
+	var scene: Node = (load(TILE_DIR + model + ".glb") as PackedScene).instantiate()
+	var mesh: Mesh = (scene.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	scene.free()
+	return mesh
+
+
 ## Ein Block mit eigenem Shader. Ist er nicht fest, gehen Figuren und Strahlen hindurch.
 static func _clear_cube(block_id: String, block: Dictionary) -> VoxelBlockyModelCube:
 	var look: String = block["material"]
 	var material := ShaderMaterial.new()
 	material.shader = load(TILE_DIR + look + ".gdshader")
 	material.set_shader_parameter("painting", load(TILE_DIR + look + ".png"))
+	material.render_priority = CLEAR[look] - 3  # erst das Wasser, dann das Glas: So sieht man den See durchs Fenster
 	var cube := VoxelBlockyModelCube.new()
 	cube.resource_name = block_id
 	cube.color = Color(block["color"])
 	cube.height = block.get("height", 1.0)
+	cube.atlas_size_in_tiles = Vector2i.ONE  # eine Seite zeigt das ganze Bild
 	cube.transparency_index = CLEAR[look]
 	cube.set_material_override(0, material)
 	if not block.get("solid", true):
@@ -165,10 +197,11 @@ static func _clear_cube(block_id: String, block: Dictionary) -> VoxelBlockyModel
 
 
 ## Kartenansicht: Bäume, die ein Gebäude verdecken, fehlen dort. Das Nachsehen kostet Rechenzeit, darum gibt es dafür eine eigene Fassung des
-## Shaders. Die Figur sieht immer die einfache.
+## Shaders. Die Figur sieht immer die einfache. Gras und Blumen fehlen dort auch: Von so weit oben flimmerten sie nur.
 static func set_map_view(on: bool) -> void:
 	if _material != null:
 		_material.shader = _map_shader if on else SHADER
+		_meshes.set_shader_parameter("hidden", on)
 
 
 ## Sagt der Kartenansicht, wo Gebäude und Bäume stehen. Siehe roof_image und tree_image, corner: Blocksäule des ersten Bildpunkts.

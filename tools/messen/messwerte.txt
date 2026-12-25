@@ -450,3 +450,11 @@ Min 20 4K mit 2 K: 100 %, 49, 0,7 / 100 %, 59, 0,7
 Min 68 (3 Pistolen dabei) gegen 4 Sp + 6 Schw: 100 %, 21, 5,3 / 100 %, 33, 6,7
 Min 76 (4 Pistolen dabei) gegen 6 Schw + 4 P: 67 %, 118, 5,7 / 67 %, 65, 5,3
 Schwer Min 57 (2 Pistolen dabei) gegen 6 Sp + 6 Schw: 100 %, 57, 7,3 / 100 %, 0, 9,0
+
+# Gras, Blumen, Farn, Schilf und Steinchen (Fahrplan 7.3, Dezember 2026)
+## Rechenzeit aller Fäden je Bild ohne / mit Pflanzen, Welt 1, im selben Lauf abwechselnd (Messrechner ohne Grafikkarte, 960x540, Sichtweite 128, Mittag), nur
+## Gelände, Himmel und Licht. Je Ort vier Richtungen, gezählt wird das mittlere Paar, denn der Rechner war voll (Last 30 bis 50). Grenze: +10 % an jedem Ort
+Augenhöhe: Farn im Nadelwald (-24, -168) +6,7 %, Nadelwald (-64, 80) +4,7 %, Start (0, 0) +3,1 %, Wiese mit See (-144, -160) +5,9 %
+Karte (Pflanzen sind dort weg, ihre Ecken rechnet er trotzdem): +3,2 %, +0,9 %, +0,8 %, an der Wiese nicht fertig gemessen
+Zeichenaufrufe in Augenhöhe 446 / 542, 439 / 554, 369 / 474, 420 / 536; tausend Dreiecke 337 / 572, 312 / 466, 293 / 483, 304 / 545
+Als undurchsichtige Netze, also mit eigenem Lauf für Tiefe und Schatten, kosteten sie am Farn +14,1 % (446 / 761 Aufrufe)

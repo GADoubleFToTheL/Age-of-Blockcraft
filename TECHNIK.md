@@ -267,15 +267,24 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Umgebungslicht ist eine feste Farbe, nicht der Himmel: Sonst ist Stein im Schatten hellblau. Was nur ohne Sonne dunkler sein soll, gehört im Shader in
   `AO` (so die festen Seitenhelligkeiten der Blöcke). Das trifft allein das Umgebungslicht, Sonne und Lampen zeichnen ihre Kanten selbst.
 - Block-Bilder: 256 breit, Fassungen untereinander, dazu `<name>_n.png` als Relief (rot und grün Neigung, blau Rauheit). Jedes Bild hat eine gerade Zahl
-  von Fassungen oder genau eine, zusammen höchstens 256 (`variants[256]` in `assets/blocks/blocks.gdshader`), belegt sind 110. Die Bilder der Baublöcke
-  liegen schon bereit, mit ihnen sind es 149. `water.png` und `glass.png` zählen nicht mit: Sie sind durchsichtig,
+  von Fassungen oder genau eine, zusammen höchstens 256 (`variants[256]` in `assets/blocks/blocks.gdshader`), belegt sind 149.
+  `water.png` und `glass.png` zählen nicht mit: Sie sind durchsichtig,
   haben kein Relief und gehören zu eigenen Shadern (`tools/malen/STIL.md`, „Wasser“ und „Glas“).
   Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
-- Ein Block mit `"material"` in `data/blocks.json` bekommt diesen Shader aus `assets/blocks/` statt des gemeinsamen, `"height"` macht ihn niedriger. Bisher nur
+- Ein Block mit `"material"` in `data/blocks.json` bekommt diesen Shader aus `assets/blocks/` statt des gemeinsamen, `"height"` macht ihn niedriger. Glas
+  (`glass.gdshader`) zeigt auf jeder Seite sein ganzes Bild und spiegelt schräg den Himmel.
   Wasser (`water.gdshader`): Der Grund scheint durch, je flacher der Blick, desto mehr Himmel spiegelt sich. Von oben und ab rund zehn Blöcken (`above`) zählt
   die Tiefe fünffach, sonst sähe der See in der Karte aus wie nasser Boden. Die Farbe des Himmels setzt `Daylight` als `sky_top` und
   `sky_horizon` für alle Shader. Was hinter Durchsichtigem gezeichnet bleibt, regelt `transparency_index`: 0 fest, 1 Laub, 2 Wasser (`CLEAR` in
-  `block_library.gd`), 3 ist für Glas und 4 für Pflanzen gedacht.
+  `block_library.gd`), 3 Glas, 4 Pflanzen. Gezeichnet wird erst das Wasser, dann das Glas (`render_priority`), beide werfen keinen Schatten. Glas im
+  gewachsenen Boden zählt für `SkyMap` als offen, darunter ist es also hell. Eine Scheibe steht nicht in der Tiefe des Bildes: Risse zeigt sie beim Abbauen
+  deshalb nicht, nur Splitter.
+- **Gras, Blumen, Steinchen:** ein Block mit `"mesh"` (Modell aus `assets/blocks/`) und `"solid": false`. Anders als die Fackel zeichnet ihn das Gelände selbst, alle mit
+  einem Bild (`plants.png`) und `plants.gdshader`: Der dreht jede Pflanze zufällig um die Mitte ihrer Zelle und wiegt sie im Wind, darum bleiben die Modelle in einem Kreis mit
+  Radius 0,44 und unter 0,95. Zwischen 48 und 60 Blöcken schrumpft sie weg, in der Karte fehlt sie (`hidden`, setzt `set_map_view`). Der Shader gibt sich als durchsichtig aus
+  (`ALPHA = 1.0`, `render_priority` −1): Dann wirft sie keinen Schatten, und Godot zeichnet sie einmal statt mit Tiefe und Schatten bis zu sechsmal. Fürs Gehen,
+  Schießen und Klicken in der Karte ist sie Luft wie die Fackel. `WorldAccess.is_flora` fragt danach: Was man auf sie setzt oder baut, ersetzt sie, und `remove` nimmt die Pflanze
+  auf dem Block mit. `"plant"` heißt dagegen Baum. Wo was wächst, steht in `data/world.json` bei jeder Landschaft unter `"plants"`: [Anteil der 8×8-Beete, Chance je Säule darin].
 - In der Karte fehlt jeder Baum, der ein Gebäude verdeckt, samt seinem Schatten: `map_view.gd` malt Boden- und Dachhöhe jedes Gebäudes und die Bäume
   rundum in zwei Bilder (`roof_image` und `tree_image` in `block_library.gd`), und eine zweite Fassung des Block-Shaders (`#ifdef MAP`) sieht nach, ob
   hinter dem Baum eines steht. Entschieden wird je Baum und nicht je Bildpunkt, sonst bleiben Fetzen und Stummel stehen. Das geht, weil jeder Baum der
@@ -293,8 +302,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - `"smoke"` in `data/buildings.json` setzt `scenes/buildings/smoke.tscn` an diese Stelle: sechs Ballen, ab 60 Blöcken Abstand aus. Ein Teil namens `wheel` dreht `tick_recipe`, also nur bei der Arbeit.
 - `"light"` in `data/buildings.json` ist die Laterne oder das Feuer des Hauses: `at` wie bei `"smoke"`, dazu Farbe, Stärke und Reichweite in Blöcken. `Lights.create` (`lights.gd`) baut daraus ein Licht ohne
   Schatten, `world.gd` dreht es über `Building.shine` in der Dämmerung auf. Weiter weg als `"light_distance"` (`"graphics"` in `data/settings.json`, bei „Niedrig“ die Hälfte) ist jedes Licht aus.
-- **Fackel:** ein Block mit `"model"` (aus `assets/blocks/`), `"solid": false` und `"light"`. Im Gelände ist er leer und hat nur einen schmalen Zielkasten (`THIN_BOX` in
-  `block_library.gd`), denn das Netz des Geländes wirft die gemalten Farben der Ecken weg. Modell und Licht stellt `Lights` auf und räumt sie ab, sobald `WorldAccess.changed`
+- **Fackel und Laterne:** ein Block mit `"model"` (aus `assets/blocks/`), `"solid": false` und `"light"`. Im Gelände ist er leer und hat nur einen Zielkasten so groß wie sein
+  Modell, denn das Netz des Geländes wirft die gemalten Farben der Ecken weg. Modell und Licht stellt `Lights` auf und räumt sie ab, sobald `WorldAccess.changed`
   die Zelle meldet. Im Spielstand stehen sie als `"lights"`: Das Gelände lädt nur in der Nähe, ihr Licht sieht man weiter. Für `is_solid`, `is_ground` und `raycast` ist sie Luft,
   also für Wege, Pfeile und Klicks in der Karte. Nur wer abbaut oder setzt, trifft sie (`pointed_voxel` mit `torches`). Wer Boden wegnimmt oder wachsen lässt,
   fragt `WorldAccess.is_torch` (nur was ein `"model"` hat, Wasser ist auch nicht fest). Das Material `flame` bekommt in `Models` den Shader der Flamme. Am Tag bleibt unter freiem Himmel

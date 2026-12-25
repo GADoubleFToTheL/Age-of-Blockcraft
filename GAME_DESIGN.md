@@ -228,7 +228,7 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 - Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte. Ziehen mit
   gehaltener Taste geht auch: Losgelassen wird über dem Feld, in das der Stapel soll.
 - Rechts im Fenster stehen alle Rezepte als Bilder (`data/recipes.json`, eigene Rezepte), jede Gruppe in eigenen Reihen: Grundlagen, Holz,
-  Stein, Bronze, Eisen, Pulver. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt, bei einer
+  Stein, Bronze, Eisen, Pulver, Bauen. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt, bei einer
   Forschung auch die Taste dorthin. Es zählt nur, was man bei sich hat; liegt Fehlendes im Dorf-Vorrat, steht dabei, dass man es am Lager holt. Ein Klick legt das Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Was von etwas anderem noch dort
   liegt, geht dabei zurück ins Inventar; passt es nicht hinein, bleibt alles, wie es ist. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Stein-Werkzeug braucht die Forschung Steinwerkzeug. Bronze und Eisen gehen nur an der Schmiede und nach der
@@ -236,6 +236,16 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 - Bezahlt wird nur aus dem Inventar. Am **Lager** (Taste E) nimmt man Rohstoffe aus dem Dorf-Vorrat heraus: je Sorte ein Feld mit Zahl,
   Linksklick ein Stapel, Rechtsklick ein Stück.
 - Reihenfolge am Anfang: Holz mit der Hand → Bretter → Stöcke → Werkbank → Holz-Spitzhacke → Stein.
+
+**Baublöcke** machen ein selbst gebautes Haus schön, stärker als Stein ist keiner. Alle gehen im Inventar, ohne Werkbank (Gruppe „Bauen“):
+- Aus Lehm und dem, was man ohnehin hat: Fachwerk (Bretter, Lehm), Lehmputz (Lehm, Erde), Bruchstein (Stein, Lehm). Pflaster aus Stein, Holzschindeln aus
+  Brettern. Ziegel aus Lehm brauchen die Forschung „Feuer“. Bretter lassen sich jetzt auch setzen.
+- Strohdach aus Stroh: Das gibt jedes Gras, das man wegschlägt, auch Farn und Schilf. In einer Welt von früher wächst keins, dort geht nur dieses Dach nicht.
+- Glas aus Sand, in Welten ohne Sand aus Feuerstein, beides nach „Feuer“. Man sieht hindurch, und die Sonne scheint durchs Fenster ins Zimmer. Für alle
+  anderen ist es ein fester Block.
+- Laternen, zwei aus Eisen, Glas und Fackel: Sie leuchten einen Block weiter als eine Fackel und verhalten sich sonst wie sie (6g).
+- Es werden so viele Blöcke, wie Rohstoffe hineingehen (nur bei Laternen zwei aus drei Teilen), und jeder kommt beim Abbauen ganz zurück, egal womit:
+  Umbauen kostet nichts.
 
 **Werkzeug in der Hand.** Spitzhacke, Axt und Schaufel gibt es in Holz, Stein, Bronze und Eisen (Stufe 1–4).
 - Jeder Block nennt in `blocks.json` seine Werkzeug-Art (`tool`) und die nötige Stufe (`tool_level`).
@@ -503,6 +513,10 @@ Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behal
 - **Wasser läuft nach.** Wer am Ufer gräbt, verlängert den See, höchstens um 64 Felder auf einmal. Den Grund eines Sees und die letzte Wand vor einem tiefen
   Loch kann niemand wegnehmen, auch keine Rakete: „Hier würde Wasser einbrechen“. Ein Block im Wasser ist Weg oder Damm; nimmt man ihn weg, ist das Wasser
   wieder da. Fließendes Wasser, Schwimmen und Eimer gibt es bewusst nicht.
+- **Gras, Blumen und Steinchen** wachsen, wo sie hingehören: auf der Wiese Gras und Beete aus Mohn, Glockenblumen und Margeriten, im Nadelwald Farn und
+  Pilze, im Sandland dürres Gras, am Ufer Schilf, überall ein paar Steinchen (`"plants"` und `"shore_plants"`). Sie stehen niemandem im Weg: Man geht, schießt
+  und zielt hindurch, ein Klick nimmt sie weg, und was man darauf setzt oder baut, ersetzt sie. In der Karte fehlen sie, von so weit oben flimmerten sie nur.
+  Eine Welt aus der Zeit davor bleibt ohne.
 - **Im und direkt am Wasser steht kein Haus,** und eine Fackel geht darin aus. Sammler graben weder am Ufer noch unter einem See.
 
 ## 6k. Der Wachturm

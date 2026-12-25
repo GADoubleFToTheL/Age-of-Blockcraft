@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 ## Prüft die JSON-Dateien auf Tippfehler und fehlende Verweise.
 
 const WORLD_BLOCKS: Array[String] = ["grass", "dirt", "stone", "log", "leaves", "clay", "flint"]  ## Blöcke, die world.gd braucht
+const BUILDING_BLOCKS: Array[String] = ["planks", "bricks", "rubble", "half_timber", "plaster", "thatch", "shingles", "cobbles", "glass", "lantern"]  ## was man nur zum Bauen herstellt
 
 var _blocks: Dictionary
 var _items: Dictionary
@@ -689,6 +690,30 @@ func test_block_tools_can_be_crafted() -> void:
 			found = found or (equipment.get("tool", "") == kind and int(equipment.get("level", 0)) >= maxi(level, 1))
 		assert_bool(found).override_failure_message(
 			"Block '%s' braucht Werkzeug '%s' ab Stufe %d, das lässt sich nicht herstellen" % [block_id, kind, level]).is_true()
+
+
+## Baublöcke macht man im Inventar, so viele, wie Rohstoffe hineingehen, und beim Abbauen kommt jeder ganz zurück, egal womit: Umbauen kostet nichts.
+func test_building_blocks_are_made_anywhere_and_come_back() -> void:
+	var recipes: Dictionary = GameData.load_json(GameData.RECIPES_PATH)
+	for id: String in BUILDING_BLOCKS:
+		var block: Dictionary = _blocks[id]
+		assert_dict(BlockInteraction.get_drop(block)).override_failure_message(id + " kommt nicht zurück").is_equal({"item": id, "amount": 1})
+		assert_str(String(block["required_tool"])).is_equal("none")
+		assert_int(int(block.get("tool_level", 0))).override_failure_message(id + " braucht Werkzeug").is_equal(0)
+		assert_str(String(_items[id].get("places_block", ""))).is_equal(id)
+		assert_bool(BlockLibrary.is_textured(block) or block.has("material") or block.has("model")).override_failure_message(id + " ist einfarbig").is_true()
+		var ways: Array = recipes.keys().filter(func(way: String) -> bool: return recipes[way]["result"]["item"] == id)
+		assert_array(ways).override_failure_message(id + " lässt sich nicht herstellen").is_not_empty()
+		for way: String in ways:
+			var cells: Array = ["", "", "", ""]
+			var rows: Array = Crafting.rows_of(recipes[way])
+			for y: int in mini(rows.size(), Crafting.SMALL):
+				for x: int in mini((rows[y] as Array).size(), Crafting.SMALL):
+					cells[y * Crafting.SMALL + x] = rows[y][x]
+			assert_str(Crafting.find(cells, Crafting.SMALL, recipes)).override_failure_message(way + " geht nicht im Inventar").is_equal(way)
+			assert_str(Crafting.problem(recipes[way], "", null, {})).is_empty()
+			if recipes[way]["group"] == "Bauen":  # die Laterne ist ein Gerät: zwei aus drei Teilen
+				assert_int(int(recipes[way]["result"]["count"])).override_failure_message(way + ": weniger Blöcke als Rohstoffe").is_greater_equal(cells.size() - cells.count(""))
 
 
 ## Liegt jeder ausgelieferten Fassung bei: Sie muss nennen, was im Programm steckt.

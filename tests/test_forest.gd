@@ -282,6 +282,18 @@ func test_a_torch_does_not_stop_a_tree() -> void:
 	assert_str(world.block_at(base + Vector3i.RIGHT)).is_equal("torch")
 
 
+## Gras auf seinem Platz hält ihn nicht auf, er wächst hindurch.
+func test_grass_does_not_stop_a_tree() -> void:
+	var parts: Array = _forest(Village.new(5))
+	var world: TreeWorld = parts[1]
+	world.blocks = GameData.load_json(GameData.BLOCKS_PATH)
+	var base: Vector3i = parts[2]["base"]
+	world.remove(base)
+	world.set_block(base, "tall_grass")
+	(parts[0] as Forest)._process(101.0)
+	assert_str(world.block_at(base)).is_equal("log")
+
+
 ## Auf dem Platz des Stamms oder auf dem Stumpf hält sie ihn nur auf. In dem Loch, in dem sie steht, wächst nichts über ihr.
 func test_a_tree_waits_for_a_torch_on_its_place() -> void:
 	var parts: Array = _forest(Village.new(5))
