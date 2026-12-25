@@ -70,6 +70,7 @@ var _spawn_point: Vector3
 var _order_reach: float = 60.0  ## so weit reicht der Angriffsbefehl (Taste G)
 var _window: Control  ## gerade offenes Fenster, sonst null
 var _window_action: String = ""  ## Taste, die dieses Fenster auch wieder schließt
+var _goals: GoalsWindow  ## Seite „Ziele“
 var _used_building: Building  ## Gebäude, zu dem das offene Fenster gehört (wird es zerstört, geht das Fenster zu)
 var _uses_building: bool = false  ## eigener Merker: ein zerstörtes Gebäude sieht für Godot aus wie "keins"
 var _figure: Figure  ## Modell aus player.json "model"; null = schlichte Kapsel
@@ -134,12 +135,16 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 		if _window == _hud.research_tree:  # endet das Spiel mit dem Aufstieg, steht schon „Gewonnen!“ da
 			_set_window(null)
 			_hud.show_age(village.research.age_data(village.research.age)))
+	_goals = GoalsWindow.new()
+	_hud.add_child(_goals)
+	_goals.setup(village, GameData.load_game(GameData.MILESTONES_PATH), not hero.class_id.is_empty())
+	_goals.page_chosen.connect(_show_page)
 	_hud.pause_menu.chosen.connect(func(action: String) -> void:
 		if action != "difficulty":
 			_set_window(null)
 		if action != "resume":
 			menu_chosen.emit(action))
-	_hud.end_window.menu_requested.connect(func() -> void: menu_chosen.emit("menu"))
+	_hud.end_window.menu_requested.connect(menu_chosen.emit)
 	_map_view.setup(world, village, map_camera)
 	_map_view.hint.connect(_hud.show_hint)
 	_map_view.building_clicked.connect(_use_building)
@@ -533,9 +538,12 @@ func _set_window(window: Control, close_action: String = "") -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-## Ein Reiter im Tuch der Forschung: Die andere Seite geht auf, ihre eigene Taste schließt sie.
+## Ein Reiter im Tuch der Forschung: Die andere Seite geht auf, ihre eigene Taste schließt sie. „Ziele“ hat keine, dort ist es die der Forschung.
 func _show_page(id: String) -> void:
-	_set_window({"research": _hud.research_tree, "magic": _hud.magic_tree, "class_tree": _hud.class_tree}[id], id)
+	if id == "goals":
+		_set_window(_goals, "research")
+	else:
+		_set_window({"research": _hud.research_tree, "magic": _hud.magic_tree, "class_tree": _hud.class_tree}[id], id)
 
 
 ## Kurze Meldung unten, z. B. das Ziel des Spielmodus beim Start.
@@ -543,10 +551,10 @@ func show_message(text: String, seconds: float) -> void:
 	_hud.show_hint(text, seconds)
 
 
-## Spielende anzeigen: "won" oder "lost" (GameMode.outcome). Esc schließt das Fenster wieder.
-func show_end(result: String, text: String) -> void:
+## Spielende anzeigen (siehe EndWindow.show_result). Esc schließt das Fenster wieder.
+func show_end(result: String, text: String, rows: Array, note: String) -> void:
 	Sounds.ui(result)
-	_hud.end_window.show_result(result, text)
+	_hud.end_window.show_result(result, text, rows, note)
 	_set_window(_hud.end_window, "release_mouse")
 
 

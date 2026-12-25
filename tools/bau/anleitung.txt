@@ -22,6 +22,9 @@ an den Ecken mit Seil gebunden, oben ein blaues Tuch mit dem Namen.
 - Ebenso bei Forschung, Magie und Klasse: Sie sind jetzt Seiten eines Fensters.
   R, M und K führen weiter direkt hin. Jede Forschung hat ein Bild, und der
   Preis steht als Bilder mit Zahlen darunter.
+- Neu daneben: ZIELE. Drei Spalten zeigen, was du schon geschafft hast und was
+  noch Forschungspunkte bringt, bei großen Zielen auch, wie weit du bist
+  ("12/50"). Darüber steht, was in deinem Zeitalter neu ist.
 - Im Lager hat jede Sorte ein Feld mit Bild und Zahl. Linksklick nimmt einen
   Stapel, Rechtsklick ein Stück.
 - Auf dem Startbildschirm geht alles auch ohne Maus: Pfeiltasten und Enter.
@@ -44,7 +47,8 @@ EIN NEUES ZEITALTER (neu)
 -------------------------
 Klickst du bei der Forschung auf "Aufsteigen", geht das Fenster zu, und oben
 rollt ein Banner auf: der Name des Zeitalters und drei Dinge, die jetzt gehen.
-Du kannst dabei weiterspielen, nach zehn Sekunden rollt es wieder ein.
+Du kannst dabei weiterspielen, nach zehn Sekunden rollt es wieder ein. Zum
+Nachlesen steht dasselbe danach bei der Forschung auf der Seite ZIELE.
 
 NÄCHSTER SCHRITT (neu)
 ----------------------
@@ -360,6 +364,8 @@ So viele Angreifer kamen beim Messen auf einmal (Modus "Normal"):
   Klick schaltet eine Stufe weiter, das gilt sofort. Was der Gegner schon
   hat, behält er. Bleibt die Maus kurz auf dem Knopf, steht dort, was die
   Stufe bedeutet (nach einem Klick die Maus ein kleines Stück bewegen).
+  Gewinnst du, zählt die leichteste Stufe, auf der du in dieser Partie
+  gespielt hast.
 - VORSICHT, solange noch kein Angriff kam: Ist die ruhige Zeit der neuen Stufe
   (Tabelle oben) schon vorbei, kann der erste Angriff gleich nach dem
   Umstellen kommen.
@@ -1057,8 +1063,10 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   (Tabelle bei SCHWIERIGKEITSGRAD). Mit der Zeit werden die Angriffe größer.
 - GEWONNEN hast du im Modus "Normal", wenn das Hauptlager des Gegners zerstört
   ist (andere Modi: siehe SPIELMODI). VERLOREN, wenn alle deine Lager zerstört
-  sind. Im Fenster dazu führt ein Knopf zum Startbildschirm (dort beginnst du
-  ein neues Spiel); Esc lässt dich weiterspielen.
+  sind. Im Fenster dazu steht, wie die Partie lief: Spielzeit, Zeitalter,
+  besiegte Gegner, abgebaute Blöcke, verlorene Leute, deine Klasse und Stufe.
+  Ein Knopf führt zum Startbildschirm (dort beginnst du ein neues Spiel);
+  Esc lässt dich weiterspielen.
 - LEBEN: Roter Balken über der Schnellleiste. Nach 8 Sekunden ohne Treffer
   erholst du dich langsam. Wirst du besiegt, stehst du wieder am Lager;
   die Rohstoffe aus dem Inventar sind weg, Werkzeug, Waffe und Rüstung
@@ -1124,6 +1132,7 @@ AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
   * die Denkerhütte (40 Holz, 10 Stein): bringt laufend Punkte
   * Sammeln: jeder Rohstoff, den Dorfbewohner ins Lager bringen
   * Meilensteine, z. B. erstes Lager, erster Feuerstein, erstes Kupfer
+    (alle stehen auf der Seite "Ziele": Taste R, dann oben "Ziele" anklicken)
 - Taste R öffnet den Forschungsbaum, je Zeitalter eine Spalte. Kästchen
   anklicken = erforschen (kostet Punkte und etwas Rohstoffe, wirkt sofort).
   Grün mit Haken = erforscht, orange Zahl = davon fehlt etwas, blass = noch

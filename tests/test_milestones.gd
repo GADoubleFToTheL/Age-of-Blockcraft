@@ -177,7 +177,7 @@ func test_an_old_save_counts_who_is_already_there() -> void:
 		_own.counts["block"] = 7
 		assert_bool(await _world.save_game()).is_true()
 		_world.free()
-	assert_dict(SaveGame.read(1)["villages"][0]["counts"]).is_equal({"block": 7})
+	assert_dict(SaveGame.read(1)["villages"][0]["counts"]).is_equal({"block": 7, "incomplete": 1})  # das merkt sich der Stand (Bilanz)
 	state["player"]["inventory"]["slots"][10] = {"item": "future_sword", "count": 1}
 	assert_bool(SaveGame.write(1, header, state)).is_true()
 	_start(true)

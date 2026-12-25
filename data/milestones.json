@@ -99,25 +99,6 @@
 		},
 		"points": 20
 	},
-	"first_mana": {
-		"name": "Erstes Mana",
-		"description": "Wandle im Kristallschrein Kristall um.",
-		"group": "Kampf und Magie",
-		"trigger": {
-			"type": "item",
-			"id": "mana"
-		},
-		"points": 10
-	},
-	"first_enchant": {
-		"name": "Erste Verzauberung",
-		"description": "Verzaubere etwas am Runentisch.",
-		"group": "Kampf und Magie",
-		"trigger": {
-			"type": "enchant"
-		},
-		"points": 20
-	},
 	"first_barracks": {
 		"name": "Erste Kaserne",
 		"description": "Baue eine Kaserne.",
@@ -136,6 +117,25 @@
 			"type": "unit"
 		},
 		"points": 10
+	},
+	"first_mana": {
+		"name": "Erstes Mana",
+		"description": "Wandle im Kristallschrein Kristall um.",
+		"group": "Kampf und Magie",
+		"trigger": {
+			"type": "item",
+			"id": "mana"
+		},
+		"points": 10
+	},
+	"first_enchant": {
+		"name": "Erste Verzauberung",
+		"description": "Verzaubere etwas am Runentisch.",
+		"group": "Kampf und Magie",
+		"trigger": {
+			"type": "enchant"
+		},
+		"points": 20
 	},
 	"powder_age": {
 		"name": "Pulverzeit erreicht",

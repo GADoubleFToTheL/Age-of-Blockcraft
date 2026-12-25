@@ -37,7 +37,12 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   (Anzahl = `head_count`). Was sich über die Partie summiert, zählt `Village.count` und meldet es selbst: `enemy` und `lost` (jemand fällt), `block` (die
   Figur baut ab, auch durch Sprengen), `leader`, `raid` (Angriff vorbei, Lager steht). Diese Zahlen (`Village.counts`) stehen im Spielstand, auch für die
   Bilanz am Ende. Eine neue Art braucht ihre Meldung im Code und einen Fall in `tests/test_milestones.gd`, ein neues Ziel einer vorhandenen Art nur Daten.
-  Beide Völker bekommen die Punkte.
+  Beide Völker bekommen die Punkte. Die Seite „Ziele“ (`goals_window.gd`) zeigt je `"group"` eine Spalte in der Reihenfolge der Datei, höchstens neun
+  untereinander. Den Stand („12/50“) kennt sie bei `people`, `block` und `enemy`. Was `"enemy": true` hat, fehlt in der friedlichen Welt.
+- **Spielende:** `World._check_end` fragt `GameMode.outcome`, `_summary` stellt die Bilanz aus Spielzeit, Zeitalter, Klasse und `Village.counts` zusammen,
+  `EndWindow` zeigt sie. Stände von vor den Zählern bekommen beim Laden `counts["incomplete"]`, dann sagt das Fenster dazu, dass Zahlen fehlen.
+  Für den Sieg zählt der leichteste Grad, auf dem die Partie lief (`_easiest`, im Stand unter `end`). `Wins` merkt sich je Klasse die gewonnenen Grade in
+  `user://siege.cfg`, unabhängig von den Spielständen; ein gewonnener Stand trägt sich beim Laden nach. Tests setzen `Wins.path`.
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
 - **Boden laden:** drei Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes Dorf nur Kollision
   (`_add_anchor` in `world.gd`), das „Auge“ der Karte (`Player/MapEye`, gesteuert von `map_view.gd`) nur Bilder. Es öffnet erst, wenn der Boden
@@ -237,8 +242,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   - `ItemSlot`: ein Feld mit Bild und Zahl. `show_ghost(id, items)` zeigt den Gegenstand nur blass, ohne Zahl: So liegt ein angeklicktes Rezept im Raster und so stehen
     Rezepte da, die hier nicht gehen. Die Reihen der Rezepte macht `"group"` in `recipes.json`, Reihenfolge = erstes Auftreten in der Datei. Bis zu zehn Reihen passen.
     Das Lager zeigt seine Sorten in der Reihenfolge von `items.json`, neun je Reihe. Was ausgeht, bleibt blass stehen, bis es zugeht: Sonst nähme der nächste Klick die Sorte daneben.
-  - **Forschung, Magie, Klasse** (`research_tree.gd`) sind Seiten eines Fensters, alle 1128 × 624, sonst sprängen die Reiter (`ResearchTree.tabs`) unter der Maus weg. Die Seite
-    wechselt `Player._show_page`. `layout` stellt je Zeitalter (Klasse: Stufe) eine Spalte auf, Folgen eingerückt unter ihrer Voraussetzung, sonst in der Reihenfolge der Datei. Es passen
+  - **Forschung, Magie, Klasse** (`research_tree.gd`) und **Ziele** (`goals_window.gd`) sind Seiten eines Fensters, alle 1128 × 624, sonst sprängen die Reiter (`ResearchTree.tabs`)
+    unter der Maus weg. Die Seite wechselt `Player._show_page`. `layout` stellt je Zeitalter (Klasse: Stufe) eine Spalte auf, Folgen eingerückt unter ihrer Voraussetzung, sonst in der Reihenfolge der Datei. Es passen
     fünf Spalten mit je sechs Forschungen und „Aufsteigen“ darüber. Linien gehen nur innerhalb einer Spalte und aus der Spalte davor, alles andere nennt die Zeile unten.
     Bild: `"icon"` in `techs.json`, `ages.json` und an Verbesserungen in `classes.json`; eine Fähigkeit und was sie verbessert (`"fireball.radius"`) bekommen es von selbst. Nach dem
     Klick auf „Aufsteigen“ kommt das Signal `advanced`, später als `Research.changed`.
