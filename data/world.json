@@ -9,9 +9,9 @@
 		"water": -5,
 		"hills": {"size": 128, "octaves": 4},
 		"climate": {"size": 360, "octaves": 2},
-		"mountains": {"size": 340, "octaves": 2, "from": 0.12, "to": 0.5, "height": 26, "chill": 0.55, "soft_from": 26, "soft_room": 18},
+		"mountains": {"size": 340, "octaves": 2, "from": 0.12, "to": 0.5, "height": 26, "steep": 0.6, "chill": 0.55, "soft_from": 26, "soft_room": 18},
 		"lakes": {"size": 170, "octaves": 2, "from": 0.3, "to": 0.56},
-		"edge": {"size": 9, "octaves": 1},
+		"edge": {"size": 9, "octaves": 1, "slopes": 1.0},
 		"shore": "sand",
 		"lands": [
 			{"id": "meadow", "name": "Wiese", "base": 3, "hills": 10, "ground": "grass", "under": "dirt", "depth": 3, "trees": 0.52, "kinds": {"round": 3, "slim": 1}},

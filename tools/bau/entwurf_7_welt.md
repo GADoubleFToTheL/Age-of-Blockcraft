@@ -164,6 +164,11 @@ func flood_of(cell: Vector3i) -> Variant:
 
 **Töne** aus dem CC0-Vorrat (`tools/klang/mischen.py`, Eintrag in `quellen.txt`): `hit_`, `break_`, `place_`, `step_sand` aus `G SandL/SandR` 1–3 · `step_snow` dieselben mit `speed` 0,85 und `lp` 4000, die übrigen `_snow` sind die Dateien von Stein · `step_water` aus `B footstep_wet_01–03` · `splash` aus `A splash_01–02`. Lautheit wie heute (Schritte rund −20).
 
+**Nach den ersten Bildern mit gemalten Blöcken entschieden** (`land_generator.gd`, `_make`; Werte in `data/world.json` unter `"land"`):
+- *Steiler Berg:* Von der Seite sah man fast nur Erde, wie ein umgepflügter Acker. Jetzt liegt dort nackter Fels, wo der Hang im Mittel mehr als `"steep"` = 0,6 Blöcke je Block steigt, aber nur am Berg. Hügel, Dünen und die Dorfplätze bleiben, wie sie waren. Der Fels hat keinen Lehm und wenige Tannen. Zurück: `"steep"` auf 99.
+- *Sandstufen am See:* Sie sahen mit dem gemalten Sand gut aus, nur zu gleichmäßig. Jetzt schiebt das feine Rauschen jede Stufe um bis zu einen halben Block, auf der Ebene und an den Dörfern gar nicht. Stufen, über die niemand kommt (zwei Blöcke hoch), werden kaum mehr: ohne Fels und Schnee 0,13 statt 0,12 % (Welt 1), 0,42 statt 0,41 % (2), 0,14 statt 0,11 % (3). Zurück: `"slopes"` auf 0.
+- `karten.py` und `land_neu.json` kennen beides nicht. Wer in Schritt C die Pflanzen einträgt, ergänzt also nur `"plants"` und `"shore_plants"` und ersetzt nicht den ganzen Eintrag.
+
 **Fertig, wenn:** Bilder von Wiese, Wald, Sand, Schnee und einem Ufer (Mittag, Abend, Nacht) · in Ich-Sicht und Karte sieht man den Grund unter dem Wasser · `test_water.gd` grün · ein Angriff durch einen See kommt an (Bild) · dieselbe Zahl zweimal eingetippt zeigt dieselbe Welt.
 
 ## Schritt C – Pflanzen (G Teil 2, dann B)

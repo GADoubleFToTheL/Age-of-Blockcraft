@@ -98,8 +98,12 @@ func test_world_blocks_exist() -> void:
 
 func test_tree_blocks_are_plants() -> void:
 	# Dorfbewohner suchen Boden unter Bäumen; Stamm und Laub dürfen nicht als Boden zählen.
-	for block_id: String in ["log", "leaves"]:
+	var kinds: Array = GameData.load_json(GameData.WORLD_PATH)["land"]["tree_kinds"].values()
+	for block_id: String in ["log", "leaves"] + kinds.map(func(kind: Dictionary) -> String: return kind["leaves"]):
 		assert_bool(bool(_blocks[block_id].get("plant", false))).override_failure_message("%s ohne plant" % block_id).is_true()
+		for unit: Dictionary in GameData.load_json(GameData.UNITS_PATH).values():
+			if unit.get("jobs", {}).has("wood"):
+				assert_array(unit["jobs"]["wood"]["blocks"]).override_failure_message("%s räumt kein %s weg" % [unit["name"], block_id]).contains([block_id])
 	assert_bool(bool(_blocks["grass"].get("plant", false))).is_false()
 
 
