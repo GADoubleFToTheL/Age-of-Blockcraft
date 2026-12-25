@@ -17,6 +17,7 @@ var _panel: WindowFrame
 var _slots_box: VBoxContainer  ## Seite 1: die Speicherplätze
 var _mode_box: VBoxContainer  ## Seite 2 bis 4: Spielmodus, Schwierigkeitsgrad, dann Klasse wählen
 var _status: Label
+var _keys: bool = false  ## zuletzt kam eine Taste, nicht die Maus: Dann zeigt der erste Knopf einer neuen Seite gleich seinen hellen Rand
 
 
 func _ready() -> void:
@@ -39,6 +40,9 @@ func _ready() -> void:
 	add_child(backdrop())
 	_panel = WindowFrame.open_in(self, "")
 	_panel.shade.hide()
+	_panel.visibility_changed.connect(func() -> void:
+		if _panel.visible:
+			_focus_first(_panel))  # zurück aus den Einstellungen
 	var box: VBoxContainer = _panel.body
 	box.add_child(title())
 	_slots_box = VBoxContainer.new()
@@ -53,6 +57,15 @@ func _ready() -> void:
 	box.add_child(_status)
 	_say("")
 	_show_slots()
+
+
+func _input(event: InputEvent) -> void:
+	_keys = not event is InputEventMouse
+
+
+## Ab dem ersten Knopf der Seite gehen Pfeiltasten und Enter.
+func _focus_first(page: Node) -> void:
+	(page.find_children("*", "Button", true, false)[0] as Button).grab_focus(not _keys)
 
 
 ## Hintergrund und Schriftzug, auch für das Ladebild.
@@ -168,7 +181,9 @@ func _show_slots() -> void:
 			hint.add_theme_color_override("font_color", WindowFrame.MISSING)
 			_slots_box.add_child(hint)
 		_add_wide_button(_slots_box, "Bericht-Ordner öffnen", _open_report)
-	_add_wide_button(_slots_box, "Einstellungen", SettingsWindow.open_over.bind(self, _panel))
+	_add_wide_button(_slots_box, "Einstellungen", func() -> void:
+		SettingsWindow.open_over(self, _panel)
+		_focus_first(get_child(-1)))
 	_add_wide_button(_slots_box, "Beenden", func() -> void: Program.quit(get_tree()))
 	var version := Label.new()
 	version.text = "Version %s" % Program.version()
@@ -178,6 +193,7 @@ func _show_slots() -> void:
 	version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	version.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_slots_box.add_child(version)
+	_focus_first(_panel)
 
 
 ## Zeile eines Stands: links der Text, rechts ist Platz für Knöpfe.
@@ -245,6 +261,7 @@ func _show_modes(slot: int) -> void:
 		_add_choice(String(_modes[mode_id].get("name", mode_id)), String(_modes[mode_id].get("description", "")),
 			_show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_classes.bind(slot, mode_id, false))
 	_add_wide_button(_mode_box, "Zurück", _show_slots)
+	_focus_first(_panel)
 
 
 ## Schwierigkeitsgrad wählen (nur in Modi mit Gegner).
@@ -258,6 +275,7 @@ func _show_difficulties(slot: int, mode_id: String) -> void:
 	for id: String in _difficulties:
 		_add_choice(String(_difficulties[id].get("name", id)), GameMode.difficulty_text(mode_id, id), _show_classes.bind(slot, mode_id, false, id))
 	_add_wide_button(_mode_box, "Zurück", _show_modes.bind(slot))
+	_focus_first(_panel)
 
 
 ## Eine Wahl: links der Knopf, rechts die Beschreibung.
@@ -296,6 +314,7 @@ func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: S
 			_add_text(card, "Ohne Gegner bringt diese Klasse wenig.").add_theme_color_override("font_color", WindowFrame.MISSING)
 	var back: Callable = _show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_modes.bind(slot)
 	_add_wide_button(_mode_box, "Zurück", _show_slots if load_save else back)
+	_focus_first(_panel)
 	_fit_stages()
 
 

@@ -383,15 +383,6 @@ script = ExtResource("sharp_box")
 texture = ExtResource("groove")
 edge = Vector4(5, 5, 5, 5)
 
-[sub_resource type="StyleBox" id="list"]
-content_margin_left = 6.0
-content_margin_top = 5.0
-content_margin_right = 6.0
-content_margin_bottom = 5.0
-script = ExtResource("sharp_box")
-texture = ExtResource("field")
-edge = Vector4(8, 8, 8, 8)
-
 [sub_resource type="StyleBoxEmpty" id="no_focus"]
 content_margin_left = 0.0
 content_margin_top = 0.0
@@ -473,7 +464,7 @@ ItemList/styles/focus = SubResource("no_focus")
 ItemList/styles/hovered = SubResource("list_hover")
 ItemList/styles/hovered_selected = SubResource("list_chosen")
 ItemList/styles/hovered_selected_focus = SubResource("list_chosen")
-ItemList/styles/panel = SubResource("list")
+ItemList/styles/panel = SubResource("no_focus")
 ItemList/styles/selected = SubResource("list_chosen")
 ItemList/styles/selected_focus = SubResource("list_chosen")
 KeyButton/base_type = &"Button"

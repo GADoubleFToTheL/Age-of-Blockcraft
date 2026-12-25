@@ -19,6 +19,8 @@ an den Ecken mit Seil gebunden, oben ein blaues Tuch mit dem Namen.
   fehlt etwas, was genau, steht dabei.
 - Die Schrift ist neu und auch auf großen Bildschirmen scharf.
 - In den Einstellungen wechselst du die Seite oben im blauen Tuch.
+- Auf dem Startbildschirm geht alles auch ohne Maus: Pfeiltasten und Enter.
+  Der helle Rand zeigt, welcher Knopf dran ist.
 - Der Kasten "Nächster Schritt" bleibt auch bei großer Schrift (110 %) neben
   Inventar, Schmiede, Kaserne und Lager stehen.
 

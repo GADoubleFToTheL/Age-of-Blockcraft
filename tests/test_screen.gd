@@ -154,6 +154,34 @@ func test_every_page_of_the_menu_fits_the_smallest_screen() -> void:
 	SaveGame.settle_seconds = 60.0
 
 
+func _tap(key: Key) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = key
+		event.physical_keycode = key
+		event.pressed = down
+		Input.parse_input_event(event)
+		await get_tree().process_frame
+
+
+## Der helle Rand steht immer da, wo Enter drückt, auch auf einer neuen Seite und in den Einstellungen. Mit der Maus bleibt er weg.
+func test_the_start_screen_works_without_a_mouse() -> void:
+	SaveGame.dir = "user://test_saves_none"
+	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
+	add_child(menu)
+	var chosen := func(ignore_hidden: bool) -> String:
+		var button := get_viewport().gui_get_focus_owner() as Button
+		return button.text if button != null and button.has_focus(ignore_hidden) else ""
+	assert_array([chosen.call(false), chosen.call(true)]).is_equal(["Neues Spiel", ""])
+	for step: Array in [[KEY_DOWN, "Neues Spiel"], [KEY_DOWN, "Neues Spiel"], [KEY_DOWN, "Einstellungen"], [KEY_ENTER, "Allgemein"],
+			[KEY_RIGHT, "Grafik"], [KEY_ENTER, "Grafik"], [KEY_ESCAPE, "Neues Spiel"], [KEY_ENTER, "Schnell"], [KEY_DOWN, "Normal"],
+			[KEY_ENTER, "Leicht"], [KEY_ENTER, "Magier"], [KEY_RIGHT, "Heiler"]]:
+		await _tap(step[0])
+		assert_str(chosen.call(true)).override_failure_message("Nach %s: „%s“ statt „%s“" % [
+			OS.get_keycode_string(step[0]), chosen.call(true), step[1]]).is_equal(step[1])
+	SaveGame.dir = "user://saves"
+
+
 func _check(window: Control, open: String = "open") -> void:
 	if not open.is_empty():
 		window.call(open)

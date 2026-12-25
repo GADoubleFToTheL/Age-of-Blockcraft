@@ -23,6 +23,7 @@ var _tabs: Dictionary = {}  ## Seite -> ihr Knopf
 var _page := VBoxContainer.new()
 var _hint := Label.new()
 var _updates: Array[Callable] = []  ## zeigen je Regler und Knopfreihe der offenen Seite, was gilt (settings aus GameData.load_game)
+var _focus: FocusMode = FOCUS_NONE  ## im Spiel löst sonst die Leertaste den Knopf aus, auf dem Startbildschirm gehen auch die Pfeiltasten
 var _waiting: String = ""  ## diese Eingabe wartet auf ihre neue Taste (Seite „Steuerung“); "" = keine
 
 
@@ -30,6 +31,8 @@ var _waiting: String = ""  ## diese Eingabe wartet auf ihre neue Taste (Seite �
 static func open_over(menu: Control, panel: Control) -> void:
 	Program.note("Fenster: SettingsWindow")
 	var window := SettingsWindow.new()
+	if menu is MainMenu:
+		window._focus = FOCUS_ALL
 	panel.hide()
 	window.tree_exited.connect(panel.show)
 	menu.add_child(window)
@@ -268,7 +271,7 @@ func _slider(section: String, key: String, format: String, factor: float = 1.0) 
 	slider.step = 5.0
 	slider.custom_minimum_size.x = 220.0
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	slider.focus_mode = Control.FOCUS_NONE
+	slider.focus_mode = _focus
 	slider.value_changed.connect(func(value: float) -> void: Options.set_value(section, key, value / factor))
 	if key in ["master", "effects"]:  # so laut ist es jetzt; im Esc-Menü ist es sonst still
 		slider.drag_ended.connect(func(_moved: bool) -> void: Sounds.ui("click"))
@@ -311,7 +314,7 @@ func _add_button(parent: Control, text: String, action: Callable, width: float =
 	var button := Button.new()
 	button.text = text
 	button.custom_minimum_size.x = width
-	button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste den Knopf aus
+	button.focus_mode = _focus
 	button.toggle_mode = choice
 	if choice:
 		button.theme_type_variation = &"ChoiceButton"

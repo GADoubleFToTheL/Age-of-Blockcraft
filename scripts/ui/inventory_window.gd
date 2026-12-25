@@ -138,14 +138,17 @@ func _add_crafting(parent: Control) -> void:
 	var book := VBoxContainer.new()
 	book.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(book)
+	var field := PanelContainer.new()  # der Rahmen liegt um die Liste: Sie malt angeschnittene Zeilen bis an ihren eigenen Rand
+	field.theme_type_variation = &"Slot"
+	book.add_child(field)
 	_recipe_list = ItemList.new()
-	_recipe_list.custom_minimum_size = Vector2(230, 135)  # fünf ganze Zeilen
+	_recipe_list.custom_minimum_size = Vector2(220, 125)  # fünf ganze Zeilen
 	_recipe_list.fixed_icon_size = Vector2i(20, 20)
 	_recipe_list.focus_mode = Control.FOCUS_NONE  # sonst schluckt die Liste die Tasten zum Schließen
 	_recipe_list.item_selected.connect(func(_index: int) -> void:
 		Sounds.ui("click")
 		_refresh())
-	book.add_child(_recipe_list)
+	field.add_child(_recipe_list)
 	_pattern = Label.new()
 	_pattern.custom_minimum_size.y = 141.0  # sechs Zeilen: das Fenster soll beim Anklicken nicht springen
 	_pattern.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # ein langer Hinweis bricht um, statt das Fenster breiter zu machen
