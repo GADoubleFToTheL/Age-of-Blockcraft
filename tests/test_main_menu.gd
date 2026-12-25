@@ -276,7 +276,7 @@ func test_the_number_decides_which_world() -> void:
 		field.text_changed.emit(field.text)
 		_click("Normal")
 		_click("Zurück")
-		assert_str((_menu.find_child("WorldNumber", true, false) as LineEdit).text).is_equal("483921" if typed.length() > 1 else typed)
+		assert_str((_menu.find_child("WorldNumber", true, false) as LineEdit).text).is_equal("483921" if typed.length() > 1 else "")
 		_click("Endlose Welt, friedlich")
 		_click("Magier")
 		worlds.append(GameSession.world_seed)
@@ -289,6 +289,18 @@ func test_the_number_decides_which_world() -> void:
 	for world: int in worlds:
 		assert_int(world).is_between(1, 999999)
 	assert_bool(worlds.all(func(world: int) -> bool: return world == worlds[0])).is_false()
+
+
+## Wer vorn eine Ziffer zu viel oder einen Buchstaben tippt, tippt danach dort weiter und nicht hinten.
+func test_the_caret_stays_where_you_type() -> void:
+	_open()
+	_click("Neues Spiel")
+	var field := _menu.find_child("WorldNumber", true, false) as LineEdit
+	field.text = "483921"
+	for typed: Array in [["x", "483921", 0], ["5", "548392", 1], ["0", "504839", 2]]:
+		field.insert_text_at_caret(typed[0])
+		field.text_changed.emit(field.text)
+		assert_array([field.text, field.caret_column]).is_equal([typed[1], typed[2]])
 
 
 ## Die Tafel der Siege kommt mit dem ersten Sieg und hat jeden Haken an der richtigen Stelle.

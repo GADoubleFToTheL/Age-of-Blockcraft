@@ -151,6 +151,8 @@ func _ready() -> void:
 	add_child(_units_root)
 	_player.hero = Hero.new(GameData.load_game(GameData.CLASSES_PATH), GameSession.class_id, items)
 	_player.position.y = generator.get_height(floori(_player.position.x), floori(_player.position.z)) + 1.0
+	if generator is LandGenerator:
+		_player.rotation.y = (generator as LandGenerator).open_view(_player.position)  # beim Laden gilt danach die Richtung aus dem Spielstand
 	_player.setup(_terrain, library, blocks, items, player_data,
 		_village, _buildings_data, buildings_root,
 		_world_access, settings.get("map_camera", {}),

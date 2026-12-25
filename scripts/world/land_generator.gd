@@ -203,6 +203,21 @@ func _is_way_free() -> bool:
 	return false
 
 
+## Wohin man am Anfang schaut: von acht Richtungen die, in der das Land am wenigsten ansteigt. Sonst steht man oft vor einer Wand aus Erde.
+func open_view(from: Vector3) -> float:
+	var best: float = 0.0
+	var lowest: float = INF
+	for yaw: float in range(8).map(func(eighth: int) -> float: return eighth * TAU / 8.0):
+		var steepest: float = -INF
+		for distance: int in range(3, 49, 3):
+			var at: Vector3 = from + Vector3.FORWARD.rotated(Vector3.UP, yaw) * distance
+			steepest = maxf(steepest, (get_height(floori(at.x), floori(at.z)) + 1.0 - from.y) / distance)
+		if steepest < lowest:
+			lowest = steepest
+			best = yaw
+	return best
+
+
 ## Die Säule mit diesem Platz im 16er-Raster.
 func part_at(x: int, z: int) -> Part:
 	var key := Vector2i(x, z)

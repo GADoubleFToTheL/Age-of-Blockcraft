@@ -553,6 +553,11 @@ func _show_modes(slot: int) -> void:
 	_finish_page()
 
 
+## Aus „Welt 0483921“ wird „483921“: höchstens sechs Ziffern, vorn keine Null (eine Welt null gibt es nicht).
+static func _digits(text: String) -> String:
+	return "".join(Array(text.split("")).filter(func(letter: String) -> bool: return letter.is_valid_int())).lstrip("0").left(6)
+
+
 ## Das Feld „Zahl der Welt“, ausgerichtet wie die Modi darüber. Enter führt zu ihnen zurück.
 func _add_number() -> void:
 	var row := HBoxContainer.new()
@@ -573,10 +578,11 @@ func _add_number() -> void:
 			field.accept_event())
 	field.text_submitted.connect(func(_text: String) -> void: _focus_first(_page))
 	field.text_changed.connect(func(text: String) -> void:  # ohne max_length: Das schnitte Eingefügtes ab, bevor hier die Ziffern herausgesucht sind
-		_number = "".join(Array(text.split("")).filter(func(letter: String) -> bool: return letter.is_valid_int())).left(6)
+		_number = _digits(text)
 		if _number != text:
+			var before: int = _digits(text.left(field.caret_column)).length()
 			field.text = _number
-			field.caret_column = _number.length())
+			field.caret_column = before)
 	for text: String in ["Zahl der Welt", "Gleiche Zahl, gleiche Welt. Leer lassen: eine neue."]:
 		var label := Label.new()
 		label.text = text
