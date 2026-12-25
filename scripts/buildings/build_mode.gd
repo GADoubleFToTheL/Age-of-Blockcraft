@@ -204,7 +204,7 @@ func _find_problem(data: Dictionary, size: Vector3i) -> String:
 	return site_problem(_origin, size, _village, _world)
 
 
-## Was dem Bauplatz im Weg ist (Einheiten und Gebäude aller Völker, ungeladenes Gelände); leer = frei.
+## Was dem Bauplatz im Weg ist (Einheiten und Gebäude aller Völker, ungeladenes Gelände, ein See); leer = frei.
 ## Gilt für die Figur genauso wie für das Gegner-Volk.
 static func site_problem(origin: Vector3i, size: Vector3i, village: Village, world: WorldAccess) -> String:
 	var area: AABB = edit_area(origin, size)
@@ -218,8 +218,13 @@ static func site_problem(origin: Vector3i, size: Vector3i, village: Village, wor
 		var other := building as Building
 		if area.intersects(edit_area(other.origin, other.size)):
 			return "Hier steht schon etwas"
-	if world != null and not world.is_area_loaded(area):
+	if world == null:
+		return ""
+	if not world.is_area_loaded(area):
 		return "Gelände lädt noch"
+	var level: int = world.generator.water
+	if level >= area.position.y and level < area.end.y and _cells(Vector3i(origin.x - 1, level, origin.z - 1), Vector3i(size.x + 2, 1, size.z + 2)).any(world.is_water):
+		return "Im Wasser kann man nicht bauen"  # auch nicht gleich daneben: Beim Freiräumen liefe es ins Haus
 	return ""
 
 

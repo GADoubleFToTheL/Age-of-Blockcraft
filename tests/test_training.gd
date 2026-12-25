@@ -13,7 +13,7 @@ const ITEMS: Dictionary = {"wood": {"name": "Holz", "stack_size": 64}}
 ## Welt ohne Gelände: alles geladen, nirgends ein Block.
 class EmptyWorld extends WorldAccess:
 	func _init(terrain: VoxelTerrain) -> void:
-		super(terrain, null, {}, null)
+		super(terrain, null, {}, WorldGenerator.new())
 
 	func has_collision(_pos: Vector3i) -> bool:
 		return true

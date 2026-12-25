@@ -1062,7 +1062,7 @@ func test_terrain_changes_come_back() -> void:
 	var viewer := VoxelViewer.new()
 	viewer.view_distance = 48
 	terrain.add_child(viewer)
-	var world := WorldAccess.new(terrain, library, blocks, null)
+	var world := WorldAccess.new(terrain, library, blocks, WorldGenerator.new())
 	var dug := Vector3i(-3, 1, 5)  # liegt im Abschnitt (-1, 0, 0): prüft auch negative Abschnitte
 	var built := Vector3i(17, 4, 2)  # Abschnitt (1, 0, 0)
 	for frame: int in 600:

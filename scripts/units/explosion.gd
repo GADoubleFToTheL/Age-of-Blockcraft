@@ -5,7 +5,7 @@ extends RefCounted
 ## "color" (Farbe des Feuers). Zu sehen ist davon, was Effects.blast zeigt.
 ## Mit "take" (Callable, bekommt die Zelle) verschwinden nur die Blöcke, für die das true ergibt: Fähigkeiten sammeln sie ein.
 ## Schaden nehmen nur Feinde des Schützen. Unter Gebäuden bleibt der Boden stehen, sonst hingen sie in der Luft;
-## unter Bäumen auch, sonst wüchsen sie nie nach.
+## unter Bäumen auch, sonst wüchsen sie nie nach. Am Ufer läuft der Krater voll, unter einem See bleibt der Grund heil.
 ## shortcut: Wände schützen nicht vor dem Schaden; bei Bedarf Combat.has_sight je Ziel prüfen.
 
 
@@ -25,7 +25,7 @@ static func blast(at: Vector3, damage: float, explosion: Dictionary, shooter: No
 		var take: Callable = explosion.get("take", Callable())
 		for cell: Vector3i in crater_cells(at, float(explosion.get("crater", 0.0))):
 			if not carries_building(cell, boxes) and not carries_tree(cell, world.generator) and world.is_loaded(cell, 0) and not world.block_at(cell).is_empty() \
-					and (take.is_null() or take.call(cell)):
+					and not world.is_water(cell) and world.flood_of(cell) != null and (take.is_null() or take.call(cell)):
 				if world.is_torch(cell + Vector3i.UP) and not take.is_null():
 					take.call(cell + Vector3i.UP)  # am Rand steht sie selbst nicht mehr im Krater, fällt aber gleich um
 				world.remove(cell)

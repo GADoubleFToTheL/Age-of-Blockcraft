@@ -448,7 +448,7 @@ func _physics_process(delta: float) -> void:
 		Sounds.ui("jump")
 
 	var direction: Vector3 = _walk_direction()
-	var move_speed: float = stat("move_speed", speed)
+	var move_speed: float = stat("move_speed", speed) * (1.0 if _interaction.world == null else _interaction.world.wading(global_position))
 	velocity.x = direction.x * move_speed
 	velocity.z = direction.z * move_speed
 	if _leap_left > 0.0:
@@ -490,9 +490,10 @@ func leap(distance: float) -> void:
 
 
 ## Schritt auf dem Block unter den Füßen (an einer Kante der daneben, auf dem die Figur noch steht); auf einem Gebäude liegt dort keiner, das klingt nach Holz.
+## Im See platscht es.
 func _step_sound() -> void:
 	var world: WorldAccess = _interaction.world
-	var id: String = ""
+	var id: String = "step_water" if world != null and world.is_water(Vector3i((global_position + Vector3.UP * 0.1).floor())) else ""
 	for x: float in [0.0, -0.3, 0.3]:
 		for z: float in [0.0, -0.3, 0.3]:
 			if world != null and id.is_empty():
