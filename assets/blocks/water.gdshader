@@ -29,21 +29,23 @@ void fragment() {
 	vec3 floor_view = ground.xyz / ground.w;
 	float way = max(0.0, distance(floor_view, VERTEX)); // Weg des Blicks durchs Wasser
 	vec3 bottom = (INV_VIEW_MATRIX * vec4(floor_view, 1.0)).xyz;
-	float thick = max(0.0, place.y - bottom.y); // so tief ist es hier wirklich
 	float light = skylight(place);
 
+	vec3 look = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz; // vom Wasser zum Auge
+	// Von oben und nicht ganz nah (Karte, Berg) zählt jeder Block Tiefe mehrfach: Sonst sähe der See dort aus wie nasser Boden.
+	float above = smoothstep(5.0, 14.0, length(VERTEX)) * smoothstep(0.25, 0.5, look.y);
+	way *= 1.0 + 4.0 * above;
 	float cover = 1.0 - exp(-0.55 * way);
 	vec3 paint = mix(shallow, deep, 1.0 - exp(-0.30 * way));
 	vec2 net_at = bottom.xz * 0.16;
 	float net = min(texture(painting, net_at + TIME * vec2(0.010, 0.013) + tilt * 0.05).b, texture(painting, net_at.yx * 0.83 - TIME * vec2(0.012, 0.008) + 0.37).b);
 	paint += net * vec3(0.85, 1.0, 0.80) * 0.55 * exp(-0.35 * way) * light;
 
-	float froth = smoothstep(0.02, 0.10, max(one.a, two.a) - 0.42 - way * 1.35);
+	float froth = smoothstep(0.0, 0.3, max(one.a, two.a) - 0.40 - way * 1.35) * 0.7;
 	paint = mix(paint, foam, froth);
-	cover = max(cover, froth * 0.92);
+	cover = max(cover, froth);
 
-	vec3 look = (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz; // vom Wasser zum Auge
-	float mirror = (0.02 + 0.98 * pow(1.0 - clamp(dot(look, normal), 0.0, 1.0), 5.0)) * (1.0 - 0.7 * froth) * 0.85;
+	float mirror = (0.02 + 0.16 * above * (1.0 - exp(-way)) + 0.98 * pow(1.0 - clamp(dot(look, normal), 0.0, 1.0), 5.0)) * (1.0 - 0.7 * froth) * 0.85;
 	float up = clamp(reflect(-look, normal).y, 0.0, 1.0);
 	vec3 sky = mix(sky_horizon, sky_top, 1.0 - pow(1.0 - clamp(up / 0.75, 0.0, 1.0), 2.2)) * light;
 	float full = 1.0 - (1.0 - cover) * (1.0 - mirror);

@@ -4,8 +4,7 @@ extends GdUnitTestSuite
 
 const SEAM: float = 2.0  ## so oft stärker als mitten im Bild darf der Sprung am Rand sein, darüber sieht man eine Linie
 const CALM: Array[String] = ["grass_top", "dirt", "stone", "clay", "leaves", "sand", "forest_floor_top", "snow_top", "needles", "dry_leaves", "light_leaves"]  ## laufen über viele Blöcke, ein dunkler Rand zeichnet dort ein Gitter
-const UNDER: Dictionary[String, String] = {"grass_side": "dirt", "forest_floor_side": "dirt", "snow_side": "stone"}  ## unter diesem Block geht es damit weiter, sonst mit seinesgleichen
-const CAPPED: String = "snowy_needles"  ## trägt oben Schnee und unten keinen: Jede Lage der Krone setzt sich mit Absicht von der darunter ab
+const UNDER: Dictionary[String, String] = {"grass_side": "dirt", "forest_floor_side": "dirt", "snow_side": "stone", "snowy_needles": "needles"}  ## unter diesem Block geht es damit weiter, sonst mit seinesgleichen
 const DARKER: float = 1.0  ## so viele Helligkeitsstufen (von 255) darf ein Rand höchstens unter dem Bildmittel liegen
 
 var _names: Array[String]
@@ -40,7 +39,7 @@ func test_edges_of_all_variants_fit() -> void:
 	var seams: Array[String] = []
 	for tile_name: String in _names:
 		var beside: Array = rock if tile_name in rock else [tile_name]
-		var under: Array = [UNDER[tile_name]] if UNDER.has(tile_name) else [] if tile_name == CAPPED else beside
+		var under: Array = [UNDER[tile_name]] if UNDER.has(tile_name) else beside
 		for kind: String in ["", "_n"]:  # Bild und Relief: ein Sprung im Relief zeichnet im Licht genauso eine Linie
 			for other: String in beside:
 				seams.append_array(_seams(tile_name + kind, other + kind, false))
