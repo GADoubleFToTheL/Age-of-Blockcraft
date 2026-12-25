@@ -137,6 +137,15 @@ func test_windows_map_and_bow_answer() -> void:
 		_heard()
 		await _press(step[0])
 		assert_array(_heard()).override_failure_message("%s: nicht %s" % step).contains([step[1]])
+	Controls.rebind("inventory", MOUSE_BUTTON_XBUTTON1)  # auf der Maus geht das Fenster einen anderen Weg zu (Player._input)
+	for sound: String in ["bag_open", "bag_close"]:
+		var click := InputEventMouseButton.new()
+		click.button_index = MOUSE_BUTTON_XBUTTON1
+		click.pressed = true
+		Input.parse_input_event(click)
+		await get_tree().process_frame
+		assert_array(_heard()).override_failure_message("Inventar auf der Maustaste: nicht " + sound).contains([sound])
+	Controls.apply({})
 	var player: Player = world._player
 	player.inventory.add("bow", 1)
 	player.inventory.select(range(9).filter(func(i: int) -> bool: return player.inventory.get_slot(i).get("item") == "bow")[0])

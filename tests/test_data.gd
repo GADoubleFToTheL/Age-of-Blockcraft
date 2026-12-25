@@ -617,3 +617,8 @@ func test_licence_file_names_every_part() -> void:
 	var text: String = FileAccess.get_file_as_string("res://tools/bau/lizenzen.txt")
 	for part: String in ["=== Godot Engine ===", "godot_voxel", "LZ4", "FastNoise2", "FastNoise Lite", "meshoptimizer", "SQLite", "Kenney", "RandomMind"]:
 		assert_str(text).contains(part)
+	var credits: String = FileAccess.get_file_as_string("res://CREDITS.md").get_slice("## Töne und Musik (CC0)", 1).get_slice("\n## ", 0)
+	var pages: Array[RegExMatch] = RegEx.create_from_string("opengameart\\.org/content/([a-z0-9-]+)|\\| ([a-z0-9-]+) \\|\\n").search_all(credits)
+	assert_int(pages.size()).is_greater(20)
+	for page: RegExMatch in pages:
+		assert_str(text).contains(page.get_string(1) + page.get_string(2))

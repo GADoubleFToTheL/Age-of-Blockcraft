@@ -280,17 +280,21 @@ func _input(event: InputEvent) -> void:
 		return
 	var button: int = Controls.code_in(event)
 	if button in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2] or (button == MOUSE_BUTTON_RIGHT and _window != _hud.inventory_window):
-		_set_window(null)
-		get_viewport().set_input_as_handled()
+		_close_window()
+
+
+## Der Spieler schließt das offene Fenster selbst: hörbar, anders als wenn es von allein zugeht.
+func _close_window() -> void:
+	Sounds.ui("bag_close" if _window == _hud.inventory_window else "book_close")
+	_set_window(null)
+	get_viewport().set_input_as_handled()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if inventory != null and _window != null:
 		# Ein Fenster ist offen: Esc oder seine eigene Taste schließt es, alles andere (Tab, I, R, Bauen …) ist gesperrt.
 		if event.is_action_pressed("release_mouse") or event.is_action_pressed(_window_action):
-			Sounds.ui("bag_close" if _window == _hud.inventory_window else "book_close")
-			_set_window(null)
-			get_viewport().set_input_as_handled()
+			_close_window()
 		return
 	if inventory != null and event.is_action_pressed("map_view"):
 		_set_map_view(not _map_view.active)

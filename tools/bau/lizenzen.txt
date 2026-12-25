@@ -19,19 +19,27 @@ Alles Lizenz Creative Commons Zero (CC0) – frei verwendbar, auch verändert, N
 Die Töne in assets/sounds/ wurden geschnitten, teils gemischt (z. B. Explosion aus Kanone und Donner) und auf gleiche Lautstärke gebracht.
 
 - Schüsse: „The Free Firearm Sound Library“ (https://opengameart.org/content/the-free-firearm-sound-library)
-- Schläge, Steine, Holz, Metall, Explosionen: rubberduck – „100 CC0 SFX“ (https://opengameart.org/content/100-cc0-sfx),
+- Schläge, Würfe, Steine, Holz, Metall, Explosionen: rubberduck – „100 CC0 SFX“ (https://opengameart.org/content/100-cc0-sfx),
   „100 CC0 SFX #2“ (https://opengameart.org/content/100-cc0-sfx-2), „25 CC0 bang / firework SFX“
   (https://opengameart.org/content/25-cc0-bang-firework-sfx), „80 CC0 RPG SFX“ (https://opengameart.org/content/80-cc0-rpg-sfx)
 - Fähigkeiten der Klassen: Feuer aus „80 CC0 RPG SFX“; alle übrigen (Heilen, Segen, Frost, Horn, Stufenaufstieg …) und die Alarmglocke
   selbst berechnet, keine fremden Aufnahmen
-- Schritte auf Holz, Axt, Klinge, Knöpfe: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
+- Stimmen von Figur und Einheiten: HaelDB – „Male Grunts and Yells“, tiefer gemacht
+  (https://opengameart.org/content/male-gruntyelling-sounds, wahlweise OGA-BY 3.0 oder CC0, hier unter CC0 genutzt)
+- Vogelstimmen: aus „Birds and Wind Ambient“ von Spring, Vögel von isaiah658, syncopika und pauliuw
+  (https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth); Wind, Grillen, Höhle und Feuer selbst berechnet
+- Schritte auf Holz, Axt, Klinge, Blöcke setzen, Knöpfe, Fenster, Karte, Rüstung, Gegenstände: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
   „Interface Sounds“ (https://opengameart.org/content/interface-sounds)
 - Schritte auf Erde und Stein: Fantozzi, aufbereitet von qubodup
   (https://opengameart.org/content/fantozzis-footsteps-grasssand-stone)
-- Musik in assets/music/: RandomMind – „Medieval: Exploration“, „Medieval: Harvest Season“, „Medieval: The Old Tower Inn“;
-  Sieg und Niederlage aus „Medieval: Rejoicing“ und „Medieval: Defeat Theme“
-  (https://opengameart.org/content/medieval-exploration, …/medieval-harvest-season, …/medieval-the-old-tower-inn,
-  …/medieval-rejoicing, …/medieval-defeat-theme)
+- Musik in assets/music/, Seiten unter https://opengameart.org/content/…, nur im Ganzen leiser oder lauter gestellt:
+  RandomMind – „Medieval: Exploration“ (medieval-exploration), „Medieval: Harvest Season“ (medieval-harvest-season),
+  „Medieval: The Old Tower Inn“ (medieval-the-old-tower-inn), „Medieval: King's Feast“ (medieval-kings-feast),
+  „Medieval: Market Day“ (medieval-market-day), „Medieval: Minstrel Dance“ (medieval-minstrel-dance),
+  „Medieval: The Bard's Tale“ (medieval-the-bards-tale), „Fantasy: Lament for a Warrior's Soul“ (fantasy-lament-for-a-warriors-soul),
+  „Medieval: Battle“ (medieval-battle), Sieg aus „Medieval: Rejoicing“ (medieval-rejoicing), Niederlage aus „Medieval: Defeat Theme“
+  (medieval-defeat-theme); DST – „GrassLands Theme“ (grasslands-theme); cynicmusic – „Town Theme RPG“ (town-theme-rpg) und
+  „Battle Theme A“ (battle-theme-a); pauliuw – „The Field Of Dreams“ (the-field-of-dreams); skrjablin – „The Final Battle“ (the-final-battle)
 
 === Godot Voxel Tools (godot_voxel) ===
 
