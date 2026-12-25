@@ -405,6 +405,8 @@ func _process(delta: float) -> void:
 func _place_head(body: Vector3 = get_global_transform_interpolated().origin) -> void:
 	_head.global_position = body + Vector3.UP * _eye_height
 	_head.rotation.y = rotation.y
+	if _spring_arm.spring_length > 0.0 and _interaction.world != null:  # der See hält die Kamera auf wie fester Boden: Von unten ist er unsichtbar
+		_spring_arm.spring_length = minf(THIRD_PERSON_DISTANCE, _interaction.world.way_to_water(_spring_arm.global_position, _spring_arm.global_basis.z))
 
 
 ## An einen anderen Ort stellen, ohne dass man die Figur dorthin gleiten sieht.

@@ -22,6 +22,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Wasser** liegt immer auf `WorldGenerator.water` (y −5), einen Block tief. Für `is_solid`, `raycast` und die Wegsuche ist es Luft, wie eine Fackel. Wer Blöcke
   wegnimmt, fragt vorher `WorldAccess.flood_of`: welche Zellen laufen voll (`[]` = keine), `null` = das Wasser fände keinen Halt, also stehen lassen. `remove`
   füllt danach von selbst. Wer dort gar nicht graben soll (Sammler), fragt `holds_water`. Notfall-Graben fragt bewusst nicht, sonst wäre man hinter einem See sicher.
+  Gezeichnet wird es als Netz (`_clear_cube` in `block_library.gd`), denn die Oberseite eines Würfels fehlt unter jedem Block darüber, also unter jeder Brücke.
+  Von unten sieht man es nicht, darum hält `WorldAccess.way_to_water` die Kamera der Außensicht darüber.
 - **Bühne:** Das Dorf hinter dem Startbildschirm (`menu_stage.gd`, zusammengestellt in `data/menu.json`) ist eine eigene kleine Welt in einem
   `SubViewport`: Gelände aus dem `WorldGenerator` als ein einziges Netz, darauf Modelle, `Daylight` mit stehender Uhr und die Umgebung des Spiels
   (`assets/sky/environment.tres`) als Kopie. Kein VoxelTerrain, keine Physik, keine KI. Sie entsteht nach dem ersten Bild, je Bild ein Schritt. Sie

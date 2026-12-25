@@ -510,9 +510,9 @@ Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behal
   weit weg, aber jedes Mal in einer anderen Richtung.
 - **Seen** liegen alle gleich hoch und sind einen Block tief. Man watet hindurch, mit 0,7 des Tempos (`"speed"` bei `water` in `data/blocks.json`), auch im
   Sprung. Das gilt für die Figur, beide Völker und jeden Angriff: Ein See hält niemanden auf, er bremst nur.
-- **Wasser läuft nach.** Wer am Ufer gräbt, verlängert den See, höchstens um 64 Felder auf einmal. Den Grund eines Sees und die letzte Wand vor einem tiefen
-  Loch kann niemand wegnehmen, auch keine Rakete: „Hier würde Wasser einbrechen“. Ein Block im Wasser ist Weg oder Damm; nimmt man ihn weg, ist das Wasser
-  wieder da. Fließendes Wasser, Schwimmen und Eimer gibt es bewusst nicht.
+- **Wasser läuft nach.** Wer am Ufer gräbt, verlängert den See, höchstens um 64 Felder auf einmal. Den Grund eines Sees und die letzte Wand vor
+  einer zu großen oder zu tiefen Grube kann niemand wegnehmen, auch keine Rakete: „Hier würde Wasser einbrechen“, an der Wand steht dabei, woran es liegt.
+  Ein Block im Wasser ist Weg oder Damm; nimmt man ihn weg, ist das Wasser wieder da. Fließendes Wasser, Schwimmen und Eimer gibt es bewusst nicht.
 - **Gras, Blumen und Steinchen** wachsen, wo sie hingehören: auf der Wiese Gras und Beete aus Mohn, Glockenblumen und Margeriten, im Nadelwald Farn und
   Pilze, im Sandland dürres Gras, am Ufer Schilf, überall ein paar Steinchen (`"plants"` und `"shore_plants"`). Sie stehen niemandem im Weg: Man geht, schießt
   und zielt hindurch, ein Klick nimmt sie weg, und was man darauf setzt oder baut, ersetzt sie. In der Karte fehlen sie, von so weit oben flimmerten sie nur.

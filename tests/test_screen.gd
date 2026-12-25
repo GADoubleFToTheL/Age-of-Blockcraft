@@ -351,7 +351,7 @@ func test_the_start_screen_works_without_a_mouse() -> void:
 	SaveGame.dir = "user://saves"
 
 
-## Unter den Modi liegt das Feld „Zahl der Welt“: Dort tippt man gleich los, Enter führt zurück zu den Modi und Esc eine Seite zurück.
+## Unter den Modi liegt das Feld „Zahl der Welt“: Dort tippt man gleich los, Pfeile führen hindurch, Enter zurück zu den Modi und Esc eine Seite zurück.
 func test_the_number_of_the_world_works_without_a_mouse() -> void:
 	SaveGame.dir = "user://test_saves_none"
 	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
@@ -362,6 +362,10 @@ func test_the_number_of_the_world_works_without_a_mouse() -> void:
 		for i: int in menu._modes.size():
 			await _tap(KEY_DOWN)
 		assert_bool(field.has_focus()).is_true()
+		for step: Array in [[KEY_DOWN, "Zurück"], [KEY_UP, ""], [KEY_UP, menu._modes.values()[-1]["name"]], [KEY_DOWN, ""]]:
+			await _tap(step[0])
+			var focus: Control = get_viewport().gui_get_focus_owner()
+			assert_str("" if focus == field else (focus as Button).text).is_equal(step[1])
 		for key: Key in keys:
 			await _tap(key)
 		if keys.has(KEY_ENTER):
