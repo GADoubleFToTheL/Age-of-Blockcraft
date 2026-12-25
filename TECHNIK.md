@@ -10,6 +10,11 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Ladebild:** `main_menu.gd` öffnet `LoadingScreen` und hängt es vor dem Szenenwechsel unter die Wurzel, damit es ihn überlebt. `world.gd` meldet am
   Ende von `_ready` die fertige Welt (`wait_for`). Solange es steht, ist das Spiel angehalten und 3D aus, nur das Gelände wächst weiter. Ohne Ladebild
   (Tests, Leistungs-Probe) läuft die Welt gleich los. Zahlen: `"loading"` in `data/settings.json`. Drehbücher warten auf die Meldung „Ladebild zu“.
+- **Welt:** Es gibt zwei Rechnungen. `WorldGenerator` (Fassung 1) baut die eine Welt von früher und ändert sich nie, das prüft `tests/test_land.gd`.
+  `LandGenerator` (Fassung 2) baut aus einer Zahl und `"land"` in `data/world.json` jedes Mal eine andere: bei einem neuen Spiel, wenn
+  `GameSession.world_seed` über 0 ist. Das Menü setzt die Zahl noch nicht. Zahl, Richtung des Gegners und eine Kopie von `"land"` stehen danach als
+  `"world"` in den Kopfdaten des Spielstands; ohne diesen Eintrag ist es Fassung 1. Neue Werte in `"land"` gelten also nur für neue Spiele, eine
+  andere Rechnung braucht eine Fassung 3. Jeder Bereich hat eigenen Zufall (`seed_of`): Ein neues Erz verschiebt keinen Hügel.
 - **Bühne:** Das Dorf hinter dem Startbildschirm (`menu_stage.gd`, zusammengestellt in `data/menu.json`) ist eine eigene kleine Welt in einem
   `SubViewport`: Gelände aus dem `WorldGenerator` als ein einziges Netz, darauf Modelle, `Daylight` mit stehender Uhr und die Umgebung des Spiels
   (`assets/sky/environment.tres`) als Kopie. Kein VoxelTerrain, keine Physik, keine KI. Sie entsteht nach dem ersten Bild, je Bild ein Schritt. Sie
@@ -105,6 +110,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `tools/schauen.sh <name> tools/schau/tageszeit.gd 1500` | ein Dorf zu jeder Zeile aus `data/daylight.json`: aus der Figur, zu Sonne oder Mond und aus der Karte. Dazu gemessen: ausgefressen, zugelaufen und Spanne je Bild, Abstand zwischen den Zeiten, nachts auch, wie weit sich Leute und Angreifer vom Boden abheben. Einzelne Zeiten mit `ZEITEN="Morgen Abend Nacht"` |
 | `python3 tools/malen/oberflaeche.py [namen]` | Rahmen, Knöpfe, Felder und Zeichen der Fenster nach `assets/ui/` malen, alle zusammen in rund zwei Minuten. Feste Ränder je Bild in `TEILE`. Stil in `tools/malen/STIL.md`, „Bedienteile“ |
 | `python3 tools/malen/aufnahme.py [buildings/hut units/leader …]` | Bilder der Gebäude, Einheiten und Klassen für die Fenster nach `assets/icons/`, aufgenommen aus ihren Modellen. Ohne Namen alle. Nach jedem neuen Modell laufen lassen, danach `--import` |
+| `python3 tools/bau/welt/karten.py 1 2 3` | Landkarten der Welten 1, 2 und 3 ohne das Spiel, dieselbe Rechnung wie `LandGenerator`. Rot ist die erste Richtung des Gegners. Taugt sie nicht, wohnt er im Spiel woanders (`find_enemy`) |
 | `python3 tools/malen/messen.py [namen]` | Kontrast, Wiederholung und Ränder der Block-Bilder in Zahlen |
 | `python3 tools/malen/ansicht.py <ordner> <bild.png> [namen]` | Block-Bilder in Sekunden ansehen, ohne das Spiel zu starten |
 | `tools/bauen.sh [verkauf] [commit]` | Windows-ZIP und Linux-Fassung aus dem letzten Commit; Datum und Kennung des Commits kommen in die Versionsnummer. Ohne `verkauf` wird es eine Testfassung (siehe „Berichte und Beenden“) |
@@ -124,7 +130,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Blöcken, derselbe Zweig, mindestens so weit gespielt) und der schon sicher auf der Platte liegt. Alles andere kommt vorher beiseite, deshalb immer `_move_over` statt
   `_move`, wenn am Ziel etwas liegen kann. Je Fassungswechsel und Spiel bleibt so der letzte Stand von davor liegen. Im Editor heißt jede Fassung
   gleich (`0.1 (Entwicklung)`), dort zählen nur die Blöcke.
-- Eine ältere Fassung erkennt einen neueren Stand an den Kopfdaten (`problem`: mehr Blöcke, unbekannte Klasse) oder erst nach dem Laden: `World._missing`
+- Eine ältere Fassung erkennt einen neueren Stand an den Kopfdaten (`problem`: mehr Blöcke, unbekannte Klasse, neuere Fassung der Welt) oder erst nach dem Laden: `World._missing`
   zählt Gebäude, Leute, Gegenstände und Fähigkeiten im Stand, die `data/` nicht kennt. Fehlt etwas, legt `keep_whole` den vollen Stand als voriges
   Spiel daneben, und die Partie wird ein neuer Zweig (`branch` in den Kopfdaten): Er ersetzt den vollen nie, auch wenn er weiter gespielt ist, und der
   Startbildschirm nennt ihn „unvollständig“, solange beide dastehen. Das stimmt nur, solange aus `data/` nichts entfernt wird. `test_old_saves`
@@ -276,6 +282,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 **Gelände laden**
 - `max_view_distance` am Gelände deckelt alle Betrachter, auch das Auge der Karte. Es steht darum fest auf 512. Die Sichtweite ist nur
   `view_distance` am Betrachter der Figur, das geht auch im laufenden Spiel. Kartengrenze und Dunst der Karte richten sich danach.
+- Der Generator rechnet auf mehreren Fäden zugleich: Was er sich merkt, braucht eine Sperre (`LandGenerator._lock`), und eingerichtet sein muss er,
+  bevor das Gelände ihn bekommt.
 - `is_area_meshed` heißt „fertig“, nicht „zu sehen“: Auch Abschnitte mit reiner Kollision rund um die Dörfer zählen.
 - Einen Betrachter zu öffnen oder zu schließen kostet ein langes Bild (gemessen rund 30 ms). In kleinen Schritten wird es nicht besser: fast
   gleich lange Bilder, nur mehr davon.
