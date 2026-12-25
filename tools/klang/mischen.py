@@ -83,6 +83,9 @@ def spitze(*teile):  # wie mix, aber nach Spitze statt nach Lautheit (so waren d
 sand = lambda f, v, hell: klang(lp(speed(L(G + f), v), hell), .08, .3)  # weicher Boden: langsamer und dumpfer als auf Erde
 donner = cut(L(B + 'thunder_01'), 0, 2.6, 1.8)
 haupt = lambda f, t, v: cut(speed(L(f), v), t / v, .3)  # nur der zweite, eigentliche Anschlag einer Aufnahme (t = sein Beginn bei Tempo 1)
+def schlag(f, v=1.0):  # Aufnahme ab ihrem Anschlag, der Vorlauf ist weg: So treffen Schichten auf dieselbe Tausendstelsekunde
+    x = L(f); x = x[max(0, np.argmax(np.abs(x) > np.abs(x).max() * .3) - 40):].copy(); x[:40] *= np.linspace(0, 1, 40)
+    return speed(x, v)
 def zug(dauer, von, hoch, bis, saat, gipfel=.5, q=2.0):  # Luftzug eines Schwungs: Rauschen durch ein Band, das hinauf- und wieder hinabwandert
     n = int(dauer * SR); t = np.arange(n) / n; x = np.random.default_rng(saat).standard_normal(n)
     mitte = np.where(t < gipfel, von * (hoch / von) ** (t / gipfel), hoch * (bis / hoch) ** ((t - gipfel) / (1 - gipfel)))
@@ -96,6 +99,16 @@ def saite(hz, t20, saat):  # gezupfte, stark gedämpfte Sehne (Karplus-Strong)
 ruf = lambda f, v: hp(speed(L(J + f), v), 110)  # Stimme; v < 1: ein größerer Mann
 def sturz(v, stoff):  # ein Körper fällt um: dumpfer Schlag, darüber Stoff
     return mix((lp(speed(L(A + 'slam_02'), v), 600), 0, 0), (lp(stoff, 4000), -7, .03))
+def armbrust(v, abzug, holz, schaft):  # Abzug klickt, 12 ms später schlägt die Sehne auf, Holz knackt, der Schaft stößt dumpf nach; nichts schwingt
+    return mix((klang(lp(hp(schlag(abzug), 900), 6500), .003, .015), -9, 0), (klang(hp(schlag(B+'hit_02', .8 * v), 110), .008, .05), 0, .012), (klang(lp(schlag(holz, v), 5000), .006, .04), -2, .012),
+               (klang(lp(schlag(schaft, .75 * v), 800), .025, .1), -3, .013), (klang(lp(hp(speed(L(B+'air_03'), v), 700), 4500), .03, .08), -14, .02))
+def rohr(von, bis, t20):  # Druckstoß aus dem Rohr: ein tiefer Ton, der in den ersten Hundertsteln absackt; übersteuert, damit ihn auch kleine Lautsprecher zeigen
+    t = np.arange(int(t20 * 2.2 * SR)) / SR; f = bis + (von - bis) * np.exp(-t / .03)
+    return np.tanh(4 * np.sin(2 * np.pi * np.cumsum(f) / SR) * 10 ** (-t / t20)) * np.minimum(t / .002, 1)
+def rollen(von, v):  # Nachrollen: ein Stück Donner, langsamer, dumpf, weich dahinter
+    x = lp(speed(cut(L(B+'thunder_01'), von, von + 1.3, 1.0), v), 450); return x * np.minimum(np.arange(len(x)) / (.15 * SR), 1) ** 2
+def kanone(knall, v, bauch, bv, von, bis, donner_ab):  # harter Knall, tiefer Stoß, Rollen; ohne den zweiten Berg der Explosion, denn die folgt beim Einschlag
+    return mix((klang(lp(schlag(knall, v), 6000), .02, .14), 0, 0), (rohr(von, bis, .26), -3, .001), (klang(lp(schlag(bauch, bv), 1400), .03, .22), -4, .004), (rollen(donner_ab, .82), -9, .12))
 def knarz(f, von, bis, v):  # Holz und Sehne unter Spannung: langsam, dumpf, zum Ende hin stärker
     x = lp(speed(cut(L(E + f), von, bis), v), 1700); return x * np.linspace(.25, 1, len(x))
 T = {
@@ -135,12 +148,18 @@ T = {
  'bow_1': (-19, mix((saite(104, 0.13, 1), 0, 0), (speed(L(D+'wood_02'), 1.0), -4, 0), (klang(lp(hp(speed(L(B+'air_03'), 1.1), 900), 4500), .03, .12), -7, .01))),
  'bow_2': (-19, mix((saite(108, 0.12, 1), 0, 0), (speed(L(D+'wood_02'), 0.94), -4, 0), (klang(lp(hp(speed(L(B+'air_03'), 1.18), 900), 4500), .03, .12), -7, .01))),
  'bow_3': (-19, mix((saite(100, 0.14, 1), 0, 0), (speed(L(D+'wood_02'), 1.06), -4, 0), (klang(lp(hp(speed(L(B+'air_03'), 1.04), 900), 4500), .03, .12), -7, .01))),
+ 'crossbow_1': (-21, armbrust(1.0, A+'switch_02', E+'chop', D+'wood_03')),
+ 'crossbow_2': (-21, armbrust(.95, D+'lock_02', D+'wood_05', A+'hit_04')),
+ 'crossbow_3': (-21, armbrust(1.05, A+'switch_01', B+'wood_04', B+'hit_01')),
  'arrow_hit_1': (-21, mix((klang(speed(L(E+'chop'), 1.3), .015, .05), 0, 0), (lp(speed(L(D+'wood_03'), 1.1), 900), -3, .002))),
  'arrow_hit_2': (-21, mix((klang(speed(L(B+'wood_04'), 1.0), .015, .05), 0, 0), (lp(speed(L(D+'wood_05'), .95), 900), -2, .002))),
  'arrow_hit_3': (-21, mix((klang(speed(L(E+'chop'), 1.5), .015, .05), 0, 0), (lp(speed(L(D+'wood_03'), .95), 900), -3, .002), (klang(L(D+'wood_01'), .01, .04), -8, 0))),
  'rocket_1': (-14, mix((L(B+'air_02'), 0, 0), (L(C+'cannon_03'), -2, 0))),
  'rocket_2': (-14, mix((speed(L(B+'air_02'), .88), 0, 0), (L(C+'cannon_05'), -1, 0))),
  'rocket_3': (-14, mix((klang(lp(cut(L(B+'air_01'), .3, 1.4, .5), 9000), .15, .7), 0, 0), (speed(L(C+'cannon_03'), .88), -1, 0), (lp(L(C+'bang_05'), 1500), -4, 0))),
+ 'cannon_1': (-18, kanone(C+'bang_02', .78, C+'cannon_02', .65, 160, 66, .75)),
+ 'cannon_2': (-18, kanone(C+'cannon_05', .72, C+'bang_09', .62, 145, 61, 1.05)),
+ 'cannon_3': (-18, kanone(C+'bang_05', .8, C+'bang_01', .7, 170, 71, 1.3)),
  # Stimmen: ein Treffer tut weh, ein Tod endet mit dem Fall des Körpers
  'pain_1': (-19, ruf('3grunt1', .86)),
  'pain_2': (-19, ruf('3grunt4', .9)),
@@ -246,4 +265,4 @@ T = {
 }
 z = sys.argv[1]; os.makedirs(z, exist_ok=True)
 for n, (l, x) in T.items():
-    if not sys.argv[2:] or n in sys.argv[2:]: save(z, n, x, l, 1.2 if n.startswith('explosion') else 0.3 if n.startswith('rocket') else 0.03)
+    if not sys.argv[2:] or n in sys.argv[2:]: save(z, n, x, l, 1.2 if n.startswith('explosion') else 0.3 if n.startswith(('rocket', 'cannon')) else 0.03)

@@ -60,6 +60,9 @@ convert             A glass_02.ogg + A glass_04.ogg + D spell_02.ogg
 craft_1             D wood_03.ogg + A tools_02.ogg
 craft_2             D wood_05.ogg + B sfx100v2_wood_hit_03.ogg + A tools_04.ogg
 craft_3             D wood_03.ogg + D wood_05.ogg + A tools_03.ogg
+crossbow_1          A switch_02.ogg + B sfx100v2_hit_02.ogg + E chop.ogg + D wood_03.ogg + B sfx100v2_air_03.ogg
+crossbow_2          D lock_02.ogg + B sfx100v2_hit_02.ogg + D wood_05.ogg + A hit_04.ogg + B sfx100v2_air_03.ogg
+crossbow_3          A switch_01.ogg + B sfx100v2_hit_02.ogg + B sfx100v2_wood_04.ogg + B sfx100v2_hit_01.ogg + B sfx100v2_air_03.ogg
 denied              E bookPlace3.ogg
 enchant             D spell_02.ogg
 explosion_1         C cannon_01.ogg + B sfx100v2_thunder_01.ogg
