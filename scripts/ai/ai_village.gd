@@ -6,6 +6,7 @@ extends Node
 ##   dem Planer des Dorfes (needs), die Sammler holen es und bauen die Baustellen von selbst. Solange etwas fehlt,
 ##   macht es mit dem nächsten Schritt weiter, der ohne das Zurückgelegte bezahlbar ist;
 ## - verteidigt sein Dorf und schickt nach der Schonfrist ("attack") Soldaten los;
+## - schaltet sein Großes Portal ein, sobald es steht, und zieht mit allen los, wenn das des Spielers läuft (_storm);
 ## - hat wie der Spieler jemanden, der nach einer Niederlage wieder am Lager steht: den Anführer ("leader"). Er kämpft nur
 ##   daheim und holt Holz, solange kein Sammler lebt.
 ## Feste Regeln, nichts Gelerntes. Ohne Hauptlager (besiegt) plant es nicht mehr.
@@ -17,6 +18,7 @@ signal raid_over  ## ein Angriff ist vorbei: Alle Angreifer sind gefallen oder u
 const SITE_SEARCH_RADIUS: int = 12  ## so weit um den Wunschort wird nach ebenem Boden fürs Start-Lager gesucht
 const SITE_STEP: int = 5  ## Raster der Bauplätze ums Hauptlager
 const POST_RADIUS: float = 4.0  ## so nah an der Dorfmitte steht der Anführer, wenn nichts los ist: Von außerhalb seines Schutzkreises (34) trifft ihn dort kein Bogen (30)
+const FOLLOW_UP: int = 3  ## in Gruppen ab so vielen ziehen neue Soldaten dem Sturm auf ein Portal nach
 const RAID_PAUSES: float = 3.0  ## so viele Pausen ("pause" bei "attack") dauert ein Angriff höchstens
 const LET_GO: float = 1.5  ## so viele Umkreise ("defend_radius") von der Dorfmitte weg lassen die Wachen einen Eindringling laufen
 
@@ -43,6 +45,7 @@ var _time: float = 0.0  ## Sekunden seit dem Start des Dorfes
 var _next_attack: float  ## frühestens dann der nächste Angriff; während eines Angriffs: dann endet er spätestens
 var _attack_size: int
 var _raiding: bool = false  ## Soldaten sind losgezogen (village.raid)
+var _storming: bool = false  ## alle Soldaten ziehen gegen das Portal des Spielers (_storm)
 var _leader: Dictionary  ## {"unit": id, "return_seconds": n}; leer = kein Anführer
 var _leader_left: float = 0.0  ## Sekunden, bis er (wieder) da ist
 
@@ -173,8 +176,8 @@ static func affordable(cost: Dictionary, reserved: Dictionary, stock: Dictionary
 		return int(stock.get(item_id, 0)) - int(reserved.get(item_id, 0)) >= int(cost[item_id]))
 
 
-## Was die Sammler holen müssen, damit das Fehlende zusammenkommt: Hergestelltes (z. B. Bronze) wird durch die Zutaten
-## seines Rezepts ersetzt ("recipe" in buildings.json), alles andere bleibt. Zutaten, die schon im Vorrat (stock)
+## Was die Sammler holen müssen, damit das Fehlende zusammenkommt: Hergestelltes (Bronze, Mana) wird durch die Zutaten
+## seines Rezepts ersetzt ("recipe" oder "convert" in buildings.json), alles andere bleibt. Zutaten, die schon im Vorrat (stock)
 ## liegen, zählen nicht mit: sonst holten die Sammler weiter Kupfer, obwohl nur noch Zinn fehlt.
 ## Was ein Markt eintauscht ("keep"), gilt nicht als hergestellt: Holz holt man im Wald.
 static func raw_needs(missing: Dictionary, buildings: Dictionary, stock: Dictionary = {}) -> Dictionary:
@@ -182,9 +185,9 @@ static func raw_needs(missing: Dictionary, buildings: Dictionary, stock: Diction
 	for item_id: String in missing:
 		var recipe: Dictionary = {}
 		for building: Dictionary in buildings.values():
-			var made: Dictionary = building.get("recipe", {})
-			if not made.has("keep") and (made.get("output", {}) as Dictionary).has(item_id):
-				recipe = made
+			var work: Dictionary = building.get("recipe", building.get("convert", {}))
+			if not work.has("keep") and (work.get("output", {}) as Dictionary).has(item_id):
+				recipe = work
 				break
 		if recipe.is_empty():
 			result[item_id] = int(result.get(item_id, 0)) + int(missing[item_id])
@@ -373,6 +376,7 @@ func _work_on(open: Array) -> void:
 		var step: Dictionary = _with_room(open_step)
 		var cost: Dictionary = _cost_of(step)
 		var price: float = village.research.get_techs().get(step.get("research", ""), {}).get("points", 0.0)
+		_convert_missing(cost, reserved)
 		if needs.is_empty():
 			needs = raw_needs(village.missing(cost, null), _buildings, village.stock)
 		if price <= points and affordable(cost, reserved, village.stock) and _do(step):
@@ -463,6 +467,7 @@ func _command_soldiers(more_coming: bool) -> void:
 	# Ohne Typ: Gefallene sind hier schon gelöscht, und Gelöschtes darf nicht in einen Parameter mit Typ.
 	village.raid = village.raid.filter(func(soldier: Variant) -> bool: return Combat.is_alive(soldier))
 	var defend_radius: float = float(_attack.get("defend_radius", 30.0))
+	var portal: Building = _storm()
 	var home: Array[Villager] = []  # Soldaten im Dorf, die gerade nicht kämpfen
 	for node: Node3D in village.units:
 		var soldier := node as Villager
@@ -482,10 +487,12 @@ func _command_soldiers(more_coming: bool) -> void:
 		if _is_astray(soldier):
 			soldier.order_move(center)
 	# Laufender Angriff: wer sein Ziel besiegt hat, bekommt das nächste; unterwegs geht vor, was in Sichtweite kommt.
+	var in_way: Array[Node3D] = foes if portal == null else foes.filter(func(foe: Node3D) -> bool:  # im Sturm hält nur auf, wer kämpft
+		return not foe is Building and (not foe is Villager or (foe as Villager).can_fight()))
 	for soldier: Villager in village.raid:
-		var near: Node3D = Combat.nearest(foes, soldier.global_position, soldier.sight())
-		var target: Node3D = near if near != null else Combat.nearest(foes, soldier.global_position, INF)
-		if target != null and (soldier.foe() == null or (near != null and near != soldier.foe() \
+		var near: Node3D = Combat.nearest(in_way, soldier.global_position, soldier.sight())
+		var target: Node3D = near if near != null else portal if portal != null else Combat.nearest(foes, soldier.global_position, INF)
+		if target != null and (soldier.foe() == null or ((near != null or portal != null) and target != soldier.foe() \
 				and Combat.distance_to_box(soldier.global_position, Combat.box_of(soldier.foe())) > soldier.sight())):
 			soldier.order_attack(target)
 		# Wer auf ein Haus losgeht, nimmt sich zuerst den Turm vor, der ihn erreicht: Sonst schösse einer allein den ganzen Trupp nieder.
@@ -496,7 +503,7 @@ func _command_soldiers(more_coming: bool) -> void:
 				soldier.order_attack(tower)
 	if foes.is_empty() or _time > _next_attack:  # nichts mehr anzugreifen oder Zeit um
 		_turn_back()
-	if not village.raid.is_empty():
+	if not village.raid.is_empty() or portal != null:  # der Sturm ist erst vorbei, wenn das Portal nicht mehr läuft
 		return
 	if _raiding:  # Angriff vorbei: Pause, der nächste wird größer
 		_raiding = false
@@ -556,3 +563,45 @@ func _is_astray(soldier: Villager) -> bool:
 ## Spätestes Ende eines Angriffs, der jetzt läuft: Kommt einer unterwegs nicht weiter, darf das nicht alle weiteren aufhalten.
 func _raid_end() -> float:
 	return _time + RAID_PAUSES * float(_attack.get("pause", 240.0))
+
+
+## Fehlt für cost etwas, das ein fertiges Haus auf Knopfdruck umwandelt (Mana aus Kristall), drückt er ihn, wie der Spieler auch. Was für
+## Früheres zurückliegt (reserved), bleibt liegen.
+func _convert_missing(cost: Dictionary, reserved: Dictionary) -> void:
+	for building: Building in village.buildings:
+		var recipe: Dictionary = building.data.get("convert", {})
+		for item_id: String in recipe.get("output", {}):
+			var times: int = ceili((int(cost.get(item_id, 0)) + int(reserved.get(item_id, 0)) - village.get_stock(item_id)) / float(recipe["output"][item_id]))
+			for input_id: String in recipe["input"]:
+				times = mini(times, floori((village.get_stock(input_id) - int(reserved.get(input_id, 0))) / float(recipe["input"][input_id])))
+			if cost.has(item_id) and times > 0:
+				building.convert_items(times, village, null)
+
+
+## Läuft ein Portal, gilt nur das. Sein eigenes schaltet er ein, sobald es steht, und dann bleiben alle daheim. Gegen das des Spielers zieht
+## sofort jeder los, auch die Wache, und neue Soldaten in Gruppen. Laufen beide, zählt das, welches zuerst fertig wäre.
+## Gibt das Portal zurück, gegen das es geht; null = keins.
+func _storm() -> Building:
+	for building: Building in village.buildings:
+		if building.portal != null:
+			building.portal.start()
+	var own: Portal = Portal.running(village)
+	var theirs: Portal = null if village.enemies.is_empty() else Portal.running(village.enemies[0])
+	if own != null and (theirs == null or own.left <= theirs.left):
+		theirs = null
+		_next_attack = maxf(_next_attack, _time + 2.0 * _think_seconds)
+	if theirs == null:
+		if _storming or own != null and _raiding:
+			_turn_back()
+		_storming = false
+		return null
+	var fresh: Array = village.units.filter(func(unit: Villager) -> bool: return unit.can_fight() and not unit in village.raid)
+	if not _storming or fresh.size() >= FOLLOW_UP:
+		village.raid.append_array(fresh)
+		for soldier: Villager in (fresh if _storming else village.raid):
+			soldier.order_attack(theirs.building)
+	_storming = true
+	if not village.raid.is_empty():
+		_raiding = true
+		_next_attack = _raid_end()
+	return theirs.building

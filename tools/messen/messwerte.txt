@@ -602,3 +602,27 @@ Armbrust 6 gegen Keule 10 (120 Holz und 30 Eisen gegen 250 Holz), MAL=2: +0,42 +
 5 Keulen, 2 Speere: +0,77 +0,77 +0,76 nach 40 s, die Burg gewinnt allein
 Der große Angriff gegen Burg und vier Keulen, drei Speere: -0,40 -0,35 -0,29 nach 57 bis 64 s
 In allen 15 Kämpfen blieb das Lager heil, solange die Burg stand. Länger als eine gute Minute steht dort niemand: `Building.covers` bleibt, wie es ist
+## dorf.gd, Normal, Mittel, RAID=tot, LEICHT=1, HZ=30, 46 min (zweite Läufe 31 min): Angriffe; heimgebrachtes Holz bis Minute 30 / 45; Zeitalter 2, 3 ab Minute;
+## heimgebrachtes Zinn bis Minute 20 / 25. Niemand blieb hängen. Verglichen wird mit Welt 1, denn auch dort lebt der Gegner im Sand
+Welt 1 (Sand 86 %, 68 Bäume im Umkreis 48):	20:4 25:6 29:8 34:10 39:12 43:14; 1649 / 2668; 15,0 28,2; 0 / 12
+Welt 1, zweiter Lauf:	20:4 25:6 29:8; 1727; 15,0 29,1; 1 / 10
+Welt 10 (Sand 91 %, 71 Bäume):	20:4 25:6 29:8 34:10 39:12 43:14; 1682 / 2614; 15,0 20,9; 12 / 26
+Welt 14 (Nadelwald 98 %, 51 Bäume):	20:4 25:5 30:8 34:10 39:12 44:14; 1552 / 2584; 16,1 22,2; 2 / 17
+Welt 14, zweiter Lauf:	20:4 25:5 30:8; 1582; 15,7 23,1; 9 / 18
+Holz höchstens 8 %, Angriffe höchstens einen Mann und 0,8 min neben Welt 1, erlaubt waren 15 %. "village_trees" bleibt 0,565
+Zeitalter 3 kommt in Welt 1 beide Male spät, in den anderen 19 bis 27 % früher, also außerhalb der Grenze. An den Bäumen liegt es nicht: In allen fünf Läufen
+fehlt in Minute 20 nur noch Zinn (20 Bronze brauchen 10), in Welt 1 auch in Minute 25. Holz liegen da schon 180 bis 280, gebraucht werden 150. Zinn gibt es
+überall gleich viel (Umkreis 24, 16 tief: 153 bis 181 Blöcke), aber die ersten Treppen treffen es verschieden früh. In der Welt von früher war es genauso:
+auf „Mittel“ 23,2 bis 29,6 min
+
+# Das Große Portal (Fahrplan 7.10, Inhalte Schritt 11, Dezember 2026)
+## portal.gd, Normal, Mittel, ebener Boden, die Figur hilft nicht mit, je fünf Läufe. Angreifer gemischt wie der Plan des Gegners: 20 = 8 Keulen, 3 Speere, 2 Schwerter,
+## 2 Bogen, 3 Pistolen, 1 Maschinengewehr, 1 Rakete; 8 = von jedem eins ohne Rakete, dazu 2 Keulen. Frist nach dem Weg: 245 s
+Portal des Gegners, alle 17 daheim (8 Keulen, 3 Speere, 2 Schwerter, 2 Bogen, 2 Pistolen) und sein Anführer: 20 zerstören es in 5 von 5 Läufen nach 34 bis 47 s,
+  15 bis 20 leben noch. 8 schaffen es nie (0 von 5), alle fallen in 10 bis 13 s. Mit einem Wachturm daneben schaffen es 20 auch in 5 von 5, nach 35 bis 45 s
+Portal des Spielers, 13 daheim (je 2 Keulen, Speere, Schwerter, Bogen, Pistolen, Maschinengewehre und 1 Rakete): 20 zerstören es in 1 von 5 Läufen, 8 nie.
+  Mit zwei Wachtürmen ebenfalls 1 von 5. Ohne Maschinengewehre und Rakete (10 daheim) fällt es in 5 von 5 nach 34 bis 41 s, und 18 bis 20 Angreifer leben noch
+Portal des Spielers, niemand daheim: 20 brauchen 28 s, 8 brauchen 58 s
+Entschieden wird immer der Kampf davor: Wo es stehen blieb, hatte es noch 3970 bis 4000 Leben, einmal 2492. Weniger Leben für das Portal änderte daran nichts
+## portal.gd mit BAU=1: reichlich von allem, 60 Kristalle, sein ganzer Plan ab Minute 118, 26 Häuser stehen schon
+Baustelle nach 2,0 min, 16 Blöcke von der Mitte, fertig nach 3,5 min, sofort eingeschaltet, nach 8,5 min gewonnen

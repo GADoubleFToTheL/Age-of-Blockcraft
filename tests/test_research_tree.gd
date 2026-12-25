@@ -293,7 +293,7 @@ func test_magic_window_shows_only_magic() -> void:
 	var trees: Array[ResearchTree] = [await _open(), await _open(true)]
 	assert_bool(trees[0]._tiles.has("stone_tools")).is_true()
 	assert_bool(trees[0]._tiles.has("rune_lore")).is_false()
-	assert_array(trees[1]._tiles.keys()).contains_exactly_in_any_order(["rune_lore", "rune_lore_2", "rune_mastery"])
+	assert_array(trees[1]._tiles.keys()).contains_exactly_in_any_order(["rune_lore", "rune_lore_2", "rune_mastery", "portal_lore"])
 	assert_dict(trees[1]._advances).is_empty()  # Aufsteigen nur im Forschungsbaum
 	_village.stock = {"mana": 7}
 	_inventory.add("crystal", 2)

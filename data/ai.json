@@ -75,7 +75,13 @@
 		{ "research": "machine_guns" },
 		{ "train": "machine_gunner", "count": 2 },
 		{ "research": "rocketry" },
-		{ "train": "rocketeer" }
+		{ "train": "rocketeer" },
+		{ "research": "rune_lore", "after": 4500 },
+		{ "build": "crystal_shrine", "after": 4500 },
+		{ "research": "rune_lore_2", "after": 5280 },
+		{ "research": "rune_mastery", "after": 5880 },
+		{ "research": "portal_lore", "after": 6480 },
+		{ "build": "great_portal", "after": 7080 }
 	],
 	"attack": {
 		"first_after": 1200,

@@ -6,6 +6,8 @@ extends CanvasLayer
 signal building_chosen(id: String)
 
 const HINT_SECONDS: float = 2.0
+const CLOCK_SIZE: int = 24  ## Schrift der Uhr eines Portals …
+const CLOCK_GROWS: Array[int] = [40, 30]  ## … und so groß wird sie zum Schluss, die eigene und die des Gegners (seine Zeile ist lang)
 const TILE := Vector2(112, 92)  ## Kachel der Gebäude-Leiste: Zehn passen auch bei der größten Oberfläche (1152 Punkte) in eine Reihe, und drei Preise wie 800, 60 und 200 passen hinein
 const TILE_PICTURE: float = 48.0
 const STOCK_COLUMNS: int = 7  ## so stehen alle 14 Rohstoffe in zwei Reihen
@@ -36,6 +38,8 @@ var _stock_counts: Dictionary[String, Label] = {}  ## Gegenstand-id -> Zahl nebe
 @onready var _stock: GridContainer = $TopLeft/Stock  ## Dorf-Vorrat: je Gegenstand ein Bild mit Zahl
 @onready var _enemy_label: Label = $TopLeft/Enemy
 @onready var _find_label: Label = $TopLeft/Find  ## wo der nächste Fund ist, bis seine Kiste offen ist
+@onready var _portal_label: Label = $TopLeft/Portal  ## so lange muss das eigene Portal noch stehen …
+@onready var _foe_portal_label: Label = $TopLeft/FoePortal  ## … und das des Gegners, mit Weg dorthin
 @onready var _raid_label: Label = $Raid  ## Warnung vor einem Angriff: rechts neben der ersten Zeile, über den Fenstern und ihren Listen
 @onready var _hero_label: Label = $TopLeft/Hero
 @onready var _level_label: Label = $LevelUp
@@ -294,7 +298,7 @@ func show_age(age: Dictionary) -> void:
 	_banner = AgeBanner.new(age)
 	add_child(_banner)
 	move_child(_banner, inventory_window.get_index())
-	var beside: Array[Label] = [_hero_label, _enemy_label, _find_label]  # lang, wie sie sind, liefen sie sonst hinter das Tuch
+	var beside: Array[Label] = [_hero_label, _enemy_label, _find_label, _foe_portal_label]  # lang, wie sie sind, liefen sie sonst hinter das Tuch
 	for line: Label in beside:
 		line.modulate.a = 0.0
 	_banner.gone.connect(func() -> void:
@@ -437,6 +441,7 @@ func _process(delta: float) -> void:
 	_find_label.visible = find != null
 	if find != null:
 		_find_label.text = "%s: %s" % [find.data["name"], direction_text(here, -camera.global_basis.z, find.global_position)]
+	_show_portals(here, -camera.global_basis.z)
 	if _village != null and not _village.enemies.is_empty():
 		_warn_of_raid(_village.enemies[0].raid, here, -camera.global_basis.z)
 
@@ -452,6 +457,29 @@ func _warn_of_raid(raid: Array[Node3D], from: Vector3, forward: Vector3) -> void
 			Sounds.ui("raid")
 			Program.note(_raid_label.text)
 	_raid_label.visible = not raiders.is_empty()
+
+
+## Steht da, solange die Uhr eines Portals läuft; beim Gegner läutet dazu die Alarmglocke, auch nach dem Laden. Der Name des Volkes in Klammern
+## passt in der Einzahl wie in der Mehrzahl.
+func _show_portals(from: Vector3, forward: Vector3) -> void:
+	var own: Portal = Portal.running(_village)
+	var foe: Portal = null if _village == null or _village.enemies.is_empty() else Portal.running(_village.enemies[0])
+	if foe != null and not _foe_portal_label.visible:
+		Sounds.ui("raid")
+	_show_clock(_portal_label, own, "Portal: %s", CLOCK_GROWS[0])
+	_show_clock(_foe_portal_label, foe, "" if foe == null else "Portal (%s): %%s · %s" % [_village.enemies[0].name,
+		direction_text(from, forward, foe.building.global_position)], CLOCK_GROWS[1])
+
+
+## In den letzten Sekunden wird die Zeile größer, statt zu blinken.
+func _show_clock(label: Label, portal: Portal, text: String, grows: int) -> void:
+	label.visible = portal != null
+	if portal == null:
+		return
+	label.text = text % Portal.clock(portal.left)
+	var size: int = roundi(lerpf(CLOCK_SIZE, grows, Portal.close(portal.left)))
+	if label.get_theme_font_size(&"font_size") != size:
+		label.add_theme_font_size_override(&"font_size", size)
 
 
 ## Entfernung und Richtung relativ zur Blickrichtung, z. B. „152 Blöcke, rechts vorne“.

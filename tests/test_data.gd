@@ -397,7 +397,7 @@ func test_milestones_reference_known_things() -> void:
 		"enchant": GameData.load_json(GameData.ENCHANTMENTS_PATH),
 		"unit": GameData.load_json(GameData.UNITS_PATH),
 		"craft": _items,
-		"people": {}, "block": {}, "enemy": {}, "raid": {}, "leader": {},
+		"people": {}, "block": {}, "enemy": {}, "raid": {}, "leader": {}, "portal": {},
 		"find": GameData.load_json(GameData.WORLD_PATH)["finds"],
 	}
 	var milestones: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
@@ -462,7 +462,7 @@ func test_ores_in_jobs_are_reachable() -> void:
 		for job: Dictionary in unit.get("jobs", {}).values():
 			for block_id: String in job.get("blocks", []):
 				var ore: Dictionary = _blocks.get(block_id, {}).get("ore", {})
-				if ore.is_empty():
+				if ore.is_empty() or block_id == "crystal_ore":  # danach graben nur freie Leute mit ihrer tieferen Treppe, die prüft test_work_data
 					continue
 				assert_int(int(ore.get("min_depth", 1))).override_failure_message("Erz '%s' liegt zu tief für die Treppe" % block_id).is_less_equal(reach)
 				assert_int(int(ore.get("max_depth", 1))).is_greater_equal(int(ore.get("min_depth", 1)))
@@ -489,7 +489,7 @@ func test_equipment_and_building_windows() -> void:
 				assert_bool(effect.get("op", "") in ["add", "mul"]).override_failure_message("op muss add oder mul sein ('%s')" % item_id).is_true()
 	for building_id: String in buildings:
 		var opens: String = buildings[building_id].get("opens", "")
-		assert_bool(opens in ["", "crafting", "convert", "enchanting", "training", "stock"]).override_failure_message("Unbekanntes Fenster '%s' bei '%s'" % [opens, building_id]).is_true()
+		assert_bool(opens in ["", "crafting", "convert", "enchanting", "training", "stock", "portal"]).override_failure_message("Unbekanntes Fenster '%s' bei '%s'" % [opens, building_id]).is_true()
 		var conversion: Dictionary = buildings[building_id].get("convert", {})
 		assert_bool(opens != "convert" or not conversion.get("input", {}).is_empty()) \
 			.override_failure_message("'%s' wandelt nichts um" % building_id).is_true()

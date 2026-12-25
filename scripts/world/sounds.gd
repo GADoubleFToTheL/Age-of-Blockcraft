@@ -72,9 +72,12 @@ static func battle(position: Vector3) -> void:
 		node._battle_left = float(node._fight.get("seconds", 30.0))
 
 
-## Welche Schleife der Umgebung läuft ("" = keine). Beim Wechsel blendet sie weich über.
-static func surround(id: String) -> void:
-	_get_node()._around = id
+## Welche Schleife der Umgebung läuft ("" = keine). Beim Wechsel blendet sie weich über. louder: um so viele Dezibel lauter als in sounds.json.
+static func surround(id: String, louder: float = 0.0) -> void:
+	var node: Sounds = _get_node()
+	node._around = id
+	if node._loops.has(id):
+		(node._loops[id] as Node).set_meta("volume", float(node._sounds[id].get("volume", 0.0)) + louder)
 
 
 ## Name des Tons für einen Block: kind = "hit", "break", "place" oder "step"; das Material nennt blocks.json als "sound".

@@ -76,15 +76,19 @@ static func difficulty_text(mode_id: String, difficulty_id: String) -> String:
 ## - "age": Sieg, wer zuerst das Zeitalter "goal_age" erreicht (das Hauptlager zu zerstören zählt auch).
 ##   Haben es beide erreicht, entscheidet das Zeitalter nichts mehr: es bleibt bei dem, was zuerst gemeldet wurde.
 ## - "none": kein Spielende.
+## Bei jedem Ziel außer "none" gewinnt auch, wessen Großes Portal zuerst fünf Minuten stand (portal, enemy_portal). Standen beide, bleibt es
+## ebenso bei dem, was zuerst gemeldet wurde.
 ## Niederlage (außer bei "none"): alle eigenen Lager zerstört – ohne je eins gebaut zu haben, kann man nicht verlieren.
 static func outcome(mode: Dictionary, enemy_main_destroyed: bool, enemy_buildings: int, had_storehouse: bool,
-		has_storehouse: bool, age: int = 1, enemy_age: int = 1) -> String:
+		has_storehouse: bool, age: int = 1, enemy_age: int = 1, portal: bool = false, enemy_portal: bool = false) -> String:
 	var goal: String = String(mode.get("goal", "main_building"))
 	var goal_age: int = int(mode.get("goal_age", 2))
 	if goal == "none":
 		return ""
 	if enemy_main_destroyed and (goal != "all_buildings" or enemy_buildings == 0):
 		return "won"
+	if portal != enemy_portal:
+		return "won" if portal else "lost"
 	if goal == "age" and (age >= goal_age) != (enemy_age >= goal_age):
 		return "won" if age >= goal_age else "lost"
 	return "lost" if had_storehouse and not has_storehouse else ""

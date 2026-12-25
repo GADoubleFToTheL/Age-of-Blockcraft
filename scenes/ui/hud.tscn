@@ -149,6 +149,26 @@ visible = false
 mouse_filter = 2
 theme_type_variation = &"HudLabel"
 
+[node name="Portal" type="Label" parent="TopLeft"]
+layout_mode = 2
+size_flags_horizontal = 0
+visible = false
+mouse_filter = 2
+theme_type_variation = &"HudLabel"
+theme_override_colors/font_color = Color(1, 0.84313726, 0.41568628, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 24
+
+[node name="FoePortal" type="Label" parent="TopLeft"]
+layout_mode = 2
+size_flags_horizontal = 0
+visible = false
+mouse_filter = 2
+theme_type_variation = &"HudLabel"
+theme_override_colors/font_color = Color(1, 0.6901961, 0.3764706, 1)
+theme_override_constants/outline_size = 7
+theme_override_font_sizes/font_size = 24
+
 [node name="Unsaved" type="Label" parent="TopLeft"]
 layout_mode = 2
 size_flags_horizontal = 0

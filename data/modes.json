@@ -18,16 +18,16 @@
 	},
 	"normal": {
 		"name": "Normal",
-		"description": "Normales Tempo. Gewonnen hast du, wenn das Hauptlager des Gegners zerstört ist.",
+		"description": "Normales Tempo. Gewonnen hast du, wenn das Hauptlager des Gegners zerstört ist oder dein Großes Portal fünf Minuten steht.",
 		"goal": "main_building",
-		"goal_text": "Ziel: Zerstöre das Hauptlager des Gegners. Sein Anführer bewacht es.",
+		"goal_text": "Ziel: Zerstöre das Hauptlager des Gegners. Sein Anführer bewacht es. Oder halte später das Große Portal fünf Minuten.",
 		"factors": {}
 	},
 	"long": {
 		"name": "Lang",
 		"description": "Lange Partie: Bauen, Ausbilden und Forschen dauern länger, der Gegner lässt dir mehr Zeit. Gewonnen hast du, wenn alle seine Gebäude zerstört sind.",
 		"goal": "all_buildings",
-		"goal_text": "Ziel: Zerstöre alle Gebäude des Gegners. Sein Anführer bewacht sie.",
+		"goal_text": "Ziel: Zerstöre alle Gebäude des Gegners. Sein Anführer bewacht sie. Oder halte später das Große Portal fünf Minuten.",
 		"factors": {
 			"build_time": 1.5,
 			"train_time": 1.5,

@@ -158,7 +158,23 @@ wo sie waren: In der Pulverzeit gespeichert heißt in der Pulverzeit geladen, un
 | Arkane Technik | 6 | Arkanes Labor | Magie + Technik kombiniert (z. B. verzauberte Kanonen, Mana-Generator) |
 | Hohe Magie | 7 | Turm der Sterne | Verzauberungen Stufe III, Portal |
 
-Siegbedingung „Magie": das Große Portal bauen und aktivieren.
+Siegbedingung „Magie“, umgesetzt: das **Große Portal** (`great_portal` in `data/buildings.json`), nach „Portalkunde“ im Magie-Baum und dem Pulverzeitalter. Es ist das teuerste
+Gebäude (800 Stein, 60 Eisen, 200 Mana, vier Minuten Bauzeit für einen Bauenden), und jedes Dorf hat höchstens eins.
+- Fertig ist es erst ein leerer Ring. Im Fenster steht der Knopf „Einschalten“ und darunter, was dann geschieht; nachgefragt wird nicht. Danach muss es fünf Minuten
+  stehen bleiben (`"seconds"`), dann hat man gewonnen. Ausschalten oder abreißen kann man es in der Zeit nicht. Wird es zerstört, darf man ein neues bauen, und die Uhr
+  beginnt von vorn.
+- Beide Völker können das. Laufen zwei, zählt das erste, das fertig wird. Wo das Spiel kein Ende hat (Endlose Welt, mit oder ohne Gegner), ist es ein Ziel wie die
+  anderen: 50 Forschungspunkte, und es leuchtet weiter.
+- Zu sehen: Der Wirbel geht im Ring auf, mit dem Hornstoß schießt eine Lichtsäule 240 Blöcke hoch, und eine Welle aus Licht läuft über den Boden. Die Säule sieht man bei
+  Tag und Nacht bis ins andere Dorf und in der Karte. Oben links läuft die Uhr, beim Gegner mit Entfernung und Richtung, dazu läutet die Alarmglocke. In den letzten 30
+  Sekunden schlägt das Licht einmal je Sekunde, immer kräftiger, die Uhr wird größer, und das Summen schwillt an. Mehr als drei Blitze je Sekunde wären gefährlich.
+  Am Ende flammt alles drei Sekunden lang auf, erst dann kommt das Fenster. Fällt es, reißt die Säule von unten her ab.
+- Zwischen den Hörnern geht man hindurch, zu treffen ist es dort trotzdem.
+- **Läuft dein Portal, kommt der Gegner mit allen Soldaten**, auch mit der Wache, und Neue folgen zu dritt. Unterwegs hält ihn nur auf, wer kämpft oder schießt, keine
+  Hütten und keine Sammler. Wer ihm davonläuft, lockt ihn nicht weg. Ist das Portal zerstört, kehrt er um.
+- **Der Gegner baut selbst eins.** Ab Minute 75 erforscht er nur dafür die Magie, ab Minute 118 baut er („Mittel“, `after` im `plan`). Den Kristall graben seine Sammler,
+  sein Schrein macht Mana daraus, geschenkt wird ihm nichts. Beginnt er mit dem Bau, sagt es eine Meldung. Steht es, schaltet er es sofort ein, und alle seine Leute
+  bleiben daheim. Fällt es, baut er ein neues, sobald er es bezahlen kann. Laufen beide, verteidigt er seins, wenn es zuerst fertig wäre, sonst greift er deins an.
 
 **Abgrenzung zu den Klassen (6e):** Fähigkeiten der Klasse sind angeboren, gelten ab der Steinzeit und kosten Energie,
 kein Mana. Der Magie-Baum bleibt Sache des Dorfes (Gebäude, Einheiten, Verzauberungen) und steht jeder Klasse offen.
@@ -633,8 +649,9 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   Blöcke weit. Gegen gleich viele Keulenkämpfer gewinnen sie, an Rüstung prallen ihre Steine ab: Drei Speerträger schlagen vier von ihnen. So hat die
   Bronzezeit einen Fernkämpfer, der kein Erz braucht. Der Stein fliegt mit 45 Blöcken je Sekunde (`projectile_speed`), langsamer ginge er an jedem
   vorbei, der auf den Schützen zuläuft. Der Gegner bildet keine aus.
-- Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind. Das Fenster dazu kommt
-  erst, wenn man das Lager einstürzen sah, und zieht Bilanz:
+- Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist oder das eigene Große Portal fünf Minuten stand (siehe 5). Niederlage, wenn alle eigenen
+  Lager zerstört sind oder das Portal des Gegners so lange stand. Das Fenster dazu kommt
+  erst, wenn man das Lager einstürzen oder das Portal aufflammen sah, und zieht Bilanz:
   Spielzeit, Zeitalter, besiegte Gegner (egal, wer sie besiegt hat), selbst abgebaute Blöcke, Klasse und Stufe, Stärke des Gegners, verlorene Leute
   (die Figur zählt nicht). Das Spiel merkt sich, mit welcher Klasse man auf welchem Schwierigkeitsgrad schon gewonnen hat. Es zählt der leichteste, auf dem die
   Partie lief, sonst stellte man kurz vor dem Sieg auf „Schwer“. „Noch eine Partie auf Schwer“ geht gleich weiter: derselbe Modus, nach einem Sieg der
@@ -651,7 +668,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 **Bewusste Abweichungen vom ursprünglichen Konzept:**
 - Die Kaserne gibt es schon in der Steinzeit (sonst gäbe es den Keulenkämpfer nie).
 - Einheiten kosten Holz, Bronze, Eisen und Schießpulver. Nahrung gibt es nicht.
-- Die KI nutzt keine Magie.
+- Die KI nutzt Magie nur für das Große Portal (siehe 5), verzaubert also nichts.
 - Die KI bekommt nichts geschenkt (`help_per_minute` ist leer). Erze findet sie nur mit Glück beim Graben. Die Eisenzeit erreicht
   sie im Modus Normal auf „Mittel“ nach 20 bis 28 Minuten, auf „Schwer“ nach 19 bis 28, auf „Leicht“ nach 39 bis 51.
 

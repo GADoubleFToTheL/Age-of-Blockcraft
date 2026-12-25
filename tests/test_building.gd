@@ -196,14 +196,15 @@ func test_the_market_sells_only_what_the_village_can_spare() -> void:
 	assert_int(village.get_stock("stone")).is_equal(keep)
 
 
-## Jedes Haus leuchtet nachts, sobald es fertig ist, nur die Werkbank nicht. Sein Licht hängt an ihm und nicht irgendwo.
+## Jedes Haus leuchtet nachts, sobald es fertig ist, nur die Werkbank nicht, und das Große Portal erst, wenn es läuft (test_portal).
+## Sein Licht hängt an ihm und nicht irgendwo.
 func test_finished_houses_shine_at_night() -> void:
 	var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 	for id: String in data:
-		assert_bool(data[id].has("light")).override_failure_message(id).is_equal(id != "workbench")
+		assert_bool(data[id].has("light")).override_failure_message(id).is_equal(not id in ["workbench", "great_portal"])
 		var house: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 		house.setup(id, data[id], Vector3i(4, 6, 8), true)
-		if id == "workbench":
+		if not data[id].has("light"):
 			house.shine(1.0)  # tut nichts
 			continue
 		add_child(house)
@@ -618,8 +619,9 @@ func test_turned_buildings_fit_together_in_every_direction() -> void:
 					var inside: bool = solid.has_point(middle)
 					var beside: bool = not inside and [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK].any(
 						func(way: Vector3) -> bool: return solid.has_point(middle + way))
+					var open: bool = Vector2i(x, z) in house._gaps  # durch das Große Portal geht man mitten hindurch (test_portal)
 					assert_array([columns.has(Vector2i(x, z)), Vector2i(x, z) in ring]).override_failure_message(
-						"%s, %d-mal gedreht, Spalte %d/%d" % [id, turn, x, z]).is_equal([inside, beside])
+						"%s, %d-mal gedreht, Spalte %d/%d" % [id, turn, x, z]).is_equal([inside and not open, beside])
 
 
 func _turned(id: String, turn: int) -> Building:

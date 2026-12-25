@@ -61,6 +61,7 @@ func _gui_input(event: InputEvent) -> void:
 ## Preis unter dem Namen; have und points wie bei CostRow.
 func show_cost(price: Dictionary, have: Callable, points: int = 0) -> void:
 	cost.show_cost(price, have, points)
+	cost.fit(custom_minimum_size.x - 8.0)
 	cost.visible = true
 	note.visible = false
 

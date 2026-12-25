@@ -139,7 +139,8 @@ func _ready() -> void:
 	listen.autostart = true
 	listen.timeout.connect(func() -> void:
 		_around = _surroundings()
-		Sounds.surround(_around))
+		var humming: Portal = _humming()
+		Sounds.surround(_around, 0.0 if humming == null else humming.swell()))
 	add_child(listen)
 	_block_names = WorldAccess.block_names(blocks)
 	_buildings_data = GameData.load_game(GameData.BUILDINGS_PATH)
@@ -355,6 +356,8 @@ func _surroundings() -> String:
 	var depth: float = _world_access.generator.get_height(floori(place.x), floori(place.z)) + 1.0 - place.y
 	if depth > float(_ambience["depth"][int(_around == "underground")]) and not ears.is_in_group(Sounds.MAP_EARS):  # in der Karte sieht man von oben
 		return "underground"
+	if _humming() != null:
+		return "portal_hum"
 	for village: Village in _villages:
 		for building: Node3D in village.buildings:
 			if (building as Building).is_finished() \
@@ -366,6 +369,8 @@ func _surroundings() -> String:
 ## Neues Gebäude: sobald es fertig gebaut ist, erscheinen daneben die Dorfbewohner aus "spawns".
 func _on_building_placed(building: Building) -> void:
 	_watch_building(building)
+	if building.portal != null and building.village != _village:
+		_warn_of(building)
 	if building.is_finished():
 		_on_building_finished(building)
 	else:
@@ -400,6 +405,10 @@ func _watch_building(building: Building) -> void:
 	building.destroyed.connect(func() -> void:
 		for unit_id: String in building.train_queue:
 			building.village.give_back(_units_data[unit_id].get("cost", {})))
+	if building.portal != null:
+		building.portal.started.connect(_on_portal_started.bind(building.village))
+		building.portal.held.connect(_on_portal_held.bind(building.village))
+		building.destroyed.connect(_on_portal_destroyed.bind(building))
 
 
 func _set_main(village: Village, building: Building) -> void:
@@ -418,7 +427,8 @@ func _set_main(village: Village, building: Building) -> void:
 func _check_end() -> void:
 	var enemy: Village = null if _village.enemies.is_empty() else _village.enemies[0]
 	var result: String = GameMode.outcome(_mode, _enemy_main_destroyed, 0 if enemy == null else enemy.buildings.size(),
-		_had_storehouse, _village.main_building != null, _village.research.age, 1 if enemy == null else enemy.research.age)
+		_had_storehouse, _village.main_building != null, _village.research.age, 1 if enemy == null else enemy.research.age,
+		_village.counts.has("portal"), enemy != null and enemy.counts.has("portal"))
 	if result.is_empty() or result == _reported:
 		return  # wer nach "Verloren" weiterspielt, kann noch gewinnen
 	_reported = result
@@ -427,13 +437,17 @@ func _check_end() -> void:
 			_ai.give_up()
 		_guide.done = true
 		Wins.add(_player.hero.class_id, _easiest)
-	if _last_look > 0.0 and (_enemy_main_destroyed or _had_storehouse and _village.main_building == null):
+	if _last_look > 0.0 and _portal_of(result) != null:
+		await get_tree().create_timer(_last_look * 2.0, false).timeout  # so lange leuchtet es auf
+	elif _last_look > 0.0 and (_enemy_main_destroyed or _had_storehouse and _village.main_building == null):
 		await get_tree().create_timer(_last_look, false).timeout
 	_player.show_end(result, _end_text(result), _summary(), _summary_note(), _again_text(result))
 
 
 ## Ein Satz, warum das Spiel so ausging.
 func _end_text(result: String) -> String:
+	if _portal_of(result) != null:
+		return _portal_text(_portal_of(result))
 	var age_name: String = _village.research.age_name(int(_mode.get("goal_age", 2)))
 	if result == "won":
 		if not _enemy_main_destroyed:
@@ -741,3 +755,55 @@ func _notification(what: int) -> void:
 			Program.quit(get_tree())
 		else:
 			_leave(false)
+
+
+## Der Gegner baut ein Portal. Wer gerade selbst baut oder eben besiegt wurde, erfährt es gleich danach.
+func _warn_of(site: Building) -> void:
+	while is_instance_valid(site) and not site.is_finished() \
+			and not _tell(site.village.name + ": Ein Großes Portal ist im Bau. Zerstöre es, ehe es läuft!"):
+		await get_tree().create_timer(1.0, false).timeout
+
+
+## Ein Portal ist eingeschaltet. Wie lange es noch stehen muss, steht oben links (Hud).
+func _on_portal_started(village: Village) -> void:
+	Sounds.ui("portal_start")
+	_tell("Das Portal läuft. Halte es fünf Minuten!" if village == _village
+		else village.name + ": Das Große Portal läuft. Zerstöre es in fünf Minuten!")
+
+
+## Es stand lange genug: Sieg oder Niederlage. Wo das Spiel kein Ende hat, bleibt es beim erreichten Ziel, und es leuchtet weiter.
+func _on_portal_held(village: Village) -> void:
+	Sounds.ui("portal_start")
+	village.count("portal")
+	_check_end()
+	if village != _village and _reported.is_empty():
+		_tell(_portal_text(village))
+
+
+func _on_portal_destroyed(building: Building) -> void:
+	if building.village != _village:
+		if building.portal.left != Portal.OFF:
+			_tell(building.village.name + ": Das Große Portal ist zerstört!")
+	elif building.is_finished():
+		_tell("Dein Portal ist zerstört. Du kannst ein neues bauen.")
+
+
+## Wessen Portal das Spiel so ausgehen ließ; null = es lag nicht daran.
+func _portal_of(result: String) -> Village:
+	var done: Array = _villages.filter(func(village: Village) -> bool: return village.counts.has("portal"))
+	return done[0] if done.size() == 1 and (done[0] == _village) == (result == "won") else null
+
+
+## Das leuchtende Portal, das man hier summen hört; null = keins in der Nähe.
+func _humming() -> Portal:
+	var ears: Node3D = get_viewport().get_audio_listener_3d()
+	for portal: Portal in get_tree().get_nodes_in_group(Portal.GROUP):
+		if ears != null and portal.left != Portal.OFF and Combat.distance_to_box(ears.global_position, portal.building.get_aabb()) \
+				< float(_ambience["portal"][int(_around == "portal_hum")]):
+			return portal
+	return null
+
+
+## Der Name des Volkes steht vor einem Doppelpunkt: So passt er in der Einzahl („Rotes Volk“) wie in der Mehrzahl.
+func _portal_text(village: Village) -> String:
+	return "Dein Großes Portal stand fünf Minuten." if village == _village else village.name + ": Das Große Portal stand fünf Minuten."
