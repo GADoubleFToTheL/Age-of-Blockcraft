@@ -392,6 +392,9 @@ Mittag 122 gegen 147 / 203 (wie vorher). Nacht 47 gegen 68 / 122, vorher 74 gege
 Mit blauem Boden, aber altem Wasser wären es nachts 83 gegen 68 gewesen: Der See leuchtete, der blaue Sand sah aus wie Wasser
 Leute gegen den Boden, eigene / Angreifer: Sand Nacht 1,43 / 1,45, Dämmerung 1,31 / 1,29; Schnee 1,60 / 1,44, 1,52 / 1,56; Wiese 1,43 / 1,94, 1,40 / 1,50.
 Vorher Sand 1,66 / 1,67, 1,66 / 1,64; Schnee Dämmerung 1,77 / 1,88; Wiese 1,39 / 1,30, 1,34 / 1,18: Auf hellem Boden stehen sie jetzt etwas schwächer, auf Gras stärker
+## Sand und Schnee bei Nacht (0 Uhr), damit man Sand nicht als Schnee liest: Sand vorher / jetzt, Schnee (gleich geblieben)
+Augenhöhe 102,108,126 / 105,107,111, Schnee 111,127,169. Karte 110,128,157 / 123,126,129, Schnee 115,147,205. Gleich hell, nur der Blaustich ist weg: Leute auf Sand
+heben sich vorher wie jetzt 1,45- / 1,40-fach ab. "night_grey" 0,3 statt 0,55 half nur aus Augenhöhe und machte die Wiese grün
 ## Treppe in den Fels bei Tag, Mittel des Bilds auf Stufe 1, 2, 3, 4, 5, 7, 10, 13, 16 (von 101 vor dem Eingang)
 vorher 96, 56, 48, 46, 58, 77, 91, 89, 91; jetzt 96, 88, 82, 81, 81, 78, 73, 71, 72
 ## Nur der Himmel, bildfüllend 960x540, Prozessorzeit je Bild mit einem Faden (LP_NUM_THREADS=1), Mitte aus 9 Wechseln zu je 12 Bildern, vorher / jetzt
