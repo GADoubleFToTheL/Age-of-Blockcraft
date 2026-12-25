@@ -96,7 +96,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Ende der Sicht wie ausgeschnitten vor dem Himmel. Beginn und Ende (`haze_range`) nimmt `Daylight` aus der Umgebung der Kamera, in der Karte also aus ihrer eigenen.
 - **Nacht in der Karte:** `map_ground` ist dort nachts das Blau, in dem Boden, Seen und Dunst liegen, sonst überall weiß. Häuser und Leute behalten ihre Farben
   und heben sich deshalb ab. Beim Boden bekommt der Schatten die Farbe ganz, das Mondlicht nur halb, und im Schein einer Lampe ist sie weg. Sand und Schnee
-  nehmen nur wenig davon an, sonst sähen sie aus wie Wasser. In der Dämmerung sind Sonne und Mond aus oder werfen lange Schatten: `Daylight.ground_light` rechnet
+  nehmen nur wenig davon an, sonst sähen sie aus wie Wasser. Helles und Warmes wird nachts auch kaum grauer (`sandy` in `blocks.gdshader`, in beiden Ansichten),
+  sonst läse man Sand als Schnee. In der Dämmerung sind Sonne und Mond aus oder werfen lange Schatten: `Daylight.ground_light` rechnet
   aus, wie viel Licht dem Land gegen die Nacht fehlt, die Belichtung der Karte gleicht es aus, und `map_lamp` dämpft die Lampen am Boden um dasselbe.
 - **Dunkel unter der Erde:** `SkyMap` (`sky_map.gd`) merkt sich jede Blocksäule, deren oberster gewachsener Block fehlt, und rechnet daraus ein Bild von
   oben: ab welcher Höhe eine Säule freien Himmel hat und wie weit es sonst bis zur nächsten Öffnung ist. `skylight()` in
@@ -145,7 +146,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `tools/einrichten.sh [bau]` | holt Godot, mit `bau` auch die Bau-Vorlagen |
 | `tools/test.sh data research` | einzelne Testreihen, wenige Sekunden |
 | `tools/pruefen.sh` | alles: einlesen, alle Tests, Spielstart. Letzte Zeile GRÜN oder ROT |
-| `tools/schauen.sh <name> <treiber.gd>` | das Spiel mit einem kleinen Treiber starten und Bilder machen (Vorlage `tools/schau/beispiel.gd`) |
+| `tools/schauen.sh <name> <treiber.gd>` | das Spiel mit einem kleinen Treiber starten und Bilder machen (Vorlage `tools/schau/beispiel.gd`). Höchstens drei Läufe mit Bild gleichzeitig, weitere warten von selbst: Jeder braucht zwei Gigabyte |
 | `ORTE="wiese,-144,-160,120,-8" tools/schauen.sh <name> tools/schau/land.gd 900` | Landschaft ohne Spiel: Stellen (x, z, Blick, Neigung, Höhe) einer Welt (`ZAHL`) zu mehreren Zeiten (`ZEITEN="0.35 0.67 0.86"`), aus Augenhöhe oder wie in der Karte |
 | `tools/schauen.sh <name> tools/schau/bloecke.gd` | acht feste Blicke auf die Block-Bilder (Landschaft, nah, Musterwand, Grube, Wald, Karte, Flächen, Dorf), einzelne mit `BLICKE="2 3"` |
 | `python3 tools/malen/bloecke.py [namen]` | Block-Bilder malen, dazu die Würfel fürs Inventar. Jedes Mal dasselbe Ergebnis. Stil und Zielwerte stehen in `tools/malen/STIL.md` |
@@ -275,6 +276,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   `water.png` und `glass.png` zählen nicht mit: Sie sind durchsichtig,
   haben kein Relief und gehören zu eigenen Shadern (`tools/malen/STIL.md`, „Wasser“ und „Glas“).
   Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
+- Ein Baublock hat `"made": true` in `data/blocks.json`: Er wächst nirgends, darum lassen ihn Sammler auch im Boden stehen (`WorldAccess.is_built`).
 - Ein Block mit `"material"` in `data/blocks.json` bekommt diesen Shader aus `assets/blocks/` statt des gemeinsamen, `"height"` macht ihn niedriger. Glas
   (`glass.gdshader`) zeigt auf jeder Seite sein ganzes Bild und spiegelt schräg den Himmel.
   Wasser (`water.gdshader`): Der Grund scheint durch, je flacher der Blick, desto mehr Himmel spiegelt sich. Von oben und ab rund zehn Blöcken (`above`) zählt
@@ -304,6 +306,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Häuser: alle teilen ein Bild (`haeuser.png` mit Relief) und höchstens drei Materialien. `cloth` färbt `Models.dye` in der Volksfarbe, ein Stoff je Volk für alle Häuser.
   In der Eckenfarbe steckt der gemalte Schatten, im Alphawert die Höhe für die Baustelle (`site.gdshader`). `Models.show_site` tauscht dafür die Materialien aus, ein fertiges Haus kostet nichts extra.
 - `"smoke"` in `data/buildings.json` setzt `scenes/buildings/smoke.tscn` an diese Stelle: sechs Ballen, ab 60 Blöcken Abstand aus. Ein Teil namens `wheel` dreht `tick_recipe`, also nur bei der Arbeit.
+- Bewegliches am Haus ist ein eigener Knoten im Modell, sein Nullpunkt ist die Achse: Torflügel `leaf_left` und `leaf_right` (offen: `rotation_degrees.y` +95 und −95), Truhendeckel `lid` im Lager (offen: `rotation_degrees.x` −105).
+  Im Großen Portal ist `light` alles, was leuchtet: ausblenden heißt aus. `Models.show_site` blendet am Ende der Baustelle jeden Knoten wieder ein, danach also noch einmal ausblenden.
 - `"light"` in `data/buildings.json` ist die Laterne oder das Feuer des Hauses: `at` wie bei `"smoke"`, dazu Farbe, Stärke und Reichweite in Blöcken. `Lights.create` (`lights.gd`) baut daraus ein Licht ohne
   Schatten, `world.gd` dreht es über `Building.shine` in der Dämmerung auf. Weiter weg als `"light_distance"` (`"graphics"` in `data/settings.json`, bei „Niedrig“ die Hälfte) ist jedes Licht aus.
 - **Fackel und Laterne:** ein Block mit `"model"` (aus `assets/blocks/`), `"solid": false` und `"light"`. Im Gelände ist er leer und hat nur einen Zielkasten so groß wie sein
@@ -449,6 +453,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 ## Messen
 Zahlen nicht schätzen, sondern messen: `EXTRA="…" tools/schauen.sh <name> tools/messen/<datei> [Sekunden]`. Ohne Zeichnen läuft das Spiel im Zeitraffer.
 `--rendering-method dummy` spart auch das unsichtbare Zeichnen: 15 Spielminuten dauern bei drei Läufen gleichzeitig rund 5 statt 15 Minuten. Für Bilder weglassen.
+Rechenzeiten nur mit `--headless` vergleichen, abwechselnd alter und neuer Stand: Mit Fenster zählt das Zeichnen mit, und auf vollem Rechner schwanken Zeiten um ein Viertel.
 Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Ergebnisse in `tools/messen/messwerte.txt`.
 
 | Datei | Beantwortet | `EXTRA` |

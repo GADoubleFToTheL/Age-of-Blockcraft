@@ -256,7 +256,7 @@ func _find_deposit() -> Variant:
 	return cell
 
 
-## Stelle, an der er nicht abbauen soll: daran schon gescheitert, unter einem Gebäude, einer Fackel oder einem See (auch auf der Deckschicht darüber).
+## Stelle, an der er nicht abbauen soll: daran schon gescheitert, unter etwas Gebautem, einer Fackel oder einem See (auch auf der Deckschicht darüber).
 func _deposit_blocked(cell: Vector3i) -> bool:
 	if _bad_deposits.has(cell) or range(4).any(func(i: int) -> bool: return _is_spared(cell + Vector3i.UP * i)):
 		return true
@@ -267,9 +267,9 @@ func _deposit_blocked(cell: Vector3i) -> bool:
 	return false
 
 
-## Lässt er diesen Block beim Sammeln stehen? Mit ihm fiele eine Fackel, oder es käme Wasser aus dem See nach.
+## Lässt er diesen Block beim Sammeln stehen? Jemand hat ihn gebaut, mit ihm fiele eine Fackel, oder es käme Wasser aus dem See nach.
 func _is_spared(cell: Vector3i) -> bool:
-	return _carries_torch(cell) or _world.holds_water(cell)
+	return _world.is_built(cell) or _carries_torch(cell) or _world.holds_water(cell)
 
 
 ## Bäume, an denen schon ein anderer aus dem Dorf arbeitet oder zu denen er unterwegs ist (Fußpunkt -> true).
@@ -309,7 +309,7 @@ func _next_quarry_block() -> Variant:
 			if not _start_quarry():
 				return null
 		var cells: Array[Vector3i] = quarry_step_blocks(_quarry_origin, _quarry_direction, _quarry_step)
-		if cells.any(_is_spared):  # inzwischen steht dort eine Fackel oder Wasser: neue Treppe anfangen
+		if cells.any(_is_spared):  # inzwischen steht dort ein Haus, eine Fackel oder Wasser: neue Treppe anfangen
 			_quarry_step = 0
 			continue
 		for cell: Vector3i in cells:
@@ -339,9 +339,9 @@ func _start_quarry() -> bool:
 	if y < -999 or not _world.is_loaded(Vector3i(start.x, y, start.z), 3):
 		return false
 	var origin := Vector3i(start.x, y, start.z)
-	if _quarry_blocked(origin, direction) or range(1, _stair_limit() + 1).any(func(step: int) -> bool:
+	if _quarry_blocked(origin, direction) or _world.is_built(origin + Vector3i.DOWN) or range(1, _stair_limit() + 1).any(func(step: int) -> bool:
 			return quarry_step_blocks(origin, direction, step).any(_is_spared)):
-		return false  # würde unter einem Gebäude, einer Fackel oder einem See graben; beim nächsten Mal andere Richtung
+		return false  # begänne auf einem Dach oder träfe ein Haus, eine Fackel, einen See; beim nächsten Mal andere Richtung
 	_quarry_origin = origin
 	_quarry_fails = 0
 	_quarry_direction = direction

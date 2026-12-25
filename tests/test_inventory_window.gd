@@ -479,7 +479,7 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 			await await_idle_frame()
 			assert_bool(about.visible and window.get_visible_rect().encloses(about.get_global_rect())).override_failure_message(
 				"Kasten zu %s fehlt oder ragt hinaus: %s" % [id, about.get_global_rect()]).is_true()
-			assert_str((about.get_node("Lines/Text") as Label).text).is_equal(Hud.about_text(buildings[id], items))
+			assert_str((about.get_node("Lines/Text") as Label).text).is_equal(Hud.about_text(buildings[id], items, village))
 			tile.mouse_exited.emit()
 			assert_bool(about.visible).is_false()
 		assert_int(rows.size()).is_less_equal(2)

@@ -83,7 +83,10 @@ void fragment() {
 	float patch = texture(patches, place.xz * 0.009 + place.y * 0.013).r * 0.6 + texture(patches, place.zx * 0.041 - place.y * 0.03).r * 0.4;
 	vec3 tint = mix(vec3(0.86, 0.93, 0.98), vec3(1.10, 1.05, 0.94), smoothstep(0.25, 0.75, patch));
 	tint *= 0.985 + 0.03 * float((number >> 8u) & 255u) / 255.0; // mehr zeichnet auf glatten Bildern wie Lehm Kacheln
-	ALBEDO = by_night(first == 0 ? pow(COLOR.rgb, vec3(2.2)) : texture(pictures, at).rgb * COLOR.rgb * tint); // Feld 0: Block ohne Bild, nur Farbe
+	vec3 paint = first == 0 ? pow(COLOR.rgb, vec3(2.2)) : texture(pictures, at).rgb * COLOR.rgb * tint; // Feld 0: Block ohne Bild, nur Farbe
+	float pale = smoothstep(0.25, 0.55, dot(paint, vec3(0.2126, 0.7152, 0.0722)));
+	float sandy = 0.7 * pale * smoothstep(0.0, 0.15, paint.r - paint.g); // Sand behält nachts seine Wärme, sonst läse man ihn als Schnee
+	ALBEDO = mix(by_night(paint), paint, sandy);
 	// Jede Seite hat ihre feste Helligkeit, aber nur im Umgebungslicht: Sonne und Lampen zeichnen ihre Kanten selbst
 	AO = (abs(side.x) > 0.5 ? 0.74 : abs(side.z) > 0.5 ? 0.90 : 1.0) * skylight(place + side * 0.5);
 	NORMAL_MAP = vec3(relief.rg, 1.0);
@@ -92,7 +95,9 @@ void fragment() {
 	FOG = haze(place - CAMERA_POSITION_WORLD);
 #ifdef MAP
 	// Sand und Schnee nehmen nur wenig davon an und liegen silbern im Mondlicht: Blau sähen sie aus wie Wasser, und Leute davor fielen nicht auf
-	ground = mix(map_ground, pow(map_ground, vec3(0.3)), smoothstep(0.25, 0.55, dot(ALBEDO, vec3(0.2126, 0.7152, 0.0722))));
+	vec3 silver = pow(map_ground, vec3(0.3));
+	silver = mix(silver, vec3(dot(silver, vec3(0.2126, 0.7152, 0.0722))), sandy);
+	ground = mix(map_ground, silver, pale);
 	ALBEDO *= ground;
 #endif
 }

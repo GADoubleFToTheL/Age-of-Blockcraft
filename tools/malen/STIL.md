@@ -102,8 +102,11 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 | Sammler | große Lederschürze mit Tasche und Naht | Leinen, helles Leder |
 | Keulenkämpfer | dicker Fellkragen mit Zahnkette, rote Mähne | Fell, Wildleder |
 | Speerträger | runder Holzschild mit eingebrannten Zacken am Rand, Lederhelm mit gedrehtem Tuch | dunkles Leder, Bronze |
+| Schleuderer | Stirnband, dessen Enden hinten flattern, offener Beutel voller Kiesel am dunklen Schulterriemen, ein Unterarm mit Leder umwickelt | Leinen, braunes Leder |
 | Schwertkämpfer | Kettenhaube, Helm mit Nasenschutz, Waffenrock mit Sonne | Eisen, Gold |
 | Bogenschütze | spitze Kapuze mit gezacktem Schulterkragen, Köcher | Olivgrün, Leder |
+| Armbrustschütze | breiter Eisenhut mit Stoffband, große schräge Bolzentasche an der Hüfte, senkrecht gestepptes Wams | Olivgrün, Rotbraun, Eisen |
+| Ritter | geschlossener Topfhelm mit Goldband und Sehschlitz, darum ein gedrehter Stoffkranz, breite Schulterplatten, kurzer Umhang | heller Stahl, Gold |
 | Pistolenschütze | Zweispitz mit Goldborte, weißer Schulterriemen | Creme, Schwarz, Gold |
 | MG-Schütze | breiter Stahlhelm, gekreuzte Patronengurte | Stahl, Messing |
 | Raketenschütze | Schutzbrille auf Lederkappe, zwei Raketen auf dem Rücken | dunkle Schürze, Leder |
@@ -122,7 +125,7 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
   sonst sieht es nach Chrom aus. **Haar** fällt von einem Scheitel, Strähnen aus einem Punkt sehen aus wie ein Strohdach. Enden die Strähnen oben auf dem Kopf in einem Ring, sieht er aus wie eine Baumscheibe.
   Bei Busch und Bürste folgen die Strähnen dem Umriss und stehen auch vorn aufrecht, waagerechte Linien sehen aus wie gestapelte Scheiben.
 - **Das Gesicht ist die hellste ruhige Fläche am Kopf.** Kappen, Lederhelme und Haar bleiben dunkler, sonst ziehen sie im Dorf jeden Blick auf sich. In der Karte ist das Tuch in der Volksfarbe das Auffälligste.
-  Ausnahmen: blanke Stahlhelme (Schwertkämpfer, Krieger, MG-Schütze) und das graue Haar der Alten, beide matt und mit breitem dunklem Rand.
+  Ausnahmen: blanke Stahlhelme (Schwertkämpfer, Ritter, Armbrustschütze, Krieger, MG-Schütze) und das graue Haar der Alten, beide matt und mit breitem dunklem Rand.
 - **Gesichter** sind freundlich: große Augen, ein Lächeln. Verschieden werden sie durch Hautton, Augenfarbe, Brauen, Nase, Bart und Frisur.
 - **Maße:** von der Sohle bis zum Scheitel 2,7. Hüte und Helme enden höchstens 1,35 über dem Hals: Darüber sitzt der Lebensbalken, und die Klassenauswahl schneidet ab.
   Was unter die Hüfte hängt, gehört geteilt an die Beine, sonst schneidet es beim Laufen durch. Nie zwei Flächen genau aufeinander.
@@ -136,6 +139,10 @@ Der Griff liegt im Nullpunkt, bei Schusswaffen und Bogen 0,13 dahinter, dann sit
 Die vier Stufen erkennt man am Umriss, auch ohne Farbe: Holz = Äste, mit Lederriemen gebunden, ein Aststumpf am Stiel · Stein = Splitter in dickem Seil · Bronze = gegossen, mit runden Wülsten · Eisen = kantiger Block mit
 goldenem Niet, dünne Spitzen. Jedes offene Ende einer Hülle steckt in einer anderen (Arm in der Tülle, Stiel im Kopf), sonst schaut man hinein. Ein Axtblatt ist eine einzige Hülle von der Schneide bis in die Tülle (`axtblatt()`).
 Behauener Stein wird zur Spitze hin auch von der Seite dünn (`spitz()`): Das flache Bild der Leiste zeigt es nicht, in der Hand sah er sonst aus wie ein Fischschwanz.
+
+Maschinengewehr und Raketenwerfer haben eigene Formen in `figuren.py`: Ihre Bilder in der Leiste sind seither gedrungener gemalt. **Was der Spieler vor dem Auge hat** (Kolben, hinteres Rohrende), ist nie eine große goldene Fläche, sondern
+dunkler Stahl oder Holz mit schmalem Goldrand, und es ist eine eigene Hülle mit zwei- bis dreifach feinerem Bild (`stueck`, `dichte`). Die Schleuder hängt nach unten: Schützen halten den Arm im Spiel immer nach vorn. Der Kiesel dient klein der
+Schleuder und groß der Kanone, seine Höhe misst das Spiel als Länge des Geschosses.
 
 **Häufige Fehler:** Hülle liegt mehr als 0,07 unter einem Band oder Riemen (dunkle Flecken) · Muster aus der Unterlage drückt durch den Stoff (glatte Unterlage nehmen) · Bart oder Hutrand schneidet beim Zuschlagen in den Kragen · Schädel oder Haube sticht an den Ecken durch den Hut (`gesicht(hut=…)` sagt, wo der Hut beginnt, dort hört der Schädel auf) · zu kleine Teile: unter 0,03 sieht sie im Spiel niemand ·
 Muster rundum nach dem Umfang legen (`borte(um=…)`, `rund`), nicht nach x + z: Das bleibt an zwei von vier Ecken stehen ·
@@ -173,14 +180,23 @@ Volksfarbe. Alle drei müssen aus der Karte lesbar sein, dort ist ein Haus nur 8
 | Pulvermühle | schmaler Giebel, großes Rad | ein großer gezackter Knall auf dem Vordach, orange mit hellem Rand (ein Fass daneben verschwimmt in der Karte zu einem hellen Fleck) |
 | Wachturm | schlanker Steinsockel, breiter Holzkorb, spitzes Dach mit Wimpel | wachsames Auge auf dem Tuch über der Brüstung, dahinter ein Bogenschütze |
 | Tor | zwei Pfeiler mit spitzen Hauben, dazwischen ein Dach aus Tuch | Torbogen aus Keilsteinen (kein Schlüssel: Weiß auf Rot wäre er ein Stadtwappen) |
+| Steinhaus | Bruchstein, darüber vorstehendes Fachwerk, langes Schieferdach mit Zwerchgiebel, zwei ungleiche Kamine | Federbett mit Herz im Giebelfenster, Wäscheleine |
+| Burg | dicker runder Turm mit Zinnen und einem hohen Türmchen, davor ein Torbau zwischen zwei spitzen Ecktürmen | Ritterhelm von der Seite (von vorn wird er im Kleinen ein Totenkopf) |
+| Markt | zwei gestreifte Sonnendächer, verschieden hoch | mannshohe Waage, Stein gegen Holz wie beim Tausch |
+| Schreibstube | Zeltdach, darauf ein Tintenfass mit riesiger Feder | aufgeschlagenes Buch auf dem Dachtuch, Schreibpult hinter dem Bogenfenster |
+| Kanonenturm | gedrungener runder Turm mit Bretterbrüstung | Bronzerohr, fliegende Kugel auf dem Tuch |
+| Großes Portal | zwei Hörner aus Fels, oben offen | Lichtwirbel im Ring, leuchtende Kristalle (aus: alles grau) |
+| Verlassenes Lager | halb eingesunkenes Zelt, Dreibein mit Kessel | Truhe mit Eisenbändern. Es gehört niemandem, darum trägt es keine Volksfarbe |
 
 **Volksfarbe** tragen nur Stoffe (Material `cloth`, hell und neutral gemalt): Banner, Planen, Vorhänge, Kragen. Sie liegt oben, 10 bis 20 % der Fläche in der Karte.
 Das Zeichen darauf ist cremeweiß und besteht aus höchstens neun großen Vielecken, von weitem bleibt sonst nur ein zerknitterter Fleck.
 Es gehört auf ein Tuch, das sich steil nach vorn neigt oder senkrecht hängt. Auf den Seiten des Dachs steht es in der Karte schräg und wird unleserlich.
+Auf welligem Tuch liegt es 3,5 bis 6 Hundertstel Block über dem Stoff, sonst sticht eine Falte hindurch.
 Holz, Stein und Stroh haben in jedem Volk dieselbe Farbe. Eisenbänder bekommen einen warmen Ton, blaugrau hält man sie für Volksfarbe.
 
 **Zeichen erfinden, nicht abschreiben:** keine echten Runen (viele sind politisch besetzt), kein Stern mit Halbmond (auch nicht auf zwei Flächen nebeneinander), kein Sechseckstern, keine geteilte Raute, keine Sonne mit Strahlen
 (weiß auf Blau oder Rot steht sie auf Fahnen von Staaten und Parteien), nichts aus Wappen oder von Marken. Auf Stein stehen leuchtende Kerben aus geraden Strichen, darunter ein dunkler Rand.
+**Leuchtendes** (Material `glow`) nimmt seine Farbe nur aus dem Bild, eingefärbte Ecken wirken dort nicht. Einen anderen Ton sucht man im Feld: `kristall` reicht von fast weißem Türkis bis Nachtblau, `gluteisen` von Gelb bis Rot.
 
 **Gebaut wie von Hand:** Balken leicht krumm und verschieden dick, Bretter und Schindeln ungleich breit, nichts gespiegelt. Zuerst drei bis fünf große Formen,
 dann Dachlagen und Balken, Kleinkram nur an zwei, drei Stellen in Augenhöhe. Jede Seite hat etwas zu zeigen, auch die Rückwand.
@@ -280,8 +296,9 @@ Der Mond hat nur einen zarten, kühlen Hof. **Sterne:** wenige helle, viele schw
 
 **Nacht in der Karte:** Eine gleichmäßig aufgehellte Wiese sieht aus wie Eis, graublau wie Schnee. Mondnacht wird daraus durch drei Farben: Schatten sattes Tiefblau (`#041525`),
 Gras im Mondlicht blaugrün (`#264d5e`, das Grün gerade noch zu ahnen), Lichtflecken golden, nie orange, sonst liegt dort Sand. Die Dämmerung ist schieferblau. Leute und Häuser
-bekommen das Blau nicht ab, nur so stehen sie hell davor. Das Dunkelste und Blauste ist der See (`#16325b`, hell nur die Wellen), Sand und Schnee liegen silbern daneben
-(`#6a7d9a`, `#7595cf`): So blau wie die Wiese sähen sie selbst aus wie Wasser. Zahlen: `map_ground` (je dunkler, desto mehr heben sie sich ab), `map_night` (macht alles zusammen wieder hell).
+bekommen das Blau nicht ab, nur so stehen sie hell davor. Das Dunkelste und Blauste ist der See (`#16325b`, hell nur die Wellen). Schnee liegt silberblau daneben
+(`#7595cf`), Sand grau mit einem Hauch Wärme (`#7b7e81`): So blau wie die Wiese sähen beide aus wie Wasser, und blaugrau wie früher läse man Sand als Schnee. Dasselbe gilt aus Augenhöhe:
+Was hell und warm ist (Sand, Lehm, Putz), behält nachts seine Farbe, alles andere wird grauer. Zahlen: `map_ground` (je dunkler, desto mehr heben sie sich ab), `map_night` (macht alles zusammen wieder hell).
 
 ## Bedienteile
 

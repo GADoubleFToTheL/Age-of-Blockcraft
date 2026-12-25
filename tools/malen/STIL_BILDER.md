@@ -18,6 +18,8 @@ Längliches wird aufrecht entlang y gebaut (Griff unten bei y = -1), die Kamera 
 Alle Farben auf einen Blick: `werkstoffe_tafel.png`. Steinwerkzeuge nehmen `STEIN_WERKZEUG` (wärmer und körniger, sonst hält man sie klein für Eisen), Brocken und Sockel `STEIN_GRAU` oder `STEIN_DUNKEL`.
 Erze (Bauteile in `rohstoffe.py`): Kupfer orange mit wenigen Flecken Grünspan, Zinn runde Knollen (`niere()`) auf dunklem Fels, Eisen zwei große helle Brocken in blutrotem Fels (`BLUTFELS`; rostorange hält man klein für Kupfer, Bänder und viele kleine Stücke zerfallen zu Grau),
 Schwefel zitronengelb, matt und krümelig mit grünlichem Schatten (goldgelb und blank liest man als Gold), Kristall `prisma`, Feuerstein blaugrau (`abschlaege()`) mit heller Kreiderinde (`KREIDE`). Pulver steht als runde Kuppe mit auslaufendem Fuß und ganz feinem Korn, dazu ein Messbecher: Größere Körner liest man als Kohle, einen spitzen glatten Kegel als Hut.
+Rüstungen steigen von warm und matt zu hell und rund: Bronze orange mit Muskeln, Eisen blaugrau mit Lederriemen und Nieten, Platte fast weiß, kugelige Brust mit Rippen, runde Schultern, goldene Säume und kein Leder.
+Die Armbrust ist zum Betrachter gekippt (`turn(teil, pitch=58)` vor der Kamera): Flach von der Seite wäre ihr Bogen nur ein Strich. Die Maserung wird mitgedreht. Die Tontafel braucht eine abgeplatzte Ecke und einen Riss, sonst liest man Notizblock; darauf erfundene Kerben, keine echte Schrift.
 Stroh ist ein Bündel aus gut vierzig dünnen, glatt abgeschnittenen Halmen, in der Mitte mit einem Halm gebunden: Dicke oder runde Enden liest man als Reisig oder Spargel, Ähren als Getreide.
 Grünspan, Rinde und andere Beläge enden hart an den Bruchkanten: als Vieleck von vorn aufzeichnen (`malfleck()` nur Farbe, `ausschnitt()` mit Dicke). Weiche runde Flecken wirken gesprüht.
 
@@ -43,7 +45,7 @@ Heilergrün auf Grün, Gelb auf Bernstein, Rosa auf Rot: Motiv fast weiß im Ker
 - **Licht** wie oben, die Volksfarbe ist das Blau des Spielers. Das Motiv füllt 0.92 des Bilds, damit es in 40 bis 64 Punkten groß genug ist.
 - **Gebäude** schräg von rechts oben, ganz im Bild. **Einheiten** vom Gürtel an, die Waffe ganz im Bild. **Klassen** nur Kopf und Brust: Sie stehen im Spiel am kleinsten.
 - Personen enden unten im Bogen wie eine Büste. Gerade abgeschnitten sehen sie ausgerissen aus.
-- Eine lange Waffe macht die Person klein. Der Speer rutscht deshalb für das Foto durch die Faust (`SPEAR_GRIP`), die Spitze steht nur knapp über dem Kopf.
+- Eine lange Waffe macht die Person klein. Der Speer rutscht deshalb für das Foto durch die Faust (`SLIDE`), die Spitze steht nur knapp über dem Kopf. Die Armbrust ist gekippt (`ROLL`): Flach gehalten wäre ihr Bogen ein breiter Strich.
 
 ## Verboten
 Verläufe über Kanten hinweg · Zufallsrauschen als Oberfläche · gerade Reihen aus gleichen Teilen · Schrift, Rahmenlinien, Funkelsterne · reines Schwarz oder Weiß als Fläche · eigene Farben neben den Werkstoffen · erkennbare Formen aus anderen Spielen.

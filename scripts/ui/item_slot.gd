@@ -97,13 +97,15 @@ static func icon_of(item: Dictionary) -> Texture2D:
 
 
 ## Name, bei Ausrüstung mit Art und Plätzen für Verzauberungen, z. B. „Bronze-Spitzhacke (Werkzeug, 1 Platz)“.
-## Verzauberungen kommen in eine zweite Zeile.
+## Verzauberungen kommen in eine zweite Zeile, genauso die Forschungspunkte, die ein seltener Rohstoff bringt.
 static func tooltip(slot: Dictionary, items: Dictionary, enchantments: Dictionary = {}) -> String:
 	var data: Dictionary = items.get(slot["item"], {})
 	var text: String = String(data.get("name", slot["item"]))
 	var equipment: Dictionary = data.get("equipment", {})
 	if equipment.is_empty():
-		return text
+		var points: float = float(data.get("research_value", 0.0))
+		return text if points <= 0.0 else text + "\nIm Dorf-Vorrat je Stück %s %s" % [
+			("%.2f" % points).trim_suffix("0").trim_suffix(".0").replace(".", ","), BuildMode.POINTS["counted"][0 if points == 1.0 else 1]]
 	var places: int = int(equipment.get("enchant_slots", 0))
 	text = "%s (%s, %d %s)" % [text, Equipment.SLOT_NAMES.get(equipment.get("slot", ""), "?"), places,
 		"Platz" if places == 1 else "Plätze"]

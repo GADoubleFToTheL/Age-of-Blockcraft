@@ -14,6 +14,7 @@ const ARRIVE_DISTANCE: float = 1.2  ## so nah (waagrecht) muss er an Baum oder L
 const MOVE_ARRIVE: float = 0.6  ## so nah muss er an den befohlenen Punkt
 const FOLLOW_DISTANCE: float = 2.5  ## so weit bleibt er hinter der Figur
 const SCAN_SECONDS: float = 0.5  ## so oft hält ein Soldat nach Feinden Ausschau
+const CHASE: float = 2.0  ## so viele Sichtweiten weit läuft er von selbst jemandem nach
 const THROW_SECONDS: float = 0.2  ## so lange holt er zum Wurf aus, und so lange schwingt der Arm danach nach
 const TURN_SECONDS: float = 0.2  ## so lange braucht er, um sich ganz umzudrehen
 const REST_STEPS: int = 6  ## wer steht oder abbaut, rechnet nur jeden so vielten Schritt
@@ -32,6 +33,7 @@ var _site: Building  ## woran er baut oder repariert
 var _sight_blocked: bool = false  ## Schütze: ein Block ist in der Schussbahn, er muss näher heran
 var _siege: Node3D  ## das Gebäude, an dem er war, bevor er sich wehrte; null = keins
 var _after_attack: State = State.IDLE  ## was er nach dem Kampf wieder tut
+var _post: Variant = null  ## sein Platz (Vector3), als er zuletzt von selbst jemanden angriff; null = er wurde geschickt, folgt oder rückt vor
 var _march: Variant = null  ## Vorrücken: bis dorthin (Vector3) greift er an, was er sieht; null = er geht nur hin
 var _attack_left: float = 0.0  ## Sekunden bis zum nächsten Schlag
 var _since_fight: float = 0.0  ## Sekunden seit dem letzten Treffer oder eigenen Schlag
@@ -141,6 +143,7 @@ func building_site() -> Building:
 func _take_order() -> void:
 	_ordered = true
 	_march = null
+	_post = null
 	_has_work_center = false  # eine alte Arbeitsstelle gilt nicht mehr (order_work setzt die neue danach)
 
 
@@ -208,9 +211,34 @@ func _attack(target: Node3D, afterwards: State) -> void:
 	_start_walk(State.ATTACK)
 
 
+## Von selbst angreifen. Wer dafür seinen Platz verlässt, merkt ihn sich.
+func _engage(target: Node3D) -> void:
+	var afterwards: State = _after_attack if is_attacking() else State.IDLE if _is_returning() else _state
+	_post = global_position if afterwards == State.IDLE else null
+	_attack(target, afterwards)
+
+
+## Läuft ihm jemand weg, lässt er ihn irgendwann laufen: Sonst stünde er am Ende allein vor dem Dorf des Gegners. Wer an einem Gebäude war,
+## macht dort weiter, sonst geht es zurück auf seinen Platz.
+func _lets_go() -> bool:
+	if _post == null or _foe is Building or global_position.distance_to(_post) <= CHASE * _sight:
+		return false
+	if Combat.is_alive(_siege):
+		_attack(_siege, _after_attack)
+	else:
+		_goal = _post
+		_start_walk(State.MOVE)
+	return true
+
+
+## Kehrt er gerade auf seinen Platz zurück? Dann greift er nur an, wer ihn trifft, sonst liefe er dem Flüchtenden gleich wieder nach.
+func _is_returning() -> bool:
+	return _state == State.MOVE and _post != null
+
+
 ## Steht er bereit, folgt er oder rückt er vor? Dann greift er von selbst an.
 func _is_on_guard() -> bool:
-	return _state == State.IDLE or _state == State.FOLLOW or (_state == State.MOVE and _march != null)
+	return _state == State.IDLE or _state == State.FOLLOW or (_state == State.MOVE and _march != null) or _is_returning()
 
 
 ## Getroffen, ehe er jemanden sah: Er und alle, die bei ihm bereitstehen, gehen auf den Schützen los, auch wenn der weiter weg steht, als
@@ -220,7 +248,7 @@ func _call_for_help(attacker: Node3D) -> void:
 		var mate := node as Unit
 		if mate != null and mate.can_fight() and mate._is_on_guard() and mate.global_position.distance_to(global_position) <= _sight \
 				and Combat.nearest([attacker], mate.global_position, INF, mate._min_range) != null:
-			mate._attack(attacker, mate._state)
+			mate._engage(attacker)
 
 
 ## Ausschau halten: Wer bereitsteht, folgt oder vorrückt, greift das Nächste in Sichtweite an. Wer ein Gebäude angreift, wendet sich
@@ -228,6 +256,8 @@ func _call_for_help(attacker: Node3D) -> void:
 ## Für die Angreifer des Gegner-Volks (raid) entscheidet AiVillage. Kommt einem Raketenschützen sein Ziel zu nah, nimmt er das nächste
 ## weiter weg. Ist da keins, wartet er.
 func _look_out() -> void:
+	if _is_returning():
+		return
 	var siege: Node3D = null
 	var targets: Array[Node3D] = []
 	if _is_on_guard():
@@ -241,7 +271,7 @@ func _look_out() -> void:
 		targets = Combat.targets_of(village.enemies)
 	var found: Node3D = Combat.nearest(targets, global_position, _sight, _min_range)
 	if found != null:
-		_attack(found, _after_attack if is_attacking() else _state)
+		_engage(found)
 		_siege = siege
 
 
@@ -251,10 +281,11 @@ func _is_far_enough(target: Node3D) -> bool:
 
 
 ## Abstand zum Ziel von point (Füße) aus. Für Werfer zählt nur die Entfernung am Boden: Sonst wäre man auf einem Turm oder
-## in einer tiefen Grube vor dem Anführer sicher und könnte sein Lager in Ruhe zerschießen.
+## in einer tiefen Grube vor dem Anführer sicher und könnte sein Lager in Ruhe zerschießen. Genauso, wer auf ein Haus einschlägt:
+## Sonst wäre ein Wachturm auf drei Blöcken Erde für Keulen und Schwerter unerreichbar.
 func _distance_to_foe(point: Vector3, box: AABB) -> float:
 	var from: Vector3 = point + Vector3(0.0, BODY_HEIGHT / 2.0, 0.0)
-	if _throws:
+	if _throws or (_foe is Building and _ranged.is_empty()):
 		from.y = clampf(from.y, box.position.y, box.end.y)
 	return Combat.distance_to_box(from, box)
 
@@ -355,7 +386,8 @@ func _physics_process(delta: float) -> void:
 					_sight_blocked = blocked
 					_path_planned = false  # das Ziel des Wegs ändert sich: bis auf Schussweite oder ganz heran
 				if not in_range or blocked:
-					_walk(delta)
+					if not _lets_go():
+						_walk(delta)
 					if _throws:
 						_attack_left = maxf(_attack_left, THROW_SECONDS)  # ausholen kann er erst, wenn er steht
 				else:

@@ -138,6 +138,8 @@ func test_tooltip_names_kind_and_places() -> void:
 	assert_str(ItemSlot.tooltip({"item": "bronze_pickaxe", "count": 1}, _items)).is_equal("Bronze-Spitzhacke (Werkzeug, 1 Platz)\nHaltbarkeit: 200 von 200")
 	assert_str(ItemSlot.tooltip({"item": "iron_armor", "count": 1}, _items)).is_equal("Eisenrüstung (Rüstung, 2 Plätze)")
 	assert_str(ItemSlot.tooltip({"item": "dirt", "count": 3}, _items)).is_equal("Erde")
+	assert_str(ItemSlot.tooltip({"item": "bronze", "count": 3}, _items)).is_equal("Bronze\nIm Dorf-Vorrat je Stück 0,5 Forschungspunkte")
+	assert_str(ItemSlot.tooltip({"item": "crystal", "count": 3}, _items)).is_equal("Kristall\nIm Dorf-Vorrat je Stück 1 Forschungspunkt")
 
 
 func test_tool_must_match_the_block() -> void:

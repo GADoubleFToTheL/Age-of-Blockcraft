@@ -266,16 +266,17 @@ func test_advancing_is_the_top_tile_of_the_next_column() -> void:
 	assert_array(shown.call()).is_empty()
 
 
-## Was eine Forschung freischaltet, steht in den Daten der Gebäude, Einheiten und Rezepte. Ab drei Rezepten wird nur das erste genannt.
+## Was eine Forschung freischaltet, steht in den Daten der Gebäude, Einheiten und Rezepte. Ab fünf Rezepten wird nur das erste genannt.
 func test_news_come_from_the_data() -> void:
 	var items: Dictionary = {}
 	var recipes: Dictionary = {}
-	for i: int in 5:
+	for i: int in 9:
 		items["thing%d" % i] = {"name": "Ding %d" % i}
-		recipes["thing%d" % i] = {"result": {"item": "thing%d" % i}, "requires_tech": "fire" if i < 2 else "iron"}
+		recipes["thing%d" % i] = {"result": {"item": "thing%d" % i}, "requires_tech": "fire" if i < 4 else "iron"}
+	recipes["again"] = {"result": {"item": "thing1"}, "requires_tech": "fire"}  # dasselbe auf eine zweite Art
 	var buildings: Dictionary = {"hut": {"name": "Hütte"}, "forge": {"name": "Esse", "requires_tech": "fire"}}
 	var units: Dictionary = {"smith": {"name": "Schmied", "requires_tech": "fire"}, "guard": {"name": "Wächter", "requires_tech": "wood"}}
-	for case: Array in [["fire", " Neu: Esse, Schmied, Ding 0 und Ding 1."], ["wood", " Neu: Wächter."], ["iron", " Neu: Ding 2 und zwei weitere Rezepte."], ["clay", ""]]:
+	for case: Array in [["fire", " Neu: Esse, Schmied, Ding 0, Ding 1, Ding 2 und Ding 3."], ["wood", " Neu: Wächter."], ["iron", " Neu: Ding 4 und vier weitere Rezepte."], ["clay", ""]]:
 		assert_str(ResearchTree.news_of(case[0], buildings, units, recipes, items)).is_equal(case[1])
 	var tree: ResearchTree = await _open()
 	tree._point_at("bronze_tools")
@@ -387,7 +388,9 @@ func test_a_choice_asks_before_it_is_final() -> void:
 	var click: Callable = _click.bind(lower.get_global_rect().get_center(), tree.get_viewport())
 	tree._point_at("overseers")
 	assert_str(tree._info.text).ends_with(" Nur eins von beiden: Schreiber oder Vorarbeiter.")
-	for i: int in 2:  # ein Doppelklick
+	for i: int in 4:  # ein Doppelklick, dann einer, der gleich noch zweimal klickt
+		if i > 1:
+			tree._asked_at -= BuildMode.DOUBLE_CLICK / 2
 		await click.call()
 		assert_dict(research.researched).is_empty()
 		assert_str(tree._info.text).is_equal(QUESTION)

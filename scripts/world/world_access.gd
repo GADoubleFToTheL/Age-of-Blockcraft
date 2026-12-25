@@ -176,6 +176,17 @@ func is_ground(pos: Vector3i) -> bool:
 	return not block_name.is_empty() and not bool(block.get("plant", false)) and bool(block.get("solid", true))
 
 
+## Hat das jemand gebaut? Baublöcke ("made" in blocks.json) wachsen nirgends. Sonst zählt jeder feste Block über dem gewachsenen Boden, der zu
+## keinem Baum der Welt gehört, auch der Stamm einer Blockhütte.
+func is_built(pos: Vector3i) -> bool:
+	var block_name: String = block_at(pos)
+	if bool(blocks.get(block_name, {}).get("made", false)):
+		return true
+	if not is_solid(pos) or pos.y <= generator.get_height(pos.x, pos.z):
+		return false
+	return is_ground(pos) or (block_name == "log" and Forest.trunk_base(generator, pos) == null)
+
+
 ## Wächst oder liegt hier etwas Kleines: Gras, eine Blume, Farn, Steinchen ("mesh" in blocks.json)? Man läuft hindurch, und wer hier etwas hinsetzt,
 ## ersetzt es.
 func is_flora(pos: Vector3i) -> bool:
