@@ -247,6 +247,7 @@ Teilen.
   - „Weiterspielen“ lädt mit einem Klick den jüngsten Stand, der sich laden lässt; welcher das ist, steht darunter. „Neues Spiel“ nimmt den ersten leeren
     der drei Plätze, sonst wählt der Spieler in der Liste. Danach kommen Modus, Schwierigkeitsgrad (siehe 7) und Klasse (siehe 6e).
   - „Spielstände“ ist die Liste aller drei Plätze mit „Weiterspielen“, „Neues Spiel“ und „Löschen“.
+  - Ab dem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse man auf welchem Grad schon gewonnen hat (siehe 7).
   - Esc geht auf jeder Seite dorthin, wohin auch „Zurück“ führt. Alles geht auch mit Pfeiltasten und Enter.
 - **Löschen** räumt nach einer Rückfrage den ganzen Platz. Die Dateien bleiben mit neuem Namen im Ordner der Spielstände, das Spiel zeigt sie nur nicht mehr.
 - **Mitwirkende und Lizenzen:** Der Text aus `assets/lizenzen.txt`, dieselbe Datei wie `LIZENZEN.txt` in der ZIP.
@@ -441,7 +442,8 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind. Das Fenster dazu zieht Bilanz:
   Spielzeit, Zeitalter, besiegte Gegner (egal, wer sie besiegt hat), selbst abgebaute Blöcke, Klasse und Stufe, Stärke des Gegners, verlorene Leute
   (die Figur zählt nicht). Das Spiel merkt sich, mit welcher Klasse man auf welchem Grad schon gewonnen hat. Es zählt der leichteste Grad, auf dem die
-  Partie lief, sonst stellte man kurz vor dem Sieg auf „Schwer“.
+  Partie lief, sonst stellte man kurz vor dem Sieg auf „Schwer“. „Noch eine Partie“ geht gleich weiter: derselbe Modus, nach einem Sieg eine Stufe
+  schwerer, nach einer Niederlage auf demselben Grad. Vorher wird gespeichert, danach wählt man nur noch die Klasse.
 - Ein Lager hat auf beiden Seiten 3200 Leben (`health`), damit niemand nach zwei Minuten mit bloßen Händen gewinnt: Allein und ohne Waffe
   dauert es länger als eine Viertelstunde. Acht Schwertkämpfer brauchen gut eine halbe Minute.
   Die ersten vier Angreifer brauchen für ein unverteidigtes Lager rund vier Minuten (vorher 24 Sekunden), zwei auf „Leicht“ acht.

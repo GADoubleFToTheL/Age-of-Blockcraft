@@ -31,7 +31,8 @@ func test_every_window_fits_the_smallest_screen() -> void:
 	hud.end_window.show_result("won", "Das Hauptlager des Gegners ist zerstört.", [
 		[["Spielzeit", "101 Std 23 min"], ["Zeitalter", "Schwarzpulverzeit"], ["Besiegte Gegner", "1054"], ["Abgebaute Blöcke", "124000"]],
 		[["Klasse", "Baumeister, Stufe 10"], ["Gegner", "Schwer"], ["Verlorene Leute", "1012"]]],
-		"Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Fassung.\nGewertet wird der leichteste Grad dieser Partie.")
+		"Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Fassung.\nGewertet wird der leichteste Grad dieser Partie.",
+		["Noch eine Partie, eine Stufe schwerer", "Schnell, Gegner: Schwer · Dieses Spiel bleibt gespeichert"])
 	for window: Control in [hud.inventory_window, hud.research_tree, hud.magic_tree, hud.enchant_window, hud.stock_window,
 			hud.pause_menu, hud.end_window]:
 		await _check(window, "open", window in [hud.inventory_window, hud.stock_window, hud.research_tree, hud.magic_tree])
@@ -189,6 +190,8 @@ func test_every_page_of_the_menu_fits_the_smallest_screen() -> void:
 	for slot: int in [1, 2]:
 		FileAccess.open(SaveGame.path(slot), FileAccess.WRITE).store_string("kaputt")
 	SaveGame._sound.clear()
+	Wins.path = "user://test_siege.cfg"
+	Wins.add("builder", "hard")  # die Tafel der Siege
 	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
 	_screen.add_child(menu)
 	Program.crash_report = "user://berichte/bericht.log"
@@ -224,6 +227,8 @@ func test_every_page_of_the_menu_fits_the_smallest_screen() -> void:
 		await _check(menu, "")
 		menu._show_classes(1, mode_id, true)
 		await _check(menu, "")
+		menu._show_classes(1, mode_id, false, "medium", true)  # „Noch eine Partie“, wenn alle Plätze voll sind
+		await _check(menu, "")
 	Program.crash_report = ""
 	GameSession.slot = 1  # noch ein drittes Spiel auf dem vollen Platz: die längste Frage vor dem Überschreiben
 	var question := OverwriteWindow.new()
@@ -237,6 +242,8 @@ func test_every_page_of_the_menu_fits_the_smallest_screen() -> void:
 	DirAccess.remove_absolute(SaveGame.dir)
 	SaveGame.dir = "user://saves"
 	SaveGame.settle_seconds = 60.0
+	DirAccess.remove_absolute(Wins.path)
+	Wins.path = "user://siege.cfg"
 
 
 ## Wechselt die Seite im selben Bild wie die Bildgröße, darf das Fenster nicht unter dem Rand hängen bleiben.

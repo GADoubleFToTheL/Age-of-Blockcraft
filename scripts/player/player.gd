@@ -5,7 +5,7 @@ extends CharacterBody3D
 ## Ohne offenes Fenster öffnet Esc das Menü (PauseMenu), ebenso jeder Wechsel zu einem anderen Programm.
 ## Blick-Logik angelehnt an Zylann/voxelgame (MIT), siehe CREDITS.md.
 
-signal menu_chosen(action: String)  ## aus dem Esc-Menü: "save", "difficulty", "menu" oder "quit" – die Welt führt es aus
+signal menu_chosen(action: String)  ## aus dem Esc-Menü: "save", "difficulty", "menu" oder "quit", im Siegfenster auch "again" – die Welt führt es aus
 
 const THIRD_PERSON_DISTANCE: float = 4.0
 const SHOULDER_DISTANCE: float = 0.6  ## Kamera seitlich über der rechten Schulter, damit die Figur das Ziel nicht verdeckt
@@ -552,9 +552,9 @@ func show_message(text: String, seconds: float) -> void:
 
 
 ## Spielende anzeigen (siehe EndWindow.show_result). Esc schließt das Fenster wieder.
-func show_end(result: String, text: String, rows: Array, note: String) -> void:
+func show_end(result: String, text: String, rows: Array, note: String, again: Array) -> void:
 	Sounds.ui(result)
-	_hud.end_window.show_result(result, text, rows, note)
+	_hud.end_window.show_result(result, text, rows, note, again)
 	_set_window(_hud.end_window, "release_mouse")
 
 

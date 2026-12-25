@@ -20,6 +20,8 @@ Hinter dem Menü lebt jetzt ein Dorf im Abendlicht.
 - "Spielstände" zeigt alle drei Plätze. Neu: Du kannst einen Platz löschen.
   Zur Sicherheit bleiben die Dateien auf deinem PC liegen.
 - Esc geht auf jeder Seite einen Schritt zurück.
+- Nach deinem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse
+  du auf welchem Schwierigkeitsgrad schon gewonnen hast.
 - "Mitwirkende und Lizenzen" nennt alle, deren freie Arbeit im Spiel steckt.
 - Kommt dein PC mit dem Dorf nicht mit oder steht die Grafik auf "Niedrig",
   ist es ein stehendes Bild.
@@ -1081,8 +1083,9 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   ist (andere Modi: siehe SPIELMODI). VERLOREN, wenn alle deine Lager zerstört
   sind. Im Fenster dazu steht, wie die Partie lief: Spielzeit, Zeitalter,
   besiegte Gegner, abgebaute Blöcke, verlorene Leute, deine Klasse und Stufe.
-  Ein Knopf führt zum Startbildschirm (dort beginnst du ein neues Spiel);
-  Esc lässt dich weiterspielen.
+  "Noch eine Partie" geht gleich weiter, nach einem Sieg eine Stufe schwerer.
+  Dieses Spiel wird vorher gespeichert, du wählst nur noch die Klasse. Der
+  andere Knopf führt zum Startbildschirm; Esc lässt dich weiterspielen.
 - LEBEN: Roter Balken über der Schnellleiste. Nach 8 Sekunden ohne Treffer
   erholst du dich langsam. Wirst du besiegt, stehst du wieder am Lager;
   die Rohstoffe aus dem Inventar sind weg, Werkzeug, Waffe und Rüstung

@@ -10,3 +10,4 @@ static var mode_id: String = "normal"  ## id aus data/modes.json
 static var difficulty_id: String = DEFAULT_DIFFICULTY  ## id aus data/difficulties.json; beim Laden gilt die aus dem Spielstand
 static var class_id: String = ""  ## id aus data/classes.json; "" = ohne Klasse
 static var load_save: bool = false  ## true = den Spielstand des Platzes laden
+static var next: Dictionary = {}  ## „Noch eine Partie“ mit diesem "mode" und "difficulty": Der Startbildschirm fragt gleich nach der Klasse; {} = nein

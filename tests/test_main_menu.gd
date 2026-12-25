@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## Startbildschirm: Wege zwischen den Seiten, „Weiterspielen“, „Neues Spiel“ und Löschen. Was die Liste der Spielstände sagt, prüft test_save,
-## ob alles ins Bild passt, test_screen.
+## Startbildschirm: Wege zwischen den Seiten, „Weiterspielen“, „Neues Spiel“, „Noch eine Partie“, die Tafel der Siege und Löschen. Was die
+## Liste der Spielstände sagt, prüft test_save, ob alles ins Bild passt, test_screen.
 
 const HEADER: Dictionary = {"mode": "normal", "block_names": [], "class": "mage", "level": 3, "play_time": 60.0, "saved_at": "24.12.2026 14:03"}
 
@@ -10,23 +10,28 @@ var _menu: MainMenu
 func before_test() -> void:
 	SaveGame.dir = "user://test_saves_menu"
 	SaveGame.settle_seconds = 0.0
+	Wins.path = "user://test_siege.cfg"
 	_empty_folder()
 
 
 func after_test() -> void:
 	_menu.free()  # sonst startet gleich die Welt
 	GameSession.slot = 0
+	GameSession.mode_id = "normal"
+	GameSession.difficulty_id = GameSession.DEFAULT_DIFFICULTY
 	GameSession.load_save = false
 	GameSession.class_id = ""
 	_empty_folder()
 	SaveGame.dir = "user://saves"
 	SaveGame.settle_seconds = 60.0
+	Wins.path = "user://siege.cfg"
 
 
 func _empty_folder() -> void:
 	DirAccess.make_dir_recursive_absolute(SaveGame.dir)
 	for file: String in DirAccess.get_files_at(SaveGame.dir):
 		DirAccess.remove_absolute(SaveGame.dir.path_join(file))
+	DirAccess.remove_absolute(Wins.path)
 	for memory: Dictionary in [SaveGame._known, SaveGame._own, SaveGame._sound]:
 		memory.clear()
 
@@ -124,6 +129,54 @@ func test_new_game_takes_the_first_empty_slot() -> void:
 	_menu._show_home()
 	_click("Neues Spiel")
 	assert_array(_texts()).contains(["Alle drei Plätze sind belegt. Wähle, wo das neue Spiel hin soll.", "Weiterspielen", "Zurück"])
+
+
+## „Noch eine Partie“ im Siegfenster führt gleich zur Klasse, mit Modus und Grad von dort: auf dem ersten leeren Platz, sonst auf dem der letzten
+## Partie. Dann steht da, was aus der Liste fällt. „Zurück“ geht zum Grad, und beim nächsten Mal kommt wieder die erste Seite.
+func test_another_game_starts_with_the_class() -> void:
+	for slot: int in [1, 3]:
+		for game: int in [1, 2]:
+			SaveGame.write(slot, HEADER.merged({"game": game}), {"wood": game})
+	for full: bool in [false, true]:
+		var slot: int = 3 if full else 2
+		GameSession.slot = 3
+		GameSession.next = {"mode": "long", "difficulty": "hard"}
+		_open()
+		assert_array(_texts()).contains(["Neues Spiel auf Platz %d, Modus „Lang“, Gegner: Schwer. Wähle deine Klasse – sie bleibt für die ganze Partie." % slot])
+		assert_bool(_texts().any(func(text: String) -> bool: return text.begins_with("Achtung: "))).is_equal(full)
+		_click("Magier")
+		assert_array([GameSession.slot, GameSession.mode_id, GameSession.difficulty_id, GameSession.class_id, GameSession.load_save]) 			.is_equal([slot, "long", "hard", "mage", false])
+		_menu.free()
+		SaveGame.write(2, HEADER.duplicate(), {"wood": 1})
+	GameSession.next = {"mode": "long", "difficulty": "hard"}
+	_open()
+	_click("Zurück")
+	assert_array(_texts()).contains(["Neues Spiel auf Platz 3, Modus „Lang“ – wähle den Schwierigkeitsgrad"])
+	_menu.free()
+	_open()
+	assert_bool(_menu._home.visible).is_true()
+	_menu.free()
+	GameSession.slot = 0  # die Partie davor hatte keinen Platz und alle sind voll: Ein Spiel ohne Platz ließe sich nie speichern
+	GameSession.next = {"mode": "long", "difficulty": "hard"}
+	_open()
+	assert_bool(_menu._home.visible).is_true()
+
+
+## Die Tafel der Siege kommt mit dem ersten Sieg und hat jeden Haken an der richtigen Stelle.
+func test_the_board_shows_every_win() -> void:
+	Wins.add("gone", "easy")  # eine Klasse, die es hier nicht gibt
+	_open()
+	assert_array(_menu._home.find_children("*", "GridContainer", true, false)).is_empty()
+	Wins.add("mage", "easy")
+	Wins.add("warrior", "hard")
+	_menu._show_home()
+	assert_array(_texts()).contains(["Deine Siege: 2 von 15"])
+	var table: GridContainer = _menu._home.find_children("*", "GridContainer", true, false)[0]
+	var checks: Array = []
+	for i: int in table.get_child_count():
+		if table.get_child(i) is Panel and table.get_child(i).get_child_count() > 0:
+			checks.append(Vector2i(i % table.columns, i / table.columns))
+	assert_array(checks).is_equal([Vector2i(1, 1), Vector2i(3, 3)])  # Magier auf „Leicht“, Krieger auf „Schwer“
 
 
 ## Löschen räumt den ganzen Platz und nur ihn. Nach „Nein“ und Esc ist jede Datei wie vorher, nach „Ja“ liegt jede Byte für Byte beiseite,

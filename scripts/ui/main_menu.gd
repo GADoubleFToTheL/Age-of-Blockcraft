@@ -69,6 +69,12 @@ func _ready() -> void:
 		if open:
 			_focus_first(_home))
 	_show_home()
+	# „Noch eine Partie“ im Siegfenster: gleich zur Klasse, auf dem ersten leeren Platz, sonst auf dem der letzten Partie
+	var next: Dictionary = GameSession.next
+	GameSession.next = {}
+	var slot: int = _empty_slot(GameSession.slot)
+	if not next.is_empty() and slot > 0:
+		_show_classes(slot, next["mode"], false, next["difficulty"], true)
 
 
 func _input(event: InputEvent) -> void:
@@ -172,7 +178,7 @@ static func _shows_previous(slot: int, block_names: Array, modes: Dictionary) ->
 		and not SaveGame.supersedes(SaveGame.read_header(slot, SaveGame.OTHER_GAME), SaveGame.read_header(slot, SaveGame.PREVIOUS))
 
 
-## Die erste Seite: links Schriftzug und Knöpfe, unten rechts die Version, oben rechts der Hinweis nach einem Absturz.
+## Die erste Seite: links Schriftzug und Knöpfe, unten rechts Siege und Version, oben rechts der Hinweis nach einem Absturz.
 func _show_home() -> void:
 	_back = Callable()
 	_came_from = _show_home
@@ -230,11 +236,15 @@ func _show_home() -> void:
 		return not SaveGame.slot_problem(which, _block_names, _modes) in ["", SaveGame.NO_SAVE])
 	if not broken.is_empty():
 		_add_note(column, "Platz %s: Der letzte Spielstand lädt nicht. Mehr unter „Spielstände“." % ", ".join(broken), WindowFrame.MISSING)
+	var corner := VBoxContainer.new()
+	_home.add_child(corner)
+	_add_wins(corner)
 	var version := Label.new()
 	version.text = "Version %s" % Program.version()
 	version.theme_type_variation = &"HudLabel"
-	_home.add_child(version)
-	version.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	corner.add_child(version)
+	corner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
 	if not Program.crash_report.is_empty():
 		_add_crash_hint()
 	_home.show()
@@ -256,6 +266,51 @@ func _add_note(column: Control, text: String, color: Color) -> void:
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size.x = BUTTON.x
 	column.add_child(note)
+
+
+## Welche Klasse auf welchem Grad schon gewonnen hat (Wins). Vor dem ersten Sieg steht die Tafel nicht da.
+func _add_wins(corner: Control) -> void:
+	var wins: Dictionary = Wins.all()
+	var count: int = 0
+	var table := GridContainer.new()
+	table.columns = 1 + _classes.size()
+	table.add_theme_constant_override("h_separation", 12)
+	table.add_child(Control.new())  # die Ecke über den Graden bleibt frei
+	for class_id: String in _classes:
+		var picture: TextureRect = WindowFrame.image(ItemSlot.icon_of(_classes[class_id]), 40.0)
+		picture.mouse_filter = Control.MOUSE_FILTER_PASS
+		picture.tooltip_text = _classes[class_id]["name"]
+		table.add_child(picture)
+	for grade: String in _difficulties:
+		var name_of := Label.new()
+		name_of.text = _difficulties[grade]["name"]
+		name_of.theme_type_variation = &"QuietLabel"
+		table.add_child(name_of)
+		for class_id: String in _classes:
+			var box := Panel.new()  # wie auf der Seite „Ziele“
+			box.theme_type_variation = &"Slot"
+			box.custom_minimum_size = Vector2(22, 22)
+			box.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			table.add_child(box)
+			if wins.get(class_id, []).has(grade):
+				count += 1
+				box.add_theme_stylebox_override("panel", get_theme_stylebox("disabled", "DoneTile"))
+				var check: TextureRect = WindowFrame.image(load("res://assets/ui/check.png"), 0.0)
+				box.add_child(check)
+				check.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 2)
+	if count == 0:
+		table.free()
+		return
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"TooltipPanel"
+	corner.add_child(card)
+	var lines := VBoxContainer.new()
+	card.add_child(lines)
+	var title_of := Label.new()
+	title_of.text = "Deine Siege: %d von %d" % [count, _classes.size() * _difficulties.size()]
+	title_of.add_theme_color_override("font_color", WindowFrame.GOLD)
+	lines.add_child(title_of)
+	lines.add_child(table)
 
 
 func _add_crash_hint() -> void:
@@ -297,13 +352,21 @@ func _newest() -> int:
 	return newest
 
 
-## Auf dem ersten leeren Platz. Ist keiner leer, wählt der Spieler in der Liste.
-func _new_game() -> void:
+## Der erste leere Platz, sonst dieser.
+func _empty_slot(otherwise: int) -> int:
 	for slot: int in range(1, SaveGame.SLOTS + 1):
 		if not SaveGame.exists(slot):
-			_show_modes(slot)
-			return
-	_show_slots("Alle drei Plätze sind belegt. Wähle, wo das neue Spiel hin soll.")
+			return slot
+	return otherwise
+
+
+## Auf dem ersten leeren Platz. Ist keiner leer, wählt der Spieler in der Liste.
+func _new_game() -> void:
+	var slot: int = _empty_slot(0)
+	if slot > 0:
+		_show_modes(slot)
+	else:
+		_show_slots("Alle drei Plätze sind belegt. Wähle, wo das neue Spiel hin soll.")
 
 
 ## Beginnt eine Seite im Fenster. back: dorthin führen „Zurück“ und Esc.
@@ -445,6 +508,15 @@ func _say(text: String) -> void:
 func _show_modes(slot: int) -> void:
 	_open_page("Spielmodus", _came_from)
 	_add_line("Neues Spiel auf Platz %d – wähle einen Spielmodus" % slot)
+	_add_displaced(slot)
+	for mode_id: String in _modes:
+		_add_choice(String(_modes[mode_id].get("name", mode_id)), String(_modes[mode_id].get("description", "")),
+			_show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_classes.bind(slot, mode_id, false))
+	_finish_page()
+
+
+## Was ein neues Spiel auf diesem Platz mit denen macht, die schon da liegen.
+func _add_displaced(slot: int) -> void:
 	SaveGame.remember(slot)  # von genau diesem Stand ist jetzt die Rede, vor jedem späteren fragt das Spiel beim Speichern
 	var displaced: String = displaced_text(slot, {}, _block_names, _modes, _classes, _difficulties)
 	if not displaced.is_empty():
@@ -452,10 +524,6 @@ func _show_modes(slot: int) -> void:
 			+ displaced, WindowFrame.MISSING)
 	elif [SaveGame.LAST, SaveGame.PREVIOUS, SaveGame.OTHER_GAME].any(func(which: int) -> bool: return not SaveGame.read_header(slot, which).is_empty()):
 		_add_line("Das Spiel, das hier schon liegt, bleibt erhalten: Es steht dann als „voriges Spiel“ unter „Spielstände“.")
-	for mode_id: String in _modes:
-		_add_choice(String(_modes[mode_id].get("name", mode_id)), String(_modes[mode_id].get("description", "")),
-			_show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_classes.bind(slot, mode_id, false))
-	_finish_page()
 
 
 ## Schwierigkeitsgrad wählen (nur in Modi mit Gegner).
@@ -483,11 +551,16 @@ func _add_choice(text: String, description: String, action: Callable) -> void:
 	row.add_child(label)
 
 
-## Klasse wählen: bei einem neuen Spiel als Letztes, sonst einmalig beim Weiterspielen eines Stands ohne Klasse.
-func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: String = GameSession.DEFAULT_DIFFICULTY) -> void:
+## Klasse wählen: bei einem neuen Spiel als Letztes, sonst einmalig beim Weiterspielen eines Stands ohne Klasse. again: „Noch eine Partie“,
+## der Spieler sah die Seiten davor nicht.
+func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: String = GameSession.DEFAULT_DIFFICULTY, again: bool = false) -> void:
 	_open_page("Klasse", _came_from if load_save
 		else _show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_modes.bind(slot))
-	_add_line(("Dieser Spielstand hat noch keine Klasse. " if load_save else "") + "Wähle deine Klasse – sie bleibt für die ganze Partie.")
+	_add_line(("Dieser Spielstand hat noch keine Klasse. " if load_save
+		else "Neues Spiel auf Platz %d, Modus „%s“, Gegner: %s. " % [slot, _modes[mode_id]["name"], _difficulties[difficulty_id]["name"]] if again
+		else "") + "Wähle deine Klasse – sie bleibt für die ganze Partie.")
+	if again:
+		_add_displaced(slot)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	_page.add_child(row)
