@@ -572,3 +572,13 @@ Eine Rakete platzt vor der Wand, davon kommen 80 % des Schadens an: Bei Faktor 5
 ## dorf.gd, STUFE=Mittel RAID=tot DAUER=46 LEICHT=1 HZ=30, Welt 1, neuer Plan für Bronze- und Eisenzeit, ein Lauf (Kosten der ersten Fassung, er hatte nie unter 80 Punkte)
 Bronzezeit nach 15,0, Eisenzeit nach 27,5 min (vorher 25,1 bis 29,6). Angriffe 20,0:4 24,6:6 29,1:8 33,7:10 38,3:12 42,9:14 (vorher 20:4 25:6 30:8 34:10 39:12 44:14).
 Kampfwert der letzten drei: 11, 20, 20 (früher in drei Läufen 10 bis 17, 15 bis 20, 18 bis 20). Wachturm steht bis Minute 20, niemand blieb hängen
+## dorf.gd, SPIELER=1 (gespieltes Dorf ohne Angriffe und ohne Magie), ZAHL=0, Normal, Mittel, 60 min, LEICHT=1, HZ=30, je ein Lauf, mit den nachgestellten Kosten:
+## „Schreiber“ und „Wächter“ / „Vorarbeiter“ und „Feldherren“ (WAHL=overseers,warlords)
+Punkte übrig nach 10, 20, 30, 40, 50, 60 min: 3, 39, 91, 115, 292, 489 / 15, 38, 112, 122, 180, 288 (vor diesem Schritt 14, 112, 277, 452, 630, 798). Grenze 550
+Zeitalter 2, 3, 4 nach 11,7 27,1 44,1 / 11,0 28,9 46,1 min (vorher 11,8 26,7 und die Pulverzeit gar nicht)
+Alles erforscht und noch kein neues Zeitalter: Steinzeit 2,0 / 1,2 min, Bronzezeit 6,4 / 5,1 (vorher 12,1), Eisenzeit 10,0 / 5,6 (vorher über 30). In der
+Bronzezeit fehlt dann Bronze (Zinn), in der Eisenzeit Eisen. Magie zählt nicht mit: „Runenkunde“ (60 Punkte, 3 Kristalle) wäre in der Eisenzeit noch frei
+Erste Wahl: „Schreiber“ nach 20,7 min, bringt 3,96 Punkte je Minute und ist nach 12,6 min bezahlt, die zweite Wahl kommt damit nach 34,1 statt 40,5 min.
+„Vorarbeiter“ nach 23,8 min, von Minute 25 bis 60 kommen 12 % mehr Rohstoffe ins Lager (4008 statt 3576)
+Stein übrig nach 60 min 1748 / 2211, Lehm 195 / 206: Für Stein fehlt noch die Burg. Mit den Kosten der ersten Fassung (paths 15, slings 30, masonry 50,
+scribes 70, overseers 70; Welt 1, nach 36 min beendet) war die Bronzezeit schon nach 23,0 min leer und der Aufstieg kam bis Minute 36 nicht: Zinn fehlte
