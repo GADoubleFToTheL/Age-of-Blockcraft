@@ -118,7 +118,7 @@ def kiste(v, riegel, angel, von, deckel, dv, eisen):  # Riegel schnappt, das Sch
     return mix((r, -4, 0), (speed(r, 1.2), -9, .055), (q, -9, .08), (klang(lp(schlag(deckel, dv), 4000), .06, .25), 0, .36), (klang(lp(schlag(eisen, 1.25), 6500), .01, .09), -7, .363))
 def handel(sack, sv, korn, muenzen, mv, bis):  # ein Sack plumpst hin, Körner rieseln, dann werden ein paar schwere Münzen hingezählt; oben gekappt, damit nichts klingelt
     return mix((klang(lp(schlag(sack, sv), 1600), .1, .35), 0, 0), (klang(lp(speed(L(korn), .6), 3000), .1, .4), -11, .04), (lp(hp(speed(cut(L(muenzen), 0, bis, .12), mv), 400), 5500), -3, .2))
-def portal_anfang():  # Stoß eines riesigen Horns auf D (147 Hz, eine Oktave unter dem Ruf der Fähigkeit): drei Stimmen, beim Anschwellen heller; übrig bleiben die Teiltöne von portal_hum (umgebung.py)
+def portal_anfang():  # Stoß eines riesigen Horns auf D (147 Hz, fast eine Oktave unter dem Ruf der Fähigkeit): drei Stimmen, beim Anschwellen heller; übrig bleiben die Teiltöne von portal_hum (umgebung.py)
     n = int(4.7 * SR); t = np.arange(n) / SR; g = np.random.default_rng(7); horn = np.zeros(n)
     zittern = lambda hz, st: st * np.interp(t, np.arange(0, 5, 1 / hz), g.standard_normal(int(5 * hz)))
     for cent, spaet in ((0, 0), (-4, .02), (3, .035)):

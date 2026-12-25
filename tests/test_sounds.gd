@@ -119,7 +119,7 @@ func test_block_names_its_material() -> void:
 ## Was oft kommt oder zählt, klingt nicht jedes Mal gleich, und die eigene Figur hat eine eigene Stimme.
 func test_often_heard_sounds_vary() -> void:
 	var least: Dictionary = {"bow": 3, "furnace": 3, "mill": 3, "craft": 3, "break_leaves": 3, "rocket": 3, "strike": 4,
-		"pain": 4, "unit_died": 4, "player_pain": 4, "player_died": 4}
+		"crossbow": 3, "cannon": 3, "gate": 3, "trade": 3, "pain": 4, "unit_died": 4, "player_pain": 4, "player_died": 4}
 	for id: String in least:
 		assert_int((_data[id]["files"] as Array).size()).override_failure_message("%s: zu wenig Fassungen" % id).is_greater_equal(least[id])
 	for own: String in ["player_pain", "player_died"]:
