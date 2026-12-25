@@ -16,7 +16,7 @@ Alle Tasten hier sind Vorgaben. Der Spieler kann sie umlegen (siehe 6f).
   Einheiten mit Auswahlrechteck markieren, Rechtsklick = Befehl (bewegen, abbauen, angreifen, bauen).
   Gebäude-Platzierung und Forschungsmenü sind hier am bequemsten.
   Ein Klick auf ein eigenes Gebäude oder eine Baustelle öffnet sein Fenster: Name, Leben oder Baufortschritt, was es bringt. Soldaten bildet
-  man auch von hier aus, bezahlt wird wie beim Bauen erst aus dem Dorf-Vorrat, dann aus dem Rucksack. Was die Figur in die Hand nehmen muss
+  man auch von hier aus, bezahlt wird wie beim Bauen erst aus dem Dorf-Vorrat, dann aus dem Inventar. Was die Figur in die Hand nehmen muss
   (Rohstoffe herausnehmen, herstellen, verzaubern, umwandeln), geht nur vor Ort, und das steht dann im Fenster. Es soll im Kampf nicht stören:
   Wer vor dem Haus steht, geht beim Klick vor, Ziehen öffnet nie ein Fenster, und ein Klick daneben schließt es und gilt gleich.
   Solange es offen ist, ist die Gebäude-Leiste weg.
@@ -214,10 +214,12 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 
 **Herstellen im Raster.** Das Inventar (Taste I) hat ein Raster mit 2×2 Feldern, **Werkbank** und **Schmiede**
 (Taste E) eines mit 3×3. Man legt Rohstoffe in einem Muster hinein und nimmt das Ergebnis heraus.
-- Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte.
+- Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte. Ziehen mit
+  gehaltener Taste geht auch: Losgelassen wird über dem Feld, in das der Stapel soll.
 - Rechts im Fenster stehen alle Rezepte als Bilder (`data/recipes.json`, eigene Rezepte), jede Gruppe in eigenen Reihen: Grundlagen, Holz,
-  Stein, Bronze, Eisen, Pulver. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt. Ein Klick legt das
-  Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
+  Stein, Bronze, Eisen, Pulver. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt, bei einer
+  Forschung auch die Taste dorthin. Es zählt nur, was man bei sich hat; liegt Fehlendes im Dorf-Vorrat, steht dabei, dass man es am Lager holt. Ein Klick legt das Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Was von etwas anderem noch dort
+  liegt, geht dabei zurück ins Inventar; passt es nicht hinein, bleibt alles, wie es ist. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Stein-Werkzeug braucht die Forschung Steinwerkzeug. Bronze und Eisen gehen nur an der Schmiede und nach der
   passenden Forschung.
 - Bezahlt wird nur aus dem Inventar. Am **Lager** (Taste E) nimmt man Rohstoffe aus dem Dorf-Vorrat heraus: je Sorte ein Feld mit Zahl,
@@ -421,7 +423,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - **Fackeln** stellt man selbst auf: drei Stück aus Holz über Stock, sobald „Feuer“ erforscht ist. Man setzt sie wie einen Block auf festen Boden, auch auf Holz, nicht auf Laub. Zeigt man
   auf eine Wand, steht sie an deren Fuß (bis zu drei Blöcke tiefer). Ein Schlag nimmt sie zurück. Sie leuchtet immer, gut fünf Blöcke weit, im Freien und im Stollen, am hellen Tag im Freien nur schwach. Leute, Pfeile und Klicks in der
   Karte gehen hindurch, und neben ihr wachsen Bäume nach. Auf dem Platz eines gefällten Baums hält sie ihn nur auf, bis sie weg ist.
-  Freie Leute graben nicht unter ihr. Wer selbst den Boden darunter weggräbt oder ein Haus darüberbaut, verliert sie; eine Sprengung bringt sie in den Rucksack. Der Gegner stellt keine auf.
+  Freie Leute graben nicht unter ihr. Wer selbst den Boden darunter weggräbt oder ein Haus darüberbaut, verliert sie; eine Sprengung bringt sie ins Inventar. Der Gegner stellt keine auf.
 - Am ersten Abend jedes Spielstarts sagt ein Hinweis, dass Fackeln Licht machen und freie Leute nahe am Lager bleiben, aber nur, solange keine Fackel steht.
 - Auf die Arbeit wirkt nur die Nacht: Freie Leute suchen sie sich dann zuerst nahe am Lager (2b). Am Kampf ändern Tageszeit und Dunkelheit nichts.
 - **Unter der Erde ist es dunkel.** In Treppe und Stollen nimmt das Licht hinter dem letzten Stück Himmel über fünf Blöcke ab. Tief unten ist es zu

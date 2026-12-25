@@ -227,7 +227,7 @@ func show_village(village: Village) -> void:
 		village.research.milestone.connect(func(title: String, points: int) -> void:
 			Sounds.ui("milestone")
 			show_hint("Ziel geschafft: %s! +%d Forschungspunkte" % [title, points], 4.0))
-	inventory_window.setup_crafting(GameData.load_game(GameData.RECIPES_PATH), _buildings, village.research)
+	inventory_window.setup_crafting(GameData.load_game(GameData.RECIPES_PATH), _buildings, village.research, village)
 	inventory_window.hint.connect(show_hint)
 	convert_window.setup(village, _inventory, _items)
 	enchant_window.setup(village, _inventory, _items, _enchantments, _picture_of("enchanting"))

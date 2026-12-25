@@ -82,20 +82,20 @@ func test_advance_to_iron_age() -> void:
 	_research.age = 4
 	assert_str(_research.advance_problem(_village, _inventory)).is_equal("Letztes Zeitalter erreicht")
 	_research.age = 3
-	assert_str(_research.mine_problem(GameData.load_json(GameData.BLOCKS_PATH)["crystal_ore"])).is_equal("Braucht Eisenwerkzeug")
+	assert_str(_research.mine_problem(GameData.load_json(GameData.BLOCKS_PATH)["crystal_ore"])).is_equal("Braucht die Forschung „Eisenwerkzeug“ (R)")
 
 
 func test_mine_and_building_problems() -> void:
 	var ore := {"age": 2, "required_tool": "stone_tools"}
 	assert_str(_research.mine_problem(ore)).is_equal("Ab Bronzezeit")
 	_research.age = 2
-	assert_str(_research.mine_problem(ore)).is_equal("Braucht Steinwerkzeug")
+	assert_str(_research.mine_problem(ore)).is_equal("Braucht die Forschung „Steinwerkzeug“ (R)")
 	assert_str(_research.mine_problem(ore, false)).is_empty()  # die Figur: Zeitalter ja, Werkzeug-Forschung nein
 	_research.researched["stone_tools"] = true
 	assert_str(_research.mine_problem(ore)).is_empty()
 	assert_str(_research.mine_problem({"age": 1, "required_tool": "none"})).is_empty()
 	assert_str(_research.building_problem({"age": 3})).starts_with("Ab ")
-	assert_str(_research.building_problem({"age": 2, "requires_tech": "fire"})).is_equal("Braucht Feuer")
+	assert_str(_research.building_problem({"age": 2, "requires_tech": "fire"})).is_equal("Braucht die Forschung „Feuer“ (R)")
 	assert_str(_research.building_problem({"age": 1})).is_empty()
 
 

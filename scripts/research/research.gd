@@ -198,7 +198,7 @@ func mine_problem(block_data: Dictionary, needs_tech: bool = true) -> String:
 		return "Ab " + age_name(block_age)
 	var tool: String = String(block_data.get("required_tool", "none"))
 	if needs_tech and tool != "none" and not researched.has(tool):
-		return "Braucht " + _tech_name(tool)
+		return _tech_problem(tool)
 	return ""
 
 
@@ -209,11 +209,16 @@ func building_problem(building_data: Dictionary) -> String:
 		return "Ab " + age_name(building_age)
 	var tech: String = String(building_data.get("requires_tech", ""))
 	if not tech.is_empty() and not researched.has(tech):
-		return "Braucht " + _tech_name(tech)
+		return _tech_problem(tech)
 	return ""
 
 
-## Alle diese Forschungen, die noch fehlen, z. B. „Braucht Steinwerkzeug und Feuer“.
+## Außerhalb des Forschungsfensters: Hier muss man sehen, dass eine Forschung gemeint ist und mit welcher Taste man hinkommt.
+func _tech_problem(id: String) -> String:
+	return Controls.fill("Braucht die Forschung „%s“ ({research})" % _tech_name(id))
+
+
+## Alle diese Forschungen, die noch fehlen, fürs Forschungsfenster selbst: „Braucht Steinwerkzeug und Feuer“.
 func _requires_problem(ids: Array) -> String:
 	var lacking: Array = ids.filter(func(id: String) -> bool: return not researched.has(id)).map(_tech_name)
 	return "" if lacking.is_empty() else "Braucht " + listed(lacking)

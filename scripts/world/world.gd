@@ -185,7 +185,7 @@ func _ready() -> void:
 			var rest: int = _player.inventory.add(item_id, int(start_items[item_id]))
 			if rest > 0:
 				_village.add_stock(item_id, rest)
-				note = "Rucksack voll: Deine Start-Ausrüstung liegt im Dorf-Vorrat"
+				note = "Inventar voll: Deine Start-Ausrüstung liegt im Dorf-Vorrat"
 		if not Equipment.ranged_of(_player.inventory.get_selected(), items).is_empty():
 			_player.inventory.select_empty()  # mit dem Bogen in der Hand schießt die Maustaste immer: So fiele kein Baum
 	elif not incomplete:

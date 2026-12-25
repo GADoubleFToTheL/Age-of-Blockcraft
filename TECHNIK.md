@@ -269,7 +269,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   - Knöpfe im Spiel haben `FOCUS_NONE`, sonst drückt die Leertaste (Springen) sie. Auf dem Startbildschirm und in den Einstellungen darüber wandert der goldene Rand (`focus`
     in `theme.tres`) mit den Pfeiltasten, ein gewählter Regler füllt sich golden. Der helle Rand des großen Knopfs gehört zu seinem Brett. Lange Texte rollen dort mit den Pfeiltasten (`MainMenu._unhandled_input`).
   - `ItemSlot`: ein Feld mit Bild und Zahl. `show_ghost(id, items)` zeigt den Gegenstand nur blass, ohne Zahl: So liegt ein angeklicktes Rezept im Raster und so stehen
-    Rezepte da, die hier nicht gehen. Die Reihen der Rezepte macht `"group"` in `recipes.json`, Reihenfolge = erstes Auftreten in der Datei. Bis zu zehn Reihen passen.
+    Rezepte da, die hier nicht gehen. Losgelassen meldet Godot die Maustaste dem Feld, auf dem gedrückt wurde: `InventoryWindow._drop` sucht das Feld darunter selbst. Die Reihen der Rezepte macht `"group"` in `recipes.json`, Reihenfolge = erstes Auftreten in der Datei. Bis zu zehn Reihen passen.
     Das Lager zeigt seine Sorten in der Reihenfolge von `items.json`, neun je Reihe. Was ausgeht, bleibt blass stehen, bis es zugeht: Sonst nähme der nächste Klick die Sorte daneben.
   - **Forschung, Magie, Klasse** (`research_tree.gd`) und **Ziele** (`goals_window.gd`) sind Seiten eines Fensters, alle 1128 × 624, sonst sprängen die Reiter (`ResearchTree.tabs`)
     unter der Maus weg. Die Seite wechselt `Player._show_page`. `layout` stellt je Zeitalter (Klasse: Stufe) eine Spalte auf, Folgen eingerückt unter ihrer Voraussetzung, sonst in der Reihenfolge der Datei. Es passen

@@ -13,7 +13,7 @@ const DEMOLISH_HEIGHT: float = 52.0  ## … und so hoch wie die Frage mit ihren 
 const TEXT_WIDTH: float = 616.0  ## Punkte: So passt jeder Satz aus buildings.json in eine Zeile, und der Kasten „Nächster Schritt“ daneben
 const COLUMNS: int = 4
 const GAP: float = 8.0  ## zwischen zwei Kacheln
-const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 112)  ## So füllen vier die Breite
+const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 130)  ## So füllen vier die Breite, und ein Grund hat zwei Zeilen Platz
 const PORTRAIT: float = 64.0
 ## "opens" -> wofür es die Hände der Figur braucht: Aus der Karte geht es nicht.
 const ON_SITE: Dictionary = {"stock": "Rohstoffe herausnehmen", "crafting": "Herstellen", "enchanting": "Verzaubern", "convert": "Umwandeln"}
