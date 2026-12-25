@@ -8,6 +8,8 @@ class Driver extends "res://_schau/helfer.gd":
 	const FRIST: float = 245.0
 	## Das Heer des Spielers aus dorf.gd (HAEUSER), bis zur Pulverzeit alles
 	const SPIELER: Dictionary = {"clubman": 2, "spearman": 2, "swordsman": 2, "archer": 2, "pistoleer": 2, "machine_gunner": 2, "rocketeer": 1}
+	## Dasselbe ohne Maschinengewehr und Rakete
+	const ZEHN: Dictionary = {"clubman": 2, "spearman": 2, "swordsman": 2, "archer": 2, "pistoleer": 2}
 	## Was der Gegner nach zwei Stunden meist hat (GAME_DESIGN.md, Etappe 16: 12 bis 19 Angreifer mit 1 bis 4 Pistolen), dazu sein Anführer
 	const GEGNER: Dictionary = {"clubman": 8, "spearman": 3, "swordsman": 2, "archer": 2, "pistoleer": 2}
 	## Gemischt wie der Plan in ai.json (30 Soldaten), auf 20 und auf 8 verkleinert
@@ -15,7 +17,8 @@ class Driver extends "res://_schau/helfer.gd":
 	const ACHT: Dictionary = {"clubman": 3, "spearman": 1, "swordsman": 1, "archer": 1, "pistoleer": 1, "machine_gunner": 1}
 	const FAELLE: Array = [  # Angreifer, Verteidiger, Türme neben dem Portal, wem es gehört
 		[ZWANZIG, SPIELER, 0, "Spieler"], [ACHT, SPIELER, 0, "Spieler"], [ZWANZIG, SPIELER, 2, "Spieler"], [ZWANZIG, {}, 0, "Spieler"], [ACHT, {}, 0, "Spieler"],
-		[ZWANZIG, GEGNER, 0, "Gegner"], [ACHT, GEGNER, 0, "Gegner"], [ZWANZIG, GEGNER, 1, "Gegner"]]
+		[ZWANZIG, GEGNER, 0, "Gegner"], [ACHT, GEGNER, 0, "Gegner"], [ZWANZIG, GEGNER, 1, "Gegner"],
+		[ZWANZIG, ZEHN, 0, "Spieler"]]
 	var w: Node; var o: Vector3i
 	func _zahl(name: String, vorgabe: float) -> float:
 		return float(OS.get_environment(name)) if OS.get_environment(name) != "" else vorgabe

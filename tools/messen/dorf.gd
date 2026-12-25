@@ -6,7 +6,7 @@ class Driver extends "res://_schau/helfer.gd":
 	## VERLUST=<Minute>: Dann fallen vier seiner Sammler. Gemeldet wird, wann er wieder so viele hat.
 	## NACHT=1: Freie Leute gehen nachts so weit wie am Tag ("night_reach" in work.json), WALD=<Sekunden> statt "regrow_seconds" in world.json.
 	## SPIELER=1: Gemessen wird das Dorf des Spielers. Ein zweites AiVillage führt es nach _spielerplan, niemand greift an. Von einer Wahl nimmt es
-	## die obere Seite, WAHL=<Kennung der Forschung> die andere. Magie fehlt: Kristall baut nur die Figur ab.
+	## die obere Seite, WAHL=<Kennung der Forschung> die andere. Magie fehlt in diesem Plan.
 	## Am Ende steht für den Tag und jede Nacht, wie oft die Sammler weit weg vom Lager waren.
 	var w: Node; var ai: AiVillage; var en: Village; var raids: int = 0
 	func _count(list: Array, key: String) -> Dictionary:

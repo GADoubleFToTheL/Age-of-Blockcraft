@@ -370,7 +370,7 @@ func _surroundings() -> String:
 func _on_building_placed(building: Building) -> void:
 	_watch_building(building)
 	if building.portal != null and building.village != _village:
-		_tell(building.village.name + ": Ein Großes Portal ist im Bau. Zerstöre es, ehe es läuft!")
+		_warn_of(building)
 	if building.is_finished():
 		_on_building_finished(building)
 	else:
@@ -755,6 +755,13 @@ func _notification(what: int) -> void:
 			Program.quit(get_tree())
 		else:
 			_leave(false)
+
+
+## Der Gegner baut ein Portal. Wer gerade selbst baut oder eben besiegt wurde, erfährt es gleich danach.
+func _warn_of(site: Building) -> void:
+	while is_instance_valid(site) and not site.is_finished() \
+			and not _tell(site.village.name + ": Ein Großes Portal ist im Bau. Zerstöre es, ehe es läuft!"):
+		await get_tree().create_timer(1.0, false).timeout
 
 
 ## Ein Portal ist eingeschaltet. Wie lange es noch stehen muss, steht oben links (Hud).

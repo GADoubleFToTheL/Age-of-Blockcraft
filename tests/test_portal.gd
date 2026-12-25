@@ -48,14 +48,19 @@ func _start(mode: String = "normal", load_save: bool = false) -> void:
 
 ## Ein fertiges Portal, geschenkt.
 func _place(village: Village) -> Portal:
+	var building: Building = _site(village)
+	building.add_work(9999.0)
+	return building.portal
+
+
+func _site(village: Village) -> Building:
 	var data: Dictionary = (_world._buildings_data["great_portal"] as Dictionary).duplicate()
 	data.erase("cost")
 	var x: int = 20 if village == _own else 160
 	var at := Vector3i(x, _world._world_access.generator.get_height(x, 10) + 1, 10)
 	var building: Building = BuildMode.place("great_portal", data, at, village, null, null, _world.get_node("Buildings"), true)
 	_world._on_building_placed(building)
-	building.add_work(9999.0)
-	return building.portal
+	return building
 
 
 func _hud() -> Hud:
@@ -245,6 +250,18 @@ func test_the_enemy_uses_it_like_the_player() -> void:
 	assert_bool(_foe.units[0].is_attacking()).is_false()
 	_world._ai.think()
 	assert_object(_foe.units[0].foe()).is_same(Portal.running(_own).building)
+
+
+## Wer gerade selbst baut oder eben besiegt wurde, bekommt sonst keine Meldungen. Diese kommt gleich danach.
+func test_the_site_of_the_enemy_is_told_later_if_need_be() -> void:
+	_start()
+	var text: String = "%s: Ein Großes Portal ist im Bau. Zerstöre es, ehe es läuft!" % _foe.name
+	_world._player.untargetable = true
+	_site(_foe)
+	assert_str(_hud()._hint.text).is_not_equal(text)
+	_world._player.untargetable = false
+	await await_millis(1200)
+	assert_str(_hud()._hint.text).is_equal(text)
 
 
 func test_the_portal_of_the_enemy_can_be_destroyed() -> void:
