@@ -352,6 +352,37 @@ func test_at_night_free_people_stay_near_the_storehouse() -> void:
 		assert_that(goes_to.call(0.5, Vector3.ZERO, 0)).is_equal(tree)  # sonst nichts zu tun: lieber weit weg als herumstehen
 
 
+## Auch eine Treppe zählt nachts nur, wenn sie nahe am Lager liegt. Eine weit draußen bleibt bis zum Morgen, wie sie ist.
+func test_at_night_stairs_far_out_wait_for_the_morning() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	for x: int in range(-50, 51):
+		for z: int in range(-50, 51):
+			world.cells[Vector3i(x, -1, z)] = "stone"
+	var village: Village = _village(WORK.merged({"wanted_stock": {"tin_ore": 10, "stone": 40, "clay": 20}, "dig_stairs_for": ["tin_ore", "stone"],
+		"max_stair_steps": 16}, true))
+	village.stock = {"stone": 10, "clay": 10}  # am meisten fehlt Zinn, dann Stein
+	_building(village, Vector3i(-1, 0, -1), false)
+	var unit: Villager = _unit(village, DIGGER.merged({"jobs": {"stone": {"method": "quarry", "blocks": ["stone", "tin_ore", "clay"]}}}, true),
+		Vector3.ZERO, world)
+	var clay := Vector3i(0, -1, 5)
+	world.cells[clay] = "clay"
+	village.planner.known = {Vector2i(0, 5): [[clay, "clay"]]}
+	var goes_to := func(night_reach: float) -> Vector3i:
+		village.night_reach = night_reach
+		unit._find_work()
+		return unit._target if unit._state == Villager.State.WALK else Vector3i.ZERO
+	assert_that(goes_to.call(0.5)).is_equal(Vector3i(7, -1, 0))  # seine erste Treppe beginnt sechs Blöcke vom Lager
+	unit._quarry_step = 0
+	unit._quarry_count = 48  # die 49. beginnt 30 Blöcke weit weg und 36 zur Seite
+	assert_that(goes_to.call(0.5)).is_equal(clay)
+	assert_that(goes_to.call(1.0)).is_equal(Vector3i(31, -1, 36))
+	unit._quarry_step = 12  # so tief gräbt er nur für Zinn
+	world.cells[Vector3i(42, -12, 36)] = "tin_ore"
+	assert_that(goes_to.call(0.5)).is_equal(clay)
+	village.planner.known = {}
+	assert_that(goes_to.call(0.5)).is_equal(Vector3i(42, -12, 36))  # sonst nichts zu tun: Er gräbt da weiter, wo er war
+
+
 func test_free_villager_digs_up_a_known_deposit() -> void:
 	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
 	world.cells = {Vector3i(5, -1, 0): "grass", Vector3i(5, -2, 0): "clay", Vector3i(5, -2, 1): "clay", Vector3i(5, 0, 0): "log"}
