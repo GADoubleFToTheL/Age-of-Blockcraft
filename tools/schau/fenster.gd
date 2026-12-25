@@ -46,7 +46,7 @@ class Driver extends "res://_schau/helfer.gd":
 		await _page("05_figur")
 		var hud: Hud = player._hud
 		var windows: Dictionary = {"06_inventar": hud.inventory_window, "08_forschung": hud.research_tree, "09_magie": hud.magic_tree,
-			"10_klasse": hud.class_tree, "11_runentisch": hud.enchant_window, "12_lager": hud.stock_window, "15_menue": hud.pause_menu}
+			"10_klasse": hud.class_tree, "10_ziele": player._goals, "11_runentisch": hud.enchant_window, "12_lager": hud.stock_window, "15_menue": hud.pause_menu}
 		for name: String in windows:
 			player._set_window(windows[name]); await _page(name)
 		await _settings("15")  # das Esc-Menü ist noch offen

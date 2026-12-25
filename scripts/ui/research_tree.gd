@@ -9,7 +9,7 @@ extends Control
 signal page_chosen(id: String)  ## Klick auf einen anderen Reiter (PAGES)
 signal advanced  ## Klick auf „Aufsteigen“ hat geklappt; Research.changed war schon
 
-const PAGES: Dictionary[String, String] = {"research": "Forschung", "magic": "Magie", "class_tree": "Klasse"}
+const PAGES: Dictionary[String, String] = {"research": "Forschung", "magic": "Magie", "class_tree": "Klasse", "goals": "Ziele"}  ## Ziele: GoalsWindow
 const WINDOW := Vector2(1128, 624)  ## mehr passt nicht in 1152 × 648 Punkte
 const AREA := Vector2(1076, 488)  ## davon innen frei, über der Zeile mit der Erklärung
 const TILE := Vector2(240, 52)  ## ab fünf Spalten werden sie schmaler

@@ -194,8 +194,9 @@ Punkte gibt es durch:
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
 
 Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
-stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte. **Forschung, Magie und Klasse** sind Reiter eines Fensters,
-die Tasten `R`, `M` und `K` führen direkt zu ihrer Seite.
+stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte. **Forschung, Magie, Klasse und Ziele** sind Reiter eines
+Fensters, die Tasten `R`, `M` und `K` führen direkt zu ihrer Seite. **Ziele** zeigt alle Meilensteine mit Haken, Punkten und Stand („12/50“) und
+darüber, was im laufenden Zeitalter neu ist (`"news"` in `ages.json`). Abzuholen ist dort nichts, die Punkte kommen von selbst.
 
 ## 6a. Herstellen, Werkzeug und Waffen der Figur
 

@@ -289,10 +289,11 @@ func test_the_running_game_follows() -> void:
 	assert_object(player._window).is_same(hud.inventory_window)
 	await _press(KEY_N)
 	assert_object(player._window).is_null()
-	# Reiter im Tuch der Forschung: Die andere Seite geht auf, und ihre eigene Taste schließt sie.
+	# Reiter im Tuch der Forschung: Die andere Seite geht auf, und ihre eigene Taste schließt sie. „Ziele“ hat keine, dort ist es die der Forschung.
 	await _press(KEY_H)
 	assert_object(player._window).is_same(hud.research_tree)
-	for page: Array in [[hud.research_tree, "class_tree", hud.class_tree, KEY_U], [hud.research_tree, "magic", hud.magic_tree, KEY_L]]:
+	for page: Array in [[hud.research_tree, "class_tree", hud.class_tree, KEY_U], [hud.research_tree, "magic", hud.magic_tree, KEY_L],
+			[hud.magic_tree, "goals", player._goals, KEY_H], [player._goals, "class_tree", hud.class_tree, KEY_U]]:
 		player._set_window(page[0], "research")
 		var tab: Array = page[0]._frame.head.find_children("*", "Button", true, false).filter(func(one: Button) -> bool: return one.text == ResearchTree.PAGES[page[1]])
 		(tab[0] as Button).pressed.emit()

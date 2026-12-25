@@ -58,6 +58,13 @@ func test_every_window_fits_the_smallest_screen() -> void:
 		hud.add_child(tree)
 		tree.setup(village, inventory, items, Hero.new(classes, class_id, items))
 		await _check(tree, "open", true)
+	village.enemies = [Village.new(10)]  # nur mit Gegner gibt es alle Ziele
+	village.research.age = 2  # ab hier stehen darüber drei Zeilen zum Zeitalter
+	village.counts = {"block": 999, "enemy": 49}
+	var goals := GoalsWindow.new()
+	hud.add_child(goals)
+	goals.setup(village, GameData.load_json(GameData.MILESTONES_PATH), true)
+	await _check(goals, "open", true)
 
 
 ## Oben links: Zeitalter, Punkte und Leute in einer Zeile, darunter der Vorrat als Bilder mit Zahl. Leeres fehlt, nichts läuft aus dem Bild.
