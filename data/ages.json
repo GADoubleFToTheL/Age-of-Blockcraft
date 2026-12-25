@@ -47,8 +47,8 @@
 		"name": "Pulverzeit",
 		"icon": "items/gunpowder",
 		"number": 5,
-		"advance_cost": { "wood": 200, "stone": 150, "iron": 20 },
-		"required_techs": ["iron_tools"],
+		"advance_cost": { "wood": 200, "stone": 500, "iron": 25 },
+		"required_techs": ["iron_tools", "castles"],
 		"news": [
 			{ "icon": "items/sulfur", "text": "Schwefel abbauen. Die Bronze-Spitzhacke reicht." },
 			{ "icon": "icons/buildings/powder_mill", "text": "„Schusswaffen“: Pulvermühle und Pistolenschützen." },

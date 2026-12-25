@@ -158,7 +158,7 @@
 	"swordsman": {
 		"name": "Schwertkämpfer",
 		"icon": "icons/units/swordsman",
-		"description": "Stark im Nahkampf und gepanzert. Schwach gegen Schusswaffen.",
+		"description": "Stark im Nahkampf und gepanzert. Schwach gegen Armbrust und Maschinengewehr.",
 		"age": 3,
 		"requires_tech": "iron_tools",
 		"cost": {
@@ -198,7 +198,7 @@
 		"attack_range": 12.0,
 		"attack_cooldown": 1.8,
 		"ranged": {
-			"projectile_speed": 20.0,
+			"projectile_speed": 45.0,
 			"hit_radius": 0.8,
 			"model": "arrow",
 			"sound": "bow",
@@ -212,10 +212,68 @@
 		"model": "archer",
 		"weapon": "bow"
 	},
+	"crossbowman": {
+		"name": "Armbrustschütze",
+		"icon": "icons/units/crossbowman",
+		"description": "Schlägt durch jede Rüstung: gut gegen Ritter und Schwertkämpfer. Lädt langsam.",
+		"age": 4,
+		"requires_tech": "crossbows",
+		"cost": {
+			"wood": 20,
+			"iron": 5
+		},
+		"train_time": 30.0,
+		"trained_in": "castle",
+		"health": 55.0,
+		"damage": 26.0,
+		"armor": 0.0,
+		"attack_range": 13.0,
+		"attack_cooldown": 3.0,
+		"ranged": {
+			"projectile_speed": 40.0,
+			"hit_radius": 0.8,
+			"model": "arrow",
+			"length": 0.6,
+			"sound": "crossbow",
+			"lands": "arrow_hit"
+		},
+		"sight": 15.0,
+		"speed": 4.0,
+		"mining_speed": 0.3,
+		"reach": 5.0,
+		"color": "#6a6f4a",
+		"model": "crossbowman",
+		"weapon": "crossbow"
+	},
+	"knight": {
+		"name": "Ritter",
+		"icon": "icons/units/knight",
+		"description": "Pfeile und Maschinengewehre prallen fast ab. Schwach gegen Armbrust und Pistole.",
+		"age": 4,
+		"requires_tech": "castles",
+		"cost": {
+			"iron": 12,
+			"wood": 10
+		},
+		"train_time": 40.0,
+		"trained_in": "castle",
+		"health": 140.0,
+		"damage": 12.0,
+		"armor": 6.0,
+		"attack_range": 1.6,
+		"attack_cooldown": 1.2,
+		"sight": 12.0,
+		"speed": 3.4,
+		"mining_speed": 0.3,
+		"reach": 5.0,
+		"color": "#a7adb6",
+		"model": "knight",
+		"weapon": "iron_sword"
+	},
 	"pistoleer": {
 		"name": "Pistolenschütze",
 		"icon": "icons/units/pistoleer",
-		"description": "Schnell und nah dran: gut gegen Raketenschützen, schwach gegen MG-Schützen.",
+		"description": "Schnell und nah dran: gut gegen Ritter und Raketen, schwach gegen MG-Schützen.",
 		"age": 5,
 		"requires_tech": "firearms",
 		"cost": {
@@ -247,7 +305,7 @@
 	"machine_gunner": {
 		"name": "MG-Schütze",
 		"icon": "icons/units/machine_gunner",
-		"description": "Hält ganze Trupps auf, läuft aber langsam. Gut gegen Pistolenschützen.",
+		"description": "Hält ganze Trupps auf, läuft aber langsam. Seine Kugeln prallen an Rittern ab.",
 		"age": 5,
 		"requires_tech": "machine_guns",
 		"cost": {
@@ -279,7 +337,7 @@
 	"rocketeer": {
 		"name": "Raketenschütze",
 		"icon": "icons/units/rocketeer",
-		"description": "Gegen Gebäude und dichte Trupps. Aus der Nähe wehrlos: Stell jemanden davor.",
+		"description": "Gegen Gebäude und dichte Trupps. Aus der Nähe wehrlos: Stell Ritter davor.",
 		"age": 5,
 		"requires_tech": "rocketry",
 		"cost": {

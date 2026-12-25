@@ -452,6 +452,8 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
 	window.add_child(hud)
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	while buildings.size() < 19:  # so viele werden es bis zum Ende des Fahrplans
+		buildings["later_%d" % buildings.size()] = buildings["stone_house"]
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	var village := Village.new(10)
 	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)

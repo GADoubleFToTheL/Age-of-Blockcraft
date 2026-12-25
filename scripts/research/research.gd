@@ -7,7 +7,7 @@ signal changed  ## nicht bei jedem Bruchteil eines Punkts, erst wenn sich die ga
 signal milestone(title: String, points: int)
 
 ## Werte, die Forschung ändern kann ("stat" in techs.json).
-## luck, move_speed und armor kommen bisher nur von Ausrüstung und Verzauberungen (data/items.json, data/enchantments.json).
+## luck und move_speed kommen bisher nur von Ausrüstung und Verzauberungen (data/items.json, data/enchantments.json).
 ## tower_damage: Schaden der Türme. toughness: So viel mal mehr halten alle Gebäude aus, ihre Lebenszahl bleibt.
 const STATS: Array[String] = ["mining_speed", "carry_capacity", "unit_speed", "population", "build_speed", "research_speed",
 	"luck", "move_speed", "damage", "armor", "tower_damage", "toughness"]

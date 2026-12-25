@@ -141,6 +141,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   hinter Blöcken steht, Häuser zählen nicht. Wer weiterläuft, weicht aus, wie bei jedem Pfeil. Ohne Ziel sieht er nur zweimal je Sekunde nach. Wen er erreicht,
   sagt `Building.covers`: Danach richten sich auch die Angreifer (`AiVillage._command_soldiers`), sie nehmen sich zuerst den Turm vor. Jeder Turm fängt
   versetzt an (`_towers`) und zählt mit `+=` weiter: Werden zwei zugleich fertig, schießen sie nie im selben Bild. Im Spielstand steht davon nichts.
+  Auch die Burg ist so ein Turm: Sie schießt genauso, bildet nebenbei aus und kostet mangels `"population"` keinen Platz.
 - **Tore:** Jedes Haus mit `"passage"` in `data/buildings.json` (erste und letzte offene Spalte über die Breite) ist ein Tor. Fertig besteht es aus drei festen
   Kästen (Pfeiler, Sturz) und einem eigenen Körper im Durchgang (`_make_passage`) auf Ebene 8 (Tore des Spielers) oder 16 (Tore seiner Gegner, `is_foe`). Wer
   woran stößt, sagt `Building.mask_of`: jedes Volk nur an fremde. Als Baustelle ist der ganze Kasten zu (`_show_progress`). Für die Wegsuche lässt

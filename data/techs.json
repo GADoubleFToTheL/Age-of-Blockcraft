@@ -194,7 +194,7 @@
 		"cost": { "stone": 150, "flint": 20 },
 		"requires": [],
 		"choice": "iron",
-		"description": "Türme machen 50 % mehr Schaden, alle Gebäude halten 50 % mehr aus.",
+		"description": "Türme und Burg machen 50 % mehr Schaden, alle Gebäude halten 50 % mehr aus.",
 		"effects": [
 			{ "stat": "tower_damage", "op": "mul", "value": 1.5 },
 			{ "stat": "toughness", "op": "mul", "value": 1.5 }
@@ -212,6 +212,41 @@
 		"description": "Deine Soldaten und du machen 20 % mehr Schaden.",
 		"effects": [
 			{ "stat": "damage", "op": "mul", "value": 1.2 }
+		]
+	},
+	"castles": {
+		"name": "Burgenbau",
+		"icon": "icons/buildings/castle",
+		"category": "building",
+		"age": 4,
+		"points": 110,
+		"cost": { "stone": 200, "wood": 40 },
+		"requires": ["stone_houses"],
+		"description": "Die Burg schießt auf Angreifer und bildet Ritter aus.",
+		"effects": []
+	},
+	"crossbows": {
+		"name": "Armbrüste",
+		"icon": "items/crossbow",
+		"category": "military",
+		"age": 4,
+		"points": 150,
+		"cost": { "wood": 40, "flint": 30 },
+		"requires": ["castles"],
+		"description": "Ihre Pfeile schlagen durch jede Rüstung.",
+		"effects": []
+	},
+	"plate_armor": {
+		"name": "Plattenrüstung",
+		"icon": "items/plate_armor",
+		"category": "military",
+		"age": 4,
+		"points": 150,
+		"cost": { "iron": 25 },
+		"requires": ["castles"],
+		"description": "Alle im Dorf bekommen 1 Rüstung mehr, auch du.",
+		"effects": [
+			{ "stat": "armor", "op": "add", "value": 1 }
 		]
 	},
 	"rune_lore": {

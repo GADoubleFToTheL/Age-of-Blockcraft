@@ -330,6 +330,42 @@
 		"foundation": "dirt",
 		"opens": "training"
 	},
+	"castle": {
+		"name": "Burg",
+		"icon": "icons/buildings/castle",
+		"description": "Bildet Ritter und Armbrustschützen aus. Schießt {range} Blöcke weit auf Angreifer.\nEine Burg je Dorf.",
+		"age": 4,
+		"requires_tech": "castles",
+		"cost": {
+			"stone": 350,
+			"wood": 60,
+			"iron": 10
+		},
+		"health": 2500.0,
+		"build_time": 60.0,
+		"size": [
+			6,
+			5,
+			5
+		],
+		"color": "#8f8a84",
+		"model": [{"part": "castle"}],
+		"light": {"at": [0.0, 1.5, 2.9], "color": "#ffb870", "energy": 2.0, "range": 8.0},
+		"foundation": "stone",
+		"opens": "training",
+		"limit": 1,
+		"damage": 8.0,
+		"attack_range": 16.0,
+		"attack_cooldown": 0.8,
+		"ranged": {
+			"at": [0.0, 4.9, 1.3],
+			"projectile_speed": 24.0,
+			"hit_radius": 0.8,
+			"model": "arrow",
+			"sound": "bow",
+			"lands": "arrow_hit"
+		}
+	},
 	"watchtower": {
 		"name": "Wachturm",
 		"icon": "icons/buildings/watchtower",
