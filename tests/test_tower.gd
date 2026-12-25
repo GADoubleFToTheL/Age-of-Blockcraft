@@ -1,0 +1,170 @@
+extends GdUnitTestSuite
+## Wachturm: Er schießt auf den nächsten Angreifer, den er sieht, nie auf Häuser, und sein Wächter braucht einen Platz im Dorf.
+
+const TOWER: Dictionary = {"size": [2, 5, 2], "health": 400.0, "build_time": 15.0, "population": -1, "damage": 5.0, "attack_range": 14.0,
+	"attack_cooldown": 2.0, "ranged": {"at": [-0.3, 4.0, 1.2], "projectile_speed": 24.0, "hit_radius": 0.8}}
+const SOLDIER: Dictionary = {"health": 40.0, "damage": 4.0, "sight": 12.0}
+const FRAME: float = 1.0 / 60.0
+
+
+## Welt ohne Gelände, nur mit einer Wand. Zählt, wie oft jemand Ausschau hält.
+class WallWorld extends WorldAccess:
+	var wall := AABB()
+	var looks: int = 0
+
+	func _init(terrain: VoxelTerrain) -> void:
+		super(terrain, null, {}, WorldGenerator.new())
+
+	func raycast(from: Vector3, direction: Vector3, max_distance: float, _through_trees: bool = false) -> VoxelRaycastResult:
+		looks += 1
+		return VoxelRaycastResult.new() if wall.has_volume() and wall.intersects_segment(from, from + direction * max_distance) != null else null
+
+
+var _world: WallWorld
+var _village: Village
+var _enemy: Village
+
+
+func before_test() -> void:
+	_world = WallWorld.new(auto_free(VoxelTerrain.new()))
+	_village = Village.new(50)
+	_enemy = Village.new(50)
+	_village.enemies = [_enemy]
+
+
+func after_test() -> void:
+	_arrows()
+
+
+func _building(village: Village, id: String, data: Dictionary, corner: Vector3i, as_site: bool = false, turn: int = 0) -> Building:
+	var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(building)
+	building.setup(id, data, corner, as_site, village, turn)
+	village.buildings.append(building)
+	return building
+
+
+func _tower(corner: Vector3i = Vector3i.ZERO, as_site: bool = false, turn: int = 0) -> Building:
+	return _building(_village, "watchtower", TOWER, corner, as_site, turn)
+
+
+func _attacker(at: Vector3) -> Villager:
+	var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	add_child(unit)
+	unit.global_position = at
+	unit.setup(SOLDIER, "", null, _enemy)
+	_enemy.units.append(unit)
+	return unit
+
+
+## Lässt den Turm seconds lang Ausschau halten. Jeder Pfeil kommt sofort an. Gibt zurück, von wo sie losflogen.
+func _watch(tower: Building, seconds: float, step: float = FRAME) -> Array[Vector3]:
+	var starts: Array[Vector3] = []
+	for i: int in roundi(seconds / step):
+		tower.tick_tower(step, _world)
+		starts.append_array(_arrows())
+	return starts
+
+
+## Bringt alle Pfeile ans Ziel und räumt sie weg.
+func _arrows() -> Array[Vector3]:
+	var starts: Array[Vector3] = []
+	for child: Node in get_children():
+		if child is Arrow:
+			starts.append((child as Arrow).global_position)
+			(child as Arrow)._process(9.0)
+			child.free()
+	return starts
+
+
+func test_the_tower_hits_the_nearest_attacker_and_no_house() -> void:
+	var tower: Building = _tower()
+	var house: Building = _building(_enemy, "hut", {"size": [3, 2, 3], "health": 200.0}, Vector3i(3, 0, 0))
+	var far: Villager = _attacker(Vector3(12, 0, 1))
+	var near: Villager = _attacker(Vector3(-8, 0, 1))
+	assert_int(_watch(tower, 4.0).size()).is_equal(2)  # der erste nach höchstens einer halben Sekunde, dann alle zwei
+	assert_float(near.health).is_equal(30.0)
+	assert_float(far.health).is_equal(40.0)
+	near.take_damage(999.0)
+	_watch(tower, 2.0)
+	assert_float(far.health).is_equal(35.0)
+	assert_float(house.health).is_equal(200.0)
+	assert_float(tower.health).is_equal(400.0)
+
+
+func test_the_tower_shoots_neither_through_blocks_nor_out_of_range_nor_as_a_site() -> void:
+	var tower: Building = _tower(Vector3i.ZERO, true)
+	var near: Villager = _attacker(Vector3(5, 0, 1))
+	assert_array(_watch(tower, 5.0)).is_empty()
+	tower.add_work(99.0)
+	_world.wall = AABB(Vector3(3, 0, -9), Vector3(1, 4, 18))  # ein Hügel vor dem Nächsten, höchstens so hoch wie die Krone
+	assert_array(_watch(tower, 5.0)).is_empty()
+	var behind: Villager = _attacker(Vector3(-13, 0, 1))
+	_watch(tower, 1.0)
+	assert_float(near.health).is_equal(40.0)
+	assert_float(behind.health).is_equal(35.0)  # den Nächsten sieht er nicht, also nimmt er den, den er sieht
+	behind.global_position.x = -14.0
+	assert_array(_watch(tower, 5.0)).is_empty()
+	near.global_position.x = 2.5  # vor den Hügel gekommen
+	_watch(tower, 1.0)
+	assert_float(near.health).is_equal(35.0)
+
+
+## Der Pfeil kommt vom Wächter in der Krone, egal wie der Turm steht. Ein Block vor der Krone macht den Turm nicht blind.
+func test_the_arrow_starts_at_the_guard() -> void:
+	_attacker(Vector3(-8, 0, 1))
+	var starts: Array[Vector3] = [Vector3(0.7, 4.0, 2.2), Vector3(2.2, 4.0, 1.3), Vector3(1.3, 4.0, -0.2), Vector3(-0.2, 4.0, 0.7)]
+	for turn: int in 4:
+		var tower: Building = _tower(Vector3i.ZERO, false, turn)
+		_world.wall = AABB(starts[turn], Vector3.ZERO).grow(0.1)
+		assert_vector(_watch(tower, 1.0)[0]).is_equal_approx(starts[turn], Vector3.ONE * 0.001)
+
+
+## Zwei Türme, im selben Augenblick fertig: Schössen sie im selben Bild, klänge es wie einer. Auch bei wenigen Bildern je Sekunde
+## schießt jeder alle zwei Sekunden.
+func test_two_towers_never_shoot_at_once() -> void:
+	var towers: Array[Building] = [_tower(), _tower(Vector3i(0, 0, 4))]
+	var foe: Villager = _attacker(Vector3(-8, 0, 1))
+	for step: float in [FRAME, 0.15]:
+		var shots: Array[int] = [0, 0]
+		for i: int in roundi(60.0 / step):
+			foe.health = 40.0
+			var fired: Array = towers.map(func(tower: Building) -> int: return _watch(tower, step, step).size())
+			assert_int(fired[0] + fired[1]).is_less_equal(1)
+			shots[0] += fired[0]
+			shots[1] += fired[1]
+		assert_array(shots).is_equal([30, 30])
+
+
+## Ohne Ziel sieht er nur zweimal je Sekunde nach: Sonst kosteten zwölf Türme in einem großen Dorf in jedem Bild Zeit.
+func test_an_idle_tower_looks_twice_a_second() -> void:
+	var tower: Building = _tower()
+	_attacker(Vector3(-8, 0, 1))
+	_world.wall = AABB(Vector3(-4, 0, -9), Vector3(1, 9, 18))
+	assert_array(_watch(tower, 10.0)).is_empty()
+	assert_int(_world.looks).is_equal(20)
+
+
+## Der Wächter braucht seinen Platz ab der Baustelle, die Hütte bringt ihren erst, wenn sie steht. Ist das Dorf voll, geht kein Turm.
+func test_the_guard_needs_a_place() -> void:
+	const HUT: Dictionary = {"size": [3, 2, 3], "build_time": 10.0, "population": 2}
+	var village := Village.new(50)
+	village.research = Research.new({}, {"stone": {"number": 1, "population": 2}}, {})
+	village.units.append(auto_free(Node3D.new()))
+	assert_str(BuildMode.limit_problem("watchtower", TOWER, village)).is_empty()
+	var tower: Building = _building(village, "watchtower", TOWER, Vector3i.ZERO, true)
+	assert_int(village.population_limit()).is_equal(1)
+	for problem: String in [BuildMode.limit_problem("watchtower", TOWER, village), village.room_problem()]:
+		assert_str(problem).is_equal("Kein Platz (1 von 1) – bau eine Hütte")
+	var mode: BuildMode = auto_free(BuildMode.new())  # wer ihn noch im Bau-Modus hat, liest es dort
+	mode._village = village
+	mode.building_id = "watchtower"
+	assert_str(mode._find_problem(TOWER, Vector3i(2, 5, 2))).is_equal("Kein Platz (1 von 1) – bau eine Hütte")
+	assert_str(BuildMode.limit_problem("hut", HUT, village)).is_empty()  # die hilft ja
+	var hut: Building = _building(village, "hut", HUT, Vector3i(9, 0, 0), true)
+	assert_int(village.population_limit()).is_equal(1)
+	hut.add_work(99.0)
+	assert_int(village.population_limit()).is_equal(3)
+	assert_str(BuildMode.limit_problem("watchtower", TOWER, village)).is_empty()
+	tower.demolish()
+	assert_int(village.population_limit()).is_equal(4)

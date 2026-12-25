@@ -6,7 +6,7 @@ extends CanvasLayer
 signal building_chosen(id: String)
 
 const HINT_SECONDS: float = 2.0
-const TILE := Vector2(110, 92)  ## Kachel der Gebäude-Leiste: Alle elf stehen in 1280 Punkten in einer Reihe
+const TILE := Vector2(110, 92)  ## Kachel der Gebäude-Leiste: Elf passen in 1280 Punkten in eine Reihe, zwanzig in zwei
 const TILE_PICTURE: float = 48.0
 const STOCK_COLUMNS: int = 7  ## so stehen alle 14 Rohstoffe in zwei Reihen
 const STOCK_ICON: float = 32.0  ## kleiner sehen Erde und Holz gleich aus
@@ -197,7 +197,7 @@ static func about_text(data: Dictionary, items: Dictionary) -> String:
 	var work: Dictionary = data.get("recipe", data.get("convert", {}))
 	return String(data.get("description", "")).format({
 		"places": int(data.get("population", 0)), "people": (data.get("spawns", []) as Array).size(),
-		"points": roundi(float(data.get("research_per_second", 0.0)) * 60.0),
+		"points": roundi(float(data.get("research_per_second", 0.0)) * 60.0), "range": roundi(float(data.get("attack_range", 0.0))),
 		"input": BuildMode.cost_text(work.get("input", {}), items), "output": BuildMode.cost_text(work.get("output", {}), items),
 		"seconds": roundi(float(work.get("seconds", 0.0)))})
 
@@ -351,13 +351,19 @@ func _refresh_build_bar() -> void:
 		return
 	var have: Callable = CostRow.stock_of(_village, _inventory)
 	for building_id: String in _tiles:
+		var full: String = BuildMode.limit_problem(building_id, _buildings[building_id], _village)
+		_tiles[building_id].set_state(PictureButton.State.OPEN if full.is_empty() else PictureButton.State.LOCKED, false)
 		_tiles[building_id].show_cost(_buildings[building_id].get("cost", {}), have)
+		if not full.is_empty():
+			_tiles[building_id].show_note(full.get_slice(" (", 0))  # „Kein Platz“; wie viele es sind und was hilft, steht im Kasten
 	if not _pointed.is_empty():
 		var cost: Dictionary = _buildings[_pointed].get("cost", {})
 		var lacking: Dictionary = _village.missing(cost, _inventory)
+		var full: String = BuildMode.limit_problem(_pointed, _buildings[_pointed], _village)
 		_about_cost.show_cost(cost, have)
-		($Bottom/About/Lines/Missing as Label).text = BuildMode.missing_text(lacking, _items)
-		$Bottom/About/Lines/Missing.visible = not lacking.is_empty()
+		_about_cost.visible = full.is_empty()
+		($Bottom/About/Lines/Missing as Label).text = BuildMode.missing_text(lacking, _items) if full.is_empty() else full
+		$Bottom/About/Lines/Missing.visible = not (full.is_empty() and lacking.is_empty())
 
 
 ## Eigener Kasten statt tooltip_text: Godots Hinweis-Kästchen verdeckt die Meldungen unten, und Esc schließt erst nur das Kästchen.

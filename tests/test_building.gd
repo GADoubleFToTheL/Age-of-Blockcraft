@@ -119,8 +119,8 @@ func test_about_text_takes_the_numbers_from_the_data() -> void:
 	var recipe: Dictionary = {"input": {"ore": 2.0, "wood": 1.0}, "output": {"iron": 1.0}, "seconds": 12.0}
 	assert_str(Hud.about_text({"description": "{output} aus {input} in {seconds} s", "recipe": recipe}, items)).is_equal("1 Eisen aus 2 Erz, 1 Holz in 12 s")
 	assert_str(Hud.about_text({"description": "{output} aus {input}", "convert": recipe}, items)).is_equal("1 Eisen aus 2 Erz, 1 Holz")
-	assert_str(Hud.about_text({"description": "{places} Plätze, {people} Leute, {points} FP", "population": 5.0, "spawns": [{}, {}],
-		"research_per_second": 0.2}, items)).is_equal("5 Plätze, 2 Leute, 12 FP")
+	assert_str(Hud.about_text({"description": "{places} Plätze, {people} Leute, {points} FP, {range} Blöcke", "population": 5.0, "spawns": [{}, {}],
+		"research_per_second": 0.2, "attack_range": 14.0}, items)).is_equal("5 Plätze, 2 Leute, 12 FP, 14 Blöcke")
 
 
 func test_no_building_on_wild_plants_only() -> void:
@@ -337,6 +337,30 @@ func test_demolishing_returns_half_and_cancelling_everything() -> void:
 	assert_dict(village.research.reached).is_empty()
 
 
+## Eine Denkerhütte je Dorf, die Baustelle zählt schon. Wer aus einem alten Spielstand zwei hat, behält beide, und beide arbeiten.
+func test_one_study_per_village() -> void:
+	var village: Village = _village()
+	var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	assert_str(BuildMode.limit_problem("study", data["study"], village)).is_empty()
+	var site: Building = _own(village, "study", true)
+	assert_str(BuildMode.limit_problem("study", data["study"], village)).is_equal("Steht schon")
+	var mode: BuildMode = auto_free(BuildMode.new())  # wer sie noch im Bau-Modus hat, liest es dort
+	mode._village = village
+	mode.building_id = "study"
+	assert_str(mode._find_problem(data["study"], Vector3i.ONE)).is_equal("Steht schon")
+	assert_str(BuildMode.limit_problem("hut", data["hut"], village)).is_empty()
+	var old: Building = _own(village, "study")
+	site.add_work(site.build_time())
+	assert_float(village.research_per_second()).is_equal_approx(0.4, 0.0001)
+	site.demolish()
+	assert_str(BuildMode.limit_problem("study", data["study"], village)).is_equal("Steht schon")
+	old.demolish()
+	assert_str(BuildMode.limit_problem("study", data["study"], village)).is_empty()
+	_own(village, "hut")
+	_own(village, "hut")
+	assert_str(BuildMode.limit_problem("hut", data["hut"], village)).is_empty()  # ohne "limit" beliebig viele
+
+
 func test_the_last_storehouse_and_a_house_with_recruits_stay() -> void:
 	var village: Village = _village()
 	var first: Building = _own(village, "storehouse")
@@ -530,7 +554,7 @@ func test_village_colour_touches_only_the_cloth() -> void:
 ## Wie man ein Haus auch dreht: Kollision, Klick-Kasten, gesperrte Spalten und Stehplätze ringsum passen zusammen.
 func test_turned_buildings_fit_together_in_every_direction() -> void:
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
-	assert_int(buildings.size()).is_equal(11)
+	assert_int(buildings.size()).is_equal(12)
 	for id: String in buildings:
 		for turn: int in 4:
 			var house: Building = _turned(id, turn)

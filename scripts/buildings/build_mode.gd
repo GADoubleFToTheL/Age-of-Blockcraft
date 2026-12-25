@@ -194,7 +194,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		Sounds.ui("book_close")
 
 
+## Hat das Dorf davon schon genug ("limit" in buildings.json: so viele je Dorf, Baustellen zählen mit), oder fehlt der Platz für den Wächter
+## ("population" unter 0)? Leer = es geht noch eins. Gilt für die Figur genauso wie für das Gegner-Volk.
+static func limit_problem(id: String, data: Dictionary, village: Village) -> String:
+	if data.has("limit") and village.buildings.filter(func(building: Building) -> bool: return building.building_id == id).size() >= int(data["limit"]):
+		return "Steht schon"
+	var places: int = -int(data.get("population", 0))
+	return "" if places <= 0 or village.has_room_for_unit(places) else village.room_problem()
+
+
 func _find_problem(data: Dictionary, size: Vector3i) -> String:
+	var full: String = limit_problem(building_id, data, _village)
+	if not full.is_empty():
+		return full
 	var lacking: Dictionary = _village.missing(data.get("cost", {}), _inventory)
 	if _village.planner != null:
 		_village.planner.needs = lacking  # was fehlt, holen die freien Dorfbewohner zuerst
@@ -246,6 +258,7 @@ static func place(id: String, data: Dictionary, origin: Vector3i, village: Villa
 	root.add_child(building)
 	building.setup(id, data, origin, as_site, village, turn)
 	village.buildings.append(building)
+	village.changed.emit()  # „Steht schon“ gilt ab der Baustelle; pay hat sich schon davor gemeldet
 	return building
 
 

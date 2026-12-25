@@ -461,7 +461,7 @@ func test_upgrades_change_abilities() -> void:
 	var builder: Player = _player("builder")
 	var helper: Villager = _unit(_own, Vector3(8, 0, 0))
 	builder.abilities.use(1)
-	assert_float(helper.mining_duration(3.0)).is_equal(1.5)  # Vorarbeiter: der Arbeitsrausch reicht bis zu den Leuten
+	assert_float(helper.mining_duration(3.0)).is_equal(1.5)  # Vorbild: der Arbeitsrausch reicht bis zu den Leuten
 
 
 ## Sparsam und Werkzeugpflege entscheiden jedes Mal neu: über viele Schüsse und Schläge nachgezählt.

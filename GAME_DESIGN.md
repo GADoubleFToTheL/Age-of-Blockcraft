@@ -88,6 +88,7 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
 Gilt für dich und das Gegner-Volk gleich:
 - Jeder Sammler und jeder Soldat braucht einen Platz. Anfangs hat ein Dorf 4, jede Hütte bringt 5 dazu, die Forschung
   „Dorfgemeinschaft“ noch einmal 5. Wer gerade ausgebildet wird, hat seinen Platz schon. Der Anführer braucht keinen.
+- Auch der Wächter im Wachturm braucht einen Platz, schon ab der Baustelle. In einem vollen Dorf geht deshalb kein Turm.
 - Jedes fertige Lager bringt zwei Sammler mit. Ist für sie kein Platz, warten sie und kommen, sobald einer frei wird: weil eine
   Hütte fertig ist, durch die Forschung oder weil jemand gefallen ist. Wird das Lager vorher zerstört, kommen sie nicht mehr.
 - Eine Hütte bringt von sich aus niemanden mit, bildet aber Sammler aus: 15 Holz, 15 Sekunden (`gatherer` in `data/units.json`). So ersetzt
@@ -125,8 +126,8 @@ Man muss nicht beides voll ausbauen. Wer stark auf Magie geht, ist in Technik la
 | # | Zeitalter | Neue Blöcke | Gebäude / Einheiten | Schlüssel-Forschungen |
 |---|---|---|---|---|
 | 1 | Steinzeit | Holz, Stein, Erde, Lehm, Feuerstein | Hütte, Lager; Sammler, Keulenkämpfer | Steinwerkzeug, Feuer |
-| 2 | Bronzezeit | Kupfererz, Zinnerz, Bronze, Ziegel | Schmelze, Kaserne; Speerträger | Bronzewerkzeug, Ziegelbau |
-| 3 | Eisenzeit | Eisenerz, Bruchsteinmauer, **Kristallerz** | Schmiede, Turm; Schwertkämpfer, Bogenschütze | Eisenwerkzeug, Mauerbau, *Magie freischalten* |
+| 2 | Bronzezeit | Kupfererz, Zinnerz, Bronze, Ziegel | Schmelze, Kaserne, Wachturm; Speerträger | Bronzewerkzeug, Mauerwerk, Ziegelbau |
+| 3 | Eisenzeit | Eisenerz, Bruchsteinmauer, **Kristallerz** | Schmiede; Schwertkämpfer, Bogenschütze | Eisenwerkzeug, *Magie freischalten* |
 | 4 | Mittelalter | Stahl, Burgstein, Glas | Burg, Belagerungswerkstatt; Ritter, Katapult | Stahl, Rammbock, Armbrust |
 | 5 | Renaissance | Schwefel, Salpeter, Schießpulver, Messing | Pulvermühle, Hafen; Musketier, Kanone | Schießpulver, Feuerwerk *(erste Rakete!)* |
 | 6 | Industrie | Kohle, Koks, Gusseisen, Beton | Fabrik, Kraftwerk, Schienen; Gewehrschütze, Dampfpanzer | Dampfkraft, Elektrizität |
@@ -193,11 +194,21 @@ Einheitentypen** („alle Schwertkämpfer: Schärfe I").
 
 **Forschungsbaum (Taste R):** Forschungen kosten **Forschungspunkte** und etwas Rohstoffe und wirken sofort.
 Punkte gibt es durch:
-- **Forschungsgebäude** (Denkerhütte): Punkte pro Sekunde
-- **Sammeln:** jeder Rohstoff, der im Dorf-Vorrat ankommt, bringt etwas (`research_value` in `items.json`)
-- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 25 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
+- **Denkerhütte:** 12 Punkte je Minute, und jedes Dorf darf nur eine haben (`"limit"` in `buildings.json`, die Baustelle zählt schon). Wer aus
+  einem alten Spielstand mehrere hat, behält sie, und alle arbeiten. Eine neue geht erst, wenn keine mehr steht
+- **Seltenes:** Bronze und Eisen bringen einen halben Punkt, sobald sie im Dorf-Vorrat ankommen, Kristall einen ganzen (`research_value` in
+  `items.json`). Stein, Holz, Lehm, Erde, Sand und Erze bringen nichts
+- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 26 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
   Leute), Rohstoffe (z. B. erstes Kupfer, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
+
+Punkte sind knapp, man muss sich entscheiden: Sie kommen aus Zeit und aus Taten, nicht aus Abraum.
+
+**Eins von beiden:** An einer Stelle wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (die Denkerhütte bringt
+ein Drittel mehr Punkte, gut für Magie) oder **Vorarbeiter** (alle bauen 25 % schneller ab, die Leute laufen 10 % schneller, gut für ein großes Heer).
+Beide Kacheln stehen direkt untereinander, auf der Fuge sitzt das Schild „oder“. Der erste Klick fragt nach („Noch einmal klicken: … gilt für immer,
+… fällt weg.“), der zweite gilt, ein Doppelklick zählt als einer. Die andere Seite bleibt danach zu („nicht gewählt“), auch nach dem Laden. Weitere
+Wahlen kommen mit Eisenzeit und Pulverzeit.
 
 Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
 stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte und zeigt seinen Preis immer; fehlt noch eine Forschung, hängt
@@ -272,7 +283,7 @@ Teilen.
   - Schnell: alles doppelt so schnell; wer zuerst die Bronzezeit erreicht, gewinnt (Hauptlager zerstören zählt auch).
     Der Gegner erreicht sie auf „Mittel“ nach etwa 15 Minuten (`after` im Bauplan in `data/ai.json`).
   - Normal: Hauptlager des Gegners zerstören.
-  - Lang: langsamer; alle Gebäude des Gegners zerstören.
+  - Lang: Bauen, Ausbilden und Schmelzen dauern anderthalbmal so lang, Forschungspunkte gibt es zwei Drittel so viele; alle Gebäude des Gegners zerstören.
   - Endlose Welt: kein Spielende, mit Gegner. Endlose Welt, friedlich: ohne Gegner (`"enemy": false`).
 - Gespeichert wird automatisch alle 5 Minuten (`autosave_minutes` in `data/settings.json`), beim Beenden und von Hand
   im Menü (Esc). Im Spielstand: Schwierigkeitsgrad, geändertes Gelände, Figur mit Inventar, Klasse, Erfahrung und Klassenbaum, beide Dörfer (Vorrat, Gebäude, Baustellen,
@@ -485,6 +496,17 @@ Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behal
   Loch kann niemand wegnehmen, auch keine Rakete: „Hier würde Wasser einbrechen“. Ein Block im Wasser ist Weg oder Damm; nimmt man ihn weg, ist das Wasser
   wieder da. Fließendes Wasser, Schwimmen und Eimer gibt es bewusst nicht.
 - **Im und direkt am Wasser steht kein Haus,** und eine Fackel geht darin aus. Sammler graben weder am Ufer noch unter einem See.
+
+## 6k. Der Wachturm
+
+Kommt ein Angriff, während man im Stollen ist, soll zu Hause jemand aufpassen, ohne dass man selbst überflüssig wird. Alle Werte stehen bei `watchtower` in
+`data/buildings.json`.
+
+- **Woher:** die Forschung „Mauerwerk“ (Bronzezeit, nach „Baugerüst“). Er kostet 20 Holz und 60 Stein und braucht einen Platz im Dorf (siehe 2c).
+- **Was er tut:** Der Wächter in der Krone schießt alle zwei Sekunden einen Pfeil mit fünf Schaden auf den nächsten Angreifer in 14 Blöcken, den er sieht.
+  Auf Häuser schießt er nie, durch einen Berg auch nicht, und eine Baustelle ist noch unbesetzt. Wer weiterläuft, weicht dem Pfeil oft aus.
+- **Was er aushält:** 400 Leben. Er lässt sich reparieren, drehen und abreißen wie jedes Haus.
+- Das Gegner-Volk baut nach dem Eisenwerkzeug selbst einen. Wer dann sein Dorf angreift, kommt unter Beschuss.
 
 ## 7. Gegner
 

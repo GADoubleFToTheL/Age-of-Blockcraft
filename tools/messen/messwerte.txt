@@ -410,6 +410,21 @@ See an der Wiese 652 / 600 (564 / 486, 681 / 658). Zusammen -6,5 %
 Zeitalter 2 und 3 nach 15,0 21,7 / 15,9 25,3 min; Angriffe 20:4 24:6 / 20:4 24:5; Holz bis Minute 25 1308 / 1220; Bäume im Umkreis 48 71 / 51.
 Der erste Angriff kam beide Male vollzählig an, keiner hing fest. Der zweite war am Ende des Laufs noch unterwegs
 
+# Forschungspunkte werden knapp (Fahrplan 7.5, Dezember 2026), alle Läufe in der Welt von früher (heute ZAHL=0)
+## dorf.gd, SPIELER=1: Ein zweites Dorf wirtschaftet wie ein Spieler, ohne Angriffe und ohne Magie. Normal, Mittel, 60 min, LEICHT=1, HZ=30, je ein Lauf
+Punkte übrig nach 10, 20, 30, 40, 50, 60 min: vorher 82, 441, 895, 1210, 1440, 1641, jetzt 14, 112, 277, 452, 630, 798. Gegner daneben, nie gestört:
+vorher 177, 524, 936, 1234, 1645, 1984, jetzt 74, 210, 315, 495, 667, 811. Grenze nach diesem Schritt 850, nach dem Mittelalter 150
+Bronzezeit nach 11,4 / 11,8 min, Eisenzeit nach 26,4 / 26,7 min: Knappe Punkte bremsen den Aufstieg nicht
+Zwischen Minute 14,6 und 26,7 und nach 29,7 gibt es für dieses Dorf nichts mehr zu erforschen, dort sammelt sich der Rest an: Es fehlen Forschungen,
+nicht Punkte. Stein übrig nach 60 min 2643 / 2431, Lehm 222 / 225. Die Pulverzeit erreicht es in beiden Läufen nicht, dafür fehlt ihm Eisenerz
+## dorf.gd, STUFE=Mittel RAID=tot (der Gegner greift an), 60 min, LEICHT=1, HZ=30: zwei Läufe mit den alten Regeln / einer mit den neuen
+Punkte übrig nach 10, 20, 30, 40, 50, 60 min: 155, 549, 1065, 1547, 1932, 2348 und 153, 482, 926, 1380, 1790, 2243 / 71, 230, 358, 432, 631, 751
+Bronzezeit nach 15,0 und 15,1 / 15,0 min, Eisenzeit nach 24,9 und 28,3 / 28,6, Pulverzeit nach 54,9 und 56,3 / 49,2. Ab Minute 10 wartet er nie auf Punkte,
+nur auf Zinn und Eisen. Die frühe Pulverzeit ist Zufall: In Minute 45 lag mehr Eisenerz im Lager (10 statt 1), so weit streuen einzelne Läufe
+Der Rennofen kam mit 34,6 min später als in allen acht alten Läufen auf „Mittel“ (25,8 bis 31,1): In Minute 30 fehlten ihm 3 Zinn, Punkte hatte er 358 und
+brauchte 40. So lange auf Zinn wartete ein Gegner an dieser Stelle auch mit den alten Regeln schon einmal (25,8 bis 33,3 auf „Schwer“, 897 Punkte)
+Angreifer in den ersten acht Angriffen zusammen 81 und 75 / 82, der achte zog nach 53,3 und 53,4 / 55,2 min los
+
 # Rollen der Einheiten (Fahrplan 7.7, Inhalte Schritt 3, Dezember 2026)
 ## kampf.gd mit PAARE, 60 Eisen je Seite, drei Lagen (beide rücken vor / links rückt vor, rechts steht / rechts rückt vor, links steht), je Lage 2 oder 4
 ## Kämpfe. Gewonnene Kämpfe der linken Seite, dahinter das Leben, das dem Sieger bleibt (minus = rechts gewinnt)

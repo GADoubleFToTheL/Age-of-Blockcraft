@@ -435,7 +435,7 @@
 					}
 				},
 				"foreman": {
-					"name": "Vorarbeiter",
+					"name": "Vorbild",
 					"level": 4,
 					"requires": ["work_rush"],
 					"description": "Der Arbeitsrausch wirkt auch auf deine Leute im Umkreis von 10 Blöcken.",
