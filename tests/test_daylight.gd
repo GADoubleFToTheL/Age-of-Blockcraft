@@ -115,6 +115,30 @@ func test_at_night_the_moon_shines() -> void:
 	assert_bool(smoke.albedo_color == Color.WHITE).is_true()
 
 
+## Die Karte ist nachts künstlich heller. Auf dem Weg dorthin darf sie nicht dunkler werden als in der Nacht, sonst ginge es nach der Dämmerung wieder
+## aufwärts. Gerechnet aus dem, was wirklich leuchtet. Eine Wiese ohne Schatten sieht den Mond ganz: Sie darf etwas darunter liegen.
+func test_the_map_falls_evenly_to_its_night() -> void:
+	var clock: Daylight = _clock()
+	var map: Camera3D = auto_free(Camera3D.new())
+	map.environment = Environment.new()
+	add_child(map)
+	map.make_current()
+	var light := func(color: Color) -> float: return color.srgb_to_linear().get_luminance()
+	var brightness := func(at_time: float, lit: float) -> float:
+		clock.hold(at_time)
+		return map.environment.tonemap_exposure * (light.call(map.environment.ambient_light_color) * map.environment.ambient_light_energy
+			+ lit * light.call(clock._sun.light_color) * clock._sun.light_energy * maxf(0.0, clock._sun.basis.z.y))
+	var meadow: float = brightness.call(0.86, 1.0)
+	for way: Array in [[0.6, 0.86], [0.9999, 0.86]]:  # am Abend vorwärts, am Morgen rückwärts
+		var before_it: float = brightness.call(way[0], Daylight.LIT)
+		assert_float(before_it).is_greater(1.5 * brightness.call(0.86, Daylight.LIT))
+		for i: int in 201:
+			var now: float = brightness.call(lerpf(way[0], way[1], i / 200.0), Daylight.LIT)
+			assert_float(now).override_failure_message("wieder heller bei %.4f" % clock.time).is_less(before_it * 1.01)
+			assert_float(brightness.call(clock.time, 1.0)).override_failure_message("Wiese zu dunkel bei %.4f" % clock.time).is_greater(meadow * 0.8)
+			before_it = now
+
+
 func test_a_day_takes_as_long_as_the_data_says() -> void:
 	var clock: Daylight = _clock()
 	clock._process(450.0)
