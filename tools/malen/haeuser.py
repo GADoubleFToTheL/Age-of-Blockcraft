@@ -835,7 +835,7 @@ def watchtower(h):
     # Korb: Balkenkreuz auf der Mauer, Boden, vier Streben
     for s in (-1, 1): h.balken((-1.19, 2.50, s * 0.46), (1.19, 2.51, s * 0.46), 0.17, 0.17, 0.01, 1); h.balken((s * 1.07, 2.64, -1.20), (s * 1.07, 2.65, 1.20), 0.15, 0.15, 0.01, 1); h.balken((-1.0, 2.645, s * 1.07), (1.0, 2.645, s * 1.07), 0.14, 0.14, 0.01, 1, enden=(None, None))
     flaeche(h, [(-1.05, 2.68, 1.05), (1.05, 2.68, 1.05), (1.05, 2.68, -1.05), (-1.05, 2.68, -1.05)], "bretter", 2); flaeche(h, [(-1.05, 2.60, -1.05), (1.05, 2.60, -1.05), (1.05, 2.60, 1.05), (-1.05, 2.60, 1.05)], "bretter", 3, farbe=v3(0.62, 0.55, 0.55))
-    for sx, sz in ECKEN: h.balken((sx * 0.62, 1.66, sz * 0.62), (sx * 1.02, 2.56, sz * 1.02), 0.13, 0.14, 0.015, 1, enden=(None, None)); h.balken((sx * 1.05, 2.60, sz * 1.05), (sx * 1.09, 4.36, sz * 1.09), 0.15, 0.15, 0.0, 1, enden=(None, None), dreh=r.normal() * 4)
+    for sx, sz in ECKEN: h.balken((sx * 0.62, 1.66, sz * 0.62), (sx * 1.02, 2.63, sz * 1.02), 0.13, 0.14, 0.015, 1, enden=(None, None)); h.balken((sx * 1.05, 2.60, sz * 1.05), (sx * 1.09, 4.36, sz * 1.09), 0.15, 0.15, 0.0, 1, enden=(None, None), dreh=r.normal() * 4)
     flaeche(h, [(0.14, 2.592, 0.65), (0.56, 2.592, 0.65), (0.56, 2.592, 0.99), (0.14, 2.592, 0.99)], "kohle", farbe=v3(0.3, 0.26, 0.30)); leiter(h, (0.35, 0, 0.93), (0.35, 2.62, 0.83), 0.30, 8)
     for k in range(4):  # Brüstung aus stehenden Brettern, oben ungleich lang
         von = len(h.stuecke); x = -0.98
@@ -844,7 +844,7 @@ def watchtower(h):
     for s in (0, 180):  # Tuch mit dem Auge, über die Brüstung gehängt
         von = len(h.stuecke); G = np.array([[(x * (1 + 0.02 * SIN(i * 1.7)), y - (0.16 * (0.5 - 0.5 * COS(x / 0.70 * PI * 2)) * (i == 5)), z + 0.014 * SIN(x * 7 + i * 0.7) * (i > 2)) for x in np.linspace(-0.70, 0.70, 7)] for i, (z, y) in enumerate(((1.02, 3.12), (1.07, 3.37), (1.19, 3.385), (1.235, 3.10), (1.225, 2.76), (1.240, 2.44)))]); h.tuch(G, "tuch", 0.022); aufnaeher(h, G, AUGE, 0.5, 0.69, 0.52, luft=0.036); aufnaeher(h, G, SCHEIBE(0.35), 0.5, 0.69, 0.52, luft=0.044, farbe=TINTE); aufnaeher(h, G, SCHEIBE(0.11, -0.12, 0.13), 0.5, 0.69, 0.52, luft=0.050)
         [streif(h, G, *q, luft=0.010) for q in ((0.02, 0.08), (0.92, 0.98))]; stellen(h, von, um_y=s)
-    for s in (-1, 1): von = len(h.stuecke); schild(h, 0.36, False, True); stellen(h, von, (s * 1.20, 2.98, 0.04 * s), um_y=90 * s, um_x=-3)
+    for s in (-1, 1): von = len(h.stuecke); schild(h, 0.36, False, True); stellen(h, von, (s * 1.20, 2.90, 0.04 * s), um_y=90 * s, um_x=-3)
     for s in (-1, 1): h.balken((-1.20, 4.34, s * 1.09), (1.20, 4.35, s * 1.09), 0.14, 0.15, 0.01, 1); h.balken((s * 1.09, 4.33, -1.16), (s * 1.09, 4.33, 1.16), 0.14, 0.14, 0.01, 1, enden=(None, None))
     zeltdach(h, (0, 0), [1.335, 1.02, 0.67, 0.33, 0.05], [4.40, 4.70, 5.12, 5.58, 6.00], reihen=5, stueck=0.42); waechter(h, (-0.28, 2.68, 0.62), -6)
     # Spitze mit Wimpel
@@ -1120,7 +1120,7 @@ def cannon_tower(h):
     r = h.r; dunkel = v3(0.66, 0.52, 0.48); auf = lambda q, grad, y: v3(SIN(np.radians(grad)) * q, y, COS(np.radians(grad)) * q); ring = rundmauer(h, (0, 0), [(1.45, -0.02), (1.34, 0.58), (1.28, 1.48), (1.24, 2.38), (1.22, 3.14)], 14)
     for q, y in ((1.335, 0.96), (1.27, 2.30)): h.loft([ring(q + 0.004, y - 0.06), ring(q, y + 0.06)], "eisen", "u", kante=40, strecken=(1, 0), farbe=EISEN)
     # Plattform auf zehn Streben
-    for i in range(10): a = i * 36 + 18; h.balken(auf(1.12, a, 2.35), auf(1.60, a, 3.06), 0.13, 0.14, 0.0, 1, enden=(None, None), farbe=dunkel)
+    for i in range(10): a = i * 36 + 18; h.balken(auf(1.12, a, 2.35), auf(1.54, a, 3.14), 0.13, 0.14, 0.0, 1, enden=(None, None), farbe=dunkel)
     h.loft([ring(1.18, 3.10), ring(1.66, 3.10), ring(1.66, 3.30), ring(1.18, 3.30)], "bretter", "u", kante=20, farbe=dunkel); h.deckel(ring(1.60, 3.305), "bretter", zeigt=OBEN, farbe=v3(0.90, 0.80, 0.74)); h.loft([ring(1.69, 3.15), ring(1.69, 3.25)], "eisen", "u", kante=40, strecken=(1, 0), farbe=EISEN)
     for i in range(17):  # Brüstung aus Bohlen, vorn offen für das Rohr
         a = 38 + i * 284 / 16; o = r.uniform(3.94, 4.08) if 0 < i < 16 else 4.16; h.brett(auf(1.60, a, 3.26), auf(1.62, a + r.normal() * 0.4, o), 0.50, 0.075, auf(1, a, 0), enden=(None, "hirn6"), krumm=0.0, farbe=dunkel * r.uniform(0.94, 1.12))
