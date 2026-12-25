@@ -352,5 +352,7 @@ Vorschläge des Agenten, noch nicht freigegeben.
 - **Angeschlagene Häuser rauchen:** Ab halbem Leben steigt dunkler Rauch auf, so sieht man auch in der Karte, wo es brennt.
 - **Der Anführer fällt langsamer:** mit eigenem Hornstoß, damit man den großen Moment nicht verpasst.
 - **Zweite Hand an Bogen und langen Waffen:** In der Ich-Sicht hält heute nur die rechte Hand die Waffe.
+- **Rohstoffe je Landschaft** (zu 7.3 und 7.9): im Gebirge mehr Eisen, im Sand mehr Kupfer. Dann lohnt sich das Wandern.
+- **Geräusche je Landschaft** (zu 7.3): Grillen im Sandland, Wind auf den Höhen, Frösche am See.
 
 ## Erledigt
