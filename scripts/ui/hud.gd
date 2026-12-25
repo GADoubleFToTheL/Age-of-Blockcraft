@@ -6,7 +6,7 @@ extends CanvasLayer
 signal building_chosen(id: String)
 
 const HINT_SECONDS: float = 2.0
-const TILE := Vector2(110, 92)  ## Kachel der Gebäude-Leiste: Elf passen in 1280 Punkten in eine Reihe, zwanzig in zwei
+const TILE := Vector2(110, 92)  ## Kachel der Gebäude-Leiste: Elf passen in 1280 Punkten in eine Reihe
 const TILE_PICTURE: float = 48.0
 const STOCK_COLUMNS: int = 7  ## so stehen alle 14 Rohstoffe in zwei Reihen
 const STOCK_ICON: float = 32.0  ## kleiner sehen Erde und Holz gleich aus
@@ -67,6 +67,7 @@ func _ready() -> void:
 		_apply_look(child, look)
 	child_entered_tree.connect(_apply_look.bind(look))
 	Options.start(get_tree()).changed.connect(_refresh_keys)
+	get_viewport().size_changed.connect(_refresh_build_bar)
 	get_tree().process_frame.connect(_clear_behind_windows)  # nicht _process: Das steht im Esc-Menü still
 
 
@@ -349,6 +350,11 @@ func _rebuild_build_bar() -> void:
 func _refresh_build_bar() -> void:
 	if not _build_bar.visible or _village == null:
 		return
+	# Mehr als eine Reihe: alle gleich lang, sonst stünde die zwölfte Kachel allein.
+	var gap: int = _build_bar.get_theme_constant("h_separation")
+	var fit: int = int((get_viewport().get_visible_rect().size.x + gap) / (TILE.x + gap))
+	var row: int = ceili(_tiles.size() / maxf(1.0, ceilf(_tiles.size() / float(fit))))
+	_build_bar.custom_minimum_size.x = row * (TILE.x + gap) - gap
 	var have: Callable = CostRow.stock_of(_village, _inventory)
 	for building_id: String in _tiles:
 		var full: String = BuildMode.limit_problem(building_id, _buildings[building_id], _village)
