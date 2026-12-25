@@ -81,4 +81,8 @@ func test_old_saves_still_load() -> void:
 		assert_int(world._guide.open + 1).override_failure_message("%s beginnt die Einführung bei Schritt %d" % [file, world._guide.open + 1]) \
 			.is_equal(FIRST_STEP.get(file, 1))
 		assert_bool(world._guide.done).is_equal(file in ["einfuehrung_fertig.sav", "gewonnen_mit_bilanz.sav", "pulverzeit.sav"])  # die Hütte fehlt dort, vorbei bleibt vorbei
+		if file == "pulverzeit.sav":  # zwei Denkerhütten von früher: Beide bleiben und arbeiten, eine dritte geht nicht mehr
+			var mine: Village = world._villages[0]
+			assert_float(mine.research_per_second()).is_equal_approx(0.4, 0.0001)
+			assert_str(BuildMode.limit_problem("study", GameData.load_json(GameData.BUILDINGS_PATH)["study"], mine)).is_equal("Steht schon")
 		world.free()

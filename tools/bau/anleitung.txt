@@ -59,6 +59,18 @@ GEBÄUDE UND SOLDATEN ALS BILDER (neu)
   mit ihrem Preis. Ein Klick verzaubert.
 - Kristallschrein: Bilder zeigen, was hineinkommt und was herauskommt.
 
+FORSCHUNGSPUNKTE SIND KNAPP (neu)
+---------------------------------
+Bisher war am Ende immer alles erforscht. Jetzt entscheidest du, was zuerst
+kommt.
+- Punkte bringen deine Denkerhütte (12 je Minute), die Ziele und Bronze, Eisen
+  und Kristall im Lager. Stein, Holz und Erde bringen keine mehr.
+- Jedes Dorf darf eine Denkerhütte haben. Stehen in deinem alten Spielstand
+  schon mehrere, bleiben sie und arbeiten alle weiter.
+- In der Bronzezeit wählst du zum ersten Mal für immer. SCHREIBER: Die
+  Denkerhütte bringt ein Drittel mehr Punkte. VORARBEITER: Alle bauen ein
+  Viertel schneller ab, und deine Leute laufen schneller. Beides geht nicht.
+
 EIN NEUES ZEITALTER (neu)
 -------------------------
 Klickst du bei der Forschung auf "Aufsteigen", geht das Fenster zu, und oben
