@@ -47,7 +47,7 @@ Nie Farbe allein: „gewählt“ ist blau **und** hat einen hellen Rand von 2, �
 - Im Spiel behalten alle Knöpfe `FOCUS_NONE` (Leertaste springt). Auf dem Startbildschirm geht alles auch mit Pfeiltasten und Enter, der gewählte Knopf hat den hellen Rand.
 - Tasten nur als Platzhalter (`Controls.fill`). In diesem Text steht ihr Name in geschweiften Klammern.
 - Umrandete Schrift gibt es nur noch über dem 3D-Bild (Typ `HudLabel`), in Fenstern verklebt sie die Buchstaben.
-- **Kasten „Nächster Schritt“ (2.7):** Seine Regel bleibt, hinter Fenstern, die ihn berühren, ist er weg. Damit man ihn beim Herstellen lesen kann, sind Rezepte, Lager und Gebäude-Fenster höchstens 764 breit: In 1280 bleiben 10 Punkte frei. `WindowFrame` muss der erste `PanelContainer` im Fenster sein, daran erkennt ihn `guide_card.gd`.
+- **Kasten „Nächster Schritt“ (2.7):** Seine Regel bleibt, hinter Fenstern, die ihn berühren, ist er weg. Damit man ihn beim Herstellen lesen kann, sind Rezepte, Lager und Gebäude-Fenster höchstens 764 breit: In 1280 bleiben 10 Punkte frei. Bei „Größe der Oberfläche“ 110 % (1152 breit) reicht das nicht, dort verschwand der Kasten bei offenem Inventar (Fund der Prüfung vom 25.12.2026). Darum rückt `WindowFrame` nach links, wenn es den sichtbaren Kasten berühren würde, höchstens bis 12 Punkte vor den linken Rand: Daneben ist auch dann Platz für 880. `WindowFrame` muss der erste `PanelContainer` im Fenster sein, daran erkennt ihn `guide_card.gd`.
 
 ## 2 Punkt 5.3: Schrift, Knöpfe, Regler, Bilder, Kosten
 
@@ -88,7 +88,7 @@ Text in 2.7, Schritt „Ersten Soldaten ausbilden“, neu: „Klick in der Karte
 - `test_theme.gd` (neu): Jeder Typ oben hat eigenes Aussehen aus `theme.tres`. Alle Buchstaben aus `data/*.json` und „äöüÄÖÜß„“–…·×°“ sind in allen drei Schriften. Die Mitte jedes Knopfbildes hat zur Schrift darauf mindestens 4,5 : 1.
 - `test_data.gd`: Jedes Gebäude, jede Einheit und jede Klasse hat ein Bild, mindestens 256 × 256, mit Verkleinerungen.
 - `test_cost_row.gd` (neu): 12 von 20 Holz gibt Orange, danach 20 im Vorrat gibt die Schriftfarbe, ohne dass die Kachel neu gebaut wird.
-- Angepasst: `test_all_windows_share_one_look`, `test_build_bar_wraps…` (11 Kacheln in höchstens zwei Reihen in 1152). `test_screen.gd` bleibt grün und prüft neu: In 1280 × 720 berühren Rezepte, Kaserne und Lager den Kasten „Nächster Schritt“ nicht.
+- Angepasst: `test_all_windows_share_one_look`, `test_build_bar_wraps…` (11 Kacheln in höchstens zwei Reihen in 1152). `test_screen.gd` bleibt grün und prüft neu: Rezepte, Kaserne und Lager berühren den Kasten „Nächster Schritt“ nicht, weder in 1280 × 720 noch in 1152 × 648 (`test_windows_that_touch_the_card_hide_it` entsprechend ändern).
 
 **Fertig, wenn:** Bilder von Esc-Menü, Schmiede, Kaserne, Karte und Einstellungen in 1280 × 720 bei 80, 100 und 110 % ohne graues Standardteil und ohne abgeschnittenen Text · eine Fensterecke und ein Knopf in 3840 × 2160 sind scharf · Tests grün.
 **Bewusst nicht:** neues HUD-Layout, andere Farben je Volk, Bilder für Verzauberungen, Gruppen in der Bauleiste (erst ab 20 Gebäuden nötig, siehe 7.7).
