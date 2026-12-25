@@ -5,7 +5,7 @@ steht Das Dorf ist nach
 bild 1_start
 klick 216 198
 warte 2
-klick 375 313
+klick 375 293
 warte 2
 bild 2_stufen
 klick 375 460
@@ -32,7 +32,7 @@ taste Escape
 steht Fenster: PauseMenu
 warte 2
 bild 8_menue
-klick 640 472
+klick 640 461
 ende
 start
 steht Startbildschirm
@@ -46,5 +46,5 @@ bild 10_geladen
 taste Escape
 steht Fenster: PauseMenu
 warte 2
-klick 640 472
+klick 640 461
 ende

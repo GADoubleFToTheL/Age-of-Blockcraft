@@ -12,6 +12,7 @@ const LICENSES: String = "res://assets/lizenzen.txt"
 const LEFT: float = 56.0  ## dort beginnen Schriftzug und Knöpfe der ersten Seite
 const LETTERING := Vector2(520, 96)  ## größer wird der Schriftzug nicht
 const BUTTON := Vector2(320, 44)
+const CHOICE_WIDTH: float = 230.0  ## linke Spalte der Seiten mit Spielmodus und Schwierigkeitsgrad
 const FAILED: String = "Das hat nicht geklappt. Starte den PC neu und versuch es noch einmal."
 const CHANGED: String = "Auf dem Platz hat sich gerade etwas geändert. Oben steht, was jetzt da ist."
 
@@ -27,6 +28,7 @@ var _page := VBoxContainer.new()  ## … und ihr Inhalt
 var _status: Label
 var _back: Callable  ## dorthin führen „Zurück“ und Esc; leer auf der ersten Seite
 var _came_from: Callable = _show_home  ## von dort kam, wer gerade ein neues Spiel anlegt oder eine Klasse nachholt: erste Seite oder Liste
+var _number: String = ""  ## „Zahl der Welt“, wie sie im Feld steht: Sie bleibt beim Blättern stehen
 var _keys: bool = false  ## zuletzt kam eine Taste, nicht die Maus: Dann zeigt der erste Knopf einer neuen Seite gleich seinen hellen Rand
 
 
@@ -512,7 +514,38 @@ func _show_modes(slot: int) -> void:
 	for mode_id: String in _modes:
 		_add_choice(String(_modes[mode_id].get("name", mode_id)), String(_modes[mode_id].get("description", "")),
 			_show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_classes.bind(slot, mode_id, false))
+	_add_number()
 	_finish_page()
+
+
+## Das Feld „Zahl der Welt“, ausgerichtet wie die Modi darüber. Enter führt zu ihnen zurück.
+func _add_number() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	_page.add_child(row)
+	var field := LineEdit.new()
+	field.name = "WorldNumber"
+	field.text = _number
+	field.placeholder_text = "Zufall"
+	field.max_length = 6
+	field.select_all_on_focus = true
+	field.context_menu_enabled = false
+	field.custom_minimum_size.x = 110
+	field.focus_entered.connect(field.edit)  # mit den Pfeiltasten angekommen gleich tippen
+	field.gui_input.connect(_unhandled_input)  # Esc beendete sonst nur das Tippen
+	field.text_submitted.connect(func(_text: String) -> void: _focus_first(_page))
+	field.text_changed.connect(func(text: String) -> void:
+		_number = "".join(Array(text.split("")).filter(func(letter: String) -> bool: return letter.is_valid_int()))
+		if _number != text:
+			field.text = _number
+			field.caret_column = _number.length())
+	for text: String in ["Zahl der Welt", "Gleiche Zahl, gleiche Welt. Leer lassen: eine neue."]:
+		var label := Label.new()
+		label.text = text
+		row.add_child(label)
+	(row.get_child(0) as Label).custom_minimum_size.x = CHOICE_WIDTH
+	row.add_child(field)
+	row.move_child(field, 1)
 
 
 ## Was ein neues Spiel auf diesem Platz mit denen macht, die schon da liegen.
@@ -542,7 +575,7 @@ func _add_choice(text: String, description: String, action: Callable) -> void:
 	row.add_theme_constant_override("separation", 10)
 	_page.add_child(row)
 	var button: Button = _add_button(row, text, action)
-	button.custom_minimum_size.x = 230
+	button.custom_minimum_size.x = CHOICE_WIDTH
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var label := Label.new()
 	label.text = Controls.fill(description)
@@ -634,6 +667,7 @@ func _start(slot: int, mode_id: String, load_save: bool, class_id: String, diffi
 	GameSession.difficulty_id = difficulty_id
 	GameSession.class_id = class_id
 	GameSession.load_save = load_save
+	GameSession.world_seed = int(_number) if int(_number) > 0 else randi_range(1, 999999)  # beim Laden gilt die aus dem Spielstand
 	Program.crash_report = ""  # nach der Partie ist „beim letzten Mal“ eine andere
 	_back = Callable()
 	_clear(_home)  # Enter auf dem Knopf darf nicht noch einmal starten

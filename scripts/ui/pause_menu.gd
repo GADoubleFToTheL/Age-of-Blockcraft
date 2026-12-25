@@ -12,6 +12,7 @@ var _difficulty: Button  ## null im Modus ohne Gegner
 var _save: Button
 var _to_menu: Button
 var _quit: Button
+var _version: Label  ## … des Spiels und die Zahl der Welt
 var _help: Label  ## wie es weitergeht, oder dass diese Partie nicht gespeichert wird
 
 
@@ -30,17 +31,19 @@ func _ready() -> void:
 	_to_menu = _add_button(box, "", chosen.emit.bind("menu"))
 	_quit = _add_button(box, "", chosen.emit.bind("quit"))
 	_help = _add_line(box, "")
-	_add_line(box, "Version %s" % Program.version())
+	_version = _add_line(box, "")
 	visibility_changed.connect(_show_saving)
 	_show_saving()
 
 
-## Bei jedem Öffnen: Ob diese Partie gespeichert wird, weiß die Welt erst nach dem Laden (einen beschädigten Stand überschreibt sie nie).
+## Bei jedem Öffnen: Ob diese Partie gespeichert wird und welche Zahl ihre Welt hat, weiß man erst nach dem Laden (einen beschädigten Stand
+## überschreibt sie nie).
 func _show_saving() -> void:
 	var saves: bool = GameSession.slot > 0
 	_save.disabled = not saves
 	_to_menu.text = "Speichern und zum Startbildschirm" if saves else "Zum Startbildschirm"
 	_quit.text = "Speichern und beenden" if saves else "Beenden"
+	_version.text = "Version %s" % Program.version() + ("\nWelt %d" % GameSession.world_seed if GameSession.world_seed > 0 else "")
 	_help.text = "Esc: weiterspielen" if saves else "Diese Partie wird nicht gespeichert"
 	_help.add_theme_color_override("font_color", WindowFrame.QUIET if saves else WindowFrame.MISSING)
 

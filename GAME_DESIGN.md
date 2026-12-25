@@ -253,7 +253,8 @@ Teilen.
 - **Startbildschirm:** Dahinter lebt ein Dorf im Abendlicht, die Kamera umkreist es langsam (`data/menu.json`: Lage, Häuser, Leute, Bäume, Kamera). Bei
   Grafik „Niedrig“ und auf einem PC, der nicht mitkommt, ist es ein stehendes Bild.
   - „Weiterspielen“ lädt mit einem Klick den jüngsten Stand, der sich laden lässt; welcher das ist, steht darunter. „Neues Spiel“ nimmt den ersten leeren
-    der drei Plätze, sonst wählt der Spieler in der Liste. Danach kommen Modus, Schwierigkeitsgrad (siehe 7) und Klasse (siehe 6e).
+    der drei Plätze, sonst wählt der Spieler in der Liste. Danach kommen Modus mit der Zahl der Welt (siehe 6j), Schwierigkeitsgrad (siehe 7) und
+    Klasse (siehe 6e).
   - „Spielstände“ ist die Liste aller drei Plätze mit „Weiterspielen“, „Neues Spiel“ und „Löschen“.
   - Ab dem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse man auf welchem Grad schon gewonnen hat (siehe 7).
   - Esc geht auf jeder Seite dorthin, wohin auch „Zurück“ führt. Alles geht auch mit Pfeiltasten und Enter.
@@ -302,9 +303,9 @@ Teilen.
   Meldungen an den Spieler, geöffnete Fenster, Angriffe und Fehler. Die letzten fünf bleiben. Endete das Spiel nicht normal, steht das beim nächsten
   Start auf dem Startbildschirm, mit dem Knopf „Bericht-Ordner öffnen“. Verschickt wird nichts.
 - Bewusst einfach: Einheiten merken sich Ort, Leben, Getragenes und den Befehl des Spielers – nicht, was sie in dem
-  Augenblick gerade taten. Fliegende Pfeile gehen verloren. Die Landschaft ist in jedem neuen Spiel dieselbe.
+  Augenblick gerade taten. Fliegende Pfeile gehen verloren.
 - Solange das Menü (Esc) offen ist, steht das Spiel still.
-- Offen (Vorschläge): zufällige Landschaft je Spiel, Spielstand umbenennen.
+- Offen (Vorschlag): Spielstand umbenennen.
 
 ## 6c. Schusswaffen (Pulverzeit)
 
@@ -453,6 +454,24 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - **Daneben:** Pfeil und Speer stecken noch sechs Sekunden im Block oder Boden, bis er weg ist oder die Zeit um.
 - Eine Figur blitzt höchstens alle 0,35 Sekunden, egal wie viele auf sie einschlagen, und alle Explosionen zusammen ebenso: Schneller als dreimal je Sekunde
   darf nichts blinken.
+
+## 6j. Die Welt: vier Landschaften und Seen
+
+Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behalten ihre alte Welt, Block für Block.
+
+- **Jedes neue Spiel ist eine andere Gegend.** Sie entsteht aus einer Zahl von 1 bis 999999. Auf der Seite mit den Spielmodi lässt sie sich eintippen,
+  leer heißt: irgendeine. Dieselbe Zahl gibt immer dieselbe Welt, auch mit anderem Modus oder Schwierigkeitsgrad. „Noch eine Partie“ nimmt eine neue. Das
+  Menü (Esc) zeigt sie unten an, so kann man eine schöne Welt weitergeben.
+- **Vier Landschaften**, jede mit eigenem Boden und eigenen Bäumen: Wiese mit runden und schlanken Laubbäumen, Nadelwald auf braunem Waldboden, Sandland mit
+  flachen Schirmkronen, Gebirge mit nacktem Fels an den steilen Hängen, oben Schnee und weiße Tannen. Fels und Schnee geben Stein, Waldboden gibt Erde, Sand gibt Sand.
+- **Beide Dörfer haben es gleich gut:** ebener Platz, genug Bäume, jedes Erz in der Nähe, kein See im Weg. Das rote Dorf liegt immer 160 Blöcke weit weg, aber
+  jedes Mal in einer anderen Richtung.
+- **Seen** liegen alle gleich hoch und sind einen Block tief. Man watet hindurch, mit 0,7 des Tempos (`"speed"` bei `water` in `data/blocks.json`), auch im
+  Sprung. Das gilt für die Figur, beide Völker und jeden Angriff: Ein See hält niemanden auf, er bremst nur.
+- **Wasser läuft nach.** Wer am Ufer gräbt, verlängert den See, höchstens um 64 Felder auf einmal. Den Grund eines Sees und die letzte Wand vor einem tiefen
+  Loch kann niemand wegnehmen, auch keine Rakete: „Hier würde Wasser einbrechen“. Ein Block im Wasser ist Weg oder Damm; nimmt man ihn weg, ist das Wasser
+  wieder da. Fließendes Wasser, Schwimmen und Eimer gibt es bewusst nicht.
+- **Im und direkt am Wasser steht kein Haus,** und eine Fackel geht darin aus. Sammler graben weder am Ufer noch unter einem See.
 
 ## 7. Gegner
 
