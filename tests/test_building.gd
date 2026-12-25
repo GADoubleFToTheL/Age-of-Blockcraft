@@ -524,7 +524,7 @@ func test_village_colour_touches_only_the_cloth() -> void:
 					assert_bool(material.vertex_color_use_as_albedo).is_true()  # sonst fehlen die gemalten Schatten
 					if material.resource_name == Models.CLOTH:
 						assert_object(material).is_same(stuff.get_or_add(color, material))  # ein Volk, ein Stoff
-	assert_bool(Models.dye(auto_free(Models.weapon("axe")), Color.RED)).is_false()
+	assert_bool(Models.dye(auto_free(Models.weapon("iron_axe")), Color.RED)).is_false()
 
 
 ## Wie man ein Haus auch dreht: Kollision, Klick-Kasten, gesperrte Spalten und Stehplätze ringsum passen zusammen.

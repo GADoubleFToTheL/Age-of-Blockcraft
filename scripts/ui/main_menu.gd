@@ -596,7 +596,7 @@ func _figure_view(entry: Dictionary) -> TextureRect:
 	if figure != null:
 		figure.rotation_degrees.y = 20.0
 		stage.add_child(figure)
-		figure.hold(String(entry.get("weapon", "")), Color.TRANSPARENT, true)
+		figure.hold(String(entry.get("weapon", "")), true)
 		figure.play(Figure.animation_for(false, false, false, figure.is_armed()))
 	var camera := Camera3D.new()
 	camera.fov = 40.0

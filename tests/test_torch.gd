@@ -202,6 +202,39 @@ func test_an_enemy_in_front_of_the_torch_comes_first() -> void:
 	unit.free()
 
 
+func test_a_block_cracks_but_a_torch_does_not() -> void:
+	var cell: Vector3i = _feet + Vector3i(0, 1, -2)
+	var mining: BlockInteraction = _world._player._interaction
+	for block: String in ["dirt", "torch"]:
+		_access.set_block(cell, block)
+		mining._mine_step(cell, 0.06)
+		assert_float(mining._mining_progress).is_between(BlockInteraction.CRACKS_FROM, 0.9)
+		assert_bool(mining._cracks.visible).is_equal(block == "dirt")  # um den Stiel der Fackel hingen sie in der Luft
+		mining._process(0.02)
+		assert_bool(mining._cracks.visible).is_equal(block == "dirt")  # so lange braucht das Gelände, den Block neu zu zeichnen
+		mining._set_progress(0.0)
+		mining._process(BlockInteraction.CRACKS_STAY + 0.01)
+		assert_bool(mining._cracks.visible).is_false()
+		_access.remove(cell)
+
+
+## Wer die Taste gedrückt hält, ist sofort beim nächsten Block. Die Risse bleiben am alten, bis das Gelände ihn neu gezeichnet hat, sonst stünde er noch einmal heil da.
+func test_cracks_stay_on_the_last_block() -> void:
+	var cell: Vector3i = _feet + Vector3i(0, 1, -2)
+	var mining: BlockInteraction = _world._player._interaction
+	for at: Vector3i in [cell, cell + Vector3i.RIGHT]:
+		_access.set_block(at, "dirt")
+	mining._mine_step(cell, 0.45)
+	mining._mine_step(cell, 0.1)
+	assert_bool(_access.is_solid(cell)).is_false()
+	mining._mine_step(cell + Vector3i.RIGHT, 0.01)
+	assert_vector(mining._cracks.position).is_equal(Vector3(cell) + Vector3.ONE * 0.5)
+	mining._mine_step(cell + Vector3i.RIGHT, 0.06)
+	assert_vector(mining._cracks.position).is_equal(Vector3(cell + Vector3i.RIGHT) + Vector3.ONE * 0.5)
+	mining._set_progress(0.0)
+	_access.remove(cell + Vector3i.RIGHT)
+
+
 func test_torches_need_fire() -> void:
 	var recipes: Dictionary = GameData.load_json(GameData.RECIPES_PATH)
 	var research := Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), GameData.load_json(GameData.ITEMS_PATH))
@@ -238,7 +271,7 @@ func test_a_blast_brings_the_torch_back() -> void:
 	var cell: Vector3i = _feet + Vector3i(2, 0, -2)
 	_access.place(cell, "torch")
 	var player: Player = _world._player
-	Explosion.blast(_world, Vector3(cell) + Vector3(0.5, -0.5, 0.5), 0.0, {"crater": 1.1, "take": player._interaction.harvest}, player, _access, _world._village)
+	Explosion.blast(Vector3(cell) + Vector3(0.5, -0.5, 0.5), 0.0, {"crater": 1.1, "take": player._interaction.harvest}, player, _access, _world._village)
 	assert_dict(_world._lights.torches).is_empty()
 	assert_str(_access.block_at(cell + Vector3i.DOWN)).is_empty()
 	assert_int(player.inventory.count("torch")).is_equal(1)

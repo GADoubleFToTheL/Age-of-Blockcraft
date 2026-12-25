@@ -8,6 +8,7 @@ extends Node3D
 ## Mit "explosion" platzt es am Ende (siehe Explosion).
 
 const MODEL_LENGTH: float = 0.6  ## so lang ist ein Geschoss mit eigenem Modell ("model"), wenn "length" nichts anderes sagt
+const PUFFS: float = 1.5  ## Rakete und Feuerkugel: alle so viele Blöcke ein Rauchwölkchen
 const HIDDEN: float = 1.0  ## so weit fliegt der eigene Schuss unsichtbar: sonst hinge er riesig neben der Waffe vor der Kamera
 
 var _target: Node3D
@@ -23,6 +24,7 @@ var _energy: float  ## so viel Energie bekommt die Figur, wenn sie damit trifft
 var _village: Village  ## Volk des Schützen: seine Gegner nehmen Schaden, er selbst und seine Leute nicht
 var _lands: String  ## Ton, wenn es in Boden, Block oder eigenem Gebäude stecken bleibt ("lands")
 var _start: Vector3
+var _flown: float = 0.0  ## Blöcke seit dem letzten Rauchwölkchen
 var _free: bool = false  ## freier Schuss der Figur: _aim ist nur das Ende der Reichweite
 
 
@@ -124,6 +126,10 @@ static func hits(aim: Vector3, box: AABB, hit_radius: float) -> bool:
 
 func _process(delta: float) -> void:
 	var step: float = _speed * delta
+	_flown += step
+	if not _explosion.is_empty() and _flown >= PUFFS:
+		_flown = 0.0
+		Effects.trail(global_position)
 	if _free:
 		var left: float = global_position.distance_to(_aim)
 		_fly_free(minf(step, left), step >= left)
@@ -157,9 +163,10 @@ func _land(target: Node3D) -> void:
 	if target != null and shooter is Player:
 		(shooter as Player).abilities.gain(_energy)
 	if not _explosion.is_empty():
-		Explosion.blast(get_parent(), global_position, _damage, _explosion, shooter, _world, _village)
+		Explosion.blast(global_position, _damage, _explosion, shooter, _world, _village)
 	elif target != null:
 		target.call("take_damage", _damage * (_building_factor if target is Building else 1.0), shooter)
-	else:
+	elif not _lands.is_empty():
 		Sounds.at(_lands, global_position)
+		Effects.stick(self)
 	queue_free()

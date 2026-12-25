@@ -20,6 +20,8 @@ const NO_CELL: Vector3i = Vector3i(0, -100000, 0)
 const SLIDE: int = 3  ## so viele Blöcke rutscht eine Fackel an der Wand hinunter, auf die man zeigt
 const DRAW: float = 0.35  ## nach diesem Teil der Pause zwischen zwei Schüssen spannt die Figur den Bogen neu
 const MUZZLE := Vector3(0.22, -0.2, -0.6)  ## Mündung der Waffe, vom Kopf aus gesehen
+const CRACKS_STAY: float = 0.15  ## so viele Sekunden bleiben die Risse nach dem letzten Schlag: Das Gelände zeigt einen Block etwas länger, als es ihn gibt
+const CRACKS_FROM: float = 0.1  ## ab so viel Fortschritt reißt ein Block, vorher gehören sie noch dem vorigen
 
 var reach: float = 10.0  ## Reichweite ab dem Kopf der Figur
 var attack_damage: float = 2.0  ## Schaden ohne Waffe (player.json); Schwert und Schärfe kommen über die Ausrüstung dazu
@@ -49,6 +51,8 @@ var _trigger_used: bool = false  ## bei diesem Halten ist schon ein Schuss gefal
 var _refused: bool = false  ## bei diesem Halten hieß es schon „geht nicht“
 var _lucky: bool = false  ## Glück-Wurf für den Block, der gerade abgebaut wird
 var _cursor: MeshInstance3D
+var _cracks: MeshInstance3D  ## Risse auf dem Block, sie wachsen mit dem Abbau …
+var _cracks_left: float = 0.0  ## … und bleiben so viele Sekunden, siehe CRACKS_STAY
 var _village: Village
 
 @onready var _player: Player = get_parent()
@@ -70,6 +74,16 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_cursor.mesh = _create_wirecube_mesh()
 	_cursor.visible = false
 	terrain.add_child(_cursor)
+	var look := ShaderMaterial.new()
+	look.shader = load("res://assets/effects/cracks.gdshader")
+	look.set_shader_parameter("picture", load("res://assets/effects/cracks.png"))
+	_cracks = MeshInstance3D.new()
+	_cracks.mesh = BoxMesh.new()
+	_cracks.material_override = look
+	_cracks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_cracks.scale = Vector3.ONE * 1.004  # knapp über der Oberfläche des Blocks
+	_cracks.visible = false
+	terrain.add_child(_cracks)
 
 
 ## true, wenn ein Block an dieser Stelle den Körper der Figur überlappen würde.
@@ -112,6 +126,8 @@ static func get_drop(block_data: Dictionary) -> Dictionary:
 func _process(delta: float) -> void:
 	if _terrain_tool == null:
 		return
+	_cracks_left -= delta
+	_cracks.visible = _cracks_left > 0.0
 	var aiming: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not _player.is_building()
 	var hit: VoxelRaycastResult = pointed_voxel(-1.0, true) if aiming else null  # ohne gefangene Maus (Karte, Inventar) kein Zielwürfel
 	var thing: Node3D = pointed_thing(hit) if aiming else null
@@ -291,7 +307,13 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	var duration: float = mining_time(float(block.get("hardness", 0.0)),
 		_player.stat("mining_speed", _mining_speed, fits) * (1.0 if harvest else no_harvest_speed))
 	_set_progress(1.0 if duration <= 0.0 else _mining_progress + delta / duration)
-	Sounds.ui(Sounds.of_block("hit", block))  # nicht am Ort des Blocks: Neben zwanzig Leuten bei der Arbeit wäre kein Platz mehr dafür
+	if _mining_progress >= CRACKS_FROM and not block.has("model"):  # eine Fackel ist mit einem Schlag weg, und um sie herum hingen die Risse in der Luft
+		_cracks.position = Vector3(position) + Vector3.ONE * 0.5
+		(_cracks.material_override as ShaderMaterial).set_shader_parameter("progress", _mining_progress)
+		_cracks.visible = true
+		_cracks_left = CRACKS_STAY
+	if Sounds.ui(Sounds.of_block("hit", block)):  # nicht am Ort des Blocks: Neben zwanzig Leuten bei der Arbeit wäre kein Platz mehr dafür
+		Effects.chips(_cursor.transform * AABB(Vector3.ZERO, Vector3.ONE), _head.global_position, block, 4 if fits else 2)
 	if _mining_progress >= 1.0:
 		world.remove(position)
 		if _village != null:

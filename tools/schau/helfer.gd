@@ -73,3 +73,29 @@ func _settled(limit: float = 25.0) -> void:
 		if int(tasks["meshing"]) + int(tasks["main_thread"]) + int(tasks["generation"]) == 0:
 			return
 		await _f(2)
+
+
+## Ab jetzt zeichnet das Spiel nur noch, wenn _photo() es verlangt. Alles dazwischen läuft so schnell wie ganz ohne Bild.
+func _blind() -> void:
+	RenderingServer.render_loop_enabled = false
+## Das Bild von genau jetzt. Nach _blind() der einzige Augenblick, in dem gezeichnet wird; warm = so oft vorher schon (Himmel, neue Shader).
+func _photo(warm: int = 0) -> Image:
+	for i: int in warm + 1: RenderingServer.force_draw()
+	var image: Image = get_viewport().get_texture().get_image(); image.convert(Image.FORMAT_RGB8); return image
+## Mehrere Bilder als eine Tafel; part = welcher Teil jedes Bilds (0 bis 1), scale = wie stark verkleinert.
+func _sheet(name: String, images: Array, columns: int, scale: float = 0.5, part: Rect2 = Rect2(0, 0, 1, 1)) -> void:
+	var whole := Vector2(images[0].get_size()); var size := Vector2i(whole * part.size * scale); var rows: int = ceili(images.size() / float(columns))
+	var sheet := Image.create_empty(columns * (size.x + 4), rows * (size.y + 4), false, Image.FORMAT_RGB8); sheet.fill(Color("#3a332c"))
+	for i: int in images.size():
+		var cut: Image = images[i].get_region(Rect2i(Rect2(whole * part.position, whole * part.size))); cut.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
+		sheet.blit_rect(cut, Rect2i(Vector2i.ZERO, size), Vector2i(i % columns, i / columns) * (size + Vector2i(4, 4)))
+	sheet.save_png("res://%s.png" % name); print("* ", name)
+## Bildfolge: Bild 0 ist der Augenblick davor, dann läuft start, danach je ein Bild nach so vielen Schritten. Mit EXTRA="--fixed-fps 60" ist ein
+## Schritt genau 1/60 s, egal wie voll der Rechner ist.
+func _film(steps: Array, start: Callable) -> Array:
+	var images: Array = []
+	for i: int in int(steps[-1]) + 1:
+		if i == 1: start.call()
+		if i > 0: await get_tree().process_frame
+		if i in steps: images.append(_photo())
+	return images

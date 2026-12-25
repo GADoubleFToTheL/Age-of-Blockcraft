@@ -68,7 +68,7 @@ class Driver extends "res://_schau/helfer.gd":
 		var shown: Array[Node3D] = []; var stand := func(id: String, color: Color, at: Vector3, turn: float, move: String, second: float) -> void:
 			var data: Dictionary = classes[id.trim_suffix("*")] if id.ends_with("*") else units[id]
 			var figure: Figure = Figure.create(String(data["model"]), float(data.get("height", 1.7 if units.has(id) else Player.BODY_HEIGHT)), color); add_child(figure); shown.append(figure)
-			figure.hold(String(data.get("weapon", "")), Color.TRANSPARENT, data.has("ranged") or id.ends_with("*")); figure.position = at; figure.rotation.y = turn
+			figure.hold(String(data.get("weapon", "")), data.has("ranged") or id.ends_with("*")); figure.position = at; figure.rotation.y = turn
 			figure.play(move if move != "" else Figure.animation_for(false, false, false, figure.is_armed())); figure._animations.seek(second, true); figure._animations.pause()
 		_cam = Camera3D.new(); add_child(_cam); _cam.current = true
 		for id: String in ids:
@@ -90,7 +90,7 @@ class Driver extends "res://_schau/helfer.gd":
 		for layer: Node in get_tree().root.find_children("*", "CanvasLayer", true, false): layer.visible = false
 		_tool = _w._world_access._tool; _tool.channel = VoxelBuffer.CHANNEL_TYPE; _tool.mode = VoxelTool.MODE_SET
 		_cam = Camera3D.new(); _w.add_child(_cam); _cam.far = 600.0
-		_w._player._hand.visible = false; _w._player.set_physics_process(false); _w._player.set_process(false)
+		_w._player._sway.visible = false; _w._player.set_physics_process(false); _w._player.set_process(false)
 		var o := Vector3i(_w._player.global_position.floor()); var generator: WorldGenerator = _w._world_access.generator
 		_at = Vector3i(o.x + 7, 0, o.z + 4); _at.y = generator.get_height(_at.x, _at.z)
 		_fill(_at + Vector3i(-14, 1, -12), _at + Vector3i(15, 14, 14), "")

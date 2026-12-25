@@ -264,6 +264,7 @@ func test_the_eye_of_the_map_grows_and_closes() -> void:
 	assert_int(map._eye.view_distance).is_equal(0)
 	assert_float(map._camera.environment.fog_depth_end).is_less(map._camera.position.length())  # noch kein Boden, alles im Dunst
 	assert_str(player._hud._hint.text).is_equal(MapView.LOADING)
+	assert_bool(player._hurt.visible).is_false()  # kein roter Rand über der Karte, wenn die Figur unten getroffen wird
 	world._viewer.view_distance = 16
 	map._view_extra = 48
 	map.global_position.x = -1000.0  # so weit weg es geht: Dort hat nur das Auge Boden
@@ -283,6 +284,7 @@ func test_the_eye_of_the_map_grows_and_closes() -> void:
 	await get_tree().process_frame
 	assert_int(map._eye.view_distance).is_equal(0)
 	assert_bool(world._world_access.map_eye).is_false()
+	assert_bool(player._hurt.visible).is_true()
 	assert_int(world._viewer.view_distance).is_equal(16)  # die Figur behält ihren Boden
 	world.free()
 
@@ -1100,9 +1102,12 @@ func test_start_items_are_given_once() -> void:
 	var world: Node = WORLD.instantiate()
 	add_child(world)
 	await get_tree().process_frame
+	var inventory: Inventory = world._player.inventory
+	inventory.select(0)  # und dasselbe mit dem Mausrad: am Bogen vorbei
+	inventory.select_empty()
+	await get_tree().process_frame
 	OS.remove_logger(errors)
 	assert_array(errors.codes).is_empty()  # der Bogen, gebaut und noch im selben Bild weggeworfen, meldete einen
-	var inventory: Inventory = world._player.inventory
 	assert_int(inventory.count("bow")).is_equal(1)
 	assert_int(inventory.count("arrow")).is_equal(32)
 	assert_dict(inventory.get_selected()).is_empty()  # mit dem Bogen in der Hand fiele kein Baum

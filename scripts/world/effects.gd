@@ -1,0 +1,347 @@
+class_name Effects
+extends Node3D
+## Zeigt alles Kurzlebige: Aufblitzen, Besiegte, Splitter, Staub, Feuer, steckende Pfeile. Was Sounds fürs Ohr ist, ist Effects fürs Auge:
+## Der Rest des Spiels nennt nur, was geschieht, z. B. Effects.burst(…), und legt nie eigene Teilchen an.
+## Ohne Welt (Startbildschirm, Tests) tun die Aufrufe nichts. Beim Speichern zählt nichts davon mit.
+## Splitter und Wolken sind je ein Vorrat für das ganze Spiel: Das Programm schreibt nur, wo, wohin und wann eins losfliegt, den Flug rechnet
+## die Grafikkarte (splinter.gdshader, puff.gdshader). Darum kosten fliegende Teilchen den Prozessor nichts.
+
+enum { CHIP, PUFF }  ## Splitter und Wolke
+
+const MOST: Array[int] = [384, 192]  ## so viele Splitter und Wolken gibt es, für beide Völker zusammen; ist alles unterwegs, geht das Älteste
+const MOST_FALLEN: int = 24  ## ebenso Besiegte …
+const MOST_STUCK: int = 32  ## … und steckende Pfeile
+const MOST_BURSTS: int = 4  ## so viele Blöcke zerspringen in einem Bild: Ein Krater nimmt bis zu 65 auf einmal weg
+const CHIP_VIEW: float = 24.0  ## weiter weg ist ein Splitter kleiner als drei Bildpunkte
+const LYING: float = 1.8  ## so viele Sekunden nach dem letzten Treffer verblasst ein Besiegter …
+const FADING: float = 0.6  ## … und so lange dauert das
+const STICKING: float = 6.0  ## so lange steckt ein Pfeil …
+const DEEP: float = 0.25  ## … und so tief seine Spitze
+const GRAVITY: float = 16.0  ## Blöcke je Sekunde², wie in splinter.gdshader
+const SLANT: float = deg_to_rad(40.0)  ## so schräg steckt er im Boden
+const SHINING: float = 0.5  ## so lange leuchtet eine Explosion, wie ihr Feuer
+const SINKING: float = 0.7  ## so viele Sekunden versinkt ein Haus in seinem Staub
+const WOOD: Dictionary = {"color": "#b3865a", "texture": "log_top"}  ## Splitter eines Hauses sehen aus wie frisches Holz …
+const DUST := Color("#b9aa92")  ## … und das ist sein Staub
+
+static var _node: Effects
+
+var _world: WorldAccess
+var _fallen: Array[Fallen] = []
+var _stuck: Array[Stuck] = []
+var _pools: Array[MultiMesh] = []
+var _looks: Array[ShaderMaterial] = []
+var _shown: Array[MultiMeshInstance3D] = []
+var _until: Array[float] = [1.0, 1.0]  ## so lange fliegt aus diesem Vorrat noch etwas; am Anfang kurz, damit der Shader hinter dem Ladebild fertig wird
+var _next: Array[int] = [0, 0]  ## je Vorrat: dieses Teilchen fliegt als nächstes
+var _now: float = 0.0  ## Uhr aller Teilchen, steht im Esc-Menü
+var _broken: Array[Array] = []  ## seit dem letzten Bild verschwundene Blöcke: [Mitte, Block]
+var _flashed: float = -INF  ## so spät war der letzte helle Ball
+var _light := OmniLight3D.new()  ## eins für alle Explosionen
+
+
+## Ein Besiegter: Von ihm ist nur noch die sichtbare Gestalt da. Er ist kein Ziel, steht niemandem im Weg und zählt nirgends mit.
+class Fallen:
+	var figure: Figure
+	var age: float = 0.0
+	var speed: float = 0.0  ## so schnell fällt er, wenn der Boden unter ihm weg ist
+
+
+## Ein Pfeil oder Speer, der danebenging: nur noch sein Aussehen.
+class Stuck:
+	var look: Node3D
+	var cell: Vector3i  ## Block, in dem er steckt
+	var age: float = 0.0
+
+
+func setup(world: WorldAccess) -> void:
+	_world = world
+	physics_interpolation_mode = PHYSICS_INTERPOLATION_MODE_OFF  # sonst gleitet Neues einen Rechenschritt lang von dort herüber, wo das Alte lag
+	for kind: int in [CHIP, PUFF]:
+		_add_pool(kind)
+	_light.visible = false
+	_light.omni_attenuation = 0.7  # wie bei Fackeln
+	add_child(_light)
+
+
+func _add_pool(kind: int) -> void:
+	var look := ShaderMaterial.new()
+	look.shader = load("res://assets/effects/%s.gdshader" % ["splinter", "puff"][kind])
+	if kind == PUFF:
+		look.set_shader_parameter("picture", load("res://assets/effects/smoke.png"))
+	else:
+		look.set_shader_parameter("pictures", BlockLibrary.picture_stack())
+	var pool := MultiMesh.new()
+	pool.transform_format = MultiMesh.TRANSFORM_3D
+	pool.use_colors = true
+	pool.use_custom_data = true
+	pool.mesh = BoxMesh.new() if kind == CHIP else QuadMesh.new()
+	pool.custom_aabb = AABB(Vector3.ONE * -1e4, Vector3.ONE * 2e4)
+	pool.instance_count = MOST[kind]
+	for i: int in MOST[kind]:
+		pool.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3.ZERO))
+		pool.set_instance_custom_data(i, Color(0.0, 0.0, 0.0, -1000.0))  # längst vorbei
+	var node := MultiMeshInstance3D.new()
+	node.multimesh = pool
+	node.material_override = look
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+	_pools.append(pool)
+	_looks.append(look)
+	_shown.append(node)
+
+
+func _enter_tree() -> void:
+	_node = self
+
+
+func _exit_tree() -> void:
+	if _node == self:  # beim Wechsel in die nächste Welt ist die neue vielleicht schon da
+		_node = null
+
+
+## Getroffen: Die Gestalt blitzt auf und zuckt vom Angreifer weg.
+static func hit(figure: Figure, attacker: Node3D) -> void:
+	if _node != null and figure != null:
+		figure.strike(figure.global_position - figure.global_basis.z if attacker == null else attacker.global_position)
+
+
+## Besiegt: Die Einheit ist sofort weg, ihre Gestalt fällt um, bleibt einen Augenblick liegen und verblasst.
+static func fall(figure: Figure) -> void:
+	if _node == null or figure == null:
+		return
+	figure.reparent(_node)
+	figure.collapse()
+	var fallen := Fallen.new()
+	fallen.figure = figure
+	_node._fallen.append(fallen)
+	if _node._fallen.size() > MOST_FALLEN:
+		_node._fallen.pop_front().figure.queue_free()
+
+
+## Ein Schlag auf einen Block (box): Splitter fliegen dem entgegen, der bei from steht. Nur rufen, wenn auch der Ton kam, so gehört beides zusammen.
+static func chips(box: AABB, from: Vector3, block: Dictionary, many: int, size: float = 0.07) -> void:
+	if _node == null or not _node._is_near(box.get_center()):
+		return
+	var at: Vector3 = from.clamp(box.position, box.end)
+	var out: Vector3 = at.direction_to(from)
+	var drop: float = at.y - _node._ground_under(at + out * 0.3)
+	for i: int in many:
+		_node._splinter(block, at + _any(0.12), out * randf_range(1.2, 2.4) + _any(1.0) + Vector3.UP * randf_range(0.8, 2.0),
+			size * randf_range(0.7, 1.3), 0.8, drop)
+
+
+## Ein Block ist weg: Er zerspringt und staubt. Verschwinden viele zugleich, sieht man es nur bei ein paar davon, über den Krater verteilt.
+## Leer ({}) ist Luft: Auch die räumt ein Bauplatz weg.
+static func burst(cell: Vector3i, block: Dictionary) -> void:
+	var middle: Vector3 = Vector3(cell) + Vector3.ONE * 0.5
+	if _node != null and not block.is_empty() and _node._is_near(middle):
+		_node._broken.append([middle, block])
+
+
+func _shatter(middle: Vector3, block: Dictionary) -> void:
+	var dust: Color = Color(block.get("color", "#ff00ff")).lerp(Color("#d8cdb8"), 0.4)
+	var ground: float = _ground_under(middle)
+	var thin: bool = block.has("model")  # eine Fackel: wenige Späne aus ihrem Stiel, kein Staub
+	for i: int in 4 if thin else 12:
+		var off := Vector3(randf() - 0.5, randf() - 0.5, randf() - 0.5) * (Vector3(0.3, 1.0, 0.3) if thin else Vector3.ONE)
+		var at: Vector3 = middle + off * 0.8
+		_splinter(block, at, off * randf_range(2.0, 4.5) + Vector3.UP * randf_range(1.0, 2.6), randf_range(0.08, 0.17), 1.0, at.y - ground)
+	for i: int in 0 if thin else 2:
+		_throw(PUFF, middle + _any(0.2), _any(0.8), 1.3, 0.6, 0.5, _shade(dust, 0.05), 0.0, ground)
+
+
+## Ein Haus (box) ist getroffen: Dort, wo es dem bei from am nächsten ist, fliegen Splitter und Staub. Auch nur rufen, wenn der Ton kam.
+static func knock(box: AABB, from: Vector3) -> void:
+	chips(box, from, WOOD, 3, 0.14)
+	if _node == null:
+		return
+	var at: Vector3 = from.clamp(box.position, box.end)
+	var out: Vector3 = at.direction_to(from)
+	_node._throw(PUFF, at + out * 0.6, out + _any(0.5), 2.0, 0.7, 0.85, _shade(DUST, 0.08), 0.0, box.position.y)
+
+
+## Ein Haus (box) stürzt ein: Sein Modell neigt sich und versinkt in seinem Staub. null = Es hat keins, dann staubt es nur.
+static func collapse(model: Node3D, box: AABB) -> void:
+	if _node == null:
+		return
+	var foot: float = box.position.y
+	var middle: Vector3 = box.get_center()
+	var half: Vector3 = box.size / 2.0
+	var width: float = clampf(maxf(half.x, half.z) * 1.5, 2.0, 5.0)
+	for i: int in 16:  # schießt ringsum am Fuß heraus
+		var out: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, TAU * (i + randf()) / 16.0)
+		var wall: Vector3 = out / maxf(absf(out.x) / half.x, absf(out.z) / half.z)
+		var at: Vector3 = Vector3(middle.x, foot + width * 0.2, middle.z) + wall + out * 0.4  # davor: Zu Wänden hin läuft eine Wolke aus
+		_node._throw(PUFF, at, out * randf_range(1.5, 3.5), width * randf_range(0.8, 1.2), randf_range(1.2, 1.9), 0.9, _shade(DUST, 0.08),
+			0.0 if i % 2 == 0 else randf_range(0.0, 0.25), foot)
+	for i: int in 8:
+		_node._throw(PUFF, middle + half * Vector3(randf_range(-0.7, 0.7), randf_range(-0.7, 0.4), randf_range(-0.7, 0.7)), _any(0.6),
+			width * randf_range(0.8, 1.2), randf_range(1.0, 1.6), 0.85, _shade(DUST, 0.08), randf_range(0.05, 0.4), foot)
+	for i: int in 24:
+		var off := half * Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 0.6), randf_range(-1.0, 1.0))
+		_node._splinter(WOOD, middle + off, (off * Vector3(1.0, 0.0, 1.0)).normalized() * randf_range(1.5, 4.0) + Vector3.UP * randf_range(1.0, 3.0),
+			randf_range(0.1, 0.24), 1.3, middle.y + off.y - foot)
+	if model == null:
+		return
+	model.reparent(_node)
+	var sink: Tween = _node.create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	sink.tween_property(model, "position:y", model.position.y - box.size.y - 0.3, SINKING)
+	sink.tween_property(model, "rotation", model.rotation + Vector3(deg_to_rad(5.0), 0.0, deg_to_rad(-7.0)), SINKING / 2.0).set_ease(Tween.EASE_OUT)  # der Ruck
+	sink.chain().tween_callback(model.queue_free)
+
+
+## Explosion, radius = so weit reicht der Schaden: ein heller Ball, dann Feuer, das zu Rauch wird, Funken und ein Licht.
+static func blast(at: Vector3, radius: float, color: Color) -> void:
+	if _node == null:
+		return
+	var ground: float = at.y
+	for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
+		ground = minf(ground, _node._ground_under(at + side * radius + Vector3.UP))  # neben dem Krater, am Hang der tiefste
+	if _node._now - _node._flashed >= Figure.FLASH_PAUSE:  # alle Explosionen zusammen blitzen höchstens dreimal in der Sekunde
+		_node._flashed = _node._now
+		_node._throw(PUFF, at + Vector3.UP * 0.4, Vector3.ZERO, radius * 2.2, 0.12, 1.0, Color(1.0, 0.92, 0.72, 2.0), 0.0, ground)
+		_node._light.global_position = at + Vector3.UP * 2.0
+		_node._light.omni_range = radius * 3.0
+		_node._light.light_color = color.lerp(Color.WHITE, 0.3)
+	for i: int in 10:
+		var out: Vector3 = _any(1.0)
+		out.y = absf(out.y) * 0.9
+		_node._throw(PUFF, at + out * radius * 0.15, out * radius * randf_range(1.6, 2.8), radius * randf_range(0.75, 1.05), randf_range(0.8, 1.2), 0.95, Color(color, 1.0),
+			0.0, ground)
+	for i: int in 6:
+		_node._throw(PUFF, at + _any(radius * 0.4) + Vector3.UP * 0.6, _any(0.6) + Vector3.UP * randf_range(1.5, 3.5), radius * randf_range(1.0, 1.35),
+			randf_range(1.5, 2.1), 0.65, _shade(Color("#7d756f"), 0.1), randf_range(0.1, 0.3), ground)
+	for i: int in 16:
+		_node._throw(CHIP, at, _any(randf_range(7.0, 12.0)) + Vector3.UP * 3.0, randf_range(0.06, 0.12), randf_range(0.35, 0.6), 0.0, Color(1.0, 0.62, 0.18, 1.0))
+	_node._hurl(at, radius)
+
+
+## Was der Krater hergab, fliegt im Bogen heraus und bleibt ringsum liegen.
+func _hurl(at: Vector3, radius: float) -> void:
+	var torn: Array[Array] = _broken.filter(func(entry: Array) -> bool: return at.distance_to(entry[0]) <= radius)
+	for i: int in 0 if torn.is_empty() else 24:
+		var entry: Array = torn.pick_random()
+		var start := Vector3(entry[0].x, at.y, entry[0].z)
+		var up: float = randf_range(5.0, 10.0)
+		var out: Vector3 = (start - at) * randf_range(1.0, 2.5)
+		var ground: float = _ground_under(start + out * 2.0 * up / GRAVITY)
+		_splinter(entry[1], start, out + Vector3.UP * up, randf_range(0.12, 0.26), 1.6, start.y - ground)
+
+
+## Eine kleine Rauchwolke hinter einer Rakete oder Feuerkugel.
+static func trail(at: Vector3) -> void:
+	if _node != null:
+		_node._throw(PUFF, at, _any(0.2), 0.7, 0.7, 0.75, _shade(Color("#b9b1a8"), 0.06), 0.0, -1000.0)
+
+
+## Ein Geschoss, das danebenging, bleibt noch stecken. Nur sein Aussehen wandert hierher, es selbst endet wie jedes andere.
+static func stick(arrow: Node3D) -> void:
+	if _node == null:
+		return
+	var ahead: Vector3 = -arrow.global_basis.z
+	var stuck := Stuck.new()
+	stuck.cell = Vector3i((arrow.global_position + ahead * DEEP).floor())
+	if not _node._world.is_solid(stuck.cell):  # Einheiten zielen auf die Körpermitte: Was vorbeifliegt, landet einen halben Block weiter im Boden
+		var at: Vector3 = arrow.global_position + ahead * 0.5
+		var ground: int = _node._world.ground_y(floori(at.x), floori(at.z), floori(at.y), 4)
+		if ground == -1000:
+			return
+		stuck.cell = Vector3i(floori(at.x), ground - 1, floori(at.z))
+		arrow.global_position = Vector3(at.x, ground, at.z)
+		ahead = (ahead * Vector3(1.0, 0.0, 1.0)).normalized() * cos(SLANT) + Vector3.DOWN * sin(SLANT)
+		arrow.global_basis = Basis.looking_at(ahead, Vector3.UP if absf(ahead.normalized().y) < 0.99 else Vector3.RIGHT)
+	stuck.look = arrow.get_child(0) as Node3D
+	var tip: float = -(stuck.look.transform * Models.bounds_of(stuck.look)).position.z
+	stuck.look.position.z += tip - DEEP  # im Flug sitzt die Mitte am Ziel, ein Speer steckte sonst bis zum Griff im Block
+	stuck.look.reparent(_node)
+	_node._stuck.append(stuck)
+	if _node._stuck.size() > MOST_STUCK:
+		_node._stuck.pop_front().look.queue_free()
+
+
+func _process(delta: float) -> void:
+	_now += delta
+	_broken.shuffle()
+	for entry: Array in _broken.slice(0, MOST_BURSTS):
+		_shatter(entry[0], entry[1])
+	_broken.clear()
+	for kind: int in [CHIP, PUFF]:
+		_looks[kind].set_shader_parameter("now", _now)
+		_shown[kind].visible = _now < _until[kind]
+	_light.light_energy = 5.0 * pow(maxf(0.0, 1.0 - (_now - _flashed) / SHINING), 2.0)
+	_light.visible = _light.light_energy > 0.0
+	_fallen = _fallen.filter(_lies.bind(delta))
+	_stuck = _stuck.filter(_sticks.bind(delta))
+
+
+## Ein Bild weiter; false = er ist weg.
+func _lies(fallen: Fallen, delta: float) -> bool:
+	fallen.age += delta
+	if fallen.age >= LYING + FADING:
+		fallen.figure.queue_free()
+		return false
+	if fallen.age > LYING:
+		fallen.figure.fade((fallen.age - LYING) / FADING)
+	fallen.speed += GRAVITY * delta
+	var at: Vector3 = fallen.figure.global_position + Vector3.DOWN * fallen.speed * delta
+	if _world.is_solid(Vector3i(at.floor())):
+		at.y = floorf(at.y) + 1.0
+		fallen.speed = 0.0
+	if at != fallen.figure.global_position:
+		fallen.figure.global_position = at
+	return true
+
+
+## Ebenso ein Pfeil: Er verschwindet auch, sobald sein Block weg ist.
+func _sticks(stuck: Stuck, delta: float) -> bool:
+	stuck.age += delta
+	if stuck.age < STICKING and _world.is_solid(stuck.cell):
+		return true
+	stuck.look.queue_free()
+	return false
+
+
+## Ein Splitter von diesem Block: Er trägt ein Stück von seinem Bild, ohne Bild seine Farbe. Zahlen wie bei _throw.
+func _splinter(block: Dictionary, at: Vector3, speed: Vector3, size: float, life: float, drop: float) -> void:
+	var side: int = BlockLibrary.any_side(block)
+	_throw(CHIP, at, speed, size, life, drop, _shade(Color.WHITE if side > 0 else Color(block.get("color", "#ff00ff")), 0.14), 0.0, side)
+
+
+## Schickt ein Teilchen los; was die Zahlen bedeuten, lesen die beiden Shader genau so wieder heraus. size in Blöcken, life in Sekunden.
+## last: beim Splitter, wie viele Blöcke tiefer er liegen bleibt, bei der Wolke ihre Deckkraft. color.a: 0 = matt, ab 1 = glüht.
+## more: beim Splitter der Platz seines Bildes (BlockLibrary.any_side), bei der Wolke die Höhe des Bodens, zu dem hin sie ausläuft.
+func _throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0, more: float = 0.0) -> void:
+	var i: int = _next[kind]
+	_next[kind] = (i + 1) % MOST[kind]
+	_pools[kind].set_instance_transform(i, Transform3D(Vector3(size, more, 0.0), Vector3(0.0, life, 0.0), Vector3(0.0, 0.0, maxf(last, 0.01)), at))
+	_pools[kind].set_instance_color(i, color.srgb_to_linear())
+	_pools[kind].set_instance_custom_data(i, Color(speed.x, speed.y, speed.z, _now + delay))
+	_until[kind] = maxf(_until[kind], _now + delay + life)
+	_shown[kind].visible = true
+
+
+func _is_near(at: Vector3) -> bool:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	return camera != null and camera.global_position.distance_to(at) <= CHIP_VIEW
+
+
+## Höhe des Bodens darunter, höchstens sechs Blöcke tief gesucht.
+func _ground_under(at: Vector3) -> float:
+	var cell := Vector3i(at.floor())
+	for i: int in 6:
+		if _world.is_solid(cell + Vector3i.DOWN):
+			break
+		cell.y -= 1
+	return cell.y
+
+
+## Irgendeine Richtung, so lang.
+static func _any(length: float) -> Vector3:
+	return Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)).normalized() * length
+
+
+## Dieselbe Farbe, zufällig bis zu diesem Anteil heller oder dunkler, und ohne Glut.
+static func _shade(color: Color, by: float) -> Color:
+	var light: float = randf_range(1.0 - by, 1.0 + by)
+	return Color(color.r * light, color.g * light, color.b * light, 0.0)

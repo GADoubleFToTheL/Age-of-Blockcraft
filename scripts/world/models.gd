@@ -3,7 +3,6 @@ extends RefCounted
 ## Kleine Helfer für fertige 3D-Modelle (Figuren, Waffen und Gebäude-Teile).
 
 const WEAPON_DIR: String = "res://assets/weapons/"
-const HEAD: String = "head"  ## so heißt im Modell das Material von Klinge oder Werkzeug-Kopf
 const CLOTH: String = "cloth"  ## so heißt im Modell das Material von Fahnen, Planen und Vorhängen
 const FLAME: String = "flame"  ## so heißt im Modell das Material einer Flamme: Sie bewegt sich
 const SCAFFOLD: String = "site"  ## so heißt im Modell das Gerüst, das nur auf der Baustelle steht
@@ -58,16 +57,9 @@ static func _pixel(light: float) -> Image:
 
 
 ## Waffe, Werkzeug oder Geschoss aus assets/weapons/; null, wenn kein Name genannt ist oder die Datei fehlt.
-## color färbt nur Klinge oder Kopf – so reicht ein Modell für Holz, Stein, Bronze und Eisen. Schusswaffen haben keinen.
-## Ohne color behält er die Farbe des Modells.
 ## Alle Modelle: Griff im Nullpunkt, Lauf oder Schneide nach -Z, Stiel und Oberseite nach +Y.
-static func weapon(model: String, color: Color = Color.TRANSPARENT) -> Node3D:
-	var result: Node3D = open(WEAPON_DIR + model + ".glb")
-	if result != null and color != Color.TRANSPARENT:
-		_change_materials(result, func(material: BaseMaterial3D) -> void:
-			if material.resource_name == HEAD:
-				material.albedo_color = color)
-	return result
+static func weapon(model: String) -> Node3D:
+	return open(WEAPON_DIR + model + ".glb")
 
 
 ## Mündung einer Schusswaffe in ihren eigenen Maßen: die Mitte ihrer vordersten Punkte.

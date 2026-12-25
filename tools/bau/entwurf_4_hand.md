@@ -1,7 +1,7 @@
 # Bauauftrag 4.7: Ich-Sicht mit Hand
 
 Für Bauer (**B**) und Grafiker (**G**). Grundlage: 588cf89. Schritte **A** und **B** (Bauer, sofort) und **C** (Grafiker, sofort und unabhängig; am Ende trägt der Bauer die Modelle ein). Nach jedem startet das Spiel und sieht fertig aus.
-So soll es aussehen: `tools/bau/entwurf_4_hand_skizze.jpg`. Haltung, Shader, Hieb, Sprung, Fall und zwei gemalte Werkzeuge sind im Prototyp erprobt (echte Modelle, Mittag und nur unter der Lampe der Figur). **A und B sind als Muster fertig:** `tools/bau/entwurf_4_hand_muster.patch` (gegen 588cf89, mit fünf neuen Tests). Anwenden mit `git apply`. In einer Kopie liefen damit zehn Testreihen grün, und die Bewegungen in der Tabelle sind dort im laufenden Spiel gemessen. Offen sind die Bilder aus „Fertig, wenn“ und wie sich die Bewegung anfühlt.
+So soll es aussehen: `tools/bau/entwurf_4_hand_skizze.jpg`. Haltung, Shader, Hieb, Sprung, Fall und zwei gemalte Werkzeuge sind im Prototyp erprobt (echte Modelle, Mittag und nur unter der Lampe der Figur). **A und B sind eingebaut** (`player.gd`, `figure.gd`, Tests in `tests/test_hand.gd`, Bilder mit `tools/schau/hand.gd`). Offen ist C.
 
 ## Ziel
 Der Spieler sieht immer seine eigene Hand im Ärmel seiner Klasse, egal was er hält. Er soll spüren, dass da jemand steht: Die Hand geht mit, springt mit, schlägt zu.

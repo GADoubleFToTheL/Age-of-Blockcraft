@@ -85,7 +85,7 @@ func _person(name: String, data: Dictionary) -> void:
 	var weapon: String = data.get("weapon", TOOLS.get(name, ""))
 	var gun: bool = data.has("ranged") and weapon != "spear" or weapon == "bow"
 	var figure: Figure = Figure.create(data["model"], 1.8, _cloth)
-	figure.hold(weapon, Color.TRANSPARENT, gun)
+	figure.hold(weapon, gun)
 	if weapon == "spear":
 		figure._weapon.translate_object_local(Vector3.DOWN * SPEAR_GRIP)
 	_stage.add_child(figure)

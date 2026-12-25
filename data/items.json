@@ -130,7 +130,7 @@
 					"value": 2.0
 				}
 			],
-			"model": "pickaxe"
+			"model": "bronze_pickaxe"
 		}
 	},
 	"iron_pickaxe": {
@@ -152,7 +152,7 @@
 					"value": 2.5
 				}
 			],
-			"model": "pickaxe"
+			"model": "iron_pickaxe"
 		}
 	},
 	"bronze_sword": {
@@ -172,7 +172,7 @@
 					"value": 4
 				}
 			],
-			"model": "sword"
+			"model": "bronze_sword"
 		}
 	},
 	"iron_sword": {
@@ -192,7 +192,7 @@
 					"value": 7
 				}
 			],
-			"model": "sword"
+			"model": "iron_sword"
 		}
 	},
 	"bronze_armor": {
@@ -257,7 +257,7 @@
 					"value": 1.3
 				}
 			],
-			"model": "pickaxe"
+			"model": "wood_pickaxe"
 		}
 	},
 	"wood_axe": {
@@ -284,7 +284,7 @@
 					"value": 1
 				}
 			],
-			"model": "axe"
+			"model": "wood_axe"
 		}
 	},
 	"wood_shovel": {
@@ -306,7 +306,7 @@
 					"value": 1.3
 				}
 			],
-			"model": "shovel"
+			"model": "wood_shovel"
 		}
 	},
 	"wood_sword": {
@@ -326,7 +326,7 @@
 					"value": 2
 				}
 			],
-			"model": "sword"
+			"model": "wood_sword"
 		}
 	},
 	"stone_pickaxe": {
@@ -348,7 +348,7 @@
 					"value": 1.6
 				}
 			],
-			"model": "pickaxe"
+			"model": "stone_pickaxe"
 		}
 	},
 	"stone_axe": {
@@ -375,7 +375,7 @@
 					"value": 2
 				}
 			],
-			"model": "axe"
+			"model": "stone_axe"
 		}
 	},
 	"stone_shovel": {
@@ -397,7 +397,7 @@
 					"value": 1.6
 				}
 			],
-			"model": "shovel"
+			"model": "stone_shovel"
 		}
 	},
 	"stone_sword": {
@@ -417,7 +417,7 @@
 					"value": 3
 				}
 			],
-			"model": "sword"
+			"model": "stone_sword"
 		}
 	},
 	"bronze_axe": {
@@ -444,7 +444,7 @@
 					"value": 3
 				}
 			],
-			"model": "axe"
+			"model": "bronze_axe"
 		}
 	},
 	"bronze_shovel": {
@@ -466,7 +466,7 @@
 					"value": 2.0
 				}
 			],
-			"model": "shovel"
+			"model": "bronze_shovel"
 		}
 	},
 	"iron_axe": {
@@ -493,7 +493,7 @@
 					"value": 4
 				}
 			],
-			"model": "axe"
+			"model": "iron_axe"
 		}
 	},
 	"iron_shovel": {
@@ -515,7 +515,7 @@
 					"value": 2.5
 				}
 			],
-			"model": "shovel"
+			"model": "iron_shovel"
 		}
 	},
 	"sulfur": {

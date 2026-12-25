@@ -45,15 +45,13 @@ var _around_fade: float  ## Sekunden, bis eine Schleife ganz da oder ganz weg is
 
 ## Ton an einem Ort der Welt. source: wer ihn macht – "gap" gilt dann für jeden einzeln (sonst würde ein Dorfbewohner
 ## in der Ferne das eigene Hämmern verdrängen). Außer Hörweite passiert nichts.
-static func at(id: String, position: Vector3, source: Object = null) -> void:
-	if not id.is_empty():
-		_get_node()._play(id, position, source)
+static func at(id: String, position: Vector3, source: Object = null) -> bool:
+	return not id.is_empty() and _get_node()._play(id, position, source)
 
 
 ## Ton ohne Ort: Knöpfe, Meldungen und was die Figur selbst macht.
-static func ui(id: String) -> void:
-	if not id.is_empty():
-		_get_node()._play(id, null, _get_node())  # eigene Quelle: Einheiten verdrängen den eigenen Schlag oder Schuss nicht
+static func ui(id: String) -> bool:
+	return not id.is_empty() and _get_node()._play(id, null, _get_node())  # eigene Quelle: Einheiten verdrängen den eigenen Schlag oder Schuss nicht
 
 
 ## Beim Startbildschirm und beim Betreten der Welt; ein Kampf von vorhin ist damit vorbei.
@@ -233,26 +231,26 @@ func _ears() -> Node3D:
 
 
 ## place: Vector3 oder null (ohne Ort).
-func _play(id: String, place: Variant, source: Object) -> void:
+func _play(id: String, place: Variant, source: Object) -> bool:
 	var data: Dictionary = _sounds.get(id, {})
 	if data.is_empty():
 		push_warning("Ton '%s' fehlt in data/sounds.json" % id)
-		return
+		return false
 	if not is_inside_tree():
-		return  # allererstes Bild: der Knoten hängt noch nicht im Spiel
+		return false  # allererstes Bild: der Knoten hängt noch nicht im Spiel
 	var reach: float = float(data.get("range", 40.0))
 	if place != null:
 		var ears: Node3D = _ears()
 		if ears == null:
-			return
+			return false
 		var voices: int = mini(_voices, int(data.get("voices", _voices)))
 		if ears.is_in_group(MAP_EARS):
 			reach *= _map_range
 			voices = mini(voices, _map_voices) if data.has("voices") else voices
 		if ears.global_position.distance_to(place) > reach or get_child_count() >= voices:
-			return
+			return false
 	if not _is_due(id, source, float(data.get("gap", 0.05)), Time.get_ticks_msec()):
-		return
+		return false
 	var player: Node = AudioStreamPlayer.new() if place == null else AudioStreamPlayer3D.new()
 	player.set("stream", _stream(id, data))
 	player.set("volume_db", float(data.get("volume", 0.0)))
@@ -274,6 +272,7 @@ func _play(id: String, place: Variant, source: Object) -> void:
 		_battle.stop()
 		_music.stop()
 		_pause.start()
+	return true
 
 
 ## Darf dieser Ton schon wieder? Merkt sich den Zeitpunkt, wenn ja.

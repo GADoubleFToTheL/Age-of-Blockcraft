@@ -1,19 +1,9 @@
 extends GdUnitTestSuite
-## Werkzeug und Waffen in der Hand: Modelle, Farbe von Klinge und Kopf, Mündungsfeuer.
+## Werkzeug und Waffen in der Hand: Modelle, Anschlag, Mündungsfeuer.
 
 
 func _items() -> Dictionary:
 	return GameData.load_json(GameData.ITEMS_PATH)
-
-
-## Farbe eines Materials im Modell; null, wenn es keins mit diesem Namen hat.
-func _color_of(model: Node3D, material_name: String) -> Variant:
-	for mesh: MeshInstance3D in ([model] if model is MeshInstance3D else []) + model.find_children("*", "MeshInstance3D", true, false):
-		for surface: int in mesh.mesh.get_surface_count():
-			var material := mesh.get_active_material(surface) as BaseMaterial3D
-			if material.resource_name == material_name:
-				return material.albedo_color
-	return null
 
 
 func test_every_tool_and_weapon_has_a_model() -> void:
@@ -21,12 +11,8 @@ func test_every_tool_and_weapon_has_a_model() -> void:
 	for id: String in items:
 		var equipment: Dictionary = items[id].get("equipment", {})
 		if String(equipment.get("slot", "")) in ["tool", "weapon"]:
-			var model: Node3D = Models.weapon(String(equipment.get("model", "")), Color.html(String(items[id]["color"])))
-			assert_object(model).override_failure_message("'%s' hat kein Modell" % id).is_not_null()
-			if not equipment.has("ranged"):
-				assert_that(_color_of(model, Models.HEAD)).override_failure_message("Kopf von '%s' hat die falsche Farbe" % id) \
-					.is_equal(Color.html(String(items[id]["color"])))
-			model.free()
+			assert_str(String(equipment.get("model", ""))).is_equal(id)  # jede Stufe hat ihre eigene Form, dieselbe wie auf ihrem Bild
+			assert_object(auto_free(Models.weapon(id))).override_failure_message("'%s' hat kein Modell" % id).is_not_null()
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
 	for id: String in units:
 		if units[id].has("weapon"):
@@ -34,41 +20,34 @@ func test_every_tool_and_weapon_has_a_model() -> void:
 				"Waffe von '%s' fehlt" % id).is_true()
 
 
-## Gefärbt wird nur der Kopf und nur dieses eine Stück.
-func test_color_changes_only_the_head_of_this_one() -> void:
-	var red: Node3D = auto_free(Models.weapon("axe", Color.RED))
-	var plain: Node3D = auto_free(Models.weapon("axe"))
-	assert_that(_color_of(red, Models.HEAD)).is_equal(Color.RED)
-	assert_that(_color_of(plain, Models.HEAD)).is_not_equal(Color.RED)
-	assert_that(_color_of(red, "handle")).is_equal(_color_of(plain, "handle"))
-
-
-func test_figure_swaps_the_model_when_only_the_color_changes() -> void:
+func test_figure_swaps_the_model_only_for_another_one() -> void:
 	var figure: Figure = auto_free(Figure.create("gatherer", 1.8, Color.WHITE))
-	figure.hold("sword", Color.RED)
+	figure.hold("iron_sword")
 	var first: Node3D = figure._weapon
-	figure.hold("sword", Color.RED)
+	figure.hold("iron_sword")
 	assert_object(figure._weapon).is_same(first)
-	figure.hold("sword", Color.BLUE)
-	assert_that(_color_of(figure._weapon, Models.HEAD)).is_equal(Color.BLUE)
+	figure.hold("bronze_sword")
+	assert_object(figure._weapon).is_not_same(first)
+	assert_bool(first.is_queued_for_deletion()).is_true()
 
 
-## Beim Laufen schwingen die Arme; mit Schusswaffe bleibt der rechte oben, mit Werkzeug schwingt er mit.
+## Beim Laufen schwingen die Arme, in der Luft stehen sie ab; mit Schusswaffe bleibt der rechte oben, mit Werkzeug schwingt er mit.
 func test_gun_stays_up_while_walking() -> void:
 	var figure: Figure = auto_free(Figure.create("gatherer", 1.8, Color.WHITE))
 	add_child(figure)
 	figure._animations.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	for gun: bool in [true, false]:
-		figure.hold("machine_gun" if gun else "axe", Color.TRANSPARENT, gun)
-		figure.play("walk")
-		var lowest: float = 0.0
-		for frame: int in 20:
-			figure._animations.advance(0.05)
-			lowest = minf(lowest, (-figure._weapon.global_basis.z).normalized().y)
-		if gun:
-			assert_float(lowest).is_greater(-0.1)
-		else:
-			assert_float(lowest).is_less(-0.8)
+		figure.hold("machine_gun" if gun else "iron_axe", gun)
+		for move: String in ["walk", "jump", "fall"]:
+			figure.play(move)
+			var lowest: float = 0.0
+			for frame: int in 20:
+				figure._animations.advance(0.05)
+				lowest = minf(lowest, (-figure._weapon.global_basis.z).normalized().y)
+			if gun:
+				assert_float(lowest).override_failure_message("Lauf zeigt nach unten: " + move).is_greater(-0.1 if move == "walk" else -0.2)  # in der Luft beugt sie sich vor
+			elif move == "walk":
+				assert_float(lowest).is_less(-0.8)
 
 
 func test_muzzle_is_the_front_end_of_the_barrel() -> void:
@@ -142,7 +121,7 @@ func test_everything_in_the_hand_is_dark_underground() -> void:
 	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
 	for id: String in items:
 		var model: String = items[id].get("equipment", {}).get("model", "")
-		var held: Node3D = auto_free(HeldItem.create(items[id], blocks) if model.is_empty() else Models.weapon(model, Color.html(items[id]["color"])))
+		var held: Node3D = auto_free(HeldItem.create(items[id], blocks) if model.is_empty() else Models.weapon(model))
 		for mesh: MeshInstance3D in ([held] if held is MeshInstance3D else []) + held.find_children("*", "MeshInstance3D", true, false):
 			for surface: int in mesh.mesh.get_surface_count():
 				if mesh.get_active_material(surface) is ShaderMaterial:  # nur eine Flamme leuchtet von selbst

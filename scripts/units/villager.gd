@@ -154,7 +154,7 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 		_state = State.IDLE  # Soldat: keine Arbeit suchen
 	_figure = Figure.create(String(unit_data.get("model", "")), height, Color.WHITE if village == null else village.cloth)
 	if _figure != null:
-		_figure.hold(String(unit_data.get("weapon", "")), Color.TRANSPARENT, not _ranged.is_empty())
+		_figure.hold(String(unit_data.get("weapon", "")), not _ranged.is_empty())
 		($Body as MeshInstance3D).visible = false
 		add_child(_figure)
 		return
@@ -214,6 +214,7 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 	_since_fight = 0.0
 	health -= Combat.damage_after_armor(amount, _stat("armor", float(_data.get("armor", 0.0))), strength)
 	Combat.show_health(_health_bar, health / max_health, village)
+	Effects.hit(_figure, attacker)
 	Sounds.at("unit_died" if health <= 0.0 else "hurt", global_position)
 	if health <= 0.0:
 		if village != null:
@@ -222,6 +223,8 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 				village.leader = null
 			village.changed.emit()  # ein Platz ist frei
 		died.emit()
+		Effects.fall(_figure)
+		_figure = null  # sie gehört ihm nicht mehr
 		queue_free()
 		return
 	Sounds.at("pain", global_position)
@@ -623,7 +626,7 @@ func _physics_process(delta: float) -> void:
 			armed = armed and not attacking
 			_figure.show_weapon(not thrown)
 		_figure.play(Figure.animation_for(Vector2(velocity.x, velocity.z).length() > 0.1,
-			_state == State.MINE or _state == State.BUILD, attacking, armed))
+			_state == State.MINE or _state == State.BUILD, attacking, armed, _figure.lift(is_on_floor(), velocity.y)))
 	# Wer auf festem Boden stehen bleibt, muss dafür nicht gegen das Gelände geprüft werden: Das ist das Teuerste an ihm.
 	if not rests or not velocity.is_zero_approx() or not _world.is_solid(Vector3i((global_position + Vector3.DOWN * 0.1).floor())):
 		velocity *= steps  # move_and_slide bewegt ihn immer nur um einen Schritt
@@ -1227,7 +1230,8 @@ func _mine(delta: float) -> void:
 		return
 	var duration: float = mining_duration(float(_world.blocks.get(block_name, {}).get("hardness", 0.0)))
 	_mine_progress += delta / maxf(duration, 0.05)
-	Sounds.at(Sounds.of_block("hit", _world.blocks.get(block_name, {})), Vector3(_mine_cell) + Vector3.ONE * 0.5, self)
+	if Sounds.at(Sounds.of_block("hit", _world.blocks.get(block_name, {})), Vector3(_mine_cell) + Vector3.ONE * 0.5, self):
+		Effects.chips(AABB(_mine_cell, Vector3.ONE), global_position + Vector3.UP, _world.blocks.get(block_name, {}), 2)
 	if _mine_progress < 1.0:
 		return
 	_world.remove(_mine_cell)

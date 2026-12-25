@@ -292,9 +292,9 @@ func test_only_near_sounds_play() -> void:
 	var camera: Camera3D = auto_free(Camera3D.new())
 	add_child(camera)
 	camera.make_current()
-	Sounds.at("hit_stone", Vector3(float(_data["hit_stone"]["range"]) + 1.0, 0, 0))
+	assert_bool(Sounds.at("hit_stone", Vector3(float(_data["hit_stone"]["range"]) + 1.0, 0, 0))).is_false()  # Splitter fliegen nur zu einem Ton
 	assert_array(_players()).is_empty()
-	Sounds.at("hit_stone", Vector3(3, 0, 0))
+	assert_bool(Sounds.at("hit_stone", Vector3(3, 0, 0))).is_true()
 	assert_array(_players()).has_size(1)
 	var player: AudioStreamPlayer3D = _players()[0]
 	assert_that(player.global_position).is_equal(Vector3(3, 0, 0))
@@ -305,10 +305,12 @@ func test_only_near_sounds_play() -> void:
 	assert_float(player.max_db).is_equal_approx(float(_data["hit_stone"]["volume"]), 0.001)
 	assert_float(player.attenuation_filter_cutoff_hz).is_equal(20500.0)  # sonst klingt alles in der Welt dumpf
 	assert_int(player.process_mode).is_equal(Node.PROCESS_MODE_PAUSABLE)
-	Sounds.at("hit_stone", Vector3(3, 0, 0))
+	assert_bool(Sounds.at("hit_stone", Vector3(3, 0, 0))).is_false()
 	assert_array(_players()).has_size(1)  # zu früh nach dem letzten
-	Sounds.at("", Vector3.ZERO)
+	assert_bool(Sounds.at("", Vector3.ZERO)).is_false()
 	assert_array(_players()).has_size(1)
+	assert_bool(Sounds.ui("hit_stone")).is_true()  # der eigene Schlag kommt trotzdem
+	assert_bool(Sounds.ui("hit_stone")).is_false()
 	player.finished.emit()
 	assert_bool(player.is_queued_for_deletion()).is_true()  # sonst wäre die Welt nach 32 Tönen stumm
 
@@ -381,7 +383,7 @@ func test_shots_and_explosions_are_heard() -> void:
 	root.add_child(target)
 	Arrow.shoot(root, Vector3.ONE, target, 1.0, {"sound": "bow"}, null)
 	Arrow.fire(root, Vector3.ZERO, Vector3.FORWARD, 1.0, {"sound": "bow"}, null, null, null)
-	Explosion.blast(root, Vector3.ZERO, 1.0, {}, null, null, null)
+	Explosion.blast(Vector3.ZERO, 1.0, {}, null, null, null)
 	var heard: Array = _players().map(func(p: Node) -> AudioStream: return p.get("stream"))
 	assert_array(heard).has_size(3)
 	assert_that(heard[0]).is_same(_node._streams["bow"])

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cbhpktu13qyod"
-path="res://.godot/imported/colormap.png-06b8ed926ece3120f7d5e058ee3d01ac.ctex"
+uid="uid://b1nbg8d4etpmn"
+path="res://.godot/imported/arrow.png-366e9783477b6cb74077fc5c14dca9f0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/weapons/Textures/colormap.png"
-dest_files=["res://.godot/imported/colormap.png-06b8ed926ece3120f7d5e058ee3d01ac.ctex"]
+source_file="res://assets/weapons/arrow.png"
+dest_files=["res://.godot/imported/arrow.png-366e9783477b6cb74077fc5c14dca9f0.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
@@ -37,4 +37,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

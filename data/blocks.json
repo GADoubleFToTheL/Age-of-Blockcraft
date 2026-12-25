@@ -10,7 +10,7 @@
 			"item": "stone",
 			"amount": 1
 		},
-		"color": "#808080",
+		"color": "#938e88",
 		"texture": "stone",
 		"sound": "stone"
 	},
@@ -25,7 +25,7 @@
 			"item": "dirt",
 			"amount": 1
 		},
-		"color": "#7a5230",
+		"color": "#855e46",
 		"texture": "dirt",
 		"sound": "earth"
 	},
@@ -40,7 +40,7 @@
 			"item": "dirt",
 			"amount": 1
 		},
-		"color": "#4f9a3a",
+		"color": "#728745",
 		"texture": {
 			"top": "grass_top",
 			"side": "grass_side",
@@ -60,7 +60,7 @@
 			"amount": 1
 		},
 		"plant": true,
-		"color": "#6b4a2b",
+		"color": "#765641",
 		"texture": {
 			"top": "log_top",
 			"side": "log_side",
@@ -90,7 +90,7 @@
 			"item": "clay",
 			"amount": 1
 		},
-		"color": "#b8935a",
+		"color": "#d6ae81",
 		"texture": "clay",
 		"sound": "earth"
 	},

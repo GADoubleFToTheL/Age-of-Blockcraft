@@ -145,7 +145,7 @@ func _blast(ability: Dictionary) -> String:
 		problem = "Der Boden unter Gebäuden und Bäumen bleibt stehen"
 	if problem.is_empty():
 		var at: Vector3 = Vector3(hit.position) + Vector3.ONE * 0.5 if thing == null else thing.global_position
-		Explosion.blast(_player.get_parent(), at, ability["damage"], _explosion(ability), _player, _aim.world, _player.village)
+		Explosion.blast(at, ability["damage"], _explosion(ability), _player, _aim.world, _player.village)
 	return problem
 
 

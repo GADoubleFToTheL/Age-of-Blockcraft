@@ -57,7 +57,7 @@ class Driver extends "res://_schau/helfer.gd":
 		for entry: Array in PEOPLE: own.append(_put(_w, _w._village, entry[0], Vector3(at) + Vector3(entry[1], 1, entry[2])))
 		for entry: Array in FOES: foes.append(_put(_w, enemy, entry[0], Vector3(at) + Vector3(entry[1], 1, entry[2]))); foes.back().hide()
 		for person: Node in own + foes: person.process_mode = Node.PROCESS_MODE_DISABLED
-		player.set_physics_process(false); player._hand.visible = false
+		player.set_physics_process(false); player._sway.visible = false
 		for part: VisualInstance3D in player.find_children("*", "VisualInstance3D", true, false):
 			if not part is Light3D: part.layers = 0  # nur die Lampe bleibt
 		player._interaction.process_mode = Node.PROCESS_MODE_DISABLED; player._interaction._cursor.visible = false

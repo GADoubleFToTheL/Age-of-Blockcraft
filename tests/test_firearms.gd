@@ -46,7 +46,7 @@ func after_test() -> void:
 	_own.enemies.clear()
 	_enemy.enemies.clear()
 	for child: Node in get_children():
-		if child is Arrow or child is Explosion:
+		if child is Arrow:
 			child.free()
 
 
@@ -149,7 +149,7 @@ func test_crater_keeps_ground_under_buildings() -> void:
 				world.solid[Vector3i(x, y, z)] = true
 	var before: int = world.solid.size()
 	_building(_enemy, Vector3i(1, 0, -1))
-	Explosion.blast(self, Vector3(0.5, 0.0, 0.5), 10.0, ROCKET["explosion"], null, world, _own)
+	Explosion.blast(Vector3(0.5, 0.0, 0.5), 10.0, ROCKET["explosion"], null, world, _own)
 	assert_bool(world.solid.has(Vector3i(0, -1, 0))).is_false()
 	assert_bool(world.solid.has(Vector3i(-1, -1, 0))).is_false()
 	assert_bool(world.solid.has(Vector3i(1, -1, 0))).is_true()  # trägt das Gebäude
@@ -173,10 +173,10 @@ func test_ammo_text() -> void:
 func test_figure_carries_the_weapon() -> void:
 	var figure: Figure = auto_free(Figure.create("gatherer", 1.8, Color.WHITE))
 	assert_bool(figure.is_armed()).is_false()
-	figure.hold("pickaxe", Color.RED)
+	figure.hold("iron_pickaxe")
 	assert_object(figure._weapon).is_not_null()
 	assert_bool(figure.is_armed()).is_false()  # Werkzeug und Schwert werden geschwungen, nicht angelegt
-	figure.hold("pistol", Color.WHITE, true)
+	figure.hold("pistol", true)
 	assert_bool(figure.is_armed()).is_true()
 	figure.hold("")
 	assert_bool(figure.is_armed()).is_false()
@@ -324,7 +324,7 @@ func test_crater_keeps_ground_under_trees() -> void:
 	world.generator = generator
 	for cell: Vector3i in [base, base + Vector3i.DOWN, base + Vector3i(1, -1, 0)]:
 		world.solid[cell] = true
-	Explosion.blast(self, Vector3(base) + Vector3(0.5, 0.0, 0.5), 10.0, ROCKET["explosion"], null, world, _own)
+	Explosion.blast(Vector3(base) + Vector3(0.5, 0.0, 0.5), 10.0, ROCKET["explosion"], null, world, _own)
 	assert_array(world.solid.keys()).is_equal([base + Vector3i.DOWN])
 
 
@@ -335,7 +335,7 @@ func test_rocket_on_the_roof_does_full_damage() -> void:
 	mill.setup("powder_mill", GameData.load_json(GameData.BUILDINGS_PATH)["powder_mill"], Vector3i(0, 0, 0), false, _enemy)
 	_enemy.buildings.append(mill)
 	assert_float(mill.get_aim_aabb().end.y).is_greater(mill.get_aabb().end.y)
-	Explosion.blast(self, Vector3(1.5, mill.get_aim_aabb().end.y, 1.5), 80.0, ROCKET["explosion"], null, null, _own)
+	Explosion.blast(Vector3(1.5, mill.get_aim_aabb().end.y, 1.5), 80.0, ROCKET["explosion"], null, null, _own)
 	assert_float(mill.health).is_equal_approx(mill.max_health - 80.0, 0.01)
 
 

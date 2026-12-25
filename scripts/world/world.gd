@@ -101,6 +101,10 @@ func _ready() -> void:
 		enemy.enemies = [_village]
 	_village.leader = _player  # gegnerische Soldaten greifen auch die Figur an
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
+	var effects := Effects.new()
+	effects.name = "Effects"
+	add_child(effects)
+	effects.setup(_world_access)
 	_world_access.saved_sections = saved.get("terrain", {})  # bleiben im Stand, auch wenn dort nichts Neues passiert
 	var sky_map := SkyMap.new()
 	sky_map.name = "SkyMap"
@@ -112,7 +116,8 @@ func _ready() -> void:
 	_lights.setup(_world_access, saved.get("lights", {}), sky_map)
 	_daylight.follow(_player, sky_map)
 	_world_access.removed.connect(func(pos: Vector3i, block_name: String) -> void:
-		Sounds.at(Sounds.of_block("break", blocks.get(block_name, {})), Vector3(pos) + Vector3.ONE * 0.5))
+		Sounds.at(Sounds.of_block("break", blocks.get(block_name, {})), Vector3(pos) + Vector3.ONE * 0.5)
+		Effects.burst(pos, blocks.get(block_name, {})))
 	_world_access.placed.connect(func(pos: Vector3i) -> void:
 		Sounds.at(Sounds.of_block("place", blocks.get(_world_access.block_at(pos), {})), Vector3(pos) + Vector3.ONE * 0.5))
 	Sounds.start_music()
@@ -167,7 +172,6 @@ func _ready() -> void:
 	var note: String = String(_mode.get("goal_text", ""))
 	if saved.is_empty() or String(header.get("class", "")) != _player.hero.class_id:  # neu, oder nachgewählt
 		var start_items: Dictionary = _player.hero.info("start_items", {})
-		_player.inventory.set_block_signals(true)  # erst am Ende melden: Ein Bogen, gebaut und im selben Bild weggelegt, gibt Fehler der Engine
 		for item_id: String in start_items:
 			var rest: int = _player.inventory.add(item_id, int(start_items[item_id]))
 			if rest > 0:
@@ -175,8 +179,6 @@ func _ready() -> void:
 				note = "Rucksack voll: Deine Start-Ausrüstung liegt im Dorf-Vorrat"
 		if not Equipment.ranged_of(_player.inventory.get_selected(), items).is_empty():
 			_player.inventory.select_empty()  # mit dem Bogen in der Hand schießt die Maustaste immer: So fiele kein Baum
-		_player.inventory.set_block_signals(false)
-		_player.inventory.changed.emit()
 	elif not incomplete:
 		missing = _missing(saved, items)
 	_branch = int(header.get("branch", 0)) if missing.is_empty() else randi()

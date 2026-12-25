@@ -24,6 +24,7 @@ const TREE_REACH: float = 28.0  ## so weit kann ein Baum von einem Gebäude weg 
 const NO_TREE: Color = Color(0.0, 0.0, -1000.0, 0.0)
 
 static var _material: ShaderMaterial  ## aller Blöcke
+static var _places: Dictionary[String, int] = {}  ## Bild-Name -> Platz der ersten Fassung im Stapel
 static var _map_shader: Shader  ## derselbe Shader mit MAP
 
 
@@ -39,6 +40,17 @@ static func faces_of(block: Dictionary) -> Array[String]:
 ## Gibt es alle drei Bilder des Blocks? Sonst zeigt er seine Farbe statt eines weißen Würfels.
 static func is_textured(block: Dictionary) -> bool:
 	return faces_of(block).all(func(tile_name: String) -> bool: return ResourceLoader.exists(TILE_DIR + tile_name + ".png"))
+
+
+## Alle Bilder als Stapel, für alles, was aussehen soll wie ein Stück von einem Block. null, solange noch keine Welt da war.
+static func picture_stack() -> Texture2DArray:
+	return null if _material == null else _material.get_shader_parameter("pictures")
+
+
+## Platz im Stapel für das Bild irgendeiner Seite dieses Blocks. 0 = Er hat nur seine Farbe.
+static func any_side(block: Dictionary) -> int:
+	var sides: Array = faces_of(block).map(func(tile_name: String) -> int: return _places.get(tile_name, 0))
+	return 0 if 0 in sides else sides.pick_random()
 
 
 static func _name(value: Variant) -> String:
@@ -60,14 +72,14 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	var reliefs: Array[Image] = [_plain(FLAT)]
 	var variants := PackedInt32Array([1])
 	var plants := PackedInt32Array()
-	var places: Dictionary[String, int] = {}  # Bild-Name -> Platz der ersten Fassung im Stapel
+	_places = {}
 	for tile_name: String in tile_names(blocks):
 		var tiles := _tiles(tile_name)
 		if tiles.is_empty():
-			places[tile_name] = 0
+			_places[tile_name] = 0
 			continue
 		var bumps := _tiles(tile_name + "_n")
-		places[tile_name] = pictures.size()
+		_places[tile_name] = pictures.size()
 		for index: int in tiles.size():
 			pictures.append(tiles[index])
 			reliefs.append(bumps[index] if index < bumps.size() else _plain(FLAT))
@@ -76,8 +88,8 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	for block_id: String in blocks:
 		if blocks[block_id].get("plant", false):
 			for tile_name: String in faces_of(blocks[block_id]):
-				if places[tile_name] > 0:  # 0: Das Bild fehlt, das weiße Feld gehört allen
-					plants[places[tile_name]] = 1
+				if _places[tile_name] > 0:  # 0: Das Bild fehlt, das weiße Feld gehört allen
+					plants[_places[tile_name]] = 1
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
 	_material = material
@@ -118,7 +130,7 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 				face = 0
 			elif side == VoxelBlockyModel.SIDE_NEGATIVE_Y:
 				face = 2
-			cube.set_tile(side, Vector2i(places[faces[face]] if textured else 0, 0))  # Feld 0 ist weiß
+			cube.set_tile(side, Vector2i(_places[faces[face]] if textured else 0, 0))  # Feld 0 ist weiß
 		cube.set_material_override(0, material)
 		models.append(cube)
 

@@ -221,6 +221,9 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 - Die passende Art baut schneller ab. Stein und Erz geben nur mit einer Spitzhacke ab der nötigen Stufe etwas her;
   sonst dauert es lange und es gibt nichts.
 - Wer mitten im Abbauen ein anderes Feld der Schnellleiste wählt, fängt den Block von vorn an.
+- In der Ich-Sicht sieht man immer die eigene Hand im Ärmel der Klasse, auch wenn sie leer ist. Sie wippt im Takt der Schritte, bleibt beim Springen zurück,
+  federt beim Landen und stößt beim Schuss zurück. Die Kamera wackelt dabei nie.
+- Von außen haben Sprung und Fall je eine eigene Haltung, bei der Figur und bei allen Leuten. Eine Stufe hinunter zählt nicht als Fall.
 - Für die Figur zählt das Werkzeug in der Hand. Für Dorfbewohner und das Gegner-Volk zählt weiter die Forschung.
 
 **Haltbarkeit.** Jeder abgebaute Block und jeder Schlag nutzt das Stück in der Hand ab (`durability` in
@@ -315,7 +318,7 @@ Teilen.
   brauchen danach aber keine Munition (wie der Bogenschütze). Auch das Gegner-Volk steigt so weit auf.
 - **Mündungsfeuer:** kurzer Lichtblitz an der Waffe bei jedem Schuss, bei der Figur und bei allen Schützen (`"flash"` = Größe in Blöcken).
 - **Daten:** Waffe der Figur = Block `"ranged"` bei `"equipment"` in `items.json`, Einheit = `"ranged"` in `units.json`,
-  Explosion = `"explosion": {radius, edge_damage, crater}`. Eine weitere Schusswaffe braucht nur Daten.
+  Explosion = `"explosion": {radius, edge_damage, crater, color}`. Eine weitere Schusswaffe braucht nur Daten.
 
 ## 6d. Töne und Musik
 - Alle Töne stehen in `data/sounds.json` (Dateien, Lautstärke, Hörweite). Blöcke nennen ihr Material (`"sound": "stone"`),
@@ -429,6 +432,22 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   Oberfläche auch dem Inventar. Neben Inventar, Werkbank, Lager und Kaserne steht er sonst lesbar daneben.
 - Schritte, Texte und Sekunden stehen in `data/guide.json`. Ein weiterer Schritt ist eine Zeile dort.
 - Bewusst nicht: Pfeile in der Welt, gesperrte Tasten, Belohnungen, Schritte nach der Steinzeit.
+
+## 6i. Was man sieht: Treffer, Besiegte, Abbau, Explosionen
+- **Getroffen:** Die Gestalt blitzt kurz hell auf und zuckt vom Angreifer weg. Kein Blut, keine Schadenszahlen.
+- **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein Ziel und
+  belegt keinen Platz im Dorf.
+- **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich am Lager wieder.
+- **Abbauen:** Auf dem Block wachsen Risse, und bei jedem Schlag fliegen Splitter, die aussehen wie ein Stück von ihm: vier mit dem passenden Werkzeug, sonst
+  zwei. Ist er weg, zerspringt er und staubt kurz in seiner Farbe. Bei den Leuten im Dorf sieht man es auch, aber nur aus der Nähe. Eine Fackel bekommt keine
+  Risse, sie ist mit einem Schlag weg.
+- **Explosion:** ein heller Ball und Licht, dann Feuer, das zu Rauch wird, dazu Funken und Brocken aus dem Krater. Rakete und Feuerkugel ziehen eine Rauchspur.
+  Dicht vor den Augen wird Rauch durchsichtig, und das Bild wackelt nicht.
+- **Haus:** Getroffen splittert und staubt es an der Seite, von der der Schlag kam. Zerstört oder abgerissen neigt es sich und versinkt in 0,7 Sekunden in
+  seinem Staub, eine Baustelle ebenso. Im Spiel ist es sofort weg: Platz und Weg sind frei.
+- **Daneben:** Pfeil und Speer stecken noch sechs Sekunden im Block oder Boden, bis er weg ist oder die Zeit um.
+- Eine Figur blitzt höchstens alle 0,35 Sekunden, egal wie viele auf sie einschlagen, und alle Explosionen zusammen ebenso: Schneller als dreimal je Sekunde
+  darf nichts blinken.
 
 ## 7. Gegner
 
@@ -610,5 +629,5 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
 - Fehlt eine Angabe oder Datei, bleibt die alte schlichte Form (Farbe, Kapsel, Kasten).
 - Werkzeug und Waffen in der Hand: Modelle in `assets/weapons/`, Zuordnung als `"model"` bei `"equipment"` in `data/items.json`.
   Blöcke hält die Figur als kleinen Würfel mit ihren Bildern, alles andere als sein Bild aus dem Inventar (`held_item.gd`).
-  Ein Modell je Art (Spitzhacke, Axt, Schaufel, Schwert); Klinge oder Kopf bekommt die `"color"` des Gegenstands.
+  Jedes Werkzeug und jede Waffe hat ihr eigenes gemaltes Modell, in derselben Form wie ihr Bild in der Leiste.
 - Jeder Gegenstand hat ein Bild (`"icon"` in `data/items.json`, geprüft in `tests/test_data.gd`). Offen (Vorschlag): eigene Schrift.

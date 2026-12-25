@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="3_hud"]
 [ext_resource type="Script" path="res://scripts/buildings/build_mode.gd" id="4_build"]
 [ext_resource type="Script" path="res://scripts/player/map_view.gd" id="5_map"]
+[ext_resource type="Script" path="res://scripts/player/hurt_edge.gd" id="6_hurt"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_dqkch"]
 radius = 0.35
@@ -48,6 +49,11 @@ fov = 80.0
 
 [node name="HandLens" type="Node3D" parent="Head/ShoulderArm/SpringArm3D/Camera3D"]
 physics_interpolation_mode = 2
+
+[node name="Sway" type="Node3D" parent="Head/ShoulderArm/SpringArm3D/Camera3D/HandLens"]
+
+[node name="HurtEdge" type="CanvasLayer" parent="."]
+script = ExtResource("6_hurt")
 
 [node name="Ears" type="AudioListener3D" parent="Head"]
 current = true
