@@ -117,14 +117,10 @@ func _refresh() -> void:
 
 ## Wie weit ein gezähltes Ziel ist, z. B. „12/50“; "" bei allen, die man mit einem Mal schafft.
 func _count_text(trigger: Dictionary) -> String:
-	var there: int = 0
-	match trigger["type"]:
-		"people":
-			there = _village.head_count()
-		"block", "enemy":
-			there = int(_village.counts.get(trigger["type"], 0))
-		_:
-			return ""
+	var type: String = trigger["type"]
+	if not type in ["people", "block", "enemy"] or not trigger.has("count"):
+		return ""
+	var there: int = _village.head_count() if type == "people" else int(_village.counts.get(type, 0))
 	return "%d/%d" % [mini(there, int(trigger["count"])), int(trigger["count"])]
 
 
