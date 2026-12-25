@@ -217,8 +217,10 @@ func _loop(data: Dictionary) -> AudioStreamPlayer:
 func _fade(player: AudioStreamPlayer, on: bool, step: float) -> void:
 	var share: float = move_toward(player.get_meta("share", 0.0), float(on), step)
 	player.set_meta("share", share)
-	player.volume_linear = sin(share * PI / 2.0) * db_to_linear(player.get_meta("volume", 0.0))
-	if share == 0.0 and not on:
+	var volume: float = sin(share * PI / 2.0) * db_to_linear(player.get_meta("volume", 0.0))
+	if not is_equal_approx(player.volume_linear, volume):  # jedes Setzen tauscht im Ton-Thread die Angaben aus, dabei ist er einmal abgestürzt
+		player.volume_linear = volume
+	if share == 0.0 and not on and player.playing:
 		player.stop()
 
 

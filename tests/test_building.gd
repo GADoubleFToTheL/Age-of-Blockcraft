@@ -375,7 +375,8 @@ func test_site_is_cut_off_at_the_progress_and_whole_when_finished() -> void:
 			var now := house.get_active_material(surface) as ShaderMaterial
 			assert_object(now.shader).is_same(Models.HOUSE_SHADER if finished else Models.SITE_SHADER)
 			assert_object(now.get_shader_parameter("painting")).is_same(own.albedo_texture)
-			assert_that(now.get_shader_parameter("dye")).is_equal(Color.RED if own.resource_name == Models.CLOTH else Color.WHITE)
+			var dye: Color = Models.EMBERS if own.emission_enabled and not finished else Color.WHITE  # die Laterne brennt erst am fertigen Haus
+			assert_that(now.get_shader_parameter("dye")).is_equal(Color.RED if own.resource_name == Models.CLOTH else dye)
 	assert_bool(scaffold.visible).is_false()
 
 

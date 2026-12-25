@@ -1,4 +1,4 @@
-"""Malt das gemeinsame Blatt für alle Häuser: assets/buildings/haeuser.png (Farbe) und haeuser_n.png (Relief), je 2048 x 2048, 256 Bildpunkte je Block.
+"""Malt das gemeinsame Blatt für alle Häuser: assets/buildings/haeuser.png (Farbe) und haeuser_n.png (Relief), je 2240 x 2240, 256 Bildpunkte je Block.
 
 hausblatt.py [ordner/] [feld …] (ohne Ordner: assets/buildings/, mit Feldnamen werden nur diese neu gemalt). Farben und Regeln: STIL.md.
 Jedes Feld ist ein Streifen oder eine Zelle. Streifen laufen links und rechts um, die Maserung liegt waagerecht (Hölzer) oder fällt nach unten (Stroh, Schindeln).
@@ -8,24 +8,24 @@ import numpy as np
 from PIL import Image
 from malkasten import N, SUN, Sheet, cover, dab, from_oklab, levels, lump, oklab, polygon, rgb, spindle, step, tone, turned
 
-BLATT, PUNKTE, RAND = 2048, 256, 8
+BLATT, PUNKTE = 2240, 256
+RAND = 12  # so viele Bildpunkte malt jedes Feld über seine Kante hinaus: Die Karte zeigt das Blatt bis zu 16-mal verkleinert, sonst mischt sich dort das Nachbarfeld ein und zeichnet einen hellen Strich in jede Naht
 FELDER = {}  # Name -> (x, y, Breite, Höhe, Bildpunkte je Block)
+art = lambda name: name.rstrip("0123456789")
 
 
 def _anordnen():
     def spalte(x, zeilen):
-        y = RAND // 2
+        y, vor = 0, None
         for hoehe, *felder in zeilen:
-            a = x
-            for name, breit, *px in felder: FELDER[name] = (a, y, breit, hoehe, px[0] if px else PUNKTE); a += breit
-            assert a - x <= 1024, (felder, a - x)
-            y += hoehe + RAND
-        assert y <= BLATT, y
+            a, y = x, y + (8 if art(felder[0][0]) == vor else 2 * RAND if vor else RAND); vor = art(felder[0][0])  # gleiches Holz neben gleichem Holz stört nicht
+            for i, (name, breit, *px) in enumerate(felder): a += 2 * RAND * (i > 0 and art(name) != art(felder[i - 1][0])); FELDER[name] = (a, y, breit, hoehe, px[0] if px else PUNKTE); a += breit
+            y += hoehe; assert a + RAND <= BLATT and y + RAND <= BLATT, (felder, a, y)
     zellen = lambda name, breiten, ab=0: [(f"{name}{i + ab}", b) for i, b in enumerate(breiten)]
-    spalte(0, [(128, ("rinde", 1024)), (96, ("stange", 1024)), *[(64, (f"balken{i}", 1024)) for i in range(4)], *[(64, (f"brett{i}", 1024)) for i in range(5)], (128, *zellen("hirn", [128] * 8)),
+    spalte(RAND, [(128, ("rinde", 1024)), (96, ("stange", 1024)), *[(64, (f"balken{i}", 1024)) for i in range(4)], *[(64, (f"brett{i}", 1024)) for i in range(5)], (128, *zellen("hirn", [128] * 8)),
                (288, ("stroh", 1024)), (64, ("strohkante", 1024)), (160, *zellen("schindel", (96, 72, 88, 80, 104, 76, 92, 84, 100, 70, 86, 76))), (160, *zellen("schindel", (80, 98, 74, 90, 82, 106, 72, 88, 94, 78, 84, 78), 12)),
                (128, *zellen("schiefer", (92, 80, 100, 76, 88, 84, 96, 72, 90, 82, 86, 78))), (128, *zellen("schiefer", (78, 94, 84, 100, 74, 90, 80, 96, 86, 76, 88, 78), 12)), (36, ("ziegel", 1024))])
-    spalte(1024, [(256, ("bruchstein", 1024)), (128, *zellen("stein", (208, 176, 160, 128, 144, 112, 96))), (192, ("fels", 512), ("lehm", 512)), (288, ("haut", 1024, 160)), (256, ("banner", 512), ("tuch", 512)), (128, ("leinen", 384), ("korb", 384), ("wasser", 256)),
+    spalte(1024 + 3 * RAND, [(256, ("bruchstein", 1024)), (128, *zellen("stein", (208, 176, 160, 128, 144, 112, 96))), (192, ("fels", 512), ("lehm", 512)), (288, ("haut", 1024, 160)), (256, ("banner", 512), ("tuch", 512)), (128, ("leinen", 384), ("korb", 384), ("wasser", 256)),
                   (64, ("bronze", 512), ("eisen", 512)), (40, ("seil", 1024)), (128, ("kohle", 384), ("glut", 384), ("kristall", 256)), (128, ("frucht", 128), ("kiste", 128), ("korn", 128), ("gluteisen", 256), ("esse", 256, 200), ("buch", 128)), (256, ("stapel", 512), ("putz", 512)), (84, ("leder", 512), ("fell", 512))])
 
 
@@ -67,7 +67,7 @@ class Bahn(Sheet):
 
     def __init__(self, name, grund, seed, wobble=0.003, um=(True, False)):
         x, y, w, h, px = FELDER[name]; self.W, self.H, self.um, self.k = w * 2, h * 2, um, px / PUNKTE; self.b, self.h = w * 2 / N, h * 2 / N; f = (self.H, self.W); c = max(1, round(self.b * 7)), max(1, round(self.h * 7))
-        self.lab = np.broadcast_to(grund, (*f, 3)).copy(); self.height = np.full(f, 0.5); self.rough = np.ones(f); self.rank = np.full(f, -9.0); self.name = name
+        self.lab = np.broadcast_to(grund, (*f, 3)).copy(); self.height = np.full(f, 0.5); self.mark = np.zeros(f); self.rough = np.ones(f); self.rank = np.full(f, -9.0); self.name = name
         self.wx, self.wy = ((rauschen(*f, *c, seed * 10 + i) - 0.5) * 4 * wobble for i in (1, 2)); self.pen = levels(rauschen(*f, round(self.b * 9), max(1, round(self.h * 9)), seed * 10 + 3), 0.25, 0.75); self.r = np.random.default_rng(seed); self.seed = seed * 100
         self.X, self.Y = np.arange(self.W)[None, :] / N, np.arange(self.H)[:, None] / N
 
@@ -509,18 +509,32 @@ def relief(b, kraft):
     n = np.stack([-dx * 0.05 * kraft, dy * 0.05 * kraft, np.ones_like(h)], -1); return n / np.sqrt((n * n).sum(-1, keepdims=True)) * 0.5 + 0.5
 
 
+def fenster(name): x, y, w, h, _ = FELDER[name]; return np.s_[y - RAND:y + h + RAND, x - RAND:x + w + RAND]
+
+
+def besitzer():
+    """Welches Feld (Nummer) malt welchen Bildpunkt? Zwischen zwei Feldern das nähere, -1 = keines."""
+    nah, wem = np.full((BLATT, BLATT), RAND + 1), np.full((BLATT, BLATT), -1)
+    for i, (name, (_, _, w, h, _)) in enumerate(FELDER.items()):
+        if art(name) not in MALER: continue
+        a, b = np.arange(-RAND, w + RAND), np.arange(-RAND, h + RAND)[:, None]; weg = np.maximum(np.maximum(-a, a - w + 1), np.maximum(-b, b - h + 1)).clip(0)
+        q = fenster(name); m = weg < nah[q]; nah[q][m] = weg[m]; wem[q][m] = i
+    return wem
+
+
 def malen(ordner, namen=()):
     """Alle Felder malen, oder nur die genannten in die vorhandenen Bilder hinein."""
-    pfade = [os.path.join(ordner, n) for n in ("haeuser.png", "haeuser_n.png")]; r = RAND // 2
+    pfade = [os.path.join(ordner, n) for n in ("haeuser.png", "haeuser_n.png")]; wem = besitzer()
     if namen: blaetter = [np.array(Image.open(p).convert("RGB")) for p in pfade]
     else: blaetter = [np.full((BLATT, BLATT, 3), c, np.uint8) for c in ((128, 128, 128), (128, 128, 255))]
-    for name, (x, y, w, h, px) in FELDER.items():
-        art = name.rstrip("0123456789")
-        if art not in MALER or namen and art not in namen and name not in namen: continue
-        b = MALER[art](name)
-        for bild, blatt in zip((from_oklab(b.lab), relief(b, RELIEF.get(art, 1.0))), blaetter):
+    for i, (name, (_, _, w, h, _)) in enumerate(FELDER.items()):
+        a = art(name)
+        if a not in MALER or namen and a not in namen and name not in namen: continue
+        b = MALER[a](name); q = fenster(name); mein = wem[q] == i
+        for bild, blatt in zip((from_oklab(b.lab), relief(b, RELIEF.get(a, 1.0))), blaetter):
             klein = (np.clip(bild, 0, 1).reshape(h, 2, w, 2, 3).mean((1, 3)) * 255 + 0.5).astype(np.uint8)
-            blatt[y:y + h, x:x + w] = klein; blatt[y - r:y, x:x + w] = klein[:1]; blatt[y + h:y + h + r, x:x + w] = klein[-1:]  # Ränder verlängern, sonst mischt sich in der Ferne das Nachbarfeld hinein
+            for achse in (0, 1): klein = np.pad(klein, [(RAND, RAND) if k == achse else (0, 0) for k in range(3)], "wrap" if b.um[1 - achse] else "edge")  # umlaufende Felder gehen im Rand vorn weiter
+            blatt[q][mein] = klein[mein]
     for p, bild in zip(pfade, blaetter): Image.fromarray(bild).save(p, optimize=True)
 
 

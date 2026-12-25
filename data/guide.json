@@ -36,8 +36,9 @@
 		},
 		{
 			"name": "Holz-Spitzhacke machen",
-			"text": "Zurück mit [{map_view}], geh zur Werkbank und drück [{interact}]. Ein Klick auf ein Rezept zeigt sein Muster: erst Stock, dann Holz-Spitzhacke.",
-			"trigger": {"type": "item", "id": "wood_pickaxe"}
+			"text": "Zurück mit [{map_view}], geh zur Werkbank und drück [{interact}]. Ein Klick auf ein Rezept zeigt sein Muster. Mach erst Stöcke.",
+			"trigger": {"type": "item", "id": "wood_pickaxe"},
+			"status": "Dafür: 3 Bretter und 2 Stöcke"
 		},
 		{
 			"name": "Denkerhütte bauen",

@@ -20,6 +20,8 @@ const FLAT: Color = Color(0.5, 0.5, 1.0)  ## Relief ohne Neigung, ganz rau
 const THIN_LAYER: int = 4  ## Kollisions-Ebene der Fackeln: Nur wer abbaut oder setzt, trifft sie
 const THIN_BOX := AABB(Vector3(0.35, 0.0, 0.35), Vector3(0.3, 0.95, 0.3))  ## so viel ihrer Zelle zählt dann als Treffer
 const PLANT_LAYER: int = 2  ## Stamm und Laub liegen auf einer eigenen Kollisions-Ebene: WorldAccess.raycast kann durch sie hindurchzielen
+const TREE_REACH: float = 28.0  ## so weit kann ein Baum von einem Gebäude weg stehen und es in der Karte noch verdecken, siehe blocks.gdshader
+const NO_TREE: Color = Color(0.0, 0.0, -1000.0, 0.0)
 
 static var _material: ShaderMaterial  ## aller Blöcke
 static var _map_shader: Shader  ## derselbe Shader mit MAP
@@ -125,17 +127,18 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	return library
 
 
-## Kartenansicht: Bäume, die ein Gebäude verdecken, sind dort durchsichtig. Dafür gibt es eine eigene Fassung des Shaders, weil Weglassen
-## auch dann Rechenzeit kostet, wenn nichts wegfällt. Die Figur sieht deshalb immer die einfache.
+## Kartenansicht: Bäume, die ein Gebäude verdecken, fehlen dort. Das Nachsehen kostet Rechenzeit, darum gibt es dafür eine eigene Fassung des
+## Shaders. Die Figur sieht immer die einfache.
 static func set_map_view(on: bool) -> void:
 	if _material != null:
 		_material.shader = _map_shader if on else SHADER
 
 
-## Sagt der Kartenansicht, wo Gebäude stehen. roofs: siehe roof_image, corner: Blocksäule des ersten Bildpunkts.
-static func show_roofs(roofs: Image, corner: Vector2i) -> void:
+## Sagt der Kartenansicht, wo Gebäude und Bäume stehen. Siehe roof_image und tree_image, corner: Blocksäule des ersten Bildpunkts.
+static func show_roofs(roofs: Image, trees: Image, corner: Vector2i) -> void:
 	if _material != null:
 		_material.set_shader_parameter("roofs", ImageTexture.create_from_image(roofs))
+		_material.set_shader_parameter("trees", ImageTexture.create_from_image(trees))
 		_material.set_shader_parameter("roofs_corner", Vector2(corner))
 
 
@@ -146,6 +149,25 @@ static func roof_image(boxes: Array[AABB], corner: Vector2i, size: int) -> Image
 		for box: AABB in boxes:
 			var ground := Rect2i(Vector2i(floori(box.position.x), floori(box.position.z)) - corner, Vector2i(ceili(box.size.x), ceili(box.size.z)))
 			image.fill_rect(ground.grow(margin), Color(box.position.y, box.end.y, 0.0))
+	return image
+
+
+## Alle Bäume, die ein Gebäude verdecken könnten: ein Bildpunkt je 8×8-Feld, rot und grün die Mitte des Stamms, blau das obere Ende der Krone.
+## Weiter weg wird nicht nachgesehen (alpha 0): Tausende Felder auszurechnen, würde beim Verschieben der Karte ruckeln.
+static func tree_image(generator: WorldGenerator, boxes: Array[AABB], corner: Vector2i, size: int) -> Image:
+	var cells := Rect2i(Vector2i.ZERO, Vector2i.ONE * (size / WorldGenerator.TREE_CELL))
+	var image := Image.create(cells.size.x, cells.size.y, false, Image.FORMAT_RGBAF)
+	image.fill(NO_TREE)
+	for box: AABB in boxes:
+		var near := Rect2(box.position.x - corner.x, box.position.z - corner.y, box.size.x, box.size.z).grow(TREE_REACH)
+		var from := Vector2i((near.position / WorldGenerator.TREE_CELL).floor())
+		var part: Rect2i = Rect2i(from, Vector2i((near.end / WorldGenerator.TREE_CELL).ceil()) - from).intersection(cells)
+		for x: int in range(part.position.x, part.end.x):
+			for z: int in range(part.position.y, part.end.y):
+				if image.get_pixel(x, z).a == 0.0:
+					var tree: Dictionary = generator.tree_in_cell(corner.x / WorldGenerator.TREE_CELL + x, corner.y / WorldGenerator.TREE_CELL + z)
+					var base: Vector3i = tree.get("base", Vector3i.DOWN * 1000)
+					image.set_pixel(x, z, Color(base.x + 0.5, base.z + 0.5, base.y + tree.get("height", 0) + 1.0))
 	return image
 
 

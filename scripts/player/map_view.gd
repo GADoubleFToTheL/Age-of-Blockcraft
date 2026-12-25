@@ -15,7 +15,7 @@ const LOADING: String = "Das Gelände lädt noch …"
 const CLICK_GROW: float = 8.0  ## ein einfacher Klick zählt als kleines Rechteck um den Mauszeiger
 const EARS: float = 0.25  ## so weit auf dem Weg von der Bildmitte zur Kamera hört man: nah genug am Dorf, und herausgezoomt wird es leiser
 const HAZE_SPEED: float = 60.0  ## Blöcke pro Sekunde, um die der Dunst zurückweicht, sobald neuer Boden da ist
-const CLEAR_SIZE: int = 384  ## Blöcke: so groß ist die Fläche rund um den Drehpunkt, in der Bäume vor Gebäuden durchsichtig werden …
+const CLEAR_SIZE: int = 384  ## Blöcke: so groß ist die Fläche rund um den Drehpunkt, in der Bäume vor Gebäuden wegfallen …
 const CLEAR_STEP: int = 32  ## … und in solchen Schritten rückt sie nach
 const BACKLOG: int = 100  ## Hat die Engine so viele Bodenstücke in Arbeit, wächst das Auge der Karte erst einmal nicht weiter
 
@@ -37,7 +37,7 @@ var _reach: float = 0.0  ## so weit liegt rund um den Drehpunkt sichtbarer Boden
 var _eye_loaded: int = 0  ## so weit hat das Auge seinen Boden beisammen (view_distance: so weit hat es ihn bestellt)
 var _drag_from: Vector2
 var _dragging: bool = false
-var _marked: Array = []  ## für welche Gebäude und welche Stelle die Bäume zuletzt durchsichtig gemacht wurden
+var _marked: Array = []  ## für welche Gebäude und welche Stelle die Bäume zuletzt weggelassen wurden
 
 @onready var _player: Player = get_parent()
 @onready var _camera: Camera3D = $Camera
@@ -228,7 +228,7 @@ func _process(delta: float) -> void:
 	_show_ground(delta)
 
 
-## Bäume vor Gebäuden durchsichtig machen: sagt dem Shader der Blöcke, wo Gebäude stehen, sobald sich daran etwas ändert.
+## Bäume vor Gebäuden weglassen: sagt dem Shader der Blöcke, wo Gebäude und Bäume stehen, sobald sich daran etwas ändert.
 func _clear_view() -> void:
 	var buildings: Array[Node3D] = _buildings_of([_village] + _village.enemies)
 	var middle := Vector2i((Vector2(global_position.x, global_position.z) / CLEAR_STEP).round()) * CLEAR_STEP
@@ -239,7 +239,7 @@ func _clear_view() -> void:
 	for building: Building in buildings:
 		boxes.append(building.get_aim_aabb())
 	var corner: Vector2i = middle - Vector2i.ONE * (CLEAR_SIZE / 2)
-	BlockLibrary.show_roofs(BlockLibrary.roof_image(boxes, corner, CLEAR_SIZE), corner)
+	BlockLibrary.show_roofs(BlockLibrary.roof_image(boxes, corner, CLEAR_SIZE), BlockLibrary.tree_image(_world.generator, boxes, corner, CLEAR_SIZE), corner)
 
 
 static func _buildings_of(villages: Array) -> Array[Node3D]:

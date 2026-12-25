@@ -130,7 +130,7 @@ func test_every_step_is_ticked_off() -> void:
 	assert_str(_guide.status()).is_equal("Alles da!")
 	_build("workbench")
 	assert_str(_open()).is_equal("item wood_pickaxe")
-	assert_str(_guide.status()).is_empty()
+	assert_str(_guide.status()).is_equal("Dafür: 3 Bretter und 2 Stöcke")  # wer besiegt wurde, hat keine Bretter mehr
 	_inventory.add("wood_pickaxe", 1)
 	assert_str(_open()).is_equal("building study")
 	_build("study")
@@ -155,14 +155,18 @@ func test_every_step_is_ticked_off() -> void:
 
 ## Wer anders vorgeht, sieht Erledigtes nie. Fällt ein Gebäude, kommt sein Schritt wieder.
 func test_any_order_and_destroyed_buildings() -> void:
-	_build("study")
-	assert_str(_open()).is_equal("building storehouse")  # Holz muss er dafür gehabt haben
+	_inventory.add("wood", 24)
+	assert_str(_open()).is_equal("building storehouse")
+	_village.pay({"wood": 24}, _inventory)
+	_build("hut")
 	_build("storehouse")
-	assert_str(_open()).is_equal("building workbench")
+	assert_str(_open()).is_equal("item planks")  # die Hütte beweist keine Bretter
 	_build("workbench", 0.0)
-	assert_str(_open()).is_equal("building workbench")
+	assert_str(_open()).is_equal("building workbench")  # dafür hat er sie gehabt
 	_village.buildings[2].progress = 1.0
 	_village.research.researched["stone_tools"] = true
+	assert_str(_open()).is_equal("item wood_pickaxe")  # ohne sie kommt er an keinen Stein für die Denkerhütte
+	_build("study")
 	assert_str(_open()).is_equal("building barracks")
 	_village.remove_building(_village.buildings[1])
 	assert_str(_open()).is_equal("building storehouse")

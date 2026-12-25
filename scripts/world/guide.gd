@@ -27,29 +27,30 @@ func _init(guide_data: Dictionary, village: Village, inventory: Inventory, items
 	update()
 
 
-## Von hinten nach vorn: Gesammeltes gilt auch dann, wenn ein späterer Schritt geschafft ist oder seine Baustelle steht.
+## Von hinten nach vorn: Gesammeltes gilt auch dann, wenn der Schritt danach geschafft ist oder seine Baustelle steht: Dafür war es da.
+## Ein späterer beweist nichts: Wer zuerst eine Hütte baut, hat noch nie Bretter gemacht.
 func update() -> void:
 	if done:
 		return
 	open = steps.size()
-	var later: bool = false
+	var used: bool = false
 	for i: int in range(steps.size() - 1, -1, -1):
 		var trigger: Dictionary = steps[i]["trigger"]
+		var built: Building = null
 		var finished: bool = false
 		match String(trigger["type"]):
 			"item":
-				if later or _amount(trigger["id"]) >= count(i):
+				if used or _amount(trigger["id"]) >= count(i):
 					_had[i] = true
 				finished = _had.has(i)
 			"building":
-				var built: Building = _building(trigger["id"])
+				built = _building(trigger["id"])
 				finished = built != null and built.is_finished()
-				later = later or built != null
 			"tech":
 				finished = _village.research.researched.has(trigger["id"])
 			"milestone":
 				finished = _village.research.reached.has(trigger["id"])
-		later = later or finished
+		used = finished or built != null
 		if not finished:
 			open = i
 	done = open == steps.size() or _village.research.age > 1

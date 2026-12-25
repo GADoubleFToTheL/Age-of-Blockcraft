@@ -16,7 +16,8 @@ from formen import _norm, _unit, _vec
 
 VORRAT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../vorrat/kenney_blocky-characters.zip")
 BLATT = 1024  # Kantenlänge der Textur
-RAND = 5      # Bildpunkte Abstand um jedes Stück auf dem Blatt, sonst laufen ferne Verkleinerungen ineinander
+RAND = 12     # so viele Bildpunkte malt jedes Stück einer Figur über seine Kante hinaus: Die Karte zeigt das Bild bis zu 16-mal verkleinert, sonst mischen sich dort
+              # Farbe und Färbewert der Nachbarn ein und zeichnen helle Striche auf die Mützen. Waffen haben kleine Blätter und keinen Stoff, ihnen reichen 5
 
 
 # --- Hülle ------------------------------------------------------------------------------------------------------------
@@ -403,9 +404,9 @@ def _packen(groessen, seite=BLATT):
 def bauen(glieder, seite=BLATT, fein=2):
     """Alle Glieder malen. Ergibt die Textur (seite, seite, 4) und je Glied die Flächen (Orte, Richtungen, Bildstellen 0..1, Dreiecke)."""
     alle = [(n, r) for n, g in glieder.items() for r in g.huellen]
-    px = seite / np.sqrt(sum(w[0] * w[1] for _, r in alle for w in r.groessen(1000) if w)) * 1000  # so groß wie möglich
+    rand = RAND if seite == BLATT else 5; px = seite / np.sqrt(sum(w[0] * w[1] for _, r in alle for w in r.groessen(1000) if w)) * 1000  # so groß wie möglich
     while True:
-        orte = _packen([(w[0] + 2 * RAND, w[1] + 2 * RAND) for _, r in alle for w in r.groessen(px) if w], seite)
+        orte = _packen([(w[0] + 2 * rand, w[1] + 2 * rand) for _, r in alle for w in r.groessen(px) if w], seite)
         if orte: break
         px *= 0.985
     blatt_ = np.zeros((seite, seite, 4)); blatt_[..., 3] = 1; belegt = np.zeros((seite, seite), bool); netz = {n: [[], [], [], []] for n in glieder}
@@ -416,10 +417,10 @@ def bauen(glieder, seite=BLATT, fein=2):
         lin = np.clip(to_linear(from_oklab(np.concatenate([np.clip(lab[..., :1], 0, 1), lab[..., 1:]], -1))), 0, 1) * (1 - 0.50 * _linie(tief, fein, rundum)[..., None])
         klein = lambda a: a.reshape(h, fein, w, fein, -1).mean((1, 3))
         f = np.concatenate([to_srgb(klein(lin)), 1 - klein(volk) * 0.8], -1)  # Alpha 1 = nie färben, 0,2 = ganz Volksfarbe
-        f = np.pad(f, ((RAND, RAND), (0, 0), (0, 0)), "edge"); f = np.pad(f, ((0, 0), (RAND, RAND), (0, 0)), "wrap" if rundum else "edge")
-        q = np.s_[y:y + h + 2 * RAND, x:x + w + 2 * RAND]; blatt_[q] = f; belegt[q] = True
+        f = np.pad(f, ((rand, rand), (0, 0), (0, 0)), "edge"); f = np.pad(f, ((0, 0), (rand, rand), (0, 0)), "wrap" if rundum else "edge")
+        q = np.s_[y:y + h + 2 * rand, x:x + w + 2 * rand]; blatt_[q] = f; belegt[q] = True
         if glieder[n].lage: m, o, mass = glieder[n].lage; V, VN = (V - o) @ m * mass, VN @ m
-        a = netz[n]; k = sum(len(v) for v in a[0]); a[0].append(V); a[1].append(VN); a[2].append((st + RAND + (x, y)) / seite); a[3].append(dr + k)
+        a = netz[n]; k = sum(len(v) for v in a[0]); a[0].append(V); a[1].append(VN); a[2].append((st + rand + (x, y)) / seite); a[3].append(dr + k)
     m = blatt_[belegt].mean(0); blatt_[~belegt] = m; blatt_[~belegt, 3] = 1
     return blatt_, {n: [np.concatenate(v) for v in a] for n, a in netz.items()}
 

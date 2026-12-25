@@ -257,6 +257,30 @@ Anfang 2,1 und 2,0 / 1,9 und 1,8; 80 Leute 9,4 und 10,2 / 8,3 und 10,0; 140 Leut
 Block, den man gleich nach der Karte abbaut, steht noch: 1-mal 1 s offen 1,72 / 0,15 s; 3-mal je 0,7 s offen 7,70 / 0,22 s (ohne Karte 0,00 s)
 Beim Gegner ist der Boden 192 Blöcke weit zu sehen nach 5,45 / 4,80 s
 
+# Verluste ersetzen, Verletzte erholen sich (Fahrplan 3.2, Dezember 2026)
+## vorher = f98ba11, jetzt = Sammler in der Hütte 15 Holz und 15 s, Erholung 0,5 % je Sekunde nach 20 s Ruhe. Alles mit --headless, je ein Lauf
+## dorf.gd, Normal, RAID=tot, 61 min, LEICHT=1: Angriffe; heimgebrachtes Holz bis Minute 30; Zeitalter 2, 3, 4 ab Minute (beide Läufe Leicht mit HZ=30)
+Leicht vorher:	30:2 37:3 43:3 50:3 61:6; 1687; 30,0 42,5 –
+Leicht jetzt:	30:2 37:3 43:3 50:5 57:6; 1687; 30,0 38,6 –
+Mittel vorher:	20:4 25:6 30:8 34:10 39:12 44:14 48:8 53:10 58:12; 1691; 15,0 23,0 55,8
+Mittel jetzt:	20:4 25:6 30:8 34:10 39:12 44:14 48:14 53:13 58:12; 1749; 15,0 24,9 54,9
+Schwer vorher:	15:6 22:9 28:12 35:15 42:18 49:21 56:24; 2135; 12,1 23,6 39,8
+Schwer jetzt:	15:6 22:9 29:12 35:15 42:18 50:21 57:24; 2071; 12,4 23,8 39,9
+## dorf.gd, Mittel, VERLUST=25: In Minute 25,0 fallen vier von 18 Sammlern
+vorher:	bis Minute 45 bleiben es 14; Angriffe 20:4 25:6 30:8 35:10 39:12 44:14
+jetzt:	nach 24 s wieder 18 (sieben Hütten bilden nebeneinander aus); Angriffe 20:4 25:6 30:8 35:10 40:12 45:14
+## sturm.gd, Magier Q=1 SAMMLER=1, wehrt sich zuerst gegen den Anführer, Minute 15: Lager von 3200 (Figur besiegt / Anführer besiegt), Leute des Gegners
+Leicht vorher:	3107 (14/4), niemand mehr da
+Leicht jetzt:	3172 (9/2), 12 Sammler und 3 Keulenkämpfer; ab Minute 11 kam die gesteuerte Figur nicht mehr zum Kämpfen
+Schwer vorher:	3165 (11/2), 1 Sammler und 1 Keulenkämpfer
+Schwer jetzt:	3151 (10/1), 8 Sammler und 4 Keulenkämpfer
+Bis ans Lager kam er in keinem der vier Läufe, anders als in den Messungen zu 1.1b weiter oben (dort 1547 bis 2361)
+## kampf.gd, KLASSE=warrior SAAT=1
+Min 34 5K+3S+2W gegen 4 Sp + 3 Schw:	vorher Sieg 100 %, 5,0 Eigene übrig, Rest 95 %; jetzt Sieg 100 %, 5,3 übrig, Rest 82 %
+Schwer Min 28 12K gegen 8 K:	vorher Sieg 50 %, 5,5 Eigene übrig, Rest 10 %; jetzt Sieg 100 %, 5,0 übrig, Rest 17 %
+Ein Kampf dauert 10 bis 15 s, die Erholung beginnt erst nach 20: Der Unterschied ist Zufall
+## Rechenzeit der Erholung je Person und Schritt (eigenes Skript): gesund 0,15 Mikrosekunden, verletzt 0,75, wer gerade gesund wird 1,3
+
 # Große Dörfer (Fahrplan 1.10, Dezember 2026)
 ## tempo.gd auf ruhigem Rechner (alle anderen Läufe angehalten), Zeichnen 5 / 9 ms: Bilder je Sekunde, längstes Bild, Rechenzeit je Spielschritt
 Anfang 131 / 94, 20 / 18 ms, 4,7 / 2,1 ms; 80 Leute 100 / 69, 30 / 29 ms, 7,7 / 5,9 ms; 140 Leute 82 / 54, 37 / 40 ms, 9,4 / 8,2 ms;
@@ -283,3 +307,4 @@ Normal, Krieger   2:15  6:21  8:30  9:30 10:58
 Lang, Krieger     2:20  6:31  8:44  9:54 11:37
 Schnell, Krieger  2:10  6:05  7:51  8:53 10:15 (erster Angriff nach 10 Minuten)
 Normal, Schütze   2:15  6:22  8:30  9:30 11:01
+## Rechenzeit des Kastens: je Bild 4 bis 6 Mikrosekunden (Inventar offen 85), einmal je Sekunde und nach Änderungen dazu 0,4 bis 0,6 Millisekunden

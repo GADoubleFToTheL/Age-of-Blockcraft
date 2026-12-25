@@ -10,9 +10,10 @@ uniform sampler2DArray reliefs : filter_linear_mipmap_anisotropic, repeat_disabl
 uniform sampler2D patches : filter_linear_mipmap, repeat_enable;
 uniform int layers = 1; // Bilder im Stapel
 uniform int variants[128]; // Fassungen je Bild, am Platz der ersten Fassung: eine einzige oder gerade viele
-#ifdef MAP // Kartenansicht (BlockLibrary.set_map_view): Wo ein Baum ein Gebäude verdeckt, wird er weggelassen
+#ifdef MAP // Kartenansicht (BlockLibrary.set_map_view): Verdeckt ein Baum ein Gebäude, wird er ganz weggelassen
 uniform int plants[128]; // 1 = Bild von Stamm oder Laub
 uniform sampler2D roofs : filter_nearest, repeat_disable; // je Blocksäule Boden und Dach des Gebäudes dort (rot und grün), siehe BlockLibrary.roof_image
+uniform sampler2D trees : filter_nearest, repeat_disable; // je 8×8-Feld Mitte des Stamms (rot und grün) und Spitze (blau) seines Baums, siehe BlockLibrary.tree_image
 uniform vec2 roofs_corner; // Blocksäule des ersten Bildpunkts
 #endif
 
@@ -26,6 +27,28 @@ void vertex() {
 	UV.x = x - floor(x);
 	side = NORMAL;
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+#ifdef MAP
+	if (plants[first] == 1) { // Entschieden wird je Baum: Er ist ganz da oder ganz weg, auch sein Schatten. Je Bildpunkt blieben Fetzen und Stummel stehen
+		vec2 area = vec2(textureSize(roofs, 0));
+		vec3 cube = place - NORMAL * 0.5 + TANGENT * (0.5 - UV.x) + BINORMAL * (UV.y - 0.5); // Mitte des Blocks
+		vec3 top = textureLod(trees, (cube.xz - roofs_corner) / area, 0.0).rbg;
+		vec2 off = abs(cube.xz - top.xz);
+		if (max(off.x, off.y) < 2.6 && cube.y < top.y) { // sonst hat ihn jemand gesetzt
+			vec3 line = top - MAIN_CAM_INV_VIEW_MATRIX[3].xyz;
+			float far = length(line.xz);
+			for (int i = 0; i < 57; i++) { // drei Spuren so breit wie die Krone, 25 Blöcke weit: So weit steht der höchste Baum am oberen Bildrand höchstens vor dem Boden dahinter
+				vec3 aside = vec3(-line.z, 0.0, line.x) / far * 2.5 * float(i % 3 - 1);
+				float behind = float(i / 3) * 1.5 - 1.5;
+				vec2 spot = (top + aside + (line + aside) * behind / far).xz;
+				vec2 roof = textureLod(roofs, (spot - roofs_corner) / area, 0.0).rg;
+				if (roof.g > roof.r && roof.r < top.y + line.y / far * max(behind - 2.0, 0.0)) {
+					VERTEX = vec3(0.0); // alle Ecken auf einem Punkt: nichts zu zeichnen
+					break;
+				}
+			}
+		}
+	}
+#endif
 }
 
 uint scramble(ivec3 p) {
@@ -35,18 +58,6 @@ uint scramble(ivec3 p) {
 }
 
 void fragment() {
-#ifdef MAP
-	if (plants[first] == 1 && !IN_SHADOW_PASS) { // der Schatten des Baums bleibt
-		vec3 line = normalize(place - CAMERA_POSITION_WORLD) * 0.8;
-		for (int i = 0; i < 32; i++) { // so weit steht der höchste Baum am oberen Bildrand höchstens vor dem Boden dahinter
-			vec3 behind = place + line * float(i);
-			vec2 roof = textureLod(roofs, (behind.xz - roofs_corner) / vec2(textureSize(roofs, 0)), 0.0).rg;
-			if (behind.y > roof.r && behind.y < roof.g) {
-				discard;
-			}
-		}
-	}
-#endif
 	ivec3 block = ivec3(floor(place - side * 0.5));
 	uint number = scramble(block);
 	uvec3 code = uvec3(block >> ivec3(1)) & uvec3(1023u);
