@@ -19,7 +19,19 @@
 		"band": {"name": "Räuberbande", "minute": 52, "distance": [90, 140], "lands": ["sand", "forest"],
 			"text": "Eine Räuberbande teilt ihre Beute. Nimm Soldaten mit.",
 			"calm_text": "Eine Räuberbande hat ihre Beute liegen lassen.",
-			"loot": {"iron": 20, "gunpowder": 20}, "points": 30, "guards": {"swordsman": 2, "archer": 3, "clubman": 2}}
+			"loot": {"iron": 20, "gunpowder": 20}, "points": 30, "guards": {"swordsman": 2, "archer": 3, "clubman": 2}},
+		"relic": {"name": "Altes Portal", "minute": 78, "distance": [110, 170], "lands": ["snow", "rock", "sand"],
+			"text": "Rauch über einem alten Portal. Es wird bewacht.",
+			"calm_text": "Rauch über einem alten Portal. Niemand ist dort.",
+			"loot": {"crystal": 12, "mana": 60}, "points": 100, "guards": {"knight": 2, "crossbowman": 3},
+			"site": {
+				"size": [7, 6, 7],
+				"model": [{"part": "old_portal"}, {"part": "camp", "at": [0.98, 0, -1.0]}],
+				"solid": [[-2.55, -2.2, 1.9, 1.5, 4.0], [2.6, -2.2, 1.8, 1.5, 5.6], [-0.02, -1.85, 2.2, 2.7, 2.0], [2.6, -0.7, 1.06, 0.74, 0.65], [1.26, 0.3, 0.7, 0.7, 0.5], [-2.15, 1.65, 1.9, 1.2, 0.7]],
+				"fire": [1.26, 0.2, 0.3],
+				"chest": [2.6, 0.35, -0.7],
+				"light": {"at": [1.26, 0.35, 0.3], "color": "#ff9a50", "energy": 1.8, "range": 9.0}
+			}}
 	},
 	"guard": {"cloth": "#d8c79c", "watch": 20},
 	"find_site": {
