@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 import hausblatt, werkstoffe as w
 from hausblatt import SEIL, S, ink, rauschen
-from malkasten import from_oklab, polygon, spindle, step, tone, turned
+from malkasten import from_oklab, polygon, rgb, spindle, step, to_linear, tone, turned
 
 K = 6  # so fein wird gemalt, je Punkt der Grundgröße; gespeichert wird halb so fein, also dreifach
 TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht gestreckt wird (alles in Punkten der Grundgröße)
@@ -151,21 +151,21 @@ def frame(b):
     for mitte, seed, ab, um in ((10.5, 1, 300, 0.30), (85.5, 2, 900, 0.62)): rundholz(b, 1, mitte, 7, tone(RUND, (0.0, 0.008)[seed - 1]), seed, ab, um=um)
     for m in (10.5, 85.5): b.auf(np.maximum(np.abs(x - 48) - 100, np.abs(y - m - 2.2) - 7.0), TINTE, 0.5 * (np.abs(np.abs(x - 48) - 37.5) < 7.2), 9, nur=True)  # Schatten der liegenden Hölzer auf den stehenden
     for mitte, seed, ab, um in ((10.5, 3, 1500, 0.40), (85.5, 4, 700, 0.75)): rundholz(b, 0, mitte, 7, tone(RUND, (0.012, -0.008)[seed - 3]), seed, ab, um=um)
-    r = np.random.default_rng(5); windung(b, 13.5, 15.0, 12.2, 27.5, 3.6, 0.9, enden=0); zotteln(b, 12.2, 26.9, -94, 5.5, 5, 1.2); windung(b, 83.0, 82.0, 69.5, 86.2, 3.6, -1.0, enden=0); zotteln(b, 70.0, 86.1, 184, 5.5, 5, 1.2)  # zwei lose Enden
+    r = np.random.default_rng(5); windung(b, 13.5, 15.0, 12.2, 27.5, 3.6, 0.9, enden=0); zotteln(b, 12.2, 26.6, -92, 5.0, 2.6, 24); windung(b, 83.0, 82.0, 69.5, 86.2, 3.6, -1.0, enden=0); zotteln(b, 70.3, 86.1, 184, 5.0, 2.6, 24)  # zwei lose Enden
     for mx, my, s in ((10.5, 10.5, 1), (85.5, 10.5, -1), (10.5, 85.5, -1), (85.5, 85.5, 1)):  # drei Windungen quer über jede Ecke
         for k in (-1, 1, 0):
             a, l = 4.5 * k + r.normal() * 0.2, 9.5 - 1.4 * abs(k) + r.normal() * 0.25; w = r.normal() * 0.05; cx, cy = mx + a * 0.707, my + a * 0.707 * s; dx, dy = l * np.cos(np.pi / 4 + w), l * np.sin(np.pi / 4 + w) * s
             windung(b, cx - dx, cy + dy, cx + dx, cy - dy, bauch=0.5 * k)
 
 
-def zotteln(b, x, y, winkel, lang, zahl=5, dick=1.3, faecher=7):
-    """Ausgefranstes Seilende. faecher: Grad zwischen zwei Strähnen."""
-    d = b.d; b.d = np.full_like(d, -9.0)
+def zotteln(b, x, y, winkel, lang, breit, faecher, zahl=5, dick=1.1):
+    """Ausgefranstes Seilende: Strähnen nebeneinander über die Breite des Seils, faecher = Grad zwischen der ersten und der letzten."""
+    d = b.d; b.d = np.full_like(d, -9.0); bei = b.bei(x - lang * 2, y - lang * 2, x + lang * 2, y + lang * 2)
     for rand in (1, 0):
-        q = np.random.default_rng(int(x * 7 + y))
+        r = np.random.default_rng(int(x * 7 + y))
         for k in range(zahl):
-            w = winkel + (k - (zahl - 1) / 2) * faecher + q.normal() * 3; l = lang * q.uniform(0.7, 1.2); c, s = np.cos(np.radians(w)), np.sin(np.radians(w)); bei = b.bei(x - lang * 2, y - lang * 2, x + lang * 2, y + lang * 2)
-            f = turned(spindle(l, dick, bend=q.normal() * 0.08, belly=0.3, root=0.8, tip=2.4), w, -0.4 * c, 0.4 * s)(b.X[bei] - x, b.Y[bei] - y); b.auf(f - 0.55 * rand, SEILRAND if rand else S(SEIL, (0.9, -0.9, 0.4, -1.4, 1.2)[k % 5]), 1, 1, bei)
+            o = k / (zahl - 1) - 0.5; w = winkel + o * faecher + r.normal() * 3; l = lang * r.uniform(0.75, 1.2); c, s = np.cos(np.radians(w)), np.sin(np.radians(w)); f = turned(spindle(l, dick, bend=r.normal() * 0.06, belly=0.3, root=0.9, tip=2.6), w)(b.X[bei] - x + o * breit * s, b.Y[bei] - y + o * breit * c)
+            b.auf(f - 0.6 * rand, SEILRAND if rand else S(SEIL, (0.9, -1.0, 0.5, -1.5, 1.2)[k % 5]), 1, 1, bei)
     b.d = d
 
 
@@ -264,7 +264,7 @@ def banner(b):
 
 
 def ornament(b):
-    bei = np.s_[:, :]; y = b.Y - 14 - 0.8 * np.sin(b.X / 31) - 0.4 * np.sin(b.X / 13 + 1); zotteln(b, 16, 14.6, 182, 12, 7, 2.0, 10); zotteln(b, 504, 13.6, -3, 12, 7, 2.0, 10); seil(b, bei, b.X - 260, y, 494, 7.0, -y / 3.5, 4.4)
+    bei = np.s_[:, :]; y = b.Y - 14 - 0.8 * np.sin(b.X / 31) - 0.4 * np.sin(b.X / 13 + 1); zotteln(b, 15, 14.6, 182, 10.5, 5.0, 48, 7, 1.7); zotteln(b, 505, 13.6, -3, 10.5, 5.0, 48, 7, 1.7); seil(b, bei, b.X - 260, y, 494, 7.0, -y / 3.5, 4.4)
     for x, s in ((14.5, 1), (505.5, 1)): windung(b, x - 1.2, 19.4, x + 1.2, 8.4, 3.0, 0, 2.0, 1.5)
     for x, s in ((146, 1), (374, -1)): windung(b, x - 8.5 * s, 9.0, x + 3 * s, 19.8, 7.0, 0, 4.0); windung(b, x - 2.0 * s, 8.4, x + 9 * s, 18.4, 7.0, 0, 4.0); windung(b, x - 6.0 * s, 20.6, x + 6.5 * s, 7.4, 7.2, 0.8 * s, 4.2)
     X, Y = b.X - 260, b.Y - 14; q = np.hypot(X, Y); w = np.arctan2(Y, X); rand = 12.5 + 0.25 * np.sin(3 * w + 1) + 0.18 * np.sin(7 * w); d = b.d = q - rand; b.auf(np.hypot(X - 0.8, Y - 1.4) - 12.8, TINTE, 0.5, 9, nur=True); b.auf(d - 0.95, TINTE); b.auf(d, RUND); fase(b, d, 1.7, 1.6, -2.0); holz = ink("#c08f58"); i = d + 1.9; b.auf(i - 0.4, S(RUND, -3.2)); b.auf(i, holz)
@@ -315,19 +315,25 @@ def energy():
 
 def heart():
     """Prall und glatt wie aus Holz geschnitzt, nicht geschliffen wie ein Edelstein."""
-    um = np.array([(0, 0.56), (0.20, 0.84), (0.50, 0.94), (0.80, 0.80), (0.96, 0.46), (0.86, 0.06), (0.50, -0.42), (0, -0.92)]); o = w.Outline(w.curve(np.concatenate([um, um[-2:0:-1] * (-1, 1)]), steps=6))
-    def herz(p): d = o(p[:, 0], p[:, 1]); x, y = np.abs(p[:, 0]), p[:, 1]; hoch = np.clip(1 - ((x - 0.40 + 0.10 * y) / 0.62) ** 2 - ((y - 0.18) / 1.12) ** 2, 0, 1); return np.maximum((np.abs(p[:, 2]) - 0.46 * np.sqrt(np.minimum(hoch, np.clip(-d / 0.30, 0, 1)))) * 0.5, d * 0.8)
-    return _studio([(herz, w.Material(["#3c0610", "#8e1622", "#d5302c", "#f27a62", "#fff0e2"], gloss=0.5, tight=16, edge=0.6))])
+    s = np.linspace(0, 1, 9); halb = lambda k: w.melt(0.30, *[w.ball((k * (0.46 - 0.44 * a ** 1.4), 0.42 - 1.18 * a, 0), 0.08 + 0.42 * np.cos(a * np.pi / 2)) for a in s]); herz = w.melt(0.05, halb(-1), halb(1))
+    return _studio([(lambda p: herz(p * w._vec3((1, 1, 1.5))) * 0.62, w.Material(["#3c0610", "#8e1622", "#d5302c", "#f27a62", "#fff0e2"], gloss=0.5, tight=16, edge=0.6))])
 
 
 ZEICHEN = {f.__name__: f for f in (knob, check, lock, arrow, points, energy, heart)}
 MALER = {f.__name__: f for f in (frame, head, board, board_hover, board_pressed, board_disabled, board_chosen, field, field_hover, field_chosen, field_done, field_disabled, field_magic, groove, fill, thumb, banner, ornament)}
 
 
+def kontrast(name, bild):
+    """Schwächster Kontrast zwischen der Mitte eines Bedienteils und der Schrift, die das Spiel daraufsetzt."""
+    l, o, r, u = TEILE[name][2:] or (44, 20, 44, 26); schrift = {"board_disabled": "#d2c5b2", "field_disabled": "#c9b79c"}.get(name, "#2a180c" if name in ("board", "board_hover", "board_pressed") else "#f4ead6")
+    hell = lambda c: to_linear(c) @ (0.2126, 0.7152, 0.0722) + 0.05; a, b = hell(np.array(rgb(schrift))), hell(np.asarray(bild)[o * 3:-u * 3, l * 3:-r * 3, :3] / 255); return float((np.maximum(a, b) / np.minimum(a, b)).min())
+
+
 def malen(ordner, namen=()):
     for name in namen or [*MALER, *ZEICHEN]:
         if name in ZEICHEN: bild = ZEICHEN[name]()
         else: b = Blatt(name); MALER[name](b); bild = b.strecken().bild()
+        if name.startswith(("frame", "head", "board", "field", "banner")): k = kontrast(name, bild); assert k >= 4.5, f"{name}: Schrift nur {k:.1f} : 1"; print(f"Schrift {k:.1f} : 1", end="  ")
         bild.save(os.path.join(ordner, name + ".png"), optimize=True); print(name)
 
 

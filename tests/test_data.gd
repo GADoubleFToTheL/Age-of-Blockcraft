@@ -615,5 +615,5 @@ func test_block_tools_can_be_crafted() -> void:
 ## Liegt jeder ausgelieferten Fassung bei: Sie muss nennen, was im Programm steckt.
 func test_licence_file_names_every_part() -> void:
 	var text: String = FileAccess.get_file_as_string("res://tools/bau/lizenzen.txt")
-	for part: String in ["=== Godot Engine ===", "godot_voxel", "LZ4", "FastNoise2", "FastNoise Lite", "meshoptimizer", "SQLite", "Kenney", "RandomMind"]:
+	for part: String in ["=== Godot Engine ===", "godot_voxel", "LZ4", "FastNoise2", "FastNoise Lite", "meshoptimizer", "SQLite", "Kenney", "RandomMind", "Grenze", "Signika"]:
 		assert_str(text).contains(part)

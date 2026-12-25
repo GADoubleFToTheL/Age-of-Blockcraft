@@ -33,11 +33,12 @@ und SQLite (gemeinfrei). Alle Lizenztexte liegen jeder Fassung des Spiels bei: `
 |---|---|
 | Programm, Zahlen und Regeln in `data/` | Ja. Geschrieben von einem KI-Programm nach den Vorgaben und Entscheidungen des Besitzers. |
 | Alle Texte im Spiel, Anleitung | Ja, ebenso. |
-| Blöcke, Gegenstände, Fähigkeiten, Figuren, Gebäude, Rauch („Eigene Grafiken“) | Ja. Die KI schrieb die Skripte, die jedes Bild und Modell berechnen. Kein Bildgenerator. |
+| Blöcke, Gegenstände, Fähigkeiten, Figuren, Gebäude, Rauch, Fenster („Eigene Grafiken“) | Ja. Die KI schrieb die Skripte, die jedes Bild und Modell berechnen. Kein Bildgenerator. |
 | Grafiken von Kenney | Nein. Umgefärbt und gedreht mit Hilfe der KI. |
 | Töne aus Aufnahmen | Nein, soweit die Quellen es sagen. Geschnitten und gemischt mit Hilfe der KI. |
 | Selbst berechnete Töne (in `assets/sounds/quellen.txt` als eigene Arbeit genannt) | Ja, auf dieselbe Art wie die Bilder. |
 | Musik | Nein, soweit die Quellen es sagen. |
+| Schriften | Nein. |
 
 Satz für die Verkaufsseite: „Programm, Texte, Figuren, Gebäude, Block-Bilder und ein Teil der Geräusche entstanden mit Hilfe einer KI nach den Vorgaben des Entwicklers. Ein
 Bildgenerator wurde nicht benutzt. Musik und aufgenommene Geräusche sind freie Werke anderer Künstler. Während du spielst, erzeugt keine KI Inhalte.“
@@ -56,6 +57,16 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
   Fremd ist daran nur das Gerüst mit den Bewegungen, siehe „Blocky Characters“ unten.
 - `assets/sky/clouds.png`: die Wolken, `himmel.py`.
 - `assets/buildings/`: alle Gebäude, Modelle aus `haeuser.py` mit `zimmerei.py`, ihr gemeinsames Bild aus `hausblatt.py`. `assets/effects/smoke.png` aus `rauch.py`.
+- Rahmen, Knöpfe, Felder und Zeichen der Fenster in `assets/ui/`: `oberflaeche.py`, mit Holz, Seil und Tuch aus `hausblatt.py`. Nicht von dort sind `button_*`, `checkbox_*`
+  und `panel_*` (Kenney).
+
+## Schriften (SIL Open Font License 1.1)
+
+In `assets/fonts/`, unverändert aus den Paketen `@fontsource/grenze` und `@fontsource/signika` 5.3.1. Lizenztext mit beiden Urheberzeilen: `assets/fonts/OFL.txt`, für den Spieler in
+`tools/bau/lizenzen.txt`. Schriften mit dieser Lizenz dürfen in einem verkauften Spiel stecken, nur nicht einzeln verkauft werden.
+
+- **Grenze** ExtraBold (Überschriften): Copyright 2019, The Grenze Project Authors (https://github.com/Omnibus-Type/Grenze).
+- **Signika** 500 und 600 (Lesetext): Copyright 2018 The Signika Project Authors (https://github.com/googlefonts/Signika).
 
 ## Grafiken von Kenney (CC0)
 
