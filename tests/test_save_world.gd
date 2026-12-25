@@ -614,7 +614,7 @@ func test_a_click_on_the_map_opens_every_building() -> void:
 	var at := Vector3i(player._map_view.global_position.floor())
 	var on_site: Dictionary = {"storehouse": "Rohstoffe herausnehmen", "workbench": "Herstellen", "smithy": "Herstellen",
 		"rune_table": "Verzaubern", "crystal_shrine": "Umwandeln"}
-	assert_int(world._buildings_data.size()).is_equal(11)
+	assert_int(world._buildings_data.size()).is_equal(12)
 	for id: String in world._buildings_data:
 		var building: Building = _place(world, world._village, id, at, true)
 		_send_away(world)
@@ -1112,6 +1112,20 @@ func test_people_wait_for_a_hut() -> void:
 		_place(loaded, village, "storehouse", at + Vector3i(0, 0, 30), true).take_damage(99999.0)
 		assert_int(village.waiting_units()).is_equal(0)
 		assert_str(label.text).ends_with(" · Leute 9/9")
+
+
+## Türme schießen in der Welt von selbst, der eigene und der des Gegners. Worauf und wie oft, prüft test_tower.
+func test_the_towers_of_both_villages_shoot() -> void:
+	GameSession.load_save = false
+	var world: Node = auto_free(WORLD.instantiate())
+	add_child(world)
+	world._ai._started = true
+	for i: int in 2:
+		var at := Vector3i(10 + 150 * i, 90, 10)  # hoch in der Luft, ohne Berg dazwischen
+		_place(world, world._villages[i], "watchtower", at, true)
+		world._add_unit(world._villages[1 - i], "clubman", "", Vector3(at) + Vector3(6, 0, 0))
+		world._process(0.6)
+		assert_array(world.get_node("Buildings").get_children().filter(func(child: Node) -> bool: return child is Arrow)).has_size(i + 1)
 
 
 ## Heiße Öfen des Magiers: nur die eigenen laufen schneller, nicht die des Gegners.

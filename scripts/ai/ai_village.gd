@@ -381,9 +381,11 @@ func _work_on(open: Array) -> void:
 		village.planner.needs = needs
 
 
-## Ausbilden, aber kein Platz im Dorf: erst ein Wohnhaus, falls nicht schon eines im Bau ist ({} = gerade nichts zu tun).
+## Ausbilden oder ein Turm mit Wächter, aber kein Platz im Dorf: erst ein Wohnhaus, falls nicht schon eines im Bau ist
+## ({} = gerade nichts zu tun).
 func _with_room(step: Dictionary) -> Dictionary:
-	if not step.has("train") or village.has_room_for_unit():
+	var places: int = 1 if step.has("train") else -int(_buildings.get(step.get("build", ""), {}).get("population", 0))
+	if places <= 0 or village.has_room_for_unit(places):
 		return step
 	var house: String = _house_id()
 	if house.is_empty() or village.head_count() >= village.unit_limit \

@@ -99,6 +99,17 @@
 			{ "stat": "mining_speed", "op": "mul", "value": 1.25 }
 		]
 	},
+	"masonry": {
+		"name": "Mauerwerk",
+		"icon": "items/rubble",
+		"category": "building",
+		"age": 2,
+		"points": 50,
+		"cost": { "stone": 80, "clay": 20 },
+		"requires": ["scaffolding"],
+		"description": "Der Wachturm schießt auf Angreifer.",
+		"effects": []
+	},
 	"scribes": {
 		"name": "Schreiber",
 		"icon": "icons/buildings/study",

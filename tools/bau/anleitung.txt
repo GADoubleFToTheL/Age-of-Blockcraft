@@ -96,6 +96,21 @@ kommt.
   dazwischen steht "oder". Darum fragt das Fenster beim ersten Klick noch nach,
   erst der zweite gilt.
 
+WACHTURM (neu)
+--------------
+Kommt ein Angriff, während du im Stollen bist, passt jetzt jemand auf dein Dorf
+auf.
+- Erforsche in der Bronzezeit "Mauerwerk" (R). Dann steht der Wachturm unten
+  in der Karte (Tab): 20 Holz und 60 Stein.
+- Oben steht ein Wächter mit Bogen. Er schießt alle zwei Sekunden auf den
+  nächsten Angreifer im Umkreis von 14 Blöcken. Durch einen Berg sieht er nicht,
+  und wer rennt, weicht aus.
+- Der Wächter braucht einen Platz im Dorf. Ist alles voll, steht auf der Kachel
+  "Kein Platz": Bau zuerst eine Hütte.
+- Allein hält er einen Angriff nur auf. Zusammen mit deinen Soldaten hilft er
+  viel. Stell ihn dorthin, wo die Angreifer zuschlagen: neben dein Lager.
+- Das Rote Volk baut auch einen, sobald es Eisen verarbeitet.
+
 EIN NEUES ZEITALTER (neu)
 -------------------------
 Klickst du bei der Forschung auf "Aufsteigen", geht das Fenster zu, und oben
@@ -266,7 +281,7 @@ Alle Einheiten, der Anführer und die fünf Klassen sind neu gemacht:
 
 JEDES HAUS ZEIGT, WAS ES IST (neu)
 ----------------------------------
-Alle elf Gebäude haben ein eigenes Modell. Man erkennt sie am Umriss, auch
+Alle zwölf Gebäude haben ein eigenes Modell. Man erkennt sie am Umriss, auch
 aus der Kartenansicht:
 - Hütte mit Strohhaube, Lager mit Waren und Banner, Schmiede mit Kamin und
   Hammer auf dem First, Kaserne mit Schilden auf dem Dach, Schmelze als runder

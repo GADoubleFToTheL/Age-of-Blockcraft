@@ -124,11 +124,13 @@ func stat(stat_name: String, base: float) -> float:
 
 
 ## Platz für Dorfbewohner: Start-Platz des Zeitalters, "population" der fertigen Gebäude, dazu Forschung.
+## Wer Platz braucht (negativ: der Wächter im Turm), braucht ihn ab der Baustelle. Sonst wären Türme in einem vollen Dorf umsonst.
 func population_limit() -> int:
 	var total: int = 0 if research == null else research.base_population()
 	for building: Node3D in buildings:
-		if (building as Building).is_finished():
-			total += int((building as Building).data.get("population", 0))
+		var places: int = int((building as Building).data.get("population", 0))
+		if places < 0 or (building as Building).is_finished():
+			total += places
 	return int(stat("population", total))
 
 
@@ -167,8 +169,8 @@ func waiting_units() -> int:
 	return total
 
 
-func has_room_for_unit() -> bool:
-	return head_count() < unit_capacity()
+func has_room_for_unit(places: int = 1) -> bool:
+	return head_count() + places <= unit_capacity()
 
 
 ## Bringt eine Hütte noch Platz? An der Leistungsgrenze nicht mehr.

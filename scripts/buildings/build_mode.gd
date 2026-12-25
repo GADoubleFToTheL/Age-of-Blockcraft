@@ -194,13 +194,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		Sounds.ui("book_close")
 
 
-## Hat das Dorf davon schon genug ("limit" in buildings.json: so viele je Dorf, Baustellen zählen mit)? Leer = es geht noch eins.
-## Gilt für die Figur genauso wie für das Gegner-Volk.
+## Hat das Dorf davon schon genug ("limit" in buildings.json: so viele je Dorf, Baustellen zählen mit), oder fehlt der Platz für den Wächter
+## ("population" unter 0)? Leer = es geht noch eins. Gilt für die Figur genauso wie für das Gegner-Volk.
 static func limit_problem(id: String, data: Dictionary, village: Village) -> String:
-	if not data.has("limit"):
-		return ""
-	var there: int = village.buildings.filter(func(building: Building) -> bool: return building.building_id == id).size()
-	return "Steht schon" if there >= int(data["limit"]) else ""
+	if data.has("limit") and village.buildings.filter(func(building: Building) -> bool: return building.building_id == id).size() >= int(data["limit"]):
+		return "Steht schon"
+	var places: int = -int(data.get("population", 0))
+	return "" if places <= 0 or village.has_room_for_unit(places) else village.room_problem()
 
 
 func _find_problem(data: Dictionary, size: Vector3i) -> String:
