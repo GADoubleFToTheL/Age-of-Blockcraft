@@ -522,3 +522,8 @@ RADIUS=15, 40 Leute, 150 s: 108-mal durchs Tor, 8 Karten, aus der Mauer fehlt ke
 dasselbe nach dem Zusammenführen (Sammler lassen Gebautes stehen), Mauer über einen Hügel mit 9 Blöcken Unterschied: 99-mal, 9 Karten, EIN Block fehlt.
   Ein Sammler steckte dicht an der Mauer in seinem eigenen Lehmloch und grub sich unter ihr hindurch. Mit DIG_THROUGH_WALL (walker.gd): 111-mal, 7 Karten,
   aus der Mauer fehlt kein Block, Holz 309, Lehm 183
+## tempo.gd TEIL=turm PAARE=10 SEK=3 (Rechner nebenher stark belegt, darum Rechenzeit des eigenen Fadens, im Wechsel mit und ohne)
+Zwölf Türme und acht Tore, kein Angreifer: 0,07 ms je Spielschritt = 0,7 % (± 0,1) von 9,8 ms mit 200 Leuten in Bewegung
+Zwölf Türme und acht Tore, 24 Angreifer mitten darin: 0,27 ms je Spielschritt = 0,9 % (± 0,2) von 29,9 ms
+Karte eines Tors (drei gemessen, alle 15000 Felder groß): zusammen 284 bis 291 ms, je Bild 200 Felder in 3,8 ms, längstens 6,8 bis 11,8 ms, 75 Bilder lang.
+  Mit 40 Leuten 7 Karten in 150 s = im Mittel 1,4 % Rechenzeit. Mehrere Tore rechnen nacheinander, nie im selben Bild
