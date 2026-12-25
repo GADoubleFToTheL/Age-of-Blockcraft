@@ -397,6 +397,9 @@ func test_choices_are_pairs_next_to_each_other() -> void:
 		assert_int(rivals.size()).override_failure_message("'%s': eine Wahl hat genau zwei Seiten" % id).is_equal(1)
 		assert_vector((cells[id] - cells[rivals[0]]).abs()).override_failure_message("'%s' und '%s' stehen nicht untereinander" % [id, rivals[0]]) \
 			.is_equal(Vector3i(0, 1, 0))
+	for age: Dictionary in GameData.load_json(GameData.AGES_PATH).values():
+		for needed: String in age.get("required_techs", []):
+			assert_bool(needed in sides).override_failure_message("Wer nicht '%s' wählt, steigt nie auf" % needed).is_false()
 
 
 ## Erz, das ein Dorfbewohner abbauen soll, muss so flach liegen, dass seine Treppe hinkommt.
@@ -497,6 +500,8 @@ func test_ai_data() -> void:
 			what = techs.get(step["research"], {})
 			for required: String in what.get("requires", []):
 				assert_bool(researched.has(required)).override_failure_message("Plan: '%s' braucht vorher '%s'" % [step["research"], required]).is_true()
+			for rival: String in Research.new(techs, {}, {}).rivals(step["research"]):  # seine Punkte lägen für immer beiseite
+				assert_bool(researched.has(rival)).override_failure_message("Plan: '%s' geht nach '%s' nie mehr" % [step["research"], rival]).is_false()
 			researched[step["research"]] = true
 		elif step.has("advance"):
 			assert_int(int(step["advance"])).is_equal(age + 1)
