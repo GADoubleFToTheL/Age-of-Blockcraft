@@ -3,8 +3,9 @@ class Driver extends "res://_schau/helfer.gd":
 	## Ohne BAU: Fällt ein laufendes Portal rechtzeitig, wenn alle Verteidiger daheim sind? Ebener Boden, das Gegner-Volk führt seine Leute wie im Spiel, die
 	## Verteidiger stehen acht Blöcke vor dem Portal, die Figur hilft nicht mit. FRIST: so viele der 300 Sekunden bleiben den Angreifern nach dem Weg
 	## von Dorf zu Dorf (160 Blöcke im Schritt des Langsamsten). LAEUFE je Fall (Vorgabe 5), AB: erst ab diesem Fall, LEBEN statt des Lebens aus buildings.json.
-	## BAU=1: Baut der Gegner sein Portal, schaltet er es ein, gewinnt er? Er hat reichlich von allem und spielt seinen ganzen Plan ab Minute 118. KRISTALL: so viel
-	## davon liegt schon da (Vorgabe 60, so viel kostet der Weg samt Portal), den Rest graben seine Sammler. DAUER in Spielminuten (Vorgabe 40).
+	## BAU=1: Baut der Gegner sein Portal, schaltet er es ein, gewinnt er? Er hat reichlich von allem und spielt seinen ganzen Plan ab MINUTE (Vorgabe 118, ab 75 will
+	## er die Magie). KRISTALL: so viel davon liegt schon da (Vorgabe 60, so viel kostet der Weg samt Portal), den Rest graben seine Sammler. DAUER in Spielminuten
+	## (Vorgabe 40), HZ=30 rechnet gröber und schneller (dann auch --fixed-fps 30).
 	const FRIST: float = 245.0
 	## Das Heer des Spielers aus dorf.gd (HAEUSER), bis zur Pulverzeit alles
 	const SPIELER: Dictionary = {"clubman": 2, "spearman": 2, "swordsman": 2, "archer": 2, "pistoleer": 2, "machine_gunner": 2, "rocketeer": 1}
@@ -89,18 +90,19 @@ class Driver extends "res://_schau/helfer.gd":
 		get_tree().quit(0)
 	func _baut() -> void:
 		var ai: AiVillage = w._ai; var dorf: Village = ai.village; var forschung: Research = dorf.research
-		w._player.untargetable = true
+		Engine.physics_ticks_per_second = int(_zahl("HZ", 60)); w._player.process_mode = Node.PROCESS_MODE_DISABLED
 		for schritt: Dictionary in ai._plan:
 			if schritt.get("research", "") == "rune_lore": break
 			if schritt.has("research"): forschung.researched[schritt["research"]] = true
 		forschung.age = 4; forschung.points = 100000.0
 		for ding: String in ["wood", "stone", "clay", "flint", "copper_ore", "tin_ore", "iron_ore", "sulfur", "bronze", "iron", "gunpowder"]: dorf.add_stock(ding, 20000)
 		dorf.add_stock("crystal", int(_zahl("KRISTALL", 60)))
-		ai._time = 7080.0; ai._next_attack = 1e12
-		var haus: Building = null; var stufe: int = 0; var naechste: float = 0.0
-		while ai._time < 7080.0 + 60.0 * _zahl("DAUER", 40) and w._reported == "":
+		var minute: float = _zahl("MINUTE", 118)
+		ai._time = 60.0 * minute; ai._next_attack = 1e12
+		var haus: Building = null; var stufe: int = 0; var naechste: float = 0.0; var t: float = 0.0
+		while t < _zahl("DAUER", 40) and w._reported == "":
 			await get_tree().physics_frame
-			var t: float = (ai._time - 7080.0) / 60.0
+			t = ai._time / 60.0 - minute
 			if haus == null:
 				for b: Building in dorf.buildings:
 					if b.building_id == "great_portal": haus = b
@@ -110,4 +112,4 @@ class Driver extends "res://_schau/helfer.gd":
 			if t >= naechste:
 				naechste += 2.0; print("*   %.0f min: Kristall %d, Mana %d, erforscht %s, Häuser %d, Leute %d, braucht %s" % [t, dorf.get_stock("crystal"), dorf.get_stock("mana"),
 					["rune_lore", "rune_lore_2", "rune_mastery", "portal_lore"].filter(func(id: String) -> bool: return forschung.researched.has(id)).size(), dorf.buildings.size(), dorf.units.size(), dorf.planner.needs])
-		print("* %.1f min: gemeldet '%s'" % [(ai._time - 7080.0) / 60.0, w._reported]); get_tree().quit(0)
+		print("* %.1f min: gemeldet '%s'" % [t, w._reported]); get_tree().quit(0)

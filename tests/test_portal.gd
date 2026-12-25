@@ -257,11 +257,13 @@ func test_the_site_of_the_enemy_is_told_later_if_need_be() -> void:
 	_start()
 	var text: String = "%s: Ein Großes Portal ist im Bau. Zerstöre es, ehe es läuft!" % _foe.name
 	_world._player.untargetable = true
-	_site(_foe)
+	var site: Building = _site(_foe)
 	assert_str(_hud()._hint.text).is_not_equal(text)
 	_world._player.untargetable = false
 	await await_millis(1200)
 	assert_str(_hud()._hint.text).is_equal(text)
+	site.take_damage(99999.0)
+	assert_str(_hud()._hint.text).is_equal("%s: Das Große Portal ist zerstört!" % _foe.name)
 
 
 func test_the_portal_of_the_enemy_can_be_destroyed() -> void:

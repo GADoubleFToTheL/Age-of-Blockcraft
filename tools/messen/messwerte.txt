@@ -565,3 +565,7 @@ Portal des Spielers, niemand daheim: 20 brauchen 28 s, 8 brauchen 58 s
 Entschieden wird immer der Kampf davor: Wo es stehen blieb, hatte es noch 3970 bis 4000 Leben, einmal 2492. Weniger Leben für das Portal änderte daran nichts
 ## portal.gd mit BAU=1: reichlich von allem, 60 Kristalle, sein ganzer Plan ab Minute 118, 26 Häuser stehen schon
 Baustelle nach 2,0 min, 16 Blöcke von der Mitte, fertig nach 3,5 min, sofort eingeschaltet, nach 8,5 min gewonnen
+## portal.gd mit BAU=1 KRISTALL=0 MINUTE=75 DAUER=75 HZ=30: wieder reichlich von allem, nur den Kristall graben seine 18 Sammler selbst, ein Lauf
+Runenkunde bis Minute 81, II bis 91, Meisterschaft bis 105, Portalkunde bis 117, Baubeginn 125, das Portal läuft ab 127, gewonnen 132 (gewollt: Baubeginn 118
+  bis 130, läuft spätestens 135). 56 Kristalle in 48 min = 1,2 je Minute. Dafür spart er auf den Bau schon ab Minute 75. Vorher stand der Bau erst ab Minute 118
+  im Plan: Dann finge er mit den letzten 20 Kristallen erst dort an und bräuchte noch rund 17 Minuten (gerechnet)
