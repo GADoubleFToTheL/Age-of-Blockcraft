@@ -98,8 +98,8 @@ Bisher blieb ein beschädigtes Haus für immer beschädigt.
 - Es kostet Rohstoffe aus dem Dorf-Vorrat, für ein halb zerstörtes Haus ein
   Viertel des Baupreises. Was es kostet oder was fehlt, steht im Fenster des
   Hauses (Klick darauf in der Karte).
-- Das Rote Volk repariert auch. Sein Lager allein nach und nach zu zerstören
-  geht jetzt kaum noch: Bring Soldaten mit.
+- Das Rote Volk repariert auch. Sein Lager allein zu zerstören geht jetzt
+  kaum noch (im Test stand es nach 28 Minuten immer noch): Bring Soldaten mit.
 
 HÄUSER DREHEN (neu)
 -------------------
