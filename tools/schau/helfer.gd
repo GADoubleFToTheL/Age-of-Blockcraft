@@ -11,7 +11,7 @@ func _shot(name: String, frames: int = 2) -> void:
 	await RenderingServer.frame_post_draw
 	get_viewport().get_texture().get_image().save_png("res://" + name + ".png")
 func _click(text: String, nth: int = 0) -> bool:
-	var found: Array = get_tree().root.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and b.text.begins_with(text))
+	var found: Array = get_tree().root.find_children("*", "Button", true, false).filter(func(b: Button) -> bool: return b.is_visible_in_tree() and (b.title.text if b is PictureButton else b.text).begins_with(text))
 	if found.size() <= nth: print("KEIN KNOPF ", text); return false
 	found[nth].pressed.emit(); return true
 func _act(name: String) -> void:
@@ -53,7 +53,7 @@ func _flat(w: Node, r: int = 12) -> Vector3i:
 		for z in range(-r, r + 1):
 			for y in range(0, 12):
 				var c := o + Vector3i(x, y, z)
-				if wa.is_solid(c): wa._tool.set_voxel(c, 0)
+				if wa.is_solid(c): wa.remove(c)  # nicht am Spiel vorbei: Sonst fehlt es im Spielstand
 			wa.set_block(o + Vector3i(x, -1, z), "grass")
 			wa.set_block(o + Vector3i(x, -2, z), "stone")
 	await _sec(1.5)

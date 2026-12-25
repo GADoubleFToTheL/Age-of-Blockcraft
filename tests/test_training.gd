@@ -31,10 +31,10 @@ class FlatWorld extends EmptyWorld:
 		return pos.y < 0
 
 
-func _barracks(village: Village, as_site: bool = false) -> Building:
+func _barracks(village: Village, as_site: bool = false, at: Vector3i = Vector3i(20, 0, 0)) -> Building:
 	var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 	add_child(building)
-	building.setup("barracks", {"name": "Kaserne", "size": [4, 2, 3], "build_time": 20.0, "opens": "training"}, Vector3i(20, 0, 0), as_site, village)
+	building.setup("barracks", {"name": "Kaserne", "size": [4, 2, 3], "build_time": 20.0, "opens": "training"}, at, as_site, village)
 	village.buildings.append(building)
 	return building
 
@@ -85,6 +85,88 @@ func test_no_room_says_what_helps() -> void:
 	assert_str(barracks.train_problem("club", UNITS, ITEMS, null)).is_equal("Kein Platz (4 von 4) – bau eine Hütte")
 	village.unit_limit = 4  # an der Leistungsgrenze hilft keine Hütte
 	assert_str(barracks.train_problem("club", UNITS, ITEMS, null)).is_equal("Kein Platz (4 von 4)")
+
+
+## Ein Klick auf die Kachel bildet aus. Auf ihr steht der Preis oder was der Einheit noch im Weg steht, darunter in Worten, was zu der unter
+## der Maus fehlt oder was für alle gilt.
+func test_a_tile_trains_and_says_why_not() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var village := Village.new(5)
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
+	var inventory := Inventory.new(items, 9, 18)
+	var barracks: Building = _barracks(village)
+	var window: TrainWindow = auto_free(TrainWindow.new())
+	add_child(window)
+	window.setup(village, inventory, items, GameData.load_json(GameData.UNITS_PATH))
+	window.show_building(barracks)
+	window.open()
+	var club: PictureButton = window.get_button("clubman")
+	var spear: PictureButton = window.get_button("spearman")
+	assert_int(window._tiles.size()).is_equal(7)
+	assert_bool(club.disabled and club.cost.visible and not club.note.visible).is_true()
+	assert_bool(spear.disabled and spear.note.visible and not spear.cost.visible).is_true()
+	assert_str(spear.note.text).is_equal("Ab Bronzezeit")
+	assert_str(window._reason.text).is_equal("Zum Ausbilden auf ein Bild klicken.")
+	club.mouse_entered.emit()
+	assert_str(window._reason.text).is_equal("Es fehlen: 25 Holz")
+	club.mouse_exited.emit()
+	spear.mouse_entered.emit()
+	assert_str(window._reason.text).is_equal("Zum Ausbilden auf ein Bild klicken.")  # der Grund steht schon auf der Kachel
+	spear.mouse_exited.emit()
+	inventory.add("wood", 5)
+	village.add_stock("wood", 30)
+	await await_idle_frame()
+	assert_bool(club.disabled).is_false()
+	assert_that(club.cost._numbers["wood"].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
+	assert_object(window.get_button("clubman")).is_same(club)  # ein Neubau verschluckte den Klick
+	club.pressed.emit()
+	assert_array(barracks.train_queue).is_equal(["clubman"])
+	assert_int(village.get_stock("wood")).is_equal(5)
+	village.unit_limit = 1  # der eine Platz ist vergeben
+	village.changed.emit()
+	await await_idle_frame()
+	assert_str(window._reason.text).is_equal("Kein Platz (1 von 1)")
+	assert_bool(club.disabled and club.cost.visible).is_true()
+	assert_str(spear.note.text).is_equal("Ab Bronzezeit")
+
+
+## Eine Kachel, die sich nicht drücken lässt, antwortet mit einem dumpfen Klopfen, eine fertige gar nicht.
+func test_a_click_on_a_locked_tile_knocks() -> void:
+	var sounds: Sounds = Sounds._get_node()
+	var tile: PictureButton = auto_free(PictureButton.new(null, "Speerträger", TrainWindow.TILE, TrainWindow.PORTRAIT))
+	add_child(tile)
+	await await_idle_frame()
+	var pressed: Array[int] = [0]
+	tile.pressed.connect(func() -> void: pressed[0] += 1)
+	for state: PictureButton.State in [PictureButton.State.OPEN, PictureButton.State.LOCKED, PictureButton.State.DONE]:
+		tile.set_state(state)
+		sounds._last.clear()
+		for down: bool in [true, false]:
+			var click := InputEventMouseButton.new()
+			click.button_index = MOUSE_BUTTON_LEFT
+			click.pressed = down
+			click.position = tile.get_global_rect().get_center()
+			click.global_position = click.position
+			tile.get_viewport().push_input(click, true)
+		var heard: Array = sounds._last.keys().map(func(key: Array) -> String: return key[0])
+		assert_array(heard).is_equal([["click"], ["denied"], []][state])
+	assert_int(pressed[0]).is_equal(1)
+
+
+## Jeder Grund, den eine Kachel tragen kann, passt zwischen ihre Ränder (je 4 Punkte).
+func test_every_reason_fits_its_tile() -> void:
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	var research := Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), ITEMS)
+	for age: int in [1, 4]:
+		research.age = age
+		for unit_id: String in units:
+			var tile: PictureButton = auto_free(PictureButton.new(null, "", TrainWindow.TILE, TrainWindow.PORTRAIT))
+			tile.theme = WindowFrame.look()
+			add_child(tile)
+			tile.show_note(research.building_problem(units[unit_id]), true)
+			assert_float(tile.note.get_combined_minimum_size().x).override_failure_message("„%s“ ist zu breit" % tile.note.text) \
+				.is_less_equal(TrainWindow.TILE.x - 8.0)
 
 
 func test_queue_trains_one_after_the_other() -> void:
@@ -228,6 +310,8 @@ func test_soldiers_fight_their_way_to_the_goal() -> void:
 			_unit(village, "club", Vector3(0.5, 0.02, z - 1.5), world)
 		for x: float in [8.5, 16.5]:  # vom Ziel aus sieht sie keiner mehr
 			_unit(enemy, "club", Vector3(x, 0.02, 0.5), world)
+		var house: Building = _barracks(enemy, false, Vector3i(11, 0, 4))  # näher als der zweite Kämpfer: Der geht trotzdem vor
+		house.health = 20.0
 		var soldiers: Array = village.units.duplicate()
 		var everyone: Array = soldiers + enemy.units.duplicate()
 		for unit: Villager in everyone:
@@ -245,6 +329,7 @@ func test_soldiers_fight_their_way_to_the_goal() -> void:
 			if soldiers.all(func(soldier: Villager) -> bool: return soldier.is_idle()):
 				break
 		assert_array(enemy.units).has_size(0 if advance else 2)
+		assert_bool(Combat.is_alive(house)).is_equal(not advance)
 		assert_array(village.units).has_size(5)
 		for soldier: Villager in soldiers:
 			assert_float(soldier.global_position.distance_to(goal)).override_failure_message("vorrücken: %s, steht bei %s" % [advance, soldier.global_position]).is_less(3.0)
@@ -314,6 +399,34 @@ func test_soldier_stands_ready_again_after_building() -> void:
 	for i: int in 3:
 		soldier._physics_process(0.1)
 	assert_int(soldier._state).is_equal(Villager.State.IDLE)  # nicht "Arbeit suchen": dort hält er nicht nach Feinden Ausschau
+
+
+## Wer baut, hält keine Ausschau. Wird er dabei selbst getroffen, wehrt er sich und baut danach weiter.
+func test_soldier_hits_back_while_building() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	enemy.enemies = [village]
+	var world := EmptyWorld.new(auto_free(VoxelTerrain.new()))
+	var site: Building = _barracks(village, true)
+	var soldier: Villager = _unit(village, "club", Vector3(19.5, 0, 1), world)
+	var gatherer: Villager = _unit(village, "gatherer", Vector3(19.5, 0, 2), world)
+	var foe: Villager = _unit(enemy, "club", Vector3(18.5, 0, 1), world)
+	for unit: Villager in [soldier, gatherer, foe]:
+		unit.set_physics_process(false)
+	for unit: Villager in [soldier, gatherer]:
+		unit.order_build(site)
+		unit._physics_process(0.1)
+		assert_object(unit.building_site()).is_same(site)
+		unit.take_damage(1.0, foe)
+	assert_object(soldier.foe()).is_same(foe)
+	assert_object(gatherer.foe()).is_null()
+	foe.take_damage(999.0, soldier)
+	soldier._physics_process(0.1)
+	assert_object(soldier.building_site()).is_same(site)
+	foe = _unit(enemy, "club", Vector3(-20.0, 0, 1), world)  # wer aus der Ferne schießt, lockt ihn nicht weg
+	soldier.take_damage(1.0, foe)
+	assert_object(soldier.building_site()).is_same(site)
 
 
 ## Wird das Haus abgerissen, an dem jemand baut oder das jemand angreift, macht er mit etwas anderem weiter.

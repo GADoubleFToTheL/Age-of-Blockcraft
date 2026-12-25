@@ -474,7 +474,7 @@ func test_soldiers_are_led_while_the_others_work() -> void:
 	await _click(middle - Vector2(0, 200))  # dort steht niemand
 	await get_tree().process_frame
 	assert_array(map.selected).is_empty()
-	assert_str(await key.call(KEY_2, true)).is_equal("Niemand ausgewählt – in der Kartenansicht (Tab) auswählen")
+	assert_str(await key.call(KEY_2, true)).is_equal("Niemand ausgewählt – erst anklicken oder einen Rahmen ziehen")
 	sounds._last.clear()
 	assert_str(await key.call(KEY_2)).is_equal("Gruppe 2: 5 ausgewählt")
 	assert_array(map.selected).is_equal(soldiers)
@@ -501,6 +501,8 @@ func test_soldiers_are_led_while_the_others_work() -> void:
 	assert_bool(gatherers[0].is_ordered()).is_false()
 	map._select(soldiers.slice(2))
 	assert_str(await key.call(KEY_G)).is_equal("3 rücken vor")
+	assert_str(await key.call(KEY_X)).starts_with("Nur Sammler entscheiden selbst")
+	assert_that(soldiers[2]._march).is_not_null()
 	# Zeigt die Maus auf ein Haus des Gegners, greifen sie es an.
 	var house: Building = _place(world, world._ai.village, "barracks", Vector3i(map.global_position.floor()) - Vector3i(8, 0, 0), true)
 	await _click(_roof_on_map(map, house), Vector2.ZERO, MOUSE_BUTTON_RIGHT)
@@ -510,7 +512,8 @@ func test_soldiers_are_led_while_the_others_work() -> void:
 	# Beim Bauen steht unten, was es kostet, und bei der Figur wählen die Zahlen nur den Gegenstand.
 	player._build_mode.set_active(true, "hut")
 	await get_tree().process_frame
-	assert_str(await key.call(KEY_2)).starts_with("Hütte bauen")
+	for code: Key in [KEY_2, KEY_X]:
+		assert_str(await key.call(code)).starts_with("Hütte bauen")
 	player._build_mode.set_active(false)
 	player._set_map_view(false)
 	var before: String = hint.text
@@ -594,7 +597,7 @@ func test_a_click_on_the_map_opens_every_building() -> void:
 	site.add_work(99.0)  # wird fertig, während das Fenster offen ist
 	await get_tree().process_frame
 	await get_tree().process_frame
-	assert_str(_text_of(window)).starts_with("Kaserne\nLeben 400 von 400\n").contains("Keulenkämpfer (25 Holz)")
+	assert_str(_text_of(window)).starts_with("Kaserne\nLeben 400 von 400\n").contains("\nKeulenkämpfer\n25\n")
 	site.take_damage(99999.0)
 	player._physics_process(0.01)
 	assert_object(player._window).is_null()
@@ -638,6 +641,14 @@ func test_a_house_is_turned_before_it_is_placed() -> void:
 	assert_int(barracks.turn).is_equal(1)
 	assert_that(barracks.size).is_equal(Vector3i(3, 2, 4))
 	assert_bool(barracks.global_transform.is_equal_approx(ghost)).is_true()
+	await _click(spot)  # Doppelklick beim Setzen: das Fenster der neuen Baustelle bleibt zu
+	await get_tree().process_frame
+	assert_object(player._window).is_null()
+	mode._placed_at -= BuildMode.DOUBLE_CLICK
+	await _click(spot)
+	await get_tree().process_frame
+	assert_object(player._window).is_same(player._hud.train_window)
+	player._set_window(null)
 	player._set_map_view(false)
 	mode.set_active(true, "hut")
 	assert_int(mode._turn).is_equal(1)
@@ -647,6 +658,26 @@ func test_a_house_is_turned_before_it_is_placed() -> void:
 	mode.set_active(false)
 	await _press("rotate_building")
 	assert_int(mode._turn).is_equal(0)  # ohne Haus in der Hand tut die Taste nichts
+	world.free()
+
+
+## Umzug: Fällt das Hauptlager, rückt das nächste nach. Auch dort bleibt das Gelände geladen, wenn die Figur weit weg ist.
+func test_the_ground_follows_the_main_storehouse() -> void:
+	GameSession.load_save = false
+	var world: Node = _small_world()
+	var village: Village = world._village
+	var houses: Array[Building] = [_place(world, village, "storehouse", Vector3i(10, 20, 10), true), _place(world, village, "storehouse", Vector3i(90, 20, 10), true)]
+	var spots: Array = houses.map(func(house: Building) -> Vector3: return house.get_aabb().get_center())
+	var anchors := func() -> Array:  # wie viele an welchem der beiden Orte
+		return spots.map(func(spot: Vector3) -> int: return world._terrain.get_children().filter(
+			func(node: Node) -> bool: return node is VoxelViewer and node.global_position.is_equal_approx(spot)).size())
+	assert_array(anchors.call()).is_equal([1, 0])
+	houses[0].demolish()
+	await get_tree().process_frame
+	assert_object(village.main_building).is_same(houses[1])
+	for i: int in 2:
+		world._process(0.0)
+		assert_array(anchors.call()).is_equal([1, 1])  # der alte bleibt, der neue kommt nur einmal
 	world.free()
 
 
@@ -757,7 +788,9 @@ func test_the_window_on_the_map_never_gets_in_the_way() -> void:
 	await _press("release_mouse")
 	await _press("release_mouse")
 	assert_object(player._window).is_same(hud.pause_menu)
+	var behind_the_menu: float = hud._hint.modulate.a
 	player._set_window(null)  # bliebe das Spiel angehalten, hinge der ganze Testlauf
+	assert_array([behind_the_menu, hud._hint.modulate.a]).is_equal([0.0, 1.0])  # keine halbe Meldung links und rechts hinter dem Menü
 	await _press("map_view")
 	assert_bool(map.active).is_false()
 	player._set_map_view(true)
@@ -781,6 +814,13 @@ func test_the_window_on_the_map_never_gets_in_the_way() -> void:
 	await get_tree().process_frame
 	assert_object(player._window).is_null()
 	assert_array(map.selected).is_equal([person])
+	# Tasten für die Ausgewählten ebenso: freigeben, vorrücken, Gruppe merken und aufrufen.
+	for action: String in ["release_units", "attack_target", "hotbar_1"]:
+		player._set_window(hud.train_window)
+		await _press(action)
+		assert_object(player._window).override_failure_message(action).is_null()
+		assert_str(hud._hint.text).is_equal({"release_units": "1 entscheidet wieder selbst", "attack_target": "Nur Soldaten können angreifen",
+			"hotbar_1": "Gruppe 1 ist leer – erst auswählen, dann Strg+1"}[action])
 	person.global_position = back
 	await _click(roof - Vector2(200, 150), Vector2(400, 300))
 	await get_tree().process_frame
@@ -1124,6 +1164,58 @@ func test_difficulty_comes_from_the_save() -> void:
 	add_child(world)
 	assert_str(GameSession.difficulty_id).is_equal(GameSession.DEFAULT_DIFFICULTY)
 	assert_float(world._ai._attack["first_after"]).is_equal(first_after.call("medium"))
+
+
+## Reif für den Aufstieg: Die Forschungen sind da, der Preis liegt im Vorrat.
+func _let_advance(village: Village) -> void:
+	var next: Dictionary = village.research.next_age()
+	for tech: String in next["required_techs"]:
+		village.research.researched[tech] = true
+	village.stock.merge(next["advance_cost"], true)
+
+
+## Ein Klick auf „Aufsteigen“ schließt die Forschung und rollt das Banner auf, in beiden Ansichten. Erst wenn es weg ist, meldet sich die neue
+## Stufe. Endet das Spiel mit dem Aufstieg, steht nur „Gewonnen!“ da, und steigt der Gegner auf, kommt nichts.
+func test_a_new_age_is_celebrated_unless_it_ends_the_game() -> void:
+	GameSession.load_save = false
+	GameSession.class_id = "warrior"
+	for case: Array in [["normal", false], ["normal", true], ["fast", false]]:
+		GameSession.mode_id = case[0]
+		var wins: bool = case[0] == "fast"
+		var world: Node = auto_free(_small_world())
+		var player: Player = world._player
+		var hud: Hud = player._hud
+		var enemy: Village = world._village.enemies[0]
+		if not wins:  # auf „Schnell“ wäre damit verloren
+			_let_advance(enemy)
+			assert_bool(enemy.research.advance(enemy, null)).is_true()
+			assert_object(hud._banner).is_null()
+		player._set_map_view(case[1])
+		_let_advance(world._village)
+		player.hero.xp = 100.0  # der Meilenstein bringt 80, ab 120 ist es Stufe 2
+		await _press("research")
+		await get_tree().process_frame
+		assert_bool(hud.research_tree.visible).is_true()
+		var boards: Array = hud.research_tree.find_children("*", "PictureButton", true, false).filter(func(tile: PictureButton) -> bool:
+			return tile.is_visible_in_tree() and tile.title.text.begins_with("Aufsteigen"))
+		await _click((boards[0] as Control).get_global_rect().get_center())
+		await get_tree().process_frame
+		assert_int(world._village.research.age).is_equal(2)
+		assert_int(player.hero.age).is_equal(2)
+		assert_bool(hud.research_tree.visible).is_false()
+		assert_bool(hud.end_window.visible).is_equal(wins)
+		assert_bool(hud._banner == null).is_equal(wins)
+		assert_bool(hud._level_label.visible).is_equal(wins)
+		assert_bool(player._map_view.active).is_equal(case[1])
+		if not wins:
+			assert_object(player._window).is_null()
+			assert_str("\n".join(hud._banner.find_children("*", "Label", true, false).map(func(line: Label) -> String: return line.text))) \
+				.starts_with("Ein neues Zeitalter\nBronzezeit\nKupfer und Zinn abbauen.")
+			hud._banner._tween.custom_step(AgeBanner.SECONDS + 1.0)
+			assert_object(hud._banner).is_null()
+			assert_bool(hud._level_label.visible).is_true()
+	GameSession.mode_id = "normal"
+	GameSession.class_id = ""
 
 
 func test_lost_game_is_not_reported_again() -> void:

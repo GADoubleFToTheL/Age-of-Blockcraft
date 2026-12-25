@@ -1,16 +1,20 @@
 class_name TrainWindow
 extends Control
 ## Gebäude-Fenster: Name, Leben oder Baufortschritt und was es bringt. In der Karte öffnet es ein Klick auf jedes Gebäude, auch auf
-## Baustellen, vor Ort die Taste E dort, wo ausgebildet wird ("opens": "training", z. B. an der Kaserne): eine Zeile je Einheit, deren
-## "trained_in" dieses Gebäude ist, mit Kosten, Knopf „Ausbilden“ und dem Grund, falls es (noch) nicht geht. Darunter steht, wer gerade
-## ausgebildet wird. Ganz unten: Abreißen, bei einer Baustelle Bau abbrechen. Die Regeln selbst stehen in Building (train_problem, train,
-## demolish_problem, demolish).
+## Baustellen, vor Ort die Taste E dort, wo ausgebildet wird ("opens": "training", z. B. an der Kaserne): eine Kachel je Einheit, deren
+## "trained_in" dieses Gebäude ist. Ein Klick darauf bildet aus. Darauf steht der Preis oder was ihr noch im Weg steht, darunter, was für
+## alle gilt, und wer gerade ausgebildet wird. Ganz unten: Abreißen, bei einer Baustelle Bau abbrechen. Die Regeln selbst stehen in
+## Building (train_problem, train, demolish_problem, demolish).
 
 signal demolished(text: String)  ## Das Gebäude ist weg; text sagt dem Spieler, was er zurückbekam
 
 const DEMOLISH_WIDTH: float = 140.0  ## Punkte, so breit wie „Bau abbrechen“: „Nein“ liegt überall, wo eben noch „Abreißen“ stand …
 const DEMOLISH_HEIGHT: float = 52.0  ## … und so hoch wie die Frage mit ihren zwei Zeilen: Das Fenster springt nicht, wenn sie erscheint
 const TEXT_WIDTH: float = 616.0  ## Punkte: So passt jeder Satz aus buildings.json in eine Zeile, und der Kasten „Nächster Schritt“ daneben
+const COLUMNS: int = 4
+const GAP: float = 8.0  ## zwischen zwei Kacheln
+const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 112)  ## So füllen vier die Breite, und das Fenster passt über die Leiste
+const PORTRAIT: float = 64.0
 ## "opens" -> wofür es die Hände der Figur braucht: Aus der Karte geht es nicht.
 const ON_SITE: Dictionary = {"stock": "Rohstoffe herausnehmen", "crafting": "Herstellen", "enchanting": "Verzaubern", "convert": "Umwandeln"}
 
@@ -25,15 +29,16 @@ var _state: Label  ## Leben oder Baufortschritt, rechts im Kopf
 var _about: Label
 var _repair: Label
 var _on_site: Label
-var _rows: GridContainer  ## Name und Kosten, Knopf, Grund einer Sperre
+var _grid: GridContainer  ## eine Kachel je Einheit
+var _reason: Label  ## warum gerade niemand ausgebildet werden kann, sonst was zu der Einheit unter der Maus fehlt, sonst was zu tun ist
 var _queue: Label
 var _demolish: Button  ## „Abreißen“ oder „Bau abbrechen“. Wird nachgefragt, steht hier „Nein“: Ein Doppelklick reißt also nichts ab
 var _yes: Button
 var _demolish_text: Label  ## was man zurückbekommt, oder warum es nicht geht
 var _asking: bool = false  ## „Wirklich abreißen?“ steht da
-var _shown: Array = []  ## Gebäude-Art und ihr "opens" (leer: Baustelle), wofür gerade Zeilen stehen
-var _buttons: Dictionary = {}  ## Einheiten-id -> Knopf
-var _reasons: Dictionary = {}  ## Einheiten-id -> Label mit dem Grund einer Sperre
+var _shown: Array = []  ## Gebäude-Art und ihr "opens" (leer: Baustelle), wofür gerade Kacheln stehen
+var _tiles: Dictionary[String, PictureButton] = {}  ## Einheiten-id -> Kachel
+var _pointed: String = ""  ## Einheit, auf deren Kachel die Maus zeigt
 var _refresh_queued: bool = false
 
 
@@ -50,10 +55,13 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	_about = _add_text(box)
 	_repair = _add_text(box)
 	_on_site = _add_text(box)
-	_rows = GridContainer.new()
-	_rows.columns = 3
-	_rows.add_theme_constant_override("h_separation", 12)
-	box.add_child(_rows)
+	_grid = GridContainer.new()
+	_grid.columns = COLUMNS
+	for direction: String in ["h_separation", "v_separation"]:
+		_grid.add_theme_constant_override(direction, int(GAP))
+	box.add_child(_grid)
+	_reason = Label.new()
+	box.add_child(_reason)
 	_queue = Label.new()
 	box.add_child(_queue)
 	var bottom := HBoxContainer.new()
@@ -114,35 +122,36 @@ static func queue_text(queue: Array[String], seconds_left: float, units: Diction
 func show_building(building: Building, from_map: bool = false) -> void:
 	_building = building
 	_from_map = from_map
+	_frame.keep_free = Hud.BAR_SPACE if from_map else 0.0
 	_repair.visible = false
 	_frame.show_title(String(building.data.get("name", "?")), ItemSlot.icon_of(building.data))
 	_about.text = Hud.about_text(building.data, _items)
 
 
-## Zeilen zum Ausbilden, eine je Einheit.
+## Kacheln zum Ausbilden, eine je Einheit.
 func _rebuild(trains: bool) -> void:
-	for child: Node in _rows.get_children():
-		child.queue_free()
-	_buttons.clear()
-	_reasons.clear()
-	_rows.visible = trains
-	_queue.visible = trains
+	for tile: PictureButton in _tiles.values():
+		tile.queue_free()
+	_tiles.clear()
+	_pointed = ""
+	for part: Control in [_grid, _reason, _queue]:
+		part.visible = trains
 	if not trains:
 		return
 	for unit_id: String in units_at(_building.building_id, _units):
-		var label := Label.new()
-		label.text = "%s (%s)" % [String(_units[unit_id].get("name", unit_id)), BuildMode.cost_text(_units[unit_id].get("cost", {}), _items)]
-		_rows.add_child(label)
-		var button: Button = _add_button(_rows, func() -> void:
+		var tile := PictureButton.new(ItemSlot.icon_of(_units[unit_id]), String(_units[unit_id].get("name", unit_id)), TILE, PORTRAIT)
+		tile.pressed.connect(func() -> void:
 			if is_instance_valid(_building):  # das Gebäude kann inzwischen zerstört sein
 				_building.train(unit_id, _units, _items, _inventory))
-		button.text = "Ausbilden"
-		var reason := Label.new()
-		reason.theme_type_variation = &"QuietLabel"
-		reason.add_theme_color_override("font_color", WindowFrame.MISSING)
-		_rows.add_child(reason)
-		_buttons[unit_id] = button
-		_reasons[unit_id] = reason
+		tile.mouse_entered.connect(_point_at.bind(unit_id))
+		tile.mouse_exited.connect(_point_at.bind(""))
+		_grid.add_child(tile)
+		_tiles[unit_id] = tile
+
+
+func _point_at(unit_id: String) -> void:
+	_pointed = unit_id
+	_refresh()
 
 
 func open() -> void:
@@ -158,7 +167,7 @@ func close() -> void:
 
 
 func get_button(unit_id: String) -> Button:
-	return _buttons.get(unit_id)
+	return _tiles.get(unit_id)
 
 
 ## Einen Bau bricht ein Klick ab, da geht nichts verloren. Bei einem fertigen Haus fragt der erste nur nach (oder nimmt die Frage zurück).
@@ -203,7 +212,7 @@ func _queue_refresh() -> void:
 		_refresh.call_deferred()
 
 
-## Zeilen nur neu bauen, wenn es ein anderes Gebäude ist oder die Baustelle gerade fertig wurde (ein Neubau mitten im Klick würde ihn
+## Kacheln nur neu bauen, wenn es ein anderes Gebäude ist oder die Baustelle gerade fertig wurde (ein Neubau mitten im Klick würde ihn
 ## verschlucken).
 func _refresh() -> void:
 	_refresh_queued = false
@@ -223,8 +232,24 @@ func _refresh() -> void:
 		_demolish.disabled = not problem.is_empty()
 		_yes.visible = _asking
 		_demolish_text.text = back if not _building.is_finished() else "Wirklich abreißen? " + back if _asking else problem
-	for unit_id: String in _buttons:
-		var reason: String = "Gebäude zerstört" if not is_instance_valid(_building) \
-			else _building.train_problem(unit_id, _units, _items, _inventory)
-		(_buttons[unit_id] as Button).disabled = not reason.is_empty()
-		(_reasons[unit_id] as Label).text = reason
+		_refresh_tiles()
+
+
+## Fehlt ein Zeitalter oder eine Forschung, trägt die Kachel den Grund statt des Preises. Ist kein Platz mehr, gilt das für alle und steht
+## einmal darunter, sonst steht dort in Worten, was zu der Einheit unter der Maus fehlt.
+func _refresh_tiles() -> void:
+	var reason: String = "" if _village.has_room_for_unit() else _village.room_problem()
+	for unit_id: String in _tiles:
+		var tile: PictureButton = _tiles[unit_id]
+		var locked: String = "" if _village.research == null else _village.research.building_problem(_units[unit_id])
+		var problem: String = _building.train_problem(unit_id, _units, _items, _inventory)
+		tile.set_state(PictureButton.State.OPEN if locked.is_empty() else PictureButton.State.LOCKED)
+		tile.disabled = not problem.is_empty()
+		if locked.is_empty():
+			tile.show_cost(_units[unit_id].get("cost", {}), CostRow.stock_of(_village, _inventory))
+		else:
+			tile.show_note(locked, true)
+		if unit_id == _pointed and locked.is_empty():
+			reason = problem
+	_reason.text = "Zum Ausbilden auf ein Bild klicken." if reason.is_empty() else reason
+	_reason.add_theme_color_override("font_color", WindowFrame.QUIET if reason.is_empty() else WindowFrame.MISSING)

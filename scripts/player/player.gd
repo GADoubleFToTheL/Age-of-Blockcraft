@@ -70,6 +70,7 @@ var _spawn_point: Vector3
 var _order_reach: float = 60.0  ## so weit reicht der Angriffsbefehl (Taste G)
 var _window: Control  ## gerade offenes Fenster, sonst null
 var _window_action: String = ""  ## Taste, die dieses Fenster auch wieder schließt
+var _goals: GoalsWindow  ## Seite „Ziele“
 var _used_building: Building  ## Gebäude, zu dem das offene Fenster gehört (wird es zerstört, geht das Fenster zu)
 var _uses_building: bool = false  ## eigener Merker: ein zerstörtes Gebäude sieht für Godot aus wie "keins"
 var _figure: Figure  ## Modell aus player.json "model"; null = schlichte Kapsel
@@ -127,6 +128,17 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_hud.show_village(village)
 	abilities.setup(self)
 	_hud.show_hero(self)
+	for page: ResearchTree in [_hud.research_tree, _hud.magic_tree, _hud.class_tree]:
+		page.show_tabs(not hero.class_id.is_empty())
+		page.page_chosen.connect(_show_page)
+	_hud.research_tree.advanced.connect(func() -> void:
+		if _window == _hud.research_tree:  # endet das Spiel mit dem Aufstieg, steht schon „Gewonnen!“ da
+			_set_window(null)
+			_hud.show_age(village.research.age_data(village.research.age)))
+	_goals = GoalsWindow.new()
+	_hud.add_child(_goals)
+	_goals.setup(village, GameData.load_game(GameData.MILESTONES_PATH), not hero.class_id.is_empty())
+	_goals.page_chosen.connect(_show_page)
 	_hud.pause_menu.chosen.connect(func(action: String) -> void:
 		if action != "difficulty":
 			_set_window(null)
@@ -277,12 +289,13 @@ func _look(event: InputEventMouseMotion) -> void:
 
 
 ## Fenster fangen jeden Klick ab. Liegt ihre Taste auf der Maus, schließt der Klick sie darum schon hier.
-## Links bedient jedes Fenster, rechts das Inventar: Dort bleibt nur Esc.
+## Links bedient jedes Fenster, rechts Inventar und Lager: Dort bleibt nur Esc.
 func _input(event: InputEvent) -> void:
 	if _window == null or not event.is_action_pressed(_window_action):
 		return
 	var button: int = Controls.code_in(event)
-	if button in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2] or (button == MOUSE_BUTTON_RIGHT and _window != _hud.inventory_window):
+	if button in [MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2] \
+			or (button == MOUSE_BUTTON_RIGHT and _window not in [_hud.inventory_window, _hud.stock_window]):
 		_close_window()
 
 
@@ -523,6 +536,14 @@ func _set_window(window: Control, close_action: String = "") -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif not _map_view.active:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+
+
+## Ein Reiter im Tuch der Forschung: Die andere Seite geht auf, ihre eigene Taste schließt sie. „Ziele“ hat keine, dort ist es die der Forschung.
+func _show_page(id: String) -> void:
+	if id == "goals":
+		_set_window(_goals, "research")
+	else:
+		_set_window({"research": _hud.research_tree, "magic": _hud.magic_tree, "class_tree": _hud.class_tree}[id], id)
 
 
 ## Kurze Meldung unten, z. B. das Ziel des Spielmodus beim Start.

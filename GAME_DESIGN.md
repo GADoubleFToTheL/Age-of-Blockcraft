@@ -96,7 +96,9 @@ Gilt für dich und das Gegner-Volk gleich:
   Trupps unbesiegbar. Beim Gegner gilt dasselbe. Sein Anführer repariert nicht, deine Figur auch nicht (nur mit Fähigkeiten der Klasse).
 - Fällt ein Haus, in dem noch ausgebildet wird, kommt der Preis dieser Leute ganz in den Vorrat zurück.
 - Oben links steht „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten auf eine Hütte)“, darunter der Vorrat: je Rohstoff ein
-  Bild mit Zahl, höchstens zwei Reihen, Leeres fehlt. Beim Zeigen auf einen Bauknopf steht, was das Gebäude bringt.
+  Bild mit Zahl, höchstens zwei Reihen, Leeres fehlt. Reichte das bis zum Kasten „Nächster Schritt“, werden es mehr.
+- In der Karte steht unten je Gebäude eine Kachel mit Bild, Name und Preis, was fehlt, ist orange. Beim Zeigen steht darüber, was das Gebäude
+  bringt und in Worten, was noch fehlt. In Kaserne und Hütte ist jede Einheit so eine Kachel: Ein Klick bildet sie aus.
 - Das Gegner-Volk verzichtet auf Wartende, wenn es für jedes Lager schon zwei Sammler hat. Sonst könnten die Sammler immer neu
   gebauter Lager seinen Soldaten mit der Zeit alle Plätze wegnehmen, und es griffe nicht mehr an.
 - Fehlen ihm Sammler, bildet es sie in seiner Hütte nach, bevor es weiterplant: nur so viele, wie seine Lager mitgebracht haben. Seine
@@ -154,7 +156,8 @@ kein Mana. Der Magie-Baum bleibt Sache des Dorfes (Gebäude, Einheiten, Verzaube
 ### Verzauberungen
 
 Am **Runentisch** werden Werkzeuge, Waffen und Rüstungen verzaubert. Kosten: Mana + Kristall
-(+ höhere Stufen brauchen Forschung). Jeder Gegenstand hat **Slots** (Bronze 1, Eisen 2, Stahl 3, …).
+(+ höhere Stufen brauchen Forschung). Links wählt man den Gegenstand, rechts kostet jede Verzauberung einen Klick auf ihre Kachel.
+Jeder Gegenstand hat **Slots** (Bronze 1, Eisen 2, Stahl 3, …).
 
 | Verzauberung | Für | Wirkung |
 |---|---|---|
@@ -190,7 +193,14 @@ Punkte gibt es durch:
   Einwohner), Rohstoffe (z. B. erstes Kupfer, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
 
-Der Baum ordnet sich selbst aus `techs.json` an (Voraussetzungen links, Zeitalter als Spaltengruppen).
+Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
+stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte. **Forschung, Magie, Klasse und Ziele** sind Reiter eines
+Fensters, die Tasten `R`, `M` und `K` führen direkt zu ihrer Seite. **Ziele** zeigt alle Meilensteine mit Haken, Punkten und Stand („12/50“) und
+darüber, was im laufenden Zeitalter neu ist (`"news"` in `ages.json`). Abzuholen ist dort nichts, die Punkte kommen von selbst.
+
+**Ein neues Zeitalter wird gefeiert:** Nach dem Klick auf „Aufsteigen“ geht das Fenster zu, und oben rollt für zehn Sekunden ein Banner auf: der Name
+und drei Zeilen, was jetzt geht (`"news"` in `data/ages.json`). Das Spiel läuft weiter, Klicks gehen hindurch. Eine neue Stufe der Klasse meldet
+sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht nur „Gewonnen!“ da. Steigt der Gegner auf, kommt kein Banner.
 
 ## 6a. Herstellen, Werkzeug und Waffen der Figur
 
@@ -202,7 +212,8 @@ Der Baum ordnet sich selbst aus `techs.json` an (Voraussetzungen links, Zeitalte
   Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Stein-Werkzeug braucht die Forschung Steinwerkzeug. Bronze und Eisen gehen nur an der Schmiede und nach der
   passenden Forschung.
-- Bezahlt wird nur aus dem Inventar. Am **Lager** (Taste E) nimmt man Rohstoffe aus dem Dorf-Vorrat heraus.
+- Bezahlt wird nur aus dem Inventar. Am **Lager** (Taste E) nimmt man Rohstoffe aus dem Dorf-Vorrat heraus: je Sorte ein Feld mit Zahl,
+  Linksklick ein Stapel, Rechtsklick ein Stück.
 - Reihenfolge am Anfang: Holz mit der Hand → Bretter → Stöcke → Werkbank → Holz-Spitzhacke → Stein.
 
 **Werkzeug in der Hand.** Spitzhacke, Axt und Schaufel gibt es in Holz, Stein, Bronze und Eisen (Stufe 1–4).
@@ -317,7 +328,8 @@ Teilen.
   höchstens vier Arbeitsschläge zugleich zu hören (`"map_voices"`). Herausgezoomt wird es leiser.
 - Jede Handlung klingt: springen und aufkommen, schlagen und danebenschlagen, Bogen spannen und lösen, Block aufheben, Fenster und Karte auf und zu,
   Gegenstand nehmen und ablegen, Rüstung anlegen, herstellen, umwandeln, zaubern. Stumm sind nur Ansicht wechseln, Zoom und Speichern.
-- Geht etwas nicht, klopft es dumpf und leise (`denied`), bei gehaltener Maustaste nur einmal. Eine Fähigkeit, die noch wartet, klopft anders (`not_ready`).
+- Geht etwas nicht, klopft es dumpf und leise (`denied`), auch beim Klick auf eine gesperrte Kachel, bei gehaltener Maustaste nur einmal.
+  Eine Fähigkeit, die noch wartet, klopft anders (`not_ready`).
 - Wer getroffen wird, ist zu hören: Aufprall und Stimme. Die eigene Figur hat eigene Stimmen, alle sind echte Aufnahmen.
 - Was oft kommt, ist leise, kurz und klingt nicht zweimal gleich: mehrere Fassungen, dazu leicht wechselnde Tonhöhe.
 - Auswählen, ein Befehl und ein Angriffsbefehl haben je einen eigenen kurzen Ton.
@@ -350,7 +362,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   Gerechnet ist die höchste Stufe im Modus „Normal“ nach etwa 100 Minuten erreicht.
 - **Klassenbaum (Taste K):** je Klasse drei Fähigkeiten und sieben Verbesserungen auf den Stufen 1, 4 und 6. Q ist von Anfang an
   gelernt; für die übrigen neun Felder gibt es nur sieben Punkte, man muss sich also entscheiden.
-- **Umlernen:** ein Knopf im Klassenbaum gibt alle Punkte zurück, kostet aber Holz und Stein je gelerntem Feld.
+- **Umlernen:** „Punkte neu verteilen“ unter dem Klassenbaum gibt alle Punkte zurück, kostet aber Holz und Stein je gelerntem Feld.
 - **Energie und Wartezeit:** Fähigkeiten kosten Energie (blaue Leiste unter dem Leben, lädt von selbst nach) und brauchen danach
   eine Pause. Fähigkeiten gehen nicht in der Kartenansicht und nicht im Bau-Modus.
 - **Bogen und Pfeile** kann jede Klasse herstellen (Bogen nach der Forschung Steinwerkzeug, Pfeile sofort).

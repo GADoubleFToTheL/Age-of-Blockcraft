@@ -12,6 +12,7 @@ const DEFAULT_ID: String = "storehouse"  ## Taste B baut das Lager
 const BUILDING_SCENE: PackedScene = preload("res://scenes/buildings/building.tscn")
 const FILL_DEPTH: int = 3  ## so tief wird unter dem Gebäude aufgefüllt
 const BUILD_REACH: float = 20.0
+const DOUBLE_CLICK: int = 500  ## Millisekunden
 const COLOR_OK: Color = Color(0.2, 0.9, 0.3, 0.35)
 const COLOR_BAD: Color = Color(0.9, 0.2, 0.2, 0.35)
 
@@ -31,6 +32,7 @@ var _material: StandardMaterial3D
 var _origin: Vector3i
 var _problem: String = ""  ## warum hier nicht gebaut werden kann; leer = es geht
 var _shown_hint: String = ""
+var _placed_at: int = -DOUBLE_CLICK  ## Uhrzeit des letzten Setzens in Millisekunden
 
 @onready var _player: Player = get_parent()
 @onready var _interaction: BlockInteraction = get_parent().get_node("BlockInteraction")
@@ -237,6 +239,7 @@ func _place() -> void:
 		Sounds.ui("denied")
 		return
 	set_active(false)
+	_placed_at = Time.get_ticks_msec()
 	Sounds.ui("build")
 	building_placed.emit(building)
 	if not building.is_finished():
@@ -245,6 +248,11 @@ func _place() -> void:
 			text = "Baustelle gesetzt – zum Bauen {map_view} drücken, dann darauf halten: {mine}" if _village.units.is_empty() \
 				else "Baustelle gesetzt – freie Dorfbewohner bauen sie von selbst. Klick darauf: abbrechen"
 		hint.emit(text, 4.0)
+
+
+## Gerade erst gesetzt? Der zweite Klick eines Doppelklicks öffnete sonst das Fenster der neuen Baustelle.
+func just_placed() -> bool:
+	return Time.get_ticks_msec() - _placed_at < DOUBLE_CLICK
 
 
 static func _cells(origin: Vector3i, size: Vector3i) -> Array[Vector3i]:

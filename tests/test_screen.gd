@@ -23,7 +23,7 @@ func test_every_window_fits_the_smallest_screen() -> void:
 	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
 	var inventory := Inventory.new(items, player["hotbar_slots"], player["inventory_slots"])
 	for item_id: String in items:
-		village.add_stock(item_id, 1000)
+		village.add_stock(item_id, 9999)
 		if items[item_id].has("equipment"):
 			inventory.add(item_id, 1)
 	hud.setup(inventory, items, buildings, GameData.load_json(GameData.ENCHANTMENTS_PATH))
@@ -34,7 +34,7 @@ func test_every_window_fits_the_smallest_screen() -> void:
 		"Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Fassung.\nGewertet wird der leichteste Grad dieser Partie.")
 	for window: Control in [hud.inventory_window, hud.research_tree, hud.magic_tree, hud.enchant_window, hud.stock_window,
 			hud.pause_menu, hud.end_window]:
-		await _check(window)
+		await _check(window, "open", window in [hud.inventory_window, hud.stock_window, hud.research_tree, hud.magic_tree])
 	for id: String in buildings:
 		for as_site: bool in [false, true]:
 			var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
@@ -57,7 +57,14 @@ func test_every_window_fits_the_smallest_screen() -> void:
 		tree.set_anchors_preset(Control.PRESET_FULL_RECT)
 		hud.add_child(tree)
 		tree.setup(village, inventory, items, Hero.new(classes, class_id, items))
-		await _check(tree)
+		await _check(tree, "open", true)
+	village.enemies = [Village.new(10)]  # nur mit Gegner gibt es alle Ziele
+	village.research.age = 2  # ab hier stehen darüber drei Zeilen zum Zeitalter
+	village.counts = {"block": 999, "enemy": 49}
+	var goals := GoalsWindow.new()
+	hud.add_child(goals)
+	goals.setup(village, GameData.load_json(GameData.MILESTONES_PATH), true)
+	await _check(goals, "open", true)
 
 
 ## Oben links: Zeitalter, Punkte und Leute in einer Zeile, darunter der Vorrat als Bilder mit Zahl. Leeres fehlt, nichts läuft aus dem Bild.
@@ -97,6 +104,67 @@ func test_the_whole_stock_fits_in_two_rows() -> void:
 	assert_str(hud._village_label.text).starts_with("Steinzeit · ").contains(" FP · Leute 0/")
 	assert_bool(village.pay({"wood": 9999}, null)).is_true()
 	assert_int(shown.call().size()).is_equal(13)
+
+
+## Mit allem, was es gibt, im Vorrat werden es mehr Reihen: Nichts läuft hinter den Kasten „Nächster Schritt“.
+func test_a_huge_stock_leaves_the_card_free() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var village := Village.new(10)
+	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	_screen.add_child(hud)
+	hud.setup(Inventory.new(items, 1, 1), items, GameData.load_json(GameData.BUILDINGS_PATH))
+	hud.show_village(village)
+	for size: Vector2i in [SMALLEST, Vector2i(1280, 720)]:
+		_screen.size = size
+		for item_id: String in items:
+			village.stock[item_id] = 9999
+		village.changed.emit()
+		for i: int in 3:
+			await get_tree().process_frame
+		assert_int(hud._stock.get_children().filter(func(entry: Control) -> bool: return entry.visible).size()).is_equal(items.size())
+		for entry: Control in hud._stock.get_children():
+			assert_float(entry.get_global_rect().end.x).is_less_equal(size.x - GuideCard.MARGIN - GuideCard.AREA.x - WindowFrame.GAP)
+
+
+## In der Karte hält das Fenster der Kaserne die unterste Reihe der Gebäude-Leiste frei, auch wenn es zwei sind. Leben und Energie darüber sind
+## ganz zu sehen oder ganz verdeckt, und der lange Hinweis, der hinter dem Fenster hervorragte, ist weg.
+func test_the_barracks_on_the_map_leave_the_bar_free() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var village := Village.new(10)
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
+	village.research.age = 4
+	for tech_id: String in GameData.load_json(GameData.TECHS_PATH):
+		village.research.researched[tech_id] = true
+	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	_screen.add_child(hud)
+	hud.setup(Inventory.new(items, 1, 1), items, buildings)
+	hud.show_village(village)
+	hud._energy_bar.visible = true  # wie bei einer Klasse mit Fähigkeiten
+	var barracks: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	barracks.setup("barracks", buildings["barracks"], Vector3i.ZERO, false, village)
+	var frame: WindowFrame = hud.train_window._frame
+	for size: Vector2i in [SMALLEST, Vector2i(1280, 720)]:
+		_screen.size = size
+		for on_map: bool in [true, false]:
+			hud.set_map_mode(on_map)
+			assert_bool(hud._hint.visible).is_equal(on_map)
+			hud.train_window.show_building(barracks, on_map)
+			await _check(hud.train_window)
+			hud.train_window.open()
+			for i: int in 3:
+				await get_tree().process_frame
+			var area: Rect2 = frame.get_global_rect()
+			if on_map:
+				assert_float(area.end.y).is_less_equal(hud._tiles["barracks"].global_position.y + PictureButton.INSET)  # die letzte Kachel
+				for bar: Control in [hud._health_bar, hud._energy_bar]:
+					assert_bool(area.encloses(bar.get_global_rect()) or not area.intersects(bar.get_global_rect())).override_failure_message(
+						"%s ist halb verdeckt: %s hinter %s" % [bar.name, bar.get_global_rect(), area]).is_true()
+				assert_bool(hud._hint.visible).is_false()
+			else:
+				assert_float(area.get_center().y).is_equal_approx(size.y / 2.0, 1.0)  # bei der Figur steht es in der Mitte
+			hud.train_window.close()
 
 
 ## Auf einem Full-HD-Bildschirm ist die Oberfläche genauso eingeteilt wie auf 1280 x 720, nur größer gezeichnet.
@@ -225,7 +293,8 @@ func _check_home(menu: MainMenu) -> void:
 				"%s und %s liegen übereinander: %s, %s" % [part, other, part.get_global_rect(), other.get_global_rect()]).is_true()
 
 
-func _check(window: Control, open: String = "open") -> void:
+## still: Hier ist alles auf einmal zu sehen, nichts rollt.
+func _check(window: Control, open: String = "open", still: bool = false) -> void:
 	if not open.is_empty():
 		window.call(open)
 	for i: int in 3:
@@ -234,6 +303,8 @@ func _check(window: Control, open: String = "open") -> void:
 	var up: float = WindowFrame.PICTURE_UP if panel is WindowFrame and (panel as WindowFrame)._picture_place.is_visible_in_tree() else 0.0
 	assert_bool(_screen.get_visible_rect().encloses(panel.get_global_rect().grow_side(SIDE_TOP, up))).override_failure_message(
 		"%s passt nicht ins Bild: %s" % [window.name, panel.get_global_rect()]).is_true()
+	for bar: Control in window.find_children("*", "ScrollBar", true, false):
+		assert_bool(still and bar.is_visible_in_tree()).override_failure_message("%s zeigt einen Rollbalken" % window.name).is_false()
 	if not open.is_empty():
 		window.call("close")
 

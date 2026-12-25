@@ -14,6 +14,7 @@ const RECIPE_COLUMNS: int = 5
 const GAP: int = 2  ## zwischen zwei Feldern: So ist das Fenster schmal genug für den Kasten „Nächster Schritt“ daneben
 const ARROW: float = 32.0  ## Bild zwischen Raster und Ergebnis
 const RESULT_SIZE := Vector2(56, 56)
+const PALE: float = 0.45  ## Rezepte, die hier nicht gehen
 const ARMOR: int = Inventory.ARMOR  ## Nummer des Rüstungsfelds für click_slot
 const RESULT: int = -3  ## Nummer des Ergebnisfelds für click_slot
 const HELP: String = "Linksklick: Stapel nehmen oder ablegen · Rechtsklick: ein Stück ablegen oder die Hälfte nehmen"
@@ -230,7 +231,7 @@ func _refresh() -> void:
 		if _problem_of(recipe_id).is_empty():
 			_recipe_slots[recipe_id].show_slot(result, _items)
 		else:  # geht hier (noch) nicht
-			_recipe_slots[recipe_id].show_ghost(result["item"], _items, PictureButton.PALE)
+			_recipe_slots[recipe_id].show_ghost(result["item"], _items, PALE)
 		_recipe_slots[recipe_id].set_highlighted(recipe_id == _chosen)
 	_refresh_grid()
 

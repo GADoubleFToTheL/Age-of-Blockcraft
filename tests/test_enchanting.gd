@@ -121,3 +121,34 @@ func test_window_lists_only_enchantable_items() -> void:
 	_inventory.add("bronze_armor", 1)
 	_inventory.swap_armor(2)
 	assert_array(EnchantWindow.enchantable(_inventory, _items)).contains_exactly([1, Inventory.ARMOR])
+
+
+## Links steht je Gegenstand eine Kachel, rechts je Verzauberung eine mit Preis und daneben der Grund. Liegt im selben Feld plötzlich ein
+## anderes Stück, zeigt die Liste das neue.
+func test_window_shows_prices_and_reasons_on_tiles() -> void:
+	_inventory.add("bronze_pickaxe", 1)
+	var window: EnchantWindow = auto_free(EnchantWindow.new())
+	add_child(window)
+	window.setup(_village, _inventory, _items, _enchantments)
+	window.open()
+	var named := func() -> Array: return window._item_tiles.values().map(func(tile: PictureButton) -> String: return tile.title.text)
+	assert_array(named.call()).is_equal(["Bronze-Spitzhacke"])
+	var efficiency: PictureButton = window.get_button("efficiency")
+	var luck: PictureButton = window.get_button("luck")
+	assert_array([efficiency.title.text, efficiency.cost._numbers["mana"].text, efficiency.disabled]).is_equal(["Effizienz I", "10", false])
+	assert_bool(window.get_button("sharpness").is_visible_in_tree()).is_false()  # passt nicht zum Werkzeug
+	efficiency.pressed.emit()
+	await await_idle_frame()
+	assert_array([efficiency.title.text, efficiency.cost._numbers["mana"].text]).is_equal(["Effizienz II", "25"])
+	assert_str(window._item_tiles[0].note.text).is_equal("Effizienz I")
+	assert_array([luck.disabled, window._reasons["luck"].text]).is_equal([true, "Keine freien Plätze (1 von 1 belegt)"])
+	for i: int in 2:
+		efficiency.pressed.emit()
+	await await_idle_frame()
+	assert_array([efficiency.title.text, efficiency.disabled, efficiency.cost.visible, window._reasons["efficiency"].text]) \
+		.is_equal(["Effizienz III", true, false, "Höchste Stufe erreicht"])
+	_inventory.remove_from_slot(0, 1)
+	_inventory.add("iron_sword", 1)
+	await await_idle_frame()
+	assert_array(named.call()).is_equal(["Eisenschwert"])
+	assert_bool(window.get_button("sharpness").is_visible_in_tree() and not efficiency.is_visible_in_tree()).is_true()
