@@ -30,8 +30,21 @@ Es füllt ein Fünftel bis ein Drittel des Blocks mit zwei bis vier Stücken, ni
 | Pappel, Schirmbaum | `#578c42`, `#79864a` | 0,09 | helle Herzblätter an hängenden Stielen; kleine ledrige Blätter in dichten Büscheln |
 | Holz (Schnitt) | `#b3865a` | 0,22 | Jahresringe |
 | Erze im Stein | je Erz eigene | 0,17 bis 0,36 | wenige große Stücke in der Mitte |
+| Bretter | `#a37950` | 0,10 | drei ungleich breite, von Hand gehobelte Bretter, je Block höchstens ein Stoß mit Holznägeln |
+| Lehmputz | `#dccba8` | 0,01 | ruhigste Wand von allen: flache Kellenzüge im Bogen, einzelne Strohhalme, ein Haarriss |
+| Fachwerk | `#9f8468` | 0,44 | dunkle Balken um Putz, die Strebe je Fassung andersherum: Im Schachbrett ergeben sie große V |
+| Ziegel | `#965a48` | 0,20 | fünf Reihen ungleich langer Ziegel, helle Fugen, ab und zu ein dunkel gebrannter |
+| Bruchstein | `#9e9483` | 0,11 | wenige große, viele kleine Feldsteine, der Mörtel ist heller als sie |
+| Stroh, oben | `#ad8847`, `#aa8546` | 0,09 | hängende Strähnen in zwei Lagen mit spitzen Fransen; oben liegende Bündel unter zwei Haselruten |
+| Schindeln | `#7d543c` | 0,13 | vier Reihen, ungleich breit, unten rund abgenutzt, ab und zu eine graue |
+| Pflaster | `#999187` | 0,12 | kleine Kopfsteine in Bögen, die Fugen dunkel und sandig |
 
-Vorschläge für später: Bretter `#a67c52` (0,10, breite Bretter mit kräftigen Fugen, dunkler als Lehm), Ziegel `#94483a` (0,10, dunkler und röter als Lehm, helle Fugen).
+**Gebautes** hat eine feste Ordnung, darum zählt der Blockrand doppelt. Fugen liegen nie genau darauf, sonst zieht jede Kante einen harten Strich: Die fünfte Ziegelreihe, die unterste Schindelreihe
+und die obere Strohlage laufen darüber hinweg. Balken liegen mittig auf der Kante, zwei Nachbarn ergeben einen ganzen. Mauern unterscheidet die Fuge: hell und warm beim Bruchstein, dunkel beim Pflaster, keine beim gewachsenen Stein.
+
+**Glas** (`glass.png`, 256 Punkte, durchsichtig, eine Fassung, kein Relief): vier Rauten in Blei, rundum ein schmaler Holzrahmen. Rahmen und Blei decken ganz, jede Scheibe ist ein wenig anders gefärbt und bricht die zwei Lichtstreifen
+an ihrer Bleirute. Vorschlag für den Shader: `tools/bau/welt/neu/glass.gdshader`.
+
 Zwei Materialien, die nebeneinander vorkommen, unterscheiden sich in Graustufen um mindestens 15 von 255 oder deutlich im Farbton.
 
 **Fassungen:** zwei bis sechs je Bild, immer eine gerade Zahl oder genau eine. Der Shader verteilt gerade und ungerade wie ein Schachbrett: Kein Bild liegt neben sich selbst,
@@ -68,6 +81,9 @@ scharf mit heller Unterkante (`scharf`), sonst wirken sie neben den Werkzeugen w
 - Graue Töne kippen beim Drehen des Farbwinkels ins Olive. Bei Grau die Abstände in OKLab fest angeben (`GREYS`).
 - Viele schmale Schneezungen sehen aus wie ein Spitzendeckchen, einzelne Kissen wie Watte. Mulden mit hartem Rand sind Fußspuren.
 - Nadeln als Fächer liest man als Palme oder Ginkgo: Eine Tanne ist ein Zweig mit Rippe und kurzen Zacken. Hängen Blätter in waagerechten Reihen, werden Girlanden daraus.
+- Kellenstriche mit Umriss rundherum sehen aus wie Blätter. Putz bekommt nur die Schattenseite eines Bogens.
+- Strähnen mit geradem Anfang: Wo die Lage darüber eine Lücke hat, sieht man einen Schlitz. Der Anfang taucht weich unter (`stalk`).
+- `window` reicht nur knapp einen halben Block weit. Was von Rand zu Rand läuft, braucht eine Bahn (`level`, `upright`), sonst fehlt am Rand eine Spalte.
 - Kronen mit mehr als 0,10 Kontrast: Aus zehn Blöcken Entfernung wird aus den Blättern Körnung.
 - Nur das einzelne Bild ansehen. Entscheidend ist die Wand aus gemischten Fassungen: nah, aus der Ferne, in Graustufen, in der Karte.
 
