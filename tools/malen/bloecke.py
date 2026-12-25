@@ -5,6 +5,7 @@ import copy, os, sys, time
 from functools import lru_cache
 from multiprocessing import Pool
 from malkasten import *
+from malkasten import _four
 from wuerfel import FINGER, ausschnitt, wuerfel
 
 GRASS, DIRT, STONE, BARK, WOOD, LEAF, CLAY, PEBBLE = "#68a044", "#876047", "#959089", "#7a5a45", "#cfa06a", "#3f8a45", "#d7af82", "#947b62"
@@ -70,6 +71,14 @@ def grass_top(v):
     s = grass_sheets()[v]; return s.image, relief(s.height, 0.14, 1.0)
 
 
+def hang(s, turf, mask, line, under=tone(DIRT, -0.13, 1.0, -18)):
+    """Den Saum einer Blockseite (Gras, Moos) mit seinem Schatten auf den Grund legen. mask: wo er etwas deckt."""
+    shadow = np.maximum(mask, np.maximum(np.roll(mask, 5, 0), np.roll(np.roll(mask, 14, 0), 5, 1))); shadow[:14] = 1; s.lay(ALL, shadow * 0.55, under)
+    edge = np.maximum.reduce([mask, np.roll(mask, 2, 0), np.roll(mask, 2, 1), np.roll(mask, -1, 1)]); edge[:3] = 1; s.lay(ALL, edge, line); s.lay(ALL, mask, turf.lab, height=turf.height)
+    beside = np.pad(np.pad(mask, ((0, 0), (RIM, RIM)), "wrap"), ((RIM, RIM), (0, 0))); s.frame = np.where(beside > 0, np.pad(s.height, RIM, "wrap"), s.frame); bumps = s.bumps(0.3); bumps[:4] = bumps[4]  # links und rechts geht der Saum weiter, unten der Grund, oben kommt die Kante
+    return s.image, bumps
+
+
 def grass_side(v):
     """Erde, darüber die Grasnarbe: drei Lagen hängender Büschel, darunter ihr Schatten."""
     s = copy.deepcopy(dirt_sheets()[v]); turf = Sheet(GRASS, wobble=0.004, seed=11); turf.round = False
@@ -83,10 +92,7 @@ def grass_side(v):
             d = turned(spindle(length, wide * (0.8 + 0.4 * r.random()), bend=bend, belly=0.25, root=0.8, tip=1.8), angle, 0, -length / 2)(a, b)
             body, _ = turf.piece(at, d, c, line if layer < 2 else tones[0], line=(0.0025, 0.007), light=(c + [0.028, -0.002, 0.012], 0.014, 0.9))
             mask[at] = np.maximum(mask[at], body); turf.lay(at, body, height=0.55 + 0.15 * layer + 0.25 * step(-d, 0, 0.03))
-    shadow = np.maximum(mask, np.maximum(np.roll(mask, 5, 0), np.roll(np.roll(mask, 14, 0), 5, 1))); shadow[:14] = 1; s.lay(ALL, shadow * 0.55, tone(DIRT, -0.13, 1.0, -18))
-    edge = np.maximum.reduce([mask, np.roll(mask, 2, 0), np.roll(mask, 2, 1), np.roll(mask, -1, 1)]); edge[:3] = 1; s.lay(ALL, edge, line); s.lay(ALL, mask, turf.lab, height=turf.height)
-    beside = np.pad(np.pad(mask, ((0, 0), (RIM, RIM)), "wrap"), ((RIM, RIM), (0, 0))); s.frame = np.where(beside > 0, np.pad(s.height, RIM, "wrap"), s.frame); bumps = s.bumps(0.3); bumps[:4] = bumps[4]  # links und rechts geht das Gras weiter, unten die Erde, oben kommt die Kante
-    return s.image, bumps
+    return hang(s, turf, mask, line)
 
 
 # --- Erde, Lehm ---------------------------------------------------------------------------------------------------------
@@ -193,6 +199,107 @@ def clay(v):
     s = clay_sheets()[v]; return s.image, s.bumps(0.36, 0.92)
 
 
+# --- Sand, Waldboden, Schnee --------------------------------------------------------------------------------------------------
+
+SAND = "#dfc58f"
+FORKS = [[((0.36, 0.50), (0.66, 0.40)), ((1.40, 0.30), (1.58, 0.62))], [((0.62, 0.62), (0.34, 0.72))], [((1.34, 0.52), (1.68, 0.44)), ((0.62, 0.30), (0.40, 0.36))]]  # je Doppelblatt: hier gabelt sich eine Welle, dort endet eine
+
+
+def ripples(s, v):
+    """Windwellen, drei je Block, nach rechts leicht steigend: lange Luvseite, am Kamm hell, dahinter die kurze Leeseite im Schatten. Sie gabeln sich, enden und
+    verlaufen stellenweise ganz: Gleichmäßige gerade Linien läsen sich als Bretter."""
+    keep = np.tile(inside(0.16), (1, 2)); own = lambda seed: keep * (soft(3, seed + v) - 1); y, x = np.mgrid[0:N, 0:2 * N] / N
+    phase = 3 * y + x + 0.80 * soft(2, 351, 2) + 0.55 * own((510, 500, 440)[v]); ends = np.ones(x.shape)
+    for a, b in FORKS[v]:  # zwei Wirbel: Zwischen ihnen liegt eine Welle mehr. Zum Blockrand hin auf null, sonst gäbe es eine Naht
+        turn = np.arctan2(y - a[1], x - a[0]) - np.arctan2(y - b[1], x - b[0]); phase += np.tile(inside(0.24), (1, 2)) * ((turn + np.pi) % (2 * np.pi) - np.pi) / (2 * np.pi)
+        for p in (a, b): ends *= step(np.hypot(x - p[0], y - p[1]), 0.02, 0.17)
+    t = phase % 1; full = ends * levels(soft(3, 352) - 1 + 1.1 * own(450), -0.16, 0.16); lee = 0.10 + 0.16 * (1 - full)
+    high = step(np.minimum(t / (1 - lee), (1 - t) / lee), 0, 1); return t, full, high
+
+
+def flat_pebble(s, x, y):
+    """Ein flacher Kiesel, halb im Sand: links oben liegt der Sand über seinem Rand, rechts unten ein kurzer Schatten."""
+    r = rng(1811); at, a, b = s.window(x, y, 0.12, 0.09); d = rock(r, 0.066, 0.038, -0.22, 0.020, (7, 8))[0](a, b); gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); dark, lit = np.clip(-sun, 0, 1), np.clip(sun, 0, 1)
+    c = tone(SAND, -0.022, 0.76, -5); body = cover(d + 0.007 * lit, 1.5); s.lay(at, cover(d - 0.014 * dark, 6) * 0.35, tone(SAND, -0.07, 1.05, -10)); s.lay(at, cover(d - 0.003 * dark) * step(dark, 0.05, 0.4), tone(SAND, -0.105, 0.95, -12)); s.lay(at, body, c)
+    s.lab[at] += (body * cover(-d - 0.026 * step(dark, 0.05, 0.9), 2))[..., None] * [-0.022, 0.001, -0.003]; s.lab[at] += (body * cover(turned(lump(0.034, 0.016, 7, 0.12, 4), 12, -0.018, -0.012)(a, b), 3))[..., None] * [0.026, 0, 0.004]
+    s.lay(at, body, height=0.50 + 0.05 * step(-d, 0, 0.035))
+
+
+@lru_cache
+def sand_sheets():
+    sheets = []
+    for v in range(3):
+        s = Sheet(SAND, wobble=0.004, seed=18, wide=2); t, full, high = ripples(s, v)
+        s.lab += ((0.038 * (high - 0.5) + 0.026 * np.exp(-(1 - t) * 14) - 0.040 * np.exp(-t * 9)) * (0.22 + 0.78 * full))[..., None] * [1, -0.05, 0.03]; s.height[:] = 0.4 + 0.12 * high * full
+        sheets.append(s)
+    sheets = calm(flatten(sheets, rows=True), 0.008); flat_pebble(sheets[3], 0.44, 0.46); return sheets  # erst nach dem Ausgleich, sonst bekäme er einen hellen Hof
+
+
+def sand(v):
+    s = sand_sheets()[v]; return s.image, s.bumps(0.36, 0.95)
+
+
+LITTER, MOSS = "#6b603f", "#5c6e3f"
+
+
+def needle_bundle(s, x, y, r, count=4, k=1.0):
+    """Ein Bündel Nadelstreu, wie es vom Ast fällt: Paare aus einer Scheide, fast gleich gerichtet, leicht gegeneinander verschoben."""
+    way = r.uniform(0, 360); c, e = np.cos(np.radians(way)), np.sin(np.radians(way))
+    for j in range(count):
+        off, far = (j - (count - 1) / 2) * 0.026 + r.normal() * 0.006, r.normal() * 0.022; w = way + r.normal() * 13; L = r.uniform(0.095, 0.145); px, py = x + c * far - e * off, y - e * far - c * off; colour = tone(LITTER, r.choice([0.030, 0.050, 0.072]) * k, 1.10, r.choice([-4, 2, 6]))
+        at, a, b = s.window(px + np.cos(np.radians(w)) * L / 2, py - np.sin(np.radians(w)) * L / 2, L * 0.55 + 0.015); a, b = a + np.cos(np.radians(w)) * L / 2, b - np.sin(np.radians(w)) * L / 2
+        for side in (-1, 1): f = turned(spindle(L * (1 - 0.12 * (side > 0)), 0.0098, bend=side * 0.05, belly=0.35, root=0.7, tip=2.0), w + side * 5); s.lay(at, cover(f(a - 0.003, b - 0.005), 3) * 0.32 * k, tone(LITTER, -0.10, 1.0, -8)); s.lay(at, cover(f(a, b)), colour, height=0.5)
+
+
+def moss_lump(s, x, y, q, own, colour, k=1.0, flat=0.84):
+    """Ein rundes Moospolster: links oben im Licht, rechts unten eine getuschte Schattenkante, auf der Kuppe zwei, drei helle Tupfer."""
+    r = rng(own); at, a, b = s.window(x, y, q * 1.2 + 0.03); d = turned(lump(q, q * flat, own, 0.070, 6), r.uniform(-20, 20))(a, b); gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); dark, lit = np.clip(-sun, 0, 1), np.clip(sun, 0, 1); pen = s.pen[at]; body = cover(d)
+    s.lay(at, cover(d - 0.014 * dark, 5) * 0.32 * k, tone(MOSS, -0.13, 0.9, 6)); s.lay(at, cover(d - 0.0050 * dark * (0.4 + 0.9 * pen)) * step(dark, 0.05, 0.4), tone(MOSS, -0.095 * k, 0.95, 10)); s.lay(at, body, colour)
+    s.lab[at] += (body * cover(-d - q * 0.30 * step(dark, 0.0, 0.9) * (0.7 + 0.5 * pen), 2))[..., None] * [-0.022 * k, 0.001, -0.004]
+    s.lab[at] += (body * cover(turned(lump(q * 0.56, q * 0.36, own + 1, 0.14, 5), 32, -q * 0.24, -q * 0.24)(a, b), 5))[..., None] * [0.016 * k, -0.002, 0.005]
+    for _ in range(2 + int(30 * q)): g, far = r.uniform(1.6, 4.9), q * r.uniform(0.25, 0.75); s.lab[at] += (body * cover(turned(lump(0.013, 0.008, int(r.integers(999)), 0.1, 3), r.uniform(0, 180), np.cos(g) * far, np.sin(g) * far * flat - q * 0.1)(a, b)))[..., None] * [0.026 * k, -0.002, 0.007]
+    s.lay(at, body, height=0.42 + 0.30 * step(-d, 0, q * 0.5)); return at, body
+
+
+def moss_island(s, x, y, q, own, colour):
+    """Mehrere Polster dicht an dicht: So hat das Moos einen gebuchteten Rand statt einzelner Kissen."""
+    r = rng([own, 7]); m = 1 if q < 0.06 else int(3 + 32 * q); turn = r.uniform(0, 6.28); lie = r.uniform(0.6, 1.0); parts = []
+    for j in range(m): far = 0.80 * q * np.sqrt((j + 0.15) / m) * (m > 1); g = turn + j * 2.4; parts.append((x + np.cos(g) * far * (1.35 - 0.35 * lie), y + np.sin(g) * far * lie, q * r.uniform(0.40, 0.60) if m > 1 else q, int(r.integers(1 << 20))))
+    for px, py, w, o in sorted(parts, key=lambda p: p[1] + 0.4 * p[0]): moss_lump(s, px, py, w, o, colour + [0.005 * rng(o).normal(), 0, 0])
+
+
+@lru_cache
+def forest_sheets():
+    """Waldboden: braune Nadelstreu, darauf flache Inseln aus runden Moospolstern. Beide fast gleich hell, sie trennt der Farbton: So bleibt der Boden ruhig."""
+    sheets = []; tones = [tone(MOSS, -0.010, 1.0, 3), tone(MOSS, 0.0), tone(MOSS, 0.010, 1.02, -3)]
+    for v in range(3):
+        s = Sheet(LITTER, wobble=0.004, seed=19, wide=2); s.height[:] = 0.3
+        items = scatter([(26, 0.085)], 195, v, gap=0.80, reach=1.4, wide=2); marks = balance(items, 5, 3, wide=2)
+        for i in shuffled(items): x, y, q, own, *_ = items[i]; r = rng(own); at, a, b = s.window(x, y, q * 1.5); s.lay(at, cover(turned(lump(q * 1.2, q * 0.8, own, 0.16, 6), r.uniform(0, 180))(a, b), 8) * 0.6, tone(LITTER, (-0.020, 0.0, 0.014)[marks[i]], 1.0, (-6, 0, 5)[marks[i]]))
+        for x, y, q, own, *_ in scatter([(12, 0.085)], 196, v, gap=0.95, reach=1.6, wide=2): needle_bundle(s, x, y, rng(own), 3 + own % 3)
+        isles = scatter([(1, 0.205), (2, 0.155), (4, 0.090), (2, 0.045)], 197, v, gap=0.86, rim=1, reach=1.45, wide=2); marks = balance(isles, 4, 3, wide=2)
+        for i in shuffled(isles): moss_island(s, *isles[i][:4], tones[marks[i]])
+        for x, y, q, own, *_ in scatter([(2, 0.09)], 198, v, gap=1.5, rim=9, reach=1.7, wide=2): needle_bundle(s, x, y, rng(own), 2, 1.2)
+        sheets.append(s)
+    hues = [s.lab[:, k * N:(k + 1) * N, 1:].copy() for s in sheets for k in (0, 1)]; halves = calm(flatten(sheets, rows=True), 0.012)
+    for s, hue in zip(halves, hues): s.lab[..., 1:] = hue  # der Ausgleich gilt nur der Helligkeit, sonst schimmerte das Moos der Nachbarn grün durch die Streu
+    return halves
+
+
+def forest_floor_top(v):
+    s = forest_sheets()[v]; return s.image, s.bumps(0.24)
+
+
+def forest_floor_side(v):
+    """Erde, darüber hängen runde Moospolster, dazwischen ein paar Nadelbüschel."""
+    s = copy.deepcopy(dirt_sheets()[v]); turf = Sheet(MOSS, wobble=0.004, seed=11); turf.round = False; line = tone(MOSS, -0.15, 0.9, 14); mask = 1 - step(Y + turf.wy, 0.062, 0.068); turf.lab[:] = tone(MOSS, -0.03, 1.0, 6); turf.lay(ALL, mask, height=0.6)
+    for layer, (count, low, high, size) in enumerate(((6, 0.075, 0.125, 0.085), (5, 0.030, 0.085, 0.110), (4, -0.03, 0.02, 0.100))):
+        for i in range(count):
+            r = rng([193, layer, i] if i == 0 or i == count - 1 else [193, layer, i, v]); x = (i + 0.2 + 0.6 * r.random()) / count; q = size * r.uniform(0.7, 1.35); at, body = moss_lump(turf, x, low + (high - low) * r.random(), q, int(r.integers(1 << 20)), tone(MOSS, (-0.030, -0.006, 0.014)[layer] + 0.005 * r.normal(), 1.0, (6, 1, -4)[layer]), 1.2, 0.78)
+            mask[at] = np.maximum(mask[at], body)
+    return hang(s, turf, mask, line)
+
+
 # --- Stein ------------------------------------------------------------------------------------------------------------
 
 BASE, JOINT = ink(STONE), ink("#4e474d")
@@ -261,6 +368,66 @@ def stone_sheets():
 
 def stone(v):
     s = stone_sheets()[v]; return s.image, s.bumps(0.22)
+
+
+# --- Wasser: ein Bild voller Maße für den Shader --------------------------------------------------------------------------------
+
+def water():
+    """512 x 512, läuft in alle Richtungen um. Rot und grün: Neigung runder Wellen (Mitte 0.5). Blau: Netz aus geschwungenen Lichtlinien, wie die Sonne es auf den Grund
+    wirft. Alpha: weiche Flecken, aus denen am Ufer Schaum wird."""
+    dx, dy = slope(blur(noise(5, 221, 2, 0.35), 0.008)); most = max(np.abs(dx).max(), np.abs(dy).max()); bend = [(noise(4, 222 + i, 2, 0.4) - 0.5) * 0.11 for i in (0, 1)]
+    _, border, _ = cells(points(42, 225), dx=bend[0], dy=bend[1]); border = blur(border, 0.0055); pen = levels(noise(6, 226, 2), 0.28, 0.72); wide = 0.0085 + 0.0095 * pen ** 1.5
+    net = np.clip((1 - step(border, wide * 0.5, wide * 1.5)) * (0.35 + 0.65 * pen) + 0.30 * np.exp(-border / 0.030) * (0.3 + 0.7 * pen), 0, 1)
+    near, _, _ = cells(points(150, 227), dx=bend[0] * 0.4, dy=bend[1] * 0.4); froth = blur(np.clip(1 - near / 0.075, 0, 1) ** 0.8, 0.004) * (0.45 + 0.55 * levels(noise(5, 228, 2), 0.3, 0.7))
+    return np.stack([0.5 + 0.5 * dx / most, 0.5 + 0.5 * dy / most, net, levels(froth)], -1)
+
+
+# --- Schnee -------------------------------------------------------------------------------------------------------
+
+SNOW = "#dfe8ee"; SHADE, BRIGHT = ink("#c0d1e1") - ink(SNOW), ink("#eff4f6") - ink(SNOW)  # so weit gehen Schatten und Licht
+DRIFTS = [(0.06, 0.34, 0.34, 0.13, 5, 0.10, 1.0), (1.05, 0.70, 0.36, 0.15, -8, 0.12, 0.9), (0.62, 0.11, 0.27, 0.09, 6, 0.12, 0.8), (1.52, 0.84, 0.29, 0.11, -5, 0.10, 0.9)]  # Wehen über die Blockränder, in allen Fassungen
+OWN_DRIFTS = [[(0.52, 0.60, 0.25, 0.14, -9, 0.16, 1.0), (1.50, 0.42, 0.28, 0.16, 7, 0.10, 1.0), (1.60, 0.70, 0.16, 0.08, -6, 0.18, 0.7)], [(0.50, 0.44, 0.22, 0.11, 8, 0.18, 0.9), (0.42, 0.74, 0.18, 0.09, -5, 0.10, 0.7), (1.46, 0.58, 0.26, 0.13, -12, 0.14, 1.0)]]
+SNOW_ROCK = [[(0.38, 0.275, 0.260)], [(0.29, 0.205, 0.190), (0.71, 0.310, 0.175)], [(0.60, 0.240, 0.290)], [(0.27, 0.295, 0.165), (0.67, 0.195, 0.220)]]  # Wülste je Fassung: Mitte, Tiefe, halbe Breite. Breit und ungleich, viele schmale sehen aus wie Spitzendeckchen
+SNOW_TWIG = [[(0.36, 0.560, 0.270)], [(0.28, 0.500, 0.190), (0.72, 0.625, 0.190)], [(0.60, 0.600, 0.290)], [(0.25, 0.610, 0.165), (0.67, 0.510, 0.230)]]
+
+
+def drift(s, x, y, length, width, way, bow, k):
+    """Flache Schneewehe: links oben der helle Kamm, darunter fällt ein blauer Schatten weich ab. Beide Enden laufen aus."""
+    at, a, b = s.window(x, y, length + 0.02, length * 0.45 + width); c, e = np.cos(np.radians(way)), np.sin(np.radians(way)); u, v = (a * c - b * e) / length, a * e + b * c; t = np.clip(1 - u * u, 0, 1); v = v - bow * length * u * u
+    s.lab[at] += k * (t ** 0.9)[..., None] * ((step(v, -0.005, 0.007) * (1 - step(v, 0, width * (0.35 + 0.65 * t))))[..., None] * SHADE * 0.62 + (step(-v, -0.006, 0.004) * (1 - step(-v, 0, width * 0.7)))[..., None] * BRIGHT * 0.65)
+    s.height[at] += 0.5 * k * t * np.where(v < 0, step(v, -width * 1.3, 0), 1 - step(v, 0, width * 0.8))
+
+
+@lru_cache
+def snow_sheets():
+    """Schneedecke: wenige lange Wehen und dazwischen Ruhe. Kein Glitzer, keine Körnung."""
+    sheets = []
+    for v in range(2):
+        s = Sheet(SNOW, wobble=0.008, seed=20, wide=2); s.height[:] = 0.3; s.lab += np.clip((1 - soft(2, 361, 1)) * 2.4, -0.25, 0.25)[..., None] * SHADE
+        for d in DRIFTS + OWN_DRIFTS[v]: drift(s, *d)
+        sheets.append(s)
+    return calm(flatten(sheets, rows=True), 0.010)
+
+
+def snow_top(v):
+    s = snow_sheets()[v]; return s.image, s.bumps(0.30, 0.85) + 1e-4  # ebene Stellen runden sonst mal auf 127, mal auf 128: im Test sieht das aus wie eine Naht
+
+
+def snow_load(s, base, tongues, melt):
+    """Schnee auf einer Blockseite: eine dicke Decke, die in runden Zungen über die Kante hängt, alles in einem einzigen weichen Umriss. melt: so weit fließen die Zungen ineinander."""
+    x, y = X + s.wx, Y + s.wy; d = y - base - 0.020 * np.sin(2 * np.pi * x + 0.7) - 0.012 * np.sin(4 * np.pi * x + 3.9); shine = np.zeros((N, N))
+    for middle, deep, half in tongues:
+        u = (x - middle + 0.5) % 1 - 0.5 + 0.10 * (y - base); end = min(half * 0.95, deep - base * 0.55); e = (np.hypot(u / half, np.maximum(y - deep + end, 0) / end) - 1) * half; m = np.clip(0.5 + 0.5 * (e - d) / melt, 0, 1); d = e * (1 - m) + d * m - melt * m * (1 - m)
+        shine = np.maximum(shine, cover(turned(lump(half * 0.55, half * 0.34, int(1000 * middle), 0.12, 3), 12)(u + half * 0.22, y - deep + end * 0.95), 22))
+    gy, gx = np.gradient(d); dark = np.clip((gx * 0.42 + gy * 0.91) / (np.hypot(gx, gy) + 1e-9), 0, 1); body = cover(d, 1.5)
+    s.lay(ALL, (1 - step(np.roll(d, 9, 0), -0.005, 0.065)) * 0.45, ink("#53658a")); s.lay(ALL, cover(d - 0.005 * dark * (0.5 + 0.8 * s.pen)), ink("#8298b7")); s.lay(ALL, body, ink(SNOW) + 0.5 * BRIGHT)
+    s.lab += (body * dark * (0.75 * (1 - step(-d, 0.010, 0.080)) + 0.65 * cover(-d - 0.017 * dark * (0.5 + 0.9 * s.pen), 2)))[..., None] * SHADE + (body * shine)[..., None] * BRIGHT * 0.45
+    s.lay(ALL, body, height=0.72 + 0.28 * step(-d, 0, 0.07)); return body
+
+
+def snow_side(v):
+    s = copy.deepcopy(stone_sheets()[v]); mask = snow_load(s, 0.14, SNOW_ROCK[v], 0.050); beside = np.pad(np.pad(mask, ((0, 0), (RIM, RIM)), "wrap"), ((RIM, RIM), (0, 0))); s.frame = np.where(beside > 0.01, np.pad(s.height, RIM, "wrap"), s.frame)
+    bumps = s.bumps(0.26); bumps[:4] = bumps[4]; return s.image, bumps
 
 
 # --- Holz und Laub ------------------------------------------------------------------------------------------------------
@@ -365,6 +532,159 @@ def leaf_sheets():
 
 def leaves(v):
     s = leaf_sheets()[v]; return s.image, relief(s.height, 0.35, 0.95)
+
+
+NEEDLE = "#2f6550"
+
+
+def crown(ground, tones, tuft, box, layers, seed, variants, soften=0.50, vary=(0.016, -0.0015, 0.004)):
+    """Dichte Krone aus Büscheln in Lagen, hinten matt, vorne hell, gebaut wie leaf_sheets(). tuft(Blatt, x, y, q, Zufallszahl, Lage, Farbe) malt ein Büschel, box sagt, wie weit es reicht.
+    layers: je Lage (Anzahl, Größe, Abstand, Zufallszahl). Der letzte Ton in tones gehört nur dem Büschel in der Mitte."""
+    sheets = []
+    for v in range(variants):
+        s = Sheet(ground, wobble=0.004, seed=seed); s.lab[:] = tones[0]; s.height[:] = 0.2
+        for i, (count, size, gap, own_) in enumerate(layers):
+            items = scatter([(count, size)], own_, v, gap=gap, reach=box); marks = balance(items, 4 + i, 3); star = max(range(len(items)), key=lambda k: min(items[k][0], 1 - items[k][0], items[k][1], 1 - items[k][1])); last = i == len(layers) - 1
+            for k in sorted(shuffled(items), key=lambda k: not items[k][5]):
+                x, y, q, own, _, crosses = items[k]; m = 0 if crosses and last else marks[k] - 1; tuft(s, x, y, q, own, i, (tones[-1] if last and k == star else tones[1 + i]) + np.array(vary) * m)
+        sheets.append(s)
+    for s in flatten(sheets, rows=True): soft_ = blur(s.lab[..., 0], 0.028); s.lab[..., 0] -= soften * (soft_ - soft_.mean())
+    return sheets
+
+
+FIR = [lch(0.355, 0.052, 174), lch(0.425, 0.061, 170), lch(0.480, 0.070, 166), lch(0.510, 0.072, 163), lch(0.550, 0.076, 160)]  # Nadeln: kühler und dunkler als Laub
+
+
+def fir_twigs(q, own):
+    """Tannenbüschel: ein langer Zweig in der Mitte, zwei kürzere daneben, alle hängen aus einem Punkt nach unten: Liste (Winkel, Länge, halbe Breite, Zufallszahl)."""
+    r = rng([own, 6]); down = -90 + r.normal() * 26; L = q * r.uniform(1.62, 1.82); out = [(down + side * r.uniform(36, 50), L * r.uniform(0.66, 0.80), q * 0.30, own + 7 + side) for side in (-1, 1)]
+    return out + [(down + r.normal() * 5, L, q * 0.35, own)]
+
+
+def fan_box(q, own):
+    x, y = [0.02], [0.02]
+    for w, L, W, _ in fir_twigs(q, own):
+        c, e = np.cos(np.radians(w)), np.sin(np.radians(w))
+        for u, v in ((0.35 * L, W), (0.35 * L, -W), (0.7 * L, 0.8 * W), (0.7 * L, -0.8 * W), (L * 1.03, 0)): x.append(u * c + v * e); y.append(-u * e + v * c)
+    y = [v - q * 0.75 for v in y]; return -min(x) + 0.004, -min(y) + 0.004, max(x) + 0.010, max(y) + 0.012
+
+
+def fir_twig(a, b, L, W, own):
+    """Ein Zweig entlang a: Nadeln stehen links und rechts schräg nach vorn. Ergebnis: Abstand zum Umriss, Lage auf der Nadel 0..1, Seite."""
+    slant, pitch, side = 0.72, 0.0245, np.where(b < 0, 0, 1); q = np.abs(b); foot = a - q / np.tan(slant); at = foot / pitch + 0.5 * side; k = np.floor(at).astype(int); hair = rng([own, 3]).uniform(0.86, 1.10, (2, 64))[side, np.clip(k, 0, 63)]
+    t = np.clip((k + 0.5 - 0.5 * side) * pitch / L, 0, 1); far = np.maximum(W * np.minimum(1, 0.62 + 2.2 * t) * (1 - 0.62 * t ** 2.2) * hair, 0.004); out = q / far; needle = np.abs(at - k - 0.5) * pitch * np.sin(slant) - 0.0088 * np.sqrt(np.clip(1.06 - out ** 2.4, 0, 1))
+    d = np.where(out > 1.03, np.maximum(needle, (q - far) * 0.8), needle); d = np.where((foot < 0) | (foot > L * 0.90), 9.0, d)
+    core = q - 0.50 * W * np.clip(np.minimum(1, 0.5 + 3 * a / L) * (1 - (np.clip(a, 0, L) / L) ** 2), 0, 1); core = np.where(a < 0, np.hypot(a, b) - 0.006, np.where(a > L * 0.97, 9.0, core)); tip = turned(spindle(L * 0.30, 0.017, belly=0.4, root=0.7, tip=2.0), 0, L * 0.72)(a, b)
+    return np.minimum(np.minimum(d, core), tip), np.clip(np.maximum(out, 1.4 * (a / L - 0.62)), 0, 1), side
+
+
+def fan(s, x, y, q, own, layer, colour):
+    """Drei Zweige als ein Büschel. Innen dunkler, die Nadelspitzen werden blaugrün heller, jeder Zweig hat eine Licht- und eine Schattenseite."""
+    y = y - q * 0.75; k = (0.55, 1.0, 1.15)[layer]; line = FIR[0] + [(-0.012, -0.045, -0.040)[layer], 0, 0]
+    for w, L, W, seed in fir_twigs(q, own):
+        c, e = np.cos(np.radians(w)), np.sin(np.radians(w)); at, a, b = s.window(x + c * L / 2, y - e * L / 2, abs(c) * L / 2 + abs(e) * W + 0.025, abs(e) * L / 2 + abs(c) * W + 0.025); a, b = a + c * L / 2, b - e * L / 2
+        u, v = a * c - b * e, a * e + b * c; d, out, side = fir_twig(u, v, L, W, seed); body, _ = s.piece(at, d, colour, line, line=(0.0010, 0.0060)); sunny = 1 if e * SUN[0] + c * SUN[1] > 0 else 0
+        s.lab[at] += (body * (step(out, 0.25, 1.0) * 0.062 - 0.016))[..., None] * np.array([1, -0.06, 0.02]) * k; s.lab[at] += (body * (side != sunny))[..., None] * [-0.020 * k, 0.001, -0.004]
+        if layer: s.lay(at, body * cover(np.abs(v) - 0.0030 * (1 - 0.6 * np.clip(u / L, 0, 1)), 1.5) * step(0.86 - u / L, 0, 0.3) * 0.55, tone(BARK, -0.02, 0.8))
+        s.lay(at, body, height=0.40 + 0.14 * layer + 0.20 * step(-d, 0, 0.012))
+
+
+@lru_cache
+def needle_sheets():
+    """Tannengrün in drei Lagen: Büschel aus je drei Zweigen, die nach unten hängen."""
+    return crown(NEEDLE, FIR, fan, fan_box, ((30, 0.130, 0.56, 8111), (13, 0.140, 0.72, 5811), (8, 0.150, 0.80, 6711)), 21, 6)
+
+
+def needles(v):
+    s = needle_sheets()[v]; return s.image, relief(s.height, 0.35, 0.95)
+
+
+def snowy_needles(v):
+    """Tannengrün, auf dem oben dick der Schnee liegt."""
+    s = copy.deepcopy(needle_sheets()[v]); below = np.pad(s.height, RIM, "wrap")[RIM:2 * RIM]; snow_load(s, 0.42, SNOW_TWIG[v], 0.055)
+    s.frame = np.pad(s.height, RIM, "wrap"); s.frame[:RIM] = s.frame[RIM]; s.frame[-RIM:] = below; return s.image, s.bumps(0.30, 0.9)  # darunter gehen die Nadeln weiter
+
+
+OLIVE = [lch(0.505, 0.062, 126), lch(0.588, 0.083, 121), lch(0.640, 0.098, 117), lch(0.668, 0.102, 115), lch(0.698, 0.104, 113)]  # Laub des Schirmbaums: graues Oliv
+POPLAR = [lch(0.482, 0.096, 145), lch(0.586, 0.120, 139), lch(0.652, 0.134, 135), lch(0.680, 0.138, 132), lch(0.712, 0.142, 129)]  # Laub der Pappel: gelber und heller als das des Laubbaums
+
+
+def tufts(leaves):
+    """Aus einer Liste von Blättern (dx, dy, Winkel, Länge, Breite) die Reichweite eines Büschels machen."""
+    def box(q, own):
+        x, y = [], []
+        for dx, dy, w, length, width in leaves(q, own):
+            c, e = np.cos(np.radians(w)), np.sin(np.radians(w))
+            for t, k in ((0, 0.3), (0, -0.3), (0.4, 0.5), (0.4, -0.5), (0.75, 0.35), (0.75, -0.35), (1, 0)): u, v = t * length, k * width; x.append(dx + u * c + v * e); y.append(dy - u * e + v * c)
+        return -min(x) + 0.006, -min(y) + 0.006, max(x) + 0.012, max(y) + 0.014
+    return box
+
+
+def sprig(q, own):
+    """Zweig des Schirmbaums: kleine runde Blätter abwechselnd links und rechts, eins an der Spitze."""
+    r = rng([own, 4]); way = r.uniform(0, 360); c, e = np.cos(np.radians(way)), np.sin(np.radians(way)); n = 4 + own % 3; out = []
+    for j in range(n):
+        t = (j / (n - 1) - 0.62) * 1.25 * q; side = 0 if j == n - 1 else (-1) ** (j + own); w = way + side * r.uniform(50, 76) + r.normal() * 8; L = q * r.uniform(0.66, 0.84); out.append((c * t, -e * t, w, L, L * r.uniform(0.66, 0.78)))
+    return out
+
+
+def leather(s, x, y, q, own, layer, colour):
+    """Runde ledrige Blätter mit breitem mattem Glanz, vorne dazu ein paar blasse Dornen."""
+    r = rng([own, 8]); line = OLIVE[0] + [(-0.020, -0.060, -0.060)[layer], 0, 0]; leaves = sprig(q, own)
+    if layer:
+        (ax, ay, *_), (bx, by, *_) = leaves[0], leaves[-1]; way = np.degrees(np.arctan2(ay - by, bx - ax)); far = np.hypot(bx - ax, by - ay); at, a, b = s.window(x + (ax + bx) / 2, y + (ay + by) / 2, far * 0.6 + 0.01); s.lay(at, cover(turned(spindle(far, 0.0085, belly=0.1, root=1.0, tip=3.0), way, (ax - bx) / 2, (ay - by) / 2)(a, b)), tone(BARK, 0.02, 0.8), height=0.45)  # der Zweig
+        for j in range(own % 4 == 0):
+            dx, dy, w, L, _ = leaves[1 + 2 * j % (len(leaves) - 1)]; w += r.choice([-1, 1]) * r.uniform(62, 84); at, a, b = s.window(x + dx, y + dy, q * 0.8); thorn = turned(spindle(q * 0.62, 0.0115, belly=0.05, root=1.0, tip=1.0), w); s.lay(at, cover(thorn(a - 0.003, b - 0.004), 2) * 0.6, line); s.lay(at, cover(thorn(a, b)), tone(colour, 0.08, 0.60, -14), height=0.55)
+    for dx, dy, w, L, W in sorted(leaves, key=lambda p: p[1]):
+        c, e = np.cos(np.radians(w)), np.sin(np.radians(w)); at, a, b = s.window(x + dx + c * L / 2, y + dy - e * L / 2, L * 0.62 + 0.018); fill = colour + [0.010 * r.normal(), 0, 0.002 * r.normal()]; d = turned(spindle(L * 1.04, W, belly=0.52, root=0.30, tip=2.6), w, -c * L / 2, e * L / 2)(a, b)
+        body, _ = s.piece(at, d, fill, line, line=(0.0010, 0.0065)); across = a * e + b * c; sunny = 1 if e * SUN[0] + c * SUN[1] > 0 else -1; k = (0.6, 1.0, 1.1)[layer]
+        s.lab[at] += (body * cover(-across * sunny, 1.5))[..., None] * [-0.024 * k, 0.001, -0.004]; s.lab[at] += (body * cover(turned(lump(L * 0.26, W * 0.17, own + 1, 0.1, 3), w, -L * 0.10, -L * 0.13)(a, b), 4))[..., None] * [0.034 * k, 0.001, -0.004]
+        s.lay(at, body, height=0.38 + 0.15 * layer + 0.20 * step(-d, 0, W * 0.4))
+
+
+@lru_cache
+def dry_sheets():
+    """Krone des Schirmbaums: dicht, klein, ledrig."""
+    return crown("#7f8a45", OLIVE, leather, tufts(sprig), ((27, 0.122, 0.52, 9111), (17, 0.128, 0.64, 9211), (9, 0.132, 0.80, 9311)), 23, 4, 0.55)
+
+
+def dry_leaves(v):
+    s = dry_sheets()[v]; return s.image, relief(s.height, 0.30, 0.75)
+
+
+HEART = [(1.0, 0.0), (0.88, 0.075), (0.70, 0.20), (0.50, 0.36), (0.30, 0.48), (0.12, 0.47), (0.00, 0.34), (-0.035, 0.17), (0.05, 0.0)]  # rechte Hälfte des Pappelblatts, Stiel links, Spitze rechts
+
+
+def hearts(q, own):
+    """Vier bis fünf Pappelblätter an einem hängenden Zweig, abwechselnd links und rechts, das letzte an der Spitze."""
+    r = rng([own, 5]); n = 4 + own % 2; down = -90 + r.normal() * 38; c, e = np.cos(np.radians(down)), np.sin(np.radians(down)); out = []
+    for j in range(n):
+        t = (j / (n - 1) * 1.25 - 1.05) * q; side = 0 if j == n - 1 else (-1) ** (j + own); L = q * r.uniform(0.92, 1.16); out.append((c * t, -e * t, down + side * r.uniform(34, 66) + r.normal() * 8, L, L * r.uniform(0.92, 1.02)))
+    return out
+
+
+def flutter(s, x, y, q, own, layer, colour):
+    """Herzförmige Blätter mit heller Mittelrippe, jedes für sich zu sehen."""
+    r = rng([own, 9]); line = POPLAR[0] + [(-0.015, -0.050, -0.045)[layer], 0, 0]; k = (0.6, 1.0, 1.1)[layer]
+    for dx, dy, w, L, W in hearts(q, own):
+        c, e = np.cos(np.radians(w)), np.sin(np.radians(w)); at, a, b = s.window(x + dx + c * L / 2, y + dy - e * L / 2, L * 0.62 + 0.018); a, b = a + c * L / 2, b - e * L / 2; half = np.array(HEART) * [L, W]; pts = np.concatenate([half, half[-2:0:-1] * [1, -1]])
+        d = turned(polygon(pts, 0.0025), w)(a, b); body, _ = s.piece(at, d, colour + [0.010 * r.normal(), 0, 0], line, line=(0.0012, 0.0070)); along = a * c - b * e; across = a * e + b * c; sunny = 1 if e * SUN[0] + c * SUN[1] > 0 else -1
+        s.lab[at] += (body * cover(-across * sunny, 1.5))[..., None] * [-0.026 * k, 0.001, -0.004]
+        if layer:
+            veins = cover(np.abs(across) - 0.0022 * (1 - np.clip(along / L, 0, 1)))
+            for t in (0.10, 0.34): veins = np.maximum(veins, 0.6 * cover(np.abs(np.abs(across) - 0.95 * (along - t * L)) / 1.38 - 0.0009) * step(along, t * L, t * L + 0.004) * step(-d, 0.004, 0.012))
+            s.lab[at] += (body * veins)[..., None] * [0.046, -0.002, 0.006]
+        s.lay(at, body, height=0.38 + 0.15 * layer + 0.18 * step(-d, 0, W * 0.35))
+
+
+@lru_cache
+def poplar_sheets():
+    """Krone der Pappel: lockerer als der Laubbaum, dazwischen bleibt Tiefe."""
+    return crown("#5f9440", POPLAR, flutter, tufts(hearts), ((20, 0.108, 0.70, 9411), (10, 0.116, 0.86, 9511), (6, 0.122, 0.98, 9611)), 24, 4, 0.55)
+
+
+def light_leaves(v):
+    s = poplar_sheets()[v]; return s.image, relief(s.height, 0.35, 0.9)
 
 
 # --- Erze: alle im selben Stein und im selben Bett, jedes mit eigener Form -----------------------------------------------------
@@ -518,11 +838,13 @@ def sulfur_ore(v):
 
 # --- Alles malen ----------------------------------------------------------------------------------------------------------
 
-BLOCKS = {"grass_top": (grass_top, 6), "grass_side": (grass_side, 6), "dirt": (dirt, 6), "stone": (stone, 6), "log_side": (log_side, 4), "log_top": (log_top, 2), "leaves": (leaves, 6), "clay": (clay, 6),
+BLOCKS = {"grass_top": (grass_top, 6), "grass_side": (grass_side, 6), "dirt": (dirt, 6), "stone": (stone, 6), "log_side": (log_side, 4), "log_top": (log_top, 2), "leaves": (leaves, 6), "clay": (clay, 6), "sand": (sand, 6), "forest_floor_top": (forest_floor_top, 6), "forest_floor_side": (forest_floor_side, 4),
+          "snow_top": (snow_top, 4), "snow_side": (snow_side, 4), "needles": (needles, 6), "snowy_needles": (snowy_needles, 4), "snowy_needles_top": (snow_top, 2), "dry_leaves": (dry_leaves, 4), "light_leaves": (light_leaves, 4),
           "flint": (flint, 4), "copper_ore": (copper_ore, 4), "tin_ore": (tin_ore, 4), "iron_ore": (iron_ore, 4), "crystal_ore": (crystal_ore, 4), "sulfur_ore": (sulfur_ore, 4)}  # Zahl der Fassungen, immer gerade
-JOBS = [["stone", "flint", "copper_ore", "tin_ore", "iron_ore", "crystal_ore", "sulfur_ore"], ["dirt", "grass_side"], ["leaves"], ["grass_top"], ["log_side", "log_top"], ["clay"]]  # was sich Zwischenstände teilt, malt derselbe Prozess
+JOBS = [["stone", "snow_side", "flint", "copper_ore", "tin_ore", "iron_ore", "crystal_ore", "sulfur_ore"], ["dirt", "grass_side", "forest_floor_side"], ["leaves"], ["grass_top"], ["log_side", "log_top"], ["clay"], ["sand"], ["forest_floor_top"], ["snow_top", "snowy_needles_top"], ["needles", "snowy_needles"], ["dry_leaves"], ["light_leaves"]]  # was sich Zwischenstände teilt, malt derselbe Prozess
 
 
+SHEETS = {"water": water}  # Bilder mit Durchsicht für eigene Shader: eine Fassung, kein Relief
 CUBES = {  # Würfel fürs Inventar: Flächen oben, vorn, rechts als Ausschnitte (Fassung, Mitte) aus den Blättern des genannten Block-Bilds
     "dirt": ("dirt", lambda: ([ausschnitt(dirt_sheets()[i], wo, 0.68, 1.8) for i, wo in ((5, (0.42, 0.66)), (0, (0.50, 0.46)), (1, (0.46, 0.66)))], dict(tief=0.06, hell=0.51, edge=1.0, dirt=0.8))),  # heller als der Block, sonst versinkt er im dunklen Feld
     "clay": ("clay", lambda: ([ausschnitt(clay_sheets()[i], wo, wie, 1.2) for i, wo, wie in ((0, (0.45, 0.34), 0.62), (2, (0.42, 0.78), 0.40), (5, (0.45, 0.42), 0.62))], dict(kerben=FINGER, tief=0.02, rund=0.13, hell=0.66, hub=0.58, gloss=0.12, tight=6, kante=0.10, breit=0.045, schaerfe=0.9))),
@@ -547,4 +869,6 @@ if __name__ == "__main__":
     jobs = [(folder, here + "items" if folder == here + "blocks" else None, [n for n in job if not names or n in names]) for job in JOBS]
     with Pool(2) as pool:
         for text in pool.imap_unordered(paint, [j for j in jobs if j[2]], chunksize=1): print(text, flush=True)
+    for name, make in SHEETS.items():
+        if not names or name in names: Image.fromarray((np.clip(make(), 0, 1) * 255 + 0.5).astype(np.uint8), "RGBA").save(f"{folder}/{name}.png", optimize=True); print(name)
     print(f"{time.time() - start:.1f} s")

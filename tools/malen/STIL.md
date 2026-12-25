@@ -21,26 +21,34 @@ Es füllt ein Fünftel bis ein Drittel des Blocks mit zwei bis vier Stücken, ni
 | Gras oben | `#67a145` | 0,02 | kurze flache Halme, wechselnde Richtung |
 | Lehm | `#d6ae81` | 0,02 | blasser Ocker in weichen, leicht fallenden Schichten, je Block drei gebogene Fingerrillen oder ein feines Rissnetz, halb so viel Relief wie sonst |
 | Erde | `#855e46` | 0,04 | runde Krumen in ungleichen Nestern, dazwischen Ruhe, breite feuchte Stellen, höchstens ein Kiesel |
+| Sand | `#dfc58f` | 0,02 | drei lange Windwellen je Block, die sich gabeln, enden und stellenweise ganz verlaufen |
+| Waldboden | `#66653f` | 0,04 | braune Nadelstreu, darauf Inseln aus runden Moospolstern. Beide sind gleich hell, sie trennt nur der Farbton |
+| Schnee | `#dee8ee` | 0,01 | wenige flache Wehen mit hellem Kamm und bläulichem Schatten, kein Glitzer. An Kanten hängen ein, zwei breite Wülste |
 | Stein | `#928d88` | 0,06 | kantige Platten übereinander, große laufen über die Blockecken, Fugen am Rand halb so dunkel |
 | Laub, Rinde | `#316f2f`, `#755440` | 0,10 und 0,15 | Blätter in drei Lagen, nur ein Büschel je Block voll im Licht; senkrechte Risse |
+| Tanne, verschneit | `#2c5f4d` | 0,10 | gezackte Zweige an brauner Rippe, der Schnee liegt auf dem oberen Drittel |
+| Pappel, Schirmbaum | `#578c42`, `#79864a` | 0,09 | helle Herzblätter an hängenden Stielen; kleine ledrige Blätter in dichten Büscheln |
 | Holz (Schnitt) | `#b3865a` | 0,22 | Jahresringe |
 | Erze im Stein | je Erz eigene | 0,17 bis 0,36 | wenige große Stücke in der Mitte |
 
-Vorschläge für später: Bretter `#a67c52` (0,10, breite Bretter mit kräftigen Fugen, dunkler als Lehm), Ziegel `#94483a` (0,10, dunkler und röter als Lehm, helle Fugen),
-Sand `#dcc58f` (0,02, lange weiche Wellen), Schnee `#dfe8ee` (0,015, Schatten bläulich), Nadelwald `#2f6550` (0,15, kühler und dunkler als Laub).
+Vorschläge für später: Bretter `#a67c52` (0,10, breite Bretter mit kräftigen Fugen, dunkler als Lehm), Ziegel `#94483a` (0,10, dunkler und röter als Lehm, helle Fugen).
 Zwei Materialien, die nebeneinander vorkommen, unterscheiden sich in Graustufen um mindestens 15 von 255 oder deutlich im Farbton.
 
 **Fassungen:** zwei bis sechs je Bild, immer eine gerade Zahl oder genau eine. Der Shader verteilt gerade und ungerade wie ein Schachbrett: Kein Bild liegt neben sich selbst,
 ab vier Fassungen auch nicht zwei Blöcke weiter in derselben Reihe oder Spalte. Die meisten ruhig, eine anders, höchstens eine mit etwas Besonderem.
 Was den Rand berührt, ist in allen gleich (`scatter`, `pave`), Auffälliges bleibt innen.
-Doppelblatt (`wide=2`, für Stein, Erde, Lehm): zwei Blöcke nebeneinander, gerade und ungerade Fassung mit eigenem Rand. Dieselbe Randform kommt erst zwei Blöcke weiter wieder.
+Doppelblatt (`wide=2`, für alle Böden und Wände): zwei Blöcke nebeneinander, gerade und ungerade Fassung mit eigenem Rand. Dieselbe Randform kommt erst zwei Blöcke weiter wieder.
 Dafür verlangt `scatter` in allen Blättern dieselbe Anzahl; ausdünnen erst danach und nur innen.
 Am Rand ist das Bild genauso hell, dicht und scharf wie in der Mitte. Keine Randzeile oder -spalte liegt mehr als eine Helligkeitsstufe unter dem Bildmittel
 (Spalte „Saum“ in `messen.py`, Test `block_pictures`), dafür sorgt `flatten(rows=True)`.
 Über den Rand ragen mittelgroße Formen, große nur von Hand gesetzt (`BROAD`): Kleine an den Ecken zählt man in jeder Reihe mit. Formen genau umfahren (`reach`).
 Von weitem zählt das Auge alles, was als Ganzes heller, dunkler oder bunter ist als der Rest. Solche Ausreißer stauchen (`calm`, `tanh` in `grass_sheets`).
 Wiederholung (`messen.py`: rechts, unten, schräg) bei Böden und Wänden unter 0,3, 0,3 und 0,65, im Foto unter 0,45. Rinde, Grasseite und Erze haben eine feste Ordnung und liegen höher.
-Ränder unter 2,0, bei Bild und Relief (Test `block_pictures`). Zusammen höchstens 128 Fassungen (belegt 67), sonst `variants[128]` in `blocks.gdshader` und den Test in `test_world.gd` anheben.
+Ränder unter 2,0, bei Bild und Relief (Test `block_pictures`). Zusammen höchstens 128 Fassungen (belegt 67, mit allen Bildern der neuen Welt 149), sonst `variants[128]` in `blocks.gdshader` und den Test in `test_world.gd` anheben.
+
+**Wasser** (`water.png`, 512 Punkte, läuft in alle Richtungen um) ist kein Bild, sondern Maß für einen Shader: Rot und Grün Neigung runder Wellen, Blau das Netz aus Lichtlinien,
+das die Sonne auf den Grund wirft, Alpha weiche Flecken für den Schaum am Ufer. Von oben klar und türkis, flach gesehen spiegelt es den Himmel. Beim Einlesen muss `process/fix_alpha_border` aus sein,
+sonst ändert Godot die Farben dort, wo Alpha klein ist. Vorschlag für den Shader: `tools/bau/welt/neu/water.gdshader`.
 
 **Würfel fürs Inventar** (`CUBES`, `wuerfel.py`): Block-Bild und gemalte Höhe liegen auf einem echten Würfel im Studio der Gegenstände (`STIL_BILDER.md`).
 Jede Seite zeigt nur gut die Hälfte des Block-Bilds, sonst sind Krumen und Platten in 40 Punkten zu klein. Der Würfel muss in 24 Punkten neben Brettern, Stock und Holz
@@ -58,6 +66,9 @@ scharf mit heller Unterkante (`scharf`), sonst wirken sie neben den Werkzeugen w
 - Kühles Dunkelgrau. Im Schatten der Grube bleiben von Rot, Grün, Blau etwa 51, 57, 70 %: Stahlblau wird marineblau, darum ist am Feuerstein nur der Glanz kühl.
 - Helle Dreiecke, spitze Splitter, ein dicker Knoten mit dünnem Hals: Das Auge macht Krallenspuren, Vögel und Füchse daraus. Brocken höchstens anderthalbmal so lang wie breit.
 - Graue Töne kippen beim Drehen des Farbwinkels ins Olive. Bei Grau die Abstände in OKLab fest angeben (`GREYS`).
+- Viele schmale Schneezungen sehen aus wie ein Spitzendeckchen, einzelne Kissen wie Watte. Mulden mit hartem Rand sind Fußspuren.
+- Nadeln als Fächer liest man als Palme oder Ginkgo: Eine Tanne ist ein Zweig mit Rippe und kurzen Zacken. Hängen Blätter in waagerechten Reihen, werden Girlanden daraus.
+- Kronen mit mehr als 0,10 Kontrast: Aus zehn Blöcken Entfernung wird aus den Blättern Körnung.
 - Nur das einzelne Bild ansehen. Entscheidend ist die Wand aus gemischten Fassungen: nah, aus der Ferne, in Graustufen, in der Karte.
 
 ## Figuren
