@@ -361,7 +361,8 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 
 - **Ein Tag dauert 15 Minuten.** Ein neues Spiel beginnt am Morgen. Der Spielstand merkt sich die Tageszeit, Stände von früher beginnen am Morgen.
 - Die Sonne wandert von Osten über Süden nach Westen und die Schatten mit ihr: morgens golden, mittags weiß, abends orange, in der Dämmerung violett
-  und ohne Sonne. Haufenwolken ziehen über den Himmel. Der Dunst in der Ferne hat immer die Farbe des Horizonts.
+  und ohne Sonne. Dicke Haufenwolken ziehen über den Himmel, ihre helle Seite zeigt immer zur Sonne. Der Dunst in der Ferne hat immer die Farbe
+  des Horizonts.
 - Das Menü (Esc) hält auch die Sonne an, die Karte nicht.
 - Noch gibt es keine Nacht: Auf die Dämmerung folgt das Frühlicht. Tageszeit und Dunkelheit ändern nur das Aussehen, an Arbeit und Kampf nichts.
 - **Unter der Erde ist es dunkel.** In Treppe und Stollen nimmt das Licht hinter dem letzten Stück Himmel über fünf Blöcke ab. Tief unten ist es zu

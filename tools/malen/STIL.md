@@ -174,3 +174,21 @@ Stein-, Bronze- und Pulverzeit erkennt man am Material: erst Stroh, Häute, Lehm
 - Säume und Zeichen genau auf das Tuch legen. Zwei Flächen in derselben Ebene flimmern (Test `models`), 2 bis 4 Hundertstel davor reichen.
 - Balkenenden und verdeckte Seiten weglassen, die man aus einem anderen Winkel doch sieht. `BLICKE="loch"` zählt sie und legt Bilder ab,
   jeder Fleck größer als eine Schindelfuge ist ein Fehler.
+
+## Himmel
+
+`himmel.py` malt das Wolkenbild und den Mond, `assets/sky/sky.gdshader` beleuchtet die Wolken. Ansehen im Spiel: `tools/schauen.sh <name> tools/schau/tageszeit.gd`,
+dazu immer einmal steil nach oben und einmal flach zum Horizont.
+
+**Wolken:** neun dicke Haufenwolken in drei Größen, ungleich verteilt mit großen Lücken, auf rund einem Viertel des Himmels. Oben runde Köpfe mit klarem Rand, unten ein flacher,
+weicher Boden. Die helle Seite zeigt immer zur Sonne, der Boden ist dunkler und kühler, vor der Sonne tragen sie einen hellen Saum.
+Darum hat das Bild keine Farben: Rot ist der Abstand zum Umriss (0,5 = Rand, dort fein abgestuft, sonst wird die Kante zackig), Grün und Blau sind die Neigung der gemalten Fläche.
+Fest gemaltes Licht stünde auf einer Seite des Himmels auf dem Kopf. Die Farben stehen in `data/daylight.json` (`cloud`, `cloud_shade`).
+- Eine Wolke ist gebaut aus ein bis drei großen Bällen, Köpfen in ungleichen Größen um ihren Rand und runden Tupfern darüber. Eckige Tupfer sehen aus wie zerrissenes Papier,
+  viele kleine am Boden wie Schuppen, gleichmäßig verteilte Wolken wie Popcorn.
+- Einige Wolken liegen über dem Bildrand, sonst läuft eine leere Gasse über den ganzen Himmel. Zwischen zweien bleiben mindestens 40 Bildpunkte frei, sonst entsteht ein grauer Saum.
+- Jede Form (letzte Zahl in `WOLKEN`) zuerst aus allen vier Richtungen ansehen. Von zehn taugen zwei: Eckige sehen aus wie Zuckerstücke, zerklüftete wie Bimsstein.
+- Die Wölbung (`up + 0.5` im Shader) hält sie auch am Horizont als Wolken. Je flacher die Decke gespannt ist, desto mehr werden sie dort zu Strichen.
+
+**Mond:** Scheibe `#faf4e3`, warm gegen das Blau der Nacht, Licht von links oben, rechts unten `#c6c7d3`. Die kühlen grauen Flecken liegen als Bogen nur links, rechts unten bleibt es leer:
+Flecken auf beiden Seiten und unten liest jeder sofort als Gesicht. Keine Ringe um die Krater, klein sehen sie aus wie Augen.
