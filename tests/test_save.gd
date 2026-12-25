@@ -791,6 +791,8 @@ func test_problem_tells_why_a_save_cannot_be_loaded() -> void:
 	assert_str(SaveGame.problem(good, ["dirt"], MODES)).contains("Blöcken")
 	assert_str(SaveGame.problem(good, ["stone", "dirt"], MODES)).contains("neueren Spielversion")  # hat einen Block mehr als dieses Spiel
 	assert_str(SaveGame.problem(good.merged({"class": "future_class"}), BLOCKS, MODES)).contains("neueren Spielversion")
+	assert_str(SaveGame.problem(good.merged({"world": {"version": 2}}), BLOCKS, MODES)).is_empty()
+	assert_str(SaveGame.problem(good.merged({"world": {"version": 3}}), BLOCKS, MODES)).contains("neueren Spielversion")  # diese Welt baut hier niemand
 	for class_id: String in ["mage", ""]:  # "" = von früher, da gab es noch keine
 		assert_str(SaveGame.problem(good.merged({"class": class_id}), BLOCKS, MODES)).is_empty()
 

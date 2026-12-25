@@ -32,6 +32,7 @@ func after() -> void:
 	SaveGame.dir = "user://saves"
 	GameSession.slot = 0
 	GameSession.load_save = false
+	GameSession.world_seed = 0
 	GameSession.class_id = ""
 	GameSession.difficulty_id = GameSession.DEFAULT_DIFFICULTY
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -83,6 +84,7 @@ func test_world_comes_back_as_it_was() -> void:
 	get_tree().paused = true  # sonst läuft die Welt weiter, bis der Stand auf der Platte liegt
 	assert_bool(await world.save_game()).is_true()
 	assert_str(SaveGame.read_header(1)["game_version"]).is_equal(Program.version())
+	assert_bool(SaveGame.read_header(1).has("world")).is_false()  # ohne Zahl ist es die Welt von früher
 	var before_state: Dictionary = _snapshot(world)
 	get_tree().paused = false
 	var leader_health: float = (enemy.leader as Villager).health
@@ -130,6 +132,42 @@ func test_world_comes_back_as_it_was() -> void:
 	(enemy.main_building as Building).take_damage(99999.0)
 	assert_bool(loaded._enemy_main_destroyed).is_true()
 	assert_str(loaded._reported).is_equal("won")
+
+
+## Zahl, Landschaften und Platz des Gegners stehen im Stand. Geladen gelten sie und nicht, was der Startbildschirm oder data/world.json
+## inzwischen sagen.
+func test_the_world_from_a_number_comes_back() -> void:
+	GameSession.load_save = false
+	GameSession.world_seed = 7
+	var world: Node = WORLD.instantiate()
+	add_child(world)
+	var land: LandGenerator = world._world_access.generator
+	assert_int(land.world_seed).is_equal(7)
+	assert_float(world._player.position.y).is_equal(land.get_height(0, 0) + 1.0)
+	var enemy_home := Vector2(world._ai.center.x, world._ai.center.z)
+	assert_float(enemy_home.distance_to(Vector2(land.sites[1]))).is_less(18.0)  # so weit rückt sein Lager höchstens auf ebenen Boden
+	get_tree().paused = true  # sonst läuft die Welt weiter, bis der Stand auf der Platte liegt
+	assert_bool(await world.save_game()).is_true()
+	get_tree().paused = false
+	world.free()
+	var header: Dictionary = SaveGame.read_header(1)
+	header["world"]["land"]["village_trees"] = 0.0
+	assert_bool(SaveGame.write(1, header, SaveGame.read(1))).is_true()
+
+	GameSession.load_save = true
+	GameSession.world_seed = 8
+	var loaded: Node = auto_free(WORLD.instantiate())
+	add_child(loaded)
+	GameSession.world_seed = 0
+	var again: LandGenerator = loaded._world_access.generator
+	assert_int(again.world_seed).is_equal(7)
+	assert_vector(Vector2(loaded._ai.center.x, loaded._ai.center.z)).is_equal(enemy_home)
+	for x: int in range(-300, 300, 7):
+		assert_int(again.get_height(x, 3 * x)).is_equal(land.get_height(x, 3 * x))
+	var trees: Callable = func(generator: LandGenerator) -> int:
+		return range(64).filter(func(cell: int) -> bool: return not generator.tree_in_cell(cell % 8 - 4, cell / 8 - 4).is_empty()).size()
+	assert_int(trees.call(land)).is_greater(20)
+	assert_int(trees.call(again)).is_equal(0)  # "village_trees" aus dem Stand
 
 
 ## Setzen klingt nach Aufsetzen, Abbauen nach Zerbrechen.

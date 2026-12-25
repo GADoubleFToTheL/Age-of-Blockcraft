@@ -25,6 +25,7 @@ var _easiest: String  ## leichtester Schwierigkeitsgrad, auf dem diese Partie bi
 var _grades: Array = GameData.load_json(GameData.DIFFICULTIES_PATH).keys()  ## vom leichtesten zum schwersten
 var _buildings_data: Dictionary
 var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände (für den Spielstand)
+var _record: Dictionary  ## woraus diese Welt entsteht (LandGenerator.configure), steht als "world" in den Kopfdaten; {} = die Welt von früher
 var _forest: Forest
 var _lights: Lights
 var _daylight: Daylight
@@ -63,8 +64,17 @@ func _ready() -> void:
 	var mesher := VoxelMesherBlocky.new()
 	mesher.library = library
 
-	var generator := WorldGenerator.new()
+	var ai_config: Dictionary = GameData.load_game(GameData.AI_PATH)
+	_record = header.get("world", {})
+	if saved.is_empty() and GameSession.world_seed > 0:
+		_record = {"version": SaveGame.WORLD_VERSION, "seed": GameSession.world_seed, "distance": ai_config["distance"],
+			"land": GameData.load_game(GameData.WORLD_PATH)["land"]}
+	var generator: WorldGenerator = WorldGenerator.new() if _record.is_empty() else LandGenerator.new()
 	generator.use_blocks(blocks, library)
+	if generator is LandGenerator:
+		(generator as LandGenerator).configure(_record, library)
+		ai_config["direction_degrees"] = _record["enemy"]
+		ai_config["distance"] = _record["distance"]
 	var trees: Dictionary = GameData.load_game(GameData.WORLD_PATH).get("trees", {})
 	generator.tree_chance = float(trees.get("chance", generator.tree_chance))
 
@@ -85,7 +95,6 @@ func _ready() -> void:
 
 	_village_view_distance = int(settings.get("village_view_distance", 96))
 	var items: Dictionary = GameData.load_game(GameData.ITEMS_PATH)
-	var ai_config: Dictionary = GameData.load_game(GameData.AI_PATH)
 	var player_data: Dictionary = GameData.load_game(GameData.PLAYER_PATH)
 	_village = _new_village(settings, items)
 	_village.cloth = Color.html(String(player_data.get("cloth", "#ffffff")))
@@ -543,6 +552,8 @@ func _write_save(cause: String) -> bool:
 	var header: Dictionary = {"mode": GameSession.mode_id, "difficulty": GameSession.difficulty_id, "class": _player.hero.class_id, "level": _player.hero.age,
 		"game": _game, "branch": _branch, "play_time": _play_time, "block_names": _block_names, "game_version": Program.version(),
 		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
+	if not _record.is_empty():
+		header["world"] = _record
 	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "daytime": _daylight.time, "player": _player.save_state(),
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(), "lights": _lights.torches,
 		"ai": {} if _ai == null else _ai.save_state(),
