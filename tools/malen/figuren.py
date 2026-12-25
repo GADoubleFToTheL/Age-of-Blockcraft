@@ -611,7 +611,7 @@ def robe(f, stoff, ton="hell", saum=GOLDBORTE, seed=5):
         g.form(rohrform(schuh, kappe=0.02), mit(GURT, labs=GURT.labs * [0.70, 1, 1])); g.huelle(schuh, oben=False)
         r = [(y, x, z, 0.08, (x - 0.197) * s, 0.0) for y, x, z in ((-0.955, 0.222, 0.240), (-0.92, 0.232, 0.250), (-0.60, 0.214, 0.230), (-0.30, 0.200, 0.214), (0.0, 0.188, 0.200))]
         teile["leg-" + seite] = t = stueck(g, r, stoff, lambda k: falten(k, 0.05, -1.0, 9, 0.062, 0.03, seed - 2 + s, 1.0), 0.020, oben=False)
-        g.schatten(box((0, 0.35, 0), (0.42, 0.33, 0.30))); borte(g, t, -0.885, 0.085, saum)
+        g.schatten(box((0, 0.35, 0), (0.42, 0.33, 0.30))); borte(g, t, -0.885, 0.085, saum, rohrform(r))
         g = f["arm-" + seite]; m = 0.205 * s
         weiter = [(-0.72, 0.115, 0.125, 0.06, m)]; g.huelle(hand(g, s, weiter, ton) + weiter, oben=False)
         m2 = 0.225 * s
@@ -619,7 +619,7 @@ def robe(f, stoff, ton="hell", saum=GOLDBORTE, seed=5):
         def wurf(k):
             a, b = falten(k, -0.10, -0.85, 10, 0.055, 0.05, seed + 6 + s, 1.0), falten(k, 0.10, -0.40, 7, 0.045, 0.05, seed + 7 + s)
             return lambda s, y: np.maximum(a(s, y), 0.7 * b(s, y))
-        teile["arm-" + seite] = t = stueck(g, weit, stoff, wurf, 0.018, huelle=False); borte(g, t, -0.735, 0.075, saum)
+        teile["arm-" + seite] = t = stueck(g, weit, stoff, wurf, 0.018, huelle=False); borte(g, t, -0.735, 0.075, saum, rohrform(weit))
         g.huelle([(-0.795, 0.15, 0.17, 0.08, m), (-0.80, 0.196, 0.226, 0.09, m2)] + weit)
     _, teile["torso"] = rumpf(f, stoff, seed=seed, zahl=18, falte=0.015)
     return teile
@@ -650,9 +650,10 @@ def mage():
     bart(f, "weiss", -0.62, 0.25, 0.115, 6, breit=0.23, fall=0.14); spitzhut(f, ROBE, futter); return f
 
 
-def borte(g, teil, y, breit, stoff=GOLDBORTE):
-    """Goldsaum mit Rautenmuster."""
-    g.form(strap(teil, (0, y, 0), (0, 1, 0), breit, 0.014, 0.006), mit(stoff, second=stoff.labs * [0.55, 1, 1], where=lambda p: stufe(np.abs(np.abs(((p[:, 0] + p[:, 2]) / 0.052) % 1 - 0.5) * 2 - np.abs((p[:, 1] - y) / (breit * 0.32))), 0.30, 0.16)))
+def borte(g, teil, y, breit, stoff=GOLDBORTE, um=None):
+    """Goldsaum mit Rautenmuster. um = die glatte Form darunter: Dann läuft das Muster gleichmäßig um ihre Ecken und geht hinten auf."""
+    lauf = (lambda p: um.rund(p)[0] * round(um.halb / 0.026) / (2 * um.halb)) if um else (lambda p: (p[:, 0] + p[:, 2]) / 0.052)
+    g.form(strap(teil, (0, y, 0), (0, 1, 0), breit, 0.014, 0.006), mit(stoff, second=stoff.labs * [0.55, 1, 1], where=lambda p: stufe(np.abs(np.abs(lauf(p) % 1 - 0.5) * 2 - np.abs((p[:, 1] - y) / (breit * 0.32))), 0.30, 0.16)))
 
 
 def spitzhut(f, stoff, futter, band_=GOLDBORTE):
@@ -1479,7 +1480,8 @@ def arrow():
     """Pfeil: Feuersteinspitze, vier Fahnen über Kreuz (im Bild sind es zwei, von der Seite wären sie weg)."""
     g = waffe(faehigkeiten.pfeil(2.3, 1.02, 0.25), (0, 0), 0.2); spitz(g, 1, (0, 1.15), steil=0.42); schaft, spitze, fahnen, leder = g.teile; quer = g.form(turn(fahnen, yaw=90), g.stoffe[2])
     umhuellen(g, [schaft, leder], [(0, y) for y in (-1.16, 0.50, 0.535, 0.735)], nur=[schaft, leder]); umhuellen(g, [spitze], [(0, y) for y in (0.66, 0.79, 0.97, 1.135)], 0.95, nur=[spitze])
-    for w in (14, 166, 104, 256): g.huelle([(-1.19, 0.11, 0.040, 0.0, 0.14), (-0.88, 0.11, 0.040, 0.0, 0.14), (-0.575, 0.03, 0.040, 0.0, 0.06)], ecke=0, lage=(matrix(yaw=w), (0, 0, 0)), nur=[fahnen, quer])
+    for i, w in enumerate((14, 166, 104, 256)):  # jede endet etwas woanders, sonst liegen die Enden innen im Schaft aufeinander
+        g.huelle([(y - 0.006 * i, *r) for y, *r in ((-1.19, 0.11, 0.040, 0.0, 0.14), (-0.88, 0.11, 0.040, 0.0, 0.14), (-0.575, 0.03, 0.040, 0.0, 0.06))], ecke=0, lage=(matrix(yaw=w), (0, 0, 0)), nur=[fahnen, quer])
     return {"arrow": g}
 
 
