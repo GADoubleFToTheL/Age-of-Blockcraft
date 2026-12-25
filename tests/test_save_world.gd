@@ -378,7 +378,9 @@ func test_it_stays_black_until_the_land_is_drawn() -> void:
 		Input.action_release("move_forward")
 		assert_bool(player._ground_loaded).is_true()
 		assert_bool(player._is_land_drawn() or player._hurt._waited >= HurtEdge.LONGEST).is_true()
-		await get_tree().create_timer(HurtEdge.OPENING + 0.2).timeout
+		assert_bool(dark.visible).is_true()
+		for tween: Tween in get_tree().get_processed_tweens():
+			tween.custom_step(HurtEdge.OPENING + 0.1)  # gleich ganz offen, ohne zu warten
 		assert_bool(dark.visible).is_false()
 	world.free()
 
