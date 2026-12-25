@@ -1022,7 +1022,8 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
   * Endlose Welt: Der Gegner ist da und greift an, aber es gibt kein
     "Gewonnen" oder "Verloren". Deine Welt läuft einfach weiter.
   * Endlose Welt, friedlich: ganz ohne Gegner.
-  Beim Start steht das Ziel kurz unten im Bild.
+  Beim Start steht das Ziel kurz unten im Bild. Hast du schon gewonnen und
+  spielst weiter, steht dort "Gewonnen - du spielst weiter."
 - SPEICHERN geht von selbst: alle 5 Minuten, wenn du über das Menü zum
   Startbildschirm gehst oder beendest, und wenn du das Fenster schließt.
   Von Hand: Esc drücken, "Speichern".

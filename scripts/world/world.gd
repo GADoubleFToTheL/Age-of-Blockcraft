@@ -178,7 +178,7 @@ func _ready() -> void:
 	if incomplete:
 		GameSession.slot = 0  # es fehlt womöglich ein Teil: nie speichern, das verdrängte den guten Stand
 	var missing: String = ""
-	var note: String = String(_mode.get("goal_text", ""))
+	var note: String = GameMode.goal_text(_mode, _reported == "won")
 	if saved.is_empty() or String(header.get("class", "")) != _player.hero.class_id:  # neu, oder nachgewählt
 		var start_items: Dictionary = _player.hero.info("start_items", {})
 		for item_id: String in start_items:
@@ -438,7 +438,7 @@ func _summary() -> Array:
 func _summary_note() -> String:
 	var notes: PackedStringArray = []
 	if _village.counts.has("incomplete"):
-		notes.append("Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Fassung.")
+		notes.append("Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Version.")
 	if _easiest != GameSession.difficulty_id:
 		notes.append("Gewertet wird der leichteste Grad dieser Partie.")
 	return "\n".join(notes)
@@ -490,7 +490,6 @@ func _add_unit(village: Village, unit_id: String, job: String, at: Vector3) -> V
 		villager.add_collision_exception_with(_player)  # eigene Leute gehen durch die Figur hindurch, Gegner nicht
 	if bool(data.get("leader", false)):
 		village.leader = villager
-		village.had_leader = true
 		villager.died.connect(_on_leader_fallen)
 	else:
 		village.units.append(villager)
@@ -570,6 +569,8 @@ func _write_save(cause: String) -> bool:
 		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
 	if not _record.is_empty():
 		header["world"] = _record
+	if _reported == "won":
+		header["won"] = true  # fürs Ladebild
 	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "daytime": _daylight.time, "player": _player.save_state(),
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(), "lights": _lights.torches,
 		"ai": {} if _ai == null else _ai.save_state(),

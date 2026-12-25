@@ -178,6 +178,18 @@ func test_continue_takes_the_newest_save_that_loads() -> void:
 	assert_array([_buttons()[0].text, _buttons()[0].theme_type_variation]).is_equal(["Neues Spiel", &"MainButton"])
 
 
+## Auf dem Ladebild steht das Ziel. Wer schon gewonnen hat, hat keins mehr.
+func test_the_loading_screen_names_the_goal() -> void:
+	for won: bool in [false, true]:
+		if won:
+			_menu.free()
+		SaveGame.write(1, HEADER.merged({"won": true} if won else {}), {"wood": 1})
+		_open()
+		_menu._start(1, "normal", true, "mage")
+		var goal: String = _texts().filter(func(text: String) -> bool: return text.begins_with("Ziel: ") or text.begins_with("Gewonnen"))[0]
+		assert_str(goal.replace("\n", " ")).is_equal("Gewonnen – du spielst weiter." if won else GameData.load_json(GameData.MODES_PATH)["normal"]["goal_text"])
+
+
 func test_new_game_takes_the_first_empty_slot() -> void:
 	SaveGame.write(1, HEADER.duplicate(), {"wood": 1})
 	SaveGame.write(3, HEADER.duplicate(), {"wood": 3})

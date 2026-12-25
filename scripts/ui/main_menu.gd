@@ -653,7 +653,7 @@ func _start(slot: int, mode_id: String, load_save: bool, class_id: String, diffi
 	_clear(_home)  # Enter auf dem Knopf darf nicht noch einmal starten
 	_clear(_page)
 	Program.note("Die Welt wird geladen …")
-	LoadingScreen.open(self, String((_modes.get(mode_id, {}) as Dictionary).get("goal_text", "")))
+	LoadingScreen.open(self, GameMode.goal_text(_modes.get(mode_id, {}), load_save and SaveGame.read_header(slot).has("won")))
 	await get_tree().process_frame  # erst das Ladebild zeigen, das Aufbauen hält das Bild kurz an
 	await get_tree().process_frame
 	LoadingScreen.outlive_menu()

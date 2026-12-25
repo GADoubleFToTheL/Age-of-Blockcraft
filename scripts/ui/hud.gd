@@ -414,7 +414,7 @@ func _process(delta: float) -> void:
 		return
 	var here: Vector3 = camera.get_parent_node_3d().global_position  # bei der Figur; in der Karte die Bildmitte
 	if _enemy_label.visible:
-		var beaten: bool = _village.enemies[0].leader == null and _village.enemies[0].had_leader
+		var beaten: bool = _village.enemies[0].leader == null and _village.counts.has("leader")  # ohne Lager und nach dem Sieg geht er von selbst
 		_enemy_label.text = "Gegner-Dorf: " + direction_text(here, -camera.global_basis.z, enemy.global_position) + (" · Anführer besiegt" if beaten else "")
 	if _village != null and not _village.enemies.is_empty():
 		_warn_of_raid(_village.enemies[0].raid, here, -camera.global_basis.z)

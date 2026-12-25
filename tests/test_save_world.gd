@@ -1049,6 +1049,8 @@ func test_class_earns_experience_and_comes_back() -> void:
 	assert_dict(loaded._player.save_state()).is_equal(before_state)
 	assert_float(loaded._player.max_health).is_equal(player_max)
 	enemy = loaded._village.enemies[0]
+	loaded._player._hud._process(0.0)
+	assert_str(loaded._player._hud._enemy_label.text).ends_with("Anführer besiegt")  # er ist noch nicht zurück
 	var before_xp: float = loaded._player.hero.xp
 	enemy.buildings[0].take_damage(99999.0)  # auch geladene Gegner zählen
 	var reward: float = 300.0 * given["enemy_building"]  # nach "worth", nicht nach dem viel höheren Leben
@@ -1275,13 +1277,16 @@ func test_lost_game_is_not_reported_again() -> void:
 	assert_str(GameMode.outcome(loaded._mode, false, 1, loaded._had_storehouse, false)).is_equal("lost")
 
 
-## Sieg mitten in einem Angriff: Die Angreifer kehren um, und vor ihnen wird auch nach dem Laden nicht mehr gewarnt.
+## Sieg mitten in einem Angriff: Die Angreifer kehren um, und vor ihnen wird auch nach dem Laden nicht mehr gewarnt. Der Anführer geht dabei
+## von selbst: Das steht nirgends als besiegt. Wer weiterspielt, hat kein Ziel mehr.
 func test_victory_ends_a_running_raid() -> void:
 	GameSession.load_save = false
 	var world: Node = WORLD.instantiate()
 	add_child(world)
 	var enemy: Village = world._village.enemies[0]
 	var main: Building = _place(world, enemy, "storehouse", Vector3i(160, 20, 0), true)
+	_place(world, enemy, "hut", Vector3i(170, 20, 0), true)  # solange etwas steht, zeigt die Anzeige dorthin
+	world._add_unit(enemy, "leader", "", Vector3(160, 20, 10))
 	var soldiers: Array[Villager] = []
 	for x: int in [100, 104]:
 		var soldier: Villager = world._add_unit(enemy, "clubman", "", Vector3(x, 20, 0))
@@ -1291,6 +1296,8 @@ func test_victory_ends_a_running_raid() -> void:
 	main.take_damage(99999.0)
 	assert_str(world._reported).is_equal("won")
 	assert_bool(world._guide.done).is_true()
+	assert_object(enemy.leader).is_null()
+	_assert_nobody_beaten(world)
 	world._player._interaction.world = null  # hier gibt es kein Gelände, auf das sie warten könnte
 	world._player._ground_loaded = true
 	world._player._physics_process(0.1)
@@ -1315,7 +1322,16 @@ func test_victory_ends_a_running_raid() -> void:
 	assert_bool(loaded._ai.is_processing()).is_false()
 	assert_bool(loaded._guide.done).is_true()
 	assert_object(enemy.leader).is_null()
-	assert_str(loaded._player._hud._hint.text).not_contains("neueren Spielversion")  # er geht, weil gewonnen ist, nicht weil er unbekannt ist
+	_assert_nobody_beaten(loaded)
+	assert_bool(SaveGame.read_header(1)["won"]).is_true()  # fürs Ladebild
+	assert_str(loaded._player._hud._hint.text).is_equal("Gewonnen – du spielst weiter.")  # und nicht: „aus einer neueren Spielversion“
+
+
+func _assert_nobody_beaten(world: Node) -> void:
+	var hud: Hud = world._player._hud
+	hud._process(0.0)
+	assert_bool(hud._enemy_label.visible).is_true()
+	assert_str(hud._enemy_label.text).starts_with("Gegner-Dorf: ").not_contains("besiegt")
 
 
 func test_unit_that_no_longer_exists_leaves_the_training_queue() -> void:

@@ -223,7 +223,7 @@ func test_an_old_save_says_that_the_numbers_are_incomplete() -> void:
 	_world._village.main_building.take_damage(99999.0)
 	GameSession.slot = 1
 	assert_str(_world._reported).is_equal("lost")
-	assert_str(_shown()["note"]).is_equal("Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Fassung.")
+	assert_str(_shown()["note"]).is_equal("Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Version.")
 	assert_str(_shown()["button"]).is_equal("Zum Startbildschirm")
 	assert_dict(Wins.all()).is_empty()  # verloren
 	_world.free()
