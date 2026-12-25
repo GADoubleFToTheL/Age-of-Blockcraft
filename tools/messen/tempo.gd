@@ -36,8 +36,8 @@ class Driver extends "res://_schau/helfer.gd":
 		for i in anzahl: w._spawn_unit(haeuser[i % haeuser.size()], id, job)
 	## Was kosten die Wirkungen (Effects)? 25 gegen 25 auf freiem Feld vor der Figur, alle Waffen, vierzigfaches Leben. Alle Viertelsekunde fällt einer und
 	## wird ersetzt, jede Sekunde platzt etwas, daneben die Splitter von vier Sammlern. Fünfmal im Wechsel SEK Sekunden (Vorgabe 10) mit und ohne.
-	## Aufruf: TEIL=kampf SAAT=1 EXTRA="--headless --max-fps 60". Fürs Zeichnen mit Bild: SEK=2 RES=960x540 EXTRA="--fixed-fps 60". Dort zählt die Zahl
-	## „alle Fäden“: Ohne Grafikkarte zeichnet das Programm selbst, und seine Rechenzeit hängt nicht daran, was der Rechner sonst tut.
+	## Aufruf: TEIL=kampf SAAT=1 EXTRA="--headless --fixed-fps 60 --disable-render-loop". Fürs Zeichnen mit Bild: SEK=1 RES=960x540 EXTRA="--fixed-fps 60".
+	## Dort zählt die Zahl „alle Fäden“: Ohne Grafikkarte zeichnet das Programm selbst. Gezählt wird Rechenzeit, sie hängt kaum daran, was der Rechner sonst tut.
 	const WARM: int = 150  # Spielschritte, bis so viele umfallen und liegen wie danach auch
 	func _threads() -> float:  # Rechenzeit aller Fäden in ms, auf 10 ms genau
 		var parts: PackedStringArray = FileAccess.open("/proc/self/stat", FileAccess.READ).get_line().split(" "); return (float(parts[13]) + float(parts[14])) * 10.0
@@ -58,8 +58,10 @@ class Driver extends "res://_schau/helfer.gd":
 				for lies: Effects.Fallen in effects._fallen: lies.figure.queue_free()
 				for sticks: Effects.Stuck in effects._stuck: sticks.look.queue_free()
 				effects._fallen.clear(); effects._stuck.clear(); effects._until = [0.0, 0.0]
+			get_tree().root.disable_3d = true  # der Vorlauf braucht kein Bild
 			var from: int = Engine.get_physics_frames() + WARM; var last: int = from - WARM - 1; var cost: float = 0.0; var all: float = 0.0; var worst: float = 0.0; var frames: int = 0
 			while Engine.get_physics_frames() - from < ticks:
+				if Engine.get_physics_frames() >= from - 10: get_tree().root.disable_3d = false
 				if frames == 0 and Engine.get_physics_frames() >= from: cost = _cpu(); all = _threads()
 				for tick: int in range(last + 1, Engine.get_physics_frames() + 1):
 					if tick % 15 == 0: var side: int = tick / 15 % 2; fighters[side].pop_front().take_damage(1e9, w._player); join.call(side)

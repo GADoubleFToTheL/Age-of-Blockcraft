@@ -282,11 +282,14 @@ func test_explosions_do_not_flicker() -> void:
 	assert_int(_effects._next[Effects.PUFF]).is_equal(17 + 16 + 17)
 
 
-## Funken fliegen immer, Brocken nur, wo ein Krater entsteht.
+## Funken fliegen immer, Brocken nur, wo ein Krater entsteht. Zu sehen ist beides sofort, nicht erst im nächsten Bild.
 func test_a_crater_throws_out_its_blocks() -> void:
 	_camera(Vector3(0, 2, 8))
+	_effects._process(2.0)
+	Effects.burst(Vector3i(9, -1, 0), {"color": "#938e88"})  # den hat im selben Bild ein Sammler abgebaut
 	Effects.blast(Vector3.ZERO, 3.0, Color.ORANGE)
 	assert_int(_effects._next[Effects.CHIP]).is_equal(16)
+	assert_bool(_effects._shown.all(func(pool: Node3D) -> bool: return pool.visible)).is_true()
 	Effects.burst(Vector3i(1, -1, 0), {"color": "#938e88"})
 	Effects.blast(Vector3.ZERO, 3.0, Color.ORANGE)
 	assert_int(_effects._next[Effects.CHIP]).is_equal(16 + 16 + 24)

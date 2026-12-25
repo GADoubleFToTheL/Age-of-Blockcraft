@@ -43,6 +43,7 @@ class Driver extends "res://_schau/helfer.gd":
 		_w = await _start("Normal", "Krieger"); GameSession.slot = 0; _w._autosave_seconds = 0.0; _w._viewer.view_distance = 80; _w._ai.village.unit_limit = 99
 		_p = _w._player; await _settled(600.0); var ground: Vector3i = await _flat(_w, 14); await _f(5); await _settled(600.0)
 		_at = Vector3(ground) + Vector3(0.5, 0.0, 0.5); _p._set_window(null); _p.inventory.load_state({}); _p._hud.visible = false; _p._head.rotation.x = -0.12; await _f(5); _photo(20)
+		Effects._node._now += 20000.0  # wie nach fünf Stunden: Ihre Uhr läuft in den Shadern als kleine Zahl und darf nicht ungenau werden
 		if _wants("treffer"):
 			var front: Villager = _foe("swordsman", -0.9, 3.4, PI); var side: Villager = _foe("archer", 0.9, 3.4, PI / 2.0); await _f(30)
 			_sheet("treffer", await _film([0, 1, 2, 4, 6, 8, 11, 21], func() -> void: front.take_damage(1.0, _p); side.take_damage(1.0, _p)), 4); _gone([front, side])
