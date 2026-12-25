@@ -329,6 +329,7 @@ func _add_crash_hint() -> void:
 	_add_button(box, "Bericht-Ordner öffnen", _open_report.bind(hint))
 	card.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
 	card.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	hint.minimum_size_changed.connect(card.reset_size)  # nach dem Klick auf den Knopf steht hier weniger
 
 
 ## Öffnet den Ordner im Explorer, der Bericht vom letzten Mal ist dort schon ausgewählt.
