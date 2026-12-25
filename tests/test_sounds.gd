@@ -589,7 +589,7 @@ func test_surroundings_fade_into_each_other() -> void:
 	_node.set_process(true)
 
 
-## Unter Tage, nahe am Dorf oder draußen: Es zählt, wo man hört. Am Rand bleibt es, wie es war.
+## Unter Tage, nahe am Dorf oder draußen, nachts mit Grillen: Es zählt, wo man hört. Am Rand bleibt es, wie es war.
 func test_where_you_listen_decides_the_surroundings() -> void:
 	GameSession.load_save = false
 	var world: Node = auto_free(WORLD.instantiate())
@@ -611,6 +611,11 @@ func test_where_you_listen_decides_the_surroundings() -> void:
 		world._around = case[2]
 		player._place_head(Vector3(0.5, height + 1.0 - case[0] - player._eye_height, 0.5))
 		assert_str(world._surroundings()).override_failure_message("%s: nicht %s, sondern %s" % [case, case[3], world._surroundings()]).is_equal(case[3])
+	world._daylight.hold(0.86)
+	for case: Array in [[-1.6, 200, "night"], [-1.6, 10, "village"], [4.0, 200, "underground"]]:  # die Grillen zirpen nur draußen
+		house.origin.x = case[1]
+		player._place_head(Vector3(0.5, height + 1.0 - case[0] - player._eye_height, 0.5))
+		assert_str(world._surroundings()).is_equal(case[2])
 	world._around = "underground"
 	player._set_map_view(true)  # die Figur steht im Stollen, gehört wird über der Bildmitte, auch wenn deren Ohr noch im Schacht hängt
 	assert_str(world._surroundings()).is_not_equal("underground")

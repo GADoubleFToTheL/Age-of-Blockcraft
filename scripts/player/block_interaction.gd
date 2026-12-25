@@ -17,6 +17,7 @@ signal usable_building_changed(building: Building)  ## null = kein benutzbares G
 signal attack_charge_changed(charge: float)  ## 0.0 (gerade zugeschlagen) … 1.0 (volle Kraft)
 
 const NO_CELL: Vector3i = Vector3i(0, -100000, 0)
+const SLIDE: int = 3  ## so viele Blöcke rutscht eine Fackel an der Wand hinunter, auf die man zeigt
 const DRAW: float = 0.35  ## nach diesem Teil der Pause zwischen zwei Schüssen spannt die Figur den Bogen neu
 const MUZZLE := Vector3(0.22, -0.2, -0.6)  ## Mündung der Waffe, vom Kopf aus gesehen
 
@@ -112,7 +113,7 @@ func _process(delta: float) -> void:
 	if _terrain_tool == null:
 		return
 	var aiming: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not _player.is_building()
-	var hit: VoxelRaycastResult = pointed_voxel() if aiming else null  # ohne gefangene Maus (Karte, Inventar) kein Zielwürfel
+	var hit: VoxelRaycastResult = pointed_voxel(-1.0, true) if aiming else null  # ohne gefangene Maus (Karte, Inventar) kein Zielwürfel
 	var thing: Node3D = pointed_thing(hit) if aiming else null
 	var aimed: Building = thing as Building if thing is Building and (thing as Building).village == _village else null
 	var foe: Node3D = thing if thing != null and aimed == null and _in_attack_reach(thing) else null
@@ -134,7 +135,8 @@ func _process(delta: float) -> void:
 			Sounds.ui(draw)
 	_show_charge(pause if gun.is_empty() else gun["cooldown"])
 	if hit != null:
-		_cursor.position = Vector3(hit.position)
+		var box: AABB = _library.get_model(_terrain_tool.get_voxel(hit.position)).collision_aabbs[0]  # bei einer Fackel schmal
+		_cursor.transform = Transform3D(Basis.from_scale(box.size), Vector3(hit.position) + box.position)
 
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or _player.is_building():
 		_mine_locked = true
@@ -365,15 +367,38 @@ func _place_selected() -> void:
 	if block_id < 0:
 		_refuse("Das lässt sich nicht platzieren")
 		return
-	var hit: VoxelRaycastResult = pointed_voxel()
-	if hit == null or pointed_thing(hit) != null or block_overlaps_body(hit.previous_position, _player.get_body_aabb()):
+	var hit: VoxelRaycastResult = pointed_voxel(-1.0, true)
+	var solid: bool = _blocks[block_name].get("solid", true)
+	if hit == null or pointed_thing(hit) != null or world.is_torch(hit.position) or world.is_torch(hit.previous_position) \
+			or (solid and block_overlaps_body(hit.previous_position, _player.get_body_aabb())):
 		Sounds.ui("denied")
-		return  # nichts im Blick, ein Gebäude oder Feind steht davor, oder die Figur steht selbst dort
-	if _village.all_units().any(func(unit: Villager) -> bool: return block_overlaps_body(hit.previous_position, unit.get_body_aabb().grow(-0.01))):
+		return  # nichts im Blick, ein Gebäude, ein Feind oder eine Fackel steht davor, oder die Figur steht selbst dort
+	var cell: Vector3i = hit.previous_position
+	if not solid:
+		var foot: Variant = foot_below(cell, world, _items)
+		if foot == null:
+			_refuse("Eine Fackel braucht festen Boden unter sich")
+			return
+		cell = foot
+		if world.is_torch(cell) or _village.all_buildings().any(func(building: Building) -> bool: return building.get_aabb().has_point(Vector3(cell) + Vector3.ONE * 0.5)):
+			_refuse("Hier steht schon etwas")  # auch vom Hang in das Haus davor gerutscht: Dort käme man nicht mehr an sie heran
+			return
+	elif _village.all_units().any(func(unit: Villager) -> bool: return block_overlaps_body(cell, unit.get_body_aabb().grow(-0.01))):
 		_refuse("Jemand steht im Weg")  # egal, wem er gehört: Er klemmte im Block fest und fiele mit dem nächsten durch die Welt. Unter den Füßen ist Platz (-0.01: sie schwanken)
 		return
-	world.place(hit.previous_position, block_name)
+	world.place(cell, block_name)
 	_inventory.remove_from_slot(_inventory.selected)
+
+
+## Wo eine Fackel stehen bleibt: hier oder bis zu SLIDE Blöcke darunter auf dem ersten festen Block (vielleicht steht dort schon eine).
+## null = nirgends, auch nicht auf Laub.
+static func foot_below(cell: Vector3i, in_world: WorldAccess, items: Dictionary) -> Variant:
+	for i: int in SLIDE + 1:
+		var below: Vector3i = cell + Vector3i.DOWN
+		if in_world.is_solid(below):
+			return null if BuildMode.is_wild_plant(in_world.block_at(below), in_world.blocks, items) else cell
+		cell = below
+	return null
 
 
 ## Das Stück in der Hand hat einmal gearbeitet; zerbricht es, kommt eine Meldung
@@ -405,11 +430,11 @@ func _set_progress(value: float) -> void:
 
 
 ## Strahl von der Kamera aus, damit er in 1st und 3rd Person genau durchs Fadenkreuz geht.
-## Reichweite ab dem Kopf; ohne Angabe die normale Reichweite der Figur.
-func pointed_voxel(distance: float = -1.0) -> VoxelRaycastResult:
-	var camera_distance: float = _camera.global_position.distance_to(_head.global_position)
-	return world.raycast(_camera.global_position, -_camera.global_basis.z,
-		(_stat("reach", reach) if distance < 0.0 else distance) + camera_distance)
+## Reichweite ab dem Kopf; ohne Angabe die normale Reichweite der Figur. torches: auch Fackeln zählen, zum Abbauen und Setzen.
+func pointed_voxel(distance: float = -1.0, torches: bool = false) -> VoxelRaycastResult:
+	var from: Vector3 = _camera.global_position
+	var limit: float = (_stat("reach", reach) if distance < 0.0 else distance) + from.distance_to(_head.global_position)
+	return _terrain_tool.raycast(from, -_camera.global_basis.z, limit) if torches else world.raycast(from, -_camera.global_basis.z, limit)
 
 
 ## Was im Fadenkreuz steht und näher ist als der anvisierte Block: eigenes Gebäude, Baustelle
@@ -423,7 +448,7 @@ func pointed_thing(hit: VoxelRaycastResult) -> Node3D:
 	if hit != null:
 		var entry: Variant = AABB(Vector3(hit.position), Vector3.ONE).intersects_ray(from, direction)
 		if entry != null:
-			max_distance = minf(max_distance, from.distance_to(entry))
+			max_distance = minf(max_distance, maxf(from.distance_to(entry), hit.distance))  # eine Fackel füllt ihre Zelle nicht: Jemand kann vor ihr darin stehen
 	return Combat.pick(_village.buildings + Combat.targets_of(_village.enemies), from, direction, max_distance)
 
 

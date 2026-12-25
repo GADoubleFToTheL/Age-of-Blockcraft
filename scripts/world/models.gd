@@ -5,9 +5,12 @@ extends RefCounted
 const WEAPON_DIR: String = "res://assets/weapons/"
 const HEAD: String = "head"  ## so heißt im Modell das Material von Klinge oder Werkzeug-Kopf
 const CLOTH: String = "cloth"  ## so heißt im Modell das Material von Fahnen, Planen und Vorhängen
+const FLAME: String = "flame"  ## so heißt im Modell das Material einer Flamme: Sie bewegt sich
 const SCAFFOLD: String = "site"  ## so heißt im Modell das Gerüst, das nur auf der Baustelle steht
+const Z_CLIP: float = 0.1  ## siehe show_in_front
 const SITE_SHADER: Shader = preload("res://assets/buildings/site.gdshader")
 const HOUSE_SHADER: Shader = preload("res://assets/buildings/house.gdshader")
+const FLAME_SHADER: Shader = preload("res://assets/blocks/flame.gdshader")
 const EMBERS: Color = Color(0.3, 0.42, 0.7)  ## Auf der Baustelle ist das Feuer noch aus, Kristalle sind blau, leuchten aber nicht
 
 static var _cloths: Dictionary[Color, BaseMaterial3D] = {}  ## Volksfarbe -> Stoff; alle Häuser haben dasselbe Bild, deshalb teilen sie ihn
@@ -80,11 +83,18 @@ static func muzzle_of(root: Node3D) -> Vector3:
 ## wenn man direkt davor steht.
 static func show_in_front(root: Node3D) -> void:
 	_change_materials(root, draw_in_front)
+	for mesh: MeshInstance3D in root.find_children("*", "MeshInstance3D", true, false):
+		for surface: int in mesh.mesh.get_surface_count():
+			if mesh.get_active_material(surface).resource_name == FLAME:
+				var flame := ShaderMaterial.new()
+				flame.shader = FLAME_SHADER
+				flame.set_shader_parameter("nearer", Z_CLIP)
+				mesh.set_surface_override_material(surface, flame)
 
 
 static func draw_in_front(material: BaseMaterial3D) -> void:
 	material.use_z_clip_scale = true
-	material.z_clip_scale = 0.1
+	material.z_clip_scale = Z_CLIP
 
 
 ## Der Platz, den alle Teile unter "root" zusammen einnehmen, in den Maßen von "root".
@@ -136,7 +146,7 @@ static func _surface_of(material: BaseMaterial3D, finished: bool) -> ShaderMater
 	var surfaces: Dictionary[BaseMaterial3D, ShaderMaterial] = _houses if finished else _sites
 	if not surfaces.has(material):
 		var surface := ShaderMaterial.new()
-		surface.shader = HOUSE_SHADER if finished else SITE_SHADER
+		surface.shader = FLAME_SHADER if material.resource_name == FLAME else HOUSE_SHADER if finished else SITE_SHADER
 		surface.set_shader_parameter("painting", material.albedo_texture)
 		surface.set_shader_parameter("relief", material.normal_texture)
 		surface.set_shader_parameter("dye", EMBERS if material.emission_enabled and not finished else material.albedo_color)

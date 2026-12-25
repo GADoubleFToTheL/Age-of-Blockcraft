@@ -1,11 +1,15 @@
 class_name HeldItem
 extends RefCounted
 ## Was man in der Ich-Sicht in der Hand hält, wenn es dafür kein Modell gibt (Werkzeug und Waffen: Models.weapon):
-## Was man setzen kann, ist ein kleiner Würfel mit den Bildern seines Blocks, alles andere zeigt sein Bild aus dem Inventar.
+## Was man setzen kann, ist ein kleiner Würfel mit den Bildern seines Blocks oder dessen Modell (Fackel), alles andere zeigt sein Bild aus dem Inventar.
 
 const PLACE := Vector3(0.0, 0.025, 0.0)  ## etwas über dem Griff der Hand, damit nichts in der Schnellleiste steckt
 const CUBE_SIZE: float = 0.135
 const CUBE_TURN := Vector3(0.0, 15.0, 0.0)  ## so gedreht, dass man oben und zwei Seiten sieht (Grad)
+const MODEL_SIZE: float = 0.3  ## Fackel: gegenüber der Welt
+const MODEL_GRIP := Vector3(0.5, 0.35, 0.5)  ## dieser Punkt des Modells …
+const MODEL_PLACE := Vector3(0.135, -0.11, 0.0)  ## … liegt hier: rechts neben der Leiste und so tief, dass die Steine am Fuß unter dem Bildrand bleiben
+const MODEL_TURN := Vector3(-8.0, 0.0, 10.0)  ## leicht geneigt, wie man sie trägt (Grad)
 const PICTURE_SIZE: float = 0.2
 const PICTURE_TURN := Vector3(0.0, -12.0, -6.0)
 ## Drehung der sechs Seiten, jeweils mit dem Platz ihres Bildes in BlockLibrary.faces_of: 0 oben, 1 Seite, 2 unten
@@ -13,11 +17,18 @@ const SIDES: Dictionary[Vector3, int] = {Vector3(-90, 0, 0): 0, Vector3(90, 0, 0
 	Vector3.ZERO: 1, Vector3(0, 90, 0): 1, Vector3(0, 180, 0): 1, Vector3(0, 270, 0): 1}
 
 
-static func create(item: Dictionary, blocks: Dictionary) -> MeshInstance3D:
+static func create(item: Dictionary, blocks: Dictionary) -> Node3D:
+	var block: Dictionary = blocks.get(item.get("places_block", ""), {})
+	if block.has("model"):
+		var model: Node3D = Models.open(BlockLibrary.TILE_DIR + block["model"] + ".glb")
+		Models.show_in_front(model)
+		model.transform = Transform3D(Basis.from_euler(MODEL_TURN * PI / 180.0), MODEL_PLACE).scaled_local(Vector3.ONE * MODEL_SIZE).translated_local(-MODEL_GRIP)
+		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		return model
 	var held := MeshInstance3D.new()
 	held.position = PLACE
 	held.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # er schwebt vor der Kamera, sein Schatten läge irgendwo am Boden
-	var block: Dictionary = blocks.get(item.get("places_block", ""), {})
 	if block.is_empty():
 		held.mesh = _picture(item)
 		held.rotation_degrees = PICTURE_TURN

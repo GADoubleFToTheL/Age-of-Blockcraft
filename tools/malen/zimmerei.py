@@ -278,8 +278,8 @@ class Haus:
 
     def zahl(self): return sum(len(s["P"]) for s in self.stuecke), len({(s["stoff"], s["gruppe"]) for s in self.stuecke})
 
-    def schreiben(self, pfad, drehpunkte={}):
-        """Als .glb: je Gruppe ein Knoten, je Stoff eine Fläche. Das Bild bleibt daneben liegen (haeuser.png, haeuser_n.png)."""
+    def schreiben(self, pfad, drehpunkte={}, bilder="", leuchtend=STOFFE[2]):
+        """Als .glb: je Gruppe ein Knoten, je Stoff eine Fläche. Das Bild bleibt daneben liegen (haeuser.png, haeuser_n.png), oder „bilder“ nennt den Ordner. leuchtend: Name dieses Stoffs."""
         dinge = {}
         for i, s in enumerate(self.stuecke): dinge.setdefault(s.get("ding", -1 - s.get("an", i)), []).append(s)
         for wer, teile in dinge.items():  # Für die Baustelle, siehe site.gdshader: Der Alphawert der Ecken nennt die Höhe, ab der ein kleines Ding dasteht. 255: groß, wird durchgeschnitten. 254: Dachrand, kommt zuletzt
@@ -287,7 +287,7 @@ class Haus:
             gross = wer < 0 and (hoch > 0.5 or hoch < 0.1 and min(breit, tief) > 1.5); rand = y > 1.9 and (abs(x) > self.grund[0] - 0.12 or abs(z) > self.grund[1] - 0.12)
             ab = y if a[1] < 0.3 and hoch < 1 else b[1]  # was am Boden liegt, kommt früh, was hängt oder hoch ist, erst mit der Wand dahinter
             for s in teile: s["ab"] = 255 if gross else 254 if rand else round(max(0, ab) / HOCH * 255)
-        daten = bytearray(); j = dict(asset=dict(version="2.0", generator="tools/malen/haeuser.py"), scene=0, scenes=[dict(nodes=[])], nodes=[], meshes=[], accessors=[], bufferViews=[], materials=[], images=[dict(uri="haeuser.png"), dict(uri="haeuser_n.png")], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=10497, wrapT=10497)], textures=[dict(source=0, sampler=0), dict(source=1, sampler=0)])
+        daten = bytearray(); j = dict(asset=dict(version="2.0", generator="tools/malen/haeuser.py"), scene=0, scenes=[dict(nodes=[])], nodes=[], meshes=[], accessors=[], bufferViews=[], materials=[], images=[dict(uri=bilder + "haeuser.png"), dict(uri=bilder + "haeuser_n.png")], samplers=[dict(magFilter=9729, minFilter=9987, wrapS=10497, wrapT=10497)], textures=[dict(source=0, sampler=0), dict(source=1, sampler=0)])
         def ablegen(feld, art, zahl, ziel):
             while len(daten) % 4: daten.append(0)
             j["bufferViews"].append(dict(buffer=0, byteOffset=len(daten), byteLength=feld.nbytes, target=ziel)); daten.extend(feld.tobytes()); a = dict(bufferView=len(j["bufferViews"]) - 1, componentType=art, count=zahl, type={1: "SCALAR", 2: "VEC2", 3: "VEC3", 4: "VEC4"}[1 if feld.ndim == 1 else feld.shape[1]])
@@ -301,7 +301,7 @@ class Haus:
                 s = [x for x in self.stuecke if x["gruppe"] == g and x["stoff"] == st]
                 if not s: continue
                 if st not in nummer:
-                    m = dict(name=STOFFE[st], pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=0, roughnessFactor=1), normalTexture=dict(index=1))
+                    m = dict(name=leuchtend if st == 2 else STOFFE[st], pbrMetallicRoughness=dict(baseColorTexture=dict(index=0), metallicFactor=0, roughnessFactor=1), normalTexture=dict(index=1))
                     if st == 2: m["emissiveTexture"] = dict(index=0); m["emissiveFactor"] = [1, 1, 1]
                     nummer[st] = len(j["materials"]); j["materials"].append(m)
                 P = np.concatenate([x["P"].reshape(-1, 3) for x in s]) - dreh; N = np.concatenate([x["N"].reshape(-1, 3) for x in s]); T = np.concatenate([x["uv"].reshape(-1, 2) for x in s]) / BLATT; C = np.concatenate([np.concatenate([np.clip(x["C"], 0, 1) * 255, np.full((*x["C"].shape[:2], 1), x["ab"])], -1).reshape(-1, 4) for x in s])
