@@ -519,3 +519,6 @@ Mit laufenden Leuten gemessen kam ohne Angreifer +8,7 % (± 4,3) heraus: Ihre Ar
 ## mauer.gd: Ringmauer in echtem Gelände, Lager in der Mitte, Holz, Stein und Lehm draußen, je ein Lauf
 RADIUS=12, Tor auf der abgewandten Seite, 8 Leute, 180 s: 44-mal durchs Tor, 4 Karten gerechnet, aus der Mauer fehlt kein Block, Holz 200
 RADIUS=15, 40 Leute, 150 s: 108-mal durchs Tor, 8 Karten, aus der Mauer fehlt kein Block, Holz 308, Lehm 165
+dasselbe nach dem Zusammenführen (Sammler lassen Gebautes stehen), Mauer über einen Hügel mit 9 Blöcken Unterschied: 99-mal, 9 Karten, EIN Block fehlt.
+  Ein Sammler steckte dicht an der Mauer in seinem eigenen Lehmloch und grub sich unter ihr hindurch. Mit DIG_THROUGH_WALL (walker.gd): 111-mal, 7 Karten,
+  aus der Mauer fehlt kein Block, Holz 309, Lehm 183
