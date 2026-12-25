@@ -68,10 +68,11 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
   suchen mehrere danach (`per_trip` in `data/work.json`: so viel bringt einer davon im Schnitt heim). Das wirkt bisher nur
   beim Gegner-Volk: Deine Gebäude kosten kein rohes Erz, sondern Bronze und Eisen.
 - **Baustellen selbst bauen** und **bei Gefahr zum Lager fliehen**.
-- **Nachts nahe am Lager bleiben:** Solange die Sonne weg ist (rund dreieinhalb von 15 Minuten), holen sie Holz nur halb so weit weg vom Lager wie am
-  Tag: 24 statt 48 Blöcke, das Rote Volk auf „Schwer“ 36 statt 72 (`night_reach` in `data/work.json`). Stein und Erz liegen ohnehin nahe. Wen die
-  Dunkelheit weiter draußen trifft, der macht seine Ladung dort voll und kommt dann heim. Ist in der Nähe gar nichts zu tun, gehen sie so weit wie am
-  Tag: Herumstehen soll niemand. Dein Befehl gilt auch nachts. Baustellen, Ausbildung, Soldaten und Angriffe laufen weiter wie am Tag.
+- **Nachts nahe am Lager bleiben:** Solange die Sonne weg ist (rund dreieinhalb von 15 Minuten), suchen sie zuerst Arbeit, die höchstens 24 Blöcke von
+  einem Lager weg ist, ob Baum, Erz oder Treppe. Am Tag gehen sie für Holz bis zu 48 Blöcke weit, das Rote Volk auf „Schwer“ 72 und nachts 36
+  (`night_reach` in `data/work.json`). Offen Liegendes graben sie nachts nur ab, wenn es dem Dorf fehlt, sonst entstünde neben dem Lager eine Grube.
+  Wen die Dunkelheit weiter draußen trifft, der macht seine Ladung dort voll und kommt dann heim. Gibt es in der Nähe nichts Brauchbares, gehen sie so
+  weit wie am Tag: Herumstehen soll niemand. Dein Befehl gilt auch nachts. Baustellen, Ausbildung, Soldaten und Angriffe laufen weiter wie am Tag.
 - **Immer herausfinden:** Führt kein Weg ans Ziel (enger Schacht, zugebaut), graben sie sich Stufe für Stufe frei: gerade
   in das Nachbarfeld, das dem Ziel am nächsten liegt, und nicht zweimal im Kreis. Das gilt auch für Soldaten.
 - **Nicht an dir hängen bleiben:** Deine Leute und Soldaten gehen durch deine Figur hindurch. In wem dabei die Kamera steckt (in der
@@ -394,7 +395,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   Karte gehen hindurch, und neben ihr wachsen Bäume nach. Auf dem Platz eines gefällten Baums hält sie ihn nur auf, bis sie weg ist.
   Freie Leute graben nicht unter ihr. Wer selbst den Boden darunter weggräbt oder ein Haus darüberbaut, verliert sie; eine Sprengung bringt sie in den Rucksack. Der Gegner stellt keine auf.
 - Am ersten Abend jedes Spielstarts sagt ein Hinweis, dass Fackeln Licht machen und freie Leute nahe am Lager bleiben, aber nur, solange keine Fackel steht.
-- Auf die Arbeit wirkt nur die Nacht: Freie Leute holen Holz dann nur nahe am Lager (2b). Am Kampf ändern Tageszeit und Dunkelheit nichts.
+- Auf die Arbeit wirkt nur die Nacht: Freie Leute suchen sie sich dann zuerst nahe am Lager (2b). Am Kampf ändern Tageszeit und Dunkelheit nichts.
 - **Unter der Erde ist es dunkel.** In Treppe und Stollen nimmt das Licht hinter dem letzten Stück Himmel über fünf Blöcke ab. Tief unten ist es zu
   jeder Tageszeit gleich dunkel. Offene Gruben, Krater, der Platz unter Laub und selbst gebaute Hütten bleiben so hell wie draußen.
 - Im Dunkeln trägt die Figur Licht: Ein warmer Schein von rund 8 Blöcken geht von selbst an, unter der Erde und nachts, und im Hellen wieder aus.
