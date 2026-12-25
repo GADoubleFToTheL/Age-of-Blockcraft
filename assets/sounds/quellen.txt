@@ -183,6 +183,7 @@ player_pain_1       J yell12.ogg
 player_pain_2       J yell13.ogg
 player_pain_3       J 1yell10.ogg
 player_pain_4       J 1yell14.ogg
+portal_start        eigene Arbeit (berechnet)
 punch_1             E bookClose.ogg + A hit_04.ogg + eigene Arbeit (berechnet)
 punch_2             E bookPlace2.ogg + A hit_03.ogg + eigene Arbeit (berechnet)
 punch_3             E dropLeather.ogg + B sfx100v2_hit_01.ogg + eigene Arbeit (berechnet)

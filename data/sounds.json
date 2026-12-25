@@ -62,6 +62,7 @@
 	"gate": {"files": ["gate_1", "gate_2", "gate_3"], "volume": -2.5, "pitch": 1.05, "range": 25, "gap": 0.15},
 	"unit_ready": {"files": ["unit_ready"], "volume": -2, "range": 70},
 	"raid": {"files": ["raid"], "volume": -1},
+	"portal_start": {"files": ["portal_start"], "volume": 1, "range": 120},
 	"furnace": {"files": ["furnace_1", "furnace_2", "furnace_3"], "volume": -3, "pitch": 1.08, "range": 25},
 	"mill": {"files": ["mill_1", "mill_2", "mill_3"], "volume": -4.5, "pitch": 1.06, "range": 25},
 	"trade": {"files": ["trade_1", "trade_2", "trade_3"], "volume": -1, "pitch": 1.06, "range": 25, "gap": 0.3, "voices": 16},

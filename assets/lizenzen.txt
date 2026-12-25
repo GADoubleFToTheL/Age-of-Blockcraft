@@ -39,7 +39,7 @@ Die Töne in assets/sounds/ wurden geschnitten, teils gemischt (z. B. Explosion 
 - Schläge, Würfe, Armbrust, Kanone, Tor, Kiste, Münzen, Steine, Holz, Metall, Explosionen: rubberduck – „100 CC0 SFX“ (https://opengameart.org/content/100-cc0-sfx),
   „100 CC0 SFX #2“ (https://opengameart.org/content/100-cc0-sfx-2), „25 CC0 bang / firework SFX“
   (https://opengameart.org/content/25-cc0-bang-firework-sfx), „80 CC0 RPG SFX“ (https://opengameart.org/content/80-cc0-rpg-sfx)
-- Fähigkeiten der Klassen: Feuer aus „80 CC0 RPG SFX“; alle übrigen (Heilen, Segen, Frost, Horn, Stufenaufstieg …) und die Alarmglocke
+- Fähigkeiten der Klassen: Feuer aus „80 CC0 RPG SFX“; alle übrigen (Heilen, Segen, Frost, Horn, Stufenaufstieg …), die Alarmglocke und der Hornstoß des Portals
   selbst berechnet, keine fremden Aufnahmen
 - Stimmen von Figur und Einheiten: HaelDB – „Male Grunts and Yells“, tiefer gemacht
   (https://opengameart.org/content/male-gruntyelling-sounds, wahlweise OGA-BY 3.0 oder CC0, hier unter CC0 genutzt)

@@ -92,7 +92,7 @@ Welche Datei aus welcher Aufnahme entstand, steht einzeln in `assets/sounds/quel
   (https://opengameart.org/content/25-cc0-bang-firework-sfx), „80 CC0 RPG SFX“ (https://opengameart.org/content/80-cc0-rpg-sfx);
   daraus auch das Feuer der Fähigkeiten (`fire_1`, `fire_2`, `fire_big`, `fire_hit`)
 - Alarmglocke vor Angriffen (`raid`), Trommel des Anführers (`leader_back`), Stufenaufstieg und übrige Fähigkeiten (`level_up`, `heal`, `great_heal`, `blessing`, `frost`,
-  `horn`, `work_call`, `work_horn`, `whoosh`, `whirl`): eigene Arbeit, aus Sinustönen und Rauschen berechnet, keine fremden Aufnahmen
+  `horn`, `work_call`, `work_horn`, `whoosh`, `whirl`), Hornstoß des Portals (`portal_start`): eigene Arbeit, aus Sinustönen und Rauschen berechnet, keine fremden Aufnahmen
 - Stimmen von Figur und Einheiten (Schmerz und Tod): HaelDB – „Male Grunts and Yells“
   (https://opengameart.org/content/male-gruntyelling-sounds, wahlweise OGA-BY 3.0 oder CC0, hier unter CC0 genutzt), tiefer gemacht
 - Schritte auf Holz, Axt, Klinge, Blöcke setzen (`place_…`), Knöpfe, Fenster, Karte, Rüstung, Sachen nehmen und ablegen: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
