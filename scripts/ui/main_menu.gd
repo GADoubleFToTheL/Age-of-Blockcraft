@@ -30,7 +30,7 @@ func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # aus dem Spiel kommend ist die Maus noch gefangen
 	Sounds.start_music()
 	Sounds.surround("")
-	theme = load(Hud.THEME_PATH) as Theme
+	theme = WindowFrame.look()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_modes = GameData.load_json(GameData.MODES_PATH)
 	_difficulties = GameData.load_json(GameData.DIFFICULTIES_PATH)

@@ -41,6 +41,19 @@ func test_every_item_has_a_picture() -> void:
 			"Gegenstand '%s': \"icon\" fehlt in items.json oder das Bild in assets/" % item_id).is_not_null()
 
 
+func test_every_building_unit_and_class_has_a_picture() -> void:
+	for path: String in [GameData.BUILDINGS_PATH, GameData.UNITS_PATH, GameData.CLASSES_PATH]:
+		var entries: Dictionary = GameData.load_json(path)
+		entries = entries.get("classes", entries)
+		for id: String in entries:
+			var picture: Texture2D = ItemSlot.icon_of(entries[id])
+			assert_object(picture).override_failure_message("%s, '%s': \"icon\" fehlt oder das Bild in assets/" % [path, id]).is_not_null()
+			if picture != null:
+				assert_int(mini(picture.get_width(), picture.get_height())).override_failure_message(id + ": kleiner als 256").is_greater_equal(256)
+				assert_bool(picture.get_image().has_mipmaps()).override_failure_message(
+					id + ": mipmaps/generate=true fehlt in der .import-Datei").is_true()
+
+
 func test_pictures_are_large_and_stay_calm_when_small() -> void:
 	for dir_path: String in [ItemSlot.ICON_DIR + "items/", AbilitySlot.ICON_DIR]:
 		for file: String in ResourceLoader.list_directory(dir_path):

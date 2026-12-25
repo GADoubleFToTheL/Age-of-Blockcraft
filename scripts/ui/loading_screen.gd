@@ -53,7 +53,7 @@ func _build(goal: String) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	layer = 100  # über allem
 	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_root.theme = load(Hud.THEME_PATH) as Theme
+	_root.theme = WindowFrame.look()
 	add_child(_root)
 	_root.add_child(MainMenu.backdrop())
 	var center := CenterContainer.new()

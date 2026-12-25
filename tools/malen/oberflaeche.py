@@ -335,6 +335,7 @@ def malen(ordner, namen=()):
         else: b = Blatt(name); MALER[name](b); bild = b.strecken().bild()
         if name.startswith(("frame", "head", "board", "field", "banner")): k = kontrast(name, bild); assert k >= 4.5, f"{name}: Schrift nur {k:.1f} : 1"; print(f"Schrift {k:.1f} : 1", end="  ")
         bild.save(os.path.join(ordner, name + ".png"), optimize=True); print(name)
+        if name == "thumb": bild.transpose(Image.Transpose.TRANSPOSE).save(os.path.join(ordner, "thumb_wide.png"), optimize=True)  # für waagerechte Rollbalken, Licht von oben
 
 
 if __name__ == "__main__":

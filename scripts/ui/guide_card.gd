@@ -7,7 +7,7 @@ const AREA := Vector2(236, 260)  ## so groß wird er höchstens (test_guide); re
 const TOP: float = 40.0  ## darüber steht die Warnung vor einem Angriff
 const MARGIN: float = 12.0
 const FADE: float = 0.4
-const NAME_COLOR := Color(1, 0.85, 0.35)
+const GROUP: StringName = &"guide_card"  ## so findet ihn WindowFrame und rückt zur Seite
 
 var _guide: Guide
 var _on: bool  ## Einstellungen, „Nächsten Schritt anzeigen“
@@ -28,6 +28,7 @@ func setup(guide: Guide, village: Village, inventory: Inventory) -> void:
 	_wait = float(guide.data["seconds"]["before"])
 	process_mode = Node.PROCESS_MODE_ALWAYS  # sonst bliebe er über dem Esc-Menü stehen
 	z_index = 1  # über dem Dunkel, das ein Fenster um sich legt
+	add_to_group(GROUP)
 	set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	offset_left = -MARGIN - AREA.x
 	offset_right = -MARGIN
@@ -42,10 +43,10 @@ func setup(guide: Guide, village: Village, inventory: Inventory) -> void:
 	title.text = guide.data["title"]
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for label: Label in [title, _number]:
-		label.modulate.a = 0.7
+		label.theme_type_variation = &"QuietLabel"
 		head.add_child(label)
-	_name.add_theme_color_override("font_color", NAME_COLOR)
-	_status.add_theme_color_override("font_color", MainMenu.WARNING_COLOR)
+	_name.add_theme_color_override("font_color", WindowFrame.GOLD)
+	_status.add_theme_color_override("font_color", WindowFrame.MISSING)
 	for label: Label in [_name, _text, _status]:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		box.add_child(label)
@@ -60,6 +61,15 @@ func setup(guide: Guide, village: Village, inventory: Inventory) -> void:
 func _apply_options(settings: Dictionary) -> void:
 	_on = settings["display"]["guide"]
 	_update_in = 0.0  # auch die Tasten können andere sein
+
+
+## Steht gerade ein Schritt an? Dann macht ein Fenster ihm Platz.
+func is_due() -> bool:
+	return _on and _wait <= 0.0 and not get_tree().paused
+
+
+func area() -> Rect2:
+	return Rect2(global_position, AREA)
 
 
 func _process(delta: float) -> void:
@@ -100,7 +110,7 @@ func _write() -> void:
 	_number.text = "" if ended else "%d/%d" % [_shown + 1, _guide.steps.size()]
 	_name.text = _guide.line(_shown, "name")
 	_text.text = String(_guide.data["done"]) if _praising else _guide.line(_shown, "text")
-	_text.modulate = ResearchTree.COLOR_DONE if _praising else Color.WHITE
+	_text.add_theme_color_override("font_color", WindowFrame.DONE if _praising else WindowFrame.TEXT)
 	_status.text = "" if _praising or ended else _guide.status()
 	_status.visible = not _status.text.is_empty()
 
@@ -109,6 +119,6 @@ func _write() -> void:
 func _is_covered() -> bool:
 	for window: Node in get_parent().get_children():
 		if window.has_method("close") and (window as Control).visible and (window is EndWindow or (
-				window.find_children("*", "PanelContainer", true, false)[0] as Control).get_global_rect().intersects(Rect2(global_position, AREA))):
+				window.find_children("*", "PanelContainer", true, false)[0] as Control).get_global_rect().intersects(area())):
 			return true
 	return false

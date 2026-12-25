@@ -6,7 +6,6 @@ extends CanvasLayer
 signal building_chosen(id: String)
 
 const HINT_SECONDS: float = 2.0
-const THEME_PATH: String = "res://assets/ui/theme.tres"  ## gemeinsames Aussehen aller Fenster, Knöpfe und Balken
 const STOCK_COLUMNS: int = 7  ## so stehen alle 14 Rohstoffe in zwei Reihen
 const STOCK_ICON: float = 32.0  ## kleiner sehen Erde und Holz gleich aus
 const STOCK_COUNT_WIDTH: float = 44.0  ## vier Ziffern: Die Spalten springen nicht, wenn eine Zahl wächst
@@ -55,7 +54,7 @@ var _lines: Dictionary[Label, String] = {}  ## Zeile -> ihr Text mit Platzhalter
 ## Ein Aussehen für alles, was die Anzeige enthält – auch für später angehängte Fenster.
 ## Erst hier geladen (nicht als Projekt-Einstellung), damit das Projekt beim allerersten Öffnen ohne Fehler startet.
 func _ready() -> void:
-	var look := load(THEME_PATH) as Theme
+	var look: Theme = WindowFrame.look()
 	for child: Node in get_children():
 		_apply_look(child, look)
 	child_entered_tree.connect(_apply_look.bind(look))
@@ -80,8 +79,7 @@ func setup(inventory: Inventory, items: Dictionary, buildings: Dictionary, encha
 	_ammo_label = Label.new()
 	_ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ammo_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ammo_label.add_theme_constant_override("outline_size", 4)
-	_ammo_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_ammo_label.theme_type_variation = &"HudLabel"
 	_hotbar.add_sibling(_ammo_label)
 	_hotbar.get_parent().move_child(_ammo_label, _hotbar.get_index())  # direkt über die Schnellleiste
 	inventory.changed.connect(_refresh)
@@ -292,8 +290,7 @@ func _build_stock() -> void:
 		entry.add_child(icon)
 		var count := Label.new()
 		count.custom_minimum_size.x = STOCK_COUNT_WIDTH
-		count.add_theme_constant_override("outline_size", 4)
-		count.add_theme_color_override("font_outline_color", Color.BLACK)
+		count.theme_type_variation = &"HudLabel"
 		entry.add_child(count)
 		_stock_counts[item_id] = count
 		_stock.add_child(entry)
