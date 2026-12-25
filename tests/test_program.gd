@@ -130,3 +130,7 @@ func test_version_in_the_pause_menu() -> void:
 	var menu: PauseMenu = auto_free(PauseMenu.new())
 	add_child(menu)
 	assert_bool(_has_text(menu, "Label", "Version " + Program.version())).is_true()
+	GameSession.world_seed = 483921  # weiß erst die geladene Welt
+	menu.visibility_changed.emit()
+	GameSession.world_seed = 0
+	assert_bool(_has_text(menu, "Label", "Version %s\nWelt 483921" % Program.version())).is_true()

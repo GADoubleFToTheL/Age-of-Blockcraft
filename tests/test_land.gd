@@ -5,8 +5,11 @@ extends GdUnitTestSuite
 ## Prüfsumme der Welt von früher, ausgerechnet, bevor es eine zweite gab. Ist sie anders, stehen in alten Spielständen Gruben und Häuser in
 ## fremdem Boden: dann den Generator wieder richten, nie diese Zahl ändern.
 const OLD_WORLD: String = "e63d70b88a22b149790e6a5bb10300d4"
-## Fehlen noch in data/blocks.json und kommen dort in dieser Reihenfolge dazu. Dann fällt diese Liste weg.
-const COMING: Array[String] = ["sand", "forest_floor", "snow", "water", "needles", "snowy_needles", "dry_leaves", "light_leaves", "tall_grass", "reeds"]
+## Prüfsumme der Welt mit der Zahl 1. Ihre Werte liegen im Spielstand, die Rechnung in land_generator.gd: Ändert die sich, stehen Häuser und
+## Gruben im Fremden. Dann bekommt SaveGame.WORLD_VERSION eine neue Nummer, und die alte Rechnung bleibt für alte Stände da.
+const FIRST_WORLD: String = "2387f2f1d81203032b3a85dad023ac14"
+## Fehlen noch in data/blocks.json (Pflanzen) und kommen dort in dieser Reihenfolge dazu. Dann fällt diese Liste weg.
+const COMING: Array[String] = ["tall_grass", "reeds"]
 const TYPE: int = VoxelBuffer.CHANNEL_TYPE
 
 var _blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
@@ -83,6 +86,10 @@ func test_every_block_of_the_land_exists() -> void:
 	var numbers: Array = Array(world._ground) + Array(world._under) + [world._shore_id, world._water_id]
 	numbers.append_array(world._kinds.values().map(func(kind: Dictionary) -> int: return kind["number"]))
 	assert_int(numbers.count(BlockLibrary.AIR_ID)).is_equal(0)
+
+
+func test_the_first_world_stays_as_it_was() -> void:
+	assert_str(_checksum(_world(1))).is_equal(FIRST_WORLD)
 
 
 ## Beim Laden steht die Richtung des Gegners schon im Stand, und die Werte kommen aus der Kopie dort.

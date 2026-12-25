@@ -454,7 +454,7 @@ func test_leader_builds_but_does_not_repair() -> void:
 	village.planner.config = {"repair": {"calm_seconds": 10, "health_per_second": 10, "cost_share": 0.5}}
 	ai.think()
 	var leader := village.leader as Villager
-	leader._world = WorldAccess.new(auto_free(VoxelTerrain.new()), null, {}, null)
+	leader._world = WorldAccess.new(auto_free(VoxelTerrain.new()), null, {}, WorldGenerator.new())
 	leader.release()
 	var house: Building = village.buildings[0]
 	house.health *= 0.5

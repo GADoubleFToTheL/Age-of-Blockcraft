@@ -67,7 +67,7 @@ func test_trunk_base_knows_the_trees_of_the_world() -> void:
 
 
 func test_next_step_grows_from_the_bottom_then_the_crown() -> void:
-	var tree: Dictionary = {"base": Vector3i(4, 1, 4), "height": 3}
+	var tree: Dictionary = {"base": Vector3i(4, 1, 4), "height": 3, "leaves": "leaves"}
 	var blocks: Dictionary = {Vector3i(4, 0, 4): "grass"}
 	var block_at: Callable = func(pos: Vector3i) -> String: return blocks.get(pos, "")
 	assert_dict(Forest.next_step(tree, block_at)).is_equal({"log": Vector3i(4, 1, 4)})

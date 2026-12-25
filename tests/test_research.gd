@@ -179,7 +179,7 @@ class FakeWorld extends WorldAccess:
 	var cells: Dictionary = {}
 
 	func _init(terrain: VoxelTerrain) -> void:
-		super(terrain, null, GameData.load_json(GameData.BLOCKS_PATH), null)
+		super(terrain, null, GameData.load_json(GameData.BLOCKS_PATH), WorldGenerator.new())
 
 	func block_at(pos: Vector3i) -> String:
 		return cells.get(pos, "")

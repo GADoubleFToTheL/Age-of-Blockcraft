@@ -121,7 +121,7 @@ class Driver extends "res://_schau/helfer.gd":
 				var auge: Vector3 = ort + Vector3.UP * p._eye_height
 				if auge.distance_to(punkt) > 9.0: continue
 				var hit: VoxelRaycastResult = wa.raycast(auge, auge.direction_to(punkt), auge.distance_to(punkt))
-				if hit != null and not kasten.has_point(Vector3(hit.position) + Vector3.ONE * 0.5) and wa.block_at(hit.position) != "leaves" \
+				if hit != null and not kasten.has_point(Vector3(hit.position) + Vector3.ONE * 0.5) and (wa.block_at(hit.position) == "log" or not wa.blocks[wa.block_at(hit.position)].get("plant", false)) \
 						and auge.distance_to(kasten.intersects_ray(auge, auge.direction_to(punkt))) > hit.distance: continue
 				if ort.distance_to(p.global_position) < beste.distance_to(p.global_position): beste = ort
 		return beste

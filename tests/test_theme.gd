@@ -10,7 +10,7 @@ const STYLES: Dictionary = {  ## Typ -> Kästen, die er selbst mitbringt
 	"HSlider": ["slider", "grabber_area", "grabber_area_highlight"], "ProgressBar": ["background", "fill"], "ThinBar": ["background", "fill"],
 	"VScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"], "HScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"],
 	"ItemList": ["panel", "selected", "hovered", "hovered_selected"], "HSeparator": ["separator"], "VSeparator": ["separator"],
-	"PanelContainer": ["panel"], "WindowFrame": ["panel"], "WindowHead": ["panel"], "TooltipPanel": ["panel"],
+	"LineEdit": ["normal", "focus"], "PanelContainer": ["panel"], "WindowFrame": ["panel"], "WindowHead": ["panel"], "TooltipPanel": ["panel"],
 	"Slot": ["panel"], "SlotChosen": ["panel"], "SlotMagic": ["panel"],
 }
 const LABELS: Array[String] = ["Label", "TooltipLabel", "QuietLabel", "HelpLabel", "TitleLabel", "ColumnLabel", "HudLabel", "TileLabel", "TileNote"]
@@ -76,6 +76,8 @@ func test_every_color_is_easy_to_read_where_it_is_allowed() -> void:
 			_check(color, _box(type), "%s auf %s" % [color.to_html(false), type])
 	for color: Color in [WindowFrame.TEXT, WindowFrame.GOLD]:
 		_check(color, _box("WindowHead"), "%s auf dem Tuch" % color.to_html(false))
+	for color: String in ["font_color", "font_placeholder_color", "caret_color"]:
+		_check(_look.get_color(color, "LineEdit"), _look.get_stylebox("normal", "LineEdit"), "Eingabefeld, " + color)
 	_check(WindowFrame.MISSING, _look.get_stylebox("disabled", "TileButton"), "Grund auf gesperrter Kachel")
 	_check(WindowFrame.DANGER, _look.get_stylebox("normal", "TileButton"), "Löschen auf der Kachel")
 

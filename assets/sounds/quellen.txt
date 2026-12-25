@@ -40,6 +40,8 @@ break_earth_2       G Fantozzi-SandR1.ogg + G Fantozzi-SandR2.ogg + E footstep05
 break_leaves_1      A noise_01.ogg + E cloth4.ogg
 break_leaves_2      A noise_02.ogg + D wood_01.ogg + E cloth2.ogg
 break_leaves_3      A paper_04.ogg + E cloth3.ogg + D wood_02.ogg
+break_sand_1        G Fantozzi-SandL1.ogg + G Fantozzi-SandL2.ogg
+break_sand_2        G Fantozzi-SandR1.ogg + G Fantozzi-SandR2.ogg
 break_stone_1       D stones_01.ogg
 break_stone_2       D stones_02.ogg
 break_stone_3       D stones_04.ogg
@@ -77,6 +79,9 @@ hit_earth_2         G Fantozzi-SandR1.ogg + E footstep05.ogg
 hit_earth_3         G Fantozzi-SandL2.ogg + E footstep06.ogg
 hit_leaves_1        A paper_01.ogg
 hit_leaves_2        A paper_02.ogg
+hit_sand_1          G Fantozzi-SandL1.ogg + E footstep04.ogg
+hit_sand_2          G Fantozzi-SandR1.ogg + E footstep05.ogg
+hit_sand_3          G Fantozzi-SandL2.ogg + E footstep06.ogg
 hit_stone_1         A hit_02.ogg + D item_stone_02.ogg
 hit_stone_2         A hit_01.ogg + D item_stone_04.ogg
 hit_stone_3         A hit_01.ogg + E footstep08.ogg
@@ -139,6 +144,9 @@ place_earth_3       E footstep09.ogg + G Fantozzi-SandR3.ogg
 place_leaves_1      E cloth2.ogg + A paper_02.ogg
 place_leaves_2      E cloth4.ogg + A paper_01.ogg
 place_leaves_3      E cloth3.ogg + A paper_02.ogg
+place_sand_1        G Fantozzi-SandL3.ogg + E footstep07.ogg
+place_sand_2        G Fantozzi-SandR2.ogg + E footstep08.ogg
+place_sand_3        G Fantozzi-SandR3.ogg + E footstep09.ogg
 place_stone_1       A hit_02.ogg + E footstep08.ogg + G Fantozzi-StoneR2.ogg
 place_stone_2       A hit_01.ogg + E footstep07.ogg + G Fantozzi-StoneL3.ogg
 place_stone_3       D item_stone_01.ogg + E footstep08.ogg + A hit_02.ogg
@@ -163,18 +171,33 @@ rocket_1            B sfx100v2_air_02.ogg + C cannon_03.ogg
 rocket_2            B sfx100v2_air_02.ogg + C cannon_05.ogg
 rocket_3            B sfx100v2_air_01.ogg + C cannon_03.ogg + C bang_05.ogg
 selected            D misc_01.ogg
+splash_1            A splash_01.ogg
+splash_2            A splash_02.ogg
 step_earth_1        G Fantozzi-SandL1.ogg
 step_earth_2        G Fantozzi-SandR1.ogg
 step_earth_3        G Fantozzi-SandL2.ogg
 step_earth_4        G Fantozzi-SandR2.ogg
 step_earth_5        G Fantozzi-SandL3.ogg
 step_earth_6        G Fantozzi-SandR3.ogg
+step_sand_1         G Fantozzi-SandL1.ogg
+step_sand_2         G Fantozzi-SandR1.ogg
+step_sand_3         G Fantozzi-SandL2.ogg
+step_sand_4         G Fantozzi-SandR2.ogg
+step_sand_5         G Fantozzi-SandL3.ogg
+step_sand_6         G Fantozzi-SandR3.ogg
+step_snow_1         G Fantozzi-SandL1.ogg
+step_snow_2         G Fantozzi-SandR1.ogg
+step_snow_3         G Fantozzi-SandL2.ogg
+step_snow_4         G Fantozzi-SandR2.ogg
 step_stone_1        G Fantozzi-StoneL1.ogg
 step_stone_2        G Fantozzi-StoneR1.ogg
 step_stone_3        G Fantozzi-StoneL2.ogg
 step_stone_4        G Fantozzi-StoneR2.ogg
 step_stone_5        G Fantozzi-StoneL3.ogg
 step_stone_6        G Fantozzi-StoneR3.ogg
+step_water_1        B sfx100v2_footstep_wet_01.ogg
+step_water_2        B sfx100v2_footstep_wet_02.ogg
+step_water_3        B sfx100v2_footstep_wet_03.ogg
 step_wood_1         E footstep00.ogg
 step_wood_2         E footstep01.ogg
 step_wood_3         E footstep02.ogg

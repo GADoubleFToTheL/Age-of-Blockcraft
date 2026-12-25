@@ -87,7 +87,7 @@ func test_the_whole_stock_fits_in_two_rows() -> void:
 		for work: String in ["recipe", "convert"]:
 			for item_id: String in building.get(work, {}).get("output", {}):
 				raw[item_id] = 9999
-	assert_int(raw.size()).is_equal(14)
+	assert_int(raw.size()).is_equal(15)
 	for item_id: String in raw:
 		village.add_stock(item_id, 9999)
 	for size: Vector2i in [SMALLEST, Vector2i(1280, 720), Vector2i(1920, 1080)]:
@@ -98,14 +98,14 @@ func test_the_whole_stock_fits_in_two_rows() -> void:
 		for entry: Control in shown.call():
 			assert_bool(_screen.get_visible_rect().encloses(entry.get_global_rect())).is_true()
 			rows[entry.position.y] = true
-		assert_int(shown.call().size()).is_equal(14)
+		assert_int(shown.call().size()).is_equal(15)
 		assert_int(rows.size()).is_equal(2)
 		assert_float(hud._stock.global_position.y).is_greater_equal(hud._raid_label.get_global_rect().end.y)  # die Warnung vor einem Angriff bleibt frei
 	assert_str(hud._stock_counts["wood"].text).is_equal("9999")
 	assert_str(hud._age_label.text).is_equal("Steinzeit ·")
 	assert_str(hud._village_label.text).is_equal("%d · Leute 0/4" % floori(village.research.points))
 	assert_bool(village.pay({"wood": 9999}, null)).is_true()
-	assert_int(shown.call().size()).is_equal(13)
+	assert_int(shown.call().size()).is_equal(14)
 
 
 ## Mit allem, was es gibt, im Vorrat werden es mehr Reihen: Nichts läuft hinter den Kasten „Nächster Schritt“.
@@ -326,6 +326,7 @@ func _tap(key: Key) -> void:
 		var event := InputEventKey.new()
 		event.keycode = key
 		event.physical_keycode = key
+		event.unicode = key if down and key < KEY_SPECIAL else 0
 		event.pressed = down
 		Input.parse_input_event(event)
 		await get_tree().process_frame
@@ -346,6 +347,27 @@ func test_the_start_screen_works_without_a_mouse() -> void:
 		await _tap(step[0])
 		assert_str(chosen.call(true)).override_failure_message("Nach %s: „%s“ statt „%s“" % [
 			OS.get_keycode_string(step[0]), chosen.call(true), step[1]]).is_equal(step[1])
+	SaveGame.dir = "user://saves"
+
+
+## Unter den Modi liegt das Feld „Zahl der Welt“: Dort tippt man gleich los, Enter führt zurück zu den Modi und Esc eine Seite zurück.
+func test_the_number_of_the_world_works_without_a_mouse() -> void:
+	SaveGame.dir = "user://test_saves_none"
+	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
+	add_child(menu)
+	menu._show_modes(1)
+	var field := menu.find_child("WorldNumber", true, false) as LineEdit
+	for keys: Array in [[KEY_4, KEY_X, KEY_2, KEY_SPACE, KEY_ENTER], [KEY_7, KEY_ESCAPE]]:
+		for i: int in menu._modes.size():
+			await _tap(KEY_DOWN)
+		assert_bool(field.has_focus()).is_true()
+		for key: Key in keys:
+			await _tap(key)
+		if keys.has(KEY_ENTER):
+			assert_str(field.text).is_equal("42")
+			assert_str((get_viewport().gui_get_focus_owner() as Button).text).is_equal("Schnell")
+	assert_str(menu._number).is_equal("7")  # wer wiederkommt, tippt eine neue
+	assert_bool(menu._home.visible).is_true()
 	SaveGame.dir = "user://saves"
 
 

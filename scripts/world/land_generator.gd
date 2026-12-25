@@ -236,6 +236,8 @@ func _make(from_x: int, from_z: int) -> Part:
 	var mountain_to: float = _land["mountains"]["to"]
 	var peak: float = _land["mountains"]["height"]
 	var chill: float = _land["mountains"]["chill"]
+	var steep: float = _land["mountains"]["steep"]
+	var ragged: float = _land["edge"]["slopes"]
 	var soft: float = _land["mountains"]["soft_from"]
 	var room: float = _land["mountains"]["soft_room"]
 	var lake_from: float = _land["lakes"]["from"]
@@ -247,6 +249,14 @@ func _make(from_x: int, from_z: int) -> Part:
 	part.lands.resize(PART * PART)
 	part.grounds.resize(PART * PART)
 	part.wet.resize(PART * PART)
+	var ys := PackedFloat64Array()  # die Höhe, noch nicht auf ganze Blöcke gerundet
+	var mountains := PackedFloat64Array()
+	var edges := PackedFloat64Array()
+	var frays := PackedFloat64Array()
+	ys.resize(PART * PART)
+	mountains.resize(PART * PART)
+	edges.resize(PART * PART)
+	frays.resize(PART * PART)
 	for i: int in PART * PART:
 		var x: int = from_x + (i & 15)
 		var z: int = from_z + (i >> 4)
@@ -266,13 +276,26 @@ func _make(from_x: int, from_z: int) -> Part:
 			y = lerpf(y, water - 3.0, smoothstep(lake_from, lake_to, _lakes.get_noise_2d(x, z)) * wild * (1.0 - smoothstep(0.05, 0.35, mountain)))
 		if y > soft:
 			y = soft + room * (1.0 - exp((soft - y) / room))
+		ys[i] = y
+		mountains[i] = mountain
+		edges[i] = edge
+		frays[i] = edge * wild * ragged
 		# Die Grenzen fransen aus: am Boden um bis zu vier Blöcke, an Fels und Schnee in der Höhe um drei.
-		var land: int = SAND if warm + edge * 0.12 > 0.5 else FOREST if cold + edge * 0.12 > 0.5 else MEADOW
+		part.lands[i] = SAND if warm + edge * 0.12 > 0.5 else FOREST if cold + edge * 0.12 > 0.5 else MEADOW
+	for i: int in PART * PART:
+		var y: float = ys[i]
+		var edge: float = edges[i]
+		var x: int = i & 15
+		var z: int = i >> 4
+		# Am Rand der Säule reicht der Nachbar auf der einen Seite: So flach, wie die Hügel gekrümmt sind, sieht man den Unterschied nicht.
+		var slope: float = Vector2((ys[i + int(x < 15)] - ys[i - int(x > 0)]) / (1.0 if x == 0 or x == 15 else 2.0),
+			(ys[i + 16 * int(z < 15)] - ys[i - 16 * int(z > 0)]) / (1.0 if z == 0 or z == 15 else 2.0)).length()
+		var land: int = part.lands[i]
 		if y + edge * 3.0 > snow_from:
 			land = SNOW
-		elif y + edge * 3.0 > rock_from:
-			land = ROCK
-		var height: int = roundi(y)
+		elif y + edge * 3.0 > rock_from or mountains[i] > 0.05 and slope + edge * 0.2 > steep:
+			land = ROCK  # auch am steilen Berg: Von der Seite sähe man sonst nur Erde, wie bei einem Acker
+		var height: int = roundi(y + frays[i] * minf(slope, 1.0))  # Hänge sind ausgefranst statt gleichmäßig gestuft, Ebenen bleiben eben
 		var top: int = _ground[land]
 		if height < water:
 			top = _shore_id if height == water - 1 else dirt_id
@@ -285,6 +308,14 @@ func _make(from_x: int, from_z: int) -> Part:
 		part.grounds[i] = top
 		part.lowest = mini(part.lowest, height)
 		part.highest = maxi(part.highest, height)
+	# Pfützen werden Ufer: So klein sähe man fast nur den Schaum am Rand. shortcut: Was in die nächste 16er-Säule reicht, bleibt, auch wenn es
+	# klein ist, denn deren Höhen fehlen hier noch. Das ist rund eine Pfütze je Welt.
+	var puddle: Array = range(PART * PART).filter(func(i: int) -> bool: return part.wet[i] == 1) if part.wet.has(1) else []
+	if puddle.size() < int(_land["lakes"]["smallest"]) and puddle.all(func(i: int) -> bool: return (i & 15) in range(1, 15) and (i >> 4) in range(1, 15)):
+		for i: int in puddle:
+			part.wet[i] = 0
+			part.heights[i] = water
+			part.grounds[i] = _shore_id
 	return part
 
 

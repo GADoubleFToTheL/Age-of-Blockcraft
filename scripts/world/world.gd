@@ -69,6 +69,7 @@ func _ready() -> void:
 	if saved.is_empty() and GameSession.world_seed > 0:
 		_record = {"version": SaveGame.WORLD_VERSION, "seed": GameSession.world_seed, "distance": ai_config["distance"],
 			"land": GameData.load_game(GameData.WORLD_PATH)["land"]}
+	GameSession.world_seed = int(_record.get("seed", 0))  # für das Menü (Esc)
 	var generator: WorldGenerator = WorldGenerator.new() if _record.is_empty() else LandGenerator.new()
 	generator.use_blocks(blocks, library)
 	if generator is LandGenerator:

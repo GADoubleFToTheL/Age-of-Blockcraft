@@ -21,7 +21,11 @@
 				"method": "trees",
 				"blocks": [
 					"log",
-					"leaves"
+					"leaves",
+					"needles",
+					"snowy_needles",
+					"dry_leaves",
+					"light_leaves"
 				]
 			},
 			"stone": {
@@ -30,6 +34,9 @@
 				"blocks": [
 					"stone",
 					"dirt",
+					"sand",
+					"forest_floor",
+					"snow",
 					"clay",
 					"flint",
 					"copper_ore",
@@ -62,7 +69,7 @@
 		"height": 1.82,
 		"weapon": "spear",
 		"jobs": {
-			"wood": {"name": "Holzfäller", "method": "trees", "blocks": ["log", "leaves"]}
+			"wood": {"name": "Holzfäller", "method": "trees", "blocks": ["log", "leaves", "needles", "snowy_needles", "dry_leaves", "light_leaves"]}
 		}
 	},
 	"clubman": {

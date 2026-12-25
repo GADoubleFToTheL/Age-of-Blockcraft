@@ -21,6 +21,7 @@ func after_test() -> void:
 	GameSession.difficulty_id = GameSession.DEFAULT_DIFFICULTY
 	GameSession.load_save = false
 	GameSession.class_id = ""
+	GameSession.world_seed = 0
 	_empty_folder()
 	SaveGame.dir = "user://saves"
 	SaveGame.settle_seconds = 60.0
@@ -261,6 +262,32 @@ func test_another_game_starts_with_the_class() -> void:
 	GameSession.next = {"mode": "long", "difficulty": "hard"}
 	_open()
 	assert_bool(_menu._home.visible).is_true()
+
+
+## Die Zahl aus dem Feld gilt, gezählt werden nur Ziffern, und beim Blättern bleibt sie stehen. Leer oder 0: irgendeine Welt.
+func test_the_number_decides_which_world() -> void:
+	var worlds: Array[int] = []
+	for typed: String in ["48x39 21", "0", "", ""]:
+		_open()
+		_click("Neues Spiel")
+		var field := _menu.find_child("WorldNumber", true, false) as LineEdit
+		field.text = typed
+		field.text_changed.emit(typed)
+		_click("Normal")
+		_click("Zurück")
+		assert_str((_menu.find_child("WorldNumber", true, false) as LineEdit).text).is_equal("483921" if typed.length() > 1 else typed)
+		_click("Endlose Welt, friedlich")
+		_click("Magier")
+		worlds.append(GameSession.world_seed)
+		_menu.free()
+	GameSession.next = {"mode": "long", "difficulty": "hard"}  # „Noch eine Partie“ kommt an dem Feld nicht vorbei
+	_open()
+	_click("Magier")
+	worlds.append(GameSession.world_seed)
+	assert_int(worlds.pop_front()).is_equal(483921)
+	for world: int in worlds:
+		assert_int(world).is_between(1, 999999)
+	assert_bool(worlds.all(func(world: int) -> bool: return world == worlds[0])).is_false()
 
 
 ## Die Tafel der Siege kommt mit dem ersten Sieg und hat jeden Haken an der richtigen Stelle.

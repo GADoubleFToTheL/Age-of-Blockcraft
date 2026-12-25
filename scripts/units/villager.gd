@@ -764,9 +764,9 @@ func _find_deposit() -> Variant:
 	return cell
 
 
-## Stelle, an der er nicht abbauen soll: daran schon gescheitert, unter einem Gebäude oder einer Fackel (auch auf der Deckschicht darüber).
+## Stelle, an der er nicht abbauen soll: daran schon gescheitert, unter einem Gebäude, einer Fackel oder einem See (auch auf der Deckschicht darüber).
 func _deposit_blocked(cell: Vector3i) -> bool:
-	if _bad_deposits.has(cell) or range(4).any(func(i: int) -> bool: return _carries_torch(cell + Vector3i.UP * i)):
+	if _bad_deposits.has(cell) or range(4).any(func(i: int) -> bool: return _is_spared(cell + Vector3i.UP * i)):
 		return true
 	for building: Node3D in village.all_buildings():
 		var other := building as Building
@@ -778,6 +778,11 @@ func _deposit_blocked(cell: Vector3i) -> bool:
 ## Steht auf diesem Block eine Fackel? Sie fiele mit ihm.
 func _carries_torch(cell: Vector3i) -> bool:
 	return _world.is_torch(cell + Vector3i.UP)
+
+
+## Lässt er diesen Block beim Sammeln stehen? Mit ihm fiele eine Fackel, oder es käme Wasser aus dem See nach.
+func _is_spared(cell: Vector3i) -> bool:
+	return _carries_torch(cell) or _world.holds_water(cell)
 
 
 ## Bäume, an denen schon ein anderer aus dem Dorf arbeitet oder zu denen er unterwegs ist (Fußpunkt -> true).
@@ -844,7 +849,7 @@ func _next_quarry_block() -> Variant:
 			if not _start_quarry():
 				return null
 		var cells: Array[Vector3i] = quarry_step_blocks(_quarry_origin, _quarry_direction, _quarry_step)
-		if cells.any(_carries_torch):  # inzwischen steht dort eine: neue Treppe anfangen
+		if cells.any(_is_spared):  # inzwischen steht dort eine Fackel oder Wasser: neue Treppe anfangen
 			_quarry_step = 0
 			continue
 		for cell: Vector3i in cells:
@@ -875,8 +880,8 @@ func _start_quarry() -> bool:
 		return false
 	var origin := Vector3i(start.x, y, start.z)
 	if _quarry_blocked(origin, direction) or range(1, _stair_limit() + 1).any(func(step: int) -> bool:
-			return quarry_step_blocks(origin, direction, step).any(_carries_torch)):
-		return false  # würde unter einem Gebäude oder einer Fackel graben; beim nächsten Mal andere Richtung
+			return quarry_step_blocks(origin, direction, step).any(_is_spared)):
+		return false  # würde unter einem Gebäude, einer Fackel oder einem See graben; beim nächsten Mal andere Richtung
 	_quarry_origin = origin
 	_quarry_fails = 0
 	_quarry_direction = direction
@@ -1021,7 +1026,7 @@ func _make_room(delta: float, keep: Callable) -> void:
 		if to.length() < 0.15 or _spot_time > ROOM_TRY_SECONDS:
 			_spot = null
 		else:
-			var speed: float = _stat("unit_speed", _speed)
+			var speed: float = _walk_speed()
 			velocity.x = to.normalized().x * speed
 			velocity.z = to.normalized().y * speed
 		return
@@ -1158,11 +1163,15 @@ func _walk(delta: float) -> void:
 			direction = Vector2(_dig_to.x + 0.5 - global_position.x, _dig_to.z + 0.5 - global_position.z).normalized()
 		if _handle_obstacle(direction, may_dig):
 			return
-	var speed: float = _stat("unit_speed", _speed)
+	var speed: float = _walk_speed()
 	velocity.x = direction.x * speed
 	velocity.z = direction.y * speed
 	if direction != Vector2.ZERO:  # sonst drehte er sich auf jeder Treppenstufe einmal um sich selbst
 		_heading = atan2(-direction.x, -direction.y)
+
+
+func _walk_speed() -> float:
+	return _stat("unit_speed", _speed) * _world.wading(global_position)
 
 
 func _give_up() -> void:
@@ -1279,12 +1288,13 @@ func _mine(delta: float) -> void:
 
 
 ## Gesperrter Block (z. B. Erz vor der Bronzezeit): Arbeitsziel überspringen, Hindernis ohne Ertrag wegräumen.
-## Ohne das würde er endlos davor stehen. true = erledigt, nicht weiter abbauen.
+## Ohne das würde er endlos davor stehen. true = erledigt, nicht weiter abbauen. Ein Arbeitsziel ist auch gesperrt, wenn dort Wasser einbräche.
 func _mine_locked(block_name: String) -> bool:
-	if village == null or village.research == null \
-			or village.research.mine_problem(_world.blocks.get(block_name, {})).is_empty():
+	var is_target: bool = _resume == State.WALK and _mine_cell == _target
+	if not (is_target and _world.flood_of(_mine_cell) == null) and (village == null or village.research == null \
+			or village.research.mine_problem(_world.blocks.get(block_name, {})).is_empty()):
 		return false
-	if _resume == State.WALK and _mine_cell == _target:
+	if is_target:
 		if _target_is_deposit:
 			_bad_deposits[_deposit_cell] = true  # Gesperrtes liegt darüber: sonst liefe er endlos wieder hin
 		elif _method == "trees":
