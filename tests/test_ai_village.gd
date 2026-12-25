@@ -718,6 +718,18 @@ func test_brain_skips_buildings_of_a_later_age() -> void:
 	assert_array(ai.built).contains_exactly(["hut"])
 
 
+## Auch er braucht für den Wächter im Turm einen Platz im Dorf. Ist es voll, kommt erst eine Hütte.
+func test_brain_makes_room_for_the_guard_of_a_tower() -> void:
+	var ai: PaperVillage = _paper_brain([{"build": "watchtower"}], {"hut": BUILDINGS["hut"], "watchtower": {"cost": {"wood": 20}, "population": -1}})
+	for i: int in 3:
+		_soldier(ai.village, Vector3(i, 0, 5))
+	ai.think()
+	assert_array(ai.built).contains_exactly(["watchtower"])
+	_soldier(ai.village, Vector3(3, 0, 5))  # Steinzeit: Platz für 4
+	ai.think()
+	assert_array(ai.built).contains_exactly(["watchtower", "hut"])
+
+
 func test_brain_builds_no_house_when_the_unit_limit_is_reached() -> void:
 	var ai: PaperVillage = _paper_brain([{"train": "clubman", "count": 9}], BUILDINGS)
 	ai.village.unit_limit = 4

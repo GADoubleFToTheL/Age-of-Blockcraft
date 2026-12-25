@@ -315,6 +315,7 @@ func _process(delta: float) -> void:
 					_player.inventory if village == _village else null):
 				Sounds.at(String((building as Building).data.get("sound", "")), building.global_position)
 			(building as Building).shine(glow)
+			(building as Building).tick_tower(delta, _world_access)
 			_move_in(building as Building)  # seit dem letzten Bild kann ein Platz frei geworden sein
 			var trained: String = (building as Building).tick_training(delta, _units_data)
 			if not trained.is_empty():

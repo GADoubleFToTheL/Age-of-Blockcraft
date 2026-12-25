@@ -37,7 +37,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   erforscht, sperrt `research_problem`. `"research_speed"` wirkt auf alle Punkte aus Gebäuden (`Village.research_per_second`), nicht auf die aus Zielen.
   Der Gegner legt für frühere Forschungen seines Bauplans auch die Punkte beiseite, nicht nur die Rohstoffe (`AiVillage._work_on`).
 - **Obergrenze:** `"limit"` in `buildings.json` = so viele darf ein Dorf davon haben, Baustellen zählen mit. `BuildMode.limit_problem` fragen beide Völker.
-  Alte Spielstände dürfen darüber liegen, es kommt nur keins dazu.
+  Alte Spielstände dürfen darüber liegen, es kommt nur keins dazu. Auch für den Wächter im Turm (`"population"` unter 0) verlangt es dort einen freien
+  Platz. Vergeben ist der ab der Baustelle, ein Wohnhaus zählt erst fertig (`Village.population_limit`). Auf der Kachel steht nur der Anfang bis zur Klammer.
 - **Einstellungen:** Vorgaben und Grafik-Stufen stehen in `data/settings.json`, in `user://options.cfg` nur, was der Spieler anders haben will.
   `GameData.load_game` legt es übereinander: Vorgabe, dann Stufe, dann einzelne Werte. Umstellen nur über `Options` (`set_value`, `set_preset`,
   `reset`): Es prüft, speichert und meldet `changed` an Figur, Welt und Fenster. Ein neuer Wert braucht seine Vorgabe, die erlaubten Werte in
@@ -99,9 +100,13 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   kann, egal wodurch der Platz frei wurde. Der Gegner lässt niemanden warten, den er nicht braucht (`_forgo_surplus` in `ai_village.gd`),
   und bildet Sammler nach, die ihm fehlen (`_lost_gatherer`). Das Maß ist beide Male, wie viele seine fertigen Lager mitbringen.
   `Village.changed` meldet auch neue und gefallene Einheiten.
-- **Satz zum Gebäude:** `"description"` in `data/buildings.json`. Zahlen stehen darin als Platzhalter (`{places}`, `{people}`, `{points}`, `{input}`,
+- **Satz zum Gebäude:** `"description"` in `data/buildings.json`. Zahlen stehen darin als Platzhalter (`{places}`, `{people}`, `{points}`, `{range}`, `{input}`,
   `{output}`, `{seconds}`), denn manche ändert der Spielmodus. `Hud.about_text` setzt sie ein. In der Karte steht er mit Name, Preis und dem,
   was fehlt, im Kasten über der Leiste (`Bottom/About`), nicht in `tooltip_text`: Godots Kästchen verdeckt die Meldungen und schluckt das erste Esc.
+- **Türme:** Jedes Haus mit `"ranged"` in `data/buildings.json` schießt (`Building.tick_tower`), dazu gehören `"damage"`, `"attack_range"` (ab der Mitte des Hauses),
+  `"attack_cooldown"` und in `"ranged"` `"at"`: Dort startet das Geschoss. Ziel ist der Nächste aus allen `village.enemies`, den er sieht. Verdeckt ist, was
+  hinter Blöcken steht, Häuser zählen nicht. Wer weiterläuft, weicht aus, wie bei jedem Pfeil. Ohne Ziel sieht er nur zweimal je Sekunde nach. Jeder Turm fängt
+  versetzt an (`_towers`) und zählt mit `+=` weiter: Werden zwei zugleich fertig, schießen sie nie im selben Bild. Im Spielstand steht davon nichts.
 - **Anführer:** `village.leader` ist beim Spieler die Figur, beim Gegner eine Einheit (`"leader": true` in `data/units.json`). Er steht nicht in
   `village.units` und braucht keinen Platz im Dorf. Wer alle Einheiten samt Anführer braucht, nimmt `village.people()` oder `all_units()`.
   Beim Gegner entscheidet `AiVillage` über ihn: wann er wiederkommt, wen er angreift, wann er ganz verschwindet (kein Lager mehr oder Sieg).
@@ -166,7 +171,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   zählt Gebäude, Leute, Gegenstände und Fähigkeiten im Stand, die `data/` nicht kennt. Fehlt etwas, legt `keep_whole` den vollen Stand als voriges
   Spiel daneben, und die Partie wird ein neuer Zweig (`branch` in den Kopfdaten): Er ersetzt den vollen nie, auch wenn er weiter gespielt ist, und der
   Startbildschirm nennt ihn „unvollständig“, solange beide dastehen. Das stimmt nur, solange aus `data/` nichts entfernt wird. `test_old_saves`
-  schlägt dann an, aber nur bei dem, was in den alten Ständen vorkommt (alle 11 Gebäude, 4 von 9 Einheiten). Alles andere Unbekannte (Forschung,
+  schlägt dann an, aber nur bei dem, was in den alten Ständen vorkommt (11 von 12 Gebäuden, 4 von 9 Einheiten). Alles andere Unbekannte (Forschung,
   Dorf-Vorrat, Verzauberungen) bleibt beim Laden und Speichern unverändert im Stand.
 - Godot kann nicht erzwingen, dass etwas wirklich auf der Platte ist, und Windows löscht beim Umbenennen erst das Ziel. Deshalb die Reihenfolge in
   `SaveGame.store`: neuen schreiben und zurücklesen, bisherigen beiseite, neuer bekommt seinen Namen, erst dann wird der bisherige zum vorigen. Scheitert
@@ -425,8 +430,9 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | `sturm.gd` | Wie schnell gewinnt, wer gleich zum Gegner läuft und sein Lager schlägt? Mit `SAMMLER=1` besiegt er erst dessen Sammler, mit `Q=1` benutzt er seine Fähigkeit. Tricks gegen den Anführer: `KREIS`, `TANZ`, `HOCH` (auch eingemauert), `FERN`, `SCHWERT`. Mit `TRUPP=8`: Wie lange brauchen acht Schwertkämpfer? | `--rendering-method dummy --fixed-fps 60 --disable-render-loop` |
 | `dorf.gd` | Was hat das Gegner-Dorf wann, wie groß sind seine Angriffe, wie viele Sammler sind nachts weit draußen? (Nur hier läuft die Uhr mit, sonst ist immer Mittag.) Mit `SPIELER=1` wirtschaftet daneben ein zweites Dorf, das wie ein Spieler alles bauen und erforschen will, ohne Angriffe und ohne Magie: Wie viele Punkte bleiben ihm übrig? `WAHL=<Forschung>` nimmt bei „eins von beiden“ die andere Seite | wie oben |
 | `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? Mit `PAARE="machine_gunner:6/pistoleer:10"`: Welcher Trupp gewinnt ohne die Figur, egal wer angreift? | wie oben, die Paare mit `--headless --fixed-fps 60 --disable-render-loop` |
+| `turm.gd` | Wie viel hält ein Wachturm gegen den ersten Angriff, allein und neben Verteidigern? | wie `sturm.gd` |
 | `chaos.gd` | Verträgt das Spiel wildes Durcheinander ohne Fehler? | `--headless --fixed-fps 60 --disable-render-loop` |
-| `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? Mit `TEIL=kampf`: Was kosten Treffer, Splitter und Explosionen im Kampf 25 gegen 25? Auf vollem Rechner dazu `RUHE=1`, das misst nur sie. Mit Bild misst derselbe Aufruf das Zeichnen | `--headless --max-fps 60`, der Kampf mit `--headless --fixed-fps 60 --disable-render-loop` |
+| `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? Mit `TEIL=kampf`: Was kosten Treffer, Splitter und Explosionen im Kampf 25 gegen 25? Auf vollem Rechner dazu `RUHE=1`, das misst nur sie. Mit Bild misst derselbe Aufruf das Zeichnen. Mit `TEIL=turm`: Was kosten zwölf Wachtürme bei 200 Leuten? | `--headless --max-fps 60`, der Kampf mit `--headless --fixed-fps 60 --disable-render-loop` |
 | `ton.gd` | Wie laut kommt jeder Ton beim Spieler an, übersteuern 40 hämmernde Leute mit Rakete, was hört man im Dorf, in der Karte, in Ruhe? Mit `TEIL=musik`: Wie laut ist jedes Musikstück, wie klingt der Wechsel zur Kampfmusik? Mit `TEIL=umgebung`: die Schleifen draußen, unter Tage, am Dorf und nachts. Braucht `ffmpeg`, läuft in Echtzeit. | wie `tempo.gd` |
 | `heimweg.gd` | Kommen die Leute ins Lager, wenn die Figur sieben Minuten davorsteht? Vorrat nach 375 Sekunden, längster Heimweg, wie lange jemand in ihr steht. | wie `sturm.gd` |
 | `einfuehrung.gd` | Kommt ein Neuling, der nur den Kasten „Nächster Schritt“ liest, vor Minute 15 zu Lager, erster Forschung und Kaserne? Er denkt je Schritt 20 Sekunden nach, drückt die Tasten aus dem Text und klickt mit der Maus. | wie `sturm.gd` |

@@ -442,8 +442,8 @@ func test_all_windows_share_one_look() -> void:
 	assert_object(later.theme).is_same(look)
 
 
-## Alle elf Kacheln stehen in 1280 Punkten in einer Reihe, bei der größten Oberfläche (1152) in höchstens zwei. Beim Zeigen steht darüber,
-## was das Gebäude bringt und was dafür fehlt, auch das passt ins Bild.
+## Alle Kacheln stehen in höchstens zwei Reihen, auch bei der größten Oberfläche (1152). Beim Zeigen steht darüber, was das Gebäude bringt
+## und was dafür fehlt, auch das passt ins Bild.
 func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 	var window: SubViewport = auto_free(SubViewport.new())
 	add_child(window)
@@ -482,7 +482,7 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 			assert_str((about.get_node("Lines/Text") as Label).text).is_equal(Hud.about_text(buildings[id], items))
 			tile.mouse_exited.emit()
 			assert_bool(about.visible).is_false()
-		assert_int(rows.size()).is_less_equal(1 if size.x == 1280 else 2)
+		assert_int(rows.size()).is_less_equal(2)
 	# Schmiede: 30 Stein, 20 Holz, 5 Bronze. Kommt etwas dazu, ändern sich nur die Zahlen, sonst verschluckt die Leiste den Klick.
 	var smithy: PictureButton = hud._tiles["smithy"]
 	var missing: Label = about.get_node("Lines/Missing")
@@ -515,3 +515,12 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 			assert_str(tile.note.text).is_equal("Steht schon")
 			assert_str(missing.text).is_equal("Steht schon")
 			site.demolish()
+	# Volles Dorf: Der Wächter im Turm fände keinen Platz. Auf der Kachel steht es kurz, im Kasten auch, was hilft.
+	while village.has_room_for_unit():
+		village.units.append(auto_free(Node3D.new()))
+	village.changed.emit()
+	var tower: PictureButton = hud._tiles["watchtower"]
+	tower.mouse_entered.emit()
+	assert_bool(tower.disabled).is_true()
+	assert_str(tower.note.text).is_equal("Kein Platz")
+	assert_str(missing.text).is_equal("Kein Platz (9 von 9) – bau eine Hütte")

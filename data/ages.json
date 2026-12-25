@@ -15,8 +15,8 @@
 		"required_techs": ["stone_tools", "fire"],
 		"news": [
 			{ "icon": "items/copper_ore", "text": "Kupfer und Zinn abbauen. Die Stein-Spitzhacke reicht." },
-			{ "icon": "icons/buildings/smelter", "text": "„Schmelzen“ erforschen: Die Schmelze macht Bronze." },
-			{ "icon": "icons/buildings/smithy", "text": "„Bronzewerkzeug“: Schmiede, Rüstung, Speerträger." }
+			{ "icon": "icons/buildings/smithy", "text": "„Schmelzen“, „Bronzewerkzeug“: Schmiede, Speerträger." },
+			{ "icon": "icons/buildings/watchtower", "text": "„Mauerwerk“: Ein Wachturm hält Angreifer auf." }
 		]
 	},
 	"iron_age": {

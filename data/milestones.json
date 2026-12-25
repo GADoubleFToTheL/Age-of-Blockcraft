@@ -69,6 +69,16 @@
 		},
 		"points": 15
 	},
+	"first_tower": {
+		"name": "Erster Wachturm",
+		"description": "Baue einen Wachturm.",
+		"group": "Dorf",
+		"trigger": {
+			"type": "building",
+			"id": "watchtower"
+		},
+		"points": 10
+	},
 	"iron_age": {
 		"name": "Eisenzeit erreicht",
 		"description": "Steige in die Eisenzeit auf.",
