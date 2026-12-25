@@ -502,7 +502,8 @@ Kommt ein Angriff, während man im Stollen ist, soll zu Hause jemand aufpassen, 
   Lager heil. Ohne diese Regel schlugen sie stur weiter auf das Lager ein, und ein einziger Turm schoss sie dabei alle nieder.
 - **Was er wert ist (gemessen):** Vier Keulenkämpfer besiegen einen einzelnen Turm, brauchen dafür aber rund 40 Sekunden. Zwei Türme besiegen sie, ein Turm
   mit drei eigenen Keulenkämpfern auch, dann überleben alle drei. Ohne Turm verlieren die drei. Er hilft also, ersetzt aber kein Heer.
-- Das Gegner-Volk baut nach dem Eisenwerkzeug selbst einen. Wer dann sein Dorf angreift, kommt unter Beschuss.
+- Das Gegner-Volk baut selbst einen. In seinem Plan steht er nach dem Eisenwerkzeug, fertig ist er aber oft schon in der Bronzezeit: Während er auf Zinn
+  wartet, baut er weiter, was schon geht. Wer sein Dorf angreift, kommt unter Beschuss.
 
 ## 7. Gegner
 
