@@ -860,7 +860,7 @@ def brick_sheets():
                 r = rng([410, k, c, v if k < 4 else 0]); parts = max(1, round((right - left) / 0.40)); cuts = [left, *(left + (right - left) * (i + 1) / parts + r.uniform(-0.05, 0.05) for i in range(parts - 1)), right]; items += [(p, q, k, int(r.integers(1 << 20))) for p, q in zip(cuts, cuts[1:])]
         marks = balance([((p + q) / 2, (COURSES[k] + COURSES[k + 1]) / 2) for p, q, k, _ in items], 8, 4, reach=0.42, wide=2)
         for m, (p, q, k, own) in zip(marks, items):
-            common = own <= 2005 or k == 4; row, at_x = BURNT[v]; colour = tone(BRICK, -0.066, 0.72, -9) if k == row and p < at_x < q else tones[own * 7 % 4 if common else m] + [0.006 * rng(own).normal(), 0, 0]; brick(s, p, q, COURSES[k], COURSES[k + 1], colour, own)
+            common = own <= 2005 or k == 4; row, at_x = BURNT[v]; colour = tone(BRICK, -0.058, 0.66, 4) if k == row and p < at_x < q else tones[own * 7 % 4 if common else m] + [0.006 * rng(own).normal(), 0, 0]; brick(s, p, q, COURSES[k], COURSES[k + 1], colour, own)
         sheets.append(s)
     return calm(flatten(sheets), 0.014)
 
@@ -920,7 +920,7 @@ def stalk(s, x, y, length, w, lean, bend, colour, rank, dim=0.0):
     """Eine flache Strohsträhne, die von (x, y) nach unten hängt und spitz ausläuft: links Licht, rechts Schatten. Was weiter unten in seiner Lage hängt, liegt weiter vorn (rank)."""
     at, a, b = s.window(x, y + length / 2, w / 2 + (abs(np.sin(np.radians(lean))) + abs(bend)) * length + 0.02, length / 2 + 0.02); b = b + length / 2; f = turned(spindle(length, w, bend=bend, belly=0.72, root=0.85, tip=3.4), -90 + lean); d = f(a, b); t = np.clip(b / length, 0, 1); high = rank + 5 * b; root = step(t, 0.02, 0.24)  # oben taucht sie weich unter die Lage darüber, ein gerader Anfang sähe aus wie ein Schlitz
     s.lay(at, cover(f(a - 0.005, b - 0.007), 3) * 0.55 * root, colour + [-0.115, 0.006, -0.018], rank=high - 0.02); body = cover(d, 1.3) * root; on = body * (high >= s.rank[at] - 1e-6); s.lay(at, body, colour, height=0.35 + 0.12 * t + 0.30 * step(-d, 0, w * 0.4), rank=high)
-    mid = a - np.sin(np.radians(lean)) * b; s.lab[at] += (on * (step(-mid / w, 0.02, 0.10) * (1 - step(-mid / w, 0.24, 0.34)) * 0.028 - step(mid / w, 0.12, 0.24) * 0.030 - dim * (1 - step(t, 0.30, 0.62)) + 0.030 * step(t, 0.80, 0.98)))[..., None] * [1, -0.03, 0.16]
+    mid = a - np.sin(np.radians(lean)) * b; s.lab[at] += (on * (step(-mid / w, 0.02, 0.10) * (1 - step(-mid / w, 0.24, 0.34)) * 0.028 - step(mid / w, 0.12, 0.24) * 0.030 - dim * (1 - step(t, 0.30, 0.62)) + 0.022 * step(t, 0.80, 0.98)))[..., None] * [1, -0.03, 0.16]
 
 
 @lru_cache
@@ -935,7 +935,7 @@ def thatch_sheets():
             for i in place.permutation(n):
                 inner = layer == 1 and 0.20 < xs[i] % 1 < 0.80; r = rng([seed, i, v if inner else 9]); low = drop[i] + (r.normal() * 0.018 if inner else 0)
                 for j in (0, 8, 1, 7, 2, 6, 3, 5, 4):  # Strähnen eines Bündels, die äußeren zuerst: Sie sind kürzer und dunkler, die Mitte wölbt sich vor
-                    q = (j - 4) / 4; stalk(s, xs[i] + q * 0.076, y0, 0.80 + low - 0.070 * abs(q) ** 1.8 + r.normal() * 0.026, 0.033 + 0.012 * r.random(), 4 * q + r.normal() * 1.8, r.normal() * 0.018, straw_tone(np.clip(base[i] + 0.25 - 0.45 * q * q - 0.22 * q + r.normal() * 0.38, 1.0, 3.0)), 0.012 * i + 0.002 * (4 - abs(j - 4)), 0.12)
+                    q = (j - 4) / 4; stalk(s, xs[i] + q * 0.076, y0, 0.80 + low - 0.070 * abs(q) ** 1.8 + r.normal() * 0.026, 0.033 + 0.012 * r.random(), 4 * q + r.normal() * 1.8, r.normal() * 0.018, straw_tone(np.clip(base[i] + 0.25 - 0.45 * q * q - 0.22 * q + r.normal() * 0.38, 1.0, 2.6)), 0.012 * i + 0.002 * (4 - abs(j - 4)), 0.12)
         sheets.append(s)
     return calm(flatten(sheets), 0.014)
 
@@ -1241,7 +1241,7 @@ CUBES = {  # Würfel fürs Inventar: Flächen oben, vorn, rechts als Ausschnitte
     "clay": ("clay", lambda: ([ausschnitt(clay_sheets()[i], wo, wie, 1.2) for i, wo, wie in ((0, (0.45, 0.34), 0.62), (2, (0.42, 0.78), 0.40), (5, (0.45, 0.42), 0.62))], dict(kerben=FINGER, tief=0.02, rund=0.13, hell=0.66, hub=0.58, gloss=0.12, tight=6, kante=0.10, breit=0.045, schaerfe=0.9))),
     "stone": ("stone", lambda: ([ausschnitt(stone_sheets()[i], wo, scharf=1.4) for i, wo in ((3, (0.5, 0.5)), (0, (0.5, 0.60)), (3, (0.64, 0.42)))], dict(tief=0.035))),
     "wood": ("log_side", lambda: ([ausschnitt(ring_sheet(0), wie=1.0), ausschnitt(bark_sheets()[0], wie=0.7), ausschnitt(bark_sheets()[2], (0.3, 0.5), 0.7)], dict(tief=0.022, dirt=0.15, hell=0.54, hub=0.62))),
-    "sand": ("sand", lambda: ([stronger(ausschnitt(sand_sheets()[i], wo, 0.90), 3.0) for i, wo in ((1, (0.5, 0.5)), (0, (0.5, 0.5)), (2, (0.5, 0.5)))], dict(tief=0.13, rund=0.15, hell=0.62, hub=0.60, grain=flecken(0.045, 0.02), grain_by=0.07))),
+    "sand": ("sand", lambda: ([stronger(ausschnitt(sand_sheets()[i], wo, 0.90), 3.0) for i, wo in ((5, (0.5, 0.5)), (0, (0.5, 0.9)), (4, (0.5, 0.5)))], dict(tief=0.13, rund=0.15, hell=0.62, hub=0.60, grain=flecken(0.045, 0.02), grain_by=0.07))),
     "bricks": ("bricks", lambda: ([ausschnitt(brick_sheets()[i], wo, 0.60, 0.8) for i, wo in ((0, (0.50, 0.50)), (1, (0.50, 0.50)), (2, (0.50, 0.50)))], dict(tief=0.045, hell=0.62))),
     "rubble": ("rubble", lambda: ([lighter_joints(ausschnitt(rubble_sheets()[i], wo, 0.70, 0.5)) for i, wo in ((1, (0.36, 0.40)), (0, (0.50, 0.62)), (3, (0.40, 0.55)))], dict(tief=0.055, hell=0.62))),
     "half_timber": ("half_timber", lambda: ([ausschnitt(plank_sheets()[0], (0.5, 0.5), 0.80, 0.8), *(ausschnitt(half_timber_sheets()[i], wie=1.0, scharf=0.6) for i in (0, 1))], dict(tief=0.04, hell=0.58))),

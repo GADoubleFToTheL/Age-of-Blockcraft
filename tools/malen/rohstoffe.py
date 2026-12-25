@@ -127,6 +127,21 @@ def stick():
     return [(near(ast, (0, -0.9, 0), (0.1, 0.9, 0), 0.62), rinde)], "werkzeug"
 
 
+STROH = [Material(c, gloss=0.10, tight=12, grain=maser(1, 0.06), grain_by=0.25, edge=0.55) for c in (["#3c2712", "#8a6527", "#c29a48", "#e6c878", "#fbeab4"], ["#432c14", "#9d7731", "#d6b460", "#f3da94", "#fff4cc"], ["#4d3417", "#ad8639", "#e6c877", "#fbe8ad", "#fffadf"])]
+
+
+def straw():
+    """Bündel Stroh, in der Mitte mit einem gedrehten Halm gebunden: oben und unten spreizen sich die Halme verschieden weit, glatt abgeschnitten. Ohne Ähren, sonst läse man Getreide."""
+    r = np.random.default_rng(21); halme = [[], [], []]; n = 46
+    for i in range(n):
+        w = i * 2.399963; k = np.sqrt((i + 0.5) / n); quer = np.array((np.cos(w), np.sin(w) * 0.62)) * k; oben, unten = quer * r.uniform(0.50, 0.66), quer * r.uniform(0.42, 0.56); mitte = quer * 0.205; l1, l2 = r.uniform(0.84, 1.10), r.uniform(0.80, 1.06)
+        l = curve([(unten[0], -l2, unten[1]), (unten[0] * 0.60, -0.46, unten[1] * 0.60), (mitte[0], 0.0, mitte[1]), (oben[0] * 0.60, 0.46, oben[1] * 0.60), (oben[0], l1, oben[1])], False, 4); dick = r.uniform(0.036, 0.048)
+        halme[i % 3].append(near(common(tube(l, dick), lambda p, a=-l2 + 0.02, b=l1 - 0.02: np.maximum(p[:, 1] - b, a - p[:, 1])), l[0], l[-1], 0.46))
+    kern = melt(0.06, rod((0, -0.55, 0), (0, 0, 0), 0.17, 0.14), rod((0, 0, 0), (0, 0.55, 0), 0.14, 0.18)); taille = cylinder((0, -0.14, 0), (0, 0.14, 0), 0.225, 0.225)
+    band = near(lash(taille, (0, 0.0, 0), (0.10, 1, 0.05), 0.066, 2, strands=9, seed=4), (0, 0, 0), radius=0.42); enden = [near(tube(curve(p, False, 5), np.linspace(0.046, 0.028, 16)), p[0], p[-1], 0.25) for p in ([(0.10, 0.02, 0.25), (0.26, 0.10, 0.33), (0.42, 0.06, 0.36), (0.54, -0.07, 0.36)], [(0.10, 0.00, 0.25), (0.22, -0.10, 0.34), (0.27, -0.26, 0.38), (0.25, -0.40, 0.38)])]
+    return [(near(kern, (0, -0.6, 0), (0, 0.6, 0), 0.34), mit(STROH[0], grain=maser(1, 0.05, 3), grain_by=0.7))] + [(union(*h), m) for h, m in zip(halme, STROH)] + [(union(band, ball((0.12, 0.01, 0.26), 0.080), *enden), mit(STROH[2], grain=maser(0, 0.05)))], "werkzeug"
+
+
 def copper_ore():
     """Dunkler Bruchstein, links oben quillt ein dicker Kupferklumpen über den Rand, von ihm läuft eine Ader nach rechts durch den Fels. Grünspan deckt einzelne Bruchflächen ganz."""
     fels = scholle(11, (0.88, 0.84, 0.76), [((0.35, 0.9, 0.35), 0.16), ((0.9, 0.35, 0.45), 0.13)], [[(-0.12, -0.36), (-0.05, -0.52), (-0.10, -0.70)]])
@@ -260,7 +275,7 @@ def flame():
     return Image.fromarray(np.concatenate([np.full((128, 128, 3), 255), a[..., None] * 255 + 0.5], -1).astype(np.uint8), "RGBA")
 
 
-ALLE_ROH = ["flint", "planks", "stick", "copper_ore", "tin_ore", "iron_ore", "crystal", "sulfur", "gunpowder", "bronze", "iron", "mana"]
+ALLE_ROH = ["flint", "planks", "stick", "straw", "copper_ore", "tin_ore", "iron_ore", "crystal", "sulfur", "gunpowder", "bronze", "iron", "mana"]
 
 
 def mache(name, size=256, aa=3, ziel=None):

@@ -67,6 +67,8 @@ sonst ändert Godot die Farben dort, wo Alpha klein ist. Vorschlag für den Shad
 Jede Seite zeigt nur gut die Hälfte des Block-Bilds, sonst sind Krumen und Platten in 40 Punkten zu klein. Der Würfel muss in 24 Punkten neben Brettern, Stock und Holz
 ohne Text zu erkennen sein: Erde an den Krumen, Lehm an drei schräg gezogenen Fingerspuren und runden Kanten. Vorn oben und in der Mitte eine helle Kante (`kante`), Fugen
 scharf mit heller Unterkante (`scharf`), sonst wirken sie neben den Werkzeugen weich. Erde ist im Würfel absichtlich heller als im Block, das Feld ist dunkel.
+Schwierige Paare trennt je ein Merkmal: Sand gelb mit einer Windwelle über die Kante, Putz fast weiß mit Haarriss, Bruchstein wenige große Steine in hellem Mörtel (`lighter_joints`), Pflaster viele kleine mit dunklen Fugen,
+Schindeln in Reihen statt Maserung. Glas steht vor gemaltem Himmelblau (`window`), durchsichtig wäre es im dunklen Feld ein schwarzes Loch.
 
 **Häufige Fehler**
 - Braun mit waagerechten Strichen liest jeder als Holz, drei gerade Rillen als drei Bretter: Erde bekommt keine Maserung, die Schichten im Lehm fallen schräg und verlaufen.
@@ -242,6 +244,14 @@ Ihr Merkmal ist der oben gespaltene Ast: Er hält das Feuer wie eine Hand. Ein g
 - Direkt unter der Flamme muss es dunkel sein (Pech). Vor hellem Holz und Seil verliert sie ihren unteren Rand.
 - Seil um etwas herum: Das Seilfeld läuft um den Ring (`rund="u"`), jede Windung ist ein eigener Ring. Längs aufgelegt sieht es aus wie zerknülltes Papier.
 - Die Steine lehnen am Ast und fallen nach außen ab. Senkrecht daneben sehen sie aus wie Becher.
+
+## Laterne
+
+`laterne.py` baut das Modell (`assets/blocks/lantern.glb`, höchstens 300 Dreiecke) aus Bauteilen und Bild der Häuser, `lantern()` in `ausruestung.py` malt das Bild fürs Inventar.
+Man erkennt sie am spitzen Blechdach mit Ring über vier leuchtenden Scheiben, 0,42 breit und 0,72 hoch: neben der Fackel gedrungen, eckig und ruhig statt flackernd.
+- Die Kerze ist auf jede Scheibe gemalt. So sieht man sie von allen Seiten, ohne dass Glas durchsichtig sein muss.
+- **Glut:** rund um die Flamme Honiggelb, zum Rand hin Bernstein und Orange, nur Kerze und Flamme blasser. Ist die Scheibe selbst schon hellgelb, verschwindet die Kerze und es bleibt eine Glühbirne.
+- Scheiben und Kerze sind die Fläche `glow`: Sie leuchten mit der Farbe des Bilds, die Eckfarbe färbt sie nicht. Alles andere ist dunkles Eisen, damit das Licht der hellste Punkt bleibt.
 
 ## Himmel
 

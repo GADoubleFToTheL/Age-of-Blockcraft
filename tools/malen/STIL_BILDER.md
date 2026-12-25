@@ -18,6 +18,7 @@ Längliches wird aufrecht entlang y gebaut (Griff unten bei y = -1), die Kamera 
 Alle Farben auf einen Blick: `werkstoffe_tafel.png`. Steinwerkzeuge nehmen `STEIN_WERKZEUG` (wärmer und körniger, sonst hält man sie klein für Eisen), Brocken und Sockel `STEIN_GRAU` oder `STEIN_DUNKEL`.
 Erze (Bauteile in `rohstoffe.py`): Kupfer orange mit wenigen Flecken Grünspan, Zinn runde Knollen (`niere()`) auf dunklem Fels, Eisen zwei große helle Brocken in blutrotem Fels (`BLUTFELS`; rostorange hält man klein für Kupfer, Bänder und viele kleine Stücke zerfallen zu Grau),
 Schwefel zitronengelb, matt und krümelig mit grünlichem Schatten (goldgelb und blank liest man als Gold), Kristall `prisma`, Feuerstein blaugrau (`abschlaege()`) mit heller Kreiderinde (`KREIDE`). Pulver steht als runde Kuppe mit auslaufendem Fuß und ganz feinem Korn, dazu ein Messbecher: Größere Körner liest man als Kohle, einen spitzen glatten Kegel als Hut.
+Stroh ist ein Bündel aus gut vierzig dünnen, glatt abgeschnittenen Halmen, in der Mitte mit einem Halm gebunden: Dicke oder runde Enden liest man als Reisig oder Spargel, Ähren als Getreide.
 Grünspan, Rinde und andere Beläge enden hart an den Bruchkanten: als Vieleck von vorn aufzeichnen (`malfleck()` nur Farbe, `ausschnitt()` mit Dicke). Weiche runde Flecken wirken gesprüht.
 
 ## Aufbau
@@ -34,6 +35,7 @@ Motiv füllt 75 bis 85 % und ist deutlich heller als das Feld, die Ecken bleiben
 Das Feld des Baumeisters ist heller als die anderen (`HELL`), Braun verschwindet im braunen Fenster. Staub kommt überall aus `staub()`. Reihenfolge: `feld` → `schein` → Schichten mit `auflegen` → `fertig_flach`.
 Flammen, Wind, Schweife: `zungen()` in drei bis vier Tönen mit klaren Rändern, dunkel außen, hell innen. Schall und Druck: zwei bis drei gewölbte Sicheln, nach außen größer, vorn hell, hinten dunkel. Ein Gesicht braucht Haut, Augen auf Schwarz liest man klein als Loch. Feste Dinge (Hammer, Fass, Stiefel) mit `photo()` als Modell bauen, `entwickeln()`, dann `auflegen()`.
 Ein Gegenstand, der brennt (`torch()` in `ausruestung.py`): Körper mit `ding()` rechnen, die Flamme mit `flammen()` und `glut()` flach dahinter und eine kleine Zunge davor, zuletzt `finish()` um alles. Sie steht senkrecht, auch wenn der Gegenstand schräg liegt, mit drei ungleich hohen Spitzen: Gleich hohe ergeben eine Krone.
+Leuchtendes Glas (`lantern()`): die Scheibe als eigener Werkstoff (`Scheibe`), der Glut, Kerze und Flamme direkt aufmalt, ohne Schatten von außen, und `leuchtet=` für den Schein ringsum.
 Heilergrün auf Grün, Gelb auf Bernstein, Rosa auf Rot: Motiv fast weiß im Kern, dunkler Saum in der Schattenfarbe des Feldes.
 
 ## Gebäude, Einheiten, Klassen
