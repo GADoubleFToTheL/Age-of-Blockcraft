@@ -55,8 +55,9 @@ func test_old_saves_still_load() -> void:
 			assert_int(village.buildings.size()).override_failure_message(file + ": Gebäude fehlen").is_equal((before_load["buildings"] as Array).size())
 			assert_int(village.people().size()).override_failure_message(file + ": Leute fehlen").is_equal((before_load["units"] as Array).size())
 			for u: int in village.people().size():
-				assert_float((village.people()[u] as Villager).health).is_equal(float(before_load["units"][u]["health"]))
-				assert_int((village.people()[u] as Villager).group).is_equal(int(before_load["units"][u].get("group", 0)))  # früher gab es keine Gruppen
+				var person := village.people()[u] as Villager
+				assert_float(person.health).is_equal(minf(float(before_load["units"][u]["health"]), person.max_health))  # Pistolenschützen hatten früher 80 Leben
+				assert_int(person.group).is_equal(int(before_load["units"][u].get("group", 0)))  # früher gab es keine Gruppen
 			for b: int in village.buildings.size():
 				var old: Dictionary = before_load["buildings"][b]
 				assert_int((village.buildings[b] as Building).waiting).is_equal(int(old.get("waiting", 0)))

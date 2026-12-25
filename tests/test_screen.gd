@@ -79,9 +79,10 @@ func test_the_whole_stock_fits_in_two_rows() -> void:
 	hud.show_village(village)
 	var shown := func() -> Array: return hud._stock.get_children().filter(func(entry: Control) -> bool: return entry.visible)
 	assert_array(shown.call()).is_empty()
+	var made: Array = GameData.load_json(GameData.RECIPES_PATH).values().map(func(recipe: Dictionary) -> String: return recipe["result"]["item"])
 	var raw: Dictionary = {}  # was Leute abbauen und Gebäude herstellen
 	for block: Dictionary in GameData.load_json(GameData.BLOCKS_PATH).values():
-		if block.get("drop") != null and block.get("solid", true):  # eine Fackel holt sich nur die Figur zurück
+		if block.get("drop") != null and block.get("solid", true) and not block["drop"]["item"] in made:  # Fackeln, Baublöcke und Stroh holt sich nur die Figur
 			raw[block["drop"]["item"]] = 9999
 	for building: Dictionary in GameData.load_json(GameData.BUILDINGS_PATH).values():
 		for work: String in ["recipe", "convert"]:
