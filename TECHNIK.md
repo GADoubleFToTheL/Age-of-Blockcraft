@@ -276,6 +276,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   `water.png` und `glass.png` zählen nicht mit: Sie sind durchsichtig,
   haben kein Relief und gehören zu eigenen Shadern (`tools/malen/STIL.md`, „Wasser“ und „Glas“).
   Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
+- Ein Baublock hat `"made": true` in `data/blocks.json`: Er wächst nirgends, darum lassen ihn Sammler auch im Boden stehen (`WorldAccess.is_built`).
 - Ein Block mit `"material"` in `data/blocks.json` bekommt diesen Shader aus `assets/blocks/` statt des gemeinsamen, `"height"` macht ihn niedriger. Glas
   (`glass.gdshader`) zeigt auf jeder Seite sein ganzes Bild und spiegelt schräg den Himmel.
   Wasser (`water.gdshader`): Der Grund scheint durch, je flacher der Blick, desto mehr Himmel spiegelt sich. Von oben und ab rund zehn Blöcken (`above`) zählt

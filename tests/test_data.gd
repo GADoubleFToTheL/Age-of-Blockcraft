@@ -723,6 +723,7 @@ func test_building_blocks_are_made_anywhere_and_come_back() -> void:
 		assert_dict(BlockInteraction.get_drop(block)).override_failure_message(id + " kommt nicht zurück").is_equal({"item": id, "amount": 1})
 		assert_str(String(block["required_tool"])).is_equal("none")
 		assert_int(int(block.get("tool_level", 0))).override_failure_message(id + " braucht Werkzeug").is_equal(0)
+		assert_bool(block.get("made", false) == block.get("solid", true)).override_failure_message(id + ": Sammler grüben ihn weg").is_true()
 		assert_str(String(_items[id].get("places_block", ""))).is_equal(id)
 		assert_bool(BlockLibrary.is_textured(block) or block.has("material") or block.has("model")).override_failure_message(id + " ist einfarbig").is_true()
 		var ways: Array = recipes.keys().filter(func(way: String) -> bool: return recipes[way]["result"]["item"] == id)

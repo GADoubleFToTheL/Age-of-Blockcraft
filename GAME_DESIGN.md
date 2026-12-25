@@ -64,7 +64,8 @@ Blöcke abbauen → Rohstoffe → Gebäude → Einheiten → Forschung → näch
 
 Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir genauso wie beim Gegner-Volk:
 - **Aufgabe selbst wählen:** Sie sammeln, was dem Dorf am meisten fehlt (Wunsch-Vorrat in `data/work.json`).
-- **Klüger abbauen:** nächstes offen liegendes Vorkommen suchen, einer Ader folgen, nur wenn nötig eine Treppe graben.
+- **Klüger abbauen:** nächstes offen liegendes Vorkommen suchen, einer Ader folgen, nur wenn nötig eine Treppe graben. Was jemand
+  selbst gebaut hat (Haus, Blockhütte, Pflaster), lassen sie dabei stehen.
 - **Sich absprechen:** Jeder nimmt sich einen Baum, zu dem noch keiner unterwegs ist. Fehlt für ein Vorhaben seltenes Erz,
   suchen mehrere danach (`per_trip` in `data/work.json`: so viel bringt einer davon im Schnitt heim). Das wirkt bisher nur
   beim Gegner-Volk: Deine Gebäude kosten kein rohes Erz, sondern Bronze und Eisen.

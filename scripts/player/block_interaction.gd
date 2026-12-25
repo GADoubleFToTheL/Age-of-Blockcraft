@@ -75,6 +75,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_mining_speed = mining_speed
 	_cursor = MeshInstance3D.new()
 	_cursor.mesh = _create_wirecube_mesh()
+	_cursor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_cursor.visible = false
 	terrain.add_child(_cursor)
 	var look := ShaderMaterial.new()

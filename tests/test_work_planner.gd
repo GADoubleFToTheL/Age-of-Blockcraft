@@ -22,8 +22,13 @@ const BLOCKS: Dictionary = {
 
 
 class FlatLand extends WorldGenerator:
+	var tree: Variant = null  ## Fußpunkt des einzigen Baums
+
 	func get_height(_x: int, _z: int) -> int:
 		return 0
+
+	func tree_in_cell(cell_x: int, cell_z: int) -> Dictionary:
+		return super(cell_x, cell_z) if tree == null else {"base": tree, "height": 4}
 
 
 ## Testwelt aus einzelnen Blöcken; alles andere ist Luft.
@@ -435,6 +440,38 @@ func test_stairs_leave_torches_standing() -> void:
 	world.cells[Vector3i(9, 0, 0)] = "torch"  # erst aufgestellt, als er schon gräbt
 	unit._quarry_step = 3
 	assert_that(unit._next_quarry_block()).is_equal(Vector3i(0, -1, 7))
+
+
+## Selbst gebaute Häuser lässt er stehen: Er gräbt weder durch eine Wand noch vom Dach aus hinunter. Ein Baum im Weg stört ihn nicht.
+func test_stairs_leave_houses_standing() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS.merged({"cobbles": {"made": true}}))
+	for x: int in range(-20, 21):
+		for z: int in range(-20, 21):
+			for y: int in range(-12, 1):
+				world.cells[Vector3i(x, y, z)] = "grass" if y == 0 else "stone"
+	var village: Village = _village()
+	_building(village, Vector3i(-1, 1, -1), false)
+	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
+	var trunk: Array = [Vector3i(8, 1, 0), "log"]
+	for case: Array in [[[Vector3i(8, 1, 0), "dirt"], false], [trunk, false], [[Vector3i(8, 0, 0), "cobbles"], false], [[Vector3i(6, 4, 0), "stone"], false],
+			[[Vector3i(8, 1, 0), "leaves"], true], [[Vector3i(8, 3, 0), "dirt"], true]]:  # Wand, Blockhütte, Pflaster, Dach, Laub, hoch darüber
+		var before: String = world.block_at(case[0][0])
+		world.cells[case[0][0]] = case[0][1]
+		unit._quarry_count = 0  # die erste Richtung: +x
+		assert_bool(unit._start_quarry()).override_failure_message(str(case)).is_equal(case[1])
+		world.cells.erase(case[0][0])
+		if not before.is_empty():
+			world.cells[case[0][0]] = before
+	(world.generator as FlatLand).tree = Vector3i(8, 1, 0)  # derselbe Stamm, aber gewachsen
+	world.cells[trunk[0]] = trunk[1]
+	unit._quarry_count = 0
+	assert_bool(unit._start_quarry()).is_true()
+	assert_that(unit._next_quarry_block()).is_equal(Vector3i(7, 0, 0))
+	world.cells[Vector3i(9, 0, 0)] = "cobbles"  # erst gebaut, als er schon gräbt
+	unit._quarry_step = 3
+	assert_that(unit._next_quarry_block()).is_equal(Vector3i(0, 0, 7))  # neue Treppe in einer anderen Richtung
+	assert_bool(unit._deposit_blocked(Vector3i(9, -1, 0))).is_true()
+	assert_bool(unit._deposit_blocked(Vector3i(12, -1, 0))).is_false()
 
 
 ## Er war schon unterwegs, da hat jemand anderes an seinem Ziel gegraben und eine Fackel aufgestellt.
