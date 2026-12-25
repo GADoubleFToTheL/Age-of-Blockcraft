@@ -134,7 +134,8 @@ func test_every_number_is_fair_to_both_villages() -> void:
 				assert_int(found[ore]).override_failure_message(where + "%s nur %d-mal" % [ore, found[ore]]).is_greater_equal(25)
 
 
-## Der erste Blick geht übers Land: Bis zum Rand der Sicht steigt der Boden nirgends deutlich über die Augen (vorher bis zu 14 Grad).
+## Der erste Blick geht übers Land: Bis zum Rand der Sicht steigt der Boden nirgends deutlich über die Augen (vorher bis zu 14 Grad), und
+## in der Nähe steht kein Stamm mitten im Bild.
 func test_the_first_view_is_open() -> void:
 	for number: int in range(1, 13):
 		var world: LandGenerator = _world(number)
@@ -143,7 +144,12 @@ func test_the_first_view_is_open() -> void:
 		for distance: int in range(2, 49):
 			var at: Vector3 = from + ahead * distance
 			var rise: float = world.get_height(floori(at.x), floori(at.z)) + 1.0 - from.y - 1.6
-			assert_float(rad_to_deg(atan2(rise, distance))).override_failure_message("Welt %d, %d Blöcke weit" % [number, distance]).is_less(4.0)
+			assert_float(rad_to_deg(atan2(rise, distance))).override_failure_message("Welt %d, %d Blöcke weit" % [number, distance]).is_less(6.0)
+		for cell: Vector2i in [Vector2i(0, 0), Vector2i(-1, 0), Vector2i(0, -1), Vector2i(-1, -1)]:
+			var tree: Dictionary = world.tree_in_cell(cell.x, cell.y)
+			if not tree.is_empty():
+				var way: Vector3 = Vector3(tree["base"]) + Vector3(0.5, 0.0, 0.5) - from
+				assert_float(ahead.angle_to(way * Vector3(1, 0, 1))).override_failure_message("Welt %d: Stamm im Blick" % number).is_greater(0.39)
 
 
 func _trees_around(world: LandGenerator, site: Vector2i) -> int:

@@ -203,15 +203,24 @@ func _is_way_free() -> bool:
 	return false
 
 
-## Wohin man am Anfang schaut: von acht Richtungen die, in der das Land am wenigsten ansteigt. Sonst steht man oft vor einer Wand aus Erde.
+## Wohin man am Anfang schaut: von acht Richtungen die, in der das Land am wenigsten ansteigt und kein Stamm davorsteht. Sonst begänne das
+## Spiel oft vor einer Wand aus Erde oder Rinde.
 func open_view(from: Vector3) -> float:
+	var trunks: Array[Vector2] = []
+	for cell: Vector2i in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.UP, -Vector2i.ONE]:  # START liegt an der Ecke dieser vier Felder
+		var tree: Dictionary = tree_in_cell(cell.x, cell.y)
+		if not tree.is_empty():
+			trunks.append(Vector2(tree["base"].x + 0.5 - from.x, tree["base"].z + 0.5 - from.z))
 	var best: float = 0.0
 	var lowest: float = INF
 	for yaw: float in range(8).map(func(eighth: int) -> float: return eighth * TAU / 8.0):
+		var ahead: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, yaw)
 		var steepest: float = -INF
 		for distance: int in range(3, 49, 3):
-			var at: Vector3 = from + Vector3.FORWARD.rotated(Vector3.UP, yaw) * distance
+			var at: Vector3 = from + ahead * distance
 			steepest = maxf(steepest, (get_height(floori(at.x), floori(at.z)) + 1.0 - from.y) / distance)
+		if trunks.any(func(way: Vector2) -> bool: return absf(way.angle_to(Vector2(ahead.x, ahead.z))) < 0.4):
+			steepest += 10.0
 		if steepest < lowest:
 			lowest = steepest
 			best = yaw
