@@ -84,7 +84,7 @@ func set_active(enabled: bool, id: String = DEFAULT_ID) -> void:
 func _show_house() -> void:
 	var data: Dictionary = _buildings[building_id]
 	var size := Vector3(Building.size_of(data))
-	(_ghost.mesh as BoxMesh).size = size
+	(_ghost.mesh as BoxMesh).size = size + Vector3.ONE * 0.04  # sonst verschwände der Kasten eines Tors in der Mauer, in die es kommt
 	if _house != null:
 		_house.queue_free()
 	_house = Building.build_model(data.get("model", []))

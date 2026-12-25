@@ -36,7 +36,7 @@ class Driver extends "res://_schau/helfer.gd":
 				for d: int in [-3, -2, -1, 1, 2, 3]:  # davor und dahinter eben
 					var c: Vector3i = at + along * k + out * d; wa.set_block(c + Vector3i.DOWN, "dirt")
 					for h in 4: wa.remove(c + Vector3i.UP * h)
-			print("* Tor ", gate.get_aabb())
+			var tops: Array = wall.keys().map(func(c: Vector3i) -> int: return c.y - at.y); print("* Tor %s, die Mauer steht %d bis %d Blöcke höher als sein Fuß" % [gate.get_aabb(), tops.min(), tops.max() - 2])
 		for i in _env("LEUTE", 8): _put(w, v, "gatherer", Vector3(m.x + 3.5 + i % 7, m.y + 1.0, m.z + 3.5 + i / 7)); await _f(1)
 		p.global_position = Vector3(o) + Vector3(1.5, 8.0, 1.5); await _f(30)
 		var start: float = w._play_time; var next: float = 60.0; var maps: Dictionary = {}; var age: float = 0.0; var inside: Dictionary = {}; var passed: int = 0; var told: Dictionary = {}

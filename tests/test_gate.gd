@@ -66,11 +66,11 @@ func before_test() -> void:
 	add_child(ground)
 
 
-## Tor mit dem Durchgang über dem Ursprung: ungedreht (oder halb herum) läuft man in z hindurch, sonst in x.
-func _gate(turn: int = 0, as_site: bool = false, village: Village = _village) -> Building:
+## Tor mit dem Durchgang über dem Ursprung: ungedreht (oder halb herum) läuft man in z hindurch, sonst in x. foot: so hoch steht es.
+func _gate(turn: int = 0, as_site: bool = false, village: Village = _village, foot: int = 0) -> Building:
 	var gate: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 	add_child(gate)
-	gate.setup("gate", _gate_data, Vector3i(-2, 0, 0) if turn % 2 == 0 else Vector3i(0, 0, -2), as_site, village, turn)
+	gate.setup("gate", _gate_data, Vector3i(-2, foot, 0) if turn % 2 == 0 else Vector3i(0, foot, -2), as_site, village, turn)
 	village.buildings.append(gate)
 	return gate
 
@@ -193,6 +193,26 @@ func test_the_path_leads_through_the_own_gate_only() -> void:
 			path = Pathfinder.find_path(Vector3i(-5, 0, -5), goal, 0.8, _world.is_solid, Building.blocked_columns([gate], people))
 			assert_bool(Pathfinder.is_arrived(path[-1], goal, 0.8)).is_false()
 		gate.free()
+
+
+## Die Mauer läuft über einen Hügel, das Tor steht oben darin: Die eigenen Leute steigen hinauf und hindurch, auch nach der Karte des Tors.
+## Angreifer schlagen schon vom Fuß des Hügels aus darauf ein.
+func test_a_gate_on_a_hill() -> void:
+	for x: int in range(-30, 31):
+		for z: int in range(-2, 3):
+			_world.walls[Vector2i(x, z)] = 3 - absi(z) + (3 if z == 0 and (x < -2 or x > 1) else 0)
+	var gate: Building = _gate(0, false, _village, 3)
+	var goal := AABB(Vector3(0.5, 0, 7.5), Vector3.ZERO)
+	var houses: Dictionary = Building.blocked_columns([gate], _village)
+	var map: Pathfinder = Pathfinder.map_around(Vector3i(0, 3, 0), _world.is_solid, houses)
+	map.grow(2000)
+	for path: Array[Vector3i] in [Pathfinder.find_path(Vector3i(0, 0, -7), goal, 0.8, _world.is_solid, houses), map.way_between(Vector3i(0, 0, -7), goal, 0.8, houses)]:
+		assert_that(path[-1]).is_equal(Vector3i(0, 0, 7))
+		assert_bool(path.any(func(cell: Vector3i) -> bool: return cell.y == 3 and Vector2i(cell.x, cell.z) in gate._lane)).is_true()
+	var foe: Villager = _unit(_enemy, Vector3(0.5, 0, -1.2))
+	foe.order_attack(gate)
+	await _run(2.0)
+	assert_float(gate.health).is_less(600.0)
 
 
 ## Das Tor liegt auf der abgewandten Seite: weiter, als eine einzelne Suche reicht. Trotzdem gräbt sich keiner durch die eigene Mauer.
