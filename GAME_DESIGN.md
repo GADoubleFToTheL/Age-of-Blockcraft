@@ -198,7 +198,7 @@ Punkte gibt es durch:
   einem alten Spielstand mehrere hat, behält sie, und alle arbeiten. Eine neue geht erst, wenn keine mehr steht
 - **Seltenes:** Bronze und Eisen bringen einen halben Punkt, sobald sie im Dorf-Vorrat ankommen, Kristall einen ganzen (`research_value` in
   `items.json`). Stein, Holz, Lehm, Erde, Sand und Erze bringen nichts
-- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 25 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
+- **Meilensteine** (`data/milestones.json`): einmalige Punkte für 26 Ziele in drei Gruppen: Dorf (z. B. erstes Lager, Bronzezeit, zehn und vierzig
   Leute), Rohstoffe (z. B. erstes Kupfer, tausend Blöcke abgebaut), Kampf und Magie (z. B. erster Angriff abgewehrt, Anführer besiegt, fünfzig
   Gegner besiegt, Eisenrüstung, Verzauberung der Stufe III). Der Gegner bekommt sie nach denselben Regeln
 
@@ -488,6 +488,17 @@ Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behal
   Loch kann niemand wegnehmen, auch keine Rakete: „Hier würde Wasser einbrechen“. Ein Block im Wasser ist Weg oder Damm; nimmt man ihn weg, ist das Wasser
   wieder da. Fließendes Wasser, Schwimmen und Eimer gibt es bewusst nicht.
 - **Im und direkt am Wasser steht kein Haus,** und eine Fackel geht darin aus. Sammler graben weder am Ufer noch unter einem See.
+
+## 6k. Der Wachturm
+
+Kommt ein Angriff, während man im Stollen ist, soll zu Hause jemand aufpassen, ohne dass man selbst überflüssig wird. Alle Werte stehen bei `watchtower` in
+`data/buildings.json`.
+
+- **Woher:** die Forschung „Mauerwerk“ (Bronzezeit, nach „Baugerüst“). Er kostet 20 Holz und 60 Stein und braucht einen Platz im Dorf (siehe 2c).
+- **Was er tut:** Der Wächter in der Krone schießt alle zwei Sekunden einen Pfeil mit fünf Schaden auf den nächsten Angreifer in 14 Blöcken, den er sieht.
+  Auf Häuser schießt er nie, durch einen Berg auch nicht, und eine Baustelle ist noch unbesetzt. Wer weiterläuft, weicht dem Pfeil oft aus.
+- **Was er aushält:** 400 Leben. Er lässt sich reparieren, drehen und abreißen wie jedes Haus.
+- Das Gegner-Volk baut nach dem Eisenwerkzeug selbst einen. Wer dann sein Dorf angreift, kommt unter Beschuss.
 
 ## 7. Gegner
 

@@ -90,9 +90,31 @@ class Driver extends "res://_schau/helfer.gd":
 			if on == 1 and DisplayServer.get_name() != "headless": await _shot("kampf_%d" % part, 20)  # ein Drittel Sekunde nach der letzten Explosion: Wie viel verdeckt der Rauch?
 		Effects._node = effects
 		print("* Kampf: Rechnen ohne %.2f, mit %.2f ms je Spielschritt = %+.1f %% (± %.1f). Alle Fäden ohne %.1f, mit %.1f ms je Bild = %+.1f %% (± %.1f)" % (_more(sums) + _more(draws))); get_tree().quit(0)
+	## Was kosten zwölf Wachtürme bei 200 Leuten? PAARE-mal (Vorgabe 12) im Wechsel SEK Sekunden (Vorgabe 4) mit und ohne schießende Türme, zuerst ist kein
+	## Angreifer da, dann stehen 24 mitten im Dorf, denen nichts etwas anhat. Aufruf: TEIL=turm EXTRA="--headless --fixed-fps 60 --disable-render-loop".
+	func _tuerme(w: Node, p: Vector3i) -> void:
+		var tuerme: Array = []; var ticks: int = int(60.0 * _env("SEK", 4.0))
+		for wo: Vector2i in AiVillage.site_wishes(Vector2i(p.x, p.z), 40, 5):
+			if tuerme.size() < 12 and _haus(w, "watchtower", wo): tuerme.append(w._village.buildings.back())
+		var ranged: Dictionary = tuerme[0].data["ranged"]; print("* gebaut: %d Türme, %d Leute" % [tuerme.size(), w._village.units.size()])
+		for angreifer: int in [0, 24]:
+			for i: int in angreifer:
+				var turm: Node3D = tuerme[i % tuerme.size()]; var feind: Villager = _put(w, w._ai.village, "clubman", turm.global_position + Vector3(randf_range(-3.0, 3.0), 0.5, 3.0)); feind.health = 1e9; feind.max_health = 1e9
+			var sums: Array = [[], []]; await _f(200)
+			for part: int in 2 * int(_env("PAARE", 12.0)):
+				var on: int = [1, 0, 0, 1][part % 4]
+				for turm: Building in tuerme:
+					if on == 1: turm.data["ranged"] = ranged
+					else: turm.data.erase("ranged")
+				await _f(30); var from: int = Engine.get_physics_frames(); var cost: float = _cpu()
+				while Engine.get_physics_frames() - from < ticks: await get_tree().process_frame
+				sums[on].append((_cpu() - cost) / (Engine.get_physics_frames() - from))
+			print("* Zwölf Türme, %d Angreifer: ohne %.2f, mit %.2f ms je Spielschritt = %+.1f %% (± %.1f)" % ([angreifer] + _more(sums)))
 	func run() -> void:
 		if OS.get_environment("TEIL") == "kampf": await _kampf(); return
 		var w: Node = await _start("Normal", "Krieger"); GameSession.slot = 0; w._autosave_seconds = 0.0; var p := Vector3i(w._player.global_position.floor()); var z := Zeichnen.new(); w.add_child(z)
+		if OS.get_environment("TEIL") == "turm":
+			_dorf(w, Vector2i(p.x, p.z), 8, 25); _leute(w, "gatherer", 100, "wood"); _leute(w, "archer", 40); _leute(w, "swordsman", 60); await _settled(); await _tuerme(w, p); get_tree().quit(0); return
 		await _rate("Anfang", z); z.ms = 0.0
 		_dorf(w, Vector2i(p.x, p.z), 8, 25); await _settled()
 		_leute(w, "gatherer", 40, "wood"); _leute(w, "archer", 20); _leute(w, "swordsman", 20); await _f(200); await _rate("80 Einheiten", z); z.ms = 0.0
