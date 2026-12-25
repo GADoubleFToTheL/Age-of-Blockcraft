@@ -4,6 +4,16 @@ extends GdUnitTestSuite
 const WORLD: PackedScene = preload("res://scenes/world.tscn")
 
 
+## Schreibt mit, was die Engine als Fehler meldet: In Skripten fällt davon nichts auf, im Bericht des Spielers steht es.
+class Errors extends Logger:
+	var codes: Array[String] = []
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, _rationale: String, _editor_notify: bool, error_type: int,
+			_script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_ERROR:
+			codes.append(code)
+
+
 func before() -> void:
 	SaveGame.dir = "user://test_saves_world"
 	GameSession.slot = 1
@@ -874,8 +884,13 @@ func test_own_ovens_follow_the_class() -> void:
 func test_start_items_are_given_once() -> void:
 	GameSession.load_save = false
 	GameSession.class_id = "archer"
+	var errors := Errors.new()
+	OS.add_logger(errors)
 	var world: Node = WORLD.instantiate()
 	add_child(world)
+	await get_tree().process_frame
+	OS.remove_logger(errors)
+	assert_array(errors.codes).is_empty()  # der Bogen, gebaut und noch im selben Bild weggeworfen, meldete einen
 	var inventory: Inventory = world._player.inventory
 	assert_int(inventory.count("bow")).is_equal(1)
 	assert_int(inventory.count("arrow")).is_equal(32)

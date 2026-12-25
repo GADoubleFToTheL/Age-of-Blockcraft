@@ -160,6 +160,7 @@ func _ready() -> void:
 	var note: String = String(_mode.get("goal_text", ""))
 	if saved.is_empty() or String(header.get("class", "")) != _player.hero.class_id:  # neu, oder nachgewählt
 		var start_items: Dictionary = _player.hero.info("start_items", {})
+		_player.inventory.set_block_signals(true)  # erst am Ende melden: Ein Bogen, gebaut und im selben Bild weggelegt, gibt Fehler der Engine
 		for item_id: String in start_items:
 			var rest: int = _player.inventory.add(item_id, int(start_items[item_id]))
 			if rest > 0:
@@ -167,6 +168,8 @@ func _ready() -> void:
 				note = "Rucksack voll: Deine Start-Ausrüstung liegt im Dorf-Vorrat"
 		if not Equipment.ranged_of(_player.inventory.get_selected(), items).is_empty():
 			_player.inventory.select_empty()  # mit dem Bogen in der Hand schießt die Maustaste immer: So fiele kein Baum
+		_player.inventory.set_block_signals(false)
+		_player.inventory.changed.emit()
 	elif not incomplete:
 		missing = _missing(saved, items)
 	_branch = int(header.get("branch", 0)) if missing.is_empty() else randi()
@@ -281,7 +284,7 @@ func _surroundings() -> String:
 		return _around
 	var place: Vector3 = ears.global_position
 	var depth: float = _world_access.generator.get_height(floori(place.x), floori(place.z)) + 1.0 - place.y
-	if depth > float(_ambience["depth"][int(_around == "underground")]):
+	if depth > float(_ambience["depth"][int(_around == "underground")]) and not ears.is_in_group(Sounds.MAP_EARS):  # in der Karte sieht man von oben
 		return "underground"
 	for village: Village in _villages:
 		for building: Node3D in village.buildings:

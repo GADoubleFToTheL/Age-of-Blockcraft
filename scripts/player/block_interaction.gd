@@ -289,7 +289,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	var duration: float = mining_time(float(block.get("hardness", 0.0)),
 		_player.stat("mining_speed", _mining_speed, fits) * (1.0 if harvest else no_harvest_speed))
 	_set_progress(1.0 if duration <= 0.0 else _mining_progress + delta / duration)
-	Sounds.at(Sounds.of_block("hit", block), Vector3(position) + Vector3.ONE * 0.5, self)
+	Sounds.ui(Sounds.of_block("hit", block))  # nicht am Ort des Blocks: Neben zwanzig Leuten bei der Arbeit wäre kein Platz mehr dafür
 	if _mining_progress >= 1.0:
 		world.remove(position)
 		if not drop.is_empty():

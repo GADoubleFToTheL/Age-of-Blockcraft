@@ -114,7 +114,7 @@ Musik in `assets/music/`, alles CC0, nur im Ganzen leiser oder lauter gestellt (
 | The Field Of Dreams (`field_of_dreams`) | pauliuw | the-field-of-dreams |
 | Kampf: Medieval: Battle (`battle`) | RandomMind | medieval-battle |
 | Kampf: Battle Theme A (`battle_theme`) | cynicmusic | battle-theme-a |
-| Kampf: The Final Battle (`final_battle`, ab 0:48) | skrjablin | the-final-battle |
+| Kampf: The Final Battle (`final_battle`, ab 0:48) | skrjablin (in der Datei: Lars Johan Martin Nilsson) | the-final-battle |
 | Sieg: aus Medieval: Rejoicing (`won`) | RandomMind | medieval-rejoicing |
 | Niederlage: aus Medieval: Defeat Theme (`lost`) | RandomMind | medieval-defeat-theme |
 

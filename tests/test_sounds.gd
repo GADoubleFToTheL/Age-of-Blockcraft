@@ -147,6 +147,13 @@ func test_windows_map_and_bow_answer() -> void:
 		assert_array(_heard()).override_failure_message("Inventar auf der Maustaste: nicht " + sound).contains([sound])
 	Controls.apply({})
 	var player: Player = world._player
+	player._build_mode.set_active(true)
+	var ability := InputEventAction.new()
+	ability.action = "ability_1"
+	ability.pressed = true
+	player._handle_ability_input(ability)
+	assert_array(_heard()).contains(["denied"])  # beim Bauen gehen Fähigkeiten nicht, und das hört man
+	player._build_mode.set_active(false)
 	player.inventory.add("bow", 1)
 	player.inventory.select(range(9).filter(func(i: int) -> bool: return player.inventory.get_slot(i).get("item") == "bow")[0])
 	_heard()
@@ -353,7 +360,8 @@ func test_work_leaves_room_for_other_sounds() -> void:
 	var busy: int = _players().size()
 	assert_int(_node.get_child_count()).is_equal(int(_data["hit_wood"]["voices"]))
 	Sounds.at("explosion", Vector3.ZERO)
-	assert_array(_players()).has_size(busy + 1)
+	Sounds.ui("hit_wood")  # der eigene Schlag, auch neben zwanzig Leuten bei der Arbeit
+	assert_array(_players()).has_size(busy + 2)
 
 
 ## Schuss einer Einheit und eigener Schuss kurz nacheinander: beide sind zu hören, dazu die Explosion.
@@ -590,14 +598,17 @@ func test_where_you_listen_decides_the_surroundings() -> void:
 	house.setup("hut", GameData.load_json(GameData.BUILDINGS_PATH)["hut"], Vector3i(300, height, 0), false, world._village)
 	world._village.buildings.append(house)
 	# Tiefe des Ohrs unter der Oberfläche, Abstand zum Haus, was vorher war, was es jetzt ist
-	for case: Array in [[-1.6, 200, "", "outside"], [1.0, 200, "outside", "outside"], [2.0, 200, "outside", "outside"], [4.0, 200, "outside", "underground"],
-			[2.0, 200, "underground", "underground"], [1.0, 200, "underground", "outside"], [-1.6, 10, "outside", "village"], [-1.6, 20, "outside", "outside"],
+	for case: Array in [[-1.6, 200, "", "outside"], [0.4, 200, "outside", "outside"], [1.4, 200, "outside", "outside"], [2.4, 200, "outside", "underground"],
+			[1.4, 200, "underground", "underground"], [0.4, 200, "underground", "outside"], [-1.6, 10, "outside", "village"], [-1.6, 20, "outside", "outside"],
 			[-1.6, 20, "village", "village"], [-1.6, 30, "village", "outside"], [4.0, 10, "village", "underground"]]:
 		house.origin.x = case[1]
 		world._around = case[2]
 		player._place_head(Vector3(0.5, height + 1.0 - case[0] - player._eye_height, 0.5))
 		assert_str(world._surroundings()).override_failure_message("%s: nicht %s, sondern %s" % [case, case[3], world._surroundings()]).is_equal(case[3])
-	player._set_map_view(true)  # die Figur steht im Stollen, gehört wird über der Bildmitte
+	world._around = "underground"
+	player._set_map_view(true)  # die Figur steht im Stollen, gehört wird über der Bildmitte, auch wenn deren Ohr noch im Schacht hängt
+	assert_str(world._surroundings()).is_not_equal("underground")
+	world._player._map_view.global_position.y = height - 5.0
 	assert_str(world._surroundings()).is_not_equal("underground")
 
 

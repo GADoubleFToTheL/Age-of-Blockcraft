@@ -486,8 +486,9 @@ func _handle_ability_input(event: InputEvent) -> bool:
 	for i: int in Hero.ABILITY_SLOTS:
 		if event.is_action_pressed("ability_%d" % (i + 1)):
 			var problem: String = abilities.use(i + 1) if _ground_loaded and not is_building() else ""
-			if not problem.is_empty():
+			if not problem.is_empty() or is_building():
 				Sounds.ui("denied")
+			if not problem.is_empty():  # im Bau-Modus bleibt der Hinweis zum Bauen stehen
 				_hud.show_hint(problem)
 			return true
 	return false

@@ -39,7 +39,8 @@ Die Töne in assets/sounds/ wurden geschnitten, teils gemischt (z. B. Explosion 
   „Medieval: The Bard's Tale“ (medieval-the-bards-tale), „Fantasy: Lament for a Warrior's Soul“ (fantasy-lament-for-a-warriors-soul),
   „Medieval: Battle“ (medieval-battle), Sieg aus „Medieval: Rejoicing“ (medieval-rejoicing), Niederlage aus „Medieval: Defeat Theme“
   (medieval-defeat-theme); DST – „GrassLands Theme“ (grasslands-theme); cynicmusic – „Town Theme RPG“ (town-theme-rpg) und
-  „Battle Theme A“ (battle-theme-a); pauliuw – „The Field Of Dreams“ (the-field-of-dreams); skrjablin – „The Final Battle“ (the-final-battle)
+  „Battle Theme A“ (battle-theme-a); pauliuw – „The Field Of Dreams“ (the-field-of-dreams); skrjablin
+  (in der Datei: Lars Johan Martin Nilsson) – „The Final Battle“ (the-final-battle)
 
 === Godot Voxel Tools (godot_voxel) ===
 
