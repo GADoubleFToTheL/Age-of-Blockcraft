@@ -51,7 +51,7 @@ func _on_changed(pos: Vector3i) -> void:
 		_models.erase(pos)
 	if not torches.has(pos):
 		_add(pos, block_name)
-	if torches.has(pos + Vector3i.UP) and not _world.is_ground(pos):
+	if torches.has(pos + Vector3i.UP) and not _world.is_solid(pos):
 		_world.remove(pos + Vector3i.UP)
 
 

@@ -25,7 +25,7 @@ var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände
 var _forest: Forest
 var _lights: Lights
 var _daylight: Daylight
-var _night: float = 1.0  ## wie dunkel es im letzten Bild draußen war
+var _night: float = 1.0  ## wie dunkel es im letzten Bild draußen war. Bleibt stehen, solange „Es wird dunkel“ noch zu sagen ist
 var _told_dusk: bool = false  ## „Es wird dunkel“ stand schon da
 var _branch: int = 0  ## neu nach jedem Laden mit Verlust: Dieser Zweig ersetzt den vollen Stand nie
 var _game: int = randi()  ## Kennung dieses Spiels: daran merkt SaveGame, dass auf dem Platz vorher ein anderes lag
@@ -219,7 +219,6 @@ func _apply_options(settings: Dictionary) -> void:
 	_environment.fog_enabled = graphics["fog"]
 	_environment.ssao_enabled = graphics["ssao"]
 	_environment.glow_enabled = graphics["glow"]
-	_daylight.set_brightness(settings["display"]["night_brightness"])
 	Lights.set_distance(get_tree(), graphics["light_distance"])
 	var shadows: Dictionary = settings["shadow_levels"][graphics["shadows"]]
 	_sun.shadow_enabled = not shadows.is_empty()
@@ -228,6 +227,7 @@ func _apply_options(settings: Dictionary) -> void:
 			else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 		_sun.directional_shadow_max_distance = shadows["distance"]
 		RenderingServer.directional_shadow_atlas_set_size(int(shadows["size"]), true)
+	_daylight.set_brightness(settings["display"]["night_brightness"])  # zuletzt: rechnet gleich nach, auch ob die Sonne Schatten wirft
 
 
 ## Dunst: beginnt bei 55 % der Sichtweite und ist kurz vor ihrem Ende dicht – so sieht man den Rand der Welt nicht.
@@ -261,12 +261,13 @@ func _process(delta: float) -> void:
 		if _autosave_left <= 0.0:
 			_autosave_left = _autosave_seconds
 			save_game("auto")
-	if _night <= 0.1 and _daylight.night > 0.1 and not _told_dusk and _lights.torches.is_empty():
+	if _night <= 0.1 and _daylight.night > 0.1 and _daylight.night < 1.0 and not _told_dusk and _lights.torches.is_empty():
 		_told_dusk = _tell("Es wird dunkel. " + ("Fackeln (Holz über Stock) machen Licht." if _village.research.researched.has("fire")
 			else "Fackeln brauchen die Forschung „Feuer“."))
-	_night = _daylight.night
+	else:
+		_night = _daylight.night
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
-	var glow: float = smoothstep(0.15, 0.6, _night)  # in der Dämmerung gehen in den Dörfern die Lichter an
+	var glow: float = smoothstep(0.15, 0.6, _daylight.night)  # in der Dämmerung gehen in den Dörfern die Lichter an
 	for village: Village in _villages:
 		village.research.add_points(village.research_per_second() * delta)
 		if village.main_building != null:  # die Gegend ums Hauptlager erkunden, ein paar Spalten pro Bild

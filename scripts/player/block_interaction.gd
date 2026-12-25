@@ -370,18 +370,18 @@ func _place_selected() -> void:
 		return
 	var hit: VoxelRaycastResult = pointed_voxel(-1.0, true)
 	var solid: bool = _blocks[block_name].get("solid", true)
-	if hit == null or pointed_thing(hit) != null or _is_torch(hit.position) or _is_torch(hit.previous_position) \
+	if hit == null or pointed_thing(hit) != null or world.is_torch(hit.position) or world.is_torch(hit.previous_position) \
 			or (solid and block_overlaps_body(hit.previous_position, _player.get_body_aabb())):
 		Sounds.ui("denied")
 		return  # nichts im Blick, ein Gebäude, ein Feind oder eine Fackel steht davor, oder die Figur steht selbst dort
 	var cell: Vector3i = hit.previous_position
 	if not solid:
-		var foot: Variant = foot_below(cell, world)
+		var foot: Variant = foot_below(cell, world, _items)
 		if foot == null:
 			_refuse("Eine Fackel braucht festen Boden unter sich")
 			return
 		cell = foot
-		if _is_torch(cell) or _village.all_buildings().any(func(building: Building) -> bool: return building.get_aabb().has_point(Vector3(cell) + Vector3.ONE * 0.5)):
+		if world.is_torch(cell) or _village.all_buildings().any(func(building: Building) -> bool: return building.get_aabb().has_point(Vector3(cell) + Vector3.ONE * 0.5)):
 			_refuse("Hier steht schon etwas")  # auch vom Hang in das Haus davor gerutscht: Dort käme man nicht mehr an sie heran
 			return
 	elif _village.all_units().any(func(unit: Villager) -> bool: return block_overlaps_body(cell, unit.get_body_aabb().grow(-0.01))):
@@ -391,20 +391,15 @@ func _place_selected() -> void:
 	_inventory.remove_from_slot(_inventory.selected)
 
 
-## Wo eine Fackel stehen bleibt: hier oder bis zu SLIDE Blöcke darunter auf dem ersten Boden (vielleicht steht dort schon eine).
-## null = nirgends, auch nicht auf Laub und Stamm.
-static func foot_below(cell: Vector3i, in_world: WorldAccess) -> Variant:
+## Wo eine Fackel stehen bleibt: hier oder bis zu SLIDE Blöcke darunter auf dem ersten festen Block (vielleicht steht dort schon eine).
+## null = nirgends, auch nicht auf Laub.
+static func foot_below(cell: Vector3i, in_world: WorldAccess, items: Dictionary) -> Variant:
 	for i: int in SLIDE + 1:
-		if in_world.is_ground(cell + Vector3i.DOWN):
-			return cell
-		cell += Vector3i.DOWN
-		if in_world.is_solid(cell):
-			return null
+		var below: Vector3i = cell + Vector3i.DOWN
+		if in_world.is_solid(below):
+			return null if BuildMode.is_wild_plant(in_world.block_at(below), in_world.blocks, items) else cell
+		cell = below
 	return null
-
-
-func _is_torch(cell: Vector3i) -> bool:
-	return not _blocks.get(_block_name_at(cell), {}).get("solid", true)
 
 
 ## Das Stück in der Hand hat einmal gearbeitet; zerbricht es, kommt eine Meldung

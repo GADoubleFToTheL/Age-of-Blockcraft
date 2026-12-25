@@ -145,11 +145,13 @@ func test_it_stands_at_the_foot_of_the_wall() -> void:
 	assert_str(_place("torch")).is_equal("Hier steht schon etwas")
 	assert_int(_world._player.inventory.count("torch")).is_equal(1)
 	var high: Vector3i = _feet + Vector3i(0, 9, -3)  # freie Luft darunter
-	assert_that(BlockInteraction.foot_below(high, _access)).is_null()
+	assert_that(BlockInteraction.foot_below(high, _access, _world._player._interaction._items)).is_null()
 	_access.set_block(high + Vector3i.DOWN * 4, "dirt")
-	assert_that(BlockInteraction.foot_below(high, _access)).is_equal(high + Vector3i.DOWN * 3)
+	assert_that(BlockInteraction.foot_below(high, _access, _world._player._interaction._items)).is_equal(high + Vector3i.DOWN * 3)
 	_access.set_block(high + Vector3i.DOWN * 3, "leaves")
-	assert_that(BlockInteraction.foot_below(high, _access)).is_null()
+	assert_that(BlockInteraction.foot_below(high, _access, _world._player._interaction._items)).is_null()
+	_access.set_block(high + Vector3i.DOWN * 3, "log")  # ein Boden aus Holz trägt sie
+	assert_that(BlockInteraction.foot_below(high, _access, _world._player._interaction._items)).is_equal(high + Vector3i.DOWN * 2)
 	_world._player.inventory.remove_item("torch", 1)
 	for cell: Vector3i in [high + Vector3i.DOWN * 3, high + Vector3i.DOWN * 4]:
 		_access.remove(cell)
@@ -202,6 +204,21 @@ func test_torches_need_fire() -> void:
 	assert_str(Crafting.problem(recipes["torch"], "", research, _world._buildings_data)).is_empty()
 
 
+## Was aus dem Krater in den Rucksack kommt, gilt auch für sie: Sie darf nicht vorher umfallen, weil ihr Boden schon weg ist.
+func test_a_blast_brings_the_torch_back() -> void:
+	var cell: Vector3i = _feet + Vector3i(2, 0, -2)
+	_access.place(cell, "torch")
+	var player: Player = _world._player
+	Explosion.blast(_world, Vector3(cell) + Vector3(0.5, -0.5, 0.5), 0.0, {"crater": 1.1, "take": player._interaction.harvest}, player, _access, _world._village)
+	assert_dict(_world._lights.torches).is_empty()
+	assert_str(_access.block_at(cell + Vector3i.DOWN)).is_empty()
+	assert_int(player.inventory.count("torch")).is_equal(1)
+	player.inventory.remove_item("torch", 1)
+	player.inventory.remove_item("dirt", player.inventory.count("dirt"))
+	for offset: Vector3i in [Vector3i.ZERO, Vector3i.LEFT, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.BACK, Vector3i.DOWN]:
+		_access.set_block(cell + Vector3i.DOWN + offset, "dirt")
+
+
 ## Der Hinweis am Abend kommt einmal je Spielstart, und nur, solange keine Fackel steht.
 func test_the_evening_tells_about_torches() -> void:
 	var research: Research = _world._village.research
@@ -217,6 +234,15 @@ func test_the_evening_tells_about_torches() -> void:
 	_access.remove(_feet)
 	assert_str(evening.call()).is_equal("Es wird dunkel. Fackeln brauchen die Forschung „Feuer“.")
 	assert_str(evening.call()).is_empty()
+	_world._told_dusk = false
+	_world._daylight.hold(0.6)
+	_world._process(0.0)
+	for step: Array in [[0.7, true, ""], [0.72, false, "Es wird dunkel. Fackeln brauchen die Forschung „Feuer“."]]:  # der Bau-Hinweis geht vor, dann kommt er nach
+		hint.text = ""
+		_world._player._build_mode.active = step[1]
+		_world._daylight.hold(step[0])
+		_world._process(0.0)
+		assert_str(hint.text).is_equal(step[2])
 	_world._told_dusk = false
 	research.researched["fire"] = true
 	assert_str(evening.call()).is_equal("Es wird dunkel. Fackeln (Holz über Stock) machen Licht.")

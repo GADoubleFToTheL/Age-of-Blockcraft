@@ -165,6 +165,11 @@ func is_ground(pos: Vector3i) -> bool:
 	return not block_name.is_empty() and not bool(block.get("plant", false)) and bool(block.get("solid", true))
 
 
+## Steht hier eine Fackel? Sie hat keinen festen Körper ("solid" in blocks.json).
+func is_torch(pos: Vector3i) -> bool:
+	return not blocks.get(block_at(pos), {}).get("solid", true)
+
+
 ## Höhe (y) des ersten Blocks über dem Boden, von oben gesucht; Bäume zählen nicht als Boden.
 ## -1000, wenn nichts gefunden oder schon from_y im Boden liegt (dann wäre die Stelle in einem Hügel).
 func ground_y(x: int, z: int, from_y: int, depth: int = 64) -> int:

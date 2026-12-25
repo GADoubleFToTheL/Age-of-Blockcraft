@@ -26,7 +26,7 @@ void sky() {
 		cell += 0.32 + 0.36 * fract(chance * vec3(700.0, 1300.0, 2900.0)); // jeder woanders in seiner Zelle, sonst stünden sie in Reihen
 		float star = step(chance, 0.035) * clamp(1.0 - 3.2 * distance(EYEDIR * 70.0, cell), 0.0, 1.0);
 		COLOR = mix(COLOR, vec3(0.716, 0.831, 1.0), star * smoothstep(0.5, 1.0, night) * smoothstep(0.08, 0.28, up));
-		COLOR += light * light * pow(max(dot(EYEDIR, moon), 0.0), 60.0) * 0.12 * night; // Schein um den Mond
+		COLOR += light * light * pow(max(dot(EYEDIR, moon), 0.0), 60.0) * 0.12 * smoothstep(0.4, 0.9, night); // Schein um den Mond
 		vec3 right = normalize(cross(moon, vec3(0.0, 1.0, 0.0)));
 		vec2 place = vec2(dot(EYEDIR, right), dot(EYEDIR, cross(moon, right))) / 0.0803; // Durchmesser: 4,6 Grad
 		vec4 face = texture(moon_face, place + 0.5) * step(length(place), 0.5) * step(0.0, dot(EYEDIR, moon)); // hinter uns steht kein zweiter

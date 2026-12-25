@@ -40,6 +40,9 @@ class BlockWorld extends WorldAccess:
 	func has_collision(_pos: Vector3i) -> bool:
 		return true
 
+	func is_area_loaded(_area: AABB) -> bool:
+		return true
+
 
 func test_pick_item_takes_what_is_furthest_below_its_wish() -> void:
 	assert_str(WorkPlanner.pick_item(WANTED, {"wood": 30, "stone": 10, "clay": 15}, {}, {}, 10, ALL)).is_equal("stone")  # 25 % voll
@@ -258,14 +261,46 @@ func test_free_villager_digs_up_a_known_deposit() -> void:
 	assert_that(unit._find_target()).is_equal(Vector3i(5, -1, 0))  # erst das Gras darüber (der Stamm zählt nicht als Deckschicht)
 	world.cells.erase(Vector3i(5, -1, 0))
 	assert_that(unit._find_target()).is_equal(Vector3i(5, -2, 0))
-	world.cells[Vector3i(5, -1, 0)] = "torch"  # auch sie nicht: sonst nähme er sie dem Spieler weg
-	assert_that(unit._find_target()).is_equal(Vector3i(5, -2, 0))
+	world.cells[Vector3i(5, -1, 0)] = "torch"  # sie bliebe ohne Boden zurück: Dieses Vorkommen lässt er liegen
+	assert_that(unit._find_target()).is_null()
+	world.cells[Vector3i(5, -1, 0)] = "grass"
+	world.cells[Vector3i(5, 0, 0)] = "torch"  # ebenso auf der Deckschicht
+	assert_that(unit._find_target()).is_null()
+	world.cells.erase(Vector3i(5, 0, 0))
 	world.cells.erase(Vector3i(5, -1, 0))
 	var store: Building = _building(village, Vector3i(4, 0, -1), false)  # jetzt steht ein Gebäude darüber
 	assert_that(unit._find_target()).is_null()  # Lehm gibt es nur offen: keine Treppe dafür
 	village.buildings.erase(store)
 	world.cells.erase(Vector3i(5, -2, 0))  # abgebaut, der Planer weiß es noch nicht
 	assert_that(unit._find_target()).is_null()
+
+
+## Eine Treppe nimmt keiner Fackel den Boden: Dann beginnt er in einer anderen Richtung.
+func test_stairs_leave_torches_standing() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	for x: int in range(-20, 21):
+		for z: int in range(-20, 21):
+			world.cells[Vector3i(x, -1, z)] = "grass"
+	var village: Village = _village()
+	_building(village, Vector3i(-1, 0, -1), false)
+	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
+	for x: int in [7, 8, 9, 10]:  # über den ersten drei Stufen, erst über der vierten bleibt der Boden stehen
+		world.cells[Vector3i(x, 0, 0)] = "torch"
+		unit._quarry_count = 0  # die erste Richtung: +x
+		assert_bool(unit._start_quarry()).override_failure_message("Fackel bei %d" % x).is_equal(x == 10)
+		world.cells.erase(Vector3i(x, 0, 0))
+
+
+## Er war schon unterwegs, da hat jemand anderes an seinem Ziel gegraben und eine Fackel aufgestellt.
+func test_a_torch_at_the_target_stays() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	var unit: Villager = _unit(_village(), DIGGER, Vector3.ZERO, world)
+	world.cells = {Vector3i(3, 0, 0): "torch"}
+	unit._target = Vector3i(3, 0, 0)
+	unit._begin_mining(unit._target, Villager.State.WALK)
+	unit._mine(10.0)
+	assert_dict(world.cells).is_equal({Vector3i(3, 0, 0): "torch"})
+	assert_int(unit._state).is_not_equal(Villager.State.MINE)
 
 
 func test_free_villager_skips_a_deposit_he_cannot_get() -> void:

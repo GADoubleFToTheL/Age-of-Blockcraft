@@ -197,6 +197,11 @@ func test_the_figure_carries_a_light_underground() -> void:
 	clock._sun.shadow_enabled = false
 	clock._process(0.0)
 	assert_bool(clock._sun.visible).is_false()
+	var settings: Dictionary = GameData.load_game(GameData.SETTINGS_PATH).duplicate(true)
+	for shadows: String in ["fine", "off"]:  # im Esc-Menü umgestellt: gilt sofort, ohne dass das Spiel weiterläuft
+		settings["graphics"]["shadows"] = shadows
+		world._apply_options(settings)
+		assert_bool(clock._sun.visible).override_failure_message(shadows).is_equal(shadows == "fine")
 	cave.open = 1.0
 	clock._process(Daylight.FADE)
 	assert_bool(clock._lamp.visible).is_false()
