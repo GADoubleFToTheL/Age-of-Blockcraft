@@ -372,7 +372,7 @@ func test_a_choice_asks_before_it_is_final() -> void:
 	var tree: ResearchTree = await _open()
 	var upper: PictureButton = tree._tiles["scribes"]
 	var lower: PictureButton = tree._tiles["overseers"]
-	assert_array(tree._signs.keys()).is_equal(["scribes", "guards"])
+	assert_array(tree._signs.keys()).is_equal(["scribes", "guards", "recruits"])
 	var board: Label = tree._signs["scribes"]
 	assert_that(board.self_modulate).is_equal(WindowFrame.QUIET)  # die Bronzezeit kommt erst noch
 	research.age = 2

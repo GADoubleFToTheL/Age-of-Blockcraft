@@ -225,6 +225,54 @@ func test_queue_trains_one_after_the_other() -> void:
 	assert_array(TrainWindow.units_at("barracks", UNITS)).contains_exactly(["club", "spear"])
 
 
+## „Rekruten“ und „Garde“ gelten sofort, auch für die laufende Ausbildung und für Leute, die schon da sind, und nach dem Laden genauso.
+func test_the_last_choice_counts_at_once_and_for_everyone() -> void:
+	var techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
+	var ages: Dictionary = GameData.load_json(GameData.AGES_PATH)
+	var village := Village.new(99)
+	village.stock = {"wood": 500, "iron": 500}
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var barracks: Building = _barracks(village)
+	var foe: Villager = _unit(enemy, "gatherer", Vector3(1.2, 0, 0))
+	var soldier: Villager = _unit(village, "club", Vector3.ZERO, EmptyWorld.new(auto_free(VoxelTerrain.new())))
+	soldier.set_physics_process(false)
+	## So viel nimmt ein Schlag von ihm, so viel nimmt ihm ein Schlag mit 6.
+	var fight := func() -> Array:
+		foe.health = 100.0
+		soldier.health = 40.0
+		soldier._attack_left = 0.0
+		while foe.health == 100.0:
+			soldier.global_position = Vector3.ZERO
+			soldier._physics_process(0.1)
+		soldier.take_damage(6.0)
+		return [100.0 - foe.health, 40.0 - soldier.health]
+	for id: String in ["recruits", "elite"]:
+		var research := Research.new(techs, ages, ITEMS)
+		research.age = 5
+		research.points = 250.0
+		village.research = research
+		village.changed.emit()
+		barracks.train_queue.assign(["club", "club"])
+		var room: int = village.population_limit()
+		assert_float(barracks.train_seconds_left(UNITS)).is_equal(10.0)
+		assert_array(fight.call()).is_equal([4.0, 6.0])
+		assert_bool(research.research(id, village, null)).is_true()
+		var loaded := Research.new(techs, ages, ITEMS)
+		loaded.load_state(research.save_state())
+		for now: Research in [research, loaded]:
+			village.research = now
+			assert_int(village.population_limit() - room).is_equal(10 if id == "recruits" else 0)
+			assert_float(barracks.train_seconds_left(UNITS)).is_equal(5.0 if id == "recruits" else 10.0)
+			assert_array(fight.call()).is_equal([4.0, 6.0] if id == "recruits" else [5.0, 5.0])
+	village.research.researched = {"recruits": true}
+	assert_str(barracks.tick_training(4.5, UNITS)).is_empty()
+	assert_str(TrainWindow.queue_text(barracks.train_queue, barracks.train_seconds_left(UNITS), UNITS)).starts_with("In Ausbildung: Keule – noch 1 s")
+	assert_str(barracks.tick_training(0.5, UNITS)).is_equal("club")
+	assert_float(barracks.train_seconds_left(UNITS)).is_equal(5.0)  # der zweite beginnt von vorn
+	village.enemies.clear()
+
+
 func test_only_soldiers_take_the_attack_order() -> void:
 	var village := Village.new(5)
 	var enemy := Village.new(5)
