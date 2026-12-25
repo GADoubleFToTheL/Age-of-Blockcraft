@@ -25,7 +25,7 @@ Es füllt ein Fünftel bis ein Drittel des Blocks mit zwei bis vier Stücken, ni
 | Waldboden | `#66653f` | 0,04 | braune Nadelstreu, darauf Inseln aus runden Moospolstern. Beide sind gleich hell, sie trennt nur der Farbton |
 | Schnee | `#dee8ee` | 0,01 | wenige flache Wehen mit hellem Kamm und bläulichem Schatten, kein Glitzer. An Kanten hängen ein, zwei breite Wülste |
 | Stein | `#928d88` | 0,06 | kantige Platten übereinander, große laufen über die Blockecken, Fugen am Rand halb so dunkel |
-| Laub, Rinde | `#316f2f`, `#755440` | 0,10 und 0,15 | Blätter in drei Lagen, nur ein Büschel je Block voll im Licht; senkrechte Risse |
+| Laub, Rinde | `#417938`, `#755440` | 0,08 und 0,15 | Blätter in drei Lagen, nur ein Büschel je Block voll im Licht, die Tiefe nie fast schwarz: sonst stehen die Kronen als harte dunkle Klötze auf der Wiese; senkrechte Risse |
 | Tanne, verschneit | `#2c5f4d` | 0,10 | gezackte Zweige an brauner Rippe, der Schnee liegt auf dem oberen Drittel |
 | Pappel, Schirmbaum | `#578c42`, `#79864a` | 0,09 | helle Herzblätter an hängenden Stielen; kleine ledrige Blätter in dichten Büscheln |
 | Holz (Schnitt) | `#b3865a` | 0,22 | Jahresringe |
@@ -35,7 +35,7 @@ Es füllt ein Fünftel bis ein Drittel des Blocks mit zwei bis vier Stücken, ni
 | Fachwerk | `#9f8468` | 0,44 | dunkle Balken um Putz, die Strebe je Fassung andersherum: Im Schachbrett ergeben sie große V |
 | Ziegel | `#965a48` | 0,20 | fünf Reihen ungleich langer Ziegel, helle Fugen, ab und zu ein dunkel gebrannter |
 | Bruchstein | `#9e9483` | 0,11 | wenige große, viele kleine Feldsteine, der Mörtel ist heller als sie |
-| Stroh, oben | `#ad8847`, `#aa8546` | 0,09 | hängende Strähnen in zwei Lagen mit spitzen Fransen; oben liegende Bündel unter zwei Haselruten |
+| Stroh, oben | `#ac8747`, `#aa8546` | 0,09 | hängende Strähnen in zwei Lagen mit spitzen Fransen; oben liegende Bündel unter zwei Haselruten |
 | Schindeln | `#7d543c` | 0,13 | vier Reihen, ungleich breit, unten rund abgenutzt, ab und zu eine graue |
 | Pflaster | `#999187` | 0,12 | kleine Kopfsteine in Bögen, die Fugen dunkel und sandig |
 

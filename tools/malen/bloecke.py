@@ -493,8 +493,8 @@ def leaf(s, x, y, angle, length, width, bend, colour, line, split, rib=True):
 def lch(lightness, chroma, hue): return np.array([lightness, chroma * np.cos(np.radians(hue)), chroma * np.sin(np.radians(hue))])
 
 
-FOLIAGE = [lch(0.396, 0.088, 150), lch(0.462, 0.110, 146), lch(0.528, 0.129, 142), lch(0.545, 0.128, 139)]  # Laub von der Tiefe (kühl) nach vorne (warm)
-SUNLIT = lch(0.593, 0.142, 137)  # nur ein Büschel je Block: Sind alle vorderen so hell, verschwimmen die Kanten der Baumkrone
+FOLIAGE = [lch(0.448, 0.090, 148), lch(0.505, 0.108, 144), lch(0.558, 0.124, 140), lch(0.574, 0.124, 137)]  # Laub von der Tiefe (kühl) nach vorne (warm)
+SUNLIT = lch(0.616, 0.136, 135)  # nur ein Büschel je Block: Sind alle vorderen so hell, verschwimmen die Kanten der Baumkrone
 
 
 def twig(q, own):
