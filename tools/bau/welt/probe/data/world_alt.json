@@ -1,0 +1,8 @@
+{
+	"trees": {
+		"chance": 0.6,
+		"regrow_seconds": 240,
+		"grow_seconds": 20,
+		"village_clearance": 6
+	}
+}
