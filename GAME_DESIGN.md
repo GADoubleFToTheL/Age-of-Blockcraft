@@ -201,6 +201,9 @@ Der Baum ordnet sich selbst aus `techs.json` an (Voraussetzungen links, Zeitalte
 - Die passende Art baut schneller ab. Stein und Erz geben nur mit einer Spitzhacke ab der nötigen Stufe etwas her;
   sonst dauert es lange und es gibt nichts.
 - Wer mitten im Abbauen ein anderes Feld der Schnellleiste wählt, fängt den Block von vorn an.
+- In der Ich-Sicht sieht man immer die eigene Hand im Ärmel der Klasse, auch wenn sie leer ist. Sie wippt im Takt der Schritte, bleibt beim Springen zurück,
+  federt beim Landen und stößt beim Schuss zurück. Die Kamera wackelt dabei nie.
+- Von außen haben Sprung und Fall je eine eigene Haltung, bei der Figur und bei allen Leuten. Eine Stufe hinunter zählt nicht als Fall.
 - Für die Figur zählt das Werkzeug in der Hand. Für Dorfbewohner und das Gegner-Volk zählt weiter die Forschung.
 
 **Haltbarkeit.** Jeder abgebaute Block und jeder Schlag nutzt das Stück in der Hand ab (`durability` in

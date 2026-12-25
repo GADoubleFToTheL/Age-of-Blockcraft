@@ -42,6 +42,22 @@ Alles wirkt sofort und ist beim nächsten Start noch da.
 - "Vorgabe wiederherstellen" setzt nur die Seite zurück, die gerade offen ist.
 - Wechselst du zu einem anderen Programm (Alt+Tab), wartet das Spiel im Menü.
 
+DEINE HAND (neu)
+----------------
+- Du siehst jetzt immer deine eigene Hand, im Ärmel deiner Klasse. Sie hält
+  Werkzeug, Schwert, Bogen, Schusswaffe oder Block.
+- Sie geht mit: Sie wippt beim Laufen, bleibt beim Springen zurück und federt
+  beim Landen. Das Bild selbst wackelt nie, das Fadenkreuz bleibt ruhig.
+- Mit Taste V siehst du dich von außen: Im Sprung und im Fall hat deine Figur
+  jetzt eine eigene Haltung, deine Leute auch.
+
+TREFFER SIEHT MAN JETZT (neu)
+-----------------------------
+- Wer getroffen wird, blitzt kurz auf und zuckt weg, Freund und Feind.
+- Wer besiegt ist, kippt um, liegt kurz da und verblasst.
+- Wirst du selbst getroffen, wird der Bildrand kurz rot. Das Bild wackelt nicht.
+- Wirst du besiegt, wird es kurz schwarz. Danach stehst du an deinem Lager.
+
 TAGESZEITEN UND DUNKLE STOLLEN (neu)
 ------------------------------------
 - Die Sonne wandert: Ein Tag dauert 15 Minuten. Er beginnt golden am Morgen,

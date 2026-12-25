@@ -20,8 +20,8 @@ const GRIPS: Dictionary[String, Array] = {  ## Art -> Ort des Gegenstands, Drehu
 	"empty": [Vector3.ZERO, Vector3.ZERO, Vector3(0.0, 0.02, -0.02), Vector3(-0.38, 0.42, -0.82), 10.0],
 	"thing": [Vector3(0.0, 0.045, 0.0), Vector3.ZERO, Vector3(0.03, -0.08, 0.03), Vector3(-0.38, 0.42, -0.82), 10.0],
 	"tool": [Vector3(0.09, -0.09, -0.10), Vector3(-25.0, 50.0, 0.0), Vector3.ZERO, Vector3(-0.42, 0.42, -0.80), 15.0],
-	"bow": [Vector3(0.06, 0.0, -0.28), Vector3(-10.0, 55.0, -5.0), Vector3(0.028, 0.0, 0.0), Vector3(-0.22, 0.55, -0.80), 0.0],
-	"gun": [Vector3(0.0, 0.0, -0.20), Vector3.ZERO, Vector3(0.03, -0.03, 0.07), Vector3(-0.25, 0.42, -0.87), 0.0]}
+	"bow": [Vector3(0.06, 0.0, -0.28), Vector3(-10.0, 55.0, -5.0), Vector3(0.10, 0.0, 0.09), Vector3(-0.22, 0.55, -0.80), 0.0],
+	"gun": [Vector3(0.0, 0.0, -0.20), Vector3.ZERO, Vector3(0.0, -0.05, 0.17), Vector3(-0.25, 0.42, -0.87), 0.0]}
 const SWING_MOVE := Vector3(-0.2, 0.07, -0.08)  ## ein Hieb bewegt die Hand so weit zum Fadenkreuz hin …
 const SWING_TURN := Vector3(-60.0, 30.0, 0.0)  ## … und kippt sie dabei nach vorn (Grad)
 const LEAP_SECONDS: float = 0.4  ## so lange trägt ein Ausweichsprung
