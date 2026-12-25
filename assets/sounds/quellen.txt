@@ -233,6 +233,9 @@ swing_3             eigene Arbeit (berechnet)
 throw_1             B sfx100v2_air_03.ogg
 throw_2             B sfx100v2_air_03.ogg
 tool_broken         B sfx100v2_wood_03.ogg
+trade_1             E dropLeather.ogg + G Fantozzi-SandL1.ogg + D item_coins_02.ogg
+trade_2             E cloth3.ogg + G Fantozzi-SandR2.ogg + D item_coins_03.ogg
+trade_3             E cloth1.ogg + G Fantozzi-SandL3.ogg + D item_coins_01.ogg
 underground         eigene Arbeit (berechnet, tools/klang/umgebung.py)
 unit_died_1         A hit_03.ogg + E cloth1.ogg + J 1yell7.ogg + A slam_02.ogg
 unit_died_2         A hit_04.ogg + E cloth2.ogg + J yell3.ogg + A slam_02.ogg
