@@ -176,18 +176,25 @@ static func _mesh_of(model: String) -> Mesh:
 	return mesh
 
 
-## Ein Block mit eigenem Shader. Ist er nicht fest, gehen Figuren und Strahlen hindurch.
-static func _clear_cube(block_id: String, block: Dictionary) -> VoxelBlockyModelCube:
+## Ein Block mit eigenem Shader. Ist er nicht fest, gehen Figuren und Strahlen hindurch. Ein niedriger ist ein Netz: Beim Würfel zählt die Oberseite
+## auch tiefer als Außenseite und fehlte unter jedem Block darüber, unter einer Brücke läge ein trockenes Loch.
+static func _clear_cube(block_id: String, block: Dictionary) -> VoxelBlockyModel:
 	var look: String = block["material"]
 	var material := ShaderMaterial.new()
 	material.shader = load(TILE_DIR + look + ".gdshader")
 	material.set_shader_parameter("painting", load(TILE_DIR + look + ".png"))
 	material.render_priority = CLEAR[look] - 3  # erst das Wasser, dann das Glas: So sieht man den See durchs Fenster
-	var cube := VoxelBlockyModelCube.new()
+	var cube: VoxelBlockyModel = VoxelBlockyModelMesh.new() if block.has("height") else VoxelBlockyModelCube.new()
+	if cube is VoxelBlockyModelMesh:
+		var box := BoxMesh.new()
+		box.size.y = block["height"]
+		var surface := SurfaceTool.new()
+		surface.append_from(box, 0, Transform3D(Basis.IDENTITY, Vector3(0.5, box.size.y / 2.0, 0.5)))
+		cube.mesh = surface.commit()
+	else:
+		cube.atlas_size_in_tiles = Vector2i.ONE  # eine Seite zeigt das ganze Bild
 	cube.resource_name = block_id
 	cube.color = Color(block["color"])
-	cube.height = block.get("height", 1.0)
-	cube.atlas_size_in_tiles = Vector2i.ONE  # eine Seite zeigt das ganze Bild
 	cube.transparency_index = CLEAR[look]
 	cube.set_material_override(0, material)
 	if not block.get("solid", true):

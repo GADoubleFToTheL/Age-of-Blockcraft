@@ -192,6 +192,16 @@ func is_water(pos: Vector3i) -> bool:
 	return pos.y == generator.water and block_at(pos) == "water"
 
 
+## Nach so vielen Blöcken taucht, wer von hier in diese Richtung geht, in einen See ein; INF = nie.
+func way_to_water(from: Vector3, direction: Vector3) -> float:
+	var top: float = generator.water + 1.0  # knapp über der Oberfläche
+	if direction.y >= 0.0 or from.y <= top:
+		return INF
+	var way: float = (top - from.y) / direction.y
+	var at: Vector3 = from + direction * way
+	return way if is_water(Vector3i(floori(at.x), generator.water, floori(at.z))) else INF
+
+
 ## So viel vom Tempo bleibt jemandem, dessen Füße hier sind ("speed" in blocks.json): Im Wasser watet er, auch wenn er gerade hochspringt.
 func wading(feet: Vector3) -> float:
 	var cell := Vector3i((feet + Vector3.UP * 0.1).floor())

@@ -18,6 +18,7 @@ signal attack_charge_changed(charge: float)  ## 0.0 (gerade zugeschlagen) … 1.
 
 const NO_CELL: Vector3i = Vector3i(0, -100000, 0)
 const NEEDS_FLOOR: String = "%s braucht festen Boden unter sich"  ## Fackel oder Laterne an einer Hauswand oder auf Laub
+const QUIET: float = 0.7  ## so lange heißt es nicht „geht nicht“, nachdem das Wasser nachlief: Die Maustaste ist nur noch nicht losgelassen
 const SLIDE: int = 3  ## so viele Blöcke rutscht eine Fackel an der Wand hinunter, auf die man zeigt
 const DRAW: float = 0.35  ## nach diesem Teil der Pause zwischen zwei Schüssen spannt die Figur den Bogen neu
 const MUZZLE := Vector3(0.22, -0.2, -0.6)  ## Mündung der Waffe, vom Kopf aus gesehen
@@ -50,6 +51,7 @@ var _charge: float = 1000.0  ## Sekunden seit dem letzten Schlag oder Schuss (am
 var _shown_charge: float = 1.0
 var _trigger_used: bool = false  ## bei diesem Halten ist schon ein Schuss gefallen
 var _refused: bool = false  ## bei diesem Halten hieß es schon „geht nicht“
+var _since_flood: float = QUIET  ## Sekunden, seit hier Wasser nachlief, siehe QUIET
 var _lucky: bool = false  ## Glück-Wurf für den Block, der gerade abgebaut wird
 var _cursor: MeshInstance3D
 var _cracks: MeshInstance3D  ## Risse auf dem Block, sie wachsen mit dem Abbau …
@@ -127,6 +129,7 @@ static func get_drop(block_data: Dictionary) -> Dictionary:
 func _process(delta: float) -> void:
 	if _terrain_tool == null:
 		return
+	_since_flood += delta
 	_cracks_left -= delta
 	_cracks.visible = _cracks_left > 0.0
 	var aiming: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not _player.is_building()
@@ -160,6 +163,7 @@ func _process(delta: float) -> void:
 	elif not Input.is_action_pressed("mine"):
 		_mine_locked = false
 		_refused = false
+		_since_flood = QUIET  # ein neuer Klick bekommt gleich seine Antwort
 		_building_hold = false
 		_trigger_used = false
 	if _mine_locked or not Input.is_action_pressed("mine"):
@@ -286,7 +290,8 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	var block: Dictionary = _blocks.get(_block_name_at(position), {})
 	var problem: String = _dig_problem(position, block)
 	if not problem.is_empty():
-		_refuse(problem)
+		if _since_flood >= QUIET:
+			_refuse(problem)
 		_set_progress(0.0)
 		return
 	var held: Dictionary = _inventory.get_selected()
@@ -317,6 +322,8 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		Effects.chips(_cursor.transform * AABB(Vector3.ZERO, Vector3.ONE), _head.global_position, block, 4 if fits else 2)
 	if _mining_progress >= 1.0:
 		world.remove(position)
+		if world.is_water(position):
+			_since_flood = 0.0  # jetzt zeigt man auf den Grund des Sees
 		if _village != null:
 			_village.count("block")
 		if not drop.is_empty():
@@ -339,7 +346,9 @@ func _refuse(text: String) -> void:
 
 ## Warum dieser Block stehen bleibt; "" = er darf weg.
 func _dig_problem(cell: Vector3i, block: Dictionary) -> String:
-	return "Hier würde Wasser einbrechen" if world.flood_of(cell) == null else _age_problem(block)
+	if world.flood_of(cell) != null:
+		return _age_problem(block)
+	return "Hier würde Wasser einbrechen" + (": Die Grube ist zu groß oder zu tief" if cell.y == world.generator.water else "")
 
 
 ## Z. B. „Kupfererz: Ab Bronzezeit“; "" = in diesem Zeitalter abbaubar.

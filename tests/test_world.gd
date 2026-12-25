@@ -41,11 +41,40 @@ func test_block_without_picture_keeps_its_colour() -> void:
 func test_glass_is_a_clear_wall() -> void:
 	var library: VoxelBlockyLibrary = BlockLibrary.build(GameData.load_json(GameData.BLOCKS_PATH))
 	var glass := library.models[library.get_model_index_from_resource_name("glass")] as VoxelBlockyModelCube
-	var water := library.models[library.get_model_index_from_resource_name("water")] as VoxelBlockyModelCube
+	var water: VoxelBlockyModel = library.models[library.get_model_index_from_resource_name("water")]
 	assert_int(glass.collision_mask).is_equal(1)
 	assert_bool(glass.is_mesh_collision_enabled(0)).is_true()
 	assert_that(glass.atlas_size_in_tiles).is_equal(Vector2i.ONE)
 	assert_int(glass.get_material_override(0).render_priority).is_greater(water.get_material_override(0).render_priority)
+
+
+## Auch unter einem Block direkt über dem See bleibt die Oberfläche, sonst läge unter jeder Brücke ein trockenes Loch. Zwischen zwei
+## Wasserblöcken steht keine Wand.
+func test_the_lake_goes_on_under_a_bridge() -> void:
+	var library: VoxelBlockyLibrary = BlockLibrary.build(GameData.load_json(GameData.BLOCKS_PATH))
+	var mesher := VoxelMesherBlocky.new()
+	mesher.library = library
+	var voxels := VoxelBuffer.new()
+	voxels.create(5, 5, 5)
+	var cells: Dictionary[Vector3i, String] = {Vector3i(1, 1, 1): "water", Vector3i(2, 1, 1): "water", Vector3i(1, 2, 1): "planks"}  # gezeichnet wird ab (1, 1, 1)
+	for cell: Vector3i in cells:
+		voxels.set_voxel_v(library.get_model_index_from_resource_name(cells[cell]), cell, VoxelBuffer.CHANNEL_TYPE)
+	var mesh: Mesh = mesher.build_mesh(voxels, [])
+	var water: Material = library.models[library.get_model_index_from_resource_name("water")].get_material_override(0)
+	var faces: Array[int] = [0, 0, 0]  # oben links, oben rechts, dazwischen
+	for i: int in mesh.get_surface_count():
+		if mesh.surface_get_material(i) != water:
+			continue
+		var arrays: Array = mesh.surface_get_arrays(i)
+		for k: int in (arrays[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3:
+			var middle := Vector3.ZERO
+			for corner: int in 3:
+				middle += arrays[Mesh.ARRAY_VERTEX][arrays[Mesh.ARRAY_INDEX][k * 3 + corner]] / 3.0
+			if is_equal_approx(middle.y, 0.85):
+				faces[int(middle.x > 1.0)] += 1
+			elif is_equal_approx(middle.x, 1.0):
+				faces[2] += 1
+	assert_array(faces).is_equal([2, 2, 0])
 
 
 func test_block_faces_come_from_the_data() -> void:
