@@ -38,9 +38,9 @@ func test_a_tile_says_why_it_is_locked_and_what_is_done() -> void:
 	assert_bool(tile.disabled or tile.note.visible or tile._badge.texture != null).is_false()
 
 
-## Kein Name und kein Preis ragt aus seiner Kachel: 110 breit in der Bauleiste, 132 beim Ausbilden.
+## Kein Name und kein Preis ragt aus seiner Kachel, in der Bauleiste und beim Ausbilden (132 breit).
 func test_every_name_and_price_fits_its_tile() -> void:
-	for file: Array in [[GameData.BUILDINGS_PATH, 110.0], [GameData.UNITS_PATH, 132.0]]:
+	for file: Array in [[GameData.BUILDINGS_PATH, Hud.TILE.x], [GameData.UNITS_PATH, 132.0]]:
 		var entries: Dictionary = GameData.load_json(file[0])
 		for id: String in entries:
 			var tile: PictureButton = auto_free(PictureButton.new(null, entries[id]["name"], Vector2(file[1], 100), 48.0))
