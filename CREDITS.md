@@ -99,7 +99,7 @@ Welche Datei aus welcher Aufnahme entstand, steht einzeln in `assets/sounds/quel
   „Interface Sounds“ (https://opengameart.org/content/interface-sounds)
 - Vogelstimmen (`outside`): aus „Birds and Wind Ambient“ von Spring, Vögel von isaiah658, syncopika und pauliuw
   (https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth)
-- Wind, Grillen, Höhle und Feuer in den Schleifen der Umgebung (`outside`, `night`, `underground`, `village`): eigene Arbeit, berechnet
+- Wind, Grillen, Höhle und Feuer in den Schleifen der Umgebung (`outside`, `night`, `underground`, `village`) und das Summen des Portals (`portal_hum`): eigene Arbeit, berechnet
 - Schritte auf Erde, Stein, Sand und Schnee, Graben im Sand: Fantozzi, aufbereitet von qubodup
   (https://opengameart.org/content/fantozzis-footsteps-grasssand-stone)
 

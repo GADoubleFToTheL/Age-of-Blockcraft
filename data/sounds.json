@@ -107,6 +107,7 @@
 	"night": {"files": ["night"], "volume": -15, "loop": true},
 	"underground": {"files": ["underground"], "volume": -14, "loop": true},
 	"village": {"files": ["village"], "volume": -14, "loop": true},
+	"portal_hum": {"files": ["portal_hum"], "volume": -10, "loop": true},
 	"won": {"files": ["won"], "volume": -3, "stops_music": true},
 	"lost": {"files": ["lost"], "volume": -3, "stops_music": true}
 }
