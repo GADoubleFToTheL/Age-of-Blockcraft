@@ -107,7 +107,7 @@
 		"points": 50,
 		"cost": { "stone": 80, "clay": 20 },
 		"requires": ["scaffolding"],
-		"description": "Der Wachturm schießt auf Angreifer.",
+		"description": "Der Wachturm schießt auf Angreifer, durch das Tor kommen nur du und deine Leute.",
 		"effects": []
 	},
 	"scribes": {

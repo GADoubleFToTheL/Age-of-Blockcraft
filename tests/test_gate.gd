@@ -1,0 +1,296 @@
+extends GdUnitTestSuite
+## Tor: Das eigene Volk geht hindurch, alle anderen stehen davor. Niemand klemmt fest, und eine Mauer mit Tor sperrt die eigenen Leute nicht aus.
+
+const FRAME: float = 1.0 / 60.0
+const SOLDIER: Dictionary = {"health": 40.0, "speed": 4.0, "damage": 4.0, "sight": 12.0}
+const CARRIER: Dictionary = {"health": 25.0, "speed": 4.0, "jobs": {"stone": {}}}
+
+
+## Flaches Gelände: fester Boden unter y = 0, dazu Mauern (Spalte -> Höhe). Merkt sich, was jemand abbaut.
+class FlatWorld extends WorldAccess:
+	var walls: Dictionary = {}
+	var dug: Array[Vector3i] = []
+
+	func _init(terrain: VoxelTerrain) -> void:
+		super(terrain, null, {}, WorldGenerator.new())
+
+	func is_solid(pos: Vector3i) -> bool:
+		return pos.y < 0 or (pos.y < int(walls.get(Vector2i(pos.x, pos.z), 0)) and pos not in dug)
+
+	func block_at(pos: Vector3i) -> String:
+		return "stone" if is_solid(pos) else ""
+
+	func raycast(_from: Vector3, _direction: Vector3, _max_distance: float, _through_trees: bool = false) -> VoxelRaycastResult:
+		return null
+
+	func is_loaded(_pos: Vector3i, _radius: int = 2) -> bool:
+		return true
+
+	func has_collision(_pos: Vector3i) -> bool:
+		return true
+
+	func is_torch(_pos: Vector3i) -> bool:
+		return false
+
+	func is_water(_pos: Vector3i) -> bool:
+		return false
+
+	func wading(_feet: Vector3) -> float:
+		return 1.0
+
+	func remove(pos: Vector3i) -> void:
+		dug.append(pos)
+
+
+var _world: FlatWorld
+var _village: Village
+var _enemy: Village
+var _gate_data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)["gate"]
+
+
+func before_test() -> void:
+	_world = FlatWorld.new(auto_free(VoxelTerrain.new()))
+	_village = Village.new(50)
+	_village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
+	_enemy = Village.new(50)
+	_enemy.is_foe = true
+	_village.enemies = [_enemy]
+	_enemy.enemies = [_village]
+	var ground: StaticBody3D = auto_free(StaticBody3D.new())
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3(200, 1, 200)
+	shape.shape = box
+	ground.add_child(shape)
+	ground.position.y = -0.5
+	add_child(ground)
+
+
+## Tor mit dem Durchgang über dem Ursprung: ungedreht (oder halb herum) läuft man in z hindurch, sonst in x.
+func _gate(turn: int = 0, as_site: bool = false, village: Village = _village) -> Building:
+	var gate: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(gate)
+	gate.setup("gate", _gate_data, Vector3i(-2, 0, 0) if turn % 2 == 0 else Vector3i(0, 0, -2), as_site, village, turn)
+	village.buildings.append(gate)
+	return gate
+
+
+func _unit(village: Village, at: Vector3, data: Dictionary = SOLDIER) -> Villager:
+	var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+	add_child(unit)
+	unit.set_physics_process(false)  # die Zeit läuft nur in _run
+	unit.global_position = at
+	unit.setup(data, "", _world, village)
+	village.units.append(unit)
+	return unit
+
+
+## Lässt die Zeit laufen, alle Schritte in einem Bild.
+func _run(seconds: float) -> void:
+	await get_tree().physics_frame
+	for i: int in roundi(seconds / FRAME):
+		Pathfinder._frame = -1  # in jedem Schritt darf wieder einer einen Weg suchen
+		for village: Village in [_village, _enemy]:
+			for unit: Villager in village.units:
+				unit._physics_process(FRAME)
+			for building: Building in village.buildings:
+				building.tick_gate(FRAME)
+
+
+## Schiebt den Körper geradeaus gegen das, was dort ist. Gibt zurück, wie weit er in diese Richtung gekommen ist (0 = Mitte des Tors).
+func _push(body: CharacterBody3D, way: Vector3) -> float:
+	await get_tree().physics_frame
+	for i: int in 90:
+		body.velocity = way * 4.0
+		body.move_and_slide()
+	return body.global_position.dot(way)
+
+
+## Mauerring um den Hof hinter dem Tor, 31 Blöcke im Quadrat und 3 hoch.
+func _ring() -> void:
+	for i: int in range(-15, 16):
+		for column: Vector2i in [Vector2i(i, 0), Vector2i(i, 30), Vector2i(-15, i + 15), Vector2i(15, i + 15)]:
+			_world.walls[column] = 3
+	for x: int in range(-2, 2):
+		_world.walls.erase(Vector2i(x, 0))
+
+
+func test_only_the_own_people_walk_through_however_it_is_turned() -> void:
+	var third := Village.new(5)  # Räuber: ein drittes Volk, der Figur feindlich
+	third.is_foe = true
+	for turn: int in 4:
+		var gate: Building = _gate(turn)
+		for way: Vector3 in [Vector3.BACK, Vector3.FORWARD] if turn % 2 == 0 else [Vector3.RIGHT, Vector3.LEFT]:
+			var start: Vector3 = way * -3.0 + way.cross(Vector3.UP) * 0.5
+			var told: String = "%d-mal gedreht, Richtung %s" % [turn, way]
+			assert_float(await _push(_unit(_village, start), way)).override_failure_message(told + ": eigene Leute kommen nicht durch").is_greater(2.0)
+			assert_float(await _push(_unit(_enemy, start), way)).override_failure_message(told + ": der Gegner ist durch").is_less(0.5)
+			assert_float(await _push(_unit(third, start), way)).override_failure_message(told + ": der Räuber ist durch").is_less(0.5)
+			assert_float(await _push(_unit(_village, start + way.cross(Vector3.UP)), way)).override_failure_message(told + ": durch den Pfeiler").is_less(0.5)
+		gate.free()
+
+
+func test_a_gate_of_the_enemy_is_closed_for_the_player() -> void:
+	_gate(0, false, _enemy)
+	assert_float(await _push(_unit(_enemy, Vector3(0.5, 0, -3)), Vector3.BACK)).is_greater(2.0)
+	assert_float(await _push(_unit(_village, Vector3(0.5, 0, -3)), Vector3.BACK)).is_less(0.0)
+
+
+func test_a_site_is_closed_for_everyone_until_it_is_finished() -> void:
+	var gate: Building = _gate(0, true)
+	var own: Villager = _unit(_village, Vector3(0.5, 0, -3))
+	assert_float(await _push(own, Vector3.BACK)).is_less(0.0)
+	assert_bool(Building.blocked_columns([gate], _village).values().all(func(heights: Vector2i) -> bool: return heights.x == 0)).is_true()
+	gate.add_work(15.0)  # fertig, während er davorsteht
+	assert_float(await _push(own, Vector3.BACK)).is_greater(2.0)
+	gate.load_state({"progress": 0.5})  # ein Spielstand von mitten im Bau
+	assert_float(await _push(own, Vector3.FORWARD)).is_less(-1.0)
+
+
+## Fällt es, wird es abgerissen oder geladen, während jemand darin steht: Er geht einfach weiter, und danach steht dort nichts Unsichtbares.
+func test_nobody_gets_stuck_inside() -> void:
+	for event: String in ["fällt", "abgerissen", "geladen"]:
+		var gate: Building = _gate()
+		var own: Villager = _unit(_village, Vector3(0.5, 0, 0.5))
+		match event:
+			"fällt":
+				gate.take_damage(9999.0)
+			"abgerissen":
+				gate.demolish()
+			"geladen":
+				gate.load_state(gate.save_state())
+		await get_tree().physics_frame
+		assert_float(await _push(own, Vector3.BACK)).override_failure_message(event).is_greater(2.0)
+		var foe_gets_through: bool = await _push(_unit(_enemy, Vector3(0.5, 0, -3)), Vector3.BACK) > 2.0
+		assert_bool(foe_gets_through).override_failure_message(event).is_equal(event != "geladen")
+
+
+func test_two_with_a_load_pass_each_other_in_the_passage() -> void:
+	_gate()
+	var out: Villager = _unit(_village, Vector3(0.5, 0, 7), CARRIER)
+	var home: Villager = _unit(_village, Vector3(0.5, 0, -6), CARRIER)
+	for unit: Villager in [out, home]:
+		unit.carried = {"stone": 10}
+	out.order_move(Vector3(0.5, 0, -6))
+	home.order_move(Vector3(0.5, 0, 7))
+	await _run(5.0)
+	assert_float(out.global_position.z).is_less(-5.0)
+	assert_float(home.global_position.z).is_greater(6.0)
+
+
+func test_the_path_leads_through_the_own_gate_only() -> void:
+	for turn: int in 4:
+		_world.walls.clear()
+		var gate: Building = _gate(turn)
+		for i: int in range(-30, 31):  # Mauer quer durchs Land, das Tor darin
+			if i < -2 or i > 1:
+				_world.walls[Vector2i(i, 0) if turn % 2 == 0 else Vector2i(0, i)] = 3
+		var goal := AABB(Vector3(5.5, 0, 5.5), Vector3.ZERO)
+		var path: Array[Vector3i] = Pathfinder.find_path(Vector3i(-5, 0, -5), goal, 0.8, _world.is_solid, Building.blocked_columns([gate], _village))
+		assert_that(path[-1]).is_equal(Vector3i(5, 0, 5))
+		assert_bool(path.any(func(cell: Vector3i) -> bool: return Vector2i(cell.x, cell.z) in gate._lane)).is_true()
+		for people: Village in [_enemy, null]:
+			path = Pathfinder.find_path(Vector3i(-5, 0, -5), goal, 0.8, _world.is_solid, Building.blocked_columns([gate], people))
+			assert_bool(Pathfinder.is_arrived(path[-1], goal, 0.8)).is_false()
+		gate.free()
+
+
+## Das Tor liegt auf der abgewandten Seite: weiter, als eine einzelne Suche reicht. Trotzdem gräbt sich keiner durch die eigene Mauer.
+func test_behind_a_wall_people_walk_around_to_the_gate() -> void:
+	_ring()
+	var gate: Building = _gate()
+	var home: Villager = _unit(_village, Vector3(0.5, 0, 36.5), CARRIER)
+	var out: Villager = _unit(_village, Vector3(0.5, 0, 25.5), CARRIER)
+	home.order_move(Vector3(3.5, 0, 26.5))
+	out.order_move(Vector3(3.5, 0, 36.5))
+	await _run(35.0)
+	assert_vector(home.global_position).is_equal_approx(Vector3(3.5, 0, 26.5), Vector3(1, 0.1, 1))
+	assert_vector(out.global_position).is_equal_approx(Vector3(3.5, 0, 36.5), Vector3(1, 0.1, 1))
+	assert_array(_world.dug).is_empty()
+	# Gerechnet hat es nur einmal, für beide.
+	assert_float(gate._map_age).is_greater(30.0)
+
+
+func test_the_gate_draws_a_new_map_when_the_wall_has_changed() -> void:
+	_ring()
+	var gate: Building = _gate()
+	var ask := func() -> Variant: return gate.way(Vector3i(0, 0, 36), AABB(Vector3(0.5, 0, 25.5), Vector3.ZERO), 0.8, _world.is_solid,
+		Building.blocked_columns([gate], _village))
+	var grow := func() -> void:
+		while not gate._map.is_grown():
+			gate.tick_gate(FRAME)
+	assert_that(ask.call()).is_null()  # fängt erst an
+	grow.call()
+	var path: Array[Vector3i] = ask.call()
+	assert_that(path[-1]).is_equal(Vector3i(0, 0, 25))
+	for i: int in range(1, path.size()):
+		var step: Vector3i = path[i] - path[i - 1]
+		assert_int(maxi(absi(step.x), absi(step.z))).is_equal(1)
+		assert_bool(_world.is_solid(path[i])).is_false()
+	_world.walls[Vector2i(path[40].x, path[40].z)] = 3  # auf dem Weg steht jetzt etwas
+	assert_that(ask.call()).is_null()
+	grow.call()
+	assert_bool(path[40] in ask.call()).is_false()
+	for x: int in range(-2, 2):  # direkt hinter dem Tor zugemauert
+		_world.walls[Vector2i(x, 1)] = 3
+	assert_that(ask.call()).is_null()
+	grow.call()
+	assert_array(ask.call()).is_empty()  # frisch gerechnet: Da führt kein Weg hin
+	gate._map_age = Building.MAP_SECONDS
+	assert_that(ask.call()).is_null()  # später sieht es noch einmal nach
+
+
+## Wer angreift, schlägt auf das Tor ein, das ihm im Weg steht, und kommt nicht hinein, solange es steht.
+func test_attackers_beat_down_the_gate() -> void:
+	var gate: Building = _gate()
+	var foe: Villager = _unit(_enemy, Vector3(0.5, 0, -8))
+	foe.order_advance(Vector3(0.5, 0, 9))
+	await _run(6.0)
+	assert_float(gate.health).is_less(600.0)
+	assert_float(foe.global_position.z).is_less(0.0)
+	gate.take_damage(gate.health - 1.0)
+	await _run(1.5)
+	assert_bool(gate.is_queued_for_deletion()).is_true()
+	await _run(5.0)
+	assert_float(foe.global_position.z).is_greater(7.0)
+
+
+func _wings(gate: Building) -> Array:
+	return gate._leaves.map(func(leaf: Node3D) -> float: return snappedf(leaf.rotation_degrees.y, 0.1))
+
+
+func test_the_wings_open_for_the_own_people_and_close_behind_them() -> void:
+	var gate: Building = _gate()
+	var watch := func(seconds: float) -> void:
+		for i: int in roundi(seconds / FRAME):
+			gate.tick_gate(FRAME)
+	var foe: Villager = _unit(_enemy, Vector3(0.5, 0, -2))
+	watch.call(1.0)
+	assert_array(_wings(gate)).is_equal([0.0, 0.0])  # für Fremde nicht
+	var own: Villager = _unit(_village, Vector3(0.5, 0, 2.5))
+	watch.call(1.0)
+	assert_array(_wings(gate)).is_equal([0.0, 0.0])  # nicht, solange einer davorsteht
+	own.global_position.z = 1.2
+	watch.call(1.0)
+	assert_array(_wings(gate)).is_equal([95.0, -95.0])  # er geht schon hindurch
+	foe.global_position.z = -20.0
+	own.global_position.z = 2.5
+	watch.call(3.0)
+	assert_array(_wings(gate)).is_equal([95.0, -95.0])
+	own.global_position.z = 6.0
+	watch.call(0.5)
+	assert_array(_wings(gate)).is_equal([95.0, -95.0])
+	watch.call(1.5)
+	assert_array(_wings(gate)).is_equal([0.0, 0.0])
+	var site: Building = _gate(0, true)
+	own.global_position.z = 1.2
+	for i: int in 60:
+		site.tick_gate(FRAME)
+	assert_array(_wings(site)).is_equal([0.0, 0.0])
+
+
+## Wer im Durchgang steht, zielt an seinem Tor vorbei: Sonst träfe jeder Schuss von dort das eigene Tor.
+func test_from_inside_the_gate_is_not_in_the_way() -> void:
+	var targets: Array[Node3D] = [_gate()]
+	assert_object(Combat.pick(targets, Vector3(0.5, 1.5, 0.5), Vector3.BACK, 10.0)).is_null()
+	assert_object(Combat.pick(targets, Vector3(0.5, 1.5, -3.0), Vector3.BACK, 10.0)).is_same(targets[0])

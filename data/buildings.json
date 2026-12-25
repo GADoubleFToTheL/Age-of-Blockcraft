@@ -338,5 +338,28 @@
 			"sound": "bow",
 			"lands": "arrow_hit"
 		}
+	},
+	"gate": {
+		"name": "Tor",
+		"icon": "icons/buildings/gate",
+		"description": "Nur du und deine Leute kommen durch. Fremde müssen es einschlagen oder graben.\nDie Mauer links und rechts baust du selbst aus Blöcken.",
+		"age": 2,
+		"requires_tech": "masonry",
+		"cost": {
+			"wood": 30,
+			"stone": 40
+		},
+		"health": 600.0,
+		"build_time": 15.0,
+		"size": [
+			4,
+			4,
+			1
+		],
+		"color": "#7d6a50",
+		"model": [{"part": "gate"}],
+		"light": {"at": [0.0, 2.1, 1.1], "color": "#ffb870", "energy": 1.8, "range": 7.0},
+		"foundation": "stone",
+		"passage": [1, 2]
 	}
 }

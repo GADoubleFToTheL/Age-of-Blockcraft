@@ -72,9 +72,10 @@ static func has_sight(world: WorldAccess, from: Vector3, to: Vector3) -> bool:
 	return from.is_equal_approx(to) or world.raycast(from, from.direction_to(to), from.distance_to(to)) == null
 
 
-## Entfernung, in der der Strahl das Ziel trifft; INF, wenn er vorbeigeht.
+## Entfernung, in der der Strahl das Ziel trifft; INF, wenn er vorbeigeht. Wer im Durchgang seines Tors steht, schießt und gräbt daran vorbei.
 static func ray_distance(target: Node3D, from: Vector3, direction: Vector3) -> float:
-	var hit: Variant = aim_box_of(target).intersects_ray(from, direction)
+	var box: AABB = aim_box_of(target)
+	var hit: Variant = null if target is Building and box.has_point(from) else box.intersects_ray(from, direction)
 	return INF if hit == null else from.distance_to(hit)
 
 
