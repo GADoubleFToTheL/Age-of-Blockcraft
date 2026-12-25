@@ -1,4 +1,4 @@
-"""Waffen und Ausrüstung: dreizehn Bilder. python3 ausruestung.py macht alle und das Blatt, python3 ausruestung.py bow nur eines.
+"""Waffen und Ausrüstung: sechzehn Bilder. python3 ausruestung.py macht alle und das Blatt, python3 ausruestung.py bow nur eines.
 Schusswaffen sind waagerecht gebaut (Mündung bei +x, unten ist -y), die Kamera WAFFE legt sie schräg wie das Werkzeug."""
 from werkstoffe import *
 from werkstoffe import _auftreffen, _vec3, _ziel
@@ -154,6 +154,33 @@ def rocket_launcher():
     return [(union(rohr, trichter, mund, abzug), PLATTE), (rumpf, STAHL_DUNKEL), (spitze, ROT), (union(wulst, *ringe, buegel), HUELSE), (union(mantel, griff_v), NUSS), (stuetze, DUNKLES_LEDER)], "werkzeug", dict(dreh=WAFFE)
 
 
+def armbrust():
+    """Armbrust in ihren eigenen Maßen, für das Bild und für das Modell in der Hand (figuren.py): Bolzen zeigt nach +x, oben ist +y, der gespannte Bogen liegt quer dazu und ragt nach beiden Seiten (z)."""
+    linie = curve([(1.04, -0.02), (0.60, -0.03), (0.12, -0.04), (-0.28, -0.07), (-0.72, -0.15), (-1.20, -0.27)], False, 6); weg = np.linspace(0, 1, len(linie))
+    schaft = nah(beule(holm(linie, np.interp(weg, [0, 0.40, 0.55, 0.68, 0.85, 1], [0.105, 0.125, 0.145, 0.105, 0.155, 0.205]), np.interp(weg, [0, 0.40, 0.55, 0.68, 0.85, 1], [0.115, 0.125, 0.140, 0.095, 0.105, 0.125]), 0.06), lambda p: facets(p, 0.26, 4, (0.5, 1, 1)), 0.005), linie[::5], 0.30)
+    schiene = near(box((0.55, 0.095, 0), (0.50, 0.035, 0.062), 0.014), (0.05, 0.1, 0), (1.05, 0.1, 0), 0.12); rille_ = rod((0.0, 0.150, 0), (1.3, 0.150, 0), 0.034); schiene = cut(schiene, rille_)
+    halb = [(0.86, 0.0), (0.855, 0.25), (0.80, 0.52), (0.685, 0.80), (0.53, 1.03), (0.47, 1.16)]; bogen = curve([(x, -z) for x, z in halb[:0:-1]] + halb, False, 5); w = np.abs(np.linspace(-1, 1, len(bogen)))
+    liegt = lambda q: turn(q, pitch=90); arme = liegt(nah(holm(bogen, np.interp(w, [0, 0.12, 0.45, 1], [0.105, 0.120, 0.100, 0.052]), np.interp(w, [0, 0.45, 1], [0.105, 0.095, 0.052]), 0.045), bogen[::5], 0.26))
+    bauch = liegt(nah(holm(bogen + [0.075, 0], np.interp(w, [0, 0.12, 0.45, 1], [0.040, 0.050, 0.042, 0.022]), np.interp(w, [0, 0.45, 1], [0.122, 0.112, 0.064]), 0.03), bogen[::5], 0.26))  # dunkler Rücken nach vorn, wie beim Bogen
+    enden = union(*[near(liegt(holm(curve([(0.545, 1.01 * k), (0.475, 1.15 * k), (0.485, 1.27 * k)], False, 4), np.linspace(0.080, 0.040, 9), np.linspace(0.078, 0.040, 9), 0.03)), (0.49, 0, 1.14 * k), radius=0.26) for k in (1, -1)])
+    rot = union(*[near(liegt(strap(holm(bogen, 0.11, 0.105, 0.045), (*bogen[i], 0), (*(bogen[i + 1] - bogen[i - 1]), 0), 0.085, 0.035, 0.014)), (bogen[i][0], 0, bogen[i][1]), radius=0.24) for i in (13, 37)])
+    bund = union(*[near(lash(box((0.86, 0.0, 0), (0.11, 0.135, 0.150), 0.05), (0.86, 0, 0.0), (0.80 * k, 0, 0.60), 0.036, 3, strands=14, seed=3 + k), (0.86, 0, 0), radius=0.32) for k in (1, -1)])  # über Kreuz an den Schaft gebunden
+    sehne = union(*[near(rope([(0.485, 0.0, 1.185 * k), (0.26, 0.09, 0.60 * k), (0.035, 0.158, 0.0)], 0.036, 9), (0.49, 0, 1.19 * k), (0.03, 0.16, 0), 0.10) for k in (1, -1)])
+    nuss = near(union(cylinder((0.0, 0.10, -0.085), (0.0, 0.10, 0.085), 0.085, rounding=0.02), box((-0.03, 0.165, 0.045), (0.035, 0.055, 0.022), 0.010), box((-0.03, 0.165, -0.045), (0.035, 0.055, 0.022), 0.010)), (0, 0.12, 0), radius=0.20)
+    buegel = near(tube(curve([(0.96, -0.02, -0.095), (1.10, -0.03, -0.175), (1.22, -0.03, -0.130), (1.26, -0.03, 0.0), (1.22, -0.03, 0.130), (1.10, -0.03, 0.175), (0.96, -0.02, 0.095)], False, 4), 0.034), (1.12, -0.03, 0), radius=0.30)
+    abzug = near(tube(curve([(0.02, -0.16, 0), (-0.16, -0.31, 0), (-0.48, -0.36, 0), (-0.76, -0.43, 0)], False, 5), 0.034), (-0.36, -0.30, 0), radius=0.50)
+    platten = union(*[near(box((-0.02, -0.03, 0.142 * k), (0.17, 0.062, 0.014), 0.012), (-0.02, -0.03, 0.142 * k), radius=0.22) for k in (1, -1)], near(strap(holm(linie, 0.10, 0.10, 0.05), (0.36, -0.035, 0), (1, 0, 0), 0.075, 0.045, 0.014), (0.36, 0, 0), radius=0.24))
+    kappe = near(common(grow(schaft, 0.016), lambda p: np.abs(p[:, 0] + 1.07) - 0.035), (-1.07, -0.24, 0), radius=0.32); nieten = union(*[niete((x, -0.03, 0.156 * k), (0, 0, k), 0.032, seed=i) for i, x in enumerate((-0.12, 0.08)) for k in (1, -1)])
+    bolzen = rod((0.05, 0.150, 0), (1.22, 0.150, 0), 0.030); spitze = near(cut(rod((1.165, 0.150, 0), (1.54, 0.150, 0), 0.086, 0.004), lambda p: p[:, 0] - 1.19), (1.34, 0.15, 0), radius=0.28)
+    feder = lambda dreh: move(turn(plate([(0.10, 0.02), (0.13, 0.115), (0.33, 0.095), (0.42, 0.02)], 0.022, 0.006), pitch=dreh), (0, 0.150, 0)); federn = near(union(feder(0), feder(118), feder(-118)), (0.26, 0.16, 0), radius=0.28)
+    return [(near(schaft, (-1.2, -0.2, 0), (1.05, 0, 0), 0.32), NUSS), (schiene, HORN), (arme, mit(HOLZ_HELL, grain=maser(2), grain_by=0.45)), (bauch, mit(HOLZ_DUNKEL, grain=maser(2), grain_by=0.2)), (enden, HORN), (rot, FADEN_ROT), (union(bund, sehne), SCHNUR), (union(nuss, buegel, abzug), PLATTE), (union(platten, kappe, nieten), HUELSE), (bolzen, HOLZ_HELL), (spitze, PLATTE), (federn, ROT)]
+
+
+def crossbow():
+    """Gespannte Armbrust mit rot gefiedertem Bolzen. Sie ist zum Betrachter gekippt: Flach von der Seite sähe man vom Bogen nur einen Strich."""
+    m = matrix(pitch=58); return [(turn(t, pitch=58), mit(w, grain=w.grain and (lambda p, g=w.grain: g(p @ m)))) for t, w in armbrust()], "werkzeug", dict(dreh=dict(WAFFE, yaw=-14, pitch=8))
+
+
 def bullets():
     """Drei kurze Messinghülsen mit runden Bleikugeln, von einem Lederband gehalten, davor eine lose Kugel."""
     huelse = [(0, -0.80), (0.255, -0.80), (0.275, -0.77), (0.275, -0.70), (0.235, -0.67), (0.235, -0.63), (0.270, -0.59), (0.262, 0.28), (0.235, 0.33), (0, 0.33)]
@@ -175,6 +202,31 @@ def rocket():
     nieten = near(union(*[niete((0.383 * np.sin(w), y, 0.383 * np.cos(w)), (np.sin(w), 0, np.cos(w)), 0.055, seed=i) for i, (w, y) in enumerate([(-0.62, 0.31), (0.12, 0.32), (0.86, 0.30)])]), (0, 0.25, 0), radius=0.48)
     spitze = common(leib, lambda p: 0.50 - p[:, 1]); rumpf = common(leib, lambda p: p[:, 1] - 0.50)
     return [(rumpf, PLATTE), (spitze, ROT), (union(duese, *ringe, nieten), HUELSE), (flossen, ROT)], "werkzeug"
+
+
+def plate_armor():
+    """Ritterpanzer aus blankem Stahl: kugelig gewölbte Brust mit Rippen, die vom Gürtel aus auffächern, hoher Kragen, große runde Schultern aus drei Schalen, goldene Säume. Viel heller und runder als iron_armor."""
+    haut = _rumpf([-1.0, -0.72, -0.46, -0.10, 0.22, 0.52, 0.80, 0.98], [0.86, 0.70, 0.55, 0.70, 0.80, 0.74, 0.54, 0.36], [0.60, 0.50, 0.39, 0.52, 0.60, 0.50, 0.30, 0.18], 2.1)
+    hals = ball((0, 1.00, 0.08), (0.31, 0.30, 0.50)); arme = [near(cylinder((k * 0.60, 0.40, 0), (k * 1.4, 0.40, 0), 0.31, 0.35), (k * 0.95, 0.4, 0), radius=0.64) for k in (1, -1)]
+    kante = lambda y0, tief: (lambda p: p[:, 1] - y0 + tief * np.clip(1 - np.abs(p[:, 0]) / 0.7, 0, 1) * (p[:, 2] > 0)); brust, rand, futter = _panzer(haut, [hals, *arme], kante(-0.40, 0.08), 0.08, 0.030, 0.060)
+    rippen = Strokes([curve([(x * 0.34, -0.40), (x * 0.62, -0.10), (x * 0.98, 0.20), (x * 1.02, 0.42)], False, 5) for x in (-0.58, -0.36, -0.14, 0.14, 0.36, 0.58)]); brust = engrave(brust, rippen, 0.060, 0.022)
+    lamellen, saeume = [], []
+    for i, (oben, unten_) in enumerate([(-0.42, -0.62), (-0.58, -0.78), (-0.74, -0.96)]):
+        a, b = kante(oben, 0.08), kante(unten_, 0.08); huelle = lambda p, g=-0.004 + 0.024 * i, u=unten_: haut(p) - g - 0.05 * np.clip(1 - (p[:, 1] - u) / 0.22, 0, 1)
+        lamellen.append(near(cut(shell(huelle, 0.055), b, lambda p, a=a: -a(p)), (0, unten_ + 0.05, 0), radius=1.05))
+    saeume.append(near(cut(shell(huelle, 0.100), b, lambda p, b=b: 0.055 - b(p)), (0, -0.92, 0), radius=1.05))
+    schalen, nieten = [], []
+    for k in (1, -1):  # je Schulter drei Schalen übereinander, die oberste ist eine Halbkugel mit Goldrand
+        m = matrix(roll=k * 34); wo = np.array([k * 0.76, 0.50, 0.04])
+        for j, (weg, r_) in enumerate(((0.0, 0.430), (0.155, 0.385), (0.300, 0.335))):
+            mitte = wo + m @ np.array([0, -weg, 0]); kuppe = shell(ball((0, 0, 0), (r_, r_ * (0.86 if j == 0 else 1.05), r_ * 1.12)), 0.070); saum = lambda p, j=j: p[:, 1] + 0.05 - 0.04 * np.abs(p[:, 2]); teil = cut(kuppe, saum)
+            schalen.append(near(move(turn(teil, roll=k * 34), mitte), mitte, radius=0.52))
+            if j == 0: saeume.append(near(move(turn(cut(shell(ball((0, 0, 0), (r_, r_ * 0.86, r_ * 1.12)), 0.115), saum, lambda p, q=saum: 0.075 - q(p)), roll=k * 34), mitte), mitte, radius=0.54))
+        n = np.array([k * 0.346, 0.612, 0.711]); nieten.append(niete(wo + n * [0.415, 0.375, 0.465], n, 0.062, seed=4 + k))
+    kragen = near(cut(shell(cylinder((0, 0.66, 0.02), (0, 1.06, 0.06), 0.33, 0.35, 0.02), 0.065), lambda p: p[:, 1] - 0.70, lambda p: 1.035 - p[:, 1]), (0, 0.87, 0), radius=0.48); saeume.append(near(ring((0, 1.045, 0.058), (0, 1, 0.09), 0.350, 0.038), (0, 1.045, 0.06), radius=0.42))
+    for x, y in ((-0.40, 0.55), (0.40, 0.55), (-0.52, -0.30), (0.52, -0.30)): (o,), (n,), _ = _auftreffen(brust, [(0, 0, 1)], (x, y, 0)); nieten.append(niete(o, n, 0.046, seed=int(x * 50 + 60)))
+    hell = mit(PANZER, labs=PANZER.labs + [[0.10, 0, 0], [0.19, 0, 0], [0.17, 0, 0], [0.08, 0, 0], [0.03, 0, 0]]); schein = lambda x, y: np.maximum(np.abs(x + 0.36 - 0.18 * (y - 0.2)) - 0.085, np.abs(y - 0.12) - 0.34)
+    return [(brust, glanz(hell, schein, 0.34)), (rand, hell), (futter, LEDER_DUNKEL), (union(*lamellen), hell), (union(*schalen), hell), (kragen, hell), (near(union(*saeume, *nieten), (0, 0, 0.1), radius=1.45), HUELSE)], "behaelter"
 
 
 def leather_pouch():
@@ -328,7 +380,22 @@ def lantern():
     return [(fuss, blech), (streben, blech), (glas, Scheibe(["#5a2a10", "#fff0b0"], gloss=0.10, tight=30, edge=0, dirt=0)), (union(dach, knauf), blech), (oese, blech)], "behaelter", dict(leuchtet="#ffb648", fuelle=0.84)
 
 
-ALLE_BILDER = ["bow", "arrow", "pistol", "machine_gun", "rocket_launcher", "bullets", "rocket", "bronze_armor", "iron_armor", "leather_pouch", "backpack", "torch", "lantern"]
+def clay_tablet():
+    """Tontafel eines Schreibers: noch feuchter Ton mit Reihen aus Kerben, davor lehnt der Griffel aus Rohr, mit dem sie eingedrückt sind. Gezählte Striche und Punkte, keine Schrift, die es gibt."""
+    ton = Material(["#3a1c14", "#80492f", "#c48657", "#ebbd8b", "#fdebcb"], gloss=0.10, tight=8, grain=flecken(0.35, 0.06), grain_by=0.14, edge=0.7); um = curve([(-0.66, 0.84), (-0.10, 0.90), (0.62, 0.85), (0.72, 0.30), (0.68, -0.40), (0.62, -0.86), (0.0, -0.90), (-0.64, -0.84), (-0.70, -0.20), (-0.72, 0.40)], steps=6)
+    tafel_ = uneven(plate(um, 0.30, 0.10), lambda p: noise(p, 0.45, 2, seed=5), 0.014); striche, keile = [], []; r = np.random.default_rng(8)
+    for zeile, (y, zeichen) in enumerate(((0.62, "|||.|"), (0.30, "||/..|"), (-0.02, "|..|||"), (-0.34, "/||."))):  # | Kerbe, / schräge Kerbe, . Punkt
+        for i, z in enumerate(zeichen):
+            x = -0.47 + i * 0.185 + r.normal() * 0.010; h = 0.095 + r.normal() * 0.006; s_ = 0.055 if z == "/" else 0.008
+            keile.append(ball((x, y - 0.02, 0.175), (0.050, 0.050, 0.060)) if z == "." else rod((x - s_, y - h, 0.185), (x + s_, y + h * 0.7, 0.160), 0.026, 0.052))
+    linien = Strokes([[(-0.56, y + r.normal() * 0.01), (0.56, y + r.normal() * 0.01)] for y in (0.465, 0.145, -0.180)]); tafel_ = engrave(cut(tafel_, *keile), linien, 0.030, 0.022)
+    riss = Strokes([[(-0.70, -0.52), (-0.50, -0.55), (-0.40, -0.66), (-0.22, -0.70), (-0.14, -0.80)], [(-0.40, -0.66), (-0.37, -0.54)]]); tafel_ = engrave(cut(tafel_, uneven(ball((-0.72, -0.94, 0.16), (0.24, 0.24, 0.30)), lambda p: facets(p, 0.18, 2), 0.030)), riss, 0.016, 0.050)  # Trockenriss und abgeplatzte Ecke: Ton, kein Papier
+    lage = dict(roll=-38); griffel = move(turn(union(rod((0, -0.62, 0), (0, 0.80, 0), 0.066, 0.078), *[ring((0, y, 0), (0, 1, 0), 0.072, 0.018) for y in (0.10, 0.52)]), **lage), (0.42, -0.42, 0.30)); spitze = move(turn(rod((0, -0.90, 0), (0, -0.60, 0), 0.006, 0.066), **lage), (0.42, -0.42, 0.30))
+    kippen = lambda t_: turn(t_, pitch=-10); ende = matrix(roll=-38) @ np.array([0, -0.86, 0]) + (0.42, -0.42, 0.30); krume = union(*[ball(ende + d, k) for d, k in ((np.array([0.10, -0.02, -0.02]), 0.040), (np.array([-0.05, 0.10, -0.06]), 0.030))])
+    return [(kippen(tafel_), ton), (kippen(griffel), mit(HOLZ_HELL, grain=maser(1, 0.05), grain_by=0.3)), (kippen(spitze), mit(HOLZ_DUNKEL, grain_by=0.1)), (kippen(krume), ton)], "brocken", dict(dreh=dict(yaw=-20, pitch=14))
+
+
+ALLE_BILDER = ["bow", "arrow", "pistol", "machine_gun", "rocket_launcher", "bullets", "rocket", "bronze_armor", "iron_armor", "plate_armor", "leather_pouch", "backpack", "torch", "lantern", "crossbow", "clay_tablet"]
 
 if __name__ == "__main__":
     start = time.time()

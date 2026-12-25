@@ -1625,8 +1625,8 @@ def machine_gun():
     patronen = [near(cylinder((*q, 0.12), (*q, 0.245), 0.047, rounding=0.018), (*q, 0.18), radius=0.09) for q in np.array(m) + 0.232 * np.stack([np.cos(np.radians(np.arange(6) * 60 + 12)), np.sin(np.radians(np.arange(6) * 60 + 12))], 1)]
     glatt = plate(curve([(-0.46, 0.17), (-0.72, 0.15), (-1.02, 0.14), (-1.36, 0.13), (-1.42, -0.16), (-1.40, -0.50), (-1.28, -0.55), (-1.00, -0.35), (-0.74, -0.14), (-0.46, -0.06)], steps=5), 0.27, 0.07); kolben = beule(glatt, lambda p: facets(p, 0.3, 4, (0.5, 1, 1)), 0.006)
     fuss = near(common(grow(glatt, 0.035), lambda p: p[:, 0] + 1.27), (-1.36, -0.2, 0), radius=0.46); hinten = lambda p: stufe(-p[:, 0], 1.33, 1.36)
-    riffel = lambda p: hinten(p) * 0.012 * (1 - np.abs(np.sin(np.pi * p[:, 1] / 0.062))) * stufe(0.092 - np.abs(p[:, 2]), 0, 0.012) * stufe(0.150 - np.abs(p[:, 1] + 0.205), 0, 0.012)
-    def saum(p): q = np.abs(p[:, 1:] - np.array([-0.205, 0], F)) - np.array([0.265, 0.075], F); return hinten(p) * (1 - stufe(np.abs(np.sqrt((np.maximum(q, 0) ** 2).sum(1)) + np.minimum(q.max(1), 0) - 0.042), 0.010, 0.017))
+    riffel = lambda p: hinten(p) * 0.012 * (1 - np.abs(np.sin(np.pi * p[:, 1] / 0.062))) * stufe(0.078 - np.abs(p[:, 2]), 0, 0.012) * stufe(0.150 - np.abs(p[:, 1] + 0.205), 0, 0.012)
+    def saum(p): q = np.abs(p[:, 1:] - np.array([-0.205, 0], F)) - np.array([0.258, 0.056], F); return hinten(p) * (1 - stufe(np.abs(np.sqrt((np.maximum(q, 0) ** 2).sum(1)) + np.minimum(q.max(1), 0) - 0.042), 0.006, 0.012))
     schrauben = [(near(cut(ball((-1.415, y, 0), (0.030, 0.050, 0.050)), box((-1.46, y, 0), (0.030, 0.008, 0.08))), (-1.415, y, 0), radius=0.08), platte) for y in (0.035, -0.445)]
     griff_h = near(holm(curve([(-0.42, -0.06), (-0.50, -0.28), (-0.62, -0.56)], False, 4), [0.115, 0.11, 0.10, 0.10, 0.105, 0.11, 0.115, 0.125, 0.125], 0.12, 0.06), (-0.42, -0.1, 0), (-0.62, -0.56, 0), 0.18)
     schiene = near(holm([(0.06, -0.10), (0.60, -0.085), (0.78, -0.03)], [0.085, 0.08, 0.055], 0.11, 0.05), (0.1, -0.1, 0), (0.78, -0.03, 0), 0.15); holz = union(near(kolben, (-0.5, 0.0, 0), (-1.22, -0.16, 0), 0.46), griff_h, schiene)
@@ -1678,31 +1678,33 @@ def crossbow():
     umhuellen(g, [arme, bauch, enden, rot], [(x, y, -z) for x, y, z in halb[:0:-1]] + halb, vor=quer, weit=0.25)
     sehne = ausschnitt(g, 6, (0.26, 0.10, 0), (0.30, 0.20, 1.30))
     for k in (1, -1): umhuellen(g, [sehne], [(0.485, 0.0, 1.185 * k), (0.26, 0.09, 0.60 * k), (0.035, 0.158, 0.0)], vor=quer, ecke=0, weit=0.1, nur=[sehne], unten=False, oben=False)
-    buegel = ausschnitt(g, 7, (1.25, -0.03, 0), (0.30, 0.10, 0.30)); rund_ = [(0.97, -0.02, 0.098), (1.16, -0.03, 0.165), (1.33, -0.03, 0.120), (1.38, -0.03, 0.0)]
+    buegel = ausschnitt(g, 7, (1.25, -0.03, 0), (0.30, 0.10, 0.30)); rund_ = [(0.97, -0.02, 0.098), (1.10, -0.03, 0.175), (1.22, -0.03, 0.130), (1.26, -0.03, 0.0)]
     umhuellen(g, [buegel], rund_ + [(x, y, -z) for x, y, z in rund_[-2::-1]], vor=quer, ecke=0, weit=0.1, nur=[buegel], unten=False, oben=False)
     g.huelle([(0.09, 0.088, 0.088, 0.02), (0.175, 0.078, 0.088, 0.02), (0.226, 0.040, 0.070, 0.01, -0.03)], unten=False, nur=[ausschnitt(g, 7, (0, 0.15, 0), (0.12, 0.10, 0.12))])
     ansatz(g, ausschnitt(g, 7, (-0.37, -0.32, 0), (0.44, 0.17, 0.10)), [(0.0, -0.18), (-0.16, -0.31), (-0.48, -0.36), (-0.755, -0.429)], weit=0.1)
-    umhuellen(g, [bolzen], [(0.06, 0.150), (1.08, 0.150)], ecke=0, weit=0.1, nur=[bolzen], oben=False); umhuellen(g, [spitze], [(1.076, 0.150), (1.13, 0.150), (1.39, 0.150)], ecke=0, weit=0.15, nur=[spitze])
+    umhuellen(g, [bolzen], [(0.06, 0.150), (1.195, 0.150)], ecke=0, weit=0.1, nur=[bolzen], oben=False); umhuellen(g, [spitze], [(1.192, 0.150), (1.25, 0.150), (1.53, 0.150)], ecke=0, weit=0.15, nur=[spitze])
     ansatz(g, ausschnitt(g, 11, (0.26, 0.225, 0), (0.20, 0.052, 0.03)), [(0.115, 0.205), (0.15, 0.215), (0.33, 0.205), (0.40, 0.185)], weit=0.12); return {"crossbow": g}
 
 
 def sling():
     """Schleuder: zwei gedrehte Schnüre hängen aus der Faust und halten die Ledertasche mit dem Stein. Sie hängt immer nach unten, denn wer schießt, hebt im Spiel den Arm nach vorn."""
-    stein = near(uneven(ball((0, -1.29, 0), (0.29, 0.27, 0.26)), lambda p: facets(p, 0.24, 3), 0.016), (0, -1.29, 0), radius=0.32); leder = mit(GURT, labs=GURT.labs * [1.18, 1, 1])
-    rand = lambda p: -1.36 + 0.85 * p[:, 0] ** 2 - p[:, 1]; tasche = near(uneven(cut(ball((0, -1.32, 0), (0.56, 0.36, 0.31)), rand, ball((0, -1.24, 0), (0.48, 0.34, 0.26))), lambda p: waves(p, 0.3, 4), 0.012), (0, -1.36, 0), radius=0.62)
-    saum = near(stitch(tasche, Strokes(dashes([(x, -1.425 + 0.85 * x * x) for x in np.linspace(-0.44, 0.44, 15)], 0.070, 0.045, seed=2)), 0.016), (0, -1.36, 0), radius=0.62)
-    schnuere = [near(union(rope([(0.51 * k, -1.17, 0), (0.33 * k, -0.76, 0), (0.15 * k, -0.34, 0), (0.05 * k, 0.12, 0)], 0.048, 12), ball((0.505 * k, -1.165, 0), (0.085, 0.080, 0.080)), ball((0.475 * k, -1.09, 0), (0.066, 0.060, 0.066))), (0.52 * k, -1.2, 0), (0.05 * k, 0.12, 0), 0.14) for k in (1, -1)]
-    ende = near(union(rope([(-0.03, 0.05, 0.06), (-0.16, -0.20, 0.10), (-0.15, -0.52, 0.09)], 0.040, 12), ball((-0.150, -0.50, 0.09), 0.072)), (-0.03, 0.05, 0.06), (-0.15, -0.55, 0.09), 0.16)
+    stein = near(uneven(ball((0, -1.21, 0), (0.31, 0.29, 0.28)), lambda p: facets(p, 0.26, 3), 0.026), (0, -1.21, 0), radius=0.36); leder = mit(GURT, labs=GURT.labs * [1.18, 1, 1]); hoch = lambda x: 0.75 * x ** 2  # zu den Schnüren hin steigt der Rand
+    tasche = near(uneven(cut(ball((0, -1.30, 0), (0.56, 0.29, 0.325)), lambda p: -1.335 + hoch(p[:, 0]) - p[:, 1], ball((0, -1.22, 0), (0.50, 0.28, 0.275))), lambda p: waves(p, 0.3, 4), 0.012), (0, -1.32, 0), radius=0.62)
+    saum = near(stitch(tasche, Strokes(dashes([(x, -1.405 + hoch(x)) for x in np.linspace(-0.44, 0.44, 15)], 0.070, 0.045, seed=2)), 0.016), (0, -1.32, 0), radius=0.62)
+    schnuere = [near(union(rope([(0.50 * k, -1.14, 0), (0.33 * k, -0.76, 0), (0.15 * k, -0.34, 0), (0.05 * k, 0.12, 0)], 0.036, 9), ball((0.505 * k, -1.145, 0), (0.066, 0.075, 0.075)), ball((0.475 * k, -1.075, 0), (0.050, 0.045, 0.052))), (0.52 * k, -1.2, 0), (0.05 * k, 0.12, 0), 0.13) for k in (1, -1)]
+    ende = near(union(rope([(-0.03, 0.05, 0.06), (-0.16, -0.20, 0.10), (-0.15, -0.52, 0.09)], 0.032, 9), ball((-0.150, -0.50, 0.09), 0.056)), (-0.03, 0.05, 0.06), (-0.15, -0.55, 0.09), 0.15)
     g = waffe([(stein, KIESEL), (tasche, leder), (saum, FADEN), *[(q, SCHNUR) for q in schnuere], (ende, SCHNUR)], (0, 0), 0.25); g.lage = (matrix(yaw=60), *g.lage[1:])  # schräg zur Schussrichtung: von vorn und von der Seite sieht man die Schlaufe
-    g.huelle([(-1.45, 0.24, 0.215, 0.20), (-1.29, 0.292, 0.262, 0.24), (-1.13, 0.235, 0.215, 0.20), (-1.03, 0.110, 0.100, 0.09)], unten=False, nur=[stein])
-    g.huelle([(-1.68, 0.16, 0.10, 0.09), (-1.62, 0.33, 0.20, 0.18), (-1.50, 0.485, 0.285, 0.26), (-1.36, 0.555, 0.312, 0.29)], biegen=lambda p: p + np.stack([0 * p[..., 0], 0.85 * p[..., 0] ** 2 * stufe(p[..., 1], -1.62, -1.36), 0 * p[..., 0]], -1), nur=[tasche, saum])
-    for q, k in zip(schnuere, (1, -1)): umhuellen(g, [q], [(0.525 * k, -1.235), (0.505 * k, -1.165), (0.475 * k, -1.075), (0.445 * k, -1.02), (0.33 * k, -0.76), (0.15 * k, -0.34), (0.05 * k, 0.10)], ecke=0, weit=0.12, nur=[q], unten=False)
-    umhuellen(g, [ende], [(-0.03, 0.04, 0.06), (-0.16, -0.20, 0.10), (-0.152, -0.42, 0.092), (-0.150, -0.50, 0.09), (-0.150, -0.56, 0.09)], ecke=0, weit=0.12, nur=[ende], unten=False); return {"sling": g}
+    stein, tasche, saum, *schnuere, ende = g.teile
+    g.huelle([(-1.40, 0.23, 0.205, 0.19), (-1.22, 0.318, 0.288, 0.27), (-1.05, 0.255, 0.230, 0.21), (-0.93, 0.115, 0.105, 0.09)], unten=False, nur=[stein])
+    g.huelle([(-1.590, 0.15, 0.09, 0.08), (-1.545, 0.33, 0.19, 0.17), (-1.44, 0.490, 0.282, 0.25), (-1.330, 0.560, 0.326, 0.30), (-1.328, 0.505, 0.280, 0.25), (-1.44, 0.34, 0.185, 0.16)], biegen=lambda p: p + np.stack([0 * p[..., 0], hoch(p[..., 0]) * stufe(p[..., 1], -1.58, -1.34), 0 * p[..., 0]], -1), nur=[tasche, saum])  # über den Rand und innen wieder hinunter
+    for q, k in zip(schnuere, (1, -1)): umhuellen(g, [q], [(0.525 * k, -1.205), (0.505 * k, -1.145), (0.475 * k, -1.06), (0.445 * k, -1.01), (0.33 * k, -0.76), (0.15 * k, -0.34), (0.05 * k, 0.10)], ecke=0, weit=0.12, nur=[q], unten=False)
+    umhuellen(g, [ende], [(-0.03, 0.04, 0.06), (-0.16, -0.20, 0.10), (-0.152, -0.43, 0.092), (-0.150, -0.50, 0.09), (-0.150, -0.55, 0.09)], ecke=0, weit=0.12, nur=[ende], unten=False); return {"sling": g}
 
 
 def pebble():
-    """Runder Stein: Schleudergeschoss und, größer gezeigt, Kanonenkugel. Das Spiel misst seine Höhe (y) als Länge des Geschosses."""
-    g = waffe([(uneven(ball((0, 0, 0), (0.50, 0.46, 0.48)), lambda p: 0.65 * facets(p, 0.42, 3) + 0.35 * noise(p, 0.30, 2, seed=2), 0.030), mit(KIESEL, grain=lambda p: 0.6 * facets(p, 0.42, 3) + 0.4 * noise(p, 0.10, 2, seed=6), grain_by=0.26))], (0, 0), 0.36)
+    """Runder Stein: Schleudergeschoss und, größer gezeigt, Kanonenkugel. Das Spiel misst seine Höhe (y) als Länge des Geschosses.
+    Wenig Hell und Dunkel: Er fliegt mit der Oberseite voran, gemaltes Licht von oben stünde dann falsch."""
+    g = waffe([(uneven(ball((0, 0, 0), (0.50, 0.46, 0.48)), lambda p: 0.8 * facets(p, 0.42, 3) + 0.2 * noise(p, 0.30, 2, seed=2), 0.045), werk(["#3b3a42", "#5b5a5d", "#7d7b78", "#a09c92", "#c6bfb0"], grain=lambda p: 0.7 * facets(p, 0.42, 3) + 0.3 * noise(p, 0.10, 2, seed=6), grain_by=0.45))], (0, 0), 0.36)
     g.huelle([(y, r, r * 0.96, r * 0.94) for y, r in ((-0.455, 0.15), (-0.38, 0.30), (-0.20, 0.462), (0.0, 0.508), (0.20, 0.462), (0.38, 0.30), (0.455, 0.15))], ecke=2); return {"pebble": g}
 
 
@@ -1710,7 +1712,7 @@ STEIN_ZAHN = werk(["#1f1d28", "#3f3c45", "#686462", "#968e7e", "#d0c4aa"], gloss
 ALLE_FIGUREN = [gatherer, clubman, spearman, slinger, swordsman, archer, crossbowman, knight, pistoleer, machine_gunner, rocketeer, leader, mage, healer, warrior, builder, marksman]
 WERKZEUG = [wood_pickaxe, stone_pickaxe, bronze_pickaxe, iron_pickaxe, wood_axe, stone_axe, bronze_axe, iron_axe, wood_shovel, stone_shovel, bronze_shovel, iron_shovel, wood_sword, stone_sword, bronze_sword, iron_sword]
 ALLE_WAFFEN = [club, sling, spear, bow, crossbow, pistol, machine_gun, rocket_launcher, arrow, pebble, rocket, *WERKZEUG]
-NAH = {bow, crossbow, pistol, machine_gun, rocket_launcher, *WERKZEUG}  # hält auch der Spieler, groß vor der Kamera: feinere Bilder
+NAH = {machine_gun: 1, rocket_launcher: 1, **{mach: 2 for mach in (bow, crossbow, pistol, *WERKZEUG)}}  # hält auch der Spieler, groß vor der Kamera: feinere Bilder (Teiler von BLATT, sonst 4)
 
 
 # --- Alles machen -----------------------------------------------------------------------------------------------------
@@ -1723,7 +1725,7 @@ if __name__ == "__main__":
         t = time.time(); print(name, flush=True); ding = mach()
         if mach in (gatherer, mage, healer, warrior, builder, marksman):
             for r in ding["arm-right"].huellen: r.dichte *= 2.0  # dieser Arm des Spielers füllt aus der Ich-Sicht die Ecke des Bildschirms
-        blatt_, netz = bauen(ding, (BLATT // 2 if mach in NAH else BLATT // 4 if allein else BLATT) // (2 if probe else 1), 1 if probe else 2)
+        blatt_, netz = bauen(ding, (BLATT // NAH.get(mach, 4) if allein else BLATT) // (2 if probe else 1), 1 if probe else 2)
         # shortcut: "neu" (für Godot unsichtbar), solange die alten grauen Modelle arrow und rocket noch gebraucht werden, danach streichen
         waffen = os.path.join(ZIEL, "weapons", "neu" if mach in (arrow, rocket) else "")
         if not probe: speichern_ding(waffen, name, blatt_, netz[name]) if allein else speichern_figur(os.path.join(ZIEL, "units"), name, blatt_, netz)
