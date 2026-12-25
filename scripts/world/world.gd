@@ -18,8 +18,11 @@ var _units_data: Dictionary
 var _units_root: Node3D
 var _ai: AiVillage  ## null im Modus ohne Gegner
 var _had_storehouse: bool = false  ## der Spieler hatte schon ein fertiges Lager (vorher kann er nicht verlieren)
+var _anchored: int = 0  ## Nummer des Lagers, um das zuletzt ein Anker gesetzt wurde
 var _enemy_main_destroyed: bool = false
 var _reported: String = ""
+var _easiest: String  ## leichtester Schwierigkeitsgrad, auf dem diese Partie bis zum Sieg lief: Der zählt (Wins)
+var _grades: Array = GameData.load_json(GameData.DIFFICULTIES_PATH).keys()  ## vom leichtesten zum schwersten
 var _buildings_data: Dictionary
 var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände (für den Spielstand)
 var _forest: Forest
@@ -54,6 +57,7 @@ func _ready() -> void:
 	if not saved.is_empty():  # vor dem Einlesen der Daten: davon hängt ab, wie stark der Gegner ist
 		GameSession.difficulty_id = String(header.get("difficulty", GameSession.DEFAULT_DIFFICULTY))
 		_game = int(header.get("game", 0))
+	_easiest = GameSession.difficulty_id
 	var blocks: Dictionary = GameData.load_game(GameData.BLOCKS_PATH)
 	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
 	var mesher := VoxelMesherBlocky.new()
@@ -155,6 +159,9 @@ func _ready() -> void:
 		_ai.setup(_world_access, buildings_root, _player.global_position)
 		_ai.building_placed.connect(_on_building_placed)
 		_ai.leader_due.connect(_on_leader_due)
+		_ai.raid_over.connect(func() -> void:
+			if _village.main_building != null:  # nur wer sein Lager noch hat, hat den Angriff abgewehrt
+				_village.count("raid"))
 		_add_anchor(_ai.center)
 	_village.research.milestone.connect(func(_title: String, points: int) -> void: _player.hero.gain("milestone", points))
 	var errors: int = Program.script_errors
@@ -200,7 +207,12 @@ func _ready() -> void:
 	elif not missing.is_empty():
 		note = "Dieser Spielstand stammt aus einer neueren Spielversion. Hier fehlt deshalb etwas: %s.\nStarte am besten die neueste Version%s." \
 			% [missing, " und lade dort auf Platz %d das vorige Spiel" % GameSession.slot if SaveGame.keep_whole(GameSession.slot) else ""]
-	_player.show_message(note, 8.0 if GameSession.slot > 0 and missing.is_empty() else 20.0)
+	var warns: bool = GameSession.slot <= 0 or not missing.is_empty()
+	var goals: int = _village.research.reached.size()
+	for village: Village in _villages:  # alte Stände: Für „Zehn Einwohner“ zählt, wer schon da ist
+		village.research.notice("people", "", village.head_count())
+	if warns or _village.research.reached.size() == goals:  # ein eben erreichtes Ziel bleibt stehen, eine Warnung geht vor
+		_player.show_message(note, 20.0 if warns else 8.0)
 	LoadingScreen.wait_for(_player, _terrain, _viewer.view_distance)
 
 
@@ -247,6 +259,15 @@ func _new_village(settings: Dictionary, items: Dictionary) -> Village:
 	return village
 
 
+## Hält das Gelände ums Hauptlager geladen, nach einem Umzug auch ums neue (fällt das alte, rückt das nächste nach).
+## Der alte Anker bleibt: Dort arbeiten vielleicht noch Leute.
+func _hold_ground() -> void:
+	var main: Building = _village.main_building
+	if main != null and main.get_instance_id() != _anchored:
+		_anchored = main.get_instance_id()
+		_add_anchor(main.get_aabb().get_center())
+
+
 ## Hält das Gelände um diese Stelle geladen (nur Kollision, keine Darstellung), damit ein Dorf weiterarbeitet,
 ## auch wenn die Figur weit weg ist.
 func _add_anchor(at: Vector3) -> void:
@@ -259,6 +280,9 @@ func _add_anchor(at: Vector3) -> void:
 
 func _process(delta: float) -> void:
 	_play_time += delta
+	# Hier und nicht beim Umstellen: Von „Schwer“ auf „Mittel“ führt der Knopf im Esc-Menü über „Leicht“, dort steht das Spiel still.
+	if _reported != "won" and _grades.find(GameSession.difficulty_id) < _grades.find(_easiest):
+		_easiest = GameSession.difficulty_id
 	if _autosave_seconds > 0.0:
 		_autosave_left -= delta
 		if _autosave_left <= 0.0:
@@ -272,6 +296,7 @@ func _process(delta: float) -> void:
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
 	var glow: float = smoothstep(0.15, 0.6, _daylight.night)  # in der Dämmerung gehen in den Dörfern die Lichter an
 	_lights.shine(glow)
+	_hold_ground()
 	for village: Village in _villages:
 		village.night_reach = 1.0 if _daylight.night < 0.5 else float(village.planner.config["night_reach"])  # die Sonne ist weg
 		village.research.add_points(village.research_per_second() * delta)
@@ -355,7 +380,7 @@ func _set_main(village: Village, building: Building) -> void:
 	village.main_building = building
 	if village == _village:
 		_had_storehouse = true
-		_add_anchor(building.get_aabb().get_center())  # das Gegner-Dorf hat seinen Anker schon seit dem Start
+		_hold_ground()  # das Gegner-Dorf hat seinen Anker schon seit dem Start
 	else:  # Hauptlager des Gegners: fällt es, ist das Spiel gewonnen (je nach Ziel des Modus)
 		building.destroyed.connect(func() -> void:
 			_enemy_main_destroyed = true
@@ -371,10 +396,12 @@ func _check_end() -> void:
 	if result.is_empty() or result == _reported:
 		return  # wer nach "Verloren" weiterspielt, kann noch gewinnen
 	_reported = result
-	if result == "won" and _ai != null:
-		_ai.give_up()
+	if result == "won":
+		if _ai != null:
+			_ai.give_up()
 		_guide.done = true
-	_player.show_end(result, _end_text(result))
+		Wins.add(_player.hero.class_id, _easiest)
+	_player.show_end(result, _end_text(result), _summary(), _summary_note())
 
 
 ## Ein Satz, warum das Spiel so ausging.
@@ -387,6 +414,30 @@ func _end_text(result: String) -> String:
 			else "Das Hauptlager des Gegners ist zerstört."
 	return "Dein letztes Lager ist zerstört." if _had_storehouse and _village.main_building == null \
 		else "Der Gegner hat die %s zuerst erreicht." % age_name
+
+
+## Bilanz der Partie: linke und rechte Spalte, je Zeile [Name, Wert].
+func _summary() -> Array:
+	var counts: Dictionary = _village.counts
+	return [[
+		["Spielzeit", SaveGame.play_time_text(_play_time)],
+		["Zeitalter", _village.research.age_name(_village.research.age)],
+		["Besiegte Gegner", str(int(counts.get("enemy", 0)))],
+		["Abgebaute Blöcke", str(int(counts.get("block", 0)))],
+	], [
+		["Klasse", "%s, Stufe %d" % [_player.hero.info("name", "keine"), _player.hero.age]],
+		["Gegner", GameData.load_json(GameData.DIFFICULTIES_PATH).get(_easiest, {}).get("name", "?")],
+		["Verlorene Leute", str(int(counts.get("lost", 0)))],
+	]]
+
+
+func _summary_note() -> String:
+	var notes: PackedStringArray = []
+	if _village.counts.has("incomplete"):
+		notes.append("Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Fassung.")
+	if _easiest != GameSession.difficulty_id:
+		notes.append("Gewertet wird der leichteste Grad dieser Partie.")
+	return "\n".join(notes)
 
 
 ## Dorfbewohner aus "spawns" neben das Gebäude stellen, solange im Dorf Platz ist. Wer keinen hat, wartet darauf.
@@ -408,6 +459,7 @@ func _spawn_unit(building: Building, unit_id: String, job: String) -> void:
 	var roof := Vector3(building.get_aabb().get_center().x, building.origin.y + building.size.y, building.get_aabb().get_center().z)
 	_add_unit(building.village, unit_id, job, roof if free.is_empty() else free[0])
 	building.village.changed.emit()
+	building.village.research.notice("people", "", building.village.head_count())
 
 
 func _add_unit(village: Village, unit_id: String, job: String, at: Vector3) -> Villager:
@@ -426,6 +478,10 @@ func _add_unit(village: Village, unit_id: String, job: String, at: Vector3) -> V
 	else:
 		village.units.append(villager)
 	_watch_enemy(village, villager.died, "enemy", float(data.get("worth", villager.max_health)))
+	villager.died.connect(func() -> void:
+		village.count("lost")
+		for other: Village in village.enemies:
+			other.count("enemy"))
 	return villager
 
 
@@ -437,6 +493,7 @@ func _on_leader_due(unit_id: String) -> void:
 
 ## Der Anführer des Gegners ist besiegt. Wer nicht weiß, dass er wiederkommt, hält das für einen Fehler.
 func _on_leader_fallen() -> void:
+	_village.count("leader")  # vor der Meldung: Dass er wiederkommt, muss stehen bleiben
 	var seconds: int = _ai.leader_returns_in()
 	_tell("Anführer des Gegners besiegt!"
 		+ ("" if seconds == 0 else " In %d Sekunden ist er wieder da, solange ein Lager von ihm steht." % seconds))
@@ -506,7 +563,7 @@ func _write_save(cause: String) -> bool:
 	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "daytime": _daylight.time, "player": _player.save_state(),
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(), "lights": _lights.torches,
 		"ai": {} if _ai == null else _ai.save_state(),
-		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported},
+		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported, "easiest": _easiest},
 		"guide_done": _guide.done}
 	var content: PackedByteArray = SaveGame.pack(header, state)
 	await get_tree().process_frame  # Einsammeln und Schreiben auf zwei Bilder verteilt: Bei großen Ständen ruckelt es sonst
@@ -533,7 +590,7 @@ func _may_overwrite(header: Dictionary, cause: String) -> bool:
 
 ## Ein Dorf für den Spielstand. Das Hauptlager als Platz in der Gebäude-Liste (-1 = keins).
 func _village_state(village: Village) -> Dictionary:
-	return {"stock": village.stock.duplicate(), "research": village.research.save_state(),
+	return {"stock": village.stock.duplicate(), "counts": village.counts.duplicate(), "research": village.research.save_state(),
 		"main": village.buildings.find(village.main_building),
 		"buildings": village.buildings.map(func(building: Building) -> Dictionary: return building.save_state()),
 		"units": village.people().map(func(unit: Villager) -> Dictionary: return unit.save_state())}
@@ -548,6 +605,7 @@ func _restore(saved: Dictionary) -> void:
 	_had_storehouse = bool(end.get("had_storehouse", false))
 	_enemy_main_destroyed = bool(end.get("enemy_main_destroyed", false))
 	_reported = String(end.get("reported", ""))
+	_easiest = String(end.get("easiest", _easiest))
 	var villages: Array = saved.get("villages", [])
 	for i: int in mini(villages.size(), _villages.size()):
 		_restore_village(_villages[i], villages[i])
@@ -557,6 +615,8 @@ func _restore(saved: Dictionary) -> void:
 		_ai.load_state(saved.get("ai", {}))
 		if _reported == "won":
 			_ai.give_up()  # wie nach dem Sieg
+	if _reported == "won":
+		Wins.add(_player.hero.class_id, _easiest)  # aus der Zeit, als sich das Spiel Siege noch nicht merkte, oder die Datei ist weg
 
 
 ## Was es hier nicht gibt und beim Laden deshalb wegfiel, z. B. „2 Gebäude, 1 Mensch“; "" = nichts. Aus data/ wurde noch nie etwas
@@ -587,6 +647,7 @@ func _missing(saved: Dictionary, items: Dictionary) -> String:
 ## Gebäude und Einheiten entstehen ohne Bezahlen, ohne Meilensteine und ohne die Start-Dorfbewohner eines Lagers.
 func _restore_village(village: Village, state: Dictionary) -> void:
 	village.stock = (state.get("stock", {}) as Dictionary).duplicate()
+	village.counts = (state.get("counts", {"incomplete": 1}) as Dictionary).duplicate()  # früher wurde nicht gezählt
 	village.research.load_state(state.get("research", {}))
 	var buildings: Array = state.get("buildings", [])
 	for i: int in buildings.size():

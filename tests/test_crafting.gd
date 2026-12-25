@@ -43,12 +43,21 @@ func test_problem_names_place_and_research() -> void:
 	assert_str(Crafting.problem(RECIPES["axe"], "smithy", research, BUILDINGS)).is_empty()
 
 
-func test_fits_and_pattern_text() -> void:
+func test_fits() -> void:
 	assert_bool(Crafting.fits(RECIPES["stick"], Crafting.SMALL)).is_true()
 	assert_bool(Crafting.fits(RECIPES["axe"], Crafting.SMALL)).is_false()
 	assert_bool(Crafting.fits(RECIPES["axe"], Crafting.SIZE)).is_true()
+
+
+func test_ingredients_and_what_is_lacking() -> void:
 	var items: Dictionary = {"planks": {"name": "Bretter"}, "stick": {"name": "Stock"}}
-	assert_str(Crafting.pattern_text(RECIPES["axe"], items)).is_equal("[M][ ]\n[M][S]\n[ ][S]\nM = Bretter, S = Stock")
+	assert_str(Crafting.ingredients_text(RECIPES["axe"], items)).is_equal("2 Bretter, 2 Stock")
+	var inventory := Inventory.new(items, 2, 0)
+	assert_dict(Crafting.lacking(RECIPES["axe"], inventory)).is_equal({"planks": 2, "stick": 2})
+	inventory.add("stick", 1)
+	inventory.hand = {"item": "stick", "count": 1}
+	inventory.grid[8] = {"item": "planks", "count": 1}
+	assert_dict(Crafting.lacking(RECIPES["axe"], inventory)).is_equal({"planks": 1})  # Inventar, Hand und Raster zählen zusammen
 
 
 func test_pattern_with_empty_border_still_matches() -> void:

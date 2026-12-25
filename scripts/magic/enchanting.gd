@@ -56,7 +56,7 @@ static func enchant(index: int, enchantment_id: String, items: Dictionary, encha
 		return false
 	inventory.set_enchantment(index, enchantment_id, level)
 	if village.research != null:
-		village.research.notice("enchant", enchantment_id)  # Meilenstein „Erste Verzauberung“
+		village.research.notice("enchant", enchantment_id, level)  # Meilensteine „Erste Verzauberung“ und „Verzauberung der Stufe III“
 	return true
 
 

@@ -1,0 +1,217 @@
+{
+	"stone": {
+		"name": "Stein",
+		"age": 1,
+		"hardness": 2.0,
+		"required_tool": "none",
+		"tool": "pickaxe",
+		"tool_level": 1,
+		"drop": {
+			"item": "stone",
+			"amount": 1
+		},
+		"color": "#808080",
+		"texture": "stone",
+		"sound": "stone"
+	},
+	"dirt": {
+		"name": "Erde",
+		"age": 1,
+		"hardness": 0.5,
+		"required_tool": "none",
+		"tool": "shovel",
+		"tool_level": 0,
+		"drop": {
+			"item": "dirt",
+			"amount": 1
+		},
+		"color": "#7a5230",
+		"texture": "dirt",
+		"sound": "earth"
+	},
+	"grass": {
+		"name": "Gras",
+		"age": 1,
+		"hardness": 0.6,
+		"required_tool": "none",
+		"tool": "shovel",
+		"tool_level": 0,
+		"drop": {
+			"item": "dirt",
+			"amount": 1
+		},
+		"color": "#4f9a3a",
+		"texture": {
+			"top": "grass_top",
+			"side": "grass_side",
+			"bottom": "dirt"
+		},
+		"sound": "earth"
+	},
+	"log": {
+		"name": "Baumstamm",
+		"age": 1,
+		"hardness": 1.5,
+		"required_tool": "none",
+		"tool": "axe",
+		"tool_level": 0,
+		"drop": {
+			"item": "wood",
+			"amount": 1
+		},
+		"plant": true,
+		"color": "#6b4a2b",
+		"texture": {
+			"top": "log_top",
+			"side": "log_side",
+			"bottom": "log_top"
+		},
+		"sound": "wood"
+	},
+	"leaves": {
+		"name": "Laub",
+		"age": 1,
+		"hardness": 0.2,
+		"required_tool": "none",
+		"drop": null,
+		"plant": true,
+		"color": "#2f6b26",
+		"texture": "leaves",
+		"sound": "leaves"
+	},
+	"clay": {
+		"name": "Lehm",
+		"age": 1,
+		"hardness": 0.8,
+		"required_tool": "none",
+		"tool": "shovel",
+		"tool_level": 0,
+		"drop": {
+			"item": "clay",
+			"amount": 1
+		},
+		"color": "#b8935a",
+		"texture": "clay",
+		"sound": "earth"
+	},
+	"flint": {
+		"name": "Feuerstein",
+		"age": 1,
+		"hardness": 2.5,
+		"required_tool": "none",
+		"tool": "pickaxe",
+		"tool_level": 1,
+		"drop": {
+			"item": "flint",
+			"amount": 1
+		},
+		"color": "#3f4650",
+		"texture": "flint",
+		"sound": "stone"
+	},
+	"copper_ore": {
+		"name": "Kupfererz",
+		"age": 2,
+		"hardness": 3.0,
+		"required_tool": "stone_tools",
+		"tool": "pickaxe",
+		"tool_level": 2,
+		"drop": {
+			"item": "copper_ore",
+			"amount": 1
+		},
+		"color": "#b5703f",
+		"texture": "copper_ore",
+		"ore": {
+			"min_depth": 1,
+			"max_depth": 8,
+			"size": 5.0,
+			"threshold": 0.7
+		},
+		"sound": "stone"
+	},
+	"tin_ore": {
+		"name": "Zinnerz",
+		"age": 2,
+		"hardness": 3.0,
+		"required_tool": "stone_tools",
+		"tool": "pickaxe",
+		"tool_level": 2,
+		"drop": {
+			"item": "tin_ore",
+			"amount": 1
+		},
+		"color": "#b9bcc8",
+		"texture": "tin_ore",
+		"ore": {
+			"min_depth": 3,
+			"max_depth": 12,
+			"size": 4.0,
+			"threshold": 0.8
+		},
+		"sound": "stone"
+	},
+	"iron_ore": {
+		"name": "Eisenerz",
+		"age": 3,
+		"hardness": 4.0,
+		"required_tool": "bronze_tools",
+		"tool": "pickaxe",
+		"tool_level": 3,
+		"drop": {
+			"item": "iron_ore",
+			"amount": 1
+		},
+		"color": "#8c6f5e",
+		"texture": "iron_ore",
+		"ore": {
+			"min_depth": 2,
+			"max_depth": 10,
+			"size": 5.0,
+			"threshold": 0.72
+		},
+		"sound": "stone"
+	},
+	"crystal_ore": {
+		"name": "Kristallerz",
+		"age": 3,
+		"hardness": 5.0,
+		"required_tool": "iron_tools",
+		"tool": "pickaxe",
+		"tool_level": 4,
+		"drop": {
+			"item": "crystal",
+			"amount": 1
+		},
+		"color": "#7fd6e8",
+		"texture": "crystal_ore",
+		"ore": {
+			"min_depth": 9,
+			"max_depth": 16,
+			"size": 3.0,
+			"threshold": 0.75
+		},
+		"sound": "stone"
+	},
+	"sulfur_ore": {
+		"name": "Schwefel",
+		"age": 4,
+		"hardness": 4.0,
+		"required_tool": "iron_tools",
+		"tool": "pickaxe",
+		"tool_level": 3,
+		"drop": {
+			"item": "sulfur",
+			"amount": 2
+		},
+		"color": "#e0c62f",
+		"texture": "sulfur_ore",
+		"ore": {
+			"min_depth": 2,
+			"max_depth": 10,
+			"size": 5.0,
+			"threshold": 0.72
+		},
+		"sound": "stone"
+	}
+}

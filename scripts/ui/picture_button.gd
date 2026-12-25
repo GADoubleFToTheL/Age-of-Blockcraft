@@ -1,0 +1,81 @@
+class_name PictureButton
+extends Button
+## Kachel zum Drücken: Bild, Name und darunter der Preis oder ein Satz. Stehend (Bauleiste, Ausbilden) oder liegend (Forschung, Runentisch).
+## Neu bauen nur, wenn sich ändert, welche Kacheln es gibt: Ein Neubau verschluckt den Klick. Preis, Satz und Zustand lassen sich ändern.
+
+enum State { OPEN, LOCKED, DONE }
+
+const INSET: float = 6.0
+const BADGE: float = 20.0  ## Haken oder Schloss in der Ecke
+const PALE: float = 0.6
+
+var title := Label.new()
+var cost := CostRow.new()
+var note := Label.new()  ## Grund oder Zusatz statt des Preises
+var _picture: TextureRect
+var _badge: TextureRect = WindowFrame.image(null, BADGE)
+
+
+func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: float, lying: bool = false) -> void:
+	theme_type_variation = &"TileButton"
+	focus_mode = Control.FOCUS_NONE  # sonst schluckt die Kachel Tab und Leertaste
+	custom_minimum_size = tile
+	var box := BoxContainer.new()
+	box.vertical = not lying
+	box.alignment = BoxContainer.ALIGNMENT_CENTER if box.vertical else BoxContainer.ALIGNMENT_BEGIN
+	box.add_theme_constant_override("separation", 8 if lying else 2)
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH  # ist der Inhalt größer, fehlt auf beiden Seiten gleich viel Rand
+	box.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(box)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, int(INSET))
+	_picture = WindowFrame.image(picture, picture_size)
+	box.add_child(_picture)
+	var lines := VBoxContainer.new()
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lines.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	lines.add_theme_constant_override("separation", 0)
+	box.add_child(lines)
+	title.text = title_text
+	title.theme_type_variation = &"TileLabel"
+	note.theme_type_variation = &"TileNote"
+	for line: Control in [title, cost, note]:
+		line.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN if lying else Control.SIZE_SHRINK_CENTER
+		lines.add_child(line)
+	note.visible = false
+	add_child(_badge)
+	_badge.size = Vector2(BADGE, BADGE)
+	_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 4)
+
+
+## Ein Klick auf etwas, das gerade nicht geht, klopft wie überall im Spiel. Fertiges bleibt still.
+func _gui_input(event: InputEvent) -> void:
+	if disabled and theme_type_variation != &"DoneTile" and event.is_action_pressed("inventory_select"):
+		Sounds.ui("denied")
+
+
+## Preis unter dem Namen; have und points wie bei CostRow.
+func show_cost(price: Dictionary, have: Callable, points: int = 0) -> void:
+	cost.show_cost(price, have, points)
+	cost.visible = true
+	note.visible = false
+
+
+## Ein Satz statt des Preises: orange ein Grund („Braucht Bronzewerkzeug“), sonst leise ein Zusatz („Verbesserung“).
+func show_note(text: String, missing: bool = false) -> void:
+	note.text = text
+	note.add_theme_color_override("font_color", WindowFrame.MISSING if missing else WindowFrame.QUIET)
+	note.visible = not text.is_empty()  # sonst rückt der Name in die obere Hälfte
+	cost.visible = false
+
+
+## LOCKED: blass, mit Schloss. DONE: grün, mit Haken. Beide lassen sich nicht drücken. badge = false lässt das Zeichen weg, wenn schon über
+## der ganzen Reihe eins steht.
+func set_state(state: State, badge: bool = true) -> void:
+	disabled = state != State.OPEN
+	theme_type_variation = &"DoneTile" if state == State.DONE else &"TileButton"
+	_badge.texture = null if state == State.OPEN else load("res://assets/ui/%s.png" % ("check" if state == State.DONE else "lock"))
+	_badge.visible = badge
+	_picture.modulate.a = PALE if state == State.LOCKED else 1.0
+	title.add_theme_color_override("font_color", WindowFrame.QUIET if state == State.LOCKED else WindowFrame.TEXT)

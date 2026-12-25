@@ -10,6 +10,46 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+FENSTER AUS HOLZ, SEIL UND TUCH (neu)
+-------------------------------------
+Alle Fenster sehen jetzt aus, als hätte sie dein Dorf gebaut: vier Rundhölzer,
+an den Ecken mit Seil gebunden, oben ein blaues Tuch mit dem Namen.
+- Was du drücken kannst, ist ein helles Brett oder ein Feld mit Holzrand.
+- Blau mit hellem Rand heißt: gewählt. Grün mit Haken: fertig. Orange: Es
+  fehlt etwas, was genau, steht dabei.
+- Die Schrift ist neu und auch auf großen Bildschirmen scharf.
+- In den Einstellungen wechselst du die Seite oben im blauen Tuch.
+- Ebenso bei Forschung, Magie und Klasse: Sie sind jetzt Seiten eines Fensters.
+  R, M und K führen weiter direkt hin. Jede Forschung hat ein Bild, und der
+  Preis steht als Bilder mit Zahlen darunter.
+- Neu daneben: ZIELE. Drei Spalten zeigen, was du schon geschafft hast und was
+  noch Forschungspunkte bringt, bei großen Zielen auch, wie weit du bist
+  ("12/50"). Darüber steht, was in deinem Zeitalter neu ist.
+- Im Lager hat jede Sorte ein Feld mit Bild und Zahl. Linksklick nimmt einen
+  Stapel, Rechtsklick ein Stück.
+- Auf dem Startbildschirm geht alles auch ohne Maus: Pfeiltasten und Enter.
+  Der helle Rand zeigt, welcher Knopf dran ist.
+- Der Kasten "Nächster Schritt" bleibt auch bei großer Schrift (110 %) neben
+  Inventar, Schmiede, Kaserne und Lager stehen.
+
+GEBÄUDE UND SOLDATEN ALS BILDER (neu)
+-------------------------------------
+- In der Karte (Tab) steht unten von jedem Gebäude ein Bild mit Name und Preis.
+  Was dir fehlt, ist orange. Zeig mit der Maus darauf: Darüber steht, was es
+  bringt und wie viel noch fehlt.
+- Kaserne und Hütte: Ein Klick auf das Bild bildet einen aus. Blasse Bilder mit
+  Schloss kommen später, ab wann, steht darauf.
+- Runentisch: links wählst du den Gegenstand, rechts stehen die Verzauberungen
+  mit ihrem Preis. Ein Klick verzaubert.
+- Kristallschrein: Bilder zeigen, was hineinkommt und was herauskommt.
+
+EIN NEUES ZEITALTER (neu)
+-------------------------
+Klickst du bei der Forschung auf "Aufsteigen", geht das Fenster zu, und oben
+rollt ein Banner auf: der Name des Zeitalters und drei Dinge, die jetzt gehen.
+Du kannst dabei weiterspielen, nach zehn Sekunden rollt es wieder ein. Zum
+Nachlesen steht dasselbe danach bei der Forschung auf der Seite ZIELE.
+
 NÄCHSTER SCHRITT (neu)
 ----------------------
 Du musst nichts auswendig lernen. Oben rechts steht im Spiel ein Kasten: was du
@@ -71,8 +111,9 @@ GEBÄUDE AUS DER KARTE BEDIENEN (neu)
 Bisher musste deine Figur zur Kaserne laufen, um Soldaten auszubilden.
 - Klick in der Karte (Tab) auf eines deiner Gebäude: Ein Fenster zeigt, wie
   viel Leben es hat und was es bringt, bei einer Baustelle, wie weit sie ist.
-- In der Kaserne bildest du gleich dort Soldaten aus. Bezahlt wird erst aus dem
-  Dorf-Vorrat, dann aus deinem Rucksack.
+- In der Kaserne bildest du gleich dort Soldaten aus: Klick auf das Bild des
+  Soldaten, den du willst. Bezahlt wird erst aus dem Dorf-Vorrat, dann aus
+  deinem Rucksack.
 - Was deine Figur in die Hand nehmen muss, geht weiter nur vor Ort: Rohstoffe
   herausnehmen, herstellen, verzaubern, umwandeln. Das Fenster sagt es dir.
 - Esc oder Tab bringt dich zurück in die Karte. Ein Klick neben das Fenster
@@ -84,7 +125,8 @@ VERLUSTE ERSETZEN, VERLETZTE ERHOLEN SICH (neu)
 Bisher kam nur mit einem neuen Lager wieder ein Sammler ins Dorf, und wer
 verletzt war, wurde ohne Heiler nie wieder gesund.
 - Die Hütte bildet jetzt Sammler aus: in der Karte (Tab) anklicken oder davor E
-  drücken, dann "Ausbilden". Einer kostet 15 Holz und kommt nach 15 Sekunden.
+  drücken, dann auf den Sammler klicken. Einer kostet 15 Holz und kommt nach
+  15 Sekunden.
   Er braucht einen Platz im Dorf und sucht sich selbst Arbeit.
 - Wer verletzt ist, wird von selbst gesund: Nach 20 Sekunden ohne Treffer und
   ohne eigenen Schlag füllt sich sein Balken langsam wieder.
@@ -263,7 +305,7 @@ bekam die zwei Sammler dieses Lagers nie. Jetzt warten sie.
 - Eine Hütte allein bringt niemanden mit, aber sie bildet Sammler aus.
   Soldaten kommen aus der Kaserne.
 - Was bringt welches Gebäude? In der Kartenansicht (Tab) mit der Maus auf
-  einen Bauknopf zeigen, dann steht es darüber.
+  das Bild eines Gebäudes unten zeigen, dann steht es darüber.
 - Für das Rote Volk gilt dasselbe. Es holt aber nur Ersatz für Sammler, die ihm
   fehlen.
 - Alte Spielstände laden wie bisher. Leute, die dort schon verloren gegangen
@@ -325,6 +367,8 @@ So viele Angreifer kamen beim Messen auf einmal (Modus "Normal"):
   Klick schaltet eine Stufe weiter, das gilt sofort. Was der Gegner schon
   hat, behält er. Bleibt die Maus kurz auf dem Knopf, steht dort, was die
   Stufe bedeutet (nach einem Klick die Maus ein kleines Stück bewegen).
+  Gewinnst du, zählt die leichteste Stufe, auf der du in dieser Partie
+  gespielt hast.
 - VORSICHT, solange noch kein Angriff kam: Ist die ruhige Zeit der neuen Stufe
   (Tabelle oben) schon vorbei, kann der erste Angriff gleich nach dem
   Umstellen kommen.
@@ -410,14 +454,14 @@ FÄHIGKEITEN: Tasten Q, C und T.
 
 ERFAHRUNG UND KLASSENBAUM (Taste K):
 - Erfahrung gibt es fürs Abbauen (harte Blöcke bringen mehr), für fertige
-  eigene Gebäude, besiegte Gegner (auch durch deine Soldaten) und Meilensteine.
+  eigene Gebäude, besiegte Gegner (auch durch deine Soldaten) und Ziele.
 - Es gibt 8 Stufen. Jeder Aufstieg bringt einen Klassenpunkt, und alle
   Fähigkeiten werden 10 % stärker. Die höchste Stufe erreichst du nach etwa
   100 Minuten (gerechnet, nicht im echten Spiel gestoppt).
 - Im Klassenbaum gibst du die Punkte aus. Du hast am Ende 7 Punkte für neun
   Felder - du musst dich also entscheiden.
-- UMLERNEN: Der Knopf oben rechts im Klassenbaum gibt alle Punkte zurück. Das kostet
-  10 Holz und 10 Stein je gelerntem Feld.
+- UMLERNEN: "Punkte neu verteilen" unten rechts gibt alle Punkte zurück. Das
+  kostet 10 Holz und 10 Stein je gelerntem Feld.
 
 EHRLICH GESAGT:
 - Der Gegner hat keine Klassen. Dafür kommt er mit mehr Soldaten.
@@ -656,7 +700,8 @@ Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kase
                  Schmelze und Schmiede, ab Eisenzeit Rennofen, Kristall-
                  schrein und Runentisch, ab Pulverzeit Pulvermühle), dann
                  Platz wählen und Linksklick; Y dreht es, Rechtsklick oder Esc
-                 bricht ab. Mit der Maus darauf zeigen: was das Gebäude bringt
+                 bricht ab. Mit der Maus darauf zeigen: was das Gebäude
+                 bringt und was dir dafür noch fehlt (orange)
 
 NEU: PULVERZEIT UND SCHUSSWAFFEN
 --------------------------------
@@ -726,8 +771,11 @@ DAS FENSTER:
   Rechtsklick legt ein einzelnes Stück ab bzw. nimmt die Hälfte.
 - Liegt ein gültiges Muster im Raster, zeigt das Feld rechts das Ergebnis.
   Ein Klick darauf stellt ein Stück her (aus jedem Feld geht 1 weg).
-- Rechts steht die Liste aller Rezepte. Anklicken zeigt, wie es gelegt
-  wird. Blasse Rezepte gehen hier (noch) nicht - der Grund steht darunter.
+- Rechts stehen alle Rezepte als Bilder, nach Material geordnet. Zeig auf
+  eines: Links steht, wie es heißt, was es braucht und was dir noch fehlt.
+- Klick es an: Die Zutaten liegen blass im Raster, genau dort, wo sie
+  hingehören. Leg deine darauf. Noch ein Klick nimmt das Rezept wieder weg.
+- Blasse Rezepte gehen hier (noch) nicht, der Grund steht links in Orange.
 - Das Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Beim Schließen wandert alles aus dem Raster zurück ins Inventar.
 
@@ -739,8 +787,8 @@ WO GEHT WAS:
   Forschung "Bronzewerkzeug" bzw. "Eisenwerkzeug".
   Die frühere Liste "Herstellen" an der Schmiede gibt es nicht mehr.
 - Ins Raster kann nur, was in deinem Inventar liegt. Am LAGER (draufzielen,
-  E) nimmst du Rohstoffe aus dem Dorf-Vorrat: "1 nehmen" oder
-  "Stapel nehmen".
+  E) nimmst du Rohstoffe aus dem Dorf-Vorrat: Linksklick nimmt einen
+  Stapel, Rechtsklick ein Stück. Was du schon bei dir hast, steht darunter.
 
 WERKZEUG IN DER HAND:
 - Spitzhacke für Stein und Erz, Axt für Holz, Schaufel für Erde, Gras und
@@ -988,16 +1036,16 @@ Am Spielablauf hat sich nichts geändert, nur am Aussehen:
 - Blöcke haben Texturen (Gras, Erde, Stein, Stamm, Laub, Lehm, Erze).
 - Dorfbewohner, Soldaten und deine Figur sind kleine Figuren, die laufen,
   arbeiten und zuschlagen.
-- Alle Fenster, Knöpfe und die Leiste unten haben einen gemeinsamen braunen
-  Stil. Jeder Gegenstand hat ein eigenes Bild.
+- Alle Fenster, Knöpfe und die Leiste unten haben einen gemeinsamen Stil.
+  Jeder Gegenstand hat ein eigenes Bild.
 - Weicheres Licht und Dunst in der Ferne (in der Kartenansicht nur
   dort, wo der Boden aufhört).
 - Schräge Kanten sind glatt, vorher waren sie kleine Treppen.
 - Die Gebäude-Leiste der Kartenansicht bricht in eine zweite Zeile um,
-  wenn nicht alle Knöpfe nebeneinander passen.
-Fenster, Mündungsfeuer, das Werkzeug in der Hand und die Bewegungen der Figuren
-stammen von Kenney (www.kenney.nl), Lizenz CC0. Alle übrigen Grafiken sind
-selbst gemacht.
+  wenn nicht alle Gebäude nebeneinander passen.
+Mündungsfeuer, das Werkzeug in der Hand und die Bewegungen der Figuren stammen
+von Kenney (www.kenney.nl), Lizenz CC0. Alle übrigen Grafiken sind selbst
+gemacht.
 
 NEU: MEHR WALD, UND BÄUME WACHSEN NACH
 -------------------------------------
@@ -1018,8 +1066,10 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   (Tabelle bei SCHWIERIGKEITSGRAD). Mit der Zeit werden die Angriffe größer.
 - GEWONNEN hast du im Modus "Normal", wenn das Hauptlager des Gegners zerstört
   ist (andere Modi: siehe SPIELMODI). VERLOREN, wenn alle deine Lager zerstört
-  sind. Im Fenster dazu führt ein Knopf zum Startbildschirm (dort beginnst du
-  ein neues Spiel); Esc lässt dich weiterspielen.
+  sind. Im Fenster dazu steht, wie die Partie lief: Spielzeit, Zeitalter,
+  besiegte Gegner, abgebaute Blöcke, verlorene Leute, deine Klasse und Stufe.
+  Ein Knopf führt zum Startbildschirm (dort beginnst du ein neues Spiel);
+  Esc lässt dich weiterspielen.
 - LEBEN: Roter Balken über der Schnellleiste. Nach 8 Sekunden ohne Treffer
   erholst du dich langsam. Wirst du besiegt, stehst du wieder am Lager;
   die Rohstoffe aus dem Inventar sind weg, Werkzeug, Waffe und Rüstung
@@ -1031,7 +1081,7 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   Händen dauert es über eine Viertelstunde.
   Acht Schwertkämpfer schaffen es in gut einer halben Minute, acht
   Keulenkämpfer in gut drei Minuten (solange nur der Anführer dort ist).
-- KASERNE (40 Holz, 20 Stein): bauen, draufzielen, E drücken, "Ausbilden"
+- KASERNE (40 Holz, 20 Stein): bauen, draufzielen, E drücken, Soldat anklicken
   (oder in der Karte anklicken).
   * Keulenkämpfer (25 Holz)
   * Speerträger (ab Bronzezeit, nach "Bronzewerkzeug": 20 Holz, 5 Bronze)
@@ -1084,12 +1134,14 @@ AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
 - Forschungspunkte bekommst du durch:
   * die Denkerhütte (40 Holz, 10 Stein): bringt laufend Punkte
   * Sammeln: jeder Rohstoff, den Dorfbewohner ins Lager bringen
-  * Meilensteine, z. B. erstes Lager, erster Feuerstein, erstes Kupfer
-- Taste R öffnet den Forschungsbaum. Kästchen anklicken = erforschen
-  (kostet Punkte und etwas Rohstoffe, wirkt sofort). Grün = erforscht,
-  grau = noch gesperrt (Maus drauf zeigt den Grund).
-- Oben im Baum: Aufsteigen in die Bronzezeit
-  (braucht Steinwerkzeug und Feuer, kostet 100 Holz, 60 Stein, 5 Feuerstein).
+  * Ziele, z. B. erstes Lager, erster Feuerstein, erstes Kupfer
+    (alle stehen auf der Seite "Ziele": Taste R, dann oben "Ziele" anklicken)
+- Taste R öffnet den Forschungsbaum, je Zeitalter eine Spalte. Kästchen
+  anklicken = erforschen (kostet Punkte und etwas Rohstoffe, wirkt sofort).
+  Grün mit Haken = erforscht, orange Zahl = davon fehlt etwas, blass = noch
+  gesperrt (Maus drauf nennt den Grund).
+- "Aufsteigen" steht oben in der Spalte des nächsten Zeitalters. Die Bronzezeit
+  braucht Steinwerkzeug und Feuer, 100 Holz, 60 Stein und 5 Feuerstein.
 - Unter der Erde liegen Kupfer- und Zinnerz. Abbauen geht erst in der
   Bronzezeit: du mit einer Stein-Spitzhacke, die Dorfbewohner (Steinhauer)
   nach der Forschung "Steinwerkzeug".

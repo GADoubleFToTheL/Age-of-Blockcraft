@@ -52,14 +52,14 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
 - `assets/blocks/` und daraus die Würfel `dirt`, `stone`, `wood` und `clay` in `assets/items/`: `bloecke.py` mit `malkasten.py` und `wuerfel.py`.
 - Alle übrigen Bilder in `assets/items/`, alle in `assets/abilities/` und `assets/effects/flame.png`: als Körper gerechnet und beleuchtet
   mit `formen.py` und `werkstoffe.py`, die Motive stehen in `rohstoffe.py`, `werkzeug.py`, `ausruestung.py` und `faehigkeiten.py`.
-- `assets/units/` (Körper, Kleidung, Gesichter und Bilder aller Einheiten und Klassen) und in `assets/weapons/` die Waffen `club`, `spear`, `bow`, `iron_sword`,
-  `pistol`, `machine_gun` und `rocket_launcher`: `figuren.py` mit `huellen.py`, die Waffen aus denselben Formen wie ihre Bilder in der Leiste.
+- `assets/units/` (Körper, Kleidung, Gesichter und Bilder aller Einheiten und Klassen) und in `assets/weapons/` alle Waffen und Werkzeuge, die unten nicht bei Kenney
+  stehen, dazu `neu/arrow` und `neu/rocket`: `figuren.py` mit `huellen.py`, Waffen und Werkzeug aus denselben Formen wie ihre Bilder in der Leiste.
   Fremd ist daran nur das Gerüst mit den Bewegungen, siehe „Blocky Characters“ unten.
 - `assets/sky/`: Wolken und Mond, `himmel.py`. `assets/blocks/torch.glb`: die Fackel, `fackel.py` mit Bauteilen und Bild der Häuser.
-- `assets/buildings/`: alle Gebäude, Modelle aus `haeuser.py` mit `zimmerei.py`, ihr gemeinsames Bild aus `hausblatt.py`. `assets/effects/smoke.png` aus `rauch.py`.
+- `assets/buildings/`: alle Gebäude, Modelle aus `haeuser.py` mit `zimmerei.py`, ihr gemeinsames Bild aus `hausblatt.py`. `assets/effects/smoke.png` aus `rauch.py`,
+  `assets/effects/cracks.png` (Risse im Block) aus `risse.py`.
 - `assets/icons/`: Gebäude, Einheiten und Klassen, mit `aufnahme.py` aus den eigenen Modellen aufgenommen.
-- Rahmen, Knöpfe, Felder und Zeichen der Fenster in `assets/ui/`: `oberflaeche.py`, mit Holz, Seil und Tuch aus `hausblatt.py`. Nicht von dort sind `button_*`, `checkbox_*`
-  und `panel_*` (Kenney).
+- Rahmen, Knöpfe, Felder und Zeichen der Fenster in `assets/ui/`: `oberflaeche.py`, mit Holz, Seil und Tuch aus `hausblatt.py`.
 
 ## Schriften (SIL Open Font License 1.1)
 
@@ -75,8 +75,6 @@ Alle übrigen Grafiken stammen von Kenney (www.kenney.nl), Lizenz **Creative Com
 frei verwendbar, auch verändert, Namensnennung freiwillig.
 Geladen von Kenneys eigenen Einträgen auf https://opengameart.org/users/kenney.
 
-- `assets/ui/` – aus „UI Pack - Adventure“ (https://opengameart.org/content/ui-pack-adventure), unverändert.
-  `theme.tres` (gemeinsames Aussehen der Fenster) ist eigene Arbeit auf Basis dieser Bilder.
 - `assets/units/` – Gerüst und Bewegungen aus „Blocky Characters“ 2.0 (https://opengameart.org/content/blocky-characters), unverändert.
   Körper und Bilder sind eigene Arbeit, siehe oben.
 - `assets/weapons/`: `rocket` und `smoke` aus „Blaster Kit“ 2.1 (https://opengameart.org/content/blaster-kit). Die Farben (`colormap.png`)

@@ -1,15 +1,18 @@
 class_name Hud
 extends CanvasLayer
 ## Anzeige im Spiel: Fadenkreuz, Abbau-Fortschritt, kurze Hinweise, Schnellleiste, Dorf-Vorrat und Inventar-Fenster.
-## In der Kartenansicht: Gebäude-Leiste (ein Knopf je Eintrag in buildings.json) und Auswahlrahmen.
+## In der Kartenansicht: Gebäude-Leiste (eine Kachel je Eintrag in buildings.json) und Auswahlrahmen.
 
 signal building_chosen(id: String)
 
 const HINT_SECONDS: float = 2.0
-const THEME_PATH: String = "res://assets/ui/theme.tres"  ## gemeinsames Aussehen aller Fenster, Knöpfe und Balken
+const TILE := Vector2(110, 92)  ## Kachel der Gebäude-Leiste: Alle elf stehen in 1280 Punkten in einer Reihe
+const TILE_PICTURE: float = 48.0
+const BAR_SPACE: float = TILE.y + 6.0  ## hält ein Fenster in der Karte unten frei: die unterste Reihe bis auf 6 Punkte, dort ist noch kein Bild
 const STOCK_COLUMNS: int = 7  ## so stehen alle 14 Rohstoffe in zwei Reihen
 const STOCK_ICON: float = 32.0  ## kleiner sehen Erde und Holz gleich aus
 const STOCK_COUNT_WIDTH: float = 44.0  ## vier Ziffern: Die Spalten springen nicht, wenn eine Zahl wächst
+const STOCK_ENTRY: float = STOCK_ICON + 3.0 + STOCK_COUNT_WIDTH + 6.0  ## Bild, Zahl und die Lücken dahinter
 
 var _inventory: Inventory
 var _items: Dictionary
@@ -18,15 +21,17 @@ var _slots: Array[ItemSlot] = []
 var _hint_time_left: float = 0.0
 var _village: Village
 var _buildings: Dictionary
-var _shown_buildings: Array[String] = []  ## ids in der Gebäudeleiste
+var _tiles: Dictionary[String, PictureButton] = {}  ## Gebäude-id -> Kachel in der Leiste
+var _pointed: String = ""  ## Gebäude, auf dessen Kachel die Maus zeigt
+var _about_cost: CostRow
 var _stock_counts: Dictionary[String, Label] = {}  ## Gegenstand-id -> Zahl neben seinem Bild im Dorf-Vorrat
 
 @onready var _mining_bar: ProgressBar = $MiningBar
 @onready var _attack_bar: ProgressBar = $AttackBar
 @onready var _hint: Label = $Bottom/Hint
-@onready var _about: PanelContainer = $Bottom/About  ## was das Gebäude bringt, auf dessen Bauknopf die Maus zeigt
+@onready var _about: PanelContainer = $Bottom/About  ## Name, Preis und Nutzen des Gebäudes, auf dessen Kachel die Maus zeigt
 @onready var _hotbar: HBoxContainer = $Bottom/Hotbar
-@onready var _build_bar: HFlowContainer = $Bottom/BuildBar  ## bricht um, wenn die Knöpfe nicht in eine Zeile passen
+@onready var _build_bar: HFlowContainer = $Bottom/BuildBar  ## bricht um, wenn die Kacheln nicht in eine Reihe passen
 @onready var _village_label: Label = $TopLeft/Village
 @onready var _stock: GridContainer = $TopLeft/Stock  ## Dorf-Vorrat: je Gegenstand ein Bild mit Zahl
 @onready var _enemy_label: Label = $TopLeft/Enemy
@@ -48,6 +53,7 @@ var _ammo_label: Label  ## Munition der Schusswaffe in der Hand
 var stock_window: StockWindow  ## Dorf-Vorrat am Lager; baut sich selbst auf
 var _abilities: Abilities  ## der Figur; null = ohne Klasse
 var _level_fade: Tween  ## blendet die Meldung über den Aufstieg wieder aus
+var _banner: AgeBanner  ## Feier zum neuen Zeitalter, solange sie läuft
 var _lines: Dictionary[Label, String] = {}  ## Zeile -> ihr Text mit Platzhaltern für Tasten (_write)
 @onready var _interact_hint: Label = $InteractHint
 
@@ -55,7 +61,7 @@ var _lines: Dictionary[Label, String] = {}  ## Zeile -> ihr Text mit Platzhalter
 ## Ein Aussehen für alles, was die Anzeige enthält – auch für später angehängte Fenster.
 ## Erst hier geladen (nicht als Projekt-Einstellung), damit das Projekt beim allerersten Öffnen ohne Fehler startet.
 func _ready() -> void:
-	var look := load(THEME_PATH) as Theme
+	var look: Theme = WindowFrame.look()
 	for child: Node in get_children():
 		_apply_look(child, look)
 	child_entered_tree.connect(_apply_look.bind(look))
@@ -72,6 +78,8 @@ func setup(inventory: Inventory, items: Dictionary, buildings: Dictionary, encha
 	_items = items
 	_enchantments = enchantments
 	_buildings = buildings
+	_about_cost = CostRow.new(20.0, 17, true)
+	$Bottom/About/Lines/Head.add_child(_about_cost)
 	_rebuild_build_bar()
 	for i: int in inventory.hotbar_size:
 		var slot := ItemSlot.new()
@@ -80,8 +88,7 @@ func setup(inventory: Inventory, items: Dictionary, buildings: Dictionary, encha
 	_ammo_label = Label.new()
 	_ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_ammo_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ammo_label.add_theme_constant_override("outline_size", 4)
-	_ammo_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_ammo_label.theme_type_variation = &"HudLabel"
 	_hotbar.add_sibling(_ammo_label)
 	_hotbar.get_parent().move_child(_ammo_label, _hotbar.get_index())  # direkt über die Schnellleiste
 	inventory.changed.connect(_refresh)
@@ -128,7 +135,7 @@ func show_hint(text: String, seconds: float = HINT_SECONDS) -> void:
 
 
 ## Kleiner Hinweis unter dem Fadenkreuz, z. B. „E: Schmiede benutzen“; leer blendet ihn aus.
-## Eigenes Label, damit er Meilenstein-Meldungen im normalen Hinweis nicht überschreibt.
+## Eigenes Label, damit er „Ziel geschafft: …“ im normalen Hinweis nicht überschreibt.
 func show_interact_hint(text: String) -> void:
 	_write(_interact_hint, text)
 	_interact_hint.visible = not text.is_empty()
@@ -140,11 +147,6 @@ func show_selection_box(rect: Rect2) -> void:
 	box.visible = rect.has_area()
 	box.position = rect.position
 	box.size = rect.size
-
-
-## Text eines Bau-Knopfs, z. B. „Lager (20 Holz)“.
-static func build_button_text(data: Dictionary, items: Dictionary) -> String:
-	return "%s (%s)" % [String(data.get("name", "?")), BuildMode.cost_text(data.get("cost", {}), items)]
 
 
 ## Was ein Gebäude bringt: "description" aus buildings.json, die Zahlen dazu aus denselben Daten.
@@ -163,6 +165,7 @@ func set_map_mode(on: bool) -> void:
 	_hotbar.visible = not on
 	_ammo_label.modulate.a = 0.0 if on else 1.0
 	_build_bar.visible = on
+	_refresh_build_bar()
 	show_interact_hint("")
 	set_mining_progress(0.0)
 	set_attack_charge(1.0)
@@ -181,21 +184,34 @@ func show_village(village: Village) -> void:
 		magic_tree.setup(village, _inventory, _items)
 		village.research.milestone.connect(func(title: String, points: int) -> void:
 			Sounds.ui("milestone")
-			show_hint("Meilenstein: %s! +%d Forschungspunkte" % [title, points], 4.0))
+			show_hint("Ziel geschafft: %s! +%d Forschungspunkte" % [title, points], 4.0))
 	inventory_window.setup_crafting(GameData.load_game(GameData.RECIPES_PATH), _buildings, village.research)
 	inventory_window.hint.connect(show_hint)
 	convert_window.setup(village, _inventory, _items)
-	enchant_window.setup(village, _inventory, _items, _enchantments)
+	enchant_window.setup(village, _inventory, _items, _enchantments, _picture_of("enchanting"))
 	train_window.setup(village, _inventory, _items, GameData.load_game(GameData.UNITS_PATH))
+	train_window.visibility_changed.connect(func() -> void:
+		if train_window.visible and _build_bar.visible:
+			show_hint(""))  # der lange Hinweis zur Karte ragte links und rechts hinter dem Fenster hervor
 	stock_window = StockWindow.new()
 	add_child(stock_window)
-	stock_window.setup(village, _inventory, _items)
+	stock_window.setup(village, _inventory, _items, _picture_of("stock"))
 	end_window = EndWindow.new()
 	add_child(end_window)
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
+	# Eine Meldung ragte sonst links und rechts hinter dem Menü hervor. Ihre Zeit steht dort still, danach ist sie wieder da.
+	pause_menu.visibility_changed.connect(func() -> void: _hint.modulate.a = 0.0 if pause_menu.visible else 1.0)
 	_refresh_village()
 	_rebuild_build_bar()
+
+
+## Bild des Gebäudes, das dieses Fenster öffnet ("opens" in buildings.json), für den Fensterkopf.
+func _picture_of(opens: String) -> Texture2D:
+	for data: Dictionary in _buildings.values():
+		if data.get("opens") == opens:
+			return ItemSlot.icon_of(data)
+	return null
 
 
 ## Klasse der Figur: Zeile oben links, Fenster (Taste K), Meldung beim Aufstieg, Energie und die Fähigkeiten rechts neben
@@ -219,7 +235,7 @@ func show_hero(player: Player) -> void:
 	show_status.call()
 	hero.changed.connect(show_status)
 	Options.start(get_tree()).changed.connect(show_status)
-	hero.level_up.connect(_show_level_up)
+	hero.level_up.connect(_show_level_up, CONNECT_DEFERRED)  # erst am Ende des Bildes: Ein Aufstieg bringt oft eine Stufe mit, bevor sein Banner da ist
 
 
 ## Kasten „Nächster Schritt“; ist die Einführung schon vorbei, kommt keiner. Nach show_village aufrufen.
@@ -230,8 +246,26 @@ func show_guide(guide: Guide) -> void:
 		card.setup(guide, _village, _inventory)
 
 
-## Eigene Zeile statt show_hint: ein Meilenstein bringt oft Meldung und Aufstieg im selben Augenblick.
+## Feier zum neuen Zeitalter, age: sein Eintrag aus ages.json. Das Banner hängt hinter den Fenstern: Wer gleich weiterforscht, sieht den Baum.
+func show_age(age: Dictionary) -> void:
+	_banner = AgeBanner.new(age)
+	add_child(_banner)
+	move_child(_banner, inventory_window.get_index())
+	var beside: Array[Label] = [_hero_label, _enemy_label]  # lang, wie sie sind, liefen sie sonst hinter das Tuch
+	for line: Label in beside:
+		line.modulate.a = 0.0
+	_banner.gone.connect(func() -> void:
+		_banner = null
+		for line: Label in beside:
+			line.modulate.a = 1.0)
+
+
+## Eigene Zeile statt show_hint: ein Meilenstein bringt oft Meldung und Aufstieg im selben Augenblick. Sie stünde mitten auf dem Banner zum
+## neuen Zeitalter und wartet samt Ton, bis es weg ist.
 func _show_level_up(level: int) -> void:
+	if _banner != null:
+		_banner.gone.connect(func() -> void: _show_level_up(level))  # nicht mit bind: Eine zweite Stufe hielte Godot für dieselbe Verbindung
+		return
 	Sounds.ui("level_up")
 	_write(_level_label, "Stufe %d erreicht! Neuer Klassenpunkt ({class_tree})" % level)
 	Program.note(_level_label.text)
@@ -253,28 +287,49 @@ static func buildable_ids(buildings: Dictionary, research: Research) -> Array[St
 	return ids
 
 
-## Ein Knopf je baubarem Gebäude; neu nur, wenn sich die Auswahl ändert (z. B. nach dem Aufstieg).
+## Eine Kachel je baubarem Gebäude; neu nur, wenn sich die Auswahl ändert (z. B. nach dem Aufstieg).
 func _rebuild_build_bar() -> void:
 	var ids: Array[String] = buildable_ids(_buildings, _village.research if _village != null else null)
-	if ids == _shown_buildings:
+	if ids == _tiles.keys():
 		return
-	_shown_buildings = ids
-	for child: Node in _build_bar.get_children():
-		child.queue_free()
+	for tile: PictureButton in _tiles.values():
+		tile.queue_free()
+	_tiles.clear()
 	for building_id: String in ids:
-		var button := Button.new()
-		button.text = build_button_text(_buildings[building_id], _items)
-		button.mouse_entered.connect(_show_about.bind(about_text(_buildings[building_id], _items)))
-		button.mouse_exited.connect(_about.hide)
-		button.focus_mode = Control.FOCUS_NONE  # sonst schluckt der Knopf Tab und Leertaste
-		button.pressed.connect(func() -> void: building_chosen.emit(building_id))
-		_build_bar.add_child(button)
+		var data: Dictionary = _buildings[building_id]
+		var tile := PictureButton.new(ItemSlot.icon_of(data), String(data.get("name", "?")), TILE, TILE_PICTURE)
+		tile.mouse_entered.connect(_point_at.bind(building_id))
+		tile.mouse_exited.connect(_point_at.bind(""))
+		tile.pressed.connect(func() -> void: building_chosen.emit(building_id))
+		_build_bar.add_child(tile)
+		_tiles[building_id] = tile
+	_point_at("")
+	_refresh_build_bar()
 
 
-## Eigene Zeile statt tooltip_text: Godots Hinweis-Kästchen verdeckt die Meldungen unten, und Esc schließt erst nur das Kästchen.
-func _show_about(text: String) -> void:
-	(_about.get_node("Text") as Label).text = Controls.fill(text)
-	_about.show()
+## Preise in der Leiste und der Kasten darüber. Was fehlt, ist auf der Kachel nur orange, im Kasten steht es auch in Worten.
+func _refresh_build_bar() -> void:
+	if not _build_bar.visible or _village == null:
+		return
+	var have: Callable = CostRow.stock_of(_village, _inventory)
+	for building_id: String in _tiles:
+		_tiles[building_id].show_cost(_buildings[building_id].get("cost", {}), have)
+	if not _pointed.is_empty():
+		var cost: Dictionary = _buildings[_pointed].get("cost", {})
+		var lacking: Dictionary = _village.missing(cost, _inventory)
+		_about_cost.show_cost(cost, have)
+		($Bottom/About/Lines/Missing as Label).text = "Es fehlen: " + BuildMode.cost_text(lacking, _items)
+		$Bottom/About/Lines/Missing.visible = not lacking.is_empty()
+
+
+## Eigener Kasten statt tooltip_text: Godots Hinweis-Kästchen verdeckt die Meldungen unten, und Esc schließt erst nur das Kästchen.
+func _point_at(building_id: String) -> void:
+	_pointed = building_id
+	_about.visible = not building_id.is_empty()
+	if _about.visible:
+		($Bottom/About/Lines/Head/Name as Label).text = String(_buildings[building_id].get("name", "?"))
+		($Bottom/About/Lines/Text as Label).text = Controls.fill(about_text(_buildings[building_id], _items))
+		_refresh_build_bar()
 
 
 ## Alle Gegenstände auf einmal, in der Reihenfolge von items.json: So behält jeder Rohstoff seine Stelle. Sichtbar ist nur, was da ist.
@@ -292,8 +347,7 @@ func _build_stock() -> void:
 		entry.add_child(icon)
 		var count := Label.new()
 		count.custom_minimum_size.x = STOCK_COUNT_WIDTH
-		count.add_theme_constant_override("outline_size", 4)
-		count.add_theme_color_override("font_outline_color", Color.BLACK)
+		count.theme_type_variation = &"HudLabel"
 		entry.add_child(count)
 		_stock_counts[item_id] = count
 		_stock.add_child(entry)
@@ -357,11 +411,16 @@ func _refresh_village() -> void:
 		var research: Research = _village.research
 		text = "%s · %d FP · %s" % [research.age_name(research.age), floori(research.points), text]
 	_village_label.text = text
+	var kinds: int = 0
 	for item_id: String in _stock_counts:
 		var amount: int = _village.get_stock(item_id)
 		_stock_counts[item_id].text = str(amount)
 		(_stock_counts[item_id].get_parent() as Control).visible = amount > 0
-	_stock.columns = maxi(STOCK_COLUMNS, ceili(_village.stock.size() / 2.0))
+		kinds += int(amount > 0)
+	# Zwei Reihen. Reichten sie bis hinter den Kasten „Nächster Schritt“, werden es mehr.
+	var room: float = get_viewport().get_visible_rect().size.x - GuideCard.MARGIN - GuideCard.AREA.x - WindowFrame.GAP - _stock.global_position.x
+	_stock.columns = clampi(ceili(kinds / 2.0), STOCK_COLUMNS, int(room / STOCK_ENTRY))
+	_refresh_build_bar()
 
 
 ## Munition der Waffe in der Hand, z. B. „Kugeln: 34“; "" ohne Schusswaffe.
@@ -376,3 +435,4 @@ func _refresh() -> void:
 	for i: int in _slots.size():
 		_slots[i].show_slot(_inventory.get_slot(i), _items, _enchantments)
 		_slots[i].set_highlighted(i == _inventory.selected)
+	_refresh_build_bar()

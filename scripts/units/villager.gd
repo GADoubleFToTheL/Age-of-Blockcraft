@@ -228,6 +228,8 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 	Sounds.at("pain", global_position)
 	if _flees():
 		_flee()
+	elif can_fight() and building_site() != null and Combat.nearest([attacker], global_position, _sight) != null:
+		_attack(attacker, State.BUILD)  # wer baut, hält keine Ausschau: Er wehrt sich und baut danach weiter
 
 
 func heal(amount: float) -> void:

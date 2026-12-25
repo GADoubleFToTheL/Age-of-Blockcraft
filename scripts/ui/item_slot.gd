@@ -6,16 +6,13 @@ extends PanelContainer
 
 const SLOT_SIZE: Vector2 = Vector2(48, 48)
 const ICON_DIR: String = "res://assets/"
-const BORDER_NORMAL: Color = Color(0.3, 0.19, 0.1)
-const BORDER_SELECTED: Color = Color.WHITE
-const BORDER_ENCHANTED: Color = Color(0.65, 0.4, 1.0)  ## violett: Gegenstand ist verzaubert
+const GHOST: float = 0.35
 
 var _swatch: ColorRect
 var _icon: TextureRect
 var _count: Label
 var _wear: ProgressBar  ## Haltbarkeit; nur sichtbar, wenn das Stück schon benutzt ist
 var _wear_fill: StyleBoxFlat
-var _style: StyleBoxFlat
 var _enchanted: bool = false
 var _highlighted: bool = false
 
@@ -23,8 +20,7 @@ var _highlighted: bool = false
 func _init() -> void:
 	custom_minimum_size = SLOT_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_style = make_style()
-	add_theme_stylebox_override("panel", _style)
+	theme_type_variation = &"Slot"
 
 	_swatch = ColorRect.new()
 	_swatch.custom_minimum_size = Vector2(28, 28)
@@ -43,8 +39,7 @@ func _init() -> void:
 	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_count.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_count.size_flags_vertical = Control.SIZE_FILL  # ein Label säße sonst in der Mitte, quer über dem Bild
-	_count.add_theme_constant_override("outline_size", 4)
-	_count.add_theme_color_override("font_outline_color", Color.BLACK)
+	_count.theme_type_variation = &"HudLabel"  # die Zahl liegt auf dem Bild
 	_count.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_count)
 
@@ -62,20 +57,10 @@ func _init() -> void:
 	add_child(_wear)
 
 
-## Aussehen eines Feldes; die Fähigkeiten daneben (AbilitySlot) sehen genauso aus.
-static func make_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.12, 0.08, 0.05, 0.75)
-	style.border_color = BORDER_NORMAL
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(4)
-	style.set_content_margin_all(4.0)
-	return style
-
-
 func show_slot(slot: Dictionary, items: Dictionary, enchantments: Dictionary = {}) -> void:
 	_icon.texture = null if slot.is_empty() else icon_of(items.get(slot["item"], {}))
 	_swatch.visible = not slot.is_empty() and _icon.texture == null
+	_fade(1.0)
 	_enchanted = not slot.get("enchantments", {}).is_empty()
 	_update_border()
 	var full: int = Equipment.durability_of(slot, items)
@@ -92,6 +77,17 @@ func show_slot(slot: Dictionary, items: Dictionary, enchantments: Dictionary = {
 	_swatch.color = Color.html(String(data.get("color", "#ff00ff")))
 	_count.text = str(int(slot["count"])) if int(slot["count"]) > 1 else ""
 	tooltip_text = tooltip(slot, items, enchantments)
+
+
+## Nur angedeutet: blasses Bild ohne Zahl, was hier liegen könnte. Das nächste show_slot zeigt wieder volle Farbe.
+func show_ghost(item_id: String, items: Dictionary, strength: float = GHOST) -> void:
+	show_slot({"item": item_id, "count": 1}, items)
+	_fade(strength)
+
+
+func _fade(strength: float) -> void:
+	_icon.modulate.a = strength
+	_swatch.modulate.a = strength
 
 
 ## Bild eines Gegenstands aus items.json "icon"; null, wenn keins genannt ist oder die Datei fehlt.
@@ -118,11 +114,11 @@ static func tooltip(slot: Dictionary, items: Dictionary, enchantments: Dictionar
 	return text if magic.is_empty() else text + "\nVerzaubert: " + magic
 
 
-## Rahmen: weiß = gewählt/markiert, violett = verzaubert, sonst grau.
+## Blau mit hellem Rand = gewählt, violetter Rand = verzaubert, sonst Holz.
 func set_highlighted(highlighted: bool) -> void:
 	_highlighted = highlighted
 	_update_border()
 
 
 func _update_border() -> void:
-	_style.border_color = BORDER_SELECTED if _highlighted else (BORDER_ENCHANTED if _enchanted else BORDER_NORMAL)
+	theme_type_variation = &"SlotChosen" if _highlighted else &"SlotMagic" if _enchanted else &"Slot"

@@ -144,16 +144,133 @@ func test_recipe_only_at_its_building() -> void:
 	assert_str(_window._title.text).is_equal("Inventar")
 
 
-func test_recipe_list_explains_the_selected_recipe() -> void:
-	assert_int(_window._recipe_list.item_count).is_equal(RECIPES.size())
-	_window._recipe_list.select(2)
-	_window._recipe_list.item_selected.emit(2)
-	assert_str(_window._pattern.text).is_equal("[S]\nS = stone\nGeht nur hier: Schmiede")
+## Fenster mit den echten Rezepten in der kleinsten Bildgröße, an diesem Gebäude offen ("" = unterwegs).
+func _open_real(station: String, researched: Array[String] = []) -> InventoryWindow:
+	var screen: SubViewport = auto_free(SubViewport.new())
+	screen.size = Vector2i(1152, 648)
+	add_child(screen)
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var research := Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	for id: String in researched:
+		research.researched[id] = true
+	_inventory = Inventory.new(items, 9, 18)
+	var window := InventoryWindow.new()
+	window.theme = WindowFrame.look()
+	window.set_anchors_preset(Control.PRESET_FULL_RECT)
+	screen.add_child(window)
+	window.setup(_inventory, items)
+	window.setup_crafting(GameData.load_json(GameData.RECIPES_PATH), GameData.load_json(GameData.BUILDINGS_PATH), research)
+	window.show_station(station)
+	window.open()
+	for i: int in 3:
+		await get_tree().process_frame
+	return window
+
+
+## Ein echter Mausklick auf dieses Feld.
+func _click(slot: ItemSlot) -> void:
+	for down: bool in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = down
+		event.position = slot.get_global_rect().get_center()
+		slot.get_viewport().push_input(event)
+	await get_tree().process_frame
+
+
+func test_every_recipe_is_in_sight_and_each_group_has_its_own_rows() -> void:
+	var window: InventoryWindow = await _open_real("")
+	var recipes: Dictionary = GameData.load_json(GameData.RECIPES_PATH)
+	assert_array(window._recipe_slots.keys()).contains_exactly_in_any_order(recipes.keys())
+	var row_of: Dictionary = {}  # Höhe im Bild -> Gruppe
+	for id: String in recipes:
+		var rect: Rect2 = window._recipe_slots[id].get_global_rect()
+		assert_bool(window._frame.get_global_rect().encloses(rect)).override_failure_message("Rezept %s liegt außerhalb: %s" % [id, rect]).is_true()
+		assert_str(row_of.get_or_add(rect.position.y, recipes[id]["group"])).is_equal(recipes[id]["group"])
+	assert_int(row_of.size()).is_greater_equal(6)
+	assert_float(window._frame.size.x).is_equal(764.0)  # breiter verdeckt es den Kasten „Nächster Schritt“
+	# Kein Text ist höher als das Raster daneben, sonst springt das Fenster beim Zeigen.
+	var height: float = window._frame.size.y
+	for station: String in ["", "workbench", "smithy"]:
+		window._station = station
+		for id: String in recipes:
+			window._point_at(id)
+			await get_tree().process_frame
+			assert_float(window._frame.get_combined_minimum_size().y).override_failure_message("%s an „%s“: der Text ist zu lang" % [id, station]).is_equal(height)
+
+
+func test_a_chosen_recipe_lies_pale_in_the_grid() -> void:
+	var window: InventoryWindow = await _open_real("workbench", ["stone_tools"])
+	_inventory.add("stone", 1)
+	_inventory.add("stick", 5)
+	assert_str(window._needs.text).is_equal(InventoryWindow.HOW)
+	var before: Dictionary = _inventory.save_state()
+	await _click(window._recipe_slots["stone_axe"])
+	var shown := func() -> Array: return window._grid_slots.map(func(slot: ItemSlot) -> String:
+		return "" if slot._icon.texture == null else slot._icon.texture.resource_path.get_file().get_basename())
+	assert_array(shown.call()).is_equal(["stone", "", "", "stone", "stick", "", "", "stick", ""])
+	assert_float(window._grid_slots[0]._icon.modulate.a).is_equal_approx(ItemSlot.GHOST, 0.01)
+	assert_object(window._result_slot._icon.texture).is_same(window._recipe_slots["stone_axe"]._icon.texture)
+	assert_float(window._result_slot._icon.modulate.a).is_equal_approx(ItemSlot.GHOST, 0.01)
+	assert_array([window._name.text, window._needs.text, window._problem.text]).is_equal(["Steinaxt", "2 Stein, 2 Stock", "Es fehlen: 1 Stein"])
+	assert_dict(_inventory.save_state()).is_equal(before)  # nichts bewegt, nichts verbraucht
+	await _click(window._slots[0])  # ein echter Stein auf das blasse Feld: verdeckt es
+	await _click(window._grid_slots[0])
+	assert_dict(_inventory.grid[0]).is_equal({"item": "stone", "count": 1})
+	assert_float(window._grid_slots[0]._icon.modulate.a).is_equal(1.0)
+	assert_float(window._grid_slots[3]._icon.modulate.a).is_equal_approx(ItemSlot.GHOST, 0.01)
+	await _click(window._grid_slots[0])
+	await _click(window._recipe_slots["stone_axe"])  # zweiter Klick: Wahl weg
+	assert_str("".join(shown.call())).is_empty()
+	assert_object(window._result_slot._icon.texture).is_null()
+
+
+func test_pointing_at_a_recipe_explains_it() -> void:
+	var window: InventoryWindow = await _open_real("workbench", ["stone_tools"])
+	assert_float(window._recipe_slots["stone_axe"]._icon.modulate.a).is_equal(1.0)
+	assert_float(window._recipe_slots["iron_axe"]._icon.modulate.a).is_equal_approx(InventoryWindow.PALE, 0.01)  # geht hier nicht
+	window._recipe_slots["iron_axe"].mouse_entered.emit()
+	assert_array([window._name.text, window._needs.text, window._problem.text]).is_equal(["Eisenaxt", "2 Eisen, 2 Stock", "Geht nur hier: Schmiede"])
+	window._recipe_slots["iron_axe"].mouse_exited.emit()
+	assert_array([window._name.visible, window._needs.text, window._problem.text]).is_equal([false, InventoryWindow.HOW, ""])
+	window.choose("planks")
+	assert_str(window._name.text).is_equal("Bretter ×3")
+	window._recipe_slots["torch"].mouse_entered.emit()  # Zeigen geht vor, danach gilt wieder das angeklickte
+	assert_array([window._name.text, window._problem.text]).is_equal(["Fackel ×3", "Braucht Feuer"])
+	window._recipe_slots["torch"].mouse_exited.emit()
+	assert_str(window._name.text).is_equal("Bretter ×3")
+
+
+func test_a_big_recipe_shows_the_big_grid_on_the_road() -> void:
+	var window: InventoryWindow = await _open_real("")
+	var seen := func() -> int: return window._grid_slots.filter(func(slot: ItemSlot) -> bool: return slot.visible).size()
+	window.choose("planks")
+	assert_int(seen.call()).is_equal(4)
+	window.choose("wood_pickaxe")
+	assert_int(seen.call()).is_equal(9)
+	assert_str(window._problem.text).starts_with("Braucht das große Raster: Werkbank")
+	window.close()
+	window.open()  # wieder offen: nichts gewählt
+	assert_int(seen.call()).is_equal(4)
+
+
+func test_crafting_counts_for_the_goals() -> void:
+	var research := Research.new({}, {}, ITEMS, {"first": {"points": 5, "trigger": {"type": "craft", "id": "stone"}}})
+	var window: InventoryWindow = auto_free(InventoryWindow.new())
+	window.setup(_inventory, ITEMS)
+	window.setup_crafting(RECIPES, BUILDINGS, research)
+	window.open()
+	window.click_slot(InventoryWindow.RESULT)  # leeres Raster: nichts gemacht, nichts gemeldet
+	assert_float(research.points).is_equal(0.0)
+	window.click_slot(0)
+	window.click_slot(Inventory.GRID)
+	window.click_slot(InventoryWindow.RESULT)
+	assert_float(research.points).is_equal(5.0)
 
 
 func test_window_shows_all_slots() -> void:
-	# Inventar-Felder, Rüstungsfeld, 9 Raster-Felder, Ergebnisfeld und der Stapel am Mauszeiger
-	assert_int(_window.find_children("*", "ItemSlot", true, false).size()).is_equal(_inventory.size() + 1 + 9 + 1 + 1)
+	# Inventar-Felder, Rüstungsfeld, 9 Raster-Felder, Ergebnisfeld, ein Feld je Rezept und der Stapel am Mauszeiger
+	assert_int(_window.find_children("*", "ItemSlot", true, false).size()).is_equal(_inventory.size() + 1 + 9 + 1 + RECIPES.size() + 1)
 
 
 func test_armor_slot_takes_only_armor() -> void:
@@ -217,42 +334,74 @@ func test_all_windows_share_one_look() -> void:
 	hud.setup(Inventory.new(items, 9, 27), items, GameData.load_json(GameData.BUILDINGS_PATH), GameData.load_json(GameData.ENCHANTMENTS_PATH))
 	hud.show_village(village)
 	var panels: Array[Node] = hud.find_children("*", "PanelContainer", true, false)
-	assert_int(panels.size()).is_greater_equal(7)  # Inventar, Forschung, Magie, Schmiede, Schrein, Runentisch, Kaserne, Spielende
 	for panel: Node in panels:
-		# Die Felder haben bewusst ihren eigenen kleinen Rahmen; Rollflächen bringen ein Hilfsteil von Godot mit.
-		if not panel is ItemSlot and not panel.get_parent() is ScrollContainer:
+		if not panel.get_parent() is ScrollContainer:  # Rollflächen bringen ein Hilfsteil von Godot mit
 			assert_bool((panel as Control).has_theme_stylebox_override("panel")).override_failure_message(
 				"%s hat wieder einen eigenen Rahmen" % panel.get_path()).is_false()
+	var windows: Array = hud.get_children().filter(func(child: Node) -> bool: return child.has_method("close"))
+	assert_int(windows.size()).is_equal(10)  # Inventar, Forschung, Magie, Klasse, Schrein, Runentisch, Kaserne, Lager, Spielende, Esc-Menü
+	for window: Node in windows:
+		var panel: Array[Node] = window.find_children("*", "PanelContainer", true, false)
+		assert_bool(panel.is_empty() or panel[0] is WindowFrame).override_failure_message("%s ist nicht im gemeinsamen Rahmen" % window.name).is_true()
 	var later := Control.new()  # z. B. das Spielende-Fenster: kommt erst später dazu
 	hud.add_child(later)
 	assert_object(later.theme).is_same(look)
 
 
+## Alle elf Kacheln stehen in 1280 Punkten in einer Reihe, bei der größten Oberfläche (1152) in höchstens zwei. Beim Zeigen steht darüber,
+## was das Gebäude bringt und was dafür fehlt, auch das passt ins Bild.
 func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
-	var window: SubViewport = auto_free(SubViewport.new())  # so groß wie das Spielfenster beim Start
-	window.size = Vector2i(1152, 648)
+	var window: SubViewport = auto_free(SubViewport.new())
 	add_child(window)
 	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
 	window.add_child(hud)
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
-	hud.setup(Inventory.new(items, 9, 27), items, buildings)  # ohne Dorf: alle Gebäude
+	var village := Village.new(10)
+	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
+	village.research.age = 4
+	for tech_id: String in GameData.load_json(GameData.TECHS_PATH):
+		village.research.researched[tech_id] = true
+	village.stock = {"stone": 100, "wood": 19, "bronze": 2}
+	var inventory := Inventory.new(items, 9, 27)
+	inventory.add("wood", 1)  # bezahlt wird auch aus dem Inventar
+	hud.setup(inventory, items, buildings)
+	hud.show_village(village)
 	hud.set_map_mode(true)
-	await await_idle_frame()
-	await await_idle_frame()
-	var screen: Rect2 = hud.get_viewport().get_visible_rect()
-	var bar := hud.get_node("Bottom/BuildBar") as Control
-	assert_int(bar.get_child_count()).is_equal(buildings.size())
-	assert_float(bar.size.x).is_less_equal(screen.size.x)
-	var about := hud.get_node("Bottom/About") as Control
-	for button: Button in bar.get_children():
-		assert_bool(screen.encloses(button.get_global_rect())).override_failure_message(
-			"Knopf %s liegt außerhalb des Fensters: %s" % [button.text, button.get_global_rect()]).is_true()
-		# Beim Zeigen auf den Knopf steht darüber, was das Gebäude bringt – auch das passt ins Fenster.
-		button.mouse_entered.emit()
+	var about: Control = hud._about
+	assert_array(hud._tiles.keys()).is_equal(buildings.keys())
+	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1152, 648)]:
+		window.size = size
 		await await_idle_frame()
-		assert_bool(about.visible and screen.encloses(about.get_global_rect())).override_failure_message(
-			"Beschreibung zu %s fehlt oder ragt hinaus: %s" % [button.text, about.get_global_rect()]).is_true()
-		assert_str((about.get_node("Text") as Label).text).is_equal(Hud.about_text(buildings.values()[button.get_index()], items))
-		button.mouse_exited.emit()
-		assert_bool(about.visible).is_false()
+		await await_idle_frame()
+		var rows: Dictionary = {}
+		for id: String in hud._tiles:
+			var tile: PictureButton = hud._tiles[id]
+			rows[tile.global_position.y] = true
+			assert_bool(window.get_visible_rect().encloses(tile.get_global_rect())).override_failure_message(
+				"Kachel %s liegt außerhalb des Fensters: %s" % [id, tile.get_global_rect()]).is_true()
+			tile.mouse_entered.emit()
+			await await_idle_frame()
+			await await_idle_frame()
+			assert_bool(about.visible and window.get_visible_rect().encloses(about.get_global_rect())).override_failure_message(
+				"Kasten zu %s fehlt oder ragt hinaus: %s" % [id, about.get_global_rect()]).is_true()
+			assert_str((about.get_node("Lines/Text") as Label).text).is_equal(Hud.about_text(buildings[id], items))
+			tile.mouse_exited.emit()
+			assert_bool(about.visible).is_false()
+		assert_int(rows.size()).is_less_equal(1 if size.x == 1280 else 2)
+	# Schmiede: 30 Stein, 20 Holz, 5 Bronze. Kommt etwas dazu, ändern sich nur die Zahlen, sonst verschluckt die Leiste den Klick.
+	var smithy: PictureButton = hud._tiles["smithy"]
+	var missing: Label = about.get_node("Lines/Missing")
+	smithy.mouse_entered.emit()
+	assert_str((about.get_node("Lines/Head/Name") as Label).text).is_equal("Schmiede")
+	assert_array(hud._about_cost._numbers.values().map(func(number: Label) -> String: return number.text)).is_equal(["30", "20", "2/5"])
+	assert_str(missing.text).is_equal("Es fehlen: 3 Bronze")
+	assert_that(smithy.cost._numbers["bronze"].get_theme_color("font_color")).is_equal(WindowFrame.MISSING)
+	assert_that(smithy.cost._numbers["wood"].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
+	village.add_stock("bronze", 3)
+	assert_bool(missing.visible).is_false()
+	assert_that(smithy.cost._numbers["bronze"].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
+	inventory.remove_item("wood", 1)
+	assert_str(missing.text).is_equal("Es fehlen: 1 Holz")
+	village.research.changed.emit()
+	assert_object(hud._tiles["smithy"]).is_same(smithy)

@@ -14,6 +14,8 @@ signal building_clicked(building: Building)  ## eigenes Gebäude, auch eine Baus
 const TOO_FAR: String = "Zu weit weg – geh mit der Figur näher heran"
 const LOADING: String = "Das Gelände lädt noch …"
 const NOBODY: String = "Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen"
+const NOBODY_HERE: String = "Niemand ausgewählt – erst anklicken oder einen Rahmen ziehen"  ## die Karte ist schon offen
+const COMMANDS: Array[String] = ["map_select", "map_command", "attack_target", "release_units"]
 const CLICK_GROW: float = 8.0  ## ein einfacher Klick zählt als kleines Rechteck um den Mauszeiger
 const EARS: float = 0.25  ## so weit auf dem Weg von der Bildmitte zur Kamera hört man: nah genug am Dorf, und herausgezoomt wird es leiser
 const HAZE_SPEED: float = 60.0  ## Blöcke pro Sekunde, um die der Dunst zurückweicht, sobald neuer Boden da ist
@@ -155,7 +157,7 @@ func _pointed_building(buildings: Array[Node3D]) -> Building:
 func toggle_follow(leader: Node3D) -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return _refuse(NOBODY)
+		return _refuse(NOBODY_HERE if active else NOBODY)
 	Sounds.ui("order")
 	if selected.all(func(v: Villager) -> bool: return v.is_following()):
 		for villager: Villager in selected:
@@ -170,7 +172,7 @@ func toggle_follow(leader: Node3D) -> String:
 func order_attack(target: Node3D) -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return _refuse(NOBODY)
+		return _refuse(NOBODY_HERE if active else NOBODY)
 	var count: int = 0
 	for villager: Villager in selected:
 		if villager.order_attack(target):
@@ -191,11 +193,14 @@ func _refuse(text: String) -> String:
 func release() -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return _refuse(NOBODY)
+		return _refuse(NOBODY_HERE if active else NOBODY)
+	var workers: Array[Villager] = selected.filter(func(villager: Villager) -> bool: return not villager.get_jobs().is_empty())
+	if workers.is_empty():
+		return _refuse("Nur Sammler entscheiden selbst – Soldaten führen ihren Befehl zu Ende")
 	Sounds.ui("order")
-	for villager: Villager in selected:
+	for villager: Villager in workers:
 		villager.release()
-	return "%d entscheiden wieder selbst" % selected.size()
+	return "1 entscheidet wieder selbst" if workers.size() == 1 else "%d entscheiden wieder selbst" % workers.size()
 
 
 func _process(delta: float) -> void:
@@ -295,19 +300,20 @@ func _visible_reach() -> float:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# Neben dem Gebäude-Fenster schließt ein Klick es und gilt gleich: Sonst sperrte ein Fehlklick mitten im Kampf Rahmen und Befehle.
-	if active and _player._window == _hud.train_window and (event.is_action_pressed("map_select") or event.is_action_pressed("map_command")):
+	# Neben dem Gebäude-Fenster schließt jeder Befehl es und gilt gleich: Sonst sperrte ein Fehlklick mitten im Kampf Rahmen und Befehle.
+	if active and _player._window == _hud.train_window and (_number_of(event) > 0
+			or COMMANDS.any(func(action: String) -> bool: return event.is_action_pressed(action))):
 		_player._set_window(null)
 	if not active or _player._window != null:  # am Ende einer Liste reicht das Mausrad sonst bis zur Karte dahinter
 		return
-	if event.is_action_pressed("map_select") and not _player.is_building():
+	if event.is_action_pressed("map_select") and not _player.is_building() and not _player._build_mode.just_placed():
 		_drag_from = get_viewport().get_mouse_position()
 		_dragging = true
 	elif event.is_action_pressed("map_command") and not _player.is_building():
 		_command()
 	elif event.is_action_pressed("attack_target") and not _player.is_building():
 		_command(true)
-	elif event.is_action_pressed("release_units"):
+	elif event.is_action_pressed("release_units") and not _player.is_building():
 		hint.emit(release(), 2.0)
 	elif event.is_action_pressed("map_zoom_in", true):  # true: auf eine Taste gelegt, zoomt sie weiter, solange man sie hält
 		_distance = clampf(_distance - _zoom_step, _zoom_min, _zoom_max)
@@ -321,11 +327,18 @@ func _unhandled_input(event: InputEvent) -> void:
 
 ## Zahlen: mit Strg die Auswahl als Gruppe merken, allein die Gruppe aufrufen. Gibt true zurück, wenn die Eingabe dazu gehörte.
 func _handle_group_input(event: InputEvent) -> bool:
+	var number: int = _number_of(event)
+	if number > 0:
+		hint.emit(_store_group(number) if Input.is_action_pressed("store_group") else _call_group(number), 2.0)
+	return number > 0
+
+
+## 1 bis 9, wenn gerade diese Zahl gedrückt wurde, sonst 0.
+static func _number_of(event: InputEvent) -> int:
 	for number: int in range(1, 10):
 		if event.is_action_pressed("hotbar_%d" % number):
-			hint.emit(_store_group(number) if Input.is_action_pressed("store_group") else _call_group(number), 2.0)
-			return true
-	return false
+			return number
+	return 0
 
 
 ## Auswahl nach dem Loslassen. Ein Klick (kaum bewegt) trifft auch ein Gebäude, Personen davor gehen vor.
@@ -384,7 +397,7 @@ func _select(units: Array[Villager]) -> void:
 func _store_group(number: int) -> String:
 	_drop_invalid()
 	if selected.is_empty():
-		return _refuse(NOBODY)
+		return _refuse(NOBODY_HERE if active else NOBODY)
 	for unit: Villager in _village.units:
 		if unit in selected:
 			unit.group = number

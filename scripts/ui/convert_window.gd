@@ -1,59 +1,60 @@
 class_name ConvertWindow
 extends Control
-## Umwandeln an einem Gebäude (Taste E, z. B. Kristallschrein): „1 Kristall → 10 Mana“ und „Alle umwandeln“.
+## Umwandeln an einem Gebäude (Taste E, z. B. Kristallschrein): ein Feld „1 Kristall“, ein Pfeil, ein Feld „10 Mana“, darunter, was davon da
+## ist, und die Knöpfe „Umwandeln“ und „Alle umwandeln“.
 ## Was umgewandelt wird, steht in buildings.json unter "convert"; siehe Building.convert_items.
+
+const PICTURE: float = 48.0
+const FIELD: float = 150.0  ## Beide Felder sind gleich breit
 
 var _village: Village
 var _inventory: Inventory
 var _items: Dictionary
 var _building: Building
-var _title: Label
-var _stock: Label
+var _frame: WindowFrame
+var _fields: HBoxContainer  ## was hineinkommt, Pfeil, was herauskommt
+var _stock: CostRow  ## Bild und Zahl je Rohstoff aus den Feldern
 var _once: Button
 var _all: Button
 var _refresh_queued: bool = false
-var _help: Label
 
 
 func setup(village: Village, inventory: Inventory, items: Dictionary) -> void:
 	_village = village
 	_inventory = inventory
 	_items = items
-	var background := ColorRect.new()
-	background.color = Color(0, 0, 0, 0.6)
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
-	_title = Label.new()
-	box.add_child(_title)
-	box.add_child(HSeparator.new())
-	_stock = Label.new()
-	box.add_child(_stock)
+	_frame = WindowFrame.open_in(self, "")
+	var box: VBoxContainer = _frame.body
+	_fields = HBoxContainer.new()
+	_fields.alignment = BoxContainer.ALIGNMENT_CENTER
+	_fields.add_theme_constant_override("separation", 12)
+	box.add_child(_fields)
+	var there := HBoxContainer.new()
+	there.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(there)
+	var label := Label.new()
+	label.text = "Vorhanden (Dorf und Inventar):"
+	there.add_child(label)
+	_stock = CostRow.new(24.0, 17)
+	there.add_child(_stock)
 	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
 	box.add_child(row)
-	_once = Button.new()
-	_once.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
-	_once.pressed.connect(func() -> void: _convert(1))
-	row.add_child(_once)
-	_all = Button.new()
-	_all.text = "Alle umwandeln"
-	_all.focus_mode = Control.FOCUS_NONE
-	_all.pressed.connect(func() -> void: _convert(-1))
-	row.add_child(_all)
-	box.add_child(HSeparator.new())
-	_help = Label.new()
-	box.add_child(_help)
+	_once = _add_button(row, "Umwandeln", 1)
+	_all = _add_button(row, "Alle umwandeln", -1)
 	village.changed.connect(_queue_refresh)
 	inventory.changed.connect(_queue_refresh)
+
+
+## times: wie oft, -1 = so oft es geht.
+func _add_button(row: Container, text: String, times: int) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
+	button.pressed.connect(_convert.bind(times))
+	row.add_child(button)
+	return button
 
 
 func _convert(times: int) -> void:
@@ -63,15 +64,34 @@ func _convert(times: int) -> void:
 
 func show_building(building: Building) -> void:
 	_building = building
-	_title.text = String(building.data.get("name", "?"))
+	_frame.show_title(String(building.data.get("name", "?")), ItemSlot.icon_of(building.data))
+	for old: Node in _fields.get_children():
+		old.free()
 	var recipe: Dictionary = building.data.get("convert", {})
-	_once.text = "%s → %s" % [BuildMode.cost_text(recipe.get("input", {}), _items),
-		BuildMode.cost_text(recipe.get("output", {}), _items)]
+	_add_fields(recipe.get("input", {}))
+	_fields.add_child(WindowFrame.image(load("res://assets/ui/arrow.png"), 36.0))
+	_add_fields(recipe.get("output", {}))
+
+
+## Je Rohstoff ein Feld mit Bild und Text, z. B. „10 Mana“.
+func _add_fields(amounts: Dictionary) -> void:
+	for item_id: String in amounts:
+		var field := PanelContainer.new()
+		field.theme_type_variation = &"Slot"
+		field.custom_minimum_size.x = FIELD
+		_fields.add_child(field)
+		var row := HBoxContainer.new()
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		field.add_child(row)
+		row.add_child(WindowFrame.image(ItemSlot.icon_of(_items.get(item_id, {})), PICTURE))
+		var text := Label.new()
+		text.text = BuildMode.cost_text({item_id: amounts[item_id]}, _items)
+		row.add_child(text)
 
 
 func open() -> void:
 	visible = true
-	_help.text = Controls.fill("{interact} oder Esc: schließen")
+	_frame.show_help("{interact} oder Esc: schließen")
 	_refresh()
 
 
@@ -90,11 +110,11 @@ func _refresh() -> void:
 	if not visible or not is_instance_valid(_building):
 		return
 	var recipe: Dictionary = _building.data.get("convert", {})
-	var parts: PackedStringArray = []
+	var have: Callable = CostRow.stock_of(_village, _inventory)
+	var there: Dictionary = {}
 	for item_id: String in recipe.get("input", {}).keys() + recipe.get("output", {}).keys():
-		parts.append("%s %d" % [String(_items.get(item_id, {}).get("name", item_id)),
-			_village.get_stock(item_id) + _inventory.count(item_id)])
-	_stock.text = "Vorhanden (Dorf und Inventar): " + " · ".join(parts)
+		there[item_id] = have.call(item_id)
+	_stock.show_cost(there, have)
 	var possible: bool = _village.missing(recipe.get("input", {}), _inventory).is_empty()
 	_once.disabled = not possible
 	_all.disabled = not possible

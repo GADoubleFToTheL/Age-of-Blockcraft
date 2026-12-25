@@ -18,6 +18,7 @@ func before_test() -> void:
 	Options.start(get_tree())
 	await get_tree().process_frame
 	_window = auto_free(SettingsWindow.new())
+	_window.theme = WindowFrame.look()
 	add_child(_window)
 	_window._show_page("controls")
 	await get_tree().process_frame
@@ -81,8 +82,8 @@ func test_every_input_is_on_the_page() -> void:
 
 
 func test_the_data_fits_the_inputs() -> void:
-	var font: Font = ThemeDB.fallback_font
-	var width := func(text: String) -> float: return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16).x
+	var look: Theme = WindowFrame.look()
+	var width := func(text: String) -> float: return look.get_font("font", "Button").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, look.default_font_size).x
 	var names: Array = []
 	for action: String in Controls.actions():
 		var entry: Dictionary = Controls.actions()[action]
@@ -253,6 +254,7 @@ func test_the_running_game_follows() -> void:
 	var player: Player = world._player
 	var hud: Hud = player._hud
 	player.hero.gain("milestone", 1000.0)
+	await await_idle_frame()  # die Zeile zur neuen Stufe kommt am Ende des Bildes
 	hud.show_interact_hint("{interact}: Werkbank benutzen")
 	hud.show_hint(player._map_view.release(), 99.0)
 	for change: Array in [["interact", KEY_J], ["class_tree", KEY_U], ["map_view", KEY_O], ["ability_2", MOUSE_BUTTON_MIDDLE], ["inventory", KEY_N],
@@ -274,7 +276,7 @@ func test_the_running_game_follows() -> void:
 		assert_bool(entry[0].find_children("*", "Label", true, false).any(func(line: Label) -> bool: return line.text.contains(entry[1]))) \
 			.override_failure_message("%s nennt nicht '%s'" % [entry[0].name, entry[1]]).is_true()
 		entry[0].close()
-	assert_str(ResearchTree.hero_text(player.hero, "frost_ring")).contains("Fähigkeit [M3] · ")
+	assert_str(hud.class_tree._keys["frost_ring"].text).is_equal("[M3]")
 	player._build_mode.active = true
 	player._build_mode._process(0.0)
 	assert_str(hud._hint.text).contains("– Strg: bauen, Z: drehen, P/Esc: abbrechen")
@@ -287,11 +289,23 @@ func test_the_running_game_follows() -> void:
 	assert_object(player._window).is_same(hud.inventory_window)
 	await _press(KEY_N)
 	assert_object(player._window).is_null()
-	# Taste eines Fensters auf der Maus: Der Klick schließt es auch dann, wenn er mitten hineingeht. Rechts bedient das Inventar.
+	# Reiter im Tuch der Forschung: Die andere Seite geht auf, und ihre eigene Taste schließt sie. „Ziele“ hat keine, dort ist es die der Forschung.
+	await _press(KEY_H)
+	assert_object(player._window).is_same(hud.research_tree)
+	for page: Array in [[hud.research_tree, "class_tree", hud.class_tree, KEY_U], [hud.research_tree, "magic", hud.magic_tree, KEY_L],
+			[hud.magic_tree, "goals", player._goals, KEY_H], [player._goals, "class_tree", hud.class_tree, KEY_U]]:
+		player._set_window(page[0], "research")
+		var tab: Array = page[0]._frame.head.find_children("*", "Button", true, false).filter(func(one: Button) -> bool: return one.text == ResearchTree.PAGES[page[1]])
+		(tab[0] as Button).pressed.emit()
+		assert_object(player._window).is_same(page[2])
+		assert_array([page[0].visible, page[2].visible]).is_equal([false, true])
+		await _press(page[3])
+		assert_object(player._window).is_null()
+	# Taste eines Fensters auf der Maus: Der Klick schließt es auch dann, wenn er mitten hineingeht. Rechts bedient Inventar und Lager.
 	Controls.rebind("inventory", MOUSE_BUTTON_XBUTTON1)
 	Controls.rebind("interact", MOUSE_BUTTON_RIGHT)
 	for change: Array in [[hud.inventory_window, "inventory", MOUSE_BUTTON_XBUTTON1, true], [hud.train_window, "interact", MOUSE_BUTTON_RIGHT, true],
-			[hud.stock_window, "interact", MOUSE_BUTTON_RIGHT, true], [hud.inventory_window, "interact", MOUSE_BUTTON_RIGHT, false]]:
+			[hud.stock_window, "interact", MOUSE_BUTTON_RIGHT, false], [hud.inventory_window, "interact", MOUSE_BUTTON_RIGHT, false]]:
 		player._set_window(change[0], change[1])
 		await get_tree().process_frame
 		await _press(change[2], change[0])

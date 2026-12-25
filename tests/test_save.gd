@@ -483,8 +483,7 @@ func test_menu_offers_the_previous_save_if_the_last_is_from_another_version() ->
 	SaveGame.write(1, header.merged({"mode": "gone"}, true), {"wood": 2})
 	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
 	add_child(menu)
-	assert_str((menu.find_children("*", "Label", true, false)[1] as Label).text).is_equal(
-		"Platz 1 – Der letzte Spielstand ist nicht ladbar: Den Spielmodus gibt es nicht mehr. Der vorige ist noch da:")
+	assert_array(_texts(menu, "Label")).contains(["Platz 1 – Der letzte Spielstand ist nicht ladbar: Den Spielmodus gibt es nicht mehr. Der vorige ist noch da:"])
 	_click(menu, "Vorigen Stand laden")
 	assert_bool(GameSession.load_save).is_true()
 	assert_array(_woods()).is_equal([1, 0, 2])
@@ -500,7 +499,8 @@ func _click(menu: MainMenu, text: String) -> void:
 
 
 func _texts(menu: Control, type: String) -> Array:
-	return menu.find_children("*", type, true, false).map(func(node: Control) -> String: return node.text)
+	return menu.find_children("*", type, true, false).map(func(node: Control) -> String: return node.text) \
+		.filter(func(text: String) -> bool: return not text.is_empty())
 
 
 ## Das Menü muss gleich weg, sonst startet die Welt.
@@ -551,7 +551,7 @@ func _header(game: int, hours: int, newer: bool = false) -> Dictionary:
 
 
 func _line(hours: int) -> String:
-	return "Normal · Gegner: Mittel · Magier, Stufe 3 · %d:00 h · heute" % hours
+	return "Normal · Gegner: Mittel · Magier, Stufe 3 · %d Std 0 min · heute" % hours
 
 
 ## Neue Gebäude oder Leute stehen nicht in den Kopfdaten: Eine ältere Fassung lädt den Stand, und beim nächsten Speichern fehlen sie. Der
@@ -798,7 +798,7 @@ func test_problem_tells_why_a_save_cannot_be_loaded() -> void:
 func test_play_time_and_slot_text() -> void:
 	assert_str(SaveGame.play_time_text(59.0)).is_equal("0 min")
 	assert_str(SaveGame.play_time_text(42 * 60.0 + 5.0)).is_equal("42 min")
-	assert_str(SaveGame.play_time_text(3900.0)).is_equal("1:05 h")
+	assert_str(SaveGame.play_time_text(3900.0)).is_equal("1 Std 5 min")
 	assert_str(MainMenu.slot_text(2, {}, MODES, "Kein Spielstand")).is_equal("Platz 2 – leer")
 	var header: Dictionary = {"mode": "normal", "play_time": 2520.0, "saved_at": "17.12.2026 14:03"}
 	assert_str(MainMenu.slot_text(1, header, MODES, "")).is_equal("Platz 1 – Normal · 42 min · 17.12.2026 14:03")

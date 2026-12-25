@@ -294,6 +294,8 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 	Sounds.ui(Sounds.of_block("hit", block))  # nicht am Ort des Blocks: Neben zwanzig Leuten bei der Arbeit wäre kein Platz mehr dafür
 	if _mining_progress >= 1.0:
 		world.remove(position)
+		if _village != null:
+			_village.count("block")
 		if not drop.is_empty():
 			_take(drop)
 			_player.hero.gain("block", float(block.get("hardness", 0.0)))
@@ -349,6 +351,8 @@ func harvest(cell: Vector3i) -> bool:
 	var drop: Dictionary = get_drop(world.blocks.get(world.block_at(cell), {}))
 	if not drop.is_empty():
 		_take(drop)
+	if _village != null:
+		_village.count("block")
 	return true
 
 

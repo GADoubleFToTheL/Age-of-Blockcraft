@@ -41,6 +41,47 @@ func test_every_item_has_a_picture() -> void:
 			"Gegenstand '%s': \"icon\" fehlt in items.json oder das Bild in assets/" % item_id).is_not_null()
 
 
+func test_every_building_unit_and_class_has_a_picture() -> void:
+	for path: String in [GameData.BUILDINGS_PATH, GameData.UNITS_PATH, GameData.CLASSES_PATH]:
+		var entries: Dictionary = GameData.load_json(path)
+		entries = entries.get("classes", entries)
+		for id: String in entries:
+			var picture: Texture2D = ItemSlot.icon_of(entries[id])
+			assert_object(picture).override_failure_message("%s, '%s': \"icon\" fehlt oder das Bild in assets/" % [path, id]).is_not_null()
+			if picture != null:
+				assert_int(mini(picture.get_width(), picture.get_height())).override_failure_message(id + ": kleiner als 256").is_greater_equal(256)
+				assert_bool(picture.get_image().has_mipmaps()).override_failure_message(
+					id + ": mipmaps/generate=true fehlt in der .import-Datei").is_true()
+
+
+## Jedes Zeitalter ab dem zweiten sagt auf seinem Banner in drei Zeilen, was jetzt geht. Jede passt aufs Tuch.
+func test_every_new_age_brings_three_news() -> void:
+	var ages: Array = GameData.load_json(GameData.AGES_PATH).values()
+	for age: Dictionary in ages.slice(1):
+		assert_int(age["news"].size()).is_equal(3)
+		for entry: Dictionary in age["news"]:
+			assert_object(ItemSlot.icon_of(entry)).override_failure_message("Bild fehlt: " + entry["icon"]).is_not_null()
+			var line: HBoxContainer = auto_free(AgeBanner.news_line(entry))
+			line.theme = WindowFrame.look()
+			add_child(line)
+			assert_float(line.get_combined_minimum_size().x).override_failure_message("„%s“ ist zu breit" % entry["text"]) \
+				.is_less_equal(AgeBanner.TEXT.size.x)
+
+
+func test_every_tech_class_node_and_age_has_a_picture() -> void:
+	var trees: Dictionary = {"Forschung": GameData.load_json(GameData.TECHS_PATH)}
+	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]
+	for class_id: String in classes:
+		trees[class_id] = classes[class_id]["tree"]
+	for tree: String in trees:
+		for id: String in trees[tree]:
+			assert_object(ResearchTree.picture_of(trees[tree][id], trees[tree])).override_failure_message(
+				"%s, '%s': \"icon\" fehlt oder das Bild in assets/ (eine Fähigkeit und was sie verbessert, bekommen es von selbst)" % [tree, id]).is_not_null()
+	var ages: Dictionary = GameData.load_json(GameData.AGES_PATH)
+	for age_id: String in ages:
+		assert_object(ItemSlot.icon_of(ages[age_id])).override_failure_message("Zeitalter '%s': \"icon\" fehlt" % age_id).is_not_null()
+
+
 func test_pictures_are_large_and_stay_calm_when_small() -> void:
 	for dir_path: String in [ItemSlot.ICON_DIR + "items/", AbilitySlot.ICON_DIR]:
 		for file: String in ResourceLoader.list_directory(dir_path):
@@ -324,6 +365,8 @@ func test_milestones_reference_known_things() -> void:
 		"age": GameData.load_json(GameData.AGES_PATH),
 		"enchant": GameData.load_json(GameData.ENCHANTMENTS_PATH),
 		"unit": GameData.load_json(GameData.UNITS_PATH),
+		"craft": _items,
+		"people": {}, "block": {}, "enemy": {}, "raid": {}, "leader": {},
 	}
 	var milestones: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
 	assert_bool(milestones.is_empty()).is_false()
@@ -334,6 +377,8 @@ func test_milestones_reference_known_things() -> void:
 		assert_bool(not trigger.has("id") or known.get(type, {}).has(trigger.get("id", ""))).override_failure_message(  # ohne id: jedes
 			"Meilenstein '%s': '%s' gibt es nicht" % [milestone_id, trigger.get("id", "")]).is_true()
 		assert_int(int(milestones[milestone_id].get("points", 0))).is_greater(0)
+		assert_bool(String(milestones[milestone_id].get("description", "")).ends_with(".")).override_failure_message("Meilenstein '%s' ohne Beschreibung" % milestone_id).is_true()
+		assert_array(["Dorf", "Rohstoffe", "Kampf und Magie"]).override_failure_message("Meilenstein '%s': unbekannte Gruppe" % milestone_id).contains([milestones[milestone_id].get("group", "")])
 	for item_id: String in _items:
 		assert_float(float(_items[item_id].get("research_value", 0.0))).is_greater_equal(0.0)
 
@@ -573,6 +618,8 @@ func test_recipes_reference_known_things() -> void:
 			for letter: String in line:
 				assert_bool(letter == " " or (recipe.get("key", {}) as Dictionary).has(letter)).override_failure_message(
 					"Rezept '%s': Zeichen '%s' steht nicht in \"key\"" % [recipe_id, letter]).is_true()
+		assert_str(recipe.get("group", "")).override_failure_message(
+			"Rezept '%s' hat keine Gruppe: Im Fenster stünde es allein in einer Reihe" % recipe_id).is_not_empty()
 		var result: Dictionary = recipe.get("result", {})
 		assert_bool(_items.has(result.get("item", ""))).override_failure_message(
 			"Rezept '%s' ergibt '%s', das fehlt in items.json" % [recipe_id, result.get("item", "")]).is_true()

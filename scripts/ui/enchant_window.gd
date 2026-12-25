@@ -1,55 +1,41 @@
 class_name EnchantWindow
 extends Control
-## Runentisch (Taste E): links die verzauberbaren Gegenstände aus Schnellleiste, Inventar und Rüstungsfeld,
-## rechts für den gewählten Gegenstand die passenden Verzauberungen mit Kosten und dem Grund, falls gesperrt.
+## Runentisch (Taste E): links die verzauberbaren Gegenstände aus Schnellleiste, Inventar und Rüstungsfeld als Kacheln, rechts für den
+## gewählten die passenden Verzauberungen, auf jeder Kachel der Preis und daneben der Grund, falls es (noch) nicht geht.
 ## Die Logik steckt in Enchanting; hier wird nur angezeigt und geklickt.
 
 const NONE: int = -100  ## kein Gegenstand gewählt
+const ITEM_TILE := Vector2(260, 52)
+const ITEM_PICTURE: float = 40.0
+const TILE := Vector2(300, 52)
 
 var _village: Village
 var _inventory: Inventory
 var _items: Dictionary
 var _enchantments: Dictionary
 var _item_list: VBoxContainer
-var _item_buttons: Dictionary = {}  ## Feld-Nummer -> Knopf
-var _shown: Array[int] = []  ## Feld-Nummern in der linken Liste
+var _item_tiles: Dictionary[int, PictureButton] = {}  ## Feld-Nummer -> Kachel
+var _shown: Dictionary[int, String] = {}  ## Feld-Nummer -> Gegenstand-id in der linken Liste
 var _selected: int = NONE
 var _detail: Label
-var _buttons: Dictionary = {}  ## Verzauberung-id -> Knopf
+var _tiles: Dictionary[String, PictureButton] = {}  ## Verzauberung-id -> Kachel
 var _reasons: Dictionary = {}  ## Verzauberung-id -> Label mit dem Grund einer Sperre
 var _rows: Dictionary = {}  ## Verzauberung-id -> Zeile (nur sichtbar, wenn sie zum Gegenstand passt)
 var _refresh_queued: bool = false
-var _help: Label
+var _frame: WindowFrame
 
 
-func setup(village: Village, inventory: Inventory, items: Dictionary, enchantments: Dictionary) -> void:
+## picture: der Runentisch, für den Fensterkopf.
+func setup(village: Village, inventory: Inventory, items: Dictionary, enchantments: Dictionary, picture: Texture2D = null) -> void:
 	_village = village
 	_inventory = inventory
 	_items = items
 	_enchantments = enchantments
-	var background := ColorRect.new()
-	background.color = Color(0, 0, 0, 0.6)
-	background.set_anchors_preset(Control.PRESET_FULL_RECT)
-	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(background)
-	var center := CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(center)
-	var panel := PanelContainer.new()
-	center.add_child(panel)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 10)
-	panel.add_child(box)
-	var title := Label.new()
-	title.text = "Runentisch"
-	box.add_child(title)
-	box.add_child(HSeparator.new())
+	_frame = WindowFrame.open_in(self, "Runentisch", picture)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 16)
-	box.add_child(columns)
+	_frame.body.add_child(columns)
 	_item_list = VBoxContainer.new()
-	_item_list.custom_minimum_size.x = 260.0
 	columns.add_child(FittedScroll.new(_item_list))
 	columns.add_child(VSeparator.new())
 	var right := VBoxContainer.new()
@@ -62,21 +48,17 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, enchantmen
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		right.add_child(row)
-		var button := Button.new()
-		button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
-		button.pressed.connect(func() -> void:
+		var tile := PictureButton.new(null, "", TILE, 0.0, true)  # Bilder für Verzauberungen gibt es nicht
+		tile.pressed.connect(func() -> void:
 			if Enchanting.enchant(_selected, id, _items, _enchantments, _village, _inventory):
 				Sounds.ui("enchant"))
-		row.add_child(button)
+		row.add_child(tile)
 		var reason := Label.new()
-		reason.modulate = Color(1, 1, 1, 0.6)
+		reason.theme_type_variation = &"QuietLabel"
 		row.add_child(reason)
 		_rows[id] = row
-		_buttons[id] = button
+		_tiles[id] = tile
 		_reasons[id] = reason
-	box.add_child(HSeparator.new())
-	_help = Label.new()
-	box.add_child(_help)
 	village.changed.connect(_queue_refresh)
 	inventory.changed.connect(_queue_refresh)
 	if village.research != null:
@@ -85,7 +67,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, enchantmen
 
 func open() -> void:
 	visible = true
-	_help.text = Controls.fill("Links Gegenstand wählen, rechts verzaubern · {interact} oder Esc: schließen")
+	_frame.show_help("Links Gegenstand wählen, rechts verzaubern · {interact} oder Esc: schließen")
 	_refresh()
 
 
@@ -113,7 +95,7 @@ func get_selected() -> int:
 
 
 func get_button(enchantment_id: String) -> Button:
-	return _buttons.get(enchantment_id)
+	return _tiles.get(enchantment_id)
 
 
 func _queue_refresh() -> void:
@@ -122,58 +104,60 @@ func _queue_refresh() -> void:
 		_refresh.call_deferred()
 
 
-## Linke Liste nur neu bauen, wenn sich die Felder ändern; sonst alles an Ort und Stelle aktualisieren.
+## Linke Liste nur neu bauen, wenn dort etwas anderes liegt; sonst alles an Ort und Stelle aktualisieren.
 func _refresh() -> void:
 	_refresh_queued = false
 	if not visible:
 		return
-	var indices: Array[int] = enchantable(_inventory, _items)
-	if indices != _shown:
-		_rebuild_item_list(indices)
-	if not _selected in indices:
-		_selected = indices[0] if not indices.is_empty() else NONE
-	for index: int in _item_buttons:
-		var button: Button = _item_buttons[index]
+	var there: Dictionary[int, String] = {}
+	for index: int in enchantable(_inventory, _items):
+		there[index] = _inventory.slot_at(index)["item"]
+	if there != _shown:
+		_rebuild_item_list(there)
+	if not _selected in there:
+		_selected = NONE if there.is_empty() else there.keys()[0]
+	for index: int in _item_tiles:
+		var tile: PictureButton = _item_tiles[index]
 		var slot: Dictionary = _inventory.slot_at(index)
 		var magic: String = Enchanting.summary(slot, _enchantments)
-		button.text = String(_items[slot["item"]].get("name", "?")) + (" (angezogen)" if index == Inventory.ARMOR else "") \
-			+ ("" if magic.is_empty() else " – " + magic)
-		button.set_pressed_no_signal(index == _selected)
+		tile.show_note(magic if index != Inventory.ARMOR else "angezogen" if magic.is_empty() else "angezogen · " + magic)
+		tile.set_pressed_no_signal(index == _selected)
 	var slot: Dictionary = {} if _selected == NONE else _inventory.slot_at(_selected)
 	_detail.text = _detail_text(slot)
 	var kind: String = "" if slot.is_empty() else Equipment.slot_type(slot["item"], _items)
-	for id: String in _buttons:
+	for id: String in _tiles:
 		var enchantment: Dictionary = _enchantments[id]
 		(_rows[id] as Control).visible = kind in enchantment.get("applies_to", [])
 		if not (_rows[id] as Control).visible:
 			continue
 		var levels: Array = enchantment.get("levels", [])
 		var level: int = Enchanting.next_level(slot, id)
-		var button: Button = _buttons[id]
-		button.tooltip_text = Controls.fill(String(enchantment.get("description", "")))
-		if level > levels.size():
-			button.text = Enchanting.level_name(enchantment, levels.size())
-		else:
-			button.text = "%s – %s" % [Enchanting.level_name(enchantment, level),
-				BuildMode.cost_text((levels[level - 1] as Dictionary).get("cost", {}), _items)]
+		var done: bool = level > levels.size()
+		var tile: PictureButton = _tiles[id]
+		tile.title.text = Enchanting.level_name(enchantment, mini(level, levels.size()))
+		tile.tooltip_text = Controls.fill(String(enchantment.get("description", "")))
+		if not done:
+			tile.show_cost((levels[level - 1] as Dictionary).get("cost", {}), CostRow.stock_of(_village, _inventory))
+		tile.cost.visible = not done
 		var reason: String = Enchanting.problem(slot, id, _items, _enchantments, _village, _inventory)
-		button.disabled = not reason.is_empty()
+		tile.set_state(PictureButton.State.DONE if done else PictureButton.State.OPEN)
+		tile.disabled = not reason.is_empty()
 		(_reasons[id] as Label).text = reason
+		(_reasons[id] as Label).add_theme_color_override("font_color", WindowFrame.DONE if done else WindowFrame.MISSING)
 
 
-func _rebuild_item_list(indices: Array[int]) -> void:
-	_shown = indices
+func _rebuild_item_list(there: Dictionary[int, String]) -> void:
+	_shown = there
 	for child: Node in _item_list.get_children():
 		child.queue_free()
-	_item_buttons.clear()
-	for index: int in indices:
-		var button := Button.new()
-		button.toggle_mode = true
-		button.focus_mode = Control.FOCUS_NONE
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.pressed.connect(select.bind(index))
-		_item_list.add_child(button)
-		_item_buttons[index] = button
+	_item_tiles.clear()
+	for index: int in there:
+		var item: Dictionary = _items[there[index]]
+		var tile := PictureButton.new(ItemSlot.icon_of(item), String(item.get("name", "?")), ITEM_TILE, ITEM_PICTURE, true)
+		tile.toggle_mode = true
+		tile.pressed.connect(select.bind(index))
+		_item_list.add_child(tile)
+		_item_tiles[index] = tile
 
 
 func _detail_text(slot: Dictionary) -> String:

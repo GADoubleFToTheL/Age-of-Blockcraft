@@ -91,7 +91,7 @@ class Driver extends "res://_schau/helfer.gd":
 	## Klickt einen sichtbaren Knopf an, auf dem dieser Text steht; false = keiner da oder er ist gesperrt.
 	func _knopf(text: String) -> bool:
 		for b: Button in hud.find_children("*", "Button", true, false):
-			if b.is_visible_in_tree() and b.text.begins_with(text) and not b.disabled:
+			if b.is_visible_in_tree() and (b.title.text if b is PictureButton else b.text).begins_with(text) and not b.disabled:
 				await _klicke(_mitte(b)); return true
 		return false
 
@@ -280,20 +280,10 @@ class Driver extends "res://_schau/helfer.gd":
 			if _name() != name or p.inventory.grid[0].is_empty(): break
 		if _name() == name: await _tippe(_taste("inventory"))  # zu wenig Holz: Fenster zu und von vorn
 
-	## Legt ein Rezept nach dem Muster, das die Liste zeigt: je Feld ein Stück mit der rechten Maustaste (steht unten im Fenster).
+	## Klickt das Rezept an und legt es, wie es dann blass im Raster steht: je Feld ein Stück mit der rechten Maustaste (steht unten im Fenster).
 	func _lege(rezept: String, felder: Dictionary) -> void:
-		var fenster: InventoryWindow = hud.inventory_window; var liste: ItemList = fenster._recipe_list
-		for i: int in liste.item_count:
-			if liste.get_item_text(i).begins_with(rezept):
-				for dreh: int in 40:  # mit dem Mausrad hinblättern
-					var rect: Rect2 = liste.get_item_rect(i); rect.position.y -= liste.get_v_scroll_bar().value
-					if Rect2(Vector2.ZERO, liste.size).encloses(rect):
-						await _klicke(liste.global_position + rect.get_center()); break
-					var auf: Vector2 = await _zeige(_mitte(liste))
-					var e := InputEventMouseButton.new(); e.button_index = MOUSE_BUTTON_WHEEL_DOWN; e.pressed = true; e.position = auf; e.global_position = auf
-					Input.parse_input_event(e); await _warte(0.2)
-				break
-		if fenster._pattern.text.begins_with("Rezept anklicken"): print("= FEHLER: Rezept nicht gefunden: ", rezept)
+		var fenster: InventoryWindow = hud.inventory_window
+		await _klicke(_mitte(fenster._recipe_slots[rezept]))
 		for item: String in felder:
 			if _feld(item) == null: print("* Für %s fehlt %s" % [rezept, item]); return
 			await _klicke(_mitte(_feld(item)))
@@ -316,10 +306,10 @@ class Driver extends "res://_schau/helfer.gd":
 
 	func _spitzhacke() -> void:
 		if not await _an_gebaeude("workbench"): await _warte(5.0); return
-		if p.inventory.count("stick") < 2: await _lege("Stock", {"planks": [0]})
-		await _lege("Holz-Spitzhacke", {"planks": [1, 3, 5], "stick": [4, 7]})
+		if p.inventory.count("stick") < 2: await _lege("stick", {"planks": [0]})
+		await _lege("wood_pickaxe", {"planks": [1, 3, 5], "stick": [4, 7]})
 
-	## Klickt in der Karte auf das Dach der Kaserne und in ihrem Fenster auf „Ausbilden“.
+	## Klickt in der Karte auf das Dach der Kaserne und in ihrem Fenster auf den Keulenkämpfer.
 	func _soldat() -> void:
 		if _stand().begins_with("In Ausbildung"): await _warte(2.0); return
 		if _stand().begins_with("Es fehlen"): await _hole_was_fehlt(); return

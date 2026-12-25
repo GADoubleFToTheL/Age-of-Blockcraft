@@ -44,7 +44,7 @@ func test_folk_colour_is_shared_but_never_mixed_up() -> void:
 
 
 ## Freund und Feind erkennt man an der Kleidung: Jede Einheit trägt genug Volksfarbe, aber niemand ist ganz eingefärbt (Haut, Haar und Leder bleiben).
-## Klassen gibt es nur als eigene Spielfigur, ihnen genügt eine Schärpe.
+## Klassen gibt es nur als eigene Spielfigur, ihnen genügt eine Schärpe. Gemessen wird das Bild, nicht die Figur: Der rechte Arm der Klassen ist doppelt so dicht gemalt und nimmt allem anderen Platz.
 ## Unter 0,2 darf der Alpha-Kanal nicht fallen, sonst übermalt Godot die Stelle beim Einlesen.
 func test_everybody_wears_the_folk_colour() -> void:
 	for id: String in _models():
@@ -59,7 +59,7 @@ func test_everybody_wears_the_folk_colour() -> void:
 				dyed += int(alpha < 0.5)
 				lowest = minf(lowest, alpha)
 		var share: float = 16.0 * dyed / (picture.get_width() * picture.get_height())
-		assert_float(share).override_failure_message("%s trägt auf %.0f %% des Bilds Volksfarbe" % [id, share * 100.0]).is_between(0.08 if id.begins_with("Einheit") else 0.03, 0.6)
+		assert_float(share).override_failure_message("%s trägt auf %.0f %% des Bilds Volksfarbe" % [id, share * 100.0]).is_between(0.08 if id.begins_with("Einheit") else 0.02, 0.6)
 		assert_float(lowest).override_failure_message("%s: Alpha %.2f" % [id, lowest]).is_greater(0.19)
 
 

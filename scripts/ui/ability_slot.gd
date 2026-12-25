@@ -9,7 +9,7 @@ var _player: Player
 var _id: String
 var _color: Color
 var _cost: float = 0.0
-var _style: StyleBoxFlat
+var _glow := ReferenceRect.new()  ## leuchtender Rand
 var _icon := TextureRect.new()
 var _wait := ProgressBar.new()  ## dunkler Vorhang, der mit der Wartezeit nach oben verschwindet
 var _seconds := Label.new()
@@ -25,9 +25,12 @@ func setup(player: Player, slot: int) -> void:
 	_color = Color.html(String(ability.get("color", "#ffffff")))
 	custom_minimum_size = ItemSlot.SLOT_SIZE
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_style = ItemSlot.make_style()
-	add_theme_stylebox_override("panel", _style)
-	_icon.texture = load("%s%s.png" % [ICON_DIR, String(ability.get("icon", ""))]) as Texture2D
+	theme_type_variation = &"Slot"
+	_glow.border_color = _color
+	_glow.border_width = 3.0
+	_glow.editor_only = false
+	_glow.visible = false
+	_icon.texture = icon_of(ability)
 	_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_wait.show_percentage = false
@@ -43,15 +46,20 @@ func setup(player: Player, slot: int) -> void:
 	_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_key.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_key.size_flags_vertical = Control.SIZE_FILL  # sonst säße der Buchstabe in der Mitte
-	for child: Control in [_icon, _wait, _seconds, _key]:
+	for child: Control in [_icon, _wait, _glow, _seconds, _key]:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(child)
-	_seconds.add_theme_font_size_override("font_size", 22)
 	for label: Label in [_seconds, _key]:
-		label.add_theme_constant_override("outline_size", 4)
-		label.add_theme_color_override("font_outline_color", Color.BLACK)
+		label.theme_type_variation = &"HudLabel"  # beide liegen auf dem Bild
+	_seconds.add_theme_font_size_override("font_size", 22)
 	player.hero.changed.connect(_read_cost)
 	_read_cost()
+
+
+## Bild einer Fähigkeit; null, wenn keins genannt ist oder die Datei fehlt.
+static func icon_of(ability: Dictionary) -> Texture2D:
+	var path: String = "%s%s.png" % [ICON_DIR, ability.get("icon", "")]
+	return load(path) as Texture2D if ResourceLoader.exists(path) else null
 
 
 func _ready() -> void:
@@ -76,4 +84,4 @@ func _process(_delta: float) -> void:
 	_key.modulate.a = 0.0 if left > 0.0 else 1.0 if learned else 0.4  # in der Wartezeit stehen dort die Sekunden
 	_wait.value = _player.abilities.wait_share(_id)
 	_seconds.text = "" if left <= 0.0 else str(ceili(left))
-	_style.border_color = _color if _player.buffs.has(_id) else ItemSlot.BORDER_NORMAL
+	_glow.visible = _player.buffs.has(_id)
