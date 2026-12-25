@@ -13,6 +13,7 @@ const SEARCHES_PER_FRAME: int = 1  ## im ganzen Spiel; wer nicht drankommt, plan
 const HEURISTIC_WEIGHT: float = 1.2  ## > 1: sucht zielstrebiger, der Weg ist dann nicht immer der allerkürzeste
 const ARRIVE_HEIGHT: float = 1.5  ## so viel Höhenunterschied zum Ziel gilt noch als angekommen
 const MAP_NODES: int = 15000  ## so viele Zellen kennt eine Karte: in offenem Gelände rund 70 Blöcke um ihre Mitte
+const MAP_BESIDE: float = 4.0  ## kennt sie am Ziel keine Stelle, führt sie bis zu einer, die höchstens so weit daneben liegt
 const DIRECTIONS: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, -1),
 	Vector3i(1, 0, 1), Vector3i(1, 0, -1), Vector3i(-1, 0, 1), Vector3i(-1, 0, -1)]
 
@@ -82,21 +83,37 @@ func grow(nodes: int) -> void:
 			_stand_cache.clear()
 
 
-## Wie find_path, aber aus der Karte. Leer = (noch) kein Weg bekannt. Beide laufen auf ihre Mitte zu, bis die Wege zusammenkommen.
-func way_between(start: Vector3i, goal: AABB, arrive: float) -> Array[Vector3i]:
+## Wie find_path, aber aus der Karte. Kennt sie am Ziel keine Stelle (dort hat inzwischen jemand gegraben), endet der Weg an der nächsten daneben.
+## Leer = (noch) kein Weg bekannt. Start und Ziel laufen auf ihre Mitte zu, bis die Wege zusammenkommen. blocked: Häuser von heute.
+func way_between(start: Vector3i, goal: AABB, arrive: float, blocked: Dictionary) -> Array[Vector3i]:
 	var from: Vector3i = start
 	for i: int in MAX_DROP:
 		if not _done.has(from):
 			from += Vector3i.DOWN  # in der Luft zählt die Standfläche darunter
-	var to: Variant = null
-	for x: int in range(floori(goal.position.x - arrive), floori(goal.end.x + arrive) + 1):
-		for z: int in range(floori(goal.position.z - arrive), floori(goal.end.z + arrive) + 1):
-			for y: int in range(floori(goal.position.y - ARRIVE_HEIGHT), floori(goal.end.y + ARRIVE_HEIGHT) + 1):
-				var cell := Vector3i(x, y, z)
-				if _done.has(cell) and is_arrived(cell, goal, arrive) and (to == null or _cost[cell] < _cost[to]):
-					to = cell
-	if to == null or not _done.has(from):
+	if not _done.has(from):
 		return []
+	var now: Pathfinder = _today(blocked)
+	var to: Vector3i = from
+	var best: float = INF
+	for around: Vector3 in [Vector3(arrive, ARRIVE_HEIGHT, arrive), Vector3.ONE * MAP_BESIDE]:
+		if best < INF:
+			break
+		var low := Vector3i((goal.position - around).floor())
+		var high := Vector3i((goal.end + around).floor())
+		for x: int in range(low.x, high.x + 1):
+			for z: int in range(low.z, high.z + 1):
+				for y: int in range(low.y, high.y + 1):
+					var cell := Vector3i(x, y, z)
+					if not _done.has(cell):
+						continue
+					var rank: float = INF
+					if around.y == MAP_BESIDE:
+						rank = goal_distance(cell, goal)
+					elif is_arrived(cell, goal, arrive):
+						rank = _cost[cell]
+					if rank < best and now._standable(cell):
+						best = rank
+						to = cell
 	var there: Array[Vector3i] = _way_to(to)
 	var back: Array[Vector3i] = _way_to(from)
 	var same: int = 0
@@ -111,12 +128,17 @@ func way_between(start: Vector3i, goal: AABB, arrive: float) -> Array[Vector3i]:
 	return path
 
 
-## Kann man diesen Weg jetzt noch gehen, oder steht inzwischen etwas darauf?
-static func is_free(path: Array[Vector3i], is_solid: Callable, blocked: Dictionary) -> bool:
+## Kann man diesen Weg aus der Karte jetzt noch gehen, oder steht inzwischen etwas darauf?
+func is_free(path: Array[Vector3i], blocked: Dictionary) -> bool:
+	return path.all(_today(blocked)._standable)
+
+
+## Die Welt, wie sie jetzt aussieht, nicht wie beim Zeichnen der Karte.
+func _today(blocked: Dictionary) -> Pathfinder:
 	var now := Pathfinder.new()
-	now._is_solid = is_solid
+	now._is_solid = _is_solid
 	now._blocked = blocked
-	return path.all(now._standable)
+	return now
 
 
 static func is_arrived(cell: Vector3i, goal: AABB, arrive: float) -> bool:

@@ -15,7 +15,7 @@ class FlatWorld extends WorldAccess:
 		super(terrain, null, {}, WorldGenerator.new())
 
 	func is_solid(pos: Vector3i) -> bool:
-		return pos.y < 0 or (pos.y < int(walls.get(Vector2i(pos.x, pos.z), 0)) and pos not in dug)
+		return pos.y < int(walls.get(Vector2i(pos.x, pos.z), 0)) and pos not in dug
 
 	func block_at(pos: Vector3i) -> String:
 		return "stone" if is_solid(pos) else ""
@@ -243,6 +243,45 @@ func test_the_gate_draws_a_new_map_when_the_wall_has_changed() -> void:
 	assert_array(ask.call()).is_empty()  # frisch gerechnet: Da führt kein Weg hin
 	gate._map_age = Building.MAP_SECONDS
 	assert_that(ask.call()).is_null()  # später sieht es noch einmal nach
+
+
+## Vor der Mauer ist eine Grube entstanden, seit das Tor seine Karte hat. Hin führt der Weg bis an ihren Rand, und wer von unten nach Hause will,
+## läuft erst hinauf und fragt dann noch einmal, statt sich durch die Mauer zu graben.
+func test_people_reach_a_pit_the_map_does_not_know_yet() -> void:
+	_ring()
+	var gate: Building = _gate()
+	var miner: Villager = _unit(_village, Vector3(0.5, 0, 25.5), CARRIER)
+	miner.order_move(Vector3(0.5, 0, 36.5))
+	miner._plan_path()
+	assert_bool(miner._map_grows).is_true()
+	while not gate._map.is_grown():
+		gate.tick_gate(FRAME)
+	for step: int in range(1, 5):
+		for y: int in range(-step, 0):
+			_world.dug.append(Vector3i(0, y, 34 + step))
+	var bottom := Vector3(0.5, -4, 38.5)
+	miner._goal = bottom
+	miner._plan_path()
+	var rim: Vector3i = miner._path[-1]
+	assert_int(rim.y).is_equal(0)
+	assert_bool(miner._path.any(func(cell: Vector3i) -> bool: return Vector2i(cell.x, cell.z) in gate._lane)).is_true()
+	assert_float(Pathfinder.goal_distance(rim, AABB(bottom, Vector3.ZERO))).is_less(6.0)
+	miner.global_position = Vector3(rim) + Vector3(0.5, 0, 0.5)
+	miner._plan_path()
+	assert_that(miner._path[-1]).is_equal(Vector3i(0, -4, 38))
+
+	miner.global_position = bottom
+	miner._goal = Vector3(3.5, 0, 26.5)
+	miner._plan_path()
+	var wall: Vector3i = miner._path[-1]
+	assert_that(Vector2i(wall.y, wall.z)).is_equal(Vector2i(0, 31))  # so weit reicht die kurze Suche
+	miner.global_position = Vector3(wall) + Vector3(0.5, 0, 0.5)
+	miner._replan_left = 1.0
+	miner._walk(FRAME)  # am Ende dieses Wegs
+	assert_int(miner._state).is_equal(Villager.State.MOVE)
+	miner._plan_path()
+	assert_that(miner._path[-1]).is_equal(Vector3i(3, 0, 26))
+	assert_bool(miner._path_complete).is_true()
 
 
 ## Wer angreift, schlägt auf das Tor ein, das ihm im Weg steht, und kommt nicht hinein, solange es steht.

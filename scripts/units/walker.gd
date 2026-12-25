@@ -64,7 +64,8 @@ var _path: Array[Vector3i] = []  ## Zellen, die er der Reihe nach abläuft
 var _path_goal: Vector3  ## Ziel, für das der Weg geplant wurde
 var _path_planned: bool = false
 var _path_complete: bool = true  ## der Weg führt bis ans Ziel; false = am Ende durchgraben (Notfall)
-var _asks_gate: bool = false  ## das nächste Tor sucht noch einen Umweg: Er geht schon los, gräbt aber nicht und fragt bald wieder
+var _map_grows: bool = false  ## das nächste Tor sucht noch einen Umweg: Er geht schon los und fragt gleich noch einmal
+var _asks_gate: bool = false  ## … oder kennt vielleicht einen, wenn er am Ende dieses Wegs steht: bis dahin wird nicht gegraben
 var _replan_left: float = 0.0
 var _spot: Variant = null  ## freies Feld (Vector3), auf das er gerade ausweicht
 var _dig_from: Variant = null  ## Notfall-Graben: Feld (Vector3i), für das er sich zuletzt entschieden hat; null = neu entscheiden
@@ -184,22 +185,26 @@ func _plan_path() -> void:
 	if _state == State.ATTACK:
 		blocked = houses.merged(standing_columns(village.all_units(), self, _foe, global_position, CROWD_RADIUS))
 	_path = Pathfinder.find_path(start, target[0], target[1], _world.is_solid, blocked)
-	_path_complete = Pathfinder.is_arrived(start if _path.is_empty() else _path[-1], target[0], target[1])
+	var end: Vector3i = start if _path.is_empty() else _path[-1]
+	_path_complete = Pathfinder.is_arrived(end, target[0], target[1])
 	var gate: Building = null if _path_complete else Building.gate_between(village.buildings, global_position, _goal)
 	var way: Variant = [] if gate == null else gate.way(start, target[0], target[1], _world.is_solid, houses)
-	_asks_gate = way == null
-	if way != null and not way.is_empty():  # durchs Tor statt durch die Mauer
-		_path = way
-		_path_complete = true
+	if way != null and not way.is_empty():  # durchs Tor statt durch die Mauer, notfalls nur bis dicht ans Ziel
+		var whole: bool = Pathfinder.is_arrived(way[-1], target[0], target[1])
+		if whole or Pathfinder.goal_distance(way[-1], target[0]) < Pathfinder.goal_distance(end, target[0]) - 0.5:
+			_path = way
+			_path_complete = whole
 	if _path_complete or _path_goal.distance_to(_goal) > REPLAN_GOAL_MOVED:
 		_dig_seen.clear()  # nicht mehr graben oder ein neues Ziel: von vorn entscheiden
 		_dig_from = null
 	elif not _path.is_empty() and _dig_seen.has(_path[-1]):
 		_path.clear()  # von dort kam er beim Graben schon einmal nicht weiter: nicht zurück, sondern weitergraben
+	_map_grows = way == null
+	_asks_gate = _map_grows or (gate != null and not _path.is_empty())
 	_path_goal = _goal
 	_path_planned = true
 	_replan_left = REPLAN_SECONDS
-	if not _path.is_empty() or _asks_gate:  # ein leerer Weg ist kein Neuanfang: sonst gäbe er nie auf (jede Sekunde wird neu geplant)
+	if not _path.is_empty() or _map_grows:  # ein leerer Weg ist kein Neuanfang: sonst gäbe er nie auf (jede Sekunde wird neu geplant)
 		_stuck_time = 0.0
 		_best_distance = INF
 
@@ -348,7 +353,7 @@ func _walk(delta: float) -> void:
 	_spot = null  # er läuft wirklich weiter: ein altes Ausweichfeld gilt am nächsten Halt nicht mehr
 	# Weg planen: beim Loslaufen, und danach höchstens alle REPLAN_SECONDS, wenn der Weg zu Ende ist oder das Ziel wandert.
 	_replan_left -= delta
-	var outdated: bool = _path.is_empty() or _asks_gate or _path_goal.distance_to(_goal) > REPLAN_GOAL_MOVED
+	var outdated: bool = _path.is_empty() or _map_grows or _path_goal.distance_to(_goal) > REPLAN_GOAL_MOVED
 	if (not _path_planned or (outdated and _replan_left <= 0.0)) and Pathfinder.take_slot():
 		_plan_path()
 	var direction: Vector2 = to_goal.normalized()

@@ -440,16 +440,18 @@ static func gate_between(buildings: Array[Node3D], from: Vector3, to: Vector3) -
 
 
 ## Weg für das eigene Volk, wo die kurze Suche keinen findet, z. B. um eine Mauer herum und durch dieses Tor: von start bis auf arrive an goal
-## heran. Leer = es gibt keinen. null = die Karte der Gegend wächst noch, gleich noch einmal fragen.
+## heran oder wenigstens dicht daneben. Leer = es gibt keinen. null = die Karte der Gegend wächst noch, gleich noch einmal fragen.
 func way(start: Vector3i, goal: AABB, arrive: float, is_solid: Callable, blocked: Dictionary) -> Variant:
 	if _map != null:
-		var path: Array[Vector3i] = _map.way_between(start, goal, arrive)
-		if path.is_empty() and _map.is_grown() and _map_age < MAP_SECONDS:
-			return path
-		if not path.is_empty() and Pathfinder.is_free(path, is_solid, blocked):
+		var path: Array[Vector3i] = _map.way_between(start, goal, arrive, blocked)
+		var whole: bool = not path.is_empty() and Pathfinder.is_arrived(path[-1], goal, arrive)
+		var free: bool = _map.is_free(path, blocked)
+		if whole and free:
 			return path
 		if not _map.is_grown():
 			return null
+		if free and _map_age < MAP_SECONDS:
+			return path
 	_map = Pathfinder.map_around(Vector3i(_lane[0].x, origin.y, _lane[0].y), is_solid, blocked)
 	_map_age = 0.0
 	return null
