@@ -98,7 +98,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Anführer:** `village.leader` ist beim Spieler die Figur, beim Gegner eine Einheit (`"leader": true` in `data/units.json`). Er steht nicht in
   `village.units` und braucht keinen Platz im Dorf. Wer alle Einheiten samt Anführer braucht, nimmt `village.people()` oder `all_units()`.
   Beim Gegner entscheidet `AiVillage` über ihn: wann er wiederkommt, wen er angreift, wann er ganz verschwindet (kein Lager mehr oder Sieg).
-- **Werfer:** Ist die Waffe in der Hand dasselbe Modell wie das Geschoss, wirft die Einheit (`_throws` in `villager.gd`). Sie trifft auch
+- **Werfer:** Ist die Waffe in der Hand dasselbe Modell wie das Geschoss, wirft die Einheit (`_throws` in `unit.gd`). Sie trifft auch
   durch Wände, und für ihre Reichweite zählt nur die Entfernung am Boden, nicht die Höhe (`_distance_to_foe`). Bogen und Gewehr brauchen freie
   Bahn; dabei zählen nur Blöcke, keine Gebäude.
 
@@ -205,8 +205,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 
 **Große Dörfer**
 - Ziel sind 200 Leute mit 45 Bildern je Sekunde. Darum rechnet, wer steht oder abbaut, nur jeden sechsten Schritt, und wer nicht im Bild ist, nur
-  jeden zweiten (`REST_STEPS`, `UNSEEN_STEPS` in `villager.gd`), dann gleich für alle auf einmal. In `villager.gd` also nie Schritte zählen, immer
-  `delta`. Nur wer kämpft, rechnet jeden Schritt, sonst treffen die Soldaten außerhalb des Bildes seltener.
+  jeden zweiten (`REST_STEPS`, `UNSEEN_STEPS` in `unit.gd`), dann gleich für alle auf einmal. In den drei Dateien der Leute also nie Schritte zählen,
+  immer `delta`. Nur wer kämpft, rechnet jeden Schritt, sonst treffen die Soldaten außerhalb des Bildes seltener.
 - Kommt ein PC nicht mehr mit, holt das Spiel höchstens drei Schritte je Bild auf (`max_physics_steps_per_frame`): Unter 20 Bildern je Sekunde läuft es
   langsamer, statt sich mit immer mehr Schritten festzufahren.
 - Arme und Beine bewegen sich nur groß im Bild in jedem Bild, sonst bis zu viermal seltener (`pauses` in `figure.gd`): Das war mit 140 Leuten der
@@ -347,11 +347,18 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Eine Figur und alle Explosionen zusammen blitzen höchstens alle 0,35 s (`Figure.FLASH_PAUSE`).
 
 **Einheiten**
+- Drei Schichten in `scripts/units/`, jede erbt von der davor. Im Spiel gibt es nur `Villager`, auch jeder Soldat ist einer.
+  - `walker.gd`, Körper und Wege: Werte aus `units.json` (`setup`), Gestalt, laufen, springen, sich freigraben, Platz machen.
+  - `unit.gd`, Befehle und Kampf: `_physics_process` mit einem Zweig je Zustand, Befehle, Angriff, Flucht, Bauen, Treffer, Spielstand.
+  - `villager.gd`, Arbeit: suchen, Bäume, Vorkommen, Steinbruch, abbauen, abliefern.
+  - Nie nach oben greifen. Was unten gebraucht und oben entschieden wird, steht unten fast leer und wird oben überschrieben: `_path_target`
+    (wohin), `_arrive` (angekommen), `_give_up` (kommt nicht weiter), `_find_work`, `_mine`. Jede Schicht regelt darin ihre Zustände und ruft
+    für die übrigen `super()`. Keine Datei über 600 Zeilen.
 - Einheiten lesen `unit_speed`, die Figur `move_speed`. Grundwerte nie überschreiben, Wirkungen auf Zeit laufen über `buffs.gd`.
 - Bremst man Gegner auf unter ein Viertel, geben sie nach 3 Sekunden ihr Ziel auf.
 - Einheiten liegen auf Kollisions-Ebene 2 und stoßen nur an Ebene 1 (Gelände, Gebäude, Figur), nie aneinander. Für die eigenen Leute setzt
   `World._add_unit` eine Ausnahme mit der Figur. Damit keiner in ihr stehen bleibt, ruft jeder Zustand, in dem eine Einheit steht, `_make_room`
-  auf (`villager.gd`, `_physics_process`); ein neuer solcher Zustand gehört dort und in `_can_go_on_from` dazu. Unsichtbar ist eine eigene
+  auf (`unit.gd`, `_physics_process`); ein neuer solcher Zustand gehört dort und in `_can_go_on_from` dazu. Unsichtbar ist eine eigene
   Einheit nur, solange die Kamera in ihr steckt (`_camera_inside`).
 - Baustelle und Angriffsziel einer Einheit können schon gelöscht sein, auch wenn sie mitten im Schritt den Zustand wechselt (`_after_mining`).
   Ein gelöschtes Objekt abzufragen meldet Godot nur mit Glück als Skriptfehler, sonst stürzt das Spiel ab (Signal 11): vorher `is_instance_valid`.
