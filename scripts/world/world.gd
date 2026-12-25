@@ -64,14 +64,7 @@ func _ready() -> void:
 	mesher.library = library
 
 	var generator := WorldGenerator.new()
-	generator.grass_id = _block_id(library, "grass")
-	generator.dirt_id = _block_id(library, "dirt")
-	generator.stone_id = _block_id(library, "stone")
-	generator.log_id = _block_id(library, "log")
-	generator.leaves_id = _block_id(library, "leaves")
-	generator.clay_id = _block_id(library, "clay")
-	generator.flint_id = _block_id(library, "flint")
-	generator.ores = WorldGenerator.ores_from_blocks(blocks, func(block_name: String) -> int: return _block_id(library, block_name))
+	generator.use_blocks(blocks, library)
 	var trees: Dictionary = GameData.load_game(GameData.WORLD_PATH).get("trees", {})
 	generator.tree_chance = float(trees.get("chance", generator.tree_chance))
 
@@ -400,7 +393,7 @@ func _check_end() -> void:
 			_ai.give_up()
 		_guide.done = true
 		Wins.add(_player.hero.class_id, _easiest)
-	_player.show_end(result, _end_text(result), _summary(), _summary_note())
+	_player.show_end(result, _end_text(result), _summary(), _summary_note(), _again_text(result))
 
 
 ## Ein Satz, warum das Spiel so ausging.
@@ -437,6 +430,19 @@ func _summary_note() -> String:
 	if _easiest != GameSession.difficulty_id:
 		notes.append("Gewertet wird der leichteste Grad dieser Partie.")
 	return "\n".join(notes)
+
+
+## Grad der nächsten Partie: nach einem Sieg eine Stufe schwerer als der gewertete, sonst derselbe.
+func _next_grade(result: String) -> String:
+	return _grades[clampi(_grades.find(_easiest) + int(result == "won"), 0, _grades.size() - 1)]
+
+
+## Der Knopf für die nächste Partie und die Zeile darunter.
+func _again_text(result: String) -> Array:
+	var next: String = _next_grade(result)
+	var grade: String = GameData.load_json(GameData.DIFFICULTIES_PATH).get(next, {}).get("name", "?")
+	return ["Noch eine Partie" + ("" if result == "lost" else " auf " + grade if next == _easiest else ", eine Stufe schwerer"),
+		"%s, Gegner: %s%s" % [_mode.get("name", ""), grade, " · Dieses Spiel bleibt gespeichert" if GameSession.slot > 0 else ""]]
 
 
 ## Dorfbewohner aus "spawns" neben das Gebäude stellen, solange im Dorf Platz ist. Wer keinen hat, wartet darauf.
@@ -520,15 +526,6 @@ func _spawn_positions(building: Building) -> Array[Vector3]:
 			continue
 		result.append(Vector3(cell.x + 0.5, y, cell.y + 0.5))
 	return result
-
-
-## ID eines Blocks aus blocks.json; meldet einen Fehler, wenn der Block dort fehlt.
-func _block_id(library: VoxelBlockyLibrary, block_name: String) -> int:
-	var id: int = library.get_model_index_from_resource_name(block_name)
-	if id < 0:
-		push_error("Block '%s' fehlt in data/blocks.json" % block_name)
-		return BlockLibrary.AIR_ID
-	return id
 
 
 ## Schreibt den Spielstand auf den gewählten Platz (ohne Platz: nichts). Als Hintergrund-Aufgabe (await): Geschrieben wird erst im
@@ -672,19 +669,22 @@ func _restore_village(village: Village, state: Dictionary) -> void:
 	village.changed.emit()
 
 
-## Aus dem Esc-Menü: speichern, Schwierigkeitsgrad umgestellt, zum Startbildschirm oder beenden (vorher wird gespeichert).
+## Aus dem Esc-Menü und dem Siegfenster: speichern, Schwierigkeitsgrad umgestellt, zum Startbildschirm, noch eine Partie oder beenden (vor
+## den letzten drei wird gespeichert).
 func _on_menu_chosen(action: String) -> void:
 	if action == "save":
 		save_game()
 	elif action == "difficulty":
 		_ai.change_difficulty(GameData.load_game(GameData.AI_PATH))
+	elif action == "again":
+		_leave(true, {"mode": GameSession.mode_id, "difficulty": _next_grade(_reported)})
 	else:
 		_leave(action == "menu")
 
 
 ## Scheitert das Speichern, bleibt das Spiel offen (sonst wäre der Fortschritt ohne Warnung weg). Erst die zweite
-## Wahl verlässt es dann ohne Speichern.
-func _leave(to_menu: bool) -> void:
+## Wahl verlässt es dann ohne Speichern. next: siehe GameSession.next.
+func _leave(to_menu: bool, next: Dictionary = {}) -> void:
 	if GameSession.slot > 0 and not await save_game("leave"):
 		if _answer == "back":
 			return
@@ -693,6 +693,7 @@ func _leave(to_menu: bool) -> void:
 			_player.show_message("Speichern fehlgeschlagen! Noch einmal wählen, um ohne Speichern zu gehen.", 10.0)
 			return
 	if to_menu:
+		GameSession.next = next
 		# Erst die Welt wegräumen. Beim bloßen Wechsel baut die Voxel-Engine noch Gelände ohne Welt und füllt den Bericht mit Fehlern.
 		get_tree().unload_current_scene.call_deferred()
 		get_tree().change_scene_to_file.call_deferred(MENU_SCENE)

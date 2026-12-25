@@ -2,32 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/world/world.gd" id="1_4wyf3"]
 [ext_resource type="PackedScene" path="res://scenes/player.tscn" id="2_k0juu"]
-[ext_resource type="Shader" path="res://assets/sky/sky.gdshader" id="3_sky"]
-[ext_resource type="Texture2D" path="res://assets/sky/clouds.png" id="4_clouds"]
-[ext_resource type="Texture2D" path="res://assets/sky/moon.png" id="5_moon"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
-shader = ExtResource("3_sky")
-shader_parameter/clouds = ExtResource("4_clouds")
-shader_parameter/moon_face = ExtResource("5_moon")
-
-[sub_resource type="Sky" id="Sky_i7141"]
-sky_material = SubResource("ShaderMaterial_sky")
-process_mode = 2
-radiance_size = 0
-
-[sub_resource type="Environment" id="Environment_4mrxx"]
-background_mode = 2
-sky = SubResource("Sky_i7141")
-ambient_light_source = 2
-ambient_light_color = Color(0.8392157, 0.8627451, 0.9019608, 1)
-ambient_light_sky_contribution = 0.0
-ambient_light_energy = 0.46
-reflected_light_source = 1
-fog_mode = 1
-fog_light_color = Color(0.72, 0.83, 0.92, 1)
-fog_density = 1.0
-fog_sky_affect = 0.0
+[ext_resource type="Environment" path="res://assets/sky/environment.tres" id="3_sky"]
 
 [node name="World" type="Node3D" unique_id=18924388]
 physics_interpolation_mode = 2
@@ -43,7 +18,7 @@ shadow_blur = 1.5
 directional_shadow_max_distance = 140.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1425704746]
-environment = SubResource("Environment_4mrxx")
+environment = ExtResource("3_sky")
 
 [node name="Player" parent="." unique_id=945022828 instance=ExtResource("2_k0juu")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 40, 0.5)

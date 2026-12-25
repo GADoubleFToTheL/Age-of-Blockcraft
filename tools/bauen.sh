@@ -24,7 +24,7 @@ schritt windows --export-release Windows "$B/AgeOfBlockcraft/AgeOfBlockcraft.exe
 anhaengen() { local pck=${1%.*}.pck; truncate -s %8 "$1" && cat "$pck" >> "$1" &&
 	python3 -c 'import os, struct, sys; sys.stdout.buffer.write(struct.pack("<Q4s", os.path.getsize(sys.argv[1]), b"GDPC"))' "$pck" >> "$1" && rm "$pck" || rot=1; }
 [ $EINBETTEN = false ] && { anhaengen "$B/linux/AgeOfBlockcraft.x86_64"; anhaengen "$B/AgeOfBlockcraft/AgeOfBlockcraft.exe"; }
-win() { sed 's/\r*$/\r/' "$P/tools/bau/$1" > "$B/AgeOfBlockcraft/$2"; }  # Zeilenenden für Windows
-win anleitung.txt LIESMICH.txt; win lizenzen.txt LIZENZEN.txt; win leistung_testen.bat Leistung_testen.bat
+win() { sed 's/\r*$/\r/' "$P/$1" > "$B/AgeOfBlockcraft/$2"; }  # Zeilenenden für Windows
+win tools/bau/anleitung.txt LIESMICH.txt; win assets/lizenzen.txt LIZENZEN.txt; win tools/bau/leistung_testen.bat Leistung_testen.bat
 cd "$B" && zip -qr AgeOfBlockcraft_Windows.zip AgeOfBlockcraft && unzip -tq AgeOfBlockcraft_Windows.zip || rot=1
 ls -la "$B"/*.zip "$B"/linux | awk '{print $5, $9}'; [ $rot = 0 ] && echo FERTIG || { echo FEHLER; exit 1; }

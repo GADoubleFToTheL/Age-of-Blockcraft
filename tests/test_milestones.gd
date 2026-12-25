@@ -109,9 +109,17 @@ func _train(id: String, _trigger: Dictionary) -> void:
 		_world._process(60.0)
 
 
-## shortcut: Die Meldung aus dem Fenster kommt mit Schritt 3 (Rezepte); dann hier das Ergebnisfeld anklicken.
+## Das Muster liegt im Raster der Schmiede, dann ein Klick auf das Ergebnis.
 func _craft(_id: String, trigger: Dictionary) -> void:
-	_own.research.notice("craft", trigger["id"])
+	var recipe: Dictionary = GameData.load_json(GameData.RECIPES_PATH)[trigger["id"]]
+	_own.research.researched[recipe["requires_tech"]] = true
+	var grid: Array[Dictionary] = _world._player.inventory.grid
+	for cell: int in grid.size():
+		var part: String = recipe["pattern"][cell / 3][cell % 3]
+		grid[cell] = {} if part == " " else {"item": recipe["key"][part], "count": 1}
+	var window: InventoryWindow = _world._player._hud.inventory_window
+	window.show_station(recipe["at"])
+	window.click_slot(InventoryWindow.RESULT)
 
 
 func _settle(id: String, trigger: Dictionary) -> void:

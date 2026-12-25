@@ -25,7 +25,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ## godot_voxel und seine Bestandteile
 
 Die Voxel-Welt rechnet https://github.com/Zylann/godot_voxel (v1.7, MIT). Darin stecken FastNoise2, FastNoise Lite und meshoptimizer (MIT), LZ4 (BSD 2-Clause)
-und SQLite (gemeinfrei). Alle Lizenztexte liegen jeder Fassung des Spiels bei: `tools/bau/lizenzen.txt`.
+und SQLite (gemeinfrei). Alle Lizenztexte liegen jeder Fassung des Spiels bei: `assets/lizenzen.txt`.
 
 ## Wo KI beteiligt war
 
@@ -64,7 +64,7 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
 ## Schriften (SIL Open Font License 1.1)
 
 In `assets/fonts/`, unverändert aus den Paketen `@fontsource/grenze` und `@fontsource/signika` 5.3.1. Lizenztext mit beiden Urheberzeilen: `assets/fonts/OFL.txt`, für den Spieler in
-`tools/bau/lizenzen.txt`. Schriften mit dieser Lizenz dürfen in einem verkauften Spiel stecken, nur nicht einzeln verkauft werden.
+`assets/lizenzen.txt`. Schriften mit dieser Lizenz dürfen in einem verkauften Spiel stecken, nur nicht einzeln verkauft werden.
 
 - **Grenze** ExtraBold (Überschriften): Copyright 2019, The Grenze Project Authors (https://github.com/Omnibus-Type/Grenze).
 - **Signika** 500 und 600 (Lesetext): Copyright 2018 The Signika Project Authors (https://github.com/googlefonts/Signika).

@@ -1,16 +1,17 @@
 # Neues Spiel (Normal, Schwer, Schütze), Fenster ansehen, speichern und beenden, dann weiterspielen
 start
 steht Startbildschirm
+steht Das Dorf ist nach
 bild 1_start
-klick 854 300
+klick 216 198
 warte 2
-klick 375 342
+klick 375 313
 warte 2
 bild 2_stufen
-klick 375 489
+klick 375 460
 warte 3
 bild 3_klassen
-klick 1040 435
+klick 1040 406
 steht Welt bereit: Platz 1, neues Spiel
 bild 4_ladebild
 steht Ladebild zu
@@ -35,8 +36,9 @@ klick 640 472
 ende
 start
 steht Startbildschirm
+steht Das Dorf ist nach
 bild 9_belegt
-klick 869 300
+klick 216 198
 steht Welt bereit: Platz 1, gespeichert
 steht Ladebild zu
 warte 12

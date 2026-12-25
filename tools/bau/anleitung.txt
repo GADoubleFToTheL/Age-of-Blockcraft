@@ -10,6 +10,22 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+STARTBILDSCHIRM MIT DORF (neu)
+------------------------------
+Hinter dem Menü lebt jetzt ein Dorf im Abendlicht.
+- "Weiterspielen" lädt mit einem Klick dein letztes Spiel. Welches das ist,
+  steht gleich darunter.
+- "Neues Spiel" nimmt den ersten freien Platz. Sind alle drei belegt, wählst
+  du, wo es hin soll.
+- "Spielstände" zeigt alle drei Plätze. Neu: Du kannst einen Platz löschen.
+  Zur Sicherheit bleiben die Dateien auf deinem PC liegen.
+- Esc geht auf jeder Seite einen Schritt zurück.
+- Nach deinem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse
+  du auf welchem Schwierigkeitsgrad schon gewonnen hast.
+- "Mitwirkende und Lizenzen" nennt alle, deren freie Arbeit im Spiel steckt.
+- Kommt dein PC mit dem Dorf nicht mit oder steht die Grafik auf "Niedrig",
+  ist es ein stehendes Bild.
+
 FENSTER AUS HOLZ, SEIL UND TUCH (neu)
 -------------------------------------
 Alle Fenster sehen jetzt aus, als hätte sie dein Dorf gebaut: vier Rundhölzer,
@@ -264,9 +280,9 @@ WENN ETWAS SCHIEFGEHT (neu)
 DAS SPIEL STÜRZT AB
 - Starte es neu. Es geht beim letzten Speichern weiter (von selbst alle
   5 Minuten).
-- Auf dem Startbildschirm steht dann, dass das Spiel nicht normal beendet
-  wurde. Klick dort auf "Bericht-Ordner öffnen": Der Bericht vom letzten Mal
-  ist schon ausgewählt. Schick ihn mit, wenn du den Fehler meldest.
+- Auf dem Startbildschirm steht dann oben rechts, dass das Spiel nicht normal
+  beendet wurde. Klick dort auf "Bericht-Ordner öffnen": Der Bericht vom
+  letzten Mal ist schon ausgewählt. Schick ihn mit, wenn du den Fehler meldest.
 DAS SPIEL LÄUFT WEITER, ABER ETWAS STIMMT NICHT
 - Dies ist eine Testfassung: Die meisten Fehler beenden das Spiel nicht, es
   merkt sie sich nur im Bericht. Hängt ein Fenster oder tut ein Knopf nichts,
@@ -952,15 +968,15 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
 
 NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
 -----------------------------------------
-- STARTBILDSCHIRM: Das Spiel beginnt mit drei Speicherplätzen. Auf jedem
-  kannst du "Neues Spiel" beginnen oder einen vorhandenen Stand
-  "Weiterspielen". Beginnst du auf einem belegten Platz ein neues Spiel,
-  bleibt das alte daneben liegen: Auf dem Startbildschirm steht es darunter
-  als "voriges Spiel", mit dem Knopf "Voriges Spiel laden". So kannst du
-  zwischen den beiden wechseln, so oft du willst. Erst ein drittes Spiel auf
-  demselben Platz verdrängt das vorige vom Startbildschirm. Davor steht
-  orange da, welches das ist. Gelöscht wird es nicht: Wie du es zurückholst,
-  steht weiter unten bei "Die Spielstände liegen auf deinem PC".
+- SPIELSTÄNDE: Es gibt drei Speicherplätze. Auf jedem kannst du "Neues
+  Spiel" beginnen oder einen vorhandenen Stand "Weiterspielen". Beginnst
+  du auf einem belegten Platz ein neues Spiel, bleibt das alte daneben
+  liegen: In der Liste "Spielstände" steht es darunter als "voriges Spiel",
+  mit dem Knopf "Voriges Spiel laden". So kannst du zwischen den beiden
+  wechseln, so oft du willst. Erst ein drittes Spiel auf demselben Platz
+  verdrängt das vorige aus der Liste. Davor steht orange da, welches das
+  ist. Gelöscht wird es nicht: Wie du es zurückholst, steht weiter unten bei
+  "Die Spielstände liegen auf deinem PC".
 - SPIELMODI (wählst du bei "Neues Spiel", danach kommen Schwierigkeitsgrad
   und Klasse; die Zeiten hier gelten für "Mittel"):
   * Schnell: Bauen, Ausbilden, Schmelzen und Forschen gehen doppelt so
@@ -990,8 +1006,8 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
 - "ANDEREN SPIELSTAND ÜBERSCHREIBEN?": Diese Frage kommt, wenn auf deinem
   Platz inzwischen ein anderer Stand liegt, meistens weil das Spiel in zwei
   Fenstern offen ist. Du siehst beide mit Klasse, Spielzeit und Datum und
-  entscheidest, welcher bleibt. Verschwindet dadurch noch ein Spiel vom
-  Startbildschirm, steht auch das da. Mit Esc spielst du erst einmal weiter.
+  entscheidest, welcher bleibt. Verschwindet dadurch noch ein Spiel aus
+  "Spielstände", steht auch das da. Mit Esc spielst du erst einmal weiter.
   Die Knöpfe sind eine Sekunde lang grau, damit du nicht aus Versehen
   mitten im Kampf antwortest.
 - GESPEICHERT WIRD: der Schwierigkeitsgrad, alles Abgebaute und Gebaute, deine
@@ -1009,14 +1025,16 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
   %APPDATA%\Godot\app_userdata\Age of Blockcraft\saves
   slot_1.sav ist der letzte Stand von Platz 1, slot_1_previous.sav der
   vorige, slot_1_other_game.sav das vorige Spiel.
-  Ein Spiel, das nicht mehr auf dem Startbildschirm steht, liegt hier als
+  Ein Spiel, das nicht mehr unter "Spielstände" steht, liegt hier als
   slot_1_replaced_1.sav (das nächste mit 2 und so weiter). Zum Zurückholen:
   Spiel beenden und die Datei so nennen wie einen leeren Platz, zum
   Beispiel slot_2.sav.
-  Wer einen Platz leeren will, löscht alle Dateien, die mit slot_1 anfangen,
-  auch die mit "replaced" (für Platz 2 und 3 genauso). Danach sind sie weg.
+  Einen Platz leerst du im Spiel: "Spielstände", "Löschen". Auch danach
+  liegen die Dateien noch hier, mit "replaced" im Namen. Wer sie wirklich los
+  sein will, löscht sie hier.
 - Nach einem großen Update kann ein alter Spielstand unbrauchbar werden.
-  Dann steht am Platz "nicht ladbar" und warum; es stürzt nichts ab.
+  Dann steht bei "Spielstände" am Platz "nicht ladbar" und warum; es stürzt
+  nichts ab.
   Steht dort "Stammt aus einer neueren Spielversion", hast du eine ältere
   Fassung des Spiels gestartet. In der neueren lädt der Stand wieder.
 - "HIER FEHLT DESHALB ETWAS: 2 GEBÄUDE, 1 MENSCH": Auch dann läuft gerade eine
@@ -1065,8 +1083,9 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   ist (andere Modi: siehe SPIELMODI). VERLOREN, wenn alle deine Lager zerstört
   sind. Im Fenster dazu steht, wie die Partie lief: Spielzeit, Zeitalter,
   besiegte Gegner, abgebaute Blöcke, verlorene Leute, deine Klasse und Stufe.
-  Ein Knopf führt zum Startbildschirm (dort beginnst du ein neues Spiel);
-  Esc lässt dich weiterspielen.
+  "Noch eine Partie" geht gleich weiter, nach einem Sieg eine Stufe schwerer.
+  Dieses Spiel wird vorher gespeichert, du wählst nur noch die Klasse. Der
+  andere Knopf führt zum Startbildschirm; Esc lässt dich weiterspielen.
 - LEBEN: Roter Balken über der Schnellleiste. Nach 8 Sekunden ohne Treffer
   erholst du dich langsam. Wirst du besiegt, stehst du wieder am Lager;
   die Rohstoffe aus dem Inventar sind weg, Werkzeug, Waffe und Rüstung

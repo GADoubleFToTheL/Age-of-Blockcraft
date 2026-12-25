@@ -4,6 +4,7 @@ extends VoxelGeneratorScript
 ## Dazu Bäume. Angepasst aus Zylann/voxelgame (MIT), siehe CREDITS.md.
 
 const CHANNEL: int = VoxelBuffer.CHANNEL_TYPE
+const BLOCKS: Array[String] = ["grass", "dirt", "stone", "log", "leaves", "clay", "flint"]  ## daraus besteht es, dazu kommen die Erze
 const HEIGHT_AMPLITUDE: float = 24.0
 const DIRT_DEPTH: int = 3
 
@@ -45,6 +46,18 @@ func _init() -> void:
 
 func _get_used_channels_mask() -> int:
 	return 1 << CHANNEL
+
+
+## Unter welchen Nummern die Blöcke im Gelände stehen, und welche davon Erze sind (blocks: data/blocks.json).
+func use_blocks(blocks: Dictionary, library: VoxelBlockyLibrary) -> void:
+	var id_of: Callable = func(block_name: String) -> int:
+		var id: int = library.get_model_index_from_resource_name(block_name)
+		if id < 0:
+			push_error("Block '%s' fehlt in data/blocks.json" % block_name)
+		return maxi(id, BlockLibrary.AIR_ID)
+	for block_name: String in BLOCKS:
+		set(block_name + "_id", id_of.call(block_name))
+	ores = ores_from_blocks(blocks, id_of)
 
 
 ## Höhe (y) des obersten Grasblocks an dieser Stelle.

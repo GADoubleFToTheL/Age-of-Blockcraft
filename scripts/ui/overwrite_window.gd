@@ -48,7 +48,7 @@ func _build(header: Dictionary, leaving: bool, again: bool) -> void:
 	_add_line(box, "Dieses Spiel – %s" % MainMenu.save_text(header, modes, classes, difficulties))
 	var displaced: String = MainMenu.displaced_text(slot, header, header["block_names"], modes, classes, difficulties)
 	if not displaced.is_empty():
-		_add_line(box, "Auf einen Platz passen zwei Spiele. Überschreibst du, steht nicht mehr auf dem Startbildschirm:\n" + displaced) \
+		_add_line(box, "Auf einen Platz passen zwei Spiele. Überschreibst du, steht nicht mehr unter „Spielstände“:\n" + displaced) \
 			.add_theme_color_override("font_color", WindowFrame.MISSING)
 	_add_button(box, "Überschreiben", "overwrite")
 	_add_button(box, "Ohne Speichern gehen" if leaving else "Nicht speichern", "skip")

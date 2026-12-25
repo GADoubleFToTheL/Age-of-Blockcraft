@@ -10,6 +10,15 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Ladebild:** `main_menu.gd` öffnet `LoadingScreen` und hängt es vor dem Szenenwechsel unter die Wurzel, damit es ihn überlebt. `world.gd` meldet am
   Ende von `_ready` die fertige Welt (`wait_for`). Solange es steht, ist das Spiel angehalten und 3D aus, nur das Gelände wächst weiter. Ohne Ladebild
   (Tests, Leistungs-Probe) läuft die Welt gleich los. Zahlen: `"loading"` in `data/settings.json`. Drehbücher warten auf die Meldung „Ladebild zu“.
+- **Startbildschirm** (`main_menu.gd`): Die erste Seite (`_home`) steht frei auf der Bühne, alles andere sind Seiten in einem Fenster (`_open_page` …
+  `_finish_page`). `_back` ist der eine Weg zurück, für den Knopf und für Esc. Zurück aus der Wahl des Modus geht es dorthin, woher man kam (`_came_from`).
+- **Bühne:** Das Dorf hinter dem Startbildschirm (`menu_stage.gd`, zusammengestellt in `data/menu.json`) ist eine eigene kleine Welt in einem
+  `SubViewport`: Gelände aus dem `WorldGenerator` als ein einziges Netz, darauf Modelle, `Daylight` mit stehender Uhr und die Umgebung des Spiels
+  (`assets/sky/environment.tres`) als Kopie. Kein VoxelTerrain, keine Physik, keine KI. Sie entsteht nach dem ersten Bild, je Bild ein Schritt. Sie
+  bewegt sich nur auf der ersten Seite, höchstens 60-mal je Sekunde, bei „Niedrig“ gar nicht, und bleibt stehen, wenn der PC nicht mitkommt
+  (`_watch`). Ihr letztes Bild nimmt `MainMenu.backdrop()` ins Ladebild mit. Nah am Dorf stehen nur die Bäume aus `"trees"` (Zellen des Generators,
+  8 Blöcke groß): Nach jedem Umstellen prüft `tests/test_menu_stage.gd` rundum, ob etwas vor der Kamera steht. Ohne Bildschirm gibt es sie nicht,
+  und ein Drehbuch bekommt sie nur mit `func _init() -> void: MenuStage.on = true`, denn ohne Grafikkarte kostet sie bis zu einer Minute.
 - **Zahlen:** Daten immer über `GameData.load_game` lesen, nur dort wirken Modus und Schwierigkeitsgrad. Forschung, Verzauberung, Klasse und
   Wirkungen auf Zeit ändern Werte einheitlich als `{"stat", "op", "value"}`; abgefragt wird mit `stat("name", grundwert)`: `Research` → `Village` → `Player`
   (nur die Figur kennt die Klasse).
@@ -43,6 +52,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   `EndWindow` zeigt sie. Stände von vor den Zählern bekommen beim Laden `counts["incomplete"]`, dann sagt das Fenster dazu, dass Zahlen fehlen.
   Für den Sieg zählt der leichteste Grad, auf dem die Partie lief (`_easiest`, im Stand unter `end`). `Wins` merkt sich je Klasse die gewonnenen Grade in
   `user://siege.cfg`, unabhängig von den Spielständen; ein gewonnener Stand trägt sich beim Laden nach. Tests setzen `Wins.path`.
+  „Noch eine Partie“ gibt Modus und Grad (`World._next_grade`) über `GameSession.next` an den Startbildschirm, der dann gleich nach der Klasse fragt.
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
 - **Boden laden:** drei Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes Dorf nur Kollision
   (`_add_anchor` in `world.gd`), das „Auge“ der Karte (`Player/MapEye`, gesteuert von `map_view.gd`) nur Bilder. Es öffnet erst, wenn der Boden
@@ -130,8 +140,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Zwei Spiele je Platz: Hat der ersetzte Stand eine andere Kennung (`game` in den Kopfdaten) als der neue, wird er nicht zum vorigen Stand, sondern zum
   vorigen Spiel (`_make_previous`). Weiterspielen ersetzt es nie; `take` tauscht die beiden. Stände von früher haben keine Kennung, `_load` nimmt dann
   eine aus dem Inhalt. Testdaten brauchen `game`, sonst zählt jeder Stand als eigenes Spiel.
-- Was gleich vom Startbildschirm verschwindet, sagt `displaced` voraus (Warnung bei „Neues Spiel“, Rückfrage), bei „Vorigen Stand laden“ die orange
-  Zeile in `MainMenu._show_slots`. Ändert sich das Umräumen in `store`, `_make_previous` oder `take`, müssen beide mitziehen:
+- „Löschen“ (`clear`) benennt alle Dateien des Platzes in `slot_1_replaced_N.sav` um, auch die Zwischendateien: Sonst holte `_recover` eine zurück.
+- Was gleich aus der Liste „Spielstände“ verschwindet, sagt `displaced` voraus (Warnung bei „Neues Spiel“, Rückfrage), bei „Vorigen Stand laden“ die orange
+  Zeile in `MainMenu._lines_of`. Ändert sich das Umräumen in `store`, `_make_previous` oder `take`, müssen beide mitziehen:
   `test_nothing_disappears_unannounced` geht alle Lagen durch.
 - `World.save_game` sammelt alles im selben Bild ein. Das Gelände liegt schon bereit: `WorldAccess` packt jeden geänderten Abschnitt am Ende des Bildes
   (`saved_sections`). Aus dem Zwischenspeicher des Geländes (`VoxelStreamMemory`) dauerte es manchmal über eine Minute, weil Laden dort Vorrang hat.
@@ -212,6 +223,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Was ein Baum ist, sagt `"plant"` in `data/blocks.json`; ein Klick geht durch alle diese Blöcke hindurch (`through_trees` bei `raycast`).
 - Bilder der Gegenstände und Fähigkeiten: 256 breit, gezeigt mit 20 bis 80 Punkten. Darum brauchen neue Bilder in ihrer `.import`-Datei
   `mipmaps/generate=true`, sonst flimmern feine Linien (Test `data`).
+- `Models.open` hebt von jeder Oberfläche eine auf, wie sie aus der Datei kam (`_as_loaded`). Sonst vergisst Godot ihren Shader, sobald sie geändert
+  ist, und übersetzt ihn für das nächste Modell neu: Das erste Haus jeder Art hielt das Spiel an (hier 1,2 bis 4 Sekunden, mit der Kopie 0,2).
 - Modelle nur mit `Models.open` laden: Es zeichnet jede Fläche nur von vorn. Die Dateien von Kenney verlangen „von beiden Seiten“, dann flimmern bei
   dünnen Teilen Außen- und Innenfarbe durcheinander. Meldet `tests/test_models.gd` zwei Farben genau aufeinander (zwei Teile eines Gebäudes oder
   ein Teil auf dem Boden), ein Teil in `data/buildings.json` mit `"at"` um 0.02 verschieben.

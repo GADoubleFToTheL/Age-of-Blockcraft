@@ -2,14 +2,15 @@
 # auch wenn das Fenster hinter dem Ladebild geschlossen wird (dann ohne Speichern). Drei bis fünf Minuten.
 start
 steht Startbildschirm
+steht Das Dorf ist nach
 fehlt Der letzte Lauf endete nicht normal
-klick 854 300
+klick 216 198
 warte 5
-klick 375 342
+klick 375 313
 warte 5
-klick 375 489
+klick 375 460
 warte 5
-klick 1040 435
+klick 1040 406
 steht Welt bereit: Platz 1, neues Spiel
 steht Ladebild zu
 warte 12
@@ -27,16 +28,17 @@ steht Der letzte Lauf endete nicht normal
 bericht Age of Blockcraft, Version 0.1 vom
 bericht Fenster: InventoryWindow
 bild 2_hinweis
-klick 640 458
+klick 1068 178
 warte 2
 bild 3_ordner
-klick 640 536
+klick 216 500
 ende
 start
 steht Startbildschirm
+steht Das Dorf ist nach
 fehlt Der letzte Lauf endete nicht normal
 bild 4_kein_hinweis
-klick 869 300
+klick 216 198
 steht Welt bereit: Platz 1, gespeichert
 zu
 ende
@@ -44,8 +46,9 @@ fehlt Ladebild zu
 fehlt Gespeichert
 start
 steht Startbildschirm
+steht Das Dorf ist nach
 fehlt Der letzte Lauf endete nicht normal
-klick 869 300
+klick 216 198
 steht Welt bereit: Platz 1, gespeichert
 steht Ladebild zu
 warte 12
@@ -54,12 +57,14 @@ steht Fenster: PauseMenu
 klick 640 422
 steht Gespeichert
 steht Startbildschirm
+steht Das Dorf ist nach
 warte 3
 bild 5_startbildschirm
 zu
 ende
 start
 steht Startbildschirm
+steht Das Dorf ist nach
 fehlt Der letzte Lauf endete nicht normal
-klick 640 488
+klick 216 500
 ende
