@@ -25,6 +25,12 @@ class EmptyWorld extends WorldAccess:
 		return false
 
 
+## Ebener Boden bis y = 0.
+class FlatWorld extends EmptyWorld:
+	func is_solid(pos: Vector3i) -> bool:
+		return pos.y < 0
+
+
 func _barracks(village: Village, as_site: bool = false) -> Building:
 	var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 	add_child(building)
@@ -200,6 +206,51 @@ func test_empty_path_does_not_reset_stuck_time() -> void:
 	soldier._plan_path()
 	assert_array(soldier._path).is_empty()
 	assert_float(soldier._stuck_time).is_equal(2.0)
+
+
+## Vorrücken: Unterwegs fällt, was in Sicht kommt, danach geht es weiter bis ans Ziel. Ein einfacher Befehl führt an den Gegnern vorbei.
+func test_soldiers_fight_their_way_to_the_goal() -> void:
+	var world := FlatWorld.new(auto_free(VoxelTerrain.new()))
+	var ground: StaticBody3D = auto_free(StaticBody3D.new())
+	var shape := CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(60, 1, 40)
+	shape.position = Vector3(15, -0.5, 0)
+	ground.add_child(shape)
+	add_child(ground)
+	var goal := Vector3(30.5, 0, 0.5)
+	for advance: bool in [true, false]:
+		var village := Village.new(9)
+		var enemy := Village.new(9)
+		village.enemies = [enemy]
+		enemy.enemies = [village]
+		for z: int in 5:
+			_unit(village, "club", Vector3(0.5, 0.02, z - 1.5), world)
+		for x: float in [8.5, 16.5]:  # vom Ziel aus sieht sie keiner mehr
+			_unit(enemy, "club", Vector3(x, 0.02, 0.5), world)
+		var soldiers: Array = village.units.duplicate()
+		var everyone: Array = soldiers + enemy.units.duplicate()
+		for unit: Villager in everyone:
+			unit.set_physics_process(false)
+		await get_tree().physics_frame
+		for soldier: Villager in soldiers:
+			if advance:
+				soldier.order_advance(goal)
+			else:
+				soldier.order_move(goal)
+		for i: int in 3000:
+			for unit: Villager in everyone if advance else soldiers:  # beim Vorbeigehen halten die Gegner still
+				if unit.health > 0.0:
+					unit._physics_process(1.0 / 60.0)
+			if soldiers.all(func(soldier: Villager) -> bool: return soldier.is_idle()):
+				break
+		assert_array(enemy.units).has_size(0 if advance else 2)
+		assert_array(village.units).has_size(5)
+		for soldier: Villager in soldiers:
+			assert_float(soldier.global_position.distance_to(goal)).override_failure_message("vorrücken: %s, steht bei %s" % [advance, soldier.global_position]).is_less(3.0)
+		(soldiers[0] as Villager).order_advance(goal)
+		(soldiers[0] as Villager).order_move(goal)  # jeder andere Befehl beendet das Vorrücken
+		assert_that((soldiers[0] as Villager)._march).is_null()
 
 
 ## Wer schon am Ziel steht, ist für nachrückende Angreifer ein Hindernis; Laufende, das Ziel und man selbst nicht.

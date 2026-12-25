@@ -56,6 +56,7 @@ var village: Village
 var health: float = 1.0
 var max_health: float = 1.0
 var buffs := Buffs.new()  ## Wirkungen auf Zeit, z. B. aus einer Fähigkeit der Figur
+var group: int = 0  ## Gruppe (1 bis 9), als die der Spieler ihn sich gemerkt hat; 0 = keine
 
 var _data: Dictionary
 var _world: WorldAccess
@@ -106,6 +107,7 @@ var _sight_blocked: bool = false  ## Schütze: ein Block ist in der Schussbahn, 
 var _foe: Node3D  ## wen er angreift
 var _siege: Node3D  ## das Gebäude, an dem er war, bevor er sich wehrte; null = keins
 var _after_attack: State = State.IDLE  ## was er nach dem Kampf wieder tut
+var _march: Variant = null  ## Vorrücken: bis dorthin (Vector3) greift er an, was er sieht; null = er geht nur hin
 var _attack_left: float = 0.0  ## Sekunden bis zum nächsten Schlag
 var _since_fight: float = 0.0  ## Sekunden seit dem letzten Treffer oder eigenen Schlag
 var _scan_left: float = 0.0
@@ -173,7 +175,7 @@ func save_state() -> Dictionary:
 	elif _ordered:
 		order = "stay"
 	return {"id": unit_id, "position": global_position, "health": health, "carried": carried.duplicate(), "job": job,
-		"order": order, "center": _work_center}
+		"order": order, "center": _work_center, "group": group}
 
 
 ## Nach setup(). leader: die Figur, der er folgt (Befehl "follow").
@@ -181,6 +183,7 @@ func load_state(state: Dictionary, leader: Node3D) -> void:
 	health = clampf(float(state.get("health", max_health)), 1.0, max_health)
 	Combat.show_health(_health_bar, health / max_health, village)
 	carried = (state.get("carried", {}) as Dictionary).duplicate()
+	group = int(state.get("group", 0))
 	match String(state.get("order", "")):
 		"follow":
 			if leader != null:
@@ -286,6 +289,7 @@ func release() -> void:
 func _take_order() -> void:
 	_ordered = true
 	_wanted_item = ""
+	_march = null
 	_has_work_center = false  # eine alte Arbeitsstelle gilt nicht mehr (order_work setzt die neue danach)
 
 
@@ -294,6 +298,12 @@ func order_move(point: Vector3) -> void:
 	_take_order()
 	_goal = point if village == null else Building.beside(point, village.all_buildings())
 	_start_walk(State.MOVE)
+
+
+## Vorrücken: hingehen und unterwegs alles angreifen, was in Sicht kommt. Danach geht es weiter bis zum Ziel.
+func order_advance(point: Vector3) -> void:
+	order_move(point)
+	_march = _goal
 
 
 ## Hingehen und bauen oder reparieren, bis dort nichts mehr zu tun ist; danach zurück an die eigene Arbeit.
@@ -347,13 +357,13 @@ func _attack(target: Node3D, afterwards: State) -> void:
 	_start_walk(State.ATTACK)
 
 
-## Ausschau halten: Wer bereitsteht oder folgt, greift das Nächste in Sichtweite an. Wer ein Gebäude angreift, wendet sich
+## Ausschau halten: Wer bereitsteht, folgt oder vorrückt, greift das Nächste in Sichtweite an. Wer ein Gebäude angreift, wendet sich
 ## zuerst Kämpfern zu und macht danach dort weiter: Sonst brächte ein einziger Verteidiger den ganzen Trupp um.
 ## Für die Angreifer des Gegner-Volks (raid) entscheidet AiVillage.
 func _look_out() -> void:
 	var siege: Node3D = null
 	var targets: Array[Node3D] = []
-	if _state == State.IDLE or _state == State.FOLLOW:
+	if _state == State.IDLE or _state == State.FOLLOW or (_state == State.MOVE and _march != null):
 		targets = Combat.targets_of(village.enemies)
 	elif foe() is Building and not self in village.raid:
 		siege = _foe
@@ -562,6 +572,8 @@ func _physics_process(delta: float) -> void:
 					_attack(_siege, _after_attack)
 				else:
 					_foe = null
+					if _march != null:
+						_goal = _march  # stand auf dem Gegner
 					_start_walk(_after_attack)
 			else:
 				var box: AABB = Combat.box_of(_foe)
