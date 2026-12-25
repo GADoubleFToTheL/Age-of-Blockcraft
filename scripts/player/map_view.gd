@@ -355,7 +355,7 @@ func _finish_selection() -> void:
 		Sounds.ui("unselected")
 
 
-## Rechtsklick: Feind = angreifen, Baustelle = bauen, Block einer Aufgabe (units.json "blocks") = dort arbeiten, sonst hingehen.
+## Rechtsklick: Feind = angreifen, Baustelle = bauen, beschädigtes Haus = reparieren, Block einer Aufgabe (units.json "blocks") = dort arbeiten, sonst hingehen.
 func _command() -> void:
 	_drop_invalid()
 	if selected.is_empty():
@@ -376,11 +376,14 @@ func _command() -> void:
 		hint.emit(order_attack(foe), 2.0)
 		return
 	var site: Building = _pointed_building(_village.buildings)
-	if site != null and not site.is_finished():
+	if site != null and site.needs_work():
 		for villager: Villager in selected:
 			villager.order_build(site)
 		Sounds.ui("order")
-		hint.emit("Bauen", 2.0)
+		hint.emit("Reparieren" if site.is_finished() else "Bauen", 2.0)
+		return
+	if site != null and site.is_damaged() and site.is_calm():  # ohne Ruhe gehen sie hin: Dort wird gerade gekämpft
+		hint.emit(_refuse(site.repair_problem(_player._items)), 3.0)
 		return
 	if hit == null:
 		hint.emit(_refuse(TOO_FAR), 3.0)

@@ -313,6 +313,60 @@ func test_the_last_storehouse_and_a_house_with_recruits_stay() -> void:
 	assert_str(barracks.demolish_problem()).is_equal("Erst wenn die Ausbildung fertig ist")
 
 
+## Reparieren kostet den halben Baupreis mal dem Anteil, der fehlt, einmal im Voraus. Neuer Schaden kostet neu, ein Kratzer nichts.
+func test_repairing_is_paid_in_advance_and_only_once() -> void:
+	var village: Village = _village()
+	var house: Building = _own(village, "storehouse")
+	assert_bool(house.needs_work()).is_false()
+	house.take_damage(1600.0)
+	village.stock = {"wood": 6}
+	assert_dict(house.repair_cost()).is_equal({"wood": 5})
+	assert_str(house.repair_problem()).is_equal("Repariert wird, sobald 10 Sekunden lang niemand angreift.")
+	house.add_work(1.0)
+	assert_float(house.health).is_equal(1600.0)
+	house.calm = 10.0
+	house.add_work(1.0)
+	assert_float(house.health).is_equal(1610.0)
+	assert_dict(village.stock).is_equal({"wood": 1})
+	assert_dict(house.repair_cost()).is_empty()
+
+	var loaded: Building = _own(_village(), "storehouse")  # leerer Vorrat: Bezahltes geht trotzdem weiter
+	loaded.load_state(house.save_state())
+	assert_bool(loaded.needs_work()).is_false()  # nach dem Laden beginnt die Ruhe von vorn
+	loaded.calm = 10.0
+	var old: Dictionary = house.save_state()
+	old.erase("paid")  # Stand von früher
+	var unpaid: Building = _own(_village(), "storehouse")
+	unpaid.load_state(old)
+	unpaid.calm = 10.0
+	assert_str(unpaid.repair_problem({"wood": {"name": "Holz"}})).is_equal("Reparieren geht nicht. Es fehlen: 5 Holz")
+	for building: Building in [loaded, unpaid]:
+		for second: int in 159:
+			building.add_work(1.0)
+	assert_bool(loaded.is_damaged()).is_false()
+	assert_float(unpaid.health).is_equal(1610.0)
+
+	house.take_damage(640.0)  # neuer Schaden mitten in der Arbeit
+	assert_dict(house.repair_cost()).is_equal({"wood": 2})
+	house.calm = 10.0
+	for second: int in 300:
+		house.add_work(1.0)
+	assert_float(house.health).is_equal(3200.0 - 640.0)  # das Bezahlte ist fertig, fürs Neue fehlt ein Holz
+	assert_dict(village.stock).is_equal({"wood": 1})
+	village.stock["wood"] = 2
+	for second: int in 64:
+		house.add_work(1.0)
+	assert_bool(house.is_damaged()).is_false()
+	assert_int(village.get_stock("wood")).is_equal(0)
+	house.take_damage(40.0)
+	house.calm = 10.0
+	assert_dict(house.repair_cost()).is_empty()
+	assert_bool(house.needs_work()).is_true()
+	house.add_work(4.0)
+	assert_float(house.health).is_equal(3200.0)
+	assert_bool(house.needs_work()).is_false()
+
+
 func test_site_problem_sees_buildings_and_units_of_all_villages() -> void:
 	var village := Village.new(5)
 	var enemy := Village.new(5)

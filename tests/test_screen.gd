@@ -36,6 +36,8 @@ func test_every_window_fits_the_smallest_screen() -> void:
 		for as_site: bool in [false, true]:
 			var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 			building.setup(id, buildings[id], Vector3i.ZERO, as_site, village)
+			building.health *= 0.5  # beschädigt steht eine Zeile mehr im Fenster
+			building.calm = 99.0
 			hud.train_window.show_building(building, true)  # in der Karte bekommt jedes Gebäude dieses Fenster, auch als Baustelle
 			await _check(hud.train_window)
 			if not as_site:  # dasselbe mit der Frage „Wirklich abreißen?“

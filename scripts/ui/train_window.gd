@@ -24,6 +24,7 @@ var _shade: ColorRect
 var _title: Label
 var _state: Label
 var _about: Label
+var _repair: Label
 var _on_site: Label
 var _rows: GridContainer  ## Name und Kosten, Knopf, Grund einer Sperre
 var _queue: Label
@@ -67,6 +68,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	head.add_child(_state)
 	box.add_child(HSeparator.new())
 	_about = _add_text(box)
+	_repair = _add_text(box)
 	_on_site = _add_text(box)
 	_rows = GridContainer.new()
 	_rows.columns = 3
@@ -135,6 +137,7 @@ static func queue_text(queue: Array[String], seconds_left: float, units: Diction
 func show_building(building: Building, from_map: bool = false) -> void:
 	_building = building
 	_from_map = from_map
+	_repair.visible = false
 	_title.text = String(building.data.get("name", "?"))
 	_about.text = Hud.about_text(building.data, _items)
 
@@ -199,6 +202,21 @@ func _process(_delta: float) -> void:
 		_state.text = "Leben %d von %d" % [ceili(_building.health), ceili(_building.max_health)] if _building.is_finished() \
 			else "Im Bau: %d %%" % floori(_building.progress * 100.0)
 		_queue.text = queue_text(_building.train_queue, _building.train_seconds_left(_units), _units)
+		_repair.text = _repair_text()
+		_repair.visible = _repair.visible or not _repair.text.is_empty()  # wird es heil, bleibt der Platz: Sonst sprängen die Knöpfe unter der Maus
+
+
+## Was das Reparieren kostet oder warum es gerade nicht geht; "" = es ist heil oder noch im Bau.
+func _repair_text() -> String:
+	if not _building.is_damaged():
+		return ""
+	var problem: String = _building.repair_problem(_items)
+	if not problem.is_empty():
+		return problem
+	if _village.units.any(func(unit: Villager) -> bool: return unit.building_site() == _building):
+		return "Wird repariert."
+	var cost: String = BuildMode.cost_text(_building.repair_cost(), _items)
+	return "Reparieren kostet %s. Freie Leute tun es von selbst." % ("nichts" if cost.is_empty() else cost)
 
 
 func _queue_refresh() -> void:

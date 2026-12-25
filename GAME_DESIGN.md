@@ -83,6 +83,12 @@ Gilt für dich und das Gegner-Volk gleich:
 - Wer verletzt ist und 20 Sekunden lang weder getroffen wird noch zuschlägt, bekommt je Sekunde 0,5 % seines vollen Lebens zurück (`recovery` in
   `data/work.json`), also nach weniger als vier Minuten alles. Das gilt für alle Einheiten beider Völker, auch für den Anführer. Im Kampf
   hilft es nicht, dort vergehen keine 20 Sekunden ohne Schlag: Der Heiler bleibt wichtig.
+- Hatte ein beschädigtes Haus 10 Sekunden Ruhe, gehen freie Sammler von selbst hin und reparieren es, höchstens zwei je Haus und Baustellen
+  zuerst. Auf Befehl (Rechtsklick in der Karte) packen alle Ausgewählten an, auch Soldaten. Es kostet den halben Baupreis mal dem Anteil, der
+  fehlt, einmal im Voraus aus dem Dorf-Vorrat. Jeder schafft 10 Leben je Sekunde, die Bau-Forschung hilft mit (`repair` in `data/work.json`).
+  Beim nächsten Treffer hören alle auf: Zwei Leute reparieren schneller, als vier Keulenkämpfer zuschlagen, ein Lager wäre sonst für kleine
+  Trupps unbesiegbar. Beim Gegner gilt dasselbe. Sein Anführer repariert nicht, deine Figur auch nicht (nur mit Fähigkeiten der Klasse).
+- Fällt ein Haus, in dem noch ausgebildet wird, kommt der Preis dieser Leute ganz in den Vorrat zurück.
 - Oben links steht „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten auf eine Hütte)“, darunter der Vorrat: je Rohstoff ein
   Bild mit Zahl, höchstens zwei Reihen, Leeres fehlt. Beim Zeigen auf einen Bauknopf steht, was das Gebäude bringt.
 - Das Gegner-Volk verzichtet auf Wartende, wenn es für jedes Lager schon zwei Sammler hat. Sonst könnten die Sammler immer neu

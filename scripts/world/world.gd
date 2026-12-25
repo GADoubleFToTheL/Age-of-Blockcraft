@@ -258,6 +258,7 @@ func _process(delta: float) -> void:
 		if village.main_building != null:  # die Gegend ums Hauptlager erkunden, ein paar Spalten pro Bild
 			village.planner.scan(_world_access, Vector3i(village.main_building.get_aabb().get_center().floor()))
 		for building: Node3D in village.buildings:
+			(building as Building).calm += delta
 			if (building as Building).tick_recipe(delta * (oven_speed if village == _village else 1.0), village,
 					_player.inventory if village == _village else null):
 				Sounds.at(String((building as Building).data.get("sound", "")), building.global_position)

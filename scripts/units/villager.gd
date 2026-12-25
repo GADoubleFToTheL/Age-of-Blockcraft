@@ -90,7 +90,7 @@ var _quarry_fails: int = 0
 var _leader: Node3D  ## wem er folgt
 var _work_center: Vector3  ## Mittelpunkt für die Arbeitssuche, wenn ihm eine Stelle befohlen wurde
 var _has_work_center: bool = false
-var _site: Building  ## Baustelle, an der er baut
+var _site: Building  ## woran er baut oder repariert
 var _path: Array[Vector3i] = []  ## Zellen, die er der Reihe nach abläuft
 var _path_goal: Vector3  ## Ziel, für das der Weg geplant wurde
 var _path_planned: bool = false
@@ -296,7 +296,7 @@ func order_move(point: Vector3) -> void:
 	_start_walk(State.MOVE)
 
 
-## Zur Baustelle gehen und bauen, bis sie fertig ist; danach zurück an die eigene Arbeit.
+## Hingehen und bauen oder reparieren, bis dort nichts mehr zu tun ist; danach zurück an die eigene Arbeit.
 func order_build(site: Building) -> void:
 	_site = site
 	_goal = site.get_aabb().get_center()
@@ -550,7 +550,7 @@ func _physics_process(delta: float) -> void:
 				_goal = _leader.global_position
 				_walk(delta)
 		State.BUILD:
-			if not is_instance_valid(_site) or _site.is_finished():
+			if not is_instance_valid(_site) or not _site.needs_work():
 				_state = State.FIND
 			elif _distance_to_box(_site.get_aabb()) < ARRIVE_DISTANCE:
 				_site.add_work(delta * _stat("build_speed", 1.0))
@@ -635,9 +635,10 @@ func _find_work() -> void:
 		target = _find_target()
 	else:
 		var site: Building = WorkPlanner.site_needing_builder(village.buildings, _builders(),
-			int(village.planner.config.get("builders_per_site", 2)), global_position)
+			int(village.planner.config.get("builders_per_site", 2)), global_position, village.leader != self)
+		# Der Anführer des Gegners repariert nicht, die Figur tut es auch nicht: Ohne Sammler klopfte er sonst am alten Lager, statt ein neues zu bauen.
 		if site != null:
-			order_build(site)  # kein Befehl: nach der Baustelle entscheidet er wieder selbst
+			order_build(site)  # kein Befehl: danach entscheidet er wieder selbst
 			return
 		if full:
 			_start_return()  # voll und kein Lager: warten (eine Lager-Baustelle hätte er oben trotzdem gebaut)

@@ -227,6 +227,58 @@ func test_free_villagers_build_sites_two_per_site() -> void:
 	assert_object(units[0].building_site()).is_null()  # fertig: zurück an die eigene Arbeit
 
 
+## Nach dem Angriff: Erst die Baustelle, dann gehen zwei ans Haus und bringen ein halbes Lager in 80 Sekunden für 5 Holz in Ordnung.
+func test_free_villagers_repair_two_per_house_when_it_is_calm() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	var village: Village = _village(WORK.merged({"repair": {"calm_seconds": 10, "health_per_second": 10, "cost_share": 0.5}}))
+	var foes: Village = _village()
+	village.enemies = [foes]
+	village.stock = {"wood": 50}
+	var house: Building = _building(village, Vector3i(10, 0, 0), false)
+	house.data = {"cost": {"wood": 20}, "dropoff": true}
+	house.max_health = 3200.0
+	house.health = 1600.0
+	house.calm = 10.0
+	var site: Building = _building(village, Vector3i(60, 0, 0), true)
+	var units: Array[Villager] = []
+	for x: int in 5:
+		units.append(_unit(village, DIGGER, Vector3(9.5, 0, 1.5), world))
+		units[x]._find_work()
+	assert_array(units.map(func(unit: Villager) -> Building: return unit.building_site())).is_equal([site, site, house, house, null])
+	var work := func() -> void:
+		for unit: Villager in [units[2], units[3]]:
+			unit.global_position = Vector3(9.5, 0, 1.5)  # sie stehen davor, einen Boden gibt es hier nicht
+			unit.velocity = Vector3.ZERO
+			unit._physics_process(0.1)
+	var steps: int = 0
+	while house.is_damaged() and steps < 1000:
+		work.call()
+		steps += 1
+	assert_float(steps * 0.1).is_between(75.0, 85.0)
+	assert_dict(village.stock).is_equal({"wood": 45})
+	work.call()
+	assert_object(units[2].building_site()).is_null()
+
+	house.health = 1600.0
+	for step: int in 300:  # alle fünf Sekunden ein Treffer: Es kommt nie zur Ruhe
+		if step % 50 == 0:
+			house.take_damage(1.0)
+		var before: float = house.health
+		house.calm += 0.1
+		work.call()
+		units[2]._find_work()
+		assert_float(house.health).is_equal(before)
+	house.calm = 10.0
+	units[2]._find_work()
+	assert_object(units[2].building_site()).is_same(house)
+	work.call()
+	assert_int(units[2]._state).is_equal(Villager.State.BUILD)
+	_unit(foes, SOLDIER, Vector3(16, 0, 1.5), world)
+	for step: int in 6:
+		work.call()
+	assert_int(units[2]._state).is_equal(Villager.State.FLEE)
+
+
 ## Wie weit Holzfäller gehen, legt ihr Dorf fest (das des Gegners je nach Schwierigkeitsgrad).
 func test_woodcutters_go_as_far_as_their_village_allows() -> void:
 	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)

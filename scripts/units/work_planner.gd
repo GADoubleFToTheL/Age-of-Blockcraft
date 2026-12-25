@@ -8,6 +8,7 @@ extends RefCounted
 const COLUMNS_PER_FRAME: int = 4  ## so viele Spalten erkundet scan pro Bild: alle 10 s einmal rundum (je Spalte gemessen 0,04 ms)
 const SCAN_ABOVE: int = 4  ## so weit über der ursprünglichen Geländehöhe beginnt die Suche nach dem Boden
 const SCAN_BELOW: int = 24  ## so tief darunter wird der Boden noch gefunden (Gruben)
+const REPAIR_LATER: float = 1.0e5  ## Blöcke, um die ein beschädigtes Haus weiter weg zählt: Jede Baustelle geht vor
 
 var config: Dictionary
 var needs: Dictionary = {}  ## was dem Dorf für sein nächstes Vorhaben fehlt (Gegenstand -> Anzahl); geht vor dem Wunsch-Vorrat
@@ -105,16 +106,16 @@ static func stair_steps(item_id: String, blocks: Dictionary, dirt_depth: int, de
 	return mini(steps, limit)
 
 
-## Baustelle, die noch Arbeiter braucht und from am nächsten liegt; null = keine.
-## builders: Baustelle -> wie viele schon dort bauen oder hingehen.
-static func site_needing_builder(buildings: Array[Node3D], builders: Dictionary, per_site: int, from: Vector3) -> Building:
+## Baustelle, die noch Arbeiter braucht und from am nächsten liegt, sonst (nur mit repair) das nächste beschädigte Haus; null = nichts zu tun.
+## builders: Gebäude -> wie viele schon dort bauen, reparieren oder hingehen.
+static func site_needing_builder(buildings: Array[Node3D], builders: Dictionary, per_site: int, from: Vector3, repair: bool = true) -> Building:
 	var best: Building = null
 	var best_distance: float = INF
 	for node: Node3D in buildings:
 		var site := node as Building
-		if site == null or site.is_finished() or int(builders.get(site, 0)) >= per_site:
+		if site == null or int(builders.get(site, 0)) >= per_site or not site.needs_work() or (site.is_finished() and not repair):
 			continue
-		var distance: float = from.distance_to(site.get_aabb().get_center())
+		var distance: float = from.distance_to(site.get_aabb().get_center()) + (REPAIR_LATER if site.is_finished() else 0.0)
 		if distance < best_distance:
 			best_distance = distance
 			best = site

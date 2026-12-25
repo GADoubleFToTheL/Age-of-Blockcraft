@@ -470,6 +470,76 @@ func test_a_click_on_the_map_opens_every_building() -> void:
 	world.free()
 
 
+## Reparieren in der Karte: Die Zeile im Fenster und der Rechtsklick sagen dasselbe. Auf Befehl packen auch Soldaten an.
+func test_the_map_says_when_and_for_what_a_house_is_repaired() -> void:
+	var world: Node = await _open_map()
+	var player: Player = world._player
+	var map: MapView = player._map_view
+	var village: Village = world._village
+	var window: TrainWindow = player._hud.train_window
+	var at := Vector3i(map.global_position.floor())
+	var house: Building = _place(world, village, "hut", at, true)
+	house.data = world._buildings_data["hut"]  # mit dem Preis, den lässt _place weg
+	var roof: Vector2 = _roof_on_map(map, house)
+	var soldier: Villager = world._add_unit(village, "clubman", "", map.global_position + Vector3(-4, 0, 0))
+	soldier.process_mode = Node.PROCESS_MODE_DISABLED
+	var line := func() -> String:
+		await _click(roof)
+		await get_tree().process_frame
+		assert_bool(window._repair.is_visible_in_tree()).is_equal(not window._repair.text.is_empty())
+		player._set_window(null)
+		return window._repair.text
+	var command := func() -> String:
+		soldier.order_stop()
+		map.selected.assign([soldier])
+		await _click(roof, Vector2.ZERO, MOUSE_BUTTON_RIGHT)
+		return player._hud._hint.text
+	assert_str(await line.call()).is_empty()  # heil
+	assert_str(await command.call()).is_equal("Hingehen")
+	house.take_damage(100.0)
+	assert_str(await line.call()).is_equal("Repariert wird, sobald 10 Sekunden lang niemand angreift.")
+	assert_str(await command.call()).is_equal("Hingehen")  # dort wird gekämpft
+	assert_object(soldier.building_site()).is_null()
+	world._process(10.0)
+	village.stock = {"wood": 5}
+	Sounds._get_node()._last.clear()
+	assert_str(await line.call()).is_equal("Reparieren geht nicht. Es fehlen: 3 Holz")
+	assert_str(await command.call()).is_equal("Reparieren geht nicht. Es fehlen: 3 Holz")
+	assert_int(soldier._state).is_equal(Villager.State.IDLE)
+	assert_dict(Sounds._get_node()._last).not_contains_keys([["order", Sounds._get_node().get_instance_id()]])
+	village.stock = {"wood": 8}
+	assert_str(await line.call()).is_equal("Reparieren kostet 8 Holz. Freie Leute tun es von selbst.")
+	assert_str(await command.call()).is_equal("Reparieren")
+	assert_object(soldier.building_site()).is_same(house)
+	assert_dict(Sounds._get_node()._last).contains_keys([["order", Sounds._get_node().get_instance_id()]])
+	assert_str(await line.call()).is_equal("Wird repariert.")
+	soldier.order_stop()
+	house.heal(99.0)
+	assert_str(await line.call()).is_equal("Reparieren kostet nichts. Freie Leute tun es von selbst.")
+	await _click(roof)
+	await get_tree().process_frame
+	var button: Rect2 = window._demolish.get_global_rect()
+	house.heal(99.0)  # wird heil, während das Fenster offen ist: Die Knöpfe bleiben, wo sie sind
+	await get_tree().process_frame
+	await get_tree().process_frame
+	assert_str(window._repair.text).is_empty()
+	assert_that(window._demolish.get_global_rect()).is_equal(button)
+	player._set_window(null)
+
+	# Auch das Start-Lager des Gegners kennt seinen Preis, sonst reparierte er es bis zum ersten Laden umsonst. Bezahlt hat er es nicht.
+	house.demolish()
+	soldier.take_damage(9999.0)
+	var ai: AiVillage = world._ai
+	ai._start_origin = at
+	ai._try_start()
+	var start: Building = ai.village.buildings[-1]
+	assert_that(start.origin).is_equal(at)
+	assert_bool(start.is_finished()).is_true()
+	start.health *= 0.5
+	assert_dict(start.repair_cost()).is_equal({"wood": 5})
+	world.free()
+
+
 ## Das Fenster in der Karte: Ausbilden wie vor Ort, Esc und die Karten-Taste führen zurück in die Karte, ein Klick daneben auch, und er
 ## gilt gleich.
 func test_the_window_on_the_map_never_gets_in_the_way() -> void:

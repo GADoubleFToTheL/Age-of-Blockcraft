@@ -265,6 +265,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 
 - Schon Bezahltes kommt mit `Village.give_back` zurück, nie mit `add_stock`: Das zählt als gesammelt und gäbe Forschungspunkte und Meilensteine.
 - `Building.demolish` (Abreißen) sendet kein `destroyed`: Daran hängen Erfahrung, Sieg und der Preis der Leute, die dort noch in Ausbildung waren.
+- Ob ein Haus Leute braucht, sagt `Building.needs_work()`, für Baustellen und für Beschädigte. Reparieren geht erst nach zehn ruhigen Sekunden (`calm`, zählt
+  `World._process`) und nur mit dem Eintrag `"repair"` in `work.json`: Tests brauchen dafür einen Planer und setzen `calm` selbst.
 
 **Harmlose Meldungen:** Vulkan und ALSA beim Start, `Condition "status < 0"` (kein Tongerät), `resources still in use at exit`.
 

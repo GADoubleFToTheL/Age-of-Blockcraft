@@ -20,5 +20,6 @@
 	"flee_radius": 10.0,
 	"calm_seconds": 6.0,
 	"recovery": { "after": 20, "share_per_second": 0.005 },
-	"demolish_share": 0.5
+	"demolish_share": 0.5,
+	"repair": { "calm_seconds": 10, "health_per_second": 10, "cost_share": 0.5 }
 }
