@@ -107,6 +107,10 @@ func take_damage(amount: float, attacker: Node3D = null, strength: float = 1.0) 
 		_flee()
 	elif can_fight() and building_site() != null and Combat.nearest([attacker], global_position, _sight, _min_range) != null:
 		_engage(attacker)  # wer baut, hält keine Ausschau: Er wehrt sich und baut danach weiter
+	elif can_fight() and foe() is Building and not attacker is Building and Combat.nearest([attacker], global_position, _sight, _min_range) != null:
+		var siege: Node3D = _foe  # genauso, wer auf ein Haus einschlägt. Gegen einen Turm geht AiVillage vor
+		_engage(attacker)
+		_siege = siege
 	elif village != null and _is_on_guard():
 		_call_for_help(attacker)
 
