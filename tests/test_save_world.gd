@@ -1388,6 +1388,7 @@ func test_lost_game_is_not_reported_again() -> void:
 	GameSession.load_save = false
 	var world: Node = WORLD.instantiate()
 	add_child(world)
+	world._last_look = 0.0  # das Fenster kommt sofort: Erst wer es gesehen hat, bekommt es nach dem Laden nicht noch einmal
 	_place(world, world._village, "storehouse", Vector3i(10, 20, 10), true).take_damage(99999.0)  # das letzte Lager fällt
 	assert_str(world._reported).is_equal("lost")
 	assert_bool(await world.save_game()).is_true()
