@@ -630,3 +630,21 @@ Baustelle nach 2,0 min, 16 Blöcke von der Mitte, fertig nach 3,5 min, sofort ei
 Runenkunde bis Minute 81, II bis 91, Meisterschaft bis 105, Portalkunde bis 117, Baubeginn 125, das Portal läuft ab 127, gewonnen 132 (gewollt: Baubeginn 118
   bis 130, läuft spätestens 135). 56 Kristalle in 48 min = 1,2 je Minute. Dafür spart er auf den Bau schon ab Minute 75. Vorher stand der Bau erst ab Minute 118
   im Plan: Dann finge er mit den letzten 20 Kristallen erst dort an und bräuchte noch rund 17 Minuten (gerechnet)
+
+# Pulverzeit voll (Fahrplan 7.7, Inhalte Schritt 8, Dezember 2026)
+## turm.gd HAUS=cannon_tower LAEUFE=3, Rest: + behalten die Verteidiger, - die Angreifer. Zwölf gemischt = 5 Keulen, 3 Speere, 2 Schwerter, 2 Ritter; acht eigene = 3 Speere,
+## 3 Schwerter, 2 Pistolen. Gewünscht: Er hilft deutlich, hält aber einen Trupp mit Raketenschützen nicht allein auf
+Zwölf gegen acht eigene, kein Geschützturm:	-0,33 -0,39 -0,46 nach 17 bis 21 s, alle acht fallen
+Zwölf gegen acht eigene, einer neben dem Lager:	+0,77 +0,79 +0,77 nach 13 bis 16 s, fünf der acht leben noch
+Zwölf gegen den Geschützturm allein:	-0,83 -0,60 -0,81, er fällt nach 16 s
+Zwölf mit drei Raketenschützen (dazu 4 Keulen, 2 Speere, 2 Schwerter, 1 Ritter) gegen ihn allein:	-0,75 -0,89 -0,90 nach 9 bis 18 s, in zwei von drei Läufen fällt auch das Lager
+Die Kugel braucht auf 20 Blöcke rund eine Sekunde. Gerechnet auf eine Reihe, die auf ihn zuläuft: der Vorderste 0 Schaden, wer 2 Blöcke dahinter läuft 24, 4 dahinter 39
+## Blitze, vier Geschütztürme nebeneinander, vier Schüsse in einer Sekunde, 130 Bilder zu 1/60 s je Blick. Große Helligkeitssprünge je Sekunde (Grenze 3, Schwellen 0,10 und 0,05)
+Figur: Tag 3, Nacht 2. Karte: Tag 3, Nacht 3. Nachts von vorn auf die Mündungen: 0. Mehr als drei werden es auch bei mehr Türmen nicht: Explosionen blitzen nur alle 0,35 s auf
+## dorf.gd, STUFE=Mittel RAID=tot DAUER=75 LEICHT=1 HZ=30, Welt 1, ein Lauf: der Gegner mit dem ganzen Plan. Gewünscht: Zeitalter 5 nach 58 bis 68 min, Angriffe wie im Lauf zum Mittelalter ± 15 %
+Zeitalter 2, 3, 4, 5 nach 15,0 25,4 36,0 65,6 min. Angriffe 20:4(4) 25:5(5) 29:8(8) 34:10(13) 39:12(20) 47:14(22) 52:16(25 und ein Ritter) 58:12(13) 63:10(13) 71:15(17)
+  Zusammen 106 Angreifer, im Lauf davor 111. Einzeln sind der achte und neunte 25 und 29 % kleiner (12 und 10 statt 16 und 14): Seit Minute 45 fehlt ihm Zinn, also Bronze für Speerträger.
+  Am Plan liegt es nicht, geändert ist er erst nach dem Aufstieg in die Pulverzeit. Ältere Läufe: 9 bis 12 um Minute 59, 13 um 63
+Bis Minute 75 weder Raketenschütze noch „Rekruten“: 377 Punkte liegen da, mit der Schreibstube kommen 27 je Minute dazu. Bis „Rekruten“ braucht er 900 (gerechnet Minute 95), bis zur
+  Portalkunde 1560 (Minute 119, ohne „Rekruten“ 110). Eisen ist knapper: 22 bis 32 Erz je fünf Minuten geben 11 bis 16 Eisen, und drei neue Schwertkämpfer nach einem Angriff kosten 24.
+  Von Minute 75 bis zum fertigen Portal stehen 255 Eisen in seinem Plan, gerechnet rund 90 Minuten, selbst wenn niemand mehr fällt

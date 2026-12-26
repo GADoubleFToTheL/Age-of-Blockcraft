@@ -389,6 +389,9 @@ Teilen.
   - Das Rohr dreht sich erst zum Ziel, dann fällt der Schuss, mit Feuer und Rauch aus der Mündung. Wer weiterläuft, weicht der Kugel aus, die hinter ihm nicht.
   - Näher als fünf Blöcke an seiner Mitte trifft er niemanden: Er braucht Leute vor sich, wie der Raketenschütze.
   - Angreifer nehmen ihn sich zuerst vor, wie den Wachturm (6k). Raketenschützen schießen genauso weit und machen an Häusern sechsfachen Schaden.
+  - Gemessen (je drei Kämpfe, `tools/messen/messwerte.txt`): Zwölf gemischte Angreifer schlagen acht eigene Leute jedes Mal. Steht ein Geschützturm dabei,
+    gewinnen die acht jedes Mal, und fünf leben noch. Allein fällt er nach 16 Sekunden. Sind drei Raketenschützen dabei, fällt
+    meist auch gleich das Lager.
 - **Mündungsfeuer:** kurzer Feuerstoß an der Waffe bei jedem Schuss, bei der Figur, bei allen Schützen und am Geschützturm (`"flash"` = Größe in Blöcken). Sein Licht
   auf Wänden und Boden brennt bei Dauerfeuer gleichmäßig durch, es flackert nie.
 - **Daten:** Waffe der Figur = Block `"ranged"` bei `"equipment"` in `items.json`, Einheit = `"ranged"` in `units.json`,
@@ -709,6 +712,10 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Probekämpfe: Den ersten Angriff schafft jede Klasse allein (der Baumeister mit zwei eigenen Keulenkämpfern). Ab etwa
   Minute 35 braucht man eigene Soldaten: rund halb so viele, wie Angreifer kommen, wenn sie so gut ausgerüstet sind wie seine.
   Gegen Schwertkämpfer heißt das eigene Schwertkämpfer, oder fast so viele Speerträger, wie er Leute schickt.
+- In der Pulverzeit bleibt er dabei, von nah zu kämpfen: Die einzige Schusswaffe in seinem Plan sind drei Raketenschützen. Danach wählt er „Rekruten“ und
+  hält sechs statt vier Speerträger. Pistolen- und MG-Schützen bildet er keine mehr aus, einen Geschützturm baut er nicht. In 75 Minuten (Mittel, Welt 1)
+  kam er noch nicht so weit: Pulverzeit nach 66 Minuten, zuletzt 10 bis 15 Angreifer ohne Schusswaffen. Für „Rekruten“ reichen seine Punkte gerechnet um
+  Minute 95.
 - Stellschrauben: `attack` (`size` erster Angriff, `growth` Zuwachs je Angriff, `guard`, `pause`), die Stückzahlen und `after`
   im `plan`, `help_per_minute` (Geschenke) – alles in `data/ai.json`.
 - Warnung: Zieht ein Angriff los, läutet einmal die Alarmglocke. Dazu steht oben in Rot, wie viele Angreifer noch leben und wo der
