@@ -53,8 +53,8 @@ func test_research_needs_points_cost_and_requirements() -> void:
 ## Eins von beiden, und das für immer, auch nach dem Laden.
 func test_a_choice_closes_the_other_side() -> void:
 	assert_array(_research.rivals("stone_tools")).is_empty()
-	_village.stock = {"wood": 500, "clay": 500, "stone": 500, "flint": 500}
-	for choice: Array in [["overseers", "scribes", 2, "Vorarbeiter"], ["guards", "warlords", 3, "Wächter"]]:
+	_village.stock = {"wood": 500, "clay": 500, "stone": 500, "flint": 500, "iron": 500}
+	for choice: Array in [["overseers", "scribes", 2, "Vorarbeiter"], ["guards", "warlords", 3, "Wächter"], ["elite", "recruits", 5, "Garde"]]:
 		var taken: String = choice[0]
 		var other: String = choice[1]
 		assert_array(_research.rivals(other)).is_equal([taken])

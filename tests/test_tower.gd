@@ -1,5 +1,6 @@
 extends GdUnitTestSuite
 ## Wachturm: Er schießt auf den nächsten Angreifer, den er sieht, nie auf Häuser, und sein Wächter braucht einen Platz im Dorf.
+## Geschützturm: Er trifft mehrere auf einmal, aber niemanden dicht vor sich, und lässt alles Eigene heil.
 
 const TOWER: Dictionary = {"size": [2, 5, 2], "health": 400.0, "build_time": 15.0, "population": -1, "damage": 5.0, "attack_range": 14.0,
 	"attack_cooldown": 2.0, "ranged": {"at": [-0.3, 4.0, 1.2], "projectile_speed": 24.0, "hit_radius": 0.8}}
@@ -7,10 +8,11 @@ const SOLDIER: Dictionary = {"health": 40.0, "damage": 4.0, "sight": 12.0}
 const FRAME: float = 1.0 / 60.0
 
 
-## Welt ohne Gelände, nur mit einer Wand. Zählt, wie oft jemand Ausschau hält.
+## Ebene Erde unter Höhe 0, sonst nur eine Wand. Merkt sich, wie oft jemand Ausschau hält und welche Blöcke fehlen.
 class WallWorld extends WorldAccess:
 	var wall := AABB()
 	var looks: int = 0
+	var dug: Array[Vector3i] = []
 
 	func _init(terrain: VoxelTerrain) -> void:
 		super(terrain, null, {}, WorldGenerator.new())
@@ -18,6 +20,18 @@ class WallWorld extends WorldAccess:
 	func raycast(from: Vector3, direction: Vector3, max_distance: float, _through_trees: bool = false) -> VoxelRaycastResult:
 		looks += 1
 		return VoxelRaycastResult.new() if wall.has_volume() and wall.intersects_segment(from, from + direction * max_distance) != null else null
+
+	func block_at(pos: Vector3i) -> String:
+		return "dirt" if is_solid(pos) else ""
+
+	func is_solid(pos: Vector3i) -> bool:
+		return pos.y < 0
+
+	func is_loaded(_pos: Vector3i, _radius: int = 2) -> bool:
+		return true
+
+	func remove(pos: Vector3i) -> void:
+		dug.append(pos)
 
 
 var _world: WallWorld
@@ -55,6 +69,11 @@ func _attacker(at: Vector3, village: Village = _enemy) -> Villager:
 	unit.setup(SOLDIER, "", null, village)
 	village.units.append(unit)
 	return unit
+
+
+## Der Geschützturm aus dem Spiel, seine Mitte steht auf (0,5 | 0,5).
+func _cannon(turn: int = 0) -> Building:
+	return _building(_village, "cannon_tower", GameData.load_json(GameData.BUILDINGS_PATH)["cannon_tower"], Vector3i(-1, 0, -1), false, turn)
 
 
 ## Lässt den Turm seconds lang Ausschau halten. Jeder Pfeil kommt sofort an. Gibt zurück, von wo sie losflogen.
@@ -199,3 +218,57 @@ func test_the_guard_needs_a_place() -> void:
 	assert_str(BuildMode.limit_problem("watchtower", TOWER, village)).is_empty()
 	tower.demolish()
 	assert_int(village.population_limit()).is_equal(4)
+
+
+## Eine Kugel trifft alle Gegner ringsum. Was dem eigenen Dorf gehört, bleibt heil: Leute, Häuser und der Boden, auf dem es steht.
+func test_the_cannon_hits_a_crowd_and_harms_nothing_of_its_own() -> void:
+	var tower: Building = _cannon()
+	var foes: Array = [Vector3(0.5, 0, 12), Vector3(1.7, 0, 12.5), Vector3(-0.8, 0, 13)].map(_attacker)
+	var away: Villager = _attacker(Vector3(0.5, 0, 17))
+	var friend: Villager = _attacker(Vector3(0.5, 0, 11), _village)
+	var hut: Building = _building(_village, "hut", {"size": [3, 2, 3], "health": 200.0}, Vector3i(2, 0, 11))
+	assert_int(_watch(tower, 1.0).size()).is_equal(1)
+	for foe: Villager in foes:
+		assert_float(foe.health).is_less(25.0)
+	assert_float(away.health).is_equal(40.0)
+	assert_float(friend.health).is_equal(40.0)
+	assert_float(hut.health).is_equal(200.0)
+	assert_array(_world.dug).is_empty()
+
+
+## Wer dicht vor ihm steht, ist ihm zu nah: Er nimmt den Nächsten dahinter, und ist dort keiner, wartet er.
+func test_the_cannon_leaves_out_whoever_stands_too_close() -> void:
+	var tower: Building = _cannon()
+	var near: Villager = _attacker(Vector3(0.5, 0, 4.5))
+	assert_array(_watch(tower, 5.0)).is_empty()
+	var far: Villager = _attacker(Vector3(0.5, 0, 12))
+	assert_int(_watch(tower, 1.0).size()).is_equal(1)
+	assert_float(near.health).is_equal(40.0)
+	assert_float(far.health).is_less(25.0)
+
+
+## Das Rohr dreht sich erst zum Ziel, dann schießt es. Kugel und Mündungsfeuer kommen also immer auf der Seite des Ziels heraus, nie durch den eigenen Turm.
+func test_the_barrel_turns_to_the_target_before_it_shoots() -> void:
+	for turn: int in 4:
+		var tower: Building = _cannon(turn)
+		for side: Vector3 in [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3(-1, 0, 0.3).normalized()]:
+			var foe: Villager = _attacker(Vector3(0.5, 0, 0.5) + side * 12.0)
+			var start: Vector3 = _watch(tower, 5.0)[0] - Vector3(0.5, 0, 0.5)
+			assert_float(rad_to_deg(Vector2(start.x, start.z).angle_to(Vector2(side.x, side.z)))).is_equal_approx(0.0, 6.0)
+			assert_float(tower._barrel.global_basis.z.dot(side)).is_greater(0.99)  # vorn am Modell ist +Z …
+			assert_float((-tower._muzzle.global_basis.z).dot(side)).is_greater(0.99)  # … das Feuer schlägt nach -Z heraus
+			assert_object(tower._muzzle.get_node_or_null(^"Shine")).is_not_null()
+			assert_float(foe.health).is_less(40.0)
+			foe.take_damage(999.0)
+
+
+## Seine Besatzung braucht zwei Plätze.
+func test_the_cannon_needs_two_places() -> void:
+	var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)["cannon_tower"]
+	_village.research = Research.new({}, {"stone": {"number": 1, "population": 3}}, {})
+	_village.units.append(auto_free(Node3D.new()))
+	assert_str(BuildMode.limit_problem("cannon_tower", data, _village)).is_empty()
+	_village.units.append(auto_free(Node3D.new()))
+	assert_str(BuildMode.limit_problem("cannon_tower", data, _village)).is_equal("Kein Platz (2 von 3) – bau eine Hütte")
+	_cannon()
+	assert_int(_village.population_limit()).is_equal(1)

@@ -38,7 +38,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   direkt hintereinander (nur dann stehen sie im Baum untereinander, `tests/test_data.gd` prüft es). `Research.rivals(id)` nennt die andere Seite, ist sie
   erforscht, sperrt `research_problem`. `"research_speed"` wirkt auf alle Punkte aus Gebäuden (`Village.research_per_second`), nicht auf die aus Zielen.
   `"tower_damage"` wirkt auf jeden Schuss eines Hauses, `"toughness"` teilt den Schaden an jedem Haus (`Building.take_damage`). `max_health` bleibt,
-  sonst spränge die Lebenszahl aller Häuser.
+  sonst spränge die Lebenszahl aller Häuser. `"train_speed"` teilt die Zeit jeder Ausbildung, auch der laufenden (`Building.train_seconds_left`,
+  danach richten sich Fenster und Dorf).
   Der Gegner legt für frühere Forschungen seines Bauplans auch die Punkte beiseite, nicht nur die Rohstoffe (`AiVillage._work_on`).
 - **Obergrenze:** `"limit"` in `buildings.json` = so viele darf ein Dorf davon haben, Baustellen zählen mit. `BuildMode.limit_problem` fragen beide Völker.
   Alte Spielstände dürfen darüber liegen, es kommt nur keins dazu. Auch für den Wächter im Turm (`"population"` unter 0) verlangt es dort einen freien
@@ -153,6 +154,9 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   sagt `Building.covers`: Danach richten sich auch die Angreifer (`AiVillage._command_soldiers`), sie nehmen sich zuerst den Turm vor. Jeder Turm fängt
   versetzt an (`_towers`) und zählt mit `+=` weiter: Werden zwei zugleich fertig, schießen sie nie im selben Bild. Im Spielstand steht davon nichts.
   Auch die Burg ist so ein Turm: Sie schießt genauso, bildet nebenbei aus und kostet mangels `"population"` keinen Platz.
+- **Geschützturm:** ein Turm mit `"explosion"` bei `"ranged"`: Die Kugel trifft alle Gegner ringsum. Leuten, Häusern und Blöcken des eigenen Dorfes tut sie
+  nichts (`"crater": 0`, `tests/test_tower.gd`). Heißt ein Teil des Modells `barrel`, dreht es sich erst zum Ziel, dann fällt der Schuss (`BARREL_SPEED`);
+  `"at"` ist seine Mündung, wenn es nach vorn zeigt, und dreht sich mit. Mit `"flash"` kommen dort Mündungsfeuer und Rauch heraus (`Effects.smoke`).
 - **Rest im Lager:** `"keep"` in einem `"recipe"` (Markt): So viel bleibt danach im Dorf-Vorrat liegen, das Inventar der Figur zählt nicht mit
   (`Building.tick_recipe`). `AiVillage.raw_needs` überspringt solche Rezepte, sonst holten die Sammler des Gegners Stein, sobald Holz fehlt. Der Rest muss für
   jeden Preis in Stein reichen (`test_data.gd`), denn der Markt verkauft schneller, als die Sammler liefern.
@@ -172,8 +176,9 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Anführer:** `village.leader` ist beim Spieler die Figur, beim Gegner eine Einheit (`"leader": true` in `data/units.json`). Er steht nicht in
   `village.units` und braucht keinen Platz im Dorf. Wer alle Einheiten samt Anführer braucht, nimmt `village.people()` oder `all_units()`.
   Beim Gegner entscheidet `AiVillage` über ihn: wann er wiederkommt, wen er angreift, wann er ganz verschwindet (kein Lager mehr oder Sieg).
-- **Mindestweite:** `"min_range"` in `data/units.json` (Raketenschütze: 6). Wer näher ist, wird nicht beschossen: `_look_out` in `unit.gd` nimmt
-  den nächsten weiter weg, sonst wartet der Schütze. Ein Gebäude ist nie zu nah (`Combat.nearest`, letzter Wert). `"building_factor"` sagt, wie viel
+- **Mindestweite:** `"min_range"` in `data/units.json` (Raketenschütze: 6) und bei Türmen in `data/buildings.json` (Geschützturm: 5, ab seiner Mitte). Wer
+  näher ist, wird nicht beschossen: `_look_out` in `unit.gd` und `Building.tick_tower` nehmen den nächsten weiter weg, sonst wartet der Schütze. Für
+  `Building.covers` zählt sie nicht, sonst liefen die Angreifer dicht am Turm hin und her. Ein Gebäude ist nie zu nah (`Combat.nearest`, letzter Wert). `"building_factor"` sagt, wie viel
   vom Schaden an Gebäuden ankommt; bei Geschossen, die platzen, steht es unter `"explosion"`.
 - **Wer beschossen wird, wehrt sich:** Wer bereitsteht, folgt oder vorrückt (`_is_on_guard`), geht auf den los, der ihn trifft, auch wenn der
   weiter weg steht, als er sieht. Alle, die bei ihm bereitstehen, gehen mit (`_call_for_help`). Sonst fiele ein Trupp, ohne sich zu rühren:
@@ -357,7 +362,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Häuser: alle teilen ein Bild (`haeuser.png` mit Relief) und höchstens drei Materialien. `cloth` färbt `Models.dye` in der Volksfarbe, ein Stoff je Volk für alle Häuser.
   In der Eckenfarbe steckt der gemalte Schatten, im Alphawert die Höhe für die Baustelle (`site.gdshader`). `Models.show_site` tauscht dafür die Materialien aus, ein fertiges Haus kostet nichts extra.
 - `"smoke"` in `data/buildings.json` setzt `scenes/buildings/smoke.tscn` an diese Stelle: sechs Ballen, ab 60 Blöcken Abstand aus. Ein Teil namens `wheel` dreht `tick_recipe`, also nur bei der Arbeit.
-- Bewegliches am Haus ist ein eigener Knoten im Modell, sein Nullpunkt ist die Achse: Torflügel `leaf_left` und `leaf_right` (offen: `rotation_degrees.y` +95 und −95), Truhendeckel `lid` im Lager (offen: `rotation_degrees.x` −105).
+- Bewegliches am Haus ist ein eigener Knoten im Modell, sein Nullpunkt ist die Achse: Torflügel `leaf_left` und `leaf_right` (offen: `rotation_degrees.y` +95 und −95), Truhendeckel `lid` im Lager (offen: `rotation_degrees.x` −105),
+  Rohr `barrel` im Geschützturm (dreht sich um die Mitte des Turms, siehe „Geschützturm“).
   Im Großen Portal ist `light` alles, was leuchtet: der Wirbel und die Kristalle, gezeichnet von `portal.gdshader`. Er erkennt den Wirbel daran, wo eine Ecke im Modell
   liegt: Wer das Modell ändert, sieht dort nach. `Models.show_site` blendet am Ende der Baustelle jeden Knoten wieder ein, darum ruft `Building` danach `Portal.refresh`.
   Ein eigener Shader am Haus braucht `set_meta("own", Material aus dem Modell)`, sonst weiß `show_site` nicht, wie er als Gerüst aussieht.
@@ -517,7 +523,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | `sturm.gd` | Wie schnell gewinnt, wer gleich zum Gegner läuft und sein Lager schlägt? Mit `SAMMLER=1` besiegt er erst dessen Sammler, mit `Q=1` benutzt er seine Fähigkeit. Tricks gegen den Anführer: `KREIS`, `TANZ`, `HOCH` (auch eingemauert), `FERN`, `SCHWERT`. Mit `TRUPP=8`: Wie lange brauchen acht Schwertkämpfer? | `--rendering-method dummy --fixed-fps 60 --disable-render-loop` |
 | `dorf.gd` | Was hat das Gegner-Dorf wann, wie groß sind seine Angriffe, wie viele Sammler sind nachts weit draußen? (Nur hier läuft die Uhr mit, sonst ist immer Mittag.) Mit `SPIELER=1` wirtschaftet daneben ein zweites Dorf, das wie ein Spieler alles bauen und erforschen will, ohne Angriffe und ohne Magie: Wie viele Punkte bleiben ihm übrig, wie viele Minuten je Zeitalter ist nichts mehr zu erforschen? `WAHL=<Forschung>` nimmt bei „eins von beiden“ die andere Seite, mehrere mit Komma. `FUNDE=5`: Fünf Minuten nach jedem Rauch liegt auch die Beute aus der Kiste im Lager, wie bei einem Spieler, der hingeht. `EILIG=1`: Es steigt auf, sobald nichts mehr zu erforschen ist, statt erst alle Häuser und Soldaten der Zeit zu haben | wie oben |
 | `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? Mit `PAARE="machine_gunner:6/pistoleer:10"`: Welcher Trupp gewinnt ohne die Figur, egal wer angreift? | wie oben, die Paare mit `--headless --fixed-fps 60 --disable-render-loop` |
-| `turm.gd` | Wie viel hält ein Wachturm gegen den ersten Angriff, allein und neben Verteidigern? Mit `HAUS=castle` dasselbe für die Burg gegen Angriffe ab Minute 40. | wie `sturm.gd` |
+| `turm.gd` | Wie viel hält ein Wachturm gegen den ersten Angriff, allein und neben Verteidigern? Mit `HAUS=castle` dasselbe für die Burg gegen Angriffe ab Minute 40, mit `HAUS=cannon_tower` für den Geschützturm in der Pulverzeit. | wie `sturm.gd` |
 | `portal.gd` | Hält ein laufendes Großes Portal, das des Spielers oder das des Gegners, wenn 20 oder 8 Soldaten kommen? Mit `BAU=1`: Baut der Gegner seins, schaltet er es ein, gewinnt er? Mit `KRISTALL=0` dazu: Wie schnell graben seine Leute den Kristall? | wie `sturm.gd` |
 | `chaos.gd` | Verträgt das Spiel wildes Durcheinander ohne Fehler? | `--headless --fixed-fps 60 --disable-render-loop` |
 | `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? Mit `TEIL=kampf`: Was kosten Treffer, Splitter und Explosionen im Kampf 25 gegen 25? Auf vollem Rechner dazu `RUHE=1`, das misst nur sie. Mit Bild misst derselbe Aufruf das Zeichnen. Mit `TEIL=turm`: Was kosten zwölf Wachtürme und acht Tore bei 200 Leuten? | `--headless --max-fps 60`, Kampf und Turm mit `--headless --fixed-fps 60 --disable-render-loop` |

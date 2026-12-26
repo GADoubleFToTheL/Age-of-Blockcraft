@@ -7,7 +7,9 @@ extends StaticBody3D
 ## "smoke" (Blöcke ab Mitte der Grundfläche): dort steigt Rauch auf, mit "recipe" nur, solange gearbeitet wird, sonst immer.
 ## "light": Laterne oder Feuer, "at" ebenso gemessen. Es leuchtet nachts, sobald das Gebäude fertig ist.
 ## "ranged": Es schießt auf Angreifer, mit "damage", "attack_range" (Blöcke ab der Mitte) und "attack_cooldown" (Sekunden). Das Geschoss startet
-## bei "at", ebenso gemessen.
+## bei "at", ebenso gemessen. Wer näher steht als "min_range", ist ihm zu nah.
+## Heißt ein Teil des Modells "barrel", dreht es sich zum Ziel, und "at" ist seine Mündung, wenn es nach vorn zeigt. Mit "flash" (Größe in
+## Blöcken) kommen dort Feuer und Rauch heraus.
 ## "passage": Tor. Die Spalten von der ersten bis zur letzten genannten (gezählt über die Breite) sind für das eigene Volk offen, PASSAGE_HEIGHT
 ## Blöcke hoch. Alle anderen stoßen dort an. Die Teile "leaf_left" und "leaf_right" gehen auf, wenn jemand kommt.
 ## Heißt ein Teil des Modells "wheel", dreht es sich bei der Arbeit.
@@ -23,6 +25,8 @@ const PART_DIR: String = "res://assets/buildings/"
 const SMOKE: PackedScene = preload("res://scenes/buildings/smoke.tscn")
 const WHEEL_SPEED: float = 0.7  ## Drehung des Mühlrads, Bogenmaß je Sekunde
 const SCAN_SECONDS: float = 0.5  ## so oft hält ein Turm Ausschau, solange kein Angreifer da ist
+const BARREL_SPEED: float = 3.0  ## Drehung eines Rohrs, Bogenmaß je Sekunde
+const BARREL_OFF: float = 0.1  ## so weit darf es noch danebenzeigen, wenn es schießt
 const PASSAGE_HEIGHT: int = 3
 const OWN_GATE: int = 8  ## Kollisions-Ebene im Durchgang der Tore des Spielers, daran stoßen Gegner (mask_of)
 const FOE_GATE: int = 16  ## … und der Tore seiner Gegner, daran stößt er
@@ -60,6 +64,9 @@ var _train_time: float = 0.0  ## Sekunden Ausbildung der vordersten Einheit
 var _recipe_time: float = 0.0  ## Sekunden seit Beginn des laufenden Durchgangs
 var _paid: float = 0.0  ## so viel Leben ist schon bezahlt, aber noch nicht repariert
 var _shot_left: float = 0.0  ## Sekunden, bis ein Turm wieder schießt oder Ausschau hält
+var _muzzle: Node3D  ## hier fliegen seine Geschosse los, nach -Z; null = es schießt nie
+var _barrel: Node3D  ## null = hat kein Rohr, das sich dreht
+var _aim: float = 0.0  ## dorthin dreht es sich
 var _passage: StaticBody3D  ## Durchgang eines Tors; null = kein Tor
 var _frame: Array[CollisionShape3D] = []  ## was vom Kasten bleibt, wenn das Tor fertig ist: Pfeiler und Sturz
 var _lane: Array[Vector2i] = []  ## Spalten (x, z) des Durchgangs in der Welt
@@ -111,6 +118,10 @@ func setup(id: String, building_data: Dictionary, corner: Vector3i, as_site: boo
 	if building_data.has("ranged"):
 		_towers += 1
 		_shot_left = SCAN_SECONDS * fposmod(_towers * 0.618, 1.0)  # jeder fängt versetzt an: Schössen zwei im selben Bild, klänge es wie einer
+		_muzzle = Node3D.new()
+		add_child(_muzzle)
+		_barrel = null if _model == null else _model.find_child("barrel", true, false) as Node3D
+		_point(0.0)
 	var shape := BoxShape3D.new()
 	shape.size = box.size
 	($Collision as CollisionShape3D).shape = shape
@@ -415,7 +426,8 @@ func tick_training(delta: float, units: Dictionary) -> String:
 func train_seconds_left(units: Dictionary) -> float:
 	if train_queue.is_empty():
 		return 0.0
-	return maxf(0.0, float(units.get(train_queue[0], {}).get("train_time", 10.0)) - _train_time)
+	var speed: float = 1.0 if village == null else village.stat("train_speed", 1.0)
+	return maxf(0.0, float(units.get(train_queue[0], {}).get("train_time", 10.0)) / speed - _train_time)
 
 
 ## Liegt target in Reichweite dieses Turms? Andere Häuser und Baustellen erreichen nichts.
@@ -423,21 +435,42 @@ func covers(target: Node3D) -> bool:
 	return data.has("ranged") and is_finished() and Combat.distance_to_box(global_position, Combat.box_of(target)) <= float(data["attack_range"])
 
 
-## Ein Haus mit "ranged" schießt auf den nächsten Angreifer, den es sieht, nie auf Gebäude.
+## Ein Haus mit "ranged" schießt auf den nächsten Angreifer, den es sieht und der nicht zu nah ist, nie auf Gebäude.
 func tick_tower(delta: float, world: WorldAccess) -> void:
-	if not data.has("ranged") or not is_finished():
+	if _muzzle == null or not is_finished():
 		return
+	if _barrel != null:
+		_point(rotate_toward(_barrel.rotation.y, _aim, BARREL_SPEED * delta))
 	_shot_left -= delta
 	if _shot_left > 0.0:
 		return
-	var from: Vector3 = _spot(data["ranged"]["at"])
-	var eye: Vector3 = to_global(Vector3(0.0, from.y, 0.0))  # nicht from: Stünde vor der Krone ein Block, wäre er ringsum blind
+	var eye: Vector3 = to_global(Vector3(0.0, _muzzle.position.y, 0.0))  # nicht die Mündung: Stünde vor der Krone ein Block, wäre er ringsum blind
 	var foes: Array[Node3D] = Combat.targets_of(village.enemies, false).filter(func(foe: Node3D) -> bool:
 		return Combat.is_alive(foe) and covers(foe) and Combat.has_sight(world, eye, Combat.box_of(foe).get_center()))
-	var target: Node3D = Combat.nearest(foes, global_position, INF)
+	var target: Node3D = Combat.nearest(foes, global_position, INF, float(data.get("min_range", 0.0)))
+	if target != null and _barrel != null:
+		var way: Vector3 = to_local(target.global_position)
+		_aim = atan2(way.x, way.z)
+		var off: float = absf(angle_difference(_barrel.rotation.y, _aim))
+		if off > BARREL_OFF:  # erst drehen, dann schießen
+			_shot_left += off / BARREL_SPEED
+			return
 	_shot_left += SCAN_SECONDS if target == null else float(data["attack_cooldown"])  # += und nicht =: So bleiben zwei Türme versetzt
-	if target != null:
-		Arrow.shoot(get_parent(), to_global(from), target, village.stat("tower_damage", float(data["damage"])), data["ranged"], self, world)
+	if target == null:
+		return
+	var ranged: Dictionary = data["ranged"]
+	Arrow.shoot(get_parent(), _muzzle.global_position, target, village.stat("tower_damage", float(data["damage"])), ranged, self, world)
+	if ranged.has("flash"):
+		MuzzleFlash.fire(_muzzle, Vector3.ZERO, float(ranged["flash"]))
+		Effects.smoke(_muzzle.global_position, -_muzzle.global_basis.z)
+
+
+## Dreht das Rohr und mit ihm die Mündung in diese Richtung (Bogenmaß, 0 = nach vorn).
+func _point(turned: float) -> void:
+	_muzzle.position = _spot(data["ranged"]["at"]).rotated(Vector3.UP, turned)
+	_muzzle.rotation.y = turned + PI  # vorn am Haus ist +Z
+	if _barrel != null:
+		_barrel.rotation.y = turned
 
 
 ## Ein fertiges Tor geht auf, wenn jemand vom eigenen Volk kommt, und hinter dem Letzten wieder zu. Das ist nur fürs Auge: Wer durchdarf, regelt

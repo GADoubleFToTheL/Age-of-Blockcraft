@@ -455,7 +455,7 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 	while buildings.size() < 19:  # so viele werden es bis zum Ende des Fahrplans
 		buildings["later_%d" % buildings.size()] = buildings["stone_house"]
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
-	var village := Village.new(10)
+	var village := Village.new(50)
 	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
 	village.research.age = 5
 	for tech_id: String in GameData.load_json(GameData.TECHS_PATH):
@@ -528,4 +528,4 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 	tower.mouse_entered.emit()
 	assert_bool(tower.disabled).is_true()
 	assert_str(tower.note.text).is_equal("Kein Platz")
-	assert_str(missing.text).is_equal("Kein Platz (9 von 9) – bau eine Hütte")
+	assert_str(missing.text).is_equal("Kein Platz (19 von 19) – bau eine Hütte")

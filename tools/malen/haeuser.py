@@ -1117,7 +1117,8 @@ def kugel(h, ort, q, farbe=(0.62, 0.52, 0.50)):
 
 
 def cannon_tower(h):
-    """Kanonenturm: gedrungener runder Turm mit Eisenreifen, darauf eine Plattform aus dunklen Bohlen. Ein Bronzerohr, fast so lang wie der Turm breit, liegt auf einer Holzlafette und schaut weit über den Rand. Vorn ein Tuch mit fliegender Kugel."""
+    """Kanonenturm: gedrungener runder Turm mit Eisenreifen, darauf eine Plattform aus dunklen Bohlen. Ein Bronzerohr, fast so lang wie der Turm breit, liegt auf einer Holzlafette und schaut weit über den Rand. Vorn ein Tuch mit fliegender Kugel.
+    Rohr und Lafette sind ein eigener Knoten "barrel", das Spiel dreht ihn um die Mitte des Turms: Was sonst oben steht, bleibt außerhalb von 1,17 oder unter 4,2."""
     r = h.r; dunkel = v3(0.66, 0.52, 0.48); auf = lambda q, grad, y: v3(SIN(np.radians(grad)) * q, y, COS(np.radians(grad)) * q); ring = rundmauer(h, (0, 0), [(1.45, -0.02), (1.34, 0.58), (1.28, 1.48), (1.24, 2.38), (1.22, 3.14)], 14)
     for q, y in ((1.335, 0.96), (1.27, 2.30)): h.loft([ring(q + 0.004, y - 0.06), ring(q, y + 0.06)], "eisen", "u", kante=40, strecken=(1, 0), farbe=EISEN)
     # Plattform auf zehn Streben
@@ -1127,16 +1128,16 @@ def cannon_tower(h):
         a = 38 + i * 284 / 16; o = r.uniform(3.94, 4.08) if 0 < i < 16 else 4.16; h.brett(auf(1.60, a, 3.26), auf(1.62, a + r.normal() * 0.4, o), 0.50, 0.075, auf(1, a, 0), enden=(None, "hirn6"), krumm=0.0, farbe=dunkel * r.uniform(0.94, 1.12))
     w = np.radians(np.linspace(35, 325, 15)); h.loft([[v3(SIN(b) * q, y, COS(b) * q) for b in w] for q, y in ((1.665, 3.62), (1.670, 3.74))], "eisen", "u", zu=False, kante=40, strecken=(1, 0), farbe=EISEN, um=False)
     # Rohr und Lafette
-    von = len(h.stuecke); teile = ([(0.05, -0.20), (0.115, -0.14), (0.06, -0.06), (0.24, 0.0), (0.34, 0.08), (0.34, 0.20)], [(0.31, 0.20), (0.30, 0.74)], [(0.355, 0.72), (0.355, 0.86)], [(0.29, 0.86), (0.255, 1.60)], [(0.30, 1.58), (0.30, 1.68)], [(0.245, 1.68), (0.225, 2.24)], [(0.24, 2.22), (0.33, 2.36), (0.345, 2.46), (0.30, 2.54), (0.18, 2.54), (0.17, 2.30)])
+    h.gruppe = "barrel"; von = len(h.stuecke); teile = ([(0.05, -0.20), (0.115, -0.14), (0.06, -0.06), (0.24, 0.0), (0.34, 0.08), (0.34, 0.20)], [(0.31, 0.20), (0.30, 0.74)], [(0.355, 0.72), (0.355, 0.86)], [(0.29, 0.86), (0.255, 1.60)], [(0.30, 1.58), (0.30, 1.68)], [(0.245, 1.68), (0.225, 2.24)], [(0.24, 2.22), (0.33, 2.36), (0.345, 2.46), (0.30, 2.54), (0.18, 2.54), (0.17, 2.30)])
     for i, t in enumerate(teile): h.gedreht((0, 0, 0), t, 11, "bronze", kante=38, dreh=0, strecken=(0.95, 0.15) if i % 2 else (0.5, 0.05), farbe=v3(1, 0.95, 0.90) * (0.92 if i % 2 else 1.0), kappen={0: (None, "bronze"), 2: ("bronze", "bronze"), 4: ("bronze", "bronze"), 6: (None, "kohle")}.get(i, (None, None)))
     for s in (-1, 1): h.stamm((s * 0.24, 1.02, 0), (s * 0.50, 1.02, 0), 0.075, 0.070, 0.0, 1, 7, "bronze", (None, "bronze"))
-    stellen(h, von, (0, 4.02, -0.86), um_x=83)
+    stellen(h, von, (0, 4.02, -0.86), um_x=78)
     for s in (-1, 1):
-        h.balken((s * 0.42, 3.46, -1.06), (s * 0.42, 3.84, 0.52), 0.14, 0.30, 0.0, 1, farbe=v3(0.86, 0.68, 0.60)); h.quader((s * 0.42, 4.00, 0.24), (0.15, 0.22, 0.34), feld="balken2", fase=0.02, ohne="u", farbe=v3(0.86, 0.68, 0.60)); m = v3(s * 0.60, 3.68, 0.30); w = np.arange(10) * PI / 5; rad = lambda q, x: [(m[0] + s * x, m[1] + COS(a) * q, m[2] + SIN(a) * q) for a in w]
+        h.balken((s * 0.42, 3.46, -1.06), (s * 0.42, 3.84, 0.52), 0.14, 0.30, 0.0, 1, farbe=v3(0.86, 0.68, 0.60)); h.quader((s * 0.42, 4.04, 0.24), (0.15, 0.30, 0.34), feld="balken2", fase=0.02, ohne="u", farbe=v3(0.86, 0.68, 0.60)); m = v3(s * 0.60, 3.68, 0.30); w = np.arange(10) * PI / 5; rad = lambda q, x: [(m[0] + s * x, m[1] + COS(a) * q, m[2] + SIN(a) * q) for a in w]
         h.loft([rad(0.36, -0.06), rad(0.375, -0.055), rad(0.375, 0.055), rad(0.36, 0.06)], "eisen", "u", kante=30, farbe=EISEN); h.deckel(rad(0.36, 0.058), "hirn2", zeigt=(s, 0, 0), farbe=v3(0.90, 0.74, 0.64)); h.deckel(rad(0.36, -0.058), "hirn2", zeigt=(-s, 0, 0), farbe=v3(0.7, 0.6, 0.55)); h.stamm(m, m + v3(s * 0.12, 0, 0), 0.07, 0.055, 0.0, 1, 6, "eisen", (None, "eisen"), farbe=EISEN)
-    h.stamm((-0.6, 3.68, 0.30), (0.6, 3.68, 0.30), 0.055, 0.055, 0.0, 1, 6, "stange", (None, None)); h.balken((-0.40, 3.50, -0.90), (0.40, 3.50, -0.90), 0.14, 0.14, 0.0, 1, enden=(None, None), farbe=dunkel)
-    for x, y, z in ((1.02, 3.44, -0.40), (1.16, 3.44, -0.12), (0.88, 3.44, -0.14), (1.02, 3.66, -0.21)): kugel(h, (x, y, z), 0.145)
-    pulverfass(h, (-1.02, 3.31, -0.34), 0.19, 0.44)
+    h.stamm((-0.6, 3.68, 0.30), (0.6, 3.68, 0.30), 0.055, 0.055, 0.0, 1, 6, "stange", (None, None)); h.balken((-0.40, 3.50, -0.90), (0.40, 3.50, -0.90), 0.14, 0.14, 0.0, 1, enden=(None, None), farbe=dunkel); h.gruppe = "haus"
+    for grad, y in ((99, 3.44), (111.5, 3.44), (124, 3.44), (105, 3.69)): kugel(h, auf(1.375, grad, y), 0.145)
+    pulverfass(h, auf(1.34, -108, 3.31), 0.19, 0.44)
     # Tür, Kugelstapel und Pulverfass am Fuß, Schießscharten
     P = bogen(h, (0, 0, 1.36), 0.80, 1.40, 0.16, 0.28); h.deckel(P + v3(0, 0, 0.065), "bretter", zeigt=(0, 0, 1), dreh=PI / 2, farbe=v3(0.80, 0.64, 0.56)); [h.brett((-0.39, y, 1.445), (0.39, y + 0.01, 1.445), 0.10, 0.035, v3(0, 0, 1), "eisen", krumm=0.0, farbe=EISEN) for y in (0.34, 0.98)]
     w = np.arange(7) * PI / 3.5; h.seil(np.stack([0.24 + 0.055 * SIN(w), 0.68 - 0.055 * COS(w), np.full(7, 1.45)], 1), 0.013, 4, True, "bronze")
@@ -1148,7 +1149,7 @@ def cannon_tower(h):
     for a in (-146, 146):  # über die hintere Brüstung gelegt, so sieht man sie auch aus der Karte
         von = len(h.stuecke); G = np.array([[(x * (1 + 0.03 * SIN(i * 2.0)), y - 0.05 * (i in (0, 5)) * COS(x * 9), z + 0.010 * SIN(x * 8 + i)) for x in np.linspace(-0.44, 0.44, 4)] for i, (z, y) in enumerate(((1.545, 3.42), (1.555, 4.06), (1.60, 4.16), (1.685, 4.12), (1.700, 3.70), (1.695, 3.36)))]); h.tuch(G, "tuch", 0.022); [streif(h, G, *q, luft=0.014) for q in ((0.05, 0.14), (0.86, 0.95))]
         stellen(h, von, um_y=a)
-    wimpel(h, (0.0, 3.30, -1.50), 2.25, 1.10, -14)
+    wimpel(h, (0.0, 3.00, -1.735), 2.55, 1.10, 14)
     geruest(h, 1.5, 1.5, 3.2, 2.44); laterne(h, (0.74, 1.44, 1.32), 0.40)
 
 
