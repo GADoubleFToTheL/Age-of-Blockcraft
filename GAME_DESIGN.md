@@ -712,6 +712,11 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   stark wie vor dem Mittelalter, danach etwas stärker.
 - Ritter und „Plattenrüstung“ stehen in seinem Plan, auf „Mittel“ kam es in 75 Minuten aber nicht dazu. Er bekommt nur knapp drei Eisen je Minute, nach jedem
   Angriff bildet er zuerst die gefallenen Schwertkämpfer nach, und ab Minute 58 spart er für die Pulverzeit.
+- **Angreifer wehren sich** (seit dem 26.12.2026; davor beachteten sie niemanden, solange sie auf ein Haus einschlugen): Wer einen von ihnen trifft, hat ihn
+  am Hals, danach geht er ans Haus zurück. Nur der Getroffene dreht sich um, die anderen schlagen weiter. Trifft ein Turm, rückt wie bisher der ganze Trupp
+  gegen ihn vor. In 91 von 92 nachgestellten Angriffen hielt das Dorf stand wie zuvor (einmal kam der Schütze in zwei Minuten nicht zum Schuss), das Lager
+  behielt mindestens 98 %. Die Figur zahlt aber mehr dafür: Beim ersten Angriff auf „Mittel“ verliert der Krieger allein 92 statt 1 von 120 Leben, der
+  Heiler 57 statt 36 von 130, der Baumeister fällt einmal. Magier und Schütze treffen von weitem und verlieren fast nichts.
 - Probekämpfe: Den ersten Angriff schafft jede Klasse allein (der Baumeister mit zwei eigenen Keulenkämpfern). Ab etwa
   Minute 35 braucht man eigene Soldaten: rund halb so viele, wie Angreifer kommen, wenn sie so gut ausgerüstet sind wie seine.
   Gegen Schwertkämpfer heißt das eigene Schwertkämpfer, oder fast so viele Speerträger, wie er Leute schickt.
@@ -745,8 +750,9 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 
 - Später (gemessen bis Minute 80 bis 120): auf „Leicht“ höchstens 9 Angreifer, auf „Mittel“ 12 bis 19, auf „Schwer“ 26 bis 30. Mit dem Mittelalter ist bisher
   nur „Mittel“ nachgemessen.
-- Probekämpfe auf „Schwer“: Den ersten Angriff (6 Keulenkämpfer) schaffen Magier und Schütze allein, die anderen mit zwei eigenen
-  Keulenkämpfern, der Baumeister mit vier. Solange danach nur Keulenkämpfer kommen, braucht man rund zwei Drittel so viele eigene, der
+- Probekämpfe auf „Schwer“: Den ersten Angriff (6 Keulenkämpfer) schaffen Magier, Schütze und Heiler allein. Krieger und Baumeister fallen dabei allein
+  immer einmal, seit sich Angreifer wehren, mit zwei bis vier eigenen Keulenkämpfern in etwa jedem zweiten Kampf. Das Dorf hält trotzdem. (Das
+  Messprogramm weicht nie zurück, ein Mensch schon.) Solange danach nur Keulenkämpfer kommen, braucht man rund zwei Drittel so viele eigene, der
   Baumeister etwas mehr. Ab etwa Minute 35 sind Speer- und Schwertkämpfer dabei. Dann braucht man selbst welche, gut halb so viele,
   wie Angreifer kommen. Auf „Leicht“ schafft jede Klasse den ersten Angriff allein.
 - **Holz ist der Engpass.** Im Umkreis von 48 Blöcken um sein Dorf stehen rund 60 Bäume. Nach zehn Minuten sind fast alle gefällt,
@@ -794,8 +800,8 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   Speerträger 106, zehn Keulenkämpfer 111. Mit acht Keulenkämpfern dauert es rund drei Minuten und ist knapp (einer von sechs Läufen ging
   verloren). Sechs verlieren immer, denn er kommt alle 30 Sekunden mit vollem Leben wieder.
 - Dazu geändert, für beide Völker: Soldaten, die auf ein Gebäude schlagen, wehren sich zuerst gegen Kämpfer in ihrer Nähe und machen danach
-  weiter (nur die Angreifer des Gegners nicht, darauf sind seine Angriffe abgestimmt). Und hinter dem Fenster „Gewonnen!“ kann der Figur
-  nichts mehr passieren.
+  weiter. Die Angreifer des Gegners lassen sich nicht schon von der Nähe ablenken, sie drehen sich erst um, wenn sie selbst getroffen werden (siehe
+  „Angreifer wehren sich“ in Abschnitt 7). Und hinter dem Fenster „Gewonnen!“ kann der Figur nichts mehr passieren.
 - Wer bereitsteht und von selbst angreift, läuft niemandem übers ganze Land nach: Nach zwei Sichtweiten (24 Blöcke, Schützen bis 40) kehrt er auf
   seinen Platz zurück und wehrt sich unterwegs nur gegen den, der ihn trifft. Schickst du ihn los, gibt es keine Grenze.
 

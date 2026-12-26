@@ -24,7 +24,7 @@ Was dabei offen ist, entscheidet das Team und schreibt es unter „Entscheidunge
 ## Rückmeldungen
 Was der Besitzer beim Spielen gemerkt hat. Hat immer Vorrang vor der Reihenfolge unten.
 
-(noch nichts)
+- [x] **Angreifer sollen sich wehren** (26.12.2026): Wer sie traf, während sie auf ein Haus einschlugen, bekam keinen Schlag zurück. Jetzt dreht sich der Getroffene um.
 
 ## Entscheidungen
 Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespräch, dann wird es zurückgedreht.
@@ -166,6 +166,7 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   - Das Siegfenster kommt erst nach drei Sekunden, vorher flammt das Portal auf. Ändern: `_last_look * 2.0` in `_check_end` in `scripts/world/world.gd`.
   - In der endlosen Welt bleibt ein fertiges Portal des Gegners ohne Folgen, dort gibt es ja kein Ende. Ändern: `GameMode.outcome`.
 - **Funde sind ein Geschenk, keine Pflicht** (25.12.2026, zu 7.9): Keiner läuft weg. Beute aus der Kiste zählt nicht als gesammelt, sonst gäbe es für geschenkte Bronze noch Forschungspunkte dazu. Zurückdrehen: Zeit, Entfernung, Beute und Wachen stehen unter `"finds"` in `data/world.json`, das Tempo je Modus unter `find_time` in `data/modes.json`.
+- **Angreifer wehren sich, aber nur der Getroffene** (26.12.2026, Wunsch des Besitzers): Würde der ganze Trupp umkehren, könnte man ihn mit einem Pfeil vom Dorf weglocken. An den Zahlen des Gegners ist nichts geändert: In 92 nachgestellten Angriffen hielt das Dorf wie vorher, nur die Figur verliert im Nahkampf deutlich mehr Leben (Krieger beim ersten Angriff 92 statt 1 von 120). Zurückdrehen: in `take_damage` (`scripts/units/unit.gd`) die vier Zeilen ab `foe() is Building and not attacker is Building` löschen. Zu schwer? `"size"` bei `"attack"` in `data/ai.json` senken.
 - **Pulverzeit voll** (26.12.2026, zu 7.5 und 7.7), das Wichtigste zum Zurückdrehen:
   - Die Kugel des Geschützturms schadet nur Gegnern und reißt nie einen Krater: Ein Turm, der die eigene Mauer zerlegt, wäre eine Strafe fürs Bauen. Zurückdrehen: `"crater"` bei `cannon_tower` in `data/buildings.json` (dann meldet sich ein Test).
   - Das Rohr dreht sich erst zum Ziel, dann schießt er, bis zu eine Sekunde später. Sonst flog die Kugel nach hinten durch den eigenen Turm. Zurückdrehen: den Knoten `barrel` in `cannon_tower()` in `tools/malen/haeuser.py` umbenennen und das Modell neu rechnen lassen, dann steht es starr.
@@ -470,7 +471,6 @@ Vorschläge des Agenten, noch nicht freigegeben.
 - **Häuser halten Schüsse auf:** Bogen- und Gewehrschützen schießen durch Gebäude, auf beiden Seiten. Echter wäre es, wenn Häuser Schutz böten. Beim Messen verlor das eigene Dorf dann aber viel öfter (5 statt 10 von 10 nachgestellten Angriffen abgewehrt), die Schützen müssten vorher lernen, sich besser aufzustellen.
 - **Seltener Abbruch mitten im Spiel:** Einmal in rund 60 langen Messläufen brach das Spiel mitten in der Partie ab („corrupted double-linked list“, Code 134). Die Ursache ist unbekannt, wahrscheinlich liegt sie in der Engine oder in Voxel Tools. Klären ließe sich das nur mit vielen Dauerläufen. Das Spiel speichert alle fünf Minuten von selbst, mehr geht dabei nicht verloren.
 - **Esc wirkt sofort:** Zeigt die Maus im Inventar auf einen Gegenstand und sein Hinweistext ist zu sehen, schließt das erste Esc nur den Text, erst das zweite das Fenster (nachgestellt, betrifft alle Fenster mit Hinweistexten). An den Bauknöpfen ist das seit 1.2 gelöst.
-- **Angreifer wehren sich nicht:** Schlagen die Soldaten des Gegners auf ein Gebäude ein, beachten sie niemanden, der sie dabei angreift. Eigene Soldaten wehren sich seit 1.1b zuerst. Beim Gegner würde das die Angriffe schwerer machen, sie müssten neu abgestimmt werden. Probe vom 25.12.2026 auf „Mittel“: Heute besiegt der Krieger die vier Keulenkämpfer des ersten Angriffs am eigenen Lager in 13 Sekunden, ohne ein einziges Leben zu verlieren. Wehren sie sich, gewinnt er immer noch in 14 Sekunden, verliert aber 92 von 120 Leben. Große Angriffe wehrt das Dorf weiter ab, die Figur fällt dabei aber einmal. Auf „Schwer“ nicht gemessen.
 - **Sammler verteilen sich im Stollen:** Beim Kristall gruben bis zu 14 von 18 Sammlern in derselben Treppe. Verteilt fänden sie vermutlich schneller Erz. Das würde aber die Zeiten aller Zeitalter verschieben und müsste neu gemessen werden.
 - **Handel anhalten:** Ein Knopf am Markt, der den Handel anhält und wieder anlaufen lässt.
 - **Folgende rücken der Kamera aus dem Bild:** Mit fünf oder mehr Leuten im Gefolge stehen in der Schulter-Sicht oft große Köpfe direkt vor der Kamera (gemessen: 12 % der Zeit). Möglich wäre: Wer der Kamera zu nah kommt, wird durchscheinend.

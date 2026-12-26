@@ -10,6 +10,16 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+ANGREIFER WEHREN SICH (neu)
+---------------------------
+Bisher konntest du Angreifer in Ruhe von hinten besiegen, solange sie auf ein
+Haus einschlugen. Jetzt dreht sich um, wen du triffst, und schlägt zurück.
+- Die anderen machen am Haus weiter. Danach geht auch er wieder hin.
+- Als Krieger oder Baumeister kostet dich das viel Leben. Geh zurück, wenn es
+  knapp wird, oder nimm eigene Soldaten mit. Magier und Schütze treffen von
+  weitem und merken kaum etwas davon.
+- Dein Dorf hält so gut wie vorher.
+
 GESCHÜTZTURM UND DIE DRITTE WAHL (neu)
 --------------------------------------
 In der Pulverzeit gibt es mehr zu erforschen und zu bauen.
@@ -621,9 +631,9 @@ So viele Angreifer kamen beim Messen auf einmal (Modus "Normal"):
   und auf "Schwer" schon nach 12.
 - SO HÄLTST DU AUF "SCHWER" STAND (Probekämpfe für den Modus "Normal", vom
   Computer gespielt):
-  * Beim ersten Angriff kommen 6 Keulenkämpfer. Dagegen helfen zwei eigene,
-    beim Baumeister vier. Magier und Schütze schaffen es auch allein, wenn
-    sie Abstand halten.
+  * Beim ersten Angriff kommen 6 Keulenkämpfer. Magier, Schütze und Heiler
+    schaffen sie allein. Krieger und Baumeister fallen dabei allein einmal.
+    Nimm zwei bis vier eigene mit und geh zurück, wenn das Leben knapp wird.
   * Solange danach nur Keulenkämpfer kommen, brauchst du etwa zwei Drittel so
     viele eigene, als Baumeister ein paar mehr.
   * Ab etwa Minute 35 bringt er Speer- und Schwertkämpfer mit. Dann reichen

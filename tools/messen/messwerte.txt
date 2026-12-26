@@ -649,3 +649,18 @@ Zeitalter 2, 3, 4, 5 nach 15,0 25,4 36,0 65,6 min. Angriffe 20:4(4) 25:5(5) 29:8
 Bis Minute 75 weder Raketenschütze noch „Rekruten“: 377 Punkte liegen da, mit der Schreibstube kommen 27 je Minute dazu. Bis „Rekruten“ braucht er 900 (gerechnet Minute 95), bis zur
   Portalkunde 1560 (Minute 119, ohne „Rekruten“ 110). Eisen ist knapper: 22 bis 32 Erz je fünf Minuten geben 11 bis 16 Eisen, und drei neue Schwertkämpfer nach einem Angriff kosten 24.
   Von Minute 75 bis zum fertigen Portal stehen 255 Eisen in seinem Plan, gerechnet rund 90 Minuten, selbst wenn niemand mehr fällt
+
+# Angreifer wehren sich (Wunsch des Besitzers, 26.12.2026)
+## angriff.gd, Welt 1, Dorf wie in Minute 20, je drei Läufe. Leben, die die Figur verliert, vorher und mit Gegenwehr; × = in so vielen der drei Läufe fiel sie einmal
+## K Keulen, S Speere, W Schwerter; vor dem Pfeil die Angreifer, dahinter die eigenen Leute
+Fall (Leben der Figur)	Krieger 120	Heiler 130	Baumeister 100	Magier 80	Schütze 90
+4K gegen niemand	1 → 92	36 → 57	32 (1×) → 97 (3×)	0 → 0	0 → 0
+4K gegen 2K	21 → 68	0 → 24	3 → 87 (1×)	-	-
+6K gegen niemand	40 → 129 (3×)	105 → 75	28 → 125 (3×)	0 → 4	1 → 4
+6K gegen 2K	7 → 101 (2×)	2 → 31	33 → 87 (1×)	0 → 8	0 → 3
+6K gegen 4K	45 → 115 (2×)	10 → 29	25 → 84 (2×)	-	-
+9K gegen 6K	4 → 81 (1×)	4 → 42	57 (1×) → 89 (2×)	0 → 0	0 → 0
+12K 2S 4W gegen 6S 4W	98 (1×) → 129 (2×)	131 (2×) → 126 (1×)	57 (1×) → 113 (2×)	0 → 23	4 → 0
+Abgewehrt: vorher 92 von 93, danach 91 von 92. Beide Ausnahmen beim Schützen allein: Das Messprogramm fand zwei Minuten lang keine freie Schussbahn. Lager sonst 98 bis 100 %
+  Der Krieger im letzten Fall hat eine Bronzerüstung (144 Leben). Das Messprogramm geht nie zurück und isst nichts, ein Mensch kommt besser davon
+Nicht gemessen: Fähigkeiten über Stufe 5, Angriffe nach dem Mittelalter mit Rittern
