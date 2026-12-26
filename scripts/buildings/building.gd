@@ -345,6 +345,7 @@ func is_finished() -> bool:
 ## Läuft nur, wenn das Gebäude fertig ist und alles da ist (erst Dorf-Vorrat, dann Inventar der Figur);
 ## sonst wartet es. Ergebnis kommt in den Dorf-Vorrat. true = ein Durchgang ist fertig geworden.
 ## "keep": So viel bleibt danach im Dorf-Vorrat liegen, und das Inventar der Figur zählt nicht mit (der Markt verkauft nur, was übrig ist).
+## "or": ein zweites Ergebnis zur Wahl. Gemacht wird, wovon der Vorrat für weniger Durchgänge reicht (der Markt gibt Holz oder Eisen).
 func tick_recipe(delta: float, village: Village, inventory: Inventory) -> bool:
 	var recipe: Dictionary = data.get("recipe", {})
 	if recipe.is_empty() or not is_finished():
@@ -367,9 +368,17 @@ func tick_recipe(delta: float, village: Village, inventory: Inventory) -> bool:
 	_recipe_time = 0.0
 	village.pay(input, inventory)
 	var output: Dictionary = recipe.get("output", {})
+	var other: Dictionary = recipe.get("or", {})
+	if not other.is_empty() and _rounds_in_stock(other, village) < _rounds_in_stock(output, village):
+		output = other
 	for item_id: String in output:
 		village.add_stock(item_id, int(output[item_id]))
 	return true
+
+
+## Wie viele Durchgänge mit diesem Ergebnis schon im Vorrat liegen: 30 Holz sind sechs, wenn einer fünf bringt.
+static func _rounds_in_stock(output: Dictionary, village: Village) -> float:
+	return output.keys().map(func(item_id: String) -> float: return village.get_stock(item_id) / float(output[item_id])).min()
 
 
 ## Umwandeln per Knopf ("convert": input, output in buildings.json), z. B. Kristallschrein: 1 Kristall → 10 Mana.

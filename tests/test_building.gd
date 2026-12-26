@@ -187,13 +187,17 @@ func test_the_market_sells_only_what_the_village_can_spare() -> void:
 	var market: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 	market.setup("market", data, Vector3i.ZERO)
 	assert_array(range(5).map(func(_i: int) -> bool: return market.tick_recipe(10.0, village, inventory))).is_equal([true, true, false, false, false])
-	assert_dict(village.stock).is_equal({"stone": keep + 1, "wood": 10})
+	assert_dict(village.stock).is_equal({"stone": keep + 1, "wood": 5, "iron": 1})  # erst Holz, dann ist Eisen knapper
 	assert_int(inventory.count("stone")).is_equal(60)
 	village.add_stock("stone", 18)
 	assert_bool(market.tick_recipe(10.0, village, inventory)).is_false()  # danach wäre es einer zu wenig
 	village.add_stock("stone", 1)
 	assert_bool(market.tick_recipe(10.0, village, inventory)).is_true()
 	assert_int(village.get_stock("stone")).is_equal(keep)
+	for stock: Array in [[60, 11, "iron"], [60, 13, "wood"], [0, 1, "wood"], [500, 0, "iron"]]:  # 60 Holz sind zwölf Tausche, 11 Eisen elf
+		village.stock = {"stone": keep + 20, "wood": stock[0], "iron": stock[1]}
+		market.tick_recipe(10.0, village, inventory)
+		assert_dict(village.stock).is_equal({"stone": keep, "wood": stock[0] + (5 if stock[2] == "wood" else 0), "iron": stock[1] + (1 if stock[2] == "iron" else 0)})
 
 
 ## Jedes Haus leuchtet nachts, sobald es fertig ist, nur die Werkbank nicht, und das Große Portal erst, wenn es läuft (test_portal).

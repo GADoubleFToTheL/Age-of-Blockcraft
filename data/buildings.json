@@ -151,7 +151,7 @@
 	"market": {
 		"name": "Markt",
 		"icon": "icons/buildings/market",
-		"description": "Tauscht alle {seconds} Sekunden {input} gegen {output}.\n{keep} bleiben immer im Lager liegen.",
+		"description": "Tauscht alle {seconds} Sekunden {input} gegen {output} oder {or}, je nachdem, was knapper ist.\n{keep} bleiben immer im Lager liegen.",
 		"age": 4,
 		"requires_tech": "trade",
 		"cost": {
@@ -176,6 +176,9 @@
 			},
 			"output": {
 				"wood": 5
+			},
+			"or": {
+				"iron": 1
 			},
 			"seconds": 10.0,
 			"keep": {

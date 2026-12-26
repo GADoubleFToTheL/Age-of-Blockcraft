@@ -268,7 +268,7 @@
 		"points": 120,
 		"cost": { "wood": 60, "stone": 100 },
 		"requires": [],
-		"description": "Der Markt tauscht übrigen Stein gegen Holz.",
+		"description": "Der Markt tauscht übrigen Stein gegen Holz oder Eisen.",
 		"effects": []
 	},
 	"rune_lore": {

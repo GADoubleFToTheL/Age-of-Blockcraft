@@ -85,6 +85,25 @@ func test_pick_item_sends_several_for_rare_things() -> void:
 	assert_str(pick.call(3)).is_equal("wood")
 
 
+## Was schon verarbeitet im Lager liegt, zählt mit: Wo genug Bronze ist, gräbt niemand mehr nach Zinn, auch wenn die Schmelze keins übrig lässt.
+func test_finished_goods_count_as_their_ore() -> void:
+	var village: Village = _village({"wanted_stock": {"wood": 60, "clay": 20}, "made_into": {"clay": "bronze"}})
+	village.stock = {"wood": 60, "clay": 5, "bronze": 9}
+	assert_dict(village.planner.with_products(village.stock)).is_equal({"wood": 60, "clay": 14, "bronze": 9})
+	assert_dict(village.stock).is_equal({"wood": 60, "clay": 5, "bronze": 9})  # nur gerechnet, nicht verschoben
+	assert_bool(village.planner.is_short_of("clay", village.stock)).is_true()
+	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS))
+	unit._choose_item({})
+	assert_str(unit.wanted_item()).is_equal("clay")
+	village.stock["bronze"] = 30
+	assert_bool(village.planner.is_short_of("clay", village.stock)).is_false()
+	unit._choose_item({})
+	assert_str(unit.wanted_item()).is_equal("wood")
+	village.planner.needs = {"clay": 1}
+	unit._choose_item({})
+	assert_str(unit.wanted_item()).is_equal("clay")  # was gerade fehlt, geht trotzdem vor
+
+
 func test_gatherable_follows_jobs_drops_and_research() -> void:
 	var jobs: Dictionary = {"wood": {"blocks": ["log", "leaves"]}, "stone": {"blocks": ["stone", "dirt", "clay", "tin_ore"]}}
 	assert_dict(WorkPlanner.gatherable(jobs, BLOCKS, null)).is_equal({"wood": "wood", "stone": "stone", "dirt": "stone", "clay": "stone", "tin_ore": "stone"})
@@ -395,6 +414,39 @@ func test_at_night_stairs_far_out_wait_for_the_morning() -> void:
 	unit._quarry_count = 0  # jetzt ginge auch wieder eine Treppe in der Nähe
 	village.planner.needs = {"clay": 5}
 	assert_that(goes_to.call(0.5)).is_equal(clay)  # aber Lehm fehlt fürs nächste Vorhaben
+
+
+## Vorn im Stollen ist nur Platz für einen: Jeder gräbt seinen eigenen. An der Treppe für alles andere dürfen mehrere graben.
+## Dazwischen holt er anderes und findet danach in seinen Stollen zurück. Von oben geht er zuerst zum Eingang, sonst fände er nicht hinein.
+func test_everyone_digs_a_tunnel_of_his_own() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	for x: int in range(-50, 51):
+		for z: int in range(-50, 51):
+			for y: int in range(-6, 0):
+				world.cells[Vector3i(x, y, z)] = "stone"
+	var village: Village = _village(WORK.merged({"wanted_stock": {"stone": 40}, "dig_stairs_for": ["tin_ore", "stone"], "max_stair_steps": 4,
+		"tunnel_steps": {"tin_ore": 5}}, true))
+	_building(village, Vector3i(-1, 0, -1), false)
+	var miner: Dictionary = DIGGER.merged({"jobs": {"stone": {"method": "quarry", "blocks": ["stone", "tin_ore"]}}}, true)
+	var both: Array[Villager] = [_unit(village, miner, Vector3.ZERO, world), _unit(village, miner, Vector3.ZERO, world)]
+	var goes_to := func(unit: Villager) -> Vector3i:
+		unit._find_work()
+		return unit._target
+	assert_array(both.map(goes_to)).is_equal([Vector3i(7, -1, 0), Vector3i(7, -1, 0)])
+	village.planner.needs = {"tin_ore": 99}
+	var own: Array = both.map(goes_to)
+	assert_that(own[0]).is_not_equal(own[1])
+	var unit: Villager = both[1]
+	unit._quarry_step = 8
+	var deep: Vector3i = goes_to.call(unit)
+	assert_int(deep.y).is_equal(-2)  # oberster von drei Blöcken über dem Boden in Tiefe 4
+	assert_that(unit._path_target()[0].position.floor()).is_equal(Vector3(unit._quarry_origin))
+	unit.global_position = Vector3(unit._quarry_origin) + Vector3(0.5, 0.0, 0.5)
+	assert_that(unit._path_target()[0].position).is_equal(unit._goal)
+	village.planner.needs = {}
+	assert_int(goes_to.call(unit).y).is_equal(-1)  # die Treppe für Stein, noch auf Stufe 1
+	village.planner.needs = {"tin_ore": 99}
+	assert_that(goes_to.call(unit)).is_equal(deep)
 
 
 func test_free_villager_digs_up_a_known_deposit() -> void:
