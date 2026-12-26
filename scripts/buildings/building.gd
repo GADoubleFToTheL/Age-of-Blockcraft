@@ -445,7 +445,8 @@ func covers(target: Node3D) -> bool:
 	return data.has("ranged") and is_finished() and Combat.distance_to_box(global_position, Combat.box_of(target)) <= float(data["attack_range"])
 
 
-## Ein Haus mit "ranged" schießt auf den nächsten Angreifer, den es sieht und der nicht zu nah ist, nie auf Gebäude.
+## Ein Haus mit "ranged" schießt auf den nächsten Angreifer, den es sieht und der nicht zu nah ist, nie auf Gebäude. Bäume sind ihm nicht im Weg:
+## Es kann nicht zur Seite gehen, und unter einem einzigen Blatt an der Mauer schlüge ein Mann es sonst ungestört ein.
 func tick_tower(delta: float, world: WorldAccess) -> void:
 	if _muzzle == null or not is_finished():
 		return
@@ -456,7 +457,7 @@ func tick_tower(delta: float, world: WorldAccess) -> void:
 		return
 	var eye: Vector3 = to_global(Vector3(0.0, _muzzle.position.y, 0.0))  # nicht die Mündung: Stünde vor der Krone ein Block, wäre er ringsum blind
 	var foes: Array[Node3D] = Combat.targets_of(village.enemies, false).filter(func(foe: Node3D) -> bool:
-		return Combat.is_alive(foe) and covers(foe) and Combat.has_sight(world, eye, Combat.box_of(foe).get_center()))
+		return Combat.is_alive(foe) and covers(foe) and Combat.has_sight(world, eye, Combat.box_of(foe).get_center(), true))
 	var least: float = float(data.get("min_range", 0.0))
 	# Zuerst der, auf den sich das Rohr eben gedreht hat: Sonst drehte es zwischen zweien, die umeinander laufen, nur hin und her. Dann wer frei steht:
 	# Hinter der eigenen Burg flöge die Kugel sichtbar durch ihre Mauern.

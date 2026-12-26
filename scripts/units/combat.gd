@@ -68,9 +68,9 @@ static func around(targets: Array[Node3D], center: Vector3, radius: float) -> Ar
 	return targets.filter(func(target: Node3D) -> bool: return is_alive(target) and distance_to_box(center, box_of(target)) <= radius)
 
 
-## Freie Schussbahn von from nach to? (kein Block dazwischen)
-static func has_sight(world: WorldAccess, from: Vector3, to: Vector3) -> bool:
-	return from.is_equal_approx(to) or world.raycast(from, from.direction_to(to), from.distance_to(to)) == null
+## Freie Schussbahn von from nach to? (kein Block dazwischen, mit through_trees zählen Stamm und Laub nicht)
+static func has_sight(world: WorldAccess, from: Vector3, to: Vector3, through_trees: bool = false) -> bool:
+	return from.is_equal_approx(to) or world.raycast(from, from.direction_to(to), from.distance_to(to), through_trees) == null
 
 
 ## Von wo ein Schütze freie Schussbahn nach to hat, der bei feet steht: aus Augenhöhe (height). Steht das Ziel unter ihm, auch über den Rand
