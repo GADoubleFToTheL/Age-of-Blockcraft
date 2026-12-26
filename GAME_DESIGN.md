@@ -312,7 +312,7 @@ Teilen.
   - Ab dem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse man auf welchem Schwierigkeitsgrad schon gewonnen hat (siehe 7).
   - Esc geht auf jeder Seite dorthin, wohin auch „Zurück“ führt. Alles geht auch mit Pfeiltasten und Enter: Der gewählte Knopf hat einen goldenen Rand, lange Texte rollen mit den Pfeiltasten.
 - **Löschen** räumt nach einer Rückfrage den ganzen Platz. Die Dateien bleiben mit neuem Namen im Ordner der Spielstände, das Spiel zeigt sie nur nicht mehr.
-- **Mitwirkende und Lizenzen:** Der Text aus `assets/lizenzen.txt`, dieselbe Datei wie `LIZENZEN.txt` in der ZIP.
+- **Mitwirkende und Lizenzen:** Der Text aus `assets/lizenzen.txt`, dieselbe Datei wie `LIZENZEN.txt` in der ZIP. Auf Englisch aus `assets/texte/lizenzen_en.txt`.
 - Danach steht ein Ladebild mit Balken und dem Ziel des Modus, bis die Landschaft fertig ist (höchstens rund 10 Sekunden, dann genügt das Land
   in der Nähe). So lange vergeht keine Spielzeit. Wer das Fenster dabei schließt, geht ohne Speichern.
 - Modi stehen in `data/modes.json`. Jeder hat ein Ziel (`goal`) und Tempo-Faktoren (`factors`), die beim Einlesen auf
@@ -461,6 +461,8 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 
 ## 6f. Einstellungen
 - Ein Fenster für alles, erreichbar vom Startbildschirm und im Menü (Esc). Jede Änderung wirkt sofort und gilt auch nach dem Neustart.
+- **Sprache:** ganz oben auf der ersten Seite, Deutsch oder English. Ohne Wahl gilt die Sprache des PCs, und alles außer Deutsch wird Englisch. Umstellen wirkt im
+  Startbildschirm sofort, in einer Partie ist die Zeile gesperrt und sagt, wo es geht. Was noch nicht übersetzt ist, steht auf Deutsch da. Aufbau: `TECHNIK.md`, „Sprachen“.
 - **Allgemein:** Vollbild (auch F11), Größe der Oberfläche (80 bis 110 %), Blickfeld (60 bis 90 Grad), Empfindlichkeit der Maus, hoch und runter
   umkehren, Lautstärke gesamt, Geräusche und Musik, Helligkeit bei Nacht und unter der Erde (70 bis 200 %), Kasten „Nächster Schritt“ an oder aus.
 - **Grafik:** drei Stufen (Niedrig, Mittel, Hoch), dazu einzeln Sichtweite, Schatten, Kantenglättung, Auflösung der Welt und Bilder pro Sekunde.

@@ -10,6 +10,15 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+DEUTSCH ODER ENGLISCH (neu)
+---------------------------
+In den Einstellungen steht jetzt ganz oben "Sprache / Language".
+- Ein Klick auf "English" oder "Deutsch" wirkt im Startbildschirm sofort und
+  gilt auch beim nächsten Start.
+- Mitten in einer Partie ist die Zeile gesperrt. Geh dafür mit Esc zum
+  Startbildschirm. Deine Spielstände kannst du in beiden Sprachen laden.
+- Was noch nicht übersetzt ist, steht dann weiter auf Deutsch da.
+
 DREI NACHBARN (neu)
 -------------------
 Nebenan wohnt nicht mehr immer dasselbe Volk, sondern eines von dreien. Welches

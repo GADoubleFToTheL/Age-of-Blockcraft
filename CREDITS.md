@@ -25,7 +25,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 ## godot_voxel und seine Bestandteile
 
 Die Voxel-Welt rechnet https://github.com/Zylann/godot_voxel (v1.7, MIT). Darin stecken FastNoise2, FastNoise Lite und meshoptimizer (MIT), LZ4 (BSD 2-Clause)
-und SQLite (gemeinfrei). Alle Lizenztexte liegen jeder Fassung des Spiels bei: `assets/lizenzen.txt`.
+und SQLite (gemeinfrei). Alle Lizenztexte liegen jeder Fassung des Spiels bei: `assets/lizenzen.txt`,
+für das Spiel auf Englisch `assets/texte/lizenzen_en.txt` mit denselben Angaben.
 
 ## Wo KI beteiligt war
 

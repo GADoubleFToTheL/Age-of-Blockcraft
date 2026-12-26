@@ -198,6 +198,34 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   durch Wände, und für ihre Reichweite zählt nur die Entfernung am Boden, nicht die Höhe (`_distance_to_foe`). Bogen und Gewehr brauchen freie
   Bahn; dabei zählen nur Blöcke, keine Gebäude.
 
+## Sprachen
+Der deutsche Satz im Code und in `data/` ist der Schlüssel, seine englische Fassung steht in `assets/texte/en.po` (Format gettext, eine
+Textdatei). Was dort leer ist oder fehlt, erscheint auf Deutsch.
+- **Ein neuer Text:** auf Deutsch hinschreiben, `python3 tools/texte.py` trägt ihn in `en.po` ein, dort `msgstr` ausfüllen, `python3 tools/texte.py --fertig` prüft.
+  Label, Knopf, Hinweis und Platzhalter eines Eingabefelds übersetzt Godot beim Anzeigen selbst, alles aus `data/` `GameData.load_json`. `.text` liefert weiter
+  den deutschen Schlüssel, `atr(text)` das, was dasteht. Namen, Zahlen und Texte, die niemand übersetzen soll: `auto_translate_mode` abschalten.
+- **Zusammengesetztes** (`%`, `+`, `format`, `replace`) übersetzt niemand von selbst: `GameData.say("Stufe %d") % level`, also vor dem Einsetzen, nie `tr` (das geht in
+  statischen Funktionen nicht). Auch um einzelne kleine Wörter gehört `say`, sonst hält das Werkzeug sie für eine Kennung. Ganze Sätze mit Platzhaltern, keine
+  aneinandergeklebten Stücke: Auf Englisch stehen die Wörter anders. Was fehlt, meldet `tests/test_language.gd`.
+- **Ein Wort, zwei Bedeutungen:** `GameData.say("Punkt", "Zusatz")` gibt ihm einen eigenen Eintrag (`msgctxt`). `data/controls.json` hat für alles den Zusatz „controls“,
+  denn „Ende“ und „Punkt“ sind dort Tasten. Heißen Einzahl und Mehrzahl in `"counted"` gleich, bekommt die zweite den Zusatz „Mehrzahl“. Was ein Wort meint, das allein
+  nicht zu verstehen ist, steht in `HINTS` in `tools/texte.py` und damit in `en.po` über dem Eintrag.
+- **Ein neues Feld mit Text in `data/`** kommt in `FIELDS` in `tools/texte.py`. Kein Text darf wie eine Kennung heißen, `load_json` übersetzte sie mit.
+- **Zweimal übersetzen schadet:** Was schon englisch ist, schlägt Godot beim Anzeigen noch einmal nach. Darum darf kein englischer Text zugleich ein deutscher Schlüssel
+  sein, der anders übersetzt wird. Das prüft `texte.py`, dazu Platzhalter, Leerzeichen am Rand, gerade Anführungszeichen, Namen aus anderen Spielen und die Länge der Tasten.
+- **Zahlen und Tage** nur über `GameData.decimal` und `GameData.dated`. Im Spielstand steht der Tag immer wie auf Deutsch.
+- **Mehrzahl** gibt es nur als „1“ oder „viele“. Das reicht für Deutsch und Englisch. Polnisch oder Russisch haben drei Formen: Dafür müsste jede Stelle mit `== 1` auf
+  `tr_n` umgebaut werden.
+- **Deutsch bleiben** Bericht (`Program.note`, `print`, `push_error`), Fenstertitel, Schriftzug und der Tag im Spielstand.
+- **Welche Sprache gilt:** die gewählte (`"language"` in `user://options.cfg`), sonst die des PCs: Deutsch bleibt Deutsch, alles andere wird Englisch
+  (`Options.language_of`). Mit dem Editor-Programm, also in Tests, Werkzeugen und in der Testfassung, ist es ohne Wahl immer Deutsch (`locale/test.editor` in
+  `project.godot`). `--language en` geht dem vor. Umstellen lässt es sich nur im Startbildschirm, denn eine Partie liest ihre Daten einmal beim Start. Was Texte in
+  `static var` behält, muss `Options._apply("language")` oder `MainMenu._read_data` neu lesen.
+- **Eine dritte Sprache** braucht eine Tabelle neben `en.po` (Pfad in `project.godot` und in `tools/texte.py`), ihr Kürzel in `Options.CHOICES` und `language_of`, einen Knopf in
+  `settings_window.gd`, eine Datei in `MainMenu.LICENSES`, und die Tests brauchen sie in ihrer Liste. Die Schriften haben nur die Buchstaben von Westeuropa.
+- **Ansehen:** `PROBE=1 tools/schauen.sh probe tools/schau/sprache.gd 900` zeigt jedes Fenster mit der Probe-Übersetzung `[Ĥéłłô]`: Ohne Klammern geht ein Text am Übersetzen
+  vorbei, ohne die rechte ist er abgeschnitten.
+
 ## Werkzeuge
 Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/aob`).
 
@@ -209,6 +237,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `tools/schauen.sh <name> <treiber.gd>` | das Spiel mit einem kleinen Treiber starten und Bilder machen (Vorlage `tools/schau/beispiel.gd`). Höchstens drei Läufe mit Bild gleichzeitig, weitere warten von selbst: Jeder braucht zwei Gigabyte |
 | `ORTE="wiese,-144,-160,120,-8" tools/schauen.sh <name> tools/schau/land.gd 900` | Landschaft ohne Spiel: Stellen (x, z, Blick, Neigung, Höhe) einer Welt (`ZAHL`) zu mehreren Zeiten (`ZEITEN="0.35 0.67 0.86"`), aus Augenhöhe oder wie in der Karte |
 | `tools/schauen.sh <name> tools/schau/bloecke.gd` | acht feste Blicke auf die Block-Bilder (Landschaft, nah, Musterwand, Grube, Wald, Karte, Flächen, Dorf), einzelne mit `BLICKE="2 3"` |
+| `EXTRA="--language en" tools/schauen.sh <name> tools/schau/sprache.gd 900` | jede Seite und jedes Fenster einmal auf Englisch, mit `PROBE=1` in der Probe-Übersetzung. Nennt, was ohne Übersetzung dasteht („OHNE KLAMMERN“) und was über seinen Knopf oder sein Fenster ragt („ZU LANG“). Einzelne Bilder mit `BLICKE="13 18"` |
+| `python3 tools/texte.py [--pruefen\|--fertig\|--liste\|--mehrfach\|--json\|--teile <ordner>\|--einsetzen <dateien>]` | alle Texte des Spiels und `assets/texte/en.po`: auffrischen, prüfen, lesbar ausgeben, für vier Übersetzer teilen und wieder zusammensetzen. Zwei Sekunden, ohne Godot |
 | `python3 tools/malen/bloecke.py [namen]` | Block-Bilder malen, dazu die Würfel fürs Inventar. Jedes Mal dasselbe Ergebnis. Stil und Zielwerte stehen in `tools/malen/STIL.md` |
 | `python3 tools/malen/{rohstoffe,werkzeug,ausruestung,faehigkeiten}.py [namen]` | Bilder der Gegenstände und Fähigkeiten: als Körper gerechnet und beleuchtet, rund eine Minute je Bild. Stil in `tools/malen/STIL_BILDER.md`, Übersicht danach in `/tmp/aob/malen/` |
 | `python3 tools/malen/figuren.py [namen]` | Einheiten, Klassen, Waffen und Werkzeug malen: Modell und Bild, zwei bis vier Minuten je Figur, `--probe` in einer Minute nur zum Ansehen. Werkbank dazu: `huellen.py`, Stil in `tools/malen/STIL.md` |
