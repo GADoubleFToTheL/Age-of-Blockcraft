@@ -687,6 +687,8 @@ func test_work_data() -> void:
 	for item_id: String in work["made_into"]:  # sonst zählte etwas mit, das niemand daraus macht
 		assert_bool(recipes.any(func(recipe: Dictionary) -> bool: return recipe["input"].has(item_id) and recipe["output"].has(work["made_into"][item_id]))) \
 			.override_failure_message("work.json: made_into '%s'" % item_id).is_true()
+	for item_id: String in work.get("tunnel_steps", {}):
+		assert_array(work.get("dig_stairs_for", [])).override_failure_message("tunnel_steps: '%s' gräbt niemand mit einer Treppe" % item_id).contains([item_id])
 	for item_id: String in work.get("dig_stairs_for", []):  # die Treppe muss bis zum Rohstoff reichen dürfen
 		for block_id: String in WorkPlanner.blocks_dropping(item_id, _blocks):
 			var deepest: int = int(_blocks[block_id].get("ore", {}).get("min_depth", 0))

@@ -26,6 +26,8 @@ var _quarry_count: int = 0
 var _quarry_fails: int = 0
 var _wanted_item: String = ""  ## Rohstoff, den er sich selbst ausgesucht hat
 var _stair_steps: int = QUARRY_MAX_STEPS  ## so tief gräbt er die Treppe für diesen Rohstoff
+var _tunnel_steps: int = 0  ## so weit gräbt er an ihrem Fuß waagrecht weiter ("tunnel_steps" in work.json)
+var _other_quarry: Array = [Vector3i.ZERO, Vector3i.ZERO, 0]  ## seine zweite Grabung (Anfang, Richtung, Stufe), siehe _dig_tunnel
 var _target_is_deposit: bool = false  ## das Ziel ist ein gefundenes Vorkommen, kein Baum und keine Treppenstufe
 
 
@@ -59,6 +61,7 @@ func order_work(job_id: String, cell: Vector3i) -> bool:
 		var origin: Vector3i = cell + Vector3i.UP - direction  # so liegt der Boden von Stufe 1 genau auf dem geklickten Block
 		if _quarry_blocked(origin, direction):
 			return false
+		_dig_tunnel(0)
 		_quarry_origin = origin
 		_quarry_direction = direction
 		_quarry_step = 1
@@ -92,10 +95,10 @@ static func axis_direction(from: Vector3, to: Vector3) -> Vector3i:
 
 
 ## Blöcke, die für Treppenstufe step (ab 1) frei werden: eine Spalte weiter, eine Lage tiefer, 3 Blöcke hoch.
-## Reihenfolge von oben nach unten, so wie man sich hinunterarbeitet.
-static func quarry_step_blocks(origin: Vector3i, direction: Vector3i, step: int) -> Array[Vector3i]:
+## Reihenfolge von oben nach unten, so wie man sich hinunterarbeitet. Nach stairs Stufen geht es waagrecht weiter: ein Stollen.
+static func quarry_step_blocks(origin: Vector3i, direction: Vector3i, step: int, stairs: int = 1000) -> Array[Vector3i]:
 	var column: Vector3i = origin + direction * step
-	var floor_y: int = origin.y - step
+	var floor_y: int = origin.y - mini(step, stairs)
 	return [Vector3i(column.x, floor_y + 2, column.z), Vector3i(column.x, floor_y + 1, column.z),
 		Vector3i(column.x, floor_y, column.z)]
 
@@ -177,7 +180,7 @@ func _choose_work(near: bool = false) -> Variant:
 		_choose_item(skipped)
 	while not _wanted_item.is_empty():
 		var target: Variant = _find_target(near)
-		if target != null and (not near or _is_near_camp(_goal)):
+		if target != null and (not near or _is_near_camp(_way_in() if _method == "quarry" and not _target_is_deposit else _goal)):
 			return target
 		skipped[_wanted_item] = true
 		_choose_item(skipped)
@@ -209,7 +212,7 @@ func _find_target(near: bool = false) -> Variant:
 					return target
 			if not _wanted_item in (village.planner.config.get("dig_stairs_for", []) as Array):
 				return null  # liegt nur offen oder gar nicht (z. B. Lehm): keine Treppe dafür
-			if near and _quarry_step > 0 and not _is_near_camp(_stair_position()):
+			if near and _quarry_step > 0 and not _is_near_camp(_way_in()):
 				return null
 		target = _next_quarry_block()
 		if target != null:
@@ -238,6 +241,7 @@ func _choose_item(skipped: Dictionary) -> void:
 	if not _wanted_item.is_empty():
 		set_job(String(jobs_by_item[_wanted_item]))
 		_stair_steps = WorkPlanner.stair_steps(_wanted_item, _world.blocks, WorldGenerator.DIRT_DEPTH, QUARRY_MAX_STEPS, _stair_limit())
+		_dig_tunnel(int((planner.config.get("tunnel_steps", {}) as Dictionary).get(_wanted_item, 0)))
 
 
 ## Nächstes erkundetes Vorkommen seines Rohstoffs; liegt Erde darüber, zuerst die Deckschicht. null = keins bekannt.
@@ -304,11 +308,14 @@ func _stair_limit() -> int:
 
 ## Nächster feste Block der Treppe; legt bei Bedarf eine neue Treppe an. null, wenn keine Treppe möglich ist.
 func _next_quarry_block() -> Variant:
-	for i: int in (_stair_steps + 1) * 2:
-		if _quarry_step == 0 or _quarry_step > _stair_steps:
+	var last: int = _stair_steps + _tunnel_steps
+	for i: int in (last + 1) * 2:
+		if _quarry_step == 0 or _quarry_step > last:
 			if not _start_quarry():
-				return null
-		var cells: Array[Vector3i] = quarry_step_blocks(_quarry_origin, _quarry_direction, _quarry_step)
+				if _tunnel_steps == 0:
+					return null
+				continue  # ein Stollen darf auch weiter weg liegen
+		var cells: Array[Vector3i] = quarry_step_blocks(_quarry_origin, _quarry_direction, _quarry_step, _stair_steps)
 		if cells.any(_is_spared):  # inzwischen steht dort ein Haus, eine Fackel oder Wasser: neue Treppe anfangen
 			_quarry_step = 0
 			continue
@@ -321,17 +328,49 @@ func _next_quarry_block() -> Variant:
 
 ## Wo er in seiner Treppe gerade gräbt: auf der Stufe davor (jede Stufe liegt eine Lage tiefer).
 func _stair_position() -> Vector3:
-	return Vector3(_quarry_origin + _quarry_direction * (_quarry_step - 1)) + Vector3(0.5, 1.0 - _quarry_step, 0.5)
+	return Vector3(_quarry_origin + _quarry_direction * (_quarry_step - 1)) + Vector3(0.5, -mini(_quarry_step - 1, _stair_steps), 0.5)
+
+
+## Einen Stollen gräbt jeder für sich, denn vorn ist nur Platz für einen. An der Treppe für alles andere graben mehrere.
+## Wechselt er den Rohstoff, merkt er sich, wo er war, und macht später dort weiter.
+func _dig_tunnel(steps: int) -> void:
+	if (steps > 0) != (_tunnel_steps > 0):
+		var other: Array = _other_quarry
+		_other_quarry = [_quarry_origin, _quarry_direction, _quarry_step]
+		_quarry_origin = other[0]
+		_quarry_direction = other[1]
+		_quarry_step = other[2]
+	_tunnel_steps = steps
+
+
+## Wie weit es zu seiner Treppe ist, zählt bei einem Stollen vom Eingang aus: Unten ist es auch am Tag dunkel.
+func _way_in() -> Vector3:
+	return _stair_position() if _tunnel_steps == 0 else Vector3(_quarry_origin) + Vector3(0.5, 0.0, 0.5)
+
+
+## Tief unten findet die Wegsuche (300 Zellen) nur vom Eingang aus hin. Von oben geht er darum zuerst dorthin.
+func _path_target() -> Array:
+	var way_in: Vector3 = _way_in()
+	if _state == State.WALK and _method == "quarry" and _tunnel_steps > 0 and not _target_is_deposit and _quarry_step > 4 \
+			and global_position.y > way_in.y - 1.5 and Vector2(way_in.x - global_position.x, way_in.z - global_position.z).length() > 1.0:
+		return [AABB(way_in, Vector3.ZERO), 0.8]
+	return super()
 
 
 ## Neue Treppe: abwechselnd in alle vier Richtungen vom Lager weg, jede Runde etwas weiter und versetzt.
+## Stollen zählt das ganze Dorf, so bekommt jeder einen anderen.
 func _start_quarry() -> bool:
 	var dropoff: Building = _nearest_dropoff()
 	if dropoff == null and not _has_work_center:
 		return false
-	var direction: Vector3i = QUARRY_DIRECTIONS[_quarry_count % QUARRY_DIRECTIONS.size()]
-	var round_number: int = floori(_quarry_count / float(QUARRY_DIRECTIONS.size()))
-	_quarry_count += 1
+	var number: int = _quarry_count
+	if _tunnel_steps > 0:
+		number = village.planner.tunnels
+		village.planner.tunnels += 1
+	else:
+		_quarry_count += 1
+	var direction: Vector3i = QUARRY_DIRECTIONS[number % QUARRY_DIRECTIONS.size()]
+	var round_number: int = floori(number / float(QUARRY_DIRECTIONS.size()))
 	var side := Vector3i(-direction.z, 0, direction.x)
 	var center := Vector3i((_work_center if _has_work_center else dropoff.get_aabb().get_center()).floor())
 	var start: Vector3i = center + direction * (QUARRY_DISTANCE + round_number * 2) + side * (round_number * 3)
@@ -339,8 +378,8 @@ func _start_quarry() -> bool:
 	if y < -999 or not _world.is_loaded(Vector3i(start.x, y, start.z), 3):
 		return false
 	var origin := Vector3i(start.x, y, start.z)
-	if _quarry_blocked(origin, direction) or _world.is_built(origin + Vector3i.DOWN) or range(1, _stair_limit() + 1).any(func(step: int) -> bool:
-			return quarry_step_blocks(origin, direction, step).any(_is_spared)):
+	if _quarry_blocked(origin, direction) or _world.is_built(origin + Vector3i.DOWN) or range(1, _stair_limit() + _tunnel_steps + 1).any(func(step: int) -> bool:
+			return quarry_step_blocks(origin, direction, step, _stair_limit()).any(_is_spared)):
 		return false  # begänne auf einem Dach oder träfe ein Haus, eine Fackel, einen See; beim nächsten Mal andere Richtung
 	_quarry_origin = origin
 	_quarry_fails = 0

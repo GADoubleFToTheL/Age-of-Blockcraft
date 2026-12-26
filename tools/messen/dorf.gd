@@ -91,7 +91,8 @@ class Driver extends "res://_schau/helfer.gd":
 		var dauer: float = float(OS.get_environment("DAUER")) if OS.get_environment("DAUER") != "" else 90.0
 		var art: String = OS.get_environment("RAID")
 		var laden: bool = OS.get_environment("LADEN") != ""
-		if laden:  # Stand aus einem früheren Lauf weiterspielen (liegt schon im Benutzerordner)
+		if laden:  # LADEN=<Datei>: mit diesem Spielstand weiterspielen, zum Beispiel aus einem früheren Lauf mit SPEICHERN
+			DirAccess.make_dir_recursive_absolute(SaveGame.path(1).get_base_dir()); DirAccess.copy_absolute(OS.get_environment("LADEN"), SaveGame.path(1))
 			await _f(10); print("* Weiterspielen: ", _click("Weiterspielen"))
 			for i in 900:
 				await _f(2)

@@ -413,6 +413,12 @@ func test_quarry_steps_go_one_further_and_one_deeper() -> void:
 			seen[cell] = true
 
 
+## Ein Stollen: Am Fuß der Treppe geht es auf derselben Höhe geradeaus weiter.
+func test_a_tunnel_goes_on_level_at_the_foot_of_the_stairs() -> void:
+	var at := func(step: int) -> Vector3i: return Villager.quarry_step_blocks(Vector3i(5, 0, 2), Vector3i(1, 0, 0), step, 3)[2]
+	assert_array([2, 3, 4, 9].map(at)).is_equal([Vector3i(7, -2, 2), Vector3i(8, -3, 2), Vector3i(9, -3, 2), Vector3i(14, -3, 2)])
+
+
 func test_quarry_steps_leave_room_to_walk_up() -> void:
 	# Auf Stufe k stehend: vorne (Stufe k-1) Fußblock fest, darüber 2 frei, über dem Kopf frei -> springen.
 	var origin := Vector3i(0, 0, 0)

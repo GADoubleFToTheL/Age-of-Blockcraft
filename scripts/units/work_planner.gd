@@ -13,6 +13,7 @@ const REPAIR_LATER: float = 1.0e5  ## Blöcke, um die ein beschädigtes Haus wei
 var config: Dictionary
 var needs: Dictionary = {}  ## was dem Dorf für sein nächstes Vorhaben fehlt (Gegenstand -> Anzahl); geht vor dem Wunsch-Vorrat
 var known: Dictionary = {}  ## erkundete Spalte (Vector2i) -> [[Zelle (Vector3i), Blockname], ...], oberste Bodenblöcke
+var tunnels: int = 0  ## so viele Stollen hat das Dorf schon verteilt (nach dem Laden wieder von vorn: Fertige überspringt er)
 
 var _cursor: int = 0
 
