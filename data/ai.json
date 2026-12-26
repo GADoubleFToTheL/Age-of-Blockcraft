@@ -209,7 +209,7 @@
 				{ "research": "iron_tools" },
 				{ "research": "scaffolding" },
 				{ "research": "masonry" },
-				{ "research": "scribes" },
+				{ "research": "overseers" },
 				{ "build": "storehouse", "count": 7 },
 				{ "train": "spearman", "count": 3 },
 				{ "build": "watchtower" },
