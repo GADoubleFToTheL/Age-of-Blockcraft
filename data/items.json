@@ -782,7 +782,7 @@
 				"ammo": "arrow",
 				"damage": 26,
 				"cooldown": 2.2,
-				"automatic": false,
+				"automatic": true,
 				"range": 45,
 				"spread_degrees": 0.2,
 				"projectile_speed": 60.0,

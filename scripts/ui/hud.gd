@@ -220,6 +220,7 @@ static func about_text(data: Dictionary, items: Dictionary, village: Village = n
 		"points": roundi((points if village == null else village.stat("research_speed", points)) * 60.0), "range": roundi(float(data.get("attack_range", 0.0))),
 		"input": BuildMode.cost_text(work.get("input", {}), items), "output": BuildMode.cost_text(work.get("output", {}), items),
 		"or": BuildMode.cost_text(work.get("or", {}), items), "keep": BuildMode.cost_text(work.get("keep", {}), items),
+		"near_camp": int(data.get("near_camp", 0)),
 		"seconds": roundi(float(work.get("seconds", 0.0)))})
 
 

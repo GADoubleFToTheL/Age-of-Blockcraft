@@ -20,6 +20,7 @@ const SITE_STEP: int = 5  ## Raster der Bauplätze ums Hauptlager
 const POST_RADIUS: float = 4.0  ## so nah an der Dorfmitte steht der Anführer, wenn nichts los ist: Von außerhalb seines Schutzkreises (34) trifft ihn dort kein Bogen (30)
 const FOLLOW_UP: int = 3  ## in Gruppen ab so vielen ziehen neue Soldaten dem Sturm auf ein Portal nach
 const RAID_PAUSES: float = 3.0  ## so viele Pausen ("pause" bei "attack") dauert ein Angriff höchstens
+const AWAY: float = 64.0  ## ab so weit von der Dorfmitte hält ein Soldat sein Gelände selbst geladen: Das des Dorfes endet bei 96 ("village_view_distance")
 const LET_GO: float = 1.5  ## so viele Umkreise ("defend_radius") von der Dorfmitte weg lassen die Wachen einen Eindringling laufen
 
 var village: Village
@@ -471,7 +472,10 @@ func _command_soldiers(more_coming: bool) -> void:
 	var home: Array[Villager] = []  # Soldaten im Dorf, die gerade nicht kämpfen
 	for node: Node3D in village.units:
 		var soldier := node as Villager
-		if not soldier.can_fight() or soldier in village.raid:
+		if not soldier.can_fight():
+			continue
+		_take_ground_along(soldier)
+		if soldier in village.raid:
 			continue
 		if not soldier.is_attacking():
 			home.append(soldier)
@@ -516,8 +520,6 @@ func _command_soldiers(more_coming: bool) -> void:
 	if _time < _next_attack or size <= 0 or foes.is_empty():
 		return
 	# Angriff: zuerst das nächste Gebäude des Gegners (von der eigenen Dorfmitte aus), sonst was es gibt.
-	# shortcut: liegt das Ziel in nicht geladenem Gelände (Figur ohne Lager weit weg), warten die Soldaten am Rand;
-	# bei Bedarf einen Welt-Anker mit dem Trupp mitführen.
 	var buildings: Array[Node3D] = []
 	for other: Village in village.enemies:
 		buildings.append_array(other.buildings)
@@ -533,11 +535,27 @@ func _command_soldiers(more_coming: bool) -> void:
 		soldier.order_attack(first)
 
 
-## Das Spiel ist gegen dieses Volk gewonnen: Es plant nicht mehr, und wer gerade angreift, kehrt um.
+## Wer sein Dorf weit hinter sich lässt, nimmt ein Stück geladenes Gelände mit (nur Kollision). Sonst bliebe er am Rand stehen, wo weder ein
+## Hauptlager noch die Figur das Gelände hält, auch auf dem Heimweg.
+func _take_ground_along(soldier: Node3D) -> void:
+	if soldier.has_node(^"Ground") or soldier.global_position.distance_to(center) < AWAY:
+		return
+	var anchor := VoxelViewer.new()
+	anchor.name = "Ground"
+	anchor.view_distance = 48
+	anchor.view_distance_vertical_ratio = 2.0  # so hoch und tief wie ein Dorf: siehe WorldAccess._is_held
+	anchor.requires_visuals = false
+	soldier.add_child(anchor)
+
+
+## Das Spiel ist gegen dieses Volk gewonnen: Es plant nicht mehr, wer gerade angreift, kehrt um, und sein Portal erlischt.
 func give_up() -> void:
 	set_process(false)
 	_turn_back()
 	_dismiss_leader()
+	for building: Building in village.buildings:
+		if building.portal != null:
+			building.portal.stop()
 
 
 ## Ohne Lager und nach dem Sieg hielte den Anführer nichts mehr im Dorf: Er ist weg, statt der Figur bis nach Hause nachzulaufen.

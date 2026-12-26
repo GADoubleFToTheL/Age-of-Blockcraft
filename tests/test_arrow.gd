@@ -68,6 +68,22 @@ func test_arrow_flies_then_damages() -> void:
 	assert_bool(arrow.is_queued_for_deletion()).is_true()
 
 
+## Dicht vor der Kamera ist ein fremdes Geschoss unsichtbar: Nachts füllte es für ein Bild den halben Schirm. Treffen kann es trotzdem.
+func test_a_shot_vanishes_right_before_the_eye() -> void:
+	var camera: Camera3D = auto_free(Camera3D.new())
+	add_child(camera)
+	camera.make_current()
+	camera.global_position = Vector3(10, 0.85, 0)
+	var target: Villager = _unit(Village.new(5), TARGET, Vector3(10, 0, 0))
+	var arrow: Arrow = Arrow.shoot(self, Vector3(0, 0.85, 0), target, 6.0, ARCHER["ranged"], null)
+	arrow._process(0.25)
+	assert_bool(arrow.visible).is_true()
+	arrow._process(0.2)
+	assert_bool(arrow.visible).is_false()
+	arrow._process(0.1)
+	assert_float(target.health).is_equal(20.0)
+
+
 func test_moving_target_dodges_building_does_not() -> void:
 	var target: Villager = _unit(Village.new(5), TARGET, Vector3(10, 0, 0))
 	var arrow: Arrow = Arrow.shoot(self, Vector3(0, 0.85, 0), target, 6.0, ARCHER["ranged"], null)

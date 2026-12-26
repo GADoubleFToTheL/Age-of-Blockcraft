@@ -9,6 +9,7 @@ extends Node3D
 
 const MODEL_LENGTH: float = 0.6  ## so lang ist ein Geschoss mit eigenem Modell ("model"), wenn "length" nichts anderes sagt
 const PUFFS: float = 1.5  ## Rakete und Feuerkugel: alle so viele Blöcke ein Rauchwölkchen
+const EYE: float = 3.5  ## so nah vor der Kamera sieht man kein fremdes Geschoss: Nachts wäre jedes ein Blitz (WCAG 2.3.1)
 
 var hidden: float = 1.0  ## so weit fliegt der eigene Schuss unsichtbar: sonst hinge er riesig neben der Waffe vor der Kamera
 
@@ -136,6 +137,8 @@ func _process(delta: float) -> void:
 		_fly_free(minf(step, left), step >= left)
 	elif global_position.distance_to(_aim) > step:
 		global_position = global_position.move_toward(_aim, step)
+		var camera: Camera3D = get_viewport().get_camera_3d()
+		visible = camera == null or camera.global_position.distance_to(global_position) > EYE
 	else:
 		global_position = _aim
 		_land(_target if Combat.is_alive(_target) and hits(_aim, Combat.box_of(_target), _hit_radius) else null)
