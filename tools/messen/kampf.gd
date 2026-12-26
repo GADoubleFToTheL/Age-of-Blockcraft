@@ -15,6 +15,10 @@ class Driver extends "res://_schau/helfer.gd":
 	const LAGEN := [
 		{"n": "Min 20 4K allein", "l": 3, "waffe": "stone_sword", "r": "", "f": {"clubman": 4}, "e": {}, "x": 3},
 		{"n": "Min 20 4K mit 2 K", "l": 3, "waffe": "stone_sword", "r": "", "f": {"clubman": 4}, "e": {"clubman": 2}, "x": 3, "alle": true},
+		{"n": "Falken Min 26 2K+3St allein", "l": 3, "waffe": "stone_sword", "r": "", "f": {"clubman": 2, "slinger": 3}, "e": {}, "x": 3},
+		{"n": "Falken Min 26 2K+3St mit 2 K", "l": 3, "waffe": "stone_sword", "r": "", "f": {"clubman": 2, "slinger": 3}, "e": {"clubman": 2}, "x": 3, "alle": true},
+		{"n": "Köhler Min 31 1K+3S allein", "l": 4, "waffe": "bronze_sword", "r": "", "f": {"clubman": 1, "spearman": 3}, "e": {}, "x": 3},
+		{"n": "Köhler Min 31 1K+3S mit 2 K", "l": 4, "waffe": "bronze_sword", "r": "", "f": {"clubman": 1, "spearman": 3}, "e": {"clubman": 2}, "x": 3, "alle": true},
 		{"n": "Min 45: 9 K, Bronze, eigene: 5 Speere", "l": 5, "waffe": "bronze_sword", "r": "bronze_armor", "f": {"clubman": 9}, "e": {"spearman": 5}, "x": 3, "alle": true},
 		{"n": "Min 59: 11 K + 2 Sp, Eisen, eigene: 4 Sp + 3 Schw", "l": 6, "waffe": "iron_sword", "r": "iron_armor", "f": {"clubman": 11, "spearman": 2}, "e": {"spearman": 4, "swordsman": 3}, "x": 3, "alle": true},
 		{"n": "Min 68: 12 K + 3 Sp + 3 P, Eisen, eigene: 4 Sp + 6 Schw", "l": 7, "waffe": "iron_sword", "r": "iron_armor", "f": {"clubman": 12, "spearman": 3, "pistoleer": 3}, "e": {"spearman": 4, "swordsman": 6}, "x": 3, "alle": true},

@@ -661,7 +661,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 | Es ziehen los | die ältesten Soldaten | die ältesten Soldaten | die neuesten Soldaten |
 | Soldaten am Ende (höchstens) | 12 Keulen, 6 Speere, 5 Schwerter, 4 Ritter, 3 Raketen | 8 Bögen, 7 Armbrüste, 5 Schleudern, 4 Keulen, 3 Maschinengewehre, 2 Ritter | 8 Pistolen, 6 Keulen, 5 Maschinengewehre, 4 Raketen, 4 Ritter, 3 Speere |
 | Türme | 2 Wachtürme, Burg | 4 Wachtürme, Burg | 1 Wachturm, Burg |
-| Eins von beiden | Vorarbeiter, Feldherren, Rekruten | Schreiber, Wächter, Garde | Schreiber, Feldherren, Garde |
+| Eins von beiden | Vorarbeiter, Feldherren, Rekruten | Schreiber, Wächter, Garde | Vorarbeiter, Feldherren, Garde |
 | Pulverzeit frühestens | 58 min | 58 min | 47 min |
 
 - Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch der Lebensbalken (`"color"`): Kohlschwarz wäre dort nachts nicht zu sehen. Das
