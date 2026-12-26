@@ -173,6 +173,8 @@ func test_every_tile_and_every_text_fits(language: String, _test_parameters := [
 			var tile: PictureButton = tree._tiles[id]
 			var inside: Vector2 = tile.get_children().filter(func(part: Node) -> bool: return part is BoxContainer)[0].get_combined_minimum_size()
 			assert_vector(inside + Vector2.ONE * 2.0 * PictureButton.INSET).override_failure_message("%s: %s von %s" % [id, inside, tile.size]).is_less_equal(tile.size)
+			assert_bool(tile.title.get_global_rect().intersects(tile._badge.get_global_rect())).override_failure_message(
+				"„%s“ läuft unter das Schloss" % tile.title.atr(tile.title.text)).is_false()
 			tree._point_at(id)
 			assert_int(tree._info.get_line_count()).override_failure_message(tree._info.text).is_less_equal(2)
 

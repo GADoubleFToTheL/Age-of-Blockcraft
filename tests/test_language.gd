@@ -50,7 +50,7 @@ func test_the_tool_finds_each_mistake() -> void:
 	var good: String = "msgid \"Speichern\"\nmsgstr \"Save\"\n\nmsgid \"Sand\"\nmsgstr \"Silt\"\n\n"
 	FileAccess.open(PART, FileAccess.WRITE).store_string(good)
 	assert_str(_tool(["--pruefen", ProjectSettings.globalize_path(PART)])).is_empty()
-	var content: String = good + good + "msgctxt \"controls\"\nmsgid \"Leer\"\nmsgstr \"Spacebar\"\n\n"
+	var content: String = good + good + "msgctxt \"Kurzname\"\nmsgid \"Leer\"\nmsgstr \"Spacebar\"\n\n"
 	for row: Array in mistakes:
 		content += "msgid \"%s\"\nmsgstr \"%s\"\n\n" % row.slice(0, 2)
 	FileAccess.open(PART, FileAccess.WRITE).store_string(content)
@@ -132,16 +132,22 @@ func test_switching_in_the_start_screen_works_at_once() -> void:
 
 
 ## Im laufenden Spiel ist die Zeile zu sehen, aber gesperrt: Die Welt hat ihre Texte beim Laden übersetzt.
-func test_the_language_is_locked_in_a_running_game() -> void:
+func test_the_language_is_locked_in_a_running_game(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
 	for in_game: bool in [true, false]:
 		var window: SettingsWindow = auto_free(SettingsWindow.new())
+		window.theme = WindowFrame.look()
 		window._focus = Control.FOCUS_NONE if in_game else Control.FOCUS_ALL
 		add_child(window)
 		var buttons: Array = window.find_children("*", "Button", true, false).filter(func(button: Button) -> bool: return button.text in ["Deutsch", "English"])
 		assert_int(buttons.size()).is_equal(2)
 		for button: Button in buttons:
 			assert_bool(button.mouse_filter == Control.MOUSE_FILTER_IGNORE).is_equal(in_game)
-		assert_bool(_shown(window).has("Umstellen geht im Startbildschirm")).is_equal(in_game)
+		var hint: Array = window.find_children("*", "Label", true, false).filter(func(label: Label) -> bool: return label.text == "Umstellen im Startbildschirm")
+		assert_int(hint.size()).is_equal(1 if in_game else 0)
+		if in_game:
+			await get_tree().process_frame
+			assert_int((hint[0] as Label).get_line_count()).override_failure_message("„%s“ braucht mehr als zwei Zeilen" % tr(hint[0].text)).is_less_equal(2)
 
 
 func test_numbers_and_days_follow_the_language() -> void:
@@ -152,12 +158,15 @@ func test_numbers_and_days_follow_the_language() -> void:
 	english.add_message("$1.$2.$3", "$3-$2-$1", "Datum")
 	english.add_message("Splitter", "shard")
 	english.add_message("Splitter", "shards", "Mehrzahl")
+	english.add_message("Pos1", "Home", "controls")
+	english.add_message("Pos1", "Hom.", "Kurzname")
 	var real: Translation = load(Pseudo.TABLE)
 	TranslationServer.remove_translation(real)
 	TranslationServer.add_translation(english)
 	TranslationServer.set_locale("en")
 	assert_array([GameData.decimal("3.5"), GameData.decimal("3.0"), GameData.dated("24.12.2026 14:03")]).is_equal(["3.5", "3", "2026-12-24 14:03"])
 	assert_dict(GameData._translated({"id": "wood", "counted": ["Splitter", "Splitter"]}, "items")).is_equal({"id": "wood", "counted": ["shard", "shards"]})
+	assert_dict(GameData._translated({"name": "Pos1", "short": "Pos1"}, "controls")).is_equal({"name": "Home", "short": "Hom."})
 	TranslationServer.remove_translation(english)
 	TranslationServer.add_translation(real)
 

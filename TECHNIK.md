@@ -208,8 +208,9 @@ Textdatei). Was dort leer ist oder fehlt, erscheint auf Deutsch.
   statischen Funktionen nicht). Auch um einzelne kleine Wörter gehört `say`, sonst hält das Werkzeug sie für eine Kennung. Ganze Sätze mit Platzhaltern, keine
   aneinandergeklebten Stücke: Auf Englisch stehen die Wörter anders. Was fehlt, meldet `tests/test_language.gd`.
 - **Ein Wort, zwei Bedeutungen:** `GameData.say("Punkt", "Zusatz")` gibt ihm einen eigenen Eintrag (`msgctxt`). `data/controls.json` hat für alles den Zusatz „controls“,
-  denn „Ende“ und „Punkt“ sind dort Tasten. Heißen Einzahl und Mehrzahl in `"counted"` gleich, bekommt die zweite den Zusatz „Mehrzahl“. Was ein Wort meint, das allein
-  nicht zu verstehen ist, steht in `HINTS` in `tools/texte.py` und damit in `en.po` über dem Eintrag.
+  denn „Ende“ und „Punkt“ sind dort Tasten, und für jedes `"short"` den Zusatz „Kurzname“: „Home“ passt nicht ins kleine Kästchen. Heißen Einzahl und Mehrzahl in
+  `"counted"` gleich, bekommt die zweite den Zusatz „Mehrzahl“. Was ein Wort meint, das allein nicht zu verstehen ist, steht in `HINTS` in `tools/texte.py` und damit
+  in `en.po` über dem Eintrag.
 - **Ein neues Feld mit Text in `data/`** kommt in `FIELDS` in `tools/texte.py`. Kein Text darf wie eine Kennung heißen, `load_json` übersetzte sie mit.
 - **Zweimal übersetzen schadet:** Was schon englisch ist, schlägt Godot beim Anzeigen noch einmal nach. Darum darf kein englischer Text zugleich ein deutscher Schlüssel
   sein, der anders übersetzt wird. Das prüft `texte.py`, dazu Platzhalter, Leerzeichen am Rand, gerade Anführungszeichen, Namen aus anderen Spielen und die Länge der Tasten.

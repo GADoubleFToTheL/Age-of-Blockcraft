@@ -818,9 +818,9 @@ msgstr ""
 msgid "Alle Tasten sind wieder wie am Anfang."
 msgstr ""
 
-#. Satz
+#. Wort · steht im laufenden Spiel neben der gesperrten Sprachwahl, zwei Zeilen zu je etwa 15 Zeichen
 #. scripts/ui/settings_window.gd: _build_general
-msgid "Umstellen geht im Startbildschirm"
+msgid "Umstellen im Startbildschirm"
 msgstr ""
 
 #. Titel · Überschrift: die Anzeige auf dem Bildschirm
@@ -4542,9 +4542,9 @@ msgctxt "controls"
 msgid "Mausrad hoch"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Mouse 4.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Rad+"
 msgstr ""
 
@@ -4554,9 +4554,9 @@ msgctxt "controls"
 msgid "Mausrad runter"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Mouse 5.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Rad-"
 msgstr ""
 
@@ -4566,9 +4566,9 @@ msgctxt "controls"
 msgid "Mausrad links"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Mouse 6.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Rad<"
 msgstr ""
 
@@ -4578,9 +4578,9 @@ msgctxt "controls"
 msgid "Mausrad rechts"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Mouse 7.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Rad>"
 msgstr ""
 
@@ -4602,9 +4602,9 @@ msgctxt "controls"
 msgid "Leertaste"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Space.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Leer"
 msgstr ""
 
@@ -4632,9 +4632,9 @@ msgctxt "controls"
 msgid "Eingabe"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Enter.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Eing"
 msgstr ""
 
@@ -4644,9 +4644,9 @@ msgctxt "controls"
 msgid "Rücktaste"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Backspace.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Rück"
 msgstr ""
 
@@ -4662,9 +4662,9 @@ msgctxt "controls"
 msgid "Umschalt"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Shift.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Ums"
 msgstr ""
 
@@ -4686,9 +4686,9 @@ msgctxt "controls"
 msgid "Feststelltaste"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.CapsLock.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Fest"
 msgstr ""
 
@@ -4710,9 +4710,9 @@ msgctxt "controls"
 msgid "Rollen"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.ScrollLock.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Roll"
 msgstr ""
 
@@ -4722,9 +4722,9 @@ msgctxt "controls"
 msgid "Druck"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Print.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Dru."
 msgstr ""
 
@@ -4734,9 +4734,9 @@ msgctxt "controls"
 msgid "Pause"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Pause.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Paus"
 msgstr ""
 
@@ -4746,9 +4746,9 @@ msgctxt "controls"
 msgid "Menütaste"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Menu.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Men."
 msgstr ""
 
@@ -4764,9 +4764,9 @@ msgctxt "controls"
 msgid "Pfeil hoch"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Up.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Auf"
 msgstr ""
 
@@ -4776,9 +4776,9 @@ msgctxt "controls"
 msgid "Pfeil runter"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Down.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Ab"
 msgstr ""
 
@@ -4788,9 +4788,9 @@ msgctxt "controls"
 msgid "Pfeil links"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Left.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Li."
 msgstr ""
 
@@ -4800,27 +4800,45 @@ msgctxt "controls"
 msgid "Pfeil rechts"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Right.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Re."
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
 #. data/controls.json: keys.Insert.name
 msgctxt "controls"
 msgid "Einfg"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
+#. data/controls.json: keys.Insert.short
+msgctxt "Kurzname"
+msgid "Einfg"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
 #. data/controls.json: keys.Delete.name
 msgctxt "controls"
 msgid "Entf"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
+#. data/controls.json: keys.Delete.short
+msgctxt "Kurzname"
+msgid "Entf"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
 #. data/controls.json: keys.Home.name
 msgctxt "controls"
+msgid "Pos1"
+msgstr ""
+
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
+#. data/controls.json: keys.Home.short
+msgctxt "Kurzname"
 msgid "Pos1"
 msgstr ""
 
@@ -4836,9 +4854,9 @@ msgctxt "controls"
 msgid "Bild hoch"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.PageUp.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Bild+"
 msgstr ""
 
@@ -4848,9 +4866,9 @@ msgctxt "controls"
 msgid "Bild runter"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.PageDown.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "Bild-"
 msgstr ""
 
@@ -4944,9 +4962,9 @@ msgctxt "controls"
 msgid "Num ,"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · Komma auf dem Ziffernblock, auf einer US-Tastatur ein Punkt · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · Komma auf dem Ziffernblock, auf einer US-Tastatur ein Punkt · höchstens 5 Zeichen
 #. data/controls.json: keys.Kp Period.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "N,"
 msgstr ""
 
@@ -4956,9 +4974,9 @@ msgctxt "controls"
 msgid "Num Eingabe"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. Taste · Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit · höchstens 5 Zeichen
 #. data/controls.json: keys.Kp Enter.short
-msgctxt "controls"
+msgctxt "Kurzname"
 msgid "NE"
 msgstr ""
 

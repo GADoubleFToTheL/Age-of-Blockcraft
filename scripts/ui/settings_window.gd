@@ -132,7 +132,7 @@ func _build_general() -> void:
 	_page.add_child(columns)
 	var left: VBoxContainer = _add_column(columns, 10)
 	var language: HBoxContainer = _choice("language", "locale", ["Deutsch", "English"])
-	_add_row(left, "Sprache / Language", language, "Umstellen geht im Startbildschirm" if _focus == FOCUS_NONE else "")
+	_add_row(left, "Sprache / Language", language, "Umstellen im Startbildschirm" if _focus == FOCUS_NONE else "")
 	for button: Button in language.get_children() if _focus == FOCUS_NONE else []:  # die Welt hat ihre Texte schon beim Laden übersetzt
 		button.mouse_filter = MOUSE_FILTER_IGNORE
 		button.modulate.a = 0.55

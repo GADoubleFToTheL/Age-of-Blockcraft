@@ -26,6 +26,7 @@ PART_OF = [  # der erste Treffer zählt, alles andere gehört zu Teil 1
 CONTEXTS = {  # msgctxt -> was ein Übersetzer dazu wissen muss
 	"controls": "Taste oder Eingabe, Seite „Steuerung“",
 	"Mehrzahl": "hier die Mehrzahl, ohne diesen Zusatz die Einzahl",
+	"Kurzname": "Aufschrift der Taste im kleinen Kästchen einer Fähigkeit. „Enter“ und „PgUp“ passen gerade noch, „Space“, „Home“, „Down“ und „Pause“ sind zu breit",
 	"Dezimalzeichen": "Zeichen zwischen den ganzen und den Bruchteilen einer Zahl",
 	"Datum": "$1 = Tag, $2 = Monat, $3 = Jahr"}
 
@@ -44,9 +45,9 @@ HINTS = {"Bild": "Überschrift: die Anzeige auf dem Bildschirm", "Ton": "Übersc
 	"Schütze": "Klasse mit Bogen und Schusswaffen", "Vorbild": "Verbesserung: Der Arbeitsrausch wirkt auch auf die Leute ringsum", "Sparsam": "Verbesserung: Schüsse kosten seltener Munition",
 	"Pulver": "Überschrift über den Rezepten mit Schießpulver", "Stock": "Holzstock zum Herstellen", "Erde": "der Block, nicht der Planet", "Pflaster": "gepflasterter Boden",
 	"Glück": "Verzauberung: mehr Ausbeute", "Grundlagen": "Überschrift über den einfachsten Rezepten", "Tor": "im Zaun oder in der Mauer", "Menü": "Überschrift nach Esc im Spiel",
-	"Verloren": "die Partie", "Gewonnen!": "die Partie", "Ab %s": "%s = ein Zeitalter, davor geht es noch nicht", "Zufall": "steht im leeren Eingabefeld: irgendeine Zahl der Welt",
+	"Umstellen im Startbildschirm": "steht im laufenden Spiel neben der gesperrten Sprachwahl, zwei Zeilen zu je etwa 15 Zeichen", "Verloren": "die Partie", "Gewonnen!": "die Partie", "Ab %s": "%s = ein Zeitalter, davor geht es noch nicht", "Zufall": "steht im leeren Eingabefeld: irgendeine Zahl der Welt",
 	"controls:^": "die Taste links neben der 1, auf einer US-Tastatur steht dort `", "controls:´": "die zweite Taste rechts neben der 0, auf einer US-Tastatur steht dort =",
-	"controls:N,": "Komma auf dem Ziffernblock, auf einer US-Tastatur ein Punkt", "controls:Num ,": "Komma auf dem Ziffernblock, auf einer US-Tastatur ein Punkt"}
+	"Kurzname:N,": "Komma auf dem Ziffernblock, auf einer US-Tastatur ein Punkt", "controls:Num ,": "Komma auf dem Ziffernblock, auf einer US-Tastatur ein Punkt"}
 KEYS = {"^", "´", "N,"}  # Zeichen auf deutschen Tasten, für die es auf Englisch ein anderes gibt
 
 # data/*.json: Feld -> Art. Ein Feld, das nach Text aussieht und hier fehlt, meldet --pruefen.
@@ -184,7 +185,7 @@ def data_texts(path, wrong, names):
 				many = i == 1 and len(value) == 2 and value[0] == value[1] and isinstance(child, str)
 				yield from walk(child, trail + [i] + (["Mehrzahl"] if many else []))
 		elif isinstance(value, str):
-			context = "Mehrzahl" if trail[-1] == "Mehrzahl" else name if name in OWN_CONTEXT else ""
+			context = "Mehrzahl" if trail[-1] == "Mehrzahl" else "Kurzname" if trail[-1] == "short" else name if name in OWN_CONTEXT else ""
 			keys = [key for key in trail if isinstance(key, str) and key != "Mehrzahl"]
 			field = "together" if keys[0] == "together" else "short" if name == "controls" and keys[0] == "keys" and "short" not in data["keys"][keys[1]] else keys[-1]
 			where = "%s: %s" % (path, ".".join(str(key) for key in trail if key != "Mehrzahl"))

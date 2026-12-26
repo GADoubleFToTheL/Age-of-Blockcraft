@@ -52,14 +52,15 @@ static func dated(text: String) -> String:
 
 
 ## Übersetzt jeden Text, der in der Tabelle steht, auch mit dem Namen der Datei als Zusatz. Kennungen stehen nicht darin, das prüft
-## tools/texte.py. Heißen Einzahl und Mehrzahl auf Deutsch gleich („Splitter“), hat die zweite den Zusatz „Mehrzahl“.
+## tools/texte.py. Heißen Einzahl und Mehrzahl auf Deutsch gleich („Splitter“), hat die zweite den Zusatz „Mehrzahl“, und "short" hat immer
+## den Zusatz „Kurzname“: „Pos1“ heißt auf Englisch „Home“, und das passt nicht ins kleine Kästchen.
 static func _translated(value: Variant, context: String) -> Variant:
 	if value is String:
 		var own: String = say(value, context)
 		return say(value) if own == value else own
 	if value is Dictionary:
 		for key: Variant in value:
-			value[key] = _translated(value[key], context)
+			value[key] = _translated(value[key], "Kurzname" if str(key) == "short" else context)
 	elif value is Array:
 		var same: bool = value.size() == 2 and value[0] is String and value[1] is String and value[0] == value[1]
 		for i: int in value.size():
