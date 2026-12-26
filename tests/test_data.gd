@@ -843,11 +843,13 @@ func test_building_blocks_are_made_anywhere_and_come_back() -> void:
 
 ## Liegt jeder ausgelieferten Fassung bei: Sie muss nennen, was im Programm steckt.
 func test_licence_file_names_every_part() -> void:
-	var text: String = FileAccess.get_file_as_string(MainMenu.LICENSES)
-	for part: String in ["=== Mitwirkende ===", "=== Godot Engine ===", "godot_voxel", "LZ4", "FastNoise2", "FastNoise Lite", "meshoptimizer", "SQLite", "Kenney", "RandomMind", "Grenze", "Signika"]:
-		assert_str(text).contains(part)
+	assert_str(FileAccess.get_file_as_string(MainMenu.LICENSES["de"])).contains("=== Mitwirkende ===")
 	var credits: String = FileAccess.get_file_as_string("res://CREDITS.md").get_slice("## Töne und Musik (CC0)", 1).get_slice("\n## ", 0)
 	var pages: Array[RegExMatch] = RegEx.create_from_string("opengameart\\.org/content/([a-z0-9-]+)|\\| ([a-z0-9-]+) \\|\\n").search_all(credits)
 	assert_int(pages.size()).is_greater(20)
-	for page: RegExMatch in pages:
-		assert_str(text).contains(page.get_string(1) + page.get_string(2))
+	for file: String in MainMenu.LICENSES.values():  # je Sprache eine
+		var text: String = FileAccess.get_file_as_string(file)
+		for part: String in ["=== Godot Engine ===", "godot_voxel", "LZ4", "FastNoise2", "FastNoise Lite", "meshoptimizer", "SQLite", "Kenney", "RandomMind", "Grenze", "Signika"]:
+			assert_str(text).contains(part)
+		for page: RegExMatch in pages:
+			assert_str(text).contains(page.get_string(1) + page.get_string(2))

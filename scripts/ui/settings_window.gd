@@ -131,6 +131,11 @@ func _build_general() -> void:
 	columns.add_theme_constant_override("separation", 24)
 	_page.add_child(columns)
 	var left: VBoxContainer = _add_column(columns, 10)
+	var language: HBoxContainer = _choice("language", "locale", ["Deutsch", "English"])
+	_add_row(left, "Sprache / Language", language, "Umstellen geht im Startbildschirm" if _focus == FOCUS_NONE else "")
+	for button: Button in language.get_children() if _focus == FOCUS_NONE else []:  # die Welt hat ihre Texte schon beim Laden übersetzt
+		button.mouse_filter = MOUSE_FILTER_IGNORE
+		button.modulate.a = 0.55
 	_add_heading(left, "Bild")
 	_add_row(left, "Vollbild", _choice("display", "fullscreen", ["An", "Aus"]), "auch mit F11")
 	_add_row(left, "Größe der Oberfläche", _choice("display", "ui_scale", ["80 %", "90 %", "100 %", "110 %"]))
@@ -220,7 +225,7 @@ func _add_key(row: HBoxContainer, action: String, small: bool = false) -> Contro
 	key.theme_type_variation = &"KeyButton"
 	_updates.append(func(_settings: Dictionary) -> void:
 		var waits: bool = action == _waiting
-		var double: String = "" if not Controls.is_double(action) else " !" if small else " (doppelt)"
+		var double: String = "" if not Controls.is_double(action) else " !" if small else GameData.say(" (doppelt)")
 		key.text = ("…" if small else "Taste drücken …") if waits \
 			else Controls.text_of(action, "short" if small or not double.is_empty() else "name") + double
 		key.set_pressed_no_signal(waits)
@@ -282,7 +287,7 @@ func _slider(section: String, key: String, format: String, factor: float = 1.0) 
 	_updates.append(func(settings: Dictionary) -> void:
 		var value: float = settings["sound" if section == "volume" else section][key] * factor
 		slider.set_value_no_signal(value)
-		number.text = format % roundi(value))
+		number.text = GameData.say(format) % roundi(value))
 	return row
 
 

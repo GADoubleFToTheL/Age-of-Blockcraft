@@ -11,6 +11,7 @@ const SCREEN_FPS: float = -1.0  ## so viele Bilder je Sekunde, wie der Bildschir
 const UNLIMITED_FPS: float = 0.0
 ## Was der Spieler einstellen darf, je Abschnitt der Datei: eine Auswahl oder ein Bereich. Steht dort etwas anderes, gilt die Vorgabe.
 const CHOICES: Dictionary = {
+	"language": {"locale": ["de", "en", "auto"]},  # "auto": wie der PC, siehe over
 	"display": {"fullscreen": [true, false], "ui_scale": [0.8, 0.9, 1.0, 1.1], "fov": {"from": 60.0, "to": 90.0},
 		"night_brightness": {"from": 0.7, "to": 2.0}, "guide": [true, false]},
 	"mouse": {"sensitivity": {"from": 0.05, "to": 2.0}, "invert": [true, false]},
@@ -26,6 +27,7 @@ static var path: String = "user://options.cfg"  ## Tests schreiben woanders hin
 static var _node: Options
 static var _unsaved: Dictionary = {}  ## Abschnitt -> Name -> Wert als Text, noch nicht in der Datei; null = wieder die Vorgabe
 static var _fullscreen: bool = true  ## so startet das Spiel (project.godot)
+static var _system: String = language_of(TranslationServer.get_locale())  ## Sprache des PCs, gelesen vor dem ersten Umstellen
 
 var _save_in: float = 0.0
 
@@ -37,9 +39,14 @@ static func start(tree: SceneTree) -> Options:
 		_node.process_mode = Node.PROCESS_MODE_ALWAYS  # F11 und das Speichern auch im Esc-Menü
 		tree.root.add_child.call_deferred(_node)  # beim Start ist die Wurzel noch beschäftigt
 		var settings: Dictionary = GameData.load_game(GameData.SETTINGS_PATH)
-		for section: String in ["display", "graphics", "keys"]:
+		for section: String in ["language", "display", "graphics", "keys"]:
 			_apply(section, settings)
 	return _node
+
+
+## Deutsch bleibt Deutsch, auch in Österreich und der Schweiz. Für alle anderen gibt es bisher nur Englisch.
+static func language_of(locale: String) -> String:
+	return "de" if locale.begins_with("de") else "en"
 
 
 ## Legt die Werte des Spielers über die Vorgaben: erst die Grafik-Stufe, dann, was er einzeln eingestellt hat. "preset" und "name" bei
@@ -59,6 +66,8 @@ static func over(settings: Dictionary) -> Dictionary:
 			values[key] = value
 			if section == "graphics" and key != "max_fps":  # die Bildrate gehört zu keiner Stufe
 				graphics.merge({"preset": "", "name": "Eigene Werte"}, true)
+	if settings["language"]["locale"] == "auto":
+		settings["language"]["locale"] = _system
 	return settings
 
 
@@ -179,6 +188,9 @@ static func _announce(section: String) -> void:
 static func _apply(section: String, settings: Dictionary) -> void:
 	var window: Window = (Engine.get_main_loop() as SceneTree).root
 	match section:
+		"language":
+			TranslationServer.set_locale(settings["language"]["locale"])
+			Controls._data = {}  # die Namen der Tasten liest es dann neu, in der neuen Sprache
 		"display":
 			window.content_scale_factor = settings["display"]["ui_scale"]
 			if settings["display"]["fullscreen"] != _fullscreen:

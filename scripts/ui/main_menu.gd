@@ -8,7 +8,7 @@ const WORLD_SCENE: String = "res://scenes/world.tscn"
 const SMALLEST_WINDOW := Vector2i(960, 540)  ## dort ist die Schrift noch 12 Bildpunkte hoch
 const DIMMED: float = 0.45  ## so hell ist das Dorf hinter dem Ladebild noch
 const CARD_SIZE := Vector2i(190, 190)  ## Bild einer Klasse; fünf nebeneinander passen in die kleinste Bildbreite
-const LICENSES: String = "res://assets/lizenzen.txt"
+const LICENSES: Dictionary[String, String] = {"de": "res://assets/lizenzen.txt", "en": "res://assets/texte/lizenzen_en.txt"}
 const LEFT: float = 56.0  ## dort beginnen Schriftzug und Knöpfe der ersten Seite
 const LETTERING := Vector2(520, 96)  ## größer wird der Schriftzug nicht
 const BUTTON := Vector2(320, 44)
@@ -17,6 +17,7 @@ const CHOICE_WIDTH: float = 230.0  ## linke Spalte der Seiten mit Spielmodus und
 const FAILED: String = "Das hat nicht geklappt. Starte den PC neu und versuch es noch einmal."
 const CHANGED: String = "Auf dem Platz hat sich gerade etwas geändert. Oben steht, was jetzt da ist."
 
+var _language: String  ## in dieser Sprache sind sie gelesen:
 var _modes: Dictionary
 var _difficulties: Dictionary
 var _classes: Dictionary
@@ -48,9 +49,7 @@ func _ready() -> void:
 	Sounds.surround("")
 	theme = WindowFrame.look()
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_modes = GameData.load_json(GameData.MODES_PATH)
-	_difficulties = GameData.load_json(GameData.DIFFICULTIES_PATH)
-	_classes = GameData.load_json(GameData.CLASSES_PATH).get("classes", {})
+	_read_data()
 	_block_names = WorldAccess.block_names(GameData.load_json(GameData.BLOCKS_PATH))
 	_cloth = Color.html(String(GameData.load_json(GameData.PLAYER_PATH).get("cloth", "#ffffff")))
 	add_child(backdrop())
@@ -72,7 +71,10 @@ func _ready() -> void:
 		if _stage != null:
 			_stage.running = open
 		_panel.shade.visible = not open
-		if open:
+		if open and _language != TranslationServer.get_locale():
+			_read_data()
+			_show_home()
+		elif open:
 			_focus_first(_home))
 	_show_home()
 	# „Noch eine Partie“ im Siegfenster: gleich zur Klasse, auf dem ersten leeren Platz, sonst auf dem der letzten Partie
@@ -81,6 +83,14 @@ func _ready() -> void:
 	var slot: int = _empty_slot(GameSession.slot)
 	if not next.is_empty() and slot > 0:
 		_show_classes(slot, next["mode"], false, next["difficulty"], true)
+
+
+## Was von den Daten auf den Seiten steht, in der Sprache, die gerade gilt.
+func _read_data() -> void:
+	_language = TranslationServer.get_locale()
+	_modes = GameData.load_json(GameData.MODES_PATH)
+	_difficulties = GameData.load_json(GameData.DIFFICULTIES_PATH)
+	_classes = GameData.load_json(GameData.CLASSES_PATH).get("classes", {})
 
 
 func _input(event: InputEvent) -> void:
@@ -162,26 +172,26 @@ func _notification(what: int) -> void:
 static func slot_text(slot: int, header: Dictionary, modes: Dictionary, problem: String, classes: Dictionary = {},
 		difficulties: Dictionary = {}) -> String:
 	if problem == SaveGame.NO_SAVE:
-		return "Platz %d – leer" % slot
-	return "Platz %d – %s" % [slot, save_text(header, modes, classes, difficulties, problem)]
+		return GameData.say("Platz %d – leer") % slot
+	return GameData.say("Platz %d – %s") % [slot, save_text(header, modes, classes, difficulties, problem)]
 
 
 ## Stehen zwei Stände desselben Spiels da: In welchem fehlt etwas, seit eine ältere Fassung ihn geladen hat (World._branch)?
 static func _incomplete(header: Dictionary, beside: Dictionary) -> String:
-	return " · unvollständig" if header.get("branch", 0) != 0 and header["game"] == beside.get("game") else ""
+	return GameData.say(" · unvollständig") if header.get("branch", 0) != 0 and header["game"] == beside.get("game") else ""
 
 
 ## Was in einem Spielstand steckt oder warum er nicht lädt: die Zeile oben ohne den Platz.
 static func save_text(header: Dictionary, modes: Dictionary, classes: Dictionary, difficulties: Dictionary, problem: String = "") -> String:
 	if not problem.is_empty():
-		return "nicht ladbar: " + problem
+		return GameData.say("nicht ladbar: %s") % GameData.say(problem)
 	var mode: Dictionary = modes[header["mode"]]
 	var difficulty: Dictionary = difficulties.get(header.get("difficulty", GameSession.DEFAULT_DIFFICULTY), {}) if _has_enemy(mode) else {}
 	var hero: Dictionary = classes.get(header.get("class", ""), {})
 	return "%s%s%s · %s · %s" % [String(mode.get("name", header["mode"])),
-		"" if difficulty.is_empty() else " · Gegner: %s" % String(difficulty.get("name", "?")),
-		"" if hero.is_empty() else " · %s, Stufe %d" % [String(hero.get("name", "?")), int(header.get("level", 1))],
-		SaveGame.play_time_text(float(header.get("play_time", 0.0))), String(header.get("saved_at", ""))]
+		"" if difficulty.is_empty() else GameData.say(" · Gegner: %s") % String(difficulty.get("name", "?")),
+		"" if hero.is_empty() else GameData.say(" · %s, Stufe %d") % [String(hero.get("name", "?")), int(header.get("level", 1))],
+		SaveGame.play_time_text(float(header.get("play_time", 0.0))), GameData.dated(String(header.get("saved_at", "")))]
 
 
 ## Was der Startbildschirm hier nicht mehr zeigt, sobald dieses Spiel gespeichert ist (game: seine Kopfdaten, {} = ein neues): eine
@@ -191,8 +201,8 @@ static func displaced_text(slot: int, game: Dictionary, block_names: Array, mode
 	for which: int in SaveGame.displaced(slot, game):
 		var problem: String = SaveGame.slot_problem(slot, block_names, modes, which)
 		if problem != SaveGame.NO_SAVE and (which == SaveGame.OTHER_GAME or _shows_previous(slot, block_names, modes)):
-			lines.append(("Voriges Spiel – " if which == SaveGame.OTHER_GAME else "Voriger Stand – ")
-				+ save_text(SaveGame.read_header(slot, which), modes, classes, difficulties, problem))
+			lines.append(GameData.say("Voriges Spiel – %s" if which == SaveGame.OTHER_GAME else "Voriger Stand – %s")
+				% save_text(SaveGame.read_header(slot, which), modes, classes, difficulties, problem))
 	return "\n".join(lines)
 
 
@@ -259,12 +269,12 @@ func _show_home() -> void:
 	var broken: Array = range(1, SaveGame.SLOTS + 1).filter(func(which: int) -> bool:
 		return not SaveGame.slot_problem(which, _block_names, _modes) in ["", SaveGame.NO_SAVE])
 	if not broken.is_empty():
-		_add_note(column, "Platz %s: Der letzte Spielstand lädt nicht. Mehr unter „Spielstände“." % ", ".join(broken), WindowFrame.MISSING)
+		_add_note(column, GameData.say("Platz %s: Der letzte Spielstand lädt nicht. Mehr unter „Spielstände“.") % ", ".join(broken), WindowFrame.MISSING)
 	var corner := VBoxContainer.new()
 	_home.add_child(corner)
 	_add_wins(corner)
 	var version := Label.new()
-	version.text = "Version %s" % Program.version()
+	version.text = GameData.say("Version %s") % Program.shown_version()
 	version.theme_type_variation = &"HudLabel"
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	corner.add_child(version)
@@ -344,7 +354,7 @@ func _add_wins(corner: Control) -> void:
 	var lines := VBoxContainer.new()
 	card.add_child(lines)
 	var title_of := Label.new()
-	title_of.text = "Deine Siege: %d von %d" % [count, _classes.size() * _difficulties.size()]
+	title_of.text = GameData.say("Deine Siege: %d von %d") % [count, _classes.size() * _difficulties.size()]
 	title_of.add_theme_color_override("font_color", WindowFrame.GOLD)
 	lines.add_child(title_of)
 	lines.add_child(table)
@@ -373,7 +383,7 @@ func _add_crash_hint() -> void:
 func _open_report(hint: Label) -> void:
 	var file_path: String = ProjectSettings.globalize_path(Program.crash_report)
 	var opened: bool = OS.shell_show_in_file_manager(file_path) == OK
-	hint.text = "Der Bericht vom letzten Mal: %s" % (file_path.get_file() if opened else file_path)
+	hint.text = GameData.say("Der Bericht vom letzten Mal: %s") % (file_path.get_file() if opened else file_path)
 
 
 ## Der Platz mit dem jüngsten Stand, der sich laden lässt; 0 = keiner.
@@ -456,16 +466,16 @@ func _lines_of(slot: int) -> Array:
 		# Ein heiler letzter wird sonst zum vorigen Spiel (SaveGame.take). Liegt dort schon eins, bleibt nur seine Datei.
 		var gone: bool = problem != SaveGame.BROKEN \
 			and SaveGame.slot_problem(slot, _block_names, _modes, SaveGame.OTHER_GAME) != SaveGame.NO_SAVE
-		lines.append(["Platz %d – %s. %s:" % [slot, "Der letzte Spielstand ist beschädigt oder fehlt" \
-			if problem == SaveGame.BROKEN else "Der letzte Spielstand ist nicht ladbar: " + problem,
-			"Er steht nicht mehr hier, sobald du den vorigen lädst" if gone else "Der vorige ist noch da"], -1, false])
+		lines.append([GameData.say("Platz %d – %s. %s:") % [slot, GameData.say("Der letzte Spielstand ist beschädigt oder fehlt") \
+			if problem == SaveGame.BROKEN else GameData.say("Der letzte Spielstand ist nicht ladbar: %s") % GameData.say(problem),
+			GameData.say("Er steht nicht mehr hier, sobald du den vorigen lädst" if gone else "Der vorige ist noch da")], -1, false])
 		problem = ""
 	var header: Dictionary = SaveGame.read_header(slot, which)
 	var other: Dictionary = SaveGame.read_header(slot, SaveGame.OTHER_GAME)
 	lines.append([slot_text(slot, header, _modes, problem, _classes, _difficulties) + _incomplete(header, other), which, problem.is_empty()])
 	problem = SaveGame.slot_problem(slot, _block_names, _modes, SaveGame.OTHER_GAME)
 	if problem != SaveGame.NO_SAVE:
-		lines.append(["Platz %d, voriges Spiel – %s" % [slot, save_text(other, _modes, _classes, _difficulties, problem) + _incomplete(other, header)],
+		lines.append([GameData.say("Platz %d, voriges Spiel – %s") % [slot, save_text(other, _modes, _classes, _difficulties, problem) + _incomplete(other, header)],
 			SaveGame.OTHER_GAME, problem.is_empty()])
 	return lines
 
@@ -501,7 +511,7 @@ func _play(slot: int, which: int, header: Dictionary) -> void:
 
 ## Die Rückfrage vor dem Löschen, mit allem, was auf dem Platz liegt.
 func _show_delete(slot: int) -> void:
-	_open_page("Platz %d löschen?" % slot, _show_slots)
+	_open_page(GameData.say("Platz %d löschen?") % slot, _show_slots)
 	for line: Array in _lines_of(slot):
 		_add_line(line[0])
 	_add_line("Danach ist der Platz leer. Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen,\ndas Spiel zeigt sie nur nicht mehr.")
@@ -515,7 +525,7 @@ func _delete(slot: int, shown: Array) -> void:
 	var unchanged: bool = _headers(slot) == shown
 	var worked: bool = unchanged and SaveGame.clear(slot)
 	_show_slots()
-	_say("Platz %d ist jetzt leer." % slot if worked else FAILED if unchanged else CHANGED)
+	_say(GameData.say("Platz %d ist jetzt leer.") % slot if worked else FAILED if unchanged else CHANGED)
 
 
 static func _headers(slot: int) -> Array:
@@ -527,7 +537,9 @@ func _show_credits() -> void:
 	var text := RichTextLabel.new()
 	text.threaded = true  # es sind über 2000 Zeilen
 	text.bbcode_enabled = true  # nur für die Überschriften; eckige Klammern im Wortlaut der Lizenzen bleiben Klammern
-	text.text = RegEx.create_from_string("(?m)^=== (.+) ===$").sub(FileAccess.get_file_as_string(LICENSES).replace("[", "[lb]"), "[b]$1[/b]", true)
+	text.text = RegEx.create_from_string("(?m)^=== (.+) ===$").sub(FileAccess.get_file_as_string(LICENSES[Options.language_of(_language)])
+		.replace("[", "[lb]"), "[b]$1[/b]", true)
+	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # der ganze Text wäre sonst ein Schlüssel
 	text.custom_minimum_size = Vector2(910, 430)
 	text.add_theme_font_size_override("normal_font_size", 14)
 	text.add_theme_font_size_override("bold_font_size", 22)
@@ -545,7 +557,7 @@ func _say(text: String) -> void:
 
 func _show_modes(slot: int) -> void:
 	_open_page("Spielmodus", _came_from)
-	_add_line("Neues Spiel auf Platz %d – wähle einen Spielmodus" % slot)
+	_add_line(GameData.say("Neues Spiel auf Platz %d – wähle einen Spielmodus") % slot)
 	_add_displaced(slot)
 	for mode_id: String in _modes:
 		_add_choice(String(_modes[mode_id].get("name", mode_id)), String(_modes[mode_id].get("description", "")),
@@ -598,8 +610,8 @@ func _add_displaced(slot: int) -> void:
 	SaveGame.remember(slot)  # von genau diesem Stand ist jetzt die Rede, vor jedem späteren fragt das Spiel beim Speichern
 	var displaced: String = displaced_text(slot, {}, _block_names, _modes, _classes, _difficulties)
 	if not displaced.is_empty():
-		_add_line("Achtung: Auf einen Platz passen nur zwei Spiele. Sobald das neue gespeichert ist, verschwindet aus deiner Liste:\n"
-			+ displaced, WindowFrame.MISSING)
+		_add_line(GameData.say("Achtung: Auf einen Platz passen nur zwei Spiele. Sobald das neue gespeichert ist, verschwindet aus deiner Liste:\n%s")
+			% displaced, WindowFrame.MISSING)
 	elif [SaveGame.LAST, SaveGame.PREVIOUS, SaveGame.OTHER_GAME].any(func(which: int) -> bool: return not SaveGame.read_header(slot, which).is_empty()):
 		_add_line("Das Spiel, das hier schon liegt, bleibt erhalten: Es steht dann als „voriges Spiel“ unter „Spielstände“.")
 
@@ -607,7 +619,7 @@ func _add_displaced(slot: int) -> void:
 ## Schwierigkeitsgrad wählen (nur in Modi mit Gegner).
 func _show_difficulties(slot: int, mode_id: String) -> void:
 	_open_page("Schwierigkeitsgrad", _show_modes.bind(slot))
-	_add_line("Neues Spiel auf Platz %d, Modus „%s“ – wähle den Schwierigkeitsgrad" % [slot, String(_modes[mode_id].get("name", mode_id))])
+	_add_line(GameData.say("Neues Spiel auf Platz %d, Modus „%s“ – wähle den Schwierigkeitsgrad") % [slot, String(_modes[mode_id].get("name", mode_id))])
 	_add_line("Er ändert nur den Gegner, nicht dein eigenes Dorf. Umstellen kannst du ihn auch später im Menü (Esc).")
 	for id: String in _difficulties:
 		_add_choice(String(_difficulties[id].get("name", id)), GameMode.difficulty_text(mode_id, id), _show_classes.bind(slot, mode_id, false, id))
@@ -634,9 +646,10 @@ func _add_choice(text: String, description: String, action: Callable) -> void:
 func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: String = GameSession.DEFAULT_DIFFICULTY, again: bool = false) -> void:
 	_open_page("Klasse", _came_from if load_save
 		else _show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_modes.bind(slot))
-	_add_line(("Dieser Spielstand hat noch keine Klasse. " if load_save
-		else "Neues Spiel auf Platz %d, Modus „%s“, Gegner: %s. " % [slot, _modes[mode_id]["name"], _difficulties[difficulty_id]["name"]] if again
-		else "") + "Wähle deine Klasse – sie bleibt für die ganze Partie.")
+	_add_line("Dieser Spielstand hat noch keine Klasse. Wähle deine Klasse – sie bleibt für die ganze Partie." if load_save
+		else GameData.say("Neues Spiel auf Platz %d, Modus „%s“, Gegner: %s. Wähle deine Klasse – sie bleibt für die ganze Partie.")
+		% [slot, _modes[mode_id]["name"], _difficulties[difficulty_id]["name"]] if again
+		else "Wähle deine Klasse – sie bleibt für die ganze Partie.")
 	if again:
 		_add_displaced(slot)
 	var row := HBoxContainer.new()
