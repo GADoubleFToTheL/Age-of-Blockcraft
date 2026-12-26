@@ -124,6 +124,8 @@ func test_a_house_replaces_the_torch() -> void:
 		_access.place(cell, "torch")
 	var house: Building = BuildMode.place("workbench", data, inside, _world._village, null, _access, _world.get_node("Buildings"))
 	assert_array(cells.filter(_access.is_flora)).is_empty()  # auch keine Blume ragt durch den Boden
+	assert_dict(_world._village.stock).is_equal({"torch": 1})  # was man selbst gesetzt hat, geht nicht verloren
+	_world._village.stock.clear()
 	assert_dict(_world._lights.torches).is_equal({inside + Vector3i(4, 0, 0): "torch"})
 	assert_array(_lamps()).has_size(1)
 	_world._village.buildings.erase(house)
@@ -184,6 +186,8 @@ func test_a_house_wall_carries_no_torch() -> void:
 	assert_dict(_world._lights.torches).is_empty()
 	assert_int(_world._player.inventory.count("torch")).is_equal(1)
 	_world._player.inventory.remove_item("torch", 1)
+	assert_str(_place("stone")).is_equal("Hier steht schon etwas")  # ein Block genauso wenig
+	_world._player.inventory.remove_item("stone", 1)
 	_world._village.buildings.erase(house)
 	house.free()
 
