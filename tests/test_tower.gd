@@ -292,6 +292,7 @@ func test_the_barrel_turns_to_the_target_before_it_shoots() -> void:
 		var tower: Building = _cannon(turn)
 		for side: Vector3 in [Vector3.BACK, Vector3.FORWARD, Vector3.RIGHT, Vector3(-1, 0, 0.3).normalized()]:
 			var foe: Villager = _attacker(Vector3(0.5, 0, 0.5) + side * 12.0)
+			tower._shot_left = 0.0  # sonst hinge es am Rest der letzten Pause, ob er in fünf Sekunden noch schießt
 			var start: Vector3 = _watch(tower, 5.0)[0] - Vector3(0.5, 0, 0.5)
 			assert_float(rad_to_deg(Vector2(start.x, start.z).angle_to(Vector2(side.x, side.z)))).is_equal_approx(0.0, 6.0)
 			assert_float(tower._barrel.global_basis.z.dot(side)).is_greater(0.99)  # vorn am Modell ist +Z …
