@@ -520,6 +520,35 @@ func test_soldier_hits_back_while_building() -> void:
 	assert_object(soldier.building_site()).is_same(site)
 
 
+## Wer auf ein Haus einschlägt, auch als Angreifer des Gegner-Volks, wehrt sich gegen den, der ihn trifft, und macht danach am Haus weiter. Die
+## anderen schlagen weiter zu. Einen Turm und jemanden in der Ferne beachtet er nicht.
+func test_attackers_of_a_house_hit_back() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	enemy.enemies = [village]
+	var world := EmptyWorld.new(auto_free(VoxelTerrain.new()))
+	var house: Building = _barracks(village)
+	var raiders: Array[Villager] = []
+	for z: int in 2:
+		raiders.append(_unit(enemy, "club", Vector3(19.5, 0, 1 + z), world))
+	enemy.raid.assign(raiders)
+	var defender: Villager = _unit(village, "club", Vector3(18.5, 0, 1), world)
+	for unit: Villager in [raiders[0], raiders[1], defender]:
+		unit.set_physics_process(false)
+	for raider: Villager in raiders:
+		raider.order_attack(house)
+	raiders[0].take_damage(1.0, house)
+	raiders[0].take_damage(1.0, _unit(village, "club", Vector3(-20.0, 0, 1), world))
+	assert_object(raiders[0].foe()).is_same(house)
+	raiders[0].take_damage(1.0, defender)
+	assert_object(raiders[0].foe()).is_same(defender)
+	assert_object(raiders[1].foe()).is_same(house)
+	defender.take_damage(999.0, raiders[0])
+	raiders[0]._physics_process(0.1)
+	assert_object(raiders[0].foe()).is_same(house)
+
+
 ## Wer bereitsteht, folgt oder vorrückt und von weiter weg getroffen wird, als er sieht, geht auf den Schützen los, und wer bei ihm
 ## bereitsteht, geht mit. Wer nur irgendwohin gehen soll, geht weiter, und gegen etwas ohne Schützen kann er nichts tun.
 func test_ready_soldiers_answer_fire_from_beyond_their_sight() -> void:

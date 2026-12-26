@@ -178,6 +178,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Wer beschossen wird, wehrt sich:** Wer bereitsteht, folgt oder vorrückt (`_is_on_guard`), geht auf den los, der ihn trifft, auch wenn der
   weiter weg steht, als er sieht. Alle, die bei ihm bereitstehen, gehen mit (`_call_for_help`). Sonst fiele ein Trupp, ohne sich zu rühren:
   MG und Rakete schießen 16 und 20 Blöcke weit, die meisten sehen 12. Für die Angreifer des Gegners entscheidet `AiVillage`.
+  Wer auf ein Haus einschlägt (auch als Angreifer) oder baut, wehrt sich nur gegen den, der ihn selbst trifft und den er sieht, und macht danach
+  dort weiter (`_siege`, `_site`). Türme zählen nicht: Die nimmt sich `AiVillage` vor.
 - **Satz zur Einheit:** `"description"` in `data/units.json`, zu sehen beim Zeigen auf die Kachel. Er muss in eine Zeile passen (`test_training`) und
   nennt nur Einheiten, die es gibt.
 - **Werfer:** Ist die Waffe in der Hand dasselbe Modell wie das Geschoss, wirft die Einheit (`_throws` in `unit.gd`). Sie trifft auch
