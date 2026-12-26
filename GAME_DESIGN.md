@@ -670,6 +670,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Der Gegner startet mit zwei Sammlern und noch ohne Hütte, die sie ersetzt. Damit nicht gewinnt, wer sie gleich zu Beginn besiegt, hat er einen
   Anführer (siehe „Stand Punkt 1.1b“ unten).
 - Die Erfahrung für ein zerstörtes Lager richtet sich nach `worth` (300), nicht nach dem Leben: 75 Punkte wie ein anderes großes Gebäude.
+  Bei der Burg (800) sind es 200, sonst brächte sie mit 625 mehr als jeder andere Sieg.
 
 **Bewusste Abweichungen vom ursprünglichen Konzept:**
 - Die Kaserne gibt es schon in der Steinzeit (sonst gäbe es den Keulenkämpfer nie).

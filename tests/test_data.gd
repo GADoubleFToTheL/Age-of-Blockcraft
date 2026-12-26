@@ -217,6 +217,14 @@ func test_storehouse_outlasts_a_rush() -> void:
 	assert_float(life * soldier["attack_cooldown"] / (8.0 * soldier["damage"])).is_between(30.0, 180.0)
 
 
+## Ohne "worth" zählt für die Erfahrung das volle Leben: Eine zerstörte Burg brächte zweieinhalbmal so viel wie das Große Portal.
+func test_no_building_is_worth_more_than_the_great_portal() -> void:
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	for id: String in buildings:
+		assert_float(float(buildings[id].get("worth", buildings[id]["health"]))).override_failure_message(id) \
+			.is_less_equal(float(buildings["great_portal"]["worth"]))
+
+
 ## Beim Zeigen auf den Bauknopf steht, was das Gebäude bringt: in jedem Modus, ohne vergessene Platzhalter und ohne „0“.
 func test_every_building_says_what_it_brings() -> void:
 	for mode_id: String in GameData.load_json(GameData.MODES_PATH):
