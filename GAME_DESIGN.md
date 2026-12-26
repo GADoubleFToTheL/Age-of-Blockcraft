@@ -90,7 +90,8 @@ Gilt für dich und das Gegner-Volk gleich:
 - Jeder Sammler und jeder Soldat braucht einen Platz. Anfangs hat ein Dorf 4, jede Hütte bringt 5 dazu, die Forschung
   „Dorfgemeinschaft“ noch einmal 5. In der Eisenzeit bringt „Steinhäuser“ das Steinhaus: Platz für 10 Leute auf einmal. Es kostet
   120 Stein, 30 Lehm und nur 10 Holz, für dieselben Plätze brauchen zwei Hütten 60 Holz. Wer gerade ausgebildet wird, hat seinen Platz schon. Der Anführer braucht keinen.
-- Auch der Wächter im Wachturm braucht einen Platz, schon ab der Baustelle. In einem vollen Dorf geht deshalb kein Turm.
+- In der Pulverzeit bringt „Rekruten“ (eine der drei endgültigen Wahlen, siehe 5) noch einmal 10 Plätze.
+- Auch der Wächter im Wachturm braucht einen Platz, schon ab der Baustelle, die Besatzung eines Geschützturms zwei. In einem vollen Dorf geht deshalb kein Turm.
 - Jedes fertige Lager bringt zwei Sammler mit. Ist für sie kein Platz, warten sie und kommen, sobald einer frei wird: weil eine
   Hütte fertig ist, durch die Forschung oder weil jemand gefallen ist. Wird das Lager vorher zerstört, kommen sie nicht mehr.
 - Eine Hütte bringt von sich aus niemanden mit, bildet aber Sammler aus: 15 Holz, 15 Sekunden (`gatherer` in `data/units.json`). So ersetzt
@@ -223,15 +224,17 @@ Punkte gibt es durch:
 
 Punkte sind knapp, man muss sich entscheiden: Sie kommen aus Zeit und aus Taten, nicht aus Abraum.
 
-**Eins von beiden:** An zwei Stellen wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (Denkerhütte und Schreibstube bringen
+**Eins von beiden:** An drei Stellen wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (Denkerhütte und Schreibstube bringen
 ein Drittel mehr Punkte, gut für Magie) oder **Vorarbeiter** (alle bauen 25 % schneller ab, die Leute laufen 10 % schneller, gut für ein großes Heer).
 In der Eisenzeit sind es **Wächter** (Türme und Burg machen 50 % mehr Schaden, alle Gebäude halten 50 % mehr aus, gut für den, der sich daheim verteidigt) oder
 **Feldherren** (Soldaten und Figur machen 20 % mehr Schaden, gut für den, der angreift). „Wächter“ gilt sofort auch für Häuser, die schon stehen. Ihre
 Lebenszahl bleibt, es geht nur weniger davon weg.
 „Schreiber“ ist billig (50 Punkte) und hat sie nach gut zwölf Minuten wieder hereingeholt, „Vorarbeiter“ wirkt stärker und kostet 90.
 Beide Kacheln stehen direkt untereinander, auf der Fuge sitzt das Schild „oder“. Der erste Klick fragt nach („Noch einmal klicken: … gilt für immer,
-… fällt weg.“), der zweite gilt, ein Doppelklick zählt als einer. Die andere Seite bleibt danach zu („nicht gewählt“), auch nach dem Laden. Eine dritte
-Wahl kommt mit der Pulverzeit.
+… fällt weg.“), der zweite gilt, ein Doppelklick zählt als einer. Die andere Seite bleibt danach zu („nicht gewählt“), auch nach dem Laden.
+In der Pulverzeit sind es **Rekruten** (zehn Plätze mehr, und jede Ausbildung dauert nur halb so lange, auch die, die gerade läuft: gut für viele Billige) oder
+**Garde** (Soldaten und Figur machen 25 % mehr Schaden, dazu eine Rüstung mehr: gut für wenige Teure wie die Ritter). Beide kosten 250 Punkte und gelten sofort
+auch für alle, die schon da sind.
 
 Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
 stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte und zeigt seinen Preis immer; fehlt noch eine Forschung, hängt
@@ -358,8 +361,8 @@ Teilen.
 
 ## 6c. Schusswaffen (Pulverzeit)
 
-- **Weg dahin:** Eisenwerkzeug und Burgenbau → Aufstieg in die Pulverzeit (500 Stein) → Forschung Schusswaffen (Pistole) →
-  Dauerfeuer (Maschinengewehr) → Raketentechnik.
+- **Weg dahin:** Eisenwerkzeug und Burgenbau → Aufstieg in die Pulverzeit (500 Stein) → Forschung Schusswaffen (Pistole, 100 Punkte) →
+  Dauerfeuer (Maschinengewehr, 150) → Raketentechnik (250). Nach „Schusswaffen“ gehen auch die „Geschütztürme“ (200).
 - **Schwefel** (gelbe Punkte im Stein, 2–10 Blöcke unter der Steinoberkante, mindestens Bronze-Spitzhacke) und Holz
   werden in der **Pulvermühle** zu Schießpulver. Aus Eisen und Schießpulver entstehen an der Schmiede Kugeln und Raketen.
 - **Figur:** Mit einer Schusswaffe in der Hand schießt die linke Maustaste immer (kein Abbauen, kein Schlagen).
@@ -379,7 +382,13 @@ Teilen.
   - Gemessen bei gleichem Eisen (60 je Seite), egal wer angreift: siehe `tools/messen/messwerte.txt`, „Rollen der Einheiten“.
 - **Wird einer getroffen, wehrt sich der ganze Trupp:** Wer bereitsteht, folgt oder vorrückt, geht auch auf einen Schützen los, der weiter weg
   steht, als er selbst sieht, und wer bei ihm bereitsteht, geht mit.
-- **Mündungsfeuer:** kurzer Feuerstoß an der Waffe bei jedem Schuss, bei der Figur und bei allen Schützen (`"flash"` = Größe in Blöcken). Sein Licht
+- **Geschützturm** (`cannon_tower` in `data/buildings.json`): 200 Stein, 15 Eisen, 20 Schießpulver, 800 Leben und zwei Plätze im Dorf für seine Besatzung.
+  Alle vier Sekunden eine Kugel, 20 Blöcke weit. Sie trifft alle Gegner im Umkreis von 2,5 Blöcken, in der Mitte mit 40 Schaden. **Eigene Leute, Häuser und
+  Blöcke bleiben heil**, sie reißt auch keinen Krater: Ein Turm, der die eigene Mauer zerlegt, wäre eine Strafe fürs Bauen.
+  - Das Rohr dreht sich erst zum Ziel, dann fällt der Schuss, mit Feuer und Rauch aus der Mündung. Wer weiterläuft, weicht der Kugel aus, die hinter ihm nicht.
+  - Näher als fünf Blöcke an seiner Mitte trifft er niemanden: Er braucht Leute vor sich, wie der Raketenschütze.
+  - Angreifer nehmen ihn sich zuerst vor, wie den Wachturm (6k). Raketenschützen schießen genauso weit und machen an Häusern sechsfachen Schaden.
+- **Mündungsfeuer:** kurzer Feuerstoß an der Waffe bei jedem Schuss, bei der Figur, bei allen Schützen und am Geschützturm (`"flash"` = Größe in Blöcken). Sein Licht
   auf Wänden und Boden brennt bei Dauerfeuer gleichmäßig durch, es flackert nie.
 - **Daten:** Waffe der Figur = Block `"ranged"` bei `"equipment"` in `items.json`, Einheit = `"ranged"` in `units.json`,
   Explosion = `"explosion": {radius, edge_damage, crater, color}`. Eine weitere Schusswaffe braucht nur Daten.

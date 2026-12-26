@@ -279,6 +279,15 @@ static func trail(at: Vector3) -> void:
 		_node._throw(PUFF, at, _any(0.2), 0.7, 0.7, 0.75, _shade(Color("#b9b1a8"), 0.06), 0.0, -1000.0)
 
 
+## Pulverrauch vor der Mündung eines Geschützes, das in Richtung way schießt.
+static func smoke(at: Vector3, way: Vector3) -> void:
+	if _node == null:
+		return
+	for i: int in 9:
+		_node._throw(PUFF, at + way * i * 0.12, way * i * 0.7 + _any(0.5) + Vector3.UP * 0.3, randf_range(0.8, 1.3), randf_range(0.8, 1.5), 0.85,
+			_shade(Color("#d3ccc2"), 0.06), 0.0, -1000.0)
+
+
 ## Ein Geschoss, das danebenging, bleibt noch stecken. Nur sein Aussehen wandert hierher, es selbst endet wie jedes andere.
 static func stick(arrow: Node3D) -> void:
 	if _node == null:

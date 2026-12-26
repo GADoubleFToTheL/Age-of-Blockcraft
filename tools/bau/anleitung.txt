@@ -10,6 +10,22 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+GESCHÜTZTURM UND DIE DRITTE WAHL (neu)
+--------------------------------------
+In der Pulverzeit gibt es mehr zu erforschen und zu bauen.
+- "Geschütztürme" (R, nach "Schusswaffen") bringt den GESCHÜTZTURM: 200 Stein,
+  15 Eisen, 20 Schießpulver und zwei Plätze im Dorf. Seine Kugel fliegt
+  20 Blöcke weit und trifft alle Angreifer, die beieinander stehen. Deinen
+  Leuten, Häusern und Blöcken tut sie nichts.
+- Wer direkt vor ihm steht, ist ihm zu nah. Stell also Soldaten dazu. Kommen
+  Raketenschützen, geh ihnen entgegen: Sie zerlegen jeden Turm.
+- Du wählst ein drittes Mal für immer. REKRUTEN: Platz für 10 Leute mehr, und
+  jede Ausbildung dauert nur halb so lange. GARDE: Du und deine Soldaten machen
+  ein Viertel mehr Schaden und halten mehr aus. Beides gilt sofort, auch für
+  Leute, die du schon hast.
+- "Schusswaffen", "Dauerfeuer" und "Raketentechnik" kosten jetzt mehr
+  Forschungspunkte: 100, 150 und 250.
+
 DAS MITTELALTER (neu)
 ---------------------
 Zwischen Eisenzeit und Pulverzeit liegt jetzt ein ganzes Zeitalter. Aufsteigen

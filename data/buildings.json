@@ -483,6 +483,44 @@
 		"foundation": "stone",
 		"passage": [1, 2]
 	},
+	"cannon_tower": {
+		"name": "Geschützturm",
+		"icon": "icons/buildings/cannon_tower",
+		"description": "Seine Kugeln fliegen {range} Blöcke weit und treffen mehrere auf einmal.\nWer direkt davor steht, ist zu nah. Die Besatzung braucht zwei Plätze im Dorf.",
+		"age": 5,
+		"requires_tech": "cannon_towers",
+		"cost": {
+			"stone": 200,
+			"iron": 15,
+			"gunpowder": 20
+		},
+		"health": 800.0,
+		"build_time": 30.0,
+		"size": [
+			3,
+			5,
+			3
+		],
+		"color": "#6d6a66",
+		"model": [{"part": "cannon_tower"}],
+		"light": {"at": [0.74, 1.4, 1.65], "color": "#ffb870", "energy": 1.6, "range": 6.0},
+		"foundation": "stone",
+		"population": -2,
+		"damage": 40.0,
+		"attack_range": 20.0,
+		"min_range": 5.0,
+		"attack_cooldown": 4.0,
+		"ranged": {
+			"at": [0.0, 4.55, 1.72],
+			"projectile_speed": 22.0,
+			"hit_radius": 0.8,
+			"model": "pebble",
+			"length": 0.35,
+			"explosion": {"radius": 2.5, "edge_damage": 0.25, "crater": 0.0},
+			"sound": "cannon",
+			"flash": 0.8
+		}
+	},
 	"great_portal": {
 		"name": "Großes Portal",
 		"icon": "icons/buildings/great_portal",

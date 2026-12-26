@@ -337,6 +337,17 @@
 		"description": "Raketen reißen Krater.",
 		"effects": []
 	},
+	"cannon_towers": {
+		"name": "Geschütztürme",
+		"icon": "icons/buildings/cannon_tower",
+		"category": "building",
+		"age": 5,
+		"points": 200,
+		"cost": { "iron": 20, "stone": 200 },
+		"requires": ["firearms"],
+		"description": "Die Kugeln des Geschützturms treffen mehrere auf einmal.",
+		"effects": []
+	},
 	"recruits": {
 		"name": "Rekruten",
 		"icon": "icons/buildings/barracks",
