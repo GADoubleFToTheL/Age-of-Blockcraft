@@ -235,9 +235,10 @@ func building_problem(building_data: Dictionary) -> String:
 	return ""
 
 
-## Außerhalb des Forschungsfensters: Hier muss man sehen, dass eine Forschung gemeint ist und mit welcher Taste man hinkommt.
+## Außerhalb des Forschungsfensters: Hier muss man sehen, dass eine Forschung gemeint ist und mit welcher Taste man hinkommt (Magie hat ihr eigenes Fenster).
 func _tech_problem(id: String) -> String:
-	return Controls.fill("Braucht die Forschung „%s“ ({research})" % _tech_name(id))
+	var text: String = "Braucht die Forschung „%s“ ({research})" % _tech_name(id)
+	return Controls.fill(text.replace("{research}", "{magic}") if String(_techs.get(id, {}).get("category", "")) == "magic" else text)
 
 
 ## Alle diese Forschungen, die noch fehlen, fürs Forschungsfenster selbst: „Braucht Steinwerkzeug und Feuer“.
