@@ -391,14 +391,15 @@ Teilen.
 - **Wird einer getroffen, wehrt sich der ganze Trupp:** Wer bereitsteht, folgt oder vorrückt, geht auch auf einen Schützen los, der weiter weg
   steht, als er selbst sieht, und wer bei ihm bereitsteht, geht mit.
 - **Geschützturm** (`cannon_tower` in `data/buildings.json`): 200 Stein, 15 Eisen, 20 Schießpulver, 800 Leben und zwei Plätze im Dorf für seine Besatzung.
-  Alle vier Sekunden eine Kugel, 20 Blöcke weit. Sie trifft alle Gegner im Umkreis von 2,5 Blöcken, in der Mitte mit 40 Schaden. **Eigene Leute, Häuser und
+  Alle vier Sekunden eine Kugel, 20 Blöcke weit. Sie trifft alle Gegner im Umkreis von 2,5 Blöcken, in der Mitte mit 30 Schaden. **Eigene Leute, Häuser und
   Blöcke bleiben heil**, sie reißt auch keinen Krater: Ein Turm, der die eigene Mauer zerlegt, wäre eine Strafe fürs Bauen.
   - Das Rohr dreht sich erst zum Ziel, dann fällt der Schuss, mit Feuer und Rauch aus der Mündung. Wer weiterläuft, weicht der Kugel aus, die hinter ihm nicht.
   - Näher als fünf Blöcke an seiner Mitte trifft er niemanden: Er braucht Leute vor sich, wie der Raketenschütze.
   - Angreifer nehmen ihn sich zuerst vor, wie den Wachturm (6k). Raketenschützen schießen genauso weit und machen an Häusern sechsfachen Schaden.
-  - Gemessen (je drei Kämpfe, `tools/messen/messwerte.txt`): Zwölf gemischte Angreifer schlagen acht eigene Leute jedes Mal. Steht ein Geschützturm dabei,
-    gewinnen die acht jedes Mal, und fünf leben noch. Allein fällt er nach 16 Sekunden. Sind drei Raketenschützen dabei, fällt
-    meist auch gleich das Lager.
+  - Er schießt lieber auf jemanden, der frei steht, als durch die eigene Burg hindurch. Steht niemand frei, schießt er trotzdem.
+  - Gemessen (vier bis zehn Kämpfe, `tools/messen/messwerte.txt`): Zwölf gemischte Angreifer schlagen acht eigene Leute jedes Mal. Steht ein Geschützturm dabei,
+    gewinnen die acht drei von vier Kämpfen, gegen sechzehn acht von zehn. Ohne Leute verlieren auch zwei Türme gegen sechzehn fast immer (neun von zehn), einer
+    fällt nach 14 Sekunden. Sind drei Raketenschützen dabei, fällt meist auch gleich das Lager.
 - **Mündungsfeuer:** kurzer Feuerstoß an der Waffe bei jedem Schuss, bei der Figur, bei allen Schützen und am Geschützturm (`"flash"` = Größe in Blöcken). Sein Licht
   auf Wänden und Boden brennt bei Dauerfeuer gleichmäßig durch, es flackert nie.
 - **Daten:** Waffe der Figur = Block `"ranged"` bei `"equipment"` in `items.json`, Einheit = `"ranged"` in `units.json`,

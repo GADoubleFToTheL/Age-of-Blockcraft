@@ -253,7 +253,7 @@ func test_the_cannon_prefers_whoever_is_not_behind_an_own_house() -> void:
 	_building(_village, "castle", {"size": [6, 5, 5], "health": 2500.0}, Vector3i(-2, 0, 4))
 	var behind: Villager = _attacker(Vector3(0.5, 0, 12))
 	var open: Villager = _attacker(Vector3(-15, 0, 0.5))
-	assert_int(_watch(tower, 5.0).size()).is_equal(1)
+	assert_int(_watch(tower, 3.0).size()).is_equal(1)
 	assert_float(behind.health).is_equal(40.0)
 	assert_float(open.health).is_less(40.0)
 	open.take_damage(999.0)
