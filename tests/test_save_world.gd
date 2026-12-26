@@ -169,9 +169,11 @@ func test_the_world_from_a_number_comes_back() -> void:
 	var loaded: Node = auto_free(WORLD.instantiate())
 	add_child(loaded)
 	assert_int(GameSession.world_seed).is_equal(7)  # steht im Menü (Esc)
+	assert_str(loaded._hello).is_empty()  # vorgestellt hat es sich schon im neuen Spiel
 	var falcon: Dictionary = GameData.load_json(GameData.AI_PATH)["nations"]["falcon"]
-	assert_array([loaded._village.enemies[0].name, loaded._ai._plan.size(), loaded._ai._attack["guard"]]) \
-		.is_equal(["Falkenleute", falcon["plan"].size(), falcon["attack"]["guard"]])
+	var enemy: Village = loaded._village.enemies[0]
+	assert_array([enemy.name, enemy.cloth, enemy.tint, loaded._ai._plan.size(), loaded._ai._attack["guard"]]) \
+		.is_equal(["Falkenleute", Color.html(falcon["cloth"]), Color.html(falcon["color"]), falcon["plan"].size(), falcon["attack"]["guard"]])
 	GameSession.world_seed = 0
 	var again: LandGenerator = loaded._world_access.generator
 	assert_int(again.world_seed).is_equal(7)
@@ -182,6 +184,59 @@ func test_the_world_from_a_number_comes_back() -> void:
 		return range(64).filter(func(cell: int) -> bool: return not generator.tree_in_cell(cell % 8 - 4, cell / 8 - 4).is_empty()).size()
 	assert_int(trees.call(land)).is_greater(20)
 	assert_int(trees.call(again)).is_equal(0)  # "village_trees" aus dem Stand
+
+
+## Nach anderthalb Minuten stellt sich das Volk nebenan vor, einmal und nie neben einer anderen großen Meldung. Verdrängt es gleich wieder
+## etwas, kommt es danach noch einmal.
+func test_the_neighbours_introduce_themselves_once() -> void:
+	GameSession.load_save = false
+	GameSession.world_seed = 3
+	var world: Node = auto_free(WORLD.instantiate())
+	add_child(world)
+	GameSession.world_seed = 0
+	var hud: Hud = world._player._hud
+	var hello: String = GameData.load_json(GameData.AI_PATH)["nations"]["falcon"]["hello"]
+	var says := func(seconds: float) -> bool:
+		world._process(0.0)
+		hud._process(seconds)
+		return hud._hint.visible and hud._hint.text == hello
+	hud.show_hint("")
+	world._play_time = 89.0
+	assert_bool(says.call(0.0)).is_false()
+	world._play_time = 90.0
+	for busy: Label in [hud._hint, hud._level_label, hud._raid_label]:
+		busy.show()
+		assert_bool(says.call(0.0)).override_failure_message("steht neben %s" % busy.name).is_false()
+		busy.hide()
+	hud._is_clear = false  # ein Fenster ist offen
+	assert_bool(says.call(0.0)).is_false()
+	hud._is_clear = true
+	hud.show_age(world._village.research.age_data(2))
+	assert_bool(says.call(0.0)).is_false()
+	hud._banner.gone.emit()
+	assert_bool(says.call(0.0)).is_true()
+	hud.show_hint("Gespeichert", 3.0)
+	assert_bool(says.call(2.0)).is_false()
+	assert_bool(says.call(2.0)).is_true()
+	assert_bool(says.call(Hud.HELLO_SECONDS * 0.6)).is_true()  # jetzt ist es gelesen
+	hud.show_hint("Gespeichert", 3.0)
+	assert_array([says.call(2.0), says.call(2.0), says.call(2.0)]).is_equal([false, false, false])
+
+
+## In einer friedlichen Welt wohnt niemand nebenan, also steht auch nirgends ein Name.
+func test_a_peaceful_world_names_no_nation() -> void:
+	GameSession.load_save = false
+	GameSession.mode_id = "endless_peaceful"
+	GameSession.world_seed = 3
+	var world: Node = auto_free(WORLD.instantiate())
+	add_child(world)
+	GameSession.world_seed = 0
+	GameSession.mode_id = "normal"
+	world._play_time = 100.0
+	world._process(0.0)
+	var hud: Hud = world._player._hud
+	hud._process(0.0)
+	assert_array([world._hello, hud.hello, hud._enemy_label.visible]).is_equal(["", "", false])
 
 
 ## Setzen klingt nach Aufsetzen, Abbauen nach Zerbrechen.

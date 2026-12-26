@@ -102,6 +102,8 @@ static func make_health_bar(width: float, village: Village) -> MeshInstance3D:
 	bar.extra_cull_margin = width  # der Shader macht ihn breiter und in der Ferne größer
 	bar.set_instance_shader_parameter(&"width", width)
 	bar.set_instance_shader_parameter(&"foe", float(_is_foe(village)))
+	if _is_foe(village):
+		bar.set_instance_shader_parameter(&"foe_color", village.tint)
 	show_health(bar, 1.0, village)
 	return bar
 

@@ -12,7 +12,7 @@ var tree_radius: int = Villager.TREE_SEARCH_RADIUS  ## so weit vom nächsten Lag
 var night_reach: float = 1.0  ## Anteil dieser Weite, den freie Leute gerade gehen: am Tag 1, nachts weniger (setzt World)
 var research: Research  ## null in Tests ohne Forschung
 var name: String = ""
-var tint: Color = Color.WHITE  ## färbt die schlichten Formen ohne Modell (Weiß = unverändert)
+var tint: Color = Color.WHITE  ## Schimmer: der Lebensbalken eines Gegners und die schlichten Formen ohne Modell (Weiß = unverändert)
 var cloth: Color = Color.WHITE  ## Volksfarbe: Fahnen, Planen und Vorhänge seiner Häuser, Kleidung seiner Leute
 var is_foe: bool = false  ## Gegner der Figur: Leute und Gebäude tragen immer einen Lebensbalken mit hellem Rand und Dreieck
 var spares_houses: bool = false  ## seine Leute greifen nur Leute an, keine Häuser (Räuber)

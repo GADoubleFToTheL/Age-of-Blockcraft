@@ -7,10 +7,10 @@ render_mode unshaded, skip_vertex_transform, shadows_disabled;
 instance uniform float width = 0.8;
 instance uniform float ratio = 1.0; // Leben, 1 = voll
 instance uniform float foe = 0.0; // 1 = Gegner
+instance uniform vec3 foe_color : source_color = vec3(1.0, 0.36, 0.2); // die Farbe seines Volks
 
 uniform vec3 full_color : source_color = vec3(0.2, 0.85, 0.2);
 uniform vec3 low_color : source_color = vec3(0.9, 0.15, 0.1);
-uniform vec3 foe_color : source_color = vec3(1.0, 0.36, 0.2);
 uniform vec3 border_color : source_color = vec3(1.0, 0.98, 0.92);
 uniform vec3 dark_color : source_color = vec3(0.09, 0.08, 0.07);
 

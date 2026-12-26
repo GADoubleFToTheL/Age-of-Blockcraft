@@ -49,14 +49,17 @@ func test_unit_loses_health_and_dies() -> void:
 	assert_int(deaths[0]).is_equal(1)
 
 
-## Gegner erkennt man auch ohne Farbe: Ihr Balken hat Rand und Dreieck und ist immer da, der eigene erst nach dem ersten Treffer.
+## Gegner erkennt man auch ohne Farbe: Ihr Balken hat Rand und Dreieck und ist immer da, der eigene erst nach dem ersten Treffer. Gefüllt ist
+## er in der Farbe ihres Volks.
 func test_foes_always_wear_a_health_bar() -> void:
 	for foe: bool in [true, false]:
 		var village := Village.new(5)
 		village.is_foe = foe
+		village.tint = Color.YELLOW
 		var unit: Villager = _unit(village)
 		for target: Node3D in [unit, _building(village, "hut", Vector3i.ZERO)]:
 			assert_bool(target._health_bar.visible).is_equal(foe)
+			assert_that(target._health_bar.get_instance_shader_parameter("foe_color")).is_equal(Color.YELLOW if foe else null)
 			target.take_damage(5.0)
 			target.heal(5.0)
 			assert_bool(target._health_bar.visible).is_equal(foe)

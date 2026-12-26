@@ -8,6 +8,7 @@ extends Node3D
 @onready var _player: Player = $Player
 
 const MENU_SCENE: String = "res://scenes/menu.tscn"
+const HELLO_AFTER: float = 90.0  ## Sekunden nach Beginn: Dann sind die ersten Handgriffe getan, und das Volk nebenan stellt sich vor
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/units/villager.tscn")
 
 var _village: Village  ## das Dorf des Spielers
@@ -33,6 +34,7 @@ var _lights: Lights
 var _daylight: Daylight
 var _night: float = 1.0  ## wie dunkel es im letzten Bild draußen war. Bleibt stehen, solange „Es wird dunkel“ noch zu sagen ist
 var _told_dusk: bool = false  ## „Es wird dunkel“ stand schon da
+var _hello: String = ""  ## so stellt sich das Volk nebenan vor ("hello" in ai.json); "" = hat es schon, oder es ist ein geladenes Spiel
 var _branch: int = 0  ## neu nach jedem Laden mit Verlust: Dieser Zweig ersetzt den vollen Stand nie
 var _game: int = randi()  ## Kennung dieses Spiels: daran merkt SaveGame, dass auf dem Platz vorher ein anderes lag
 var _play_time: float = 0.0  ## Sekunden, die in dieser Welt schon gespielt wurden
@@ -112,6 +114,8 @@ func _ready() -> void:
 		enemy.unit_limit = mini(enemy.unit_limit, int(ai_config.get("unit_limit", enemy.unit_limit)))
 		_village.enemies = [enemy]
 		enemy.enemies = [_village]
+		if saved.is_empty():
+			_hello = ai_config["hello"]
 	_village.leader = _player  # gegnerische Soldaten greifen auch die Figur an
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
 	var effects := Effects.new()
@@ -302,6 +306,9 @@ func _add_anchor(at: Vector3) -> void:
 
 func _process(delta: float) -> void:
 	_play_time += delta
+	if not _hello.is_empty() and _play_time >= HELLO_AFTER:
+		(_player.get_node("HUD") as Hud).hello = _hello
+		_hello = ""
 	# Hier und nicht beim Umstellen: Von „Schwer“ auf „Mittel“ führt der Knopf im Esc-Menü über „Leicht“, dort steht das Spiel still.
 	if _reported != "won" and _grades.find(GameSession.difficulty_id) < _grades.find(_easiest):
 		_easiest = GameSession.difficulty_id

@@ -6,6 +6,7 @@ extends CanvasLayer
 signal building_chosen(id: String)
 
 const HINT_SECONDS: float = 2.0
+const HELLO_SECONDS: float = 10.0  ## so lange steht die Begrüßung des Volks nebenan
 const CLOCK_SIZE: int = 24  ## Schrift der Uhr eines Portals …
 const CLOCK_GROWS: Array[int] = [40, 30]  ## … und so groß wird sie zum Schluss, die eigene und die des Gegners (seine Zeile ist lang)
 const TILE := Vector2(112, 92)  ## Kachel der Gebäude-Leiste: Zehn passen auch bei der größten Oberfläche (1152 Punkte) in eine Reihe, und drei Preise wie 800, 60 und 200 passen hinein
@@ -62,6 +63,7 @@ var _level_fade: Tween  ## blendet die Meldung über den Aufstieg wieder aus
 var _banner: AgeBanner  ## Feier zum neuen Zeitalter, solange sie läuft
 var _lines: Dictionary[Label, String] = {}  ## Zeile -> ihr Text mit Platzhaltern für Tasten (_write)
 var _is_clear: bool = true  ## kein Fenster ist offen, alles ist zu sehen (_clear_behind_windows)
+var hello: String = ""  ## Begrüßung des Volks nebenan, solange sie noch aussteht (_say_hello)
 @onready var _interact_hint: Label = $InteractHint
 
 
@@ -141,6 +143,16 @@ func show_hint(text: String, seconds: float = HINT_SECONDS) -> void:
 		Program.note(_hint.text)
 	_hint.visible = not text.is_empty()
 	_hint_time_left = seconds if _hint.visible else 0.0
+
+
+## Die Begrüßung wartet, bis sonst nichts Großes dasteht. Verdrängt eine andere Meldung sie gleich wieder, kommt sie danach noch einmal:
+## Als gelesen gilt sie nach der halben Zeit.
+func _say_hello() -> void:
+	if _hint.visible and _hint.text == hello:
+		if _hint_time_left < HELLO_SECONDS / 2.0:
+			hello = ""
+	elif _is_clear and _banner == null and not (_hint.visible or _level_label.visible or _raid_label.visible):
+		show_hint(hello, HELLO_SECONDS)
 
 
 ## Was ein offenes Fenster anschneidet, ist so lange unsichtbar: Sonst schauten halbe Buchstaben und Bilder dahinter hervor. Was frei daneben
@@ -423,6 +435,8 @@ func _process(delta: float) -> void:
 	if _hint_time_left > 0.0:
 		_hint_time_left -= delta
 		_hint.visible = _hint_time_left > 0.0
+	if not hello.is_empty():
+		_say_hello()
 	if _abilities != null:
 		_energy_bar.max_value = _abilities.max_energy
 		_energy_bar.value = _abilities.energy
