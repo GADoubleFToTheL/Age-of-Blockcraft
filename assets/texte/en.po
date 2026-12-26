@@ -4614,13 +4614,13 @@ msgctxt "controls"
 msgid "der Leertaste"
 msgstr ""
 
-#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
 #. data/controls.json: keys.Escape.name
 msgctxt "controls"
 msgid "Esc"
 msgstr ""
 
-#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
 #. data/controls.json: keys.Tab.name
 msgctxt "controls"
 msgid "Tab"
@@ -4668,13 +4668,13 @@ msgctxt "controls"
 msgid "Ums"
 msgstr ""
 
-#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
 #. data/controls.json: keys.Ctrl.name
 msgctxt "controls"
 msgid "Strg"
 msgstr ""
 
-#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
 #. data/controls.json: keys.Alt.name
 msgctxt "controls"
 msgid "Alt"
@@ -4698,7 +4698,7 @@ msgctxt "controls"
 msgid "der Feststelltaste"
 msgstr ""
 
-#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
 #. data/controls.json: keys.NumLock.name
 msgctxt "controls"
 msgid "Num"
@@ -4806,25 +4806,25 @@ msgctxt "controls"
 msgid "Re."
 msgstr ""
 
-#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
 #. data/controls.json: keys.Insert.name
 msgctxt "controls"
 msgid "Einfg"
 msgstr ""
 
-#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
 #. data/controls.json: keys.Delete.name
 msgctxt "controls"
 msgid "Entf"
 msgstr ""
 
-#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
 #. data/controls.json: keys.Home.name
 msgctxt "controls"
 msgid "Pos1"
 msgstr ""
 
-#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
 #. data/controls.json: keys.End.name
 msgctxt "controls"
 msgid "Ende"

@@ -1,15 +1,22 @@
 extends GdUnitTestSuite
 ## Seiten „Forschung“, „Magie“ und „Klasse“: Anordnung und Linien aus den Daten, Kacheln, Aufstieg, Reiter. Dazu, welche Gebäude die Leiste zeigt.
 
-var _items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+const Pseudo := preload("res://tests/pseudo_translation.gd")
+
+var _items: Dictionary
 var _village: Village
 var _inventory: Inventory
 
 
 func before_test() -> void:
+	_items = GameData.load_json(GameData.ITEMS_PATH)
 	_village = Village.new(5)
 	_village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), _items)
 	_inventory = Inventory.new(_items, 9, 18)
+
+
+func after_test() -> void:
+	Pseudo.speak("de")
 
 
 ## Eine Seite mit dem echten Aussehen in der kleinsten Bildgröße, offen.
@@ -138,7 +145,9 @@ func test_five_ages_with_six_techs_fit() -> void:
 
 
 ## Auf jeder Kachel hat der Inhalt Platz, und jede Erklärung passt samt Grund in die zwei Zeilen darunter. Alle Seiten sind gleich groß.
-func test_every_tile_and_every_text_fits() -> void:
+func test_every_tile_and_every_text_fits(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
+	before_test()
 	var pages: Array[ResearchTree] = [await _open(), await _open(true)]
 	for hero: Hero in _heroes().values():
 		pages.append(await _open(false, hero))
@@ -151,7 +160,8 @@ func test_every_tile_and_every_text_fits() -> void:
 			research.age = age - 1
 			tree._refresh()
 			tree._point_at(ResearchTree.ADVANCE)
-			assert_str(tree._info.text).contains("(Braucht ").contains(". Es fehlen: ")
+			if language == "de":
+				assert_str(tree._info.text).contains("(Braucht ").contains(". Es fehlen: ")
 			assert_int(tree._info.get_line_count()).override_failure_message(tree._info.text).is_less_equal(2)
 		research.age = 9
 		for id: String in tree._tiles:

@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## Kaserne und Soldaten: Ausbilden (Sperren, Bezahlen, Platz, Warteschlange) und der Angriff der Einheiten.
 
+const Pseudo := preload("res://tests/pseudo_translation.gd")
 const UNITS: Dictionary = {
 	"club": {"name": "Keule", "trained_in": "barracks", "cost": {"wood": 25}, "train_time": 10.0, "health": 40.0, "damage": 4.0,
 		"attack_range": 1.6, "attack_cooldown": 1.0, "sight": 12.0},
@@ -29,6 +30,10 @@ class EmptyWorld extends WorldAccess:
 class FlatWorld extends EmptyWorld:
 	func is_solid(pos: Vector3i) -> bool:
 		return pos.y < 0
+
+
+func after_test() -> void:
+	Pseudo.speak("de")
 
 
 func _barracks(village: Village, as_site: bool = false, at: Vector3i = Vector3i(20, 0, 0)) -> Building:
@@ -134,7 +139,8 @@ func test_a_tile_trains_and_says_why_not() -> void:
 
 ## Zu jeder Einheit, die man ausbilden kann, steht beim Zeigen ein Satz da, wofür sie gut ist. Er passt in eine Zeile, und das Fenster
 ## bleibt dabei so groß, wie es war: Sonst sprängen die Kacheln unter der Maus weg.
-func test_every_unit_says_what_it_is_good_for() -> void:
+func test_every_unit_says_what_it_is_good_for(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 	var village := Village.new(5)
@@ -189,7 +195,8 @@ func test_a_click_on_a_locked_tile_knocks() -> void:
 
 
 ## Jeder Grund, den eine Kachel tragen kann, passt in zwei Zeilen und mit Bild und Name zwischen ihre Ränder (je 4 Punkte).
-func test_every_reason_fits_its_tile() -> void:
+func test_every_reason_fits_its_tile(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
 	var research := Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), ITEMS)
 	for age: int in [1, 4]:

@@ -1,9 +1,11 @@
 extends GdUnitTestSuite
 ## Oberfläche auf jedem Bildschirm: Alle Fenster passen in die kleinste Bildgröße, die Maus dreht und trifft überall gleich.
 
+const Pseudo := preload("res://tests/pseudo_translation.gd")
 const SMALLEST := Vector2i(1152, 648)  ## so viel Platz bleibt bei der größten Oberfläche (110 % von 1280 x 720)
 
 var _screen: SubViewport
+var _pseudo: bool = false  ## Es gilt die Probe-Übersetzung: _check sieht nach, ob ein Text an ihr vorbeigeht
 
 
 func before_test() -> void:
@@ -12,7 +14,23 @@ func before_test() -> void:
 	add_child(_screen)
 
 
-func test_every_window_fits_the_smallest_screen() -> void:
+func after_test() -> void:
+	if _pseudo:
+		Pseudo.stop()
+	_pseudo = false
+	Pseudo.speak("de")
+
+
+func _speak(language: String) -> void:
+	_pseudo = language == "pseudo"
+	if _pseudo:
+		Pseudo.start()
+	else:
+		Pseudo.speak(language)
+
+
+func test_every_window_fits_the_smallest_screen(language: String, _test_parameters := [["de"], ["en"], ["pseudo"]]) -> void:
+	_speak(language)
 	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
 	_screen.add_child(hud)
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
@@ -249,7 +267,8 @@ func test_everything_grows_with_the_window() -> void:
 
 ## Voller geht es nicht: auf jedem Platz ein beschädigter Stand, der vorige und noch ein zweites Spiel, dazu die Meldung nach einem Absturz.
 ## Die erste Seite ist am vollsten, solange auf dem dritten Platz noch einer lädt.
-func test_every_page_of_the_menu_fits_the_smallest_screen() -> void:
+func test_every_page_of_the_menu_fits_the_smallest_screen(language: String, _test_parameters := [["de"], ["en"], ["pseudo"]]) -> void:
+	_speak(language)
 	SaveGame.dir = "user://test_saves_screen"
 	SaveGame.settle_seconds = 0.0
 	var header: Dictionary = {"mode": "endless_peaceful", "block_names": [], "class": "builder", "level": 8, "play_time": 360000.0, "saved_at": "24.12.2026 14:03"}
@@ -392,6 +411,7 @@ func test_the_number_of_the_world_works_without_a_mouse() -> void:
 func _check_home(menu: MainMenu) -> void:
 	for i: int in 3:
 		await get_tree().process_frame
+	_check_words(menu)
 	var parts: Array = menu._home.get_children().slice(1)  # das erste ist der dunkle Verlauf
 	assert_int(parts.size()).is_equal(5)
 	for part: Control in parts:
@@ -401,18 +421,25 @@ func _check_home(menu: MainMenu) -> void:
 				"%s und %s liegen übereinander: %s, %s" % [part, other, part.get_global_rect(), other.get_global_rect()]).is_true()
 
 
+func _check_words(window: Node) -> void:
+	if _pseudo:
+		assert_array(Pseudo.leaks(window)).override_failure_message("%s: Das geht am Übersetzen vorbei: %s" % [window.name, Pseudo.leaks(window)]).is_empty()
+
+
 ## still: Hier ist alles auf einmal zu sehen, nichts rollt.
 func _check(window: Control, open: String = "open", still: bool = false) -> void:
 	if not open.is_empty():
 		window.call(open)
 	for i: int in 3:
 		await get_tree().process_frame
+	if not window is EndWindow:  # was darin steht, setzt dieser Test selbst ein; das echte prüft test_language
+		_check_words(window)
 	var panel: PanelContainer = window.find_children("*", "PanelContainer", true, false)[0]
 	var up: float = WindowFrame.PICTURE_UP if panel is WindowFrame and (panel as WindowFrame)._picture_place.is_visible_in_tree() else 0.0
-	assert_bool(_screen.get_visible_rect().encloses(panel.get_global_rect().grow_side(SIDE_TOP, up))).override_failure_message(
-		"%s passt nicht ins Bild: %s" % [window.name, panel.get_global_rect()]).is_true()
+	assert_bool(_pseudo or _screen.get_visible_rect().encloses(panel.get_global_rect().grow_side(SIDE_TOP, up))).override_failure_message(
+		"%s passt nicht ins Bild: %s" % [window.name, panel.get_global_rect()]).is_true()  # 40 % länger als auf Deutsch passt nicht überall
 	for bar: Control in window.find_children("*", "ScrollBar", true, false):
-		assert_bool(still and bar.is_visible_in_tree()).override_failure_message("%s zeigt einen Rollbalken" % window.name).is_false()
+		assert_bool(still and not _pseudo and bar.is_visible_in_tree()).override_failure_message("%s zeigt einen Rollbalken" % window.name).is_false()
 	if not open.is_empty():
 		window.call("close")
 

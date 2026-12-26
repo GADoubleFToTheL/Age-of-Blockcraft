@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 ## Seite „Steuerung“: Jede Eingabe steht darauf, mit der Taste, auf der sie wirklich liegt. Umlegen wirkt sofort, überall und nach dem
 ## Neustart, und nichts bleibt dabei ohne Taste.
 
+const Pseudo := preload("res://tests/pseudo_translation.gd")
 const TEST_PATH: String = "user://test_controls.cfg"
 const SCOPES: Array = ["everywhere", "figure", "map", "inventory"]
 ## So sähe eine Taste in einem Text aus, die der Spieler umlegen kann. Esc und F11 sind fest und dürfen dastehen.
@@ -29,6 +30,7 @@ func after_test() -> void:
 	DirAccess.remove_absolute(TEST_PATH)
 	Options.path = _real_path
 	Controls.apply({})
+	Pseudo.speak("de")
 
 
 ## Die Eingaben des Spiels, ohne die von Godot mitgebrachten.
@@ -81,7 +83,8 @@ func test_every_input_is_on_the_page() -> void:
 		assert_bool(_key(action) is Button).is_equal(not Controls.is_fixed(action))
 
 
-func test_the_data_fits_the_inputs() -> void:
+func test_the_data_fits_the_inputs(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
 	var look: Theme = WindowFrame.look()
 	var width := func(text: String) -> float: return look.get_font("font", "Button").get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, look.default_font_size).x
 	var names: Array = []

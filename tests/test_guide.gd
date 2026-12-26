@@ -1,11 +1,12 @@
 extends GdUnitTestSuite
 ## Einführung „Nächster Schritt“: Die Daten passen zum Spiel, jeder Schritt hakt sich richtig ab, und der Kasten steht nur da, wo er soll.
 
+const Pseudo := preload("res://tests/pseudo_translation.gd")
 const OPTIONS_PATH: String = "user://test_guide.cfg"
 
-var _items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
-var _buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
-var _units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+var _items: Dictionary
+var _buildings: Dictionary
+var _units: Dictionary
 var _techs: Dictionary = GameData.load_json(GameData.TECHS_PATH)
 var _milestones: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
 var _village: Village
@@ -26,10 +27,14 @@ func after_test() -> void:
 	DirAccess.remove_absolute(OPTIONS_PATH)
 	Options.path = _real_path
 	GameSession.mode_id = "normal"
+	Pseudo.speak("de")
 
 
 ## Ein leeres Dorf und die Einführung dazu.
 func _start(enemy: bool = true) -> void:
+	_items = GameData.load_json(GameData.ITEMS_PATH)
+	_buildings = GameData.load_json(GameData.BUILDINGS_PATH)
+	_units = GameData.load_json(GameData.UNITS_PATH)
 	_village = Village.new(50)
 	_village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
 	_village.research = Research.new(_techs, GameData.load_json(GameData.AGES_PATH), _items, _milestones)
@@ -254,7 +259,9 @@ func test_it_can_be_switched_off() -> void:
 	assert_str(card._text.text).is_not_equal("Geschafft!")
 
 
-func test_every_step_fits_the_card() -> void:
+func test_every_step_fits_the_card(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
+	_start()
 	var card: GuideCard = _show_card()
 	card._process(5.0)
 	_build("barracks").train_queue.assign(["clubman", "clubman", "clubman"])  # die längste Zeile zum Stand

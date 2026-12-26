@@ -170,6 +170,7 @@ def script_texts(path, wrong):
 def data_texts(path, wrong, names):
 	"""Dasselbe aus einer Datei in data/, dazu (Datei, Feld). names: hier kommen alle Kennungen dazu, denn load_json schlägt auch sie nach."""
 	name = os.path.basename(path)[:-5]
+	data = json.load(open(os.path.join(ROOT, path), encoding="utf-8"))
 
 	def walk(value, trail):
 		if isinstance(value, dict):
@@ -182,7 +183,7 @@ def data_texts(path, wrong, names):
 		elif isinstance(value, str):
 			context = "Mehrzahl" if trail[-1] == "Mehrzahl" else name if name in OWN_CONTEXT else ""
 			keys = [key for key in trail if isinstance(key, str) and key != "Mehrzahl"]
-			field = "together" if keys[0] == "together" else keys[-1]
+			field = "together" if keys[0] == "together" else "short" if name == "controls" and keys[0] == "keys" and "short" not in data["keys"][keys[1]] else keys[-1]
 			where = "%s: %s" % (path, ".".join(str(key) for key in trail if key != "Mehrzahl"))
 			if UNSEEN.match(where):
 				return
@@ -192,7 +193,7 @@ def data_texts(path, wrong, names):
 			names.add(value)
 			if is_text(value) and field != "pattern":  # Buchstaben für Zutaten
 				wrong.append("%s: „%s“ sieht aus wie ein Text, aber das Feld \"%s\" kennt tools/texte.py nicht (FIELDS)" % (where, value, field))
-	yield from walk(json.load(open(os.path.join(ROOT, path), encoding="utf-8")), [])
+	yield from walk(data, [])
 
 
 def collect():
@@ -299,8 +300,8 @@ def problems(entries, rows, whole=True):
 			found.append(at + "ist zugleich ein deutscher Schlüssel und würde zu “%s”" % again)
 		if context and translation == text and known.get(("", text), text) not in ("", text):
 			found.append(at + "gleich wie Deutsch, aber ohne den Zusatz „%s“ heißt es “%s”: Das käme dann auch hier" % (context, known[("", text)]))
-		if (context, text) in entries and entries[(context, text)]["kind"] == "Taste" and 0 < entries[(context, text)]["max"] <= 4 < len(translation):
-			found.append(at + "höchstens 4 Zeichen, sonst passt es nicht ins Kästchen")
+		if (context, text) in entries and entries[(context, text)]["kind"] == "Taste" and 0 < entries[(context, text)]["max"] < len(translation):
+			found.append(at + "höchstens %d Zeichen, sonst passt es nicht ins Kästchen" % entries[(context, text)]["max"])
 	return found
 
 
@@ -321,7 +322,7 @@ def main(args):
 		if mode == "--fertig":
 			found += ["noch nicht übersetzt: „%s“" % text for text in missing]
 		long = ["Hinweis, länger als der längste deutsche Text an dieser Stelle (%d Zeichen): “%s”" % (entries[key]["max"], done[key])
-			for key in done if key in entries and entries[key]["max"] > 4 and len(done[key]) > entries[key]["max"]]
+			for key in done if key in entries and entries[key]["kind"] != "Taste" and 0 < entries[key]["max"] < len(done[key])]
 		print("\n".join(long + found + ["%d Texte, %d übersetzt, %d Fehler" % (len(done), len(done) - len(missing), len(found))]))
 		return int(bool(found))
 	if mode == "--json":

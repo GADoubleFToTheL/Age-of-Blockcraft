@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## Feier zum neuen Zeitalter: Banner, was es Platz braucht, und dass „Stufe N erreicht!“ darauf wartet.
 
+const Pseudo := preload("res://tests/pseudo_translation.gd")
 const SMALLEST := Vector2i(1152, 648)
 
 var _screen: SubViewport
@@ -26,9 +27,16 @@ func before_test() -> void:
 	_hud._hero_label.show()
 
 
+func after_test() -> void:
+	Pseudo.speak("de")
+
+
 ## Aufgerollt liegt es zwischen Vorrat und Fadenkreuz und lässt den Kasten „Nächster Schritt“ frei. Alles darauf liegt auf dem Tuch, und nichts
 ## von oben links läuft dahinter.
-func test_the_banner_leaves_crosshair_and_card_free() -> void:
+func test_the_banner_leaves_crosshair_and_card_free(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
+	before_test()
+	_ages = GameData.load_json(GameData.AGES_PATH)
 	for size: Vector2i in [SMALLEST, Vector2i(1280, 720)]:
 		_screen.size = size
 		for age_id: String in _ages.keys().slice(1):

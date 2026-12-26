@@ -1,4 +1,6 @@
 extends GdUnitTestSuite
+
+const Pseudo := preload("res://tests/pseudo_translation.gd")
 ## Preis mit Bildern (CostRow) und Kachel (PictureButton).
 
 
@@ -38,8 +40,13 @@ func test_a_tile_says_why_it_is_locked_and_what_is_done() -> void:
 	assert_bool(tile.disabled or tile.note.visible or tile._badge.texture != null).is_false()
 
 
+func after_test() -> void:
+	Pseudo.speak("de")
+
+
 ## Kein Name und kein Preis ragt aus seiner Kachel, in der Bauleiste und beim Ausbilden (132 breit).
-func test_every_name_and_price_fits_its_tile() -> void:
+func test_every_name_and_price_fits_its_tile(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
 	for file: Array in [[GameData.BUILDINGS_PATH, Hud.TILE.x], [GameData.UNITS_PATH, 132.0]]:
 		var entries: Dictionary = GameData.load_json(file[0])
 		for id: String in entries:

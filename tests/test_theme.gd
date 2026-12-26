@@ -2,6 +2,7 @@ extends GdUnitTestSuite
 ## Gemeinsames Aussehen (assets/ui/theme.tres): Kein Teil fällt auf Godots graues Standard-Aussehen zurück, die Schriften haben alle
 ## Zeichen, die das Spiel schreibt, und jede Schrift ist auf ihrem Grund gut zu lesen.
 
+const Pseudo := preload("res://tests/pseudo_translation.gd")
 const BUTTON: Array[String] = ["normal", "hover", "pressed", "disabled"]
 const STYLES: Dictionary = {  ## Typ -> Kästen, die er selbst mitbringt
 	"Button": ["normal", "hover", "pressed", "disabled", "focus"], "ChoiceButton": ["pressed", "hover_pressed"],
@@ -32,7 +33,7 @@ func test_every_type_brings_its_own_look() -> void:
 
 
 func test_the_fonts_have_every_letter() -> void:
-	var texts: String = "äöüÄÖÜß„“–…·×°"
+	var texts: String = "äöüÄÖÜß„“–…·×°”’" + FileAccess.get_file_as_string(Pseudo.TABLE) + "".join(Pseudo.DOUBLED.values())
 	for path: String in ResourceLoader.list_directory("res://data"):
 		texts += FileAccess.get_file_as_string("res://data/" + path)
 	for path: String in _scripts("res://scripts/"):  # ohne Kommentare: Jeder andere Buchstabe kann in einem Text im Spiel stehen

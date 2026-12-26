@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## Inventar-Fenster: Stapel mit der Maus umlegen, Herstellen im Raster, Aussehen der Felder.
 
+const Pseudo := preload("res://tests/pseudo_translation.gd")
 const RECIPES: Dictionary = {
 	"pile": {"pattern": ["D"], "key": {"D": "dirt"}, "result": {"item": "stone", "count": 2}},
 	"wall": {"pattern": ["SSS"], "key": {"S": "stone"}, "result": {"item": "dirt", "count": 1}},
@@ -23,6 +24,10 @@ func before_test() -> void:
 	_window.setup(_inventory, ITEMS)
 	_window.setup_crafting(RECIPES, BUILDINGS, null)
 	_window.open()
+
+
+func after_test() -> void:
+	Pseudo.speak("de")
 
 
 func test_click_picks_up_and_puts_down() -> void:
@@ -242,7 +247,8 @@ func test_dragging_puts_the_stack_where_the_button_is_released() -> void:
 	assert_dict(_inventory.get_slot(2)).is_empty()
 
 
-func test_every_recipe_is_in_sight_and_each_group_has_its_own_rows() -> void:
+func test_every_recipe_is_in_sight_and_each_group_has_its_own_rows(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
 	var window: InventoryWindow = await _open_real("")
 	var recipes: Dictionary = GameData.load_json(GameData.RECIPES_PATH)
 	assert_array(window._recipe_slots.keys()).contains_exactly_in_any_order(recipes.keys())
@@ -446,7 +452,8 @@ func test_all_windows_share_one_look() -> void:
 
 ## Alle Kacheln stehen in höchstens zwei gleich langen Reihen, auch bei der größten Oberfläche (1152). Beim Zeigen steht darüber, was das Gebäude bringt
 ## und was dafür fehlt, auch das passt ins Bild.
-func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
+func test_build_bar_wraps_instead_of_leaving_the_screen(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
 	var window: SubViewport = auto_free(SubViewport.new())
 	add_child(window)
 	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()

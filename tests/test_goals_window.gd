@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## Seite „Ziele“: Sie zeigt genau die Ziele, die es in dieser Welt gibt, was sie bringen und wie weit man ist.
 
+const Pseudo := preload("res://tests/pseudo_translation.gd")
 const PEOPLE: int = 7
 
 var _village: Village
@@ -16,6 +17,10 @@ func before_test() -> void:
 	_village.enemies = [Village.new(10)]
 	for i: int in PEOPLE:
 		_village.units.append(auto_free(Node3D.new()))
+
+
+func after_test() -> void:
+	Pseudo.speak("de")
 
 
 func after() -> void:
@@ -97,7 +102,9 @@ func test_the_news_follow_the_age() -> void:
 
 
 ## Je Gruppe eine Spalte. Kein Name stößt an seinen Stand, keine Beschreibung ragt hinaus, auch mit den Punkten von „Schnell“.
-func test_every_goal_fits_its_column() -> void:
+func test_every_goal_fits_its_column(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
+	before_test()
 	_village.research.age = 2
 	_village.counts = {"block": 999, "enemy": 49}
 	for i: int in 32:
@@ -110,9 +117,9 @@ func test_every_goal_fits_its_column() -> void:
 		var row: Control = page._checks[id].get_parent().get_parent()
 		assert_vector(row.size).override_failure_message("„%s“ braucht %s" % [_goals[id]["name"], row.size]).is_equal(Vector2(GoalsWindow.COLUMN, GoalsWindow.ROW))
 		left[_goals[id]["group"]] = row.global_position.x
-	assert_array(left.keys()).is_equal(["Dorf", "Rohstoffe", "Kampf und Magie"])
-	assert_float(left["Rohstoffe"] - left["Dorf"]).is_equal(GoalsWindow.COLUMN + GoalsWindow.GAP)
-	assert_float(left["Kampf und Magie"] - left["Rohstoffe"]).is_equal(GoalsWindow.COLUMN + GoalsWindow.GAP)
+	assert_array(left.keys()).is_equal([GameData.say("Dorf"), GameData.say("Rohstoffe"), GameData.say("Kampf und Magie")])
+	assert_float(left.values()[1] - left.values()[0]).is_equal(GoalsWindow.COLUMN + GoalsWindow.GAP)
+	assert_float(left.values()[2] - left.values()[1]).is_equal(GoalsWindow.COLUMN + GoalsWindow.GAP)
 	assert_vector(page._frame.size).is_equal(ResearchTree.WINDOW)
 
 

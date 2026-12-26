@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## Prüft die JSON-Dateien auf Tippfehler und fehlende Verweise.
 
+const Pseudo := preload("res://tests/pseudo_translation.gd")
 const WORLD_BLOCKS: Array[String] = ["grass", "dirt", "stone", "log", "leaves", "clay", "flint"]  ## Blöcke, die world.gd braucht
 const BUILDING_BLOCKS: Array[String] = ["planks", "bricks", "rubble", "half_timber", "plaster", "thatch", "shingles", "cobbles", "glass", "lantern"]  ## was man nur zum Bauen herstellt
 
@@ -55,8 +56,13 @@ func test_every_building_unit_and_class_has_a_picture() -> void:
 					id + ": mipmaps/generate=true fehlt in der .import-Datei").is_true()
 
 
+func after_test() -> void:
+	Pseudo.speak("de")
+
+
 ## Jedes Zeitalter ab dem zweiten sagt auf seinem Banner in drei Zeilen, was jetzt geht. Jede passt aufs Tuch.
-func test_every_new_age_brings_three_news() -> void:
+func test_every_new_age_brings_three_news(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
 	var ages: Array = GameData.load_json(GameData.AGES_PATH).values()
 	for age: Dictionary in ages.slice(1):
 		assert_int(age["news"].size()).is_equal(3)
