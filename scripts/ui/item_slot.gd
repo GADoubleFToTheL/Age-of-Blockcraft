@@ -104,16 +104,16 @@ static func tooltip(slot: Dictionary, items: Dictionary, enchantments: Dictionar
 	var equipment: Dictionary = data.get("equipment", {})
 	if equipment.is_empty():
 		var points: float = float(data.get("research_value", 0.0))
-		return text if points <= 0.0 else text + "\nIm Dorf-Vorrat je Stück %s %s" % [
-			("%.2f" % points).trim_suffix("0").trim_suffix(".0").replace(".", ","), BuildMode.POINTS["counted"][0 if points == 1.0 else 1]]
+		return text if points <= 0.0 else text + "\n" + GameData.say("Im Dorf-Vorrat je Stück %s %s") % [
+			GameData.decimal(("%.2f" % points).trim_suffix("0")), GameData.say(BuildMode.POINTS["counted"][0 if points == 1.0 else 1])]
 	var places: int = int(equipment.get("enchant_slots", 0))
-	text = "%s (%s, %d %s)" % [text, Equipment.SLOT_NAMES.get(equipment.get("slot", ""), "?"), places,
-		"Platz" if places == 1 else "Plätze"]
+	text = "%s (%s, %d %s)" % [text, GameData.say(Equipment.SLOT_NAMES.get(equipment.get("slot", ""), "?")), places,
+		GameData.say("Platz" if places == 1 else "Plätze")]
 	var full: int = Equipment.durability_of(slot, items)
 	if full > 0:
-		text += "\nHaltbarkeit: %d von %d" % [int(slot.get("durability", full)), full]
+		text += "\n" + GameData.say("Haltbarkeit: %d von %d") % [int(slot.get("durability", full)), full]
 	var magic: String = Enchanting.summary(slot, enchantments)
-	return text if magic.is_empty() else text + "\nVerzaubert: " + magic
+	return text if magic.is_empty() else text + "\n" + GameData.say("Verzaubert: %s") % magic
 
 
 ## Blau mit hellem Rand = gewählt, violetter Rand = verzaubert, sonst Holz.

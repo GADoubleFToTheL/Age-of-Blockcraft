@@ -313,9 +313,9 @@ func repair_cost() -> Dictionary:
 ## Warum gerade niemand reparieren kann; "" = es kann losgehen oder weitergehen. Bezahlt wird nur aus dem Dorf-Vorrat.
 func repair_problem(items: Dictionary = {}) -> String:
 	if not is_calm():
-		return "Repariert wird, sobald %d Sekunden lang niemand angreift." % int(_repair_rule().get("calm_seconds", 0))
+		return GameData.say("Repariert wird, sobald %d Sekunden lang niemand angreift.") % int(_repair_rule().get("calm_seconds", 0))
 	var lacking: Dictionary = {} if _paid > 0.0 else village.missing(repair_cost(), null)
-	return "" if lacking.is_empty() else "Reparieren geht nicht. " + BuildMode.missing_text(lacking, items)
+	return "" if lacking.is_empty() else GameData.say("Reparieren geht nicht. %s") % BuildMode.missing_text(lacking, items)
 
 
 ## Gibt es hier für Leute etwas zu tun: bauen, oder reparieren und es geht gerade?

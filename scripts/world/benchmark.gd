@@ -58,19 +58,19 @@ func _run() -> void:
 	if not is_instance_valid(_world):
 		return  # abgebrochen
 	_player.set_physics_process(false)  # sie bleibt stehen, auch wenn jemand an die Tasten kommt
-	await _play("Am Anfang der Partie", func(part: float) -> void: _player.rotation.y = TAU * part)
+	await _play(GameData.say("Am Anfang der Partie"), func(part: float) -> void: _player.rotation.y = TAU * part)
 	if not is_instance_valid(_world):
 		return
 	_build_village()
 	_player._set_map_view(true)
 	var map: MapView = _player.get_node("MapView")
-	await _play("Dorf mit %d Leuten, von oben" % (PEOPLE * 2), func(part: float) -> void: map.rotation.y = TAU * part)
+	await _play(GameData.say("Dorf mit %d Leuten, von oben") % (PEOPLE * 2), func(part: float) -> void: map.rotation.y = TAU * part)
 	if not is_instance_valid(_world):
 		return
 	_player._set_map_view(false)
 	var view: float = _start_battle()
 	(_player.get_node("Head") as Node3D).rotation.x = -0.3
-	await _play("Schlacht, %d gegen %d" % [PEOPLE, PEOPLE], func(part: float) -> void: _player.rotation.y = view + sin(TAU * part) * 0.5)
+	await _play(GameData.say("Schlacht, %d gegen %d") % [PEOPLE, PEOPLE], func(part: float) -> void: _player.rotation.y = view + sin(TAU * part) * 0.5)
 	if not is_instance_valid(_world):
 		return
 	Program.note("Nach der Messung kämpfen noch %d von %d" % [_fighters.filter(func(unit: Variant) -> bool: return is_instance_valid(unit)).size(), PEOPLE * 2])
@@ -82,7 +82,7 @@ func _run() -> void:
 
 ## Spielt eine Szene ab und misst jedes Bild. move bewegt die Kamera, part läuft dabei von 0 bis 1.
 func _play(title: String, move: Callable) -> void:
-	_label.text = "Leistungs-Probe, Szene %d von 3: %s\nBitte nichts anfassen. Esc bricht ab." % [_scenes.size() + 1, title]
+	_label.text = GameData.say("Leistungs-Probe, Szene %d von 3: %s\nBitte nichts anfassen. Esc bricht ab.") % [_scenes.size() + 1, title]
 	Program.note("Leistungs-Probe: " + title)
 	move.call(0.0)
 	# Erst das Gelände fertig aufbauen lassen (höchstens eine Minute lang), dann drei Sekunden zum Einschwingen: Neues zu zeigen
@@ -208,16 +208,16 @@ static func _rate(frames: PackedInt64Array) -> float:
 
 ## Der Text für die Datei. computer: Zeilen über den PC, z. B. {"Grafikkarte": "…"}.
 static func report(scenes: Array[Dictionary], computer: Dictionary) -> String:
-	var lines: Array[String] = ["AGE OF BLOCKCRAFT – LEISTUNGS-PROBE", "", "ERGEBNIS: " + verdict(scenes), "",
-		"%-34s%12s%22s" % ["Bilder je Sekunde", "im Mittel", "langsamste Momente"]]
+	var lines: Array[String] = [GameData.say("AGE OF BLOCKCRAFT – LEISTUNGS-PROBE"), "", GameData.say("ERGEBNIS: %s") % verdict(scenes), "",
+		"%-34s%12s%22s" % [GameData.say("Bilder je Sekunde"), GameData.say("im Mittel"), GameData.say("langsamste Momente")]]
 	for scene: Dictionary in scenes:
 		lines.append("%-34s%12d%22d" % [scene["title"], roundi(scene["mean"]), roundi(scene["low"])])
-	lines.append_array(["", "Ab %d Bildern je Sekunde wirkt ein Spiel flüssig, unter %d ruckelt es." % [SMOOTH, CHOPPY],
-		"„Langsamste Momente“ ist das langsamste Hundertstel aller Bilder.", "", "DIESER PC"])
+	lines.append_array(["", GameData.say("Ab %d Bildern je Sekunde wirkt ein Spiel flüssig, unter %d ruckelt es.") % [SMOOTH, CHOPPY],
+		GameData.say("„Langsamste Momente“ ist das langsamste Hundertstel aller Bilder."), "", GameData.say("DIESER PC")])
 	for key: String in computer:
-		lines.append("%-18s%s" % [key, computer[key]])
-	lines.append_array(["", "FÜR DIE ENTWICKLUNG", JSON.stringify(GameData.load_game(GameData.SETTINGS_PATH)["graphics"]),
-		"Millisekunden je Bild, davon Arbeit der Grafikkarte:"])
+		lines.append("%-18s%s" % [GameData.say(key), computer[key]])
+	lines.append_array(["", GameData.say("FÜR DIE ENTWICKLUNG"), JSON.stringify(GameData.load_game(GameData.SETTINGS_PATH)["graphics"]),
+		GameData.say("Millisekunden je Bild, davon Arbeit der Grafikkarte:")])
 	for scene: Dictionary in scenes:
 		lines.append("%-34s%12.1f%12.1f" % [scene["title"], 1000.0 / scene["mean"], scene["gpu"]])
 	return "\n".join(lines) + "\n"
@@ -225,14 +225,14 @@ static func report(scenes: Array[Dictionary], computer: Dictionary) -> String:
 
 static func verdict(scenes: Array[Dictionary]) -> String:
 	var titles := func(slow: Callable) -> String:
-		return ", ".join(scenes.filter(slow).map(func(scene: Dictionary) -> String: return "„%s“" % scene["title"]))
+		return ", ".join(scenes.filter(slow).map(func(scene: Dictionary) -> String: return GameData.say("„%s“") % scene["title"]))
 	var choppy: String = titles.call(func(scene: Dictionary) -> bool: return roundi(scene["mean"]) < CHOPPY)
 	if not choppy.is_empty():
-		return "Das Spiel ruckelt auf diesem PC bei %s." % choppy
+		return GameData.say("Das Spiel ruckelt auf diesem PC bei %s.") % choppy
 	var uneven: String = titles.call(func(scene: Dictionary) -> bool: return roundi(scene["mean"]) < SMOOTH or roundi(scene["low"]) < CHOPPY)  # gerundet wie in der Tabelle
 	if not uneven.is_empty():
-		return "Das Spiel läuft auf diesem PC, ist aber nicht ganz flüssig bei %s." % uneven
-	return "Das Spiel läuft auf diesem PC flüssig."
+		return GameData.say("Das Spiel läuft auf diesem PC, ist aber nicht ganz flüssig bei %s.") % uneven
+	return GameData.say("Das Spiel läuft auf diesem PC flüssig.")
 
 
 func _computer() -> Dictionary:
@@ -240,13 +240,13 @@ func _computer() -> Dictionary:
 	var screen: float = DisplayServer.screen_get_refresh_rate()  # manche Bildschirme verraten es nicht
 	return {
 		"Grafikkarte": "%s (%s)" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()],
-		"Prozessor": "%s, %d Kerne" % [OS.get_processor_name().strip_edges(), OS.get_processor_count()],
-		"Arbeitsspeicher": "%d GB" % roundi(OS.get_memory_info()["physical"] / 1073741824.0),
+		"Prozessor": GameData.say("%s, %d Kerne") % [OS.get_processor_name().strip_edges(), OS.get_processor_count()],
+		"Arbeitsspeicher": GameData.say("%d GB") % roundi(OS.get_memory_info()["physical"] / 1073741824.0),
 		"System": "%s %s" % [OS.get_name(), OS.get_version_alias()],
-		"Auflösung": "%d x %d" % [size.x, size.y] + (", der Bildschirm zeigt höchstens %d Bilder je Sekunde" % roundi(screen)
+		"Auflösung": "%d x %d" % [size.x, size.y] + (GameData.say(", der Bildschirm zeigt höchstens %d Bilder je Sekunde") % roundi(screen)
 			if is_finite(screen) and screen > 0.0 else ""),
-		"Grafik": GameData.load_game(GameData.SETTINGS_PATH)["graphics"]["name"],
-		"Version": Program.version(),
+		"Grafik": GameData.say(GameData.load_game(GameData.SETTINGS_PATH)["graphics"]["name"]),
+		"Version": Program.shown_version(),
 	}
 
 

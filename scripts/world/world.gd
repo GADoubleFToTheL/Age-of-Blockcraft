@@ -230,8 +230,9 @@ func _ready() -> void:
 	elif incomplete:
 		note = "Beim Laden ging etwas schief. Damit dein Spielstand heil bleibt, wird diese Partie nicht gespeichert: Esc führt zum Startbildschirm."
 	elif not missing.is_empty():
-		note = "Dieser Spielstand stammt aus einer neueren Spielversion. Hier fehlt deshalb etwas: %s.\nStarte am besten die neueste Version%s." \
-			% [missing, " und lade dort auf Platz %d das vorige Spiel" % GameSession.slot if SaveGame.keep_whole(GameSession.slot) else ""]
+		note = GameData.say("Dieser Spielstand stammt aus einer neueren Spielversion. Hier fehlt deshalb etwas: %s.\nStarte am besten die neueste Version und lade dort auf Platz %d das vorige Spiel.") \
+			% [missing, GameSession.slot] if SaveGame.keep_whole(GameSession.slot) \
+			else GameData.say("Dieser Spielstand stammt aus einer neueren Spielversion. Hier fehlt deshalb etwas: %s.\nStarte am besten die neueste Version.") % missing
 	var warns: bool = GameSession.slot <= 0 or not missing.is_empty()
 	var goals: int = _village.research.reached.size()
 	for village: Village in _villages:  # alte Stände: Für „Zehn Leute“ zählt, wer schon da ist
@@ -319,8 +320,9 @@ func _process(delta: float) -> void:
 			_autosave_left = _autosave_seconds
 			save_game("auto")
 	if _night <= 0.1 and _daylight.night > 0.1 and _daylight.night < 1.0 and not _told_dusk and _lights.torches.is_empty():
-		_told_dusk = _tell("Es wird dunkel. " + ("Fackeln (Holz über Stock) machen Licht." if _village.research.researched.has("fire")
-			else "Fackeln brauchen die Forschung „Feuer“.") + " Freie Leute bleiben nachts lieber nahe am Lager.")
+		_told_dusk = _tell("Es wird dunkel. Fackeln (Holz über Stock) machen Licht. Freie Leute bleiben nachts lieber nahe am Lager."
+			if _village.research.researched.has("fire")
+			else "Es wird dunkel. Fackeln brauchen die Forschung „Feuer“. Freie Leute bleiben nachts lieber nahe am Lager.")
 	else:
 		_night = _daylight.night
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
@@ -397,8 +399,8 @@ func _on_building_finished(building: Building) -> void:
 	building.waiting = (building.data.get("spawns", []) as Array).size()
 	_move_in(building)
 	if village == _village and building.waiting > 0:
-		_tell(village.room_problem() + " für die neuen Leute"
-			+ (" ({map_view}, dann Leiste unten)" if village.can_grow() and not _player.is_map_view() else ""))
+		_tell(GameData.say("%s für die neuen Leute ({map_view}, dann Leiste unten)" if village.can_grow() and not _player.is_map_view()
+			else "%s für die neuen Leute") % village.room_problem())
 	village.changed.emit()  # eine Hütte schafft Platz
 
 
@@ -460,11 +462,11 @@ func _end_text(result: String) -> String:
 	var age_name: String = _village.research.age_name(int(_mode.get("goal_age", 2)))
 	if result == "won":
 		if not _enemy_main_destroyed:
-			return "Du hast die %s zuerst erreicht." % age_name
+			return GameData.say("Du hast die %s zuerst erreicht.") % age_name
 		return "Alle Gebäude des Gegners sind zerstört." if String(_mode.get("goal", "")) == "all_buildings" \
 			else "Das Hauptlager des Gegners ist zerstört."
 	return "Dein letztes Lager ist zerstört." if _had_storehouse and _village.main_building == null \
-		else "Der Gegner hat die %s zuerst erreicht." % age_name
+		else GameData.say("Der Gegner hat die %s zuerst erreicht.") % age_name
 
 
 ## Bilanz der Partie: linke und rechte Spalte, je Zeile [Name, Wert].
@@ -476,7 +478,7 @@ func _summary() -> Array:
 		["Besiegte Gegner", str(int(counts.get("enemy", 0)))],
 		["Abgebaute Blöcke", str(int(counts.get("block", 0)))],
 	], [
-		["Klasse", "%s, Stufe %d" % [_player.hero.info("name", "keine"), _player.hero.age]],
+		["Klasse", GameData.say("%s, Stufe %d") % [_player.hero.info("name", GameData.say("keine")), _player.hero.age]],
 		["Gegner", GameData.load_json(GameData.DIFFICULTIES_PATH).get(_easiest, {}).get("name", "?")],
 		["Verlorene Leute", str(int(counts.get("lost", 0)))],
 	]]
@@ -485,9 +487,9 @@ func _summary() -> Array:
 func _summary_note() -> String:
 	var notes: PackedStringArray = []
 	if _village.counts.has("incomplete"):
-		notes.append("Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Version.")
+		notes.append(GameData.say("Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Version."))
 	if _easiest != GameSession.difficulty_id:
-		notes.append("Gewertet wird der leichteste Schwierigkeitsgrad dieser Partie.")
+		notes.append(GameData.say("Gewertet wird der leichteste Schwierigkeitsgrad dieser Partie."))
 	return "\n".join(notes)
 
 
@@ -499,8 +501,8 @@ func _next_grade(result: String) -> String:
 ## Der Knopf für die nächste Partie und die Zeile darunter.
 func _again_text(result: String) -> Array:
 	var grade: String = GameData.load_json(GameData.DIFFICULTIES_PATH).get(_next_grade(result), {}).get("name", "?")
-	return ["Noch eine Partie auf " + grade,
-		"%s, Gegner: %s%s" % [_mode.get("name", ""), grade, " · Dieses Spiel bleibt gespeichert" if GameSession.slot > 0 else ""]]
+	return [GameData.say("Noch eine Partie auf %s") % grade, GameData.say("%s, Gegner: %s · Dieses Spiel bleibt gespeichert" if GameSession.slot > 0
+		else "%s, Gegner: %s") % [_mode.get("name", ""), grade]]
 
 
 ## Dorfbewohner aus "spawns" neben das Gebäude stellen, solange im Dorf Platz ist. Wer keinen hat, wartet darauf.
@@ -565,8 +567,8 @@ func _on_leader_due(unit_id: String) -> void:
 func _on_leader_fallen() -> void:
 	_village.count("leader")  # vor der Meldung: Dass er wiederkommt, muss stehen bleiben
 	var seconds: int = _ai.leader_returns_in()
-	_tell("Anführer des Gegners besiegt!"
-		+ ("" if seconds == 0 else " In %d Sekunden ist er wieder da, solange ein Lager von ihm steht." % seconds))
+	_tell("Anführer des Gegners besiegt!" if seconds == 0
+		else GameData.say("Anführer des Gegners besiegt! In %d Sekunden ist er wieder da, solange ein Lager von ihm steht.") % seconds)
 
 
 ## Meldung, die oben links auch steht. Der Bau-Hinweis und „Du wurdest besiegt“ gehen deshalb vor: dann false.
@@ -688,11 +690,11 @@ func _missing(saved: Dictionary, items: Dictionary) -> String:
 		for i: int in int(slot.get("count", 0)):
 			pieces.append(slot.get("item", ""))
 	var parts: PackedStringArray = []
-	for kind: Array in [[buildings, _buildings_data, "Gebäude", "Gebäude"], [people, _units_data, "Mensch", "Leute"],
-			[pieces, items, "Gegenstand", "Gegenstände"], [player.get("hero", {}).get("learned", []), _player.hero._techs, "Fähigkeit", "Fähigkeiten"]]:
+	for kind: Array in [[buildings, _buildings_data, "1 Gebäude", "%d Gebäude"], [people, _units_data, "1 Mensch", "%d Leute"],
+			[pieces, items, "1 Gegenstand", "%d Gegenstände"], [player.get("hero", {}).get("learned", []), _player.hero._techs, "1 Fähigkeit", "%d Fähigkeiten"]]:
 		var count: int = (kind[0] as Array).filter(func(id: String) -> bool: return not kind[1].has(id)).size()
 		if count > 0:
-			parts.append("%d %s" % [count, kind[2 if count == 1 else 3]])
+			parts.append(GameData.say(kind[2]) if count == 1 else GameData.say(kind[3]) % count)
 	return ", ".join(parts)
 
 
@@ -770,7 +772,7 @@ func _notification(what: int) -> void:
 ## Der Gegner baut ein Portal. Wer gerade selbst baut oder eben besiegt wurde, erfährt es gleich danach.
 func _warn_of(site: Building) -> void:
 	while is_instance_valid(site) and not site.is_finished() \
-			and not _tell(site.village.name + ": Ein Großes Portal ist im Bau. Zerstöre es, ehe es läuft!"):
+			and not _tell(GameData.say("%s: Ein Großes Portal ist im Bau. Zerstöre es, ehe es läuft!") % site.village.name):
 		await get_tree().create_timer(1.0, false).timeout
 
 
@@ -778,7 +780,7 @@ func _warn_of(site: Building) -> void:
 func _on_portal_started(village: Village) -> void:
 	Sounds.ui("portal_start")
 	_tell("Das Portal läuft. Halte es fünf Minuten!" if village == _village
-		else village.name + ": Das Große Portal läuft. Zerstöre es in fünf Minuten!")
+		else GameData.say("%s: Das Große Portal läuft. Zerstöre es in fünf Minuten!") % village.name)
 
 
 ## Es stand lange genug: Sieg oder Niederlage. Wo das Spiel kein Ende hat, bleibt es beim erreichten Ziel, und es leuchtet weiter.
@@ -793,7 +795,7 @@ func _on_portal_held(village: Village) -> void:
 ## Gemeldet wird es auch, wenn es noch im Bau war.
 func _on_portal_destroyed(building: Building) -> void:
 	_tell("Dein Portal ist zerstört. Du kannst ein neues bauen." if building.village == _village
-		else building.village.name + ": Das Große Portal ist zerstört!")
+		else GameData.say("%s: Das Große Portal ist zerstört!") % building.village.name)
 
 
 ## Wessen Portal das Spiel so ausgehen ließ; null = es lag nicht daran.
@@ -814,4 +816,4 @@ func _humming() -> Portal:
 
 ## Der Name des Volkes steht vor einem Doppelpunkt: So passt er in der Einzahl wie in der Mehrzahl („Eberleute“).
 func _portal_text(village: Village) -> String:
-	return "Dein Großes Portal stand fünf Minuten." if village == _village else village.name + ": Das Große Portal stand fünf Minuten."
+	return "Dein Großes Portal stand fünf Minuten." if village == _village else GameData.say("%s: Das Große Portal stand fünf Minuten.") % village.name

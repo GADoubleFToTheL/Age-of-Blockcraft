@@ -95,7 +95,7 @@ func age_data(number: int) -> Dictionary:
 
 
 func age_name(number: int) -> String:
-	return String(age_data(number).get("name", "Zeitalter %d" % number))
+	return String(age_data(number).get("name", GameData.say("Zeitalter %d") % number))
 
 
 func next_age() -> Dictionary:
@@ -119,9 +119,9 @@ func research_problem(id: String, village: Village, inventory: Inventory) -> Str
 		return "Schon erforscht"
 	for rival: String in rivals(id):
 		if researched.has(rival):
-			return "Du hast „%s“ gewählt" % _tech_name(rival)
+			return GameData.say("Du hast „%s“ gewählt") % _tech_name(rival)
 	if int(tech.get("age", 1)) > age:
-		return "Ab " + age_name(int(tech.get("age", 1)))
+		return GameData.say("Ab %s") % age_name(int(tech.get("age", 1)))
 	var required: String = _requires_problem(tech.get("requires", []))
 	return required if not required.is_empty() else _price_problem(tech, village, inventory)
 
@@ -217,7 +217,7 @@ func base_population() -> int:
 func mine_problem(block_data: Dictionary, needs_tech: bool = true) -> String:
 	var block_age: int = int(block_data.get("age", 1))
 	if block_age > age:
-		return "Ab " + age_name(block_age)
+		return GameData.say("Ab %s") % age_name(block_age)
 	var tool: String = String(block_data.get("required_tool", "none"))
 	if needs_tech and tool != "none" and not researched.has(tool):
 		return _tech_problem(tool)
@@ -228,7 +228,7 @@ func mine_problem(block_data: Dictionary, needs_tech: bool = true) -> String:
 func building_problem(building_data: Dictionary) -> String:
 	var building_age: int = int(building_data.get("age", 1))
 	if building_age > age:
-		return "Ab " + age_name(building_age)
+		return GameData.say("Ab %s") % age_name(building_age)
 	var tech: String = String(building_data.get("requires_tech", ""))
 	if not tech.is_empty() and not researched.has(tech):
 		return _tech_problem(tech)
@@ -237,13 +237,13 @@ func building_problem(building_data: Dictionary) -> String:
 
 ## Außerhalb des Forschungsfensters: Hier muss man sehen, dass eine Forschung gemeint ist und mit welcher Taste man hinkommt.
 func _tech_problem(id: String) -> String:
-	return Controls.fill("Braucht die Forschung „%s“ ({research})" % _tech_name(id))
+	return Controls.fill(GameData.say("Braucht die Forschung „%s“ ({research})") % _tech_name(id))
 
 
 ## Alle diese Forschungen, die noch fehlen, fürs Forschungsfenster selbst: „Braucht Steinwerkzeug und Feuer“.
 func _requires_problem(ids: Array) -> String:
 	var lacking: Array = ids.filter(func(id: String) -> bool: return not researched.has(id)).map(_tech_name)
-	return "" if lacking.is_empty() else "Braucht " + listed(lacking)
+	return "" if lacking.is_empty() else GameData.say("Braucht %s") % listed(lacking)
 
 
 ## Was am Preis dieser Forschung fehlt, Punkte und Rohstoffe zusammen.
@@ -257,7 +257,7 @@ func _price_problem(tech: Dictionary, village: Village, inventory: Inventory) ->
 
 ## „Feuer“, „Feuer und Schmelzen“, „Feuer, Schmelzen und Bronzewerkzeug“.
 static func listed(names: Array) -> String:
-	return names[0] if names.size() == 1 else "%s und %s" % [", ".join(names.slice(0, -1)), names[-1]]
+	return names[0] if names.size() == 1 else GameData.say("%s und %s") % [", ".join(names.slice(0, -1)), names[-1]]
 
 
 func _tech_name(id: String) -> String:

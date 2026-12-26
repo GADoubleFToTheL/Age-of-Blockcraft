@@ -132,10 +132,10 @@ func close() -> void:
 	if not _inventory.stow():
 		var places: PackedStringArray = []
 		if not _inventory.hand.is_empty():
-			places.append("am Mauszeiger")
+			places.append(GameData.say("am Mauszeiger"))
 		if _inventory.grid.any(func(cell: Dictionary) -> bool: return not cell.is_empty()):
-			places.append("im Raster")
-		hint.emit("Inventar voll – der Rest wartet " + " und ".join(places))
+			places.append(GameData.say("im Raster"))
+		hint.emit(GameData.say("Inventar voll – der Rest wartet %s") % GameData.say(" und ").join(places))
 
 
 ## Klick auf ein Feld (Nummer wie in Inventory.click, dazu RESULT für das Ergebnisfeld).
@@ -317,7 +317,7 @@ func _describe() -> void:
 	if _problem.text.is_empty():
 		_problem.text = BuildMode.missing_text(lacking, _items)
 		if _village != null and lacking.keys().any(func(item_id: String) -> bool: return _village.get_stock(item_id) > 0):
-			_problem.text += " – Vorrat erst am Lager holen"  # oben links steht er, hier zählt er aber nicht
+			_problem.text += GameData.say(" – Vorrat erst am Lager holen")  # oben links steht er, hier zählt er aber nicht
 		else:
 			for item_id: String in lacking:
 				if _items[item_id].has("source"):  # nur, wo der Name nicht verrät, wovon es kommt

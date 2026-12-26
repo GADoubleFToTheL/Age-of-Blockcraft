@@ -122,7 +122,7 @@ func _refresh() -> void:
 		var tile: PictureButton = _item_tiles[index]
 		var slot: Dictionary = _inventory.slot_at(index)
 		var magic: String = Enchanting.summary(slot, _enchantments)
-		tile.show_note(magic if index != Inventory.ARMOR else "angezogen" if magic.is_empty() else "angezogen · " + magic)
+		tile.show_note(magic if index != Inventory.ARMOR else GameData.say("angezogen") if magic.is_empty() else GameData.say("angezogen · %s") % magic)
 		tile.set_pressed_no_signal(index == _selected)
 	var slot: Dictionary = {} if _selected == NONE else _inventory.slot_at(_selected)
 	_detail.text = _detail_text(slot)
@@ -168,5 +168,5 @@ func _detail_text(slot: Dictionary) -> String:
 	var places: int = int(_items[slot["item"]]["equipment"].get("enchant_slots", 0))
 	var used: int = slot.get("enchantments", {}).size()
 	var magic: String = Enchanting.summary(slot, _enchantments)
-	return "%s · Plätze: %d von %d belegt%s" % [String(_items[slot["item"]].get("name", "?")), used, places,
-		"" if magic.is_empty() else " · " + magic]
+	return GameData.say("%s · Plätze: %d von %d belegt") % [String(_items[slot["item"]].get("name", "?")), used, places] \
+		+ ("" if magic.is_empty() else " · " + magic)

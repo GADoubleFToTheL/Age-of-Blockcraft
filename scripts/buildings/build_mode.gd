@@ -167,7 +167,7 @@ static func cost_text(cost: Dictionary, items: Dictionary) -> String:
 		var amount: int = int(cost[item_id])
 		var item: Dictionary = POINTS if item_id == CostRow.POINTS else items.get(item_id, {})
 		var item_name: String = String(item["counted"][0 if amount == 1 else 1] if item.has("counted") else item.get("name", item_id))
-		parts.append("%d %s" % [amount, item_name])
+		parts.append("%d %s" % [amount, GameData.say(item_name)])
 	return ", ".join(parts)
 
 
@@ -175,7 +175,7 @@ static func cost_text(cost: Dictionary, items: Dictionary) -> String:
 static func missing_text(lacking: Dictionary, items: Dictionary) -> String:
 	if lacking.is_empty():
 		return ""
-	return ("Es fehlt: " if lacking.size() == 1 and int(lacking.values()[0]) == 1 else "Es fehlen: ") + cost_text(lacking, items)
+	return GameData.say("Es fehlt: %s" if lacking.size() == 1 and int(lacking.values()[0]) == 1 else "Es fehlen: %s") % cost_text(lacking, items)
 
 
 func _process(_delta: float) -> void:
@@ -197,11 +197,11 @@ func _process(_delta: float) -> void:
 		var wild: bool = is_wild_plant(_world.block_at(hit.position), _world.blocks, _items)
 		_problem = "Nicht auf Bäumen bauen" if wild else _find_problem(data, size)
 	_material.albedo_color = COLOR_OK if _problem.is_empty() else COLOR_BAD
-	var text: String = "%s bauen (%s) – %s: abbrechen" % [String(data.get("name", building_id)), cost_text(data.get("cost", {}), _items),
-		"Linksklick: bauen, {rotate_building}: drehen, Rechtsklick/Esc" if _map_view.active
-		else "{mine}: bauen, {rotate_building}: drehen, {build}/Esc"]
+	var text: String = GameData.say("%s bauen (%s) – %s: abbrechen") % [String(data.get("name", building_id)), cost_text(data.get("cost", {}), _items),
+		GameData.say("Linksklick: bauen, {rotate_building}: drehen, Rechtsklick/Esc" if _map_view.active
+		else "{mine}: bauen, {rotate_building}: drehen, {build}/Esc")]
 	if not _problem.is_empty():
-		text += "\n" + _problem
+		text += "\n" + GameData.say(_problem)
 	if text != _shown_hint:
 		_shown_hint = text
 		hint.emit(text, INF)

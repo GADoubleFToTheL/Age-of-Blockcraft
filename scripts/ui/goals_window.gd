@@ -111,7 +111,7 @@ func _refresh() -> void:
 			_checks[id].visible = true
 			(_checks[id].get_parent() as Panel).add_theme_stylebox_override("panel", get_theme_stylebox("disabled", "DoneTile"))
 			_points[id].add_theme_color_override("font_color", WindowFrame.DONE)
-	_total.text = "%d von %d erreicht" % [reached, _goals.size()]
+	_total.text = GameData.say("%d von %d erreicht") % [reached, _goals.size()]
 	if _news_age != _village.research.age:
 		_news_age = _village.research.age
 		_show_news()
@@ -135,7 +135,7 @@ func _show_news() -> void:
 	if not _news.visible:
 		return
 	var head: Label = _add_text(_news, &"QuietLabel")
-	head.text = "%s – das ist neu:" % age["name"]
+	head.text = GameData.say("%s – das ist neu:") % age["name"]
 	head.add_theme_color_override("font_color", WindowFrame.GOLD)
 	var row: HBoxContainer = _add_row(_news)
 	for entry: Dictionary in age["news"]:

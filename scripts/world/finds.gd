@@ -150,7 +150,7 @@ func open_chest() -> bool:
 		gain[CostRow.POINTS] = find["points"]
 		_village.research.add_points(find["points"])
 	_village.research.notice("find", id)  # vor der Meldung: Was in der Kiste war, muss stehen bleiben
-	_tell.call("Gefunden: %s. Alles liegt jetzt im Vorrat." % BuildMode.cost_text(gain, _items))
+	_tell.call(GameData.say("Gefunden: %s. Alles liegt jetzt im Vorrat.") % BuildMode.cost_text(gain, _items))
 	return true
 
 

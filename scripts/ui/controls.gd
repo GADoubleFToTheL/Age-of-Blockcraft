@@ -41,7 +41,7 @@ static func text_of(action: String, form: String = "name") -> String:
 	return actions()[action]["text"] if actions()[action].has("text") else name_of(code_of(action), form)
 
 
-## Was auf der Taste steht, auf Deutsch. form: "name", "short" (höchstens vier Zeichen, für kleine Kästchen) oder "on" (nach „liegt auf“).
+## Was auf der Taste steht. form: "name", "short" (höchstens vier Zeichen, für kleine Kästchen) oder "on" (nach „liegt auf“).
 ## "^" und "´" einer deutschen Tastatur meldet Godot als die US-Tasten an dieser Stelle.
 static func name_of(code: int, form: String = "name") -> String:
 	var label: int = code
@@ -57,12 +57,14 @@ static func name_of(code: int, form: String = "name") -> String:
 static func fill(text: String) -> String:
 	if not text.contains("{"):
 		return text
+	text = GameData.say(text)
 	for action: String in actions():
 		var gap: String = "{%s}" % action
 		if text.contains(gap):
 			text = text.replace(gap, text_of(action))
-	for names: String in _read("together"):  # „Mausrad hoch/Mausrad runter“ heißt einfach „Mausrad“
-		text = text.replace(names, _read("together")[names])
+	for keys: String in _read("together"):  # „Mausrad hoch/Mausrad runter“ heißt einfach „Mausrad“
+		var names: Array = Array(keys.split("/")).map(func(key: String) -> String: return _read("keys")[key]["name"])
+		text = text.replace("/".join(names), _read("together")[keys])
 	return text
 
 
@@ -83,12 +85,14 @@ static func rebind(action: String, code: int) -> String:
 	for other: String in [] if code == old else _rivals(action, code):
 		var other_name: String = actions()[other]["name"]
 		if not _refusal(other, old).is_empty() or _rivals(other, old) != [action]:
-			return "Auf %s liegt schon %s. Lege zuerst %s um." % [name_of(code, "on"), other_name, other_name]
+			return GameData.say("Auf %s liegt schon %s. Lege zuerst %s um.") % [name_of(code, "on"), other_name, other_name]
 		codes[other] = old
 		moved.append(other_name)
 	Options.set_keys(codes)
-	return "%s liegt jetzt auf %s%s." % [actions()[action]["name"], name_of(code, "on"),
-		"" if moved.is_empty() else ", %s dafür auf %s" % [" und ".join(moved), name_of(old, "on")]]
+	if moved.is_empty():
+		return GameData.say("%s liegt jetzt auf %s.") % [actions()[action]["name"], name_of(code, "on")]
+	return GameData.say("%s liegt jetzt auf %s, %s dafür auf %s.") % [actions()[action]["name"], name_of(code, "on"),
+		GameData.say(" und ").join(moved), name_of(old, "on")]
 
 
 ## Legt die Tasten des Spielers über die Vorgaben. stored: Eingabe -> Taste als Text, wie in options.cfg. Was nicht passt, zählt nicht.
@@ -117,7 +121,7 @@ static func _refusal(action: String, code: int) -> String:
 		return "Das Mausrad geht hier nicht: Diese Taste muss man halten können."
 	for other: String in _rivals(action, code):
 		if is_fixed(other):
-			return "%s liegt fest auf %s. Nimm eine andere Taste." % [actions()[other]["name"], name_of(code, "on")]
+			return GameData.say("%s liegt fest auf %s. Nimm eine andere Taste.") % [actions()[other]["name"], name_of(code, "on")]
 	return ""
 
 

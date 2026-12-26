@@ -255,6 +255,12 @@ fullscreen={
 ]
 }
 
+[internationalization]
+
+locale/translations=PackedStringArray("res://assets/texte/en.po")
+locale/test.editor="de"
+locale/fallback="de"
+
 [physics]
 
 common/max_physics_steps_per_frame=3

@@ -41,14 +41,14 @@ func _build(header: Dictionary, leaving: bool, again: bool) -> void:
 	var difficulties: Dictionary = GameData.load_json(GameData.DIFFICULTIES_PATH)
 	var slot: int = GameSession.slot
 	var problem: String = SaveGame.slot_problem(slot, header["block_names"], modes)
-	_add_line(box, ("Eben kam noch ein neuerer Spielstand auf deinen Platz." if again else "Auf deinem Platz liegt inzwischen ein anderer Spielstand.")
-		+ "\nVielleicht läuft das Spiel noch in einem zweiten Fenster.")
+	_add_line(box, "Eben kam noch ein neuerer Spielstand auf deinen Platz.\nVielleicht läuft das Spiel noch in einem zweiten Fenster." if again
+		else "Auf deinem Platz liegt inzwischen ein anderer Spielstand.\nVielleicht läuft das Spiel noch in einem zweiten Fenster.")
 	_add_line(box, MainMenu.slot_text(slot, SaveGame.read_header(slot), modes, problem, classes, difficulties)) \
 		.add_theme_color_override("font_color", WindowFrame.MISSING)
-	_add_line(box, "Dieses Spiel – %s" % MainMenu.save_text(header, modes, classes, difficulties))
+	_add_line(box, GameData.say("Dieses Spiel – %s") % MainMenu.save_text(header, modes, classes, difficulties))
 	var displaced: String = MainMenu.displaced_text(slot, header, header["block_names"], modes, classes, difficulties)
 	if not displaced.is_empty():
-		_add_line(box, "Auf einen Platz passen nur zwei Spiele. Überschreibst du, verschwindet aus deiner Liste:\n" + displaced) \
+		_add_line(box, GameData.say("Auf einen Platz passen nur zwei Spiele. Überschreibst du, verschwindet aus deiner Liste:\n%s") % displaced) \
 			.add_theme_color_override("font_color", WindowFrame.MISSING)
 	_add_button(box, "Überschreiben", "overwrite")
 	_add_button(box, "Ohne Speichern gehen" if leaving else "Nicht speichern", "skip")

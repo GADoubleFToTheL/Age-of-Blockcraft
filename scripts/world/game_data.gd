@@ -1,6 +1,6 @@
 class_name GameData
 extends RefCounted
-## Liest die JSON-Dateien aus data/.
+## Liest die JSON-Dateien aus data/ und übersetzt: assets/texte/en.po hat zu jedem deutschen Text den englischen (TECHNIK.md, „Sprachen“).
 
 const BLOCKS_PATH: String = "res://data/blocks.json"
 const SETTINGS_PATH: String = "res://data/settings.json"
@@ -29,9 +29,42 @@ const MENU_PATH: String = "res://data/menu.json"
 static func load_json(path: String) -> Dictionary:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if data is Dictionary:
-		return data
+		return data if TranslationServer.get_locale().begins_with("de") else _translated(data, path.get_file().get_basename())
 	push_error("Datei fehlt oder ist kein gültiges JSON-Objekt: %s" % path)
 	return {}
+
+
+## Ein Text in der Sprache des Spielers. Steht er für sich allein in einem Label oder Knopf, übersetzt Godot ihn selbst. Nötig ist say,
+## wo etwas in ihn eingesetzt oder an ihn gehängt wird, und zwar vorher: GameData.say("Stufe %d") % level. Außerdem um jedes kleine
+## Wort für sich: tools/texte.py hielte es für eine Kennung. context trennt gleiche Wörter, die Verschiedenes meinen.
+static func say(text: String, context: String = "") -> String:
+	return TranslationServer.translate(text, context)
+
+
+## Eine Zahl mit Bruchteil, wie man sie hier schreibt: aus „3.5“ wird auf Deutsch „3,5“, aus „3.0“ eine „3“.
+static func decimal(number: String) -> String:
+	return number.trim_suffix(".0").replace(".", say(",", "Dezimalzeichen"))
+
+
+## Tage in einem Text, wie man sie hier schreibt. Gespeichert sind sie immer wie auf Deutsch: „24.12.2026 14:03“.
+static func dated(text: String) -> String:
+	return RegEx.create_from_string("(\\d\\d)\\.(\\d\\d)\\.(\\d{4})").sub(text, say("$1.$2.$3", "Datum"))
+
+
+## Übersetzt jeden Text, der in der Tabelle steht, auch mit dem Namen der Datei als Zusatz. Kennungen stehen nicht darin, das prüft
+## tools/texte.py. Heißen Einzahl und Mehrzahl auf Deutsch gleich („Splitter“), hat die zweite den Zusatz „Mehrzahl“.
+static func _translated(value: Variant, context: String) -> Variant:
+	if value is String:
+		var own: String = say(value, context)
+		return say(value) if own == value else own
+	if value is Dictionary:
+		for key: Variant in value:
+			value[key] = _translated(value[key], context)
+	elif value is Array:
+		var same: bool = value.size() == 2 and value[0] is String and value[1] is String and value[0] == value[1]
+		for i: int in value.size():
+			value[i] = _translated(value[i], "Mehrzahl" if same and i == 1 else context)
+	return value
 
 
 ## Der gewählte Spielmodus aus data/modes.json (ohne Startbildschirm: "normal").

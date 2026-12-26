@@ -248,7 +248,7 @@ func show_village(village: Village) -> void:
 		magic_tree.setup(village, _inventory, _items)
 		village.research.milestone.connect(func(title: String, points: int) -> void:
 			Sounds.ui("milestone")
-			show_hint("Ziel geschafft: %s! +%d Forschungspunkte" % [title, points], 4.0))
+			show_hint(GameData.say("Ziel geschafft: %s! +%d Forschungspunkte") % [title, points], 4.0))
 	inventory_window.setup_crafting(GameData.load_game(GameData.RECIPES_PATH), _buildings, village.research, village)
 	inventory_window.hint.connect(show_hint)
 	convert_window.setup(village, _inventory, _items)
@@ -326,7 +326,7 @@ func _show_level_up(level: int) -> void:
 		_banner.gone.connect(func() -> void: _show_level_up(level))  # nicht mit bind: Eine zweite Stufe hielte Godot für dieselbe Verbindung
 		return
 	Sounds.ui("level_up")
-	_write(_level_label, "Stufe %d erreicht! Neuer Klassenpunkt ({class_tree})" % level)
+	_write(_level_label, GameData.say("Stufe %d erreicht! Neuer Klassenpunkt ({class_tree})") % level)
 	Program.note(_level_label.text)
 	_level_label.modulate.a = 1.0
 	_level_label.visible = true
@@ -426,9 +426,12 @@ func _build_stock() -> void:
 ## Leute als Text, z. B. „Leute 4/9“; wer noch keinen Platz hat, steht dahinter: „Leute 4/4 (2 warten auf eine Hütte)“.
 static func people_text(village: Village) -> String:
 	var waiting: int = village.waiting_units()
-	return "Leute %d/%d" % [village.head_count(), village.unit_capacity()] \
-		+ ("" if waiting == 0 else " (%d %s auf %s)" % [waiting, "wartet" if waiting == 1 else "warten",
-			"eine Hütte" if village.can_grow() else "Platz"])
+	var text: String = GameData.say("Leute %d/%d") % [village.head_count(), village.unit_capacity()]
+	if waiting == 0:
+		return text
+	if village.can_grow():
+		return text + GameData.say(" (%d wartet auf eine Hütte)" if waiting == 1 else " (%d warten auf eine Hütte)") % waiting
+	return text + GameData.say(" (%d wartet auf Platz)" if waiting == 1 else " (%d warten auf Platz)") % waiting
 
 
 func _process(delta: float) -> void:
@@ -450,7 +453,7 @@ func _process(delta: float) -> void:
 	var here: Vector3 = camera.get_parent_node_3d().global_position  # bei der Figur; in der Karte die Bildmitte
 	if _enemy_label.visible:
 		var beaten: bool = _village.enemies[0].leader == null and _village.counts.has("leader")  # ohne Lager und nach dem Sieg geht er von selbst
-		_enemy_label.text = _village.enemies[0].name + ": " + direction_text(here, -camera.global_basis.z, enemy.global_position) + (" · Anführer besiegt" if beaten else "")
+		_enemy_label.text = _village.enemies[0].name + ": " + direction_text(here, -camera.global_basis.z, enemy.global_position) + (GameData.say(" · Anführer besiegt") if beaten else "")
 	var find: Building = null if finds == null else finds.nearest(here)
 	_find_label.visible = find != null
 	if find != null:
@@ -465,7 +468,7 @@ func _process(delta: float) -> void:
 func _warn_of_raid(raid: Array[Node3D], from: Vector3, forward: Vector3) -> void:
 	var raiders: Array[Node3D] = raid.filter(func(soldier: Variant) -> bool: return Combat.is_alive(soldier))
 	if not raiders.is_empty():
-		_raid_label.text = "Angriff! %d %s, %s" % [raiders.size(), "Soldat" if raiders.size() == 1 else "Soldaten",
+		_raid_label.text = GameData.say("Angriff! %d %s, %s") % [raiders.size(), GameData.say("Soldat" if raiders.size() == 1 else "Soldaten"),
 			direction_text(from, forward, Combat.nearest(raiders, from, INF).global_position)]
 		if not _raid_label.visible:
 			Sounds.ui("raid")
@@ -480,8 +483,8 @@ func _show_portals(from: Vector3, forward: Vector3) -> void:
 	var foe: Portal = null if _village == null or _village.enemies.is_empty() else Portal.running(_village.enemies[0])
 	if foe != null and not _foe_portal_label.visible:
 		Sounds.ui("raid")
-	_show_clock(_portal_label, own, "Portal: %s", CLOCK_GROWS[0])
-	_show_clock(_foe_portal_label, foe, "" if foe == null else "Portal (%s): %%s · %s" % [_village.enemies[0].name,
+	_show_clock(_portal_label, own, GameData.say("Portal: %s"), CLOCK_GROWS[0])
+	_show_clock(_foe_portal_label, foe, "" if foe == null else GameData.say("Portal (%s): %s · %s") % [_village.enemies[0].name, "%s",
 		direction_text(from, forward, foe.building.global_position)], CLOCK_GROWS[1])
 
 
@@ -502,7 +505,8 @@ static func direction_text(from: Vector3, forward: Vector3, to: Vector3) -> Stri
 	var offset := Vector2(to.x - from.x, to.z - from.z)
 	var angle: float = Vector2(forward.x, forward.z).angle_to(offset)
 	var blocks: int = roundi(offset.length())
-	return "%d %s, %s" % [blocks, "Block" if blocks == 1 else "Blöcke", SIDES[posmod(roundi(angle / (PI / 4.0)), 8)]]
+	return "%d %s, %s" % [blocks, GameData.say("Block" if blocks == 1 else "Blöcke"),
+		GameData.say(SIDES[posmod(roundi(angle / (PI / 4.0)), 8)])]
 
 
 func _refresh_village() -> void:

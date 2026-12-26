@@ -43,7 +43,8 @@ func _show_saving() -> void:
 	_save.disabled = not saves
 	_to_menu.text = "Speichern und zum Startbildschirm" if saves else "Zum Startbildschirm"
 	_quit.text = "Speichern und beenden" if saves else "Beenden"
-	_version.text = "Version %s" % Program.version() + ("\nWelt %d" % GameSession.world_seed if GameSession.world_seed > 0 else "")
+	_version.text = GameData.say("Version %s") % Program.shown_version() \
+		+ ("\n" + GameData.say("Welt %d") % GameSession.world_seed if GameSession.world_seed > 0 else "")
 	_help.text = "Esc: weiterspielen" if saves else "Diese Partie wird nicht gespeichert"
 	_help.add_theme_color_override("font_color", WindowFrame.QUIET if saves else WindowFrame.MISSING)
 
@@ -78,7 +79,7 @@ func _next_difficulty() -> void:
 
 func _show_difficulty() -> void:
 	var entry: Dictionary = GameData.load_json(GameData.DIFFICULTIES_PATH).get(GameSession.difficulty_id, {})
-	_difficulty.text = "Schwierigkeitsgrad: %s" % String(entry.get("name", "?"))
+	_difficulty.text = GameData.say("Schwierigkeitsgrad: %s") % String(entry.get("name", "?"))
 	# Ein Satz je Zeile: Godot bricht Hinweise nicht um, der Text liefe aus dem Bild.
 	_difficulty.tooltip_text = GameMode.difficulty_text(GameSession.mode_id, GameSession.difficulty_id).replace(". ", ".\n")
 

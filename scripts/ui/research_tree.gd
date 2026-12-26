@@ -78,7 +78,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 	_frame.head.add_theme_constant_override("separation", 14)
 	if hero == null:
 		var rare: Array = items.values().filter(func(item: Dictionary) -> bool: return float(item.get("research_value", 0.0)) > 0.0)
-		_points = _add_amount("Forschungspunkte bringen Denkerhütte, Schreibstube, Ziele\nund seltene Rohstoffe im Dorf-Vorrat (%s)" % ", ".join(
+		_points = _add_amount(GameData.say("Forschungspunkte bringen Denkerhütte, Schreibstube, Ziele\nund seltene Rohstoffe im Dorf-Vorrat (%s)") % ", ".join(
 			rare.map(func(item: Dictionary) -> String: return item["name"])), load("res://assets/ui/points.png"))
 		for item_id: String in ["mana", "crystal"] if magic else []:
 			_amounts[item_id] = _add_amount(items[item_id]["name"], ItemSlot.icon_of(items[item_id]))
@@ -281,8 +281,8 @@ static func news_of(tech_id: String, buildings: Dictionary, units: Dictionary, r
 			made.append(item_name)
 	var rest: int = made.size() - 1
 	if rest > 3:  # alle fünf Werkzeuge einer Stufe füllten die Zeile
-		made = [made[0], "%s weitere Rezepte" % (NUMBERS[rest - 2] if rest - 2 < NUMBERS.size() else str(rest))]
-	return "" if names.is_empty() and made.is_empty() else " Neu: %s." % Research.listed(names + made)
+		made = [made[0], GameData.say("%s weitere Rezepte") % (GameData.say(NUMBERS[rest - 2]) if rest - 2 < NUMBERS.size() else str(rest))]
+	return "" if names.is_empty() and made.is_empty() else " " + GameData.say("Neu: %s.") % Research.listed(names + made)
 
 
 ## Wie viel davon im Dorf-Vorrat und im Inventar ist (so wird auch bezahlt).
@@ -301,7 +301,7 @@ func _refresh() -> void:
 	_refresh_queued = false
 	if not visible:
 		return
-	_points.text = str(floori(_research.points)) if _hero == null else "Freie Klassenpunkte: %d" % floori(_research.points)
+	_points.text = str(floori(_research.points)) if _hero == null else GameData.say("Freie Klassenpunkte: %d") % floori(_research.points)
 	for item_id: String in _amounts:
 		_amounts[item_id].text = str(_have(item_id))
 	_refresh_columns()
@@ -361,7 +361,7 @@ func _build() -> void:
 	for id: String in _techs:
 		if _research.rivals(id).any(func(rival: String) -> bool: return _tiles.has(rival) and not _signs.has(rival)):
 			var board: Label = _add_text(_canvas)
-			board.text = "oder"
+			board.text = GameData.say("oder")
 			board.theme_type_variation = &"SignLabel"
 			board.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			board.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -477,15 +477,15 @@ func _point_at(id: String) -> void:
 ## Zeile unten: was die Kachel unter der Maus bringt und was ihr noch im Weg steht, sonst leise die Hilfe.
 func _describe() -> void:
 	_info.remove_theme_color_override("font_color")
-	var text: String = HELP % ["erforschen" if _hero == null else "lernen", page()]
+	var text: String = GameData.say(HELP) % [GameData.say("erforschen" if _hero == null else "lernen"), page()]
 	var problem: String = ""
 	if _pointed == ADVANCE:
-		text = "Aufsteigen: %s" % _research.next_age().get("name", "?")
+		text = GameData.say("Aufsteigen: %s") % _research.next_age().get("name", "?")
 		problem = _research.advance_problem(_village, _inventory)
 		if problem.is_empty():
 			problem = "bereit zum Aufstieg"
 	elif _pointed == RESPEC:
-		text = "Punkte neu verteilen: Alle Klassenpunkte sind wieder frei, die Rohstoffe sind weg."
+		text = GameData.say("Punkte neu verteilen: Alle Klassenpunkte sind wieder frei, die Rohstoffe sind weg.")
 		problem = _hero.respec_problem(_village, _inventory)
 	elif not _pointed.is_empty():
 		var tech: Dictionary = _techs[_pointed]
@@ -493,16 +493,16 @@ func _describe() -> void:
 		var rivals: Array = _research.rivals(_pointed)
 		var sides: Array = _techs.keys().filter(func(id: String) -> bool: return id == _pointed or id in rivals)  # von oben nach unten
 		if sides.size() > 1 and not sides.any(func(id: String) -> bool: return _research.researched.has(id)):
-			text += " Nur eins von beiden: %s." % " oder ".join(sides.map(func(id: String) -> String: return _techs[id]["name"]))
+			text += " " + GameData.say("Nur eins von beiden: %s.") % GameData.say(" oder ").join(sides.map(func(id: String) -> String: return _techs[id]["name"]))
 		problem = _research.research_problem(_pointed, _village, _inventory)
 		if _research.researched.has(_pointed):
-			problem = "erforscht" if _hero == null else "gelernt"
+			problem = GameData.say("erforscht" if _hero == null else "gelernt")
 	if not problem.is_empty():  # „(Nur im Kampf · Ab Stufe 4)“ statt zwei Klammern hintereinander
-		text = "%s · %s)" % [text.trim_suffix(")"), problem] if text.ends_with(")") else "%s (%s)" % [text, problem]
+		text = "%s · %s)" % [text.trim_suffix(")"), GameData.say(problem)] if text.ends_with(")") else "%s (%s)" % [text, GameData.say(problem)]
 	_info.text = Controls.fill(text)
 	_info.theme_type_variation = &"HelpLabel" if _pointed.is_empty() else &""
 	if not _asked.is_empty() and problem.is_empty():
-		_info.text = "Noch einmal klicken: %s gilt für immer, %s fällt weg." % [_techs[_asked]["name"], _techs[_research.rivals(_asked)[0]]["name"]]
+		_info.text = GameData.say("Noch einmal klicken: %s gilt für immer, %s fällt weg.") % [_techs[_asked]["name"], _techs[_research.rivals(_asked)[0]]["name"]]
 		_info.add_theme_color_override("font_color", WindowFrame.MISSING)
 
 

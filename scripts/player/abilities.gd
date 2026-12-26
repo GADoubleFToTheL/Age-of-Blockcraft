@@ -68,7 +68,7 @@ func use(slot: int) -> String:
 	if id.is_empty():
 		return ""
 	if not hero.researched.has(id):
-		return "%s: erst im Klassenbaum lernen ({class_tree})" % String(hero.get_techs()[id].get("name", id))
+		return GameData.say("%s: erst im Klassenbaum lernen ({class_tree})") % String(hero.get_techs()[id].get("name", id))
 	if wait_left(id) > 0.0:
 		Sounds.ui("not_ready")
 		return ""
@@ -99,7 +99,7 @@ func _start(id: String, ability: Dictionary) -> String:
 			return ""
 		"rain":
 			return _rain(ability)
-	return "Unbekannte Art: %s" % ability.get("kind", "")
+	return GameData.say("Unbekannte Art: %s") % ability.get("kind", "")
 
 
 func _circle(id: String, ability: Dictionary) -> void:

@@ -1,0 +1,5586 @@
+msgid ""
+msgstr ""
+"Language: en\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#. Name · höchstens 6 Zeichen
+#. data/difficulties.json: easy.name
+msgid "Leicht"
+msgstr ""
+
+#. Satz
+#. data/difficulties.json: easy.description
+msgid "Kein Angriff in den ersten {attack} Minuten, danach seltener und mit weniger Soldaten. Die Bronzezeit erreicht der Gegner frühestens nach {bronze} Minuten."
+msgstr ""
+
+#. Name · höchstens 6 Zeichen
+#. data/difficulties.json: medium.name
+#. data/settings.json: graphics_presets.medium.name
+msgid "Mittel"
+msgstr ""
+
+#. Satz
+#. data/difficulties.json: medium.description
+msgid "Kein Angriff in den ersten {attack} Minuten. Für den ersten reichen ein paar Soldaten, später brauchst du mehr. Die Bronzezeit erreicht der Gegner frühestens nach {bronze} Minuten."
+msgstr ""
+
+#. Name · höchstens 6 Zeichen
+#. data/difficulties.json: hard.name
+msgid "Schwer"
+msgstr ""
+
+#. Satz
+#. data/difficulties.json: hard.description
+msgid "Kein Angriff in den ersten {attack} Minuten, danach in größeren Trupps. Bilde früh Soldaten aus. Die Bronzezeit erreicht der Gegner frühestens nach {bronze} Minuten."
+msgstr ""
+
+#. Name · Spielmodus: kurze Partie · höchstens 23 Zeichen
+#. data/modes.json: fast.name
+msgid "Schnell"
+msgstr ""
+
+#. Satz
+#. data/modes.json: fast.description
+msgid "Kurze Partie: Bauen, Ausbilden und Forschen gehen doppelt so schnell, der Gegner greift früher an. Gewonnen hast du, wenn du vor ihm die Bronzezeit erreichst oder sein Hauptlager zerstört ist."
+msgstr ""
+
+#. Satz
+#. data/modes.json: fast.goal_text
+msgid "Ziel: Erreiche vor dem Gegner die Bronzezeit – oder zerstöre sein Hauptlager. Dort wacht sein Anführer."
+msgstr ""
+
+#. Name · höchstens 23 Zeichen
+#. data/modes.json: normal.name
+msgid "Normal"
+msgstr ""
+
+#. Satz
+#. data/modes.json: normal.description
+msgid "Normales Tempo. Gewonnen hast du, wenn das Hauptlager des Gegners zerstört ist oder dein Großes Portal fünf Minuten steht."
+msgstr ""
+
+#. Satz
+#. data/modes.json: normal.goal_text
+msgid "Ziel: Zerstöre das Hauptlager des Gegners. Sein Anführer bewacht es. Oder halte später das Große Portal fünf Minuten."
+msgstr ""
+
+#. Name · Spielmodus: lange Partie · höchstens 23 Zeichen
+#. data/modes.json: long.name
+msgid "Lang"
+msgstr ""
+
+#. Satz
+#. data/modes.json: long.description
+msgid "Lange Partie: Bauen, Ausbilden und Forschen dauern länger, der Gegner lässt dir mehr Zeit. Gewonnen hast du, wenn alle seine Gebäude zerstört sind oder dein Großes Portal fünf Minuten steht."
+msgstr ""
+
+#. Satz
+#. data/modes.json: long.goal_text
+msgid "Ziel: Zerstöre alle Gebäude des Gegners. Sein Anführer bewacht sie. Oder halte später das Große Portal fünf Minuten."
+msgstr ""
+
+#. Name · höchstens 23 Zeichen
+#. data/modes.json: endless.name
+msgid "Endlose Welt"
+msgstr ""
+
+#. Satz
+#. data/modes.json: endless.description
+msgid "Kein Sieg, keine Niederlage: Deine Welt läuft einfach weiter. Der Gegner ist da und greift an."
+msgstr ""
+
+#. Satz
+#. data/modes.json: endless.goal_text
+msgid "Endlose Welt: Es gibt kein Spielende."
+msgstr ""
+
+#. Name · höchstens 23 Zeichen
+#. data/modes.json: endless_peaceful.name
+msgid "Endlose Welt, friedlich"
+msgstr ""
+
+#. Satz
+#. data/modes.json: endless_peaceful.description
+msgid "Kein Gegner, kein Spielende: in Ruhe bauen, forschen und ausprobieren."
+msgstr ""
+
+#. Satz
+#. data/modes.json: endless_peaceful.goal_text
+msgid "Friedliche Welt: kein Gegner, kein Spielende."
+msgstr ""
+
+#. Name · höchstens 7 Zeichen
+#. data/settings.json: graphics_presets.low.name
+msgid "Niedrig"
+msgstr ""
+
+#. Name · höchstens 7 Zeichen
+#. data/settings.json: graphics_presets.high.name
+msgid "Hoch"
+msgstr ""
+
+#. Satz
+#. data/settings.json: loading.text
+msgid "Die Welt wird geladen …"
+msgstr ""
+
+#. Satz
+#. scenes/ui/hud.tscn: text
+msgid "Wird gerade nicht gespeichert! Zum Speichern: Esc, dann „Speichern“"
+msgstr ""
+
+#. Satz
+#. scripts/player/map_view.gd: oben
+msgid "Zu weit weg – geh mit der Figur näher heran"
+msgstr ""
+
+#. Satz
+#. scripts/player/map_view.gd: oben
+msgid "Das Gelände lädt noch …"
+msgstr ""
+
+#. Satz
+#. scripts/player/map_view.gd: oben
+msgid "Niemand ausgewählt – in der Kartenansicht ({map_view}) auswählen"
+msgstr ""
+
+#. Satz
+#. scripts/player/map_view.gd: oben
+msgid "Niemand ausgewählt – erst anklicken oder einen Rahmen ziehen"
+msgstr ""
+
+#. Wort
+#. scripts/player/map_view.gd: toggle_follow
+msgid "%d bleiben stehen"
+msgstr ""
+
+#. Wort
+#. scripts/player/map_view.gd: toggle_follow
+msgid "%d folgen dir"
+msgstr ""
+
+#. Satz
+#. scripts/player/map_view.gd: order_attack
+#. scripts/player/map_view.gd: _command
+msgid "Nur Soldaten können angreifen"
+msgstr ""
+
+#. Wort
+#. scripts/player/map_view.gd: order_attack
+msgid "1 greift an"
+msgstr ""
+
+#. Wort
+#. scripts/player/map_view.gd: order_attack
+msgid "%d greifen an"
+msgstr ""
+
+#. Satz
+#. scripts/player/map_view.gd: release
+msgid "Nur Sammler entscheiden selbst – Soldaten führen ihren Befehl zu Ende"
+msgstr ""
+
+#. Satz
+#. scripts/player/map_view.gd: release
+msgid "1 entscheidet wieder selbst"
+msgstr ""
+
+#. Satz
+#. scripts/player/map_view.gd: release
+msgid "%d entscheiden wieder selbst"
+msgstr ""
+
+#. Satz
+#. scripts/player/map_view.gd: _finish_selection
+msgid "%s ausgewählt – Rechtsklick: hingehen oder angreifen, {attack_target}: vorrücken, {store_group}: Gruppe merken"
+msgstr ""
+
+#. Wort
+#. scripts/player/map_view.gd: _finish_selection
+msgid "1 Soldat"
+msgstr ""
+
+#. Wort
+#. scripts/player/map_view.gd: _finish_selection
+msgid "%d Soldaten"
+msgstr ""
+
+#. Satz
+#. scripts/player/map_view.gd: _finish_selection
+msgid "%d ausgewählt (%d frei, %d mit Befehl) – Rechtsklick: Befehl, {release_units}: freigeben"
+msgstr ""
+
+#. Satz
+#. scripts/player/map_view.gd: _store_group
+msgid "Gruppe %d: %d gemerkt"
+msgstr ""
+
+#. Satz
+#. scripts/player/map_view.gd: _call_group
+msgid "Gruppe %d ist leer – erst auswählen, dann %s+{hotbar_%d}"
+msgstr ""
+
+#. Satz
+#. scripts/player/map_view.gd: _call_group
+msgid "Gruppe %d: %d ausgewählt"
+msgstr ""
+
+#. Satz
+#. scripts/player/map_view.gd: _command
+msgid "Erst Leute auswählen ({map_select} ziehen)"
+msgstr ""
+
+#. Wort
+#. scripts/player/map_view.gd: _command
+msgid "1 rückt vor"
+msgstr ""
+
+#. Wort
+#. scripts/player/map_view.gd: _command
+msgid "%d rücken vor"
+msgstr ""
+
+#. Wort · Antwort, wenn man Leute zu einem beschädigten Haus schickt
+#. scripts/player/map_view.gd: _command
+msgid "Reparieren"
+msgstr ""
+
+#. Wort · Antwort, wenn man Leute an eine Stelle schickt
+#. scripts/player/map_view.gd: _command
+msgid "Hingehen"
+msgstr ""
+
+#. Satz
+#. scripts/player/map_view.gd: _command
+msgid "Hier kann nicht gegraben werden"
+msgstr ""
+
+#. Wort
+#. scripts/player/player.gd: setup
+msgid "{interact}: %s benutzen"
+msgstr ""
+
+#. Satz
+#. scripts/player/player.gd: _die
+msgid "Der Anführer des Gegners hat dich besiegt. Rohstoffe verloren – komm mit Soldaten wieder!"
+msgstr ""
+
+#. Satz
+#. scripts/player/player.gd: _die
+msgid "Du wurdest besiegt – die Rohstoffe aus dem Inventar sind verloren"
+msgstr ""
+
+#. Satz
+#. scripts/player/player.gd: _unhandled_input
+msgid "Kein Gegner im Fadenkreuz"
+msgstr ""
+
+#. Satz
+#. scripts/player/player.gd: _physics_process
+msgid "Dieses Gebäude wurde gerade zerstört"
+msgstr ""
+
+#. Wort
+#. scripts/ui/end_window.gd: _ready
+#. scripts/ui/overwrite_window.gd: _build
+#. scripts/ui/pause_menu.gd: _show_saving
+msgid "Esc: weiterspielen"
+msgstr ""
+
+#. Titel · die Partie
+#. scripts/ui/end_window.gd: show_result
+msgid "Gewonnen!"
+msgstr ""
+
+#. Titel · die Partie
+#. scripts/ui/end_window.gd: show_result
+msgid "Verloren"
+msgstr ""
+
+#. Satz
+#. scripts/ui/end_window.gd: show_result
+#. scripts/ui/pause_menu.gd: _show_saving
+msgid "Speichern und zum Startbildschirm"
+msgstr ""
+
+#. Wort
+#. scripts/ui/end_window.gd: show_result
+#. scripts/ui/pause_menu.gd: _show_saving
+msgid "Zum Startbildschirm"
+msgstr ""
+
+#. Satz
+#. scripts/ui/hud.gd: set_map_mode
+msgid "Kartenansicht – {move_forward}/{move_left}/{move_back}/{move_right}: verschieben, {map_zoom_in}/{map_zoom_out}: zoomen, {map_rotate_left}/{map_rotate_right}: drehen, {map_view}: zurück, Klick auf ein Gebäude: bedienen"
+msgstr ""
+
+#. Satz
+#. scripts/ui/hud.gd: show_village
+msgid "Ziel geschafft: %s! +%d Forschungspunkte"
+msgstr ""
+
+#. Satz
+#. scripts/ui/hud.gd: _show_level_up
+msgid "Stufe %d erreicht! Neuer Klassenpunkt ({class_tree})"
+msgstr ""
+
+#. Wort
+#. scripts/ui/hud.gd: people_text
+msgid "Leute %d/%d"
+msgstr ""
+
+#. Satz
+#. scripts/ui/hud.gd: people_text
+msgid " (%d wartet auf eine Hütte)"
+msgstr ""
+
+#. Satz
+#. scripts/ui/hud.gd: people_text
+msgid " (%d warten auf eine Hütte)"
+msgstr ""
+
+#. Satz
+#. scripts/ui/hud.gd: people_text
+msgid " (%d wartet auf Platz)"
+msgstr ""
+
+#. Satz
+#. scripts/ui/hud.gd: people_text
+msgid " (%d warten auf Platz)"
+msgstr ""
+
+#. Wort
+#. scripts/ui/hud.gd: _process
+msgid " · Anführer besiegt"
+msgstr ""
+
+#. Satz
+#. scripts/ui/hud.gd: _warn_of_raid
+msgid "Angriff! %d %s, %s"
+msgstr ""
+
+#. Wort
+#. scripts/ui/hud.gd: _warn_of_raid
+msgid "Soldat"
+msgstr ""
+
+#. Wort
+#. scripts/ui/hud.gd: _warn_of_raid
+msgid "Soldaten"
+msgstr ""
+
+#. Wort
+#. scripts/ui/hud.gd: _show_portals
+msgid "Portal: %s"
+msgstr ""
+
+#. Satz
+#. scripts/ui/hud.gd: _show_portals
+msgid "Portal (%s): %s · %s"
+msgstr ""
+
+#. Wort · Richtung, von der Figur aus gesehen
+#. scripts/ui/hud.gd: direction_text
+msgid "vorne"
+msgstr ""
+
+#. Wort
+#. scripts/ui/hud.gd: direction_text
+msgid "rechts vorne"
+msgstr ""
+
+#. Wort · Richtung, von der Figur aus gesehen
+#. scripts/ui/hud.gd: direction_text
+msgid "rechts"
+msgstr ""
+
+#. Wort
+#. scripts/ui/hud.gd: direction_text
+msgid "rechts hinten"
+msgstr ""
+
+#. Wort · Richtung, von der Figur aus gesehen
+#. scripts/ui/hud.gd: direction_text
+msgid "hinten"
+msgstr ""
+
+#. Wort
+#. scripts/ui/hud.gd: direction_text
+msgid "links hinten"
+msgstr ""
+
+#. Wort · Richtung, von der Figur aus gesehen
+#. scripts/ui/hud.gd: direction_text
+msgid "links"
+msgstr ""
+
+#. Wort
+#. scripts/ui/hud.gd: direction_text
+msgid "links vorne"
+msgstr ""
+
+#. Wort · Entfernung: „1 Block, vorne“
+#. scripts/ui/hud.gd: direction_text
+msgid "Block"
+msgstr ""
+
+#. Wort · Entfernung: „12 Blöcke, links“
+#. scripts/ui/hud.gd: direction_text
+msgid "Blöcke"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: oben
+msgid "Das hat nicht geklappt. Starte den PC neu und versuch es noch einmal."
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: oben
+msgid "Auf dem Platz hat sich gerade etwas geändert. Oben steht, was jetzt da ist."
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: slot_text
+msgid "Platz %d – leer"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: slot_text
+msgid "Platz %d – %s"
+msgstr ""
+
+#. Wort
+#. scripts/ui/main_menu.gd: _incomplete
+msgid " · unvollständig"
+msgstr ""
+
+#. Wort
+#. scripts/ui/main_menu.gd: save_text
+msgid "nicht ladbar: %s"
+msgstr ""
+
+#. Wort
+#. scripts/ui/main_menu.gd: save_text
+msgid " · Gegner: %s"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: save_text
+msgid " · %s, Stufe %d"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: displaced_text
+msgid "Voriges Spiel – %s"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: displaced_text
+msgid "Voriger Stand – %s"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_home
+#. scripts/ui/main_menu.gd: _show_slots
+#. scripts/ui/pause_menu.gd: _ready
+msgid "Weiterspielen"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_home
+#. scripts/ui/main_menu.gd: _show_slots
+msgid "Neues Spiel"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_home
+#. scripts/ui/main_menu.gd: _show_slots
+msgid "Spielstände"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_home
+#. scripts/ui/pause_menu.gd: _ready
+#. scripts/ui/settings_window.gd: _ready
+msgid "Einstellungen"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_home
+#. scripts/ui/main_menu.gd: _show_credits
+msgid "Mitwirkende und Lizenzen"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_home
+#. scripts/ui/pause_menu.gd: _show_saving
+msgid "Beenden"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _show_home
+msgid "Platz %s: Der letzte Spielstand lädt nicht. Mehr unter „Spielstände“."
+msgstr ""
+
+#. Wort
+#. scripts/ui/main_menu.gd: _show_home
+#. scripts/ui/pause_menu.gd: _show_saving
+msgid "Version %s"
+msgstr ""
+
+#. Titel
+#. scripts/ui/main_menu.gd: _add_wins
+msgid "Deine Siege: %d von %d"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _add_crash_hint
+msgid "Das Spiel wurde beim letzten Mal nicht normal beendet (oder es läuft noch in einem zweiten Fenster).\nWas zuletzt geschah, steht in einem Bericht auf deinem PC. Schick ihn mit, wenn du den Fehler meldest."
+msgstr ""
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _add_crash_hint
+msgid "Bericht-Ordner öffnen"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _open_report
+msgid "Der Bericht vom letzten Mal: %s"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _new_game
+msgid "Alle drei Plätze sind belegt. Wähle, wo das neue Spiel hin soll."
+msgstr ""
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _finish_page
+#. scripts/ui/settings_window.gd: _ready
+msgid "Zurück"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_slots
+msgid "Vorigen Stand laden"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_slots
+msgid "Voriges Spiel laden"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_slots
+msgid "Löschen"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _lines_of
+msgid "Platz %d – %s. %s:"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _lines_of
+msgid "Der letzte Spielstand ist beschädigt oder fehlt"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _lines_of
+msgid "Der letzte Spielstand ist nicht ladbar: %s"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _lines_of
+msgid "Er steht nicht mehr hier, sobald du den vorigen lädst"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _lines_of
+msgid "Der vorige ist noch da"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _lines_of
+msgid "Platz %d, voriges Spiel – %s"
+msgstr ""
+
+#. Titel
+#. scripts/ui/main_menu.gd: _show_delete
+msgid "Platz %d löschen?"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _show_delete
+msgid "Danach ist der Platz leer. Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen,\ndas Spiel zeigt sie nur nicht mehr."
+msgstr ""
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_delete
+msgid "Nein, behalten"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _show_delete
+msgid "Ja, löschen"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _delete
+msgid "Platz %d ist jetzt leer."
+msgstr ""
+
+#. Titel
+#. scripts/ui/main_menu.gd: _show_modes
+msgid "Spielmodus"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _show_modes
+msgid "Neues Spiel auf Platz %d – wähle einen Spielmodus"
+msgstr ""
+
+#. Wort · Knopf: irgendeine Zahl der Welt
+#. scripts/ui/main_menu.gd: _add_number
+msgid "Zufall"
+msgstr ""
+
+#. Wort
+#. scripts/ui/main_menu.gd: _add_number
+msgid "Zahl der Welt"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _add_number
+msgid "Gleiche Zahl, gleiche Welt. Leer lassen: eine neue."
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _add_displaced
+msgid "Achtung: Auf einen Platz passen nur zwei Spiele. Sobald das neue gespeichert ist, verschwindet aus deiner Liste:\n%s"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _add_displaced
+msgid "Das Spiel, das hier schon liegt, bleibt erhalten: Es steht dann als „voriges Spiel“ unter „Spielstände“."
+msgstr ""
+
+#. Titel
+#. scripts/ui/main_menu.gd: _show_difficulties
+msgid "Schwierigkeitsgrad"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _show_difficulties
+msgid "Neues Spiel auf Platz %d, Modus „%s“ – wähle den Schwierigkeitsgrad"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _show_difficulties
+msgid "Er ändert nur den Gegner, nicht dein eigenes Dorf. Umstellen kannst du ihn auch später im Menü (Esc)."
+msgstr ""
+
+#. Titel
+#. scripts/ui/main_menu.gd: _show_classes
+#. scripts/ui/research_tree.gd: oben
+#. scripts/world/world.gd: _summary
+msgid "Klasse"
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _show_classes
+msgid "Dieser Spielstand hat noch keine Klasse. Wähle deine Klasse – sie bleibt für die ganze Partie."
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _show_classes
+msgid "Neues Spiel auf Platz %d, Modus „%s“, Gegner: %s. Wähle deine Klasse – sie bleibt für die ganze Partie."
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _show_classes
+msgid "Wähle deine Klasse – sie bleibt für die ganze Partie."
+msgstr ""
+
+#. Satz
+#. scripts/ui/main_menu.gd: _show_classes
+msgid "Ohne Gegner bringt diese Klasse wenig."
+msgstr ""
+
+#. Titel
+#. scripts/ui/overwrite_window.gd: _build
+msgid "Anderen Spielstand überschreiben?"
+msgstr ""
+
+#. Satz
+#. scripts/ui/overwrite_window.gd: _build
+msgid "Eben kam noch ein neuerer Spielstand auf deinen Platz.\nVielleicht läuft das Spiel noch in einem zweiten Fenster."
+msgstr ""
+
+#. Satz
+#. scripts/ui/overwrite_window.gd: _build
+msgid "Auf deinem Platz liegt inzwischen ein anderer Spielstand.\nVielleicht läuft das Spiel noch in einem zweiten Fenster."
+msgstr ""
+
+#. Satz
+#. scripts/ui/overwrite_window.gd: _build
+msgid "Dieses Spiel – %s"
+msgstr ""
+
+#. Satz
+#. scripts/ui/overwrite_window.gd: _build
+msgid "Auf einen Platz passen nur zwei Spiele. Überschreibst du, verschwindet aus deiner Liste:\n%s"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/overwrite_window.gd: _build
+msgid "Überschreiben"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/overwrite_window.gd: _build
+msgid "Ohne Speichern gehen"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/overwrite_window.gd: _build
+msgid "Nicht speichern"
+msgstr ""
+
+#. Titel · Überschrift nach Esc im Spiel
+#. scripts/ui/pause_menu.gd: _ready
+msgid "Menü"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/pause_menu.gd: _ready
+msgid "Speichern"
+msgstr ""
+
+#. Wort
+#. scripts/ui/pause_menu.gd: _show_saving
+msgid "Speichern und beenden"
+msgstr ""
+
+#. Wort
+#. scripts/ui/pause_menu.gd: _show_saving
+msgid "Welt %d"
+msgstr ""
+
+#. Satz
+#. scripts/ui/pause_menu.gd: _show_saving
+msgid "Diese Partie wird nicht gespeichert"
+msgstr ""
+
+#. Wort
+#. scripts/ui/pause_menu.gd: _show_difficulty
+msgid "Schwierigkeitsgrad: %s"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: oben
+msgid "Allgemein"
+msgstr ""
+
+#. Satz
+#. scripts/ui/settings_window.gd: oben
+msgid "Alles wirkt sofort."
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: oben
+#. scripts/world/benchmark.gd: _computer
+msgid "Grafik"
+msgstr ""
+
+#. Satz
+#. scripts/ui/settings_window.gd: oben
+msgid "Alles wirkt sofort. Mehr Sichtweite baut sich beim Weiterspielen auf."
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: oben
+msgid "Steuerung"
+msgstr ""
+
+#. Satz
+#. scripts/ui/settings_window.gd: oben
+msgid "Taste anklicken, neue drücken, fertig. Was ohne Knopf steht, ist fest."
+msgstr ""
+
+#. Knopf
+#. scripts/ui/settings_window.gd: _ready
+msgid "Vorgabe wiederherstellen"
+msgstr ""
+
+#. Satz
+#. scripts/ui/settings_window.gd: _reset
+msgid "Alle Tasten sind wieder wie am Anfang."
+msgstr ""
+
+#. Satz
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Umstellen geht im Startbildschirm"
+msgstr ""
+
+#. Titel · Überschrift: die Anzeige auf dem Bildschirm
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Bild"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Vollbild"
+msgstr ""
+
+#. Knopf · eingeschaltet
+#. scripts/ui/settings_window.gd: _build_general
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "An"
+msgstr ""
+
+#. Knopf · ausgeschaltet
+#. scripts/ui/settings_window.gd: _build_general
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Aus"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/settings_window.gd: _build_general
+msgid "auch mit F11"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Größe der Oberfläche"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/settings_window.gd: _build_general
+msgid "80 %"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/settings_window.gd: _build_general
+msgid "90 %"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/settings_window.gd: _build_general
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "100 %"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/settings_window.gd: _build_general
+msgid "110 %"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Blickfeld"
+msgstr ""
+
+#. Titel
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Maus"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Empfindlichkeit"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_general
+msgid "%d %%"
+msgstr ""
+
+#. Satz
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Hoch und runter umkehren"
+msgstr ""
+
+#. Titel · Überschrift: Geräusche und Musik, nicht der Rohstoff
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Ton"
+msgstr ""
+
+#. Wort · Lautstärke insgesamt
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Gesamt"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Geräusche"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Musik"
+msgstr ""
+
+#. Titel · Überschrift, darunter: wie hell die Nacht ist
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Nacht"
+msgstr ""
+
+#. Satz
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Helligkeit\nauch unter der Erde"
+msgstr ""
+
+#. Titel · Überschrift, darunter: der Kasten „Nächster Schritt“
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Hilfe"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Nächsten Schritt anzeigen"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Voreinstellung"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_graphics
+#. scripts/world/options.gd: over
+msgid "Eigene Werte"
+msgstr ""
+
+#. Satz
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Ruckelt das Spiel, nimm Niedrig."
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Sichtweite"
+msgstr ""
+
+#. Satz
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "In Blöcken. Doppelt so weit ist viermal so viel Gelände."
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Schatten"
+msgstr ""
+
+#. Wort · Stufe der Schatten: grob
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Einfach"
+msgstr ""
+
+#. Wort · Stufe der Schatten: fein
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Schön"
+msgstr ""
+
+#. Satz
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Kosten viel Rechenzeit. Einfach: gröber und nur in der Nähe."
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Kantenglättung"
+msgstr ""
+
+#. Satz
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Schräge Kanten ohne Treppen."
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Auflösung der Welt"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "50 %"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "75 %"
+msgstr ""
+
+#. Satz
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Weniger ist schneller, aber unscharf. Schrift bleibt scharf."
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Bilder pro Sekunde"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Wie der Bildschirm"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Ohne Grenze"
+msgstr ""
+
+#. Satz
+#. scripts/ui/settings_window.gd: _build_graphics
+msgid "Weniger Bilder: leiser Lüfter,\nweniger Strom."
+msgstr ""
+
+#. Titel · die Figur des Spielers
+#. scripts/ui/settings_window.gd: _build_controls
+msgid "Figur"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _build_controls
+msgid "Schnellleiste"
+msgstr ""
+
+#. Titel · die Kartenansicht
+#. scripts/ui/settings_window.gd: _build_controls
+msgid "Karte"
+msgstr ""
+
+#. Titel
+#. scripts/ui/settings_window.gd: _build_controls
+msgid "Leute befehlen"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _add_key
+msgid " (doppelt)"
+msgstr ""
+
+#. Wort
+#. scripts/ui/settings_window.gd: _add_key
+msgid "Taste drücken …"
+msgstr ""
+
+#. Satz
+#. scripts/ui/settings_window.gd: _wait_for
+msgid "Neue Taste oder Maustaste drücken. Esc oder ein Klick daneben: abbrechen."
+msgstr ""
+
+#. Satz
+#. scripts/world/benchmark.gd: _ready
+msgid "Leistungs-Probe, dauert zwei bis fünf Minuten: Die Welt wird geladen …"
+msgstr ""
+
+#. Satz
+#. scripts/world/benchmark.gd: _run
+msgid "Am Anfang der Partie"
+msgstr ""
+
+#. Satz
+#. scripts/world/benchmark.gd: _run
+msgid "Dorf mit %d Leuten, von oben"
+msgstr ""
+
+#. Satz
+#. scripts/world/benchmark.gd: _run
+msgid "Schlacht, %d gegen %d"
+msgstr ""
+
+#. Satz
+#. scripts/world/benchmark.gd: _play
+msgid "Leistungs-Probe, Szene %d von 3: %s\nBitte nichts anfassen. Esc bricht ab."
+msgstr ""
+
+#. Satz
+#. scripts/world/benchmark.gd: report
+msgid "AGE OF BLOCKCRAFT – LEISTUNGS-PROBE"
+msgstr ""
+
+#. Wort
+#. scripts/world/benchmark.gd: report
+msgid "ERGEBNIS: %s"
+msgstr ""
+
+#. Wort
+#. scripts/world/benchmark.gd: report
+msgid "Bilder je Sekunde"
+msgstr ""
+
+#. Wort
+#. scripts/world/benchmark.gd: report
+msgid "im Mittel"
+msgstr ""
+
+#. Wort
+#. scripts/world/benchmark.gd: report
+msgid "langsamste Momente"
+msgstr ""
+
+#. Satz
+#. scripts/world/benchmark.gd: report
+msgid "Ab %d Bildern je Sekunde wirkt ein Spiel flüssig, unter %d ruckelt es."
+msgstr ""
+
+#. Satz
+#. scripts/world/benchmark.gd: report
+msgid "„Langsamste Momente“ ist das langsamste Hundertstel aller Bilder."
+msgstr ""
+
+#. Wort
+#. scripts/world/benchmark.gd: report
+msgid "DIESER PC"
+msgstr ""
+
+#. Wort
+#. scripts/world/benchmark.gd: report
+msgid "FÜR DIE ENTWICKLUNG"
+msgstr ""
+
+#. Satz
+#. scripts/world/benchmark.gd: report
+msgid "Millisekunden je Bild, davon Arbeit der Grafikkarte:"
+msgstr ""
+
+#. Wort
+#. scripts/world/benchmark.gd: verdict
+msgid "„%s“"
+msgstr ""
+
+#. Satz
+#. scripts/world/benchmark.gd: verdict
+msgid "Das Spiel ruckelt auf diesem PC bei %s."
+msgstr ""
+
+#. Satz
+#. scripts/world/benchmark.gd: verdict
+msgid "Das Spiel läuft auf diesem PC, ist aber nicht ganz flüssig bei %s."
+msgstr ""
+
+#. Satz
+#. scripts/world/benchmark.gd: verdict
+msgid "Das Spiel läuft auf diesem PC flüssig."
+msgstr ""
+
+#. Wort
+#. scripts/world/benchmark.gd: _computer
+msgid "Grafikkarte"
+msgstr ""
+
+#. Wort
+#. scripts/world/benchmark.gd: _computer
+msgid "Prozessor"
+msgstr ""
+
+#. Wort
+#. scripts/world/benchmark.gd: _computer
+msgid "%s, %d Kerne"
+msgstr ""
+
+#. Wort
+#. scripts/world/benchmark.gd: _computer
+msgid "Arbeitsspeicher"
+msgstr ""
+
+#. Wort
+#. scripts/world/benchmark.gd: _computer
+msgid "%d GB"
+msgstr ""
+
+#. Wort
+#. scripts/world/benchmark.gd: _computer
+msgid "System"
+msgstr ""
+
+#. Wort
+#. scripts/world/benchmark.gd: _computer
+msgid "Auflösung"
+msgstr ""
+
+#. Satz
+#. scripts/world/benchmark.gd: _computer
+msgid ", der Bildschirm zeigt höchstens %d Bilder je Sekunde"
+msgstr ""
+
+#. Wort
+#. scripts/world/benchmark.gd: _computer
+msgid "Version"
+msgstr ""
+
+#. Wort
+#. scripts/world/finds.gd: tick
+msgid "{interact}: Kiste öffnen"
+msgstr ""
+
+#. Satz
+#. scripts/world/finds.gd: open_chest
+msgid "Erst die Räuber besiegen"
+msgstr ""
+
+#. Satz
+#. scripts/world/finds.gd: open_chest
+msgid "Gefunden: %s. Alles liegt jetzt im Vorrat."
+msgstr ""
+
+#. Wort · Zeichen zwischen den ganzen und den Bruchteilen einer Zahl
+#. scripts/world/game_data.gd: decimal
+msgctxt "Dezimalzeichen"
+msgid ","
+msgstr ""
+
+#. Wort · $1 = Tag, $2 = Monat, $3 = Jahr
+#. scripts/world/game_data.gd: dated
+msgctxt "Datum"
+msgid "$1.$2.$3"
+msgstr ""
+
+#. Satz
+#. scripts/world/game_mode.gd: goal_text
+msgid "Gewonnen – du spielst weiter."
+msgstr ""
+
+#. Wort
+#. scripts/world/program.gd: shown_version
+msgid " vom "
+msgstr ""
+
+#. Wort
+#. scripts/world/program.gd: shown_version
+msgid "(Entwicklung)"
+msgstr ""
+
+#. Wort
+#. scripts/world/save_game.gd: oben
+msgid "Kein Spielstand"
+msgstr ""
+
+#. Satz
+#. scripts/world/save_game.gd: oben
+msgid "Der Spielstand ist beschädigt"
+msgstr ""
+
+#. Satz
+#. scripts/world/save_game.gd: problem
+msgid "Stammt aus einer anderen Spielversion"
+msgstr ""
+
+#. Satz
+#. scripts/world/save_game.gd: problem
+msgid "Den Spielmodus gibt es nicht mehr"
+msgstr ""
+
+#. Satz
+#. scripts/world/save_game.gd: problem
+msgid "Stammt aus einer neueren Spielversion"
+msgstr ""
+
+#. Satz
+#. scripts/world/save_game.gd: problem
+msgid "Passt nicht mehr zu den Blöcken des Spiels"
+msgstr ""
+
+#. Wort
+#. scripts/world/save_game.gd: play_time_text
+msgid "%d min"
+msgstr ""
+
+#. Satz
+#. scripts/world/save_game.gd: play_time_text
+msgid "%d Std %d min"
+msgstr ""
+
+#. Wort · Das fremde Dorf. Am Ende der Partie steht dahinter der Schwierigkeitsgrad
+#. scripts/world/world.gd: _ready
+#. scripts/world/world.gd: _summary
+msgid "Gegner"
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _ready
+msgid "Inventar voll: Deine Start-Ausrüstung liegt im Dorf-Vorrat"
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _ready
+msgid "Der Spielstand war nicht lesbar. Dieses neue Spiel wird nicht gespeichert: Esc führt zum Startbildschirm."
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _ready
+msgid "Beim Laden ging etwas schief. Damit dein Spielstand heil bleibt, wird diese Partie nicht gespeichert: Esc führt zum Startbildschirm."
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _ready
+msgid "Dieser Spielstand stammt aus einer neueren Spielversion. Hier fehlt deshalb etwas: %s.\nStarte am besten die neueste Version und lade dort auf Platz %d das vorige Spiel."
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _ready
+msgid "Dieser Spielstand stammt aus einer neueren Spielversion. Hier fehlt deshalb etwas: %s.\nStarte am besten die neueste Version."
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _process
+msgid "Es wird dunkel. Fackeln (Holz über Stock) machen Licht. Freie Leute bleiben nachts lieber nahe am Lager."
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _process
+msgid "Es wird dunkel. Fackeln brauchen die Forschung „Feuer“. Freie Leute bleiben nachts lieber nahe am Lager."
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _on_building_finished
+msgid "%s für die neuen Leute ({map_view}, dann Leiste unten)"
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _on_building_finished
+msgid "%s für die neuen Leute"
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _end_text
+msgid "Du hast die %s zuerst erreicht."
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _end_text
+msgid "Alle Gebäude des Gegners sind zerstört."
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _end_text
+msgid "Das Hauptlager des Gegners ist zerstört."
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _end_text
+msgid "Dein letztes Lager ist zerstört."
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _end_text
+msgid "Der Gegner hat die %s zuerst erreicht."
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: _summary
+msgid "Spielzeit"
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: _summary
+msgid "Zeitalter"
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: _summary
+msgid "Besiegte Gegner"
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: _summary
+msgid "Abgebaute Blöcke"
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: _summary
+msgid "%s, Stufe %d"
+msgstr ""
+
+#. Wort · keine Klasse
+#. scripts/world/world.gd: _summary
+msgid "keine"
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: _summary
+msgid "Verlorene Leute"
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _summary_note
+msgid "Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Version."
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _summary_note
+msgid "Gewertet wird der leichteste Schwierigkeitsgrad dieser Partie."
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _again_text
+msgid "Noch eine Partie auf %s"
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _again_text
+msgid "%s, Gegner: %s · Dieses Spiel bleibt gespeichert"
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: _again_text
+msgid "%s, Gegner: %s"
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _on_leader_fallen
+msgid "Anführer des Gegners besiegt!"
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _on_leader_fallen
+msgid "Anführer des Gegners besiegt! In %d Sekunden ist er wieder da, solange ein Lager von ihm steht."
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: save_game
+msgid "Gespeichert"
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: save_game
+msgid "Speichern fehlgeschlagen!"
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: save_game
+msgid "Nicht gespeichert: Auf deinem Platz liegt ein anderer Spielstand"
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: _missing
+msgid "1 Gebäude"
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: _missing
+msgid "%d Gebäude"
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: _missing
+msgid "1 Mensch"
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: _missing
+msgid "%d Leute"
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: _missing
+msgid "1 Gegenstand"
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: _missing
+msgid "%d Gegenstände"
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: _missing
+msgid "1 Fähigkeit"
+msgstr ""
+
+#. Wort
+#. scripts/world/world.gd: _missing
+msgid "%d Fähigkeiten"
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _leave
+msgid "Speichern fehlgeschlagen! Noch einmal wählen, um ohne Speichern zu gehen."
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _warn_of
+msgid "%s: Ein Großes Portal ist im Bau. Zerstöre es, ehe es läuft!"
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _on_portal_started
+msgid "Das Portal läuft. Halte es fünf Minuten!"
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _on_portal_started
+msgid "%s: Das Große Portal läuft. Zerstöre es in fünf Minuten!"
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _on_portal_destroyed
+msgid "Dein Portal ist zerstört. Du kannst ein neues bauen."
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _on_portal_destroyed
+msgid "%s: Das Große Portal ist zerstört!"
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _portal_text
+msgid "Dein Großes Portal stand fünf Minuten."
+msgstr ""
+
+#. Satz
+#. scripts/world/world.gd: _portal_text
+msgid "%s: Das Große Portal stand fünf Minuten."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.mage.name
+msgid "Magier"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.mage.description
+msgid "Kämpft aus der Ferne mit Feuer und Frost. Seine Energie lädt schneller, dafür hält er wenig aus."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.mage.tree.fireball.name
+msgid "Feuerkugel"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.mage.tree.fireball.description
+msgid "Fliegt {range} Blöcke weit und macht im Umkreis von {radius} Blöcken bis zu {damage} Schaden."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.mage.tree.frost_ring.name
+msgid "Frostkreis"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.mage.tree.frost_ring.description
+msgid "Gegner im Umkreis von {radius} Blöcken laufen {seconds} Sekunden lang nicht einmal halb so schnell und schlagen halb so oft zu."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.mage.tree.hot_ovens.name
+msgid "Heiße Öfen"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.mage.tree.hot_ovens.description
+msgid "Schmelze, Rennofen und Pulvermühle in deinem Dorf arbeiten 50 % schneller, als am Bauknopf steht."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.mage.tree.molten_rock.name
+msgid "Gesteinsglut"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.mage.tree.molten_rock.description
+msgid "Die Feuerkugel bricht Blöcke heraus, die du auch von Hand abbauen könntest. Sie landen im Inventar."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.mage.tree.fire_chunk.name
+msgid "Feuerbrocken"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.mage.tree.fire_chunk.description
+msgid "Langsames, schweres Geschoss: im Umkreis von {radius} Blöcken bis zu {damage} Schaden."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.mage.tree.wildfire.name
+msgid "Flächenbrand"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.mage.tree.wildfire.description
+msgid "Der Umkreis der Feuerkugel wächst um 1,5 Blöcke. (Nur im Kampf)"
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.mage.tree.fire_lance.name
+msgid "Feuerlanze"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.mage.tree.fire_lance.description
+msgid "Die Feuerkugel macht 40 % mehr Schaden und fliegt schneller. (Nur im Kampf)"
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.mage.tree.deep_frost.name
+msgid "Tiefer Frost"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.mage.tree.deep_frost.description
+msgid "Der Frostkreis reicht 2 Blöcke weiter und hält 3 Sekunden länger. (Nur im Kampf)"
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.mage.tree.great_impact.name
+msgid "Großer Einschlag"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.mage.tree.great_impact.description
+msgid "Der Feuerbrocken ist 12 Sekunden früher wieder bereit und trifft 1,5 Blöcke weiter. (Nur im Kampf)"
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.mage.tree.wide_mind.name
+msgid "Weiter Geist"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.mage.tree.wide_mind.description
+msgid "50 Energie mehr, und sie lädt 30 % schneller."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.healer.name
+msgid "Heiler"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.healer.description
+msgid "Heilt sich, seine Leute und Gebäude und lässt das Dorf schneller arbeiten. Erholt sich dreimal so schnell."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.healer.tree.healing_ring.name
+msgid "Heilkreis"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.healer.tree.healing_ring.description
+msgid "Heilt dich und deine Leute im Umkreis von {radius} Blöcken um {heal} Leben. Danach arbeiten alle {seconds} Sekunden lang 25 % schneller und laufen 15 % schneller."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.healer.tree.blessing.name
+msgid "Schutzsegen"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.healer.tree.blessing.description
+msgid "Du und deine Leute im Umkreis von {radius} Blöcken nehmen {seconds} Sekunden lang 2 Schaden weniger je Treffer."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.healer.tree.long_blessing.name
+msgid "Langer Segen"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.healer.tree.long_blessing.description
+msgid "Nach dem Heilkreis arbeiten und laufen alle 30 Sekunden länger schneller."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.healer.tree.tough_heart.name
+msgid "Zähes Herz"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.healer.tree.tough_heart.description
+msgid "30 Leben mehr, und die Erholung beginnt schon nach 4 statt 8 Sekunden. (Nur im Kampf)"
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.healer.tree.great_healing.name
+msgid "Große Heilung"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.healer.tree.great_healing.description
+msgid "Im Umkreis von {radius} Blöcken: {heal} Leben für dich und deine Leute, {repair} für Gebäude. {seconds} Sekunden lang tragen Dorfbewohner 5 Stück mehr."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.healer.tree.wide_ring.name
+msgid "Weiter Kreis"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.healer.tree.wide_ring.description
+msgid "Der Heilkreis heilt 30 % mehr und reicht 4 Blöcke weiter."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.healer.tree.burning_light.name
+msgid "Brennendes Licht"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.healer.tree.burning_light.description
+msgid "Der Heilkreis macht außerdem 6 Schaden an Gegnern, mit jeder Stufe mehr. (Nur im Kampf)"
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.healer.tree.steady_blessing.name
+msgid "Steter Schutz"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.healer.tree.steady_blessing.description
+msgid "Der Schutzsegen hält 6 Sekunden länger. (Nur im Kampf)"
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.healer.tree.new_dawn.name
+msgid "Neuer Morgen"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.healer.tree.new_dawn.description
+msgid "Die Große Heilung ist 20 Sekunden früher wieder bereit und repariert Gebäude zweieinhalbmal so stark."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.healer.tree.inner_calm.name
+msgid "Innere Ruhe"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.healer.tree.inner_calm.description
+#. data/classes.json: classes.builder.tree.reserves.description
+msgid "Deine Energie lädt 50 % schneller."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.warrior.name
+msgid "Krieger"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.warrior.description
+msgid "Hält viel aus und schlägt rundum zu. Treffer geben ihm Energie. Macht eigene Soldaten stärker."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.warrior.tree.storm_run.name
+msgid "Sturmlauf"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.warrior.tree.storm_run.description
+msgid "{seconds} Sekunden lang läufst du 70 % schneller und springst höher."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.warrior.tree.whirl.name
+msgid "Rundumschlag"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.warrior.tree.whirl.description
+msgid "Trifft alle Gegner im Umkreis von {radius} Blöcken: {damage} Schaden."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.warrior.tree.light_legs.name
+msgid "Leichte Beine"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.warrior.tree.light_legs.description
+msgid "Du springst immer höher, und der Sturmlauf kostet 10 Energie weniger und ist 3 Sekunden früher wieder bereit."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.warrior.tree.strong_arms.name
+msgid "Starke Arme"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.warrior.tree.strong_arms.description
+msgid "Du baust 25 % schneller ab, und deine Schläge und Schüsse machen 15 % mehr Schaden."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.warrior.tree.horn_call.name
+msgid "Hornstoß"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.warrior.tree.horn_call.description
+msgid "Du und deine Leute im Umkreis von {radius} Blöcken machen {seconds} Sekunden lang mit Schlägen und Schüssen 40 % mehr Schaden und laufen 20 % schneller."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.warrior.tree.rock.name
+msgid "Fels in der Brandung"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.warrior.tree.rock.description
+msgid "1 Schaden weniger je Treffer, 24 Leben mehr und doppelt so schnelle Erholung. (Nur im Kampf)"
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.warrior.tree.quick_blade.name
+msgid "Flinke Klinge"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.warrior.tree.quick_blade.description
+msgid "Deine Schläge laden sich 30 % schneller auf. (Nur im Kampf)"
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.warrior.tree.wide_whirl.name
+msgid "Weiter Hieb"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.warrior.tree.wide_whirl.description
+msgid "Der Rundumschlag reicht 1,5 Blöcke weiter und kostet 10 Energie weniger. (Nur im Kampf)"
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.warrior.tree.far_call.name
+msgid "Weiter Ruf"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.warrior.tree.far_call.description
+msgid "Der Hornstoß wirkt 8 Sekunden länger und heilt alle um 25 Leben, mit jeder Stufe mehr."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.warrior.tree.second_wind.name
+msgid "Zweite Luft"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.warrior.tree.second_wind.description
+msgid "Deine Energie lädt doppelt so schnell, und du hast 24 Leben mehr."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.builder.name
+msgid "Baumeister"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.builder.description
+msgid "Baut doppelt so schnell und sprengt Gestein ins Inventar. Treibt seine Leute an. Abbauen gibt ihm Energie."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.builder.tree.work_rush.name
+msgid "Arbeitsrausch"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.builder.tree.work_rush.description
+msgid "{seconds} Sekunden lang baust du doppelt so schnell ab und auf."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.builder.tree.blast_charge.name
+msgid "Sprengladung"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.builder.tree.blast_charge.description
+msgid "Sprengt ein Loch in den Block im Fadenkreuz. Was du auch von Hand abbauen könntest, landet im Inventar. Gegner daneben nehmen bis zu {damage} Schaden."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.builder.tree.tool_care.name
+msgid "Werkzeugpflege"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.builder.tree.tool_care.description
+msgid "Deine Werkzeuge und Waffen halten doppelt so lang."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.builder.tree.second_shift.name
+msgid "Zweite Schicht"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.builder.tree.second_shift.description
+msgid "Der Arbeitsrausch hält 4 Sekunden länger."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.builder.tree.all_hands.name
+msgid "Alle anpacken"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.builder.tree.all_hands.description
+msgid "Im Umkreis von {radius} Blöcken: Alle arbeiten {seconds} Sekunden lang 60 % schneller und laufen 20 % schneller, Gebäude werden um {repair} Leben repariert."
+msgstr ""
+
+#. Name · Verbesserung: Die Leute arbeiten mit, wenn man selbst arbeitet · höchstens 20 Zeichen
+#. data/classes.json: classes.builder.tree.foreman.name
+msgid "Vorbild"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.builder.tree.foreman.description
+msgid "Der Arbeitsrausch wirkt auch auf deine Leute im Umkreis von 10 Blöcken."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.builder.tree.big_charge.name
+msgid "Große Ladung"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.builder.tree.big_charge.description
+msgid "Die Sprengladung reißt ein größeres Loch und kostet 15 Energie weniger."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.builder.tree.long_arm.name
+msgid "Langer Arm"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.builder.tree.long_arm.description
+msgid "Beim Abbauen und Bauen reichst du 4 Blöcke weiter."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.builder.tree.overtime.name
+msgid "Überstunden"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.builder.tree.overtime.description
+msgid "„Alle anpacken“ wirkt 15 Sekunden länger und ist 15 Sekunden früher wieder bereit."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.builder.tree.reserves.name
+msgid "Kraftreserve"
+msgstr ""
+
+#. Name · Klasse mit Bogen und Schusswaffen · höchstens 20 Zeichen
+#. data/classes.json: classes.archer.name
+msgid "Schütze"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.archer.description
+msgid "Macht mit Bogen und Schusswaffen mehr Schaden und weicht aus. Startet mit Bogen und Pfeilen."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.archer.tree.dodge.name
+msgid "Ausweichsprung"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.archer.tree.dodge.description
+msgid "Ein flacher Satz über {distance} Blöcke in Laufrichtung. Im Stehen springst du zurück."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.archer.tree.arrow_fan.name
+msgid "Pfeilfächer"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.archer.tree.arrow_fan.description
+msgid "{count} Pfeile auf einmal, je {damage} Schaden, an Gebäuden die Hälfte. Braucht keine Munition."
+msgstr ""
+
+#. Name · Verbesserung: Schüsse kosten seltener Munition · höchstens 20 Zeichen
+#. data/classes.json: classes.archer.tree.thrifty.name
+msgid "Sparsam"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.archer.tree.thrifty.description
+msgid "4 von 10 Schüssen kosten keine Munition. (Nur im Kampf)"
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.archer.tree.sharp_eye.name
+msgid "Scharfes Auge"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.archer.tree.sharp_eye.description
+msgid "Beim Abbauen gibt es in 15 von 100 Fällen die doppelte Menge."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.archer.tree.arrow_rain.name
+msgid "Pfeilregen"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.archer.tree.arrow_rain.description
+msgid "Auf die Stelle im Fadenkreuz regnen {seconds} Sekunden lang Pfeile: jede halbe Sekunde {damage} Schaden im Umkreis von {radius} Blöcken."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.archer.tree.wind_runner.name
+msgid "Windläufer"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.archer.tree.wind_runner.description
+msgid "Der Ausweichsprung kostet 10 Energie weniger und ist 2 Sekunden früher wieder bereit."
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.archer.tree.dense_fan.name
+msgid "Dichter Fächer"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.archer.tree.dense_fan.description
+msgid "Der Pfeilfächer hat 3 Pfeile mehr. (Nur im Kampf)"
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.archer.tree.quick_hands.name
+msgid "Schnelle Hände"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.archer.tree.quick_hands.description
+msgid "Bogen und Schusswaffen sind 25 % schneller wieder schussbereit. (Nur im Kampf)"
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.archer.tree.cloudburst.name
+msgid "Wolkenbruch"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.archer.tree.cloudburst.description
+msgid "Der Pfeilregen dauert 2 Sekunden länger und ist 12 Sekunden früher wieder bereit. (Nur im Kampf)"
+msgstr ""
+
+#. Name · höchstens 20 Zeichen
+#. data/classes.json: classes.archer.tree.master_archer.name
+msgid "Meisterschütze"
+msgstr ""
+
+#. Satz
+#. data/classes.json: classes.archer.tree.master_archer.description
+msgid "Bogen und Schusswaffen machen 30 % mehr Schaden. (Nur im Kampf)"
+msgstr ""
+
+#. Satz
+#. scripts/player/abilities.gd: use
+msgid "%s: erst im Klassenbaum lernen ({class_tree})"
+msgstr ""
+
+#. Wort
+#. scripts/player/abilities.gd: use
+msgid "Zu wenig Energie"
+msgstr ""
+
+#. Wort
+#. scripts/player/abilities.gd: _start
+msgid "Unbekannte Art: %s"
+msgstr ""
+
+#. Satz
+#. scripts/player/abilities.gd: _blast
+msgid "Kein Block in Reichweite"
+msgstr ""
+
+#. Satz
+#. scripts/player/abilities.gd: _blast
+msgid "Der Boden unter Gebäuden und Bäumen bleibt stehen"
+msgstr ""
+
+#. Wort
+#. scripts/player/abilities.gd: _rain
+msgid "Zu weit weg"
+msgstr ""
+
+#. Wort
+#. scripts/player/hero.gd: age_name
+msgid "Stufe %d"
+msgstr ""
+
+#. Wort
+#. scripts/player/hero.gd: advance_problem
+msgid "höchste Stufe erreicht"
+msgstr ""
+
+#. Satz
+#. scripts/player/hero.gd: advance_problem
+msgid "noch %d Erfahrung bis Stufe %d"
+msgstr ""
+
+#. Satz
+#. scripts/player/hero.gd: status_text
+msgid "%s · Stufe %d"
+msgstr ""
+
+#. Wort
+#. scripts/player/hero.gd: status_text
+msgid " · Erfahrung %d/%d"
+msgstr ""
+
+#. Satz
+#. scripts/player/hero.gd: status_text
+msgid "%s · %d %s frei ({class_tree})"
+msgstr ""
+
+#. Wort · Klassenpunkt: „1 Punkt frei“
+#. scripts/player/hero.gd: status_text
+msgid "Punkt"
+msgstr ""
+
+#. Wort · Klassenpunkte: „2 Punkte frei“
+#. scripts/player/hero.gd: status_text
+msgid "Punkte"
+msgstr ""
+
+#. Satz
+#. scripts/player/hero.gd: description
+msgid "%s Wartezeit: %s s."
+msgstr ""
+
+#. Satz
+#. scripts/player/hero.gd: respec_problem
+msgid "Noch keine Punkte verteilt"
+msgstr ""
+
+#. Wort
+#. scripts/player/hero.gd: _price_problem
+msgid "Kein Klassenpunkt frei"
+msgstr ""
+
+#. Name · höchstens 11 Zeichen
+#. data/ages.json: stone_age.name
+msgid "Steinzeit"
+msgstr ""
+
+#. Name · höchstens 11 Zeichen
+#. data/ages.json: bronze_age.name
+msgid "Bronzezeit"
+msgstr ""
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: bronze_age.news.0.text
+msgid "Kupfer und Zinn abbauen. Die Stein-Spitzhacke reicht."
+msgstr ""
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: bronze_age.news.1.text
+msgid "„Schmelzen“, „Bronzewerkzeug“: Schmiede, Speerträger."
+msgstr ""
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: bronze_age.news.2.text
+msgid "„Mauerwerk“: Wachturm und Tor halten Angreifer auf."
+msgstr ""
+
+#. Name · höchstens 11 Zeichen
+#. data/ages.json: iron_age.name
+msgid "Eisenzeit"
+msgstr ""
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: iron_age.news.0.text
+msgid "Eisenerz abbauen. Dazu brauchst du die Bronze-Spitzhacke."
+msgstr ""
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: iron_age.news.1.text
+msgid "„Eisenverhüttung“: Rennofen und Bogenschützen."
+msgstr ""
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: iron_age.news.2.text
+msgid "„Eisenwerkzeug“: Schwertkämpfer, dann Kristalle und Magie."
+msgstr ""
+
+#. Name · höchstens 11 Zeichen
+#. data/ages.json: medieval_age.name
+#. data/recipes.json: crossbow.group
+#. data/recipes.json: plate_armor.group
+msgid "Mittelalter"
+msgstr ""
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: medieval_age.news.0.text
+msgid "„Burgenbau“: eine Burg, die schießt, und Ritter."
+msgstr ""
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: medieval_age.news.1.text
+msgid "„Armbrüste“ schlagen durch jede Rüstung."
+msgstr ""
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: medieval_age.news.2.text
+msgid "„Handel“: Der Markt macht aus Stein Holz."
+msgstr ""
+
+#. Name · höchstens 11 Zeichen
+#. data/ages.json: powder_age.name
+msgid "Pulverzeit"
+msgstr ""
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: powder_age.news.0.text
+msgid "Schwefel abbauen. Die Bronze-Spitzhacke reicht."
+msgstr ""
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: powder_age.news.1.text
+msgid "„Schusswaffen“: Pulvermühle und Pistolenschützen."
+msgstr ""
+
+#. Satz · höchstens 58 Zeichen
+#. data/ages.json: powder_age.news.2.text
+msgid "Auf der Seite „Magie“: der Weg zum Großen Portal."
+msgstr ""
+
+#. Name
+#. data/ai.json: nations.boar.name
+msgid "Eberleute"
+msgstr ""
+
+#. Satz
+#. data/ai.json: nations.boar.hello
+msgid "Deine Nachbarn sind die Eberleute. Sie kommen früh und kämpfen von nah: Türme und Schützen halten sie auf."
+msgstr ""
+
+#. Name
+#. data/ai.json: nations.falcon.name
+msgid "Falkenleute"
+msgstr ""
+
+#. Satz
+#. data/ai.json: nations.falcon.hello
+msgid "Deine Nachbarn sind die Falkenleute. Sie schießen von weitem und bauen Türme: Rüstung und schnelle Leute helfen."
+msgstr ""
+
+#. Name
+#. data/ai.json: nations.charcoal.name
+msgid "Köhlerleute"
+msgstr ""
+
+#. Satz
+#. data/ai.json: nations.charcoal.hello
+msgid "Deine Nachbarn sind die Köhlerleute. Sie bleiben lange ruhig und kommen dann mit Schusswaffen: Greif früh an oder rüste dich."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: hut.name
+msgid "Hütte"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: hut.description
+msgid "Platz für {places} weitere Leute. Wer schon wartet, kommt, sobald ein Platz frei ist.\nHier bildest du auch Sammler aus. Soldaten kommen aus der Kaserne."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: stone_house.name
+msgid "Steinhaus"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: stone_house.description
+msgid "Platz für {places} weitere Leute. Braucht viel Stein und kaum Holz."
+msgstr ""
+
+#. Name · Haus, in das die Leute Rohstoffe bringen, kein Zeltlager · höchstens 15 Zeichen
+#. data/buildings.json: storehouse.name
+msgid "Lager"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: storehouse.description
+msgid "Deine Leute liefern hier ab, was sie sammeln, und du nimmst Rohstoffe heraus.\nBringt {people} Sammler mit, sobald im Dorf Platz für sie ist."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: workbench.name
+msgid "Werkbank"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: workbench.description
+msgid "Hier stellst du Werkzeug und Waffen her:\nerst aus Holz, mit der passenden Forschung auch aus Stein."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: study.name
+msgid "Denkerhütte"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: study.description
+msgid "Bringt jede Minute {points} Forschungspunkte.\nEine Denkerhütte je Dorf."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: scriptorium.name
+msgid "Schreibstube"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: scriptorium.description
+msgid "Bringt jede Minute {points} Forschungspunkte.\nEine Schreibstube je Dorf."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: market.name
+msgid "Markt"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: market.description
+msgid "Tauscht alle {seconds} Sekunden {input} gegen {output}.\n{keep} bleiben immer im Lager liegen."
+msgstr ""
+
+#. Name · das Haus · höchstens 15 Zeichen
+#. data/buildings.json: smelter.name
+msgid "Schmelze"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: smelter.description
+#. data/buildings.json: bloomery.description
+msgid "Macht alle {seconds} Sekunden {output} aus {input}."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: bloomery.name
+msgid "Rennofen"
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: powder_mill.name
+msgid "Pulvermühle"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: powder_mill.description
+msgid "Macht alle {seconds} Sekunden {output} aus {input}.\nDaraus werden an der Schmiede Kugeln und Raketen."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: smithy.name
+msgid "Schmiede"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: smithy.description
+msgid "Für Werkzeug, Waffen und Rüstung: erst aus Bronze, später aus Eisen.\nMit der passenden Forschung auch Schusswaffen und Munition."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: crystal_shrine.name
+msgid "Kristallschrein"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: crystal_shrine.description
+msgid "Hier machst du aus {input} {output}.\nMana brauchst du zum Verzaubern und für Forschungen der Magie."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: rune_table.name
+#. scripts/ui/enchant_window.gd: setup
+msgid "Runentisch"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: rune_table.description
+msgid "Hier verzauberst du Werkzeug, Waffen und Rüstung mit Mana und Kristall."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: barracks.name
+msgid "Kaserne"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: barracks.description
+msgid "Hier bildest du Soldaten aus. Jeder braucht einen Platz im Dorf."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: castle.name
+msgid "Burg"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: castle.description
+msgid "Bildet Ritter und Armbrustschützen aus. Schießt {range} Blöcke weit auf Angreifer.\nEine Burg je Dorf."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: watchtower.name
+msgid "Wachturm"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: watchtower.description
+msgid "Schießt auf Angreifer im Umkreis von {range} Blöcken. Sie gehen zuerst auf ihn los.\nAllein hält er sie nur auf. Der Wächter darin braucht einen Platz im Dorf."
+msgstr ""
+
+#. Name · im Zaun oder in der Mauer · höchstens 15 Zeichen
+#. data/buildings.json: gate.name
+msgid "Tor"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: gate.description
+msgid "Nur du und deine Leute kommen durch. Fremde schlagen es ein oder graben.\nDie Mauer links und rechts baust du selbst aus Blöcken."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: cannon_tower.name
+msgid "Geschützturm"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: cannon_tower.description
+msgid "Seine Kugeln fliegen {range} Blöcke weit und treffen mehrere auf einmal.\nWer direkt davor steht, ist zu nah. Die Besatzung braucht zwei Plätze im Dorf."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: great_portal.name
+msgid "Großes Portal"
+msgstr ""
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: great_portal.description
+msgid "Schalte es ein. Steht es danach noch fünf Minuten, hast du es geschafft.\nEin Portal je Dorf."
+msgstr ""
+
+#. Titel
+#. data/guide.json: title
+msgid "Nächster Schritt"
+msgstr ""
+
+#. Satz
+#. data/guide.json: done
+msgid "Geschafft!"
+msgstr ""
+
+#. Satz
+#. data/guide.json: amount
+msgid "{item}: {have} von {count}"
+msgstr ""
+
+#. Satz
+#. data/guide.json: lacks
+msgid "Dir fehlt {item}"
+msgstr ""
+
+#. Satz
+#. data/guide.json: site
+msgid "Im Bau: {percent} %"
+msgstr ""
+
+#. Satz
+#. data/guide.json: ready
+msgid "Alles da!"
+msgstr ""
+
+#. Name · höchstens 25 Zeichen
+#. data/guide.json: end.name
+msgid "Dein Dorf läuft!"
+msgstr ""
+
+#. Satz · höchstens 147 Zeichen
+#. data/guide.json: end.text
+msgid "Ab jetzt entscheidest du. {goal}"
+msgstr ""
+
+#. Name · höchstens 25 Zeichen
+#. data/guide.json: steps.0.name
+msgid "Erstes Holz hacken"
+msgstr ""
+
+#. Satz · höchstens 147 Zeichen
+#. data/guide.json: steps.0.text
+msgid "Lauf mit [{move_forward}] [{move_left}] [{move_back}] [{move_right}] zu einem Baum. Schau auf den Stamm und halte [{mine}]."
+msgstr ""
+
+#. Satz
+#. data/guide.json: steps.0.status
+msgid "Ausschalten: Esc, Einstellungen"
+msgstr ""
+
+#. Name · höchstens 25 Zeichen
+#. data/guide.json: steps.1.name
+msgid "{count} Holz sammeln"
+msgstr ""
+
+#. Satz · höchstens 147 Zeichen
+#. data/guide.json: steps.1.text
+msgid "Das reicht fürs Lager und eine Werkbank."
+msgstr ""
+
+#. Name · höchstens 25 Zeichen
+#. data/guide.json: steps.2.name
+msgid "Lager bauen"
+msgstr ""
+
+#. Satz · höchstens 147 Zeichen
+#. data/guide.json: steps.2.text
+msgid "Drück [{build}], schau auf freien Boden und drück [{mine}]. Halte sie dann auf der Baustelle."
+msgstr ""
+
+#. Name · höchstens 25 Zeichen
+#. data/guide.json: steps.3.name
+msgid "{count} Bretter machen"
+msgstr ""
+
+#. Satz · höchstens 147 Zeichen
+#. data/guide.json: steps.3.text
+msgid "Drück [{inventory}]. Klick auf dein Holz, dann auf ein Feld oben links, dann hinter dem Pfeil auf das Ergebnis, bis es {count} sind."
+msgstr ""
+
+#. Name · höchstens 25 Zeichen
+#. data/guide.json: steps.4.name
+msgid "Werkbank bauen"
+msgstr ""
+
+#. Satz · höchstens 147 Zeichen
+#. data/guide.json: steps.4.text
+msgid "[{release_mouse}] schließt jedes Fenster. Öffne mit [{map_view}] die Karte, klick unten auf Werkbank, dann auf freien Boden. Deine Leute bauen sie."
+msgstr ""
+
+#. Name · höchstens 25 Zeichen
+#. data/guide.json: steps.5.name
+msgid "Holz-Spitzhacke machen"
+msgstr ""
+
+#. Satz · höchstens 147 Zeichen
+#. data/guide.json: steps.5.text
+msgid "Zurück mit [{map_view}], geh zur Werkbank und drück [{interact}]. Ein Klick auf ein Rezept zeigt sein Muster. Mach erst Stöcke."
+msgstr ""
+
+#. Satz
+#. data/guide.json: steps.5.status
+msgid "Dafür: 3 Bretter und 2 Stöcke"
+msgstr ""
+
+#. Name · höchstens 25 Zeichen
+#. data/guide.json: steps.6.name
+msgid "Denkerhütte bauen"
+msgstr ""
+
+#. Satz · höchstens 147 Zeichen
+#. data/guide.json: steps.6.text
+msgid "Sie bringt Forschungspunkte. Bau sie auf der Karte. Stein liegt unter der Erde: Nimm mit [{hotbar_next}] die Spitzhacke und grab."
+msgstr ""
+
+#. Name · höchstens 25 Zeichen
+#. data/guide.json: steps.7.name
+msgid "Steinwerkzeug erforschen"
+msgstr ""
+
+#. Satz · höchstens 147 Zeichen
+#. data/guide.json: steps.7.text
+msgid "Drück [{research}] und klick auf Steinwerkzeug. Danach bauen du und deine Leute schneller ab."
+msgstr ""
+
+#. Name · höchstens 25 Zeichen
+#. data/guide.json: steps.8.name
+msgid "Kaserne bauen"
+msgstr ""
+
+#. Satz · höchstens 147 Zeichen
+#. data/guide.json: steps.8.text
+msgid "Auch auf der Karte [{map_view}]. Hier bildest du Soldaten aus. Irgendwann greift der Gegner an."
+msgstr ""
+
+#. Name · höchstens 25 Zeichen
+#. data/guide.json: steps.9.name
+msgid "Ersten Soldaten ausbilden"
+msgstr ""
+
+#. Satz · höchstens 147 Zeichen
+#. data/guide.json: steps.9.text
+msgid "Klick in der Karte [{map_view}] deine Kaserne an und dann den Keulenkämpfer."
+msgstr ""
+
+#. Name · höchstens 25 Zeichen
+#. data/guide.json: steps.10.name
+msgid "Hütte bauen"
+msgstr ""
+
+#. Satz · höchstens 147 Zeichen
+#. data/guide.json: steps.10.text
+msgid "Auch auf der Karte [{map_view}]. Sie schafft Platz für weitere Leute."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_storehouse.name
+msgid "Erstes Lager"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_storehouse.description
+msgid "Baue ein Lager."
+msgstr ""
+
+#. Titel
+#. data/milestones.json: first_storehouse.group
+#. data/milestones.json: first_study.group
+#. data/milestones.json: bronze_age.group
+#. data/milestones.json: first_tower.group
+#. data/milestones.json: iron_age.group
+#. data/milestones.json: medieval_age.group
+msgid "Dorf"
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_flint.name
+msgid "Erster Feuerstein"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_flint.description
+msgid "Baue Feuerstein ab."
+msgstr ""
+
+#. Titel
+#. data/milestones.json: first_flint.group
+#. data/milestones.json: first_find.group
+#. data/milestones.json: first_copper.group
+#. data/milestones.json: first_tin.group
+#. data/milestones.json: first_bronze.group
+#. data/milestones.json: first_iron.group
+msgid "Rohstoffe"
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_study.name
+msgid "Erste Denkerhütte"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_study.description
+msgid "Baue eine Denkerhütte."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: bronze_age.name
+msgid "Bronzezeit erreicht"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: bronze_age.description
+msgid "Steige in die Bronzezeit auf."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_find.name
+msgid "Erster Fund"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_find.description
+msgid "Öffne die Kiste in einem verlassenen Lager."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_copper.name
+msgid "Erstes Kupfer"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_copper.description
+msgid "Baue Kupfererz ab."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_tin.name
+msgid "Erstes Zinn"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_tin.description
+msgid "Baue Zinnerz ab. Es liegt etwas tiefer."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_bronze.name
+msgid "Erste Bronze"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_bronze.description
+msgid "Die Schmelze macht sie aus Erz."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_tower.name
+msgid "Erster Wachturm"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_tower.description
+msgid "Baue einen Wachturm."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: iron_age.name
+msgid "Eisenzeit erreicht"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: iron_age.description
+msgid "Steige in die Eisenzeit auf."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_iron.name
+msgid "Erstes Eisen"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_iron.description
+msgid "Der Rennofen macht es aus Eisenerz."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_crystal.name
+msgid "Erster Kristall"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_crystal.description
+msgid "Baue tief unten Kristallerz ab."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_barracks.name
+msgid "Erste Kaserne"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_barracks.description
+msgid "Baue eine Kaserne."
+msgstr ""
+
+#. Titel
+#. data/milestones.json: first_barracks.group
+#. data/milestones.json: first_soldier.group
+#. data/milestones.json: first_mana.group
+#. data/milestones.json: first_enchant.group
+#. data/milestones.json: first_raid.group
+#. data/milestones.json: leader_down.group
+msgid "Kampf und Magie"
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_soldier.name
+msgid "Erster Soldat"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_soldier.description
+msgid "Bilde in der Kaserne jemanden aus."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_mana.name
+msgid "Erstes Mana"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_mana.description
+msgid "Wandle im Kristallschrein Kristall um."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_enchant.name
+msgid "Erste Verzauberung"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_enchant.description
+msgid "Verzaubere etwas am Runentisch."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: medieval_age.name
+msgid "Mittelalter erreicht"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: medieval_age.description
+msgid "Steige ins Mittelalter auf."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: powder_age.name
+msgid "Pulverzeit erreicht"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: powder_age.description
+msgid "Steige in die Pulverzeit auf."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_sulfur.name
+msgid "Erster Schwefel"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_sulfur.description
+msgid "Baue Schwefel ab."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_gunpowder.name
+msgid "Erstes Schießpulver"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_gunpowder.description
+msgid "Die Pulvermühle macht es."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: people_10.name
+msgid "Zehn Leute"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: people_10.description
+msgid "Zehn Leute leben in deinem Dorf."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: people_40.name
+msgid "Vierzig Leute"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: people_40.description
+msgid "Vierzig Leute leben in deinem Dorf."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: blocks_1000.name
+msgid "Tausend Blöcke abgebaut"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: blocks_1000.description
+msgid "Baue mit deiner Figur tausend Blöcke ab."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: first_raid.name
+msgid "Erster Angriff abgewehrt"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: first_raid.description
+msgid "Ein Angriff ist vorbei, und dein Lager steht noch."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: leader_down.name
+msgid "Anführer besiegt"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: leader_down.description
+msgid "Besiege den Anführer des Gegners."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: enemies_50.name
+msgid "Fünfzig Gegner besiegt"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: enemies_50.description
+msgid "Du und deine Leute besiegen fünfzig Gegner."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: iron_armor.name
+msgid "Eisenrüstung geschmiedet"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: iron_armor.description
+msgid "Stelle in der Schmiede eine Eisenrüstung her."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: enchant_3.name
+msgid "Verzauberung der Stufe III"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: enchant_3.description
+msgid "Verzaubere ein Stück bis zur Stufe III."
+msgstr ""
+
+#. Name · höchstens 26 Zeichen
+#. data/milestones.json: great_portal.name
+msgid "Das Große Portal"
+msgstr ""
+
+#. Satz · höchstens 50 Zeichen
+#. data/milestones.json: great_portal.description
+msgid "Schalte es ein und halte es fünf Minuten."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: stone_tools.name
+msgid "Steinwerkzeug"
+msgstr ""
+
+#. Satz
+#. data/techs.json: stone_tools.description
+msgid "Figur und Dorfbewohner bauen 25 % schneller ab."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: fire.name
+msgid "Feuer"
+msgstr ""
+
+#. Satz
+#. data/techs.json: fire.description
+msgid "Voraussetzung für die Bronzezeit."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: paths.name
+msgid "Trampelpfade"
+msgstr ""
+
+#. Satz
+#. data/techs.json: paths.description
+msgid "Deine Leute laufen 20 % schneller."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: baskets.name
+msgid "Tragekörbe"
+msgstr ""
+
+#. Satz
+#. data/techs.json: baskets.description
+msgid "Dorfbewohner tragen 5 Stück mehr."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: scaffolding.name
+msgid "Baugerüst"
+msgstr ""
+
+#. Satz
+#. data/techs.json: scaffolding.description
+msgid "Baustellen werden 50 % schneller fertig."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: community.name
+msgid "Dorfgemeinschaft"
+msgstr ""
+
+#. Satz
+#. data/techs.json: community.description
+msgid "Platz für 5 Leute mehr."
+msgstr ""
+
+#. Name · die Forschung, eine Tätigkeit · höchstens 18 Zeichen
+#. data/techs.json: smelting.name
+msgid "Schmelzen"
+msgstr ""
+
+#. Satz
+#. data/techs.json: smelting.description
+msgid "Die Schmelze macht aus Kupfer- und Zinnerz Bronze."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: bronze_tools.name
+msgid "Bronzewerkzeug"
+msgstr ""
+
+#. Satz
+#. data/techs.json: bronze_tools.description
+msgid "Figur und Dorfbewohner bauen noch einmal 25 % schneller ab."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: slings.name
+msgid "Steinschleudern"
+msgstr ""
+
+#. Satz
+#. data/techs.json: slings.description
+msgid "Schleuderer treffen von weitem und kosten fast nur Stein."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: masonry.name
+msgid "Mauerwerk"
+msgstr ""
+
+#. Satz
+#. data/techs.json: masonry.description
+msgid "Der Wachturm schießt auf Angreifer, durch das Tor kommen nur du und deine Leute."
+msgstr ""
+
+#. Name · Forschung: mehrere Leute, die schreiben · höchstens 18 Zeichen
+#. data/techs.json: scribes.name
+msgid "Schreiber"
+msgstr ""
+
+#. Satz
+#. data/techs.json: scribes.description
+msgid "Denkerhütte und Schreibstube bringen ein Drittel mehr Forschungspunkte."
+msgstr ""
+
+#. Name · Forschung: mehrere Leute · höchstens 18 Zeichen
+#. data/techs.json: overseers.name
+msgid "Vorarbeiter"
+msgstr ""
+
+#. Satz
+#. data/techs.json: overseers.description
+msgid "Figur und Dorfbewohner bauen 25 % schneller ab, deine Leute laufen 10 % schneller."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: iron_working.name
+msgid "Eisenverhüttung"
+msgstr ""
+
+#. Satz
+#. data/techs.json: iron_working.description
+msgid "Der Rennofen macht aus Eisenerz Eisen."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: iron_tools.name
+msgid "Eisenwerkzeug"
+msgstr ""
+
+#. Satz
+#. data/techs.json: iron_tools.description
+msgid "Figur und Dorfbewohner bauen noch einmal 25 % schneller ab. Nötig für Kristallerz."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: stone_houses.name
+msgid "Steinhäuser"
+msgstr ""
+
+#. Satz
+#. data/techs.json: stone_houses.description
+msgid "Ein Steinhaus hat Platz für 10 Leute und kostet kaum Holz."
+msgstr ""
+
+#. Name · Forschung: mehrere Leute · höchstens 18 Zeichen
+#. data/techs.json: guards.name
+msgid "Wächter"
+msgstr ""
+
+#. Satz
+#. data/techs.json: guards.description
+msgid "Türme und Burg machen 50 % mehr Schaden, alle Gebäude halten 50 % mehr aus."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: warlords.name
+msgid "Feldherren"
+msgstr ""
+
+#. Satz
+#. data/techs.json: warlords.description
+msgid "Deine Soldaten und du machen 20 % mehr Schaden."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: castles.name
+msgid "Burgenbau"
+msgstr ""
+
+#. Satz
+#. data/techs.json: castles.description
+msgid "Die Burg schießt auf Angreifer und bildet Ritter aus."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: crossbows.name
+msgid "Armbrüste"
+msgstr ""
+
+#. Satz
+#. data/techs.json: crossbows.description
+msgid "Ihre Pfeile schlagen durch jede Rüstung."
+msgstr ""
+
+#. Satz
+#. data/techs.json: plate_armor.description
+msgid "Alle im Dorf bekommen 1 Rüstung mehr, auch du."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: letters.name
+msgid "Schreibkunst"
+msgstr ""
+
+#. Satz
+#. data/techs.json: letters.description
+msgid "Die Schreibstube bringt noch einmal so viele Forschungspunkte wie die Denkerhütte."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: trade.name
+msgid "Handel"
+msgstr ""
+
+#. Satz
+#. data/techs.json: trade.description
+msgid "Der Markt tauscht übrigen Stein gegen Holz."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: rune_lore.name
+msgid "Runenkunde"
+msgstr ""
+
+#. Satz
+#. data/techs.json: rune_lore.description
+msgid "Verzauberungen der Stufe I."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: rune_lore_2.name
+msgid "Runenkunde II"
+msgstr ""
+
+#. Satz
+#. data/techs.json: rune_lore_2.description
+msgid "Verzauberungen der Stufe II."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: rune_mastery.name
+msgid "Runenmeisterschaft"
+msgstr ""
+
+#. Satz
+#. data/techs.json: rune_mastery.description
+msgid "Verzauberungen der Stufe III."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: firearms.name
+msgid "Schusswaffen"
+msgstr ""
+
+#. Satz
+#. data/techs.json: firearms.description
+msgid "Die Pulvermühle macht aus Schwefel und Holz Schießpulver."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: machine_guns.name
+msgid "Dauerfeuer"
+msgstr ""
+
+#. Satz
+#. data/techs.json: machine_guns.description
+msgid "Das Maschinengewehr schießt, solange du die Taste hältst."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: rocketry.name
+msgid "Raketentechnik"
+msgstr ""
+
+#. Satz
+#. data/techs.json: rocketry.description
+msgid "Raketen reißen Krater."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: cannon_towers.name
+msgid "Geschütztürme"
+msgstr ""
+
+#. Satz
+#. data/techs.json: cannon_towers.description
+msgid "Die Kugeln des Geschützturms treffen mehrere auf einmal."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: recruits.name
+msgid "Rekruten"
+msgstr ""
+
+#. Satz
+#. data/techs.json: recruits.description
+msgid "Platz für 10 Leute mehr, und die Ausbildung dauert nur halb so lange."
+msgstr ""
+
+#. Name · Forschung: bessere Soldaten · höchstens 18 Zeichen
+#. data/techs.json: elite.name
+msgid "Garde"
+msgstr ""
+
+#. Satz
+#. data/techs.json: elite.description
+msgid "Deine Soldaten und du machen 25 % mehr Schaden und haben 1 Rüstung mehr."
+msgstr ""
+
+#. Name · höchstens 18 Zeichen
+#. data/techs.json: portal_lore.name
+msgid "Portalkunde"
+msgstr ""
+
+#. Satz
+#. data/techs.json: portal_lore.description
+msgid "Steht das Große Portal nach dem Einschalten fünf Minuten, hast du es geschafft."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/units.json: gatherer.name
+msgid "Sammler"
+msgstr ""
+
+#. Satz · höchstens 81 Zeichen
+#. data/units.json: gatherer.description
+msgid "Holt Holz, Stein und Erze, baut Häuser und repariert sie."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/units.json: gatherer.jobs.wood.name
+#. data/units.json: leader.jobs.wood.name
+msgid "Holzfäller"
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/units.json: gatherer.jobs.stone.name
+msgid "Steinhauer"
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/units.json: leader.name
+msgid "Anführer"
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/units.json: clubman.name
+msgid "Keulenkämpfer"
+msgstr ""
+
+#. Satz · höchstens 81 Zeichen
+#. data/units.json: clubman.description
+msgid "Billig und schnell da. Viele davon halten jeden auf, der keine Rüstung trägt."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/units.json: slinger.name
+msgid "Schleuderer"
+msgstr ""
+
+#. Satz · höchstens 81 Zeichen
+#. data/units.json: slinger.description
+msgid "Fernkämpfer aus fast nur Stein. Gut gegen Keulenkämpfer, prallt an Rüstung ab."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/units.json: spearman.name
+msgid "Speerträger"
+msgstr ""
+
+#. Satz · höchstens 81 Zeichen
+#. data/units.json: spearman.description
+msgid "Hält mehr aus als Keulenkämpfer und trifft weiter. Gut gegen Keulen und Schützen."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/units.json: swordsman.name
+msgid "Schwertkämpfer"
+msgstr ""
+
+#. Satz · höchstens 81 Zeichen
+#. data/units.json: swordsman.description
+msgid "Stark im Nahkampf und gepanzert. Schwach gegen Armbrust und Maschinengewehr."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/units.json: archer.name
+msgid "Bogenschütze"
+msgstr ""
+
+#. Satz · höchstens 81 Zeichen
+#. data/units.json: archer.description
+msgid "Trifft von weitem. Stell jemanden davor, gegen Rüstung hilft er wenig."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/units.json: knight.name
+msgid "Ritter"
+msgstr ""
+
+#. Satz · höchstens 81 Zeichen
+#. data/units.json: knight.description
+msgid "Pfeile und Maschinengewehre prallen fast ab. Schwach gegen Armbrust und Pistole."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/units.json: crossbowman.name
+msgid "Armbrustschütze"
+msgstr ""
+
+#. Satz · höchstens 81 Zeichen
+#. data/units.json: crossbowman.description
+msgid "Schlägt durch jede Rüstung: gut gegen Ritter und Schwertkämpfer. Lädt langsam."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/units.json: pistoleer.name
+msgid "Pistolenschütze"
+msgstr ""
+
+#. Satz · höchstens 81 Zeichen
+#. data/units.json: pistoleer.description
+msgid "Schnell und nah dran: gut gegen Ritter und Raketen, schwach gegen MG-Schützen."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/units.json: machine_gunner.name
+msgid "MG-Schütze"
+msgstr ""
+
+#. Satz · höchstens 81 Zeichen
+#. data/units.json: machine_gunner.description
+msgid "Hält ganze Trupps auf, läuft aber langsam. Seine Kugeln prallen an Rittern ab."
+msgstr ""
+
+#. Name · höchstens 15 Zeichen
+#. data/units.json: rocketeer.name
+msgid "Raketenschütze"
+msgstr ""
+
+#. Satz · höchstens 81 Zeichen
+#. data/units.json: rocketeer.description
+msgid "Gegen Gebäude und dichte Trupps. Aus der Nähe wehrlos: Stell Ritter davor."
+msgstr ""
+
+#. Name
+#. data/world.json: finds.camp.name
+msgid "Verlassenes Lager"
+msgstr ""
+
+#. Satz
+#. data/world.json: finds.camp.text
+msgid "Rauch am Himmel: Dort steht ein verlassenes Lager."
+msgstr ""
+
+#. Name
+#. data/world.json: finds.robbers.name
+msgid "Räuberlager"
+msgstr ""
+
+#. Satz
+#. data/world.json: finds.robbers.text
+msgid "Räuber lagern in der Nähe. Sie bewachen eine Kiste."
+msgstr ""
+
+#. Satz
+#. data/world.json: finds.robbers.calm_text
+msgid "Räuber sind weitergezogen. Ihre Kiste steht noch da."
+msgstr ""
+
+#. Name
+#. data/world.json: finds.miners.name
+msgid "Lager der Bergleute"
+msgstr ""
+
+#. Satz
+#. data/world.json: finds.miners.text
+msgid "Bergleute haben ihr Lager aufgegeben."
+msgstr ""
+
+#. Name
+#. data/world.json: finds.band.name
+msgid "Räuberbande"
+msgstr ""
+
+#. Satz
+#. data/world.json: finds.band.text
+msgid "Eine Räuberbande teilt ihre Beute. Nimm Soldaten mit."
+msgstr ""
+
+#. Satz
+#. data/world.json: finds.band.calm_text
+msgid "Eine Räuberbande hat ihre Beute liegen lassen."
+msgstr ""
+
+#. Name
+#. data/world.json: finds.relic.name
+msgid "Altes Portal"
+msgstr ""
+
+#. Satz
+#. data/world.json: finds.relic.text
+msgid "Rauch über einem alten Portal. Es wird bewacht."
+msgstr ""
+
+#. Satz
+#. data/world.json: finds.relic.calm_text
+msgid "Rauch über einem alten Portal. Niemand ist dort."
+msgstr ""
+
+#. Wort
+#. scripts/buildings/build_mode.gd: oben
+msgid "Forschungspunkt"
+msgstr ""
+
+#. Wort
+#. scripts/buildings/build_mode.gd: oben
+msgid "Forschungspunkte"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/build_mode.gd: set_active
+#. scripts/buildings/build_mode.gd: _process
+msgid "Zeig auf den Boden"
+msgstr ""
+
+#. Wort
+#. scripts/buildings/build_mode.gd: missing_text
+msgid "Es fehlt: %s"
+msgstr ""
+
+#. Wort
+#. scripts/buildings/build_mode.gd: missing_text
+msgid "Es fehlen: %s"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/build_mode.gd: _process
+msgid "Nicht auf Bäumen bauen"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/build_mode.gd: _process
+msgid "%s bauen (%s) – %s: abbrechen"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/build_mode.gd: _process
+msgid "Linksklick: bauen, {rotate_building}: drehen, Rechtsklick/Esc"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/build_mode.gd: _process
+msgid "{mine}: bauen, {rotate_building}: drehen, {build}/Esc"
+msgstr ""
+
+#. Wort
+#. scripts/buildings/build_mode.gd: limit_problem
+msgid "Steht schon"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/build_mode.gd: _find_problem
+msgid "Du stehst im Weg"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/build_mode.gd: _find_problem
+msgid "Hier kommt niemand durch: Davor und dahinter muss freier Boden sein"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/build_mode.gd: site_problem
+#. scripts/player/block_interaction.gd: _place_selected
+msgid "Jemand steht im Weg"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/build_mode.gd: site_problem
+#. scripts/player/block_interaction.gd: _place_selected
+msgid "Hier steht schon etwas"
+msgstr ""
+
+#. Wort
+#. scripts/buildings/build_mode.gd: site_problem
+msgid "Gelände lädt noch"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/build_mode.gd: site_problem
+msgid "Im Wasser kann man nicht bauen"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/build_mode.gd: _place
+msgid "Baustelle gesetzt – zum Bauen darauf halten: {mine}"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/build_mode.gd: _place
+msgid "Baustelle gesetzt – zum Bauen {map_view} drücken, dann darauf halten: {mine}"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/build_mode.gd: _place
+msgid "Baustelle gesetzt. Freie Dorfbewohner bauen sie. Anklicken: abbrechen."
+msgstr ""
+
+#. Satz
+#. scripts/buildings/building.gd: demolish_problem
+msgid "Dein letztes Lager kannst du nicht abreißen"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/building.gd: demolish_problem
+msgid "Erst wenn die fünf Minuten um sind"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/building.gd: demolish_problem
+msgid "Erst wenn die Ausbildung fertig ist"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/building.gd: repair_problem
+msgid "Repariert wird, sobald %d Sekunden lang niemand angreift."
+msgstr ""
+
+#. Satz
+#. scripts/buildings/building.gd: repair_problem
+msgid "Reparieren geht nicht. %s"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/building.gd: train_problem
+msgid "Wird hier nicht ausgebildet"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/village.gd: room_problem
+msgid "Kein Platz (%d von %d) – bau eine Hütte"
+msgstr ""
+
+#. Satz
+#. scripts/buildings/village.gd: room_problem
+msgid "Kein Platz (%d von %d)"
+msgstr ""
+
+#. Wort
+#. scripts/research/research.gd: age_name
+msgid "Zeitalter %d"
+msgstr ""
+
+#. Wort
+#. scripts/research/research.gd: research_problem
+msgid "Unbekannte Forschung"
+msgstr ""
+
+#. Wort
+#. scripts/research/research.gd: research_problem
+msgid "Schon erforscht"
+msgstr ""
+
+#. Satz
+#. scripts/research/research.gd: research_problem
+msgid "Du hast „%s“ gewählt"
+msgstr ""
+
+#. Wort · %s = ein Zeitalter, davor geht es noch nicht
+#. scripts/research/research.gd: research_problem
+#. scripts/research/research.gd: mine_problem
+#. scripts/research/research.gd: building_problem
+msgid "Ab %s"
+msgstr ""
+
+#. Wort
+#. scripts/research/research.gd: advance_problem
+msgid "Letztes Zeitalter erreicht"
+msgstr ""
+
+#. Satz
+#. scripts/research/research.gd: _tech_problem
+msgid "Braucht die Forschung „%s“ ({research})"
+msgstr ""
+
+#. Wort
+#. scripts/research/research.gd: _requires_problem
+msgid "Braucht %s"
+msgstr ""
+
+#. Wort
+#. scripts/research/research.gd: listed
+msgid "%s und %s"
+msgstr ""
+
+#. Wort
+#. scripts/ui/age_banner.gd: _init
+msgid "Ein neues Zeitalter"
+msgstr ""
+
+#. Wort
+#. scripts/ui/goals_window.gd: open
+msgid "Esc: schließen"
+msgstr ""
+
+#. Satz
+#. scripts/ui/goals_window.gd: _refresh
+msgid "%d von %d erreicht"
+msgstr ""
+
+#. Satz
+#. scripts/ui/goals_window.gd: _show_news
+msgid "%s – das ist neu:"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: oben
+msgid "Forschung"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: oben
+msgid "Magie"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: oben
+msgid "Ziele"
+msgstr ""
+
+#. Satz
+#. scripts/ui/research_tree.gd: oben
+msgid "Kästchen anklicken: %s · {%s} oder Esc: schließen"
+msgstr ""
+
+#. Satz
+#. scripts/ui/research_tree.gd: setup
+msgid "Forschungspunkte bringen Denkerhütte, Schreibstube, Ziele\nund seltene Rohstoffe im Dorf-Vorrat (%s)"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: setup
+msgid "Punkte neu verteilen"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: news_of
+msgid "zwei"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: news_of
+msgid "drei"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: news_of
+msgid "vier"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: news_of
+msgid "fünf"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: news_of
+msgid "sechs"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: news_of
+msgid "sieben"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: news_of
+msgid "acht"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: news_of
+msgid "neun"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: news_of
+msgid "zehn"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: news_of
+msgid "elf"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: news_of
+msgid "zwölf"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: news_of
+msgid "%s weitere Rezepte"
+msgstr ""
+
+#. Satz
+#. scripts/ui/research_tree.gd: news_of
+msgid "Neu: %s."
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: _refresh
+msgid "Freie Klassenpunkte: %d"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: _build
+msgid "Aufsteigen"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: _build
+msgid "Verbesserung"
+msgstr ""
+
+#. Wort · kleines Schild zwischen zwei Kästchen: Nur eins von beiden geht
+#. scripts/ui/research_tree.gd: _build
+msgid "oder"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: _refresh_tile
+msgid "nicht gewählt"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: _refresh_tile
+msgid "noch einmal klicken"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "erforschen"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "lernen"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "Aufsteigen: %s"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "bereit zum Aufstieg"
+msgstr ""
+
+#. Satz
+#. scripts/ui/research_tree.gd: _describe
+msgid "Punkte neu verteilen: Alle Klassenpunkte sind wieder frei, die Rohstoffe sind weg."
+msgstr ""
+
+#. Satz
+#. scripts/ui/research_tree.gd: _describe
+msgid "Nur eins von beiden: %s."
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid " oder "
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "erforscht"
+msgstr ""
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "gelernt"
+msgstr ""
+
+#. Satz
+#. scripts/ui/research_tree.gd: _describe
+msgid "Noch einmal klicken: %s gilt für immer, %s fällt weg."
+msgstr ""
+
+#. Wort
+#. scripts/ui/train_window.gd: oben
+msgid "Rohstoffe herausnehmen"
+msgstr ""
+
+#. Wort
+#. scripts/ui/train_window.gd: oben
+msgid "Herstellen"
+msgstr ""
+
+#. Wort
+#. scripts/ui/train_window.gd: oben
+msgid "Verzaubern"
+msgstr ""
+
+#. Wort
+#. scripts/ui/train_window.gd: setup
+msgid "Ja, abreißen"
+msgstr ""
+
+#. Wort
+#. scripts/ui/train_window.gd: queue_text
+msgid "Niemand in Ausbildung"
+msgstr ""
+
+#. Satz
+#. scripts/ui/train_window.gd: queue_text
+msgid "In Ausbildung: %s – noch %d s"
+msgstr ""
+
+#. Satz
+#. scripts/ui/train_window.gd: queue_text
+msgid " · 1 weiterer wartet"
+msgstr ""
+
+#. Satz
+#. scripts/ui/train_window.gd: queue_text
+msgid " · %d weitere warten"
+msgstr ""
+
+#. Satz
+#. scripts/ui/train_window.gd: open
+msgid "Esc: zurück zur Karte"
+msgstr ""
+
+#. Wort
+#. scripts/ui/train_window.gd: _on_demolish
+msgid "%s abgerissen"
+msgstr ""
+
+#. Titel
+#. scripts/ui/train_window.gd: _on_demolish
+msgid "Bau abgebrochen"
+msgstr ""
+
+#. Satz
+#. scripts/ui/train_window.gd: _on_demolish
+msgid "%s: %s wieder im Vorrat"
+msgstr ""
+
+#. Satz
+#. scripts/ui/train_window.gd: _process
+msgid "Leben %d von %d"
+msgstr ""
+
+#. Satz
+#. scripts/ui/train_window.gd: _process
+msgid "Im Bau: %d %%"
+msgstr ""
+
+#. Satz
+#. scripts/ui/train_window.gd: _repair_text
+msgid "Wird repariert."
+msgstr ""
+
+#. Satz
+#. scripts/ui/train_window.gd: _repair_text
+msgid "Reparieren kostet %s. Freie Leute tun es von selbst."
+msgstr ""
+
+#. Wort · „Reparieren kostet nichts“
+#. scripts/ui/train_window.gd: _repair_text
+msgid "nichts"
+msgstr ""
+
+#. Satz
+#. scripts/ui/train_window.gd: _refresh
+msgid "%s geht nur vor Ort: Geh mit der Figur hin und drück {interact}."
+msgstr ""
+
+#. Satz
+#. scripts/ui/train_window.gd: _refresh
+msgid "Du bekommst %s zurück."
+msgstr ""
+
+#. Wort
+#. scripts/ui/train_window.gd: _refresh
+msgid "Bau abbrechen"
+msgstr ""
+
+#. Wort
+#. scripts/ui/train_window.gd: _refresh
+msgid "Nein"
+msgstr ""
+
+#. Wort
+#. scripts/ui/train_window.gd: _refresh
+msgid "Abreißen"
+msgstr ""
+
+#. Wort
+#. scripts/ui/train_window.gd: _refresh
+msgid "Wirklich abreißen? %s"
+msgstr ""
+
+#. Satz
+#. scripts/ui/train_window.gd: _refresh_tiles
+msgid "Zum Ausbilden auf ein Bild klicken."
+msgstr ""
+
+#. Wort · das Große Portal
+#. scripts/ui/train_window.gd: _show_portal
+msgid "Einschalten"
+msgstr ""
+
+#. Wort
+#. scripts/ui/train_window.gd: _show_portal
+msgid "Noch %s"
+msgstr ""
+
+#. Wort · das Portal stand lange genug
+#. scripts/ui/train_window.gd: _show_portal
+msgid "Geschafft"
+msgstr ""
+
+#. Satz
+#. scripts/ui/train_window.gd: _show_portal
+msgid "Es stand fünf Minuten und leuchtet weiter."
+msgstr ""
+
+#. Satz
+#. scripts/ui/train_window.gd: _show_portal
+msgid "Danach muss es fünf Minuten stehen bleiben.\nDer Gegner schickt alle seine Soldaten."
+msgstr ""
+
+#. Satz
+#. scripts/ui/train_window.gd: _show_portal
+msgid "Danach muss es fünf Minuten stehen bleiben."
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: stone.name
+#. data/items.json: stone.name
+#. data/recipes.json: stone_pickaxe.group
+#. data/recipes.json: stone_axe.group
+#. data/recipes.json: stone_shovel.group
+#. data/recipes.json: stone_sword.group
+msgid "Stein"
+msgstr ""
+
+#. Name · der Block, nicht der Planet · höchstens 17 Zeichen
+#. data/blocks.json: dirt.name
+#. data/items.json: dirt.name
+msgid "Erde"
+msgstr ""
+
+#. Name
+#. data/blocks.json: grass.name
+msgid "Gras"
+msgstr ""
+
+#. Name
+#. data/blocks.json: log.name
+msgid "Baumstamm"
+msgstr ""
+
+#. Name
+#. data/blocks.json: leaves.name
+#. data/blocks.json: dry_leaves.name
+#. data/blocks.json: light_leaves.name
+msgid "Laub"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: clay.name
+#. data/items.json: clay.name
+msgid "Lehm"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: flint.name
+#. data/items.json: flint.name
+msgid "Feuerstein"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: copper_ore.name
+#. data/items.json: copper_ore.name
+msgid "Kupfererz"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: tin_ore.name
+#. data/items.json: tin_ore.name
+msgid "Zinnerz"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: iron_ore.name
+#. data/items.json: iron_ore.name
+msgid "Eisenerz"
+msgstr ""
+
+#. Name
+#. data/blocks.json: crystal_ore.name
+msgid "Kristallerz"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: sulfur_ore.name
+#. data/items.json: sulfur.name
+msgid "Schwefel"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: torch.name
+#. data/items.json: torch.name
+#. data/items.json: torch.counted.0
+msgid "Fackel"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: sand.name
+#. data/items.json: sand.name
+msgid "Sand"
+msgstr ""
+
+#. Name
+#. data/blocks.json: forest_floor.name
+msgid "Waldboden"
+msgstr ""
+
+#. Name
+#. data/blocks.json: snow.name
+msgid "Verschneiter Fels"
+msgstr ""
+
+#. Name
+#. data/blocks.json: water.name
+msgid "Wasser"
+msgstr ""
+
+#. Name
+#. data/blocks.json: needles.name
+msgid "Nadeln"
+msgstr ""
+
+#. Name
+#. data/blocks.json: snowy_needles.name
+msgid "Verschneite Nadeln"
+msgstr ""
+
+#. Name
+#. data/blocks.json: tall_grass.name
+msgid "Hohes Gras"
+msgstr ""
+
+#. Name
+#. data/blocks.json: flower_red.name
+msgid "Mohn"
+msgstr ""
+
+#. Name
+#. data/blocks.json: flower_blue.name
+msgid "Glockenblume"
+msgstr ""
+
+#. Name
+#. data/blocks.json: flower_white.name
+msgid "Margerite"
+msgstr ""
+
+#. Name
+#. data/blocks.json: fern.name
+msgid "Farn"
+msgstr ""
+
+#. Name
+#. data/blocks.json: mushrooms.name
+msgid "Pilze"
+msgstr ""
+
+#. Name
+#. data/blocks.json: dry_grass.name
+msgid "Dürres Gras"
+msgstr ""
+
+#. Name
+#. data/blocks.json: reeds.name
+msgid "Schilf"
+msgstr ""
+
+#. Name
+#. data/blocks.json: pebbles.name
+msgid "Steinchen"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: planks.name
+#. data/items.json: planks.name
+#. data/items.json: planks.counted.1
+msgid "Bretter"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: bricks.name
+#. data/items.json: bricks.name
+msgid "Ziegel"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: rubble.name
+#. data/items.json: rubble.name
+msgid "Bruchstein"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: half_timber.name
+#. data/items.json: half_timber.name
+msgid "Fachwerk"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: plaster.name
+#. data/items.json: plaster.name
+msgid "Lehmputz"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: thatch.name
+#. data/items.json: thatch.name
+msgid "Strohdach"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: shingles.name
+#. data/items.json: shingles.name
+#. data/items.json: shingles.counted.1
+msgid "Holzschindeln"
+msgstr ""
+
+#. Name · gepflasterter Boden · höchstens 17 Zeichen
+#. data/blocks.json: cobbles.name
+#. data/items.json: cobbles.name
+msgid "Pflaster"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: glass.name
+#. data/items.json: glass.name
+msgid "Glas"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/blocks.json: lantern.name
+#. data/items.json: lantern.name
+#. data/items.json: lantern.counted.0
+msgid "Laterne"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.move_forward.name
+msgctxt "controls"
+msgid "Vorwärts"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.move_back.name
+msgctxt "controls"
+msgid "Rückwärts"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.move_left.name
+msgctxt "controls"
+msgid "Nach links"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.move_right.name
+msgctxt "controls"
+msgid "Nach rechts"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.jump.name
+msgctxt "controls"
+msgid "Springen"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.mine.name
+msgctxt "controls"
+msgid "Abbauen und schlagen"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.place.name
+msgctxt "controls"
+msgid "Block setzen"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.interact.name
+msgctxt "controls"
+msgid "Benutzen"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.build.name
+msgctxt "controls"
+msgid "Bauen"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.rotate_building.name
+msgctxt "controls"
+msgid "Gebäude drehen"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.ability_1.name
+msgctxt "controls"
+msgid "Fähigkeit 1"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.ability_2.name
+msgctxt "controls"
+msgid "Fähigkeit 2"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.ability_3.name
+msgctxt "controls"
+msgid "Fähigkeit 3"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.inventory.name
+msgctxt "controls"
+msgid "Inventar"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.research.name
+msgctxt "controls"
+msgid "Forschung"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.magic.name
+msgctxt "controls"
+msgid "Magie"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.class_tree.name
+msgctxt "controls"
+msgid "Klasse"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.map_view.name
+msgctxt "controls"
+msgid "Karte"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.toggle_view.name
+msgctxt "controls"
+msgid "Ansicht wechseln"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.release_mouse.name
+msgctxt "controls"
+msgid "Menü, zurück"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.fullscreen.name
+msgctxt "controls"
+msgid "Vollbild"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.hotbar_prev.name
+msgctxt "controls"
+msgid "Voriges Feld"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.hotbar_next.name
+msgctxt "controls"
+msgid "Nächstes Feld"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.inventory_select.name
+msgctxt "controls"
+msgid "Stapel nehmen"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.inventory_one.name
+msgctxt "controls"
+msgid "Ein Stück nehmen"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.hotbar_1.name
+msgctxt "controls"
+msgid "Feld 1"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.hotbar_2.name
+msgctxt "controls"
+msgid "Feld 2"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.hotbar_3.name
+msgctxt "controls"
+msgid "Feld 3"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.hotbar_4.name
+msgctxt "controls"
+msgid "Feld 4"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.hotbar_5.name
+msgctxt "controls"
+msgid "Feld 5"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.hotbar_6.name
+msgctxt "controls"
+msgid "Feld 6"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.hotbar_7.name
+msgctxt "controls"
+msgid "Feld 7"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.hotbar_8.name
+msgctxt "controls"
+msgid "Feld 8"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.hotbar_9.name
+msgctxt "controls"
+msgid "Feld 9"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.map_move.name
+msgctxt "controls"
+msgid "Verschieben"
+msgstr ""
+
+#. Satz · Taste oder Eingabe, Seite „Steuerung“
+#. data/controls.json: actions.map_move.text
+msgctxt "controls"
+msgid "wie Laufen"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.map_rotate_left.name
+msgctxt "controls"
+msgid "Links drehen"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.map_rotate_right.name
+msgctxt "controls"
+msgid "Rechts drehen"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.map_zoom_in.name
+msgctxt "controls"
+msgid "Näher heran"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.map_zoom_out.name
+msgctxt "controls"
+msgid "Weiter weg"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.map_select.name
+msgctxt "controls"
+msgid "Auswählen"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.map_command.name
+msgctxt "controls"
+msgid "Befehl geben"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.follow.name
+msgctxt "controls"
+msgid "Folgen an/aus"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.attack_target.name
+msgctxt "controls"
+msgid "Angreifen, vorrücken"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.store_group.name
+msgctxt "controls"
+msgid "Gruppe merken"
+msgstr ""
+
+#. Satz · Taste oder Eingabe, Seite „Steuerung“
+#. data/controls.json: actions.store_group.text
+msgctxt "controls"
+msgid "Strg + Zahl"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.call_group.name
+msgctxt "controls"
+msgid "Gruppe aufrufen"
+msgstr ""
+
+#. Satz · Taste oder Eingabe, Seite „Steuerung“
+#. data/controls.json: actions.call_group.text
+msgctxt "controls"
+msgid "Zahl"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: actions.release_units.name
+msgctxt "controls"
+msgid "Freigeben"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Mouse 1.name
+msgctxt "controls"
+msgid "Linke Maustaste"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. data/controls.json: keys.Mouse 1.on
+msgctxt "controls"
+msgid "der linken Maustaste"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Mouse 2.name
+msgctxt "controls"
+msgid "Rechte Maustaste"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. data/controls.json: keys.Mouse 2.on
+msgctxt "controls"
+msgid "der rechten Maustaste"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Mouse 3.name
+msgctxt "controls"
+msgid "Mittlere Maustaste"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. data/controls.json: keys.Mouse 3.on
+msgctxt "controls"
+msgid "der mittleren Maustaste"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Mouse 4.name
+msgctxt "controls"
+msgid "Mausrad hoch"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Mouse 4.short
+msgctxt "controls"
+msgid "Rad+"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Mouse 5.name
+msgctxt "controls"
+msgid "Mausrad runter"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Mouse 5.short
+msgctxt "controls"
+msgid "Rad-"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Mouse 6.name
+msgctxt "controls"
+msgid "Mausrad links"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Mouse 6.short
+msgctxt "controls"
+msgid "Rad<"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Mouse 7.name
+msgctxt "controls"
+msgid "Mausrad rechts"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Mouse 7.short
+msgctxt "controls"
+msgid "Rad>"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Mouse 8.name
+msgctxt "controls"
+msgid "Maustaste 4"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Mouse 9.name
+msgctxt "controls"
+msgid "Maustaste 5"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Space.name
+msgctxt "controls"
+msgid "Leertaste"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Space.short
+msgctxt "controls"
+msgid "Leer"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. data/controls.json: keys.Space.on
+msgctxt "controls"
+msgid "der Leertaste"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Escape.name
+msgctxt "controls"
+msgid "Esc"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Tab.name
+msgctxt "controls"
+msgid "Tab"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Enter.name
+msgctxt "controls"
+msgid "Eingabe"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Enter.short
+msgctxt "controls"
+msgid "Eing"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Backspace.name
+msgctxt "controls"
+msgid "Rücktaste"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Backspace.short
+msgctxt "controls"
+msgid "Rück"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. data/controls.json: keys.Backspace.on
+msgctxt "controls"
+msgid "der Rücktaste"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Shift.name
+msgctxt "controls"
+msgid "Umschalt"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Shift.short
+msgctxt "controls"
+msgid "Ums"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Ctrl.name
+msgctxt "controls"
+msgid "Strg"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Alt.name
+msgctxt "controls"
+msgid "Alt"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.CapsLock.name
+msgctxt "controls"
+msgid "Feststelltaste"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.CapsLock.short
+msgctxt "controls"
+msgid "Fest"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. data/controls.json: keys.CapsLock.on
+msgctxt "controls"
+msgid "der Feststelltaste"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.NumLock.name
+msgctxt "controls"
+msgid "Num"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.ScrollLock.name
+msgctxt "controls"
+msgid "Rollen"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.ScrollLock.short
+msgctxt "controls"
+msgid "Roll"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Print.name
+msgctxt "controls"
+msgid "Druck"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Print.short
+msgctxt "controls"
+msgid "Dru."
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Pause.name
+msgctxt "controls"
+msgid "Pause"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Pause.short
+msgctxt "controls"
+msgid "Paus"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Menu.name
+msgctxt "controls"
+msgid "Menütaste"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Menu.short
+msgctxt "controls"
+msgid "Men."
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. data/controls.json: keys.Menu.on
+msgctxt "controls"
+msgid "der Menütaste"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Up.name
+msgctxt "controls"
+msgid "Pfeil hoch"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Up.short
+msgctxt "controls"
+msgid "Auf"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Down.name
+msgctxt "controls"
+msgid "Pfeil runter"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Down.short
+msgctxt "controls"
+msgid "Ab"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Left.name
+msgctxt "controls"
+msgid "Pfeil links"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Left.short
+msgctxt "controls"
+msgid "Li."
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Right.name
+msgctxt "controls"
+msgid "Pfeil rechts"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Right.short
+msgctxt "controls"
+msgid "Re."
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Insert.name
+msgctxt "controls"
+msgid "Einfg"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Delete.name
+msgctxt "controls"
+msgid "Entf"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Home.name
+msgctxt "controls"
+msgid "Pos1"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.End.name
+msgctxt "controls"
+msgid "Ende"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.PageUp.name
+msgctxt "controls"
+msgid "Bild hoch"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.PageUp.short
+msgctxt "controls"
+msgid "Bild+"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.PageDown.name
+msgctxt "controls"
+msgid "Bild runter"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.PageDown.short
+msgctxt "controls"
+msgid "Bild-"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp 0.name
+msgctxt "controls"
+msgid "Num 0"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp 1.name
+msgctxt "controls"
+msgid "Num 1"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp 2.name
+msgctxt "controls"
+msgid "Num 2"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp 3.name
+msgctxt "controls"
+msgid "Num 3"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp 4.name
+msgctxt "controls"
+msgid "Num 4"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp 5.name
+msgctxt "controls"
+msgid "Num 5"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp 6.name
+msgctxt "controls"
+msgid "Num 6"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp 7.name
+msgctxt "controls"
+msgid "Num 7"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp 8.name
+msgctxt "controls"
+msgid "Num 8"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp 9.name
+msgctxt "controls"
+msgid "Num 9"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp Add.name
+msgctxt "controls"
+msgid "Num +"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp Subtract.name
+msgctxt "controls"
+msgid "Num -"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp Multiply.name
+msgctxt "controls"
+msgid "Num *"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp Divide.name
+msgctxt "controls"
+msgid "Num /"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp Period.name
+msgctxt "controls"
+msgid "Num ,"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Kp Enter.name
+msgctxt "controls"
+msgid "Num Eingabe"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · höchstens 5 Zeichen
+#. data/controls.json: keys.Kp Enter.short
+msgctxt "controls"
+msgid "NE"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Comma.name
+msgctxt "controls"
+msgid "Komma"
+msgstr ""
+
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. data/controls.json: keys.Period.name
+msgctxt "controls"
+msgid "Punkt"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. data/controls.json: together.Mouse 4/Mouse 5
+#. data/controls.json: together.Mouse 5/Mouse 4
+msgctxt "controls"
+msgid "Mausrad"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. data/controls.json: together.Up/Left/Down/Right
+msgctxt "controls"
+msgid "Pfeiltasten"
+msgstr ""
+
+#. Name
+#. data/enchantments.json: efficiency.name
+msgid "Effizienz"
+msgstr ""
+
+#. Satz
+#. data/enchantments.json: efficiency.description
+msgid "Schneller abbauen, solange das Werkzeug in der Hand ist."
+msgstr ""
+
+#. Name · Verzauberung: mehr Ausbeute
+#. data/enchantments.json: luck.name
+msgid "Glück"
+msgstr ""
+
+#. Satz
+#. data/enchantments.json: luck.description
+msgid "Chance auf doppelten Ertrag beim Abbauen."
+msgstr ""
+
+#. Name
+#. data/enchantments.json: light_foot.name
+msgid "Leichtfuß"
+msgstr ""
+
+#. Satz
+#. data/enchantments.json: light_foot.description
+msgid "Schneller laufen, solange die Rüstung angezogen ist."
+msgstr ""
+
+#. Name
+#. data/enchantments.json: sharpness.name
+msgid "Schärfe"
+msgstr ""
+
+#. Satz
+#. data/enchantments.json: sharpness.description
+msgid "Mehr Schaden mit Schlägen und Schüssen."
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: wood.name
+#. data/recipes.json: wood_pickaxe.group
+#. data/recipes.json: wood_axe.group
+#. data/recipes.json: wood_shovel.group
+#. data/recipes.json: wood_sword.group
+msgid "Holz"
+msgstr ""
+
+#. Name
+#. data/items.json: planks.counted.0
+msgid "Brett"
+msgstr ""
+
+#. Name · Holzstock zum Herstellen · höchstens 17 Zeichen
+#. data/items.json: stick.name
+#. data/items.json: stick.counted.0
+msgid "Stock"
+msgstr ""
+
+#. Name
+#. data/items.json: stick.counted.1
+msgid "Stöcke"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: leather_pouch.name
+msgid "Lederbeutel"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: backpack.name
+msgid "Rucksack"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: bronze.name
+#. data/recipes.json: bronze_pickaxe.group
+#. data/recipes.json: bronze_axe.group
+#. data/recipes.json: bronze_shovel.group
+#. data/recipes.json: bronze_sword.group
+#. data/recipes.json: bronze_armor.group
+msgid "Bronze"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: iron.name
+#. data/recipes.json: iron_pickaxe.group
+#. data/recipes.json: iron_axe.group
+#. data/recipes.json: iron_shovel.group
+#. data/recipes.json: iron_sword.group
+#. data/recipes.json: iron_armor.group
+msgid "Eisen"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: crystal.name
+#. data/items.json: crystal.counted.0
+msgid "Kristall"
+msgstr ""
+
+#. Name
+#. data/items.json: crystal.counted.1
+msgid "Kristalle"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: bronze_pickaxe.name
+msgid "Bronze-Spitzhacke"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: iron_pickaxe.name
+msgid "Eisen-Spitzhacke"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: bronze_sword.name
+msgid "Bronzeschwert"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: iron_sword.name
+msgid "Eisenschwert"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: bronze_armor.name
+msgid "Bronzerüstung"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: iron_armor.name
+msgid "Eisenrüstung"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: mana.name
+msgid "Mana"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: wood_pickaxe.name
+msgid "Holz-Spitzhacke"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: wood_axe.name
+msgid "Holzaxt"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: wood_shovel.name
+msgid "Holzschaufel"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: wood_sword.name
+msgid "Holzschwert"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: stone_pickaxe.name
+msgid "Stein-Spitzhacke"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: stone_axe.name
+msgid "Steinaxt"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: stone_shovel.name
+msgid "Steinschaufel"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: stone_sword.name
+msgid "Steinschwert"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: bronze_axe.name
+msgid "Bronzeaxt"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: bronze_shovel.name
+msgid "Bronzeschaufel"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: iron_axe.name
+msgid "Eisenaxt"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: iron_shovel.name
+msgid "Eisenschaufel"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: gunpowder.name
+msgid "Schießpulver"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: bullets.name
+#. data/items.json: bullets.counted.1
+msgid "Kugeln"
+msgstr ""
+
+#. Name
+#. data/items.json: bullets.counted.0
+msgid "Kugel"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: rocket.name
+#. data/items.json: rocket.counted.0
+msgid "Rakete"
+msgstr ""
+
+#. Name
+#. data/items.json: rocket.counted.1
+msgid "Raketen"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: pistol.name
+msgid "Pistole"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: machine_gun.name
+msgid "Maschinengewehr"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: rocket_launcher.name
+msgid "Raketenwerfer"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: bow.name
+msgid "Bogen"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: arrow.name
+#. data/items.json: arrow.counted.1
+msgid "Pfeile"
+msgstr ""
+
+#. Name
+#. data/items.json: arrow.counted.0
+msgid "Pfeil"
+msgstr ""
+
+#. Name
+#. data/items.json: torch.counted.1
+msgid "Fackeln"
+msgstr ""
+
+#. Name
+#. data/items.json: shingles.counted.0
+msgid "Holzschindel"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: straw.name
+msgid "Stroh"
+msgstr ""
+
+#. Satz
+#. data/items.json: straw.source
+msgid "Stroh kommt von hohem Gras, Farn und Schilf"
+msgstr ""
+
+#. Name
+#. data/items.json: lantern.counted.1
+msgid "Laternen"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: crossbow.name
+msgid "Armbrust"
+msgstr ""
+
+#. Name · höchstens 17 Zeichen
+#. data/items.json: plate_armor.name
+#. data/techs.json: plate_armor.name
+msgid "Plattenrüstung"
+msgstr ""
+
+#. Titel · Überschrift über den einfachsten Rezepten
+#. data/recipes.json: planks.group
+#. data/recipes.json: stick.group
+#. data/recipes.json: arrow.group
+#. data/recipes.json: torch.group
+#. data/recipes.json: lantern.group
+msgid "Grundlagen"
+msgstr ""
+
+#. Titel · Überschrift über den Rezepten mit Schießpulver
+#. data/recipes.json: bullets.group
+#. data/recipes.json: pistol.group
+#. data/recipes.json: machine_gun.group
+#. data/recipes.json: rocket.group
+#. data/recipes.json: rocket_launcher.group
+msgid "Pulver"
+msgstr ""
+
+#. Titel · Überschrift über den Rezepten für Baublöcke, außerdem die Antwort, wenn man Leute zu einer Baustelle schickt
+#. data/recipes.json: bricks.group
+#. data/recipes.json: rubble.group
+#. data/recipes.json: half_timber.group
+#. data/recipes.json: plaster.group
+#. data/recipes.json: thatch.group
+#. data/recipes.json: shingles.group
+msgid "Bauen"
+msgstr ""
+
+#. Wort
+#. scripts/magic/enchanting.gd: problem
+msgid "Kein Gegenstand"
+msgstr ""
+
+#. Satz
+#. scripts/magic/enchanting.gd: problem
+msgid "Passt nicht zu diesem Gegenstand"
+msgstr ""
+
+#. Wort
+#. scripts/magic/enchanting.gd: problem
+msgid "Höchste Stufe erreicht"
+msgstr ""
+
+#. Satz
+#. scripts/magic/enchanting.gd: problem
+msgid "Keine freien Plätze (%d von %d belegt)"
+msgstr ""
+
+#. Wort
+#. scripts/magic/equipment.gd: oben
+msgid "Werkzeug"
+msgstr ""
+
+#. Wort
+#. scripts/magic/equipment.gd: oben
+msgid "Waffe"
+msgstr ""
+
+#. Wort
+#. scripts/magic/equipment.gd: oben
+msgid "Rüstung"
+msgstr ""
+
+#. Satz
+#. scripts/player/block_interaction.gd: oben
+msgid "%s braucht festen Boden unter sich"
+msgstr ""
+
+#. Satz
+#. scripts/player/block_interaction.gd: _shoot
+msgid "Keine Munition im Inventar: %s"
+msgstr ""
+
+#. Wort
+#. scripts/player/block_interaction.gd: _mine_step
+#. scripts/player/block_interaction.gd: harvest_problem
+#. scripts/ui/stock_window.gd: _describe
+msgid "Inventar voll"
+msgstr ""
+
+#. Satz
+#. scripts/player/block_interaction.gd: _dig_problem
+msgid "Hier würde Wasser einbrechen: Die Grube ist zu groß oder zu tief"
+msgstr ""
+
+#. Satz
+#. scripts/player/block_interaction.gd: _dig_problem
+msgid "Hier würde Wasser einbrechen"
+msgstr ""
+
+#. Satz
+#. scripts/player/block_interaction.gd: _tool_problem
+msgid "%s: gibt nur mit %s oder besser etwas her"
+msgstr ""
+
+#. Satz
+#. scripts/player/block_interaction.gd: _place_selected
+msgid "Das lässt sich nicht platzieren"
+msgstr ""
+
+#. Satz
+#. scripts/player/block_interaction.gd: _place_selected
+msgid "Im Wasser geht das Licht aus"
+msgstr ""
+
+#. Wort
+#. scripts/player/block_interaction.gd: _wear_held
+msgid "%s ist zerbrochen"
+msgstr ""
+
+#. Satz
+#. scripts/player/crafting.gd: problem
+msgid "Geht nur hier: %s"
+msgstr ""
+
+#. Satz
+#. scripts/player/crafting.gd: problem
+msgid "Braucht das große Raster: %s im Dorf mit {interact} öffnen (bauen: {map_view}, dann Leiste unten)"
+msgstr ""
+
+#. Satz
+#. scripts/ui/controls.gd: rebind
+msgid "Auf %s liegt schon %s. Lege zuerst %s um."
+msgstr ""
+
+#. Satz
+#. scripts/ui/controls.gd: rebind
+msgid "%s liegt jetzt auf %s."
+msgstr ""
+
+#. Satz
+#. scripts/ui/controls.gd: rebind
+msgid "%s liegt jetzt auf %s, %s dafür auf %s."
+msgstr ""
+
+#. Wort
+#. scripts/ui/controls.gd: rebind
+#. scripts/ui/inventory_window.gd: close
+msgid " und "
+msgstr ""
+
+#. Satz
+#. scripts/ui/controls.gd: _refusal
+msgid "Diese Taste gehört Windows. Nimm eine andere."
+msgstr ""
+
+#. Satz
+#. scripts/ui/controls.gd: _refusal
+msgid "Diese Taste kennt das Spiel nicht. Nimm eine andere."
+msgstr ""
+
+#. Satz
+#. scripts/ui/controls.gd: _refusal
+msgid "Das Mausrad geht hier nicht: Diese Taste muss man halten können."
+msgstr ""
+
+#. Satz
+#. scripts/ui/controls.gd: _refusal
+msgid "%s liegt fest auf %s. Nimm eine andere Taste."
+msgstr ""
+
+#. Satz
+#. scripts/ui/convert_window.gd: setup
+msgid "Vorhanden (Dorf und Inventar):"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/convert_window.gd: setup
+#. scripts/ui/train_window.gd: oben
+msgid "Umwandeln"
+msgstr ""
+
+#. Knopf
+#. scripts/ui/convert_window.gd: setup
+msgid "Alle umwandeln"
+msgstr ""
+
+#. Satz
+#. scripts/ui/convert_window.gd: open
+#. scripts/ui/train_window.gd: open
+msgid "{interact} oder Esc: schließen"
+msgstr ""
+
+#. Satz
+#. scripts/ui/enchant_window.gd: open
+msgid "Links Gegenstand wählen, rechts verzaubern · {interact} oder Esc: schließen"
+msgstr ""
+
+#. Wort
+#. scripts/ui/enchant_window.gd: _refresh
+msgid "angezogen"
+msgstr ""
+
+#. Wort
+#. scripts/ui/enchant_window.gd: _refresh
+msgid "angezogen · %s"
+msgstr ""
+
+#. Satz
+#. scripts/ui/enchant_window.gd: _detail_text
+msgid "Keine Werkzeuge, Waffen oder Rüstungen dabei. Herstellen kannst du sie in der Schmiede."
+msgstr ""
+
+#. Satz
+#. scripts/ui/enchant_window.gd: _detail_text
+msgid "%s · Plätze: %d von %d belegt"
+msgstr ""
+
+#. Satz
+#. scripts/ui/inventory_window.gd: oben
+msgid "Linksklick: Stapel nehmen oder ablegen · Rechtsklick: ein Stück ablegen oder die Hälfte nehmen"
+msgstr ""
+
+#. Satz
+#. scripts/ui/inventory_window.gd: oben
+msgid "Rezept anklicken: zeigt, wie es gelegt wird"
+msgstr ""
+
+#. Titel
+#. scripts/ui/inventory_window.gd: setup
+#. scripts/ui/inventory_window.gd: open
+msgid "Inventar"
+msgstr ""
+
+#. Satz
+#. scripts/ui/inventory_window.gd: setup
+msgid "Rüstung:"
+msgstr ""
+
+#. Wort
+#. scripts/ui/inventory_window.gd: close
+msgid "am Mauszeiger"
+msgstr ""
+
+#. Wort
+#. scripts/ui/inventory_window.gd: close
+msgid "im Raster"
+msgstr ""
+
+#. Satz
+#. scripts/ui/inventory_window.gd: close
+msgid "Inventar voll – der Rest wartet %s"
+msgstr ""
+
+#. Satz
+#. scripts/ui/inventory_window.gd: click_slot
+msgid "Leg erst ab, was am Mauszeiger hängt"
+msgstr ""
+
+#. Satz
+#. scripts/ui/inventory_window.gd: choose
+msgid "Kein Platz im Inventar für das, was noch im Raster liegt"
+msgstr ""
+
+#. Satz
+#. scripts/ui/inventory_window.gd: _refresh
+msgid "Rüstungsfeld: Rüstung hier hineinlegen"
+msgstr ""
+
+#. Satz
+#. scripts/ui/inventory_window.gd: _describe
+msgid " – Vorrat erst am Lager holen"
+msgstr ""
+
+#. Satz
+#. scripts/ui/item_slot.gd: tooltip
+msgid "Im Dorf-Vorrat je Stück %s %s"
+msgstr ""
+
+#. Wort · Platz für eine Verzauberung: „(Werkzeug, 1 Platz)“
+#. scripts/ui/item_slot.gd: tooltip
+msgid "Platz"
+msgstr ""
+
+#. Wort · Plätze für Verzauberungen: „(Werkzeug, 2 Plätze)“
+#. scripts/ui/item_slot.gd: tooltip
+msgid "Plätze"
+msgstr ""
+
+#. Satz
+#. scripts/ui/item_slot.gd: tooltip
+msgid "Haltbarkeit: %d von %d"
+msgstr ""
+
+#. Wort
+#. scripts/ui/item_slot.gd: tooltip
+msgid "Verzaubert: %s"
+msgstr ""
+
+#. Titel
+#. scripts/ui/stock_window.gd: setup
+msgid "Dorf-Vorrat"
+msgstr ""
+
+#. Satz
+#. scripts/ui/stock_window.gd: open
+msgid "Linksklick: Stapel nehmen · Rechtsklick: ein Stück · {interact} oder Esc: schließen"
+msgstr ""
+
+#. Satz
+#. scripts/ui/stock_window.gd: _describe
+msgid "%s: %d im Dorf, %d bei dir"
+msgstr ""
+
+#. Satz
+#. scripts/ui/stock_window.gd: _describe
+msgid "Der Vorrat ist leer."
+msgstr ""

@@ -136,8 +136,9 @@ static func units_at(building_id: String, units: Dictionary) -> Array[String]:
 static func queue_text(queue: Array[String], seconds_left: float, units: Dictionary) -> String:
 	if queue.is_empty():
 		return "Niemand in Ausbildung"
-	var text: String = "In Ausbildung: %s – noch %d s" % [String(units.get(queue[0], {}).get("name", queue[0])), ceili(seconds_left)]
-	return text if queue.size() == 1 else text + (" · 1 weiterer wartet" if queue.size() == 2 else " · %d weitere warten" % (queue.size() - 1))
+	var text: String = GameData.say("In Ausbildung: %s – noch %d s") % [String(units.get(queue[0], {}).get("name", queue[0])), ceili(seconds_left)]
+	return text if queue.size() == 1 else text + (GameData.say(" · 1 weiterer wartet") if queue.size() == 2
+		else GameData.say(" · %d weitere warten") % (queue.size() - 1))
 
 
 ## Welches Gebäude open() zeigt. from_map: in der Karte angeklickt, statt mit der Figur davorzustehen.
@@ -201,14 +202,14 @@ func _on_demolish(sure: bool) -> void:
 		_asking = not _asking
 		_refresh()
 		return
-	var what: String = "%s abgerissen" % _frame.title.text if finished else "Bau abgebrochen"
-	demolished.emit("%s: %s wieder im Vorrat" % [what, BuildMode.cost_text(_building.demolish(), _items)])
+	var what: String = GameData.say("%s abgerissen") % _frame.title.text if finished else GameData.say("Bau abgebrochen")
+	demolished.emit(GameData.say("%s: %s wieder im Vorrat") % [what, BuildMode.cost_text(_building.demolish(), _items)])
 
 
 func _process(_delta: float) -> void:
 	if visible and is_instance_valid(_building):
-		_state.text = "Leben %d von %d" % [ceili(_building.health), ceili(_building.max_health)] if _building.is_finished() \
-			else "Im Bau: %d %%" % floori(_building.progress * 100.0)
+		_state.text = GameData.say("Leben %d von %d") % [ceili(_building.health), ceili(_building.max_health)] if _building.is_finished() \
+			else GameData.say("Im Bau: %d %%") % floori(_building.progress * 100.0)
 		_queue.text = queue_text(_building.train_queue, _building.train_seconds_left(_units), _units)
 		_repair.text = _repair_text()
 		_repair.visible = _repair.visible or not _repair.text.is_empty()  # wird es heil, bleibt der Platz: Sonst sprängen die Knöpfe unter der Maus
@@ -226,7 +227,7 @@ func _repair_text() -> String:
 	if _village.units.any(func(unit: Villager) -> bool: return unit.building_site() == _building):
 		return "Wird repariert."
 	var cost: String = BuildMode.cost_text(_building.repair_cost(), _items)
-	return "Reparieren kostet %s. Freie Leute tun es von selbst." % ("nichts" if cost.is_empty() else cost)
+	return GameData.say("Reparieren kostet %s. Freie Leute tun es von selbst.") % (GameData.say("nichts") if cost.is_empty() else cost)
 
 
 func _queue_refresh() -> void:
@@ -249,14 +250,14 @@ func _refresh() -> void:
 			_switch.visible = use == "portal"
 			_switch_text.visible = _switch.visible
 		_on_site.visible = _from_map and ON_SITE.has(use)
-		_on_site.text = Controls.fill("%s geht nur vor Ort: Geh mit der Figur hin und drück {interact}." % ON_SITE.get(use, ""))
+		_on_site.text = Controls.fill(GameData.say("%s geht nur vor Ort: Geh mit der Figur hin und drück {interact}.") % GameData.say(ON_SITE.get(use, "")))
 		var problem: String = _building.demolish_problem()
-		var back: String = "Du bekommst %s zurück." % BuildMode.cost_text(_building.refund(), _items)
+		var back: String = GameData.say("Du bekommst %s zurück.") % BuildMode.cost_text(_building.refund(), _items)
 		_asking = _asking and problem.is_empty() and _building.is_finished()
 		_demolish.text = "Bau abbrechen" if not _building.is_finished() else "Nein" if _asking else "Abreißen"
 		_demolish.disabled = not problem.is_empty()
 		_yes.visible = _asking
-		_demolish_text.text = back if not _building.is_finished() else "Wirklich abreißen? " + back if _asking else problem
+		_demolish_text.text = back if not _building.is_finished() else GameData.say("Wirklich abreißen? %s") % back if _asking else problem
 		_refresh_tiles()
 
 
@@ -285,7 +286,8 @@ func _refresh_tiles() -> void:
 ## Vor dem Einschalten steht da, was danach geschieht: Gefragt wird nicht mehr, und abschalten kann man es nicht.
 func _show_portal(left: float) -> void:
 	_switch.disabled = left != Portal.OFF
-	_switch.text = "Einschalten" if left == Portal.OFF else "Noch " + Portal.clock(left) if left > 0.0 else "Geschafft"
+	_switch.text = "Einschalten" if left == Portal.OFF else GameData.say("Noch %s") % Portal.clock(left) if left > 0.0 else "Geschafft"
 	var hunted: bool = _village.enemies.any(func(foe: Village) -> bool: return foe.main_building != null)  # besiegt schickt er niemanden mehr
 	_switch_text.text = "Es stand fünf Minuten und leuchtet weiter." if left == 0.0 \
-		else "Danach muss es fünf Minuten stehen bleiben." + ("\nDer Gegner schickt alle seine Soldaten." if hunted else "")
+		else "Danach muss es fünf Minuten stehen bleiben.\nDer Gegner schickt alle seine Soldaten." if hunted \
+		else "Danach muss es fünf Minuten stehen bleiben."

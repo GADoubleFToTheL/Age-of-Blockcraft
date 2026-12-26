@@ -396,4 +396,4 @@ static func slot_problem(slot: int, block_names: Array, modes: Dictionary, which
 ## Spielzeit als Text, z. B. „1 Std 5 min“ oder „12 min“.
 static func play_time_text(seconds: float) -> String:
 	var minutes: int = floori(seconds / 60.0)
-	return "%d min" % minutes if minutes < 60 else "%d Std %d min" % [minutes / 60, minutes % 60]
+	return GameData.say("%d min") % minutes if minutes < 60 else GameData.say("%d Std %d min") % [minutes / 60, minutes % 60]

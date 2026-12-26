@@ -163,7 +163,7 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_map_view.hint.connect(_hud.show_hint)
 	_map_view.building_clicked.connect(_use_building)
 	_interaction.usable_building_changed.connect(func(building: Building) -> void:
-		_hud.show_interact_hint("" if building == null else "{interact}: %s benutzen" % String(building.data.get("name", "?"))))
+		_hud.show_interact_hint("" if building == null else GameData.say("{interact}: %s benutzen") % String(building.data.get("name", "?"))))
 	inventory.changed.connect(_update_held, CONNECT_DEFERRED)  # zweimal Mausrad im selben Bild: Das Werkzeug dazwischen entsteht gar nicht erst
 	_update_held()
 	hero.changed.connect(_update_max_health)

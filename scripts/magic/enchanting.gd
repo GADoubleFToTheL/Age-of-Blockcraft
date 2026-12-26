@@ -34,7 +34,7 @@ static func problem(slot: Dictionary, enchantment_id: String, items: Dictionary,
 	var on_item: Dictionary = slot.get("enchantments", {})
 	var places: int = int(items[slot["item"]]["equipment"].get("enchant_slots", 0))
 	if level == 1 and on_item.size() >= places:
-		return "Keine freien Plätze (%d von %d belegt)" % [on_item.size(), places]
+		return GameData.say("Keine freien Plätze (%d von %d belegt)") % [on_item.size(), places]
 	var step: Dictionary = levels[level - 1]
 	if village.research != null:
 		var locked: String = village.research.building_problem({"requires_tech": step.get("requires_tech", "")})

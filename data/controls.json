@@ -103,8 +103,8 @@
 		"Equal": {"name": "´"}
 	},
 	"together": {
-		"Mausrad hoch/Mausrad runter": "Mausrad",
-		"Mausrad runter/Mausrad hoch": "Mausrad",
-		"Pfeil hoch/Pfeil links/Pfeil runter/Pfeil rechts": "Pfeiltasten"
+		"Mouse 4/Mouse 5": "Mausrad",
+		"Mouse 5/Mouse 4": "Mausrad",
+		"Up/Left/Down/Right": "Pfeiltasten"
 	}
 }

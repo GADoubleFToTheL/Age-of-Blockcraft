@@ -239,7 +239,7 @@ func _shoot(gun: Dictionary) -> void:
 	if not ammo.is_empty() and _inventory.count(ammo) <= 0:
 		Sounds.ui("no_ammo")
 		if not _player.untargetable:  # gleich nach dem Tod steht dort, warum die Munition weg ist
-			hint.emit("Keine Munition im Inventar: %s" % String(_items.get(ammo, {}).get("name", ammo)))
+			hint.emit(GameData.say("Keine Munition im Inventar: %s") % String(_items.get(ammo, {}).get("name", ammo)))
 		_mine_locked = true  # einmal je Druck melden, sonst verdeckt Halten jeden anderen Hinweis
 		return
 	var shot: Dictionary = gun.duplicate()
@@ -362,7 +362,7 @@ func _refuse(text: String) -> void:
 func _dig_problem(cell: Vector3i, block: Dictionary) -> String:
 	if world.flood_of(cell) != null:
 		return _age_problem(block)
-	return "Hier würde Wasser einbrechen" + (": Die Grube ist zu groß oder zu tief" if cell.y == world.generator.water else "")
+	return "Hier würde Wasser einbrechen: Die Grube ist zu groß oder zu tief" if cell.y == world.generator.water else "Hier würde Wasser einbrechen"
 
 
 ## Z. B. „Kupfererz: Ab Bronzezeit“; "" = in diesem Zeitalter abbaubar.
@@ -373,7 +373,7 @@ func _age_problem(block: Dictionary) -> String:
 
 
 func _tool_problem(block: Dictionary) -> String:
-	return "%s: gibt nur mit %s oder besser etwas her" % [String(block.get("name", "?")), Equipment.needed_tool_name(block, _items)]
+	return GameData.say("%s: gibt nur mit %s oder besser etwas her") % [String(block.get("name", "?")), Equipment.needed_tool_name(block, _items)]
 
 
 func _take(drop: Dictionary) -> void:
@@ -430,7 +430,7 @@ func _place_selected() -> void:
 	var solid: bool = _blocks[block_name].get("solid", true)
 	var cell: Vector3i = NO_CELL if hit == null else hit.position if world.is_flora(hit.position) else hit.previous_position  # auf Gras gesetzt, ersetzt er es
 	if pointed_thing(hit) is Building:
-		_refuse("Hier steht schon etwas" if solid else NEEDS_FLOOR % _items[slot["item"]]["name"])
+		_refuse("Hier steht schon etwas" if solid else GameData.say(NEEDS_FLOOR) % _items[slot["item"]]["name"])
 		return
 	if hit == null or pointed_thing(hit) != null or world.is_torch(hit.position) or world.is_torch(cell) \
 			or (solid and block_overlaps_body(cell, _player.get_body_aabb())):
@@ -439,7 +439,7 @@ func _place_selected() -> void:
 	if not solid:
 		var foot: Variant = foot_below(cell, world, _items)
 		if foot == null:
-			_refuse(NEEDS_FLOOR % _items[slot["item"]]["name"])
+			_refuse(GameData.say(NEEDS_FLOOR) % _items[slot["item"]]["name"])
 			return
 		cell = foot
 		if world.is_water(cell):
@@ -475,7 +475,7 @@ func _wear_held() -> void:
 	var held_name: String = String(_items.get(_inventory.get_selected().get("item", ""), {}).get("name", "?"))
 	if _inventory.wear_selected():
 		Sounds.ui("tool_broken")
-		hint.emit(held_name + " ist zerbrochen")
+		hint.emit(GameData.say("%s ist zerbrochen") % held_name)
 		_mine_locked = true
 
 

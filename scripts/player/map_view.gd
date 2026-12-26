@@ -162,10 +162,10 @@ func toggle_follow(leader: Node3D) -> String:
 	if selected.all(func(v: Villager) -> bool: return v.is_following()):
 		for villager: Villager in selected:
 			villager.order_stop()
-		return "%d bleiben stehen" % selected.size()
+		return GameData.say("%d bleiben stehen") % selected.size()
 	for villager: Villager in selected:
 		villager.order_follow(leader)
-	return "%d folgen dir" % selected.size()
+	return GameData.say("%d folgen dir") % selected.size()
 
 
 ## Ausgewählte Soldaten greifen target an (Rechtsklick in der Karte, Taste G in der Figur-Ansicht). Gibt den Hinweis zurück.
@@ -180,7 +180,7 @@ func order_attack(target: Node3D) -> String:
 	if count == 0:
 		return _refuse("Nur Soldaten können angreifen")
 	Sounds.ui("order_attack")
-	return "1 greift an" if count == 1 else "%d greifen an" % count
+	return "1 greift an" if count == 1 else GameData.say("%d greifen an") % count
 
 
 ## Geht nicht: der Ton dafür, der Hinweis kommt zurück.
@@ -200,7 +200,7 @@ func release() -> String:
 	Sounds.ui("order")
 	for villager: Villager in workers:
 		villager.release()
-	return "1 entscheidet wieder selbst" if workers.size() == 1 else "%d entscheiden wieder selbst" % workers.size()
+	return "1 entscheidet wieder selbst" if workers.size() == 1 else GameData.say("%d entscheiden wieder selbst") % workers.size()
 
 
 func _process(delta: float) -> void:
@@ -371,12 +371,12 @@ func _finish_selection() -> void:
 	_select(found if fighters.is_empty() else fighters)
 	if not fighters.is_empty():
 		Sounds.ui("selected")
-		hint.emit("%s ausgewählt – Rechtsklick: hingehen oder angreifen, {attack_target}: vorrücken, {store_group}: Gruppe merken" % (
-			"1 Soldat" if fighters.size() == 1 else "%d Soldaten" % fighters.size()), 3.0)
+		hint.emit(GameData.say("%s ausgewählt – Rechtsklick: hingehen oder angreifen, {attack_target}: vorrücken, {store_group}: Gruppe merken") % (
+			GameData.say("1 Soldat") if fighters.size() == 1 else GameData.say("%d Soldaten") % fighters.size()), 3.0)
 	elif not selected.is_empty():
 		Sounds.ui("selected")
 		var ordered: int = selected.filter(func(v: Villager) -> bool: return v.is_ordered()).size()
-		hint.emit("%d ausgewählt (%d frei, %d mit Befehl) – Rechtsklick: Befehl, {release_units}: freigeben" % [
+		hint.emit(GameData.say("%d ausgewählt (%d frei, %d mit Befehl) – Rechtsklick: Befehl, {release_units}: freigeben") % [
 			selected.size(), selected.size() - ordered, ordered], 3.0)
 	elif house != null:
 		building_clicked.emit(house)  # das Fenster hat seinen eigenen Ton
@@ -404,7 +404,7 @@ func _store_group(number: int) -> String:
 		elif unit.group == number:
 			unit.group = 0
 	Sounds.ui("order")
-	return "Gruppe %d: %d gemerkt" % [number, selected.size()]
+	return GameData.say("Gruppe %d: %d gemerkt") % [number, selected.size()]
 
 
 func _call_group(number: int) -> String:
@@ -413,10 +413,10 @@ func _call_group(number: int) -> String:
 		if unit.group == number:
 			members.append(unit)
 	if members.is_empty():
-		return _refuse("Gruppe %d ist leer – erst auswählen, dann %s+{hotbar_%d}" % [number, Controls.name_of(Controls.code_of("store_group")), number])
+		return _refuse(GameData.say("Gruppe %d ist leer – erst auswählen, dann %s+{hotbar_%d}") % [number, Controls.name_of(Controls.code_of("store_group")), number])
 	_select(members)
 	Sounds.ui("selected")
-	return "Gruppe %d: %d ausgewählt" % [number, members.size()]
+	return GameData.say("Gruppe %d: %d ausgewählt") % [number, members.size()]
 
 
 ## Rechtsklick: Feind = angreifen, Baustelle = bauen, beschädigtes Haus = reparieren, Block einer Aufgabe (units.json "blocks") = dort arbeiten, sonst hingehen.
@@ -451,7 +451,7 @@ func _command(advance: bool = false) -> void:
 		for unit: Villager in fighters:
 			unit.order_advance(Vector3(hit.position) + Vector3(0.5, 1.0, 0.5))
 		Sounds.ui("order_attack")
-		hint.emit("1 rückt vor" if fighters.size() == 1 else "%d rücken vor" % fighters.size(), 2.0)
+		hint.emit("1 rückt vor" if fighters.size() == 1 else GameData.say("%d rücken vor") % fighters.size(), 2.0)
 		return
 	var site: Building = _pointed_building(_village.buildings)
 	if site != null and site.needs_work():

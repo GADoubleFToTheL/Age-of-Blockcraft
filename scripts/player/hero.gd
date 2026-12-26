@@ -86,23 +86,24 @@ func gain(kind: String, amount: float) -> void:
 
 
 func age_name(number: int) -> String:
-	return "Stufe %d" % number
+	return GameData.say("Stufe %d") % number
 
 
 ## Was bis zur nächsten Stufe fehlt (steht im Klassenbaum neben der Stufe).
 func advance_problem(_village: Village, _inventory: Inventory) -> String:
 	var levels: Array = _config.get("levels", [])
-	return "höchste Stufe erreicht" if age >= levels.size() else "noch %d Erfahrung bis Stufe %d" % [ceili(float(levels[age]) - xp), age + 1]
+	return GameData.say("höchste Stufe erreicht") if age >= levels.size() else GameData.say("noch %d Erfahrung bis Stufe %d") % [ceili(float(levels[age]) - xp), age + 1]
 
 
 ## Zeile für die Anzeige, z. B. „Magier · Stufe 3 · Erfahrung 45/550 · 1 Punkt frei (K)“.
 func status_text() -> String:
 	var levels: Array = _config.get("levels", [])
-	var text: String = "%s · Stufe %d" % [info("name", "?"), age]
+	var text: String = GameData.say("%s · Stufe %d") % [info("name", "?"), age]
 	if age < levels.size():
 		var start: float = float(levels[age - 1])
-		text += " · Erfahrung %d/%d" % [floori(xp - start), roundi(float(levels[age]) - start)]
-	return text if points < 1.0 else Controls.fill("%s · %d %s frei ({class_tree})" % [text, roundi(points), "Punkt" if roundi(points) == 1 else "Punkte"])
+		text += GameData.say(" · Erfahrung %d/%d") % [floori(xp - start), roundi(float(levels[age]) - start)]
+	return text if points < 1.0 else Controls.fill(GameData.say("%s · %d %s frei ({class_tree})") % [text, roundi(points),
+		GameData.say("Punkt" if roundi(points) == 1 else "Punkte")])
 
 
 ## Klasse, Stufe und alle gelernten Felder.
@@ -138,9 +139,9 @@ func ability(id: String) -> Dictionary:
 func description(id: String) -> String:
 	var values: Dictionary = ability(id)
 	for key: String in values:
-		values[key] = ("%.1f" % values[key]).trim_suffix(".0").replace(".", ",") if values[key] is float else values[key]
+		values[key] = GameData.decimal("%.1f" % values[key]) if values[key] is float else values[key]
 	var text: String = String(_techs.get(id, {}).get("description", "")).format(values)
-	return text if values.is_empty() else "%s Wartezeit: %s s." % [text, values["cooldown"]]
+	return text if values.is_empty() else GameData.say("%s Wartezeit: %s s.") % [text, values["cooldown"]]
 
 
 ## Umlernen kostet "respec_cost" für jedes gelernte Feld, das einen Punkt gekostet hat.

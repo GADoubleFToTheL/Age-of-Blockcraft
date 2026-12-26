@@ -182,4 +182,4 @@ func can_grow() -> bool:
 
 ## Was dem Spieler zu sagen ist, wenn kein Platz ist.
 func room_problem() -> String:
-	return "Kein Platz (%d von %d)" % [head_count(), unit_capacity()] + (" – bau eine Hütte" if can_grow() else "")
+	return GameData.say("Kein Platz (%d von %d) – bau eine Hütte" if can_grow() else "Kein Platz (%d von %d)") % [head_count(), unit_capacity()]

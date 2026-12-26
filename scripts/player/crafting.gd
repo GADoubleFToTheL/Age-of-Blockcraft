@@ -75,9 +75,10 @@ static func problem(recipe: Dictionary, station: String, research: Research, bui
 		return locked  # zuerst: Ohne die Forschung gibt es oft auch das Gebäude noch nicht
 	var at: String = String(recipe.get("at", ""))
 	if not at.is_empty() and at != station:
-		return "Geht nur hier: " + String(buildings.get(at, {}).get("name", at))
+		return GameData.say("Geht nur hier: %s") % String(buildings.get(at, {}).get("name", at))
 	if station.is_empty() and not fits(recipe, SMALL):
-		return Controls.fill("Braucht das große Raster: %s im Dorf mit {interact} öffnen (bauen: {map_view}, dann Leiste unten)" % bench_name(buildings))
+		return Controls.fill(GameData.say("Braucht das große Raster: %s im Dorf mit {interact} öffnen (bauen: {map_view}, dann Leiste unten)")
+			% bench_name(buildings))
 	return ""
 
 

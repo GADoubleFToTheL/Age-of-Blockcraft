@@ -53,6 +53,11 @@ static func version() -> String:
 	return String(ProjectSettings.get_setting("application/config/version", "?"))
 
 
+## Dasselbe für den Spieler, in seiner Sprache. Im Bericht und im Spielstand steht version().
+static func shown_version() -> String:
+	return GameData.dated(version().replace(" vom ", GameData.say(" vom ")).replace("(Entwicklung)", GameData.say("(Entwicklung)")))
+
+
 ## Eine Zeile mit Datum und Uhrzeit in den Bericht.
 static func note(text: String) -> void:
 	print("[%s] %s" % [Time.get_datetime_string_from_system(false, true), text])

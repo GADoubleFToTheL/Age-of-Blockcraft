@@ -124,6 +124,6 @@ func _describe() -> void:
 	if _full:
 		_info.text = "Inventar voll"
 	elif not _pointed.is_empty():
-		_info.text = "%s: %d im Dorf, %d bei dir" % [_items[_pointed].get("name", _pointed), _village.get_stock(_pointed), _inventory.count(_pointed)]
+		_info.text = GameData.say("%s: %d im Dorf, %d bei dir") % [_items[_pointed].get("name", _pointed), _village.get_stock(_pointed), _inventory.count(_pointed)]
 	else:
 		_info.text = "Der Vorrat ist leer." if _slots.is_empty() else ""
