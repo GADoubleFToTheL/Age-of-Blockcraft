@@ -1,6 +1,7 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Das Gegner-Dorf über viele Spielminuten: was hat es wann, wie groß sind seine Angriffe?
 	## Umgebung: MODUS (Normal, Schnell, Lang), STUFE (Leicht, Mittel, Schwer), DAUER in Spielminuten (Vorgabe 90),
+	## VOLK=<Kennung aus "nations" in ai.json>: Ohne Angabe sind es die Eberleute, egal wer in Welt ZAHL wohnt. So bleiben alte Messwerte vergleichbar.
 	## RAID=aus (kein Angriff) oder tot (Angreifer fallen kurz vor dem Ziel, wie bei guter Verteidigung), HZ=30 rechnet gröber und schneller,
 	## LEICHT=1 lässt Figur und Anzeige weg, SPEICHERN=<Minute> legt einen Spielstand auf Platz 1,
 	## VERLUST=<Minute>: Dann fallen vier seiner Sammler. Gemeldet wird, wann er wieder so viele hat.
@@ -105,7 +106,11 @@ class Driver extends "res://_schau/helfer.gd":
 			w = await _start(modus, "Krieger")
 			w._daylight._held = false; w._daylight.time = 0.0  # hier zählt auch die Nacht, sonst bleibt es immer Mittag
 		get_viewport().disable_3d = true
+		if not laden:
+			w._record["nation"] = OS.get_environment("VOLK") if OS.get_environment("VOLK") != "" else GameSession.DEFAULT_NATION
+			GameSession.nation = w._record["nation"]; w._ai.change_difficulty(GameData.load_game(GameData.AI_PATH))
 		ai = w._ai; en = ai.village; GameSession.slot = 0; w._autosave_seconds = 0.0
+		print("* Volk: %s, erster Angriff ab Minute %.0f mit %d" % [GameSession.nation, ai._next_attack / 60.0, ai._attack_size])
 		var wa: WorldAccess = w._world_access
 		var p := Vector3i(w._player.global_position.floor())
 		var b: Building  # Lager der Figur; null, wenn ihr Dorf selbst gemessen wird

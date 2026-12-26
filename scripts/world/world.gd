@@ -66,18 +66,19 @@ func _ready() -> void:
 	var mesher := VoxelMesherBlocky.new()
 	mesher.library = library
 
-	var ai_config: Dictionary = GameData.load_game(GameData.AI_PATH)
 	_record = header.get("world", {})
 	if saved.is_empty() and GameSession.world_seed > 0:
-		_record = {"version": SaveGame.WORLD_VERSION, "seed": GameSession.world_seed, "distance": ai_config["distance"],
+		_record = {"version": SaveGame.WORLD_VERSION, "seed": GameSession.world_seed, "distance": GameData.load_game(GameData.AI_PATH)["distance"],
 			"land": GameData.load_game(GameData.WORLD_PATH)["land"]}
 	GameSession.world_seed = int(_record.get("seed", 0))  # für das Menü (Esc)
 	var generator: WorldGenerator = WorldGenerator.new() if _record.is_empty() else LandGenerator.new()
 	generator.use_blocks(blocks, library)
 	if generator is LandGenerator:
 		(generator as LandGenerator).configure(_record, library)
-		ai_config["direction_degrees"] = _record["enemy"]
-		ai_config["distance"] = _record["distance"]
+	GameSession.nation = _record.get("nation", GameSession.DEFAULT_NATION)
+	var ai_config: Dictionary = GameData.load_game(GameData.AI_PATH)
+	ai_config["direction_degrees"] = _record.get("enemy", ai_config["direction_degrees"])
+	ai_config["distance"] = _record.get("distance", ai_config["distance"])
 	var trees: Dictionary = GameData.load_game(GameData.WORLD_PATH).get("trees", {})
 	generator.tree_chance = float(trees.get("chance", generator.tree_chance))
 

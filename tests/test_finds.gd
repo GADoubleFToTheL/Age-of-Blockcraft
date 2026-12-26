@@ -39,6 +39,7 @@ func after() -> void:
 	GameSession.slot = 0
 	GameSession.load_save = false
 	GameSession.world_seed = 0
+	GameSession.nation = GameSession.DEFAULT_NATION
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 

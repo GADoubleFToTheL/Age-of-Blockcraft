@@ -23,6 +23,7 @@ func after() -> void:
 	SaveGame.dir = "user://saves"
 	GameSession.slot = 0
 	GameSession.world_seed = 0
+	GameSession.nation = GameSession.DEFAULT_NATION
 	GameSession.load_save = false
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

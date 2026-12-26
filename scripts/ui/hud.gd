@@ -436,7 +436,7 @@ func _process(delta: float) -> void:
 	var here: Vector3 = camera.get_parent_node_3d().global_position  # bei der Figur; in der Karte die Bildmitte
 	if _enemy_label.visible:
 		var beaten: bool = _village.enemies[0].leader == null and _village.counts.has("leader")  # ohne Lager und nach dem Sieg geht er von selbst
-		_enemy_label.text = "Gegner-Dorf: " + direction_text(here, -camera.global_basis.z, enemy.global_position) + (" · Anführer besiegt" if beaten else "")
+		_enemy_label.text = _village.enemies[0].name + ": " + direction_text(here, -camera.global_basis.z, enemy.global_position) + (" · Anführer besiegt" if beaten else "")
 	var find: Building = null if finds == null else finds.nearest(here)
 	_find_label.visible = find != null
 	if find != null:

@@ -520,15 +520,32 @@ func test_enchantments_reference_known_things() -> void:
 				assert_bool(effect.get("op", "") in ["add", "mul"]).override_failure_message("op muss add oder mul sein ('%s')" % id).is_true()
 
 
+## Jedes Volk hat Namen, Farben, Begrüßung und einen Plan, der aufgeht. Geprüft wird, was im Spiel ankommt: sein Eintrag über dem Gemeinsamen.
 func test_ai_data() -> void:
-	var ai: Dictionary = GameData.load_json(GameData.AI_PATH)
+	var cloths: Dictionary[Color, String] = {Color.html(GameData.load_json(GameData.PLAYER_PATH)["cloth"]): "der Spieler",
+		Color.html(GameData.load_json(GameData.WORLD_PATH)["guard"]["cloth"]): "die Räuber"}
+	for id: String in GameData.load_json(GameData.AI_PATH)["nations"]:
+		GameSession.nation = id
+		var ai: Dictionary = GameData.load_game(GameData.AI_PATH)
+		_check_ai(ai)
+		assert_str(ai["hello"]).override_failure_message("'%s': die Begrüßung nennt den Namen nicht" % id).contains(ai["name"])
+		var mine: Color = Color.html(ai["cloth"])
+		for other: Color in cloths:  # auf einen Blick muss man sehen, wer da kommt
+			assert_float(absf(mine.r - other.r) + absf(mine.g - other.g) + absf(mine.b - other.b)) \
+				.override_failure_message("'%s' sieht aus wie %s" % [id, cloths[other]]).is_greater(0.5)
+		cloths[mine] = "'%s'" % id
+	GameSession.nation = GameSession.DEFAULT_NATION
+
+
+func _check_ai(ai: Dictionary) -> void:
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 	var settings: Dictionary = GameData.load_json(GameData.SETTINGS_PATH)
 	var start: Dictionary = buildings.get(String(ai.get("start_building", "")), {})
 	assert_bool(bool(start.get("dropoff", false))).is_true()  # ohne Lager könnten die Dorfbewohner nichts abliefern
 	assert_array(start.get("spawns", [])).is_not_empty()  # ohne Dorfbewohner arbeitet niemand
-	assert_bool(Color.html_is_valid(String(ai.get("color", "")))).is_true()
-	assert_str(String(ai.get("name", ""))).is_not_empty()
+	for key: String in ["color", "cloth"]:
+		assert_bool(Color.html_is_valid(ai[key])).is_true()
+	assert_str(ai["name"]).is_not_empty()
 	assert_float(float(ai.get("distance", 0.0))).is_greater(float(settings["village_view_distance"]))  # nicht im eigenen Dorf
 	assert_int(int(settings["village_view_distance"])).is_between(32, int(settings["graphics"]["view_distance"]))
 	# Der Plan darf nur nennen, was es gibt, und muss in dieser Reihenfolge machbar sein (Zeitalter, Forschung, Gebäude).
@@ -537,24 +554,25 @@ func test_ai_data() -> void:
 	var age: int = 1
 	var researched: Dictionary = {}
 	var built: Dictionary = {String(ai["start_building"]): true}
+	var plan: String = "Plan der %s: " % ai["name"]
 	assert_array(ai.get("plan", [])).is_not_empty()
 	for step: Dictionary in ai["plan"]:
 		var what: Dictionary = {}
 		if step.has("build"):
 			what = buildings.get(step["build"], {})
 			built[step["build"]] = true
-			assert_int(int(step.get("count", 1))).override_failure_message("Plan: %s ist mehr, als ein Dorf haben darf" % str(step)) \
+			assert_int(int(step.get("count", 1))).override_failure_message(plan + "%s ist mehr, als ein Dorf haben darf" % str(step)) \
 				.is_less_equal(int(what.get("limit", 999)))  # sonst läge der Preis dafür für immer beiseite
 		elif step.has("train"):
 			what = units.get(step["train"], {})
-			assert_bool(built.has(String(what.get("trained_in", "")))).override_failure_message("Plan: Gebäude für '%s' fehlt davor" % step["train"]).is_true()
+			assert_bool(built.has(String(what.get("trained_in", "")))).override_failure_message(plan + "Gebäude für '%s' fehlt davor" % step["train"]).is_true()
 			assert_float(float(what.get("damage", 0.0))).is_greater(0.0)
 		elif step.has("research"):
 			what = techs.get(step["research"], {})
 			for required: String in what.get("requires", []):
-				assert_bool(researched.has(required)).override_failure_message("Plan: '%s' braucht vorher '%s'" % [step["research"], required]).is_true()
+				assert_bool(researched.has(required)).override_failure_message(plan + "'%s' braucht vorher '%s'" % [step["research"], required]).is_true()
 			for rival: String in Research.new(techs, {}, {}).rivals(step["research"]):  # seine Punkte lägen für immer beiseite
-				assert_bool(researched.has(rival)).override_failure_message("Plan: '%s' geht nach '%s' nie mehr" % [step["research"], rival]).is_false()
+				assert_bool(researched.has(rival)).override_failure_message(plan + "'%s' geht nach '%s' nie mehr" % [step["research"], rival]).is_false()
 			researched[step["research"]] = true
 		elif step.has("advance"):
 			assert_int(int(step["advance"])).is_equal(age + 1)
@@ -562,16 +580,16 @@ func test_ai_data() -> void:
 				var next: Dictionary = GameData.load_json(GameData.AGES_PATH)[id]
 				if int(next["number"]) == age + 1:
 					for required: String in next.get("required_techs", []):
-						assert_bool(researched.has(required)).override_failure_message("Plan: Aufstieg braucht vorher '%s'" % required).is_true()
+						assert_bool(researched.has(required)).override_failure_message(plan + "Aufstieg braucht vorher '%s'" % required).is_true()
 			age += 1
 			continue
-		assert_dict(what).override_failure_message("Plan: unbekannter Schritt %s" % str(step)).is_not_empty()
-		assert_int(int(what.get("age", 1))).override_failure_message("Plan: %s kommt vor seinem Zeitalter" % str(step)).is_less_equal(age)
+		assert_dict(what).override_failure_message(plan + "unbekannter Schritt %s" % str(step)).is_not_empty()
+		assert_int(int(what.get("age", 1))).override_failure_message(plan + "%s kommt vor seinem Zeitalter" % str(step)).is_less_equal(age)
 		var tech: String = String(what.get("requires_tech", ""))
-		assert_bool(tech.is_empty() or researched.has(tech)).override_failure_message("Plan: %s braucht vorher '%s'" % [str(step), tech]).is_true()
+		assert_bool(tech.is_empty() or researched.has(tech)).override_failure_message(plan + "%s braucht vorher '%s'" % [str(step), tech]).is_true()
 	var attack: Dictionary = ai.get("attack", {})
 	for key: String in ["first_after", "size", "pause", "defend_radius"]:
-		assert_float(float(attack.get(key, 0.0))).override_failure_message("ai.json attack: '%s' fehlt" % key).is_greater(0.0)
+		assert_float(float(attack.get(key, 0.0))).override_failure_message("%s, attack: '%s' fehlt" % [ai["name"], key]).is_greater(0.0)
 	assert_float(float(ai.get("think_seconds", 0.0))).is_greater(0.0)
 	var leader: Dictionary = units.get(String(ai["leader"]["unit"]), {})
 	assert_bool(bool(leader.get("leader", false))).is_true()  # sonst käme alle 30 Sekunden noch einer dazu
@@ -682,20 +700,23 @@ func test_difficulties_data() -> void:
 		for mode_id: String in modes:
 			var text: String = GameMode.difficulty_text(mode_id, id)
 			assert_bool(text.is_empty() or text.contains("{")).override_failure_message("'%s': Text unvollständig: %s" % [id, text]).is_false()
-		var ai: Dictionary = GameData.load_game(GameData.AI_PATH, "normal", id)
-		assert_int(roundi(ai["attack"]["growth"])).override_failure_message("'%s': die Angriffe wachsen nicht" % id).is_greater(0)
-		# Bäume in nicht geladenem Gelände finden die Holzfäller nicht.
-		assert_float(float(ai["tree_radius"]) + float(ai["build_radius"])).override_failure_message("'%s': tree_radius reicht über das geladene Gelände" % id) \
-			.is_between(1.0, float(GameData.load_json(GameData.SETTINGS_PATH)["village_view_distance"]))
-		# Alle Leute aus dem Plan müssen gleichzeitig Platz haben, sonst nehmen billige Schritte den teuren die letzten Plätze weg.
-		var people: Dictionary = {}
-		for step: Dictionary in ai["plan"]:
-			var what: String = String(step.get("train", step.get("build", "")))
-			var per_step: int = 1 if step.has("train") else (buildings.get(what, {}).get("spawns", []) as Array).size()
-			assert_int(roundi(step.get("count", 1))).override_failure_message("'%s': %s fällt weg" % [id, str(step)]).is_greater(0)
-			people[what] = maxi(int(people.get(what, 0)), roundi(step.get("count", 1)) * per_step)
-		assert_int(people.values().reduce(func(a: int, b: int) -> int: return a + b, 0)).override_failure_message("'%s': mehr Leute im Plan als unit_limit" % id) \
-			.is_less_equal(int(ai["unit_limit"]))
+		for nation: String in GameData.load_json(GameData.AI_PATH)["nations"]:
+			GameSession.nation = nation
+			var ai: Dictionary = GameData.load_game(GameData.AI_PATH, "normal", id)
+			assert_int(roundi(ai["attack"]["growth"])).override_failure_message("'%s', %s: die Angriffe wachsen nicht" % [id, nation]).is_greater(0)
+			# Bäume in nicht geladenem Gelände finden die Holzfäller nicht.
+			assert_float(float(ai["tree_radius"]) + float(ai["build_radius"])).override_failure_message("'%s', %s: tree_radius reicht über das geladene Gelände" % [id, nation]) \
+				.is_between(1.0, float(GameData.load_json(GameData.SETTINGS_PATH)["village_view_distance"]))
+			# Alle Leute aus dem Plan müssen gleichzeitig Platz haben, sonst nehmen billige Schritte den teuren die letzten Plätze weg.
+			var people: Dictionary = {}
+			for step: Dictionary in ai["plan"]:
+				var what: String = String(step.get("train", step.get("build", "")))
+				var per_step: int = 1 if step.has("train") else (buildings.get(what, {}).get("spawns", []) as Array).size()
+				assert_int(roundi(step.get("count", 1))).override_failure_message("'%s', %s: %s fällt weg" % [id, nation, str(step)]).is_greater(0)
+				people[what] = maxi(int(people.get(what, 0)), roundi(step.get("count", 1)) * per_step)
+			assert_int(people.values().reduce(func(a: int, b: int) -> int: return a + b, 0)).override_failure_message("'%s', %s: mehr Leute im Plan als unit_limit" % [id, nation]) \
+				.is_less_equal(int(ai["unit_limit"]))
+	GameSession.nation = GameSession.DEFAULT_NATION
 
 
 ## Spielmodi: Ziel und Faktoren müssen bekannt sein, sonst spielt man stumm den falschen Modus.

@@ -58,7 +58,7 @@ var _lock := Mutex.new()  ## das Gelände rechnet auf mehreren Fäden zugleich
 
 
 ## Richtet die Welt ein, nach use_blocks. record ist ihr Eintrag in den Kopfdaten: {"seed", "land", "distance" (so weit weg wohnt der Gegner)}.
-## Bei einem neuen Spiel kommt "enemy" dazu, die Richtung des Gegners in Grad.
+## Bei einem neuen Spiel kommen "enemy", die Richtung des Gegners in Grad, und "nation", sein Volk, dazu.
 func configure(record: Dictionary, library: VoxelBlockyLibrary) -> void:
 	world_seed = record["seed"]
 	_land = record["land"]
@@ -108,11 +108,18 @@ func configure(record: Dictionary, library: VoxelBlockyLibrary) -> void:
 		settle(record["distance"], record["enemy"])
 	else:
 		record["enemy"] = find_enemy(record["distance"])
+		record["nation"] = nation()
 
 
 ## Eigener Zufall je Bereich: So verschiebt ein neues Erz keinen Hügel.
 func seed_of(part: String) -> int:
 	return hash("%d %s" % [world_seed, part]) & 0x7fffffff
+
+
+## Wer nebenan wohnt: eine id aus "nations" in data/ai.json, für dieselbe Zahl immer dieselbe.
+func nation() -> String:
+	var nations: Array = GameData.load_json(GameData.AI_PATH)["nations"].keys()
+	return nations[seed_of("nation") % nations.size()]
 
 
 func _new_noise(part: String) -> FastNoiseLite:

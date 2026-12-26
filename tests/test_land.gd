@@ -103,9 +103,21 @@ func test_the_first_world_stays_as_it_was() -> void:
 func test_a_number_gives_the_same_world_every_time() -> void:
 	var record: Dictionary = {"seed": 7, "distance": 160.0, "land": _land}
 	var first: String = _checksum(_world_from(record))
-	assert_bool(record.has("enemy")).is_true()
+	assert_array([record.has("enemy"), record["nation"]]).is_equal([true, "charcoal"])
 	assert_str(_checksum(_world_from(bytes_to_var(var_to_bytes(record))))).is_equal(first)
 	assert_str(_checksum(_world(8))).is_not_equal(first)
+
+
+## Welches Volk nebenan wohnt, sagt die Zahl. Diese drei stehen in der Anleitung (tools/bau/anleitung.txt), und keins kommt selten.
+func test_every_nation_lives_in_every_third_world() -> void:
+	var land := LandGenerator.new()
+	var found: Array[String] = []
+	for number: int in range(1, 301):
+		land.world_seed = number
+		found.append(land.nation())
+	assert_array(found.slice(0, 3)).is_equal(["boar", "charcoal", "falcon"])
+	for nation: String in GameData.load_json(GameData.AI_PATH)["nations"]:
+		assert_int(found.count(nation)).override_failure_message("%s: %d von 300 Welten" % [nation, found.count(nation)]).is_between(80, 120)
 
 
 ## Beide Völker haben trockenen, ebenen Boden, Wald und jedes Erz in der Nähe, und der Gegner kommt zu Fuß zur Figur. Die drei letzten Zahlen

@@ -38,6 +38,7 @@ var _open_from: int = 0  ## ab dieser Uhrzeit in Millisekunden nimmt sie Klicks 
 func _ready() -> void:
 	Program.start(get_tree())
 	Program.note("Startbildschirm")
+	GameSession.nation = GameSession.DEFAULT_NATION  # wer im nächsten Spiel nebenan wohnt, weiß noch niemand; die Eberleute kommen am frühesten
 	Options.start(get_tree())
 	get_tree().auto_accept_quit = false  # siehe _notification
 	get_window().min_size = SMALLEST_WINDOW

@@ -33,6 +33,7 @@ func after() -> void:
 	GameSession.slot = 0
 	GameSession.load_save = false
 	GameSession.world_seed = 0
+	GameSession.nation = GameSession.DEFAULT_NATION
 	GameSession.class_id = ""
 	GameSession.difficulty_id = GameSession.DEFAULT_DIFFICULTY
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -140,7 +141,7 @@ func test_world_comes_back_as_it_was() -> void:
 	assert_str(loaded._reported).is_equal("won")
 
 
-## Zahl, Landschaften und Platz des Gegners stehen im Stand. Geladen gelten sie und nicht, was der Startbildschirm oder data/world.json
+## Zahl, Landschaften, Platz des Gegners und sein Volk stehen im Stand. Geladen gelten sie und nicht, was der Startbildschirm oder data/world.json
 ## inzwischen sagen.
 func test_the_world_from_a_number_comes_back() -> void:
 	GameSession.load_save = false
@@ -149,6 +150,7 @@ func test_the_world_from_a_number_comes_back() -> void:
 	add_child(world)
 	var land: LandGenerator = world._world_access.generator
 	assert_int(land.world_seed).is_equal(7)
+	assert_array([GameSession.nation, world._village.enemies[0].name]).is_equal(["charcoal", "Köhlerleute"])
 	assert_float(world._player.position.y).is_equal(land.get_height(0, 0) + 1.0)
 	var enemy_home := Vector2(world._ai.center.x, world._ai.center.z)
 	assert_float(enemy_home.distance_to(Vector2(land.sites[1]))).is_less(18.0)  # so weit rückt sein Lager höchstens auf ebenen Boden
@@ -158,6 +160,8 @@ func test_the_world_from_a_number_comes_back() -> void:
 	world.free()
 	var header: Dictionary = SaveGame.read_header(1)
 	header["world"]["land"]["village_trees"] = 0.0
+	assert_str(header["world"]["nation"]).is_equal("charcoal")
+	header["world"]["nation"] = "falcon"
 	assert_bool(SaveGame.write(1, header, SaveGame.read(1))).is_true()
 
 	GameSession.load_save = true
@@ -165,6 +169,9 @@ func test_the_world_from_a_number_comes_back() -> void:
 	var loaded: Node = auto_free(WORLD.instantiate())
 	add_child(loaded)
 	assert_int(GameSession.world_seed).is_equal(7)  # steht im Menü (Esc)
+	var falcon: Dictionary = GameData.load_json(GameData.AI_PATH)["nations"]["falcon"]
+	assert_array([loaded._village.enemies[0].name, loaded._ai._plan.size(), loaded._ai._attack["guard"]]) \
+		.is_equal(["Falkenleute", falcon["plan"].size(), falcon["attack"]["guard"]])
 	GameSession.world_seed = 0
 	var again: LandGenerator = loaded._world_access.generator
 	assert_int(again.world_seed).is_equal(7)
@@ -1060,7 +1067,7 @@ func test_class_earns_experience_and_comes_back() -> void:
 	world._ai._started = true
 	world._ai.center = player.global_position  # so nah, dass man die Trommel hört
 	player._hud._process(0.0)
-	assert_str(player._hud._enemy_label.text).starts_with("Gegner-Dorf").not_contains("Anführer")  # noch nicht da ist nicht besiegt
+	assert_str(player._hud._enemy_label.text).starts_with("Eberleute: ").not_contains("Anführer")  # noch nicht da ist nicht besiegt
 	Sounds._get_node()._last.clear()
 	world._ai.think()
 	assert_dict(Sounds._get_node()._last).contains_keys([["leader_back", 0]])
@@ -1397,7 +1404,7 @@ func _assert_nobody_beaten(world: Node) -> void:
 	var hud: Hud = world._player._hud
 	hud._process(0.0)
 	assert_bool(hud._enemy_label.visible).is_true()
-	assert_str(hud._enemy_label.text).starts_with("Gegner-Dorf: ").not_contains("besiegt")
+	assert_str(hud._enemy_label.text).starts_with("Eberleute: ").not_contains("besiegt")
 
 
 func test_unit_that_no_longer_exists_leaves_the_training_queue() -> void:

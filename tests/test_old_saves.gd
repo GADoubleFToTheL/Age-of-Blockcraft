@@ -28,6 +28,7 @@ func after() -> void:
 	GameSession.slot = 0
 	GameSession.load_save = false
 	GameSession.world_seed = 0
+	GameSession.nation = GameSession.DEFAULT_NATION
 	GameSession.mode_id = "normal"
 	GameSession.class_id = ""
 	GameSession.difficulty_id = GameSession.DEFAULT_DIFFICULTY
@@ -73,6 +74,10 @@ func test_old_saves_still_load() -> void:
 			assert_str(village.research.age_id(village.research.age)).override_failure_message(file + ": falsches Zeitalter") \
 				.is_equal(research.get("age_id", Research.OLD_AGES[int(research["age"]) - 1]))  # früher stand dort nur die Nummer
 			assert_dict(village.research.researched).override_failure_message(file + ": Forschungen fehlen").is_equal(research["researched"])
+		var nation: String = header.get("world", {}).get("nation", "boar")  # früher gab es nur eins
+		assert_str(GameSession.nation).override_failure_message(file + ": falsches Volk").is_equal(nation)
+		for enemy: Village in world._village.enemies.slice(0, 1):
+			assert_str(enemy.name).is_equal(GameData.load_json(GameData.AI_PATH)["nations"][nation]["name"])
 		assert_dict(world._lights.torches).is_equal(saved.get("lights", {}))
 		assert_vector(world._player.global_position).is_equal_approx(saved["player"]["position"], Vector3.ONE * 0.1)
 		assert_float(world._play_time).is_equal(float(saved["play_time"]))

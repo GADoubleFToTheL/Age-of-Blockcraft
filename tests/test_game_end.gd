@@ -341,13 +341,31 @@ func test_mode_and_difficulty_multiply() -> void:
 	expected *= GameData.load_json(GameData.MODES_PATH)["fast"]["factors"]["first_attack"]
 	expected *= GameData.load_json(GameData.DIFFICULTIES_PATH)["hard"]["factors"]["first_attack"]
 	assert_float(GameData.load_game(GameData.AI_PATH, "fast", "hard")["attack"]["first_after"]).is_equal_approx(expected, 0.01)
-	assert_dict(GameData.load_game(GameData.AI_PATH, "normal", "gone")).is_equal(GameData.load_json(GameData.AI_PATH))
+	assert_dict(GameData.load_game(GameData.AI_PATH, "normal", "gone")).is_equal(GameData.load_game(GameData.AI_PATH, "normal", "medium"))
+
+
+## Was ein Volk anders macht, liegt über dem, was für alle gilt, und erst darauf wirken die Faktoren. Ein Volk aus einer neueren Fassung
+## gibt es hier nicht: Dann wohnen dort die Eberleute.
+func test_a_nation_lies_over_what_all_share() -> void:
+	var data: Dictionary = GameData.load_json(GameData.AI_PATH)
+	var own: Dictionary = data["nations"]["falcon"]
+	var harder: float = GameData.load_json(GameData.DIFFICULTIES_PATH)["hard"]["factors"]["first_attack"]
+	GameSession.nation = "falcon"
+	var falcon: Dictionary = GameData.load_game(GameData.AI_PATH, "normal", "hard")
+	assert_float(own["attack"]["first_after"]).is_not_equal(data["attack"]["first_after"])
+	assert_float(falcon["attack"]["first_after"]).is_equal_approx(own["attack"]["first_after"] * harder, 0.01)
+	assert_float(falcon["attack"]["defend_radius"]).is_equal(data["attack"]["defend_radius"])
+	assert_array([falcon["name"], falcon["unit_limit"], falcon["plan"].size()]).is_equal([own["name"], data["unit_limit"], own["plan"].size()])
+	GameSession.nation = "gone"
+	var unknown: Dictionary = GameData.load_game(GameData.AI_PATH)
+	GameSession.nation = GameSession.DEFAULT_NATION
+	assert_dict(unknown).is_equal(GameData.load_game(GameData.AI_PATH))
 
 
 func test_every_factor_reaches_a_number_in_the_real_data() -> void:
 	# Wird ein Feld in den Daten umbenannt, würde der Faktor sonst stumm nichts mehr bewirken.
 	for rule: Array in GameMode.RULES:
-		var data: Dictionary = GameData.load_json(rule[1])
+		var data: Dictionary = GameData.load_game(rule[1], "", "")
 		var changed: Dictionary = data.duplicate(true)
 		GameMode._scale(changed, rule[2], 3.0)
 		assert_bool(changed != data).override_failure_message(
