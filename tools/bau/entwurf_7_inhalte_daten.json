@@ -1354,7 +1354,7 @@
 						},
 						{
 							"build": "great_portal",
-							"after": 7080
+							"after": 4500
 						}
 					]
 				},
@@ -1622,7 +1622,7 @@
 						},
 						{
 							"build": "great_portal",
-							"after": 7080
+							"after": 4500
 						}
 					]
 				},
@@ -1885,7 +1885,7 @@
 						},
 						{
 							"build": "great_portal",
-							"after": 7080
+							"after": 4500
 						}
 					]
 				}

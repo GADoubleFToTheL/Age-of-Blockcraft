@@ -173,9 +173,10 @@ Gebäude (800 Stein, 60 Eisen, 200 Mana, vier Minuten Bauzeit für einen Bauende
 - Zwischen den Hörnern geht man hindurch, zu treffen ist es dort trotzdem.
 - **Läuft dein Portal, kommt der Gegner mit allen Soldaten**, auch mit der Wache, und Neue folgen zu dritt. Unterwegs hält ihn nur auf, wer kämpft oder schießt, keine
   Hütten und keine Sammler. Wer ihm davonläuft, lockt ihn nicht weg. Ist das Portal zerstört, kehrt er um.
-- **Der Gegner baut selbst eins.** Ab Minute 75 erforscht er nur dafür die Magie, ab Minute 118 baut er („Mittel“, `after` im `plan`). Den Kristall graben seine Sammler,
-  sein Schrein macht Mana daraus, geschenkt wird ihm nichts. Beginnt er mit dem Bau, sagt es eine Meldung. Steht es, schaltet er es sofort ein, und alle seine Leute
-  bleiben daheim. Fällt es, baut er ein neues, sobald er es bezahlen kann. Laufen beide, verteidigt er seins, wenn es zuerst fertig wäre, sonst greift er deins an.
+- **Der Gegner baut selbst eins.** Ab Minute 75 erforscht er nur dafür die Magie und spart zugleich schon auf den Bau („Mittel“, `after` im `plan`), denn der
+  Kristall braucht seine Zeit: Ihn graben seine Sammler, sein Schrein macht Mana daraus, geschenkt wird ihm nichts. Fehlt ihm sonst nichts, beginnt er um Minute 125,
+  und zwei Minuten später läuft es (gemessen). Beginnt er mit dem Bau, sagt es eine Meldung. Steht es, schaltet er es sofort ein, und alle seine Leute bleiben
+  daheim. Fällt es, baut er ein neues, sobald er es bezahlen kann. Laufen beide, verteidigt er seins, wenn es zuerst fertig wäre, sonst greift er deins an.
 
 **Abgrenzung zu den Klassen (6e):** Fähigkeiten der Klasse sind angeboren, gelten ab der Steinzeit und kosten Energie,
 kein Mana. Der Magie-Baum bleibt Sache des Dorfes (Gebäude, Einheiten, Verzauberungen) und steht jeder Klasse offen.
@@ -601,11 +602,16 @@ Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur e
 | 11 | Räuberlager | 70 bis 110 | 10 Bronze, 6 Eisen | 3 Keulenkämpfer |
 | 28 | Lager der Bergleute | 80 bis 130, im Gebirge | 12 Eisen, 4 Kristall | keine |
 | 52 | Räuberbande | 90 bis 140 | 20 Eisen, 20 Schießpulver, 30 Forschungspunkte | 2 Schwertkämpfer, 3 Bogenschützen, 2 Keulenkämpfer |
+| 78 | Altes Portal | 110 bis 170, in Schnee, Fels oder Sand | 12 Kristall, 60 Mana, 100 Forschungspunkte | 2 Ritter, 3 Armbrustschützen |
 
+- **Das Alte Portal** ist eine Ruine mit eigenem Platz (7 × 7 Blöcke): ein gebrochener Steinring aus denselben Steinen und Zeichen wie das Große Portal, aber
+  ohne Licht. Eine Hälfte steht noch, von der anderen liegen die Stücke bemoost davor. Darunter lagern die Wachen. Es ist ein Vorbote: Wer später das Große
+  Portal baut, erkennt es wieder. Reparieren oder benutzen kann man es nicht.
 - **Räuber** sind ein drittes Volk in hellem, ungefärbtem Leinen, mit dem Lebensbalken der Gegner. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
-  greifen an, wer in Sicht kommt (12 bis 14 Blöcke), laufen aber wie jeder Soldat niemandem weiter als zwei Sichtweiten nach. Bei ihnen zählt das vom Feuer
-  aus, weglocken lassen sie sich also nicht. Das Dorf überfallen sie nie, auch ein Haus gleich neben ihrem Lager lassen sie stehen, nur gegen einen Turm, der
-  auf sie schießt, wehren sie sich. Die Kiste geht erst auf, wenn keiner mehr im Umkreis von 20 Blöcken ist (`"guard"`: `"watch"`): „Erst die Räuber besiegen“.
+  greifen an, wer in Sicht kommt (12 bis 14 Blöcke, am Alten Portal weiter), laufen aber wie jeder Soldat niemandem weiter als zwei Sichtweiten nach.
+  Bei ihnen zählt das vom Feuer aus, weglocken lassen sie sich also nicht. Das Dorf überfallen sie nie, auch ein Haus gleich neben ihrem Lager lassen sie
+  stehen, nur gegen einen Turm, der auf sie schießt, wehren sie sich. Die Kiste geht erst auf, wenn keiner mehr im Umkreis von 20 Blöcken ist
+  (`"guard"`: `"watch"`): „Erst die Räuber besiegen“.
 - Sie geben Erfahrung wie andere Gegner und zählen als besiegt. Auch von daheim sieht man sie in der Karte und kann Soldaten hinschicken. Wer weit weggeht
   und wiederkommt, trifft auf die, die noch leben, mit vollem Leben.
 - In der friedlichen Welt gibt es dieselben Funde ohne Räuber, mit eigener Meldung („Räuber sind weitergezogen. Ihre Kiste steht noch da.“).

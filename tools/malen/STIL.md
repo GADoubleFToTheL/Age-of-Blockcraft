@@ -186,6 +186,7 @@ Volksfarbe. Alle drei müssen aus der Karte lesbar sein, dort ist ein Haus nur 8
 | Schreibstube | Zeltdach, darauf ein Tintenfass mit riesiger Feder | aufgeschlagenes Buch auf dem Dachtuch, Schreibpult hinter dem Bogenfenster |
 | Kanonenturm | gedrungener runder Turm mit Bretterbrüstung | Bronzerohr, fliegende Kugel auf dem Tuch |
 | Großes Portal | zwei Hörner aus Fels, oben offen | Lichtwirbel im Ring, leuchtende Kristalle, je drei Zeichen auf den Hörnern (aus: alles grau) |
+| Altes Portal (Fund) | ein hohes Horn neigt sich über eine Lücke, daneben ein abgebrochener Stumpf | dieselben Zeichen wie am Großen Portal, aber dunkel; Moos und Ranken; darunter das Zelt der Wachen |
 | Verlassenes Lager | halb eingesunkenes Zelt, Dreibein mit Kessel | Truhe mit Eisenbändern. Es gehört niemandem, darum trägt es keine Volksfarbe |
 
 **Volksfarbe** tragen nur Stoffe (Material `cloth`, hell und neutral gemalt): Banner, Planen, Vorhänge, Kragen. Sie liegt oben, 10 bis 20 % der Fläche in der Karte.
@@ -197,6 +198,11 @@ Holz, Stein und Stroh haben in jedem Volk dieselbe Farbe. Eisenbänder bekommen 
 **Zeichen erfinden, nicht abschreiben:** keine echten Runen (viele sind politisch besetzt), kein Stern mit Halbmond (auch nicht auf zwei Flächen nebeneinander), kein Sechseckstern, keine geteilte Raute, keine Sonne mit Strahlen
 (weiß auf Blau oder Rot steht sie auf Fahnen von Staaten und Parteien), nichts aus Wappen oder von Marken. Auf Stein stehen leuchtende Kerben aus geraden Strichen, darunter ein dunkler Rand.
 **Leuchtendes** (Material `glow`) nimmt seine Farbe nur aus dem Bild, eingefärbte Ecken wirken dort nicht. Einen anderen Ton sucht man im Feld: `kristall` reicht von fast weißem Türkis bis Nachtblau, `gluteisen` von Gelb bis Rot.
+
+**Ruine** (`old_portal`): Sie nimmt Linien, Steine, Zeichen und die Plätze der Kristalle vom heilen Bau (`great_portal`), sonst erkennt ihn niemand wieder. Tot heißt: Kerben ohne das leuchtende Stück, Kristalle im
+Feld `eisen` statt `kristall` (Ecken 0,60 / 0,94 / 1,0), abgeschlagen mit heller, schiefer Bruchfläche (regelmäßig sieht sie aus wie eine Blüte). Auch Brüche im Stein sind heller und wärmer als die Außenhaut.
+Moos ist das Feld `fell` mal Grün (`MOOS`, drei Töne). Es liegt nur auf dem, was nach oben zeigt, und dort, wo Stein in den Boden geht: Einzelne Polster daneben sind bloß dunkle Flecken. Laub bleibt dunkler als Moos, sonst
+leuchtet es nachts. **Rauch** steigt durch eine Lücke im Umriss, nie vor dem Teil, an dem man das Bauwerk erkennt: Aus 60 Blöcken ist die Säule breiter als ein Horn. Darum steht der alte Ring andersherum als der neue.
 
 **Gebaut wie von Hand:** Balken leicht krumm und verschieden dick, Bretter und Schindeln ungleich breit, nichts gespiegelt. Zuerst drei bis fünf große Formen,
 dann Dachlagen und Balken, Kleinkram nur an zwei, drei Stellen in Augenhöhe. Jede Seite hat etwas zu zeigen, auch die Rückwand.

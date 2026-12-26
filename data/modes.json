@@ -25,7 +25,7 @@
 	},
 	"long": {
 		"name": "Lang",
-		"description": "Lange Partie: Bauen, Ausbilden und Forschen dauern länger, der Gegner lässt dir mehr Zeit. Gewonnen hast du, wenn alle seine Gebäude zerstört sind.",
+		"description": "Lange Partie: Bauen, Ausbilden und Forschen dauern länger, der Gegner lässt dir mehr Zeit. Gewonnen hast du, wenn alle seine Gebäude zerstört sind oder dein Großes Portal fünf Minuten steht.",
 		"goal": "all_buildings",
 		"goal_text": "Ziel: Zerstöre alle Gebäude des Gegners. Sein Anführer bewacht sie. Oder halte später das Große Portal fünf Minuten.",
 		"factors": {
