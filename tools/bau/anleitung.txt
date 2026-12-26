@@ -24,6 +24,9 @@ und oben links steht sein Name mit Entfernung und Richtung.
 - Die KÖHLERLEUTE (schwarz) bleiben lange ruhig, erreichen aber als Erste die
   Pulverzeit und kommen dann mit Schusswaffen. Greif früh an oder rüste dich.
   Zahl der Welt 2.
+- Nach etwa anderthalb Stunden bringt jedes der drei eine neue Waffe mit: die
+  Eberleute und die Köhlerleute Raketen, die Falkenleute Maschinengewehre.
+  Halte dann mindestens ein Dutzend Soldaten und einen Geschützturm bereit.
 - Geschenkt bekommt keines der drei etwas, und der Anführer mit der Krone ist
   bei allen gleich stark.
 - Einen Gegner erkennst du immer am weißen Dreieck über dem Balken. Der Balken
@@ -641,9 +644,9 @@ Köhlerleute um die Hälfte länger:
 
 So viele Eberleute kamen beim Messen auf einmal (Modus "Normal"):
                   Leicht    Mittel    Schwer
-  nach 30 min        2         8        12
-  nach 45 min        3        12        18
-  nach 60 min        6        14        24
+  nach 30 min        2         6        12
+  nach 45 min        4        14        20
+  nach 60 min        5        15        26
 
 - UMSTELLEN: Im Spiel Esc drücken und auf "Schwierigkeitsgrad" klicken. Jeder
   Klick schaltet eine Stufe weiter, das gilt sofort. Was der Gegner schon
@@ -1478,7 +1481,8 @@ AUS ETAPPE 7: EISENZEIT, WERKZEUGE UND MAGIE
   du brauchst eine Bronze-Spitzhacke) und den Rennofen ("Eisenverhüttung"):
   2 Eisenerz + 2 Holz = 1 Eisen alle 12 Sekunden.
 - Kristallerz liegt tief (9 bis 16 Blöcke unter dem Stein); du brauchst
-  eine Eisen-Spitzhacke.
+  eine Eisen-Spitzhacke. Ab dann sucht auch einer deiner freien Leute von
+  selbst danach.
 - MAGIE (Taste M): eigener Baum mit Runenkunde, Runenkunde II, Runenmeisterschaft
   und Portalkunde (kostet Forschungspunkte, Kristall, später Mana).
 - KRISTALLSCHREIN (nach "Runenkunde"): mit E öffnen,

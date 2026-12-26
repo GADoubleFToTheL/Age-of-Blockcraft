@@ -69,7 +69,8 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
   selbst gebaut hat (Haus, Blockhütte, Pflaster), lassen sie dabei stehen.
 - **Für Kristall jeder in seinem Stollen:** Kristall liegt tief und selten. Unten an der Treppe (16 Stufen) geht es 16 Blöcke waagrecht weiter, und jeder gräbt in eine
   andere Richtung (`tunnel_steps` in `data/work.json`). Vorher standen alle in derselben Treppe: Zwölf Leute fanden in einer Viertelstunde drei bis fünf
-  Kristalle, jetzt 58 bis 89 (drei Welten gemessen). Alles andere suchen sie wie bisher.
+  Kristalle, jetzt 58 bis 89 (drei Welten gemessen). Alles andere suchen sie wie bisher. Fünf Kristalle gehören zum
+  Wunsch-Vorrat: Meist ist also einer unterwegs danach, und er findet 15 bis 17 Stück in einer Viertelstunde. Erst wenn von allem anderen reichlich daliegt, suchen mehrere.
 - **Sich absprechen:** Jeder nimmt sich einen Baum, zu dem noch keiner unterwegs ist. Fehlt für ein Vorhaben seltenes Erz,
   suchen mehrere danach (`per_trip` in `data/work.json`: so viel bringt einer davon im Schnitt heim). Das wirkt bisher nur
   beim Gegner-Volk: Deine Gebäude kosten kein rohes Erz, sondern Bronze und Eisen.
@@ -180,10 +181,10 @@ Lager (`"near_camp"`): Draußen in der Wildnis wäre es kein Kampf um das Dorf m
 - **Läuft dein Portal, kommt der Gegner mit allen Soldaten**, auch mit der Wache, und Neue folgen zu dritt. Unterwegs hält ihn nur auf, wer kämpft oder schießt, keine
   Hütten und keine Sammler. Wer ihm davonläuft, lockt ihn nicht weg. Ist das Portal zerstört, kehrt er um. Unterwegs lädt er das Gelände um sich selbst: Vorher blieb
   er auf halbem Weg stehen, wenn das Portal weit weg und die Figur nicht dabei war.
-- **Der Gegner baut selbst eins.** Ab Minute 75 erforscht er nur dafür die Magie und spart zugleich schon auf den Bau („Mittel“, `after` im `plan`), denn der
-  Kristall braucht seine Zeit: Ihn graben seine Sammler, sein Schrein macht Mana daraus, geschenkt wird ihm nichts. Fehlt ihm sonst nichts, beginnt er um Minute 125,
-  und zwei Minuten später läuft es (gemessen). Beginnt er mit dem Bau, sagt es eine Meldung. Steht es, schaltet er es sofort ein, und alle seine Leute bleiben
-  daheim. Fällt es, baut er ein neues, sobald er es bezahlen kann. Laufen beide, verteidigt er seins, wenn es zuerst fertig wäre, sonst greift er deins an.
+- **Der Gegner baut selbst eins.** Ab Minute 75 erforscht er nur dafür die Magie („Mittel“, `after` im `plan`), denn der Kristall braucht seine Zeit: Ihn graben seine
+  Sammler, sein Schrein macht Mana daraus, geschenkt wird ihm nichts. Ab Minute 108 geht das Portal allem anderen vor, auch neuen Soldaten, seine Angriffe werden
+  dann eine Weile kleiner. Gemessen beginnt er bei allen drei Völkern zwischen Minute 115 und 120, ein bis zwei Minuten später läuft es. Beginnt er mit dem
+  Bau, sagt es eine Meldung. Steht es, schaltet er es sofort ein, und alle seine Leute bleiben daheim. Fällt es, baut er ein neues, sobald er es bezahlen kann. Laufen beide, verteidigt er seins, wenn es zuerst fertig wäre, sonst greift er deins an.
 
 **Abgrenzung zu den Klassen (6e):** Fähigkeiten der Klasse sind angeboren, gelten ab der Steinzeit und kosten Energie,
 kein Mana. Der Magie-Baum bleibt Sache des Dorfes (Gebäude, Einheiten, Verzauberungen) und steht jeder Klasse offen.
@@ -697,11 +698,11 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - Auf „Leicht“ bleibt nur die halbe Wache daheim (abgerundet: einer, bei den Falkenleuten zwei). Dort hat er auch nur halb so viele Soldaten, und mit der vollen Wache
   kam von den Falkenleuten viermal hintereinander nur ein einzelner Mann.
 - Gemessen auf „Mittel“ (Modus Normal, Angreifer jedes Mal besiegt; Minute: Angreifer):
-  - Eberleute 20: 4, 25: 5, 29: 8, 34: 10, 38: 12, 43: 12, 51: 16, 58: 14, 63: 13. Zwei von drei sind Keulenkämpfer, der erste Ritter kommt in Minute 51.
-  - Falkenleute 26: 5, 31: 7, 36: 9, 41: 11, 50: 13, 58: 14, 63: 9. Sieben von zehn sind Schützen: erst Schleuderer, ab Minute 36 Bogen, ab 58 Armbrust.
-  - Köhlerleute 30: 4, 36: 6, 41: 6, 47: 6, 53: 10, 62: 10. Bis Minute 47 Keulen und Speere, danach sind vier von zehn Pistolenschützen.
-  - Das Eisen bremst alle drei (9 bis 13 je fünf Minuten), und ein großer Teil davon ersetzt Gefallene. Wer Angriffe ganz besiegt, sieht darum bis Minute 66 bei
-    keinem ein Maschinengewehr.
+  - Eberleute 20: 4, 25: 5, 29: 6, 34: 10, 39: 12, 46: 14, 52: 16, 58: 15, 67: 18, 77: 16, 88: 15, 102: 20, 118: 13, 132: 22, 147: 21. Zwei von drei sind Keulenkämpfer, der erste Ritter kommt in Minute 52, die ersten Raketen in Minute 95.
+  - Falkenleute 26: 5, 31: 5, 36: 9, 41: 11, 46: 13, 51: 15, 58: 14, 63: 8, 74: 17, 90: 22, 105: 22, 115: 8, 123: 22, 141: 22. Sieben von zehn sind Schützen: erst Schleuderer, ab Minute 41 Bogen, ab 51 Armbrust, ab 90 Maschinengewehre.
+  - Köhlerleute 30: 4, 36: 6, 41: 6, 47: 6, 58: 8, 64: 16, 71: 16, 80: 18, 88: 14, 99: 20, 114: 6, 130: 23, 141: 19. Bis Minute 47 Keulen und Speere, ab 58 das erste Maschinengewehr, ab 64 Pistolen, ab 88 Raketen.
+  - Das Eisen bremst alle drei (Erz und Markt bringen zusammen rund 36 je fünf Minuten), und ein großer Teil davon ersetzt Gefallene. Darum stehen die ersten Schützen
+    mit der neuen Waffe weit vorn im Plan: Sonst griffen alle drei von Minute 60 bis 150 mit demselben Trupp an.
 - Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch der Lebensbalken (`"color"`): Kohlschwarz wäre dort nachts nicht zu sehen. Das
   sichere Zeichen für einen Gegner bleibt das weiße Dreieck. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie das Blau des Spielers.
 - Der Anführer ist bei allen derselbe, in der Farbe seines Volks. Stände von früher und Welten ohne Zahl: Eberleute, rot wie bisher.
@@ -767,9 +768,12 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
   Keulenkämpfern schafft es jede. Darum heißt es bei „Mittel“: „Für den ersten reichen ein paar Soldaten“. Ab etwa
   Minute 35 braucht man eigene Soldaten: rund halb so viele, wie Angreifer kommen, wenn sie so gut ausgerüstet sind wie seine.
   Gegen Schwertkämpfer heißt das eigene Schwertkämpfer, oder fast so viele Speerträger, wie er Leute schickt.
-- In der Pulverzeit bleiben die Eberleute dabei, von nah zu kämpfen: Die einzige Schusswaffe in ihrem Plan sind drei Raketenschützen. Danach wählen sie
-  „Rekruten“ und halten sechs statt vier Speerträger. Einen Geschützturm baut keines der Völker. In 75 Minuten (Mittel, Welt 1) kamen sie noch nicht so weit:
-  zuletzt 10 bis 15 Angreifer ohne Schusswaffen. Für „Rekruten“ reichen ihre Punkte gerechnet um Minute 95.
+- In der Pulverzeit bleiben die Eberleute dabei, von nah zu kämpfen: Die einzige Schusswaffe in ihrem Plan sind zwei, später drei Raketenschützen. Danach wählen sie
+  „Rekruten“ und halten sechs statt vier Speerträger. Einen Geschützturm baut keines der Völker.
+- Probekämpfe zu den Trupps ab Minute 90, der Krieger (Stufe 7 bis 8, Eisenschwert, Rüstung) kämpft mit: Ein Dorf mit zwei Wachtürmen, Burg und sechs Soldaten (Schwert
+  und Bogen) hält gegen Eberleute und Falkenleute in 6 von 6 Kämpfen, verliert aber meist alle sechs. Gegen die Köhlerleute mit zwei Raketenschützen ist es zu schwach
+  (0 von 3). Darum bringen sie bis Minute 100 nur einen mit: Den halten vierzehn gemischte Soldaten auf (4 von 4), zwei dann sechzehn mit Plattenrüstung (4 von 4)
+  oder acht und ein Geschützturm (3 von 3). Mit Geschützturm und zehn modernen Soldaten schafft es das Dorf auch ohne Figur in jedem Kampf. Eine Ringmauer mit Tor hält sie kaum auf, sie schlagen das Tor ein.
 - Stellschrauben: `attack` (`size` erster Angriff, `growth` Zuwachs je Angriff, `guard`, `pause`, `newest_from_age`), die Stückzahlen und `after`
   im `plan`, `help_per_minute` (Geschenke) – alles in `data/ai.json`.
 - Warnung: Zieht ein Angriff los, läutet einmal die Alarmglocke. Dazu steht oben in Rot, wie viele Angreifer noch leben und wo der
@@ -784,7 +788,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
   Stufe werden miteinander malgenommen). Sie ändern nur den Gegner, nie das eigene Dorf.
 - Geschenkt bekommt der Gegner auf keiner Stufe etwas.
 - Sein Dorf darf jetzt auf jeder Stufe bis zu 70 Leute haben (`unit_limit`, vor Etappe 17 waren es 48), denn so viele braucht der Bauplan auf „Schwer“.
-  Auf „Mittel“ sieht der Plan weiter höchstens 48 vor.
+  Auf „Mittel“ sieht der Plan höchstens 54 vor, auf „Schwer“ bei zwei Völkern genau 70.
 
 | Modus Normal, Eberleute | Leicht | Mittel | Schwer |
 |---|---|---|---|
@@ -792,10 +796,10 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 | Ruhe nach einem Angriff | 6 min | 4 min | 6 min |
 | Bronzezeit frühestens nach | 30 min | 15 min | 12 min |
 | Gewollte Angreifer beim ersten Mal, dann jedes Mal mehr | 2, +1 | 4, +2 | 6, +3 |
-| Wirklich gekommen nach 30 / 45 / 60 min (er schickt nur, wen er übrig hat) | 2 / 3 / 6 | 8 / 12 / 14 | 12 / 18 / 24 |
+| Wirklich gekommen nach 30 / 45 / 60 min (er schickt nur, wen er übrig hat) | 2 / 4 / 5 | 6 / 14 / 15 | 12 / 20 / 26 |
 
-- Später (gemessen bis Minute 80 bis 120): auf „Leicht“ höchstens 9 Angreifer, auf „Mittel“ 12 bis 19, auf „Schwer“ 26 bis 30. Mit dem Mittelalter ist bisher
-  nur „Mittel“ nachgemessen.
+- Später: auf „Mittel“ bis Minute 150 höchstens 23 Angreifer, meist 14 bis 22. Während er fürs Große Portal spart (Minute 108 bis 120), sind es weniger.
+  „Leicht“ und „Schwer“ sind mit den neuen Plänen nur bis Minute 65 nachgemessen.
 - Probekämpfe auf „Schwer“: Den ersten Angriff (6 Keulenkämpfer) schaffen Magier, Schütze und Heiler allein. Krieger und Baumeister fallen dabei allein
   immer einmal, seit sich Angreifer wehren, mit zwei bis vier eigenen Keulenkämpfern in etwa jedem zweiten Kampf. Das Dorf hält trotzdem. (Das
   Messprogramm weicht nie zurück, ein Mensch schon.) Solange danach nur Keulenkämpfer kommen, braucht man rund zwei Drittel so viele eigene, der
