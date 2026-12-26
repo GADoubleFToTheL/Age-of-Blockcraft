@@ -41,10 +41,10 @@ HINTS = {"Bild": "Überschrift: die Anzeige auf dem Bildschirm", "Ton": "Übersc
 	"keine": "keine Klasse", "nichts": "„Reparieren kostet nichts“", "oder": "kleines Schild zwischen zwei Kästchen: Nur eins von beiden geht", "Geschafft": "das Portal stand lange genug",
 	"Einschalten": "das Große Portal", "Lager": "Haus, in das die Leute Rohstoffe bringen, kein Zeltlager", "Schmelze": "das Haus", "Schmelzen": "die Forschung, eine Tätigkeit",
 	"Schreiber": "Forschung: mehrere Leute, die schreiben", "Vorarbeiter": "Forschung: mehrere Leute", "Wächter": "Forschung: mehrere Leute", "Garde": "Forschung: bessere Soldaten",
-	"Schütze": "Klasse mit Bogen und Schusswaffen", "Vorbild": "Verbesserung: Die Leute arbeiten mit, wenn man selbst arbeitet", "Sparsam": "Verbesserung: Schüsse kosten seltener Munition",
+	"Schütze": "Klasse mit Bogen und Schusswaffen", "Vorbild": "Verbesserung: Der Arbeitsrausch wirkt auch auf die Leute ringsum", "Sparsam": "Verbesserung: Schüsse kosten seltener Munition",
 	"Pulver": "Überschrift über den Rezepten mit Schießpulver", "Stock": "Holzstock zum Herstellen", "Erde": "der Block, nicht der Planet", "Pflaster": "gepflasterter Boden",
 	"Glück": "Verzauberung: mehr Ausbeute", "Grundlagen": "Überschrift über den einfachsten Rezepten", "Tor": "im Zaun oder in der Mauer", "Menü": "Überschrift nach Esc im Spiel",
-	"Verloren": "die Partie", "Gewonnen!": "die Partie", "Ab %s": "%s = ein Zeitalter, davor geht es noch nicht", "Zufall": "Knopf: irgendeine Zahl der Welt"}
+	"Verloren": "die Partie", "Gewonnen!": "die Partie", "Ab %s": "%s = ein Zeitalter, davor geht es noch nicht", "Zufall": "steht im leeren Eingabefeld: irgendeine Zahl der Welt"}
 
 # data/*.json: Feld -> Art. Ein Feld, das nach Text aussieht und hier fehlt, meldet --pruefen.
 FIELDS = {"name": "Name", "counted": "Name", "title": "Titel", "group": "Titel", "goal_text": "Satz", "description": "Satz", "text": "Satz", "calm_text": "Satz",

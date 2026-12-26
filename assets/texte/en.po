@@ -640,7 +640,7 @@ msgstr ""
 msgid "Neues Spiel auf Platz %d – wähle einen Spielmodus"
 msgstr ""
 
-#. Wort · Knopf: irgendeine Zahl der Welt
+#. Wort · steht im leeren Eingabefeld: irgendeine Zahl der Welt
 #. scripts/ui/main_menu.gd: _add_number
 msgid "Zufall"
 msgstr ""
@@ -1926,7 +1926,7 @@ msgstr ""
 msgid "Im Umkreis von {radius} Blöcken: Alle arbeiten {seconds} Sekunden lang 60 % schneller und laufen 20 % schneller, Gebäude werden um {repair} Leben repariert."
 msgstr ""
 
-#. Name · Verbesserung: Die Leute arbeiten mit, wenn man selbst arbeitet · höchstens 20 Zeichen
+#. Name · Verbesserung: Der Arbeitsrausch wirkt auch auf die Leute ringsum · höchstens 20 Zeichen
 #. data/classes.json: classes.builder.tree.foreman.name
 msgid "Vorbild"
 msgstr ""
