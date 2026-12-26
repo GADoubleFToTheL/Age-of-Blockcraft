@@ -495,6 +495,8 @@ func test_build_bar_wraps_instead_of_leaving_the_screen(language: String, _test_
 			assert_bool(about.visible).is_false()
 		assert_int(rows.size()).is_less_equal(2)
 		assert_int(rows.values().max() - rows.values().min()).is_less_equal(1)  # keine Kachel steht allein
+	if language != "de":
+		return  # ab hier geht es um den Wortlaut
 	# Schmiede: 30 Stein, 20 Holz, 5 Bronze. Kommt etwas dazu, ändern sich nur die Zahlen, sonst verschluckt die Leiste den Klick.
 	var smithy: PictureButton = hud._tiles["smithy"]
 	var missing: Label = about.get_node("Lines/Missing")

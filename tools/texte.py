@@ -44,7 +44,10 @@ HINTS = {"Bild": "Überschrift: die Anzeige auf dem Bildschirm", "Ton": "Übersc
 	"Schütze": "Klasse mit Bogen und Schusswaffen", "Vorbild": "Verbesserung: Der Arbeitsrausch wirkt auch auf die Leute ringsum", "Sparsam": "Verbesserung: Schüsse kosten seltener Munition",
 	"Pulver": "Überschrift über den Rezepten mit Schießpulver", "Stock": "Holzstock zum Herstellen", "Erde": "der Block, nicht der Planet", "Pflaster": "gepflasterter Boden",
 	"Glück": "Verzauberung: mehr Ausbeute", "Grundlagen": "Überschrift über den einfachsten Rezepten", "Tor": "im Zaun oder in der Mauer", "Menü": "Überschrift nach Esc im Spiel",
-	"Verloren": "die Partie", "Gewonnen!": "die Partie", "Ab %s": "%s = ein Zeitalter, davor geht es noch nicht", "Zufall": "steht im leeren Eingabefeld: irgendeine Zahl der Welt"}
+	"Verloren": "die Partie", "Gewonnen!": "die Partie", "Ab %s": "%s = ein Zeitalter, davor geht es noch nicht", "Zufall": "steht im leeren Eingabefeld: irgendeine Zahl der Welt",
+	"controls:^": "die Taste links neben der 1, auf einer US-Tastatur steht dort `", "controls:´": "die zweite Taste rechts neben der 0, auf einer US-Tastatur steht dort =",
+	"controls:N,": "Komma auf dem Ziffernblock, auf einer US-Tastatur ein Punkt", "controls:Num ,": "Komma auf dem Ziffernblock, auf einer US-Tastatur ein Punkt"}
+KEYS = {"^", "´", "N,"}  # Zeichen auf deutschen Tasten, für die es auf Englisch ein anderes gibt
 
 # data/*.json: Feld -> Art. Ein Feld, das nach Text aussieht und hier fehlt, meldet --pruefen.
 FIELDS = {"name": "Name", "counted": "Name", "title": "Titel", "group": "Titel", "goal_text": "Satz", "description": "Satz", "text": "Satz", "calm_text": "Satz",
@@ -187,7 +190,7 @@ def data_texts(path, wrong, names):
 			where = "%s: %s" % (path, ".".join(str(key) for key in trail if key != "Mehrzahl"))
 			if UNSEEN.match(where):
 				return
-			if field in FIELDS and not (name == "controls" and field == "group") and re.search(r"[A-Za-zÄÖÜäöüß]{2}", value):
+			if field in FIELDS and not (name == "controls" and field == "group") and (re.search(r"[A-Za-zÄÖÜäöüß]{2}", value) or name == "controls" and value in KEYS):
 				yield context, value, where, FIELDS[field], (name, field)
 				return
 			names.add(value)
@@ -259,8 +262,9 @@ def write_po(path, entries, table):
 		file.write(HEAD)
 		for (context, text), entry in entries.items():
 			translation, notes = table.get((context, text), ("", []))
-			about = [entry["kind"]] + ([CONTEXTS[context]] if context in CONTEXTS else [HINTS[text]] if text in HINTS else []) + (["höchstens %d Zeichen" % entry["max"]] if entry["max"] else [])
-			file.write("\n" + "".join(note + "\n" for note in notes) + "#. %s\n" % " · ".join(about) + "".join("#. %s\n" % where for where in entry["where"][:6]))
+			about = [entry["kind"], CONTEXTS.get(context), HINTS.get(context + ":" + text if context else text), context == "controls" and text.startswith("der ") and "im Satz nach „liegt auf“",
+				entry["max"] and "höchstens %d Zeichen" % entry["max"]]
+			file.write("\n" + "".join(note + "\n" for note in notes) + "#. %s\n" % " · ".join(note for note in about if note) + "".join("#. %s\n" % where for where in entry["where"][:6]))
 			file.write(('msgctxt "%s"\n' % escape(context) if context else "") + 'msgid "%s"\nmsgstr "%s"\n' % (escape(text), escape(translation)))
 
 

@@ -4506,7 +4506,7 @@ msgctxt "controls"
 msgid "Linke Maustaste"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · im Satz nach „liegt auf“
 #. data/controls.json: keys.Mouse 1.on
 msgctxt "controls"
 msgid "der linken Maustaste"
@@ -4518,7 +4518,7 @@ msgctxt "controls"
 msgid "Rechte Maustaste"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · im Satz nach „liegt auf“
 #. data/controls.json: keys.Mouse 2.on
 msgctxt "controls"
 msgid "der rechten Maustaste"
@@ -4530,7 +4530,7 @@ msgctxt "controls"
 msgid "Mittlere Maustaste"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · im Satz nach „liegt auf“
 #. data/controls.json: keys.Mouse 3.on
 msgctxt "controls"
 msgid "der mittleren Maustaste"
@@ -4608,7 +4608,7 @@ msgctxt "controls"
 msgid "Leer"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · im Satz nach „liegt auf“
 #. data/controls.json: keys.Space.on
 msgctxt "controls"
 msgid "der Leertaste"
@@ -4650,7 +4650,7 @@ msgctxt "controls"
 msgid "Rück"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · im Satz nach „liegt auf“
 #. data/controls.json: keys.Backspace.on
 msgctxt "controls"
 msgid "der Rücktaste"
@@ -4692,7 +4692,7 @@ msgctxt "controls"
 msgid "Fest"
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · im Satz nach „liegt auf“
 #. data/controls.json: keys.CapsLock.on
 msgctxt "controls"
 msgid "der Feststelltaste"
@@ -4752,7 +4752,7 @@ msgctxt "controls"
 msgid "Men."
 msgstr ""
 
-#. Taste · Taste oder Eingabe, Seite „Steuerung“
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · im Satz nach „liegt auf“
 #. data/controls.json: keys.Menu.on
 msgctxt "controls"
 msgid "der Menütaste"
@@ -4938,10 +4938,16 @@ msgctxt "controls"
 msgid "Num /"
 msgstr ""
 
-#. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
+#. Name · Taste oder Eingabe, Seite „Steuerung“ · Komma auf dem Ziffernblock, auf einer US-Tastatur ein Punkt · höchstens 20 Zeichen
 #. data/controls.json: keys.Kp Period.name
 msgctxt "controls"
 msgid "Num ,"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · Komma auf dem Ziffernblock, auf einer US-Tastatur ein Punkt · höchstens 5 Zeichen
+#. data/controls.json: keys.Kp Period.short
+msgctxt "controls"
+msgid "N,"
 msgstr ""
 
 #. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
@@ -4966,6 +4972,18 @@ msgstr ""
 #. data/controls.json: keys.Period.name
 msgctxt "controls"
 msgid "Punkt"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · die Taste links neben der 1, auf einer US-Tastatur steht dort ` · höchstens 5 Zeichen
+#. data/controls.json: keys.QuoteLeft.name
+msgctxt "controls"
+msgid "^"
+msgstr ""
+
+#. Taste · Taste oder Eingabe, Seite „Steuerung“ · die zweite Taste rechts neben der 0, auf einer US-Tastatur steht dort = · höchstens 5 Zeichen
+#. data/controls.json: keys.Equal.name
+msgctxt "controls"
+msgid "´"
 msgstr ""
 
 #. Taste · Taste oder Eingabe, Seite „Steuerung“

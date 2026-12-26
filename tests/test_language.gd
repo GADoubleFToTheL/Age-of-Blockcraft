@@ -152,11 +152,14 @@ func test_numbers_and_days_follow_the_language() -> void:
 	english.add_message("$1.$2.$3", "$3-$2-$1", "Datum")
 	english.add_message("Splitter", "shard")
 	english.add_message("Splitter", "shards", "Mehrzahl")
+	var real: Translation = load(Pseudo.TABLE)
+	TranslationServer.remove_translation(real)
 	TranslationServer.add_translation(english)
 	TranslationServer.set_locale("en")
 	assert_array([GameData.decimal("3.5"), GameData.decimal("3.0"), GameData.dated("24.12.2026 14:03")]).is_equal(["3.5", "3", "2026-12-24 14:03"])
 	assert_dict(GameData._translated({"id": "wood", "counted": ["Splitter", "Splitter"]}, "items")).is_equal({"id": "wood", "counted": ["shard", "shards"]})
 	TranslationServer.remove_translation(english)
+	TranslationServer.add_translation(real)
 
 
 ## Eine echte Partie mit der Probe-Übersetzung: die Anzeige, das Fenster am Ende und jede Funktion, die einen Satz zusammensetzt, mit allem,

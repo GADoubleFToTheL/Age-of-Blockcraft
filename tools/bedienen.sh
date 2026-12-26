@@ -5,6 +5,7 @@
 # Die Klick-Stellen gelten für 1280x720; nach Änderungen an den Menüs erst ein „bild“ ansehen, dann die Stellen anpassen.
 . "$(dirname "$0")/umgebung.sh"; O=$T/bedient/$1; S=$(realpath "$2")
 if [ -z "$AOB_XVFB" ]; then rm -rf "$O"; mkdir -p "$O/nutzer"; AOB_XVFB=1 exec xvfb-run -a -s "-screen 0 1280x720x24" "$0" "$1" "$S"; fi
+export LANG=${LANG:-de_DE.UTF-8}  # Sprache des PCs, die zählt in der Verkaufsfassung; Englisch: LANG=en_US.UTF-8 davor oder „start --language en“
 export XDG_DATA_HOME=$O/nutzer; [ -n "$STAND" ] && { d="$O/nutzer/godot/app_userdata/Age of Blockcraft/saves"; mkdir -p "$d"; cp "$STAND" "$d/slot_1.sav"; }  # STAND=<datei>: vorhandener Spielstand
 cd "$T/bau/linux" || exit 1; x() { python3 "$P/tools/xctl.py" "$@"; }; n=0; rot=0
 while read -r wort a b; do case $wort in
