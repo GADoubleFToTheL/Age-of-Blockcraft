@@ -69,6 +69,16 @@ func test_pick_item_spreads_workers() -> void:
 	assert_str(WorkPlanner.pick_item(WANTED, stock, {}, {"stone": 2, "wood": 3}, 10, ALL)).is_equal("stone")
 
 
+## Mit den echten Daten: Kristall findet man langsam, darum sucht ihn einer, und die anderen lassen dafür nichts liegen.
+func test_one_at_a_time_looks_for_crystal() -> void:
+	var work: Dictionary = GameData.load_json(GameData.WORK_PATH)
+	var wanted: Dictionary = work["wanted_stock"]
+	var picks := func(busy: Dictionary) -> String:
+		return WorkPlanner.pick_item(wanted, wanted.merged({"crystal": 0}, true), {}, busy, 10, wanted.keys(), work["per_trip"])
+	assert_str(picks.call({})).is_equal("crystal")
+	assert_str(picks.call({"crystal": 1})).is_not_equal("crystal")
+
+
 func test_pick_item_puts_the_next_project_first() -> void:
 	var stock: Dictionary = {"wood": 0, "stone": 0, "clay": 20}
 	assert_str(WorkPlanner.pick_item(WANTED, stock, {"clay": 10}, {}, 10, ALL)).is_equal("clay")  # fehlt fürs Vorhaben, obwohl der Wunsch erfüllt ist
