@@ -596,3 +596,8 @@ FUNDE=5 EILIG=1 (die Figur holt die Kisten, aufgestiegen wird, sobald nichts meh
   Mal war etwas bezahlbar: Der Plan hält Punkte für die Eisenverhüttung zurück, der noch Bronze fehlt. Längste Zeit ohne Neues 8,9 min (46,6 bis 55,5), dann 7,7 und 5,7
 Aus diesem Lauf gerechnet, wenn jemand sofort klickt, sobald eine Forschung bezahlbar ist: höchstens 139 Punkte, längstens 8 min ohne Neues. Mit 0,18 statt 0,2 Punkten je Sekunde aus der
   Denkerhütte 132 und auch 8 min, im ersten Lauf 281 statt 356 bei fast gleich langen Pausen. Weniger Punkte bringen also nichts, die Denkerhütte bleibt bei 0,2
+## dorf.gd, STUFE=Mittel RAID=tot DAUER=75 LEICHT=1 HZ=30, Welt 1, ein Lauf: der Gegner mit dem neuen Plan. Gewünscht: Zeitalter 2, 3, 4 nach 15 / 22 bis 28 / 36 bis 43 min
+Zeitalter 2, 3, 4, 5 nach 15,0 21,0 37,7 66,0 min. Angriffe 20:4(4) 25:6(6) 30:8(10) 34:10(15) 39:12(17) 43:12(20) 52:15(23) 58:16(24) 63:14(19) 71:14(17), in Klammern der Kampfwert (Kopf der Datei)
+  Vor dem Mittelalter 20:4(4) 24:6(6) 29:8(8) 34:10(11) 39:12(20) 44:14(18) 49:14(19) 54:13(16) 59:11(11): gleich stark, später etwas stärker, dafür liegen nach dem sechsten einmal 9 min Ruhe
+Burg ab Minute 44, zweiter Wachturm bis 50, Markt bis 55, Schreibstube bis 70. Kein Ritter und keine „Plattenrüstung“ in 75 Minuten: Er bekommt rund 2,7 Eisen je Minute. Nach jedem Angriff sind
+  zuerst wieder die drei Schwertkämpfer dran (je 8 Eisen, im Plan vor den Rittern zu 12), und ab Minute 58 liegen 25 Eisen für den Aufstieg zurück. Kein Fehler im Protokoll, niemand blieb hängen

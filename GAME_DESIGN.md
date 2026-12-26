@@ -665,15 +665,17 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - `guard` bei `attack`: So viele Soldaten bleiben bei jedem Angriff als Wache daheim, dazu der Anführer.
 - Ein Angriff dauert höchstens drei Pausen (`pause` bei `attack`). Danach kehrt er um: Ein einzelner Nachzügler darf nicht alle
   weiteren Angriffe aufhalten.
-- Gemessen (Modus Normal, Angreifer jedes Mal besiegt, mehrere Läufe): nach 20 Minuten 4 Keulenkämpfer, dann rund alle
-  5 Minuten ein Angriff mit zwei mehr, bis zu 14 nach etwa 45 Minuten. Mit dem ersten Eisen (Minute 34 bis 40) kommen Speerträger,
-  Schwertkämpfer und Bogenschützen dazu. Danach bremst das Eisen: bis Minute 65 sind es 9 bis 14. Pulverzeit nach 50 bis
-  65 Minuten; ab Minute 70 kommen 12 bis 19 auf einmal, meist mit 1 bis 4 Pistolenschützen. Bis zu Maschinengewehr und
-  Raketenwerfer kam es in 95 Minuten nie.
+- Gemessen (Modus Normal, Angreifer jedes Mal besiegt, zuletzt 75 Minuten in Welt 1): nach 20 Minuten 4 Keulenkämpfer, dann rund alle
+  5 Minuten ein Angriff mit zwei mehr, 12 bis 14 nach etwa 45 Minuten. Ab Minute 30 sind Speerträger dabei, ab Minute 34 bis zu drei
+  Schwertkämpfer. Danach bremst das Eisen: Bis Minute 71 kommen 14 bis 16 auf einmal, alle fünf bis neun Minuten. Mittelalter nach 38,
+  Pulverzeit nach 66 Minuten. Pistolenschützen waren bis dahin nicht dabei. Zu Maschinengewehr und Raketenwerfer kam es auch in
+  früheren Läufen über 95 Minuten nie.
 - Seit Etappe 7 erforscht er in der Bronze- und Eisenzeit auch „Baugerüst“, „Mauerwerk“ und „Vorarbeiter“, baut um Minute 20 einen Wachturm und in der
-  Eisenzeit zuerst den Rennofen. Im Mittelalter baut er ein Steinhaus und die Burg, wählt „Feldherren“, stellt bis zu vier Ritter auf und erforscht
-  „Plattenrüstung“. Auch Markt und Schreibstube stehen bei ihm. „Wächter“, Schleuderer, Bogen- und Armbrustschützen lässt er aus. Nachgemessen (Welt 1): Eisenzeit nach 27,5 Minuten,
-  die Angriffe bis Minute 45 sind gleich groß wie vorher.
+  Eisenzeit zuerst den Rennofen, dann ein Steinhaus. Im Mittelalter folgen „Feldherren“, um Minute 45 die Burg, ein zweiter Wachturm, der Markt und um
+  Minute 70 die Schreibstube. „Wächter“, Schleuderer, Bogen- und Armbrustschützen lässt er aus. Die Angriffe sind bis Minute 45 so
+  stark wie vor dem Mittelalter, danach etwas stärker.
+- Ritter und „Plattenrüstung“ stehen in seinem Plan, auf „Mittel“ kam es in 75 Minuten aber nicht dazu. Er bekommt nur knapp drei Eisen je Minute, nach jedem
+  Angriff bildet er zuerst die gefallenen Schwertkämpfer nach, und ab Minute 58 spart er für die Pulverzeit.
 - Probekämpfe: Den ersten Angriff schafft jede Klasse allein (der Baumeister mit zwei eigenen Keulenkämpfern). Ab etwa
   Minute 35 braucht man eigene Soldaten: rund halb so viele, wie Angreifer kommen, wenn sie so gut ausgerüstet sind wie seine.
   Gegen Schwertkämpfer heißt das eigene Schwertkämpfer, oder fast so viele Speerträger, wie er Leute schickt.
@@ -699,9 +701,10 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 | Ruhe nach einem Angriff | 6 min | 4 min | 6 min |
 | Bronzezeit frühestens nach | 30 min | 15 min | 12 min |
 | Gewollte Angreifer beim ersten Mal, dann jedes Mal mehr | 2, +1 | 4, +2 | 6, +3 |
-| Wirklich gekommen nach 30 / 45 / 60 min (er schickt nur, wen er übrig hat) | 2 / 3 / 6 | 8 / 14 / 11 | 12 / 18 / 24 |
+| Wirklich gekommen nach 30 / 45 / 60 min (er schickt nur, wen er übrig hat) | 2 / 3 / 6 | 8 / 12 / 16 | 12 / 18 / 24 |
 
-- Später (gemessen bis Minute 80 bis 120): auf „Leicht“ höchstens 9 Angreifer, auf „Mittel“ 12 bis 19, auf „Schwer“ 26 bis 30.
+- Später (gemessen bis Minute 80 bis 120): auf „Leicht“ höchstens 9 Angreifer, auf „Mittel“ 12 bis 19, auf „Schwer“ 26 bis 30. Mit dem Mittelalter ist bisher
+  nur „Mittel“ nachgemessen.
 - Probekämpfe auf „Schwer“: Den ersten Angriff (6 Keulenkämpfer) schaffen Magier und Schütze allein, die anderen mit zwei eigenen
   Keulenkämpfern, der Baumeister mit vier. Solange danach nur Keulenkämpfer kommen, braucht man rund zwei Drittel so viele eigene, der
   Baumeister etwas mehr. Ab etwa Minute 35 sind Speer- und Schwertkämpfer dabei. Dann braucht man selbst welche, gut halb so viele,

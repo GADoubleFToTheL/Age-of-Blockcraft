@@ -426,7 +426,8 @@ Stil: `tools/malen/STIL.md` (Häuser, Figuren), `STIL_BILDER.md` (Bilder). Alles
 |---|---|---|
 | **Eisen beim Gegner ist Glückssache.** Heute schwankt die Pulverzeit zwischen Minute 50 und 65, jetzt hängen zwei Aufstiege daran | Zeitalter 4 oder 5 kommt mehr als 10 Minuten später als im Plan | Eisen im Aufstieg senken, nichts schenken |
 | **Kampfwerte sind gerechnet, nicht gespielt.** Das Modell kennt keine Hügel, Bäume und Umwege | Ein fettes Feld in 5.3 kippt | eine Zahl je Paar, zuerst Leben |
-| **Punkte sind nie an einem gespielten Dorf gemessen.** Wer Rohstoffe langsamer heranschafft als angenommen, sammelt doch Punkte an | `SPIELER=1` über 150 | Rate der Denkerhütte |
+| **Punkte sind nie an einem gespielten Dorf gemessen.** Wer Rohstoffe langsamer heranschafft als angenommen, sammelt doch Punkte an | `SPIELER=1` über 150 | Rate der Denkerhütte. In Schritt 7 gemessen: Es fehlt Erz für den Aufstieg, eine kleinere Rate hilft da nicht (`tools/messen/messwerte.txt`) |
+| **Der Gegner kommt nie zu seinen Rittern.** In Schritt 7 gemessen (Mittel, 75 min): Die Burg steht ab Minute 45, aber alles Eisen geht in Schwertkämpfer und den Aufstieg | Kein Ritter in den Angriffen | Im Plan vor „Schwertkämpfer 3“ einen Ritter setzen, mit `"after"` 2700, also erst wenn die Burg steht, und neu messen |
 | Neun Fälle (drei Völker, drei Stufen) statt drei: viel Rechenzeit | – | „Leicht“ und „Schwer“ nur bis Minute 60 messen |
 | Umnummerieren trifft sechs Datendateien auf einmal | ein alter Stand zeigt das falsche Zeitalter | Schritt 1 vorher, `pulverzeit.sav` |
 
