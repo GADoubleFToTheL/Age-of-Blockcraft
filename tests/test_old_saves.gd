@@ -6,7 +6,7 @@ const WORLD: PackedScene = preload("res://scenes/world.tscn")
 const SAVES: String = "res://tests/saves"
 ## Bei diesem Schritt geht die Einführung weiter, sonst beim ersten. Wo 4 steht, hat das Dorf schon ein Lager, wo 2 steht, die Figur Holz.
 const FIRST_STEP: Dictionary = {"leute_warten.sav": 4, "mit_klasse_44min.sav": 4, "mit_pruefzahl.sav": 4, "mit_fackeln.sav": 2, "einfuehrung_fertig.sav": 11,
-	"haus_gedreht_gruppe.sav": 4, "gewonnen_mit_bilanz.sav": 4, "pulverzeit.sav": 4, "welt_ohne_pflanzen.sav": 4, "welt_mit_pflanzen.sav": 4}
+	"haus_gedreht_gruppe.sav": 4, "gewonnen_mit_bilanz.sav": 4, "pulverzeit.sav": 4, "welt_ohne_pflanzen.sav": 4, "welt_mit_pflanzen.sav": 4, "falkenleute.sav": 4}
 
 
 func before() -> void:

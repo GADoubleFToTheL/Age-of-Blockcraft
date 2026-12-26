@@ -6,7 +6,7 @@
 	},
 	"medium": {
 		"name": "Mittel",
-		"description": "Kein Angriff in den ersten {attack} Minuten. Den ersten schaffst du meist allein, später brauchst du eigene Soldaten. Die Bronzezeit erreicht der Gegner frühestens nach {bronze} Minuten.",
+		"description": "Kein Angriff in den ersten {attack} Minuten. Für den ersten reichen ein paar Soldaten, später brauchst du mehr. Die Bronzezeit erreicht der Gegner frühestens nach {bronze} Minuten.",
 		"factors": {}
 	},
 	"hard": {

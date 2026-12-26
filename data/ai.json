@@ -179,7 +179,7 @@
 			"color": "#8d8a96",
 			"cloth": "#34313a",
 			"hello": "Deine Nachbarn sind die Köhlerleute. Sie bleiben lange ruhig und kommen dann mit Schusswaffen: Greif früh an oder rüste dich.",
-			"attack": {"first_after": 1800, "growth": 3, "guard": 4, "pause": 300, "newest_first": true},
+			"attack": {"first_after": 1800, "growth": 3, "guard": 4, "pause": 300, "newest_from_age": 5},
 			"plan": [
 				{ "build": "storehouse", "count": 2 },
 				{ "build": "hut" },

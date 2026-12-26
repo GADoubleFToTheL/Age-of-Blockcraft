@@ -592,6 +592,7 @@ func _check_ai(ai: Dictionary) -> void:
 	var attack: Dictionary = ai.get("attack", {})
 	for key: String in ["first_after", "size", "pause", "defend_radius"]:
 		assert_float(float(attack.get(key, 0.0))).override_failure_message("%s, attack: '%s' fehlt" % [ai["name"], key]).is_greater(0.0)
+	assert_int(int(attack.get("newest_from_age", 1))).override_failure_message(plan + "das Zeitalter aus 'newest_from_age' erreicht er nie").is_less_equal(age)
 	assert_float(float(ai.get("think_seconds", 0.0))).is_greater(0.0)
 	var leader: Dictionary = units.get(String(ai["leader"]["unit"]), {})
 	assert_bool(bool(leader.get("leader", false))).is_true()  # sonst käme alle 30 Sekunden noch einer dazu

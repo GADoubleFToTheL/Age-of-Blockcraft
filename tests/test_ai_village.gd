@@ -670,10 +670,12 @@ func test_brain_replaces_lost_gatherers() -> void:
 	village.enemies.clear()
 
 
-## Ohne "newest_first" ziehen die Ältesten los, und die Neuen halten Wache.
+## Es ziehen die Ältesten los, ab dem Zeitalter "newest_from_age" die Neuesten. Die anderen halten Wache.
 func test_brain_keeps_a_guard_at_home() -> void:
-	for newest: bool in [false, true]:
-		var ai: AiVillage = _brain([], {"first_after": 100.0, "size": 3, "guard": 2, "defend_radius": 30.0, "newest_first": newest})
+	for attack: Dictionary in [{}, {"newest_from_age": 2.0}, {"newest_from_age": 1.0}]:  # das Dorf ist in Zeitalter 1
+		var newest: bool = attack.get("newest_from_age", 0.0) == 1.0
+		attack.merge({"first_after": 100.0, "size": 3, "guard": 2, "defend_radius": 30.0})
+		var ai: AiVillage = _brain([], attack)
 		var player_village := Village.new(10)
 		ai.village.enemies = [player_village]
 		_building(player_village, "hut", Vector3i(200, 0, 0))
