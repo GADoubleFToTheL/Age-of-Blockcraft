@@ -679,7 +679,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
   Gegend und dasselbe Volk. Wählen kann man es nicht: Der alte Plan soll in der nächsten Partie nicht mehr passen.
 - Nur im Modus „Schnell“ sind es immer die Eberleute (`"nation"` in `data/modes.json`): Er endet nach einer Viertelstunde, und so früh greift von den dreien nur
   dieses Volk an.
-- 90 Sekunden nach Beginn stellt es sich einmal vor (`"hello"`), für zehn Sekunden und nie neben einer anderen großen Meldung. Nach dem Laden nicht noch einmal.
+- 90 Sekunden nach Beginn stellt es sich einmal vor (`"hello"`), für zehn Sekunden und nie neben einer anderen großen Meldung. Nach dem Laden nur, wenn davor gespeichert wurde.
   Sein Name steht oben links bei der Entfernung und in den Meldungen zum Großen Portal. Überall sonst heißt es „der Gegner“, das passt für alle.
 - Die Regeln sind für alle gleich, und geschenkt bekommt keines etwas. Anders sind nur Farbe, Plan und die Angriffe:
 
@@ -720,7 +720,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist oder das eigene Große Portal fünf Minuten stand (siehe 5). Niederlage, wenn alle eigenen
   Lager zerstört sind oder das Portal des Gegners so lange stand. Das Fenster dazu kommt
   erst, wenn man das Lager einstürzen oder das Portal aufflammen sah, und zieht Bilanz:
-  Spielzeit, Zeitalter, besiegte Gegner (egal, wer sie besiegt hat), selbst abgebaute Blöcke, Klasse und Stufe, Stärke des Gegners, verlorene Leute
+  Spielzeit, Zeitalter, besiegte Gegner (egal, wer sie besiegt hat), selbst abgebaute Blöcke, Klasse und Stufe, Name und Stärke des Gegners, verlorene Leute
   (die Figur zählt nicht). Das Spiel merkt sich, mit welcher Klasse man auf welchem Schwierigkeitsgrad schon gewonnen hat. Es zählt der leichteste, auf dem die
   Partie lief, sonst stellte man kurz vor dem Sieg auf „Schwer“. „Noch eine Partie auf Schwer“ geht gleich weiter: derselbe Modus, nach einem Sieg der
   nächste Schwierigkeitsgrad, nach einer Niederlage derselbe. Vorher wird gespeichert, danach wählt man nur noch die Klasse. Wer lieber weiterspielt, hat

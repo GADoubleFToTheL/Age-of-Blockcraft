@@ -48,7 +48,7 @@ func test_every_window_fits_the_smallest_screen(language: String, _test_paramete
 	hud.show_village(village)
 	hud.end_window.show_result("won", "Das Hauptlager des Gegners ist zerstört.", [
 		[["Spielzeit", "101 Std 23 min"], ["Zeitalter", "Schwarzpulverzeit"], ["Besiegte Gegner", "1054"], ["Abgebaute Blöcke", "124000"]],
-		[["Klasse", "Baumeister, Stufe 10"], ["Gegner", "Schwer"], ["Verlorene Leute", "1012"]]],
+		[["Klasse", "Baumeister, Stufe 10"], ["Gegner", "Köhlerleute, Schwer"], ["Verlorene Leute", "1012"]]],
 		"Gegner, Leute und Blöcke zählen erst seit dem Laden in dieser Version.\nGewertet wird der leichteste Schwierigkeitsgrad dieser Partie.",
 		["Noch eine Partie auf Schwer", "Schnell, Gegner: Schwer · Dieses Spiel bleibt gespeichert"])
 	for window: Control in [hud.inventory_window, hud.research_tree, hud.magic_tree, hud.enchant_window, hud.stock_window,

@@ -196,7 +196,7 @@ class Driver extends "res://_schau/helfer.gd":
 				raids += 1; start = ai._time
 				print("> %5.1f min  ANGRIFF %d  gewollt %d  zieht los: %s   daheim: %s" % [ai._time / 60.0, raids, ai._attack_size, _kurz(_count(en.raid, "unit_id")), _kurz(_count(en.units.filter(func(u): return u.can_fight() and not u in en.raid), "unit_id"))])
 			war = ai._raiding
-			if ai._raiding and art == "tot":
+			if ai._raiding and art == "tot" and b != null:  # mit SPIELER=1 zieht das eigene Dorf los, wenn das Portal des Gegners läuft
 				for s: Variant in en.raid.duplicate():
 					if Combat.is_alive(s) and s.global_position.distance_to(b.global_position) < 24.0: s.take_damage(99999.0)
 					elif Combat.is_alive(s) and ai._time - start > 150.0:

@@ -92,6 +92,7 @@ func test_the_end_shows_what_happened() -> void:
 	_world.free()
 
 	_start(true)
+	assert_str(_world._hello).is_empty()  # vorgestellt hat sich der Gegner in der zweiten Minute, nicht noch einmal nach dem Laden
 	own = _world._village
 	for unit: Villager in own.enemies[0].people().slice(-2):
 		unit.take_damage(9999.0)
@@ -100,7 +101,7 @@ func test_the_end_shows_what_happened() -> void:
 	var level: int = _world._player.hero.age
 	assert_int(level).is_greater(1)
 	assert_dict(_shown()).is_equal({"Spielzeit": "1 Std 23 min", "Zeitalter": "Bronzezeit", "Besiegte Gegner": "3", "Abgebaute Blöcke": "5",
-		"Klasse": "Magier, Stufe %d" % level, "Gegner": "Mittel", "Verlorene Leute": "2", "note": "", "button": "Speichern und zum Startbildschirm"})
+		"Klasse": "Magier, Stufe %d" % level, "Gegner": "Eberleute, Mittel", "Verlorene Leute": "2", "note": "", "button": "Speichern und zum Startbildschirm"})
 	assert_dict(Wins.all()).is_equal({"mage": ["medium"]})
 	assert_bool(await _world.save_game()).is_true()
 	_world.free()
@@ -167,7 +168,7 @@ func test_the_easiest_grade_of_the_game_counts() -> void:
 	assert_str(GameSession.difficulty_id).is_equal("hard")
 	_world._enemy_main_destroyed = true
 	_world._check_end()
-	assert_str(_shown()["Gegner"]).is_equal("Mittel")
+	assert_str(_shown()["Gegner"]).is_equal("Eberleute, Mittel")
 	assert_str(_shown()["note"]).is_equal("Gewertet wird der leichteste Schwierigkeitsgrad dieser Partie.")
 	assert_dict(Wins.all()).is_equal({"mage": ["medium"]})
 	menu = _world._player._hud.pause_menu
