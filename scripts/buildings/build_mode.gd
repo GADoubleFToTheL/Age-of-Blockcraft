@@ -114,6 +114,26 @@ static func wall_foot(pointed: Vector3i, turn: int, world: WorldAccess) -> Vecto
 	return pointed
 
 
+## So herum gehört das Tor in die Mauer, auf die man zeigt: Quer zu ihr stünde es obenauf.
+static func turn_into_wall(pointed: Vector3i, turn: int, world: WorldAccess) -> int:
+	return (turn + 1) % 4 if wall_foot(pointed, turn + 1, world).y < wall_foot(pointed, turn, world).y else turn
+
+
+## Kann man vor und hinter jeder Spalte des Durchgangs stehen, höchstens eine Stufe höher oder tiefer? Sonst wäre es ein Tor, durch das niemand kommt:
+## obenauf, in einer Ecke, in einer dicken Mauer, vor einer Hauswand. houses: Spalten mit Gebäuden (Building.blocked_columns).
+static func leads_through(origin: Vector3i, size: Vector3i, passage: Array, world: WorldAccess, houses: Dictionary) -> bool:
+	var along: Vector3i = Vector3i.RIGHT if size.x > size.z else Vector3i.BACK
+	var across: Vector3i = Vector3i.BACK if size.x > size.z else Vector3i.RIGHT
+	for i: int in range(int(passage[0]), int(passage[-1]) + 1):
+		for side: Vector3i in [across, -across]:
+			var cell: Vector3i = origin + along * i + side
+			if houses.has(Vector2i(cell.x, cell.z)) or not [0, 1, -1].any(func(step: int) -> bool:
+					var feet: Vector3i = cell + Vector3i.UP * step
+					return world.is_solid(feet + Vector3i.DOWN) and not world.is_solid(feet) and not world.is_solid(feet + Vector3i.UP)):
+				return false
+	return true
+
+
 ## Blöcke, die frei werden: das Gebäude selbst und eine Lage Luft darüber.
 static func cells_to_clear(origin: Vector3i, size: Vector3i) -> Array[Vector3i]:
 	return _cells(origin, Vector3i(size.x, size.y + 1, size.z))
@@ -168,6 +188,9 @@ func _process(_delta: float) -> void:
 	if hit == null:
 		_problem = MapView.TOO_FAR if _map_view.active else "Zeig auf den Boden"
 	else:
+		if data.has("passage"):
+			_turn = turn_into_wall(hit.position, _turn, _world)
+			size = Building.size_of(data, _turn)
 		_origin = footprint_origin(wall_foot(hit.position, _turn, _world) if data.has("passage") else hit.position, size)
 		_ghost.position = Vector3(_origin) + Vector3(size) / 2.0
 		_ghost.rotation_degrees.y = 90.0 * _turn
@@ -225,7 +248,11 @@ func _find_problem(data: Dictionary, size: Vector3i) -> String:
 		return missing_text(lacking, _items)
 	if edit_area(_origin, size).intersects(_player.get_body_aabb()):
 		return "Du stehst im Weg"
-	return site_problem(_origin, size, _village, _world)
+	var problem: String = site_problem(_origin, size, _village, _world)
+	if problem.is_empty() and data.has("passage") \
+			and not leads_through(_origin, size, data["passage"], _world, Building.blocked_columns(_village.all_buildings(), _village)):
+		return "Hier kommt niemand durch: Davor und dahinter muss freier Boden sein"
+	return problem
 
 
 ## Was dem Bauplatz im Weg ist (Einheiten und Gebäude aller Völker, ungeladenes Gelände, ein See); leer = frei.
@@ -263,7 +290,7 @@ static func place(id: String, data: Dictionary, origin: Vector3i, village: Villa
 		for cell: Vector3i in cells_to_fill(origin, size, FILL_DEPTH):
 			if not world.is_solid(cell):
 				world.set_block(cell, String(data.get("foundation", "")))
-		for cell: Vector3i in cells_to_clear(origin, size):
+		for cell: Vector3i in _cells(origin, size) if data.has("passage") else cells_to_clear(origin, size):  # über einem Tor geht die Mauer weiter
 			world.remove(cell)
 	var building: Building = BUILDING_SCENE.instantiate()
 	root.add_child(building)

@@ -235,14 +235,16 @@ TOR (neu)
 Mit "Mauerwerk" kommt auch das Tor: 30 Holz und 40 Stein. Damit lohnt sich zum
 ersten Mal eine Mauer ums Dorf.
 - Die Mauer setzt du selbst aus Blöcken, am schönsten drei oder vier hoch. Das
-  Tor kannst du auch später in die fertige Mauer bauen: Zeig einfach auf sie
-  und dreh es mit Y, bis es darin steht.
+  Tor kannst du auch später in die fertige Mauer bauen: Zeig einfach auf sie,
+  es dreht sich von selbst hinein. Bleibt es rot, käme dort niemand hindurch.
 - Eine Baustelle ist für alle zu. Mach deine Mauer deshalb erst ganz dicht, wenn
   das Tor fertig ist: Wer draußen steht, gräbt sich sonst herein.
 - Du und deine Leute kommen durch, es geht von selbst auf und wieder zu. Für
   alle anderen ist es eine Wand.
 - Deine Sammler laufen durch das Tor, auch wenn es auf der anderen Seite liegt.
-  Bisher haben sie sich durch deine Mauer gegraben.
+  Was du von Hand gesetzt hast, lassen sie stehen, auch Holz und Stein in einem
+  Graben. Nur Mauern in alten Spielständen kennen sie dort nicht: Setz sie
+  einmal neu.
 - Angreifer schlagen darauf ein oder graben sich durch die Mauer. Beides dauert,
   und so lange schießt dein Wachturm.
 

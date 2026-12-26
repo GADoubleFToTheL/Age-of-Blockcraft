@@ -423,14 +423,28 @@ func test_the_evening_tells_about_torches() -> void:
 	research.researched.erase("fire")
 
 
-func test_torches_come_back_after_loading() -> void:
+## Auch tief im Boden weiß die Welt, was die Figur gesetzt hat, z. B. die Mauer im Graben: Ihre Leute graben es nicht weg. Eine Fackel ist keine Mauer.
+## Beides gilt nach dem Laden weiter.
+func test_torches_and_walls_come_back_after_loading() -> void:
 	var cell: Vector3i = _feet + Vector3i(1, 0, -2)
+	var wall: Vector3i = _feet + Vector3i(-1, -1, -2)
+	assert_int(_access.generator.get_height(wall.x, wall.z)).is_greater_equal(wall.y)
+	assert_bool(_access.is_built(wall)).is_false()
 	_access.place(cell, "torch")
+	_access.place(wall, "stone")
+	_access.place(wall + Vector3i.LEFT, "stone")
+	_access.set_block(wall + Vector3i.LEFT, "dirt")  # nicht mehr der Stein der Figur
+	var built: Callable = func(access: WorldAccess) -> Array:
+		return [cell, wall, wall + Vector3i.LEFT].map(access.is_built)
+	assert_array(built.call(_access)).is_equal([false, true, false])
 	assert_bool(await _world.save_game()).is_true()
 	var loaded: Node = await _start(true)
+	assert_array(built.call(loaded._world_access)).is_equal([false, true, false])
+	assert_dict(loaded._world_access.by_hand).is_equal({cell: true, wall: true})
 	assert_dict(loaded._lights.torches).is_equal({cell: "torch"})
 	assert_array(loaded._lights.find_children("*", "OmniLight3D", true, false)).has_size(1)
 	assert_str(loaded._world_access.block_at(cell)).is_equal("torch")
 	loaded._world_access.remove(cell)
 	assert_dict(loaded._lights.torches).is_empty()
+	assert_dict(loaded._world_access.by_hand).is_equal({wall: true})
 	loaded.free()

@@ -228,7 +228,7 @@ Punkte sind knapp, man muss sich entscheiden: Sie kommen aus Zeit und aus Taten,
 **Eins von beiden:** An drei Stellen wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (Denkerhütte und Schreibstube bringen
 ein Drittel mehr Punkte, gut für Magie) oder **Vorarbeiter** (alle bauen 25 % schneller ab, die Leute laufen 10 % schneller, gut für ein großes Heer).
 In der Eisenzeit sind es **Wächter** (Türme und Burg machen 50 % mehr Schaden, alle Gebäude halten 50 % mehr aus, gut für den, der sich daheim verteidigt) oder
-**Feldherren** (Soldaten und Figur machen 20 % mehr Schaden, gut für den, der angreift). „Wächter“ gilt sofort auch für Häuser, die schon stehen. Ihre
+**Feldherren** (Soldaten und Figur machen 20 % mehr Schaden, die Figur mit jeder Waffe und jeder Fähigkeit, gut für den, der angreift). „Wächter“ gilt sofort auch für Häuser, die schon stehen. Ihre
 Lebenszahl bleibt, es geht nur weniger davon weg.
 „Schreiber“ ist billig (50 Punkte) und hat sie nach gut zwölf Minuten wieder hereingeholt, „Vorarbeiter“ wirkt stärker und kostet 90.
 Beide Kacheln stehen direkt untereinander, auf der Fuge sitzt das Schild „oder“. Der erste Klick fragt nach („Noch einmal klicken: … gilt für immer,
@@ -576,14 +576,17 @@ Kommt ein Angriff, während man im Stollen ist, soll zu Hause jemand aufpassen, 
 Eine Mauer um das Dorf nützte bisher nichts, sie sperrte die eigenen Leute aus. Dafür gibt es das Tor (`gate`), auch aus „Mauerwerk“:
 
 - **Was es ist:** zwei Pfeiler, ein Dach und zwei Flügel, vier Blöcke breit, der Durchgang zwei breit und drei hoch. 30 Holz und 40 Stein, kein Platz im
-  Dorf. Die Mauer daneben setzt der Spieler selbst aus Blöcken. Zeigt er auf eine fertige Mauer, setzt sich das Tor
-  hinein, nicht obenauf.
+  Dorf. Die Mauer daneben setzt der Spieler selbst aus Blöcken. Zeigt er auf eine fertige Mauer, dreht sich das Tor von selbst richtig und setzt sich
+  hinein, nicht obenauf. Eine höhere Mauer geht darüber weiter. Wo niemand hindurchkäme (in einer Ecke, in einer dicken Mauer, vor einer Hauswand),
+  lässt es sich nicht setzen, und das Spiel sagt, warum.
 - **Wer hindurchkommt:** die Figur und ihre Leute, in beide Richtungen und auch mehrere zugleich. Für alle anderen Völker ist es eine Wand. Als Baustelle
   ist es für jeden zu. Ist die Mauer dann schon dicht, graben sich die eigenen Leute wie früher hindurch.
 - **Flügel:** Sie gehen auf, wenn jemand vom eigenen Volk näher als drei Blöcke kommt, und eine Sekunde nach dem Letzten wieder zu, beides knarrt. Stehen
   Gegner davor, bleiben sie zu, bis jemand schon fast darin steht. Die Flügel sind nur zu sehen: Es klemmt niemand darin fest, auch nicht, wenn das Tor
   fällt, während er im Durchgang steht.
 - **Wege:** Wer hinter einer Mauer arbeitet, läuft durch das Tor, auch wenn es auf der anderen Seite liegt, und gräbt sich nicht mehr durch die eigene Mauer.
+- **Gesetztes bleibt stehen:** Beim Arbeiten rührt niemand aus dem Dorf einen Block an, den der Spieler gesetzt hat: nicht den Stein der Mauer in einem Graben
+  und nicht den Stamm einer Palisade, auch wenn dort früher ein Baum stand.
 - **Angreifer** schlagen auf das Tor ein (600 Leben), wenn es ihr nächstes Ziel ist, sonst graben sie sich wie bisher durch die Mauer.
 - Das Gegner-Volk kann es bauen, hat es aber nicht in seinem Plan: Es setzt keine Mauern, da stünde es allein auf der Wiese.
 

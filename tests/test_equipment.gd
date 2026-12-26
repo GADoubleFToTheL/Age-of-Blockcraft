@@ -39,6 +39,14 @@ func test_sword_in_hand_does_not_change_mining() -> void:
 	assert_float(_stat("damage", 1.0)).is_equal_approx(5.0, 0.0001)
 
 
+## „20 % mehr Schaden“ gilt für den ganzen Schlag mit dem Schwert, nicht nur für die bloße Faust.
+func test_research_makes_the_whole_strike_stronger() -> void:
+	_inventory.add("bronze_sword", 1)
+	var before: float = _stat("damage", 2.0)
+	_research.researched["warlords"] = true
+	assert_float(_stat("damage", 2.0)).is_equal_approx(before * 1.2, 0.0001)
+
+
 func test_armor_only_counts_in_armor_slot() -> void:
 	_inventory.add("bronze_armor", 1)  # in der Hand: zählt nicht
 	assert_float(_stat("armor", 0.0)).is_equal(0.0)

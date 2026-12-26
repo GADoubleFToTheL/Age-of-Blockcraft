@@ -264,7 +264,7 @@ static func regenerated(current: float, maximum: float, since_hit: float, delay:
 	return current if since_hit < delay else minf(maximum, current + rate * delta)
 
 
-## Wert der Figur (z. B. "mining_speed"): Grundwert, dann Forschung des Dorfes, getragene Ausrüstung, Klasse und zuletzt
+## Wert der Figur (z. B. "mining_speed"): Grundwert, dann getragene Ausrüstung, Forschung des Dorfes, Klasse und zuletzt
 ## die Wirkungen auf Zeit.
 ## with_held = false: ohne das Stück in der Hand (siehe Equipment.worn_effects).
 func stat(stat_name: String, base: float, with_held: bool = true) -> float:

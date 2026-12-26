@@ -134,6 +134,19 @@ func test_they_appear_on_time_and_never_two_at_once() -> void:
 	assert_dict(finds.state["band"]["left"]).is_equal(_config["finds"]["band"]["guards"])
 
 
+## Ein eben gemeldetes Lager geht oben links vor, auch wenn ein früheres näher liegt: Sonst erführe man nicht, wo es ist. Danach zählt wieder das nächste.
+func test_a_new_find_is_shown_first() -> void:
+	var finds: Finds = _finds_in(_land(7))
+	_run(finds, 2)
+	var camps: Array = finds._camps.values()
+	assert_object(finds.nearest(camps[0].position)).is_same(camps[1])
+	finds.state[finds.state.keys()[1]]["open"] = true
+	assert_object(finds.nearest(camps[1].position)).is_same(camps[0])  # schon geholt
+	finds.state[finds.state.keys()[1]]["open"] = false
+	finds.tick(Finds.PAUSE - Finds.REST, 0.0)
+	assert_object(finds.nearest(camps[0].position)).is_same(camps[0])
+
+
 ## Ohne Gegner gibt es dieselben Funde, aber keine Räuber, und davon ist auch nicht die Rede.
 func test_a_peaceful_world_has_no_robbers() -> void:
 	var finds: Finds = _finds_in(_land(7), _village(true))
@@ -611,9 +624,14 @@ func test_soldiers_are_sent_against_robbers() -> void:
 	player._set_map_view(true)
 	map._place_camera()
 	map._select([soldier] as Array[Villager])
-	var mouse: Vector2 = get_viewport().get_mouse_position()
-	guard.global_position = map._camera.project_ray_origin(mouse) + map._camera.project_ray_normal(mouse) * 5.0 + Vector3.DOWN * 0.9
-	map._command()
+	var send_to: Callable = func(place: Vector3) -> void:
+		guard.global_position = place
+		map._camera.global_position = place + Vector3.UP * 0.9 - map._camera.project_ray_normal(get_viewport().get_mouse_position()) * 3.0
+		map._command()
+	send_to.call(soldier.global_position + Vector3(500, 0, 0))  # dorthin trägt der Boden nicht
+	assert_object(soldier.foe()).is_null()
+	assert_str(player._hud._hint.text).is_equal(MapView.TOO_FAR)
+	send_to.call(soldier.global_position + Vector3(2, 0, 0))
 	assert_object(soldier.foe()).is_same(guard)
 
 
