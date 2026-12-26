@@ -658,6 +658,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 | Was dagegen hilft | Türme und Schützen | Rüstung und schnelle Leute | früh angreifen oder sich rüsten |
 | Erster Angriff auf „Mittel“ | 20 min, 4 Leute | 26 min, 5 Leute | 30 min, 4 Leute |
 | Größer um, Pause, Wache daheim | 2, 4 min, 3 | 2, 4:20 min, 4 | 3, 5 min, 4 |
+| Es ziehen los | die ältesten Soldaten | die ältesten Soldaten | die neuesten Soldaten |
 | Soldaten am Ende (höchstens) | 12 Keulen, 6 Speere, 5 Schwerter, 4 Ritter, 3 Raketen | 8 Bögen, 7 Armbrüste, 5 Schleudern, 4 Keulen, 3 Maschinengewehre, 2 Ritter | 8 Pistolen, 6 Keulen, 5 Maschinengewehre, 4 Raketen, 4 Ritter, 3 Speere |
 | Türme | 2 Wachtürme, Burg | 4 Wachtürme, Burg | 1 Wachturm, Burg |
 | Eins von beiden | Vorarbeiter, Feldherren, Rekruten | Schreiber, Wächter, Garde | Schreiber, Feldherren, Garde |
@@ -706,7 +707,8 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - `after` an einem Schritt im Plan: vorher (Sekunden seit dem Start) ist er nicht dran. Damit kommt der Gegner nicht vor Minute 15
   in die Bronzezeit, nicht vor Minute 36 ins Mittelalter und spart erst ab Minute 58 für die Pulverzeit. Die Spielmodi ändern diese Zeiten nicht, der
   Schwierigkeitsgrad schon.
-- `guard` bei `attack`: So viele Soldaten bleiben bei jedem Angriff als Wache daheim, dazu der Anführer.
+- `guard` bei `attack`: So viele Soldaten bleiben bei jedem Angriff als Wache daheim, dazu der Anführer. Los ziehen die, die am längsten da sind, mit
+  `newest_first` die neuesten (Köhlerleute): Sonst stünden ihre ersten Pistolenschützen einen Angriff lang nur Wache.
 - Ein Angriff dauert höchstens drei Pausen (`pause` bei `attack`). Danach kehrt er um: Ein einzelner Nachzügler darf nicht alle
   weiteren Angriffe aufhalten.
 - Gemessen (Modus Normal, Angreifer jedes Mal besiegt, mehrere Läufe): nach 20 Minuten 4 Keulenkämpfer, dann rund alle
@@ -721,7 +723,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - Probekämpfe: Den ersten Angriff schafft jede Klasse allein (der Baumeister mit zwei eigenen Keulenkämpfern). Ab etwa
   Minute 35 braucht man eigene Soldaten: rund halb so viele, wie Angreifer kommen, wenn sie so gut ausgerüstet sind wie seine.
   Gegen Schwertkämpfer heißt das eigene Schwertkämpfer, oder fast so viele Speerträger, wie er Leute schickt.
-- Stellschrauben: `attack` (`size` erster Angriff, `growth` Zuwachs je Angriff, `guard`, `pause`), die Stückzahlen und `after`
+- Stellschrauben: `attack` (`size` erster Angriff, `growth` Zuwachs je Angriff, `guard`, `pause`, `newest_first`), die Stückzahlen und `after`
   im `plan`, `help_per_minute` (Geschenke) – alles in `data/ai.json`.
 - Warnung: Zieht ein Angriff los, läutet einmal die Alarmglocke. Dazu steht oben in Rot, wie viele Angreifer noch leben und wo der
   nächste ist („Angriff! 9 Soldaten, 153 Blöcke, vorne“), auch über offenen Fenstern und in der Karte (dort ab der Bildmitte

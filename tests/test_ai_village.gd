@@ -670,22 +670,24 @@ func test_brain_replaces_lost_gatherers() -> void:
 	village.enemies.clear()
 
 
+## Ohne "newest_first" ziehen die Ältesten los, und die Neuen halten Wache.
 func test_brain_keeps_a_guard_at_home() -> void:
-	var ai: AiVillage = _brain([], {"first_after": 100.0, "size": 3, "guard": 2, "defend_radius": 30.0})
-	var player_village := Village.new(10)
-	ai.village.enemies = [player_village]
-	_building(player_village, "hut", Vector3i(200, 0, 0))
-	var soldiers: Array[Villager] = []
-	for i: int in 2:
-		soldiers.append(_soldier(ai.village, Vector3(5 + i, 0, 5)))
-	ai._time = 100.0
-	ai.think()
-	assert_array(ai.village.raid).is_empty()  # nur die Wache ist da: niemand zieht los
-	for i: int in 2:
-		soldiers.append(_soldier(ai.village, Vector3(5 + i, 0, 8)))
-	ai.think()
-	assert_array(soldiers.map(func(s: Villager) -> bool: return s.is_attacking())).is_equal([true, true, false, false])
-	ai.village.enemies.clear()
+	for newest: bool in [false, true]:
+		var ai: AiVillage = _brain([], {"first_after": 100.0, "size": 3, "guard": 2, "defend_radius": 30.0, "newest_first": newest})
+		var player_village := Village.new(10)
+		ai.village.enemies = [player_village]
+		_building(player_village, "hut", Vector3i(200, 0, 0))
+		var soldiers: Array[Villager] = []
+		for i: int in 2:
+			soldiers.append(_soldier(ai.village, Vector3(5 + i, 0, 5)))
+		ai._time = 100.0
+		ai.think()
+		assert_array(ai.village.raid).is_empty()  # nur die Wache ist da: niemand zieht los
+		for i: int in 2:
+			soldiers.append(_soldier(ai.village, Vector3(5 + i, 0, 8)))
+		ai.think()
+		assert_array(soldiers.map(func(s: Villager) -> bool: return s.is_attacking())).is_equal([not newest, not newest, newest, newest])
+		ai.village.enemies.clear()
 
 
 func test_brain_waits_one_pause_for_more_soldiers_then_goes_anyway() -> void:

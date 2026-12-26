@@ -524,7 +524,8 @@ func _command_soldiers(more_coming: bool) -> void:
 	var first: Node3D = Combat.nearest(buildings if not buildings.is_empty() else foes, center, INF)
 	if first == null:
 		return
-	village.raid.assign(home.slice(0, size))
+	# Vorn stehen die Ältesten. Ziehen immer sie los, hält die beste neue Waffe erst einmal daheim Wache.
+	village.raid.assign(home.slice(-size) if _attack.get("newest_first", false) else home.slice(0, size))
 	_raiding = true
 	_next_attack = _raid_end()
 	for soldier: Villager in village.raid:
