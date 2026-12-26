@@ -8,17 +8,20 @@ const SOLDIER: Dictionary = {"health": 40.0, "damage": 4.0, "sight": 12.0}
 const FRAME: float = 1.0 / 60.0
 
 
-## Ebene Erde unter Höhe 0, sonst nur eine Wand. Merkt sich, wie oft jemand Ausschau hält und welche Blöcke fehlen.
+## Ebene Erde unter Höhe 0, sonst nur eine Wand (mit leafy aus Laub). Merkt sich, wie oft jemand Ausschau hält und welche Blöcke fehlen.
 class WallWorld extends WorldAccess:
 	var wall := AABB()
+	var leafy: bool = false
 	var looks: int = 0
 	var dug: Array[Vector3i] = []
 
 	func _init(terrain: VoxelTerrain) -> void:
 		super(terrain, null, {}, WorldGenerator.new())
 
-	func raycast(from: Vector3, direction: Vector3, max_distance: float, _through_trees: bool = false) -> VoxelRaycastResult:
+	func raycast(from: Vector3, direction: Vector3, max_distance: float, through_trees: bool = false) -> VoxelRaycastResult:
 		looks += 1
+		if leafy and through_trees:
+			return null
 		return VoxelRaycastResult.new() if wall.has_volume() and wall.intersects_segment(from, from + direction * max_distance) != null else null
 
 	func block_at(pos: Vector3i) -> String:
@@ -127,6 +130,15 @@ func test_the_tower_shoots_neither_through_blocks_nor_out_of_range_nor_as_a_site
 	near.global_position.x = 2.5  # vor den Hügel gekommen
 	_watch(tower, 1.0)
 	assert_float(near.health).is_equal(35.0)
+
+
+## Vorher schlug ein Mann unter einem einzigen Laubblock die ganze Burg ein, und sie schoss nie auf ihn.
+func test_leaves_do_not_hide_an_attacker_from_the_tower() -> void:
+	_world.wall = AABB(Vector3(-4, 0, -9), Vector3(1, 9, 18))
+	_world.leafy = true
+	var foe: Villager = _attacker(Vector3(-8, 0, 1))
+	_watch(_tower(), 1.0)
+	assert_float(foe.health).is_equal(35.0)
 
 
 ## Der Pfeil kommt vom Wächter in der Krone, egal wie der Turm steht. Ein Block vor der Krone macht den Turm nicht blind.
