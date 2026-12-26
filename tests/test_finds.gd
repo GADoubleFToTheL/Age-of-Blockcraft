@@ -616,9 +616,10 @@ func test_soldiers_are_sent_against_robbers() -> void:
 	player._camera.look_at(guard.global_position + Vector3.UP * 0.9)
 	assert_object(player._interaction.pointed_foe(40.0)).is_same(guard)
 	var soldier: Villager = world._add_unit(world._village, "clubman", "", player.global_position)
+	soldier.set_physics_process(false)  # sonst sieht er den Räuber beim Warten von selbst
 	for i: int in 900:
-		if world._world_access.has_collision(Vector3i(soldier.global_position.floor())):  # vorher heißt es „zu weit weg“
-			break
+		if [0, 2].all(func(east: int) -> bool: return world._world_access.has_collision(Vector3i(soldier.global_position.floor()) + Vector3i(east, 0, 0))):
+			break  # vorher heißt es „zu weit weg“
 		await get_tree().process_frame
 	var map: MapView = player._map_view
 	player._set_map_view(true)

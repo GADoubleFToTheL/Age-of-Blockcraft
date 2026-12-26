@@ -107,7 +107,7 @@
 		"points": 50,
 		"cost": { "wood": 15, "stone": 40 },
 		"requires": [],
-		"description": "Schleuderer kosten fast nur Stein.",
+		"description": "Schleuderer treffen von weitem und kosten fast nur Stein.",
 		"effects": []
 	},
 	"masonry": {

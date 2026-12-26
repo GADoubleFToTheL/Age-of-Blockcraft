@@ -429,13 +429,13 @@ func _place_selected() -> void:
 	var hit: VoxelRaycastResult = pointed_voxel(-1.0, true)
 	var solid: bool = _blocks[block_name].get("solid", true)
 	var cell: Vector3i = NO_CELL if hit == null else hit.position if world.is_flora(hit.position) else hit.previous_position  # auf Gras gesetzt, ersetzt er es
-	if not solid and pointed_thing(hit) is Building:
-		_refuse(NEEDS_FLOOR % _items[slot["item"]]["name"])
+	if pointed_thing(hit) is Building:
+		_refuse("Hier steht schon etwas" if solid else NEEDS_FLOOR % _items[slot["item"]]["name"])
 		return
 	if hit == null or pointed_thing(hit) != null or world.is_torch(hit.position) or world.is_torch(cell) \
 			or (solid and block_overlaps_body(cell, _player.get_body_aabb())):
 		Sounds.ui("denied")
-		return  # nichts im Blick, ein Gebäude, ein Feind oder eine Fackel steht davor, oder die Figur steht selbst dort
+		return  # nichts im Blick, ein Feind oder eine Fackel steht davor, oder die Figur steht selbst dort
 	if not solid:
 		var foot: Variant = foot_below(cell, world, _items)
 		if foot == null:

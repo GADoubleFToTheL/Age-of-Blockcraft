@@ -290,8 +290,13 @@ static func place(id: String, data: Dictionary, origin: Vector3i, village: Villa
 		for cell: Vector3i in cells_to_fill(origin, size, FILL_DEPTH):
 			if not world.is_solid(cell):
 				world.set_block(cell, String(data.get("foundation", "")))
+		var kept: Dictionary = {}  # was die Figur hier gesetzt hat, kommt in den Vorrat
 		for cell: Vector3i in _cells(origin, size) if data.has("passage") else cells_to_clear(origin, size):  # über einem Tor geht die Mauer weiter
+			var drop: Dictionary = BlockInteraction.get_drop(world.blocks.get(world.block_at(cell), {})) if world.by_hand.has(cell) else {}
+			if not drop.is_empty():
+				kept[drop["item"]] = int(kept.get(drop["item"], 0)) + int(drop["amount"])
 			world.remove(cell)
+		village.give_back(kept)
 	var building: Building = BUILDING_SCENE.instantiate()
 	root.add_child(building)
 	building.setup(id, data, origin, as_site, village, turn)
