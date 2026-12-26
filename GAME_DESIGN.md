@@ -71,7 +71,7 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
   beim Gegner-Volk: Deine Gebäude kosten kein rohes Erz, sondern Bronze und Eisen.
 - **Baustellen selbst bauen** und **bei Gefahr zum Lager fliehen**.
 - **Nachts nahe am Lager bleiben:** Solange die Sonne weg ist (rund dreieinhalb von 15 Minuten), suchen sie zuerst Arbeit, die höchstens 24 Blöcke von
-  einem Lager weg ist, ob Baum, Erz oder Treppe. Am Tag gehen sie für Holz bis zu 48 Blöcke weit, das Rote Volk auf „Schwer“ 72 und nachts 36
+  einem Lager weg ist, ob Baum, Erz oder Treppe. Am Tag gehen sie für Holz bis zu 48 Blöcke weit, das Gegner-Volk auf „Schwer“ 72 und nachts 36
   (`night_reach` in `data/work.json`). Offen Liegendes graben sie nachts nur ab, wenn es dem Dorf fehlt, sonst entstünde neben dem Lager eine Grube.
   Wen die Dunkelheit weiter draußen trifft, der macht seine Ladung dort voll und kommt dann heim. Gibt es in der Nähe nichts Brauchbares, gehen sie so
   weit wie am Tag: Herumstehen soll niemand. Dein Befehl gilt auch nachts. Baustellen, Ausbildung, Soldaten und Angriffe laufen weiter wie am Tag.
@@ -530,7 +530,7 @@ Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behal
   Menü (Esc) zeigt sie unten an, so kann man eine schöne Welt weitergeben.
 - **Vier Landschaften**, jede mit eigenem Boden und eigenen Bäumen: Wiese mit runden und schlanken Laubbäumen, Nadelwald auf braunem Waldboden, Sandland mit
   flachen Schirmkronen, Gebirge mit nacktem Fels an den steilen Hängen, oben Schnee und weiße Tannen. Fels und Schnee geben Stein, Waldboden gibt Erde, Sand gibt Sand.
-- **Beide Dörfer haben es gleich gut:** ebener Platz, genug Bäume, jedes Erz in der Nähe, Seen frühestens nach 24 Blöcken. Das rote Dorf liegt immer 160 Blöcke
+- **Beide Dörfer haben es gleich gut:** ebener Platz, genug Bäume, jedes Erz in der Nähe, Seen frühestens nach 24 Blöcken. Der Gegner wohnt immer 160 Blöcke
   weit weg, aber jedes Mal in einer anderen Richtung. Gemessen auf „Mittel“: Ob im Sand oder im Wald, er greift gleich oft an, mit höchstens einem Mann Unterschied.
   Nur in die Eisenzeit kommt er mal nach 21, mal erst nach 29 Minuten, denn er stößt verschieden früh auf Zinn.
 - **Seen** liegen alle gleich hoch und sind einen Block tief. Man watet hindurch, mit 0,7 des Tempos (`"speed"` bei `water` in `data/blocks.json`), auch im
@@ -598,7 +598,7 @@ Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur e
 - **Das Alte Portal** ist eine Ruine mit eigenem Platz (7 × 7 Blöcke): ein gebrochener Steinring aus denselben Steinen und Zeichen wie das Große Portal, aber
   ohne Licht. Eine Hälfte steht noch, von der anderen liegen die Stücke bemoost davor. Darunter lagern die Wachen. Es ist ein Vorbote: Wer später das Große
   Portal baut, erkennt es wieder. Reparieren oder benutzen kann man es nicht.
-- **Räuber** sind ein drittes Volk in hellem, ungefärbtem Leinen, mit dem Lebensbalken der Gegner. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
+- **Räuber** gehören zu keinem Volk. Sie tragen helles, ungefärbtes Leinen, einen sandfarbenen Lebensbalken und das weiße Dreieck aller Gegner. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
   greifen an, wer in Sicht kommt (12 bis 14 Blöcke, am Alten Portal weiter), laufen aber wie jeder Soldat niemandem weiter als zwei Sichtweiten nach.
   Bei ihnen zählt das vom Feuer aus, weglocken lassen sie sich also nicht. Das Dorf überfallen sie nie, auch ein Haus gleich neben ihrem Lager lassen sie
   stehen, nur gegen einen Turm, der auf sie schießt, wehren sie sich. Die Kiste geht erst auf, wenn keiner mehr im Umkreis von 20 Blöcken ist
@@ -642,19 +642,40 @@ das man von weitem sieht, und zwei Soldaten, die einander und den alten etwas en
 
 ## 7. Gegner
 
-Dieser Abschnitt beschreibt das Rote Volk. Die Räuber, die manche Funde bewachen, stehen in 6l.
+Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewachen, stehen in 6l.
 
-KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mit Technik- oder Magie-Schwerpunkt.
+**Drei Völker (Etappe 7, `"nations"` in `data/ai.json`):**
+- Nebenan wohnt eines von dreien. Welches, entscheidet die Zahl der Welt, alle drei kommen etwa gleich oft vor. Wer dieselbe Zahl eintippt, bekommt dieselbe
+  Gegend und dasselbe Volk. Wählen kann man es nicht: Der alte Plan soll in der nächsten Partie nicht mehr passen.
+- 90 Sekunden nach Beginn stellt es sich einmal vor (`"hello"`), für zehn Sekunden und nie neben einer anderen großen Meldung. Nach dem Laden nicht noch einmal.
+  Sein Name steht oben links bei der Entfernung und in den Meldungen zum Großen Portal. Überall sonst heißt es „der Gegner“, das passt für alle.
+- Die Regeln sind für alle gleich, und geschenkt bekommt keines etwas. Anders sind nur Farbe, Plan und die Angriffe:
+
+| | Eberleute | Falkenleute | Köhlerleute |
+|---|---|---|---|
+| Farbe | Rot | Gelb | Kohlschwarz |
+| Art | kommen früh und kämpfen von nah | Schützen und Türme | lange ruhig, dann Schusswaffen |
+| Was dagegen hilft | Türme und Schützen | Rüstung und schnelle Leute | früh angreifen oder sich rüsten |
+| Erster Angriff auf „Mittel“ | 20 min, 4 Leute | 26 min, 5 Leute | 30 min, 4 Leute |
+| Größer um, Pause, Wache daheim | 2, 4 min, 3 | 2, 4:20 min, 4 | 3, 5 min, 4 |
+| Soldaten am Ende (höchstens) | 12 Keulen, 6 Speere, 5 Schwerter, 4 Ritter, 3 Raketen | 8 Bögen, 7 Armbrüste, 5 Schleudern, 4 Keulen, 3 Maschinengewehre, 2 Ritter | 8 Pistolen, 6 Keulen, 5 Maschinengewehre, 4 Raketen, 4 Ritter, 3 Speere |
+| Türme | 2 Wachtürme, Burg | 4 Wachtürme, Burg | 1 Wachturm, Burg |
+| Eins von beiden | Vorarbeiter, Feldherren, Rekruten | Schreiber, Wächter, Garde | Schreiber, Feldherren, Garde |
+| Pulverzeit frühestens | 58 min | 58 min | 47 min |
+
+- Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch der Lebensbalken (`"color"`): Kohlschwarz wäre dort nachts nicht zu sehen. Das
+  sichere Zeichen für einen Gegner bleibt das weiße Dreieck. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie das Blau des Spielers.
+- Der Anführer ist bei allen derselbe, in der Farbe seines Volks. Stände von früher und Welten ohne Zahl: Eberleute, rot wie bisher.
 
 **Stand Version 0.1 (Etappe 8):**
-- Ein Gegner-Volk („Rotes Volk“, `data/ai.json`) mit denselben Regeln wie der Spieler: Eigene Dorfbewohner sammeln und bauen,
+- Ein Gegner-Volk (`data/ai.json`) mit denselben Regeln wie der Spieler: Eigene Dorfbewohner sammeln und bauen,
   es forscht, steigt auf und bildet Soldaten aus. Es arbeitet eine feste Liste ab (`plan`) – feste Regeln, nichts Gelerntes.
 - Erster Angriff auf „Mittel“ im Modus Normal frühestens nach 20 Minuten, mit der Zeit werden die Angriffe größer (`attack`).
 - Soldaten aus der Kaserne: Keulenkämpfer (Steinzeit), Schleuderer und Speerträger (Bronzezeit), Schwertkämpfer und Bogenschütze (Eisenzeit). Ritter und Armbrustschütze kommen aus der Burg (6m).
 - **Schleuderer** kommen mit „Steinschleudern“ und kosten fast nur Stein (20, dazu 5 Holz), also das, was ein Dorf ohnehin im Überfluss hat. Sie werfen zehn
   Blöcke weit. Gegen gleich viele Keulenkämpfer gewinnen sie, an Rüstung prallen ihre Steine ab: Drei Speerträger schlagen vier von ihnen. So hat die
   Bronzezeit einen Fernkämpfer, der kein Erz braucht. Der Stein fliegt mit 45 Blöcken je Sekunde (`projectile_speed`), langsamer ginge er an jedem
-  vorbei, der auf den Schützen zuläuft. Der Gegner bildet keine aus.
+  vorbei, der auf den Schützen zuläuft. Von den Gegnern bilden nur die Falkenleute welche aus.
 - Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist oder das eigene Große Portal fünf Minuten stand (siehe 5). Niederlage, wenn alle eigenen
   Lager zerstört sind oder das Portal des Gegners so lange stand. Das Fenster dazu kommt
   erst, wenn man das Lager einstürzen oder das Portal aufflammen sah, und zieht Bilanz:
@@ -678,7 +699,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 - Die KI bekommt nichts geschenkt (`help_per_minute` ist leer). Erze findet sie nur mit Glück beim Graben. Die Eisenzeit erreicht
   sie im Modus Normal auf „Mittel“ nach 20 bis 28 Minuten, auf „Schwer“ nach 19 bis 28, auf „Leicht“ nach 39 bis 51.
 
-**Stand Etappe 16 (stärkeres Gegner-Volk, umgesetzt; alle Zahlen gelten für „Mittel“):**
+**Stand Etappe 16 (stärkeres Gegner-Volk, umgesetzt; alle Zahlen gelten für „Mittel“ und die Eberleute, bis Etappe 7 das einzige Volk):**
 - Vorher kamen immer nur drei Keulenkämpfer, denn die Sammler standen sich im Weg und der Bauplan wartete stur auf jeden
   fehlenden Rohstoff. Jetzt teilen sie sich auf (siehe 2b), und solange etwas fehlt, macht das Volk mit dem nächsten Schritt
   weiter, den es bezahlen kann. Was die Schritte davor kosten, legt es zurück.
@@ -693,9 +714,9 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   Schwertkämpfer und Bogenschützen dazu. Danach bremst das Eisen: bis Minute 65 sind es 9 bis 14. Pulverzeit nach 50 bis
   65 Minuten; ab Minute 70 kommen 12 bis 19 auf einmal, meist mit 1 bis 4 Pistolenschützen. Bis zu Maschinengewehr und
   Raketenwerfer kam es in 95 Minuten nie.
-- Seit Etappe 7 erforscht er in der Bronze- und Eisenzeit auch „Baugerüst“, „Mauerwerk“ und „Vorarbeiter“, baut um Minute 20 einen Wachturm und in der
-  Eisenzeit zuerst den Rennofen. Im Mittelalter baut er ein Steinhaus und die Burg, wählt „Feldherren“, stellt bis zu vier Ritter auf und erforscht
-  „Plattenrüstung“. Auch Markt und Schreibstube stehen bei ihm. „Wächter“, Schleuderer, Bogen- und Armbrustschützen lässt er aus. Nachgemessen (Welt 1): Eisenzeit nach 27,5 Minuten,
+- Seit Etappe 7 erforschen die Eberleute in der Bronze- und Eisenzeit auch „Baugerüst“, „Mauerwerk“ und „Vorarbeiter“, bauen um Minute 20 einen Wachturm und in der
+  Eisenzeit zuerst den Rennofen. Im Mittelalter bauen sie die Burg und ein Steinhaus, wählen „Feldherren“, stellen bis zu vier Ritter auf und erforschen
+  „Plattenrüstung“. Auch Markt und Schreibstube stehen bei ihnen. „Wächter“, Schleuderer, Bogen- und Armbrustschützen lassen sie den Falkenleuten. Nachgemessen (Welt 1): Eisenzeit nach 27,5 Minuten,
   die Angriffe bis Minute 45 sind gleich groß wie vorher.
 - Probekämpfe: Den ersten Angriff schafft jede Klasse allein (der Baumeister mit zwei eigenen Keulenkämpfern). Ab etwa
   Minute 35 braucht man eigene Soldaten: rund halb so viele, wie Angreifer kommen, wenn sie so gut ausgerüstet sind wie seine.
@@ -704,7 +725,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   im `plan`, `help_per_minute` (Geschenke) – alles in `data/ai.json`.
 - Warnung: Zieht ein Angriff los, läutet einmal die Alarmglocke. Dazu steht oben in Rot, wie viele Angreifer noch leben und wo der
   nächste ist („Angriff! 9 Soldaten, 153 Blöcke, vorne“), auch über offenen Fenstern und in der Karte (dort ab der Bildmitte
-  gemessen). Die Zeile bleibt, bis der letzte besiegt ist oder sie umkehren. Ist das Rote Volk besiegt, kehren sie sofort um.
+  gemessen). Die Zeile bleibt, bis der letzte besiegt ist oder sie umkehren. Ist der Gegner besiegt, kehren sie sofort um.
 
 **Stand Etappe 17 (Schwierigkeitsgrad, umgesetzt):**
 - Beim neuen Spiel kommt nach dem Modus die Wahl „Leicht“, „Mittel“ oder „Schwer“ (`data/difficulties.json`), außer in der
@@ -738,7 +759,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 **Stand Punkt 1.1b (Anführer des Gegners, umgesetzt):**
 - Warum: Wer die zwei Sammler zuerst besiegte, bekam nie Soldaten zu sehen und gewann mit einer Angriffsfähigkeit schon vor Minute 15
   (Magier: Minute 9,6 bis 9,8 auf allen drei Stufen).
-- Der Spieler hat eine Figur, die nach einer Niederlage wieder am Lager steht. Jetzt hat das Rote Volk auch so jemanden: den Anführer mit
+- Der Spieler hat eine Figur, die nach einer Niederlage wieder am Lager steht. Jetzt hat auch der Gegner so jemanden: den Anführer mit
   der goldenen Krone. 30 Sekunden nach einer Niederlage (`return_seconds` bei `leader` in `data/ai.json`) steht er wieder da, angekündigt
   von drei Trommelschlägen, solange noch ein Lager steht. Fällt das letzte Lager oder ist die Partie gewonnen, verschwindet er; sonst liefe
   er der Figur bis nach Hause nach. „Anführer besiegt“ steht oben links nur, wenn ihn wirklich schon einmal jemand besiegt hat. Er braucht wie die Figur keinen Platz im Dorf.
@@ -774,7 +795,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   Speerträger 106, zehn Keulenkämpfer 111. Mit acht Keulenkämpfern dauert es rund drei Minuten und ist knapp (einer von sechs Läufen ging
   verloren). Sechs verlieren immer, denn er kommt alle 30 Sekunden mit vollem Leben wieder.
 - Dazu geändert, für beide Völker: Soldaten, die auf ein Gebäude schlagen, wehren sich zuerst gegen Kämpfer in ihrer Nähe und machen danach
-  weiter (nur die Angreifer des Gegners nicht, darauf sind seine Angriffe abgestimmt). Und hinter dem Fenster „Gewonnen!“ kann der Figur
+  weiter (die Angreifer des Gegners erst, wenn sie selbst getroffen werden, sonst kämen sie gar nicht zum Zug). Und hinter dem Fenster „Gewonnen!“ kann der Figur
   nichts mehr passieren.
 - Wer bereitsteht und von selbst angreift, läuft niemandem übers ganze Land nach: Nach zwei Sichtweiten (24 Blöcke, Schützen bis 40) kehrt er auf
   seinen Platz zurück und wehrt sich unterwegs nur gegen den, der ihn trifft. Schickst du ihn los, gibt es keine Grenze.
@@ -826,7 +847,7 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
 - Blöcke: eigene Bilder in `assets/blocks/` (Stil in `tools/malen/STIL.md`), Zuordnung als `"texture"` in `data/blocks.json`. Eine Bilddatei kann mehrere Fassungen enthalten, die das Gelände mischt,
   und ein Relief daneben haben (`_n` am Ende). Weiche Farbflecken über viele Blöcke verhindern, dass sich große Flächen sichtbar wiederholen.
 - Einheiten und Spielfigur: eigene, gemalte Modelle in `assets/units/` (Stil in `tools/malen/STIL.md`), Zuordnung als `"model"` in `data/units.json`, `data/classes.json` und `data/player.json`.
-  Jede Figur ist an einem Merkmal zu erkennen, jeder Soldat hält seine Waffe (`"weapon"`). Blau oder Rot (`"cloth"` in `data/player.json` / `data/ai.json`) färbt nur Kleidung und Armbinden.
+  Jede Figur ist an einem Merkmal zu erkennen, jeder Soldat hält seine Waffe (`"weapon"`). Die Farbe des Volks (`"cloth"` in `data/player.json` / `data/ai.json`) färbt nur Kleidung und Armbinden.
 - Gebäude: je ein eigenes Modell in `assets/buildings/` (Stil in `tools/malen/STIL.md`), Zuordnung als `"model"` in `data/buildings.json`. Jedes hat einen eigenen Umriss und ein Zeichen
   für seine Aufgabe, nur der Stoff trägt die Volksfarbe. Eine Baustelle wächst Schicht für Schicht, Öfen rauchen und das Mühlrad dreht sich, solange gearbeitet wird.
 - Gegenstände: eigene Bilder in `assets/items/` (Stil in `tools/malen/STIL_BILDER.md`), Zuordnung als `"icon"` in `data/items.json`. Fenster: Rundhölzer mit Seil, blaues Tuch mit dem Namen, helle Bretter zum Drücken, ein gemeinsames Aussehen in `assets/ui/theme.tres`. Gewählt ist blau mit hellem Rand, erledigt grün mit Haken, was fehlt orange mit Worten: nie die Farbe allein. Was ein offenes Fenster anschneiden würde, ist so lange ausgeblendet, was frei daneben steht, bleibt.

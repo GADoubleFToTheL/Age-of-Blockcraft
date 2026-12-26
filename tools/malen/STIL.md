@@ -119,8 +119,8 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 
 - **Volksfarbe** nur auf Stoff (`VOLK`), nie auf Haut, Haar, Metall oder Waffe. Das Skript malt den Stoff hellgrau und schreibt in den Alpha-Kanal, wo gefärbt wird (1 = nie, 0,2 = ganz).
   Aus der Karte sieht man nur Kopf und Schultern: Jede Einheit trägt die Farbe an mindestens einer dieser Stellen. Klassen zeigen sie an Schärpe, Armbinde oder Ärmelband, ihre Hauptfarbe ist die ihrer Fähigkeitenbilder.
-  Ausnahme Krieger: Leuchtendes Rot heißt auf der Karte Gegner. Darum ist sein Rock dunkles Weinrot, und mindestens ein Fünftel von ihm trägt dort die Volksfarbe.
-  Immer auch bei größtem Zoom (80, eine Figur ist dort 13 Punkte hoch) Blau neben Rot ansehen: Braunes Leder und Rot verschwimmen dort zuerst.
+  Ausnahme Krieger: Leuchtendes Rot heißt auf der Karte Gegner (Eberleute). Darum ist sein Rock dunkles Weinrot, und mindestens ein Fünftel von ihm trägt dort die Volksfarbe.
+  Immer auch bei größtem Zoom (80, eine Figur ist dort 13 Punkte hoch) Blau neben Rot, Gelb und Kohlschwarz (die drei Völker) ansehen: Braunes Leder und Rot verschwimmen dort zuerst.
 - **Stoff** hat große ruhige Flächen und wenige tiefe Falten, die an Gürtel, Ellbogen und Saum entstehen. **Fell** steht nur an Rändern. **Metall** ist auf runden Flächen matt (`BLECH`, `HELMSTAHL`),
   sonst sieht es nach Chrom aus. **Haar** fällt von einem Scheitel, Strähnen aus einem Punkt sehen aus wie ein Strohdach. Enden die Strähnen oben auf dem Kopf in einem Ring, sieht er aus wie eine Baumscheibe.
   Bei Busch und Bürste folgen die Strähnen dem Umriss und stehen auch vorn aufrecht, waagerechte Linien sehen aus wie gestapelte Scheiben.

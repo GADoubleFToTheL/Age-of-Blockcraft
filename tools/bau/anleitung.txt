@@ -10,6 +10,26 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+DREI NACHBARN (neu)
+-------------------
+Nebenan wohnt nicht mehr immer dasselbe Volk, sondern eines von dreien. Welches
+es ist, hängt an der Zahl der Welt. Nach eineinhalb Minuten stellt es sich vor,
+und oben links steht sein Name mit Entfernung und Richtung.
+- Die EBERLEUTE (rot) kommen früh und kämpfen von nah: mit Keulen, Speeren und
+  Schwertern, später mit Rittern. Türme und Schützen halten sie auf.
+  Zum Ansehen: Zahl der Welt 1.
+- Die FALKENLEUTE (gelb) schießen von weitem, mit Schleudern, Bogen und
+  Armbrust, und bauen bis zu vier Wachtürme. Rüstung und schnelle Leute helfen.
+  Zahl der Welt 3.
+- Die KÖHLERLEUTE (schwarz) bleiben lange ruhig, erreichen aber als Erste die
+  Pulverzeit und kommen dann mit Schusswaffen. Greif früh an oder rüste dich.
+  Zahl der Welt 2.
+- Geschenkt bekommt keines der drei etwas, und der Anführer mit der Krone ist
+  bei allen gleich stark.
+- Einen Gegner erkennst du immer am weißen Dreieck über dem Balken. Der Balken
+  hat die Farbe seines Volks, bei Räubern die von hellem Leinen.
+- In deinen alten Spielständen wohnen die Eberleute nebenan.
+
 DAS MITTELALTER (neu)
 ---------------------
 Zwischen Eisenzeit und Pulverzeit liegt jetzt ein ganzes Zeitalter. Aufsteigen
@@ -87,8 +107,8 @@ und dazwischen liegen Seen.
   unten. Bei "Neues Spiel" trägst du sie unter den Spielmodi bei "Zahl der
   Welt" ein, dann ist es dieselbe Gegend. Bleibt das Feld leer, bekommst du
   eine neue.
-- Durch einen See watest du, etwas langsamer als an Land. Deine Leute und das
-  Rote Volk auch: Ein See hält keinen Angriff auf.
+- Durch einen See watest du, etwas langsamer als an Land. Deine Leute und
+  der Gegner auch: Ein See hält keinen Angriff auf.
 - Gräbst du am Ufer, läuft das Wasser nach. Den Grund eines Sees kann niemand
   wegschlagen, dann steht da "Hier würde Wasser einbrechen". So ist es auch
   bei der letzten Wand vor einer Grube, die zu groß oder zu tief ist.
@@ -98,7 +118,7 @@ und dazwischen liegen Seen.
   Schilf. Du läufst einfach hindurch, ein Klick nimmt sie weg, und was du
   darauf setzt oder baust, ersetzt sie. Eine Welt, die du vorher begonnen
   hast, bleibt ohne.
-- Das Rote Volk wohnt so weit weg wie immer, aber jedes Mal in einer anderen
+- Der Gegner wohnt so weit weg wie immer, aber jedes Mal in einer anderen
   Richtung.
 - Deine alten Spielstände behalten ihre Welt, so wie sie war.
 
@@ -202,7 +222,7 @@ auf.
   Ruhe. Stell ihn also in die Nähe des Lagers.
 - Allein hält er einen Angriff nur auf. Zusammen mit deinen Soldaten hilft er
   viel.
-- Das Rote Volk baut auch einen, oft schon in der Bronzezeit.
+- Der Gegner baut auch einen, oft schon in der Bronzezeit.
 
 TOR (neu)
 ---------
@@ -316,7 +336,7 @@ TAG, NACHT UND DUNKLE STOLLEN (neu)
   bleiben dunkel.
 - Nachts bleiben deine freien Leute nahe am Lager, solange es dort etwas zu
   tun gibt. Schickst du sie in der Karte selbst weiter weg, gehen sie auch
-  nachts. Das Rote Volk macht es genauso.
+  nachts. Der Gegner macht es genauso.
 - FACKELN (nach der Forschung "Feuer"): Holz über Stock ins Raster legen,
   das gibt drei Stück. Setzen wie einen Block, auf festen Boden oder Holz.
   Zeigst du auf eine Wand, steht sie unten davor, an ein Haus passt sie
@@ -355,7 +375,7 @@ verletzt war, wurde ohne Heiler nie wieder gesund.
   Er braucht einen Platz im Dorf und sucht sich selbst Arbeit.
 - Wer verletzt ist, wird von selbst gesund: Nach 20 Sekunden ohne Treffer und
   ohne eigenen Schlag füllt sich sein Balken langsam wieder.
-- Das Rote Volk darf das auch. Fallen ihm Sammler, bildet es neue aus.
+- Der Gegner darf das auch. Fallen ihm Sammler, bildet er neue aus.
 
 ABREISSEN UND BAU ABBRECHEN (neu)
 ---------------------------------
@@ -379,7 +399,7 @@ Bisher blieb ein beschädigtes Haus für immer beschädigt.
 - Es kostet Rohstoffe aus dem Dorf-Vorrat, für ein halb zerstörtes Haus ein
   Viertel des Baupreises. Was es kostet oder was fehlt, steht im Fenster des
   Hauses (Klick darauf in der Karte).
-- Das Rote Volk repariert auch. Sein Lager allein zu zerstören geht jetzt
+- Der Gegner repariert auch. Sein Lager allein zu zerstören geht jetzt
   kaum noch (im Test stand es nach 28 Minuten immer noch): Bring Soldaten mit.
 
 HÄUSER DREHEN (neu)
@@ -409,7 +429,8 @@ Alle Einheiten, der Anführer und die fünf Klassen sind neu gemacht:
   Speerträger am runden Schild, Schwertkämpfer am Helm mit Nasenschutz,
   Pistolenschütze am Zweispitz, der Anführer an der Krone ...
 - Jeder Soldat hält die Waffe, mit der er kämpft.
-- Blau gehört dir, Rot dem Roten Volk. Gefärbt sind nur Kleidung und Armbinden.
+- Blau gehört dir, Rot, Gelb oder Schwarz dem Gegner. Gefärbt sind nur Kleidung
+  und Armbinden.
 
 JEDES HAUS ZEIGT, WAS ES IST (neu)
 ----------------------------------
@@ -419,7 +440,7 @@ aus der Kartenansicht:
   Hammer auf dem First, Kaserne mit Schilden auf dem Dach, Schmelze als runder
   Lehmofen, Rennofen als hoher Schacht, Pulvermühle mit großem Rad ...
 - Die Farbe des Volkes tragen nur noch Fahnen, Planen, Vorhänge und Schilde:
-  Blau gehört dir, Rot dem Roten Volk.
+  Blau gehört dir, Rot, Gelb oder Schwarz dem Gegner.
 - Eine Baustelle wächst Schicht für Schicht zwischen vier Gerüststangen.
 - Hütte und Schmiede rauchen immer ein wenig. Schmelze und Rennofen rauchen
   nur, solange sie arbeiten, und bei der Pulvermühle dreht sich dann das Rad.
@@ -531,15 +552,15 @@ bekam die zwei Sammler dieses Lagers nie. Jetzt warten sie.
   Soldaten kommen aus der Kaserne.
 - Was bringt welches Gebäude? In der Kartenansicht (Tab) mit der Maus auf
   das Bild eines Gebäudes unten zeigen, dann steht es darüber.
-- Für das Rote Volk gilt dasselbe. Es holt aber nur Ersatz für Sammler, die ihm
+- Für den Gegner gilt dasselbe. Er holt aber nur Ersatz für Sammler, die ihm
   fehlen.
 - Alte Spielstände laden wie bisher. Leute, die dort schon verloren gegangen
   sind, kommen nicht zurück. Es gilt für alle Lager, die ab jetzt fertig werden.
 
-DER ANFÜHRER DES ROTEN VOLKS
-----------------------------
+DER ANFÜHRER DES GEGNERS
+------------------------
 Bisher ging ein Trick: gleich zum Gegner laufen, seine zwei Sammler besiegen
-und in Ruhe sein Lager zerschlagen. Jetzt hat auch das Rote Volk jemanden,
+und in Ruhe sein Lager zerschlagen. Jetzt hat auch der Gegner jemanden,
 der nach einer Niederlage wieder aufsteht, so wie du:
 - Der ANFÜHRER trägt eine goldene Krone, bewacht sein Dorf und wirft Speere,
   5 Blöcke weit, auch durch Wände und in jede Höhe und Tiefe. Aufs Dach
@@ -555,8 +576,8 @@ der nach einer Niederlage wieder aufsteht, so wie du:
   halben Schaden. Sonst könnte er ständig ums Lager laufen und es zerschießen,
   ohne getroffen zu werden.
 - Bei Angriffen auf dein Dorf ist er nie dabei.
-- Hat das Rote Volk keinen Sammler mehr, holt er selbst Holz und baut ein
-  neues Lager. Das bringt wieder zwei Sammler. Steht eine Hütte, bildet sie
+- Hat der Gegner keinen Sammler mehr, holt sein Anführer selbst Holz und baut
+  ein neues Lager. Das bringt wieder zwei Sammler. Steht eine Hütte, bildet sie
   die übrigen nach.
 - Alte Spielstände laden wie bisher. Dort steht er gleich mit im Dorf.
 - Behoben: Stand dein Lager unter einem Baum, steckte deine Figur nach einer
@@ -567,22 +588,23 @@ der nach einer Niederlage wieder aufsteht, so wie du:
 SCHWIERIGKEITSGRAD
 ------------------
 Beim neuen Spiel kommt nach dem Spielmodus eine Seite, auf der du wählst,
-wie stark das Rote Volk ist (außer bei "Endlose Welt, friedlich", dort gibt es
+wie stark der Gegner ist (außer bei "Endlose Welt, friedlich", dort gibt es
 keinen Gegner):
-- LEICHT: Es greift später und seltener an, mit wenigen Leuten.
+- LEICHT: Er greift später und seltener an, mit wenigen Leuten.
 - MITTEL: die normale Stärke.
-- SCHWER: Es greift früher an, mit rund eineinhalbmal so vielen Leuten, nach
+- SCHWER: Er greift früher an, mit rund eineinhalbmal so vielen Leuten, nach
   einer Stunde mit doppelt so vielen. Dafür ist etwas länger Ruhe dazwischen.
 
-So lange schickt es keinen Angriff los (gehst du selbst zu seinem Dorf, wehrt
-es sich aber):
+So lange schicken die Eberleute keinen Angriff los (gehst du selbst zu ihrem
+Dorf, wehren sie sich aber). Die Falkenleute warten rund ein Drittel länger,
+die Köhlerleute die Hälfte:
                   Leicht    Mittel    Schwer
   Normal          30 min    20 min    15 min
   Schnell         15 min    10 min     7 min
   Lang            45 min    30 min    22 min
   Endlose Welt    30 min    20 min    15 min
 
-So viele Angreifer kamen beim Messen auf einmal (Modus "Normal"):
+So viele Eberleute kamen beim Messen auf einmal (Modus "Normal"):
                   Leicht    Mittel    Schwer
   nach 30 min        2         8        12
   nach 45 min        3        14        18
@@ -598,7 +620,7 @@ So viele Angreifer kamen beim Messen auf einmal (Modus "Normal"):
   (Tabelle oben) schon vorbei, kann der erste Angriff gleich nach dem
   Umstellen kommen.
 - ALTE SPIELSTÄNDE laufen auf "Mittel" weiter. Auch dort kannst du umstellen.
-- GESCHENKT bekommt das Rote Volk auf keiner Stufe etwas. Auf "Schwer" gehen
+- GESCHENKT bekommt der Gegner auf keiner Stufe etwas. Auf "Schwer" gehen
   seine Holzfäller weiter in den Wald (72 statt 48 Blöcke wie deine).
 - MODUS "SCHNELL": Dort gewinnt, wer zuerst die Bronzezeit erreicht. Der
   Gegner schafft das auf "Leicht" nach etwa 30 Minuten, auf "Mittel" nach 15
@@ -617,7 +639,7 @@ So viele Angreifer kamen beim Messen auf einmal (Modus "Normal"):
 
 WARNUNG VOR ANGRIFFEN
 ---------------------
-Sobald das Rote Volk loszieht, läutet eine Alarmglocke. Oben erscheint in
+Sobald der Gegner loszieht, läutet eine Alarmglocke. Oben erscheint in
 roter Schrift zum Beispiel:
     Angriff! 9 Soldaten, 153 Blöcke, vorne
 - Das heißt: Neun Angreifer leben noch. Der nächste ist 153 Blöcke von dir
@@ -626,12 +648,12 @@ roter Schrift zum Beispiel:
 - Die Zeile bleibt stehen, bis alle besiegt sind oder umkehren.
 - Du siehst sie auch in der Karte (Tab) und wenn ein Fenster offen ist. In der
   Karte zählt die Entfernung ab der Bildmitte.
-- Besiegst du das Rote Volk mitten in einem Angriff, kehren die Angreifer um.
+- Besiegst du den Gegner mitten in einem Angriff, kehren die Angreifer um.
 - Die Glocke wird mit dem Regler "Geräusche" in den Einstellungen lauter und
   leiser.
 
-SO GREIFT DAS ROTE VOLK AN
---------------------------
+SO GREIFT DER GEGNER AN
+-----------------------
 Seine Angriffe werden mit der Zeit größer. So war es beim Messen im Modus
 "Normal" auf Stufe "Mittel" (bei dir können es ein paar Minuten
 mehr oder weniger sein):
@@ -1343,12 +1365,12 @@ NEU: MEHR WALD, UND BÄUME WACHSEN NACH
 - Näher als 6 Blöcke an einem Gebäude wächst nichts nach, und auch nicht
   dort, wo du selbst Blöcke hinsetzt. Dein Dorf bleibt also frei.
 - Dorfbewohner lassen wachsende Bäume stehen, bis sie fertig sind.
-- Das Rote Volk bekommt kein Holz mehr geschenkt.
+- Der Gegner bekommt kein Holz mehr geschenkt.
 
 NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
 -----------------------------------------------------
-- DER GEGNER: Etwa 160 Blöcke entfernt lebt das "Rote Volk" (oben links
-  steht, wie weit und in welcher Richtung). Es sammelt, baut, forscht und
+- DER GEGNER: Etwa 160 Blöcke entfernt lebt ein anderes Volk (oben links
+  steht, welches, wie weit und in welcher Richtung). Es sammelt, baut, forscht und
   bildet Soldaten aus wie du. Sein Dorf bewacht der Anführer mit der Krone.
   Wann der erste Angriff kommt, hängt von Modus und Schwierigkeitsgrad ab
   (Tabelle bei SCHWIERIGKEITSGRAD). Mit der Zeit werden die Angriffe größer.

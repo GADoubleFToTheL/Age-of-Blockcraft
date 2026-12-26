@@ -16,7 +16,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Welt:** Es gibt zwei Rechnungen. `WorldGenerator` (Fassung 1) baut die eine Welt von früher und ändert sich nie, das prüft `tests/test_land.gd`.
   `LandGenerator` (Fassung 2) baut aus einer Zahl und `"land"` in `data/world.json` jedes Mal eine andere: bei einem neuen Spiel, wenn
   `GameSession.world_seed` über 0 ist. Das Menü setzt immer eine (`_start` in `main_menu.gd`), 0 gibt es nur ohne Menü, also in Tests. Nach dem Laden steht
-  dort die Zahl der Partie. Zahl, Richtung des Gegners und eine Kopie von `"land"` stehen als
+  dort die Zahl der Partie. Zahl, Richtung und Volk des Gegners und eine Kopie von `"land"` stehen als
   `"world"` in den Kopfdaten des Spielstands; ohne diesen Eintrag ist es Fassung 1. Neue Werte in `"land"` gelten also nur für neue Spiele, eine
   andere Rechnung braucht eine Fassung 3. Jeder Bereich hat eigenen Zufall (`seed_of`): Ein neues Erz verschiebt keinen Hügel.
 - **Wasser** liegt immer auf `WorldGenerator.water` (y −5), einen Block tief. Für `is_solid`, `raycast` und die Wegsuche ist es Luft, wie eine Fackel. Wer Blöcke
@@ -31,7 +31,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   (`_watch`). Ihr letztes Bild nimmt `MainMenu.backdrop()` ins Ladebild mit. Nah am Dorf stehen nur die Bäume aus `"trees"` (Zellen des Generators,
   8 Blöcke groß): Nach jedem Umstellen prüft `tests/test_menu_stage.gd` rundum, ob etwas vor der Kamera steht. Ohne Bildschirm gibt es sie nicht,
   und ein Drehbuch bekommt sie nur mit `func _init() -> void: MenuStage.on = true`, denn ohne Grafikkarte kostet sie bis zu einer Minute.
-- **Zahlen:** Daten immer über `GameData.load_game` lesen, nur dort wirken Modus und Schwierigkeitsgrad. Forschung, Verzauberung, Klasse und
+- **Zahlen:** Daten immer über `GameData.load_game` lesen, nur dort wirken Volk, Modus und Schwierigkeitsgrad. Forschung, Verzauberung, Klasse und
   Wirkungen auf Zeit ändern Werte einheitlich als `{"stat", "op", "value"}`; abgefragt wird mit `stat("name", grundwert)`: `Research` → `Village` → `Player`
   (nur die Figur kennt die Klasse).
 - **Forschung, knappe Punkte:** `"choice"` in `techs.json` macht aus zwei Forschungen „eins von beiden“: gleiches Wort, gleiches Zeitalter, in der Datei
@@ -79,9 +79,15 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   ist ein `Building` ohne Volk: Es steht in `Village.landmarks`, eine Liste für alle Völker, und damit in `all_buildings`. Angreifen und benutzen lässt es sich
   nicht. Die Rauchsäule (`scenes/buildings/smoke_column.tscn`) steht auch über dem Dunst (`disable_fog`). Ihre Farben für Tag und Nacht stehen in
   `"find_smoke"`, `Finds.shine` mischt sie: am Tag dunkel vor dem hellen Himmel, nachts unten von der Glut beleuchtet, sonst fände man sie nicht.
-- **Drei Völker:** `World._villages` sind Spieler und Gegner: Vorrat, Forschung, Spielstand, Ausbildung. Die Räuber (Wachen der Funde) sind auch ein `Village`,
+- **Das Volk nebenan:** `"nations"` in `data/ai.json` nennt je Volk Name, Farben, Begrüßung (`"hello"`), Plan und was bei `"attack"` anders ist. Was
+  darüber steht, gilt für alle. `GameData.load_game` legt das Volk aus `GameSession.nation` darüber, erst danach rechnen Modus und Stufe. `LandGenerator.nation`
+  wählt es mit eigenem Zufall aus der Zahl der Welt, `World` merkt es sich als `"nation"` neben der Richtung. Fehlt es (Stände von früher, die Welt ohne
+  Zahl), sind es die Eberleute (`DEFAULT_NATION`). Mit einem vierten Volk wohnt in vielen Welten ein anderes, gespeicherte Spiele behalten ihres. Der
+  Startbildschirm nennt immer die Zahlen der Eberleute: Sie kommen am frühesten, „kein Angriff vor …“ stimmt also für alle. Ihre Begrüßung gibt `World` nach
+  90 Sekunden an `Hud.hello`, `_say_hello` wartet, bis sonst nichts Großes dasteht.
+- **Spieler, Gegner, Räuber:** `World._villages` sind Spieler und Gegner: Vorrat, Forschung, Spielstand, Ausbildung. Die Räuber (Wachen der Funde) sind auch ein `Village`,
   stehen aber nur hinten in `_village.enemies`, und nur, wenn es einen Gegner gibt. Darum gilt: Wer auf Feinde schießt, zielt oder ihnen ausweicht, nimmt
-  `enemies` und trifft sie von selbst mit. Wer das Volk meint, das man besiegen muss (Spielende, Warnung vor Angriffen, „Gegner-Dorf“), nimmt `enemies[0]`.
+  `enemies` und trifft sie von selbst mit. Wer das Volk meint, das man besiegen muss (Spielende, Warnung vor Angriffen, die Zeile mit seinem Namen), nimmt `enemies[0]`.
   Räuber haben keine Gebäude, kein `research` und kein `main_building`. `spares_houses` heißt: Ihre Leute greifen nur Leute an. Sie sind da, solange das
   Gelände um ihr Lager geladen ist (`Finds._lead`), darum sieht man sie auch von daheim in der Karte; gemerkt wird nur ihre Zahl (`"left"`). Umkehren lässt
   sie wie jeden Soldaten `Unit._lets_go`, nur dass sie einen festen Platz am Feuer haben (`Unit.home`), von dem aus es zählt.
@@ -398,7 +404,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - **Feier zum neuen Zeitalter:** `Hud.show_age(eintrag aus ages.json)` lässt `AgeBanner` oben in der Mitte aufrollen, `"news"` sind genau drei Zeilen mit
   Bild. `Player` ruft es nach `ResearchTree.advanced`, aber nur, wenn die Forschung noch offen ist: Endet das Spiel mit dem Aufstieg, steht da schon
   „Gewonnen!“. Es hängt hinter den Fenstern und lässt Klicks durch. Bis zu seinem Signal `gone` wartet „Stufe N erreicht!“, und die langen Zeilen
-  für Klasse und Gegner-Dorf sind ausgeblendet. Eine Funktion `close` darf es nicht haben, sonst hält `GuideCard` es für ein Fenster.
+  für Klasse und Gegner sind ausgeblendet. Eine Funktion `close` darf es nicht haben, sonst hält `GuideCard` es für ein Fenster.
 - Soll ein Klick neben ein Fenster ankommen (Karte, Gebäude-Leiste), braucht auch sein Wurzelknoten `MOUSE_FILTER_IGNORE`: Ab Werk schluckt er
   jeden Klick auf dem ganzen Bildschirm. Das Gebäude-Fenster (`train_window.gd`) macht es so, `map_view.gd` schließt es beim Klick daneben und bei allem, was in der Karte befiehlt (`COMMANDS`, Zahlen 1–9), und führt es gleich aus.
   Solange es offen ist, ist die Gebäude-Leiste weg.
@@ -481,9 +487,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Baustelle und Angriffsziel einer Einheit können schon gelöscht sein, auch wenn sie mitten im Schritt den Zustand wechselt (`_after_mining`).
   Ein gelöschtes Objekt abzufragen meldet Godot nur mit Glück als Skriptfehler, sonst stürzt das Spiel ab (Signal 11): vorher `is_instance_valid`.
 - `height` in `data/units.json` ist nur fürs Auge, Platz braucht jede Einheit gleich viel. Gemessen wird bis zum Scheitel, Hut und Krone ragen darüber hinaus.
-- Volksfarbe: `"cloth"` in `data/player.json` und `data/ai.json`. `figure.gdshader` färbt nur den Stoff, den der Alpha-Kanal des Bildes nennt (1 = nie, 0,2 = ganz). Alpha ist hier also
+- Volksfarbe: `"cloth"` in `data/player.json`, `data/ai.json` (je Volk) und `data/world.json` (Räuber). `figure.gdshader` färbt nur den Stoff, den der Alpha-Kanal des Bildes nennt (1 = nie, 0,2 = ganz). Alpha ist hier also
   keine Durchsichtigkeit. Ab 20 Blöcken Entfernung verstärkt der Shader die Farbe, sonst wird sie beim Verkleinern blass und Freund und Feind sehen auf der weggezoomten Karte gleich aus.
-  Gebäude färbt weiter `"color"` in `data/ai.json`. Gleiche Figuren eines Volkes teilen sich eine Oberfläche, wer eine davon ändert, ändert alle.
+  `"color"` in `data/ai.json` ist der Lebensbalken des Volks, heller als sein Stoff (sonst verschwände Kohlschwarz), und färbt Formen ohne Modell. Gleiche Figuren eines Volkes teilen sich eine Oberfläche, wer eine davon ändert, ändert alle.
 - Ab gut 10 Blöcken zeichnet Godot einfachere Fassungen der Figuren (`LOD_BIAS` in `figure.gd`). Fehlt aus der Nähe ein Teil von Hut oder Saum, ist der Wert zu klein.
 - Neue Figur = Modell mit denselben sechs Teilen und Bewegungen (`tools/malen/figuren.py`) und der Name als `"model"` in den Daten. Danach `tools/malen/aufnahme.py` für ihr Bild in den Fenstern.
 - Frisches Gelände trägt erst, wenn seine Kollision geladen ist. Figur und Einheiten warten so lange (`has_collision` in `WorldAccess`), sonst
@@ -515,7 +521,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | Datei | Beantwortet | `EXTRA` |
 |---|---|---|
 | `sturm.gd` | Wie schnell gewinnt, wer gleich zum Gegner läuft und sein Lager schlägt? Mit `SAMMLER=1` besiegt er erst dessen Sammler, mit `Q=1` benutzt er seine Fähigkeit. Tricks gegen den Anführer: `KREIS`, `TANZ`, `HOCH` (auch eingemauert), `FERN`, `SCHWERT`. Mit `TRUPP=8`: Wie lange brauchen acht Schwertkämpfer? | `--rendering-method dummy --fixed-fps 60 --disable-render-loop` |
-| `dorf.gd` | Was hat das Gegner-Dorf wann, wie groß sind seine Angriffe, wie viele Sammler sind nachts weit draußen? (Nur hier läuft die Uhr mit, sonst ist immer Mittag.) Mit `SPIELER=1` wirtschaftet daneben ein zweites Dorf, das wie ein Spieler alles bauen und erforschen will, ohne Angriffe und ohne Magie: Wie viele Punkte bleiben ihm übrig, wie viele Minuten je Zeitalter ist nichts mehr zu erforschen? `WAHL=<Forschung>` nimmt bei „eins von beiden“ die andere Seite, mehrere mit Komma. `FUNDE=5`: Fünf Minuten nach jedem Rauch liegt auch die Beute aus der Kiste im Lager, wie bei einem Spieler, der hingeht. `EILIG=1`: Es steigt auf, sobald nichts mehr zu erforschen ist, statt erst alle Häuser und Soldaten der Zeit zu haben | wie oben |
+| `dorf.gd` | Was hat das Gegner-Dorf wann, wie groß sind seine Angriffe, wie viele Sammler sind nachts weit draußen? (Nur hier läuft die Uhr mit, sonst ist immer Mittag.) Ohne Angabe sind es die Eberleute, egal wer in der Welt wohnt, `VOLK=falcon` oder `VOLK=charcoal` nimmt ein anderes Volk. Mit `SPIELER=1` wirtschaftet daneben ein zweites Dorf, das wie ein Spieler alles bauen und erforschen will, ohne Angriffe und ohne Magie: Wie viele Punkte bleiben ihm übrig, wie viele Minuten je Zeitalter ist nichts mehr zu erforschen? `WAHL=<Forschung>` nimmt bei „eins von beiden“ die andere Seite, mehrere mit Komma. `FUNDE=5`: Fünf Minuten nach jedem Rauch liegt auch die Beute aus der Kiste im Lager, wie bei einem Spieler, der hingeht. `EILIG=1`: Es steigt auf, sobald nichts mehr zu erforschen ist, statt erst alle Häuser und Soldaten der Zeit zu haben | wie oben |
 | `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? Mit `PAARE="machine_gunner:6/pistoleer:10"`: Welcher Trupp gewinnt ohne die Figur, egal wer angreift? | wie oben, die Paare mit `--headless --fixed-fps 60 --disable-render-loop` |
 | `turm.gd` | Wie viel hält ein Wachturm gegen den ersten Angriff, allein und neben Verteidigern? Mit `HAUS=castle` dasselbe für die Burg gegen Angriffe ab Minute 40. | wie `sturm.gd` |
 | `portal.gd` | Hält ein laufendes Großes Portal, das des Spielers oder das des Gegners, wenn 20 oder 8 Soldaten kommen? Mit `BAU=1`: Baut der Gegner seins, schaltet er es ein, gewinnt er? Mit `KRISTALL=0` dazu: Wie schnell graben seine Leute den Kristall? | wie `sturm.gd` |
