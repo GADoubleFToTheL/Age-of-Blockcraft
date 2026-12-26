@@ -93,7 +93,9 @@ class Grund extends "res://_schau/helfer.gd":
 	func teil() -> void: pass
 class Angriff extends Grund:
 	## Der Angriff im echten Gelände von Welt 1, geführt vom Gegner-Volk wie im Spiel. Dorf wie in Minute 20: Lager, zwei Hütten, Denkerhütte, Kaserne, fünf Sammler.
-	## Umgebung: FAELLE="Truppe;Türme;Figur …" (Truppe z. B. clubman:4+spearman:2, Figur 0 = weit weg, 1 = Krieger mit Steinschwert kämpft mit), LAEUFE (3).
+	## Umgebung: FAELLE="Truppe;Türme;Figur …" (Truppe z. B. clubman:4+spearman:2, Türme 2 = zwei Wachtürme, 2+castle:1+cannon_tower:1 = dazu Burg und
+	## Geschützturm, Figur 0 = weit weg, 1 = Krieger mit Steinschwert kämpft mit), LAEUFE (3).
+	## RING=17 = dazu eine Mauer aus Bruchstein um das ganze Dorf, drei Blöcke hoch, mit einem Tor zum Gegner hin; SCHUETZEN=4 = so viele eigene Bogenschützen oben auf der Mauer neben dem Tor.
 	var o: Vector3i; var plaetze: Array = []; var richtung: Vector2
 	var _war := Vector3.INF; var _hopp: float = 0.0; var _takt: int = 0
 	## Schütze: hält zehn Blöcke Abstand, zielt vor, schießt, sobald der Bogen gespannt und die Bahn frei ist. Pfeilfächer unter 12 Blöcken.
@@ -151,19 +153,50 @@ class Angriff extends Grund:
 			if Input.is_action_pressed("move_forward") and p.global_position.distance_to(_war) < 0.6: _hopp = 0.5
 			_war = p.global_position
 		_set_key("mine", ready and weit < 2.9); _set_key("move_back", kl == "mage" and weit < 4.0); _set_key("move_forward", weit > 2.2 and weit < 60.0 and not halt); _set_key("jump", (p.is_on_wall() and weit > 2.2) or _hopp > 0.0)
+	var _mauer: Dictionary = {}; var _tor: Building
+	## Ringmauer im echten Gelände. Was vom letzten Kampf übrig ist, kommt vorher weg.
+	func _ringmauer(r: int, mitte: Vector2i) -> void:
+		for c: Vector3i in _mauer: if wa.block_at(c) == "rubble": wa.remove(c)
+		_mauer.clear()
+		for i in range(-r, r + 1):
+			for s: Vector2i in [Vector2i(i, r), Vector2i(i, -r), Vector2i(r, i), Vector2i(-r, i)]:
+				var fuss := Vector3i(_boden(mitte.x + s.x, mitte.y + s.y))
+				for h in 3 if not _mauer.has(fuss + Vector3i.DOWN) else 0: wa.place(fuss + Vector3i.UP * h, "rubble"); _mauer[fuss + Vector3i.UP * h] = true
+		var seite: int = (1 if richtung.x > 0.0 else 3) if absf(richtung.x) > absf(richtung.y) else (0 if richtung.y > 0.0 else 2)
+		var laengs: Vector3i = [Vector3i.RIGHT, Vector3i.BACK][seite % 2]; var hinaus: Vector3i = [Vector3i.BACK, Vector3i.RIGHT, Vector3i.FORWARD, Vector3i.LEFT][seite]
+		var at: Vector3i = Vector3i(mitte.x, 0, mitte.y) + hinaus * r - laengs * 2; at.y = -999
+		for k in 4: at.y = maxi(at.y, Vector3i(_boden(at.x + laengs.x * k, at.z + laengs.z * k)).y - 3)
+		_tor = _haus("gate", at, v, 1.0, seite)
+		for k in 4:
+			for d: int in [-3, -2, -1, 1, 2, 3]:  # davor und dahinter eben
+				var c: Vector3i = at + laengs * k + hinaus * d; wa.set_block(c + Vector3i.DOWN, "dirt")
+				for h in 4: wa.remove(c + Vector3i.UP * h)
+		for c: Vector3i in _mauer.keys(): if wa.block_at(c) != "rubble": _mauer.erase(c)
+	## Bogenschützen auf der Mauer, abwechselnd links und rechts vom Tor.
+	func _auf_die_mauer(n: int) -> Array:
+		var m := Vector2(_tor.get_aabb().get_center().x, _tor.get_aabb().get_center().z); var oben: Dictionary = {}
+		for c: Vector3i in _mauer: if not oben.has(Vector2i(c.x, c.z)) or oben[Vector2i(c.x, c.z)] < c.y: oben[Vector2i(c.x, c.z)] = c.y
+		var saeulen: Array = oben.keys(); saeulen.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return Vector2(a).distance_to(m) < Vector2(b).distance_to(m))
+		return saeulen.slice(1, 1 + 2 * n).filter(func(s: Vector2i) -> bool: return saeulen.find(s) % 2 == 1).map(func(s: Vector2i) -> Node3D: return _put(w, v, "archer", Vector3(s.x + 0.5, oben[s] + 1.1, s.y + 0.5)))
 	const WAHL := {"mage": ["frost_ring", "wildfire", "fire_chunk", "fire_lance", "wide_mind"], "healer": ["blessing", "tough_heart", "great_healing", "burning_light", "wide_ring"],
 		"warrior": ["whirl", "strong_arms", "horn_call", "rock", "quick_blade"], "builder": ["blast_charge", "tool_care", "all_hands", "big_charge", "long_arm"], "archer": ["arrow_fan", "thrifty", "arrow_rain", "quick_hands", "dense_fan"]}
-	func _lauf(truppe: String, tuerme: int, figur: bool, eigene: String, stufe: int, waffe: String, ruestung: String) -> String:
+	func _lauf(truppe: String, tuerme: String, figur: bool, eigene: String, stufe: int, waffe: String, ruestung: String) -> String:
 		ai._raiding = false; e.raid.clear(); _weg(v); _abriss(v)
 		for u: Variant in e.units.duplicate(): e.units.erase(u); u.queue_free()
 		await _f(5)
 		for eintrag: Array in plaetze: _haus(eintrag[0], eintrag[1], v)
 		var lager: Building = v.buildings[0]; v.main_building = lager; w._reported = "lost"
-		var tl: Array = []; var wuensche: Array = [Vector2i(5, 0), Vector2i(-5, 1), Vector2i(1, 6), Vector2i(1, -6), Vector2i(6, 6), Vector2i(-6, -5), Vector2i(7, -6), Vector2i(-6, 7)]
-		for wunsch: Vector2i in wuensche:
-			if tl.size() >= tuerme: break
-			var ecke: Vector3i = _platz("watchtower", Vector2i(lager.origin.x + 1, lager.origin.z + 1) + wunsch, 2)
-			if BuildMode.site_problem(ecke, Vector3i(2, 5, 2), v, wa).is_empty(): tl.append(_haus("watchtower", ecke, v))
+		var tl: Array = []; var wuensche: Array = [Vector2i(5, 0), Vector2i(-5, 1), Vector2i(1, 6), Vector2i(1, -6), Vector2i(6, 6), Vector2i(-6, -5), Vector2i(7, -6), Vector2i(-6, 7),
+			Vector2i(9, 0), Vector2i(0, 9), Vector2i(-10, 0), Vector2i(0, -10), Vector2i(10, 9), Vector2i(-11, 9)]
+		for teil: String in tuerme.split("+", false):
+			var id: String = teil.get_slice(":", 0) if ":" in teil else "watchtower"
+			for i: int in int(teil.get_slice(":", 1)):
+				for wunsch: Vector2i in wuensche:
+					var ecke: Vector3i = _platz(id, Vector2i(lager.origin.x + 1, lager.origin.z + 1) + wunsch, 2)
+					if not BuildMode.site_problem(ecke, Building.size_of(w._buildings_data[id]), v, wa).is_empty(): continue
+					tl.append(_haus(id, ecke, v)); wuensche.erase(wunsch); break
+		var ring: int = int(OS.get_environment("RING"))
+		if ring > 0: _ringmauer(ring, Vector2i(o.x + 5, o.z - 2))
 		var leute: Array = []
 		for i: int in 5: leute.append(_put(w, v, "gatherer", _boden(lager.origin.x - 3.5 + 2.0 * i, lager.origin.z + 5.5) + Vector3(0.5, 0.1, 0.5)))
 		if figur:
@@ -182,6 +215,7 @@ class Angriff extends Grund:
 		var mein: Array = []
 		for teil: String in eigene.split("+", false):
 			for i: int in int(teil.get_slice(":", 1)): mein.append(_put(w, v, teil.get_slice(":", 0), _boden(lager.origin.x + 1.5 + richtung.x * 5.0 - richtung.y * (mein.size() - 2) * 1.5, lager.origin.z + 1.5 + richtung.y * 5.0 + richtung.x * (mein.size() - 2) * 1.5) + Vector3(0.5, 0.1, 0.5)))
+		if ring > 0 and OS.get_environment("SCHUETZEN") != "": mein.append_array(_auf_die_mauer(int(OS.get_environment("SCHUETZEN"))))
 		await _spiel(1.0)
 		var fremd: Array = []; var n: int = 0
 		for teil: String in truppe.split("+"):
@@ -208,10 +242,11 @@ class Angriff extends Grund:
 		for a: String in ["mine", "move_forward", "move_back", "jump"]: _set_key(a, false)
 		var rest: int = fremd.filter(func(u: Variant) -> bool: return Combat.is_alive(u)).size()
 		var anfangs: int = plaetze.size()
+		if ring > 0: print("*   Mauer: %d von %d Blöcken fehlen, Tor %.0f von %.0f" % [_mauer.keys().filter(func(c: Vector3i) -> bool: return wa.block_at(c) != "rubble").size(), _mauer.size(), _tor.health if is_instance_valid(_tor) else 0.0, w._buildings_data["gate"]["health"]])
 		print("*   erster Schlag auf ein Haus nach %.0f s, Schaden an Häusern und Türmen zusammen %.0f, Pfeile übrig %d" % [erster_schlag, haus_schaden, p.inventory.count("arrow")])
 		return "%s nach %.0f s: Angreifer übrig %d von %d, Eigene übrig %d von %d, Lager %.0f %%, Türme %d von %d (%s), andere Häuser weg %d, Sammler tot %d von 5%s" % ["ABGEWEHRT" if rest == 0 else "LAGER WEG" if not Combat.is_alive(lager) else "LÄUFT NOCH", w._play_time - los, rest, fremd.size(), mein.filter(func(u: Variant) -> bool: return Combat.is_alive(u)).size(), mein.size(),
 			100.0 * lager.health / lager.max_health if is_instance_valid(lager) else 0.0, tl.filter(func(t: Variant) -> bool: return Combat.is_alive(t)).size(), tl.size(), " ".join(tl.map(func(t: Variant) -> String: return "%.0f" % t.health if is_instance_valid(t) else "0")),
-			anfangs - v.buildings.filter(func(b: Building) -> bool: return b.building_id != "watchtower").size(), 5 - leute.filter(func(u: Variant) -> bool: return Combat.is_alive(u)).size(), (", ein Angreifer ging %d %% der Zeit auf die Figur los, Figur %.0f von %.0f Leben, verlor %.0f%s" % [roundi(100.0 * auf_figur / maxf(1.0, takte)), p.health, p.max_health, verloren, ", besiegt nach %d s" % gefallen if gefallen > 0 else ""]) if figur else ""]
+			anfangs - v.buildings.filter(func(b: Building) -> bool: return not b in tl and b != _tor).size(), 5 - leute.filter(func(u: Variant) -> bool: return Combat.is_alive(u)).size(), (", ein Angreifer ging %d %% der Zeit auf die Figur los, Figur %.0f von %.0f Leben, verlor %.0f%s" % [roundi(100.0 * auf_figur / maxf(1.0, takte)), p.health, p.max_health, verloren, ", besiegt nach %d s" % gefallen if gefallen > 0 else ""]) if figur else ""]
 	func teil() -> void:
 		seed(7); if karte.active: await _key(KEY_TAB); await _f(5)
 		w._reported = "lost"; ai.set_process(true); Input.mouse_mode = Input.MOUSE_MODE_CAPTURED; print("* Maus gefangen: ", Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
@@ -222,7 +257,7 @@ class Angriff extends Grund:
 		var laeufe: int = int(OS.get_environment("LAEUFE")) if OS.get_environment("LAEUFE") != "" else 3
 		for fall: String in OS.get_environment("FAELLE").split(" "):
 			var teile: PackedStringArray = fall.split(";")
-			for i: int in laeufe: print("* %s | %s | %s" % [p.hero.class_id, fall, await _lauf(teile[0], int(teile[1]), teile[2] == "1", teile[3], int(teile[4]), teile[5], teile[6])])
+			for i: int in laeufe: print("* %s | %s | %s" % [p.hero.class_id, fall, await _lauf(teile[0], teile[1], teile[2] == "1", teile[3], int(teile[4]), teile[5], teile[6])])
 		print("* --- Angriff fertig")
 class Driver extends Grund:
 	func run() -> void:

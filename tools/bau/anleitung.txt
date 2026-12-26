@@ -29,6 +29,7 @@ und oben links steht sein Name mit Entfernung und Richtung.
 - Einen Gegner erkennst du immer am weißen Dreieck über dem Balken. Der Balken
   hat die Farbe seines Volks, bei Räubern die von hellem Leinen.
 - In deinen alten Spielständen wohnen die Eberleute nebenan.
+
 ANGREIFER WEHREN SICH (neu)
 ---------------------------
 Bisher konntest du Angreifer in Ruhe von hinten besiegen, solange sie auf ein
@@ -71,8 +72,9 @@ erforscht sind. Das kostet 400 Stein, 80 Lehm und 10 Eisen.
 - "Plattenrüstung" gibt allen in deinem Dorf mehr Rüstung, auch dir.
 - "Schreibkunst" bringt die SCHREIBSTUBE: noch einmal 12 Forschungspunkte je
   Minute, so viele wie die Denkerhütte. Jedes Dorf darf eine haben.
-- "Handel" bringt den MARKT. Er macht von allein aus 20 Stein 5 Holz. 800 Stein
-  lässt er immer liegen, damit es für alles reicht, was du bauen willst.
+- "Handel" bringt den MARKT. Er tauscht von allein 20 Stein gegen 5 Holz oder
+  1 Eisen, je nachdem, was dir knapper ist. 800 Stein lässt er immer liegen,
+  damit es für alles reicht, was du bauen willst.
 - An der Schmiede baust du dir selbst eine ARMBRUST (nach "Armbrüste"): ein
   schwerer Schuss, dann zwei Sekunden Pause. Hältst du die Maustaste, schießt
   sie von selbst weiter. Sie nimmt dieselben Pfeile wie der Bogen.
