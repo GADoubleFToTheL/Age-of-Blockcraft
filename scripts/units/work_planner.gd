@@ -48,9 +48,19 @@ static func pick_item(wanted: Dictionary, stock: Dictionary, village_needs: Dict
 	return best
 
 
+## Vorrat, in dem auch zählt, was aus einem Rohstoff schon gemacht ist ("made_into" in work.json): Liegen 100 Bronze da, fehlt kein Zinn.
+## Die Schmelze lässt nie welches übrig, und ohne das grübe ein Viertel der Sammler für immer danach.
+func with_products(stock: Dictionary) -> Dictionary:
+	var result: Dictionary = stock.duplicate()
+	var made_into: Dictionary = config.get("made_into", {})
+	for item_id: String in made_into:
+		result[item_id] = int(stock.get(item_id, 0)) + int(stock.get(made_into[item_id], 0))
+	return result
+
+
 ## Fehlt davon etwas für den Wunsch-Vorrat oder das nächste Vorhaben?
 func is_short_of(item_id: String, stock: Dictionary) -> bool:
-	return needs.has(item_id) or int(stock.get(item_id, 0)) < int((config.get("wanted_stock", {}) as Dictionary).get(item_id, 0))
+	return needs.has(item_id) or int(with_products(stock).get(item_id, 0)) < int((config.get("wanted_stock", {}) as Dictionary).get(item_id, 0))
 
 
 ## Was ein Dorfbewohner holen kann: Gegenstand -> Aufgabe (job-id). Aus den Blöcken seiner Aufgaben (units.json),

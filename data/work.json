@@ -6,9 +6,10 @@
 		"flint": 10,
 		"copper_ore": 15,
 		"tin_ore": 10,
-		"iron_ore": 15,
+		"iron_ore": 40,
 		"sulfur": 10
 	},
+	"made_into": { "copper_ore": "bronze", "tin_ore": "bronze", "iron_ore": "iron", "sulfur": "gunpowder" },
 	"per_trip": { "copper_ore": 3, "tin_ore": 2, "iron_ore": 3, "sulfur": 3, "crystal": 1 },
 	"also_pick_up": ["crystal"],
 	"search_radius": 24,

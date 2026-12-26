@@ -683,6 +683,10 @@ func test_work_data() -> void:
 		assert_int(int(work["wanted_stock"][item_id])).is_greater(0)
 		var reachable: bool = gatherable[item_id] == "wood" or item_id in work.get("follow_veins_of", []) or item_id in work.get("dig_stairs_for", [])
 		assert_bool(reachable).override_failure_message("work.json: für '%s' steht nicht da, wie man es findet" % item_id).is_true()
+	var recipes: Array = GameData.load_json(GameData.BUILDINGS_PATH).values().map(func(entry: Dictionary) -> Dictionary: return entry.get("recipe", {"input": {}}))
+	for item_id: String in work["made_into"]:  # sonst zählte etwas mit, das niemand daraus macht
+		assert_bool(recipes.any(func(recipe: Dictionary) -> bool: return recipe["input"].has(item_id) and recipe["output"].has(work["made_into"][item_id]))) \
+			.override_failure_message("work.json: made_into '%s'" % item_id).is_true()
 	for item_id: String in work.get("dig_stairs_for", []):  # die Treppe muss bis zum Rohstoff reichen dürfen
 		for block_id: String in WorkPlanner.blocks_dropping(item_id, _blocks):
 			var deepest: int = int(_blocks[block_id].get("ore", {}).get("min_depth", 0))

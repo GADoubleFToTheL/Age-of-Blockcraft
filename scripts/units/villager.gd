@@ -233,7 +233,7 @@ func _choose_item(skipped: Dictionary) -> void:
 		var other := node as Villager
 		if other != null and other != self and not other._wanted_item.is_empty():
 			busy[other._wanted_item] = int(busy.get(other._wanted_item, 0)) + 1
-	_wanted_item = WorkPlanner.pick_item(planner.config.get("wanted_stock", {}), village.stock, planner.needs, busy,
+	_wanted_item = WorkPlanner.pick_item(planner.config.get("wanted_stock", {}), planner.with_products(village.stock), planner.needs, busy,
 		_carry_limit(), allowed, planner.config.get("per_trip", {}))
 	if not _wanted_item.is_empty():
 		set_job(String(jobs_by_item[_wanted_item]))

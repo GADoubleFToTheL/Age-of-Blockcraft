@@ -85,6 +85,25 @@ func test_pick_item_sends_several_for_rare_things() -> void:
 	assert_str(pick.call(3)).is_equal("wood")
 
 
+## Was schon verarbeitet im Lager liegt, zählt mit: Wo genug Bronze ist, gräbt niemand mehr nach Zinn, auch wenn die Schmelze keins übrig lässt.
+func test_finished_goods_count_as_their_ore() -> void:
+	var village: Village = _village({"wanted_stock": {"wood": 60, "clay": 20}, "made_into": {"clay": "bronze"}})
+	village.stock = {"wood": 60, "clay": 5, "bronze": 9}
+	assert_dict(village.planner.with_products(village.stock)).is_equal({"wood": 60, "clay": 14, "bronze": 9})
+	assert_dict(village.stock).is_equal({"wood": 60, "clay": 5, "bronze": 9})  # nur gerechnet, nicht verschoben
+	assert_bool(village.planner.is_short_of("clay", village.stock)).is_true()
+	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS))
+	unit._choose_item({})
+	assert_str(unit.wanted_item()).is_equal("clay")
+	village.stock["bronze"] = 30
+	assert_bool(village.planner.is_short_of("clay", village.stock)).is_false()
+	unit._choose_item({})
+	assert_str(unit.wanted_item()).is_equal("wood")
+	village.planner.needs = {"clay": 1}
+	unit._choose_item({})
+	assert_str(unit.wanted_item()).is_equal("clay")  # was gerade fehlt, geht trotzdem vor
+
+
 func test_gatherable_follows_jobs_drops_and_research() -> void:
 	var jobs: Dictionary = {"wood": {"blocks": ["log", "leaves"]}, "stone": {"blocks": ["stone", "dirt", "clay", "tin_ore"]}}
 	assert_dict(WorkPlanner.gatherable(jobs, BLOCKS, null)).is_equal({"wood": "wood", "stone": "stone", "dirt": "stone", "clay": "stone", "tin_ore": "stone"})

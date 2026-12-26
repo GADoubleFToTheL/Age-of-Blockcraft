@@ -40,7 +40,7 @@
 		"news": [
 			{ "icon": "icons/buildings/castle", "text": "„Burgenbau“: eine Burg, die schießt, und Ritter." },
 			{ "icon": "items/crossbow", "text": "„Armbrüste“ schlagen durch jede Rüstung." },
-			{ "icon": "icons/buildings/market", "text": "„Handel“: Der Markt macht aus Stein Holz." }
+			{ "icon": "icons/buildings/market", "text": "„Handel“: Der Markt macht aus Stein Holz oder Eisen." }
 		]
 	},
 	"powder_age": {
