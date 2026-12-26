@@ -93,7 +93,7 @@ Ab und zu taucht draußen etwas auf, was du dir holen kannst.
 - Nach fünf Minuten steigt irgendwo eine Rauchsäule auf. Oben links steht, wie
   weit es ist und wohin: "Verlassenes Lager: 72 Blöcke, links".
 - Dort steht ein Zelt mit einer Kiste. Geh nah heran, schau sie an und drück E.
-  Was darin war, liegt sofort in deinem Lager.
+  Was darin war, liegt sofort in deinem Vorrat.
 - Später kommen noch vier, jeder mit besserer Beute. Holen musst du nichts
   davon, und es läuft dir auch nicht weg.
 - Der letzte ist ein altes, zerbrochenes Portal weit draußen. Zwei Ritter und
@@ -245,6 +245,9 @@ ersten Mal eine Mauer ums Dorf.
   Was du von Hand gesetzt hast, lassen sie stehen, auch Holz und Stein in einem
   Graben. Nur Mauern in alten Spielständen kennen sie dort nicht: Setz sie
   einmal neu.
+- Bogenschützen stehen oben auf der Mauer am besten: Bau ihnen eine Treppe aus
+  Blöcken und schick sie in der Karte hinauf. Steht einer unten an der Mauer,
+  beugen sie sich über die Kante und schießen hinunter.
 - Angreifer schlagen darauf ein oder graben sich durch die Mauer. Beides dauert,
   und so lange schießt dein Wachturm.
 

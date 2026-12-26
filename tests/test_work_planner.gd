@@ -546,12 +546,12 @@ func test_gatherers_flee_to_the_storehouse_until_it_is_calm() -> void:
 	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
 	var soldier: Villager = _unit(foes, SOLDIER, Vector3(50, 0, 0), world)
 	_unit(foes, DIGGER, Vector3(3, 0, 0), world)  # ein fremder Sammler ist keine Gefahr
-	assert_bool(Villager.soldier_near([foes], unit.global_position, 10.0)).is_false()
+	assert_bool(Combat.soldier_near([foes], unit.global_position, 10.0)).is_false()
 	unit.take_damage(1.0)
 	assert_int(unit._state).is_not_equal(Villager.State.FLEE)  # ohne Lager weiß er nicht wohin
 	_building(village, Vector3i(-2, 0, -1), false)
 	soldier.global_position = Vector3(8, 0, 0)
-	assert_bool(Villager.soldier_near([foes], unit.global_position, 10.0)).is_true()
+	assert_bool(Combat.soldier_near([foes], unit.global_position, 10.0)).is_true()
 	unit._physics_process(0.6)
 	assert_int(unit._state).is_equal(Villager.State.FLEE)
 	for i: int in 10:

@@ -420,7 +420,7 @@ static func people_text(village: Village) -> String:
 
 
 func _process(delta: float) -> void:
-	if _hint_time_left > 0.0:
+	if _hint_time_left > 0.0 and _hint.visibility_layer > 0:  # hinter einem Fenster wartet die Meldung, bis man sie lesen kann
 		_hint_time_left -= delta
 		_hint.visible = _hint_time_left > 0.0
 	if _abilities != null:

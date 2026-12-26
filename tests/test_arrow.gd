@@ -29,6 +29,18 @@ class WallWorld extends WorldAccess:
 		return VoxelRaycastResult.new() if wall else null
 
 
+## Ebener Boden bei y = 0, darauf eine Mauer: vier hoch, zwei dick (z = 0 und 1).
+class Rampart extends WallWorld:
+	func is_solid(pos: Vector3i) -> bool:
+		return pos.y < (4 if pos.z in [0, 1] else 0)
+
+	func raycast(from: Vector3, direction: Vector3, max_distance: float, _through_trees: bool = false) -> VoxelRaycastResult:
+		for i: int in ceili(max_distance * 20.0):
+			if is_solid(Vector3i((from + direction * i / 20.0).floor())):
+				return VoxelRaycastResult.new()
+		return null
+
+
 func _unit(village: Village, data: Dictionary, at: Vector3, world: WorldAccess = null) -> Villager:
 	var unit: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
 	add_child(unit)
@@ -96,6 +108,38 @@ func test_archer_shoots_only_with_free_line() -> void:
 	assert_float(target.health).is_equal(25.0)  # der Pfeil ist erst unterwegs
 	archer._physics_process(0.5)
 	assert_int(arrows.call()).is_equal(1)  # Pause zwischen zwei Schüssen
+	village.enemies.clear()
+	for child: Node in get_children():
+		if child is Arrow:
+			child.queue_free()
+
+
+## Von einer Mauer springt er nicht hinunter: Er tritt an den Rand und beugt sich darüber. Steht dort schon jemand, wartet er. Nur wen von
+## oben keiner treffen kann, zu dem muss er hinab.
+func test_an_archer_stays_on_the_wall() -> void:
+	var world := Rampart.new(auto_free(VoxelTerrain.new()))
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var target: Villager = _unit(enemy, TARGET, Vector3(6.5, 0, 2.5))  # am Fuß der Mauer, ein Stück weiter
+	var archer: Villager = _unit(village, ARCHER, Vector3(0.5, 4, 0.5), world)
+	archer.order_attack(target)
+	archer._physics_process(0.1)
+	assert_bool(archer._sight_blocked).is_true()
+	assert_bool(archer._stays_up).is_true()
+	assert_vector(archer._spot).is_equal(Vector3(0.5, 4, 1.5))
+	for x: int in 5:
+		_unit(village, FIGHTER, Vector3(x - 1.5, 4, 1.5), world)  # der Rand ist voll
+	archer._physics_process(Villager.SCAN_SECONDS)
+	assert_bool(archer._stays_up).is_true()
+	assert_object(archer._spot).is_null()
+	archer.global_position = Vector3(0.5, 4, 1.5)
+	archer._physics_process(Villager.SCAN_SECONDS)
+	assert_bool(archer._sight_blocked).is_false()
+	target.global_position = Vector3(0.5, 0, 1.0)  # er steckt in einem Loch in der Mauer
+	archer._physics_process(Villager.SCAN_SECONDS)
+	assert_bool(archer._sight_blocked).is_true()
+	assert_bool(archer._stays_up).is_false()
 	village.enemies.clear()
 	for child: Node in get_children():
 		if child is Arrow:
