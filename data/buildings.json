@@ -402,6 +402,7 @@
 			"iron": 10
 		},
 		"health": 2500.0,
+		"worth": 800.0,
 		"build_time": 60.0,
 		"size": [
 			6,
