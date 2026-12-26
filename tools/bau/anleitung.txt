@@ -17,7 +17,8 @@ In den Einstellungen steht jetzt ganz oben "Sprache / Language".
   gilt auch beim nächsten Start.
 - Mitten in einer Partie ist die Zeile gesperrt. Geh dafür mit Esc zum
   Startbildschirm. Deine Spielstände kannst du in beiden Sprachen laden.
-- Was noch nicht übersetzt ist, steht dann weiter auf Deutsch da.
+- Alle Texte im Spiel gibt es auf Englisch. Nur diese Anleitung ist vorerst
+  allein auf Deutsch.
 
 DREI NACHBARN (neu)
 -------------------

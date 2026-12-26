@@ -471,7 +471,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 ## 6f. Einstellungen
 - Ein Fenster für alles, erreichbar vom Startbildschirm und im Menü (Esc). Jede Änderung wirkt sofort und gilt auch nach dem Neustart.
 - **Sprache:** ganz oben auf der ersten Seite, Deutsch oder English. Ohne Wahl gilt die Sprache des PCs, und alles außer Deutsch wird Englisch. Umstellen wirkt im
-  Startbildschirm sofort, in einer Partie ist die Zeile gesperrt und sagt, wo es geht. Was noch nicht übersetzt ist, steht auf Deutsch da. Aufbau: `TECHNIK.md`, „Sprachen“.
+  Startbildschirm sofort, in einer Partie ist die Zeile gesperrt und sagt, wo es geht. Alle Texte sind übersetzt, ein Test meldet jeden neuen ohne Englisch. Aufbau: `TECHNIK.md`, „Sprachen“.
 - **Allgemein:** Vollbild (auch F11), Größe der Oberfläche (80 bis 110 %), Blickfeld (60 bis 90 Grad), Empfindlichkeit der Maus, hoch und runter
   umkehren, Lautstärke gesamt, Geräusche und Musik, Helligkeit bei Nacht und unter der Erde (70 bis 200 %), Kasten „Nächster Schritt“ an oder aus.
 - **Grafik:** drei Stufen (Niedrig, Mittel, Hoch), dazu einzeln Sichtweite, Schatten, Kantenglättung, Auflösung der Welt und Bilder pro Sekunde.

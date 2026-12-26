@@ -204,6 +204,14 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   - Türme schießen zuerst auf Gegner, die frei stehen. Vorher flog die Kugel sichtbar durch die eigene Burg, wenn dahinter jemand näher war. Zurückdrehen: die Zeilen mit `_is_in_the_open` in `scripts/buildings/building.gd`.
   - Im Forschungsfenster steht der grüne Haken nur über Zeitaltern, in denen nichts mehr offen ist. Wer schnell aufstieg, las dort sonst „fertig“, obwohl noch alles zu erforschen war. Zurückdrehen: `_is_done` in `scripts/ui/research_tree.gd`.
   - Bewusst so gelassen: Neue Soldaten stehen rechts neben der Burg und nicht vor ihrem Fallgitter, und wie viel Schaden eine Waffe macht, steht nicht am Bild.
+- **Englisch** (26.12.2026, zu 8.1):
+  - Beim ersten Start gilt die Sprache des PCs: Deutsch bleibt Deutsch, alles andere wird Englisch. Zurückdrehen: `"language"` in `data/settings.json` auf `"de"`.
+  - Umstellen geht nur im Startbildschirm. Mitten in einer Partie müssten sonst alle offenen Fenster und Meldungen neu aufgebaut werden. Zurückdrehen: `_build_general` in `scripts/ui/settings_window.gd`.
+  - „Vorgabe wiederherstellen“ lässt die Sprache stehen, sonst stünde jemand nach einem Klick vor einem Spiel, das er nicht lesen kann. Zurückdrehen: `"language"` bei `"general"` in `_pages`, dieselbe Datei.
+  - Manche deutschen Wörter brauchen zwei englische, zum Beispiel eine Taste auf der Seite „Steuerung“ und dieselbe im kleinen Kästchen einer Fähigkeit. Sie haben im Wörterbuch einen Zusatz („Kurzname“, „Mehrzahl“). Aufbau: `TECHNIK.md`, „Sprachen“.
+  - Die Tests und Werkzeuge starten weiter auf Deutsch. Zurückdrehen: `locale/test.editor` in `project.godot`.
+  - Namen sind nicht wörtlich übersetzt, sondern so, wie man sie in einem englischen Spiel erwartet: „Meisterschütze“ heißt „Crack Shot“, „Dauerfeuer“ „Automatic Fire“. Alle Texte stehen in `assets/texte/en.po` und lassen sich dort einzeln ändern.
+  - Die Anleitung in der ZIP-Datei bleibt vorerst Deutsch. Eine englische kommt mit der Verkaufsfassung (8.5).
 - **Der lange Verlauf bis Minute 150** (26.12.2026, zu 7.5 bis 7.11, Schritt 12), gemessen an allen drei Völkern und einem gespielten Dorf:
   - Ab Minute 90 bringt jedes Volk eine neue Waffe mit: die Eberleute zwei Raketenschützen, die Köhlerleute einen (ab Minute 100 zwei), die Falkenleute zwei Maschinengewehre. Vorher griffen alle drei von Minute 60 bis 150 mit demselben Trupp an. Zurückdrehen: die Schritte mit `"after"` 4500 und 4800 hinter `"advance": 5` in `data/ai.json` ans Ende des Plans schieben.
   - Sammler graben für Kristall am Fuß der Treppe jeder einen eigenen waagrechten Stollen. Vorher standen alle in derselben Treppe, und zwölf Leute fanden in einer Viertelstunde drei bis fünf Kristalle statt 58 bis 89. Zurückdrehen: `"tunnel_steps"` in `data/work.json` löschen.
@@ -466,7 +474,9 @@ Bauauftrag für 7.5 bis 7.11: `tools/bau/entwurf_7_inhalte.md` (zwölf Schritte)
 ## Etappe 8 – Verkaufsfertig
 Zum Schluss alles einmal mit der Verkaufsfassung bedienen (`tools/bauen.sh verkauf`): Bei Fehlern verhält sie sich anders als die Testfassung.
 
-- [ ] **8.1 Englisch** (mittel)
+- [x] **8.1 Englisch** (mittel) – fertig am 26.12.2026, bis auf das Gegenlesen durch einen Menschen (Aufgabe M)
+  Ergebnis: Das ganze Spiel gibt es jetzt auch auf Englisch, 1077 Texte. Vier Helfer haben übersetzt, drei gegengelesen, einer zusammengeführt. In den Einstellungen steht ganz oben „Sprache / Language“. Ein Test meldet jeden Text, zu dem das Englische fehlt.
+  Zum Ausprobieren: Im Startbildschirm „Einstellungen“, dann oben auf „English“ klicken.
   Fertig, wenn: Jeder sichtbare Text hat einen englischen Eintrag mit denselben Platzhaltern (Test). Bilder aller Fenster auf Englisch: kein deutsches Wort, nichts abgeschnitten. Vorgabe ist die Sprache von Windows. Ein Mensch mit gutem Englisch liest gegen.
   Hinweis: Verkaufen darf man auch ein rein deutsches Spiel, dann fehlen aber die meisten Käufer. Muss vor Verkaufsseite und Probefassung fertig sein.
   Hinweis: Gemessen: Godots eingebaute Probe-Übersetzung zerstört unsere Platzhalter wie `{places}`, also eine eigene kleine, die `{…}` überspringt. Ganze Sätze als ein Eintrag, zuerst eine Fachwort-Liste.
@@ -500,6 +510,7 @@ Der Agent bereitet vor, entscheiden und unterschreiben musst du.
 - [ ] **J Messe für Probefassungen.** Steam zeigt dort eine Woche lang neue Spiele, jedes Spiel darf nur ein einziges Mal mitmachen. Nächster Termin 14. bis 21. Juni 2027 (Anmeldung bis 25. April), danach Oktober 2027. Lieber den späteren nehmen als mit etwas Halbfertigem antreten.
 - [ ] **K Mit Kopfhörern anhören** (mit der nächsten Windows-Version): Alle Töne sind gemessen, gehört hat sie noch niemand. Sechs Stellen: im Gegner-Dorf mit dem Schwert zuschlagen (klingen die Stimmen echt?), der Wechsel zur Kampfmusik und nach 30 Sekunden zurück (passt die Stimmung?), Musik auf 0 und eine Minute draußen, dann neben dem Hauptlager stehen (stören Vögel oder Knistern?), eine Minute neben einem Tor, durch das Leute gehen (nervt das Knarren?), neben einem Geschützturm, während er einen Angriff abwehrt (kräftig oder zu laut?), und Musik auf 0 und fünf Minuten neben dem laufenden Großen Portal (stört das Summen irgendwann?).
 - [ ] **L Wer steht unter „Mitwirkende“?** Dort steht jetzt „Idee, Regeln und Leitung: der Entwickler dieses Spiels“ und „Programm, Texte und Grafiken: mit Hilfe einer KI nach seinen Vorgaben“. Sag vor dem Verkauf, ob dein Name hinein soll. Den Satz zur KI rate ich dir zu lassen: Auf Steam musst du es ohnehin angeben.
+- [ ] **M Englisch gegenlesen lassen.** Ein Mensch mit gutem Englisch liest einmal alles durch, am besten jemand, der viel spielt. Der Agent macht dafür auf Zuruf eine Liste mit Deutsch und Englisch nebeneinander (`python3 tools/texte.py --liste`).
 
 ## Ideen
 Vorschläge des Agenten, noch nicht freigegeben.
