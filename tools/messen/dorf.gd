@@ -102,7 +102,7 @@ class Driver extends "res://_schau/helfer.gd":
 			for i in 600:
 				await _f(2)
 				if w._player._ground_loaded and w._ai != null and w._ai.village.buildings.size() > 0: break
-			await _f(60)
+			while LoadingScreen.is_open(): await _f(1)  # solange es steht, vergeht keine Spielzeit
 		else:
 			w = await _start(modus, "Krieger")
 			w._daylight._held = false; w._daylight.time = 0.0  # hier zählt auch die Nacht, sonst bleibt es immer Mittag
