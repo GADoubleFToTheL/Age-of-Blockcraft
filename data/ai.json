@@ -19,7 +19,7 @@
 	"nations": {
 		"boar": {
 			"name": "Eberleute",
-			"color": "#ff7a6a",
+			"color": "#ff5c33",
 			"cloth": "#d8392c",
 			"hello": "Deine Nachbarn sind die Eberleute. Sie kommen früh und kämpfen von nah: Türme und Schützen halten sie auf.",
 			"attack": {},
@@ -99,7 +99,7 @@
 		},
 		"falcon": {
 			"name": "Falkenleute",
-			"color": "#ffd37a",
+			"color": "#ffc21a",
 			"cloth": "#e8b01e",
 			"hello": "Deine Nachbarn sind die Falkenleute. Sie schießen von weitem und bauen Türme: Rüstung und schnelle Leute helfen.",
 			"attack": {"first_after": 1560, "size": 5, "guard": 4, "pause": 260},

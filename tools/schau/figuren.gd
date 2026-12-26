@@ -64,7 +64,7 @@ class Driver extends "res://_schau/helfer.gd":
 		($Sun as DirectionalLight3D).shadow_enabled = true; world.free(); var daylight := Daylight.new(); add_child(daylight); daylight.setup(GameData.load_json(GameData.DAYLIGHT_PATH), $Sun, ($WorldEnvironment as WorldEnvironment).environment, 0.0); daylight.hold(0.35); get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 		var ground := CSGBox3D.new(); ground.size = Vector3(200, 1, 200); ground.position.y = -0.5; var grass := StandardMaterial3D.new(); grass.albedo_color = Color("#5c9440"); ground.material = grass; add_child(ground)
 		var units: Dictionary = GameData.load_json(GameData.UNITS_PATH); var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]
-		var colors: Array[Color] = [Color.html(String(GameData.load_json(GameData.PLAYER_PATH)["cloth"])), Color.html(String(GameData.load_json(GameData.AI_PATH)["cloth"]))]
+		var colors: Array[Color] = [Color.html(String(GameData.load_json(GameData.PLAYER_PATH)["cloth"])), Color.html(String(GameData.load_game(GameData.AI_PATH)["cloth"]))]
 		var shown: Array[Node3D] = []; var stand := func(id: String, color: Color, at: Vector3, turn: float, move: String, second: float) -> void:
 			var data: Dictionary = classes[id.trim_suffix("*")] if id.ends_with("*") else units[id]
 			var figure: Figure = Figure.create(String(data["model"]), float(data.get("height", 1.7 if units.has(id) else Player.BODY_HEIGHT)), color); add_child(figure); shown.append(figure)

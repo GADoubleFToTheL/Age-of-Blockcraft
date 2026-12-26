@@ -53,7 +53,7 @@ class Driver extends "res://_schau/helfer.gd":
 			var data: Dictionary = _w._buildings_data[entry[0]].duplicate(); data.erase("cost"); data.erase("spawns")
 			BuildMode.place(entry[0], data, at + Vector3i(entry[1], 1, entry[2]), _w._village, null, world, _w.get_node("Buildings"), false)
 		var settings: Dictionary = GameData.load_game(GameData.SETTINGS_PATH); var enemy: Village = _w._new_village(settings, GameData.load_game(GameData.ITEMS_PATH))
-		enemy.is_foe = true; enemy.cloth = Color.html(GameData.load_json(GameData.AI_PATH)["cloth"]); var own: Array = []; var foes: Array = []
+		enemy.is_foe = true; enemy.cloth = Color.html(GameData.load_game(GameData.AI_PATH)["cloth"]); var own: Array = []; var foes: Array = []
 		for entry: Array in PEOPLE: own.append(_put(_w, _w._village, entry[0], Vector3(at) + Vector3(entry[1], 1, entry[2])))
 		for entry: Array in FOES: foes.append(_put(_w, enemy, entry[0], Vector3(at) + Vector3(entry[1], 1, entry[2]))); foes.back().hide()
 		for person: Node in own + foes: person.process_mode = Node.PROCESS_MODE_DISABLED

@@ -109,7 +109,7 @@ func _ready() -> void:
 		enemy = _new_village(settings, items)
 		enemy.name = String(ai_config.get("name", "Gegner"))
 		enemy.is_foe = true
-		enemy.tint = Color.html(String(ai_config.get("color", "#ff7a6a")))
+		enemy.tint = Color.html(String(ai_config.get("color", "#ffffff")))
 		enemy.cloth = Color.html(String(ai_config.get("cloth", "#ffffff")))
 		enemy.unit_limit = mini(enemy.unit_limit, int(ai_config.get("unit_limit", enemy.unit_limit)))
 		_village.enemies = [enemy]
@@ -810,6 +810,6 @@ func _humming() -> Portal:
 	return null
 
 
-## Der Name des Volkes steht vor einem Doppelpunkt: So passt er in der Einzahl („Rotes Volk“) wie in der Mehrzahl.
+## Der Name des Volkes steht vor einem Doppelpunkt: So passt er in der Einzahl wie in der Mehrzahl („Eberleute“).
 func _portal_text(village: Village) -> String:
 	return "Dein Großes Portal stand fünf Minuten." if village == _village else village.name + ": Das Große Portal stand fünf Minuten."
