@@ -1,63 +1,63 @@
-=== Mitwirkende ===
+=== Credits ===
 
-Idee, Regeln und Leitung: der Entwickler dieses Spiels
-Programm, Texte und Grafiken: mit Hilfe einer KI nach seinen Vorgaben
-Gerüst und Bewegungen der Figuren, einige Werkzeuge und Geschosse: Kenney
-Musik: RandomMind, DST, cynicmusic, pauliuw und skrjablin
-Töne: rubberduck, Kenney, HaelDB, Fantozzi, qubodup, Spring, isaiah658, syncopika, pauliuw und die Free Firearm Sound Library
-Schriften: Grenze (The Grenze Project Authors), Signika (The Signika Project Authors)
-Technik: Godot Engine, Voxel Tools von Marc Gilleron
+Concept, rules, and direction: the developer of this game
+Code, text, and graphics: made with the help of an AI, following the developer’s directions
+Character rigs and animations, muzzle flashes: Kenney
+Music: RandomMind, DST, cynicmusic, pauliuw, and skrjablin
+Sounds: rubberduck, Kenney, HaelDB, Fantozzi, qubodup, Spring, isaiah658, syncopika, pauliuw, and the Free Firearm Sound Library
+Fonts: Grenze (The Grenze Project Authors), Signika (The Signika Project Authors)
+Technology: Godot Engine, Voxel Tools by Marc Gilleron
 
-Danke an alle, die ihre Arbeit frei verfügbar machen. Woher jedes Teil stammt und unter welcher Lizenz es steht, folgt hier.
+Thank you to everyone who makes their work freely available. The source and license of every part are listed below.
 
-=== Eigene Grafiken ===
+=== Original Graphics ===
 
-Die Bilder der Blöcke, Gegenstände und Fähigkeiten, alle Gebäude, alle Figuren (Körper, Kleidung, Gesichter),
-die Waffen der Soldaten und die Rahmen, Knöpfe und Zeichen der Fenster sind eigene, mit KI-Hilfe berechnete Arbeit.
+The images of blocks, items, and abilities, all buildings, all characters (bodies, clothing, faces),
+all weapons and tools, and the frames, buttons, and symbols of the windows are original work, generated in code with the help of an AI.
 
-=== Schriften ===
+=== Fonts ===
 
-Lizenz: SIL Open Font License 1.1, Wortlaut unten bei „OFL-1.1“. Beide Schriften sind unverändert.
-Grenze (Überschriften)
+License: SIL Open Font License 1.1, full text below under “OFL-1.1”. Both fonts are unmodified.
+Grenze (headings)
   Copyright 2019, The Grenze Project Authors (https://github.com/Omnibus-Type/Grenze)
-Signika (Lesetext)
+Signika (body text)
   Copyright 2018 The Signika Project Authors (https://github.com/googlefonts/Signika)
 
-=== Grafiken von Kenney (www.kenney.nl) ===
+=== Graphics by Kenney (www.kenney.nl) ===
 
-Lizenz: Creative Commons Zero (CC0 1.0) – frei verwendbar, auch verändert.
+License: Creative Commons Zero (CC0 1.0) – free to use, including in modified form.
 https://creativecommons.org/publicdomain/zero/1.0/
-Verwendete Pakete: Blocky Characters, Particle Pack.
-Aus Blocky Characters stammen nur Gerüst und Bewegungen der Figuren.
+Packs used: Blocky Characters, Particle Pack.
+Only the character rigs and animations come from Blocky Characters.
 
-=== Töne und Musik (CC0) ===
+=== Sounds and Music (CC0) ===
 
-Alles Lizenz Creative Commons Zero (CC0) – frei verwendbar, auch verändert, Namensnennung freiwillig.
-Die Töne in assets/sounds/ wurden geschnitten, teils gemischt (z. B. Explosion aus Kanone und Donner) und auf gleiche Lautstärke gebracht.
+All licensed under Creative Commons Zero (CC0) – free to use, including in modified form; credit is optional.
+The sounds in assets/sounds/ were trimmed, sometimes mixed (for example, the explosion from cannon and thunder), and matched in volume.
 
-- Schüsse: „The Free Firearm Sound Library“ (https://opengameart.org/content/the-free-firearm-sound-library)
-- Schläge, Würfe, Armbrust, Kanone, Tor, Kiste, Münzen, Steine, Holz, Metall, Explosionen: rubberduck – „100 CC0 SFX“ (https://opengameart.org/content/100-cc0-sfx),
-  „100 CC0 SFX #2“ (https://opengameart.org/content/100-cc0-sfx-2), „25 CC0 bang / firework SFX“
-  (https://opengameart.org/content/25-cc0-bang-firework-sfx), „80 CC0 RPG SFX“ (https://opengameart.org/content/80-cc0-rpg-sfx)
-- Fähigkeiten der Klassen: Feuer aus „80 CC0 RPG SFX“; alle übrigen (Heilen, Segen, Frost, Horn, Stufenaufstieg …), die Alarmglocke und der Hornstoß des Portals
-  selbst berechnet, keine fremden Aufnahmen
-- Stimmen von Figur und Einheiten: HaelDB – „Male Grunts and Yells“, tiefer gemacht
-  (https://opengameart.org/content/male-gruntyelling-sounds, wahlweise OGA-BY 3.0 oder CC0, hier unter CC0 genutzt)
-- Vogelstimmen: aus „Birds and Wind Ambient“ von Spring, Vögel von isaiah658, syncopika und pauliuw
-  (https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth); Wind, Grillen, Höhle, Feuer und das Summen des Portals selbst berechnet
-- Schritte auf Holz, Axt, Klinge, Blöcke setzen, Knöpfe, Fenster, Karte, Rüstung, Gegenstände, Säcke am Markt: Kenney – „50 RPG sound effects“ (https://opengameart.org/content/50-rpg-sound-effects),
-  „Interface Sounds“ (https://opengameart.org/content/interface-sounds)
-- Schritte auf Erde und Stein: Fantozzi, aufbereitet von qubodup
+- Gunshots: “The Free Firearm Sound Library” (https://opengameart.org/content/the-free-firearm-sound-library)
+- Strikes, throws, crossbow, cannon, gate, chest, coins, stones, wood, metal, explosions: rubberduck – “100 CC0 SFX” (https://opengameart.org/content/100-cc0-sfx),
+  “100 CC0 SFX #2” (https://opengameart.org/content/100-cc0-sfx-2), “25 CC0 bang / firework SFX”
+  (https://opengameart.org/content/25-cc0-bang-firework-sfx), “80 CC0 RPG SFX” (https://opengameart.org/content/80-cc0-rpg-sfx)
+- Class abilities: fire from “80 CC0 RPG SFX”; all others (healing, blessing, frost, horn, level-up, and so on), the alarm bell, and the portal’s horn call
+  were synthesized for this game, with no outside recordings
+- Voices of your character and the units: HaelDB – “Male Grunts and Yells”, lowered in pitch
+  (https://opengameart.org/content/male-gruntyelling-sounds, available under OGA-BY 3.0 or CC0, used here under CC0)
+- Birdsong: from “Birds and Wind Ambient” by Spring, birds by isaiah658, syncopika, and pauliuw
+  (https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth); wind, crickets, cave, fire, and the hum of the portal were synthesized for this game
+- Footsteps on wood, axe, blade, placing blocks, buttons, windows, map, armor, items, sacks at the market: Kenney – “50 RPG sound effects” (https://opengameart.org/content/50-rpg-sound-effects),
+  “Interface Sounds” (https://opengameart.org/content/interface-sounds)
+- Footsteps on earth and stone: Fantozzi, edited by qubodup
   (https://opengameart.org/content/fantozzis-footsteps-grasssand-stone)
-- Musik in assets/music/, Seiten unter https://opengameart.org/content/…, nur im Ganzen leiser oder lauter gestellt:
-  RandomMind – „Medieval: Exploration“ (medieval-exploration), „Medieval: Harvest Season“ (medieval-harvest-season),
-  „Medieval: The Old Tower Inn“ (medieval-the-old-tower-inn), „Medieval: King's Feast“ (medieval-kings-feast),
-  „Medieval: Market Day“ (medieval-market-day), „Medieval: Minstrel Dance“ (medieval-minstrel-dance),
-  „Medieval: The Bard's Tale“ (medieval-the-bards-tale), „Fantasy: Lament for a Warrior's Soul“ (fantasy-lament-for-a-warriors-soul),
-  „Medieval: Battle“ (medieval-battle), Sieg aus „Medieval: Rejoicing“ (medieval-rejoicing), Niederlage aus „Medieval: Defeat Theme“
-  (medieval-defeat-theme); DST – „GrassLands Theme“ (grasslands-theme); cynicmusic – „Town Theme RPG“ (town-theme-rpg) und
-  „Battle Theme A“ (battle-theme-a); pauliuw – „The Field Of Dreams“ (the-field-of-dreams); skrjablin
-  (in der Datei: Lars Johan Martin Nilsson) – „The Final Battle“ (the-final-battle)
+- Music in assets/music/, pages at https://opengameart.org/content/…, only the overall volume was raised or lowered:
+  RandomMind – “Medieval: Exploration” (medieval-exploration), “Medieval: Harvest Season” (medieval-harvest-season),
+  “Medieval: The Old Tower Inn” (medieval-the-old-tower-inn), “Medieval: King's Feast” (medieval-kings-feast),
+  “Medieval: Market Day” (medieval-market-day), “Medieval: Minstrel Dance” (medieval-minstrel-dance),
+  “Medieval: The Bard's Tale” (medieval-the-bards-tale), “Fantasy: Lament for a Warrior's Soul” (fantasy-lament-for-a-warriors-soul),
+  “Medieval: Battle” (medieval-battle), victory from “Medieval: Rejoicing” (medieval-rejoicing), defeat from “Medieval: Defeat Theme”
+  (medieval-defeat-theme); DST – “GrassLands Theme” (grasslands-theme); cynicmusic – “Town Theme RPG” (town-theme-rpg) and
+  “Battle Theme A” (battle-theme-a); pauliuw – “The Field Of Dreams” (the-field-of-dreams); skrjablin
+  (named in the file as Lars Johan Martin Nilsson) – “The Final Battle” (the-final-battle)
 
 === Godot Voxel Tools (godot_voxel) ===
 
@@ -83,11 +83,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Darin enthalten:
-- FastNoise2, Copyright (c) 2020 Jordan Peck, MIT License (Wortlaut wie eben)
-- FastNoise Lite, Copyright (c) 2023 Jordan Peck and Contributors, MIT License (Wortlaut wie eben)
-- meshoptimizer, Copyright (c) 2016-2025 Arseny Kapoulkine, MIT License (Wortlaut wie eben)
-- SQLite, gemeinfrei (public domain)
+Includes:
+- FastNoise2, Copyright (c) 2020 Jordan Peck, MIT License (same text as above)
+- FastNoise Lite, Copyright (c) 2023 Jordan Peck and Contributors, MIT License (same text as above)
+- meshoptimizer, Copyright (c) 2016-2025 Arseny Kapoulkine, MIT License (same text as above)
+- SQLite, public domain
 - LZ4, BSD 2-Clause License:
 
 LZ4 Library
@@ -115,15 +115,15 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-# Fremder Code und Lizenzen
+# Third-Party Code and Licenses
 
 ## Zylann/voxelgame (MIT)
-https://github.com/Zylann/voxelgame – Teile davon wurden angepasst übernommen:
-- `scripts/world/world_generator.gd` – Gelände aus Höhen-Rauschen (Idee und Spalten-Füllung)
-- `scripts/player/player.gd` – Mausblick (Drehen/Neigen mit Begrenzung)
-- `scripts/player/block_interaction.gd` – Zielstrahl, Abbauen/Platzieren, Drahtwürfel-Markierung
+https://github.com/Zylann/voxelgame – parts of it were adapted for this game:
+- `scripts/world/world_generator.gd` – terrain from height noise (the idea and the column filling)
+- `scripts/player/player.gd` – mouse look (turning/tilting with limits)
+- `scripts/player/block_interaction.gd` – targeting ray, removing/placing blocks, wireframe cube marker
 
-Grafiken, Texturen und Modelle aus voxelgame werden **nicht** verwendet.
+Graphics, textures, and models from voxelgame are **not** used.
 
 ```
 Voxel Game
@@ -139,11 +139,11 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ```
 
-## gdUnit4 (Test-Werkzeug)
+## gdUnit4 (testing tool)
 
-Quelle: https://github.com/godot-gdunit-labs/gdUnit4, Version v6.2.3, Lizenz: MIT.
-Liegt unverändert in `addons/gdUnit4/` (ohne Beispiele, eigene Tests und C#-Teile); der volle Lizenztext steht in `addons/gdUnit4/LICENSE`.
-Wird nur für die Selbsttests in `tests/` gebraucht, nicht im Spiel selbst.
+Source: https://github.com/godot-gdunit-labs/gdUnit4, version v6.2.3, license: MIT.
+Kept unmodified in `addons/gdUnit4/` (without its examples, its own tests, and the C# parts); the full license text is in `addons/gdUnit4/LICENSE`.
+Only needed for the automated tests in `tests/`, not in the game itself.
 
 ```
 MIT License
@@ -175,175 +175,175 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 
-=== Bestandteile der Godot Engine (Drittanbieter) ===
+=== Third-Party Components of the Godot Engine ===
 
 - Godot Engine
-  Lizenz: Expat
+  License: Expat
   (c) 2014-present, Godot Engine contributors
   (c) 2007-2014, Juan Linietsky, Ariel Manzur
 - Bullet Continuous Collision Detection and Physics Library
-  Lizenz: Expat and Zlib
+  License: Expat and Zlib
   (c) 2011, Ole Kniemeyer, MAXON, www.maxon.net
   (c) 2014-present, Godot Engine contributors
   (c) 2007-2014, Juan Linietsky, Ariel Manzur
-  Lizenz: Expat and Zlib
+  License: Expat and Zlib
   (c) 2003-2008, Erwin Coumans
   (c) 2014-present, Godot Engine contributors
   (c) 2007-2014, Juan Linietsky, Ariel Manzur
-  Lizenz: Expat and Zlib
+  License: Expat and Zlib
   (c) 2007, Starbreeze Studios
   (c) 2014-present, Godot Engine contributors
   (c) 2007-2014, Juan Linietsky, Ariel Manzur
 - Linux AppStream Metadata File
-  Lizenz: CC0-1.0
+  License: CC0-1.0
   (c) 2017-2022, Rémi Verschelde
 - Godot Engine logo
-  Lizenz: CC-BY-4.0
+  License: CC-BY-4.0
   (c) 2017, Andrea Calabró
 - Betsy
-  Lizenz: Expat
+  License: Expat
   (c) 2020-2022, Matias N. Goldberg
 - Chipmunk2D Joint Constraints
-  Lizenz: Expat
+  License: Expat
   (c) 2007, Scott Lembcke
 - Open Dynamics Engine
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) 2001-2003, Russell L. Smith, Alen Ladavac, Nguyen Binh
 - Jolt Physics
-  Lizenz: Expat
+  License: Expat
   (c) 2021, Jorrit Rouwe
   (c) 2014-present, Godot Engine contributors
   (c) 2007-2014, Juan Linietsky, Ariel Manzur
-  Lizenz: Expat
+  License: Expat
   (c) 2021, Jorrit Rouwe
 - Joint Non-Local Means (JNLM) denoiser
-  Lizenz: Expat
+  License: Expat
   (c) 2020, Manuel Prandini
   (c) 2014-present, Godot Engine contributors
   (c) 2007-2014, Juan Linietsky, Ariel Manzur
 - The Android Open Source Project
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) 2008-2016, The Android Open Source Project
   (c) 2002, Google, Inc.
 - ProcessPhoenix
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) 2015, Jake Wharton
 - Robert Penner's Easing Functions
-  Lizenz: Expat
+  License: Expat
   (c) 2001, Robert Penner
   (c) 2014-present, Godot Engine contributors
   (c) 2007-2014, Juan Linietsky, Ariel Manzur
 - NVidia's FXAA 3.11, simplified by Simon Rodriguez
-  Lizenz: BSD-3-clause and Expat
+  License: BSD-3-clause and Expat
   (c) 2014-2015, NVIDIA CORPORATION
   (c) 2017 Simon Rodriguez
 - Intel ASSAO and related files
-  Lizenz: Expat
+  License: Expat
   (c) 2016, Intel Corporation
 - Temporal Anti-Aliasing resolve implementation
-  Lizenz: Expat
+  License: Expat
   (c) 2016, Panos Karabelas
 - Subpixel Morphological Antialiasing
-  Lizenz: Expat
+  License: Expat
   (c) 2013, Jorge Jimenez
   (c) 2013, Jose I. Echevarria
   (c) 2013, Belen Masia
   (c) 2013, Fernando Navarro
   (c) 2013, Diego Gutierrez
 - AccessKit
-  Lizenz: Expat
+  License: Expat
   (c) 2023, The AccessKit Authors.
 - AMD FidelityFX Super Resolution
-  Lizenz: Expat
+  License: Expat
   (c) 2021, Advanced Micro Devices, Inc.
 - AMD FidelityFX Super Resolution 2
-  Lizenz: Expat
+  License: Expat
   (c) 2022-2023, Advanced Micro Devices, Inc.
 - ANGLE
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) 2018, The ANGLE Project Authors.
 - Arm ASTC Encoder
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) 2011-2025, Arm Limited
 - Basis Universal
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) 2019-2025, Binomial LLC.
 - Brotli
-  Lizenz: Expat
+  License: Expat
   (c) 2009, 2010, 2013-2016 by the Brotli Authors.
 - CA certificates
-  Lizenz: MPL-2.0
+  License: MPL-2.0
   (c) Mozilla Contributors
 - Clipper2
-  Lizenz: BSL-1.0
+  License: BSL-1.0
   (c) 2010-2025, Angus Johnson
 - Convection Texture Tools Stand-Alone Kernels
-  Lizenz: Expat
+  License: Expat
   (c) 2018, Eric Lasota
   (c) 2018, Microsoft Corp.
 - D3D12 Memory Allocator
-  Lizenz: Expat
+  License: Expat
   (c) 2019-2022 Advanced Micro Devices, Inc.
 - DirectX Headers
-  Lizenz: Expat
+  License: Expat
   (c) Microsoft Corporation
 - doctest
-  Lizenz: Expat
+  License: Expat
   (c) 2016-2023, Viktor Kirilov
 - dr_libs
-  Lizenz: Unlicense or MIT-0
+  License: Unlicense or MIT-0
   (c) 2020, David Reid
 - Embree
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) 2009-2021 Intel Corporation
 - ENet
-  Lizenz: Expat
+  License: Expat
   (c) 2002-2024, Lee Salzman
 - etcpak
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) 2013-2022, Bartosz Taudul
 - DroidSans font
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) 2008, The Android Open Source Project
 - Inter font
-  Lizenz: OFL-1.1
+  License: OFL-1.1
   (c) 2016, The Inter Project Authors
 - JetBrains Mono font
-  Lizenz: OFL-1.1
+  License: OFL-1.1
   (c) 2020, JetBrains s.r.o.
 - Noto Sans font
-  Lizenz: OFL-1.1
+  License: OFL-1.1
   (c) 2012, Google Inc.
 - Open Sans font
-  Lizenz: OFL-1.1
+  License: OFL-1.1
   (c) 2020, The Open Sans Project Authors
 - Vazirmatn font
-  Lizenz: OFL-1.1
+  License: OFL-1.1
   (c) 2015, The Vazirmatn Project Authors.
 - The FreeType Project
-  Lizenz: FTL
+  License: FTL
   (c) 1996-2025, David Turner, Robert Wilhelm, and Werner Lemberg.
 - GamepadMotionHelpers
-  Lizenz: Expat
+  License: Expat
   (c) 2020-2023, Julian "Jibb" Smart
 - glad
-  Lizenz: CC0-1.0 and Apache-2.0
+  License: CC0-1.0 and Apache-2.0
   (c) 2013-2022, David Herberth
   (c) 2013-2020, The Khronos Group Inc.
 - glslang
-  Lizenz: glslang
+  License: glslang
   (c) 2015-2020, Google, Inc.
   (c) 2014-2020, The Khronos Group Inc
   (c) 2002, NVIDIA Corporation.
 - Graphite engine
-  Lizenz: Expat
+  License: Expat
   (c) 2010, SIL International
 - Grisu2 float serialization algorithm
-  Lizenz: Expat and Apache-2.0
+  License: Expat and Apache-2.0
   (c) 2009, Florian Loitsch
   (c) 2018-2023, The simdjson authors
 - HarfBuzz text shaping library
-  Lizenz: HarfBuzz
+  License: HarfBuzz
   (c) 2010-2022, Google, Inc.
   (c) 2015-2020, Ebrahim Byagowi
   (c) 2019,2020, Facebook, Inc.
@@ -362,176 +362,176 @@ SOFTWARE.
   (c) 2018-2020, Adobe, Inc.
   (c) 2013-2015, Alexei Podtelezhnikov
 - International Components for Unicode
-  Lizenz: Unicode
+  License: Unicode
   (c) 2016-2024, Unicode, Inc.
 - libbacktrace
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) 2012-2021, Free Software Foundation, Inc.
 - libjpeg-turbo
-  Lizenz: BSD-3-clause and IJG
+  License: BSD-3-clause and IJG
   (c) 2009-2025, D. R. Commander
   (c) 2015, Viktor Szathmáry.
   (c) 1991-2020, Thomas G. Lane, Guido Vollbeding
 - KTX
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) 2013-2020, Mark Callow
   (c) 2010-2020 The Khronos Group, Inc.
 - OggVorbis
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) 2002, Xiph.org Foundation
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) 2002-2015, Xiph.org Foundation
 - libpng
-  Lizenz: Zlib
+  License: Zlib
   (c) 1995-2026, The PNG Reference Library Authors.
   (c) 2018-2026, Cosmin Truta.
   (c) 2000-2002, 2004, 2006-2018 Glenn Randers-Pehrson.
   (c) 1996-1997, Andreas Dilger.
   (c) 1995-1996, Guy Eric Schalnat, Group 42, Inc.
 - OggTheora
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) 2002-2009, Xiph.org Foundation
 - WebP codec
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) 2010, Google Inc.
 - Manifold
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) 2020-2025, The Manifold Authors
 - Mbed TLS
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) The Mbed TLS Contributors
 - meshoptimizer
-  Lizenz: Expat
+  License: Expat
   (c) 2016-2026, Arseny Kapoulkine
 - metal-cpp
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) 2024, Apple Inc.
 - mingw-std-threads
-  Lizenz: BSD-2-clause
+  License: BSD-2-clause
   (c) 2016, Mega Limited
 - MiniUPnP Project
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) 2005-2025, Thomas Bernard
 - MiniZip
-  Lizenz: Zlib
+  License: Zlib
   (c) 1998-2026, Gilles Vollant
   (c) 2007-2008, Even Rouault
   (c) 2009-2010, Mathias Svensson
 - bcdec
-  Lizenz: Expat
+  License: Expat
   (c) 2022, Sergii Kudlai
 - Fast Filtering of Reflection Probes
-  Lizenz: Expat
+  License: Expat
   (c) 2016, Activision Publishing, Inc.
 - FastLZ
-  Lizenz: Expat
+  License: Expat
   (c) 2005-2020, Ariya Hidayat
 - FastNoise Lite
-  Lizenz: Expat
+  License: Expat
   (c) 2023, Jordan Peck and contributors
 - libjingle
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) 2012-2013, Google Inc.
 - Tangent Space Normal Maps implementation
-  Lizenz: Zlib
+  License: Zlib
   (c) 2011, Morten S. Mikkelsen
 - NVIDIA NVAPI (minimal excerpt)
-  Lizenz: Expat
+  License: Expat
   (c) 2019-2022, NVIDIA Corporation
 - OK Lab color space
-  Lizenz: Expat
+  License: Expat
   (c) 2021, Björn Ottosson
 - Minimal PCG32 implementation
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) 2014, M.E. O'Neill
 - PolyPartition / Triangulator
-  Lizenz: Expat
+  License: Expat
   (c) 2011-2021, Ivan Fratric and contributors
 - Quite OK Audio Format
-  Lizenz: Expat
+  License: Expat
   (c) 2023, Dominic Szablewski
 - r128 library
-  Lizenz: Unlicense
+  License: Unlicense
   (c) Alan Hickman
 - SMAZ
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) 2006-2009, Salvatore Sanfilippo
 - SMOL-V
-  Lizenz: Unlicense or Expat
+  License: Unlicense or Expat
   (c) 2016-2024, Aras Pranckevicius
 - stb libraries
-  Lizenz: Unlicense or Expat
+  License: Unlicense or Expat
   (c) Sean Barrett
 - YUV2RGB
-  Lizenz: BSD-2-clause
+  License: BSD-2-clause
   (c) 2008-2011, Robin Watts
 - Multi-channel signed distance field generator
-  Lizenz: Expat
+  License: Expat
   (c) 2014-2025, Viktor Chlumsky
 - OpenXR Loader
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) 2020-2025, The Khronos Group Inc.
 - PCRE2
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) 1997-2024, University of Cambridge
   (c) 2009-2024, Zoltan Herczeg
 - Recast
-  Lizenz: Zlib
+  License: Zlib
   (c) 2009, Mikko Mononen
 - RVO2
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) 2016, University of North Carolina at Chapel Hill
 - SDL
-  Lizenz: Zlib
+  License: Zlib
   (c) 1997-2025, Sam Lantinga
 - hidapi
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) 2010, Alan Ott, Signal 11 Software
 - SPIRV-Cross
-  Lizenz: Apache-2.0 or Expat
+  License: Apache-2.0 or Expat
   (c) 2015-2021, Arm Limited
 - SPIRV-Headers
-  Lizenz: Expat
+  License: Expat
   (c) 2015-2024, The Khronos Group Inc.
 - SPIRV-Reflect
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) 2017-2022, Google Inc.
 - Swappy
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) 2019, The Android Open Source Project
 - ThorVG
-  Lizenz: Expat
+  License: Expat
   (c) 2020-2026, The ThorVG Project
 - TinyEXR
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) 2014-2021, Syoyo Fujita
   (c) 2002, Industrial Light & Magic, a division of Lucas Digital Ltd. LLC
 - ufbx
-  Lizenz: Expat
+  License: Expat
   (c) 2020, Samuli Raivio
 - V-HACD
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) 2011, Khaled Mamou
   (c) 2003-2009, Erwin Coumans
 - volk
-  Lizenz: Expat
+  License: Expat
   (c) 2018-2025, Arseny Kapoulkine
 - Vulkan Headers
-  Lizenz: Apache-2.0
+  License: Apache-2.0
   (c) 2015-2025, The Khronos Group Inc.
   (c) 2015-2025, Valve Corporation
   (c) 2015-2025, LunarG, Inc.
 - Vulkan Memory Allocator
-  Lizenz: Expat
+  License: Expat
   (c) 2017-2025, Advanced Micro Devices, Inc.
 - Wayland core protocol
-  Lizenz: Expat
+  License: Expat
   (c) 2008-2012, Kristian Høgsberg
   (c) 2010-2012, Intel Corporation
   (c) 2011, Benjamin Franzke
   (c) 2012, Collabora, Ltd.
 - Wayland protocols
-  Lizenz: Expat
+  License: Expat
   (c) 2008-2013, Kristian Høgsberg
   (c) 2010-2013, Intel Corporation
   (c) 2013, Rafael Antognolli
@@ -541,25 +541,25 @@ SOFTWARE.
   (c) 2014-2015, Collabora, Ltd.
   (c) 2015, Red Hat Inc.
 - Mesa Wayland protocols
-  Lizenz: X11
+  License: X11
   (c) 2008-2011, Kristian Høgsberg
   (c) 2010-2011, Intel Corporation
 - Wslay
-  Lizenz: Expat
+  License: Expat
   (c) 2011, 2012, 2015, Tatsuhiro Tsujikawa
 - xatlas
-  Lizenz: Expat
+  License: Expat
   (c) 2018-2020, Jonathan Young
   (c) 2013, Thekla, Inc
   (c) 2006, NVIDIA Corporation, Ignacio Castano
 - zlib
-  Lizenz: Zlib
+  License: Zlib
   (c) 1995-2026, Jean-loup Gailly and Mark Adler
 - Zstandard
-  Lizenz: BSD-3-clause
+  License: BSD-3-clause
   (c) Meta Platforms, Inc. and affiliates.
 
-=== Lizenztexte ===
+=== License Texts ===
 
 --- Apache-2.0 ---
 Apache License

@@ -38,7 +38,7 @@ func test_the_table_fits_the_game() -> void:
 	assert_str(_tool(["--pruefen"])).is_empty()
 
 
-func test_every_text_is_translated(_do_skip := true, _skip_reason := "Die Übersetzung ist der zweite Teil von Punkt 8.1") -> void:
+func test_every_text_is_translated() -> void:
 	assert_str(_tool(["--fertig"])).is_empty()
 
 

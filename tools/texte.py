@@ -38,7 +38,7 @@ HINTS = {"Bild": "Überschrift: die Anzeige auf dem Bildschirm", "Ton": "Übersc
 	"Punkt": "Klassenpunkt: „1 Punkt frei“", "Punkte": "Klassenpunkte: „2 Punkte frei“", "Block": "Entfernung: „1 Block, vorne“", "Blöcke": "Entfernung: „12 Blöcke, links“",
 	"vorne": "Richtung, von der Figur aus gesehen", "hinten": "Richtung, von der Figur aus gesehen", "links": "Richtung, von der Figur aus gesehen", "rechts": "Richtung, von der Figur aus gesehen",
 	"Bauen": "Überschrift über den Rezepten für Baublöcke, außerdem die Antwort, wenn man Leute zu einer Baustelle schickt", "Reparieren": "Antwort, wenn man Leute zu einem beschädigten Haus schickt",
-	"Hingehen": "Antwort, wenn man Leute an eine Stelle schickt", "Gegner": "Das fremde Dorf. Am Ende der Partie steht dahinter der Schwierigkeitsgrad",
+	"Hingehen": "Antwort, wenn man Leute an eine Stelle schickt", "Gegner": "Das fremde Dorf. Am Ende der Partie stehen dahinter Volk und Schwierigkeitsgrad",
 	"keine": "keine Klasse", "nichts": "„Reparieren kostet nichts“", "oder": "kleines Schild zwischen zwei Kästchen: Nur eins von beiden geht", "Geschafft": "das Portal stand lange genug",
 	"Einschalten": "das Große Portal", "Lager": "Haus, in das die Leute Rohstoffe bringen, kein Zeltlager", "Schmelze": "das Haus", "Schmelzen": "die Forschung, eine Tätigkeit",
 	"Schreiber": "Forschung: mehrere Leute, die schreiben", "Vorarbeiter": "Forschung: mehrere Leute", "Wächter": "Forschung: mehrere Leute", "Garde": "Forschung: bessere Soldaten",
