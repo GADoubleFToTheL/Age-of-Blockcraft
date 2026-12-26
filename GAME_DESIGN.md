@@ -63,9 +63,13 @@ Blöcke abbauen → Rohstoffe → Gebäude → Einheiten → Forschung → näch
 ## 2b. Kluge Dorfbewohner (Etappe 8)
 
 Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir genauso wie beim Gegner-Volk:
-- **Aufgabe selbst wählen:** Sie sammeln, was dem Dorf am meisten fehlt (Wunsch-Vorrat in `data/work.json`).
+- **Aufgabe selbst wählen:** Sie sammeln, was dem Dorf am meisten fehlt (Wunsch-Vorrat in `data/work.json`). Was schon verarbeitet ist, zählt dabei mit: Liegt
+  genug Eisen im Lager, geht keiner Eisenerz holen (`made_into`).
 - **Klüger abbauen:** nächstes offen liegendes Vorkommen suchen, einer Ader folgen, nur wenn nötig eine Treppe graben. Was jemand
   selbst gebaut hat (Haus, Blockhütte, Pflaster), lassen sie dabei stehen.
+- **Für Kristall jeder in seinem Stollen:** Kristall liegt tief und selten. Unten an der Treppe (16 Stufen) geht es 16 Blöcke waagrecht weiter, und jeder gräbt in eine
+  andere Richtung (`tunnel_steps` in `data/work.json`). Vorher standen alle in derselben Treppe: Zwölf Leute fanden in einer Viertelstunde drei bis fünf
+  Kristalle, jetzt 58 bis 89 (drei Welten gemessen). Alles andere suchen sie wie bisher.
 - **Sich absprechen:** Jeder nimmt sich einen Baum, zu dem noch keiner unterwegs ist. Fehlt für ein Vorhaben seltenes Erz,
   suchen mehrere danach (`per_trip` in `data/work.json`: so viel bringt einer davon im Schnitt heim). Das wirkt bisher nur
   beim Gegner-Volk: Deine Gebäude kosten kein rohes Erz, sondern Bronze und Eisen.
@@ -653,7 +657,8 @@ das man von weitem sieht, und zwei Soldaten, die einander und den alten etwas en
 - **Aufstieg in die Pulverzeit** kostet jetzt 500 Stein (vorher 150) und verlangt „Burgenbau“: Wohin mit dem vielen Stein, war lange ohne Antwort.
 - **Schreibstube** (`scriptorium`, Forschung „Schreibkunst“): 60 Holz, 60 Lehm, 60 Stein, eine je Dorf. Sie bringt noch einmal 12 Forschungspunkte je Minute,
   so viel wie die Denkerhütte, und braucht dafür endlich Lehm.
-- **Markt** (`market`, Forschung „Handel“): macht aus 20 Stein 5 Holz, alle zehn Sekunden, von allein. 800 Stein bleiben immer liegen (`"keep"`): Er nimmt
+- **Markt** (`market`, Forschung „Handel“): macht aus 20 Stein 5 Holz oder 1 Eisen, alle zehn Sekunden, von allein, immer das, was im Dorf knapper ist (`"or"`): Ab
+  dem Mittelalter fehlt Eisen, nicht Holz. 800 Stein bleiben immer liegen (`"keep"`): Er nimmt
   120 Stein je Minute, ein Dorf in dieser Zeit bringt aber nur 40 bis 70 herein. Mit weniger Rest käme man nie auf die 500 für die Pulverzeit. An den
   Rucksack der Figur geht er nicht. Fehlt dem Gegner Holz, schickt er seine Leute trotzdem in den Wald.
 - **Pfeile der Bogenschützen** fliegen so schnell wie der Stein des Schleuderers (45 statt 20 Blöcke je Sekunde). Vorher trafen sie niemanden, der auf sie
@@ -777,7 +782,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - „Mittel“ ist `data/ai.json`, wie es dasteht. Die anderen Stufen sind Faktoren darauf (`factors`, wie bei den Spielmodi; Modus und
   Stufe werden miteinander malgenommen). Sie ändern nur den Gegner, nie das eigene Dorf.
 - Geschenkt bekommt der Gegner auf keiner Stufe etwas.
-- Sein Dorf darf jetzt auf jeder Stufe bis zu 64 Leute haben (`unit_limit`, vorher 48), denn so viele braucht der Bauplan auf „Schwer“.
+- Sein Dorf darf jetzt auf jeder Stufe bis zu 70 Leute haben (`unit_limit`, vor Etappe 17 waren es 48), denn so viele braucht der Bauplan auf „Schwer“.
   Auf „Mittel“ sieht der Plan weiter höchstens 48 vor.
 
 | Modus Normal, Eberleute | Leicht | Mittel | Schwer |

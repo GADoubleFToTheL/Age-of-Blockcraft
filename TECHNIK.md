@@ -167,7 +167,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   nichts (`"crater": 0`, `tests/test_tower.gd`). Heißt ein Teil des Modells `barrel`, dreht es sich erst zum Ziel, dann fällt der Schuss (`BARREL_SPEED`);
   `"at"` ist seine Mündung, wenn es nach vorn zeigt, und dreht sich mit. Mit `"flash"` kommen dort Mündungsfeuer und Rauch heraus (`Effects.smoke`).
 - **Rest im Lager:** `"keep"` in einem `"recipe"` (Markt): So viel bleibt danach im Dorf-Vorrat liegen, das Inventar der Figur zählt nicht mit
-  (`Building.tick_recipe`). `AiVillage.raw_needs` überspringt solche Rezepte, sonst holten die Sammler des Gegners Stein, sobald Holz fehlt. Der Rest muss für
+  (`Building.tick_recipe`). Mit `"or"` hat ein Rezept ein zweites Ergebnis zur Wahl, es entsteht das, wovon weniger Runden im Vorrat liegen. `AiVillage.raw_needs` überspringt solche Rezepte, sonst holten die Sammler des Gegners Stein, sobald Holz fehlt. Der Rest muss für
   jeden Preis in Stein reichen (`test_data.gd`), denn der Markt verkauft schneller, als die Sammler liefern.
 - **Tore:** Jedes Haus mit `"passage"` in `data/buildings.json` (erste und letzte offene Spalte über die Breite) ist ein Tor. Fertig besteht es aus drei festen
   Kästen (Pfeiler, Sturz) und einem eigenen Körper im Durchgang (`_make_passage`) auf Ebene 8 (Tore des Spielers) oder 16 (Tore seiner Gegner, `is_foe`). Wer
@@ -513,6 +513,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Wer die Figur versetzt, stellt `_ground_loaded` auf `false`. Dann wartet sie auf das Gelände und rutscht nach oben, falls sie in einem Block
   steckt (z. B. im Laub über dem Lagerdach).
 - Den Signalen `died` und `destroyed` keine Parameter hinzufügen: Viele Stellen binden eigene Werte daran.
+- **Wonach freie Leute graben,** entscheidet `WorkPlanner.pick_item` nach `data/work.json`: gesucht wird, wovon im Verhältnis zum Wunsch am wenigsten da ist,
+  Verarbeitetes eingerechnet (`"made_into"`, `with_products`). Liegt nichts offen da, gräbt `Villager` eine Treppe (`_start_quarry`). Steht das Gesuchte unter
+  `"tunnel_steps"`, geht sie am Fuß waagrecht weiter, und `planner.tunnels` zählt durchs ganze Dorf, damit jeder eine andere Richtung bekommt. Nach unten führt die Wegsuche
+  nur über den Eingang (`_way_in`), sie sieht höchstens 300 Felder. Beide Grabungen eines Sammlers bleiben gemerkt (`_other_quarry`): Sonst fände er nach einem Wechsel nicht zurück.
 
 - Schon Bezahltes kommt mit `Village.give_back` zurück, nie mit `add_stock`: Das zählt als gesammelt und gäbe Forschungspunkte und Meilensteine.
 - `Building.demolish` (Abreißen) sendet kein `destroyed`: Daran hängen Erfahrung, Sieg und der Preis der Leute, die dort noch in Ausbildung waren.
