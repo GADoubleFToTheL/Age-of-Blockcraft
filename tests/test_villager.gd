@@ -23,6 +23,12 @@ class Mine extends WorldAccess:
 		return true
 
 
+## Überall Stämme.
+class Grove extends Mine:
+	func block_at(_pos: Vector3i) -> String:
+		return "log"
+
+
 func test_step_action() -> void:
 	# Eingaben: vorne Fuß, vorne Kopf, vorne darüber, über dem eigenen Kopf
 	assert_int(Villager.step_action(false, false, false, false)).is_equal(Villager.Step.NONE)  # frei
@@ -371,6 +377,18 @@ func test_find_tree_skips_felled_and_ignored_trees() -> void:
 	# Übersprungen (kam nicht hin): ebenfalls der zweitnächste.
 	var all_logs: Callable = func(_pos: Vector3i) -> bool: return true
 	assert_that(Villager.find_tree(g, Vector3.ZERO, 48, all_logs, {nearest: true})).is_equal(trees[1]["base"])
+
+
+## Ein Stamm, den die Figur gesetzt hat, gehört zu ihrem Bau. Er bleibt stehen, auch dort, wo früher ein Baum war.
+func test_placed_logs_are_no_trees() -> void:
+	var grove := Grove.new(auto_free(VoxelTerrain.new()))
+	var villager: Villager = _digger(grove, Vector3.ZERO, Vector3.ZERO)
+	villager._method = "trees"
+	var nearest: Vector3i = villager._find_target()
+	for y: int in range(-10, 20):
+		grove.by_hand[nearest + Vector3i(0, y, 0)] = true
+	var next: Vector3i = villager._find_target()
+	assert_that(Vector2i(next.x, next.z)).is_not_equal(Vector2i(nearest.x, nearest.z))
 
 
 func test_find_tree_none_in_range() -> void:

@@ -562,7 +562,7 @@ func test_leader_takes_the_nearest_foe_and_does_not_run_far() -> void:
 	leader.global_position = Vector3(5, 0, 1)
 	ai.think()
 	assert_bool(leader.is_idle()).is_true()
-	assert_bool(Villager.soldier_near([village], leader.global_position, 5.0)).is_true()  # Sammler fliehen auch vor ihm
+	assert_bool(Combat.soldier_near([village], leader.global_position, 5.0)).is_true()  # Sammler fliehen auch vor ihm
 	village.enemies.clear()
 
 

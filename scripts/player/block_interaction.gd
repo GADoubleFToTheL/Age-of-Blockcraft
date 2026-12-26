@@ -291,7 +291,7 @@ static func spread(direction: Vector3, degrees: float, a: float, b: float) -> Ve
 
 ## Gibt dieser Block die doppelte Menge? Was jemand gebaut hat, nie: Setzen und Abbauen brächte sonst Blöcke aus dem Nichts.
 func _is_lucky(position: Vector3i, amount: int, fits: bool) -> bool:
-	return not world.is_built(position) and drop_amount(amount, _player.stat("luck", 0.0, fits), randf()) > amount
+	return not world.by_hand.has(position) and not world.is_built(position) and drop_amount(amount, _player.stat("luck", 0.0, fits), randf()) > amount
 
 
 func _mine_step(position: Vector3i, delta: float) -> void:

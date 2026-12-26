@@ -15,6 +15,7 @@ signal changed(pos: Vector3i)  ## irgendein Block ist weg oder neu, egal durch w
 var generator: WorldGenerator
 var blocks: Dictionary
 var growing_trees: Dictionary = {}  ## Fußpunkte nachwachsender Bäume (pflegt Forest); Sammler lassen sie stehen
+var by_hand: Dictionary = {}  ## Zellen, in denen ein Block steht, den die Figur gesetzt hat (Vector3i -> true), für den Spielstand
 
 ## Abschnitte des Geländes (16 Blöcke Kantenlänge), in denen etwas abgebaut oder gesetzt wurde, gepackt für den Spielstand
 ## (Abschnitt -> PackedByteArray, siehe terrain_state).
@@ -88,6 +89,7 @@ func set_block(pos: Vector3i, block_name: String) -> void:
 ## Von Hand gesetzter Block (Figur): wie set_block, und der Wald erfährt davon.
 func place(pos: Vector3i, block_name: String) -> void:
 	set_block(pos, block_name)
+	by_hand[pos] = true
 	placed.emit(pos)
 
 
@@ -108,6 +110,7 @@ func _note_change(pos: Vector3i) -> void:
 	if _changed.is_empty():
 		_pack_changed.call_deferred()
 	_changed[_terrain.voxel_to_data_block(Vector3(pos))] = true
+	by_hand.erase(pos)
 	changed.emit(pos)
 
 
@@ -176,11 +179,11 @@ func is_ground(pos: Vector3i) -> bool:
 	return not block_name.is_empty() and not bool(block.get("plant", false)) and bool(block.get("solid", true))
 
 
-## Hat das jemand gebaut? Baublöcke ("made" in blocks.json) wachsen nirgends. Sonst zählt jeder feste Block über dem gewachsenen Boden, der zu
-## keinem Baum der Welt gehört, auch der Stamm einer Blockhütte.
+## Hat das jemand gebaut? Baublöcke ("made" in blocks.json) wachsen nirgends, und was die Figur gesetzt hat, weiß die Welt. In Ständen von vor
+## Dezember 2026 fehlt das. Dort zählt jeder feste Block über dem gewachsenen Boden, der zu keinem Baum der Welt gehört.
 func is_built(pos: Vector3i) -> bool:
 	var block_name: String = block_at(pos)
-	if bool(blocks.get(block_name, {}).get("made", false)):
+	if bool(blocks.get(block_name, {}).get("made", false)) or (by_hand.has(pos) and is_solid(pos)):
 		return true
 	if not is_solid(pos) or pos.y <= generator.get_height(pos.x, pos.z):
 		return false

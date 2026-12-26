@@ -438,6 +438,9 @@ func _command(advance: bool = false) -> void:
 	if foe == null:
 		foe = _pointed_building(_buildings_of(_village.enemies))
 	if foe != null:
+		if not _world.has_collision(Vector3i(foe.global_position.floor())):  # sie blieben unterwegs stehen
+			hint.emit(_refuse(TOO_FAR), 3.0)
+			return
 		hint.emit(order_attack(foe), 2.0)
 		return
 	if advance:

@@ -337,6 +337,23 @@ func test_luck_does_not_multiply_what_is_built() -> void:
 	assert_bool(act._is_lucky(top, 1, true)).is_true()
 	assert_bool(act._is_lucky(top + Vector3i.UP, 1, true)).is_false()
 	assert_bool(act._is_lucky(top + Vector3i.DOWN, 1, true)).is_false()
+	var torch: Vector3i = top + Vector3i.RIGHT  # nicht fest, also keine Mauer
+	assert_bool(act._is_lucky(torch, 1, true)).is_true()
+	for pos: Vector3i in [top, torch]:
+		act.world.by_hand[pos] = true  # von der Figur gesetzt
+		assert_bool(act._is_lucky(pos, 1, true)).is_false()
+
+
+## „20 % mehr Schaden“ aus der Forschung des Dorfes gilt auch für die Fähigkeiten, nicht aber für ihre Heilung.
+func test_research_of_the_village_makes_abilities_stronger() -> void:
+	for case: Array in [["mage", "fireball", "damage", 1.2], ["healer", "healing_ring", "heal", 1.0]]:
+		var player: Player = _player(case[0], false)
+		_own.research = null
+		var before: float = player.hero.ability(case[1])[case[2]]
+		_own.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), {})
+		_own.research.researched["warlords"] = true
+		assert_float(before).is_greater(0.0)
+		assert_float(player.hero.ability(case[1])[case[2]]).is_equal_approx(before * case[3], 0.001)
 
 
 ## Gesteinsglut: Die Feuerkugel holt Blöcke heraus, ohne die Verbesserung bleibt die Welt heil.

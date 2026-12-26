@@ -126,6 +126,7 @@ func _ready() -> void:
 	_lights.name = "Lights"
 	add_child(_lights)
 	_lights.setup(_world_access, saved.get("lights", {}), sky_map)
+	_world_access.by_hand = saved.get("by_hand", {})
 	_daylight.follow(_player, sky_map)
 	_world_access.removed.connect(func(pos: Vector3i, block_name: String) -> void:
 		Sounds.at(Sounds.of_block("break", blocks.get(block_name, {})), Vector3(pos) + Vector3.ONE * 0.5)
@@ -602,6 +603,7 @@ func _write_save(cause: String) -> bool:
 		header["won"] = true  # fürs Ladebild
 	var state: Dictionary = {"terrain": _world_access.terrain_state(), "play_time": _play_time, "daytime": _daylight.time, "player": _player.save_state(),
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(), "finds": {} if _finds == null else _finds.state, "lights": _lights.torches,
+		"by_hand": _world_access.by_hand,
 		"ai": {} if _ai == null else _ai.save_state(),
 		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported, "easiest": _easiest},
 		"guide_done": _guide.done}

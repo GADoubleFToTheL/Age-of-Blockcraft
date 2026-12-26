@@ -113,8 +113,12 @@ func shine(night: float) -> void:
 	_ramp.colors = PackedColorArray(_colors.map(func(row: Array) -> Color: return Color.html(row[1]).lerp(Color.html(row[2]), night)))
 
 
-## Das nächste Lager, dessen Kiste noch zu ist; null = es gibt gerade keins.
+## Das nächste Lager, dessen Kiste noch zu ist; null = es gibt gerade keins. Ein eben gemeldetes geht knapp zwei Minuten lang vor:
+## Sonst erführe man nicht, wo es liegt.
 func nearest(from: Vector3) -> Building:
+	var newest: String = "" if state.is_empty() else state.keys()[-1]
+	if _wait > REST and _camps.has(newest) and not state[newest]["open"]:
+		return _camps[newest]
 	var best: Building = null
 	for id: String in _camps:
 		if not state[id]["open"] and (best == null or _camps[id].position.distance_to(from) < best.position.distance_to(from)):
@@ -145,7 +149,7 @@ func open_chest() -> bool:
 		gain[CostRow.POINTS] = find["points"]
 		_village.research.add_points(find["points"])
 	_village.research.notice("find", id)  # vor der Meldung: Was in der Kiste war, muss stehen bleiben
-	_tell.call("Gefunden: %s. Alles liegt jetzt im Lager." % BuildMode.cost_text(gain, _items))
+	_tell.call("Gefunden: %s. Alles liegt jetzt im Vorrat." % BuildMode.cost_text(gain, _items))
 	return true
 
 

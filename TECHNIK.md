@@ -165,7 +165,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   woran stößt, sagt `Building.mask_of`: jedes Volk nur an fremde. Als Baustelle ist der ganze Kasten zu (`_show_progress`). Für die Wegsuche lässt
   `blocked_columns(häuser, volk)` die eigenen Durchgänge offen; ohne Volk sind sie zu, so bleibt dort keiner stehen (`_make_room`). Die Flügel (`tick_gate`)
   sind nur fürs Auge und stehen nicht im Spielstand. Stehen sie offen, geht auch ein Schuss oder Zielstrahl hindurch (`get_aim_parts`). Im Bau-Modus rutscht
-  es an den Fuß der Mauer, auf die man zeigt (`BuildMode.wall_foot`).
+  es an den Fuß der Mauer, auf die man zeigt (`BuildMode.wall_foot`), dreht sich dabei richtig herum (`turn_into_wall`) und bleibt rot, wo niemand
+  hindurchkäme (`leads_through`).
 - **Karte am Tor:** `Pathfinder` untersucht je Suche höchstens 300 Felder, um eine Ringmauer herum braucht man tausende. Findet ein Weg nicht ans Ziel, fragt
   `_plan_path` deshalb das nächste eigene Tor (`gate_between`, `way`). Das rechnet einmal alle Wege seiner Gegend aus (`Pathfinder.map_around`, höchstens
   15000 Felder, `MAP_STEP` je Bild und nur ein Tor je Bild), und alle Leute benutzen diese Karte. Neu gerechnet wird, wenn auf einem Weg daraus etwas steht oder
@@ -335,6 +336,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   haben kein Relief und gehören zu eigenen Shadern (`tools/malen/STIL.md`, „Wasser“ und „Glas“).
   Gegenstände zeigen Blöcke als kleinen Würfel aus `assets/items/`, nie das Block-Bild selbst.
 - Ein Baublock hat `"made": true` in `data/blocks.json`: Er wächst nirgends, darum lassen ihn Sammler auch im Boden stehen (`WorldAccess.is_built`).
+  Was die Figur aus Erde, Stein oder Stämmen setzt (`WorldAccess.place`), steht in `by_hand`, bis der Block verschwindet, auch im Spielstand.
 - Ein Block mit `"material"` in `data/blocks.json` bekommt diesen Shader aus `assets/blocks/` statt des gemeinsamen, `"height"` macht ihn niedriger. Glas
   (`glass.gdshader`) zeigt auf jeder Seite sein ganzes Bild und spiegelt schräg den Himmel.
   Wasser (`water.gdshader`): Der Grund scheint durch, je flacher der Blick, desto mehr Himmel spiegelt sich. Von oben und ab rund zehn Blöcken (`above`) zählt
