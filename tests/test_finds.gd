@@ -465,6 +465,7 @@ func test_guards_are_there_while_the_ground_is() -> void:
 	var finds: Finds = world._finds
 	var camp: Building = finds._camps["robbers"]
 	assert_array(finds._robbers.units).has_size(3)
+	assert_that(finds._robbers.units[0]._health_bar.get_instance_shader_parameter("foe_color")).is_equal(finds._robbers.cloth)
 	for guard: Villager in finds._robbers.units:
 		assert_float(guard.global_position.distance_to(camp.position)).is_less(6.0)
 		assert_bool(camp.get_aabb().intersects(guard.get_body_aabb())).is_false()

@@ -595,9 +595,9 @@ keinen Gegner):
 - SCHWER: Er greift früher an, mit rund eineinhalbmal so vielen Leuten, nach
   einer Stunde mit doppelt so vielen. Dafür ist etwas länger Ruhe dazwischen.
 
-So lange schicken die Eberleute keinen Angriff los (gehst du selbst zu ihrem
-Dorf, wehren sie sich aber). Die Falkenleute warten rund ein Drittel länger,
-die Köhlerleute die Hälfte:
+So lange schickt er keinen Angriff los (gehst du selbst zu seinem Dorf, wehrt
+er sich aber). Die Zahlen gelten für die Eberleute. Die Falkenleute warten rund
+ein Drittel länger, die Köhlerleute um die Hälfte länger:
                   Leicht    Mittel    Schwer
   Normal          30 min    20 min    15 min
   Schnell         15 min    10 min     7 min

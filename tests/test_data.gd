@@ -529,6 +529,8 @@ func test_ai_data() -> void:
 		var ai: Dictionary = GameData.load_game(GameData.AI_PATH)
 		_check_ai(ai)
 		assert_str(ai["hello"]).override_failure_message("'%s': die Begrüßung nennt den Namen nicht" % id).contains(ai["name"])
+		assert_float(Color.html(ai["color"]).get_luminance()).override_failure_message("'%s': Im Balken sähe man nicht, wie viel Leben noch da ist" % id) \
+			.is_between(0.35, 0.85)  # sein Grund ist fast schwarz, sein Rand fast weiß
 		var mine: Color = Color.html(ai["cloth"])
 		for other: Color in cloths:  # auf einen Blick muss man sehen, wer da kommt
 			assert_float(absf(mine.r - other.r) + absf(mine.g - other.g) + absf(mine.b - other.b)) \

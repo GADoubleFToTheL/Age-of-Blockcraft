@@ -516,7 +516,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 Zahlen nicht schätzen, sondern messen: `EXTRA="…" tools/schauen.sh <name> tools/messen/<datei> [Sekunden]`. Ohne Zeichnen läuft das Spiel im Zeitraffer.
 `--rendering-method dummy` spart auch das unsichtbare Zeichnen: 15 Spielminuten dauern bei drei Läufen gleichzeitig rund 5 statt 15 Minuten. Für Bilder weglassen.
 Rechenzeiten nur mit `--headless` vergleichen, abwechselnd alter und neuer Stand: Mit Fenster zählt das Zeichnen mit, und auf vollem Rechner schwanken Zeiten um ein Viertel.
-Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Ergebnisse in `tools/messen/messwerte.txt`.
+Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Ergebnisse in `tools/messen/messwerte.txt`. Ohne `ZAHL` ist es Welt 1, dort wohnen die Eberleute wie in allen älteren Messungen.
 
 | Datei | Beantwortet | `EXTRA` |
 |---|---|---|
