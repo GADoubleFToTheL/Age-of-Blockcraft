@@ -247,6 +247,19 @@ func test_the_cannon_leaves_out_whoever_stands_too_close() -> void:
 	assert_float(far.health).is_less(25.0)
 
 
+## Laufen zwei um den Turm, ist ständig ein anderer der Nächste. Das Rohr bleibt bei dem, zu dem es sich dreht, statt nur hin und her zu schwenken.
+func test_the_barrel_keeps_its_target_while_it_turns() -> void:
+	var tower: Building = _cannon()
+	var pair: Array = [Vector3(12, 0, 0.5), Vector3(-11, 0, 0.5)].map(_attacker)
+	var shots: int = 0
+	for i: int in 40:
+		for k: int in 2:  # wohin es sich dreht, der läuft weiter weg, der andere kommt näher
+			(pair[k] as Villager).health = 40.0
+			(pair[k] as Villager).global_position.x = (1.0 - 2.0 * k) * (11.0 if (tower._aim > 0.0) == (k == 0) else 10.0)
+		shots += _watch(tower, 0.25).size()
+	assert_int(shots).is_greater_equal(2)
+
+
 ## Das Rohr dreht sich erst zum Ziel, dann schießt es. Kugel und Mündungsfeuer kommen also immer auf der Seite des Ziels heraus, nie durch den eigenen Turm.
 func test_the_barrel_turns_to_the_target_before_it_shoots() -> void:
 	for turn: int in 4:

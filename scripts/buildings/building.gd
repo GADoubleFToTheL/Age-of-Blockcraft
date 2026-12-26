@@ -67,6 +67,7 @@ var _shot_left: float = 0.0  ## Sekunden, bis ein Turm wieder schießt oder Auss
 var _muzzle: Node3D  ## hier fliegen seine Geschosse los, nach -Z; null = es schießt nie
 var _barrel: Node3D  ## null = hat kein Rohr, das sich dreht
 var _aim: float = 0.0  ## dorthin dreht es sich
+var _turns_to: int = 0  ## … zu diesem Feind (Kennung), solange es noch nicht geschossen hat
 var _passage: StaticBody3D  ## Durchgang eines Tors; null = kein Tor
 var _frame: Array[CollisionShape3D] = []  ## was vom Kasten bleibt, wenn das Tor fertig ist: Pfeiler und Sturz
 var _lane: Array[Vector2i] = []  ## Spalten (x, z) des Durchgangs in der Welt
@@ -447,13 +448,19 @@ func tick_tower(delta: float, world: WorldAccess) -> void:
 	var eye: Vector3 = to_global(Vector3(0.0, _muzzle.position.y, 0.0))  # nicht die Mündung: Stünde vor der Krone ein Block, wäre er ringsum blind
 	var foes: Array[Node3D] = Combat.targets_of(village.enemies, false).filter(func(foe: Node3D) -> bool:
 		return Combat.is_alive(foe) and covers(foe) and Combat.has_sight(world, eye, Combat.box_of(foe).get_center()))
-	var target: Node3D = Combat.nearest(foes, global_position, INF, float(data.get("min_range", 0.0)))
+	var least: float = float(data.get("min_range", 0.0))
+	# Zuerst der, auf den sich das Rohr eben gedreht hat: Sonst drehte es zwischen zweien, die umeinander laufen, nur hin und her.
+	var target: Node3D = Combat.nearest(foes.filter(func(foe: Node3D) -> bool: return foe.get_instance_id() == _turns_to), global_position, INF, least)
+	if target == null:
+		target = Combat.nearest(foes, global_position, INF, least)
+	_turns_to = 0
 	if target != null and _barrel != null:
 		var way: Vector3 = to_local(target.global_position)
 		_aim = atan2(way.x, way.z)
 		var off: float = absf(angle_difference(_barrel.rotation.y, _aim))
 		if off > BARREL_OFF:  # erst drehen, dann schießen
 			_shot_left += off / BARREL_SPEED
+			_turns_to = target.get_instance_id()
 			return
 	_shot_left += SCAN_SECONDS if target == null else float(data["attack_cooldown"])  # += und nicht =: So bleiben zwei Türme versetzt
 	if target == null:

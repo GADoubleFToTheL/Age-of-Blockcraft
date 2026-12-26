@@ -300,12 +300,12 @@ func test_goal_none_never_ends() -> void:
 		assert_str(GameMode.outcome(NONE, false, 1, true, true, 1, 1, portals[0], portals[1])).is_empty()
 
 
-## Ein Portal, das fünf Minuten stand, zählt neben jedem Ziel. Standen beide, bleibt es bei dem, was zuerst gemeldet wurde.
+## Ein Portal, das fünf Minuten stand, zählt neben jedem Ziel. Standen beide, zählt das eigene: Wer nach „Verloren“ weiterspielt, kann noch gewinnen.
 func test_a_portal_ends_the_game_beside_every_goal() -> void:
 	for mode: Dictionary in [MAIN, ALL, AGE]:
 		assert_str(GameMode.outcome(mode, false, 5, true, true, 1, 1, true, false)).is_equal("won")
 		assert_str(GameMode.outcome(mode, false, 5, true, true, 1, 1, false, true)).is_equal("lost")
-		assert_str(GameMode.outcome(mode, false, 5, true, true, 1, 1, true, true)).is_empty()
+		assert_str(GameMode.outcome(mode, false, 5, true, true, 1, 1, true, true)).is_equal("won")
 		assert_str(GameMode.outcome(mode, true, 0, true, true, 1, 1, false, true)).is_equal("won")  # wer danach noch siegt, hat gesiegt
 		assert_str(GameMode.outcome(mode, false, 5, true, false, 1, 1, true, false)).is_equal("won")  # ein Sieg bleibt, auch ohne Lager
 

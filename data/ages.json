@@ -51,7 +51,7 @@
 		"required_techs": ["iron_tools", "castles"],
 		"news": [
 			{ "icon": "items/sulfur", "text": "Schwefel abbauen. Die Bronze-Spitzhacke reicht." },
-			{ "icon": "icons/buildings/powder_mill", "text": "„Schusswaffen“: Pulvermühle und Pistolenschützen." },
+			{ "icon": "icons/buildings/powder_mill", "text": "„Schusswaffen“: Pulvermühle, Pistolen, dann Geschütztürme." },
 			{ "icon": "icons/buildings/great_portal", "text": "Auf der Seite „Magie“: der Weg zum Großen Portal." }
 		]
 	}

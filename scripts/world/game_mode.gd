@@ -25,6 +25,7 @@ const RULES: Array = [
 	["attack_size", GameData.AI_PATH, ["attack", "size"]],
 	["attack_size", GameData.AI_PATH, ["attack", "growth"]],
 	["enemy_soldiers", GameData.AI_PATH, ["plan", "train", "count"]],
+	["enemy_guard", GameData.AI_PATH, ["attack", "guard"]],
 	["enemy_wait", GameData.AI_PATH, ["plan", "after", "after"]],
 	["enemy_tree_radius", GameData.AI_PATH, ["tree_radius"]],
 ]
@@ -76,8 +77,8 @@ static func difficulty_text(mode_id: String, difficulty_id: String) -> String:
 ## - "age": Sieg, wer zuerst das Zeitalter "goal_age" erreicht (das Hauptlager zu zerstören zählt auch).
 ##   Haben es beide erreicht, entscheidet das Zeitalter nichts mehr: es bleibt bei dem, was zuerst gemeldet wurde.
 ## - "none": kein Spielende.
-## Bei jedem Ziel außer "none" gewinnt auch, wessen Großes Portal zuerst fünf Minuten stand (portal, enemy_portal). Standen beide, bleibt es
-## ebenso bei dem, was zuerst gemeldet wurde.
+## Bei jedem Ziel außer "none" gewinnt auch, wessen Großes Portal fünf Minuten stand (portal, enemy_portal). Das eigene zählt auch dann noch, wenn
+## das des Gegners früher fertig war: Wer nach „Verloren“ weiterspielt, kann noch gewinnen.
 ## Niederlage (außer bei "none"): alle eigenen Lager zerstört – ohne je eins gebaut zu haben, kann man nicht verlieren.
 static func outcome(mode: Dictionary, enemy_main_destroyed: bool, enemy_buildings: int, had_storehouse: bool,
 		has_storehouse: bool, age: int = 1, enemy_age: int = 1, portal: bool = false, enemy_portal: bool = false) -> String:
@@ -87,7 +88,7 @@ static func outcome(mode: Dictionary, enemy_main_destroyed: bool, enemy_building
 		return ""
 	if enemy_main_destroyed and (goal != "all_buildings" or enemy_buildings == 0):
 		return "won"
-	if portal != enemy_portal:
+	if portal or enemy_portal:
 		return "won" if portal else "lost"
 	if goal == "age" and (age >= goal_age) != (enemy_age >= goal_age):
 		return "won" if age >= goal_age else "lost"

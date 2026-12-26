@@ -97,6 +97,14 @@ func start() -> void:
 	started.emit()
 
 
+## Aus, als wäre es nie gelaufen.
+func stop() -> void:
+	left = OFF
+	_open = 0.0
+	_risen = 0.0
+	refresh()
+
+
 ## Nach dem Laden steht alles schon da.
 func load_state(saved: float) -> void:
 	left = saved

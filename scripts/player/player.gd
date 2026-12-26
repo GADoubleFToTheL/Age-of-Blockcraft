@@ -81,6 +81,7 @@ var _window_action: String = ""  ## Taste, die dieses Fenster auch wieder schlie
 var _goals: GoalsWindow  ## Seite „Ziele“
 var _used_building: Building  ## Gebäude, zu dem das offene Fenster gehört (wird es zerstört, geht das Fenster zu)
 var _uses_building: bool = false  ## eigener Merker: ein zerstörtes Gebäude sieht für Godot aus wie "keins"
+var _uses_portal: bool = false
 var _figure: Figure  ## Modell aus player.json "model"; null = schlichte Kapsel
 var _hand: Node3D  ## Hand in der Ich-Sicht, darin _held; sie schwingt beim Abbauen und Schlagen
 var _swing: Tween
@@ -444,7 +445,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if _uses_building and not Combat.is_alive(_used_building):
 		_set_window(null)
-		_hud.show_hint("Dieses Gebäude wurde gerade zerstört", 4.0)  # sonst verschwände das Fenster ohne ein Wort
+		if not _uses_portal:  # dazu kommt schon eine eigene Meldung
+			_hud.show_hint("Dieses Gebäude wurde gerade zerstört", 4.0)  # sonst verschwände das Fenster ohne ein Wort
 	buffs.tick(delta)
 	abilities.tick(delta)
 	_since_hit += delta
@@ -622,6 +624,7 @@ func _use_building(building: Building) -> void:
 			_set_window(_hud.train_window, "map_view" if _map_view.active else "interact")
 	_used_building = building
 	_uses_building = _window != null
+	_uses_portal = building.portal != null
 
 
 ## Gewählter Gegenstand in der Hand: Werkzeug und Waffen als Modell ("model" bei "equipment"), alles andere als HeldItem, das man nur in der
