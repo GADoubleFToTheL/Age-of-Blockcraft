@@ -630,3 +630,30 @@ Baustelle nach 2,0 min, 16 Blöcke von der Mitte, fertig nach 3,5 min, sofort ei
 Runenkunde bis Minute 81, II bis 91, Meisterschaft bis 105, Portalkunde bis 117, Baubeginn 125, das Portal läuft ab 127, gewonnen 132 (gewollt: Baubeginn 118
   bis 130, läuft spätestens 135). 56 Kristalle in 48 min = 1,2 je Minute. Dafür spart er auf den Bau schon ab Minute 75. Vorher stand der Bau erst ab Minute 118
   im Plan: Dann finge er mit den letzten 20 Kristallen erst dort an und bräuchte noch rund 17 Minuten (gerechnet)
+
+# Drei Gegner-Völker (Fahrplan 7.8, Inhalte Schritt 9, Dezember 2026)
+## dorf.gd VOLK=…, Normal, Mittel, RAID=tot, LEICHT=1, HZ=30: Zeitalter 2, 3, 4, 5 nach Minuten; Angriffe; wer in allen zusammen kam. Gewünscht: 15 / 22–28 / 36–43 /
+## 58–68, Köhlerleute 15 / 22–28 / 33–42 / 47–60, erster Angriff 20 min mit 4, 26 mit 5, 30 mit 4
+Eberleute, Welt 1, 70 min:	15,0 23,2 36,0 64,6; 20:4 25:5 29:8 34:10 38:12 43:12 51:16 58:14 63:13; 65 Keulen, 20 Speere, 8 Schwerter, 1 Ritter. Burg ab Minute 47, erster
+  Ritter 49, zweiter 69. Davor standen beide hinter den Schwertern im Plan, und bis Minute 75 kam kein Ritter
+Falkenleute, Welt 3, 66 min, wie im Projekt:	15,0 23,7 36,0, auf 5 fehlten in Minute 65 noch 12 Eisen; 26:5 31:7 36:9 41:11 50:13 58:14 63:9; 27 Schleuderer, 18 Bogen,
+  3 Armbrust, 20 Keulen: 71 % Schützen
+Köhlerleute, Welt 2, 66 min, wie im Projekt:	15,0 25,7 33,0 47,0; 30:4 36:5 41:5 47:5 52:9 62:9; 22 Keulen, 7 Speere, 8 Pistolen. In beiden Angriffen der Pulverzeit
+  sind vier von neun Pistolenschützen
+Davor: Falkenleute, Welt 1, 70 min, im Plan erst vier weitere Keulen, dann die Schleuderer:	15,0 23,7 36,9 69,4; 26:5 31:7 36:9 46:11 55:11 60:11 65:8; 24 Keulen, 22 Schleuderer,
+  15 Bogen, 1 Armbrust. Im ersten Angriff vier Keulen und ein Schleuderer, denn die Ältesten ziehen zuerst los. Seitdem kommen die Schleuderer im Plan vorher
+Davor: Köhlerleute, Welt 1, 70 min, „Schreiber“, die Ältesten ziehen los:	15,0 26,0 33,5 47,0; 31:4 37:5 42:5 48:5 55:9 60:9 66:9; 28 Keulen, 12 Speere, 6 Pistolen. Die ersten vier
+  Pistolenschützen hielten in Minute 55 Wache, und nach 70 Minuten lagen 915 Punkte da, während Eisen fehlte. Seitdem ziehen die Neuesten los, und es gibt „Vorarbeiter“
+## Eisen: heimgebracht von Minute 45 bis zum Ende des Laufs, und um wie viel der offene Rest im Plan vor dem Portal dabei sank (ohne die 60 fürs Portal selbst)
+Eberleute 125 in 25 min, offen 238 / 207. Falkenleute 103 in 20 min, offen 221 / 233. Köhlerleute 80 in 20 min, offen 354 / 314
+Der Unterschied ist Ersatz für Gefallene, denn hier wird jeder Angriff ganz besiegt. „Dauerfeuer“ steht bei den Köhlerleuten hinter den ersten vier
+  Pistolenschützen (24 Eisen) und kam darum nie an die Reihe
+## kampf.gd SAAT=1, je drei Kämpfe: der erste Angriff auf „Mittel“ gegen jede Klasse (Sieg, Rest vom Leben der Figur). Stufe 3 und Steinschwert, „Bronze“ = Stufe 4 und
+## Bronzeschwert, „Rüstung“ = dazu Bronzerüstung. Eberleute und Köhlerleute: 4 Keulen. Falkenleute: 2 Keulen und 3 Schleuderer
+4 Keulen, allein:	Krieger 100 %, 20 %; Baumeister 0 %; Heiler 100 %, 64 %; Magier 100 %, 42 % (weicht er aus 78 %); Schütze 100 %, 44 % (weicht er aus 93 %)
+Falkenleute, allein:	nur der Heiler, 100 %, 14 %, die anderen vier 0 %. Mit Bronzeschwert auch Krieger, Baumeister und Schütze 0 %
+Falkenleute, allein mit Rüstung:	Krieger 100 %, 37 %; Baumeister 100 %, 13 %; Schütze 100 %, 36 % (weicht er aus nur 33 %); Magier 33 %
+Falkenleute, mit 2 eigenen Keulen:	Krieger 100 %, 39 %; Baumeister 67 %, 27 %; Heiler 100 %, 76 %; Magier 0 %; Schütze 33 %
+Falkenleute, mit 4 eigenen Keulen:	Baumeister, Magier und Schütze 100 %, 100 %; zwei der vier Keulen überleben
+Köhlerleute, zögen schon in Minute 31 die Neuesten los (1 Keule, 3 Speere), Stufe 4, Bronzeschwert:	allein Krieger, Baumeister und Heiler 0 %; mit 2 Keulen Krieger und Heiler
+  100 %, Baumeister 0 %. Darum gilt es erst in der Pulverzeit, wegen der Schusswaffen ("newest_from_age")

@@ -607,8 +607,8 @@ ein Drittel länger, die Köhlerleute um die Hälfte länger:
 So viele Eberleute kamen beim Messen auf einmal (Modus "Normal"):
                   Leicht    Mittel    Schwer
   nach 30 min        2         8        12
-  nach 45 min        3        14        18
-  nach 60 min        6        11        24
+  nach 45 min        3        12        18
+  nach 60 min        6        14        24
 
 - UMSTELLEN: Im Spiel Esc drücken und auf "Schwierigkeitsgrad" klicken. Jeder
   Klick schaltet eine Stufe weiter, das gilt sofort. Was der Gegner schon
@@ -654,23 +654,33 @@ roter Schrift zum Beispiel:
 
 SO GREIFT DER GEGNER AN
 -----------------------
-Seine Angriffe werden mit der Zeit größer. So war es beim Messen im Modus
-"Normal" auf Stufe "Mittel" (bei dir können es ein paar Minuten
-mehr oder weniger sein):
+Seine Angriffe werden mit der Zeit größer. Wann sie kommen und wer dabei ist,
+hängt am Volk nebenan. So war es beim Messen im Modus "Normal" auf Stufe
+"Mittel" (bei dir können es ein paar Minuten mehr oder weniger sein):
+  EBERLEUTE
   nach 20 Minuten   4 Keulenkämpfer
-  nach 25 Minuten   6 Keulenkämpfer
   nach 30 Minuten   8 Keulenkämpfer
-  nach 40 Minuten   etwa 12, dabei die ersten Schwertkämpfer und
-                    Bogenschützen (mit Glück hat er sie schon früher)
-  nach 70 Minuten   12 bis 19, auch Speerträger und Pistolenschützen
+  nach 40 Minuten   12, dabei Speerträger und Schwertkämpfer
+  nach 50 Minuten   16, dabei der erste Ritter
+  FALKENLEUTE
+  nach 26 Minuten   3 Schleuderer und 2 Keulenkämpfer
+  nach 36 Minuten   9, dabei die ersten 4 Bogenschützen
+  nach 58 Minuten   14, dabei 2 Armbrustschützen
+  KÖHLERLEUTE
+  nach 30 Minuten   4 Keulenkämpfer
+  nach 41 Minuten   5, dabei 2 Speerträger
+  nach 52 Minuten   9, dabei die ersten 4 Pistolenschützen
 Dazwischen kommt etwa alle fünf Minuten ein Angriff, später seltener.
-- Vor Minute 20 greift er auf dieser Stufe nicht an.
+- Vorher greift er auf dieser Stufe nicht an.
 - Er bekommt nichts geschenkt.
-- Mindestens drei seiner Soldaten bleiben immer als Wache daheim, dazu sein
-  Anführer.
+- Mindestens drei seiner Soldaten bleiben immer als Wache daheim (bei den
+  Falken- und Köhlerleuten vier), dazu sein Anführer.
 - SO HÄLTST DU AUF "MITTEL" STAND (Probekämpfe, vom Computer gespielt):
-  * Den ersten Angriff schafft jede Klasse allein. Nur der Baumeister braucht
-    dafür zwei eigene Keulenkämpfer.
+  * Den ersten Angriff der Eber- und Köhlerleute schafft jede Klasse allein.
+    Nur der Baumeister braucht dafür zwei eigene Keulenkämpfer.
+  * Gegen die Schleuderer der Falkenleute nimm vier Keulenkämpfer mit. Trägst
+    du schon eine Bronzerüstung, geht es auch allein, als Magier aber nur mit
+    Glück.
   * Spätestens ab Minute 35 brauchst du eigene Soldaten: etwa halb so viele,
     wie Angreifer kommen, wenn sie so gut ausgerüstet sind wie seine.
   * Bringt er Schwertkämpfer mit, reichen Keulenkämpfer nicht mehr. Nimm

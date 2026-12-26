@@ -664,6 +664,12 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 | Eins von beiden | Vorarbeiter, Feldherren, Rekruten | Schreiber, Wächter, Garde | Vorarbeiter, Feldherren, Garde |
 | Pulverzeit frühestens | 58 min | 58 min | 47 min |
 
+- Gemessen auf „Mittel“ (Modus Normal, Angreifer jedes Mal besiegt; Minute: Angreifer):
+  - Eberleute 20: 4, 25: 5, 29: 8, 34: 10, 38: 12, 43: 12, 51: 16, 58: 14, 63: 13. Zwei von drei sind Keulenkämpfer, der erste Ritter kommt in Minute 51.
+  - Falkenleute 26: 5, 31: 7, 36: 9, 41: 11, 50: 13, 58: 14, 63: 9. Sieben von zehn sind Schützen: erst Schleuderer, ab Minute 36 Bogen, ab 58 Armbrust.
+  - Köhlerleute 30: 4, 36: 5, 41: 5, 47: 5, 52: 9, 62: 9. Bis Minute 47 Keulen und Speere, danach sind vier von neun Pistolenschützen.
+  - Das Eisen bremst alle drei (20 bis 25 je fünf Minuten), und das meiste davon ersetzt Gefallene. Wer Angriffe ganz besiegt, sieht darum bis Minute 66 bei
+    keinem ein Maschinengewehr.
 - Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch der Lebensbalken (`"color"`): Kohlschwarz wäre dort nachts nicht zu sehen. Das
   sichere Zeichen für einen Gegner bleibt das weiße Dreieck. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie das Blau des Spielers.
 - Der Anführer ist bei allen derselbe, in der Farbe seines Volks. Stände von früher und Welten ohne Zahl: Eberleute, rot wie bisher.
@@ -711,16 +717,16 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
   Zeitalter `newest_from_age` die neuesten (Köhlerleute in der Pulverzeit): Sonst stünden ihre ersten Pistolenschützen einen Angriff lang nur Wache.
 - Ein Angriff dauert höchstens drei Pausen (`pause` bei `attack`). Danach kehrt er um: Ein einzelner Nachzügler darf nicht alle
   weiteren Angriffe aufhalten.
-- Gemessen (Modus Normal, Angreifer jedes Mal besiegt, mehrere Läufe): nach 20 Minuten 4 Keulenkämpfer, dann rund alle
-  5 Minuten ein Angriff mit zwei mehr, bis zu 14 nach etwa 45 Minuten. Mit dem ersten Eisen (Minute 34 bis 40) kommen Speerträger,
-  Schwertkämpfer und Bogenschützen dazu. Danach bremst das Eisen: bis Minute 65 sind es 9 bis 14. Pulverzeit nach 50 bis
-  65 Minuten; ab Minute 70 kommen 12 bis 19 auf einmal, meist mit 1 bis 4 Pistolenschützen. Bis zu Maschinengewehr und
-  Raketenwerfer kam es in 95 Minuten nie.
+- Gemessen (Modus Normal, Angreifer jedes Mal besiegt): nach 20 Minuten 4 Keulenkämpfer, dann rund alle 5 Minuten ein Angriff mit zwei
+  mehr, bis zu 12 nach 38 Minuten. Mit dem ersten Eisen (Minute 34) kommen Speerträger und Schwertkämpfer dazu, in Minute 51 der erste
+  Ritter. Danach bremst das Eisen: bis Minute 65 sind es 13 bis 16. Pulverzeit nach 65 Minuten.
 - Seit Etappe 7 erforschen die Eberleute in der Bronze- und Eisenzeit auch „Baugerüst“, „Mauerwerk“ und „Vorarbeiter“, bauen um Minute 20 einen Wachturm und in der
-  Eisenzeit zuerst den Rennofen. Im Mittelalter bauen sie die Burg und ein Steinhaus, wählen „Feldherren“, stellen bis zu vier Ritter auf und erforschen
-  „Plattenrüstung“. Auch Markt und Schreibstube stehen bei ihnen. „Wächter“, Schleuderer, Bogen- und Armbrustschützen lassen sie den Falkenleuten. Nachgemessen (Welt 1): Eisenzeit nach 27,5 Minuten,
-  die Angriffe bis Minute 45 sind gleich groß wie vorher.
-- Probekämpfe: Den ersten Angriff schafft jede Klasse allein (der Baumeister mit zwei eigenen Keulenkämpfern). Ab etwa
+  Eisenzeit zuerst den Rennofen. Im Mittelalter sparen sie ab Minute 43 auf die Burg und ab Minute 45 auf den ersten Ritter, noch vor weiteren Schwertkämpfern:
+  Vorher kam bis Minute 75 keiner. Dazu kommen ein Steinhaus, „Feldherren“, „Plattenrüstung“, Markt und Schreibstube. „Wächter“, Schleuderer, Bogen- und
+  Armbrustschützen lassen sie den Falkenleuten.
+- Probekämpfe: Den ersten Angriff der Eber- und Köhlerleute (4 Keulenkämpfer) schafft jede Klasse allein, der Baumeister mit zwei eigenen Keulenkämpfern. Gegen den
+  der Falkenleute (2 Keulenkämpfer, 3 Schleuderer) gewinnt allein nur der Heiler, mit Bronzerüstung auch Krieger, Baumeister und Schütze. Mit vier eigenen
+  Keulenkämpfern schafft es jede. Darum heißt es bei „Mittel“: „Für den ersten reichen ein paar Soldaten“. Ab etwa
   Minute 35 braucht man eigene Soldaten: rund halb so viele, wie Angreifer kommen, wenn sie so gut ausgerüstet sind wie seine.
   Gegen Schwertkämpfer heißt das eigene Schwertkämpfer, oder fast so viele Speerträger, wie er Leute schickt.
 - Stellschrauben: `attack` (`size` erster Angriff, `growth` Zuwachs je Angriff, `guard`, `pause`, `newest_from_age`), die Stückzahlen und `after`
@@ -739,13 +745,13 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - Sein Dorf darf jetzt auf jeder Stufe bis zu 64 Leute haben (`unit_limit`, vorher 48), denn so viele braucht der Bauplan auf „Schwer“.
   Auf „Mittel“ sieht der Plan weiter höchstens 48 vor.
 
-| Modus Normal | Leicht | Mittel | Schwer |
+| Modus Normal, Eberleute | Leicht | Mittel | Schwer |
 |---|---|---|---|
 | Erster Angriff frühestens nach | 30 min | 20 min | 15 min |
 | Ruhe nach einem Angriff | 6 min | 4 min | 6 min |
 | Bronzezeit frühestens nach | 30 min | 15 min | 12 min |
 | Gewollte Angreifer beim ersten Mal, dann jedes Mal mehr | 2, +1 | 4, +2 | 6, +3 |
-| Wirklich gekommen nach 30 / 45 / 60 min (er schickt nur, wen er übrig hat) | 2 / 3 / 6 | 8 / 14 / 11 | 12 / 18 / 24 |
+| Wirklich gekommen nach 30 / 45 / 60 min (er schickt nur, wen er übrig hat) | 2 / 3 / 6 | 8 / 12 / 14 | 12 / 18 / 24 |
 
 - Später (gemessen bis Minute 80 bis 120): auf „Leicht“ höchstens 9 Angreifer, auf „Mittel“ 12 bis 19, auf „Schwer“ 26 bis 30.
 - Probekämpfe auf „Schwer“: Den ersten Angriff (6 Keulenkämpfer) schaffen Magier und Schütze allein, die anderen mit zwei eigenen
