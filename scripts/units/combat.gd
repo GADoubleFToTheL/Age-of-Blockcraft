@@ -88,6 +88,7 @@ static func soldier_near(villages: Array[Village], from: Vector3, radius: float)
 	return targets_of(villages, false).any(func(target: Node3D) -> bool:
 		return target is Unit and (target as Unit).can_fight() and target.global_position.distance_to(from) < radius)
 
+
 ## Entfernung, in der der Strahl das Ziel trifft; INF, wenn er vorbeigeht, auch durch ein offenes Tor hindurch.
 static func ray_distance(target: Node3D, from: Vector3, direction: Vector3) -> float:
 	var first: float = INF

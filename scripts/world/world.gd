@@ -35,7 +35,7 @@ var _lights: Lights
 var _daylight: Daylight
 var _night: float = 1.0  ## wie dunkel es im letzten Bild draußen war. Bleibt stehen, solange „Es wird dunkel“ noch zu sagen ist
 var _told_dusk: bool = false  ## „Es wird dunkel“ stand schon da
-var _hello: String = ""  ## so stellt sich das Volk nebenan vor ("hello" in ai.json); "" = hat es schon, oder es ist ein geladenes Spiel
+var _hello: String = ""  ## so stellt sich das Volk nebenan vor ("hello" in ai.json); "" = hat es schon, auch in einem geladenen Spiel
 var _branch: int = 0  ## neu nach jedem Laden mit Verlust: Dieser Zweig ersetzt den vollen Stand nie
 var _game: int = randi()  ## Kennung dieses Spiels: daran merkt SaveGame, dass auf dem Platz vorher ein anderes lag
 var _play_time: float = 0.0  ## Sekunden, die in dieser Welt schon gespielt wurden
@@ -115,7 +115,7 @@ func _ready() -> void:
 		enemy.unit_limit = mini(enemy.unit_limit, int(ai_config.get("unit_limit", enemy.unit_limit)))
 		_village.enemies = [enemy]
 		enemy.enemies = [_village]
-		if saved.is_empty():
+		if float(saved.get("play_time", 0.0)) < HELLO_AFTER:
 			_hello = ai_config["hello"]
 	_village.leader = _player  # gegnerische Soldaten greifen auch die Figur an
 	_world_access = WorldAccess.new(_terrain, library, blocks, generator)
@@ -482,7 +482,7 @@ func _summary() -> Array:
 		["Abgebaute Blöcke", str(int(counts.get("block", 0)))],
 	], [
 		["Klasse", "%s, Stufe %d" % [_player.hero.info("name", "keine"), _player.hero.age]],
-		["Gegner", GameData.load_json(GameData.DIFFICULTIES_PATH).get(_easiest, {}).get("name", "?")],
+		["Gegner", "%s, %s" % [_village.enemies[0].name, GameData.load_json(GameData.DIFFICULTIES_PATH).get(_easiest, {}).get("name", "?")]],
 		["Verlorene Leute", str(int(counts.get("lost", 0)))],
 	]]
 
