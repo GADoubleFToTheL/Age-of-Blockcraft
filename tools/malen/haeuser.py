@@ -1025,7 +1025,7 @@ def castle(h):
     for y in (0.74, 1.04, 1.32): h.brett((-0.52, y, 2.30), (0.52, y, 2.30), 0.075, 0.03, v3(0, 0, 1), enden=(None, None), krumm=0.0, farbe=v3(0.72, 0.57, 0.52))
     # Langes Tuch vom Turm, zwei kleine auf der Mauer
     z = cz + 1.99; h.stamm((-0.74, 4.28, z), (0.74, 4.30, z), 0.036, 0.034, 0.0, 1, 5, "stange", ("hirn3", "hirn3")); [h.quader((x, 4.29, z - 0.06), (0.07, 0.10, 0.16), feld="eisen", fase=0, farbe=EISEN) for x in (-0.62, 0.62)]
-    von = len(h.stuecke); G = fahne(h, 1.22, 1.82, 0.22, 7, 6); aufnaeher(h, G, HELM, 0.5, 0.43, 0.44, luft=0.045); aufnaeher(h, G, SCHLITZ, 0.5, 0.43, 0.44, luft=0.055, farbe=TINTE); [streif(h, G, *q, luft=0.012) for q in ((0.04, 0.10), (0.90, 0.96))]; stellen(h, von, (0, 4.27, z + 0.045))
+    von = len(h.stuecke); G = fahne(h, 1.22, 1.82, 0.22, 7, 6); aufnaeher(h, G, HELM, 0.5, 0.43, 0.44, luft=0.045); aufnaeher(h, G, SCHLITZ, 0.5, 0.43, 0.44, luft=0.08, farbe=TINTE); [streif(h, G, *q, luft=0.012) for q in ((0.04, 0.10), (0.90, 0.96))]; stellen(h, von, (0, 4.27, z + 0.045))
     for s in (-1, 1): von = len(h.stuecke); G = fahne(h, 0.46, 0.92, -0.16, 4, 4); streif(h, G, 0.42, 0.58, luft=0.012); stellen(h, von, (s * 1.54, 1.40, 2.01))
     for a in (-58, 58): von = len(h.stuecke); G = fahne(h, 0.80, 1.50, -0.22, 5, 4); [streif(h, G, *q, luft=0.012) for q in ((0.05, 0.14), (0.86, 0.95))]; h.stamm((-0.46, 0.02, 0), (0.46, 0.02, 0), 0.034, 0.032, 0.0, 1, 5, "stange", ("hirn3", "hirn3")); stellen(h, von, auf(1.99, a, 4.24), um_y=a)
     geruest(h, 3.0, 2.5, 3.2, 2.44)

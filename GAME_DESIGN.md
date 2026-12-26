@@ -63,9 +63,13 @@ Blöcke abbauen → Rohstoffe → Gebäude → Einheiten → Forschung → näch
 ## 2b. Kluge Dorfbewohner (Etappe 8)
 
 Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir genauso wie beim Gegner-Volk:
-- **Aufgabe selbst wählen:** Sie sammeln, was dem Dorf am meisten fehlt (Wunsch-Vorrat in `data/work.json`).
+- **Aufgabe selbst wählen:** Sie sammeln, was dem Dorf am meisten fehlt (Wunsch-Vorrat in `data/work.json`). Was schon verarbeitet ist, zählt dabei mit: Liegt
+  genug Eisen im Lager, geht keiner Eisenerz holen (`made_into`).
 - **Klüger abbauen:** nächstes offen liegendes Vorkommen suchen, einer Ader folgen, nur wenn nötig eine Treppe graben. Was jemand
   selbst gebaut hat (Haus, Blockhütte, Pflaster), lassen sie dabei stehen.
+- **Für Kristall jeder in seinem Stollen:** Kristall liegt tief und selten. Unten an der Treppe (16 Stufen) geht es 16 Blöcke waagrecht weiter, und jeder gräbt in eine
+  andere Richtung (`tunnel_steps` in `data/work.json`). Vorher standen alle in derselben Treppe: Zwölf Leute fanden in einer Viertelstunde drei bis fünf
+  Kristalle, jetzt 58 bis 89 (drei Welten gemessen). Alles andere suchen sie wie bisher.
 - **Sich absprechen:** Jeder nimmt sich einen Baum, zu dem noch keiner unterwegs ist. Fehlt für ein Vorhaben seltenes Erz,
   suchen mehrere danach (`per_trip` in `data/work.json`: so viel bringt einer davon im Schnitt heim). Das wirkt bisher nur
   beim Gegner-Volk: Deine Gebäude kosten kein rohes Erz, sondern Bronze und Eisen.
@@ -160,11 +164,13 @@ wo sie waren: In der Pulverzeit gespeichert heißt in der Pulverzeit geladen, un
 | Hohe Magie | 7 | Turm der Sterne | Verzauberungen Stufe III, Portal |
 
 Siegbedingung „Magie“, umgesetzt: das **Große Portal** (`great_portal` in `data/buildings.json`), nach „Portalkunde“ im Magie-Baum und dem Pulverzeitalter. Es ist das teuerste
-Gebäude (800 Stein, 60 Eisen, 200 Mana, vier Minuten Bauzeit für einen Bauenden), und jedes Dorf hat höchstens eins.
+Gebäude (800 Stein, 60 Eisen, 200 Mana, vier Minuten Bauzeit für einen Bauenden), und jedes Dorf hat höchstens eins, nicht weiter als 60 Blöcke von seinem ersten
+Lager (`"near_camp"`): Draußen in der Wildnis wäre es kein Kampf um das Dorf mehr, sondern ein Versteckspiel.
 - Fertig ist es erst ein leerer Ring. Im Fenster steht der Knopf „Einschalten“ und darunter, was dann geschieht; nachgefragt wird nicht. Danach muss es fünf Minuten
   stehen bleiben (`"seconds"`), dann hat man gewonnen. Ausschalten oder abreißen kann man es in der Zeit nicht. Wird es zerstört, darf man ein neues bauen, und die Uhr
   beginnt von vorn.
-- Beide Völker können das. Laufen zwei, zählt das erste, das fertig wird. Wo das Spiel kein Ende hat (Endlose Welt, mit oder ohne Gegner), ist es ein Ziel wie die
+- Beide Völker können das. Laufen zwei, zählt das erste, das fertig wird. Wer nach „Verloren“ weiterspielt, gewinnt mit dem eigenen trotzdem noch, und ist der Gegner
+  besiegt, erlischt seins. Wo das Spiel kein Ende hat (Endlose Welt, mit oder ohne Gegner), ist es ein Ziel wie die
   anderen: 50 Forschungspunkte, und es leuchtet weiter.
 - Zu sehen: Der Wirbel geht im Ring auf, mit dem Hornstoß schießt eine Lichtsäule 240 Blöcke hoch, und eine Welle aus Licht läuft über den Boden. Die Säule sieht man bei
   Tag und Nacht bis ins andere Dorf und in der Karte. Oben links läuft die Uhr, beim Gegner mit Entfernung und Richtung, dazu läutet die Alarmglocke. In den letzten 30
@@ -172,7 +178,8 @@ Gebäude (800 Stein, 60 Eisen, 200 Mana, vier Minuten Bauzeit für einen Bauende
   Am Ende flammt alles drei Sekunden lang auf, erst dann kommt das Fenster. Fällt es, reißt die Säule von unten her ab.
 - Zwischen den Hörnern geht man hindurch, zu treffen ist es dort trotzdem.
 - **Läuft dein Portal, kommt der Gegner mit allen Soldaten**, auch mit der Wache, und Neue folgen zu dritt. Unterwegs hält ihn nur auf, wer kämpft oder schießt, keine
-  Hütten und keine Sammler. Wer ihm davonläuft, lockt ihn nicht weg. Ist das Portal zerstört, kehrt er um.
+  Hütten und keine Sammler. Wer ihm davonläuft, lockt ihn nicht weg. Ist das Portal zerstört, kehrt er um. Unterwegs lädt er das Gelände um sich selbst: Vorher blieb
+  er auf halbem Weg stehen, wenn das Portal weit weg und die Figur nicht dabei war.
 - **Der Gegner baut selbst eins.** Ab Minute 75 erforscht er nur dafür die Magie und spart zugleich schon auf den Bau („Mittel“, `after` im `plan`), denn der
   Kristall braucht seine Zeit: Ihn graben seine Sammler, sein Schrein macht Mana daraus, geschenkt wird ihm nichts. Fehlt ihm sonst nichts, beginnt er um Minute 125,
   und zwei Minuten später läuft es (gemessen). Beginnt er mit dem Bau, sagt es eine Meldung. Steht es, schaltet er es sofort ein, und alle seine Leute bleiben
@@ -318,7 +325,7 @@ Teilen.
 - Modi stehen in `data/modes.json`. Jeder hat ein Ziel (`goal`) und Tempo-Faktoren (`factors`), die beim Einlesen auf
   Zahlen der anderen Dateien wirken (Bauzeit, Ausbildung, Schmelzen, Forschungspunkte, Nachwachsen, Angriffs-Uhr).
   - Schnell: alles doppelt so schnell; wer zuerst die Bronzezeit erreicht, gewinnt (Hauptlager zerstören zählt auch).
-    Der Gegner erreicht sie auf „Mittel“ nach etwa 15 Minuten (`after` im Bauplan in `data/ai.json`).
+    Der Gegner erreicht sie auf „Mittel“ nach etwa 15 Minuten (`after` im Bauplan in `data/ai.json`). Nebenan wohnen hier immer die Eberleute (siehe 7).
   - Normal: Hauptlager des Gegners zerstören.
   - Lang: Bauen, Ausbilden und Schmelzen dauern anderthalbmal so lang, Forschungspunkte gibt es zwei Drittel so viele; alle Gebäude des Gegners zerstören.
   - Endlose Welt: kein Spielende, mit Gegner. Endlose Welt, friedlich: ohne Gegner (`"enemy": false`).
@@ -384,14 +391,15 @@ Teilen.
 - **Wird einer getroffen, wehrt sich der ganze Trupp:** Wer bereitsteht, folgt oder vorrückt, geht auch auf einen Schützen los, der weiter weg
   steht, als er selbst sieht, und wer bei ihm bereitsteht, geht mit.
 - **Geschützturm** (`cannon_tower` in `data/buildings.json`): 200 Stein, 15 Eisen, 20 Schießpulver, 800 Leben und zwei Plätze im Dorf für seine Besatzung.
-  Alle vier Sekunden eine Kugel, 20 Blöcke weit. Sie trifft alle Gegner im Umkreis von 2,5 Blöcken, in der Mitte mit 40 Schaden. **Eigene Leute, Häuser und
+  Alle vier Sekunden eine Kugel, 20 Blöcke weit. Sie trifft alle Gegner im Umkreis von 2,5 Blöcken, in der Mitte mit 30 Schaden. **Eigene Leute, Häuser und
   Blöcke bleiben heil**, sie reißt auch keinen Krater: Ein Turm, der die eigene Mauer zerlegt, wäre eine Strafe fürs Bauen.
   - Das Rohr dreht sich erst zum Ziel, dann fällt der Schuss, mit Feuer und Rauch aus der Mündung. Wer weiterläuft, weicht der Kugel aus, die hinter ihm nicht.
   - Näher als fünf Blöcke an seiner Mitte trifft er niemanden: Er braucht Leute vor sich, wie der Raketenschütze.
   - Angreifer nehmen ihn sich zuerst vor, wie den Wachturm (6k). Raketenschützen schießen genauso weit und machen an Häusern sechsfachen Schaden.
-  - Gemessen (je drei Kämpfe, `tools/messen/messwerte.txt`): Zwölf gemischte Angreifer schlagen acht eigene Leute jedes Mal. Steht ein Geschützturm dabei,
-    gewinnen die acht jedes Mal, und fünf leben noch. Allein fällt er nach 16 Sekunden. Sind drei Raketenschützen dabei, fällt
-    meist auch gleich das Lager.
+  - Er schießt lieber auf jemanden, der frei steht, als durch die eigene Burg hindurch. Steht niemand frei, schießt er trotzdem.
+  - Gemessen (vier bis zehn Kämpfe, `tools/messen/messwerte.txt`): Zwölf gemischte Angreifer schlagen acht eigene Leute jedes Mal. Steht ein Geschützturm dabei,
+    gewinnen die acht drei von vier Kämpfen, gegen sechzehn acht von zehn. Ohne Leute verlieren auch zwei Türme gegen sechzehn fast immer (neun von zehn), einer
+    fällt nach 14 Sekunden. Sind drei Raketenschützen dabei, fällt meist auch gleich das Lager.
 - **Mündungsfeuer:** kurzer Feuerstoß an der Waffe bei jedem Schuss, bei der Figur, bei allen Schützen und am Geschützturm (`"flash"` = Größe in Blöcken). Sein Licht
   auf Wänden und Boden brennt bei Dauerfeuer gleichmäßig durch, es flackert nie.
 - **Daten:** Waffe der Figur = Block `"ranged"` bei `"equipment"` in `items.json`, Einheit = `"ranged"` in `units.json`,
@@ -646,17 +654,20 @@ das man von weitem sieht, und zwei Soldaten, die einander und den alten etwas en
 - **Armbrustschütze** (20 Holz, 5 Eisen, Forschung „Armbrüste“): ein einzelner schwerer Schuss mit 26 Schaden, der durch jede Rüstung geht, danach drei
   Sekunden laden. Bei gleich viel Eisen schlägt er Schwertkämpfer und Ritter, und sechs von ihnen halten auch zehn Keulenkämpfer auf.
 - **„Plattenrüstung“** gibt allen im Dorf eine Rüstung mehr, auch Sammlern, Anführer und Figur.
-- **Für die Figur**, beides an der Schmiede: die **Armbrust** (1 Eisen, 26 Schaden, 2,2 Sekunden Pause, dieselben Pfeile wie der Bogen)
+- **Für die Figur**, beides an der Schmiede: die **Armbrust** (1 Eisen, 26 Schaden, 2,2 Sekunden Pause, dieselben Pfeile wie der Bogen; hält man die Taste, schießt sie von selbst weiter)
   und die **Plattenrüstung** (8 Eisen, 1 Bronze, 6 Rüstung statt 4, drei Plätze für Verzauberungen). „Runenkunde II“ kommt jetzt mit dem Mittelalter
   (150 Punkte), „Runenmeisterschaft“ mit der Pulverzeit (200 Punkte): So hat auch die Seite „Magie“ in jedem Zeitalter etwas.
 - **Aufstieg in die Pulverzeit** kostet jetzt 500 Stein (vorher 150) und verlangt „Burgenbau“: Wohin mit dem vielen Stein, war lange ohne Antwort.
 - **Schreibstube** (`scriptorium`, Forschung „Schreibkunst“): 60 Holz, 60 Lehm, 60 Stein, eine je Dorf. Sie bringt noch einmal 12 Forschungspunkte je Minute,
   so viel wie die Denkerhütte, und braucht dafür endlich Lehm.
-- **Markt** (`market`, Forschung „Handel“): macht aus 20 Stein 5 Holz, alle zehn Sekunden, von allein. 800 Stein bleiben immer liegen (`"keep"`): Er nimmt
+- **Markt** (`market`, Forschung „Handel“): macht aus 20 Stein 5 Holz oder 1 Eisen, alle zehn Sekunden, von allein, immer das, was im Dorf knapper ist (`"or"`): Ab
+  dem Mittelalter fehlt Eisen, nicht Holz. 800 Stein bleiben immer liegen (`"keep"`): Er nimmt
   120 Stein je Minute, ein Dorf in dieser Zeit bringt aber nur 40 bis 70 herein. Mit weniger Rest käme man nie auf die 500 für die Pulverzeit. An den
   Rucksack der Figur geht er nicht. Fehlt dem Gegner Holz, schickt er seine Leute trotzdem in den Wald.
 - **Pfeile der Bogenschützen** fliegen so schnell wie der Stein des Schleuderers (45 statt 20 Blöcke je Sekunde). Vorher trafen sie niemanden, der auf sie
-  zulief, und vier Bogenschützen verloren gegen vier Keulenkämpfer. Bogen und Armbrust der Figur sind davon nicht berührt.
+  zulief, und vier Bogenschützen verloren gegen vier Keulenkämpfer. Bogen und Armbrust der Figur sind davon nicht berührt. Auch Wachturm und Burg schießen so
+  schnell (`"projectile_speed"`): Mit 24 trafen sie nur, wer stand. Gemessen an Leuten, die 24 Sekunden lang quer an der Burg vorbeilaufen: Keulenkämpfer und Sammler
+  verlieren 168 statt 8 Leben, Ritter 60 statt 2.
 - Wer schon in der Pulverzeit gespeichert hat, behält alles Erforschte und kann die Burg nachholen.
 
 ## 7. Gegner
@@ -666,6 +677,8 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 **Drei Völker (Etappe 7, `"nations"` in `data/ai.json`):**
 - Nebenan wohnt eines von dreien. Welches, entscheidet die Zahl der Welt, alle drei kommen etwa gleich oft vor. Wer dieselbe Zahl eintippt, bekommt dieselbe
   Gegend und dasselbe Volk. Wählen kann man es nicht: Der alte Plan soll in der nächsten Partie nicht mehr passen.
+- Nur im Modus „Schnell“ sind es immer die Eberleute (`"nation"` in `data/modes.json`): Er endet nach einer Viertelstunde, und so früh greift von den dreien nur
+  dieses Volk an.
 - 90 Sekunden nach Beginn stellt es sich einmal vor (`"hello"`), für zehn Sekunden und nie neben einer anderen großen Meldung. Nach dem Laden nicht noch einmal.
   Sein Name steht oben links bei der Entfernung und in den Meldungen zum Großen Portal. Überall sonst heißt es „der Gegner“, das passt für alle.
 - Die Regeln sind für alle gleich, und geschenkt bekommt keines etwas. Anders sind nur Farbe, Plan und die Angriffe:
@@ -683,6 +696,8 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 | Eins von beiden | Vorarbeiter, Feldherren, Rekruten | Schreiber, Wächter, Garde | Vorarbeiter, Feldherren, Garde |
 | Pulverzeit frühestens | 58 min | 58 min | 47 min |
 
+- Auf „Leicht“ bleibt nur die halbe Wache daheim (abgerundet: einer, bei den Falkenleuten zwei). Dort hat er auch nur halb so viele Soldaten, und mit der vollen Wache
+  kam von den Falkenleuten viermal hintereinander nur ein einzelner Mann.
 - Gemessen auf „Mittel“ (Modus Normal, Angreifer jedes Mal besiegt; Minute: Angreifer):
   - Eberleute 20: 4, 25: 5, 29: 8, 34: 10, 38: 12, 43: 12, 51: 16, 58: 14, 63: 13. Zwei von drei sind Keulenkämpfer, der erste Ritter kommt in Minute 51.
   - Falkenleute 26: 5, 31: 7, 36: 9, 41: 11, 50: 13, 58: 14, 63: 9. Sieben von zehn sind Schützen: erst Schleuderer, ab Minute 36 Bogen, ab 58 Armbrust.
@@ -770,7 +785,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - „Mittel“ ist `data/ai.json`, wie es dasteht. Die anderen Stufen sind Faktoren darauf (`factors`, wie bei den Spielmodi; Modus und
   Stufe werden miteinander malgenommen). Sie ändern nur den Gegner, nie das eigene Dorf.
 - Geschenkt bekommt der Gegner auf keiner Stufe etwas.
-- Sein Dorf darf jetzt auf jeder Stufe bis zu 64 Leute haben (`unit_limit`, vorher 48), denn so viele braucht der Bauplan auf „Schwer“.
+- Sein Dorf darf jetzt auf jeder Stufe bis zu 70 Leute haben (`unit_limit`, vor Etappe 17 waren es 48), denn so viele braucht der Bauplan auf „Schwer“.
   Auf „Mittel“ sieht der Plan weiter höchstens 48 vor.
 
 | Modus Normal, Eberleute | Leicht | Mittel | Schwer |

@@ -383,13 +383,20 @@ func _arrange() -> void:
 		_advances[number].visible = number == _next
 
 
-## Das laufende Zeitalter ist gold, erreichte sind hell mit Haken, künftige leise mit Schloss. Bei der Klasse läuft die höchste erreichte Stufe.
+## Das laufende Zeitalter ist gold, frühere sind hell, künftige leise mit Schloss. Den Haken bekommt ein früheres erst, wenn darin nichts mehr
+## offen ist. Bei der Klasse läuft die höchste erreichte Stufe.
 func _refresh_columns() -> void:
 	var now: int = _research.age if _hero == null else _ages.filter(func(level: int) -> bool: return level <= _hero.age).max()
 	for column: int in _ages.size():
 		var age: int = _ages[column]
 		_headers[column].add_theme_color_override("font_color", WindowFrame.GOLD if age == now else WindowFrame.TEXT if age < now else WindowFrame.QUIET)
-		_marks[column].texture = null if age == now else load("res://assets/ui/%s.png" % ("check" if age < now else "lock"))
+		_marks[column].texture = load("res://assets/ui/lock.png") if age > now else load("res://assets/ui/check.png") if age < now and _is_done(age) else null
+
+
+## Ist in diesem Zeitalter alles erforscht? Die andere Seite einer Wahl zählt nicht mit, sie geht ja nicht mehr.
+func _is_done(age: int) -> bool:
+	return _techs.keys().all(func(id: String) -> bool:
+		return int(_techs[id].get("age", 1)) != age or _research.researched.has(id) or _research.rivals(id).any(func(rival: String) -> bool: return _research.researched.has(rival)))
 
 
 ## Erforscht: grün mit Haken. Fehlt eine Voraussetzung oder ist die andere Seite der Wahl erforscht: blass mit Schloss, fehlt das Zeitalter:

@@ -81,7 +81,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   nicht. Die Rauchsäule (`scenes/buildings/smoke_column.tscn`) steht auch über dem Dunst (`disable_fog`). Ihre Farben für Tag und Nacht stehen in
   `"find_smoke"`, `Finds.shine` mischt sie: am Tag dunkel vor dem hellen Himmel, nachts unten von der Glut beleuchtet, sonst fände man sie nicht.
 - **Das Volk nebenan:** `"nations"` in `data/ai.json` nennt je Volk Name, Farben, Begrüßung (`"hello"`), Plan und was bei `"attack"` anders ist. Was
-  darüber steht, gilt für alle. `GameData.load_game` legt das Volk aus `GameSession.nation` darüber, erst danach rechnen Modus und Stufe. `LandGenerator.nation`
+  darüber steht, gilt für alle. `GameData.load_game` legt das Volk aus `GameSession.nation` darüber (oder das, was der Modus unter `"nation"` festlegt), erst danach rechnen
+  Modus und Stufe. `LandGenerator.nation`
   wählt es mit eigenem Zufall aus der Zahl der Welt, `World` merkt es sich als `"nation"` neben der Richtung. Fehlt es (Stände von früher, die Welt ohne
   Zahl), sind es die Eberleute (`DEFAULT_NATION`). Mit einem vierten Volk wohnt in vielen Welten ein anderes, gespeicherte Spiele behalten ihres. Der
   Startbildschirm nennt immer die Zahlen der Eberleute: Sie kommen am frühesten, „kein Angriff vor …“ stimmt also für alle. Ihre Begrüßung gibt `World` nach
@@ -95,7 +96,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Offene Gebäude:** Mit `"solid"` in den Daten stößt man nur gegen die genannten Kästen, sonst gegen den ganzen Grundriss. Wo zwischen ihnen ein Mensch Platz
   hat, führt auch die Wegsuche hindurch (`Building._gaps`), und nur die Kästen verdecken, worauf man zielt (`Building.get_aim_parts`).
 - **Großes Portal:** Was es tut und was man davon sieht, steht in `Portal` (`portal.gd`). Es hängt an jedem Gebäude, dessen Daten `"portal"` nennen (`"seconds"`,
-  `"light"`). `left` ist die Uhr: `OFF` = aus, über 0 = sie läuft, 0 = geschafft. Sie zählt mit `delta`, steht also im Esc-Menü, und liegt im Spielstand beim
+  `"light"`). `"near_camp"` begrenzt den Bauplatz: so viele Blöcke vom ersten Lager des Dorfes, für Figur und Gegner (`BuildMode.site_problem`). `left` ist die Uhr: `OFF` = aus,
+  über 0 = sie läuft, 0 = geschafft. `stop()` löscht sie wieder (der besiegte Gegner). Sie zählt mit `delta`, steht also im Esc-Menü, und liegt im Spielstand beim
   Gebäude. `World` hört auf `started`, `held` und `destroyed` (Meldung, Horn, `counts["portal"]`, Spielende), `Hud._show_portals` zeigt die Zeilen, und
   `Portal.running(village)` sagt jedem, ob eins läuft. Getroffen wird die ganze Scheibe im Ring, obwohl man zwischen den Hörnern hindurchgeht.
   Was der Gegner tut, steht in `AiVillage._storm`: das eigene einschalten und daheim bleiben oder mit allen gegen das andere ziehen. Mana macht er in
@@ -107,8 +109,9 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   steht dann `"won"`, damit schon das Ladebild kein Ziel mehr nennt (`GameMode.goal_text`).
   „Noch eine Partie auf …“ gibt Modus und Schwierigkeitsgrad (`World._next_grade`) über `GameSession.next` an den Startbildschirm, der dann gleich nach der Klasse fragt.
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
-- **Boden laden:** drei Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes Dorf nur Kollision
-  (`_add_anchor` in `world.gd`), das „Auge“ der Karte (`Player/MapEye`, gesteuert von `map_view.gd`) nur Bilder. Es öffnet erst, wenn der Boden
+- **Boden laden:** vier Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes Dorf nur Kollision
+  (`_add_anchor` in `world.gd`), ebenso jeder Soldat des Gegners, der weiter als 64 Blöcke von daheim weg ist, 48 Blöcke um sich
+  (`AiVillage._take_ground_along`; ohne Boden bleibt jede Einheit stehen), das „Auge“ der Karte (`Player/MapEye`, gesteuert von `map_view.gd`) nur Bilder. Es öffnet erst, wenn der Boden
   der Figur nicht bis in die Bildecken reicht, wächst Ring um Ring, damit nie viel auf einmal ansteht, und schließt mit der Karte. Was nur das
   Auge geladen hat, gibt es für Dörfer und Einheiten nicht: `WorldAccess` antwortet, als wäre es nicht da (`map_eye`). So ändert Hinsehen
   nichts am Spiel.
@@ -164,7 +167,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   nichts (`"crater": 0`, `tests/test_tower.gd`). Heißt ein Teil des Modells `barrel`, dreht es sich erst zum Ziel, dann fällt der Schuss (`BARREL_SPEED`);
   `"at"` ist seine Mündung, wenn es nach vorn zeigt, und dreht sich mit. Mit `"flash"` kommen dort Mündungsfeuer und Rauch heraus (`Effects.smoke`).
 - **Rest im Lager:** `"keep"` in einem `"recipe"` (Markt): So viel bleibt danach im Dorf-Vorrat liegen, das Inventar der Figur zählt nicht mit
-  (`Building.tick_recipe`). `AiVillage.raw_needs` überspringt solche Rezepte, sonst holten die Sammler des Gegners Stein, sobald Holz fehlt. Der Rest muss für
+  (`Building.tick_recipe`). Mit `"or"` hat ein Rezept ein zweites Ergebnis zur Wahl, es entsteht das, wovon weniger Runden im Vorrat liegen. `AiVillage.raw_needs` überspringt solche Rezepte, sonst holten die Sammler des Gegners Stein, sobald Holz fehlt. Der Rest muss für
   jeden Preis in Stein reichen (`test_data.gd`), denn der Markt verkauft schneller, als die Sammler liefern.
 - **Tore:** Jedes Haus mit `"passage"` in `data/buildings.json` (erste und letzte offene Spalte über die Breite) ist ein Tor. Fertig besteht es aus drei festen
   Kästen (Pfeiler, Sturz) und einem eigenen Körper im Durchgang (`_make_passage`) auf Ebene 8 (Tore des Spielers) oder 16 (Tore seiner Gegner, `is_foe`). Wer
@@ -510,6 +513,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   In `cracks.png` sagt die Helligkeit eines Punkts, ab welchem Fortschritt er ein Riss ist.
 - Mehr als drei Blitze in der Sekunde über einem Viertel des Bildes machen manche Menschen krank (WCAG 2.3.1). Darum blitzen eine Figur und alle Explosionen
   zusammen höchstens alle 0,35 s (`Figure.FLASH_PAUSE`), und das Licht des Mündungsfeuers (`MuzzleFlash.Shine`) brennt bei Dauerfeuer durch.
+  Aus demselben Grund ist ein fremdes Geschoss unsichtbar, solange es dem Auge näher als `Arrow.EYE` ist: Helle Kugeln dicht vor der Kamera füllen das halbe Bild.
 
 **Einheiten**
 - Drei Schichten in `scripts/units/`, jede erbt von der davor. Im Spiel gibt es nur `Villager`, auch jeder Soldat ist einer.
@@ -540,6 +544,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Wer die Figur versetzt, stellt `_ground_loaded` auf `false`. Dann wartet sie auf das Gelände und rutscht nach oben, falls sie in einem Block
   steckt (z. B. im Laub über dem Lagerdach).
 - Den Signalen `died` und `destroyed` keine Parameter hinzufügen: Viele Stellen binden eigene Werte daran.
+- **Wonach freie Leute graben,** entscheidet `WorkPlanner.pick_item` nach `data/work.json`: gesucht wird, wovon im Verhältnis zum Wunsch am wenigsten da ist,
+  Verarbeitetes eingerechnet (`"made_into"`, `with_products`). Liegt nichts offen da, gräbt `Villager` eine Treppe (`_start_quarry`). Steht das Gesuchte unter
+  `"tunnel_steps"`, geht sie am Fuß waagrecht weiter, und `planner.tunnels` zählt durchs ganze Dorf, damit jeder eine andere Richtung bekommt. Nach unten führt die Wegsuche
+  nur über den Eingang (`_way_in`), sie sieht höchstens 300 Felder. Beide Grabungen eines Sammlers bleiben gemerkt (`_other_quarry`): Sonst fände er nach einem Wechsel nicht zurück.
 
 - Schon Bezahltes kommt mit `Village.give_back` zurück, nie mit `add_stock`: Das zählt als gesammelt und gäbe Forschungspunkte und Meilensteine.
 - `Building.demolish` (Abreißen) sendet kein `destroyed`: Daran hängen Erfahrung, Sieg und der Preis der Leute, die dort noch in Ausbildung waren.

@@ -601,6 +601,9 @@ Armbrust 6 gegen Keule 10 (120 Holz und 30 Eisen gegen 250 Holz), MAL=2: +0,42 +
 8 Keulen, 2 Speere, 2 Schwerter, 2 Ritter: -0,73 -0,82 -0,78 nach 39 bis 41 s (an Rittern prallen die Pfeile der Burg fast ab)
 5 Keulen, 2 Speere: +0,77 +0,77 +0,76 nach 40 s, die Burg gewinnt allein
 Der große Angriff gegen Burg und vier Keulen, drei Speere: -0,40 -0,35 -0,29 nach 57 bis 64 s
+Dieselben Kämpfe am 26.12.2026 mit schnelleren Pfeilen (45 statt 24 Blöcke je Sekunde): -0,59 nach 45 s (Burg davor), -0,48 bis -0,59 nach 47 s (daneben), mit zwei Rittern -0,82 bis -0,88 nach
+  37 bis 40 s, 5 Keulen und 2 Speere +0,78 +0,79 +0,79, der große Angriff -0,30 bis -0,38 nach 58 bis 62 s. Also gleich: Wer am Haus steht, war immer zu treffen. Anders ist es nur bei dem, der
+  vorbeiläuft: 24 s lang in acht Blöcken Abstand kosten ihn 168 statt 8 Leben, einen Ritter 60 statt 2
 In allen 15 Kämpfen blieb das Lager heil, solange die Burg stand. Länger als eine gute Minute steht dort niemand: `Building.covers` bleibt, wie es ist
 ## dorf.gd, SPIELER=1 DAUER=60 LEICHT=1 HZ=30, Welt 1: Ein Plan statt eines Menschen führt das Dorf. Gewünscht: höchstens 150 Punkte übrig, nie länger als 10 min ohne neue Forschung
 Ohne Figur und ohne Kisten, erst alle Häuser und Soldaten, dann der Aufstieg: Zeitalter 2, 3, 4 nach 13,9 34,0 56,7 min. Höchstens 356 Punkte (Minute 56), über 150 in 22 von 60 Minuten,
@@ -671,9 +674,17 @@ Zwölf gegen acht eigene, kein Geschützturm:	-0,33 -0,39 -0,46 nach 17 bis 21 s
 Zwölf gegen acht eigene, einer neben dem Lager:	+0,77 +0,79 +0,77 nach 13 bis 16 s, fünf der acht leben noch
 Zwölf gegen den Geschützturm allein:	-0,83 -0,60 -0,81, er fällt nach 16 s
 Zwölf mit drei Raketenschützen (dazu 4 Keulen, 2 Speere, 2 Schwerter, 1 Ritter) gegen ihn allein:	-0,75 -0,89 -0,90 nach 9 bis 18 s, in zwei von drei Läufen fällt auch das Lager
-Die Kugel braucht auf 20 Blöcke rund eine Sekunde. Gerechnet auf eine Reihe, die auf ihn zuläuft: der Vorderste 0 Schaden, wer 2 Blöcke dahinter läuft 24, 4 dahinter 39
+Die Kugel braucht auf 20 Blöcke rund eine Sekunde. Gerechnet auf eine Reihe, die auf ihn zuläuft: der Vorderste 0 Schaden, wer 2 Blöcke dahinter läuft 24, 4 dahinter 39 (bei 40 Schaden)
+## Am 26.12.2026 mit SCHADEN=40, 35 und 30. Sechzehn = 8 Keulen, 4 Speere, 3 Schwerter, 1 Ritter. Gewünscht: Türme ohne Leute gewinnen nicht, mit Leuten helfen sie weiter deutlich. Seitdem 30
+Sechzehn gegen zwei Türme allein:	40: +0,49 -0,05 +0,43 +0,53, drei von vier gewonnen; 35: 1 von 4, im Mittel -0,01; 30: 1 von 10, im Mittel -0,08 nach 31 bis 62 s
+Sechzehn gegen einen Turm allein:	0 von 4, 0 von 4, 0 von 10, er fällt nach 14 s
+Sechzehn gegen einen Turm und die acht eigenen:	40: 4 von 4, im Mittel +0,70; 35: 2 von 4, +0,30; 30: 8 von 10, +0,52. Bei vier Kämpfen ist der Zufall groß
+Zwölf gegen acht eigene, einer neben dem Lager, 30:	+0,70 +0,72 +0,65 -0,01, fünf, fünf, zwei und keiner leben noch. Ohne Turm -0,34 bis -0,63
+Zwölf mit drei Raketenschützen gegen ihn allein, 30:	-0,84 bis -0,86 nach 9 bis 18 s, in drei von vier Läufen fällt auch das Lager
 ## Blitze, vier Geschütztürme nebeneinander, vier Schüsse in einer Sekunde, 130 Bilder zu 1/60 s je Blick. Große Helligkeitssprünge je Sekunde (Grenze 3, Schwellen 0,10 und 0,05)
 Figur: Tag 3, Nacht 2. Karte: Tag 3, Nacht 3. Nachts von vorn auf die Mündungen: 0. Mehr als drei werden es auch bei mehr Türmen nicht: Explosionen blitzen nur alle 0,35 s auf
+Fund der Prüfung: Steht die Figur nachts mitten in der Schusslinie, waren es 7, denn jede Kugel füllte dicht vor dem Auge das halbe Bild. Seit fremde Geschosse dort unsichtbar sind, 3 (Schwelle 0,05: 5),
+  neben den Türmen 2 und 2
 ## dorf.gd, STUFE=Mittel RAID=tot DAUER=75 LEICHT=1 HZ=30, Welt 1, ein Lauf: der Gegner mit dem ganzen Plan. Gewünscht: Zeitalter 5 nach 58 bis 68 min, Angriffe wie im Lauf zum Mittelalter ± 15 %
 Zeitalter 2, 3, 4, 5 nach 15,0 25,4 36,0 65,6 min. Angriffe 20:4(4) 25:5(5) 29:8(8) 34:10(13) 39:12(20) 47:14(22) 52:16(25 und ein Ritter) 58:12(13) 63:10(13) 71:15(17)
   Zusammen 106 Angreifer, im Lauf davor 111. Einzeln sind der achte und neunte 25 und 29 % kleiner (12 und 10 statt 16 und 14): Seit Minute 45 fehlt ihm Zinn, also Bronze für Speerträger.

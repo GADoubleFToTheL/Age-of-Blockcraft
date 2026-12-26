@@ -38,6 +38,7 @@ und oben links steht sein Name mit Entfernung und Richtung.
 - Einen Gegner erkennst du immer am weißen Dreieck über dem Balken. Der Balken
   hat die Farbe seines Volks, bei Räubern die von hellem Leinen.
 - In deinen alten Spielständen wohnen die Eberleute nebenan.
+
 ANGREIFER WEHREN SICH (neu)
 ---------------------------
 Bisher konntest du Angreifer in Ruhe von hinten besiegen, solange sie auf ein
@@ -80,11 +81,13 @@ erforscht sind. Das kostet 400 Stein, 80 Lehm und 10 Eisen.
 - "Plattenrüstung" gibt allen in deinem Dorf mehr Rüstung, auch dir.
 - "Schreibkunst" bringt die SCHREIBSTUBE: noch einmal 12 Forschungspunkte je
   Minute, so viele wie die Denkerhütte. Jedes Dorf darf eine haben.
-- "Handel" bringt den MARKT. Er macht von allein aus 20 Stein 5 Holz. 800 Stein
-  lässt er immer liegen, damit es für alles reicht, was du bauen willst.
+- "Handel" bringt den MARKT. Er tauscht von allein 20 Stein gegen 5 Holz oder
+  1 Eisen, je nachdem, was dir knapper ist. 800 Stein lässt er immer liegen,
+  damit es für alles reicht, was du bauen willst.
 - An der Schmiede baust du dir selbst eine ARMBRUST (nach "Armbrüste"): ein
-  schwerer Schuss, dann zwei Sekunden Pause. Sie nimmt dieselben Pfeile wie der
-  Bogen. Nach "Plattenrüstung" gibt es dort die PLATTENRÜSTUNG: Sie schützt
+  schwerer Schuss, dann zwei Sekunden Pause. Hältst du die Maustaste, schießt
+  sie von selbst weiter. Sie nimmt dieselben Pfeile wie der Bogen.
+- Nach "Plattenrüstung" gibt es an der Schmiede die PLATTENRÜSTUNG: Sie schützt
   besser als Eisen und hat Platz für drei Verzauberungen.
 - "Runenkunde II" kommt jetzt mit dem Mittelalter (150 Punkte), die
   "Runenmeisterschaft" mit der Pulverzeit (200 Punkte).
@@ -216,9 +219,9 @@ Bisher war am Ende immer alles erforscht. Jetzt entscheidest du, was zuerst
 kommt.
 - Punkte bringen deine Denkerhütte (12 je Minute), die Ziele und Bronze, Eisen
   und Kristall im Lager. Stein, Holz und Erde bringen keine mehr.
-- Jedes Dorf darf eine Denkerhütte haben. Ist sie gebaut, steht unten in der
-  Karte "Steht schon". Stehen in deinem alten Spielstand mehrere, bleiben sie
-  und arbeiten alle weiter.
+- Jedes Dorf darf eine Denkerhütte haben. Solange an ihr gebaut wird, steht
+  unten in der Karte "Im Bau", danach "Steht schon". Stehen in deinem alten
+  Spielstand mehrere, bleiben sie und arbeiten alle weiter.
 - In der Bronzezeit wählst du zum ersten Mal für immer. SCHREIBER: Denkerhütte
   und Schreibstube bringen ein Drittel mehr Punkte. VORARBEITER: Alle bauen ein
   Viertel schneller ab, und deine Leute laufen schneller. Beides geht nicht,
@@ -284,7 +287,8 @@ GROSSES PORTAL (neu)
 Du kannst jetzt auch gewinnen, ohne das Lager des Gegners zu zerstören.
 - Erforsche im Pulverzeitalter "Portalkunde" (M). Dann steht das Große Portal
   unten in der Karte (Tab): 800 Stein, 60 Eisen und 200 Mana. Schick mehrere
-  Leute hin, allein baut einer vier Minuten daran.
+  Leute hin, allein baut einer vier Minuten daran. Es darf höchstens 60 Blöcke
+  von deinem ersten Lager entfernt stehen.
 - Steht es, geh hin, drück E und klick auf "Einschalten". Eine Säule aus Licht
   schießt in den Himmel, und oben links läuft die Uhr. Bleibt das Portal fünf
   Minuten stehen, hast du gewonnen.
@@ -635,8 +639,9 @@ keinen Gegner):
   einer Stunde mit doppelt so vielen. Dafür ist etwas länger Ruhe dazwischen.
 
 So lange schickt er keinen Angriff los (gehst du selbst zu seinem Dorf, wehrt
-er sich aber). Die Zahlen gelten für die Eberleute. Die Falkenleute warten rund
-ein Drittel länger, die Köhlerleute um die Hälfte länger:
+er sich aber). Die Zahlen gelten für die Eberleute, im Modus "Schnell" wohnen
+immer sie nebenan. Sonst warten die Falkenleute rund ein Drittel länger, die
+Köhlerleute um die Hälfte länger:
                   Leicht    Mittel    Schwer
   Normal          30 min    20 min    15 min
   Schnell         15 min    10 min     7 min
@@ -1328,6 +1333,7 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
     Gewonnen hat, wer zuerst die Bronzezeit erreicht - du oder der Gegner
     (er braucht etwa 15 Minuten).
     Sein Hauptlager zu zerstören zählt auch als Sieg.
+    Nebenan wohnen hier immer die Eberleute.
   * Normal: wie bisher. Sieg, wenn das Hauptlager des Gegners zerstört ist.
   * Lang: alles dauert länger, der erste Angriff kommt frühestens nach 30
     Minuten.

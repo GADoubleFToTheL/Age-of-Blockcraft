@@ -11,6 +11,8 @@ class Driver extends "res://_schau/helfer.gd":
 	## was gerade zu erforschen ist, und am Ende je Zeitalter, wie viele Minuten lang nichts offen war oder etwas offen, aber noch nicht bezahlbar.
 	## FUNDE=<Minuten> dazu: So lange nach dem Rauch hat die Figur die Kiste geöffnet, für jeden Fund aus world.json. Ohne Angabe holt sie keine.
 	## EILIG=1 dazu: Es spart auf den Aufstieg, sobald nichts mehr zu erforschen ist. Sonst baut es vorher alles aus HAEUSER, auch Soldaten für Eisen.
+	## ANGRIFFE=1 dazu (ohne RAID): Der Gegner greift wirklich an, die Leute verteidigen sich, die Figur bleibt aus dem Spiel. Fällt das Lager, endet der Lauf.
+	## OHNE=1 dazu: Es baut weder Soldaten noch Türme.
 	## Am Ende steht für den Tag und jede Nacht, wie oft die Sammler weit weg vom Lager waren.
 	var w: Node; var ai: AiVillage; var en: Village; var raids: int = 0
 	func _count(list: Array, key: String) -> Dictionary:
@@ -54,6 +56,7 @@ class Driver extends "res://_schau/helfer.gd":
 			if alter > 1 and not eilig: plan.append({"advance": alter})
 			var neu: Array = baum.filter(func(id: String) -> bool: return int(techs[id]["age"]) == alter and gewaehlt.get(techs[id].get("choice", ""), id) == id)
 			var haus: Array = HAEUSER[alter].filter(func(h: Array) -> bool: return w._buildings_data.has(h[0]) or w._units_data.has(h[0]))  # in älteren Ständen fehlt manches
+			if OS.get_environment("OHNE") != "": haus = haus.filter(func(h: Array) -> bool: return w._buildings_data.has(h[0]) and not w._buildings_data[h[0]].has("ranged"))
 			for i: int in maxi(haus.size(), neu.size()):
 				if i < haus.size(): plan.append({"build" if w._buildings_data.has(haus[i][0]) else "train": haus[i][0], "count": haus[i][1]})
 				if i < neu.size(): plan.append({"research": neu[i]})
@@ -63,7 +66,8 @@ class Driver extends "res://_schau/helfer.gd":
 		var kopf := AiVillage.new(); kopf.name = "Spieler"; w.add_child(kopf)
 		kopf.configure(w._village, {"distance": 14, "direction_degrees": 270, "plan": _spielerplan(), "attack": {"first_after": 1e12}}, w._buildings_data, w._units_data, w._player.inventory._items)
 		kopf.setup(wa, w.get_node("Buildings"), w._player.global_position); kopf.building_placed.connect(w._on_building_placed)
-		w._ai._next_attack = 1e12
+		if OS.get_environment("ANGRIFFE") == "": w._ai._next_attack = 1e12
+		else: w._player.untargetable = true
 		print("* Plan: ", kopf._plan)
 		return kopf
 	## Was ist gerade zu erforschen? Zählt mit: frei[Zeitalter] = Minuten [nichts offen, offen, aber nicht bezahlbar, bezahlbar].
@@ -79,6 +83,15 @@ class Driver extends "res://_schau/helfer.gd":
 		print("~ %5.1f min  FP %d  offen: %s | Aufstieg: %s" % [ai._time / 60.0, r.points, ", ".join(offen) if not offen.is_empty() else "NICHTS", r.advance_problem(en, null)])
 	## Öffnet die Figur eine Kiste, liegt die Beute im Lager wie in Finds.open_chest.
 	var geholt: Array[String] = []
+	## ANGRIFFE=1: Beginn und Ende jedes Angriffs melden. true = das Lager ist gefallen.
+	var krieg: bool = false
+	func _gefallen() -> bool:
+		var lager: Building = w._village.main_building; var steht: bool = is_instance_valid(lager) and Combat.is_alive(lager)
+		if w._ai._raiding != krieg or not steht:
+			krieg = w._ai._raiding
+			print("> %5.1f min  %s: %d Angreifer (%s), eigene %s, Häuser %s, Lager %.0f %%" % [ai._time / 60.0, "ANGRIFF" if krieg and steht else "vorbei" if steht else "LAGER GEFALLEN", w._ai.village.raid.size(), _kurz(_count(w._ai.village.raid, "unit_id")),
+				_kurz(_count(en.units, "unit_id")), _kurz(_count(en.buildings, "building_id")), 100.0 * lager.health / lager.max_health if steht else 0.0])
+		return not steht
 	func _funde() -> void:
 		if OS.get_environment("FUNDE") == "": return
 		for id: String in w._finds._finds:
@@ -102,7 +115,7 @@ class Driver extends "res://_schau/helfer.gd":
 			for i in 600:
 				await _f(2)
 				if w._player._ground_loaded and w._ai != null and w._ai.village.buildings.size() > 0: break
-			await _f(60)
+			while LoadingScreen.is_open(): await _f(1)  # solange es steht, vergeht keine Spielzeit
 		else:
 			w = await _start(modus, "Krieger")
 			w._daylight._held = false; w._daylight.time = 0.0  # hier zählt auch die Nacht, sonst bleibt es immer Mittag
@@ -147,6 +160,7 @@ class Driver extends "res://_schau/helfer.gd":
 				for id: String in en.research.researched:
 					if not bekannt.has(id): bekannt[id] = ai._time / 60.0; print("> %5.1f min  ERFORSCHT %s, danach %d Punkte" % [bekannt[id], id, en.research.points])
 				if ai._time >= minute: minute += 60.0; _funde(); _forschbar()
+			if OS.get_environment("ANGRIFFE") != "" and (krieg or w._village.main_building != null) and _gefallen(): break
 			if n_bild % 5 == 0:
 				var dt: float = ai._time - letzte; letzte = ai._time
 				for g: Variant in en.units:

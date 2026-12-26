@@ -272,7 +272,12 @@ func test_advancing_is_the_top_tile_of_the_next_column() -> void:
 	assert_array(tree._headers.map(func(header: Label) -> Color: return header.get_theme_color("font_color"))) \
 		.is_equal([WindowFrame.TEXT, WindowFrame.GOLD, WindowFrame.QUIET, WindowFrame.QUIET, WindowFrame.QUIET])
 	assert_array(tree._marks.map(func(mark: TextureRect) -> String: return "" if mark.texture == null else mark.texture.resource_path.get_file())) \
-		.is_equal(["check.png", "", "lock.png", "lock.png", "lock.png"])
+		.is_equal(["", "", "lock.png", "lock.png", "lock.png"])  # in der Steinzeit ist noch etwas offen
+	for id: String in tree._techs:
+		if int(tree._techs[id].get("age", 1)) == 1:
+			research.researched[id] = true
+	tree._refresh()
+	assert_str(tree._marks[0].texture.resource_path).ends_with("check.png")
 	research.age = 5
 	tree._refresh()
 	assert_array(shown.call()).is_empty()
