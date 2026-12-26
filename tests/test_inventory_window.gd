@@ -517,8 +517,7 @@ func test_build_bar_wraps_instead_of_leaving_the_screen() -> void:
 		assert_bool(hud._about_cost.visible).is_equal(not there)
 		assert_bool(missing.visible).is_equal(there)
 		if there:
-			assert_str(tile.note.text).is_equal("Steht schon")
-			assert_str(missing.text).is_equal("Steht schon")
+			assert_array([tile.note.text, missing.text]).is_equal(["Im Bau", "Im Bau"])
 			site.demolish()
 	# Volles Dorf: Der Wächter im Turm fände keinen Platz. Auf der Kachel steht es kurz, im Kasten auch, was hilft.
 	while village.has_room_for_unit():

@@ -356,6 +356,7 @@ func test_a_nation_lies_over_what_all_share() -> void:
 	assert_float(falcon["attack"]["first_after"]).is_equal_approx(own["attack"]["first_after"] * harder, 0.01)
 	assert_float(falcon["attack"]["defend_radius"]).is_equal(data["attack"]["defend_radius"])
 	assert_array([falcon["name"], falcon["unit_limit"], falcon["plan"].size()]).is_equal([own["name"], data["unit_limit"], own["plan"].size()])
+	assert_str(GameData.load_game(GameData.AI_PATH, "fast")["name"]).is_equal(data["nations"]["boar"]["name"])  # die einzigen, die so früh kommen
 	GameSession.nation = "gone"
 	var unknown: Dictionary = GameData.load_game(GameData.AI_PATH)
 	GameSession.nation = GameSession.DEFAULT_NATION
