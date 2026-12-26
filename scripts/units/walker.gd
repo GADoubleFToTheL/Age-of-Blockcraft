@@ -17,6 +17,7 @@ const STUCK_SECONDS: float = 3.0
 const QUARRY_DIRECTIONS: Array[Vector3i] = [Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(-1, 0, 0), Vector3i(0, 0, -1)]
 const BODY_RADIUS: float = 0.3
 const BODY_HEIGHT: float = 1.7
+const EYE_HEIGHT: float = BODY_HEIGHT - 0.2  ## von so hoch über den Füßen schießt er
 const REPLAN_SECONDS: float = 1.0  ## so oft plant er höchstens neu (Ziel bewegt sich, Weg zu Ende)
 const REPLAN_GOAL_MOVED: float = 1.5  ## ab so viel Zielbewegung lohnt ein neuer Weg
 const WAYPOINT_RADIUS: float = 0.25  ## so nah an der Zellenmitte gilt ein Wegpunkt als erreicht
@@ -242,9 +243,13 @@ static func free_spot(from: Vector3, is_solid: Callable, taken: Dictionary, keep
 			for dy: int in [0, -1]:
 				var c: Vector3i = cell + Vector3i(dx, dy, dz)
 				var point := Vector3(c.x + 0.5, c.y, c.z + 0.5)
-				if is_solid.call(c) or is_solid.call(c + Vector3i.UP) or not is_solid.call(c + Vector3i.DOWN) or not keep.call(point):
+				if is_solid.call(c) or is_solid.call(c + Vector3i.UP) or not is_solid.call(c + Vector3i.DOWN):
 					continue
-				if from.distance_to(point) < best_distance and _is_way_clear(from, point, is_solid):
+				if from.distance_to(point) >= best_distance:
+					break  # vor keep: Das kann teuer sein
+				if not keep.call(point):
+					continue
+				if _is_way_clear(from, point, is_solid):
 					best_distance = from.distance_to(point)
 					best = point
 				break
@@ -399,6 +404,12 @@ func _walk(delta: float) -> void:
 	velocity.z = direction.y * speed
 	if direction != Vector2.ZERO:  # sonst drehte er sich auf jeder Treppenstufe einmal um sich selbst
 		_heading = atan2(-direction.x, -direction.y)
+
+
+## Waagrechter Abstand vom Dorfbewohner (oder von point) zum Rand eines Kastens.
+func _distance_to_box(box: AABB, point: Vector3 = global_position) -> float:
+	var nearest := Vector2(clampf(point.x, box.position.x, box.end.x), clampf(point.z, box.position.z, box.end.z))
+	return nearest.distance_to(Vector2(point.x, point.z))
 
 
 func _walk_speed() -> float:

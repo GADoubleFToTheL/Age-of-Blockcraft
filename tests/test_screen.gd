@@ -205,6 +205,18 @@ func test_no_window_cuts_the_display() -> void:
 				assert_bool(_parts_seen(hud) == before).override_failure_message(title).is_true()
 
 
+## Eine Meldung, die gerade ein Fenster verdeckt, läuft nicht ab: Man liest sie danach.
+func test_a_message_waits_behind_a_window() -> void:
+	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	_screen.add_child(hud)
+	hud.set_process(false)
+	hud.show_hint("Rauch am Himmel", 6.0)
+	for shown: bool in [false, true]:
+		hud._show_part(hud._hint, shown)
+		hud._process(5.0)
+		assert_float(hud._hint_time_left).is_equal_approx(1.0 if shown else 6.0, 0.001)
+
+
 ## Was von der Anzeige zu sehen ist, ohne Fenster und ohne die Warnung vor einem Angriff (sie liegt darüber): Teil -> wo. Schrift und Bilder
 ## haben oben und unten 4 Punkte Luft, und rechts von einer Zahl ist nichts mehr.
 func _parts_seen(hud: Hud) -> Dictionary[Control, Rect2]:

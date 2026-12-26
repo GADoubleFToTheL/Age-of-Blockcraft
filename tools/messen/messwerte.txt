@@ -602,18 +602,19 @@ Armbrust 6 gegen Keule 10 (120 Holz und 30 Eisen gegen 250 Holz), MAL=2: +0,42 +
 5 Keulen, 2 Speere: +0,77 +0,77 +0,76 nach 40 s, die Burg gewinnt allein
 Der große Angriff gegen Burg und vier Keulen, drei Speere: -0,40 -0,35 -0,29 nach 57 bis 64 s
 In allen 15 Kämpfen blieb das Lager heil, solange die Burg stand. Länger als eine gute Minute steht dort niemand: `Building.covers` bleibt, wie es ist
-## dorf.gd, Normal, Mittel, RAID=tot, LEICHT=1, HZ=30, 46 min (zweite Läufe 31 min): Angriffe; heimgebrachtes Holz bis Minute 30 / 45; Zeitalter 2, 3 ab Minute;
-## heimgebrachtes Zinn bis Minute 20 / 25. Niemand blieb hängen. Verglichen wird mit Welt 1, denn auch dort lebt der Gegner im Sand
-Welt 1 (Sand 86 %, 68 Bäume im Umkreis 48):	20:4 25:6 29:8 34:10 39:12 43:14; 1649 / 2668; 15,0 28,2; 0 / 12
-Welt 1, zweiter Lauf:	20:4 25:6 29:8; 1727; 15,0 29,1; 1 / 10
-Welt 10 (Sand 91 %, 71 Bäume):	20:4 25:6 29:8 34:10 39:12 43:14; 1682 / 2614; 15,0 20,9; 12 / 26
-Welt 14 (Nadelwald 98 %, 51 Bäume):	20:4 25:5 30:8 34:10 39:12 44:14; 1552 / 2584; 16,1 22,2; 2 / 17
-Welt 14, zweiter Lauf:	20:4 25:5 30:8; 1582; 15,7 23,1; 9 / 18
-Holz höchstens 8 %, Angriffe höchstens einen Mann und 0,8 min neben Welt 1, erlaubt waren 15 %. "village_trees" bleibt 0,565
-Zeitalter 3 kommt in Welt 1 beide Male spät, in den anderen 19 bis 27 % früher, also außerhalb der Grenze. An den Bäumen liegt es nicht: In allen fünf Läufen
-fehlt in Minute 20 nur noch Zinn (20 Bronze brauchen 10), in Welt 1 auch in Minute 25. Holz liegen da schon 180 bis 280, gebraucht werden 150. Zinn gibt es
-überall gleich viel (Umkreis 24, 16 tief: 153 bis 181 Blöcke), aber die ersten Treppen treffen es verschieden früh. In der Welt von früher war es genauso:
-auf „Mittel“ 23,2 bis 29,6 min
+## dorf.gd, SPIELER=1 DAUER=60 LEICHT=1 HZ=30, Welt 1: Ein Plan statt eines Menschen führt das Dorf. Gewünscht: höchstens 150 Punkte übrig, nie länger als 10 min ohne neue Forschung
+Ohne Figur und ohne Kisten, erst alle Häuser und Soldaten, dann der Aufstieg: Zeitalter 2, 3, 4 nach 13,9 34,0 56,7 min. Höchstens 356 Punkte (Minute 56), über 150 in 22 von 60 Minuten,
+  in 16 davon war gar nichts offen. Längste Zeit ohne Neues 17,3 min (39,4 bis 56,7) und 11,9 (22,1 bis 34,0): Beide Male fehlte Erz für den Aufstieg (Zinn für Bronze, dann Eisen, weil der
+  Plan vorher 22 Eisen für Soldaten ausgibt), nie Punkte. In Schritt 6 genauso: 271 Punkte in Minute 36, da noch ohne Eisenzeit
+FUNDE=5 EILIG=1 (die Figur holt die Kisten, aufgestiegen wird, sobald nichts mehr zu erforschen ist): 11,8 27,0 35,9 min. Höchstens 175 Punkte (Minute 30), über 150 in drei Minuten, und jedes
+  Mal war etwas bezahlbar: Der Plan hält Punkte für die Eisenverhüttung zurück, der noch Bronze fehlt. Längste Zeit ohne Neues 8,9 min (46,6 bis 55,5), dann 7,7 und 5,7
+Aus diesem Lauf gerechnet, wenn jemand sofort klickt, sobald eine Forschung bezahlbar ist: höchstens 139 Punkte, längstens 8 min ohne Neues. Mit 0,18 statt 0,2 Punkten je Sekunde aus der
+  Denkerhütte 132 und auch 8 min, im ersten Lauf 281 statt 356 bei fast gleich langen Pausen. Weniger Punkte bringen also nichts, die Denkerhütte bleibt bei 0,2
+## dorf.gd, STUFE=Mittel RAID=tot DAUER=75 LEICHT=1 HZ=30, Welt 1, ein Lauf: der Gegner mit dem neuen Plan. Gewünscht: Zeitalter 2, 3, 4 nach 15 / 22 bis 28 / 36 bis 43 min
+Zeitalter 2, 3, 4, 5 nach 15,0 21,0 37,7 66,0 min. Angriffe 20:4(4) 25:6(6) 30:8(10) 34:10(15) 39:12(17) 43:12(20) 52:15(23) 58:16(24) 63:14(19) 71:14(17), in Klammern der Kampfwert (Kopf der Datei)
+  Vor dem Mittelalter 20:4(4) 24:6(6) 29:8(8) 34:10(11) 39:12(20) 44:14(18) 49:14(19) 54:13(16) 59:11(11): gleich stark, später etwas stärker, dafür liegen nach dem sechsten einmal 9 min Ruhe
+Burg ab Minute 44, zweiter Wachturm bis 50, Markt bis 55, Schreibstube bis 70. Kein Ritter und keine „Plattenrüstung“ in 75 Minuten: Er bekommt rund 2,7 Eisen je Minute. Nach jedem Angriff sind
+  zuerst wieder die drei Schwertkämpfer dran (je 8 Eisen, im Plan vor den Rittern zu 12), und ab Minute 58 liegen 25 Eisen für den Aufstieg zurück. Kein Fehler im Protokoll, niemand blieb hängen
 
 # Das Große Portal (Fahrplan 7.10, Inhalte Schritt 11, Dezember 2026)
 ## portal.gd, Normal, Mittel, ebener Boden, die Figur hilft nicht mit, je fünf Läufe. Angreifer gemischt wie der Plan des Gegners: 20 = 8 Keulen, 3 Speere, 2 Schwerter,
@@ -663,3 +664,35 @@ Falkenleute, mit 2 eigenen Keulen:	Krieger 100 %, 39 %; Baumeister 67 %, 27 %; H
 Falkenleute, mit 4 eigenen Keulen:	Baumeister, Magier und Schütze 100 %, 100 %; zwei der vier Keulen überleben
 Köhlerleute, zögen schon in Minute 31 die Neuesten los (1 Keule, 3 Speere), Stufe 4, Bronzeschwert:	allein Krieger, Baumeister und Heiler 0 %; mit 2 Keulen Krieger und Heiler
   100 %, Baumeister 0 %. Darum gilt es erst in der Pulverzeit, wegen der Schusswaffen ("newest_from_age")
+# Pulverzeit voll (Fahrplan 7.7, Inhalte Schritt 8, Dezember 2026)
+## turm.gd HAUS=cannon_tower LAEUFE=3, Rest: + behalten die Verteidiger, - die Angreifer. Zwölf gemischt = 5 Keulen, 3 Speere, 2 Schwerter, 2 Ritter; acht eigene = 3 Speere,
+## 3 Schwerter, 2 Pistolen. Gewünscht: Er hilft deutlich, hält aber einen Trupp mit Raketenschützen nicht allein auf
+Zwölf gegen acht eigene, kein Geschützturm:	-0,33 -0,39 -0,46 nach 17 bis 21 s, alle acht fallen
+Zwölf gegen acht eigene, einer neben dem Lager:	+0,77 +0,79 +0,77 nach 13 bis 16 s, fünf der acht leben noch
+Zwölf gegen den Geschützturm allein:	-0,83 -0,60 -0,81, er fällt nach 16 s
+Zwölf mit drei Raketenschützen (dazu 4 Keulen, 2 Speere, 2 Schwerter, 1 Ritter) gegen ihn allein:	-0,75 -0,89 -0,90 nach 9 bis 18 s, in zwei von drei Läufen fällt auch das Lager
+Die Kugel braucht auf 20 Blöcke rund eine Sekunde. Gerechnet auf eine Reihe, die auf ihn zuläuft: der Vorderste 0 Schaden, wer 2 Blöcke dahinter läuft 24, 4 dahinter 39
+## Blitze, vier Geschütztürme nebeneinander, vier Schüsse in einer Sekunde, 130 Bilder zu 1/60 s je Blick. Große Helligkeitssprünge je Sekunde (Grenze 3, Schwellen 0,10 und 0,05)
+Figur: Tag 3, Nacht 2. Karte: Tag 3, Nacht 3. Nachts von vorn auf die Mündungen: 0. Mehr als drei werden es auch bei mehr Türmen nicht: Explosionen blitzen nur alle 0,35 s auf
+## dorf.gd, STUFE=Mittel RAID=tot DAUER=75 LEICHT=1 HZ=30, Welt 1, ein Lauf: der Gegner mit dem ganzen Plan. Gewünscht: Zeitalter 5 nach 58 bis 68 min, Angriffe wie im Lauf zum Mittelalter ± 15 %
+Zeitalter 2, 3, 4, 5 nach 15,0 25,4 36,0 65,6 min. Angriffe 20:4(4) 25:5(5) 29:8(8) 34:10(13) 39:12(20) 47:14(22) 52:16(25 und ein Ritter) 58:12(13) 63:10(13) 71:15(17)
+  Zusammen 106 Angreifer, im Lauf davor 111. Einzeln sind der achte und neunte 25 und 29 % kleiner (12 und 10 statt 16 und 14): Seit Minute 45 fehlt ihm Zinn, also Bronze für Speerträger.
+  Am Plan liegt es nicht, geändert ist er erst nach dem Aufstieg in die Pulverzeit. Ältere Läufe: 9 bis 12 um Minute 59, 13 um 63
+Bis Minute 75 weder Raketenschütze noch „Rekruten“: 377 Punkte liegen da, mit der Schreibstube kommen 27 je Minute dazu. Bis „Rekruten“ braucht er 900 (gerechnet Minute 95), bis zur
+  Portalkunde 1560 (Minute 119, ohne „Rekruten“ 110). Eisen ist knapper: 22 bis 32 Erz je fünf Minuten geben 11 bis 16 Eisen, und drei neue Schwertkämpfer nach einem Angriff kosten 24.
+  Von Minute 75 bis zum fertigen Portal stehen 255 Eisen in seinem Plan, gerechnet rund 90 Minuten, selbst wenn niemand mehr fällt
+
+# Angreifer wehren sich (Wunsch des Besitzers, 26.12.2026)
+## angriff.gd, Welt 1, Dorf wie in Minute 20, je drei Läufe. Leben, die die Figur verliert, vorher und mit Gegenwehr; × = in so vielen der drei Läufe fiel sie einmal
+## K Keulen, S Speere, W Schwerter; vor dem Pfeil die Angreifer, dahinter die eigenen Leute
+Fall (Leben der Figur)	Krieger 120	Heiler 130	Baumeister 100	Magier 80	Schütze 90
+4K gegen niemand	1 → 92	36 → 57	32 (1×) → 97 (3×)	0 → 0	0 → 0
+4K gegen 2K	21 → 68	0 → 24	3 → 87 (1×)	-	-
+6K gegen niemand	40 → 129 (3×)	105 → 75	28 → 125 (3×)	0 → 4	1 → 4
+6K gegen 2K	7 → 101 (2×)	2 → 31	33 → 87 (1×)	0 → 8	0 → 3
+6K gegen 4K	45 → 115 (2×)	10 → 29	25 → 84 (2×)	-	-
+9K gegen 6K	4 → 81 (1×)	4 → 42	57 (1×) → 89 (2×)	0 → 0	0 → 0
+12K 2S 4W gegen 6S 4W	98 (1×) → 129 (2×)	131 (2×) → 126 (1×)	57 (1×) → 113 (2×)	0 → 23	4 → 0
+Abgewehrt: vorher 92 von 93, danach 91 von 92. Beide Ausnahmen beim Schützen allein: Das Messprogramm fand zwei Minuten lang keine freie Schussbahn. Lager sonst 98 bis 100 %
+  Der Krieger im letzten Fall hat eine Bronzerüstung (144 Leben). Das Messprogramm geht nie zurück und isst nichts, ein Mensch kommt besser davon
+Nicht gemessen: Fähigkeiten über Stufe 5, Angriffe nach dem Mittelalter mit Rittern

@@ -468,6 +468,40 @@ func test_a_gate_goes_into_the_wall_one_points_at() -> void:
 	assert_vector(BuildMode.wall_foot(Vector3i(0, 2, 0), 2, _world)).is_equal(Vector3i(0, 0, 0))
 
 
+## Quer zur Mauer stünde es obenauf: Dann dreht es sich von selbst. Sonst bleibt es, wie der Spieler es gedreht hat.
+func test_a_gate_turns_into_the_wall_by_itself() -> void:
+	for x: int in range(-5, 6):
+		_world.walls[Vector2i(x, 0)] = 3
+	for turn: int in 4:
+		assert_int(BuildMode.turn_into_wall(Vector3i(0, 1, 0), turn, _world)).is_equal([0, 2, 2, 0][turn])
+		assert_int(BuildMode.turn_into_wall(Vector3i(0, -1, 9), turn, _world)).is_equal(turn)
+
+
+## Gebaut wird nur, wo wirklich jemand hindurchkommt: nicht oben auf einer Mauer, nicht in einer Ecke oder dicken Mauer, nicht vor einem Haus. Eine Stufe geht.
+func test_a_gate_needs_room_in_front_and_behind() -> void:
+	var size: Vector3i = Building.size_of(_gate_data)
+	var leads: Callable = func(foot: int, houses: Dictionary = {}) -> bool:
+		return BuildMode.leads_through(Vector3i(-2, foot, 0), size, _gate_data["passage"], _world, houses)
+	assert_bool(leads.call(0)).is_true()  # freies Feld
+	for x: int in range(-8, 9):
+		_world.walls[Vector2i(x, 0)] = 3
+	assert_bool(leads.call(0)).is_true()
+	assert_bool(leads.call(3)).is_false()  # obenauf
+	_world.walls[Vector2i(0, 1)] = 1
+	assert_bool(leads.call(0)).is_true()  # eine Stufe hoch
+	_world.walls[Vector2i(0, 1)] = 2
+	assert_bool(leads.call(0)).is_false()
+	_world.walls.erase(Vector2i(0, 1))
+	for x: int in range(-8, 9):
+		_world.walls[Vector2i(x, -1)] = 3  # zwei Blöcke dick
+	assert_bool(leads.call(0)).is_false()
+	for x: int in range(-8, 9):
+		_world.walls.erase(Vector2i(x, -1))
+	assert_bool(leads.call(0, {Vector2i(-1, 1): Vector2i(0, 4)})).is_false()  # ein Haus vor dem Durchgang
+	assert_bool(leads.call(0, {Vector2i(-2, 1): Vector2i(0, 4)})).is_true()  # vor dem Pfosten stört es nicht
+	assert_bool(BuildMode.leads_through(Vector3i(0, 3, -2), Building.size_of(_gate_data, 1), _gate_data["passage"], _world, {})).is_false()  # quer obenauf
+
+
 ## In einer echten Welt: Die Figur zeigt auf eine Mauer und das Tor kommt hinein. Sie geht durch ihr Tor und mauert den Durchgang nicht zu. Der Gegner baut eins, wenn es in seinem Plan steht,
 ## und durch das kommt sie nicht.
 func test_the_figure_and_the_enemy_with_real_ground() -> void:

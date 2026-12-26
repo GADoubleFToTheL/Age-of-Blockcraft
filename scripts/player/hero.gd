@@ -17,6 +17,7 @@ const POWERED: Array[String] = ["damage", "heal", "repair"]  ## diese Zahlen ein
 
 var class_id: String = ""  ## id aus "classes"; "" = ohne Klasse
 var xp: float = 0.0  ## Erfahrung seit Beginn der Partie
+var village: Village = null  ## Dorf der Figur: Mehr Schaden aus seiner Forschung gilt auch für ihre Fähigkeiten
 
 var _config: Dictionary
 var _class: Dictionary
@@ -128,6 +129,8 @@ func ability(id: String) -> Dictionary:
 	for key: String in result:
 		if result[key] is float:
 			result[key] = stat("%s.%s" % [id, key], result[key]) * (stat("ability_power", 1.0) if key in POWERED else 1.0)
+	if village != null and result.has("damage"):
+		result["damage"] = village.stat("damage", result["damage"])
 	return result
 
 

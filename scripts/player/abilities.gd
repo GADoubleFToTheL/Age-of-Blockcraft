@@ -25,6 +25,7 @@ var _waits: Dictionary = {}  ## Feld im Klassenbaum -> [Sekunden, bis die Fähig
 
 func setup(player: Player) -> void:
 	_player = player
+	player.hero.village = player.village
 	_aim = player.get_node("BlockInteraction")
 	refill()
 

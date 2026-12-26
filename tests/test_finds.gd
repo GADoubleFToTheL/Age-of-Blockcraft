@@ -135,6 +135,19 @@ func test_they_appear_on_time_and_never_two_at_once() -> void:
 	assert_dict(finds.state["band"]["left"]).is_equal(_config["finds"]["band"]["guards"])
 
 
+## Ein eben gemeldetes Lager geht oben links vor, auch wenn ein früheres näher liegt: Sonst erführe man nicht, wo es ist. Danach zählt wieder das nächste.
+func test_a_new_find_is_shown_first() -> void:
+	var finds: Finds = _finds_in(_land(7))
+	_run(finds, 2)
+	var camps: Array = finds._camps.values()
+	assert_object(finds.nearest(camps[0].position)).is_same(camps[1])
+	finds.state[finds.state.keys()[1]]["open"] = true
+	assert_object(finds.nearest(camps[1].position)).is_same(camps[0])  # schon geholt
+	finds.state[finds.state.keys()[1]]["open"] = false
+	finds.tick(Finds.PAUSE - Finds.REST, 0.0)
+	assert_object(finds.nearest(camps[0].position)).is_same(camps[0])
+
+
 ## Ohne Gegner gibt es dieselben Funde, aber keine Räuber, und davon ist auch nicht die Rede.
 func test_a_peaceful_world_has_no_robbers() -> void:
 	var finds: Finds = _finds_in(_land(7), _village(true))
@@ -295,8 +308,8 @@ func test_the_chest_gives_its_loot_once() -> void:
 
 	assert_bool(world._finds.open_chest()).is_true()
 	assert_bool(world._finds.open_chest()).is_false()  # zweimal E im selben Bild
-	assert_dict(village.stock).is_equal({"bronze": 10, "flint": 10})
-	assert_str(world._player._hud._hint.text).is_equal("Gefunden: 10 Bronze, 10 Feuerstein. Alles liegt jetzt im Lager.")
+	assert_dict(village.stock).is_equal({"bronze": 16, "flint": 10})
+	assert_str(world._player._hud._hint.text).is_equal("Gefunden: 16 Bronze, 10 Feuerstein. Alles liegt jetzt im Vorrat.")
 	assert_bool(village.research.reached.has("first_find")).is_true()
 	assert_bool(village.research.reached.has("first_bronze")).is_false()  # gefunden ist nicht gemacht
 	assert_bool(world._finds._smokes["camp"].emitting).is_false()
@@ -305,7 +318,7 @@ func test_the_chest_gives_its_loot_once() -> void:
 	assert_bool(hint.visible).is_false()
 	assert_bool(world._player._hud._find_label.visible).is_false()
 	assert_bool(world._finds.open_chest()).is_false()
-	assert_dict(village.stock).is_equal({"bronze": 10, "flint": 10})
+	assert_dict(village.stock).is_equal({"bronze": 16, "flint": 10})
 	await get_tree().create_timer(0.8).timeout
 	assert_float((world._finds._camps["camp"].find_child("lid", true, false) as Node3D).rotation_degrees.x).is_equal_approx(Finds.LID_OPEN, 0.1)
 
@@ -315,7 +328,7 @@ func test_points_and_an_open_chest() -> void:
 	var world: Node = _world_with("band")
 	var before: float = world._village.research.points
 	world._finds.open_chest()
-	assert_str(world._player._hud._hint.text).is_equal("Gefunden: 20 Eisen, 20 Schießpulver, 30 Forschungspunkte. Alles liegt jetzt im Lager.")
+	assert_str(world._player._hud._hint.text).is_equal("Gefunden: 20 Eisen, 20 Schießpulver, 30 Forschungspunkte. Alles liegt jetzt im Vorrat.")
 	assert_float(world._village.research.points - before).is_equal(30.0 + 10.0)  # dazu das Ziel „Erster Fund“
 	world.free()
 	world = _world_with("camp", {"open": true})
@@ -390,7 +403,7 @@ func test_the_old_portal_has_a_chest_too() -> void:
 	assert_str(world._player._hud._interact_hint.text).is_equal("E: Kiste öffnen")
 	var before: float = world._village.research.points
 	assert_bool(world._finds.open_chest()).is_true()
-	assert_str(world._player._hud._hint.text).is_equal("Gefunden: 12 Kristalle, 60 Mana, 100 Forschungspunkte. Alles liegt jetzt im Lager.")
+	assert_str(world._player._hud._hint.text).is_equal("Gefunden: 12 Kristalle, 60 Mana, 100 Forschungspunkte. Alles liegt jetzt im Vorrat.")
 	assert_dict(world._village.stock).is_equal({"crystal": 12, "mana": 60})
 	assert_float(world._village.research.points - before).is_equal(100.0 + 10.0)  # dazu das Ziel „Erster Fund“
 	await get_tree().create_timer(0.8).timeout
@@ -544,7 +557,7 @@ func test_the_chest_waits_until_the_guards_are_beaten() -> void:
 	assert_dict(village.stock).is_empty()
 	(guards[1] as Villager).global_position.x += 25.0  # weggelockt
 	world._finds.open_chest()
-	assert_dict(village.stock).is_equal({"bronze": 10, "iron": 6})
+	assert_dict(village.stock).is_equal({"bronze": 16, "iron": 6})
 
 
 ## Jede Stelle, die bisher nur zwei Völker kannte. Die Räuber stehen nicht in _villages: kein Vorrat, keine Punkte, nicht im Spielstand, und die
@@ -605,17 +618,23 @@ func test_soldiers_are_sent_against_robbers() -> void:
 	player._camera.look_at(guard.global_position + Vector3.UP * 0.9)
 	assert_object(player._interaction.pointed_foe(40.0)).is_same(guard)
 	var soldier: Villager = world._add_unit(world._village, "clubman", "", player.global_position)
+	soldier.set_physics_process(false)  # sonst sieht er den Räuber beim Warten von selbst
 	for i: int in 900:
-		if world._world_access.has_collision(Vector3i(soldier.global_position.floor())):  # vorher heißt es „zu weit weg“
-			break
+		if [0, 2].all(func(east: int) -> bool: return world._world_access.has_collision(Vector3i(soldier.global_position.floor()) + Vector3i(east, 0, 0))):
+			break  # vorher heißt es „zu weit weg“
 		await get_tree().process_frame
 	var map: MapView = player._map_view
 	player._set_map_view(true)
 	map._place_camera()
 	map._select([soldier] as Array[Villager])
-	var mouse: Vector2 = get_viewport().get_mouse_position()
-	guard.global_position = map._camera.project_ray_origin(mouse) + map._camera.project_ray_normal(mouse) * 5.0 + Vector3.DOWN * 0.9
-	map._command()
+	var send_to: Callable = func(place: Vector3) -> void:
+		guard.global_position = place
+		map._camera.global_position = place + Vector3.UP * 0.9 - map._camera.project_ray_normal(get_viewport().get_mouse_position()) * 3.0
+		map._command()
+	send_to.call(soldier.global_position + Vector3(500, 0, 0))  # dorthin trägt der Boden nicht
+	assert_object(soldier.foe()).is_null()
+	assert_str(player._hud._hint.text).is_equal(MapView.TOO_FAR)
+	send_to.call(soldier.global_position + Vector3(2, 0, 0))
 	assert_object(soldier.foe()).is_same(guard)
 
 

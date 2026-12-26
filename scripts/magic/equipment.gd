@@ -78,10 +78,8 @@ static func worn_effects(inventory: Inventory, items: Dictionary, enchantments: 
 	return result
 
 
-## Wert der Figur: erst die Forschung des Dorfes, dann die Ausrüstung.
+## Wert der Figur: erst die Ausrüstung, dann die Forschung des Dorfes. Andersherum träfen „20 % mehr Schaden“ nur die bloße Faust.
 static func player_stat(stat_name: String, base: float, village: Village, inventory: Inventory,
 		items: Dictionary, enchantments: Dictionary, with_held: bool = true) -> float:
-	var value: float = base if village == null else village.stat(stat_name, base)
-	if inventory == null:
-		return value
-	return Research.apply_effects(worn_effects(inventory, items, enchantments, with_held), stat_name, value)
+	var value: float = base if inventory == null else Research.apply_effects(worn_effects(inventory, items, enchantments, with_held), stat_name, base)
+	return value if village == null else village.stat(stat_name, value)

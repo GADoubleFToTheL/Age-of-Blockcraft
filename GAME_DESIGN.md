@@ -90,7 +90,8 @@ Gilt für dich und das Gegner-Volk gleich:
 - Jeder Sammler und jeder Soldat braucht einen Platz. Anfangs hat ein Dorf 4, jede Hütte bringt 5 dazu, die Forschung
   „Dorfgemeinschaft“ noch einmal 5. In der Eisenzeit bringt „Steinhäuser“ das Steinhaus: Platz für 10 Leute auf einmal. Es kostet
   120 Stein, 30 Lehm und nur 10 Holz, für dieselben Plätze brauchen zwei Hütten 60 Holz. Wer gerade ausgebildet wird, hat seinen Platz schon. Der Anführer braucht keinen.
-- Auch der Wächter im Wachturm braucht einen Platz, schon ab der Baustelle. In einem vollen Dorf geht deshalb kein Turm.
+- In der Pulverzeit bringt „Rekruten“ (eine der drei endgültigen Wahlen, siehe 5) noch einmal 10 Plätze.
+- Auch der Wächter im Wachturm braucht einen Platz, schon ab der Baustelle, die Besatzung eines Geschützturms zwei. In einem vollen Dorf geht deshalb kein Turm.
 - Jedes fertige Lager bringt zwei Sammler mit. Ist für sie kein Platz, warten sie und kommen, sobald einer frei wird: weil eine
   Hütte fertig ist, durch die Forschung oder weil jemand gefallen ist. Wird das Lager vorher zerstört, kommen sie nicht mehr.
 - Eine Hütte bringt von sich aus niemanden mit, bildet aber Sammler aus: 15 Holz, 15 Sekunden (`gatherer` in `data/units.json`). So ersetzt
@@ -224,15 +225,17 @@ Punkte gibt es durch:
 
 Punkte sind knapp, man muss sich entscheiden: Sie kommen aus Zeit und aus Taten, nicht aus Abraum.
 
-**Eins von beiden:** An zwei Stellen wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (Denkerhütte und Schreibstube bringen
+**Eins von beiden:** An drei Stellen wählt man für immer (`"choice"` in `techs.json`). In der Bronzezeit sind das **Schreiber** (Denkerhütte und Schreibstube bringen
 ein Drittel mehr Punkte, gut für Magie) oder **Vorarbeiter** (alle bauen 25 % schneller ab, die Leute laufen 10 % schneller, gut für ein großes Heer).
 In der Eisenzeit sind es **Wächter** (Türme und Burg machen 50 % mehr Schaden, alle Gebäude halten 50 % mehr aus, gut für den, der sich daheim verteidigt) oder
-**Feldherren** (Soldaten und Figur machen 20 % mehr Schaden, gut für den, der angreift). „Wächter“ gilt sofort auch für Häuser, die schon stehen. Ihre
+**Feldherren** (Soldaten und Figur machen 20 % mehr Schaden, die Figur mit jeder Waffe und jeder Fähigkeit, gut für den, der angreift). „Wächter“ gilt sofort auch für Häuser, die schon stehen. Ihre
 Lebenszahl bleibt, es geht nur weniger davon weg.
 „Schreiber“ ist billig (50 Punkte) und hat sie nach gut zwölf Minuten wieder hereingeholt, „Vorarbeiter“ wirkt stärker und kostet 90.
 Beide Kacheln stehen direkt untereinander, auf der Fuge sitzt das Schild „oder“. Der erste Klick fragt nach („Noch einmal klicken: … gilt für immer,
-… fällt weg.“), der zweite gilt, ein Doppelklick zählt als einer. Die andere Seite bleibt danach zu („nicht gewählt“), auch nach dem Laden. Eine dritte
-Wahl kommt mit der Pulverzeit.
+… fällt weg.“), der zweite gilt, ein Doppelklick zählt als einer. Die andere Seite bleibt danach zu („nicht gewählt“), auch nach dem Laden.
+In der Pulverzeit sind es **Rekruten** (zehn Plätze mehr, und jede Ausbildung dauert nur halb so lange, auch die, die gerade läuft: gut für viele Billige) oder
+**Garde** (Soldaten und Figur machen 25 % mehr Schaden, dazu eine Rüstung mehr: gut für wenige Teure wie die Ritter). Beide kosten 250 Punkte und gelten sofort
+auch für alle, die schon da sind.
 
 Der Baum ordnet sich selbst aus `techs.json` an: je Zeitalter eine Spalte, jede Forschung ist eine Kachel mit Bild und Preis, ihre Folgen
 stehen eingerückt darunter. „Aufsteigen“ ist die oberste Kachel der nächsten Spalte und zeigt seinen Preis immer; fehlt noch eine Forschung, hängt
@@ -359,8 +362,8 @@ Teilen.
 
 ## 6c. Schusswaffen (Pulverzeit)
 
-- **Weg dahin:** Eisenwerkzeug und Burgenbau → Aufstieg in die Pulverzeit (500 Stein) → Forschung Schusswaffen (Pistole) →
-  Dauerfeuer (Maschinengewehr) → Raketentechnik.
+- **Weg dahin:** Eisenwerkzeug und Burgenbau → Aufstieg in die Pulverzeit (500 Stein) → Forschung Schusswaffen (Pistole, 100 Punkte) →
+  Dauerfeuer (Maschinengewehr, 150) → Raketentechnik (250). Nach „Schusswaffen“ gehen auch die „Geschütztürme“ (200).
 - **Schwefel** (gelbe Punkte im Stein, 2–10 Blöcke unter der Steinoberkante, mindestens Bronze-Spitzhacke) und Holz
   werden in der **Pulvermühle** zu Schießpulver. Aus Eisen und Schießpulver entstehen an der Schmiede Kugeln und Raketen.
 - **Figur:** Mit einer Schusswaffe in der Hand schießt die linke Maustaste immer (kein Abbauen, kein Schlagen).
@@ -380,7 +383,16 @@ Teilen.
   - Gemessen bei gleichem Eisen (60 je Seite), egal wer angreift: siehe `tools/messen/messwerte.txt`, „Rollen der Einheiten“.
 - **Wird einer getroffen, wehrt sich der ganze Trupp:** Wer bereitsteht, folgt oder vorrückt, geht auch auf einen Schützen los, der weiter weg
   steht, als er selbst sieht, und wer bei ihm bereitsteht, geht mit.
-- **Mündungsfeuer:** kurzer Feuerstoß an der Waffe bei jedem Schuss, bei der Figur und bei allen Schützen (`"flash"` = Größe in Blöcken). Sein Licht
+- **Geschützturm** (`cannon_tower` in `data/buildings.json`): 200 Stein, 15 Eisen, 20 Schießpulver, 800 Leben und zwei Plätze im Dorf für seine Besatzung.
+  Alle vier Sekunden eine Kugel, 20 Blöcke weit. Sie trifft alle Gegner im Umkreis von 2,5 Blöcken, in der Mitte mit 40 Schaden. **Eigene Leute, Häuser und
+  Blöcke bleiben heil**, sie reißt auch keinen Krater: Ein Turm, der die eigene Mauer zerlegt, wäre eine Strafe fürs Bauen.
+  - Das Rohr dreht sich erst zum Ziel, dann fällt der Schuss, mit Feuer und Rauch aus der Mündung. Wer weiterläuft, weicht der Kugel aus, die hinter ihm nicht.
+  - Näher als fünf Blöcke an seiner Mitte trifft er niemanden: Er braucht Leute vor sich, wie der Raketenschütze.
+  - Angreifer nehmen ihn sich zuerst vor, wie den Wachturm (6k). Raketenschützen schießen genauso weit und machen an Häusern sechsfachen Schaden.
+  - Gemessen (je drei Kämpfe, `tools/messen/messwerte.txt`): Zwölf gemischte Angreifer schlagen acht eigene Leute jedes Mal. Steht ein Geschützturm dabei,
+    gewinnen die acht jedes Mal, und fünf leben noch. Allein fällt er nach 16 Sekunden. Sind drei Raketenschützen dabei, fällt
+    meist auch gleich das Lager.
+- **Mündungsfeuer:** kurzer Feuerstoß an der Waffe bei jedem Schuss, bei der Figur, bei allen Schützen und am Geschützturm (`"flash"` = Größe in Blöcken). Sein Licht
   auf Wänden und Boden brennt bei Dauerfeuer gleichmäßig durch, es flackert nie.
 - **Daten:** Waffe der Figur = Block `"ranged"` bei `"equipment"` in `items.json`, Einheit = `"ranged"` in `units.json`,
   Explosion = `"explosion": {radius, edge_damage, crater, color}`. Eine weitere Schusswaffe braucht nur Daten.
@@ -564,14 +576,19 @@ Kommt ein Angriff, während man im Stollen ist, soll zu Hause jemand aufpassen, 
 Eine Mauer um das Dorf nützte bisher nichts, sie sperrte die eigenen Leute aus. Dafür gibt es das Tor (`gate`), auch aus „Mauerwerk“:
 
 - **Was es ist:** zwei Pfeiler, ein Dach und zwei Flügel, vier Blöcke breit, der Durchgang zwei breit und drei hoch. 30 Holz und 40 Stein, kein Platz im
-  Dorf. Die Mauer daneben setzt der Spieler selbst aus Blöcken. Zeigt er auf eine fertige Mauer, setzt sich das Tor
-  hinein, nicht obenauf.
+  Dorf. Die Mauer daneben setzt der Spieler selbst aus Blöcken. Zeigt er auf eine fertige Mauer, dreht sich das Tor von selbst richtig und setzt sich
+  hinein, nicht obenauf. Eine höhere Mauer geht darüber weiter. Wo niemand hindurchkäme (in einer Ecke, in einer dicken Mauer, vor einer Hauswand),
+  lässt es sich nicht setzen, und das Spiel sagt, warum.
 - **Wer hindurchkommt:** die Figur und ihre Leute, in beide Richtungen und auch mehrere zugleich. Für alle anderen Völker ist es eine Wand. Als Baustelle
   ist es für jeden zu. Ist die Mauer dann schon dicht, graben sich die eigenen Leute wie früher hindurch.
 - **Flügel:** Sie gehen auf, wenn jemand vom eigenen Volk näher als drei Blöcke kommt, und eine Sekunde nach dem Letzten wieder zu, beides knarrt. Stehen
   Gegner davor, bleiben sie zu, bis jemand schon fast darin steht. Die Flügel sind nur zu sehen: Es klemmt niemand darin fest, auch nicht, wenn das Tor
   fällt, während er im Durchgang steht.
 - **Wege:** Wer hinter einer Mauer arbeitet, läuft durch das Tor, auch wenn es auf der anderen Seite liegt, und gräbt sich nicht mehr durch die eigene Mauer.
+- **Gesetztes bleibt stehen:** Beim Arbeiten rührt niemand aus dem Dorf einen Block an, den der Spieler gesetzt hat: nicht den Stein der Mauer in einem Graben
+  und nicht den Stamm einer Palisade, auch wenn dort früher ein Baum stand.
+- **Schützen auf der Mauer** bleiben oben. Steht einer unten am Fuß, treten sie an die Kante und beugen sich darüber. Hinunter springen sie nur, wenn von
+  oben keiner ihn treffen kann, z. B. weil er schon ein Loch in die Mauer gegraben hat. Hinauf brauchen sie eine Treppe aus Blöcken.
 - **Angreifer** schlagen auf das Tor ein (600 Leben), wenn es ihr nächstes Ziel ist, sonst graben sie sich wie bisher durch die Mauer.
 - Das Gegner-Volk kann es bauen, hat es aber nicht in seinem Plan: Es setzt keine Mauern, da stünde es allein auf der Wiese.
 
@@ -580,17 +597,17 @@ Eine Mauer um das Dorf nützte bisher nichts, sie sperrte die eigenen Leute aus.
 Es soll sich lohnen, das eigene Dorf auch einmal zu verlassen. Zur festen Minute taucht in der Umgebung etwas auf, was man holen kann, aber nicht muss.
 Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur ein weiterer Eintrag.
 
-- **So merkt man es:** Eine dunkle Rauchsäule steigt auf, höher als jeder Baum, nachts von der Glut beleuchtet. Dazu ein leiser Ton, eine
+- **So merkt man es:** Eine dunkle Rauchsäule steigt gut 40 Blöcke hoch auf, höher als Bäume und Hügel, nachts von der Glut beleuchtet. Dazu ein leiser Ton, eine
   Meldung und oben links eine Zeile: „Verlassenes Lager: 72 Blöcke, links“. Die Zeile bleibt, bis die Kiste offen ist. Bei mehreren zeigt sie den nächsten.
 - **Dort steht** ein Zelt mit Feuerstelle und Kiste. Wer davorsteht und die Kiste ansieht, öffnet sie mit `E`: Der Deckel klappt auf, der Rauch verweht, und
-  was darin war, liegt sofort im Lager des Dorfs. Jede Kiste gibt genau einmal etwas. Das Lager bleibt stehen, abreißen kann man es nicht.
+  was darin war, liegt sofort im Vorrat des Dorfs. Jede Kiste gibt genau einmal etwas. Das Lager bleibt stehen, abreißen kann man es nicht.
 - **Beute zählt nicht als gesammelt:** Für Bronze aus der Kiste gibt es also keine Forschungspunkte und kein Ziel „Erste Bronze“. Das erste Öffnen selbst
   ist ein Ziel („Erster Fund“, 10 Punkte).
 
 | Minute | Fund | Entfernung vom Hauptlager | In der Kiste | Wachen |
 |---|---|---|---|---|
-| 5 | Verlassenes Lager | 55 bis 85 | 10 Bronze, 10 Feuerstein | keine |
-| 11 | Räuberlager | 70 bis 110 | 10 Bronze, 6 Eisen | 3 Keulenkämpfer |
+| 5 | Verlassenes Lager | 55 bis 85 | 16 Bronze, 10 Feuerstein | keine |
+| 11 | Räuberlager | 70 bis 110 | 16 Bronze, 6 Eisen | 3 Keulenkämpfer |
 | 28 | Lager der Bergleute | 80 bis 130, im Gebirge | 12 Eisen, 4 Kristall | keine |
 | 52 | Räuberbande | 90 bis 140 | 20 Eisen, 20 Schießpulver, 30 Forschungspunkte | 2 Schwertkämpfer, 3 Bogenschützen, 2 Keulenkämpfer |
 | 78 | Altes Portal | 110 bis 170, in Schnee, Fels oder Sand | 12 Kristall, 60 Mana, 100 Forschungspunkte | 2 Ritter, 3 Armbrustschützen |
@@ -698,6 +715,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - Der Gegner startet mit zwei Sammlern und noch ohne Hütte, die sie ersetzt. Damit nicht gewinnt, wer sie gleich zu Beginn besiegt, hat er einen
   Anführer (siehe „Stand Punkt 1.1b“ unten).
 - Die Erfahrung für ein zerstörtes Lager richtet sich nach `worth` (300), nicht nach dem Leben: 75 Punkte wie ein anderes großes Gebäude.
+  Bei der Burg (800) sind es 200, sonst brächte sie mit 625 mehr als jeder andere Sieg.
 
 **Bewusste Abweichungen vom ursprünglichen Konzept:**
 - Die Kaserne gibt es schon in der Steinzeit (sonst gäbe es den Keulenkämpfer nie).
@@ -724,11 +742,19 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
   Eisenzeit zuerst den Rennofen. Im Mittelalter sparen sie ab Minute 43 auf die Burg und ab Minute 45 auf den ersten Ritter, noch vor weiteren Schwertkämpfern:
   Vorher kam bis Minute 75 keiner. Dazu kommen ein Steinhaus, „Feldherren“, „Plattenrüstung“, Markt und Schreibstube. „Wächter“, Schleuderer, Bogen- und
   Armbrustschützen lassen sie den Falkenleuten.
+- **Angreifer wehren sich** (seit dem 26.12.2026; davor beachteten sie niemanden, solange sie auf ein Haus einschlugen): Wer einen von ihnen trifft, hat ihn
+  am Hals, danach geht er ans Haus zurück. Nur der Getroffene dreht sich um, die anderen schlagen weiter. Trifft ein Turm, rückt wie bisher der ganze Trupp
+  gegen ihn vor. In 91 von 92 nachgestellten Angriffen hielt das Dorf stand wie zuvor (einmal kam der Schütze in zwei Minuten nicht zum Schuss), das Lager
+  behielt mindestens 98 %. Die Figur zahlt aber mehr dafür: Beim ersten Angriff auf „Mittel“ verliert der Krieger allein 92 statt 1 von 120 Leben, der
+  Heiler 57 statt 36 von 130, der Baumeister fällt einmal. Magier und Schütze treffen von weitem und verlieren fast nichts.
 - Probekämpfe: Den ersten Angriff der Eber- und Köhlerleute (4 Keulenkämpfer) schafft jede Klasse allein, der Baumeister mit zwei eigenen Keulenkämpfern. Gegen den
   der Falkenleute (2 Keulenkämpfer, 3 Schleuderer) gewinnt allein nur der Heiler, mit Bronzerüstung auch Krieger, Baumeister und Schütze. Mit vier eigenen
   Keulenkämpfern schafft es jede. Darum heißt es bei „Mittel“: „Für den ersten reichen ein paar Soldaten“. Ab etwa
   Minute 35 braucht man eigene Soldaten: rund halb so viele, wie Angreifer kommen, wenn sie so gut ausgerüstet sind wie seine.
   Gegen Schwertkämpfer heißt das eigene Schwertkämpfer, oder fast so viele Speerträger, wie er Leute schickt.
+- In der Pulverzeit bleiben die Eberleute dabei, von nah zu kämpfen: Die einzige Schusswaffe in ihrem Plan sind drei Raketenschützen. Danach wählen sie
+  „Rekruten“ und halten sechs statt vier Speerträger. Einen Geschützturm baut keines der Völker. In 75 Minuten (Mittel, Welt 1) kamen sie noch nicht so weit:
+  zuletzt 10 bis 15 Angreifer ohne Schusswaffen. Für „Rekruten“ reichen ihre Punkte gerechnet um Minute 95.
 - Stellschrauben: `attack` (`size` erster Angriff, `growth` Zuwachs je Angriff, `guard`, `pause`, `newest_from_age`), die Stückzahlen und `after`
   im `plan`, `help_per_minute` (Geschenke) – alles in `data/ai.json`.
 - Warnung: Zieht ein Angriff los, läutet einmal die Alarmglocke. Dazu steht oben in Rot, wie viele Angreifer noch leben und wo der
@@ -753,9 +779,11 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 | Gewollte Angreifer beim ersten Mal, dann jedes Mal mehr | 2, +1 | 4, +2 | 6, +3 |
 | Wirklich gekommen nach 30 / 45 / 60 min (er schickt nur, wen er übrig hat) | 2 / 3 / 6 | 8 / 12 / 14 | 12 / 18 / 24 |
 
-- Später (gemessen bis Minute 80 bis 120): auf „Leicht“ höchstens 9 Angreifer, auf „Mittel“ 12 bis 19, auf „Schwer“ 26 bis 30.
-- Probekämpfe auf „Schwer“: Den ersten Angriff (6 Keulenkämpfer) schaffen Magier und Schütze allein, die anderen mit zwei eigenen
-  Keulenkämpfern, der Baumeister mit vier. Solange danach nur Keulenkämpfer kommen, braucht man rund zwei Drittel so viele eigene, der
+- Später (gemessen bis Minute 80 bis 120): auf „Leicht“ höchstens 9 Angreifer, auf „Mittel“ 12 bis 19, auf „Schwer“ 26 bis 30. Mit dem Mittelalter ist bisher
+  nur „Mittel“ nachgemessen.
+- Probekämpfe auf „Schwer“: Den ersten Angriff (6 Keulenkämpfer) schaffen Magier, Schütze und Heiler allein. Krieger und Baumeister fallen dabei allein
+  immer einmal, seit sich Angreifer wehren, mit zwei bis vier eigenen Keulenkämpfern in etwa jedem zweiten Kampf. Das Dorf hält trotzdem. (Das
+  Messprogramm weicht nie zurück, ein Mensch schon.) Solange danach nur Keulenkämpfer kommen, braucht man rund zwei Drittel so viele eigene, der
   Baumeister etwas mehr. Ab etwa Minute 35 sind Speer- und Schwertkämpfer dabei. Dann braucht man selbst welche, gut halb so viele,
   wie Angreifer kommen. Auf „Leicht“ schafft jede Klasse den ersten Angriff allein.
 - **Holz ist der Engpass.** Im Umkreis von 48 Blöcken um sein Dorf stehen rund 60 Bäume. Nach zehn Minuten sind fast alle gefällt,
@@ -803,8 +831,8 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
   Speerträger 106, zehn Keulenkämpfer 111. Mit acht Keulenkämpfern dauert es rund drei Minuten und ist knapp (einer von sechs Läufen ging
   verloren). Sechs verlieren immer, denn er kommt alle 30 Sekunden mit vollem Leben wieder.
 - Dazu geändert, für beide Völker: Soldaten, die auf ein Gebäude schlagen, wehren sich zuerst gegen Kämpfer in ihrer Nähe und machen danach
-  weiter (die Angreifer des Gegners erst, wenn sie selbst getroffen werden, sonst kämen sie gar nicht zum Zug). Und hinter dem Fenster „Gewonnen!“ kann der Figur
-  nichts mehr passieren.
+  weiter. Die Angreifer des Gegners lassen sich nicht schon von der Nähe ablenken, sie drehen sich erst um, wenn sie selbst getroffen werden (siehe
+  „Angreifer wehren sich“ in Abschnitt 7). Und hinter dem Fenster „Gewonnen!“ kann der Figur nichts mehr passieren.
 - Wer bereitsteht und von selbst angreift, läuft niemandem übers ganze Land nach: Nach zwei Sichtweiten (24 Blöcke, Schützen bis 40) kehrt er auf
   seinen Platz zurück und wehrt sich unterwegs nur gegen den, der ihn trifft. Schickst du ihn los, gibt es keine Grenze.
 

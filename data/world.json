@@ -8,11 +8,11 @@
 	"finds": {
 		"camp": {"name": "Verlassenes Lager", "minute": 5, "distance": [55, 85], "lands": ["forest", "meadow"],
 			"text": "Rauch am Himmel: Dort steht ein verlassenes Lager.",
-			"loot": {"bronze": 10, "flint": 10}},
+			"loot": {"bronze": 16, "flint": 10}},
 		"robbers": {"name": "Räuberlager", "minute": 11, "distance": [70, 110], "lands": ["meadow", "forest"],
 			"text": "Räuber lagern in der Nähe. Sie bewachen eine Kiste.",
 			"calm_text": "Räuber sind weitergezogen. Ihre Kiste steht noch da.",
-			"loot": {"bronze": 10, "iron": 6}, "guards": {"clubman": 3}},
+			"loot": {"bronze": 16, "iron": 6}, "guards": {"clubman": 3}},
 		"miners": {"name": "Lager der Bergleute", "minute": 28, "distance": [80, 130], "lands": ["rock", "snow"],
 			"text": "Bergleute haben ihr Lager aufgegeben.",
 			"loot": {"iron": 12, "crystal": 4}},

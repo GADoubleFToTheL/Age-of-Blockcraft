@@ -217,6 +217,14 @@ func test_storehouse_outlasts_a_rush() -> void:
 	assert_float(life * soldier["attack_cooldown"] / (8.0 * soldier["damage"])).is_between(30.0, 180.0)
 
 
+## Ohne "worth" zählt für die Erfahrung das volle Leben: Eine zerstörte Burg brächte zweieinhalbmal so viel wie das Große Portal.
+func test_no_building_is_worth_more_than_the_great_portal() -> void:
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	for id: String in buildings:
+		assert_float(float(buildings[id].get("worth", buildings[id]["health"]))).override_failure_message(id) \
+			.is_less_equal(float(buildings["great_portal"]["worth"]))
+
+
 ## Beim Zeigen auf den Bauknopf steht, was das Gebäude bringt: in jedem Modus, ohne vergessene Platzhalter und ohne „0“.
 func test_every_building_says_what_it_brings() -> void:
 	for mode_id: String in GameData.load_json(GameData.MODES_PATH):
@@ -260,6 +268,7 @@ func test_trained_units() -> void:
 		if buildings[building_id].has("ranged"):  # Turm
 			for key: String in ["damage", "attack_range", "attack_cooldown", "projectile_speed", "hit_radius"]:
 				assert_float(float(buildings[building_id].merged(buildings[building_id]["ranged"]).get(key, 0.0))).override_failure_message("'%s': '%s' fehlt" % [building_id, key]).is_greater(0.0)
+			assert_float(float(buildings[building_id].get("min_range", 0.0))).override_failure_message("'%s' ist jeder zu nah" % building_id).is_less(float(buildings[building_id]["attack_range"]))
 	var soldiers: int = 0
 	for unit_id: String in units:
 		var unit: Dictionary = units[unit_id]
@@ -416,14 +425,15 @@ func test_milestones_reference_known_things() -> void:
 		.is_equal(["bronze", "iron", "crystal"])
 
 
-## Bronzezeit, Eisenzeit und Mittelalter bringen genug zu erforschen (ohne die Seite „Magie“), zu bauen und auszubilden.
-func test_the_ages_in_the_middle_are_full() -> void:
+## Jedes Zeitalter bringt genug zu erforschen (ohne die Seite „Magie“), zu bauen und auszubilden. Den Anführer bildet niemand aus.
+func test_every_age_is_full() -> void:
 	var least: Dictionary = {GameData.TECHS_PATH: 5, GameData.BUILDINGS_PATH: 3, GameData.UNITS_PATH: 2}
 	for path: String in least:
-		for age: int in [2, 3, 4]:
+		for age_id: String in GameData.load_json(GameData.AGES_PATH):
+			var age: int = int(GameData.load_json(GameData.AGES_PATH)[age_id]["number"])
 			var new: Array = GameData.load_json(path).values().filter(func(entry: Dictionary) -> bool:
-				return int(entry.get("age", 1)) == age and entry.get("category", "") != "magic")
-			assert_int(new.size()).override_failure_message("%s: zu wenig Neues in Zeitalter %d" % [path, age]).is_greater_equal(least[path])
+				return int(entry.get("age", 1)) == age and entry.get("category", "") != "magic" and not entry.has("leader"))
+			assert_int(new.size()).override_failure_message("%s: zu wenig Neues in Zeitalter „%s“" % [path, age_id]).is_greater_equal(least[path])
 
 
 ## Der Markt verkauft Stein schneller, als die Sammler ihn bringen. Was er liegen lässt, muss für alles reichen, was Stein kostet: Sonst käme mit einem

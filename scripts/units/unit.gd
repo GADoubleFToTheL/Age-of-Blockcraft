@@ -32,6 +32,7 @@ var _work_center: Vector3  ## Mittelpunkt für die Arbeitssuche, wenn ihm eine S
 var _has_work_center: bool = false
 var _site: Building  ## woran er baut oder repariert
 var _sight_blocked: bool = false  ## Schütze: ein Block ist in der Schussbahn, er muss näher heran
+var _stays_up: bool = false  ## ... doch am Rand der Mauer, auf der er steht, sieht er sein Ziel: Er springt nicht hinunter
 var _siege: Node3D  ## das Gebäude, an dem er war, bevor er sich wehrte; null = keins
 var _after_attack: State = State.IDLE  ## was er nach dem Kampf wieder tut
 var _post: Variant = null  ## sein Platz (Vector3), siehe _place; null = er hat seit dem letzten Befehl noch keinen
@@ -344,9 +345,14 @@ func _distance_to_foe(point: Vector3, box: AABB) -> float:
 	return Combat.distance_to_box(from, box)
 
 
-## Freie Schussbahn zum Ziel? Wer verdeckt steht, sieht erst beim nächsten Ausschauen wieder nach (in jedem Bild wäre das zu viel Arbeit).
-func _has_clear_shot(eye: Vector3) -> bool:
-	return not (_sight_blocked and _scan_left < SCAN_SECONDS) and Combat.has_sight(_world, eye, _goal)
+## Er steht über seinem Ziel (_goal) und sieht es nicht: Von welchem Feld gleicher Höhe aus träfe er es? Dorthin tritt er (_spot), statt
+## hinunterzuspringen. Sind alle solchen Felder besetzt, wartet er, bis eins frei wird. false = es gibt keins, er muss hinunter.
+func _step_to_edge(box: AABB) -> bool:
+	var hits := func(point: Vector3) -> bool: return point.y > global_position.y - 0.5 and _distance_to_foe(point, box) <= _attack_range \
+		and Combat.clear_eye(_world, point, EYE_HEIGHT, _goal) != null
+	_spot = free_spot(global_position, _world.is_solid, standing_columns(village.all_units(), self, null, global_position, 4.0), hits)
+	_spot_time = 0.0
+	return _spot != null or free_spot(global_position, _world.is_solid, {}, hits) != null
 
 
 func order_follow(leader: Node3D) -> void:
@@ -387,7 +393,7 @@ func _physics_process(delta: float) -> void:
 		_scan_left -= delta
 		if _scan_left <= 0.0:
 			_scan_left = SCAN_SECONDS
-			if soldier_near(village.enemies, global_position, float(village.planner.config.get("flee_radius", 10.0))):
+			if Combat.soldier_near(village.enemies, global_position, float(village.planner.config.get("flee_radius", 10.0))):
 				_flee()
 			elif _state == State.FLEE:
 				_calm_left -= SCAN_SECONDS
@@ -425,15 +431,21 @@ func _physics_process(delta: float) -> void:
 			else:
 				var box: AABB = Combat.box_of(_foe)
 				_goal = box.get_center()
-				var eye: Vector3 = global_position + Vector3(0.0, BODY_HEIGHT - 0.2, 0.0)
+				var eye: Vector3 = global_position + Vector3.UP * EYE_HEIGHT
 				var in_range: bool = _distance_to_foe(global_position, box) <= _attack_range
 				# Gerät er beim Umgehen aus der Reichweite, bleibt die Bahn verdeckt: sonst kehrte er vor langen Mauern sofort wieder um.
 				# Werfer treffen wie Nahkämpfer auch durch Wände: Sonst schützten ein paar Blöcke Erde ganz vor dem Anführer.
-				var blocked: bool = (in_range or _sight_blocked) and not _ranged.is_empty() and not _throws and not _has_clear_shot(eye)
+				var blocked: bool = (in_range or _sight_blocked) and not _ranged.is_empty() and not _throws
+				# Wer verdeckt steht, sieht erst beim nächsten Ausschauen wieder nach: In jedem Bild wäre das zu viel Arbeit.
+				if blocked and (not _sight_blocked or _scan_left == SCAN_SECONDS):
+					var clear: Variant = Combat.clear_eye(_world, global_position, EYE_HEIGHT, _goal)
+					blocked = clear == null
+					eye = eye if blocked else clear
+					_stays_up = blocked and _goal.y < global_position.y - 1.0 and _step_to_edge(box)
 				if blocked != _sight_blocked:
 					_sight_blocked = blocked
 					_path_planned = false  # das Ziel des Wegs ändert sich: bis auf Schussweite oder ganz heran
-				if not in_range or blocked:
+				if not in_range or (blocked and not _stays_up):
 					if not _lets_go():
 						_walk(delta)
 					if _throws:
@@ -442,7 +454,7 @@ func _physics_process(delta: float) -> void:
 					_make_room(delta, func(point: Vector3) -> bool:
 						return _distance_to_foe(point, box) <= _attack_range - 0.1)
 					face(_goal)
-					if _attack_left <= 0.0 and absf(angle_difference(rotation.y, _heading)) < PI / 6.0 and _is_far_enough(_foe):  # erst hindrehen
+					if not blocked and _attack_left <= 0.0 and absf(angle_difference(rotation.y, _heading)) < PI / 6.0 and _is_far_enough(_foe):  # erst hindrehen
 						_attack_left = _stat("attack_cooldown", _attack_cooldown)
 						_since_fight = 0.0
 						if _ranged.is_empty():
@@ -507,15 +519,6 @@ func _flee() -> void:
 	_after_flee = State.IDLE if _ordered and not _has_work_center else State.FIND  # nur wer warten sollte, wartet danach wieder
 	_goal = refuge.get_aabb().get_center()
 	_start_walk(State.FLEE)
-
-
-## Ist ein kampffähiger Gegner (Einheit mit Schaden) dieser Völker näher als radius?
-static func soldier_near(villages: Array[Village], from: Vector3, radius: float) -> bool:
-	for node: Node3D in Combat.targets_of(villages, false):
-		var unit := node as Unit
-		if unit != null and unit._damage > 0.0 and unit.global_position.distance_to(from) < radius:
-			return true
-	return false
 
 
 ## Steht die Baustelle nicht mehr, gilt die Stelle, an der sie stand (_goal).
@@ -592,9 +595,3 @@ func _nearest_dropoff(point: Vector3 = global_position) -> Building:
 				best_distance = distance
 				best = building
 	return best
-
-
-## Waagrechter Abstand vom Dorfbewohner (oder von point) zum Rand eines Kastens.
-func _distance_to_box(box: AABB, point: Vector3 = global_position) -> float:
-	var nearest := Vector2(clampf(point.x, box.position.x, box.end.x), clampf(point.z, box.position.z, box.end.z))
-	return nearest.distance_to(Vector2(point.x, point.z))

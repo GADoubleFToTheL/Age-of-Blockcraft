@@ -107,7 +107,7 @@
 		"points": 50,
 		"cost": { "wood": 15, "stone": 40 },
 		"requires": [],
-		"description": "Schleuderer kosten fast nur Stein.",
+		"description": "Schleuderer treffen von weitem und kosten fast nur Stein.",
 		"effects": []
 	},
 	"masonry": {
@@ -335,6 +335,17 @@
 		"cost": { "iron": 30, "gunpowder": 40 },
 		"requires": ["machine_guns"],
 		"description": "Raketen reißen Krater.",
+		"effects": []
+	},
+	"cannon_towers": {
+		"name": "Geschütztürme",
+		"icon": "icons/buildings/cannon_tower",
+		"category": "building",
+		"age": 5,
+		"points": 200,
+		"cost": { "iron": 20, "stone": 200 },
+		"requires": ["firearms"],
+		"description": "Die Kugeln des Geschützturms treffen mehrere auf einmal.",
 		"effects": []
 	},
 	"recruits": {

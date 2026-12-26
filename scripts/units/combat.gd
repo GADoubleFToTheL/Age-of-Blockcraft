@@ -4,6 +4,7 @@ extends RefCounted
 ## Ein Ziel ist ein Node3D mit village, health, take_damage(amount, attacker) und einem Kasten (box_of).
 
 const BAR: QuadMesh = preload("res://assets/ui/health_bar.tres")
+const LEAN: float = 1.0  ## so weit beugt sich ein Schütze über den Rand, auf dem er steht
 
 
 ## Schaden nach Abzug der Rüstung: mindestens 1, damit jeder Treffer zählt. Ohne Schaden (z. B. Sammler) bleibt es 0.
@@ -71,6 +72,21 @@ static func around(targets: Array[Node3D], center: Vector3, radius: float) -> Ar
 static func has_sight(world: WorldAccess, from: Vector3, to: Vector3) -> bool:
 	return from.is_equal_approx(to) or world.raycast(from, from.direction_to(to), from.distance_to(to)) == null
 
+
+## Von wo ein Schütze freie Schussbahn nach to hat, der bei feet steht: aus Augenhöhe (height). Steht das Ziel unter ihm, auch über den Rand
+## gebeugt: Sonst verdeckte ihm die eigene Mauer, wer an ihrem Fuß steht. null = verdeckt.
+static func clear_eye(world: WorldAccess, feet: Vector3, height: float, to: Vector3) -> Variant:
+	var eye: Vector3 = feet + Vector3.UP * height
+	if has_sight(world, eye, to):
+		return eye
+	var over: Vector3 = eye + Vector3(clampf(to.x - eye.x, -LEAN, LEAN), 0.0, clampf(to.z - eye.z, -LEAN, LEAN))
+	return over if to.y < feet.y - 1.0 and has_sight(world, eye, over) and has_sight(world, over, to) else null
+
+
+## Ist ein kampffähiger Gegner (Einheit mit Schaden) dieser Völker näher als radius?
+static func soldier_near(villages: Array[Village], from: Vector3, radius: float) -> bool:
+	return targets_of(villages, false).any(func(target: Node3D) -> bool:
+		return target is Unit and (target as Unit).can_fight() and target.global_position.distance_to(from) < radius)
 
 ## Entfernung, in der der Strahl das Ziel trifft; INF, wenn er vorbeigeht, auch durch ein offenes Tor hindurch.
 static func ray_distance(target: Node3D, from: Vector3, direction: Vector3) -> float:

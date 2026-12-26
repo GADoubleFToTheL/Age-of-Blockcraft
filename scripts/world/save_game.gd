@@ -15,7 +15,7 @@ const BROKEN: String = "Der Spielstand ist beschädigt"
 ## erst als Skriptfehler auf, und der beendet die gebaute Fassung.
 const TYPES: Dictionary = {"mode": TYPE_STRING, "difficulty": TYPE_STRING, "class": TYPE_STRING, "saved_at": TYPE_STRING,
 	"game_version": TYPE_STRING, "game": TYPE_INT, "branch": TYPE_INT, "level": TYPE_INT, "version": TYPE_INT, "play_time": TYPE_FLOAT, "block_names": TYPE_ARRAY, "world": TYPE_DICTIONARY, "terrain": TYPE_DICTIONARY,
-	"player": TYPE_DICTIONARY, "villages": TYPE_ARRAY, "forest": TYPE_DICTIONARY, "finds": TYPE_DICTIONARY, "lights": TYPE_DICTIONARY, "ai": TYPE_DICTIONARY, "end": TYPE_DICTIONARY, "daytime": TYPE_FLOAT}
+	"player": TYPE_DICTIONARY, "villages": TYPE_ARRAY, "forest": TYPE_DICTIONARY, "finds": TYPE_DICTIONARY, "lights": TYPE_DICTIONARY, "by_hand": TYPE_DICTIONARY, "ai": TYPE_DICTIONARY, "end": TYPE_DICTIONARY, "daytime": TYPE_FLOAT}
 
 static var dir: String = "user://saves"  ## Tests schreiben woanders hin
 static var settle_seconds: float = 60.0  ## so lange gilt ein Stand als vielleicht noch nicht auf der Platte (_too_soon)

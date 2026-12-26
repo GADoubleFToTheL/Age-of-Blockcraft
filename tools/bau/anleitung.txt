@@ -29,6 +29,31 @@ und oben links steht sein Name mit Entfernung und Richtung.
 - Einen Gegner erkennst du immer am weißen Dreieck über dem Balken. Der Balken
   hat die Farbe seines Volks, bei Räubern die von hellem Leinen.
 - In deinen alten Spielständen wohnen die Eberleute nebenan.
+ANGREIFER WEHREN SICH (neu)
+---------------------------
+Bisher konntest du Angreifer in Ruhe von hinten besiegen, solange sie auf ein
+Haus einschlugen. Jetzt dreht sich um, wen du triffst, und schlägt zurück.
+- Die anderen machen am Haus weiter. Danach geht auch er wieder hin.
+- Als Krieger oder Baumeister kostet dich das viel Leben. Geh zurück, wenn es
+  knapp wird, oder nimm eigene Soldaten mit. Magier und Schütze treffen von
+  weitem und merken kaum etwas davon.
+- Dein Dorf hält so gut wie vorher.
+
+GESCHÜTZTURM UND DIE DRITTE WAHL (neu)
+--------------------------------------
+In der Pulverzeit gibt es mehr zu erforschen und zu bauen.
+- "Geschütztürme" (R, nach "Schusswaffen") bringt den GESCHÜTZTURM: 200 Stein,
+  15 Eisen, 20 Schießpulver und zwei Plätze im Dorf. Seine Kugel fliegt
+  20 Blöcke weit und trifft alle Angreifer, die beieinander stehen. Deinen
+  Leuten, Häusern und Blöcken tut sie nichts.
+- Wer direkt vor ihm steht, ist ihm zu nah. Stell also Soldaten dazu. Kommen
+  Raketenschützen, geh ihnen entgegen: Sie zerlegen jeden Turm.
+- Du wählst ein drittes Mal für immer. REKRUTEN: Platz für 10 Leute mehr, und
+  jede Ausbildung dauert nur halb so lange. GARDE: Du und deine Soldaten machen
+  ein Viertel mehr Schaden und halten mehr aus. Beides gilt sofort, auch für
+  Leute, die du schon hast.
+- "Schusswaffen", "Dauerfeuer" und "Raketentechnik" kosten jetzt mehr
+  Forschungspunkte: 100, 150 und 250.
 
 DAS MITTELALTER (neu)
 ---------------------
@@ -87,7 +112,7 @@ Ab und zu taucht draußen etwas auf, was du dir holen kannst.
 - Nach fünf Minuten steigt irgendwo eine Rauchsäule auf. Oben links steht, wie
   weit es ist und wohin: "Verlassenes Lager: 72 Blöcke, links".
 - Dort steht ein Zelt mit einer Kiste. Geh nah heran, schau sie an und drück E.
-  Was darin war, liegt sofort in deinem Lager.
+  Was darin war, liegt sofort in deinem Vorrat.
 - Später kommen noch vier, jeder mit besserer Beute. Holen musst du nichts
   davon, und es läuft dir auch nicht weg.
 - Der letzte ist ein altes, zerbrochenes Portal weit draußen. Zwei Ritter und
@@ -229,14 +254,19 @@ TOR (neu)
 Mit "Mauerwerk" kommt auch das Tor: 30 Holz und 40 Stein. Damit lohnt sich zum
 ersten Mal eine Mauer ums Dorf.
 - Die Mauer setzt du selbst aus Blöcken, am schönsten drei oder vier hoch. Das
-  Tor kannst du auch später in die fertige Mauer bauen: Zeig einfach auf sie
-  und dreh es mit Y, bis es darin steht.
+  Tor kannst du auch später in die fertige Mauer bauen: Zeig einfach auf sie,
+  es dreht sich von selbst hinein. Bleibt es rot, käme dort niemand hindurch.
 - Eine Baustelle ist für alle zu. Mach deine Mauer deshalb erst ganz dicht, wenn
   das Tor fertig ist: Wer draußen steht, gräbt sich sonst herein.
 - Du und deine Leute kommen durch, es geht von selbst auf und wieder zu. Für
   alle anderen ist es eine Wand.
 - Deine Sammler laufen durch das Tor, auch wenn es auf der anderen Seite liegt.
-  Bisher haben sie sich durch deine Mauer gegraben.
+  Was du von Hand gesetzt hast, lassen sie stehen, auch Holz und Stein in einem
+  Graben. Nur Mauern in alten Spielständen kennen sie dort nicht: Setz sie
+  einmal neu.
+- Bogenschützen stehen oben auf der Mauer am besten: Bau ihnen eine Treppe aus
+  Blöcken und schick sie in der Karte hinauf. Steht einer unten an der Mauer,
+  beugen sie sich über die Kante und schießen hinunter.
 - Angreifer schlagen darauf ein oder graben sich durch die Mauer. Beides dauert,
   und so lange schießt dein Wachturm.
 
@@ -627,9 +657,9 @@ So viele Eberleute kamen beim Messen auf einmal (Modus "Normal"):
   und auf "Schwer" schon nach 12.
 - SO HÄLTST DU AUF "SCHWER" STAND (Probekämpfe für den Modus "Normal", vom
   Computer gespielt):
-  * Beim ersten Angriff kommen 6 Keulenkämpfer. Dagegen helfen zwei eigene,
-    beim Baumeister vier. Magier und Schütze schaffen es auch allein, wenn
-    sie Abstand halten.
+  * Beim ersten Angriff kommen 6 Keulenkämpfer. Magier, Schütze und Heiler
+    schaffen sie allein. Krieger und Baumeister fallen dabei allein einmal.
+    Nimm zwei bis vier eigene mit und geh zurück, wenn das Leben knapp wird.
   * Solange danach nur Keulenkämpfer kommen, brauchst du etwa zwei Drittel so
     viele eigene, als Baumeister ein paar mehr.
   * Ab etwa Minute 35 bringt er Speer- und Schwertkämpfer mit. Dann reichen
@@ -957,7 +987,8 @@ X                Ausgewählte freigeben (sie entscheiden wieder selbst)
 Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kaserne, ab Bronzezeit
                  Schmelze, Schmiede und Wachturm, ab Eisenzeit Steinhaus, Rennofen,
                  Kristallschrein und Runentisch, ab Mittelalter Burg,
-                 Schreibstube und Markt, ab Pulverzeit Pulvermühle), dann
+                 Schreibstube und Markt, ab Pulverzeit Pulvermühle,
+                 Geschützturm und Großes Portal), dann
                  Platz wählen und Linksklick; Y dreht es, Rechtsklick oder Esc
                  bricht ab. Mit der Maus darauf zeigen: was das Gebäude
                  bringt und was dir dafür noch fehlt (orange). Solange das
@@ -974,13 +1005,13 @@ DER WEG DAHIN:
 2. Schwefel suchen: Stein mit gelben Punkten, 2 bis 10 Blöcke tief im Stein.
    Du brauchst eine Bronze- oder Eisen-Spitzhacke. Ein Block gibt 2 Stück.
    Deine Steinhauer holen ihn auch.
-3. Forschung "Schusswaffen" (50 Punkte, 10 Eisen, 10 Schwefel).
+3. Forschung "Schusswaffen" (100 Punkte, 10 Eisen, 10 Schwefel).
 4. Pulvermühle bauen (40 Stein, 30 Holz, 5 Eisen). Sie arbeitet von selbst:
    1 Schwefel, 1 Holz -> 3 Schießpulver (alle 8 Sekunden).
 5. An der Schmiede (E) Waffe und Munition herstellen. Rohstoffe vorher am
    Lager (E) aus dem Dorf-Vorrat nehmen.
-6. Danach "Dauerfeuer" (Maschinengewehr, 80 Punkte)
-   und "Raketentechnik" (120 Punkte).
+6. Danach "Dauerfeuer" (Maschinengewehr, 150 Punkte)
+   und "Raketentechnik" (250 Punkte).
 
 SCHIESSEN:
 - Waffe in der Schnellleiste wählen, zielen, linke Maustaste.
