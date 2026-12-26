@@ -853,6 +853,16 @@ func _portal(village: Village, corner: Vector3i) -> Portal:
 	return building.portal
 
 
+## Wer weit vom Dorf weg ist, hält sein Gelände selbst geladen: Sonst bliebe er stehen, wo weder ein Hauptlager noch die Figur es hält.
+func test_soldiers_far_from_home_take_their_ground_along() -> void:
+	var ai: AiVillage = _brain([])
+	var soldiers: Array = [Vector3(60, 0, 0), Vector3(70, 0, 0)].map(func(at: Vector3) -> Villager: return _soldier(ai.village, at))
+	ai.village.raid.assign(soldiers)
+	for round: int in 2:
+		ai.think()
+	assert_array(soldiers.map(func(soldier: Villager) -> int: return soldier.find_children("*", "VoxelViewer", false, false).size())).is_equal([0, 1])
+
+
 ## Läuft das Portal des Spielers, zieht sofort jeder los, auch die Wache, und Neue folgen zu dritt. Häuser am Weg zählen dann nicht, wer
 ## kämpft schon, aber nur, solange er in Sicht ist: Sonst lockte die Figur alle fort.
 func test_brain_storms_a_running_portal_with_everyone() -> void:

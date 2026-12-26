@@ -22,6 +22,7 @@ var _had_storehouse: bool = false  ## der Spieler hatte schon ein fertiges Lager
 var _anchored: int = 0  ## Nummer des Lagers, um das zuletzt ein Anker gesetzt wurde
 var _enemy_main_destroyed: bool = false
 var _reported: String = ""
+var _shown: String = ""  ## dasselbe, aber erst, wenn das Fenster dazu offen war
 var _last_look: float = 1.5  ## so lange sieht man das Hauptlager noch einstürzen, bevor das Fenster mit dem Ergebnis davor liegt
 var _easiest: String  ## leichtester Schwierigkeitsgrad, auf dem diese Partie bis zum Sieg lief: Der zählt (Wins)
 var _grades: Array = GameData.load_json(GameData.DIFFICULTIES_PATH).keys()  ## vom leichtesten zum schwersten
@@ -448,11 +449,15 @@ func _check_end() -> void:
 			_ai.give_up()
 		_guide.done = true
 		Wins.add(_player.hero.class_id, _easiest)
+	var why: String = _end_text(result)  # jetzt, denn während des Wartens kann das andere Portal auch noch fertig werden
 	if _last_look > 0.0 and _portal_of(result) != null:
 		await get_tree().create_timer(_last_look * 2.0, false).timeout  # so lange leuchtet es auf
 	elif _last_look > 0.0 and (_enemy_main_destroyed or _had_storehouse and _village.main_building == null):
 		await get_tree().create_timer(_last_look, false).timeout
-	_player.show_end(result, _end_text(result), _summary(), _summary_note(), _again_text(result))
+	if _reported != result:
+		return  # inzwischen ist es anders ausgegangen, das meldet der Aufruf dafür
+	_shown = result
+	_player.show_end(result, why, _summary(), _summary_note(), _again_text(result))
 
 
 ## Ein Satz, warum das Spiel so ausging.
@@ -615,7 +620,7 @@ func _write_save(cause: String) -> bool:
 		"villages": _villages.map(_village_state), "forest": _forest.save_state(), "finds": {} if _finds == null else _finds.state, "lights": _lights.torches,
 		"by_hand": _world_access.by_hand,
 		"ai": {} if _ai == null else _ai.save_state(),
-		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _reported, "easiest": _easiest},
+		"end": {"had_storehouse": _had_storehouse, "enemy_main_destroyed": _enemy_main_destroyed, "reported": _shown, "easiest": _easiest},
 		"guide_done": _guide.done}
 	var content: PackedByteArray = SaveGame.pack(header, state)
 	await get_tree().process_frame  # Einsammeln und Schreiben auf zwei Bilder verteilt: Bei großen Ständen ruckelt es sonst
@@ -657,6 +662,7 @@ func _restore(saved: Dictionary) -> void:
 	_had_storehouse = bool(end.get("had_storehouse", false))
 	_enemy_main_destroyed = bool(end.get("enemy_main_destroyed", false))
 	_reported = String(end.get("reported", ""))
+	_shown = _reported
 	_easiest = String(end.get("easiest", _easiest))
 	var villages: Array = saved.get("villages", [])
 	for i: int in mini(villages.size(), _villages.size()):
@@ -779,8 +785,9 @@ func _warn_of(site: Building) -> void:
 ## Ein Portal ist eingeschaltet. Wie lange es noch stehen muss, steht oben links (Hud).
 func _on_portal_started(village: Village) -> void:
 	Sounds.ui("portal_start")
-	_tell("Das Portal läuft. Halte es fünf Minuten!" if village == _village
-		else GameData.say("%s: Das Große Portal läuft. Zerstöre es in fünf Minuten!") % village.name)
+	while Portal.running(village) != null and not _tell("Das Portal läuft. Halte es fünf Minuten!" if village == _village
+			else GameData.say("%s: Das Große Portal läuft. Zerstöre es in fünf Minuten!") % village.name):
+		await get_tree().create_timer(1.0, false).timeout  # wie bei _warn_of
 
 
 ## Es stand lange genug: Sieg oder Niederlage. Wo das Spiel kein Ende hat, bleibt es beim erreichten Ziel, und es leuchtet weiter.
@@ -800,8 +807,10 @@ func _on_portal_destroyed(building: Building) -> void:
 
 ## Wessen Portal das Spiel so ausgehen ließ; null = es lag nicht daran.
 func _portal_of(result: String) -> Village:
-	var done: Array = _villages.filter(func(village: Village) -> bool: return village.counts.has("portal"))
-	return done[0] if done.size() == 1 and (done[0] == _village) == (result == "won") else null
+	for village: Village in _villages:
+		if village.counts.has("portal") and (village == _village) == (result == "won"):
+			return village
+	return null
 
 
 ## Das leuchtende Portal, das man hier summen hört; null = keins in der Nähe.

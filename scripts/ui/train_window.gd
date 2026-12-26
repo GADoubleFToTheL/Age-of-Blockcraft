@@ -289,5 +289,7 @@ func _show_portal(left: float) -> void:
 	_switch.text = "Einschalten" if left == Portal.OFF else GameData.say("Noch %s") % Portal.clock(left) if left > 0.0 else "Geschafft"
 	var hunted: bool = _village.enemies.any(func(foe: Village) -> bool: return foe.main_building != null)  # besiegt schickt er niemanden mehr
 	_switch_text.text = "Es stand fünf Minuten und leuchtet weiter." if left == 0.0 \
-		else "Danach muss es fünf Minuten stehen bleiben.\nDer Gegner schickt alle seine Soldaten." if hunted \
-		else "Danach muss es fünf Minuten stehen bleiben."
+		else ("Danach muss es fünf Minuten stehen bleiben.\nDer Gegner schickt alle seine Soldaten." if hunted
+			else "Danach muss es fünf Minuten stehen bleiben.") if left == Portal.OFF \
+		else "So lange muss es noch stehen bleiben.\nDer Gegner schickt alle seine Soldaten." if hunted \
+		else "So lange muss es noch stehen bleiben."

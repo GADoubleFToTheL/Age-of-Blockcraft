@@ -167,6 +167,7 @@ func test_the_player_switches_it_on_and_wins() -> void:
 	_world._player._use_building(portal.building)
 	window._process(0.0)
 	assert_array([window._switch.text, window._switch.disabled, window._demolish.disabled]).is_equal(["Noch 4:12", true, true])
+	assert_str(window._switch_text.text).is_equal("So lange muss es noch stehen bleiben.")
 	portal._process(251.0)
 	assert_str(_world._reported).is_empty()
 	var points: float = _own.research.points
@@ -180,12 +181,18 @@ func test_the_player_switches_it_on_and_wins() -> void:
 	assert_dict(Wins.all()).is_equal({"mage": ["medium"]})
 
 
+## Auch wenn sein Fenster gerade offen ist, bleibt die Meldung stehen.
 func test_a_destroyed_portal_wins_nothing_and_can_be_built_again() -> void:
 	_start()
 	var portal: Portal = _place(_own)
 	portal.start()
 	portal._process(290.0)
+	_world._player._use_building(portal.building)
 	portal.building.take_damage(99999.0)
+	_world._player._interaction.world = null  # hier gibt es kein Gelände, auf das sie warten könnte
+	_world._player._ground_loaded = true
+	_world._player._physics_process(0.1)
+	assert_object(_world._player._window).is_null()
 	assert_str(_hud()._hint.text).is_equal("Dein Portal ist zerstört. Du kannst ein neues bauen.")
 	assert_str(BuildMode.limit_problem("great_portal", _world._buildings_data["great_portal"], _own)).is_empty()
 	portal._process(20.0)
@@ -211,11 +218,7 @@ func test_the_portal_of_the_enemy_is_lost_after_five_minutes() -> void:
 	portal._process(252.0)
 	assert_str(_world._reported).is_equal("lost")
 	assert_str(_world._player._hud.end_window._text.text).is_equal("%s: Das Große Portal stand fünf Minuten." % _foe.name)
-	# Wer weiterspielt, kann noch gewinnen, aber nicht mehr mit einem zweiten Portal: Das erste hat entschieden.
-	var late: Portal = _place(_own)
-	late.start()
-	late._process(301.0)
-	assert_str(_world._reported).is_equal("lost")
+	# Wer weiterspielt, kann noch gewinnen.
 	_world._enemy_main_destroyed = true
 	_world._check_end()
 	assert_str(_world._reported).is_equal("won")
@@ -252,8 +255,8 @@ func test_the_enemy_uses_it_like_the_player() -> void:
 	assert_object(_foe.units[0].foe()).is_same(Portal.running(_own).building)
 
 
-## Wer gerade selbst baut oder eben besiegt wurde, bekommt sonst keine Meldungen. Diese kommt gleich danach.
-func test_the_site_of_the_enemy_is_told_later_if_need_be() -> void:
+## Wer gerade selbst baut oder eben besiegt wurde, bekommt sonst keine Meldungen. Diese beiden kommen gleich danach.
+func test_the_portal_of_the_enemy_is_told_later_if_need_be() -> void:
 	_start()
 	var text: String = "%s: Ein Großes Portal ist im Bau. Zerstöre es, ehe es läuft!" % _foe.name
 	_world._player.untargetable = true
@@ -262,8 +265,30 @@ func test_the_site_of_the_enemy_is_told_later_if_need_be() -> void:
 	_world._player.untargetable = false
 	await await_millis(1200)
 	assert_str(_hud()._hint.text).is_equal(text)
+	text = "%s: Das Große Portal läuft. Zerstöre es in fünf Minuten!" % _foe.name
+	_world._player.untargetable = true
+	site.add_work(9999.0)
+	site.portal.start()
+	assert_str(_hud()._hint.text).is_not_equal(text)
+	_world._player.untargetable = false
+	await await_millis(1200)
+	assert_str(_hud()._hint.text).is_equal(text)
 	site.take_damage(99999.0)
 	assert_str(_hud()._hint.text).is_equal("%s: Das Große Portal ist zerstört!" % _foe.name)
+
+
+## Weit draußen käme der Sturm darauf erst an, wenn es schon geschafft ist.
+func test_it_stands_near_the_first_camp() -> void:
+	_start()
+	var mode: BuildMode = _world._player._build_mode
+	mode.building_id = "great_portal"
+	var data: Dictionary = {"near_camp": 60}
+	assert_int(int(_world._buildings_data["great_portal"]["near_camp"])).is_equal(60)
+	assert_str(mode._find_problem(data, Vector3i(7, 6, 3))).is_equal("Bau zuerst ein Lager")
+	_world._on_building_placed(BuildMode.place("storehouse", {"size": [3, 3, 3], "dropoff": true}, Vector3i(0, 20, 0), _own, null, null, _world.get_node("Buildings"), false))
+	for far: bool in [true, false]:
+		mode._origin = Vector3i(0, 20, 65 if far else 50)
+		assert_bool(mode._find_problem(data, Vector3i(7, 6, 3)) == "Zu weit weg: höchstens 60 Blöcke von deinem ersten Lager").is_equal(far)
 
 
 func test_the_portal_of_the_enemy_can_be_destroyed() -> void:
@@ -276,7 +301,7 @@ func test_the_portal_of_the_enemy_can_be_destroyed() -> void:
 	assert_str(_world._reported).is_empty()
 
 
-## Laufen beide, entscheidet das erste. Das andere ändert danach nichts mehr.
+## Laufen beide, entscheidet das erste. Nach einem Sieg erlischt das des Gegners. Nach „Verloren“ gewinnt das eigene noch.
 func test_the_first_of_both_counts() -> void:
 	for own_first: bool in [true, false]:
 		_start()
@@ -290,9 +315,53 @@ func test_the_first_of_both_counts() -> void:
 		for portal: Portal in [foe, own]:
 			portal._process(290.0)
 		assert_str(_world._reported).is_equal("won" if own_first else "lost")
+		assert_bool(_hud()._foe_portal_label.visible).is_false()
 		for portal: Portal in [foe, own]:
 			portal._process(10.0)
-		assert_str(_world._reported).is_equal("won" if own_first else "lost")
+		assert_str(_world._reported).is_equal("won")
+		assert_str(_world._player._hud.end_window._text.text).is_equal("Dein Großes Portal stand fünf Minuten.")
+
+
+## Werden beide kurz nacheinander fertig, kommt trotzdem nur ein Fenster, und es nennt den richtigen Grund.
+func test_both_at_once_end_in_one_window() -> void:
+	for own_first: bool in [true, false]:
+		_start()
+		_world._last_look = 0.1
+		var portals: Array[Portal] = [_place(_own), _place(_foe)]
+		var shown: Array[String] = []
+		var window: EndWindow = _world._player._hud.end_window
+		window.visibility_changed.connect(func() -> void: shown.append(window._text.text if window.visible else "zu"))
+		if not own_first:
+			portals.reverse()
+		for portal: Portal in portals:
+			portal.start()
+		for portal: Portal in portals:
+			portal._process(300.0)
+		await await_millis(600)
+		assert_array(shown).is_equal(["Dein Großes Portal stand fünf Minuten."])
+		get_tree().paused = false
+
+
+## Gespeichert, während es am Ende aufflammt: Das Fenster kommt nach dem Laden.
+func test_the_end_is_told_after_loading_in_the_last_moment() -> void:
+	_start()
+	_world._last_look = 60.0
+	var portal: Portal = _place(_own)
+	portal.start()
+	portal._process(300.0)
+	assert_str(_world._reported).is_equal("won")
+	assert_bool(await _world.save_game()).is_true()
+	assert_bool(_world._player._hud.end_window.visible).is_false()
+	_world.free()
+	_start("normal", true)
+	_own.changed.emit()
+	assert_str(_world._player._hud.end_window._text.text).is_equal("Dein Großes Portal stand fünf Minuten.")
+	assert_bool(_world._player._hud.end_window.visible).is_true()
+	assert_bool(await _world.save_game()).is_true()
+	_world.free()
+	_start("normal", true)
+	_own.changed.emit()
+	assert_bool(_world._player._hud.end_window.visible).is_false()
 
 
 ## Gespeichert mitten in den fünf Minuten: Die Uhr läuft dort weiter, wo sie war, für beide Völker. Aus bleibt aus, geschafft bleibt geschafft.

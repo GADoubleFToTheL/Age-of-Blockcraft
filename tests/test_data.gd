@@ -735,6 +735,15 @@ func test_difficulties_data() -> void:
 				people[what] = maxi(int(people.get(what, 0)), roundi(step.get("count", 1)) * per_step)
 			assert_int(people.values().reduce(func(a: int, b: int) -> int: return a + b, 0)).override_failure_message("'%s', %s: mehr Leute im Plan als unit_limit" % [id, nation]) \
 				.is_less_equal(int(ai["unit_limit"]))
+			# Von den Soldaten bleibt die Wache daheim. Bis zum Mittelalter müssen noch welche übrig sein, die angreifen: Auf „Leicht“ kam sonst einer allein.
+			var soldiers: Dictionary = {}
+			for step: Dictionary in ai["plan"]:
+				if int(step.get("advance", 0)) == 4:
+					break
+				if step.has("train"):
+					soldiers[step["train"]] = roundi(step.get("count", 1))
+			assert_int(soldiers.values().reduce(func(a: int, b: int) -> int: return a + b, 0) - int(ai["attack"]["guard"])) \
+				.override_failure_message("'%s', %s: die Wache ist zu groß für einen Angriff" % [id, nation]).is_greater_equal(2)
 	GameSession.nation = GameSession.DEFAULT_NATION
 
 
@@ -751,6 +760,8 @@ func test_modes_data() -> void:
 		assert_bool(String(mode.get("goal", "")) in GameMode.GOALS).override_failure_message("Modus '%s': unbekanntes Ziel" % mode_id).is_true()
 		if mode["goal"] != "none":  # schon beim Wählen muss man wissen, worum es geht
 			assert_str(mode["description"]).contains("Gewonnen hast du, wenn ")
+		if mode.has("nation"):
+			assert_bool(GameData.load_json(GameData.AI_PATH)["nations"].has(mode["nation"])).override_failure_message("Modus '%s': unbekanntes Volk" % mode_id).is_true()
 		if mode["goal"] == "age":
 			assert_bool(ages.values().any(func(age: Dictionary) -> bool: return int(age["number"]) == int(mode.get("goal_age", 0)))) \
 				.override_failure_message("Modus '%s': goal_age gibt es nicht in ages.json" % mode_id).is_true()

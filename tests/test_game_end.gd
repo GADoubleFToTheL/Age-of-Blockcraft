@@ -300,12 +300,12 @@ func test_goal_none_never_ends() -> void:
 		assert_str(GameMode.outcome(NONE, false, 1, true, true, 1, 1, portals[0], portals[1])).is_empty()
 
 
-## Ein Portal, das fünf Minuten stand, zählt neben jedem Ziel. Standen beide, bleibt es bei dem, was zuerst gemeldet wurde.
+## Ein Portal, das fünf Minuten stand, zählt neben jedem Ziel. Standen beide, zählt das eigene: Wer nach „Verloren“ weiterspielt, kann noch gewinnen.
 func test_a_portal_ends_the_game_beside_every_goal() -> void:
 	for mode: Dictionary in [MAIN, ALL, AGE]:
 		assert_str(GameMode.outcome(mode, false, 5, true, true, 1, 1, true, false)).is_equal("won")
 		assert_str(GameMode.outcome(mode, false, 5, true, true, 1, 1, false, true)).is_equal("lost")
-		assert_str(GameMode.outcome(mode, false, 5, true, true, 1, 1, true, true)).is_empty()
+		assert_str(GameMode.outcome(mode, false, 5, true, true, 1, 1, true, true)).is_equal("won")
 		assert_str(GameMode.outcome(mode, true, 0, true, true, 1, 1, false, true)).is_equal("won")  # wer danach noch siegt, hat gesiegt
 		assert_str(GameMode.outcome(mode, false, 5, true, false, 1, 1, true, false)).is_equal("won")  # ein Sieg bleibt, auch ohne Lager
 
@@ -356,6 +356,7 @@ func test_a_nation_lies_over_what_all_share() -> void:
 	assert_float(falcon["attack"]["first_after"]).is_equal_approx(own["attack"]["first_after"] * harder, 0.01)
 	assert_float(falcon["attack"]["defend_radius"]).is_equal(data["attack"]["defend_radius"])
 	assert_array([falcon["name"], falcon["unit_limit"], falcon["plan"].size()]).is_equal([own["name"], data["unit_limit"], own["plan"].size()])
+	assert_str(GameData.load_game(GameData.AI_PATH, "fast")["name"]).is_equal(data["nations"]["boar"]["name"])  # die einzigen, die so früh kommen
 	GameSession.nation = "gone"
 	var unknown: Dictionary = GameData.load_game(GameData.AI_PATH)
 	GameSession.nation = GameSession.DEFAULT_NATION

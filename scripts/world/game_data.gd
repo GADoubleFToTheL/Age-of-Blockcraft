@@ -76,13 +76,15 @@ static func mode() -> Dictionary:
 ## Wie load_json, aber mit den Faktoren von Spielmodus und Schwierigkeitsgrad verrechnet (GameMode). So liest das Spiel seine
 ## Daten. Ohne Angabe gelten die gewählten; ein unbekannter Schwierigkeitsgrad ändert nichts, das ist dann „Mittel“.
 ## Beim Gegner liegt vorher über dem, was für alle gilt, was sein Volk anders macht ("nations"). Kennt diese Fassung es nicht, sind es die Eberleute.
+## Ein Modus kann das Volk festlegen ("nation"): „Schnell“ ist nach einer Viertelstunde aus, und so früh kommen nur die Eberleute.
 ## Bei den Einstellungen gilt zuletzt, was der Spieler selbst eingestellt hat (Options).
 static func load_game(path: String, mode_id: String = GameSession.mode_id, difficulty_id: String = GameSession.difficulty_id) -> Dictionary:
 	var data: Dictionary = load_json(path)
+	var mode: Dictionary = load_json(MODES_PATH).get(mode_id, {})
 	if path == AI_PATH:
-		var nation: Dictionary = data["nations"].get(GameSession.nation, data["nations"][GameSession.DEFAULT_NATION])
+		var nation: Dictionary = data["nations"].get(mode.get("nation", GameSession.nation), data["nations"][GameSession.DEFAULT_NATION])
 		nation["attack"].merge(data["attack"])
 		data.merge(nation, true)
-	for chosen: Dictionary in [load_json(MODES_PATH).get(mode_id, {}), load_json(DIFFICULTIES_PATH).get(difficulty_id, {})]:
+	for chosen: Dictionary in [mode, load_json(DIFFICULTIES_PATH).get(difficulty_id, {})]:
 		data = GameMode.scaled(path, data, chosen.get("factors", {}))
 	return Options.over(data) if path == SETTINGS_PATH else data

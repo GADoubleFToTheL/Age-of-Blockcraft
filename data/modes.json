@@ -4,6 +4,7 @@
 		"description": "Kurze Partie: Bauen, Ausbilden und Forschen gehen doppelt so schnell, der Gegner greift früher an. Gewonnen hast du, wenn du vor ihm die Bronzezeit erreichst oder sein Hauptlager zerstört ist.",
 		"goal": "age",
 		"goal_age": 2,
+		"nation": "boar",
 		"goal_text": "Ziel: Erreiche vor dem Gegner die Bronzezeit – oder zerstöre sein Hauptlager. Dort wacht sein Anführer.",
 		"factors": {
 			"build_time": 0.5,
