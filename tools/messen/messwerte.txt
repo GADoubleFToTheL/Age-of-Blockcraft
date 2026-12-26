@@ -638,16 +638,22 @@ Eberleute, Welt 1, 70 min:	15,0 23,2 36,0 64,6; 20:4 25:5 29:8 34:10 38:12 43:12
   Ritter 49, zweiter 69. Davor standen beide hinter den Schwertern im Plan, und bis Minute 75 kam kein Ritter
 Falkenleute, Welt 3, 66 min, wie im Projekt:	15,0 23,7 36,0, auf 5 fehlten in Minute 65 noch 12 Eisen; 26:5 31:7 36:9 41:11 50:13 58:14 63:9; 27 Schleuderer, 18 Bogen,
   3 Armbrust, 20 Keulen: 71 % Schützen
-Köhlerleute, Welt 2, 66 min, wie im Projekt:	15,0 25,7 33,0 47,0; 30:4 36:5 41:5 47:5 52:9 62:9; 22 Keulen, 7 Speere, 8 Pistolen. In beiden Angriffen der Pulverzeit
-  sind vier von neun Pistolenschützen
+Köhlerleute, Welt 2, 66 min, wie im Projekt:	15,0 26,1 33,0 47,0; 30:4 36:6 41:6 47:6 53:10 62:10; 23 Keulen, 11 Speere, 8 Pistolen. In beiden Angriffen der Pulverzeit
+  sind vier von zehn Pistolenschützen
+Köhlerleute, Welt 1, 66 min, wie im Projekt:	15,0 24,4 33,0 47,0; 30:4 36:6 41:6 47:6 52:10 60:10; ebenso
 Davor: Falkenleute, Welt 1, 70 min, im Plan erst vier weitere Keulen, dann die Schleuderer:	15,0 23,7 36,9 69,4; 26:5 31:7 36:9 46:11 55:11 60:11 65:8; 24 Keulen, 22 Schleuderer,
   15 Bogen, 1 Armbrust. Im ersten Angriff vier Keulen und ein Schleuderer, denn die Ältesten ziehen zuerst los. Seitdem kommen die Schleuderer im Plan vorher
 Davor: Köhlerleute, Welt 1, 70 min, „Schreiber“, die Ältesten ziehen los:	15,0 26,0 33,5 47,0; 31:4 37:5 42:5 48:5 55:9 60:9 66:9; 28 Keulen, 12 Speere, 6 Pistolen. Die ersten vier
   Pistolenschützen hielten in Minute 55 Wache, und nach 70 Minuten lagen 915 Punkte da, während Eisen fehlte. Seitdem ziehen die Neuesten los, und es gibt „Vorarbeiter“
-## Eisen: heimgebracht von Minute 45 bis zum Ende des Laufs, und um wie viel der offene Rest im Plan vor dem Portal dabei sank (ohne die 60 fürs Portal selbst)
-Eberleute 125 in 25 min, offen 238 / 207. Falkenleute 103 in 20 min, offen 221 / 233. Köhlerleute 80 in 20 min, offen 354 / 314
-Der Unterschied ist Ersatz für Gefallene, denn hier wird jeder Angriff ganz besiegt. „Dauerfeuer“ steht bei den Köhlerleuten hinter den ersten vier
-  Pistolenschützen (24 Eisen) und kam darum nie an die Reihe
+Davor: Köhlerleute mit vier Wachen statt drei, 66 min:	Welt 2 30:4 36:5 41:5 47:5 52:9 62:9, Welt 1 30:2 36:5 41:5 47:5 52:9 58:9 64:9, Welt 2 mit „Schreiber“ 30:3 36:5 41:5
+  47:5 53:9 59:9. Zum ersten Angriff hat er sechs Keulenkämpfer, für Speere reicht die Bronze oft erst danach: Blieben vier daheim, kamen manchmal nur zwei
+Köhlerleute, „Vorarbeiter“ gegen „Schreiber“, heimgebrachtes Eisenerz von Minute 25 bis 65:	Welt 1 277 und 257 gegen 215, Welt 2 226 und 224 gegen 248. Im Mittel 6 % mehr, aber nicht
+  in jeder Welt, also nicht nachgewiesen. Ungenutzte Punkte in Minute 65: 352 bis 379 gegen 745 und 771
+## Eisen: heimgebrachtes Erz von Minute 45 bis zum Ende des Laufs (zwei Erz geben ein Eisen), und wie viel Eisen der Plan vor dem Portal am Anfang und am Ende
+## dieser Zeit noch braucht (dazu 60 fürs Portal selbst)
+Eberleute 125 Erz in 25 min, offen 238 / 207 Eisen. Falkenleute 103 in 20 min, offen 221 / 233. Köhlerleute 73 in 20 min, offen 354 / 314 (Welt 1: 104, offen 354 / 296)
+Der Rest ist Ersatz für Gefallene, denn hier wird jeder Angriff ganz besiegt. „Dauerfeuer“ steht bei den Köhlerleuten hinter den ersten vier
+  Pistolenschützen (24 Eisen): Sobald die vier fertig sind, zieht der Trupp los und fällt, und sie sind wieder zuerst dran. So kommt nie ein Maschinengewehr
 ## kampf.gd SAAT=1, je drei Kämpfe: der erste Angriff auf „Mittel“ gegen jede Klasse (Sieg, Rest vom Leben der Figur). Stufe 3 und Steinschwert, „Bronze“ = Stufe 4 und
 ## Bronzeschwert, „Rüstung“ = dazu Bronzerüstung. Eberleute und Köhlerleute: 4 Keulen. Falkenleute: 2 Keulen und 3 Schleuderer
 4 Keulen, allein:	Krieger 100 %, 20 %; Baumeister 0 %; Heiler 100 %, 64 %; Magier 100 %, 42 % (weicht er aus 78 %); Schütze 100 %, 44 % (weicht er aus 93 %)

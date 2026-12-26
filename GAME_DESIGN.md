@@ -657,7 +657,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 | Art | kommen früh und kämpfen von nah | Schützen und Türme | lange ruhig, dann Schusswaffen |
 | Was dagegen hilft | Türme und Schützen | Rüstung und schnelle Leute | früh angreifen oder sich rüsten |
 | Erster Angriff auf „Mittel“ | 20 min, 4 Leute | 26 min, 5 Leute | 30 min, 4 Leute |
-| Größer um, Pause, Wache daheim | 2, 4 min, 3 | 2, 4:20 min, 4 | 3, 5 min, 4 |
+| Größer um, Pause, Wache daheim | 2, 4 min, 3 | 2, 4:20 min, 4 | 3, 5 min, 3 |
 | Es ziehen los | die ältesten Soldaten | die ältesten Soldaten | die ältesten, in der Pulverzeit die neuesten |
 | Soldaten am Ende (höchstens) | 12 Keulen, 6 Speere, 5 Schwerter, 4 Ritter, 3 Raketen | 8 Bögen, 7 Armbrüste, 5 Schleudern, 4 Keulen, 3 Maschinengewehre, 2 Ritter | 8 Pistolen, 6 Keulen, 5 Maschinengewehre, 4 Raketen, 4 Ritter, 3 Speere |
 | Türme | 2 Wachtürme, Burg | 4 Wachtürme, Burg | 1 Wachturm, Burg |
@@ -667,8 +667,8 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - Gemessen auf „Mittel“ (Modus Normal, Angreifer jedes Mal besiegt; Minute: Angreifer):
   - Eberleute 20: 4, 25: 5, 29: 8, 34: 10, 38: 12, 43: 12, 51: 16, 58: 14, 63: 13. Zwei von drei sind Keulenkämpfer, der erste Ritter kommt in Minute 51.
   - Falkenleute 26: 5, 31: 7, 36: 9, 41: 11, 50: 13, 58: 14, 63: 9. Sieben von zehn sind Schützen: erst Schleuderer, ab Minute 36 Bogen, ab 58 Armbrust.
-  - Köhlerleute 30: 4, 36: 5, 41: 5, 47: 5, 52: 9, 62: 9. Bis Minute 47 Keulen und Speere, danach sind vier von neun Pistolenschützen.
-  - Das Eisen bremst alle drei (20 bis 25 je fünf Minuten), und das meiste davon ersetzt Gefallene. Wer Angriffe ganz besiegt, sieht darum bis Minute 66 bei
+  - Köhlerleute 30: 4, 36: 6, 41: 6, 47: 6, 53: 10, 62: 10. Bis Minute 47 Keulen und Speere, danach sind vier von zehn Pistolenschützen.
+  - Das Eisen bremst alle drei (9 bis 13 je fünf Minuten), und ein großer Teil davon ersetzt Gefallene. Wer Angriffe ganz besiegt, sieht darum bis Minute 66 bei
     keinem ein Maschinengewehr.
 - Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch der Lebensbalken (`"color"`): Kohlschwarz wäre dort nachts nicht zu sehen. Das
   sichere Zeichen für einen Gegner bleibt das weiße Dreieck. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie das Blau des Spielers.

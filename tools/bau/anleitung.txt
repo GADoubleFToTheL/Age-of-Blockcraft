@@ -668,13 +668,13 @@ hängt am Volk nebenan. So war es beim Messen im Modus "Normal" auf Stufe
   nach 58 Minuten   14, dabei 2 Armbrustschützen
   KÖHLERLEUTE
   nach 30 Minuten   4 Keulenkämpfer
-  nach 41 Minuten   5, dabei 2 Speerträger
-  nach 52 Minuten   9, dabei die ersten 4 Pistolenschützen
+  nach 36 Minuten   6, dabei 2 Speerträger
+  nach 53 Minuten   10, dabei die ersten 4 Pistolenschützen
 Dazwischen kommt etwa alle fünf Minuten ein Angriff, später seltener.
 - Vorher greift er auf dieser Stufe nicht an.
 - Er bekommt nichts geschenkt.
 - Mindestens drei seiner Soldaten bleiben immer als Wache daheim (bei den
-  Falken- und Köhlerleuten vier), dazu sein Anführer.
+  Falkenleuten vier), dazu sein Anführer.
 - SO HÄLTST DU AUF "MITTEL" STAND (Probekämpfe, vom Computer gespielt):
   * Den ersten Angriff der Eber- und Köhlerleute schafft jede Klasse allein.
     Nur der Baumeister braucht dafür zwei eigene Keulenkämpfer.
