@@ -247,6 +247,20 @@ func test_the_cannon_leaves_out_whoever_stands_too_close() -> void:
 	assert_float(far.health).is_less(25.0)
 
 
+## Steht die eigene Burg davor, schießt er lieber auf den, der frei steht, auch wenn er weiter weg ist. Ist sonst keiner da, schießt er trotzdem.
+func test_the_cannon_prefers_whoever_is_not_behind_an_own_house() -> void:
+	var tower: Building = _cannon()
+	_building(_village, "castle", {"size": [6, 5, 5], "health": 2500.0}, Vector3i(-2, 0, 4))
+	var behind: Villager = _attacker(Vector3(0.5, 0, 12))
+	var open: Villager = _attacker(Vector3(-15, 0, 0.5))
+	assert_int(_watch(tower, 5.0).size()).is_equal(1)
+	assert_float(behind.health).is_equal(40.0)
+	assert_float(open.health).is_less(40.0)
+	open.take_damage(999.0)
+	_watch(tower, 5.0)
+	assert_float(behind.health).is_less(40.0)
+
+
 ## Laufen zwei um den Turm, ist ständig ein anderer der Nächste. Das Rohr bleibt bei dem, zu dem es sich dreht, statt nur hin und her zu schwenken.
 func test_the_barrel_keeps_its_target_while_it_turns() -> void:
 	var tower: Building = _cannon()

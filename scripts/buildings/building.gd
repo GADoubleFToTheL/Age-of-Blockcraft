@@ -458,8 +458,11 @@ func tick_tower(delta: float, world: WorldAccess) -> void:
 	var foes: Array[Node3D] = Combat.targets_of(village.enemies, false).filter(func(foe: Node3D) -> bool:
 		return Combat.is_alive(foe) and covers(foe) and Combat.has_sight(world, eye, Combat.box_of(foe).get_center()))
 	var least: float = float(data.get("min_range", 0.0))
-	# Zuerst der, auf den sich das Rohr eben gedreht hat: Sonst drehte es zwischen zweien, die umeinander laufen, nur hin und her.
+	# Zuerst der, auf den sich das Rohr eben gedreht hat: Sonst drehte es zwischen zweien, die umeinander laufen, nur hin und her. Dann wer frei steht:
+	# Hinter der eigenen Burg flöge die Kugel sichtbar durch ihre Mauern.
 	var target: Node3D = Combat.nearest(foes.filter(func(foe: Node3D) -> bool: return foe.get_instance_id() == _turns_to), global_position, INF, least)
+	if target == null:
+		target = Combat.nearest(foes.filter(_is_in_the_open.bind(eye)), global_position, INF, least)
 	if target == null:
 		target = Combat.nearest(foes, global_position, INF, least)
 	_turns_to = 0
@@ -479,6 +482,12 @@ func tick_tower(delta: float, world: WorldAccess) -> void:
 	if ranged.has("flash"):
 		MuzzleFlash.fire(_muzzle, Vector3.ZERO, float(ranged["flash"]))
 		Effects.smoke(_muzzle.global_position, -_muzzle.global_basis.z)
+
+
+## Steht auf der geraden Linie von eye zu foe kein anderes Haus des eigenen Dorfes?
+func _is_in_the_open(foe: Node3D, eye: Vector3) -> bool:
+	var goal: Vector3 = Combat.box_of(foe).get_center()
+	return village.buildings.all(func(house: Building) -> bool: return house == self or house.get_aim_aabb().intersects_segment(eye, goal) == null)
 
 
 ## Dreht das Rohr und mit ihm die Mündung in diese Richtung (Bogenmaß, 0 = nach vorn).
