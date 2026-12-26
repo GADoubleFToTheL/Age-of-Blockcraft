@@ -43,7 +43,8 @@
 					"copper_ore",
 					"tin_ore",
 					"iron_ore",
-					"sulfur_ore"
+					"sulfur_ore",
+					"crystal_ore"
 				]
 			}
 		}

@@ -162,44 +162,113 @@ func test_soldier_at_a_building_fights_back_first() -> void:
 	village.enemies.clear()
 
 
-## Läuft jemand weg, den er von selbst angriff, kehrt er nach zwei Sichtweiten um und greift unterwegs nur an, wer ihn trifft.
-## Schickt ihn der Spieler, gibt es keine Grenze.
+## Läuft jemand weg, den er von selbst angriff, kehrt er nach zwei Sichtweiten um. Derselbe lockt ihn nicht gleich noch einmal, außer er trifft
+## ihn. Auch nach einem Sieg geht er auf seinen Platz zurück: Sonst zögen ihn fünf nacheinander Stück für Stück davon.
 func test_a_guard_does_not_chase_across_the_whole_land() -> void:
 	var village := Village.new(5)
 	var enemy := Village.new(5)
 	village.enemies = [enemy]
 	var guard: Villager = _unit(village, FIGHTER, Vector3(2, 0, 0), WallWorld.new(auto_free(VoxelTerrain.new())))
 	var runaway: Villager = _unit(enemy, ARCHER, Vector3(12, 0, 0))
-	var chase := func(x: float) -> void:
-		guard.global_position = Vector3(x, 0, 0)
-		runaway.global_position = Vector3(x + 5.0, 0, 0)
-		guard._physics_process(0.01)
 	guard._look_out()
-	chase.call(25.0)
+	_run_to(guard, runaway, Vector3(25, 0, 0))
 	assert_object(guard.foe()).is_same(runaway)
-	chase.call(27.0)
+	_run_to(guard, runaway, Vector3(27, 0, 0))
 	assert_object(guard.foe()).is_null()
 	assert_vector(guard._goal).is_equal(Vector3(2, 0, 0))
 	guard._look_out()
 	assert_object(guard.foe()).is_null()
+	guard.global_position.x = 20.0
 	guard.take_damage(1.0, runaway)
 	assert_object(guard.foe()).is_same(runaway)
 	runaway.take_damage(999.0)
 	guard._physics_process(0.01)
-	assert_bool(guard.is_idle()).is_true()
-	var hut: Building = _hut(enemy, Vector3i(30, 0, 0))  # von einem Haus weggelockt: Er geht dorthin zurück
-	var lure: Villager = _unit(enemy, ARCHER, Vector3(36, 0, 0))
-	guard.order_attack(hut)
+	assert_vector(guard._goal).is_equal(Vector3(2, 0, 0))
+	assert_bool(guard.is_idle()).is_false()
+	var next: Villager = _unit(enemy, ARCHER, Vector3(25, 0, 0))
 	guard._look_out()
-	assert_object(guard.foe()).is_same(lure)
-	guard.global_position.x = 60.0
-	lure.global_position.x = 66.0
+	assert_object(guard.foe()).is_same(next)  # auf dem Rückweg hält er Ausschau, die Grenze zählt weiter von seinem Platz
+	_run_to(guard, next, Vector3(27, 0, 0))
+	assert_object(guard.foe()).is_null()
+	guard.global_position = Vector3(2.2, 0, 0)
 	guard._physics_process(0.01)
-	assert_object(guard.foe()).is_same(hut)
-	guard.order_attack(lure)
-	guard.global_position.x = 200.0
-	guard._physics_process(0.01)
-	assert_object(guard.foe()).is_same(lure)
+	assert_bool(guard.is_idle()).is_true()
+	village.enemies.clear()
+
+
+## Beide laufen nach x, der Flüchtende ein Stück voraus. Dann denkt der Verfolger.
+func _run_to(soldier: Villager, runaway: Villager, to: Vector3) -> void:
+	soldier.global_position = to
+	runaway.global_position = to + Vector3(5, 0, 0)
+	soldier._physics_process(0.01)
+
+
+## Wer vorrückt, folgt, baut oder ein Haus angreift, läuft genauso wenig hinterher und macht danach dort weiter. Schickt ihn der Spieler auf
+## jemanden, gibt es keine Grenze.
+func test_whoever_lets_go_carries_on_with_his_task() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var world := WallWorld.new(auto_free(VoxelTerrain.new()))
+	var runaway: Villager = _unit(enemy, ARCHER, Vector3(8, 0, 0))
+	var lured := func(order: Callable) -> Villager:  # schickt einen los, lockt ihn fort, bis er umkehrt, und sieht nach, ob derselbe noch einmal lockt
+		runaway.global_position = Vector3(8, 0, 0)
+		var soldier: Villager = _unit(village, FIGHTER, Vector3.ZERO, world)
+		order.call(soldier)
+		if soldier.building_site() == null:
+			soldier._look_out()
+		else:
+			soldier.take_damage(1.0, runaway)  # wer baut, hält keine Ausschau
+		assert_object(soldier.foe()).is_same(runaway)
+		_run_to(soldier, runaway, Vector3(23, 0, 0))
+		assert_object(soldier.foe()).is_same(runaway)
+		_run_to(soldier, runaway, Vector3(25, 0, 0))
+		assert_object(soldier.foe()).is_not_same(runaway)
+		soldier._look_out()
+		assert_object(soldier.foe()).is_not_same(runaway)
+		return soldier
+	var ahead := Vector3(0, 0, 9)
+	assert_vector(lured.call(func(soldier: Villager) -> void: soldier.order_advance(ahead))._goal).is_equal(ahead)
+	assert_bool(lured.call(func(soldier: Villager) -> void: soldier.order_follow(auto_free(Node3D.new()))).is_following()).is_true()
+	var hut: Building = _hut(enemy, Vector3i(1, 0, 2))
+	assert_object(lured.call(func(soldier: Villager) -> void: soldier.order_attack(hut)).foe()).is_same(hut)
+	enemy.buildings.clear()
+	var site: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(site)
+	site.setup("hut", {"size": [3, 3, 3], "health": 200.0, "build_time": 5.0}, Vector3i(1, 0, -4), true, village)
+	var builder: Villager = lured.call(func(soldier: Villager) -> void: soldier.order_build(site))
+	assert_object(builder.building_site()).is_same(site)
+	assert_vector(builder._goal).is_equal(site.get_aabb().get_center())
+	builder.order_attack(runaway)
+	_run_to(builder, runaway, Vector3(200, 0, 0))
+	assert_object(builder.foe()).is_same(runaway)
+	var scout: Villager = _unit(village, FIGHTER, Vector3.ZERO, world)  # flieht jemand in seine Richtung, geht er ohnehin dorthin
+	scout.order_advance(Vector3(90, 0, 0))
+	runaway.global_position = Vector3(8, 0, 0)
+	for x: float in range(0, 60, 5):
+		scout._look_out()
+		_run_to(scout, runaway, Vector3(x, 0, 0))
+	assert_object(scout.foe()).is_same(runaway)
+	village.enemies.clear()
+
+
+## Wer nicht zu seinem Gegner kommt (z. B. oben auf einer Mauer), behält ihn nur, solange er ihn sieht. Sonst wartete er auf ihn, während andere
+## neben ihm angreifen. Ein Befehl gilt weiter.
+func test_whoever_is_stuck_forgets_a_foe_out_of_sight() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var guard: Villager = _unit(village, FIGHTER, Vector3.ZERO, WallWorld.new(auto_free(VoxelTerrain.new())))
+	var runaway: Villager = _unit(enemy, ARCHER, Vector3(8, 0, 0))
+	guard._look_out()
+	guard._give_up()
+	assert_object(guard.foe()).is_same(runaway)
+	runaway.global_position.x = 20.0
+	guard._give_up()
+	assert_object(guard.foe()).is_null()
+	guard.order_attack(runaway)
+	guard._give_up()
+	assert_object(guard.foe()).is_same(runaway)
 	village.enemies.clear()
 
 

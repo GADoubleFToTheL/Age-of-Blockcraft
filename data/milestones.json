@@ -276,5 +276,14 @@
 			"count": 3
 		},
 		"points": 25
+	},
+	"great_portal": {
+		"name": "Das Große Portal",
+		"description": "Schalte es ein und halte es fünf Minuten.",
+		"group": "Kampf und Magie",
+		"trigger": {
+			"type": "portal"
+		},
+		"points": 50
 	}
 }

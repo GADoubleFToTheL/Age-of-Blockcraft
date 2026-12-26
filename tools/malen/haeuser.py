@@ -1234,8 +1234,101 @@ def camp(h):
     h.gedreht((-0.36, 0, 1.24), [(0.10, 0), (0.12, 0.10), (0.09, 0.16)], 7, "lehm", kante=50, kappen=(None, "kohle"), farbe=v3(0.90, 0.70, 0.62))
 
 
+def old_portal(h):
+    """Altes Portal: derselbe Steinring wie great_portal (gleiche Linien, gleiche Zeichen), vor langer Zeit zerbrochen und tot. Das große Horn greift noch über die Lücke, das andere ist auf halber Höhe gebrochen, sein oberes Stück liegt davor im Boden.
+    Kristalle erloschen oder abgeschlagen, Moos auf allem, was nach oben zeigt, Ranken am Horn. Nichts leuchtet, nichts trägt Volksfarbe. Unter dem Ring und vorn rechts ist Platz für das Teil camp (in data/world.json).
+    Man sieht den Ring von hinten (am Ende halb gedreht): So steht das große Horn links, und der Rauch vom Feuer rechts steigt durch die Lücke, statt es zu verdecken. Darum heißt bis dahin „vorn“ minus z."""
+    r = h.r; h.grund = (3.5, 3.5); mitte = v3(0, -0.2, -2.2); q = np.radians(np.arange(8) * 45 + 22.5); bruch = v3(1, 0.97, 0.90); MOOS = (v3(0.43, 0.66, 0.34), v3(0.58, 0.84, 0.44), v3(0.78, 1.0, 0.58))
+    fx, fy, fw, fh, px = FELDER["fels"]; tx, ty, tw, th, _ = FELDER["tuch"]
+
+    def linie(punkte, dicken, n): W = weich(punkte, n) + mitte; L = eins(np.gradient(W, axis=0)); X = eins(np.cross(L, (0, 0, 1))); return W, np.interp(np.linspace(0, 1, n + 1), np.linspace(0, 1, 6), dicken), X, np.cross(X, L), L
+    rechts = linie([(2.42, 0.10, 0.12), (2.90, 1.20, 0.10), (2.96, 2.60, 0.04), (2.52, 3.98, -0.04), (1.52, 5.12, -0.12), (0.18, 5.72, -0.20)], (0.66, 0.54, 0.49, 0.42, 0.30, 0.07), 11)
+    links = linie([(-2.42, 0.10, -0.10), (-2.92, 1.30, -0.06), (-2.90, 2.70, 0.02), (-2.36, 3.96, 0.10), (-1.46, 4.76, 0.18), (-0.66, 5.06, 0.24)], (0.70, 0.56, 0.50, 0.42, 0.30, 0.09), 10)
+
+    def bruchstelle(R, l):  # rauer Bruch in den Ring R, zeigt nach l
+        c = R.mean(0); I = c + (R[::2] - c) * 0.52 + l * r.uniform(-0.16, 0.07, 4)[:, None]; P = np.concatenate([R, I]); F = [f for j in range(4) for f in ((2 * j, 2 * j + 1, 8 + j), (2 * j + 1, (2 * j + 2) % 8, 8 + (j + 1) % 4), (2 * j + 1, 8 + (j + 1) % 4, 8 + j))] + [(8, 9, 10), (8, 10, 11)]
+        a, b, _ = rahmen(l); T = np.stack([(P - c) @ a, (P - c) @ b], 1) * px * 0.6 + [fx + 150, fy + 96]; F = np.array(F); F = F if np.cross(P[1] - P[0], P[8] - P[0]) @ l > 0 else F[:, ::-1]; h.netz(P, F, T[F], "haus", 15, bruch)
+
+    def steine(horn, von, bis, unten=None, oben=None):  # die Steine von bis bis - 1 eines Horns; unten, oben: so weit ragen die acht Ecken an einem Bruch vor
+        W, d, X, Z, L = horn
+        for i in range(von, bis):
+            k = 1 + r.normal(0, 0.045, 8); k[r.integers(8)] *= 0.87; ring = lambda j, f, vor=np.zeros(8): W[j] + (COS(q) * d[j] * f * k)[:, None] * X[j] + (SIN(q) * d[j] * f * k)[:, None] * Z[j] + vor[:, None] * L[j]
+            a, b = i == von and unten is not None, i == bis - 1 and oben is not None; A, B = ring(i, 1.07, -unten if a else np.zeros(8)), ring(i + 1, 0.97, oben if b else np.zeros(8))
+            h.loft([A, B], "fels", "u", kappen=(None if a else "fels", None if b else "fels"), kante=22, strecken=(1, 0), farbe=np.clip(v3(0.83, 0.81, 0.82) * (1 + r.normal() * 0.08) * (1 + v3(0.05, 0.0, -0.09) * r.normal()), 0, 1))
+            if a: bruchstelle(A, -L[i])
+            if b: bruchstelle(B, L[i + 1])
+
+    def zeichen(horn, i, nr, seiten=(1, -1)):  # dieselben Kerben wie am Großen Portal, nur dunkel
+        W, d, X, Z, L = horn; m = zug(W[i], W[i + 1], 0.5); a = 0.5 * (d[i] * 1.07 + d[i + 1] * 0.97) * 0.945
+        for s in seiten: kerben(h, np.array(RUNEN[nr]) * 0.19 * d[i] / 0.5, 0.0115, lambda u, v, luft: m + Z[i] * s * (a + luft + 0.03) + X[i] * u * s + L[i] * v); h.stuecke.pop()
+
+    def riss(horn, i, zug_, s=1):  # dunkler Sprung quer über mehrere Kanten eines Steins: Streckenzug (u, v) auf der Fläche nach vorn (s = 1) oder hinten
+        W, d, X, Z, L = horn; m = zug(W[i], W[i + 1], 0.5); a = 0.5 * (d[i] * 1.07 + d[i + 1] * 0.97) * 0.945; z = np.array(zug_, float); kerben(h, np.concatenate([z[:-1], z[1:]], 1), 0.011, lambda u, v, luft: m + Z[i] * s * (a + luft + 0.028) + X[i] * u * s + L[i] * v); h.stuecke.pop()
+
+    def moos(horn, von, bis, hoch=0.06, auf=OBEN, ton=1, offen=0.28):  # Decke auf allem, was am Horn nach oben zeigt, die Ränder stecken im Stein
+        W, d, X, Z, L = horn; n = max(4, round((bis - von) * 2.4)); R = []; w = np.linspace(-PI, PI, 145)
+        for i, t in enumerate(np.linspace(von, bis, n)):
+            an = lambda A: np.array([np.interp(t, np.arange(len(W)), A[:, j]) for j in range(3)]); x, z, dd = an(X), an(Z), np.interp(t, np.arange(len(W)), d); hell = COS(w) * (x @ auf) + SIN(w) * (z @ auf); m = w[hell.argmax()]; breit = (hell > offen).sum() / 144 * PI * (0.35 if i in (0, n - 1) else r.uniform(0.72, 1.05)); e = m + breit * np.array([-1, -0.62, 0.05 + r.normal() * 0.08, 0.60, 1])
+            eck = COS(PI / 8) / COS((e + PI / 8) % (PI / 4) - PI / 8); dick = np.array([0, 0.75, 1, 0.8, 0]) * hoch * (0.3 if i in (0, n - 1) else r.uniform(0.7, 1.3)); s = dd * eck * np.array([0.92, 1.05, 1.06, 1.05, 0.92]) + dick; R.append(an(W) + (COS(e) * s)[:, None] * x + (SIN(e) * s)[:, None] * z)
+        h.loft(R, "fell", "v", zu=False, strecken=(0.05, 0.95), kante=80, farbe=np.clip(MOOS[ton] * r.uniform(0.92, 1.08), 0, 1))
+
+    def moosfuss(horn, hoch, wo, ton):  # vom Boden aus, bei Winkel wo am höchsten; der obere Rand steckt im Stein
+        W, d, X, Z, L = horn; w = np.arange(18) * PI / 9; k = hoch * (0.35 + 0.65 * (0.5 + 0.5 * COS(w - np.radians(wo)))) * np.where(np.arange(18) % 2, r.uniform(0.8, 1.2, 18), r.uniform(0.35, 0.7, 18)); R = []
+        for t, s in ((0.0, 1.20), (0.55, 1.15), (1.0, 0.93)): y = k * t; i = np.interp(y, W[:, 1], np.arange(len(W))); R.append(np.stack([np.interp(i, np.arange(len(W)), W[:, 0]) + COS(w) * np.interp(i, np.arange(len(W)), d) * s, y - 0.03, np.interp(i, np.arange(len(W)), W[:, 2]) + SIN(w) * np.interp(i, np.arange(len(W)), d) * s], 1))
+        h.loft(R, "fell", "u", kante=80, strecken=(1, 0), farbe=MOOS[ton])
+
+    def polster(x, z, breit, hoch, tief, ton=1): h.brocken((x, hoch * 0.30, z), (breit, hoch, tief), 7, feld="fell", farbe=MOOS[ton])  # Moospolster am Boden
+
+    blaetter = []
+    def blatt(p, hin, oben, g, ton):  # gefaltet, von beiden Seiten zu sehen
+        a = eins(hin); s = eins(np.cross(a, oben)); n = np.cross(s, a); blaetter.append((ton, [p, p + a * 0.42 * g + s * 0.40 * g + n * 0.10 * g, p + a * g - n * 0.16 * g, p + a * 0.42 * g - s * 0.40 * g + n * 0.10 * g]))
+
+    def ranke(punkte, stufen, dick, gross):  # Stängel mit Blättern links und rechts
+        P = weich(punkte, stufen); grat(h, P, dick, dick * 0.5, "rinde", 4, (None, None)); h.stuecke[-1]["C"] = h.stuecke[-1]["C"] * v3(0.62, 0.66, 0.46); L = eins(np.gradient(P, axis=0))
+        for i in range(1, len(P)):
+            for s in (-1, 1):
+                if r.random() < 0.18: continue
+                aus = eins(np.cross(L[i], (0, 0, 1)) * s + v3(0, 0, r.normal() * 0.6 + 0.3)); blatt(P[i] + aus * dick + L[i] * r.uniform(-0.05, 0.05), aus + L[i] * r.uniform(0.3, 0.9), v3(r.normal() * 0.4, 0.5, 1), gross * r.uniform(0.75, 1.25) * (1.25 - 0.55 * i / len(P)), int(r.integers(3)))
+
+    def kristallrest(fuss, spitze, dick, ganz):  # erloschen; ganz: so viel steht noch, darüber schräg abgeschlagen
+        fuss, spitze = np.asarray(fuss, float) + mitte, np.asarray(spitze, float) + mitte; kx, ky, kw, kh, _ = FELDER["kristall"]; ex, ey, ew, eh, _ = FELDER["eisen"]; tot = v3(0.60, 0.94, 1.0); auf = lambda s: s.update(uv=(s["uv"] - [kx, ky]) / [kw, kh] * [ew * 0.5, eh] + [ex, ey])  # kristall() rechnet mit dem leuchtenden Feld, hier kommt stumpfes Eisenblau darauf
+        if ganz >= 1: kristall(h, fuss, spitze, dick, bauch=0.72); s = h.stuecke[-1]; s["stoff"] = 0; s["C"] = s["C"] * tot; auf(s); return
+        x, y, l = rahmen(spitze - fuss); w = np.arange(6) * PI / 3 + r.random(); lang = np.sqrt(((spitze - fuss) ** 2).sum()) * ganz; k = 1 + r.normal(0, 0.10, 6); schief = (COS(w - r.random() * 6.28) * 0.8 + r.normal(0, 0.22, 6)) * dick; R = np.array([fuss + l * t * lang + l * (schief * (t == 1))[:, None] + (COS(w) * dick * s * k)[:, None] * x + (SIN(w) * dick * s * k)[:, None] * y for t, s in ((0, 0.6), (1, 0.95))])
+        u = kx + 4 + r.permutation(6) / 6 * (kw - 8); lo = np.stack([np.stack([u, np.full(6, ky + kh * v)], -1) for v in (0.95, 0.35)]); h.loft(R, "kristall", uv=(lo, lo + [(kw - 8) / 6 * 0.9, 0]), kante=12, farbe=tot); auf(h.stuecke[-1])
+        F = np.array([(0, 1, 2), (0, 2, 3), (0, 3, 5), (3, 4, 5)]); P = R[1]; F = F if np.cross(P[1] - P[0], P[3] - P[0]) @ l > 0 else F[:, ::-1]; h.netz(P, F, np.array([(tx + tw * 0.62 + a, ty + th * 0.4 + b) for a, b in ((0, 0), (20, 0), (30, 16), (20, 30), (0, 30), (-8, 16))])[F], "haus", 5, v3(0.52, 0.66, 0.72))
+    def am(horn, t, dreh, lang, dick, kipp, ganz): W, d, X, Z, L = horn; i = int(t * (len(W) - 1)); a = np.radians(dreh); raus = X[i] * COS(a) + Z[i] * SIN(a); b = W[i] + raus * d[i] * 0.72 - mitte; kristallrest(b, b + eins(raus + L[i] * kipp) * lang, dick, ganz)
+
+    # Platte: dieselben acht Steine, verkantet und abgesackt
+    for x0, x1, (h0, k0), (h1, k1) in ((-3.44, -1.76, (0.05, 5), (0.10, -7)), (-1.74, 0.02, (0.05, 1), (0.035, -1)), (0.04, 1.80, (0.04, -1), (0.055, 1)), (1.82, 3.44, (0.06, -4), (0.08, 5))):
+        for z0, z1, hoch, kipp in ((-3.44, -2.24, h0, k0), (-2.20, -1.04, h1, k1)): a, b = np.radians(kipp), np.radians(kipp * 0.6); h.quader(((x0 + x1) / 2, hoch - 0.12, (z0 + z1) / 2), (x1 - x0 - 0.04, 0.24, z1 - z0 - 0.03), achsen=[(COS(a), SIN(a), 0), (-SIN(a), COS(a), 0), (0, SIN(b), COS(b))], feld="fels", fase=0.05, uneben=0.10, ohne="u", farbe=np.clip(v3(0.84, 0.83, 0.86) * (1 + r.normal() * 0.07), 0, 1))
+    # Großes Horn: steht noch, ein Stein ist verrutscht
+    ring = len(h.stuecke)
+    steine(rechts, 0, 6); von = len(h.stuecke); steine(rechts, 6, 7); c = rechts[0][6]; stellen(h, von, -c); stellen(h, von, c + v3(0.05, 0.01, -0.07), um_y=9, um_x=4); steine(rechts, 7, 11); [zeichen(rechts, i, nr) for nr, i in enumerate((2, 4, 7))]; riss(rechts, 3, [(0.15, 0.30), (0.05, 0.16), (0.11, 0.02), (-0.04, -0.12), (0.02, -0.30)], -1); riss(rechts, 5, [(-0.12, 0.28), (-0.02, 0.10), (-0.10, -0.04), (0.03, -0.26)])
+    moos(rechts, 4.6, 10.6, 0.07); moosfuss(rechts, 0.55, 60, 1)
+    # Das andere: auf halber Höhe gebrochen, der Bruch fällt nach vorn ab
+    von = len(h.stuecke); steine(links, 0, 6, oben=np.array([0.30, 0.12, 0.34, 0.10, -0.24, -0.10, -0.26, -0.02])); [zeichen(links, i, 3 + nr) for nr, i in enumerate((2, 4))]; riss(links, 5, [(0.10, 0.12), (0.00, 0.02), (0.07, -0.12), (-0.06, -0.24), (-0.03, -0.34)], -1); riss(links, 3, [(0.10, 0.30), (0.0, 0.12), (0.08, -0.06), (-0.05, -0.28)]); am(links, 0.36, -160, 0.88, 0.19, 1.6, 1); moosfuss(links, 0.75, -150, 1); fuss = links[0][0]; stellen(h, von, -fuss); stellen(h, von, fuss + v3(0.19, -0.04, 0), um_z=4.5, um_x=-2)
+    # Das abgebrochene Stück: drei Steine mit dem dritten Zeichen, dahinter die Spitze. Es liegt so da, wie es gefallen ist
+    a0 = len(h.stuecke)
+    for a, b, unten, oben, nach, dreh in ((6, 9, np.array([0.0, 0.2, 0.1, -0.1, 0.1, 0.0, 0.2, 0.1]), np.array([0.1, -0.1, 0.05, 0.2, 0.0, -0.1, 0.1, 0.15]), (-2.05, 0.31, 1.55), (-46, -58, 30)), (8, 10, np.array([0.1, 0.0, 0.1, 0.0, 0.1, 0.05, 0.0, 0.1]), None, (2.72, 0.13, 2.72), (-8, -50, 200))):
+        von = len(h.stuecke); steine(links, a, b, unten, oben); c = zug(links[0][(a + b) // 2], links[0][(a + b + 1) // 2], 0.5)
+        if a == 6: zeichen(links, 7, 5); am(links, 0.80, 165, 0.62, 0.14, 0.6, 0.5); moos(links, 6.2, 7.5, 0.05, auf=eins(v3(-0.65, 0.70, 0.10)), offen=0.70)
+        stellen(h, von, -c); stellen(h, von, nach, um_z=dreh[0], um_x=dreh[1], um_y=dreh[2])
+    liegt = h.stuecke[a0:]; del h.stuecke[a0:]
+    # Kristalle an denselben Stellen
+    for t, dreh, lang, dick, kipp, ganz in ((0.24, -52, 0.66, 0.17, 2.6, 0.5), (0.50, -8, 0.92, 0.19, 1.3, 1), (0.70, -20, 0.80, 0.15, 0.6, 0.35), (0.42, -62, 0.66, 0.12, 1.0, 0.45)): am(rechts, t, dreh, lang, dick, kipp, ganz)
+    for fuss, spitze, dick, ganz in (((1.62, 0.12, -0.62), (1.40, 1.36, -0.80), 0.22, 0.45), ((-1.70, 0.12, -0.60), (-1.44, 1.10, -0.84), 0.20, 1), ((-2.10, 0.12, -0.90), (-2.36, 0.92, -1.10), 0.15, 0.4), ((-1.80, 0.12, 0.72), (-1.60, 1.02, 0.92), 0.18, 0.5), ((1.80, 0.12, 0.72), (1.62, 1.20, 0.90), 0.20, 1)): kristallrest(fuss, spitze, dick, ganz)
+    # Ranken hängen frei vom großen Horn
+    W, d, X, Z, L = rechts
+    for i, lang in ((7.2, 0.7), (7.8, 1.75), (8.25, 1.1), (9.6, 0.8)): p = v3(*[np.interp(i, np.arange(12), W[:, j]) for j in range(3)]) + v3(0, -np.interp(i, np.arange(12), d) * 0.6, -0.10); ranke([p, p + v3(0.05, -lang * 0.4, 0.04), p + v3(-0.05, -lang * 0.75, 0.0), p + v3(0.04, -lang, 0.03)], max(4, round(lang * 6)), 0.024, 0.20)
+    for ton in range(3):
+        P = np.array([p for t, p in blaetter if t == ton]).reshape(-1, 3); k = np.arange(0, len(P), 4)[:, None]; F = np.concatenate([k + [0, 1, 2], k + [0, 2, 3], k + [0, 2, 1], k + [0, 3, 2]]); T = np.array([(0.3, 0.9), (0.8, 0.5), (0.3, 0.1), (0.0, 0.5)]) * 44 + [tx + tw * 0.62, ty + th * 0.4]; h.netz(P, F, T[F % 4], "haus", 20, MOOS[ton] * v3(0.68, 0.70, 0.56))
+    stellen(h, ring, -mitte); stellen(h, ring, mitte, um_y=180); h.stuecke += liegt
+    # Moospolster, wo die Steine in den Boden gehen
+    for x, z, b, hh, t, ton in ((-3.02, -1.42, 0.8, 0.26, 0.5, 1), (-2.0, -1.55, 0.7, 0.22, 0.5, 2), (2.9, -2.95, 0.9, 0.26, 0.5, 1), (-2.62, 1.36, 0.9, 0.26, 0.5, 1), (-1.35, 1.35, 0.7, 0.20, 0.4, 2), (3.0, 2.66, 0.6, 0.16, 0.45, 1)): polster(x, z, b, hh, t, ton)
+
+
 HAEUSER = {"hut": (hut, 11), "storehouse": (storehouse, 23), "smithy": (smithy, 31), "study": (study, 41), "smelter": (smelter, 53), "bloomery": (bloomery, 61), "crystal_shrine": (crystal_shrine, 73), "rune_table": (rune_table, 83), "workbench": (workbench, 97), "barracks": (barracks, 103), "powder_mill": (powder_mill, 113),
-    "watchtower": (watchtower, 127), "gate": (gate, 131), "stone_house": (stone_house, 137), "castle": (castle, 139), "market": (market, 149), "scriptorium": (scriptorium, 151), "cannon_tower": (cannon_tower, 157), "great_portal": (great_portal, 163), "camp": (camp, 167)}
+    "watchtower": (watchtower, 127), "gate": (gate, 131), "stone_house": (stone_house, 137), "castle": (castle, 139), "market": (market, 149), "scriptorium": (scriptorium, 151), "cannon_tower": (cannon_tower, 157), "great_portal": (great_portal, 163), "camp": (camp, 167), "old_portal": (old_portal, 173)}
 
 
 if __name__ == "__main__":

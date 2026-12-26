@@ -397,7 +397,7 @@ func test_milestones_reference_known_things() -> void:
 		"enchant": GameData.load_json(GameData.ENCHANTMENTS_PATH),
 		"unit": GameData.load_json(GameData.UNITS_PATH),
 		"craft": _items,
-		"people": {}, "block": {}, "enemy": {}, "raid": {}, "leader": {},
+		"people": {}, "block": {}, "enemy": {}, "raid": {}, "leader": {}, "portal": {},
 		"find": GameData.load_json(GameData.WORLD_PATH)["finds"],
 	}
 	var milestones: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
@@ -462,7 +462,7 @@ func test_ores_in_jobs_are_reachable() -> void:
 		for job: Dictionary in unit.get("jobs", {}).values():
 			for block_id: String in job.get("blocks", []):
 				var ore: Dictionary = _blocks.get(block_id, {}).get("ore", {})
-				if ore.is_empty():
+				if ore.is_empty() or block_id == "crystal_ore":  # danach graben nur freie Leute mit ihrer tieferen Treppe, die prüft test_work_data
 					continue
 				assert_int(int(ore.get("min_depth", 1))).override_failure_message("Erz '%s' liegt zu tief für die Treppe" % block_id).is_less_equal(reach)
 				assert_int(int(ore.get("max_depth", 1))).is_greater_equal(int(ore.get("min_depth", 1)))
@@ -489,7 +489,7 @@ func test_equipment_and_building_windows() -> void:
 				assert_bool(effect.get("op", "") in ["add", "mul"]).override_failure_message("op muss add oder mul sein ('%s')" % item_id).is_true()
 	for building_id: String in buildings:
 		var opens: String = buildings[building_id].get("opens", "")
-		assert_bool(opens in ["", "crafting", "convert", "enchanting", "training", "stock"]).override_failure_message("Unbekanntes Fenster '%s' bei '%s'" % [opens, building_id]).is_true()
+		assert_bool(opens in ["", "crafting", "convert", "enchanting", "training", "stock", "portal"]).override_failure_message("Unbekanntes Fenster '%s' bei '%s'" % [opens, building_id]).is_true()
 		var conversion: Dictionary = buildings[building_id].get("convert", {})
 		assert_bool(opens != "convert" or not conversion.get("input", {}).is_empty()) \
 			.override_failure_message("'%s' wandelt nichts um" % building_id).is_true()
@@ -617,6 +617,12 @@ func test_finds_data() -> void:
 		for unit_id: String in find.get("guards", {}):
 			assert_bool(int(find["guards"][unit_id]) > 0 and float(units.get(unit_id, {}).get("damage", 0.0)) > 0.0) \
 				.override_failure_message(name + "Wache '%s' kämpft nicht" % unit_id).is_true()
+		var site: Dictionary = find.get("site", world["find_site"])
+		assert_array(site.keys()).override_failure_message(name + "am Lager fehlt etwas").contains(["size", "model", "solid", "fire", "chest", "light"])
+		assert_float(site["size"][0]).override_failure_message(name + "der Platz ist nicht quadratisch").is_equal(site["size"][2])
+		var model: Node3D = auto_free(Building.build_model(site["model"]))
+		assert_object(model).override_failure_message(name + "ein Teil des Modells fehlt").is_not_null()
+		assert_object(model.find_child("lid", true, false)).override_failure_message(name + "die Kiste hat keinen Deckel").is_not_null()
 	assert_float(world["guard"]["watch"]).is_between(1.0, Finds.APART)
 	assert_bool(Color.html_is_valid(world["guard"]["cloth"])).is_true()
 	var smoke: Array = world["find_smoke"]

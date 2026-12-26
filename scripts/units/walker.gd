@@ -26,7 +26,7 @@ const ROOM_SECONDS: float = 0.5  ## so oft prüft ein Stehender, ob er Platz mac
 const ROOM_TRY_SECONDS: float = 2.0  ## so lange versucht er, das freie Feld zu erreichen
 const DIG_MAX_FALL: int = 20  ## Notfall-Graben: so tief schaut er in ein Loch hinunter
 const DIG_UNDER_BUILDING: float = 20.0  ## ... so viele Felder Umweg sind besser, als unter ein Gebäude zu graben
-const DIG_THROUGH_WALL: float = 3.0  ## ... und so viele, als aus einem Loch heraus durch die eigene Mauer
+const DIG_THROUGH_WALL: float = 3.0  ## ... und so viele, als dass ein Sammler durch die eigene Mauer gräbt
 
 var unit_id: String = ""  ## id aus units.json (setzt, wer die Einheit erzeugt)
 var job: String = ""
@@ -438,19 +438,20 @@ static func dig_cell(from: Vector3i, goal: AABB, is_solid: Callable, blocked: Di
 	return best
 
 
-## Wohin er sich nur im Notfall gräbt: unter Gebäude (im Fundament käme er nicht hoch), und wo er dafür einer Fackel den Boden nähme. Steckt er in
-## einem Loch, das die Karte des nächsten Tors nicht kennt, auch durch keine Mauer: Oben weiß das Tor den Weg wieder.
+## Wohin er sich nur im Notfall gräbt: unter Gebäude (im Fundament käme er nicht hoch), und wo er dafür einer Fackel den Boden nähme. Die Leute des
+## Spielers lassen auch stehen, was gebaut ist. Sammler gehen da erst durch, wenn sonst nichts hilft: Ein Dorf, das rundum zugemauert ist, käme an
+## kein Holz mehr.
 func _spared_columns(feet: Vector3i) -> Dictionary:
 	var columns: Dictionary = Building.blocked_columns(village.all_buildings())
-	var gate: Building = Building.gate_between(village.buildings, global_position, _goal)
-	var in_hole: bool = gate != null and not gate.knows(feet)
+	var wall: float = DIG_THROUGH_WALL if _state in [State.WALK, State.RETURN, State.BUILD, State.FLEE] else INF
 	for direction: Vector3i in QUARRY_DIRECTIONS:
 		var front: Vector3i = feet + direction
 		if _carries_torch(front + Vector3i.UP) or (_world.is_solid(front)
 				and (_carries_torch(front + Vector3i.UP * 2) or _carries_torch(feet + Vector3i.UP * 2))):  # was er für eine Stufe wegnimmt (step_action)
 			columns[Vector2i(front.x, front.z)] = true
-		elif in_hole and _world.is_built(Vector3i(front.x, _world.generator.get_height(front.x, front.z) + 1, front.z)):
-			columns.get_or_add(Vector2i(front.x, front.z), DIG_THROUGH_WALL)
+		elif not village.is_foe and [front + Vector3i.UP, front + Vector3i.UP * 2,
+				Vector3i(front.x, _world.generator.get_height(front.x, front.z) + 1, front.z)].any(_world.is_built):  # auch nicht darunter hindurch
+			columns.get_or_add(Vector2i(front.x, front.z), wall)
 	return columns
 
 

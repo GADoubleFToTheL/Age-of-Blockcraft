@@ -273,7 +273,9 @@ func launch(gun: Dictionary, damage: float, turn: float = 0.0) -> void:
 	if (in_way != null and in_way != foe) or not Combat.has_sight(world, _head.global_position, muzzle) or _head.global_position.distance_to(aim) < 1.5 \
 			or not Combat.has_sight(world, muzzle, aim.move_toward(muzzle, 0.1)):
 		muzzle = _head.global_position
-	Arrow.fire(_player.get_parent(), muzzle, aim, damage, gun, _player, world, _village)
+	var shot: Arrow = Arrow.fire(_player.get_parent(), muzzle, aim, damage, gun, _player, world, _village)
+	if muzzle == _head.global_position:
+		shot.hidden = 3.0  # vom Auge aus läge er so lange groß auf dem Fadenkreuz
 
 
 ## Gedrückte Maustaste gilt erst nach dem Loslassen wieder (nach dem Tod der Figur).
@@ -287,6 +289,11 @@ static func spread(direction: Vector3, degrees: float, a: float, b: float) -> Ve
 	return direction.rotated(side, deg_to_rad(degrees) * a).rotated(direction, TAU * b).normalized()
 
 
+## Gibt dieser Block die doppelte Menge? Was jemand gebaut hat, nie: Setzen und Abbauen brächte sonst Blöcke aus dem Nichts.
+func _is_lucky(position: Vector3i, amount: int, fits: bool) -> bool:
+	return not world.is_built(position) and drop_amount(amount, _player.stat("luck", 0.0, fits), randf()) > amount
+
+
 func _mine_step(position: Vector3i, delta: float) -> void:
 	var block: Dictionary = _blocks.get(_block_name_at(position), {})
 	var problem: String = _dig_problem(position, block)
@@ -297,22 +304,26 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		return
 	var held: Dictionary = _inventory.get_selected()
 	var fits: bool = Equipment.tool_fits(held, block, _items)  # falsches Werkzeug zählt wie die bloße Hand
-	var harvest: bool = Equipment.can_harvest(held, block, _items)
-	var drop: Dictionary = get_drop(block) if harvest else {}
-	if not harvest and _mining_progress == 0.0:
+	var yields: bool = Equipment.can_harvest(held, block, _items)
+	var drop: Dictionary = get_drop(block) if yields else {}
+	if not yields and _mining_progress == 0.0:
 		hint.emit(_tool_problem(block))
 	if _mining_progress == 0.0:  # einmal je Block würfeln
-		_lucky = not drop.is_empty() and drop_amount(drop["amount"], _player.stat("luck", 0.0, fits), randf()) > drop["amount"]
+		_lucky = not drop.is_empty() and _is_lucky(position, drop["amount"], fits)
 	if _lucky and not drop.is_empty():
 		var doubled: Dictionary = {"item": drop["item"], "amount": drop["amount"] * 2}
 		if has_room_for_drop(_inventory, doubled):
 			drop = doubled  # passt das Doppelte nicht mehr, gibt es die einfache Menge statt „Inventar voll“
-	if not has_room_for_drop(_inventory, drop):
-		_refuse("Inventar voll")
+	var above: Vector3i = position + Vector3i.UP
+	problem = "" if has_room_for_drop(_inventory, drop) else "Inventar voll"
+	if problem.is_empty() and world.is_torch(above):
+		problem = harvest_problem(above)
+	if not problem.is_empty():
+		_refuse(problem)
 		_set_progress(0.0)
 		return
 	var duration: float = 0.0 if world.is_torch(position) else mining_time(float(block.get("hardness", 0.0)),
-		_player.stat("mining_speed", _mining_speed, fits) * (1.0 if harvest else no_harvest_speed))  # eine Fackel geht mit dem kürzesten Klick weg
+		_player.stat("mining_speed", _mining_speed, fits) * (1.0 if yields else no_harvest_speed))  # eine Fackel geht mit dem kürzesten Klick weg
 	_set_progress(1.0 if duration <= 0.0 else _mining_progress + delta / duration)
 	if _mining_progress >= CRACKS_FROM and not block.has("model") and not block.has("mesh"):  # Fackel und Gras sind mit einem Schlag weg, und die Risse hingen in der Luft
 		_cracks.position = Vector3(position) + Vector3.ONE * 0.5
@@ -321,7 +332,9 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		_cracks_left = CRACKS_STAY
 	if Sounds.ui(Sounds.of_block("hit", block)):  # nicht am Ort des Blocks: Neben zwanzig Leuten bei der Arbeit wäre kein Platz mehr dafür
 		Effects.chips(_cursor.transform * AABB(Vector3.ZERO, Vector3.ONE), _head.global_position, block, 4 if fits else 2)
-	if _mining_progress >= 1.0:
+	if _mining_progress >= 1.0 and world.is_torch(above) and harvest(above):  # ohne Boden fiele sie um: Sie kommt zuerst mit, der Block im nächsten Bild
+		world.remove(above)
+	elif _mining_progress >= 1.0:
 		world.remove(position)
 		if world.is_water(position):
 			_since_flood = 0.0  # jetzt zeigt man auf den Grund des Sees
@@ -383,8 +396,12 @@ func harvest_problem(cell: Vector3i) -> String:
 
 
 ## Holt den Block in den Rucksack ("take" einer Explosion); true = er darf aus der Welt verschwinden. Gibt keine Erfahrung.
+## Eine Fackel darauf fiele ohne ihn um. Sie kommt zuerst mit; passt sie nicht hinein, bleibt beides stehen.
 func harvest(cell: Vector3i) -> bool:
-	if not harvest_problem(cell).is_empty():
+	var above: Vector3i = cell + Vector3i.UP
+	if world.is_torch(above) and harvest_problem(cell).is_empty() and harvest(above):
+		world.remove(above)
+	if world.is_torch(above) or not harvest_problem(cell).is_empty():
 		return false
 	var drop: Dictionary = get_drop(world.blocks.get(world.block_at(cell), {}))
 	if not drop.is_empty():
@@ -435,6 +452,7 @@ func _place_selected() -> void:
 		_refuse("Jemand steht im Weg")  # egal, wem er gehört: Er klemmte im Block fest und fiele mit dem nächsten durch die Welt. Unter den Füßen ist Platz (-0.01: sie schwanken)
 		return
 	world.place(cell, block_name)
+	_player.swing()
 	_inventory.remove_from_slot(_inventory.selected)
 
 

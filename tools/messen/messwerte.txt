@@ -541,18 +541,22 @@ Karte eines Tors (drei gemessen, alle 15000 Felder groß): zusammen 284 bis 291 
   Mit 40 Leuten 7 Karten in 150 s = im Mittel 1,4 % Rechenzeit. Mehrere Tore rechnen nacheinander, nie im selben Bild
 
 # Gegner in Sand und Wald (Fahrplan 7.3, Bauplan Welt Schritt E, Dezember 2026)
-## dorf.gd, Normal, Mittel, RAID=tot, LEICHT=1, HZ=30, 46 min (zweite Läufe 31 min): Angriffe; heimgebrachtes Holz bis Minute 30 / 45; Zeitalter 2, 3 ab Minute;
-## heimgebrachtes Zinn bis Minute 20 / 25. Niemand blieb hängen. Verglichen wird mit Welt 1, denn auch dort lebt der Gegner im Sand
-Welt 1 (Sand 86 %, 68 Bäume im Umkreis 48):	20:4 25:6 29:8 34:10 39:12 43:14; 1649 / 2668; 15,0 28,2; 0 / 12
-Welt 1, zweiter Lauf:	20:4 25:6 29:8; 1727; 15,0 29,1; 1 / 10
-Welt 10 (Sand 91 %, 71 Bäume):	20:4 25:6 29:8 34:10 39:12 43:14; 1682 / 2614; 15,0 20,9; 12 / 26
-Welt 14 (Nadelwald 98 %, 51 Bäume):	20:4 25:5 30:8 34:10 39:12 44:14; 1552 / 2584; 16,1 22,2; 2 / 17
-Welt 14, zweiter Lauf:	20:4 25:5 30:8; 1582; 15,7 23,1; 9 / 18
-Holz höchstens 8 %, Angriffe höchstens einen Mann und 0,8 min neben Welt 1, erlaubt waren 15 %. "village_trees" bleibt 0,565
-Zeitalter 3 kommt in Welt 1 beide Male spät, in den anderen 19 bis 27 % früher, also außerhalb der Grenze. An den Bäumen liegt es nicht: In allen fünf Läufen
-fehlt in Minute 20 nur noch Zinn (20 Bronze brauchen 10), in Welt 1 auch in Minute 25. Holz liegen da schon 180 bis 280, gebraucht werden 150. Zinn gibt es
-überall gleich viel (Umkreis 24, 16 tief: 153 bis 181 Blöcke), aber die ersten Treppen treffen es verschieden früh. In der Welt von früher war es genauso:
-auf „Mittel“ 23,2 bis 29,6 min
+## dorf.gd, Normal, Mittel, RAID=tot, LEICHT=1, HZ=30: Angriffe; heimgebrachtes Holz bis Minute 30 / 45; Zeitalter 2, 3 ab Minute; Zinn bis Minute 20 / 25.
+## Welt 1: Gegner im Sand (86 %, 68 Bäume im Umkreis 48), Welt 10: Sand (91 %, 71 Bäume), Welt 14: Nadelwald (98 %, 51 Bäume). Niemand blieb hängen
+Fertiger Stand, je ein Lauf über 31 min:
+Welt 1	20:4 25:6 29:8; 1815; 15,0 25,1; 4 / 15
+Welt 10	20:4 25:6 29:8; 1810; 15,0 22,8; 14 / 20
+Welt 14	20:4 25:5 30:8; 1564; 15,3 27,8; 3 / 11
+Stand davor (393d966, Sammler fingen Treppen auch auf Gebautem an), 46 min, zweite Läufe 31 min:
+Welt 1	20:4 25:6 29:8 34:10 39:12 43:14; 1649 / 2668; 15,0 28,2; 0 / 12
+Welt 1	20:4 25:6 29:8; 1727; 15,0 29,1; 1 / 10
+Welt 10	20:4 25:6 29:8 34:10 39:12 43:14; 1682 / 2614; 15,0 20,9; 12 / 26
+Welt 14	20:4 25:5 30:8 34:10 39:12 44:14; 1552 / 2584; 16,1 22,2; 2 / 17
+Welt 14	20:4 25:5 30:8; 1582; 15,7 23,1; 9 / 18
+Im fertigen Stand liegt alles höchstens 15 % neben Welt 1: Zeitalter 3 -9 % im Sand und +11 % im Wald, Holz 0 und -14 %, Angriffe höchstens ein Mann weniger.
+"village_trees" bleibt 0,565. Zeitalter 3 streut von selbst zwischen 21 und 29 min, auch in derselben Welt (in der von früher einmal 25,1 und 29,6): In Minute
+20 fehlt jedes Mal nur Zinn für 20 Bronze, Holz liegen dann 180 bis 230 da, gebraucht werden 150. Zinn gibt es überall gleich viel (Umkreis 24, 16 tief:
+153 bis 181 Blöcke), aber die Treppen treffen es verschieden früh
 ## Laden ohne Bild, vom Klick auf die Klasse an, Welt 1, je vier Läufe abwechselnd: Daten ohne Pflanzen und Baublöcke / wie sie jetzt sind (gleicher Code)
 Ladebild zu, Uhr im Median 13,8 / 13,6 s. Ganze Sichtweite da, Rechenzeit aller Fäden 5,7 6,0 5,6 5,5 / 6,5 6,5 6,2 5,8, also +9 % (Grenze: 10 %)
 
@@ -568,6 +572,16 @@ Eine Rakete platzt vor der Wand, davon kommen 80 % des Schadens an: Bei Faktor 5
 ## dorf.gd, STUFE=Mittel RAID=tot DAUER=46 LEICHT=1 HZ=30, Welt 1, neuer Plan für Bronze- und Eisenzeit, ein Lauf (Kosten der ersten Fassung, er hatte nie unter 80 Punkte)
 Bronzezeit nach 15,0, Eisenzeit nach 27,5 min (vorher 25,1 bis 29,6). Angriffe 20,0:4 24,6:6 29,1:8 33,7:10 38,3:12 42,9:14 (vorher 20:4 25:6 30:8 34:10 39:12 44:14).
 Kampfwert der letzten drei: 11, 20, 20 (früher in drei Läufen 10 bis 17, 15 bis 20, 18 bis 20). Wachturm steht bis Minute 20, niemand blieb hängen
+## dorf.gd, SPIELER=1 (gespieltes Dorf ohne Angriffe und ohne Magie), ZAHL=0, Normal, Mittel, 60 min, LEICHT=1, HZ=30, je ein Lauf, mit den nachgestellten Kosten:
+## „Schreiber“ und „Wächter“ / „Vorarbeiter“ und „Feldherren“ (WAHL=overseers,warlords)
+Punkte übrig nach 10, 20, 30, 40, 50, 60 min: 3, 39, 91, 115, 292, 489 / 15, 38, 112, 122, 180, 288 (vor diesem Schritt 14, 112, 277, 452, 630, 798). Grenze 550
+Zeitalter 2, 3, 4 nach 11,7 27,1 44,1 / 11,0 28,9 46,1 min (vorher 11,8 26,7 und die Pulverzeit gar nicht)
+Alles erforscht und noch kein neues Zeitalter: Steinzeit 2,0 / 1,2 min, Bronzezeit 6,4 / 5,1 (vorher 12,1), Eisenzeit 10,0 / 5,6 (vorher über 30). In der
+Bronzezeit fehlt dann Bronze (Zinn), in der Eisenzeit Eisen. Magie zählt nicht mit: „Runenkunde“ (60 Punkte, 3 Kristalle) wäre in der Eisenzeit noch frei
+Erste Wahl: „Schreiber“ nach 20,7 min, bringt 3,96 Punkte je Minute und ist nach 12,6 min bezahlt, die zweite Wahl kommt damit nach 34,1 statt 40,5 min.
+„Vorarbeiter“ nach 23,8 min, von Minute 25 bis 60 kommen 12 % mehr Rohstoffe ins Lager (4008 statt 3576)
+Stein übrig nach 60 min 1748 / 2211, Lehm 195 / 206: Für Stein fehlt noch die Burg. Mit den Kosten der ersten Fassung (paths 15, slings 30, masonry 50,
+scribes 70, overseers 70; Welt 1, nach 36 min beendet) war die Bronzezeit schon nach 23,0 min leer und der Aufstieg kam bis Minute 36 nicht: Zinn fehlte
 
 # Mittelalter (Fahrplan 7.11, Inhalte Schritt 7, Dezember 2026)
 ## kampf.gd, je Paar gleich viel Eisen (rund 60), MAL=4: beide rücken vor / links rückt vor / rechts rückt vor, + = links gewinnt, Zahl = Leben, das übrig bleibt
@@ -601,3 +615,19 @@ Zeitalter 2, 3, 4, 5 nach 15,0 21,0 37,7 66,0 min. Angriffe 20:4(4) 25:6(6) 30:8
   Vor dem Mittelalter 20:4(4) 24:6(6) 29:8(8) 34:10(11) 39:12(20) 44:14(18) 49:14(19) 54:13(16) 59:11(11): gleich stark, später etwas stärker, dafür liegen nach dem sechsten einmal 9 min Ruhe
 Burg ab Minute 44, zweiter Wachturm bis 50, Markt bis 55, Schreibstube bis 70. Kein Ritter und keine „Plattenrüstung“ in 75 Minuten: Er bekommt rund 2,7 Eisen je Minute. Nach jedem Angriff sind
   zuerst wieder die drei Schwertkämpfer dran (je 8 Eisen, im Plan vor den Rittern zu 12), und ab Minute 58 liegen 25 Eisen für den Aufstieg zurück. Kein Fehler im Protokoll, niemand blieb hängen
+
+# Das Große Portal (Fahrplan 7.10, Inhalte Schritt 11, Dezember 2026)
+## portal.gd, Normal, Mittel, ebener Boden, die Figur hilft nicht mit, je fünf Läufe. Angreifer gemischt wie der Plan des Gegners: 20 = 8 Keulen, 3 Speere, 2 Schwerter,
+## 2 Bogen, 3 Pistolen, 1 Maschinengewehr, 1 Rakete; 8 = von jedem eins ohne Rakete, dazu 2 Keulen. Frist nach dem Weg: 245 s
+Portal des Gegners, alle 17 daheim (8 Keulen, 3 Speere, 2 Schwerter, 2 Bogen, 2 Pistolen) und sein Anführer: 20 zerstören es in 5 von 5 Läufen nach 34 bis 47 s,
+  15 bis 20 leben noch. 8 schaffen es nie (0 von 5), alle fallen in 10 bis 13 s. Mit einem Wachturm daneben schaffen es 20 auch in 5 von 5, nach 35 bis 45 s
+Portal des Spielers, 13 daheim (je 2 Keulen, Speere, Schwerter, Bogen, Pistolen, Maschinengewehre und 1 Rakete): 20 zerstören es in 1 von 5 Läufen, 8 nie.
+  Mit zwei Wachtürmen ebenfalls 1 von 5. Ohne Maschinengewehre und Rakete (10 daheim) fällt es in 5 von 5 nach 34 bis 41 s, und 18 bis 20 Angreifer leben noch
+Portal des Spielers, niemand daheim: 20 brauchen 28 s, 8 brauchen 58 s
+Entschieden wird immer der Kampf davor: Wo es stehen blieb, hatte es noch 3970 bis 4000 Leben, einmal 2492. Weniger Leben für das Portal änderte daran nichts
+## portal.gd mit BAU=1: reichlich von allem, 60 Kristalle, sein ganzer Plan ab Minute 118, 26 Häuser stehen schon
+Baustelle nach 2,0 min, 16 Blöcke von der Mitte, fertig nach 3,5 min, sofort eingeschaltet, nach 8,5 min gewonnen
+## portal.gd mit BAU=1 KRISTALL=0 MINUTE=75 DAUER=75 HZ=30: wieder reichlich von allem, nur den Kristall graben seine 18 Sammler selbst, ein Lauf
+Runenkunde bis Minute 81, II bis 91, Meisterschaft bis 105, Portalkunde bis 117, Baubeginn 125, das Portal läuft ab 127, gewonnen 132 (gewollt: Baubeginn 118
+  bis 130, läuft spätestens 135). 56 Kristalle in 48 min = 1,2 je Minute. Dafür spart er auf den Bau schon ab Minute 75. Vorher stand der Bau erst ab Minute 118
+  im Plan: Dann finge er mit den letzten 20 Kristallen erst dort an und bräuchte noch rund 17 Minuten (gerechnet)

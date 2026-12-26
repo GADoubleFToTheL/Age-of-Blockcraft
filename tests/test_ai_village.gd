@@ -719,6 +719,33 @@ func test_brain_defends_its_village() -> void:
 	village.enemies.clear()
 
 
+## Lockt man sie vom Dorf weg, kehren sie um, statt bis vor fremde Türme mitzulaufen. Wer sie dabei trifft, den greifen sie wieder an.
+func test_guards_let_an_intruder_go() -> void:
+	var ai: AiVillage = _brain([], {"first_after": 1000.0, "size": 3, "defend_radius": 30.0})
+	var village: Village = ai.village
+	var player_village := Village.new(10)
+	village.enemies = [player_village]
+	var guard: Villager = _soldier(village, Vector3(5, 0, 5))
+	var lure: Villager = _soldier(player_village, Vector3(25, 0, 0))
+	ai.think()
+	var run_to := func(x: float, ahead: float) -> void:
+		guard.global_position = Vector3(ai.center.x + x, 0, 1.5)
+		lure.global_position = guard.global_position + Vector3(ahead, 0, 0)
+		ai.think()
+	run_to.call(44.0, 8.0)
+	assert_object(guard.foe()).is_same(lure)
+	run_to.call(46.0, 1.0)
+	assert_object(guard.foe()).is_same(lure)  # er hat ihn erreicht: zu Ende kämpfen
+	run_to.call(46.0, 8.0)
+	assert_object(guard.foe()).is_null()
+	assert_float(guard._goal.distance_to(ai.center)).is_less(5.0)
+	guard._look_out()
+	assert_object(guard.foe()).is_null()
+	guard.take_damage(1.0, lure)
+	assert_object(guard.foe()).is_same(lure)
+	village.enemies.clear()
+
+
 ## Merkt sich nur, was es bauen würde: ohne Welt gibt es keine Bauplätze.
 class PaperVillage extends AiVillage:
 	var built: Array[String] = []
@@ -779,3 +806,111 @@ func test_leader_is_gone_without_a_storehouse_and_after_the_end() -> void:
 			ai.think()
 		assert_object(ai.village.leader).is_null()
 		assert_bool(leader.is_queued_for_deletion()).is_true()
+
+
+## Mana gräbt niemand aus dem Berg: Die Sammler holen Kristall, und vor dem Bezahlen macht der Schrein gerade so viel daraus, wie fehlt.
+func test_brain_makes_mana_from_crystal() -> void:
+	var shrine: Dictionary = {"size": [2, 2, 2], "convert": {"input": {"crystal": 1}, "output": {"mana": 10}}}
+	assert_dict(AiVillage.raw_needs({"mana": 45, "stone": 5}, {"shrine": shrine}, {"crystal": 2})).is_equal({"crystal": 3, "stone": 5})
+	var ai: AiVillage = _brain([{"research": "portal_lore"}])  # 10 Kristall und 40 Mana
+	var village: Village = ai.village
+	village.research.age = 5
+	village.research.researched["rune_mastery"] = true
+	village.research.points = 250.0
+	_building(village, "hut", Vector3i(10, 0, 0)).data = shrine
+	village.add_stock("crystal", 13)
+	ai.think()
+	assert_dict(village.stock).is_equal({"crystal": 9, "mana": 40})
+	assert_dict(village.planner.needs).is_equal({"crystal": 1})
+	village.add_stock("crystal", 3)
+	ai.think()
+	assert_bool(village.research.researched.has("portal_lore")).is_true()
+	assert_dict(village.stock).is_equal({"crystal": 2})
+	# Was für Früheres zurückliegt, wird nicht zu Mana: Für die Runenkunde (3 Kristalle) fehlen noch die Punkte.
+	village.research.researched.erase("portal_lore")
+	ai._plan = [{"research": "rune_lore"}, {"research": "portal_lore"}]
+	village.add_stock("crystal", 3)
+	ai.think()
+	assert_dict(village.stock).is_equal({"crystal": 3, "mana": 20})
+	# Auf das Portal spart er, ehe er es bauen darf: Darum steht es im Plan schon ab Minute 75, nicht erst nach der Portalkunde.
+	ai._buildings = GameData.load_json(GameData.BUILDINGS_PATH)
+	ai._plan = [{"build": "great_portal"}]
+	ai.think()
+	assert_dict(village.stock).is_equal({"mana": 50})
+	assert_int(village.planner.needs["crystal"]).is_equal(15)
+
+
+## Ein fertiges Großes Portal dieses Volkes, noch aus.
+func _portal(village: Village, corner: Vector3i) -> Portal:
+	var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	add_child(building)
+	building.setup("great_portal", GameData.load_json(GameData.BUILDINGS_PATH)["great_portal"], corner, false, village)
+	village.buildings.append(building)
+	return building.portal
+
+
+## Läuft das Portal des Spielers, zieht sofort jeder los, auch die Wache, und Neue folgen zu dritt. Häuser am Weg zählen dann nicht, wer
+## kämpft schon, aber nur, solange er in Sicht ist: Sonst lockte die Figur alle fort.
+func test_brain_storms_a_running_portal_with_everyone() -> void:
+	var ai: AiVillage = _brain([], {"first_after": 1000.0, "size": 2, "guard": 2, "growth": 1, "pause": 50.0, "defend_radius": 30.0})
+	var player_village := Village.new(10)
+	ai.village.enemies = [player_village]
+	_building(player_village, "hut", Vector3i(100, 0, 0))
+	var portal: Portal = _portal(player_village, Vector3i(200, 0, 0))
+	var soldiers: Array[Villager] = []
+	var foes := func(joining: int) -> Array:
+		for i: int in joining:
+			soldiers.append(_soldier(ai.village, Vector3(5 + i, 0, 5)))
+		ai.think()
+		return soldiers.map(func(soldier: Villager) -> int: return [null, portal.building].find(soldier.foe()))
+	assert_array(foes.call(3)).is_equal([0, 0, 0])  # aus ist aus
+	portal.start()
+	assert_array(foes.call(0)).is_equal([1, 1, 1])
+	assert_array(foes.call(2)).is_equal([1, 1, 1, 0, 0])
+	assert_array(foes.call(1)).is_equal([1, 1, 1, 1, 1, 1])
+	soldiers[0].global_position = Vector3(97, 0, 0)
+	assert_array(foes.call(0)).is_equal([1, 1, 1, 1, 1, 1])
+	var guard: Villager = _soldier(player_village, Vector3(105, 0, 0))
+	assert_array(foes.call(0)).is_equal([-1, 1, 1, 1, 1, 1])
+	assert_object(soldiers[0].foe()).is_same(guard)
+	guard.global_position.x = 140.0
+	assert_array(foes.call(0)).is_equal([1, 1, 1, 1, 1, 1])
+	for soldier: Villager in soldiers.slice(0, 5):
+		soldier.take_damage(999.0)
+	soldiers.assign([soldiers[5]])
+	await get_tree().process_frame
+	ai._time = 290.0  # kein Angriff dauert so lange, dieser schon
+	assert_array(foes.call(0)).is_equal([1])
+	assert_int(ai._attack_size).is_equal(2)
+	portal.building.take_damage(99999.0)
+	await get_tree().process_frame
+	ai.think()
+	assert_bool(soldiers[0].is_attacking()).is_false()  # geschafft: heim
+	assert_array([ai._next_attack, ai._attack_size]).is_equal([340.0, 3])  # wie nach jedem Angriff
+	ai.village.enemies.clear()
+
+
+## Sein eigenes schaltet er ein, sobald es steht. Dann bleiben alle daheim, und wer unterwegs ist, kehrt um. Laufen beide, zählt für ihn das,
+## welches zuerst fertig wäre.
+func test_brain_switches_its_portal_on_and_stays_at_home() -> void:
+	var ai: AiVillage = _brain([], {"first_after": 100.0, "size": 2, "pause": 50.0, "defend_radius": 30.0})
+	var player_village := Village.new(10)
+	ai.village.enemies = [player_village]
+	var hut: Building = _building(player_village, "hut", Vector3i(200, 0, 0))
+	var soldiers: Array[Villager] = [_soldier(ai.village, Vector3(5, 0, 5)), _soldier(ai.village, Vector3(6, 0, 5))]
+	var foes := func(time: float) -> Array:
+		ai._time = time
+		ai.think()
+		return soldiers.map(func(soldier: Villager) -> Node3D: return soldier.foe())
+	assert_array(foes.call(100.0)).is_equal([hut, hut])
+	var own: Portal = _portal(ai.village, Vector3i(10, 0, 0))
+	assert_array(foes.call(102.0)).is_equal([null, null])
+	assert_float(own.left).is_greater(299.0)
+	assert_array(foes.call(500.0)).is_equal([null, null])  # auch kein neuer Angriff
+	var theirs: Portal = _portal(player_village, Vector3i(220, 0, 0))
+	theirs.start()
+	theirs.left = own.left + 5.0
+	assert_array(foes.call(502.0)).is_equal([null, null])
+	theirs.left = own.left - 5.0
+	assert_array(foes.call(504.0)).is_equal([theirs.building, theirs.building])
+	ai.village.enemies.clear()

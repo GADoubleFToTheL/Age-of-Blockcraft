@@ -62,7 +62,7 @@ func test_every_goal_is_reached_by_playing() -> void:
 	_world._ai.raid_over.emit()
 	assert_dict(_own.counts).is_empty()  # wer kein Lager hat, hat auch keinen Angriff abgewehrt
 	var cases: Dictionary = {"item": _bring, "building": _build, "age": _advance, "enchant": _enchant, "unit": _train, "craft": _craft,
-		"people": _settle, "block": _mine.bind(feet), "raid": _survive, "leader": _fell_leader, "enemy": _fell, "find": _discover}
+		"people": _settle, "block": _mine.bind(feet), "raid": _survive, "leader": _fell_leader, "enemy": _fell, "find": _discover, "portal": _hold}
 	var goals: Dictionary = GameData.load_json(GameData.MILESTONES_PATH)
 	for id: String in goals:
 		var trigger: Dictionary = goals[id]["trigger"]
@@ -130,6 +130,15 @@ func _discover(_id: String, _trigger: Dictionary) -> void:
 	_world._finds.tick(0.0, 0.0)
 	_world._finds._aimed = "camp"
 	assert_bool(_world._finds.open_chest()).is_true()
+
+
+## Fünf Minuten nach dem Einschalten steht es noch.
+func _hold(id: String, _trigger: Dictionary) -> void:
+	var portal: Portal = _place("great_portal").portal
+	portal.start()
+	portal._process(299.0)
+	assert_bool(_reached(id)).is_false()
+	portal._process(1.0)
 
 
 func _settle(id: String, trigger: Dictionary) -> void:

@@ -17,7 +17,7 @@ void vertex() {
 
 void fragment() {
 	vec4 paint = texture(painting, UV) * dye;
-	ALBEDO = by_night(paint.rgb);
+	ALBEDO = block_by_night(paint.rgb);
 	ALPHA = paint.a;
 	ROUGHNESS = 0.9;
 	AO = (side.x > 0.5 ? 0.74 : side.z > 0.5 ? 0.90 : 1.0) * skylight(NODE_POSITION_WORLD); // wie in blocks.gdshader

@@ -68,9 +68,11 @@ Ab und zu taucht draußen etwas auf, was du dir holen kannst.
   weit es ist und wohin: "Verlassenes Lager: 72 Blöcke, links".
 - Dort steht ein Zelt mit einer Kiste. Geh nah heran, schau sie an und drück E.
   Was darin war, liegt sofort in deinem Lager.
-- Später kommen noch drei, jeder mit besserer Beute. Holen musst du nichts
+- Später kommen noch vier, jeder mit besserer Beute. Holen musst du nichts
   davon, und es läuft dir auch nicht weg.
-- An zweien lagern Räuber in hellem Leinen. Sie greifen an, wer nah kommt, und
+- Der letzte ist ein altes, zerbrochenes Portal weit draußen. Zwei Ritter und
+  drei Armbrustschützen bewachen es: Geh dort nie allein hin.
+- An dreien lagern Räuber in hellem Leinen. Sie greifen an, wer nah kommt, und
   kehren um, wenn du weit genug wegläufst. In dein Dorf kommen sie nie. Die
   Kiste geht erst auf, wenn sie besiegt sind. Nimm Soldaten mit: In der Karte
   (Tab) auswählen, zurück zur Figur, dann folgen sie dir mit F.
@@ -218,6 +220,25 @@ ersten Mal eine Mauer ums Dorf.
 - Angreifer schlagen darauf ein oder graben sich durch die Mauer. Beides dauert,
   und so lange schießt dein Wachturm.
 
+GROSSES PORTAL (neu)
+--------------------
+Du kannst jetzt auch gewinnen, ohne das Lager des Gegners zu zerstören.
+- Erforsche im Pulverzeitalter "Portalkunde" (M). Dann steht das Große Portal
+  unten in der Karte (Tab): 800 Stein, 60 Eisen und 200 Mana. Schick mehrere
+  Leute hin, allein baut einer vier Minuten daran.
+- Steht es, geh hin, drück E und klick auf "Einschalten". Eine Säule aus Licht
+  schießt in den Himmel, und oben links läuft die Uhr. Bleibt das Portal fünf
+  Minuten stehen, hast du gewonnen.
+- Sobald es läuft, kommt der Gegner mit allen seinen Soldaten. Stell deine
+  Leute und ein paar Wachtürme davor, ehe du klickst.
+- Wird es vorher zerstört, darfst du ein neues bauen, und die Uhr beginnt von
+  vorn.
+- Der Gegner kann das auch, auf "Mittel" frühestens nach zwei Stunden. Läutet
+  die Glocke und steht am Himmel eine Säule aus Licht, dann zerstöre sein
+  Portal, ehe die Uhr oben links abläuft. Seine Leute sind dann alle daheim.
+- In der Endlosen Welt gibt es kein Ende. Dort bringt es dir 50 Forschungspunkte
+  und leuchtet weiter.
+
 EIN NEUES ZEITALTER (neu)
 -------------------------
 Klickst du bei der Forschung auf "Aufsteigen", geht das Fenster zu, und oben
@@ -301,8 +322,8 @@ TAG, NACHT UND DUNKLE STOLLEN (neu)
   Zeigst du auf eine Wand, steht sie unten davor, an ein Haus passt sie
   nicht. Ein kurzer Klick mit der linken Maustaste nimmt sie wieder mit.
   Man läuft einfach hindurch. Deine Leute graben nicht unter
-  ihr. Gräbst du selbst den Boden darunter weg oder baust ein Haus darüber,
-  ist sie verloren.
+  ihr. Gräbst du selbst den Boden darunter weg, kommt sie mit ins Inventar.
+  Baust du ein Haus darüber, ist sie verloren.
 - Zu dunkel? Esc, "Einstellungen", "Allgemein": Regler "Helligkeit".
 - Unter der Erde wird es dunkel: hinter dem Eingang nach und nach, nach
   fünf Blöcken ganz. Deine Figur trägt schon im Einstieg von selbst Licht.
@@ -1238,6 +1259,7 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
   * Normal: wie bisher. Sieg, wenn das Hauptlager des Gegners zerstört ist.
   * Lang: alles dauert länger, der erste Angriff kommt nach 30 Minuten.
     Sieg erst, wenn ALLE Gebäude des Gegners zerstört sind.
+  * In "Normal" und "Lang" gewinnt auch, wessen Großes Portal fünf Minuten steht.
   * Endlose Welt: Der Gegner ist da und greift an, aber es gibt kein
     "Gewonnen" oder "Verloren". Deine Welt läuft einfach weiter.
   * Endlose Welt, friedlich: ganz ohne Gegner.
@@ -1331,8 +1353,9 @@ NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
   Wann der erste Angriff kommt, hängt von Modus und Schwierigkeitsgrad ab
   (Tabelle bei SCHWIERIGKEITSGRAD). Mit der Zeit werden die Angriffe größer.
 - GEWONNEN hast du im Modus "Normal", wenn das Hauptlager des Gegners zerstört
-  ist (andere Modi: siehe SPIELMODI). VERLOREN, wenn alle deine Lager zerstört
-  sind. Im Fenster dazu steht, wie die Partie lief: Spielzeit, Zeitalter,
+  ist oder dein Großes Portal fünf Minuten stand (andere Modi: siehe
+  SPIELMODI). VERLOREN, wenn alle deine Lager zerstört sind oder seines so
+  lange stand. Im Fenster dazu steht, wie die Partie lief: Spielzeit, Zeitalter,
   besiegte Gegner, abgebaute Blöcke, verlorene Leute, deine Klasse und Stufe.
   "Noch eine Partie auf Schwer" geht gleich weiter: nach einem Sieg auf dem
   nächsten Schwierigkeitsgrad, nach einer Niederlage auf demselben.
@@ -1386,8 +1409,8 @@ AUS ETAPPE 7: EISENZEIT, WERKZEUGE UND MAGIE
   2 Eisenerz + 2 Holz = 1 Eisen alle 12 Sekunden.
 - Kristallerz liegt tief (9 bis 16 Blöcke unter dem Stein); du brauchst
   eine Eisen-Spitzhacke.
-- MAGIE (Taste M): eigener Baum mit Runenkunde, Runenkunde II und
-  Runenmeisterschaft (kostet Forschungspunkte, Kristall, später Mana).
+- MAGIE (Taste M): eigener Baum mit Runenkunde, Runenkunde II, Runenmeisterschaft
+  und Portalkunde (kostet Forschungspunkte, Kristall, später Mana).
 - KRISTALLSCHREIN (nach "Runenkunde"): mit E öffnen,
   "1 Kristall -> 10 Mana" oder "Alle umwandeln". Kristall bleibt, bis du
   selbst umwandelst.

@@ -78,7 +78,6 @@ func _run(finds: Finds, count: int, minute: float = 1000.0) -> void:
 
 
 func test_every_find_has_a_good_place_in_twenty_worlds() -> void:
-	var size: Vector3i = Building.size_of(_config["find_site"])
 	var wished: Dictionary = {}  # Fund -> in so vielen Welten in einer der genannten Landschaften
 	for number: int in range(1, 21):
 		var land: LandGenerator = _land(number)
@@ -92,6 +91,7 @@ func test_every_find_has_a_good_place_in_twenty_worlds() -> void:
 			if not place.has("at"):
 				continue
 			var at: Vector3i = place["at"]
+			var size: Vector3i = Building.size_of(finds._site_of(id))
 			var middle := Vector2(at.x + size.x / 2.0, at.z + size.z / 2.0)
 			for x: int in range(at.x, at.x + size.x):
 				for z: int in range(at.z, at.z + size.z):
@@ -124,7 +124,7 @@ func test_they_appear_on_time_and_never_two_at_once() -> void:
 	_told.clear()
 	var times: Array[int] = []
 	for i: int in 1500:
-		finds.tick(1.0, 60 * 60)
+		finds.tick(1.0, 100 * 60)
 		if _told.size() > times.size():
 			times.append(i)
 	assert_array(_told).is_equal(texts)
@@ -137,24 +137,25 @@ func test_they_appear_on_time_and_never_two_at_once() -> void:
 ## Ohne Gegner gibt es dieselben Funde, aber keine Räuber, und davon ist auch nicht die Rede.
 func test_a_peaceful_world_has_no_robbers() -> void:
 	var finds: Finds = _finds_in(_land(7), _village(true))
-	_run(finds, 4)
-	assert_int(_told.size()).is_equal(4)
+	_run(finds, _config["finds"].size())
+	assert_int(_told.size()).is_equal(5)
 	for id: String in finds.state:
 		assert_bool(finds.state[id].has("at")).is_true()
 		assert_dict(finds.state[id]["left"]).is_empty()
 	assert_str(_told[1]).is_equal(_config["finds"]["robbers"]["calm_text"])
 	assert_str(_told[3]).is_equal(_config["finds"]["band"]["calm_text"])
+	assert_str(_told[4]).is_equal(_config["finds"]["relic"]["calm_text"])
 
 
 func test_the_same_number_leads_to_the_same_places() -> void:
 	var places: Array = []
 	for i: int in 2:
 		var finds: Finds = _finds_in(_land(7))
-		_run(finds, 4)
+		_run(finds, _config["finds"].size())
 		places.append(finds.state)
 	assert_dict(places[0]).is_equal(places[1])
 	var other: Finds = _finds_in(_land(8))
-	_run(other, 4)
+	_run(other, _config["finds"].size())
 	assert_dict(other.state).is_not_equal(places[0])
 
 
@@ -380,31 +381,63 @@ func test_the_camp_hides_the_ground_behind_it() -> void:
 	assert_object(interaction.pointed_thing(interaction.pointed_voxel())).is_null()
 
 
-## Der fünfte Fund (Altes Portal) soll nur ein Eintrag in den Daten sein: eigenes Aussehen, größerer Platz, andere Beute.
-func test_a_new_find_is_only_data() -> void:
-	var config: Dictionary = _config.duplicate(true)
-	config["finds"] = {"relic": {"name": "Altes Portal", "minute": 78, "distance": [110, 170], "lands": ["snow", "rock", "sand"], "text": "…",
-		"loot": {"crystal": 12, "mana": 60}, "points": 100, "site": {"size": [9, 2, 9], "fire": [0, 0.2, 3], "chest": [1.62, 0.35, 0.3],
-			"model": [{"part": "camp"}, {"part": "great_portal", "at": [0, -2, -3], "turn": 12}], "solid": [[0, -3, 7, 3, 6]]}}}
-	var finds: Finds = auto_free(Finds.new())
-	add_child(finds)
-	var land: LandGenerator = _land(7)
-	finds.setup(config, _items, WorldAccess.new(auto_free(VoxelTerrain.new()), _library, _blocks, land), _village(), auto_free(Player.new()),
-		func(_text: String) -> bool: return true, Callable())
-	_run(finds, 1)
-	var at: Vector3i = finds.state["relic"]["at"]
-	for x: int in 9:
-		for z: int in 9:
-			assert_int(land.get_height(at.x + x, at.z + z)).is_equal(at.y - 1)
-	assert_that(finds._camps["relic"].size).is_equal(Vector3i(9, 2, 9))
-	assert_float(Models.bounds_of(finds._camps["relic"]._model).size.x).is_greater(6.0)
+## Der fünfte Fund bringt sein eigenes Lager mit ("site"): Es steht unter einem zerbrochenen Steinring. Die Kiste geht auf wie überall.
+func test_the_old_portal_has_a_chest_too() -> void:
+	var world: Node = _world_with("relic")
+	var portal: Building = world._finds._camps["relic"]
+	assert_float(Models.bounds_of(portal._model).end.y).is_greater(5.0)
+	assert_str(world._player._hud._interact_hint.text).is_equal("E: Kiste öffnen")
+	var before: float = world._village.research.points
+	assert_bool(world._finds.open_chest()).is_true()
+	assert_str(world._player._hud._hint.text).is_equal("Gefunden: 12 Kristalle, 60 Mana, 100 Forschungspunkte. Alles liegt jetzt im Lager.")
+	assert_dict(world._village.stock).is_equal({"crystal": 12, "mana": 60})
+	assert_float(world._village.research.points - before).is_equal(100.0 + 10.0)  # dazu das Ziel „Erster Fund“
+	await get_tree().create_timer(0.8).timeout
+	assert_float((portal.find_child("lid", true, false) as Node3D).rotation_degrees.x).is_equal_approx(Finds.LID_OPEN, 0.1)
+
+
+## Ring, Zelt, Kiste, Feuer und das große Bruchstück stehen im Weg. Alles andere erreicht man von außen: Zwischen den Trümmern ist niemand gefangen.
+func test_nobody_is_trapped_in_the_rubble() -> void:
+	var world: Node = _world_with("relic")
+	var portal: Building = world._finds._camps["relic"]
+	var blocked: Dictionary = Building.blocked_columns([portal])
+	var column: Callable = func(x: float, z: float) -> Vector2i:  # ab der Mitte, vorn ist +z
+		var at: Vector3 = portal.to_global(Vector3(x, 0, z))
+		return Vector2i(floori(at.x), floori(at.z))
+	for place: Vector2 in [Vector2(-3, -2), Vector2(3, -2), Vector2(0, -2), Vector2(3, -1), Vector2(1, 0), Vector2(-2, 2)]:
+		assert_bool(blocked.has(column.call(place.x, place.y))).override_failure_message("%s ist frei" % place).is_true()
+	var reached: Dictionary = {}
+	var open: Array[Vector2] = [Vector2(0, 4)]
+	while not open.is_empty():
+		var at: Vector2 = open.pop_back()
+		if reached.has(at) or maxf(absf(at.x), absf(at.y)) > 4.0 or blocked.has(column.call(at.x, at.y)):
+			continue
+		reached[at] = true
+		for step: Vector2 in [Vector2.LEFT, Vector2.RIGHT, Vector2.UP, Vector2.DOWN]:
+			open.append(at + step)
+	assert_int(reached.size() + blocked.size()).is_equal(9 * 9)
+	assert_bool(reached.has(Vector2(2, 0))).is_true()  # vor der Kiste
+
+
+## Für alle fünf Wachen ist rund um den großen Platz etwas frei, und jede steht woanders.
+func test_five_guards_stand_around_the_old_portal() -> void:
+	var left: Dictionary = _config["finds"]["relic"]["guards"].duplicate()
+	var world: Node = await _world_with_guards(left, "relic")
+	var portal: Building = world._finds._camps["relic"]
+	var fire: Vector3 = portal.to_global(Finds._on_site(portal, "fire"))
+	var places: Dictionary = {}
+	for guard: Villager in world._finds._robbers.units:
+		places[guard.home] = guard.unit_id
+		assert_float(guard.home.distance_to(fire)).is_less(6.0)
+		assert_bool(portal.get_aabb().intersects(guard.get_body_aabb())).is_false()
+	assert_array(places.values()).contains_exactly_in_any_order(["knight", "knight", "crossbowman", "crossbowman", "crossbowman"])
 
 
 ## Eine Welt mit dem Räuberlager gleich neben dem Start: Das Gelände ist da, die Wachen stehen.
-func _world_with_guards(left: Dictionary) -> Node:
-	var world: Node = _world_with("robbers", {"left": left})
+func _world_with_guards(left: Dictionary, id: String = "robbers") -> Node:
+	var world: Node = _world_with(id, {"left": left})
 	world._ai.set_process(false)
-	await _ground(world, "robbers")
+	await _ground(world, id)
 	_think(world)
 	for guard: Villager in world._finds._robbers.units:
 		guard.set_physics_process(false)  # sie stehen dort, wo der Test sie hinstellt, und tun nur, was er sagt

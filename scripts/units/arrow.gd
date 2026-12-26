@@ -9,7 +9,8 @@ extends Node3D
 
 const MODEL_LENGTH: float = 0.6  ## so lang ist ein Geschoss mit eigenem Modell ("model"), wenn "length" nichts anderes sagt
 const PUFFS: float = 1.5  ## Rakete und Feuerkugel: alle so viele Blöcke ein Rauchwölkchen
-const HIDDEN: float = 1.0  ## so weit fliegt der eigene Schuss unsichtbar: sonst hinge er riesig neben der Waffe vor der Kamera
+
+var hidden: float = 1.0  ## so weit fliegt der eigene Schuss unsichtbar: sonst hinge er riesig neben der Waffe vor der Kamera
 
 var _target: Node3D
 var _aim: Vector3
@@ -152,7 +153,7 @@ func _fly_free(step: float, last: bool) -> void:
 		_land(thing if thing in foes else null)
 		return
 	global_position += direction * reach
-	visible = visible or global_position.distance_to(_start) >= HIDDEN
+	visible = visible or global_position.distance_to(_start) >= hidden
 	if block != null or last:
 		_land(null)
 

@@ -158,7 +158,24 @@ wo sie waren: In der Pulverzeit gespeichert heißt in der Pulverzeit geladen, un
 | Arkane Technik | 6 | Arkanes Labor | Magie + Technik kombiniert (z. B. verzauberte Kanonen, Mana-Generator) |
 | Hohe Magie | 7 | Turm der Sterne | Verzauberungen Stufe III, Portal |
 
-Siegbedingung „Magie": das Große Portal bauen und aktivieren.
+Siegbedingung „Magie“, umgesetzt: das **Große Portal** (`great_portal` in `data/buildings.json`), nach „Portalkunde“ im Magie-Baum und dem Pulverzeitalter. Es ist das teuerste
+Gebäude (800 Stein, 60 Eisen, 200 Mana, vier Minuten Bauzeit für einen Bauenden), und jedes Dorf hat höchstens eins.
+- Fertig ist es erst ein leerer Ring. Im Fenster steht der Knopf „Einschalten“ und darunter, was dann geschieht; nachgefragt wird nicht. Danach muss es fünf Minuten
+  stehen bleiben (`"seconds"`), dann hat man gewonnen. Ausschalten oder abreißen kann man es in der Zeit nicht. Wird es zerstört, darf man ein neues bauen, und die Uhr
+  beginnt von vorn.
+- Beide Völker können das. Laufen zwei, zählt das erste, das fertig wird. Wo das Spiel kein Ende hat (Endlose Welt, mit oder ohne Gegner), ist es ein Ziel wie die
+  anderen: 50 Forschungspunkte, und es leuchtet weiter.
+- Zu sehen: Der Wirbel geht im Ring auf, mit dem Hornstoß schießt eine Lichtsäule 240 Blöcke hoch, und eine Welle aus Licht läuft über den Boden. Die Säule sieht man bei
+  Tag und Nacht bis ins andere Dorf und in der Karte. Oben links läuft die Uhr, beim Gegner mit Entfernung und Richtung, dazu läutet die Alarmglocke. In den letzten 30
+  Sekunden schlägt das Licht einmal je Sekunde, immer kräftiger, die Uhr wird größer, und das Summen schwillt an. Mehr als drei Blitze je Sekunde wären gefährlich.
+  Am Ende flammt alles drei Sekunden lang auf, erst dann kommt das Fenster. Fällt es, reißt die Säule von unten her ab.
+- Zwischen den Hörnern geht man hindurch, zu treffen ist es dort trotzdem.
+- **Läuft dein Portal, kommt der Gegner mit allen Soldaten**, auch mit der Wache, und Neue folgen zu dritt. Unterwegs hält ihn nur auf, wer kämpft oder schießt, keine
+  Hütten und keine Sammler. Wer ihm davonläuft, lockt ihn nicht weg. Ist das Portal zerstört, kehrt er um.
+- **Der Gegner baut selbst eins.** Ab Minute 75 erforscht er nur dafür die Magie und spart zugleich schon auf den Bau („Mittel“, `after` im `plan`), denn der
+  Kristall braucht seine Zeit: Ihn graben seine Sammler, sein Schrein macht Mana daraus, geschenkt wird ihm nichts. Fehlt ihm sonst nichts, beginnt er um Minute 125,
+  und zwei Minuten später läuft es (gemessen). Beginnt er mit dem Bau, sagt es eine Meldung. Steht es, schaltet er es sofort ein, und alle seine Leute bleiben
+  daheim. Fällt es, baut er ein neues, sobald er es bezahlen kann. Laufen beide, verteidigt er seins, wenn es zuerst fertig wäre, sonst greift er deins an.
 
 **Abgrenzung zu den Klassen (6e):** Fähigkeiten der Klasse sind angeboren, gelten ab der Steinzeit und kosten Energie,
 kein Mana. Der Magie-Baum bleibt Sache des Dorfes (Gebäude, Einheiten, Verzauberungen) und steht jeder Klasse offen.
@@ -456,7 +473,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - Das Menü (Esc) hält auch die Sonne an, die Karte nicht.
 - **Nach der Dämmerung kommt die Nacht:** blau, mit Mond, Mondschatten und Sternen. Ohne Sonne sind rund 3:40 von 15 Minuten, tiefe Nacht davon 2:15.
   Sie ist nie schwarz: Den Weg vor den Füßen und jeden Gegner in der Nähe erkennt man auch ohne Lampe. In der Karte liegt der Boden nachts tiefblau mit satten
-  Schatten, Seen sind noch dunkler, Schnee liegt silbern da, Sand grau und etwas warm. Leute und Häuser heben sich davon ab, und um jedes Licht liegt ein
+  Schatten, Seen sind noch dunkler, Schnee liegt silbern da, Sand bleibt sandfarben. Leute und Häuser heben sich davon ab, und um jedes Licht liegt ein
   warmer Fleck: Dort muss man führen können. Der Regler „Helligkeit“ (6f) macht alles Dunkle heller oder dunkler, am Tag ändert er nichts.
 - **In den Dörfern gehen in der Dämmerung die Lichter an**, auch beim Gegner: Laternen, Herdfeuer und Öfen leuchten warm, Schrein und Runentisch blau.
   So findet man nachts jedes fertige Haus, aus der Karte und zu Fuß. Baustellen bleiben dunkel, die Werkbank hat kein Licht. Wo es sitzt, steht als `"light"` in `data/buildings.json`.
@@ -464,7 +481,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   auf eine Wand aus Blöcken, steht sie an deren Fuß (bis zu drei Blöcke tiefer), bei einem Haus sagt ein Hinweis, dass sie auf den Boden gehört.
   Der kürzeste Klick nimmt sie zurück. Sie leuchtet immer, gut fünf Blöcke weit, im Freien und im Stollen, am hellen Tag im Freien nur schwach. Leute, Pfeile und Klicks in der
   Karte gehen hindurch, und neben ihr wachsen Bäume nach. Auf dem Platz eines gefällten Baums hält sie ihn nur auf, bis sie weg ist.
-  Freie Leute graben nicht unter ihr. Wer selbst den Boden darunter weggräbt oder ein Haus darüberbaut, verliert sie; eine Sprengung bringt sie ins Inventar. Der Gegner stellt keine auf.
+  Freie Leute graben nicht unter ihr. Gräbt man selbst den Boden darunter weg oder sprengt ihn mit der Sprengladung, kommt sie mit ins Inventar; ist dort kein Platz, bleiben sie und ihr Boden stehen. Wer ein Haus darüberbaut, verliert sie. Der Gegner stellt keine auf.
 - Am ersten Abend jedes Spielstarts sagt ein Hinweis, dass Fackeln Licht machen und freie Leute lieber nahe am Lager bleiben, aber nur, solange keine Fackel steht.
 - Auf die Arbeit wirkt nur die Nacht: Freie Leute suchen sie sich dann zuerst nahe am Lager (2b). Am Kampf ändern Tageszeit und Dunkelheit nichts.
 - **Unter der Erde ist es dunkel.** In Treppe und Stollen nimmt das Licht hinter dem letzten Stück Himmel über fünf Blöcke ab. Tief unten ist es zu
@@ -515,7 +532,7 @@ Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behal
   flachen Schirmkronen, Gebirge mit nacktem Fels an den steilen Hängen, oben Schnee und weiße Tannen. Fels und Schnee geben Stein, Waldboden gibt Erde, Sand gibt Sand.
 - **Beide Dörfer haben es gleich gut:** ebener Platz, genug Bäume, jedes Erz in der Nähe, Seen frühestens nach 24 Blöcken. Das rote Dorf liegt immer 160 Blöcke
   weit weg, aber jedes Mal in einer anderen Richtung. Gemessen auf „Mittel“: Ob im Sand oder im Wald, er greift gleich oft an, mit höchstens einem Mann Unterschied.
-  Nur in die Eisenzeit kommt er je nach Welt nach 21 bis 29 Minuten, denn er stößt verschieden früh auf Zinn.
+  Nur in die Eisenzeit kommt er mal nach 21, mal erst nach 29 Minuten, denn er stößt verschieden früh auf Zinn.
 - **Seen** liegen alle gleich hoch und sind einen Block tief. Man watet hindurch, mit 0,7 des Tempos (`"speed"` bei `water` in `data/blocks.json`), auch im
   Sprung. Das gilt für die Figur, beide Völker und jeden Angriff: Ein See hält niemanden auf, er bremst nur.
 - **Wasser läuft nach.** Wer am Ufer gräbt, verlängert den See, höchstens um 64 Felder auf einmal. Den Grund eines Sees und die letzte Wand vor
@@ -576,11 +593,16 @@ Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur e
 | 11 | Räuberlager | 70 bis 110 | 10 Bronze, 6 Eisen | 3 Keulenkämpfer |
 | 28 | Lager der Bergleute | 80 bis 130, im Gebirge | 12 Eisen, 4 Kristall | keine |
 | 52 | Räuberbande | 90 bis 140 | 20 Eisen, 20 Schießpulver, 30 Forschungspunkte | 2 Schwertkämpfer, 3 Bogenschützen, 2 Keulenkämpfer |
+| 78 | Altes Portal | 110 bis 170, in Schnee, Fels oder Sand | 12 Kristall, 60 Mana, 100 Forschungspunkte | 2 Ritter, 3 Armbrustschützen |
 
+- **Das Alte Portal** ist eine Ruine mit eigenem Platz (7 × 7 Blöcke): ein gebrochener Steinring aus denselben Steinen und Zeichen wie das Große Portal, aber
+  ohne Licht. Eine Hälfte steht noch, von der anderen liegen die Stücke bemoost davor. Darunter lagern die Wachen. Es ist ein Vorbote: Wer später das Große
+  Portal baut, erkennt es wieder. Reparieren oder benutzen kann man es nicht.
 - **Räuber** sind ein drittes Volk in hellem, ungefärbtem Leinen, mit dem Lebensbalken der Gegner. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
-  greifen an, wer in Sicht kommt (12 bis 14 Blöcke), laufen aber wie jeder Soldat niemandem weiter als zwei Sichtweiten nach. Bei ihnen zählt das vom Feuer
-  aus, weglocken lassen sie sich also nicht. Das Dorf überfallen sie nie, auch ein Haus gleich neben ihrem Lager lassen sie stehen, nur gegen einen Turm, der
-  auf sie schießt, wehren sie sich. Die Kiste geht erst auf, wenn keiner mehr im Umkreis von 20 Blöcken ist (`"guard"`: `"watch"`): „Erst die Räuber besiegen“.
+  greifen an, wer in Sicht kommt (12 bis 14 Blöcke, am Alten Portal weiter), laufen aber wie jeder Soldat niemandem weiter als zwei Sichtweiten nach.
+  Bei ihnen zählt das vom Feuer aus, weglocken lassen sie sich also nicht. Das Dorf überfallen sie nie, auch ein Haus gleich neben ihrem Lager lassen sie
+  stehen, nur gegen einen Turm, der auf sie schießt, wehren sie sich. Die Kiste geht erst auf, wenn keiner mehr im Umkreis von 20 Blöcken ist
+  (`"guard"`: `"watch"`): „Erst die Räuber besiegen“.
 - Sie geben Erfahrung wie andere Gegner und zählen als besiegt. Auch von daheim sieht man sie in der Karte und kann Soldaten hinschicken. Wer weit weggeht
   und wiederkommt, trifft auf die, die noch leben, mit vollem Leben.
 - In der friedlichen Welt gibt es dieselben Funde ohne Räuber, mit eigener Meldung („Räuber sind weitergezogen. Ihre Kiste steht noch da.“).
@@ -633,8 +655,9 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
   Blöcke weit. Gegen gleich viele Keulenkämpfer gewinnen sie, an Rüstung prallen ihre Steine ab: Drei Speerträger schlagen vier von ihnen. So hat die
   Bronzezeit einen Fernkämpfer, der kein Erz braucht. Der Stein fliegt mit 45 Blöcken je Sekunde (`projectile_speed`), langsamer ginge er an jedem
   vorbei, der auf den Schützen zuläuft. Der Gegner bildet keine aus.
-- Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist. Niederlage, wenn alle eigenen Lager zerstört sind. Das Fenster dazu kommt
-  erst, wenn man das Lager einstürzen sah, und zieht Bilanz:
+- Spielende: Sieg, wenn das Hauptlager des Gegners zerstört ist oder das eigene Große Portal fünf Minuten stand (siehe 5). Niederlage, wenn alle eigenen
+  Lager zerstört sind oder das Portal des Gegners so lange stand. Das Fenster dazu kommt
+  erst, wenn man das Lager einstürzen oder das Portal aufflammen sah, und zieht Bilanz:
   Spielzeit, Zeitalter, besiegte Gegner (egal, wer sie besiegt hat), selbst abgebaute Blöcke, Klasse und Stufe, Stärke des Gegners, verlorene Leute
   (die Figur zählt nicht). Das Spiel merkt sich, mit welcher Klasse man auf welchem Schwierigkeitsgrad schon gewonnen hat. Es zählt der leichteste, auf dem die
   Partie lief, sonst stellte man kurz vor dem Sieg auf „Schwer“. „Noch eine Partie auf Schwer“ geht gleich weiter: derselbe Modus, nach einem Sieg der
@@ -651,7 +674,7 @@ KI-Völker, die ebenfalls Zeitalter aufsteigen. Später: verschiedene Völker mi
 **Bewusste Abweichungen vom ursprünglichen Konzept:**
 - Die Kaserne gibt es schon in der Steinzeit (sonst gäbe es den Keulenkämpfer nie).
 - Einheiten kosten Holz, Bronze, Eisen und Schießpulver. Nahrung gibt es nicht.
-- Die KI nutzt keine Magie.
+- Die KI nutzt Magie nur für das Große Portal (siehe 5), verzaubert also nichts.
 - Die KI bekommt nichts geschenkt (`help_per_minute` ist leer). Erze findet sie nur mit Glück beim Graben. Die Eisenzeit erreicht
   sie im Modus Normal auf „Mittel“ nach 20 bis 28 Minuten, auf „Schwer“ nach 19 bis 28, auf „Leicht“ nach 39 bis 51.
 

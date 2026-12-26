@@ -71,7 +71,9 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   untereinander. Den Stand („12/50“) kennt sie bei `people`, `block` und `enemy`. Was `"enemy": true` hat, fehlt in der friedlichen Welt, die Art
   `find` in der Welt von früher.
 - **Funde** (`finds.gd`, nur mit `LandGenerator`): `"finds"` in `data/world.json` sagt, wann was wo auftaucht, `"find_site"`, wie ein Lager aussieht (`"model"`
-  und `"solid"` wie bei einem Gebäude, dazu `"fire"` und `"chest"`). Ein Fund kann unter `"site"` ein eigenes nennen. `state` steht so im Spielstand
+  und `"solid"` wie bei einem Gebäude, dazu `"fire"` und `"chest"`). Ein Fund kann unter `"site"` ein eigenes nennen, so das Alte Portal: sein Modell
+  und darin das Teil `camp`, von dem Zelt, Feuer, Kiste und Deckel kommen. Je größer der Platz, desto eher landet er in einer fremden Landschaft (7 × 7 Blöcke: in
+  20 Welten nie, 9 × 9: zweimal). `state` steht so im Spielstand
   (`"finds"`): Wer dort fehlt, ist noch nicht aufgetaucht, ohne `"at"` gibt es in dieser Welt keinen Platz für ihn. `tick` sucht den Platz über viele Bilder
   (je Bild eine Säule von 16 × 16 Blöcken, die Höhen der fernen kennt noch niemand) und stellt jedes Lager aus `state` hin, auch nach dem Laden. Ein Lager
   ist ein `Building` ohne Volk: Es steht in `Village.landmarks`, eine Liste für alle Völker, und damit in `all_buildings`. Angreifen und benutzen lässt es sich
@@ -85,6 +87,12 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   sie wie jeden Soldaten `Unit._lets_go`, nur dass sie einen festen Platz am Feuer haben (`Unit.home`), von dem aus es zählt.
 - **Offene Gebäude:** Mit `"solid"` in den Daten stößt man nur gegen die genannten Kästen, sonst gegen den ganzen Grundriss. Wo zwischen ihnen ein Mensch Platz
   hat, führt auch die Wegsuche hindurch (`Building._gaps`), und nur die Kästen verdecken, worauf man zielt (`Building.get_aim_parts`).
+- **Großes Portal:** Was es tut und was man davon sieht, steht in `Portal` (`portal.gd`). Es hängt an jedem Gebäude, dessen Daten `"portal"` nennen (`"seconds"`,
+  `"light"`). `left` ist die Uhr: `OFF` = aus, über 0 = sie läuft, 0 = geschafft. Sie zählt mit `delta`, steht also im Esc-Menü, und liegt im Spielstand beim
+  Gebäude. `World` hört auf `started`, `held` und `destroyed` (Meldung, Horn, `counts["portal"]`, Spielende), `Hud._show_portals` zeigt die Zeilen, und
+  `Portal.running(village)` sagt jedem, ob eins läuft. Getroffen wird die ganze Scheibe im Ring, obwohl man zwischen den Hörnern hindurchgeht.
+  Was der Gegner tut, steht in `AiVillage._storm`: das eigene einschalten und daheim bleiben oder mit allen gegen das andere ziehen. Mana macht er in
+  `_convert_missing` aus Kristall, kurz bevor er bezahlt.
 - **Spielende:** `World._check_end` fragt `GameMode.outcome`, `_summary` stellt die Bilanz aus Spielzeit, Zeitalter, Klasse und `Village.counts` zusammen,
   `EndWindow` zeigt sie. Stände von vor den Zählern bekommen beim Laden `counts["incomplete"]`, dann sagt das Fenster dazu, dass Zahlen fehlen.
   Für den Sieg zählt der leichteste Schwierigkeitsgrad, auf dem die Partie lief (`_easiest`, im Stand unter `end`). `Wins` merkt sich je Klasse die gewonnenen in
@@ -109,12 +117,15 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   `FOG = haze(Ort - CAMERA_POSITION_WORLD);`. Der Ort ist der in der Welt, nicht der im Modell. Gehört es zum Boden, dazu `ALBEDO *= map_ground;`: Wasser wird
   damit nachts in der Karte tiefblau, Pflanzen brauchen auch das `light()` aus `blocks.gdshader`, sonst stehen sie im Mondlicht als dunkle Flecken auf der Wiese.
   Was bis über den Horizont aufragen kann, lässt `vertex()` ganz im Dunst wegfallen wie in `blocks.gdshader`, sonst schneidet es Kanten in die Wolken.
+  Eine Ausnahme ist die Lichtsäule des Großen Portals (`assets/effects/beam.gdshader`): Sie ist selbst das Licht, darum kein `by_night` und kein `skylight`,
+  und sie zeigt den Weg dorthin, auch weiter als die Sicht reicht, darum kein Dunst. Nur ihr Fuß verblasst ab `haze_range`, dort ist kein Boden mehr zu sehen.
+  Der Wirbel im Ring (`portal.gdshader`) leuchtet nachts ebenso, hält sich aber an den Dunst, die Kristalle daneben halten sich an alle drei Zeilen.
 - **Dunst:** `haze.gdshaderinc` rechnet den klaren Himmel samt Schein der Sonne (`clear_sky`), für den Himmel selbst und für alles, was in der Welt steht. So hat
   es ganz im Dunst genau die Farbe, die der Himmel dahinter hat. Ohne die Zeile nimmt es Godots eigenen Dunst in der Farbe des Horizonts und steht am
   Ende der Sicht wie ausgeschnitten vor dem Himmel. Beginn und Ende (`haze_range`) nimmt `Daylight` aus der Umgebung der Kamera, in der Karte also aus ihrer eigenen.
 - **Nacht in der Karte:** `map_ground` ist dort nachts das Blau, in dem Boden, Seen und Dunst liegen, sonst überall weiß. Häuser und Leute behalten ihre Farben
   und heben sich deshalb ab. Beim Boden bekommt der Schatten die Farbe ganz, das Mondlicht nur halb, und im Schein einer Lampe ist sie weg. Sand und Schnee
-  nehmen nur wenig davon an, sonst sähen sie aus wie Wasser. Helles und Warmes wird nachts auch kaum grauer (`sandy` in `blocks.gdshader`, in beiden Ansichten),
+  nehmen nur wenig davon an, sonst sähen sie aus wie Wasser. Helles und Warmes wird nachts auch kaum grauer (`block_by_night` in `skylight.gdshaderinc`, in beiden Ansichten und in der Hand),
   sonst läse man Sand als Schnee. In der Dämmerung sind Sonne und Mond aus oder werfen lange Schatten: `Daylight.ground_light` rechnet
   aus, wie viel Licht dem Land gegen die Nacht fehlt, die Belichtung der Karte gleicht es aus, und `map_lamp` dämpft die Lampen am Boden um dasselbe.
 - **Dunkel unter der Erde:** `SkyMap` (`sky_map.gd`) merkt sich jede Blocksäule, deren oberster gewachsener Block fehlt, und rechnet daraus ein Bild von
@@ -345,7 +356,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   In der Eckenfarbe steckt der gemalte Schatten, im Alphawert die Höhe für die Baustelle (`site.gdshader`). `Models.show_site` tauscht dafür die Materialien aus, ein fertiges Haus kostet nichts extra.
 - `"smoke"` in `data/buildings.json` setzt `scenes/buildings/smoke.tscn` an diese Stelle: sechs Ballen, ab 60 Blöcken Abstand aus. Ein Teil namens `wheel` dreht `tick_recipe`, also nur bei der Arbeit.
 - Bewegliches am Haus ist ein eigener Knoten im Modell, sein Nullpunkt ist die Achse: Torflügel `leaf_left` und `leaf_right` (offen: `rotation_degrees.y` +95 und −95), Truhendeckel `lid` im Lager (offen: `rotation_degrees.x` −105).
-  Im Großen Portal ist `light` alles, was leuchtet: ausblenden heißt aus. `Models.show_site` blendet am Ende der Baustelle jeden Knoten wieder ein, danach also noch einmal ausblenden.
+  Im Großen Portal ist `light` alles, was leuchtet: der Wirbel und die Kristalle, gezeichnet von `portal.gdshader`. Er erkennt den Wirbel daran, wo eine Ecke im Modell
+  liegt: Wer das Modell ändert, sieht dort nach. `Models.show_site` blendet am Ende der Baustelle jeden Knoten wieder ein, darum ruft `Building` danach `Portal.refresh`.
+  Ein eigener Shader am Haus braucht `set_meta("own", Material aus dem Modell)`, sonst weiß `show_site` nicht, wie er als Gerüst aussieht.
 - `"light"` in `data/buildings.json` ist die Laterne oder das Feuer des Hauses: `at` wie bei `"smoke"`, dazu Farbe, Stärke und Reichweite in Blöcken. `Lights.create` (`lights.gd`) baut daraus ein Licht ohne
   Schatten, `world.gd` dreht es über `Building.shine` in der Dämmerung auf. Weiter weg als `"light_distance"` (`"graphics"` in `data/settings.json`, bei „Niedrig“ die Hälfte) ist jedes Licht aus.
 - **Fackel und Laterne:** ein Block mit `"model"` (aus `assets/blocks/`), `"solid": false` und `"light"`. Im Gelände ist er leer und hat nur einen Zielkasten so groß wie sein
@@ -422,9 +435,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   der Datei (`speed` in `mischen.py`).
 - Musik: `Sounds.battle(ort)` meldet einen Treffer (über `Combat.sound_battle`), alles Weitere macht `sounds.gd`. Was dauernd läuft, hängt unter dem
   Musik-Spieler `_music`: Die Kinder von `Sounds` selbst sind die kurzen Töne, und die werden gezählt (`"voices"`).
-- Umgebung: Töne mit `"loop": true` in `data/sounds.json` laufen dauernd, `Sounds.surround(name)` blendet von einem zum nächsten. Welcher dran ist,
+- Umgebung: Töne mit `"loop": true` in `data/sounds.json` laufen dauernd, `Sounds.surround(name, lauter)` blendet von einem zum nächsten. Welcher dran ist,
   entscheidet zweimal je Sekunde `World._surroundings`. Die Dateien rechnet `tools/klang/umgebung.py`, im Kreis, darum haben sie keine Naht.
-  `portal_hum` liegt bereit, gewählt wird es noch nirgends: Das geschieht dort, sobald es das Portal gibt. `portal_start` geht in seine Teiltöne über.
+  `portal_hum` läuft nahe an einem eingeschalteten Portal und schwillt bis zum Ende an (`Portal.swell`). `portal_start` geht in seine Teiltöne über.
 - Neues Musikstück: Datei nach `assets/music/`, in `data/settings.json` mit seiner Lautstärke in Dezibel eintragen (ruhige Stücke kommen damit auf rund
   −19 LUFS, die für den Kampf auf −16,5), Herkunft in `quellen.txt` und `CREDITS.md`.
 - Gehört wird am Knoten `Head/Ears` der Figur, in der Karte an `MapView/Ears`, ein Viertel des Weges von der Bildmitte zur Kamera. Entfernungen
@@ -503,6 +516,7 @@ Die Schalter (Klasse, Stufe, Dauer …) stehen oben in jeder Datei, frühere Erg
 | `dorf.gd` | Was hat das Gegner-Dorf wann, wie groß sind seine Angriffe, wie viele Sammler sind nachts weit draußen? (Nur hier läuft die Uhr mit, sonst ist immer Mittag.) Mit `SPIELER=1` wirtschaftet daneben ein zweites Dorf, das wie ein Spieler alles bauen und erforschen will, ohne Angriffe und ohne Magie: Wie viele Punkte bleiben ihm übrig, wie viele Minuten je Zeitalter ist nichts mehr zu erforschen? `WAHL=<Forschung>` nimmt bei „eins von beiden“ die andere Seite, mehrere mit Komma. `FUNDE=5`: Fünf Minuten nach jedem Rauch liegt auch die Beute aus der Kiste im Lager, wie bei einem Spieler, der hingeht. `EILIG=1`: Es steigt auf, sobald nichts mehr zu erforschen ist, statt erst alle Häuser und Soldaten der Zeit zu haben | wie oben |
 | `kampf.gd` | Gewinnt jede Klasse gegen echte Angriffe, mit wie viel Verlust? Mit `PAARE="machine_gunner:6/pistoleer:10"`: Welcher Trupp gewinnt ohne die Figur, egal wer angreift? | wie oben, die Paare mit `--headless --fixed-fps 60 --disable-render-loop` |
 | `turm.gd` | Wie viel hält ein Wachturm gegen den ersten Angriff, allein und neben Verteidigern? Mit `HAUS=castle` dasselbe für die Burg gegen Angriffe ab Minute 40. | wie `sturm.gd` |
+| `portal.gd` | Hält ein laufendes Großes Portal, das des Spielers oder das des Gegners, wenn 20 oder 8 Soldaten kommen? Mit `BAU=1`: Baut der Gegner seins, schaltet er es ein, gewinnt er? Mit `KRISTALL=0` dazu: Wie schnell graben seine Leute den Kristall? | wie `sturm.gd` |
 | `chaos.gd` | Verträgt das Spiel wildes Durcheinander ohne Fehler? | `--headless --fixed-fps 60 --disable-render-loop` |
 | `tempo.gd` | Wie viele Bilder je Sekunde bleiben bei 80, 140, 200 Leuten? Mit `TEIL=kampf`: Was kosten Treffer, Splitter und Explosionen im Kampf 25 gegen 25? Auf vollem Rechner dazu `RUHE=1`, das misst nur sie. Mit Bild misst derselbe Aufruf das Zeichnen. Mit `TEIL=turm`: Was kosten zwölf Wachtürme und acht Tore bei 200 Leuten? | `--headless --max-fps 60`, Kampf und Turm mit `--headless --fixed-fps 60 --disable-render-loop` |
 | `ton.gd` | Wie laut kommt jeder Ton beim Spieler an, übersteuern 40 hämmernde Leute mit Rakete, was hört man im Dorf, in der Karte, in Ruhe? Mit `TEIL=musik`: Wie laut ist jedes Musikstück, wie klingt der Wechsel zur Kampfmusik? Mit `TEIL=umgebung`: die Schleifen draußen, unter Tage, am Dorf und nachts. Braucht `ffmpeg`, läuft in Echtzeit. | wie `tempo.gd` |
