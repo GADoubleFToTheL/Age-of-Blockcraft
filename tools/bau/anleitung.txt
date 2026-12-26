@@ -1274,12 +1274,13 @@ NEU IN ETAPPE 10: SPIELMODI UND SPEICHERN
 - SPIELMODI (wählst du bei "Neues Spiel", danach kommen Schwierigkeitsgrad
   und Klasse; die Zeiten hier gelten für "Mittel"):
   * Schnell: Bauen, Ausbilden, Schmelzen und Forschen gehen doppelt so
-    schnell, der erste Angriff kommt schon nach 10 Minuten.
+    schnell, der erste Angriff kommt frühestens nach 10 Minuten.
     Gewonnen hat, wer zuerst die Bronzezeit erreicht - du oder der Gegner
     (er braucht etwa 15 Minuten).
     Sein Hauptlager zu zerstören zählt auch als Sieg.
   * Normal: wie bisher. Sieg, wenn das Hauptlager des Gegners zerstört ist.
-  * Lang: alles dauert länger, der erste Angriff kommt nach 30 Minuten.
+  * Lang: alles dauert länger, der erste Angriff kommt frühestens nach 30
+    Minuten.
     Sieg erst, wenn ALLE Gebäude des Gegners zerstört sind.
   * In "Normal" und "Lang" gewinnt auch, wessen Großes Portal fünf Minuten steht.
   * Endlose Welt: Der Gegner ist da und greift an, aber es gibt kein
@@ -1370,9 +1371,9 @@ NEU: MEHR WALD, UND BÄUME WACHSEN NACH
 NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
 -----------------------------------------------------
 - DER GEGNER: Etwa 160 Blöcke entfernt lebt ein anderes Volk (oben links
-  steht, welches, wie weit und in welcher Richtung). Es sammelt, baut, forscht und
-  bildet Soldaten aus wie du. Sein Dorf bewacht der Anführer mit der Krone.
-  Wann der erste Angriff kommt, hängt von Modus und Schwierigkeitsgrad ab
+  steht, welches, wie weit und in welcher Richtung). Es sammelt, baut, forscht
+  und bildet Soldaten aus wie du. Sein Dorf bewacht der Anführer mit der Krone.
+  Wann der erste Angriff kommt, hängt von Volk, Modus und Schwierigkeitsgrad ab
   (Tabelle bei SCHWIERIGKEITSGRAD). Mit der Zeit werden die Angriffe größer.
 - GEWONNEN hast du im Modus "Normal", wenn das Hauptlager des Gegners zerstört
   ist oder dein Großes Portal fünf Minuten stand (andere Modi: siehe
