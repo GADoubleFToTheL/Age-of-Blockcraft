@@ -164,6 +164,7 @@ func test_mine_and_building_problems() -> void:
 	assert_str(_research.mine_problem({"age": 1, "required_tool": "none"})).is_empty()
 	assert_str(_research.building_problem({"age": 3})).starts_with("Ab ")
 	assert_str(_research.building_problem({"age": 2, "requires_tech": "fire"})).is_equal("Braucht die Forschung „Feuer“ (R)")
+	assert_str(_research.building_problem({"age": 2, "requires_tech": "rune_lore"})).is_equal("Braucht die Forschung „Runenkunde“ (M)")
 	assert_str(_research.building_problem({"age": 1})).is_empty()
 
 
