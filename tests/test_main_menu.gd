@@ -230,7 +230,7 @@ func test_new_game_takes_the_first_empty_slot() -> void:
 	SaveGame.write(2, HEADER.duplicate(), {"wood": 2})
 	_menu._show_home()
 	_click("Neues Spiel")
-	assert_array(_texts()).contains(["Alle drei Plätze sind belegt. Wähle, wo das neue Spiel hin soll.", "Weiterspielen", "Zurück"])
+	assert_array(_texts()).contains(["Alle drei Plätze sind belegt. Wähle, wohin das neue Spiel soll.", "Weiterspielen", "Zurück"])
 
 
 ## „Noch eine Partie“ im Siegfenster führt gleich zur Klasse, mit Modus und Grad von dort: auf dem ersten leeren Platz, sonst auf dem der letzten

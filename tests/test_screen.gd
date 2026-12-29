@@ -235,6 +235,22 @@ func test_a_message_waits_behind_a_window() -> void:
 		assert_float(hud._hint_time_left).is_equal_approx(1.0 if shown else 6.0, 0.001)
 
 
+## Was beim Bauen unten steht (Preis, Tasten, warum es nicht geht), kommt nach einer kurzen Meldung wieder. Erst wer aufhört, ist es los.
+func test_the_building_hint_returns_after_a_message() -> void:
+	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	_screen.add_child(hud)
+	hud.set_process(false)
+	for building: bool in [true, false]:
+		hud.show_hint("Hütte bauen", INF)
+		if not building:
+			hud.show_hint("")
+		hud.show_hint("Ziel geschafft", 2.0)
+		hud._process(1.9)
+		assert_str(hud._hint.text).is_equal("Ziel geschafft")
+		hud._process(0.2)
+		assert_array([hud._hint.visible, hud._hint.text]).is_equal([true, "Hütte bauen"] if building else [false, "Ziel geschafft"])
+
+
 ## Was von der Anzeige zu sehen ist, ohne Fenster und ohne die Warnung vor einem Angriff (sie liegt darüber): Teil -> wo. Schrift und Bilder
 ## haben oben und unten 4 Punkte Luft, und rechts von einer Zahl ist nichts mehr.
 func _parts_seen(hud: Hud) -> Dictionary[Control, Rect2]:
@@ -295,7 +311,7 @@ func test_every_page_of_the_menu_fits_the_smallest_screen(language: String, _tes
 	assert_float(card.size.y).is_equal(card.get_combined_minimum_size().y)
 	FileAccess.open(SaveGame.path(3), FileAccess.WRITE).store_string("kaputt")
 	SaveGame._sound.clear()
-	menu._show_slots("Alle drei Plätze sind belegt. Wähle, wo das neue Spiel hin soll.")
+	menu._show_slots("Alle drei Plätze sind belegt. Wähle, wohin das neue Spiel soll.")
 	menu._say(MainMenu.CHANGED)
 	assert_int(menu.find_children("*", "Button", true, false).size()).is_equal(3 * 4 + 1)
 	await _check(menu, "")

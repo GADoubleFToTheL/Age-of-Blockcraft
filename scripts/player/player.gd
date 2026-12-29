@@ -237,6 +237,7 @@ func _die(attacker: Node3D) -> void:
 	inventory.drop_resources()
 	if _window != _hud.end_window:  # "Gewonnen"/"Verloren" bleibt stehen, sonst wäre der Knopf zum Startbildschirm weg
 		_set_window(null)
+	_build_mode.set_active(false)  # auch sein Hinweis stünde sonst gleich über der Meldung unten
 	health = max_health
 	velocity = Vector3.ZERO
 	_leap_left = 0.0

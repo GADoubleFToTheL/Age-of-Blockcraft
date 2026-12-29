@@ -115,17 +115,15 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-# Fremder Code und Lizenzen
+=== Übernommener Code: voxelgame (MIT) ===
 
-## Zylann/voxelgame (MIT)
 https://github.com/Zylann/voxelgame – Teile davon wurden angepasst übernommen:
-- `scripts/world/world_generator.gd` – Gelände aus Höhen-Rauschen (Idee und Spalten-Füllung)
-- `scripts/player/player.gd` – Mausblick (Drehen/Neigen mit Begrenzung)
-- `scripts/player/block_interaction.gd` – Zielstrahl, Abbauen/Platzieren, Drahtwürfel-Markierung
+- scripts/world/world_generator.gd – Gelände aus Höhen-Rauschen (Idee und Spalten-Füllung)
+- scripts/player/player.gd – Mausblick (Drehen/Neigen mit Begrenzung)
+- scripts/player/block_interaction.gd – Zielstrahl, Abbauen/Platzieren, Drahtwürfel-Markierung
 
-Grafiken, Texturen und Modelle aus voxelgame werden **nicht** verwendet.
+Grafiken, Texturen und Modelle aus voxelgame werden nicht verwendet.
 
-```
 Voxel Game
 ------------
 
@@ -136,20 +134,6 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-```
-
-## gdUnit4 (Test-Werkzeug)
-
-Quelle: https://github.com/godot-gdunit-labs/gdUnit4, Version v6.2.3, Lizenz: MIT.
-Liegt unverändert in `addons/gdUnit4/` (ohne Beispiele, eigene Tests und C#-Teile); der volle Lizenztext steht in `addons/gdUnit4/LICENSE`.
-Wird nur für die Selbsttests in `tests/` gebraucht, nicht im Spiel selbst.
-
-```
-MIT License
-
-Copyright (c) 2023-2026 Mike Schulze
-```
 
 === Godot Engine ===
 

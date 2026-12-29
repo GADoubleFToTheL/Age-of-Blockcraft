@@ -48,7 +48,7 @@
 					"name": "Heiße Öfen",
 					"icon": "icons/buildings/smelter",
 					"level": 1,
-					"description": "Schmelze, Rennofen und Pulvermühle in deinem Dorf arbeiten 50 % schneller, als am Bauknopf steht.",
+					"description": "Schmelze, Rennofen, Pulvermühle und Markt in deinem Dorf arbeiten 50 % schneller, als am Bauknopf steht.",
 					"effects": [
 						{ "stat": "recipe_speed", "op": "mul", "value": 1.5 }
 					]

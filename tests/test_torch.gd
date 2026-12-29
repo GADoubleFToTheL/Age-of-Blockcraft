@@ -188,8 +188,13 @@ func test_a_house_wall_carries_no_torch() -> void:
 	_world._player.inventory.remove_item("torch", 1)
 	assert_str(_place("stone")).is_equal("Hier steht schon etwas")  # ein Block genauso wenig
 	_world._player.inventory.remove_item("stone", 1)
+	var label: Label = _world._player._hud._interact_hint
+	_world._player._interaction._set_usable(house)
+	assert_array([label.visible, label.text]).is_equal([true, "E: Werkbank benutzen"])
 	_world._village.buildings.erase(house)
 	house.free()
+	_world._player._interaction._process(0.0)  # wird es zerstört, während man darauf zielt, ist auch der Hinweis weg
+	assert_bool(label.visible).is_false()
 
 
 ## Eine Laterne ist die schönere Fackel: Sie steht und leuchtet genauso, nur weiter, und Meldungen nennen ihren Namen.

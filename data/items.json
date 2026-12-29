@@ -193,7 +193,7 @@
 		"equipment": {
 			"slot": "weapon",
 			"durability": 300,
-			"enchant_slots": 2,
+			"enchant_slots": 1,
 			"effects": [
 				{
 					"stat": "damage",
@@ -230,7 +230,7 @@
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "armor",
-			"enchant_slots": 2,
+			"enchant_slots": 1,
 			"effects": [
 				{
 					"stat": "armor",
@@ -775,7 +775,7 @@
 		"equipment": {
 			"slot": "weapon",
 			"durability": 200,
-			"enchant_slots": 2,
+			"enchant_slots": 1,
 			"effects": [],
 			"model": "crossbow",
 			"ranged": {
@@ -802,7 +802,7 @@
 		"research_value": 0.0,
 		"equipment": {
 			"slot": "armor",
-			"enchant_slots": 3,
+			"enchant_slots": 1,
 			"effects": [
 				{
 					"stat": "armor",

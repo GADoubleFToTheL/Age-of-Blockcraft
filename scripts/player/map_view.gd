@@ -162,10 +162,10 @@ func toggle_follow(leader: Node3D) -> String:
 	if selected.all(func(v: Villager) -> bool: return v.is_following()):
 		for villager: Villager in selected:
 			villager.order_stop()
-		return GameData.say("%d bleiben stehen") % selected.size()
+		return "1 bleibt stehen" if selected.size() == 1 else GameData.say("%d bleiben stehen") % selected.size()
 	for villager: Villager in selected:
 		villager.order_follow(leader)
-	return GameData.say("%d folgen dir") % selected.size()
+	return "1 folgt dir" if selected.size() == 1 else GameData.say("%d folgen dir") % selected.size()
 
 
 ## Ausgewählte Soldaten greifen target an (Rechtsklick in der Karte, Taste G in der Figur-Ansicht). Gibt den Hinweis zurück.

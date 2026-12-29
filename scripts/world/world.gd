@@ -754,6 +754,8 @@ func _leave(to_menu: bool, next: Dictionary = {}) -> void:
 			return
 		if _answer == "overwrite" and not _leave_unsaved:
 			_leave_unsaved = true
+			if _player._window != null:
+				_player._set_window(null)  # die Warnung läge sonst unsichtbar dahinter
 			_player.show_message("Speichern fehlgeschlagen! Noch einmal wählen, um ohne Speichern zu gehen.", 10.0)
 			return
 	if to_menu:
@@ -786,7 +788,7 @@ func _warn_of(site: Building) -> void:
 func _on_portal_started(village: Village) -> void:
 	Sounds.ui("portal_start")
 	while Portal.running(village) != null and not _tell("Das Portal läuft. Halte es fünf Minuten!" if village == _village
-			else GameData.say("%s: Das Große Portal läuft. Zerstöre es in fünf Minuten!") % village.name):
+			else GameData.say("%s: Das Große Portal läuft. Zerstöre es innerhalb von fünf Minuten!") % village.name):
 		await get_tree().create_timer(1.0, false).timeout  # wie bei _warn_of
 
 

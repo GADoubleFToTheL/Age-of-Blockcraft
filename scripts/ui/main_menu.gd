@@ -414,7 +414,7 @@ func _new_game() -> void:
 	if slot > 0:
 		_show_modes(slot)
 	else:
-		_show_slots("Alle drei Plätze sind belegt. Wähle, wo das neue Spiel hin soll.")
+		_show_slots("Alle drei Plätze sind belegt. Wähle, wohin das neue Spiel soll.")
 
 
 ## Beginnt eine Seite im Fenster. back: dorthin führen „Zurück“ und Esc.

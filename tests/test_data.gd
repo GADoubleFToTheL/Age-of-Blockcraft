@@ -536,6 +536,16 @@ func test_enchantments_reference_known_things() -> void:
 				assert_bool(effect.get("op", "") in ["add", "mul"]).override_failure_message("op muss add oder mul sein ('%s')" % id).is_true()
 
 
+## Jeder Platz für eine Verzauberung lässt sich auch füllen: Eine höhere Stufe derselben braucht keinen zweiten.
+func test_every_enchantment_place_can_be_filled() -> void:
+	var enchantments: Dictionary = GameData.load_json(GameData.ENCHANTMENTS_PATH)
+	for item_id: String in _items:
+		var equipment: Dictionary = _items[item_id].get("equipment", {})
+		var fitting: int = enchantments.values().filter(func(data: Dictionary) -> bool: return equipment.get("slot", "") in data["applies_to"]).size()
+		assert_int(int(equipment.get("enchant_slots", 0))).override_failure_message("'%s' hat mehr Plätze, als es Verzauberungen dafür gibt" % item_id) \
+			.is_less_equal(fitting)
+
+
 ## Jedes Volk hat Namen, Farben, Begrüßung und einen Plan, der aufgeht. Geprüft wird, was im Spiel ankommt: sein Eintrag über dem Gemeinsamen.
 func test_ai_data() -> void:
 	var cloths: Dictionary[Color, String] = {Color.html(GameData.load_json(GameData.PLAYER_PATH)["cloth"]): "der Spieler",

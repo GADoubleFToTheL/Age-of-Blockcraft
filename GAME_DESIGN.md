@@ -193,7 +193,8 @@ kein Mana. Der Magie-Baum bleibt Sache des Dorfes (Gebäude, Einheiten, Verzaube
 
 Am **Runentisch** werden Werkzeuge, Waffen und Rüstungen verzaubert. Kosten: Mana + Kristall
 (+ höhere Stufen brauchen Forschung). Links wählt man den Gegenstand, rechts kostet jede Verzauberung einen Klick auf ihre Kachel.
-Jeder Gegenstand hat **Slots** (Bronze 1, Eisen 2, Stahl 3, …).
+Jeder Gegenstand hat **Slots** (Bronze 1, Eisen 2, Stahl 3, …). Solange es für Waffen und Rüstungen nur je eine Verzauberung gibt, haben sie höchstens einen: Ein Platz, der
+nie voll wird, sieht aus wie ein Fehler. Kommen aus der Tabelle weitere dazu, wachsen die Plätze mit (`"enchant_slots"` in `data/items.json`, ein Test zählt nach).
 
 | Verzauberung | Für | Wirkung |
 |---|---|---|
@@ -476,7 +477,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   umkehren, Lautstärke gesamt, Geräusche und Musik, Helligkeit bei Nacht und unter der Erde (70 bis 200 %), Kasten „Nächster Schritt“ an oder aus.
 - **Grafik:** drei Stufen (Niedrig, Mittel, Hoch), dazu einzeln Sichtweite, Schatten, Kantenglättung, Auflösung der Welt und Bilder pro Sekunde.
   Wer einzeln umstellt, spielt mit „Eigenen Werten“. Eine Stufe zu wählen verwirft sie, nur die Bildrate bleibt.
-- **Steuerung:** jede Eingabe mit ihrer Taste auf einen Blick, geordnet nach Figur, Karte und Leute befehlen. Umlegen: Taste anklicken, neue
+- **Steuerung:** jede Eingabe mit ihrer Taste auf einen Blick, geordnet nach Figur, Karte und Leute befehligen. Umlegen: Taste anklicken, neue
   drücken, fertig. Alle Texte im Spiel nennen danach die neue Taste. Namen und Reihenfolge stehen in `data/controls.json`.
   - Liegt auf der neuen Taste schon etwas, tauschen beide: So bleibt nichts ohne Taste. Das zählt nur, was zugleich gilt: Q löst bei der Figur
     eine Fähigkeit aus und dreht in der Karte das Bild, das stört sich nicht.
@@ -656,12 +657,12 @@ das man von weitem sieht, und zwei Soldaten, die einander und den alten etwas en
   Sekunden laden. Bei gleich viel Eisen schlägt er Schwertkämpfer und Ritter, und sechs von ihnen halten auch zehn Keulenkämpfer auf.
 - **„Plattenrüstung“** gibt allen im Dorf eine Rüstung mehr, auch Sammlern, Anführer und Figur.
 - **Für die Figur**, beides an der Schmiede: die **Armbrust** (1 Eisen, 26 Schaden, 2,2 Sekunden Pause, dieselben Pfeile wie der Bogen; hält man die Taste, schießt sie von selbst weiter)
-  und die **Plattenrüstung** (8 Eisen, 1 Bronze, 6 Rüstung statt 4, drei Plätze für Verzauberungen). „Runenkunde II“ kommt jetzt mit dem Mittelalter
+  und die **Plattenrüstung** (8 Eisen, 1 Bronze, 6 Rüstung statt 4). „Runenkunde II“ kommt jetzt mit dem Mittelalter
   (150 Punkte), „Runenmeisterschaft“ mit der Pulverzeit (200 Punkte): So hat auch die Seite „Magie“ in jedem Zeitalter etwas.
 - **Aufstieg in die Pulverzeit** kostet jetzt 500 Stein (vorher 150) und verlangt „Burgenbau“: Wohin mit dem vielen Stein, war lange ohne Antwort.
 - **Schreibstube** (`scriptorium`, Forschung „Schreibkunst“): 60 Holz, 60 Lehm, 60 Stein, eine je Dorf. Sie bringt noch einmal 12 Forschungspunkte je Minute,
   so viel wie die Denkerhütte, und braucht dafür endlich Lehm.
-- **Markt** (`market`, Forschung „Handel“): macht aus 20 Stein 5 Holz oder 1 Eisen, alle zehn Sekunden, von allein, immer das, was im Dorf knapper ist (`"or"`): Ab
+- **Markt** (`market`, Forschung „Handel“): macht aus 20 Stein 5 Holz oder 1 Eisen, alle zehn Sekunden, von allein, immer das, wovon weniger Portionen daliegen (`"or"`; 200 Holz sind 40, 45 Eisen sind 45, dann gibt es Holz): Ab
   dem Mittelalter fehlt Eisen, nicht Holz. 800 Stein bleiben immer liegen (`"keep"`): Er nimmt
   120 Stein je Minute, ein Dorf in dieser Zeit bringt aber nur 40 bis 70 herein. Mit weniger Rest käme man nie auf die 500 für die Pulverzeit. An den
   Rucksack der Figur geht er nicht. Fehlt dem Gegner Holz, schickt er seine Leute trotzdem in den Wald.

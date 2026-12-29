@@ -32,6 +32,7 @@ var attack_min_strength: float = 0.1  ## Anteil des Schadens bei einem Schlag di
 var attack_reach: float = 3.0  ## so nah muss der Feind sein
 var no_harvest_speed: float = 0.3  ## Abbau-Tempo-Faktor, wenn der Block mit diesem Werkzeug nichts hergibt
 var usable_building: Building  ## fertiges Gebäude mit Fenster ("opens" in buildings.json) im Fadenkreuz, sonst null
+var _usable_id: int = 0  ## seine Kennung (0 = keins): Ein zerstörtes Gebäude sieht für Godot aus wie „keins“
 
 var world: WorldAccess  ## setzt die Figur: abgebaut wird darüber, damit der Wald es mitbekommt
 var _terrain_tool: VoxelTool
@@ -140,9 +141,7 @@ func _process(delta: float) -> void:
 	var foe: Node3D = thing if thing != null and aimed == null and _in_attack_reach(thing) else null
 	var site: Building = aimed if aimed != null and not aimed.is_finished() else null
 	var usable: Building = aimed if aimed != null and aimed.is_finished() and aimed.data.has("opens") else null
-	if usable != usable_building:
-		usable_building = usable
-		usable_building_changed.emit(usable)
+	_set_usable(usable)
 	_cursor.visible = hit != null and thing == null
 	var charged: float = _charge
 	_charge += delta
@@ -381,6 +380,14 @@ func _take(drop: Dictionary) -> void:
 	Sounds.ui("pickup")
 	if _village != null and _village.research != null:
 		_village.research.notice("item", drop["item"])  # Meilenstein, z. B. erster Feuerstein
+
+
+func _set_usable(building: Building) -> void:
+	var id: int = 0 if building == null else building.get_instance_id()
+	if id != _usable_id:
+		_usable_id = id
+		usable_building = building
+		usable_building_changed.emit(building)
 
 
 ## Warum eine Fähigkeit diesen Block nicht in den Rucksack holen kann; "" = es geht. Es gelten die Regeln fürs Abbauen von

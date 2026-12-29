@@ -210,7 +210,7 @@ func test_the_portal_of_the_enemy_is_lost_after_five_minutes() -> void:
 	var sounds: Sounds = Sounds._get_node()
 	sounds._last.clear()
 	portal.start()
-	assert_str(_hud()._hint.text).is_equal("%s: Das Große Portal läuft. Zerstöre es in fünf Minuten!" % _foe.name)
+	assert_str(_hud()._hint.text).is_equal("%s: Das Große Portal läuft. Zerstöre es innerhalb von fünf Minuten!" % _foe.name)
 	assert_dict(sounds._last).contains_keys([["portal_start", sounds.get_instance_id()], ["raid", sounds.get_instance_id()]])  # Horn und Alarmglocke
 	portal._process(48.0)
 	assert_str(_hud()._foe_portal_label.text).starts_with("Portal (%s): 4:12 · " % _foe.name).contains(" Blöcke, ")
@@ -265,7 +265,7 @@ func test_the_portal_of_the_enemy_is_told_later_if_need_be() -> void:
 	_world._player.untargetable = false
 	await await_millis(1200)
 	assert_str(_hud()._hint.text).is_equal(text)
-	text = "%s: Das Große Portal läuft. Zerstöre es in fünf Minuten!" % _foe.name
+	text = "%s: Das Große Portal läuft. Zerstöre es innerhalb von fünf Minuten!" % _foe.name
 	_world._player.untargetable = true
 	site.add_work(9999.0)
 	site.portal.start()

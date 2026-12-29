@@ -152,8 +152,18 @@ msgstr "No one selected – click someone or drag a box first"
 
 #. Wort
 #. scripts/player/map_view.gd: toggle_follow
+msgid "1 bleibt stehen"
+msgstr "1 staying here"
+
+#. Wort
+#. scripts/player/map_view.gd: toggle_follow
 msgid "%d bleiben stehen"
 msgstr "%d staying here"
+
+#. Wort
+#. scripts/player/map_view.gd: toggle_follow
+msgid "1 folgt dir"
+msgstr "1 following you"
 
 #. Wort
 #. scripts/player/map_view.gd: toggle_follow
@@ -551,7 +561,7 @@ msgstr "Report from last time: %s"
 
 #. Satz
 #. scripts/ui/main_menu.gd: _new_game
-msgid "Alle drei Plätze sind belegt. Wähle, wo das neue Spiel hin soll."
+msgid "Alle drei Plätze sind belegt. Wähle, wohin das neue Spiel soll."
 msgstr "All three slots are in use. Choose one for your new game."
 
 #. Knopf
@@ -1054,7 +1064,7 @@ msgstr "Map"
 
 #. Titel
 #. scripts/ui/settings_window.gd: _build_controls
-msgid "Leute befehlen"
+msgid "Leute befehligen"
 msgstr "Orders"
 
 #. Wort
@@ -1512,7 +1522,7 @@ msgstr "Your portal is active. Hold it for five minutes!"
 
 #. Satz
 #. scripts/world/world.gd: _on_portal_started
-msgid "%s: Das Große Portal läuft. Zerstöre es in fünf Minuten!"
+msgid "%s: Das Große Portal läuft. Zerstöre es innerhalb von fünf Minuten!"
 msgstr "The %s activated their Great Portal. Destroy it within five minutes!"
 
 #. Satz
@@ -1572,8 +1582,8 @@ msgstr "Stoked Fires"
 
 #. Satz
 #. data/classes.json: classes.mage.tree.hot_ovens.description
-msgid "Schmelze, Rennofen und Pulvermühle in deinem Dorf arbeiten 50 % schneller, als am Bauknopf steht."
-msgstr "Your smelters, bloomeries, and powder mills work 50% faster than their build buttons say."
+msgid "Schmelze, Rennofen, Pulvermühle und Markt in deinem Dorf arbeiten 50 % schneller, als am Bauknopf steht."
+msgstr "Your smelters, bloomeries, powder mills, and markets work 50% faster than their build buttons say."
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.mage.tree.molten_rock.name
@@ -2350,8 +2360,8 @@ msgstr "Market"
 
 #. Satz · höchstens 158 Zeichen
 #. data/buildings.json: market.description
-msgid "Tauscht alle {seconds} Sekunden {input} gegen {output} oder {or}, je nachdem, was knapper ist.\n{keep} bleiben immer im Lager liegen."
-msgstr "Every {seconds} seconds, trades {input} for {output} or {or}, whichever is scarcer.\nNever touches your last {keep}."
+msgid "Tauscht alle {seconds} Sekunden {input} gegen {output} oder {or}: das, wovon weniger Portionen daliegen.\n{keep} bleiben immer im Lager liegen."
+msgstr "Every {seconds} seconds, trades {input} for {output} or {or}: whichever you have fewer batches of.\nNever touches your last {keep}."
 
 #. Name · das Haus · höchstens 15 Zeichen
 #. data/buildings.json: smelter.name
@@ -5537,8 +5547,8 @@ msgstr "Equipped · %s"
 
 #. Satz
 #. scripts/ui/enchant_window.gd: _detail_text
-msgid "Keine Werkzeuge, Waffen oder Rüstungen dabei. Herstellen kannst du sie in der Schmiede."
-msgstr "You’re not carrying anything to enchant. Craft tools, weapons, or armor at the smithy."
+msgid "Nichts dabei, was sich verzaubern lässt. Holz und Stein haben keinen Platz dafür, ab Bronze geht es."
+msgstr "You’re not carrying anything to enchant. Wood and stone gear can’t hold enchantments, but bronze and better can."
 
 #. Satz
 #. scripts/ui/enchant_window.gd: _detail_text

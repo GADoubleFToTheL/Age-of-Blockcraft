@@ -164,7 +164,7 @@ func _rebuild_item_list(there: Dictionary[int, String]) -> void:
 
 func _detail_text(slot: Dictionary) -> String:
 	if slot.is_empty():
-		return "Keine Werkzeuge, Waffen oder Rüstungen dabei. Herstellen kannst du sie in der Schmiede."
+		return "Nichts dabei, was sich verzaubern lässt. Holz und Stein haben keinen Platz dafür, ab Bronze geht es."
 	var places: int = int(_items[slot["item"]]["equipment"].get("enchant_slots", 0))
 	var used: int = slot.get("enchantments", {}).size()
 	var magic: String = Enchanting.summary(slot, _enchantments)

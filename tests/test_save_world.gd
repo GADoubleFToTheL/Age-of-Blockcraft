@@ -636,6 +636,7 @@ func test_soldiers_are_led_while_the_others_work() -> void:
 	assert_array(map.selected).is_equal(soldiers)
 	# Jeder ist in höchstens einer Gruppe, neu merken ersetzt die alte, und wer fällt, fehlt.
 	map._select([soldiers[0]])
+	assert_array([map.toggle_follow(player), map.toggle_follow(player)]).is_equal(["1 folgt dir", "1 bleibt stehen"])
 	assert_str(await key.call(KEY_3, true)).is_equal("Gruppe 3: 1 gemerkt")
 	soldiers[1].take_damage(9999.0)
 	assert_str(await key.call(KEY_2)).is_equal("Gruppe 2: 3 ausgewählt")
@@ -1128,7 +1129,10 @@ func test_class_earns_experience_and_comes_back() -> void:
 	assert_dict(Sounds._get_node()._last).contains_keys([["leader_back", 0]])
 	player._hud._process(0.0)
 	assert_str(player._hud._enemy_label.text).not_contains("Anführer")
+	player._build_mode.set_active(true)
 	player.take_damage(9999.0, enemy.leader)
+	assert_bool(player.is_building()).is_false()
+	player._build_mode._process(0.0)  # schriebe sonst gleich seinen eigenen Hinweis darüber
 	var defeated: String = player._hud._hint.text
 	assert_str(defeated).starts_with("Der Anführer des Gegners hat dich besiegt")
 	world._village.research.reached["leader_down"] = true  # das Ziel hat er schon: Beim ersten Mal käme noch dessen Erfahrung dazu

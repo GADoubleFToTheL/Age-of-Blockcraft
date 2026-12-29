@@ -86,13 +86,14 @@ erforscht sind. Das kostet 400 Stein, 80 Lehm und 10 Eisen.
 - "Schreibkunst" bringt die SCHREIBSTUBE: noch einmal 12 Forschungspunkte je
   Minute, so viele wie die Denkerhütte. Jedes Dorf darf eine haben.
 - "Handel" bringt den MARKT. Er tauscht von allein 20 Stein gegen 5 Holz oder
-  1 Eisen, je nachdem, was dir knapper ist. 800 Stein lässt er immer liegen,
-  damit es für alles reicht, was du bauen willst.
+  1 Eisen: das, wovon weniger Portionen daliegen. Eisen gibt es also, solange
+  du mehr als fünfmal so viel Holz wie Eisen hast. 800 Stein lässt er immer
+  liegen, damit es für alles reicht, was du bauen willst.
 - An der Schmiede baust du dir selbst eine ARMBRUST (nach "Armbrüste"): ein
   schwerer Schuss, dann zwei Sekunden Pause. Hältst du die Maustaste, schießt
   sie von selbst weiter. Sie nimmt dieselben Pfeile wie der Bogen.
 - Nach "Plattenrüstung" gibt es an der Schmiede die PLATTENRÜSTUNG: Sie schützt
-  besser als Eisen und hat Platz für drei Verzauberungen.
+  besser als Eisen.
 - "Runenkunde II" kommt jetzt mit dem Mittelalter (150 Punkte), die
   "Runenmeisterschaft" mit der Pulverzeit (200 Punkte).
 - In die Pulverzeit aufzusteigen kostet jetzt 500 Stein (vorher 150), und
@@ -789,8 +790,8 @@ MAGIER
      Kostet 30 Energie, Wartezeit 12 s.
   T  Feuerbrocken (ab Stufe 4): Langsames, schweres Geschoss: im Umkreis von
      4 Blöcken bis zu 28 Schaden. Kostet 60 Energie, Wartezeit 30 s.
-  +  Heiße Öfen (ab Stufe 1): Schmelze, Rennofen und Pulvermühle in deinem
-     Dorf arbeiten 50 % schneller.
+  +  Heiße Öfen (ab Stufe 1): Schmelze, Rennofen, Pulvermühle und Markt in
+     deinem Dorf arbeiten 50 % schneller.
   +  Gesteinsglut (ab Stufe 1): Die Feuerkugel bricht Blöcke heraus, die du
      auch von Hand abbauen könntest. Sie landen im Inventar.
   +  Flächenbrand (ab Stufe 4): Der Umkreis der Feuerkugel wächst um 1,5
@@ -991,7 +992,7 @@ Linke Maustaste  Rahmen ziehen = Leute auswählen (gelber Ring)
 Rechte Maustaste Befehl an die Ausgewählten:
                  auf Boden = hingehen und warten
                  auf Baum = genau diesen Baum fällen
-                 auf Stein/Erde = dort graben
+                 auf Stein/Erde/Sand = dort graben
                  auf eine Baustelle = sie aufbauen
                  auf ein beschädigtes eigenes Haus = es reparieren
                  auf einen Gegner oder sein Gebäude = angreifen (nur Soldaten)
@@ -1503,7 +1504,8 @@ AUS ETAPPE 7: EISENZEIT, WERKZEUGE UND MAGIE
   * Glück I-III (Werkzeug): Chance auf doppelten Ertrag
   * Leichtfuß (Rüstung): schneller laufen
   * Schärfe I-III (Waffe): mehr Schaden
-  Bronze hat 1 Platz für Verzauberungen, Eisen 2, die Plattenrüstung 3.
+  Werkzeug aus Eisen hat Platz für 2 Verzauberungen, alles andere ab Bronze
+  für 1. Eine höhere Stufe derselben braucht keinen weiteren Platz.
   Stufe II und III brauchen Runenkunde II bzw. Runenmeisterschaft.
   Verzauberte Gegenstände haben einen violetten Rand.
 

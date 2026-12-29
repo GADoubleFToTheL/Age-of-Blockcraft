@@ -460,7 +460,8 @@ func test_job_for_block_uses_units_json() -> void:
 	assert_str(Villager.job_for_block(jobs, "leaves")).is_equal("wood")  # von oben klickt man aufs Laub
 	assert_str(Villager.job_for_block(jobs, "stone")).is_equal("stone")
 	assert_str(Villager.job_for_block(jobs, "dirt")).is_equal("stone")
-	assert_str(Villager.job_for_block(jobs, "grass")).is_empty()  # Gras = hingehen
+	for ground: String in ["grass", "forest_floor"]:  # Boden von Wiese und Nadelwald = hingehen
+		assert_str(Villager.job_for_block(jobs, ground)).is_empty()
 	assert_str(Villager.job_for_block(jobs, "")).is_empty()
 
 

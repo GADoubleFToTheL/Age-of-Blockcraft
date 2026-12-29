@@ -201,6 +201,8 @@ func test_another_game_after_the_end() -> void:
 			await get_tree().process_frame
 		DirAccess.remove_absolute(SaveGame.path(1) + ".tmp")
 		assert_bool(_world._leave_unsaved).is_true()
+		assert_object(_world._player._window).is_null()  # sonst läge die Warnung dahinter
+		assert_str(_world._player._hud._hint.text).starts_with("Speichern fehlgeschlagen!")
 		assert_dict(GameSession.next).is_empty()
 		window._again.pressed.emit()
 		var menu: MainMenu = null

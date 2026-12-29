@@ -191,7 +191,7 @@ func _build_controls() -> void:
 	var others: VBoxContainer = _add_column(page, KEY_GAP.y)
 	_add_heading(others, "Karte", 28.0)
 	_add_keys(others, "map")
-	_add_heading(others, "Leute befehlen")
+	_add_heading(others, "Leute befehligen")
 	_add_keys(others, "units")
 
 

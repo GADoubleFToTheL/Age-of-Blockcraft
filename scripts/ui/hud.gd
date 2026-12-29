@@ -21,6 +21,7 @@ var _items: Dictionary
 var _enchantments: Dictionary
 var _slots: Array[ItemSlot] = []
 var _hint_time_left: float = 0.0
+var _standing_hint: String = ""  ## der Hinweis, der stehen bleibt (beim Bauen); eine kurze Meldung verdrängt ihn nur für ihre Zeit
 var _village: Village
 var _buildings: Dictionary
 var _tiles: Dictionary[String, PictureButton] = {}  ## Gebäude-id -> Kachel in der Leiste
@@ -136,6 +137,8 @@ func set_attack_charge(charge: float) -> void:
 
 ## Hinweis unten einblenden; seconds = INF bleibt stehen, leerer Text blendet aus. Tasten stehen darin als Platzhalter ({interact}).
 func show_hint(text: String, seconds: float = HINT_SECONDS) -> void:
+	if text.is_empty() or seconds == INF:
+		_standing_hint = text
 	var before: String = _hint.text
 	_write(_hint, text)
 	# In den Bericht: jede Meldung einmal. Manche kommen in jedem Bild neu, der Bau-Hinweis (INF) ändert sich mit jedem Blick.
@@ -439,6 +442,8 @@ func _process(delta: float) -> void:
 	if _hint_time_left > 0.0 and _hint.visibility_layer > 0:  # hinter einem Fenster wartet die Meldung, bis man sie lesen kann
 		_hint_time_left -= delta
 		_hint.visible = _hint_time_left > 0.0
+		if not _hint.visible and not _standing_hint.is_empty():
+			show_hint(_standing_hint, INF)
 	if not hello.is_empty():
 		_say_hello()
 	if _abilities != null:
