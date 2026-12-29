@@ -489,7 +489,7 @@ func _command_soldiers(more_coming: bool) -> void:
 		home.clear()
 	for soldier: Villager in home:  # wer einem Eindringling weit nachgelaufen ist, kommt zurück
 		if _is_astray(soldier):
-			soldier.order_move(center)
+			soldier.order_return(center)
 	# Laufender Angriff: wer sein Ziel besiegt hat, bekommt das nächste; unterwegs geht vor, was in Sichtweite kommt.
 	var in_way: Array[Node3D] = foes if portal == null else foes.filter(func(foe: Node3D) -> bool:  # im Sturm hält nur auf, wer kämpft
 		return not foe is Building and (not foe is Villager or (foe as Villager).can_fight()))
@@ -571,7 +571,7 @@ func _turn_back() -> void:
 	for node: Node3D in village.people():
 		var soldier := node as Villager
 		if soldier in village.raid or (soldier.can_fight() and _is_astray(soldier)):
-			soldier.order_move(center)
+			soldier.order_return(center)
 	village.raid.clear()
 
 

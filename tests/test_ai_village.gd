@@ -750,6 +750,28 @@ func test_guards_let_an_intruder_go() -> void:
 	village.enemies.clear()
 
 
+## Kehrt ein Angriff um, geht der Trupp heim und lässt sich dabei nicht einer nach dem anderen erschlagen: Wer getroffen wird, wehrt sich.
+## Ebenso, wer nach einem Kampf noch draußen stand.
+func test_raiders_on_their_way_home_hit_back() -> void:
+	for raids: bool in [true, false]:
+		var ai: AiVillage = _brain([], {"first_after": 1000.0, "size": 3, "defend_radius": 30.0})
+		var player_village := Village.new(10)
+		ai.village.enemies = [player_village]
+		var soldier: Villager = _soldier(ai.village, Vector3(55, 0, 0))
+		var foe: Villager = _soldier(player_village, Vector3(56, 0, 0))
+		if raids:
+			ai.village.raid.append(soldier)
+			ai._turn_back()
+		else:
+			ai.think()
+		assert_float(soldier._goal.distance_to(ai.center)).is_less(5.0)
+		soldier._look_out()
+		assert_object(soldier.foe()).is_null()  # von selbst fängt er unterwegs nichts an
+		soldier.take_damage(1.0, foe)
+		assert_object(soldier.foe()).is_same(foe)
+		ai.village.enemies.clear()
+
+
 ## Merkt sich nur, was es bauen würde: ohne Welt gibt es keine Bauplätze.
 class PaperVillage extends AiVillage:
 	var built: Array[String] = []

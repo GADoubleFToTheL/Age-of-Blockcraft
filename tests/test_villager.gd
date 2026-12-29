@@ -519,6 +519,26 @@ func test_build_order_and_no_delivery_to_site() -> void:
 	assert_object(villager._nearest_dropoff()).is_same(site)
 
 
+## Wer nur folgen oder dort warten sollte, ist nach dem Bauen wieder frei: Er arbeitet ja auch. Sonst stand er nach dem Laden und nach jeder
+## Flucht still. Wer an einer befohlenen Stelle arbeitete, macht dort weiter.
+func test_a_build_order_ends_an_order_to_wait() -> void:
+	var village := Village.new(5)
+	var site: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	site.setup("storehouse", GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"], Vector3i.ZERO, true)
+	for order: String in ["move", "follow", "work"]:
+		var villager: Villager = auto_free(load("res://scenes/units/villager.tscn").instantiate())
+		villager.setup(GameData.load_json(GameData.UNITS_PATH)["gatherer"], "wood", null, village)
+		if order == "move":
+			villager.order_move(Vector3(3, 0, 3))
+		elif order == "follow":
+			villager.order_follow(auto_free(Node3D.new()))
+		else:
+			villager.order_work("wood", Vector3i(20, 0, 20))
+		villager.order_build(site)
+		assert_str(villager.save_state()["order"]).is_equal("work" if order == "work" else "")
+		assert_bool(villager.is_ordered()).is_equal(order == "work")
+
+
 func test_follower_clearing_obstacle_still_follows() -> void:
 	# Sonst hält ein F-Druck, während einer ein Hindernis wegräumt, die Gruppe nicht an.
 	var villager: Villager = _villager()

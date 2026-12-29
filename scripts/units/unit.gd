@@ -173,8 +173,11 @@ func order_return(point: Vector3) -> void:
 	_post = _goal
 
 
-## Hingehen und bauen oder reparieren, bis dort nichts mehr zu tun ist; danach zurück an die eigene Arbeit.
+## Hingehen und bauen oder reparieren, bis dort nichts mehr zu tun ist; danach zurück an die eigene Arbeit. Wer bis dahin nur folgen oder
+## irgendwo warten sollte, ist dann wieder frei.
 func order_build(site: Building) -> void:
+	_ordered = _ordered and _has_work_center
+	_march = null
 	_post = null
 	_site = site
 	_goal = site.get_aabb().get_center()

@@ -22,7 +22,7 @@ func before() -> void:
 	_feet = Vector3i(_world._player.global_position.floor())
 	for i: int in 600:  # das Gelände lädt im Hintergrund
 		await get_tree().process_frame
-		if _access.is_loaded(_feet, 12):
+		if _access.is_loaded(_feet, 12) and _access.is_visible_around(Vector3(_feet), 20.0):  # Treppen beginnen nur, wo der Boden schon trägt
 			break
 	_access.generator.water = _feet.y - 1
 
@@ -215,10 +215,10 @@ func test_gatherers_keep_away_from_the_lake() -> void:
 	unit._work_center = Vector3(_at(0, 0, 2))
 	unit._has_work_center = true
 	var directions: Array[Vector3i] = []
-	for i: int in 4:
-		unit._quarry_count = i
-		if unit._start_quarry():
-			directions.append(unit._quarry_direction)
+	for i: int in 3:
+		assert_bool(unit._start_quarry()).is_true()
+		directions.append(unit._quarry_direction)
+		unit._leave_quarry()
 	assert_array(directions).not_contains([Vector3i(0, 0, -1)])  # dort liegt der See
 	assert_array(directions).is_not_empty()
 	unit._target = _at(0, -2, -5)

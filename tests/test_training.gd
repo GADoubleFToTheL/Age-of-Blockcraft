@@ -499,6 +499,15 @@ func test_soldier_stands_ready_again_after_building() -> void:
 	assert_int(soldier._state).is_equal(Villager.State.IDLE)  # nicht "Arbeit suchen": dort hält er nicht nach Feinden Ausschau
 
 
+## Zum Bauen zurückgeholt gilt das alte Ziel zum Vorrücken nicht mehr: Sonst lief er nach dem übernächsten Kampf allein dorthin.
+func test_a_build_order_ends_the_advance() -> void:
+	var village := Village.new(5)
+	var soldier: Villager = _unit(village, "club", Vector3(3, 0, 6), EmptyWorld.new(auto_free(VoxelTerrain.new())))
+	soldier.order_advance(Vector3(100, 0, 0))
+	soldier.order_build(_barracks(village, true))
+	assert_that(soldier._march).is_null()
+
+
 ## Wer baut, hält keine Ausschau. Wird er dabei selbst getroffen, wehrt er sich und baut danach weiter.
 func test_soldier_hits_back_while_building() -> void:
 	var village := Village.new(5)

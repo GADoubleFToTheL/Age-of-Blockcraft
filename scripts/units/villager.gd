@@ -9,9 +9,9 @@ extends Unit
 
 const TREE_SEARCH_RADIUS: int = 48
 const WAIT_SECONDS: float = 2.0
-const QUARRY_DISTANCE: int = 6  ## so weit vom Lager beginnt die Treppe
 const QUARRY_MAX_STEPS: int = 10  ## danach eine neue Treppe (für tiefer liegende Rohstoffe mehr, siehe WorkPlanner.stair_steps)
 const QUARRY_TRIES: int = 3  ## so oft versucht er eine Treppe erneut, bevor er sie aufgibt
+const PLACE_TRIES: int = 8  ## so viele versperrte Plätze für eine Treppe sieht er sich auf einmal an
 
 var _target: Vector3i  ## Block, den er abbauen will
 var _ignored: Dictionary = {}  ## Bäume, bei denen er nicht weiterkam
@@ -22,7 +22,6 @@ var _deposit_cell: Vector3i  ## Vorkommen, zu dem _target gehört (_target kann 
 var _quarry_origin: Vector3i  ## erster freier Block über dem Boden am Treppenanfang
 var _quarry_direction: Vector3i
 var _quarry_step: int = 0  ## 0 = noch keine Treppe angelegt
-var _quarry_count: int = 0
 var _quarry_fails: int = 0
 var _wanted_item: String = ""  ## Rohstoff, den er sich selbst ausgesucht hat
 var _stair_steps: int = QUARRY_MAX_STEPS  ## so tief gräbt er die Treppe für diesen Rohstoff
@@ -310,14 +309,13 @@ func _stair_limit() -> int:
 func _next_quarry_block() -> Variant:
 	var last: int = _stair_steps + _tunnel_steps
 	for i: int in (last + 1) * 2:
-		if _quarry_step == 0 or _quarry_step > last:
-			if not _start_quarry():
-				if _tunnel_steps == 0:
-					return null
-				continue  # ein Stollen darf auch weiter weg liegen
+		if _quarry_step > last:
+			_leave_quarry()
+		if _quarry_step == 0 and not _start_quarry():
+			return null
 		var cells: Array[Vector3i] = quarry_step_blocks(_quarry_origin, _quarry_direction, _quarry_step, _stair_steps)
 		if cells.any(_is_spared):  # inzwischen steht dort ein Haus, eine Fackel oder Wasser: neue Treppe anfangen
-			_quarry_step = 0
+			_leave_quarry()
 			continue
 		for cell: Vector3i in cells:
 			if _world.is_solid(cell):
@@ -357,35 +355,54 @@ func _path_target() -> Array:
 	return super()
 
 
-## Neue Treppe: abwechselnd in alle vier Richtungen vom Lager weg, jede Runde etwas weiter und versetzt.
-## Stollen zählt das ganze Dorf, so bekommt jeder einen anderen.
+## Neue Treppe am besten freien Platz rund um die Lager (WorkPlanner.stair_place), nach einem Befehl rund um die befohlene Stelle.
+## Einen Stollen gräbt nur einer: Der Platz ist damit vergeben.
 func _start_quarry() -> bool:
-	var dropoff: Building = _nearest_dropoff()
-	if dropoff == null and not _has_work_center:
-		return false
-	var number: int = _quarry_count
-	if _tunnel_steps > 0:
-		number = village.planner.tunnels
-		village.planner.tunnels += 1
+	var centers: Array[Vector3i] = []
+	if _has_work_center:
+		centers.append(Vector3i(_work_center.floor()))
 	else:
-		_quarry_count += 1
-	var direction: Vector3i = QUARRY_DIRECTIONS[number % QUARRY_DIRECTIONS.size()]
-	var round_number: int = floori(number / float(QUARRY_DIRECTIONS.size()))
-	var side := Vector3i(-direction.z, 0, direction.x)
-	var center := Vector3i((_work_center if _has_work_center else dropoff.get_aabb().get_center()).floor())
-	var start: Vector3i = center + direction * (QUARRY_DISTANCE + round_number * 2) + side * (round_number * 3)
-	var y: int = _world.ground_y(start.x, start.z, center.y + 20, 60)
-	if y < -999 or not _world.is_loaded(Vector3i(start.x, y, start.z), 3):
-		return false
-	var origin := Vector3i(start.x, y, start.z)
-	if _quarry_blocked(origin, direction) or _world.is_built(origin + Vector3i.DOWN) or range(1, _stair_limit() + _tunnel_steps + 1).any(func(step: int) -> bool:
-			return quarry_step_blocks(origin, direction, step, _stair_limit()).any(_is_spared)):
-		return false  # begänne auf einem Dach oder träfe ein Haus, eine Fackel, einen See; beim nächsten Mal andere Richtung
-	_quarry_origin = origin
-	_quarry_fails = 0
-	_quarry_direction = direction
-	_quarry_step = 1
-	return true
+		for node: Node3D in village.buildings:
+			if (node as Building).is_dropoff():
+				centers.append(Vector3i((node as Building).get_aabb().get_center().floor()))
+	var last: int = _stair_steps + _tunnel_steps
+	var diggers: Dictionary[Vector3i, int] = _stair_diggers()
+	for i: int in PLACE_TRIES:
+		var place: Array[Vector3i] = WorkPlanner.stair_place(centers, global_position, last, village.stairs, diggers, _world.has_collision)
+		if place.is_empty():
+			return false
+		var direction: Vector3i = place[1]
+		var origin := Vector3i(place[0].x, _world.ground_y(place[0].x, place[0].z, place[0].y + 20, 60), place[0].z)
+		var fits: bool = origin.y > -999 and not _quarry_blocked(origin, direction) and not _world.is_built(origin + Vector3i.DOWN) \
+			and not range(1, _stair_limit() + _tunnel_steps + 1).any(func(step: int) -> bool:
+				return quarry_step_blocks(origin, direction, step, _stair_limit()).any(_is_spared))
+		if not fits or _tunnel_steps > 0:  # sie begänne auf einem Dach oder träfe ein Haus, eine Fackel, einen See
+			village.stairs[WorkPlanner.stair_key(origin, direction)] = last
+		if fits:
+			_quarry_origin = origin
+			_quarry_direction = direction
+			_quarry_step = 1
+			_quarry_fails = 0
+			return true
+	return false
+
+
+## Wie viele andere an welcher Treppe graben (WorkPlanner.stair_key). Wer gerade abliefert oder zwischendurch Holz holt, kommt dorthin zurück.
+func _stair_diggers() -> Dictionary[Vector3i, int]:
+	var result: Dictionary[Vector3i, int] = {}
+	for node: Node3D in village.units:
+		var other := node as Villager
+		if other != null and other != self and other._quarry_step > 0:
+			var key: Vector3i = WorkPlanner.stair_key(other._quarry_origin, other._quarry_direction)
+			result[key] = int(result.get(key, 0)) + 1
+	return result
+
+
+## Hier ist für diese Tiefe nichts mehr zu holen. Das ganze Dorf merkt es sich, damit nicht der Nächste umsonst hinläuft.
+func _leave_quarry() -> void:
+	var key: Vector3i = WorkPlanner.stair_key(_quarry_origin, _quarry_direction)
+	village.stairs[key] = maxi(_stair_steps + _tunnel_steps, int(village.stairs.get(key, 0)))
+	_quarry_step = 0
 
 
 func _quarry_blocked(origin: Vector3i, direction: Vector3i) -> bool:
@@ -429,7 +446,7 @@ func _give_up() -> void:
 		else:
 			_quarry_fails += 1  # vielleicht stand nur kurz jemand im Weg: erst nach mehreren Versuchen aufgeben
 			if _quarry_fails >= QUARRY_TRIES:
-				_quarry_step = 0  # neue Treppe anfangen
+				_leave_quarry()
 		_state = State.FIND
 	elif _state == State.RETURN:
 		_state = State.WAIT  # auf dem Rückweg: kurz warten, dann neuer Anlauf zum Lager
@@ -469,7 +486,7 @@ func _mine_locked(block_name: String) -> bool:
 		elif _method == "trees":
 			_ignored[_tree_base_of(_target)] = true
 		else:
-			_quarry_step = 0  # neue Treppe anfangen
+			_leave_quarry()
 		_state = State.FIND
 	else:
 		_world.remove(_mine_cell)
