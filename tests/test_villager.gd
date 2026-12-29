@@ -5,6 +5,7 @@ extends GdUnitTestSuite
 ## Kleine Mine: unter y = 0 ist alles Stein, außer was in dug steht.
 class Mine extends WorldAccess:
 	var dug: Dictionary = {}
+	var hole := Vector2i(1000, 1000)  ## von hier bis dort (x) ist der Boden nicht geladen
 	var torches: Array[Vector3i] = []
 
 	func _init(terrain: VoxelTerrain) -> void:
@@ -19,8 +20,8 @@ class Mine extends WorldAccess:
 	func is_torch(pos: Vector3i) -> bool:
 		return pos in torches
 
-	func has_collision(_pos: Vector3i) -> bool:
-		return true
+	func has_collision(pos: Vector3i) -> bool:
+		return pos.x < hole.x or pos.x >= hole.y
 
 
 ## Überall Stämme.
@@ -389,6 +390,26 @@ func test_placed_logs_are_no_trees() -> void:
 		grove.by_hand[nearest + Vector3i(0, y, 0)] = true
 	var next: Vector3i = villager._find_target()
 	assert_that(Vector2i(next.x, next.z)).is_not_equal(Vector2i(nearest.x, nearest.z))
+
+
+## Weit weg vom Dorf ist der Boden nicht geladen, und wer hinausläuft, bleibt dort stehen, bis die Figur kommt. Bäume und Baustellen
+## dort lässt er aus, auch wenn nur der Weg dahin über solchen Boden führt.
+func test_nobody_walks_off_the_loaded_ground() -> void:
+	var grove := Grove.new(auto_free(VoxelTerrain.new()))
+	var villager: Villager = _digger(grove, Vector3.ZERO, Vector3.ZERO)
+	villager._method = "trees"
+	var nearest: Vector3i = villager._find_target()
+	grove.hole = Vector2i(nearest.x, nearest.x + 1)
+	assert_int((villager._find_target() as Vector3i).x).is_not_equal(nearest.x)
+	villager.village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
+	var site: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+	site.setup("storehouse", GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"], Vector3i(80, 0, 0), true)
+	villager.village.buildings.append(site)
+	for hole: Vector2i in [Vector2i(60, 1000), Vector2i(20, 60), Vector2i(1000, 1000)]:
+		grove.hole = hole
+		villager._site = null
+		villager._find_work()
+		assert_object(villager._site).override_failure_message("%s" % hole).is_same(site if hole.x == 1000 else null)
 
 
 func test_find_tree_none_in_range() -> void:

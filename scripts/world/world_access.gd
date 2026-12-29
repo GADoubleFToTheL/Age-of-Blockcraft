@@ -167,6 +167,12 @@ func has_collision(pos: Vector3i) -> bool:
 	return _terrain.is_area_meshed(_beyond_eye(area, EYE_HEIGHT) if map_eye else area)
 
 
+## Trägt er auf dem ganzen Weg? Wer ihn verlässt, bleibt dort stehen, bis die Figur in die Nähe kommt.
+func has_collision_between(from: Vector3, to: Vector3) -> bool:
+	var parts: int = maxi(1, ceili(from.distance_to(to) / SECTION))
+	return range(parts + 1).all(func(i: int) -> bool: return has_collision(Vector3i(from.lerp(to, float(i) / parts).floor())))
+
+
 ## Ist rund um diese Stelle in jede Richtung radius weit Gelände zu sehen? Auch solches, das nur das Auge der Karte lädt.
 func is_visible_around(pos: Vector3, radius: float) -> bool:
 	return _terrain.is_area_meshed(AABB(Vector3(pos.x - radius, generator.middle - EYE_HEIGHT, pos.z - radius), Vector3(radius, EYE_HEIGHT, radius) * 2.0))

@@ -7,6 +7,10 @@ const COLORS: Array[String] = ["light", "ambient", "sky", "horizon", "cloud", "c
 
 class Cave extends SkyMap:
 	var open: float = 1.0
+	var deep: float = 0.0
+
+	func depth(_place: Vector3) -> float:
+		return deep
 
 	func openness(_place: Vector3) -> float:
 		return open
@@ -275,6 +279,14 @@ func test_the_figure_carries_a_light_underground() -> void:
 	clock._sun.shadow_enabled = true
 	clock._process(0.0)
 	assert_float(clock._sun.light_energy).is_equal_approx(1.0, 0.001)
+	cave.deep = 30.0
+	for entry: Array in [[0.35, 0.0, true], [0.7, 0.0, false], [0.7, 1.0, true]]:  # tief im Berg nimmt ihr mittags der Fels das Licht, abends reicht er dafür nicht
+		cave.open = entry[1]
+		clock.hold(entry[0])
+		assert_bool(clock._sun.visible).override_failure_message("%s" % [entry]).is_equal(entry[2])
+	cave.open = 0.0
+	cave.deep = 0.0
+	clock.hold(0.35)
 	clock._sun.shadow_enabled = false
 	clock._process(0.0)
 	assert_bool(clock._sun.visible).is_false()

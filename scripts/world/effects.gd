@@ -81,8 +81,7 @@ func _add_pool(kind: int) -> void:
 	pool.custom_aabb = AABB(Vector3.ONE * -1e4, Vector3.ONE * 2e4)
 	pool.instance_count = MOST[kind]
 	for i: int in MOST[kind]:
-		pool.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3.ONE * 0.001), Vector3.ZERO))
-		pool.set_instance_custom_data(i, Color(0.0, 0.0, 0.0, -1000.0))  # längst vorbei
+		pool.set_instance_transform(i, Transform3D(Vector3(0.001, 0.0, 0.0), Vector3(0.0, 0.001, -1000.0), Vector3(0.0, 0.0, 0.001), Vector3.ZERO))  # längst vorbei
 	var node := MultiMeshInstance3D.new()
 	node.multimesh = pool
 	node.material_override = look
@@ -130,6 +129,7 @@ static func rehearse(units: Dictionary) -> void:
 	figure.position = Vector3(0.0, -1.0, -3.0)
 	figure.strike(Vector3.ZERO)
 	figure.fade(0.5)
+	AbilityRing.spread(figure, figure.global_position, 1.0, Color.WHITE)
 	var fallen := Fallen.new()
 	fallen.figure = figure
 	fallen.age = LYING + FADING
@@ -367,9 +367,10 @@ func _splinter(block: Dictionary, at: Vector3, speed: Vector3, size: float, life
 func _throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0, more: float = 0.0) -> void:
 	var i: int = _next[kind]
 	_next[kind] = (i + 1) % MOST[kind]
-	_pools[kind].set_instance_transform(i, Transform3D(Vector3(size, more, 0.0), Vector3(0.0, life, 0.0), Vector3(0.0, 0.0, maxf(last, 0.01)), at))
+	# Die Startzeit steht hier und nicht unten: Auf PCs ohne Vulkan merkt sich Godot die Zahlen dort nur grob, nach einer halben Stunde auf 1 bis 2 Sekunden
+	_pools[kind].set_instance_transform(i, Transform3D(Vector3(size, more, 0.0), Vector3(0.0, life, _now + delay), Vector3(0.0, 0.0, maxf(last, 0.01)), at))
 	_pools[kind].set_instance_color(i, color.srgb_to_linear())
-	_pools[kind].set_instance_custom_data(i, Color(speed.x, speed.y, speed.z, _now + delay))
+	_pools[kind].set_instance_custom_data(i, Color(speed.x, speed.y, speed.z))
 	_until[kind] = maxf(_until[kind], _now + delay + life)
 	_shown[kind].visible = true
 

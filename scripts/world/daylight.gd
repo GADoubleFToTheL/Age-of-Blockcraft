@@ -155,7 +155,12 @@ func _apply() -> void:
 	_sun.light_color = now["light"]
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	var open: float = 1.0 if _sky_map == null or camera == null else _sky_map.openness(camera.global_position)
-	_sun.light_energy = now["energy"] * smoothstep(0.0, 4.0, place.y) * (1.0 if _sun.shadow_enabled else open)  # ohne Schatten schiene sie durch Fels
+	# Ohne Schatten schiene sie durch den Fels. Mit Schatten blieben noch helle Striche in den Ecken, wenn sie so tief steht, dass ihr Strahl
+	# den Rand der gezeichneten Welt im Fels erreicht: Dann verdeckt sie kein Land mehr.
+	var in_rock: float = 1.0
+	if _sun.shadow_enabled:
+		in_rock = 0.0 if open == 1.0 else smoothstep(0.5, 0.8, _sky_map.depth(camera.global_position) / maxf(0.01, tan(deg_to_rad(place.y))) / _environment.fog_depth_end)
+	_sun.light_energy = now["energy"] * smoothstep(0.0, 4.0, place.y) * lerpf(1.0, open, in_rock)
 	_sun.visible = _sun.light_energy > 0.0  # spart die Schatten
 	# Tief unter der Erde ist es zu jeder Tageszeit gleich dunkel
 	var cave_light: float = minf(1.0, _data["cave_light"] / ((now["ambient"] as Color).srgb_to_linear().get_luminance() * now["ambient_energy"]))

@@ -13,7 +13,7 @@ varying flat float cover;
 varying float high; // so viel höher als der Boden, 1 = weit genug
 
 void vertex() {
-	float seconds = now - INSTANCE_CUSTOM.w;
+	float seconds = now - MODEL_MATRIX[1].z;
 	age = clamp(seconds / MODEL_MATRIX[1].y, 0.0, 1.0);
 	cover = seconds < 0.0 ? 0.0 : MODEL_MATRIX[2].z * (1.0 - age * age);
 	float size = seconds < 0.0 || age >= 1.0 ? 0.0 : MODEL_MATRIX[0].x * mix(0.45, 1.0, sqrt(age));

@@ -146,7 +146,9 @@ func _find_work() -> void:
 	if not _is_free():
 		target = _find_target()
 	else:
-		var site: Building = WorkPlanner.site_needing_builder(village.buildings, _builders(),
+		var near: Array[Node3D] = village.buildings.filter(func(house: Building) -> bool:
+			return house.needs_work() and _world.has_collision_between(global_position, house.get_aabb().get_center()))
+		var site: Building = WorkPlanner.site_needing_builder(near, _builders(),
 			int(village.planner.config.get("builders_per_site", 2)), global_position, village.leader != self)
 		# Der Anführer des Gegners repariert nicht, die Figur tut es auch nicht: Ohne Sammler klopfte er sonst am alten Lager, statt ein neues zu bauen.
 		if site != null:
@@ -195,7 +197,7 @@ func _find_target(near: bool = false) -> Variant:
 	if _method == "trees":
 		var home: Vector3 = _work_center if _has_work_center else _home_position()
 		target = find_tree(_world.generator, home, TREE_SEARCH_RADIUS if village == null else village.tree_radius,
-			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log" and not _world.by_hand.has(pos) and not _carries_torch(pos), _ignored.merged(_world.growing_trees).merged(_taken_trees()))
+			func(pos: Vector3i) -> bool: return _world.block_at(pos) == "log" and not _world.by_hand.has(pos) and not _carries_torch(pos) and _world.has_collision(pos), _ignored.merged(_world.growing_trees).merged(_taken_trees()))
 		if target != null:
 			_goal = Vector3(target.x + 0.5, _tree_base_of(target).y, target.z + 0.5)  # er steht am Fuß, auch wenn unten schon gefällt ist
 		else:

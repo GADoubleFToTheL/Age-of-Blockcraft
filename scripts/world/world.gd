@@ -19,7 +19,7 @@ var _units_data: Dictionary
 var _units_root: Node3D
 var _ai: AiVillage  ## null im Modus ohne Gegner
 var _had_storehouse: bool = false  ## der Spieler hatte schon ein fertiges Lager (vorher kann er nicht verlieren)
-var _anchored: int = 0  ## Nummer des Lagers, um das zuletzt ein Anker gesetzt wurde
+var _anchors: Array[Vector3] = []  ## die Orte, um die das Gelände geladen bleibt
 var _enemy_main_destroyed: bool = false
 var _reported: String = ""
 var _shown: String = ""  ## dasselbe, aber erst, wenn das Fenster dazu offen war
@@ -89,6 +89,7 @@ func _ready() -> void:
 	# Beim Laden liegen die geänderten Abschnitte aus dem Spielstand schon darin.
 	_terrain.stream = WorldAccess.stream_with(saved.get("terrain", {}))
 	_terrain.mesher = mesher
+	_terrain.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_DOUBLE_SIDED  # auch Stollenwände, von hinten: Sonst schiene die tiefe Sonne hinein
 	_terrain.generator = generator
 
 	var settings: Dictionary = GameData.load_game(GameData.SETTINGS_PATH)
@@ -288,13 +289,12 @@ func _new_village(settings: Dictionary, items: Dictionary) -> Village:
 	return village
 
 
-## Hält das Gelände ums Hauptlager geladen, nach einem Umzug auch ums neue (fällt das alte, rückt das nächste nach).
-## Der alte Anker bleibt: Dort arbeiten vielleicht noch Leute.
-func _hold_ground() -> void:
-	var main: Building = _village.main_building
-	if main != null and main.get_instance_id() != _anchored:
-		_anchored = main.get_instance_id()
-		_add_anchor(main.get_aabb().get_center())
+## Hält das Gelände um dieses Lager geladen, außer ein Anker in der Nähe tut es schon: So wird auch in einem fernen Lager gearbeitet, wenn die
+## Figur nicht da ist. Fällt es, bleibt sein Anker: Dort arbeiten vielleicht noch Leute.
+func _hold_ground(camp: Building) -> void:
+	var at: Vector3 = camp.get_aabb().get_center()
+	if not _anchors.any(func(anchor: Vector3) -> bool: return anchor.distance_to(at) < _village_view_distance * 0.5):
+		_add_anchor(at)
 
 
 ## Hält das Gelände um diese Stelle geladen (nur Kollision, keine Darstellung), damit ein Dorf weiterarbeitet,
@@ -305,6 +305,7 @@ func _add_anchor(at: Vector3) -> void:
 	anchor.requires_visuals = false
 	_terrain.add_child(anchor)
 	anchor.global_position = at
+	_anchors.append(at)
 
 
 func _process(delta: float) -> void:
@@ -332,7 +333,6 @@ func _process(delta: float) -> void:
 	if _finds != null:
 		_finds.tick(delta, _play_time)
 		_finds.shine(glow)
-	_hold_ground()
 	var drawing: bool = false  # an seiner Karte der Wege rechnet höchstens ein Tor je Bild
 	for village: Village in _villages:
 		village.night_reach = 1.0 if _daylight.night < 0.5 else float(village.planner.config["night_reach"])  # die Sonne ist weg
@@ -397,6 +397,8 @@ func _on_building_finished(building: Building) -> void:
 	village.research.notice("building", building.building_id)
 	if village.main_building == null and building.is_dropoff():
 		_set_main(village, building)
+	if village == _village and building.is_dropoff():  # das Gegner-Dorf hat seinen Anker schon seit dem Start
+		_hold_ground(building)
 	building.waiting = (building.data.get("spawns", []) as Array).size()
 	_move_in(building)
 	if village == _village and building.waiting > 0:
@@ -427,7 +429,6 @@ func _set_main(village: Village, building: Building) -> void:
 	village.main_building = building
 	if village == _village:
 		_had_storehouse = true
-		_hold_ground()  # das Gegner-Dorf hat seinen Anker schon seit dem Start
 	else:  # Hauptlager des Gegners: fällt es, ist das Spiel gewonnen (je nach Ziel des Modus)
 		building.destroyed.connect(func() -> void:
 			_enemy_main_destroyed = true
@@ -726,6 +727,8 @@ func _restore_village(village: Village, state: Dictionary) -> void:
 			building.finished.connect(_on_building_finished.bind(building), CONNECT_ONE_SHOT)
 		if i == int(state.get("main", -1)):
 			_set_main(village, building)
+		if village == _village and building.is_dropoff():
+			_hold_ground(building)
 	for unit: Dictionary in state.get("units", []):
 		var id: String = String(unit.get("id", ""))
 		if _units_data.has(id):

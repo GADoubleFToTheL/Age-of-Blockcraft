@@ -6,26 +6,27 @@ extends MeshInstance3D
 const SECONDS: float = 0.7
 const HEIGHT: float = 1.0
 
-static var _light: GradientTexture2D  ## unten hell, nach oben durchsichtig
+static var _look: StandardMaterial3D  ## bleibt für immer: Mit dem letzten Ring vergäße Godot sonst, wie man ihn zeichnet, und der nächste stockte
 
 
 static func spread(root: Node, at: Vector3, radius: float, color: Color) -> void:
-	if _light == null:
-		_light = GradientTexture2D.new()
-		_light.gradient = Gradient.new()
-		_light.gradient.colors = [Color(1, 1, 1, 0), Color(1, 1, 1, 0.9)]
-		_light.fill_to = Vector2(0.0, 0.5)  # die Wand eines Zylinders zeigt nur die obere Hälfte des Bilds
+	if _look == null:
+		var light := GradientTexture2D.new()  # unten hell, nach oben durchsichtig
+		light.gradient = Gradient.new()
+		light.gradient.colors = [Color(1, 1, 1, 0), Color(1, 1, 1, 0.9)]
+		light.fill_to = Vector2(0.0, 0.5)  # die Wand eines Zylinders zeigt nur die obere Hälfte des Bilds
+		_look = StandardMaterial3D.new()
+		_look.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_look.cull_mode = BaseMaterial3D.CULL_DISABLED
+		_look.albedo_texture = light
 	var wall := CylinderMesh.new()
 	wall.top_radius = 1.0
 	wall.bottom_radius = 1.0
 	wall.height = HEIGHT
 	wall.cap_top = false
 	wall.cap_bottom = false
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	material.cull_mode = BaseMaterial3D.CULL_DISABLED
-	material.albedo_texture = _light
+	var material: StandardMaterial3D = _look.duplicate()
 	material.albedo_color = color
 	wall.material = material
 	var ring := AbilityRing.new()

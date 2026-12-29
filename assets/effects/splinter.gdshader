@@ -11,7 +11,7 @@ varying vec3 place;
 varying flat float picture;
 
 void vertex() {
-	float age = now - INSTANCE_CUSTOM.w;
+	float age = now - MODEL_MATRIX[1].z;
 	float life = MODEL_MATRIX[1].y;
 	float up = INSTANCE_CUSTOM.y;
 	float air = clamp(age, 0.0, (up + sqrt(up * up + 2.0 * GRAVITY * MODEL_MATRIX[2].z)) / GRAVITY); // danach liegt er

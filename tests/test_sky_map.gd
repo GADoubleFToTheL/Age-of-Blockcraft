@@ -173,6 +173,17 @@ func test_a_loaded_world_gets_the_same_picture() -> void:
 	assert_float(_light(loaded, 0.5, -7.9, 5.5)).is_equal_approx(CAVE, 0.001)
 
 
+## So tief unten, dass das Land darüber nach dem Laden nicht da ist, bleibt es trotzdem dunkel.
+func test_deep_down_it_is_dark_before_the_land_above_is_there() -> void:
+	var world: DugWorld = _world()
+	world.dig(Vector3i(0, -60, 0), Vector3i(5, -58, 5))
+	world.loaded = false
+	var map: SkyMap = _map(world)
+	var deep := Vector3(2.5, -58.5, 2.5)
+	assert_array([map.openness(deep), map.openness(Vector3(2.5, 3.0, 2.5))]).is_equal([0.0, 1.0])
+	assert_array([map.depth(deep), map.depth(Vector3(2.5, 3.0, 2.5))]).is_equal([58.5, 0.0])
+
+
 ## Das Bild folgt der Kamera, was außerhalb liegt, kommt beim Zurückkehren wieder.
 func test_the_picture_follows_the_camera() -> void:
 	var world: DugWorld = _world()

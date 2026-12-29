@@ -39,6 +39,8 @@ func setup(world: WorldAccess) -> void:
 		var lowest: int = world.generator.lowest
 		var box := AABB(Vector3(tile.x * TILE, lowest, tile.y * TILE), Vector3(TILE, world.generator.highest - lowest + 1, TILE))
 		_unread[tile] = (_unread.get(tile, box) as AABB).merge(AABB(section * TILE, Vector3.ONE * TILE))
+		if (section.y + 1) * TILE <= lowest:  # so tief unten lädt das Land darüber nicht mit: Bis es da ist, gilt es als zu
+			_stale[tile] = true
 	_image.fill(UNTOUCHED)
 	_texture = ImageTexture.create_from_image(_image)
 	RenderingServer.global_shader_parameter_set("sky_map", _texture)
@@ -76,6 +78,11 @@ func gloom(head: Vector3) -> float:
 	return maxf(1.0 - openness(head), smoothstep(-0.5, 0.5, below) * walls / AROUND.size())
 
 
+## So viele Blöcke tief liegt dieser Ort unter dem gewachsenen Boden, darüber 0.
+func depth(place: Vector3) -> float:
+	return maxf(0.0, _world.generator.get_height(floori(place.x), floori(place.z)) + 1.0 - place.y)
+
+
 func _way(column: Vector2i) -> float:
 	return _image.get_pixelv(column).g
 
@@ -97,12 +104,13 @@ func _process(delta: float) -> void:
 		for tile: Vector2i in _tiles:
 			_paste(tile)
 	_rest -= delta
-	if not _unread.is_empty() and _rest <= 0.0:
-		var loaded: Array = _unread.keys().filter(func(tile: Vector2i) -> bool: return _world.is_area_loaded(_unread[tile]))
+	var loaded: Array = []
+	if _rest <= 0.0:
+		loaded = _unread.keys().filter(func(tile: Vector2i) -> bool: return _world.is_area_loaded(_unread[tile]))
 		if loaded.is_empty():
 			_rest = 0.5
-		else:
-			_read(_nearest(loaded, center))
+	if not loaded.is_empty():
+		_read(_nearest(loaded, center))
 	elif not _stale.is_empty():
 		var next: Vector2i = _nearest(_stale.keys(), center)
 		_stale.erase(next)

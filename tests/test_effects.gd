@@ -533,3 +533,14 @@ func test_the_octagon_leaves_every_cloud_whole() -> void:
 	for i: int in range(0, order.size(), 3):  # Vorderseite zur Kamera, sonst kommt das Licht von unten
 		var from: Vector3 = corners[order[i]]
 		assert_float((corners[order[i + 1]] - from).cross(corners[order[i + 2]] - from).z).is_less(0.0)
+
+
+## Zwei Ringe zugleich: jeder in seiner Farbe, gezeichnet gleich. Nach dem letzten vergisst Godot nicht, wie das geht (sonst stockt der nächste).
+func test_every_ring_has_its_own_color() -> void:
+	for color: Color in [Color.RED, Color.BLUE]:
+		AbilityRing.spread(_effects, Vector3.ZERO, 3.0, color)
+	var looks: Array = _effects.get_children().filter(func(child: Node) -> bool: return child is AbilityRing).map(
+		func(ring: AbilityRing) -> StandardMaterial3D: return ring.mesh.surface_get_material(0))
+	assert_array(looks.map(func(look: StandardMaterial3D) -> Color: return look.albedo_color)).is_equal([Color.RED, Color.BLUE])
+	for look: StandardMaterial3D in looks:
+		assert_object(look.albedo_texture).is_same(AbilityRing._look.albedo_texture)

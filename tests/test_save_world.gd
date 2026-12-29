@@ -815,23 +815,30 @@ func test_a_house_is_turned_before_it_is_placed() -> void:
 	world.free()
 
 
-## Umzug: Fällt das Hauptlager, rückt das nächste nach. Auch dort bleibt das Gelände geladen, wenn die Figur weit weg ist.
-func test_the_ground_follows_the_main_storehouse() -> void:
+## Auch um ein fernes Lager bleibt das Gelände geladen, wenn die Figur weit weg ist: Sonst stünden seine Leute still. Nahe Lager teilen sich
+## einen Anker. Fällt das Hauptlager, rückt das nächste nach und hat schon seinen.
+func test_every_storehouse_keeps_its_ground() -> void:
 	GameSession.load_save = false
 	var world: Node = _small_world()
 	var village: Village = world._village
-	var houses: Array[Building] = [_place(world, village, "storehouse", Vector3i(10, 20, 10), true), _place(world, village, "storehouse", Vector3i(90, 20, 10), true)]
+	var houses: Array[Building] = []
+	for x: int in [10, 40, 90]:
+		houses.append(_place(world, village, "storehouse", Vector3i(x, 20, 10), x != 90))
 	var spots: Array = houses.map(func(house: Building) -> Vector3: return house.get_aabb().get_center())
-	var anchors := func() -> Array:  # wie viele an welchem der beiden Orte
+	var anchors := func() -> Array:  # wie viele an welchem der Orte
 		return spots.map(func(spot: Vector3) -> int: return world._terrain.get_children().filter(
 			func(node: Node) -> bool: return node is VoxelViewer and node.global_position.is_equal_approx(spot)).size())
-	assert_array(anchors.call()).is_equal([1, 0])
-	houses[0].demolish()
-	await get_tree().process_frame
-	assert_object(village.main_building).is_same(houses[1])
+	assert_array(anchors.call()).is_equal([1, 0, 0])
+	houses[2].add_work(9999.0)
+	assert_array(anchors.call()).is_equal([1, 0, 1])
 	for i: int in 2:
-		world._process(0.0)
-		assert_array(anchors.call()).is_equal([1, 1])  # der alte bleibt, der neue kommt nur einmal
+		houses[i].demolish()
+	await get_tree().process_frame
+	assert_object(village.main_building).is_same(houses[2])
+	assert_array(anchors.call()).is_equal([1, 0, 1])
+	world._anchors.clear()  # wie nach dem Laden
+	world._restore_village(village, {"buildings": [houses[2].save_state()], "main": 0})
+	assert_array(anchors.call()).is_equal([1, 0, 2])
 	world.free()
 
 
