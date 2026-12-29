@@ -22,6 +22,7 @@ const DEEP: float = 0.25  ## … und so tief seine Spitze
 const GRAVITY: float = 16.0  ## Blöcke je Sekunde², wie in splinter.gdshader
 const SLANT: float = deg_to_rad(40.0)  ## so schräg steckt er im Boden
 const SHINING: float = 0.5  ## so lange leuchtet eine Explosion, wie ihr Feuer
+const DAZZLING: float = 10.0  ## näher als so viele Umkreise füllt eine Explosion so viel vom Bild, dass ihr Blitz zählt
 const SINKING: float = 0.7  ## so viele Sekunden versinkt ein Haus in seinem Staub
 const WOOD: Dictionary = {"color": "#b3865a", "texture": "log_top"}  ## Splitter eines Hauses sehen aus wie frisches Holz …
 const DUST := Color("#b9aa92")  ## … und das ist sein Staub
@@ -38,7 +39,8 @@ var _until: Array[float] = [1.0, 1.0]  ## so lange fliegt aus diesem Vorrat noch
 var _next: Array[int] = [0, 0]  ## je Vorrat: dieses Teilchen fliegt als nächstes
 var _now: float = 0.0  ## Uhr aller Teilchen, steht im Esc-Menü
 var _broken: Array[Array] = []  ## seit dem letzten Bild verschwundene Blöcke: [Mitte, Block]
-var _flashed: float = -INF  ## so spät war der letzte helle Ball
+var _flashed: float = -INF  ## seit dann leuchtet das Licht
+var _dazzled: float = -INF  ## so spät war der letzte helle Ball in der Nähe
 var _light := OmniLight3D.new()  ## eins für alle Explosionen
 
 
@@ -242,22 +244,31 @@ static func blast(at: Vector3, radius: float, color: Color) -> void:
 	var ground: float = at.y
 	for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT, Vector3.FORWARD, Vector3.BACK]:
 		ground = minf(ground, _node._ground_under(at + side * radius + Vector3.UP))  # neben dem Krater, am Hang der tiefste
-	if _node._now - _node._flashed >= Figure.FLASH_PAUSE:  # alle Explosionen zusammen blitzen höchstens dreimal in der Sekunde
-		_node._flashed = _node._now
+	# Mehr als drei große Blitze in der Sekunde machen manche Menschen krank: Solange eine nahe Explosion leuchtet, raucht die nächste nahe nur
+	var camera: Camera3D = _node.get_viewport().get_camera_3d()
+	var near: bool = camera == null or camera.global_position.distance_to(at) < radius * DAZZLING
+	var free: bool = _node._now - _node._dazzled >= SHINING
+	var glows: bool = free or not near
+	if glows:
 		_node._throw(PUFF, at + Vector3.UP * 0.4, Vector3.ZERO, radius * 2.2, 0.12, 1.0, Color(1.0, 0.92, 0.72, 2.0), 0.0, ground)
+	if free:  # das eine Licht bleibt bei der nahen
+		_node._flashed = _node._now
+		if near:
+			_node._dazzled = _node._now
 		_node._light.global_position = at + Vector3.UP * 2.0
 		_node._light.omni_range = radius * 3.0
 		_node._light.light_color = color.lerp(Color.WHITE, 0.3)
 	for i: int in 10:
 		var out: Vector3 = _any(1.0)
 		out.y = absf(out.y) * 0.9
-		_node._throw(PUFF, at + out * radius * 0.15, out * radius * randf_range(1.6, 2.8), radius * randf_range(0.75, 1.05), randf_range(0.8, 1.2), 0.95, Color(color, 1.0),
-			0.0, ground)
+		_node._throw(PUFF, at + out * radius * 0.15, out * radius * randf_range(1.6, 2.8), radius * randf_range(0.75, 1.05), randf_range(0.8, 1.2), 0.95,
+			Color(color, 1.0) if glows else _shade(Color("#7d756f"), 0.1), 0.0, ground)
 	for i: int in 6:
 		_node._throw(PUFF, at + _any(radius * 0.4) + Vector3.UP * 0.6, _any(0.6) + Vector3.UP * randf_range(1.5, 3.5), radius * randf_range(1.0, 1.35),
 			randf_range(1.5, 2.1), 0.65, _shade(Color("#7d756f"), 0.1), randf_range(0.1, 0.3), ground)
 	for i: int in 16:
-		_node._throw(CHIP, at, _any(randf_range(7.0, 12.0)) + Vector3.UP * 3.0, randf_range(0.06, 0.12), randf_range(0.35, 0.6), 0.0, Color(1.0, 0.62, 0.18, 1.0))
+		_node._throw(CHIP, at, _any(randf_range(7.0, 12.0)) + Vector3.UP * 3.0, randf_range(0.06, 0.12), randf_range(0.35, 0.6), 0.0,
+			Color(1.0, 0.62, 0.18, 1.0 if glows else 0.0))
 	_node._hurl(at, radius)
 
 

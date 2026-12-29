@@ -411,10 +411,8 @@ func test_splinters_fall_to_the_ground_below() -> void:
 	assert_float(_effects._ground_under(Vector3(9.5, 0.5, 0.5))).is_equal(-6.0)  # tiefer sucht sie nicht
 
 
-
-
-## Zwei Raketen kurz nacheinander: Feuer und Rauch gibt es zweimal, den grellen Ball und das Licht nur einmal. Schneller als dreimal in der
-## Sekunde darf nichts blitzen.
+## Zwei Raketen kurz nacheinander: Rauch gibt es zweimal, den grellen Ball und das Licht nur einmal. Schneller als dreimal in der Sekunde darf
+## nichts blitzen.
 func test_explosions_do_not_flicker() -> void:
 	Effects.blast(Vector3.ZERO, 3.0, Color.ORANGE)
 	assert_int(_effects._next[Effects.PUFF]).is_equal(17)
@@ -427,12 +425,43 @@ func test_explosions_do_not_flicker() -> void:
 	assert_float(_effects._light.global_position.x).is_equal(0.0)
 	_effects._process(0.05)
 	assert_float(_effects._light.light_energy).is_less(energy)
-	_effects._process(0.25)
+	_effects._process(Effects.SHINING - 0.1)
 	Effects.blast(Vector3(9, 0, 0), 3.0, Color.ORANGE)
 	assert_int(_effects._next[Effects.PUFF]).is_equal(17 + 16 + 17)
 	assert_float(_effects._light.global_position.x).is_equal(9.0)
 	_effects._process(Effects.SHINING)
 	assert_bool(_effects._light.visible).is_false()
+
+
+## Merkt sich, wie stark jedes geworfene Teilchen glüht (0 = gar nicht, 2 = der grelle Ball).
+class Watched extends Effects:
+	var glow: Array[float] = []
+
+	func _throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0, more: float = 0.0) -> void:
+		glow.append(color.a)
+		super(kind, at, speed, size, life, last, color, delay, more)
+
+
+## Nahe Explosionen dicht nacheinander: Nur die erste leuchtet, die nächste raucht bloß. Weit weg füllt keine genug vom Bild, dort leuchtet jede.
+## Das eine Licht bleibt bei der nahen und geht erst danach mit.
+func test_only_one_near_explosion_glows_at_a_time() -> void:
+	_camera(Vector3(0, 2, 8))
+	var effects: Watched = auto_free(Watched.new())
+	add_child(effects)
+	effects.set_process(false)
+	effects.setup(_world)
+	var brightest: Array = []
+	for at: Vector3 in [Vector3.ZERO, Vector3(2, 0, 0), Vector3(0, 0, -60), Vector3(2, 0, -60)]:
+		effects.glow.clear()
+		Effects.blast(at, 3.0, Color.ORANGE)
+		brightest.append(effects.glow.max())
+	assert_array(brightest).is_equal([2.0, 0.0, 2.0, 2.0])
+	assert_float(effects._light.global_position.z).is_equal(0.0)
+	effects._process(Effects.SHINING)
+	Effects.blast(Vector3(0, 0, -60), 3.0, Color.ORANGE)
+	effects._process(0.1)
+	assert_float(effects._light.global_position.z).is_equal(-60.0)
+	assert_bool(effects._light.visible).is_true()
 
 
 ## Funken fliegen immer, Brocken nur, wo ein Krater entsteht. Zu sehen ist beides sofort, nicht erst im nächsten Bild.

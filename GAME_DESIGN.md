@@ -67,6 +67,9 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
   genug Eisen im Lager, geht keiner Eisenerz holen (`made_into`).
 - **Klüger abbauen:** nächstes offen liegendes Vorkommen suchen, einer Ader folgen, nur wenn nötig eine Treppe graben. Was jemand
   selbst gebaut hat (Haus, Blockhütte, Pflaster), lassen sie dabei stehen.
+- **Gruben bleiben beim Lager:** Eine neue Treppe beginnt auf dem nächsten freien Platz neben einem Lager, sechs Blöcke daneben und von dort Runde um Runde weiter
+  draußen. Höchstens drei graben an derselben, und das ganze Dorf merkt sich, wo nichts mehr zu holen ist. Vorher zählte jeder für sich, und die Gruben
+  wanderten mit jeder Stunde weiter hinaus: Ab Minute 50 kam im eigenen Dorf kaum noch Erz heim. Ein Lager neben gutem Boden hilft also auf Dauer.
 - **Für Kristall jeder in seinem Stollen:** Kristall liegt tief und selten. Unten an der Treppe (16 Stufen) geht es 16 Blöcke waagrecht weiter, und jeder gräbt in eine
   andere Richtung (`tunnel_steps` in `data/work.json`). Vorher standen alle in derselben Treppe: Zwölf Leute fanden in einer Viertelstunde drei bis fünf
   Kristalle, jetzt 58 bis 89 (drei Welten gemessen). Alles andere suchen sie wie bisher. Fünf Kristalle gehören zum
@@ -542,8 +545,8 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - **Haus:** Getroffen splittert und staubt es an der Seite, von der der Schlag kam. Zerstört oder abgerissen neigt es sich und versinkt in 0,7 Sekunden in
   seinem Staub, eine Baustelle ebenso. Im Spiel ist es sofort weg: Platz und Weg sind frei.
 - **Daneben:** Pfeil und Speer stecken noch sechs Sekunden im Block oder Boden, bis er weg ist oder die Zeit um.
-- Eine Figur blitzt höchstens alle 0,35 Sekunden, egal wie viele auf sie einschlagen, und alle Explosionen zusammen ebenso: Schneller als dreimal je Sekunde
-  darf nichts blinken, denn davon werden manche Menschen krank.
+- Eine Figur blitzt höchstens alle 0,35 Sekunden, egal wie viele auf sie einschlagen. Schneller als dreimal je Sekunde darf nichts blinken, denn davon
+  werden manche Menschen krank. Darum glüht auch nur eine nahe Explosion zur selben Zeit: Fällt die nächste in die halbe Sekunde danach, raucht sie bloß.
 
 ## 6j. Die Welt: vier Landschaften und Seen
 

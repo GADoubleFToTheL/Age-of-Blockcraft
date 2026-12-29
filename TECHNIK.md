@@ -109,8 +109,9 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   steht dann `"won"`, damit schon das Ladebild kein Ziel mehr nennt (`GameMode.goal_text`).
   „Noch eine Partie auf …“ gibt Modus und Schwierigkeitsgrad (`World._next_grade`) über `GameSession.next` an den Startbildschirm, der dann gleich nach der Klasse fragt.
 - **Blockwelt:** nur über `WorldAccess` lesen und ändern, sonst fehlt die Änderung im Spielstand und der Ton bleibt aus.
-- **Boden laden:** vier Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes Dorf nur Kollision
-  (`_add_anchor` in `world.gd`), ebenso jeder Soldat des Gegners, der weiter als 64 Blöcke von daheim weg ist, 48 Blöcke um sich
+- **Boden laden:** vier Arten von Betrachtern (`VoxelViewer`). Die Figur lädt alles rund um sich (`"view_distance"`), jedes eigene Lager und die
+  Mitte des Gegner-Dorfs nur Kollision (`_hold_ground` in `world.gd`; steht schon ein Anker in der Nähe, gilt der mit, ein fernes Lager kostet rund 20 bis 35 MB
+  und knapp zwei Sekunden Ladezeit), ebenso jeder Soldat des Gegners, der weiter als 64 Blöcke von daheim weg ist, 48 Blöcke um sich
   (`AiVillage._take_ground_along`; ohne Boden bleibt jede Einheit stehen), das „Auge“ der Karte (`Player/MapEye`, gesteuert von `map_view.gd`) nur Bilder. Es öffnet erst, wenn der Boden
   der Figur nicht bis in die Bildecken reicht, wächst Ring um Ring, damit nie viel auf einmal ansteht, und schließt mit der Karte. Was nur das
   Auge geladen hat, gibt es für Dörfer und Einheiten nicht: `WorldAccess` antwortet, als wäre es nicht da (`map_eye`). So ändert Hinsehen
@@ -146,6 +147,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Einstieg unter freiem Himmel, und wird tiefer unten schwächer (`deep`), sonst wäre es dort heller als am Eingang. In der Karte hängt sie drei Blöcke
   über der Figur (`map_energy`, `map_range`). Was man in der Hand hält, liegt auf einer eigenen Ebene (`HAND_LAYER`) und bekommt weniger davon, sonst wäre
   es nachts heller als am Tag. Was ein Drehbuch mit `_tool` an `WorldAccess` vorbei gräbt, sieht `SkyMap` nicht: Dort bleibt es hell.
+  Das Gelände wirft seine Schatten von beiden Seiten (`cast_shadow` in `world.gd`), sonst scheint die tiefe Abendsonne durch Stollenwände, die man nur von hinten sieht.
+  Reicht ihr Strahl im Fels bis an den Rand der gezeichneten Welt, verdeckt sie dort nichts mehr. `Daylight._apply` blendet sie für die Figur dann ganz aus (`in_rock`).
 - **Kampf:** Regeln in `combat.gd`, gemeinsam für Figur, Einheiten und Gebäude. `Combat.targets_of` liefert eine neue Liste, über die man
   gefahrlos laufen kann, während Ziele sterben. Alle Lebensbalken sind ein und dasselbe Netz mit eigenen Werten je Balken
   (`assets/ui/health_bar.gdshader`), damit viele zusammen kaum etwas kosten. Wer Gegner ist, sagt `Village.is_foe`.
@@ -400,6 +403,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   `mipmaps/generate=true`, sonst flimmern feine Linien (Test `data`).
 - `Models.open` hebt von jeder Oberfläche eine auf, wie sie aus der Datei kam (`_as_loaded`). Sonst vergisst Godot ihren Shader, sobald sie geändert
   ist, und übersetzt ihn für das nächste Modell neu: Das erste Haus jeder Art hielt das Spiel an (hier 1,2 bis 4 Sekunden, mit der Kopie 0,2).
+  Für die Ringe der Fähigkeiten hält `AbilityRing._look` das eine Material. Ein Material legt seinen Shader erst an, wenn man `get_rid()` holt oder es gezeichnet
+  wird: Eine Vorlage, die selbst nie im Bild ist, hält ihn sonst nicht fest.
 - Modelle nur mit `Models.open` laden: Es zeichnet jede Fläche nur von vorn. Die Dateien von Kenney verlangen „von beiden Seiten“, dann flimmern bei
   dünnen Teilen Außen- und Innenfarbe durcheinander. Meldet `tests/test_models.gd` zwei Farben genau aufeinander (zwei Teile eines Gebäudes oder
   ein Teil auf dem Boden), ein Teil in `data/buildings.json` mit `"at"` um 0.02 verschieben.
@@ -499,7 +504,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - `Effects` (`scripts/world/effects.gd`) zeigt alles Kurzlebige: Aufblitzen, Besiegte, Splitter, Wolken, steckende Pfeile. Neue Wirkungen rufen dort an (`Effects.hit(…)`)
   und legen nie eigene Teilchen-Knoten an. Feste Obergrenzen stehen oben in der Datei. Ohne Welt tun die Aufrufe nichts.
 - Splitter und Wolken sind je ein fester Vorrat (`MultiMesh`). Das Programm schreibt beim Losfliegen einmal Ort, Richtung und Zeit, den Flug rechnet die
-  Grafikkarte (`assets/effects/`). Sind alle unterwegs, geht das älteste. Beim Zeichnen kosten die Wolken am meisten, darum ist jede ein knappes Achteck (`_octagon`).
+  Grafikkarte (`assets/effects/`). Die Zeit steht mit im Ort (`basis.y.z`): Die vier freien Zahlen je Teilchen speichert Godot auf PCs ohne Vulkan nur grob, und nach
+  einer halben Stunde fehlten die meisten Splitter. Sind alle unterwegs, geht das älteste. Beim Zeichnen kosten die Wolken am meisten, darum ist jede ein knappes Achteck (`_octagon`).
   Ob es um eine neu gemalte Wolke noch passt (`CLOUD`), sagt ein Test.
 - `Sounds.at` und `Sounds.ui` sagen zurück, ob der Ton kam, und nur dann fliegen Splitter: Bild und Ton gehören zusammen.
 - Besiegte und zerstörte Häuser sind am Bildende weg. Vorher geben sie ihre Gestalt oder ihr Modell an `Effects.fall` und `Effects.collapse` ab.
@@ -511,8 +517,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   hinter dem Ladebild kurz im Bild. Ob im Spiel noch etwas entsteht, zählt Godot mit: `Performance.PIPELINE_COMPILATIONS_DRAW` und `…_SURFACE`.
 - Ein Splitter trägt ein Stück vom Bild seines Blocks (`BlockLibrary.any_side`), die Staubwolke hat `"color"` aus `data/blocks.json`.
   In `cracks.png` sagt die Helligkeit eines Punkts, ab welchem Fortschritt er ein Riss ist.
-- Mehr als drei Blitze in der Sekunde über einem Viertel des Bildes machen manche Menschen krank (WCAG 2.3.1). Darum blitzen eine Figur und alle Explosionen
-  zusammen höchstens alle 0,35 s (`Figure.FLASH_PAUSE`), und das Licht des Mündungsfeuers (`MuzzleFlash.Shine`) brennt bei Dauerfeuer durch.
+- Mehr als drei Blitze in der Sekunde über einem Viertel des Bildes machen manche Menschen krank (WCAG 2.3.1). Darum blitzt eine Figur
+  höchstens alle 0,35 s (`Figure.FLASH_PAUSE`), und das Licht des Mündungsfeuers (`MuzzleFlash.Shine`) brennt bei Dauerfeuer durch. Explosionen näher als
+  zehn Umkreise (`Effects.DAZZLING`) glühen nur eine zur selben Zeit (`SHINING`), die dazwischen rauchen: Auch ihr Feuer ist so hell, dass es als Blitz zählt.
   Aus demselben Grund ist ein fremdes Geschoss unsichtbar, solange es dem Auge näher als `Arrow.EYE` ist: Helle Kugeln dicht vor der Kamera füllen das halbe Bild.
 
 **Einheiten**
@@ -545,7 +552,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   steckt (z. B. im Laub über dem Lagerdach).
 - Den Signalen `died` und `destroyed` keine Parameter hinzufügen: Viele Stellen binden eigene Werte daran.
 - **Wonach freie Leute graben,** entscheidet `WorkPlanner.pick_item` nach `data/work.json`: gesucht wird, wovon im Verhältnis zum Wunsch am wenigsten da ist,
-  Verarbeitetes eingerechnet (`"made_into"`, `with_products`). Liegt nichts offen da, gräbt `Villager` eine Treppe (`_start_quarry`). Steht das Gesuchte unter
+  Verarbeitetes eingerechnet (`"made_into"`, `with_products`). Liegt nichts offen da, gräbt `Villager` eine Treppe (`_start_quarry`). Sie beginnt auf dem
+  nächsten freien Platz neben einem Lager (`WorkPlanner.stair_place`), höchstens drei graben an derselben (`STAIR_DIGGERS`), und `Village.stairs` merkt sich, wo nichts mehr zu
+  holen ist. Zählte jeder für sich, lägen die Gruben nach einer Stunde 26 bis 38 Blöcke weit draußen. Steht das Gesuchte unter
   `"tunnel_steps"`, geht sie am Fuß waagrecht weiter, und `planner.tunnels` zählt durchs ganze Dorf, damit jeder eine andere Richtung bekommt. Nach unten führt die Wegsuche
   nur über den Eingang (`_way_in`), sie sieht höchstens 300 Felder. Beide Grabungen eines Sammlers bleiben gemerkt (`_other_quarry`): Sonst fände er nach einem Wechsel nicht zurück.
 

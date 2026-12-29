@@ -20,6 +20,7 @@ static func spread(root: Node, at: Vector3, radius: float, color: Color) -> void
 		_look.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 		_look.cull_mode = BaseMaterial3D.CULL_DISABLED
 		_look.albedo_texture = light
+		_look.get_rid()  # erst damit legt Godot den Shader an, den jeder Ring danach mitbenutzt
 	var wall := CylinderMesh.new()
 	wall.top_radius = 1.0
 	wall.bottom_radius = 1.0
