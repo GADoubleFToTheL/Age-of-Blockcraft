@@ -106,6 +106,9 @@ func test_no_picture_twice_in_a_class_tree_or_the_recipes() -> void:
 
 
 func test_pictures_are_large_and_stay_calm_when_small() -> void:
+	for file: String in ResourceLoader.list_directory("res://assets/ui/"):  # dreifach fein gemalt, auf kleinen Bildschirmen dreimal kleiner gezeigt
+		var part := load("res://assets/ui/" + file) as Texture2D
+		assert_bool(part == null or part.get_image().has_mipmaps()).override_failure_message(file + ": mipmaps/generate=true fehlt in der .import-Datei").is_true()
 	for dir_path: String in [ItemSlot.ICON_DIR + "items/", AbilitySlot.ICON_DIR]:
 		for file: String in ResourceLoader.list_directory(dir_path):
 			var picture := load(dir_path + file) as Texture2D
