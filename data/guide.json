@@ -26,7 +26,7 @@
 		},
 		{
 			"name": "{count} Bretter machen",
-			"text": "Drück [{inventory}]. Klick auf dein Holz, dann auf ein Feld oben links, dann hinter dem Pfeil auf das Ergebnis, bis es {count} sind.",
+			"text": "Drück [{inventory}]. Klick auf dein Holz, dann oben links in eine Mulde, dann auf die Bretter auf dem Tuch, bis es {count} sind.",
 			"trigger": {"type": "item", "id": "planks", "count": 12},
 			"from": "wood"
 		},
@@ -37,7 +37,7 @@
 		},
 		{
 			"name": "Holz-Spitzhacke machen",
-			"text": "Zurück mit [{map_view}], geh zur Werkbank und drück [{interact}]. Ein Klick auf ein Rezept zeigt sein Muster. Mach erst Stöcke.",
+			"text": "Zurück mit [{map_view}], geh zur Werkbank und drück [{interact}]. Ein Klick auf ein Rezept zeigt sein Muster. Mach erst Stöcke, dann unter Werkzeuge die Spitzhacke.",
 			"trigger": {"type": "item", "id": "wood_pickaxe"},
 			"status": "Dafür: 3 Bretter und 2 Stöcke"
 		},

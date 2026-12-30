@@ -295,9 +295,9 @@ func test_the_running_game_follows() -> void:
 	assert_str(hud._hint.text).ends_with("(U)")
 	var recipes: Dictionary = GameData.load_json(GameData.RECIPES_PATH)
 	assert_bool(recipes.values().any(func(recipe: Dictionary) -> bool:
-		return Crafting.problem(recipe, "", null, GameData.load_json(GameData.BUILDINGS_PATH)).ends_with("(bauen: O, dann Leiste unten)"))).is_true()
+		return Crafting.problem(recipe, "", null, GameData.load_json(GameData.BUILDINGS_PATH)).ends_with("Bauen: O, öffnen: J"))).is_true()
 	for entry: Array in [[hud.research_tree, "H oder Esc"], [hud.magic_tree, "L oder Esc"], [hud.class_tree, "U oder Esc"], [hud.convert_window, "J oder Esc"],
-			[hud.enchant_window, "J oder Esc"], [hud.train_window, "J oder Esc"], [hud.stock_window, "J oder Esc"]]:
+			[hud.enchant_window, "J oder Esc"], [hud.train_window, "J oder Esc"], [hud.stock_window, "J oder Esc"], [hud.inventory_window, "N oder Esc"]]:
 		entry[0].open()
 		assert_bool(entry[0].find_children("*", "KeyText", true, false).any(func(line: KeyText) -> bool: return line.text.contains(entry[1]))) \
 			.override_failure_message("%s nennt nicht '%s'" % [entry[0].name, entry[1]]).is_true()

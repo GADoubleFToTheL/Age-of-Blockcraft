@@ -126,7 +126,7 @@ erforscht sind. Das kostet 400 Stein, 80 Lehm und 10 Eisen.
 SCHÖNER BAUEN (neu)
 -------------------
 Dein Haus muss nicht mehr aus Erde und Stein sein. Im Inventar (I) stehen
-rechts unten neue Rezepte, alle ohne Werkbank:
+rechts unter "Bauen" neue Rezepte, alle ohne Werkbank:
 - Fachwerk aus Brettern und Lehm, Lehmputz aus Lehm und Erde, Bruchstein
   aus Stein und Lehm, Pflaster aus Stein, Holzschindeln aus Brettern.
 - Ziegel brennst du aus Lehm, sobald "Feuer" erforscht ist.
@@ -136,7 +136,7 @@ rechts unten neue Rezepte, alle ohne Werkbank:
   gibt. Auch dafür braucht es "Feuer". Durch ein Fenster siehst du hinaus,
   und die Sonne scheint herein.
   In der Rezeptliste liegt vorn im Bild, woraus es gemacht wird.
-- Laternen (oben neben der Fackel) aus Eisen, Glas und einer Fackel, zwei
+- Laternen (unter "Alltag") aus Eisen, Glas und einer Fackel, zwei
   Stück auf einmal. Sie leuchten etwas weiter als Fackeln und stehen wie sie
   auf festem Boden.
 - Bretter kannst du jetzt auch setzen.
@@ -231,8 +231,8 @@ an den Ecken mit Seil gebunden, oben ein blaues Tuch mit dem Namen.
 - Neu daneben: ZIELE. Drei Spalten zeigen, was du schon geschafft hast und was
   noch Forschungspunkte bringt, bei großen Zielen auch, wie weit du bist
   ("12/50"). Darüber steht, was in deinem Zeitalter neu ist.
-- Im Lager hat jede Sorte ein Feld mit Bild und Zahl. Linksklick nimmt einen
-  Stapel, Rechtsklick ein Stück.
+- Im Lager hat jede Sorte ein Feld, die Zahl steht unter dem Bild. Linksklick
+  nimmt einen Stapel, Rechtsklick ein Stück.
 - Auf dem Startbildschirm geht alles auch ohne Maus: Pfeiltasten und Enter.
   Der goldene Rand zeigt, welcher Knopf dran ist, ein gewählter Regler wird
   golden. "Mitwirkende" rollst du mit den Pfeiltasten oder Bild auf und ab.
@@ -244,13 +244,16 @@ GEBÄUDE UND SOLDATEN ALS BILDER (neu)
 - In der Karte (Tab) steht unten von jedem Gebäude ein Bild mit Name und Preis.
   Was dir fehlt, ist orange. Zeig mit der Maus darauf: Darüber steht, was es
   bringt und wie viel noch fehlt.
-- Kaserne und Hütte: Ein Klick auf das Bild bildet einen aus. Blasse Bilder mit
-  Schloss kommen später, ab wann, steht darauf.
+- Kaserne: Ein Klick auf das Bild bildet einen aus. Blasse Bilder mit Schloss
+  kommen später, ab wann, steht darauf. In Hütte und Burg ist jeder groß zu
+  sehen, der blaue Knopf "Ausbilden" steht daneben.
 - Zeig auf eine Einheit: Darunter steht, wofür sie gut ist, auch wenn du sie
   noch nicht ausbilden kannst.
-- Runentisch: links wählst du den Gegenstand, rechts stehen die Verzauberungen
-  mit ihrem Preis. Ein Klick verzaubert.
-- Kristallschrein: Bilder zeigen, was hineinkommt und was herauskommt.
+- Runentisch: links wählst du den Gegenstand. Rechts liegt er in der Steinschale,
+  daneben seine Plätze: ein leerer Ring ist frei. Darunter steht, was jede
+  Stufe bringt und kostet. Der blaue Knopf verzaubert.
+- Kristallschrein: Bilder zeigen, was hineinkommt und was herauskommt, darunter
+  steht, wie viel du davon hast.
 
 FORSCHUNGSPUNKTE SIND KNAPP (neu)
 ---------------------------------
@@ -1138,7 +1141,7 @@ SO FÄNGST DU AN:
 1. Bäume mit der Hand fällen (linke Maustaste halten) - Holz geht ohne
    Werkzeug.
 2. Inventar öffnen (I). Oben links ist das Raster mit 2x2 Feldern.
-   Holz anklicken, ins Raster klicken, dann auf das Feld rechts vom Pfeil:
+   Holz anklicken, in eine Mulde klicken, dann auf das blaue Tuch daneben:
    aus 1 Holz werden 3 Bretter.
 3. Aus Brettern Stöcke machen (siehe Rezepte unten).
 4. Werkbank bauen: Taste B geht direkt aufs Lager, die Werkbank wählst du
@@ -1152,17 +1155,18 @@ DAS FENSTER:
 - Linksklick nimmt einen ganzen Stapel an den Mauszeiger bzw. legt ihn ab.
   Rechtsklick legt ein einzelnes Stück ab bzw. nimmt die Hälfte.
   Du kannst einen Stapel auch mit gehaltener Taste in ein anderes Feld ziehen.
-- Liegt ein gültiges Muster im Raster, zeigt das Feld rechts das Ergebnis.
+- Liegt ein gültiges Muster im Raster, liegt auf dem blauen Tuch das Ergebnis.
   Ein Klick darauf stellt ein Stück her (aus jedem Feld geht 1 weg).
-- Rechts stehen alle Rezepte als Bilder, nach Material geordnet. Zeig auf
-  eines: Links steht, wie es heißt, was es braucht und was dir noch fehlt.
-  Gezählt wird, was du bei dir hast. Liegt es im Dorf-Vorrat, hol es erst
-  am Lager.
+- Rechts stehen alle Rezepte auf fünf Reitern: Alltag, Werkzeuge, Waffen,
+  Rüstung, Bauen. Was du gerade machen kannst, steht vorn. Zeig auf eines: Auf
+  der Schiefertafel steht, was es braucht und was dir noch fehlt. Gezählt
+  wird, was du bei dir hast. Liegt es im Dorf-Vorrat, hol es erst am Lager.
 - Klick es an: Die Zutaten liegen blass im Raster, genau dort, wo sie
   hingehören. Leg deine darauf. Noch ein Klick nimmt das Rezept wieder weg.
   Lag dort noch etwas anderes, kommt es zurück ins Inventar.
-- Blasse Rezepte gehen hier (noch) nicht, der Grund steht links in Orange.
-  Fehlt eine Forschung, steht die Taste dabei, die dorthin führt.
+- Rezepte mit Schloss gehen hier (noch) nicht. Zeig darauf, dann steht der Grund
+  in Orange auf der Tafel. Fehlt eine Forschung, steht die Taste dabei, die
+  dorthin führt.
 - Das Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Beim Schließen wandert alles aus dem Raster zurück ins Inventar.
 
@@ -1218,12 +1222,12 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
 * Stock x2  (geht überall, auch im Inventar)
    [P]
    P = Bretter
-* Holz-Spitzhacke  (braucht das große Raster (Werkbank oder Schmiede))
+* Holz-Spitzhacke  (braucht neun Mulden: Werkbank oder Schmiede)
    [ ][M][ ]
    [M][S][M]
    [ ][S][ ]
    M = Bretter, S = Stock
-* Holzaxt  (braucht das große Raster (Werkbank oder Schmiede))
+* Holzaxt  (braucht neun Mulden: Werkbank oder Schmiede)
    [M][ ]
    [M][S]
    [ ][S]
@@ -1232,17 +1236,17 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
    [M]
    [S]
    M = Bretter, S = Stock
-* Holzschwert  (braucht das große Raster (Werkbank oder Schmiede))
+* Holzschwert  (braucht neun Mulden: Werkbank oder Schmiede)
    [ ][M][ ]
    [S][M][S]
    [ ][S][ ]
    M = Bretter, S = Stock
-* Stein-Spitzhacke  (braucht das große Raster (Werkbank oder Schmiede); nach Forschung "Steinwerkzeug")
+* Stein-Spitzhacke  (braucht neun Mulden: Werkbank oder Schmiede; nach Forschung "Steinwerkzeug")
    [ ][M][ ]
    [M][S][M]
    [ ][S][ ]
    M = Stein, S = Stock
-* Steinaxt  (braucht das große Raster (Werkbank oder Schmiede); nach Forschung "Steinwerkzeug")
+* Steinaxt  (braucht neun Mulden: Werkbank oder Schmiede; nach Forschung "Steinwerkzeug")
    [M][ ]
    [M][S]
    [ ][S]
@@ -1251,12 +1255,12 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
    [M]
    [S]
    M = Stein, S = Stock
-* Steinschwert  (braucht das große Raster (Werkbank oder Schmiede); nach Forschung "Steinwerkzeug")
+* Steinschwert  (braucht neun Mulden: Werkbank oder Schmiede; nach Forschung "Steinwerkzeug")
    [ ][M][ ]
    [S][M][S]
    [ ][S][ ]
    M = Stein, S = Stock
-* Bogen  (braucht das große Raster (Werkbank oder Schmiede); nach Forschung "Steinwerkzeug")
+* Bogen  (braucht neun Mulden: Werkbank oder Schmiede; nach Forschung "Steinwerkzeug")
    [S][ ]
    [P][S]
    [S][ ]

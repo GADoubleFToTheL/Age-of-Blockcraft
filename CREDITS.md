@@ -62,7 +62,8 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
 - `assets/buildings/`: alle Gebäude, Modelle aus `haeuser.py` mit `zimmerei.py`, ihr gemeinsames Bild aus `hausblatt.py`. `assets/effects/smoke.png` aus `rauch.py`,
   `cracks.png`, `notch.png` und `crumbs.png` daneben (so bricht ein Block auf) aus `risse.py`, `swing.png` (Bogen an der Klinge) aus `hieb.py`.
 - `assets/icons/`: Gebäude, Einheiten und Klassen, mit `aufnahme.py` aus den eigenen Modellen aufgenommen. Spielmodi und Schwierigkeitsgrade (`modes/`, `difficulties/`): `karten.py`, aus diesen Aufnahmen, den eigenen Block-Bildern und gemaltem Himmel.
-- Rahmen, Knöpfe, Felder und Zeichen der Fenster in `assets/ui/`: `oberflaeche.py`, mit Holz, Seil und Tuch aus `hausblatt.py`.
+- Rahmen, Knöpfe, Felder und Zeichen der Fenster in `assets/ui/`: `oberflaeche.py`, mit Holz, Seil und Tuch aus `hausblatt.py`. Die Platte zum Herstellen, die Nische der Figur, die Runenplatte und
+  die Fassung für Runen (`bench`, `bench_small`, `niche`, `rune_slab`, `socket`): `werkbank.py`. Die Zeichen auf der Runenplatte sind frei erfunden.
 
 ## Schriften (SIL Open Font License 1.1)
 

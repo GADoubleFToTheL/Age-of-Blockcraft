@@ -1,22 +1,28 @@
 class_name TrainWindow
 extends Control
 ## Gebäude-Fenster: Name, Leben oder Baufortschritt und was es bringt. In der Karte öffnet es ein Klick auf jedes Gebäude, auch auf
-## Baustellen, vor Ort die Taste E dort, wo ausgebildet wird ("opens": "training", z. B. an der Kaserne): eine Kachel je Einheit, deren
-## "trained_in" dieses Gebäude ist. Ein Klick darauf bildet aus. Darauf steht der Preis oder was ihr noch im Weg steht, darunter beim Zeigen,
-## wofür sie gut ist ("description" in units.json), was fehlt oder für alle gilt, und wer gerade ausgebildet wird. Ganz unten: Abreißen, bei
+## Baustellen, vor Ort die Taste E dort, wo ausgebildet wird ("opens": "training", z. B. an der Kaserne). Gibt es dort nur eine oder zwei
+## Einheiten (deren "trained_in" dieses Gebäude ist), hat jede eine Karte: großes Bild, wofür sie gut ist ("description" in units.json),
+## Preis und Knopf „Ausbilden“. Sind es mehr, hat jede eine Kachel, und ein Klick darauf bildet aus: Darauf steht der Preis oder was ihr noch
+## im Weg steht, darunter beim Zeigen, wofür sie gut ist und was fehlt. Unten steht, wer gerade ausgebildet wird, in der Fußzeile Abreißen, bei
 ## einer Baustelle Bau abbrechen. Die Regeln selbst stehen in Building (train_problem, train, demolish_problem, demolish).
-## Am Großen Portal ("opens": "portal") steht statt der Kacheln der Knopf zum Einschalten.
+## Am Großen Portal ("opens": "portal") steht statt der Einheiten der Knopf zum Einschalten.
 
 signal demolished(text: String)  ## Das Gebäude ist weg; text sagt dem Spieler, was er zurückbekam
 signal switched_on  ## Das Portal läuft: Das Fenster soll die Sicht darauf freigeben
 
-const DEMOLISH_WIDTH: float = 140.0  ## Punkte, so breit wie „Bau abbrechen“: „Nein“ liegt überall, wo eben noch „Abreißen“ stand …
-const DEMOLISH_HEIGHT: float = 46.0  ## … und so hoch wie die Frage mit ihren zwei Zeilen: Das Fenster springt nicht, wenn sie erscheint
-const TEXT_WIDTH: float = 616.0  ## Punkte: So passt jeder Satz aus buildings.json und units.json in eine Zeile, und der Kasten „Nächster Schritt“ daneben
+const DEMOLISH_WIDTH: float = 124.0  ## Punkte, so breit wie „Bau abbrechen“: „Nein“ liegt überall, wo eben noch „Abreißen“ stand …
+const FOOT_HEIGHT: float = 44.0  ## … und die Fußzeile ist so hoch wie die Frage mit ihren zwei Zeilen: Das Fenster springt nicht, wenn sie erscheint
+const TEXT_WIDTH: float = 660.0  ## Punkte: So passt jeder Satz aus buildings.json und units.json in eine Zeile, und der Kasten „Nächster Schritt“ daneben
 const COLUMNS: int = 4
 const GAP: float = 8.0  ## zwischen zwei Kacheln
-const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 122)  ## So füllen vier die Breite, und ein Grund hat zwei Zeilen Platz
-const PORTRAIT: float = 56.0
+## So füllen vier die Breite, und ein Grund hat zwei Zeilen Platz.
+## shortcut: Zwei Reihen passen auf den kleinsten Bildschirm, ab der neunten Einheit in einem Gebäude muss das Raster rollen (Test screen meldet es).
+const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 142)
+const PORTRAIT: float = 76.0
+const WORDS: float = 62.0  ## Feld unter den Kacheln: zwei Zeilen, auch wenn nur eine dasteht, sonst springt das Fenster
+const FEW: int = 2  ## bis zu so viele Einheiten bekommen eine Karte statt einer Kachel …
+const LARGE: float = 132.0  ## … mit so großem Bild
 const SWITCH := Vector2(240, 44)
 ## "opens" -> wofür es die Hände der Figur braucht: Aus der Karte geht es nicht.
 const ON_SITE: Dictionary = {"stock": "Rohstoffe herausnehmen", "crafting": "Herstellen", "enchanting": "Verzaubern", "convert": "Umwandeln"}
@@ -31,8 +37,10 @@ var _frame: WindowFrame
 var _state: Label  ## Leben oder Baufortschritt, rechts im Kopf
 var _about: Label
 var _repair: Label
-var _on_site: Label
-var _grid: GridContainer  ## eine Kachel je Einheit
+var _on_site: KeyText
+var _cards: VBoxContainer  ## eine Karte je Einheit, wo es wenige gibt …
+var _grid: GridContainer  ## … sonst eine Kachel, darunter ein Feld für die Worte dazu
+var _words: PanelContainer
 var _use: Label  ## wofür die Einheit unter der Maus gut ist, sonst was zu tun ist
 var _reason: Label  ## warum gerade niemand ausgebildet werden kann, sonst was zu der Einheit unter der Maus fehlt
 var _queue: Label
@@ -40,10 +48,10 @@ var _switch: Button  ## „Einschalten“, danach steht darauf, wie lange das Po
 var _switch_text: Label
 var _demolish: Button  ## „Abreißen“ oder „Bau abbrechen“. Wird nachgefragt, steht hier „Nein“: Ein Doppelklick reißt also nichts ab
 var _yes: Button
-var _demolish_text: Label  ## was man zurückbekommt, oder warum es nicht geht
 var _asking: bool = false  ## „Wirklich abreißen?“ steht da
 var _shown: Array = []  ## Gebäude-Art und ihr "opens" (leer: Baustelle), wofür gerade Kacheln stehen
 var _tiles: Dictionary[String, PictureButton] = {}  ## Einheiten-id -> Kachel
+var _card_of: Dictionary[String, ActionCard] = {}  ## Einheiten-id -> Karte
 var _pointed: String = ""  ## Einheit, auf deren Kachel die Maus zeigt
 var _refresh_queued: bool = false
 
@@ -60,14 +68,27 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	var box: VBoxContainer = _frame.body
 	_about = _add_text(box)
 	_repair = _add_text(box)
-	_on_site = _add_text(box)
+	_on_site = KeyText.new()
+	_on_site.wraps = true
+	box.add_child(_on_site)
+	_cards = VBoxContainer.new()
+	_cards.add_theme_constant_override("separation", int(GAP))
+	box.add_child(_cards)
 	_grid = GridContainer.new()
 	_grid.columns = COLUMNS
 	for direction: String in ["h_separation", "v_separation"]:
 		_grid.add_theme_constant_override(direction, int(GAP))
 	box.add_child(_grid)
-	_use = _add_line(box)
-	_reason = _add_line(box)
+	_words = PanelContainer.new()
+	_words.theme_type_variation = &"SaveCard"
+	_words.custom_minimum_size.y = WORDS
+	box.add_child(_words)
+	var lines := VBoxContainer.new()
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
+	lines.add_theme_constant_override("separation", 0)
+	_words.add_child(lines)
+	_use = _add_line(lines)
+	_reason = _add_line(lines)
 	_reason.add_theme_color_override("font_color", WindowFrame.MISSING)
 	_queue = _add_line(box)
 	_switch = _add_button(box, func() -> void:
@@ -79,19 +100,12 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	_switch.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_switch_text = _add_text(box)
 	_switch_text.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var bottom := HBoxContainer.new()
-	bottom.add_theme_constant_override("separation", 12)
-	box.add_child(bottom)
-	_demolish = _add_button(bottom, _on_demolish.bind(false))
-	_demolish.custom_minimum_size.x = DEMOLISH_WIDTH
-	_yes = _add_button(bottom, _on_demolish.bind(true))
+	_frame.foot.custom_minimum_size.y = FOOT_HEIGHT
+	_yes = _add_button(_frame.actions, _on_demolish.bind(true))
 	_yes.text = "Ja, abreißen"
-	_demolish_text = Label.new()
-	_demolish_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_demolish_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_demolish_text.custom_minimum_size.y = DEMOLISH_HEIGHT
-	_demolish_text.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	bottom.add_child(_demolish_text)
+	_demolish = _add_button(_frame.actions, _on_demolish.bind(false))
+	_demolish.custom_minimum_size.x = DEMOLISH_WIDTH
+	_yes.theme_type_variation = &"DangerButton"
 	village.changed.connect(_queue_refresh)
 	inventory.changed.connect(_queue_refresh)
 	if village.research != null:
@@ -116,7 +130,6 @@ func _add_line(box: VBoxContainer) -> Label:
 
 func _add_button(row: Container, action: Callable) -> Button:
 	var button := Button.new()
-	button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	button.pressed.connect(action)
 	row.add_child(button)
@@ -150,25 +163,37 @@ func show_building(building: Building, from_map: bool = false) -> void:
 	_about.text = Hud.about_text(building.data, _items, building.village)
 
 
-## Kacheln zum Ausbilden, eine je Einheit.
+## Karten oder Kacheln zum Ausbilden, eine je Einheit.
 func _rebuild(trains: bool) -> void:
-	for tile: PictureButton in _tiles.values():
-		tile.queue_free()
+	for part: Control in _tiles.values() + _card_of.values():
+		part.queue_free()
 	_tiles.clear()
+	_card_of.clear()
 	_pointed = ""
-	for part: Control in [_grid, _use, _reason, _queue]:
-		part.visible = trains
-	if not trains:
-		return
-	for unit_id: String in units_at(_building.building_id, _units):
-		var tile := PictureButton.new(ItemSlot.icon_of(_units[unit_id]), String(_units[unit_id].get("name", unit_id)), TILE, PORTRAIT)
-		tile.pressed.connect(func() -> void:
+	var ids: Array[String] = []
+	if trains:
+		ids = units_at(_building.building_id, _units)
+	_cards.visible = trains and ids.size() <= FEW
+	for part: Control in [_grid, _words]:
+		part.visible = trains and not _cards.visible
+	_queue.visible = trains
+	for unit_id: String in ids:
+		var button: Button
+		if _cards.visible:
+			var unit: Dictionary = _units[unit_id]
+			var card := ActionCard.new(ItemSlot.icon_of(unit), LARGE, String(unit.get("name", unit_id)), String(unit.get("description", "")), "Ausbilden")
+			_cards.add_child(card)
+			_card_of[unit_id] = card
+			button = card.button
+		else:
+			var tile := PictureButton.new(ItemSlot.icon_of(_units[unit_id]), String(_units[unit_id].get("name", unit_id)), TILE, PORTRAIT)
+			tile.explain(func(on: bool) -> void: _point_at(unit_id if on else ""))
+			_grid.add_child(tile)
+			_tiles[unit_id] = tile
+			button = tile
+		button.pressed.connect(func() -> void:
 			if is_instance_valid(_building):  # das Gebäude kann inzwischen zerstört sein
 				_building.train(unit_id, _units, _items, _inventory))
-		tile.mouse_entered.connect(_point_at.bind(unit_id))
-		tile.mouse_exited.connect(_point_at.bind(""))
-		_grid.add_child(tile)
-		_tiles[unit_id] = tile
 
 
 func _point_at(unit_id: String) -> void:
@@ -180,7 +205,6 @@ func open() -> void:
 	visible = true
 	_asking = false
 	_frame.shade.visible = not _from_map  # dort bleibt daneben alles bedienbar, dunkel sähe es gesperrt aus
-	_frame.show_help("Esc: zurück zur Karte" if _from_map else "{interact} oder Esc: schließen")
 	_refresh()
 
 
@@ -189,7 +213,7 @@ func close() -> void:
 
 
 func get_button(unit_id: String) -> Button:
-	return _tiles.get(unit_id)
+	return _card_of[unit_id].button if _card_of.has(unit_id) else _tiles.get(unit_id)
 
 
 ## Einen Bau bricht ein Klick ab, da geht nichts verloren. Bei einem fertigen Haus fragt der erste nur nach (oder nimmt die Frage zurück).
@@ -242,6 +266,7 @@ func _refresh() -> void:
 	_refresh_queued = false
 	if not visible:
 		return
+	var foot: String = "{release_mouse}: zurück zur Karte" if _from_map else "{interact} oder {release_mouse}: schließen"
 	if is_instance_valid(_building):
 		var use: String = String(_building.data.get("opens", "")) if _building.is_finished() else ""
 		if _shown != [_building.building_id, use]:
@@ -250,15 +275,25 @@ func _refresh() -> void:
 			_switch.visible = use == "portal"
 			_switch_text.visible = _switch.visible
 		_on_site.visible = _from_map and ON_SITE.has(use)
-		_on_site.text = Controls.fill(GameData.say("%s geht nur vor Ort: Geh mit der Figur hin und drück {interact}.") % GameData.say(ON_SITE.get(use, "")))
+		_on_site.say(GameData.say("%s geht nur vor Ort: Geh mit der Figur hin und drück {interact}.") % GameData.say(ON_SITE.get(use, "")))
 		var problem: String = _building.demolish_problem()
 		var back: String = GameData.say("Du bekommst %s zurück.") % BuildMode.cost_text(_building.refund(), _items)
 		_asking = _asking and problem.is_empty() and _building.is_finished()
 		_demolish.text = "Bau abbrechen" if not _building.is_finished() else "Nein" if _asking else "Abreißen"
+		_demolish.theme_type_variation = &"BlueButton" if _asking else &"DangerButton"  # hell ist die Antwort, mit der nichts verloren geht
 		_demolish.disabled = not problem.is_empty()
 		_yes.visible = _asking
-		_demolish_text.text = back if not _building.is_finished() else GameData.say("Wirklich abreißen? %s") % back if _asking else problem
+		foot = back if not _building.is_finished() else GameData.say("Wirklich abreißen? %s") % back if _asking else foot if problem.is_empty() else problem
+		_refresh_cards()
 		_refresh_tiles()
+	_frame.foot.ink = WindowFrame.TEXT if _asking else WindowFrame.QUIET
+	_frame.show_help(foot)
+
+
+func _refresh_cards() -> void:
+	for unit_id: String in _card_of:
+		_card_of[unit_id].show_state(_units[unit_id].get("cost", {}), CostRow.stock_of(_village, _inventory),
+			_building.train_problem(unit_id, _units, _items, _inventory))
 
 
 ## Fehlt ein Zeitalter oder eine Forschung, trägt die Kachel den Grund statt des Preises. Ist kein Platz mehr, gilt das für alle und steht
@@ -281,6 +316,8 @@ func _refresh_tiles() -> void:
 	_use.text = String(_units.get(_pointed, {}).get("description", "Zum Ausbilden auf ein Bild klicken." if reason.is_empty() else ""))
 	_use.add_theme_color_override("font_color", WindowFrame.QUIET if _pointed.is_empty() else WindowFrame.TEXT)
 	_reason.text = reason
+	for line: Label in [_use, _reason]:
+		line.visible = not line.text.is_empty()
 
 
 ## Vor dem Einschalten steht da, was danach geschieht: Gefragt wird nicht mehr, und abschalten kann man es nicht.

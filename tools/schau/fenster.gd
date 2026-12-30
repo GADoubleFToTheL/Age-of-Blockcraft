@@ -92,7 +92,7 @@ class Driver extends "res://_schau/helfer.gd":
 		hud.add_child(question); question._build(header.merged({"game": 3}), true, false); await _page("16_ueberschreiben")
 		question.free()
 		player._set_map_view(true); await _page("17_karte")
-		hud._build_board._tabs["Wehr"].button_pressed = true; hud._build_board._tiles["barracks"].mouse_entered.emit(); await _page("17_kasten")
+		hud._build_board._tabs[GameData.say("Wehr")].button_pressed = true; hud._build_board._tiles["barracks"].mouse_entered.emit(); await _page("17_kasten")
 		hud._build_board._tiles["barracks"].mouse_exited.emit()
 		for id: String in world._buildings_data.keys() + ["baustelle"]:  # in der Karte angeklickt
 			var site: bool = id == "baustelle"

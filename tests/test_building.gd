@@ -279,7 +279,7 @@ func test_shrine_converts_one_or_all_crystal() -> void:
 	assert_int(village.get_stock("mana")).is_equal(30)
 
 
-## Das Fenster dazu: ein Feld je Rohstoff, darunter, was im Dorf und im Inventar zusammen davon da ist.
+## Das Fenster dazu: ein Feld je Rohstoff, darin, was im Dorf und im Inventar zusammen davon da ist.
 func test_the_shrine_window_counts_along() -> void:
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	var village := Village.new(5)
@@ -292,12 +292,11 @@ func test_the_shrine_window_counts_along() -> void:
 	for i: int in 2:  # ein zweiter Besuch hängt nichts doppelt hin
 		window.show_building(_shrine(false))
 	window.open()
-	var numbers := func() -> Array: return window._stock._numbers.values().map(func(number: Label) -> String: return number.text)
-	assert_array(window._fields.find_children("*", "Label", true, false).map(func(line: Label) -> String: return line.text)).is_equal(["1 Kristall", "10 Mana"])
-	assert_array(numbers.call()).is_equal(["3", "0"])
+	var lines := func() -> Array: return window._fields.find_children("*", "Label", true, false).map(func(line: Label) -> String: return line.text)
+	assert_array(lines.call()).is_equal(["1 Kristall", "Du hast 3", "10 Mana", "Du hast 0"])
 	window._all.pressed.emit()
 	await await_idle_frame()
-	assert_array(numbers.call()).is_equal(["0", "30"])
+	assert_array(lines.call()).is_equal(["1 Kristall", "Du hast 0", "10 Mana", "Du hast 30"])
 	assert_bool(window._once.disabled and window._all.disabled).is_true()
 
 

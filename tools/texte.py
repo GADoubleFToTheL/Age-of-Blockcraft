@@ -43,8 +43,8 @@ HINTS = {"Bild": "Überschrift: die Anzeige auf dem Bildschirm", "Ton": "Übersc
 	"Einschalten": "das Große Portal", "Lager": "Haus, in das die Leute Rohstoffe bringen, kein Zeltlager", "Schmelze": "das Haus", "Schmelzen": "die Forschung, eine Tätigkeit",
 	"Schreiber": "Forschung: mehrere Leute, die schreiben", "Vorarbeiter": "Forschung: mehrere Leute", "Wächter": "Forschung: mehrere Leute", "Garde": "Forschung: bessere Soldaten",
 	"Schütze": "Klasse mit Bogen und Schusswaffen", "Vorbild": "Verbesserung: Der Arbeitsrausch wirkt auch auf die Leute ringsum", "Sparsam": "Verbesserung: Schüsse kosten seltener Munition",
-	"Pulver": "Überschrift über den Rezepten mit Schießpulver", "Stock": "Holzstock zum Herstellen", "Erde": "der Block, nicht der Planet", "Pflaster": "gepflasterter Boden",
-	"Glück": "Verzauberung: mehr Ausbeute", "Grundlagen": "Überschrift über den einfachsten Rezepten", "Tor": "im Zaun oder in der Mauer", "Menü": "Überschrift nach Esc im Spiel",
+	"Alltag": "Überschrift über den Rezepten für Bretter, Stöcke, Fackeln und Laternen", "Stock": "Holzstock zum Herstellen", "Erde": "der Block, nicht der Planet", "Pflaster": "gepflasterter Boden",
+	"Glück": "Verzauberung: mehr Ausbeute", "Tor": "im Zaun oder in der Mauer", "Menü": "Überschrift nach Esc im Spiel",
 	"Umstellen im Startbildschirm": "steht im laufenden Spiel neben der gesperrten Sprachwahl, zwei Zeilen zu je etwa 15 Zeichen", "Verloren": "die Partie", "Gewonnen!": "die Partie", "Ab %s": "%s = ein Zeitalter, davor geht es noch nicht", "Zufall": "steht im leeren Eingabefeld: irgendeine Zahl der Welt",
 	"controls:^": "die Taste links neben der 1, auf einer US-Tastatur steht dort `", "controls:´": "die zweite Taste rechts neben der 0, auf einer US-Tastatur steht dort =",
 	"Kurzname:N,": "Komma auf dem Ziffernblock, auf einer US-Tastatur ein Punkt", "controls:Num ,": "Komma auf dem Ziffernblock, auf einer US-Tastatur ein Punkt"}

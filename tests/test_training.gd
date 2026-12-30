@@ -164,11 +164,59 @@ func test_every_unit_says_what_it_is_good_for(language: String, _test_parameters
 			window._tiles[unit_id].mouse_entered.emit()
 			await await_idle_frame()
 			assert_str(window._use.text).override_failure_message("'%s': \"description\" fehlt" % unit_id).ends_with(".")
-			assert_float(window._use.get_minimum_size().x).override_failure_message("„%s“ ist zu lang" % window._use.text).is_less_equal(TrainWindow.TEXT_WIDTH)
+			assert_float(window._words.get_combined_minimum_size().x).override_failure_message("„%s“ ist zu lang" % window._use.text).is_less_equal(TrainWindow.TEXT_WIDTH)
 			assert_vector(window._frame.size).is_equal(before)
 			window._tiles[unit_id].mouse_exited.emit()
 			checked += 1
 	assert_int(checked).is_greater_equal(8)
+
+
+## Wo es nur eine oder zwei Einheiten gibt, hat jede eine Karte mit Satz, Preis und hellem Knopf. Das Fenster bleibt gleich groß, wenn etwas fehlt und
+## wenn gefragt wird, ob das Haus wirklich weg soll: Die Frage passt bei jedem Gebäude in die zwei Zeilen der Fußzeile.
+func test_few_units_get_a_card_with_a_button(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var village := Village.new(5)
+	village.planner = WorkPlanner.new(GameData.load_json(GameData.WORK_PATH))
+	var window: TrainWindow = auto_free(TrainWindow.new())
+	window.theme = WindowFrame.look()
+	add_child(window)
+	window.setup(village, Inventory.new(ITEMS, 9, 18), GameData.load_json(GameData.ITEMS_PATH), units)
+	for building_id: String in buildings:
+		var building: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
+		add_child(building)
+		building.setup(building_id, buildings[building_id], Vector3i.ZERO, false, village)
+		village.stock = {"wood": 99, "iron": 99}
+		window.show_building(building)
+		window.open()
+		await await_idle_frame()
+		var before: Vector2 = window._frame.size
+		if building_id in ["hut", "castle"]:
+			var id: String = {"hut": "gatherer", "castle": "knight"}[building_id]
+			var button: Button = window.get_button(id)
+			assert_array([window._tiles.size(), window._card_of.size(), button.text]).is_equal([0, 1 if building_id == "hut" else 2, "Ausbilden"])
+			assert_bool(button.disabled or window._grid.visible or window._words.visible).is_false()
+			village.stock = {}
+			village.changed.emit()
+			await await_idle_frame()
+			assert_bool(button.disabled).is_true()
+			assert_str(window._card_of[id].reason.text).is_not_empty()
+			assert_vector(window._frame.size).is_equal(before)
+			village.stock = {"wood": 99, "iron": 99}
+			window._refresh()
+			button.pressed.emit()
+			assert_array(building.train_queue).is_equal([id])
+			building.train_queue.clear()
+		if not building.demolish_problem().is_empty():
+			continue  # das letzte Lager
+		var place: Rect2 = window._demolish.get_global_rect()
+		window._on_demolish(false)
+		for i: int in 2:
+			await await_idle_frame()
+		assert_bool(window._yes.visible).is_true()
+		assert_bool(window._demolish.get_global_rect().encloses(place)).is_true()  # „Nein“ liegt, wo eben noch „Abreißen“ stand
+		assert_vector(window._frame.size).override_failure_message("„%s“ ist zu lang" % window._frame.foot.text).is_equal(before)
 
 
 ## Eine Kachel, die sich nicht drücken lässt, antwortet mit einem dumpfen Klopfen, eine fertige gar nicht.

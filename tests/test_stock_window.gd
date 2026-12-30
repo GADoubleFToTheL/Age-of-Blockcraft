@@ -76,7 +76,7 @@ func test_left_takes_a_stack_and_right_takes_one() -> void:
 	assert_array([_inventory.count("wood"), _village.get_stock("wood")]).is_equal([64, 36])
 	assert_str(window._info.text).is_equal("Inventar voll")
 	window._slots["wood"].mouse_exited.emit()
-	assert_str(window._info.text).is_empty()
+	assert_str(window._info.text).starts_with("Zum Herstellen")
 
 
 ## Was ausgeht, bleibt blass an seinem Platz: Sonst nimmt der nächste schnelle Klick die Sorte daneben.
@@ -104,4 +104,25 @@ func test_an_emptied_item_keeps_its_place_until_the_window_closes() -> void:
 func test_four_digits_fit_the_field() -> void:
 	_village.add_stock("stone", 9999)
 	var window: StockWindow = await _open()
-	assert_vector(window._slots["stone"].size).is_equal(ItemSlot.SLOT_SIZE)
+	assert_vector(window._slots["stone"].size).is_equal(StockWindow.SLOT)
+
+
+## Nur mit der Tastatur: Pfeiltasten wählen, die Zeile darunter sagt, was es ist, Enter nimmt einen Stapel, die Leertaste ein Stück.
+func test_the_keyboard_alone_takes_things() -> void:
+	_village.add_stock("stone", 5)
+	var window: StockWindow = await _open()
+	var press := func(key: Key) -> void:
+		for down: bool in [true, false]:
+			var event := InputEventKey.new()
+			event.keycode = key
+			event.physical_keycode = key
+			event.pressed = down
+			window.get_viewport().push_input(event)
+		await _settle()
+	await press.call(KEY_RIGHT)
+	assert_str(window._info.text).is_equal("Holz: 100 im Dorf, 0 bei dir")
+	await press.call(KEY_SPACE)
+	assert_int(_inventory.count("wood")).is_equal(1)
+	await press.call(KEY_RIGHT)
+	await press.call(KEY_ENTER)
+	assert_array([_inventory.count("stone"), window._info.text]).is_equal([5, "Stein: 0 im Dorf, 5 bei dir"])

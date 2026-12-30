@@ -1,6 +1,6 @@
 {
 	"planks": {
-		"group": "Grundlagen",
+		"group": "Alltag",
 		"pattern": [
 			"W"
 		],
@@ -13,7 +13,7 @@
 		}
 	},
 	"stick": {
-		"group": "Grundlagen",
+		"group": "Alltag",
 		"pattern": [
 			"P"
 		],
@@ -26,7 +26,7 @@
 		}
 	},
 	"wood_pickaxe": {
-		"group": "Holz",
+		"group": "Werkzeuge",
 		"pattern": [
 			" M ",
 			"MSM",
@@ -42,7 +42,7 @@
 		}
 	},
 	"wood_axe": {
-		"group": "Holz",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M ",
 			"MS",
@@ -58,7 +58,7 @@
 		}
 	},
 	"wood_shovel": {
-		"group": "Holz",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M",
 			"S"
@@ -73,7 +73,7 @@
 		}
 	},
 	"wood_sword": {
-		"group": "Holz",
+		"group": "Waffen",
 		"pattern": [
 			" M ",
 			"SMS",
@@ -89,7 +89,7 @@
 		}
 	},
 	"stone_pickaxe": {
-		"group": "Stein",
+		"group": "Werkzeuge",
 		"pattern": [
 			" M ",
 			"MSM",
@@ -106,7 +106,7 @@
 		"requires_tech": "stone_tools"
 	},
 	"stone_axe": {
-		"group": "Stein",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M ",
 			"MS",
@@ -123,7 +123,7 @@
 		"requires_tech": "stone_tools"
 	},
 	"stone_shovel": {
-		"group": "Stein",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M",
 			"S"
@@ -139,7 +139,7 @@
 		"requires_tech": "stone_tools"
 	},
 	"stone_sword": {
-		"group": "Stein",
+		"group": "Waffen",
 		"pattern": [
 			" M ",
 			"SMS",
@@ -156,7 +156,7 @@
 		"requires_tech": "stone_tools"
 	},
 	"bow": {
-		"group": "Stein",
+		"group": "Waffen",
 		"pattern": [
 			"S ",
 			"PS",
@@ -173,7 +173,7 @@
 		"requires_tech": "stone_tools"
 	},
 	"arrow": {
-		"group": "Grundlagen",
+		"group": "Waffen",
 		"pattern": [
 			"F",
 			"S"
@@ -188,7 +188,7 @@
 		}
 	},
 	"torch": {
-		"group": "Grundlagen",
+		"group": "Alltag",
 		"pattern": [
 			"W",
 			"S"
@@ -204,7 +204,7 @@
 		"requires_tech": "fire"
 	},
 	"lantern": {
-		"group": "Grundlagen",
+		"group": "Alltag",
 		"pattern": [
 			"I ",
 			"GT"
@@ -221,7 +221,7 @@
 		"requires_tech": "fire"
 	},
 	"bronze_pickaxe": {
-		"group": "Bronze",
+		"group": "Werkzeuge",
 		"pattern": [
 			" M ",
 			"MSM",
@@ -239,7 +239,7 @@
 		"requires_tech": "bronze_tools"
 	},
 	"bronze_axe": {
-		"group": "Bronze",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M ",
 			"MS",
@@ -257,7 +257,7 @@
 		"requires_tech": "bronze_tools"
 	},
 	"bronze_shovel": {
-		"group": "Bronze",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M",
 			"S"
@@ -274,7 +274,7 @@
 		"requires_tech": "bronze_tools"
 	},
 	"bronze_sword": {
-		"group": "Bronze",
+		"group": "Waffen",
 		"pattern": [
 			" M ",
 			"SMS",
@@ -292,7 +292,7 @@
 		"requires_tech": "bronze_tools"
 	},
 	"bronze_armor": {
-		"group": "Bronze",
+		"group": "Rüstung",
 		"pattern": [
 			"M M",
 			"MMM",
@@ -309,7 +309,7 @@
 		"requires_tech": "bronze_tools"
 	},
 	"iron_pickaxe": {
-		"group": "Eisen",
+		"group": "Werkzeuge",
 		"pattern": [
 			" M ",
 			"MSM",
@@ -327,7 +327,7 @@
 		"requires_tech": "iron_tools"
 	},
 	"iron_axe": {
-		"group": "Eisen",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M ",
 			"MS",
@@ -345,7 +345,7 @@
 		"requires_tech": "iron_tools"
 	},
 	"iron_shovel": {
-		"group": "Eisen",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M",
 			"S"
@@ -362,7 +362,7 @@
 		"requires_tech": "iron_tools"
 	},
 	"iron_sword": {
-		"group": "Eisen",
+		"group": "Waffen",
 		"pattern": [
 			" M ",
 			"SMS",
@@ -380,7 +380,7 @@
 		"requires_tech": "iron_tools"
 	},
 	"iron_armor": {
-		"group": "Eisen",
+		"group": "Rüstung",
 		"pattern": [
 			"M M",
 			"MMM",
@@ -397,7 +397,7 @@
 		"requires_tech": "iron_tools"
 	},
 	"crossbow": {
-		"group": "Mittelalter",
+		"group": "Waffen",
 		"pattern": [
 			"SIS",
 			" P ",
@@ -416,7 +416,7 @@
 		"requires_tech": "crossbows"
 	},
 	"plate_armor": {
-		"group": "Mittelalter",
+		"group": "Rüstung",
 		"pattern": [
 			"MBM",
 			"MMM",
@@ -434,7 +434,7 @@
 		"requires_tech": "plate_armor"
 	},
 	"bullets": {
-		"group": "Pulver",
+		"group": "Waffen",
 		"pattern": [
 			"I",
 			"P"
@@ -451,7 +451,7 @@
 		"requires_tech": "firearms"
 	},
 	"pistol": {
-		"group": "Pulver",
+		"group": "Waffen",
 		"pattern": [
 			"III",
 			" SI"
@@ -468,7 +468,7 @@
 		"requires_tech": "firearms"
 	},
 	"machine_gun": {
-		"group": "Pulver",
+		"group": "Waffen",
 		"pattern": [
 			"III",
 			"ISI",
@@ -487,7 +487,7 @@
 		"requires_tech": "machine_guns"
 	},
 	"rocket": {
-		"group": "Pulver",
+		"group": "Waffen",
 		"pattern": [
 			"I",
 			"P",
@@ -505,7 +505,7 @@
 		"requires_tech": "rocketry"
 	},
 	"rocket_launcher": {
-		"group": "Pulver",
+		"group": "Waffen",
 		"pattern": [
 			"III",
 			"B S",

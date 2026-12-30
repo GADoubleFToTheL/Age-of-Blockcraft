@@ -3,7 +3,7 @@ extends RefCounted
 ## Herstellen im Raster. Rezepte stehen in data/recipes.json: ein Muster ("pattern", Zeilen von oben nach unten;
 ## jedes Zeichen steht über "key" für einen Gegenstand, ein Leerzeichen für ein leeres Feld) und ein Ergebnis ("result").
 ## Das Muster darf im Raster beliebig verschoben und seitlich gespiegelt liegen.
-## "at" nennt ein Gebäude, an dem es nur geht (z. B. die Schmiede), "requires_tech" eine nötige Forschung, "group" die Reihe im Fenster.
+## "at" nennt ein Gebäude, an dem es nur geht (z. B. die Schmiede), "requires_tech" eine nötige Forschung, "group" der Reiter im Fenster.
 
 const SIZE: int = 3  ## Kantenlänge des großen Rasters (Werkbank, Schmiede)
 const SMALL: int = 2  ## Kantenlänge des kleinen Rasters im Inventar
@@ -77,8 +77,7 @@ static func problem(recipe: Dictionary, station: String, research: Research, bui
 	if not at.is_empty() and at != station:
 		return GameData.say("Geht nur hier: %s") % String(buildings.get(at, {}).get("name", at))
 	if station.is_empty() and not fits(recipe, SMALL):
-		return Controls.fill(GameData.say("Braucht das große Raster: %s im Dorf mit {interact} öffnen (bauen: {map_view}, dann Leiste unten)")
-			% bench_name(buildings))
+		return Controls.fill(GameData.say("Braucht neun Mulden: %s. Bauen: {map_view}, öffnen: {interact}") % bench_name(buildings))
 	return ""
 
 
@@ -124,14 +123,20 @@ static func ingredients_text(recipe: Dictionary, items: Dictionary) -> String:
 	return BuildMode.cost_text(ingredients(recipe), items)
 
 
-## Was zum Herstellen noch fehlt. Gezählt wird, was die Figur bei sich hat: Inventar, Hand und Raster.
+## So viel davon hat die Figur bei sich: Inventar, Hand und Raster.
+static func at_hand(item_id: String, inventory: Inventory) -> int:
+	var amount: int = inventory.count(item_id)
+	for slot: Dictionary in [inventory.hand] + inventory.grid:
+		if slot.get("item") == item_id:
+			amount += int(slot["count"])
+	return amount
+
+
+## Was zum Herstellen noch fehlt.
 static func lacking(recipe: Dictionary, inventory: Inventory) -> Dictionary:
 	var result: Dictionary = ingredients(recipe)
 	for item_id: String in result.keys():
-		result[item_id] -= inventory.count(item_id)
-		for slot: Dictionary in [inventory.hand] + inventory.grid:
-			if slot.get("item") == item_id:
-				result[item_id] -= int(slot["count"])
+		result[item_id] -= at_hand(item_id, inventory)
 		if result[item_id] <= 0:
 			result.erase(item_id)
 	return result

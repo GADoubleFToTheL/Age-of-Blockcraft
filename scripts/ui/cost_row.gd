@@ -45,6 +45,14 @@ func show_cost(cost: Dictionary, have: Callable, points: int = 0) -> void:
 			_numbers[id].add_theme_color_override("font_color", color)
 
 
+## Wie viel davon da ist, statt was es kostet (rechts im Fensterkopf).
+func show_stock(ids: Array, have: Callable) -> void:
+	var there: Dictionary = {}
+	for id: String in ids:
+		there[id] = have.call(id)
+	show_cost(there, have)
+
+
 func _build(ids: Array) -> void:
 	for child: Node in get_children():
 		child.free()

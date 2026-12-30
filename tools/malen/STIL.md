@@ -413,6 +413,8 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 - **Jedes Fenster ist gleich gebaut** (`WindowFrame`): innen ringsum 34 Punkte Rand, oben 56 unter dem Tuch. Reiter immer links im Tuch, Zahlen rechts, ganz rechts das Kreuz: zwei geschälte Zweige, in der Mitte mit
   Seil gebunden wie die Ecken des Rahmens (`close`, 28 Punkte). Unten links leise die Hilfe mit gezeichneten Tasten, unten rechts immer „Zurück“, weitere Knöpfe gleich links daneben.
 - **Löschen** (`DangerButton`): dunkle Kachel, Schrift in Warnfarbe `#ff8f78`. Nie der helle oder blaue Knopf, der gehört der sicheren Antwort.
+- **Kacheln** (`PictureButton`) stehen da, wo viel zur Wahl steht, **Karten** (`ActionCard`: großes Bild, Satz, Preis, heller Knopf) da, wo es höchstens zwei Dinge gibt. Nie eine kleine Kachel in einem großen, leeren Fenster.
+  Reihenfolge überall: was geht, dann wofür etwas fehlt, zuletzt das Gesperrte. Gesperrt = blasses Bild, Schloss **auf** dem Bild und ein Wort warum. Je Karte ist ein Knopf hell, sonst keiner. Zwischen Name und sichtbarem Rand bleibt Luft.
 - **Karte** (Spielstände): links das Bild, 64 Punkte, daneben leise der Platz, groß wer es ist, leise der Rest. Rechts die Knöpfe, alle gleich breit, der wichtigste blau und bei jeder Karte an derselben Stelle ganz rechts.
   Ein leerer Platz zeigt eine ins Feld geschnitzte Figur (`nobody`), damit alle Karten denselben Aufbau haben.
 - **Bildkachel** (Modus, Schwierigkeitsgrad, Klasse): oben das Bild von Rand zu Rand, darunter der Name (17) und leise (14) ein oder zwei kurze Zeilen, alle Kacheln einer Reihe gleich lang. Der ganze Satz
@@ -423,6 +425,20 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 - **Erste Seite:** Schriftzug, Zierseil und Knöpfe sind genau gleich breit (440 Punkte), sonst wirkt die Spalte schief.
 - **Häufige Fehler:** weiche Flecken auf dem Tuch (sieht aus wie Tarnmuster, lange ruhige Bahnen nehmen) · Schatten auf Blau mit der Farbtreppe für Holz (leuchtet, `ton()` rechnet Blau anders) ·
   Strähnen eines Seilendes aus einem einzigen Punkt (wird ein Fischschwanz) · Grate im Herz (wird ein Edelstein).
+
+**Gemalte Plätze** (`werkbank.py`): Wo man Dinge hinlegt, liegt ein ganzes Bild, kein Raster aus Kästchen. Es zeigt den Ort, an dem man steht. Die Felder darüber haben keinen eigenen Rahmen, nur einen hellen Ring unter der Maus.
+
+| Teil | Farbe | Merkmal |
+|---|---|---|
+| Werkbank-Platte (`bench`, unterwegs `bench_small`) | Holz `#a1744a`, Kante `#5d3a22` | drei Bohlen, genagelt. Mulden, mit dem Hohleisen ausgestochen: links oben Schatten, rechts unten Licht, jede anders rund. Unterwegs vier, die übrigen fünf nur angerissen |
+| Darauf | Tuch `#2f57a2`, Eisen `#6d7787`, Späne `#e6c48e` | Das Ergebnis liegt auf einem blauen Tuch mit hellem Saum, der Hammer daneben zeigt, was hier geschieht (statt eines Pfeils). Wenige Späne, nur am Rand |
+| Schiefertafel | `#2a303a`, Leiste `#b98d5a` | hier steht alles in Worten: Name, Zutaten, Grund. Wischspuren ganz leise, die Schrift hat Vorrang |
+| Nische (`niche`) | Bretter `#3a2a20` | dunkel, damit die Figur davor leuchtet. Sie steht auf einer Baumscheibe |
+| Runenplatte (`rune_slab`) | Stein `#86817f`, Zeichen `#3fdbe6` | graue Platte mit abgeschlagenem Rand, warm genug, dass sie neben dem Holz nicht lila wirkt. Schale im Ring aus vierzehn eigenen Zeichen, sie leuchten nur schwach; eines weist zum Feld mit dem Namen |
+| Fassung (`socket`) | Bronze `#b97b38` | Ring mit vier Krallen, leer ein dunkles Loch mit Raute, voll sitzt ein Runenstein darin. So zählt man freie Plätze ohne Zahl |
+
+- **Zahl unter dem Bild**, wo man nur entnimmt (Vorrat): Dort steht auch „1“ und „0“. Auf dem Bild nur in den Feldern, die man trägt.
+- **Blass** heißt überall 60 % Deckung, auf dem blauen Tuch 55 %. Weniger, und dunkle Dinge (Feuerstein, Kohle) verschwinden.
 
 **Beim Spielen auf dem Bild** liegt der kleine Bruder dieser Fenster: dieselben Stoffe, aber dünner und leiser, am Rand, damit die Welt der Star bleibt. Nichts steht nackt auf der Welt.
 

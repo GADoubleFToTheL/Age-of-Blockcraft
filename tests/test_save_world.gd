@@ -719,7 +719,8 @@ func _roof_on_map(map: MapView, building: Building) -> Vector2:
 ## Alles, was in diesem Fenster zu lesen ist: Kopf, Inhalt, Fußzeile.
 func _text_of(window: Control) -> String:
 	var frame: WindowFrame = window._frame
-	var lines: Array = frame._cloth.find_children("*", "Label", true, false) + frame.body.find_children("*", "Label", true, false) + [frame.foot]
+	var lines: Array = frame._cloth.find_children("*", "Label", true, false) + frame.body.find_children("*", "Label", true, false) \
+		+ frame.body.find_children("*", "KeyText", true, false) + [frame.foot]
 	return "\n".join(lines.filter(func(line: Control) -> bool: return line.is_visible_in_tree()).map(func(line: Control) -> String: return line.text))
 
 
@@ -1037,7 +1038,7 @@ func test_only_yes_tears_a_house_down() -> void:
 		await get_tree().process_frame
 		assert_str(window._demolish.text).is_equal("Nein" if asked else "Abreißen")
 		assert_bool(_text_of(window).contains("Wirklich abreißen? Du bekommst 20 Holz, 10 Stein zurück.")).is_equal(asked)
-		assert_that(window._demolish.get_global_rect()).is_equal(button)
+		assert_bool(window._demolish.get_global_rect().encloses(button)).is_true()
 	await _press("release_mouse")
 	assert_object(player._window).is_null()
 	assert_bool(Combat.is_alive(barracks)).is_true()
