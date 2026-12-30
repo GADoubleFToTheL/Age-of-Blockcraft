@@ -491,6 +491,7 @@ FESTER BODEN UM DIE HÄUSER (neu)
   braun gestreift.
 - Seen haben ein Ufer: helles, flaches Wasser, Schaum an der Kante und kleine
   Wellen, die ans Land laufen.
+- In der Kartenansicht erkennst du jede Stufe im Gelände: Ihre Oberkante ist hell.
 
 JEDES HAUS ZEIGT, WAS ES IST (neu)
 ----------------------------------

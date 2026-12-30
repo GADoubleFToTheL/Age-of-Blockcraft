@@ -4,6 +4,7 @@ shader_type spatial;
 // dazu kommen weiche Farbflecken über viele Blöcke: große Flächen wiederholen sich nicht sichtbar.
 #include "res://assets/skylight.gdshaderinc"
 #include "res://assets/sky/haze.gdshaderinc"
+#include "res://assets/land.gdshaderinc"
 
 // repeat_disable: sonst rutscht an der Unterkante der Grasseite der obere Grasrand herein und zieht unter jedem Grasblock einen grünen Strich
 uniform sampler2DArray pictures : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
@@ -75,6 +76,10 @@ uint scramble(ivec3 p) {
 }
 
 void fragment() {
+	vec3 corner = COLOR.rgb; // Schatten in den Ecken
+#ifdef MAP
+	if (plants[first] == 0) corner = side.y > 0.5 ? corner * corner : sqrt(corner) * 1.33; // Oben ein dunkler Fuß, Wände hell: So liest man von oben die Höhe
+#endif
 	ivec3 block = ivec3(floor(place - side * 0.5));
 	uint number = scramble(block);
 	uvec3 code = uvec3(block >> ivec3(1)) & uvec3(1023u);
@@ -90,7 +95,7 @@ void fragment() {
 	vec3 tint = mix(vec3(0.86, 0.93, 0.98), vec3(1.10, 1.05, 0.94), smoothstep(0.25, 0.75, patch));
 	tint *= 0.985 + 0.03 * float((number >> 8u) & 255u) / 255.0; // mehr zeichnet auf glatten Bildern wie Lehm Kacheln
 	vec3 picture = texture(pictures, at).rgb;
-	vec3 paint = first == 0 ? pow(COLOR.rgb, vec3(2.2)) : picture * COLOR.rgb * tint; // Feld 0: Block ohne Bild, nur Farbe
+	vec3 paint = first == 0 ? pow(COLOR.rgb, vec3(2.2)) : picture * corner * tint; // Feld 0: Block ohne Bild, nur Farbe
 	vec2 dx = dFdx(UV), dy = dFdy(UV);
 	int below = side.y > 0.5 ? worn[first] : 0;
 	float wear = below == 0 ? 0.0 : textureLod(tracks, (place.xz - tracks_corner) / vec2(textureSize(tracks, 0)), 0.0).r;
@@ -100,7 +105,7 @@ void fragment() {
 		wear += (spot - 0.5) * 0.9 * smoothstep(0.0, 0.3, wear); // ausgefranst
 		if (below == first) { // Sand bleibt Sand, nur glatter und dunkler. Eine Kante sähe darin aus wie ein Riss
 			float pressed = smoothstep(0.1, 0.8, wear);
-			paint = mix(paint, textureLod(pictures, at, 8.0).rgb * COLOR.rgb * tint, 0.7 * pressed);
+			paint = mix(paint, textureLod(pictures, at, 8.0).rgb * corner * tint, 0.7 * pressed);
 			relief.rg = mix(relief.rg, vec2(0.5), 0.7 * pressed);
 			trodden -= 0.24 * pressed;
 		} else {
@@ -108,7 +113,7 @@ void fragment() {
 			float soft = clamp(0.5 * max(length(dx), length(dy)), 0.03, 0.4);
 			float bare = smoothstep(0.5 - soft, 0.5 + soft, wear);
 			vec3 earth_at = vec3(UV, float(below + version % variants[below]));
-			vec3 earth = textureGrad(pictures, earth_at, dx, dy).rgb * COLOR.rgb * tint;
+			vec3 earth = textureGrad(pictures, earth_at, dx, dy).rgb * corner * tint;
 			earth *= mix(0.78, 1.0, smoothstep(0.5, 0.72, wear)) * (0.88 + 0.24 * spot); // am Rand steht das Gras höher als die Erde
 			paint *= mix(vec3(1.0), vec3(1.10, 0.92, 0.76), smoothstep(0.10, 0.45, wear)); // vorher legen sich die Halme und werden gelb
 			paint = mix(paint, earth, bare);
@@ -116,6 +121,16 @@ void fragment() {
 			trodden = mix(trodden, EARTH_AT_NIGHT, bare * smoothstep(0.1, 0.45, night_grey));
 		}
 	}
+#ifdef MAP
+	vec2 spot = place.xz - land_map_corner;
+	ivec2 column = ivec2(floor(spot));
+	if (side.y > 0.5 && on_land_map(column) && abs(ground_at(column) - place.y) < 0.1) { // eine Geländestufe fängt oben Licht, auch die, deren Wand man nicht sieht
+		vec2 off = spot - vec2(column) - 0.5;
+		vec2 drop = place.y - vec2(ground_at(column + ivec2(off.x > 0.0 ? 1 : -1, 0)), ground_at(column + ivec2(0, off.y > 0.0 ? 1 : -1)));
+		vec2 rim = smoothstep(vec2(0.28), vec2(0.42), abs(off)) * clamp(drop, 0.0, 1.0);
+		paint *= 1.0 + mix(0.45, 0.25, max(paleness(paint), clamp(wear, 0.0, 1.0))) * max(rim.x, rim.y);
+	}
+#endif
 	ALBEDO = block_by_night(paint) * trodden;
 	// Jede Seite hat ihre feste Helligkeit, aber nur im Umgebungslicht: Sonne und Lampen zeichnen ihre Kanten selbst
 	AO = (abs(side.x) > 0.5 ? 0.74 : abs(side.z) > 0.5 ? 0.90 : 1.0) * skylight(place + side * 0.5);

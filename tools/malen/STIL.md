@@ -57,6 +57,9 @@ ein schmaler Streifen Erde oder Fels im weichen Schatten. Eine Erdwand mit dünn
 - **Moos:** eine Decke aus großen runden Polstern, die kleinen dazwischen. Nur kleine sehen aus wie Kieselsteine. **Schnee:** eine Wechte in weiten Bögen mit zwei blassen Schichtlinien.
 - Der Schatten auf der Erde ist weich und kommt aus dem Umriss des Bewuchses. Ein harter zweiter Zackenrand flimmert von weitem.
 
+**Stufen in der Karte:** Von oben sieht man von jeder zweiten Stufe keine Wand. Darum fängt dort jede Oberkante Licht (0,2 Block breit, auf Gras kräftig, auf Sand, Schnee und Erde halb
+so stark), unten bleibt ein dunkler Fuß, und die Wände sind ein Drittel heller als aus Augenhöhe. Ohne die helle Kante stehen auf der Wiese nur lose dunkle Dreiecke.
+
 Zwei Materialien, die nebeneinander vorkommen, unterscheiden sich in Graustufen um mindestens 15 von 255 oder deutlich im Farbton.
 
 **Fassungen:** zwei bis sechs je Bild, immer eine gerade Zahl oder genau eine. Der Shader verteilt gerade und ungerade wie ein Schachbrett: Kein Bild liegt neben sich selbst,

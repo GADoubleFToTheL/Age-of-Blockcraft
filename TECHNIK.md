@@ -151,8 +151,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Reicht ihr Strahl im Fels bis an den Rand der gezeichneten Welt, verdeckt sie dort nichts mehr. `Daylight._apply` blendet sie für die Figur dann ganz aus (`in_rock`).
 - **Land von oben:** `LandPicture` (`land_picture.gd`) malt ein Bild mit einem Punkt je Blocksäule: rot = hier liegt ein See, grün = Höhe des obersten
   Blocks. Das rechnet ein eigener Faden, immer wenn die Kamera 32 Säulen weiter ist. `assets/land.gdshaderinc` macht daraus zusammen mit `SkyMap` die
-  Oberseite des Bodens (`ground_at`), also auch in Gruben. Daran findet das Wasser sein Ufer. Was jemand aufschüttet, steht nicht darin, und die Welt von früher
-  hat keins (`on_land_map` ist dann überall falsch).
+  Oberseite des Bodens (`ground_at`), also auch in Gruben. Daran findet das Wasser sein Ufer und die Karte ihre Geländekanten (helle Oberkante in
+  `blocks.gdshader`). Was jemand aufschüttet, steht nicht darin, und die Welt von früher hat keins (`on_land_map` ist dann überall falsch).
 - **Ausgetretener Boden:** `WornGround` (`worn_ground.gd`) führt ein Bild mit einem Punkt je Blocksäule: wie ausgetreten es dort ist. `BlockLibrary.show_worn` gibt
   es den Shadern von Blöcken und Pflanzen. Das ist nur Farbe, kein Block ändert sich. Welches Bild eine Oberseite dort zeigt, nennt `"worn"` in
   `data/blocks.json`; ohne läuft sich dort nichts ab (Gebautes, Fels, Schnee). Die Ringe um die Häuser ergeben sich aus `all_buildings` (auch beim Gegner und in
