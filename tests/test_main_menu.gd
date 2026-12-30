@@ -175,7 +175,8 @@ func test_the_class_page_shows_what_the_class_can_do() -> void:
 		var texts: Array = _texts()
 		for class_data: Dictionary in _menu._classes.values():
 			for perk: Dictionary in class_data["tree"].values():
-				assert_bool(texts.has(perk["name"])).override_failure_message("%s bei %s" % [perk["name"], _name_on(tile)]) \
+				var title: String = perk["name"] if int(perk["level"]) == 1 else "%s (ab Stufe %d)" % [perk["name"], int(perk["level"])]
+				assert_bool(texts.has(title)).override_failure_message("%s bei %s" % [perk["name"], _name_on(tile)]) \
 					.is_equal(perk.has("ability") and class_data["name"] == _name_on(tile))
 
 

@@ -712,7 +712,7 @@ func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: S
 	_focus_first(_page)
 
 
-## Die Fähigkeiten einer Klasse nebeneinander: Bild, Name und der kurze Satz aus dem Klassenbaum.
+## Die Fähigkeiten einer Klasse nebeneinander: Bild, Name, ab welcher Stufe und der kurze Satz aus dem Klassenbaum.
 func _abilities_of(class_id: String) -> Control:
 	var space := MarginContainer.new()
 	space.add_theme_constant_override("margin_top", 8)
@@ -733,7 +733,9 @@ func _abilities_of(class_id: String) -> Control:
 		words.alignment = BoxContainer.ALIGNMENT_CENTER
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		cell.add_child(words)
-		for text: String in [perk["name"], perk.get("brief", "")]:
+		var level: int = int(perk.get("level", 1))
+		var title: String = perk["name"] if level == 1 else GameData.say("%s (ab Stufe %d)") % [perk["name"], level]
+		for text: String in [title, perk.get("brief", "")]:
 			var line := Label.new()
 			line.text = text
 			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

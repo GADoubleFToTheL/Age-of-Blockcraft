@@ -693,6 +693,11 @@ msgstr "Choose your class – you’ll keep it for the whole game."
 msgid "Ohne Gegner bringt diese Klasse wenig."
 msgstr "Not much use without an enemy."
 
+#. Satz
+#. scripts/ui/main_menu.gd: _abilities_of
+msgid "%s (ab Stufe %d)"
+msgstr "%s (from level %d)"
+
 #. Titel
 #. scripts/ui/overwrite_window.gd: _build
 msgid "Anderen Spielstand überschreiben?"
