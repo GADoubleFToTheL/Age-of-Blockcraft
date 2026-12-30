@@ -4181,7 +4181,7 @@ msgid "1 Punkt"
 msgstr "1 point"
 
 #. Wort · kleines Schild zwischen zwei Kästchen: Nur eins von beiden geht
-#. scripts/ui/research_tree.gd: _build
+#. scripts/ui/research_tree.gd: or_sign
 msgid "oder"
 msgstr "or"
 
@@ -6046,6 +6046,16 @@ msgstr "You’re not carrying anything to enchant. Wood and stone gear can’t h
 #. scripts/ui/enchant_window.gd: _rebuild_item_list
 msgid "angezogen"
 msgstr "Equipped"
+
+#. Wort
+#. scripts/ui/enchant_window.gd: _show_places
+msgid "1 Platz frei"
+msgstr "1 slot free"
+
+#. Wort
+#. scripts/ui/enchant_window.gd: _show_places
+msgid "%d Plätze frei"
+msgstr "%d slots free"
 
 #. Satz
 #. scripts/ui/inventory_window.gd: oben

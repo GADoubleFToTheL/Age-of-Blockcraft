@@ -65,7 +65,7 @@ var _advances: Dictionary[int, PictureButton] = {}  ## Zeitalter -> „Aufsteige
 var _ready_signs: Dictionary[int, Label] = {}  ## Zeitalter -> das Schild „bereit“ über seiner Spalte, dort, wo sonst das Schloss hängt
 var _abouts: Dictionary[String, Label] = {}  ## nur auf der Seite „Magie“: Forschung -> der Satz auf ihrer Kachel, was sie bringt
 var _stones: Array[Array] = []  ## nur dort: je Verzauberung [Runenstein, Schloss darauf, Stufen], je Stufe [nötige Forschung, Haken, Nummer, Wirkung]
-var _next_mark := Panel.new()  ## goldener Beschlag auf der Kachel, die unten „Als Nächstes“ heißt
+var _next_mark: Panel  ## goldener Beschlag auf der Kachel, die unten „Als Nächstes“ heißt
 var _explain: ExplainRow
 var _respec: PictureButton
 var _news: Dictionary[String, String] = {}  ## Forschung -> news_of
@@ -439,18 +439,25 @@ func _build() -> void:
 				_keys[id] = _add_text(tile.cost, 0, &"KeyCap")
 				tile.cost.add_child(WindowFrame.image(load("res://assets/ui/energy.png"), 18.0))
 				_energies[id] = _add_text(tile.cost, 14)
+	_next_mark = Panel.new()
 	_next_mark.theme_type_variation = &"GoalEdge"
 	_next_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_canvas.add_child(_next_mark)
 	for id: String in _techs:
 		if _research.rivals(id).any(func(rival: String) -> bool: return _tiles.has(rival) and not _signs.has(rival)):
-			var board: Label = _add_text(_canvas)
-			board.text = GameData.say("oder")
-			board.theme_type_variation = &"SignLabel"
-			board.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			board.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			board.size = SIGN
-			_signs[id] = board
+			_signs[id] = or_sign(_canvas)
+
+
+## Das kleine Schild „oder“, auch am Runentisch.
+static func or_sign(parent: Control) -> Label:
+	var board := Label.new()
+	board.text = GameData.say("oder")
+	board.theme_type_variation = &"SignLabel"
+	board.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	board.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	parent.add_child(board)  # erst hier gilt seine kleine Schrift, vorher wäre es höher
+	board.size = SIGN
+	return board
 
 
 ## Bild, Name und Preis rücken auf der hohen Kachel nach oben, darunter steht der Satz.
