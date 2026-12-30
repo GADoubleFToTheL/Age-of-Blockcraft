@@ -13,7 +13,7 @@ bild 2_stufen
 klick 962 299
 warte 1
 klick 1036 577
-warte 3
+warte 10
 bild 3_klassen
 klick 1052 294
 warte 1

@@ -86,6 +86,7 @@ func _set_stage(entry: Dictionary, camera: Camera3D) -> void:
 	camera.rotation_degrees.x = 3.4
 	camera.environment.ambient_light_color = Color("#a9b4e0")
 	_add_light(Vector3(-20.0, 330.0, 0.0), Color.html(String(stage["light"])), 2.0)
+	_add_lamp(Color("#dcecff"), 1.0, 0.7, Vector3(0.0, 0.0, -0.4))  # die Faust ist unten dunkel gemalt, von vorn sähe sie sonst aus wie die eines anderen
 	material = CanvasItemMaterial.new()  # Leuchtendes und Kanten sind schon mit ihrer Deckung verrechnet, sonst bekämen sie einen dunklen Saum
 	(material as CanvasItemMaterial).blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
 	clip_contents = true
@@ -97,16 +98,28 @@ func _show_ability(id: String, color: Color) -> void:
 	charm.texture = load("res://assets/ui/stage_%s.png" % id)
 	charm.pixel_size = CHARM / charm.texture.get_width()
 	charm.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	var arm: Node3D = figure.find_child("arm-right", true, false)
-	arm.add_child(charm)
-	var straight: Basis = (figure.basis * arm.basis).inverse()  # damit zählt wieder, was der Betrachter sieht
-	charm.position = Figure.FIST + straight * Vector3.UP * CHARM
+	_put_at_fist(charm, Vector3(0.0, 0.41, 0.0))
+	_add_lamp(color, 1.5, 1.8, Vector3(0.0, 0.35, -0.3))  # etwas vor dem Bild: So liegt auch auf der Faust und im Gesicht Licht
+
+
+func _add_lamp(color: Color, energy: float, reach: float, away: Vector3) -> void:
 	var lamp := OmniLight3D.new()
 	lamp.light_color = color
-	lamp.light_energy = 1.5
-	lamp.omni_range = 1.8
-	charm.add_child(lamp)
-	lamp.position = straight * Vector3(0.0, -0.1, -0.5)  # etwas vor dem Bild: So liegt auch auf der Faust und im Gesicht Licht
+	lamp.light_energy = energy
+	lamp.omni_range = reach
+	_put_at_fist(lamp, away)
+
+
+## away: so viele Blöcke neben der rechten Faust, wie der Betrachter es sieht, -z auf ihn zu.
+func _put_at_fist(node: Node3D, away: Vector3) -> void:
+	var arm: Node3D = figure.find_child("arm-right", true, false)
+	var seen := Transform3D()  # der Arm auf der Bühne; global_transform gilt noch nicht
+	var part: Node = arm
+	while part != _stage:
+		seen = (part as Node3D).transform * seen
+		part = part.get_parent()
+	arm.add_child(node)
+	node.position = seen.affine_inverse() * (seen * Figure.FIST + away)
 
 
 ## Ein Pfeil in der linken Hand, die Spitze nach vorn: Damit spannt sie den Bogen in der rechten.
