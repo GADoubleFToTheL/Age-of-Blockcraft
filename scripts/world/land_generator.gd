@@ -50,7 +50,7 @@ var _tree_share := PackedFloat64Array()
 var _tree_kinds: Array[Array] = []  ## Namen der Baumarten, jeder so oft, wie sein Anteil zählt
 var _plants: Array[Array] = []  ## [Nummer, Anteil der 8×8-Beete, Chance je Säule darin]
 var _shore_plants: Array = []
-var _kinds: Dictionary = {}  ## Baumart -> {"leaves", "number", "crowns" (je Stammhöhe eine Liste, siehe _crowns)}
+var _kinds: Dictionary = {}  ## Baumart -> {"leaves", "number", "crowns" (je Stammhöhe eine Liste, siehe crowns_of)}
 var _most_trees: float  ## dichter steht der Wald nirgends
 var _tallest: int = 0  ## so hoch ragt ein Baum höchstens über den Boden
 var _deepest: int  ## tiefer unter dem Boden ist alles Stein
@@ -99,7 +99,7 @@ func configure(record: Dictionary, library: VoxelBlockyLibrary) -> void:
 	_shore_plants = _plant_list(_land.get("shore_plants", {}), library)
 	for kind: String in _land["tree_kinds"]:
 		var look: Dictionary = _land["tree_kinds"][kind]
-		var crowns: Array = range(TREE_MAX_HEIGHT + 1).map(func(height: int) -> Array: return _crowns(look, height) if height >= TREE_MIN_HEIGHT else [])
+		var crowns: Array = range(TREE_MAX_HEIGHT + 1).map(func(height: int) -> Array: return crowns_of(look, height) if height >= TREE_MIN_HEIGHT else [])
 		_kinds[kind] = {"leaves": look["leaves"], "number": number_of(look["leaves"], library), "crowns": crowns}
 		for crown: Dictionary in crowns.reduce(func(all: Array, some: Array) -> Array: return all + some, []):
 			_tallest = maxi(_tallest, crown["top"] + 1)
@@ -135,7 +135,7 @@ static func _plant_list(plants: Dictionary, library: VoxelBlockyLibrary) -> Arra
 
 ## Alle Kronen einer Baumart auf einem so hohen Stamm: {"cells" (vom Fußpunkt des Stamms aus), "low" und "high" (so weit reichen sie zur Seite),
 ## "top" (oberster Block)}. In Welten von früher gibt es je Höhe nur eine, aus festen Lagen ("crown").
-static func _crowns(look: Dictionary, height: int) -> Array[Dictionary]:
+static func crowns_of(look: Dictionary, height: int) -> Array[Dictionary]:
 	if look.has("crown"):
 		var layers: Array = look["crown"]
 		var reach: int = layers.map(func(layer: Array) -> int: return int(layer[1])).max()

@@ -1,8 +1,6 @@
 extends GdUnitTestSuite
 ## Das Dorf hinter dem Startbildschirm (MenuStage) und seine Zusammenstellung in data/menu.json. Gezeichnet wird hier nichts.
 
-const LEAF: float = WorldGenerator.LEAF_RADIUS + 0.5  ## halbe Breite einer Krone
-
 var _stage: MenuStage
 
 
@@ -53,12 +51,13 @@ func test_the_village_stands_on_flat_ground() -> void:
 ## Rundum ist zwischen Kamera und Dorf nichts, auch kein Hügel und kein Baum.
 func test_nothing_stands_in_front_of_the_camera() -> void:
 	await _build()
-	var trees: Array[Vector3] = []  # Mitte des Stamms, y = oberes Ende der Krone
+	var trees: Dictionary[Vector3, float] = {}  # Mitte des Stamms, y = oberes Ende der Krone -> ihre halbe Breite
 	for x: int in range(-8, 9):
 		for z: int in range(-8, 9):
 			var tree: Dictionary = _stage._ground.tree_in_cell(_stage._ground.center.x / 8 + x, _stage._ground.center.y / 8 + z)
 			if not tree.is_empty():
-				trees.append(_here(tree["base"]) + Vector3(0.5, tree["height"] + 1.0, 0.5))
+				var reach: Vector2i = (tree["high"] as Vector2i).max(-(tree["low"] as Vector2i))
+				trees[_here(tree["base"]) + Vector3(0.5, tree["top"] + 1.0, 0.5)] = maxi(reach.x, reach.y) + 0.5
 	assert_int(trees.size()).is_greater(100)
 	for degrees: int in range(0, 360, 3):
 		_stage._time = degrees / 360.0 * float(_stage._data["camera"]["seconds"])
@@ -70,7 +69,7 @@ func test_nothing_stands_in_front_of_the_camera() -> void:
 			var there: Vector3i = Vector3i(spot.floor()) + Vector3i(_stage._ground.center.x, 0, _stage._ground.center.y)
 			var top: float = _here(Vector3i(there.x, _stage._ground.get_height(there.x, there.z) + 1, there.z)).y
 			for tree: Vector3 in trees:
-				if maxf(absf(tree.x - spot.x), absf(tree.z - spot.z)) < LEAF + 0.5:
+				if maxf(absf(tree.x - spot.x), absf(tree.z - spot.z)) < trees[tree] + 0.5:
 					top = maxf(top, tree.y)
 			assert_float(spot.y).override_failure_message("Bei %d Grad verdeckt etwas das Dorf, %s" % [degrees, spot]).is_greater(top)
 			spot = spot.move_toward(village, 0.5)
