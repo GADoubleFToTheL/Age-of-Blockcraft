@@ -290,12 +290,11 @@ func test_every_recipe_is_in_sight_on_the_tab_of_its_group(language: String, _te
 ## ist die Stickerei nur zu sehen, solange dort nichts liegt.
 func test_a_wide_row_shows_what_is_missing_with_its_picture() -> void:
 	var window: InventoryWindow = await _open_real("", ["bronze_tools"])
-	var techs: Dictionary = window._research.get_techs()
 	var shown := func(id: String) -> Array:
 		var lock: Control = window._locks[id]
 		var tile: PictureButton = window._tiles[id]
 		return [lock.is_visible_in_tree(), tile.cost.is_visible_in_tree(), (lock.get_child(0) as TextureRect).texture, (lock.get_child(1).get_child(0) as Label).text, tile.note.text]
-	assert_array(shown.call("torch")).is_equal([true, false, ItemSlot.icon_of(techs["fire"]), "Forschung", "Feuer"])
+	assert_array(shown.call("torch")).is_equal([true, false, load("res://assets/ui/points.png"), "Forschung", "Feuer"])
 	await _turn_to(window, "Rüstung")
 	assert_array(shown.call("bronze_armor")).is_equal([true, false, ItemSlot.icon_of(window._buildings["smithy"]), "Gebäude", "Schmiede"])
 	window._research.researched["fire"] = true
