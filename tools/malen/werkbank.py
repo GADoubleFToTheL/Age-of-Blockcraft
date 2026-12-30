@@ -1,6 +1,6 @@
 """Malt, was in den Fenstern von Hand gebaut aussieht: die Platte zum Herstellen (bench mit neun Mulden, bench_small für unterwegs mit vieren), die Nische
-hinter der Figur (niche), die Steinplatte des Runentischs (rune_slab) und die Fassung für eine Rune (socket). Ein Bild je Teil, nichts wird gestreckt;
-dreifach fein wie alles aus oberflaeche.py.
+hinter der Figur (niche), die Bühne der Klassenwahl (stage, darüber stage_light), die Steinplatte des Runentischs (rune_slab) und die Fassung für eine Rune
+(socket). Ein Bild je Teil, nichts wird gestreckt; dreifach fein wie alles aus oberflaeche.py.
 
 werkbank.py [ordner/] [name …]   ohne Namen alle, ohne Ordner nach assets/ui/. Wo was liegt, steht in MASSE, dieselben Zahlen stehen in inventory_window.gd
 und enchant_window.gd.

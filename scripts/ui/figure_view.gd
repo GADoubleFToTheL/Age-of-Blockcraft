@@ -43,21 +43,19 @@ func _init(model: String, weapon: String, cloth: Color, entry: Dictionary = {}) 
 	camera.environment.ambient_light_color = Color.WHITE
 	camera.environment.ambient_light_energy = 0.5
 	_stage.add_child(camera)
-	var key: DirectionalLight3D = _add_light(Vector3(-35.0, 150.0, 0.0), Color.WHITE, 1.0)
+	_add_light(Vector3(-35.0, 150.0, 0.0), Color.WHITE, 1.0)
 	add_child(_stage)
 	texture = _stage.get_texture()
 	if figure != null and entry.has("stage"):
 		_set_stage(entry, camera)
-		key.shadow_enabled = bool(entry["stage"].get("shadow", false))
 
 
-func _add_light(degrees: Vector3, color: Color, energy: float) -> DirectionalLight3D:
+func _add_light(degrees: Vector3, color: Color, energy: float) -> void:
 	var light := DirectionalLight3D.new()
 	light.rotation_degrees = degrees
 	light.light_color = color
 	light.light_energy = energy
 	_stage.add_child(light)
-	return light
 
 
 ## Aus _init: Haltung, Licht und was die Klasse kann.
@@ -101,12 +99,14 @@ func _show_ability(id: String, color: Color) -> void:
 	charm.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	var arm: Node3D = figure.find_child("arm-right", true, false)
 	arm.add_child(charm)
-	charm.position = Figure.FIST + arm.basis.inverse() * Vector3.UP * CHARM
+	var straight: Basis = (figure.basis * arm.basis).inverse()  # damit zählt wieder, was der Betrachter sieht
+	charm.position = Figure.FIST + straight * Vector3.UP * CHARM
 	var lamp := OmniLight3D.new()
 	lamp.light_color = color
 	lamp.light_energy = 1.5
 	lamp.omni_range = 1.8
 	charm.add_child(lamp)
+	lamp.position = straight * Vector3(0.0, -0.1, -0.5)  # etwas vor dem Bild: So liegt auch auf der Faust und im Gesicht Licht
 
 
 ## Ein Pfeil in der linken Hand, die Spitze nach vorn: Damit spannt sie den Bogen in der rechten.
@@ -126,6 +126,8 @@ func _ready() -> void:
 
 
 func _fit() -> void:
+	if not is_inside_tree():  # die Seite ist gerade weg, das Fenster meldet ihr noch eine neue Größe
+		return
 	_stage.size = (size * get_viewport().get_stretch_transform().get_scale()).max(Vector2(2.0, 2.0))
 	for layer: TextureRect in _layers:
 		layer.size = PICTURE * size.y / PICTURE.y

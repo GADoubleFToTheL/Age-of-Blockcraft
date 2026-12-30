@@ -15,8 +15,8 @@
 			"description": "Kämpft aus der Ferne mit Feuer und Frost. Seine Energie lädt schneller, dafür hält er wenig aus.",
 			"model": "mage",
 			"stage": {
-				"light": "#7c5cff", "turn": 10, "right": 0.08, "shows": "fireball",
-				"pose": { "arm-right": [-80, -38, 0], "arm-left": [-45, 25, 15], "head": [0, -8, 0], "leg-left": [-8, 0, 4], "leg-right": [8, 0, -4] }
+				"light": "#7c5cff", "turn": 10, "right": 0.2, "shows": "fireball",
+				"pose": { "arm-right": [-80, -30, 0], "arm-left": [-20, 0, 20], "head": [0, -8, 0], "leg-left": [-8, 0, 4], "leg-right": [8, 0, -4] }
 			},
 			"effects": [
 				{ "stat": "max_health", "op": "mul", "value": 0.8 },
@@ -150,8 +150,8 @@
 			"description": "Heilt sich, seine Leute und Gebäude und lässt das Dorf schneller arbeiten. Erholt sich dreimal so schnell.",
 			"model": "healer",
 			"stage": {
-				"light": "#3fd07a", "turn": 10, "right": 0.05, "shows": "healing_ring",
-				"pose": { "arm-right": [-70, -40, 0], "arm-left": [-35, 35, 10], "head": [-2, 0, 0] }
+				"light": "#3fd07a", "turn": 10, "right": 0.2, "shows": "healing_ring",
+				"pose": { "arm-right": [-78, -34, 0], "arm-left": [-25, 0, 16], "head": [-4, 0, 0] }
 			},
 			"effects": [
 				{ "stat": "health_regen", "op": "mul", "value": 3.0 }
@@ -434,7 +434,7 @@
 			"weapon": "iron_pickaxe",
 			"stage": {
 				"light": "#ffb04a", "turn": 20, "right": 0.18,
-				"pose": { "arm-right": [-85, -45, 0], "arm-left": [10, 0, 34], "leg-left": [0, 0, 9], "leg-right": [0, 0, -9] }
+				"pose": { "arm-right": [-85, -45, 0], "arm-left": [10, 0, 34], "head": [17, -6, 0], "leg-left": [0, 0, 9], "leg-right": [0, 0, -9] }
 			},
 			"effects": [
 				{ "stat": "build_speed", "op": "mul", "value": 2.0 },
