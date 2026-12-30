@@ -151,7 +151,7 @@ func test_menu_asks_for_difficulty_and_class() -> void:
 	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
 	add_child(menu)
 	menu._show_slots()
-	assert_bool(_texts(menu).has("Platz 2 – Normal · Gegner: Mittel · Magier, Stufe 3 · 1 min · heute")).is_true()
+	assert_array(_texts(menu)).contains(["Magier, Stufe 3", "Normal · Gegner: Mittel · 1 min", "heute"])
 	(_button(menu, "Weiterspielen")).pressed.emit()
 	assert_int(menu.find_children("*", "SubViewport", true, false).size()).is_equal(menu._classes.size())
 	assert_int(_texts(menu).filter(func(text: String) -> bool: return text.begins_with("Ohne Gegner")).size()).is_equal(2)  # friedliche Welt
@@ -160,9 +160,11 @@ func test_menu_asks_for_difficulty_and_class() -> void:
 	menu._show_modes(3)
 	_button(menu, "Lang").pressed.emit()
 	assert_bool(_button(menu, "Heiler") == null and _button(menu, "Leicht") != null).is_true()
+	assert_bool(_texts(menu).any(func(text: String) -> bool: return text.contains("ersten 30 Minuten"))).is_true()  # „Mittel“ ist empfohlen
+	_button(menu, "Schwer").mouse_entered.emit()
 	assert_bool(_texts(menu).any(func(text: String) -> bool: return text.contains("ersten 22 Minuten") and text.contains("nach 12 Minuten"))).is_true()  # „Schwer“ im Modus „Lang“
 	_button(menu, "Schwer").pressed.emit()
-	assert_array(_button(menu, "Heiler").pressed.get_connections()[0]["callable"].get_bound_arguments()).is_equal([3, "long", false, "healer", "hard"])
+	assert_bool(_button(menu, "Heiler") != null).is_true()
 	assert_int(_texts(menu).filter(func(text: String) -> bool: return text.begins_with("Ohne Gegner")).size()).is_equal(0)
 	_button(menu, "Zurück").pressed.emit()
 	assert_bool(_button(menu, "Heiler") == null and _button(menu, "Leicht") != null).is_true()
@@ -172,7 +174,8 @@ func test_menu_asks_for_difficulty_and_class() -> void:
 	assert_bool(_button(menu, "Heiler") != null).is_true()
 	_button(menu, "Zurück").pressed.emit()
 	assert_bool(_button(menu, "Schnell") != null).is_true()
-	menu._start(3, "long", false, "healer", "hard")
+	for choice: String in ["Lang", "Schwer", "Heiler"]:
+		_button(menu, choice).pressed.emit()
 	assert_array([GameSession.slot, GameSession.mode_id, GameSession.difficulty_id, GameSession.class_id]).is_equal([3, "long", "hard", "healer"])
 	menu.free()  # sonst startet gleich die Welt
 	GameSession.slot = 0
@@ -187,7 +190,7 @@ func test_menu_asks_for_difficulty_and_class() -> void:
 
 func _button(menu: Node, text: String) -> Button:
 	for button: Button in menu.find_children("*", "Button", true, false):
-		if button.text == text:
+		if (button.title.text if button is PictureButton else button.text) == text:
 			return button
 	return null
 

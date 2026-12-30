@@ -44,7 +44,7 @@ func test_every_text_is_translated() -> void:
 
 func test_the_tool_finds_each_mistake() -> void:
 	var mistakes: Array = [["Stufe %d", "Level", "müssen dieselben sein"], ["%s und %s", "%s and %d", "müssen dieselben sein"],
-		["{interact} oder Esc: schließen", "{interakt} or Esc: close", "die Platzhalter in Klammern"], [" und ", "and", "Leerzeichen am Anfang"],
+		["{release_mouse}: schließen", "{release_mause}: close", "die Platzhalter in Klammern"], [" und ", "and", "Leerzeichen am Anfang"],
 		["Zurück", "Zurück", "da steht noch Deutsch"], ["Gibt es nicht", "Nowhere", "gibt es im Spiel nicht"], ["Kein Platz (%d von %d)", "No room: %d of %d", "Dort trennt das Spiel"],
 		["Herstellen", "Crafting Table", "bitte anders"], ["Holz", "Sand", "ist zugleich ein deutscher Schlüssel"]]
 	var good: String = "msgid \"Speichern\"\nmsgstr \"Save\"\n\nmsgid \"Sand\"\nmsgstr \"Silt\"\n\n"
@@ -137,7 +137,7 @@ func test_the_language_is_locked_in_a_running_game(language: String, _test_param
 	for in_game: bool in [true, false]:
 		var window: SettingsWindow = auto_free(SettingsWindow.new())
 		window.theme = WindowFrame.look()
-		window._focus = Control.FOCUS_NONE if in_game else Control.FOCUS_ALL
+		window._in_menu = not in_game
 		add_child(window)
 		var buttons: Array = window.find_children("*", "Button", true, false).filter(func(button: Button) -> bool: return button.text in ["Deutsch", "English"])
 		assert_int(buttons.size()).is_equal(2)
@@ -148,6 +148,19 @@ func test_the_language_is_locked_in_a_running_game(language: String, _test_param
 		if in_game:
 			await get_tree().process_frame
 			assert_int((hint[0] as Label).get_line_count()).override_failure_message("„%s“ braucht mehr als zwei Zeilen" % tr(hint[0].text)).is_less_equal(2)
+
+
+## Sonst springen Reiter und Knöpfe beim Blättern.
+func test_every_settings_page_has_the_same_size(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
+	var window: SettingsWindow = auto_free(SettingsWindow.new())
+	window.theme = WindowFrame.look()
+	add_child(window)
+	for page: String in window._pages:
+		window._show_page(page)
+		for i: int in 3:
+			await get_tree().process_frame
+		assert_vector(window._frame.size).override_failure_message("Seite „%s“ ist %s groß" % [page, window._frame.size]).is_equal(ResearchTree.WINDOW)
 
 
 func test_numbers_and_days_follow_the_language() -> void:

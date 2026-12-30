@@ -11,12 +11,12 @@ signal demolished(text: String)  ## Das Gebäude ist weg; text sagt dem Spieler,
 signal switched_on  ## Das Portal läuft: Das Fenster soll die Sicht darauf freigeben
 
 const DEMOLISH_WIDTH: float = 140.0  ## Punkte, so breit wie „Bau abbrechen“: „Nein“ liegt überall, wo eben noch „Abreißen“ stand …
-const DEMOLISH_HEIGHT: float = 52.0  ## … und so hoch wie die Frage mit ihren zwei Zeilen: Das Fenster springt nicht, wenn sie erscheint
+const DEMOLISH_HEIGHT: float = 46.0  ## … und so hoch wie die Frage mit ihren zwei Zeilen: Das Fenster springt nicht, wenn sie erscheint
 const TEXT_WIDTH: float = 616.0  ## Punkte: So passt jeder Satz aus buildings.json und units.json in eine Zeile, und der Kasten „Nächster Schritt“ daneben
 const COLUMNS: int = 4
 const GAP: float = 8.0  ## zwischen zwei Kacheln
-const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 130)  ## So füllen vier die Breite, und ein Grund hat zwei Zeilen Platz
-const PORTRAIT: float = 64.0
+const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 122)  ## So füllen vier die Breite, und ein Grund hat zwei Zeilen Platz
+const PORTRAIT: float = 56.0
 const SWITCH := Vector2(240, 44)
 ## "opens" -> wofür es die Hände der Figur braucht: Aus der Karte geht es nicht.
 const ON_SITE: Dictionary = {"stock": "Rohstoffe herausnehmen", "crafting": "Herstellen", "enchanting": "Verzaubern", "convert": "Umwandeln"}

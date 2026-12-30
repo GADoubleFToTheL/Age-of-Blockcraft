@@ -6,13 +6,14 @@ const Pseudo := preload("res://tests/pseudo_translation.gd")
 const BUTTON: Array[String] = ["normal", "hover", "pressed", "disabled"]
 const STYLES: Dictionary = {  ## Typ -> Kästen, die er selbst mitbringt
 	"Button": ["normal", "hover", "pressed", "disabled", "focus"], "ChoiceButton": ["pressed", "hover_pressed"],
-	"TileButton": ["normal", "hover", "pressed", "hover_pressed", "disabled"], "KeyButton": ["normal", "hover", "pressed", "hover_pressed", "disabled"],
-	"DoneTile": ["disabled"], "TabButton": ["normal", "hover", "pressed", "hover_pressed"],
+	"TileButton": ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"], "KeyButton": ["normal", "hover", "pressed", "hover_pressed", "disabled"],
+	"DoneTile": ["disabled"], "LockedTile": ["normal"], "CloseButton": ["normal", "hover", "pressed", "focus"],
+	"TabButton": ["normal", "hover", "pressed", "hover_pressed", "focus"],
 	"HSlider": ["slider", "grabber_area", "grabber_area_highlight"], "ProgressBar": ["background", "fill"], "ThinBar": ["background", "fill"],
 	"VScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"], "HScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"],
 	"ItemList": ["panel", "selected", "hovered", "hovered_selected"], "HSeparator": ["separator"], "VSeparator": ["separator"],
 	"LineEdit": ["normal", "focus"], "PanelContainer": ["panel"], "WindowFrame": ["panel"], "WindowHead": ["panel"], "TooltipPanel": ["panel"],
-	"Slot": ["panel"], "SlotChosen": ["panel"], "SlotMagic": ["panel"],
+	"Slot": ["panel"], "SlotChosen": ["panel"], "SlotMagic": ["panel"], "SaveCard": ["panel"],
 	"HudBoard": ["panel"], "HudCell": ["panel"], "HudNote": ["panel"], "HintBand": ["panel"], "RedCloth": ["panel"], "GoldCloth": ["panel"], "LifeBar": ["fill"], "GoldBar": ["fill"],
 	"KeyCap": ["normal"],
 }
@@ -62,7 +63,7 @@ func _scripts(dir_path: String) -> Array[String]:
 
 
 func test_every_button_is_easy_to_read() -> void:
-	for type: String in ["Button", "ChoiceButton", "TileButton", "KeyButton", "DoneTile", "TabButton"]:
+	for type: String in ["Button", "ChoiceButton", "BlueButton", "TileButton", "KeyButton", "DoneTile", "LockedTile", "DangerButton", "QuietButton", "TabButton"]:
 		var button: Button = auto_free(Button.new())
 		button.theme = _look
 		button.theme_type_variation = type

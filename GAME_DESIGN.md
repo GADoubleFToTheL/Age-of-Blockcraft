@@ -322,7 +322,8 @@ Teilen.
   Grafik „Niedrig“ und auf einem PC, der nicht mitkommt, ist es ein stehendes Bild.
   - „Weiterspielen“ lädt mit einem Klick den jüngsten Stand, der sich laden lässt; welcher das ist, steht darunter. „Neues Spiel“ nimmt den ersten leeren
     der drei Plätze, sonst wählt der Spieler in der Liste. Danach kommen Modus mit der Zahl der Welt (siehe 6j), Schwierigkeitsgrad (siehe 7) und
-    Klasse (siehe 6e).
+    Klasse (siehe 6e). Jede Wahl ist eine Kachel mit Bild und zwei kurzen Zeilen; wer darauf zeigt, liest darunter mehr. „Normal“ und „Mittel“ tragen
+    das Fähnchen „Empfohlen“.
   - „Spielstände“ ist die Liste aller drei Plätze mit „Weiterspielen“, „Neues Spiel“ und „Löschen“.
   - Ab dem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse man auf welchem Schwierigkeitsgrad schon gewonnen hat (siehe 7).
   - Esc geht auf jeder Seite dorthin, wohin auch „Zurück“ führt. Alles geht auch mit Pfeiltasten und Enter: Der gewählte Knopf hat einen goldenen Rand, lange Texte rollen mit den Pfeiltasten.
@@ -932,7 +933,7 @@ Wie es bis zum verkaufsfertigen Spiel weitergeht, steht mit prüfbaren Zielen in
 - Gebäude: je ein eigenes Modell in `assets/buildings/` (Stil in `tools/malen/STIL.md`), Zuordnung als `"model"` in `data/buildings.json`. Jedes hat einen eigenen Umriss und ein Zeichen
   für seine Aufgabe, nur der Stoff trägt die Volksfarbe. Eine Baustelle wächst Schicht für Schicht, Öfen rauchen und das Mühlrad dreht sich, solange gearbeitet wird.
 - Gegenstände: eigene Bilder in `assets/items/` (Stil in `tools/malen/STIL_BILDER.md`), Zuordnung als `"icon"` in `data/items.json`. Ergeben zwei Rezepte denselben Gegenstand, nennt jedes sein eigenes Bild (`"icon"` in `data/recipes.json`).
-- Klassenbaum: Jede Verbesserung einer Fähigkeit hat ihr eigenes Bild in `assets/abilities/`, kein Bild kommt in einem Baum zweimal vor. Verzauberungen sind Runensteine, Spielmodi und Schwierigkeitsgrade haben Querbilder (`"icon"` in ihren Dateien, Bilder in `assets/icons/`).
+- Klassenbaum: Jedes Kästchen hat ein eigenes Bild in `assets/abilities/` auf dem Feld seiner Klasse und sagt in einer Zeile, was es bringt. Kein Bild kommt in einem Baum zweimal vor. Die Seite „Magie“ zeigt unter den Forschungen alle Verzauberungen mit ihren Stufen. Verzauberungen sind Runensteine, Spielmodi und Schwierigkeitsgrade haben Querbilder (`"icon"` in ihren Dateien, Bilder in `assets/icons/`).
 - Fenster: Rundhölzer mit Seil, blaues Tuch mit dem Namen, helle Bretter zum Drücken, ein gemeinsames Aussehen in `assets/ui/theme.tres`. Gewählt ist blau mit hellem Rand, erledigt grün mit Haken, was fehlt orange mit Worten: nie die Farbe allein. Was ein offenes Fenster anschneiden würde, ist so lange ausgeblendet, was frei daneben steht, bleibt.
 - Himmel, Licht und Dunst je Tageszeit in `data/daylight.json` (siehe 6g); Dunst schaltbar über `"fog"` bei `"graphics"` in `data/settings.json` (in der Karte ist er
   immer an: Er verdeckt, wo der Boden aufhört), glatte Kanten ebenso über `"smooth"`.

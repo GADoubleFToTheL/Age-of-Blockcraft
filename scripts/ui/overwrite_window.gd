@@ -10,13 +10,17 @@ signal answered(answer: String)  ## "overwrite", "skip" (nicht speichern) oder "
 static var lock_seconds: float = 1.0
 
 var _buttons: Array[Button] = []
-var _esc: Label
+var _frame: WindowFrame
 
 
 ## header: Kopfdaten des laufenden Spiels; leaving: wer jetzt nicht speichert, verlässt das Spiel ohne Speichern; again: Während
 ## der letzten Frage kam noch ein neuerer Stand auf den Platz.
 static func ask(hud: Node, header: Dictionary, leaving: bool, again: bool) -> String:
 	var window := OverwriteWindow.new()
+	for behind: WindowFrame in hud.get_tree().get_nodes_in_group(WindowFrame.GROUP):
+		if behind.is_visible_in_tree():  # z. B. das Esc-Menü: Die Pfeiltasten sprängen sonst hinüber
+			behind.hide()
+			window.tree_exited.connect(behind.show)
 	hud.add_child(window)
 	window._build(header, leaving, again)
 	var mouse: Input.MouseMode = Input.mouse_mode
@@ -34,8 +38,8 @@ static func ask(hud: Node, header: Dictionary, leaving: bool, again: bool) -> St
 func _build(header: Dictionary, leaving: bool, again: bool) -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # das Fenster selbst muss im angehaltenen Spiel weiter reagieren
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var frame: WindowFrame = WindowFrame.open_in(self, "Anderen Spielstand überschreiben?")
-	var box: VBoxContainer = frame.body
+	_frame = WindowFrame.open_in(self, "Anderen Spielstand überschreiben?")
+	var box: VBoxContainer = _frame.body
 	var modes: Dictionary = GameData.load_json(GameData.MODES_PATH)
 	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH).get("classes", {})
 	var difficulties: Dictionary = GameData.load_json(GameData.DIFFICULTIES_PATH)
@@ -43,23 +47,30 @@ func _build(header: Dictionary, leaving: bool, again: bool) -> void:
 	var problem: String = SaveGame.slot_problem(slot, header["block_names"], modes)
 	_add_line(box, "Eben kam noch ein neuerer Spielstand auf deinen Platz.\nVielleicht läuft das Spiel noch in einem zweiten Fenster." if again
 		else "Auf deinem Platz liegt inzwischen ein anderer Spielstand.\nVielleicht läuft das Spiel noch in einem zweiten Fenster.")
-	_add_line(box, MainMenu.slot_text(slot, SaveGame.read_header(slot), modes, problem, classes, difficulties)) \
-		.add_theme_color_override("font_color", WindowFrame.MISSING)
-	_add_line(box, GameData.say("Dieses Spiel – %s") % MainMenu.save_text(header, modes, classes, difficulties))
+	for save: Array in [[GameData.say("Platz %d") % slot, SaveGame.read_header(slot), problem], ["Dieses Spiel", header, ""]]:
+		var card := SaveCard.new(modes, classes, difficulties)
+		card.custom_minimum_size.x = MainMenu.QUESTION_WIDTH
+		card.add_save(save[0], save[1], save[2])
+		box.add_child(card)
 	var displaced: String = MainMenu.displaced_text(slot, header, header["block_names"], modes, classes, difficulties)
 	if not displaced.is_empty():
-		_add_line(box, GameData.say("Auf einen Platz passen nur zwei Spiele. Überschreibst du, verschwindet aus deiner Liste:\n%s") % displaced) \
+		_add_line(box, "Auf einen Platz passen nur zwei Spiele. Überschreibst du, verschwindet aus deiner Liste:") \
 			.add_theme_color_override("font_color", WindowFrame.MISSING)
-	_add_button(box, "Überschreiben", "overwrite")
-	_add_button(box, "Ohne Speichern gehen" if leaving else "Nicht speichern", "skip")
-	frame.show_help("Esc: weiterspielen")
-	_esc = frame.foot
-	_esc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_esc.modulate.a = 0.4
+		_add_line(box, displaced).add_theme_font_size_override("font_size", 14)
+	var yes: Button = _frame.ask("Überschreiben", "Weiterspielen", "{release_mouse}: weiterspielen")
+	yes.pressed.connect(answered.emit.bind("overwrite"))
+	var skip := Button.new()
+	skip.text = "Ohne Speichern gehen" if leaving else "Nicht speichern"
+	skip.pressed.connect(answered.emit.bind("skip"))
+	_frame.actions.add_child(skip)
+	_buttons = [yes, skip, _frame.back]
+	for button: Button in _buttons:
+		button.disabled = true
+	_frame.foot.modulate.a = 0.4
 
 
 func _unlock() -> void:
-	_esc.modulate.a = 1.0
+	_frame.foot.modulate.a = 1.0
 	for button: Button in _buttons:
 		button.disabled = false
 
@@ -67,20 +78,9 @@ func _unlock() -> void:
 func _add_line(box: VBoxContainer, text: String) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(label)
 	return label
-
-
-func _add_button(box: VBoxContainer, text: String, answer: String) -> void:
-	var button := Button.new()
-	button.text = text
-	button.theme_type_variation = &"BigButton"
-	button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
-	button.disabled = true
-	button.pressed.connect(answered.emit.bind(answer))
-	box.add_child(button)
-	_buttons.append(button)
 
 
 func _unhandled_input(event: InputEvent) -> void:

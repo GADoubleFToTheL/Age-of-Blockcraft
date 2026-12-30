@@ -13,6 +13,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Startbildschirm** (`main_menu.gd`): Die erste Seite (`_home`) steht frei auf der Bühne, alles andere sind Seiten in einem Fenster (`_open_page` …
   `_finish_page`). `_back` ist der eine Weg zurück, für den Knopf und für Esc. Zurück aus der Wahl des Modus geht es dorthin, woher man kam (`_came_from`).
   Jede neue Seite geht durch `_focus_first` und nimmt danach 0,4 Sekunden keinen Klick an (`FRESH`): Sonst trifft sie der zweite eines Doppelklicks.
+  Modus, Schwierigkeitsgrad und Klasse baut `_add_choices` als Kacheln mit Bild: `"brief"` (höchstens zwei kurze Zeilen, `\n` trennt sie) steht auf der Kachel,
+  `"description"` darunter im Feld, sobald man auf die Kachel zeigt oder sie mit den Pfeiltasten wählt. `"recommended": true` gibt ihr das Fähnchen „Empfohlen“ und die erste Wahl.
 - **Welt:** Es gibt zwei Rechnungen. `WorldGenerator` (Fassung 1) baut die eine Welt von früher und ändert sich nie, das prüft `tests/test_land.gd`.
   `LandGenerator` (Fassung 2) baut aus einer Zahl und `"land"` in `data/world.json` jedes Mal eine andere: bei einem neuen Spiel, wenn
   `GameSession.world_seed` über 0 ist. Das Menü setzt immer eine (`_start` in `main_menu.gd`), 0 gibt es nur ohne Menü, also in Tests. Nach dem Laden steht
@@ -321,7 +323,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   eine aus dem Inhalt. Testdaten brauchen `game`, sonst zählt jeder Stand als eigenes Spiel.
 - „Löschen“ (`clear`) benennt alle Dateien des Platzes in `slot_1_replaced_N.sav` um, auch die Zwischendateien: Sonst holte `_recover` eine zurück.
 - Was gleich aus der Liste „Spielstände“ verschwindet, sagt `displaced` voraus (Warnung bei „Neues Spiel“, Rückfrage), bei „Vorigen Stand laden“ die orange
-  Zeile in `MainMenu._lines_of`. Ändert sich das Umräumen in `store`, `_make_previous` oder `take`, müssen beide mitziehen:
+  Zeile in `MainMenu._add_card`. Ändert sich das Umräumen in `store`, `_make_previous` oder `take`, müssen beide mitziehen:
   `test_nothing_disappears_unannounced` geht alle Lagen durch.
 - `World.save_game` sammelt alles im selben Bild ein. Das Gelände liegt schon bereit: `WorldAccess` packt jeden geänderten Abschnitt am Ende des Bildes
   (`saved_sections`). Aus dem Zwischenspeicher des Geländes (`VoxelStreamMemory`) dauerte es manchmal über eine Minute, weil Laden dort Vorrang hat.
@@ -454,17 +456,26 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - **Oberfläche in Punkten:** Sie ist für 1280 × 720 gebaut und wächst mit dem Bildschirm (`[display]` in `project.godot`). Alle Maße im Code sind solche
   Punkte, nur echte Mausbewegungen (`screen_relative`) und nachgestellte Klicks in Tests sind Bildpunkte. Jedes Fenster passt in 1152 × 648 Punkte
   (`tests/test_screen.gd` öffnet alle), lange Listen rollen in einem `FittedScroll`. Bühnen für 3D-Bilder in Fenstern (`SubViewport`) wachsen nicht von
-  selbst mit, sonst sind sie in 4K unscharf (`_fit_stages` in `main_menu.gd`). `tools/schau/fenster.gd` fotografiert alles in fünf Größen.
+  selbst mit, sonst sind sie in 4K unscharf (`FigureView._fit`). `tools/schau/fenster.gd` fotografiert alles in fünf Größen.
 - **Fenster** bauen kein eigenes Aussehen, sie nehmen vier Bauteile aus `scripts/ui/`:
-  - `WindowFrame.open_in(self, "Titel", bild)` legt dunklen Grund, Mitte, Rahmen und Tuch an. Inhalt in `body`, Reiter oder Zahlen rechts im Tuch in `head`, die leise Zeile unten
-    mit `show_help("{interact} oder Esc: schließen")`. Leerer Titel = kein Tuch. Er rückt von selbst neben den Kasten „Nächster Schritt“, solange er höchstens 882 breit ist. Die Farben stehen
-    dort als Konstanten (`TEXT`, `QUIET`, `MISSING`, `DONE`, `GOLD`), das gemeinsame Aussehen gibt `WindowFrame.look()`: Es macht aus dem 96er Bild den kleinen Knauf der Regler, für den gewählten einen helleren.
-  - `CostRow`: ein Preis als Bilder mit Zahlen. `show_cost(preis, wie_viel_ist_da, punkte)`, was fehlt, ist orange. Auf einem hellen Brett braucht er dunkle Zahlen (`ink`). `PictureButton`: Kachel mit Bild, Name und Preis oder Grund, stehend oder liegend.
+  - `WindowFrame.open_in(self, "Titel", bild)` legt dunklen Grund, Mitte, Rahmen und Tuch an. Inhalt in `body`, Zahlen rechts im Tuch in `head`, Reiter links im Tuch mit `show_tabs(namen, wähle)` und
+    `choose_tab`. Leerer Titel = kein Tuch. Er rückt von selbst neben den Kasten „Nächster Schritt“, solange er höchstens 882 breit ist. Das Tuch hängt nach dem Inhalt im Baum, damit Tab das Kreuz zuletzt erreicht:
+    Wer im Fenster nach Texten sucht, sucht in `body`.
+    - Fußzeile: `show_help("{interact} oder {release_mouse}: schließen")` zeigt links die Hilfe (`foot`, ein `KeyText`, der umbricht) und rechts „Zurück“ (`back`). Der zweite Wert ist eine andere Aufschrift, `""` = kein
+      Knopf. Weitere Knöpfe kommen in `actions`, gleich links daneben. Für eine Rückfrage gibt es `ask("Ja, löschen", "Nein, behalten")`: die sichere Antwort ist dann `back` und blau.
+      Im Startbildschirm stehen dort auch Meldungen (`MainMenu._say`).
+    - Schließen: Kreuz und „Zurück“ schicken die Eingabe `release_mouse`. Ein Fenster muss nur auf sie hören, dann stimmt auch der Ton.
+    - Tastatur: Beim Öffnen ist nichts gewählt, sonst drückte die Leertaste (Springen) etwas. Die erste Pfeiltaste wählt `first` oder das erste Teil mit `FOCUS_ALL`, ein Mausklick nimmt die Wahl wieder weg. Im
+      Startbildschirm bleibt sie (`keeps_choice`). Kacheln (`PictureButton`) machen erst mit, wenn das Fenster ihnen `FOCUS_ALL` gibt.
+  - `SaveCard`: Karte eines Speicherplatzes (Liste, Löschen, Überschreiben). `add_save` legt eine Reihe je Spiel an und gibt den Platz für ihre Knöpfe zurück, der wichtigste kommt zuletzt und steht damit ganz rechts.
+    Was sie über einen Stand sagt, zerlegt `SaveCard.facts`; `MainMenu.save_text` macht daraus eine Zeile.
+  - `FigureView.new(modell, waffe, tuchfarbe)`: eine Figur in Bewegung auf eigener Bühne, z. B. in der Klassenwahl. Größe über `custom_minimum_size`, `figure.hold("…")` wechselt, was sie hält.
+  - Die Farben stehen in `WindowFrame` als Konstanten (`TEXT`, `QUIET`, `MISSING`, `DONE`, `GOLD`, `DANGER`, Fläche des Fensters `GROUND`), das gemeinsame Aussehen gibt `WindowFrame.look()`: Es macht aus dem 96er Bild den kleinen Knauf der Regler, für den gewählten einen helleren.
+  - `CostRow`: ein Preis als Bilder mit Zahlen. `show_cost(preis, wie_viel_ist_da, punkte)`, was fehlt, ist orange. Auf einem hellen Brett braucht er dunkle Zahlen (`ink`). `PictureButton`: Kachel mit Bild, Name und Preis oder Grund, stehend oder liegend. Sie braucht ihre Breite (`custom_minimum_size`), sonst verkleinert `CostRow.fit` die Bilder im Preis.
     Kacheln nur neu bauen, wenn andere da sein müssen (`BuildBoard.rebuild`, `TrainWindow._rebuild`): Ein Neubau mitten im Klick verschluckt ihn. Was fehlt, steht daneben immer auch in Worten.
   - `SharpBox` zeichnet die dreifach feinen Bilder aus `assets/ui/` als Neun-Felder-Rahmen, scharf bis 4K. Innenabstände stehen immer in `theme.tres`. Weitere Typen dort: `BigButton`, `ChoiceButton` (gewählt =
-    blau), `TabButton` (auf dem Tuch), `TileButton`, `DoneTile`, `KeyButton`, `Slot…` für Felder, `TitleLabel`, `ColumnLabel`, `QuietLabel`, `HelpLabel` und `HudLabel` (mit Umriss, nur über dem 3D-Bild).
-  - Knöpfe im Spiel haben `FOCUS_NONE`, sonst drückt die Leertaste (Springen) sie. Auf dem Startbildschirm und in den Einstellungen darüber wandert der goldene Rand (`focus`
-    in `theme.tres`) mit den Pfeiltasten, ein gewählter Regler füllt sich golden. Der helle Rand des großen Knopfs gehört zu seinem Brett. Lange Texte rollen dort mit den Pfeiltasten (`MainMenu._unhandled_input`).
+    blau), `TabButton` (auf dem Tuch), `CloseButton`, `TileButton`, `DoneTile`, `LockedTile` (blass, aber drückbar), `DangerButton` (löscht etwas), `BlueButton` (die eine wichtige Wahl zwischen anderen), `QuietButton` (leise), `KeyButton`, `Slot…` für Felder, `SaveCard` (Feld mit mehr Rand), `Ribbon` (Label als Fähnchen, „Empfohlen“), `TitleLabel`, `ColumnLabel`, `QuietLabel`, `HelpLabel` und `HudLabel` (mit Umriss, nur über dem 3D-Bild).
+  - Knöpfe außerhalb eines Fensters (Bau-Brett) haben `FOCUS_NONE`, sonst drückt die Leertaste (Springen) sie. In den Fenstern wandert der goldene Rand (`focus` in `theme.tres`) mit den Pfeiltasten, ein gewählter Regler füllt sich golden. Der helle Rand des großen Knopfs gehört zu seinem Brett. Lange Texte rollen dort mit den Pfeiltasten (`MainMenu._unhandled_input`).
   - `ItemSlot`: ein Feld mit Bild und Zahl. `show_ghost(id, items)` zeigt den Gegenstand nur blass, ohne Zahl: So liegt ein angeklicktes Rezept im Raster und so stehen
     Rezepte da, die hier nicht gehen. Losgelassen meldet Godot die Maustaste dem Feld, auf dem gedrückt wurde: `InventoryWindow._drop` sucht das Feld darunter selbst. Die Reihen der Rezepte macht `"group"` in `recipes.json`, Reihenfolge = erstes Auftreten in der Datei. Bis zu zehn Reihen passen. Ergeben zwei Rezepte dasselbe (Glas), nennt jedes mit `"icon"` sein eigenes Bild, sonst gilt das des Gegenstands.
     Das Lager zeigt seine Sorten in der Reihenfolge von `items.json`, neun je Reihe. Was ausgeht, bleibt blass stehen, bis es zugeht: Sonst nähme der nächste Klick die Sorte daneben.
@@ -474,6 +485,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     Eins von beiden (`"choice"`): Auf der Fuge zwischen den Kacheln sitzt das Schild „oder“ (`SignLabel`, seine Farbe gibt `self_modulate`). Der erste Klick fragt nur nach (`_asked`), auf der
     Kachel und in der Zeile unten. Ein Doppelklick zählt als einer, und zeigt die Maus woandershin, ist die Frage vergessen.
     Was eine Forschung freischaltet („Neu: …“), liest `news_of` aus `"requires_tech"` der Gebäude, Einheiten und Rezepte: In `"description"` steht nur, was sie sonst noch bewirkt.
+    Wie groß die Kacheln einer Seite sind, steht in `TILES`: Klasse und Magie haben nur drei Spalten und darum große Bilder. Im Klassenbaum steht unter dem Namen `"brief"` (eine Zeile, höchstens
+    36 Zeichen; jede Zahl darin muss auch in `"description"` stehen, das prüft `test_data`), bei Fähigkeiten dazu Taste und Energie. Unter den Magie-Forschungen zeigt `_add_enchantments` jede
+    Verzauberung mit ihren Stufen, direkt aus `enchantments.json`.
     Bild: `"icon"` in `techs.json`, `ages.json` und an jeder Verbesserung in `classes.json`; eine Fähigkeit bekommt es von selbst. Ohne `"icon"` zeigt eine Verbesserung das Bild ihrer Fähigkeit, das meldet `tests/test_data.gd`: Kein Bild steht zweimal in einem Baum. Nach dem
     Klick auf „Aufsteigen“ kommt das Signal `advanced`, später als `Research.changed`.
   - Ein Fenster misst höchstens 1128 × 624, mit Bild im Kopf 604 hoch (es ragt 22 hinaus). `→` haben die Schriften nicht, dafür gibt es `assets/ui/arrow.png` (Test `theme`).

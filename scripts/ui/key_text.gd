@@ -18,6 +18,7 @@ var ink: Color = WindowFrame.TEXT:
 		ink = color
 		queue_redraw()
 var centered: bool = false
+var wraps: bool = false  ## bricht an der eigenen Breite um und steht in der Mitte seiner Höhe, wie ein Label: So macht er kein Fenster breiter
 
 var _raw: String = ""
 var _lines := TextParagraph.new()
@@ -43,10 +44,13 @@ func say(raw: String) -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_THEME_CHANGED:
 		_build()
+	elif what == NOTIFICATION_RESIZED and wraps:
+		max_width = size.x
 
 
 func _get_minimum_size() -> Vector2:
-	return _lines.get_size().ceil() if not text.is_empty() else Vector2.ZERO
+	var needed: Vector2 = _lines.get_size().ceil() if not text.is_empty() else Vector2.ZERO
+	return Vector2(0.0, needed.y) if wraps else needed
 
 
 ## Zerlegt einen Text mit Marken (Controls.fill) in Stücke: String = Schrift, PackedStringArray = Taste (Bild, Aufschrift). Zeichen, die sonst
@@ -104,7 +108,8 @@ func _picture_of(key: PackedStringArray) -> Texture2D:
 
 
 func _draw() -> void:
-	var at := Vector2(floorf((size.x - _lines.get_size().x) / 2.0) if centered else 0.0, 0.0)
+	var free: Vector2 = ((size - _lines.get_size()) / 2.0).floor()
+	var at := Vector2(free.x if centered else 0.0, maxf(0.0, free.y) if wraps else 0.0)
 	_lines.draw(get_canvas_item(), at, ink)
 	for line: int in _lines.get_line_count():
 		for index: int in _lines.get_line_objects(line):

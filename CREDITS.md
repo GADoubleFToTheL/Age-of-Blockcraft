@@ -51,7 +51,7 @@ used. Music and recorded sounds are free works by other artists. Nothing is gene
 Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerator. Jedes Bild entsteht aus einem Skript in `tools/malen/`:
 
 - `assets/blocks/` und daraus alle Würfel in `assets/items/` (`dirt` bis `glass`, Liste `CUBES`): `bloecke.py` mit `malkasten.py` und `wuerfel.py`.
-- Alle übrigen Bilder in `assets/items/`, alle in `assets/abilities/` und `assets/effects/flame.png`: als Körper gerechnet und beleuchtet
+- Alle übrigen Bilder in `assets/items/`, alle in `assets/abilities/` und `assets/icons/techs/`, dazu `assets/effects/flame.png`: als Körper gerechnet und beleuchtet
   mit `formen.py` und `werkstoffe.py`, die Motive stehen in `rohstoffe.py`, `werkzeug.py`, `ausruestung.py` und `faehigkeiten.py`.
   Genauso die Runensteine in `assets/icons/enchantments/`: `verzauberungen.py`.
 - `assets/units/` (Körper, Kleidung, Gesichter und Bilder aller Einheiten und Klassen) und `assets/weapons/` (alle Waffen, Werkzeuge und Geschosse):

@@ -6,9 +6,11 @@ extends Control
 
 signal page_chosen(id: String)  ## Klick auf einen anderen Reiter (ResearchTree.PAGES)
 
-const COLUMN: float = 346.0
-const GAP: int = 19  ## zwischen den Spalten: Drei passen genau ins Fenster
-const ROW: float = 41.0  ## je Ziel: Zehn passen unter die Zeilen zum Zeitalter
+const COLUMN: float = 328.0
+const FIELD: int = 11  ## so weit reicht das dunkle Feld einer Spalte links und rechts über sie hinaus
+const GAP: int = 27  ## zwischen den Spalten: So stehen die Felder genau da, wo sie auf den anderen drei Seiten stehen
+const ROW: float = 37.0  ## je Ziel: Zehn passen unter die Zeilen zum Zeitalter
+const LOOSE_ROW: float = 43.0  ## … und so hoch in der Steinzeit, die keine hat
 const BOX := Vector2(24, 24)  ## Kästchen für den Haken
 
 var _village: Village
@@ -35,7 +37,10 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 	_news = VBoxContainer.new()
 	_news.add_theme_constant_override("separation", 0)
 	_frame.body.add_child(_news)
+	_frame.body.add_theme_constant_override("separation", 5)  # sonst passen zehn Ziele mit den Zeilen zum Zeitalter nicht darunter
 	var groups: HBoxContainer = _add_row(_frame.body)
+	groups.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	groups.add_theme_constant_override("separation", GAP - 2 * FIELD)
 	var columns: Dictionary[String, VBoxContainer] = {}
 	for id: String in goals:
 		if goals[id].get("enemy", false) and village.enemies.is_empty():
@@ -47,8 +52,13 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 		if not columns.has(group):
 			columns[group] = VBoxContainer.new()
 			columns[group].custom_minimum_size.x = COLUMN
+			columns[group].size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			columns[group].add_theme_constant_override("separation", 0)
-			groups.add_child(columns[group])
+			var field := PanelContainer.new()
+			field.theme_type_variation = &"Slot"
+			field.custom_minimum_size.x = COLUMN + 2 * FIELD
+			groups.add_child(field)
+			field.add_child(columns[group])
 			_add_text(columns[group], &"ColumnLabel").text = group
 		_add_goal(columns[group], id)
 	village.changed.connect(_refresh)
@@ -57,7 +67,8 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 
 func open() -> void:
 	visible = true
-	_frame.show_help("Esc: schließen")
+	_frame.show_help("{release_mouse}: schließen")
+	_frame.foot.custom_minimum_size.y = ResearchTree.EXPLAIN  # sonst springt „Zurück“ beim Wechsel der Reiter
 	_refresh()
 
 
@@ -68,7 +79,6 @@ func close() -> void:
 ## Kästchen, Name, Stand und Punkte, darunter leise, was zu tun ist.
 func _add_goal(column: VBoxContainer, id: String) -> void:
 	var row := HBoxContainer.new()
-	row.custom_minimum_size.y = ROW
 	row.add_theme_constant_override("separation", 8)
 	column.add_child(row)
 	var box := Panel.new()
@@ -83,17 +93,19 @@ func _add_goal(column: VBoxContainer, id: String) -> void:
 	var lines := VBoxContainer.new()
 	lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	lines.alignment = BoxContainer.ALIGNMENT_CENTER
-	lines.add_theme_constant_override("separation", -2)
+	lines.add_theme_constant_override("separation", -4)
 	row.add_child(lines)
 	var first := HBoxContainer.new()
 	lines.add_child(first)
 	var title: Label = _add_text(first, &"")
 	title.text = _goals[id]["name"]
+	title.add_theme_font_size_override("font_size", 16)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_counts[id] = _add_text(first, &"HelpLabel")
 	first.add_child(WindowFrame.image(load("res://assets/ui/points.png"), 16.0))
 	_points[id] = _add_text(first, &"")
 	_points[id].text = "+%d" % ceili(float(_goals[id]["points"]))  # aufgerundet wie bei der Gutschrift (Research.notice)
+	_points[id].add_theme_font_size_override("font_size", 16)
 	_points[id].custom_minimum_size.x = 34.0  # sonst stehen die Bilder davor nicht untereinander
 	_points[id].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_add_text(lines, &"HelpLabel").text = _goals[id]["description"]
@@ -132,6 +144,8 @@ func _show_news() -> void:
 		child.free()
 	var age: Dictionary = _village.research.age_data(_news_age)
 	_news.visible = age.has("news")
+	for check: TextureRect in _checks.values():
+		(check.get_parent().get_parent() as HBoxContainer).custom_minimum_size.y = ROW if _news.visible else LOOSE_ROW
 	if not _news.visible:
 		return
 	var head: Label = _add_text(_news, &"QuietLabel")

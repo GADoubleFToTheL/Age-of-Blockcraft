@@ -62,7 +62,7 @@ func _move(action: String, code: int) -> String:
 	await _press(MOUSE_BUTTON_LEFT, _key(action))
 	assert_str(_window._waiting).is_equal(action)
 	await _press(code)
-	return _window._hint.text
+	return _window._frame.foot.text
 
 
 ## Löst diese Taste die Eingabe aus?
@@ -114,7 +114,7 @@ func test_a_new_key_survives_the_restart() -> void:
 	assert_bool(_key("inventory").button_pressed).is_true()
 	assert_float(_key("research").modulate.a).is_less(1.0)
 	await _press(KEY_J)
-	assert_str(_window._hint.text).is_equal("Inventar liegt jetzt auf J.")
+	assert_str(_window._frame.foot.text).is_equal("Inventar liegt jetzt auf J.")
 	assert_str(_key("inventory").text).is_equal("J")
 	assert_bool(_key("inventory").button_pressed).is_false()
 	assert_float(_key("research").modulate.a).is_equal(1.0)
@@ -171,14 +171,14 @@ func test_clicks_while_a_key_waits() -> void:
 	assert_str(_window._waiting).is_equal("inventory")
 	await _press(MOUSE_BUTTON_LEFT, _key("research"))  # daneben: Ab jetzt wartet diese
 	assert_str(_window._waiting).is_equal("research")
-	await _press(MOUSE_BUTTON_LEFT, _window._tabs["graphics"])
+	await _press(MOUSE_BUTTON_LEFT, _window._frame.tabs["graphics"])
 	assert_str(_window._waiting + _window._shown).is_equal("graphics")
 	_window._show_page("controls")
 	assert_dict(Options._unsaved).is_empty()
 	await get_tree().process_frame
 	await _press(MOUSE_BUTTON_LEFT, _key("follow"))
 	await _press(MOUSE_BUTTON_LEFT, _key("follow"))
-	assert_str(_window._hint.text).is_equal("Folgen an/aus liegt jetzt auf der linken Maustaste, Abbauen und schlagen dafür auf F.")
+	assert_str(_window._frame.foot.text).is_equal("Folgen an/aus liegt jetzt auf der linken Maustaste, Abbauen und schlagen dafür auf F.")
 
 
 ## Alt+Tab, während eine Taste wartet: Alt war nicht gemeint. Allein gedrückt und losgelassen zählt es.
@@ -214,7 +214,7 @@ func test_reset_brings_all_keys_back() -> void:
 	Options.set_value("mouse", "invert", true)
 	var reset: Button = _window.find_children("*", "Button", true, false).filter(func(button: Button) -> bool: return button.text == "Vorgabe wiederherstellen")[0]
 	await _press(MOUSE_BUTTON_LEFT, reset)
-	assert_str(_window._hint.text).is_equal("Alle Tasten sind wieder wie am Anfang.")
+	assert_str(_window._frame.foot.text).is_equal("Alle Tasten sind wieder wie am Anfang.")
 	for action: String in _inputs():
 		assert_int(Controls.code_of(action)).is_equal(Controls.default_of(action))
 	assert_str(_key("inventory").text + _key("jump").text).is_equal("ILeertaste")
@@ -299,10 +299,10 @@ func test_the_running_game_follows() -> void:
 	for entry: Array in [[hud.research_tree, "H oder Esc"], [hud.magic_tree, "L oder Esc"], [hud.class_tree, "U oder Esc"], [hud.convert_window, "J oder Esc"],
 			[hud.enchant_window, "J oder Esc"], [hud.train_window, "J oder Esc"], [hud.stock_window, "J oder Esc"]]:
 		entry[0].open()
-		assert_bool(entry[0].find_children("*", "Label", true, false).any(func(line: Label) -> bool: return line.text.contains(entry[1]))) \
+		assert_bool(entry[0].find_children("*", "KeyText", true, false).any(func(line: KeyText) -> bool: return line.text.contains(entry[1]))) \
 			.override_failure_message("%s nennt nicht '%s'" % [entry[0].name, entry[1]]).is_true()
 		entry[0].close()
-	assert_str(hud.class_tree._keys["frost_ring"].text).is_equal("[M3]")
+	assert_str(hud.class_tree._keys["frost_ring"].text).is_equal("M3")
 	player._build_mode.active = true
 	player._build_mode._process(0.0)
 	assert_str(hud._hint.text).contains("– Strg: bauen, Z: drehen, P/Esc: abbrechen")

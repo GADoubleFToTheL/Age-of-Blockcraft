@@ -54,9 +54,14 @@ func _buttons() -> Array:
 	return _menu.find_children("*", "Button", true, false)
 
 
+## Was auf einem Knopf steht, bei einer Kachel ihr Name.
+func _name_on(button: Button) -> String:
+	return (button as PictureButton).title.text if button is PictureButton else button.text
+
+
 func _click(text: String) -> void:
 	for button: Button in _buttons():
-		if button.text == text:
+		if _name_on(button) == text:
 			button.pressed.emit()
 			return
 	fail("Diesen Knopf gibt es nicht: " + text)
@@ -74,7 +79,7 @@ func _press(code: Key) -> void:
 
 ## Echte Mausklicks auf die Mitte dieses Knopfs, alle in einem Bild.
 func _click_really(text: String, times: int = 1) -> void:
-	var at: Vector2 = _buttons().filter(func(button: Button) -> bool: return button.text == text)[0].get_global_rect().get_center()
+	var at: Vector2 = _buttons().filter(func(button: Button) -> bool: return _name_on(button) == text)[0].get_global_rect().get_center()
 	for i: int in 2 * times:
 		var event := InputEventMouseButton.new()
 		event.button_index = MOUSE_BUTTON_LEFT
@@ -138,7 +143,7 @@ func test_a_double_click_stops_at_the_new_page() -> void:
 	await _look()
 	await _click_really("Normal", 2)
 	var grade: Button = _buttons()[0]
-	assert_array([_menu._panel.title.text, grade.text, grade.disabled]).is_equal(["Schwierigkeitsgrad", "Leicht", false])
+	assert_array([_menu._panel.title.text, _name_on(grade), grade.disabled]).is_equal(["Schwierigkeitsgrad", "Leicht", false])
 	for i: int in 3:
 		await _click_really("Leicht")  # gezeichnet ist sie jetzt, aber noch keine 0,4 Sekunden lang
 	assert_str(_menu._panel.title.text).is_equal("Schwierigkeitsgrad")
@@ -168,7 +173,7 @@ func test_continue_takes_the_newest_save_that_loads() -> void:
 	SaveGame.write(3, HEADER.merged({"saved_at": "03.01.2027 08:00", "mode": "gone"}, true), {"wood": 3})
 	_open()
 	assert_array(_texts().map(func(text: String) -> String: return text.replace("\u00a0", " "))).contains([
-		"Normal · Gegner: Mittel · Magier, Stufe 3\n1 min · 02.01.2027 08:00", "Platz 3: Der letzte Spielstand lädt nicht. Mehr unter „Spielstände“."])
+		"Magier, Stufe 3", "Normal · Gegner: Mittel · 1 min · 02.01.2027 08:00", "Platz 3: Der letzte Spielstand lädt nicht. Mehr unter „Spielstände“."])
 	var first: Button = _buttons()[0]
 	assert_array([first.text, first.theme_type_variation, _buttons()[1].theme_type_variation]).is_equal(["Weiterspielen", &"MainButton", &"BigButton"])
 	first.pressed.emit()
@@ -201,7 +206,7 @@ func test_the_line_under_continue_breaks_between_two_facts() -> void:
 				var text: String = MainMenu.save_text(HEADER.merged({"mode": mode_id, "class": class_id, "difficulty": grade, "level": 8, "play_time": 99999.0}, true),
 					_menu._modes, _menu._classes, _menu._difficulties)
 				var lines: PackedStringArray = _menu._in_lines(text).split("\n")
-				assert_int(lines.size()).override_failure_message(text).is_between(2, 3)
+				assert_int(lines.size()).override_failure_message(text).is_equal(2)
 				assert_str(" · ".join(lines)).is_equal(text)
 
 
@@ -338,7 +343,7 @@ func test_deleting_empties_the_slot_and_keeps_every_file() -> void:
 			_click(answer)
 		assert_bool(_files() == before).is_equal(answer != "Ja, löschen")
 	assert_array(before.keys()).contains(["slot_2.sav", "slot_2.sav.tmp", "slot_2_previous.sav", "slot_2_other_game.sav"])
-	assert_str(_menu._status.text).is_equal("Platz 2 ist jetzt leer.")
+	assert_str(_menu._panel.foot.text).is_equal("Platz 2 ist jetzt leer.")
 	for i: int in 2:
 		assert_bool(SaveGame.exists(2)).is_false()
 	var after: Dictionary = _files()
@@ -357,7 +362,7 @@ func test_deleting_only_takes_what_was_shown() -> void:
 	_menu._show_delete(1)
 	SaveGame.write(1, HEADER.merged({"play_time": 120.0}, true), {"wood": 2})
 	_click("Ja, löschen")
-	assert_array([_menu._status.text, SaveGame.read(1).get("wood")]).is_equal([MainMenu.CHANGED, 2])
+	assert_array([_menu._panel.foot.text, SaveGame.read(1).get("wood")]).is_equal([MainMenu.CHANGED, 2])
 	_menu._show_delete(1)
 	var number: int = 1
 	while FileAccess.file_exists(SaveGame.kept_path(1, number)):
@@ -365,4 +370,4 @@ func test_deleting_only_takes_what_was_shown() -> void:
 	DirAccess.make_dir_absolute(SaveGame.kept_path(1, number))  # so scheitert das Umbenennen
 	_click("Ja, löschen")
 	DirAccess.remove_absolute(SaveGame.kept_path(1, number))
-	assert_array([_menu._status.text, SaveGame.read(1).get("wood")]).is_equal([MainMenu.FAILED, 2])
+	assert_array([_menu._panel.foot.text, SaveGame.read(1).get("wood")]).is_equal([MainMenu.FAILED, 2])

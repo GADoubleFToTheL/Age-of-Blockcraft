@@ -334,7 +334,7 @@ func test_every_page_of_the_menu_fits_the_smallest_screen(language: String, _tes
 	Program.crash_report = "user://berichte/bericht.log"
 	assert_vector(get_window().min_size).is_equal(MainMenu.SMALLEST_WINDOW)
 	menu._show_home()  # jetzt mit dem Hinweis
-	assert_int(menu.find_children("*", "Button", true, false).size()).is_equal(7)
+	assert_int(menu._home.find_children("*", "Button", true, false).size()).is_equal(7)
 	await _check_home(menu)
 	var hint: Label = menu._home.find_children("*", "Label", true, false).filter(func(label: Label) -> bool: return label.text.contains("in einem Bericht"))[0]
 	hint.text = "Der Bericht vom letzten Mal: bericht.log"  # wie nach „Bericht-Ordner öffnen“: Die Tafel wird so klein wie ihr Text
@@ -346,7 +346,7 @@ func test_every_page_of_the_menu_fits_the_smallest_screen(language: String, _tes
 	SaveGame._sound.clear()
 	menu._show_slots("Alle drei Plätze sind belegt. Wähle, wohin das neue Spiel soll.")
 	menu._say(MainMenu.CHANGED)
-	assert_int(menu.find_children("*", "Button", true, false).size()).is_equal(3 * 4 + 1)
+	assert_int(menu._page.find_children("*", "Button", true, false).size()).is_equal(3 * 4)
 	await _check(menu, "")
 	menu._show_delete(1)
 	await _check(menu, "")
@@ -377,7 +377,7 @@ func test_every_page_of_the_menu_fits_the_smallest_screen(language: String, _tes
 	var question := OverwriteWindow.new()
 	_screen.add_child(auto_free(question))
 	question._build(header.merged({"game": 3}), true, true)
-	assert_int(question.find_children("*", "Label", true, false).size()).is_equal(6)
+	assert_int(question._frame.body.get_child_count()).is_equal(5)  # Text, zwei Karten, was verschwindet
 	await _check(question, "")
 	GameSession.slot = 0
 	for file: String in DirAccess.get_files_at(SaveGame.dir):
@@ -420,18 +420,18 @@ func test_the_start_screen_works_without_a_mouse() -> void:
 	add_child(menu)
 	var chosen := func(ignore_hidden: bool) -> String:
 		var button := get_viewport().gui_get_focus_owner() as Button
-		return button.text if button != null and button.has_focus(ignore_hidden) else ""
+		return "" if button == null or not button.has_focus(ignore_hidden) else button.title.text if button is PictureButton else button.text
 	assert_array([chosen.call(false), chosen.call(true)]).is_equal(["Neues Spiel", ""])
 	for step: Array in [[KEY_DOWN, "Spielstände"], [KEY_DOWN, "Einstellungen"], [KEY_ENTER, "Allgemein"],
-			[KEY_RIGHT, "Grafik"], [KEY_ENTER, "Grafik"], [KEY_ESCAPE, "Neues Spiel"], [KEY_ENTER, "Schnell"], [KEY_DOWN, "Normal"],
-			[KEY_ENTER, "Leicht"], [KEY_ENTER, "Magier"], [KEY_RIGHT, "Heiler"], [KEY_ESCAPE, "Leicht"]]:
+			[KEY_RIGHT, "Grafik"], [KEY_ENTER, "Grafik"], [KEY_ESCAPE, "Neues Spiel"], [KEY_ENTER, "Normal"], [KEY_RIGHT, "Lang"],
+			[KEY_ENTER, "Mittel"], [KEY_LEFT, "Leicht"], [KEY_ENTER, "Magier"], [KEY_RIGHT, "Heiler"], [KEY_ESCAPE, "Mittel"]]:
 		await _tap(step[0])
 		assert_str(chosen.call(true)).override_failure_message("Nach %s: „%s“ statt „%s“" % [
 			OS.get_keycode_string(step[0]), chosen.call(true), step[1]]).is_equal(step[1])
 	SaveGame.dir = "user://saves"
 
 
-## Unter den Modi liegt das Feld „Zahl der Welt“: Dort tippt man gleich los, Pfeile führen hindurch, Enter zurück zu den Modi und Esc eine Seite zurück.
+## Unter den Modi liegt das Feld „Zahl der Welt“: Dort tippt man gleich los, Pfeile führen hindurch, Enter zum empfohlenen Modus und Esc eine Seite zurück.
 func test_the_number_of_the_world_works_without_a_mouse() -> void:
 	SaveGame.dir = "user://test_saves_none"
 	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
@@ -439,18 +439,17 @@ func test_the_number_of_the_world_works_without_a_mouse() -> void:
 	menu._show_modes(1)
 	var field := menu.find_child("WorldNumber", true, false) as LineEdit
 	for keys: Array in [[KEY_4, KEY_X, KEY_2, KEY_SPACE, KEY_ENTER], [KEY_7, KEY_ESCAPE]]:
-		for i: int in menu._modes.size():
-			await _tap(KEY_DOWN)
+		await _tap(KEY_DOWN)
 		assert_bool(field.has_focus()).is_true()
-		for step: Array in [[KEY_DOWN, "Zurück"], [KEY_UP, ""], [KEY_UP, menu._modes.values()[-1]["name"]], [KEY_DOWN, ""]]:
+		for step: Array in [[KEY_DOWN, "Zurück"], [KEY_UP, ""], [KEY_UP, "Schnell"], [KEY_DOWN, ""]]:
 			await _tap(step[0])
 			var focus: Control = get_viewport().gui_get_focus_owner()
-			assert_str("" if focus == field else (focus as Button).text).is_equal(step[1])
+			assert_str("" if focus == field else focus.title.text if focus is PictureButton else (focus as Button).text).is_equal(step[1])
 		for key: Key in keys:
 			await _tap(key)
 		if keys.has(KEY_ENTER):
 			assert_str(field.text).is_equal("42")
-			assert_str((get_viewport().gui_get_focus_owner() as Button).text).is_equal("Schnell")
+			assert_str((get_viewport().gui_get_focus_owner() as PictureButton).title.text).is_equal("Normal")
 	assert_str(menu._number).is_equal("7")  # wer wiederkommt, tippt eine neue
 	assert_bool(menu._home.visible).is_true()
 	SaveGame.dir = "user://saves"

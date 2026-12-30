@@ -258,7 +258,7 @@ func test_every_recipe_is_in_sight_and_each_group_has_its_own_rows(language: Str
 		assert_bool(window._frame.get_global_rect().encloses(rect)).override_failure_message("Rezept %s liegt außerhalb: %s" % [id, rect]).is_true()
 		assert_str(row_of.get_or_add(rect.position.y, recipes[id]["group"])).is_equal(recipes[id]["group"])
 	assert_int(row_of.size()).is_greater_equal(6)
-	assert_float(window._frame.size.x).is_equal(764.0)  # breiter verdeckt es den Kasten „Nächster Schritt“
+	assert_float(window._frame.size.x).is_equal(780.0)  # breiter verdeckt es den Kasten „Nächster Schritt“
 	# Kein Text ist höher als das Raster daneben, sonst springt das Fenster beim Zeigen.
 	var height: float = window._frame.size.y
 	for station: String in ["", "workbench", "smithy"]:

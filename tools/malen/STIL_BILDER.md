@@ -43,6 +43,10 @@ Heilergrün auf Grün, Gelb auf Bernstein, Rosa auf Rot: Motiv fast weiß im Ker
 **Verbesserungen im Klassenbaum** zeigen ein eigenes Ding, nie das Bild der Fähigkeit noch einmal, auch nicht mit Pfeil oder Plus. Sie nehmen Feld und Lichtfarbe der Fähigkeit und sagen, was dazukommt: länger = Stundenglas, Laterne, Sonnenuhr;
 weiter = Wellen, heulender Wolf, großer Hieb; mehr = drei Fässer, sieben Pfeile. Jede Klasse bleibt bei ihrer Art von Dingen: Magier Feuer, Eis und Fels, Heiler Blatt, Wasser und Licht, Krieger Tiere und Waffen, Baumeister Werkzeug und Gerät, Schütze Vögel, Pfeile und Wetter.
 Tiere (Wolf, Hase, Schwalbe, Kopf der Schildkröte) mit gezeichnetem Umriss und `relief()` wölben: Aus Kugeln gebaut sehen sie aus wie Spielzeug.
+Geht es um einen Gegenstand oder die Energie, liegt sein fertiges Bild (`aus()`) oder der Blitz auf demselben Feld in der Farbe der Klasse, dazu genau ein Zeichen, was sich ändert: Funken = heißer, Schlagstriche =
+härter, Sicheln = schneller, Glanz = hält länger, Wellen = weiter, Plus = mehr, Stern = Meister. Beim Blitz sagt das Drumherum, wem er gehört: Kristallkugel (Magier), Blätter (Heiler), Wind (Krieger), zwei weitere Blitze
+(Baumeister). Kein Kästchen im Klassenbaum zeigt ein nacktes Bild ohne Feld.
+In der Forschung ist es umgekehrt, dort hat keines ein Feld: `FREI` in `faehigkeiten.py` legt das Motiv einer Fähigkeit nur mit seinem dunklen Saum nach `assets/icons/techs/`.
 
 ## Runensteine
 Verzauberungen (`verzauberungen.py`) sind Steine ohne Feld: grauer Stein wie am Runentisch, darin eine leuchtende Einlage aus geraden Stücken mit dunklem Rand. Gleich ist der Stein, verschieden sind Einlage, Steinkante und Licht (Türkis, Grün, Violett, Glutrot).

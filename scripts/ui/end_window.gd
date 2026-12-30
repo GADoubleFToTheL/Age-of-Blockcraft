@@ -15,37 +15,37 @@ var _note: Label
 var _again: Button  ## „Noch eine Partie“ …
 var _again_line: Label  ## … und in welchem Modus auf welchem Grad
 var _to_menu: Button
+var _frame: WindowFrame
 
 
 func _ready() -> void:
 	visible = false
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var frame: WindowFrame = WindowFrame.open_in(self, "")  # ohne Tuch: „Gewonnen!“ steht groß in der Mitte
-	frame.custom_minimum_size.x = WIDTH
-	frame.body.add_theme_constant_override("separation", 16)
-	_title = _add_line(frame.body, &"TitleLabel")
+	_frame = WindowFrame.open_in(self, "")  # ohne Tuch: „Gewonnen!“ steht groß in der Mitte
+	_frame.custom_minimum_size.x = WIDTH
+	_frame.body.add_theme_constant_override("separation", 16)
+	_title = _add_line(_frame.body, &"TitleLabel")
 	_title.add_theme_font_size_override("font_size", 52)
-	_text = _add_line(frame.body, &"")
+	_text = _add_line(_frame.body, &"")
 	var summary := HBoxContainer.new()
 	summary.add_theme_constant_override("separation", 40)
-	frame.body.add_child(summary)
+	_frame.body.add_child(summary)
 	for side: int in 2:
 		var column := GridContainer.new()
 		column.columns = 2
 		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		summary.add_child(column)
 		_columns.append(column)
-	_note = _add_line(frame.body, &"QuietLabel")
+	_note = _add_line(_frame.body, &"QuietLabel")
 	var pair := VBoxContainer.new()
 	pair.add_theme_constant_override("separation", 0)
-	frame.body.add_child(pair)
+	_frame.body.add_child(pair)
 	_again = _add_button(pair, "again")
 	_again.theme_type_variation = &"MainButton"
 	_again_line = _add_line(pair, &"QuietLabel")
-	_to_menu = _add_button(frame.body, "menu")
-	frame.show_help("Esc: weiterspielen")
-	frame.foot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_to_menu = _add_button(_frame.body, "menu")
+	_frame.show_help("{release_mouse}: weiterspielen", "Weiterspielen")
 
 
 ## result: "won" oder "lost" (GameMode.outcome); text: ein Satz, warum; rows: linke und rechte Spalte der Bilanz, je Zeile [Name, Wert];
@@ -78,7 +78,7 @@ func show_result(result: String, text: String, rows: Array, note: String, again:
 ## Der Sieg fällt mitten im Kampf: Wie im OverwriteWindow soll der nächste Klick daraus noch keine Antwort sein.
 func open() -> void:
 	visible = true
-	for button: Button in [_again, _to_menu]:
+	for button: Button in [_again, _to_menu, _frame.back]:
 		button.disabled = true
 		get_tree().create_timer(OverwriteWindow.lock_seconds).timeout.connect(button.set_disabled.bind(false))
 
@@ -100,7 +100,6 @@ func _add_button(box: VBoxContainer, action: String) -> Button:
 	button.theme_type_variation = &"BigButton"
 	button.custom_minimum_size = BUTTON
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	button.focus_mode = Control.FOCUS_NONE  # sonst löst die Leertaste (Springen) den Knopf aus
 	button.pressed.connect(menu_requested.emit.bind(action))
 	box.add_child(button)
 	return button

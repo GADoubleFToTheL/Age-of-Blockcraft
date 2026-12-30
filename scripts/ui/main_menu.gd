@@ -7,13 +7,18 @@ extends Control
 const WORLD_SCENE: String = "res://scenes/world.tscn"
 const SMALLEST_WINDOW := Vector2i(960, 540)  ## dort ist die Schrift noch 12 Bildpunkte hoch
 const DIMMED: float = 0.45  ## so hell ist das Dorf hinter dem Ladebild noch
-const CARD_SIZE := Vector2i(190, 190)  ## Bild einer Klasse; fünf nebeneinander passen in die kleinste Bildbreite
 const LICENSES: Dictionary[String, String] = {"de": "res://assets/lizenzen.txt", "en": "res://assets/texte/lizenzen_en.txt"}
 const LEFT: float = 56.0  ## dort beginnen Schriftzug und Knöpfe der ersten Seite
-const LETTERING := Vector2(520, 96)  ## größer wird der Schriftzug nicht
-const BUTTON := Vector2(320, 44)
+const LETTERING := Vector2(440, 96)  ## größer wird der Schriftzug nicht
+const BUTTON := Vector2(440, 44)  ## so breit wie Schriftzug und Zierseil
+const PORTRAIT: float = 44.0  ## Bild der Klasse unter „Weiterspielen“ …
+const ABOUT_GAP: float = 10.0  ## … und so weit daneben, was in dem Stand steckt
 const FRESH: int = 400  ## Millisekunden: So lange nimmt eine eben aufgegangene Seite keinen Klick an, sonst trifft sie der zweite eines Doppelklicks
-const CHOICE_WIDTH: float = 230.0  ## linke Spalte der Seiten mit Spielmodus und Schwierigkeitsgrad
+const MODE_PICTURE := Vector2(184, 104)  ## Bild eines Spielmodus; fünf Kacheln passen in die kleinste Bildbreite
+const GRADE_PICTURE := Vector2(300, 169)  ## … eines Schwierigkeitsgrads
+const CLASS_PICTURE := Vector2(184, 196)  ## … einer Klasse
+const CARD_WIDTH: float = 968.0  ## Karte eines Speicherplatzes mit drei Knöpfen
+const QUESTION_WIDTH: float = 640.0  ## … ohne Knöpfe, in der Frage vor dem Löschen und Überschreiben
 const FAILED: String = "Das hat nicht geklappt. Starte den PC neu und versuch es noch einmal."
 const CHANGED: String = "Auf dem Platz hat sich gerade etwas geändert. Oben steht, was jetzt da ist."
 
@@ -27,7 +32,6 @@ var _stage: MenuStage  ## das Dorf dahinter, es bewegt sich nur auf der ersten S
 var _home := Control.new()  ## die erste Seite
 var _panel: WindowFrame  ## alle anderen …
 var _page := VBoxContainer.new()  ## … und ihr Inhalt
-var _status: Label
 var _back: Callable  ## dorthin führen „Zurück“ und Esc; leer auf der ersten Seite
 var _came_from: Callable = _show_home  ## von dort kam, wer gerade ein neues Spiel anlegt oder eine Klasse nachholt: erste Seite oder Liste
 var _number: String = ""  ## „Zahl der Welt“, wie sie im Feld steht: Sie bleibt beim Blättern stehen
@@ -43,7 +47,6 @@ func _ready() -> void:
 	Options.start(get_tree())
 	get_tree().auto_accept_quit = false  # siehe _notification
 	get_window().min_size = SMALLEST_WINDOW
-	get_viewport().size_changed.connect(_fit_stages)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE  # aus dem Spiel kommend ist die Maus noch gefangen
 	Sounds.start_music()
 	Sounds.surround("")
@@ -61,11 +64,9 @@ func _ready() -> void:
 	_home.hide()
 	add_child(_home)
 	_panel = WindowFrame.open_in(self, "")
+	_panel.keeps_choice = true
 	_page.add_theme_constant_override("separation", 10)
 	_panel.body.add_child(_page)
-	_status = Label.new()
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_panel.body.add_child(_status)
 	_home.visibility_changed.connect(func() -> void:  # auch durch die Einstellungen
 		var open: bool = _home.is_visible_in_tree()
 		if _stage != null:
@@ -94,7 +95,8 @@ func _read_data() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	_keys = not event is InputEventMouse
+	if not event is InputEventAction:  # die kommt vom Kreuz oder von „Zurück“ (WindowFrame), nicht von einer Taste
+		_keys = not event is InputEventMouse
 	if event is InputEventMouseButton and event.is_pressed() and (_unseen > 0 or Time.get_ticks_msec() < _open_from):
 		get_viewport().set_input_as_handled()
 
@@ -106,10 +108,13 @@ func _process(_delta: float) -> void:
 		_open_from = Time.get_ticks_msec() + FRESH
 
 
-## Eine neue Seite ist da: Ab ihrem ersten Knopf gehen Pfeiltasten und Enter.
+## Eine neue Seite ist da: Ab ihrem blauen Knopf oder der empfohlenen Wahl, sonst ab dem ersten, gehen Pfeiltasten und Enter. Hat sie
+## keinen, ist „Zurück“ gewählt.
 func _focus_first(page: Node) -> void:
 	_unseen = 2
-	(page.find_children("*", "Button", true, false)[0] as Button).grab_focus(not _keys)
+	var buttons: Array = page.find_children("*", "Button", true, false) + [_panel.back]
+	var best: Array = buttons.filter(func(button: Button) -> bool: return button.theme_type_variation == &"BlueButton" or button.has_node("Recommended"))
+	((best + buttons)[0] as Button).grab_focus(not _keys)
 
 
 ## Esc führt dorthin, wohin auch „Zurück“ führt. Die Einstellungen schließen sich selbst. Lange Texte rollen mit Pfeilen, Bild auf und ab,
@@ -167,31 +172,16 @@ func _notification(what: int) -> void:
 		Program.quit(get_tree())
 
 
-## Zeile eines Speicherplatzes, z. B. „Platz 1 – Normal · Gegner: Mittel · Magier, Stufe 3 · 42 min · 17.12.2026 14:03“.
-## problem: warum er nicht geladen werden kann (SaveGame.problem), leer = er kann.
-static func slot_text(slot: int, header: Dictionary, modes: Dictionary, problem: String, classes: Dictionary = {},
-		difficulties: Dictionary = {}) -> String:
-	if problem == SaveGame.NO_SAVE:
-		return GameData.say("Platz %d – leer") % slot
-	return GameData.say("Platz %d – %s") % [slot, save_text(header, modes, classes, difficulties, problem)]
-
-
 ## Stehen zwei Stände desselben Spiels da: In welchem fehlt etwas, seit eine ältere Fassung ihn geladen hat (World._branch)?
 static func _incomplete(header: Dictionary, beside: Dictionary) -> String:
 	return GameData.say(" · unvollständig") if header.get("branch", 0) != 0 and header["game"] == beside.get("game") else ""
 
 
-## Was in einem Spielstand steckt oder warum er nicht lädt: die Zeile oben ohne den Platz.
+## Was in einem Spielstand steckt oder warum er nicht lädt, in einer Zeile: „Normal · Gegner: Mittel · Magier, Stufe 3 · 42 min · 17.12.2026 14:03“.
 static func save_text(header: Dictionary, modes: Dictionary, classes: Dictionary, difficulties: Dictionary, problem: String = "") -> String:
 	if not problem.is_empty():
 		return GameData.say("nicht ladbar: %s") % GameData.say(problem)
-	var mode: Dictionary = modes[header["mode"]]
-	var difficulty: Dictionary = difficulties.get(header.get("difficulty", GameSession.DEFAULT_DIFFICULTY), {}) if _has_enemy(mode) else {}
-	var hero: Dictionary = classes.get(header.get("class", ""), {})
-	return "%s%s%s · %s · %s" % [String(mode.get("name", header["mode"])),
-		"" if difficulty.is_empty() else GameData.say(" · Gegner: %s") % String(difficulty.get("name", "?")),
-		"" if hero.is_empty() else GameData.say(" · %s, Stufe %d") % [String(hero.get("name", "?")), int(header.get("level", 1))],
-		SaveGame.play_time_text(float(header.get("play_time", 0.0))), GameData.dated(String(header.get("saved_at", "")))]
+	return " · ".join(Array(SaveCard.facts(header, modes, classes, difficulties)).filter(func(part: String) -> bool: return not part.is_empty()))
 
 
 ## Was der Startbildschirm hier nicht mehr zeigt, sobald dieses Spiel gespeichert ist (game: seine Kopfdaten, {} = ein neues): eine
@@ -253,16 +243,26 @@ func _show_home() -> void:
 	var slot: int = _newest()
 	if slot > 0:
 		var header: Dictionary = SaveGame.read_header(slot)
-		var pair := VBoxContainer.new()  # die Zeile steht dicht unter ihrem Knopf, aber nicht unter dessen goldenem Rand
+		var pair := VBoxContainer.new()  # was darin steckt, steht dicht unter dem Knopf, aber nicht unter dessen goldenem Rand
 		pair.add_theme_constant_override("separation", 4)
 		column.add_child(pair)
 		_add_home_button(pair, "Weiterspielen", _play.bind(slot, SaveGame.LAST, header))
-		_add_note(pair, _in_lines(save_text(header, _modes, _classes, _difficulties)), WindowFrame.QUIET)
+		var facts: PackedStringArray = SaveCard.facts(header, _modes, _classes, _difficulties)
+		var about := HBoxContainer.new()
+		about.add_theme_constant_override("separation", int(ABOUT_GAP))
+		pair.add_child(about)
+		var lines := VBoxContainer.new()
+		lines.add_theme_constant_override("separation", 0)
+		if not facts[1].is_empty():  # ein Stand von früher hat keine Klasse
+			about.add_child(WindowFrame.image(ItemSlot.icon_of(_classes[header["class"]]), PORTRAIT))
+			_add_note(lines, facts[1], WindowFrame.TEXT)
+		about.add_child(lines)
+		_add_note(lines, _in_lines(" · ".join([facts[0], facts[2], facts[3]])), WindowFrame.QUIET)
 	_add_home_button(column, "Neues Spiel", _new_game)
 	_add_home_button(column, "Spielstände", _show_slots)
 	_add_home_button(column, "Einstellungen", func() -> void:
 		SettingsWindow.open_over(self, _home)
-		_focus_first(get_child(-1)))
+		_focus_first((get_child(-1) as SettingsWindow)._frame.head))
 	_add_home_button(column, "Mitwirkende und Lizenzen", _show_credits)
 	_add_home_button(column, "Beenden", func() -> void: Program.quit(get_tree()))
 	(column.find_children("*", "Button", true, false)[0] as Button).theme_type_variation = &"MainButton"
@@ -276,6 +276,7 @@ func _show_home() -> void:
 	var version := Label.new()
 	version.text = GameData.say("Version %s") % Program.shown_version()
 	version.theme_type_variation = &"HudLabel"
+	version.add_theme_font_size_override("font_size", 13)
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	corner.add_child(version)
 	corner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
@@ -291,13 +292,14 @@ func _add_home_button(column: Control, text: String, action: Callable) -> void:
 	button.custom_minimum_size = BUTTON
 
 
-## So breit wie ein Knopf und nur zwischen zwei Angaben umbrochen, dort ohne den Punkt: Sonst stünde „42“ über „min“ oder ein „·“ am Ende.
+## So breit, dass es neben das Bild der Klasse passt, und nur zwischen zwei Angaben umbrochen, dort ohne den Punkt: Sonst stünde „42“ über
+## „min“ oder ein „·“ am Ende.
 func _in_lines(text: String) -> String:
 	var lines: PackedStringArray = [""]
 	for part: String in text.split(" · "):
 		var longer: String = part if lines[-1].is_empty() else lines[-1] + " · " + part
 		if get_theme_font("font", "QuietLabel").get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1,
-				get_theme_font_size("font_size", "QuietLabel")).x <= BUTTON.x:
+				get_theme_font_size("font_size", "QuietLabel")).x <= BUTTON.x - PORTRAIT - ABOUT_GAP:
 			lines[-1] = longer
 		else:
 			lines.append(part)
@@ -311,7 +313,7 @@ func _add_note(column: Control, text: String, color: Color) -> void:
 	note.theme_type_variation = &"QuietLabel"
 	note.add_theme_color_override("font_color", color)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.custom_minimum_size.x = BUTTON.x
+	note.custom_minimum_size.x = BUTTON.x - PORTRAIT - ABOUT_GAP
 	column.add_child(note)
 
 
@@ -423,15 +425,14 @@ func _open_page(title_text: String, back: Callable) -> void:
 	_home.hide()
 	_clear(_home)
 	_clear(_page)
+	_clear(_panel.actions)
+	_panel.back.theme_type_variation = &""
+	_panel.back.text = "Zurück"
+	_panel.back.focus_neighbor_top = NodePath()
 	_say("")
 	_panel.show_title(title_text)
+	_panel.cross.focus_mode = Control.FOCUS_ALL
 	_panel.show()
-
-
-## Schließt sie ab: der Knopf „Zurück“, und der erste Knopf der Seite ist gewählt.
-func _finish_page() -> void:
-	_add_wide_button(_page, "Zurück", _back)
-	_focus_first(_page)
 
 
 func _show_slots(hint: String = "") -> void:
@@ -440,25 +441,15 @@ func _show_slots(hint: String = "") -> void:
 	if not hint.is_empty():
 		_add_line(hint)
 	for slot: int in range(1, SaveGame.SLOTS + 1):
-		for line: Array in _lines_of(slot):
-			var which: int = line[1]
-			if which < 0:
-				_add_line(line[0], WindowFrame.MISSING)
-				continue
-			var row: HBoxContainer = _add_slot(line[0])
-			if line[2]:
-				_add_button(row, ["Weiterspielen", "Vorigen Stand laden", "Voriges Spiel laden"][which],
-					_play.bind(slot, which, SaveGame.read_header(slot, which)))
-			if which != SaveGame.OTHER_GAME:
-				_add_button(row, "Neues Spiel", _show_modes.bind(slot))
-				if SaveGame.exists(slot):
-					_add_button(row, "Löschen", _show_delete.bind(slot))
-	_finish_page()
+		_add_card(slot, CARD_WIDTH, "Neues Spiel" if not hint.is_empty() else "Weiterspielen")
+	_focus_first(_page)
 
 
-## Was auf einem Platz liegt, je Zeile: [Text, welcher Stand (-1 = nur eine Meldung), lädt er?].
-func _lines_of(slot: int) -> Array:
-	var lines: Array = []
+## Was auf einem Platz liegt. wanted: Aufschrift des Knopfs, der blau ist, weil der Spieler dafür hier ist; "" = eine Karte ohne Knöpfe.
+func _add_card(slot: int, width: float, wanted: String = "") -> void:
+	var card := SaveCard.new(_modes, _classes, _difficulties)
+	card.custom_minimum_size.x = width
+	_page.add_child(card)
 	var problem: String = SaveGame.slot_problem(slot, _block_names, _modes)
 	var which: int = SaveGame.LAST
 	if not problem.is_empty() and _shows_previous(slot, _block_names, _modes):
@@ -466,31 +457,26 @@ func _lines_of(slot: int) -> Array:
 		# Ein heiler letzter wird sonst zum vorigen Spiel (SaveGame.take). Liegt dort schon eins, bleibt nur seine Datei.
 		var gone: bool = problem != SaveGame.BROKEN \
 			and SaveGame.slot_problem(slot, _block_names, _modes, SaveGame.OTHER_GAME) != SaveGame.NO_SAVE
-		lines.append([GameData.say("Platz %d – %s. %s:") % [slot, GameData.say("Der letzte Spielstand ist beschädigt oder fehlt") \
-			if problem == SaveGame.BROKEN else GameData.say("Der letzte Spielstand ist nicht ladbar: %s") % GameData.say(problem),
-			GameData.say("Er steht nicht mehr hier, sobald du den vorigen lädst" if gone else "Der vorige ist noch da")], -1, false])
+		card.warn("%s. %s:" % [GameData.say("Der letzte Spielstand ist beschädigt oder fehlt") if problem == SaveGame.BROKEN \
+			else GameData.say("Der letzte Spielstand ist nicht ladbar: %s") % GameData.say(problem),
+			GameData.say("Er steht nicht mehr hier, sobald du den vorigen lädst" if gone else "Der vorige ist noch da")])
 		problem = ""
 	var header: Dictionary = SaveGame.read_header(slot, which)
 	var other: Dictionary = SaveGame.read_header(slot, SaveGame.OTHER_GAME)
-	lines.append([slot_text(slot, header, _modes, problem, _classes, _difficulties) + _incomplete(header, other), which, problem.is_empty()])
+	var loads: bool = problem.is_empty()
+	var row: HBoxContainer = card.add_save(GameData.say("Platz %d") % slot, header, problem, _incomplete(header, other))
+	if not wanted.is_empty():
+		if SaveGame.exists(slot):
+			SaveCard.add_button(row, "Löschen", _show_delete.bind(slot), &"QuietButton")
+		SaveCard.add_button(row, "Neues Spiel", _show_modes.bind(slot), &"BlueButton" if wanted == "Neues Spiel" else &"QuietButton" if loads else &"")
+		if loads:
+			SaveCard.add_button(row, "Weiterspielen" if which == SaveGame.LAST else "Vorigen Stand laden", _play.bind(slot, which, header),
+				&"BlueButton" if wanted == "Weiterspielen" else &"QuietButton")
 	problem = SaveGame.slot_problem(slot, _block_names, _modes, SaveGame.OTHER_GAME)
 	if problem != SaveGame.NO_SAVE:
-		lines.append([GameData.say("Platz %d, voriges Spiel – %s") % [slot, save_text(other, _modes, _classes, _difficulties, problem) + _incomplete(other, header)],
-			SaveGame.OTHER_GAME, problem.is_empty()])
-	return lines
-
-
-## Zeile eines Stands: links der Text, rechts ist Platz für Knöpfe.
-func _add_slot(text: String) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	_page.add_child(row)
-	var label := Label.new()
-	label.text = text
-	label.custom_minimum_size.x = 420
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(label)
-	return row
+		row = card.add_save("Voriges Spiel", other, problem, _incomplete(other, header), true)
+		if not wanted.is_empty() and problem.is_empty():
+			SaveCard.add_button(row, "Voriges Spiel laden", _play.bind(slot, SaveGame.OTHER_GAME, other), &"QuietButton")
 
 
 ## Lädt einen Stand des Platzes, so wie er dastand (header): Ein zweites Fenster kann den Platz inzwischen geändert haben. Der vorige
@@ -512,11 +498,9 @@ func _play(slot: int, which: int, header: Dictionary) -> void:
 ## Die Rückfrage vor dem Löschen, mit allem, was auf dem Platz liegt.
 func _show_delete(slot: int) -> void:
 	_open_page(GameData.say("Platz %d löschen?") % slot, _show_slots)
-	for line: Array in _lines_of(slot):
-		_add_line(line[0])
-	_add_line("Danach ist der Platz leer. Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen,\ndas Spiel zeigt sie nur nicht mehr.")
-	_add_wide_button(_page, "Nein, behalten", _show_slots)
-	_add_wide_button(_page, "Ja, löschen", _delete.bind(slot, _headers(slot)))
+	_add_card(slot, QUESTION_WIDTH)
+	_add_line("Danach ist der Platz leer. Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen, das Spiel zeigt sie nur nicht mehr.")
+	_panel.ask("Ja, löschen", "Nein, behalten").pressed.connect(_delete.bind(slot, _headers(slot)))
 	_focus_first(_page)
 
 
@@ -534,11 +518,12 @@ static func _headers(slot: int) -> Array:
 
 func _show_credits() -> void:
 	_open_page("Mitwirkende und Lizenzen", _show_home)
+	_panel.cross.focus_mode = Control.FOCUS_NONE  # sonst führt „hoch“ von „Zurück“ dorthin, statt den Text zu rollen
 	var text := RichTextLabel.new()
 	text.threaded = true  # es sind über 2000 Zeilen
 	text.bbcode_enabled = true  # nur für die Überschriften; eckige Klammern im Wortlaut der Lizenzen bleiben Klammern
 	text.text = RegEx.create_from_string("(?m)^=== (.+) ===$").sub(FileAccess.get_file_as_string(LICENSES[Options.language_of(_language)])
-		.replace("[", "[lb]"), "[b]$1[/b]", true)
+		.replace("[", "[lb]"), "[b]$1[/b]", true) + "\n"  # die letzte Zeile bleibt über dem Verlauf
 	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # der ganze Text wäre sonst ein Schlüssel
 	text.custom_minimum_size = Vector2(910, 430)
 	text.add_theme_font_size_override("normal_font_size", 14)
@@ -546,24 +531,39 @@ func _show_credits() -> void:
 	text.add_theme_font_override("bold_font", get_theme_font("font", "TitleLabel"))
 	text.add_theme_color_override("default_color", WindowFrame.TEXT)
 	_page.add_child(text)
-	_finish_page()
+	var end := TextureRect.new()  # unten läuft der Text aus, statt mitten durch eine Zeile geschnitten zu sein
+	var fade := GradientTexture2D.new()
+	fade.gradient = Gradient.new()
+	fade.gradient.offsets = [0.0, 0.6]  # ganz unten ist nichts mehr zu sehen, auch kein Rest einer Zeile
+	fade.gradient.colors = [Color(WindowFrame.GROUND, 0.0), WindowFrame.GROUND]
+	fade.fill_to = Vector2(0.0, 1.0)
+	end.texture = fade
+	end.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_child(end)
+	end.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	end.offset_top = -36.0
+	end.offset_right = -14.0  # neben dem Rollbalken
+	_focus_first(_page)
 
 
-## Die Zeile ganz unten; leer nimmt sie keinen Platz weg.
+## Unten links: eine Meldung oder, wenn es nichts zu melden gibt, leise die Hilfe.
 func _say(text: String) -> void:
-	_status.text = text
-	_status.visible = not text.is_empty()
+	_panel.show_help("{release_mouse}: zurück" if text.is_empty() else text, _panel.back.text)
+	_panel.foot.ink = WindowFrame.QUIET if text.is_empty() else WindowFrame.TEXT
 
 
 func _show_modes(slot: int) -> void:
 	_open_page("Spielmodus", _came_from)
 	_add_line(GameData.say("Neues Spiel auf Platz %d – wähle einen Spielmodus") % slot)
 	_add_displaced(slot)
-	for mode_id: String in _modes:
-		_add_choice(String(_modes[mode_id].get("name", mode_id)), String(_modes[mode_id].get("description", "")),
-			_show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_classes.bind(slot, mode_id, false))
+	_add_choices(_modes, MODE_PICTURE, func(mode_id: String) -> String: return String(_modes[mode_id].get("description", "")),
+		func(mode_id: String) -> void:
+			if _has_enemy(_modes[mode_id]):
+				_show_difficulties(slot, mode_id)
+			else:
+				_show_classes(slot, mode_id, false))
 	_add_number()
-	_finish_page()
+	_focus_first(_page)
 
 
 ## Aus „Welt 0483921“ wird „483921“: höchstens sechs Ziffern, vorn keine Null (eine Welt null gibt es nicht).
@@ -571,7 +571,7 @@ static func _digits(text: String) -> String:
 	return "".join(Array(text.split("")).filter(func(letter: String) -> bool: return letter.is_valid_int())).lstrip("0").left(6)
 
 
-## Das Feld „Zahl der Welt“, ausgerichtet wie die Modi darüber. Enter führt zu ihnen zurück.
+## Das Feld „Zahl der Welt“ unter den Modi. Enter führt zu ihnen zurück.
 func _add_number() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
@@ -600,9 +600,10 @@ func _add_number() -> void:
 		var label := Label.new()
 		label.text = text
 		row.add_child(label)
-	(row.get_child(0) as Label).custom_minimum_size.x = CHOICE_WIDTH
+	(row.get_child(1) as Label).theme_type_variation = &"QuietLabel"
 	row.add_child(field)
 	row.move_child(field, 1)
+	_panel.back.focus_neighbor_top = _panel.back.get_path_to(field)  # sonst springt „hoch“ über das Feld hinweg zur Kachel über „Zurück“
 
 
 ## Was ein neues Spiel auf diesem Platz mit denen macht, die schon da liegen.
@@ -610,35 +611,72 @@ func _add_displaced(slot: int) -> void:
 	SaveGame.remember(slot)  # von genau diesem Stand ist jetzt die Rede, vor jedem späteren fragt das Spiel beim Speichern
 	var displaced: String = displaced_text(slot, {}, _block_names, _modes, _classes, _difficulties)
 	if not displaced.is_empty():
-		_add_line(GameData.say("Achtung: Auf einen Platz passen nur zwei Spiele. Sobald das neue gespeichert ist, verschwindet aus deiner Liste:\n%s")
-			% displaced, WindowFrame.MISSING)
+		_add_line("Achtung: Auf einen Platz passen nur zwei Spiele. Sobald das neue gespeichert ist, verschwindet aus deiner Liste:", WindowFrame.MISSING)
+		_add_line(displaced)
 	elif [SaveGame.LAST, SaveGame.PREVIOUS, SaveGame.OTHER_GAME].any(func(which: int) -> bool: return not SaveGame.read_header(slot, which).is_empty()):
-		_add_line("Das Spiel, das hier schon liegt, bleibt erhalten: Es steht dann als „voriges Spiel“ unter „Spielstände“.")
+		_add_line("Das Spiel, das hier schon liegt, bleibt erhalten: Es steht dann als „voriges Spiel“ unter „Spielstände“.", WindowFrame.QUIET)
 
 
 ## Schwierigkeitsgrad wählen (nur in Modi mit Gegner).
 func _show_difficulties(slot: int, mode_id: String) -> void:
 	_open_page("Schwierigkeitsgrad", _show_modes.bind(slot))
 	_add_line(GameData.say("Neues Spiel auf Platz %d, Modus „%s“ – wähle den Schwierigkeitsgrad") % [slot, String(_modes[mode_id].get("name", mode_id))])
-	_add_line("Er ändert nur den Gegner, nicht dein eigenes Dorf. Umstellen kannst du ihn auch später im Menü (Esc).")
-	for id: String in _difficulties:
-		_add_choice(String(_difficulties[id].get("name", id)), GameMode.difficulty_text(mode_id, id), _show_classes.bind(slot, mode_id, false, id))
-	_finish_page()
+	_add_choices(_difficulties, GRADE_PICTURE, func(id: String) -> String: return GameMode.difficulty_text(mode_id, id),
+		func(id: String) -> void: _show_classes(slot, mode_id, false, id))
+	_add_line(Controls.fill(GameData.say("Er ändert nur den Gegner, nicht dein eigenes Dorf. Umstellen kannst du ihn auch später im Menü ({release_mouse}).")), WindowFrame.QUIET)
+	_focus_first(_page)
 
 
-## Eine Wahl: links der Knopf, rechts die Beschreibung.
-func _add_choice(text: String, description: String, action: Callable) -> void:
+## Kacheln mit Bild nebeneinander, eine je Wahl. Darunter steht mehr über die, auf die der Spieler zeigt, anfangs über die empfohlene.
+## Ergebnis: die Kachel jeder Wahl.
+func _add_choices(choices: Dictionary, picture: Vector2, description: Callable, action: Callable) -> Dictionary[String, PictureButton]:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	_page.add_child(row)
-	var button: Button = _add_button(row, text, action)
-	button.custom_minimum_size.x = CHOICE_WIDTH
-	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var label := Label.new()
-	label.text = Controls.fill(description)
-	label.custom_minimum_size.x = 520
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	row.add_child(label)
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"SaveCard"
+	_page.add_child(card)
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 0)
+	card.add_child(lines)
+	var title_of := Label.new()
+	title_of.theme_type_variation = &"ColumnLabel"
+	lines.add_child(title_of)
+	var text := Label.new()
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var width: float = choices.size() * (picture.x + 22.0) - 34.0  # Kacheln und Lücken ohne den Rand der Karte
+	for id: String in choices:  # so hoch wie der längste Text: Sonst springt die Seite, wenn einer kürzer ist
+		var rows: int = roundi(get_theme_font("font", "Label").get_multiline_string_size(Controls.fill(description.call(id)), HORIZONTAL_ALIGNMENT_LEFT,
+			width, 17).y / get_theme_font("font", "Label").get_height(17))
+		text.custom_minimum_size.y = maxf(text.custom_minimum_size.y, rows * 24.0)
+	lines.add_child(text)
+	var tiles: Dictionary[String, PictureButton] = {}
+	var words: float = 76.0 if choices.size() > 3 else 58.0  # auf einer schmalen Kachel braucht der kurze Text zwei Zeilen
+	for id: String in choices:
+		var tile := PictureButton.new(ItemSlot.icon_of(choices[id]), String(choices[id].get("name", id)), picture + Vector2(12, words), 0.0)
+		tiles[id] = tile
+		tile._picture.custom_minimum_size = picture
+		tile.title.add_theme_font_size_override("font_size", 17)
+		tile.note.add_theme_font_size_override("font_size", 14)
+		tile.show_note(String(choices[id].get("brief", "")))
+		tile.pressed.connect(action.bind(id))
+		tile.explain(func(on: bool) -> void:
+			if not on:
+				return
+			title_of.text = tile.title.text
+			text.text = Controls.fill(description.call(id))
+			for other: Control in row.get_children():
+				other.remove_theme_stylebox_override("normal")
+			tile.add_theme_stylebox_override("normal", tile.get_theme_stylebox("hover")))
+		row.add_child(tile)
+		if bool(choices[id].get("recommended", false)):
+			var ribbon := Label.new()
+			ribbon.name = "Recommended"
+			ribbon.text = "Empfohlen"
+			ribbon.theme_type_variation = &"Ribbon"
+			tile.add_child(ribbon)
+			ribbon.position = Vector2(-5, 12)
+	return tiles
 
 
 ## Klasse wählen: bei einem neuen Spiel als Letztes, sonst einmalig beim Weiterspielen eines Stands ohne Klasse. again: „Noch eine Partie“,
@@ -652,70 +690,20 @@ func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: S
 		else "Wähle deine Klasse – sie bleibt für die ganze Partie.")
 	if again:
 		_add_displaced(slot)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	_page.add_child(row)
-	for class_id: String in _classes:
-		var card := VBoxContainer.new()
-		row.add_child(card)
-		card.add_child(_figure_view(_classes[class_id]))
-		_add_button(card, String(_classes[class_id].get("name", class_id)), _start.bind(slot, mode_id, load_save, class_id, difficulty_id))
-		_add_text(card, String(_classes[class_id].get("description", "")))
-		if bool(_classes[class_id].get("combat", false)) and not _has_enemy(_modes[mode_id]):
-			_add_text(card, "Ohne Gegner bringt diese Klasse wenig.").add_theme_color_override("font_color", WindowFrame.MISSING)
-	_finish_page()
-	_fit_stages()
-
-
-## Die Bühnen der Klassen so fein wie der Bildschirm, sonst sind ihre Bilder auf einem großen unscharf.
-func _fit_stages() -> void:
-	for stage: SubViewport in _page.find_children("*", "SubViewport", true, false):
-		stage.size = Vector2(CARD_SIZE) * get_viewport().get_stretch_transform().get_scale()
+	var tiles: Dictionary[String, PictureButton] = _add_choices(_classes, CLASS_PICTURE, func(id: String) -> String: return String(_classes[id].get("description", "")),
+		func(id: String) -> void: _start(slot, mode_id, load_save, id, difficulty_id))
+	for id: String in tiles:
+		tiles[id]._picture.texture = null  # hier steht statt des Kopfs die ganze Figur
+		var figure := FigureView.new(String(_classes[id].get("model", "")), String(_classes[id].get("weapon", "")), _cloth)
+		tiles[id]._picture.add_child(figure)
+		figure.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		if bool(_classes[id].get("combat", false)) and not _has_enemy(_modes[mode_id]):
+			tiles[id].show_note("Ohne Gegner bringt diese Klasse wenig.", true)
+	_focus_first(_page)
 
 
 static func _has_enemy(mode: Dictionary) -> bool:
 	return bool(mode.get("enemy", true))
-
-
-## Die Figur einer Klasse auf einer eigenen kleinen Bühne, von vorn und in Bewegung.
-func _figure_view(entry: Dictionary) -> TextureRect:
-	var stage := SubViewport.new()
-	stage.own_world_3d = true
-	stage.transparent_bg = true
-	stage.msaa_3d = Viewport.MSAA_4X
-	var figure: Figure = Figure.create(String(entry.get("model", "")), Player.BODY_HEIGHT, _cloth)
-	if figure != null:
-		figure.rotation_degrees.y = 20.0
-		stage.add_child(figure)
-		figure.hold(String(entry.get("weapon", "")), true)
-		figure.play(Figure.animation_for(false, false, false, figure.is_armed()))
-	var camera := Camera3D.new()
-	camera.fov = 40.0
-	camera.position = Vector3(0.0, 1.23, -3.3)  # Platz für Hut und Helmbusch
-	camera.rotation_degrees = Vector3(-3.0, 180.0, 0.0)  # die Figur schaut nach -Z
-	camera.environment = Environment.new()
-	camera.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	camera.environment.ambient_light_color = Color.WHITE
-	camera.environment.ambient_light_energy = 0.5
-	stage.add_child(camera)
-	var light := DirectionalLight3D.new()
-	light.rotation_degrees = Vector3(-35.0, 150.0, 0.0)
-	stage.add_child(light)
-	var view := TextureRect.new()
-	view.custom_minimum_size = CARD_SIZE
-	view.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	view.texture = stage.get_texture()
-	view.add_child(stage)
-	return view
-
-
-func _add_text(card: Control, content: String) -> Label:
-	var text := Label.new()
-	text.text = Controls.fill(content)
-	text.custom_minimum_size.x = CARD_SIZE.x
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	card.add_child(text)
-	return text
 
 
 ## Beim Weiterspielen (load_save) holt sich die Welt den Schwierigkeitsgrad aus dem Spielstand.
@@ -738,9 +726,13 @@ func _start(slot: int, mode_id: String, load_save: bool, class_id: String, diffi
 	get_tree().change_scene_to_file(WORLD_SCENE)
 
 
+## So breit wie die Seite: Wie breit die ist, sagen ihre Karten.
 func _add_line(text: String, color: Color = WindowFrame.TEXT) -> void:
 	var line := Label.new()
 	line.text = text
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if color == WindowFrame.QUIET:
+		line.theme_type_variation = &"QuietLabel"
 	line.add_theme_color_override("font_color", color)
 	_page.add_child(line)
 
@@ -751,13 +743,6 @@ func _add_button(parent: Control, text: String, action: Callable) -> Button:
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
-
-
-## Knopf in einer eigenen Zeile.
-func _add_wide_button(parent: Control, text: String, action: Callable) -> void:
-	var button: Button = _add_button(parent, text, action)
-	button.custom_minimum_size.x = PauseMenu.BUTTON_WIDTH
-	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 
 func _clear(box: Control) -> void:
