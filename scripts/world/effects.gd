@@ -133,6 +133,7 @@ static func rehearse(units: Dictionary) -> void:
 	figure.position = Vector3(0.0, -1.0, -3.0)
 	figure.strike(Vector3.ZERO)
 	figure.slash()
+	SwingArc.trail(figure, [Transform3D.IDENTITY, Transform3D(Basis(Vector3.LEFT, 1.0), Vector3.ZERO)], true)  # der eigene in der Ich-Sicht ist anders gebaut
 	figure.fade(0.5)
 	AbilityRing.spread(figure, figure.global_position, 1.0, Color.WHITE)
 	var fallen := Fallen.new()
