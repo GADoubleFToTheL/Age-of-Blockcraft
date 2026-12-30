@@ -151,7 +151,7 @@ func test_menu_asks_for_difficulty_and_class() -> void:
 	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
 	add_child(menu)
 	menu._show_slots()
-	assert_bool(_texts(menu).has("Platz 2 – Normal · Gegner: Mittel · Magier, Stufe 3 · 1 min · heute")).is_true()
+	assert_array(_texts(menu)).contains(["Magier, Stufe 3", "Normal · Gegner: Mittel · 1 min", "heute"])
 	(_button(menu, "Weiterspielen")).pressed.emit()
 	assert_int(menu.find_children("*", "SubViewport", true, false).size()).is_equal(menu._classes.size())
 	assert_int(_texts(menu).filter(func(text: String) -> bool: return text.begins_with("Ohne Gegner")).size()).is_equal(2)  # friedliche Welt

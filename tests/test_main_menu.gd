@@ -338,7 +338,7 @@ func test_deleting_empties_the_slot_and_keeps_every_file() -> void:
 			_click(answer)
 		assert_bool(_files() == before).is_equal(answer != "Ja, löschen")
 	assert_array(before.keys()).contains(["slot_2.sav", "slot_2.sav.tmp", "slot_2_previous.sav", "slot_2_other_game.sav"])
-	assert_str(_menu._status.text).is_equal("Platz 2 ist jetzt leer.")
+	assert_str(_menu._panel.foot.text).is_equal("Platz 2 ist jetzt leer.")
 	for i: int in 2:
 		assert_bool(SaveGame.exists(2)).is_false()
 	var after: Dictionary = _files()
@@ -357,7 +357,7 @@ func test_deleting_only_takes_what_was_shown() -> void:
 	_menu._show_delete(1)
 	SaveGame.write(1, HEADER.merged({"play_time": 120.0}, true), {"wood": 2})
 	_click("Ja, löschen")
-	assert_array([_menu._status.text, SaveGame.read(1).get("wood")]).is_equal([MainMenu.CHANGED, 2])
+	assert_array([_menu._panel.foot.text, SaveGame.read(1).get("wood")]).is_equal([MainMenu.CHANGED, 2])
 	_menu._show_delete(1)
 	var number: int = 1
 	while FileAccess.file_exists(SaveGame.kept_path(1, number)):
@@ -365,4 +365,4 @@ func test_deleting_only_takes_what_was_shown() -> void:
 	DirAccess.make_dir_absolute(SaveGame.kept_path(1, number))  # so scheitert das Umbenennen
 	_click("Ja, löschen")
 	DirAccess.remove_absolute(SaveGame.kept_path(1, number))
-	assert_array([_menu._status.text, SaveGame.read(1).get("wood")]).is_equal([MainMenu.FAILED, 2])
+	assert_array([_menu._panel.foot.text, SaveGame.read(1).get("wood")]).is_equal([MainMenu.FAILED, 2])

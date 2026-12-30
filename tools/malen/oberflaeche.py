@@ -19,7 +19,7 @@ TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht ge
     "banner": (560, 200), "ornament": (520, 28),
     "panel": (64, 64, 18, 18, 18, 18), "tie": (24, 64), "band": (180, 36, 76, 10, 76, 10), "key": (28, 26, 8, 7, 8, 10),  # ab hier: was beim Spielen auf dem Bild liegt
     "warning": (112, 44, 36, 14, 36, 12), "warning_gold": (112, 44, 36, 14, 36, 12), "fill_life": (48, 16, 5, 5, 5, 5), "fill_gold": (48, 16, 5, 5, 5, 5),
-    "flag": (28, 30), "flag_cloth": (28, 30), "mouse_left": (20, 26), "mouse_right": (20, 26), "mouse_middle": (20, 26), "mouse_wheel": (30, 26), "needle": (16, 12), "close": (28, 28),
+    "flag": (28, 30), "flag_cloth": (28, 30), "mouse_left": (20, 26), "mouse_right": (20, 26), "mouse_middle": (20, 26), "mouse_wheel": (30, 26), "needle": (16, 12), "close": (28, 28), "nobody": (64, 64), "ribbon": (72, 30, 16, 8, 20, 12),
 }
 TAFEL, FELD, RAND, SCHRIFT, BLAU, TINTE = (ink(c) for c in ("#2b1f17", "#1c140e", "#8f6a49", "#f4ead6", "#2f57a2", "#1b100b"))
 RUND, BRETT, KNIFF, SEILRAND = ink("#7f5434"), ink("#c99d66"), ink("#0f1730"), ink("#2a180d")  # KNIFF: Umriss von Tuch
@@ -463,8 +463,27 @@ def close(b):
     windung(b, 10.2, 14.6, 17.8, 13.4, 3.1, 0.3, 2.0, 1.8); windung(b, 13.4, 10.0, 14.6, 18.0, 3.3, -0.3, 2.0, 1.8)
 
 
+def nobody(b):
+    """Leerer Speicherplatz: Kopf und Schultern einer Figur, in das dunkle Feld geschnitzt wie ein Fach, in dem noch niemand sitzt."""
+    kopf = vieleck(b, [(16.5, 11), (20.5, 6), (43, 5.4), (47.4, 10), (47.8, 33), (43.5, 40.5), (32, 43), (21, 41), (16.8, 34.5)], 2.0)
+    rumpf = vieleck(b, [(5, 57), (6.4, 48), (12, 42.4), (21, 38.5), (43, 38), (52, 41.6), (57.4, 47.4), (59, 57), (46, 60.2), (32, 61), (18, 60.4)], 1.6); d = np.minimum(kopf, rumpf)
+    b.auf(np.roll(d, (round(0.9 * K), round(0.7 * K)), (0, 1)) - 0.5, ink("#7a5738"), 0.8, 2); b.auf(d - 0.7, TINTE); b.auf(d, ink("#3b2d21")); b.d = d
+    for dx, dy, k in ((1.2, 1.5, -1.6), (2.6, 3.2, -0.9)): b.ton(np.clip(0.5 + np.roll(d, (round(dy * K), round(dx * K)), (0, 1)) * K / 3, 0, 1) * (d < 0), k)
+    b.ton((rumpf < 0) * step(kopf, -0.3, 0.3) * np.clip(1 - kopf / 5.0, 0, 1), -1.7)  # der Kopf wirft seinen Schatten auf die Schultern
+
+
+def ribbon(b):
+    """Fähnchen an einer Kachel („Empfohlen“): ein Tuchstreifen, links um ihren Rand geschlagen, rechts eingeschnitten. Derselbe Stoff wie das Tuch über den Fenstern."""
+    b.achsen = (1,); r = b.b; falz = vieleck(b, [(2.2, 19), (8.8, 19), (8.4, 27.0)]); b.auf(falz - 0.95, KNIFF); b.auf(falz, S(BLAU, -3.4))
+    pts = [(2.0, 2.6), (9, 1.9), (16, 2.1), (r - 20, 2.1), (r - 11, 1.8), (r - 2.4, 2.5), (r - 8.8, 12.2), (r - 2.9, 21.7), (r - 11, 22.4), (r - 20, 22.0), (16, 22.0), (9, 22.3), (1.8, 21.5)]
+    d = vieleck(b, pts); b.auf(vieleck(b, pts, 0, 0.6, 1.7), TINTE, 0.55, 10); b.auf(d - 0.95, KNIFF); b.auf(d, BLAU); b.d = d
+    for y, k in ((4.7, 1), (19.5, -1)): b.auf(np.abs(b.Y - y) - 0.95, S(BLAU, -2.4), nur=True); b.auf(np.abs(b.Y - y) - 0.5, SCHRIFT, nur=True)
+    for x, y0, y1, w, n, k in ((5.2, 22, 7, 3.2, -3, 1.0), (11.8, 2, 12, 2.4, 4, 0.7), (r - 13.5, 22, 9, 3.0, 3, 0.9), (r - 9.2, 2, 11, 2.2, -4, 0.7)): falte(b, x, y0, y1, w, n, k)
+    fase(b, d, 0.7, 1.6, -1.6)
+
+
 MALER = {f.__name__: f for f in (frame, head, board, board_hover, board_pressed, board_disabled, board_chosen, field, field_hover, field_chosen, field_done, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
-                                    panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle, close)}
+                                    panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle, close, nobody, ribbon)}
 
 
 def kontrast(name, bild):
@@ -477,7 +496,7 @@ def malen(ordner, namen=()):
     for name in namen or [*MALER, *ZEICHEN]:
         if name in ZEICHEN: bild = ZEICHEN[name]()
         else: b = Blatt(name); MALER[name](b); bild = b.strecken().bild()
-        if name.startswith(("frame", "head", "board", "field", "banner", "panel", "key", "warning")): k = kontrast(name, bild); assert k >= 4.5, f"{name}: Schrift nur {k:.1f} : 1"; print(f"Schrift {k:.1f} : 1", end="  ")
+        if name.startswith(("frame", "head", "board", "field", "banner", "panel", "key", "warning", "ribbon")): k = kontrast(name, bild); assert k >= 4.5, f"{name}: Schrift nur {k:.1f} : 1"; print(f"Schrift {k:.1f} : 1", end="  ")
         bild.save(os.path.join(ordner, name + ".png"), optimize=True); print(name)
         if name == "thumb": bild.transpose(Image.Transpose.TRANSPOSE).save(os.path.join(ordner, "thumb_wide.png"), optimize=True)  # für waagerechte Rollbalken, Licht von oben
 

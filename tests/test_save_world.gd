@@ -1601,8 +1601,8 @@ func _answer_question(world: Node, answer: String, minutes: int = 42, meanwhile:
 			continue
 		assert_bool(get_tree().paused).is_true()
 		var texts: Array = windows[0].find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
-		assert_bool(texts.any(func(text: String) -> bool: return text.begins_with("Platz 1 – Schnell · Gegner: Schwer · Magier, Stufe 3 · %d min · " % minutes))).is_true()
-		assert_bool(texts.any(func(text: String) -> bool: return text.begins_with("Dieses Spiel – Normal · Gegner: Mittel · "))).is_true()
+		assert_array(texts).contains(["Platz 1", "Magier, Stufe 3", "Schnell · Gegner: Schwer · %d min" % minutes, "Dieses Spiel"])
+		assert_bool(texts.any(func(text: String) -> bool: return text.begins_with("Normal · Gegner: Mittel · "))).is_true()
 		if meanwhile.is_valid():
 			meanwhile.call()
 		if answer.is_empty():

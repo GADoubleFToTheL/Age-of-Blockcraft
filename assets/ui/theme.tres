@@ -251,6 +251,15 @@ script = ExtResource("sharp_box")
 texture = ExtResource("field")
 edge = Vector4(8, 8, 8, 8)
 
+[sub_resource type="StyleBox" id="save_card"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+script = ExtResource("sharp_box")
+texture = ExtResource("field")
+edge = Vector4(8, 8, 8, 8)
+
 [sub_resource type="StyleBox" id="input"]
 content_margin_left = 12.0
 content_margin_top = 5.0
@@ -599,6 +608,8 @@ BarLabel/font_sizes/font_size = 14
 BarLabel/fonts/font = ExtResource("bold")
 BigButton/base_type = &"Button"
 BigButton/font_sizes/font_size = 19
+BlueButton/base_type = &"MainButton"
+BlueButton/font_sizes/font_size = 17
 Button/colors/font_color = Color(0.1647, 0.0941, 0.0471, 1)
 Button/colors/font_disabled_color = Color(0.8235, 0.7725, 0.698, 1)
 Button/colors/font_focus_color = Color(0.1647, 0.0941, 0.0471, 1)
@@ -724,11 +735,15 @@ MainButton/styles/pressed = SubResource("board_main_pressed")
 PanelContainer/styles/panel = SubResource("frame")
 ProgressBar/styles/background = SubResource("groove")
 ProgressBar/styles/fill = SubResource("fill")
+QuietButton/base_type = &"TileButton"
+QuietButton/colors/font_color = Color(0.7882, 0.7176, 0.6118, 1)
 QuietLabel/base_type = &"Label"
 QuietLabel/colors/font_color = Color(0.7882, 0.7176, 0.6118, 1)
 QuietLabel/font_sizes/font_size = 15
 RedCloth/base_type = &"PanelContainer"
 RedCloth/styles/panel = SubResource("warning")
+SaveCard/base_type = &"PanelContainer"
+SaveCard/styles/panel = SubResource("save_card")
 ScrollContainer/constants/scrollbar_h_separation = 6
 ScrollContainer/constants/scrollbar_v_separation = 6
 SignLabel/base_type = &"Label"

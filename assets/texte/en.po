@@ -302,6 +302,7 @@ msgstr "{release_mouse}: keep playing"
 #. scripts/ui/end_window.gd: _ready
 #. scripts/ui/main_menu.gd: _show_home
 #. scripts/ui/main_menu.gd: _show_slots
+#. scripts/ui/main_menu.gd: _add_card
 #. scripts/ui/overwrite_window.gd: _build
 #. scripts/ui/pause_menu.gd: _ready
 msgid "Weiterspielen"
@@ -399,16 +400,6 @@ msgstr "That didn’t work. Restart your PC and try again."
 msgid "Auf dem Platz hat sich gerade etwas geändert. Oben steht, was jetzt da ist."
 msgstr "This slot just changed. The list above shows what’s there now."
 
-#. Satz
-#. scripts/ui/main_menu.gd: slot_text
-msgid "Platz %d – leer"
-msgstr "Slot %d – empty"
-
-#. Satz
-#. scripts/ui/main_menu.gd: slot_text
-msgid "Platz %d – %s"
-msgstr "Slot %d – %s"
-
 #. Wort
 #. scripts/ui/main_menu.gd: _incomplete
 msgid " · unvollständig"
@@ -418,16 +409,6 @@ msgstr " · incomplete"
 #. scripts/ui/main_menu.gd: save_text
 msgid "nicht ladbar: %s"
 msgstr "can’t be loaded: %s"
-
-#. Wort
-#. scripts/ui/main_menu.gd: save_text
-msgid " · Gegner: %s"
-msgstr " · Difficulty: %s"
-
-#. Satz
-#. scripts/ui/main_menu.gd: save_text
-msgid " · %s, Stufe %d"
-msgstr " · %s, Level %d"
 
 #. Satz
 #. scripts/ui/main_menu.gd: displaced_text
@@ -442,6 +423,7 @@ msgstr "Earlier save – %s"
 #. Knopf
 #. scripts/ui/main_menu.gd: _show_home
 #. scripts/ui/main_menu.gd: _show_slots
+#. scripts/ui/main_menu.gd: _add_card
 msgid "Neues Spiel"
 msgstr "New Game"
 
@@ -508,53 +490,55 @@ msgstr "All three slots are in use. Choose one for your new game."
 
 #. Wort
 #. scripts/ui/main_menu.gd: _open_page
-msgid "{release_mouse}: zurück"
-msgstr "{release_mouse}: back"
-
-#. Knopf
-#. scripts/ui/main_menu.gd: _show_slots
-msgid "Vorigen Stand laden"
-msgstr "Load Earlier Save"
-
-#. Knopf
-#. scripts/ui/main_menu.gd: _show_slots
-msgid "Voriges Spiel laden"
-msgstr "Load Previous Game"
-
-#. Knopf
-#. scripts/ui/main_menu.gd: _show_slots
-msgid "Löschen"
-msgstr "Delete"
+#. scripts/ui/window_frame.gd: show_help
+msgid "Zurück"
+msgstr "Back"
 
 #. Satz
-#. scripts/ui/main_menu.gd: _lines_of
-msgid "Platz %d – %s. %s:"
-msgstr "Slot %d – %s. %s:"
-
-#. Satz
-#. scripts/ui/main_menu.gd: _lines_of
+#. scripts/ui/main_menu.gd: _add_card
 msgid "Der letzte Spielstand ist beschädigt oder fehlt"
 msgstr "The latest saved game is damaged or missing"
 
 #. Satz
-#. scripts/ui/main_menu.gd: _lines_of
+#. scripts/ui/main_menu.gd: _add_card
 msgid "Der letzte Spielstand ist nicht ladbar: %s"
 msgstr "The latest saved game can’t be loaded: %s"
 
 #. Satz
-#. scripts/ui/main_menu.gd: _lines_of
+#. scripts/ui/main_menu.gd: _add_card
 msgid "Er steht nicht mehr hier, sobald du den vorigen lädst"
 msgstr "It won’t be listed here once you load the earlier one"
 
 #. Satz
-#. scripts/ui/main_menu.gd: _lines_of
+#. scripts/ui/main_menu.gd: _add_card
 msgid "Der vorige ist noch da"
 msgstr "The earlier one is still here"
 
-#. Satz
-#. scripts/ui/main_menu.gd: _lines_of
-msgid "Platz %d, voriges Spiel – %s"
-msgstr "Slot %d, previous game – %s"
+#. Wort
+#. scripts/ui/main_menu.gd: _add_card
+#. scripts/ui/overwrite_window.gd: _build
+msgid "Platz %d"
+msgstr "Slot %d"
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _add_card
+msgid "Löschen"
+msgstr "Delete"
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _add_card
+msgid "Vorigen Stand laden"
+msgstr "Load Earlier Save"
+
+#. Wort
+#. scripts/ui/main_menu.gd: _add_card
+msgid "Voriges Spiel"
+msgstr "Previous game"
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _add_card
+msgid "Voriges Spiel laden"
+msgstr "Load Previous Game"
 
 #. Titel
 #. scripts/ui/main_menu.gd: _show_delete
@@ -563,23 +547,29 @@ msgstr "Delete Slot %d?"
 
 #. Satz
 #. scripts/ui/main_menu.gd: _show_delete
-msgid "Danach ist der Platz leer. Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen,\ndas Spiel zeigt sie nur nicht mehr."
-msgstr "This will empty the slot. Just in case, the files stay in your saved games folder,\nbut the game won’t show them anymore."
+msgid "Danach ist der Platz leer. Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen, das Spiel zeigt sie nur nicht mehr."
+msgstr "This will empty the slot. Just in case, the files stay in your saved games folder, but the game won’t show them anymore."
 
-#. Knopf
-#. scripts/ui/main_menu.gd: _show_delete
-msgid "Nein, behalten"
-msgstr "No, Keep It"
-
-#. Knopf
+#. Wort
 #. scripts/ui/main_menu.gd: _show_delete
 msgid "Ja, löschen"
 msgstr "Yes, Delete"
+
+#. Wort
+#. scripts/ui/main_menu.gd: _show_delete
+msgid "Nein, behalten"
+msgstr "No, Keep It"
 
 #. Satz
 #. scripts/ui/main_menu.gd: _delete
 msgid "Platz %d ist jetzt leer."
 msgstr "Slot %d is now empty."
+
+#. Wort
+#. scripts/ui/main_menu.gd: _say
+#. scripts/ui/window_frame.gd: ask
+msgid "{release_mouse}: zurück"
+msgstr "{release_mouse}: back"
 
 #. Titel
 #. scripts/ui/main_menu.gd: _show_modes
@@ -608,8 +598,8 @@ msgstr "Same number, same world. Leave blank for a new one."
 
 #. Satz
 #. scripts/ui/main_menu.gd: _add_displaced
-msgid "Achtung: Auf einen Platz passen nur zwei Spiele. Sobald das neue gespeichert ist, verschwindet aus deiner Liste:\n%s"
-msgstr "Warning: A slot only holds two games. Once the new one is saved, this will disappear from your list:\n%s"
+msgid "Achtung: Auf einen Platz passen nur zwei Spiele. Sobald das neue gespeichert ist, verschwindet aus deiner Liste:"
+msgstr "Warning: A slot only holds two games. Once the new one is saved, this will disappear from your list:"
 
 #. Satz
 #. scripts/ui/main_menu.gd: _add_displaced
@@ -673,27 +663,27 @@ msgstr "An even newer saved game just showed up in your slot.\nThe game may stil
 msgid "Auf deinem Platz liegt inzwischen ein anderer Spielstand.\nVielleicht läuft das Spiel noch in einem zweiten Fenster."
 msgstr "Your slot now holds a different saved game.\nThe game may still be running in another window."
 
-#. Satz
+#. Wort
 #. scripts/ui/overwrite_window.gd: _build
-msgid "Dieses Spiel – %s"
-msgstr "This game – %s"
+msgid "Dieses Spiel"
+msgstr "This game"
 
 #. Satz
 #. scripts/ui/overwrite_window.gd: _build
-msgid "Auf einen Platz passen nur zwei Spiele. Überschreibst du, verschwindet aus deiner Liste:\n%s"
-msgstr "A slot only holds two games. Overwriting will remove this from your list:\n%s"
+msgid "Auf einen Platz passen nur zwei Spiele. Überschreibst du, verschwindet aus deiner Liste:"
+msgstr "A slot only holds two games. Overwriting will remove this from your list:"
 
 #. Knopf
 #. scripts/ui/overwrite_window.gd: _build
 msgid "Überschreiben"
 msgstr "Overwrite"
 
-#. Knopf
+#. Wort
 #. scripts/ui/overwrite_window.gd: _build
 msgid "Ohne Speichern gehen"
 msgstr "Leave Without Saving"
 
-#. Knopf
+#. Wort
 #. scripts/ui/overwrite_window.gd: _build
 msgid "Nicht speichern"
 msgstr "Don’t Save"
@@ -727,6 +717,27 @@ msgstr "This game isn’t being saved"
 #. scripts/ui/pause_menu.gd: _show_difficulty
 msgid "Schwierigkeitsgrad: %s"
 msgstr "Difficulty: %s"
+
+#. Wort
+#. scripts/ui/save_card.gd: facts
+msgid "Gegner: %s"
+msgstr "Difficulty: %s"
+
+#. Wort
+#. scripts/ui/save_card.gd: facts
+#. scripts/world/world.gd: _summary
+msgid "%s, Stufe %d"
+msgstr "%s, Level %d"
+
+#. Wort
+#. scripts/ui/save_card.gd: add_save
+msgid "Leer"
+msgstr "Empty"
+
+#. Wort
+#. scripts/ui/save_card.gd: add_save
+msgid "Nicht ladbar"
+msgstr "Can’t be loaded"
 
 #. Wort
 #. scripts/ui/settings_window.gd: oben
@@ -1053,11 +1064,6 @@ msgstr "%d waiting for room"
 msgid "Schließen"
 msgstr "Close"
 
-#. Wort
-#. scripts/ui/window_frame.gd: show_help
-msgid "Zurück"
-msgstr "Back"
-
 #. Satz
 #. scripts/world/benchmark.gd: _ready
 msgid "Leistungs-Probe, dauert zwei bis fünf Minuten: Die Welt wird geladen …"
@@ -1375,11 +1381,6 @@ msgstr "Enemies Defeated"
 #. scripts/world/world.gd: _summary
 msgid "Abgebaute Blöcke"
 msgstr "Blocks Gathered"
-
-#. Wort
-#. scripts/world/world.gd: _summary
-msgid "%s, Stufe %d"
-msgstr "%s, Level %d"
 
 #. Wort · keine Klasse
 #. scripts/world/world.gd: _summary

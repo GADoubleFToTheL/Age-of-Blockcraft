@@ -14,6 +14,8 @@ const LETTERING := Vector2(520, 96)  ## größer wird der Schriftzug nicht
 const BUTTON := Vector2(320, 44)
 const FRESH: int = 400  ## Millisekunden: So lange nimmt eine eben aufgegangene Seite keinen Klick an, sonst trifft sie der zweite eines Doppelklicks
 const CHOICE_WIDTH: float = 230.0  ## linke Spalte der Seiten mit Spielmodus und Schwierigkeitsgrad
+const CARD_WIDTH: float = 968.0  ## Karte eines Speicherplatzes mit drei Knöpfen
+const QUESTION_WIDTH: float = 640.0  ## … ohne Knöpfe, in der Frage vor dem Löschen und Überschreiben
 const FAILED: String = "Das hat nicht geklappt. Starte den PC neu und versuch es noch einmal."
 const CHANGED: String = "Auf dem Platz hat sich gerade etwas geändert. Oben steht, was jetzt da ist."
 
@@ -27,7 +29,6 @@ var _stage: MenuStage  ## das Dorf dahinter, es bewegt sich nur auf der ersten S
 var _home := Control.new()  ## die erste Seite
 var _panel: WindowFrame  ## alle anderen …
 var _page := VBoxContainer.new()  ## … und ihr Inhalt
-var _status: Label
 var _back: Callable  ## dorthin führen „Zurück“ und Esc; leer auf der ersten Seite
 var _came_from: Callable = _show_home  ## von dort kam, wer gerade ein neues Spiel anlegt oder eine Klasse nachholt: erste Seite oder Liste
 var _number: String = ""  ## „Zahl der Welt“, wie sie im Feld steht: Sie bleibt beim Blättern stehen
@@ -63,9 +64,6 @@ func _ready() -> void:
 	_panel.keeps_choice = true
 	_page.add_theme_constant_override("separation", 10)
 	_panel.body.add_child(_page)
-	_status = Label.new()
-	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_panel.body.add_child(_status)
 	_home.visibility_changed.connect(func() -> void:  # auch durch die Einstellungen
 		var open: bool = _home.is_visible_in_tree()
 		if _stage != null:
@@ -107,10 +105,12 @@ func _process(_delta: float) -> void:
 		_open_from = Time.get_ticks_msec() + FRESH
 
 
-## Eine neue Seite ist da: Ab ihrem ersten Knopf gehen Pfeiltasten und Enter. Hat sie keinen, ist „Zurück“ gewählt.
+## Eine neue Seite ist da: Ab ihrem blauen Knopf, sonst ab dem ersten, gehen Pfeiltasten und Enter. Hat sie keinen, ist „Zurück“ gewählt.
 func _focus_first(page: Node) -> void:
 	_unseen = 2
-	((page.find_children("*", "Button", true, false) + [_panel.back])[0] as Button).grab_focus(not _keys)
+	var buttons: Array = page.find_children("*", "Button", true, false) + [_panel.back]
+	var blue: Array = buttons.filter(func(button: Button) -> bool: return button.theme_type_variation == &"BlueButton")
+	((blue + buttons)[0] as Button).grab_focus(not _keys)
 
 
 ## Esc führt dorthin, wohin auch „Zurück“ führt. Die Einstellungen schließen sich selbst. Lange Texte rollen mit Pfeilen, Bild auf und ab,
@@ -168,31 +168,16 @@ func _notification(what: int) -> void:
 		Program.quit(get_tree())
 
 
-## Zeile eines Speicherplatzes, z. B. „Platz 1 – Normal · Gegner: Mittel · Magier, Stufe 3 · 42 min · 17.12.2026 14:03“.
-## problem: warum er nicht geladen werden kann (SaveGame.problem), leer = er kann.
-static func slot_text(slot: int, header: Dictionary, modes: Dictionary, problem: String, classes: Dictionary = {},
-		difficulties: Dictionary = {}) -> String:
-	if problem == SaveGame.NO_SAVE:
-		return GameData.say("Platz %d – leer") % slot
-	return GameData.say("Platz %d – %s") % [slot, save_text(header, modes, classes, difficulties, problem)]
-
-
 ## Stehen zwei Stände desselben Spiels da: In welchem fehlt etwas, seit eine ältere Fassung ihn geladen hat (World._branch)?
 static func _incomplete(header: Dictionary, beside: Dictionary) -> String:
 	return GameData.say(" · unvollständig") if header.get("branch", 0) != 0 and header["game"] == beside.get("game") else ""
 
 
-## Was in einem Spielstand steckt oder warum er nicht lädt: die Zeile oben ohne den Platz.
+## Was in einem Spielstand steckt oder warum er nicht lädt, in einer Zeile: „Normal · Gegner: Mittel · Magier, Stufe 3 · 42 min · 17.12.2026 14:03“.
 static func save_text(header: Dictionary, modes: Dictionary, classes: Dictionary, difficulties: Dictionary, problem: String = "") -> String:
 	if not problem.is_empty():
 		return GameData.say("nicht ladbar: %s") % GameData.say(problem)
-	var mode: Dictionary = modes[header["mode"]]
-	var difficulty: Dictionary = difficulties.get(header.get("difficulty", GameSession.DEFAULT_DIFFICULTY), {}) if _has_enemy(mode) else {}
-	var hero: Dictionary = classes.get(header.get("class", ""), {})
-	return "%s%s%s · %s · %s" % [String(mode.get("name", header["mode"])),
-		"" if difficulty.is_empty() else GameData.say(" · Gegner: %s") % String(difficulty.get("name", "?")),
-		"" if hero.is_empty() else GameData.say(" · %s, Stufe %d") % [String(hero.get("name", "?")), int(header.get("level", 1))],
-		SaveGame.play_time_text(float(header.get("play_time", 0.0))), GameData.dated(String(header.get("saved_at", "")))]
+	return " · ".join(Array(SaveCard.facts(header, modes, classes, difficulties)).filter(func(part: String) -> bool: return not part.is_empty()))
 
 
 ## Was der Startbildschirm hier nicht mehr zeigt, sobald dieses Spiel gespeichert ist (game: seine Kopfdaten, {} = ein neues): eine
@@ -424,9 +409,11 @@ func _open_page(title_text: String, back: Callable) -> void:
 	_home.hide()
 	_clear(_home)
 	_clear(_page)
+	_clear(_panel.actions)
+	_panel.back.theme_type_variation = &""
+	_panel.back.text = "Zurück"
 	_say("")
 	_panel.show_title(title_text)
-	_panel.show_help("{release_mouse}: zurück")
 	_panel.cross.focus_mode = Control.FOCUS_ALL
 	_panel.show()
 
@@ -437,25 +424,15 @@ func _show_slots(hint: String = "") -> void:
 	if not hint.is_empty():
 		_add_line(hint)
 	for slot: int in range(1, SaveGame.SLOTS + 1):
-		for line: Array in _lines_of(slot):
-			var which: int = line[1]
-			if which < 0:
-				_add_line(line[0], WindowFrame.MISSING)
-				continue
-			var row: HBoxContainer = _add_slot(line[0])
-			if line[2]:
-				_add_button(row, ["Weiterspielen", "Vorigen Stand laden", "Voriges Spiel laden"][which],
-					_play.bind(slot, which, SaveGame.read_header(slot, which)))
-			if which != SaveGame.OTHER_GAME:
-				_add_button(row, "Neues Spiel", _show_modes.bind(slot))
-				if SaveGame.exists(slot):
-					_add_button(row, "Löschen", _show_delete.bind(slot))
+		_add_card(slot, CARD_WIDTH, "Neues Spiel" if not hint.is_empty() else "Weiterspielen")
 	_focus_first(_page)
 
 
-## Was auf einem Platz liegt, je Zeile: [Text, welcher Stand (-1 = nur eine Meldung), lädt er?].
-func _lines_of(slot: int) -> Array:
-	var lines: Array = []
+## Was auf einem Platz liegt. wanted: Aufschrift des Knopfs, der blau ist, weil der Spieler dafür hier ist; "" = eine Karte ohne Knöpfe.
+func _add_card(slot: int, width: float, wanted: String = "") -> void:
+	var card := SaveCard.new(_modes, _classes, _difficulties)
+	card.custom_minimum_size.x = width
+	_page.add_child(card)
 	var problem: String = SaveGame.slot_problem(slot, _block_names, _modes)
 	var which: int = SaveGame.LAST
 	if not problem.is_empty() and _shows_previous(slot, _block_names, _modes):
@@ -463,31 +440,26 @@ func _lines_of(slot: int) -> Array:
 		# Ein heiler letzter wird sonst zum vorigen Spiel (SaveGame.take). Liegt dort schon eins, bleibt nur seine Datei.
 		var gone: bool = problem != SaveGame.BROKEN \
 			and SaveGame.slot_problem(slot, _block_names, _modes, SaveGame.OTHER_GAME) != SaveGame.NO_SAVE
-		lines.append([GameData.say("Platz %d – %s. %s:") % [slot, GameData.say("Der letzte Spielstand ist beschädigt oder fehlt") \
-			if problem == SaveGame.BROKEN else GameData.say("Der letzte Spielstand ist nicht ladbar: %s") % GameData.say(problem),
-			GameData.say("Er steht nicht mehr hier, sobald du den vorigen lädst" if gone else "Der vorige ist noch da")], -1, false])
+		card.warn("%s. %s:" % [GameData.say("Der letzte Spielstand ist beschädigt oder fehlt") if problem == SaveGame.BROKEN \
+			else GameData.say("Der letzte Spielstand ist nicht ladbar: %s") % GameData.say(problem),
+			GameData.say("Er steht nicht mehr hier, sobald du den vorigen lädst" if gone else "Der vorige ist noch da")])
 		problem = ""
 	var header: Dictionary = SaveGame.read_header(slot, which)
 	var other: Dictionary = SaveGame.read_header(slot, SaveGame.OTHER_GAME)
-	lines.append([slot_text(slot, header, _modes, problem, _classes, _difficulties) + _incomplete(header, other), which, problem.is_empty()])
+	var loads: bool = problem.is_empty()
+	var row: HBoxContainer = card.add_save(GameData.say("Platz %d") % slot, header, problem, _incomplete(header, other))
+	if not wanted.is_empty():
+		if SaveGame.exists(slot):
+			SaveCard.add_button(row, "Löschen", _show_delete.bind(slot), &"QuietButton")
+		SaveCard.add_button(row, "Neues Spiel", _show_modes.bind(slot), &"BlueButton" if wanted == "Neues Spiel" else &"QuietButton" if loads else &"")
+		if loads:
+			SaveCard.add_button(row, "Weiterspielen" if which == SaveGame.LAST else "Vorigen Stand laden", _play.bind(slot, which, header),
+				&"BlueButton" if wanted == "Weiterspielen" else &"QuietButton")
 	problem = SaveGame.slot_problem(slot, _block_names, _modes, SaveGame.OTHER_GAME)
 	if problem != SaveGame.NO_SAVE:
-		lines.append([GameData.say("Platz %d, voriges Spiel – %s") % [slot, save_text(other, _modes, _classes, _difficulties, problem) + _incomplete(other, header)],
-			SaveGame.OTHER_GAME, problem.is_empty()])
-	return lines
-
-
-## Zeile eines Stands: links der Text, rechts ist Platz für Knöpfe.
-func _add_slot(text: String) -> HBoxContainer:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 8)
-	_page.add_child(row)
-	var label := Label.new()
-	label.text = text
-	label.custom_minimum_size.x = 420
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(label)
-	return row
+		row = card.add_save("Voriges Spiel", other, problem, _incomplete(other, header), true)
+		if not wanted.is_empty() and problem.is_empty():
+			SaveCard.add_button(row, "Voriges Spiel laden", _play.bind(slot, SaveGame.OTHER_GAME, other), &"QuietButton")
 
 
 ## Lädt einen Stand des Platzes, so wie er dastand (header): Ein zweites Fenster kann den Platz inzwischen geändert haben. Der vorige
@@ -509,11 +481,9 @@ func _play(slot: int, which: int, header: Dictionary) -> void:
 ## Die Rückfrage vor dem Löschen, mit allem, was auf dem Platz liegt.
 func _show_delete(slot: int) -> void:
 	_open_page(GameData.say("Platz %d löschen?") % slot, _show_slots)
-	for line: Array in _lines_of(slot):
-		_add_line(line[0])
-	_add_line("Danach ist der Platz leer. Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen,\ndas Spiel zeigt sie nur nicht mehr.")
-	_add_wide_button(_page, "Nein, behalten", _show_slots)
-	_add_wide_button(_page, "Ja, löschen", _delete.bind(slot, _headers(slot)))
+	_add_card(slot, QUESTION_WIDTH)
+	_add_line("Danach ist der Platz leer. Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen, das Spiel zeigt sie nur nicht mehr.")
+	_panel.ask("Ja, löschen", "Nein, behalten").pressed.connect(_delete.bind(slot, _headers(slot)))
 	_focus_first(_page)
 
 
@@ -547,10 +517,10 @@ func _show_credits() -> void:
 	_focus_first(_page)
 
 
-## Die Zeile ganz unten; leer nimmt sie keinen Platz weg.
+## Unten links: eine Meldung oder, wenn es nichts zu melden gibt, leise die Hilfe.
 func _say(text: String) -> void:
-	_status.text = text
-	_status.visible = not text.is_empty()
+	_panel.show_help("{release_mouse}: zurück" if text.is_empty() else text, _panel.back.text)
+	_panel.foot.ink = WindowFrame.QUIET if text.is_empty() else WindowFrame.TEXT
 
 
 func _show_modes(slot: int) -> void:
@@ -608,8 +578,8 @@ func _add_displaced(slot: int) -> void:
 	SaveGame.remember(slot)  # von genau diesem Stand ist jetzt die Rede, vor jedem späteren fragt das Spiel beim Speichern
 	var displaced: String = displaced_text(slot, {}, _block_names, _modes, _classes, _difficulties)
 	if not displaced.is_empty():
-		_add_line(GameData.say("Achtung: Auf einen Platz passen nur zwei Spiele. Sobald das neue gespeichert ist, verschwindet aus deiner Liste:\n%s")
-			% displaced, WindowFrame.MISSING)
+		_add_line("Achtung: Auf einen Platz passen nur zwei Spiele. Sobald das neue gespeichert ist, verschwindet aus deiner Liste:", WindowFrame.MISSING)
+		_add_line(displaced)
 	elif [SaveGame.LAST, SaveGame.PREVIOUS, SaveGame.OTHER_GAME].any(func(which: int) -> bool: return not SaveGame.read_header(slot, which).is_empty()):
 		_add_line("Das Spiel, das hier schon liegt, bleibt erhalten: Es steht dann als „voriges Spiel“ unter „Spielstände“.")
 
@@ -699,9 +669,11 @@ func _start(slot: int, mode_id: String, load_save: bool, class_id: String, diffi
 	get_tree().change_scene_to_file(WORLD_SCENE)
 
 
+## So breit wie die Seite: Wie breit die ist, sagen ihre Karten.
 func _add_line(text: String, color: Color = WindowFrame.TEXT) -> void:
 	var line := Label.new()
 	line.text = text
+	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	line.add_theme_color_override("font_color", color)
 	_page.add_child(line)
 
@@ -712,13 +684,6 @@ func _add_button(parent: Control, text: String, action: Callable) -> Button:
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
-
-
-## Knopf in einer eigenen Zeile.
-func _add_wide_button(parent: Control, text: String, action: Callable) -> void:
-	var button: Button = _add_button(parent, text, action)
-	button.custom_minimum_size.x = PauseMenu.BUTTON_WIDTH
-	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 
 func _clear(box: Control) -> void:

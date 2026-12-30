@@ -13,7 +13,7 @@ const STYLES: Dictionary = {  ## Typ -> Kästen, die er selbst mitbringt
 	"VScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"], "HScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"],
 	"ItemList": ["panel", "selected", "hovered", "hovered_selected"], "HSeparator": ["separator"], "VSeparator": ["separator"],
 	"LineEdit": ["normal", "focus"], "PanelContainer": ["panel"], "WindowFrame": ["panel"], "WindowHead": ["panel"], "TooltipPanel": ["panel"],
-	"Slot": ["panel"], "SlotChosen": ["panel"], "SlotMagic": ["panel"],
+	"Slot": ["panel"], "SlotChosen": ["panel"], "SlotMagic": ["panel"], "SaveCard": ["panel"],
 	"HudBoard": ["panel"], "HudCell": ["panel"], "HudNote": ["panel"], "HintBand": ["panel"], "RedCloth": ["panel"], "GoldCloth": ["panel"], "LifeBar": ["fill"], "GoldBar": ["fill"],
 	"KeyCap": ["normal"],
 }
@@ -63,7 +63,7 @@ func _scripts(dir_path: String) -> Array[String]:
 
 
 func test_every_button_is_easy_to_read() -> void:
-	for type: String in ["Button", "ChoiceButton", "TileButton", "KeyButton", "DoneTile", "LockedTile", "DangerButton", "TabButton"]:
+	for type: String in ["Button", "ChoiceButton", "BlueButton", "TileButton", "KeyButton", "DoneTile", "LockedTile", "DangerButton", "QuietButton", "TabButton"]:
 		var button: Button = auto_free(Button.new())
 		button.theme = _look
 		button.theme_type_variation = type

@@ -303,7 +303,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   eine aus dem Inhalt. Testdaten brauchen `game`, sonst zählt jeder Stand als eigenes Spiel.
 - „Löschen“ (`clear`) benennt alle Dateien des Platzes in `slot_1_replaced_N.sav` um, auch die Zwischendateien: Sonst holte `_recover` eine zurück.
 - Was gleich aus der Liste „Spielstände“ verschwindet, sagt `displaced` voraus (Warnung bei „Neues Spiel“, Rückfrage), bei „Vorigen Stand laden“ die orange
-  Zeile in `MainMenu._lines_of`. Ändert sich das Umräumen in `store`, `_make_previous` oder `take`, müssen beide mitziehen:
+  Zeile in `MainMenu._add_card`. Ändert sich das Umräumen in `store`, `_make_previous` oder `take`, müssen beide mitziehen:
   `test_nothing_disappears_unannounced` geht alle Lagen durch.
 - `World.save_game` sammelt alles im selben Bild ein. Das Gelände liegt schon bereit: `WorldAccess` packt jeden geänderten Abschnitt am Ende des Bildes
   (`saved_sections`). Aus dem Zwischenspeicher des Geländes (`VoxelStreamMemory`) dauerte es manchmal über eine Minute, weil Laden dort Vorrang hat.
@@ -436,16 +436,19 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     `choose_tab`. Leerer Titel = kein Tuch. Er rückt von selbst neben den Kasten „Nächster Schritt“, solange er höchstens 882 breit ist. Das Tuch hängt nach dem Inhalt im Baum, damit Tab das Kreuz zuletzt erreicht:
     Wer im Fenster nach Texten sucht, sucht in `body`.
     - Fußzeile: `show_help("{interact} oder {release_mouse}: schließen")` zeigt links die Hilfe (`foot`, ein `KeyText`, der umbricht) und rechts „Zurück“ (`back`). Der zweite Wert ist eine andere Aufschrift, `""` = kein
-      Knopf. Weitere Knöpfe kommen in `actions`, gleich links daneben.
+      Knopf. Weitere Knöpfe kommen in `actions`, gleich links daneben. Für eine Rückfrage gibt es `ask("Ja, löschen", "Nein, behalten")`: die sichere Antwort ist dann `back` und blau.
+      Im Startbildschirm stehen dort auch Meldungen (`MainMenu._say`).
     - Schließen: Kreuz und „Zurück“ schicken die Eingabe `release_mouse`. Ein Fenster muss nur auf sie hören, dann stimmt auch der Ton.
     - Tastatur: Beim Öffnen ist nichts gewählt, sonst drückte die Leertaste (Springen) etwas. Die erste Pfeiltaste wählt `first` oder das erste Teil mit `FOCUS_ALL`, ein Mausklick nimmt die Wahl wieder weg. Im
       Startbildschirm bleibt sie (`keeps_choice`). Kacheln (`PictureButton`) machen erst mit, wenn das Fenster ihnen `FOCUS_ALL` gibt.
+  - `SaveCard`: Karte eines Speicherplatzes (Liste, Löschen, Überschreiben). `add_save` legt eine Reihe je Spiel an und gibt den Platz für ihre Knöpfe zurück, der wichtigste kommt zuletzt und steht damit ganz rechts.
+    Was sie über einen Stand sagt, zerlegt `SaveCard.facts`; `MainMenu.save_text` macht daraus eine Zeile.
   - `FigureView.new(modell, waffe, tuchfarbe)`: eine Figur in Bewegung auf eigener Bühne, z. B. in der Klassenwahl. Größe über `custom_minimum_size`, `figure.hold("…")` wechselt, was sie hält.
   - Die Farben stehen in `WindowFrame` als Konstanten (`TEXT`, `QUIET`, `MISSING`, `DONE`, `GOLD`, `DANGER`), das gemeinsame Aussehen gibt `WindowFrame.look()`: Es macht aus dem 96er Bild den kleinen Knauf der Regler, für den gewählten einen helleren.
   - `CostRow`: ein Preis als Bilder mit Zahlen. `show_cost(preis, wie_viel_ist_da, punkte)`, was fehlt, ist orange. Auf einem hellen Brett braucht er dunkle Zahlen (`ink`). `PictureButton`: Kachel mit Bild, Name und Preis oder Grund, stehend oder liegend.
     Kacheln nur neu bauen, wenn andere da sein müssen (`BuildBoard.rebuild`, `TrainWindow._rebuild`): Ein Neubau mitten im Klick verschluckt ihn. Was fehlt, steht daneben immer auch in Worten.
   - `SharpBox` zeichnet die dreifach feinen Bilder aus `assets/ui/` als Neun-Felder-Rahmen, scharf bis 4K. Innenabstände stehen immer in `theme.tres`. Weitere Typen dort: `BigButton`, `ChoiceButton` (gewählt =
-    blau), `TabButton` (auf dem Tuch), `CloseButton`, `TileButton`, `DoneTile`, `LockedTile` (blass, aber drückbar), `DangerButton` (löscht etwas), `KeyButton`, `Slot…` für Felder, `TitleLabel`, `ColumnLabel`, `QuietLabel`, `HelpLabel` und `HudLabel` (mit Umriss, nur über dem 3D-Bild).
+    blau), `TabButton` (auf dem Tuch), `CloseButton`, `TileButton`, `DoneTile`, `LockedTile` (blass, aber drückbar), `DangerButton` (löscht etwas), `BlueButton` (die eine wichtige Wahl zwischen anderen), `QuietButton` (leise), `KeyButton`, `Slot…` für Felder, `SaveCard` (Feld mit mehr Rand), `TitleLabel`, `ColumnLabel`, `QuietLabel`, `HelpLabel` und `HudLabel` (mit Umriss, nur über dem 3D-Bild).
   - Knöpfe außerhalb eines Fensters (Bau-Brett) haben `FOCUS_NONE`, sonst drückt die Leertaste (Springen) sie. In den Fenstern wandert der goldene Rand (`focus` in `theme.tres`) mit den Pfeiltasten, ein gewählter Regler füllt sich golden. Der helle Rand des großen Knopfs gehört zu seinem Brett. Lange Texte rollen dort mit den Pfeiltasten (`MainMenu._unhandled_input`).
   - `ItemSlot`: ein Feld mit Bild und Zahl. `show_ghost(id, items)` zeigt den Gegenstand nur blass, ohne Zahl: So liegt ein angeklicktes Rezept im Raster und so stehen
     Rezepte da, die hier nicht gehen. Losgelassen meldet Godot die Maustaste dem Feld, auf dem gedrückt wurde: `InventoryWindow._drop` sucht das Feld darunter selbst. Die Reihen der Rezepte macht `"group"` in `recipes.json`, Reihenfolge = erstes Auftreten in der Datei. Bis zu zehn Reihen passen. Ergeben zwei Rezepte dasselbe (Glas), nennt jedes mit `"icon"` sein eigenes Bild, sonst gilt das des Gegenstands.

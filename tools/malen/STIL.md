@@ -328,6 +328,8 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 - **Jedes Fenster ist gleich gebaut** (`WindowFrame`): innen ringsum 34 Punkte Rand, oben 56 unter dem Tuch. Reiter immer links im Tuch, Zahlen rechts, ganz rechts das Kreuz: zwei geschälte Zweige, in der Mitte mit
   Seil gebunden wie die Ecken des Rahmens (`close`, 28 Punkte). Unten links leise die Hilfe mit gezeichneten Tasten, unten rechts immer „Zurück“, weitere Knöpfe gleich links daneben.
 - **Löschen** (`DangerButton`): dunkle Kachel, Schrift in Warnfarbe `#ff8f78`. Nie der helle oder blaue Knopf, der gehört der sicheren Antwort.
+- **Karte** (Spielstände): links das Bild, 64 Punkte, daneben leise der Platz, groß wer es ist, leise der Rest. Rechts die Knöpfe, alle gleich breit, der wichtigste blau und bei jeder Karte an derselben Stelle ganz rechts.
+  Ein leerer Platz zeigt eine ins Feld geschnitzte Figur (`nobody`), damit alle Karten denselben Aufbau haben.
 - **Häufige Fehler:** weiche Flecken auf dem Tuch (sieht aus wie Tarnmuster, lange ruhige Bahnen nehmen) · Schatten auf Blau mit der Farbtreppe für Holz (leuchtet, `ton()` rechnet Blau anders) ·
   Strähnen eines Seilendes aus einem einzigen Punkt (wird ein Fischschwanz) · Grate im Herz (wird ein Edelstein).
 

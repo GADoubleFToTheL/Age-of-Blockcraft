@@ -377,7 +377,7 @@ func test_every_page_of_the_menu_fits_the_smallest_screen(language: String, _tes
 	var question := OverwriteWindow.new()
 	_screen.add_child(auto_free(question))
 	question._build(header.merged({"game": 3}), true, true)
-	assert_int(question._frame.body.find_children("*", "Label", true, false).size()).is_equal(4)
+	assert_int(question._frame.body.get_child_count()).is_equal(5)  # Text, zwei Karten, was verschwindet
 	await _check(question, "")
 	GameSession.slot = 0
 	for file: String in DirAccess.get_files_at(SaveGame.dir):

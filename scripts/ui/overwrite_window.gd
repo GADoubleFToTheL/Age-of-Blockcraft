@@ -47,19 +47,26 @@ func _build(header: Dictionary, leaving: bool, again: bool) -> void:
 	var problem: String = SaveGame.slot_problem(slot, header["block_names"], modes)
 	_add_line(box, "Eben kam noch ein neuerer Spielstand auf deinen Platz.\nVielleicht läuft das Spiel noch in einem zweiten Fenster." if again
 		else "Auf deinem Platz liegt inzwischen ein anderer Spielstand.\nVielleicht läuft das Spiel noch in einem zweiten Fenster.")
-	_add_line(box, MainMenu.slot_text(slot, SaveGame.read_header(slot), modes, problem, classes, difficulties)) \
-		.add_theme_color_override("font_color", WindowFrame.MISSING)
-	_add_line(box, GameData.say("Dieses Spiel – %s") % MainMenu.save_text(header, modes, classes, difficulties))
+	for save: Array in [[GameData.say("Platz %d") % slot, SaveGame.read_header(slot), problem], ["Dieses Spiel", header, ""]]:
+		var card := SaveCard.new(modes, classes, difficulties)
+		card.custom_minimum_size.x = MainMenu.QUESTION_WIDTH
+		card.add_save(save[0], save[1], save[2])
+		box.add_child(card)
 	var displaced: String = MainMenu.displaced_text(slot, header, header["block_names"], modes, classes, difficulties)
 	if not displaced.is_empty():
-		_add_line(box, GameData.say("Auf einen Platz passen nur zwei Spiele. Überschreibst du, verschwindet aus deiner Liste:\n%s") % displaced) \
+		_add_line(box, "Auf einen Platz passen nur zwei Spiele. Überschreibst du, verschwindet aus deiner Liste:") \
 			.add_theme_color_override("font_color", WindowFrame.MISSING)
-	_add_button(box, "Überschreiben", "overwrite")
-	_add_button(box, "Ohne Speichern gehen" if leaving else "Nicht speichern", "skip")
-	_frame.show_help("{release_mouse}: weiterspielen", "Weiterspielen")
+		_add_line(box, displaced).add_theme_font_size_override("font_size", 14)
+	var yes: Button = _frame.ask("Überschreiben", "Weiterspielen", "{release_mouse}: weiterspielen")
+	yes.pressed.connect(answered.emit.bind("overwrite"))
+	var skip := Button.new()
+	skip.text = "Ohne Speichern gehen" if leaving else "Nicht speichern"
+	skip.pressed.connect(answered.emit.bind("skip"))
+	_frame.actions.add_child(skip)
+	_buttons = [yes, skip, _frame.back]
+	for button: Button in _buttons:
+		button.disabled = true
 	_frame.foot.modulate.a = 0.4
-	_frame.back.disabled = true
-	_buttons.append(_frame.back)
 
 
 func _unlock() -> void:
@@ -71,19 +78,9 @@ func _unlock() -> void:
 func _add_line(box: VBoxContainer, text: String) -> Label:
 	var label := Label.new()
 	label.text = text
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(label)
 	return label
-
-
-func _add_button(box: VBoxContainer, text: String, answer: String) -> void:
-	var button := Button.new()
-	button.text = text
-	button.theme_type_variation = &"BigButton"
-	button.disabled = true
-	button.pressed.connect(answered.emit.bind(answer))
-	box.add_child(button)
-	_buttons.append(button)
 
 
 func _unhandled_input(event: InputEvent) -> void:
