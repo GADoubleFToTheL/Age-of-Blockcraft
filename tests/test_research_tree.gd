@@ -299,15 +299,18 @@ func test_refresh_updates_tiles_in_place() -> void:
 func test_arrows_and_enter_research() -> void:
 	_village.research.points = 50.0
 	_village.stock = {"wood": 20, "stone": 5}
-	var tree: ResearchTree = await _open()
-	for key: Key in [KEY_DOWN, KEY_ENTER]:  # der erste Pfeil wählt, was unten als Nächstes steht
-		for down: bool in [true, false]:
-			var event := InputEventKey.new()
-			event.keycode = key
-			event.pressed = down
-			tree.get_viewport().push_input(event)
-		assert_str(tree._explain.title.text).is_equal("Steinwerkzeug")
+	var hero: Hero = _heroes()["mage"]
+	hero.gain("milestone", 120.0)
+	for tree: ResearchTree in [await _open(), await _open(false, hero)]:
+		for key: Key in [KEY_DOWN, KEY_ENTER]:  # der erste Pfeil wählt, was unten als Nächstes steht, in der Klasse das Erste, was man lernen kann
+			for down: bool in [true, false]:
+				var event := InputEventKey.new()
+				event.keycode = key
+				event.pressed = down
+				tree.get_viewport().push_input(event)
+			assert_str(tree._explain.title.text).is_equal("Steinwerkzeug" if tree._hero == null else "Frostkreis")
 	assert_bool(_village.research.researched.has("stone_tools")).is_true()
+	assert_bool(hero.researched.has("frost_ring")).is_true()
 
 
 ## Mit der Probe-Übersetzung: Jeder Text der drei Seiten kommt aus der Tabelle, worauf man auch zeigt, am Anfang, mittendrin und am Ende.

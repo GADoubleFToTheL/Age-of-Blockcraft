@@ -374,9 +374,8 @@ func _refresh() -> void:
 	if _hero != null:
 		_refresh_hero()
 	_refresh_stones()
-	if _hero == null:
-		_up = _next_up()
-		_frame.first = _advances[_next] if _up == ADVANCE else _tiles.get(_up)
+	_up = _next_up()
+	_frame.first = _advances[_next] if _up == ADVANCE else _tiles.get(_up)
 	_describe()
 	_canvas.queue_redraw()
 
@@ -569,7 +568,7 @@ func _refresh_hero() -> void:
 	var problem: String = _hero.respec_problem(_village, _inventory)
 	_respec.disabled = not problem.is_empty()
 	_respec.cost.ink = _respec.get_theme_color("font_color" if problem.is_empty() else "font_disabled_color")
-	_respec.title.add_theme_color_override("font_color", _respec.cost.ink)
+	PictureButton.ink(_respec.title, _respec.cost.ink)
 	if _hero.respec_cost().values().any(func(amount: int) -> bool: return amount > 0):
 		_respec.show_cost(_hero.respec_cost(), _have)
 	else:
@@ -636,7 +635,7 @@ func _next_up() -> String:
 ## Zeile unten: Bild, Name, was es bringt und was noch im Weg steht. Zeigt die Maus auf nichts, steht da das Nächste, was man erforschen kann,
 ## in der Klasse Stufe und Erfahrung.
 func _describe() -> void:
-	var at: String = _up if _pointed.is_empty() else _pointed
+	var at: String = _up if _pointed.is_empty() and _hero == null else _pointed
 	var picture: Texture2D = load("res://assets/ui/check.png") if _hero == null else ItemSlot.icon_of({"icon": _hero.info("icon", "")})
 	var named: String = GameData.say("Alles erforscht")
 	var text: String = ""
