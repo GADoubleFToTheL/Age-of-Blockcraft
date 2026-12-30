@@ -103,9 +103,9 @@ def kamm(g, linie, aus, laengen, dick=0.12, seed=0):
 
 
 def boar_pelt(gross=1.0, lang=0.0):
-    """Fellkragen, der die Schultern bedeckt, mit Borstenkamm. Dazu gehört immer ein Paar hauer()."""
+    """Fellkragen, der die Schultern bedeckt, mit Borstenkamm. Dazu gehört immer ein Paar hauer(). gross: Fassung des Anführers, oben an der Schulter noch voller, sonst stechen seine Arme durch, wenn er zusammensackt."""
     g = Glied(GELENKE["torso"]); h = HALS; u = h - 0.42 - lang
-    r = [(u, 0.92 * gross, 0.60, 0.55, 0, -0.09), (h - 0.24, 0.96 * gross, 0.63, 0.57, 0, -0.09), (h - 0.06, 0.95 * gross, 0.62, 0.56, 0, -0.09), (h + 0.04, 0.84 * gross, 0.57, 0.50, 0, -0.09), (h + 0.12, 0.66, 0.50, 0.40, 0, -0.09), (h + 0.19, 0.51, 0.42, 0.26, 0, -0.08)]
+    r = [(u, 0.92 * gross, 0.60, 0.55, 0, -0.09), (h - 0.24, 0.96 * gross, 0.63, 0.57, 0, -0.09), (h - 0.06, 0.95 * gross, 0.62, 0.56, 0, -0.09), (h + 0.04, 0.84 * gross, 0.57, 0.50, 0, -0.09), (h + 0.12, 0.66 * gross ** 2, 0.50, 0.40, 0, -0.09), (h + 0.19, 0.51, 0.42, 0.26, 0, -0.08)]
     haengt, franst = fallen(0.20 + lang * 0.6, 0.17, h), saum(16, 0.085, u, 0.22, 3); g.huelle(r, ecke=5, grat=True, biegen=lambda p: haengt(franst(p))); k = rohrform(r, bogen=True, kappe=0.02, weich=0.05)
     a, b, c = bueschel(k.halb, 0.15, 0.15, 2.3, 2, 1.25, 0.7, 0.45), bueschel(k.halb, 0.036, 0.09, 3.4, 5, 1.2, 1.0, 0.5), gekaemmt(k.halb, 0.05, 3)
     def zotten(s, y): (p, q), (m, n), (v, w) = a(s, y), b(s, y), c(s, y); ruecken = np.exp(-((np.abs(s) - k.halb) / 0.30) ** 2); return p * 0.66 + m * 0.22 + v * 0.12, 0.12 + 0.66 * q + 0.16 * n + 0.08 * w - 0.14 * ruecken  # am Rücken dunkler wie beim Tier
@@ -172,7 +172,7 @@ def bahnen(k, zahl, tief=0.020):
 
 def koehlerkragen(g, h, gross=1.0, lang=0.0, seed=0):
     """Breiter steifer Kragen aus Lederbahnen, am Saum eine Borte in der Volksfarbe, vorn eine Schließe aus Kupfer. h: Höhe des Halses im Glied."""
-    u = h - 0.50 - lang; r = [(u, 1.10 * gross, 0.76, 0.54, 0, -0.07), (h - 0.26, 1.01 * gross, 0.68, 0.51, 0, -0.07), (h - 0.06, 0.95 * gross, 0.63, 0.50, 0, -0.07), (h + 0.04, 0.84 * gross, 0.57, 0.46, 0, -0.07), (h + 0.12, 0.66, 0.50, 0.38, 0, -0.07), (h + 0.19, 0.50, 0.42, 0.26, 0, -0.06)]
+    u = h - 0.50 - lang; r = [(u, 1.10 * gross, 0.76, 0.54, 0, -0.07), (h - 0.26, 1.01 * gross, 0.68, 0.51, 0, -0.07), (h - 0.06, 0.95 * gross, 0.63, 0.50, 0, -0.07), (h + 0.04, 0.84 * gross, 0.57, 0.46, 0, -0.07), (h + 0.12, 0.66 * gross ** 2, 0.50, 0.38, 0, -0.07), (h + 0.19, 0.50, 0.42, 0.26, 0, -0.06)]
     k = rohrform(r, bogen=True, kappe=0.015, weich=0.05); haengt = fallen(0.06, 0.15, h); welle = lambda p, z=1: p - np.stack([0 * p[..., 0], z * 0.06 * np.clip((h - 0.2 - p[..., 1]) / 0.3, 0, 1) * np.cos(np.arctan2(p[..., 0], p[..., 2] + 0.07) * 6), 0 * p[..., 0]], -1).astype(np.asarray(p).dtype); lose = lambda p: haengt(welle(p, -1), -1)
     def hohl(p): a = haengt(p, -1); return np.maximum(k(np.stack([a[:, 0], np.maximum(a[:, 1], u + 0.15), a[:, 2]], -1)) + 0.05, a[:, 1] - u - 0.12)  # innen und unten
     t, s = bahnen(k, 12); g.form(lambda p: np.maximum(t(lose(p)), -hohl(p)) * 0.85, leder(h - 0.14, h + 0.16, seed)); g.form(lambda p: np.maximum(s(lose(p)), -hohl(p)) * 0.85, FADEN); g.form(lambda p: strap(k, (0, u + 0.05, 0), (0, 1, 0), 0.10, 0.022, 0.008)(lose(p)) * 0.85, VOLK); g.huelle(r, ecke=4, grat=True, biegen=lambda p: welle(haengt(p)))
