@@ -254,12 +254,15 @@ def versetzen(modell, ort, roll=0.0, gross=1.0, huelle=None):
     return [(setzen(t, ort, roll, gross, huelle=huelle), mit(w, grain=mit_(w.grain), where=mit_(w.where))) for t, w in modell]
 
 
-def healing_ring():
+def kranz(fuelle):
     """Ring aus Licht, um den sich Blätter in eine Richtung legen, große und kleine im Wechsel."""
     r = np.random.default_rng(2); b = laub(0.56); blaetter = []
     for i in range(7):
         w = i * 360 / 7 + r.uniform(-5, 5); g = (0.80, 0.60, 0.74, 0.66, 0.82, 0.56, 0.70)[i]; a = np.radians(w); blaetter.append(setzen(b, (np.cos(a) * 0.60, np.sin(a) * 0.60, 0.10), w - 20, g * 1.18, r.uniform(-12, 12), r.uniform(-12, 12), g * 1.18))
-    return fertig("healing_ring", "heiler", "#7bea7b", ding([(union(*blaetter), BLATT), (ring((0, 0, 0), (0, 0, 1), 0.59, 0.105), Material(["#5a9a3a", "#b4e070", "#ecffb4", "#fcffe0", "#fffff6"], glow=0.5, edge=0.2, dirt=0.6))], 0.90, yaw=-8, pitch=10))
+    return ding([(union(*blaetter), BLATT), (ring((0, 0, 0), (0, 0, 1), 0.59, 0.105), Material(["#5a9a3a", "#b4e070", "#ecffb4", "#fcffe0", "#fffff6"], glow=0.5, edge=0.2, dirt=0.6))], fuelle, yaw=-8, pitch=10)
+
+
+def healing_ring(): return fertig("healing_ring", "heiler", "#7bea7b", kranz(0.90))
 
 
 def blessing():
@@ -705,8 +708,29 @@ def master_archer():
     return fertig("master_archer", "schuetze", "#ffe0a0", aus("items/bow", 0.86, (-0.06, 0.02), 1.3), ding([(plate(zacken, 0.34, 0.14), LICHTGOLD)], 0.42, (0.50, -0.50), yaw=-12, pitch=8))
 
 
+# --- Für die Bühne in der Klassenwahl (FigureView): dasselbe Motiv frei schwebend über der Hand, mit seinem Schein ---------------
+
+def buehne(name, licht, *schichten, tief=0.0):
+    """Schichten ohne Feld und ohne dunklen Saum, dahinter ihr eigenes Licht (Mitte um tief nach unten), das im Kreis ausläuft. Godot rechnet die Deckung im 3D-Bild
+    linear, schwaches Licht wird dadurch heller: darum hoch 2.2, sonst sähe man den Rand des Bilds."""
+    x, y = ebene(GR, 1); farbe = to_linear(np.array(rgb(licht))); c = np.broadcast_to(farbe, (GR, GR, 3)); a = (0.80 * np.clip(1 - np.hypot(x, y + tief) / (0.98 - tief), 0, 1) ** 1.3) ** 2.2
+    for f, d in schichten: voll = d + a * (1 - d); c = (f * d[..., None] + c * (a * (1 - d))[..., None]) / np.maximum(voll, 1e-6)[..., None]; a = voll
+    bild = Image.fromarray((np.concatenate([to_srgb(np.clip(c, 0, 1)), a[..., None]], -1) * 255 + 0.5).astype(np.uint8), "RGBA"); bild.save(_ziel(f"ui/{name}"), optimize=True); return bild
+
+
+def stage_fireball():
+    """Die Feuerkugel hält still: Ihre Zungen steigen gerade auf, der hellste Punkt sitzt unten."""
+    x, y = ebene(GR, AA); zuege = [(0.03, 1.12, 0.26, 0.05), (-0.22, 0.80, 0.20, -0.07), (0.24, 0.88, 0.19, 0.09), (0.35, 0.50, 0.11, 0.12), (-0.36, 0.46, 0.11, -0.10)]
+    f = flammen((0.0, -0.24), 0.42, 90, zuege, x, y, vor=1.0); return buehne("stage_fireball", "#ff8a2b", glut(f, FEUER, strom(x, y, 90, 0.36)), tief=0.12)
+
+
+def stage_healing_ring():
+    """Der Kranz des Heilkreises, kleiner als auf dem Knopf, damit sein Licht Platz hat."""
+    return buehne("stage_healing_ring", "#7bea7b", kranz(0.76))
+
+
 ALLE = ["fireball", "frost_ring", "fire_chunk", "molten_rock", "wildfire", "fire_lance", "deep_frost", "great_impact", "healing_ring", "blessing", "great_healing", "long_blessing", "wide_ring", "burning_light", "steady_blessing", "new_dawn", "storm_run", "whirl", "horn_call", "light_legs", "wide_whirl", "far_call", "work_rush", "blast_charge", "all_hands", "second_shift", "foreman", "big_charge", "overtime", "dodge", "arrow_fan", "arrow_rain", "wind_runner", "dense_fan", "cloudburst",
-        "hot_ovens", "wide_mind", "inner_calm", "tough_heart", "strong_arms", "rock", "quick_blade", "second_wind", "tool_care", "long_arm", "reserves", "thrifty", "sharp_eye", "quick_hands", "master_archer"]
+        "hot_ovens", "wide_mind", "inner_calm", "tough_heart", "strong_arms", "rock", "quick_blade", "second_wind", "tool_care", "long_arm", "reserves", "thrifty", "sharp_eye", "quick_hands", "master_archer", "stage_fireball", "stage_healing_ring"]
 
 
 if __name__ == "__main__":  # python3 faehigkeiten.py [vorschau] [name …]
@@ -714,4 +738,4 @@ if __name__ == "__main__":  # python3 faehigkeiten.py [vorschau] [name …]
     for name in [a for a in ALLE if a in sys.argv[1:]] or ALLE:
         t = time.time(); b = globals()[name](); print(f"  {time.time() - t:.0f} s", flush=True)
         if GR == 128: b.save(os.path.join(PROBE, name + ".png"))
-    if len(sys.argv) == 1: blatt(os.path.join(PROBE, "blatt_faehigkeiten.png"), ["abilities/" + n for n in ALLE])
+    if len(sys.argv) == 1: blatt(os.path.join(PROBE, "blatt_faehigkeiten.png"), ["abilities/" + n for n in ALLE if not n.startswith("stage_")])

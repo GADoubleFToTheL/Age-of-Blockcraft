@@ -329,8 +329,9 @@ Teilen.
   Grafik „Niedrig“ und auf einem PC, der nicht mitkommt, ist es ein stehendes Bild.
   - „Weiterspielen“ lädt mit einem Klick den jüngsten Stand, der sich laden lässt; welcher das ist, steht darunter. „Neues Spiel“ nimmt den ersten leeren
     der drei Plätze, sonst wählt der Spieler in der Liste. Danach kommen Modus mit der Zahl der Welt (siehe 6j), Schwierigkeitsgrad (siehe 7) und
-    Klasse (siehe 6e). Jede Wahl ist eine Kachel mit Bild und zwei kurzen Zeilen; wer darauf zeigt, liest darunter mehr. „Normal“ und „Mittel“ tragen
-    das Fähnchen „Empfohlen“.
+    Klasse (siehe 6e). Jede Wahl ist eine Kachel mit Bild und zwei kurzen Zeilen, darunter steht mehr. Ein Klick wählt nur, der blaue Knopf
+    unten rechts geht weiter („Weiter mit Normal“, „Als Magier beginnen“), ebenso ein Doppelklick oder Enter. „Normal“ und „Mittel“ tragen das
+    Fähnchen „Empfohlen“ und sind anfangs gewählt.
   - „Spielstände“ ist die Liste aller drei Plätze mit „Weiterspielen“, „Neues Spiel“ und „Löschen“.
   - Ab dem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse man auf welchem Schwierigkeitsgrad schon gewonnen hat (siehe 7).
   - Esc geht auf jeder Seite dorthin, wohin auch „Zurück“ führt. Alles geht auch mit Pfeiltasten und Enter: Der gewählte Knopf hat einen goldenen Rand, lange Texte rollen mit den Pfeiltasten.
@@ -454,6 +455,8 @@ Teilen.
 Beim neuen Spiel wählt man als Letztes eine Klasse. Sie gilt für die ganze Partie. Unter den Figuren stehen die drei
 Fähigkeiten der Klasse mit Bild, auf die man gerade zeigt. Alte Spielstände fragen beim Weiterspielen einmal nach und
 beginnen bei Stufe 1.
+Jede Figur steht auf einer kleinen Bühne, in eigener Haltung und im Licht ihrer Farbe: Feuer über der Hand des Magiers, der Kranz der Heilerin, Schwert, Spitzhacke,
+gespannter Bogen. Es bewegt sich nur die gewählte und die unter der Maus (`"stage"` in `data/classes.json`).
 
 | Klasse | Grundwerte | Q (von Anfang an) | C (ab Stufe 1) | T (ab Stufe 4) |
 |---|---|---|---|---|

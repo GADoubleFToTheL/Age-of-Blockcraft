@@ -1,6 +1,6 @@
 """Malt, was in den Fenstern von Hand gebaut aussieht: die Platte zum Herstellen (bench mit neun Mulden, bench_small für unterwegs mit vieren), die Nische
-hinter der Figur (niche), die Steinplatte des Runentischs (rune_slab) und die Fassung für eine Rune (socket). Ein Bild je Teil, nichts wird gestreckt;
-dreifach fein wie alles aus oberflaeche.py.
+hinter der Figur (niche), die Bühne der Klassenwahl (stage, darüber stage_light), die Steinplatte des Runentischs (rune_slab) und die Fassung für eine Rune
+(socket). Ein Bild je Teil, nichts wird gestreckt; dreifach fein wie alles aus oberflaeche.py.
 
 werkbank.py [ordner/] [name …]   ohne Namen alle, ohne Ordner nach assets/ui/. Wo was liegt, steht in MASSE, dieselben Zahlen stehen in inventory_window.gd
 und enchant_window.gd.
@@ -12,7 +12,7 @@ from hausblatt import S, ink, rauschen
 from malkasten import oklab, step, tone
 from oberflaeche import BLAU, K, KNIFF, SCHRIFT, SUN, TINTE, Blatt, fase, vieleck
 
-o.TEILE |= {"bench": (464, 176), "bench_small": (464, 176), "niche": (154, 146), "rune_slab": (544, 164), "socket": (60, 60)}
+o.TEILE |= {"bench": (464, 176), "bench_small": (464, 176), "niche": (154, 146), "rune_slab": (544, 164), "socket": (60, 60), "stage": (268, 242), "stage_light": (268, 242)}
 MASSE = {"schale": (84, 79), "feld": (170, 15, 529, 141),  # Runentisch: Mitte der Schale, dunkles Feld links oben bis rechts unten
          "mulde": (37, 33), "schritt": 52, "tuch": (213, 106), "tafel": (263, 10, 452, 162)}  # Mitte der ersten Mulde, von Mulde zu Mulde, Mitte des Tuchs, Schiefertafel links oben bis rechts unten
 HOLZ, KANTE, EISEN, SPAN, SCHIEFER, LEISTE = (ink(c) for c in ("#a1744a", "#5d3a22", "#6d7787", "#e6c48e", "#2a303a", "#b98d5a"))
@@ -143,6 +143,37 @@ def niche(b):
     q = np.hypot((x - sx) / rx, (y - sy) / ry); w_ = np.arctan2((y - sy) / ry, (x - sx) / rx); b.ton((q < 1) & (np.abs((q + 0.02 * np.sin(3 * w_ + 1)) * 4.4 % 1 - 0.5) < 0.09) & (q > 0.12), -1.5); b.ton((q < 1) & (q > 0.93), 1.4); b.auf(oval(sy + 0.8, 0.62), S(TINTE, 0.5), 0.42, 26, nur=True)  # Jahresringe, Schatten der Füße
 
 
+def stage(b, licht=False):
+    """Bühne hinter einer Klasse (FigureView, Klassenwahl): Bretterwand, Dielen und dieselbe Baumscheibe wie in der Nische. Fluchtpunkt und Maße gehören zur
+    Kamera dort (EYE, FAR_BACK). Breiter als die Kachel, damit sie auch auf der niedrigen Seite reicht. licht: statt des Bilds nur, was der farbige
+    Schein von hinten dazutut, grau; das Spiel legt es in der Farbe der Klasse darüber."""
+    x, y = b.X, b.Y; mx, auge, wand = b.b / 2, 140.0, 199.0; r = np.random.default_rng(31); b.auf(np.full_like(x, -9.0), ink("#33241b")); stoff = o.bahn("stange"); hoch = stoff.shape[0]
+    grenzen = np.cumsum([-6, 31, 27, 34, 29, 32, 26, 33, 30, 34]); oben = y < wand
+    for k in range(len(grenzen) - 1):  # Wand: stehende Bretter, jedes anders gemasert und getönt
+        l, e = grenzen[k], grenzen[k + 1]; m = (x >= l) & (x < e) & oben; b.lab += lies(stoff, y * K / 1.5 + 420 * k + 90, np.clip((x - l) / (e - l), 0, 1) * (hoch - 2)) * 0.8 * m[..., None]; b.ton(m, (0.3, -0.5, 0.2, -0.3, 0.5, -0.1)[k % 6]); kante = x - l - 0.25 * np.sin(y / 23 + k * 2)
+        b.ton((np.abs(kante) < 0.8) & oben, -3.6); b.ton((np.abs(kante - 1.3) < 0.5) & oben, 1.2)
+    tiefe = np.maximum(y - auge, 1.0); quer = (x - mx) / tiefe * 59.0 + mx  # Dielen laufen auf den Fluchtpunkt zu
+    for k in range(-8, 9):
+        l = mx + k * 17.5 + 6; m = (quer >= l) & (quer < l + 17.5) & ~oben; b.lab += lies(stoff, 9000 / tiefe * K + 390 * k, np.clip((quer - l) / 17.5, 0, 1) * (hoch - 2)) * 0.7 * m[..., None]; b.ton(m, (0.4, -0.3, 0.1)[k % 3]); b.ton((np.abs(quer - l) < 0.55) & ~oben, -3.2)
+    b.ton(~oben, 0.9); b.ton(np.exp(-np.maximum(wand - y, 0) / 7) * oben, -2.0); b.ton(np.exp(-np.maximum(y - wand, 0) / 6) * ~oben, -2.6); b.auf(np.abs(y - wand) - 0.7, TINTE, 0.9)
+    maser = b.lab[..., 0] / np.median(b.lab[..., 0])  # was die Maserung vom Schein verschluckt
+    b.ton(np.clip((np.hypot((x - mx) / 105, (y - 118) / 150) - 0.45) / 0.75, 0, 1), -2.6)
+    sx, sy, rx, ry, dick = mx, 212.0, 49.0, 11.0, 10.0; oval = lambda my, q_=1.0: (lambda q: (q - 1) * q / (np.hypot((x - sx) / (rx * q_) ** 2, (y - my) / (ry * q_) ** 2) + 1e-9))(np.hypot((x - sx) / (rx * q_), (y - my) / (ry * q_))); rinde = np.minimum(oval(sy + dick), np.maximum(np.abs(x - sx) - rx, np.maximum(sy - y, y - sy - dick)))
+    b.auf(oval(sy + dick + 2.5, 1.12), TINTE, 0.62, 40); b.auf(np.minimum(rinde, oval(sy)) - 1.0, TINTE); b.auf(rinde, ink("#6b4428")); b.ton((rinde < 0) * (1 - 2 * step(x, sx - 40, sx + 42)), 1.5)
+    for k in range(13):  # Rinde: kurze Furchen
+        w_ = np.radians(r.uniform(12, 168)); px, py = sx - np.cos(w_) * rx, sy + np.sin(w_) * ry; b.d = rinde; b.strich(px, py + dick * r.uniform(0.35, 0.75), r.uniform(3, 7), r.uniform(0.7, 1.3), 90 + r.normal() * 7, -2.4, 1.0)
+    b.auf(oval(sy), ink("#b98d5a")); q, w_ = np.hypot((x - sx) / rx, (y - sy) / ry), np.arctan2((y - sy) / ry, (x - sx) / rx); b.ton((q < 1) & (np.abs((q + 0.02 * np.sin(3 * w_ + 1)) * 5.4 % 1 - 0.5) < 0.09) & (q > 0.12), -1.4); b.ton((q < 1) & (q > 0.94), 1.6)
+    b.ton((q < 1) * step(x, sx - 10, sx + 48), -1.5); b.auf(oval(sy + 0.6, 0.66), S(TINTE, 0.5), 0.5, 30, nur=True)
+    if licht:
+        scheibe = np.minimum(rinde, oval(sy)) < 0.5; halo = np.exp(-((x - mx) / 62) ** 2 - ((y - 112) / 88) ** 2) * oben * np.clip(maser, 0.4, 1.6) ** 1.6 * 0.62
+        boden = np.exp(-((x - mx) / 74) ** 2) * np.exp(-np.abs(y - wand) / 16) * ~oben * np.clip(maser, 0.4, 1.6) * 0.42 * ~scheibe
+        rand = np.exp(-((x - mx) / 46) ** 2) * np.clip(1 - (y - (sy - ry)) / 13, 0, 1) ** 2 * (q < 1) * (y < sy + 2) * 0.55
+        g = np.clip(halo + boden + rand, 0, 1); b.lab[...] = oklab(np.repeat(g[..., None], 3, -1)); b.a[...] = 1
+
+
+def stage_light(b): stage(b, True)
+
+
 def rinne(b, x0, y0, x1, y1, dick=1.5, licht=1.0):
     """In den Stein geschlagen und mit Licht gefüllt, wie auf dem Runentisch draußen: dunkle Kerbe, unten rechts eine helle Lippe, darin Türkis."""
     lang, w_ = np.hypot(x1 - x0, y1 - y0), -np.degrees(np.arctan2(y1 - y0, x1 - x0)); x, y = (x0 + x1) / 2, (y0 + y1) / 2; art = dict(belly=0.5, root=0.75, tip=3.0)
@@ -196,11 +227,11 @@ def socket(b):
         lang, g = np.hypot(x1 - x0, y1 - y0), -np.degrees(np.arctan2(y1 - y0, x1 - x0)); b.strich(30 + (x0 + x1) / 2 + 0.6, 30 + (y0 + y1) / 2 + 0.7, lang, 1.7, g, 4.2, root=0.7, tip=3.0); b.strich(30 + (x0 + x1) / 2, 30 + (y0 + y1) / 2, lang, 1.5, g, S(SCHIEFER, -4.5), root=0.7, tip=3.0)
 
 
-o.MALER |= {f.__name__: f for f in (bench, bench_small, niche, rune_slab, socket)}
+o.MALER |= {f.__name__: f for f in (bench, bench_small, niche, rune_slab, socket, stage, stage_light)}
 
 
 def malen(ordner, namen=()):
-    for name in namen or ("bench", "bench_small", "niche", "rune_slab", "socket"):
+    for name in namen or ("bench", "bench_small", "niche", "rune_slab", "socket", "stage", "stage_light"):
         b = Blatt(name); o.MALER[name](b); b.bild().save(os.path.join(ordner, name + ".png"), optimize=True); print(name)
 
 

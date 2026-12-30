@@ -17,6 +17,10 @@ func _click(text: String, nth: int = 0) -> bool:
 		return b.is_visible_in_tree() and (shown.begins_with(text) or shown.begins_with(GameData.say(text))))
 	if found.size() <= nth: print("KEIN KNOPF ", text); return false
 	found[nth].pressed.emit(); return true
+## Wählt eine Kachel im Startbildschirm und geht mit dem blauen Knopf weiter.
+func _choose(text: String) -> void:
+	_click(text); await _f(1)
+	get_tree().root.find_children("*", "MainMenu", true, false)[0]._panel.actions.get_child(0).pressed.emit(); await _f(3)
 func _act(name: String) -> void:
 	for p: bool in [true, false]:
 		var e := InputEventAction.new(); e.action = name; e.pressed = p; Input.parse_input_event(e); await _f(1)
@@ -29,10 +33,9 @@ func _number() -> void:
 	field.text = OS.get_environment("ZAHL") if OS.get_environment("ZAHL") != "" else "1"; field.text_changed.emit(field.text)
 ## Startet eine Partie über die Knöpfe des Startbildschirms.
 func _start(mode: String, klasse: String) -> Node:
-	await _f(10); _click("Neues Spiel", 0); await _f(3); _number(); _click(mode); await _f(3)
-	if not mode.contains("friedlich"):
-		_click(OS.get_environment("STUFE") if OS.get_environment("STUFE") != "" else "Mittel"); await _f(3)
-	_click(klasse)
+	await _f(10); _click("Neues Spiel", 0); await _f(3); _number(); await _choose(mode)
+	if not mode.contains("friedlich"): await _choose(OS.get_environment("STUFE") if OS.get_environment("STUFE") != "" else "Mittel")
+	await _choose(klasse)
 	for i in 900:
 		await _f(2)
 		var s: Node = get_tree().current_scene

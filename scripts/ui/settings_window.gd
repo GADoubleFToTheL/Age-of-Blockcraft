@@ -6,7 +6,7 @@ extends Control
 const HINT_HEIGHT: float = 44.0  ## Platz für zwei Zeilen Text: „… liegt jetzt auf …, … dafür auf …“
 const LABEL_WIDTH: float = 205.0
 const ROW_HEIGHT: float = 48.0  ## Platz für zwei Zeilen Text
-const CHOICE_WIDTH: float = 510.0  ## Seite „Grafik“: rechts davon stehen die Sätze, alle in einer Spalte
+const WORDS_WIDTH: float = 440.0  ## … auf der Seite „Grafik“: Dort steht unter jedem Namen ein ganzer Satz
 const ACTION_WIDTH: float = 180.0  ## Seite „Steuerung“: So passen drei Spalten nebeneinander und 14 Zeilen untereinander, ohne Rollen
 const KEY_SIZE := Vector2(158, 27)
 const KEY_GAP := Vector2i(16, 2)
@@ -43,13 +43,12 @@ func _ready() -> void:
 	var names: Dictionary = {}
 	for id: String in _pages:
 		names[id] = _pages[id][0]
-	_frame.show_tabs(names, _show_page)
+	_frame.show_tabs(names, _show_page, true)
 	_frame.first = _frame.tabs[_shown]
 	_frame.keeps_choice = _in_menu
 	_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_page.add_theme_constant_override("separation", 14)
 	_frame.body.add_child(_page)
-	_add_button(_frame.actions, "Vorgabe wiederherstellen", _reset, 230.0)
+	_add_button(_frame.actions, "Vorgabe wiederherstellen", _reset, 230.0).theme_type_variation = &"QuietButton"
 	_frame.foot.custom_minimum_size.y = HINT_HEIGHT
 	_frame.foot.font_size = 16
 	_frame.foot.ink = WindowFrame.TEXT
@@ -107,6 +106,7 @@ func _show_page(id: String) -> void:
 		_page.remove_child(child)
 		child.queue_free()
 	_updates.clear()
+	_page.add_theme_constant_override("separation", 26 if id == "graphics" else 14)  # wenige Zeilen füllen die Seite auch
 	_pages[id][1].call()
 	_frame.show_help(_pages[id][3], "Zurück")
 	_refresh(GameData.load_game(GameData.SETTINGS_PATH))
@@ -140,7 +140,7 @@ func _build_general() -> void:
 	for entry: Array in [["Gesamt", "master"], ["Geräusche", "effects"], ["Musik", "music"]]:
 		_add_row(right, entry[0], _slider("volume", entry[1], "%d %%", 100.0))
 	_add_heading(right, "Nacht")
-	_add_row(right, "Helligkeit\nauch unter der Erde", _slider("display", "night_brightness", "%d %%", 100.0))
+	_add_row(right, "Helligkeit", _slider("display", "night_brightness", "%d %%", 100.0), "auch unter der Erde")
 	_add_heading(right, "Hilfe")
 	_add_row(right, "Nächsten Schritt anzeigen", _choice("display", "guide", ["An", "Aus"]))
 
@@ -151,7 +151,8 @@ func _build_graphics() -> void:
 	for id: String in data:
 		var button: Button = _add_button(presets, data[id]["name"], Options.set_preset.bind(id), 100.0, true)
 		_updates.append(func(settings: Dictionary) -> void: button.set_pressed_no_signal(settings["graphics"]["preset"] == id))
-	var advice: Label = _add_row(_page, "Voreinstellung", presets, "", CHOICE_WIDTH)
+	var advice: Label = _add_row(_page, "Voreinstellung", presets, "", WORDS_WIDTH)
+	advice.show()
 	_updates.append(func(settings: Dictionary) -> void:
 		advice.text = "Eigene Werte" if settings["graphics"]["preset"] == "" else "Ruckelt das Spiel, nimm Niedrig.")
 	_page.add_child(HSeparator.new())
@@ -161,8 +162,8 @@ func _build_graphics() -> void:
 			["Kantenglättung", "smooth", ["Aus", "An"], "Schräge Kanten ohne Treppen."],
 			["Auflösung der Welt", "resolution", ["50 %", "75 %", "100 %"], "Weniger ist schneller, aber unscharf. Schrift bleibt scharf."],
 			["Bilder pro Sekunde", "max_fps", ["30", "60", "120", "Wie der Bildschirm", "Ohne Grenze"],
-				"Weniger Bilder: leiser Lüfter,\nweniger Strom."]]:
-		_add_row(_page, entry[0], _choice("graphics", entry[1], entry[2]), entry[3], CHOICE_WIDTH)
+				"Weniger Bilder: leiser Lüfter, weniger Strom."]]:
+		_add_row(_page, entry[0], _choice("graphics", entry[1], entry[2]), entry[3], WORDS_WIDTH)
 
 
 ## Alle Eingaben aus data/controls.json: die Figur in zwei Spalten, darunter ihre Schnellleiste, rechts daneben Karte und Leute.
@@ -231,20 +232,23 @@ func _wait_for(action: String) -> void:
 	_refresh({})
 
 
-## Eine Zeile: was, womit man es einstellt, und rechts ein Satz dazu. Ergebnis: der Satz.
-func _add_row(box: VBoxContainer, text: String, control: Control, note: String = "", width: float = 0.0) -> Label:
+## Eine Zeile: links der Name, klein darunter ein Satz dazu, rechts daneben, womit man es einstellt. Ergebnis: der Satz.
+func _add_row(box: VBoxContainer, text: String, control: Control, note: String = "", width: float = LABEL_WIDTH) -> Label:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	row.custom_minimum_size.y = ROW_HEIGHT
 	box.add_child(row)
-	_add_label(row, text).custom_minimum_size.x = LABEL_WIDTH
-	control.custom_minimum_size.x = width
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 0)
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
+	words.custom_minimum_size.x = width
+	row.add_child(words)
+	_add_label(words, text)
+	var label: Label = _add_label(words, note)
+	label.theme_type_variation = &"QuietLabel"
+	label.visible = not note.is_empty()
 	control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(control)
-	var label: Label = _add_label(row, note)
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.modulate.a = 0.7
 	return label
 
 

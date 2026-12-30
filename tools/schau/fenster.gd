@@ -42,9 +42,9 @@ class Driver extends "res://_schau/helfer.gd":
 		_click("Löschen"); await _page("01_loeschen")
 		_click("Nein"); _click("Zurück"); _click("Mitwirkende"); await _sec(1.0); await _page("01_mitwirkende")
 		_click("Zurück"); _click("Neues Spiel"); await _page("02_modus"); _number()
-		_click("Normal"); await _page("03_stufe")
-		_click("Mittel"); await _page("04_klasse")
-		_click("Magier")
+		await _choose("Normal"); await _page("03_stufe")
+		await _choose("Mittel"); await _page("04_klasse")
+		await _choose("Magier")
 		var world: Node = null
 		while world == null or world.name != "World" or world.get("_world_access") == null or not world._player._ground_loaded:
 			await _f(2)
