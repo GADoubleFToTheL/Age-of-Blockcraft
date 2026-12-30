@@ -289,7 +289,6 @@ class Place extends Button:
 
 
 	func _add_bar(place: Rect2) -> void:
-		bar.theme_type_variation = &"CountBar"
 		add_child(bar)
 		bar.position = place.position
 		bar.size = place.size
@@ -341,7 +340,7 @@ class Place extends Button:
 
 	static func gold_bar() -> ProgressBar:
 		var result := ProgressBar.new()
-		result.theme_type_variation = &"GoldBar"
+		result.theme_type_variation = &"CountBar"
 		result.show_percentage = false
 		result.custom_minimum_size.y = 10.0
 		result.mouse_filter = Control.MOUSE_FILTER_IGNORE
