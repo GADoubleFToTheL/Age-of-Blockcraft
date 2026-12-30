@@ -243,7 +243,7 @@ class Driver extends "res://_schau/helfer.gd":
 				for k: String in zeit_je: teile.append("%s %.0f min" % [k, zeit_je[k]])
 				print("~ %5.1f min  Personen-Minuten: %s || heimgebracht: %s || Bäume im Umkreis 48: %d, davon mit Stamm %d, wachsen %d" % [ai._time / 60.0, ", ".join(teile), _kurz(heim), alle, voll, waechst])
 				zeit_je = {}; heim = {}
-				print("= %5.1f min  Löcher im Umkreis 32: %d Säulen, Gruben offen oder angefangen: %d, vergebene Treppen: %d" % [ai._time / 60.0, _loecher(wa, heimat), en.pits.size(), en.stairs.size()])
+				print("= %5.1f min  Löcher im Umkreis 32: %d Säulen, Gruben offen oder angefangen: %d, einzelne Löcher: %d, vergebene Treppen: %d" % [ai._time / 60.0, _loecher(wa, heimat), en.pits.filter(func(p: Array) -> bool: return p[Pits.LAST] > 1).size(), en.pits.filter(func(p: Array) -> bool: return p[Pits.LAST] == 1).size(), en.stairs.size()])
 				var st: Dictionary = {}
 				for id: String in ["wood", "stone", "clay", "flint", "copper_ore", "tin_ore", "bronze", "iron_ore", "iron", "sulfur", "gunpowder"]:
 					if en.get_stock(id) > 0: st[id] = en.get_stock(id)

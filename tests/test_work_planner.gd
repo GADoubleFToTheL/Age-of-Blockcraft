@@ -576,6 +576,42 @@ func test_a_pit_stays_open_for_whoever_is_down_there() -> void:
 	assert_bool(world.is_solid(Vector3i(8, -1, 0))).is_true()
 
 
+## Auch ein einzelnes Loch fällt zu: wer nach einem Vorkommen unter dem Gras gräbt oder aus dem Boden heraus. Was man von oben nicht sieht, was der Spieler
+## befohlen hat und was weit draußen liegt, bleibt.
+func test_a_single_hole_closes_too() -> void:
+	var world := HillWorld.new(auto_free(VoxelTerrain.new()), BLOCKS, func(_x: int, _z: int) -> int: return 0)
+	var village: Village = _village()
+	_building(village, Vector3i(-1, 1, -1), false)
+	var pits := Pits.new(world, [village] as Array[Village], auto_free(Node3D.new()))
+	add_child(pits._player)
+	pits._player.global_position = Vector3(-60.0, 1.0, 0.0)
+	var unit: Villager = _unit(village, DIGGER, Vector3(8.5, 1.0, 0.5), world)
+	var dig := func(cell: Vector3i, as_deposit: bool) -> void:
+		unit._mine_cell = cell
+		unit._target = cell
+		unit._target_is_deposit = as_deposit
+		unit._resume = Walker.State.WALK
+		unit._dig()
+	for y: int in [0, -1, -2]:
+		dig.call(Vector3i(7, y, 0), true)
+	dig.call(Vector3i(20, -6, 0), true)  # tief unter der Erde
+	dig.call(Vector3i(30, 0, 0), false)  # seine Treppe, die ein anderer im Auge behält
+	unit._resume = Walker.State.MOVE
+	unit._mine_cell = Vector3i(7, 0, 1)  # ein Graben längs: Links und rechts davon steht Boden, vorn und hinten nicht
+	unit._dig()
+	assert_int(village.pits.size()).is_equal(2)
+	_let_pass(pits, Pits.KEEP_SECONDS - 5.0)
+	assert_bool(world.is_solid(Vector3i(7, 0, 0))).is_false()
+	unit.global_position = Vector3(6.5, -1.0, 0.5)  # er ist noch unten, eine Nische weiter
+	_let_pass(pits, 100.0)
+	assert_bool(world.is_solid(Vector3i(7, 0, 0))).is_false()
+	unit.global_position = Vector3(1.0, 1.0, 0.0)
+	_let_pass(pits, Pits.KEEP_SECONDS + 5.0)
+	assert_array([Vector3i(7, 0, 0), Vector3i(7, -1, 0), Vector3i(7, -2, 0), Vector3i(7, 0, 1)].map(world.block_at)).is_equal(["grass", "dirt", "dirt", "grass"])
+	assert_array([Vector3i(20, -6, 0), Vector3i(30, 0, 0)].map(world.is_solid)).is_equal([false, false])
+	assert_array(village.pits).is_empty()
+
+
 ## Am Hang ist eine Treppe länger oder kürzer offen. Danach liegt überall wieder genau so viel Boden wie zuvor.
 func test_the_ground_looks_untouched_on_every_slope() -> void:
 	for land: Callable in [func(x: int, _z: int) -> int: return floori(x / 2.0), func(x: int, _z: int) -> int: return floori(-x / 2.0),

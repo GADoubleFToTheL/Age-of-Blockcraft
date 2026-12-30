@@ -488,11 +488,19 @@ func _mine(delta: float) -> void:
 		Effects.chips(AABB(_mine_cell, Vector3.ONE), global_position + Vector3.UP, _world.blocks.get(block_name, {}), 2)
 	if _mine_progress < 1.0:
 		return
-	_world.remove(_mine_cell)
+	_dig()
 	var drop: Dictionary = BlockInteraction.get_drop(_world.blocks.get(block_name, {}))
 	if not drop.is_empty() and _wants(drop["item"]) and picks_up(_resume, carried_total(), _carry_limit()):
 		carried[drop["item"]] = int(carried.get(drop["item"], 0)) + int(drop["amount"])
 	_after_mining()
+
+
+## Nimmt den Block weg. Gehört er zu keiner Treppe, merkt sich das Dorf das Loch.
+func _dig() -> void:
+	var is_hole: bool = village != null and (_resume != State.WALK or _mine_cell != _target or _target_is_deposit) and _world.is_ground(_mine_cell)
+	_world.remove(_mine_cell)
+	if is_hole:
+		Pits.remember(village, _world, _mine_cell)
 
 
 ## Gesperrter Block (z. B. Erz vor der Bronzezeit): Arbeitsziel überspringen, Hindernis ohne Ertrag wegräumen.
@@ -511,7 +519,7 @@ func _mine_locked(block_name: String) -> bool:
 			_quarry_step = 0
 		_state = State.FIND
 	else:
-		_world.remove(_mine_cell)
+		_dig()
 		_after_mining()
 	return true
 
