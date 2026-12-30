@@ -85,7 +85,7 @@ func setup(unit_data: Dictionary, job_id: String, world: WorldAccess, owner_vill
 	collision_mask = Building.mask_of(village)
 	max_health = float(unit_data.get("health", 25.0))
 	health = max_health
-	_health_bar = Combat.make_health_bar(0.8, village)
+	_health_bar = Combat.make_health_bar(Combat.PERSON, village)
 	var height: float = float(unit_data.get("height", BODY_HEIGHT))  # nur fürs Auge: Platz braucht jede Einheit gleich viel
 	_health_bar.position.y = height + 0.35
 	add_child(_health_bar)

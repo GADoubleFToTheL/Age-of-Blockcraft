@@ -17,7 +17,7 @@ const HARD_LANDING: float = 9.0  ## … und so schnell ist es ein schwerer: ab e
 const HELD_POSITION := Vector3(0.32, -0.28, -0.55)  ## Gegenstand in der Hand, unten rechts vor der Kamera …
 const HELD_FOV: float = 80.0  ## … bei diesem Blickfeld (Grad), siehe _apply_options
 const GRIPS: Dictionary[String, Array] = {  ## Art -> Ort des Gegenstands, Drehung (Grad), Faust daneben, wohin der Unterarm zeigt, Rollen (Grad)
-	"empty": [Vector3.ZERO, Vector3.ZERO, Vector3(0.0, 0.02, -0.02), Vector3(-0.38, 0.42, -0.82), 10.0],
+	"empty": [Vector3.ZERO, Vector3.ZERO, Vector3(0.0, -0.12, -0.02), Vector3(-0.38, 0.42, -0.82), 10.0],
 	"thing": [Vector3(0.0, 0.045, 0.0), Vector3.ZERO, Vector3(0.03, -0.08, 0.03), Vector3(-0.38, 0.42, -0.82), 10.0],
 	"torch": [Vector3.ZERO, Vector3.ZERO, HeldItem.MODEL_PLACE, Vector3(-0.38, 0.42, -0.82), 10.0],
 	"tool": [Vector3(0.09, -0.09, -0.10), Vector3(-25.0, 50.0, 0.0), Vector3(-0.013, 0.012, 0.021), Vector3(-0.42, 0.42, -0.80), 15.0],
@@ -706,9 +706,23 @@ func swing() -> void:
 
 ## Der Hieb von 0 (Ruhe) bis 1 (ganz vorn).
 func _swing_to(part: float) -> void:
-	_hand.transform = Transform3D(Basis.IDENTITY, HELD_POSITION).interpolate_with(
-		Transform3D(Basis.from_euler(SWING_TURN * PI / 180.0), HELD_POSITION + SWING_MOVE), part)
+	_hand.transform = _swung(part)
 	_place_arm()
+
+
+static func _swung(part: float) -> Transform3D:
+	return Transform3D(Basis.IDENTITY, HELD_POSITION).interpolate_with(
+		Transform3D(Basis.from_euler(SWING_TURN * PI / 180.0), HELD_POSITION + SWING_MOVE), part)
+
+
+## Der Hieb mit Werkzeug oder Waffe trifft jemanden: Die Klinge zieht einen hellen Bogen nach, in der Ich-Sicht oder an der Figur.
+func slash() -> void:
+	var way: Array[Transform3D] = []
+	for i: int in 9:
+		way.append((_swung(1.0) * _held.transform).affine_inverse() * _swung(1.0 - i / 8.0) * _held.transform)
+	SwingArc.trail(_held, way, true)
+	if _figure != null:
+		_figure.slash()
 
 
 ## Ein Schuss: Die Hand ruckt zurück, und Schusswaffen (size über 0, der Bogen nicht) zeigen Mündungsfeuer, in der Ich-Sicht oder an der Figur.

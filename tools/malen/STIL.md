@@ -132,10 +132,15 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 - **Hand** (`hand()`): Die rechte füllt aus der Ich-Sicht die Ecke des Bildschirms, gut dreimal so groß wie an der Figur. Vier Finger greifen als eine Reihe unter dem Griff durch, der Daumen liegt
   schräg über ihren Spitzen, das Handgelenk ist schmaler als Hand und Ärmel. Nägel nur ohne Handschuh, Röte nur an Knöcheln und Kuppen. Der rechte Arm der sechs Spielerfiguren ist doppelt so dicht gemalt
   wie der Rest (`dichte`). Vor die Kamera halten, bevor er fertig ist: Von dort sieht man nur Innenseite, Daumen und Ärmel.
+- **Der eigene Arm** (`eigener_arm.py`, `assets/units/arms/`) trägt dieselbe Kleidung, hat aber ein Blatt nur für sich, rund viermal so dicht, und jeder Finger ist ein eigenes rundes Stück. Das gemalte Licht kommt
+  von links oben im Bild des Spielers (`HALTUNG`), nicht von links oben vor der Figur. Klein und genau ist er nur an drei Stellen: Saum (Naht oder Borte), Unterarm (Nieten oder Schnürung), Fingerspitzen (Nägel, Gelenkfalten).
+  Dazwischen große ruhige Flächen: eine Platte, eine Stoffbahn, ein Handballen. Alles Helle ist ein Zehntel dunkler als an der Figur, so groß im Bild blendet es sonst. Ändert sich die Kleidung einer Klasse in
+  `figuren.py`, hier mitändern.
 
 **Waffen und Werkzeug in der Hand** (`club` bis `rocket` in `figuren.py`) entstehen aus denselben Formen und Werkstoffen wie ihr Bild in der Leiste (`waffe()`), damit beides zusammenpasst.
 Darum liegt eine einfache Hülle, die sich an einer Linie entlang selbst ausmisst (`umhuellen()`): 200 bis 620 Dreiecke, ein Bild mit 256 Punkten, 512 bei Waffen, die auch der Spieler vor der Kamera hält.
 Der Griff liegt im Nullpunkt, bei Schusswaffen und Bogen 0,13 dahinter, dann sitzt er in der Faust. Kein Stiel ist dort genau 0,031 Blöcke halb dick: So hoch liegen die Finger, dann flimmert es. Klingen spiegeln einen hellen Himmel (`KLINGE`), sonst wirken sie im Spiel schwarz. Nie Volksfarbe an einer Waffe.
+Nur wo die Nähe es verlangt, weicht das Modell vom Bild ab: Die Bogensehne ist halb so dick (sonst steht ein Brett vor der Kamera), und das Leder am Griff ist dunkler als jede Haut (sonst liest man die Wicklung als weiteren Finger).
 Die vier Stufen erkennt man am Umriss, auch ohne Farbe: Holz = Äste, mit Lederriemen gebunden, ein Aststumpf am Stiel · Stein = Splitter in dickem Seil · Bronze = gegossen, mit runden Wülsten · Eisen = kantiger Block mit
 goldenem Niet, dünne Spitzen. Jedes offene Ende einer Hülle steckt in einer anderen (Arm in der Tülle, Stiel im Kopf), sonst schaut man hinein. Ein Axtblatt ist eine einzige Hülle von der Schneide bis in die Tülle (`axtblatt()`).
 Behauener Stein wird zur Spitze hin auch von der Seite dünn (`spitz()`): Das flache Bild der Leiste zeigt es nicht, in der Hand sah er sonst aus wie ein Fischschwanz.
@@ -148,12 +153,33 @@ Schleuder und groß der Kanone, seine Höhe misst das Spiel als Länge des Gesch
 Muster rundum nach dem Umfang legen (`borte(um=…)`, `rund`), nicht nach x + z: Das bleibt an zwei von vier Ecken stehen ·
 nur die Vorderansicht prüfen, im Spiel sieht man fast immer den Rücken oder den Scheitel.
 
-## Risse im Block
+## Risse, Kerbe und Krümel: So bricht ein Block auf
 
-`risse.py` malt `assets/effects/cracks.png`: Die Helligkeit eines Punkts sagt, ab welchem Fortschritt dort ein Riss ist. Die Linien sind von Hand gesetzt: Am Schlagpunkt bricht zuerst ein eckiges Stück heraus, von dort laufen
+`risse.py` malt drei Bilder nach `assets/effects/`. Die Deckkraft eines Punkts sagt, ab welchem Fortschritt er offen ist, seine Farbe, wie hell es dort drinnen ist (halb = genau die Farbe des Materials, die gibt das Spiel dazu).
+
+**Stein reißt** (`cracks.png`). Die Linien sind von Hand gesetzt: Am Schlagpunkt bricht zuerst ein eckiges Stück heraus, von dort laufen
 fünf gerade Brüche mit harten Knicken zum Rand, gabeln sich an den Knicken und umschließen zuletzt Splitter. Breit am Schlagpunkt, dünn am Ende, nie rund und nie von allein mitten in der Fläche.
 Bedeckt sind nacheinander 0,3 / 1,8 / 4,5 / 8,0 / 11,5 % (prüft das Skript). An allen vier Rändern kreuzen sie dieselben Stellen, dann läuft der Riss um die Blockkante weiter.
-Im Spiel nimmt der Riss den Block darunter mal, statt ihn zu übermalen: dunkle Linie, helle Kante auf der Seite zum Licht. Eine feste Farbe sieht am Tag wie Kreide aus und leuchtet nachts.
+Drinnen so dunkel wie die Fugen des Steins (rund `#45423e` am Tag), nie schwarz: Sonst liegt er wie mit Tusche gezogen auf dem Block.
+Im Spiel liegt der Grund ein Stück tiefer als der Rand und bekommt dasselbe Licht wie der Block. Eine feste Farbe ohne Licht sieht am Tag wie Kreide aus und leuchtet nachts.
+
+**Holz bekommt eine Kerbe** (`notch.png`): zuerst ein schmaler Keil, dann ein breiter Spalt quer zu den Fasern, oben und unten stehen Fasern ab, jede in eigener Länge. Drinnen ist das Holz frisch und hell (`#b3865a`), viel heller als die Rinde.
+Das ist sein Merkmal: Man sieht aus fünf Blöcken, dass hier gehackt wird. **Erde krümelt** (`crumbs.png`): ein ausgefranstes Loch mit Brocken und feuchter, dunklerer Erde darin, ohne gerade Linien.
+Die Splitter passen dazu: beim Holz schmale helle Späne, viermal so lang wie dick, bei Stein und Erde Brocken mit einem Stück vom Bild des Blocks.
+
+## Zeichen in der Welt
+
+Lebensbalken, Dreiecke und Zielecken sind keine Dinge, sondern Zeichen: ohne Licht und Schatten, mit gleich starken Linien, klein genug, dass man zuerst den Menschen oder den Block sieht.
+
+**Lebensbalken** (`assets/ui/health_bar.gdshader`): runde Enden, dunkle Linie `#1a1312` außen, beim Gegner innen ein cremefarbener Rand `#f5ebd6`, nie reines Weiß. Die Füllung ist oben heller und unten dunkler,
+wie ein runder Stab: eigene Leute grün `#5cb83d` bis rot `#db3821`, Gegner in der Farbe ihres Volks. Das Dreieck hängt unter dem Balken und zeigt auf den, dem er gehört. Unverletzt steht dort nur das Dreieck.
+Aus der Nähe höchstens 10,5 % der Bildhöhe breit, aus der Ferne mindestens 2,5 %.
+
+**Zielecken** (`assets/effects/aim.gdshader`): an jeder Ecke des angezielten Blocks ein Winkel, ein Fünftel der Kante lang, warmweiß mit dunklem Rand, überall drei Punkte stark, egal wie nah. Die Mitte jeder Fläche bleibt frei: Dort sieht man, was man abbaut.
+Hell mit dunklem Rand liest man auf Schnee so gut wie im Stollen, eine schwarze Linie allein verschwindet nachts.
+
+**Treffer:** Der Getroffene wird 0,1 Sekunden lang in seinen eigenen Farben gut doppelt so hell, etwas wärmer. Nichts legt sich über ihn, das Gesicht bleibt zu erkennen. Aus der Brust stieben sieben Funken: vorn heiß und hell (`#ffc75c`), nach hinten dünn und dunkelorange, immer in Flugrichtung,
+dazu ein Wölkchen Staub. Die Klinge, die trifft, zieht 0,12 Sekunden lang einen Bogen wie von einem trockenen Pinsel nach (`hieb.py`): helle Kante an der Spitze, darunter ein paar Strähnen, zum Griff hin nichts.
 
 ## Häuser
 
@@ -305,7 +331,7 @@ Der Mond hat nur einen zarten, kühlen Hof. **Sterne:** wenige helle, viele schw
 Gras im Mondlicht blaugrün (`#264d5e`, das Grün gerade noch zu ahnen), Lichtflecken golden, nie orange, sonst liegt dort Sand. Die Dämmerung ist schieferblau. Leute und Häuser
 bekommen das Blau nicht ab, nur so stehen sie hell davor. Das Dunkelste und Blauste ist der See (`#16325b`, hell nur die Wellen). Schnee liegt silberblau daneben
 (`#7595cf`), Sand grau mit einem Hauch Wärme (`#7b7e81`): So blau wie die Wiese sähen beide aus wie Wasser, und blaugrau wie früher läse man Sand als Schnee. Dasselbe gilt aus Augenhöhe:
-Was hell und warm ist (Sand, Lehm, Putz), behält nachts seine Farbe, alles andere wird grauer. Zahlen: `map_ground` (je dunkler, desto mehr heben sie sich ab), `map_night` (macht alles zusammen wieder hell).
+Was hell und warm ist (Sand, Lehm, Putz), behält nachts seine Farbe, alles andere wird grauer. Leute verlieren nur 0,2 statt 0,55 ihrer Farbe (`figure.gdshader`): Haut und Volksfarbe muss man auch im Mondlicht erkennen. Zahlen: `map_ground` (je dunkler, desto mehr heben sie sich ab), `map_night` (macht alles zusammen wieder hell).
 
 ## Bedienteile
 

@@ -91,8 +91,9 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
   Ich-Sicht), der ist kurz nicht zu sehen, sonst füllte sein Gesicht das ganze Bild. Bleibst du in einem stehen, rückt er zur
   Seite und arbeitet dort weiter (nicht im engen Treppenschacht, da ist kein Platz). Gehst du nur hindurch, bleibt er auf seinem
   Posten. Gegnerische Soldaten und ihr Anführer kommen nicht durch dich hindurch.
-- **Freund und Feind:** Über Leuten und Gebäuden des Gegners steht immer ein Lebensbalken mit hellem Rand und weißem Dreieck, auch aus der
-  Ferne und in der Karte. So erkennt sie auch, wer Rot und Grün schlecht unterscheidet. Eigene zeigen den Balken erst, wenn etwas fehlt.
+- **Freund und Feind:** Über jedem Gegner steht ein kleines Dreieck in der Farbe seines Volks, hell umrandet, auch aus der Ferne und in der Karte.
+  So erkennt ihn auch, wer Rot und Grün schlecht unterscheidet. Den Lebensbalken sieht man erst, wenn etwas fehlt, bei Leuten und Häusern beider Seiten,
+  beim Gegner mit hellem Rand und dem Dreieck darunter. Heile Häuser zeigen nichts. Von nahem wird ein Balken nie breiter als gut ein Zehntel der Bildhöhe.
 
 ## 2c. Leute und Platz
 
@@ -293,7 +294,7 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 - Die passende Art baut schneller ab. Stein und Erz geben nur mit einer Spitzhacke ab der nötigen Stufe etwas her;
   sonst dauert es lange und es gibt nichts.
 - Wer mitten im Abbauen ein anderes Feld der Schnellleiste wählt, fängt den Block von vorn an.
-- In der Ich-Sicht sieht man immer die eigene Hand im Ärmel der Klasse, auch wenn sie leer ist. Sie wippt im Takt der Schritte, bleibt beim Springen zurück,
+- In der Ich-Sicht sieht man immer die eigene Hand im Ärmel der Klasse, auch wenn sie leer ist: Dann hält sie sich tiefer am Bildrand. Sie wippt im Takt der Schritte, bleibt beim Springen zurück,
   federt beim Landen und stößt beim Schuss zurück. Die Kamera wackelt dabei nie. Was in der Hand liegt, sieht aus wie in der Welt: nachts grauer, unter der Erde dunkel.
 - Von außen haben Sprung und Fall je eine eigene Haltung, bei der Figur und bei allen Leuten. Eine Stufe hinunter zählt nicht als Fall.
 - Für die Figur zählt das Werkzeug in der Hand. Für Dorfbewohner und das Gegner-Volk zählt weiter die Forschung.
@@ -478,7 +479,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - Ein Fenster für alles, erreichbar vom Startbildschirm und im Menü (Esc). Jede Änderung wirkt sofort und gilt auch nach dem Neustart.
 - **Sprache:** ganz oben auf der ersten Seite, Deutsch oder English. Ohne Wahl gilt die Sprache des PCs, und alles außer Deutsch wird Englisch. Umstellen wirkt im
   Startbildschirm sofort, in einer Partie ist die Zeile gesperrt und sagt, wo es geht. Alle Texte sind übersetzt, ein Test meldet jeden neuen ohne Englisch. Aufbau: `TECHNIK.md`, „Sprachen“.
-- **Allgemein:** Vollbild (auch F11), Größe der Oberfläche (80 bis 110 %), Blickfeld (60 bis 90 Grad), Empfindlichkeit der Maus, hoch und runter
+- **Allgemein:** Vollbild (auch F11), Größe der Oberfläche (80 bis 110 %), Blickfeld (60 bis 90 Grad, vorgegeben sind 70), Empfindlichkeit der Maus, hoch und runter
   umkehren, Lautstärke gesamt, Geräusche und Musik, Helligkeit bei Nacht und unter der Erde (70 bis 200 %), Kasten „Nächster Schritt“ an oder aus.
 - **Grafik:** drei Stufen (Niedrig, Mittel, Hoch), dazu einzeln Sichtweite, Schatten, Kantenglättung, Auflösung der Welt und Bilder pro Sekunde.
   Wer einzeln umstellt, spielt mit „Eigenen Werten“. Eine Stufe zu wählen verwirft sie, nur die Bildrate bleibt.
@@ -533,14 +534,16 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - Bewusst nicht: Pfeile in der Welt, gesperrte Tasten, Belohnungen, Schritte nach der Steinzeit.
 
 ## 6i. Was man sieht: Treffer, Besiegte, Abbau, Explosionen
-- **Getroffen:** Die Gestalt blitzt kurz hell auf und zuckt vom Angreifer weg. Kein Blut, keine Schadenszahlen.
+- **Getroffen:** Die Gestalt wird für einen Augenblick heller und zuckt vom Angreifer weg, ihr Gesicht bleibt zu erkennen. Auf der Seite, von der der Schlag kam, fliegen
+  ein paar helle Funken und etwas Staub, und die Klinge, die trifft, zieht kurz einen hellen Bogen nach. Kein Blut, keine Schadenszahlen.
 - **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Sie fällt dorthin, wo Platz ist: nach hinten, vor einer Wand oder an einer
   Kante zur Seite, zuletzt nach vorn. Ist nirgends Platz, sinkt sie in sich zusammen. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein
   Ziel und belegt keinen Platz im Dorf.
 - **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich vor dem Lager wieder, sobald das Land
   dort gezeichnet ist, spätestens nach drei Sekunden. So lange steht die Figur still, und niemand kann sie angreifen.
-- **Abbauen:** Auf dem Block wachsen Risse, und bei jedem Schlag fliegen Splitter, die aussehen wie ein Stück von ihm: vier mit dem passenden Werkzeug, sonst
-  zwei. Ist er weg, zerspringt er und staubt kurz in seiner Farbe. Bei den Leuten im Dorf sieht man es auch, aber nur aus der Nähe. Eine Fackel bekommt keine
+- **Zielen:** Helle Winkel an den Ecken zeigen, welcher Block gemeint ist, auf Schnee so gut wie bei Nacht. Der Block selbst bleibt frei.
+- **Abbauen:** Stein reißt, Holz bekommt eine helle Kerbe mit abstehenden Fasern, Erde, Sand, Schnee und Laub krümeln. Bei jedem Schlag fliegen Splitter, die aussehen wie ein Stück vom Block,
+  beim Holz schmale helle Späne: vier mit dem passenden Werkzeug, sonst zwei. Ist er weg, zerspringt er und staubt kurz in seiner Farbe. Bei den Leuten im Dorf sieht man es auch, aber nur aus der Nähe. Eine Fackel bekommt keine
   Risse, sie ist mit einem Schlag weg.
 - **Explosion:** ein heller Ball und Licht, dann Feuer, das zu Rauch wird, dazu Funken und Brocken aus dem Krater. Rakete und Feuerkugel ziehen eine Rauchspur.
   Dicht vor den Augen wird Rauch durchsichtig, und das Bild wackelt nicht.
@@ -632,7 +635,7 @@ Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur e
 - **Das Alte Portal** ist eine Ruine mit eigenem Platz (7 × 7 Blöcke): ein gebrochener Steinring aus denselben Steinen und Zeichen wie das Große Portal, aber
   ohne Licht. Eine Hälfte steht noch, von der anderen liegen die Stücke bemoost davor. Darunter lagern die Wachen. Es ist ein Vorbote: Wer später das Große
   Portal baut, erkennt es wieder. Reparieren oder benutzen kann man es nicht.
-- **Räuber** gehören zu keinem Volk. Sie tragen helles, ungefärbtes Leinen, einen sandfarbenen Lebensbalken und das weiße Dreieck aller Gegner. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
+- **Räuber** gehören zu keinem Volk. Sie tragen helles, ungefärbtes Leinen, Lebensbalken und Dreieck sind sandfarben. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
   greifen an, wer in Sicht kommt (12 bis 14 Blöcke, am Alten Portal weiter), laufen aber wie jeder Soldat niemandem weiter als zwei Sichtweiten nach.
   Bei ihnen zählt das vom Feuer aus, weglocken lassen sie sich also nicht. Das Dorf überfallen sie nie, auch ein Haus gleich neben ihrem Lager lassen sie
   stehen, nur gegen einen Turm, der auf sie schießt, wehren sie sich. Die Kiste geht erst auf, wenn keiner mehr im Umkreis von 20 Blöcken ist
@@ -711,8 +714,8 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
   - Köhlerleute 30: 4, 36: 6, 41: 6, 47: 6, 58: 8, 64: 16, 71: 16, 80: 18, 88: 14, 99: 20, 114: 6, 130: 23, 141: 19. Bis Minute 47 Keulen und Speere, ab 58 das erste Maschinengewehr, ab 64 Pistolen, ab 88 Raketen.
   - Das Eisen bremst alle drei (Erz und Markt bringen zusammen rund 36 je fünf Minuten), und ein großer Teil davon ersetzt Gefallene. Darum stehen die ersten Schützen
     mit der neuen Waffe weit vorn im Plan: Sonst griffen alle drei von Minute 60 bis 150 mit demselben Trupp an.
-- Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch der Lebensbalken (`"color"`): Kohlschwarz wäre dort nachts nicht zu sehen. Das
-  sichere Zeichen für einen Gegner bleibt das weiße Dreieck. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie das Blau des Spielers.
+- Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch Lebensbalken und Dreieck (`"color"`): Kohlschwarz wäre dort nachts nicht zu sehen. Das
+  sichere Zeichen für einen Gegner bleibt das hell umrandete Dreieck. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie das Blau des Spielers.
 - Der Anführer ist bei allen derselbe, in der Farbe seines Volks. Stände von früher und Welten ohne Zahl: Eberleute, rot wie bisher.
 
 **Stand Version 0.1 (Etappe 8):**

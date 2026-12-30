@@ -20,7 +20,8 @@ void fragment() {
 	// damit man Freund und Feind auch auf der ganz weggezoomten Karte (80) sofort trennt.
 	float far = smoothstep(20.0, 70.0, -VERTEX.z);
 	float dye = min((1.0 - paint.a) / 0.8 * (1.0 + 2.0 * far), 1.0);
-	ALBEDO = by_night(mix(paint.rgb * mix(vec3(1.0), cloth.rgb, dye), cloth.rgb, 0.7 * far * dye));
+	vec3 color = mix(paint.rgb * mix(vec3(1.0), cloth.rgb, dye), cloth.rgb, 0.7 * far * dye);
+	ALBEDO = mix(color, by_night(color), 0.36); // nachts verlieren Leute nur ein Drittel so viel Farbe wie Haus und Boden (0,2 statt 0,55): Sonst stünden sie da wie aus Stein
 	AO = skylight(place);
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.2;

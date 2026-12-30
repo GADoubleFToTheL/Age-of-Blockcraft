@@ -66,8 +66,8 @@ PECH = Material(["#120b0e", "#2b1a18", "#4a2f25", "#7a5238", "#c8935a"], gloss=0
 WAFFE = dict(roll=48 - 6, yaw=-24, pitch=12)
 
 
-def bow():
-    """Gespannter Reflexbogen: geschwungene Arme aus hellem Holz mit dunklem Rücken, Enden aus Horn, Ledergriff, zwei rote Bänder."""
+def bow(sehne=0.048, schlag=7):
+    """Gespannter Reflexbogen: geschwungene Arme aus hellem Holz mit dunklem Rücken, Enden aus Horn, Ledergriff, zwei rote Bänder. sehne = halbe Dicke, schlag = wie eng sie gedreht ist."""
     halb = [(-0.50, 0.0), (-0.49, 0.22), (-0.40, 0.52), (-0.17, 0.83), (0.06, 1.05), (0.17, 1.22), (0.16, 1.38), (0.05, 1.51), (-0.09, 1.57)]
     linie = curve([(x + 0.02, -y) for x, y in halb[:0:-1]] + halb, False, 4); weg = np.abs(np.linspace(-1, 1, len(linie))); lauf = np.gradient(linie, axis=0); lauf /= np.sqrt((lauf ** 2).sum(1))[:, None]; aussen = np.stack([-lauf[:, 1], lauf[:, 0]], 1)
     breit = np.interp(weg, [0, 0.10, 0.27, 0.48, 0.68], [0.125, 0.145, 0.215, 0.180, 0.125]); tief = np.interp(weg, [0, 0.25, 0.68], [0.14, 0.17, 0.11]); rueck = linie + aussen * (breit * 0.86)[:, None]; mitte, ende = len(linie) // 2, int(len(linie) * 0.34)
@@ -81,7 +81,7 @@ def bow():
     for m in (1, -1):
         l = curve([(x + 0.02, m * y) for x, y in halb], False, 18)[91:]; horn.append(near(holm(l, np.interp(np.linspace(0, 1, len(l)), [0, 0.45, 1], [0.150, 0.135, 0.055]), np.linspace(0.135, 0.07, len(l)), 0.045), (0.06, m * 1.38, 0), radius=0.45))
         i = np.argmin(np.abs(np.linspace(-1, 1, len(linie)) - 0.625 * m)); o = (*linie[i], 0); schleife.append(near(lash(union(*stueck(i - 9, i + 9), horn[-1]), o, (*lauf[i], 0.08), 0.052, 2, strands=10, seed=i), o, radius=0.30))
-    sehne = near(rope([(0.25, -1.20, 0), (0.27, 0, 0), (0.25, 1.20, 0)], 0.048, 7), (0.26, -1.2, 0), (0.26, 1.2, 0), 0.10)
+    sehne = near(rope([(0.25, -1.20, 0), (0.27, 0, 0), (0.25, 1.20, 0)], sehne, schlag), (0.26, -1.2, 0), (0.26, 1.2, 0), 0.10)
     return [(holz, HOLZ_HELL), (ruecken, mit(HOLZ_DUNKEL, grain_by=0.2)), (leder, LEDER_DUNKEL), (union(*baender), FADEN_ROT), (union(*horn), HORN), (union(sehne, *schleife), SCHNUR)], "werkzeug"
 
 

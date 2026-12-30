@@ -4,6 +4,7 @@ extends Node3D
 ## Welches Modell, steht als "model" in data/units.json bzw. data/player.json.
 
 const MODEL_DIR: String = "res://assets/units/"
+const ARM_DIR: String = MODEL_DIR + "arms/"  ## derselbe rechte Arm noch einmal, nur für die Ich-Sicht: viel dichter gemalt, die Finger einzeln
 const MODEL_HEIGHT: float = 2.7  ## so hoch ist jedes Modell von der Sohle bis zum Scheitel; Hut, Helm oder Krone ragen darüber hinaus
 const SHADER: Shader = preload("res://assets/units/figure.gdshader")
 
@@ -28,10 +29,14 @@ const FLASH: float = 0.1  ## so viele Sekunden blitzt ein Getroffener hell auf �
 const FLASH_PAUSE: float = 0.35  ## … und frühestens so lange nach dem letzten Mal wieder: Schneller als dreimal in der Sekunde blitzt nichts
 const FLINCH: float = 0.18  ## so lange zuckt er vom Angreifer weg …
 const FLINCH_DEGREES: float = 12.0  ## … und so weit
+const STRIKE: String = "attack-melee-right"
+const OVERHEAD: float = 0.25  ## bei dieser Sekunde von STRIKE saust die Klinge gerade von oben herunter, nach vier Bildern ist sie am Gegner
+const TRAIL: float = deg_to_rad(75.0)  ## so weit zieht die Klinge dabei einen hellen Bogen nach
 
-static var white: StandardMaterial3D = _shine(Color("#fff0d1"))  ## liegt beim Aufblitzen über der Gestalt, eins für alle
+static var white: StandardMaterial3D = _flare()  ## liegt beim Aufblitzen über der Gestalt, eins für alle
 static var _skins: Dictionary[String, ShaderMaterial] = {}  ## Modell und Volksfarbe -> Oberfläche; gleiche Figuren teilen sie sich
 
+var _model: String
 var _animations: AnimationPlayer
 var _shown: String = ""  ## diese Bewegung ist zu sehen
 var _due: float = randf() * STEP  ## Sekunden, um die ihre Bewegung noch weiterrücken muss (gestreut: sonst rücken alle im selben Bild)
@@ -58,6 +63,7 @@ static func create(model: String, height: float, cloth: Color) -> Figure:
 	scene.rotation.y = PI  # die Modelle schauen nach +Z, Einheiten laufen nach -Z
 	scene.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # ihre Bewegungen laufen schon in jedem Bild
 	var figure := Figure.new()
+	figure._model = model
 	figure.add_child(scene)
 	figure._rest = scene.transform
 	figure._animations = scene.get_node_or_null("AnimationPlayer") as AnimationPlayer
@@ -93,15 +99,21 @@ func lift(on_floor: bool, speed_y: float) -> int:
 	return 1 if speed_y > 0.0 else -1
 
 
-## Der rechte Arm noch einmal, für die Ich-Sicht. null, wenn das Modell keinen hat.
+## Der rechte Arm noch einmal, für die Ich-Sicht: der eigens dafür gemalte aus ARM_DIR, sonst der des Modells. null, wenn es auch den nicht gibt.
 func copy_hand() -> MeshInstance3D:
 	var arm := find_child("arm-right", true, false) as MeshInstance3D
 	if arm == null:
 		return null
 	var copy := MeshInstance3D.new()
+	var skin := arm.material_override.duplicate() as ShaderMaterial
 	copy.mesh = arm.mesh
-	copy.material_override = arm.material_override.duplicate()
-	(copy.material_override as ShaderMaterial).shader = Models.near(SHADER)
+	var own: Node3D = Models.open(ARM_DIR + _model + ".glb")
+	if own != null:
+		copy.mesh = (own.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		skin.set_shader_parameter("picture", (copy.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture)
+		own.free()
+	skin.shader = Models.near(SHADER)
+	copy.material_override = skin
 	copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return copy
 
@@ -152,7 +164,7 @@ static func animation_for(moving: bool, working: bool, attacking: bool, armed: b
 	if moving:
 		return "walk"
 	if attacking:
-		return "holding-right-shoot" if armed else "attack-melee-right"
+		return "holding-right-shoot" if armed else STRIKE
 	if working:
 		return "interact-right"
 	return "holding-right" if armed else "idle"  # die Schusswaffe bleibt im Anschlag
@@ -202,7 +214,21 @@ func flash(size: float) -> void:
 		MuzzleFlash.fire(_weapon, _muzzle, size)
 
 
-## Getroffen: Sie blitzt hell auf und zuckt von der Stelle from weg.
+## Ihr Schlag trifft genau jetzt: Der Arm kommt von oben herunter, und die Klinge zieht einen hellen Bogen nach.
+func slash() -> void:
+	if _animations != null and not _shown in ["walk", "jump", "fall"]:
+		_shown = STRIKE
+		_animations.play(STRIKE)
+		_animations.seek(OVERHEAD, true)
+	if _weapon == null:
+		return
+	var way: Array[Transform3D] = []
+	for i: int in 9:  # der Arm dreht sich um die Schulter, und die ist der Nullpunkt seines Modells
+		way.append(_weapon.transform.affine_inverse() * Transform3D(Basis(Vector3.LEFT, TRAIL * i / 8.0), Vector3.ZERO) * _weapon.transform)
+	SwingArc.trail(_weapon, way)
+
+
+## Getroffen: Sie hellt kurz auf und zuckt von der Stelle from weg.
 func strike(from: Vector3) -> void:
 	var way: Vector3 = (global_position - from) * Vector3(1.0, 0.0, 1.0)
 	_away = (Vector3.UP.cross(way) * global_basis).normalized()  # mal Basis von rechts: aus der Welt in die Maße der Figur
@@ -239,6 +265,15 @@ func fade(part: float) -> void:
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+## Aufblitzen heißt: Die eigenen Farben werden heller, statt dass etwas darüber liegt. Gesicht und Rüstung bleiben zu erkennen.
+static func _flare() -> StandardMaterial3D:
+	var material: StandardMaterial3D = _shine(Color.WHITE)
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	material.albedo_color = Color(1.45, 1.38, 1.25)  # gut doppelt so viel Licht, etwas wärmer
+	material.disable_fog = true  # sonst vervielfacht er in der Ferne mit der Farbe des Dunstes
+	return material
+
+
 static func _shine(color: Color) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -264,7 +299,7 @@ func glow(color: Color, seconds: float) -> void:
 ## Legt über die ganze Gestalt, was gerade gilt: Aufblitzen geht vor dem Schein einer Fähigkeit.
 func _cover() -> void:
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
-		if not mesh.get_parent() is MuzzleFlash:  # sonst wird aus dem Feuer ein helles Viereck
+		if not mesh is SwingArc and not mesh.get_parent() is MuzzleFlash:  # sonst wird aus Bogen und Feuer eine helle Fläche
 			mesh.material_overlay = white if _since_flash < FLASH else _glow
 
 

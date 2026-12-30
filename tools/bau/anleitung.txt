@@ -57,8 +57,9 @@ Seine Fahne auf dem Kompass zeigt, wo es wohnt und wie weit es ist.
   Halte dann mindestens ein Dutzend Soldaten und einen Geschützturm bereit.
 - Geschenkt bekommt keines der drei etwas, und der Anführer mit der Krone ist
   bei allen gleich stark.
-- Einen Gegner erkennst du immer am weißen Dreieck über dem Balken. Der Balken
-  hat die Farbe seines Volks, bei Räubern die von hellem Leinen.
+- Einen Gegner erkennst du immer am kleinen Dreieck mit hellem Rand über dem
+  Kopf. Es hat die Farbe seines Volks, bei Räubern die von hellem Leinen. Der
+  Lebensbalken kommt erst dazu, wenn etwas fehlt.
 - In deinen alten Spielständen wohnen die Eberleute nebenan.
 
 ANGREIFER WEHREN SICH (neu)
@@ -369,7 +370,11 @@ Alles wirkt sofort und ist beim nächsten Start noch da.
 DEINE HAND (neu)
 ----------------
 - Du siehst jetzt immer deine eigene Hand, im Ärmel deiner Klasse. Sie hält
-  Werkzeug, Schwert, Bogen, Schusswaffe oder Block.
+  Werkzeug, Schwert, Bogen, Schusswaffe oder Block. Arm und Hand sind jetzt aus
+  der Nähe gemalt: einzelne Finger, Nähte, Nieten, Falten im Stoff. Ist die
+  Hand leer, hält sie sich unten am Bildrand.
+- Das Blickfeld ist jetzt etwas enger (70 statt 80 Grad): Alles steht näher und
+  wirkt nicht mehr verzerrt. Zu eng? Esc, "Einstellungen", "Allgemein".
 - Jedes Werkzeug und jedes Schwert sieht in der Hand aus wie sein Bild in der
   Leiste, von Holz bis Eisen.
 - Sie geht mit: Sie wippt beim Laufen, bleibt beim Springen zurück und federt
@@ -379,12 +384,18 @@ DEINE HAND (neu)
 
 TREFFER, ABBAU UND EXPLOSIONEN SIEHT MAN JETZT (neu)
 ----------------------------------------------------
-- Baust du einen Block ab, wachsen Risse darauf, und bei jedem Schlag fliegen
-  Splitter. Mit dem richtigen Werkzeug sind es doppelt so viele.
+- Helle Winkel an den Ecken zeigen dir, welchen Block du triffst, auch auf
+  Schnee und bei Nacht.
+- Baust du einen Block ab, sieht man, woraus er ist: Stein reißt, Holz bekommt
+  eine helle Kerbe, Erde krümelt. Bei jedem Schlag fliegen Splitter, beim Holz
+  helle Späne. Mit dem richtigen Werkzeug sind es doppelt so viele.
 - Explosionen haben Feuer, Rauch und Funken, und aus dem Krater fliegen
   Brocken. Raketen und Feuerkugeln ziehen eine Rauchspur, und Pfeile, die
   danebengehen, bleiben kurz stecken.
-- Wer getroffen wird, blitzt kurz auf und zuckt weg, Freund und Feind.
+- Wer getroffen wird, wird kurz heller und zuckt weg, Freund und Feind. Funken
+  stieben, und deine Klinge zieht einen hellen Bogen, wenn sie trifft.
+- Lebensbalken siehst du nur bei Verletzten, und aus der Nähe verdecken sie
+  nichts mehr.
 - Wer besiegt ist, kippt um, liegt kurz da und verblasst.
 - Häuser splittern, wo man sie trifft, und stürzen in einer Staubwolke ein,
   statt einfach zu verschwinden. Beim Abreißen auch.
@@ -537,8 +548,8 @@ GRÖSSERE SCHRIFT, WEICHERE BEWEGUNG (neu)
 - In der Karte (Tab) steht kein Dorf mehr in der Luft, und du kannst sie von zu
   Hause bis zum Gegner schieben.
 - Große Dörfer brauchen rund ein Drittel weniger Rechenzeit als bisher.
-- Gegner erkennst du jetzt auch ohne Farbe: Über ihren Leuten und Gebäuden
-  steht immer ein Lebensbalken mit weißem Dreieck, auch in der Karte.
+- Gegner erkennst du jetzt auch ohne Farbe: Über ihren Leuten steht immer ein
+  Dreieck, auch in der Karte.
 - In der Karte (Tab) verschwinden Bäume, die ein Haus verdecken, ganz und
   mit ihrem Schatten. In der Welt stehen sie weiter.
 - In der Karte hörst du jetzt dein Dorf arbeiten und kämpfen. Auswählen,

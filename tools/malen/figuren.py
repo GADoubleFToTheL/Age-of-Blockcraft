@@ -1579,11 +1579,12 @@ def rocket():
 
 
 def bow():
-    """Bogen, die Sehne zeigt zum Schützen."""
-    g = waffe(ausruestung.bow()[0], (-0.96, 0), 0.27); holz, ruecken, leder, baender, horn, schnur = g.teile
+    """Bogen, die Sehne zeigt zum Schützen. Sie ist nur halb so dick wie im Bild der Leiste, vor der Kamera wäre sie sonst ein Brett. Das Leder am Griff ist dunkler: Sonst liest man seine Wicklung als weiteren Finger."""
+    g = waffe(ausruestung.bow(0.024, 13)[0], (-0.96, 0), 0.27); holz, ruecken, leder, baender, horn, schnur = g.teile
+    g.stoffe[2] = Material(["#0f0709", "#271214", "#46231c", "#6f4431", "#a97b58"], gloss=0.2, tight=9, grain=flecken(0.3, 0.05), grain_by=0.20, edge=0.7)
     halb = [(-0.50, 0.17), (-0.49, 0.24), (-0.455, 0.36), (-0.33, 0.62), (-0.17, 0.83), (0.0, 0.99), (0.10, 1.10), (0.17, 1.22), (0.16, 1.38), (0.05, 1.51), (-0.08, 1.57)]
     umhuellen(g, [holz, ruecken, leder, baender, horn], [(x + 0.02, -y) for x, y in halb[::-1]] + [(x + 0.02, y) for x, y in halb])
-    umhuellen(g, [tube(np.array([(0.25, -1.3, 0), (0.27, 0, 0), (0.25, 1.3, 0)]), 0.046)], [(0.25, -1.18), (0.27, 0), (0.25, 1.18)], ecke=0, unten=False, oben=False)
+    umhuellen(g, [tube(np.array([(0.25, -1.3, 0), (0.27, 0, 0), (0.25, 1.3, 0)]), 0.023)], [(0.25, -1.18), (0.27, 0), (0.25, 1.18)], ecke=0, unten=False, oben=False, dichte=1.6)
     return {"bow": g}
 
 
