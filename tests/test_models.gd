@@ -136,6 +136,20 @@ func test_no_find_flickers() -> void:
 			_check("Fund '%s'" % id, Building.build_model(world["finds"][id]["site"]["model"]), true)
 
 
+## Auch nicht, was ein Gegner-Volk seinen Häusern und Leuten aufsteckt.
+func test_no_part_of_a_nation_flickers() -> void:
+	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	var nations: Dictionary = GameData.load_json(GameData.AI_PATH)["nations"]
+	for nation: String in nations:
+		var houses: Dictionary = nations[nation]["houses"]
+		for id: String in houses:
+			_check("%s: '%s'" % [nation, id], Building.build_model(buildings[id]["model"] + [houses[id]]), true)
+		var people: Dictionary = nations[nation]["people"]
+		for id: String in people:
+			_check("%s: '%s'" % [nation, id], Figure.create(units[id if units.has(id) else "gatherer"]["model"], Player.BODY_HEIGHT, Color.WHITE, people[id]))
+
+
 func test_no_unit_or_class_flickers() -> void:
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
 	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]
