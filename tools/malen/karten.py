@@ -73,11 +73,10 @@ def land(hoehe, stoff=lambda x, z: "gras", baeume=(), hinten=9, breit=17, tief=1
             t = h[i, k] - unten; s = stoff(a, b); feld[i, :t, k] = NUMMER["erde" if s in ("gras", "weg") else s]; feld[i, t, k] = NUMMER[s]
     for q, v, hoch, art in baeume:
         a, b = round(0.839 * q + 0.545 * v), round(0.839 * v - 0.545 * q); i, k = a + breit, b + tief; g = h[i, k] - unten + 1; feld[i, g:g + hoch, k] = NUMMER["stamm"]
-        for dy in range(-1, 2):  # runde Krone: unten zwei breite Lagen, oben eine schmale
+        for dy, r in enumerate((1.5, 2.3, 1.5, 0.5), -1):  # runde Krone wie im Spiel: in der Mitte am breitesten
             for da in range(-2, 3):
                 for db in range(-2, 3):
-                    weit = max(abs(da), abs(db)) + 0.35 * min(abs(da), abs(db))
-                    if weit <= (1.4 if dy < 1 else 1.0) and 0 <= i + da < len(x) and 0 <= k + db < len(z) and 0 <= g + hoch + dy < feld.shape[1] and feld[i + da, g + hoch + dy, k + db] == 0: feld[i + da, g + hoch + dy, k + db] = NUMMER[art]
+                    if np.hypot(da, db) <= r and 0 <= i + da < len(x) and 0 <= k + db < len(z) and 0 <= g + hoch + dy < feld.shape[1] and feld[i + da, g + hoch + dy, k + db] == 0: feld[i + da, g + hoch + dy, k + db] = NUMMER[art]
     return Welt(feld, (-breit, unten, -tief))
 
 
@@ -202,7 +201,7 @@ def endless_peaceful():
     """Endlose Welt, friedlich: eine Hütte am Teich neben einem großen Baum, Sonne, Blumen, kein Gegner."""
     x, y = flaeche(); c = sommer(x, y, 3, ((-0.05, 0.70, 0.40), (1.42, 0.74, 0.26)), (-1.28, 0.66, 0.14, "#fffbe4", "#fff0b0")); m = (0, -0.62)
     teich = lambda a, b: ((quer(a, b) - 2.4) / 3.3) ** 2 + ((vor(a, b) - 2.7) / 1.9) ** 2 < 1; ufer = lambda a, b: ((quer(a, b) - 2.4) / 4.6) ** 2 + ((vor(a, b) - 2.7) / 2.9) ** 2 < 1
-    boden = land(lambda a, b: 0, lambda a, b: "wasser" if teich(a, b) else "sand" if ufer(a, b) else "gras", [(5.6, -0.6, 3, "laub")], 5.0)
+    boden = land(lambda a, b: 0, lambda a, b: "wasser" if teich(a, b) else "sand" if ufer(a, b) else "gras", [(5.2, -3.4, 2, "laub")], 5.0)
     c = auflegen(c, *aufnahme([(boden, boden)], 1.0, m)); c = haus(c, "hut", -0.66, -0.10, 1.36)
     return fertigstellen("modes/endless_peaceful", blumen(c, x, y, [ort(q, v, 1, m) for q, v in ((-2.4, 4.3), (1.4, -1.4), (-0.6, -2.6), (3.0, -2.4))], ["#ff5a4a", "#ffd23e", "#fff6e0"], 0.026))
 
