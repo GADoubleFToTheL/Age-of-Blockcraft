@@ -134,8 +134,10 @@ func test_missing_things_from_the_stock_must_be_fetched() -> void:
 	assert_str(window._problem.text).is_equal("Es fehlen: 3 stone – Vorrat erst am Lager holen")
 
 
+## Unterwegs stecken in fünf Mulden Stopfen, und ein Schild nennt die Werkbank.
 func test_small_grid_shows_four_cells_and_refuses_big_patterns() -> void:
 	assert_int(_window._grid_slots.filter(func(slot: ItemSlot) -> bool: return slot.visible).size()).is_equal(4)
+	assert_bool(_window._sign.visible).is_true()
 	_window.click_slot(1)
 	for cell: int in 3:
 		_window.click_slot(Inventory.GRID + cell, true)  # drei Stein nebeneinander: zu breit für unterwegs
@@ -145,6 +147,7 @@ func test_small_grid_shows_four_cells_and_refuses_big_patterns() -> void:
 	assert_dict(_inventory.hand).is_empty()
 	# Es liegt etwas außerhalb der vier Felder: das ganze Raster bleibt sichtbar.
 	assert_int(_window._grid_slots.filter(func(slot: ItemSlot) -> bool: return slot.visible).size()).is_equal(9)
+	assert_bool(_window._sign.visible).is_false()
 	_window.close()
 	_window.show_station("bench")
 	_window.open()
@@ -276,6 +279,7 @@ func test_every_recipe_is_in_sight_on_the_tab_of_its_group(language: String, _te
 				for part: Control in [tile.title, tile.cost, tile.note]:
 					assert_bool(not part.is_visible_in_tree() or tile.get_global_rect().grow(-PictureButton.INSET).encloses(part.get_global_rect())).override_failure_message(
 						"„%s“: %s stößt an den Rand seiner Kachel" % [tile.title.text, part.get_global_rect()]).is_true()
+	assert_that(window._sign.get_rect()).is_equal(InventoryWindow.SIGN)  # ein zu langer Text machte es größer
 	var about: Control = window._name.get_parent()
 	for station: String in ["", "workbench", "smithy"]:
 		window._station = station

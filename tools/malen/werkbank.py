@@ -8,6 +8,7 @@ enchant_window.gd und convert_window.gd.
 """
 import functools, os, sys
 import numpy as np
+from PIL import Image
 import faehigkeiten, oberflaeche as o, werkstoffe as w
 from hausblatt import S, ink, rauschen
 from malkasten import oklab, step, tone
@@ -15,7 +16,7 @@ from oberflaeche import BLAU, K, KNIFF, SCHRIFT, SUN, TINTE, Blatt, fase, vielec
 
 o.TEILE |= {"bench": (464, 176), "bench_small": (464, 176), "niche": (154, 146), "rune_slab": (544, 164), "socket": (60, 60), "stage": (268, 242), "stage_light": (268, 242), "goal_card": (322, 108), "shelf": (328, 20)}
 MASSE = {"schale": (84, 79), "feld": (170, 15, 529, 141),  # Runentisch: Mitte der Schale, dunkles Feld links oben bis rechts unten
-         "mulde": (37, 33), "schritt": 52, "tuch": (213, 106), "tafel": (263, 10, 452, 162), "nische": (8, 8, 98, 100), "scheibe": (53, 87)}  # Mitte der ersten Mulde, von Mulde zu Mulde, Mitte des Tuchs, Schiefertafel links oben bis rechts unten
+         "mulde": (37, 33), "schritt": 52, "tuch": (213, 106), "tafel": (263, 10, 452, 162), "schild": (108, 147, 256, 170.5), "nische": (8, 8, 98, 100), "scheibe": (53, 87)}  # Mitte der ersten Mulde, von Mulde zu Mulde, Mitte des Tuchs, Schiefertafel und Schild links oben bis rechts unten
 HOLZ, KANTE, EISEN, SPAN, SCHIEFER, LEISTE = (ink(c) for c in ("#a1744a", "#5d3a22", "#6d7787", "#e6c48e", "#2a303a", "#b98d5a"))
 STEIN, RUNE, MANA, BRONZE = (ink(c) for c in ("#86817f", "#3fdbe6", "#a06cf5", "#b97b38"))
 
@@ -58,12 +59,14 @@ def mulde(b, x, y, seed):
     b.d = alt
 
 
-def anriss(b, x, y, seed):
-    """Blank geschabt und mit Zimmermannsblei angezeichnet, aber noch nicht ausgestochen: Hier ist an der Werkbank mehr Platz."""
-    r = np.random.default_rng(seed); bei = b.bei(x - 27, y - 27, x + 27, y + 27); b.ton(np.clip(0.5 - (np.hypot(b.X[bei] - x, b.Y[bei] - y) - 20.6) * K / 3, 0, 1), 1.0, bei); blei = S(HOLZ, -6.0); n = 24; g0 = r.uniform(0, 360)
-    for k in range(n + 2):  # freihändig herum: Am Ende läuft der Strich ein Stück über seinen Anfang hinaus
-        g = np.radians(g0 + k * 360 / n); q = 21.2 + 0.4 * np.sin(2 * g + seed) + 0.8 * max(0, k - n + 1); b.strich(x + np.cos(g) * q, y + np.sin(g) * q, 7.4, r.uniform(1.25, 1.6), 90 - np.degrees(g), blei, 0.85, bend=0.035, belly=0.4, root=0.7, tip=2)
-    for w_ in (3, 92): b.strich(x + r.normal() * 0.5, y + r.normal() * 0.5, 13, 1.5, w_ + r.normal() * 3, blei, 0.85, belly=0.4, root=0.5, tip=1.6)
+def stopfen(b, x, y, seed):
+    """Ein Holzstopfen steckt im Loch: Unterwegs ist es zu, an der Werkbank zieht man ihn heraus. Stirnholz mit Jahresringen und einem Riss, ringsum die dunkle Fuge, links oben Licht auf der Fase."""
+    r = np.random.default_rng(seed); bei = b.bei(x - 27, y - 27, x + 27, y + 27); u, v = b.X[bei] - x, b.Y[bei] - y; q, w_ = np.hypot(u, v), np.arctan2(v, u); a = r.random(4) * 6.28; licht = (u * SUN[0] + v * SUN[1]) / (q + 1e-6)
+    d = q - 21.4 - 0.3 * np.sin(2 * w_ + a[0]) - 0.22 * np.sin(3 * w_ + a[1]); farbe = tone(ink("#976640"), r.normal() * 0.012); b.ton(np.clip(1 - np.abs(d - 0.8) / 1.6, 0, 1) * np.clip(-licht, 0, 1), 1.6, bei); b.auf(d, TINTE, 1, 1, bei); b.auf(d + 1.3, farbe, 1, 1, bei)
+    kern = np.hypot(u - 4.5 * np.cos(a[2]), v - 4.5 * np.sin(a[2])) * (1 + 0.035 * np.sin(3 * w_ + a[3])); ring = 2.2
+    while ring < 26: b.ton(np.clip(0.5 - (np.abs(kern - ring) - 0.3) * K, 0, 1) * (d < -3.2), -1.0, bei); ring += r.uniform(2.6, 4.0)
+    b.ton(np.clip(0.5 + np.minimum(-d - 1.3, 3.7 + d) * K, 0, 1), licht * 2.4, bei); alt = b.d; b.d = np.full_like(alt, 9.0); b.d[bei] = d + 3.4; g = a[3]
+    b.strich(x + 4.5 * np.cos(a[2]) + 7 * np.cos(g), y + 4.5 * np.sin(a[2]) + 7 * np.sin(g), 15, 1.5, 90 - np.degrees(g), S(farbe, -4.2), 0.9, belly=0.35, root=1.2, tip=1.8); b.d = alt
 
 
 def napf_tuch(b, x, y, halb=34.5):
@@ -120,18 +123,26 @@ def hammer():
     return w.bild(faehigkeiten.hammer(), "faehigkeit", None, 444, 2, 0.022, 0.0, 0.96, dict(yaw=0, pitch=0, roll=78))
 
 
+def schild(b, x0, y0, x1, y1):
+    """Ein Brettchen, unten quer über den Eckstopfen genagelt: links steht die Werkbank darauf, rechts bleibt Platz für die Schrift. Dort sind alle neun Mulden offen."""
+    pts = [(x0 + 1.4, y0 + 1.6), (x0 + 60, y0 + 0.9), (x1 - 1.0, y0), (x1, y0 + 2.0), (x1 - 0.7, y1 - 1.4), (x1 - 2.4, y1), (x0 + 70, y1 + 0.7), (x0 + 1.0, y1 + 1.2), (x0, y1 - 0.8), (x0 + 0.6, y0 + 4)]; bei = b.bei(x0 - 5, y0 - 5, x1 + 7, y1 + 8); X, Y = b.X[bei], b.Y[bei]
+    b.auf(vieleck_in(b, bei, pts, 0.6, 1.4, 2.2), TINTE, 0.55, 9, bei); d = vieleck_in(b, bei, pts, 0.6); b.auf(d - 0.95, TINTE, 1, 1, bei); b.auf(d, tone(LEISTE, 0.01), 1, 1, bei); stoff = o.bahn("stange"); b.lab[bei] += lies(stoff, X * K / 1.6 + 700, np.clip((Y - y0) / (y1 - y0), 0, 1) * (stoff.shape[0] - 2)) * 0.7 * np.clip(0.5 - d * K, 0, 1)[..., None]
+    gy, gx = np.gradient(d); b.ton(np.clip(0.5 + np.minimum(-d, 1.2 + d) * K, 0, 1), (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9) * 2.0, bei); r = np.random.default_rng(3); nagel(b, x1 - 4.4, (y0 + y1) / 2, r)
+    legen(b, Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../assets/icons/buildings/workbench.png")), x0 + 17, y1 - 20.5, 31)
+
+
 def platte(b, zahl):
-    """Drei Bohlen, vorn sieht man ihre Dicke. zahl: so viele Mulden je Seite sind ausgestochen."""
+    """Drei Bohlen, vorn sieht man ihre Dicke. zahl: so viele Mulden je Seite sind offen, in den anderen steckt ein Stopfen."""
     vorn = vieleck_in(b, np.s_[:, :], [(1.6, 150), (462.4, 150), (462.8, 172.6), (460.6, 174.8), (3.4, 174.8), (1.2, 172.6)]); b.auf(vorn - 0.95, TINTE); b.auf(vorn, KANTE); b.ton(np.clip(1 - (b.Y - 168.6) / 2.2, 0, 1) * (vorn < 0) * (b.Y > 168.0), -2.4)
     for seed, y0, y1, ab, gedreht, k in ((11, 1.4, 56.6, 130, False, 0.006), (12, 57.2, 113.4, 1130, True, -0.014), (13, 114.0, 168.6, 660, False, 0.012)): bohle(b, 1.8 + seed % 2, y0, 462.4 - seed % 3 * 0.8, y1, tone(HOLZ, k), seed, ab, gedreht)
     (x, y), schritt = MASSE["mulde"], MASSE["schritt"]
-    for i in range(9): (mulde if max(i % 3, i // 3) < zahl else anriss)(b, x + schritt * (i % 3), y + schritt * (i // 3), 60 + i)
-    napf_tuch(b, *MASSE["tuch"]); tafel(b, *MASSE["tafel"]); [span(b, *ort) for ort in ((181, 157, 6.5, 1.2, 200), (194, 161, 4.6, 0.95, 20), (246, 157, 5.6, -1.15, 330), (253, 64, 4.4, 1.0, 120))]
+    for i in range(9): (mulde if max(i % 3, i // 3) < zahl else stopfen)(b, x + schritt * (i % 3), y + schritt * (i // 3), 60 + i)
+    napf_tuch(b, *MASSE["tuch"]); tafel(b, *MASSE["tafel"]); [span(b, *ort) for ort in ((253, 64, 4.4, 1.0, 120), *((181, 157, 6.5, 1.2, 200), (194, 161, 4.6, 0.95, 20), (246, 157, 5.6, -1.15, 330)) * (zahl == 3))]
     legen(b, hammer(), 214, 36, 70)
 
 
 def bench(b): platte(b, 3)
-def bench_small(b): platte(b, 2)
+def bench_small(b): platte(b, 2); schild(b, *MASSE["schild"])
 
 
 def cloth_mark(b):
