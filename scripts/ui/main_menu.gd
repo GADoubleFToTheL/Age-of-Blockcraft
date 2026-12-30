@@ -787,7 +787,7 @@ func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: S
 		func(id: String) -> void: _start(slot, mode_id, load_save, id, difficulty_id), useful[0], abilities, figures)
 	for id: String in tiles:
 		if not id in useful:
-			tiles[id].show_note("Ohne Gegner bringt diese Klasse wenig.", true)
+			tiles[id].show_note("Diese Klasse ist vor allem zum Kämpfen da.", true)
 	_focus_first(_page)
 
 

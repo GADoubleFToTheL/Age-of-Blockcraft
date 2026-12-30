@@ -464,6 +464,36 @@ msgid "Auf dem Platz hat sich gerade etwas geändert. Oben steht, was jetzt da i
 msgstr "This slot just changed. The list above shows what’s there now."
 
 #. Wort
+#. scripts/ui/main_menu.gd: _ready
+#. scripts/ui/main_menu.gd: _open_page
+#. scripts/ui/settings_window.gd: _input
+#. scripts/ui/settings_window.gd: _reset
+#. scripts/ui/settings_window.gd: _show_page
+#. scripts/ui/settings_window.gd: _wait_for
+msgid "Zurück"
+msgstr "Back"
+
+#. Wort
+#. scripts/ui/main_menu.gd: _ready
+#. scripts/ui/main_menu.gd: _show_modes
+msgid "Spielmodus"
+msgstr "Game Mode"
+
+#. Wort
+#. scripts/ui/main_menu.gd: _ready
+#. scripts/ui/main_menu.gd: _show_difficulties
+msgid "Schwierigkeitsgrad"
+msgstr "Difficulty"
+
+#. Wort
+#. scripts/ui/main_menu.gd: _ready
+#. scripts/ui/main_menu.gd: _show_classes
+#. scripts/ui/research_tree.gd: oben
+#. scripts/world/world.gd: _summary
+msgid "Klasse"
+msgstr "Class"
+
+#. Wort
 #. scripts/ui/main_menu.gd: _incomplete
 msgid " · unvollständig"
 msgstr " · incomplete"
@@ -550,15 +580,6 @@ msgstr "Report from last time: %s"
 msgid "Alle drei Plätze sind belegt. Wähle, wohin das neue Spiel soll."
 msgstr "All three slots are in use. Choose one for your new game."
 
-#. Wort
-#. scripts/ui/main_menu.gd: _open_page
-#. scripts/ui/settings_window.gd: _input
-#. scripts/ui/settings_window.gd: _reset
-#. scripts/ui/settings_window.gd: _show_page
-#. scripts/ui/settings_window.gd: _wait_for
-msgid "Zurück"
-msgstr "Back"
-
 #. Satz
 #. scripts/ui/main_menu.gd: _add_card
 msgid "Der letzte Spielstand ist beschädigt oder fehlt"
@@ -640,11 +661,6 @@ msgstr "Slot %d is now empty."
 msgid "Mitwirkende und Lizenzen"
 msgstr "Credits and Licenses"
 
-#. Titel
-#. scripts/ui/main_menu.gd: _show_modes
-msgid "Spielmodus"
-msgstr "Game Mode"
-
 #. Satz
 #. scripts/ui/main_menu.gd: _show_modes
 msgid "Neues Spiel auf Platz %d – wähle einen Spielmodus"
@@ -681,11 +697,6 @@ msgstr "Warning: A slot only holds two games. Once the new one is saved, this wi
 msgid "Das Spiel, das hier schon liegt, bleibt erhalten: Es steht dann als „voriges Spiel“ unter „Spielstände“."
 msgstr "The game already in this slot is safe. You’ll find it under “Saved Games” as the previous game."
 
-#. Titel
-#. scripts/ui/main_menu.gd: _show_difficulties
-msgid "Schwierigkeitsgrad"
-msgstr "Difficulty"
-
 #. Satz
 #. scripts/ui/main_menu.gd: _show_difficulties
 msgid "Neues Spiel auf Platz %d, Modus „%s“ – wähle den Schwierigkeitsgrad"
@@ -700,13 +711,6 @@ msgstr "This only affects the enemy, not your own village. You can change it lat
 #. scripts/ui/main_menu.gd: _add_choices
 msgid "Empfohlen"
 msgstr "Recommended"
-
-#. Titel
-#. scripts/ui/main_menu.gd: _show_classes
-#. scripts/ui/research_tree.gd: oben
-#. scripts/world/world.gd: _summary
-msgid "Klasse"
-msgstr "Class"
 
 #. Satz
 #. scripts/ui/main_menu.gd: _show_classes
@@ -735,8 +739,8 @@ msgstr "Start as %s"
 
 #. Satz
 #. scripts/ui/main_menu.gd: _show_classes
-msgid "Ohne Gegner bringt diese Klasse wenig."
-msgstr "Not much use without an enemy."
+msgid "Diese Klasse ist vor allem zum Kämpfen da."
+msgstr "This class is mainly made for fighting."
 
 #. Satz
 #. scripts/ui/main_menu.gd: _abilities_of
