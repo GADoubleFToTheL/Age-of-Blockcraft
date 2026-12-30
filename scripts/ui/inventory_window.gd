@@ -264,10 +264,13 @@ func _refresh() -> void:
 	_hand.visible = not _inventory.hand.is_empty()
 	for recipe_id: String in _recipe_slots:
 		var result: Dictionary = _recipes[recipe_id]["result"]
+		var items: Dictionary = _items
+		if _recipes[recipe_id].has("icon"):  # zwei Rezepte für dasselbe Ding: Ihr Bild zeigt, woraus
+			items = {result["item"]: _items[result["item"]].merged({"icon": _recipes[recipe_id]["icon"]}, true)}
 		if _problem_of(recipe_id).is_empty():
-			_recipe_slots[recipe_id].show_slot(result, _items)
+			_recipe_slots[recipe_id].show_slot(result, items)
 		else:  # geht hier (noch) nicht
-			_recipe_slots[recipe_id].show_ghost(result["item"], _items, PALE)
+			_recipe_slots[recipe_id].show_ghost(result["item"], items, PALE)
 		_recipe_slots[recipe_id].set_highlighted(recipe_id == _chosen)
 	_refresh_grid()
 

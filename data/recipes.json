@@ -626,6 +626,7 @@
 	},
 	"glass": {
 		"group": "Bauen",
+		"icon": "items/glass_sand",
 		"pattern": [
 			"SS",
 			"SS"
@@ -641,6 +642,7 @@
 	},
 	"glass_flint": {
 		"group": "Bauen",
+		"icon": "items/glass_flint",
 		"pattern": [
 			"FF"
 		],

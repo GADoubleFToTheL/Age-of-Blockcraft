@@ -284,6 +284,13 @@ def flame():
     return Image.fromarray(np.concatenate([np.full((128, 128, 3), 255), a[..., None] * 255 + 0.5], -1).astype(np.uint8), "RGBA")
 
 
+def glas_aus(zutat):
+    """Bild für ein Rezept: hinten das Glas, vorn links liegt groß, woraus es gemacht wird. Zwei Rezepte ergeben dasselbe Glas, in der Liste sähen sie sonst gleich aus."""
+    lade = lambda n, g: Image.open(os.path.join(ZIEL, "items", n + ".png")).convert("RGBA").resize((g, g), Image.LANCZOS); b = Image.new("RGBA", (256, 256)); b.alpha_composite(lade("glass", 212), (42, 2)); vorn = Image.new("RGBA", (256, 256)); vorn.alpha_composite(lade(zutat, 142), (2, 112))
+    rand = vorn.getchannel("A").point(lambda v: 255 if v > 140 else 0).filter(ImageFilter.MaxFilter(5)).filter(ImageFilter.GaussianBlur(1.2)); b.alpha_composite(Image.merge("RGBA", [Image.new("L", b.size, k) for k in (28, 18, 20)] + [rand])); b.alpha_composite(vorn); return b
+
+
+REZEPTE = {"glass_sand": "sand", "glass_flint": "flint"}
 ALLE_ROH = ["flint", "planks", "stick", "straw", "copper_ore", "tin_ore", "iron_ore", "crystal", "sulfur", "gunpowder", "bronze", "iron", "mana"]
 
 
@@ -309,10 +316,11 @@ def erzprobe(ziel, namen, k=6):
 
 
 if __name__ == "__main__":
-    namen = [a for a in sys.argv[1:] if a != "--vor"] or ALLE_ROH + ["flame"]; vor = "--vor" in sys.argv; anfang = time.time()
+    namen = [a for a in sys.argv[1:] if a != "--vor"] or ALLE_ROH + ["flame", *REZEPTE]; vor = "--vor" in sys.argv; anfang = time.time()
     wohin = lambda n: os.path.join(PROBE if vor else ZIEL, "effects" if n == "flame" else "items", n + ".png")
     for n in namen:
-        if n == "flame": os.makedirs(os.path.dirname(wohin(n)), exist_ok=True); flame().save(wohin(n), optimize=True)
+        if n in REZEPTE: glas_aus(REZEPTE[n]).save(wohin(n), optimize=True)
+        elif n == "flame": os.makedirs(os.path.dirname(wohin(n)), exist_ok=True); flame().save(wohin(n), optimize=True)
         else: mache(n, 128 if vor else 256, 1 if vor else 3, wohin(n))
     print(f"zusammen {time.time() - anfang:.0f} s")
     if vor or len(sys.argv) == 1: blatt(os.path.join(PROBE, "blatt_rohstoffe.png"), [wohin(n) for n in namen], min(4, len(namen)), 400 if vor else 512)

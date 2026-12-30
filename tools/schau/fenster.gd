@@ -59,6 +59,18 @@ class Driver extends "res://_schau/helfer.gd":
 			"10_klasse": hud.class_tree, "10_ziele": player._goals, "11_runentisch": hud.enchant_window, "12_lager": hud.stock_window, "15_menue": hud.pause_menu}
 		for name: String in windows:
 			player._set_window(windows[name]); await _page(name)
+			if windows[name] == hud.class_tree:  # die Figur steht auf Stufe 1, da ist fast alles blass: dazu jede Klasse auf der höchsten Stufe
+				hud.class_tree.hide()
+				var config: Dictionary = GameData.load_json(GameData.CLASSES_PATH)
+				for class_id: String in config["classes"]:
+					var hero := Hero.new(config, class_id, player._items)
+					hero.load_state({"xp": config["levels"].back()})
+					var tree := ResearchTree.new()
+					tree.set_anchors_preset(Control.PRESET_FULL_RECT)
+					hud.add_child(tree)
+					tree.setup(world._village, player.inventory, player._items, hero)
+					tree.show_tabs(true); tree.open(); await _page("%s_%s" % [name, class_id])
+					tree.free()
 		await _settings("15")  # das Esc-Menü ist noch offen
 		get_tree().paused = false
 		hud.inventory_window.show_station("workbench"); player._set_window(hud.inventory_window); await _page("07_werkbank")

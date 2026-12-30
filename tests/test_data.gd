@@ -43,8 +43,9 @@ func test_every_item_has_a_picture() -> void:
 			"Gegenstand '%s': \"icon\" fehlt in items.json oder das Bild in assets/" % item_id).is_not_null()
 
 
-func test_every_building_unit_and_class_has_a_picture() -> void:
-	for path: String in [GameData.BUILDINGS_PATH, GameData.UNITS_PATH, GameData.CLASSES_PATH]:
+func test_every_building_unit_class_enchantment_and_mode_has_a_picture() -> void:
+	for path: String in [GameData.BUILDINGS_PATH, GameData.UNITS_PATH, GameData.CLASSES_PATH, GameData.ENCHANTMENTS_PATH,
+			GameData.MODES_PATH, GameData.DIFFICULTIES_PATH]:
 		var entries: Dictionary = GameData.load_json(path)
 		entries = entries.get("classes", entries)
 		for id: String in entries:
@@ -87,6 +88,21 @@ func test_every_tech_class_node_and_age_has_a_picture() -> void:
 	var ages: Dictionary = GameData.load_json(GameData.AGES_PATH)
 	for age_id: String in ages:
 		assert_object(ItemSlot.icon_of(ages[age_id])).override_failure_message("Zeitalter '%s': \"icon\" fehlt" % age_id).is_not_null()
+
+
+## Zwei Kästchen mit demselben Bild hält man für dasselbe: im Klassenbaum wie in der Rezeptliste (Glas gibt es aus Sand und aus Feuerstein).
+func test_no_picture_twice_in_a_class_tree_or_the_recipes() -> void:
+	var lists: Dictionary = {"Rezepte": GameData.load_json(GameData.RECIPES_PATH).values().map(func(recipe: Dictionary) -> Texture2D:
+		return ItemSlot.icon_of(recipe if recipe.has("icon") else _items[recipe["result"]["item"]]))}
+	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]
+	for class_id: String in classes:
+		var tree: Dictionary = classes[class_id]["tree"]
+		lists[class_id] = tree.values().map(func(node: Dictionary) -> Texture2D: return ResearchTree.picture_of(node, tree))
+	for list: String in lists:
+		for picture: Texture2D in lists[list]:
+			assert_object(picture).override_failure_message(list + ": ein Bild fehlt in assets/").is_not_null()
+			if picture != null:
+				assert_int(lists[list].count(picture)).override_failure_message("%s: %s kommt mehrmals vor" % [list, picture.resource_path]).is_equal(1)
 
 
 func test_pictures_are_large_and_stay_calm_when_small() -> void:
