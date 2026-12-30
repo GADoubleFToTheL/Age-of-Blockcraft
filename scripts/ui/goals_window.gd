@@ -10,6 +10,7 @@ const COLUMN: float = 328.0
 const FIELD: int = 11  ## so weit reicht das dunkle Feld einer Spalte links und rechts über sie hinaus
 const GAP: int = 27  ## zwischen den Spalten: So stehen die Felder genau da, wo sie auf den anderen drei Seiten stehen
 const ROW: float = 37.0  ## je Ziel: Zehn passen unter die Zeilen zum Zeitalter
+const LOOSE_ROW: float = 43.0  ## … und so hoch in der Steinzeit, die keine hat
 const BOX := Vector2(24, 24)  ## Kästchen für den Haken
 
 var _village: Village
@@ -38,6 +39,7 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 	_frame.body.add_child(_news)
 	_frame.body.add_theme_constant_override("separation", 5)  # sonst passen zehn Ziele mit den Zeilen zum Zeitalter nicht darunter
 	var groups: HBoxContainer = _add_row(_frame.body)
+	groups.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	groups.add_theme_constant_override("separation", GAP - 2 * FIELD)
 	var columns: Dictionary[String, VBoxContainer] = {}
 	for id: String in goals:
@@ -77,7 +79,6 @@ func close() -> void:
 ## Kästchen, Name, Stand und Punkte, darunter leise, was zu tun ist.
 func _add_goal(column: VBoxContainer, id: String) -> void:
 	var row := HBoxContainer.new()
-	row.custom_minimum_size.y = ROW
 	row.add_theme_constant_override("separation", 8)
 	column.add_child(row)
 	var box := Panel.new()
@@ -143,6 +144,8 @@ func _show_news() -> void:
 		child.free()
 	var age: Dictionary = _village.research.age_data(_news_age)
 	_news.visible = age.has("news")
+	for check: TextureRect in _checks.values():
+		(check.get_parent().get_parent() as HBoxContainer).custom_minimum_size.y = ROW if _news.visible else LOOSE_ROW
 	if not _news.visible:
 		return
 	var head: Label = _add_text(_news, &"QuietLabel")

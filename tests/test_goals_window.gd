@@ -102,10 +102,10 @@ func test_the_news_follow_the_age() -> void:
 
 
 ## Je Gruppe eine Spalte. Kein Name stößt an seinen Stand, keine Beschreibung ragt hinaus, auch mit den Punkten von „Schnell“.
-func test_every_goal_fits_its_column(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+func test_every_goal_fits_its_column(language: String, age: int, _test_parameters := [["de", 1], ["de", 2], ["en", 1], ["en", 2]]) -> void:
 	Pseudo.speak(language)
 	before_test()
-	_village.research.age = 2
+	_village.research.age = age
 	_village.counts = {"block": 999, "enemy": 49}
 	for i: int in 32:
 		_village.units.append(auto_free(Node3D.new()))
@@ -115,7 +115,7 @@ func test_every_goal_fits_its_column(language: String, _test_parameters := [["de
 	var left: Dictionary = {}
 	for id: String in _goals:
 		var row: Control = page._checks[id].get_parent().get_parent()
-		assert_vector(row.size).override_failure_message("„%s“ braucht %s" % [_goals[id]["name"], row.size]).is_equal(Vector2(GoalsWindow.COLUMN, GoalsWindow.ROW))
+		assert_vector(row.size).override_failure_message("„%s“ braucht %s" % [_goals[id]["name"], row.size]).is_equal(Vector2(GoalsWindow.COLUMN, GoalsWindow.ROW if age > 1 else GoalsWindow.LOOSE_ROW))
 		left[_goals[id]["group"]] = row.global_position.x
 	assert_array(left.keys()).is_equal([GameData.say("Dorf"), GameData.say("Rohstoffe"), GameData.say("Kampf und Magie")])
 	assert_float(left.values()[1] - left.values()[0]).is_equal(GoalsWindow.COLUMN + GoalsWindow.GAP)
