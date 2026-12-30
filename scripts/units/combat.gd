@@ -4,6 +4,7 @@ extends RefCounted
 ## Ein Ziel ist ein Node3D mit village, health, take_damage(amount, attacker) und einem Kasten (box_of).
 
 const BAR: QuadMesh = preload("res://assets/ui/health_bar.tres")
+const PERSON: float = 0.8  ## so breit ist der Lebensbalken eines Menschen, jeder andere gehört zu einem Haus
 const LEAN: float = 1.0  ## so weit beugt sich ein Schütze über den Rand, auf dem er steht
 
 
@@ -125,9 +126,9 @@ static func make_health_bar(width: float, village: Village) -> MeshInstance3D:
 	return bar
 
 
-## ratio: 1 = volles Leben. Dann zeigt ihn nur der Gegner, ihn soll man immer erkennen.
+## ratio: 1 = volles Leben. Dann bleibt über einem Gegner nur sein Dreieck, ihn soll man immer erkennen. Ein heiles Haus zeigt gar nichts.
 static func show_health(bar: MeshInstance3D, ratio: float, village: Village) -> void:
-	bar.visible = ratio < 1.0 or _is_foe(village)
+	bar.visible = ratio < 1.0 or (_is_foe(village) and bar.get_instance_shader_parameter(&"width") == PERSON)
 	bar.set_instance_shader_parameter(&"ratio", clampf(ratio, 0.0, 1.0))
 
 

@@ -155,6 +155,14 @@ fünf gerade Brüche mit harten Knicken zum Rand, gabeln sich an den Knicken und
 Bedeckt sind nacheinander 0,3 / 1,8 / 4,5 / 8,0 / 11,5 % (prüft das Skript). An allen vier Rändern kreuzen sie dieselben Stellen, dann läuft der Riss um die Blockkante weiter.
 Im Spiel nimmt der Riss den Block darunter mal, statt ihn zu übermalen: dunkle Linie, helle Kante auf der Seite zum Licht. Eine feste Farbe sieht am Tag wie Kreide aus und leuchtet nachts.
 
+## Zeichen in der Welt
+
+Lebensbalken, Dreiecke und Zielecken sind keine Dinge, sondern Zeichen: ohne Licht und Schatten, mit gleich starken Linien, klein genug, dass man zuerst den Menschen oder den Block sieht.
+
+**Lebensbalken** (`assets/ui/health_bar.gdshader`): runde Enden, dunkle Linie `#1a1312` außen, beim Gegner innen ein cremefarbener Rand `#f5ebd6`, nie reines Weiß. Die Füllung ist oben heller und unten dunkler,
+wie ein runder Stab: eigene Leute grün `#5cb83d` bis rot `#db3821`, Gegner in der Farbe ihres Volks. Das Dreieck hängt unter dem Balken und zeigt auf den, dem er gehört. Unverletzt steht dort nur das Dreieck.
+Aus der Nähe höchstens 10,5 % der Bildhöhe breit, aus der Ferne mindestens 2,5 %.
+
 ## Häuser
 
 `haeuser.py` baut sie aus den Bauteilen in `zimmerei.py`, `hausblatt.py` malt das eine Bild, das alle teilen (256 Bildpunkte je Block wie die Blöcke).

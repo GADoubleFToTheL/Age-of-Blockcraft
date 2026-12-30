@@ -152,7 +152,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Reicht ihr Strahl im Fels bis an den Rand der gezeichneten Welt, verdeckt sie dort nichts mehr. `Daylight._apply` blendet sie für die Figur dann ganz aus (`in_rock`).
 - **Kampf:** Regeln in `combat.gd`, gemeinsam für Figur, Einheiten und Gebäude. `Combat.targets_of` liefert eine neue Liste, über die man
   gefahrlos laufen kann, während Ziele sterben. Alle Lebensbalken sind ein und dasselbe Netz mit eigenen Werten je Balken
-  (`assets/ui/health_bar.gdshader`), damit viele zusammen kaum etwas kosten. Wer Gegner ist, sagt `Village.is_foe`.
+  (`assets/ui/health_bar.gdshader`), damit viele zusammen kaum etwas kosten. Der Shader hält sie zwischen 2,5 und 10,5 % der Bildhöhe (`SMALLEST`, `LARGEST`)
+  und zeichnet bei vollem Leben nur das Dreieck des Gegners. Ob überhaupt etwas zu sehen ist, sagt `Combat.show_health`. Wer Gegner ist, sagt `Village.is_foe`.
 - **Platz im Dorf:** `Village.head_count()` zählt Einheiten und alle in Ausbildung. Wer mit einem Lager kommt (`"spawns"`) und keinen Platz
   hat, wartet als Zahl in `Building.waiting` (steht auch im Spielstand). `_move_in` in `world.gd` sieht in jedem Bild nach, ob einer nachrücken
   kann, egal wodurch der Platz frei wurde. Der Gegner lässt niemanden warten, den er nicht braucht (`_forgo_surplus` in `ai_village.gd`),

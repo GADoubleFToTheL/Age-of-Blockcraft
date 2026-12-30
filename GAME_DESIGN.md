@@ -89,8 +89,9 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
   Ich-Sicht), der ist kurz nicht zu sehen, sonst füllte sein Gesicht das ganze Bild. Bleibst du in einem stehen, rückt er zur
   Seite und arbeitet dort weiter (nicht im engen Treppenschacht, da ist kein Platz). Gehst du nur hindurch, bleibt er auf seinem
   Posten. Gegnerische Soldaten und ihr Anführer kommen nicht durch dich hindurch.
-- **Freund und Feind:** Über Leuten und Gebäuden des Gegners steht immer ein Lebensbalken mit hellem Rand und weißem Dreieck, auch aus der
-  Ferne und in der Karte. So erkennt sie auch, wer Rot und Grün schlecht unterscheidet. Eigene zeigen den Balken erst, wenn etwas fehlt.
+- **Freund und Feind:** Über jedem Gegner steht ein kleines Dreieck in der Farbe seines Volks, hell umrandet, auch aus der Ferne und in der Karte.
+  So erkennt ihn auch, wer Rot und Grün schlecht unterscheidet. Den Lebensbalken sieht man erst, wenn etwas fehlt, bei Leuten und Häusern beider Seiten,
+  beim Gegner mit hellem Rand und dem Dreieck darunter. Heile Häuser zeigen nichts. Von nahem wird ein Balken nie breiter als gut ein Zehntel der Bildhöhe.
 
 ## 2c. Leute und Platz
 
@@ -630,7 +631,7 @@ Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur e
 - **Das Alte Portal** ist eine Ruine mit eigenem Platz (7 × 7 Blöcke): ein gebrochener Steinring aus denselben Steinen und Zeichen wie das Große Portal, aber
   ohne Licht. Eine Hälfte steht noch, von der anderen liegen die Stücke bemoost davor. Darunter lagern die Wachen. Es ist ein Vorbote: Wer später das Große
   Portal baut, erkennt es wieder. Reparieren oder benutzen kann man es nicht.
-- **Räuber** gehören zu keinem Volk. Sie tragen helles, ungefärbtes Leinen, einen sandfarbenen Lebensbalken und das weiße Dreieck aller Gegner. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
+- **Räuber** gehören zu keinem Volk. Sie tragen helles, ungefärbtes Leinen, Lebensbalken und Dreieck sind sandfarben. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
   greifen an, wer in Sicht kommt (12 bis 14 Blöcke, am Alten Portal weiter), laufen aber wie jeder Soldat niemandem weiter als zwei Sichtweiten nach.
   Bei ihnen zählt das vom Feuer aus, weglocken lassen sie sich also nicht. Das Dorf überfallen sie nie, auch ein Haus gleich neben ihrem Lager lassen sie
   stehen, nur gegen einen Turm, der auf sie schießt, wehren sie sich. Die Kiste geht erst auf, wenn keiner mehr im Umkreis von 20 Blöcken ist
@@ -709,8 +710,8 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
   - Köhlerleute 30: 4, 36: 6, 41: 6, 47: 6, 58: 8, 64: 16, 71: 16, 80: 18, 88: 14, 99: 20, 114: 6, 130: 23, 141: 19. Bis Minute 47 Keulen und Speere, ab 58 das erste Maschinengewehr, ab 64 Pistolen, ab 88 Raketen.
   - Das Eisen bremst alle drei (Erz und Markt bringen zusammen rund 36 je fünf Minuten), und ein großer Teil davon ersetzt Gefallene. Darum stehen die ersten Schützen
     mit der neuen Waffe weit vorn im Plan: Sonst griffen alle drei von Minute 60 bis 150 mit demselben Trupp an.
-- Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch der Lebensbalken (`"color"`): Kohlschwarz wäre dort nachts nicht zu sehen. Das
-  sichere Zeichen für einen Gegner bleibt das weiße Dreieck. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie das Blau des Spielers.
+- Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch Lebensbalken und Dreieck (`"color"`): Kohlschwarz wäre dort nachts nicht zu sehen. Das
+  sichere Zeichen für einen Gegner bleibt das hell umrandete Dreieck. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie das Blau des Spielers.
 - Der Anführer ist bei allen derselbe, in der Farbe seines Volks. Stände von früher und Welten ohne Zahl: Eberleute, rot wie bisher.
 
 **Stand Version 0.1 (Etappe 8):**
