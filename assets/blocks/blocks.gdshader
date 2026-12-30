@@ -17,9 +17,7 @@ uniform sampler2D tracks : filter_linear, repeat_disable, hint_default_black; //
 uniform vec2 tracks_corner; // Blocksäule des ersten Bildpunkts
 #ifdef MAP // Kartenansicht (BlockLibrary.set_map_view): Verdeckt ein Baum ein Gebäude, wird er ganz weggelassen
 uniform int plants[256]; // 1 = Bild von Stamm oder Laub
-uniform sampler2D roofs : filter_nearest, repeat_disable; // je Blocksäule Boden und Dach des Gebäudes dort (rot und grün), siehe BlockLibrary.roof_image
-uniform sampler2D trees : filter_nearest, repeat_disable; // je 8×8-Feld Mitte des Stamms (rot und grün), Spitze (blau) und halbe Breite (alpha) seines Baums, siehe BlockLibrary.tree_image
-uniform vec2 roofs_corner; // Blocksäule des ersten Bildpunkts
+#include "res://assets/blocks/in_the_way.gdshaderinc"
 global uniform float map_lamp; // so viel heller als nachts steht die Karte in der Dämmerung
 const vec3 EARTH_AT_NIGHT = vec3(0.65, 1.08, 0.75); // sonst läge sie lachsrot im Schein der Fackeln statt golden …
 #else
@@ -40,26 +38,8 @@ void vertex() {
 	side = NORMAL;
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 #ifdef MAP
-	if (plants[first] == 1) { // Entschieden wird je Baum: Er ist ganz da oder ganz weg, auch sein Schatten. Je Bildpunkt blieben Fetzen und Stummel stehen
-		vec2 area = vec2(textureSize(roofs, 0));
-		vec3 cube = place - NORMAL * 0.5 + TANGENT * (0.5 - UV.x) + BINORMAL * (UV.y - 0.5); // Mitte des Blocks
-		vec4 tree = textureLod(trees, (cube.xz - roofs_corner) / area, 0.0);
-		vec3 top = tree.rbg;
-		vec2 off = abs(cube.xz - top.xz);
-		if (max(off.x, off.y) < tree.a && cube.y < top.y) { // sonst hat ihn jemand gesetzt
-			vec3 line = top - MAIN_CAM_INV_VIEW_MATRIX[3].xyz;
-			float far = length(line.xz);
-			for (int i = 0; i < 66; i++) { // drei Spuren so breit wie die Krone, 30 Blöcke weit: So weit steht der höchste Baum am oberen Bildrand höchstens vor dem Boden dahinter
-				vec3 aside = vec3(-line.z, 0.0, line.x) / far * (tree.a - 0.1) * float(i % 3 - 1);
-				float behind = float(i / 3) * 1.5 - 1.5;
-				vec2 spot = (top + aside + (line + aside) * behind / far).xz;
-				vec2 roof = textureLod(roofs, (spot - roofs_corner) / area, 0.0).rg;
-				if (roof.g > roof.r && roof.r < top.y + line.y / far * max(behind - 2.0, 0.0)) {
-					VERTEX = vec3(0.0); // alle Ecken auf einem Punkt: nichts zu zeichnen
-					break;
-				}
-			}
-		}
+	if (plants[first] == 1 && in_the_way(place - NORMAL * 0.5 + TANGENT * (0.5 - UV.x) + BINORMAL * (UV.y - 0.5), MAIN_CAM_INV_VIEW_MATRIX[3].xyz)) {
+		VERTEX = vec3(0.0); // alle Ecken auf einem Punkt: nichts zu zeichnen
 	}
 #endif
 	// Ganz im Dunst ist nichts zu zeichnen: Dort steht der Himmel selbst, sonst schnitte der Block Kanten in die Wolken

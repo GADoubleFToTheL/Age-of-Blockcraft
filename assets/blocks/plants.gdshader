@@ -9,10 +9,12 @@ render_mode cull_disabled, world_vertex_coords, specular_disabled, depth_draw_al
 #include "res://assets/blocks/patches.gdshaderinc"
 
 uniform sampler2D painting : source_color, filter_linear_mipmap_anisotropic, repeat_disable;
-uniform bool hidden = false; // siehe BlockLibrary.set_map_view
 uniform bool bare = false; // siehe BlockLibrary.set_twigs
 uniform sampler2D tracks : filter_nearest, repeat_disable, hint_default_black; // je Blocksäule, wie ausgetreten sie ist, siehe WornGround
 uniform vec2 tracks_corner; // Blocksäule des ersten Bildpunkts
+#ifdef MAP // Kartenansicht (BlockLibrary.set_map_view)
+#include "res://assets/blocks/in_the_way.gdshaderinc"
+#endif
 
 varying vec3 place;
 varying float patch; // Farbfleck, in dem sie steht
@@ -30,7 +32,11 @@ void vertex() {
 		vec3 to_eye = CAMERA_POSITION_WORLD - middle;
 		float seen = dot(normalize(to_eye - side * 0.5), side); // wie steil man auf seine Fläche schaut
 		float open = smoothstep(0.05, 0.30, abs(seen)); // von der Kante gesehen wäre er ein schwebender Strich
+#ifdef MAP
+		float far = in_the_way(middle, CAMERA_POSITION_WORLD) ? 1.0 : 0.0; // von oben sieht man die Kronen auch von weitem
+#else
 		float far = smoothstep(72.0, 88.0, length(to_eye)); // in der Ferne zieht er sich in den Würfel zurück
+#endif
 		vec3 at = VERTEX - middle - side * 0.5;
 		at = at * cos(turn) + cross(side, at) * sin(turn);
 		at = at * mix(0.6, 1.0, open) * (1.0 - 0.4 * far) + (luck.zxy - 0.5) * 0.14;
@@ -54,11 +60,15 @@ void vertex() {
 		if (UV.y < 0.5) {
 			at.y *= 1.0 - 0.55 * smoothstep(0.3, 0.8, textureLod(tracks, (cell.xz + 0.5 - tracks_corner) / vec2(textureSize(tracks, 0)), 0.0).r); // niedergetreten
 		}
+#ifdef MAP
+		at = vec3(0.0); // von so weit oben flimmerten sie nur
+#else
 		at *= 1.0 - smoothstep(48.0, 60.0, distance(CAMERA_POSITION_WORLD, cell));
+#endif
 		place = cell + vec3(0.5, 0.0, 0.5) + at;
 		patch = patch_at(cell);
 	}
-	VERTEX = hidden ? vec3(0.0) : place;
+	VERTEX = place;
 }
 
 void fragment() {

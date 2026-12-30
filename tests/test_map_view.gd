@@ -203,12 +203,19 @@ func _check_tree_image(generator: WorldGenerator) -> void:
 
 func test_only_the_map_uses_the_shader_that_leaves_trees_out() -> void:
 	BlockLibrary.build(GameData.load_json(GameData.BLOCKS_PATH))
-	var names := func() -> Array: return BlockLibrary._material.shader.get_shader_uniform_list().map(func(entry: Dictionary) -> String: return entry["name"])
-	assert_array(names.call()).contains(["pictures", "variants"]).not_contains(["roofs"])
+	var names := func(material: ShaderMaterial) -> Array: return material.shader.get_shader_uniform_list().map(func(entry: Dictionary) -> String: return entry["name"])
+	var materials: Dictionary = {BlockLibrary._material: ["pictures", "variants"], BlockLibrary._meshes: ["painting", "bare"]}  # auch die Blattballen, sonst blieben sie in der Luft
+	for material: ShaderMaterial in materials:
+		assert_array(names.call(material)).contains(materials[material]).not_contains(["roofs"])
 	BlockLibrary.set_map_view(true)
-	assert_array(names.call()).contains(["pictures", "variants", "roofs", "trees", "plants"])
+	var picture := Image.create_empty(8, 8, false, Image.FORMAT_RGBAF)
+	BlockLibrary.show_roofs(picture, picture, Vector2i(3, 4))
+	for material: ShaderMaterial in materials:
+		assert_array(names.call(material)).contains(materials[material] + ["roofs", "trees", "roofs_corner"])
+		assert_vector(material.get_shader_parameter("roofs_corner")).is_equal(Vector2(3, 4))
 	BlockLibrary.set_map_view(false)
-	assert_array(names.call()).not_contains(["roofs"])
+	for material: ShaderMaterial in materials:
+		assert_array(names.call(material)).not_contains(["roofs"])
 
 
 ## Fällt ein Baum weg, sieht man den Boden darunter und kein Loch: Die Engine lässt Flächen nur weg, wenn der Nachbar nicht durchsichtiger ist.

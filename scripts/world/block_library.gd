@@ -20,17 +20,18 @@ const AIR_ID: int = 0
 const TILE_DIR: String = "res://assets/blocks/"
 const TILE_PIXELS: int = 256
 const SHADER: Shader = preload("res://assets/blocks/blocks.gdshader")
+const PLANTS: Shader = preload("res://assets/blocks/plants.gdshader")
 const FLAT: Color = Color(0.5, 0.5, 1.0)  ## Relief ohne Neigung, ganz rau
 const THIN_LAYER: int = 4  ## Kollisions-Ebene der Fackeln und Pflanzen: Nur wer abbaut oder setzt, trifft sie
 const PLANT_LAYER: int = 2  ## Stamm und Laub liegen auf einer eigenen Kollisions-Ebene: WorldAccess.raycast kann durch sie hindurchzielen
-const TREE_REACH: float = 33.0  ## so weit kann ein Baum von einem Gebäude weg stehen und es in der Karte noch verdecken, siehe blocks.gdshader
+const TREE_REACH: float = 33.0  ## so weit kann ein Baum von einem Gebäude weg stehen und es in der Karte noch verdecken, siehe in_the_way.gdshaderinc
 const NO_TREE: Color = Color(0.0, 0.0, -1000.0, 0.0)
 ## Wie durchsichtig ein Block mit "material" ist (0 = gar nicht, 1 = Stamm und Laub): Hinter ihm bleibt gezeichnet, was weniger durchsichtig ist.
 const CLEAR: Dictionary[String, int] = {"water": 2, "glass": 3}
 
 static var _material: ShaderMaterial  ## aller Blöcke
 static var _places: Dictionary[String, int] = {}  ## Bild-Name -> Platz der ersten Fassung im Stapel
-static var _map_shader: Shader  ## derselbe Shader mit MAP
+static var _map_shaders: Dictionary[Shader, Shader] = {}  ## dieselben Shader mit MAP, für die Kartenansicht
 static var _meshes: ShaderMaterial  ## aller Blöcke mit "mesh"
 static var _twigs: bool = true  ## siehe set_twigs
 
@@ -108,9 +109,10 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
 	_material = material
-	if _map_shader == null:
-		_map_shader = Shader.new()
-		_map_shader.code = SHADER.code.replace("shader_type spatial;", "shader_type spatial;\n#define MAP")
+	if _map_shaders.is_empty():
+		for shader: Shader in [SHADER, PLANTS]:
+			_map_shaders[shader] = Shader.new()
+			_map_shaders[shader].code = shader.code.replace("shader_type spatial;", "shader_type spatial;\n#define MAP")
 	material.set_shader_parameter("pictures", _stack(pictures))
 	material.set_shader_parameter("reliefs", _stack(reliefs))
 	material.set_shader_parameter("patches", _patches())
@@ -120,7 +122,7 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	material.set_shader_parameter("worn", worn)
 
 	_meshes = ShaderMaterial.new()
-	_meshes.shader = load(TILE_DIR + "plants.gdshader")
+	_meshes.shader = PLANTS
 	_meshes.set_shader_parameter("painting", load(TILE_DIR + "plants.png"))
 	_meshes.set_shader_parameter("patches", material.get_shader_parameter("patches"))
 	set_twigs(_twigs)
@@ -250,12 +252,12 @@ static func _clear_cube(block_id: String, block: Dictionary) -> VoxelBlockyModel
 	return cube
 
 
-## Kartenansicht: Bäume, die ein Gebäude verdecken, fehlen dort. Das Nachsehen kostet Rechenzeit, darum gibt es dafür eine eigene Fassung des
-## Shaders. Die Figur sieht immer die einfache. Gras und Blumen fehlen dort auch: Von so weit oben flimmerten sie nur.
+## Kartenansicht: Bäume, die ein Gebäude verdecken, fehlen dort. Das Nachsehen kostet Rechenzeit, darum gibt es dafür eine eigene Fassung der
+## beiden Shader. Die Figur sieht immer die einfache. Gras und Blumen fehlen dort auch: Von so weit oben flimmerten sie nur.
 static func set_map_view(on: bool) -> void:
 	if _material != null:
-		_material.shader = _map_shader if on else SHADER
-		_meshes.set_shader_parameter("hidden", on)
+		_material.shader = _map_shaders[SHADER] if on else SHADER
+		_meshes.shader = _map_shaders[PLANTS] if on else PLANTS
 
 
 ## Ob die Kronen Blattballen zeigen ("twigs" bei "graphics" in data/settings.json). Im dichten Wald kosten sie ein Fünftel der Zeit je Bild.
@@ -273,9 +275,10 @@ static func has_twigs(block: Dictionary) -> bool:
 ## Sagt der Kartenansicht, wo Gebäude und Bäume stehen. Siehe roof_image und tree_image, corner: Blocksäule des ersten Bildpunkts.
 static func show_roofs(roofs: Image, trees: Image, corner: Vector2i) -> void:
 	if _material != null:
-		_material.set_shader_parameter("roofs", ImageTexture.create_from_image(roofs))
-		_material.set_shader_parameter("trees", ImageTexture.create_from_image(trees))
-		_material.set_shader_parameter("roofs_corner", Vector2(corner))
+		var places: Dictionary = {"roofs": ImageTexture.create_from_image(roofs), "trees": ImageTexture.create_from_image(trees), "roofs_corner": Vector2(corner)}
+		for place: String in places:
+			_material.set_shader_parameter(place, places[place])
+			_meshes.set_shader_parameter(place, places[place])
 
 
 ## Sagt Boden und Pflanzen, wo es ausgetreten ist. corner: Blocksäule des ersten Bildpunkts.
