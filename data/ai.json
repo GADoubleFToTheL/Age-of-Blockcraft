@@ -246,18 +246,19 @@
 				{ "research": "machine_guns" },
 				{ "research": "rocketry", "after": 4800 },
 				{ "train": "rocketeer", "after": 4800 },
+				{ "train": "machine_gunner", "after": 5100 },
 				{ "train": "rocketeer", "count": 2, "after": 6000 },
-				{ "train": "machine_gunner", "count": 2, "after": 4200 },
+				{ "train": "machine_gunner", "count": 2, "after": 6000 },
 				{ "train": "pistoleer", "count": 4 },
 				{ "train": "pistoleer", "count": 8, "after": 3300 },
 				{ "research": "warlords" },
 				{ "build": "castle" },
-				{ "train": "machine_gunner", "count": 5, "after": 5100 },
-				{ "train": "rocketeer", "count": 4, "after": 5400 },
+				{ "train": "machine_gunner", "count": 5, "after": 7200 },
+				{ "train": "rocketeer", "count": 4, "after": 7200 },
 				{ "build": "stone_house", "count": 3 },
 				{ "research": "plate_armor" },
 				{ "research": "elite" },
-				{ "train": "knight", "count": 4, "after": 4500 }
+				{ "train": "knight", "count": 4, "after": 7200 }
 			]
 		}
 	}

@@ -52,9 +52,11 @@ Seine Fahne auf dem Kompass zeigt, wo es wohnt und wie weit es ist.
 - Die KÖHLERLEUTE (schwarz) bleiben lange ruhig, erreichen aber als Erste die
   Pulverzeit und kommen dann mit Schusswaffen. Greif früh an oder rüste dich.
   Zahl der Welt 2.
-- Nach etwa anderthalb Stunden bringt jedes der drei eine neue Waffe mit: die
-  Eberleute und die Köhlerleute Raketen, die Falkenleute Maschinengewehre.
-  Halte dann mindestens ein Dutzend Soldaten und einen Geschützturm bereit.
+- Nach etwa anderthalb Stunden bringt jedes der drei neue Waffen mit: die
+  Eberleute Raketen, die Falkenleute Maschinengewehre, die Köhlerleute beides.
+  Halte dann mindestens ein Dutzend gut bewaffnete Soldaten bereit (Ritter,
+  Armbrust, Pistole, Maschinengewehr) und dazu einen Geschützturm. Leute mit
+  Keulen und Speeren reichen dann nicht mehr.
 - Geschenkt bekommt keines der drei etwas, und der Anführer mit der Krone ist
   bei allen gleich stark.
 - Einen Gegner erkennst du immer am kleinen Dreieck mit hellem Rand über dem
@@ -333,10 +335,10 @@ Du kannst jetzt auch gewinnen, ohne das Lager des Gegners zu zerstören.
   Leute und ein paar Wachtürme davor, ehe du klickst.
 - Wird es vorher zerstört, darfst du ein neues bauen, und die Uhr beginnt von
   vorn.
-- Der Gegner kann das auch, auf "Mittel" frühestens nach zwei Stunden. Läutet
-  die Glocke und steht am Himmel eine Säule aus Licht, dann zerstöre sein
-  Portal, ehe die Uhr auf dem roten Tuch abläuft. Seine Leute sind dann alle
-  daheim.
+- Der Gegner kann das auch: Auf "Mittel" lief seines beim Messen nach knapp
+  zwei Stunden. Läutet die Glocke und steht am Himmel eine Säule aus Licht,
+  dann zerstöre sein Portal, ehe die Uhr auf dem roten Tuch abläuft. Seine
+  Leute sind dann alle daheim.
 - In der Endlosen Welt gibt es kein Ende. Dort bringt es dir 50 Forschungspunkte
   und leuchtet weiter.
 
@@ -765,13 +767,15 @@ hängt am Volk nebenan. So war es beim Messen im Modus "Normal" auf Stufe
 "Mittel" (bei dir können es ein paar Minuten mehr oder weniger sein):
   EBERLEUTE
   nach 20 Minuten   4 Keulenkämpfer
-  nach 30 Minuten   8 Keulenkämpfer
-  nach 40 Minuten   12, dabei Speerträger und Schwertkämpfer
-  nach 50 Minuten   16, dabei der erste Ritter
+  nach 30 Minuten   5 Keulenkämpfer
+  nach 35 Minuten   10, dabei die ersten 2 Schwertkämpfer
+  nach 40 Minuten   10, dabei die ersten 4 Speerträger
+  nach 55 Minuten   18, dabei die ersten 2 Ritter
   FALKENLEUTE
   nach 26 Minuten   3 Schleuderer und 2 Keulenkämpfer
-  nach 36 Minuten   9, dabei die ersten 4 Bogenschützen
-  nach 58 Minuten   14, dabei 2 Armbrustschützen
+  nach 31 Minuten   7, dabei die ersten 3 Bogenschützen
+  nach 41 Minuten   11, vor allem Schleuderer und Bogenschützen
+  nach 52 Minuten   15, dabei die ersten 6 Armbrustschützen
   KÖHLERLEUTE
   nach 30 Minuten   4 Keulenkämpfer
   nach 36 Minuten   6, dabei 2 Speerträger

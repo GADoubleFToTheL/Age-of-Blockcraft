@@ -412,18 +412,18 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   deshalb nicht, nur Splitter.
 - **Gras, Blumen, Steinchen:** ein Block mit `"mesh"` (Modell aus `assets/blocks/`) und `"solid": false`. Anders als die Fackel zeichnet ihn das Gelände selbst, alle mit
   einem Bild (`plants.png`) und `plants.gdshader`: Der dreht jede Pflanze zufällig um die Mitte ihrer Zelle und wiegt sie im Wind, darum bleiben die Modelle in einem Kreis mit
-  Radius 0,44 und unter 0,95. Zwischen 48 und 60 Blöcken schrumpft sie weg, in der Karte fehlt sie (`hidden`, setzt `set_map_view`). Der Shader gibt sich als durchsichtig aus
+  Radius 0,44 und unter 0,95. Zwischen 48 und 60 Blöcken schrumpft sie weg, in der Karte fehlt sie (`#ifdef MAP`, siehe zwei Punkte weiter). Der Shader gibt sich als durchsichtig aus
   (`ALPHA = 1.0`, `render_priority` −1): Dann wirft sie keinen Schatten, und Godot zeichnet sie einmal statt mit Tiefe und Schatten bis zu sechsmal. Fürs Gehen,
   Schießen und Klicken in der Karte ist sie Luft wie die Fackel. `WorldAccess.is_flora` fragt danach: Was man auf sie setzt oder baut, ersetzt sie, und `remove` nimmt die Pflanze
   auf dem Block mit. `"plant"` heißt dagegen Baum. Wo was wächst, steht in `data/world.json` bei jeder Landschaft unter `"plants"`: [Anteil der 8×8-Beete, Chance je Säule darin].
   Was oben steht, sucht sich zuerst einen Platz, darum stehen Büsche und Findlinge vor dem Gras.
 - **Laub** (`"twigs"` in `data/blocks.json`): Der Block ist ein Netz aus seinem Würfel und einem Blattballen vor jeder Seite (`_leafy` in `block_library.gd`). Ein Ballen liegt genau in der Ebene seiner
   Seite, darum lässt das Gelände ihn mit ihr weg, sobald dort ein Block steht, und er kostet nur am Rand der Krone etwas. Gezeichnet wird er mit `plants.gdshader`: Daran, dass sein Bild um 4 verschoben ist
-  (8 = Schnee, bleibt aufrecht), erkennt der ihn, dreht, hebt und kippt ihn und zieht ihn zwischen 72 und 88 Blöcken in den Würfel zurück. Schatten wirft nur der Würfel.
+  (8 = Schnee, bleibt aufrecht), erkennt der ihn, dreht, hebt und kippt ihn und zieht ihn zwischen 72 und 88 Blöcken in den Würfel zurück, in der Karte nie. Schatten wirft nur der Würfel.
   `"twigs"` bei `"graphics"` in `data/settings.json` schaltet die Ballen ab (auf „Niedrig“): Im dichten Wald kosten sie ein Fünftel der Rechenzeit je Bild, gemessen ohne Grafikkarte.
 - In der Karte fehlt jeder Baum, der ein Gebäude verdeckt, samt seinem Schatten: `map_view.gd` malt Boden- und Dachhöhe jedes Gebäudes und die Bäume
-  rundum in zwei Bilder (`roof_image` und `tree_image` in `block_library.gd`), und eine zweite Fassung des Block-Shaders (`#ifdef MAP`) sieht nach, ob
-  hinter dem Baum eines steht. Entschieden wird je Baum und nicht je Bildpunkt, sonst bleiben Fetzen und Stummel stehen. Das geht, weil jeder Baum der
+  rundum in zwei Bilder (`roof_image` und `tree_image` in `block_library.gd`), und eine zweite Fassung der Shader für Blöcke und Blattballen (`#ifdef MAP`,
+  `in_the_way.gdshaderinc`) sieht nach, ob hinter dem Baum eines steht. Entschieden wird je Baum und nicht je Bildpunkt, sonst bleiben Fetzen und Stummel stehen. Das geht, weil jeder Baum der
   Welt in seinem eigenen 8×8-Feld steht; selbst gesetzte Stämme und Blätter bleiben sichtbar. Zwei Fassungen, damit die Figur dafür nichts bezahlt.
   Was ein Baum ist, sagt `"plant"` in `data/blocks.json`; ein Klick geht durch alle diese Blöcke hindurch (`through_trees` bei `raycast`).
 - Bilder der Gegenstände und Fähigkeiten: 256 breit, gezeigt mit 20 bis 80 Punkten. Darum brauchen neue Bilder in ihrer `.import`-Datei
@@ -556,7 +556,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Ein Treffer hellt auf, indem er die Farben der Gestalt malnimmt (`Figure.white`, `BLEND_MODE_MUL`). Farbe dazuzugeben legt einen weißen Schleier über das Gesicht.
 - Der Bogen an der Klinge (`SwingArc`) ist ein Netz aus den letzten Lagen der Waffe und hängt an ihr. Es gibt je Waffe nur einen, und er kommt höchstens so oft wie das Aufblitzen.
 - Mehr als drei Blitze in der Sekunde über einem Viertel des Bildes machen manche Menschen krank (WCAG 2.3.1). Darum blitzt eine Figur
-  höchstens alle 0,35 s (`Figure.FLASH_PAUSE`), und das Licht des Mündungsfeuers (`MuzzleFlash.Shine`) brennt bei Dauerfeuer durch. Explosionen näher als
+  höchstens alle 0,35 s (`Figure.FLASH_PAUSE`). Näher als vier Blöcke vor den Augen (`Effects.EYES`) zählen alle Getroffenen zusammen: höchstens drei je
+  Sekunde, und wen die Figur selbst trifft, der geht vor (`Effects._may_shine`). Wer nicht aufleuchten darf, zuckt nur und verliert zwei Funken. Der helle
+  Bogen an fremden Waffen verschwindet auf den letzten drei Blöcken vor den Augen (`SwingArc`).
+- Auch sonst gilt die Grenze: Das Licht des Mündungsfeuers (`MuzzleFlash.Shine`) brennt bei Dauerfeuer durch. Explosionen näher als
   zehn Umkreise (`Effects.DAZZLING`) glühen nur eine zur selben Zeit (`SHINING`), die dazwischen rauchen: Auch ihr Feuer ist so hell, dass es als Blitz zählt.
   Aus demselben Grund ist ein fremdes Geschoss unsichtbar, solange es dem Auge näher als `Arrow.EYE` ist: Helle Kugeln dicht vor der Kamera füllen das halbe Bild.
 

@@ -189,7 +189,7 @@ Lager (`"near_camp"`): Draußen in der Wildnis wäre es kein Kampf um das Dorf m
   er auf halbem Weg stehen, wenn das Portal weit weg und die Figur nicht dabei war.
 - **Der Gegner baut selbst eins.** Ab Minute 75 erforscht er nur dafür die Magie („Mittel“, `after` im `plan`), denn der Kristall braucht seine Zeit: Ihn graben seine
   Sammler, sein Schrein macht Mana daraus, geschenkt wird ihm nichts. Ab Minute 108 geht das Portal allem anderen vor, auch neuen Soldaten, seine Angriffe werden
-  dann eine Weile kleiner. Gemessen beginnt er bei allen drei Völkern zwischen Minute 115 und 120, ein bis zwei Minuten später läuft es. Beginnt er mit dem
+  dann eine Weile kleiner. Gemessen beginnt er bei allen drei Völkern zwischen Minute 110 und 117, ein bis drei Minuten später läuft es. Beginnt er mit dem
   Bau, sagt es eine Meldung. Steht es, schaltet er es sofort ein, und alle seine Leute bleiben daheim. Fällt es, baut er ein neues, sobald er es bezahlen kann. Laufen beide, verteidigt er seins, wenn es zuerst fertig wäre, sonst greift er deins an.
 
 **Abgrenzung zu den Klassen (6e):** Fähigkeiten der Klasse sind angeboren, gelten ab der Steinzeit und kosten Energie,
@@ -551,7 +551,9 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
   seinem Staub, eine Baustelle ebenso. Im Spiel ist es sofort weg: Platz und Weg sind frei.
 - **Daneben:** Pfeil und Speer stecken noch sechs Sekunden im Block oder Boden, bis er weg ist oder die Zeit um.
 - Eine Figur blitzt höchstens alle 0,35 Sekunden, egal wie viele auf sie einschlagen. Schneller als dreimal je Sekunde darf nichts blinken, denn davon
-  werden manche Menschen krank. Darum glüht auch nur eine nahe Explosion zur selben Zeit: Fällt die nächste in die halbe Sekunde danach, raucht sie bloß.
+  werden manche Menschen krank. Darum leuchten im Gedränge dicht vor dir alle zusammen höchstens dreimal je Sekunde auf: deine eigenen Treffer immer
+  zuerst, die der anderen nur, wenn du gerade nicht triffst. Zucken sieht man jeden Getroffenen. Und es glüht auch nur eine nahe Explosion zur selben Zeit:
+  Fällt die nächste in die halbe Sekunde danach, raucht sie bloß.
 
 ## 6j. Die Welt: vier Landschaften und Seen
 
@@ -717,10 +719,10 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - Auf „Leicht“ bleibt nur die halbe Wache daheim (abgerundet: einer, bei den Falkenleuten zwei). Dort hat er auch nur halb so viele Soldaten, und mit der vollen Wache
   kam von den Falkenleuten viermal hintereinander nur ein einzelner Mann.
 - Gemessen auf „Mittel“ (Modus Normal, Angreifer jedes Mal besiegt; Minute: Angreifer):
-  - Eberleute 20: 4, 25: 5, 29: 6, 34: 10, 39: 12, 46: 14, 52: 16, 58: 15, 67: 18, 77: 16, 88: 15, 102: 20, 118: 13, 132: 22, 147: 21. Zwei von drei sind Keulenkämpfer, der erste Ritter kommt in Minute 52, die ersten Raketen in Minute 95.
-  - Falkenleute 26: 5, 31: 5, 36: 9, 41: 11, 46: 13, 51: 15, 58: 14, 63: 8, 74: 17, 90: 22, 105: 22, 115: 8, 123: 22, 141: 22. Sieben von zehn sind Schützen: erst Schleuderer, ab Minute 41 Bogen, ab 51 Armbrust, ab 90 Maschinengewehre.
+  - Eberleute 20: 4, 25: 5, 29: 5, 34: 10, 39: 10, 43: 12, 49: 14, 54: 18, 59: 15, 63: 7, 72: 21, 77: 12, 83: 12, 91: 19, 100: 23, 108: 21, 113: 10, 128: 25. Gut die Hälfte sind Keulenkämpfer, die ersten zwei Ritter kommen in Minute 54, die ersten Raketen in Minute 91.
+  - Falkenleute 26: 5, 31: 7, 36: 9, 41: 11, 47: 13, 52: 15, 57: 17, 64: 19, 74: 20, 80: 21, 90: 23, 100: 25, 109: 25, 114: 9, 125: 25. Vier von fünf sind Schützen: erst Schleuderer, ab Minute 31 Bogen, ab 52 Armbrust, ab 90 Maschinengewehre.
   - Köhlerleute 30: 4, 36: 6, 41: 6, 47: 6, 58: 8, 64: 16, 71: 16, 80: 18, 88: 14, 99: 20, 114: 6, 130: 23, 141: 19. Bis Minute 47 Keulen und Speere, ab 58 das erste Maschinengewehr, ab 64 Pistolen, ab 88 Raketen.
-  - Das Eisen bremst alle drei (Erz und Markt bringen zusammen rund 36 je fünf Minuten), und ein großer Teil davon ersetzt Gefallene. Darum stehen die ersten Schützen
+  - Das Eisen bremst alle drei (aus Erz kommen rund 30 je fünf Minuten, dazu etwas vom Markt), und ein großer Teil davon ersetzt Gefallene. Darum stehen die ersten Schützen
     mit der neuen Waffe weit vorn im Plan: Sonst griffen alle drei von Minute 60 bis 150 mit demselben Trupp an.
 - Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch Lebensbalken und Dreieck (`"color"`): Kohlschwarz wäre dort nachts nicht zu sehen. Das
   sichere Zeichen für einen Gegner bleibt das hell umrandete Dreieck. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie das Blau des Spielers.
@@ -771,11 +773,11 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - Ein Angriff dauert höchstens drei Pausen (`pause` bei `attack`). Danach kehrt er um: Ein einzelner Nachzügler darf nicht alle
   weiteren Angriffe aufhalten.
 - Gemessen (Modus Normal, Angreifer jedes Mal besiegt): nach 20 Minuten 4 Keulenkämpfer, dann rund alle 5 Minuten ein Angriff mit zwei
-  mehr, bis zu 12 nach 38 Minuten. Mit dem ersten Eisen (Minute 34) kommen Speerträger und Schwertkämpfer dazu, in Minute 51 der erste
-  Ritter. Danach bremst das Eisen: bis Minute 65 sind es 13 bis 16. Pulverzeit nach 65 Minuten.
+  mehr, 12 nach 43 Minuten. Mit dem ersten Eisen (Minute 34) kommen Schwertkämpfer und Speerträger dazu, in Minute 54 die ersten zwei
+  Ritter, da sind es 18 Leute. Danach bremst das Eisen: Bis Minute 113 schwankt es zwischen 7 und 23. Pulverzeit nach 63 Minuten.
 - Seit Etappe 7 erforschen die Eberleute in der Bronze- und Eisenzeit auch „Baugerüst“, „Mauerwerk“ und „Vorarbeiter“, bauen um Minute 20 einen Wachturm und in der
   Eisenzeit zuerst den Rennofen. Im Mittelalter sparen sie ab Minute 43 auf die Burg und ab Minute 45 auf den ersten Ritter, noch vor weiteren Schwertkämpfern:
-  Vorher kam bis Minute 75 keiner. Dazu kommen ein Steinhaus, „Feldherren“, „Plattenrüstung“, Markt und Schreibstube. „Wächter“, Schleuderer, Bogen- und
+  Vorher kam bis Minute 75 keiner. Markt und zweiter Rennofen stehen davor, dazu kommen ein Steinhaus, „Feldherren“, „Plattenrüstung“ und Schreibstube. „Wächter“, Schleuderer, Bogen- und
   Armbrustschützen lassen sie den Falkenleuten.
 - **Angreifer wehren sich** (seit dem 26.12.2026; davor beachteten sie niemanden, solange sie auf ein Haus einschlugen): Wer einen von ihnen trifft, hat ihn
   am Hals, danach geht er ans Haus zurück. Nur der Getroffene dreht sich um, die anderen schlagen weiter. Trifft ein Turm, rückt wie bisher der ganze Trupp
