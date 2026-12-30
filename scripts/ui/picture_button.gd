@@ -85,6 +85,14 @@ func show_badge(picture: String) -> void:
 	_badge.texture = null if picture.is_empty() else load("res://assets/ui/%s.png" % picture)
 
 
+## Gesperrt, aber zum Anklicken: blass, flach und mit Schloss. Für alles, was sich beim Klick oder Zeigen erklärt (Rezepte).
+func show_locked(on: bool) -> void:
+	theme_type_variation = &"LockedTile" if on else &"TileButton"
+	show_badge("lock" if on else "")
+	show_lacking(on)
+	title.add_theme_color_override("font_color", WindowFrame.QUIET if on else WindowFrame.TEXT)
+
+
 ## LOCKED: blass, mit Schloss. DONE: grün, mit Haken. Beide lassen sich nicht drücken. badge = false lässt das Zeichen weg, wenn schon über
 ## der ganzen Reihe eins steht.
 func set_state(state: State, badge: bool = true) -> void:

@@ -1,24 +1,33 @@
 class_name InventoryWindow
 extends Control
-## Inventar-Fenster (Taste I) und zugleich das Herstellen: links oben das Raster mit dem Ergebnisfeld, darunter Schnellleiste,
-## Inventar und Rüstungsfeld, rechts alle Rezepte als Bilder. Ein angeklicktes Rezept liegt blass im Raster und im Ergebnisfeld,
-## daneben steht, was es braucht und was noch fehlt. Was von etwas anderem noch im Raster liegt, kommt dabei zurück ins Inventar.
+## Inventar-Fenster (Taste I) und zugleich das Herstellen. Links oben die Platte: Mulden als Raster, daneben das Tuch für das Ergebnis und die
+## Schiefertafel, auf der steht, was ein Rezept braucht und was noch fehlt. Darunter Rucksack, Figur mit Rüstungsfeld und Schnellleiste. Rechts die
+## Rezepte, ein Reiter je Gruppe ("group" in recipes.json). Ein angeklicktes liegt blass im Raster und auf dem Tuch; was von etwas anderem noch im
+## Raster liegt, kommt dabei zurück ins Inventar.
 ## Unterwegs ist das Raster 2×2 Felder groß, an Werkbank und Schmiede (Taste E) 3×3.
-## Linksklick nimmt einen Stapel an den Mauszeiger bzw. legt ihn ab, Rechtsklick legt ein Stück ab bzw. nimmt die Hälfte.
+## Linksklick nimmt einen Stapel an den Mauszeiger bzw. legt ihn ab, Rechtsklick legt ein Stück ab bzw. nimmt die Hälfte. Auf dem Feld, das die
+## Pfeiltasten gewählt haben, tun das Enter und Leertaste.
 ## Mit gehaltener Taste gezogen, liegt er beim Loslassen im Feld unter dem Zeiger.
 ## Das Rüstungsfeld nimmt nur Rüstung an.
 
 signal hint(text: String)
 
-const COLUMNS: int = 9
-const RECIPE_COLUMNS: int = 5
-const GAP: int = 2  ## zwischen zwei Feldern: So ist das Fenster schmal genug für den Kasten „Nächster Schritt“ daneben
-const ARROW: float = 32.0  ## Bild zwischen Raster und Ergebnis
-const RESULT_SIZE := Vector2(56, 56)
-const PALE: float = 0.45  ## Rezepte, die hier nicht gehen
+const GAP: int = 4  ## zwischen zwei Feldern oder Kacheln
+const SLOT := Vector2(46, 46)
+const BAG_COLUMNS: int = 6
+const ON_BOARD: int = 3  ## Felder der Schnellleiste zwischen zwei Seilen, wie unten in der Anzeige
+const BENCH := Vector2(464, 176)  ## die Platte. Sie ist ein Bild aus tools/malen/werkbank.py, dort stehen dieselben Maße: …
+const HOLLOW := Vector2(13, 9)  ## … die erste Mulde …
+const HOLLOW_STEP: float = 52.0  ## … und von einer zur nächsten …
+const CLOTH := Rect2(177, 70, 72, 72)  ## … das Tuch für das Ergebnis …
+const SLATE := Rect2(273, 18, 170, 136)  ## … und die Schrift auf der Schiefertafel
+const NICHE := Vector2(154, 146)  ## Nische der Figur
+const TAB := Vector2(63, 52)
+const PAGE := Vector2(332, 392)  ## Seite mit Rezepten. Die Kacheln füllen sie: Von wenigen ist jede groß
+const FEW: int = 4  ## bis zu so vielen stehen untereinander, mehr in zwei Spalten
 const ARMOR: int = Inventory.ARMOR  ## Nummer des Rüstungsfelds für click_slot
 const RESULT: int = -3  ## Nummer des Ergebnisfelds für click_slot
-const HELP: String = "Linksklick: Stapel nehmen oder ablegen · Rechtsklick: ein Stück ablegen oder die Hälfte nehmen"
+const HELP: String = "{inventory_select} Stapel · {inventory_one} ein Stück oder die Hälfte · {%s} oder {release_mouse}: schließen"
 const HOW: String = "Rezept anklicken: zeigt, wie es gelegt wird"
 
 var _inventory: Inventory
@@ -33,14 +42,18 @@ var _slots: Array[ItemSlot] = []
 var _armor_slot: ItemSlot
 var _frame: WindowFrame
 var _title: Label
-var _grid: GridContainer
+var _bench: TextureRect
 var _grid_slots: Array[ItemSlot] = []
 var _result_slot: ItemSlot
 var _name: Label  ## von welchem Rezept die Rede ist
 var _needs: Label  ## seine Zutaten
 var _problem: Label  ## warum es nicht geht
-var _book: VBoxContainer  ## rechts: je Gruppe ein Raster mit Rezepten
-var _recipe_slots: Dictionary[String, ItemSlot] = {}
+var _niche: TextureRect  ## darin steht die Figur
+var _tab_row := HBoxContainer.new()
+var _book := VBoxContainer.new()  ## rechts: Reiter, darunter die Seiten
+var _tabs: Dictionary[String, PictureButton] = {}  ## Gruppe -> Reiter
+var _pages: Dictionary[String, GridContainer] = {}  ## Gruppe -> ihre Rezepte
+var _tiles: Dictionary[String, PictureButton] = {}  ## Rezept-id -> Kachel
 var _chosen: String = ""  ## angeklicktes Rezept, es liegt blass im Raster
 var _pointed: String = ""  ## Rezept unter der Maus
 var _laid: String = ""  ## Rezept, das im Raster liegt
@@ -56,28 +69,37 @@ func setup(inventory: Inventory, items: Dictionary, enchantments: Dictionary = {
 	_enchantments = enchantments
 	_frame = WindowFrame.open_in(self, "Inventar")
 	_title = _frame.title
-	_frame.show_help(HELP)
 	var halves := HBoxContainer.new()
-	halves.add_theme_constant_override("separation", 16)
+	halves.add_theme_constant_override("separation", 18)
 	_frame.body.add_child(halves)
 	var left := VBoxContainer.new()
-	left.add_theme_constant_override("separation", 12)
+	left.add_theme_constant_override("separation", 14)
 	halves.add_child(left)
-	_book = VBoxContainer.new()
-	_book.add_theme_constant_override("separation", GAP)
 	halves.add_child(_book)
-	_add_crafting(left)
-	var hotbar_grid := _add_grid(left, COLUMNS)
-	var bag_grid := _add_grid(left, COLUMNS)
+	_book.add_theme_constant_override("separation", 8)
+	_book.add_child(_tab_row)
+	_tab_row.add_theme_constant_override("separation", GAP)
+	_build_bench(left)
+	var middle := HBoxContainer.new()
+	middle.add_theme_constant_override("separation", 14)
+	left.add_child(middle)
+	var bag := GridContainer.new()
+	bag.columns = BAG_COLUMNS
+	for direction: String in ["h_separation", "v_separation"]:
+		bag.add_theme_constant_override(direction, GAP)
+	_add_area(middle, "Rucksack", bag)
+	_niche = WindowFrame.image(load("res://assets/ui/niche.png"), 0.0)
+	_niche.custom_minimum_size = NICHE
+	_add_area(middle, "Rüstung", _niche)
+	_armor_slot = _add_slot(_niche, ARMOR)
+	_armor_slot.position = NICHE - SLOT - Vector2(6, 6)
+	var belt := HBoxContainer.new()
+	belt.add_theme_constant_override("separation", GAP)
+	_add_area(left, "Schnellleiste", belt)
 	for i: int in inventory.size():
-		_slots.append(_add_slot(hotbar_grid if i < inventory.hotbar_size else bag_grid, i))
-	var armor_row := HBoxContainer.new()
-	armor_row.add_theme_constant_override("separation", 12)
-	left.add_child(armor_row)
-	var armor_label := Label.new()
-	armor_label.text = "Rüstung:"
-	armor_row.add_child(armor_label)
-	_armor_slot = _add_slot(armor_row, ARMOR)
+		if i > 0 and i < inventory.hotbar_size and i % ON_BOARD == 0:
+			_add_rope(belt)
+		_slots.append(_add_slot(belt if i < inventory.hotbar_size else bag, i))
 	_hand = ItemSlot.new()  # zuletzt angehängt: liegt über allem; fängt selbst keine Klicks
 	_hand.self_modulate = Color(1, 1, 1, 0)  # nur das Bild, ohne Feld-Rahmen
 	_hand.visible = false
@@ -92,24 +114,42 @@ func setup_crafting(recipes: Dictionary, buildings: Dictionary, research: Resear
 	_buildings = buildings
 	_research = research
 	_village = village
-	var rows: Dictionary[String, GridContainer] = {}  # jede Gruppe beginnt eine neue Reihe
-	for recipe_id: String in recipes:
-		var group: String = recipes[recipe_id].get("group", "")
-		if not rows.has(group):
-			rows[group] = _add_grid(_book, RECIPE_COLUMNS)
-		var slot := ItemSlot.new()
-		slot.mouse_filter = Control.MOUSE_FILTER_STOP
-		slot.gui_input.connect(func(event: InputEvent) -> void:
-			if event.is_action_pressed("inventory_select"):
-				if not (event as InputEventMouseButton).double_click:  # der zweite Druck nähme die Wahl gleich wieder weg
-					choose(recipe_id)
-				slot.accept_event())
-		slot.mouse_entered.connect(_point_at.bind(recipe_id))
-		slot.mouse_exited.connect(_point_at.bind(""))
-		rows[group].add_child(slot)
-		_recipe_slots[recipe_id] = slot
+	var one := ButtonGroup.new()
+	var groups: Dictionary[String, Array] = BuildBoard.groups(recipes)
+	for group: String in groups:
+		var page := GridContainer.new()
+		page.columns = 1 if groups[group].size() <= FEW else 2
+		page.custom_minimum_size = PAGE
+		page.visible = false
+		for direction: String in ["h_separation", "v_separation"]:
+			page.add_theme_constant_override(direction, GAP)
+		_book.add_child(page)
+		_pages[group] = page
+		for recipe_id: String in groups[group]:
+			_add_recipe(page, recipe_id, groups[group].size())
+		var tab := PictureButton.new(_picture_of(groups[group][0]), group, TAB, 28.0)
+		tab.title.add_theme_font_size_override("font_size", 13)
+		tab.toggle_mode = true
+		tab.button_group = one
+		tab.focus_mode = Control.FOCUS_ALL
+		tab.toggled.connect(func(on: bool) -> void:
+			page.visible = on
+			_sort(page))
+		_tab_row.add_child(tab)
+		_tabs[group] = tab
+	_tab_row.visible = _tabs.size() > 1
+	_tabs.values()[0].button_pressed = true
 	if research != null:
 		research.changed.connect(_refresh)
+
+
+## Die Figur des Spielers steht neben ihrer Rüstung.
+func show_hero(player: Player) -> void:
+	var view := FigureView.new(player.hero.info("model", ""), player.hero.info("weapon", ""), player.cloth)
+	view.position = Vector2(4, 4)
+	view.size = Vector2(112, 138)
+	_niche.add_child(view)
+	_niche.move_child(view, 0)
 
 
 ## Das Fenster gleich an diesem Gebäude öffnen (großes Raster). Vor open() aufrufen; close() vergisst es wieder.
@@ -120,10 +160,13 @@ func show_station(building_id: String) -> void:
 func open() -> void:
 	var station: Dictionary = _buildings.get(_station, {})
 	_frame.show_title("Inventar" if _station.is_empty() else String(station.get("name", "?")), ItemSlot.icon_of(station))
+	_frame.show_help(HELP % ("inventory" if _station.is_empty() else "interact"))
 	_chosen = ""
 	_pointed = ""
 	visible = true
 	_refresh()
+	for page: GridContainer in _pages.values():
+		_sort(page)
 
 
 func close() -> void:
@@ -162,6 +205,7 @@ func choose(recipe_id: String) -> void:
 	if not recipe_id in [_chosen, _laid] and not _inventory.clear_grid():
 		Sounds.ui("denied")
 		_problem.text = "Kein Platz im Inventar für das, was noch im Raster liegt"
+		_tiles[recipe_id].set_pressed_no_signal(false)
 		return
 	Sounds.ui("unselected" if _chosen == recipe_id else "selected")
 	_chosen = "" if _chosen == recipe_id else recipe_id
@@ -173,23 +217,26 @@ func _point_at(recipe_id: String) -> void:
 	_describe()
 
 
-func _add_crafting(parent: Control) -> void:
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	parent.add_child(row)
-	var place := CenterContainer.new()  # so groß wie das ganze Raster: Unterwegs und mit einem großen Rezept bleibt alles daneben stehen
-	place.custom_minimum_size = ItemSlot.SLOT_SIZE * Crafting.SIZE + Vector2.ONE * GAP * (Crafting.SIZE - 1)
-	row.add_child(place)
-	_grid = _add_grid(place, Crafting.SIZE)
+## Die Platte ist gemalt, samt Mulden, Tuch und Tafel; darauf liegen die Felder ohne eigenen Rahmen.
+func _build_bench(parent: Control) -> void:
+	_bench = WindowFrame.image(null, 0.0)
+	_bench.custom_minimum_size = BENCH
+	parent.add_child(_bench)
 	for i: int in Crafting.SIZE * Crafting.SIZE:
-		_grid_slots.append(_add_slot(_grid, Inventory.GRID + i))
-	row.add_child(WindowFrame.image(load("res://assets/ui/arrow.png"), ARROW))
-	_result_slot = _add_slot(row, RESULT)
-	_result_slot.custom_minimum_size = RESULT_SIZE
-	_result_slot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		_grid_slots.append(_add_slot(_bench, Inventory.GRID + i, 24))
+		_grid_slots[i].position = HOLLOW + HOLLOW_STEP * Vector2(i % Crafting.SIZE, i / Crafting.SIZE)
+		_grid_slots[i].size = ItemSlot.SLOT_SIZE
+	_result_slot = _add_slot(_bench, RESULT)
+	_result_slot.position = CLOTH.position
+	_result_slot.size = CLOTH.size
+	for slot: ItemSlot in _grid_slots + [_result_slot]:
+		slot.self_modulate = Color(1, 1, 1, 0)
 	var about := VBoxContainer.new()
-	about.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(about)
+	about.add_theme_constant_override("separation", 2)
+	about.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	about.position = SLATE.position
+	about.size = SLATE.size
+	_bench.add_child(about)
 	_name = _add_line(about, &"")
 	_needs = _add_line(about, &"QuietLabel")
 	_problem = _add_line(about, &"QuietLabel")
@@ -204,18 +251,60 @@ func _add_line(parent: Control, kind: StringName) -> Label:
 	return label
 
 
-func _add_grid(parent: Control, columns: int) -> GridContainer:
-	var grid := GridContainer.new()
-	grid.columns = columns
-	grid.add_theme_constant_override("h_separation", GAP)
-	grid.add_theme_constant_override("v_separation", GAP)
-	parent.add_child(grid)
-	return grid
+## Ein Bereich mit seiner Überschrift.
+func _add_area(parent: Control, title: String, content: Control) -> void:
+	var area := VBoxContainer.new()
+	area.add_theme_constant_override("separation", 4)
+	parent.add_child(area)
+	var label := Label.new()
+	label.text = title
+	label.theme_type_variation = &"QuietLabel"
+	area.add_child(label)
+	area.add_child(content)
 
 
-func _add_slot(parent: Control, index: int) -> ItemSlot:
+## Seil zwischen zwei Dreiergruppen, wie an der Leiste unten im Bild. Es liegt über den Rändern der Felder links und rechts davon.
+func _add_rope(belt: Control) -> void:
+	var place := Control.new()
+	place.custom_minimum_size.x = 5.0
+	place.z_index = 1
+	place.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	belt.add_child(place)
+	var rope: TextureRect = WindowFrame.image(load("res://assets/ui/tie.png"), 0.0)
+	rope.position = Vector2(-7, -2)
+	rope.size = Vector2(19, 50)
+	place.add_child(rope)
+
+
+## Kachel eines Rezepts: Bild, Name und Zutaten oder ein Schloss mit dem kurzen Grund. of: so viele Kacheln teilen sich die Seite.
+func _add_recipe(page: GridContainer, recipe_id: String, of: int) -> void:
+	var rows: int = ceili(of / float(page.columns))
+	var tile_size := Vector2((PAGE.x - (page.columns - 1) * GAP) / page.columns, floorf((PAGE.y - (rows - 1) * GAP) / rows))
+	var large: bool = page.columns == 1
+	var tile := PictureButton.new(_picture_of(recipe_id), _title_of(recipe_id), tile_size, minf(tile_size.y - 20.0, tile_size.x * 0.3), true, 22.0 if large else 16.0)
+	if large:
+		tile.title.theme_type_variation = &"ColumnLabel"
+	elif tile.title.text.contains("-"):  # „Bronze-Spitzhacke“ bricht am Strich um; ein langes Wort darf dafür etwas in den Rand
+		tile.title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		tile.title.size_flags_horizontal = Control.SIZE_FILL
+	tile.toggle_mode = true
+	tile.focus_mode = Control.FOCUS_ALL
+	tile.pressed.connect(choose.bind(recipe_id))
+	tile.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and (event as InputEventMouseButton).double_click:  # der zweite Druck nähme die Wahl gleich wieder weg
+			tile.accept_event())
+	for entered: Signal in [tile.mouse_entered, tile.focus_entered]:
+		entered.connect(_point_at.bind(recipe_id))
+	for left: Signal in [tile.mouse_exited, tile.focus_exited]:
+		left.connect(_point_at.bind(""))
+	page.add_child(tile)
+	_tiles[recipe_id] = tile
+
+
+func _add_slot(parent: Control, index: int, corner: int = 6) -> ItemSlot:
 	var slot := ItemSlot.new()
-	slot.mouse_filter = Control.MOUSE_FILTER_STOP
+	slot.custom_minimum_size = SLOT
+	slot.choosable(corner)
 	slot.gui_input.connect(_on_slot_input.bind(slot))
 	parent.add_child(slot)
 	_numbers[slot] = index
@@ -233,6 +322,9 @@ func _on_slot_input(event: InputEvent, slot: ItemSlot) -> void:
 			accept_event()
 		elif event.is_action_released(action) and _drag_from != null:
 			_drop((event as InputEventMouse).global_position)
+	if event.is_action_pressed("ui_accept"):
+		click_slot(_numbers[slot], event.is_action_pressed("ui_select"))  # Leertaste wie Rechtsklick, Enter wie Linksklick
+		accept_event()
 
 
 ## Gezogen und losgelassen: Der Stapel kommt in das Feld unter der Maus. Dasselbe Feld, das Ergebnisfeld, alles daneben und ein Klick, bei
@@ -245,10 +337,11 @@ func _drop(at: Vector2) -> void:
 	_drag_from = null
 
 
-## Der Stapel in der Hand hängt am Mauszeiger.
+## Der Stapel in der Hand hängt am Mauszeiger oder an dem Feld, das die Pfeiltasten gewählt haben.
 func _process(_delta: float) -> void:
 	if _hand != null and _hand.visible:
-		_hand.position = get_local_mouse_position() - ItemSlot.SLOT_SIZE / 2.0
+		var chosen := get_viewport().gui_get_focus_owner() as ItemSlot
+		_hand.position = get_local_mouse_position() - ItemSlot.SLOT_SIZE / 2.0 if chosen == null else chosen.global_position - global_position + Vector2(14, -18)
 
 
 ## Nur solange man es sieht: Beim Abbauen ändert sich das Inventar oft, und es sind über sechzig Felder.
@@ -259,19 +352,22 @@ func _refresh() -> void:
 		_slots[i].show_slot(_inventory.get_slot(i), _items, _enchantments)
 	_armor_slot.show_slot(_inventory.armor, _items, _enchantments)
 	if _inventory.armor.is_empty():
+		var some: Array = _items.keys().filter(func(id: String) -> bool: return Equipment.slot_type(id, _items) == "armor")
+		if not some.is_empty():
+			_armor_slot.show_ghost(some[0], _items)
 		_armor_slot.tooltip_text = "Rüstungsfeld: Rüstung hier hineinlegen"
 	_hand.show_slot(_inventory.hand, _items, _enchantments)
 	_hand.visible = not _inventory.hand.is_empty()
-	for recipe_id: String in _recipe_slots:
-		var result: Dictionary = _recipes[recipe_id]["result"]
-		var items: Dictionary = _items
-		if _recipes[recipe_id].has("icon"):  # zwei Rezepte für dasselbe Ding: Ihr Bild zeigt, woraus
-			items = {result["item"]: _items[result["item"]].merged({"icon": _recipes[recipe_id]["icon"]}, true)}
-		if _problem_of(recipe_id).is_empty():
-			_recipe_slots[recipe_id].show_slot(result, items)
-		else:  # geht hier (noch) nicht
-			_recipe_slots[recipe_id].show_ghost(result["item"], items, PALE)
-		_recipe_slots[recipe_id].set_highlighted(recipe_id == _chosen)
+	for recipe_id: String in _tiles:
+		var tile: PictureButton = _tiles[recipe_id]
+		var locked: bool = not _problem_of(recipe_id).is_empty()
+		tile.show_locked(locked)
+		if locked:
+			tile.show_note(_short_problem(_recipes[recipe_id]))
+		else:
+			tile.show_cost(Crafting.ingredients(_recipes[recipe_id]), Crafting.at_hand.bind(_inventory))
+			tile.show_lacking(not Crafting.lacking(_recipes[recipe_id], _inventory).is_empty())
+		tile.set_pressed_no_signal(recipe_id == _chosen)
 	_refresh_grid()
 
 
@@ -282,7 +378,7 @@ func _refresh_grid() -> void:
 	var small: bool = _station.is_empty() and Crafting.fits(_recipes.get(_chosen, {}), Crafting.SMALL)
 	for i: int in _grid_slots.size():
 		small = small and (_is_small_cell(i) or _inventory.grid[i].is_empty())
-	_grid.columns = Crafting.SMALL if small else Crafting.SIZE
+	_bench.texture = load("res://assets/ui/bench_small.png" if small else "res://assets/ui/bench.png")
 	for i: int in _grid_slots.size():
 		var row: Array = plan[i / Crafting.SIZE] if i / Crafting.SIZE < plan.size() else []
 		var wanted: String = row[i % Crafting.SIZE] if i % Crafting.SIZE < row.size() else ""
@@ -311,9 +407,7 @@ func _describe() -> void:
 		_problem.text = ""
 		return
 	var recipe: Dictionary = _recipes[recipe_id]
-	var result: Dictionary = recipe["result"]
-	var amount: int = int(result.get("count", 1))
-	_name.text = String(_items.get(result["item"], {}).get("name", result["item"])) + (" ×%d" % amount if amount > 1 else "")
+	_name.text = _title_of(recipe_id)
 	_needs.text = Crafting.ingredients_text(recipe, _items)
 	var lacking: Dictionary = Crafting.lacking(recipe, _inventory)
 	_problem.text = _problem_of(recipe_id)
@@ -330,6 +424,35 @@ func _describe() -> void:
 ## Warum dieses Rezept hier (noch) nicht geht; leer = es geht (oder es gibt keins).
 func _problem_of(recipe_id: String) -> String:
 	return "" if recipe_id.is_empty() else Crafting.problem(_recipes[recipe_id], _station, _research, _buildings)
+
+
+## Dasselbe kurz für die Kachel: welcher Ort, sonst dass die Forschung fehlt. Der ganze Satz steht beim Zeigen auf der Tafel.
+func _short_problem(recipe: Dictionary) -> String:
+	if _research != null and not _research.building_problem({"requires_tech": recipe.get("requires_tech", "")}).is_empty():
+		return "Forschung fehlt"
+	return String(_buildings[recipe["at"]]["name"]) if recipe.has("at") else Crafting.bench_name(_buildings)
+
+
+## Was gerade geht, steht vorn, dann, wofür nur Zutaten fehlen, zuletzt das Gesperrte. Nur beim Öffnen und Blättern: Sonst wanderten die Kacheln
+## unter der Maus weg.
+func _sort(page: GridContainer) -> void:
+	var order: Array = _tiles.keys().filter(func(id: String) -> bool: return _tiles[id].get_parent() == page)
+	for rank: int in 3:
+		for recipe_id: String in order:
+			if rank == (2 if not _problem_of(recipe_id).is_empty() else 0 if Crafting.lacking(_recipes[recipe_id], _inventory).is_empty() else 1):
+				page.move_child(_tiles[recipe_id], -1)
+
+
+## Name des Ergebnisses, z. B. „Bretter ×3“.
+func _title_of(recipe_id: String) -> String:
+	var result: Dictionary = _recipes[recipe_id]["result"]
+	var amount: int = int(result.get("count", 1))
+	return String(_items.get(result["item"], {}).get("name", result["item"])) + (" ×%d" % amount if amount > 1 else "")
+
+
+## Bild eines Rezepts: sein eigenes (zwei ergeben Glas: Es zeigt, woraus), sonst das vom Ergebnis.
+func _picture_of(recipe_id: String) -> Texture2D:
+	return ItemSlot.icon_of(_recipes[recipe_id] if _recipes[recipe_id].has("icon") else _items.get(_recipes[recipe_id]["result"]["item"], {}))
 
 
 static func _is_small_cell(index: int) -> bool:

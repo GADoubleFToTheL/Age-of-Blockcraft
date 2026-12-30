@@ -14,6 +14,7 @@ var _icon: TextureRect
 var _count: Label
 var _wear: ProgressBar  ## Haltbarkeit; nur sichtbar, wenn das Stück schon benutzt ist
 var _wear_fill: StyleBoxFlat
+var _ring: Panel  ## heller Rand, wo gerade die Maus oder die Auswahl mit den Pfeiltasten steht; erst nach choosable()
 var _enchanted: bool = false
 var _highlighted: bool = false
 
@@ -56,6 +57,32 @@ func _init() -> void:
 	_wear_fill = StyleBoxFlat.new()
 	_wear.add_theme_stylebox_override("fill", _wear_fill)
 	add_child(_wear)
+
+
+## In einem Fenster: Das Feld nimmt Klicks an und lässt sich mit den Pfeiltasten wählen. corner: so rund ist sein Rand.
+func choosable(corner: int = 6) -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	focus_mode = Control.FOCUS_ALL
+	var look := StyleBoxFlat.new()
+	look.draw_center = false
+	look.border_color = Color.WHITE
+	look.set_border_width_all(2)
+	look.set_corner_radius_all(corner)
+	look.set_expand_margin_all(5.0)  # bis an den Rand des Felds: Ein Kind liegt so weit innen wie das Bild
+	_ring = Panel.new()
+	_ring.add_theme_stylebox_override("panel", look)
+	_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ring.visible = false
+	add_child(_ring)
+	mouse_entered.connect(_show_ring.bind(true))
+	mouse_exited.connect(_show_ring.bind(false))
+	focus_entered.connect(_show_ring.bind(true))
+	focus_exited.connect(_show_ring.bind(false))
+
+
+func _show_ring(on: bool) -> void:
+	_ring.visible = on or has_focus()
+	_ring.modulate = WindowFrame.GOLD if has_focus() else WindowFrame.TEXT
 
 
 func show_slot(slot: Dictionary, items: Dictionary, enchantments: Dictionary = {}) -> void:
