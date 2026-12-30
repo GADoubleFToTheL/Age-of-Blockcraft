@@ -264,7 +264,8 @@ darüber, was im laufenden Zeitalter neu ist (`"news"` in `ages.json`). Abzuhole
 
 **Ein neues Zeitalter wird gefeiert:** Nach dem Klick auf „Aufsteigen“ geht das Fenster zu, und oben rollt für zehn Sekunden ein Banner auf: der Name
 und drei Zeilen, was jetzt geht (`"news"` in `data/ages.json`). Das Spiel läuft weiter, Klicks gehen hindurch. Eine neue Stufe der Klasse meldet
-sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht nur „Gewonnen!“ da. Steigt der Gegner auf, kommt kein Banner.
+sich erst danach, und wer gleich noch ein Zeitalter erreicht, sieht beide Banner nacheinander.
+Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht nur „Gewonnen!“ da. Steigt der Gegner auf, kommt kein Banner.
 
 ## 6a. Herstellen, Werkzeug und Waffen der Figur
 

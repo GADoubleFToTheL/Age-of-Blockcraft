@@ -27,6 +27,9 @@ jedem Hintergrund, auch nachts.
 - IN DER KARTE (Tab) stehen die Gebäude auf vier Reitern: "Wohnen und Lager",
   "Werkstätten", "Wissen und Magie" und "Wehr". Ist ein Bild blass, fehlt dir
   dafür noch etwas.
+- Öffnest du ein Fenster, macht die Anzeige ihm Platz. Nur das rote Tuch
+  "Angriff!" bleibt hängen. Meldungen warten so lange und kommen danach eine
+  nach der anderen.
 
 DEUTSCH ODER ENGLISCH (neu)
 ---------------------------

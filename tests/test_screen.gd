@@ -297,6 +297,44 @@ func test_no_message_gets_lost_behind_a_window() -> void:
 	assert_str(says.call(6.0)).is_equal("Kaserne: Leute")
 
 
+## Auch ohne Fenster nicht: Zwei Nachrichten im selben Augenblick folgen einander, und die, die Karte oder Klick gleich wieder verdrängt, kommt
+## danach noch einmal, ohne ihren Ton. Die Bedienung der Karte und Antworten auf einen Klick kommen nicht wieder, Gelesenes auch nicht.
+func test_news_come_back_when_something_pushes_them_away() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	_screen.add_child(hud)
+	hud.setup(Inventory.new(items, 9, 27), items, GameData.load_json(GameData.BUILDINGS_PATH))
+	hud.set_process(false)
+	var says := func(seconds: float) -> String:
+		hud._process(seconds)
+		return hud._hint.text.get_slice(" ", 0) if hud._hint.visible else ""
+	hud.show_hint("Feuerstein!", 4.0, null, "milestone")
+	hud.show_hint("Kupfer!", 4.0, null, "milestone")
+	assert_str(says.call(3.9)).is_equal("Kupfer!")
+	assert_str(says.call(0.2)).is_equal("Feuerstein!")
+	assert_str(says.call(0.7)).is_equal("Feuerstein!")
+	hud.set_map_mode(true)
+	assert_str(says.call(0.1)).is_equal("Kartenansicht")
+	hud.show_hint("Zu weit weg", 3.0)
+	assert_str(says.call(2.9)).is_equal("Zu")
+	assert_str(says.call(0.2)).is_equal("Feuerstein!")
+	assert_str(hud._waiting[0]["sound"]).is_empty()
+	hud.set_map_mode(false)
+	assert_str(says.call(0.1)).is_equal("Feuerstein!")
+	assert_str(says.call(2.1)).is_equal("Feuerstein!")
+	hud.show_hint("Zu weit weg", 3.0)
+	assert_str(says.call(2.9)).is_equal("Zu")
+	assert_str(says.call(0.2)).is_empty()
+	hud.show_hint("Hütte bauen", INF)
+	hud.show_hint("Lager!", 4.0)
+	assert_str(says.call(0.1)).is_equal("Lager!")
+	hud.show_hint("Hütte drehen", INF)  # ein Blick weiter
+	assert_str(says.call(9.0)).is_equal("Hütte")
+	hud.show_hint("")
+	assert_str(says.call(0.1)).is_equal("Lager!")
+	assert_str(says.call(4.0)).is_empty()
+
+
 ## „Stufe N erreicht!“ samt Ton und das Banner zum neuen Zeitalter warten ebenso. Eine Warnung vor einem Angriff wartet nie.
 func test_the_celebrations_wait_behind_a_window() -> void:
 	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()

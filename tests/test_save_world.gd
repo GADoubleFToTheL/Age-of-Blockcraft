@@ -202,6 +202,7 @@ func test_the_neighbours_introduce_themselves_once() -> void:
 		hud._process(seconds)
 		return hud._hint.visible and hud._hint.text == hello
 	hud.show_hint("")
+	hud._waiting.clear()  # das Ziel vom Spielbeginn ist gelesen
 	world._play_time = 89.0
 	assert_bool(says.call(0.0)).is_false()
 	world._play_time = 90.0
@@ -678,6 +679,7 @@ func test_soldiers_are_led_while_the_others_work() -> void:
 		assert_str(await key.call(code)).starts_with("Hütte bauen")
 	player._build_mode.set_active(false)
 	player._set_map_view(false)
+	player._hud._waiting.clear()  # „Ziel geschafft: Erstes Lager!“ von vorhin käme jetzt noch einmal
 	var before: String = hint.text
 	assert_str(await key.call(KEY_2)).is_equal(before)
 	assert_array(map.selected).is_equal(soldiers.slice(2))

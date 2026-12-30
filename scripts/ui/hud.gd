@@ -8,6 +8,7 @@ signal building_chosen(id: String)
 signal _cleared  ## das letzte offene Fenster ist zu
 
 const HINT_SECONDS: float = 2.0
+const NEWS_SECONDS: float = 4.0  ## ab so lang ist eine Meldung eine Nachricht und geht nicht verloren; kürzer antwortet sie auf einen Klick
 const HELLO_SECONDS: float = 10.0  ## so lange steht die Begrüßung des Volks nebenan
 const LEVEL_SECONDS: float = 5.0  ## so lange hängt das Tuch zum Aufstieg, dann blendet es aus
 const CLOCK_SIZE: int = 20  ## Schrift der Uhr eines Portals …
@@ -21,9 +22,10 @@ var _buildings: Dictionary
 var _village: Village
 var _hint_time_left: float = 0.0
 var _standing_hint: String = ""  ## der Hinweis, der stehen bleibt (beim Bauen); eine kurze Meldung verdrängt ihn nur für ihre Zeit
-var _waiting: Array[Dictionary] = []  ## Meldungen, die noch gelesen werden müssen, meist hinter einem Fenster gekommen (_say_waiting)
+var _waiting: Array[Dictionary] = []  ## Nachrichten, die noch keiner gelesen hat; die vorderste steht gerade da oder kommt als nächste
 var _level_fade: Tween  ## blendet die Meldung über den Aufstieg wieder aus
 var _banner: AgeBanner  ## Feier zum neuen Zeitalter, solange sie läuft
+var _ages: Array[Dictionary] = []  ## Zeitalter, die danach noch gefeiert werden
 var _is_clear: bool = true  ## kein Fenster ist offen, alles ist zu sehen (_clear_behind_windows)
 var hello: String = ""  ## Begrüßung des Volks nebenan, bis sonst nichts Großes dasteht
 var finds: Finds  ## setzt die Welt; null in der Welt von früher
@@ -128,12 +130,19 @@ func set_attack_charge(charge: float) -> void:
 
 
 ## Hinweis unten einblenden; seconds = INF bleibt stehen, leerer Text blendet aus. Tasten stehen darin als Platzhalter ({interact}).
-## Ist ein Fenster offen, wartet er samt Ton, bis es zu ist. Was auf einen Klick im Fenster antwortet, gehört darum in dessen Fußzeile.
+## Eine Nachricht (ab NEWS_SECONDS) steht sofort da. Verdrängt etwas anderes sie, bevor die halbe Zeit um ist, kommt sie danach noch einmal.
+## Ist ein Fenster offen, wartet alles samt Ton, bis es zu ist. Was auf einen Klick im Fenster antwortet, gehört darum in dessen Fußzeile.
 func show_hint(text: String, seconds: float = HINT_SECONDS, picture: Texture2D = null, sound: String = "") -> void:
-	if not text.is_empty() and seconds < INF and _is_window_open():
-		if not _waiting.any(func(other: Dictionary) -> bool: return other["text"] == text):
-			_waiting.append({"text": text, "seconds": seconds, "picture": picture, "sound": sound})
-		return
+	var is_open: bool = _is_window_open()
+	if text.is_empty() or seconds == INF or (seconds < NEWS_SECONDS and not is_open):
+		_say(text, seconds, picture, sound)
+	elif not _waiting.any(func(other: Dictionary) -> bool: return other["text"] == text):
+		_waiting.insert(_waiting.size() if is_open else 0, {"text": text, "seconds": seconds, "picture": picture, "sound": sound})
+		if not is_open:
+			_say_waiting()
+
+
+func _say(text: String, seconds: float, picture: Texture2D = null, sound: String = "") -> void:
 	if not sound.is_empty():
 		Sounds.ui(sound)
 	if text.is_empty() or seconds == INF:
@@ -147,15 +156,12 @@ func show_hint(text: String, seconds: float = HINT_SECONDS, picture: Texture2D =
 	_hint_time_left = seconds if _hint.visible else 0.0
 
 
-## Eine wartende Meldung nach der anderen. Verdrängt etwas anderes sie gleich wieder, kommt sie danach noch einmal: Als gelesen gilt sie nach
-## der halben Zeit.
+## Die vorderste Nachricht. Kommt sie noch einmal, dann ohne Ton.
 func _say_waiting() -> void:
 	var next: Dictionary = _waiting[0]
-	if not _hint.visible:
-		show_hint(next["text"], next["seconds"], next["picture"], next["sound"])
-		next["shown"] = _hint.text
-	elif _hint.text == next.get("shown") and _hint_time_left < next["seconds"] / 2.0:
-		_waiting.pop_front()
+	_say(next["text"], next["seconds"], next["picture"], next["sound"])
+	next["shown"] = _hint.text
+	next["sound"] = ""
 
 
 ## Auch Esc-Menü, Einstellungen, Spielende oder eine Rückfrage.
@@ -223,7 +229,7 @@ static func about_text(data: Dictionary, items: Dictionary, village: Village = n
 		"seconds": roundi(float(work.get("seconds", 0.0)))})
 
 
-## Kartenansicht: Fadenkreuz und die Figur aus, das Bau-Brett an, Bedienung als Hinweis.
+## Kartenansicht: Fadenkreuz und die Figur aus, das Bau-Brett an, Bedienung als Hinweis (keine Nachricht: Er soll nicht wiederkommen).
 func set_map_mode(on: bool) -> void:
 	$Crosshair.visible = not on
 	_hero_bar.set_map_mode(on)
@@ -232,7 +238,7 @@ func set_map_mode(on: bool) -> void:
 	show_interact_hint("")
 	set_mining_progress(0.0)
 	set_attack_charge(1.0)
-	show_hint("Kartenansicht – {move_forward}/{move_left}/{move_back}/{move_right}: verschieben, {map_zoom_in}/{map_zoom_out}: zoomen, "
+	_say("Kartenansicht – {move_forward}/{move_left}/{move_back}/{move_right}: verschieben, {map_zoom_in}/{map_zoom_out}: zoomen, "
 		+ "{map_rotate_left}/{map_rotate_right}: drehen, {map_view}: zurück, Klick auf ein Gebäude: bedienen" if on else "", 4.0)
 
 
@@ -247,7 +253,7 @@ func show_village(village: Village) -> void:
 			show_hint(GameData.say("Ziel geschafft: %s! +%d Forschungspunkte") % [title, points], 4.0, null, "milestone"))
 	var recipes: Dictionary = GameData.load_game(GameData.RECIPES_PATH)
 	inventory_window.setup_crafting(recipes, _buildings, village.research, village)
-	inventory_window.hint.connect(show_hint)
+	inventory_window.hint.connect(show_hint.bind(NEWS_SECONDS))
 	convert_window.setup(village, _inventory, _items)
 	enchant_window.setup(village, _inventory, _items, _enchantments, _picture_of("enchanting"))
 	train_window.setup(village, _inventory, _items, GameData.load_game(GameData.UNITS_PATH))
@@ -287,11 +293,18 @@ func show_guide(guide: Guide) -> void:
 
 
 ## Feier zum neuen Zeitalter, age: sein Eintrag aus ages.json. Das Banner hängt hinter den Fenstern: Wer gleich weiterforscht, sieht den Baum.
+## Kommt noch ein Zeitalter, bevor es eingerollt ist, folgt dessen Banner danach.
 func show_age(age: Dictionary) -> void:
+	if _banner != null:
+		_ages.append(age)
+		return
 	_banner = AgeBanner.new(age)
 	add_child(_banner)
 	move_child(_banner, inventory_window.get_index())
-	_banner.gone.connect(func() -> void: _banner = null)
+	_banner.gone.connect(func() -> void:
+		_banner = null
+		if not _ages.is_empty():
+			show_age(_ages.pop_front()))
 
 
 ## Eigenes Tuch statt show_hint: ein Meilenstein bringt oft Meldung und Aufstieg im selben Augenblick. Es hinge mitten auf dem Banner zum
@@ -325,14 +338,16 @@ static func buildable_ids(buildings: Dictionary, research: Research) -> Array[St
 func _process(delta: float) -> void:
 	if _hint_time_left > 0.0 and _hint.visibility_layer > 0:  # hinter einem Fenster wartet die Meldung, bis man sie lesen kann
 		_hint_time_left -= delta
+		if not _waiting.is_empty() and _hint.text == _waiting[0].get("shown") and _hint_time_left < _waiting[0]["seconds"] / 2.0:
+			_waiting.pop_front()  # nach der halben Zeit gilt sie als gelesen
 		_hint.visible = _hint_time_left > 0.0
 		if not _hint.visible and not _standing_hint.is_empty():
-			show_hint(_standing_hint, INF)
+			_say(_standing_hint, INF)
 	if not hello.is_empty() and _is_clear and _banner == null and _waiting.is_empty() \
 			and not (_hint.visible or _level_cloth.visible or _raid_cloth.visible):
 		_waiting.append({"text": hello, "seconds": HELLO_SECONDS, "picture": _village.enemies[0].icon, "sound": ""})
 		hello = ""
-	if _is_clear and not _waiting.is_empty():
+	if _is_clear and not _hint.visible and not _waiting.is_empty():
 		_say_waiting()
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera != null:

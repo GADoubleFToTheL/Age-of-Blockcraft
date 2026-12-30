@@ -96,3 +96,22 @@ func test_the_level_cloth_waits_for_the_banner() -> void:
 	assert_bool(is_instance_valid(banner)).is_false()
 	_hud._show_level_up(4)  # ohne Banner wie immer
 	assert_str(line.text).starts_with("Stufe 4 erreicht!")
+
+
+## Hinter einem Fenster steht ein Banner still. Wer dort gleich das nächste Zeitalter erreicht, sieht beide nacheinander, danach kommt die Stufe.
+func test_two_ages_in_a_row_are_both_celebrated() -> void:
+	_hud.show_age(_ages["bronze_age"])
+	_hud._show_level_up(4)
+	var banner: AgeBanner = _hud._banner
+	_hud.show_age(_ages["iron_age"])
+	for age: String in ["bronze_age", "iron_age"]:
+		assert_object(_hud._banner).is_same(banner)
+		assert_array(banner.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)).contains([_ages[age]["name"]])
+		assert_bool(_hud._level_cloth.visible).is_false()
+		banner._tween.custom_step(AgeBanner.UNROLL + AgeBanner.SECONDS)
+		banner._tween.custom_step(1.0)
+		banner = _hud._banner
+	assert_object(banner).is_null()
+	assert_str(_hud._level_cloth.text if _hud._level_cloth.visible else "").starts_with("Stufe 4 erreicht!")
+	await get_tree().process_frame
+	assert_array(_hud.find_children("*", "AgeBanner", true, false)).is_empty()
