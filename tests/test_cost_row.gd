@@ -44,13 +44,13 @@ func after_test() -> void:
 	Pseudo.speak("de")
 
 
-## Kein Name und kein Preis ragt aus seiner Kachel, in der Bauleiste und beim Ausbilden (132 breit).
+## Kein Name und kein Preis ragt aus seiner Kachel, auf dem Bau-Brett und beim Ausbilden (132 breit).
 func test_every_name_and_price_fits_its_tile(language: String, _test_parameters := [["de"], ["en"]]) -> void:
 	Pseudo.speak(language)
-	for file: Array in [[GameData.BUILDINGS_PATH, Hud.TILE.x], [GameData.UNITS_PATH, 132.0]]:
+	for file: Array in [[GameData.BUILDINGS_PATH, BuildBoard.TILE.x, BuildBoard.PRICE], [GameData.UNITS_PATH, 132.0, 13.0]]:
 		var entries: Dictionary = GameData.load_json(file[0])
 		for id: String in entries:
-			var tile: PictureButton = auto_free(PictureButton.new(null, entries[id]["name"], Vector2(file[1], 100), 48.0))
+			var tile: PictureButton = auto_free(PictureButton.new(null, entries[id]["name"], Vector2(file[1], 100), 48.0, false, file[2]))
 			tile.theme = WindowFrame.look()
 			add_child(tile)
 			tile.show_cost(entries[id].get("cost", {}), func(_id: String) -> int: return 0)

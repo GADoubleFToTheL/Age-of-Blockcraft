@@ -91,7 +91,7 @@ func test_the_data_fits_the_game() -> void:
 		GameSession.mode_id = mode_id
 		for i: int in _guide.steps.size() + 1:
 			for key: String in ["name", "text"]:  # eine unbekannte Eingabe bliebe als {…} stehen
-				assert_str(_guide.line(i, key)).is_not_empty().not_contains("{")
+				assert_str(Controls.fill(_guide.line(i, key))).is_not_empty().not_contains("{")
 	assert_str(_guide.line(11, "text")).contains("Friedliche Welt")
 
 
@@ -276,7 +276,7 @@ func test_every_step_fits_the_card(language: String, _test_parameters := [["de"]
 			var rect: Rect2 = card._panel.get_global_rect()
 			assert_float(rect.size.y).override_failure_message("Schritt %d ist %d hoch" % [i + 1, rect.size.y]).is_between(80.0, GuideCard.AREA.y)
 			assert_vector(Vector2(rect.position.x, rect.end.x)).is_equal(Vector2(1280 - 248, 1280 - 12))
-			assert_float(rect.position.y).is_greater_equal(_hud._raid_label.get_global_rect().end.y)
+			assert_float(rect.position.x).is_greater(_hud._compass.get_global_rect().end.x)  # daneben, die Tücher hängen darunter
 
 
 ## Neben dem Fenster, das man für einen Schritt braucht, muss man ihn lesen können, auch bei der größten Oberfläche (110 %): Dort rückt

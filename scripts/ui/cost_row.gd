@@ -5,7 +5,7 @@ extends HBoxContainer
 
 const POINTS: String = "points"  ## mit diesem Namen fragt show_cost nach den Forschungspunkten
 const PAIR_GAP: int = 0  ## zwischen Bild und Zahl; die Bilder haben selbst etwas Rand
-const GAP: float = 0.25  ## zwischen zwei Preisen, mal Bildgröße: So passen drei in eine Kachel der Bauleiste (test_cost_row)
+const GAP: float = 0.25  ## zwischen zwei Preisen, mal Bildgröße: So passen drei in eine Kachel des Bau-Bretts (test_cost_row)
 
 static var _items: Dictionary = {}  ## items.json, einmal für alle Zeilen
 

@@ -204,7 +204,7 @@ func test_the_neighbours_introduce_themselves_once() -> void:
 	world._play_time = 89.0
 	assert_bool(says.call(0.0)).is_false()
 	world._play_time = 90.0
-	for busy: Label in [hud._hint, hud._level_label, hud._raid_label]:
+	for busy: Control in [hud._hint, hud._level_cloth, hud._raid_cloth]:
 		busy.show()
 		assert_bool(says.call(0.0)).override_failure_message("steht neben %s" % busy.name).is_false()
 		busy.hide()
@@ -235,8 +235,14 @@ func test_a_peaceful_world_names_no_nation() -> void:
 	world._play_time = 100.0
 	world._process(0.0)
 	var hud: Hud = world._player._hud
-	hud._process(0.0)
-	assert_array([world._hello, hud.hello, hud._enemy_label.visible]).is_equal(["", "", false])
+	assert_array([world._hello, hud.hello, _foe_sign(world)]).is_equal(["", "", {}])
+
+
+## Das Zeichen für das Dorf des Gegners auf dem Kompass; {} = keins.
+func _foe_sign(world: Node) -> Dictionary:
+	world._player._hud._process(0.0)
+	var signs: Array = world._player._hud._compass.marks.filter(func(mark: Dictionary) -> bool: return mark["picture"] == Compass.FLAG)
+	return {} if signs.is_empty() else {"name": signs[0]["name"], "beaten": signs[0]["done"]}
 
 
 ## Setzen klingt nach Aufsetzen, Abbauen nach Zerbrechen.
@@ -574,7 +580,7 @@ func test_soldiers_are_led_while_the_others_work() -> void:
 	var world: Node = await _open_map()
 	var player: Player = world._player
 	var map: MapView = player._map_view
-	var hint: Label = player._hud._hint
+	var hint: HintBand = player._hud._hint
 	var people: Array[Villager] = []
 	for i: int in 15:
 		var at: Vector3 = map.global_basis * Vector3(i % 5 - 2.0, 0.0, floori(i / 5.0) - 1.0)
@@ -604,7 +610,7 @@ func test_soldiers_are_led_while_the_others_work() -> void:
 
 	await frame.call()
 	assert_array(map.selected).is_equal(soldiers)
-	assert_str(hint.text).is_equal("5 Soldaten ausgewählt – Rechtsklick: hingehen oder angreifen, G: vorrücken, Strg + Zahl: Gruppe merken")
+	assert_str(hint.text).is_equal("5 Soldaten ausgewählt – Rechte Maustaste: hingehen oder angreifen, G: vorrücken, Strg + Zahl: Gruppe merken")
 	await _click(middle + Vector2(0, 100), Vector2.ZERO, MOUSE_BUTTON_RIGHT)
 	for person: Villager in people:
 		assert_bool(person._state == Villager.State.MOVE).is_equal(person in soldiers)
@@ -784,7 +790,7 @@ func test_a_house_is_turned_before_it_is_placed() -> void:
 		if mode._problem.is_empty():
 			break
 	assert_float(mode._ghost.rotation_degrees.y).is_equal_approx(90.0, 0.001)
-	assert_str(player._hud._hint.text).starts_with("Kaserne bauen (40 Holz, 20 Stein) – Linksklick: bauen, %s: drehen, Rechtsklick/Esc: abbrechen"
+	assert_str(player._hud._hint.text).starts_with("Kaserne bauen (40 Holz, 20 Stein) – Linke Maustaste: bauen, %s: drehen, Rechte Maustaste/Esc: abbrechen"
 		% Controls.text_of("rotate_building"))
 	assert_str(mode._problem).is_empty()
 	var ghost: Transform3D = mode._ghost.global_transform
@@ -1011,7 +1017,7 @@ func test_the_window_on_the_map_never_gets_in_the_way() -> void:
 func test_only_yes_tears_a_house_down() -> void:
 	var world: Node = await _open_map()
 	var player: Player = world._player
-	var hint: Label = player._hud._hint
+	var hint: HintBand = player._hud._hint
 	var window: TrainWindow = player._hud.train_window
 	var village: Village = world._village
 	var at := Vector3i(player._map_view.global_position.floor())
@@ -1129,13 +1135,11 @@ func test_class_earns_experience_and_comes_back() -> void:
 	await get_tree().process_frame  # läuft dieser Test allein, hängt der Knoten für die Töne noch nicht im Spiel
 	world._ai._started = true
 	world._ai.center = player.global_position  # so nah, dass man die Trommel hört
-	player._hud._process(0.0)
-	assert_str(player._hud._enemy_label.text).starts_with("Eberleute: ").not_contains("Anführer")  # noch nicht da ist nicht besiegt
+	assert_dict(_foe_sign(world)).is_equal({"name": "Eberleute", "beaten": false})  # noch nicht da ist nicht besiegt
 	Sounds._get_node()._last.clear()
 	world._ai.think()
 	assert_dict(Sounds._get_node()._last).contains_keys([["leader_back", 0]])
-	player._hud._process(0.0)
-	assert_str(player._hud._enemy_label.text).not_contains("Anführer")
+	assert_bool(_foe_sign(world)["beaten"]).is_false()
 	player._build_mode.set_active(true)
 	player.take_damage(9999.0, enemy.leader)
 	assert_bool(player.is_building()).is_false()
@@ -1146,8 +1150,7 @@ func test_class_earns_experience_and_comes_back() -> void:
 	(enemy.leader as Villager).take_damage(9999.0)  # er kommt immer wieder: dafür gibt es weniger, als er Leben hat
 	expected += world._units_data["leader"]["worth"] * given["enemy"]
 	assert_float(hero.xp).is_equal_approx(expected, 0.01)
-	player._hud._process(0.0)
-	assert_str(player._hud._enemy_label.text).ends_with("Anführer besiegt")
+	assert_dict(_foe_sign(world)).is_equal({"name": "Eberleute · Anführer besiegt", "beaten": true})
 	assert_str(player._hud._hint.text).is_equal(defeated)  # dass man gerade selbst besiegt wurde, geht vor
 	player.untargetable = false
 	for building: bool in [true, false]:
@@ -1173,8 +1176,7 @@ func test_class_earns_experience_and_comes_back() -> void:
 	assert_dict(loaded._player.save_state()).is_equal(before_state)
 	assert_float(loaded._player.max_health).is_equal(player_max)
 	enemy = loaded._village.enemies[0]
-	loaded._player._hud._process(0.0)
-	assert_str(loaded._player._hud._enemy_label.text).ends_with("Anführer besiegt")  # er ist noch nicht zurück
+	assert_bool(_foe_sign(loaded)["beaten"]).is_true()  # er ist noch nicht zurück
 	var before_xp: float = loaded._player.hero.xp
 	enemy.buildings[0].take_damage(99999.0)  # auch geladene Gegner zählen
 	var reward: float = 300.0 * given["enemy_building"]  # nach "worth", nicht nach dem viel höheren Leben
@@ -1191,16 +1193,17 @@ func test_people_wait_for_a_hut() -> void:
 	var world: Node = WORLD.instantiate()
 	add_child(world)
 	world._ai._started = true  # die Lager hier stellt der Test hin
-	var hint: Label = world._player._hud._hint
+	var hint: HintBand = world._player._hud._hint
 	for i: int in 2:
 		var village: Village = world._villages[i]
-		hint.text = ""
+		hint.say("")
 		for k: int in 3:
 			_place(world, village, "storehouse", Vector3i(10 + 150 * i, 20, 10 * k), true)
 		assert_int(village.units.size()).is_equal(4)
 		assert_int(village.waiting_units()).is_equal(2)
 		assert_str(hint.text).is_equal("Kein Platz (4 von 4) – bau eine Hütte für die neuen Leute (Tab, dann Leiste unten)" if i == 0 else "")
-	assert_str(world._player._hud._village_label.text).ends_with(" · Leute 4/4 (2 warten auf eine Hütte)")
+	assert_str(world._player._hud._village_panel._people.text).is_equal("4/4")
+	assert_str(world._player._hud._village_panel._waiting.text).is_equal("2 warten auf eine Hütte")
 	assert_bool(await world.save_game()).is_true()
 	world.free()
 
@@ -1208,7 +1211,7 @@ func test_people_wait_for_a_hut() -> void:
 	var loaded: Node = auto_free(WORLD.instantiate())
 	add_child(loaded)
 	loaded._ai.set_process(false)
-	var label: Label = loaded._player._hud._village_label
+	var panel: VillagePanel = loaded._player._hud._village_panel
 	for i: int in 2:
 		var village: Village = loaded._villages[i]
 		var at := Vector3i(30 + 150 * i, 20, 0)
@@ -1224,15 +1227,18 @@ func test_people_wait_for_a_hut() -> void:
 		assert_int(village.units.size()).is_equal(9)
 		assert_int(last.waiting).is_equal(1)
 		(village.units[0] as Villager).take_damage(9999.0)
-		assert_str(label.text).ends_with(" · Leute 8/9 (1 wartet auf eine Hütte)" if i == 0 else " · Leute 9/9")
+		assert_str(panel._people.text).is_equal("8/9" if i == 0 else "9/9")
+		assert_str(panel._waiting.text).is_equal("1 wartet auf eine Hütte" if i == 0 else "")
 		loaded._process(0.0)
-		assert_str(label.text).ends_with(" · Leute 9/9")
+		assert_str(panel._people.text).is_equal("9/9")
+		assert_bool(panel._waiting.visible).is_false()
 		assert_array(village.units.map(func(unit: Villager) -> String: return unit.job)).is_equal(
 			["stone", "wood", "stone", "wood", "stone", "wood", "stone", "wood", "stone"])
 		# Fällt das Lager, kommen auch seine Leute nicht mehr.
 		_place(loaded, village, "storehouse", at + Vector3i(0, 0, 30), true).take_damage(99999.0)
 		assert_int(village.waiting_units()).is_equal(0)
-		assert_str(label.text).ends_with(" · Leute 9/9")
+		assert_str(panel._people.text).is_equal("9/9")
+		assert_bool(panel._waiting.visible).is_false()
 
 
 ## Türme schießen in der Welt von selbst, der eigene und der des Gegners. Worauf und wie oft, prüft test_tower.
@@ -1382,7 +1388,7 @@ func test_a_new_age_is_celebrated_unless_it_ends_the_game() -> void:
 		assert_bool(hud.research_tree.visible).is_false()
 		assert_bool(hud.end_window.visible).is_equal(wins)
 		assert_bool(hud._banner == null).is_equal(wins)
-		assert_bool(hud._level_label.visible).is_equal(wins)
+		assert_bool(hud._level_cloth.visible).is_equal(wins)
 		assert_bool(player._map_view.active).is_equal(case[1])
 		if not wins:
 			assert_object(player._window).is_null()
@@ -1390,7 +1396,7 @@ func test_a_new_age_is_celebrated_unless_it_ends_the_game() -> void:
 				.starts_with("Ein neues Zeitalter\nBronzezeit\nKupfer und Zinn abbauen.")
 			hud._banner._tween.custom_step(AgeBanner.SECONDS + 1.0)
 			assert_object(hud._banner).is_null()
-			assert_bool(hud._level_label.visible).is_true()
+			assert_bool(hud._level_cloth.visible).is_true()
 	GameSession.mode_id = "normal"
 	GameSession.class_id = ""
 
@@ -1468,10 +1474,7 @@ func test_victory_ends_a_running_raid() -> void:
 
 
 func _assert_nobody_beaten(world: Node) -> void:
-	var hud: Hud = world._player._hud
-	hud._process(0.0)
-	assert_bool(hud._enemy_label.visible).is_true()
-	assert_str(hud._enemy_label.text).starts_with("Eberleute: ").not_contains("besiegt")
+	assert_dict(_foe_sign(world)).is_equal({"name": "Eberleute", "beaten": false})
 
 
 func test_unit_that_no_longer_exists_leaves_the_training_queue() -> void:
@@ -1621,7 +1624,7 @@ func test_asks_before_replacing_another_save() -> void:
 	SaveGame.remember(1)
 	var world: Node = WORLD.instantiate()
 	add_child(world)
-	var unsaved: Label = world._player._hud.get_node("TopLeft/Unsaved")
+	var unsaved: Label = world._player._hud._village_panel._unsaved
 	assert_bool(await world.save_game()).is_true()
 	assert_bool(await world.save_game("auto")).is_true()  # der eigene Stand: keine Frage
 	assert_bool(unsaved.visible).is_false()
@@ -1824,7 +1827,7 @@ func test_an_error_while_saving_does_not_lock_the_game() -> void:
 	await assert_error(func() -> void: await world.save_game()).is_runtime_error("Invalid access to property or key 'class_id' on a base object of type 'Nil'.")
 	world._player.hero = hero
 	assert_bool(world._saving).is_false()
-	assert_bool(world._player._hud.get_node("TopLeft/Unsaved").visible).is_true()
+	assert_bool(world._player._hud._village_panel._unsaved.visible).is_true()
 	assert_bool(await world.save_game()).is_true()
 	world.free()
 
@@ -1841,14 +1844,14 @@ func test_failed_save_does_not_leave_the_game() -> void:
 	DirAccess.remove_absolute(SaveGame.path(1) + ".tmp")
 	assert_bool(world.is_inside_tree()).is_true()
 	assert_bool(world._leave_unsaved).is_true()  # die zweite Wahl geht dann ohne Speichern
-	assert_bool(world._player._hud.get_node("TopLeft/Unsaved").visible).is_true()
+	assert_bool(world._player._hud._village_panel._unsaved.visible).is_true()
 	world._player._build_mode.active = true
 	world._player.show_message("Bau-Hinweis", 99.0)
 	get_tree().paused = true  # sonst schreibt der Bau-Modus gleich seinen eigenen Hinweis darüber
 	assert_bool(await world.save_game()).is_true()
 	get_tree().paused = false
 	assert_bool(world._leave_unsaved).is_false()  # nach gelungenem Speichern warnt der nächste Fehlschlag wieder
-	assert_bool(world._player._hud.get_node("TopLeft/Unsaved").visible).is_false()
+	assert_bool(world._player._hud._village_panel._unsaved.visible).is_false()
 	assert_str(world._player._hud._hint.text).is_equal("Bau-Hinweis")  # „Gespeichert“ überschreibt ihn nicht
 	world._player._build_mode.active = false
 	world.free()

@@ -227,7 +227,7 @@ func stelle_fackeln_her(n: int) -> void:
 	for i: int in n: await klicke(mitte(inv()._result_slot))
 	await tippe("inventory")
 func setze() -> Dictionary:
-	var vorher: int = fackeln().size(); hud._hint.text = ""; var alt: Array = fackeln()
+	var vorher: int = fackeln().size(); hud._hint.say(""); var alt: Array = fackeln()
 	await tippe("place"); await _f(2)
 	var neue: Array = fackeln().filter(func(c: Vector3i) -> bool: return not c in alt)
 	return {"neu": neue, "hinweis": hud._hint.text, "zahl": fackeln().size() - vorher}

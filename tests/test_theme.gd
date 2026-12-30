@@ -13,8 +13,10 @@ const STYLES: Dictionary = {  ## Typ -> Kästen, die er selbst mitbringt
 	"ItemList": ["panel", "selected", "hovered", "hovered_selected"], "HSeparator": ["separator"], "VSeparator": ["separator"],
 	"LineEdit": ["normal", "focus"], "PanelContainer": ["panel"], "WindowFrame": ["panel"], "WindowHead": ["panel"], "TooltipPanel": ["panel"],
 	"Slot": ["panel"], "SlotChosen": ["panel"], "SlotMagic": ["panel"],
+	"HudBoard": ["panel"], "HudCell": ["panel"], "HudNote": ["panel"], "HintBand": ["panel"], "RedCloth": ["panel"], "GoldCloth": ["panel"], "LifeBar": ["fill"], "GoldBar": ["fill"],
+	"KeyCap": ["normal"],
 }
-const LABELS: Array[String] = ["Label", "TooltipLabel", "QuietLabel", "HelpLabel", "TitleLabel", "ColumnLabel", "HudLabel", "TileLabel", "TileNote"]
+const LABELS: Array[String] = ["Label", "TooltipLabel", "QuietLabel", "HelpLabel", "TitleLabel", "ColumnLabel", "HudLabel", "TileLabel", "TileNote", "BarLabel", "KeyCap"]
 
 var _look: Theme
 
@@ -73,7 +75,7 @@ func test_every_button_is_easy_to_read() -> void:
 
 func test_every_color_is_easy_to_read_where_it_is_allowed() -> void:
 	for color: Color in [WindowFrame.TEXT, WindowFrame.QUIET, WindowFrame.MISSING, WindowFrame.DONE, WindowFrame.GOLD]:
-		for type: String in ["PanelContainer", "WindowFrame", "TooltipPanel", "Slot"]:
+		for type: String in ["PanelContainer", "WindowFrame", "TooltipPanel", "Slot", "HudBoard", "HudCell", "HudNote", "HintBand"]:
 			_check(color, _box(type), "%s auf %s" % [color.to_html(false), type])
 	for color: Color in [WindowFrame.TEXT, WindowFrame.GOLD]:
 		_check(color, _box("WindowHead"), "%s auf dem Tuch" % color.to_html(false))
@@ -81,15 +83,18 @@ func test_every_color_is_easy_to_read_where_it_is_allowed() -> void:
 		_check(_look.get_color(color, "LineEdit"), _look.get_stylebox("normal", "LineEdit"), "Eingabefeld, " + color)
 	_check(WindowFrame.MISSING, _look.get_stylebox("disabled", "TileButton"), "Grund auf gesperrter Kachel")
 	_check(WindowFrame.DANGER, _look.get_stylebox("normal", "TileButton"), "Löschen auf der Kachel")
+	_check(WindowFrame.TEXT, _box("RedCloth"), "Warnung")
+	_check(_look.get_color("font_color", "KeyCap"), _box("GoldCloth"), "Gutes auf dem goldenen Tuch")
+	_check(_look.get_color("font_color", "KeyCap"), _look.get_stylebox("normal", "KeyCap"), "Taste")
 
 
 func _box(type: String) -> SharpBox:
 	return _look.get_stylebox("panel", type) as SharpBox
 
 
-## Kontrast nach WCAG zwischen Schrift und Bildmitte.
+## Kontrast nach WCAG zwischen Schrift und Bildmitte. Was durchscheint, liegt dabei auf Weiß wie vor einer Wolke.
 func _check(text: Color, ground: SharpBox, what: String) -> void:
 	var image: Image = ground.texture.get_image()
 	var lights: Array[float] = [text.srgb_to_linear().get_luminance() + 0.05,
-		image.get_pixelv(image.get_size() / 2).srgb_to_linear().get_luminance() + 0.05]
+		Color.WHITE.blend(image.get_pixelv(image.get_size() / 2)).srgb_to_linear().get_luminance() + 0.05]
 	assert_float(lights.max() / lights.min()).override_failure_message("%s: Kontrast nur %.1f" % [what, lights.max() / lights.min()]).is_greater_equal(4.5)

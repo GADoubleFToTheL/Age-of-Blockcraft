@@ -95,15 +95,10 @@ func advance_problem(_village: Village, _inventory: Inventory) -> String:
 	return GameData.say("höchste Stufe erreicht") if age >= levels.size() else GameData.say("noch %d Erfahrung bis Stufe %d") % [ceili(float(levels[age]) - xp), age + 1]
 
 
-## Zeile für die Anzeige, z. B. „Magier · Stufe 3 · Erfahrung 45/550 · 1 Punkt frei (K)“.
-func status_text() -> String:
+## Wie weit es bis zur nächsten Stufe ist: 0 bis 1, auf der höchsten Stufe 1.
+func level_share() -> float:
 	var levels: Array = _config.get("levels", [])
-	var text: String = GameData.say("%s · Stufe %d") % [info("name", "?"), age]
-	if age < levels.size():
-		var start: float = float(levels[age - 1])
-		text += GameData.say(" · Erfahrung %d/%d") % [floori(xp - start), roundi(float(levels[age]) - start)]
-	return text if points < 1.0 else Controls.fill(GameData.say("%s · %d %s frei ({class_tree})") % [text, roundi(points),
-		GameData.say("Punkt" if roundi(points) == 1 else "Punkte")])
+	return 1.0 if age >= levels.size() else inverse_lerp(float(levels[age - 1]), float(levels[age]), xp)
 
 
 ## Klasse, Stufe und alle gelernten Felder.

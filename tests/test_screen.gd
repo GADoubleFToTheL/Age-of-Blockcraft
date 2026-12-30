@@ -86,8 +86,8 @@ func test_every_window_fits_the_smallest_screen(language: String, _test_paramete
 	await _check(goals, "open", true)
 
 
-## Oben links: Zeitalter, Punkte und Leute in einer Zeile, darunter der Vorrat als Bilder mit Zahl. Leeres fehlt, nichts läuft aus dem Bild.
-func test_the_whole_stock_fits_in_two_rows() -> void:
+## Oben links: Zeitalter, Punkte und Leute, darunter der Vorrat, vier Fächer je Reihe mit Bild und Zahl. Leeres fehlt, nichts läuft aus dem Bild.
+func test_the_whole_stock_fits_on_the_board() -> void:
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	var village := Village.new(10)
 	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
@@ -95,7 +95,8 @@ func test_the_whole_stock_fits_in_two_rows() -> void:
 	_screen.add_child(hud)
 	hud.setup(Inventory.new(items, 1, 1), items, GameData.load_json(GameData.BUILDINGS_PATH))
 	hud.show_village(village)
-	var shown := func() -> Array: return hud._stock.get_children().filter(func(entry: Control) -> bool: return entry.visible)
+	var panel: VillagePanel = hud._village_panel
+	var shown := func() -> Array: return panel._stock.get_children().filter(func(entry: Control) -> bool: return entry.visible)
 	assert_array(shown.call()).is_empty()
 	var made: Array = GameData.load_json(GameData.RECIPES_PATH).values().map(func(recipe: Dictionary) -> String: return recipe["result"]["item"])
 	var raw: Dictionary = {}  # was Leute abbauen und Gebäude herstellen
@@ -118,17 +119,25 @@ func test_the_whole_stock_fits_in_two_rows() -> void:
 			assert_bool(_screen.get_visible_rect().encloses(entry.get_global_rect())).is_true()
 			rows[entry.position.y] = true
 		assert_int(shown.call().size()).is_equal(15)
-		assert_int(rows.size()).is_equal(2)
-		assert_float(hud._stock.global_position.y).is_greater_equal(hud._raid_label.get_global_rect().end.y)  # die Warnung vor einem Angriff bleibt frei
-	assert_str(hud._stock_counts["wood"].text).is_equal("9999")
-	assert_str(hud._age_label.text).is_equal("Steinzeit ·")
-	assert_str(hud._village_label.text).is_equal("%d · Leute 0/4" % floori(village.research.points))
+		assert_int(rows.size()).is_equal(4)
+		assert_vector(panel.size).is_equal_approx(Vector2(VillagePanel.WIDTH, 200.0), Vector2(1.0, 20.0))
+	assert_str(panel._counts["wood"].text).is_equal("9999")
+	assert_str(panel._age.text).is_equal("Steinzeit")
+	assert_str(panel._points.text).is_equal(str(floori(village.research.points)))
+	assert_str(panel._people.text).is_equal("0/4")
+	panel._age.text = "Gunpowder Age"  # auf Englisch der längste Name, daneben die größten Zahlen: Er wird kleiner, die Tafel nicht breiter
+	panel._points.text = "99999"
+	panel._people.text = "200/200"
+	panel._fit_name()
+	await get_tree().process_frame
+	assert_float(panel.size.x).is_equal(VillagePanel.WIDTH)
+	assert_int(panel._age.get_theme_font_size(&"font_size")).is_between(14, 19)
 	assert_bool(village.pay({"wood": 9999}, null)).is_true()
 	assert_int(shown.call().size()).is_equal(14)
 
 
-## Mit allem, was es gibt, im Vorrat werden es mehr Reihen: Nichts läuft hinter den Kasten „Nächster Schritt“.
-func test_a_huge_stock_leaves_the_card_free() -> void:
+## Mit allem, was es gibt, im Vorrat werden es mehr Reihen, und die sind flacher: Die Tafel endet über dem Brett der Figur.
+func test_a_huge_stock_leaves_the_figure_free() -> void:
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	var village := Village.new(10)
 	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
@@ -142,13 +151,14 @@ func test_a_huge_stock_leaves_the_card_free() -> void:
 		village.changed.emit()
 		for i: int in 3:
 			await get_tree().process_frame
-		assert_int(hud._stock.get_children().filter(func(entry: Control) -> bool: return entry.visible).size()).is_equal(items.size())
-		for entry: Control in hud._stock.get_children():
-			assert_float(entry.get_global_rect().end.x).is_less_equal(size.x - GuideCard.MARGIN - GuideCard.AREA.x - WindowFrame.GAP)
+		assert_int(hud._village_panel._stock.get_children().filter(func(entry: Control) -> bool: return entry.visible).size()).is_equal(items.size())
+		assert_float(hud._village_panel.size.x).is_equal(VillagePanel.WIDTH)
+		assert_float(hud._village_panel.get_global_rect().end.y).is_less(size.y - 130.0)
 
 
 ## Kein Fenster schneidet die Anzeige an: Was es berührt, ist weg, solange es offen ist, was frei daneben steht, bleibt. Danach ist alles wieder
-## da, wo es war. In der Karte macht die Gebäude-Leiste dem Fenster eines Gebäudes ganz Platz, und ein offener Kasten zur Kachel schließt.
+## da, wo es war. In der Karte macht das Bau-Brett dem Fenster eines Gebäudes ganz Platz, und ein offener Kasten zur Kachel schließt. Nur die
+## Warnung vor einem Angriff steht immer da.
 func test_no_window_cuts_the_display() -> void:
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
@@ -169,16 +179,19 @@ func test_no_window_cuts_the_display() -> void:
 	hud.setup(inventory, items, buildings, GameData.load_json(GameData.ENCHANTMENTS_PATH))
 	hud.show_village(village)
 	hud.set_process(false)  # sonst laufen die Meldungen ab, und ohne Kamera ginge die Zeile zum Gegner aus
-	hud.class_tree.setup(village, inventory, items, Hero.new(classes, "builder", items))
+	var player: Player = auto_free(Player.new())
+	player.hero = Hero.new(classes, "builder", items)
+	player.hero.points = 2.0  # sie stehen über dem Bild der Klasse
+	hud.show_hero(player)
+	hud.set_health(40.0, 100.0)  # verletzt, sonst ist der Balken in der Karte aus
 	hud.end_window.show_result("won", "Das Hauptlager des Gegners ist zerstört.", [[["Spielzeit", "1 Std"]], [["Gegner", "Schwer"]]], "", ["Noch eine", ""])
-	for line: Label in [hud._hero_label, hud._enemy_label, hud._level_label, hud._interact_hint, hud.get_node("TopLeft/Unsaved")]:
-		line.text = "Eine Zeile, wie sie im Spiel dasteht"
-		line.show()
-	hud._energy_bar.show()
+	for cloth: WarningCloth in hud._cloths.get_children():
+		cloth.say("Ein Tuch, wie es im Spiel dahängt", "4:12")
+		cloth.show()
+	hud.show_unsaved(true)
 	hud.show_age(ages["bronze_age"])
 	hud._banner._tween.custom_step(AgeBanner.UNROLL)
 	hud._banner._tween.pause()
-	hud._hero_label.modulate.a = 1.0
 	var house: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 	house.setup("crystal_shrine", buildings["crystal_shrine"], Vector3i.ZERO, false, village)
 	hud.convert_window.show_building(house)
@@ -187,21 +200,22 @@ func test_no_window_cuts_the_display() -> void:
 	goals.setup(village, GameData.load_json(GameData.MILESTONES_PATH), true)
 	var windows: Array[Control] = [hud.inventory_window, hud.research_tree, hud.magic_tree, hud.class_tree, goals, hud.convert_window, hud.enchant_window,
 		hud.train_window, hud.stock_window, hud.end_window, hud.pause_menu]
-	var rows: Array[Node] = [hud.get_node("TopLeft"), hud.get_node("TopLeft/Village"), hud.get_node("Bottom"), hud._stock, hud._hotbar, hud._build_bar]
 	for size: Vector2i in [Vector2i(1600, 900), Vector2i(1280, 720), SMALLEST]:  # Oberfläche 80, 100 und 110 %
 		_screen.size = size
 		for on_map: bool in [false, true]:
 			hud.set_map_mode(on_map)
 			hud.show_hint("Ein Hinweis, der weit nach links und rechts reicht: verschieben, zoomen, drehen, zurück, ein Gebäude bedienen", INF)
+			if not on_map:
+				hud.show_interact_hint("{interact}: Werkbank benutzen")
 			hud.train_window.show_building(house, on_map)
 			for i: int in 3:
 				await get_tree().process_frame
 			var before: Dictionary[Control, Rect2] = _parts_seen(hud)
-			assert_int(before.size()).is_greater(50)
+			assert_int(before.size()).is_greater(40)
 			for window: Control in windows:
 				var title: String = "%s, %s, Karte: %s" % [window.get_script().get_global_name(), size, on_map]
 				if on_map:
-					hud._tiles["barracks"].mouse_entered.emit()
+					hud._build_board._tiles["barracks"].mouse_entered.emit()
 				get_tree().paused = window == hud.pause_menu  # die Anzeige steht dort still, weggeräumt wird trotzdem
 				window.call("open")
 				for i: int in 3:
@@ -209,18 +223,37 @@ func test_no_window_cuts_the_display() -> void:
 				var areas: Array[Rect2] = (window.find_children("*", "WindowFrame", true, false)[0] as WindowFrame).areas()
 				var seen: Dictionary[Control, Rect2] = _parts_seen(hud)
 				var wrong: Array = before.keys().filter(func(part: Control) -> bool:
-					if window == hud.train_window and hud._build_bar.is_ancestor_of(part):
+					if hud._raid_cloth == part or hud._raid_cloth.is_ancestor_of(part):
+						return not seen.has(part) or not _screen.get_visible_rect().encloses(seen[part])
+					if window == hud.train_window and (part == hud._build_board or hud._build_board.is_ancestor_of(part)):
 						return seen.has(part)
 					if areas.any(func(area: Rect2) -> bool: return area.intersects(before[part])):
-						return seen.has(part) and not areas[0].encloses(before[part])  # ganz dahinter ist auch gut: Das Holz ist dicht
-					return part.get_parent() in rows and part is not ProgressBar and not seen.has(part))  # Leben und Energie gehen zusammen
+						return seen.has(part) and not hud._cloths.is_ancestor_of(part) and not areas[0].encloses(before[part])  # ganz dahinter ist auch gut: Das Holz ist dicht
+					return part in hud._parts() and not seen.has(part))
 				assert_array(wrong).override_failure_message("%s: angeschnitten oder grundlos weg: %s" % [title, wrong]).is_empty()
-				assert_bool(hud._about.visible).override_failure_message(title).is_false()
-				assert_bool(seen.has(hud._health_bar)).override_failure_message(title).is_equal(seen.has(hud._energy_bar))
+				assert_bool(hud._build_board.about.visible).override_failure_message(title).is_false()
+				for cloth: Control in [hud._foe_cloth, hud._portal_cloth, hud._level_cloth]:  # sie rücken nach oben, wenn der Kompass weg ist
+					assert_bool(seen.has(cloth) and areas.any(func(area: Rect2) -> bool: return area.intersects(seen[cloth]))).override_failure_message(title).is_false()
 				window.call("close")
 				await get_tree().process_frame
 				get_tree().paused = false
-				assert_bool(_parts_seen(hud) == before).override_failure_message(title).is_true()
+				var after: Dictionary[Control, Rect2] = _parts_seen(hud)
+				var changed: Array = after.merged(before).keys().filter(func(part: Control) -> bool: return after.get(part) != before.get(part)) \
+					.map(func(part: Control) -> String: return "%s: %s statt %s" % [hud.get_path_to(part), after.get(part), before.get(part)])
+				assert_array(changed).override_failure_message("%s, danach: %s" % [title, changed]).is_empty()
+
+
+## In der Karte bleibt von der Figur nur der Lebensbalken, und der nur, solange sie verletzt ist.
+func test_the_map_shows_the_figure_only_when_hurt() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	_screen.add_child(hud)
+	hud.setup(Inventory.new(items, 9, 27), items, GameData.load_json(GameData.BUILDINGS_PATH))
+	var shown := func() -> Array: return [hud._hero_bar._life, hud._hero_bar.belt, hud._build_board].map(func(part: Control) -> bool: return part.is_visible_in_tree())
+	for case: Array in [[false, 100.0, [true, true, false]], [true, 100.0, [false, false, true]], [true, 40.0, [true, false, true]], [false, 40.0, [true, true, false]]]:
+		hud.set_map_mode(case[0])
+		hud.set_health(case[1], 100.0)
+		assert_array(shown.call()).override_failure_message(str(case)).is_equal(case[2])
 
 
 ## Eine Meldung, die gerade ein Fenster verdeckt, läuft nicht ab: Man liest sie danach.
@@ -251,18 +284,18 @@ func test_the_building_hint_returns_after_a_message() -> void:
 		assert_array([hud._hint.visible, hud._hint.text]).is_equal([true, "Hütte bauen"] if building else [false, "Ziel geschafft"])
 
 
-## Was von der Anzeige zu sehen ist, ohne Fenster und ohne die Warnung vor einem Angriff (sie liegt darüber): Teil -> wo. Schrift und Bilder
-## haben oben und unten 4 Punkte Luft, und rechts von einer Zahl ist nichts mehr.
+## Was von der Anzeige zu sehen ist, ohne Fenster: Teil -> wo. Schrift und Bilder haben oben und unten 4 Punkte Luft, und rechts von einer Zahl
+## ist nichts mehr.
 func _parts_seen(hud: Hud) -> Dictionary[Control, Rect2]:
 	var seen: Dictionary[Control, Rect2] = {}
 	for child: Node in hud.get_children():
-		if child == hud._raid_label or not child.find_children("*", "WindowFrame", true, false).is_empty():
+		if not child.find_children("*", "WindowFrame", true, false).is_empty():
 			continue
 		for part: Control in [child] + child.find_children("*", "Control", true, false):
 			var at: Node = part
 			while at is Control and (at as Control).visible and (at as Control).visibility_layer > 0 and (at as Control).modulate.a > 0.0:
 				at = at.get_parent()
-			if at == hud and (part is Label or part is TextureRect or part is ProgressBar or part is PanelContainer or part is Button):
+			if at == hud and (part in hud._parts() or part is Label or part is KeyText or part is TextureRect or part is PanelContainer or part is Button):
 				seen[part] = part.get_global_rect()
 				if part is Label or part is TextureRect:
 					seen[part] = seen[part].grow_individual(0.0, -4.0, 0.0, -4.0)

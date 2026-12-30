@@ -159,7 +159,9 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   `Village.changed` meldet auch neue und gefallene Einheiten.
 - **Satz zum Gebäude:** `"description"` in `data/buildings.json`. Zahlen stehen darin als Platzhalter (`{places}`, `{people}`, `{points}`, `{range}`, `{input}`,
   `{output}`, `{keep}`, `{seconds}`), denn manche ändert der Spielmodus. `Hud.about_text` setzt sie ein. In der Karte steht er mit Name, Preis und dem,
-  was fehlt, im Kasten über der Leiste (`Bottom/About`), nicht in `tooltip_text`: Godots Kästchen verdeckt die Meldungen und schluckt das erste Esc.
+  was fehlt, im Kasten über dem Brett (`BuildBoard.about`), nicht in `tooltip_text`: Godots Kästchen verdeckt die Meldungen und schluckt das erste Esc.
+  Auf welchem Reiter es steht, sagt `"group"`; ohne `"group"` kommt es in den ersten. Reiter und Kacheln folgen der Reihenfolge der Datei. Ein Reiter ohne
+  baubares Gebäude ist weg, ein einzelner auch. Verschiebt sich etwas, `data/guide.json` ansehen: Vier Schritte nennen den Reiter beim Namen.
 - **Türme:** Jedes Haus mit `"ranged"` in `data/buildings.json` schießt (`Building.tick_tower`), dazu gehören `"damage"`, `"attack_range"` (ab der Mitte des Hauses),
   `"attack_cooldown"` und in `"ranged"` `"at"`: Dort startet das Geschoss. Ziel ist der Nächste aus allen `village.enemies`, den er sieht. Verdeckt ist, was
   hinter Blöcken steht, Häuser zählen nicht. Wer weiterläuft, weicht aus, wie bei jedem Pfeil. Ohne Ziel sieht er nur zweimal je Sekunde nach. Wen er erreicht,
@@ -434,7 +436,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     mit `show_help("{interact} oder Esc: schließen")`. Leerer Titel = kein Tuch. Er rückt von selbst neben den Kasten „Nächster Schritt“, solange er höchstens 882 breit ist. Die Farben stehen
     dort als Konstanten (`TEXT`, `QUIET`, `MISSING`, `DONE`, `GOLD`), das gemeinsame Aussehen gibt `WindowFrame.look()`: Es macht aus dem 96er Bild den kleinen Knauf der Regler, für den gewählten einen helleren.
   - `CostRow`: ein Preis als Bilder mit Zahlen. `show_cost(preis, wie_viel_ist_da, punkte)`, was fehlt, ist orange. Auf einem hellen Brett braucht er dunkle Zahlen (`ink`). `PictureButton`: Kachel mit Bild, Name und Preis oder Grund, stehend oder liegend.
-    Kacheln nur neu bauen, wenn andere da sein müssen (`_rebuild_build_bar`, `TrainWindow._rebuild`): Ein Neubau mitten im Klick verschluckt ihn. Was fehlt, steht daneben immer auch in Worten.
+    Kacheln nur neu bauen, wenn andere da sein müssen (`BuildBoard.rebuild`, `TrainWindow._rebuild`): Ein Neubau mitten im Klick verschluckt ihn. Was fehlt, steht daneben immer auch in Worten.
   - `SharpBox` zeichnet die dreifach feinen Bilder aus `assets/ui/` als Neun-Felder-Rahmen, scharf bis 4K. Innenabstände stehen immer in `theme.tres`. Weitere Typen dort: `BigButton`, `ChoiceButton` (gewählt =
     blau), `TabButton` (auf dem Tuch), `TileButton`, `DoneTile`, `KeyButton`, `Slot…` für Felder, `TitleLabel`, `ColumnLabel`, `QuietLabel`, `HelpLabel` und `HudLabel` (mit Umriss, nur über dem 3D-Bild).
   - Knöpfe im Spiel haben `FOCUS_NONE`, sonst drückt die Leertaste (Springen) sie. Auf dem Startbildschirm und in den Einstellungen darüber wandert der goldene Rand (`focus`
@@ -453,14 +455,22 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   - Ein Fenster misst höchstens 1128 × 624, mit Bild im Kopf 604 hoch (es ragt 22 hinaus). `→` haben die Schriften nicht, dafür gibt es `assets/ui/arrow.png` (Test `theme`).
 - **Feier zum neuen Zeitalter:** `Hud.show_age(eintrag aus ages.json)` lässt `AgeBanner` oben in der Mitte aufrollen, `"news"` sind genau drei Zeilen mit
   Bild. `Player` ruft es nach `ResearchTree.advanced`, aber nur, wenn die Forschung noch offen ist: Endet das Spiel mit dem Aufstieg, steht da schon
-  „Gewonnen!“. Es hängt hinter den Fenstern und lässt Klicks durch. Bis zu seinem Signal `gone` wartet „Stufe N erreicht!“, und die langen Zeilen
-  für Klasse und Gegner sind ausgeblendet. Eine Funktion `close` darf es nicht haben, sonst hält `GuideCard` es für ein Fenster.
-- Soll ein Klick neben ein Fenster ankommen (Karte, Gebäude-Leiste), braucht auch sein Wurzelknoten `MOUSE_FILTER_IGNORE`: Ab Werk schluckt er
+  „Gewonnen!“. Es hängt hinter den Fenstern und lässt Klicks durch. Bis zu seinem Signal `gone` wartet „Stufe N erreicht!“, und was es berührt, ist
+  ausgeblendet (bei Oberfläche 110 % die Dorf-Tafel). Eine Funktion `close` darf es nicht haben, sonst hält `GuideCard` es für ein Fenster.
+- **Anzeige im Spiel:** `hud.gd` verteilt nur, gezeichnet wird in Teilen: `VillagePanel` (oben links), `Compass` (oben Mitte), `WarningCloth` (Tücher darunter,
+  `new(bild, golden)`), `HeroBar` (unten: Bild, Balken, Gürtel, Fähigkeiten), `BuildBoard` (Karte), `HintBand` (Hinweise). Jedes bekommt seine Werte mit einem
+  `show_…` oder `say` und rührt nur an, was sich geändert hat: Labels vergleichen selbst, wer selbst zeichnet, vergleicht vor `queue_redraw`.
+  - **Tasten als Kappen:** `Controls.fill(text, true)` setzt statt „E“ ein Zeichen aus dem freien Bereich von Unicode, `KeyText` zeichnet daraus die Kappe. Maustasten
+    haben ein Bild (`"pictures"` in `data/controls.json`). Ein Text, der im Spiel eine Taste nennt, geht darum an `HintBand.say`, `WarningCloth.say` oder `KeyText.say`,
+    mit Platzhalter und ungefüllt. Wer den fertigen Satz braucht (Test, Vorleser), liest `.text`.
+  - **Kompass:** Norden ist −z, Osten +x. `Hud._look_around` stellt die Zeichen zusammen (`{name, at, picture, …}`, das Wichtigste zuerst), `Compass` rechnet Lage, Pfeil und Entfernung. Neue
+    Zeichen kommen dort dazu. Es steht nur da, was der Spieler schon weiß. In der Karte zählt die Blickrichtung der Karte, und zwar ab der Bildmitte.
+- Soll ein Klick neben ein Fenster ankommen (Karte, Bau-Brett), braucht auch sein Wurzelknoten `MOUSE_FILTER_IGNORE`: Ab Werk schluckt er
   jeden Klick auf dem ganzen Bildschirm. Das Gebäude-Fenster (`train_window.gd`) macht es so, `map_view.gd` schließt es beim Klick daneben und bei allem, was in der Karte befiehlt (`COMMANDS`, Zahlen 1–9), und führt es gleich aus.
-  Solange es offen ist, ist die Gebäude-Leiste weg.
+  Solange es offen ist, ist das Bau-Brett weg.
 - Was ein offenes Fenster anschneidet, macht `Hud._clear_behind_windows` unsichtbar, was frei daneben steht, bleibt. Es findet die Fenster über die
   Gruppe `WindowFrame.GROUP` und nimmt `visibility_layer`: So springt nichts, und wer sich mit `modulate` selbst ausblendet, merkt nichts davon.
-  Zeilen unter `TopLeft` und `Bottom` und jedes `Label` direkt in der Anzeige sind von selbst dabei. Nur die Warnung vor einem Angriff liegt mit Absicht darüber.
+  Dabei ist, was `Hud._parts` nennt, jeder Teil als Ganzes: Ein halbes Brett neben einem Fenster sähe kaputt aus. Nur das Tuch zum Angriff liegt mit Absicht darüber.
 - Entfernung bis zu einem getroffenen Block: `VoxelRaycastResult.distance`. Der Abstand zu `position` misst bis zur Ecke des Blocks, bis zu 1,7 daneben:
   Ein Klick auf den Fuß einer Wand träfe dann den Boden davor.
 - Das Spiel startet im Vollbild (`window/size/mode` in `project.godot`), die Werkzeuge starten es mit `--windowed`.

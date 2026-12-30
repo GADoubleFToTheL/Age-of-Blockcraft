@@ -6,23 +6,7 @@
 [ext_resource type="Script" path="res://scripts/ui/convert_window.gd" id="5_convert"]
 [ext_resource type="Script" path="res://scripts/ui/enchant_window.gd" id="6_enchant"]
 [ext_resource type="Script" path="res://scripts/ui/train_window.gd" id="7_train"]
-[ext_resource type="Texture2D" path="res://assets/ui/points.png" id="8_points"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health"]
-bg_color = Color(0.8, 0.15, 0.12, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0, 0, 0, 0)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_energy"]
-bg_color = Color(0.2, 0.45, 0.9, 1)
-border_width_left = 3
-border_width_top = 3
-border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0, 0, 0, 0)
+[ext_resource type="Script" path="res://scripts/ui/village_panel.gd" id="8_village"]
 
 [node name="HUD" type="CanvasLayer"]
 script = ExtResource("1_hud")
@@ -75,139 +59,12 @@ max_value = 1.0
 step = 0.0
 show_percentage = false
 
-[node name="InteractHint" type="Label" parent="."]
-visible = false
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -200.0
-offset_top = 30.0
-offset_right = 200.0
-offset_bottom = 56.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_type_variation = &"HudLabel"
-horizontal_alignment = 1
-
-[node name="TopLeft" type="VBoxContainer" parent="."]
+[node name="VillagePanel" type="PanelContainer" parent="."]
 offset_left = 12.0
-offset_top = 8.0
-offset_right = 600.0
-offset_bottom = 60.0
-mouse_filter = 2
-theme_override_constants/separation = 4
-
-[node name="Village" type="HBoxContainer" parent="TopLeft"]
-layout_mode = 2
-size_flags_horizontal = 0
-mouse_filter = 2
-
-[node name="Age" type="Label" parent="TopLeft/Village"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudLabel"
-
-[node name="Points" type="TextureRect" parent="TopLeft/Village"]
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-mouse_filter = 2
-texture = ExtResource("8_points")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="People" type="Label" parent="TopLeft/Village"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"HudLabel"
-
-[node name="Stock" type="GridContainer" parent="TopLeft"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/h_separation = 6
-theme_override_constants/v_separation = 2
-
-[node name="Hero" type="Label" parent="TopLeft"]
-layout_mode = 2
-size_flags_horizontal = 0
-visible = false
-mouse_filter = 2
-theme_type_variation = &"HudLabel"
-
-[node name="Enemy" type="Label" parent="TopLeft"]
-layout_mode = 2
-size_flags_horizontal = 0
-visible = false
-mouse_filter = 2
-theme_type_variation = &"HudLabel"
-
-[node name="Find" type="Label" parent="TopLeft"]
-layout_mode = 2
-size_flags_horizontal = 0
-visible = false
-mouse_filter = 2
-theme_type_variation = &"HudLabel"
-
-[node name="Portal" type="Label" parent="TopLeft"]
-layout_mode = 2
-size_flags_horizontal = 0
-visible = false
-mouse_filter = 2
-theme_type_variation = &"HudLabel"
-theme_override_colors/font_color = Color(1, 0.84313726, 0.41568628, 1)
-theme_override_constants/outline_size = 7
-theme_override_font_sizes/font_size = 24
-
-[node name="FoePortal" type="Label" parent="TopLeft"]
-layout_mode = 2
-size_flags_horizontal = 0
-visible = false
-mouse_filter = 2
-theme_type_variation = &"HudLabel"
-theme_override_colors/font_color = Color(1, 0.6901961, 0.3764706, 1)
-theme_override_constants/outline_size = 7
-theme_override_font_sizes/font_size = 24
-
-[node name="Unsaved" type="Label" parent="TopLeft"]
-layout_mode = 2
-size_flags_horizontal = 0
-visible = false
-mouse_filter = 2
-theme_type_variation = &"HudLabel"
-theme_override_colors/font_color = Color(1, 0.6901961, 0.3764706, 1)
-text = "Wird gerade nicht gespeichert! Zum Speichern: Esc, dann „Speichern“"
-
-[node name="LevelUp" type="Label" parent="."]
-visible = false
-anchors_preset = 10
-anchor_right = 1.0
-offset_top = 186.0
-offset_bottom = 222.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_type_variation = &"HudLabel"
-theme_override_constants/outline_size = 7
-theme_override_colors/font_color = Color(1, 0.84313726, 0.41568628, 1)
-theme_override_font_sizes/font_size = 24
-horizontal_alignment = 1
-
-[node name="Raid" type="Label" parent="."]
-visible = false
-z_index = 1
-anchors_preset = 10
-anchor_right = 1.0
-offset_left = 470.0
-offset_top = 4.0
-offset_right = -12.0
-offset_bottom = 32.0
-grow_horizontal = 2
-mouse_filter = 2
-theme_type_variation = &"HudLabel"
-theme_override_constants/outline_size = 7
-theme_override_colors/font_color = Color(1, 0.35, 0.25, 1)
-theme_override_font_sizes/font_size = 22
-horizontal_alignment = 1
+offset_top = 12.0
+offset_right = 352.0
+offset_bottom = 64.0
+script = ExtResource("8_village")
 
 [node name="Bottom" type="VBoxContainer" parent="."]
 anchors_preset = 12
@@ -219,82 +76,8 @@ offset_bottom = -12.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
+theme_override_constants/separation = 8
 alignment = 2
-
-[node name="About" type="PanelContainer" parent="Bottom"]
-visible = false
-z_index = 1
-custom_minimum_size = Vector2(600, 0)
-layout_mode = 2
-size_flags_horizontal = 4
-mouse_filter = 2
-theme_type_variation = &"TooltipPanel"
-
-[node name="Lines" type="VBoxContainer" parent="Bottom/About"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Head" type="HBoxContainer" parent="Bottom/About/Lines"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Name" type="Label" parent="Bottom/About/Lines/Head"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-theme_type_variation = &"TileLabel"
-theme_override_font_sizes/font_size = 19
-
-[node name="Text" type="Label" parent="Bottom/About/Lines"]
-layout_mode = 2
-mouse_filter = 2
-autowrap_mode = 3
-
-[node name="Missing" type="Label" parent="Bottom/About/Lines"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(1, 0.6901961, 0.3764706, 1)
-
-[node name="Hint" type="Label" parent="Bottom"]
-layout_mode = 2
-visible = false
-mouse_filter = 2
-theme_type_variation = &"HudLabel"
-horizontal_alignment = 1
-autowrap_mode = 3
-
-[node name="HealthBar" type="ProgressBar" parent="Bottom"]
-layout_mode = 2
-custom_minimum_size = Vector2(240, 16)
-size_flags_horizontal = 4
-mouse_filter = 2
-theme_override_styles/fill = SubResource("StyleBoxFlat_health")
-step = 0.0
-show_percentage = false
-
-[node name="EnergyBar" type="ProgressBar" parent="Bottom"]
-visible = false
-layout_mode = 2
-custom_minimum_size = Vector2(240, 14)
-size_flags_horizontal = 4
-mouse_filter = 2
-theme_override_styles/fill = SubResource("StyleBoxFlat_energy")
-step = 0.0
-show_percentage = false
-
-[node name="Hotbar" type="HBoxContainer" parent="Bottom"]
-layout_mode = 2
-mouse_filter = 2
-alignment = 1
-
-[node name="BuildBar" type="HFlowContainer" parent="Bottom"]
-layout_mode = 2
-size_flags_horizontal = 4
-visible = false
-mouse_filter = 2
-theme_override_constants/h_separation = 3
-theme_override_constants/v_separation = 3
-alignment = 1
 
 [node name="SelectionBox" type="ReferenceRect" parent="."]
 visible = false

@@ -126,11 +126,6 @@ msgid "Die Welt wird geladen …"
 msgstr "Loading the world…"
 
 #. Satz
-#. scenes/ui/hud.tscn: text
-msgid "Wird gerade nicht gespeichert! Zum Speichern: Esc, dann „Speichern“"
-msgstr "Your game isn’t being saved! To save it: Esc, then “Save”"
-
-#. Satz
 #. scripts/player/map_view.gd: oben
 msgid "Zu weit weg – geh mit der Figur näher heran"
 msgstr "Too far away – move your character closer"
@@ -203,8 +198,8 @@ msgstr "%d released from orders"
 
 #. Satz
 #. scripts/player/map_view.gd: _finish_selection
-msgid "%s ausgewählt – Rechtsklick: hingehen oder angreifen, {attack_target}: vorrücken, {store_group}: Gruppe merken"
-msgstr "%s selected – Right-click: move or attack, {attack_target}: advance, {store_group}: save group"
+msgid "%s ausgewählt – {map_command}: hingehen oder angreifen, {attack_target}: vorrücken, {store_group}: Gruppe merken"
+msgstr "%s selected – {map_command}: move or attack, {attack_target}: advance, {store_group}: save group"
 
 #. Wort
 #. scripts/player/map_view.gd: _finish_selection
@@ -218,8 +213,8 @@ msgstr "%d soldiers"
 
 #. Satz
 #. scripts/player/map_view.gd: _finish_selection
-msgid "%d ausgewählt (%d frei, %d mit Befehl) – Rechtsklick: Befehl, {release_units}: freigeben"
-msgstr "%d selected (%d free, %d with orders) – Right-click: give orders, {release_units}: release"
+msgid "%d ausgewählt (%d frei, %d mit Befehl) – {map_command}: Befehl, {release_units}: freigeben"
+msgstr "%d selected (%d free, %d with orders) – {map_command}: give orders, {release_units}: release"
 
 #. Satz
 #. scripts/player/map_view.gd: _store_group
@@ -291,6 +286,11 @@ msgstr "Aim at an enemy first"
 msgid "Dieses Gebäude wurde gerade zerstört"
 msgstr "This building was just destroyed"
 
+#. Satz · Himmelsrichtungen auf dem Kompass, durch Leerzeichen getrennt
+#. scripts/ui/compass.gd: _draw
+msgid "N O S W"
+msgstr "N E S W"
+
 #. Wort
 #. scripts/ui/end_window.gd: _ready
 #. scripts/ui/overwrite_window.gd: _build
@@ -336,39 +336,19 @@ msgid "Stufe %d erreicht! Neuer Klassenpunkt ({class_tree})"
 msgstr "You reached Level %d! New class point ({class_tree})"
 
 #. Wort
-#. scripts/ui/hud.gd: people_text
-msgid "Leute %d/%d"
-msgstr "People %d/%d"
-
-#. Satz
-#. scripts/ui/hud.gd: people_text
-msgid " (%d wartet auf eine Hütte)"
-msgstr " (%d waiting for a hut)"
-
-#. Satz
-#. scripts/ui/hud.gd: people_text
-msgid " (%d warten auf eine Hütte)"
-msgstr " (%d waiting for a hut)"
-
-#. Satz
-#. scripts/ui/hud.gd: people_text
-msgid " (%d wartet auf Platz)"
-msgstr " (%d waiting for room)"
-
-#. Satz
-#. scripts/ui/hud.gd: people_text
-msgid " (%d warten auf Platz)"
-msgstr " (%d waiting for room)"
+#. scripts/ui/hud.gd: _look_around
+msgid "Angriff"
+msgstr "Attack"
 
 #. Wort
-#. scripts/ui/hud.gd: _process
+#. scripts/ui/hud.gd: _look_around
 msgid " · Anführer besiegt"
 msgstr " · Chief defeated"
 
-#. Satz
+#. Wort
 #. scripts/ui/hud.gd: _warn_of_raid
-msgid "Angriff! %d %s, %s"
-msgstr "Incoming! %d %s, %s"
+msgid "Angriff! %d %s"
+msgstr "Incoming! %d %s"
 
 #. Wort
 #. scripts/ui/hud.gd: _warn_of_raid
@@ -380,65 +360,25 @@ msgstr "soldier"
 msgid "Soldaten"
 msgstr "soldiers"
 
-#. Wort
-#. scripts/ui/hud.gd: _show_portals
-msgid "Portal: %s"
-msgstr "Portal: %s"
-
-#. Satz
-#. scripts/ui/hud.gd: _show_portals
-msgid "Portal (%s): %s · %s"
-msgstr "Portal (%s): %s · %s"
-
-#. Wort · Richtung, von der Figur aus gesehen
-#. scripts/ui/hud.gd: direction_text
-msgid "vorne"
-msgstr "ahead"
-
-#. Wort
-#. scripts/ui/hud.gd: direction_text
-msgid "rechts vorne"
-msgstr "front right"
-
-#. Wort · Richtung, von der Figur aus gesehen
-#. scripts/ui/hud.gd: direction_text
-msgid "rechts"
-msgstr "right"
-
-#. Wort
-#. scripts/ui/hud.gd: direction_text
-msgid "rechts hinten"
-msgstr "back right"
-
-#. Wort · Richtung, von der Figur aus gesehen
-#. scripts/ui/hud.gd: direction_text
-msgid "hinten"
-msgstr "behind"
-
-#. Wort
-#. scripts/ui/hud.gd: direction_text
-msgid "links hinten"
-msgstr "back left"
-
-#. Wort · Richtung, von der Figur aus gesehen
-#. scripts/ui/hud.gd: direction_text
-msgid "links"
-msgstr "left"
-
-#. Wort
-#. scripts/ui/hud.gd: direction_text
-msgid "links vorne"
-msgstr "front left"
-
-#. Wort · Entfernung: „1 Block, vorne“
-#. scripts/ui/hud.gd: direction_text
+#. Wort · Entfernung: „1 Block“
+#. scripts/ui/hud.gd: _warn_of_raid
 msgid "Block"
 msgstr "block"
 
-#. Wort · Entfernung: „12 Blöcke, links“
-#. scripts/ui/hud.gd: direction_text
+#. Wort · Entfernung: „12 Blöcke“
+#. scripts/ui/hud.gd: _warn_of_raid
 msgid "Blöcke"
 msgstr "blocks"
+
+#. Wort
+#. scripts/ui/hud.gd: _show_portals
+msgid "Portal"
+msgstr "Portal"
+
+#. Wort
+#. scripts/ui/hud.gd: _show_portals
+msgid "Portal (%s)"
+msgstr "Portal (%s)"
 
 #. Satz
 #. scripts/ui/main_menu.gd: oben
@@ -1081,6 +1021,31 @@ msgstr "Press a key…"
 #. scripts/ui/settings_window.gd: _wait_for
 msgid "Neue Taste oder Maustaste drücken. Esc oder ein Klick daneben: abbrechen."
 msgstr "Press a new key or mouse button. To cancel, press Esc or click elsewhere."
+
+#. Satz
+#. scripts/ui/village_panel.gd: _init
+msgid "Wird gerade nicht gespeichert! Zum Speichern: Esc, dann „Speichern“"
+msgstr "Your game isn’t being saved! To save it: Esc, then “Save”"
+
+#. Satz
+#. scripts/ui/village_panel.gd: waiting_text
+msgid "%d wartet auf eine Hütte"
+msgstr "%d waiting for a hut"
+
+#. Satz
+#. scripts/ui/village_panel.gd: waiting_text
+msgid "%d warten auf eine Hütte"
+msgstr "%d waiting for a hut"
+
+#. Satz
+#. scripts/ui/village_panel.gd: waiting_text
+msgid "%d wartet auf Platz"
+msgstr "%d waiting for room"
+
+#. Satz
+#. scripts/ui/village_panel.gd: waiting_text
+msgid "%d warten auf Platz"
+msgstr "%d waiting for room"
 
 #. Satz
 #. scripts/world/benchmark.gd: _ready
@@ -2137,31 +2102,6 @@ msgid "noch %d Erfahrung bis Stufe %d"
 msgstr "%d experience until Level %d"
 
 #. Satz
-#. scripts/player/hero.gd: status_text
-msgid "%s · Stufe %d"
-msgstr "%s · Level %d"
-
-#. Wort
-#. scripts/player/hero.gd: status_text
-msgid " · Erfahrung %d/%d"
-msgstr " · Experience %d/%d"
-
-#. Satz
-#. scripts/player/hero.gd: status_text
-msgid "%s · %d %s frei ({class_tree})"
-msgstr "%s · %d %s to spend ({class_tree})"
-
-#. Wort · Klassenpunkt: „1 Punkt frei“
-#. scripts/player/hero.gd: status_text
-msgid "Punkt"
-msgstr "point"
-
-#. Wort · Klassenpunkte: „2 Punkte frei“
-#. scripts/player/hero.gd: status_text
-msgid "Punkte"
-msgstr "points"
-
-#. Satz
 #. scripts/player/hero.gd: description
 msgid "%s Wartezeit: %s s."
 msgstr "%s Cooldown: %s s."
@@ -2298,6 +2238,14 @@ msgstr "Your neighbors are the Charcoal Folk. They stay quiet for a long time bu
 msgid "Hütte"
 msgstr "Hut"
 
+#. Titel
+#. data/buildings.json: hut.group
+#. data/buildings.json: stone_house.group
+#. data/buildings.json: storehouse.group
+#. data/buildings.json: market.group
+msgid "Wohnen und Lager"
+msgstr "Homes & Storage"
+
 #. Satz · höchstens 158 Zeichen
 #. data/buildings.json: hut.description
 msgid "Platz für {places} weitere Leute. Wer schon wartet, kommt, sobald ein Platz frei ist.\nHier bildest du auch Sammler aus. Soldaten kommen aus der Kaserne."
@@ -2328,6 +2276,15 @@ msgstr "Your people drop off resources here, and you can take out what you need.
 msgid "Werkbank"
 msgstr "Workbench"
 
+#. Titel · Überschrift über Werkbank, Schmelze, Schmiede und Pulvermühle
+#. data/buildings.json: workbench.group
+#. data/buildings.json: smelter.group
+#. data/buildings.json: bloomery.group
+#. data/buildings.json: smithy.group
+#. data/buildings.json: powder_mill.group
+msgid "Werkstätten"
+msgstr "Workshops"
+
 #. Satz · höchstens 158 Zeichen
 #. data/buildings.json: workbench.description
 msgid "Hier stellst du Werkzeug und Waffen her:\nerst aus Holz, mit der passenden Forschung auch aus Stein."
@@ -2337,6 +2294,15 @@ msgstr "Craft tools and weapons here:\nfirst from wood, later from stone with th
 #. data/buildings.json: study.name
 msgid "Denkerhütte"
 msgstr "Thinkers’ Hut"
+
+#. Titel
+#. data/buildings.json: study.group
+#. data/buildings.json: scriptorium.group
+#. data/buildings.json: crystal_shrine.group
+#. data/buildings.json: rune_table.group
+#. data/buildings.json: great_portal.group
+msgid "Wissen und Magie"
+msgstr "Knowledge & Magic"
 
 #. Satz · höchstens 158 Zeichen
 #. data/buildings.json: study.description
@@ -2380,16 +2346,6 @@ msgid "Rennofen"
 msgstr "Bloomery"
 
 #. Name · höchstens 15 Zeichen
-#. data/buildings.json: powder_mill.name
-msgid "Pulvermühle"
-msgstr "Powder Mill"
-
-#. Satz · höchstens 158 Zeichen
-#. data/buildings.json: powder_mill.description
-msgid "Macht alle {seconds} Sekunden {output} aus {input}.\nDaraus werden an der Schmiede Kugeln und Raketen."
-msgstr "Turns {input} into {output} every {seconds} seconds.\nUse it at the smithy to craft bullets and rockets."
-
-#. Name · höchstens 15 Zeichen
 #. data/buildings.json: smithy.name
 msgid "Schmiede"
 msgstr "Smithy"
@@ -2398,6 +2354,16 @@ msgstr "Smithy"
 #. data/buildings.json: smithy.description
 msgid "Für Werkzeug, Waffen und Rüstung: erst aus Bronze, später aus Eisen.\nMit der passenden Forschung auch Schusswaffen und Munition."
 msgstr "Craft tools, weapons, and armor here, first from bronze, later from iron.\nWith the right research, firearms and ammo too."
+
+#. Name · höchstens 15 Zeichen
+#. data/buildings.json: powder_mill.name
+msgid "Pulvermühle"
+msgstr "Powder Mill"
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: powder_mill.description
+msgid "Macht alle {seconds} Sekunden {output} aus {input}.\nDaraus werden an der Schmiede Kugeln und Raketen."
+msgstr "Turns {input} into {output} every {seconds} seconds.\nUse it at the smithy to craft bullets and rockets."
 
 #. Name · höchstens 15 Zeichen
 #. data/buildings.json: crystal_shrine.name
@@ -2425,6 +2391,15 @@ msgstr "Use mana and crystals to enchant your tools, weapons, and armor."
 msgid "Kaserne"
 msgstr "Barracks"
 
+#. Titel · Überschrift über Kaserne, Burg, Türmen und Tor
+#. data/buildings.json: barracks.group
+#. data/buildings.json: castle.group
+#. data/buildings.json: watchtower.group
+#. data/buildings.json: cannon_tower.group
+#. data/buildings.json: gate.group
+msgid "Wehr"
+msgstr "Defense"
+
 #. Satz · höchstens 158 Zeichen
 #. data/buildings.json: barracks.description
 msgid "Hier bildest du Soldaten aus. Jeder braucht einen Platz im Dorf."
@@ -2450,16 +2425,6 @@ msgstr "Watchtower"
 msgid "Schießt auf Angreifer im Umkreis von {range} Blöcken. Sie gehen zuerst auf ihn los.\nAllein hält er sie nur auf. Der Wächter darin braucht einen Platz im Dorf."
 msgstr "Shoots at attackers within {range} blocks. They’ll go for the tower first.\nOn its own, it only slows them down. Its guard takes up one place in your village."
 
-#. Name · im Zaun oder in der Mauer · höchstens 15 Zeichen
-#. data/buildings.json: gate.name
-msgid "Tor"
-msgstr "Gate"
-
-#. Satz · höchstens 158 Zeichen
-#. data/buildings.json: gate.description
-msgid "Nur du und deine Leute kommen durch. Fremde schlagen es ein oder graben.\nDie Mauer links und rechts baust du selbst aus Blöcken."
-msgstr "Only you and your people can pass. Others must break it down or dig around it.\nBuild the wall on either side yourself, out of blocks."
-
 #. Name · höchstens 15 Zeichen
 #. data/buildings.json: cannon_tower.name
 msgid "Geschützturm"
@@ -2469,6 +2434,16 @@ msgstr "Cannon Tower"
 #. data/buildings.json: cannon_tower.description
 msgid "Seine Kugeln fliegen {range} Blöcke weit und treffen mehrere auf einmal.\nWer direkt davor steht, ist zu nah. Die Besatzung braucht zwei Plätze im Dorf."
 msgstr "Its cannonballs fly {range} blocks and hit several enemies at once.\nIt can’t hit anyone right in front of it. Its crew takes up two places in your village."
+
+#. Name · im Zaun oder in der Mauer · höchstens 15 Zeichen
+#. data/buildings.json: gate.name
+msgid "Tor"
+msgstr "Gate"
+
+#. Satz · höchstens 158 Zeichen
+#. data/buildings.json: gate.description
+msgid "Nur du und deine Leute kommen durch. Fremde schlagen es ein oder graben.\nDie Mauer links und rechts baust du selbst aus Blöcken."
+msgstr "Only you and your people can pass. Others must break it down or dig around it.\nBuild the wall on either side yourself, out of blocks."
 
 #. Name · höchstens 15 Zeichen
 #. data/buildings.json: great_portal.name
@@ -2515,7 +2490,7 @@ msgstr "You have all you need!"
 msgid "Dein Dorf läuft!"
 msgstr "You’re up and running!"
 
-#. Satz · höchstens 147 Zeichen
+#. Satz · höchstens 167 Zeichen
 #. data/guide.json: end.text
 msgid "Ab jetzt entscheidest du. {goal}"
 msgstr "From here on, it’s up to you. {goal}"
@@ -2525,7 +2500,7 @@ msgstr "From here on, it’s up to you. {goal}"
 msgid "Erstes Holz hacken"
 msgstr "Chop your first wood"
 
-#. Satz · höchstens 147 Zeichen
+#. Satz · höchstens 167 Zeichen
 #. data/guide.json: steps.0.text
 msgid "Lauf mit [{move_forward}] [{move_left}] [{move_back}] [{move_right}] zu einem Baum. Schau auf den Stamm und halte [{mine}]."
 msgstr "Use [{move_forward}] [{move_left}] [{move_back}] [{move_right}] to walk to a tree. Look at the trunk and hold [{mine}]."
@@ -2540,7 +2515,7 @@ msgstr "Turn this off: Esc, Settings"
 msgid "{count} Holz sammeln"
 msgstr "Gather {count} wood"
 
-#. Satz · höchstens 147 Zeichen
+#. Satz · höchstens 167 Zeichen
 #. data/guide.json: steps.1.text
 msgid "Das reicht fürs Lager und eine Werkbank."
 msgstr "Enough for a storehouse and a workbench."
@@ -2550,7 +2525,7 @@ msgstr "Enough for a storehouse and a workbench."
 msgid "Lager bauen"
 msgstr "Build a storehouse"
 
-#. Satz · höchstens 147 Zeichen
+#. Satz · höchstens 167 Zeichen
 #. data/guide.json: steps.2.text
 msgid "Drück [{build}], schau auf freien Boden und drück [{mine}]. Halte sie dann auf der Baustelle."
 msgstr "Press [{build}], look at open ground, and press [{mine}]. Then hold it down on the construction site to build."
@@ -2560,7 +2535,7 @@ msgstr "Press [{build}], look at open ground, and press [{mine}]. Then hold it d
 msgid "{count} Bretter machen"
 msgstr "Make {count} planks"
 
-#. Satz · höchstens 147 Zeichen
+#. Satz · höchstens 167 Zeichen
 #. data/guide.json: steps.3.text
 msgid "Drück [{inventory}]. Klick auf dein Holz, dann auf ein Feld oben links, dann hinter dem Pfeil auf das Ergebnis, bis es {count} sind."
 msgstr "Press [{inventory}]. Click your wood, then a slot at the top left. Click the result next to the arrow until you have {count}."
@@ -2570,17 +2545,17 @@ msgstr "Press [{inventory}]. Click your wood, then a slot at the top left. Click
 msgid "Werkbank bauen"
 msgstr "Build a workbench"
 
-#. Satz · höchstens 147 Zeichen
+#. Satz · höchstens 167 Zeichen
 #. data/guide.json: steps.4.text
-msgid "[{release_mouse}] schließt jedes Fenster. Öffne mit [{map_view}] die Karte, klick unten auf Werkbank, dann auf freien Boden. Deine Leute bauen sie."
-msgstr "[{release_mouse}] closes any window. Open the map with [{map_view}], click Workbench at the bottom, then an open spot. Your people will build it."
+msgid "[{release_mouse}] schließt jedes Fenster. Öffne mit [{map_view}] die Karte, klick unten auf Werkstätten, dann auf Werkbank und auf freien Boden. Deine Leute bauen sie."
+msgstr "[{release_mouse}] closes any window. Open the map with [{map_view}], click Workshops at the bottom, then Workbench, then an open spot. Your people will build it."
 
 #. Name · höchstens 25 Zeichen
 #. data/guide.json: steps.5.name
 msgid "Holz-Spitzhacke machen"
 msgstr "Make a wooden pickaxe"
 
-#. Satz · höchstens 147 Zeichen
+#. Satz · höchstens 167 Zeichen
 #. data/guide.json: steps.5.text
 msgid "Zurück mit [{map_view}], geh zur Werkbank und drück [{interact}]. Ein Klick auf ein Rezept zeigt sein Muster. Mach erst Stöcke."
 msgstr "Close the map with [{map_view}], walk to the workbench, and press [{interact}]. Click a recipe to see its pattern. Make sticks first."
@@ -2595,17 +2570,17 @@ msgstr "Needs 3 planks and 2 sticks"
 msgid "Denkerhütte bauen"
 msgstr "Build a thinkers’ hut"
 
-#. Satz · höchstens 147 Zeichen
+#. Satz · höchstens 167 Zeichen
 #. data/guide.json: steps.6.text
-msgid "Sie bringt Forschungspunkte. Bau sie auf der Karte. Stein liegt unter der Erde: Nimm mit [{hotbar_next}] die Spitzhacke und grab."
-msgstr "It earns research points. Build it on the map. Stone is underground: switch to your pickaxe with [{hotbar_next}] and dig."
+msgid "Sie bringt Forschungspunkte. Bau sie auf der Karte unter Wissen und Magie. Stein liegt unter der Erde: Nimm mit [{hotbar_next}] die Spitzhacke und grab."
+msgstr "It earns research points. Build it on the map under Knowledge & Magic. Stone is underground: switch to your pickaxe with [{hotbar_next}] and dig."
 
 #. Name · höchstens 25 Zeichen
 #. data/guide.json: steps.7.name
 msgid "Steinwerkzeug erforschen"
 msgstr "Research Stone Tools"
 
-#. Satz · höchstens 147 Zeichen
+#. Satz · höchstens 167 Zeichen
 #. data/guide.json: steps.7.text
 msgid "Drück [{research}] und klick auf Steinwerkzeug. Danach bauen du und deine Leute schneller ab."
 msgstr "Press [{research}] and click Stone Tools. After that, you and your people gather faster."
@@ -2615,17 +2590,17 @@ msgstr "Press [{research}] and click Stone Tools. After that, you and your peopl
 msgid "Kaserne bauen"
 msgstr "Build a barracks"
 
-#. Satz · höchstens 147 Zeichen
+#. Satz · höchstens 167 Zeichen
 #. data/guide.json: steps.8.text
-msgid "Auch auf der Karte [{map_view}]. Hier bildest du Soldaten aus. Irgendwann greift der Gegner an."
-msgstr "Use the map [{map_view}] again. A barracks trains soldiers. Sooner or later, the enemy will attack."
+msgid "Auf der Karte [{map_view}] steht sie unter Wehr. Hier bildest du Soldaten aus. Irgendwann greift der Gegner an."
+msgstr "On the map [{map_view}], look under Defense. A barracks trains soldiers. Sooner or later, the enemy will attack."
 
 #. Name · höchstens 25 Zeichen
 #. data/guide.json: steps.9.name
 msgid "Ersten Soldaten ausbilden"
 msgstr "Train your first soldier"
 
-#. Satz · höchstens 147 Zeichen
+#. Satz · höchstens 167 Zeichen
 #. data/guide.json: steps.9.text
 msgid "Klick in der Karte [{map_view}] deine Kaserne an und dann den Keulenkämpfer."
 msgstr "On the map [{map_view}], click your barracks, then Club Fighter."
@@ -2635,10 +2610,10 @@ msgstr "On the map [{map_view}], click your barracks, then Club Fighter."
 msgid "Hütte bauen"
 msgstr "Build a hut"
 
-#. Satz · höchstens 147 Zeichen
+#. Satz · höchstens 167 Zeichen
 #. data/guide.json: steps.10.text
-msgid "Auch auf der Karte [{map_view}]. Sie schafft Platz für weitere Leute."
-msgstr "Use the map [{map_view}] again. A hut makes room for more people."
+msgid "Auf der Karte [{map_view}] steht sie unter Wohnen und Lager. Sie schafft Platz für weitere Leute."
+msgstr "On the map [{map_view}], look under Homes & Storage. A hut makes room for more people."
 
 #. Name · höchstens 26 Zeichen
 #. data/milestones.json: first_storehouse.name
@@ -3504,13 +3479,13 @@ msgstr "%s (%s) – %s: cancel"
 
 #. Satz
 #. scripts/buildings/build_mode.gd: _process
-msgid "Linksklick: bauen, {rotate_building}: drehen, Rechtsklick/Esc"
-msgstr "Left-click: build, {rotate_building}: rotate, Right-click/Esc"
+msgid "{map_select}: bauen, {rotate_building}: drehen, {map_command}/{release_mouse}"
+msgstr "{map_select}: build, {rotate_building}: rotate, {map_command}/{release_mouse}"
 
 #. Satz
 #. scripts/buildings/build_mode.gd: _process
-msgid "{mine}: bauen, {rotate_building}: drehen, {build}/Esc"
-msgstr "{mine}: build, {rotate_building}: rotate, {build}/Esc"
+msgid "{mine}: bauen, {rotate_building}: drehen, {build}/{release_mouse}"
+msgstr "{mine}: build, {rotate_building}: rotate, {build}/{release_mouse}"
 
 #. Wort
 #. scripts/buildings/build_mode.gd: limit_problem

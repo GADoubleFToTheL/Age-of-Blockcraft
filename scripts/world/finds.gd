@@ -11,7 +11,7 @@ signal pointed(text: String)  ## was E gerade täte, für den Hinweis am Fadenkr
 
 const COLUMN: PackedScene = preload("res://scenes/buildings/smoke_column.tscn")
 const APART: float = 40.0  ## so weit ist ein Fund von allen Häusern, von den anderen Funden und von der Figur weg, wenn er auftaucht
-const REST: float = 10.0  ## Sekunden nach dem Start oder Laden ohne Meldung: Da steht oben links noch, worum es geht
+const REST: float = 10.0  ## Sekunden nach dem Start oder Laden ohne Meldung: Da steht unten noch, worum es geht
 const PAUSE: float = 120.0  ## Sekunden zwischen zwei Meldungen. In einem Spielstand von früher ist oft mehreres zugleich fällig
 const REACH: float = 4.0  ## so nah muss die Figur an der Kiste stehen
 const CHEST := Vector3(1.4, 1.0, 1.1)  ## so groß ist sie zum Zielen, etwas mehr als zu sehen ist

@@ -2,6 +2,7 @@
 	"hut": {
 		"name": "Hütte",
 		"icon": "icons/buildings/hut",
+		"group": "Wohnen und Lager",
 		"description": "Platz für {places} weitere Leute. Wer schon wartet, kommt, sobald ein Platz frei ist.\nHier bildest du auch Sammler aus. Soldaten kommen aus der Kaserne.",
 		"age": 1,
 		"cost": {
@@ -25,6 +26,7 @@
 	"stone_house": {
 		"name": "Steinhaus",
 		"icon": "icons/buildings/stone_house",
+		"group": "Wohnen und Lager",
 		"description": "Platz für {places} weitere Leute. Braucht viel Stein und kaum Holz.",
 		"age": 3,
 		"requires_tech": "stone_houses",
@@ -50,6 +52,7 @@
 	"storehouse": {
 		"name": "Lager",
 		"icon": "icons/buildings/storehouse",
+		"group": "Wohnen und Lager",
 		"description": "Deine Leute liefern hier ab, was sie sammeln, und du nimmst Rohstoffe heraus.\nBringt {people} Sammler mit, sobald im Dorf Platz für sie ist.",
 		"age": 1,
 		"cost": {
@@ -83,6 +86,7 @@
 	"workbench": {
 		"name": "Werkbank",
 		"icon": "icons/buildings/workbench",
+		"group": "Werkstätten",
 		"description": "Hier stellst du Werkzeug und Waffen her:\nerst aus Holz, mit der passenden Forschung auch aus Stein.",
 		"age": 1,
 		"cost": {
@@ -103,6 +107,7 @@
 	"study": {
 		"name": "Denkerhütte",
 		"icon": "icons/buildings/study",
+		"group": "Wissen und Magie",
 		"description": "Bringt jede Minute {points} Forschungspunkte.\nEine Denkerhütte je Dorf.",
 		"age": 1,
 		"cost": {
@@ -126,6 +131,7 @@
 	"scriptorium": {
 		"name": "Schreibstube",
 		"icon": "icons/buildings/scriptorium",
+		"group": "Wissen und Magie",
 		"description": "Bringt jede Minute {points} Forschungspunkte.\nEine Schreibstube je Dorf.",
 		"age": 4,
 		"requires_tech": "letters",
@@ -151,6 +157,7 @@
 	"market": {
 		"name": "Markt",
 		"icon": "icons/buildings/market",
+		"group": "Wohnen und Lager",
 		"description": "Tauscht alle {seconds} Sekunden {input} gegen {output} oder {or}: das, wovon weniger Portionen daliegen.\n{keep} bleiben immer im Lager liegen.",
 		"age": 4,
 		"requires_tech": "trade",
@@ -189,6 +196,7 @@
 	"smelter": {
 		"name": "Schmelze",
 		"icon": "icons/buildings/smelter",
+		"group": "Werkstätten",
 		"description": "Macht alle {seconds} Sekunden {output} aus {input}.",
 		"sound": "furnace",
 		"age": 2,
@@ -225,6 +233,7 @@
 	"bloomery": {
 		"name": "Rennofen",
 		"icon": "icons/buildings/bloomery",
+		"group": "Werkstätten",
 		"description": "Macht alle {seconds} Sekunden {output} aus {input}.",
 		"sound": "furnace",
 		"age": 3,
@@ -257,9 +266,36 @@
 			"seconds": 12.0
 		}
 	},
+	"smithy": {
+		"name": "Schmiede",
+		"icon": "icons/buildings/smithy",
+		"group": "Werkstätten",
+		"description": "Für Werkzeug, Waffen und Rüstung: erst aus Bronze, später aus Eisen.\nMit der passenden Forschung auch Schusswaffen und Munition.",
+		"age": 2,
+		"requires_tech": "bronze_tools",
+		"cost": {
+			"stone": 30,
+			"wood": 20,
+			"bronze": 5
+		},
+		"health": 300.0,
+		"build_time": 20.0,
+		"size": [
+			3,
+			2,
+			3
+		],
+		"color": "#4b4f57",
+		"model": [{"part": "smithy"}],
+		"light": {"at": [-0.95, 1.1, 0.5], "color": "#ffb870", "energy": 1.8, "range": 7.0},
+		"smoke": [-0.97, 4.4, -0.43],
+		"foundation": "stone",
+		"opens": "crafting"
+	},
 	"powder_mill": {
 		"name": "Pulvermühle",
 		"icon": "icons/buildings/powder_mill",
+		"group": "Werkstätten",
 		"description": "Macht alle {seconds} Sekunden {output} aus {input}.\nDaraus werden an der Schmiede Kugeln und Raketen.",
 		"sound": "mill",
 		"age": 5,
@@ -291,34 +327,10 @@
 			"seconds": 8.0
 		}
 	},
-	"smithy": {
-		"name": "Schmiede",
-		"icon": "icons/buildings/smithy",
-		"description": "Für Werkzeug, Waffen und Rüstung: erst aus Bronze, später aus Eisen.\nMit der passenden Forschung auch Schusswaffen und Munition.",
-		"age": 2,
-		"requires_tech": "bronze_tools",
-		"cost": {
-			"stone": 30,
-			"wood": 20,
-			"bronze": 5
-		},
-		"health": 300.0,
-		"build_time": 20.0,
-		"size": [
-			3,
-			2,
-			3
-		],
-		"color": "#4b4f57",
-		"model": [{"part": "smithy"}],
-		"light": {"at": [-0.95, 1.1, 0.5], "color": "#ffb870", "energy": 1.8, "range": 7.0},
-		"smoke": [-0.97, 4.4, -0.43],
-		"foundation": "stone",
-		"opens": "crafting"
-	},
 	"crystal_shrine": {
 		"name": "Kristallschrein",
 		"icon": "icons/buildings/crystal_shrine",
+		"group": "Wissen und Magie",
 		"description": "Hier machst du aus {input} {output}.\nMana brauchst du zum Verzaubern und für Forschungen der Magie.",
 		"age": 3,
 		"requires_tech": "rune_lore",
@@ -350,6 +362,7 @@
 	"rune_table": {
 		"name": "Runentisch",
 		"icon": "icons/buildings/rune_table",
+		"group": "Wissen und Magie",
 		"description": "Hier verzauberst du Werkzeug, Waffen und Rüstung mit Mana und Kristall.",
 		"age": 3,
 		"requires_tech": "rune_lore",
@@ -374,6 +387,7 @@
 	"barracks": {
 		"name": "Kaserne",
 		"icon": "icons/buildings/barracks",
+		"group": "Wehr",
 		"description": "Hier bildest du Soldaten aus. Jeder braucht einen Platz im Dorf.",
 		"age": 1,
 		"cost": {
@@ -396,6 +410,7 @@
 	"castle": {
 		"name": "Burg",
 		"icon": "icons/buildings/castle",
+		"group": "Wehr",
 		"description": "Bildet Ritter und Armbrustschützen aus. Eine Burg je Dorf.\nSchießt auf Angreifer im Umkreis von {range} Blöcken.",
 		"age": 4,
 		"requires_tech": "castles",
@@ -433,6 +448,7 @@
 	"watchtower": {
 		"name": "Wachturm",
 		"icon": "icons/buildings/watchtower",
+		"group": "Wehr",
 		"description": "Schießt auf Angreifer im Umkreis von {range} Blöcken. Sie gehen zuerst auf ihn los.\nAllein hält er sie nur auf. Der Wächter darin braucht einen Platz im Dorf.",
 		"age": 2,
 		"requires_tech": "masonry",
@@ -464,32 +480,10 @@
 			"lands": "arrow_hit"
 		}
 	},
-	"gate": {
-		"name": "Tor",
-		"icon": "icons/buildings/gate",
-		"description": "Nur du und deine Leute kommen durch. Fremde schlagen es ein oder graben.\nDie Mauer links und rechts baust du selbst aus Blöcken.",
-		"age": 2,
-		"requires_tech": "masonry",
-		"cost": {
-			"wood": 30,
-			"stone": 40
-		},
-		"health": 600.0,
-		"build_time": 15.0,
-		"size": [
-			4,
-			4,
-			1
-		],
-		"color": "#7d6a50",
-		"model": [{"part": "gate", "scale": [1, 1, 0.97]}],
-		"light": {"at": [0.0, 2.1, 0.95], "color": "#ffb870", "energy": 1.8, "range": 7.0},
-		"foundation": "stone",
-		"passage": [1, 2]
-	},
 	"cannon_tower": {
 		"name": "Geschützturm",
 		"icon": "icons/buildings/cannon_tower",
+		"group": "Wehr",
 		"description": "Seine Kugeln fliegen {range} Blöcke weit und treffen mehrere auf einmal.\nWer direkt davor steht, ist zu nah. Die Besatzung braucht zwei Plätze im Dorf.",
 		"age": 5,
 		"requires_tech": "cannon_towers",
@@ -525,9 +519,34 @@
 			"flash": 0.8
 		}
 	},
+	"gate": {
+		"name": "Tor",
+		"icon": "icons/buildings/gate",
+		"group": "Wehr",
+		"description": "Nur du und deine Leute kommen durch. Fremde schlagen es ein oder graben.\nDie Mauer links und rechts baust du selbst aus Blöcken.",
+		"age": 2,
+		"requires_tech": "masonry",
+		"cost": {
+			"wood": 30,
+			"stone": 40
+		},
+		"health": 600.0,
+		"build_time": 15.0,
+		"size": [
+			4,
+			4,
+			1
+		],
+		"color": "#7d6a50",
+		"model": [{"part": "gate", "scale": [1, 1, 0.97]}],
+		"light": {"at": [0.0, 2.1, 0.95], "color": "#ffb870", "energy": 1.8, "range": 7.0},
+		"foundation": "stone",
+		"passage": [1, 2]
+	},
 	"great_portal": {
 		"name": "Großes Portal",
 		"icon": "icons/buildings/great_portal",
+		"group": "Wissen und Magie",
 		"description": "Schalte es ein. Steht es danach noch fünf Minuten, hast du es geschafft.\nEin Portal je Dorf, höchstens {near_camp} Blöcke von deinem ersten Lager.",
 		"age": 5,
 		"requires_tech": "portal_lore",

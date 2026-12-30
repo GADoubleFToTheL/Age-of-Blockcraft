@@ -1,6 +1,6 @@
 class_name PictureButton
 extends Button
-## Kachel zum Drücken: Bild, Name und darunter der Preis oder ein Satz. Stehend (Bauleiste, Ausbilden) oder liegend (Forschung, Runentisch).
+## Kachel zum Drücken: Bild, Name und darunter der Preis oder ein Satz. Stehend (Bau-Brett, Ausbilden) oder liegend (Forschung, Runentisch).
 ## Neu bauen nur, wenn sich ändert, welche Kacheln es gibt: Ein Neubau verschluckt den Klick. Preis, Satz und Zustand lassen sich ändern.
 
 enum State { OPEN, LOCKED, DONE }
@@ -10,13 +10,14 @@ const BADGE: float = 20.0  ## Haken oder Schloss in der Ecke
 const PALE: float = 0.6
 
 var title := Label.new()
-var cost := CostRow.new()
+var cost: CostRow
 var note := Label.new()  ## Grund oder Zusatz statt des Preises
 var _picture: TextureRect
 var _badge: TextureRect = WindowFrame.image(null, BADGE)
 
 
-func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: float, lying: bool = false) -> void:
+func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: float, lying: bool = false, price_size: float = 13.0) -> void:
+	cost = CostRow.new(price_size, roundi(price_size / 6.0) + 11)  # die Schrift wächst nur ein wenig mit
 	theme_type_variation = &"TileButton"
 	focus_mode = Control.FOCUS_NONE  # sonst schluckt die Kachel Tab und Leertaste
 	custom_minimum_size = tile
@@ -72,6 +73,11 @@ func show_note(text: String, missing: bool = false) -> void:
 	note.add_theme_color_override("font_color", WindowFrame.MISSING if missing else WindowFrame.QUIET)
 	note.visible = not text.is_empty()  # sonst rückt der Name in die obere Hälfte
 	cost.visible = false
+
+
+## Blasses Bild: Dafür fehlt noch etwas, auch wenn man die Farbe im Preis nicht sieht. Drücken lässt sie sich trotzdem.
+func show_lacking(on: bool) -> void:
+	_picture.modulate.a = PALE if on else 1.0
 
 
 ## Zeichen in der Ecke: "check", "lock" oder "" = keins.

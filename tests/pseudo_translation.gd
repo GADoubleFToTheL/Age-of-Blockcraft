@@ -69,7 +69,7 @@ static func leaks(window: Node) -> Array[String]:
 	var found: Array[String] = []
 	for part: Control in window.find_children("*", "Control", true, false):
 		if part.is_visible_in_tree() and not part is RichTextLabel:
-			for text: String in [part.tooltip_text, part.text if part is Label or part is Button else part.placeholder_text if part is LineEdit else ""]:
+			for text: String in [part.tooltip_text, part.text if part is Label or part is Button or part is KeyText else part.placeholder_text if part is LineEdit else ""]:
 				if not leak(part.atr(text)).is_empty() and not found.has(part.atr(text)):
 					found.append(part.atr(text))
 	return found

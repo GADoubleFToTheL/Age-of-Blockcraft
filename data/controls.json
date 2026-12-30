@@ -106,5 +106,14 @@
 		"Mouse 4/Mouse 5": "Mausrad",
 		"Mouse 5/Mouse 4": "Mausrad",
 		"Up/Left/Down/Right": "Pfeiltasten"
+	},
+	"pictures": {
+		"Mouse 1": "mouse_left",
+		"Mouse 2": "mouse_right",
+		"Mouse 3": "mouse_middle",
+		"Mouse 4": "mouse_wheel",
+		"Mouse 5": "mouse_wheel",
+		"Mouse 4/Mouse 5": "mouse_wheel",
+		"Mouse 5/Mouse 4": "mouse_wheel"
 	}
 }
