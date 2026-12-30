@@ -13,7 +13,7 @@ const STYLES: Dictionary = {  ## Typ -> Kästen, die er selbst mitbringt
 	"ItemList": ["panel", "selected", "hovered", "hovered_selected"], "HSeparator": ["separator"], "VSeparator": ["separator"],
 	"LineEdit": ["normal", "focus"], "PanelContainer": ["panel"], "WindowFrame": ["panel"], "WindowHead": ["panel"], "TooltipPanel": ["panel"],
 	"Slot": ["panel"], "SlotChosen": ["panel"], "SlotMagic": ["panel"],
-	"HudBoard": ["panel"], "HudCell": ["panel"], "HintBand": ["panel"], "RedCloth": ["panel"], "GoldCloth": ["panel"], "LifeBar": ["fill"], "GoldBar": ["fill"],
+	"HudBoard": ["panel"], "HudCell": ["panel"], "HudNote": ["panel"], "HintBand": ["panel"], "RedCloth": ["panel"], "GoldCloth": ["panel"], "LifeBar": ["fill"], "GoldBar": ["fill"],
 	"KeyCap": ["normal"],
 }
 const LABELS: Array[String] = ["Label", "TooltipLabel", "QuietLabel", "HelpLabel", "TitleLabel", "ColumnLabel", "HudLabel", "TileLabel", "TileNote", "BarLabel", "KeyCap"]
@@ -75,7 +75,7 @@ func test_every_button_is_easy_to_read() -> void:
 
 func test_every_color_is_easy_to_read_where_it_is_allowed() -> void:
 	for color: Color in [WindowFrame.TEXT, WindowFrame.QUIET, WindowFrame.MISSING, WindowFrame.DONE, WindowFrame.GOLD]:
-		for type: String in ["PanelContainer", "WindowFrame", "TooltipPanel", "Slot", "HudBoard", "HudCell", "HintBand"]:
+		for type: String in ["PanelContainer", "WindowFrame", "TooltipPanel", "Slot", "HudBoard", "HudCell", "HudNote", "HintBand"]:
 			_check(color, _box(type), "%s auf %s" % [color.to_html(false), type])
 	for color: Color in [WindowFrame.TEXT, WindowFrame.GOLD]:
 		_check(color, _box("WindowHead"), "%s auf dem Tuch" % color.to_html(false))

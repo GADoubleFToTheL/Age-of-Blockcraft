@@ -177,7 +177,7 @@ func test_build_times() -> void:
 
 
 func test_buildings_have_size_and_color() -> void:
-	# Jedes Gebäude erscheint als Knopf in der Gebäude-Leiste und muss sich bauen lassen.
+	# Jedes Gebäude erscheint als Kachel auf dem Bau-Brett und muss sich bauen lassen.
 	for building_id: String in GameData.load_json(GameData.BUILDINGS_PATH):
 		var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)[building_id]
 		var size: Array = data.get("size", [])

@@ -1,6 +1,6 @@
 class_name BuildMode
 extends Node
-## Bau-Modus (Taste B für das Lager, oder ein Knopf der Gebäude-Leiste in der Kartenansicht):
+## Bau-Modus (Taste B für das Lager, oder eine Kachel des Bau-Bretts in der Kartenansicht):
 ## ein halb durchsichtiger Kasten mit dem Haus darin zeigt den Bauplatz, grün = geht, rot = geht nicht.
 ## Linksklick setzt die Baustelle; Y dreht das Haus um 90 Grad; B, Esc oder (in der Karte) Rechtsklick bricht ab.
 ## Der Boden unter dem Gebäude wird aufgefüllt, darüber freigeräumt.
@@ -198,8 +198,8 @@ func _process(_delta: float) -> void:
 		_problem = "Nicht auf Bäumen bauen" if wild else _find_problem(data, size)
 	_material.albedo_color = COLOR_OK if _problem.is_empty() else COLOR_BAD
 	var text: String = GameData.say("%s bauen (%s) – %s: abbrechen") % [String(data.get("name", building_id)), cost_text(data.get("cost", {}), _items),
-		GameData.say("Linksklick: bauen, {rotate_building}: drehen, Rechtsklick/Esc" if _map_view.active
-		else "{mine}: bauen, {rotate_building}: drehen, {build}/Esc")]
+		GameData.say("{map_select}: bauen, {rotate_building}: drehen, {map_command}/{release_mouse}" if _map_view.active
+		else "{mine}: bauen, {rotate_building}: drehen, {build}/{release_mouse}")]
 	if not _problem.is_empty():
 		text += "\n" + GameData.say(_problem)
 	if text != _shown_hint:

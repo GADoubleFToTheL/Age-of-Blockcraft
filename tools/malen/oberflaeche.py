@@ -19,7 +19,7 @@ TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht ge
     "banner": (560, 200), "ornament": (520, 28),
     "panel": (64, 64, 18, 18, 18, 18), "tie": (24, 64), "band": (180, 36, 76, 10, 76, 10), "key": (28, 26, 8, 7, 8, 10),  # ab hier: was beim Spielen auf dem Bild liegt
     "warning": (112, 44, 36, 14, 36, 12), "warning_gold": (112, 44, 36, 14, 36, 12), "fill_life": (48, 16, 5, 5, 5, 5), "fill_gold": (48, 16, 5, 5, 5, 5),
-    "flag": (28, 30), "flag_cloth": (28, 30), "mouse_left": (20, 26), "mouse_right": (20, 26), "mouse_middle": (20, 26), "mouse_wheel": (30, 26),
+    "flag": (28, 30), "flag_cloth": (28, 30), "mouse_left": (20, 26), "mouse_right": (20, 26), "mouse_middle": (20, 26), "mouse_wheel": (30, 26), "needle": (16, 12),
 }
 TAFEL, FELD, RAND, SCHRIFT, BLAU, TINTE = (ink(c) for c in ("#2b1f17", "#1c140e", "#8f6a49", "#f4ead6", "#2f57a2", "#1b100b"))
 RUND, BRETT, KNIFF, SEILRAND = ink("#7f5434"), ink("#c99d66"), ink("#0f1730"), ink("#2a180d")  # KNIFF: Umriss von Tuch
@@ -232,7 +232,8 @@ def field_disabled(b): fach(b, ink("#211912"), ink("#574433"), 0.5, -0.9, 0.0, 1
 def field_done(b): fach(b, ink("#3f6b33"), ink("#8fbf6b"), 1.2, -2.2)
 
 
-def field_chosen(b): fach(b, ink("#264a8c"), SCHRIFT, 0.4, -1.4)
+def field_chosen(b):
+    i = fach(b, ink("#264a8c"), SCHRIFT, 0.4, -1.4); b.auf(np.abs(i + 2.5) - 0.4, ink("#7d9bd6"), 0.75)  # Naht: Auch leer sieht man, dass es Tuch ist
 
 
 def field_magic(b):
@@ -301,12 +302,12 @@ def tie(b):
 
 def band(b):
     """Streifen unter Text: ein Strich mit dem breiten Pinsel. Die Borsten laufen an beiden Enden verschieden weit aus."""
-    b.achsen = (1,); d = np.maximum(np.abs(b.X - 90) - 26, np.abs(b.Y - 18) - 16.4)
+    b.achsen = (1,); d = np.maximum(np.abs(b.X - 90) - 26, np.abs(b.Y - 18) - 16.8)
     for seite, x0 in ((180, 72), (0, 108)):
         r = np.random.default_rng(61 + seite)
         for k in range(10):
             y = 3.5 + k * 3.2; lang = 40 + 28 * np.sin(np.pi * (k + 1.1) / 11) * r.uniform(0.55, 1.15); d = np.minimum(d, turned(spindle(lang, 4.7, bend=r.normal() * 0.012, belly=0.3, root=1.0, tip=2.8), seite + r.normal() * 0.8, x0, y)(b.X, b.Y))
-    b.auf(d, ink("#17100b"), 0.84, 3); b.a *= 0.30 + 0.70 * step(np.minimum(b.X, b.b - b.X), 0, 76)
+    b.auf(d, ink("#17100b"), 0.76, 3); b.a *= 0.30 + 0.70 * step(np.minimum(b.X, b.b - b.X), 0, 76)
 
 
 def key(b):
@@ -442,8 +443,13 @@ def raid():
 
 
 ZEICHEN = {f.__name__: f for f in (knob, check, lock, arrow, points, energy, heart, shield, bud, people, chest, raid)}
+def needle(b):
+    """Keil aus Messing in der Mitte des Kompasses: Hierhin schaut man gerade."""
+    d = vieleck(b, [(2.2, 2.0), (13.8, 2.0), (8.0, 10.4)], 0.6); b.auf(d - 0.9, ink("#2b1708")); b.auf(d, ink("#e0a02c")); fase(b, d, 1.6, 2.4, -1.8)
+
+
 MALER = {f.__name__: f for f in (frame, head, board, board_hover, board_pressed, board_disabled, board_chosen, field, field_hover, field_chosen, field_done, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
-                                    panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel)}
+                                    panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle)}
 
 
 def kontrast(name, bild):

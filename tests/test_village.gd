@@ -52,17 +52,18 @@ func test_unit_limit() -> void:
 
 
 ## Wer ausgebildet wird, hat seinen Platz schon; wer noch auf einen wartet, steht dahinter.
-func test_people_text() -> void:
-	assert_str(Hud.people_text(_village)).is_equal("Leute 0/2")
+func test_who_waits_for_a_place() -> void:
+	assert_str(VillagePanel.waiting_text(_village)).is_empty()
 	var store: Building = auto_free(BuildMode.BUILDING_SCENE.instantiate())
 	store.setup("storehouse", GameData.load_json(GameData.BUILDINGS_PATH)["storehouse"], Vector3i.ZERO, false, _village)
 	_village.buildings.append(store)
 	_village.units.append(auto_free(Node3D.new()))
 	store.train_queue.append("clubman")
 	store.waiting = 1
-	assert_str(Hud.people_text(_village)).is_equal("Leute 2/2 (1 wartet auf Platz)")  # Leistungsgrenze: eine Hütte hilft nicht mehr
+	assert_int(_village.head_count()).is_equal(2)
+	assert_str(VillagePanel.waiting_text(_village)).is_equal("1 wartet auf Platz")  # Leistungsgrenze: eine Hütte hilft nicht mehr
 	store.waiting = 2
-	assert_str(Hud.people_text(_village)).is_equal("Leute 2/2 (2 warten auf Platz)")
+	assert_str(VillagePanel.waiting_text(_village)).is_equal("2 warten auf Platz")
 
 
 func test_village_without_inventory_pays_from_stock_only() -> void:
@@ -91,12 +92,22 @@ func test_villages_keep_separate_stock_but_see_each_others_buildings() -> void:
 	enemy.enemies.clear()
 
 
-func test_direction_text_is_relative_to_view() -> void:
+## Auf dem Kompass steht rechts, was rechts liegt. Was hinter einem ist, klebt mit Pfeil am näheren Rand, und benannt ist nur das wichtigste in der
+## Mitte. Bei der Entfernung zählt die Höhe nicht.
+func test_the_compass_points_where_you_look() -> void:
+	var compass: Compass = auto_free(Compass.new())
+	add_child(compass)
+	var at := func(from: Vector3, view: Vector3, goals: Array) -> Array:
+		compass.marks.assign(goals.map(func(goal: Vector3) -> Dictionary: return {"name": "Ziel", "at": goal, "picture": Compass.FLAG}))
+		compass.show_from(from, view)
+		return compass.places().map(func(place: Dictionary) -> Array:
+			return [signf(roundf(place["x"] - compass.size.x / 2.0)), place["side"], place["named"], compass.distance(place["mark"])])
 	var north := Vector3(0, 0, -1)  # Blick nach −z
-	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(0, 0, -152))).is_equal("152 Blöcke, vorne")
-	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(100, 30, 0))).is_equal("100 Blöcke, rechts")  # Höhe zählt nicht
-	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(-50, 0, 0))).is_equal("50 Blöcke, links")
-	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(0, 0, -1.2))).is_equal("1 Block, vorne")
-	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(0, 0, 80))).is_equal("80 Blöcke, hinten")
-	assert_str(Hud.direction_text(Vector3.ZERO, north, Vector3(30, 0, -40))).is_equal("50 Blöcke, rechts vorne")
-	assert_str(Hud.direction_text(Vector3(10, 5, 10), Vector3(1, -0.5, 0), Vector3(10, 0, 30))).is_equal("20 Blöcke, rechts")
+	assert_array(at.call(Vector3.ZERO, north, [Vector3(0, 0, -152), Vector3(1, 0, -90)])).is_equal([[0.0, 0, true, 152], [1.0, 0, false, 90]])
+	assert_array(at.call(Vector3.ZERO, north, [Vector3(30, 9, -40), Vector3(-50, 0, -1)])).is_equal([[1.0, 0, false, 50], [-1.0, 0, false, 50]])
+	assert_array(at.call(Vector3.ZERO, north, [Vector3(3, 0, 80), Vector3(-3, 0, 80)])).is_equal([[1.0, 1, false, 80], [-1.0, -1, false, 80]])
+	assert_array(at.call(Vector3(10, 5, 10), Vector3(1, -0.5, 0), [Vector3(10.4, 0, 30)])).is_equal([[1.0, 0, false, 20]])
+	at.call(Vector3.ZERO, north, [Vector3(3, 0, 80), Vector3(9, 0, 80)])  # zwei hinter einem kleben nebeneinander
+	var places: Array[Dictionary] = compass.places()
+	assert_float(places[0]["x"] - places[1]["x"]).is_greater_equal(Compass.SIGN)
+	assert_float(places[0]["x"] + Compass.SIGN / 2.0).is_less_equal(compass.size.x)

@@ -158,16 +158,21 @@ func test_crater_keeps_ground_under_buildings() -> void:
 	assert_array(Explosion.crater_cells(Vector3.ZERO, 0.0)).is_empty()
 
 
-func test_ammo_text() -> void:
+## Neben den Fähigkeiten steht, wie viele Schüsse die Waffe in der Hand noch hat.
+func test_ammo_shows_for_the_weapon_in_hand() -> void:
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	var inventory := Inventory.new(items, 3, 3)
-	assert_str(Hud.ammo_text(inventory, items)).is_empty()
+	var bar: HeroBar = auto_free(HeroBar.new())
+	add_child(bar)
+	bar.setup(inventory, items)
+	assert_bool(bar._ammo.visible).is_false()
 	inventory.add("pistol", 1)
-	assert_str(Hud.ammo_text(inventory, items)).is_equal("Kugeln: 0")
+	assert_array([bar._ammo.visible, bar._ammo_count.text]).is_equal([true, "0"])
+	assert_object(bar._ammo_picture.texture).is_same(ItemSlot.icon_of(items["bullets"]))
 	inventory.add("bullets", 34)
-	assert_str(Hud.ammo_text(inventory, items)).is_equal("Kugeln: 34")
+	assert_str(bar._ammo_count.text).is_equal("34")
 	inventory.select(1)
-	assert_str(Hud.ammo_text(inventory, items)).is_empty()
+	assert_bool(bar._ammo.visible).is_false()
 
 
 func test_figure_carries_the_weapon() -> void:

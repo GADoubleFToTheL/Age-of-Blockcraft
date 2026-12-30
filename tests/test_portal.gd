@@ -158,12 +158,12 @@ func test_the_player_switches_it_on_and_wins() -> void:
 	window._process(0.0)
 	assert_array([window._switch.text, window._switch.disabled]).is_equal(["Einschalten", false])
 	assert_str(window._switch_text.text).is_equal("Danach muss es fünf Minuten stehen bleiben.")  # der Gegner hat noch kein Lager
-	assert_bool(_hud()._portal_label.visible).is_false()
+	assert_bool(_hud()._portal_cloth.visible).is_false()
 	window._switch.pressed.emit()
 	assert_bool(window.visible).is_false()  # die Sicht auf die Säule ist frei
 	assert_str(_hud()._hint.text).is_equal("Das Portal läuft. Halte es fünf Minuten!")
 	portal._process(48.0)
-	assert_str(_hud()._portal_label.text).is_equal("Portal: 4:12")
+	assert_array([_hud()._portal_cloth.text, _hud()._portal_cloth.number.text]).is_equal(["Portal", "4:12"])
 	_world._player._use_building(portal.building)
 	window._process(0.0)
 	assert_array([window._switch.text, window._switch.disabled, window._demolish.disabled]).is_equal(["Noch 4:12", true, true])
@@ -177,7 +177,7 @@ func test_the_player_switches_it_on_and_wins() -> void:
 	assert_bool(_own.research.reached.has("great_portal")).is_true()
 	var end: EndWindow = _world._player._hud.end_window
 	assert_array([end.visible, end._title.text, end._text.text]).is_equal([true, "Gewonnen!", "Dein Großes Portal stand fünf Minuten."])
-	assert_bool(_hud()._portal_label.visible).is_false()
+	assert_bool(_hud()._portal_cloth.visible).is_false()
 	assert_dict(Wins.all()).is_equal({"mage": ["medium"]})
 
 
@@ -197,7 +197,7 @@ func test_a_destroyed_portal_wins_nothing_and_can_be_built_again() -> void:
 	assert_str(BuildMode.limit_problem("great_portal", _world._buildings_data["great_portal"], _own)).is_empty()
 	portal._process(20.0)
 	await get_tree().process_frame
-	assert_bool(_hud()._portal_label.visible).is_false()
+	assert_bool(_hud()._portal_cloth.visible).is_false()
 	assert_str(_world._reported).is_empty()
 	var second: Portal = _place(_own)
 	second.start()
@@ -213,8 +213,9 @@ func test_the_portal_of_the_enemy_is_lost_after_five_minutes() -> void:
 	assert_str(_hud()._hint.text).is_equal("%s: Das Große Portal läuft. Zerstöre es innerhalb von fünf Minuten!" % _foe.name)
 	assert_dict(sounds._last).contains_keys([["portal_start", sounds.get_instance_id()], ["raid", sounds.get_instance_id()]])  # Horn und Alarmglocke
 	portal._process(48.0)
-	assert_str(_hud()._foe_portal_label.text).starts_with("Portal (%s): 4:12 · " % _foe.name).contains(" Blöcke, ")
-	assert_bool(_hud()._portal_label.visible).is_false()
+	assert_array([_hud()._foe_cloth.text, _hud()._foe_cloth.number.text]).is_equal(["Portal (%s)" % _foe.name, "4:12"])
+	assert_array(_hud()._compass.marks.filter(func(mark: Dictionary) -> bool: return mark["name"] == "Portal" and mark["cloth"] == _foe.cloth)).has_size(1)
+	assert_bool(_hud()._portal_cloth.visible).is_false()
 	portal._process(252.0)
 	assert_str(_world._reported).is_equal("lost")
 	assert_str(_world._player._hud.end_window._text.text).is_equal("%s: Das Große Portal stand fünf Minuten." % _foe.name)
@@ -315,7 +316,7 @@ func test_the_first_of_both_counts() -> void:
 		for portal: Portal in [foe, own]:
 			portal._process(290.0)
 		assert_str(_world._reported).is_equal("won" if own_first else "lost")
-		assert_bool(_hud()._foe_portal_label.visible).is_false()
+		assert_bool(_hud()._foe_cloth.visible).is_false()
 		for portal: Portal in [foe, own]:
 			portal._process(10.0)
 		assert_str(_world._reported).is_equal("won")
@@ -379,8 +380,8 @@ func test_the_clock_goes_on_after_loading() -> void:
 	assert_float(Portal.running(_own).left).is_equal_approx(199.5, 1.0)
 	assert_float(Portal.running(_foe).left).is_equal_approx(100.0, 1.0)
 	assert_bool(_light(Portal.running(_own))).is_true()
-	assert_str(_hud()._portal_label.text).starts_with("Portal: 3:")
-	assert_bool(_hud()._foe_portal_label.visible).is_true()
+	assert_str(_hud()._portal_cloth.number.text).starts_with("3:")
+	assert_bool(_hud()._foe_cloth.visible).is_true()
 	Portal.running(_foe)._process(101.0)
 	assert_str(_world._reported).is_equal("lost")
 	_world.free()
@@ -500,12 +501,12 @@ func test_it_hums() -> void:
 	assert_str(_world._surroundings()).is_not_equal("portal_hum")
 
 
-## In den letzten 30 Sekunden wird die Zeile größer.
+## In den letzten 30 Sekunden wird die Zahl auf dem Tuch größer.
 func test_the_clock_grows_at_the_end() -> void:
 	_start()
 	_place(_own).start()
 	_place(_foe).start()
-	var sizes := func() -> Array: return [_hud()._portal_label, _hud()._foe_portal_label].map(func(label: Label) -> int: return label.get_theme_font_size(&"font_size"))
+	var sizes := func() -> Array: return [_hud()._portal_cloth, _hud()._foe_cloth].map(func(cloth: WarningCloth) -> int: return cloth.number.get_theme_font_size(&"font_size"))
 	assert_array(sizes.call()).is_equal([Hud.CLOCK_SIZE, Hud.CLOCK_SIZE])
 	for village: Village in [_own, _foe]:
 		Portal.running(village)._process(299.9)

@@ -135,7 +135,7 @@ func test_they_appear_on_time_and_never_two_at_once() -> void:
 	assert_dict(finds.state["band"]["left"]).is_equal(_config["finds"]["band"]["guards"])
 
 
-## Ein eben gemeldetes Lager geht oben links vor, auch wenn ein früheres näher liegt: Sonst erführe man nicht, wo es ist. Danach zählt wieder das nächste.
+## Ein eben gemeldetes Lager geht auf dem Kompass vor, auch wenn ein früheres näher liegt: Sonst erführe man nicht, wo es ist. Danach zählt wieder das nächste.
 func test_a_new_find_is_shown_first() -> void:
 	var finds: Finds = _finds_in(_land(7))
 	_run(finds, 2)
@@ -298,12 +298,12 @@ func _look_at_chest(world: Node, id: String, distance: float) -> void:
 func test_the_chest_gives_its_loot_once() -> void:
 	var world: Node = _world_with("camp")
 	var village: Village = world._village
-	var hint: Label = world._player._hud._interact_hint
+	var hint: HintBand = world._player._hud._interact_hint
 	assert_bool(hint.visible).is_true()
 	assert_str(hint.text).is_equal("E: Kiste öffnen")
 	world._player._hud._process(0.0)
-	assert_bool(world._player._hud._find_label.visible).is_true()
-	assert_str(world._player._hud._find_label.text).starts_with("Verlassenes Lager: ")
+	var signs := func() -> Array: return world._player._hud._compass.marks.map(func(mark: Dictionary) -> String: return mark["name"])
+	assert_array(signs.call()).contains(["Verlassenes Lager"])
 	assert_bool(world._finds._smokes["camp"].emitting).is_true()
 
 	assert_bool(world._finds.open_chest()).is_true()
@@ -316,7 +316,7 @@ func test_the_chest_gives_its_loot_once() -> void:
 	world._finds.tick(0.0, 0.0)
 	world._player._hud._process(0.0)
 	assert_bool(hint.visible).is_false()
-	assert_bool(world._player._hud._find_label.visible).is_false()
+	assert_array(signs.call()).not_contains(["Verlassenes Lager"])
 	assert_bool(world._finds.open_chest()).is_false()
 	assert_dict(village.stock).is_equal({"bronze": 16, "flint": 10})
 	await get_tree().create_timer(0.8).timeout
@@ -577,7 +577,7 @@ func test_robbers_are_a_third_people() -> void:
 	for guard: Villager in robbers.units:
 		guard.order_attack(world._player)
 	hud._process(0.0)
-	assert_bool(hud._raid_label.visible).is_false()
+	assert_bool(hud._raid_cloth.visible).is_false()
 	# Fähigkeit, Erfahrung, Zähler, Spielende
 	var hero: Hero = world._player.hero
 	hero.researched["whirl"] = true

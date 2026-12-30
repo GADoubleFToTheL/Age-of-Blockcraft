@@ -1,52 +1,49 @@
 class_name Hud
 extends CanvasLayer
-## Anzeige im Spiel: Fadenkreuz, Abbau-Fortschritt, kurze Hinweise, Schnellleiste, Dorf-Vorrat und Inventar-Fenster.
-## In der Kartenansicht: Gebäude-Leiste (eine Kachel je Eintrag in buildings.json) und Auswahlrahmen.
+## Anzeige im Spiel. Oben links die Dorf-Tafel, oben in der Mitte der Kompass und darunter Tücher für Angriff, Portale und Aufstieg, unten die
+## Figur mit ihrer Schnellleiste, in der Karte statt ihrer das Bau-Brett. Dazu Hinweise und die Fenster. Jeder Teil hat seine eigene Datei; hier
+## steht, wann was zu sehen ist.
 
 signal building_chosen(id: String)
 
 const HINT_SECONDS: float = 2.0
 const HELLO_SECONDS: float = 10.0  ## so lange steht die Begrüßung des Volks nebenan
-const CLOCK_SIZE: int = 24  ## Schrift der Uhr eines Portals …
-const CLOCK_GROWS: Array[int] = [40, 30]  ## … und so groß wird sie zum Schluss, die eigene und die des Gegners (seine Zeile ist lang)
-const TILE := Vector2(112, 92)  ## Kachel der Gebäude-Leiste: Zehn passen auch bei der größten Oberfläche (1152 Punkte) in eine Reihe, und drei Preise wie 800, 60 und 200 passen hinein
-const TILE_PICTURE: float = 48.0
-const STOCK_COLUMNS: int = 7  ## so stehen alle 14 Rohstoffe in zwei Reihen
-const STOCK_ICON: float = 32.0  ## kleiner sehen Erde und Holz gleich aus
-const STOCK_COUNT_WIDTH: float = 44.0  ## vier Ziffern: Die Spalten springen nicht, wenn eine Zahl wächst
-const STOCK_ENTRY: float = STOCK_ICON + 3.0 + STOCK_COUNT_WIDTH + 6.0  ## Bild, Zahl und die Lücken dahinter
+const LEVEL_SECONDS: float = 5.0  ## so lange hängt das Tuch zum Aufstieg, dann blendet es aus
+const CLOCK_SIZE: int = 20  ## Schrift der Uhr eines Portals …
+const CLOCK_GROWS: Array[int] = [36, 28]  ## … und so groß wird sie zum Schluss, die eigene und die des Gegners
+const CLOTHS_TOP: float = 63.0  ## die Tücher hängen am Kompass; verdeckt ihn ein Fenster, rückt die Warnung an den Bildrand
 
 var _inventory: Inventory
 var _items: Dictionary
 var _enchantments: Dictionary
-var _slots: Array[ItemSlot] = []
+var _buildings: Dictionary
+var _village: Village
 var _hint_time_left: float = 0.0
 var _standing_hint: String = ""  ## der Hinweis, der stehen bleibt (beim Bauen); eine kurze Meldung verdrängt ihn nur für ihre Zeit
-var _village: Village
-var _buildings: Dictionary
-var _tiles: Dictionary[String, PictureButton] = {}  ## Gebäude-id -> Kachel in der Leiste
-var _pointed: String = ""  ## Gebäude, auf dessen Kachel die Maus zeigt
-var _about_cost: CostRow
-var _stock_counts: Dictionary[String, Label] = {}  ## Gegenstand-id -> Zahl neben seinem Bild im Dorf-Vorrat
+var _level_fade: Tween  ## blendet die Meldung über den Aufstieg wieder aus
+var _banner: AgeBanner  ## Feier zum neuen Zeitalter, solange sie läuft
+var _is_clear: bool = true  ## kein Fenster ist offen, alles ist zu sehen (_clear_behind_windows)
+var hello: String = ""  ## Begrüßung des Volks nebenan, solange sie noch aussteht (_say_hello)
+var finds: Finds  ## setzt die Welt; null in der Welt von früher
+var stock_window: StockWindow  ## Dorf-Vorrat am Lager; baut sich selbst auf
+var end_window: EndWindow  ## Spielende; baut sich selbst auf
+var pause_menu: PauseMenu  ## Esc-Menü; baut sich selbst auf
+
+var _compass := Compass.new()
+var _cloths := VBoxContainer.new()
+var _raid_cloth := WarningCloth.new(preload("res://assets/ui/raid.png"))  ## Angriff; hängt auch über den Fenstern
+var _foe_cloth := WarningCloth.new(preload("res://assets/icons/buildings/great_portal.png"))  ## das Portal des Gegners läuft
+var _portal_cloth := WarningCloth.new(preload("res://assets/icons/buildings/great_portal.png"), true)  ## das eigene
+var _level_cloth := WarningCloth.new(preload("res://assets/ui/bud.png"), true)
+var _hint := HintBand.new()
+var _interact_hint := HintBand.new()  ## unter dem Fadenkreuz
+var _hero_bar := HeroBar.new()
+var _build_board := BuildBoard.new()
 
 @onready var _mining_bar: ProgressBar = $MiningBar
 @onready var _attack_bar: ProgressBar = $AttackBar
-@onready var _hint: Label = $Bottom/Hint
-@onready var _about: PanelContainer = $Bottom/About  ## Name, Preis und Nutzen des Gebäudes, auf dessen Kachel die Maus zeigt
-@onready var _hotbar: HBoxContainer = $Bottom/Hotbar
-@onready var _build_bar: HFlowContainer = $Bottom/BuildBar  ## bricht um, wenn die Kacheln nicht in eine Reihe passen
-@onready var _age_label: Label = $TopLeft/Village/Age
-@onready var _village_label: Label = $TopLeft/Village/People  ## Forschungspunkte (davor ihr Bild) und Leute
-@onready var _stock: GridContainer = $TopLeft/Stock  ## Dorf-Vorrat: je Gegenstand ein Bild mit Zahl
-@onready var _enemy_label: Label = $TopLeft/Enemy
-@onready var _find_label: Label = $TopLeft/Find  ## wo der nächste Fund ist, bis seine Kiste offen ist
-@onready var _portal_label: Label = $TopLeft/Portal  ## so lange muss das eigene Portal noch stehen …
-@onready var _foe_portal_label: Label = $TopLeft/FoePortal  ## … und das des Gegners, mit Weg dorthin
-@onready var _raid_label: Label = $Raid  ## Warnung vor einem Angriff: rechts neben der ersten Zeile, über den Fenstern und ihren Listen
-@onready var _hero_label: Label = $TopLeft/Hero
-@onready var _level_label: Label = $LevelUp
-@onready var _health_bar: ProgressBar = $Bottom/HealthBar
-@onready var _energy_bar: ProgressBar = $Bottom/EnergyBar  ## Energie für die Fähigkeiten; nur mit Klasse
+@onready var _village_panel: VillagePanel = $VillagePanel
+@onready var _bottom: VBoxContainer = $Bottom
 @onready var inventory_window: InventoryWindow = $InventoryWindow
 @onready var research_tree: ResearchTree = $ResearchTree
 @onready var magic_tree: ResearchTree = $MagicTree
@@ -54,18 +51,6 @@ var _stock_counts: Dictionary[String, Label] = {}  ## Gegenstand-id -> Zahl nebe
 @onready var convert_window: ConvertWindow = $ConvertWindow
 @onready var enchant_window: EnchantWindow = $EnchantWindow
 @onready var train_window: TrainWindow = $TrainWindow
-var end_window: EndWindow  ## Spielende; baut sich selbst auf
-var pause_menu: PauseMenu  ## Esc-Menü; baut sich selbst auf
-var _ammo_label: Label  ## Munition der Schusswaffe in der Hand
-var stock_window: StockWindow  ## Dorf-Vorrat am Lager; baut sich selbst auf
-var _abilities: Abilities  ## der Figur; null = ohne Klasse
-var finds: Finds  ## setzt die Welt; null in der Welt von früher
-var _level_fade: Tween  ## blendet die Meldung über den Aufstieg wieder aus
-var _banner: AgeBanner  ## Feier zum neuen Zeitalter, solange sie läuft
-var _lines: Dictionary[Label, String] = {}  ## Zeile -> ihr Text mit Platzhaltern für Tasten (_write)
-var _is_clear: bool = true  ## kein Fenster ist offen, alles ist zu sehen (_clear_behind_windows)
-var hello: String = ""  ## Begrüßung des Volks nebenan, solange sie noch aussteht (_say_hello)
-@onready var _interact_hint: Label = $InteractHint
 
 
 ## Ein Aussehen für alles, was die Anzeige enthält – auch für später angehängte Fenster.
@@ -75,9 +60,32 @@ func _ready() -> void:
 	for child: Node in get_children():
 		_apply_look(child, look)
 	child_entered_tree.connect(_apply_look.bind(look))
-	Options.start(get_tree()).changed.connect(_refresh_keys)
-	get_viewport().size_changed.connect(_refresh_build_bar)
+	_add_behind_windows(_compass)
+	_cloths.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_cloths.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_cloths.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_cloths.offset_top = CLOTHS_TOP
+	_cloths.add_theme_constant_override("separation", 0)
+	_raid_cloth.z_index = 1
+	for cloth: WarningCloth in [_raid_cloth, _foe_cloth, _portal_cloth, _level_cloth]:
+		_cloths.add_child(cloth)
+	_add_behind_windows(_cloths)
+	_interact_hint.visible = false
+	_interact_hint.set_anchors_preset(Control.PRESET_CENTER)
+	_interact_hint.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_interact_hint.offset_top = 34.0
+	_add_behind_windows(_interact_hint)
+	_hint.visible = false
+	_hint.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	_build_board.visible = false
+	for part: Control in [_build_board.about, _hint, _hero_bar, _build_board]:
+		_bottom.add_child(part)
 	get_tree().process_frame.connect(_clear_behind_windows)  # nicht _process: Das steht im Esc-Menü still
+
+
+func _add_behind_windows(part: Control) -> void:
+	add_child(part)
+	move_child(part, _bottom.get_index())
 
 
 func _apply_look(child: Node, look: Theme) -> void:
@@ -90,38 +98,20 @@ func setup(inventory: Inventory, items: Dictionary, buildings: Dictionary, encha
 	_items = items
 	_enchantments = enchantments
 	_buildings = buildings
-	_about_cost = CostRow.new(20.0, 17, true)
-	$Bottom/About/Lines/Head.add_child(_about_cost)
-	_rebuild_build_bar()
-	for i: int in inventory.hotbar_size:
-		var slot := ItemSlot.new()
-		_hotbar.add_child(slot)
-		_slots.append(slot)
-	_ammo_label = Label.new()
-	_ammo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_ammo_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_ammo_label.theme_type_variation = &"HudLabel"
-	_hotbar.add_sibling(_ammo_label)
-	_hotbar.get_parent().move_child(_ammo_label, _hotbar.get_index())  # direkt über die Schnellleiste
-	inventory.changed.connect(_refresh)
-	_refresh()
+	_hero_bar.setup(inventory, items, enchantments)
+	_build_board.setup(buildings, items, inventory)
+	_build_board.chosen.connect(building_chosen.emit)
+	inventory.changed.connect(_build_board.refresh)
 	inventory_window.setup(inventory, items, enchantments)
 
 
-## Schreibt eine Zeile und setzt die Tasten ein (Controls.fill). Legt der Spieler sie um, während sie dasteht, stimmt sie danach wieder.
-func _write(line: Label, text: String) -> void:
-	_lines[line] = text
-	line.text = Controls.fill(text)
-
-
-func _refresh_keys(_settings: Dictionary) -> void:
-	for line: Label in _lines:
-		line.text = Controls.fill(_lines[line])
-
-
 func set_health(health: float, max_health: float) -> void:
-	_health_bar.max_value = max_health
-	_health_bar.value = health
+	_hero_bar.set_health(health, max_health)
+
+
+## Kleine Zeile auf der Dorf-Tafel, solange das Spiel nicht speichern kann.
+func show_unsaved(on: bool) -> void:
+	_village_panel.show_unsaved(on)
 
 
 func set_mining_progress(progress: float) -> void:
@@ -140,7 +130,7 @@ func show_hint(text: String, seconds: float = HINT_SECONDS) -> void:
 	if text.is_empty() or seconds == INF:
 		_standing_hint = text
 	var before: String = _hint.text
-	_write(_hint, text)
+	_hint.say(text)
 	# In den Bericht: jede Meldung einmal. Manche kommen in jedem Bild neu, der Bau-Hinweis (INF) ändert sich mit jedem Blick.
 	if not text.is_empty() and seconds < INF and (_hint.text != before or not _hint.visible):
 		Program.note(_hint.text)
@@ -154,43 +144,40 @@ func _say_hello() -> void:
 	if _hint.visible and _hint.text == hello:
 		if _hint_time_left < HELLO_SECONDS / 2.0:
 			hello = ""
-	elif _is_clear and _banner == null and not (_hint.visible or _level_label.visible or _raid_label.visible):
+	elif _is_clear and _banner == null and not (_hint.visible or _level_cloth.visible or _raid_cloth.visible):
 		show_hint(hello, HELLO_SECONDS)
 
 
-## Was ein offenes Fenster anschneidet, ist so lange unsichtbar: Sonst schauten halbe Buchstaben und Bilder dahinter hervor. Was frei daneben
-## steht, bleibt, und alles behält seinen Platz. Nicht mit modulate: Damit blenden sich manche Teile selbst aus.
+## Was ein offenes Fenster oder das Banner zum neuen Zeitalter anschneidet, ist so lange unsichtbar: Sonst schauten halbe Buchstaben und Bilder
+## dahinter hervor. Was frei daneben steht, bleibt, und alles behält seinen Platz. Nicht mit modulate: Damit blenden sich manche Teile selbst aus.
 func _clear_behind_windows() -> void:
 	var areas: Array[Rect2] = []
 	for frame: WindowFrame in get_tree().get_nodes_in_group(WindowFrame.GROUP):
 		if frame.is_visible_in_tree():
 			areas.append_array(frame.areas())
-	if _is_clear:
-		if areas.is_empty():
-			return
-		_point_at("")  # der Kasten zur Baukachel stünde sonst nach dem Schließen wieder da, auch wenn die Maus längst woanders ist
-	_is_clear = areas.is_empty()
-	var parts: Array[Node] = get_children().filter(func(child: Node) -> bool:  # die Warnung vor einem Angriff liegt über den Fenstern
-		return child is AgeBanner or child is Label and child != _raid_label)
-	for box: Container in [$TopLeft, $Bottom, _stock, _hotbar, _build_bar]:
-		parts.append_array(box.get_children())
-	for part: Control in parts:
-		if part not in [_stock, _hotbar, _build_bar]:  # dort zählt jedes Feld für sich
-			var place: Rect2 = _place_of(part)
-			_show_part(part, not areas.any(func(area: Rect2) -> bool: return area.intersects(place)))
-	_show_part(_build_bar, not train_window.visible)  # dem Gebäude-Fenster macht sie ganz Platz
+	var open: bool = not areas.is_empty()
+	if open and _is_clear:
+		_build_board.point_at("")  # der Kasten zur Baukachel stünde sonst nach dem Schließen wieder da, auch wenn die Maus längst woanders ist
+	_is_clear = not open
+	if _banner != null:
+		_show_part(_banner, not _is_touched(_banner, areas))
+		if _banner.visibility_layer > 0:
+			areas.append(_banner.get_global_rect())
+	_cloths.offset_top = 2.0 if _is_touched(_compass, areas) else CLOTHS_TOP  # zuerst: Davon hängt ab, was die Tücher berühren
+	for part: Control in _parts():
+		_show_part(part, not _is_touched(part, areas))
+	_show_part(_build_board, not (train_window.visible or _is_touched(_build_board, areas)))  # dem Gebäude-Fenster macht es ganz Platz
 
 
-## Wo dieser Teil wirklich etwas zeigt.
-func _place_of(part: Control) -> Rect2:
+## Alles, was für sich verschwindet, wenn ein Fenster davor liegt. Die Warnung vor einem Angriff gehört nicht dazu: Sie liegt über allem.
+func _parts() -> Array[Control]:
+	return [_village_panel, _compass, _foe_cloth, _portal_cloth, _level_cloth, _interact_hint, _hint, _build_board.about, _hero_bar.bars, _hero_bar.belt,
+		_hero_bar.portrait, _hero_bar.skills]
+
+
+static func _is_touched(part: Control, areas: Array[Rect2]) -> bool:
 	var place: Rect2 = part.get_global_rect()
-	if part in [_health_bar, _energy_bar] and _energy_bar.visible:  # nur zusammen: Einer allein sähe aus wie vergessen
-		return _health_bar.get_global_rect().merge(_energy_bar.get_global_rect())
-	if part is Label or part is HBoxContainer:  # über und unter der Schrift ist Luft
-		place = place.grow_individual(0.0, -4.0, 0.0, -4.0)
-	if part.get_parent() == _stock:  # hinter einer kurzen Zahl auch
-		place.size.x -= STOCK_COUNT_WIDTH - minf(STOCK_COUNT_WIDTH, (part.get_child(1) as Label).get_minimum_size().x)
-	return place
+	return areas.any(func(area: Rect2) -> bool: return area.intersects(place))
 
 
 ## Unsichtbar heißt auch: Klicks gehen hindurch.
@@ -200,9 +187,9 @@ func _show_part(part: Control, on: bool) -> void:
 
 
 ## Kleiner Hinweis unter dem Fadenkreuz, z. B. „E: Schmiede benutzen“; leer blendet ihn aus.
-## Eigenes Label, damit er „Ziel geschafft: …“ im normalen Hinweis nicht überschreibt.
+## Eigener Streifen, damit er „Ziel geschafft: …“ im normalen Hinweis nicht überschreibt.
 func show_interact_hint(text: String) -> void:
-	_write(_interact_hint, text)
+	_interact_hint.say(text)
 	_interact_hint.visible = not text.is_empty()
 
 
@@ -227,13 +214,12 @@ static func about_text(data: Dictionary, items: Dictionary, village: Village = n
 		"seconds": roundi(float(work.get("seconds", 0.0)))})
 
 
-## Kartenansicht: Fadenkreuz und Schnellleiste aus, Gebäude-Leiste an, Bedienung als Hinweis.
+## Kartenansicht: Fadenkreuz und die Figur aus, das Bau-Brett an, Bedienung als Hinweis.
 func set_map_mode(on: bool) -> void:
 	$Crosshair.visible = not on
-	_hotbar.visible = not on
-	_ammo_label.modulate.a = 0.0 if on else 1.0
-	_build_bar.visible = on
-	_refresh_build_bar()
+	_hero_bar.set_map_mode(on)
+	_build_board.visible = on
+	_build_board.refresh()
 	show_interact_hint("")
 	set_mining_progress(0.0)
 	set_attack_charge(1.0)
@@ -243,11 +229,9 @@ func set_map_mode(on: bool) -> void:
 
 func show_village(village: Village) -> void:
 	_village = village
-	_build_stock()
-	village.changed.connect(_refresh_village)
+	_village_panel.show_village(village, _items)
+	_build_board.show_village(village)
 	if village.research != null:
-		village.research.changed.connect(_refresh_village)
-		village.research.changed.connect(_rebuild_build_bar)
 		research_tree.setup(village, _inventory, _items)
 		magic_tree.setup(village, _inventory, _items)
 		village.research.milestone.connect(func(title: String, points: int) -> void:
@@ -265,8 +249,6 @@ func show_village(village: Village) -> void:
 	add_child(end_window)
 	pause_menu = PauseMenu.new()
 	add_child(pause_menu)
-	_refresh_village()
-	_rebuild_build_bar()
 
 
 ## Bild des Gebäudes, das dieses Fenster öffnet ("opens" in buildings.json), für den Fensterkopf.
@@ -277,28 +259,13 @@ func _picture_of(opens: String) -> Texture2D:
 	return null
 
 
-## Klasse der Figur: Zeile oben links, Fenster (Taste K), Meldung beim Aufstieg, Energie und die Fähigkeiten rechts neben
-## der Schnellleiste. Nach show_village aufrufen.
+## Klasse der Figur: Bild, Stufe, Energie und Fähigkeiten unten, Fenster (Taste K), Meldung beim Aufstieg. Nach show_village aufrufen.
 func show_hero(player: Player) -> void:
-	var hero: Hero = player.hero
-	if hero.class_id.is_empty():
+	if player.hero.class_id.is_empty():
 		return
-	_abilities = player.abilities
-	_energy_bar.visible = true
-	var gap := Control.new()
-	gap.custom_minimum_size.x = 16.0
-	_hotbar.add_child(gap)
-	for i: int in Hero.ABILITY_SLOTS:
-		var slot := AbilitySlot.new()
-		slot.setup(player, i + 1)
-		_hotbar.add_child(slot)
-	class_tree.setup(_village, _inventory, _items, hero)
-	_hero_label.visible = true
-	var show_status := func(_settings: Dictionary = {}) -> void: _hero_label.text = hero.status_text()
-	show_status.call()
-	hero.changed.connect(show_status)
-	Options.start(get_tree()).changed.connect(show_status)
-	hero.level_up.connect(_show_level_up, CONNECT_DEFERRED)  # erst am Ende des Bildes: Ein Aufstieg bringt oft eine Stufe mit, bevor sein Banner da ist
+	_hero_bar.show_hero(player)
+	class_tree.setup(_village, _inventory, _items, player.hero)
+	player.hero.level_up.connect(_show_level_up, CONNECT_DEFERRED)  # erst am Ende des Bildes: Ein Aufstieg bringt oft eine Stufe mit, bevor sein Banner da ist
 
 
 ## Kasten „Nächster Schritt“; ist die Einführung schon vorbei, kommt keiner. Nach show_village aufrufen.
@@ -314,31 +281,25 @@ func show_age(age: Dictionary) -> void:
 	_banner = AgeBanner.new(age)
 	add_child(_banner)
 	move_child(_banner, inventory_window.get_index())
-	var beside: Array[Label] = [_hero_label, _enemy_label, _find_label, _foe_portal_label]  # lang, wie sie sind, liefen sie sonst hinter das Tuch
-	for line: Label in beside:
-		line.modulate.a = 0.0
-	_banner.gone.connect(func() -> void:
-		_banner = null
-		for line: Label in beside:
-			line.modulate.a = 1.0)
+	_banner.gone.connect(func() -> void: _banner = null)
 
 
-## Eigene Zeile statt show_hint: ein Meilenstein bringt oft Meldung und Aufstieg im selben Augenblick. Sie stünde mitten auf dem Banner zum
+## Eigenes Tuch statt show_hint: ein Meilenstein bringt oft Meldung und Aufstieg im selben Augenblick. Es hinge mitten auf dem Banner zum
 ## neuen Zeitalter und wartet samt Ton, bis es weg ist.
 func _show_level_up(level: int) -> void:
 	if _banner != null:
 		_banner.gone.connect(func() -> void: _show_level_up(level))  # nicht mit bind: Eine zweite Stufe hielte Godot für dieselbe Verbindung
 		return
 	Sounds.ui("level_up")
-	_write(_level_label, GameData.say("Stufe %d erreicht! Neuer Klassenpunkt ({class_tree})") % level)
-	Program.note(_level_label.text)
-	_level_label.modulate.a = 1.0
-	_level_label.visible = true
+	_level_cloth.say(GameData.say("Stufe %d erreicht! Neuer Klassenpunkt ({class_tree})") % level)
+	Program.note(_level_cloth.text)
+	_level_cloth.modulate.a = 1.0
+	_level_cloth.visible = true
 	if _level_fade != null:
 		_level_fade.kill()
 	_level_fade = create_tween()
-	_level_fade.tween_property(_level_label, "modulate:a", 0.0, 1.0).set_delay(5.0)
-	_level_fade.tween_callback(_level_label.hide)
+	_level_fade.tween_property(_level_cloth, "modulate:a", 0.0, 1.0).set_delay(LEVEL_SECONDS)
+	_level_fade.tween_callback(_level_cloth.hide)
 
 
 ## Gebäude, die gerade gebaut werden dürfen (Zeitalter und Forschung), in der Reihenfolge von buildings.json.
@@ -350,94 +311,6 @@ static func buildable_ids(buildings: Dictionary, research: Research) -> Array[St
 	return ids
 
 
-## Eine Kachel je baubarem Gebäude; neu nur, wenn sich die Auswahl ändert (z. B. nach dem Aufstieg).
-func _rebuild_build_bar() -> void:
-	var ids: Array[String] = buildable_ids(_buildings, _village.research if _village != null else null)
-	if ids == _tiles.keys():
-		return
-	for tile: PictureButton in _tiles.values():
-		tile.queue_free()
-	_tiles.clear()
-	for building_id: String in ids:
-		var data: Dictionary = _buildings[building_id]
-		var tile := PictureButton.new(ItemSlot.icon_of(data), String(data.get("name", "?")), TILE, TILE_PICTURE)
-		tile.mouse_entered.connect(_point_at.bind(building_id))
-		tile.mouse_exited.connect(_point_at.bind(""))
-		tile.pressed.connect(func() -> void: building_chosen.emit(building_id))
-		_build_bar.add_child(tile)
-		_tiles[building_id] = tile
-	_point_at("")
-	_refresh_build_bar()
-
-
-## Preise in der Leiste und der Kasten darüber. Was fehlt, ist auf der Kachel nur orange, im Kasten steht es auch in Worten.
-func _refresh_build_bar() -> void:
-	if not _build_bar.visible or _village == null:
-		return
-	# Mehr als eine Reihe: alle gleich lang, sonst stünde die zwölfte Kachel allein.
-	var gap: int = _build_bar.get_theme_constant("h_separation")
-	var fit: int = int((get_viewport().get_visible_rect().size.x + gap) / (TILE.x + gap))
-	var row: int = ceili(_tiles.size() / maxf(1.0, ceilf(_tiles.size() / float(fit))))
-	_build_bar.custom_minimum_size.x = row * (TILE.x + gap) - gap
-	var have: Callable = CostRow.stock_of(_village, _inventory)
-	for building_id: String in _tiles:
-		var full: String = BuildMode.limit_problem(building_id, _buildings[building_id], _village)
-		_tiles[building_id].set_state(PictureButton.State.OPEN if full.is_empty() else PictureButton.State.LOCKED, false)
-		_tiles[building_id].show_cost(_buildings[building_id].get("cost", {}), have)
-		if not full.is_empty():
-			_tiles[building_id].show_note(full.get_slice(" (", 0))  # „Kein Platz“; wie viele es sind und was hilft, steht im Kasten
-	if not _pointed.is_empty():
-		var cost: Dictionary = _buildings[_pointed].get("cost", {})
-		var lacking: Dictionary = _village.missing(cost, _inventory)
-		var full: String = BuildMode.limit_problem(_pointed, _buildings[_pointed], _village)
-		_about_cost.show_cost(cost, have)
-		_about_cost.visible = full.is_empty()
-		($Bottom/About/Lines/Missing as Label).text = BuildMode.missing_text(lacking, _items) if full.is_empty() else full
-		$Bottom/About/Lines/Missing.visible = not (full.is_empty() and lacking.is_empty())
-
-
-## Eigener Kasten statt tooltip_text: Godots Hinweis-Kästchen verdeckt die Meldungen unten, und Esc schließt erst nur das Kästchen.
-func _point_at(building_id: String) -> void:
-	_pointed = building_id
-	_about.visible = not building_id.is_empty()
-	if _about.visible:
-		($Bottom/About/Lines/Head/Name as Label).text = String(_buildings[building_id].get("name", "?"))
-		($Bottom/About/Lines/Text as Label).text = Controls.fill(about_text(_buildings[building_id], _items, _village))
-		_refresh_build_bar()
-
-
-## Alle Gegenstände auf einmal, in der Reihenfolge von items.json: So behält jeder Rohstoff seine Stelle. Sichtbar ist nur, was da ist.
-func _build_stock() -> void:
-	for item_id: String in _items:
-		var entry := HBoxContainer.new()
-		entry.mouse_filter = Control.MOUSE_FILTER_IGNORE  # sonst wählt man darunter in der Karte nichts aus
-		entry.add_theme_constant_override("separation", 3)
-		var icon := TextureRect.new()
-		icon.texture = ItemSlot.icon_of(_items[item_id])
-		icon.custom_minimum_size = Vector2(STOCK_ICON, STOCK_ICON)
-		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		entry.add_child(icon)
-		var count := Label.new()
-		count.custom_minimum_size.x = STOCK_COUNT_WIDTH
-		count.theme_type_variation = &"HudLabel"
-		entry.add_child(count)
-		_stock_counts[item_id] = count
-		_stock.add_child(entry)
-
-
-## Leute als Text, z. B. „Leute 4/9“; wer noch keinen Platz hat, steht dahinter: „Leute 4/4 (2 warten auf eine Hütte)“.
-static func people_text(village: Village) -> String:
-	var waiting: int = village.waiting_units()
-	var text: String = GameData.say("Leute %d/%d") % [village.head_count(), village.unit_capacity()]
-	if waiting == 0:
-		return text
-	if village.can_grow():
-		return text + GameData.say(" (%d wartet auf eine Hütte)" if waiting == 1 else " (%d warten auf eine Hütte)") % waiting
-	return text + GameData.say(" (%d wartet auf Platz)" if waiting == 1 else " (%d warten auf Platz)") % waiting
-
-
 func _process(delta: float) -> void:
 	if _hint_time_left > 0.0 and _hint.visibility_layer > 0:  # hinter einem Fenster wartet die Meldung, bis man sie lesen kann
 		_hint_time_left -= delta
@@ -446,103 +319,77 @@ func _process(delta: float) -> void:
 			show_hint(_standing_hint, INF)
 	if not hello.is_empty():
 		_say_hello()
-	if _abilities != null:
-		_energy_bar.max_value = _abilities.max_energy
-		_energy_bar.value = _abilities.energy
 	var camera: Camera3D = get_viewport().get_camera_3d()
-	var enemy: Building = null if _village == null or _village.enemies.is_empty() else _village.enemies[0].main_building
-	if enemy == null and _village != null and not _village.enemies.is_empty() and not _village.enemies[0].buildings.is_empty():
-		enemy = _village.enemies[0].buildings[0]  # kein Lager mehr, aber es steht noch etwas (Ziel „alle Gebäude“)
-	_enemy_label.visible = camera != null and is_instance_valid(enemy)
-	if camera == null:
-		return
-	var here: Vector3 = camera.get_parent_node_3d().global_position  # bei der Figur; in der Karte die Bildmitte
-	if _enemy_label.visible:
-		var beaten: bool = _village.enemies[0].leader == null and _village.counts.has("leader")  # ohne Lager und nach dem Sieg geht er von selbst
-		_enemy_label.text = _village.enemies[0].name + ": " + direction_text(here, -camera.global_basis.z, enemy.global_position) + (GameData.say(" · Anführer besiegt") if beaten else "")
+	if camera != null:
+		_look_around(camera.get_parent_node_3d().global_position, -camera.global_basis.z)  # bei der Figur; in der Karte die Bildmitte
+
+
+## Kompass und Tücher. Beides sagt dasselbe: Das Tuch, was los ist, der Kompass, wo.
+func _look_around(here: Vector3, forward: Vector3) -> void:
+	var marks: Array[Dictionary] = []
+	var foe: Village = null if _village == null or _village.enemies.is_empty() else _village.enemies[0]
+	if foe != null:
+		_warn_of_raid(foe.raid, here)
+		if _raid_cloth.visible:
+			marks.append({"name": GameData.say("Angriff"), "at": _nearest_raider(foe.raid, here).global_position, "picture": preload("res://assets/ui/raid.png")})
+	marks.append_array(_show_portals(foe))
+	var home: Building = _home_of(foe)
+	if home != null:
+		var beaten: bool = foe.leader == null and _village.counts.has("leader")  # ohne Lager und nach dem Sieg geht er von selbst
+		marks.append({"name": foe.name + (GameData.say(" · Anführer besiegt") if beaten else ""), "at": home.global_position, "picture": Compass.FLAG,
+			"cloth": foe.cloth, "done": beaten})
 	var find: Building = null if finds == null else finds.nearest(here)
-	_find_label.visible = find != null
 	if find != null:
-		_find_label.text = "%s: %s" % [find.data["name"], direction_text(here, -camera.global_basis.z, find.global_position)]
-	_show_portals(here, -camera.global_basis.z)
-	if _village != null and not _village.enemies.is_empty():
-		_warn_of_raid(_village.enemies[0].raid, here, -camera.global_basis.z)
+		marks.append({"name": find.data["name"], "at": find.global_position, "picture": preload("res://assets/ui/chest.png")})
+	_compass.marks = marks
+	_compass.show_from(here, forward)
 
 
-## Steht da, solange Angreifer unterwegs sind: wie viele noch leben und wo der nächste ist. Die Alarmglocke läutet nur,
-## wenn die Warnung erscheint (auch nach dem Laden mitten in einem Angriff).
-func _warn_of_raid(raid: Array[Node3D], from: Vector3, forward: Vector3) -> void:
-	var raiders: Array[Node3D] = raid.filter(func(soldier: Variant) -> bool: return Combat.is_alive(soldier))
-	if not raiders.is_empty():
-		_raid_label.text = GameData.say("Angriff! %d %s, %s") % [raiders.size(), GameData.say("Soldat" if raiders.size() == 1 else "Soldaten"),
-			direction_text(from, forward, Combat.nearest(raiders, from, INF).global_position)]
-		if not _raid_label.visible:
+## Das Hauptlager; steht keins mehr, irgendein Gebäude (Ziel „alle Gebäude“); null = nichts mehr da.
+static func _home_of(village: Village) -> Building:
+	if village == null:
+		return null
+	if is_instance_valid(village.main_building):
+		return village.main_building
+	return null if village.buildings.is_empty() else village.buildings[0] as Building
+
+
+static func _nearest_raider(raid: Array[Node3D], from: Vector3) -> Node3D:
+	return Combat.nearest(raid.filter(func(soldier: Variant) -> bool: return Combat.is_alive(soldier)), from, INF)
+
+
+## Hängt da, solange Angreifer unterwegs sind: wie viele noch leben und wie weit der nächste weg ist. Die Alarmglocke läutet nur,
+## wenn das Tuch erscheint (auch nach dem Laden mitten in einem Angriff).
+func _warn_of_raid(raid: Array[Node3D], from: Vector3) -> void:
+	var count: int = raid.filter(func(soldier: Variant) -> bool: return Combat.is_alive(soldier)).size()
+	if count > 0:
+		var offset: Vector3 = _nearest_raider(raid, from).global_position - from
+		var blocks: int = roundi(Vector2(offset.x, offset.z).length())
+		_raid_cloth.say(GameData.say("Angriff! %d %s") % [count, GameData.say("Soldat" if count == 1 else "Soldaten")],
+			"%d %s" % [blocks, GameData.say("Block" if blocks == 1 else "Blöcke")])
+		if not _raid_cloth.visible:
 			Sounds.ui("raid")
-			Program.note(_raid_label.text)
-	_raid_label.visible = not raiders.is_empty()
+			Program.note("%s, %s" % [_raid_cloth.text, _raid_cloth.number.text])
+	_raid_cloth.visible = count > 0
 
 
-## Steht da, solange die Uhr eines Portals läuft; beim Gegner läutet dazu die Alarmglocke, auch nach dem Laden. Der Name des Volkes in Klammern
-## passt in der Einzahl wie in der Mehrzahl.
-func _show_portals(from: Vector3, forward: Vector3) -> void:
-	var own: Portal = Portal.running(_village)
-	var foe: Portal = null if _village == null or _village.enemies.is_empty() else Portal.running(_village.enemies[0])
-	if foe != null and not _foe_portal_label.visible:
+## Hängt da, solange die Uhr eines Portals läuft; beim Gegner läutet dazu die Alarmglocke, auch nach dem Laden. Der Name des Volkes in Klammern
+## passt in der Einzahl wie in der Mehrzahl. Ergebnis: ihre Zeichen für den Kompass.
+func _show_portals(foe: Village) -> Array[Dictionary]:
+	var marks: Array[Dictionary] = []
+	var portals: Array[Portal] = [null if foe == null else Portal.running(foe), null if _village == null else Portal.running(_village)]
+	if portals[0] != null and not _foe_cloth.visible:
 		Sounds.ui("raid")
-	_show_clock(_portal_label, own, GameData.say("Portal: %s"), CLOCK_GROWS[0])
-	_show_clock(_foe_portal_label, foe, "" if foe == null else GameData.say("Portal (%s): %s · %s") % [_village.enemies[0].name, "%s",
-		direction_text(from, forward, foe.building.global_position)], CLOCK_GROWS[1])
-
-
-## In den letzten Sekunden wird die Zeile größer, statt zu blinken.
-func _show_clock(label: Label, portal: Portal, text: String, grows: int) -> void:
-	label.visible = portal != null
-	if portal == null:
-		return
-	label.text = text % Portal.clock(portal.left)
-	var size: int = roundi(lerpf(CLOCK_SIZE, grows, Portal.close(portal.left)))
-	if label.get_theme_font_size(&"font_size") != size:
-		label.add_theme_font_size_override(&"font_size", size)
-
-
-## Entfernung und Richtung relativ zur Blickrichtung, z. B. „152 Blöcke, rechts vorne“.
-static func direction_text(from: Vector3, forward: Vector3, to: Vector3) -> String:
-	const SIDES: Array[String] = ["vorne", "rechts vorne", "rechts", "rechts hinten", "hinten", "links hinten", "links", "links vorne"]
-	var offset := Vector2(to.x - from.x, to.z - from.z)
-	var angle: float = Vector2(forward.x, forward.z).angle_to(offset)
-	var blocks: int = roundi(offset.length())
-	return "%d %s, %s" % [blocks, GameData.say("Block" if blocks == 1 else "Blöcke"),
-		GameData.say(SIDES[posmod(roundi(angle / (PI / 4.0)), 8)])]
-
-
-func _refresh_village() -> void:
-	var research: Research = _village.research
-	_village_label.text = people_text(_village)
-	if research != null:
-		_age_label.text = research.age_name(research.age) + " ·"
-		_village_label.text = "%d · %s" % [floori(research.points), _village_label.text]
-	var kinds: int = 0
-	for item_id: String in _stock_counts:
-		var amount: int = _village.get_stock(item_id)
-		_stock_counts[item_id].text = str(amount)
-		(_stock_counts[item_id].get_parent() as Control).visible = amount > 0
-		kinds += int(amount > 0)
-	# Zwei Reihen. Reichten sie bis hinter den Kasten „Nächster Schritt“, werden es mehr.
-	var room: float = get_viewport().get_visible_rect().size.x - GuideCard.MARGIN - GuideCard.AREA.x - WindowFrame.GAP - _stock.global_position.x
-	_stock.columns = clampi(ceili(kinds / 2.0), STOCK_COLUMNS, int(room / STOCK_ENTRY))
-	_refresh_build_bar()
-
-
-## Munition der Waffe in der Hand, z. B. „Kugeln: 34“; "" ohne Schusswaffe.
-static func ammo_text(inventory: Inventory, items: Dictionary) -> String:
-	var ammo: String = String(Equipment.ranged_of(inventory.get_selected(), items).get("ammo", ""))
-	return "" if ammo.is_empty() else "%s: %d" % [String(items.get(ammo, {}).get("name", ammo)), inventory.count(ammo)]
-
-
-func _refresh() -> void:
-	_ammo_label.text = ammo_text(_inventory, _items)
-	_ammo_label.visible = not _ammo_label.text.is_empty()
-	for i: int in _slots.size():
-		_slots[i].show_slot(_inventory.get_slot(i), _items, _enchantments)
-		_slots[i].set_highlighted(i == _inventory.selected)
-	_refresh_build_bar()
+	for i: int in 2:
+		var portal: Portal = portals[i]
+		var cloth: WarningCloth = [_foe_cloth, _portal_cloth][i]
+		cloth.visible = portal != null
+		if portal == null:
+			continue
+		cloth.say("Portal" if i == 1 else GameData.say("Portal (%s)") % foe.name, Portal.clock(portal.left))
+		var font_size: int = roundi(lerpf(CLOCK_SIZE, CLOCK_GROWS[1 - i], Portal.close(portal.left)))  # zum Schluss wächst sie, statt zu blinken
+		if cloth.number.get_theme_font_size(&"font_size") != font_size:
+			cloth.number.add_theme_font_size_override(&"font_size", font_size)
+		var mark: Dictionary = {"name": GameData.say("Portal"), "at": portal.building.global_position, "picture": preload("res://assets/icons/buildings/great_portal.png")}
+		marks.append(mark if i == 1 else mark.merged({"cloth": foe.cloth}))
+	return marks

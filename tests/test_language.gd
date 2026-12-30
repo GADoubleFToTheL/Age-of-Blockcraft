@@ -191,7 +191,7 @@ func test_no_text_in_the_game_slips_past_the_table() -> void:
 	var units: Dictionary = world._units_data
 	var recipes: Dictionary = GameData.load_json(GameData.RECIPES_PATH)
 	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)
-	var said: Array = [village.room_problem(), Hud.people_text(village), TrainWindow.queue_text(["gatherer", "clubman", "clubman"] as Array[String], 7.0, units)]
+	var said: Array = [village.room_problem(), VillagePanel.waiting_text(village), TrainWindow.queue_text(["gatherer", "clubman", "clubman"] as Array[String], 7.0, units)]
 	for id: String in items:
 		var one: Dictionary = {"item": id, "count": 1}
 		said.append(ItemSlot.tooltip(one, items, player._enchantments))
@@ -219,7 +219,7 @@ func test_no_text_in_the_game_slips_past_the_table() -> void:
 		var hero := Hero.new(classes, class_id, items)
 		for experience: float in [0.0, 400.0, 1e6]:
 			hero.gain("milestone", experience)
-			said.append_array([hero.status_text(), hero.advance_problem(village, bag), hero.respec_problem(village, bag)])
+			said.append_array([hero.advance_problem(village, bag), hero.respec_problem(village, bag)])
 		for id: String in hero.get_techs():
 			said.append_array([hero.description(id), hero.research_problem(id, village, bag)])
 	for i: int in world._guide.steps.size() + 1:
@@ -256,10 +256,11 @@ func test_no_text_in_the_game_slips_past_the_table() -> void:
 		said.append(player.abilities.use(slot))
 	assert_int(said.size()).is_greater(900)
 	assert_array(said.map(func(text: String) -> String: return Pseudo.leak(GameData.say(Controls.fill(text)))).filter(func(text: String) -> bool: return not text.is_empty())).is_empty()
-	for i: int in 9:  # die acht Richtungen und genau darauf
-		var there: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, i * PI / 4.0) * (i % 2 + 1)
-		assert_str(Pseudo.leak(Hud.direction_text(Vector3.ZERO, Vector3.FORWARD, there))).is_empty()
-	hud._warn_of_raid([world._add_unit(world._ai.village, "clubman", "", Vector3(9.0, 90.0, 9.0))], Vector3.ZERO, Vector3.FORWARD)
+	for amount: int in [1, 2]:
+		hud._warn_of_raid([world._add_unit(world._ai.village, "clubman", "", Vector3(amount, 90.0, 0.0))], Vector3.ZERO)
+		assert_str(Pseudo.leak(hud._raid_cloth.number.text)).is_empty()
+	for mark: Dictionary in hud._compass.marks:
+		assert_str(Pseudo.leak(mark["name"])).is_empty()
 	hud._show_level_up(3)
 	hud.show_age(GameData.load_json(GameData.AGES_PATH)["bronze_age"])
 	hud.show_interact_hint(GameData.say("{interact}: %s benutzen") % buildings["workbench"]["name"])

@@ -4,6 +4,7 @@ extends PanelContainer
 ## Energie nicht reicht; der Rand leuchtet, solange sie wirkt.
 
 const ICON_DIR: String = "res://assets/abilities/"  ## Bild: "icon" der Fähigkeit in data/classes.json, ohne .png
+const CORNER := Vector2(6, 8)  ## so weit hängt die Taste aus dem Feld
 
 var _player: Player
 var _id: String
@@ -43,15 +44,21 @@ func setup(player: Player, slot: int) -> void:
 	_wait.add_theme_stylebox_override("fill", curtain)
 	_seconds.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_seconds.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_key.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-	_key.size_flags_vertical = Control.SIZE_FILL  # sonst säße der Buchstabe in der Mitte
-	for child: Control in [_icon, _wait, _glow, _seconds, _key]:
+	_seconds.theme_type_variation = &"HudLabel"  # sie liegen auf dem Bild
+	_seconds.add_theme_font_size_override("font_size", 22)
+	_key.theme_type_variation = &"KeyCap"
+	_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_key.custom_minimum_size.x = KeyText.CAP
+	var corner := Control.new()  # die Kappe hängt über die Ecke hinaus, so bleibt vom Bild mehr zu sehen
+	corner.add_child(_key)
+	for child: Control in [_icon, _wait, _glow, _seconds, corner]:
 		child.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(child)
-	for label: Label in [_seconds, _key]:
-		label.theme_type_variation = &"HudLabel"  # beide liegen auf dem Bild
-	_seconds.add_theme_font_size_override("font_size", 22)
+	_key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_key.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_key.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_key.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	_key.position += CORNER
 	player.hero.changed.connect(_read_cost)
 	_read_cost()
 

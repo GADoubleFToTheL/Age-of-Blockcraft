@@ -54,17 +54,20 @@ static func name_of(code: int, form: String = "name") -> String:
 
 
 ## Setzt Tasten in einen Text ein: {interact} wird zu dem, was auf der Taste für „Benutzen“ steht. Andere Platzhalter bleiben stehen.
-static func fill(text: String) -> String:
+## Mit mark steht jede Taste zwischen Marken, samt ihrem Bild aus "pictures": So findet KeyText sie wieder und zeichnet sie.
+static func fill(text: String, mark: bool = false) -> String:
 	if not text.contains("{"):
 		return text
 	text = GameData.say(text)
+	var put := func(key: String, label: String) -> String:
+		return "\uE000%s\uE001%s\uE002" % [_read("pictures").get(key, ""), label] if mark else label
 	for action: String in actions():
 		var gap: String = "{%s}" % action
 		if text.contains(gap):
-			text = text.replace(gap, text_of(action))
+			text = text.replace(gap, put.call("" if actions()[action].has("text") else "Mouse %d" % code_of(action), text_of(action)))
 	for keys: String in _read("together"):  # „Mausrad hoch/Mausrad runter“ heißt einfach „Mausrad“
-		var names: Array = Array(keys.split("/")).map(func(key: String) -> String: return _read("keys")[key]["name"])
-		text = text.replace("/".join(names), _read("together")[keys])
+		var names: Array = Array(keys.split("/")).map(func(key: String) -> String: return put.call(key, _read("keys")[key]["name"]))
+		text = text.replace("/".join(names), put.call(keys, _read("together")[keys]))
 	return text
 
 

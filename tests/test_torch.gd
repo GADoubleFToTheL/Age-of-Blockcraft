@@ -188,7 +188,7 @@ func test_a_house_wall_carries_no_torch() -> void:
 	_world._player.inventory.remove_item("torch", 1)
 	assert_str(_place("stone")).is_equal("Hier steht schon etwas")  # ein Block genauso wenig
 	_world._player.inventory.remove_item("stone", 1)
-	var label: Label = _world._player._hud._interact_hint
+	var label: HintBand = _world._player._hud._interact_hint
 	_world._player._interaction._set_usable(house)
 	assert_array([label.visible, label.text]).is_equal([true, "E: Werkbank benutzen"])
 	_world._village.buildings.erase(house)
@@ -405,9 +405,9 @@ func test_digging_below_brings_the_torch_back() -> void:
 ## Der Hinweis am Abend kommt einmal je Spielstart, und nur, solange keine Fackel steht.
 func test_the_evening_tells_about_torches() -> void:
 	var research: Research = _world._village.research
-	var hint: Label = _world._player._hud._hint
+	var hint: HintBand = _world._player._hud._hint
 	var evening := func() -> String:
-		hint.text = ""
+		hint.say("")
 		for time: float in [0.6, 0.7, 0.86]:
 			_world._daylight.hold(time)
 			_world._process(0.0)
@@ -421,7 +421,7 @@ func test_the_evening_tells_about_torches() -> void:
 	_world._daylight.hold(0.6)
 	_world._process(0.0)
 	for step: Array in [[0.7, true, ""], [0.72, false, "Es wird dunkel. Fackeln brauchen die Forschung „Feuer“. Freie Leute bleiben nachts lieber nahe am Lager."]]:  # der Bau-Hinweis geht vor, dann kommt er nach
-		hint.text = ""
+		hint.say("")
 		_world._player._build_mode.active = step[1]
 		_world._daylight.hold(step[0])
 		_world._process(0.0)
