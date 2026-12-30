@@ -2,12 +2,13 @@ class Driver extends "res://_schau/helfer.gd":
 	## Erkennt man die Gegner-Völker am Umriss? Alle drei Dörfer nebeneinander, die Leute davor. ZEITEN="Mittag Nacht", BLICKE (sonst alle): leute = die Reihe
 	## nah, dorf = aus der Figur, karte = aus der Karte, schatten = schwarz auf hell, damit nur der Umriss zählt, bau = Baustellen, fall = Einsturz, kampf = Schlag, Schuss, Lauf und Tod, anzeige = ihr Zeichen im HUD.
 	## OHNE=1 lässt die Teile und Zeichen weg: so sieht ein Volk ohne "people", "houses" und "icon" in data/ai.json aus. EXTRA="--fixed-fps 60" für den Einsturz.
-	const HOUSES: Array = [["castle", -7, -12], ["storehouse", 2, -11], ["hut", -6, -4], ["barracks", 2, -5]]  # Haus, Ecke x, z
+	const HOUSES: Array = [["castle", -6, -12], ["barracks", 2, -11], ["hut", -9, -4], ["storehouse", 5, -4]]  # Haus, Ecke x, z: versetzt, von vorn verdeckt keines ein anderes
 	const PEOPLE: Array = ["gatherer", "clubman", "slinger", "spearman", "swordsman", "archer", "knight", "crossbowman", "pistoleer", "leader"]
 	const POSES: Array = [["interact-right", 0.2], ["attack-melee-right", 0.1], ["fall", 0.0], ["attack-melee-right", 0.25], ["attack-melee-right", 0.33], ["holding-right-shoot", 0.1], ["walk", 0.2], ["holding-right", 0.0], ["die", 9.0], ["slump", 9.0]]  # zu PEOPLE, mit Sekunde
-	const APART: float = 17.0
-	const VILLAGE_FROM := Vector3(-0.6, 3.4, 8.6)
-	const VILLAGE_TO := Vector3(-0.3, 3.3, -5.0)
+	const APART: float = 20.0
+	const VILLAGE_FROM := Vector3(-0.3, 3.2, 13.6)
+	const VILLAGE_TO := Vector3(-0.3, 4.6, -6.0)
+	const VILLAGE_FOV: float = 40.0
 	var _w: Node
 	var _cam: Camera3D
 	var _ground: Vector3
@@ -24,11 +25,12 @@ class Driver extends "res://_schau/helfer.gd":
 		_cam.fov = fov; _cam.look_at_from_position(from, to); _cam.current = true; get_tree().root.disable_3d = false; await _f(6)
 		_photo(3).save_png("res://%s.png" % name); get_tree().root.disable_3d = true; print("* ", name)
 	func _row(name: String) -> void:
-		for i: int in _sides.size(): var x: float = APART * (i - 1); await _pic(name % _id(i), _ground + Vector3(x, 1.6, 13.8), _ground + Vector3(x, 2.0, 2.0), 32.0)
-	func _village(name: String, alone: bool = false) -> void:
+		for i: int in _sides.size(): var x: float = APART * (i - 1); await _pic(name % _id(i), _ground + Vector3(x, 1.6, 13.8), _ground + Vector3(x, 2.0, 2.0), 34.0)
+	func _village(name: String) -> void:
 		for i: int in _sides.size():
-			for house: Building in _ready_houses(): house.visible = not alone or house.village == _sides[i]
-			var x: float = APART * (i - 1); await _pic(name % _id(i), _ground + VILLAGE_FROM + Vector3(x, 0, 0), _ground + VILLAGE_TO + Vector3(x, 0, 0), 62.0)
+			for house: Building in _ready_houses(): house.visible = house.village == _sides[i]
+			var x: float = APART * (i - 1); await _pic(name % _id(i), _ground + VILLAGE_FROM + Vector3(x, 0, 0), _ground + VILLAGE_TO + Vector3(x, 0, 0), VILLAGE_FOV)
+		for house: Building in _ready_houses(): house.visible = true
 	func _map(name: String, zooms: Array) -> void:
 		var normal: Environment = _cam.environment
 		if normal == null: _cam.environment = MapView.own_haze((_w.get_node("WorldEnvironment") as WorldEnvironment).environment)  # die Karte zeigt keinen Dunst
@@ -73,7 +75,7 @@ class Driver extends "res://_schau/helfer.gd":
 				for unit: Node3D in people: unit.visible = false  # sie stünden davor
 				await _village("dorf_%s_" + time["name"])
 				for unit: Node3D in people: unit.visible = true
-			if _wants("karte"): await _map("karte_%d_" + time["name"], [18.0, 35.0])
+			if _wants("karte"): await _map("karte_%d_" + time["name"], [24.0, 35.0])
 		if _wants("kampf"):
 			for k: int in people.size(): var player_: AnimationPlayer = people[k]._figure._animations; player_.play(POSES[k % 10][0], 0.0); player_.seek(minf(POSES[k % 10][1], player_.current_animation_length), true)
 			await _row("kampf_%s")
@@ -93,16 +95,16 @@ class Driver extends "res://_schau/helfer.gd":
 			await _pic("schatten_leute", _ground + Vector3(0, 1.4, 62.0), _ground + Vector3(0, 1.3, 2.0), 10.0); await _map("schatten_karte_leute_%d", [22.0])
 			for house: Node3D in _ready_houses(): house.visible = true
 			for unit: Node3D in people: unit.visible = false
-			await _village("schatten_dorf_%s", true)
-			for house: Node3D in _ready_houses(): house.visible = true
+			await _village("schatten_dorf_%s")
 			await _map("schatten_karte_dorf_%d", [26.0])
 			for mesh: MeshInstance3D in before: mesh.material_override = before[mesh][0]; mesh.visible = before[mesh][1]
 			_cam.environment = null; _w._terrain.visible = true; ground.queue_free()
 		if _wants("anzeige"):
 			for layer: Node in layers: layer.visible = true
 			for k: int in people.size(): people[k].visible = true; people[k].position = _ground + Vector3(APART * (k / 10 - 1) + (k % 10 - 4.5) * 1.15, 0, 2.0 + 0.5 * (k % 2)); people[k].reset_physics_interpolation()
-			player.global_position = _ground + Vector3(0, 0.1, 12.0); player.rotation.y = 0.0
+			player.rotation.y = 0.0
 			for i: int in 3:
+				player.global_position = _ground + Vector3(APART * (i - 1), 0.1, 12.0); player.reset_physics_interpolation()
 				var enemies: Array[Village] = [_sides[i]]; _w._village.enemies = enemies; var raid: Array[Node3D] = [people[10 * i + 1], people[10 * i + 3]]; _sides[i].raid = raid
 				player._hud.show_hint(GameData.load_json(GameData.AI_PATH)["nations"][_id(i)]["hello"], 60.0, _sides[i].icon); player._camera.current = true; get_tree().root.disable_3d = false; await _sec(2.0); await _f(6)
 				_photo(3).save_png("res://anzeige_%s.png" % _id(i)); print("* anzeige ", _id(i))
@@ -119,7 +121,7 @@ class Driver extends "res://_schau/helfer.gd":
 		if _wants("fall"):
 			await _build(1.0); _w._daylight.hold(0.35); get_tree().root.disable_3d = false; await _f(3); _blind()
 			for i: int in 3:
-				var x: float = APART * (i - 1); _cam.fov = 62.0; _cam.look_at_from_position(_ground + VILLAGE_FROM + Vector3(x, 0, 0), _ground + VILLAGE_TO + Vector3(x, 0, 0)); _cam.current = true; _photo(3)
+				var x: float = APART * (i - 1); _cam.fov = VILLAGE_FOV; _cam.look_at_from_position(_ground + VILLAGE_FROM + Vector3(x, 0, 0), _ground + VILLAGE_TO + Vector3(x, 0, 0)); _cam.current = true; _photo(3)
 				var images: Array = await _film([0, 8, 16, 24, 32, 44], func() -> void:
 					for house: Building in _sides[i].buildings.duplicate(): house.take_damage(99999.0))
 				_sheet("fall_%s" % _id(i), images, 3, 0.5)
