@@ -250,6 +250,7 @@ func test_fill_puts_the_keys_in() -> void:
 func test_drawn_keys_are_cut_out_of_the_text() -> void:
 	for case: Array in [["{interact}: öffnen", [["", "E"], " öffnen"]], ["Klassenpunkt ({class_tree})", ["Klassenpunkt ", ["", "K"]]],
 			["Baue etwas [{build}].", ["Baue etwas ", ["", "B"], "."]], ["{move_forward}/{move_left}: gehen", [["", "W"], ["", "A"], " gehen"]],
+			["Lauf mit [{move_forward}] [{move_left}].", ["Lauf mit ", ["", "W"], ["", "A"], "."]],
 			["{map_zoom_in}/{map_zoom_out}: zoomen", [["mouse_wheel", "Mausrad"], " zoomen"]], ["{mine}: schlagen", [["mouse_left", "Linke Maustaste"], " schlagen"]],
 			["Nichts (gar nichts): hier", ["Nichts (gar nichts): hier"]]]:
 		var pieces: Array = KeyText.pieces(Controls.fill(case[0], true)).map(func(piece: Variant) -> Variant: return piece if piece is String else Array(piece))
@@ -258,6 +259,11 @@ func test_drawn_keys_are_cut_out_of_the_text() -> void:
 	add_child(words)
 	words.say("Gebaut mit [{build}]\nund weiter")  # Meldungen der Welt brechen manchmal selbst um
 	assert_int(words._lines.get_line_count()).is_equal(2)
+	words.centered = true
+	words.max_width = 400.0
+	words.say("Ein Hinweis, der nur um ein einziges kurzes Wort zu lang ist für eine Zeile")
+	assert_int(words._lines.get_line_count()).is_equal(2)
+	assert_float(words._lines.get_line_width(1)).is_greater(words._lines.get_line_width(0) * 0.6)  # die Zeilen sind etwa gleich lang
 
 
 ## Mitten im Spiel umgelegt: Die neue Taste wirkt, die alte nicht, und alles, was gerade dasteht oder danach aufgeht, nennt die neue.

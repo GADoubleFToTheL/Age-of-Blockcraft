@@ -8,8 +8,9 @@ const EXTENT := Vector2(540, 50)  ## die Enden laufen aus, gut zu sehen sind run
 const BESIDE: float = VillagePanel.WIDTH + 20.0  ## so viel bleibt links für die Dorf-Tafel frei und rechts genauso viel
 const VIEW: float = PI / 2.0  ## so weit nach links und rechts reicht der Streifen
 const EDGE: float = 64.0  ## so weit vom Rand entfernt klebt das erste Zeichen
-const BETWEEN: float = 48.0  ## … und so weit vom ersten das nächste: Dazwischen passt sein Pfeil
 const SIGN: float = 28.0
+const BESIDE_IT: float = SIGN + 4.0  ## so weit rückt ein Zeichen von einem wichtigeren weg …
+const WITH_ARROW: float = 48.0  ## … und so weit am Rand: Dazwischen passt sein Pfeil
 const MIDDLE: float = 26.0  ## so nah an der Mitte sieht man etwas an
 const FLAG: Texture2D = preload("res://assets/ui/flag.png")
 const CLOTH: Texture2D = preload("res://assets/ui/flag_cloth.png")
@@ -58,22 +59,34 @@ func distance(mark: Dictionary) -> int:
 
 
 ## Wo jedes Zeichen steht: {"mark", "x": Mitte, "side": −1, 0 oder 1 (links oder rechts am Rand mit Pfeil), "named": mit Namen}. Benannt ist
-## höchstens eines, das wichtigste in der Mitte. Am Rand rückt das zweite weiter nach innen.
+## höchstens eines, das wichtigste in der Mitte. Kommen sich zwei zu nahe, rückt das weniger wichtige zur Seite.
 func places() -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	var waiting: Dictionary[int, int] = {-1: 0, 1: 0}
 	var named: bool = false
 	for mark: Dictionary in marks:
 		var angle: float = turn(mark["at"] - _from)
 		var side: int = 0 if absf(angle) <= VIEW else signi(roundi(signf(angle)))
-		var x: float = _x_of(angle)
-		if side != 0:
-			x = size.x / 2.0 + side * (size.x / 2.0 - EDGE - BETWEEN * waiting[side])
-			waiting[side] += 1
+		var x: float = _x_of(side * VIEW if side != 0 else angle)
 		var is_named: bool = not named and side == 0 and absf(x - size.x / 2.0) <= MIDDLE
 		named = named or is_named
-		result.append({"mark": mark, "x": x, "side": side, "named": is_named})
+		result.append({"mark": mark, "x": _free_place(x, side, result), "side": side, "named": is_named})
 	return result
+
+
+## Nächster freie Platz neben den Zeichen, die schon stehen. Am Rand geht es nur nach innen.
+func _free_place(x: float, side: int, taken: Array[Dictionary]) -> float:
+	var room: float = BESIDE_IT if side == 0 else WITH_ARROW
+	var way: float = -side
+	while true:
+		var near: Array[Dictionary] = taken.filter(func(place: Dictionary) -> bool: return absf(place["x"] - x) < room)
+		if near.is_empty():
+			break
+		if way == 0.0:
+			way = 1.0 if x >= near[0]["x"] else -1.0
+			if absf(near[0]["x"] + way * room - size.x / 2.0) > size.x / 2.0 - EDGE:
+				way = -way
+		x = near[0]["x"] + way * room
+	return x
 
 
 func _x_of(angle: float) -> float:
@@ -102,7 +115,7 @@ func _draw() -> void:
 		if not taken.any(func(other: Vector2) -> bool: return x + half + 6.0 > other.x and x - half - 6.0 < other.y):
 			taken.append(Vector2(x - half, x + half))
 			_write(text, Vector2(x, 45.0), style, 14 if place["named"] else 13, WindowFrame.TEXT)
-	draw_texture_rect(NEEDLE, Rect2(size.x / 2.0 - 8.0, -4.0, 16.0, 12.0), false)
+	draw_texture_rect(NEEDLE, Rect2(size.x / 2.0 - 8.0, -7.0, 16.0, 12.0), false)
 	all.reverse()  # das Wichtigste liegt obenauf
 	for place: Dictionary in all:
 		_draw_sign(place)
@@ -110,7 +123,7 @@ func _draw() -> void:
 
 func _draw_sign(place: Dictionary) -> void:
 	var mark: Dictionary = place["mark"]
-	var at := Vector2(place["x"] - SIGN / 2.0, 4.0)
+	var at := Vector2(place["x"] - SIGN / 2.0, 5.0)
 	draw_texture_rect(mark["picture"], Rect2(at, Vector2(SIGN, SIGN)), false)
 	if mark.has("cloth"):
 		var flag: Rect2 = Rect2(at, Vector2(SIGN, 30)) if mark["picture"] == FLAG else Rect2(at + Vector2(13, 10), Vector2(17, 18))
@@ -120,7 +133,7 @@ func _draw_sign(place: Dictionary) -> void:
 	if mark.get("done", false):
 		draw_texture_rect(CHECK, Rect2(at + Vector2(14, 14), Vector2(16, 16)), false)
 	if place["side"] != 0:
-		draw_texture_rect(ARROW, Rect2(place["x"] + place["side"] * 22.0 - 8.0, 10.0, 16.0 * place["side"], 16.0), false, WindowFrame.TEXT)
+		draw_texture_rect(ARROW, Rect2(place["x"] + place["side"] * 22.0 - 8.0, 11.0, 16.0 * place["side"], 16.0), false, WindowFrame.TEXT)
 
 
 ## Zeile, deren Mitte unten bei at liegt.

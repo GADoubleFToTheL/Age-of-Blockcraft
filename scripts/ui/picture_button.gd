@@ -1,6 +1,6 @@
 class_name PictureButton
 extends Button
-## Kachel zum Drücken: Bild, Name und darunter der Preis oder ein Satz. Stehend (Bauleiste, Ausbilden) oder liegend (Forschung, Runentisch).
+## Kachel zum Drücken: Bild, Name und darunter der Preis oder ein Satz. Stehend (Bau-Brett, Ausbilden) oder liegend (Forschung, Runentisch).
 ## Neu bauen nur, wenn sich ändert, welche Kacheln es gibt: Ein Neubau verschluckt den Klick. Preis, Satz und Zustand lassen sich ändern.
 
 enum State { OPEN, LOCKED, DONE }

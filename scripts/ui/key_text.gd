@@ -50,10 +50,10 @@ func _get_minimum_size() -> Vector2:
 
 
 ## Zerlegt einen Text mit Marken (Controls.fill) in Stücke: String = Schrift, PackedStringArray = Taste (Bild, Aufschrift). Zeichen, die sonst
-## nur die Taste hervorheben, fallen weg: „[E]“, „(E)“, der Punkt in „E: öffnen“ und der Strich in „W/A“.
+## nur die Taste hervorheben, fallen weg: „[E]“, „(E)“, der Doppelpunkt in „E: öffnen“ und was zwischen zwei Tasten steht: „W/A“, „W A“.
 static func pieces(marked: String) -> Array:
 	const KEY: String = "(\uE000[^\uE002]*\uE002)"
-	for around: String in ["\\[%s\\]", "\\(%s\\)", "%s:", "%s/(?=\uE000)"]:
+	for around: String in ["\\[%s\\]", "\\(%s\\)", "%s:", "%s[/ ](?=\uE000)"]:
 		marked = RegEx.create_from_string(around % KEY).sub(marked, "$1", true)
 	var result: Array = []
 	for part: String in marked.split("\uE000"):
@@ -79,6 +79,11 @@ func _build() -> void:
 			_keys.append(piece)
 	if max_width > 0.0 and _lines.get_size().x > max_width:
 		_lines.width = max_width
+		var count: int = _lines.get_line_count()
+		while centered and _lines.get_line_count() == count:  # schmaler, solange es nicht mehr Zeilen werden: Sonst bliebe unten oft ein Wort allein
+			_lines.width -= 12.0
+		if centered:
+			_lines.width += 12.0
 	update_minimum_size()
 	queue_redraw()
 

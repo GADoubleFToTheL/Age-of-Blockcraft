@@ -104,10 +104,13 @@ func test_the_compass_points_where_you_look() -> void:
 			return [signf(roundf(place["x"] - compass.size.x / 2.0)), place["side"], place["named"], compass.distance(place["mark"])])
 	var north := Vector3(0, 0, -1)  # Blick nach −z
 	assert_array(at.call(Vector3.ZERO, north, [Vector3(0, 0, -152), Vector3(1, 0, -90)])).is_equal([[0.0, 0, true, 152], [1.0, 0, false, 90]])
+	assert_float(compass.places()[1]["x"] - compass.places()[0]["x"]).is_equal(Compass.BESIDE_IT)  # fast dieselbe Richtung: Das zweite rückt daneben
 	assert_array(at.call(Vector3.ZERO, north, [Vector3(30, 9, -40), Vector3(-50, 0, -1)])).is_equal([[1.0, 0, false, 50], [-1.0, 0, false, 50]])
 	assert_array(at.call(Vector3.ZERO, north, [Vector3(3, 0, 80), Vector3(-3, 0, 80)])).is_equal([[1.0, 1, false, 80], [-1.0, -1, false, 80]])
 	assert_array(at.call(Vector3(10, 5, 10), Vector3(1, -0.5, 0), [Vector3(10.4, 0, 30)])).is_equal([[1.0, 0, false, 20]])
-	at.call(Vector3.ZERO, north, [Vector3(3, 0, 80), Vector3(9, 0, 80)])  # zwei hinter einem kleben nebeneinander
-	var places: Array[Dictionary] = compass.places()
-	assert_float(places[0]["x"] - places[1]["x"]).is_greater_equal(Compass.SIGN)
-	assert_float(places[0]["x"] + Compass.SIGN / 2.0).is_less_equal(compass.size.x)
+	at.call(Vector3.ZERO, north, [Vector3(80, 0, -9), Vector3(3, 0, 80), Vector3(9, 0, 80), Vector3(80, 0, -8)])  # am Rand drängeln sich vier
+	var places: Array = compass.places().map(func(place: Dictionary) -> float: return place["x"])
+	assert_float(places.max() + Compass.SIGN / 2.0).is_less_equal(compass.size.x)
+	places.sort()
+	for i: int in 3:
+		assert_float(places[i + 1] - places[i]).is_greater_equal(Compass.BESIDE_IT)
