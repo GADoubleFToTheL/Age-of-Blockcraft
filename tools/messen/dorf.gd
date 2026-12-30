@@ -130,6 +130,9 @@ class Driver extends "res://_schau/helfer.gd":
 		var b: Building  # Lager der Figur; null, wenn ihr Dorf selbst gemessen wird
 		if OS.get_environment("SPIELER") != "":
 			ai = _spieler(wa); en = ai.village
+			if laden:  # weiter ab der gespeicherten Minute; was bis dahin zu holen war, ist geholt
+				ai._time = w._ai._time
+				geholt.assign(w._finds._finds.keys().filter(func(id: String) -> bool: return ai._time >= 60.0 * (float(w._finds._finds[id]["minute"]) + float(OS.get_environment("FUNDE")))))
 		elif laden:
 			b = w._village.buildings[0]; print("* geladen: Minute %.1f, Dorf %s" % [ai._time / 60.0, _kurz(_count(en.units, "unit_id"))])
 		else:
