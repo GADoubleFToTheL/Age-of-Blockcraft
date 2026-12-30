@@ -67,7 +67,7 @@ func test_wrong_item_and_research_lock_and_missing_cost() -> void:
 	assert_str(_problem(1, "sharpness")).is_equal("Passt nicht zu diesem Gegenstand")
 	_research.researched.erase("rune_lore_2")
 	assert_bool(_enchant(0, "sharpness")).is_true()
-	assert_str(_problem(0, "sharpness")).is_equal("Braucht die Forschung „Runenkunde II“ (M)")
+	assert_str(_problem(0, "sharpness")).is_equal("Braucht Runenkunde II ({magic})")
 	_village.stock = {}
 	_inventory.add("bronze_pickaxe", 1)
 	assert_str(_problem(2, "efficiency")).is_equal("Es fehlen: 10 Mana, 1 Kristall")
@@ -128,6 +128,24 @@ func test_each_level_says_what_it_brings() -> void:
 	assert_array(of.call("light_foot")).is_equal(["+20 %"])
 
 
+## Auf der Steinplatte steht, was das Stück kann, vorher und nachher. Die Zahlen sind die des Spiels: Mit genau diesem Stück in der Hand hat die
+## Figur (ohne Forschung) denselben Wert.
+func test_the_slab_says_what_the_item_can_do() -> void:
+	var figure: Dictionary = GameData.load_json(GameData.PLAYER_PATH)
+	var of := func(item: String, id: String, level: int) -> String:
+		return Enchanting.value_text({"item": item, "count": 1}, id, level, _items, _enchantments, figure)
+	assert_array([0, 1, 3].map(func(level: int) -> String: return of.call("bronze_pickaxe", "efficiency", level))).is_equal(["200 %", "240 %", "320 %"])
+	assert_array([0, 2].map(func(level: int) -> String: return of.call("iron_axe", "luck", level))).is_equal(["0 %", "30 %"])
+	assert_array([0, 1].map(func(level: int) -> String: return of.call("bronze_armor", "light_foot", level))).is_equal(["100 %", "120 %"])
+	assert_array([0, 1].map(func(level: int) -> String: return of.call("bronze_sword", "sharpness", level))).is_equal(["6", "7,2"])
+	assert_array([0, 1].map(func(level: int) -> String: return of.call("bow", "sharpness", level))).is_equal(["6", "7,2"])  # der Schuss, nicht der Schlag damit
+	_research.researched.clear()
+	_inventory.add("bronze_sword", 1)
+	_inventory.set_enchantment(0, "sharpness", 2)
+	assert_str(Enchanting.value_text(_inventory.get_slot(0), "sharpness", 2, _items, _enchantments, figure)).is_equal(
+		GameData.decimal("%.1f" % Equipment.player_stat("damage", figure["damage"], _village, _inventory, _items, _enchantments)))
+
+
 func test_window_lists_only_enchantable_items() -> void:
 	_inventory.add("dirt", 5)
 	_inventory.add("bronze_pickaxe", 1)
@@ -151,14 +169,17 @@ func _places(row: HBoxContainer) -> Array:
 	return [sockets.size(), sockets.filter(func(socket: Node) -> bool: return socket.get_child_count() > 0).size()]
 
 
-## Links steht je Gegenstand eine Kachel mit seinen Plätzen, rechts je Verzauberung eine Karte mit Preis oder Grund. Liegt im selben Feld
-## plötzlich ein anderes Stück, zeigt die Liste das neue.
+## Links steht je Gegenstand eine Kachel mit seinen Plätzen, rechts auf dem Stein, was er kann und was daraus wird, darunter je Verzauberung eine
+## Karte mit Preis und Grund. Der Preis bleibt stehen, auch wenn es aus einem anderen Grund nicht geht. Liegt im selben Feld plötzlich ein
+## anderes Stück, zeigt die Liste das neue.
 func test_window_shows_prices_and_reasons_on_cards() -> void:
 	_inventory.add("bronze_pickaxe", 1)
 	var window: EnchantWindow = _window()
 	var named := func() -> Array: return window._item_tiles.values().map(func(tile: PictureButton) -> String: return tile.title.text)
 	assert_array(named.call()).is_equal(["Bronze-Spitzhacke"])
 	assert_array([_places(window._item_places[0]), _places(window._places)]).is_equal([[1, 0], [1, 0]])
+	var slab := func() -> Array: return window._values.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	assert_array(slab.call()).is_equal(["Abbau-Tempo", "200 %", "240 %", "Doppelter Ertrag", "0 %", "15 %"])
 	var efficiency: ActionCard = window._cards["efficiency"]
 	var luck: ActionCard = window._cards["luck"]
 	assert_array([efficiency.title.text, efficiency.cost._numbers["mana"].text, efficiency.button.disabled]).is_equal(["Effizienz I", "10", false])
@@ -167,13 +188,18 @@ func test_window_shows_prices_and_reasons_on_cards() -> void:
 	await await_idle_frame()
 	assert_array([efficiency.title.text, efficiency.cost._numbers["mana"].text]).is_equal(["Effizienz II", "25"])
 	assert_array([_places(window._item_places[0]), _places(window._places)]).is_equal([[1, 1], [1, 1]])
-	assert_str((window._places.get_child(1) as Label).text).is_equal("Effizienz I")
-	assert_array([luck.button.disabled, luck.cost.visible, luck.reason.text.replace("\u00a0", " ")]).is_equal([true, false, "Keine freien Plätze (1 von 1 belegt)"])
+	assert_array(slab.call()).is_equal(["Abbau-Tempo", "240 %", "280 %", "Doppelter Ertrag", "0 %", ""])  # für Glück ist kein Platz mehr
+	assert_array([luck.button.disabled, luck.cost.is_visible_in_tree(), luck.reason.text]).is_equal([true, true, "Keine freien Plätze (1 von 1 belegt)"])
+	_research.researched.erase("rune_lore_2")
+	window._refresh()
+	assert_array([efficiency.button.disabled, efficiency.cost.is_visible_in_tree(), efficiency.reason.text, efficiency.reason._keys.size()]).is_equal([true, true, "Braucht Runenkunde II (M)", 1])
+	_research.researched["rune_lore_2"] = true
 	for i: int in 2:
 		efficiency.button.pressed.emit()
 	await await_idle_frame()
-	assert_array([efficiency.title.text, efficiency.button.visible, efficiency.cost.visible, efficiency.reason.text]) \
+	assert_array([efficiency.title.text, efficiency.button.is_visible_in_tree(), efficiency.cost.is_visible_in_tree(), efficiency.reason.text]) \
 		.is_equal(["Effizienz III", false, false, "Höchste Stufe erreicht"])
+	assert_array(slab.call().slice(0, 3)).is_equal(["Abbau-Tempo", "320 %", ""])
 	_inventory.remove_from_slot(0, 1)
 	_inventory.add("iron_sword", 1)
 	await await_idle_frame()
@@ -182,7 +208,7 @@ func test_window_shows_prices_and_reasons_on_cards() -> void:
 
 
 ## Ob ein Gegenstand eine oder zwei Verzauberungen annimmt, ob Forschung, Rohstoffe oder ein Platz fehlt: Das Fenster bleibt gleich groß, jeder
-## Name passt auf seine Kachel und jeder Grund in zwei Zeilen neben den Knopf.
+## Name passt auf seine Kachel und jeder Grund in eine Zeile neben den Namen, und was auf dem Stein steht, bleibt in seinem Feld.
 func test_the_window_keeps_its_size(language: String, _test_parameters := [["de"], ["en"]]) -> void:
 	Pseudo.speak(language)
 	var gear: Array = _items.keys().filter(func(id: String) -> bool: return int(_items[id].get("equipment", {}).get("enchant_slots", 0)) > 0)
@@ -206,8 +232,11 @@ func test_the_window_keeps_its_size(language: String, _test_parameters := [["de"
 			var tile: PictureButton = window._item_tiles[index]
 			assert_float(tile.title.get_global_rect().end.x).override_failure_message(title).is_less(window._item_places[index].global_position.x)
 			for card: ActionCard in window._cards.values():
-				if card.visible:
-					assert_int(card.reason.get_line_count()).override_failure_message("%s: %s" % [title, card.reason.text]).is_less_equal(2)
+				if card.visible and card.reason.visible:
+					assert_float(card.reason.size.x).override_failure_message("%s: %s" % [title, card.reason.text]).is_greater_equal(card.reason.get_minimum_size().x)
+					assert_float(card.reason.size.y).is_less(30.0)
+			var field: Rect2 = Rect2(window._item.get_parent().global_position + EnchantWindow.FIELD.position, EnchantWindow.FIELD.size)
+			assert_bool(field.encloses(window._values.get_parent().get_global_rect())).override_failure_message("%s passt nicht auf den Stein" % title).is_true()
 
 
 ## Weitere Verzauberungen sind nur neue Daten: Auch mit vieren am selben Gegenstand bleibt das Fenster gleich groß, sie rollen.

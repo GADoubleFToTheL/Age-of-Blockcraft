@@ -199,8 +199,8 @@ kein Mana. Der Magie-Baum bleibt Sache des Dorfes (Gebäude, Einheiten, Verzaube
 ### Verzauberungen
 
 Am **Runentisch** werden Werkzeuge, Waffen und Rüstungen verzaubert. Kosten: Mana + Kristall
-(+ höhere Stufen brauchen Forschung). Links wählt man den Gegenstand. Rechts liegt er in der Schale einer Steinplatte, daneben seine Plätze als Fassungen, frei oder mit Rune. Darunter steht jede
-passende Verzauberung mit Bild, der Wirkung jeder Stufe („I +20 %“), Preis oder Grund und dem Knopf „Verzaubern“. Wer nichts Passendes dabei hat, sieht alle Verzauberungen zum Nachlesen.
+(+ höhere Stufen brauchen Forschung). Links wählt man den Gegenstand. Rechts liegt er in der Schale einer Steinplatte, daneben seine Plätze als Fassungen, frei oder mit Rune, und was er kann, jetzt und mit der nächsten Stufe („Schaden 6 → 7,2“).
+Darunter steht jede passende Verzauberung mit Bild, der Wirkung jeder Stufe („I +20 %“), dem Knopf „Verzaubern“ und links davon immer der Preis, auch solange die Forschung noch fehlt; was fehlt, steht neben dem Namen. Wer nichts Passendes dabei hat, sieht alle Verzauberungen zum Nachlesen.
 Jeder Gegenstand hat **Slots** (Bronze 1, Eisen 2, Stahl 3, …). Solange es für Waffen und Rüstungen nur je eine Verzauberung gibt, haben sie höchstens einen: Ein Platz, der
 nie voll wird, sieht aus wie ein Fehler. Kommen aus der Tabelle weitere dazu, wachsen die Plätze mit (`"enchant_slots"` in `data/items.json`, ein Test zählt nach).
 

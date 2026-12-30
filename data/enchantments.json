@@ -6,6 +6,8 @@
 			"tool"
 		],
 		"description": "Schneller abbauen, solange das Werkzeug in der Hand ist.",
+		"measure": "Abbau-Tempo",
+		"percent": true,
 		"levels": [
 			{
 				"level": 1,
@@ -61,6 +63,8 @@
 			"tool"
 		],
 		"description": "Chance auf doppelten Ertrag beim Abbauen.",
+		"measure": "Doppelter Ertrag",
+		"percent": true,
 		"levels": [
 			{
 				"level": 1,
@@ -116,6 +120,8 @@
 			"armor"
 		],
 		"description": "Schneller laufen, solange die Rüstung angezogen ist.",
+		"measure": "Lauf-Tempo",
+		"percent": true,
 		"levels": [
 			{
 				"level": 1,
@@ -141,6 +147,7 @@
 			"weapon"
 		],
 		"description": "Mehr Schaden mit Schlägen und Schüssen.",
+		"measure": "Schaden",
 		"levels": [
 			{
 				"level": 1,

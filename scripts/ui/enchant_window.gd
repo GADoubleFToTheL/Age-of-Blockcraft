@@ -1,19 +1,23 @@
 class_name EnchantWindow
 extends Control
 ## Runentisch (Taste E): links die verzauberbaren Gegenstände aus Schnellleiste, Inventar und Rüstungsfeld mit ihren Plätzen. Der gewählte
-## liegt rechts in der Schale der gemalten Steinplatte, daneben groß seine Plätze: eine leere Fassung oder die Rune darin. Darunter je
-## passender Verzauberung eine Karte mit Bild, Wirkung je Stufe, Preis oder Grund und dem Knopf „Verzaubern“. Hat man nichts dabei, was sich
-## verzaubern lässt, stehen dort alle Verzauberungen zum Ansehen. Die Logik steckt in Enchanting; hier wird nur angezeigt und geklickt.
+## liegt rechts in der Schale der gemalten Steinplatte, daneben seine Plätze (eine leere Fassung oder die Rune darin), was er kann und was die
+## nächste Stufe daraus macht. Darunter je passender Verzauberung eine Karte mit Bild, Wirkung je Stufe, Preis und dem Knopf „Verzaubern“, neben
+## dem Namen steht, was noch fehlt. Hat man nichts dabei, was sich verzaubern lässt, stehen dort alle Verzauberungen zum Ansehen. Die Logik
+## steckt in Enchanting; hier wird nur angezeigt und geklickt.
 
 const NONE: int = -100  ## kein Gegenstand gewählt
 const ITEM_TILE := Vector2(228, 56)  ## breiter, und mit Rollbalken verdeckte das Fenster bei der größten Oberfläche den Kasten „Nächster Schritt“
 const ITEM_PICTURE: float = 44.0
 const SLAB := Vector2(544, 164)  ## die gemalte Platte; wo darauf was liegt, steht in tools/malen/werkbank.py (MASSE)
 const BOWL := Rect2(38, 33, 92, 92)  ## in der Schale liegt der Gegenstand …
-const FIELD := Rect2(186, 23, 328, 110)  ## … im dunklen Feld stehen sein Name und seine Plätze
-const PLACE: float = 60.0
+const FIELD := Rect2(186, 23, 328, 110)  ## … im dunklen Feld stehen sein Name, seine Plätze und was er kann
+const PLACE: float = 40.0
 const SMALL_PLACE: float = 24.0  ## auf der Kachel links
 const RUNE: float = 0.88  ## so viel von der Fassung füllt eine Rune
+const LINE: float = 28.0  ## Rune vor dem, was sie verbessert …
+const ARROW: float = 20.0  ## … und der Pfeil von jetzt zu danach
+const GLOW := Color("8ff0f2")  ## Schrift in der Farbe der Zeichen auf dem Stein: So gut wird das Stück
 const CARDS := Vector2(SLAB.x, 292)  ## zwei Karten; eine allein füllt den Platz auch, mit größerem Bild und den Stufen untereinander
 const PICTURE: float = 92.0
 const LARGE_PICTURE: float = 156.0
@@ -34,6 +38,8 @@ var _selected: int = NONE
 var _item: TextureRect
 var _name: Label
 var _places: HBoxContainer
+var _values: GridContainer  ## je passender Verzauberung: Rune, was sie verbessert, wie gut es jetzt ist, Pfeil, wie gut es wird
+var _figure: Dictionary  ## player.json: So viel kann die bloße Hand
 var _cards: Dictionary[String, ActionCard] = {}  ## Verzauberung-id -> Karte (nur sichtbar, wenn sie zum Gegenstand passt)
 var _levels: Dictionary[String, BoxContainer] = {}  ## Verzauberung-id -> je Stufe eine PictureButton, nur zum Ansehen
 var _overview: GridContainer  ## alle Verzauberungen, solange nichts zum Verzaubern da ist
@@ -46,6 +52,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, enchantmen
 	_inventory = inventory
 	_items = items
 	_enchantments = enchantments
+	_figure = GameData.load_json(GameData.PLAYER_PATH)
 	_frame = WindowFrame.open_in(self, "Runentisch", picture)
 	var owned := Label.new()
 	owned.text = "Du hast"
@@ -106,19 +113,25 @@ func _build_slab(parent: Control) -> void:
 	about.size = FIELD.size
 	about.alignment = BoxContainer.ALIGNMENT_CENTER
 	slab.add_child(about)
+	var top := HBoxContainer.new()
+	about.add_child(top)
 	_name = Label.new()
 	_name.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	about.add_child(_name)
+	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(_name)
 	_places = HBoxContainer.new()
-	_places.add_theme_constant_override("separation", 10)
-	about.add_child(_places)
+	top.add_child(_places)
+	_values = GridContainer.new()
+	_values.columns = 5
+	_values.add_theme_constant_override("h_separation", 8)
+	_values.add_theme_constant_override("v_separation", 2)
+	about.add_child(_values)
 
 
 func _add_card(parent: Control, id: String) -> void:
 	var card := ActionCard.new(ItemSlot.icon_of(_enchantments[id]), PICTURE, "", "", "Verzaubern")
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	card.about.theme_type_variation = &"QuietLabel"
-	card.lines.add_theme_constant_override("separation", 2)  # vier Zeilen: Auch mit einem langen Grund bleibt unten Luft
 	card.button.pressed.connect(func() -> void:
 		if Enchanting.enchant(_selected, id, _items, _enchantments, _village, _inventory):
 			Sounds.ui("enchant"))
@@ -231,16 +244,37 @@ func _refresh() -> void:
 	_show_places(_places, slot, PLACE)
 	var kind: String = "" if slot.is_empty() else Equipment.slot_type(slot["item"], _items)
 	var fitting: Array = _enchantments.keys().filter(func(id: String) -> bool: return kind in _enchantments[id].get("applies_to", []))
+	_show_values(slot, fitting)
 	for id: String in _cards:
 		_cards[id].visible = id in fitting
 		if _cards[id].visible:
 			_cards[id].picture.custom_minimum_size = Vector2.ONE * (LARGE_PICTURE if fitting.size() == 1 else PICTURE)
-			for box: BoxContainer in [_levels[id], _cards[id].price]:
+			for box: BoxContainer in [_levels[id], _cards[id].head]:
 				box.vertical = fitting.size() == 1
 			_refresh_card(id, slot)
 
 
-## Der Preis steht nur da, wenn er das Einzige ist, was noch fehlt. Ist die höchste Stufe erreicht, leuchtet die Rune weiter.
+## Was das Stück jetzt kann und, solange noch eine Stufe daraufpasst, was daraus wird. Ob Rohstoffe oder Forschung reichen, sagt die Karte darunter.
+func _show_values(slot: Dictionary, fitting: Array) -> void:
+	for child: Node in _values.get_children():
+		child.free()
+	for id: String in fitting:
+		var next: int = Enchanting.next_level(slot, id)
+		var grows: bool = next <= _enchantments[id]["levels"].size() and (next > 1 or Enchanting.free_places(slot, _items) > 0)
+		var words: Array[Label] = []
+		for text: String in [String(_enchantments[id].get("measure", "")), Enchanting.value_text(slot, id, next - 1, _items, _enchantments, _figure),
+				Enchanting.value_text(slot, id, next, _items, _enchantments, _figure) if grows else ""]:
+			words.append(Label.new())
+			words[-1].text = text
+		words[0].size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		words[1].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		words[2].add_theme_color_override("font_color", GLOW)
+		for part: Control in [WindowFrame.image(ItemSlot.icon_of(_enchantments[id]), LINE), words[0], words[1],
+				WindowFrame.image(load("res://assets/ui/arrow.png") if grows else null, ARROW), words[2]]:
+			_values.add_child(part)
+
+
+## Der Preis steht immer da, auch wenn die Forschung noch fehlt. Ist die höchste Stufe erreicht, leuchtet die Rune weiter.
 func _refresh_card(id: String, slot: Dictionary) -> void:
 	var card: ActionCard = _cards[id]
 	var steps: Array = _enchantments[id].get("levels", [])
@@ -251,9 +285,8 @@ func _refresh_card(id: String, slot: Dictionary) -> void:
 	card.title.text = Enchanting.level_name(_enchantments[id], mini(next, steps.size()))
 	card.about.text = Controls.fill(String(_enchantments[id].get("description", "")))
 	card.show_state(cost, CostRow.stock_of(_village, _inventory), why)
-	card.cost.visible = why.is_empty() or why == BuildMode.missing_text(_village.missing(cost, _inventory), _items)
-	card.button.visible = not done
-	card.reason.add_theme_color_override("font_color", WindowFrame.DONE if done else WindowFrame.MISSING)
+	card.last.visible = not done
+	card.reason.ink = WindowFrame.DONE if done else WindowFrame.MISSING
 	if done:
 		card.picture.modulate.a = 1.0
 	for i: int in steps.size():
@@ -287,7 +320,7 @@ func _rebuild_item_list(there: Dictionary[int, String]) -> void:
 		_item_places[index] = places
 
 
-## Je Platz eine Fassung, in einem belegten die Rune. Groß steht daneben, wie sie heißt.
+## Je Platz eine Fassung, in einem belegten die Rune.
 func _show_places(row: HBoxContainer, slot: Dictionary, side: float) -> void:
 	for child: Node in row.get_children():
 		child.free()
@@ -302,8 +335,3 @@ func _show_places(row: HBoxContainer, slot: Dictionary, side: float) -> void:
 			var rune: TextureRect = WindowFrame.image(ItemSlot.icon_of(_enchantments.get(id, {})), side * RUNE)
 			rune.position = Vector2.ONE * side * (1.0 - RUNE) / 2.0
 			place.add_child(rune)
-		if side == PLACE:
-			var label := Label.new()
-			label.text = GameData.say("frei") if id.is_empty() else Enchanting.level_name(_enchantments.get(id, {}), int(on_item[id]))
-			label.theme_type_variation = &"QuietLabel" if id.is_empty() else &""
-			row.add_child(label)

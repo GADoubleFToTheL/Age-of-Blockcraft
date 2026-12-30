@@ -241,6 +241,19 @@ func _tech_problem(id: String) -> String:
 	return Controls.fill(text.replace("{research}", "{magic}") if String(_techs.get(id, {}).get("category", "")) == "magic" else text)
 
 
+## Die Forschung, die dafür noch fehlt ("requires_tech"); "" = keine.
+func missing_tech(data: Dictionary) -> String:
+	var tech: String = String(data.get("requires_tech", ""))
+	return "" if researched.has(tech) else tech
+
+
+## Dasselbe wie _tech_problem in kurz, neben dem Namen der Sache: „Braucht Runenkunde ({magic})“. Die Taste bleibt Platzhalter, für KeyText.
+func short_problem(data: Dictionary) -> String:
+	var tech: String = missing_tech(data)
+	return "" if tech.is_empty() else "%s ({%s})" % [GameData.say("Braucht %s") % _tech_name(tech),
+		"magic" if String(_techs.get(tech, {}).get("category", "")) == "magic" else "research"]
+
+
 ## Alle diese Forschungen, die noch fehlen, fürs Forschungsfenster selbst: „Braucht Steinwerkzeug und Feuer“.
 func _requires_problem(ids: Array) -> String:
 	var lacking: Array = ids.filter(func(id: String) -> bool: return not researched.has(id)).map(_tech_name)

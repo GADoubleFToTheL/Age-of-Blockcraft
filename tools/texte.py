@@ -52,7 +52,7 @@ KEYS = {"^", "´", "N,"}  # Zeichen auf deutschen Tasten, für die es auf Englis
 
 # data/*.json: Feld -> Art. Ein Feld, das nach Text aussieht und hier fehlt, meldet --pruefen.
 FIELDS = {"name": "Name", "counted": "Name", "title": "Titel", "group": "Titel", "goal_text": "Satz", "description": "Satz", "text": "Satz", "calm_text": "Satz",
-	"hello": "Satz", "brief": "Satz", "source": "Satz", "status": "Satz", "done": "Satz", "amount": "Satz", "lacks": "Satz", "site": "Satz", "ready": "Satz", "short": "Taste", "on": "Taste",
+	"measure": "Name", "hello": "Satz", "brief": "Satz", "source": "Satz", "status": "Satz", "done": "Satz", "amount": "Satz", "lacks": "Satz", "site": "Satz", "ready": "Satz", "short": "Taste", "on": "Taste",
 	"together": "Taste"}
 UNSEEN = re.compile(r"data/(daylight\.json: times|world\.json: land)\.")  # Namen nur für uns
 OWN_CONTEXT = {"controls"}  # diese Dateien haben alles für sich: „Ende“, „Punkt“, „Rollen“ sind dort Tasten
