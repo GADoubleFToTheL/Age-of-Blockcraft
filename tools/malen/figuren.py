@@ -383,12 +383,12 @@ def fransen(g, unten, z, farbe, seed=0, zahl=5, halb=0.31, lang=(0.07, 0.18)):
         x, b, l, w = x + r.uniform(-0.03, 0.03), r.uniform(0.070, 0.100), lang[0] + (lang[1] - lang[0]) * r.random(), r.uniform(-0.05, 0.05)
         t = [(unten - l, 0.012, 0.010, 0.006, x + w, z + 0.015), (unten - 0.35 * l, 0.62 * b, 0.034, 0.020, x + 0.5 * w, z - 0.012), (unten + 0.13, b, 0.040, 0.025, x, z + 0.012 * (i % 2))]
         k = rohrform(t, kappe=0.02, bogen=True); teil, w = haar(k, farbe, seed + i, 0.10, 2.6, 0.010, 0.68)
-        if farbe in ("grau", "weiss"): w = mit(w, glow=0.75, dirt=0.0)  # im Schatten der Mähne standen sie sonst als dunkle Zacken unter dem hellen Haar
+        if farbe in ("grau", "weiss"): w = mit(w, glow=0.35, dirt=0.15)  # im Schatten der Mähne standen sie sonst als dunkle Zacken unter dem hellen Haar
         g.huelle(t, ecke=0, oben=False, unten=False, nur=[g.form(teil, w)])
 
 
-def maehne(f, farbe, seed=0, unten=-0.13, stirn=0.60, schopf=True, scheitel=0.0, oben=0.58):
-    """Langes wildes Haar: voller Schopf bis zur Stirn und Mähne bis auf die Schultern. Ergibt die glatte Form des Schopfs."""
+def maehne(f, farbe, seed=0, unten=-0.13, stirn=0.60, schopf=True, scheitel=0.0, oben=0.58, bis=9.0):
+    """Langes wildes Haar: voller Schopf bis zur Stirn und Mähne bis auf die Schultern. bis: darüber liegt ein Tuch, dort kein Haar. Ergibt die glatte Form des Schopfs."""
     g = f["head"]
     h = [(unten, 0.35, 0.16, 0.10, 0, -0.25), (unten + 0.07, 0.42, 0.215, 0.12, 0, -0.238), (0.20, 0.448, 0.245, 0.12, 0, -0.215), (oben - 0.06, 0.445, 0.245, 0.12, 0, -0.210), (oben, 0.425, 0.225, 0.12, 0, -0.210)]
     k = rohrform([(unten - 0.09, *h[0][1:])] + h[1:], kappe=0.03, bogen=True)  # die Form reicht tiefer als die Hülle, deren Rand franst selbst aus
@@ -396,7 +396,7 @@ def maehne(f, farbe, seed=0, unten=-0.13, stirn=0.60, schopf=True, scheitel=0.0,
     if not schopf: return
     r = [(stirn, 0.428, 0.428, 0.13), (stirn + 0.08, 0.462, 0.460, 0.16), (0.78, 0.462, 0.458, 0.19), (0.88, 0.405, 0.400, 0.20), (0.94, 0.30, 0.30, 0.18)]
     k = rohrform(r, kappe=0.05, weich=0.05, bogen=True, scheitel=scheitel); t, w = haar(k, farbe, seed + 5, 0.20, 2.6, 0.015, 0.68)
-    g.form(common(t, zacken(k, k.von + 0.02, 0.09, 0.14, seed + 2)), w); g.huelle(r, unten=False); return k
+    g.form(common(common(t, zacken(k, k.von + 0.02, 0.09, 0.14, seed + 2)), lambda p: p[:, 1] - bis), w); g.huelle(r, unten=False); return k
 
 
 def stiefel(f, seite, leder=STIEFELLEDER, oben=-0.42, fellrand=False, schnur=False):
@@ -675,8 +675,9 @@ def muetze(f, stoff=VOLK, seed=0):
 def scheiteltuch(g, t, ab, seed=0, saum_=True, frei=0.0):
     """Tuch in der Volksfarbe über dem Scheitel, ab dieser Höhe auf dem Teil t: In der Karte sieht man von einem Soldaten vor allem den Kopf von oben, und dort war sonst nur Haar, Leder oder Eisen. frei: so breit bleiben Bügel über Kreuz unbedeckt."""
     def wurf(p): w = np.arctan2(p[:, 0], p[:, 2]); return (0.5 + 0.5 * np.sin(7 * w + 1.4 * np.sin(3 * w + seed) + seed)) * np.clip(np.sqrt(p[:, 0] ** 2 + p[:, 2] ** 2) / 0.35, 0, 1)  # Falten vom Saum zum Scheitel
-    g.form(common(uneven(grow(t, 0.030), wurf, 0.013), lambda p: np.maximum(ab - p[:, 1], frei - np.minimum(np.abs(p[:, 0]), np.abs(p[:, 2])))), VOLK)
-    if saum_: g.form(common(grow(t, 0.038), lambda p: np.abs(p[:, 1] - ab - 0.018) - 0.020), mit(VOLK, labs=VOLK.labs * [0.86, 1, 1]))
+    grenze = (lambda p: ab - p[:, 1]) if not frei else lambda p: np.maximum(ab - p[:, 1], frei - np.minimum(np.abs(p[:, 0]), np.abs(p[:, 2])))
+    g.form(common(uneven(grow(t, 0.014), wurf, 0.012), grenze), VOLK)
+    if saum_: g.form(common(grow(t, 0.022), lambda p: np.abs(p[:, 1] - ab - 0.018) - 0.020), mit(VOLK, labs=VOLK.labs * [0.86, 1, 1]))
 
 
 def clubman():
@@ -715,7 +716,7 @@ def clubman():
     kragen = [(0.93, 0.400, 0.310, 0.12, 0, 0.012), (0.97, 0.440, 0.375, 0.14, 0, 0.026), (1.08, 0.468, 0.428, 0.17, 0, 0.032), (1.19, 0.462, 0.436, 0.18, 0, 0.030), (1.255, 0.42, 0.405, 0.16, 0, 0.022)]
     k = rohrform(kragen, kappe=0.03, bogen=True); g.formen([fell(k, seed=4, unten=k.von + 0.02, tief=0.09)]); g.huelle(kragen)
     # Kopf
-    gesicht(f, "warm", "#4d6b3a", "rot", mund="", nase=1.2, brauenlage=0.0, buschig=1.35, ohr=0.095); frisur_kurz(f, "rot", stirn=0.62, kotelett=0.22, seed=6, bis=0.66, ohr=0.095); scheiteltuch(f["head"], maehne(f, "rot", 3, stirn=0.635, scheitel=0.3), 0.80, 3)
+    gesicht(f, "warm", "#4d6b3a", "rot", mund="", nase=1.2, brauenlage=0.0, buschig=1.35, ohr=0.095); frisur_kurz(f, "rot", stirn=0.62, kotelett=0.22, seed=6, bis=0.66, ohr=0.095); scheiteltuch(f["head"], maehne(f, "rot", 3, stirn=0.635, scheitel=0.3, bis=0.80), 0.80, 3)
     bart(f, "rot", -0.13, 0.29, 0.12, 2)
     g = f["head"]; b = [(0.550, 0.425, 0.425, 0.12), (0.560, 0.446, 0.446, 0.13), (0.650, 0.450, 0.450, 0.13), (0.660, 0.434, 0.434, 0.12)]; k = rohrform(b, kappe=0.008)
     g.form(uneven(k, auf(k, stauch(k.halb, 0.54, 0.68, 1.5, 3)), 0.006), VOLK); g.huelle(b, oben=False); return f
@@ -1093,7 +1094,7 @@ def slinger():
     for (a, y, c), r, ton in (((x - 0.090, 0.636, z + 0.014), 0.078, [0.86, 1, 1]), ((x + 0.082, 0.632, z + 0.020), 0.074, [0.66, 1, 1]), ((x + 0.006, 0.668, z - 0.030), 0.076, [0.76, 3.0, 3.4])):  # Kiesel, einer davon rötlich
         stein = g.form(uneven(ball((a, y, c), (r * 1.08, r, r)), lambda p: facets(p, 0.10, 3), 0.006), mit(KIESEL, labs=KIESEL.labs * ton)); g.huelle([(y - r * 0.55, r * 0.92, r * 0.84, r * 0.5, a, c), (y + r * 0.12, r * 1.10, r * 1.02, r * 0.6, a, c), (y + r * 0.72, r * 0.76, r * 0.70, r * 0.4, a, c), (y + r * 1.0, r * 0.28, r * 0.26, r * 0.15, a, c)], ecke=1, unten=False, nur=[stein])
     stueck(g, [(1.05, 0.300, 0.250, 0.12, 0, 0.02), (1.10, 0.330, 0.300, 0.13, 0, 0.012), (1.205, 0.335, 0.310, 0.14, 0, 0.008), (1.225, 0.310, 0.285, 0.13, 0, 0.008)], LEIN, lambda h: stauch(h, 1.08, 1.24, 1.6, 3), 0.008)
-    gesicht(f, "warm", "#5d7a4a", "braun", sommer=True, nase=0.95, brauenlage=0.05, ohr=0.095); frisur_kurz(f, "braun", stirn=0.62, kotelett=0.21, seed=16, bis=0.66, ohr=0.095); scheiteltuch(f["head"], maehne(f, "braun", 13, unten=0.02, stirn=0.635, scheitel=-0.15), 0.665, 5, False); g = f["head"]
+    gesicht(f, "warm", "#5d7a4a", "braun", sommer=True, nase=0.95, brauenlage=0.05, ohr=0.095); frisur_kurz(f, "braun", stirn=0.62, kotelett=0.21, seed=16, bis=0.66, ohr=0.095); scheiteltuch(f["head"], maehne(f, "braun", 13, unten=0.02, stirn=0.635, scheitel=-0.15, bis=0.665), 0.665, 5, False); g = f["head"]
     b = [(0.545, 0.428, 0.428, 0.12), (0.557, 0.450, 0.450, 0.13), (0.655, 0.456, 0.456, 0.13), (0.667, 0.438, 0.438, 0.12)]; k = rohrform(b, kappe=0.008); g.form(uneven(k, auf(k, stauch(k.halb, 0.53, 0.69, 1.5, 5)), 0.006), VOLK); g.huelle(b, oben=False)
     schief(g, [(-0.055, 0.035, 0.028, 0.02), (-0.03, 0.058, 0.044, 0.03), (0.03, 0.058, 0.044, 0.03), (0.055, 0.035, 0.028, 0.02)], stelle((0.10, 0.605, -0.485), (1, 0.15, 0), (0, 0, -1)), VOLK, ecke=1)  # Knoten hinten, etwas neben der Mitte
     for a, weg, lang in () if FEIND else ((0.13, (0.42, -0.80, -0.40), 0.40), (0.07, (-0.22, -0.88, -0.34), 0.33)):  # beim Feind stächen sie durch die Haube der Köhlerleute
