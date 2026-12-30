@@ -21,6 +21,7 @@ Schwefel zitronengelb, matt und krümelig mit grünlichem Schatten (goldgelb und
 Rüstungen steigen von warm und matt zu hell und rund: Bronze orange mit Muskeln, Eisen blaugrau mit Lederriemen und Nieten, Platte fast weiß, kugelige Brust mit Rippen, runde Schultern, goldene Säume und kein Leder.
 Die Armbrust ist zum Betrachter gekippt (`turn(teil, pitch=58)` vor der Kamera): Flach von der Seite wäre ihr Bogen nur ein Strich. Die Maserung wird mitgedreht. Die Tontafel braucht eine abgeplatzte Ecke und einen Riss, sonst liest man Notizblock; darauf erfundene Kerben, keine echte Schrift.
 Stroh ist ein Bündel aus gut vierzig dünnen, glatt abgeschnittenen Halmen, in der Mitte mit einem Halm gebunden: Dicke oder runde Enden liest man als Reisig oder Spargel, Ähren als Getreide.
+Flechtwerk (`baskets()`): Die Ruten laufen durch, wölben sich abwechselnd vor und hinter die Stäbe und schwanken etwas, höchstens acht Reihen auf die ganze Höhe, oben ein dicker gedrehter Rand. Einzelne Buckel liest man als Maiskolben. Jahresringe auf Schnittflächen sind Rillen mit einem Riss, erhaben sind es Deckel.
 Grünspan, Rinde und andere Beläge enden hart an den Bruchkanten: als Vieleck von vorn aufzeichnen (`malfleck()` nur Farbe, `ausschnitt()` mit Dicke). Weiche runde Flecken wirken gesprüht.
 
 ## Aufbau
@@ -47,6 +48,7 @@ Geht es um einen Gegenstand oder die Energie, liegt sein fertiges Bild (`aus()`)
 härter, Sicheln = schneller, Glanz = hält länger, Wellen = weiter, Plus = mehr, Stern = Meister. Beim Blitz sagt das Drumherum, wem er gehört: Kristallkugel (Magier), Blätter (Heiler), Wind (Krieger), zwei weitere Blitze
 (Baumeister). Kein Kästchen im Klassenbaum zeigt ein nacktes Bild ohne Feld.
 In der Forschung ist es umgekehrt, dort hat keines ein Feld: `FREI` in `faehigkeiten.py` legt das Motiv einer Fähigkeit nur mit seinem dunklen Saum nach `assets/icons/techs/`.
+Dort liegt auch der Tragekorb (`baskets()` in `ausruestung.py`): Den Lederbeutel, den die Forschung vorher zeigte, gibt es im Spiel als eigenen Gegenstand.
 
 ## Runensteine
 Verzauberungen (`verzauberungen.py`) sind Steine ohne Feld: grauer Stein wie am Runentisch, darin eine leuchtende Einlage aus geraden Stücken mit dunklem Rand. Gleich ist der Stein, verschieden sind Einlage, Steinkante und Licht (Türkis, Grün, Violett, Glutrot).
@@ -84,7 +86,7 @@ Verläufe über Kanten hinweg · Zufallsrauschen als Oberfläche · gerade Reihe
 | Schwarzes Loch um Erz | `mulde` zu groß | `mulde=-0.12` |
 | Teil abgeschnitten oder fehlt | `near()` zu eng | Hülle größer, das Teil muss ganz hineinpassen |
 | Lichtschein mit gerader Kante | Motiv zu nah am Rand | `fuelle=0.84` |
-| Henkel sieht aus wie bei einer Tasse | Loch im Umriss | Riemen an den Körper anlegen |
+| Henkel sieht aus wie bei einer Tasse | Loch im Umriss | Riemen an den Körper anlegen, auf der Schattenseite, und nur einen: Zwei zerschneiden klein das Muster |
 | Etwas ganz anderes | Zeichen mit fester Bedeutung | Vermeiden: heller Pelzrand am Stiefel (Nikolaus), gleiche Bögen hintereinander (Funkzeichen), gleiche schmale Strahlen (Finger), glattes Rohr mit Messingringen (Fernrohr), zwei Flammenspitzen (Tulpe), blanke runde Körner (Beeren), gerade Platte am Stiel (Beil), goldene Scheibe am Rohr (Kanone mit Wagenrad; vier dicke Patronen am Gurt sagen auch klein Maschinengewehr), graue Platte am Bein (Gips), Goldring auf dunkler Kuppe (Auge), flache Ringe um eine Mitte (Zielscheibe, Auge), Stiel mit Wicklung und heller Spitze (Pinsel), Ring aus Steinen mit Feuer darin (Lagerfeuer), dicke Schäfte, die gerade aus einer Wolke hängen (Qualle), hohe schmale Stufen am Horizont (Stadt), Sichelmond neben Sternen oder Hammer (Fahnen): lieber Vollmond |
 | Tier wie Spielzeug, mit Gelenken | aus Kugeln und Stäben gebaut | Umriss zeichnen, `relief()`, darüber `facets()` für Fell oder Schuppen, dazu Krallen, Mund, dunkle Ohrspitzen |
 | Wiese oder Wasser verwaschen | weiche Flecken statt gemalter Stufen | drei bis vier Töne mit klarem, ungleich gezacktem Rand (`new_dawn`, `wide_ring`) |
