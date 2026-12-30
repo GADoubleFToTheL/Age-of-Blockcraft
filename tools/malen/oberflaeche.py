@@ -23,7 +23,7 @@ TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht ge
     "flag": (28, 30), "flag_cloth": (28, 30), "mouse_left": (20, 26), "mouse_right": (20, 26), "mouse_middle": (20, 26), "mouse_wheel": (30, 26), "needle": (16, 12), "close": (28, 28), "nobody": (64, 64), "ribbon": (76, 28, 20, 8, 20, 10),
 }
 TAFEL, FELD, RAND, SCHRIFT, BLAU, TINTE = (ink(c) for c in ("#2b1f17", "#1c140e", "#8f6a49", "#f4ead6", "#2f57a2", "#1b100b"))
-RUND, BRETT, KNIFF, SEILRAND = ink("#7f5434"), ink("#c99d66"), ink("#0f1730"), ink("#2a180d")  # KNIFF: Umriss von Tuch
+RUND, BRETT, KNIFF, SEILRAND = ink("#7f5434"), ink("#b48953"), ink("#0f1730"), ink("#2a180d")  # KNIFF: Umriss von Tuch
 SUN = np.array([-0.62, -0.78])  # dorthin zeigt eine Kante, die Licht bekommt (links oben)
 ALLES = np.s_[:, :]
 
@@ -229,7 +229,7 @@ def board(b, art=0): brett(b, art=art)
 
 
 def board_hover(b, art=0):
-    d = brett(b, ink("#e0bb86"), art=art); b.auf(np.abs(d + 1.0) - 0.8, ink("#fff3dc")); fase(b, d, 1.8, 0.0, -0.9)
+    d = brett(b, ink("#d8b07a"), art=art); b.auf(np.abs(d + 1.0) - 0.8, ink("#fff3dc")); fase(b, d, 1.8, 0.0, -0.9)
 
 
 def board_pressed(b, art=0):
@@ -257,8 +257,9 @@ def board_goal(b): beschlag(b, brett(b, ink("#d8b27c"), hell=0.0, dunkel=0.0, ma
 
 
 def board_chosen(b):
-    d = brett(b); b.auf(d - 0.4, KNIFF); b.auf(d, BLAU); b.ton((d < 0) * np.clip(0.55 - b.Y / 40, -0.5, 0.5), 0.8)
-    b.auf(np.abs(d + 1.45) - 1.05, SCHRIFT); fase(b, d, 2.5, 0.0, -1.3)
+    """Der Hauptknopf: heller als das Tuch im Fensterkopf und mit breitem hellem Saum, damit er auch im Graubild vor den Holzbrettern liegt."""
+    d = brett(b); b.auf(d - 0.4, KNIFF); b.auf(d, ink("#396ac0")); b.ton((d < 0) * (1 - step(b.Y, 3, 11)), 0.9); b.ton((d < 0) * step(b.Y, 28, 38), -0.7)
+    b.auf(np.abs(d + 1.55) - 1.3, ink("#fff3da")); fase(b, d, 2.8, 0.0, -0.8)
     for x, y, w in ((4.6, 4.6, -42), (43.4, 4.8, 222), (4.6, 34.6, 40), (43.2, 34.2, 140)): b.strich(x + 0.5, y + 0.8, 7.5, 1.6, w, -2.0, root=0.7, belly=0.2, tip=1.3); b.strich(x - 0.3, y - 0.5, 6.0, 1.0, w, 1.6, root=0.7, belly=0.2, tip=1.3)
 
 
@@ -549,7 +550,7 @@ MALER |= {f"board_{a}{f.__name__[5:]}": functools.partial(f, art=k) for k, a in 
 
 def kontrast(name, bild):
     """Schwächster Kontrast zwischen der Mitte eines Bedienteils und der Schrift, die das Spiel daraufsetzt."""
-    l, o, r, u = TEILE[name][2:] or (44, 20, 44, 34); schrift = {"board_disabled": "#d2c5b2", "field_disabled": "#c9b79c", "frame_ground": "#c9b79c"}.get(name, "#2a180c" if name in ("key", "warning_gold", "ribbon", "board_goal") or name.startswith("board") and name[6:] in ("", "hover", "pressed", "b", "b_hover", "b_pressed", "c", "c_hover", "c_pressed") else "#f4ead6")
+    l, o, r, u = TEILE[name][2:] or (44, 20, 44, 34); schrift = {"board_disabled": "#d2c5b2", "field_disabled": "#c9b79c", "frame_ground": "#c9b79c", "board_chosen": "#fffaf0"}.get(name, "#2a180c" if name in ("key", "warning_gold", "ribbon", "board_goal") or name.startswith("board") and name[6:] in ("", "hover", "pressed", "b", "b_hover", "b_pressed", "c", "c_hover", "c_pressed") else "#f4ead6")
     hell = lambda c: to_linear(c) @ (0.2126, 0.7152, 0.0722) + 0.05; a, b = hell(np.array(rgb(schrift))), hell(np.asarray(bild)[o * 3:-u * 3, l * 3:-r * 3, :3] / 255); return float((np.maximum(a, b) / np.minimum(a, b)).min())
 
 
