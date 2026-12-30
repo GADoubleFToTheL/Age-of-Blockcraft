@@ -16,7 +16,7 @@ var tint: Color = Color.WHITE  ## Schimmer: der Lebensbalken eines Gegners und d
 var cloth: Color = Color.WHITE  ## Volksfarbe: Fahnen, Planen und Vorhänge seiner Häuser, Kleidung seiner Leute
 var nation: Dictionary = {}  ## sein Volk aus ai.json: was seine Leute ("people") und Häuser ("houses") am Umriss zeigt. Leer = wie alle
 var icon: Texture2D  ## sein Fahnenzeichen für die Anzeige, null = keins
-var is_foe: bool = false  ## Gegner der Figur: Leute und Gebäude tragen immer einen Lebensbalken mit hellem Rand und Dreieck
+var is_foe: bool = false  ## Gegner der Figur: Über seinen Leuten steht immer ein rotes Dreieck, und ihre Lebensbalken sind rot mit hellem Rand
 var spares_houses: bool = false  ## seine Leute greifen nur Leute an, keine Häuser (Räuber)
 var main_building: Building  ## erstes fertiges Lager
 var enemies: Array[Village] = []  ## die anderen Völker der Welt

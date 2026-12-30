@@ -164,7 +164,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Land von oben:** `LandPicture` (`land_picture.gd`) malt ein Bild mit einem Punkt je Blocksäule: rot = hier liegt ein See, grün = Höhe des obersten
   Blocks. Das rechnet ein eigener Faden, immer wenn die Kamera 32 Säulen weiter ist. `assets/land.gdshaderinc` macht daraus zusammen mit `SkyMap` die
   Oberseite des Bodens (`ground_at`), also auch in Gruben. Daran findet das Wasser sein Ufer und die Karte ihre Geländekanten (helle Oberkante in
-  `blocks.gdshader`). Was jemand aufschüttet, steht nicht darin, und die Welt von früher hat keins (`on_land_map` ist dann überall falsch).
+  `blocks.gdshader`). Was jemand aufschüttet, steht nicht darin, das merkt sich `SkyMap` (`_raised`, Deckkraft ihres Bilds), sonst liefe eine Kante durch jedes eingeebnete Dorf. Die Welt von früher hat keins (`on_land_map` ist dann überall falsch).
 - **Ausgetretener Boden:** `WornGround` (`worn_ground.gd`) führt ein Bild mit einem Punkt je Blocksäule: wie ausgetreten es dort ist. `BlockLibrary.show_worn` gibt
   es den Shadern von Blöcken und Pflanzen. Das ist nur Farbe, kein Block ändert sich. Welches Bild eine Oberseite dort zeigt, nennt `"worn"` in
   `data/blocks.json`; ohne läuft sich dort nichts ab (Gebautes, Fels, Schnee). Die Ringe um die Häuser ergeben sich aus `all_buildings` (auch beim Gegner und in
@@ -174,7 +174,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Kampf:** Regeln in `combat.gd`, gemeinsam für Figur, Einheiten und Gebäude. `Combat.targets_of` liefert eine neue Liste, über die man
   gefahrlos laufen kann, während Ziele sterben. Alle Lebensbalken sind ein und dasselbe Netz mit eigenen Werten je Balken
   (`assets/ui/health_bar.gdshader`), damit viele zusammen kaum etwas kosten. Der Shader hält sie zwischen 2,5 und 10,5 % der Bildhöhe (`SMALLEST`, `LARGEST`)
-  und zeichnet bei vollem Leben nur das Dreieck des Gegners. Ob überhaupt etwas zu sehen ist, sagt `Combat.show_health`. Wer Gegner ist, sagt `Village.is_foe`.
+  und zeichnet bei vollem Leben nur das Dreieck des Gegners. In der Karte hält er es über dem Kopf, auch von schräg oben (`HEAD`), und teilt seine Farbe durch
+  `exposure`: Nachts stellt die Karte das ganze Bild heller, das Rot brannte sonst zu Weiß aus. Ob überhaupt etwas zu sehen ist, sagt `Combat.show_health`. Wer Gegner ist, sagt `Village.is_foe`.
 - **Platz im Dorf:** `Village.head_count()` zählt Einheiten und alle in Ausbildung. Wer mit einem Lager kommt (`"spawns"`) und keinen Platz
   hat, wartet als Zahl in `Building.waiting` (steht auch im Spielstand). `_move_in` in `world.gd` sieht in jedem Bild nach, ob einer nachrücken
   kann, egal wodurch der Platz frei wurde. Der Gegner lässt niemanden warten, den er nicht braucht (`_forgo_surplus` in `ai_village.gd`),
@@ -587,6 +588,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Ein Splitter trägt ein Stück vom Bild seines Blocks (`BlockLibrary.any_side`), die Staubwolke hat `"color"` aus `data/blocks.json`.
 - So bricht ein Block auf: `cracks.gdshader` liest aus der Deckkraft des Bilds, ab welchem Fortschritt ein Punkt offen ist, aus der Farbe, wie hell es dort drinnen ist. Welches der drei Bilder dran ist, entscheidet
   der Ton des Blocks (`"sound"` in `data/blocks.json`): `"wood"` die Kerbe, Erde, Sand, Schnee und Laub die Krümel, alles andere die Risse (`BREAKS` in `block_interaction.gd`).
+- Der Stern am Treffer (`puff.gdshader`, `STAR` in `effects.gd`) ist eine Wolke aus demselben Vorrat. Trifft die Figur selbst, liegt er auf der Höhe, auf die sie zielt.
+- Der Schatten unter den Füßen ist ein `Decal` (`Figure._shade`). Er liegt nur auf dem Gelände (`Figure.GROUND_LAYER`, in `world.tscn` beim `VoxelTerrain`), nicht auf Schuhen und Häusern,
+  und verschwindet ab 40 Blöcken. Decals und Lampen teilen sich 512 Plätze je Bild.
 - Ein Treffer hellt auf, indem er die Farben der Gestalt malnimmt (`Figure.white`, `BLEND_MODE_MUL`). Farbe dazuzugeben legt einen weißen Schleier über das Gesicht.
 - Der Bogen an der Klinge (`SwingArc`) ist ein Netz aus den letzten Lagen der Waffe und hängt an ihr. Es gibt je Waffe nur einen, und er kommt höchstens so oft wie das Aufblitzen.
 - Mehr als drei Blitze in der Sekunde über einem Viertel des Bildes machen manche Menschen krank (WCAG 2.3.1). Darum blitzt eine Figur

@@ -220,14 +220,17 @@ Die Splitter passen dazu: beim Holz schmale helle Späne, viermal so lang wie di
 Lebensbalken, Dreiecke und Zielecken sind keine Dinge, sondern Zeichen: ohne Licht und Schatten, mit gleich starken Linien, klein genug, dass man zuerst den Menschen oder den Block sieht.
 
 **Lebensbalken** (`assets/ui/health_bar.gdshader`): runde Enden, dunkle Linie `#1a1312` außen, beim Gegner innen ein cremefarbener Rand `#f5ebd6`, nie reines Weiß. Die Füllung ist oben heller und unten dunkler,
-wie ein runder Stab: eigene Leute grün `#5cb83d` bis rot `#db3821`, Gegner in der Farbe ihres Volks. Das Dreieck hängt unter dem Balken und zeigt auf den, dem er gehört. Unverletzt steht dort nur das Dreieck.
-Aus der Nähe höchstens 10,5 % der Bildhöhe breit, aus der Ferne mindestens 2,5 %.
+wie ein runder Stab: eigene Leute grün `#5cb83d` bis rot `#db3821`, Gegner immer rot `#e3291a`, egal welches Volk. Das Dreieck hängt unter dem Balken und zeigt auf den, dem er gehört. Unverletzt steht dort nur das Dreieck.
+Aus der Nähe höchstens 10,5 % der Bildhöhe breit, aus der Ferne mindestens 2,5 %. In der Karte ist das Dreieck bis zu 1,6-mal so groß, und zwischen ihm und dem Kopf bleibt Luft.
 
 **Zielecken** (`assets/effects/aim.gdshader`): an jeder Ecke des angezielten Blocks ein Winkel, ein Fünftel der Kante lang, warmweiß mit dunklem Rand, überall drei Punkte stark, egal wie nah. Die Mitte jeder Fläche bleibt frei: Dort sieht man, was man abbaut.
 Hell mit dunklem Rand liest man auf Schnee so gut wie im Stollen, eine schwarze Linie allein verschwindet nachts.
 
-**Treffer:** Der Getroffene wird 0,1 Sekunden lang in seinen eigenen Farben gut doppelt so hell, etwas wärmer. Nichts legt sich über ihn, das Gesicht bleibt zu erkennen. Aus der Brust stieben sieben Funken: vorn heiß und hell (`#ffc75c`), nach hinten dünn und dunkelorange, immer in Flugrichtung,
-dazu ein Wölkchen Staub. Die Klinge, die trifft, zieht 0,12 Sekunden lang einen Bogen wie von einem trockenen Pinsel nach (`hieb.py`): helle Kante an der Spitze, darunter ein paar Strähnen, zum Griff hin nichts.
+**Treffer:** Der Getroffene wird 0,1 Sekunden lang in seinen eigenen Farben gut doppelt so hell, etwas wärmer. Nichts färbt ihn weiß, das Gesicht bleibt zu erkennen. Wo es ihn trifft, steht 0,13 Sekunden lang ein Stern mit neun ungleich langen
+Zacken, innen fast weiß, außen golden, höchstens so groß wie sein Kopf. Dazu fünf glühende Streifen, vorn heiß und hell (`#ffc75c`), nach hinten dünn und dunkelorange, immer in Flugrichtung, vier runde Funken und ein Wölkchen Staub. Die Klinge, die trifft, zieht 0,12 Sekunden lang einen Bogen wie von einem trockenen Pinsel nach (`hieb.py`): helle Kante an der Spitze, darunter ein paar Strähnen, zum Griff hin nichts.
+
+**Schatten unter den Füßen** (`assets/effects/shade.tres`): ein runder, ganz weicher Fleck, gut einen Block breit, in der Mitte 45 % dunkler. Er ersetzt den Schatten der Sonne nicht, er füllt die Lücke unter den Schuhen:
+Ohne ihn stehen alle, die im Schatten oder im Mondlicht sind, wie aufgeklebt da. **Mondschatten** sind halb so dunkel wie die der Sonne (`"moon_shade"`), sonst bleibt darin nur das warme Licht der Lampen übrig, und der Boden wird fleckig braun.
 
 ## Häuser
 

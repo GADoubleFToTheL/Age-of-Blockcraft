@@ -91,7 +91,7 @@ Freie Dorfbewohner arbeiten nach festen, nachvollziehbaren Regeln – bei dir ge
   Ich-Sicht), der ist kurz nicht zu sehen, sonst füllte sein Gesicht das ganze Bild. Bleibst du in einem stehen, rückt er zur
   Seite und arbeitet dort weiter (nicht im engen Treppenschacht, da ist kein Platz). Gehst du nur hindurch, bleibt er auf seinem
   Posten. Gegnerische Soldaten und ihr Anführer kommen nicht durch dich hindurch.
-- **Freund und Feind:** Über jedem Gegner steht ein kleines Dreieck in der Farbe seines Volks, hell umrandet, auch aus der Ferne und in der Karte.
+- **Freund und Feind:** Über jedem Gegner steht ein kleines rotes Dreieck, hell umrandet, auch aus der Ferne und in der Karte. Es ist bei jedem Volk und bei Räubern dasselbe.
   So erkennt ihn auch, wer Rot und Grün schlecht unterscheidet. Den Lebensbalken sieht man erst, wenn etwas fehlt, bei Leuten und Häusern beider Seiten,
   beim Gegner mit hellem Rand und dem Dreieck darunter. Heile Häuser zeigen nichts. Von nahem wird ein Balken nie breiter als gut ein Zehntel der Bildhöhe.
 
@@ -540,13 +540,14 @@ beginnen bei Stufe 1.
 - Bewusst nicht: Pfeile in der Welt, gesperrte Tasten, Belohnungen, Schritte nach der Steinzeit.
 
 ## 6i. Was man sieht: Treffer, Besiegte, Abbau, Explosionen
-- **Getroffen:** Die Gestalt wird für einen Augenblick heller und zuckt vom Angreifer weg, ihr Gesicht bleibt zu erkennen. Auf der Seite, von der der Schlag kam, fliegen
-  ein paar helle Funken und etwas Staub, und die Klinge, die trifft, zieht kurz einen hellen Bogen nach. Kein Blut, keine Schadenszahlen.
+- **Getroffen:** Die Gestalt wird für einen Augenblick heller und zuckt vom Angreifer weg, ihr Gesicht bleibt zu erkennen. Wo der Schlag sitzt, strahlt
+  kurz ein kleiner Stern auf, dazu ein paar Funken und etwas Staub, und die Klinge, die trifft, zieht kurz einen hellen Bogen nach. Kein Blut, keine Schadenszahlen.
 - **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Sie fällt dorthin, wo Platz ist: nach hinten, vor einer Wand oder an einer
   Kante zur Seite, zuletzt nach vorn. Ist nirgends Platz, sinkt sie in sich zusammen. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein
   Ziel und belegt keinen Platz im Dorf.
 - **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich vor dem Lager wieder, sobald das Land
   dort gezeichnet ist, spätestens nach drei Sekunden. So lange steht die Figur still, und niemand kann sie angreifen.
+- **Schatten unter den Füßen:** Unter jeder Gestalt ist der Boden etwas dunkler, auch nachts und im Schatten eines Hauses. So steht sie auf dem Boden und schwebt nicht.
 - **Zielen:** Helle Winkel an den Ecken zeigen, welcher Block gemeint ist, auf Schnee so gut wie bei Nacht. Der Block selbst bleibt frei.
 - **Abbauen:** Stein reißt, Holz bekommt eine helle Kerbe mit abstehenden Fasern, Erde, Sand, Schnee und Laub krümeln. Bei jedem Schlag fliegen Splitter, die aussehen wie ein Stück vom Block,
   beim Holz schmale helle Späne: vier mit dem passenden Werkzeug, sonst zwei. Ist er weg, zerspringt er und staubt kurz in seiner Farbe. Bei den Leuten im Dorf sieht man es auch, aber nur aus der Nähe. Eine Fackel bekommt keine
@@ -651,7 +652,7 @@ Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur e
 - **Das Alte Portal** ist eine Ruine mit eigenem Platz (7 × 7 Blöcke): ein gebrochener Steinring aus denselben Steinen und Zeichen wie das Große Portal, aber
   ohne Licht. Eine Hälfte steht noch, von der anderen liegen die Stücke bemoost davor. Darunter lagern die Wachen. Es ist ein Vorbote: Wer später das Große
   Portal baut, erkennt es wieder. Reparieren oder benutzen kann man es nicht.
-- **Räuber** gehören zu keinem Volk. Sie tragen helles, ungefärbtes Leinen, Lebensbalken und Dreieck sind sandfarben. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
+- **Räuber** gehören zu keinem Volk. Sie tragen helles, ungefärbtes Leinen, das rote Dreieck haben sie wie jeder Gegner. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
   greifen an, wer in Sicht kommt (12 bis 14 Blöcke, am Alten Portal weiter), laufen aber wie jeder Soldat niemandem weiter als zwei Sichtweiten nach.
   Bei ihnen zählt das vom Feuer aus, weglocken lassen sie sich also nicht. Das Dorf überfallen sie nie, auch ein Haus gleich neben ihrem Lager lassen sie
   stehen, nur gegen einen Turm, der auf sie schießt, wehren sie sich. Die Kiste geht erst auf, wenn keiner mehr im Umkreis von 20 Blöcken ist
@@ -733,8 +734,8 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
   - Köhlerleute 30: 4, 36: 6, 41: 6, 47: 6, 53: 10, 59: 14, 65: 14, 71: 14, 76: 14, 82: 15, 89: 16, 95: 16, 101: 17, 107: 17, 116: 17, 123: 23. Bis Minute 47 Keulen und Speere, ab 53 vier und ab 59 acht Pistolen, ab 82 eine Rakete, ab 89 das erste Maschinengewehr, in Minute 123 fünf davon und vier Raketen.
   - Das Eisen bremst alle drei (aus Erz kommen rund 30 je fünf Minuten, dazu etwas vom Markt), und ein großer Teil davon ersetzt Gefallene. Darum stehen die ersten Schützen
     mit der neuen Waffe weit vorn im Plan: Sonst griffen alle drei von Minute 60 bis 150 mit demselben Trupp an.
-- Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch Lebensbalken und Dreieck (`"color"`): Kohlschwarz wäre dort nachts nicht zu sehen. Das
-  sichere Zeichen für einen Gegner bleibt das hell umrandete Dreieck. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie das Blau des Spielers.
+- Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`). Das sichere Zeichen für einen Gegner ist das rote, hell umrandete Dreieck, bei allen Völkern
+  dasselbe: In der Farbe des Volks sah man es auf Sand, Feuer und bei Nacht schlecht. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie das Blau des Spielers.
 - Jedes Volk erkennt man schon am Umriss, auch nachts und aus der Karte. Das Fahnenzeichen steht auf den Fahnen, neben der Begrüßung, auf dem Tuch „Angriff!“ und auf dem Kompass.
   Die Teile sind nur zum Ansehen: Treffen kann man sie nicht, und Werte ändern sie nicht.
 - Der Anführer ist bei allen derselbe, in der Farbe seines Volks und mit der größeren Fassung ihrer Tracht. Stände von früher und Welten ohne Zahl: Eberleute, rot wie bisher.
