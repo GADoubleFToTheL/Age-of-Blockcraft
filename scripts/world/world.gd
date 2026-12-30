@@ -624,7 +624,7 @@ func save_game(cause: String = "") -> bool:
 func _write_save(cause: String) -> bool:
 	var now: Dictionary = Time.get_datetime_dict_from_system()
 	var header: Dictionary = {"mode": GameSession.mode_id, "difficulty": GameSession.difficulty_id, "class": _player.hero.class_id, "level": _player.hero.age,
-		"game": _game, "branch": _branch, "play_time": _play_time, "block_names": _block_names, "game_version": Program.version(),
+		"age": _village.research.age, "game": _game, "branch": _branch, "play_time": _play_time, "block_names": _block_names, "game_version": Program.version(),
 		"saved_at": "%02d.%02d.%d %02d:%02d" % [now["day"], now["month"], now["year"], now["hour"], now["minute"]]}
 	if not _record.is_empty():
 		header["world"] = _record

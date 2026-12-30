@@ -1183,6 +1183,7 @@ func test_class_earns_experience_and_comes_back() -> void:
 	assert_bool(await world.save_game()).is_true()
 	assert_str(SaveGame.read_header(1)["class"]).is_equal("warrior")
 	assert_int(SaveGame.read_header(1)["level"]).is_equal(hero.age)
+	assert_int(SaveGame.read_header(1)["age"]).is_equal(world._village.research.age)  # steht in der Liste der Spielstände
 	var before_state: Dictionary = player.save_state()
 	var player_max: float = player.max_health
 	world.free()
