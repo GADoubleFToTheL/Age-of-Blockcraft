@@ -18,8 +18,9 @@ const COLUMNS: int = 4
 const GAP: float = 8.0  ## zwischen zwei Kacheln
 ## So füllen vier die Breite, und ein Grund hat zwei Zeilen Platz.
 ## shortcut: Zwei Reihen passen auf den kleinsten Bildschirm, ab der neunten Einheit in einem Gebäude muss das Raster rollen (Test screen meldet es).
-const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 146)
-const PORTRAIT: float = 80.0
+const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 142)
+const PORTRAIT: float = 76.0
+const WORDS: float = 62.0  ## Feld unter den Kacheln: zwei Zeilen, auch wenn nur eine dasteht, sonst springt das Fenster
 const FEW: int = 2  ## bis zu so viele Einheiten bekommen eine Karte statt einer Kachel …
 const LARGE: float = 132.0  ## … mit so großem Bild
 const SWITCH := Vector2(240, 44)
@@ -79,9 +80,11 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 		_grid.add_theme_constant_override(direction, int(GAP))
 	box.add_child(_grid)
 	_words = PanelContainer.new()
-	_words.theme_type_variation = &"Slot"
+	_words.theme_type_variation = &"SaveCard"
+	_words.custom_minimum_size.y = WORDS
 	box.add_child(_words)
 	var lines := VBoxContainer.new()
+	lines.alignment = BoxContainer.ALIGNMENT_CENTER
 	lines.add_theme_constant_override("separation", 0)
 	_words.add_child(lines)
 	_use = _add_line(lines)
@@ -313,6 +316,8 @@ func _refresh_tiles() -> void:
 	_use.text = String(_units.get(_pointed, {}).get("description", "Zum Ausbilden auf ein Bild klicken." if reason.is_empty() else ""))
 	_use.add_theme_color_override("font_color", WindowFrame.QUIET if _pointed.is_empty() else WindowFrame.TEXT)
 	_reason.text = reason
+	for line: Label in [_use, _reason]:
+		line.visible = not line.text.is_empty()
 
 
 ## Vor dem Einschalten steht da, was danach geschieht: Gefragt wird nicht mehr, und abschalten kann man es nicht.
