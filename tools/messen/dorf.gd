@@ -55,10 +55,12 @@ class Driver extends "res://_schau/helfer.gd":
 		3: [["hut", 5], ["bloomery", 1], ["storehouse", 7], ["swordsman", 2], ["stone_house", 1], ["archer", 2], ["watchtower", 2], ["stone_house", 2]],
 		4: [["castle", 1], ["market", 1], ["knight", 2], ["scriptorium", 1], ["crossbowman", 2], ["stone_house", 3]],
 		5: [["hut", 7], ["powder_mill", 1], ["pistoleer", 2], ["cannon_tower", 1], ["machine_gunner", 2], ["rocketeer", 1]]}
-	## Je Zeitalter abwechselnd ein Haus und eine Forschung, die Forschungen im Baum von oben nach unten, dann der Aufstieg.
+	## Je Zeitalter abwechselnd ein Haus und eine Forschung, dann der Aufstieg. Die Forschungen kommen wie in der Datei, Folgen gleich hinter ihrer
+	## Voraussetzung. Auf der Seite im Spiel steht die erste Spalte anders, darum hier jedes Zeitalter für sich: Sonst wäre nichts mehr mit früher zu vergleichen.
 	func _spielerplan() -> Array:
 		var plan: Array = []; var techs: Dictionary = ResearchTree.filter_techs(w._village.research.get_techs(), false)
-		var baum: Array = ResearchTree.layout(techs, ResearchTree.ages_of(techs)).keys(); var wahl: String = OS.get_environment("WAHL")
+		var baum: Array = []; var wahl: String = OS.get_environment("WAHL")
+		for alter: int in ResearchTree.ages_of(techs): baum += ResearchTree.layout(techs, [alter] as Array[int]).keys()
 		var gewaehlt: Dictionary = {}  # Gruppe -> Forschung
 		var eilig: bool = OS.get_environment("EILIG") != ""
 		for id: String in baum:
