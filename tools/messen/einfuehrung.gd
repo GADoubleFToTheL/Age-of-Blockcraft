@@ -201,9 +201,11 @@ class Driver extends "res://_schau/helfer.gd":
 		if p._window != null: await _tippe(_taste("release_mouse"))
 		if not p._map_view.active: await _tippe(_taste("map_view"))
 
-	## Klickt unten auf das Gebäude und dann auf den ersten Fleck, an dem der Kasten grün ist, von der Bildmitte nach außen.
+	## Klickt unten auf den Reiter und das Gebäude und dann auf den ersten Fleck, an dem der Kasten grün ist, von der Bildmitte nach außen.
 	func _baue_auf_der_karte(gebaeude: String) -> bool:
 		await _zur_karte(); await _warte(1.0)
+		for data: Dictionary in w._buildings_data.values():
+			if data["name"] == gebaeude: await _knopf(data["group"])  # der einzige Reiter ist nicht zu sehen
 		if not await _knopf(gebaeude): print("* Kein Knopf für ", gebaeude); return false
 		var mitte: Vector2 = get_viewport().get_visible_rect().size / 2.0
 		for r: int in range(0, 7):
