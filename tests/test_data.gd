@@ -400,6 +400,9 @@ func test_classes_reference_known_things() -> void:
 			assert_str(hero.description(id)).override_failure_message("'%s': in der Beschreibung fehlt eine Zahl" % id).not_contains("{").is_not_empty()
 			var ability: Dictionary = tree[id].get("ability", {})
 			assert_bool(ability.is_empty() != tree[id].get("effects", []).is_empty()).override_failure_message("'%s': Fähigkeit oder Verbesserung" % id).is_true()
+			for number: RegExMatch in RegEx.create_from_string("\\d+(,\\d+)?").search_all(tree[id]["brief"]):  # sonst sagt die Kachel nach einer Änderung etwas anderes als der Satz
+				assert_str(tree[id]["description"]).contains(number.get_string())
+			assert_int(String(tree[id]["brief"]).length()).override_failure_message("'%s': \"brief\" fehlt" % id).is_greater(5)
 			if not ability.is_empty():
 				slots.append(int(ability["slot"]))
 				assert_bool(Color.html_is_valid(String(ability["color"]))).is_true()

@@ -1562,7 +1562,7 @@ msgstr "The %s held their Great Portal for five minutes."
 msgid "Magier"
 msgstr "Mage"
 
-#. Satz · höchstens 32 Zeichen
+#. Satz · höchstens 35 Zeichen
 #. data/classes.json: classes.mage.brief
 msgid "Feuer und Frost\naus der Ferne"
 msgstr "Fire and frost\nfrom afar"
@@ -1577,6 +1577,11 @@ msgstr "Fights from afar with fire and frost. Recharges energy faster but can’
 msgid "Feuerkugel"
 msgstr "Fireball"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.mage.tree.fireball.brief
+msgid "Fliegt weit und explodiert"
+msgstr "Flies far and explodes"
+
 #. Satz
 #. data/classes.json: classes.mage.tree.fireball.description
 msgid "Fliegt {range} Blöcke weit und macht im Umkreis von {radius} Blöcken bis zu {damage} Schaden."
@@ -1586,6 +1591,11 @@ msgstr "Flies up to {range} blocks and explodes for up to {damage} damage within
 #. data/classes.json: classes.mage.tree.frost_ring.name
 msgid "Frostkreis"
 msgstr "Frost Circle"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.mage.tree.frost_ring.brief
+msgid "Bremst alle Gegner um dich"
+msgstr "Slows enemies around you"
 
 #. Satz
 #. data/classes.json: classes.mage.tree.frost_ring.description
@@ -1597,6 +1607,11 @@ msgstr "For {seconds} seconds, enemies within {radius} blocks move at less than 
 msgid "Heiße Öfen"
 msgstr "Stoked Fires"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.mage.tree.hot_ovens.brief
+msgid "Öfen und Markt 50 % schneller"
+msgstr "Furnaces, market 50% faster"
+
 #. Satz
 #. data/classes.json: classes.mage.tree.hot_ovens.description
 msgid "Schmelze, Rennofen, Pulvermühle und Markt in deinem Dorf arbeiten 50 % schneller, als am Bauknopf steht."
@@ -1606,6 +1621,11 @@ msgstr "Your smelters, bloomeries, powder mills, and markets work 50% faster tha
 #. data/classes.json: classes.mage.tree.molten_rock.name
 msgid "Gesteinsglut"
 msgstr "Molten Rock"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.mage.tree.molten_rock.brief
+msgid "Feuerkugel: bricht Blöcke heraus"
+msgstr "Fireball: breaks out blocks"
 
 #. Satz
 #. data/classes.json: classes.mage.tree.molten_rock.description
@@ -1617,6 +1637,11 @@ msgstr "Fireball also breaks blocks you could gather yourself and puts them in y
 msgid "Feuerbrocken"
 msgstr "Blazing Boulder"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.mage.tree.fire_chunk.brief
+msgid "Langsames, schweres Geschoss"
+msgstr "Slow, heavy projectile"
+
 #. Satz
 #. data/classes.json: classes.mage.tree.fire_chunk.description
 msgid "Langsames, schweres Geschoss: im Umkreis von {radius} Blöcken bis zu {damage} Schaden."
@@ -1626,6 +1651,11 @@ msgstr "A slow, heavy shot that explodes for up to {damage} damage within {radiu
 #. data/classes.json: classes.mage.tree.wildfire.name
 msgid "Flächenbrand"
 msgstr "Wildfire"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.mage.tree.wildfire.brief
+msgid "Feuerkugel: größerer Umkreis"
+msgstr "Fireball: wider blast"
 
 #. Satz
 #. data/classes.json: classes.mage.tree.wildfire.description
@@ -1637,6 +1667,11 @@ msgstr "Fireball’s blast reaches 1.5 blocks farther. (Combat only)"
 msgid "Feuerlanze"
 msgstr "Fire Lance"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.mage.tree.fire_lance.brief
+msgid "Feuerkugel: 40 % mehr Schaden"
+msgstr "Fireball: 40% more damage"
+
 #. Satz
 #. data/classes.json: classes.mage.tree.fire_lance.description
 msgid "Die Feuerkugel macht 40 % mehr Schaden und fliegt schneller. (Nur im Kampf)"
@@ -1646,6 +1681,11 @@ msgstr "Fireball deals 40% more damage and flies faster. (Combat only)"
 #. data/classes.json: classes.mage.tree.deep_frost.name
 msgid "Tiefer Frost"
 msgstr "Deep Frost"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.mage.tree.deep_frost.brief
+msgid "Frostkreis: weiter und länger"
+msgstr "Frost Circle: wider, longer"
 
 #. Satz
 #. data/classes.json: classes.mage.tree.deep_frost.description
@@ -1657,6 +1697,11 @@ msgstr "Frost Circle reaches 2 blocks farther and lasts 3 seconds longer. (Comba
 msgid "Großer Einschlag"
 msgstr "Great Impact"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.mage.tree.great_impact.brief
+msgid "Feuerbrocken: öfter und größer"
+msgstr "Blazing Boulder: sooner, wider"
+
 #. Satz
 #. data/classes.json: classes.mage.tree.great_impact.description
 msgid "Der Feuerbrocken ist 12 Sekunden früher wieder bereit und trifft 1,5 Blöcke weiter. (Nur im Kampf)"
@@ -1666,6 +1711,11 @@ msgstr "Blazing Boulder is ready 12 seconds sooner, and its blast reaches 1.5 bl
 #. data/classes.json: classes.mage.tree.wide_mind.name
 msgid "Weiter Geist"
 msgstr "Boundless Mind"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.mage.tree.wide_mind.brief
+msgid "50 Energie mehr, lädt schneller"
+msgstr "50 more energy, faster refill"
 
 #. Satz
 #. data/classes.json: classes.mage.tree.wide_mind.description
@@ -1677,7 +1727,7 @@ msgstr "50 more energy, and it recharges 30% faster."
 msgid "Heiler"
 msgstr "Healer"
 
-#. Satz · höchstens 32 Zeichen
+#. Satz · höchstens 35 Zeichen
 #. data/classes.json: classes.healer.brief
 msgid "Heilt und stärkt\ndas Dorf"
 msgstr "Heals and helps\nthe village"
@@ -1692,6 +1742,11 @@ msgstr "Heals you and your people, repairs buildings, and speeds up work. Recove
 msgid "Heilkreis"
 msgstr "Healing Circle"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.healer.tree.healing_ring.brief
+msgid "Heilt dich und deine Leute"
+msgstr "Heals you and your people"
+
 #. Satz
 #. data/classes.json: classes.healer.tree.healing_ring.description
 msgid "Heilt dich und deine Leute im Umkreis von {radius} Blöcken um {heal} Leben. Danach arbeiten alle {seconds} Sekunden lang 25 % schneller und laufen 15 % schneller."
@@ -1701,6 +1756,11 @@ msgstr "Restores {heal} health to you and your people within {radius} blocks. Fo
 #. data/classes.json: classes.healer.tree.blessing.name
 msgid "Schutzsegen"
 msgstr "Protective Blessing"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.healer.tree.blessing.brief
+msgid "2 Schaden weniger je Treffer"
+msgstr "2 less damage per hit"
 
 #. Satz
 #. data/classes.json: classes.healer.tree.blessing.description
@@ -1712,6 +1772,11 @@ msgstr "For {seconds} seconds, you and your people within {radius} blocks take 2
 msgid "Langer Segen"
 msgstr "Lasting Vigor"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.healer.tree.long_blessing.brief
+msgid "Heilkreis: wirkt 30 s länger"
+msgstr "Healing Circle: lasts 30 s more"
+
 #. Satz
 #. data/classes.json: classes.healer.tree.long_blessing.description
 msgid "Nach dem Heilkreis arbeiten und laufen alle 30 Sekunden länger schneller."
@@ -1721,6 +1786,11 @@ msgstr "The speed boost from Healing Circle lasts 30 seconds longer."
 #. data/classes.json: classes.healer.tree.tough_heart.name
 msgid "Zähes Herz"
 msgstr "Tough Heart"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.healer.tree.tough_heart.brief
+msgid "30 Leben mehr, schneller erholt"
+msgstr "30 more health, quick recovery"
 
 #. Satz
 #. data/classes.json: classes.healer.tree.tough_heart.description
@@ -1732,6 +1802,11 @@ msgstr "30 more health. Recovery starts 4 seconds after you’re hit, not 8. (Co
 msgid "Große Heilung"
 msgstr "Great Healing"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.healer.tree.great_healing.brief
+msgid "Heilt alle, repariert Gebäude"
+msgstr "Heals all, repairs buildings"
+
 #. Satz
 #. data/classes.json: classes.healer.tree.great_healing.description
 msgid "Im Umkreis von {radius} Blöcken: {heal} Leben für dich und deine Leute, {repair} für Gebäude. {seconds} Sekunden lang tragen Dorfbewohner 5 Stück mehr."
@@ -1741,6 +1816,11 @@ msgstr "Restores {heal} health to you and your people, and {repair} to buildings
 #. data/classes.json: classes.healer.tree.wide_ring.name
 msgid "Weiter Kreis"
 msgstr "Wide Circle"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.healer.tree.wide_ring.brief
+msgid "Heilkreis: stärker und weiter"
+msgstr "Healing Circle: stronger, wider"
 
 #. Satz
 #. data/classes.json: classes.healer.tree.wide_ring.description
@@ -1752,6 +1832,11 @@ msgstr "Healing Circle heals 30% more and reaches 4 blocks farther."
 msgid "Brennendes Licht"
 msgstr "Burning Light"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.healer.tree.burning_light.brief
+msgid "Heilkreis: verletzt Gegner"
+msgstr "Healing Circle: hurts enemies"
+
 #. Satz
 #. data/classes.json: classes.healer.tree.burning_light.description
 msgid "Der Heilkreis macht außerdem 6 Schaden an Gegnern, mit jeder Stufe mehr. (Nur im Kampf)"
@@ -1761,6 +1846,11 @@ msgstr "Healing Circle also deals 6 damage to enemies, more with each level. (Co
 #. data/classes.json: classes.healer.tree.steady_blessing.name
 msgid "Steter Schutz"
 msgstr "Steady Shelter"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.healer.tree.steady_blessing.brief
+msgid "Schutzsegen: 6 s länger"
+msgstr "Blessing: lasts 6 s longer"
 
 #. Satz
 #. data/classes.json: classes.healer.tree.steady_blessing.description
@@ -1772,6 +1862,11 @@ msgstr "Protective Blessing lasts 6 seconds longer. (Combat only)"
 msgid "Neuer Morgen"
 msgstr "New Dawn"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.healer.tree.new_dawn.brief
+msgid "Große Heilung: öfter und stärker"
+msgstr "Great Healing: sooner, stronger"
+
 #. Satz
 #. data/classes.json: classes.healer.tree.new_dawn.description
 msgid "Die Große Heilung ist 20 Sekunden früher wieder bereit und repariert Gebäude zweieinhalbmal so stark."
@@ -1781,6 +1876,12 @@ msgstr "Great Healing is ready 20 seconds sooner and restores 2.5 times as much 
 #. data/classes.json: classes.healer.tree.inner_calm.name
 msgid "Innere Ruhe"
 msgstr "Inner Calm"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.healer.tree.inner_calm.brief
+#. data/classes.json: classes.builder.tree.reserves.brief
+msgid "Energie lädt 50 % schneller"
+msgstr "Energy refills 50% faster"
 
 #. Satz
 #. data/classes.json: classes.healer.tree.inner_calm.description
@@ -1793,7 +1894,7 @@ msgstr "Your energy recharges 50% faster."
 msgid "Krieger"
 msgstr "Warrior"
 
-#. Satz · höchstens 32 Zeichen
+#. Satz · höchstens 35 Zeichen
 #. data/classes.json: classes.warrior.brief
 msgid "Hält viel aus und\nschlägt rundum"
 msgstr "Tough, and hits\nall around"
@@ -1808,6 +1909,11 @@ msgstr "Tough, and hits all nearby enemies. Landing hits gives energy. Makes you
 msgid "Sturmlauf"
 msgstr "Headlong Rush"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.warrior.tree.storm_run.brief
+msgid "Schneller laufen, höher springen"
+msgstr "Run faster, jump higher"
+
 #. Satz
 #. data/classes.json: classes.warrior.tree.storm_run.description
 msgid "{seconds} Sekunden lang läufst du 70 % schneller und springst höher."
@@ -1817,6 +1923,11 @@ msgstr "For {seconds} seconds, you run 70% faster and jump higher."
 #. data/classes.json: classes.warrior.tree.whirl.name
 msgid "Rundumschlag"
 msgstr "Spinning Strike"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.warrior.tree.whirl.brief
+msgid "Trifft alle Gegner um dich"
+msgstr "Hits all enemies around you"
 
 #. Satz
 #. data/classes.json: classes.warrior.tree.whirl.description
@@ -1828,6 +1939,11 @@ msgstr "Hits all enemies within {radius} blocks for {damage} damage."
 msgid "Leichte Beine"
 msgstr "Fleet Feet"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.warrior.tree.light_legs.brief
+msgid "Höher springen, öfter stürmen"
+msgstr "Jump higher, rush more often"
+
 #. Satz
 #. data/classes.json: classes.warrior.tree.light_legs.description
 msgid "Du springst immer höher, und der Sturmlauf kostet 10 Energie weniger und ist 3 Sekunden früher wieder bereit."
@@ -1837,6 +1953,11 @@ msgstr "You always jump higher. Headlong Rush costs 10 less energy and is ready 
 #. data/classes.json: classes.warrior.tree.strong_arms.name
 msgid "Starke Arme"
 msgstr "Strong Arms"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.warrior.tree.strong_arms.brief
+msgid "Schneller abbauen, härter treffen"
+msgstr "Mine faster, hit harder"
 
 #. Satz
 #. data/classes.json: classes.warrior.tree.strong_arms.description
@@ -1848,6 +1969,11 @@ msgstr "You gather 25% faster, and your strikes and shots deal 15% more damage."
 msgid "Hornstoß"
 msgstr "Horn Call"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.warrior.tree.horn_call.brief
+msgid "Alle machen 40 % mehr Schaden"
+msgstr "All deal 40% more damage"
+
 #. Satz
 #. data/classes.json: classes.warrior.tree.horn_call.description
 msgid "Du und deine Leute im Umkreis von {radius} Blöcken machen {seconds} Sekunden lang mit Schlägen und Schüssen 40 % mehr Schaden und laufen 20 % schneller."
@@ -1857,6 +1983,11 @@ msgstr "For {seconds} seconds, you and your people within {radius} blocks move 2
 #. data/classes.json: classes.warrior.tree.rock.name
 msgid "Fels in der Brandung"
 msgstr "Steady as a Rock"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.warrior.tree.rock.brief
+msgid "24 Leben mehr, hält mehr aus"
+msgstr "24 more health, hits hurt less"
 
 #. Satz
 #. data/classes.json: classes.warrior.tree.rock.description
@@ -1868,6 +1999,11 @@ msgstr "You take 1 less damage per hit, have 24 more health, and recover twice a
 msgid "Flinke Klinge"
 msgstr "Quick Blade"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.warrior.tree.quick_blade.brief
+msgid "Schläge laden 30 % schneller"
+msgstr "Strikes ready 30% faster"
+
 #. Satz
 #. data/classes.json: classes.warrior.tree.quick_blade.description
 msgid "Deine Schläge laden sich 30 % schneller auf. (Nur im Kampf)"
@@ -1877,6 +2013,11 @@ msgstr "Your strikes charge up 30% faster. (Combat only)"
 #. data/classes.json: classes.warrior.tree.wide_whirl.name
 msgid "Weiter Hieb"
 msgstr "Wide Swing"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.warrior.tree.wide_whirl.brief
+msgid "Rundumschlag: 1,5 Blöcke weiter"
+msgstr "Spinning Strike: 1.5 blocks wider"
 
 #. Satz
 #. data/classes.json: classes.warrior.tree.wide_whirl.description
@@ -1888,6 +2029,11 @@ msgstr "Spinning Strike reaches 1.5 blocks farther and costs 10 less energy. (Co
 msgid "Weiter Ruf"
 msgstr "Rousing Call"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.warrior.tree.far_call.brief
+msgid "Hornstoß: länger, heilt alle"
+msgstr "Horn Call: longer, heals all"
+
 #. Satz
 #. data/classes.json: classes.warrior.tree.far_call.description
 msgid "Der Hornstoß wirkt 8 Sekunden länger und heilt alle um 25 Leben, mit jeder Stufe mehr."
@@ -1897,6 +2043,11 @@ msgstr "Horn Call lasts 8 seconds longer and heals everyone for 25 health, more 
 #. data/classes.json: classes.warrior.tree.second_wind.name
 msgid "Zweite Luft"
 msgstr "Tireless"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.warrior.tree.second_wind.brief
+msgid "Energie lädt doppelt so schnell"
+msgstr "Energy refills twice as fast"
 
 #. Satz
 #. data/classes.json: classes.warrior.tree.second_wind.description
@@ -1908,7 +2059,7 @@ msgstr "Your energy recharges twice as fast, and you have 24 more health."
 msgid "Baumeister"
 msgstr "Builder"
 
-#. Satz · höchstens 32 Zeichen
+#. Satz · höchstens 35 Zeichen
 #. data/classes.json: classes.builder.brief
 msgid "Baut doppelt\nso schnell"
 msgstr "Builds twice\nas fast"
@@ -1923,6 +2074,11 @@ msgstr "Builds twice as fast, blasts rock into your inventory, and speeds up you
 msgid "Arbeitsrausch"
 msgstr "Work Frenzy"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.builder.tree.work_rush.brief
+msgid "Doppelt so schnell arbeiten"
+msgstr "Work twice as fast"
+
 #. Satz
 #. data/classes.json: classes.builder.tree.work_rush.description
 msgid "{seconds} Sekunden lang baust du doppelt so schnell ab und auf."
@@ -1932,6 +2088,11 @@ msgstr "For {seconds} seconds, you gather and build twice as fast."
 #. data/classes.json: classes.builder.tree.blast_charge.name
 msgid "Sprengladung"
 msgstr "Blasting Charge"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.builder.tree.blast_charge.brief
+msgid "Sprengt ein Loch ins Gestein"
+msgstr "Blasts a hole in the rock"
 
 #. Satz
 #. data/classes.json: classes.builder.tree.blast_charge.description
@@ -1943,6 +2104,11 @@ msgstr "Blasts a hole where you aim. Blocks you could gather yourself go into yo
 msgid "Werkzeugpflege"
 msgstr "Tool Care"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.builder.tree.tool_care.brief
+msgid "Werkzeug hält doppelt so lang"
+msgstr "Tools last twice as long"
+
 #. Satz
 #. data/classes.json: classes.builder.tree.tool_care.description
 msgid "Deine Werkzeuge und Waffen halten doppelt so lang."
@@ -1952,6 +2118,11 @@ msgstr "Your tools and weapons last twice as long."
 #. data/classes.json: classes.builder.tree.second_shift.name
 msgid "Zweite Schicht"
 msgstr "Second Shift"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.builder.tree.second_shift.brief
+msgid "Arbeitsrausch: 4 s länger"
+msgstr "Work Frenzy: 4 s longer"
 
 #. Satz
 #. data/classes.json: classes.builder.tree.second_shift.description
@@ -1963,6 +2134,11 @@ msgstr "Work Frenzy lasts 4 seconds longer."
 msgid "Alle anpacken"
 msgstr "All Hands"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.builder.tree.all_hands.brief
+msgid "Alle arbeiten 60 % schneller"
+msgstr "Everyone works 60% faster"
+
 #. Satz
 #. data/classes.json: classes.builder.tree.all_hands.description
 msgid "Im Umkreis von {radius} Blöcken: Alle arbeiten {seconds} Sekunden lang 60 % schneller und laufen 20 % schneller, Gebäude werden um {repair} Leben repariert."
@@ -1972,6 +2148,11 @@ msgstr "For {seconds} seconds, you and your people within {radius} blocks work 6
 #. data/classes.json: classes.builder.tree.foreman.name
 msgid "Vorbild"
 msgstr "Lead by Example"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.builder.tree.foreman.brief
+msgid "Arbeitsrausch: auch für deine Leute"
+msgstr "Work Frenzy: for your people too"
 
 #. Satz
 #. data/classes.json: classes.builder.tree.foreman.description
@@ -1983,6 +2164,11 @@ msgstr "Work Frenzy also affects your people within 10 blocks."
 msgid "Große Ladung"
 msgstr "Big Charge"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.builder.tree.big_charge.brief
+msgid "Sprengladung: größeres Loch"
+msgstr "Blasting Charge: bigger hole"
+
 #. Satz
 #. data/classes.json: classes.builder.tree.big_charge.description
 msgid "Die Sprengladung reißt ein größeres Loch und kostet 15 Energie weniger."
@@ -1993,6 +2179,11 @@ msgstr "Blasting Charge blows a bigger hole and costs 15 less energy."
 msgid "Langer Arm"
 msgstr "Long Reach"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.builder.tree.long_arm.brief
+msgid "4 Blöcke weiter greifen"
+msgstr "Reach 4 blocks farther"
+
 #. Satz
 #. data/classes.json: classes.builder.tree.long_arm.description
 msgid "Beim Abbauen und Bauen reichst du 4 Blöcke weiter."
@@ -2002,6 +2193,11 @@ msgstr "You can gather and build 4 blocks farther away."
 #. data/classes.json: classes.builder.tree.overtime.name
 msgid "Überstunden"
 msgstr "Overtime"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.builder.tree.overtime.brief
+msgid "Alle anpacken: länger und öfter"
+msgstr "All Hands: longer, sooner"
 
 #. Satz
 #. data/classes.json: classes.builder.tree.overtime.description
@@ -2018,7 +2214,7 @@ msgstr "Hidden Reserves"
 msgid "Schütze"
 msgstr "Marksman"
 
-#. Satz · höchstens 32 Zeichen
+#. Satz · höchstens 35 Zeichen
 #. data/classes.json: classes.archer.brief
 msgid "Schießt weit und\nweicht aus"
 msgstr "Shoots far and\ndodges"
@@ -2033,6 +2229,11 @@ msgstr "Deals more damage with bows and firearms. Leaps out of danger. Starts wi
 msgid "Ausweichsprung"
 msgstr "Dodge Leap"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.archer.tree.dodge.brief
+msgid "Weiter Satz in Laufrichtung"
+msgstr "Long leap as you run"
+
 #. Satz
 #. data/classes.json: classes.archer.tree.dodge.description
 msgid "Ein flacher Satz über {distance} Blöcke in Laufrichtung. Im Stehen springst du zurück."
@@ -2042,6 +2243,11 @@ msgstr "Leap {distance} blocks in the direction you’re moving, or backward if 
 #. data/classes.json: classes.archer.tree.arrow_fan.name
 msgid "Pfeilfächer"
 msgstr "Arrow Fan"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.archer.tree.arrow_fan.brief
+msgid "Mehrere Pfeile auf einmal"
+msgstr "Several arrows at once"
 
 #. Satz
 #. data/classes.json: classes.archer.tree.arrow_fan.description
@@ -2053,6 +2259,11 @@ msgstr "Fires {count} arrows at once. Each deals {damage} damage, half that to b
 msgid "Sparsam"
 msgstr "Thrifty"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.archer.tree.thrifty.brief
+msgid "4 von 10 Schüssen umsonst"
+msgstr "4 of 10 shots are free"
+
 #. Satz
 #. data/classes.json: classes.archer.tree.thrifty.description
 msgid "4 von 10 Schüssen kosten keine Munition. (Nur im Kampf)"
@@ -2062,6 +2273,11 @@ msgstr "4 out of 10 shots use no ammo. (Combat only)"
 #. data/classes.json: classes.archer.tree.sharp_eye.name
 msgid "Scharfes Auge"
 msgstr "Sharp Eye"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.archer.tree.sharp_eye.brief
+msgid "Beim Abbauen manchmal doppelt"
+msgstr "Sometimes double when mining"
 
 #. Satz
 #. data/classes.json: classes.archer.tree.sharp_eye.description
@@ -2073,6 +2289,11 @@ msgstr "Every block you gather has a 15% chance to yield double."
 msgid "Pfeilregen"
 msgstr "Arrow Shower"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.archer.tree.arrow_rain.brief
+msgid "Pfeile regnen auf eine Stelle"
+msgstr "Arrows rain on one spot"
+
 #. Satz
 #. data/classes.json: classes.archer.tree.arrow_rain.description
 msgid "Auf die Stelle im Fadenkreuz regnen {seconds} Sekunden lang Pfeile: jede halbe Sekunde {damage} Schaden im Umkreis von {radius} Blöcken."
@@ -2082,6 +2303,11 @@ msgstr "For {seconds} seconds, arrows rain down on the spot you aim at, dealing 
 #. data/classes.json: classes.archer.tree.wind_runner.name
 msgid "Windläufer"
 msgstr "Swift as the Wind"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.archer.tree.wind_runner.brief
+msgid "Ausweichsprung: viel öfter"
+msgstr "Dodge Leap: far more often"
 
 #. Satz
 #. data/classes.json: classes.archer.tree.wind_runner.description
@@ -2093,6 +2319,11 @@ msgstr "Dodge Leap costs 10 less energy and is ready 2 seconds sooner."
 msgid "Dichter Fächer"
 msgstr "Wide Fan"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.archer.tree.dense_fan.brief
+msgid "Pfeilfächer: 3 Pfeile mehr"
+msgstr "Arrow Fan: 3 more arrows"
+
 #. Satz
 #. data/classes.json: classes.archer.tree.dense_fan.description
 msgid "Der Pfeilfächer hat 3 Pfeile mehr. (Nur im Kampf)"
@@ -2102,6 +2333,11 @@ msgstr "Arrow Fan fires 3 more arrows. (Combat only)"
 #. data/classes.json: classes.archer.tree.quick_hands.name
 msgid "Schnelle Hände"
 msgstr "Quick Hands"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.archer.tree.quick_hands.brief
+msgid "25 % schneller schussbereit"
+msgstr "Ready to shoot 25% faster"
 
 #. Satz
 #. data/classes.json: classes.archer.tree.quick_hands.description
@@ -2113,6 +2349,11 @@ msgstr "Bows and firearms are ready to fire again 25% sooner. (Combat only)"
 msgid "Wolkenbruch"
 msgstr "Cloudburst"
 
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.archer.tree.cloudburst.brief
+msgid "Pfeilregen: länger und öfter"
+msgstr "Arrow Shower: longer, sooner"
+
 #. Satz
 #. data/classes.json: classes.archer.tree.cloudburst.description
 msgid "Der Pfeilregen dauert 2 Sekunden länger und ist 12 Sekunden früher wieder bereit. (Nur im Kampf)"
@@ -2122,6 +2363,11 @@ msgstr "Arrow Shower lasts 2 seconds longer and is ready 12 seconds sooner. (Com
 #. data/classes.json: classes.archer.tree.master_archer.name
 msgid "Meisterschütze"
 msgstr "Crack Shot"
+
+#. Satz · höchstens 35 Zeichen
+#. data/classes.json: classes.archer.tree.master_archer.brief
+msgid "Schüsse: 30 % mehr Schaden"
+msgstr "Shots: 30% more damage"
 
 #. Satz
 #. data/classes.json: classes.archer.tree.master_archer.description
@@ -3836,11 +4082,6 @@ msgstr "Class points to spend: %d"
 msgid "Aufsteigen"
 msgstr "Advance"
 
-#. Wort
-#. scripts/ui/research_tree.gd: _build
-msgid "Verbesserung"
-msgstr "Upgrade"
-
 #. Wort · kleines Schild zwischen zwei Kästchen: Nur eins von beiden geht
 #. scripts/ui/research_tree.gd: _build
 msgid "oder"
@@ -3905,6 +4146,21 @@ msgstr "learned"
 #. scripts/ui/research_tree.gd: _describe
 msgid "Noch einmal klicken: %s gilt für immer, %s fällt weg."
 msgstr "Click again to choose %s for good. You’ll give up %s."
+
+#. Titel
+#. scripts/ui/research_tree.gd: _add_enchantments
+msgid "Verzauberungen"
+msgstr "Enchantments"
+
+#. Titel
+#. scripts/ui/research_tree.gd: _add_enchantments
+msgid "Damit verzauberst du deine Ausrüstung am Runentisch."
+msgstr "Use these to enchant your gear at the Rune Table."
+
+#. Wort
+#. scripts/ui/research_tree.gd: _add_enchantments
+msgid "passt auf: %s"
+msgstr "goes on: %s"
 
 #. Wort
 #. scripts/ui/train_window.gd: oben

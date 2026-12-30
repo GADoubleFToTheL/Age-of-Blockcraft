@@ -87,14 +87,14 @@ func test_layout_survives_a_circle() -> void:
 
 ## Alle Kacheln und „Aufsteigen“ liegen auf der Fläche und nicht übereinander, keine Linie läuft durch eine fremde Kachel. apart: Außerdem
 ## liegen keine zwei Linien aufeinander, die zu verschiedenen Kacheln führen, sonst sieht man nicht, was wozu gehört.
-func _check_places(name: String, techs: Dictionary, apart: bool = true) -> void:
+func _check_places(name: String, techs: Dictionary, apart: bool = true, tile: Vector2 = ResearchTree.TILE) -> void:
 	var ages: Array[int] = ResearchTree.ages_of(techs)
-	for next: int in [0] + ages:
+	for next: int in [0] + ages if tile == ResearchTree.TILE else [0]:  # nur die Forschung hat „Aufsteigen“
 		var cells: Dictionary[String, Vector3i] = ResearchTree.layout(techs, ages, next)
 		assert_array(cells.keys()).contains_exactly_in_any_order(techs.keys())
 		var boxes: Dictionary[String, Rect2] = {}
 		for id: String in cells:
-			boxes[id] = ResearchTree.node_rect(cells[id], ages.size())
+			boxes[id] = ResearchTree.node_rect(cells[id], ages.size(), tile)
 		if next > 0:
 			boxes["Aufsteigen"] = ResearchTree.node_rect(Vector3i(ages.find(next), 0, 0), ages.size())
 		for id: String in boxes:
@@ -102,7 +102,7 @@ func _check_places(name: String, techs: Dictionary, apart: bool = true) -> void:
 			for other: String in boxes:
 				assert_bool(id != other and boxes[id].intersects(boxes[other])).override_failure_message("%s: %s liegt auf %s" % [name, id, other]).is_false()
 		var stretches: Array[Array] = []  # [Voraussetzung, Forschung, Strecke]
-		for line: Array in ResearchTree.lines(techs, cells, ages.size()):
+		for line: Array in ResearchTree.lines(techs, cells, ages.size(), tile):
 			for i: int in line[2].size() - 1:
 				var stretch: Rect2 = Rect2(line[2][i], Vector2.ZERO).expand(line[2][i + 1])
 				for id: String in boxes:
@@ -123,9 +123,9 @@ func _run_together(a: Rect2, b: Rect2) -> bool:
 func test_nothing_overlaps_on_any_page() -> void:
 	var techs: Dictionary = _village.research.get_techs()
 	_check_places("Forschung", ResearchTree.filter_techs(techs, false))
-	_check_places("Magie", ResearchTree.filter_techs(techs, true))
+	_check_places("Magie", ResearchTree.filter_techs(techs, true), true, ResearchTree.TILES["magic"])
 	for class_id: String in _heroes():
-		_check_places(class_id, _heroes()[class_id].get_techs())
+		_check_places(class_id, _heroes()[class_id].get_techs(), true, ResearchTree.TILES["class_tree"])
 
 
 ## Platz für später: fünf Zeitalter mit je sechs Forschungen und „Aufsteigen“ darüber, auch bei langen Ketten und mehreren Voraussetzungen.
@@ -144,7 +144,8 @@ func test_five_ages_with_six_techs_fit() -> void:
 	assert_float(ResearchTree.node_rect(Vector3i.ZERO, 5).size.x).is_equal(196.0)
 
 
-## Auf jeder Kachel hat der Inhalt Platz, und jede Erklärung passt samt Grund in die zwei Zeilen darunter. Alle Seiten sind gleich groß.
+## Auf jeder Kachel hat der Inhalt Platz, und jede Erklärung passt samt Grund in die zwei Zeilen darunter. Alle Seiten sind gleich groß. Bei der
+## Magie enden die Spalten kurz unter der letzten Kachel, bei den anderen füllen sie die Seite.
 func test_every_tile_and_every_text_fits(language: String, _test_parameters := [["de"], ["en"]]) -> void:
 	Pseudo.speak(language)
 	before_test()
@@ -154,7 +155,9 @@ func test_every_tile_and_every_text_fits(language: String, _test_parameters := [
 	for tree: ResearchTree in pages:
 		assert_vector(tree._frame.size).is_equal(ResearchTree.WINDOW)
 		assert_vector(tree._frame.global_position).is_equal(Vector2(12, 12))
-		assert_float(tree._canvas.size.y).is_equal(ResearchTree.AREA.y if tree._hero == null else ResearchTree.AREA.y - ResearchTree.TILE.y - 10.0)
+		var last: float = tree._tiles.values().map(func(tile: PictureButton) -> float: return tile.get_rect().end.y).max()
+		assert_float(tree._canvas.size.y).is_equal(last + ResearchTree.BELOW if tree.magic else ResearchTree.AREA.y if tree._hero == null else ResearchTree.AREA.y - ResearchTree.TILE.y - 10.0)
+		assert_float(tree._canvas.size.y).is_greater_equal(last + ResearchTree.MARGIN)
 		var research: Research = tree._research
 		for age: int in tree._advances:  # ohne eine Forschung und ohne Rohstoffe: der längste Grund
 			research.age = age - 1
@@ -336,7 +339,22 @@ func test_magic_window_shows_only_magic() -> void:
 	assert_str(trees[1]._frame.foot.text).contains("(Ab Eisenzeit)")
 
 
-## Klassenbaum (Taste K): lernen und umlernen. Auf einer Fähigkeit stehen ihre Taste und ihre Energie, auf allem anderen „Verbesserung“.
+## Unter den Magie-Forschungen steht, was sie bringen: jede Verzauberung mit Bild und Stufen. Ein Haken hängt nur an dem, was erforscht ist.
+func test_magic_page_shows_what_enchantments_bring() -> void:
+	_village.research.researched["rune_lore"] = true
+	var tree: ResearchTree = await _open(true)
+	var texts: Array = tree._frame.body.find_children("*", "Label", true, false).map(func(label: Label) -> String: return label.text)
+	var steps: int = 0
+	for enchantment: Dictionary in GameData.load_json(GameData.ENCHANTMENTS_PATH).values():
+		assert_array(texts).contains([enchantment["name"], enchantment["description"]])
+		for step: Dictionary in enchantment["levels"]:
+			assert_array(texts).contains([Enchanting.effect_text(step), tree._techs[step["requires_tech"]]["name"]])
+			assert_str((tree._levels[steps][1] as TextureRect).texture.resource_path).ends_with("check.png" if step["requires_tech"] == "rune_lore" else "lock.png")
+			steps += 1
+	assert_int(tree._levels.size()).is_equal(steps)
+
+
+## Klassenbaum (Taste K): lernen und umlernen. Auf jeder Kachel steht kurz, was sie bringt, auf einer Fähigkeit auch ihre Taste und ihre Energie.
 func test_class_window_learns_and_resets() -> void:
 	for hero: Hero in _heroes().values():
 		var tree: ResearchTree = await _open(false, hero)
@@ -353,7 +371,9 @@ func test_class_window_learns_and_resets() -> void:
 		assert_str(tree._status.text).ends_with(", Stufe 8 · höchste Stufe erreicht")
 		assert_str(tree._points.text).is_equal("Freie Klassenpunkte: 7")
 		var upgrade: String = hero.get_techs().keys().filter(func(id: String) -> bool: return hero.ability(id).is_empty())[0]
-		assert_str(tree._tiles[upgrade].note.text).is_equal("Verbesserung")
+		for id: String in tree._tiles:
+			assert_str(tree._tiles[id].note.text).is_equal(hero.get_techs()[id]["brief"])
+			assert_bool(tree._tiles[id].note.is_visible_in_tree()).is_true()
 		tree._tiles[upgrade].pressed.emit()
 		tree._refresh()
 		assert_bool(hero.researched.has(upgrade)).is_true()
@@ -377,7 +397,8 @@ func test_class_window_learns_and_resets() -> void:
 		assert_array(tree._energies.keys()).is_equal([hero.ability_on(1), hero.ability_on(2), hero.ability_on(3)])
 		for id: String in tree._energies:  # manche Verbesserung senkt die Energie, die auf der Kachel steht
 			assert_str(tree._energies[id].text).is_equal(str(roundi(hero.ability(id)["energy"])))
-			assert_str(tree._keys[id].text).is_equal("[%s]" % Controls.text_of("ability_%d" % hero.ability(id)["slot"], "short"))
+			assert_str(tree._keys[id].text).is_equal(Controls.text_of("ability_%d" % hero.ability(id)["slot"], "short"))
+			assert_bool(tree._keys[id].is_visible_in_tree()).is_true()
 
 
 ## Reiter im Tuch: Ein echter Klick auf einen anderen meldet die Seite, der eigene ist gedrückt und tut nichts. Ohne Klasse fehlt „Klasse“.

@@ -302,7 +302,7 @@ func test_the_running_game_follows() -> void:
 		assert_bool(entry[0].find_children("*", "KeyText", true, false).any(func(line: KeyText) -> bool: return line.text.contains(entry[1]))) \
 			.override_failure_message("%s nennt nicht '%s'" % [entry[0].name, entry[1]]).is_true()
 		entry[0].close()
-	assert_str(hud.class_tree._keys["frost_ring"].text).is_equal("[M3]")
+	assert_str(hud.class_tree._keys["frost_ring"].text).is_equal("M3")
 	player._build_mode.active = true
 	player._build_mode._process(0.0)
 	assert_str(hud._hint.text).contains("– Strg: bauen, Z: drehen, P/Esc: abbrechen")
