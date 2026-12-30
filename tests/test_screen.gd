@@ -125,6 +125,13 @@ func test_the_whole_stock_fits_on_the_board() -> void:
 	assert_str(panel._age.text).is_equal("Steinzeit")
 	assert_str(panel._points.text).is_equal(str(floori(village.research.points)))
 	assert_str(panel._people.text).is_equal("0/4")
+	panel._age.text = "Gunpowder Age"  # auf Englisch der längste Name, daneben die größten Zahlen: Er wird kleiner, die Tafel nicht breiter
+	panel._points.text = "99999"
+	panel._people.text = "200/200"
+	panel._fit_name()
+	await get_tree().process_frame
+	assert_float(panel.size.x).is_equal(VillagePanel.WIDTH)
+	assert_int(panel._age.get_theme_font_size(&"font_size")).is_between(14, 19)
 	assert_bool(village.pay({"wood": 9999}, null)).is_true()
 	assert_int(shown.call().size()).is_equal(14)
 

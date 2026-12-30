@@ -92,6 +92,7 @@ func _refresh() -> void:
 		_points.text = str(floori(research.points))
 	(_points.get_parent() as Control).visible = research != null
 	_people.text = "%d/%d" % [_village.head_count(), _village.unit_capacity()]
+	_fit_name()
 	_waiting.text = waiting_text(_village)
 	_waiting.visible = not _waiting.text.is_empty()
 	var kinds: int = 0
@@ -107,6 +108,17 @@ func _refresh() -> void:
 	for item_id: String in _counts:
 		_cell_of(item_id).custom_minimum_size = Vector2(CELL.x, height)
 		(_counts[item_id].get_parent().get_child(0) as Control).custom_minimum_size = Vector2.ONE * (height - 2.0)
+
+
+## Passt ein langer Name („Gunpowder Age“) nicht neben große Zahlen, wird er kleiner: Breiter als WIDTH stieße die Tafel an den Kompass.
+func _fit_name() -> void:
+	var head: Control = _age.get_parent_control()
+	var room: float = WIDTH - get_theme_stylebox(&"panel").get_minimum_size().x
+	_age.remove_theme_font_size_override(&"font_size")
+	var font_size: int = _age.get_theme_font_size(&"font_size")
+	while font_size > 13 and head.get_combined_minimum_size().x > room:
+		font_size -= 1
+		_age.add_theme_font_size_override(&"font_size", font_size)
 
 
 func _cell_of(item_id: String) -> Control:
