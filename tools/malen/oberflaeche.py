@@ -13,7 +13,7 @@ from malkasten import from_oklab, polygon, rgb, spindle, step, to_linear, tone, 
 K = 6  # so fein wird gemalt, je Punkt der Grundgröße; gespeichert wird halb so fein, also dreifach
 TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht gestreckt wird (alles in Punkten der Grundgröße)
     "frame": (96, 96, 36, 36, 36, 36), "head": (96, 44, 28, 6, 28, 10),
-    **{n: (48, 44, 12, 10, 12, 14) for n in ("board", "board_hover", "board_pressed", "board_disabled", "board_chosen")},
+    **{n: (48, 44, 12, 10, 12, 14) for n in ("board", "board_hover", "board_pressed", "board_disabled", "board_chosen", "board_quiet", "board_danger")},
     **{n: (48, 48, 8, 8, 8, 8) for n in ("field", "field_hover", "field_chosen", "field_done", "field_disabled", "field_magic")},
     "groove": (48, 16, 5, 5, 5, 5), "fill": (48, 16, 5, 5, 5, 5), "thumb": (16, 48, 5, 5, 5, 5),
     "banner": (560, 200), "ornament": (440, 28),
@@ -209,6 +209,12 @@ def board_pressed(b):
 
 
 def board_disabled(b): brett(b, ink("#54483d"), 2.0, 1.2, 0.5, -0.6, 0.5, ink("#2f2620"))
+
+
+def board_quiet(b): brett(b, ink("#705236"), kante=ink("#3f2b1a"))  # Nebensache: dasselbe Brett aus dunklem Holz
+
+
+def board_danger(b): brett(b, ink("#8c3428"), kante=ink("#4a1912"))  # zerstört etwas: rotbraun gestrichen
 
 
 def board_chosen(b):
@@ -488,7 +494,7 @@ def ribbon(b):
     fase(b, d, 0.7, 1.6, -1.6)
 
 
-MALER = {f.__name__: f for f in (frame, head, board, board_hover, board_pressed, board_disabled, board_chosen, field, field_hover, field_chosen, field_done, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
+MALER = {f.__name__: f for f in (frame, head, board, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
                                     panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle, close, nobody, ribbon)}
 
 

@@ -426,7 +426,7 @@ func _open_page(title_text: String, back: Callable) -> void:
 	_clear(_home)
 	_clear(_page)
 	_clear(_panel.actions)
-	_panel.back.theme_type_variation = &""
+	_panel.back.theme_type_variation = &"QuietButton"
 	_panel.back.text = "Zurück"
 	_panel.back.focus_neighbor_top = NodePath()
 	_say("")

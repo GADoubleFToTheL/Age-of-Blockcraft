@@ -83,7 +83,6 @@ func test_every_color_is_easy_to_read_where_it_is_allowed() -> void:
 	for color: String in ["font_color", "font_placeholder_color", "caret_color"]:
 		_check(_look.get_color(color, "LineEdit"), _look.get_stylebox("normal", "LineEdit"), "Eingabefeld, " + color)
 	_check(WindowFrame.MISSING, _look.get_stylebox("disabled", "TileButton"), "Grund auf gesperrter Kachel")
-	_check(WindowFrame.DANGER, _look.get_stylebox("normal", "TileButton"), "Löschen auf der Kachel")
 	_check(WindowFrame.TEXT, _box("RedCloth"), "Warnung")
 	_check(_look.get_color("font_color", "KeyCap"), _box("GoldCloth"), "Gutes auf dem goldenen Tuch")
 	_check(_look.get_color("font_color", "KeyCap"), _look.get_stylebox("normal", "KeyCap"), "Taste")

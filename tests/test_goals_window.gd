@@ -121,7 +121,7 @@ func test_every_goal_fits_its_column(language: String, age: int, _test_parameter
 	assert_float(left.values()[1] - left.values()[0]).is_equal(GoalsWindow.COLUMN + GoalsWindow.GAP)
 	assert_float(left.values()[2] - left.values()[1]).is_equal(GoalsWindow.COLUMN + GoalsWindow.GAP)
 	assert_vector(page._frame.size).is_equal(ResearchTree.WINDOW)
-	assert_float(page._frame.foot.size.y).is_equal(ResearchTree.EXPLAIN)  # „Zurück“ steht auf allen vier Seiten an derselben Stelle
+	assert_float(page._frame.foot.size.y).is_equal(ResearchTree.EXPLAIN)  # alle vier Seiten sind gleich hoch
 
 
 func test_the_tabs_lead_to_the_other_pages() -> void:

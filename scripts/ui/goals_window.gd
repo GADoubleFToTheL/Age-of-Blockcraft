@@ -68,7 +68,7 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 func open() -> void:
 	visible = true
 	_frame.show_help("{release_mouse}: schließen")
-	_frame.foot.custom_minimum_size.y = ResearchTree.EXPLAIN  # sonst springt „Zurück“ beim Wechsel der Reiter
+	_frame.foot.custom_minimum_size.y = ResearchTree.EXPLAIN  # sonst springt das Fenster beim Wechsel der Reiter
 	_refresh()
 
 

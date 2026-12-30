@@ -1,7 +1,7 @@
 class_name WindowFrame
 extends PanelContainer
-## Rahmen aller Fenster: vier Rundhölzer, darauf ein blaues Tuch mit Bild, Titel und Kreuz, innen ruhiges Holz, unten die Fußzeile mit Hilfe
-## links und „Zurück“ rechts. Dazu die Farben der Oberfläche.
+## Rahmen aller Fenster: vier Rundhölzer, darauf ein blaues Tuch mit Bild, Titel und Kreuz, innen ruhiges Holz, unten die Fußzeile mit
+## „Zurück“ und Hilfe links und dem, was weiterführt, rechts. Dazu die Farben der Oberfläche.
 ## open_in(self, "Titel") baut ihn auf. Der Inhalt kommt in body, die Fußzeile über show_help, weitere Knöpfe dort in actions, Reiter über
 ## show_tabs, Leben oder Punkte rechts in head. Kreuz und „Zurück“ tun, was Esc tut: Das Fenster muss nur auf „release_mouse“ hören.
 ## Er muss der erste PanelContainer im Fenster sein: Daran erkennt ihn der Kasten „Nächster Schritt“ (GuideCard).
@@ -12,13 +12,13 @@ const QUIET := Color("c9b79c")  ## Erklärung; nie auf dem Tuch
 const MISSING := Color("ffb060")  ## fehlt oder Warnung, immer mit Worten; nie auf dem Tuch oder einem hellen Brett
 const DONE := Color("9ad672")  ## erledigt, immer mit Haken oder Worten
 const GOLD := Color("ffd76a")
-const DANGER := Color("ff8f78")  ## löscht etwas für immer; nur auf einer Kachel
 
 const HEAD := Rect2(14, 0, -28, 44)  ## das Tuch: links, oben, so viel schmaler als der Rahmen, Höhe
 const PICTURE := Vector2(64, 64)
 const PICTURE_UP: float = 22.0  ## so weit ragt das Bild oben über den Rahmen
 const CROSS := Vector2(28, 28)
 const BACK: float = 136.0  ## so breit ist „Zurück“ mindestens
+const APART: float = 60.0  ## so weit steht ein roter Knopf vom nächsten weg
 const EDGE: float = 12.0  ## näher rückt das Fenster nicht an den Rand
 const GAP: float = 10.0  ## so viel bleibt bis zum Kasten „Nächster Schritt“ frei
 const GROUP: StringName = &"window_frame"  ## so findet ihn die Anzeige und räumt weg, was er anschneidet
@@ -30,7 +30,7 @@ var tabs: Dictionary[String, Button] = {}  ## siehe show_tabs
 var cross := Button.new()
 var body := VBoxContainer.new()
 var foot := KeyText.new()  ## Hilfe unten links
-var actions := HBoxContainer.new()  ## weitere Knöpfe der Fußzeile, links neben „Zurück“
+var actions := HBoxContainer.new()  ## weitere Knöpfe der Fußzeile, rechts
 var back := Button.new()
 var first: Control  ## hier beginnt die Auswahl mit den Pfeiltasten; null = beim ersten, was sich wählen lässt
 var keeps_choice: bool = false  ## Startbildschirm: Was angeklickt ist, bleibt gewählt. Im Spiel löste sonst die Leertaste (Springen) es aus.
@@ -123,14 +123,15 @@ func _init() -> void:
 	foot.wraps = true
 	foot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	back.custom_minimum_size.x = BACK
+	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	back.theme_type_variation = &"QuietButton"
+	back.pressed.connect(_close)
+	_foot_row.add_child(back)
 	_foot_row.add_child(foot)
 	actions.add_theme_constant_override("separation", 12)
 	actions.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	_foot_row.add_child(actions)
-	back.custom_minimum_size.x = BACK
-	back.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	back.pressed.connect(_close)
-	_foot_row.add_child(back)
 	_center.sort_children.connect(_make_room)
 
 
@@ -151,25 +152,29 @@ func areas() -> Array[Rect2]:
 	return result
 
 
-## Die Fußzeile: links leise, welche Taste was tut (Platzhalter wie {interact}), rechts der Knopf, der schließt. leave: was auf ihm steht,
-## "" = keiner.
-func show_help(text: String, leave: String = "Zurück") -> void:
+## Die Fußzeile: leise, welche Taste was tut (Platzhalter wie {interact}). leave: Führt Esc auf eine andere Seite, steht links davor ein
+## dunkler Knopf dafür, meist „Zurück“. Schließt es nur, reichen Kreuz und Taste. Ist back blau, steht er rechts: Dort geht es weiter.
+func show_help(text: String, leave: String = "") -> void:
 	foot.say(text)
 	back.text = leave
 	back.visible = not leave.is_empty()
+	_foot_row.move_child(back, -1 if back.theme_type_variation == &"BlueButton" else 0)
 	_foot_row.show()
 
 
-## Eine Frage, die sich nicht zurücknehmen lässt: ganz rechts in Blau die sichere Antwort no, sie tut dasselbe wie Esc, links daneben dunkel
-## und in Warnfarbe yes. Ergebnis: der Knopf für yes.
+## Eine Frage, die sich nicht zurücknehmen lässt: ganz rechts in Blau die sichere Antwort no, sie tut dasselbe wie Esc, mit Abstand links
+## davon in Rot yes. Ergebnis: der Knopf für yes.
 func ask(yes: String, no: String, help: String = "{release_mouse}: zurück") -> Button:
-	show_help(help, no)
 	back.theme_type_variation = &"BlueButton"
+	show_help(help, no)
 	var button := Button.new()
 	button.text = yes
 	button.theme_type_variation = &"DangerButton"
 	button.custom_minimum_size.x = BACK
 	actions.add_child(button)
+	var gap := Control.new()
+	gap.custom_minimum_size.x = APART - 2.0 * actions.get_theme_constant("separation")
+	actions.add_child(gap)
 	return button
 
 

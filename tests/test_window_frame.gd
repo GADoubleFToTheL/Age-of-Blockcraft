@@ -33,7 +33,7 @@ func before_test() -> void:
 		button.custom_minimum_size.x = 300.0
 		_frame.body.add_child(button)
 		_buttons.append(button)
-	_frame.show_help("{interact} oder {release_mouse}: schließen, und dazu noch ein Satz, der nie im Leben in eine Zeile passt")
+	_frame.show_help("{interact} oder {release_mouse}: schließen, und dazu noch ein Satz, der nie im Leben in eine Zeile passt", "Zurück")
 	for i: int in 3:
 		await get_tree().process_frame
 
@@ -60,8 +60,19 @@ func test_cross_and_back_close_like_esc() -> void:
 	assert_int(_page.closed).is_equal(1)
 	await _click(_frame.back)
 	assert_int(_page.closed).is_equal(2)
-	_frame.show_help("", "")
+	_frame.show_help("")
 	assert_bool(_frame.back.visible).is_false()
+
+
+## „Zurück“ steht links, die sichere Antwort auf eine Frage rechts, auch wenn sich danach die Hilfe ändert. Der rote Knopf hält Abstand.
+func test_back_is_left_and_the_safe_answer_right() -> void:
+	assert_float(_frame.back.global_position.x).is_less(_frame.foot.global_position.x)
+	var yes: Button = _frame.ask("Löschen", "Behalten")
+	_frame.show_help("Das ging schief.", "Behalten")
+	for i: int in 3:
+		await get_tree().process_frame
+	assert_float(_frame.back.global_position.x).is_greater(yes.global_position.x)
+	assert_float(_frame.back.global_position.x - yes.get_global_rect().end.x).is_greater_equal(WindowFrame.APART)
 
 
 ## Beim Öffnen ist nichts gewählt: Die Leertaste (Springen) löste es sonst aus.

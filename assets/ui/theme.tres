@@ -9,6 +9,8 @@
 [ext_resource type="Texture2D" path="res://assets/ui/board_pressed.png" id="board_pressed"]
 [ext_resource type="Texture2D" path="res://assets/ui/board_disabled.png" id="board_disabled"]
 [ext_resource type="Texture2D" path="res://assets/ui/board_chosen.png" id="board_chosen"]
+[ext_resource type="Texture2D" path="res://assets/ui/board_quiet.png" id="board_quiet"]
+[ext_resource type="Texture2D" path="res://assets/ui/board_danger.png" id="board_danger"]
 [ext_resource type="Texture2D" path="res://assets/ui/field.png" id="field"]
 [ext_resource type="Texture2D" path="res://assets/ui/field_hover.png" id="field_hover"]
 [ext_resource type="Texture2D" path="res://assets/ui/field_chosen.png" id="field_chosen"]
@@ -133,6 +135,64 @@ content_margin_right = 14.0
 content_margin_bottom = 10.0
 script = ExtResource("sharp_box")
 texture = ExtResource("board_chosen")
+edge = Vector4(12, 10, 12, 14)
+tint = Color(0.85, 0.85, 0.85, 1)
+
+[sub_resource type="StyleBox" id="board_quiet"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_quiet")
+edge = Vector4(12, 10, 12, 14)
+
+[sub_resource type="StyleBox" id="board_quiet_hover"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_quiet")
+edge = Vector4(12, 10, 12, 14)
+tint = Color(1.15, 1.15, 1.15, 1)
+
+[sub_resource type="StyleBox" id="board_quiet_pressed"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_quiet")
+edge = Vector4(12, 10, 12, 14)
+tint = Color(0.85, 0.85, 0.85, 1)
+
+[sub_resource type="StyleBox" id="board_danger"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_danger")
+edge = Vector4(12, 10, 12, 14)
+
+[sub_resource type="StyleBox" id="board_danger_hover"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_danger")
+edge = Vector4(12, 10, 12, 14)
+tint = Color(1.15, 1.15, 1.15, 1)
+
+[sub_resource type="StyleBox" id="board_danger_pressed"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_danger")
 edge = Vector4(12, 10, 12, 14)
 tint = Color(0.85, 0.85, 0.85, 1)
 
@@ -645,12 +705,15 @@ CloseButton/styles/pressed = SubResource("close_hover")
 ColumnLabel/base_type = &"Label"
 ColumnLabel/font_sizes/font_size = 20
 ColumnLabel/fonts/font = SubResource("title")
-DangerButton/base_type = &"TileButton"
-DangerButton/colors/font_color = Color(1, 0.5608, 0.4706, 1)
-DangerButton/colors/font_focus_color = Color(1, 0.5608, 0.4706, 1)
-DangerButton/colors/font_hover_color = Color(1, 0.5608, 0.4706, 1)
-DangerButton/colors/font_hover_pressed_color = Color(1, 0.5608, 0.4706, 1)
-DangerButton/colors/font_pressed_color = Color(1, 0.5608, 0.4706, 1)
+DangerButton/base_type = &"Button"
+DangerButton/colors/font_color = Color(0.9569, 0.9176, 0.8392, 1)
+DangerButton/colors/font_focus_color = Color(0.9569, 0.9176, 0.8392, 1)
+DangerButton/colors/font_hover_color = Color(0.9569, 0.9176, 0.8392, 1)
+DangerButton/colors/font_hover_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
+DangerButton/colors/font_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
+DangerButton/styles/hover = SubResource("board_danger_hover")
+DangerButton/styles/normal = SubResource("board_danger")
+DangerButton/styles/pressed = SubResource("board_danger_pressed")
 DoneTile/base_type = &"TileButton"
 DoneTile/colors/font_disabled_color = Color(0.9569, 0.9176, 0.8392, 1)
 DoneTile/styles/disabled = SubResource("tile_done")
@@ -745,8 +808,15 @@ MainButton/styles/pressed = SubResource("board_main_pressed")
 PanelContainer/styles/panel = SubResource("frame")
 ProgressBar/styles/background = SubResource("groove")
 ProgressBar/styles/fill = SubResource("fill")
-QuietButton/base_type = &"TileButton"
-QuietButton/colors/font_color = Color(0.7882, 0.7176, 0.6118, 1)
+QuietButton/base_type = &"Button"
+QuietButton/colors/font_color = Color(0.9569, 0.9176, 0.8392, 1)
+QuietButton/colors/font_focus_color = Color(0.9569, 0.9176, 0.8392, 1)
+QuietButton/colors/font_hover_color = Color(0.9569, 0.9176, 0.8392, 1)
+QuietButton/colors/font_hover_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
+QuietButton/colors/font_pressed_color = Color(0.9569, 0.9176, 0.8392, 1)
+QuietButton/styles/hover = SubResource("board_quiet_hover")
+QuietButton/styles/normal = SubResource("board_quiet")
+QuietButton/styles/pressed = SubResource("board_quiet_pressed")
 QuietLabel/base_type = &"Label"
 QuietLabel/colors/font_color = Color(0.7882, 0.7176, 0.6118, 1)
 QuietLabel/font_sizes/font_size = 15

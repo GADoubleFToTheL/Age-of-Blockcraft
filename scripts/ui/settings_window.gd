@@ -90,14 +90,14 @@ func _input(event: InputEvent) -> void:
 		var worked: bool = Controls.code_of(action) == code
 		if worked:
 			_wait_for("")
-		_frame.show_help(answer)
+		_frame.show_help(answer, "Zurück")
 		Sounds.ui("click" if worked else "denied")
 
 
 func _reset() -> void:
 	_pages[_shown][2].map(Options.reset)
 	if _shown == "controls":
-		_frame.show_help("Alle Tasten sind wieder wie am Anfang.")
+		_frame.show_help("Alle Tasten sind wieder wie am Anfang.", "Zurück")
 
 
 func _show_page(id: String) -> void:
@@ -108,7 +108,7 @@ func _show_page(id: String) -> void:
 		child.queue_free()
 	_updates.clear()
 	_pages[id][1].call()
-	_frame.show_help(_pages[id][3])
+	_frame.show_help(_pages[id][3], "Zurück")
 	_refresh(GameData.load_game(GameData.SETTINGS_PATH))
 
 
@@ -227,7 +227,7 @@ func _add_key(row: HBoxContainer, action: String, small: bool = false) -> Contro
 
 func _wait_for(action: String) -> void:
 	_waiting = action
-	_frame.show_help(_pages["controls"][3] if action.is_empty() else "Neue Taste oder Maustaste drücken. {release_mouse} oder ein Klick daneben: abbrechen.")
+	_frame.show_help(_pages["controls"][3] if action.is_empty() else "Neue Taste oder Maustaste drücken. {release_mouse} oder ein Klick daneben: abbrechen.", "Zurück")
 	_refresh({})
 
 
