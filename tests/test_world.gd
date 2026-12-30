@@ -37,6 +37,21 @@ func test_block_without_picture_keeps_its_colour() -> void:
 	assert_int(BlockLibrary.picture_stack().get_layers()).is_greater(1)
 
 
+## Der Shader weiß, was Laub ist (dort scheint der Himmel durch) und was hervorschaut, wo der Boden ausgetreten ist: oben blanke Erde, an der Seite auch.
+func test_the_shader_knows_leaves_and_worn_ground() -> void:
+	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	var library: VoxelBlockyLibrary = BlockLibrary.build(blocks)
+	var grass := library.models[library.get_model_index_from_resource_name("grass")] as VoxelBlockyModelCube
+	var side: int = grass.get_tile(VoxelBlockyModel.SIDE_POSITIVE_X).x
+	var top: int = grass.get_tile(VoxelBlockyModel.SIDE_POSITIVE_Y).x
+	var plants: PackedInt32Array = grass.get_material_override(0).get_shader_parameter("plants")
+	assert_array([plants[BlockLibrary.any_side(blocks["leaves"])], plants[BlockLibrary.any_side(blocks["log"])], plants[side]]).is_equal([2, 1, 0])
+	var worn: PackedInt32Array = grass.get_material_override(0).get_shader_parameter("worn")
+	assert_int(worn[top]).is_not_equal(0)
+	assert_int(worn[side]).is_equal(BlockLibrary.any_side(blocks["dirt"]))
+	assert_int(worn[BlockLibrary.any_side(blocks["stone"])]).is_equal(0)
+
+
 ## Durch ein Fenster sieht man, gehen und schießen kann niemand hindurch. Jede Seite zeigt das ganze Bild, und gezeichnet wird es nach dem Wasser dahinter.
 func test_glass_is_a_clear_wall() -> void:
 	var library: VoxelBlockyLibrary = BlockLibrary.build(GameData.load_json(GameData.BLOCKS_PATH))

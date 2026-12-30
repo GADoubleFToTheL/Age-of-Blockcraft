@@ -603,6 +603,19 @@ func test_site_is_cut_off_at_the_progress_and_whole_when_finished() -> void:
 	assert_bool(scaffold.visible).is_false()
 
 
+## Nachts brennt hinter den Fensterscheiben Licht, sonst wären sie das Dunkelste am Haus.
+func test_only_windows_light_up_at_night() -> void:
+	for id: String in ["stone_house", "scriptorium"]:
+		var house: Node3D = auto_free(load("res://assets/buildings/%s.glb" % id).instantiate())
+		Models.show_site(house, Vector3.ONE * 99.0, true)
+		var bright: Array[String] = []
+		for mesh: MeshInstance3D in house.find_children("*", "MeshInstance3D", true, false):
+			for surface: int in mesh.mesh.get_surface_count():
+				if (mesh.get_active_material(surface) as ShaderMaterial).get_shader_parameter("window") > 0.0:
+					bright.append(mesh.mesh.surface_get_material(surface).resource_name)
+		assert_array(bright).is_equal([Models.WINDOW] as Array[String])
+
+
 ## Was ein Volk auf sein Haus steckt, schwebt nicht über der Baustelle, und es ändert nichts daran, wo man das Haus trifft. Ein Volk ohne Teile baut wie alle.
 func test_the_part_of_a_nation_comes_last() -> void:
 	var data: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
