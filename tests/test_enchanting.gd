@@ -207,6 +207,26 @@ func test_window_shows_prices_and_reasons_on_cards() -> void:
 	assert_bool(window._cards["sharpness"].is_visible_in_tree() and not efficiency.is_visible_in_tree()).is_true()
 
 
+## Danach steht an derselben Stelle der Knopf für die nächste Stufe: Ein Doppelklick kauft sie nicht mit.
+func test_a_double_click_buys_one_level() -> void:
+	_inventory.add("bronze_pickaxe", 1)
+	var screen: SubViewport = auto_free(SubViewport.new())
+	screen.size = Vector2i(1280, 720)
+	add_child(screen)
+	var window: EnchantWindow = _window(screen)
+	for next: String in ["Effizienz II", "Effizienz II", "Effizienz III"]:
+		await get_tree().process_frame
+		for down: bool in [true, false]:
+			var event := InputEventMouseButton.new()
+			event.button_index = MOUSE_BUTTON_LEFT
+			event.pressed = down
+			event.double_click = down and window._cards["efficiency"].title.text == "Effizienz II" and next == "Effizienz II"
+			event.position = window.get_button("efficiency").get_global_rect().get_center()
+			screen.push_input(event)
+		await get_tree().process_frame
+		assert_str(window._cards["efficiency"].title.text).is_equal(next)
+
+
 ## Ob ein Gegenstand eine oder zwei Verzauberungen annimmt, ob Forschung, Rohstoffe oder ein Platz fehlt: Das Fenster bleibt gleich groß, jeder
 ## Name passt auf seine Kachel und jeder Grund in eine Zeile neben den Namen, und was auf dem Stein steht, bleibt in seinem Feld.
 func test_the_window_keeps_its_size(language: String, _test_parameters := [["de"], ["en"]]) -> void:
