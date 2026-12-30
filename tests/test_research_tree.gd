@@ -232,6 +232,22 @@ func test_refresh_updates_tiles_in_place() -> void:
 	assert_str(tree._points.text).is_equal("40")
 
 
+## Ohne Maus: Die Pfeiltasten wählen eine Kachel, unten steht, was sie bringt, Enter erforscht.
+func test_arrows_and_enter_research() -> void:
+	_village.research.points = 50.0
+	_village.stock = {"wood": 20, "stone": 5}
+	var tree: ResearchTree = await _open()
+	tree._frame.first = tree._tiles["stone_tools"]
+	for key: Key in [KEY_DOWN, KEY_ENTER]:
+		for down: bool in [true, false]:
+			var event := InputEventKey.new()
+			event.keycode = key
+			event.pressed = down
+			tree.get_viewport().push_input(event)
+		assert_str(tree._frame.foot.text).starts_with("Steinwerkzeug: ")
+	assert_bool(_village.research.researched.has("stone_tools")).is_true()
+
+
 ## „Aufsteigen“ steht oben in der nächsten Spalte, immer mit dem Preis. Fehlt eine Forschung, hängt ein Schloss daran, und die Zeile unten nennt
 ## alle. Der Klick rückt es eine Spalte weiter.
 func test_advancing_is_the_top_tile_of_the_next_column() -> void:

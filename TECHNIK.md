@@ -430,17 +430,23 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - **Oberfläche in Punkten:** Sie ist für 1280 × 720 gebaut und wächst mit dem Bildschirm (`[display]` in `project.godot`). Alle Maße im Code sind solche
   Punkte, nur echte Mausbewegungen (`screen_relative`) und nachgestellte Klicks in Tests sind Bildpunkte. Jedes Fenster passt in 1152 × 648 Punkte
   (`tests/test_screen.gd` öffnet alle), lange Listen rollen in einem `FittedScroll`. Bühnen für 3D-Bilder in Fenstern (`SubViewport`) wachsen nicht von
-  selbst mit, sonst sind sie in 4K unscharf (`_fit_stages` in `main_menu.gd`). `tools/schau/fenster.gd` fotografiert alles in fünf Größen.
+  selbst mit, sonst sind sie in 4K unscharf (`FigureView._fit`). `tools/schau/fenster.gd` fotografiert alles in fünf Größen.
 - **Fenster** bauen kein eigenes Aussehen, sie nehmen vier Bauteile aus `scripts/ui/`:
-  - `WindowFrame.open_in(self, "Titel", bild)` legt dunklen Grund, Mitte, Rahmen und Tuch an. Inhalt in `body`, Reiter oder Zahlen rechts im Tuch in `head`, die leise Zeile unten
-    mit `show_help("{interact} oder Esc: schließen")`. Leerer Titel = kein Tuch. Er rückt von selbst neben den Kasten „Nächster Schritt“, solange er höchstens 882 breit ist. Die Farben stehen
-    dort als Konstanten (`TEXT`, `QUIET`, `MISSING`, `DONE`, `GOLD`), das gemeinsame Aussehen gibt `WindowFrame.look()`: Es macht aus dem 96er Bild den kleinen Knauf der Regler, für den gewählten einen helleren.
+  - `WindowFrame.open_in(self, "Titel", bild)` legt dunklen Grund, Mitte, Rahmen und Tuch an. Inhalt in `body`, Zahlen rechts im Tuch in `head`, Reiter links im Tuch mit `show_tabs(namen, wähle)` und
+    `choose_tab`. Leerer Titel = kein Tuch. Er rückt von selbst neben den Kasten „Nächster Schritt“, solange er höchstens 882 breit ist. Das Tuch hängt nach dem Inhalt im Baum, damit Tab das Kreuz zuletzt erreicht:
+    Wer im Fenster nach Texten sucht, sucht in `body`.
+    - Fußzeile: `show_help("{interact} oder {release_mouse}: schließen")` zeigt links die Hilfe (`foot`, ein `KeyText`, der umbricht) und rechts „Zurück“ (`back`). Der zweite Wert ist eine andere Aufschrift, `""` = kein
+      Knopf. Weitere Knöpfe kommen in `actions`, gleich links daneben.
+    - Schließen: Kreuz und „Zurück“ schicken die Eingabe `release_mouse`. Ein Fenster muss nur auf sie hören, dann stimmt auch der Ton.
+    - Tastatur: Beim Öffnen ist nichts gewählt, sonst drückte die Leertaste (Springen) etwas. Die erste Pfeiltaste wählt `first` oder das erste Teil mit `FOCUS_ALL`, ein Mausklick nimmt die Wahl wieder weg. Im
+      Startbildschirm bleibt sie (`keeps_choice`). Kacheln (`PictureButton`) machen erst mit, wenn das Fenster ihnen `FOCUS_ALL` gibt.
+  - `FigureView.new(modell, waffe, tuchfarbe)`: eine Figur in Bewegung auf eigener Bühne, z. B. in der Klassenwahl. Größe über `custom_minimum_size`, `figure.hold("…")` wechselt, was sie hält.
+  - Die Farben stehen in `WindowFrame` als Konstanten (`TEXT`, `QUIET`, `MISSING`, `DONE`, `GOLD`, `DANGER`), das gemeinsame Aussehen gibt `WindowFrame.look()`: Es macht aus dem 96er Bild den kleinen Knauf der Regler, für den gewählten einen helleren.
   - `CostRow`: ein Preis als Bilder mit Zahlen. `show_cost(preis, wie_viel_ist_da, punkte)`, was fehlt, ist orange. Auf einem hellen Brett braucht er dunkle Zahlen (`ink`). `PictureButton`: Kachel mit Bild, Name und Preis oder Grund, stehend oder liegend.
     Kacheln nur neu bauen, wenn andere da sein müssen (`BuildBoard.rebuild`, `TrainWindow._rebuild`): Ein Neubau mitten im Klick verschluckt ihn. Was fehlt, steht daneben immer auch in Worten.
   - `SharpBox` zeichnet die dreifach feinen Bilder aus `assets/ui/` als Neun-Felder-Rahmen, scharf bis 4K. Innenabstände stehen immer in `theme.tres`. Weitere Typen dort: `BigButton`, `ChoiceButton` (gewählt =
-    blau), `TabButton` (auf dem Tuch), `TileButton`, `DoneTile`, `KeyButton`, `Slot…` für Felder, `TitleLabel`, `ColumnLabel`, `QuietLabel`, `HelpLabel` und `HudLabel` (mit Umriss, nur über dem 3D-Bild).
-  - Knöpfe im Spiel haben `FOCUS_NONE`, sonst drückt die Leertaste (Springen) sie. Auf dem Startbildschirm und in den Einstellungen darüber wandert der goldene Rand (`focus`
-    in `theme.tres`) mit den Pfeiltasten, ein gewählter Regler füllt sich golden. Der helle Rand des großen Knopfs gehört zu seinem Brett. Lange Texte rollen dort mit den Pfeiltasten (`MainMenu._unhandled_input`).
+    blau), `TabButton` (auf dem Tuch), `CloseButton`, `TileButton`, `DoneTile`, `LockedTile` (blass, aber drückbar), `DangerButton` (löscht etwas), `KeyButton`, `Slot…` für Felder, `TitleLabel`, `ColumnLabel`, `QuietLabel`, `HelpLabel` und `HudLabel` (mit Umriss, nur über dem 3D-Bild).
+  - Knöpfe außerhalb eines Fensters (Bau-Brett) haben `FOCUS_NONE`, sonst drückt die Leertaste (Springen) sie. In den Fenstern wandert der goldene Rand (`focus` in `theme.tres`) mit den Pfeiltasten, ein gewählter Regler füllt sich golden. Der helle Rand des großen Knopfs gehört zu seinem Brett. Lange Texte rollen dort mit den Pfeiltasten (`MainMenu._unhandled_input`).
   - `ItemSlot`: ein Feld mit Bild und Zahl. `show_ghost(id, items)` zeigt den Gegenstand nur blass, ohne Zahl: So liegt ein angeklicktes Rezept im Raster und so stehen
     Rezepte da, die hier nicht gehen. Losgelassen meldet Godot die Maustaste dem Feld, auf dem gedrückt wurde: `InventoryWindow._drop` sucht das Feld darunter selbst. Die Reihen der Rezepte macht `"group"` in `recipes.json`, Reihenfolge = erstes Auftreten in der Datei. Bis zu zehn Reihen passen. Ergeben zwei Rezepte dasselbe (Glas), nennt jedes mit `"icon"` sein eigenes Bild, sonst gilt das des Gegenstands.
     Das Lager zeigt seine Sorten in der Reihenfolge von `items.json`, neun je Reihe. Was ausgeht, bleibt blass stehen, bis es zugeht: Sonst nähme der nächste Klick die Sorte daneben.

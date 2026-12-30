@@ -17,6 +17,10 @@ var _frame: WindowFrame
 ## der letzten Frage kam noch ein neuerer Stand auf den Platz.
 static func ask(hud: Node, header: Dictionary, leaving: bool, again: bool) -> String:
 	var window := OverwriteWindow.new()
+	for behind: WindowFrame in hud.get_tree().get_nodes_in_group(WindowFrame.GROUP):
+		if behind.is_visible_in_tree():  # z. B. das Esc-Menü: Die Pfeiltasten sprängen sonst hinüber
+			behind.hide()
+			window.tree_exited.connect(behind.show)
 	hud.add_child(window)
 	window._build(header, leaving, again)
 	var mouse: Input.MouseMode = Input.mouse_mode

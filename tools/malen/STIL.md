@@ -325,6 +325,9 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 - **Zustände auch ohne Farbe:** Maus darüber = heller Rand ringsum. Gedrückt = zwei Punkte tiefer, oben ein dunkler Spalt, kaum noch Kante. Gesperrt = flach, ohne helle Kante. Gewählt = Tuch
   mit hellem Saum. Erledigt = dazu das Haken-Bild. Verzaubert = doppelter Rand.
 - **Zeichen** kommen aus dem Studio der Gegenstände (`STIL_BILDER.md`), aber mit doppelt so dickem Umriss: Man sieht sie in 14 bis 36 Punkten.
+- **Jedes Fenster ist gleich gebaut** (`WindowFrame`): innen ringsum 34 Punkte Rand, oben 56 unter dem Tuch. Reiter immer links im Tuch, Zahlen rechts, ganz rechts das Kreuz: zwei geschälte Zweige, in der Mitte mit
+  Seil gebunden wie die Ecken des Rahmens (`close`, 28 Punkte). Unten links leise die Hilfe mit gezeichneten Tasten, unten rechts immer „Zurück“, weitere Knöpfe gleich links daneben.
+- **Löschen** (`DangerButton`): dunkle Kachel, Schrift in Warnfarbe `#ff8f78`. Nie der helle oder blaue Knopf, der gehört der sicheren Antwort.
 - **Häufige Fehler:** weiche Flecken auf dem Tuch (sieht aus wie Tarnmuster, lange ruhige Bahnen nehmen) · Schatten auf Blau mit der Farbtreppe für Holz (leuchtet, `ton()` rechnet Blau anders) ·
   Strähnen eines Seilendes aus einem einzigen Punkt (wird ein Fischschwanz) · Grate im Herz (wird ein Edelstein).
 

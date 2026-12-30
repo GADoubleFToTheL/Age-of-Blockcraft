@@ -18,7 +18,7 @@ var ink: Color = WindowFrame.TEXT:
 		ink = color
 		queue_redraw()
 var centered: bool = false
-var wraps: bool = false  ## bricht an der eigenen Breite um, wie ein Label mit autowrap: So hält er kein Fenster breiter, als es ist
+var wraps: bool = false  ## bricht an der eigenen Breite um und steht in der Mitte seiner Höhe, wie ein Label: So macht er kein Fenster breiter
 
 var _raw: String = ""
 var _lines := TextParagraph.new()
@@ -108,7 +108,8 @@ func _picture_of(key: PackedStringArray) -> Texture2D:
 
 
 func _draw() -> void:
-	var at := Vector2(floorf((size.x - _lines.get_size().x) / 2.0) if centered else 0.0, 0.0)
+	var free: Vector2 = ((size - _lines.get_size()) / 2.0).floor()
+	var at := Vector2(free.x if centered else 0.0, maxf(0.0, free.y) if wraps else 0.0)
 	_lines.draw(get_canvas_item(), at, ink)
 	for line: int in _lines.get_line_count():
 		for index: int in _lines.get_line_objects(line):

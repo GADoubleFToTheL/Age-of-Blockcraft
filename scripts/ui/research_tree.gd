@@ -329,8 +329,7 @@ func _build() -> void:
 	for id: String in _techs:
 		var tile := PictureButton.new(picture_of(_techs[id], _techs), String(_techs[id].get("name", id)), Vector2.ZERO, PICTURE, true)
 		tile.title.add_theme_font_size_override("font_size", 14 if _ages.size() > 4 else 15)  # sonst stößt ein langer Name ans Schloss
-		tile.mouse_entered.connect(_point_at.bind(id))
-		tile.mouse_exited.connect(_point_at.bind(""))
+		_explain_at(tile, id)
 		tile.pressed.connect(_choose.bind(id))
 		_canvas.add_child(tile)
 		_tiles[id] = tile
@@ -458,6 +457,19 @@ func _ask(id: String) -> void:
 	_describe()
 
 
+## Die Zeile unten erklärt, worauf die Maus zeigt oder was mit den Pfeiltasten gewählt ist.
+func _explain_at(tile: PictureButton, id: String) -> void:
+	tile.mouse_entered.connect(_point_at.bind(id))
+	tile.mouse_exited.connect(_point_at.bind(""))
+	tile.focus_mode = Control.FOCUS_ALL
+	tile.focus_entered.connect(func() -> void:
+		if tile.has_focus(true):  # ein Klick vergäße sonst die Frage „noch einmal klicken“
+			_point_at(id))
+	tile.focus_exited.connect(func() -> void:
+		if not tile.is_hovered():
+			_point_at(""))
+
+
 func _point_at(id: String) -> void:
 	_pointed = id
 	_ask("")
@@ -528,7 +540,6 @@ func _add_board(parent: Control, icon: Texture2D, text: String, id: String) -> P
 	var board := PictureButton.new(icon, text, TILE, PICTURE if icon != null else 0.0, true)
 	board.theme_type_variation = &""
 	board.title.add_theme_font_size_override("font_size", 15)
-	board.mouse_entered.connect(_point_at.bind(id))
-	board.mouse_exited.connect(_point_at.bind(""))
+	_explain_at(board, id)
 	parent.add_child(board)
 	return board
