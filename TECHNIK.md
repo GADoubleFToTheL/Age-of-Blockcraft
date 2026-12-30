@@ -102,7 +102,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   jedes Netz darin heißt wie der Körperteil, an dem es hängt (eine Haube dreht sich mit dem Kopf). Wer ein solches Teil trägt, bekommt von `figure.gd` auch den grimmigen Kopf seiner Einheit aus `assets/units/foes/`.
   Heißt dort ein Ordner wie der Anfang des Teils, gilt der: Mit `falcon_wings` kommt der Kopf aus `foes/falcon/`, ohne Kriegsbemalung.
   `"houses"` nennt je Gebäude eines aus `assets/buildings/` (`"part"`), dazu auf Wunsch eine andere Stelle für den Rauch (`"smoke"`), `"icon"` sein Fahnenzeichen. Fehlt etwas davon, sieht es
-  dort aus wie bei allen. `World` legt alles als `Village.nation` und `Village.icon` ab, der Spieler und die Räuber haben nichts davon. Das Zeichen steht neben der Begrüßung, auf dem Tuch
+  dort aus wie bei allen. `World` legt alles als `Village.nation` und `Village.icon` ab, der Spieler hat nichts davon. Räuber haben nur das grimmige Gesicht (`"people"` bei `"guard"` in `data/world.json`). Das Zeichen steht neben der Begrüßung, auf dem Tuch
   „Angriff!“ und als Marke ihres Dorfs im Kompass. Ein neues Volk braucht also nur Daten, Modelle und ein Bild (Test `data`).
 - **Spieler, Gegner, Räuber:** `World._villages` sind Spieler und Gegner: Vorrat, Forschung, Spielstand, Ausbildung. Die Räuber (Wachen der Funde) sind auch ein `Village`,
   stehen aber nur hinten in `_village.enemies`, und nur, wenn es einen Gegner gibt. Darum gilt: Wer auf Feinde schießt, zielt oder ihnen ausweicht, nimmt

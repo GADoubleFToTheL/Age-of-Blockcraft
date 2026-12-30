@@ -666,7 +666,7 @@ Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur e
 - **Das Alte Portal** ist eine Ruine mit eigenem Platz (7 × 7 Blöcke): ein gebrochener Steinring aus denselben Steinen und Zeichen wie das Große Portal, aber
   ohne Licht. Eine Hälfte steht noch, von der anderen liegen die Stücke bemoost davor. Darunter lagern die Wachen. Es ist ein Vorbote: Wer später das Große
   Portal baut, erkennt es wieder. Reparieren oder benutzen kann man es nicht.
-- **Räuber** gehören zu keinem Volk. Sie tragen helles, ungefärbtes Leinen, das rote Dreieck haben sie wie jeder Gegner. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
+- **Räuber** gehören zu keinem Volk. Sie tragen helles, ungefärbtes Leinen und helle Streifen im Gesicht. Das rote Dreieck haben sie wie jeder Gegner. Sie sind nur dem Spieler feind. Sie stehen um ihr Feuer und
   greifen an, wer in Sicht kommt (12 bis 14 Blöcke, am Alten Portal weiter), laufen aber wie jeder Soldat niemandem weiter als zwei Sichtweiten nach.
   Bei ihnen zählt das vom Feuer aus, weglocken lassen sie sich also nicht. Das Dorf überfallen sie nie, auch ein Haus gleich neben ihrem Lager lassen sie
   stehen, nur gegen einen Turm, der auf sie schießt, wehren sie sich. Die Kiste geht erst auf, wenn keiner mehr im Umkreis von 20 Blöcken ist

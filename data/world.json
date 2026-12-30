@@ -33,7 +33,7 @@
 				"light": {"at": [1.26, 0.35, 0.3], "color": "#ff9a50", "energy": 1.8, "range": 9.0}
 			}}
 	},
-	"guard": {"cloth": "#d8c79c", "watch": 20},
+	"guard": {"cloth": "#d8c79c", "people": {"default": "robber"}, "watch": 20},
 	"find_site": {
 		"size": [5, 2, 5],
 		"model": [{"part": "camp"}],

@@ -72,6 +72,7 @@ func setup(config: Dictionary, items: Dictionary, world: WorldAccess, village: V
 		_robbers.is_foe = true
 		_robbers.spares_houses = true
 		_robbers.cloth = Color.html(config["guard"]["cloth"])
+		_robbers.nation = config["guard"]  # für das grimmige Gesicht. Ein Teil namens "robber" gibt es nicht: Am Umriss tragen sie nichts
 		_robbers.planner = village.planner  # nur, damit auch sie sich nach einem Kampf erholen
 		_robbers.enemies = [village]
 		village.enemies.append(_robbers)  # hinten: enemies[0] bleibt das Volk, das man besiegen muss

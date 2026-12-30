@@ -572,6 +572,9 @@ func test_robbers_are_a_third_people() -> void:
 	assert_array(own.enemies).is_equal([enemy, robbers])
 	assert_array(enemy.enemies).is_equal([own])
 	assert_array(robbers.enemies).is_equal([own])
+	# Gesicht: grimmig wie jeder Feind
+	var head := (robbers.units[0] as Villager)._figure.find_child("head", true, false) as MeshInstance3D
+	assert_str((head.material_override as ShaderMaterial).get_shader_parameter("picture").resource_path).is_equal(Figure.FOE_DIR + "clubman.png")
 	# Anzeige: ein Angriff der Räuber ist kein Überfall auf das Dorf
 	var hud: Hud = world._player._hud
 	for guard: Villager in robbers.units:
