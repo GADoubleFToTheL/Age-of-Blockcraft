@@ -119,7 +119,7 @@ func _refresh(settings: Dictionary) -> void:
 
 func _build_general() -> void:
 	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 24)
+	columns.add_theme_constant_override("separation", 20)  # mit mehr wäre diese Seite breiter als die anderen, und die Reiter sprängen
 	_page.add_child(columns)
 	var left: VBoxContainer = _add_column(columns, 10)
 	var language: HBoxContainer = _choice("language", "locale", ["Deutsch", "English"])

@@ -150,6 +150,19 @@ func test_the_language_is_locked_in_a_running_game(language: String, _test_param
 			assert_int((hint[0] as Label).get_line_count()).override_failure_message("„%s“ braucht mehr als zwei Zeilen" % tr(hint[0].text)).is_less_equal(2)
 
 
+## Sonst springen Reiter und Knöpfe beim Blättern.
+func test_every_settings_page_has_the_same_size(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
+	var window: SettingsWindow = auto_free(SettingsWindow.new())
+	window.theme = WindowFrame.look()
+	add_child(window)
+	for page: String in window._pages:
+		window._show_page(page)
+		for i: int in 3:
+			await get_tree().process_frame
+		assert_vector(window._frame.size).override_failure_message("Seite „%s“ ist %s groß" % [page, window._frame.size]).is_equal(ResearchTree.WINDOW)
+
+
 func test_numbers_and_days_follow_the_language() -> void:
 	assert_array([GameData.decimal("3.5"), GameData.decimal("3.0"), GameData.dated("24.12.2026 14:03")]).is_equal(["3,5", "3", "24.12.2026 14:03"])
 	var english := Translation.new()
