@@ -386,7 +386,6 @@ func _add_crash_hint() -> void:
 	var hint := Label.new()
 	hint.text = "Das Spiel wurde beim letzten Mal nicht normal beendet (oder es läuft noch in einem zweiten Fenster).\n" \
 		+ "Was zuletzt geschah, steht in einem Bericht auf deinem PC. Schick ihn mit, wenn du den Fehler meldest."
-	hint.add_theme_color_override("font_color", WindowFrame.MISSING)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size.x = 376.0
 	box.add_child(hint)
