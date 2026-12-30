@@ -370,7 +370,8 @@ Alles wirkt sofort und ist beim nächsten Start noch da.
 - ALLGEMEIN: Größe von Schrift und Knöpfen, Blickfeld, wie schnell die Maus
   dreht, hoch und runter umkehren, Lautstärke (Gesamt, Geräusche, Musik),
   Helligkeit bei Nacht und unter der Erde, Kasten "Nächster Schritt" an oder aus.
-- GRAFIK: Ruckelt das Spiel, nimm "Niedrig". Läuft es flüssig, probier "Hoch".
+- GRAFIK: Ruckelt das Spiel, nimm "Niedrig" (die Bäume sind dann ohne weiches
+  Laub, also wieder eckig). Läuft es flüssig, probier "Hoch".
   Einzeln umstellen kannst du Sichtweite, Schatten, Kantenglättung, Auflösung
   der Welt und Bilder pro Sekunde.
 - STEUERUNG: alle Tasten auf einen Blick. Umlegen: Taste anklicken, neue

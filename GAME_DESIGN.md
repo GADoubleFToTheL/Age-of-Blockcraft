@@ -563,7 +563,7 @@ Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behal
 - **Vier Landschaften**, jede mit eigenem Boden und eigenen Bäumen, die man schon am Horizont am Umriss erkennt: Wiese mit runden, breiten und schlanken Laubbäumen,
   Nadelwald aus gestuften Tannen auf braunem Waldboden, Sandland mit flachen Schirmkronen, Gebirge mit nacktem Fels und Kiefern an den steilen Hängen, oben Schnee und
   schmale weiße Tannen. Von jeder Art gibt es viele Formen, keine ist ein Kasten. Fels und Schnee geben Stein, Waldboden gibt Erde, Sand gibt Sand.
-- **Laub ist weich.** Von nah hängen Blattbüschel über die Kanten der Kronen und bewegen sich im Wind, auch in Welten von früher. Das ist nur gemalt: Man klickt, schießt und steht wie am Block.
+- **Laub ist weich.** Von nah hängen Blattbüschel über die Kanten der Kronen und bewegen sich im Wind, auch in Welten von früher. Das ist nur gemalt: Man klickt, schießt und steht wie am Block. Auf der Grafik-Stufe „Niedrig“ fehlen sie, das spart Rechenzeit im Wald.
 - **Beide Dörfer haben es gleich gut:** ebener Platz, genug Bäume, jedes Erz in der Nähe, Seen frühestens nach 24 Blöcken. Der Gegner wohnt immer 160 Blöcke
   weit weg, aber jedes Mal in einer anderen Richtung. Gemessen auf „Mittel“: Ob im Sand oder im Wald, er greift gleich oft an, mit höchstens einem Mann Unterschied.
   Nur in die Eisenzeit kommt er mal nach 21, mal erst nach 29 Minuten, denn er stößt verschieden früh auf Zinn.

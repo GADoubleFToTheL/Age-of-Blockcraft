@@ -25,7 +25,8 @@ class Driver extends "res://_schau/helfer.gd":
 	func _dig(name: String, block: String, tool: String, seconds: float, steps: Array) -> void:
 		var cell: Vector3i = Vector3i(_at.floor()) + Vector3i(0, 1, -2); _w._world_access.set_block(cell + Vector3i.DOWN, "stone"); _w._world_access.set_block(cell, block)
 		_p.inventory.load_state({}); _p.inventory._slots[0] = {} if tool == "" else {"item": tool, "count": 1}; _p.inventory.select(0); _p._interaction.set_process(false)
-		_p._interaction._cursor.transform = Transform3D(Basis.IDENTITY, Vector3(cell)); _p._interaction._cursor.visible = true; await _f(5); await _settled(300.0)
+		var box: AABB = _p._interaction._frame_of(cell); _p._interaction._cracks.scale = box.size * 1.004  # um das Laub geht der Rahmen außen herum
+		_p._interaction._cursor.transform = Transform3D(Basis.from_scale(box.size), Vector3(cell) + box.position); _p._interaction._cursor.visible = true; await _f(5); await _settled(300.0)
 		var digger := Digger.new(); digger.world = _w; digger.cell = cell; digger.seconds = seconds; digger.many = 2 if tool == "" else 4
 		_sheet(name, await _film(steps, func() -> void: _w.add_child(digger)), 5); digger.free(); _p._interaction.set_process(true); await _f(90)
 	func _ranged(path: String, id: String) -> Dictionary:
@@ -84,6 +85,7 @@ class Driver extends "res://_schau/helfer.gd":
 			await _dig("abbau_werkzeug", "stone", "iron_pickaxe", 0.9, [0, 2, 10, 20, 30, 38, 50, 53, 56, 60, 66, 75, 90, 105, 118])
 			await _dig("abbau_hand", "log", "", 1.5, [0, 2, 20, 40, 60, 75, 88, 91, 94, 100, 108, 116, 130, 145, 155])
 			await _dig("abbau_erde", "grass", "", 0.9, [0, 2, 10, 20, 30, 38, 50, 53, 56, 60, 66, 75, 90, 105, 118])
+			await _dig("abbau_laub", "leaves", "", 0.6, [0, 2, 8, 14, 20, 26, 32, 35, 38, 42, 48, 58, 72, 86, 100])
 		if _wants("zielen"):  # die Winkel um den angezielten Block auf hellem und dunklem Grund: Tag, darunter Nacht
 			var cell: Vector3i = Vector3i(_at.floor()) + Vector3i(0, 0, -3); var cursor: MeshInstance3D = _p._interaction._cursor; var images: Array = []; _p._interaction.set_process(false); _p._head.rotation.x = -0.35
 			for hour: float in [0.35, 0.86]:
