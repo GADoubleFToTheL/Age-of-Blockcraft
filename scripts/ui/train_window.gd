@@ -36,7 +36,7 @@ var _frame: WindowFrame
 var _state: Label  ## Leben oder Baufortschritt, rechts im Kopf
 var _about: Label
 var _repair: Label
-var _on_site := KeyText.new()
+var _on_site: KeyText
 var _cards: VBoxContainer  ## eine Karte je Einheit, wo es wenige gibt …
 var _grid: GridContainer  ## … sonst eine Kachel, darunter ein Feld für die Worte dazu
 var _words: PanelContainer
@@ -67,6 +67,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	var box: VBoxContainer = _frame.body
 	_about = _add_text(box)
 	_repair = _add_text(box)
+	_on_site = KeyText.new()
 	_on_site.wraps = true
 	box.add_child(_on_site)
 	_cards = VBoxContainer.new()
