@@ -22,9 +22,10 @@ const HOLLOW_STEP: float = 52.0  ## … und von einer zur nächsten …
 const CLOTH := Rect2(177, 70, 72, 72)  ## … das Tuch für das Ergebnis …
 const SLATE := Rect2(278, 21, 162, 132)  ## … und die Schrift auf der Schiefertafel
 const NICHE := Vector2(154, 146)  ## Nische der Figur
-const TAB := Vector2(56, 52)  ## ein langes Wort bekommt mehr
-const PAGE := Vector2(336, 392)  ## Seite mit Rezepten. Die Kacheln füllen sie: Von wenigen ist jede groß
-const FEW: int = 4  ## bis zu so vielen stehen untereinander, mehr in zwei Spalten
+const TAB := Vector2(56, 58)  ## ein langes Wort bekommt mehr
+const PAGE := Vector2(336, 386)  ## Seite mit Rezepten …
+const ROWS: int = 6  ## … so viele stehen darauf untereinander, mehr in zwei Spalten
+const NEEDS: float = 140.0  ## stehen sie untereinander, gehört dieser Rest der Zeile den Zutaten oder dem, was noch fehlt
 const ARMOR: int = Inventory.ARMOR  ## Nummer des Rüstungsfelds für click_slot
 const RESULT: int = -3  ## Nummer des Ergebnisfelds für click_slot
 const HELP: String = "{inventory_select} Stapel · {inventory_one} ein Stück oder die Hälfte · {%s} oder {release_mouse}: schließen"
@@ -45,6 +46,7 @@ var _title: Label
 var _bench: TextureRect
 var _grid_slots: Array[ItemSlot] = []
 var _result_slot: ItemSlot
+var _mark: TextureRect  ## aufs leere Tuch gestickt: Hier liegt nachher, was du herstellst
 var _name: Label  ## von welchem Rezept die Rede ist
 var _needs: Label  ## seine Zutaten
 var _problem: Label  ## warum es nicht geht
@@ -55,6 +57,7 @@ var _tab_row: HBoxContainer
 var _tabs: Dictionary[String, PictureButton] = {}  ## Gruppe -> Reiter
 var _pages: Dictionary[String, GridContainer] = {}  ## Gruppe -> ihre Rezepte
 var _tiles: Dictionary[String, PictureButton] = {}  ## Rezept-id -> Kachel
+var _locks: Dictionary[String, HBoxContainer] = {}  ## Rezept-id -> rechts in einer breiten Zeile, was noch fehlt: Bild, was es ist, Name
 var _chosen: String = ""  ## angeklicktes Rezept, es liegt blass im Raster
 var _pointed: String = ""  ## Rezept unter der Maus
 var _laid: String = ""  ## Rezept, das im Raster liegt
@@ -121,7 +124,7 @@ func setup_crafting(recipes: Dictionary, buildings: Dictionary, research: Resear
 	var groups: Dictionary[String, Array] = BuildBoard.groups(recipes)
 	for group: String in groups:
 		var page := GridContainer.new()
-		page.columns = 1 if groups[group].size() <= FEW else 2
+		page.columns = 1 if groups[group].size() <= ROWS else 2
 		page.custom_minimum_size = PAGE
 		page.visible = false
 		for direction: String in ["h_separation", "v_separation"]:
@@ -129,9 +132,8 @@ func setup_crafting(recipes: Dictionary, buildings: Dictionary, research: Resear
 		_book.add_child(page)
 		_pages[group] = page
 		for recipe_id: String in groups[group]:
-			_add_recipe(page, recipe_id, groups[group].size())
-		var tab := PictureButton.new(_picture_of(groups[group][0]), group, TAB, 28.0)
-		tab.title.add_theme_font_size_override("font_size", 13)
+			_add_recipe(page, recipe_id)
+		var tab := PictureButton.new(_picture_of(groups[group][0]), group, TAB, 26.0)
 		tab.toggle_mode = true
 		tab.button_group = one
 		tab.focus_mode = Control.FOCUS_ALL
@@ -236,6 +238,10 @@ func _build_bench(parent: Control) -> void:
 		_grid_slots.append(_add_slot(_bench, Inventory.GRID + i, 24))
 		_grid_slots[i].position = HOLLOW + HOLLOW_STEP * Vector2(i % Crafting.SIZE, i / Crafting.SIZE)
 		_grid_slots[i].size = ItemSlot.SLOT_SIZE
+	_mark = WindowFrame.image(load("res://assets/ui/cloth_mark.png"), 0.0)
+	_mark.position = CLOTH.position
+	_mark.size = CLOTH.size
+	_bench.add_child(_mark)
 	_result_slot = _add_slot(_bench, RESULT)
 	_result_slot.position = CLOTH.position
 	_result_slot.size = CLOTH.size
@@ -286,15 +292,35 @@ func _add_rope(belt: Control) -> void:
 	place.add_child(rope)
 
 
-## Kachel eines Rezepts: Bild, Name und Zutaten oder ein Schloss mit dem kurzen Grund. of: so viele Kacheln teilen sich die Seite.
-func _add_recipe(page: GridContainer, recipe_id: String, of: int) -> void:
-	var rows: int = ceili(of / float(page.columns))
-	var tile_size := Vector2((PAGE.x - (page.columns - 1) * GAP) / page.columns, floorf((PAGE.y - (rows - 1) * GAP) / rows))
-	var large: bool = page.columns == 1
-	var side: float = tile_size.y - 25.0 if large else minf(tile_size.y - 28.0, 42.0)  # größer stieße „Bronze-Spitzhacke“ rechts an den Rand
-	var tile := PictureButton.new(_picture_of(recipe_id), _title_of(recipe_id), tile_size, side, true, 22.0 if large else 16.0)
-	if large:
+## Zeile eines Rezepts: Bild, Name und Zutaten, bei einem gesperrten ein Schloss und statt der Zutaten, was fehlt. Stehen die Rezepte einer Seite
+## untereinander, kommt das groß in die rechte Hälfte, sonst unter den Namen.
+func _add_recipe(page: GridContainer, recipe_id: String) -> void:
+	var wide: bool = page.columns == 1
+	var tile_size := Vector2((PAGE.x - (page.columns - 1) * GAP) / page.columns, floorf((PAGE.y - (ROWS - 1) * GAP) / ROWS))
+	var picture: float = 46.0 if wide else 35.0  # größer stieße „Bronze-Spitzhacke“ rechts an den Rand
+	var tile := PictureButton.new(_picture_of(recipe_id), _title_of(recipe_id), tile_size, picture, true, 28.0 if wide else 22.0)
+	tile.note.add_theme_font_size_override("font_size", 14)
+	if wide:
 		tile.title.theme_type_variation = &"ColumnLabel"
+		var aside := HBoxContainer.new()
+		aside.custom_minimum_size.x = NEEDS
+		aside.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		tile.lines.add_sibling(aside)
+		tile.cost.reparent(aside, false)
+		_locks[recipe_id] = HBoxContainer.new()
+		_locks[recipe_id].mouse_filter = Control.MOUSE_FILTER_IGNORE
+		aside.add_child(_locks[recipe_id])
+		_locks[recipe_id].add_child(WindowFrame.image(null, 28.0))
+		var words := VBoxContainer.new()
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+		words.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.add_theme_constant_override("separation", -4)
+		_locks[recipe_id].add_child(words)
+		var kind := Label.new()
+		kind.theme_type_variation = &"TileNote"
+		kind.add_theme_font_size_override("font_size", 14)
+		words.add_child(kind)
+		tile.note.reparent(words, false)
 	tile.toggle_mode = true
 	tile.explain(func(on: bool) -> void: _point_at(recipe_id if on else ""))
 	tile.pressed.connect(choose.bind(recipe_id))
@@ -371,8 +397,10 @@ func _refresh() -> void:
 		var tile: PictureButton = _tiles[recipe_id]
 		var locked: bool = not _problem_of(recipe_id).is_empty()
 		tile.show_locked(locked)
+		if _locks.has(recipe_id):
+			_locks[recipe_id].visible = locked
 		if locked:
-			tile.show_note(_short_problem(_recipes[recipe_id]))
+			_show_lock(recipe_id)
 		else:
 			tile.show_cost(Crafting.ingredients(_recipes[recipe_id]), Crafting.at_hand.bind(_inventory))
 			tile.show_lacking(not Crafting.lacking(_recipes[recipe_id], _inventory).is_empty())
@@ -398,6 +426,7 @@ func _refresh_grid() -> void:
 			_grid_slots[i].show_ghost(wanted, _items)
 	_laid = Crafting.find(_inventory.grid_items(), Crafting.SIZE, _recipes)
 	var result: Dictionary = _recipes.get(_chosen if _laid.is_empty() else _laid, {}).get("result", {})
+	_mark.visible = result.is_empty()
 	if result.is_empty() or (not _laid.is_empty() and _problem_of(_laid).is_empty()):
 		_result_slot.show_slot(result, _items)
 	else:
@@ -423,7 +452,7 @@ func _describe() -> void:
 	if _problem.text.is_empty():
 		_problem.text = BuildMode.missing_text(lacking, _items)
 		if _village != null and lacking.keys().any(func(item_id: String) -> bool: return _village.get_stock(item_id) > 0):
-			_problem.text += GameData.say(" – Vorrat erst am Lager holen")  # oben links steht er, hier zählt er aber nicht
+			_problem.text += GameData.say(" – Vorrat erst am Lager holen")  # hier zählt er nicht
 		else:
 			for item_id: String in lacking:
 				if _items[item_id].has("source"):  # nur, wo der Name nicht verrät, wovon es kommt
@@ -435,11 +464,16 @@ func _problem_of(recipe_id: String) -> String:
 	return "" if recipe_id.is_empty() else Crafting.problem(_recipes[recipe_id], _station, _research, _buildings)
 
 
-## Dasselbe kurz für die Kachel: welcher Ort, sonst dass die Forschung fehlt. Der ganze Satz steht beim Zeigen auf der Tafel.
-func _short_problem(recipe: Dictionary) -> String:
-	if _research != null and not _research.building_problem({"requires_tech": recipe.get("requires_tech", "")}).is_empty():
-		return "Forschung fehlt"
-	return String(_buildings[recipe["at"]]["name"]) if recipe.has("at") else Crafting.bench_name(_buildings)
+## Dasselbe kurz für die Kachel: welche Forschung fehlt, sonst welches Gebäude. Der ganze Satz steht beim Zeigen auf der Tafel.
+func _show_lock(recipe_id: String) -> void:
+	var recipe: Dictionary = _recipes[recipe_id]
+	var tech: String = "" if _research == null else _research.missing_tech(recipe)
+	var lacking: Dictionary = _research.get_techs()[tech] if not tech.is_empty() \
+		else _buildings[recipe["at"]] if recipe.has("at") else Crafting.bench(_buildings)
+	_tiles[recipe_id].show_note(String(lacking.get("name", "?")))
+	if _locks.has(recipe_id):
+		(_locks[recipe_id].get_child(0) as TextureRect).texture = ItemSlot.icon_of(lacking)
+		(_locks[recipe_id].get_child(1).get_child(0) as Label).text = "Gebäude" if tech.is_empty() else "Forschung"
 
 
 ## Was gerade geht, steht vorn, dann, wofür nur Zutaten fehlen, zuletzt das Gesperrte. Nur beim Öffnen und Blättern: Sonst wanderten die Kacheln

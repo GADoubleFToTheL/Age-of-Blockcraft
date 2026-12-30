@@ -1,6 +1,6 @@
-"""Malt, was in den Fenstern von Hand gebaut aussieht: die Platte zum Herstellen (bench mit neun Mulden, bench_small für unterwegs mit vieren), die Nische
-hinter der Figur (niche), die Steinplatte des Runentischs (rune_slab) und die Fassung für eine Rune (socket). Ein Bild je Teil, nichts wird gestreckt;
-dreifach fein wie alles aus oberflaeche.py.
+"""Malt, was in den Fenstern von Hand gebaut aussieht: die Platte zum Herstellen (bench mit neun Mulden, bench_small für unterwegs mit vieren) und was aufs
+leere Tuch darauf gestickt ist (cloth_mark), das Regal im Lager (shelf), die Nische hinter der Figur (niche), die Steinplatte des Runentischs (rune_slab) und
+die Fassung für eine Rune (socket). Ein Bild je Teil, nur das Regal wird gestreckt; dreifach fein wie alles aus oberflaeche.py.
 
 werkbank.py [ordner/] [name …]   ohne Namen alle, ohne Ordner nach assets/ui/. Wo was liegt, steht in MASSE, dieselben Zahlen stehen in inventory_window.gd
 und enchant_window.gd.
@@ -58,9 +58,11 @@ def mulde(b, x, y, seed):
 
 
 def anriss(b, x, y, seed):
-    """Mit dem Zirkel angerissen, noch nicht ausgestochen: Hier ist an der Werkbank mehr Platz."""
-    r = np.random.default_rng(seed); bei = b.bei(x - 25, y - 25, x + 25, y + 25); u, v = b.X[bei] - x, b.Y[bei] - y; q, w_ = np.hypot(u, v), np.arctan2(v, u); an = 0.35 + 0.65 * step(np.sin(w_ * 2 + r.random() * 6) + 0.7 * np.sin(w_ * 5 + r.random() * 6), -0.9, 0.3)
-    b.ton(np.clip(0.5 - (np.abs(q - 21.8) - 0.38) * K / 2, 0, 1) * an, 1.5, bei); b.ton(np.clip(0.5 - (np.abs(q - 21.2) - 0.42) * K / 2, 0, 1) * an, -3.0, bei); b.auf(np.hypot(u, v) - 0.7, S(HOLZ, -4), 0.9, 2, bei)
+    """Blank geschabt und mit Zimmermannsblei angezeichnet, aber noch nicht ausgestochen: Hier ist an der Werkbank mehr Platz."""
+    r = np.random.default_rng(seed); bei = b.bei(x - 27, y - 27, x + 27, y + 27); b.ton(np.clip(0.5 - (np.hypot(b.X[bei] - x, b.Y[bei] - y) - 20.6) * K / 3, 0, 1), 1.0, bei); blei = S(HOLZ, -6.0); n = 24; g0 = r.uniform(0, 360)
+    for k in range(n + 2):  # freihändig herum: Am Ende läuft der Strich ein Stück über seinen Anfang hinaus
+        g = np.radians(g0 + k * 360 / n); q = 21.2 + 0.4 * np.sin(2 * g + seed) + 0.8 * max(0, k - n + 1); b.strich(x + np.cos(g) * q, y + np.sin(g) * q, 7.4, r.uniform(1.25, 1.6), 90 - np.degrees(g), blei, 0.85, bend=0.035, belly=0.4, root=0.7, tip=2)
+    for w_ in (3, 92): b.strich(x + r.normal() * 0.5, y + r.normal() * 0.5, 13, 1.5, w_ + r.normal() * 3, blei, 0.85, belly=0.4, root=0.5, tip=1.6)
 
 
 def napf_tuch(b, x, y, halb=34.5):
@@ -129,6 +131,37 @@ def platte(b, zahl):
 
 def bench(b): platte(b, 3)
 def bench_small(b): platte(b, 2)
+
+
+def cloth_mark(b):
+    """Aufs leere Tuch gestickt: der Umriss einer Spitzhacke. So sieht man, dass hier liegt, was fertig ist, und hält das Tuch nicht für einen Knopf."""
+    r = np.random.default_rng(7); bogen = lambda x0, y0, mx, my, x1, y1: [((1 - t) ** 2 * x0 + 2 * t * (1 - t) * mx + t * t * x1, (1 - t) ** 2 * y0 + 2 * t * (1 - t) * my + t * t * y1) for t in np.linspace(0, 1, 14)]
+    um = np.array([(-3, 26), (-3, -8)] + bogen(-3, -8, -14, -8, -23, 1.5) + bogen(-23, 1.5, -16, -19, 0, -19) + bogen(0, -19, 16, -19, 23, 1.5) + bogen(23, 1.5, 14, -8, 3, -8) + [(3, 26), (-3, 26)]); g = np.radians(41.5)  # aufrecht um den Ursprung, dann gekippt
+    um = um @ np.array([[np.cos(g), np.sin(g)], [-np.sin(g), np.cos(g)]]) + (33.5, 38); weg = np.r_[0, np.cumsum(np.hypot(*np.diff(um, axis=0).T))]; stiche = round(weg[-1] / 4.9)
+    for s in (np.arange(stiche) + 0.5) * weg[-1] / stiche:
+        an, ab = (np.array([np.interp(q, weg, um[:, i]) for i in (0, 1)]) for q in (s - 1.7, s + 1.7)); w_ = np.arctan2(*(ab - an)[::-1]) + r.normal() * 0.07; u, v = b.X - (an + ab)[0] / 2, b.Y - (an + ab)[1] / 2; c, q = np.cos(w_), np.sin(w_)
+        faden = lambda dx, dy, halb, dick: np.hypot(np.maximum(np.abs((u - dx) * c + (v - dy) * q) - halb, 0), (v - dy) * c - (u - dx) * q) - dick
+        b.auf(faden(0.5, 0.8, 1.5, 0.75), S(BLAU, -3.4), 0.5, 1.5); b.auf(faden(0, 0, 1.4, 0.64), SCHRIFT, 0.62)
+
+
+def shelf(b):
+    """Ein Fach im Regal des Lagers: dunkle Rückwand zwischen zwei Pfosten, unten das Brett, auf dem die Sachen stehen. Seine Stirn trägt die Zahlen, dort ist es ruhig."""
+    X, Y = b.X, b.Y; oben, stirn, unten = 53.5, 58.0, b.h - 1.2; pfosten = 4.6
+    wand = o.schnitt(b, 1.2, 1.2, b.b - 1.2, b.h - 4, 1.2, 5); b.auf(wand - 0.9, TINTE); b.auf(wand, ink("#20170f")); innen = lambda dx, dy: np.clip(0.5 + np.maximum(1.2 + pfosten + dx - X, 1.2 + dy - Y) * K / 5, 0, 1)
+    for dx, dy, k in ((2.0, 3.0, -0.9), (4.5, 7.0, -0.7)): b.ton(innen(dx, dy) * (wand < 0), k)  # Schatten von links oben
+    b.ton(step(Y, oben - 20, oben) * (wand < 0), 0.9)
+    for x0, seed in ((1.2, 3), (b.b - 1.2 - pfosten, 4)):  # Pfosten: hochkant, Licht links
+        d = np.maximum(np.maximum(x0 - X, X - x0 - pfosten), np.maximum(1.2 - Y, Y - b.h + 4)); b.auf(d - 0.8, TINTE, 1, 1, nur=True); b.auf(d, ink("#7f5434")); b.ton(np.clip(0.5 - (np.abs(X - x0 - 0.8) - 0.55) * K, 0, 1) * (d < 0), 1.9); b.ton(np.clip(0.5 - (np.abs(X - x0 - pfosten + 0.7) - 0.6) * K, 0, 1) * (d < 0), -1.7)
+        b.ton(np.clip(0.5 - (np.abs(X - x0 - 2.6 - 0.25 * np.sin(Y / 9 + seed)) - 0.25) * K, 0, 1) * (d < 0), -1.0)
+    x0, x1 = 0.9, b.b - 0.9; ganz = vieleck(b, [(x0 + 1.5, oben), (x1 - 1.1, oben), (x1, oben + 1.4), (x1 - 0.2, unten - 1.9), (x1 - 1.8, unten), (x0 + 1.3, unten), (x0, unten - 1.5), (x0 + 0.2, oben + 1.2)]); b.auf(ganz - 0.9, TINTE); b.auf(ganz, ink("#74492a")); b.d = ganz
+    b.lab += (ink("#c08f5a") - b.lab) * np.clip(0.5 - (Y - stirn) * K / 1.2, 0, 1)[..., None] * (ganz < 0)[..., None]; b.ton(np.clip(0.5 - (np.abs(Y - oben - 0.9) - 0.5) * K, 0, 1) * (ganz < 0), -1.6); b.ton(np.clip(0.5 - (np.abs(Y - stirn + 0.5) - 0.45) * K, 0, 1) * (ganz < 0), 1.5)  # Oberseite: hinten Schatten der Wand, vorn helle Kante
+    b.ton(np.clip(1 - (Y - stirn) / 3.0, 0, 1) * (Y > stirn) * (ganz < 0), -1.2); b.ton(np.clip(1 - (unten - Y) / 2.0, 0, 1) * (ganz < 0), -1.8)
+    for k, (y, dick, stufe) in enumerate(((3.2, 0.7, -1.0), (5.0, 0.5, 0.6), (17.6, 0.6, -0.9), (19.0, 0.5, 0.6), (20.6, 0.6, -0.8))): o.faser(b, stirn + y, dick, stufe, 60 + k)
+    for x in (4.6, b.b - 4.6): nagel(b, x, stirn + 11.2, np.random.default_rng(9))
+    b.strecken()
+
+
+o.TEILE |= {"cloth_mark": (72, 72), "shelf": (64, 82, 16, 20, 16, 32)}; o.MALER |= {"cloth_mark": cloth_mark, "shelf": shelf}
 
 
 def niche(b):
@@ -200,7 +233,7 @@ o.MALER |= {f.__name__: f for f in (bench, bench_small, niche, rune_slab, socket
 
 
 def malen(ordner, namen=()):
-    for name in namen or ("bench", "bench_small", "niche", "rune_slab", "socket"):
+    for name in namen or ("bench", "bench_small", "cloth_mark", "shelf", "niche", "rune_slab", "socket"):
         b = Blatt(name); o.MALER[name](b); b.bild().save(os.path.join(ordner, name + ".png"), optimize=True); print(name)
 
 

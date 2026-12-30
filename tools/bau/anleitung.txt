@@ -1179,9 +1179,9 @@ DAS FENSTER:
 - Klick es an: Die Zutaten liegen blass im Raster, genau dort, wo sie
   hingehören. Leg deine darauf. Noch ein Klick nimmt das Rezept wieder weg.
   Lag dort noch etwas anderes, kommt es zurück ins Inventar.
-- Rezepte mit Schloss gehen hier (noch) nicht. Zeig darauf, dann steht der Grund
-  in Orange auf der Tafel. Fehlt eine Forschung, steht die Taste dabei, die
-  dorthin führt.
+- Rezepte mit Schloss gehen hier (noch) nicht. Statt der Zutaten steht dort, welche
+  Forschung oder welches Gebäude fehlt. Zeig darauf, dann steht auf der Tafel in
+  Orange auch die Taste, die dorthin führt.
 - Das Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Beim Schließen wandert alles aus dem Raster zurück ins Inventar.
 
