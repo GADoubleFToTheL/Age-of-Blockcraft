@@ -67,9 +67,10 @@ func _click(text: String) -> void:
 	fail("Diesen Knopf gibt es nicht: " + text)
 
 
-func _press(code: Key) -> void:
+func _press(code: Key, shift: bool = false) -> void:
 	for down: bool in [true, false]:
 		var event := InputEventKey.new()
+		event.shift_pressed = shift
 		event.keycode = code
 		event.physical_keycode = code
 		event.pressed = down
@@ -117,8 +118,8 @@ func test_esc_and_back_lead_to_the_page_before() -> void:
 	SaveGame.write(1, HEADER.duplicate(), {"wood": 1})
 	_open()
 	await get_tree().process_frame
-	for way: Array in [["Spielstände", "Löschen"], ["Spielstände", "Neues Spiel", "Weiter mit Normal", "Weiter mit Mittel"], ["Mitwirkende"],
-			["Neues Spiel", "Weiter mit Normal", "Weiter mit Mittel"], ["Neues Spiel", "Endlose Welt, friedlich", "Weiter mit Endlose Welt, friedlich"]]:
+	for way: Array in [["Spielstände", "Löschen"], ["Spielstände", "Neues Spiel", "Weiter mit „Normal“", "Weiter mit „Mittel“"], ["Mitwirkende"],
+			["Neues Spiel", "Weiter mit „Normal“", "Weiter mit „Mittel“"], ["Neues Spiel", "Endlose Welt, friedlich", "Weiter mit „Endlose Welt, friedlich“"]]:
 		for by_key: bool in [false, true]:
 			var pages: Array = [_texts()]
 			for text: String in way:
@@ -138,8 +139,8 @@ func test_esc_and_back_lead_to_the_page_before() -> void:
 	assert_bool(_menu._home.visible and _texts().has("Beenden")).is_true()
 
 
-## Ein Klick wählt nur: Kachel, Text darunter und blauer Knopf sagen dasselbe, auch wenn die Maus dann auf eine andere zeigt. Wer von der Seite
-## danach zurückkommt, findet seine Wahl wieder.
+## Ein Klick wählt nur: Kachel, Text darunter und blauer Knopf sagen dasselbe, auch wenn die Maus dann auf eine andere zeigt. Wer blättert,
+## findet auf jeder Seite seine Wahl wieder, bis er zur ersten zurückgeht.
 func test_a_click_chooses_and_the_blue_button_goes_on() -> void:
 	var chosen := func() -> Array:
 		return [_menu._panel.title.text, _name_on(_buttons().filter(func(button: Button) -> bool: return button.theme_type_variation == &"ChosenTile")[0]),
@@ -147,29 +148,71 @@ func test_a_click_chooses_and_the_blue_button_goes_on() -> void:
 			(_menu._panel.actions.get_child(0) as Button).text]
 	_open()
 	_menu._show_modes(1)
-	assert_array(chosen.call()).is_equal(["Spielmodus", "Normal", "Normal", "Weiter mit Normal"])  # die empfohlene
+	assert_array(chosen.call()).is_equal(["Spielmodus", "Normal", "Normal", "Weiter mit „Normal“"])  # die empfohlene
 	await _look()
 	await _click_really("Lang")
-	assert_array(chosen.call()).is_equal(["Spielmodus", "Lang", "Lang", "Weiter mit Lang"])
+	assert_array(chosen.call()).is_equal(["Spielmodus", "Lang", "Lang", "Weiter mit „Lang“"])
 	var other: Button = _buttons().filter(func(button: Button) -> bool: return _name_on(button) == "Schnell")[0]
 	other.mouse_entered.emit()
-	assert_array(chosen.call()).is_equal(["Spielmodus", "Lang", "Schnell", "Weiter mit Lang"])
+	assert_array(chosen.call()).is_equal(["Spielmodus", "Lang", "Schnell", "Weiter mit „Lang“"])
 	other.mouse_exited.emit()
-	assert_array(chosen.call()).is_equal(["Spielmodus", "Lang", "Lang", "Weiter mit Lang"])
-	await _click_really("Weiter mit Lang")
-	assert_array(chosen.call()).is_equal(["Schwierigkeitsgrad", "Mittel", "Mittel", "Weiter mit Mittel"])
+	assert_array(chosen.call()).is_equal(["Spielmodus", "Lang", "Lang", "Weiter mit „Lang“"])
+	await _click_really("Weiter mit „Lang“")
+	assert_array(chosen.call()).is_equal(["Schwierigkeitsgrad", "Mittel", "Mittel", "Weiter mit „Mittel“"])
 	_click("Schwer")
-	_click("Weiter mit Schwer")
+	_click("Weiter mit „Schwer“")
 	assert_array(chosen.call()).is_equal(["Klasse", "Magier", "Magier", "Als Magier beginnen"])  # ohne Empfehlung die erste
+	_click("Baumeister")
 	_click("Zurück")
-	assert_array(chosen.call()).is_equal(["Schwierigkeitsgrad", "Schwer", "Schwer", "Weiter mit Schwer"])
+	assert_array(chosen.call()).is_equal(["Schwierigkeitsgrad", "Schwer", "Schwer", "Weiter mit „Schwer“"])
 	_click("Zurück")
-	assert_array(chosen.call()).is_equal(["Spielmodus", "Lang", "Lang", "Weiter mit Lang"])
+	assert_array(chosen.call()).is_equal(["Spielmodus", "Lang", "Lang", "Weiter mit „Lang“"])
+	_click("Weiter mit „Lang“")
+	assert_array(chosen.call()).is_equal(["Schwierigkeitsgrad", "Schwer", "Schwer", "Weiter mit „Schwer“"])
+	_click("Weiter mit „Schwer“")
+	assert_array(chosen.call()).is_equal(["Klasse", "Baumeister", "Baumeister", "Als Baumeister beginnen"])
+	_menu._show_home()
+	_menu._show_modes(1)
+	assert_array(chosen.call()).is_equal(["Spielmodus", "Normal", "Normal", "Weiter mit „Normal“"])
 
 
-## Der zweite Klick eines Doppelklicks geht weiter, der danach und ein Enter, das noch gedrückt ist, treffen nicht die Seite, die gerade erst
-## aufgegangen ist: Unter „Normal“ liegt „Leicht“, unter „Noch eine Partie“ der „Krieger“. Danach geht beides, und nichts sieht zwischendurch
-## gesperrt aus.
+## Eine Kachel ist gewählt, sobald eine Taste sie erreicht: Tab hält darum nur an der gewählten und geht dann weiter, einmal rundherum.
+func test_tab_does_not_change_the_choice() -> void:
+	_open()
+	for page: Callable in [_menu._show_modes.bind(1), _menu._show_difficulties.bind(1, "normal"), _menu._show_classes.bind(1, "normal", false)]:
+		page.call()
+		var tiles: Array = _buttons().filter(func(button: Button) -> bool: return button is PictureButton)
+		tiles[-1].pressed.emit()
+		tiles[-1].grab_focus()
+		var last: String = _menu._chosen
+		for back: bool in [false, true]:
+			var stops: Array[Control] = []
+			while stops.size() < 9 and not tiles[-1] in stops:
+				await _press(KEY_TAB, back)
+				stops.append(_menu.get_viewport().gui_get_focus_owner())
+			assert_str(_menu._chosen).is_equal(last)
+			assert_array(stops.filter(func(stop: Control) -> bool: return stop is PictureButton)).is_equal([tiles[-1]])
+			assert_array(stops).contains([_menu._panel.back, _menu._panel.actions.get_child(0), _menu._panel.cross])
+
+
+## Nach einem Doppelklick liegt die Maus schon auf irgendeiner Kachel der nächsten Seite. Unten steht trotzdem die gewählte, bis die Maus sich bewegt.
+func test_a_resting_mouse_explains_nothing() -> void:
+	_open()
+	_menu._show_classes(1, "normal", false)
+	var about: Label = _menu._page.find_children("*", "Label", true, false).filter(func(label: Label) -> bool: return label.theme_type_variation == &"ColumnLabel")[0]
+	var other: Button = _buttons().filter(func(button: Button) -> bool: return _name_on(button) == "Krieger")[0]
+	other.mouse_entered.emit()
+	assert_str(about.text).is_equal("Magier")
+	await _look()
+	var move := InputEventMouseMotion.new()
+	move.position = other.get_global_rect().get_center()
+	_menu.get_viewport().push_input(move, true)
+	assert_str(about.text).is_equal("Krieger")
+
+
+## Der zweite Klick eines Doppelklicks geht weiter, der danach, ein zweites Enter und eines, das noch gedrückt ist, treffen nicht die Seite, die
+## gerade erst aufgegangen ist: Unter „Normal“ liegt „Leicht“, unter „Noch eine Partie“ der „Krieger“. Danach geht beides, und nichts sieht
+## zwischendurch gesperrt aus.
 func test_a_double_click_stops_at_the_new_page() -> void:
 	_open()
 	_menu._show_modes(1)
@@ -186,6 +229,7 @@ func test_a_double_click_stops_at_the_new_page() -> void:
 	await _press_enter(true)
 	await _press_enter(false)
 	assert_str(_menu._panel.title.text).is_equal("Klasse")
+	await _press_enter(true)
 	for i: int in 3:
 		await _press_enter(true, true)  # noch gedrückt
 	await _press_enter(false)
@@ -210,6 +254,7 @@ func test_only_the_chosen_figure_moves() -> void:
 		return stages.map(func(stage: SubViewport) -> bool: return stage.render_target_update_mode == SubViewport.UPDATE_WHEN_VISIBLE and stage.can_process())
 	assert_array(moving.call()).is_equal([true, false, false, false, false])
 	var tiles: Array = _buttons().filter(func(button: Button) -> bool: return button is PictureButton)
+	await _look()
 	tiles[2].mouse_entered.emit()
 	assert_array(moving.call()).is_equal([true, false, true, false, false])
 	tiles[2].mouse_exited.emit()
@@ -223,6 +268,7 @@ func test_only_the_chosen_figure_moves() -> void:
 func test_the_class_page_shows_what_the_class_can_do() -> void:
 	_open()
 	_menu._show_classes(1, "normal", false)
+	await _look()
 	for tile: Button in _buttons().filter(func(button: Button) -> bool: return button is PictureButton):
 		tile.mouse_entered.emit()
 		var texts: Array = _texts()
@@ -302,11 +348,17 @@ func test_new_game_takes_the_first_empty_slot() -> void:
 	SaveGame.write(2, HEADER.duplicate(), {"wood": 2})
 	_menu._show_home()
 	_click("Neues Spiel")
-	assert_array(_texts()).contains(["Alle drei Plätze sind belegt. Wähle, wohin das neue Spiel soll.", "Weiterspielen", "Zurück"])
+	var asked: Array = _texts()
+	assert_array(asked).contains(["Alle drei Plätze sind belegt. Wähle, wohin das neue Spiel soll.", "Weiterspielen", "Zurück"])
+	for text: String in ["Neues Spiel", "Löschen"]:  # wer es sich anders überlegt, findet die Liste, wie sie war
+		_click(text)
+		await _press(KEY_ESCAPE)
+		assert_array(_texts()).is_equal(asked)
 
 
 ## „Noch eine Partie“ im Siegfenster führt gleich zur Klasse, mit Modus und Grad von dort: auf dem ersten leeren Platz, sonst auf dem der letzten
-## Partie. Dann steht da, was aus der Liste fällt. „Zurück“ geht zum Grad, und beim nächsten Mal kommt wieder die erste Seite.
+## Partie. Dann steht da, was aus der Liste fällt. Gewählt ist die Klasse von eben, „Zurück“ geht zum Grad von dort, und beim nächsten Mal kommt
+## wieder die erste Seite.
 func test_another_game_starts_with_the_class() -> void:
 	for slot: int in [1, 3]:
 		for game: int in [1, 2]:
@@ -324,9 +376,13 @@ func test_another_game_starts_with_the_class() -> void:
 		_menu.free()
 		SaveGame.write(2, HEADER.duplicate(), {"wood": 1})
 	GameSession.next = {"mode": "long", "difficulty": "hard"}
+	GameSession.class_id = "builder"
 	_open()
+	assert_array(_texts()).contains(["Als Baumeister beginnen"])
 	_click("Zurück")
-	assert_array(_texts()).contains(["Neues Spiel auf Platz 3, Modus „Lang“ – wähle den Schwierigkeitsgrad"])
+	assert_array(_texts()).contains(["Neues Spiel auf Platz 3, Modus „Lang“ – wähle den Schwierigkeitsgrad", "Weiter mit „Schwer“"])
+	_click("Zurück")
+	assert_array(_texts()).contains(["Weiter mit „Lang“"])
 	_menu.free()
 	_open()
 	assert_bool(_menu._home.visible).is_true()
@@ -347,17 +403,17 @@ func test_the_number_decides_which_world() -> void:
 		field.clear()
 		field.insert_text_at_caret(typed)
 		field.text_changed.emit(field.text)
-		_click("Weiter mit Normal")
+		_click("Weiter mit „Normal“")
 		_click("Zurück")
 		assert_str((_menu.find_child("WorldNumber", true, false) as LineEdit).text).is_equal("483921" if typed.length() > 1 else "")
 		_click("Endlose Welt, friedlich")
-		_click("Weiter mit Endlose Welt, friedlich")
-		_click("Als Magier beginnen")
+		_click("Weiter mit „Endlose Welt, friedlich“")
+		_click("Als Heiler beginnen")
 		worlds.append(GameSession.world_seed)
 		_menu.free()
 	GameSession.next = {"mode": "long", "difficulty": "hard"}  # „Noch eine Partie“ kommt an dem Feld nicht vorbei
 	_open()
-	_click("Als Magier beginnen")
+	_click("Als Heiler beginnen")
 	worlds.append(GameSession.world_seed)
 	assert_int(worlds.pop_front()).is_equal(483921)
 	for world: int in worlds:

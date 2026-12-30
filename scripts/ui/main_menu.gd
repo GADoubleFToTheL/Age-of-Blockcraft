@@ -14,7 +14,7 @@ const BUTTON := Vector2(440, 44)  ## so breit wie Schriftzug und Zierseil
 const ASIDE_GAP: float = 14.0  ## Luft vor „Mitwirkende“ und „Beenden“
 const PORTRAIT: float = 44.0  ## Bild der Klasse unter „Weiterspielen“ …
 const ABOUT_GAP: float = 10.0  ## … und so weit daneben, was in dem Stand steckt
-const FRESH: int = 400  ## Millisekunden: So lange nimmt eine eben aufgegangene Seite keinen Klick an, sonst trifft sie der zweite eines Doppelklicks
+const FRESH: int = 400  ## Millisekunden: So lange nimmt eine eben aufgegangene Seite weder Klick noch Enter an, sonst trifft sie der zweite, der noch der alten galt
 const MODE_PICTURE := Vector2(184, 104)  ## Bild eines Spielmodus; fünf Kacheln passen in die kleinste Bildbreite
 const GRADE_PICTURE := Vector2(300, 169)  ## … eines Schwierigkeitsgrads
 const CLASS_PICTURE := Vector2(184, 242)  ## … einer Klasse …
@@ -39,6 +39,7 @@ var _back: Callable  ## dorthin führen „Zurück“ und Esc; leer auf der erst
 var _came_from: Callable = _show_home  ## von dort kam, wer gerade ein neues Spiel anlegt oder eine Klasse nachholt: erste Seite oder Liste
 var _number: String = ""  ## „Zahl der Welt“, wie sie im Feld steht: Sie bleibt beim Blättern stehen
 var _chosen: String = ""  ## Kennung der gewählten Kachel (_add_choices)
+var _picks: Dictionary[String, String] = {}  ## Titel einer Seite -> was dort zuletzt gewählt war: So findet man es beim Blättern wieder, bis zur ersten Seite
 var _below: Array[Control] = []  ## was unter den Kacheln steht: „hoch“ führt von dort zur gewählten, sonst wählte es eine andere; „runter“ zum letzten
 var _keys: bool = false  ## zuletzt kam eine Taste, nicht die Maus: Dann zeigt der erste Knopf einer neuen Seite gleich seinen goldenen Rand
 var _unseen: int = 0  ## so viele Bilder, bis die neue Seite wirklich zu sehen ist
@@ -70,6 +71,7 @@ func _ready() -> void:
 	add_child(_home)
 	_panel = WindowFrame.open_in(self, "")
 	_panel.keeps_choice = true
+	_panel.cross.tooltip_text = "Zurück"  # genau das tut es hier auf jeder Seite
 	_page.add_theme_constant_override("separation", 10)
 	_panel.body.add_child(_page)
 	_home.visibility_changed.connect(func() -> void:  # auch durch die Einstellungen
@@ -83,11 +85,12 @@ func _ready() -> void:
 		elif open:
 			_focus_first(_home))
 	_show_home()
-	# „Noch eine Partie“ im Siegfenster: gleich zur Klasse, auf dem ersten leeren Platz, sonst auf dem der letzten Partie
+	# „Noch eine Partie“ im Siegfenster: gleich zur Klasse, auf dem ersten leeren Platz, sonst auf dem der letzten Partie. Gewählt ist, was eben gespielt wurde.
 	var next: Dictionary = GameSession.next
 	GameSession.next = {}
 	var slot: int = _empty_slot(GameSession.slot)
 	if not next.is_empty() and slot > 0:
+		_picks = {"Spielmodus": next["mode"], "Schwierigkeitsgrad": next["difficulty"], "Klasse": GameSession.class_id}
 		_show_classes(slot, next["mode"], false, next["difficulty"], true)
 
 
@@ -102,8 +105,12 @@ func _read_data() -> void:
 func _input(event: InputEvent) -> void:
 	if not event is InputEventAction:  # die kommt vom Kreuz oder von „Zurück“ (WindowFrame), nicht von einer Taste
 		_keys = not event is InputEventMouse
-	if event is InputEventMouseButton and event.is_pressed() and (_unseen > 0 or Time.get_ticks_msec() < _open_from):
+	if (event is InputEventMouseButton or event.is_action("ui_accept")) and event.is_pressed() and _is_fresh():
 		get_viewport().set_input_as_handled()
+
+
+func _is_fresh() -> bool:
+	return _unseen > 0 or Time.get_ticks_msec() < _open_from
 
 
 ## Die Zeit zählt erst, wenn die neue Seite einmal gezeichnet ist: Das allein kann bei den Figuren der Klassen länger dauern als FRESH.
@@ -212,6 +219,7 @@ static func _shows_previous(slot: int, block_names: Array, modes: Dictionary) ->
 func _show_home() -> void:
 	_back = Callable()
 	_came_from = _show_home
+	_picks.clear()
 	_panel.hide()
 	_clear(_page)
 	_clear(_home)
@@ -445,6 +453,8 @@ func _open_page(title_text: String, back: Callable) -> void:
 	for part: Control in [_panel.back, _panel.cross]:  # siehe _add_choices
 		for side: Side in [SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 			part.set_focus_neighbor(side, NodePath())
+		part.focus_next = NodePath()
+		part.focus_previous = NodePath()
 	_say("")
 	_panel.show_title(title_text)
 	_panel.cross.focus_mode = Control.FOCUS_ALL
@@ -452,7 +462,7 @@ func _open_page(title_text: String, back: Callable) -> void:
 
 
 func _show_slots(hint: String = "") -> void:
-	_came_from = _show_slots
+	_came_from = _show_slots.bind(hint)
 	_open_page("Spielstände", _show_home)
 	if not hint.is_empty():
 		_add_line(hint)
@@ -513,7 +523,7 @@ func _play(slot: int, which: int, header: Dictionary) -> void:
 
 ## Die Rückfrage vor dem Löschen, mit allem, was auf dem Platz liegt.
 func _show_delete(slot: int) -> void:
-	_open_page(GameData.say("Platz %d löschen?") % slot, _show_slots)
+	_open_page(GameData.say("Platz %d löschen?") % slot, _came_from)
 	_add_card(slot, QUESTION_WIDTH)
 	_add_line("Danach ist der Platz leer.").theme_type_variation = &"ColumnLabel"
 	_add_line("Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen, das Spiel zeigt sie nur nicht mehr.", WindowFrame.QUIET)
@@ -571,17 +581,16 @@ func _say(text: String) -> void:
 	_panel.foot.ink = WindowFrame.QUIET if text.is_empty() else WindowFrame.TEXT
 
 
-## mode_id: schon gewählt, wenn der Spieler von der Seite danach zurückkommt.
-func _show_modes(slot: int, mode_id: String = "") -> void:
+func _show_modes(slot: int) -> void:
 	_open_page("Spielmodus", _came_from)
 	_add_line(GameData.say("Neues Spiel auf Platz %d – wähle einen Spielmodus") % slot)
 	_add_displaced(slot)
-	_add_choices(_modes, MODE_PICTURE, func(id: String) -> String: return String(_modes[id].get("description", "")), "Weiter mit %s",
+	_add_choices(_modes, MODE_PICTURE, func(id: String) -> String: return String(_modes[id].get("description", "")), "Weiter mit „%s“",
 		func(id: String) -> void:
 			if _has_enemy(_modes[id]):
 				_show_difficulties(slot, id)
 			else:
-				_show_classes(slot, id, false), mode_id)
+				_show_classes(slot, id, false))
 	_add_number()
 	_focus_first(_page)
 
@@ -609,7 +618,9 @@ func _add_number() -> void:
 		if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down"):
 			field.find_valid_focus_neighbor(SIDE_TOP if event.is_action("ui_up") else SIDE_BOTTOM).grab_focus()
 			field.accept_event())
-	field.text_submitted.connect(func(_text: String) -> void: _focus_first(_page))
+	field.text_submitted.connect(func(_text: String) -> void:
+		_focus_first(_page)
+		_unseen = 0)  # die Seite ist nicht neu: Das nächste Enter geht weiter
 	field.text_changed.connect(func(text: String) -> void:  # ohne max_length: Das schnitte Eingefügtes ab, bevor hier die Ziffern herausgesucht sind
 		_number = _digits(text)
 		if _number != text:
@@ -626,6 +637,7 @@ func _add_number() -> void:
 	for button: Control in _below:  # sonst springt „hoch“ über das Feld hinweg zu den Kacheln
 		button.focus_neighbor_top = button.get_path_to(field)
 	field.focus_neighbor_bottom = field.get_path_to(_below[-1])
+	_below[0].focus_previous = NodePath()
 	_below = [field]
 
 
@@ -640,19 +652,20 @@ func _add_displaced(slot: int) -> void:
 		_add_line("Das Spiel, das hier schon liegt, bleibt erhalten: Es steht dann als „voriges Spiel“ unter „Spielstände“.", WindowFrame.QUIET)
 
 
-## Schwierigkeitsgrad wählen (nur in Modi mit Gegner). difficulty_id: wie mode_id bei _show_modes.
-func _show_difficulties(slot: int, mode_id: String, difficulty_id: String = "") -> void:
-	_open_page("Schwierigkeitsgrad", _show_modes.bind(slot, mode_id))
+## Schwierigkeitsgrad wählen (nur in Modi mit Gegner).
+func _show_difficulties(slot: int, mode_id: String) -> void:
+	_open_page("Schwierigkeitsgrad", _show_modes.bind(slot))
 	_add_line(GameData.say("Neues Spiel auf Platz %d, Modus „%s“ – wähle den Schwierigkeitsgrad") % [slot, String(_modes[mode_id].get("name", mode_id))])
-	_add_choices(_difficulties, GRADE_PICTURE, func(id: String) -> String: return GameMode.difficulty_text(mode_id, id), "Weiter mit %s",
-		func(id: String) -> void: _show_classes(slot, mode_id, false, id), difficulty_id)
+	_add_choices(_difficulties, GRADE_PICTURE, func(id: String) -> String: return GameMode.difficulty_text(mode_id, id), "Weiter mit „%s“",
+		func(id: String) -> void: _show_classes(slot, mode_id, false, id))
 	_add_line(Controls.fill(GameData.say("Er ändert nur den Gegner, nicht dein eigenes Dorf. Umstellen kannst du ihn auch später im Menü ({release_mouse}).")), WindowFrame.QUIET)
 	_focus_first(_page)
 
 
 ## Kacheln mit Bild nebeneinander, eine je Wahl. Klick oder Pfeiltaste wählt nur; weiter geht es mit dem blauen Knopf unten rechts, einem
-## Doppelklick oder Enter. Unter der Reihe steht mehr über die gewählte, solange die Maus auf eine andere zeigt, über die.
-## onward: Aufschrift des Knopfs, %s = der Name; action(Kennung): was er tut; chosen: anfangs gewählt, "" = die empfohlene, sonst die erste;
+## Doppelklick oder Enter. Unter der Reihe steht mehr über die gewählte, solange die Maus auf eine andere zeigt, über die. Gewählt ist, was es
+## beim letzten Mal war (_picks), sonst die empfohlene.
+## onward: Aufschrift des Knopfs, %s = der Name; action(Kennung): was er tut; chosen: anfangs gewählt, wenn keine empfohlen ist, "" = die erste;
 ## more: was unter dem Text je Wahl noch steht; figures: Figur auf der Bühne statt des Bilds. Ergebnis: die Kachel jeder Wahl.
 func _add_choices(choices: Dictionary, picture: Vector2, description: Callable, onward: String, action: Callable, chosen: String = "",
 		more: Dictionary[String, Control] = {}, figures: Dictionary[String, FigureView] = {}) -> Dictionary[String, PictureButton]:
@@ -693,15 +706,20 @@ func _add_choices(choices: Dictionary, picture: Vector2, description: Callable, 
 			more[other].visible = other == id
 	var choose := func(id: String) -> void:
 		_chosen = id
+		_picks[_panel.title.text] = id
 		go.text = GameData.say(onward) % tiles[id].title.text
 		for other: String in tiles:
 			tiles[other].show_chosen(other == id)
 			if figures.has(other):
 				figures[other].live(other == id)
 			tiles[other].focus_neighbor_bottom = tiles[other].get_path_to(_below[-1])
+			tiles[other].focus_next = tiles[other].get_path_to(_below[0])  # für Tab ist die Reihe ein einziger Halt, sonst wählte er jede davon
+			tiles[other].focus_previous = tiles[other].get_path_to(_panel.cross)
 		for part: Control in _below:
 			part.focus_neighbor_top = part.get_path_to(tiles[id])
+		_below[0].focus_previous = _below[0].get_path_to(tiles[id])
 		_panel.cross.focus_neighbor_bottom = _panel.cross.get_path_to(tiles[id])
+		_panel.cross.focus_next = _panel.cross.get_path_to(tiles[id])
 		explain.call(id)
 	var words: float = 76.0 if choices.size() > 3 else 58.0  # auf einer schmalen Kachel braucht der kurze Text zwei Zeilen
 	for id: String in choices:
@@ -716,6 +734,8 @@ func _add_choices(choices: Dictionary, picture: Vector2, description: Callable, 
 		tile.note.add_theme_font_size_override("font_size", 14)
 		tile.show_note(String(choices[id].get("brief", "")))
 		tile.explain(func(on: bool) -> void:
+			if on and _is_fresh():  # nach einem Doppelklick liegt die Maus schon auf irgendeiner Kachel, ohne dass jemand darauf zeigt
+				return
 			tile.show_chosen(id == _chosen, on)
 			if figures.has(id):
 				figures[id].live(on or id == _chosen)
@@ -723,6 +743,8 @@ func _add_choices(choices: Dictionary, picture: Vector2, description: Callable, 
 		for picked: Signal in [tile.focus_entered, tile.pressed]:
 			picked.connect(choose.bind(id))
 		tile.gui_input.connect(func(event: InputEvent) -> void:
+			if event is InputEventMouseMotion and title_of.text != tile.title.text:
+				tile.mouse_entered.emit()  # jetzt zeigt jemand darauf
 			if event.is_action_pressed("ui_accept") or event is InputEventMouseButton and event.double_click and event.is_action("inventory_select"):
 				tile.accept_event()
 				go.pressed.emit())
@@ -730,7 +752,7 @@ func _add_choices(choices: Dictionary, picture: Vector2, description: Callable, 
 		go.text = GameData.say(onward) % tile.title.text
 		go.custom_minimum_size.x = maxf(go.custom_minimum_size.x, go.get_minimum_size().x)  # so breit wie der längste Name, sonst springt er
 		if bool(choices[id].get("recommended", false)):
-			chosen = id if chosen.is_empty() else chosen
+			chosen = id
 			var ribbon := Label.new()
 			ribbon.name = "Recommended"
 			ribbon.text = "Empfohlen"
@@ -738,7 +760,8 @@ func _add_choices(choices: Dictionary, picture: Vector2, description: Callable, 
 			tile.add_child(ribbon)
 			ribbon.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
 			ribbon.position.y = PictureButton.INSET - RIBBON  # auf der Kante, das Bild bleibt frei
-	choose.call(tiles.keys()[0] if chosen.is_empty() else chosen)
+	var last: String = _picks.get(_panel.title.text, "")
+	choose.call(last if tiles.has(last) else tiles.keys()[0] if chosen.is_empty() else chosen)
 	return tiles
 
 
@@ -746,13 +769,14 @@ func _add_choices(choices: Dictionary, picture: Vector2, description: Callable, 
 ## der Spieler sah die Seiten davor nicht.
 func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: String = GameSession.DEFAULT_DIFFICULTY, again: bool = false) -> void:
 	_open_page("Klasse", _came_from if load_save
-		else _show_difficulties.bind(slot, mode_id, difficulty_id) if _has_enemy(_modes[mode_id]) else _show_modes.bind(slot, mode_id))
+		else _show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_modes.bind(slot))
 	_add_line("Dieser Spielstand hat noch keine Klasse. Wähle deine Klasse – sie bleibt für die ganze Partie." if load_save
 		else GameData.say("Neues Spiel auf Platz %d, Modus „%s“, Gegner: %s. Wähle deine Klasse – sie bleibt für die ganze Partie.")
 		% [slot, _modes[mode_id]["name"], _difficulties[difficulty_id]["name"]] if again
-		else "Wähle deine Klasse – sie bleibt für die ganze Partie.")
+		else "Wähle deine Klasse – sie bleibt für die ganze Partie. Schwert und Spitzhacke stellst du dir im Spiel selbst her.")
 	if again:
 		_add_displaced(slot)
+	var useful: Array = _classes.keys().filter(func(id: String) -> bool: return _has_enemy(_modes[mode_id]) or not bool(_classes[id].get("combat", false)))
 	var abilities: Dictionary[String, Control] = {}
 	var figures: Dictionary[String, FigureView] = {}
 	for id: String in _classes:
@@ -760,9 +784,9 @@ func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: S
 		figures[id] = FigureView.new(String(_classes[id].get("model", "")), String(_classes[id].get("weapon", "")), _cloth, _classes[id])
 	var tiles: Dictionary[String, PictureButton] = _add_choices(_classes, CLASS_PICTURE if _page.get_child_count() == 1 else CLASS_LOW, func(id: String) -> String: return String(_classes[id].get("description", "")),
 		"Als %s weiterspielen" if load_save else "Als %s beginnen",
-		func(id: String) -> void: _start(slot, mode_id, load_save, id, difficulty_id), "", abilities, figures)
+		func(id: String) -> void: _start(slot, mode_id, load_save, id, difficulty_id), useful[0], abilities, figures)
 	for id: String in tiles:
-		if bool(_classes[id].get("combat", false)) and not _has_enemy(_modes[mode_id]):
+		if not id in useful:
 			tiles[id].show_note("Ohne Gegner bringt diese Klasse wenig.", true)
 	_focus_first(_page)
 

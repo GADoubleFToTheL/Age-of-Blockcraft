@@ -22,6 +22,7 @@
 				{ "stat": "max_health", "op": "mul", "value": 0.8 },
 				{ "stat": "energy_regen", "op": "mul", "value": 1.4 }
 			],
+			"combat": true,
 			"tree": {
 				"fireball": {
 					"name": "Feuerkugel",
@@ -89,7 +90,7 @@
 					"level": 4,
 					"requires": ["fireball"],
 					"brief": "Feuerkugel: größerer Umkreis",
-					"description": "Der Umkreis der Feuerkugel wächst um 1,5 Blöcke. (Nur im Kampf)",
+					"description": "Der Umkreis der Feuerkugel wächst um 1,5 Blöcke. (Hilft nur im Kampf)",
 					"effects": [
 						{ "stat": "fireball.radius", "op": "add", "value": 1.5 }
 					]
@@ -100,7 +101,7 @@
 					"level": 4,
 					"requires": ["fireball"],
 					"brief": "Feuerkugel: 40 % mehr Schaden",
-					"description": "Die Feuerkugel macht 40 % mehr Schaden und fliegt schneller. (Nur im Kampf)",
+					"description": "Die Feuerkugel macht 40 % mehr Schaden und fliegt schneller. (Hilft nur im Kampf)",
 					"effects": [
 						{ "stat": "fireball.damage", "op": "mul", "value": 1.4 },
 						{ "stat": "fireball.projectile_speed", "op": "mul", "value": 1.6 }
@@ -112,7 +113,7 @@
 					"level": 4,
 					"requires": ["frost_ring"],
 					"brief": "Frostkreis: weiter und länger",
-					"description": "Der Frostkreis reicht 2 Blöcke weiter und hält 3 Sekunden länger. (Nur im Kampf)",
+					"description": "Der Frostkreis reicht 2 Blöcke weiter und hält 3 Sekunden länger. (Hilft nur im Kampf)",
 					"effects": [
 						{ "stat": "frost_ring.radius", "op": "add", "value": 2 },
 						{ "stat": "frost_ring.seconds", "op": "add", "value": 3 }
@@ -124,7 +125,7 @@
 					"level": 6,
 					"requires": ["fire_chunk"],
 					"brief": "Feuerbrocken: öfter und größer",
-					"description": "Der Feuerbrocken ist 12 Sekunden früher wieder bereit und trifft 1,5 Blöcke weiter. (Nur im Kampf)",
+					"description": "Der Feuerbrocken ist 12 Sekunden früher wieder bereit und trifft 1,5 Blöcke weiter. (Hilft nur im Kampf)",
 					"effects": [
 						{ "stat": "fire_chunk.cooldown", "op": "add", "value": -12 },
 						{ "stat": "fire_chunk.radius", "op": "add", "value": 1.5 }
@@ -204,7 +205,7 @@
 					"icon": "abilities/tough_heart",
 					"level": 1,
 					"brief": "30 Leben mehr, schneller erholt",
-					"description": "30 Leben mehr, und die Erholung beginnt schon nach 4 statt 8 Sekunden. (Nur im Kampf)",
+					"description": "30 Leben mehr, und die Erholung beginnt schon nach 4 statt 8 Sekunden. (Hilft nur im Kampf)",
 					"effects": [
 						{ "stat": "max_health", "op": "add", "value": 30 },
 						{ "stat": "health_regen_delay", "op": "mul", "value": 0.5 }
@@ -242,7 +243,7 @@
 					"level": 4,
 					"requires": ["healing_ring"],
 					"brief": "Heilkreis: verletzt Gegner",
-					"description": "Der Heilkreis macht außerdem 6 Schaden an Gegnern, mit jeder Stufe mehr. (Nur im Kampf)",
+					"description": "Der Heilkreis macht außerdem 6 Schaden an Gegnern, mit jeder Stufe mehr. (Hilft nur im Kampf)",
 					"effects": [
 						{ "stat": "healing_ring.damage", "op": "add", "value": 6 }
 					]
@@ -253,7 +254,7 @@
 					"level": 4,
 					"requires": ["blessing"],
 					"brief": "Schutzsegen: 6 s länger",
-					"description": "Der Schutzsegen hält 6 Sekunden länger. (Nur im Kampf)",
+					"description": "Der Schutzsegen hält 6 Sekunden länger. (Hilft nur im Kampf)",
 					"effects": [
 						{ "stat": "blessing.seconds", "op": "add", "value": 6 }
 					]
@@ -371,7 +372,7 @@
 					"icon": "abilities/rock",
 					"level": 4,
 					"brief": "24 Leben mehr, hält mehr aus",
-					"description": "1 Schaden weniger je Treffer, 24 Leben mehr und doppelt so schnelle Erholung. (Nur im Kampf)",
+					"description": "1 Schaden weniger je Treffer, 24 Leben mehr und doppelt so schnelle Erholung. (Hilft nur im Kampf)",
 					"effects": [
 						{ "stat": "armor", "op": "add", "value": 1 },
 						{ "stat": "max_health", "op": "add", "value": 20 },
@@ -383,7 +384,7 @@
 					"icon": "abilities/quick_blade",
 					"level": 4,
 					"brief": "Schläge laden 30 % schneller",
-					"description": "Deine Schläge laden sich 30 % schneller auf. (Nur im Kampf)",
+					"description": "Deine Schläge laden sich 30 % schneller auf. (Hilft nur im Kampf)",
 					"effects": [
 						{ "stat": "attack_cooldown", "op": "mul", "value": 0.7 }
 					]
@@ -394,7 +395,7 @@
 					"level": 4,
 					"requires": ["whirl"],
 					"brief": "Rundumschlag: 1,5 Blöcke weiter",
-					"description": "Der Rundumschlag reicht 1,5 Blöcke weiter und kostet 10 Energie weniger. (Nur im Kampf)",
+					"description": "Der Rundumschlag reicht 1,5 Blöcke weiter und kostet 10 Energie weniger. (Hilft nur im Kampf)",
 					"effects": [
 						{ "stat": "whirl.radius", "op": "add", "value": 1.5 },
 						{ "stat": "whirl.energy", "op": "add", "value": -10 }
@@ -609,7 +610,7 @@
 					"icon": "abilities/thrifty",
 					"level": 1,
 					"brief": "4 von 10 Schüssen umsonst",
-					"description": "4 von 10 Schüssen kosten keine Munition. (Nur im Kampf)",
+					"description": "4 von 10 Schüssen kosten keine Munition. (Hilft nur im Kampf)",
 					"effects": [
 						{ "stat": "ammo_saved", "op": "add", "value": 0.4 }
 					]
@@ -653,7 +654,7 @@
 					"level": 4,
 					"requires": ["arrow_fan"],
 					"brief": "Pfeilfächer: 3 Pfeile mehr",
-					"description": "Der Pfeilfächer hat 3 Pfeile mehr. (Nur im Kampf)",
+					"description": "Der Pfeilfächer hat 3 Pfeile mehr. (Hilft nur im Kampf)",
 					"effects": [
 						{ "stat": "arrow_fan.count", "op": "add", "value": 3 }
 					]
@@ -663,7 +664,7 @@
 					"icon": "abilities/quick_hands",
 					"level": 4,
 					"brief": "25 % schneller schussbereit",
-					"description": "Bogen und Schusswaffen sind 25 % schneller wieder schussbereit. (Nur im Kampf)",
+					"description": "Bogen und Schusswaffen sind 25 % schneller wieder schussbereit. (Hilft nur im Kampf)",
 					"effects": [
 						{ "stat": "ranged_cooldown", "op": "mul", "value": 0.75 }
 					]
@@ -674,7 +675,7 @@
 					"level": 6,
 					"requires": ["arrow_rain"],
 					"brief": "Pfeilregen: länger und öfter",
-					"description": "Der Pfeilregen dauert 2 Sekunden länger und ist 12 Sekunden früher wieder bereit. (Nur im Kampf)",
+					"description": "Der Pfeilregen dauert 2 Sekunden länger und ist 12 Sekunden früher wieder bereit. (Hilft nur im Kampf)",
 					"effects": [
 						{ "stat": "arrow_rain.seconds", "op": "add", "value": 2 },
 						{ "stat": "arrow_rain.cooldown", "op": "add", "value": -12 }
@@ -685,7 +686,7 @@
 					"icon": "abilities/master_archer",
 					"level": 6,
 					"brief": "Schüsse: 30 % mehr Schaden",
-					"description": "Bogen und Schusswaffen machen 30 % mehr Schaden. (Nur im Kampf)",
+					"description": "Bogen und Schusswaffen machen 30 % mehr Schaden. (Hilft nur im Kampf)",
 					"effects": [
 						{ "stat": "ranged_damage", "op": "mul", "value": 1.3 }
 					]

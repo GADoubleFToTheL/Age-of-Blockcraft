@@ -485,6 +485,8 @@ func test_the_start_screen_works_without_a_mouse() -> void:
 			[KEY_RIGHT, "Grafik"], [KEY_ENTER, "Grafik"], [KEY_ESCAPE, "Neues Spiel"], [KEY_ENTER, "Normal"], [KEY_RIGHT, "Lang"],
 			[KEY_ENTER, "Mittel"], [KEY_LEFT, "Leicht"], [KEY_ENTER, "Magier"], [KEY_RIGHT, "Heiler"], [KEY_DOWN, "Als Heiler beginnen"],
 			[KEY_LEFT, "Zurück"], [KEY_RIGHT, "Als Heiler beginnen"], [KEY_UP, "Heiler"], [KEY_UP, ""], [KEY_DOWN, "Heiler"], [KEY_ESCAPE, "Leicht"]]:
+		while step[0] == KEY_ENTER and menu._is_fresh():  # so schnell drückt es niemand mit Absicht
+			await get_tree().process_frame
 		await _tap(step[0])
 		assert_str(chosen.call(true)).override_failure_message("Nach %s: „%s“ statt „%s“" % [
 			OS.get_keycode_string(step[0]), chosen.call(true), step[1]]).is_equal(step[1])
@@ -497,11 +499,13 @@ func test_the_number_of_the_world_works_without_a_mouse() -> void:
 	var menu: MainMenu = auto_free(load("res://scenes/menu.tscn").instantiate())
 	add_child(menu)
 	menu._show_modes(1)
+	while menu._is_fresh():
+		await get_tree().process_frame
 	var field := menu.find_child("WorldNumber", true, false) as LineEdit
 	for keys: Array in [[KEY_4, KEY_X, KEY_2, KEY_SPACE, KEY_ENTER], [KEY_7, KEY_ESCAPE]]:
 		await _tap(KEY_DOWN)
 		assert_bool(field.has_focus()).is_true()
-		for step: Array in [[KEY_DOWN, "Weiter mit Normal"], [KEY_LEFT, "Zurück"], [KEY_UP, ""], [KEY_UP, "Normal"], [KEY_DOWN, ""]]:
+		for step: Array in [[KEY_DOWN, "Weiter mit „Normal“"], [KEY_LEFT, "Zurück"], [KEY_UP, ""], [KEY_UP, "Normal"], [KEY_DOWN, ""]]:
 			await _tap(step[0])
 			var focus: Control = get_viewport().gui_get_focus_owner()
 			assert_str("" if focus == field else focus.title.text if focus is PictureButton else (focus as Button).text).is_equal(step[1])

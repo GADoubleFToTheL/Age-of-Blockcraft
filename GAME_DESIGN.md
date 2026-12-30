@@ -334,8 +334,9 @@ Teilen.
   - „Weiterspielen“ lädt mit einem Klick den jüngsten Stand, der sich laden lässt; welcher das ist, steht darunter. „Neues Spiel“ nimmt den ersten leeren
     der drei Plätze, sonst wählt der Spieler in der Liste. Danach kommen Modus mit der Zahl der Welt (siehe 6j), Schwierigkeitsgrad (siehe 7) und
     Klasse (siehe 6e). Jede Wahl ist eine Kachel mit Bild und zwei kurzen Zeilen, darunter steht mehr. Ein Klick wählt nur, der blaue Knopf
-    unten rechts geht weiter („Weiter mit Normal“, „Als Magier beginnen“), ebenso ein Doppelklick oder Enter. „Normal“ und „Mittel“ tragen das
-    Fähnchen „Empfohlen“ und sind anfangs gewählt.
+    unten rechts geht weiter („Weiter mit ‚Normal‘“, „Als Magier beginnen“), ebenso ein Doppelklick oder Enter. „Normal“ und „Mittel“ tragen das
+    Fähnchen „Empfohlen“ und sind anfangs gewählt. Wer zurückblättert, findet jede seiner Wahlen wieder. Ohne Gegner steht bei Magier, Krieger und
+    Schütze „Ohne Gegner bringt diese Klasse wenig.“, und anfangs ist der Heiler gewählt.
   - „Spielstände“ ist die Liste aller drei Plätze mit „Weiterspielen“, „Neues Spiel“ und „Löschen“.
   - Ab dem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse man auf welchem Schwierigkeitsgrad schon gewonnen hat (siehe 7).
   - Esc geht auf jeder Seite dorthin, wohin auch „Zurück“ führt. Alles geht auch mit Pfeiltasten und Enter: Der gewählte Knopf hat einen goldenen Rand, lange Texte rollen mit den Pfeiltasten.

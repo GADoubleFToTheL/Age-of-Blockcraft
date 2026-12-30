@@ -12,11 +12,12 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   (Tests, Leistungs-Probe) läuft die Welt gleich los. Zahlen: `"loading"` in `data/settings.json`. Drehbücher warten auf die Meldung „Ladebild zu“.
 - **Startbildschirm** (`main_menu.gd`): Die erste Seite (`_home`) steht frei auf der Bühne, alles andere sind Seiten in einem Fenster (`_open_page` …
   `_finish_page`). `_back` ist der eine Weg zurück, für den Knopf und für Esc. Zurück aus der Wahl des Modus geht es dorthin, woher man kam (`_came_from`).
-  Jede neue Seite geht durch `_focus_first` und nimmt danach 0,4 Sekunden keinen Klick an (`FRESH`): Sonst trifft sie der zweite eines Doppelklicks.
+  Jede neue Seite geht durch `_focus_first` und nimmt danach 0,4 Sekunden weder Klick noch Enter an (`FRESH`): Sonst trifft sie der zweite, der noch der alten galt.
+  Auch die Maus, die dann schon auf einer Kachel liegt, zählt erst, wenn sie sich bewegt.
   Modus, Schwierigkeitsgrad und Klasse baut `_add_choices` als Kacheln mit Bild: `"brief"` (höchstens zwei kurze Zeilen, `\n` trennt sie) steht auf der Kachel,
   `"description"` darunter im Feld. `"recommended": true` gibt ihr das Fähnchen „Empfohlen“ und die erste Wahl. Klick und Pfeiltasten wählen nur (`_chosen`), weiter geht der blaue Knopf in
   `actions`, ein Doppelklick oder Enter. Wer eine Kachel wählt, sobald sie die Pfeiltasten erreichen, darf nicht aus Versehen darüber laufen: Darum sind die Wege von „Zurück“, Kreuz, Feld und
-  blauem Knopf zu den Kacheln fest (`_below`). Wer zurückkommt, findet seine Wahl wieder.
+  blauem Knopf zu den Kacheln fest (`_below`), und für Tab ist die ganze Reihe ein Halt. Bis zur ersten Seite merkt sich `_picks` die Wahl jeder Seite, auch vor und zurück.
   Bei der Klasse stehen im Feld auch ihre Fähigkeiten mit Bild und `"brief"` (`_abilities_of`, alles aus dem Klassenbaum mit `"ability"`), und in jeder Kachel steht statt eines Bilds die Figur
   auf ihrer Bühne (`FigureView`). Nur die gewählte und die unter der Maus leben, die anderen sind stehende Bilder: Fünf 3D-Bühnen in jedem Bild neu zu zeichnen kostete zu viel.
 - **Welt:** Es gibt zwei Rechnungen. `WorldGenerator` (Fassung 1) baut die eine Welt von früher und ändert sich nie, das prüft `tests/test_land.gd`.

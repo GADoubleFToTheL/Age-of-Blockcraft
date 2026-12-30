@@ -647,8 +647,8 @@ msgstr "New game in Slot %d – choose a game mode"
 #. Knopf
 #. scripts/ui/main_menu.gd: _show_modes
 #. scripts/ui/main_menu.gd: _show_difficulties
-msgid "Weiter mit %s"
-msgstr "Continue with %s"
+msgid "Weiter mit „%s“"
+msgstr "Continue with “%s”"
 
 #. Wort · steht im leeren Eingabefeld: irgendeine Zahl der Welt
 #. scripts/ui/main_menu.gd: _add_number
@@ -714,8 +714,8 @@ msgstr "New game in Slot %d, “%s” mode, “%s” difficulty. Choose your cla
 
 #. Satz
 #. scripts/ui/main_menu.gd: _show_classes
-msgid "Wähle deine Klasse – sie bleibt für die ganze Partie."
-msgstr "Choose your class – you’ll keep it for the whole game."
+msgid "Wähle deine Klasse – sie bleibt für die ganze Partie. Schwert und Spitzhacke stellst du dir im Spiel selbst her."
+msgstr "Choose your class – you’ll keep it for the whole game. You’ll craft your own sword and pickaxe as you play."
 
 #. Knopf
 #. scripts/ui/main_menu.gd: _show_classes
@@ -1719,8 +1719,8 @@ msgstr "Fireball: wider blast"
 
 #. Satz
 #. data/classes.json: classes.mage.tree.wildfire.description
-msgid "Der Umkreis der Feuerkugel wächst um 1,5 Blöcke. (Nur im Kampf)"
-msgstr "Fireball’s blast reaches 1.5 blocks farther. (Combat only)"
+msgid "Der Umkreis der Feuerkugel wächst um 1,5 Blöcke. (Hilft nur im Kampf)"
+msgstr "Fireball’s blast reaches 1.5 blocks farther. (Only helps in combat)"
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.mage.tree.fire_lance.name
@@ -1734,8 +1734,8 @@ msgstr "Fireball: 40% more damage"
 
 #. Satz
 #. data/classes.json: classes.mage.tree.fire_lance.description
-msgid "Die Feuerkugel macht 40 % mehr Schaden und fliegt schneller. (Nur im Kampf)"
-msgstr "Fireball deals 40% more damage and flies faster. (Combat only)"
+msgid "Die Feuerkugel macht 40 % mehr Schaden und fliegt schneller. (Hilft nur im Kampf)"
+msgstr "Fireball deals 40% more damage and flies faster. (Only helps in combat)"
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.mage.tree.deep_frost.name
@@ -1749,8 +1749,8 @@ msgstr "Frost Circle: wider, longer"
 
 #. Satz
 #. data/classes.json: classes.mage.tree.deep_frost.description
-msgid "Der Frostkreis reicht 2 Blöcke weiter und hält 3 Sekunden länger. (Nur im Kampf)"
-msgstr "Frost Circle reaches 2 blocks farther and lasts 3 seconds longer. (Combat only)"
+msgid "Der Frostkreis reicht 2 Blöcke weiter und hält 3 Sekunden länger. (Hilft nur im Kampf)"
+msgstr "Frost Circle reaches 2 blocks farther and lasts 3 seconds longer. (Only helps in combat)"
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.mage.tree.great_impact.name
@@ -1764,8 +1764,8 @@ msgstr "Blazing Boulder: more often, wider"
 
 #. Satz
 #. data/classes.json: classes.mage.tree.great_impact.description
-msgid "Der Feuerbrocken ist 12 Sekunden früher wieder bereit und trifft 1,5 Blöcke weiter. (Nur im Kampf)"
-msgstr "Blazing Boulder is ready 12 seconds sooner, and its blast reaches 1.5 blocks farther. (Combat only)"
+msgid "Der Feuerbrocken ist 12 Sekunden früher wieder bereit und trifft 1,5 Blöcke weiter. (Hilft nur im Kampf)"
+msgstr "Blazing Boulder is ready 12 seconds sooner, and its blast reaches 1.5 blocks farther. (Only helps in combat)"
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.mage.tree.wide_mind.name
@@ -1854,8 +1854,8 @@ msgstr "30 more health, quick recovery"
 
 #. Satz
 #. data/classes.json: classes.healer.tree.tough_heart.description
-msgid "30 Leben mehr, und die Erholung beginnt schon nach 4 statt 8 Sekunden. (Nur im Kampf)"
-msgstr "30 more health. Recovery starts 4 seconds after you’re hit, not 8. (Combat only)"
+msgid "30 Leben mehr, und die Erholung beginnt schon nach 4 statt 8 Sekunden. (Hilft nur im Kampf)"
+msgstr "30 more health. Recovery starts 4 seconds after you’re hit, not 8. (Only helps in combat)"
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.healer.tree.great_healing.name
@@ -1899,8 +1899,8 @@ msgstr "Healing Circle: hurts enemies"
 
 #. Satz
 #. data/classes.json: classes.healer.tree.burning_light.description
-msgid "Der Heilkreis macht außerdem 6 Schaden an Gegnern, mit jeder Stufe mehr. (Nur im Kampf)"
-msgstr "Healing Circle also deals 6 damage to enemies, more with each level. (Combat only)"
+msgid "Der Heilkreis macht außerdem 6 Schaden an Gegnern, mit jeder Stufe mehr. (Hilft nur im Kampf)"
+msgstr "Healing Circle also deals 6 damage to enemies, more with each level. (Only helps in combat)"
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.healer.tree.steady_blessing.name
@@ -1914,8 +1914,8 @@ msgstr "Blessing: lasts 6 s longer"
 
 #. Satz
 #. data/classes.json: classes.healer.tree.steady_blessing.description
-msgid "Der Schutzsegen hält 6 Sekunden länger. (Nur im Kampf)"
-msgstr "Protective Blessing lasts 6 seconds longer. (Combat only)"
+msgid "Der Schutzsegen hält 6 Sekunden länger. (Hilft nur im Kampf)"
+msgstr "Protective Blessing lasts 6 seconds longer. (Only helps in combat)"
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.healer.tree.new_dawn.name
@@ -2051,8 +2051,8 @@ msgstr "24 more health, hits hurt less"
 
 #. Satz
 #. data/classes.json: classes.warrior.tree.rock.description
-msgid "1 Schaden weniger je Treffer, 24 Leben mehr und doppelt so schnelle Erholung. (Nur im Kampf)"
-msgstr "You take 1 less damage per hit, have 24 more health, and recover twice as fast. (Combat only)"
+msgid "1 Schaden weniger je Treffer, 24 Leben mehr und doppelt so schnelle Erholung. (Hilft nur im Kampf)"
+msgstr "You take 1 less damage per hit, have 24 more health, and recover twice as fast. (Only helps in combat)"
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.warrior.tree.quick_blade.name
@@ -2066,8 +2066,8 @@ msgstr "Strikes ready 30% faster"
 
 #. Satz
 #. data/classes.json: classes.warrior.tree.quick_blade.description
-msgid "Deine Schläge laden sich 30 % schneller auf. (Nur im Kampf)"
-msgstr "Your strikes charge up 30% faster. (Combat only)"
+msgid "Deine Schläge laden sich 30 % schneller auf. (Hilft nur im Kampf)"
+msgstr "Your strikes charge up 30% faster. (Only helps in combat)"
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.warrior.tree.wide_whirl.name
@@ -2081,8 +2081,8 @@ msgstr "Spinning Strike: 1.5 blocks wider"
 
 #. Satz
 #. data/classes.json: classes.warrior.tree.wide_whirl.description
-msgid "Der Rundumschlag reicht 1,5 Blöcke weiter und kostet 10 Energie weniger. (Nur im Kampf)"
-msgstr "Spinning Strike reaches 1.5 blocks farther and costs 10 less energy. (Combat only)"
+msgid "Der Rundumschlag reicht 1,5 Blöcke weiter und kostet 10 Energie weniger. (Hilft nur im Kampf)"
+msgstr "Spinning Strike reaches 1.5 blocks farther and costs 10 less energy. (Only helps in combat)"
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.warrior.tree.far_call.name
@@ -2326,8 +2326,8 @@ msgstr "4 of 10 shots are free"
 
 #. Satz
 #. data/classes.json: classes.archer.tree.thrifty.description
-msgid "4 von 10 Schüssen kosten keine Munition. (Nur im Kampf)"
-msgstr "4 out of 10 shots use no ammo. (Combat only)"
+msgid "4 von 10 Schüssen kosten keine Munition. (Hilft nur im Kampf)"
+msgstr "4 out of 10 shots use no ammo. (Only helps in combat)"
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.archer.tree.sharp_eye.name
@@ -2386,8 +2386,8 @@ msgstr "Arrow Fan: 3 more arrows"
 
 #. Satz
 #. data/classes.json: classes.archer.tree.dense_fan.description
-msgid "Der Pfeilfächer hat 3 Pfeile mehr. (Nur im Kampf)"
-msgstr "Arrow Fan fires 3 more arrows. (Combat only)"
+msgid "Der Pfeilfächer hat 3 Pfeile mehr. (Hilft nur im Kampf)"
+msgstr "Arrow Fan fires 3 more arrows. (Only helps in combat)"
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.archer.tree.quick_hands.name
@@ -2401,8 +2401,8 @@ msgstr "Ready to shoot 25% faster"
 
 #. Satz
 #. data/classes.json: classes.archer.tree.quick_hands.description
-msgid "Bogen und Schusswaffen sind 25 % schneller wieder schussbereit. (Nur im Kampf)"
-msgstr "Bows and firearms are ready to fire again 25% sooner. (Combat only)"
+msgid "Bogen und Schusswaffen sind 25 % schneller wieder schussbereit. (Hilft nur im Kampf)"
+msgstr "Bows and firearms are ready to fire again 25% sooner. (Only helps in combat)"
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.archer.tree.cloudburst.name
@@ -2416,8 +2416,8 @@ msgstr "Arrow Shower: longer, more often"
 
 #. Satz
 #. data/classes.json: classes.archer.tree.cloudburst.description
-msgid "Der Pfeilregen dauert 2 Sekunden länger und ist 12 Sekunden früher wieder bereit. (Nur im Kampf)"
-msgstr "Arrow Shower lasts 2 seconds longer and is ready 12 seconds sooner. (Combat only)"
+msgid "Der Pfeilregen dauert 2 Sekunden länger und ist 12 Sekunden früher wieder bereit. (Hilft nur im Kampf)"
+msgstr "Arrow Shower lasts 2 seconds longer and is ready 12 seconds sooner. (Only helps in combat)"
 
 #. Name · höchstens 20 Zeichen
 #. data/classes.json: classes.archer.tree.master_archer.name
@@ -2431,8 +2431,8 @@ msgstr "Shots: 30% more damage"
 
 #. Satz
 #. data/classes.json: classes.archer.tree.master_archer.description
-msgid "Bogen und Schusswaffen machen 30 % mehr Schaden. (Nur im Kampf)"
-msgstr "Bows and firearms deal 30% more damage. (Combat only)"
+msgid "Bogen und Schusswaffen machen 30 % mehr Schaden. (Hilft nur im Kampf)"
+msgstr "Bows and firearms deal 30% more damage. (Only helps in combat)"
 
 #. Satz
 #. scripts/player/abilities.gd: use
