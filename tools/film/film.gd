@@ -161,6 +161,14 @@ func grund(x: float, z: float) -> Vector3: return Vector3(x, wa.ground_y(floori(
 func held(stufe: int, gelernt: Array) -> void:
 	p.hero.load_state({"xp": float(p.hero._config["levels"][stufe - 1]) + 260.0, "learned": gelernt}); p._update_max_health(); p.health = p.max_health; p.abilities.refill()
 
+## Eine Mauer, wie man sie im Spiel setzt: Bruchstein bis auf den Boden, überall gleich hoch, mit Pfeilern und Zinnen. aus: hier steht das Tor
+func mauer(z: int, von: int, bis: int, oben: int, aus: Rect2i) -> void:
+	for x: int in range(von, bis):
+		var pfeiler: bool = posmod(x - aus.position.x + 1, 7) == 0 and not (x >= aus.position.x - 1 and x <= aus.end.x)
+		for tief: int in 2 if pfeiler else 1:
+			for y: int in range(int(grund(x + 0.5, z + tief + 0.5).y), oben + (2 if pfeiler else 1)): wa.set_block(Vector3i(x, y, z + tief), "rubble")
+		if not pfeiler and posmod(x - aus.position.x, 2) == 1 and (x < aus.position.x or x >= aus.end.x): wa.set_block(Vector3i(x, oben + 1, z), "rubble")
+
 # ---- Mauszeiger: Der echte gehört zu Windows und fehlt im Film, darum hier gezeichnet ----
 var zeiger: CanvasLayer = null
 var maus := Vector2(640, 380)

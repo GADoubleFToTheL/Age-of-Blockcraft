@@ -5,6 +5,7 @@ extends RefCounted
 const WEAPON_DIR: String = "res://assets/weapons/"
 const CLOTH: String = "cloth"  ## so heißt im Modell das Material von Fahnen, Planen und Vorhängen
 const FLAME: String = "flame"  ## so heißt im Modell das Material einer Flamme: Sie bewegt sich
+const WINDOW: String = "window"  ## so heißt im Modell das Material der Fensterscheiben: Sie leuchten nachts
 const SCAFFOLD: String = "site"  ## so heißt im Modell das Gerüst, das nur auf der Baustelle steht
 const Z_CLIP: float = 0.1  ## siehe near
 const SITE_SHADER: Shader = preload("res://assets/buildings/site.gdshader")
@@ -132,6 +133,7 @@ static func _surface_of(material: BaseMaterial3D, finished: bool) -> ShaderMater
 		surface.set_shader_parameter("dye", EMBERS if material.emission_enabled and not finished else material.albedo_color)
 		if finished:
 			surface.set_shader_parameter("glow", float(material.emission_enabled))
+			surface.set_shader_parameter("window", float(material.resource_name == WINDOW))
 		surface.set_meta("own", material)
 		surfaces[material] = surface
 	return surfaces[material]

@@ -10,7 +10,7 @@ os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")  # viele kleine Rechnungen: m
 import numpy as np
 from hausblatt import BLATT, FELDER
 
-STOFFE = ("haus", "cloth", "glow")  # Malerei, Volksfarbe, Leuchtendes
+STOFFE = ("haus", "cloth", "glow", "window")  # Malerei, Volksfarbe, Leuchtendes, Fensterscheiben (leuchten nur nachts)
 OBEN = np.array([0.0, 1.0, 0.0])
 HOCH = 6.0  # was noch höher sitzt (Wimpel am Turm), kommt auf der Baustelle zusammen mit den Teilen dieser Höhe; dieselbe Zahl steht in assets/buildings/site.gdshader
 
@@ -297,7 +297,7 @@ class Haus:
         nummer = {}
         for g in dict.fromkeys(s["gruppe"] for s in self.stuecke):
             dreh = np.asarray(drehpunkte.get(g, (0, 0, 0)), float); teile = []
-            for st in range(3):
+            for st in range(len(STOFFE)):
                 s = [x for x in self.stuecke if x["gruppe"] == g and x["stoff"] == st]
                 if not s: continue
                 if st not in nummer:

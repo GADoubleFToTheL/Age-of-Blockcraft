@@ -12,11 +12,11 @@ uniform sampler2DArray pictures : source_color, filter_linear_mipmap_anisotropic
 uniform sampler2DArray reliefs : filter_linear_mipmap_anisotropic, repeat_disable; // rot und grün: Neigung, blau: Rauheit
 uniform int layers = 1; // Bilder im Stapel
 uniform int variants[256]; // Fassungen je Bild, am Platz der ersten Fassung: eine einzige oder gerade viele
-uniform int worn[256]; // Bild, das diese Oberseite zeigt, wo sie ausgetreten ist (WornGround), 0 = dort läuft sich nichts ab
+uniform int worn[256]; // Bild, das diese Seite zeigt, wo ihr Block oben ausgetreten ist (WornGround), 0 = dort läuft sich nichts ab
 uniform sampler2D tracks : filter_linear, repeat_disable, hint_default_black; // je Blocksäule, wie ausgetreten sie ist
 uniform vec2 tracks_corner; // Blocksäule des ersten Bildpunkts
+uniform int plants[256]; // 1 = Bild von einem Stamm, 2 = von Laub
 #ifdef MAP // Kartenansicht
-uniform int plants[256]; // 1 = Bild von Stamm oder Laub
 #include "res://assets/blocks/map.gdshaderinc"
 const vec3 EARTH_AT_NIGHT = vec3(0.65, 1.08, 0.75); // sonst läge sie lachsrot im Schein der Fackeln statt golden …
 #else
@@ -34,7 +34,7 @@ void vertex() {
 	side = NORMAL;
 	place = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 #ifdef MAP
-	if (plants[first] == 1 && in_the_way(place - NORMAL * 0.5 + TANGENT * (0.5 - UV.x) + BINORMAL * (UV.y - 0.5), MAIN_CAM_INV_VIEW_MATRIX[3].xyz)) {
+	if (plants[first] > 0 && in_the_way(place - NORMAL * 0.5 + TANGENT * (0.5 - UV.x) + BINORMAL * (UV.y - 0.5), MAIN_CAM_INV_VIEW_MATRIX[3].xyz)) {
 		VERTEX = vec3(0.0); // alle Ecken auf einem Punkt: nichts zu zeichnen
 	}
 #endif
@@ -73,11 +73,11 @@ void fragment() {
 	vec3 tint = patch_tint(patch, picture) * luck;
 	vec3 paint = first == 0 ? pow(COLOR.rgb, vec3(2.2)) : picture * corner * tint; // Feld 0: Block ohne Bild, nur Farbe
 	vec2 dx = dFdx(UV), dy = dFdy(UV);
-	int below = side.y > 0.5 ? worn[first] : 0;
-	float wear = below == 0 ? 0.0 : textureLod(tracks, (place.xz - tracks_corner) / vec2(textureSize(tracks, 0)), 0.0).r;
+	int below = side.y > 0.5 || worn[first] != first ? worn[first] : 0; // die Grasseite mit: Sonst hinge unter blanker Erde ein grüner Vorhang
+	float wear = below == 0 ? 0.0 : textureLod(tracks, (place.xz - side.xz * 0.5 - tracks_corner) / vec2(textureSize(tracks, 0)), 0.0).r;
 	vec3 trodden = vec3(1.0); // zählt erst nach dem Grau der Nacht
 	if (wear > 0.0) {
-		float spot = textureLod(patches, place.xz * 0.21, 0.0).r;
+		float spot = textureLod(patches, place.xz * 0.21 + place.y * 0.17 * (1.0 - abs(side.y)), 0.0).r;
 		wear += (spot - 0.5) * 0.9 * smoothstep(0.0, 0.3, wear); // ausgefranst
 		if (below == first) { // Sand bleibt Sand, nur glatter und dunkler. Eine Kante sähe darin aus wie ein Riss
 			float pressed = smoothstep(0.1, 0.8, wear);
@@ -110,8 +110,7 @@ void fragment() {
 #endif
 	vec3 clean = first == 0 ? paint : paint / max(corner, 0.1); // ohne den Schatten der Ecken: Sonst zählte Sand dort nicht mehr als hell und läge nachts blau
 	ALBEDO = mix(by_night(paint), paint, sandiness(clean)) * trodden;
-	// Jede Seite hat ihre feste Helligkeit, aber nur im Umgebungslicht: Sonne und Lampen zeichnen ihre Kanten selbst
-	AO = (abs(side.x) > 0.5 ? 0.74 : abs(side.z) > 0.5 ? 0.90 : 1.0) * skylight(place + side * 0.5);
+	AO = side_light(side, plants[first] == 2) * skylight(place + side * 0.5);
 	NORMAL_MAP = vec3(relief.rg, 1.0);
 	ROUGHNESS = relief.b;
 	SPECULAR = 0.3;

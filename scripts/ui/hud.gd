@@ -237,6 +237,9 @@ func set_map_mode(on: bool) -> void:
 	_hero_bar.set_map_mode(on)
 	_build_board.visible = on
 	_build_board.refresh()
+	_hint.reparent(_cloths if on else _bottom, false)  # über dem Bau-Brett läge die Meldung auf dem Dorf
+	if not on:
+		_bottom.move_child(_hint, _hero_bar.get_index())
 	show_interact_hint("")
 	set_mining_progress(0.0)
 	set_attack_charge(1.0)

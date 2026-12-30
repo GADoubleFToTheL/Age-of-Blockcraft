@@ -99,13 +99,15 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 	plants.resize(pictures.size())
 	worn.resize(pictures.size())
 	for block_id: String in blocks:
-		var top: int = _places[faces_of(blocks[block_id])[0]]
-		if top > 0:
-			worn[top] = _places[_name(blocks[block_id].get("worn"))]
+		var faces: Array[String] = faces_of(blocks[block_id])
+		if _places[faces[0]] > 0:
+			worn[_places[faces[0]]] = _places[_name(blocks[block_id].get("worn"))]
+			if blocks[block_id].has("worn") and faces[1] != faces[0]:  # an der Seite kommt dort zum Vorschein, was unten ist
+				worn[_places[faces[1]]] = _places[faces[2]]
 		if blocks[block_id].get("plant", false):
 			for tile_name: String in faces_of(blocks[block_id]):
 				if _places[tile_name] > 0:  # 0: Das Bild fehlt, das weiße Feld gehört allen
-					plants[_places[tile_name]] = 1
+					plants[_places[tile_name]] = 2 if blocks[block_id].has("twigs") else 1
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
 	_material = material

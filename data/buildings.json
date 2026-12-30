@@ -570,6 +570,6 @@
 		"opens": "portal",
 		"limit": 1,
 		"near_camp": 60,
-		"portal": {"seconds": 300.0, "light": {"at": [0, 2.5, 0.8], "color": "#73dbff", "energy": 3.0, "range": 10.0}}
+		"portal": {"seconds": 300.0, "light": {"at": [0, 2.5, 0.8], "color": "#73dbff", "energy": 5.0, "range": 16.0}}
 	}
 }

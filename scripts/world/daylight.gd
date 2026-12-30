@@ -53,7 +53,6 @@ func follow(player: Player, sky_map: SkyMap) -> void:
 	_sky_map = sky_map
 	_eyes = player.get_node("Head/ShoulderArm/SpringArm3D/Camera3D")
 	_lamp = OmniLight3D.new()
-	_lamp.light_color = Color.html(_data["figure_light"]["color"])
 	_lamp.omni_attenuation = 0.7
 	_hand_lamp = _lamp.duplicate()
 	_hand_lamp.light_cull_mask = HAND_LAYER
@@ -87,6 +86,8 @@ func _process(delta: float) -> void:
 		var light: Dictionary = _data["figure_light"]
 		var own_eyes: bool = get_viewport().get_camera_3d() == _eyes
 		_lamp.light_energy = _glow * light["energy" if own_eyes else "map_energy"] * lerpf(light["deep"], 1.0, pow(open, 4.0))  # sonst wäre es unten heller als am Eingang
+		_lamp.light_color = Color.html(light["color"]).lerp(Color.html(light["outside"]), open)  # draußen kühl: Warm wird nachts das Gras schlammig oliv
+		_hand_lamp.light_color = _lamp.light_color
 		_lamp.omni_range = light["range" if own_eyes else "map_range"]
 		_hand_lamp.light_energy = _lamp.light_energy * HAND_LIGHT
 		_hand_lamp.omni_range = _lamp.omni_range

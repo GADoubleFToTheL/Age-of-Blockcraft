@@ -18,7 +18,7 @@ uniform vec2 tracks_corner; // Blocksäule des ersten Bildpunkts
 
 varying vec3 place;
 varying float patch; // Farbfleck, in dem sie steht
-varying float shade; // wie hell das Umgebungslicht ist: an einem Blattballen wie auf dieser Seite des Würfels
+varying float shade; // wie hell das Umgebungslicht ist: an einem Blattballen etwa wie auf dieser Seite des Würfels
 
 void vertex() {
 	shade = 1.0;
@@ -31,7 +31,7 @@ void vertex() {
 		float turn = (upright ? (luck.x - 0.5) * 0.3 : luck.x * TAU) + sin(TIME * (1.1 + luck.y) + luck.z * TAU) * 0.03;
 		vec3 to_eye = CAMERA_POSITION_WORLD - middle;
 		float seen = dot(normalize(to_eye - side * 0.5), side); // wie steil man auf seine Fläche schaut
-		float open = smoothstep(0.05, 0.30, abs(seen)); // von der Kante gesehen wäre er ein schwebender Strich
+		float open = smoothstep(0.05, 0.30, seen); // von der Kante gesehen wäre er ein schwebender Strich, von hinten blitzte er hell neben der Schattenseite hervor
 #ifdef MAP
 		float far = in_the_way(middle, CAMERA_POSITION_WORLD) ? 1.0 : 0.0; // von oben sieht man die Kronen auch von weitem
 #else
@@ -45,7 +45,7 @@ void vertex() {
 		place = far < 1.0 && !bare ? middle + side * (0.5 - 0.16 * far) + at : vec3(0.0);
 		NORMAL = normalize(side + vec3(0.0, 0.12, 0.0) + (luck - 0.5) * 0.18);
 		patch = patch_at(middle);
-		shade = abs(side.x) > 0.5 ? 0.74 : abs(side.z) > 0.5 ? 0.90 : 1.0; // siehe blocks.gdshader
+		shade = side_light(side, true) * (0.8 + 0.4 * luck.y); // jeder ein wenig anders: So sieht man auch im Schatten einzelne Büschel
 	} else {
 		vec3 cell = floor(VERTEX + vec3(0.0, 0.02, 0.0)); // Pflanzen stehen auf dem Boden ihrer Zelle, nie auf deren Rand
 		vec3 at = VERTEX - cell - vec3(0.5, 0.0, 0.5);

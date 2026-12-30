@@ -6,6 +6,15 @@ float patch_at(vec3 at) {
 	return smoothstep(0.25, 0.75, texture(patches, at.xz * 0.009 + at.y * 0.013).r * 0.6 + texture(patches, at.zx * 0.041 - at.y * 0.03).r * 0.4);
 }
 
+// So hell ist eine Seite im Umgebungslicht; Sonne und Lampen zeichnen ihre Kanten selbst. Durch Laub scheint der Himmel: Seine Seiten sind heller und einander
+// ähnlicher, sonst wäre eine Krone im Schatten eine einzige dunkle Masse und in der Sonne ein Schachbrett. In der Karte bleibt sie dunkel, dort zählen die Häuser
+float side_light(vec3 side, bool leafy) {
+#ifndef MAP
+	if (leafy) { return side.y > 0.5 ? 1.4 : side.y < -0.5 ? 0.85 : 1.3; }
+#endif
+	return abs(side.x) > 0.5 ? 0.74 : abs(side.z) > 0.5 ? 0.90 : 1.0;
+}
+
 // picture: Farbe des Bildes dort. Von den Flecken lebt die Wiese, Stein, Erde und Schnee vertragen nur die Hälfte
 vec3 patch_tint(float patch, vec3 picture) {
 	float green = smoothstep(0.0, 0.08, picture.g - max(picture.r, picture.b));

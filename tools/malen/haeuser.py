@@ -64,10 +64,10 @@ def schindeln(h, kurve, quer, breite, feld="schindel", reihen=5, stueck=0.34, di
             x0, y0, w, hh, px = FELDER[zellen[int(r.integers(len(zellen)))]]; k = max(4, dick * px); x1, y1 = x0 + w - 1, y0 + hh; T = np.array([(x0 + 1, y1 - k), (x1, y1 - k), (x1, y0), (x0 + 1, y0), (x0 + 1, y1), (x1, y1)]); F = np.array([(0, 1, 2), (0, 2, 3), (4, 5, 1), (4, 1, 0)] + [(4, 0, 3)] * int(s0 == l) + [(5, 2, 1)] * int(s1 == re)); h.netz(P, F, T[F], "haus", 20)  # Nur am Rand der Fläche eine Seite: In der schmalen Fuge dazwischen sieht man die dunkle Dachhaut
 
 
-def flaeche(h, ecken, feld, teile=1, farbe=None, ton=None):
+def flaeche(h, ecken, feld, teile=1, farbe=None, ton=None, stoff="haus"):
     """Ebenes Viereck im wahren Maß (unten links, unten rechts, oben rechts, oben links), zerlegt in teile x teile, damit Schatten in den Ecken Platz haben."""
     a, b, c, d = np.asarray(ecken, float); u = np.linspace(0, 1, teile + 1); G = np.array([[zug(zug(a, b, x), zug(d, c, x), y) for x in u] for y in u]); x0, y0, w, hh, px = FELDER[feld]; lb, lh = np.sqrt(((b - a) ** 2).sum()) * px, np.sqrt(((d - a) ** 2).sum()) * px; su, sv = min(1, w / lb), min(1, hh / lh); ox, oy = h.r.random() * (w - lb * su), h.r.random() * (hh - lh * sv)
-    T = np.array([[(x0 + ox + x * lb * su, y0 + hh - oy - y * lh * sv) for x in u] for y in u]); k = np.arange((teile + 1) ** 2).reshape(teile + 1, -1); q = [k[:-1, :-1].ravel(), k[:-1, 1:].ravel(), k[1:, 1:].ravel(), k[1:, :-1].ravel()]; F = np.concatenate([np.stack([q[0], q[1], q[2]], 1), np.stack([q[0], q[2], q[3]], 1)]); h.netz(G.reshape(-1, 3), F, T.reshape(-1, 2)[F], "haus", 30, farbe, ton)
+    T = np.array([[(x0 + ox + x * lb * su, y0 + hh - oy - y * lh * sv) for x in u] for y in u]); k = np.arange((teile + 1) ** 2).reshape(teile + 1, -1); q = [k[:-1, :-1].ravel(), k[:-1, 1:].ravel(), k[1:, 1:].ravel(), k[1:, :-1].ravel()]; F = np.concatenate([np.stack([q[0], q[1], q[2]], 1), np.stack([q[0], q[2], q[3]], 1)]); h.netz(G.reshape(-1, 3), F, T.reshape(-1, 2)[F], stoff, 30, farbe, ton)
 
 
 def mauer(h, unten, oben, stufen=2, feld="bruchstein", bauch=0.02, dach=None, teile=2, seiten=(0, 1, 2, 3)):
@@ -885,6 +885,7 @@ def gate(h):
         for y in (0.45, 2.42): h.brett((-s * 0.06, y, -0.07), (-s * 0.93, y, -0.07), 0.17, 0.05, v3(0, 0, -1), krumm=0.0)
         h.brett((-s * 0.10, 0.52, -0.073), (-s * 0.90, 2.35, -0.073), 0.15, 0.045, v3(0, 0, -1), krumm=0.0)
         w = np.arange(9) * PI / 4.5; h.seil(np.stack([-s * 0.79 + 0.085 * SIN(w), 1.27 - 0.085 * COS(w), np.full(9, 0.095)], 1), 0.018, 5, True, "bronze"); h.quader((-s * 0.79, 1.365, 0.075), (0.07, 0.09, 0.06), feld="bronze", fase=0, ohne="h"); h.quader((-s * 0.60, 1.42, -0.075), (0.07, 0.24, 0.05), feld="eisen", fase=0, farbe=EISEN)
+        if s > 0: h.brett((-0.965, 0.09, 0.072), (-0.965, 2.88, 0.072), 0.11, 0.045, v3(0, 0, 1), enden=("hirn6", "hirn6"), krumm=0.0, farbe=v3(0.80, 0.66, 0.58))  # Schlagleiste: Sonst schiene Licht zwischen den Flügeln durch
         stellen(h, von, (s * 0.97, 0, 0)); h.dreh[name] = (s * 0.97, 0, 0); h.gruppe = "haus"
         for y in (0.52, 2.48): h.quader((s * 1.02, y, 0.03), (0.12, 0.15, 0.13), feld="eisen", fase=0, uneben=0.04, farbe=EISEN)
     geruest(h, 2.0, 0.5, 3.1, 2.55)
@@ -897,7 +898,7 @@ HERZ = [[(0.0, -0.92), (0.46, -0.42), (0.86, 0.08), (0.90, 0.46), (0.66, 0.74), 
 def fenster(h, ort, breit=0.42, hoch=0.50, um_y=0.0, laden=True, farbe=(0.62, 0.48, 0.42)):
     """Fenster mit Sprossenkreuz, Sims und zwei halb offenen Läden, Blick nach +z. ort: Mitte auf der Wand."""
     von = len(h.stuecke); b, q = breit / 2, hoch / 2; vor = v3(0, 0, 1); leiste = lambda a, e, w, d, oben=vor: h.brett(a, e, w, d, oben, enden=(None, None), krumm=0.0, farbe=farbe)
-    flaeche(h, [(-b, -q, 0.014), (b, -q, 0.014), (b, q, 0.014), (-b, q, 0.014)], "wasser", farbe=v3(0.13, 0.13, 0.20)); leiste((0, -q, 0.026), (0, q, 0.026), 0.040, 0.02); leiste((-b, 0.03, 0.022), (b, 0.03, 0.022), 0.036, 0.02)
+    flaeche(h, [(-b, -q, 0.014), (b, -q, 0.014), (b, q, 0.014), (-b, q, 0.014)], "wasser", farbe=v3(0.13, 0.13, 0.20), stoff="window"); leiste((0, -q, 0.026), (0, q, 0.026), 0.040, 0.02); leiste((-b, 0.03, 0.022), (b, 0.03, 0.022), 0.036, 0.02)
     for s in (-1, 1): leiste((s * b, -q - 0.02, 0.036), (s * b, q + 0.02, 0.036), 0.075, 0.05)
     leiste((-b - 0.07, q + 0.03, 0.042), (b + 0.07, q + 0.03, 0.042), 0.085, 0.06); h.brett((-b - 0.10, -q - 0.045, 0.06), (b + 0.10, -q - 0.045, 0.06), 0.13, 0.055, OBEN, krumm=0.0, farbe=farbe)
     for s in (-1, 1) if laden else (): a = np.radians(24 + h.r.normal() * 6); m = v3(s * (b + 0.055 + 0.105 * COS(a)), 0, 0.045 + 0.105 * SIN(a)); h.brett(m - OBEN * q * 0.96, m + OBEN * q * 0.98, 0.21, 0.035, v3(-s * SIN(a), 0, COS(a)), krumm=0.0, farbe=v3(0.80, 0.66, 0.56))

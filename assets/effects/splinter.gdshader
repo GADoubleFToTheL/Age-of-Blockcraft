@@ -30,7 +30,7 @@ void vertex() {
 		spin = mat3(across, way, cross(across, way));
 	}
 	tail = slim > 1.5 ? 0.5 - VERTEX.y : 0.0;
-	float thick = slim > 1.5 ? 0.075 * (1.0 - tail) + 0.01 : 1.0 - 0.75 * slim;
+	float thick = slim > 1.5 ? 0.075 * (1.0 - tail) + 0.01 : 1.0 - slim * (0.55 + 0.4 * (VERTEX.y + 0.5)); // ein Span läuft spitz zu
 	place += spin * (VERTEX * vec3(thick, 1.0, thick)) * size;
 	picture = MODEL_MATRIX[0].y;
 	UV = 0.5 + PIECE * ((abs(NORMAL.y) > 0.5 ? VERTEX.xz : abs(NORMAL.x) > 0.5 ? VERTEX.zy : VERTEX.xy) + number * vec2(0.3, 0.45) - 0.9); // eher aus der Mitte: Dort liegt das Erz
