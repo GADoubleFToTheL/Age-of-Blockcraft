@@ -536,6 +536,10 @@ func test_the_figure_and_the_enemy_with_real_ground() -> void:
 	data.erase("cost")
 	var own: Building = BuildMode.place("gate", data, player._build_mode._origin, world._village, null, access, world.get_node("Buildings"), false)
 	player.global_position = Vector3(feet) + Vector3(0.5, 0.05, 0.5)
+	for i: int in 600:  # die Mauer verschwindet im Hintergrund, auf einem vollen Rechner dauert das
+		await get_tree().physics_frame
+		if not player.test_move(player.global_transform, Vector3.FORWARD * 5.5):
+			break
 	assert_float(await _push(player, Vector3.FORWARD) + feet.z).is_greater(4.5)
 
 	player._interaction.world = access
