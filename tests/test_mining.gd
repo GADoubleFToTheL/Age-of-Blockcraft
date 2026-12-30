@@ -35,3 +35,18 @@ func test_has_room_for_drop() -> void:
 	inv.add("stone", 2)  # jetzt voll
 	assert_bool(BlockInteraction.has_room_for_drop(inv, drop)).is_false()
 	assert_bool(BlockInteraction.has_room_for_drop(inv, {})).is_true()  # Block ohne Drop geht immer
+
+
+## Holz bekommt eine helle Kerbe, Erde krümelt, Stein reißt. Unter dem Gras kommt Erde hervor.
+func test_a_block_breaks_open_like_its_material() -> void:
+	var mining: BlockInteraction = auto_free(BlockInteraction.new())
+	mining._blocks = GameData.load_json(GameData.BLOCKS_PATH)
+	mining._cracks = auto_free(MeshInstance3D.new())
+	var look := ShaderMaterial.new()
+	look.shader = load("res://assets/effects/cracks.gdshader")
+	mining._cracks.material_override = look
+	for case: Array in [["log", BlockInteraction.BREAKS["wood"], Effects.WOOD["color"]], ["grass", BlockInteraction.CRUMBS, mining._blocks["dirt"]["color"]],
+			["stone", BlockInteraction.CRACKS, mining._blocks["stone"]["color"]]]:
+		mining._break_open(Vector3i.ZERO, mining._blocks[case[0]], 0.5)
+		assert_object(look.get_shader_parameter("picture")).override_failure_message(case[0]).is_same(case[1])
+		assert_that(look.get_shader_parameter("tint")).override_failure_message(case[0]).is_equal(Color(case[2]))

@@ -1,7 +1,7 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Alles Kurzlebige (Effects) als Bildfolgen. Aufruf mit EXTRA="--fixed-fps 60": Dann ist ein Schritt genau 1/60 s, egal wie voll der Rechner
-	## ist. Auswahl mit BLICKE: treffer, tod, liegen, rand, abbau, farben, geschosse, pfeil, rakete, haus, explosion, nacht, karte,
-	## karte_explosion, karte_haus, fenster, niederlage.
+	## ist. Auswahl mit BLICKE: treffer, hieb, tod, liegen, rand, abbau, zielen, farben, geschosse, pfeil, rakete, haus, explosion, nacht, karte,
+	## karte_explosion, karte_haus, fenster, niederlage, schlacht.
 	## BLICKE="treffer tod" RES=960x540 EXTRA="--fixed-fps 60" tools/schauen.sh <name> tools/schau/wirkung.gd 900
 	const LONG: Array[int] = [0, 2, 6, 12, 21, 36, 60, 90, 132]  # 0,03 bis 2,2 s
 	var _w: Node
@@ -17,7 +17,7 @@ class Driver extends "res://_schau/helfer.gd":
 		func _process(delta: float) -> void:
 			var player: Player = world._player; var mining: BlockInteraction = player._interaction
 			if time < seconds:
-				player.swing(); mining._cracks.visible = true; mining._cracks.position = Vector3(cell) + Vector3.ONE * 0.5; mining._cracks.material_override.set_shader_parameter("progress", time / seconds)
+				player.swing(); mining._break_open(cell, world._world_access.blocks[world._world_access.block_at(cell)], time / seconds)
 				if floorf(time / 0.3) > floorf((time - delta) / 0.3): Effects.chips(AABB(Vector3(cell), Vector3.ONE), player._head.global_position, world._world_access.blocks[world._world_access.block_at(cell)], many)
 			time += delta
 			if time >= seconds and mining._cursor.visible: mining._cursor.visible = false; world._world_access.remove(cell)
@@ -36,9 +36,9 @@ class Driver extends "res://_schau/helfer.gd":
 		_sheet(name, await _film(LONG, func() -> void: Explosion.blast(_at + at, 1.0, _ranged(GameData.ITEMS_PATH, "rocket_launcher")["explosion"], null, _w._world_access, null)), 3); await _f(120)
 	func _foe(id: String, side: float, ahead: float, turn: float) -> Villager:
 		var unit: Villager = _put(_w, _w._ai.village, id, _at + Vector3(side, 0.05, -ahead)); unit.set_physics_process(false); unit.rotation.y = turn; return unit
-	func _house(id: String, at: Vector3, as_site: bool = false) -> Building:
+	func _house(id: String, at: Vector3, as_site: bool = false, village: Village = null) -> Building:
 		var data: Dictionary = _w._buildings_data[id].duplicate(); data.erase("cost"); data.erase("spawns"); var size: Vector3i = Building.size_of(data)
-		var house: Building = BuildMode.place(id, data, Vector3i((_at + at).floor()) - Vector3i(size.x / 2, 0, size.z / 2), _w._village, null, _w._world_access, _w.get_node("Buildings"), as_site)
+		var house: Building = BuildMode.place(id, data, Vector3i((_at + at).floor()) - Vector3i(size.x / 2, 0, size.z / 2), _w._village if village == null else village, null, _w._world_access, _w.get_node("Buildings"), as_site)
 		if as_site: house.add_work(house.build_time() * 0.6)
 		return house
 	func _gone(units: Array) -> void:
@@ -52,6 +52,13 @@ class Driver extends "res://_schau/helfer.gd":
 		if _wants("treffer"):
 			var front: Villager = _foe("swordsman", -0.9, 3.4, PI); var side: Villager = _foe("archer", 0.9, 3.4, PI / 2.0); await _f(30)
 			_sheet("treffer", await _film([0, 1, 2, 4, 6, 8, 11, 21], func() -> void: front.take_damage(1.0, _p); side.take_damage(1.0, _p)), 4); _gone([front, side])
+		if _wants("hieb"):  # der eigene Hieb mit dem Schwert aus beiden Sichten, dazu ein Soldat von der Seite
+			for outside: bool in [false, true]:
+				_p.inventory._slots[0] = {"item": "iron_sword", "count": 1}; _p.inventory.select(0); _p._set_third_person(outside); var foe: Villager = _foe("swordsman", 0.0, 2.2, PI); await _f(40)
+				_sheet("hieb_schulter" if outside else "hieb_ich", await _film([0, 1, 2, 3, 5, 7, 9, 14], func() -> void: _p.swing(); foe.take_damage(1.0, _p); _p.slash()), 4); _gone([foe]); await _f(30)
+			_p._set_third_person(false); var own: Villager = _put(_w, _w._village, "swordsman", _at + Vector3(-0.75, 0.05, -3.2)); own.set_physics_process(false); own.rotation.y = -PI / 2.0
+			var other: Villager = _foe("clubman", 0.75, 3.2, PI / 2.0); await _f(30)
+			_sheet("hieb_soldat", await _film([0, 1, 2, 3, 5, 7, 9, 14], func() -> void: own._figure.slash(); other.take_damage(1.0, own)), 4); _gone([other]); _w._village.units.erase(own); own.queue_free()
 		if _wants("tod"):
 			var front: Villager = _foe("swordsman", -1.1, 3.8, PI); var side: Villager = _foe("archer", 1.1, 3.8, PI / 2.0); await _f(30)
 			_sheet("tod", await _film(LONG, func() -> void: front.take_damage(1e5, _p); side.take_damage(1e5, _p)), 3)
@@ -76,6 +83,14 @@ class Driver extends "res://_schau/helfer.gd":
 		if _wants("abbau"):
 			await _dig("abbau_werkzeug", "stone", "iron_pickaxe", 0.9, [0, 2, 10, 20, 30, 38, 50, 53, 56, 60, 66, 75, 90, 105, 118])
 			await _dig("abbau_hand", "log", "", 1.5, [0, 2, 20, 40, 60, 75, 88, 91, 94, 100, 108, 116, 130, 145, 155])
+			await _dig("abbau_erde", "grass", "", 0.9, [0, 2, 10, 20, 30, 38, 50, 53, 56, 60, 66, 75, 90, 105, 118])
+		if _wants("zielen"):  # die Winkel um den angezielten Block auf hellem und dunklem Grund: Tag, darunter Nacht
+			var cell: Vector3i = Vector3i(_at.floor()) + Vector3i(0, 0, -3); var cursor: MeshInstance3D = _p._interaction._cursor; var images: Array = []; _p._interaction.set_process(false); _p._head.rotation.x = -0.35
+			for hour: float in [0.35, 0.86]:
+				_w._daylight.hold(hour); await _f(60)
+				for block: String in ["grass", "stone", "log", "snow", "sand"]:
+					_w._world_access.set_block(cell, block); cursor.transform = Transform3D(Basis.IDENTITY, Vector3(cell)); cursor.visible = true; await _f(5); await _settled(300.0); images.append(_photo())
+			_sheet("zielen", images, 5, 1.0, Rect2(0.3, 0.2, 0.4, 0.55)); cursor.visible = false; _w._world_access.remove(cell); _w._daylight.hold(0.35); _p._head.rotation.x = -0.12; _p._interaction.set_process(true); await _f(60)
 		if _wants("farben"):  # je Block kurz nach dem Zerspringen
 			var images: Array = []
 			for block: String in _w._world_access.blocks:
@@ -120,6 +135,22 @@ class Driver extends "res://_schau/helfer.gd":
 			_p._set_map_view(true); await _f(60); await _settled(300.0)
 			_sheet("karte_haus", await _film(LONG, func() -> void: houses[0].take_damage(1.0, _p); houses[1].take_damage(1e6, _p); houses[2].take_damage(1e6, _p)), 3, 0.7, Rect2(0.15, 0.15, 0.7, 0.7))
 			houses[0].take_damage(1e6); _p._set_map_view(false); await _f(5)
+		if _wants("schlacht"):  # Freund und Feind nah und fern, jeder zweite verletzt, dahinter ein heiles und ein beschädigtes Haus des Gegners: Tag, Nacht, Karte
+			var units: Array = []; var kinds: Array[String] = ["swordsman", "archer", "clubman", "spearman"]
+			for y: int in 2: _w._world_access.remove(Vector3i(_at.floor()) + Vector3i(0, y, -2))  # steht nach „abbau“ noch im Weg
+			for i: int in 6:
+				units.append(_foe(kinds[i % 4], [0.9, -0.5, 2.6, -1.6, 0.6, 3.6][i], [1.9, 3.4, 5.0, 7.0, 9.5, 12.5][i], PI))
+				var own: Villager = _put(_w, _w._village, kinds[i % 4], _at + Vector3([-1.5, 2.2, -3.0, 0.6, -3.4, 2.2][i], 0.05, -[2.6, 4.0, 4.6, 6.0, 8.5, 11.0][i])); own.set_physics_process(false); own.rotation.y = 0.3; units.append(own)
+			var houses: Array = [_house("hut", Vector3(-7.5, 0.0, -11.0), false, _w._ai.village), _house("hut", Vector3(8.5, 0.0, -11.0), false, _w._ai.village)]
+			houses[1].take_damage(houses[1].max_health * 0.5); _p._put_at(_at + Vector3(0.0, 0.05, 0.0))
+			for i: int in units.size():
+				if i % 4 < 2: units[i].take_damage(units[i].max_health * [0.35, 0.7, 0.5][i / 4])
+			await _f(90)
+			for hour: float in [0.35, 0.86]: _w._daylight.hold(hour); await _f(90); _photo(10).save_png("res://schlacht_%s.png" % ("tag" if hour < 0.5 else "nacht"))
+			_w._daylight.hold(0.35); _p._set_map_view(true); await _f(60); await _settled(300.0); _photo(10).save_png("res://schlacht_karte.png"); print("* schlacht"); _p._set_map_view(false); await _f(5)
+			for unit: Villager in units: (_w._ai.village if unit in _w._ai.village.units else _w._village).units.erase(unit); unit.queue_free()
+			for house: Building in houses: house.take_damage(1e6)
+			await _f(120)
 		if _wants("fenster"):  # getroffen und dann besiegt, während das Inventar offen ist
 			_p._hud.visible = true; _p._set_window(_p._hud.inventory_window); await _f(30)
 			var images: Array = await _film([0, 3, 60], func() -> void: _p.take_damage(1.0)); images.append_array(await _film([1, 40, 110], func() -> void: _p.take_damage(1e6)))

@@ -24,7 +24,7 @@ const SLANT: float = deg_to_rad(40.0)  ## so schräg steckt er im Boden
 const SHINING: float = 0.5  ## so lange leuchtet eine Explosion, wie ihr Feuer
 const DAZZLING: float = 10.0  ## näher als so viele Umkreise füllt eine Explosion so viel vom Bild, dass ihr Blitz zählt
 const SINKING: float = 0.7  ## so viele Sekunden versinkt ein Haus in seinem Staub
-const WOOD: Dictionary = {"color": "#b3865a", "texture": "log_top"}  ## Splitter eines Hauses sehen aus wie frisches Holz …
+const WOOD: Dictionary = {"color": "#b3865a", "sound": "wood"}  ## frisches Holz: So sehen Späne aus, die Kerbe im Stamm und die Splitter eines Hauses …
 const DUST := Color("#b9aa92")  ## … und das ist sein Staub
 const SPARKS: int = 7  ## so viele helle Splitter fliegen von einem Getroffenen …
 const CHEST: float = 1.15  ## … aus dieser Höhe über seinen Füßen
@@ -379,8 +379,11 @@ func _sticks(stuck: Stuck, delta: float) -> bool:
 	return false
 
 
-## Ein Splitter von diesem Block: Er trägt ein Stück von seinem Bild, ohne Bild seine Farbe. Zahlen wie bei _throw.
+## Ein Splitter von diesem Block: Er trägt ein Stück von seinem Bild, ohne Bild seine Farbe. Holz gibt schmale, helle Späne. Zahlen wie bei _throw.
 func _splinter(block: Dictionary, at: Vector3, speed: Vector3, size: float, life: float, drop: float) -> void:
+	if block.get("sound") == "wood":
+		_throw(CHIP, at, speed, size * 2.2, life, drop, _shade(Color(WOOD["color"]).lightened(0.15), 0.14), 0.0, 0.0, 1.0)
+		return
 	var side: int = BlockLibrary.any_side(block)
 	_throw(CHIP, at, speed, size, life, drop, _shade(Color.WHITE if side > 0 else Color(block.get("color", "#ff00ff")), 0.14), 0.0, side)
 

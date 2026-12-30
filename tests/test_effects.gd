@@ -468,14 +468,30 @@ func test_explosions_do_not_flicker() -> void:
 	assert_bool(_effects._light.visible).is_false()
 
 
-## Merkt sich, wie stark jedes geworfene Teilchen glüht (0 = gar nicht, 2 = der grelle Ball).
+## Merkt sich, wie stark jedes geworfene Teilchen glüht (0 = gar nicht, 2 = der grelle Ball) und wie schmal es ist.
 class Watched extends Effects:
 	var glow: Array[float] = []
+	var slims: Array[float] = []
 
 	func _throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0, more: float = 0.0,
 			slim: float = 0.0) -> void:
 		glow.append(color.a)
+		slims.append(slim)
 		super(kind, at, speed, size, life, last, color, delay, more, slim)
+
+
+## Holz fliegt in Spänen davon, alles andere in Brocken.
+func test_wood_gives_slim_chips() -> void:
+	_camera(Vector3(0, 2, 8))
+	var effects: Watched = auto_free(Watched.new())
+	add_child(effects)
+	effects.set_process(false)
+	effects.setup(_world)
+	var blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
+	for case: Array in [["log", 1.0], ["planks", 1.0], ["stone", 0.0], ["dirt", 0.0]]:
+		effects.slims.clear()
+		Effects.chips(AABB(Vector3.ZERO, Vector3.ONE), Vector3(0.5, 1.6, 3.0), blocks[case[0]], 2)
+		assert_array(effects.slims).override_failure_message(case[0]).is_equal([case[1], case[1]] as Array[float])
 
 
 ## Nahe Explosionen dicht nacheinander: Nur die erste leuchtet, die nächste raucht bloß. Weit weg füllt keine genug vom Bild, dort leuchtet jede.

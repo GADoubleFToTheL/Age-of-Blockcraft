@@ -24,6 +24,11 @@ const DRAW: float = 0.35  ## nach diesem Teil der Pause zwischen zwei Schüssen 
 const MUZZLE := Vector3(0.22, -0.2, -0.6)  ## Mündung der Waffe, vom Kopf aus gesehen
 const CRACKS_STAY: float = 0.15  ## so viele Sekunden bleiben die Risse nach dem letzten Schlag: Das Gelände zeigt einen Block etwas länger, als es ihn gibt
 const CRACKS_FROM: float = 0.1  ## ab so viel Fortschritt reißt ein Block, vorher gehören sie noch dem vorigen
+const CRACKS: Texture2D = preload("res://assets/effects/cracks.png")  ## Risse im Stein; malt tools/malen/risse.py
+const CRUMBS: Texture2D = preload("res://assets/effects/crumbs.png")  ## ein Loch voller Krümel
+const BREAKS: Dictionary[String, Texture2D] = {"wood": preload("res://assets/effects/notch.png"), "earth": CRUMBS, "sand": CRUMBS, "snow": CRUMBS,
+	"leaves": CRUMBS}  ## so bricht ein Block auf, je nach Material ("sound" in blocks.json); alles andere reißt wie Stein
+const CORNER: float = 0.22  ## so lang sind die Winkel um den angezielten Block, als Teil seiner Kante
 
 var reach: float = 10.0  ## Reichweite ab dem Kopf der Figur
 var attack_damage: float = 2.0  ## Schaden ohne Waffe (player.json); Schwert und Schärfe kommen über die Ausrüstung dazu
@@ -75,13 +80,15 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_inventory = inventory
 	_mining_speed = mining_speed
 	_cursor = MeshInstance3D.new()
-	_cursor.mesh = _create_wirecube_mesh()
+	_cursor.mesh = _create_aim_mesh()
+	var aim := ShaderMaterial.new()
+	aim.shader = load("res://assets/effects/aim.gdshader")
+	_cursor.material_override = aim
 	_cursor.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_cursor.visible = false
 	terrain.add_child(_cursor)
 	var look := ShaderMaterial.new()
 	look.shader = load("res://assets/effects/cracks.gdshader")
-	look.set_shader_parameter("picture", load("res://assets/effects/cracks.png"))
 	_cracks = MeshInstance3D.new()
 	_cracks.mesh = BoxMesh.new()
 	_cracks.material_override = look
@@ -327,10 +334,7 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		_player.stat("mining_speed", _mining_speed, fits) * (1.0 if yields else no_harvest_speed))  # eine Fackel geht mit dem kürzesten Klick weg
 	_set_progress(1.0 if duration <= 0.0 else _mining_progress + delta / duration)
 	if _mining_progress >= CRACKS_FROM and not block.has("model") and not block.has("mesh"):  # Fackel und Gras sind mit einem Schlag weg, und die Risse hingen in der Luft
-		_cracks.position = Vector3(position) + Vector3.ONE * 0.5
-		(_cracks.material_override as ShaderMaterial).set_shader_parameter("progress", _mining_progress)
-		_cracks.visible = true
-		_cracks_left = CRACKS_STAY
+		_break_open(position, block, _mining_progress)
 	if Sounds.ui(Sounds.of_block("hit", block)):  # nicht am Ort des Blocks: Neben zwanzig Leuten bei der Arbeit wäre kein Platz mehr dafür
 		Effects.chips(_cursor.transform * AABB(Vector3.ZERO, Vector3.ONE), _head.global_position, block, 4 if fits else 2)
 	if _mining_progress >= 1.0 and world.is_torch(above) and harvest(above):  # ohne Boden fiele sie um: Sie kommt zuerst mit, der Block im nächsten Bild
@@ -349,6 +353,19 @@ func _mine_step(position: Vector3i, delta: float) -> void:
 		_mine_locked = duration <= 0.0
 		if duration > 0.0 and not block.has("mesh"):  # an einem Grasbüschel wird keine Hacke stumpf
 			_wear_held()
+
+
+## Zeigt, wie weit der Block an dieser Stelle schon aufgebrochen ist. Darin kommt die Farbe dessen hervor, was er hergibt: unter Gras also Erde.
+func _break_open(position: Vector3i, block: Dictionary, progress: float) -> void:
+	var material: String = block.get("sound", "")
+	var inside: Dictionary = Effects.WOOD if material == "wood" else _blocks.get(get_drop(block).get("item", ""), block)
+	var look := _cracks.material_override as ShaderMaterial
+	look.set_shader_parameter("picture", BREAKS.get(material, CRACKS))
+	look.set_shader_parameter("tint", Color(inside.get("color", "#808080")))
+	look.set_shader_parameter("progress", progress)
+	_cracks.position = Vector3(position) + Vector3.ONE * 0.5
+	_cracks.visible = true
+	_cracks_left = CRACKS_STAY
 
 
 ## Geht nicht: Hinweis und Ton. Wer die Maustaste gedrückt hält, hört ihn nur einmal.
@@ -543,22 +560,19 @@ func _in_attack_reach(target: Node3D) -> bool:
 	return not target in _village.landmarks and Combat.ray_distance(target, from, -_camera.global_basis.z) <= attack_reach + from.distance_to(_head.global_position)
 
 
-## Drahtwürfel als Markierung für den anvisierten Block.
-static func _create_wirecube_mesh() -> ArrayMesh:
-	var corners := PackedVector3Array([
-		Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 1), Vector3(0, 0, 1),
-		Vector3(0, 1, 0), Vector3(1, 1, 0), Vector3(1, 1, 1), Vector3(0, 1, 1)])
-	for i: int in corners.size():
-		corners[i] = corners[i] * 1.01 - Vector3.ONE * 0.005  # rundum minimal größer, sonst verschwinden Kanten in der Blockfläche
-	var edges := PackedInt32Array([0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7])
-	var arrays: Array = []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = corners
-	arrays[Mesh.ARRAY_INDEX] = edges
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_LINES, arrays)
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = Color.BLACK
-	mesh.surface_set_material(0, material)
-	return mesh
+## Winkel an den acht Ecken des angezielten Blocks. Wie dick und welche Farbe, macht aim.gdshader.
+static func _create_aim_mesh() -> ArrayMesh:
+	var drawing := SurfaceTool.new()
+	drawing.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for bright: float in [0.0, 1.0]:  # dunkler Rand und heller Strich
+		for i: int in 8:
+			var corner := Vector3(i & 1, i >> 1 & 1, i >> 2)
+			for axis: int in 3:
+				var along := Vector3.ZERO
+				along[axis] = 1.0 - 2.0 * corner[axis]
+				for place: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+					drawing.set_color(Color(bright, 0.0, 0.0))
+					drawing.set_normal(along)
+					drawing.set_uv(place)
+					drawing.add_vertex(corner + along * (CORNER if place.x > 0.0 else 0.0))
+	return drawing.commit()
