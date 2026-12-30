@@ -711,9 +711,9 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 
 | | Eberleute | Falkenleute | Köhlerleute |
 |---|---|---|---|
-| Farbe | Rot | Gelb | Kohlschwarz |
+| Farbe | Rot | Gelb | Glut-Orange |
 | Fahnenzeichen | Eberkopf | Falkenkopf | Meiler mit Flamme |
-| Leute | Fellkragen mit zwei Hauern | Schwingen auf dem Rücken | Lederhaube und Umhang |
+| Leute | Fellkragen mit zwei Hauern | Schwingen auf dem Rücken | Lederhaube und Umhang mit glühendem Saum |
 | Lager, Hütte, Kaserne, Burg | Hauer, Borsten und Fell auf dem Dach | hohe Stangen mit Wimpeln, Schwingen | verkohlte Stämme, qualmende Meiler |
 | Art | kommen früh und kämpfen von nah | Schützen und Türme | lange ruhig, dann Schusswaffen |
 | Was dagegen hilft | Türme und Schützen | Rüstung und schnelle Leute | früh angreifen oder sich rüsten |
@@ -733,8 +733,9 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
   - Köhlerleute 30: 4, 36: 6, 41: 6, 47: 6, 53: 10, 59: 14, 65: 14, 71: 14, 76: 14, 82: 15, 89: 16, 95: 16, 101: 17, 107: 17, 116: 17, 123: 23. Bis Minute 47 Keulen und Speere, ab 53 vier und ab 59 acht Pistolen, ab 82 eine Rakete, ab 89 das erste Maschinengewehr, in Minute 123 fünf davon und vier Raketen.
   - Das Eisen bremst alle drei (aus Erz kommen rund 30 je fünf Minuten, dazu etwas vom Markt), und ein großer Teil davon ersetzt Gefallene. Darum stehen die ersten Schützen
     mit der neuen Waffe weit vorn im Plan: Sonst griffen alle drei von Minute 60 bis 150 mit demselben Trupp an.
-- Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch Lebensbalken und Dreieck (`"color"`): Kohlschwarz wäre dort nachts nicht zu sehen. Das
+- Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch Lebensbalken und Dreieck (`"color"`). Regel: Feinde tragen immer eine warme Farbe, wir Blau. Das frühere Kohlschwarz der Köhlerleute sah aus wie unsere Ritter. Das
   sichere Zeichen für einen Gegner bleibt das hell umrandete Dreieck. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie das Blau des Spielers.
+- Aus der Nähe erkennt man einen Feind auch am Gesicht: gesenkte Brauen, gerader Mund und quer über Nase und Wangen ein Streifen Kriegsbemalung in seiner Farbe. Unsere Leute schauen freundlich.
 - Jedes Volk erkennt man schon am Umriss, auch nachts und aus der Karte. Das Fahnenzeichen steht auf den Fahnen, neben der Begrüßung, auf dem Tuch „Angriff!“ und auf dem Kompass.
   Die Teile sind nur zum Ansehen: Treffen kann man sie nicht, und Werte ändern sie nicht.
 - Der Anführer ist bei allen derselbe, in der Farbe seines Volks und mit der größeren Fassung ihrer Tracht. Stände von früher und Welten ohne Zahl: Eberleute, rot wie bisher.

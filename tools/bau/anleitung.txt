@@ -63,7 +63,9 @@ Seine Fahne auf dem Kompass zeigt, wo es wohnt und wie weit es ist.
   tragen Fell mit zwei Hauern, auf ihren Dächern ragen Hauer auf, größer als ein
   Mann. Die Falkenleute haben Schwingen auf dem Rücken, über ihrem Dorf wehen
   lange Wimpel an hohen Stangen. Die Köhlerleute stecken in Hauben und Umhängen
-  aus Leder, ihre Häuser stützen verkohlte Stämme, und daneben qualmen Meiler.
+  aus Leder mit einem Saum wie Glut, ihre Häuser stützen verkohlte Stämme, und
+  daneben qualmen Meiler. Feinde tragen immer Rot, Gelb oder Orange, deine Leute
+  Blau. Aus der Nähe schauen Feinde grimmig und tragen Kriegsbemalung.
   Ihre Anführer tragen dasselbe eine Nummer größer.
 - NEU: Jedes Volk hat ein eigenes Zeichen auf seinen Fahnen: Eberkopf,
   Falkenkopf oder brennender Meiler. Du siehst es auch, wenn sie sich vorstellen,

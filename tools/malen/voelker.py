@@ -1,9 +1,9 @@
 """Woran man die drei Gegner-Völker erkennt: Aufsteckteile für ihre Leute. Welche Figur welches Teil trägt, steht in data/ai.json unter "nations".
 
 Jedes Volk hat eine eigene Form, die schon als schwarzer Schatten genügt, auch 40 Bildpunkte hoch in der Karte und von jeder Seite:
-  Eberleute    ein U: zwei Hauer steigen aus einem Fellkragen neben dem Kopf auf, über den Rücken läuft ein Borstenkamm
+  Eberleute    ein U: zwei Hauer steigen aus einem Fellkragen neben dem Kopf auf, über den Rücken läuft ein Borstenkamm. Schwer (pelt), schmal für Schützen (roll), klein für die Röcke der Pulverzeit (trim)
   Falkenleute  ein V: zwei Schwingen aus langen Federn hinter den Schultern, zwischen ihnen bleibt der Kopf frei
-  Köhlerleute  ein Zelt: breiter steifer Lederkragen, der ohne Hals in eine Haube übergeht
+  Köhlerleute  ein A: Haube mit First, enger dicker Lederkragen, ein Umhang, der unten weit ausschwingt, die Säume glühen
 Die Teile sitzen an Hals, Schulter und Rücken. Helm, Hut, Krone und Waffe bleiben frei, daran erkennt man Rang und Waffe.
 
 python3 voelker.py [boar falcon charcoal]   malt die Teile nach assets/units/nations/, je Volk ein Bild
@@ -16,14 +16,13 @@ from zimmerei import weich
 
 GRUND = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../.."))
 HALS = 1.2  # so hoch sitzt der Kopf über dem Gelenk des Rumpfs
-KOPF_MASS = 10.0  # der Knoten des Kopfs ist in den Figuren um diesen Faktor verkleinert, seine Flächen sind entsprechend groß
 
 BORSTEN = ["#1b1113", "#38251f", "#5b4033", "#83624a", "#b89471"]
 HAUER = werk(["#6d4f3a", "#b0946f", "#e2cda2", "#f8ecca", "#fffdf0"], gloss=0.22, tight=14, grain=flecken(0.12, 0.03), grain_by=0.14, edge=0.4)
 FEDERFORM = ((0.0, 0.20), (0.10, 0.52), (0.42, 1.0), (0.78, 0.94), (0.92, 0.62), (1.0, 0.12))
 FEDERHELL = ["#5a4132", "#a18463", "#dcc29a", "#f6e6c4", "#fffaea"]
 FEDERDUNKEL = ["#150e12", "#30221f", "#523d31", "#78593f", "#a4855f"]
-RUSS = ["#0c0a10", "#1f191d", "#3b2f2c", "#665148", "#a08672"]
+RUSS = ["#0b0810", "#1a131a", "#2e2325", "#4d3b35", "#7c6251"]
 ASCHE = ["#2c292d", "#5c5755", "#928b85", "#c2bab0", "#ebe4d8"]
 FUTTER = werk(["#54382b", "#7c563f", "#a57b57", "#c9a077", "#e8cda4"], gloss=0.08, grain=flecken(0.30, 0.05), grain_by=0.30, edge=0.5)  # rohes Leder; fängt hell an, denn nach unten malt die Werkbank fast nur den dunkelsten Ton
 
@@ -60,15 +59,6 @@ def rohr(g, linie, radien, stoff, teil, ecke=1, unten=False):
     n = len(linie); r = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(radien)), radien); g.huelle([(i / (n - 1), r[i], r[i], 0.9 * r[i]) for i in range(n)], ecke=ecke, biegen=Bahn(linie), unten=unten); g.form(teil, stoff)
 
 
-def saum(zahl, tief, unten, hoehe, seed, mitte=-0.09):
-    """Verschiebt den Saum einer Hülle: jede zweite Ecke hängt tiefer und steht weiter ab. So franst der Umriss wirklich aus, nicht nur das Bild."""
-    z = np.random.default_rng(seed).uniform(0.5, 1.4, 64)
-    def f(p):
-        w = np.arctan2(p[..., 0], p[..., 2] - mitte); i = np.round((w / np.pi + 1) / 2 * zahl).astype(int) % zahl; k = np.clip(1 - (p[..., 1] - unten) / hoehe, 0, 1); aus = k * np.where(i % 2, 1.0, -0.35) * z[i] * tief
-        s = np.sqrt(p[..., 0] ** 2 + p[..., 2] ** 2) + 1e-9; return p + np.stack([p[..., 0] / s * aus * 0.4, -aus, p[..., 2] / s * aus * 0.4], -1)
-    return f
-
-
 def fallen(hinten, vorn, y0):
     """Ein Kragen hängt hinten tiefer als vorn, und sein Halsausschnitt senkt sich vorn unter das Kinn. y0 = Höhe des Halses. k = -1 macht es rückgängig.
     Unter dem Kinn eine Mulde, damit das Halstuch der Figur frei liegt: Sonst sticht beim Vorbeugen nur dessen Vorderkante heraus, als loses Rechteck."""
@@ -90,35 +80,49 @@ def hauer(g, punkte, dick, s, reif=0.17):
     g.form(common(grow(zahn, 0.022), lambda q: (q - a) @ achse - 0.035), GURT); g.huelle([(-0.055, rm, rm, rm * 0.8), (0.055, rm * 0.97, rm * 0.97, rm * 0.8)], lage=stelle(a, achse)); g.form(strap(grow(zahn, 0.014), a, achse, 0.085, 0.030, 0.008), VOLK)
 
 
-def kamm(g, linie, aus, laengen, dick=0.12, seed=0):
-    """Borstenkamm wie auf dem Rücken eines Ebers: steife Borsten entlang einer Linie, unten dunkel, die Spitzen hell. Jede zweite Reihe steht weiter heraus, das zackt den Umriss."""
-    b = Bahn(linie, aus); n = len(linie); l = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(laengen)), laengen) * (1 + np.where(np.arange(n) % 2, 0.18, -0.18)); hoch = max(laengen); schmal = lambda w: 1 - 0.80 * np.clip(w / hoch, 0, 1)  # nach außen zur Kante hin schmal
-    g.huelle([(i / (n - 1), dick, l[i] / 2, 0.02, 0, l[i] / 2 - 0.05) for i in range(n)], ecke=0, biegen=lambda q: b(np.asarray(q) * np.stack([schmal(q[..., 2]), 1 + 0 * q[..., 1], 1 + 0 * q[..., 2]], -1)), unten=True)
-    z = np.random.default_rng(seed).random((64, 2)); weg = float(np.sqrt((np.diff(b.p, axis=0) ** 2).sum(1)).sum()); lang = lambda t: np.interp(t, np.linspace(0, 1, n), l).astype(F)
-    def feld(p):
-        x, t, w = b.zurueck(p); w = np.clip(w / lang(t), 0, 1); u = t * weg / 0.085 + 0.25 * np.sin(w * 4 + t * 20) + np.sign(x) * 0.25 + 8; i = np.floor(u).astype(int) % 64; h = np.abs(np.sin(np.pi * u)) ** 0.6 * (0.6 + 0.4 * z[i, 0]); fein = 0.5 + 0.5 * np.sin(u * 23 + 3 * np.sin(w * 5))
-        return h * 0.8 + 0.2 * fein, 0.04 + 0.20 * h + 0.12 * fein + 0.16 * z[i, 1] + 0.55 * w ** 1.6
-    def koerper(p): x, t, w = b.zurueck(p); h = lang(t); return np.maximum(np.abs(x) - dick * schmal(w).astype(F), np.maximum(w - h + 0.05, -w - 0.05)) * 0.8
-    g.form(*zotteln(koerper, feld, 0.014, BORSTEN, 0.85))
+def kamm(g, linie, aus, laengen, dick=0.095, seed=0, neigung=0.55):
+    """Borstenkamm wie auf dem Rücken eines Ebers: viele steife Borsten entlang einer Linie, alle zum Schwanz hin gekämmt, unten dunkel, die Spitzen hell. Ungleich lang, das zackt den Umriss fein. An beiden Enden läuft er flach aus."""
+    b = Bahn(linie, aus); n = len(linie); l = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, len(laengen)), laengen); l *= 1 + np.where(np.arange(n) % 2, 0.15, -0.15) * np.random.default_rng(seed + 9).uniform(0.5, 1.5, n); hoch = max(laengen)
+    weg = float(np.sqrt((np.diff(b.p, axis=0) ** 2).sum(1)).sum()); schmal = lambda w: 1 - 0.80 * np.clip(w / hoch, 0, 1)  # nach außen zur Kante hin schmal
+    def lehnt(q): q = np.asarray(q, float); x, t, w = q[..., 0], q[..., 1], q[..., 2]; return b(np.stack([x * schmal(w), t + neigung * np.maximum(w, 0) / weg, w], -1))
+    g.huelle([(i / (n - 1), dick, l[i] / 2, 0.02, 0, l[i] / 2 - 0.05) for i in range(n)], ecke=0, biegen=lehnt, unten=True)
+    z = np.random.default_rng(seed).random((64, 2)).astype(F); lang = lambda t: np.interp(t, np.linspace(0, 1, n), l).astype(F)
+    def lage(p): x, t, w = b.zurueck(p); return x, t - neigung * np.maximum(w, 0) / weg, w
+    def feld(p):  # dicke Büschel, darin feine Borsten
+        x, t, w = lage(p); w = np.clip(w / lang(t), 0, 1); u = t * weg / 0.052 + np.sign(x) * 0.25 + 0.16 * np.sin(w * 3.1 + t * 11) + 8; i = np.floor(u).astype(int) % 64; h = np.abs(np.sin(np.pi * u)) ** 0.7 * (0.55 + 0.45 * z[i, 0]); fein = 0.5 + 0.5 * np.sin(u * 19)
+        return h * 0.85 + 0.15 * fein, 0.02 + 0.16 * h + 0.09 * fein + 0.14 * z[i, 1] + 0.66 * w ** 1.8
+    def koerper(p): x, t, w = lage(p); return np.maximum(np.abs(x) - dick * schmal(w).astype(F), np.maximum(w - lang(t) + 0.05, -w - 0.05)) * 0.7
+    g.form(*zotteln(koerper, feld, 0.012, BORSTEN, 0.90))
 
 
-def boar_pelt(gross=1.0, lang=0.0):
-    """Fellkragen, der die Schultern bedeckt, mit Borstenkamm. Dazu gehört immer ein Paar hauer(). gross: Fassung des Anführers, oben an der Schulter noch voller, sonst stechen seine Arme durch, wenn er zusammensackt."""
-    g = Glied(GELENKE["torso"]); h = HALS; u = h - 0.42 - lang
-    r = [(u, 0.92 * gross, 0.60, 0.55, 0, -0.09), (h - 0.24, 0.96 * gross, 0.63, 0.57, 0, -0.09), (h - 0.06, 0.95 * gross, 0.62, 0.56, 0, -0.09), (h + 0.04, 0.84 * gross, 0.57, 0.50, 0, -0.09), (h + 0.12, 0.66 * gross ** 2, 0.50, 0.40, 0, -0.09), (h + 0.19, 0.51, 0.42, 0.26, 0, -0.08)]
-    haengt, franst = fallen(0.20 + lang * 0.6, 0.17, h), saum(16, 0.085, u, 0.22, 3); g.huelle(r, ecke=5, grat=True, biegen=lambda p: haengt(franst(p))); k = rohrform(r, bogen=True, kappe=0.02, weich=0.05)
-    a, b, c = bueschel(k.halb, 0.15, 0.15, 2.3, 2, 1.25, 0.7, 0.45), bueschel(k.halb, 0.036, 0.09, 3.4, 5, 1.2, 1.0, 0.5), gekaemmt(k.halb, 0.05, 3)
-    def zotten(s, y): (p, q), (m, n), (v, w) = a(s, y), b(s, y), c(s, y); ruecken = np.exp(-((np.abs(s) - k.halb) / 0.30) ** 2); return p * 0.66 + m * 0.22 + v * 0.12, 0.12 + 0.66 * q + 0.16 * n + 0.08 * w - 0.14 * ruecken  # am Rücken dunkler wie beim Tier
-    t, w = zotteln(k, auf(k, zotten), 0.030, BORSTEN, 0.90); lose = lambda p: haengt(p, -1); g.form(lambda p: t(lose(p)) * 0.8, mit(w, grain=(lambda f: lambda p: f(lose(p)))(w.grain))); return g
+def fellkragen(g, breit, tief, unten, seed=3):
+    """Dicker Wulst aus Fell um Hals und Schultern. Er endet auf den Ärmeln: Ihr Rot bleibt auch von oben zu sehen. Unten ist er eingerollt, sonst schaute man in ein dunkles Loch."""
+    h = HALS; u = h - unten; z = -0.03
+    r = [(u, breit - 0.12, tief - 0.14, 0.28, 0, z), (u + 0.35 * unten, breit - 0.015, tief - 0.02, 0.36, 0, z), (h + 0.01, breit, tief, 0.38, 0, z), (h + 0.12, breit - 0.055, tief - 0.02, 0.36, 0, z), (h + 0.20, 0.53, 0.44, 0.28, 0, z)]
+    haengt, franst = fallen(0.10, 0.15, h), saum(18, 0.30 * unten, u + 0.35 * unten, 0.5 * unten, seed, z); g.huelle(r, ecke=4, grat=True, biegen=lambda p: haengt(franst(p))); k = rohrform(r, bogen=True, kappe=0.02, weich=0.05)
+    a, b, c = bueschel(k.halb, 0.15, 0.13, 2.2, seed - 1, 1.25, 0.7, 0.45), bueschel(k.halb, 0.036, 0.09, 3.4, seed + 2, 1.2, 1.0, 0.5), gekaemmt(k.halb, 0.05, seed)
+    def zotten(s, y): (p, q), (m, n), (v, w) = a(s, y), b(s, y), c(s, y); return p * 0.66 + m * 0.22 + v * 0.12, 0.14 + 0.66 * q + 0.16 * n + 0.08 * w
+    t, w = zotteln(k, auf(k, zotten), 0.030, BORSTEN, 0.90); lose = lambda p: haengt(p, -1); g.form(lambda p: t(lose(p)) * 0.8, mit(w, grain=(lambda f: lambda p: f(lose(p)))(w.grain)))
+
+
+def lappen(g, x, breit, unten, schraeg, seed, ab=0.0):
+    """Ein abgerissener Streifen Stoff in der Volksfarbe, hängt unter dem Fell auf dem Rücken: So sieht man das Rot auch von hinten. Er bleibt zwischen den Armen und über den Beinen. ab: so weit liegt er über seinen Nachbarn, in derselben Ebene flimmerten sie."""
+    r = [(unten, breit * 0.94, 0.020, 0.015, x * 1.12, -0.555 - ab), (0.75, breit, 0.022, 0.015, x, -0.500 - ab), (HALS - 0.02, breit * 0.92, 0.022, 0.015, x * 0.92, -0.440 - ab)]
+    reisst = lambda p: p + np.stack([0 * p[..., 0], schraeg * (p[..., 0] - x) * np.clip(1 - (p[..., 1] - unten) / 0.3, 0, 1), 0 * p[..., 0]], -1)
+    t = stueck(g, r, VOLK, lambda k: falten(k, HALS, unten - 0.05, 9, 0.050, 0.04, seed, 1.0), 0.014, ecke=0, oben=False, biegen=reisst); g.huellen[-1].nur = [t]
 
 
 def boar():
-    a = boar_pelt(); b = boar_pelt(1.10, 0.20); h = HALS
-    kamm(a, weich([(0, h + 0.21, -0.40), (0, h + 0.10, -0.55), (0, h - 0.10, -0.68), (0, h - 0.32, -0.75), (0, h - 0.52, -0.78)], 10), (0, 0.6, -0.8), [0.26, 0.40, 0.40, 0.34, 0.22]); kamm(b, weich([(0, h + 0.22, -0.40), (0, h + 0.10, -0.56), (0, h - 0.12, -0.70), (0, h - 0.40, -0.80), (0, h - 0.74, -0.86)], 13), (0, 0.6, -0.8), [0.34, 0.52, 0.52, 0.42, 0.26], 0.14, 4)
-    for s in (-1, 1):
-        hauer(a, [(0.46, h - 0.13, 0.36), (0.74, h - 0.19, 0.46), (0.96, h - 0.02, 0.46), (1.03, h + 0.25, 0.38), (0.96, h + 0.50, 0.29), (0.82, h + 0.67, 0.22)], 0.112, s)
-        hauer(b, [(0.50, h - 0.18, 0.34), (0.84, h - 0.27, 0.44), (1.12, h - 0.06, 0.44), (1.22, h + 0.30, 0.35), (1.14, h + 0.68, 0.24), (0.94, h + 0.95, 0.16)], 0.142, s)
-    return {"boar_pelt": ("torso", a), "boar_lord": ("torso", b)}
+    """Drei Fassungen: schwerer Pelz für alle, die von nah kämpfen, eine schmale Pelzrolle für Schützen (der Köcher bleibt frei) und ein kleiner Besatz auf den Röcken der Pulverzeit. Der Anführer trägt den größten Pelz und die einzigen langen Hauer."""
+    h = HALS; pelz_, rolle, besatz, herr = (Glied(GELENKE["torso"]) for _ in range(4)); d = lambda g, k, dick: [hauer(g, [(0.44, h + 0.04, 0.04), (0.60, h + 0.09, 0.13), (0.745, h + 0.09 + 0.20 * k, 0.17), (0.79, h + 0.09 + 0.50 * k, 0.13), (0.755, h + 0.09 + 0.80 * k, 0.06), (0.69, h + 0.09 + k, 0.01)], dick, s, 0.30) for s in (-1, 1)]
+    fellkragen(pelz_, 0.69, 0.51, 0.27); fellkragen(rolle, 0.60, 0.47, 0.17, 5); fellkragen(besatz, 0.555, 0.455, 0.11, 8); fellkragen(herr, 0.80, 0.56, 0.34, 4)
+    for g, k in ((pelz_, 1.0), (herr, 1.0)):
+        for x, b, u, sch, n, ab in ((-0.245, 0.150, 0.50, 0.5, 31, 0), (0.250, 0.145, 0.42, -0.6, 32, 0), (0.0, 0.160, 0.33, 0.35, 33, 0.03)): lappen(g, x, b, u - 0.10 * (g is herr), sch, n, ab)
+    kamm(pelz_, weich([(0, h + 0.22, -0.36), (0, h + 0.10, -0.50), (0, h - 0.10, -0.57), (0, h - 0.32, -0.55), (0, h - 0.64, -0.545)], 16), (0, 0.6, -0.8), [0.12, 0.25, 0.29, 0.26, 0.19, 0.07])
+    kamm(herr, weich([(0, h + 0.22, -0.40), (0, h + 0.10, -0.55), (0, h - 0.12, -0.63), (0, h - 0.38, -0.60), (0, h - 0.80, -0.585)], 18), (0, 0.6, -0.8), [0.16, 0.36, 0.42, 0.37, 0.26, 0.09], 0.115, 4)
+    d(pelz_, 0.42, 0.100); d(rolle, 0.32, 0.080); d(besatz, 0.22, 0.062)
+    for s in (-1, 1): hauer(herr, [(0.50, h + 0.02, 0.14), (0.76, h - 0.02, 0.26), (0.97, h + 0.14, 0.28), (1.04, h + 0.42, 0.22), (0.98, h + 0.72, 0.14), (0.84, h + 0.95, 0.07)], 0.135, s, 0.22)
+    return {"boar_pelt": {"torso": pelz_}, "boar_roll": {"torso": rolle}, "boar_trim": {"torso": besatz}, "boar_lord": {"torso": herr}}
 
 
 # --- Falkenleute ------------------------------------------------------------------------------------------------------
@@ -152,69 +156,105 @@ def falcon_wings(federn, basis, breit):
 
 
 def falcon():
-    return {"falcon_wings": ("torso", falcon_wings(((21, 1.50), (37, 1.48), (53, 1.32), (70, 1.08)), (0.21, 0.94, -0.50), 0.14)),
-        "falcon_lord": ("torso", falcon_wings(((16, 1.66), (29, 1.77), (43, 1.72), (57, 1.53), (72, 1.27), (87, 0.98)), (0.21, 0.94, -0.53), 0.142))}
+    return {"falcon_wings": {"torso": falcon_wings(((21, 1.50), (37, 1.48), (53, 1.32), (70, 1.08)), (0.21, 0.94, -0.50), 0.14)},
+        "falcon_lord": {"torso": falcon_wings(((16, 1.66), (29, 1.77), (43, 1.72), (57, 1.53), (72, 1.27), (87, 0.98)), (0.21, 0.94, -0.53), 0.142)}}
 
 
 # --- Köhlerleute ------------------------------------------------------------------------------------------------------
 
 def leder(von, bis, seed=0):
-    """Steifes Leder, vom Ruß dunkel, der in Schlieren herunterläuft. Von der Höhe von bis zur Höhe bis liegt immer mehr graue Asche darauf: Sie fällt von oben auf Schultern und Haube, das hält die Form auch bei Nacht lesbar. Asche überall sähe aus wie Stein."""
+    """Vom Ruß fast schwarzes Leder, der Ruß läuft in Schlieren herunter. Von der Höhe von bis zur Höhe bis liegt ein Hauch grauer Asche darauf: Sie fällt von oben auf Schultern und Haube. Mehr Asche, und die Leute sähen grau aus wie Ritter."""
     schlieren = lambda p: noise(p * np.array([1, 0.16, 1], p.dtype), 0.06, 2, seed=seed)
-    return werk(RUSS, second=ASCHE, where=lambda p: 0.62 * stufe(p[:, 1] + 0.26 * noise(p, 0.42, 2, seed=seed + 2) + 0.10 * noise(p, 0.05, 1, seed=seed + 7) - 0.18, von, bis), gloss=0.26, tight=9, grain=schlieren, grain_by=0.20, edge=0.95)
+    return werk(RUSS, second=ASCHE, where=lambda p: 0.26 * stufe(p[:, 1] + 0.26 * noise(p, 0.42, 2, seed=seed + 2) + 0.10 * noise(p, 0.05, 1, seed=seed + 7) - 0.18, von, bis), gloss=0.26, tight=9, grain=schlieren, grain_by=0.16, edge=0.95)
 
 
-def bahnen(k, zahl, tief=0.020):
-    """Ein Körper k = rohrform(…) aus zahl Lederstreifen, von vorn nach hinten wie Schuppen überlappt, an jeder Kante eine Reihe heller Stiche. Gewölbte Streifen mit einer Fuge dazwischen wären eine Daunenjacke. Ergibt (Körper, Stiche)."""
+GLUT = mit(VOLK, edge=0.6, grain=flecken(0.22, 0.05, 4), grain_by=0.16)
+FUNKE = werk(["#b8430c", "#ea7f1d", "#ffb347", "#ffd98a", "#fff3cf"], glow=0.55)  # die heißeste Stelle: ein schmaler heller Rand ganz unten an der Borte
+
+
+def glutborte(k, unten, breit, zahl, zunge=0.08, dick=0.016):
+    """Breite Borte in der Volksfarbe am Saum von k = rohrform(…), oben in Flammenzungen geschnitten, wie die glühende Kante von Kohle. Abwechselnd eine hohe und eine niedrige Zunge. Ergibt (Borte, heller Rand ganz unten)."""
+    b = 2 * k.halb / zahl
+    def rand(s, y): t = s / b + 0.5 + 0.22 * np.sin(np.clip((y - unten - breit) / zunge, 0, 1) * 2.2); i = np.floor(t); return y - unten - breit - zunge * np.where(i % 2, 0.5, 1.0) * (1 - np.abs(2 * (t - i) - 1)) ** 0.9
+    r = auf(k, rand); tief = auf(k, lambda s, y: y - unten - 0.022); return common(grow(k, dick), lambda p: r(p) * 0.7), common(grow(k, dick + 0.004), lambda p: tief(p) * 0.8)
+
+
+def bahnen(k, zahl, tief=0.018):
+    """Ein Körper k = rohrform(…) aus zahl Lederstreifen, von vorn nach hinten wie Schuppen überlappt, an jeder Kante eine Reihe Stiche. Gewoelbte Streifen mit einer Fuge dazwischen wären eine Daunenjacke. Ergibt (Körper, Stiche)."""
     b = 2 * k.halb / zahl; lage = lambda s: (np.abs(s) / b + 0.5) % 1; stich = auf(k, lambda s, y: np.clip(1 - np.abs((1 - lage(s)) * b - 0.045) / 0.012, 0, 1) * ((y * 14) % 1 < 0.60))
-    t = uneven(k, auf(k, lambda s, y: lage(s)), tief); return t, lambda p: t(p) - 0.024 * stich(p) + 0.012
+    t = uneven(k, auf(k, lambda s, y: lage(s)), tief); return t, lambda p: t(p) - 0.022 * stich(p) + 0.012
 
 
-def koehlerkragen(g, h, gross=1.0, lang=0.0, seed=0):
-    """Breiter steifer Kragen aus Lederbahnen, am Saum eine Borte in der Volksfarbe, vorn eine Schließe aus Kupfer. h: Höhe des Halses im Glied."""
-    u = h - 0.50 - lang; r = [(u, 1.10 * gross, 0.76, 0.54, 0, -0.07), (h - 0.26, 1.01 * gross, 0.68, 0.51, 0, -0.07), (h - 0.06, 0.95 * gross, 0.63, 0.50, 0, -0.07), (h + 0.04, 0.84 * gross, 0.57, 0.46, 0, -0.07), (h + 0.12, 0.66 * gross ** 2, 0.50, 0.38, 0, -0.07), (h + 0.19, 0.50, 0.42, 0.26, 0, -0.06)]
-    k = rohrform(r, bogen=True, kappe=0.015, weich=0.05); haengt = fallen(0.06, 0.15, h); welle = lambda p, z=1: p - np.stack([0 * p[..., 0], z * 0.06 * np.clip((h - 0.2 - p[..., 1]) / 0.3, 0, 1) * np.cos(np.arctan2(p[..., 0], p[..., 2] + 0.07) * 6), 0 * p[..., 0]], -1).astype(np.asarray(p).dtype); lose = lambda p: haengt(welle(p, -1), -1)
-    def hohl(p): a = haengt(p, -1); return np.maximum(k(np.stack([a[:, 0], np.maximum(a[:, 1], u + 0.15), a[:, 2]], -1)) + 0.05, a[:, 1] - u - 0.12)  # innen und unten
-    t, s = bahnen(k, 12); g.form(lambda p: np.maximum(t(lose(p)), -hohl(p)) * 0.85, leder(h - 0.14, h + 0.16, seed)); g.form(lambda p: np.maximum(s(lose(p)), -hohl(p)) * 0.85, FADEN); g.form(lambda p: strap(k, (0, u + 0.05, 0), (0, 1, 0), 0.10, 0.022, 0.008)(lose(p)) * 0.85, VOLK); g.huelle(r, ecke=4, grat=True, biegen=lambda p: welle(haengt(p)))
-    g.form(lambda p: np.maximum(hohl(p), u - 0.02 - haengt(p, -1)[:, 1]) * 0.85, FUTTER)  # liegt jemand am Boden, sieht man von unten hinein, und Ruß wäre dort eine schwarze Platte
-    g.form(ball((0, h - 0.17, 0.565), (0.095, 0.095, 0.035)), mit(GOLDEN, labs=GOLDEN.labs * [0.86, 1.0, 1.0] + [0, 0.045, 0.0])); return k
+def schulterkragen(g, gross=1.0, kurz=False, seed=0):
+    """Dicker Lederkragen, liegt wie eine zurückgeschlagene Kapuze um den Hals. Er endet, wo die Arme anfangen: Die Ärmel in der Volksfarbe bleiben auch von oben frei, Arm und Schild schwingen außen.
+    Vorn und hinten hängt er spitz herunter. Breiter stünde er über den Armen ab wie der Hut eines Pilzes. Vorn eine Schließe aus Kupfer.
+    kurz: liegt hinten am Körper an, damit Köcher, Raketen und der Umhang des Ritters darüber bleiben."""
+    h = HALS; o = h + 0.12; b = 0.565 * gross; t, z = (0.435, 0.01) if kurz else (0.50 * gross, -0.03)
+    r = [(h - 0.035, b - 0.075, t - 0.07, 0.30, 0, z), (h + 0.02, b, t, 0.36, 0, z), (h + 0.10, b - 0.005, t - 0.010, 0.36, 0, z), (h + 0.17, b - 0.045, t - 0.045, 0.32, 0, z), (h + 0.215, 0.47, 0.40, 0.25, 0, z)]
+    def haengt(p, k=1): d = np.maximum(o - p[..., 1], 0); m = 1 + (np.where(p[..., 2] < 0, 0.4, 1.15) if kurz else 1.15) * np.clip(1 - np.abs(p[..., 0]) / 0.40, 0, 1); return p - np.stack([0 * d, d * (m if k > 0 else 1 / m) - d, 0 * d], -1).astype(np.asarray(p).dtype)
+    hals = fallen(0.0, 0.15, h); lose = lambda p: haengt(hals(p, -1), -1); k = rohrform(r, bogen=True, kappe=0.015, weich=0.05); u = k.von
+    def hohl(p): a = lose(p); return np.maximum(k(np.stack([a[:, 0], np.maximum(a[:, 1], u + 0.10), a[:, 2]], -1)) + 0.05, a[:, 1] - u - 0.08)  # innen und unten
+    streifen, stiche = bahnen(k, 8); borte_, funke = glutborte(k, u, 0.085, 22, 0.06)
+    for teil, stoff in ((streifen, leder(h - 0.02, h + 0.24, seed)), (stiche, FADEN), (borte_, GLUT), (funke, FUNKE)): g.form(lambda p, teil=teil: np.maximum(teil(lose(p)), -hohl(p)) * 0.7, stoff)
+    g.form(lambda p: np.maximum(hohl(p), u - 0.02 - lose(p)[:, 1]) * 0.7, FUTTER)  # liegt jemand am Boden, sieht man von unten hinein, und Ruß wäre dort eine schwarze Platte
+    g.huelle(r, ecke=3, grat=True, biegen=lambda p: hals(haengt(p)))
+    g.form(ball((0, h - 0.075, t + z + 0.012), (0.085, 0.085, 0.035)), mit(GOLDEN, labs=GOLDEN.labs * [0.86, 1.0, 1.0] + [0, 0.045, 0.0]))
 
 
-def charcoal_hood():
-    """Kragen und Haube in einem, am Kopf: für alle, die nur eine Mütze tragen."""
-    g = Glied(GELENKE["head"]); koehlerkragen(g, 0.0); l = stelle((0, 0, 0), (0, 0, 1), (0, 1, 0)); m = l[0].astype(F); y = 0.475  # die Haube läuft von hinten nach vorn: y ist hier die Tiefe
-    aussen = [(-0.68, 0.22, 0.24, 0.17, 0, y), (-0.62, 0.38, 0.42, 0.26, 0, y - 0.01), (-0.46, 0.51, 0.55, 0.30, 0, y), (-0.12, 0.545, 0.60, 0.30, 0, y + 0.01), (0.28, 0.545, 0.60, 0.29, 0, y + 0.01)]; lippe = [(0.35, 0.565, 0.625, 0.30, 0, y + 0.01), (0.42, 0.555, 0.615, 0.29, 0, y + 0.01), (0.46, 0.515, 0.570, 0.27, 0, y + 0.01)]; innen = [(0.43, 0.470, 0.520, 0.24, 0, y), (0.20, 0.34, 0.36, 0.16, 0, y - 0.03)]
-    def schirm(p, k=1): u = np.clip((p[..., 2] - 0.25) / 0.20, 0, 1); v = np.clip((p[..., 1] - 0.55) / 0.45, 0, 1); return p + (k * np.stack([0 * u, -0.05 * u * v, 0.13 * u * v], -1)).astype(p.dtype)  # über der Stirn vorgezogen
-    k = rohrform(aussen + lippe, kappe=0.02, weich=0.05); loch = rohrform([(-0.1, 0.44, 0.49, 0.22, 0, y), (0.34, 0.45, 0.50, 0.22, 0, y), (0.44, 0.50, 0.56, 0.26, 0, y), (0.60, 0.54, 0.60, 0.28, 0, y)]); lok = lambda p: (schirm(p.astype(F), -1) @ m).astype(F)
-    fuge = lambda p: np.where(p[:, 1] < 0.32, np.minimum(np.abs(p[:, 0]), np.abs(np.abs(p[:, 0]) - 0.40 + 0.10 * p[:, 2])), 9.0); kern = cut(k, loch); haube = g.form(lambda p: uneven(kern, lambda a: 1 - 0.9 * np.exp(-(fuge(a @ m.T) / 0.016) ** 2), 0.012)(lok(p)) * 0.85, leder(0.35, 1.05, 5))
-    naht_ = g.form(lambda p: (lambda a: kern(a) - 0.012 * (np.abs(fuge(schirm(p.astype(F), -1)) - 0.038) < 0.010) * ((a[:, 1] * 14) % 1 < 0.6) + 0.004)(lok(p)) * 0.85, FADEN); rand = g.form(lambda p: strap(k, (0, 0.375, 0), (0, 1, 0), 0.10, 0.020, 0.008)(lok(p)) * 0.85, HARTLEDER)
-    r = g.huelle(aussen + lippe + innen, lage=l, oben=False, unten=True, nur=[haube, naht_, rand], ecke=2); r.V = schirm(r.V); return g
+def rueckenbahn(g, unten=0.17, gross=1.0, borte_=0.19, seed=0):
+    """Der Umhang auf dem Rücken: glatt, bleibt zwischen den Armen und endet über den Beinen, sonst stechen beide beim Gehen hindurch. Erst unterhalb der Hände schwingt er weit aus, wie ein Zelt, und legt sich um die Hüfte. Unten ein breites Band Glut."""
+    h = HALS; r = [(unten, 0.600 * gross, 0.030, 0.02, 0, -0.590), (0.33, 0.480 * gross, 0.034, 0.02, 0, -0.540), (0.52, 0.405, 0.034, 0.02, 0, -0.500), (0.80, 0.392, 0.034, 0.02, 0, -0.455), (h + 0.02, 0.375, 0.034, 0.02, 0, -0.410)]
+    k = rohrform(r, kappe=0.01); woelbt = lambda p, k_=1: p - k_ * np.stack([0 * p[..., 0], 0 * p[..., 0], 0.055 * np.clip(1 - (p[..., 0] / 0.45) ** 2, 0, 1) - 0.75 * np.maximum(np.abs(p[..., 0]) - 0.36, 0)], -1).astype(np.asarray(p).dtype); lose = lambda p: woelbt(p, -1)
+    wurf = falten(k.halb, h + 0.05, unten, 8, 0.090, 0.03, seed + 21, 1.0); t = uneven(k, auf(k, wurf), 0.017); g.form(lambda p: t(lose(p)) * 0.9, leder(h - 0.25, h + 0.25, seed))
+    for b, stoff in zip(glutborte(k, unten, borte_, 10, 0.11), (GLUT, FUNKE)): g.form(lambda p, b=b: b(lose(p)) * 0.9, stoff)
+    innen = auf(k, lambda s, y: np.abs(s) - k.halb / 2); g.form(lambda p: np.maximum(grow(k, 0.010)(lose(p)), innen(lose(p))) * 0.9, FUTTER)
+    q = g.huelle(r, ecke=0, grat=True, biegen=woelbt, oben=False); q.nur = g.teile[-4:]
 
 
-def charcoal_cape(gross=1.0, lang=0.0, lehne=False):
-    """Nur der Kragen, am Rumpf: für Helm, Hut und Krone. lehne: Der Anführer trägt ihn hinten hochgestellt bis über die Ohren."""
-    g = Glied(GELENKE["torso"]); koehlerkragen(g, HALS, gross, lang, 9)
-    if lehne:
-        h = HALS; linie = weich([(0.60, h - 0.02, 0.10), (0.63, h + 0.02, -0.22), (0.42, h + 0.05, -0.60), (0, h + 0.07, -0.70), (-0.42, h + 0.05, -0.60), (-0.63, h + 0.02, -0.22), (-0.60, h - 0.02, 0.10)], 14); b = Bahn(linie, (0, 1, 0)); hoch = lambda t: np.interp(t, np.linspace(0, 1, 7), [0.16, 0.40, 0.54, 0.58, 0.54, 0.40, 0.16])
-        aus = lambda q: b(np.asarray(q) + np.stack([0.16 * q[..., 2], 0 * q[..., 0], 0 * q[..., 0]], -1)); g.huelle([(i / 14, 0.032, hoch(i / 14) / 2 + 0.05, 0.01, 0, hoch(i / 14) / 2 - 0.05) for i in range(15)], ecke=0, biegen=aus, unten=True)  # nach oben etwas nach außen gestellt
-        def lehne_(p): x, t, w = b.zurueck(p); return x - 0.16 * w, t, w, hoch(t).astype(F)
-        ende = lambda p: p[:, 2] - 0.10  # vorn ist Schluss: Bahn verlängert jede Linie ins Unendliche, das malte zwei dunkle Streifen auf die Brust
-        def platte(p): x, t, w, o = lehne_(p); return np.maximum(np.maximum(np.abs(x) - 0.030, ende(p)), np.maximum(w - o, -w - 0.06)) * 0.8 - 0.004
-        naht_ = lambda t: np.abs((t * 8 + 0.5) % 1 - 0.5) * 0.27; g.form(lambda p: platte(p) + 0.010 * np.exp(-(naht_(lehne_(p)[1]) / 0.014) ** 2), leder(h + 0.05, h + 0.75, 3)); g.form(lambda p: (lambda x, t, w, o: np.maximum(np.maximum(np.abs(x) - 0.044, ende(p)), np.abs(w - o + 0.045) - 0.045) * 0.8)(*lehne_(p)), VOLK)
-    return g
+def charcoal_cape(gross=1.0, unten=0.17):
+    """Kragen und Umhang am Rumpf, für alle."""
+    g = Glied(GELENKE["torso"]); schulterkragen(g, gross, seed=9); rueckenbahn(g, unten, gross, seed=3); return g
 
 
-def charcoal(): return {"charcoal_hood": ("head", charcoal_hood()), "charcoal_cape": ("torso", charcoal_cape()), "charcoal_lord": ("torso", charcoal_cape(1.10, 0.18, True))}
+def haube():
+    """Haube am Kopf, für alle, die nur eine Mütze oder Haare tragen: oben ein First wie ein Zelt, um das Gesicht und den First entlang glüht die Volksfarbe."""
+    g = Glied(GELENKE["head"]); l = stelle((0, 0, 0), (0, 0, 1), (0, 1, 0)); m = l[0].astype(F); y = 0.455  # sie läuft von hinten nach vorn: y ist hier die Tiefe, z die Höhe
+    aussen = [(-0.64, 0.20, 0.25, 0.16, 0, y - 0.02), (-0.58, 0.36, 0.42, 0.24, 0, y - 0.02), (-0.42, 0.49, 0.54, 0.28, 0, y), (-0.10, 0.530, 0.585, 0.27, 0, y + 0.01), (0.28, 0.530, 0.585, 0.26, 0, y + 0.01)]
+    lippe = [(0.35, 0.550, 0.610, 0.27, 0, y + 0.01), (0.42, 0.540, 0.600, 0.26, 0, y + 0.01), (0.46, 0.500, 0.555, 0.24, 0, y + 0.01)]; innen = [(0.43, 0.460, 0.510, 0.22, 0, y), (0.20, 0.34, 0.36, 0.16, 0, y - 0.03)]
+    def first(p, k=1): x, t, z = p[..., 0], p[..., 1], p[..., 2]; hoch = stufe(z, 0.45, 1.0); vor = np.clip((t - 0.25) / 0.20, 0, 1); return p + (k * np.stack([0 * x, 0.12 * vor * hoch, 0.17 * hoch * np.clip(1 - np.abs(x) / 0.46, 0, 1) * np.clip((t + 0.70) / 0.5, 0, 1)], -1)).astype(p.dtype)
+    k = rohrform(aussen + lippe, kappe=0.02, weich=0.05); loch = rohrform([(-0.1, 0.43, 0.48, 0.22, 0, y), (0.34, 0.44, 0.49, 0.22, 0, y), (0.44, 0.49, 0.55, 0.26, 0, y), (0.60, 0.53, 0.59, 0.28, 0, y)]); kern = cut(k, loch); lok = lambda p: first((p @ m).astype(F), -1)
+    fuge = lambda a: np.where(a[:, 2] > 0.3, np.abs(np.abs(a[:, 0]) - 0.30 + 0.05 * a[:, 1]), 9.0)  # eine Naht auf jeder Dachseite
+    teile = [g.form(lambda p: uneven(kern, lambda a: 1 - 0.9 * np.exp(-(fuge(a) / 0.014) ** 2), 0.012)(lok(p)) * 0.85, leder(0.45, 1.20, 5))]
+    teile.append(g.form(lambda p: (lambda a: np.maximum(kern(a) - 0.008, 0.7 * np.maximum(np.abs(fuge(a) - 0.034) - 0.007, 0.05 * (np.abs((a[:, 1] * 13) % 1 - 0.3) - 0.3))))(lok(p)) * 0.85, FADEN))
+    teile.append(g.form(lambda p: strap(k, (0, 0.370, 0), (0, 1, 0), 0.150, 0.020, 0.008)(lok(p)) * 0.85, GLUT)); zack = lambda t: 0.125 + 0.050 * np.abs(((t * 3.1) % 1) * 2 - 1)
+    teile.append(g.form(lambda p: (lambda a: np.maximum(np.maximum(kern(a) - 0.016, np.abs(a[:, 0]) - zack(a[:, 1] - a[:, 2])), np.maximum(np.where(a[:, 1] < -0.3, -0.05, 0.55) - a[:, 2], a[:, 1] - 0.34)) * 0.8)(lok(p)), GLUT))  # über den First und hinten hinunter bis in den Nacken
+    g.huelle(aussen + lippe + innen, lage=l, oben=False, unten=True, nur=teile, ecke=2, grat=True, biegen=first); return g
+
+
+def charcoal_lord():
+    """Der Anführer trägt den Umhang länger und breiter und den Kragen hinten hochgestellt bis über die Ohren."""
+    g = charcoal_cape(1.12, 0.13); h = HALS; linie = weich([(0.60, h - 0.02, 0.10), (0.63, h + 0.02, -0.22), (0.42, h + 0.05, -0.50), (0, h + 0.07, -0.58), (-0.42, h + 0.05, -0.50), (-0.63, h + 0.02, -0.22), (-0.60, h - 0.02, 0.10)], 14); b = Bahn(linie, (0, 1, 0)); hoch = lambda t: np.interp(t, np.linspace(0, 1, 7), [0.16, 0.40, 0.54, 0.58, 0.54, 0.40, 0.16])
+    aus = lambda q: b(np.asarray(q) + np.stack([0.16 * q[..., 2], 0 * q[..., 0], 0 * q[..., 0]], -1)); g.huelle([(i / 14, 0.032, hoch(i / 14) / 2 + 0.05, 0.01, 0, hoch(i / 14) / 2 - 0.05) for i in range(15)], ecke=0, biegen=aus, unten=True)  # nach oben etwas nach außen gestellt
+    def lehne(p): x, t, w = b.zurueck(p); return x - 0.16 * w, t, w, hoch(t).astype(F)
+    ende = lambda p: p[:, 2] - 0.10  # vorn ist Schluss: Bahn verlängert jede Linie ins Unendliche, das malte zwei dunkle Streifen auf die Brust
+    def platte(p): x, t, w, o = lehne(p); return np.maximum(np.maximum(np.abs(x) - 0.030, ende(p)), np.maximum(w - o, -w - 0.06)) * 0.8 - 0.004
+    naht_ = lambda t: np.abs((t * 8 + 0.5) % 1 - 0.5) * 0.27; g.form(lambda p: platte(p) + 0.010 * np.exp(-(naht_(lehne(p)[1]) / 0.014) ** 2), leder(h + 0.05, h + 0.75, 3)); g.form(lambda p: (lambda x, t, w, o: np.maximum(np.maximum(np.abs(x) - 0.044, ende(p)), np.abs(w - o + 0.065) - 0.065) * 0.8)(*lehne(p)), GLUT); return g
+
+
+def charcoal():
+    umhang_ = charcoal_cape(); kurz = Glied(GELENKE["torso"]); schulterkragen(kurz, 0.97, True, 5)
+    return {"charcoal_hood": {"torso": umhang_, "head": haube()}, "charcoal_cape": {"torso": umhang_}, "charcoal_collar": {"torso": kurz}, "charcoal_lord": {"torso": charcoal_lord()}}
 
 
 # --- Speichern und Ansehen ----------------------------------------------------------------------------------------------
 
 def speichern(ziel, volk, teile, blatt_, netz):
-    """Je Teil eine Datei, alle zeigen auf dasselbe Bild. Der Knoten heißt wie das Gelenk, an dem das Teil hängt."""
+    """Je Teil eine Datei, alle zeigen auf dasselbe Bild. Jeder Knoten darin heißt wie das Gelenk, an dem er hängt (die Haube am Kopf, ihr Umhang am Rumpf)."""
     os.makedirs(ziel, exist_ok=True)
-    for name, (gelenk, _) in teile.items():
-        j = {"asset": {"version": "2.0", "generator": "voelker.py"}, "scene": 0, "scenes": [{"name": name, "nodes": [0]}], "nodes": [{"name": gelenk, "mesh": 0}], "meshes": [], "accessors": [], "bufferViews": [], **_stoff(volk)}
-        daten = bytearray(); j["meshes"].append({"name": name, "primitives": [_netz(j, daten, netz[name], KOPF_MASS if gelenk == "head" else 1.0)]}); _glb(os.path.join(ziel, name + ".glb"), j, bytes(daten))
+    for name, glieder in teile.items():
+        j = {"asset": {"version": "2.0", "generator": "voelker.py"}, "scene": 0, "scenes": [{"name": name, "nodes": [*range(len(glieder))]}], "nodes": [], "meshes": [], "accessors": [], "bufferViews": [], **_stoff(volk)}; daten = bytearray()
+        for i, (gelenk, g) in enumerate(glieder.items()): j["nodes"].append({"name": gelenk, "mesh": i}); j["meshes"].append({"name": f"{name}-{gelenk}", "primitives": [_netz(j, daten, netz[g], KOPF_MASS if gelenk == "head" else 1.0)]})
+        _glb(os.path.join(ziel, name + ".glb"), j, bytes(daten))
     _bild(ziel, volk, blatt_)
 
 
@@ -222,6 +262,6 @@ if __name__ == "__main__":
     probe = "--probe" in sys.argv; wahl = [a for a in sys.argv[1:] if not a.startswith("-")]
     for mach in (boar, falcon, charcoal):
         if wahl and mach.__name__ not in wahl: continue
-        t = time.time(); print(mach.__name__, flush=True); teile = mach(); blatt_, netz = bauen({n: g for n, (_, g) in teile.items()}, BLATT // (2 if probe else 1), 1 if probe else 2)
-        for n in teile: print(f"  {n}: {len(netz[n][3])} Dreiecke")
+        t = time.time(); print(mach.__name__, flush=True); teile = mach(); blatt_, netz = bauen({g: g for glieder in teile.values() for g in glieder.values()}, BLATT // (2 if probe else 1), 1 if probe else 2)
+        for n, glieder in teile.items(): print(f"  {n}: {sum(len(netz[g][3]) for g in glieder.values())} Dreiecke")
         speichern(os.path.join(PROBE, "voelker") if probe else os.path.join(GRUND, "assets/units/nations"), mach.__name__, teile, blatt_, netz); print(f"  {time.time() - t:.0f} s", flush=True)

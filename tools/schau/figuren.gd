@@ -4,6 +4,9 @@ class Driver extends "res://_schau/helfer.gd":
 	## Nur einzelne Blicke: BLICKE="1 7" tools/schauen.sh <name> tools/schau/figuren.gd. Misst dazu, wie viel dunkler eine Figur im Schatten ist.
 	## ATELIER="gatherer mage*": nur Licht und Himmel der Welt, kein Gelände, in Sekunden fertig (zum Nachbessern). Jede genannte Figur groß aus vier
 	## Richtungen, dazu alle blau und rot in einer Reihe. Klassen haben überall ein * hinter dem Namen, weil „archer“ Einheit und Klasse ist.
+	## Dazu VOLK=charcoal: dieselben Leute mit Farbe und Zeichen dieses Volks, bei mehreren (VOLK="boar falcon charcoal") alle nacheinander, der Name steht
+	## dann vor dem Bild. Von hinten, von oben und im Getümmel (e, f, g) sieht man, was durch was sticht.
+	## NAH=0 lässt die großen Einzelbilder weg.
 	const SUN_SIDE := Vector3(0.32, 0.0, 0.56)
 	var _w: Node
 	var _cam: Camera3D
@@ -63,25 +66,48 @@ class Driver extends "res://_schau/helfer.gd":
 		for part: String in ["Sun", "WorldEnvironment"]: var node: Node = world.get_node(part); node.owner = null; world.remove_child(node); add_child(node)
 		($Sun as DirectionalLight3D).shadow_enabled = true; world.free(); var daylight := Daylight.new(); add_child(daylight); daylight.setup(GameData.load_json(GameData.DAYLIGHT_PATH), $Sun, ($WorldEnvironment as WorldEnvironment).environment, 0.0); daylight.hold(0.35); get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 		var ground := CSGBox3D.new(); ground.size = Vector3(200, 1, 200); ground.position.y = -0.5; var grass := StandardMaterial3D.new(); grass.albedo_color = Color("#5c9440"); ground.material = grass; add_child(ground)
+		_cam = Camera3D.new(); add_child(_cam); _cam.current = true
+		var folks: PackedStringArray = OS.get_environment("VOLK").split(" ")
+		for folk: String in folks: await _parade(ids, folk, folk + "_" if folks.size() > 1 else "")
+		get_tree().quit(0)
+	## Eine Truppe aus allen Blicken. folk: Volk aus ai.json, leer = wir. file: steht vor den Namen der Bilder.
+	func _parade(ids: PackedStringArray, folk: String, file: String) -> void:
 		var units: Dictionary = GameData.load_json(GameData.UNITS_PATH); var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]
 		var colors: Array[Color] = [Color.html(String(GameData.load_json(GameData.PLAYER_PATH)["cloth"])), Color.html(String(GameData.load_game(GameData.AI_PATH)["cloth"]))]
+		var nation: Dictionary = GameData.load_json(GameData.AI_PATH)["nations"].get(folk, {}); var people: Dictionary = nation.get("people", {})
+		if not nation.is_empty(): colors = [Color.html(String(nation["cloth"])), colors[0]]; ids = PackedStringArray(Array(ids).filter(func(id: String) -> bool: return not id.ends_with("*")))  # Klassen gibt es nur bei uns
 		var shown: Array[Node3D] = []; var stand := func(id: String, color: Color, at: Vector3, turn: float, move: String, second: float) -> void:
 			var data: Dictionary = classes[id.trim_suffix("*")] if id.ends_with("*") else units[id]
-			var figure: Figure = Figure.create(String(data["model"]), float(data.get("height", 1.7 if units.has(id) else Player.BODY_HEIGHT)), color); add_child(figure); shown.append(figure)
+			var figure: Figure = Figure.create(String(data["model"]), float(data.get("height", 1.7 if units.has(id) else Player.BODY_HEIGHT)), color, people.get(id, people.get("default", "")) if color == colors[0] else ""); add_child(figure); shown.append(figure)
 			figure.hold(String(data.get("weapon", "")), data.has("ranged") or id.ends_with("*")); figure.position = at; figure.rotation.y = turn
 			figure.play(move if move != "" else Figure.animation_for(false, false, false, figure.is_armed())); figure._animations.seek(second, true); figure._animations.pause()
-		_cam = Camera3D.new(); add_child(_cam); _cam.current = true
-		for id: String in ids:
+		_cam.fov = 26.0
+		for id: String in ids if OS.get_environment("NAH") != "0" else PackedStringArray():
 			for pose: Array in [[-1.95, PI - 0.5, "", 0.0], [-0.65, PI, "", 0.0], [0.65, 0.55, "walk", 0.12], [1.95, PI - 0.5, "holding-right-shoot" if units.get(id, {}).has("ranged") else "attack-melee-right", 0.20]]: stand.call(id, colors[0], Vector3(pose[0], 0, 0), pose[1], pose[2], pose[3])
-			_cam.fov = 26.0; _cam.look_at_from_position(Vector3(0, 1.25, 6.6), Vector3(0, 1.12, 0)); await _f(4); await _shot("a_" + id.replace("*", "_klasse"))
+			_cam.look_at_from_position(Vector3(0, 1.25, 6.6), Vector3(0, 1.12, 0)); await _f(4); await _shot(file + "a_" + id.replace("*", "_klasse"))
 			for node: Node3D in shown: node.queue_free()
 			shown.clear(); await _f(2)
+		var back: float = maxf(6.5, (ids.size() * 1.25 + 1.0) * 2.17 * get_viewport().size.y / get_viewport().size.x)  # so weit weg passt die Reihe bei 26 Grad gerade ins Bild
 		for row: int in 2:
 			for i: int in ids.size(): stand.call(ids[i], colors[row], Vector3((i - (ids.size() - 1) / 2.0) * 1.25 + row * 0.5, 0, -row * 2.4), PI - 0.35, "", 0.0)
-		_cam.look_at_from_position(Vector3(0, 2.2, 3.5 + 2.6 * maxf(3.0, ids.size() * 0.75)), Vector3(0, 0.95, -0.6)); await _f(4); await _shot("b_reihe")
-		_cam.fov = 75.0; _cam.look_at_from_position(Vector3(0, 2.4, 8.0), Vector3(0, 1.0, -1.0)); await _f(4); await _shot("c_spiel")
-		_cam.look_at_from_position(Vector3(0, 0, -1.0) + MapView.camera_offset(55.0, 18.0), Vector3(0, 0, -1.0)); await _f(4); await _shot("d_karte")
-		get_tree().quit(0)
+		_cam.look_at_from_position(Vector3(0, 2.2, back + 0.6), Vector3(0, 0.95, -0.6)); await _f(4); await _shot(file + "b_reihe")
+		_cam.fov = 75.0; _cam.look_at_from_position(Vector3(0, 2.4, 8.0), Vector3(0, 1.0, -1.0)); await _f(4); await _shot(file + "c_spiel")
+		_cam.look_at_from_position(Vector3(0, 0, -1.0) + MapView.camera_offset(55.0, 18.0), Vector3(0, 0, -1.0)); await _f(4); await _shot(file + "d_karte")
+		for node: Node3D in shown: node.queue_free()
+		shown.clear(); await _f(2); _cam.fov = 26.0
+		for i: int in ids.size(): stand.call(ids[i], colors[0], Vector3((i - (ids.size() - 1) / 2.0) * 1.25, 0, 0), 0.35, "", 0.0)
+		_cam.look_at_from_position(Vector3(0, 2.2, back), Vector3(0, 0.95, 0)); await _f(4); await _shot(file + "e_hinten")
+		_cam.look_at_from_position(Vector3(0, back * 0.95, back * 0.32), Vector3(0, 0.95, 0)); await _f(4); await _shot(file + "f_oben")
+		for node: Node3D in shown: node.queue_free()
+		shown.clear(); await _f(2)
+		for i: int in ids.size():  # im Getümmel: die vorderen gehen, die hinteren schlagen oder schießen, gegenüber stehen unsere
+			var rank: int = i / 4; var hits: String = "holding-right-shoot" if units.get(ids[i], {}).has("ranged") else "attack-melee-right"
+			stand.call(ids[i], colors[0], Vector3((i % 4 - 1.5) * 1.15 + rank * 0.35, 0, -rank * 1.5), 0.15 - 0.1 * (i % 4), "walk" if (i + rank) % 2 == 0 else hits, 0.08 + 0.13 * (i % 4))
+			stand.call(ids[ids.size() - 1 - i], colors[1], Vector3((i % 4 - 1.5) * 1.3, 0, -6.2 - rank * 1.4), PI, "walk" if i % 3 == 0 else hits, 0.16)
+		_cam.fov = 75.0; _cam.look_at_from_position(Vector3(0.1, 1.75, 2.3), Vector3(0, 1.15, -3.0)); await _f(4); await _shot(file + "g_kampf")
+		_cam.look_at_from_position(Vector3(0.3, 6.0, 3.2), Vector3(0.2, 0.6, -2.6)); await _f(4); await _shot(file + "h_kampf_oben")
+		for node: Node3D in shown: node.queue_free()
+		await _f(2)
 	func run() -> void:
 		if OS.get_environment("ATELIER") != "":
 			await _f(3); await _atelier(OS.get_environment("ATELIER").split(" ")); return

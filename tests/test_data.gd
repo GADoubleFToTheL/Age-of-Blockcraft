@@ -577,9 +577,10 @@ func test_ai_data() -> void:
 		assert_float(Color.html(ai["color"]).get_luminance()).override_failure_message("'%s': Im Balken sähe man nicht, wie viel Leben noch da ist" % id) \
 			.is_between(0.35, 0.85)  # sein Grund ist fast schwarz, sein Rand fast weiß
 		var mine: Color = Color.html(ai["cloth"])
-		for other: Color in cloths:  # auf einen Blick muss man sehen, wer da kommt
+		assert_bool(mine.h < 0.17 and mine.s > 0.6 and mine.v > 0.7).override_failure_message("'%s': Feinde tragen eine leuchtend warme Farbe, Blau sind wir" % id).is_true()
+		for other: Color in cloths:  # auf einen Blick muss man sehen, wer da kommt. Fremde Völker dürfen sich näher sein: In einem Spiel gibt es immer nur eins
 			assert_float(absf(mine.r - other.r) + absf(mine.g - other.g) + absf(mine.b - other.b)) \
-				.override_failure_message("'%s' sieht aus wie %s" % [id, cloths[other]]).is_greater(0.5)
+				.override_failure_message("'%s' sieht aus wie %s" % [id, cloths[other]]).is_greater(0.2 if cloths[other].begins_with("'") else 0.5)
 		cloths[mine] = "'%s'" % id
 	GameSession.nation = GameSession.DEFAULT_NATION
 

@@ -3,7 +3,7 @@ Die Häuser selbst bleiben, wie sie sind (haeuser.py). Welches Haus welches Teil
 
   Eberleute    zwei große Hauer, ein U über dem Dach, dazu Borstenkämme und Fell. Zwischen den Hauern hängt das Tuch mit dem Eberkopf
   Falkenleute  hohe Stangen mit langen Wimpeln, am First Fächer aus gebänderten Federn. Fahne mit dem Falkenkopf
-  Köhlerleute  verkohlte Stämme, oben gekreuzt wie ein A, dazu qualmende Meiler. Fahne mit dem brennenden Meiler
+  Köhlerleute  verkohlte Stämme, oben gekreuzt wie ein A, dazu qualmende Meiler. Fahne mit dem brennenden Meiler: Ruß auf Glut
 
 Unter 1,9 Blöcken bleibt der Platz rund ums Haus frei, denn dort arbeiten Leute. Nur der Meiler steht daneben, in der Ecke, in der niemand arbeitet.
 Das Bild ist das der Häuser (assets/buildings/haeuser.png).
@@ -14,7 +14,7 @@ python3 voelkerhaeuser.py boar_hut boar    nur dieses Teil und dieses Zeichen
 from haeuser import *
 
 GRUND = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../..")); ZIEL = os.path.join(GRUND, "assets/buildings/nations")
-HELL, DUNKEL, GLUTROT = (1.0, 0.95, 0.82), (0.036, 0.022, 0.026), (1.0, 0.28, 0.03)
+HELL, DUNKEL = (1.0, 0.95, 0.82), (0.036, 0.022, 0.026)
 # Farben der Ecken: Das Spiel nimmt sie als Licht mit dem Bild mal. 0,2 ist also halb so hell, 0,05 ein Viertel. Über 1 geht nichts, Helles braucht ein helles Feld
 KOHLE = v3(0.15, 0.15, 0.22)  # verkohlte Rinde
 ERDE, ASCHE = v3(0.115, 0.085, 0.10), v3(0.46, 0.50, 0.72)  # Erde über dem Meiler, oben liegt helle Asche. Beides auf dem Feld „putz“
@@ -37,8 +37,8 @@ FALKE = [(DUNKEL, [rundum((-0.18, 0.14), [(0.30, -0.52), (0.44, -0.24), (0.52, 0
     rundum((0.64, 0.18), [(0.40, -0.08), (0.62, -0.10), (0.72, -0.44), (0.94, -0.22), (1.02, 0.04), (0.93, 0.30), (0.72, 0.47), (0.40, 0.55)])]),
     (HELL, [rundum((0.78, 0.10), [(0.49, 0.01), (0.66, 0.01), (0.77, -0.10), (0.78, -0.29), (0.88, -0.15), (0.92, 0.05), (0.84, 0.25), (0.68, 0.38), (0.50, 0.43)]), scheibe(0.12, 0.38, 0.175)] + band([(-0.10, 0.02), (-0.40, -0.02), (-0.56, -0.24), (-0.50, -0.52)], [0.05, 0.17, 0.20, 0.03])),
     (DUNKEL, [scheibe(0.14, 0.36, 0.095), [(-0.16, 0.66), (-0.14, 0.52), (0.34, 0.36), (0.38, 0.52)]])]  # die Braue liegt schräg über dem Auge, sonst schaut er freundlich
-MEILER = [(HELL, [t for x in (-0.80, -0.41, 0.41, 0.80) for t in band([(x, -0.80), (x * 0.99, -0.40), (x * 0.78, 0.0), (x * 0.30, 0.30)], [0.31, 0.32, 0.27, 0.15])] + band([(0, -0.36), (0, -0.10), (0, 0.10), (0, 0.30)], [0.30, 0.30, 0.24, 0.16]) + [[(-1.02, -1.02), (1.02, -1.02), (1.02, -0.86), (-1.02, -0.86)]]),
-    (GLUTROT, [rundum((0.02, 0.56), [(-0.24, 0.35), (0.22, 0.35), (0.38, 0.52), (0.40, 0.74), (0.30, 0.98), (0.20, 0.76), (0.12, 0.98), (-0.08, 1.18), (-0.10, 0.92), (-0.28, 0.78), (-0.38, 0.56)]), [(-0.17, -0.80), (0.17, -0.80), (0.17, -0.58), (0.0, -0.42), (-0.17, -0.58)]])]
+MEILER = [(DUNKEL, [t for x in (-0.80, -0.41, 0.41, 0.80) for t in band([(x, -0.80), (x * 0.99, -0.40), (x * 0.78, 0.0), (x * 0.30, 0.30)], [0.31, 0.32, 0.27, 0.15])] + band([(0, -0.36), (0, -0.10), (0, 0.10), (0, 0.30)], [0.30, 0.30, 0.24, 0.16]) + [[(-1.02, -1.02), (1.02, -1.02), (1.02, -0.86), (-1.02, -0.86)]]),
+    (HELL, [rundum((0.02, 0.56), [(-0.24, 0.35), (0.22, 0.35), (0.38, 0.52), (0.40, 0.74), (0.30, 0.98), (0.20, 0.76), (0.12, 0.98), (-0.08, 1.18), (-0.10, 0.92), (-0.28, 0.78), (-0.38, 0.56)]), [(-0.17, -0.80), (0.17, -0.80), (0.17, -0.58), (0.0, -0.42), (-0.17, -0.58)]])]
 
 
 def fahnentuch(h, mitte, breit, lang, zeichen, saum, r=0.40, z=0.0):
@@ -230,7 +230,7 @@ TEILE = {f"{v}_{b}": globals()[f"{v}_{b}"] for v in ("boar", "falcon", "charcoal
 # --- Das Fahnenzeichen als kleines Bild für die Anzeige ---------------------------------------------------------------
 
 ZEICHEN = {"boar": (EBER, ZACKEN), "falcon": (FALKE, SCHWALBE), "charcoal": (MEILER, SPITZ)}
-STOFFE = {HELL: ["#6f5638", "#b79d76", "#f1e4c2", "#fff7e0", "#fffdf4"], DUNKEL: ["#0b0709", "#1a1114", "#2b1d21", "#4a3539", "#80625f"], GLUTROT: ["#7c2006", "#d6590e", "#ff8d20", "#ffc55c", "#fff1ba"]}
+STOFFE = {HELL: ["#6f5638", "#b79d76", "#f1e4c2", "#fff7e0", "#fffdf4"], DUNKEL: ["#0b0709", "#1a1114", "#2b1d21", "#4a3539", "#80625f"]}
 
 
 def zeichenbild(volk):
@@ -239,7 +239,7 @@ def zeichenbild(volk):
     zeichen, saum = ZEICHEN[volk]; farbe = oklab(rgb(json.load(open(os.path.join(GRUND, "data/ai.json"), encoding="utf-8"))["nations"][volk]["cloth"])); treppe = np.array([tone(farbe, *s) for s in ((-0.24, 0.95, -14), (-0.12, 1.0, -7), (0.0, 1.0, 0), (0.09, 1.0, 4), (0.22, 0.8, 8))])
     stoff = w.mit(w.Material(["#808080"] * 5, gloss=0.04, edge=0.7), labs=treppe); rand = [(-0.96, 0.86), *[(0.96 * x, -0.80 - 1.1 * saum(x)) for x in np.linspace(-1, 1, 17)], (0.96, 0.86)]
     teile = [(w.uneven(w.plate(rand, 0.10, 0.04), lambda p: 0.5 + 0.5 * SIN(p[:, 0] * 7.5 + 0.6 + 0.5 * p[:, 1]), 0.05), stoff), (w.rod((-1.10, 0.90, 0.02), (1.10, 0.90, 0.02), 0.085), w.mit(w.HOLZ_HELL, grain_by=0.15)), *[(w.union(*[w.ball((s * 1.10, 0.90, 0.02), 0.13) for s in (-1, 1)]), w.mit(w.HOLZ_GESCHNITZT, grain_by=0.1))]]
-    for i, (f, vielecke) in enumerate(zeichen): teile.append((w.union(*[w.plate([(x * 0.80, y * 0.80 - 0.04) for x, y in t], 0.05, 0.018, 0.115 + 0.035 * i) for t in vielecke]), w.Material(STOFFE[f], gloss=0.05, edge=0.6, glow=0.25 * (f == GLUTROT))))
+    for i, (f, vielecke) in enumerate(zeichen): teile.append((w.union(*[w.plate([(x * 0.80, y * 0.80 - 0.04) for x, y in t], 0.05, 0.018, 0.115 + 0.035 * i) for t in vielecke]), w.Material(STOFFE[f], gloss=0.05, edge=0.6)))
     ziel = os.path.join(GRUND, "assets/icons/nations", volk + ".png"); os.makedirs(os.path.dirname(ziel), exist_ok=True); w.bild(teile, "faehigkeit", None, 256, 3, 0.028, 0.35, 0.95, dict(yaw=-7, pitch=5, roll=0)).save(ziel, optimize=True)
 
 
