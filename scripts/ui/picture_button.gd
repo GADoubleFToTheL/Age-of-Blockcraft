@@ -97,6 +97,16 @@ func show_badge(picture: String) -> void:
 	_badge.texture = null if picture.is_empty() else load("res://assets/ui/%s.png" % picture)
 
 
+## Haken oder Schloss auf die untere rechte Ecke des Bilds: Auf einer schmalen liegenden Kachel braucht der Name die ganze Breite.
+func badge_on_picture() -> void:
+	var side: float = _picture.custom_minimum_size.x
+	_badge.set_anchors_preset(Control.PRESET_CENTER_LEFT)
+	_badge.offset_left = INSET + side - BADGE + 3.0
+	_badge.offset_top = side / 2.0 - BADGE + 3.0
+	_badge.offset_right = _badge.offset_left + BADGE
+	_badge.offset_bottom = _badge.offset_top + BADGE
+
+
 ## Gesperrt, aber zum Anklicken: blass, flach und mit Schloss. Für eine liegende Kachel, die sich beim Klick oder Zeigen erklärt (Rezepte).
 func show_locked(on: bool) -> void:
 	theme_type_variation = &"LockedTile" if on else &"TileButton"

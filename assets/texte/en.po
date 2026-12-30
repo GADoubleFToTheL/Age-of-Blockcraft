@@ -530,7 +530,10 @@ msgstr "All three slots are in use. Choose one for your new game."
 
 #. Wort
 #. scripts/ui/main_menu.gd: _open_page
-#. scripts/ui/window_frame.gd: show_help
+#. scripts/ui/settings_window.gd: _input
+#. scripts/ui/settings_window.gd: _reset
+#. scripts/ui/settings_window.gd: _show_page
+#. scripts/ui/settings_window.gd: _wait_for
 msgid "Zurück"
 msgstr "Back"
 
@@ -3999,8 +4002,8 @@ msgstr "Goals"
 
 #. Satz
 #. scripts/ui/research_tree.gd: oben
-msgid "Kästchen anklicken: %s · {%s} oder {release_mouse}: schließen"
-msgstr "Click a tile to %s it · {%s} or {release_mouse}: close"
+msgid "{%s} oder {release_mouse}: schließen"
+msgstr "{%s} or {release_mouse}: close"
 
 #. Satz
 #. scripts/ui/research_tree.gd: setup
@@ -4009,6 +4012,7 @@ msgstr "Research points come from the thinkers’ hut, scriptorium, goals,\nand 
 
 #. Wort
 #. scripts/ui/research_tree.gd: setup
+#. scripts/ui/research_tree.gd: _describe
 msgid "Punkte neu verteilen"
 msgstr "Reset Upgrades"
 
@@ -4084,8 +4088,13 @@ msgstr "Class points to spend: %d"
 
 #. Wort
 #. scripts/ui/research_tree.gd: _build
-msgid "Aufsteigen"
-msgstr "Advance"
+msgid "bereit"
+msgstr "ready"
+
+#. Wort
+#. scripts/ui/research_tree.gd: _build
+msgid "1 Punkt"
+msgstr "1 point"
 
 #. Wort · kleines Schild zwischen zwei Kästchen: Nur eins von beiden geht
 #. scripts/ui/research_tree.gd: _build
@@ -4104,28 +4113,18 @@ msgstr "click again"
 
 #. Wort
 #. scripts/ui/research_tree.gd: _describe
-msgid "erforschen"
-msgstr "research"
-
-#. Wort
-#. scripts/ui/research_tree.gd: _describe
-msgid "lernen"
-msgstr "learn"
+msgid "Alles erforscht"
+msgstr "Everything researched"
 
 #. Wort
 #. scripts/ui/research_tree.gd: _describe
 msgid "Aufsteigen: %s"
 msgstr "Advance to the %s"
 
-#. Wort
-#. scripts/ui/research_tree.gd: _describe
-msgid "bereit zum Aufstieg"
-msgstr "you’re ready"
-
 #. Satz
 #. scripts/ui/research_tree.gd: _describe
-msgid "Punkte neu verteilen: Alle Klassenpunkte sind wieder frei, die Rohstoffe sind weg."
-msgstr "Reset Upgrades: Spend resources to get all your class points back."
+msgid "Alle Klassenpunkte sind wieder frei, die Rohstoffe sind weg."
+msgstr "All your class points are free again. The resources are spent."
 
 #. Satz
 #. scripts/ui/research_tree.gd: _describe
@@ -4136,6 +4135,16 @@ msgstr "You can only pick one: %s."
 #. scripts/ui/research_tree.gd: _describe
 msgid " oder "
 msgstr " or "
+
+#. Satz
+#. scripts/ui/research_tree.gd: _describe
+msgid "Du hast Punkte frei: Klick auf ein blaues Kästchen, um es zu lernen."
+msgstr "You have points to spend: Click a blue tile to learn it."
+
+#. Satz
+#. scripts/ui/research_tree.gd: _describe
+msgid "Jede neue Stufe bringt dir einen Klassenpunkt."
+msgstr "Every new level gives you a class point."
 
 #. Wort
 #. scripts/ui/research_tree.gd: _describe
@@ -4152,6 +4161,31 @@ msgstr "learned"
 msgid "Noch einmal klicken: %s gilt für immer, %s fällt weg."
 msgstr "Click again to choose %s for good. You’ll give up %s."
 
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "bereit zum Aufstieg"
+msgstr "you’re ready"
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "Kästchen anklicken: %s"
+msgstr "Click the tile to %s it"
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "erforschen"
+msgstr "research"
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "lernen"
+msgstr "learn"
+
+#. Wort
+#. scripts/ui/research_tree.gd: _describe
+msgid "Als Nächstes: %s"
+msgstr "Next: %s"
+
 #. Titel
 #. scripts/ui/research_tree.gd: _add_enchantments
 msgid "Verzauberungen"
@@ -4166,6 +4200,11 @@ msgstr "Use these to enchant your gear at the rune table."
 #. scripts/ui/research_tree.gd: _add_enchantments
 msgid "passt auf: %s"
 msgstr "goes on: %s"
+
+#. Wort
+#. scripts/ui/research_tree.gd: _add_goal
+msgid "Aufsteigen"
+msgstr "Advance"
 
 #. Wort
 #. scripts/ui/train_window.gd: oben
