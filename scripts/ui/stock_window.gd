@@ -1,16 +1,19 @@
 class_name StockWindow
 extends Control
-## Dorf-Vorrat am Lager (Taste E): ein Regal, je Art ein Fach mit ihrem Namen, darin je Sorte ihr Bild und auf dem Brett die Zahl. Linksklick
+## Dorf-Vorrat am Lager (Taste E): ein Regal, je Art ein Fach, links ihr Name, dann je Sorte ihr Bild und auf dem Brett die Zahl. Linksklick
 ## nimmt einen Stapel ins Inventar der Figur, Rechtsklick ein Stück (Enter und Leertaste auf dem mit den Pfeiltasten gewählten). Gebraucht wird
 ## das zum Herstellen: Ins Raster kann nur, was im Inventar liegt.
 
 const RAW: String = "Rohstoffe"  ## was kein Rezept ergibt
-## So viele stehen nebeneinander: Alle Sorten passen auch bei der größten Oberfläche ins Fenster und der Kasten „Nächster Schritt“ daneben.
-const ABREAST: int = 13
+const ABREAST: int = 12  ## so viele stehen nebeneinander, was darüber geht, auf einem zweiten Boden
+## Breit genug, dass zwei kleine Arten nebeneinander stehen: So passt alles auch bei der größten Oberfläche ins Fenster. Mit 11 Punkten mehr hätte
+## der Kasten „Nächster Schritt“ daneben keinen Platz.
+const RACK: float = 802.0
+const NAME: float = 74.0  ## Spalte mit dem Namen; bis zur ersten Ware bleiben mindestens 10 Punkte Luft
 ## Höhe eines Fachs. Es ist ein Bild aus tools/malen/werkbank.py: Sein Brett beginnt dort, wo PICTURE aufhört.
 const SHELF: float = 82.0
 const POST: float = 10.0  ## Pfosten links und rechts, mit etwas Luft
-const SLOT := Vector2(54, 70)
+const SLOT := Vector2(51, 70)
 const PICTURE: float = 40.0
 const LINE: float = 28.0  ## Höhe der Zeile unter dem Regal, auch ohne Bild: Sonst spränge das Fenster unter der Maus
 
@@ -40,7 +43,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, recipes: D
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_frame = WindowFrame.open_in(self, "Dorf-Vorrat", picture)
 	_rack = HFlowContainer.new()
-	_rack.custom_minimum_size.x = (SLOT.x + InventoryWindow.GAP) * ABREAST - InventoryWindow.GAP + 2.0 * POST
+	_rack.custom_minimum_size.x = RACK
 	for side: String in ["h_separation", "v_separation"]:
 		_rack.add_theme_constant_override(side, InventoryWindow.GAP)
 	_rack.sort_children.connect(_square_up)
@@ -149,7 +152,7 @@ func _refresh() -> void:
 	_describe()
 
 
-## Mehr, als nebeneinanderpasst, steht in einem weiteren Fach mit demselben Namen. Ist nichts da, bleibt ein leeres Brett.
+## Mehr, als nebeneinanderpasst, steht auf einem zweiten Boden darunter, ohne den Namen noch einmal. Ist nichts da, bleibt ein leeres Brett.
 func _rebuild(ids: Array) -> void:
 	for child: Node in _rack.get_children():
 		child.free()
@@ -157,17 +160,21 @@ func _rebuild(ids: Array) -> void:
 	for kind: String in _kinds:
 		var here: Array = _kinds[kind].filter(func(id: String) -> bool: return ids.has(id))
 		for first: int in range(0, here.size(), ABREAST):
-			_add_shelf(kind, here.slice(first, first + ABREAST))
+			_add_shelf(kind if first == 0 else "", here.slice(first, first + ABREAST))
 	if ids.is_empty():
 		_add_shelf("", [])
 
 
 ## Beim Verteilen geht je Fach bis zu ein Punkt verloren. Das letzte einer Reihe reicht trotzdem bis an den Rand, sonst wirkt das Regal schief.
+## Ein zweiter Boden schließt ohne Lücke an den ersten an: ein Regal, nicht zwei.
 func _square_up() -> void:
 	for i: int in _rack.get_child_count():
 		var shelf := _rack.get_child(i) as Control
 		if i == _rack.get_child_count() - 1 or (_rack.get_child(i + 1) as Control).position.y > shelf.position.y:
 			shelf.size.x = _rack.size.x - shelf.position.x
+		if i > 0 and (shelf.get_child(0).get_child(0) as Label).text.is_empty():
+			shelf.position.y -= InventoryWindow.GAP
+			shelf.size.y += InventoryWindow.GAP
 
 
 func _add_shelf(kind: String, ids: Array) -> void:
@@ -177,16 +184,19 @@ func _add_shelf(kind: String, ids: Array) -> void:
 	shelf.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	shelf.add_theme_stylebox_override("panel", _wood)
 	_rack.add_child(shelf)
-	var title := Label.new()
-	title.text = kind
-	title.theme_type_variation = &"QuietLabel"
-	title.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	shelf.add_child(title)
 	var row := HBoxContainer.new()
 	row.size_flags_vertical = Control.SIZE_SHRINK_END
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_theme_constant_override("separation", InventoryWindow.GAP)
 	shelf.add_child(row)
+	var title := Label.new()  # auf halber Höhe der Bilder
+	title.text = kind
+	title.theme_type_variation = &"TileLabel"
+	title.custom_minimum_size = Vector2(NAME, PICTURE)
+	title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	title.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	row.add_child(title)
 	for item_id: String in ids:
 		var slot := ItemSlot.new()
 		slot.custom_minimum_size = SLOT
