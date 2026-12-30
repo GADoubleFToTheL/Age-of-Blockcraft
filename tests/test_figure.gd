@@ -60,8 +60,8 @@ func test_folk_colour_is_shared_but_never_mixed_up() -> void:
 	assert_object(cloth.call(Color.RED)).is_same(cloth.call(Color.RED))  # sonst hat jede der 200 Einheiten eine eigene Oberfläche
 
 
-## Woran man ein Volk am Umriss erkennt, hängt am Körper und macht alles mit. Es kostet ein Netz je Figur, und alle Teile eines Volks teilen sich
-## eine Oberfläche. Der Körper und seine Größe bleiben, wie sie sind.
+## Woran man ein Volk am Umriss erkennt, hängt am Körper und macht alles mit. Es kostet ein Netz je Figur (eins mehr, wenn auch der Kopf etwas trägt,
+## denn eine Haube dreht sich mit ihm), und alle Teile eines Volks teilen sich eine Oberfläche. Der Körper und seine Größe bleiben, wie sie sind.
 func test_a_nation_wears_its_part_on_the_body() -> void:
 	var meshes := func(figure: Figure) -> Array: return figure.find_children("*", "MeshInstance3D", true, false)
 	var plain: Figure = auto_free(Figure.create("gatherer", 1.7, Color.RED))
@@ -71,15 +71,29 @@ func test_a_nation_wears_its_part_on_the_body() -> void:
 		for part: String in nations[id]["people"].values():
 			var figure: Figure = auto_free(Figure.create("gatherer", 1.7, Color.RED, part))
 			var worn: Array = meshes.call(figure).filter(func(mesh: Node) -> bool: return mesh.get_parent().name == mesh.name)
-			assert_array(worn).override_failure_message("%s hängt an keinem Gelenk" % part).has_size(1)
-			assert_int(meshes.call(figure).size()).is_equal(meshes.call(plain).size() + 1)
+			assert_int(worn.size()).override_failure_message("%s hängt an keinem Gelenk" % part).is_between(1, 2)
+			assert_int(meshes.call(figure).size()).is_equal(meshes.call(plain).size() + worn.size())
 			assert_that(figure.get_child(0).transform).is_equal(plain.get_child(0).transform)
-			assert_that(worn[0].material_override.get_shader_parameter("cloth")).is_equal(Color.RED)
-			skins[worn[0].material_override] = true
 			figure._since_flash = 0.0
 			figure._cover()
-			assert_object(worn[0].material_overlay).is_same(Figure.white)  # ein Treffer lässt auch das Teil aufleuchten
+			for mesh: MeshInstance3D in worn:
+				assert_that(mesh.material_override.get_shader_parameter("cloth")).is_equal(Color.RED)
+				skins[mesh.material_override] = true
+				assert_object(mesh.material_overlay).is_same(Figure.white)  # ein Treffer lässt auch das Teil aufleuchten
 		assert_int(skins.size()).override_failure_message("%s: %d Oberflächen" % [id, skins.size()]).is_equal(1)
+
+
+## Aus der Nähe sieht man einen Feind auch am Gesicht: Wer das Zeichen eines fremden Volks trägt, bekommt den grimmigen Kopf seiner Figur. Unsere Leute behalten ihr freundliches.
+func test_only_foes_look_grim() -> void:
+	var part: String = GameData.load_json(GameData.AI_PATH)["nations"][GameSession.DEFAULT_NATION]["people"]["default"]
+	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	for id: String in units:
+		var model: String = units[id]["model"]
+		var picture := func(worn: String) -> String:
+			var figure: Figure = auto_free(Figure.create(model, 1.7, Color.WHITE, worn))
+			return ((figure.find_child("head", true, false) as MeshInstance3D).material_override as ShaderMaterial).get_shader_parameter("picture").resource_path
+		assert_str(picture.call("")).is_equal(Figure.MODEL_DIR + model + ".png")
+		assert_str(picture.call(part)).is_equal(Figure.FOE_DIR + model + ".png")
 
 
 ## Freund und Feind erkennt man an der Kleidung: Jede Einheit trägt genug Volksfarbe, aber niemand ist ganz eingefärbt (Haut, Haar und Leder bleiben).

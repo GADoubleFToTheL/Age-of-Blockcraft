@@ -5,6 +5,7 @@ extends Node3D
 
 const MODEL_DIR: String = "res://assets/units/"
 const PART_DIR: String = MODEL_DIR + "nations/"  ## woran man ein fremdes Volk am Umriss erkennt: Fellkragen, Schwingen, Haube (ai.json, "people")
+const FOE_DIR: String = MODEL_DIR + "foes/"  ## dieselben Köpfe noch einmal mit grimmigem Gesicht und Kriegsbemalung: Wer das Zeichen eines fremden Volks trägt, bekommt ihn
 const ARM_DIR: String = MODEL_DIR + "arms/"  ## derselbe rechte Arm noch einmal, nur für die Ich-Sicht: viel dichter gemalt, die Finger einzeln
 const MODEL_HEIGHT: float = 2.7  ## so hoch ist jedes Modell von der Sohle bis zum Scheitel; Hut, Helm oder Krone ragen darüber hinaus
 const SHADER: Shader = preload("res://assets/units/figure.gdshader")
@@ -66,7 +67,8 @@ static func create(model: String, height: float, cloth: Color, part: String = ""
 	var scene: Node3D = Models.open(MODEL_DIR + model + ".glb")
 	if scene == null:
 		return null
-	_put_on(scene, part)
+	if part != "":
+		_put_on(scene, model, part)
 	scene.scale = Vector3.ONE * height / MODEL_HEIGHT
 	scene.rotation.y = PI  # die Modelle schauen nach +Z, Einheiten laufen nach -Z
 	scene.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # ihre Bewegungen laufen schon in jedem Bild
@@ -91,14 +93,19 @@ static func create(model: String, height: float, cloth: Color, part: String = ""
 	return figure
 
 
-## Aus create: hängt das Teil an sein Gelenk. Es heißt so wie der Körperteil, an dem es sitzt, und macht dann alles mit, was der macht.
-static func _put_on(scene: Node3D, part: String) -> void:
+## Aus create: hängt das Teil an seine Gelenke. Jedes Netz darin heißt so wie der Körperteil, an dem es sitzt, und macht dann alles mit, was der macht
+## (eine Haube dreht sich mit dem Kopf, der Umhang darunter nicht). Dazu das Gesicht eines Feindes.
+static func _put_on(scene: Node3D, model: String, part: String) -> void:
+	var foe: Node3D = Models.open(FOE_DIR + model + ".glb")
+	if foe != null:
+		(scene.find_child("head", true, false) as MeshInstance3D).mesh = (foe.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		foe.free()
 	var piece: Node3D = Models.open(PART_DIR + part + ".glb")
 	if piece == null:
 		return
-	var mesh: Node = piece.find_children("*", "MeshInstance3D", true, false)[0]
-	mesh.owner = null
-	mesh.reparent(scene.find_child(mesh.name, true, false), false)
+	for mesh: Node in piece.find_children("*", "MeshInstance3D", true, false):
+		mesh.owner = null
+		mesh.reparent(scene.find_child(mesh.name, true, false), false)
 	piece.free()
 
 

@@ -55,7 +55,7 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
   mit `formen.py` und `werkstoffe.py`, die Motive stehen in `rohstoffe.py`, `werkzeug.py`, `ausruestung.py` und `faehigkeiten.py`.
   Genauso die Runensteine in `assets/icons/enchantments/`: `verzauberungen.py`.
 - `assets/units/` (Körper, Kleidung, Gesichter und Bilder aller Einheiten und Klassen) und `assets/weapons/` (alle Waffen, Werkzeuge und Geschosse):
-  `figuren.py` mit `huellen.py`, Waffen und Werkzeug aus denselben Formen wie ihre Bilder in der Leiste. `assets/units/arms/`: der eigene Arm in der Ich-Sicht, `eigener_arm.py`. `assets/units/nations/`: Fell, Schwingen und Hauben der Gegner-Völker, `voelker.py`.
+  `figuren.py` mit `huellen.py`, Waffen und Werkzeug aus denselben Formen wie ihre Bilder in der Leiste. `assets/units/arms/`: der eigene Arm in der Ich-Sicht, `eigener_arm.py`. `assets/units/nations/`: Fell, Schwingen und Hauben der Gegner-Völker, `voelker.py`. `assets/units/foes/`: ihre Gesichter, `figuren.py --feinde`.
   Fremd ist daran nur das Gerüst mit den Bewegungen, siehe „Blocky Characters“ unten.
 - Pflanzen, Steinchen, Busch, Findling, Stumpf und das Laub an den Kronen in `assets/blocks/` (`tall_grass` bis `pebbles`, `bush` bis `snowy_rock`, `*_twigs`, `plants.png`): `pflanzen.py`.
 - `assets/sky/`: Wolken und Mond, `himmel.py`. `assets/blocks/torch.glb` und `lantern.glb`: Fackel und Laterne, `fackel.py` und `laterne.py` mit Bauteilen und Bild der Häuser.
