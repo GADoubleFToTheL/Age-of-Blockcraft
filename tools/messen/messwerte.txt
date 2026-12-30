@@ -810,3 +810,6 @@ Woher es kommt (Mittel, ein Teil weg; Dorf, Karte nah, Karte weit, Wiese):	ohne 
 ## Zur Vorsicht bei allen Probekämpfen mit angriff.gd: Es stellt den Trupp geschlossen in 38 Blöcken Entfernung hin. Im Spiel läuft er 160 Blöcke weit und kommt nach und nach an (Pistole 4,8,
 ## Keule und Speer 4,0, Rakete 3,6, Maschinengewehr 3,0 Blöcke je Sekunde). Die Probekämpfe sind also die härtere Aufstellung. Aus 120 Blöcken verlieren zwölf einfache Soldaten mit Geschützturm
 ## gegen den vollen Köhler-Trupp drei von sechs Kämpfen statt zwei von zwei
+## Bretterwand hinter den Fenstern und helle Schnittkante der Umrisse in „Ziele“ (4.9, letzte Runde der Fenster): Zeit je Bild ohne / mit, 1920×1080, Rechner ohne Grafikkarte, nur die Seite,
+## die Welt dahinter nicht gezeichnet, im selben Lauf abwechselnd, je 200 Bilder, mittlerer Wert. Es ist eine Fläche mehr so groß wie das Fenster, auf einer Grafikkarte nicht gemessen
+Forschung 128 / 158 ms, Ziele 121 / 164, Inventar 126 / 144. Zum Vergleich: Für die Welt dahinter rechnen alle Kerne zusammen rund 800 ms je Bild (1280×720, „Mittel“, siehe oben)
