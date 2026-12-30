@@ -810,14 +810,16 @@ func _on_portal_held(village: Village) -> void:
 	Sounds.ui("portal_start")
 	village.count("portal")
 	_check_end()
-	if village != _village and _reported.is_empty():
-		_tell(_portal_text(village))
+	while village != _village and _reported.is_empty() and not _tell(_portal_text(village)):
+		await get_tree().create_timer(1.0, false).timeout  # wie bei _warn_of
 
 
 ## Gemeldet wird es auch, wenn es noch im Bau war.
 func _on_portal_destroyed(building: Building) -> void:
-	_tell("Dein Portal ist zerstört. Du kannst ein neues bauen." if building.village == _village
-		else GameData.say("%s: Das Große Portal ist zerstört!") % building.village.name)
+	var text: String = "Dein Portal ist zerstört. Du kannst ein neues bauen." if building.village == _village \
+		else GameData.say("%s: Das Große Portal ist zerstört!") % building.village.name
+	while not _tell(text):
+		await get_tree().create_timer(1.0, false).timeout  # wie bei _warn_of
 
 
 ## Wessen Portal das Spiel so ausgehen ließ; null = es lag nicht daran.

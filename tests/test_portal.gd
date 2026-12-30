@@ -256,7 +256,7 @@ func test_the_enemy_uses_it_like_the_player() -> void:
 	assert_object(_foe.units[0].foe()).is_same(Portal.running(_own).building)
 
 
-## Wer gerade selbst baut oder eben besiegt wurde, bekommt sonst keine Meldungen. Diese beiden kommen gleich danach.
+## Wer gerade selbst baut oder eben besiegt wurde, bekommt sonst keine Meldungen. Diese drei kommen gleich danach.
 func test_the_portal_of_the_enemy_is_told_later_if_need_be() -> void:
 	_start()
 	var text: String = "%s: Ein Großes Portal ist im Bau. Zerstöre es, ehe es läuft!" % _foe.name
@@ -274,7 +274,11 @@ func test_the_portal_of_the_enemy_is_told_later_if_need_be() -> void:
 	_world._player.untargetable = false
 	await await_millis(1200)
 	assert_str(_hud()._hint.text).is_equal(text)
+	_world._player.untargetable = true
 	site.take_damage(99999.0)
+	assert_str(_hud()._hint.text).is_equal(text)
+	_world._player.untargetable = false
+	await await_millis(1200)
 	assert_str(_hud()._hint.text).is_equal("%s: Das Große Portal ist zerstört!" % _foe.name)
 
 
