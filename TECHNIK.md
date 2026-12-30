@@ -92,7 +92,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   wählt es mit eigenem Zufall aus der Zahl der Welt, `World` merkt es sich als `"nation"` neben der Richtung. Fehlt es (Stände von früher, die Welt ohne
   Zahl), sind es die Eberleute (`DEFAULT_NATION`). Mit einem vierten Volk wohnt in vielen Welten ein anderes, gespeicherte Spiele behalten ihres. Der
   Startbildschirm nennt immer die Zahlen der Eberleute: Sie kommen am frühesten, „kein Angriff vor …“ stimmt also für alle. Ihre Begrüßung gibt `World` nach
-  90 Sekunden an `Hud.hello`, `_say_hello` wartet, bis sonst nichts Großes dasteht.
+  90 Sekunden an `Hud.hello`, dort wartet sie, bis sonst nichts Großes dasteht.
 - **Woran man ein Volk am Umriss erkennt**, steht ebenfalls dort. `"people"` nennt je Einheit ihr Teil aus `assets/units/nations/` (`"default"` für alle übrigen),
   `"houses"` je Gebäude eines aus `assets/buildings/` (`"part"`), dazu auf Wunsch eine andere Stelle für den Rauch (`"smoke"`), `"icon"` sein Fahnenzeichen. Fehlt etwas davon, sieht es
   dort aus wie bei allen. `World` legt alles als `Village.nation` und `Village.icon` ab, der Spieler und die Räuber haben nichts davon. Das Zeichen steht neben der Begrüßung, auf dem Tuch
@@ -511,8 +511,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   - Ein Fenster misst höchstens 1128 × 624, mit Bild im Kopf 604 hoch (es ragt 22 hinaus). `→` haben die Schriften nicht, dafür gibt es `assets/ui/arrow.png` (Test `theme`).
 - **Feier zum neuen Zeitalter:** `Hud.show_age(eintrag aus ages.json)` lässt `AgeBanner` oben in der Mitte aufrollen, `"news"` sind genau drei Zeilen mit
   Bild. `Player` ruft es nach `ResearchTree.advanced`, aber nur, wenn die Forschung noch offen ist: Endet das Spiel mit dem Aufstieg, steht da schon
-  „Gewonnen!“. Es hängt hinter den Fenstern und lässt Klicks durch. Bis zu seinem Signal `gone` wartet „Stufe N erreicht!“, und was es berührt, ist
-  ausgeblendet (bei Oberfläche 110 % die Dorf-Tafel). Eine Funktion `close` darf es nicht haben, sonst hält `GuideCard` es für ein Fenster.
+  „Gewonnen!“. Es lässt Klicks durch, hinter einem Fenster ist es weg und steht so lange still. Bis zu seinem Signal `gone` wartet „Stufe N erreicht!“,
+  und was es berührt, ist ausgeblendet (bei Oberfläche 110 % die Dorf-Tafel).
 - **Anzeige im Spiel:** `hud.gd` verteilt nur, gezeichnet wird in Teilen: `VillagePanel` (oben links), `Compass` (oben Mitte), `WarningCloth` (Tücher darunter,
   `new(bild, golden)`), `HeroBar` (unten: Bild, Balken, Gürtel, Fähigkeiten), `BuildBoard` (Karte), `HintBand` (Hinweise). Jedes bekommt seine Werte mit einem
   `show_…` oder `say` und rührt nur an, was sich geändert hat: Labels vergleichen selbst, wer selbst zeichnet, vergleicht vor `queue_redraw`.
@@ -523,10 +523,12 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     Zeichen kommen dort dazu. Es steht nur da, was der Spieler schon weiß. In der Karte zählt die Blickrichtung der Karte, und zwar ab der Bildmitte.
 - Soll ein Klick neben ein Fenster ankommen (Karte, Bau-Brett), braucht auch sein Wurzelknoten `MOUSE_FILTER_IGNORE`: Ab Werk schluckt er
   jeden Klick auf dem ganzen Bildschirm. Das Gebäude-Fenster (`train_window.gd`) macht es so, `map_view.gd` schließt es beim Klick daneben und bei allem, was in der Karte befiehlt (`COMMANDS`, Zahlen 1–9), und führt es gleich aus.
-  Solange es offen ist, ist das Bau-Brett weg.
-- Was ein offenes Fenster anschneidet, macht `Hud._clear_behind_windows` unsichtbar, was frei daneben steht, bleibt. Es findet die Fenster über die
-  Gruppe `WindowFrame.GROUP` und nimmt `visibility_layer`: So springt nichts, und wer sich mit `modulate` selbst ausblendet, merkt nichts davon.
-  Dabei ist, was `Hud._parts` nennt, jeder Teil als Ganzes: Ein halbes Brett neben einem Fenster sähe kaputt aus. Nur das Tuch zum Angriff liegt mit Absicht darüber.
+- **Ist ein Fenster offen, gehört ihm der Bildschirm** (`Hud._clear_behind_windows`, die einzige Stelle dafür): Alles aus `Hud._parts` ist weg, auch hinter
+  Esc-Menü, Einstellungen und Rückfragen. Zwei Ausnahmen: Das Tuch „Angriff!“ hängt immer da, und der Kasten „Nächster Schritt“ bleibt neben den Fenstern, in denen man
+  ihn ausführt (`GuideCard.stays_beside`), dort rückt das Fenster zur Seite. Ein neues Fenster muss dafür nichts tun, sein `WindowFrame` steht in der Gruppe `GROUP`. Ausgeblendet wird mit
+  `visibility_layer`: So springt nichts, und wer sich mit `modulate` selbst ausblendet, merkt nichts davon.
+- **Keine Meldung geht hinter einem Fenster verloren:** `Hud.show_hint` stellt sie samt Ton an (`_waiting`), danach kommt eine nach der anderen. „Stufe N erreicht!“ wartet auf
+  `_cleared`. Was auf einen Klick in einem Fenster antwortet, das offen bleibt, gehört darum nicht in `show_hint`, sondern in dessen Fußzeile.
 - Entfernung bis zu einem getroffenen Block: `VoxelRaycastResult.distance`. Der Abstand zu `position` misst bis zur Ecke des Blocks, bis zu 1,7 daneben:
   Ein Klick auf den Fuß einer Wand träfe dann den Boden davor.
 - Das Spiel startet im Vollbild (`window/size/mode` in `project.godot`), die Werkzeuge starten es mit `--windowed`.

@@ -66,7 +66,7 @@ func test_the_banner_leaves_crosshair_and_card_free(language: String, _test_para
 			banner.free()
 
 
-## Mit dem Spiel steht auch das Banner, und für den Kasten „Nächster Schritt“ ist es kein Fenster (daran erkennt GuideCard sie).
+## Mit dem Spiel steht auch das Banner, und die übrige Anzeige räumt es nicht weg wie ein Fenster.
 func test_the_banner_stands_still_with_the_game() -> void:
 	_hud.show_age(_ages["bronze_age"])
 	assert_bool(_hud._banner.can_process()).is_true()
@@ -74,7 +74,7 @@ func test_the_banner_stands_still_with_the_game() -> void:
 	var runs: bool = _hud._banner.can_process()
 	get_tree().paused = false
 	assert_bool(runs).is_false()
-	assert_bool(_hud._banner.has_method("close")).is_false()
+	assert_bool(_hud._is_window_open()).is_false()
 
 
 ## Ein Aufstieg bringt oft eine Stufe mit, noch bevor das Banner da ist. Ihr Tuch samt Ton kommt erst, wenn es weg ist.

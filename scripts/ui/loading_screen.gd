@@ -58,6 +58,7 @@ func _build(goal: String) -> void:
 	_root.add_child(MainMenu.backdrop())
 	var frame: WindowFrame = WindowFrame.open_in(_root, "")
 	frame.shade.hide()
+	frame.remove_from_group(WindowFrame.GROUP)  # für die Anzeige ist es kein Fenster: Sie steht dahinter schon da und kommt mit der Welt ins Bild
 	var box: VBoxContainer = frame.body
 	box.custom_minimum_size.x = WIDTH
 	box.add_child(MainMenu.title())

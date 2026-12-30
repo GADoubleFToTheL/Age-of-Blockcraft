@@ -2,7 +2,6 @@ class_name AgeBanner
 extends Control
 ## Feier zum neuen Zeitalter: Oben in der Mitte rollt ein Banner auf, darauf der Name und drei Zeilen, was jetzt geht ("news" in ages.json).
 ## Danach rollt es wieder ein und ist weg. Klicks gehen hindurch, und steht das Spiel, steht auch das Banner.
-## Bewusst ohne Funktion close: Sonst hielte GuideCard es für ein Fenster.
 
 signal gone
 

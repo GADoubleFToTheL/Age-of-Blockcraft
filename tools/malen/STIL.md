@@ -478,6 +478,8 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 | Tuch (`warning`, `warning_gold`) | `#a42e27` oder `#dba63a` | an einer Stange unter dem Kompass, Saum hell. Rot = Gefahr, golden = etwas Gutes. Eines unter dem anderen, das Dringendste zuerst |
 | Kappe (`key`) | `#dcb780`, Kante `#7f4f2d` | jede Taste in jedem Text. Maustasten sind eine Maus, die gemeinte Taste leuchtet orange |
 
+- **Ist ein Fenster offen, gehört ihm der Bildschirm:** Die ganze Anzeige ist so lange weg, auch hinter dem Esc-Menü. Es bleiben nur das rote Tuch „Angriff!“ und, neben Herstellen,
+  Ausbilden und Vorrat, der Kasten „Nächster Schritt“. Meldungen und goldene Tücher warten, bis es zu ist.
 - **Maße in Punkten (1280 × 720):** Rand zum Bildschirm 12, alles im Raster von 4. Schrift: Titel 20 bis 23, Zahlen und Meldungen 17, Balken und Namen 14, klein 13, kleiner nichts.
 - **Eins leuchtet je Gruppe:** im Gürtel das gewählte Fach (größer, Tuch mit Naht), auf dem Kompass der Keil aus Messing, unter dem Kompass das Tuch. Leuchtet alles, leuchtet nichts.
 - **Nichts nur durch Farbe:** Leben hat ein Herz, Energie einen Blitz, Fehlendes ein blasses Bild und einen Satz, ein besiegter Anführer den Haken.

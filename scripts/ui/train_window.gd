@@ -9,7 +9,7 @@ extends Control
 ## Am Großen Portal ("opens": "portal") steht statt der Einheiten der Knopf zum Einschalten.
 
 signal demolished(text: String)  ## Das Gebäude ist weg; text sagt dem Spieler, was er zurückbekam
-signal switched_on  ## Das Portal läuft: Das Fenster soll die Sicht darauf freigeben
+signal switched_on  ## Gleich läuft das Portal: Das Fenster soll die Sicht darauf freigeben
 
 const DEMOLISH_WIDTH: float = 124.0  ## Punkte, so breit wie „Bau abbrechen“: „Nein“ liegt überall, wo eben noch „Abreißen“ stand …
 const FOOT_HEIGHT: float = 44.0  ## … und die Fußzeile ist so hoch wie die Frage mit ihren zwei Zeilen: Das Fenster springt nicht, wenn sie erscheint
@@ -93,8 +93,8 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	_queue = _add_line(box)
 	_switch = _add_button(box, func() -> void:
 		if Combat.is_alive(_building):
-			_building.portal.start()
-			switched_on.emit())
+			switched_on.emit()  # zuerst zu: Hinter dem offenen Fenster wartete „Das Portal läuft“ noch
+			_building.portal.start())
 	_switch.theme_type_variation = &"MainButton"
 	_switch.custom_minimum_size = SWITCH
 	_switch.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -210,6 +210,11 @@ func open() -> void:
 
 func close() -> void:
 	visible = false
+
+
+## Wird hier ausgebildet? Nur dann bleibt der Kasten „Nächster Schritt“ daneben stehen (GuideCard).
+func trains() -> bool:
+	return _queue.visible
 
 
 func get_button(unit_id: String) -> Button:

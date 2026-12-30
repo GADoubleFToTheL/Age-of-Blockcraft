@@ -31,6 +31,7 @@ static func ask(hud: Node, header: Dictionary, leaving: bool, again: bool) -> St
 	var answer: String = await window.answered
 	window.get_tree().paused = paused
 	Input.mouse_mode = mouse
+	window.hide()  # sonst gälte sie bis zum Ende des Bilds als offen, und „Gespeichert“ wartete auf sie
 	window.queue_free()
 	return answer
 

@@ -279,26 +279,32 @@ func test_every_step_fits_the_card(language: String, _test_parameters := [["de"]
 			assert_float(rect.position.x).is_greater(_hud._compass.get_global_rect().end.x)  # daneben, die Tücher hängen darunter
 
 
-## Neben dem Fenster, das man für einen Schritt braucht, muss man ihn lesen können, auch bei der größten Oberfläche (110 %): Dort rückt
-## das Fenster nach links. Was ihn trotzdem berührt, verdeckt ihn ganz.
-func test_windows_that_touch_the_card_hide_it() -> void:
+## Neben dem Fenster, in dem man einen Schritt ausführt, muss man ihn lesen können, auch bei der größten Oberfläche (110 %): Dort rückt das
+## Fenster nach links. Neben jedem anderen ist er weg, auch wenn Platz wäre, und das Fenster steht in der Mitte.
+func test_the_card_stays_only_beside_the_window_of_a_step() -> void:
 	for small: bool in [false, true]:
 		var card: GuideCard = _show_card(Vector2i(1152, 648) if small else Vector2i(1280, 720))
 		card._process(5.0)
-		_hud.train_window.show_building(_build("barracks"))
 		_hud.inventory_window.show_station("workbench")
-		var free: Array = [_hud.train_window, _hud.stock_window, _hud.inventory_window]
-		for window: Control in [_hud.train_window, _hud.inventory_window, _hud.stock_window, _hud.research_tree, _hud.end_window]:
+		var free: Array = ["barracks", "hut", _hud.stock_window, _hud.inventory_window]
+		_hud.convert_window.show_building(_build("crystal_shrine"))
+		for place: Variant in ["barracks", "hut", "watchtower", _hud.inventory_window, _hud.stock_window, _hud.convert_window, _hud.enchant_window,
+				_hud.research_tree, _hud.end_window]:
+			var window: Control = _hud.train_window if place is String else place
+			if place is String:
+				_hud.train_window.show_building(_build(place), true)
 			window.call("open")
 			for frame: int in 3:
 				await get_tree().process_frame
 			card._process(0.1)
-			var name: String = "%s, klein: %s" % [window.get_script().get_global_name(), small]
-			assert_bool(card.visible).override_failure_message(name).is_equal(window in free)
+			var name: String = "%s, klein: %s" % [place if place is String else window.get_script().get_global_name(), small]
+			assert_bool(card.visible).override_failure_message(name).is_equal(place in free)
 			var frame: Rect2 = (window.find_children("*", "PanelContainer", true, false)[0] as Control).get_global_rect()
-			if window in free:
+			if place in free:
 				assert_float(card.area().position.x - frame.end.x).override_failure_message(name).is_greater_equal(WindowFrame.GAP)
 				assert_float(frame.position.x).override_failure_message(name).is_greater_equal(WindowFrame.EDGE)
+			else:
+				assert_float(frame.get_center().x).override_failure_message(name).is_equal_approx(576.0 if small else 640.0, 1.0)
 			window.call("close")
 		card._process(0.1)
 		assert_bool(card.visible).is_true()

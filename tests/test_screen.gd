@@ -156,10 +156,9 @@ func test_a_huge_stock_leaves_the_figure_free() -> void:
 		assert_float(hud._village_panel.get_global_rect().end.y).is_less(size.y - 130.0)
 
 
-## Kein Fenster schneidet die Anzeige an: Was es berührt, ist weg, solange es offen ist, was frei daneben steht, bleibt. Danach ist alles wieder
-## da, wo es war. In der Karte macht das Bau-Brett dem Fenster eines Gebäudes ganz Platz, und ein offener Kasten zur Kachel schließt. Nur die
-## Warnung vor einem Angriff steht immer da.
-func test_no_window_cuts_the_display() -> void:
+## Ein offenes Fenster hat den Bildschirm für sich: Von der Anzeige bleibt nur die Warnung vor einem Angriff, und die immer. Danach ist alles
+## wieder da, wo es war. Ein offener Kasten zu einer Kachel des Bau-Bretts schließt.
+func test_an_open_window_has_the_screen_to_itself() -> void:
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 	var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)
@@ -220,20 +219,13 @@ func test_no_window_cuts_the_display() -> void:
 				window.call("open")
 				for i: int in 3:
 					await get_tree().process_frame
-				var areas: Array[Rect2] = (window.find_children("*", "WindowFrame", true, false)[0] as WindowFrame).areas()
 				var seen: Dictionary[Control, Rect2] = _parts_seen(hud)
-				var wrong: Array = before.keys().filter(func(part: Control) -> bool:
-					if hud._raid_cloth == part or hud._raid_cloth.is_ancestor_of(part):
-						return not seen.has(part) or not _screen.get_visible_rect().encloses(seen[part])
-					if window == hud.train_window and (part == hud._build_board or hud._build_board.is_ancestor_of(part)):
-						return seen.has(part)
-					if areas.any(func(area: Rect2) -> bool: return area.intersects(before[part])):
-						return seen.has(part) and not hud._cloths.is_ancestor_of(part) and not areas[0].encloses(before[part])  # ganz dahinter ist auch gut: Das Holz ist dicht
-					return part in hud._parts() and not seen.has(part))
-				assert_array(wrong).override_failure_message("%s: angeschnitten oder grundlos weg: %s" % [title, wrong]).is_empty()
+				var warning: Array = before.keys().filter(func(part: Control) -> bool: return hud._raid_cloth == part or hud._raid_cloth.is_ancestor_of(part))
+				assert_int(warning.size()).is_equal(4)  # das Tuch, sein Bild, der Text und die Zahl
+				assert_array(seen.keys()).override_failure_message("%s: zu sehen ist %s" % [title, seen.keys()]).contains_exactly_in_any_order(warning)
+				for part: Control in warning:
+					assert_bool(_screen.get_visible_rect().encloses(seen[part])).override_failure_message(title).is_true()
 				assert_bool(hud._build_board.about.visible).override_failure_message(title).is_false()
-				for cloth: Control in [hud._foe_cloth, hud._portal_cloth, hud._level_cloth]:  # sie rücken nach oben, wenn der Kompass weg ist
-					assert_bool(seen.has(cloth) and areas.any(func(area: Rect2) -> bool: return area.intersects(seen[cloth]))).override_failure_message(title).is_false()
 				window.call("close")
 				await get_tree().process_frame
 				get_tree().paused = false
@@ -256,16 +248,83 @@ func test_the_map_shows_the_figure_only_when_hurt() -> void:
 		assert_array(shown.call()).override_failure_message(str(case)).is_equal(case[2])
 
 
-## Eine Meldung, die gerade ein Fenster verdeckt, läuft nicht ab: Man liest sie danach.
-func test_a_message_waits_behind_a_window() -> void:
+## Hinter einem Fenster geht keine Meldung verloren: Die eben noch dastand, läuft danach weiter, und was in der Zwischenzeit kam, folgt eins nach
+## dem anderen, jedes für seine Zeit. Dasselbe doppelt steht einmal da. Verdrängt etwas eine davon gleich wieder, kommt sie noch einmal.
+func test_no_message_gets_lost_behind_a_window() -> void:
 	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
 	_screen.add_child(hud)
 	hud.set_process(false)
+	var window := Control.new()
+	hud.add_child(window)
+	WindowFrame.open_in(window, "Fenster")
+	window.hide()
+	var says := func(seconds: float) -> String:
+		hud._clear_behind_windows()
+		hud._process(seconds)
+		return hud._hint.text if hud._hint.visible and hud._hint.visibility_layer > 0 else ""
 	hud.show_hint("Rauch am Himmel", 6.0)
-	for shown: bool in [false, true]:
-		hud._show_part(hud._hint, shown)
-		hud._process(5.0)
-		assert_float(hud._hint_time_left).is_equal_approx(1.0 if shown else 6.0, 0.001)
+	assert_str(says.call(1.0)).is_equal("Rauch am Himmel")
+	window.show()
+	assert_str(says.call(99.0)).is_empty()
+	for text: String in ["Ziel A", "Ziel B", "Ziel A", "Gespeichert"]:
+		hud.show_hint(text, 4.0)
+		assert_str(says.call(99.0)).is_empty()
+	window.hide()
+	assert_str(says.call(4.5)).is_equal("Rauch am Himmel")
+	assert_str(says.call(1.0)).is_equal("Ziel A")
+	assert_str(says.call(3.9)).is_equal("Ziel A")
+	assert_str(says.call(0.2)).is_equal("Ziel B")
+	hud.show_hint("Zu wenig Energie")  # nach 0 von 4 Sekunden verdrängt
+	assert_str(says.call(1.9)).is_equal("Zu wenig Energie")
+	assert_str(says.call(0.2)).is_equal("Ziel B")
+	assert_str(says.call(2.1)).is_equal("Ziel B")
+	window.show()  # zwischendurch wieder eins offen
+	assert_str(says.call(99.0)).is_empty()
+	window.hide()
+	assert_str(says.call(1.8)).is_equal("Ziel B")
+	assert_str(says.call(0.2)).is_equal("Gespeichert")
+	assert_str(says.call(2.1)).is_equal("Gespeichert")
+	hud.show_hint("Zu wenig Energie")  # nach der halben Zeit gilt sie als gelesen
+	assert_str(says.call(1.9)).is_equal("Zu wenig Energie")
+	assert_str(says.call(0.2)).is_empty()
+	assert_array(hud._waiting).is_empty()
+	window.show()
+	hud._clear_behind_windows()
+	hud.show_hint("Kaserne: Leute", 4.0)
+	window.hide()
+	hud.show_hint("Du wurdest besiegt", 6.0)  # gleich beim Schließen, noch im selben Bild: Das geht vor
+	assert_str(says.call(0.1)).is_equal("Du wurdest besiegt")
+	assert_str(says.call(6.0)).is_equal("Kaserne: Leute")
+
+
+## „Stufe N erreicht!“ samt Ton und das Banner zum neuen Zeitalter warten ebenso. Eine Warnung vor einem Angriff wartet nie.
+func test_the_celebrations_wait_behind_a_window() -> void:
+	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
+	_screen.add_child(hud)
+	var window := Control.new()
+	hud.add_child(window)
+	WindowFrame.open_in(window, "Fenster")
+	await get_tree().process_frame
+	hud._show_level_up(3)
+	hud._raid_cloth.say("Angriff!")
+	hud._raid_cloth.show()
+	await get_tree().process_frame
+	assert_bool(hud._level_cloth.visible).is_false()
+	assert_bool(_parts_seen(hud).has(hud._raid_cloth)).is_true()
+	window.hide()
+	await get_tree().process_frame
+	assert_bool(_parts_seen(hud).has(hud._level_cloth)).is_true()
+	assert_str(hud._level_cloth.text).starts_with("Stufe 3 erreicht!")
+	for celebration: String in ["Stufe", "Zeitalter"]:  # stehen sie schon da, läuft ihre Zeit hinter dem Fenster nicht ab
+		if celebration == "Zeitalter":
+			hud._level_fade.custom_step(Hud.LEVEL_SECONDS + 1.1)
+			assert_bool(hud._level_cloth.visible).is_false()
+			hud.show_age(GameData.load_json(GameData.AGES_PATH)["bronze_age"])
+		var part: Control = hud._level_cloth if celebration == "Stufe" else hud._banner
+		for open: bool in [true, false]:
+			window.visible = open
+			await get_tree().process_frame
+			assert_array([part.visible, part.visibility_layer, part.can_process()]).override_failure_message(celebration).is_equal([true, 1 - int(open), not open])
 
 
 ## Was beim Bauen unten steht (Preis, Tasten, warum es nicht geht), kommt nach einer kurzen Meldung wieder. Erst wer aufhört, ist es los.

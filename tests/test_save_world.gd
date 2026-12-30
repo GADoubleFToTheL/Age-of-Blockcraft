@@ -1393,7 +1393,7 @@ func test_a_new_age_is_celebrated_unless_it_ends_the_game() -> void:
 		assert_bool(hud.research_tree.visible).is_false()
 		assert_bool(hud.end_window.visible).is_equal(wins)
 		assert_bool(hud._banner == null).is_equal(wins)
-		assert_bool(hud._level_cloth.visible).is_equal(wins)
+		assert_bool(hud._level_cloth.visible).is_false()
 		assert_bool(player._map_view.active).is_equal(case[1])
 		if not wins:
 			assert_object(player._window).is_null()
@@ -1401,7 +1401,10 @@ func test_a_new_age_is_celebrated_unless_it_ends_the_game() -> void:
 				.starts_with("Ein neues Zeitalter\nBronzezeit\nKupfer und Zinn abbauen.")
 			hud._banner._tween.custom_step(AgeBanner.SECONDS + 1.0)
 			assert_object(hud._banner).is_null()
-			assert_bool(hud._level_cloth.visible).is_true()
+		else:  # die Stufe wartet hinter „Gewonnen!“
+			player._set_window(null)
+			await get_tree().process_frame
+		assert_bool(hud._level_cloth.visible).is_true()
 	GameSession.mode_id = "normal"
 	GameSession.class_id = ""
 
