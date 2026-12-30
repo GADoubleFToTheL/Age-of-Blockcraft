@@ -22,8 +22,8 @@ const HOLLOW_STEP: float = 52.0  ## … und von einer zur nächsten …
 const CLOTH := Rect2(177, 70, 72, 72)  ## … das Tuch für das Ergebnis …
 const SLATE := Rect2(273, 18, 170, 136)  ## … und die Schrift auf der Schiefertafel
 const NICHE := Vector2(154, 146)  ## Nische der Figur
-const TAB := Vector2(63, 52)
-const PAGE := Vector2(332, 392)  ## Seite mit Rezepten. Die Kacheln füllen sie: Von wenigen ist jede groß
+const TAB := Vector2(56, 52)  ## ein langes Wort bekommt mehr
+const PAGE := Vector2(336, 392)  ## Seite mit Rezepten. Die Kacheln füllen sie: Von wenigen ist jede groß
 const FEW: int = 4  ## bis zu so vielen stehen untereinander, mehr in zwei Spalten
 const ARMOR: int = Inventory.ARMOR  ## Nummer des Rüstungsfelds für click_slot
 const RESULT: int = -3  ## Nummer des Ergebnisfelds für click_slot
@@ -49,8 +49,9 @@ var _name: Label  ## von welchem Rezept die Rede ist
 var _needs: Label  ## seine Zutaten
 var _problem: Label  ## warum es nicht geht
 var _niche: TextureRect  ## darin steht die Figur
-var _tab_row := HBoxContainer.new()
-var _book := VBoxContainer.new()  ## rechts: Reiter, darunter die Seiten
+var _figure: Figure  ## null, solange show_hero noch nicht kam
+var _book: VBoxContainer  ## rechts: Reiter, darunter die Seiten
+var _tab_row: HBoxContainer
 var _tabs: Dictionary[String, PictureButton] = {}  ## Gruppe -> Reiter
 var _pages: Dictionary[String, GridContainer] = {}  ## Gruppe -> ihre Rezepte
 var _tiles: Dictionary[String, PictureButton] = {}  ## Rezept-id -> Kachel
@@ -70,13 +71,15 @@ func setup(inventory: Inventory, items: Dictionary, enchantments: Dictionary = {
 	_frame = WindowFrame.open_in(self, "Inventar")
 	_title = _frame.title
 	var halves := HBoxContainer.new()
-	halves.add_theme_constant_override("separation", 18)
+	halves.add_theme_constant_override("separation", 14)
 	_frame.body.add_child(halves)
 	var left := VBoxContainer.new()
 	left.add_theme_constant_override("separation", 14)
 	halves.add_child(left)
-	halves.add_child(_book)
+	_book = VBoxContainer.new()
 	_book.add_theme_constant_override("separation", 8)
+	halves.add_child(_book)
+	_tab_row = HBoxContainer.new()
 	_book.add_child(_tab_row)
 	_tab_row.add_theme_constant_override("separation", GAP)
 	_build_bench(left)
@@ -132,10 +135,14 @@ func setup_crafting(recipes: Dictionary, buildings: Dictionary, research: Resear
 		tab.toggle_mode = true
 		tab.button_group = one
 		tab.focus_mode = Control.FOCUS_ALL
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		tab.toggled.connect(func(on: bool) -> void:
 			page.visible = on
-			_sort(page))
+			_sort(page)
+			if on:
+				_frame.first = tab)
 		_tab_row.add_child(tab)
+		tab.custom_minimum_size.x = maxf(TAB.x, tab.title.get_minimum_size().x + 2.0 * PictureButton.INSET)
 		_tabs[group] = tab
 	_tab_row.visible = _tabs.size() > 1
 	_tabs.values()[0].button_pressed = true
@@ -143,13 +150,15 @@ func setup_crafting(recipes: Dictionary, buildings: Dictionary, research: Resear
 		research.changed.connect(_refresh)
 
 
-## Die Figur des Spielers steht neben ihrer Rüstung.
-func show_hero(player: Player) -> void:
-	var view := FigureView.new(player.hero.info("model", ""), player.hero.info("weapon", ""), player.cloth)
-	view.position = Vector2(4, 4)
+## Die eigene Figur neben ihrer Rüstung, mit dem in der Hand, was gerade gewählt ist.
+func show_hero(hero: Hero) -> void:
+	var own: Dictionary = GameData.load_json(GameData.PLAYER_PATH)
+	var view := FigureView.new(String(hero.info("model", own["model"])), "", Color.html(String(own["cloth"])))
+	view.position = Vector2(4, 0)
 	view.size = Vector2(112, 138)
 	_niche.add_child(view)
 	_niche.move_child(view, 0)
+	_figure = view.figure
 
 
 ## Das Fenster gleich an diesem Gebäude öffnen (großes Raster). Vor open() aufrufen; close() vergisst es wieder.
@@ -160,7 +169,7 @@ func show_station(building_id: String) -> void:
 func open() -> void:
 	var station: Dictionary = _buildings.get(_station, {})
 	_frame.show_title("Inventar" if _station.is_empty() else String(station.get("name", "?")), ItemSlot.icon_of(station))
-	_frame.show_help(HELP % ("inventory" if _station.is_empty() else "interact"))
+	_frame.show_help(GameData.say(HELP) % ("inventory" if _station.is_empty() else "interact"))
 	_chosen = ""
 	_pointed = ""
 	visible = true
@@ -237,7 +246,7 @@ func _build_bench(parent: Control) -> void:
 	about.position = SLATE.position
 	about.size = SLATE.size
 	_bench.add_child(about)
-	_name = _add_line(about, &"")
+	_name = _add_line(about, &"ColumnLabel")
 	_needs = _add_line(about, &"QuietLabel")
 	_problem = _add_line(about, &"QuietLabel")
 	_problem.add_theme_color_override("font_color", WindowFrame.MISSING)
@@ -281,12 +290,9 @@ func _add_recipe(page: GridContainer, recipe_id: String, of: int) -> void:
 	var rows: int = ceili(of / float(page.columns))
 	var tile_size := Vector2((PAGE.x - (page.columns - 1) * GAP) / page.columns, floorf((PAGE.y - (rows - 1) * GAP) / rows))
 	var large: bool = page.columns == 1
-	var tile := PictureButton.new(_picture_of(recipe_id), _title_of(recipe_id), tile_size, minf(tile_size.y - 20.0, tile_size.x * 0.3), true, 22.0 if large else 16.0)
+	var tile := PictureButton.new(_picture_of(recipe_id), _title_of(recipe_id), tile_size, tile_size.y - 22.0, true, 22.0 if large else 16.0)
 	if large:
 		tile.title.theme_type_variation = &"ColumnLabel"
-	elif tile.title.text.contains("-"):  # „Bronze-Spitzhacke“ bricht am Strich um; ein langes Wort darf dafür etwas in den Rand
-		tile.title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		tile.title.size_flags_horizontal = Control.SIZE_FILL
 	tile.toggle_mode = true
 	tile.focus_mode = Control.FOCUS_ALL
 	tile.pressed.connect(choose.bind(recipe_id))
@@ -356,6 +362,10 @@ func _refresh() -> void:
 		if not some.is_empty():
 			_armor_slot.show_ghost(some[0], _items)
 		_armor_slot.tooltip_text = "Rüstungsfeld: Rüstung hier hineinlegen"
+	if _figure != null:
+		var held: Dictionary = _items.get(_inventory.get_selected().get("item", ""), {}).get("equipment", {})
+		_figure.hold(String(held.get("model", "")), held.has("ranged"))
+		_figure.play(Figure.animation_for(false, false, false, _figure.is_armed()))
 	_hand.show_slot(_inventory.hand, _items, _enchantments)
 	_hand.visible = not _inventory.hand.is_empty()
 	for recipe_id: String in _tiles:
@@ -392,7 +402,7 @@ func _refresh_grid() -> void:
 	if result.is_empty() or (not _laid.is_empty() and _problem_of(_laid).is_empty()):
 		_result_slot.show_slot(result, _items)
 	else:
-		_result_slot.show_ghost(result["item"], _items)
+		_result_slot.show_ghost(result["item"], _items, 0.55)  # auf dem Blau wäre es sonst kaum zu sehen
 	_describe()
 
 

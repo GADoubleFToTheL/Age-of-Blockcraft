@@ -993,11 +993,6 @@ msgstr "Fewer frames: quieter fan,\nless power."
 msgid "Figur"
 msgstr "Character"
 
-#. Wort
-#. scripts/ui/settings_window.gd: _build_controls
-msgid "Schnellleiste"
-msgstr "Quick Bar"
-
 #. Titel · die Kartenansicht
 #. scripts/ui/settings_window.gd: _build_controls
 msgid "Karte"
@@ -2174,8 +2169,6 @@ msgstr "Iron Tools unlock swordsmen, then crystals and magic."
 
 #. Name · höchstens 11 Zeichen
 #. data/ages.json: medieval_age.name
-#. data/recipes.json: crossbow.group
-#. data/recipes.json: plate_armor.group
 msgid "Mittelalter"
 msgstr "Middle Ages"
 
@@ -4010,10 +4003,6 @@ msgstr "Keep it standing until the time is up."
 #. Name · höchstens 17 Zeichen
 #. data/blocks.json: stone.name
 #. data/items.json: stone.name
-#. data/recipes.json: stone_pickaxe.group
-#. data/recipes.json: stone_axe.group
-#. data/recipes.json: stone_shovel.group
-#. data/recipes.json: stone_sword.group
 msgid "Stein"
 msgstr "Stone"
 
@@ -4206,7 +4195,7 @@ msgstr "Thatch"
 #. data/items.json: shingles.name
 #. data/items.json: shingles.counted.1
 msgid "Holzschindeln"
-msgstr "Wooden Shingles"
+msgstr "Wood Shingles"
 
 #. Name · gepflasterter Boden · höchstens 17 Zeichen
 #. data/blocks.json: cobbles.name
@@ -5080,10 +5069,6 @@ msgstr "Strikes and shots deal more damage."
 
 #. Name · höchstens 17 Zeichen
 #. data/items.json: wood.name
-#. data/recipes.json: wood_pickaxe.group
-#. data/recipes.json: wood_axe.group
-#. data/recipes.json: wood_shovel.group
-#. data/recipes.json: wood_sword.group
 msgid "Holz"
 msgstr "Wood"
 
@@ -5110,26 +5095,17 @@ msgstr "Leather Pouch"
 
 #. Name · höchstens 17 Zeichen
 #. data/items.json: backpack.name
+#. scripts/ui/inventory_window.gd: setup
 msgid "Rucksack"
 msgstr "Backpack"
 
 #. Name · höchstens 17 Zeichen
 #. data/items.json: bronze.name
-#. data/recipes.json: bronze_pickaxe.group
-#. data/recipes.json: bronze_axe.group
-#. data/recipes.json: bronze_shovel.group
-#. data/recipes.json: bronze_sword.group
-#. data/recipes.json: bronze_armor.group
 msgid "Bronze"
 msgstr "Bronze"
 
 #. Name · höchstens 17 Zeichen
 #. data/items.json: iron.name
-#. data/recipes.json: iron_pickaxe.group
-#. data/recipes.json: iron_axe.group
-#. data/recipes.json: iron_shovel.group
-#. data/recipes.json: iron_sword.group
-#. data/recipes.json: iron_armor.group
 msgid "Eisen"
 msgstr "Iron"
 
@@ -5333,23 +5309,42 @@ msgstr "Crossbow"
 msgid "Plattenrüstung"
 msgstr "Plate Armor"
 
-#. Titel · Überschrift über den einfachsten Rezepten
+#. Titel · Überschrift über den Rezepten für Bretter, Stöcke, Fackeln und Laternen
 #. data/recipes.json: planks.group
 #. data/recipes.json: stick.group
-#. data/recipes.json: arrow.group
 #. data/recipes.json: torch.group
 #. data/recipes.json: lantern.group
-msgid "Grundlagen"
-msgstr "Basics"
+msgid "Alltag"
+msgstr "Everyday"
 
-#. Titel · Überschrift über den Rezepten mit Schießpulver
-#. data/recipes.json: bullets.group
-#. data/recipes.json: pistol.group
-#. data/recipes.json: machine_gun.group
-#. data/recipes.json: rocket.group
-#. data/recipes.json: rocket_launcher.group
-msgid "Pulver"
-msgstr "Gunpowder"
+#. Titel
+#. data/recipes.json: wood_pickaxe.group
+#. data/recipes.json: wood_axe.group
+#. data/recipes.json: wood_shovel.group
+#. data/recipes.json: stone_pickaxe.group
+#. data/recipes.json: stone_axe.group
+#. data/recipes.json: stone_shovel.group
+msgid "Werkzeuge"
+msgstr "Tools"
+
+#. Titel
+#. data/recipes.json: wood_sword.group
+#. data/recipes.json: stone_sword.group
+#. data/recipes.json: bow.group
+#. data/recipes.json: arrow.group
+#. data/recipes.json: bronze_sword.group
+#. data/recipes.json: iron_sword.group
+msgid "Waffen"
+msgstr "Weapons"
+
+#. Titel
+#. data/recipes.json: bronze_armor.group
+#. data/recipes.json: iron_armor.group
+#. data/recipes.json: plate_armor.group
+#. scripts/magic/equipment.gd: oben
+#. scripts/ui/inventory_window.gd: setup
+msgid "Rüstung"
+msgstr "Armor"
 
 #. Titel · Überschrift über den Rezepten für Baublöcke, außerdem die Antwort, wenn man Leute zu einer Baustelle schickt
 #. data/recipes.json: bricks.group
@@ -5390,11 +5385,6 @@ msgstr "Tool"
 #. scripts/magic/equipment.gd: oben
 msgid "Waffe"
 msgstr "Weapon"
-
-#. Wort
-#. scripts/magic/equipment.gd: oben
-msgid "Rüstung"
-msgstr "Armor"
 
 #. Satz
 #. scripts/player/block_interaction.gd: oben
@@ -5450,8 +5440,8 @@ msgstr "Craft this at: %s"
 
 #. Satz
 #. scripts/player/crafting.gd: problem
-msgid "Braucht das große Raster: %s im Dorf mit {interact} öffnen (bauen: {map_view}, dann Leiste unten)"
-msgstr "Needs a bigger grid: press {interact} at a %s (to build one: {map_view}, then the bar at the bottom)"
+msgid "Braucht das große Raster: %s im Dorf. Bauen: {map_view}, öffnen: {interact}"
+msgstr "Needs the big grid: %s in your village. Build: {map_view}, open: {interact}"
 
 #. Satz
 #. scripts/ui/controls.gd: rebind
@@ -5543,8 +5533,8 @@ msgstr "%s · Slots: %d of %d used"
 
 #. Satz
 #. scripts/ui/inventory_window.gd: oben
-msgid "Linksklick: Stapel nehmen oder ablegen · Rechtsklick: ein Stück ablegen oder die Hälfte nehmen"
-msgstr "Left-click: take or put down a stack · Right-click: put down one or take half"
+msgid "{inventory_select} Stapel · {inventory_one} ein Stück oder die Hälfte · {%s} oder {release_mouse}: schließen"
+msgstr "{inventory_select} stack · {inventory_one} one piece or half · {%s} or {release_mouse}: close"
 
 #. Satz
 #. scripts/ui/inventory_window.gd: oben
@@ -5557,10 +5547,11 @@ msgstr "Click a recipe to see how to make it"
 msgid "Inventar"
 msgstr "Inventory"
 
-#. Satz
+#. Wort
 #. scripts/ui/inventory_window.gd: setup
-msgid "Rüstung:"
-msgstr "Armor:"
+#. scripts/ui/settings_window.gd: _build_controls
+msgid "Schnellleiste"
+msgstr "Quick Bar"
 
 #. Wort
 #. scripts/ui/inventory_window.gd: close
@@ -5596,6 +5587,11 @@ msgstr "Armor slot: put your armor here"
 #. scripts/ui/inventory_window.gd: _describe
 msgid " – Vorrat erst am Lager holen"
 msgstr " – get some at the storehouse"
+
+#. Wort
+#. scripts/ui/inventory_window.gd: _short_problem
+msgid "Forschung fehlt"
+msgstr "Needs research"
 
 #. Satz
 #. scripts/ui/item_slot.gd: tooltip

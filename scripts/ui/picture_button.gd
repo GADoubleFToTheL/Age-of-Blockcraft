@@ -23,7 +23,7 @@ func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: 
 	custom_minimum_size = tile
 	var box := BoxContainer.new()
 	box.vertical = not lying
-	box.add_theme_constant_override("separation", 8 if lying else 2)
+	box.add_theme_constant_override("separation", 5 if lying else 2)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.grow_horizontal = Control.GROW_DIRECTION_BOTH  # ist der Inhalt größer, fehlt auf beiden Seiten gleich viel Rand
 	box.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -85,10 +85,11 @@ func show_badge(picture: String) -> void:
 	_badge.texture = null if picture.is_empty() else load("res://assets/ui/%s.png" % picture)
 
 
-## Gesperrt, aber zum Anklicken: blass, flach und mit Schloss. Für alles, was sich beim Klick oder Zeigen erklärt (Rezepte).
+## Gesperrt, aber zum Anklicken: blass, flach und mit Schloss. Für eine liegende Kachel, die sich beim Klick oder Zeigen erklärt (Rezepte).
 func show_locked(on: bool) -> void:
 	theme_type_variation = &"LockedTile" if on else &"TileButton"
 	show_badge("lock" if on else "")
+	_badge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, 4)  # auf dem Bild: Oben rechts steht der Name
 	show_lacking(on)
 	title.add_theme_color_override("font_color", WindowFrame.QUIET if on else WindowFrame.TEXT)
 

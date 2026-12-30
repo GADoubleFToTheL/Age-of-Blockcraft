@@ -261,6 +261,7 @@ func _picture_of(opens: String) -> Texture2D:
 
 ## Klasse der Figur: Bild, Stufe, Energie und Fähigkeiten unten, Fenster (Taste K), Meldung beim Aufstieg. Nach show_village aufrufen.
 func show_hero(player: Player) -> void:
+	inventory_window.show_hero(player.hero)
 	if player.hero.class_id.is_empty():
 		return
 	_hero_bar.show_hero(player)

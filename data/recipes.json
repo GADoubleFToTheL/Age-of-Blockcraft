@@ -26,7 +26,7 @@
 		}
 	},
 	"wood_pickaxe": {
-		"group": "Werkzeug",
+		"group": "Werkzeuge",
 		"pattern": [
 			" M ",
 			"MSM",
@@ -42,7 +42,7 @@
 		}
 	},
 	"wood_axe": {
-		"group": "Werkzeug",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M ",
 			"MS",
@@ -58,7 +58,7 @@
 		}
 	},
 	"wood_shovel": {
-		"group": "Werkzeug",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M",
 			"S"
@@ -89,7 +89,7 @@
 		}
 	},
 	"stone_pickaxe": {
-		"group": "Werkzeug",
+		"group": "Werkzeuge",
 		"pattern": [
 			" M ",
 			"MSM",
@@ -106,7 +106,7 @@
 		"requires_tech": "stone_tools"
 	},
 	"stone_axe": {
-		"group": "Werkzeug",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M ",
 			"MS",
@@ -123,7 +123,7 @@
 		"requires_tech": "stone_tools"
 	},
 	"stone_shovel": {
-		"group": "Werkzeug",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M",
 			"S"
@@ -221,7 +221,7 @@
 		"requires_tech": "fire"
 	},
 	"bronze_pickaxe": {
-		"group": "Werkzeug",
+		"group": "Werkzeuge",
 		"pattern": [
 			" M ",
 			"MSM",
@@ -239,7 +239,7 @@
 		"requires_tech": "bronze_tools"
 	},
 	"bronze_axe": {
-		"group": "Werkzeug",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M ",
 			"MS",
@@ -257,7 +257,7 @@
 		"requires_tech": "bronze_tools"
 	},
 	"bronze_shovel": {
-		"group": "Werkzeug",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M",
 			"S"
@@ -309,7 +309,7 @@
 		"requires_tech": "bronze_tools"
 	},
 	"iron_pickaxe": {
-		"group": "Werkzeug",
+		"group": "Werkzeuge",
 		"pattern": [
 			" M ",
 			"MSM",
@@ -327,7 +327,7 @@
 		"requires_tech": "iron_tools"
 	},
 	"iron_axe": {
-		"group": "Werkzeug",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M ",
 			"MS",
@@ -345,7 +345,7 @@
 		"requires_tech": "iron_tools"
 	},
 	"iron_shovel": {
-		"group": "Werkzeug",
+		"group": "Werkzeuge",
 		"pattern": [
 			"M",
 			"S"

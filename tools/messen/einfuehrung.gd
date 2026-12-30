@@ -285,7 +285,8 @@ class Driver extends "res://_schau/helfer.gd":
 	## Klickt das Rezept an und legt es, wie es dann blass im Raster steht: je Feld ein Stück mit der rechten Maustaste (steht unten im Fenster).
 	func _lege(rezept: String, felder: Dictionary) -> void:
 		var fenster: InventoryWindow = hud.inventory_window
-		await _klicke(_mitte(fenster._recipe_slots[rezept]))
+		await _klicke(_mitte(fenster._tabs[fenster._recipes[rezept]["group"]]))
+		await _klicke(_mitte(fenster._tiles[rezept]))
 		for item: String in felder:
 			if _feld(item) == null: print("* Für %s fehlt %s" % [rezept, item]); return
 			await _klicke(_mitte(_feld(item)))
