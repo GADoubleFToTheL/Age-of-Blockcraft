@@ -684,8 +684,9 @@ der nach einer Niederlage wieder aufsteht, so wie du:
   5 Blöcke weit, auch durch Wände und in jede Höhe und Tiefe. Aufs Dach
   steigen, einen Turm bauen oder dich eingraben hilft dir also nicht.
 - Besiegst du ihn, steht er nach 30 Sekunden wieder an seinem Lager, solange
-  noch eines steht. Drei Trommelschläge kündigen ihn an. Bis dahin steht oben
-  links "Anführer besiegt". Fällt sein letztes Lager, ist auch er weg.
+  noch eines steht. Drei Trommelschläge kündigen ihn an. Bis dahin steht auf dem
+  Kompass bei seinem Dorf "Anführer besiegt". Fällt sein letztes Lager, ist auch
+  er weg.
 - Allein kommst du gegen sein Dorf nicht weit. Komm mit Soldaten wieder:
   Beim Messen reichten zehn Keulenkämpfer, sechs Speerträger oder vier
   Schwertkämpfer. Acht Keulenkämpfer waren knapp, sechs zu wenig. Hat er

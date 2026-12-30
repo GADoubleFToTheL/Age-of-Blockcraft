@@ -106,7 +106,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
 - **Offene Gebäude:** Mit `"solid"` in den Daten stößt man nur gegen die genannten Kästen, sonst gegen den ganzen Grundriss. Wo zwischen ihnen ein Mensch Platz
   hat, führt auch die Wegsuche hindurch (`Building._gaps`), und nur die Kästen verdecken, worauf man zielt (`Building.get_aim_parts`).
 - **Großes Portal:** Was es tut und was man davon sieht, steht in `Portal` (`portal.gd`). Es hängt an jedem Gebäude, dessen Daten `"portal"` nennen (`"seconds"`,
-  `"light"`). `"near_camp"` begrenzt den Bauplatz: so viele Blöcke vom ersten Lager des Dorfes, für Figur und Gegner (`BuildMode.site_problem`). `left` ist die Uhr: `OFF` = aus,
+  `"light"`). `"near_camp"` begrenzt den Bauplatz: so viele Blöcke vom ersten Lager des Dorfes. Es gilt nur für die Figur (`BuildMode._find_problem`), der Gegner baut ohnehin dicht am Lager (`build_radius`). `left` ist die Uhr: `OFF` = aus,
   über 0 = sie läuft, 0 = geschafft. `stop()` löscht sie wieder (der besiegte Gegner). Sie zählt mit `delta`, steht also im Esc-Menü, und liegt im Spielstand beim
   Gebäude. `World` hört auf `started`, `held` und `destroyed` (Meldung, Horn, `counts["portal"]`, Spielende), `Hud._show_portals` zeigt die Zeilen, und
   `Portal.running(village)` sagt jedem, ob eins läuft. Getroffen wird die ganze Scheibe im Ring, obwohl man zwischen den Hörnern hindurchgeht.

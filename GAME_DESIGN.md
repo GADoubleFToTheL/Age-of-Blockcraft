@@ -181,8 +181,8 @@ Lager (`"near_camp"`): Draußen in der Wildnis wäre es kein Kampf um das Dorf m
   besiegt, erlischt seins. Wo das Spiel kein Ende hat (Endlose Welt, mit oder ohne Gegner), ist es ein Ziel wie die
   anderen: 50 Forschungspunkte, und es leuchtet weiter.
 - Zu sehen: Der Wirbel geht im Ring auf, mit dem Hornstoß schießt eine Lichtsäule 240 Blöcke hoch, und eine Welle aus Licht läuft über den Boden. Die Säule sieht man bei
-  Tag und Nacht bis ins andere Dorf und in der Karte. Oben links läuft die Uhr, beim Gegner mit Entfernung und Richtung, dazu läutet die Alarmglocke. In den letzten 30
-  Sekunden schlägt das Licht einmal je Sekunde, immer kräftiger, die Uhr wird größer, und das Summen schwillt an. Mehr als drei Blitze je Sekunde wären gefährlich.
+  Tag und Nacht bis ins andere Dorf und in der Karte. Auf einem Tuch oben in der Mitte läuft die Uhr, wo es steht, zeigt der Kompass. Beim Gegner läutet dazu die Alarmglocke. In den
+  letzten 30 Sekunden schlägt das Licht einmal je Sekunde, immer kräftiger, die Uhr wird größer, und das Summen schwillt an. Mehr als drei Blitze je Sekunde wären gefährlich.
   Am Ende flammt alles drei Sekunden lang auf, erst dann kommt das Fenster. Fällt es, reißt die Säule von unten her ab.
 - Zwischen den Hörnern geht man hindurch, zu treffen ist es dort trotzdem.
 - **Läuft dein Portal, kommt der Gegner mit allen Soldaten**, auch mit der Wache, und Neue folgen zu dritt. Unterwegs hält ihn nur auf, wer kämpft oder schießt, keine
@@ -813,9 +813,9 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
   - Eine Ringmauer mit Tor hält keinen Trupp lange auf, sie schlagen das Tor ein.
 - Stellschrauben: `attack` (`size` erster Angriff, `growth` Zuwachs je Angriff, `guard`, `pause`, `newest_from_age`), die Stückzahlen und `after`
   im `plan`, `help_per_minute` (Geschenke) – alles in `data/ai.json`.
-- Warnung: Zieht ein Angriff los, läutet einmal die Alarmglocke. Dazu steht oben in Rot, wie viele Angreifer noch leben und wo der
-  nächste ist („Angriff! 9 Soldaten, 153 Blöcke, vorne“), auch über offenen Fenstern und in der Karte (dort ab der Bildmitte
-  gemessen). Die Zeile bleibt, bis der letzte besiegt ist oder sie umkehren. Ist der Gegner besiegt, kehren sie sofort um.
+- Warnung: Zieht ein Angriff los, läutet einmal die Alarmglocke. Dazu hängt oben ein rotes Tuch mit dem Zeichen seines Volks: wie viele Angreifer noch
+  leben und wie weit der nächste weg ist („Angriff! 9 Soldaten  153 Blöcke“), auch über offenen Fenstern und in der Karte (dort ab der
+  Bildmitte gemessen). Die Richtung zeigt der Kompass. Das Tuch bleibt, bis der letzte besiegt ist oder sie umkehren. Ist der Gegner besiegt, kehren sie sofort um.
 
 **Stand Etappe 17 (Schwierigkeitsgrad, umgesetzt):**
 - Beim neuen Spiel kommt nach dem Modus die Wahl „Leicht“, „Mittel“ oder „Schwer“ (`data/difficulties.json`), außer in der
