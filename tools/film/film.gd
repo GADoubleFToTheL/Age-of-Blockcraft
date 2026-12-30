@@ -121,6 +121,11 @@ func dorf_bauen(liste: Array = DORF) -> void:
 	v.research.changed.emit()
 	for zeile: Array in [["wood", 310], ["stone", 420], ["clay", 96], ["bronze", 38], ["iron", 44], ["flint", 60], ["mana", 24]]: v.add_stock(zeile[0], zeile[1])
 	for e: Array in liste: stelle(e[0], e[1], e[2], e[3])
+	for x: int in range(-38, -3):  # auf dem Dorfplatz liegen keine Findlinge mehr
+		for z: int in range(14, 50):
+			var fels: Vector3i = Vector3i(grund(x + 0.5, z + 0.5).floor())
+			for hoch: int in 2:
+				if wa.block_at(fels + Vector3i(0, hoch, 0)) in ["mossy_rock", "rotten_stump", "snowy_rock"]: wa.remove(fels + Vector3i(0, hoch, 0))
 	print("* Dorf: ", v.buildings.map(func(b: Building) -> String: return "%s %s" % [b.building_id, b.origin]))
 
 ## Volle Schnellleiste wie mitten in einer Partie; dieser Gegenstand liegt in der Hand

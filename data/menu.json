@@ -20,6 +20,9 @@
 		{"unit": "clubman", "at": [2.6, -5.0], "turn": 200, "show": "idle"},
 		{"unit": "spearman", "at": [3.4, -5.8], "turn": 210, "show": "idle"},
 		{"unit": "gatherer", "at": [2.9, 1.9], "to": [2.8, -2.4]},
-		{"unit": "gatherer", "at": [-3.2, 0.2], "to": [-2.8, -3.2]}
+		{"unit": "gatherer", "at": [-3.2, 0.2], "to": [-2.8, -3.2]},
+		{"unit": "gatherer", "at": [-11.3, 3.1], "turn": -48, "show": "interact-right"},
+		{"unit": "spearman", "at": [-9.6, 5.9], "turn": 118, "show": "idle"},
+		{"unit": "gatherer", "at": [-7.9, 4.4], "to": [-7.9, -5.0]}
 	]
 }

@@ -175,7 +175,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   `blocks.gdshader`). Was jemand aufschüttet, steht nicht darin, das merkt sich `SkyMap` (`_raised`, Deckkraft ihres Bilds), sonst liefe eine Kante durch jedes eingeebnete Dorf. Die Welt von früher hat keins (`on_land_map` ist dann überall falsch).
 - **Ausgetretener Boden:** `WornGround` (`worn_ground.gd`) führt ein Bild mit einem Punkt je Blocksäule: wie ausgetreten es dort ist. `BlockLibrary.show_worn` gibt
   es den Shadern von Blöcken und Pflanzen. Das ist nur Farbe, kein Block ändert sich. Welches Bild eine Oberseite dort zeigt, nennt `"worn"` in
-  `data/blocks.json`; ohne läuft sich dort nichts ab (Gebautes, Fels, Schnee). Die Ringe um die Häuser ergeben sich aus `all_buildings` (auch beim Gegner und in
+  `data/blocks.json`; ohne läuft sich dort nichts ab (Gebautes, Fels, Schnee). An der Seite kommt dort das Bild der Unterseite hervor. Die Ringe um die Häuser ergeben sich aus `all_buildings` (auch beim Gegner und in
   Lagern), im Spielstand stehen nur die Pfade (`"paths"`: je Säule x, z und 0 bis 255). Ein gefallenes Haus lässt seinen Ring als Pfad zurück, und der wächst
   zu. Das Bild folgt der Kamera in Schritten von 32 Säulen und geht nur bei Änderung an die Grafikkarte, höchstens einmal je Sekunde. Den Rand fransen erst
   die Shader aus. Auf der Bühne macht das `_wear_ground` in `menu_stage.gd`.
@@ -417,7 +417,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - `fog_aerial_perspective` hilft nicht gegen Hügel, die vor dem Himmel stehen: Es nimmt ein unscharfes Bild des ganzen Himmels, sie bleiben als hellere Umrisse stehen.
 - `source_color` wirkt bei globalen Shader-Werten nicht. Farben also schon umgerechnet hineingeben: `color.srgb_to_linear()`.
 - Umgebungslicht ist eine feste Farbe, nicht der Himmel: Sonst ist Stein im Schatten hellblau. Was nur ohne Sonne dunkler sein soll, gehört im Shader in
-  `AO` (so die festen Seitenhelligkeiten der Blöcke). Das trifft allein das Umgebungslicht, Sonne und Lampen zeichnen ihre Kanten selbst.
+  `AO` (so die festen Seitenhelligkeiten der Blöcke, `side_light` in `assets/blocks/patches.gdshaderinc`; beim Laub gehen sie über 1, denn dort scheint der Himmel durch). Das trifft allein das Umgebungslicht, Sonne und Lampen zeichnen ihre Kanten selbst.
 - Block-Bilder: 256 breit, Fassungen untereinander, dazu `<name>_n.png` als Relief (rot und grün Neigung, blau Rauheit). Jedes Bild hat eine gerade Zahl
   von Fassungen oder genau eine, zusammen höchstens 256 (`variants[256]` in `assets/blocks/blocks.gdshader`), belegt sind 157.
   `water.png` und `glass.png` zählen nicht mit: Sie sind durchsichtig,
@@ -471,7 +471,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   liegt: Wer das Modell ändert, sieht dort nach. `Models.show_site` blendet am Ende der Baustelle jeden Knoten wieder ein, darum ruft `Building` danach `Portal.refresh`.
   Ein eigener Shader am Haus braucht `set_meta("own", Material aus dem Modell)`, sonst weiß `show_site` nicht, wie er als Gerüst aussieht.
 - `"light"` in `data/buildings.json` ist die Laterne oder das Feuer des Hauses: `at` wie bei `"smoke"`, dazu Farbe, Stärke und Reichweite in Blöcken. `Lights.create` (`lights.gd`) baut daraus ein Licht ohne
-  Schatten, `world.gd` dreht es über `Building.shine` auf, sobald es Abend wird: Wie hell, steht als `"lamps"` je Tageszeit in `data/daylight.json`. Weiter weg als `"light_distance"` (`"graphics"` in `data/settings.json`, bei „Niedrig“ die Hälfte) ist jedes Licht aus.
+  Schatten, `world.gd` dreht es über `Building.shine` auf, sobald es Abend wird: Wie hell, steht als `"lamps"` je Tageszeit in `data/daylight.json`. Weiter weg als `"light_distance"` (`"graphics"` in `data/settings.json`, bei „Niedrig“ die Hälfte) ist jedes Licht aus. Auf der Bühne des Startbildschirms hängt `menu_stage.gd` dieselben Lichter auf.
+- **Fensterscheiben** sind im Modell ein eigenes Material namens `window` (`STOFFE` in `tools/malen/zimmerei.py`): `Models` sagt es dem Shader, `house.gdshader` lässt sie nachts leuchten.
 - **Fackel und Laterne:** ein Block mit `"model"` (aus `assets/blocks/`), `"solid": false` und `"light"`. Im Gelände ist er leer und hat nur einen Zielkasten so groß wie sein
   Modell, denn das Netz des Geländes wirft die gemalten Farben der Ecken weg. Modell und Licht stellt `Lights` auf und räumt sie ab, sobald `WorldAccess.changed`
   die Zelle meldet. Im Spielstand stehen sie als `"lights"`: Das Gelände lädt nur in der Nähe, ihr Licht sieht man weiter. Für `is_solid`, `is_ground` und `raycast` ist sie Luft,
@@ -555,7 +556,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - **Keine Nachricht geht verloren:** Bei `Hud.show_hint` entscheidet die Zeit. Ab 4 Sekunden (`NEWS_SECONDS`) ist es eine Nachricht: Sie steht sofort da und zugleich in `_waiting`,
   bis sie die halbe Zeit zu lesen war. Verdrängt etwas sie vorher, kommt sie danach noch einmal. Kürzer ist es die Antwort auf einen Klick, die kommt nicht wieder. Ist ein Fenster offen,
   wartet beides samt Ton, danach kommt eins nach dem anderen; „Stufe N erreicht!“ wartet auf `_cleared` und geht mit dem letzten freien Klassenpunkt, den es meldet (`_tells_point`). Was auf einen Klick in einem Fenster antwortet, das offen bleibt, gehört darum
-  nicht in `show_hint`, sondern in dessen Fußzeile.
+  nicht in `show_hint`, sondern in dessen Fußzeile. In der Kartenansicht hängt die Zeile oben unter dem Kompass (`set_map_mode`), über dem Bau-Brett läge sie auf dem Dorf.
 - Entfernung bis zu einem getroffenen Block: `VoxelRaycastResult.distance`. Der Abstand zu `position` misst bis zur Ecke des Blocks, bis zu 1,7 daneben:
   Ein Klick auf den Fuß einer Wand träfe dann den Boden davor.
 - Das Spiel startet im Vollbild (`window/size/mode` in `project.godot`), die Werkzeuge starten es mit `--windowed`.

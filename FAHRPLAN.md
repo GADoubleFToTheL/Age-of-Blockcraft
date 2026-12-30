@@ -287,6 +287,14 @@ Was das Team selbst entschieden hat. Passt dir etwas nicht, schreib es ins Gespr
   - *Das Schwert ruht tiefer:* Seine Spitze stand vor allem, was du ansiehst. Jetzt bleibt sie unter dem Fadenkreuz, der Hieb trifft, wo er immer traf. Werkzeug bleibt, wie es war, sonst hackte es zur Seite statt von oben. Zurückdrehen: `SWORD_MOVE` und `SWORD_TURN` in `scripts/player/player.gd` auf 0.
   - *Die leere Faust ruht rechts neben den Fähigkeiten,* vorher steckte sie dahinter. Zurückdrehen: `"empty"` bei `GRIPS` in `scripts/player/player.gd`.
   - *Ruhigere Schatten:* Auf Gesichtern lag darin ein feines Punktmuster, und unter Hüten begann der Schatten erst auf der Nase. Zurückdrehen: `soft_shadow_filter_quality` in `project.godot` auf 2, `shadow_bias` in `scenes/world.tscn` auf 0.1.
+  - *Laub lässt Licht durch:* Im Schatten war jede Krone eine einzige dunkle Masse mit grellen Fetzen am Rand. Jetzt sind ihre Seiten heller, und jedes Büschel hat seinen eigenen Ton. In der Karte bleibt sie dunkel, dort zählen die Häuser. Zurückdrehen: die Zeile mit `leafy` in `side_light` in `assets/blocks/patches.gdshaderinc` streichen.
+  - *Fenster leuchten nachts:* Die Scheiben waren nachts das Dunkelste am Haus. Zurückdrehen: `window` in `assets/buildings/house.gdshader`.
+  - *Späne wie von einer Axt:* Beim Hacken fliegen Keile mit Rinde und Maserung. Vorher waren es einfarbige Klötzchen. Zurückdrehen: `_splinter` in `scripts/world/effects.gd` und `thick` in `assets/effects/splinter.gdshader`, alte Fassung in Commit `f901c33`.
+  - *Meldungen stehen in der Karte oben,* unter dem Kompass. Unten lagen sie mitten auf dem Dorf. Zurückdrehen: die Zeilen mit `_hint` in `set_map_mode` in `scripts/ui/hud.gd`.
+  - *Blanke Erde auch an der Kante:* Unter einem ausgetretenen Weg hing an jeder Stufe noch ein grüner Grasvorhang. Zurückdrehen: `worn` für die Seite in `build` in `scripts/world/block_library.gd`.
+  - *Die Lampe deiner Figur ist draußen kühl, unter der Erde warm:* Warm machte sie nachts das Gras vor dir schlammig oliv. Zurückdrehen: `"outside"` bei `"figure_light"` in `data/daylight.json` auf die Farbe von `"color"`.
+  - *Das Große Portal leuchtet 16 statt 10 Blöcke weit.* Zurückdrehen: `"portal"` in `data/buildings.json`, vorher 3 und 10.
+  - *Startbild mit Licht und Leuten:* Laternen und Kristall leuchten, vorn stehen drei Leute mehr, und der Baum, dessen Schatten das halbe Bild füllte, ist weg. Zurückdrehen: `data/menu.json` und das Licht in `_add_house` in `scripts/ui/menu_stage.gd`.
 - **Anleitung neu geordnet** (30.12.2026, zu 4.9): Höchstens 420 statt 1680 Zeilen, denn so viel liest niemand. Vorn steht das Starten, dann was neu ist, die Tasten und die ersten zehn Minuten, danach alles zum Nachschlagen. Was das Spiel selbst zeigt (Rezepte, einzelne Verbesserungen), steht nicht mehr drin. Zurückdrehen: `git show 2b3c63f:tools/bau/anleitung.txt`.
 - **Altes Portal** (25.12.2026, zu 7.9): Es ist nur eine Ruine, reparieren kann man es nicht. Das Lager steht unter dem Ring, denn mit mehr Platz als 7 × 7 Blöcken läge es öfter in fremder Landschaft. Der Ring steht andersherum als beim Großen Portal, damit der Rauch durch die Lücke steigt und nicht das große Horn verdeckt. Zurückdrehen: `"relic"` unter `"finds"` in `data/world.json`, für die Drehung Commit `df6c59d` zurücknehmen.
 - **Die Rauchsäule ist anderthalbmal so hoch** (26.12.2026, zu 7.9, Fund der Prüfung): Vom Lager aus sah man sie nur an drei von sechs Stellen, Bäume und Hügel verdeckten sie. Jetzt sind es fünf. Zurückdrehen: `lifetime` (vorher 13), `amount` (64) und `visibility_aabb` in `scenes/buildings/smoke_column.tscn`.
@@ -614,5 +622,9 @@ Vorschläge des Agenten, noch nicht freigegeben.
 - **Belagerungswerkstatt** (zu 7.11): ein Katapult für das Mittelalter, falls Mauern beliebt werden.
 - **Nachbarn mit Gesicht** (zu 7.8): Der Anführer jedes Volkes sagt beim ersten Angriff einen eigenen Satz.
 - **Räuber merken sich dich** (zu 7.9): Wer ihr Lager ausräumt, bekommt später Besuch.
+- **Mauern mit Zinnen** (Fund der Kritiker zu 4.9): Eine glatte Mauer aus Bruchstein sieht aus wie eine Kiste, schön wird sie erst, wenn du jeden zweiten Block obendrauf setzt. Denkbar wäre ein Baustück „Mauer“, das sich selbst krönt.
+- **Wachen schauen nach draußen** (zu 4.9): Soldaten ohne Befehl drehen sich vom Dorf weg statt irgendwohin.
+- **Verschiedene Körper** (zu 4.9): Alle Leute sind gleich hoch und gleich breit. Ein paar Größere, Kleinere und Rundere machten die Menge lebendiger.
+- **Bild deines Dorfes im Spielstand** (zu 4.9): Heute steht dort Text mit Klasse und Zeitalter. Ein Foto vom Moment des Speicherns sagte mehr.
 
 ## Erledigt

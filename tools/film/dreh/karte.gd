@@ -7,7 +7,7 @@ class Driver extends "res://_schau/film.gd":
 		for ort: Array in [[-27, 33], [-24, 36], [-19, 30], [-16, 37], [-21, 41], [-27, 39], [-15, 30], [-20, 26], [-26, 27], [-18, 44], [-13, 37], [-22, 32], [-24, 41], [-17, 40]]: leute("gatherer", ort[0], ort[1])
 		var trupp: Array = []
 		for i: int in 8: trupp.append(leute(["knight", "crossbowman"][i / 4], -19.0 + (i % 4) * 1.6, 45.5 + (i / 4) * 1.8))
-		await still(7.0); await blick(0.0, 0.0); await karte(true); map.global_position = Vector3(-21.0, 0.0, 36.0); map.rotation.y = deg_to_rad(46.0)
+		await still(7.0); await blick(0.0, 0.0); await karte(true); map.global_position = Vector3(-17.0, 0.0, 40.0); map.rotation.y = deg_to_rad(46.0)
 		zeiger_an(true); maus = Vector2(700, 300); _maus(maus); await still(6.0); await _settled(60.0)
 		await an("karte")
 		Input.action_press("map_rotate_right", 0.2); await warte(2.4); Input.action_release("map_rotate_right")  # langsam um das Dorf

@@ -5,13 +5,13 @@ class Driver extends "res://_schau/film.gd":
 		AudioServer.set_bus_mute(AudioServer.get_bus_index("Music"), true)
 		held(5, ["whirl", "strong_arms", "horn_call", "rock"]); leiste("iron_sword"); await hin(-23.0, 47.5); dorf_bauen(DORF.filter(func(d: Array) -> bool: return d[0] != "barracks")); await _settled(60.0)
 		faelle(Vector2i(-41, 47), Vector2i(-6, 53)); var oben: int = grund(-23.0, 50.0).y + 3
-		mauer(50, -40, -5, oben, Rect2i(-25, 50, 4, 1))
+		mauer(50, -40, -5, oben - 1, Rect2i(-25, 50, 4, 1))  # eine Stufe niedriger als das Tor
 		await _settled(60.0)
 		var tor: Building = BuildMode.place("gate", _ohne("gate"), Vector3i(-25, oben - 3, 50), v, null, wa, w.get_node("Buildings"), true, 0)
 		w._on_building_placed(tor); tor.add_work(1000.0); print("* Tor bei ", tor.origin, ", Mauer oben ", oben)
 		for ort: Array in [[-27, 33], [-24, 36], [-19, 30], [-16, 37], [-21, 41], [-27, 39], [-15, 30], [-26, 27], [-18, 44], [-22, 32], [-24, 41], [-17, 40]]: leute("gatherer", ort[0], ort[1])
 		for ort: Array in [[-22.6, 24.5], [-17.4, 24.5]]: leute("knight", ort[0], ort[1])
-		for i: int in 3: leute("crossbowman", -20.0 + i * 1.7, 47.0)
+		for i: int in 3: leute("crossbowman", -20.0 + i * 1.7, 47.0).rotation.y = PI  # schauen nach draußen
 		await hin(-22.9, 61.5); await blick(-2.0, 1.0); await still(7.0); await _settled(60.0)
 		await an("rundgang")
 		await geh_zu(Vector3(-23.0, 0, 44.0), 0.8, 6.0, Vector3(-22.6, 1.0, 40.0), 0.05)  # durchs Tor

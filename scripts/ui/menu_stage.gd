@@ -184,6 +184,10 @@ func _add_house(entry: Dictionary) -> bool:
 			var smoke: Node3D = Building.SMOKE.instantiate()
 			smoke.position = Vector3(data["smoke"][0], data["smoke"][1], data["smoke"][2])
 			house.add_child(smoke)
+		if data.has("light"):  # Laternen, Feuer und Kristalle leuchten abends wie im Spiel
+			var lamp: OmniLight3D = Lights.create(data["light"])
+			lamp.position = Vector3(data["light"]["at"][0], data["light"]["at"][1], data["light"]["at"][2])
+			house.add_child(lamp)
 	return true
 
 
