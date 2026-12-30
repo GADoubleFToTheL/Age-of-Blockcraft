@@ -1,4 +1,4 @@
-"""Waffen und Ausrüstung: sechzehn Bilder. python3 ausruestung.py macht alle und das Blatt, python3 ausruestung.py bow nur eines.
+"""Waffen und Ausrüstung: siebzehn Bilder. python3 ausruestung.py macht alle und das Blatt, python3 ausruestung.py bow nur eines.
 Schusswaffen sind waagerecht gebaut (Mündung bei +x, unten ist -y), die Kamera WAFFE legt sie schräg wie das Werkzeug."""
 from werkstoffe import *
 from werkstoffe import _auftreffen, _vec3, _ziel
@@ -395,11 +395,37 @@ def clay_tablet():
     return [(kippen(tafel_), ton), (kippen(griffel), mit(HOLZ_HELL, grain=maser(1, 0.05), grain_by=0.3)), (kippen(spitze), mit(HOLZ_DUNKEL, grain_by=0.1)), (kippen(krume), ton)], "brocken", dict(dreh=dict(yaw=-20, pitch=14))
 
 
-ALLE_BILDER = ["bow", "arrow", "pistol", "machine_gun", "rocket_launcher", "bullets", "rocket", "bronze_armor", "iron_armor", "plate_armor", "leather_pouch", "backpack", "torch", "lantern", "crossbow", "clay_tablet"]
+def baskets():
+    """Tragekorb, nur für die Forschung: Kiepe aus Weidenruten mit dickem gedrehtem Rand, randvoll mit Scheiten und einem Stein. Ein einziger Riemen läuft auf der Schattenseite über den Rand:
+    Frei an der Seite wäre er der Henkel eines Bierkrugs, zwei vorn zerschneiden klein das Geflecht."""
+    voll = drehteil(curve([(0, -0.98), (0.42, -0.98), (0.50, -0.92), (0.63, -0.52), (0.72, -0.08), (0.75, 0.38), (0.73, 0.41), (0, 0.41)], False, 8)); innen = drehteil(np.array([(0, -0.10), (0.60, -0.10), (0.66, 0.36), (0.69, 0.9), (0, 0.9)]))
+    def lage(p):  # wo auf dem Geflecht: Stab, Reihe, Höhe in der Reihe -1..1, und ob die Rute dort vor (1) oder hinter (-1) dem Stab läuft. Die Reihen schwanken wie von Hand
+        w = np.arctan2(p[:, 2], p[:, 0]); r = (p[:, 1] + 0.95 + 0.014 * np.sin(3 * w + 5 * p[:, 1]) + 0.009 * np.sin(5 * w - 9 * p[:, 1] + 2)) / 0.170; u, k = w * 6 / np.pi, np.floor(r); return u, k, 2 * (r - k) - 1, np.cos(np.pi * (u + k))
+    def ruten(p):
+        u, _, v, vorn = lage(p); rund = np.sqrt(np.clip(1 - v * v, 0, 1)); stab = np.sqrt(np.clip(1 - ((u - np.round(u)) / 0.20) ** 2, 0, 1)); return np.maximum(0.55 * rund + (0.16 + 0.29 * vorn) * (0.35 + 0.65 * rund), 0.10 + 0.50 * stab)
+    def ton(p):  # jede Reihe eine Spur heller oder dunkler, Fasern längs
+        u, k, _, vorn = lage(p); faser = noise(np.stack([u * 0.10, p[:, 1] * 1.6, k * 0.37], -1).astype(np.float32), 0.10, 2, seed=2); return np.clip(0.5 + 0.40 * (np.sin(k * 12.9898 + 3.1) * 43758.5453 % 1 - 0.5) + 0.35 * (faser - 0.5) + 0.20 * vorn, 0, 1)
+    def rand(hoehe, radius, dick, schlaege):  # zwei dicke Stränge, umeinander gedreht
+        def f(p): y = p[:, 1] - hoehe; r = np.sqrt(p[:, 0] ** 2 + p[:, 2] ** 2) - radius; w = np.arctan2(y, r) + schlaege * np.arctan2(p[:, 2], p[:, 0]); return np.sqrt(r * r + y * y) - dick * (0.74 + 0.325 * np.abs(np.sin(w)) ** 0.6)
+        return near(f, (0, hoehe, 0), radius=radius + 0.2)
+    weide = Material(["#2a1510", "#6d4220", "#b9833c", "#e6bd6c", "#fdedbd"], gloss=0.14, tight=12, grain=ton, grain_by=0.42, edge=0.7, dirt=1.0); strang = mit(weide, grain=flecken(0.14, 0.04), grain_by=0.16)
+    kipp = dict(yaw=-8, pitch=25); d = np.degrees(np.arctan2(*(np.array([0, 0, 1.0]) @ matrix(**kipp))[[0, 2]])) + 36; vorn_ = lambda y, z: matrix(yaw=d) @ np.array([0, y, z])  # der Riemen sitzt 36 Grad rechts vom Betrachter
+    band = common(cut(strap(union(grow(voll, 0.032), ring((0, 0.39, 0), (0, 1, 0), 0.745, 0.110)), (0, 0, 0), (1, 0, 0), 0.175, 0.055, 0.02), innen), lambda p: np.maximum(0.2 - p[:, 2], -0.90 - p[:, 1])); band = near(turn(band, yaw=d), vorn_(-0.2, 0.70), radius=0.90)
+    schliesse = near(move(turn(schnalle((0, 0, 0), 0.150, 0.125, 0.036, 6), yaw=d), vorn_(0.08, 0.838)), vorn_(0.08, 0.838), radius=0.28); scheite, schnitte = [], []
+    for a, b, g, w in (((-0.10, 0, -0.05), (-0.42, 0.84, 0.26), 0.205, 2.2), ((-0.02, 0, -0.30), (0.04, 1.02, -0.16), 0.225, 0.6), ((0.04, 0, 0.05), (0.06, 0.66, 0.42), 0.185, 4.1), ((0.26, 0, -0.25), (0.48, 0.84, -0.20), 0.175, 1.4)):
+        a, b = _vec3(a), _vec3(b); e = (b - a) / np.linalg.norm(b - a); q = np.cross(e, (0.2, 0.1, 1.0)); q /= np.linalg.norm(q); s = np.cross(e, q); q, s = q * np.cos(w) + s * np.sin(w), s * np.cos(w) - q * np.sin(w); o = b + e * 0.026
+        scheite.append(near(uneven(cylinder(a, b, g, g * 0.96, 0.02), lambda p, n=int(g * 100): noise(p, 0.12, 2, (1, 0.25, 1), n), 0.024), a, b, g + 0.12))
+        rillen = [ring(o + q * g * 0.10, e, g * r, 0.011) for r in (0.24, 0.50)]; riss = rod(o + q * g * 0.10, o + q * g * 0.95 + s * g * 0.10, 0.012, 0.034); schnitte.append(near(cut(cylinder(b - e * 0.02, o, g * 0.88, g * 0.85, 0.012), *rillen, riss), b, radius=g + 0.12))  # Jahresringe als Rillen: Erhaben sind es Deckel
+    scheit = Material(["#1c0f10", "#4a2a1e", "#80553a", "#b08558", "#e6cfa4"], gloss=0.04, grain=maser(breite=0.09), grain_by=0.50, edge=0.8, dirt=0.9); stein = near(bruchstein((0.42, 0.50, 0.26), (0.29, 0.27, 0.27), seed=3), (0.42, 0.50, 0.26), radius=0.46)
+    return [(cut(uneven(voll, ruten, 0.050), innen), weide), (rand(0.39, 0.745, 0.115, 9), strang), (rand(-0.93, 0.475, 0.080, 7), strang), (band, LEDER_DUNKEL), (schliesse, MESSING), (union(*scheite), scheit), (union(*schnitte), HOLZ_GESCHNITZT), (stein, STEIN_GRAU)], "behaelter", dict(dreh=kipp)
+
+
+ALLE_BILDER = ["bow", "arrow", "pistol", "machine_gun", "rocket_launcher", "bullets", "rocket", "bronze_armor", "iron_armor", "plate_armor", "leather_pouch", "backpack", "torch", "lantern", "crossbow", "clay_tablet", "baskets"]
+ordner = lambda name: ("icons/techs/" if name == "baskets" else "items/") + name  # der Korb ist kein Gegenstand
 
 if __name__ == "__main__":
     start = time.time()
     for name in sys.argv[1:] or ALLE_BILDER:
         teile = globals()[name]()
-        if teile: modell, art, *mehr = teile; bild(modell, art, "items/" + name, **(mehr[0] if mehr else {}))  # die Fackel speichert selbst
-    if len(sys.argv) == 1: blatt(os.path.join(PROBE, "blatt_ausruestung.png"), ["items/" + n for n in ALLE_BILDER], spalten=3); print(f"zusammen {time.time() - start:.0f} s")
+        if teile: modell, art, *mehr = teile; bild(modell, art, ordner(name), **(mehr[0] if mehr else {}))  # die Fackel speichert selbst
+    if len(sys.argv) == 1: blatt(os.path.join(PROBE, "blatt_ausruestung.png"), [ordner(n) for n in ALLE_BILDER], spalten=3); print(f"zusammen {time.time() - start:.0f} s")

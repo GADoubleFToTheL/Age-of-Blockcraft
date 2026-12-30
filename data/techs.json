@@ -38,7 +38,7 @@
 	},
 	"baskets": {
 		"name": "Tragekörbe",
-		"icon": "items/leather_pouch",
+		"icon": "icons/techs/baskets",
 		"category": "economy",
 		"age": 1,
 		"points": 15,
