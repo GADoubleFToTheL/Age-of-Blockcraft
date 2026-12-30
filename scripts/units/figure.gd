@@ -228,12 +228,12 @@ func slash() -> void:
 	SwingArc.trail(_weapon, way)
 
 
-## Getroffen: Sie hellt kurz auf und zuckt von der Stelle from weg.
-func strike(from: Vector3) -> void:
+## Getroffen: Sie zuckt von der Stelle from weg und hellt kurz auf, außer es blitzt gerade schon genug (bright = false, siehe Effects).
+func strike(from: Vector3, bright: bool = true) -> void:
 	var way: Vector3 = (global_position - from) * Vector3(1.0, 0.0, 1.0)
 	_away = (Vector3.UP.cross(way) * global_basis).normalized()  # mal Basis von rechts: aus der Welt in die Maße der Figur
 	_since_hit = 0.0
-	if _since_flash >= FLASH_PAUSE:
+	if bright and _since_flash >= FLASH_PAUSE:
 		_since_flash = 0.0
 		_cover()
 

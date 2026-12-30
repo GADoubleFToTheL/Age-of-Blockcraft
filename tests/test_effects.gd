@@ -196,6 +196,37 @@ func test_a_figure_flashes_alone_and_not_too_often() -> void:
 	assert_bool(_shines(figure)).is_true()
 
 
+## Dicht vor den Augen zählen alle zusammen: höchstens dreimal in der Sekunde, und die eigenen Treffer gehen vor. Weiter weg leuchtet jeder.
+func test_near_figures_share_three_flashes_a_second() -> void:
+	var player: Player = auto_free(load("res://scenes/player.tscn").instantiate())
+	add_child(player)
+	player.set_process(false)
+	player.set_physics_process(false)
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_camera(Vector3(0, 1, 3))
+	var lit: Callable = func(attacker: Node3D, at := Vector3.ZERO) -> bool:
+		var figure: Figure = _figure(at)
+		Effects.hit(figure, attacker)
+		return _shines(figure)
+	assert_bool(lit.call(null)).is_true()
+	assert_bool(lit.call(null, Vector3.RIGHT)).is_true()  # im selben Bild ist es ein Blitz
+	_effects._process(0.2)
+	assert_bool(lit.call(null)).is_false()
+	assert_bool(lit.call(null, Vector3(0, 0, -9))).is_true()
+	assert_bool(lit.call(player)).is_true()
+	_effects._process(0.2)
+	assert_bool(lit.call(player)).is_true()
+	_effects._process(0.2)
+	assert_bool(lit.call(player)).is_false()
+	_effects._process(0.5)  # der erste ist jetzt über eine Sekunde her
+	assert_bool(lit.call(null)).is_false()
+	assert_bool(lit.call(player)).is_true()
+	_effects._process(1.1)
+	Effects.blast(Vector3(3, 0, 0), 3.0, Color.ORANGE)  # auch eine nahe Explosion zählt mit
+	_effects._process(0.1)
+	assert_bool(lit.call(null)).is_false()
+
+
 ## Sie kippt vom Angreifer weg, egal wohin sie schaut, und steht danach wieder genau so da wie vorher.
 func test_a_hit_tips_the_figure_away_from_the_attacker() -> void:
 	for turn: float in [0.0, 1.0, PI, -2.0]:

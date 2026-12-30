@@ -28,6 +28,7 @@ const WOOD: Dictionary = {"color": "#b3865a", "sound": "wood"}  ## frisches Holz
 const DUST := Color("#b9aa92")  ## … und das ist sein Staub
 const SPARKS: int = 7  ## so viele helle Splitter fliegen von einem Getroffenen …
 const CHEST: float = 1.15  ## … aus dieser Höhe über seinen Füßen
+const EYES: float = 4.0  ## näher als so viele Blöcke füllt ein Getroffener so viel vom Bild, dass sein Aufleuchten als Blitz zählt
 
 static var _node: Effects
 
@@ -43,6 +44,7 @@ var _now: float = 0.0  ## Uhr aller Teilchen, steht im Esc-Menü
 var _broken: Array[Array] = []  ## seit dem letzten Bild verschwundene Blöcke: [Mitte, Block]
 var _flashed: float = -INF  ## seit dann leuchtet das Licht
 var _dazzled: float = -INF  ## so spät war der letzte helle Ball in der Nähe
+var _lit: Array[float] = []  ## wann in der letzten Sekunde dicht vor den Augen etwas aufleuchtete
 var _light := OmniLight3D.new()  ## eins für alle Explosionen
 
 
@@ -147,15 +149,32 @@ static func hit(figure: Figure, attacker: Node3D) -> void:
 	if _node == null or figure == null:
 		return
 	var from: Vector3 = figure.global_position - figure.global_basis.z if attacker == null else attacker.global_position
-	figure.strike(from)
 	var out: Vector3 = ((from - figure.global_position) * Vector3(1.0, 0.0, 1.0)).normalized()
 	var at: Vector3 = figure.global_position + Vector3.UP * CHEST + out * 0.35
-	if not figure.is_visible_in_tree() or not _node._is_near(at):  # unsichtbar ist die eigene Gestalt in der Ich-Sicht
+	var seen: bool = figure.is_visible_in_tree() and _node._is_near(at)  # unsichtbar ist die eigene Gestalt in der Ich-Sicht
+	var bright: bool = not seen or _node._may_shine(at, attacker is Player)
+	figure.strike(from, bright)
+	if not seen:
 		return
-	for i: int in SPARKS:
+	for i: int in SPARKS if bright else 2:
 		_node._throw(CHIP, at + _any(0.06), out * randf_range(0.5, 2.0) + _any(randf_range(2.0, 4.5)) + Vector3.UP * randf_range(0.5, 1.5),
 			randf_range(0.14, 0.26), randf_range(0.18, 0.32), CHEST, Color(1.0, 0.78, 0.36, 0.8), 0.0, 0.0, 2.0)
-	_node._throw(PUFF, at + out * 0.1, out * 0.7 + _any(0.4), 0.8, 0.4, 0.55, _shade(DUST, 0.08), 0.0, figure.global_position.y)
+	if bright:
+		_node._throw(PUFF, at + out * 0.1, out * 0.7 + _any(0.4), 0.8, 0.4, 0.55, _shade(DUST, 0.08), 0.0, figure.global_position.y)
+
+
+## Mehr als drei große Blitze in der Sekunde machen manche Menschen krank. Darum leuchten dicht vor den Augen alle Getroffenen zusammen
+## höchstens dreimal in der Sekunde auf. Wen die Figur selbst trifft (mine), geht vor: Die anderen kommen nur dran, wenn dort eine Sekunde
+## lang nichts war.
+func _may_shine(at: Vector3, mine: bool) -> bool:
+	if get_viewport().get_camera_3d().global_position.distance_to(at) > EYES:
+		return true
+	_lit = _lit.filter(func(time: float) -> bool: return _now - time < 1.0)
+	if not _lit.has(_now):  # derselbe Schlag trifft vielleicht mehrere
+		if _lit.size() >= (3 if mine else 1):
+			return false
+		_lit.append(_now)
+	return true
 
 
 ## Besiegt: Die Einheit ist sofort weg, ihre Gestalt fällt um, bleibt einen Augenblick liegen und verblasst.
@@ -269,6 +288,7 @@ static func blast(at: Vector3, radius: float, color: Color) -> void:
 		_node._flashed = _node._now
 		if near:
 			_node._dazzled = _node._now
+			_node._lit.append(_node._now)
 		_node._light.global_position = at + Vector3.UP * 2.0
 		_node._light.omni_range = radius * 3.0
 		_node._light.light_color = color.lerp(Color.WHITE, 0.3)

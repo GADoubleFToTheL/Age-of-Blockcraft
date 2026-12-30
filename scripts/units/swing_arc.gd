@@ -53,6 +53,10 @@ static func _material(in_front: bool) -> StandardMaterial3D:
 		if in_front:
 			material.use_z_clip_scale = true
 			material.z_clip_scale = Models.Z_CLIP
+		else:  # zöge ein Fremder seine Waffe dicht an den Augen vorbei, stünde ein greller Streifen über dem halben Bild
+			material.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+			material.distance_fade_min_distance = 1.0
+			material.distance_fade_max_distance = 3.0
 		_materials[in_front] = material
 	return _materials[in_front]
 
