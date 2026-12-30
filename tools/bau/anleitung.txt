@@ -25,17 +25,21 @@ INHALT
 
 2. NEU SEIT DER LETZTEN FASSUNG (25.12.2026)
 --------------------------------------------
-- Alle Fenster sind neu gemalt, mit großen Bildern statt langer Listen.
+- Die Fenster sind neu: Herstellen auf einer Platte mit Mulden, Vorrat und Ziele
+  als Regal, der Klassenbaum mit großen Bildern.
   So siehst du es: Drücke nacheinander I, R und K, am Lager E.
-- Oben hängen eine Tafel für dein Dorf und ein Kompass. Gebaut wird in der
-  Karte über ein Brett mit vier Reitern.
+- Beim neuen Spiel wählst du an großen Bildern aus, was du spielen willst.
+  So siehst du es: Klicke auf "Neues Spiel".
+- Oben hängen eine Tafel für dein Dorf und ein Kompass. Gebaut wird in der Karte
+  über ein Brett mit vier Reitern.
   So siehst du es: Starte ein neues Spiel, schau nach oben, drücke Tab.
-- Die Landschaft hat weiches Laub, eigene Bäume je Gegend, Büsche, Findlinge,
-  Ufer an den Seen und ausgetretene Wege.
+- Bäume haben weiches Laub und je Landschaft eine eigene Form. Dazu kommen
+  Büsche, Findlinge, Ufer an den Seen und ausgetretene Wege.
   So siehst du es: Lauf in einem neuen Spiel in den nächsten Wald.
-- Nebenan wohnt eines von drei Völkern. Jedes sieht anders aus und kämpft
-  anders (Abschnitt 9).
+- Nebenan wohnt eines von drei Völkern, jedes sieht anders aus (Abschnitt 9).
   So siehst du es: Starte Spiele mit der Zahl der Welt 1, 2 und 3.
+- Deine eigene Hand ist neu gemalt, mit Fingern, Nähten und Falten.
+  So siehst du es: Wähle in der Schnellleiste ein leeres Feld.
 - Nachts behalten deine Leute ihre Farbe, und die Schatten sind heller.
   So siehst du es: Knapp zwölf Minuten nach dem Start wird es Nacht.
 - Jeder Treffer leuchtet dort auf, wo er sitzt. Über Gegnern schwebt ein rotes
@@ -72,7 +76,7 @@ DEINE FIGUR
   F                   ausgewählte Leute folgen dir oder bleiben stehen
   G                   ausgewählte Leute greifen den Gegner im Fadenkreuz an
   V                   Ansicht wechseln: aus den Augen oder von hinten
-FENSTER
+FENSTER (ist eines offen, warten alle Meldungen, nur "Angriff!" bleibt hängen)
   I                   Inventar und Herstellen
   R, M, K             Forschung, Magie, Klasse
   Tab                 Karte
@@ -147,8 +151,8 @@ DEINE LEUTE arbeiten von selbst.
 - Bäume fällen sie bis 48 Blöcke rund um jedes Lager. Nach Stein und Erz graben
   sie bis 24 Blöcke um dein erstes Lager. Nachts gehen sie nur halb so weit.
 - Kommt ein Gegner näher als 10 Blöcke, laufen Sammler zum nächsten Lager.
-- Gräbt niemand mehr in einer Grube, wächst sie zu. Mit einer Fackel oder einem
-  Block darin bleibt sie offen. Was du gesetzt hast, lassen sie stehen.
+- Fertige Gruben wachsen zu, außer du hast sie befohlen oder darin eine Fackel
+  aufgestellt. Was du von Hand gesetzt hast, lassen deine Leute stehen.
 - Jedes Lager bringt zwei Sammler mit, die Hütte bildet weitere aus (15 Holz).
 - "3/4" oben links heißt: Drei von vier Plätzen sind vergeben. Auch Soldaten
   brauchen einen. Mehr Plätze bringen Hütte (5), Steinhaus (10) und Forschung.
@@ -168,7 +172,7 @@ Stück. Zurücklegen geht nicht.
 HÄUSER
 - Wähle unten in der Karte eines aus und klicke auf freien Boden. Grün heißt, es
   geht. Bei Rot steht der Grund dabei. Bezahlt wird sofort.
-- An einer Baustelle arbeiten zwei Leute. Hilf mit, dann geht es schneller.
+- An einer Baustelle arbeiten zwei Leute. Hilf mit oder schick mehr dorthin.
 - Beschädigte Häuser reparieren deine Leute nach zehn Sekunden Ruhe. Bei einem
   halb zerstörten Haus kostet das ein Viertel seines Preises.
 - Abreißen: Klicke das Haus in der Karte an, dann "Abreißen". Die Hälfte des
@@ -262,7 +266,7 @@ TÜRME, TOR UND MAUER
 WENN DER NACHBAR ANGREIFT
 - Eine Glocke läutet, oben hängt ein rotes Tuch mit der Zahl der Angreifer, der
   Kompass zeigt, woher sie kommen. Sie wollen zum nächsten Haus: Stell deine
-  Soldaten dazwischen und kämpfe mit.
+  Soldaten dazwischen und kämpfe mit. Zum Ausbilden ist es dann oft zu spät.
 - Halte die Maustaste, dann sitzt jeder Schlag mit voller Kraft. Schnelles
   Klicken ist schwächer.
 - Wirst du besiegt, stehst du mit vollem Leben wieder am Lager. Werkzeug, Waffen
@@ -291,14 +295,15 @@ Zeiten für "Normal" und "Mittel". Die Zahl der Welt ist je ein Beispiel.
 
 DER ANFÜHRER trägt eine goldene Krone, hat 150 Leben und wirft Speere 5 Blöcke
 weit, auch durch Wände. Besiegst du ihn, kommt er nach 30 Sekunden wieder,
-solange sein Volk ein Lager hat. Zerstöre deshalb zuerst die Lager.
+solange sein Volk ein Lager hat. Nimm Soldaten mit, zerstöre zuerst die Lager.
 
 10. KLASSEN
 -----------
-Die Klasse gilt für die ganze Partie. Q kannst du sofort. Mit jeder neuen Stufe
-bis zur achten bekommst du einen Klassenpunkt. Damit lernst du bei K die
-Fähigkeit C, ab Stufe 4 auch T, und Verbesserungen. Erfahrung bringen Abbauen,
-fertige Häuser, Ziele und besiegte Gegner, auch die deiner Soldaten.
+Die Klasse gilt für die ganze Partie. Fähigkeiten kosten Energie (blauer
+Balken), sie lädt von selbst nach. Q kannst du sofort. Mit jeder neuen Stufe bis
+zur achten bekommst du einen Klassenpunkt. Damit lernst du bei K die Fähigkeit
+C, ab Stufe 4 auch T, und Verbesserungen. Erfahrung bringen Abbauen, fertige
+Häuser, Ziele und besiegte Gegner, auch die deiner Soldaten.
 "Punkte neu verteilen" kostet 10 Holz und 10 Stein je gelerntem Feld.
 MAGIER: kämpft aus der Ferne, hält wenig aus. Für alle, die Abstand halten.
   Q Feuerkugel        fliegt weit und explodiert
@@ -363,11 +368,10 @@ fünf Minuten noch, hast du gewonnen. Sonst baust du ein neues.
 - Ein Klick auf ein Rezept zeigt blass, wie es liegen muss. Leg die Zutaten in
   die Mulden und klicke auf das Ergebnis auf dem blauen Tuch. Ein Rechtsklick
   legt ein einzelnes Stück. Was fehlt, steht auf der Schiefertafel.
-- Fackel, Laterne, Ziegel und Glas brauchen die Forschung "Feuer".
 - Nimm für Stein und Erz die Spitzhacke. Mit dem falschen Werkzeug ist der Block
   weg, und du bekommst nichts.
-- Werkzeug und Schwerter nutzen sich mit jedem Block und Treffer ab. Holz hält
-  60-mal, Stein 130-mal, Bronze 200-mal, Eisen 300-mal. Rüstung hält immer.
+- Werkzeug und Schwerter aus Holz halten 60 Blöcke oder Treffer, aus Stein 130,
+  aus Bronze 200, aus Eisen 300. Rüstung hält immer. Leg sie ins Rüstungsfeld.
 - Unter "Bauen" stehen Bausteine wie Ziegel, Fachwerk, Strohdach und Glas. Beim
   Abschlagen bekommst du sie ganz zurück. Stroh geben hohes Gras und Büsche.
 
@@ -403,7 +407,7 @@ Leute für Gelände: Setz sie einmal neu.
   das nicht, stell "Auflösung der Welt" und "Sichtweite" kleiner.
 - WIE SCHNELL IST DEIN PC? Klicke im Spielordner doppelt auf
   "Leistung_testen.bat" und fass zwei bis fünf Minuten nichts an. Danach liegt
-  dort eine Textdatei "Leistung" mit Datum.
+  dort eine Textdatei "Leistung" mit Datum. Fragt Windows nach: "Ausführen".
 - ES STARTET NICHT: Hast du die ZIP-Datei entpackt? Bring den Treiber deiner
   Grafikkarte auf den neuesten Stand und starte den PC neu.
 - ES IST ABGESTÜRZT: Starte neu, dein Spiel geht beim letzten Speichern weiter.
@@ -414,4 +418,3 @@ Leute für Gelände: Setz sie einmal neu.
     %APPDATA%\Godot\app_userdata\Age of Blockcraft\berichte
 - Von selbst verschickt das Spiel nichts. Ein Bericht ist reiner Text. Steht
   dein Windows-Name darin, kannst du ihn vor dem Schicken herauslöschen.
-- Die Version steht im Startbildschirm unten rechts.
