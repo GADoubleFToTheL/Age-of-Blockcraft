@@ -4,7 +4,7 @@ extends Control
 ## sofort. Was gilt, kommt von dort zurück (_refresh), auch nach F11.
 
 const HINT_HEIGHT: float = 44.0  ## Platz für zwei Zeilen Text: „… liegt jetzt auf …, … dafür auf …“
-const LABEL_WIDTH: float = 205.0
+const LABEL_WIDTH: float = 197.0
 const ROW_HEIGHT: float = 48.0  ## Platz für zwei Zeilen Text
 const WORDS_WIDTH: float = 440.0  ## … auf der Seite „Grafik“: Dort steht unter jedem Namen ein ganzer Satz
 const ACTION_WIDTH: float = 180.0  ## Seite „Steuerung“: So passen drei Spalten nebeneinander und 14 Zeilen untereinander, ohne Rollen
@@ -119,7 +119,7 @@ func _refresh(settings: Dictionary) -> void:
 
 func _build_general() -> void:
 	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 20)  # mit mehr wäre diese Seite breiter als die anderen, und die Reiter sprängen
+	columns.add_theme_constant_override("separation", 40)  # mit mehr wäre diese Seite breiter als die anderen, und die Reiter sprängen
 	_page.add_child(columns)
 	var left: VBoxContainer = _add_column(columns, 10)
 	var language: HBoxContainer = _choice("language", "locale", ["Deutsch", "English"])
@@ -149,7 +149,7 @@ func _build_graphics() -> void:
 	var presets := HBoxContainer.new()
 	var data: Dictionary = GameData.load_json(GameData.SETTINGS_PATH)["graphics_presets"]
 	for id: String in data:
-		var button: Button = _add_button(presets, data[id]["name"], Options.set_preset.bind(id), 100.0, true)
+		var button: Button = _add_button(presets, data[id]["name"], Options.set_preset.bind(id), 64.0, true)
 		_updates.append(func(settings: Dictionary) -> void: button.set_pressed_no_signal(settings["graphics"]["preset"] == id))
 	var advice: Label = _add_row(_page, "Voreinstellung", presets, "", WORDS_WIDTH)
 	advice.show()
@@ -180,7 +180,7 @@ func _build_controls() -> void:
 		_add_keys(_add_column(halves, KEY_GAP.y), group)
 	var bar: HBoxContainer = _add_key_row(figure, "Schnellleiste")
 	for action: String in _actions_in("hotbar"):
-		_add_key(bar, action, true).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_add_key(bar, action, true)
 	var others: VBoxContainer = _add_column(page, KEY_GAP.y)
 	_add_heading(others, "Karte", 28.0)
 	_add_keys(others, "map")
@@ -216,6 +216,7 @@ func _add_key(row: HBoxContainer, action: String, small: bool = false) -> Contro
 	var key: Button = _add_button(row, "", _wait_for.bind(action), 0.0, true)
 	key.name = action
 	key.theme_type_variation = &"KeyButton"
+	key.size_flags_horizontal = Control.SIZE_EXPAND_FILL if small else Control.SIZE_FILL
 	_updates.append(func(_settings: Dictionary) -> void:
 		var waits: bool = action == _waiting
 		var double: String = "" if not Controls.is_double(action) else " !" if small else GameData.say(" (doppelt)")
@@ -232,7 +233,7 @@ func _wait_for(action: String) -> void:
 	_refresh({})
 
 
-## Eine Zeile: links der Name, klein darunter ein Satz dazu, rechts daneben, womit man es einstellt. Ergebnis: der Satz.
+## Eine Zeile: links der Name, klein darunter ein Satz dazu, rechts daneben bis zum Rand, womit man es einstellt. Ergebnis: der Satz.
 func _add_row(box: VBoxContainer, text: String, control: Control, note: String = "", width: float = LABEL_WIDTH) -> Label:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
@@ -248,11 +249,12 @@ func _add_row(box: VBoxContainer, text: String, control: Control, note: String =
 	label.theme_type_variation = &"QuietLabel"
 	label.visible = not note.is_empty()
 	control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	control.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(control)
 	return label
 
 
-## Knöpfe nebeneinander, der gewählte ist blau. names: Beschriftungen in der Reihenfolge von Options.CHOICES.
+## Knöpfe nebeneinander, der gewählte ist blau, die anderen sind dunkel. names: Beschriftungen in der Reihenfolge von Options.CHOICES.
 func _choice(section: String, key: String, names: Array) -> HBoxContainer:
 	var row := HBoxContainer.new()
 	for i: int in names.size():
@@ -271,6 +273,7 @@ func _slider(section: String, key: String, format: String, factor: float = 1.0) 
 	slider.max_value = Options.CHOICES[section][key]["to"] * factor
 	slider.step = 5.0
 	slider.custom_minimum_size.x = 220.0
+	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.value_changed.connect(func(value: float) -> void: Options.set_value(section, key, value / factor))
 	if key in ["master", "effects"]:  # so laut ist es jetzt; im Esc-Menü ist es sonst still
@@ -309,7 +312,7 @@ func _add_label(parent: Control, text: String) -> Label:
 	return label
 
 
-## choice: bleibt gedrückt und ist dann blau (Thema: ChoiceButton).
+## choice: bleibt gedrückt und ist dann blau (Thema: ChoiceButton); alle einer Zeile sind gleich breit.
 func _add_button(parent: Control, text: String, action: Callable, width: float = 0.0, choice: bool = false) -> Button:
 	var button := Button.new()
 	button.text = text
@@ -317,6 +320,7 @@ func _add_button(parent: Control, text: String, action: Callable, width: float =
 	button.toggle_mode = choice
 	if choice:
 		button.theme_type_variation = &"ChoiceButton"
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button
