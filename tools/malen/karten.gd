@@ -44,7 +44,7 @@ class Driver extends "res://_schau/film.gd":
 	func mauer(von_: Vector2i, bis: Vector2i, y: int, hoch: int, block: String) -> void:
 		for x: int in range(von_.x, bis.x + 1):
 			for z: int in range(von_.y, bis.y + 1):
-				for h: int in hoch + (1 if (x + z) % 2 == 0 else 0): wa.set_block(Vector3i(x, y + h, z), block)
+				for h: int in hoch: wa.set_block(Vector3i(x, y + h, z), block)
 	func pflanzen(liste: Array) -> void:
 		for eine: Array in liste: wa.set_block(Vector3i(fuss(ort(eine[1], eine[2])).floor()), eine[0])
 	func mensch(id: String, dorf: Village, d: float, s: float, blick_: float, haltung: String, sekunde: float = 0.0, teile: Dictionary = {}) -> Villager:
@@ -75,11 +75,19 @@ class Driver extends "res://_schau/film.gd":
 					var c := Vector2i(floori(m.x) + x, floori(m.y) + z); var weit: float = (Vector2(c) + Vector2(0.5, 0.5)).distance_to(m)
 					w._worn._trails[c] = maxf(w._worn._trails.get(c, 0.0), clampf(1.0 - (weit - breit) / 1.2, 0.0, 0.95)); w._worn._paint(c)
 		w._worn._dirty = true
-	## Fackel in die Hand: Modell und Licht wie auf dem Boden, sie steht immer fast gerade
-	func fackel(unit: Villager, arm_: String = "arm-left", griff: float = 0.45, kippe: Vector3 = Vector3(-12, 0, 0)) -> void:
-		var block: Dictionary = wa.blocks["torch"]; var stab: Node3D = Models.open(BlockLibrary.TILE_DIR + block["model"] + ".glb"); var arm: Node3D = unit._figure.find_child(arm_, true, false)
-		var licht: OmniLight3D = Lights.create(block["light"]); licht.position = Vector3(0.5, 1.15, 0.5); stab.add_child(licht); unit.add_child(stab)
-		var hand: Vector3 = unit.to_local(arm.to_global(Vector3(0.2 if arm_ == "arm-left" else -0.2, -1.1, 0.0))); var dreh_ := Basis.from_euler(kippe * PI / 180.0); stab.transform = Transform3D(dreh_, hand - dreh_ * Vector3(0.5, griff, 0.5))
+	## Fackel in die Faust: Modell und Licht wie auf dem Boden, aber ohne die Steine am Fuß. Das Licht rückt ein Stück zur Kamera, sonst bleibt der Stiel schwarz
+	func fackel(unit: Villager, arm_: String = "arm-left", griff: float = 0.45) -> void:
+		var block: Dictionary = wa.blocks["torch"]; var stab: Node3D = Models.open(BlockLibrary.TILE_DIR + block["model"] + ".glb")
+		var bild: MeshInstance3D = stab.find_children("*", "MeshInstance3D", true, false)[0]; var ohne_steine := ArrayMesh.new()
+		for flaeche: int in bild.mesh.get_surface_count():
+			var teile: Array = bild.mesh.surface_get_arrays(flaeche); var punkte: PackedVector3Array = teile[Mesh.ARRAY_VERTEX]; var alle: PackedInt32Array = teile[Mesh.ARRAY_INDEX]; var bleibt: PackedInt32Array = []
+			for i: int in range(0, alle.size(), 3):
+				if maxf(punkte[alle[i]].y, maxf(punkte[alle[i + 1]].y, punkte[alle[i + 2]].y)) > 0.2: bleibt.append_array(alle.slice(i, i + 3))
+			teile[Mesh.ARRAY_INDEX] = bleibt; ohne_steine.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, teile)
+		bild.mesh = ohne_steine; unit.add_child(stab)
+		var faust: Vector3 = unit.to_local((unit._figure.find_child(arm_, true, false) as Node3D).to_global(Vector3(0.21 if arm_ == "arm-left" else -0.21, -0.87, 0.0)))
+		var schraeg := Basis(Vector3.RIGHT, deg_to_rad(-12.0)); stab.transform = Transform3D(schraeg, faust - schraeg * Vector3(0.5, griff, 0.5))
+		var licht: OmniLight3D = Lights.create(block["light"]); stab.add_child(licht); var flamme: Vector3 = stab.to_global(Vector3(0.5, 1.0, 0.5)); licht.global_position = flamme.move_toward(Vector3(von.x, flamme.y, von.y), 0.4)
 	## Himmel: Wolken schieben (0 bis 1 = einmal ganz durchgezogen), Mond an diese Stelle (Grad von Norden über Osten, Grad hoch)
 	func himmel(zeit_: float, zug: float, mond: Vector2 = Vector2(150, 45)) -> void:
 		w._daylight._data["moon"] = [mond.x, mond.y]; (w._environment.sky.sky_material as ShaderMaterial).set_shader_parameter("moon", Daylight.direction(mond))
@@ -88,7 +96,7 @@ class Driver extends "res://_schau/film.gd":
 	func tor_bauen() -> void:
 		await platz_da(-90.5, 20.5, 28.0); var y: int = int(fuss(ort(5.0, 0.9)).y) - 1; var tor: Vector2 = ort(12.5, -3.9); var x: int = floori(tor.x) - 2; var z: int = floori(tor.y)
 		ebne(Vector2i(x - 12, z - 9), Vector2i(x + 10, floori(von.y) + 2), y)
-		mauer(Vector2i(x + 4, z), Vector2i(x + 5, z), y + 1, 3, "rubble"); mauer(Vector2i(x + 5, z - 8), Vector2i(x + 5, z - 1), y + 1, 3, "rubble"); haus_hin("gate", v, x, y + 1, z)
+		mauer(Vector2i(x + 4, z), Vector2i(x + 5, z), y + 1, 4, "rubble"); mauer(Vector2i(x + 5, z - 8), Vector2i(x + 5, z - 1), y + 1, 4, "rubble"); haus_hin("gate", v, x, y + 1, z)
 		faelle(Vector2i(-132, 4), Vector2i(-92, 46)); az = 26.0  # im Westen frei: Die Abendsonne soll das Tor treffen
 		pfad(ort(12.0, -3.9), ort(6.0, 0.5)); pfad(ort(6.0, 0.5), ort(0.0, 2.2))
 		pflanzen([["flower_white", 9.6, -3.3], ["flower_white", 8.6, -2.6], ["flower_blue", 8.9, -4.2], ["flower_red", 6.0, -2.5], ["flower_red", 5.4, -1.9], ["tall_grass", 5.2, -2.6], ["tall_grass", 11.3, 0.9], ["flower_white", 8.6, 3.6], ["tall_grass", 9.4, 2.9]])
@@ -112,9 +120,9 @@ class Driver extends "res://_schau/film.gd":
 		mensch("spearman", foe, 9.6, 1.35, 36.0, "holding-right"); mensch("clubman", foe, 9.4, 4.1, 30.0, "holding-right"); fackel(mensch("clubman", foe, 10.8, 2.7, 36.0, "holding-right", 0.0, HOCH)); mensch("spearman", foe, 11.4, 0.55, 40.0, "holding-right")
 		await himmel(0.85, 0.45, Vector2(28.0, 14.5)); await foto_von("hard", 1.1, 2.7, 34.0, 16.0)
 
-	## Schnell: Morgensonne, eine halbe Hütte, einer rennt mit der Bronzespitzhacke herbei
+	## Schnell: Morgensonne, eine Hütte ohne Dachspitze (der Schnitt liegt über dem Tuchband), einer rennt mit der Bronzespitzhacke herbei
 	func fast() -> void:
-		await platz_da(-14.0, 26.0, 215.0); faelle(Vector2i(-46, 10), Vector2i(-2, 60)); haus_hin("hut", v, -19, -1, 34, 2, 0.55)
+		await platz_da(-14.0, 26.0, 215.0); faelle(Vector2i(-46, 10), Vector2i(-2, 60)); haus_hin("hut", v, -19, -1, 34, 2, 0.7)
 		mensch("gatherer", v, 7.7, -2.9, 165.0, "interact-right", 0.15)._figure.hold("stone_axe"); mensch("gatherer", v, 9.6, -0.8, 95.0, "attack-melee-right", 0.1)._figure.hold("wood_axe")
 		mensch("gatherer", v, 4.7, 1.3, 65.0, "sprint", 0.15)._figure.hold("bronze_pickaxe")
 		await himmel(0.035, 0.36); await foto_von("fast", 1.1, 3.6, 31.0, 16.0)
@@ -136,6 +144,7 @@ class Driver extends "res://_schau/film.gd":
 			for z: int in range(55, 61):
 				if Vector2(x + 0.5, z + 0.5).distance_to(ort(3.7, -1.5)) < 2.3: for h: int in range(wa.ground_y(x, z, 60, 120), oben): wa.set_block(Vector3i(x, h, z), "grass" if h == oben - 1 else "dirt")
 		mensch("knight", v, 3.6, -1.0, 190.0, "holding-right", 0.0, {"head": Vector3(0, -38, 0)})
+		mensch("spearman", foe, 25.0, 7.8, 250.0, "walk", 0.3); mensch("clubman", foe, 26.0, 13.5, 100.0, "holding-right")  # unten zwischen Lager und Burg
 		await himmel(0.66, 0.45); await foto_von("long", 1.85, -6.0, 40.0, 60.0)
 
 	## Hütte am See, zweimal derselbe Blick: friedlich am Morgen, mit Gegnern bei Nacht
@@ -151,10 +160,10 @@ class Driver extends "res://_schau/film.gd":
 		mensch("gatherer", v, 6.0, 1.5, 55.0, "pick-up", 0.2, {"head": Vector3(-35, 0, 0)})._figure.show_weapon(false)
 		await himmel(0.08, 0.24); await foto_von("endless_peaceful", 0.2, 3.0, 33.0, 16.0)
 	func endless() -> void:
-		for i: int in 8:  # am anderen Ufer, links und rechts vom Wächter
-			var s: float = [-3.2, -1.0, 1.4, 3.8, 14.0, 16.5, 19.0, 21.5][i]; var d: float = 24.0
-			while d < 70.0 and minf(fuss(ort(d, s)).y, fuss(ort(d + 0.6, s)).y) < -4.5: d += 0.5  # so weit reicht das Wasser
-			fackel(mensch("spearman" if i % 3 == 1 else "clubman", foe, d + 0.6, s, 0.0, "holding-right", 0.0, HOCH))
+		for einer: Array in [["clubman", -3.4, 0.0, 20.0], ["spearman", -1.8, 3.5, -15.0], ["clubman", 0.6, 0.5, 35.0], ["archer", 3.2, 5.0, 0.0], ["spearman", 13.4, 0.0, -20.0], ["clubman", 15.6, 4.5, 10.0], ["archer", 18.8, 0.5, 30.0], ["clubman", 21.0, 3.0, -10.0]]:
+			var d: float = 24.0  # am anderen Ufer: wie weit rechts, wie weit vom Wasser, wohin er schaut
+			while d < 70.0 and minf(fuss(ort(d, einer[1])).y, fuss(ort(d + 0.6, einer[1])).y) < -4.5: d += 0.5
+			fackel(mensch(einer[0], foe, d + 0.6 + einer[2], einer[1], einer[3], "holding-right", 0.0, HOCH.merged(SCHRITT)))
 		var wache: Villager = mensch("archer", v, 6.0, 1.5, 65.0, "holding-right", 0.0, SCHRITT); wache._figure.show_weapon(false); fackel(wache, "arm-right", 0.3)
 		await himmel(0.85, 0.80, Vector2(250.0, 14.5)); await foto_von("endless", 0.2, 3.0, 33.0)
 

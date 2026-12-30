@@ -54,14 +54,13 @@ Verzauberungen (`verzauberungen.py`) sind Steine ohne Feld: grauer Stein wie am 
 Die Einlage ist eine Fläche, kein Strich: Dünne Linien sind in 36 Punkten weg. Zwischen zwei Teilen bleibt mindestens 0.05 Stein stehen.
 
 ## Querbilder
-Spielmodi und Schwierigkeitsgrade (`karten.py`), 640 × 360: Himmel, blasse Hügel in flachen Stufen, Land aus den Blöcken des Spiels, darauf Häuser und Leute aus `assets/icons/`, vorn ein großes Ding. In 192 × 108 zählt nur dieses Ding, der Rest sagt die Stimmung.
-- Schwierigkeit steckt in der **Zahl** der Gegner (einer, drei, fünf) und im **Licht** (Morgen, Abend, Nacht), immer vor demselben Tor. So versteht man sie auch in Grau.
-- Du bist blau, der Gegner rot (Eberleute), wie im Spiel. `ikone(…, rot=True)` färbt nur den Stoff um.
-- Leute sind ganz zu sehen und stehen mit beiden Sohlen auf dem Boden, darunter ihr Schatten (`krieger()`; `aufnahme.py` nimmt sie mit `march/…` im Schritt auf, diese Fotos bleiben in der Vorschau). Büsten hinter einer
-  Kante sahen aus wie Aufkleber. Das Gesicht bleibt frei von Waffe und Arm. Nichts spiegeln, das Licht käme sonst von rechts.
-- Tag und Nacht in einem Bild: beide ganz malen, jedes mit eigenen Farben für Himmel und Hügel, erst dann überblenden. Heller Dunst unter schwarzem Himmel sieht nach zwei zerschnittenen Bildern aus.
-- Die Kamera ist die der Häuser (`BLICK`, `SEITE`). Bäume höchstens fünf Blöcke hoch und vor dem Horizont, sonst schweben ihre Kronen ohne Stamm am oberen Rand. Am Seitenrand kein Baum: Angeschnitten ist er nur ein dunkler Streifen.
-- Gras in vollem Licht zeigt die Farbe seines Block-Bilds, nicht heller: Vorn steht das Ding, nicht die Wiese. Unter etwas Goldenem liegt grauer Kies, kein Sand.
+Spielmodi und Schwierigkeitsgrade, 960 × 540: echte Szenen aus dem laufenden Spiel, gestellt und fotografiert (`karten.gd`, gestartet mit `karten.py`). Erst so klein ansehen, wie sie auf der Seite stehen (184 × 104 und 300 × 169): Dort zählt genau **ein** großes Ding, mindestens halb so hoch wie das Bild, vor ruhigem Grund.
+- **Eine Reihe, ein Blick:** Die drei Stufen zeigen dasselbe Tor aus derselben Kamera. Nur die Zahl der Gegner (einer, drei, ein Trupp) und das Licht (Tag, Abend, Mondnacht) erzählen, so versteht man sie auch in Grau. Genauso die beiden endlosen Welten: dieselbe Hütte am See, am Morgen mit Blumen, bei Nacht mit Fackeln am anderen Ufer.
+- Du bist blau, der Gegner rot mit Hauern. Uns sieht man bei der Arbeit oder von hinten, den Gegner von vorn.
+- **Leute** stehen auf dem Boden, ganz im Bild oder vom unteren Rand beschnitten, jeder in anderer Haltung. Das Gesicht ist frei und im Licht, Waffe oder Fackel stehen daneben. Am Rand nichts Wichtiges, oben in der Mitte sitzt das Band „Empfohlen“.
+- **Kamera** in Brusthöhe, 31 bis 40 Grad, die Ferne leicht unscharf. Leere Wiese vorn höchstens ein Viertel des Bilds.
+- **Licht** ist nur das des Spiels: Die Szene dreht sich zur Sonne, nicht umgekehrt. Nachts leuchten Fackeln in den Händen, der Mond steht dafür im Bild. Wolken kann man schieben (`himmel()`): keine hinter einem Kopf.
+- Danach nur verkleinern, wenig schärfen, Farben eine Spur kräftiger. Nichts dazumalen.
 
 ## Zwei Rezepte, ein Gegenstand
 Jedes Rezept nennt dann sein eigenes Bild (`"icon"` in `recipes.json`): hinten das Ergebnis, vorn links die Zutat (`glas_aus()` in `rohstoffe.py`). Unten rechts steht die Stückzahl.
