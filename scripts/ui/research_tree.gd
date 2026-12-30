@@ -399,7 +399,9 @@ func _build() -> void:
 			_advances[_ages[column]] = _add_goal(_ages[column], top.grow_individual(BOARD.x, BOARD.y, BOARD.z, BOARD.w))
 			var sign: Label = _add_text(_canvas, 0, &"PointSign", GameData.say("bereit"))
 			sign.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-			sign.position = Vector2(top.end.x + BOARD.z, 5.0)
+			sign.offset_left = top.end.x + BOARD.z  # beide Ränder rechts: Nur so wächst es nach links, wie lang das Wort auch ist
+			sign.offset_right = sign.offset_left
+			sign.offset_top = 5.0
 			_ready_signs[_ages[column]] = sign
 	for id: String in _techs:
 		var tile := PictureButton.new(picture_of(_techs[id], _techs), String(_techs[id].get("name", id)), Vector2.ZERO, TILES[page()].y - AROUND, true, PRICES[page()])

@@ -183,7 +183,12 @@ func test_every_tile_and_every_text_fits(language: String, _test_parameters := [
 		_check_line_below(tree)
 		var research: Research = tree._research
 		for age: int in tree._ready_signs:
-			assert_bool(tree._ready_signs[age].get_rect().intersects(tree._headers[tree._ages.find(age)].get_rect())).override_failure_message("„bereit“ verdeckt das Zeitalter %d" % age).is_false()
+			tree._ready_signs[age].show()
+			await await_idle_frame()  # was bisher verborgen war, ordnet Godot erst jetzt an
+			var sign: Rect2 = tree._ready_signs[age].get_rect()
+			var column: Rect2 = ResearchTree.column_rect(tree._ages.find(age), tree._ages.size(), tree._tile)
+			assert_bool(sign.size.x > 20.0 and sign.position.x > tree._headers[tree._ages.find(age)].get_rect().end.x and sign.end.x <= column.end.x) \
+				.override_failure_message("„bereit“ steht nicht rechts neben dem Zeitalter %d: %s" % [age, sign]).is_true()
 		for age: int in tree._advances:  # ohne eine Forschung und ohne Rohstoffe: der längste Grund
 			research.age = age - 1
 			tree._refresh()
