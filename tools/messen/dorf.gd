@@ -24,6 +24,18 @@ class Driver extends "res://_schau/helfer.gd":
 		var t: Array = []
 		for k: Variant in d: t.append("%s %s" % [k, d[k]])
 		return ", ".join(t)
+	## Säulen, die mindestens zwei Blöcke tiefer liegen als beide Nachbarn: So sieht der Eingang einer Grube aus.
+	func _loecher(wa: WorldAccess, um: Vector3) -> int:
+		var tief: Dictionary = {}; var zahl: int = 0
+		for x: int in range(-33, 34):
+			for z: int in range(-33, 34):
+				var y: int = wa.generator.get_height(floori(um.x) + x, floori(um.z) + z)
+				while y > -200 and not wa.is_solid(Vector3i(floori(um.x) + x, y, floori(um.z) + z)): y -= 1
+				tief[Vector2i(x, z)] = y
+		for c: Vector2i in tief:
+			for quer: Vector2i in [Vector2i.RIGHT, Vector2i.DOWN]:
+				if tief.get(c + quer, -999) - 2 >= tief[c] and tief.get(c - quer, -999) - 2 >= tief[c]: zahl += 1; break
+		return zahl
 	var gemeldet: Dictionary = {}
 	## Wo steckt er, was tut er, welche Blöcke sind um ihn? (Zeilen von oben nach unten: y+3 … y-1, je 7 Felder in x, dann in z)
 	func _lage(s: Villager, wa: WorldAccess) -> String:
@@ -231,6 +243,7 @@ class Driver extends "res://_schau/helfer.gd":
 				for k: String in zeit_je: teile.append("%s %.0f min" % [k, zeit_je[k]])
 				print("~ %5.1f min  Personen-Minuten: %s || heimgebracht: %s || Bäume im Umkreis 48: %d, davon mit Stamm %d, wachsen %d" % [ai._time / 60.0, ", ".join(teile), _kurz(heim), alle, voll, waechst])
 				zeit_je = {}; heim = {}
+				print("= %5.1f min  Löcher im Umkreis 32: %d Säulen, Gruben offen oder angefangen: %d, vergebene Treppen: %d" % [ai._time / 60.0, _loecher(wa, heimat), en.pits.size(), en.stairs.size()])
 				var st: Dictionary = {}
 				for id: String in ["wood", "stone", "clay", "flint", "copper_ore", "tin_ore", "bronze", "iron_ore", "iron", "sulfur", "gunpowder"]:
 					if en.get_stock(id) > 0: st[id] = en.get_stock(id)
