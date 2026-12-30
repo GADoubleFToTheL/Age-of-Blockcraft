@@ -16,7 +16,7 @@ const AREA := Vector2(1060, 478)  ## davon innen frei, über der Fußzeile mit d
 const TILE := Vector2(240, 52)  ## ab fünf Spalten werden sie schmaler
 const TILES: Dictionary[String, Vector2] = {"research": TILE, "magic": Vector2(338, 72), "class_tree": Vector2(338, 86)}  ## wenige Spalten: große Bilder
 const AROUND: float = 16.0  ## um so viel ist ein Bild kleiner als seine Kachel hoch
-const PRICES: Dictionary[String, float] = {"research": 13.0, "magic": 24.0, "class_tree": 13.0}  ## Bilder im Preis
+const PRICES: Dictionary[String, float] = {"research": 16.0, "magic": 24.0, "class_tree": 16.0}  ## Bilder im Preis
 const GAP := Vector2(17, 8)
 const HEADER: float = 34.0
 const MARGIN: float = 6.0  ## so weit reicht das Feld einer Spalte über ihre Kacheln hinaus …
@@ -337,7 +337,7 @@ func _build() -> void:
 		_marks.append(mark)
 		if page() == "research" and _ages[column] > 1:
 			var board: PictureButton = _add_board(_canvas, ItemSlot.icon_of(_research.age_data(_ages[column])), "Aufsteigen", ADVANCE)
-			board.custom_minimum_size = Vector2.ZERO  # bei fünf Spalten ist sie schmaler
+			board.custom_minimum_size = top.size  # bei fünf Spalten ist sie schmaler
 			board.position = top.position
 			board.size = top.size
 			board.pressed.connect(func() -> void:
@@ -381,6 +381,7 @@ func _arrange() -> void:
 	for id: String in _tiles:
 		var rect: Rect2 = node_rect(cells[id], _ages.size(), _tile)
 		_tiles[id].position = rect.position
+		_tiles[id].custom_minimum_size = rect.size  # ohne sie hält die Kachel sich für winzig und verkleinert die Bilder im Preis (CostRow.fit)
 		_tiles[id].size = rect.size
 		if _signs.has(id):
 			_signs[id].position = rect.end + Vector2(-SIGN_FROM_RIGHT, GAP.y / 2.0) - SIGN / 2.0
@@ -610,7 +611,7 @@ func _add_enchantments(enchantments: Dictionary) -> void:
 
 ## Eine Kachel, die wie ein Brett aussieht.
 func _add_board(parent: Control, icon: Texture2D, text: String, id: String) -> PictureButton:
-	var board := PictureButton.new(icon, text, TILE, TILE.y - AROUND if icon != null else 0.0, true)
+	var board := PictureButton.new(icon, text, TILE, TILE.y - AROUND if icon != null else 0.0, true, PRICES[page()])
 	board.theme_type_variation = &""
 	board.title.add_theme_font_size_override("font_size", 15)
 	_explain_at(board, id)
