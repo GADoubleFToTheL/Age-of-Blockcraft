@@ -199,12 +199,13 @@ def charcoal_storehouse(h):
 
 
 def charcoal_hut(h):
-    """Die Hütte ist selbst ein Meiler: Erde über dem Strohdach, ringsum verkohlte Scheite, oben glüht das Rauchloch."""
+    """Die Hütte ist selbst ein Meiler: Erde über dem Strohdach, ringsum verkohlte Scheite, oben glüht das Rauchloch. Darüber kreuzen sich vier lange Stangen, sonst wäre sie im Umriss nur ein runder Haufen."""
     P = [(1.34, 1.66), (1.33, 1.92), (1.16, 2.42), (0.84, 2.92), (0.44, 3.30), (0.25, 3.40)]; h.gedreht((-0.01, 0, -0.01), P, 18, "putz", uneben=0.04, farbe=ERDE); s = h.stuecke[-1]; s["C"] = zug(ERDE, ASCHE, np.clip((s["P"][..., 1:2] - 2.0) / 1.2, 0, 1) ** 1.3); h.gedreht((-0.01, 0, -0.01), [(1.10, 1.70), (1.34, 1.66)], 18, "putz", farbe=v3(0.04, 0.03, 0.035), um=True)
     a = np.arange(9) * 2 * PI / 9; ring = lambda q, y: np.stack([COS(a) * q - 0.01, np.full(9, y), -SIN(a) * q - 0.01], 1); h.loft([ring(0.27, 3.34), ring(0.29, 3.52), ring(0.20, 3.54), ring(0.17, 3.42)], "putz", "u", farbe=v3(0.09, 0.07, 0.08)); h.deckel(ring(0.20, 3.45), "glut", stoff="glow", zeigt=(0, 1, 0), farbe=v3(1, 1, 1)); h.feuer.append(((0, 3.72, 0), 0.7, 1.0))
     for i, w in enumerate(np.arange(0, 360, 24)):
         b = np.radians(w + h.r.normal() * 3); n = v3(SIN(b), 0, COS(b)); u = 1.86 if abs((w + 180) % 360 - 180) < 40 else 1.42; kohlstamm(h, n * (1.52 if u < 1.8 else 1.44) + OBEN * u, n * h.r.uniform(0.62, 0.80) + OBEN * h.r.uniform(3.12, 3.40), 0.085)
         if i % 2: m = n * 1.35 + OBEN * 2.0; b += 0.21; n = v3(SIN(b), 0, COS(b)); q = v3(COS(b), 0, -SIN(b)); m = n * 1.34 + OBEN * 2.02; h.viereck([m - q * 0.09 - OBEN * 0.07, m + q * 0.09 - OBEN * 0.07, m + q * 0.07 + OBEN * 0.08 - n * 0.05, m - q * 0.07 + OBEN * 0.08 - n * 0.05], "glut", "glow", v3(1, 1, 1), voll=False); h.feuer.append((m + n * 0.15, 0.40, 0.9))
+    dreibein(h, [(1.42 * SIN(w), 2.02, 1.42 * COS(w)) for w in np.radians((36, 132, 228, 324))], (0, 4.28, 0), 0.65, 0.085)
 
 
 def charcoal_barracks(h):
