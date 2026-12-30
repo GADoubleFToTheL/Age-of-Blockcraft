@@ -256,8 +256,7 @@
 				{ "train": "rocketeer", "count": 4, "after": 7200 },
 				{ "build": "stone_house", "count": 3 },
 				{ "research": "plate_armor" },
-				{ "research": "elite" },
-				{ "train": "knight", "count": 4, "after": 7200 }
+				{ "research": "elite" }
 			]
 		}
 	}
