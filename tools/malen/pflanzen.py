@@ -338,7 +338,7 @@ def flower_red(p):
 
 def flower_white(p):
     for (x, z), hoch, r, richtung, neigung, dreh in (((0.10, -0.04), 0.46, 0.115, 340, 34, 0.1), ((-0.10, 0.09), 0.37, 0.105, 135, 40, 0.5), ((-0.05, -0.14), 0.29, 0.095, 250, 42, 0.3)):
-        kopf = np.array([0.5 + x * 1.5, hoch, 0.5 + z * 1.5]); p.stiel("stiel", (0.5 + x * 0.3, 0, 0.5 + z * 0.3), kopf, 0.017); p.bluete("margerite", kopf, r, richtung, neigung, 0.06, 8, dreh, 0.03)
+        kopf = np.array([0.5 + x * 1.5, hoch, 0.5 + z * 1.5]); p.stiel("stiel", (0.5 + x * 0.3, 0, 0.5 + z * 0.3), kopf, 0.017); p.bluete("margerite", kopf, r, richtung, neigung, 0.30, 8, dreh, 0.05)
     p.halm("gras", (0.02, 0.03), 50, 0.24, 0.27, 0.070, (0.38, 0.74), 0.2, True); p.halm("gras2", (-0.03, 0.0), 190, 0.20, 0.29, 0.066, (0.38, 0.74), -0.3, True)
 
 
