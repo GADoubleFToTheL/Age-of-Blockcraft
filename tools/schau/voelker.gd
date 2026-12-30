@@ -6,9 +6,9 @@ class Driver extends "res://_schau/helfer.gd":
 	const PEOPLE: Array = ["gatherer", "clubman", "slinger", "spearman", "swordsman", "archer", "knight", "crossbowman", "pistoleer", "leader"]
 	const POSES: Array = [["interact-right", 0.2], ["attack-melee-right", 0.1], ["fall", 0.0], ["attack-melee-right", 0.25], ["attack-melee-right", 0.33], ["holding-right-shoot", 0.1], ["walk", 0.2], ["holding-right", 0.0], ["die", 9.0], ["slump", 9.0]]  # zu PEOPLE, mit Sekunde
 	const APART: float = 20.0
-	const VILLAGE_FROM := Vector3(-0.3, 3.2, 13.6)
-	const VILLAGE_TO := Vector3(-0.3, 4.6, -6.0)
-	const VILLAGE_FOV: float = 40.0
+	const VILLAGE_FROM := Vector3(0.0, 3.2, 13.6)
+	const VILLAGE_TO := Vector3(0.0, 4.6, -6.0)
+	const VILLAGE_FOV: float = 42.0
 	var _w: Node
 	var _cam: Camera3D
 	var _ground: Vector3
@@ -34,7 +34,7 @@ class Driver extends "res://_schau/helfer.gd":
 	func _map(name: String, zooms: Array) -> void:
 		var normal: Environment = _cam.environment
 		if normal == null: _cam.environment = MapView.own_haze((_w.get_node("WorldEnvironment") as WorldEnvironment).environment)  # die Karte zeigt keinen Dunst
-		for zoom: float in zooms: var to: Vector3 = _ground + Vector3(0, 0, -3); await _pic(name % int(zoom), to + MapView.camera_offset(55.0, zoom), to, 75.0)
+		for zoom: float in zooms: var to: Vector3 = _ground + Vector3(0, 0, -7); await _pic(name % int(zoom), to + MapView.camera_offset(55.0, zoom), to, 75.0)
 		_cam.environment = normal
 	func _id(i: int) -> String: return ["boar", "falcon", "charcoal"][i]
 	func _build(done: float) -> void:
@@ -78,7 +78,7 @@ class Driver extends "res://_schau/helfer.gd":
 				for unit: Node3D in people: unit.visible = false  # sie stünden davor
 				await _village("dorf_%s_" + time["name"])
 				for unit: Node3D in people: unit.visible = true
-			if _wants("karte"): await _map("karte_%d_" + time["name"], [24.0, 35.0])
+			if _wants("karte"): await _map("karte_%d_" + time["name"], [26.0, 35.0])
 		if _wants("kampf"):
 			for k: int in people.size(): var player_: AnimationPlayer = people[k]._figure._animations; player_.play(POSES[k % 10][0], 0.0); player_.seek(minf(POSES[k % 10][1], player_.current_animation_length), true)
 			await _row("kampf_%s")
