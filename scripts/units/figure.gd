@@ -4,7 +4,7 @@ extends Node3D
 ## Welches Modell, steht als "model" in data/units.json bzw. data/player.json.
 
 const MODEL_DIR: String = "res://assets/units/"
-const PART_DIR: String = MODEL_DIR + "nations/"  ## woran man ein fremdes Volk am Umriss erkennt: Fellkragen, Schwingen, Haube (ai.json, "people")
+const PART_DIR: String = MODEL_DIR + "nations/"  ## woran man ein fremdes Volk am Umriss erkennt: Eberfell, Schwingen, Haube (ai.json, "people")
 const FOE_DIR: String = MODEL_DIR + "foes/"  ## dieselben Köpfe noch einmal mit grimmigem Gesicht und Kriegsbemalung: Wer das Zeichen eines fremden Volks trägt, bekommt ihn
 const ARM_DIR: String = MODEL_DIR + "arms/"  ## derselbe rechte Arm noch einmal, nur für die Ich-Sicht: viel dichter gemalt, die Finger einzeln
 const MODEL_HEIGHT: float = 2.7  ## so hoch ist jedes Modell von der Sohle bis zum Scheitel; Hut, Helm oder Krone ragen darüber hinaus
@@ -97,9 +97,12 @@ static func create(model: String, height: float, cloth: Color, part: String = ""
 
 
 ## Aus create: hängt das Teil an seine Gelenke. Jedes Netz darin heißt so wie der Körperteil, an dem es sitzt, und macht dann alles mit, was der macht
-## (eine Haube dreht sich mit dem Kopf, der Umhang darunter nicht). Dazu das Gesicht eines Feindes.
+## (eine Haube dreht sich mit dem Kopf, der Umhang darunter nicht). Dazu das Gesicht eines Feindes: aus dem Ordner seines Volks, wenn es einen gibt
+## (falcon_wings -> falcon/, dort ohne Kriegsbemalung), sonst das für alle.
 static func _put_on(scene: Node3D, model: String, part: String) -> void:
-	var foe: Node3D = Models.open(FOE_DIR + model + ".glb")
+	var foe: Node3D = Models.open(FOE_DIR + part.get_slice("_", 0) + "/" + model + ".glb")
+	if foe == null:
+		foe = Models.open(FOE_DIR + model + ".glb")
 	if foe != null:
 		(scene.find_child("head", true, false) as MeshInstance3D).mesh = (foe.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
 		foe.free()

@@ -86,7 +86,7 @@ func test_a_nation_wears_its_part_on_the_body() -> void:
 
 ## Aus der Nähe sieht man einen Feind auch am Gesicht: Wer das Zeichen eines fremden Volks trägt, bekommt den grimmigen Kopf seiner Figur. Unsere Leute behalten ihr freundliches.
 func test_only_foes_look_grim() -> void:
-	var part: String = GameData.load_json(GameData.AI_PATH)["nations"][GameSession.DEFAULT_NATION]["people"]["default"]
+	var nations: Dictionary = GameData.load_json(GameData.AI_PATH)["nations"]
 	var units: Dictionary = GameData.load_json(GameData.UNITS_PATH)
 	for id: String in units:
 		var model: String = units[id]["model"]
@@ -94,7 +94,8 @@ func test_only_foes_look_grim() -> void:
 			var figure: Figure = auto_free(Figure.create(model, 1.7, Color.WHITE, worn))
 			return ((figure.find_child("head", true, false) as MeshInstance3D).material_override as ShaderMaterial).get_shader_parameter("picture").resource_path
 		assert_str(picture.call("")).is_equal(Figure.MODEL_DIR + model + ".png")
-		assert_str(picture.call(part)).is_equal(Figure.FOE_DIR + model + ".png")
+		assert_str(picture.call(nations[GameSession.DEFAULT_NATION]["people"]["default"])).is_equal(Figure.FOE_DIR + model + ".png")
+		assert_str(picture.call(nations["falcon"]["people"]["default"])).is_equal(Figure.FOE_DIR + "falcon/" + model + ".png")  # ohne Kriegsbemalung
 
 
 ## Freund und Feind erkennt man an der Kleidung: Jede Einheit trägt genug Volksfarbe, aber niemand ist ganz eingefärbt (Haut, Haar und Leder bleiben).

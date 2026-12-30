@@ -140,7 +140,7 @@ Die Form steht als `"clumps"` in `data/world.json`: eine Krone ist ein bis vier 
 ## Figuren
 
 Gemalt mit `figuren.py` (was jeder trägt) und `huellen.py` (Werkbank), Werkstoffe zum Teil aus `werkstoffe.py`. Kleidung, Haar und Gesicht entstehen als genaue Formen und
-werden mit gemaltem Licht auf eine einfache Hülle übertragen: etwa 1100 bis 1750 Dreiecke (der Anführer knapp 1900, von ihm gibt es je Dorf nur einen) und ein Bild mit 1024 Punkten je Figur. Gürtel, Säume und Falten sind gemalt und bekommen keine eigenen Flächen. Skelett und Bewegungen kommen aus „Blocky Characters“ (Kenney).
+werden mit gemaltem Licht auf eine einfache Hülle übertragen: etwa 1200 bis 1900 Dreiecke und ein Bild mit 1024 Punkten je Figur. Gürtel, Säume und Falten sind gemalt und bekommen keine eigenen Flächen. Skelett und Bewegungen kommen aus „Blocky Characters“ (Kenney).
 Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <name> tools/schau/figuren.gd 400`.
 
 **Ein Merkmal je Figur**, das man in 40 Punkten Höhe und als schwarzen Umriss erkennt, alles andere bleibt ruhig:
@@ -148,12 +148,12 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 | Figur | Merkmal | Hauptfarben neben der Volksfarbe |
 |---|---|---|
 | Sammler | große Lederschürze mit Tasche und Naht | Leinen, helles Leder |
-| Keulenkämpfer | dicker Fellkragen mit Zahnkette, rote Mähne | Fell, Wildleder |
-| Speerträger | runder Holzschild mit eingebrannten Zacken am Rand, Lederhelm mit gedrehtem Tuch | dunkles Leder, Bronze |
-| Schleuderer | Stirnband, dessen Enden hinten flattern, offener Beutel voller Kiesel am dunklen Schulterriemen, ein Unterarm mit Leder umwickelt | Leinen, braunes Leder |
+| Keulenkämpfer | dicker Fellkragen mit Zahnkette, rote Mähne unter einem Tuch in der Volksfarbe | Fell, Wildleder |
+| Speerträger | runder Holzschild mit eingebrannten Zacken am Rand, Lederhelm mit gedrehtem Tuch, zwischen den bronzenen Bügeln mit Stoff bezogen | dunkles Leder, Bronze |
+| Schleuderer | Kopftuch, dessen Enden hinten flattern, offener Beutel voller Kiesel am dunklen Schulterriemen, ein Unterarm mit Leder umwickelt | Leinen, braunes Leder |
 | Schwertkämpfer | Kettenhaube, Helm mit Nasenschutz, Waffenrock mit Sonne | Eisen, Gold |
 | Bogenschütze | spitze Kapuze mit gezacktem Schulterkragen, Köcher | Olivgrün, Leder |
-| Armbrustschütze | breiter Eisenhut mit Stoffband, große schräge Bolzentasche an der Hüfte, senkrecht gestepptes Wams | Olivgrün, Rotbraun, Eisen |
+| Armbrustschütze | breiter Eisenhut mit Stoffbezug, große schräge Bolzentasche an der Hüfte, senkrecht gestepptes Wams | Olivgrün, Rotbraun, Eisen |
 | Ritter | geschlossener Topfhelm mit Goldband und Sehschlitz, darum ein gedrehter Stoffkranz, breite Schulterplatten mit einem Streifen in der Volksfarbe (von oben wäre er sonst nur grau, ob Freund oder Feind), kurzer Umhang | mattes Eisen (hellste Stelle um 200, mit mehr Glanz liegt Schnee auf dem Helm), Gold |
 | Pistolenschütze | Zweispitz mit Goldborte, weißer Schulterriemen | Creme, Schwarz, Gold |
 | MG-Schütze | breiter Stahlhelm, gekreuzte Patronengurte | Stahl, Messing |
@@ -166,24 +166,33 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 | Schützin | Hut mit langer Feder, Schulterkragen | Petrol, Gold |
 
 - **Volksfarbe** nur auf Stoff (`VOLK`), nie auf Haut, Haar, Metall oder Waffe. Das Skript malt den Stoff hellgrau und schreibt in den Alpha-Kanal, wo gefärbt wird (1 = nie, 0,2 = ganz).
-  Aus der Karte sieht man nur Kopf und Schultern: Jede Einheit trägt die Farbe an mindestens einer dieser Stellen. Klassen zeigen sie an Schärpe, Armbinde oder Ärmelband, ihre Hauptfarbe ist die ihrer Fähigkeitenbilder.
+  Aus der Karte sieht man nur Kopf und Schultern: Jede Einheit trägt die Farbe an mindestens einer dieser Stellen. Wer oben nur Haar, Leder oder Eisen zeigte, bekommt ein Tuch über den Scheitel (`scheiteltuch()`), eng anliegend und ohne Haar darunter: Dick über Haar gelegt bekam es dunkle Flecken. Klassen zeigen sie an Schärpe, Armbinde oder Ärmelband, ihre Hauptfarbe ist die ihrer Fähigkeitenbilder.
   Ausnahme Krieger: Leuchtendes Rot heißt auf der Karte Gegner (Eberleute). Darum ist sein Rock dunkles Weinrot, und mindestens ein Fünftel von ihm trägt dort die Volksfarbe.
   Immer auch bei größtem Zoom (80, eine Figur ist dort 13 Punkte hoch) Blau neben Rot, Gelb und Glut-Orange (die drei Völker) ansehen: Braunes Leder und Rot verschwimmen dort zuerst.
-- **Stoff** hat große ruhige Flächen und wenige tiefe Falten, die an Gürtel, Ellbogen und Saum entstehen. **Fell** steht nur an Rändern. **Metall** ist auf runden Flächen matt (`BLECH`, `HELMSTAHL`),
+- **Stoff** hat große ruhige Flächen und wenige tiefe Falten, die an Gürtel, Ellbogen und Saum entstehen. **Fell** steht nur an Rändern und besteht aus großen, klaren Büscheln wie das Haar (0,15 bis 0,20 breit), darin feine Strähnen: Kleine, wirre Zotten liest man aus der Nähe als Rinde. **Metall** ist auf runden Flächen matt (`BLECH`, `HELMSTAHL`),
   sonst sieht es nach Chrom aus. **Haar** fällt von einem Scheitel, Strähnen aus einem Punkt sehen aus wie ein Strohdach. Enden die Strähnen oben auf dem Kopf in einem Ring, sieht er aus wie eine Baumscheibe.
   Bei Busch und Bürste folgen die Strähnen dem Umriss und stehen auch vorn aufrecht, waagerechte Linien sehen aus wie gestapelte Scheiben.
 - **Das Gesicht ist die hellste ruhige Fläche am Kopf.** Kappen, Lederhelme und Haar bleiben dunkler, sonst ziehen sie im Dorf jeden Blick auf sich. In der Karte ist das Tuch in der Volksfarbe das Auffälligste.
-  Ausnahmen: blanke Stahlhelme (Schwertkämpfer, Ritter, Armbrustschütze, Krieger, MG-Schütze) und das graue Haar der Alten, beide matt und mit breitem dunklem Rand.
+  Ausnahmen: blanke Stahlhelme (Schwertkämpfer, Ritter, Krieger, MG-Schütze) und das graue Haar der Alten, beide matt und mit breitem dunklem Rand.
 - **Gesichter** sind freundlich: große Augen, ein Lächeln. Verschieden werden sie durch Hautton, Augenfarbe, Brauen, Nase, Bart und Frisur.
   Nur Feinde schauen grimmig (`FEIND`, `figuren.py --feinde`): dicke Brauen, die zur Nase hin fallen, darunter ein schräges Oberlid, der Mund gerade mit hängenden Winkeln, und quer über Nase und Wangen ein Streifen
   Kriegsbemalung in ihrer Farbe. Es ist derselbe Mensch, kein Ungeheuer: keine roten Augen, keine Reißzähne.
+  **Nur die Falkenleute tragen keinen Streifen** (`foes/falcon/`): Schwingen auf dem Rücken und Kriegsbemalung zusammen wären ein Indianer-Klischee.
+- **Ohr und Haaransatz:** Wo man an der Kopfseite Haut sieht, sitzt ein Ohr, und das Haar endet davor in Zacken (`ohr=` rückt beides vor eine Mähne). Eine leere Fläche mit gerader Kante sieht aus wie ein Fehler.
+  Die Hülle eines Barts wird mit dem Schnurrbart schmaler, sonst steht daneben ein Lappen Haut ab.
 - **Von hinten** sieht der Spieler seine Leute die halbe Zeit. Jeder Hinterkopf braucht ein Band in der Volksfarbe oder eine Naht in der Mitte und darunter einen Haaransatz oder Nackenschutz, eine glatte Fläche sieht aus wie eine Truhe.
   Leder bis in den Nacken bleibt eine Truhe, auch mit Naht und Nieten (die wurden zu Türen und Beschlägen): Der Nackenschutz endet auf halber Höhe, die untere Hälfte ist Haar.
-  Eine Kapuze hat eine Naht über den Scheitel und einen langen Zipfel, der herunterhängt (kurz und schräg abstehend war er ein Horn). Langes Haar endet in einzelnen Strähnen (`fransen()`), nie an einer geraden Kante.
+  Eine Kapuze ist ein einziges Stück, das hinten im Bogen in einen spitzen, hängenden Zipfel übergeht. Kurz und schräg abstehend war er ein Horn, angesetzt mit einem dunklen Spalt darüber ein angeschnittener Kürbis.
+  Eine Naht läuft über den Scheitel bis in die Spitze, je Seite führen drei große Falten auf sie zu, der Saum ist dunkler, und der Kragen reicht so hoch, dass auch beim Nicken kein Nacken frei wird.
+  Langes Haar endet in einzelnen Strähnen (`fransen()`), nie an einer geraden Kante. Über einem dicken Kragen biegen sich die Spitzen nach außen (`aus=`), sonst stecken sie darin. Helle Strähnen bleiben auch im Schatten der Mähne hell, dunkelgrau gehören sie zu jemand anderem.
 - **Maße:** von der Sohle bis zum Scheitel 2,7. Hüte und Helme enden höchstens 1,35 über dem Hals: Darüber sitzt der Lebensbalken, und die Klassenauswahl schneidet ab.
   Nie zwei Flächen genau aufeinander.
-- **Hüfte:** Kittel, Panzer, Robe und Rock enden unter der Hüfte am Rumpf, mit einem ausgestellten Saum, der ungleich auf und ab schwingt (`rock()`). Eine gerade Kante sieht aus wie ein Kasten auf zwei Klötzen. Was tiefer reicht,
-  hängt geteilt an den Beinen und trägt denselben Stoff: Beim Laufen hebt sich der Schenkel durch den Saum, und dann fällt es nicht auf. Schärpenenden und Waffenrock sind eigene Bahnen am Rumpf (`streifen()`), nie halb auf Rumpf und halb auf Bein gemalt.
+- **Hüfte:** Kittel, Panzer, Robe und Rock enden unter der Hüfte am Rumpf, mit einem ausgestellten Saum, der ungleich auf und ab schwingt (`rock()`). Eine gerade Kante sieht aus wie ein Kasten auf zwei Klötzen. Eine Robe
+  hängt darunter geteilt an den Beinen und trägt denselben Stoff: Beim Laufen hebt sich der Schenkel durch den Saum, und dann fällt es nicht auf.
+  Alles, was vorn oder hinten als Bahn herunterhängt, ist **ein Stück vom Gürtel bis zum Saum** und sitzt mit etwas Luft am Rumpf: Schürze (`behang()`), Mantel (`rockschoss()`), Schärpenenden und Waffenrock (`streifen()`). Halb auf den Rumpf und halb auf
+  die Beine gemalt bricht es an der Hüfte. Auf dem Schenkel darunter liegt derselbe Stoff, so schmal, dass man ihn erst sieht, wenn sich das Bein hebt.
+- **Schulter:** Der Arm dreht sich in einer Kappe aus demselben Stoff mit Naht und Falten, die am Rumpf sitzt (`schulterkappe()`). Ohne sie hängt sein Ende von hinten als glatte Kugel neben dem Rumpf, sobald er sich hebt.
+  Auch Schulterklappe, Pelz und kurzer Umhang (`schulterstoff()`) gehören an den Rumpf. Nur starre Platten machen die Bewegung mit.
 - **Schild:** Seine Rückseite liegt am Unterarm an (`rundschild()`). Eine Handbreit daneben schwebt er.
 - **Hand** (`hand()`): Die rechte füllt aus der Ich-Sicht die Ecke des Bildschirms, gut dreimal so groß wie an der Figur. Vier Finger greifen als eine Reihe unter dem Griff durch, der Daumen liegt
   schräg über ihren Spitzen, das Handgelenk ist schmaler als Hand und Ärmel. Nägel nur ohne Handschuh, Röte nur an Knöcheln und Kuppen. Der rechte Arm der sechs Spielerfiguren ist doppelt so dicht gemalt
@@ -335,7 +344,7 @@ und die Fahnenzeichen. Wer was trägt, steht in `data/ai.json`. **Jedes Volk hat
 
 | Volk | Form | Leute | Häuser | Zeichen |
 |---|---|---|---|---|
-| Eberleute | ein U | Zwei Hauer steigen aus einem Fellkragen neben dem Kopf auf, über den Rücken läuft ein Borstenkamm. | Zwei Hauer, größer als ein Mann, wachsen aus dem Dach. Auf dem First Borsten und Fell. | Eberkopf von vorn, hell auf Rot |
+| Eberleute | ein U | Ein Eberfell liegt über den Schultern, vorn offen wie ein V. Zwei Hauer steigen neben dem Kopf daraus auf, über den Rücken läuft ein Borstenkamm. | Zwei Hauer, größer als ein Mann, wachsen aus dem Dach. Auf dem First Borsten und Fell. | Eberkopf von vorn, hell auf Rot |
 | Falkenleute | ein V | Zwei Schwingen aus langen Federn stehen hinter den Schultern, die innersten ragen über den Kopf. | Hohe Stangen mit langen Wimpeln, an den Giebeln dieselben Schwingen. | Falkenkopf von der Seite, dunkel auf Gelb |
 | Köhlerleute | ein A | Haube mit First, darunter ein enger dicker Lederkragen und ein Umhang, der unten weit ausschwingt wie ein Zelt. Alle Säume glühen. | Verkohlte Stämme lehnen aneinander und kreuzen sich oben. Daneben qualmt ein Meiler. | Meiler dunkel, die Flamme hell, auf Orange |
 
@@ -343,12 +352,13 @@ und die Fahnenzeichen. Wer was trägt, steht in `data/ai.json`. **Jedes Volk hat
 - **Feinde tragen warm, wir Blau.** Eberleute Rot, Falkenleute Gelb, Köhlerleute Glut-Orange, und zwar an denselben Stellen wie bei uns das Blau: Ärmel, Band am Helm, Rock. Die Köhlerleute waren zuerst kohlschwarz, da hielt man sie für unsere Ritter.
 - Am Rumpf, nicht am Kopf: Gesicht, Helm, Hut und Waffe bleiben frei, daran erkennt man Rang und Waffe. Nur die Haube sitzt am Kopf. Wer dort schon etwas trägt, bekommt sie nicht: nie eine Kopfbedeckung über einer anderen.
 - **Nichts liegt breit auf den Schultern.** Ein Kragen endet, wo die Arme anfangen. Darüber hinaus steht er ab wie der Hut eines Pilzes und verdeckt die Ärmel, und von oben ist die Volksfarbe weg. Ein Umhang bleibt bis unter die Hände zwischen den Armen und wird erst dort weit.
+- **Fell ist kein Bart.** Rund um den Hals geschlossen sah das Eberfell von vorn aus wie ein zweiter brauner Vollbart. Darum öffnet es sich vorn, zwischen Kinn und Fell liegt immer Volksfarbe oder Hemd. Es ist mittleres Braun, weniger rot als jeder Bart, mit hellen Spitzen und hellem Saum (`KEILER`). Fast weiß war es auch schon: Da las man es als Schafwolle, und es überstrahlte das Rot. Auf den Schultern liegt es dünn auf und endet über den Ärmeln.
 - Mehrere Fassungen je Volk, nach dem, was die Einheit sonst trägt: schwer für Nahkämpfer und Anführer, schmal für Schützen (Köcher, Raketen und Bogen liegen darüber), klein auf den Röcken der Pulverzeit.
 - Danach jede Einheit jedes Volks einmal von hinten und von oben ansehen: `VOLK=boar ATELIER="leader gatherer …" tools/schauen.sh <name> tools/schau/figuren.gd 900`.
 - Der Anführer trägt dasselbe eine Nummer größer und dichter.
 - Handfest wie Kleidung und Bau: Fell, Horn, Leder, Seil, Ruß. Volksfarbe auch hier nur auf Stoff.
 - An einem Haus ragt unter 1,9 Blöcken nichts hinaus, dort arbeiten Leute. Ausnahme ist der Meiler in der freien Ecke neben dem Lager.
-- Je Teil ein Netz, dazu eins am Kopf, wenn dort etwas sitzt. Leute: 200 bis 800 Dreiecke, ein Bild je Volk, sein Alpha sagt wie bei den Figuren, was gefärbt wird. Häuser: 1300 bis 4100 Dreiecke, das Bild der Häuser, höchstens drei Materialien.
+- Je Teil ein Netz, dazu eins am Kopf, wenn dort etwas sitzt. Leute: 200 bis 1450 Dreiecke, ein Bild je Volk, sein Alpha sagt wie bei den Figuren, was gefärbt wird. Häuser: 1300 bis 4100 Dreiecke, das Bild der Häuser, höchstens drei Materialien.
 - **Häufige Fehler:** gleich hohe Spitzen in einer Reihe (Krone oder Zaun, also zur Mitte hin höher und jede anders) · Federn mit runden Enden und Lücken bis zum Fuß (eine gestreifte Hand) oder alle gleich lang (das Rad eines Truthahns; eine Schwinge ist innen am längsten, spitz, unten überdeckt, davor liegt Deckgefieder) ·
   Hauer ohne dunkle Spitze, die nach außen kippt (Banane), oder aus dem Feld `putz` (ein geschälter Ast; Elfenbein ist das weiße `tuch` mit Falten der Länge nach) · Borsten senkrecht und breit (ein Zaun; sie sind schmal, unten fast schwarz und nach hinten gekämmt) oder als Reihe großer Dreiecke (ein Fächer aus Blättern; viele feine, ungleich lang) · Kohle in Schwarz (nachts und als Fläche ohne Form, also dunkles Violettgrau mit heller Asche oben) · Meiler mit glattem Hals (ein Krug) oder ohne Stangen darüber (im Umriss ein runder Haufen) · Umhang aus gewölbten Streifen mit einer Fuge dazwischen (eine Daunenjacke; Lederstreifen liegen wie Schuppen übereinander, jede Kante genäht) oder überall Asche (Stein; sie liegt nur oben auf) · Umhang ohne Futter (wer besiegt am Boden liegt, zeigt die Unterseite: schwarz wird sie eine Platte, also innen helles, rohes Leder) · Kragen über dem Halstuch der Figur (beim Vorbeugen sticht nur dessen Vorderkante heraus, ein loses Rechteck; unter dem Kinn liegt der Kragen tiefer als das Tuch) ·
   helles Zeichen auf Gelb (nicht zu lesen, dort ist es dunkel) · Vielecke verkehrt herum gezeichnet, dann fehlen sie auf einer Seite.
