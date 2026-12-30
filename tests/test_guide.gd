@@ -279,6 +279,16 @@ func test_every_step_fits_the_card(language: String, _test_parameters := [["de"]
 			assert_float(rect.position.x).is_greater(_hud._compass.get_global_rect().end.x)  # daneben, die Tücher hängen darunter
 
 
+## Käme er, während ein Fenster offen ist, rückte es unter der Maus weg: So lange zählt seine Pause am Anfang nicht.
+func test_the_card_does_not_push_an_open_window_aside() -> void:
+	var card: GuideCard = _show_card(Vector2i(1280, 720))
+	for open: bool in [true, false]:
+		_hud.inventory_window.visible = open
+		for frame: int in 2:
+			card._process(5.0)
+		assert_bool(card.visible).is_equal(not open)
+
+
 ## Neben dem Fenster, in dem man einen Schritt ausführt, muss man ihn lesen können, auch bei der größten Oberfläche (110 %): Dort rückt das
 ## Fenster nach links. Neben jedem anderen ist er weg, auch wenn Platz wäre, und das Fenster steht in der Mitte.
 func test_the_card_stays_only_beside_the_window_of_a_step() -> void:
