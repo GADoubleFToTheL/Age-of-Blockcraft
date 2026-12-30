@@ -501,6 +501,12 @@ func test_leader_defends_and_works_only_when_no_gatherer_is_left() -> void:
 	village.enemies.clear()
 
 
+## Leere Welt, in der der Boden überall trägt.
+class FirmLand extends WorldAccess:
+	func has_collision(_pos: Vector3i) -> bool:
+		return true
+
+
 ## Ohne Sammler geht sein Holz ins neue Lager, nicht seine Zeit ins alte: Der Anführer repariert nicht.
 func test_leader_builds_but_does_not_repair() -> void:
 	var ai: AiVillage = _brain_with_leader()
@@ -508,7 +514,8 @@ func test_leader_builds_but_does_not_repair() -> void:
 	village.planner.config = {"repair": {"calm_seconds": 10, "health_per_second": 10, "cost_share": 0.5}}
 	ai.think()
 	var leader := village.leader as Villager
-	leader._world = WorldAccess.new(auto_free(VoxelTerrain.new()), null, {}, WorldGenerator.new())
+	leader._world = FirmLand.new(auto_free(VoxelTerrain.new()), null, {}, WorldGenerator.new())
+	(village.units[0] as Villager)._world = leader._world
 	leader.release()
 	var house: Building = village.buildings[0]
 	house.health *= 0.5

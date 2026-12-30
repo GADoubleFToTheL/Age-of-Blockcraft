@@ -8,11 +8,11 @@ extends RefCounted
 const COLUMNS_PER_FRAME: int = 4  ## so viele Spalten erkundet scan pro Bild: alle 10 s einmal rundum (je Spalte gemessen 0,04 ms)
 const SCAN_ABOVE: int = 4  ## so weit über der ursprünglichen Geländehöhe beginnt die Suche nach dem Boden
 const SCAN_BELOW: int = 24  ## so tief darunter wird der Boden noch gefunden (Gruben)
-const STAIR_START: int = 6  ## so weit vom Lager beginnt die nächste Treppe
-const STAIR_ROUNDS: int = 24  ## so viele Runden Treppen passen um ein Lager, die letzte beginnt rund 85 Blöcke weit weg
-const STAIR_DIGGERS: int = 3  ## so viele graben zusammen an einer Treppe: Mehr stehen sich im Weg und liefen dann als Pulk zur nächsten
-const STAIR_GAP_COST: float = 12.0  ## so viele Blöcke weiter weg zählt ein Platz in der Lücke zwischen zwei Treppen: Die nimmt er erst später
+const STAIR_START: int = 6  ## so weit vom Lager beginnen die ersten Treppen
+const STAIR_GAP: int = 5  ## so weit liegt die nächste weg, daneben wie dahinter: So sieht man an ihren Wänden Erz, das man von keiner anderen sieht
+const STAIR_ROWS: int = 13  ## so viele Reihen passen um ein Lager, die letzte beginnt 66 Blöcke weit weg: Dahinter trägt der Boden nicht mehr
 const STAIR_WALK_SHARE: float = 0.2  ## so viel zählt der Weg dorthin gegenüber dem zum Lager
+const STAIR_TRIES: int = 12  ## so viele untaugliche Plätze sieht sich einer auf einmal an, damit es nicht ruckelt
 const REPAIR_LATER: float = 1.0e5  ## Blöcke, um die ein beschädigtes Haus weiter weg zählt: Jede Baustelle geht vor
 
 var config: Dictionary
@@ -20,6 +20,8 @@ var needs: Dictionary = {}  ## was dem Dorf für sein nächstes Vorhaben fehlt (
 var known: Dictionary = {}  ## erkundete Spalte (Vector2i) -> [[Zelle (Vector3i), Blockname], ...], oberste Bodenblöcke
 
 var _cursor: int = 0
+
+static var _stair_spots: Array[Array] = []
 
 
 func _init(work_config: Dictionary) -> void:
@@ -131,31 +133,45 @@ static func stair_key(origin: Vector3i, direction: Vector3i) -> Vector3i:
 	return Vector3i(origin.x, direction.x + direction.z * 2, origin.z)
 
 
-## Bester Platz für eine Treppe dieser Tiefe: [Anfang, Richtung], leer = keiner mehr. Es zählt, wie weit es von dort zum Lager ist und ein wenig
-## der Weg dorthin. Jedes Lager (centers) hat Plätze in alle vier Richtungen, jede Runde zwei Blöcke weiter draußen und drei weiter seitlich,
-## damit sich keine zwei kreuzen. used: Village.stairs; diggers: Treppe (stair_key) -> wie viele andere dort graben; is_firm(Zelle): Trägt der
-## Boden dort? Weit weg vom Dorf ist er nicht geladen, und wer hinausliefe, bliebe für immer stehen.
-static func stair_place(centers: Array[Vector3i], from: Vector3, steps: int, used: Dictionary[Vector3i, int], diggers: Dictionary[Vector3i, int],
-		is_firm: Callable) -> Array[Vector3i]:
+## Alle Plätze für Treppen rund um ein Lager, der nächste zuerst: [Abstand, laufende Nummer, Versatz zum Lager, Richtung]. Jede Treppe führt
+## vom Lager weg, und seitlich liegt keine weiter draußen als nach vorn: So kreuzen sich keine zwei.
+static func stair_spots() -> Array[Array]:
+	if _stair_spots.is_empty():
+		for row: int in STAIR_ROWS:
+			var out: int = STAIR_START + row * STAIR_GAP
+			for lane: int in range(-row - 1, row + 2):
+				for direction: Vector3i in Walker.QUARRY_DIRECTIONS:
+					_stair_spots.append([Vector2(out, lane * STAIR_GAP).length(), _stair_spots.size(),
+						direction * out + Vector3i(-direction.z, 0, direction.x) * lane * STAIR_GAP, direction])
+		_stair_spots.sort()
+	return _stair_spots
+
+
+## Bester freier Platz für eine Treppe dieser Länge: [Anfang, Richtung], leer = gerade keiner. Es zählt, wie weit es von dort zum Lager ist und
+## ein wenig der Weg dorthin. used: Village.stairs; is_firm(Zelle): Trägt der Boden dort? Weit weg vom Dorf ist er nicht geladen, und wer
+## hinausliefe, bliebe für immer stehen. fits(Anfang, Richtung): Taugt der Platz? Wenn nicht, kommt er zu used, dann sieht dort keiner mehr nach.
+static func stair_place(centers: Array[Vector3i], from: Vector3, steps: int, used: Dictionary[Vector3i, bool], is_firm: Callable,
+		fits: Callable) -> Array[Vector3i]:
 	var best: Array[Vector3i] = []
 	var best_cost: float = INF
+	var tries: int = STAIR_TRIES
 	for center: Vector3i in centers:
-		for round_number: int in STAIR_ROUNDS:
-			var out: int = STAIR_START + round_number * 2
-			var far: float = Vector2(out, round_number * 3).length()
-			if far >= best_cost:
+		for spot: Array in stair_spots():
+			if float(spot[0]) >= best_cost:
 				break  # weiter draußen wird es nur schlechter
-			for gap: int in 3:
-				for direction: Vector3i in Walker.QUARRY_DIRECTIONS:
-					var start: Vector3i = center + direction * out + Vector3i(-direction.z, 0, direction.x) * (round_number * 3 + gap)
-					var cost: float = far + (STAIR_GAP_COST if gap > 0 else 0.0) + Vector2(start.x - from.x, start.z - from.z).length() * STAIR_WALK_SHARE
-					if cost >= best_cost:
-						continue
-					var key: Vector3i = stair_key(start, direction)
-					if int(used.get(key, 0)) < steps and int(diggers.get(key, 0)) < STAIR_DIGGERS \
-							and is_firm.call(start) and is_firm.call(start + direction * steps):
-						best = [start, direction]
-						best_cost = cost
+			var start: Vector3i = center + (spot[2] as Vector3i)
+			var direction: Vector3i = spot[3]
+			var cost: float = float(spot[0]) + Vector2(start.x - from.x, start.z - from.z).length() * STAIR_WALK_SHARE
+			if cost >= best_cost or used.has(stair_key(start, direction)) or not is_firm.call(start) or not is_firm.call(start + direction * steps):
+				continue
+			if fits.call(start, direction):
+				best = [start, direction]
+				best_cost = cost
+				continue
+			used[stair_key(start, direction)] = true
+			tries -= 1
+			if tries == 0:
+				return best
 	return best
 
 

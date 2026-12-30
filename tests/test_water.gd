@@ -218,7 +218,7 @@ func test_gatherers_keep_away_from_the_lake() -> void:
 	for i: int in 3:
 		assert_bool(unit._start_quarry()).is_true()
 		directions.append(unit._quarry_direction)
-		unit._leave_quarry()
+		unit._quarry_step = 0
 	assert_array(directions).not_contains([Vector3i(0, 0, -1)])  # dort liegt der See
 	assert_array(directions).is_not_empty()
 	unit._target = _at(0, -2, -5)

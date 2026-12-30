@@ -34,19 +34,22 @@ class FlatLand extends WorldGenerator:
 ## Testwelt aus einzelnen Blöcken; alles andere ist Luft.
 class BlockWorld extends WorldAccess:
 	var cells: Dictionary = {}
+	var rock: int = -1000  ## tiefer als hier ist alles Stein, was nicht in cells steht ("" = ausgegraben)
 	var edge: int = 1000  ## ab hier (x) trägt der Boden nicht mehr
 
 	func _init(terrain: VoxelTerrain, block_data: Dictionary) -> void:
 		super(terrain, null, block_data, FlatLand.new())
 
 	func block_at(pos: Vector3i) -> String:
-		return cells.get(pos, "")
+		return cells.get(pos, "stone" if pos.y < rock else "")
 
 	func is_solid(pos: Vector3i) -> bool:
-		return cells.has(pos)
+		return not block_at(pos).is_empty()
 
 	func remove(pos: Vector3i) -> void:
 		cells.erase(pos)
+		if pos.y < rock:
+			cells[pos] = ""
 
 	func has_collision(pos: Vector3i) -> bool:
 		return pos.x < edge
@@ -207,12 +210,11 @@ func _building(village: Village, at: Vector3i, as_site: bool) -> Building:
 	return building
 
 
-## So viele Runden Treppen rund um die Weltmitte sind ausgegraben, auch in den Lücken.
-func _use_up(village: Village, rounds: int) -> void:
-	for i: int in rounds * 3:
-		for direction: Vector3i in Villager.QUARRY_DIRECTIONS:
-			var start: Vector3i = direction * (6 + floori(i / 3.0) * 2) + Vector3i(-direction.z, 0, direction.x) * i
-			village.stairs[WorkPlanner.stair_key(start, direction)] = 1000
+## Alle Plätze für Treppen, die näher als reach an einem Lager bei (0, 0) beginnen, sind vergeben.
+func _use_up(village: Village, reach: float) -> void:
+	for spot: Array in WorkPlanner.stair_spots():
+		if spot[0] < reach:
+			village.stairs[WorkPlanner.stair_key(spot[2], spot[3])] = true
 
 
 func test_free_villagers_share_out_the_work() -> void:
@@ -403,9 +405,7 @@ func test_at_night_free_people_stay_near_the_storehouse() -> void:
 ## Auch eine Treppe zählt nachts nur, wenn sie nahe am Lager liegt. Eine weit draußen bleibt bis zum Morgen, wie sie ist.
 func test_at_night_stairs_far_out_wait_for_the_morning() -> void:
 	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
-	for x: int in range(-50, 51):
-		for z: int in range(-50, 51):
-			world.cells[Vector3i(x, -1, z)] = "stone"
+	world.rock = 0
 	var village: Village = _village(WORK.merged({"wanted_stock": {"tin_ore": 10, "stone": 40, "clay": 20}, "dig_stairs_for": ["tin_ore", "stone"],
 		"max_stair_steps": 16}, true))
 	village.stock = {"stone": 10, "clay": 10}  # am meisten fehlt Zinn, dann Stein
@@ -421,14 +421,13 @@ func test_at_night_stairs_far_out_wait_for_the_morning() -> void:
 		return unit._target if unit._state == Villager.State.WALK else Vector3i.ZERO
 	assert_that(goes_to.call(0.5)).is_equal(Vector3i(7, -1, 0))  # seine erste Treppe beginnt sechs Blöcke vom Lager
 	unit._quarry_step = 0
-	_use_up(village, 12)  # die nächste beginnt 30 Blöcke weit weg und 36 zur Seite
+	_use_up(village, 36.0)  # die nächste beginnt 36 Blöcke weit weg
 	assert_that(goes_to.call(0.5)).is_equal(clay)
-	assert_that(goes_to.call(1.0)).is_equal(Vector3i(31, -1, 36))
+	assert_that(goes_to.call(1.0)).is_equal(Vector3i(37, -1, 0))
 	unit._quarry_step = 12  # so tief gräbt er nur für Zinn
-	world.cells[Vector3i(42, -12, 36)] = "tin_ore"
 	assert_that(goes_to.call(0.5)).is_equal(clay)
 	village.stock["clay"] = 20  # genug: Für mehr gräbt er nachts keine Grube neben das Lager, er macht da weiter, wo er war
-	assert_that(goes_to.call(0.5)).is_equal(Vector3i(42, -12, 36))
+	assert_that(goes_to.call(0.5)).is_equal(Vector3i(48, -10, 0))
 	unit._quarry_step = 0
 	village.stairs.clear()  # jetzt ginge auch wieder eine Treppe in der Nähe
 	village.planner.needs = {"clay": 5}
@@ -439,17 +438,15 @@ func test_at_night_stairs_far_out_wait_for_the_morning() -> void:
 ## gruben alle 60 bis 90 Blöcke weit weg und brachten kaum noch etwas heim. Jetzt zählt, wie nahe an irgendeinem Lager noch Platz ist.
 func test_a_new_camp_brings_the_stairs_back_home() -> void:
 	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
-	for x: int in range(-60, 90):
-		for z: int in range(-60, 61):
-			world.cells[Vector3i(x, -1, z)] = "stone"
+	world.rock = 0
 	var village: Village = _village()
 	_building(village, Vector3i(-1, 0, -1), false)
 	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)
 	assert_bool(unit._start_quarry()).is_true()
 	assert_that(unit._quarry_origin).is_equal(Vector3i(6, 0, 0))
-	_use_up(village, 9)
+	_use_up(village, 36.0)
 	assert_bool(unit._start_quarry()).is_true()
-	assert_that(unit._quarry_origin).is_equal(Vector3i(24, 0, 27))
+	assert_that(unit._quarry_origin).is_equal(Vector3i(36, 0, 0))
 	_building(village, Vector3i(49, 0, -1), false)
 	assert_bool(unit._start_quarry()).is_true()
 	assert_that(unit._quarry_origin).is_equal(Vector3i(44, 0, 0))  # die Seite des neuen Lagers, die ihm am nächsten liegt
@@ -461,55 +458,57 @@ func test_a_new_camp_brings_the_stairs_back_home() -> void:
 	assert_float(Vector3(unit._quarry_origin).distance_to(Vector3(-30, 0, -30))).is_equal_approx(6.0, 0.01)
 
 
-## Ist eine Treppe fertig, weiß es das ganze Dorf. Wer tiefer graben muss, macht dort weiter, wo die anderen aufgehört haben.
-func test_dug_out_stairs_are_known_to_everyone() -> void:
-	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
-	for x: int in range(-30, 31):
-		for z: int in range(-30, 31):
-			for y: int in range(-8, 0):
-				world.cells[Vector3i(x, y, z)] = "stone"
-	var village: Village = _village()
-	_building(village, Vector3i(-1, 0, -1), false)
-	var first: Villager = _unit(village, DIGGER, Vector3(1, 0, 0), world)
-	var second: Villager = _unit(village, DIGGER, Vector3(1, 0, 0), world)
-	for unit: Villager in [first, second]:
-		unit._stair_steps = 3
-		assert_that(unit._next_quarry_block()).is_equal(Vector3i(7, -1, 0))
-	for step: int in [1, 2, 3]:
-		for cell: Vector3i in Villager.quarry_step_blocks(first._quarry_origin, first._quarry_direction, step):
-			world.cells.erase(cell)
-	var next: Vector3i = first._next_quarry_block()
-	assert_that(next).is_not_equal(Vector3i(7, -1, 0))
-	second._quarry_step = 0
-	assert_that(second._next_quarry_block()).is_equal(next)
-	second._quarry_step = 0
-	second._stair_steps = 5
-	assert_that(second._next_quarry_block()).is_equal(Vector3i(10, -2, 0))  # Stufe 4 der ersten Treppe
+## Rund um ein Lager ist viel Platz, aber keine Treppe darf einer anderen den Boden wegnehmen, auch keiner in eine andere Richtung.
+func test_no_two_stairs_cross() -> void:
+	var owner: Dictionary[Vector3i, int] = {}
+	for spot: Array in WorkPlanner.stair_spots():
+		if spot[0] < 40.0:
+			for step: int in range(1, 17):
+				for cell: Vector3i in Villager.quarry_step_blocks(spot[2], spot[3], step):
+					assert_bool(owner.has(cell)).override_failure_message("%s und Platz %d" % [spot, owner.get(cell, -1)]).is_false()
+					owner[cell] = spot[1]
+	assert_int(owner.size()).is_greater(200 * 16 * 3)
 
 
-## Graben schon drei an einer Treppe, fängt der Nächste eine andere an, auch wenn einer von den dreien gerade abliefert. Sonst zieht mit der
-## Zeit das halbe Dorf gemeinsam von einer zur nächsten, und die meisten stehen dabei nur an.
-func test_only_a_few_dig_at_the_same_stairs() -> void:
+## Jeder gräbt für sich, sonst stehen sie vorn nur an. Was einer angefangen oder ausgegraben hat, weiß das ganze Dorf.
+func test_everyone_digs_stairs_of_his_own() -> void:
 	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
-	for x: int in range(-30, 31):
-		for z: int in range(-30, 31):
-			world.cells[Vector3i(x, -1, z)] = "stone"
+	world.rock = 0
 	var village: Village = _village()
 	_building(village, Vector3i(-1, 0, -1), false)
 	var starts: Array = []
-	for i: int in WorkPlanner.STAIR_DIGGERS * 2 + 1:
+	for i: int in 6:
 		var unit: Villager = _unit(village, DIGGER, Vector3(1, 0, 0), world)
 		assert_bool(unit._start_quarry()).is_true()
+		assert_array(starts).not_contains([[unit._quarry_origin, unit._quarry_direction]])
 		starts.append([unit._quarry_origin, unit._quarry_direction])
-	var groups: Array = starts.map(func(start: Array) -> int: return starts.count(start))
-	assert_array(groups).is_equal([3, 3, 3, 3, 3, 3, 1])
-	(village.units[0] as Villager)._quarry_step = 0  # einer von den ersten dreien gräbt woanders weiter: Dort ist wieder Platz
-	(village.units[-1] as Villager)._start_quarry()
-	assert_that((village.units[-1] as Villager)._quarry_origin).is_equal(starts[0][0])
+	assert_that(starts[0]).is_equal([Vector3i(6, 0, 0), Vector3i.RIGHT])
+	var first := village.units[0] as Villager
+	first._quarry_step = 11  # fertig: Die nächste ist wieder eine neue
+	first._next_quarry_block()
+	assert_array(starts).not_contains([[first._quarry_origin, first._quarry_direction]])
 
 
-## Vorn im Stollen ist nur Platz für einen: Jeder gräbt seinen eigenen. An der Treppe für alles andere dürfen mehrere graben.
-## Dazwischen holt er anderes und findet danach in seinen Stollen zurück. Von oben geht er zuerst zum Eingang, sonst fände er nicht hinein.
+## Neben einer alten Treppe hat schon jemand das Erz aus den Wänden geholt, auch vor dem Laden: Der Spielstand merkt sich die Plätze nicht, das
+## Dorf sieht es dem Boden an. Eine kaum angefangene lohnt noch.
+func test_ore_is_searched_in_fresh_ground() -> void:
+	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
+	world.rock = 0
+	var village: Village = _village()
+	_building(village, Vector3i(-1, 0, -1), false)
+	var unit: Villager = _unit(village, DIGGER, Vector3(1, 0, 0), world)
+	unit._stair_steps = 14
+	for case: Array in [[3, 0, true], [14, 0, false], [14, 1, false], [14, 2, true]]:  # bis zu dieser Stufe gegraben, so weit daneben, taugt noch
+		world.cells.clear()
+		village.stairs.clear()
+		for step: int in range(1, int(case[0]) + 1):
+			for cell: Vector3i in Villager.quarry_step_blocks(Vector3i(6, 0, case[1]), Vector3i.RIGHT, step):
+				world.remove(cell)
+		assert_bool(unit._start_quarry()).is_true()
+		assert_bool(unit._quarry_direction == Vector3i.RIGHT).override_failure_message(str(case)).is_equal(case[2])
+
+
+## Der Stollen ist seine zweite Grabung: Dazwischen holt er anderes und findet danach dorthin zurück. Von oben geht er zuerst zum Eingang, sonst fände er nicht hinein.
 func test_everyone_digs_a_tunnel_of_his_own() -> void:
 	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
 	for x: int in range(-50, 51):
@@ -524,7 +523,7 @@ func test_everyone_digs_a_tunnel_of_his_own() -> void:
 	var goes_to := func(unit: Villager) -> Vector3i:
 		unit._find_work()
 		return unit._target
-	assert_array(both.map(goes_to)).is_equal([Vector3i(7, -1, 0), Vector3i(7, -1, 0)])
+	assert_array(both.map(goes_to)).is_equal([Vector3i(7, -1, 0), Vector3i(0, -1, 7)])
 	village.planner.needs = {"tin_ore": 99}
 	var own: Array = both.map(goes_to)
 	assert_that(own[0]).is_not_equal(own[1])
@@ -569,9 +568,7 @@ func test_free_villager_digs_up_a_known_deposit() -> void:
 ## Eine Treppe nimmt keiner Fackel den Boden: Dann beginnt er in einer anderen Richtung.
 func test_stairs_leave_torches_standing() -> void:
 	var world := BlockWorld.new(auto_free(VoxelTerrain.new()), BLOCKS)
-	for x: int in range(-20, 21):
-		for z: int in range(-20, 21):
-			world.cells[Vector3i(x, -1, z)] = "grass"
+	world.rock = 0
 	var village: Village = _village()
 	_building(village, Vector3i(-1, 0, -1), false)
 	var unit: Villager = _unit(village, DIGGER, Vector3.ZERO, world)

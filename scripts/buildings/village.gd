@@ -22,9 +22,9 @@ var landmarks: Array[Node3D] = []  ## was niemandem gehört und doch im Weg steh
 var raid: Array[Node3D] = []  ## Soldaten, die gerade ein anderes Volk angreifen (füllt AiVillage; davor warnt die Anzeige)
 var leader: Node3D  ## die Figur des Spielers oder der Anführer des Gegner-Volks (für Gegner ein Ziel); zählt nicht zu den units
 var planner: WorkPlanner  ## Entscheidungen der freien Dorfbewohner; null in Tests ohne (dann arbeiten sie nur ihre Aufgabe ab)
-## Treppen ums Dorf (WorkPlanner.stair_key) -> bis zu dieser Stufe ist dort nichts mehr zu holen: ausgegraben, versperrt oder als Stollen vergeben.
-## Steht nicht im Spielstand. Nach dem Laden trägt es ein, wer wieder nachsieht.
-var stairs: Dictionary[Vector3i, int] = {}
+## Plätze für Treppen, die vergeben sind oder nicht taugen (WorkPlanner.stair_key).
+## Steht nicht im Spielstand: Nach dem Laden sieht man dem Boden an, wo schon gegraben wurde.
+var stairs: Dictionary[Vector3i, bool] = {}
 ## Was in dieser Partie gezählt wurde: "enemy", "lost", "block", "raid", "leader" (für Ziele und Bilanz). Steht "incomplete" darin, ist der
 ## Spielstand von früher, und was davor geschah, fehlt.
 var counts: Dictionary = {}

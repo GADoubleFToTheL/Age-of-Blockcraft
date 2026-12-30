@@ -25,6 +25,9 @@ class TreeWorld extends WorldAccess:
 	func is_area_loaded(_area: AABB) -> bool:
 		return true
 
+	func has_collision(_pos: Vector3i) -> bool:
+		return true
+
 
 func _first_tree(g: WorldGenerator) -> Dictionary:
 	for cell: int in 100:
