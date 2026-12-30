@@ -524,7 +524,10 @@ func test_class_window_learns_and_resets() -> void:
 		assert_dict(tree._advances).is_empty()
 		for id: String in tree._tiles:
 			hero.research(id, _village, _inventory)
+		tree._point_at("")
 		tree._refresh()
+		assert_str(_said(tree)).ends_with(", Stufe 8 | Alle Punkte sind verteilt. Willst du etwas anderes lernen, verteil sie neu. | höchste Stufe erreicht")
+		_check_line_below(tree)
 		assert_array(tree._energies.keys()).is_equal([hero.ability_on(1), hero.ability_on(2), hero.ability_on(3)])
 		for id: String in tree._energies:  # manche Verbesserung senkt die Energie, die auf der Kachel steht
 			assert_str(tree._energies[id].text).is_equal(str(roundi(hero.ability(id)["energy"])))

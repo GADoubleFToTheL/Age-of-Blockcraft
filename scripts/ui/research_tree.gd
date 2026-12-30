@@ -667,7 +667,9 @@ func _describe() -> void:
 		problem = _research.research_problem(at, _village, _inventory)
 	elif _hero != null:
 		named = "%s, %s" % [_hero.info("name", "?"), _hero.age_name(_hero.age)]
-		text = GameData.say("Du hast Punkte frei: Klick auf ein blaues Kästchen, um es zu lernen." if _hero.points >= 1.0 else "Jede neue Stufe bringt dir einen Klassenpunkt.")
+		text = GameData.say("Du hast Punkte frei: Klick auf ein blaues Kästchen, um es zu lernen." if _hero.points >= 1.0
+			else "Jede neue Stufe bringt dir einen Klassenpunkt." if _hero.level_share() < 1.0
+			else "Alle Punkte sind verteilt. Willst du etwas anderes lernen, verteil sie neu.")
 	var color: Color = WindowFrame.MISSING
 	if _research.researched.has(at):
 		problem = GameData.say("erforscht" if _hero == null else "gelernt")
