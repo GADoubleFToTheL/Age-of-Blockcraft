@@ -25,6 +25,7 @@ FEDERHELL = ["#5a4132", "#a18463", "#dcc29a", "#f6e6c4", "#fffaea"]
 FEDERDUNKEL = ["#150e12", "#30221f", "#523d31", "#78593f", "#a4855f"]
 RUSS = ["#0c0a10", "#1f191d", "#3b2f2c", "#665148", "#a08672"]
 ASCHE = ["#2c292d", "#5c5755", "#928b85", "#c2bab0", "#ebe4d8"]
+FUTTER = werk(["#54382b", "#7c563f", "#a57b57", "#c9a077", "#e8cda4"], gloss=0.08, grain=flecken(0.30, 0.05), grain_by=0.30, edge=0.5)  # rohes Leder; fängt hell an, denn nach unten malt die Werkbank fast nur den dunkelsten Ton
 
 
 # --- Bausteine --------------------------------------------------------------------------------------------------------
@@ -171,7 +172,9 @@ def koehlerkragen(g, h, gross=1.0, lang=0.0, seed=0):
     """Breiter steifer Kragen aus Lederbahnen, am Saum eine Borte in der Volksfarbe, vorn eine Schließe aus Kupfer. h: Höhe des Halses im Glied."""
     u = h - 0.50 - lang; r = [(u, 1.10 * gross, 0.76, 0.54, 0, -0.07), (h - 0.26, 1.01 * gross, 0.68, 0.51, 0, -0.07), (h - 0.06, 0.95 * gross, 0.63, 0.50, 0, -0.07), (h + 0.04, 0.84 * gross, 0.57, 0.46, 0, -0.07), (h + 0.12, 0.66, 0.50, 0.38, 0, -0.07), (h + 0.19, 0.50, 0.42, 0.26, 0, -0.06)]
     k = rohrform(r, bogen=True, kappe=0.015, weich=0.05); haengt = fallen(0.06, 0.15, h); welle = lambda p, z=1: p - np.stack([0 * p[..., 0], z * 0.06 * np.clip((h - 0.2 - p[..., 1]) / 0.3, 0, 1) * np.cos(np.arctan2(p[..., 0], p[..., 2] + 0.07) * 6), 0 * p[..., 0]], -1).astype(np.asarray(p).dtype); lose = lambda p: haengt(welle(p, -1), -1)
-    t, s = bahnen(k, 12); g.form(lambda p: t(lose(p)) * 0.85, leder(h - 0.14, h + 0.16, seed)); g.form(lambda p: s(lose(p)) * 0.85, FADEN); g.form(lambda p: strap(k, (0, u + 0.05, 0), (0, 1, 0), 0.10, 0.022, 0.008)(lose(p)) * 0.85, VOLK); g.huelle(r, ecke=4, grat=True, biegen=lambda p: welle(haengt(p)))
+    def hohl(p): a = haengt(p, -1); return np.maximum(k(np.stack([a[:, 0], np.maximum(a[:, 1], u + 0.15), a[:, 2]], -1)) + 0.05, a[:, 1] - u - 0.12)  # innen und unten
+    t, s = bahnen(k, 12); g.form(lambda p: np.maximum(t(lose(p)), -hohl(p)) * 0.85, leder(h - 0.14, h + 0.16, seed)); g.form(lambda p: np.maximum(s(lose(p)), -hohl(p)) * 0.85, FADEN); g.form(lambda p: strap(k, (0, u + 0.05, 0), (0, 1, 0), 0.10, 0.022, 0.008)(lose(p)) * 0.85, VOLK); g.huelle(r, ecke=4, grat=True, biegen=lambda p: welle(haengt(p)))
+    g.form(lambda p: np.maximum(hohl(p), u - 0.02 - haengt(p, -1)[:, 1]) * 0.85, FUTTER)  # liegt jemand am Boden, sieht man von unten hinein, und Ruß wäre dort eine schwarze Platte
     g.form(ball((0, h - 0.17, 0.565), (0.095, 0.095, 0.035)), mit(GOLDEN, labs=GOLDEN.labs * [0.86, 1.0, 1.0] + [0, 0.045, 0.0])); return k
 
 

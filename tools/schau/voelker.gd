@@ -105,8 +105,9 @@ class Driver extends "res://_schau/helfer.gd":
 		if _wants("anzeige"):
 			for layer: Node in layers: layer.visible = true
 			for k: int in people.size(): people[k].visible = true; people[k].position = _ground + Vector3(APART * (k / 10 - 1) + (k % 10 - 4.5) * 1.15, 0, 2.0 + 0.5 * (k % 2)); people[k].reset_physics_interpolation()
-			player.rotation.y = 0.0
+			player.visible = true; player.rotation.y = 0.0  # versteckt bliebe ihre Kamera am Start stehen
 			for i: int in 3:
+				for house: Building in _ready_houses(): house.visible = house.village == _sides[i]
 				player._put_at(_ground + Vector3(APART * (i - 1), 0.1, 12.0))
 				var enemies: Array[Village] = [_sides[i]]; _w._village.enemies = enemies; var raid: Array[Node3D] = [people[10 * i + 1], people[10 * i + 3]]; _sides[i].raid = raid
 				player._hud.show_hint(GameData.load_json(GameData.AI_PATH)["nations"][_id(i)]["hello"], 60.0, _sides[i].icon); player._camera.current = true; get_tree().root.disable_3d = false; await _sec(2.0); await _f(6)
