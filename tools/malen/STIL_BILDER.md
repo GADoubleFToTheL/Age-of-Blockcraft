@@ -40,6 +40,25 @@ Ein Gegenstand, der brennt (`torch()` in `ausruestung.py`): Körper mit `ding()`
 Leuchtendes Glas (`lantern()`): die Scheibe als eigener Werkstoff (`Scheibe`), der Glut, Kerze und Flamme direkt aufmalt, ohne Schatten von außen, und `leuchtet=` für den Schein ringsum.
 Heilergrün auf Grün, Gelb auf Bernstein, Rosa auf Rot: Motiv fast weiß im Kern, dunkler Saum in der Schattenfarbe des Feldes.
 
+**Verbesserungen im Klassenbaum** zeigen ein eigenes Ding, nie das Bild der Fähigkeit noch einmal, auch nicht mit Pfeil oder Plus. Sie nehmen Feld und Lichtfarbe der Fähigkeit und sagen, was dazukommt: länger = Stundenglas, Laterne, Sonnenuhr;
+weiter = Wellen, heulender Wolf, großer Hieb; mehr = drei Fässer, sieben Pfeile. Jede Klasse bleibt bei ihrer Art von Dingen: Magier Feuer, Eis und Fels, Heiler Blatt, Wasser und Licht, Krieger Tiere und Waffen, Baumeister Werkzeug und Gerät, Schütze Vögel, Pfeile und Wetter.
+Tiere (Wolf, Hase, Schwalbe, Kopf der Schildkröte) mit gezeichnetem Umriss und `relief()` wölben: Aus Kugeln gebaut sehen sie aus wie Spielzeug.
+
+## Runensteine
+Verzauberungen (`verzauberungen.py`) sind Steine ohne Feld: grauer Stein wie am Runentisch, darin eine leuchtende Einlage aus geraden Stücken mit dunklem Rand. Gleich ist der Stein, verschieden sind Einlage, Steinkante und Licht (Türkis, Grün, Violett, Glutrot).
+Die Einlage ist eine Fläche, kein Strich: Dünne Linien sind in 36 Punkten weg. Zwischen zwei Teilen bleibt mindestens 0.05 Stein stehen.
+
+## Querbilder
+Spielmodi und Schwierigkeitsgrade (`karten.py`), 640 × 360: Himmel, blasse Hügel in flachen Stufen, Land aus den Blöcken des Spiels, darauf Häuser und Leute aus `assets/icons/`, vorn ein großes Ding. In 192 × 108 zählt nur dieses Ding, der Rest sagt die Stimmung.
+- Schwierigkeit steckt in der **Zahl** der Gegner (einer, drei, fünf) und im **Licht** (Morgen, Abend, Nacht), immer vor demselben Tor. So versteht man sie auch in Grau.
+- Du bist blau, der Gegner rot (Eberleute), wie im Spiel. `ikone(…, rot=True)` färbt nur den Stoff um.
+- Leute sind Büsten: Sie stehen hinter einer Kante, die den Schnitt verdeckt. Nichts spiegeln, das Licht käme sonst von rechts.
+- Die Kamera ist die der Häuser (`BLICK`, `SEITE`). Bäume höchstens fünf Blöcke hoch und vor dem Horizont, sonst schweben ihre Kronen ohne Stamm am oberen Rand. Am Seitenrand kein Baum: Angeschnitten ist er nur ein dunkler Streifen.
+- Gras in vollem Licht zeigt die Farbe seines Block-Bilds, nicht heller: Vorn steht das Ding, nicht die Wiese. Unter etwas Goldenem liegt grauer Kies, kein Sand.
+
+## Zwei Rezepte, ein Gegenstand
+Jedes Rezept nennt dann sein eigenes Bild (`"icon"` in `recipes.json`): hinten das Ergebnis, vorn links die Zutat (`glas_aus()` in `rohstoffe.py`). Unten rechts steht die Stückzahl.
+
 ## Gebäude, Einheiten, Klassen
 `aufnahme.py` fotografiert die Modelle des Spiels und gibt jedem Foto Kantenlicht, Umriss und Schatten der Gegenstände. Nichts nachmalen: Nach jedem neuen Modell läuft das Skript noch einmal.
 - **Licht** wie oben, die Volksfarbe ist das Blau des Spielers. Das Motiv füllt 0.92 des Bilds, damit es in 40 bis 64 Punkten groß genug ist.
@@ -62,5 +81,8 @@ Verläufe über Kanten hinweg · Zufallsrauschen als Oberfläche · gerade Reihe
 | Teil abgeschnitten oder fehlt | `near()` zu eng | Hülle größer, das Teil muss ganz hineinpassen |
 | Lichtschein mit gerader Kante | Motiv zu nah am Rand | `fuelle=0.84` |
 | Henkel sieht aus wie bei einer Tasse | Loch im Umriss | Riemen an den Körper anlegen |
-| Etwas ganz anderes | Zeichen mit fester Bedeutung | Vermeiden: heller Pelzrand am Stiefel (Nikolaus), gleiche Bögen hintereinander (Funkzeichen), gleiche schmale Strahlen (Finger), glattes Rohr mit Messingringen (Fernrohr), zwei Flammenspitzen (Tulpe), blanke runde Körner (Beeren), gerade Platte am Stiel (Beil), goldene Scheibe am Rohr (Kanone mit Wagenrad; vier dicke Patronen am Gurt sagen auch klein Maschinengewehr), graue Platte am Bein (Gips), Goldring auf dunkler Kuppe (Auge) |
+| Etwas ganz anderes | Zeichen mit fester Bedeutung | Vermeiden: heller Pelzrand am Stiefel (Nikolaus), gleiche Bögen hintereinander (Funkzeichen), gleiche schmale Strahlen (Finger), glattes Rohr mit Messingringen (Fernrohr), zwei Flammenspitzen (Tulpe), blanke runde Körner (Beeren), gerade Platte am Stiel (Beil), goldene Scheibe am Rohr (Kanone mit Wagenrad; vier dicke Patronen am Gurt sagen auch klein Maschinengewehr), graue Platte am Bein (Gips), Goldring auf dunkler Kuppe (Auge), flache Ringe um eine Mitte (Zielscheibe, Auge), Stiel mit Wicklung und heller Spitze (Pinsel), Ring aus Steinen mit Feuer darin (Lagerfeuer), dicke Schäfte, die gerade aus einer Wolke hängen (Qualle), hohe schmale Stufen am Horizont (Stadt), Sichelmond neben Sternen oder Hammer (Fahnen): lieber Vollmond |
+| Tier wie Spielzeug, mit Gelenken | aus Kugeln und Stäben gebaut | Umriss zeichnen, `relief()`, darüber `facets()` für Fell oder Schuppen, dazu Krallen, Mund, dunkle Ohrspitzen |
+| Wiese oder Wasser verwaschen | weiche Flecken statt gemalter Stufen | drei bis vier Töne mit klarem, ungleich gezacktem Rand (`new_dawn`, `wide_ring`) |
+| Kerben mit Treppenmuster | `engrave()` drückt nur bei z > 0 ein, die Fläche liegt genau auf 0 | Teil 0.05 weiter vorn bauen und danach mit `move()` zurückschieben |
 | Dauert länger als eine Minute | jedes Teil wird überall gerechnet | kleine Teile in `near()`, Farben prüfen mit 128 |

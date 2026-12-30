@@ -114,6 +114,7 @@ rechts unten neue Rezepte, alle ohne Werkbank:
 - Glas aus Sand, oder aus Feuerstein, wenn es in deiner Welt keinen Sand
   gibt. Auch dafür braucht es "Feuer". Durch ein Fenster siehst du hinaus,
   und die Sonne scheint herein.
+  In der Rezeptliste liegt vorn im Bild, woraus es gemacht wird.
 - Laternen (oben neben der Fackel) aus Eisen, Glas und einer Fackel, zwei
   Stück auf einmal. Sie leuchten etwas weiter als Fackeln und stehen wie sie
   auf festem Boden.
@@ -766,6 +767,7 @@ ERFAHRUNG UND KLASSENBAUM (Taste K):
   100 Minuten (gerechnet, nicht im echten Spiel gestoppt).
 - Im Klassenbaum gibst du die Punkte aus. Du hast am Ende 7 Punkte für neun
   Felder - du musst dich also entscheiden.
+- Jedes Kästchen hat ein eigenes Bild, auch jede Verbesserung (neu).
 - UMLERNEN: "Punkte neu verteilen" unten rechts gibt alle Punkte zurück. Das
   kostet 10 Holz und 10 Stein je gelerntem Feld.
 
