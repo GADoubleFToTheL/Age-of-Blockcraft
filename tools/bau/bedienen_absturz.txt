@@ -1,5 +1,6 @@
 # Mitten in der Partie abschießen: Der nächste Start weist darauf hin, die letzten Meldungen stehen im Bericht. Nach normalem Beenden kein Hinweis,
 # auch wenn das Fenster hinter dem Ladebild geschlossen wird (dann ohne Speichern). Drei bis fünf Minuten.
+# Die 10 Sekunden im Menü braucht ein voller Rechner: Solange das Ladebild noch ausblendet, geht ein Klick ins Leere.
 start
 steht Startbildschirm
 steht Das Dorf ist nach
@@ -13,7 +14,8 @@ warte 5
 klick 962 299
 warte 1
 klick 1036 577
-warte 5
+# Die fünf Figuren öffnen sich beim ersten Mal langsam, auf einem vollen Rechner ohne Grafikkarte erst nach 20 Sekunden.
+warte 25
 klick 1052 294
 warte 1
 klick 1044 619
@@ -22,7 +24,7 @@ steht Ladebild zu
 warte 12
 taste Escape
 steht Fenster: PauseMenu
-warte 2
+warte 10
 bild 1_menue
 klick 640 346
 steht Gespeichert
@@ -61,6 +63,7 @@ steht Ladebild zu
 warte 12
 taste Escape
 steht Fenster: PauseMenu
+warte 10
 klick 640 416
 steht Gespeichert
 steht Startbildschirm
