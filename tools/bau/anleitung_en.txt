@@ -1,0 +1,394 @@
+AGE OF BLOCKCRAFT – PLAYER'S GUIDE
+==================================
+Diese Anleitung auf Deutsch: LIESMICH.txt
+
+1. GETTING STARTED
+------------------
+1. Unzip the file: right-click it and choose "Extract All...". Don't start the
+   game from inside the ZIP file.
+2. In the extracted folder, double-click "AgeOfBlockcraft.exe".
+3. If Windows says "Windows protected your PC", click "More info", then "Run
+   anyway". You see this because the file isn't signed.
+4. Click "New Game" and choose a game mode, a difficulty, and a class. A click
+   only selects. The blue button at the bottom right takes you on. Good choices
+   for your first game are marked "Recommended".
+
+CONTENTS
+  1 Getting Started                8 The Three Neighbors
+  2 Controls                       9 Classes
+  3 Your First Ten Minutes        10 The World
+  4 Goal, Game Mode, Difficulty   11 Crafting
+  5 Your Village                  12 Saving and Settings
+  6 Ages and Research             13 Troubleshooting
+  7 Combat
+
+2. CONTROLS
+-----------
+You can change any key without a star: Esc, "Settings", "Controls", click the
+key, press the new one.
+
+YOUR CHARACTER
+  W A S D               walk
+  Spacebar              jump
+  Left mouse button     gather and attack (hold it down), or shoot if you're
+                        holding a bow or a firearm
+  Right mouse button    place a block
+  Mouse wheel, 1 to 9   choose a slot in the quick bar
+  E                     use: storehouse, workbench, barracks, chest
+  B                     build a storehouse
+  Q, C, T               the three abilities of your class
+  F                     selected people follow you or stay where they are
+  G                     selected people attack the enemy in your crosshair
+  V                     switch view: through your own eyes or from behind
+WINDOWS (while one is open, all messages wait, only "Incoming!" stays up)
+  I                     inventory and crafting
+  R, M, K               research, magic, class
+  Tab                   map
+  Esc *                 close a window or open the menu, which pauses the game
+  F11 *                 fullscreen
+ON THE MAP (your character stands still, the game goes on)
+  W A S D               move the map
+  Q, E                  rotate the map
+  Mouse wheel           zoom in, zoom out
+  Left mouse button *   select, hold and drag to select several at once
+  Right mouse button *  give orders
+  G                     advance to the mouse pointer, attack anyone on the way
+  X                     let gatherers choose their own work again
+  Ctrl + 1 to 9 *       save the selected people as a group
+  1 to 9 *              select a saved group
+WHILE BUILDING
+  Left mouse button     place it, then hold on the construction site to help
+  Z                     rotate the building (Y on a German keyboard)
+  Esc *                 cancel, on the map also with a right-click
+
+3. YOUR FIRST TEN MINUTES
+-------------------------
+The "Next Step" box at the top right always tells you what comes next:
+ 1. Look at a tree trunk, hold the left mouse button, and gather 24 wood.
+ 2. Press B and click open ground. The storehouse costs 20 wood. Hold the left
+    mouse button on the construction site until it's finished.
+ 3. Press I. Click your wood, then a hollow, then the planks on the blue cloth
+    until you have 12.
+ 4. Press Tab, click "Workshops", then the workbench (6 planks), then open
+    ground. Your people will build it.
+ 5. Walk to the workbench and press E. Make sticks first, then the wooden
+    pickaxe under "Tools".
+ 6. On the map, build the thinkers' hut under "Knowledge & Magic" (40 wood, 10
+    stone). Stone is underground, usually from the fifth block down. Hold the
+    pickaxe in your hand to dig.
+ 7. Press R and research "Stone Tools" (10 points, 10 wood, 5 stone).
+ 8. Build the barracks under "Defense" (40 wood, 20 stone). Click it on the map
+    and train a club fighter.
+ 9. Build a hut under "Homes & Storage" (30 wood) to make room for more people.
+
+4. GOAL, GAME MODE, DIFFICULTY
+------------------------------
+GAME MODE                 SPEED     YOU WIN WHEN
+Quick                     double    you reach the Bronze Age first or the
+                                    enemy's main storehouse is destroyed
+Normal (recommended)      normal    the enemy's main storehouse is destroyed
+Long                      slow      all enemy buildings are destroyed
+Endless World             normal    no ending, with an enemy
+Endless World, Peaceful   normal    no ending, no enemy
+- You also win with the Great Portal (section 10).
+- You lose when all your storehouses are destroyed or your neighbors' portal has
+  stood for five minutes. In "Quick", you also lose if they reach the Bronze Age
+  first. You may then keep playing and can still win.
+
+DIFFICULTY            FIRST ATTACK      ATTACKERS                   TIME BETWEEN
+Easy                  after 30 minutes  2, then 1 more each time    6 minutes
+Medium (recommended)  after 20 minutes  4, then 2 more each time    4 minutes
+Hard                  after 15 minutes  6, then 3 more each time    6 minutes
+- These numbers are for "Normal" and the Boar Folk. The other neighbors come
+  later. In "Quick", both times are half as long. In "Long", it takes one and a
+  half times as long until the first attack.
+- You can switch during a game: Esc, "Difficulty". If the quiet time of the new
+  difficulty is already over, an attack may come at once. When you win, the
+  easiest difficulty you played on counts.
+
+5. YOUR VILLAGE
+---------------
+YOUR PEOPLE work on their own.
+- They finish what you place, repair buildings, and then gather what the
+  stockpile lacks most. If a building is still too expensive, leave it selected
+  at the bottom of the map. They'll gather what it needs first.
+- They cut trees up to 48 blocks from any storehouse. They dig for stone and ore
+  up to 24 blocks from your first storehouse. At night, they go half as far.
+- If an enemy comes closer than 10 blocks, gatherers run to the nearest
+  storehouse.
+- Finished pits fill in again unless you ordered them or put a torch inside.
+  Your people never remove anything you placed by hand.
+- Each storehouse brings two gatherers, and the hut trains more (15 wood).
+- "3/4" at the top left means that three of four places are taken. Soldiers need
+  one too. You get more from huts (5), stone houses (10), and research. If the
+  village is full, new people wait until you build another hut.
+
+ORDERS: Select people on the map. Then right-click ...
+  tree, stone, earth, sand             gatherers work there until you press X
+  construction site, damaged building  build, repair
+  enemy                                attack
+  grass                                go there
+
+THE STOCKPILE belongs to the village. It pays for buildings, soldiers, and
+research. If it runs short, your inventory helps out. For crafting, you need to
+carry the items yourself: Press E at the storehouse. A click takes a stack, a
+right-click takes one piece. You can't put anything back.
+
+BUILDINGS
+- Choose one at the bottom of the map and click open ground. Green means it can
+  go there. If it's red, you'll see why. You pay right away.
+- Two people work on a construction site. Lend a hand or send more.
+- Your people repair damaged buildings after ten quiet seconds. If a building is
+  half destroyed, that costs a quarter of its price.
+- To tear one down, click it on the map, then "Demolish". You get back half the
+  price, for a construction site everything.
+
+WORKSHOPS run on their own once they have what they need. Only the crystal
+shrine needs you: Press E there. The market never touches your last 800 stone.
+  WORKSHOP         TAKES                                   GIVES
+  Smelter          1 copper ore + 1 tin ore + 1 wood       2 bronze
+  Bloomery         2 iron ore + 2 wood                     1 iron
+  Powder Mill      1 sulfur + 1 wood                       3 gunpowder
+  Market           20 stone                                5 wood or 1 iron
+  Crystal Shrine   1 crystal                               10 mana
+
+6. AGES AND RESEARCH
+--------------------
+Press R. Point at a picture to read what the research does and what you still
+need. A click buys it. "Advance" takes you to the next age.
+AGE             COST TO ADVANCE                     RESEARCH FIRST
+Bronze Age      100 wood, 60 stone, 5 flint         Stone Tools, Fire
+Iron Age        150 wood, 200 stone, 20 bronze      Bronze Tools
+Middle Ages     400 stone, 80 clay, 10 iron         Iron Tools, Stonework
+Gunpowder Age   200 wood, 500 stone, 25 iron        Iron Tools, Castle Building
+
+AGE             WHAT IT BRINGS
+Bronze Age      copper and tin for bronze, smithy, spearmen, slingers,
+                watchtower, gate
+Iron Age        iron, swordsmen, archers, stone house, magic
+Middle Ages     castle, knights, crossbowmen, market, scriptorium
+Gunpowder Age   gunpowder, firearms, cannon tower, Great Portal
+
+RESEARCH POINTS come from the thinkers' hut, 12 a minute, and from the Middle
+Ages on also from the scriptorium. A village can have only one of each. There
+are also 29 goals worth 5 to 50 points (in the same window, under "Goals"). Each
+bronze or iron that reaches the stockpile earns half a point, each crystal a
+whole one.
+
+THREE DECISIONS count for the whole game. You get only one of the two. That's
+why you have to click twice.
+Bronze Age      "Scribes": a third more research points
+                "Foremen": gather 25% faster, people move 10% faster
+Iron Age        "Defenders": towers and castle deal 50% more damage, buildings
+                are 50% tougher
+                "Warlords": you and your soldiers deal 20% more damage
+Gunpowder Age   "Recruits": 10 more places, training takes half as long
+                "Elite Guard": 25% more damage, 1 more armor
+
+MAGIC: Research "Iron Tools", and your people will gather crystal. Research
+"Rune Lore" (M) and build a crystal shrine and a rune table. The shrine turns
+crystal into mana. At the table, you enchant tools, weapons, and armor made of
+bronze or better.
+Quick Work   tools      20, 40, 60% faster gathering
+Rich Yield   tools      15, 30, 45% chance of a double yield
+Light Step   armor      20% faster movement
+Keen Edge    weapons    20, 40, 60% more damage
+Three numbers are three levels, and the higher ones need more research. Iron
+tools hold two enchantments, everything else holds one.
+
+7. COMBAT
+---------
+SOLDIER          COST                    GOOD AGAINST         WEAK AGAINST
+Club Fighter     25 wood                 anyone unarmored     spears, armor
+Slinger          5 wood, 20 stone        clubs                armor
+Spearman         20 wood, 5 bronze       clubs, slings, bows  swords
+Swordsman        10 wood, 8 iron         melee fighters       crossbows, MGs
+Archer           30 wood, 3 iron         anyone unarmored     armor
+Knight           10 wood, 12 iron        arrows, MGs          crossbows, pistols
+Crossbowman      20 wood, 5 iron         armor                MGs, pistols
+Pistoleer        6 iron, 5 gunpowder     knights, rockets     MGs
+Machine Gunner   10 iron, 10 gunpowder   whole squads         knights
+Rocketeer        12 iron, 15 gunpowder   buildings, crowds    melee fighters
+MG means machine gun. Knights and crossbowmen are trained in the castle, all
+others in the barracks.
+
+LEADING SOLDIERS
+- Drag a box on the map. If there are soldiers in it, only they are selected.
+- After a right-click on the ground, they go there without stopping to fight.
+  With G, they advance and attack anyone on the way.
+- To take them with you, select them on the map, press Tab, then F.
+- Soldiers who stand ready or follow you attack any enemy they see.
+- After 20 seconds without fighting, wounded people slowly recover.
+
+TOWERS, GATE, AND WALL
+- Watchtower, castle, and cannon tower shoot on their own, 14, 16, and 20 blocks
+  far. The watchtower takes one place in your village, the cannon tower two. The
+  cannon tower can't hit anything closer than 5 blocks.
+- Attackers first go for the tower that hits them. So build it close to your
+  storehouse.
+- You make a wall yourself out of blocks. Point at it when you build the gate,
+  and the gate turns to fit in. It opens only for you and your people.
+- Don't close the wall until the gate is finished. Nobody gets past the
+  construction site, and anyone left outside digs through the wall.
+- Archers and gunners stand best on top of the wall. Build them some steps.
+
+WHEN YOUR NEIGHBORS ATTACK
+- A bell rings, a red banner at the top shows the number of attackers, and the
+  compass shows where they're coming from. They head for the nearest building:
+  Put your soldiers in between and join the fight. By then, it's often too late
+  to train more.
+- Hold the mouse button down, and every strike lands with full force. Clicking
+  fast is weaker.
+- If you're defeated, you're back at your storehouse with full health. You keep
+  tools, weapons, and armor. Everything else in your inventory is gone.
+
+8. THE THREE NEIGHBORS AND THE CHIEF
+------------------------------------
+Your neighbors live about 160 blocks away. Who they are depends on the world
+number (section 10). After 90 seconds, they introduce themselves, and their sign
+on the compass shows the way. In "Quick", it's always the Boar Folk.
+NEIGHBOR       COLOR    FIRST ATTACK      ATTACKERS                   WORLD NO.
+Boar Folk      red      after 20 minutes  4, then 2 more each time    1
+Falcon Folk    yellow   after 26 minutes  5, then 2 more each time    3
+Charcoal Folk  orange   after 30 minutes  4, then 3 more each time    2
+Times are for "Normal" and "Medium". Each world number is just one example.
+
+- BOAR FOLK fight up close, with clubs, spears, and swords, later with knights.
+  Put club fighters in their way early on. Later, add towers and archers.
+- FALCON FOLK shoot from afar and build watchtowers. Armor and fast soldiers
+  help.
+- CHARCOAL FOLK stay quiet for a long time but are the first to have firearms.
+  Attack early or arm yourself.
+- From minute 75 on, they bring rockets and machine guns. By then, clubs and
+  spears aren't enough.
+- If your neighbors build a Great Portal, destroy it before it has stood for
+  five minutes.
+
+THE CHIEF wears a golden crown, has 150 health, and throws spears 5 blocks far,
+even through walls. Once defeated, the chief returns after 30 seconds as long as
+there's a storehouse left. Bring soldiers and destroy the storehouses first.
+
+9. CLASSES
+----------
+Your class stays the same for the whole game. Abilities cost energy (blue bar),
+which refills on its own. You can use Q right away. Every new level up to the
+eighth gives you a class point. Press K to spend it on ability C, from level 4
+on also T, and on upgrades. You get experience for gathering, finished
+buildings, goals, and defeated enemies, even if your soldiers defeat them.
+"Reset Upgrades" costs 10 wood and 10 stone for each upgrade you've learned.
+MAGE: fights from afar, can't take many hits. For those who keep their distance.
+  Q Fireball              flies far and explodes
+  C Frost Circle          slows all enemies around you
+  T Blazing Boulder       slow, heavy shot that hits a wide area
+HEALER: recovers three times as fast. For big villages and many soldiers.
+  Q Healing Circle        heals everyone around you, then they work faster
+  C Protective Blessing   every hit deals 2 less damage
+  T Great Healing         heals everyone in a wide area and repairs buildings
+WARRIOR: tough, and landing hits gives energy. For those who fight in front.
+  Q Headlong Rush         run faster, jump higher
+  C Spinning Strike       hits all enemies around you
+  T Horn Call             you and your people deal 40% more damage
+BUILDER: builds twice as fast. For those who'd rather build than fight.
+  Q Work Frenzy           work twice as fast
+  C Blasting Charge       blasts a hole, the rock goes into your inventory
+  T All Hands             everyone works 60% faster, buildings get repaired
+MARKSMAN: hits harder with bows and firearms. For those who like to aim.
+  Q Dodge Leap            long leap in the direction you're moving
+  C Arrow Fan             several arrows at once
+  T Arrow Shower          arrows rain on one spot
+
+10. THE WORLD
+-------------
+- Every new game takes place somewhere else. To play in the same land again,
+  type its world number under "New Game". You'll find it at the very bottom of
+  the Esc menu.
+- There are meadows, conifer forests, sandy land, rock, and snow. Anyone can
+  wade through lakes, attackers too. You can't build in water or right next to
+  it.
+- Trees grow back, except closer than 6 blocks to a building.
+- A day lasts 15 minutes, a little over two of them are night. In the dark, your
+  character glows a bit. Light up your tunnels with torches.
+- Clay lies in valleys right under the grass, flint in the upper stone.
+
+ORE             DEPTH IN STONE        TOOL                  FROM
+Copper Ore      1 to 8 blocks         Stone Pickaxe         Bronze Age
+Tin Ore         3 to 12 blocks        Stone Pickaxe         Bronze Age
+Iron Ore        2 to 10 blocks        Bronze Pickaxe        Iron Age
+Crystal Ore     9 to 16 blocks        Iron Pickaxe          Iron Age
+Sulfur          2 to 10 blocks        Bronze Pickaxe        Gunpowder Age
+Counted from the topmost block of stone. Your people don't need any tools.
+
+SMOKE IN THE SKY marks a chest (E). Everything in it goes to the stockpile.
+PLACE                MINUTE     GUARDS                  IN THE CHEST
+Abandoned Camp       5          none                    16 bronze, 10 flint
+Bandit Camp          11         3, with clubs           16 bronze, 6 iron
+Miners' Camp         28         none                    12 iron, 4 crystal
+Bandit Gang          52         7, some with bows       20 iron, 20 gunpowder
+Ancient Portal       78         5, knights, crossbows   12 crystal, 60 mana
+A guarded chest opens only after all the bandits are defeated. Bring soldiers.
+Bandits never come to your village.
+
+THE GREAT PORTAL costs 800 stone, 60 iron, and 200 mana. In the Gunpowder Age,
+research "Rune Mastery" and "Portal Lore" for it (M). Build it no more than 60
+blocks from your first storehouse and put soldiers and towers in front of it.
+Press E there, then "Activate". Now all of your neighbors' soldiers will come.
+If the portal still stands after five minutes, you win. If not, build another.
+
+11. CRAFTING
+------------
+- With I, the grid has 2 by 2 hollows, at the workbench and smithy (E) 3 by 3.
+  Only the smithy makes firearms and gear out of bronze and iron.
+- Click a recipe to see a faint picture of where everything goes. Put the items
+  into the hollows and click the result on the blue cloth. A right-click puts
+  down a single piece. The slate shows what's missing.
+- Use the pickaxe for stone and ore. With the wrong tool, the block is gone and
+  you get nothing.
+- Wooden tools and swords last for 60 blocks or hits, stone ones for 130, bronze
+  for 200, iron for 300. Armor lasts forever. Put it in the armor slot.
+- Under "Build", you'll find building blocks like bricks, half-timber, thatch,
+  and glass. If you break them, you get them all back. Tall grass and bushes
+  give straw.
+
+WEAPON            DAMAGE     AMMO         LASTS             RESEARCH
+Bow               6          Arrows       200 shots         Stone Tools
+Crossbow          26         Arrows       200 shots         Crossbows
+Pistol            14         Bullets      200 shots         Firearms
+Machine Gun       8          Bullets      600 shots         Automatic Fire
+Rocket Launcher   80         Rocket       60 shots          Rocketry
+Ammo has to be in your inventory, but soldiers don't need any. You can't gather
+with one of these weapons in your hand: Choose another slot first.
+
+12. SAVING, SETTINGS, LANGUAGE
+------------------------------
+- The game saves on its own every five minutes and whenever you quit. You can
+  also save at any time: Esc, then "Save".
+- There are three slots. Each one also keeps the previous game ("Load Previous
+  Game"). Deleted and replaced games stay here as files:
+    %APPDATA%\Godot\app_userdata\Age of Blockcraft\saves
+  To get one back, close the game and name the file after an empty slot, for
+  example "slot_2.sav".
+- Under "Settings", you set the language, interface size, volume, brightness,
+  graphics, and keys. You can change the language only in the main menu.
+
+OLD SAVED GAMES still load. Their neighbors stay the Boar Folk. If the Esc menu
+shows no world number, there's no smoke and no chests in that world. Old holes
+don't fill in. Your people think old walls of wood, stone, or earth are part of
+the land: Rebuild them once.
+
+13. TROUBLESHOOTING
+-------------------
+- THE GAME STUTTERS: Under "Settings", "Graphics", choose "Low". If that doesn't
+  help, lower "World Resolution" and "View Distance".
+- HOW FAST IS YOUR PC? In the game folder, double-click "Leistung_testen.bat"
+  and don't touch anything for two to five minutes. Then there's a text file
+  named "Leistung" with the date. If Windows asks, click "Run".
+- IT WON'T START: Did you unzip the file? Update the driver of your graphics
+  card and restart your PC.
+- IT CRASHED: Start it again, and your game goes on from the last save. In the
+  main menu, click "Open Report Folder" at the top right. Send the selected
+  report along when you report the problem.
+- SOMETHING IS WRONG: Quit the game and send "bericht.log" along. To find the
+  folder, paste this into the address bar of File Explorer:
+    %APPDATA%\Godot\app_userdata\Age of Blockcraft\berichte
+- The game never sends anything on its own. A report is plain text. If it shows
+  your Windows name, you can delete that before you send it.
