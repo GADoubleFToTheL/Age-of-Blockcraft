@@ -191,6 +191,7 @@ func test_the_window_keeps_its_size(language: String, _test_parameters := [["de"
 	var window: EnchantWindow = _window()
 	await await_idle_frame()
 	var before: Vector2 = window._frame.size
+	assert_float(before.x).is_less_equal(1280.0 / 1.1 - GuideCard.MARGIN - GuideCard.AREA.x - WindowFrame.GAP - WindowFrame.EDGE)  # neben den Kasten „Nächster Schritt“
 	for state: String in ["ready", "poor", "unknown", "full"]:
 		_village.stock = {} if state == "poor" else {"mana": 1000, "crystal": 100}
 		_research.researched = {} if state == "unknown" else {"rune_lore": true, "rune_lore_2": true, "rune_mastery": true}

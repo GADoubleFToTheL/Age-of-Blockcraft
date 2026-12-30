@@ -6,7 +6,7 @@ extends Control
 ## verzaubern lässt, stehen dort alle Verzauberungen zum Ansehen. Die Logik steckt in Enchanting; hier wird nur angezeigt und geklickt.
 
 const NONE: int = -100  ## kein Gegenstand gewählt
-const ITEM_TILE := Vector2(236, 56)
+const ITEM_TILE := Vector2(228, 56)  ## breiter, und mit Rollbalken verdeckte das Fenster bei der größten Oberfläche den Kasten „Nächster Schritt“
 const ITEM_PICTURE: float = 44.0
 const SLAB := Vector2(544, 164)  ## die gemalte Platte; wo darauf was liegt, steht in tools/malen/werkbank.py (MASSE)
 const BOWL := Rect2(38, 33, 92, 92)  ## in der Schale liegt der Gegenstand …
@@ -57,6 +57,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, enchantmen
 	_frame.body.add_child(columns)
 	_item_list = VBoxContainer.new()
 	_item_list.add_theme_constant_override("separation", 4)
+	_item_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL  # FittedScroll hält Platz für einen Balken frei, auch wenn dann doch alles passt
 	_list = PanelContainer.new()  # ein Fach: Auch mit nur einem Gegenstand sieht die Seite nicht leer aus
 	_list.theme_type_variation = &"Slot"
 	var room := MarginContainer.new()
