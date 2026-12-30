@@ -10,7 +10,7 @@ klick 434 289
 warte 5
 klick 962 294
 warte 5
-klick 1052 322
+klick 1052 294
 steht Welt bereit: Platz 1, neues Spiel
 steht Ladebild zu
 warte 12

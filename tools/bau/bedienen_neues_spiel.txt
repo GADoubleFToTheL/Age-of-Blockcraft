@@ -11,7 +11,7 @@ bild 2_stufen
 klick 962 294
 warte 3
 bild 3_klassen
-klick 1052 322
+klick 1052 294
 steht Welt bereit: Platz 1, neues Spiel
 bild 4_ladebild
 steht Ladebild zu
