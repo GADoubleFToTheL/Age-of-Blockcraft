@@ -682,7 +682,9 @@ Sechzehn gegen einen Turm und die acht eigenen:	40: 4 von 4, im Mittel +0,70; 35
 Zwölf gegen acht eigene, einer neben dem Lager, 30:	+0,70 +0,72 +0,65 -0,01, fünf, fünf, zwei und keiner leben noch. Ohne Turm -0,34 bis -0,63
 Zwölf mit drei Raketenschützen gegen ihn allein, 30:	-0,84 bis -0,86 nach 9 bis 18 s, in drei von vier Läufen fällt auch das Lager
 ## Blitze, vier Geschütztürme nebeneinander, vier Schüsse in einer Sekunde, 130 Bilder zu 1/60 s je Blick. Große Helligkeitssprünge je Sekunde (Grenze 3, Schwellen 0,10 und 0,05)
-Figur: Tag 3, Nacht 2. Karte: Tag 3, Nacht 3. Nachts von vorn auf die Mündungen: 0. Mehr als drei werden es auch bei mehr Türmen nicht: Explosionen blitzen nur alle 0,35 s auf
+Figur: Tag 3, Nacht 2. Karte: Tag 3, Nacht 3. Nachts von vorn auf die Mündungen: 0. Von den Türmen aus gesehen. Mitten zwischen den Einschlägen sieht es anders aus:
+Figur zwischen vier Einschlägen in einer Sekunde, gemessen am 29.12.2026 (vier Blicke; Prozent = so viel vom schlimmsten Drittel-Fenster blitzt an derselben Stelle mindestens viermal, erlaubt 25):
+  vorher Nacht 4 bis 6 und 54 %; alle Explosionen zusammen nur alle 0,35 s: 4 und 30 %; solange eine nahe leuchtet (0,5 s), raucht die nächste nahe nur: Nacht 2 bis 4 und 19 %, Mittag 2 bis 3 und 4 %
 Fund der Prüfung: Steht die Figur nachts mitten in der Schusslinie, waren es 7, denn jede Kugel füllte dicht vor dem Auge das halbe Bild. Seit fremde Geschosse dort unsichtbar sind, 3 (Schwelle 0,05: 5),
   neben den Türmen 2 und 2
 ## dorf.gd, STUFE=Mittel RAID=tot DAUER=75 LEICHT=1 HZ=30, Welt 1, ein Lauf: der Gegner mit dem ganzen Plan. Gewünscht: Zeitalter 5 nach 58 bis 68 min, Angriffe wie im Lauf zum Mittelalter ± 15 %
