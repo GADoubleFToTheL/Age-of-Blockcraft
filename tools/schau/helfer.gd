@@ -67,6 +67,11 @@ func _flat(w: Node, r: int = 12) -> Vector3i:
 	w._player.global_position = Vector3(o) + Vector3(0.5, 0.1, 0.5); w._player.velocity = Vector3.ZERO; w._player.rotation.y = 0.0
 	await _sec(0.5)
 	return o
+## Nach VoxelTool.do_box, das am Spiel vorbeigeht: Ohne diese Meldung gilt die eingeebnete Fläche weiter als unterirdisch und hat dunkle Rechtecke.
+func _dug(w: Node, from: Vector3i, to: Vector3i) -> void:
+	var access: WorldAccess = w._world_access
+	for x: int in range(from.x, to.x + 1):
+		for z: int in range(from.z, to.z + 1): access.changed.emit(Vector3i(x, access.generator.get_height(x, z), z))
 func _put(w: Node, village: Village, id: String, at: Vector3) -> Villager:
 	return w._add_unit(village, id, "", at)
 func run() -> void: pass

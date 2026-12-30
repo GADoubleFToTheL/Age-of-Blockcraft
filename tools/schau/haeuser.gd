@@ -14,7 +14,7 @@ class Driver extends "res://_schau/helfer.gd":
 		return wanted == "" or what in wanted.split(" ")
 	func _fill(from: Vector3i, to: Vector3i, block: String) -> void:
 		_tool.value = 0 if block == "" else _w._world_access._library.get_model_index_from_resource_name(block)
-		_tool.do_box(from, to)
+		_tool.do_box(from, to); _dug(_w, from, to)
 	func _ready_ground() -> void:  # solange das Gelände lädt, verpufft jeder Umbau; ohne 3D-Bild rechnet der Prozessor nur daran
 		get_tree().root.disable_3d = true; await _sec(1.0)
 		while not _w._world_access.is_area_loaded(AABB(_w._player.global_position - Vector3(28, 16, 28), Vector3(56, 40, 56))): await _f(5)

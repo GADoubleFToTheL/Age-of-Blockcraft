@@ -49,6 +49,7 @@ class Driver extends "res://_schau/helfer.gd":
 		tool.mode = VoxelTool.MODE_SET
 		for layer: Array in [["", 1, 16], ["grass", 0, 0], ["dirt", -3, -1]]:
 			tool.value = 0 if layer[0] == "" else world._library.get_model_index_from_resource_name(layer[0]); tool.do_box(at + Vector3i(-15, layer[1], -16), at + Vector3i(15, layer[2], 10))
+		_dug(_w, at + Vector3i(-15, 0, -16), at + Vector3i(15, 0, 10))
 		for entry: Array in VILLAGE:
 			var data: Dictionary = _w._buildings_data[entry[0]].duplicate(); data.erase("cost"); data.erase("spawns")
 			BuildMode.place(entry[0], data, at + Vector3i(entry[1], 1, entry[2]), _w._village, null, world, _w.get_node("Buildings"), false)

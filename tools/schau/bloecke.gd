@@ -14,7 +14,7 @@ class Driver extends "res://_schau/helfer.gd":
 	func _height(x: int, z: int) -> int: return _w._world_access.generator.get_height(x, z)
 	func _fill(from: Vector3i, to: Vector3i, block: String) -> void:
 		_tool.value = 0 if block == "" else _w._world_access._library.get_model_index_from_resource_name(block)
-		_tool.do_box(from, to)
+		_tool.do_box(from, to); _dug(_w, from, to)
 	func run() -> void:
 		_w = await _start("Endlose Welt, friedlich", "Krieger"); GameSession.slot = 0; _w._autosave_seconds = 0.0
 		for layer: Node in get_tree().root.find_children("*", "CanvasLayer", true, false): layer.visible = false

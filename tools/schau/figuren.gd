@@ -19,7 +19,7 @@ class Driver extends "res://_schau/helfer.gd":
 		if name != "": await _shot(name)
 	func _fill(from: Vector3i, to: Vector3i, block: String) -> void:
 		_tool.value = 0 if block == "" else _w._world_access._library.get_model_index_from_resource_name(block)
-		_tool.do_box(from, to)
+		_tool.do_box(from, to); _dug(_w, from, to)
 	## Eine Figur so hinstellen, wie das Spiel sie zeigt: Einheiten über das Dorf, Klassen als Figur des Spielers.
 	func _stand(id: String, village: Village, at: Vector3, turn: float, move: String = "") -> Node3D:
 		var classes: Dictionary = GameData.load_json(GameData.CLASSES_PATH)["classes"]

@@ -59,6 +59,7 @@ class Driver extends "res://_schau/helfer.gd":
 		await _settled(300.0)
 		for layer: Array in [["", 1, 23], ["grass", 0, 0], ["dirt", -3, -1]]:
 			tool.value = 0 if layer[0] == "" else access._library.get_model_index_from_resource_name(layer[0]); tool.do_box(at + Vector3i(-33, layer[1], -20), at + Vector3i(33, layer[2], 16))
+		_dug(_w, at + Vector3i(-33, 0, -20), at + Vector3i(33, 0, 16))
 		for x: int in range(at.x - 33, at.x + 34):  # sonst gilt der eingeebnete Hang als Grube und liegt im Schatten
 			for z: int in range(at.z - 20, at.z + 17): _w.get_node("SkyMap")._changed[Vector2i(x, z)] = true
 		await _settled(300.0)

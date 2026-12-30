@@ -14,7 +14,7 @@ class Driver extends "res://_schau/helfer.gd":
 		return wanted == "" or name in wanted.split(" ")
 	func _fill(from: Vector3i, to: Vector3i, block: String) -> void:
 		var tool: VoxelTool = _w._world_access._tool; tool.mode = VoxelTool.MODE_SET
-		tool.value = 0 if block == "" else _w._world_access._library.get_model_index_from_resource_name(block); tool.do_box(from, to)
+		tool.value = 0 if block == "" else _w._world_access._library.get_model_index_from_resource_name(block); tool.do_box(from, to); _dug(_w, from, to)
 	func _take(id: String) -> void:
 		_p.inventory._slots[0] = {} if id == "" else {"item": id, "count": 1}; _p.inventory.select(0); await _f(2)
 	func _wear(model: String) -> void:
