@@ -300,9 +300,9 @@ def _naechste(teile, p, i):
     return d
 
 
-def _malen(P, N, teile, stoffe, sehen, werfen, hoch, schattig, form, fein):
+def _malen(P, N, teile, stoffe, sehen, werfen, hoch, schattig, form, fein, oben_=(0, 1, 0), vorn=None):
     """Farbe (OKLab), Tiefe und Volksfarbe-Anteil für Punkte P (n, 3) mit Blickrichtung N. sehen: Formen, die man treffen kann; werfen: alle, auch die nur Schatten geben.
-    form = (Zeilen, Spalten) der Punkte: Umgebung und Schatten sind weich und werden nur einmal je fertigem Bildpunkt (fein x fein Punkte) gerechnet."""
+    vorn: von dort sieht man das Teil immer (der eigene Arm), oben_ ist dabei oben im Bild. Sonst ist jede Seite gemalt, als stünde man vor ihr. form = (Zeilen, Spalten) der Punkte: Umgebung und Schatten sind weich und werden nur einmal je fertigem Bildpunkt (fein x fein Punkte) gerechnet."""
     c = P.mean(0, keepdims=True); weit = float(np.sqrt(((P - c) ** 2).sum(-1).max())); um = [float(f(c)[0]) for f in teile]
     trifft = [i for i in sehen if um[i] < weit + 0.22] or list(sehen); alle = sorted(set(trifft) | {i for i in werfen if um[i] < weit + 0.26})
     start = P + N * 0.07; t = np.zeros(len(P), F); live = np.arange(len(P))
@@ -326,13 +326,15 @@ def _malen(P, N, teile, stoffe, sehen, werfen, hoch, schattig, form, fein):
     ao = 0.0
     for s, w in ((0.02, 0.8), (0.05, 0.7), (0.11, 0.55), (0.22, 0.4)): ao = ao + (s - np.clip(_naechste(teile, a + b * s, alle), 0, s)) / s * w
     ao = breit(np.clip(1 - ao * 0.40, 0, 1))
-    U = _vec((0, 1, 0)); h = N * _vec((1, 0, 1)); fl = np.sqrt((h * h).sum(-1, keepdims=True)); h = _unit(h + _vec((0, 0, 1)) * np.clip(1 - fl * 1.6, 0, 1)); T = np.cross(U, h)
+    U = _vec(oben_); h = N * _vec((1, 0, 1)); fl = np.sqrt((h * h).sum(-1, keepdims=True)); h = _unit(h + _vec((0, 0, 1)) * np.clip(1 - fl * 1.6, 0, 1)); auge = N
+    if vorn is not None: auge = h = np.broadcast_to(_vec(vorn), N.shape)
+    T = np.cross(U, h)
     key = _unit(-0.42 * T + 0.75 * U + 0.60 * h); lit = np.ones(len(a), F); w = np.full(len(a), 0.018, F); q = a + b * 0.008; zu = key[einmal]
     for _ in range(9): d = _naechste(teile, q + zu * w[:, None], alle); lit = np.minimum(lit, 7 * d / w); w = w + np.clip(d, 0.014, 0.07)
     lit = breit(np.clip(lit, 0, 1)); lit = 1 - schattig * (1 - lit * lit * (3 - 2 * lit))
     grat, ritze = np.clip(bend * 0.40 - 0.22, 0, 1), np.clip(-bend * 0.40 - 0.12, 0, 1)
-    blick = _unit(N + 0.22 * U); nl = (n * key).sum(-1); wrap = np.clip((nl + 0.25) / 1.25, 0, 1) * (0.34 + 0.66 * lit); oben = n[:, 1] * 0.5 + 0.5
-    ab = 2 * (n * blick).sum(-1, keepdims=True) * n - blick; ab = np.stack([(ab * T).sum(-1), ab[:, 1], (ab * h).sum(-1)], -1)
+    blick = _unit(auge + 0.22 * U); nl = (n * key).sum(-1); wrap = np.clip((nl + 0.25) / 1.25, 0, 1) * (0.34 + 0.66 * lit); oben = n @ U * 0.5 + 0.5
+    ab = 2 * (n * blick).sum(-1, keepdims=True) * n - blick; ab = np.stack([(ab * T).sum(-1), ab @ U, (ab * h).sum(-1)], -1)
     glanz = np.clip((_unit(key + blick) * n).sum(-1), 0, 1)
     welche = np.array(trifft)[np.argmin(np.stack([teile[i](p) for i in trifft]), 0)]; lab = np.zeros((len(p), 3)); volk = np.zeros(len(p))
     for i in np.unique(welche):
@@ -354,6 +356,7 @@ class Glied:
     def __init__(self, ort):
         self.ort, self.huellen, self.teile, self.stoffe, self.fremd, self.schattig = np.array(ort, float), [], [], [], [], 1.0  # schattig: wie tief gemalte Schatten sind (unter einer Hutkrempe weniger)
         self.lage = None  # (Drehung, Nullpunkt, Maßstab) erst nach dem Malen, für Waffen in den Maßen ihres Bilds
+        self.blick = {}  # oben_ und vorn für _malen
     def huelle(self, ringe, **mehr): r = Rohr(ringe, **mehr); self.huellen.append(r); return r
     def form(self, teil, stoff): teil = merken(teil); self.teile.append(teil); self.stoffe.append(stoff); return teil  # was darauf liegt, mit dem Ergebnis bauen
     def formen(self, paare):
@@ -368,7 +371,7 @@ class Glied:
         for y in range(0, h, g):
             for x in range(0, w, g):
                 f = np.s_[y:y + g, x:x + g]
-                a, b, c = _malen(P[f].reshape(-1, 3).astype(F), _unit(N[f].reshape(-1, 3).astype(F)), teile, self.stoffe, sehen, range(len(teile)), self.ort[1], self.schattig, P[f].shape[:2], fein)
+                a, b, c = _malen(P[f].reshape(-1, 3).astype(F), _unit(N[f].reshape(-1, 3).astype(F)), teile, self.stoffe, sehen, range(len(teile)), self.ort[1], self.schattig, P[f].shape[:2], fein, **self.blick)
                 lab[f], tief[f], volk[f] = a.reshape(lab[f].shape), b.reshape(tief[f].shape), c.reshape(volk[f].shape)
         return lab, tief, volk
 

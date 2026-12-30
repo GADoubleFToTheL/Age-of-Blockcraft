@@ -251,12 +251,14 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `python3 tools/malen/bloecke.py [namen]` | Block-Bilder malen, dazu die Würfel fürs Inventar. Jedes Mal dasselbe Ergebnis. Stil und Zielwerte stehen in `tools/malen/STIL.md` |
 | `python3 tools/malen/{rohstoffe,werkzeug,ausruestung,faehigkeiten}.py [namen]` | Bilder der Gegenstände und Fähigkeiten: als Körper gerechnet und beleuchtet, rund eine Minute je Bild. Stil in `tools/malen/STIL_BILDER.md`, Übersicht danach in `/tmp/aob/malen/` |
 | `python3 tools/malen/figuren.py [namen]` | Einheiten, Klassen, Waffen und Werkzeug malen: Modell und Bild, zwei bis vier Minuten je Figur, `--probe` in einer Minute nur zum Ansehen. Werkbank dazu: `huellen.py`, Stil in `tools/malen/STIL.md` |
+| `python3 tools/malen/eigener_arm.py [namen]` | den rechten Arm der sechs Spielerfiguren noch einmal für die Ich-Sicht malen, viermal so dicht: Modell und Bild nach `assets/units/arms/`, rund anderthalb Minuten je Arm |
+| `python3 tools/malen/{risse,hieb}.py` | wie ein Block aufbricht (Risse, Kerbe, Krümel) und der helle Bogen an der Klinge, nach `assets/effects/`, wenige Sekunden |
 | `python3 tools/malen/himmel.py` | Wolken und Mond malen, wenige Sekunden. Das Wolkenbild trägt Umriss und Neigung statt Farben, das Licht rechnet `sky.gdshader`. Stil in `tools/malen/STIL.md` |
 | `python3 tools/malen/pflanzen.py` | Pflanzen und Steinchen: neun Modelle und ihr gemeinsames Bild `plants.png`, zwei Sekunden. Prüft dabei Größe und Zahl der Dreiecke. Stil in `tools/malen/STIL.md`, „Pflanzen“ |
 | `python3 tools/malen/{fackel,laterne}.py` | Modell der Fackel und der Laterne, je eine Sekunde. Sie nutzen Bauteile und Bild der Häuser: nach jeder Änderung an `hausblatt.py` neu starten, sonst sitzen Holz, Stein und Eisen falsch |
 | `tools/schauen.sh <name> tools/schau/figuren.gd 400` | alle Einheiten (blau und rot) und Klassen in acht festen Blicken, dazu gemessen, wie viel dunkler sie im Schatten sind. Einzelne Blicke mit `BLICKE="1 7"`, einzelne Figuren groß mit `ATELIER="clubman mage*"` |
-| `tools/schauen.sh <name> tools/schau/hand.gd 1500` | die Hand der Ich-Sicht bei jeder Klasse und jeder Art von Gegenstand, im Gehen, Springen, Fallen und Schießen, neben demselben Block in der Welt bei Tag, bei Nacht und unter Tage, dazu Sprung und Fall von außen. Mit `EXTRA="--fixed-fps 60"`, einzelne Blicke mit `BLICKE="tafel sprung"` |
-| `tools/schauen.sh <name> tools/schau/wirkung.gd 900` | Treffer, Besiegte, roter Bildrand, Niederlage, Abbau, Explosion und Geschosse als Bildfolgen mit festen Zeiten. Mit `EXTRA="--fixed-fps 60"`, einzelne mit `BLICKE="treffer tod"` |
+| `tools/schauen.sh <name> tools/schau/hand.gd 1500` | die Hand der Ich-Sicht bei jeder Klasse und jeder Art von Gegenstand, im Gehen, Springen, Fallen und Schießen, neben demselben Block in der Welt bei Tag, bei Nacht und unter Tage, dazu Sprung und Fall von außen. Mit `EXTRA="--fixed-fps 60"`, einzelne Blicke mit `BLICKE="tafel sprung"`; `BLICKE=gross RES=1920x1080` zeigt alle sechs Ärmel in voller Größe |
+| `tools/schauen.sh <name> tools/schau/wirkung.gd 900` | Treffer, Hieb, Besiegte, roter Bildrand, Niederlage, Zielecken, Abbau, Explosion und Geschosse als Bildfolgen mit festen Zeiten, dazu eine Schlacht bei Tag, bei Nacht und aus der Karte. Mit `EXTRA="--fixed-fps 60"`, einzelne mit `BLICKE="treffer tod"` |
 | `tools/schauen.sh <name> tools/schau/tageszeit.gd 1500` | ein Dorf zu jeder Zeile aus `data/daylight.json`: aus der Figur, zu Sonne oder Mond und aus der Karte. Dazu gemessen: ausgefressen, zugelaufen und Spanne je Bild, Abstand zwischen den Zeiten, nachts auch, wie weit sich Leute und Angreifer vom Boden abheben. Einzelne Zeiten mit `ZEITEN="Morgen Abend Nacht"` |
 | `tools/film/aufnehmen.sh <szene> [klein\|ohne]` | eine Szene aus `tools/film/dreh/` filmen, Full HD mit Ton. `klein` = schnelle Vorschau mit Bildtafel, `ohne` = nur auf Fehler prüfen. Jedes Bild wird einzeln gerechnet, der Film läuft trotzdem in normalem Tempo |
 | `tools/film/schneiden.py <ziel.mp4>` | die aufgenommenen Szenen überblenden, Musik aus dem Spiel darunterlegen, Lautstärke angleichen. Reihenfolge und Musik stehen oben in der Datei |
@@ -467,8 +469,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Das Spiel startet im Vollbild (`window/size/mode` in `project.godot`), die Werkzeuge starten es mit `--windowed`.
 - Das Blickfeld ist einstellbar, vorgegeben sind 70 Grad von oben nach unten (`"fov"` in `data/settings.json`), auf einem Breitbild rund 102 von links nach rechts. Was der Spieler in der Hand hält, hängt an `HandLens` vor der Kamera: Es streckt sich so, dass die Hand bei jedem
   Blickfeld gleich aussieht. Neues in der Ich-Sicht gehört auch dorthin.
-- Die Hand der Ich-Sicht ist der rechte Arm der eigenen Figur (`Figure.copy_hand`), die Haltung je Art steht als `GRIPS` in `player.gd`: Eine neue
-  Klasse hat ihre Hand von selbst. Beim Gehen, Springen und Landen bewegt sich nur `Sway`, nie die Kamera.
+- Die Hand der Ich-Sicht ist der rechte Arm der eigenen Figur, eigens dicht gemalt (`assets/units/arms/<Modell>.glb`, `Figure.copy_hand`), die Haltung je Art steht als `GRIPS` in `player.gd`. Eine neue
+  Klasse hat ihre Hand von selbst: Gibt es für ihr Modell keinen eigenen Arm, nimmt das Spiel den der Figur. Beim Gehen, Springen und Landen bewegt sich nur `Sway`, nie die Kamera.
 - Sprung und Fall sind zwei Haltungen aus `Figure.POSES`, keine Bewegungen aus dem Modell. Ein neues Modell braucht dafür dieselben sechs Glieder.
 - Kanten glättet SMAA (`"smooth"` bei `"graphics"` in `data/settings.json`): ein Filter über das fertige Bild der Welt, Schrift und Fenster bleiben
   unberührt. Kein MSAA in der Welt, es zeichnet helle Linien an Blockkanten (gemessen: rund 200 zu helle Bildpunkte je Bild, bei SMAA keiner).
@@ -518,7 +520,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Neue Oberflächen richtet die Grafikkarte beim ersten Zeichnen ein, das kann stocken. Darum sind beide Vorräte und eine Figur, die blitzt und verblasst (`Effects.rehearse`), schon
   hinter dem Ladebild kurz im Bild. Ob im Spiel noch etwas entsteht, zählt Godot mit: `Performance.PIPELINE_COMPILATIONS_DRAW` und `…_SURFACE`.
 - Ein Splitter trägt ein Stück vom Bild seines Blocks (`BlockLibrary.any_side`), die Staubwolke hat `"color"` aus `data/blocks.json`.
-  In `cracks.png` sagt die Helligkeit eines Punkts, ab welchem Fortschritt er ein Riss ist.
+- So bricht ein Block auf: `cracks.gdshader` liest aus der Deckkraft des Bilds, ab welchem Fortschritt ein Punkt offen ist, aus der Farbe, wie hell es dort drinnen ist. Welches der drei Bilder dran ist, entscheidet
+  der Ton des Blocks (`"sound"` in `data/blocks.json`): `"wood"` die Kerbe, Erde, Sand, Schnee und Laub die Krümel, alles andere die Risse (`BREAKS` in `block_interaction.gd`).
+- Ein Treffer hellt auf, indem er die Farben der Gestalt malnimmt (`Figure.white`, `BLEND_MODE_MUL`). Farbe dazuzugeben legt einen weißen Schleier über das Gesicht.
+- Der Bogen an der Klinge (`SwingArc`) ist ein Netz aus den letzten Lagen der Waffe und hängt an ihr. Es gibt je Waffe nur einen, und er kommt höchstens so oft wie das Aufblitzen.
 - Mehr als drei Blitze in der Sekunde über einem Viertel des Bildes machen manche Menschen krank (WCAG 2.3.1). Darum blitzt eine Figur
   höchstens alle 0,35 s (`Figure.FLASH_PAUSE`), und das Licht des Mündungsfeuers (`MuzzleFlash.Shine`) brennt bei Dauerfeuer durch. Explosionen näher als
   zehn Umkreise (`Effects.DAZZLING`) glühen nur eine zur selben Zeit (`SHINING`), die dazwischen rauchen: Auch ihr Feuer ist so hell, dass es als Blitz zählt.

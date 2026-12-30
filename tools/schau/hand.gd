@@ -1,7 +1,7 @@
 class Driver extends "res://_schau/helfer.gd":
 	## Die Hand der Ich-Sicht und die Haltung in der Luft. Aufruf mit EXTRA="--fixed-fps 60": Dann ist ein Bild genau 1/60 s, egal wie voll der
 	## Rechner ist. Tafeln (RES=640x360): tafel = sechs Ärmel mal leere Hand, Block, Fackel, Spitzhacke, Schwert, Bogen, Pistole, darunter der Höhepunkt des
-	## Hiebs; hoehle = dasselbe unter Tage; weit = Blickfeld 60 und 90; gehen, sprung, tief, schuss, wechsel = Bildfolgen; werkzeuge = jedes neben seinem Bild aus der Leiste;
+	## Hiebs; gross = leere Hand, Spitzhacke, Schwert und Bogen in voller Größe (RES=1920x1080); hoehle = wie tafel, unter Tage; weit = Blickfeld 60 bis 90; gehen, sprung, tief, schuss, wechsel = Bildfolgen; werkzeuge = jedes neben seinem Bild aus der Leiste;
 	## nacht = derselbe Block in der Welt und in der Hand, dazu Werkzeug und Waffen: Tag, Nacht, unter Tage; bilder = alles, was kein Modell hat; aussen = Sprung und Fall von vorn und
 	## seitlich; treppe = ein Sammler geht hinauf und hinab. Einzelne Bilder mit Anzeige: figur, wand, schulter, karte.
 	## Nur einzelne: BLICKE="tafel sprung" EXTRA="--fixed-fps 60" tools/schauen.sh <name> tools/schau/hand.gd 1500
@@ -58,6 +58,14 @@ class Driver extends "res://_schau/helfer.gd":
 				await _stand(here)
 		for layer: Node in get_tree().root.find_children("*", "CanvasLayer", true, false): layer.visible = false
 		if _wants("tafel"): await _table("tafel")
+		if _wants("gross"):  # RES=1920x1080: jeder Ärmel in voller Größe, zum Beurteilen von Naht, Falte und Finger
+			var images: Array = []; var part := Rect2(0.5, 0.4, 0.5, 0.6)
+			for model: String in _models():
+				_p.inventory.load_state({}); await _f(2); _wear(model)
+				for id: String in ["", "iron_pickaxe", "iron_sword", "bow"]:
+					await _take(id); var image: Image = _photo(); images.append(image)
+					image.get_region(Rect2i(Rect2(Vector2(image.get_size()) * part.position, Vector2(image.get_size()) * part.size))).save_png("res://gross_%s_%s.png" % [model, "leer" if id == "" else id])
+			_sheet("gross", images, 4, 0.5, part)
 		if _wants("hoehle"): await _stand(Vector3(_at) + Vector3(0.5, -19.95, 1.5)); await _table("hoehle"); await _stand(here)
 		if _wants("nacht"):
 			_w._world_access.set_block(_at + Vector3i(-1, 1, -3), "dirt"); _w._world_access.set_block(_at + Vector3i(0, 1, -3), "log"); await _f(5); await _settled(60.0); var images: Array = []; _p._swing_to(0.0)

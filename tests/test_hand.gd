@@ -42,8 +42,8 @@ func test_there_is_always_a_hand_and_never_a_shoulder() -> void:
 		for id: String in KINDS:
 			var player: Player = _player_with(model, id)
 			assert_object(player._arm).is_not_null()
-			assert_object(player._arm.mesh).is_same((player._figure.find_child("arm-right", true, false) as MeshInstance3D).mesh)
 			var skin := player._arm.material_override as ShaderMaterial
+			assert_str((skin.get_shader_parameter("picture") as Texture2D).resource_path).is_equal(Figure.ARM_DIR + model + ".png")  # nicht das grobe Blatt der Figur
 			assert_that(skin.get_shader_parameter("cloth")).is_equal(Color.ORANGE)
 			assert_str(skin.shader.code).contains("Z_CLIP_SCALE = 0.1;")  # sonst steckt sie in der Wand
 			for part: float in [0.0, 1.0]:
@@ -52,6 +52,12 @@ func test_there_is_always_a_hand_and_never_a_shoulder() -> void:
 				assert_vector(fist).is_equal_approx(player._hand.transform * player._fist, Vector3.ONE * 0.001)
 				assert_float(_shoulder(player)).override_failure_message("%s mit '%s': Schulter im Bild" % [model, id]).is_greater(1.05)
 			player.free()
+
+
+## Eine neue Klasse kann jedes Modell nehmen, auch eins ohne eigens gemalten Arm: Dann zeigt die Ich-Sicht den der Figur.
+func test_a_model_without_its_own_arm_shows_that_of_the_figure() -> void:
+	var player: Player = _player_with("knight", "")
+	assert_object(player._arm.mesh).is_same((player._figure.find_child("arm-right", true, false) as MeshInstance3D).mesh)
 
 
 ## Arm und Gegenstand bekommen nur das schwächere Licht der Lampe, sonst wären sie nachts heller als am Tag.

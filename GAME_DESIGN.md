@@ -292,7 +292,7 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 - Die passende Art baut schneller ab. Stein und Erz geben nur mit einer Spitzhacke ab der nötigen Stufe etwas her;
   sonst dauert es lange und es gibt nichts.
 - Wer mitten im Abbauen ein anderes Feld der Schnellleiste wählt, fängt den Block von vorn an.
-- In der Ich-Sicht sieht man immer die eigene Hand im Ärmel der Klasse, auch wenn sie leer ist. Sie wippt im Takt der Schritte, bleibt beim Springen zurück,
+- In der Ich-Sicht sieht man immer die eigene Hand im Ärmel der Klasse, auch wenn sie leer ist: Dann hält sie sich tiefer am Bildrand. Sie wippt im Takt der Schritte, bleibt beim Springen zurück,
   federt beim Landen und stößt beim Schuss zurück. Die Kamera wackelt dabei nie. Was in der Hand liegt, sieht aus wie in der Welt: nachts grauer, unter der Erde dunkel.
 - Von außen haben Sprung und Fall je eine eigene Haltung, bei der Figur und bei allen Leuten. Eine Stufe hinunter zählt nicht als Fall.
 - Für die Figur zählt das Werkzeug in der Hand. Für Dorfbewohner und das Gegner-Volk zählt weiter die Forschung.
@@ -532,14 +532,16 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - Bewusst nicht: Pfeile in der Welt, gesperrte Tasten, Belohnungen, Schritte nach der Steinzeit.
 
 ## 6i. Was man sieht: Treffer, Besiegte, Abbau, Explosionen
-- **Getroffen:** Die Gestalt blitzt kurz hell auf und zuckt vom Angreifer weg. Kein Blut, keine Schadenszahlen.
+- **Getroffen:** Die Gestalt wird für einen Augenblick heller und zuckt vom Angreifer weg, ihr Gesicht bleibt zu erkennen. Auf der Seite, von der der Schlag kam, fliegen
+  ein paar helle Funken und etwas Staub, und die Klinge, die trifft, zieht kurz einen hellen Bogen nach. Kein Blut, keine Schadenszahlen.
 - **Besiegt:** Sie kippt um, bleibt knapp zwei Sekunden liegen und verblasst. Sie fällt dorthin, wo Platz ist: nach hinten, vor einer Wand oder an einer
   Kante zur Seite, zuletzt nach vorn. Ist nirgends Platz, sinkt sie in sich zusammen. Im Spiel ist sie sofort weg: Sie steht niemandem im Weg, ist kein
   Ziel und belegt keinen Platz im Dorf.
 - **Selbst getroffen:** Der Bildrand wird kurz rot, das Bild wackelt nie. Besiegt wird es schwarz und öffnet sich vor dem Lager wieder, sobald das Land
   dort gezeichnet ist, spätestens nach drei Sekunden. So lange steht die Figur still, und niemand kann sie angreifen.
-- **Abbauen:** Auf dem Block wachsen Risse, und bei jedem Schlag fliegen Splitter, die aussehen wie ein Stück von ihm: vier mit dem passenden Werkzeug, sonst
-  zwei. Ist er weg, zerspringt er und staubt kurz in seiner Farbe. Bei den Leuten im Dorf sieht man es auch, aber nur aus der Nähe. Eine Fackel bekommt keine
+- **Zielen:** Helle Winkel an den Ecken zeigen, welcher Block gemeint ist, auf Schnee so gut wie bei Nacht. Der Block selbst bleibt frei.
+- **Abbauen:** Stein reißt, Holz bekommt eine helle Kerbe mit abstehenden Fasern, Erde, Sand, Schnee und Laub krümeln. Bei jedem Schlag fliegen Splitter, die aussehen wie ein Stück vom Block,
+  beim Holz schmale helle Späne: vier mit dem passenden Werkzeug, sonst zwei. Ist er weg, zerspringt er und staubt kurz in seiner Farbe. Bei den Leuten im Dorf sieht man es auch, aber nur aus der Nähe. Eine Fackel bekommt keine
   Risse, sie ist mit einem Schlag weg.
 - **Explosion:** ein heller Ball und Licht, dann Feuer, das zu Rauch wird, dazu Funken und Brocken aus dem Krater. Rakete und Feuerkugel ziehen eine Rauchspur.
   Dicht vor den Augen wird Rauch durchsichtig, und das Bild wackelt nicht.

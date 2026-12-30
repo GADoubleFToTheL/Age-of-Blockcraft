@@ -4,6 +4,7 @@ extends Node3D
 ## Welches Modell, steht als "model" in data/units.json bzw. data/player.json.
 
 const MODEL_DIR: String = "res://assets/units/"
+const ARM_DIR: String = MODEL_DIR + "arms/"  ## derselbe rechte Arm noch einmal, nur für die Ich-Sicht: viel dichter gemalt, die Finger einzeln
 const MODEL_HEIGHT: float = 2.7  ## so hoch ist jedes Modell von der Sohle bis zum Scheitel; Hut, Helm oder Krone ragen darüber hinaus
 const SHADER: Shader = preload("res://assets/units/figure.gdshader")
 
@@ -35,6 +36,7 @@ const TRAIL: float = deg_to_rad(75.0)  ## so weit zieht die Klinge dabei einen h
 static var white: StandardMaterial3D = _flare()  ## liegt beim Aufblitzen über der Gestalt, eins für alle
 static var _skins: Dictionary[String, ShaderMaterial] = {}  ## Modell und Volksfarbe -> Oberfläche; gleiche Figuren teilen sie sich
 
+var _model: String
 var _animations: AnimationPlayer
 var _shown: String = ""  ## diese Bewegung ist zu sehen
 var _due: float = randf() * STEP  ## Sekunden, um die ihre Bewegung noch weiterrücken muss (gestreut: sonst rücken alle im selben Bild)
@@ -61,6 +63,7 @@ static func create(model: String, height: float, cloth: Color) -> Figure:
 	scene.rotation.y = PI  # die Modelle schauen nach +Z, Einheiten laufen nach -Z
 	scene.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF  # ihre Bewegungen laufen schon in jedem Bild
 	var figure := Figure.new()
+	figure._model = model
 	figure.add_child(scene)
 	figure._rest = scene.transform
 	figure._animations = scene.get_node_or_null("AnimationPlayer") as AnimationPlayer
@@ -96,15 +99,21 @@ func lift(on_floor: bool, speed_y: float) -> int:
 	return 1 if speed_y > 0.0 else -1
 
 
-## Der rechte Arm noch einmal, für die Ich-Sicht. null, wenn das Modell keinen hat.
+## Der rechte Arm noch einmal, für die Ich-Sicht: der eigens dafür gemalte aus ARM_DIR, sonst der des Modells. null, wenn es auch den nicht gibt.
 func copy_hand() -> MeshInstance3D:
 	var arm := find_child("arm-right", true, false) as MeshInstance3D
 	if arm == null:
 		return null
 	var copy := MeshInstance3D.new()
+	var skin := arm.material_override.duplicate() as ShaderMaterial
 	copy.mesh = arm.mesh
-	copy.material_override = arm.material_override.duplicate()
-	(copy.material_override as ShaderMaterial).shader = Models.near(SHADER)
+	var own: Node3D = Models.open(ARM_DIR + _model + ".glb")
+	if own != null:
+		copy.mesh = (own.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+		skin.set_shader_parameter("picture", (copy.mesh.surface_get_material(0) as BaseMaterial3D).albedo_texture)
+		own.free()
+	skin.shader = Models.near(SHADER)
+	copy.material_override = skin
 	copy.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return copy
 
