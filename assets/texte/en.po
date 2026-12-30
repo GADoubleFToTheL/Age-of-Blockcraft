@@ -5773,8 +5773,8 @@ msgstr "Craft this at: %s"
 
 #. Satz
 #. scripts/player/crafting.gd: problem
-msgid "Braucht das große Raster: %s im Dorf. Bauen: {map_view}, öffnen: {interact}"
-msgstr "Needs the big grid: %s in your village. Build: {map_view}, open: {interact}"
+msgid "Braucht neun Mulden: %s. Bauen: {map_view}, öffnen: {interact}"
+msgstr "Needs nine hollows: %s. Build: {map_view}, open: {interact}"
 
 #. Satz
 #. scripts/ui/controls.gd: rebind

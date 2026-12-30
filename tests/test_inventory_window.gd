@@ -139,7 +139,7 @@ func test_small_grid_shows_four_cells_and_refuses_big_patterns() -> void:
 	_window.click_slot(1)
 	for cell: int in 3:
 		_window.click_slot(Inventory.GRID + cell, true)  # drei Stein nebeneinander: zu breit für unterwegs
-	assert_str(_window._problem.text).starts_with("Braucht das große Raster: Werkbank")
+	assert_str(_window._problem.text).starts_with("Braucht neun Mulden: Werkbank")
 	_window.click_slot(3)  # Hand leeren
 	_window.click_slot(InventoryWindow.RESULT)
 	assert_dict(_inventory.hand).is_empty()
@@ -429,7 +429,7 @@ func test_a_big_recipe_shows_the_big_grid_on_the_road() -> void:
 	assert_int(seen.call()).is_equal(4)
 	window.choose("wood_pickaxe")
 	assert_int(seen.call()).is_equal(9)
-	assert_str(window._problem.text).starts_with("Braucht das große Raster: Werkbank")
+	assert_str(window._problem.text).starts_with("Braucht neun Mulden: Werkbank")
 	window.close()
 	window.open()  # wieder offen: nichts gewählt
 	assert_int(seen.call()).is_equal(4)

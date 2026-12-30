@@ -1181,12 +1181,12 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
 * Stock x2  (geht überall, auch im Inventar)
    [P]
    P = Bretter
-* Holz-Spitzhacke  (braucht das große Raster (Werkbank oder Schmiede))
+* Holz-Spitzhacke  (braucht neun Mulden: Werkbank oder Schmiede)
    [ ][M][ ]
    [M][S][M]
    [ ][S][ ]
    M = Bretter, S = Stock
-* Holzaxt  (braucht das große Raster (Werkbank oder Schmiede))
+* Holzaxt  (braucht neun Mulden: Werkbank oder Schmiede)
    [M][ ]
    [M][S]
    [ ][S]
@@ -1195,17 +1195,17 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
    [M]
    [S]
    M = Bretter, S = Stock
-* Holzschwert  (braucht das große Raster (Werkbank oder Schmiede))
+* Holzschwert  (braucht neun Mulden: Werkbank oder Schmiede)
    [ ][M][ ]
    [S][M][S]
    [ ][S][ ]
    M = Bretter, S = Stock
-* Stein-Spitzhacke  (braucht das große Raster (Werkbank oder Schmiede); nach Forschung "Steinwerkzeug")
+* Stein-Spitzhacke  (braucht neun Mulden: Werkbank oder Schmiede; nach Forschung "Steinwerkzeug")
    [ ][M][ ]
    [M][S][M]
    [ ][S][ ]
    M = Stein, S = Stock
-* Steinaxt  (braucht das große Raster (Werkbank oder Schmiede); nach Forschung "Steinwerkzeug")
+* Steinaxt  (braucht neun Mulden: Werkbank oder Schmiede; nach Forschung "Steinwerkzeug")
    [M][ ]
    [M][S]
    [ ][S]
@@ -1214,12 +1214,12 @@ REZEPTE (so liegen die Felder; leere Felder bleiben leer):
    [M]
    [S]
    M = Stein, S = Stock
-* Steinschwert  (braucht das große Raster (Werkbank oder Schmiede); nach Forschung "Steinwerkzeug")
+* Steinschwert  (braucht neun Mulden: Werkbank oder Schmiede; nach Forschung "Steinwerkzeug")
    [ ][M][ ]
    [S][M][S]
    [ ][S][ ]
    M = Stein, S = Stock
-* Bogen  (braucht das große Raster (Werkbank oder Schmiede); nach Forschung "Steinwerkzeug")
+* Bogen  (braucht neun Mulden: Werkbank oder Schmiede; nach Forschung "Steinwerkzeug")
    [S][ ]
    [P][S]
    [S][ ]

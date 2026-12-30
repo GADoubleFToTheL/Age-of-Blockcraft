@@ -77,7 +77,7 @@ static func problem(recipe: Dictionary, station: String, research: Research, bui
 	if not at.is_empty() and at != station:
 		return GameData.say("Geht nur hier: %s") % String(buildings.get(at, {}).get("name", at))
 	if station.is_empty() and not fits(recipe, SMALL):
-		return Controls.fill(GameData.say("Braucht das große Raster: %s im Dorf. Bauen: {map_view}, öffnen: {interact}") % bench_name(buildings))
+		return Controls.fill(GameData.say("Braucht neun Mulden: %s. Bauen: {map_view}, öffnen: {interact}") % bench_name(buildings))
 	return ""
 
 
