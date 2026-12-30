@@ -317,6 +317,29 @@ Stein-, Bronze- und Pulverzeit erkennt man am Material: erst Stroh, Häute, Lehm
   jeder Fleck größer als eine Schindelfuge ist ein Fehler. Der Lauf gehört zu jedem neuen Haus: Auch Flächen, die verkehrt herum liegen, sieht man sonst nicht
   (die Kerben am Großen Portal fehlten im Spiel ganz, die Kapuze des Wächters von hinten).
 
+## Völker
+
+Alle Völker benutzen dieselben Leute und Häuser. Was ein Gegner-Volk unterscheidet, steckt obendrauf: `voelker.py` baut die Teile der Leute, `voelkerhaeuser.py` die für Lager, Hütte, Kaserne und Burg
+und die Fahnenzeichen. Wer was trägt, steht in `data/ai.json`. **Jedes Volk hat eine Grundform**, dieselbe an Leuten, Häusern und Zeichen. Erst sie, dann der Stoff, zuletzt die Farbe:
+
+| Volk | Form | Leute | Häuser | Zeichen |
+|---|---|---|---|---|
+| Eberleute | ein U | Zwei Hauer steigen aus einem Fellkragen neben dem Kopf auf, über den Rücken läuft ein Borstenkamm. | Zwei Hauer, größer als ein Mann, wachsen aus dem Dach. Auf dem First Borsten und Fell. | Eberkopf von vorn, hell auf Rot |
+| Falkenleute | ein V | Zwei Schwingen aus langen Federn stehen hinter den Schultern, der Kopf bleibt frei. | Hohe Stangen mit langen Wimpeln, an den Giebeln dieselben Schwingen. | Falkenkopf von der Seite, dunkel auf Gelb |
+| Köhlerleute | ein A | Ein steifer Lederkragen läuft ohne Hals in eine Haube über, wie ein Zelt. | Verkohlte Stämme lehnen aneinander und kreuzen sich oben. Daneben qualmt ein Meiler. | Meiler mit Flamme, hell auf Schwarz |
+
+- **Zuerst der schwarze Schatten.** `BLICKE="schatten"` zeigt Leute und Dörfer der drei Völker schwarz auf hell, so groß wie im Spiel und in der Karte. Wer dort eines nicht sofort benennt, braucht größere Formen, keine Einzelheiten.
+- Am Rumpf, nicht am Kopf: Gesicht, Helm, Hut und Waffe bleiben frei, daran erkennt man Rang und Waffe. Nur die Haube sitzt am Kopf. Wer dort schon etwas trägt, bekommt allein den Umhang.
+- Der Anführer trägt dasselbe eine Nummer größer und dichter.
+- Handfest wie Kleidung und Bau: Fell, Horn, Leder, Seil, Ruß. Volksfarbe auch hier nur auf Stoff.
+- An einem Haus ragt unter 1,9 Blöcken nichts hinaus, dort arbeiten Leute. Ausnahme ist der Meiler in der freien Ecke neben dem Lager.
+- Je Teil ein Netz. Leute: 300 bis 800 Dreiecke, ein Bild je Volk, sein Alpha sagt wie bei den Figuren, was gefärbt wird. Häuser: 1000 bis 4000 Dreiecke, das Bild der Häuser, höchstens drei Materialien.
+- **Häufige Fehler:** gleich hohe Spitzen in einer Reihe (Krone oder Zaun, also zur Mitte hin höher und jede anders) · Federn mit runden Enden und Lücken bis zum Fuß (eine gestreifte Hand) oder alle gleich lang (das Rad eines Truthahns; eine Schwinge ist innen am längsten, spitz, unten überdeckt, davor liegt Deckgefieder) ·
+  Hauer ohne dunkle Spitze, die nach außen kippt (Banane) · Kohle in Schwarz (nachts und als Fläche ohne Form, also dunkles Violettgrau mit heller Asche oben) · Meiler mit glattem Hals (ein Krug) ·
+  helles Zeichen auf Gelb (nicht zu lesen, dort ist es dunkel) · Vielecke verkehrt herum gezeichnet, dann fehlen sie auf einer Seite.
+
+Ansehen: `voelker.py --probe boar`, danach im Spiel mit `tools/schauen.sh <name> tools/schau/voelker.gd 1500`.
+
 ## Pflanzen
 
 `pflanzen.py` baut Gras, Blumen, Farn, Pilze, Schilf und Steinchen, dazu den Wildwuchs (Busch, dürrer Busch, Findling mit Moos oder Schnee, morscher Stumpf), als kleine Modelle

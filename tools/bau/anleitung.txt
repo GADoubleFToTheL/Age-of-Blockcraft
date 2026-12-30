@@ -16,8 +16,8 @@ Zahlen und Meldungen liegen jetzt auf Brettern und Tüchern. So liest du sie vor
 jedem Hintergrund, auch nachts.
 - OBEN LINKS dein Dorf: Zeitalter, Forschungspunkte (Stein mit Spirale), Leute
   ("12/20" heißt: zwölf von zwanzig Plätzen sind vergeben), darunter der Vorrat.
-- OBEN IN DER MITTE der Kompass. Er zeigt, wo das Dorf des Gegners liegt (Fahne
-  in seiner Farbe), wo eine Kiste auf dich wartet, wo ein Portal läuft und woher
+- OBEN IN DER MITTE der Kompass. Er zeigt, wo das Dorf des Gegners liegt (seine
+  Fahne), wo eine Kiste auf dich wartet, wo ein Portal läuft und woher
   Angreifer kommen. Die Zahl darunter sagt, wie viele Blöcke es noch sind. Schau
   hin, dann steht auch der Name da. Ein Pfeil am Rand heißt: Dreh dich weiter.
 - Darunter hängen Tücher: rot bei Gefahr, golden bei etwas Gutem.
@@ -57,6 +57,15 @@ Seine Fahne auf dem Kompass zeigt, wo es wohnt und wie weit es ist.
   Halte dann mindestens ein Dutzend Soldaten und einen Geschützturm bereit.
 - Geschenkt bekommt keines der drei etwas, und der Anführer mit der Krone ist
   bei allen gleich stark.
+- NEU: Du erkennst jedes Volk schon von weitem an seiner Gestalt. Die Eberleute
+  tragen Fell mit zwei Hauern, auf ihren Dächern ragen Hauer auf, größer als ein
+  Mann. Die Falkenleute haben Schwingen auf dem Rücken, über ihrem Dorf wehen
+  lange Wimpel an hohen Stangen. Die Köhlerleute stecken in Hauben und Umhängen
+  aus Leder, ihre Häuser stützen verkohlte Stämme, und daneben qualmen Meiler.
+  Ihre Anführer tragen dasselbe eine Nummer größer.
+- NEU: Jedes Volk hat ein eigenes Zeichen auf seinen Fahnen: Eberkopf,
+  Falkenkopf oder brennender Meiler. Du siehst es auch, wenn sie sich vorstellen,
+  auf dem Kompass und auf dem Tuch "Angriff!".
 - Einen Gegner erkennst du immer am kleinen Dreieck mit hellem Rand über dem
   Kopf. Es hat die Farbe seines Volks, bei Räubern die von hellem Leinen. Der
   Lebensbalken kommt erst dazu, wenn etwas fehlt.
