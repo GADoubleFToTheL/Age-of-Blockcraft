@@ -82,7 +82,7 @@ func _process(delta: float) -> void:
 		_update_in = 1.0
 		_guide.update()
 	var paused: bool = get_tree().paused
-	if not paused:
+	if not (paused or _is_covered()):  # käme er, während ein Fenster offen ist, rückte es unter der Maus weg
 		_wait -= delta
 	var idle: bool = not _on or _wait > 0.0
 	visible = not (idle or paused or _is_covered())

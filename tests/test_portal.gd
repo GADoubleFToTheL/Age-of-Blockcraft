@@ -194,6 +194,7 @@ func test_a_destroyed_portal_wins_nothing_and_can_be_built_again() -> void:
 	_world._player._physics_process(0.1)
 	assert_object(_world._player._window).is_null()
 	_hud()._process(6.1)  # so lange steht noch „Das Portal läuft“ von eben da
+	_hud()._process(8.1)  # und dann das Ziel vom Spielbeginn, das hier noch keiner lesen konnte
 	assert_str(_hud()._hint.text).is_equal("Dein Portal ist zerstört. Du kannst ein neues bauen.")
 	assert_str(BuildMode.limit_problem("great_portal", _world._buildings_data["great_portal"], _own)).is_empty()
 	portal._process(20.0)

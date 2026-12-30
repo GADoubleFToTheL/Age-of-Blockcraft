@@ -394,13 +394,19 @@ func convert_items(times: int, village: Village, inventory: Inventory) -> int:
 	var recipe: Dictionary = data.get("convert", {})
 	var input: Dictionary = recipe.get("input", {})
 	if not is_finished() or input.is_empty():
-		return 0  # ohne Eingabe würde "so oft es geht" nie enden
-	var done: int = 0
-	while (times < 0 or done < times) and village.pay(input, inventory):
+		return 0  # ohne Eingabe hätte „so oft es geht“ keine Grenze
+	for item_id: String in input:
+		var there: int = village.get_stock(item_id) + (0 if inventory == null else inventory.count(item_id))
+		var most: int = there / int(input[item_id])
+		times = most if times < 0 else mini(times, most)
+	if times > 0:  # in einem Rutsch: Jedes Bezahlen und jedes Einlagern frischt die Anzeige auf, bei 1000 Kristallen stand das Spiel eine Sekunde
+		var cost: Dictionary = {}
+		for item_id: String in input:
+			cost[item_id] = int(input[item_id]) * times
+		village.pay(cost, inventory)
 		for item_id: String in recipe.get("output", {}):
-			village.add_stock(item_id, int(recipe["output"][item_id]))
-		done += 1
-	return done
+			village.add_stock(item_id, int(recipe["output"][item_id]) * times)
+	return times
 
 
 ## Warum diese Einheit hier (noch) nicht ausgebildet werden kann; leer = es geht.

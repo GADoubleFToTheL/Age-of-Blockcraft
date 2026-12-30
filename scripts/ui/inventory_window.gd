@@ -202,6 +202,8 @@ func click_slot(index: int, one: bool = false) -> void:
 			_research.notice("craft", String(_inventory.hand["item"]))
 		elif not made and not _laid.is_empty() and _problem_of(_laid).is_empty():
 			_problem.text = "Leg erst ab, was am Mauszeiger hängt"
+		elif not (made or _chosen.is_empty()) and _problem.text.is_empty():  # fehlt etwas, steht das schon da
+			_problem.text = "Leg erst alles ins Raster, wo es blass zu sehen ist"
 		return
 	var before: Dictionary = _inventory.hand.duplicate()
 	_inventory.click(index, one)

@@ -270,7 +270,8 @@ geschnitzt. Auf drei goldenen Tafeln stehen die nächsten Ziele mit Satz, Punkte
 
 **Ein neues Zeitalter wird gefeiert:** Nach dem Klick auf „Aufsteigen“ geht das Fenster zu, und oben rollt für zehn Sekunden ein Banner auf: der Name
 und drei Zeilen, was jetzt geht (`"news"` in `data/ages.json`). Das Spiel läuft weiter, Klicks gehen hindurch. Eine neue Stufe der Klasse meldet
-sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht nur „Gewonnen!“ da. Steigt der Gegner auf, kommt kein Banner.
+sich erst danach, und wer gleich noch ein Zeitalter erreicht, sieht beide Banner nacheinander.
+Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht nur „Gewonnen!“ da. Steigt der Gegner auf, kommt kein Banner.
 
 ## 6a. Herstellen, Werkzeug und Waffen der Figur
 
@@ -282,7 +283,7 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
   Darunter Rucksack, die eigene Figur mit ihrer Rüstung und die Schnellleiste.
 - Rechts im Fenster stehen alle Rezepte (`data/recipes.json`, eigene Rezepte) auf fünf Reitern: Alltag, Werkzeuge, Waffen, Rüstung, Bauen. Jedes hat Bild, Namen und Zutaten. Was gerade geht, steht vorn
   und hell, dann, wofür Zutaten fehlen, zuletzt das Gesperrte mit Schloss und dem Namen der Forschung oder des Gebäudes, das fehlt. Zeigen nennt auf der Tafel Namen, Zutaten und den Grund oder was fehlt, bei einer
-  Forschung auch die Taste dorthin. Es zählt nur, was man bei sich hat; liegt Fehlendes im Dorf-Vorrat, steht dabei, dass man es am Lager holt. Ein Klick legt das Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Was von etwas anderem noch dort
+  Forschung auch die Taste dorthin. Es zählt nur, was man bei sich hat; liegt Fehlendes im Dorf-Vorrat, steht dabei, dass man es am Lager holt. Ein Klick legt das Rezept blass ins Raster, das Hinlegen bleibt beim Spieler (wer gleich auf das blasse Ergebnis klickt, liest das auf der Tafel). Was von etwas anderem noch dort
   liegt, geht dabei zurück ins Inventar; passt es nicht hinein, bleibt alles, wie es ist. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Stein-Werkzeug braucht die Forschung Steinwerkzeug. Bronze und Eisen gehen nur an der Schmiede und nach der
   passenden Forschung.
@@ -473,6 +474,7 @@ gespannter Bogen. Es bewegt sich nur die gewählte und die unter der Maus (`"sta
 
 - **Erfahrung** gibt es für abgebaute Blöcke (nach Härte), fertige eigene Gebäude, besiegte Gegner (auch durch eigene Soldaten)
   und Meilensteine. Acht Stufen; jeder Aufstieg bringt einen **Klassenpunkt** und macht alle Fähigkeiten 10 % stärker.
+  Das goldene Tuch dazu geht, sobald der letzte freie Punkt vergeben ist.
   Gerechnet ist die höchste Stufe im Modus „Normal“ nach etwa 100 Minuten erreicht.
 - **Klassenbaum (Taste K):** je Klasse drei Fähigkeiten und sieben Verbesserungen auf den Stufen 1, 4 und 6. Q ist von Anfang an
   gelernt; für die übrigen neun Felder gibt es nur sieben Punkte, man muss sich also entscheiden.

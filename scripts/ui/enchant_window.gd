@@ -135,6 +135,9 @@ func _add_card(parent: Control, id: String) -> void:
 	card.button.pressed.connect(func() -> void:
 		if Enchanting.enchant(_selected, id, _items, _enchantments, _village, _inventory):
 			Sounds.ui("enchant"))
+	card.button.gui_input.connect(func(event: InputEvent) -> void:
+		if event is InputEventMouseButton and (event as InputEventMouseButton).double_click:  # sonst kaufte er gleich die nächste Stufe mit
+			card.button.accept_event())
 	var levels := BoxContainer.new()
 	card.lines.add_child(levels)
 	card.lines.move_child(levels, 2)

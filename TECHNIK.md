@@ -532,8 +532,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   - Ein Fenster misst höchstens 1128 × 624, mit Bild im Kopf 604 hoch (es ragt 22 hinaus). `→` haben die Schriften nicht, dafür gibt es `assets/ui/arrow.png` (Test `theme`).
 - **Feier zum neuen Zeitalter:** `Hud.show_age(eintrag aus ages.json)` lässt `AgeBanner` oben in der Mitte aufrollen, `"news"` sind genau drei Zeilen mit
   Bild. `Player` ruft es nach `ResearchTree.advanced`, aber nur, wenn die Forschung noch offen ist: Endet das Spiel mit dem Aufstieg, steht da schon
-  „Gewonnen!“. Es lässt Klicks durch, hinter einem Fenster ist es weg und steht so lange still. Bis zu seinem Signal `gone` wartet „Stufe N erreicht!“,
-  und was es berührt, ist ausgeblendet (bei Oberfläche 110 % die Dorf-Tafel).
+  „Gewonnen!“. Es lässt Klicks durch, hinter einem Fenster ist es weg und steht so lange still. Kommt bis dahin noch ein Zeitalter, hängt dessen
+  Banner gleich danach (`_ages`). „Stufe N erreicht!“ wartet auf das Signal `gone` des letzten, und was es berührt, ist ausgeblendet (bei Oberfläche 110 % die Dorf-Tafel).
 - **Anzeige im Spiel:** `hud.gd` verteilt nur, gezeichnet wird in Teilen: `VillagePanel` (oben links), `Compass` (oben Mitte), `WarningCloth` (Tücher darunter,
   `new(bild, golden)`), `HeroBar` (unten: Bild, Balken, Gürtel, Fähigkeiten), `BuildBoard` (Karte), `HintBand` (Hinweise). Jedes bekommt seine Werte mit einem
   `show_…` oder `say` und rührt nur an, was sich geändert hat: Labels vergleichen selbst, wer selbst zeichnet, vergleicht vor `queue_redraw`.
@@ -548,8 +548,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Esc-Menü, Einstellungen und Rückfragen. Zwei Ausnahmen: Das Tuch „Angriff!“ hängt immer da, und der Kasten „Nächster Schritt“ bleibt neben den Fenstern, in denen man
   ihn ausführt (`GuideCard.stays_beside`), dort rückt das Fenster zur Seite. Ein neues Fenster muss dafür nichts tun, sein `WindowFrame` steht in der Gruppe `GROUP`. Ausgeblendet wird mit
   `visibility_layer`: So springt nichts, und wer sich mit `modulate` selbst ausblendet, merkt nichts davon.
-- **Keine Meldung geht hinter einem Fenster verloren:** `Hud.show_hint` stellt sie samt Ton an (`_waiting`), danach kommt eine nach der anderen. „Stufe N erreicht!“ wartet auf
-  `_cleared`. Was auf einen Klick in einem Fenster antwortet, das offen bleibt, gehört darum nicht in `show_hint`, sondern in dessen Fußzeile.
+- **Keine Nachricht geht verloren:** Bei `Hud.show_hint` entscheidet die Zeit. Ab 4 Sekunden (`NEWS_SECONDS`) ist es eine Nachricht: Sie steht sofort da und zugleich in `_waiting`,
+  bis sie die halbe Zeit zu lesen war. Verdrängt etwas sie vorher, kommt sie danach noch einmal. Kürzer ist es die Antwort auf einen Klick, die kommt nicht wieder. Ist ein Fenster offen,
+  wartet beides samt Ton, danach kommt eins nach dem anderen; „Stufe N erreicht!“ wartet auf `_cleared` und geht mit dem letzten freien Klassenpunkt, den es meldet (`_tells_point`). Was auf einen Klick in einem Fenster antwortet, das offen bleibt, gehört darum
+  nicht in `show_hint`, sondern in dessen Fußzeile.
 - Entfernung bis zu einem getroffenen Block: `VoxelRaycastResult.distance`. Der Abstand zu `position` misst bis zur Ecke des Blocks, bis zu 1,7 daneben:
   Ein Klick auf den Fuß einer Wand träfe dann den Boden davor.
 - Das Spiel startet im Vollbild (`window/size/mode` in `project.godot`), die Werkzeuge starten es mit `--windowed`.

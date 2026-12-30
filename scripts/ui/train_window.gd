@@ -125,12 +125,13 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	_frame.foot.custom_minimum_size.y = FOOT_HEIGHT
 	var foot := _frame.foot.get_parent() as HBoxContainer
 	_demolish = _add_button(foot, _on_demolish.bind(false))
-	_apart = _add_gap(foot)
+	WindowFrame.keep_apart(foot)
+	_apart = foot.get_child(-1) as Control
 	for part: Control in [_demolish, _apart]:
 		foot.move_child(part, _frame.foot.get_index())
 	_yes = _add_button(_frame.actions, _on_demolish.bind(true))
 	_yes.text = "Ja, abreißen"
-	_add_gap(_frame.actions)
+	WindowFrame.keep_apart(_frame.actions)
 	_no = _add_button(_frame.actions, _ask.bind(false))
 	_no.text = "Nein"
 	_no.theme_type_variation = &"BlueButton"
@@ -166,15 +167,6 @@ func _add_button(row: Container, action: Callable) -> Button:
 	button.pressed.connect(action)
 	row.add_child(button)
 	return button
-
-
-## So bleibt ein roter Knopf von seinem Nachbarn weg, mit dem Abstand der Reihe selbst.
-func _add_gap(row: HBoxContainer) -> Control:
-	var gap := Control.new()
-	gap.custom_minimum_size.x = WindowFrame.APART - 2.0 * row.get_theme_constant("separation")
-	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(gap)
-	return gap
 
 
 ## Kachel einer Einheit.
