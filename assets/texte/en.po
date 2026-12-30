@@ -1705,7 +1705,7 @@ msgstr "Great Impact"
 #. Satz · höchstens 35 Zeichen
 #. data/classes.json: classes.mage.tree.great_impact.brief
 msgid "Feuerbrocken: öfter und größer"
-msgstr "Blazing Boulder: sooner, wider"
+msgstr "Blazing Boulder: more often, wider"
 
 #. Satz
 #. data/classes.json: classes.mage.tree.great_impact.description
@@ -1870,7 +1870,7 @@ msgstr "New Dawn"
 #. Satz · höchstens 35 Zeichen
 #. data/classes.json: classes.healer.tree.new_dawn.brief
 msgid "Große Heilung: öfter und stärker"
-msgstr "Great Healing: sooner, stronger"
+msgstr "Great Healing: more often, stronger"
 
 #. Satz
 #. data/classes.json: classes.healer.tree.new_dawn.description
@@ -2202,7 +2202,7 @@ msgstr "Overtime"
 #. Satz · höchstens 35 Zeichen
 #. data/classes.json: classes.builder.tree.overtime.brief
 msgid "Alle anpacken: länger und öfter"
-msgstr "All Hands: longer, sooner"
+msgstr "All Hands: longer, more often"
 
 #. Satz
 #. data/classes.json: classes.builder.tree.overtime.description
@@ -2357,7 +2357,7 @@ msgstr "Cloudburst"
 #. Satz · höchstens 35 Zeichen
 #. data/classes.json: classes.archer.tree.cloudburst.brief
 msgid "Pfeilregen: länger und öfter"
-msgstr "Arrow Shower: longer, sooner"
+msgstr "Arrow Shower: longer, more often"
 
 #. Satz
 #. data/classes.json: classes.archer.tree.cloudburst.description
