@@ -406,10 +406,10 @@ def _packen(groessen, seite=BLATT):
     return orte
 
 
-def bauen(glieder, seite=BLATT, fein=2):
+def bauen(glieder, seite=BLATT, fein=2, rand=None):
     """Alle Glieder malen. Ergibt die Textur (seite, seite, 4) und je Glied die Flächen (Orte, Richtungen, Bildstellen 0..1, Dreiecke)."""
     alle = [(n, r) for n, g in glieder.items() for r in g.huellen]
-    rand = RAND if seite == BLATT else 5; px = seite / np.sqrt(sum(w[0] * w[1] for _, r in alle for w in r.groessen(1000) if w)) * 1000  # so groß wie möglich
+    rand = rand or (RAND if seite == BLATT else 5); px = seite / np.sqrt(sum(w[0] * w[1] for _, r in alle for w in r.groessen(1000) if w)) * 1000  # so groß wie möglich
     while True:
         orte = _packen([(w[0] + 2 * rand, w[1] + 2 * rand) for _, r in alle for w in r.groessen(px) if w], seite)
         if orte: break

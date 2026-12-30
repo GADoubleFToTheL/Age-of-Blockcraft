@@ -449,7 +449,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Welt in seinem eigenen 8×8-Feld steht; selbst gesetzte Stämme und Blätter bleiben sichtbar. Zwei Fassungen, damit die Figur dafür nichts bezahlt.
   Was ein Baum ist, sagt `"plant"` in `data/blocks.json`; ein Klick geht durch alle diese Blöcke hindurch (`through_trees` bei `raycast`).
 - Bilder der Gegenstände und Fähigkeiten: 256 breit, gezeigt mit 20 bis 80 Punkten. Darum brauchen neue Bilder in ihrer `.import`-Datei
-  `mipmaps/generate=true`, sonst flimmern feine Linien (Test `data`).
+  `mipmaps/generate=true`, sonst flimmern feine Linien (Test `data`). Für Bilder auf Modellen gilt dasselbe (Test `models`): Godot liest neue ohne ein.
 - `Models.open` hebt von jeder Oberfläche eine auf, wie sie aus der Datei kam (`_as_loaded`). Sonst vergisst Godot ihren Shader, sobald sie geändert
   ist, und übersetzt ihn für das nächste Modell neu: Das erste Haus jeder Art hielt das Spiel an (hier 1,2 bis 4 Sekunden, mit der Kopie 0,2).
   Für die Ringe der Fähigkeiten hält `AbilityRing._look` das eine Material. Ein Material legt seinen Shader erst an, wenn man `get_rid()` holt oder es gezeichnet

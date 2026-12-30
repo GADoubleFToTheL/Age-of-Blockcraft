@@ -1785,7 +1785,7 @@ def koepfe_der_feinde(wahl, probe):
     for mach in ALLE_FIGUREN[:12]:
         name = mach.__name__; t = time.time()
         if wahl and name not in wahl: continue
-        blatt_, netz = bauen({"head": mach()["head"]}, 256 if probe else 512, 1 if probe else 2)
+        blatt_, netz = bauen({"head": mach()["head"]}, 256 if probe else 512, 1 if probe else 2, 5 if probe else RAND)
         j = {"asset": {"version": "2.0", "generator": "figuren.py"}, "scene": 0, "scenes": [{"name": name, "nodes": [0]}], "nodes": [{"name": "head", "mesh": 0}], "meshes": [], "accessors": [], "bufferViews": [], **_stoff(name)}; daten = bytearray()
         j["meshes"].append({"name": name + "-head", "primitives": [_netz(j, daten, netz["head"], KOPF_MASS)]}); _glb(os.path.join(ziel, name + ".glb"), j, bytes(daten)); _bild(ziel, name, blatt_); print(f"Feind {name}: {len(netz['head'][3])} Dreiecke, {time.time() - t:.0f} s", flush=True)
 
