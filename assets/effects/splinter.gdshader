@@ -22,7 +22,14 @@ void vertex() {
 		* mat3(vec3(1.0, 0.0, 0.0), vec3(0.0, cos(turn.y), sin(turn.y)), vec3(0.0, -sin(turn.y), cos(turn.y)));
 	place = MODEL_MATRIX[3].xyz + INSTANCE_CUSTOM.xyz * air - vec3(0.0, 0.5 * GRAVITY * air * air, 0.0);
 	size *= smoothstep(0.3, 1.2, -(VIEW_MATRIX * vec4(place, 1.0)).z); // dicht vor dem Auge füllte er blitzartig das Bild
-	place += spin * (VERTEX * vec3(1.0 - 0.75 * MODEL_MATRIX[0].z, 1.0, 1.0 - 0.75 * MODEL_MATRIX[0].z)) * size;
+	float slim = MODEL_MATRIX[0].z; // 0 = Würfel, 1 = Span, 2 = Funke: Der zeigt dorthin, wohin er fliegt
+	if (slim > 1.5) {
+		vec3 way = normalize(INSTANCE_CUSTOM.xyz - vec3(0.0, GRAVITY * air, 0.0));
+		vec3 across = normalize(cross(way, vec3(0.31, 0.12, 0.94)));
+		spin = mat3(across, way, cross(across, way));
+	}
+	float thick = slim > 1.5 ? 0.14 : 1.0 - 0.75 * slim;
+	place += spin * (VERTEX * vec3(thick, 1.0, thick)) * size;
 	picture = MODEL_MATRIX[0].y;
 	UV = 0.5 + PIECE * ((abs(NORMAL.y) > 0.5 ? VERTEX.xz : abs(NORMAL.x) > 0.5 ? VERTEX.zy : VERTEX.xy) + number * vec2(0.3, 0.45) - 0.9); // eher aus der Mitte: Dort liegt das Erz
 	VERTEX = (VIEW_MATRIX * vec4(place, 1.0)).xyz;

@@ -152,8 +152,8 @@ static func hit(figure: Figure, attacker: Node3D) -> void:
 	if not figure.is_visible_in_tree() or not _node._is_near(at):  # unsichtbar ist die eigene Gestalt in der Ich-Sicht
 		return
 	for i: int in SPARKS:
-		_node._throw(CHIP, at + _any(0.1), out * randf_range(0.4, 1.8) + _any(randf_range(1.6, 3.2)) + Vector3.UP * randf_range(0.6, 1.8),
-			randf_range(0.10, 0.17), randf_range(0.25, 0.4), CHEST, Color(1.0, 0.88, 0.62, 0.6), 0.0, 0.0, 1.0)
+		_node._throw(CHIP, at + _any(0.06), out * randf_range(0.5, 2.0) + _any(randf_range(2.0, 4.5)) + Vector3.UP * randf_range(0.5, 1.5),
+			randf_range(0.14, 0.26), randf_range(0.18, 0.32), CHEST, Color(1.0, 0.84, 0.52, 1.0), 0.0, 0.0, 2.0)
 	_node._throw(PUFF, at + out * 0.1, out * 0.7 + _any(0.4), 0.8, 0.4, 0.55, _shade(DUST, 0.08), 0.0, figure.global_position.y)
 
 
@@ -388,7 +388,7 @@ func _splinter(block: Dictionary, at: Vector3, speed: Vector3, size: float, life
 ## Schickt ein Teilchen los; was die Zahlen bedeuten, lesen die beiden Shader genau so wieder heraus. size in Blöcken, life in Sekunden.
 ## last: beim Splitter, wie viele Blöcke tiefer er liegen bleibt, bei der Wolke ihre Deckkraft. color.a: 0 = matt, ab 1 = glüht.
 ## more: beim Splitter der Platz seines Bildes (BlockLibrary.any_side), bei der Wolke die Höhe des Bodens, zu dem hin sie ausläuft.
-## slim: 0 = Würfel, 1 = Span, viermal so lang wie dick.
+## slim: 0 = Würfel, 1 = Span, viermal so lang wie dick, 2 = Funke, noch dünner und immer in Flugrichtung.
 func _throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0, more: float = 0.0,
 		slim: float = 0.0) -> void:
 	var i: int = _next[kind]

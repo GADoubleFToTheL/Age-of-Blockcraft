@@ -256,11 +256,12 @@ func fade(part: float) -> void:
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
-## Zum Aufblitzen kommt Licht hinzu, statt dass die Gestalt übermalt wird: Gesicht und Rüstung bleiben zu erkennen.
+## Aufblitzen heißt: Die eigenen Farben werden heller, statt dass etwas darüber liegt. Gesicht und Rüstung bleiben zu erkennen.
 static func _flare() -> StandardMaterial3D:
-	var material: StandardMaterial3D = _shine(Color("#fff0d1"))
-	material.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-	material.albedo_color.a = 0.28
+	var material: StandardMaterial3D = _shine(Color.WHITE)
+	material.blend_mode = BaseMaterial3D.BLEND_MODE_MUL
+	material.albedo_color = Color(1.45, 1.38, 1.25)  # gut doppelt so viel Licht, etwas wärmer
+	material.disable_fog = true  # sonst vervielfacht er in der Ferne mit der Farbe des Dunstes
 	return material
 
 

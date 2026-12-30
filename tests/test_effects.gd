@@ -355,8 +355,7 @@ func test_a_house_splinters_where_it_was_hit() -> void:
 ## Ein Treffer hellt nur auf und übermalt nicht. Splitter und Staub fliegen auf der Seite des Angreifers, von einer unsichtbaren Gestalt keine.
 func test_a_hit_brightens_and_throws_sparks() -> void:
 	_camera(Vector3(0, 2, 8))
-	assert_int(Figure.white.blend_mode).is_equal(BaseMaterial3D.BLEND_MODE_ADD)
-	assert_float(Figure.white.albedo_color.a).is_less_equal(0.3)
+	assert_int(Figure.white.blend_mode).is_equal(BaseMaterial3D.BLEND_MODE_MUL)
 	var figure: Figure = _figure()
 	Effects.hit(figure, _figure(Vector3(0.0, 0.0, 2.0)))
 	assert_array(_effects._next).is_equal([Effects.SPARKS, 1] as Array[int])
