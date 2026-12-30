@@ -766,7 +766,8 @@ Ist es dir zu schwer oder zu leicht, stell den Schwierigkeitsgrad um (Esc).
 KLASSEN
 -------
 Bei "Neues Spiel" wählst du als Letztes eine Klasse: Magier, Heiler, Krieger,
-Baumeister oder Schütze. Sie bleibt für die ganze Partie.
+Baumeister oder Schütze. Sie bleibt für die ganze Partie. Zeig auf eine Figur:
+Darunter steht, was sie kann, mit Bildern ihrer drei Fähigkeiten.
 Ein ALTER SPIELSTAND fragt beim Weiterspielen einmal nach der Klasse und
 beginnt dann bei Stufe 1. Alles andere darin bleibt, wie es war.
 

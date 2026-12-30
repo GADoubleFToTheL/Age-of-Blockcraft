@@ -443,8 +443,9 @@ Teilen.
 
 ## 6e. Klassen der Figur
 
-Beim neuen Spiel wählt man als Letztes eine Klasse. Sie gilt für die ganze Partie. Alte Spielstände fragen beim
-Weiterspielen einmal nach und beginnen bei Stufe 1.
+Beim neuen Spiel wählt man als Letztes eine Klasse. Sie gilt für die ganze Partie. Unter den Figuren stehen die drei
+Fähigkeiten der Klasse mit Bild, auf die man gerade zeigt. Alte Spielstände fragen beim Weiterspielen einmal nach und
+beginnen bei Stufe 1.
 
 | Klasse | Grundwerte | Q (von Anfang an) | C (ab Stufe 1) | T (ab Stufe 4) |
 |---|---|---|---|---|

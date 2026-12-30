@@ -534,10 +534,11 @@ func _show_credits() -> void:
 	var end := TextureRect.new()  # unten läuft der Text aus, statt mitten durch eine Zeile geschnitten zu sein
 	var fade := GradientTexture2D.new()
 	fade.gradient = Gradient.new()
-	fade.gradient.offsets = [0.0, 0.6]  # ganz unten ist nichts mehr zu sehen, auch kein Rest einer Zeile
+	fade.gradient.offsets = [0.0, 0.85]  # ganz unten ist nichts mehr zu sehen, auch kein Rest einer Zeile
 	fade.gradient.colors = [Color(WindowFrame.GROUND, 0.0), WindowFrame.GROUND]
 	fade.fill_to = Vector2(0.0, 1.0)
 	end.texture = fade
+	end.expand_mode = TextureRect.EXPAND_IGNORE_SIZE  # sonst ist er so hoch wie sein Bild, und das Ende liegt unter dem Rand
 	end.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text.add_child(end)
 	end.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
@@ -628,8 +629,9 @@ func _show_difficulties(slot: int, mode_id: String) -> void:
 
 
 ## Kacheln mit Bild nebeneinander, eine je Wahl. Darunter steht mehr über die, auf die der Spieler zeigt, anfangs über die empfohlene.
-## Ergebnis: die Kachel jeder Wahl.
-func _add_choices(choices: Dictionary, picture: Vector2, description: Callable, action: Callable) -> Dictionary[String, PictureButton]:
+## more: was dort je Wahl noch unter den Text gehört. Ergebnis: die Kachel jeder Wahl.
+func _add_choices(choices: Dictionary, picture: Vector2, description: Callable, action: Callable, more: Dictionary[String, Control] = {}) \
+		-> Dictionary[String, PictureButton]:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	_page.add_child(row)
@@ -650,6 +652,8 @@ func _add_choices(choices: Dictionary, picture: Vector2, description: Callable, 
 			width, 17).y / get_theme_font("font", "Label").get_height(17))
 		text.custom_minimum_size.y = maxf(text.custom_minimum_size.y, rows * 24.0)
 	lines.add_child(text)
+	for id: String in more:
+		lines.add_child(more[id])
 	var tiles: Dictionary[String, PictureButton] = {}
 	var words: float = 76.0 if choices.size() > 3 else 58.0  # auf einer schmalen Kachel braucht der kurze Text zwei Zeilen
 	for id: String in choices:
@@ -665,6 +669,8 @@ func _add_choices(choices: Dictionary, picture: Vector2, description: Callable, 
 				return
 			title_of.text = tile.title.text
 			text.text = Controls.fill(description.call(id))
+			for other: String in more:
+				more[other].visible = other == id
 			for other: Control in row.get_children():
 				other.remove_theme_stylebox_override("normal")
 			tile.add_theme_stylebox_override("normal", tile.get_theme_stylebox("hover")))
@@ -690,8 +696,11 @@ func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: S
 		else "Wähle deine Klasse – sie bleibt für die ganze Partie.")
 	if again:
 		_add_displaced(slot)
+	var abilities: Dictionary[String, Control] = {}
+	for id: String in _classes:
+		abilities[id] = _abilities_of(id)
 	var tiles: Dictionary[String, PictureButton] = _add_choices(_classes, CLASS_PICTURE, func(id: String) -> String: return String(_classes[id].get("description", "")),
-		func(id: String) -> void: _start(slot, mode_id, load_save, id, difficulty_id))
+		func(id: String) -> void: _start(slot, mode_id, load_save, id, difficulty_id), abilities)
 	for id: String in tiles:
 		tiles[id]._picture.texture = null  # hier steht statt des Kopfs die ganze Figur
 		var figure := FigureView.new(String(_classes[id].get("model", "")), String(_classes[id].get("weapon", "")), _cloth)
@@ -700,6 +709,36 @@ func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: S
 		if bool(_classes[id].get("combat", false)) and not _has_enemy(_modes[mode_id]):
 			tiles[id].show_note("Ohne Gegner bringt diese Klasse wenig.", true)
 	_focus_first(_page)
+
+
+## Die Fähigkeiten einer Klasse nebeneinander: Bild, Name und der kurze Satz aus dem Klassenbaum.
+func _abilities_of(class_id: String) -> Control:
+	var space := MarginContainer.new()
+	space.add_theme_constant_override("margin_top", 8)
+	space.add_theme_constant_override("margin_bottom", 4)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	space.add_child(row)
+	for perk: Dictionary in _classes[class_id].get("tree", {}).values():
+		if not perk.has("ability"):
+			continue
+		var cell := HBoxContainer.new()
+		cell.add_theme_constant_override("separation", int(ABOUT_GAP))
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(cell)
+		cell.add_child(WindowFrame.image(load(AbilitySlot.ICON_DIR + String(perk["ability"]["icon"]) + ".png"), PORTRAIT))
+		var words := VBoxContainer.new()
+		words.add_theme_constant_override("separation", 0)
+		words.alignment = BoxContainer.ALIGNMENT_CENTER
+		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_child(words)
+		for text: String in [perk["name"], perk.get("brief", "")]:
+			var line := Label.new()
+			line.text = text
+			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			line.theme_type_variation = &"QuietLabel" if words.get_child_count() > 0 else &""
+			words.add_child(line)
+	return space
 
 
 static func _has_enemy(mode: Dictionary) -> bool:

@@ -166,6 +166,19 @@ func test_a_double_click_stops_at_the_new_page() -> void:
 	assert_str(_menu._panel.title.text).is_equal("Schwierigkeitsgrad")
 
 
+## Unter den Figuren stehen genau die Fähigkeiten der Klasse, auf die man zeigt.
+func test_the_class_page_shows_what_the_class_can_do() -> void:
+	_open()
+	_menu._show_classes(1, "normal", false)
+	for tile: Button in _buttons().filter(func(button: Button) -> bool: return button is PictureButton):
+		tile.mouse_entered.emit()
+		var texts: Array = _texts()
+		for class_data: Dictionary in _menu._classes.values():
+			for perk: Dictionary in class_data["tree"].values():
+				assert_bool(texts.has(perk["name"])).override_failure_message("%s bei %s" % [perk["name"], _name_on(tile)]) \
+					.is_equal(perk.has("ability") and class_data["name"] == _name_on(tile))
+
+
 ## „Weiterspielen“ nimmt den jüngsten Stand, der lädt, nach Datum und nicht nach Alphabet. Lädt keiner, führt „Neues Spiel“ an.
 func test_continue_takes_the_newest_save_that_loads() -> void:
 	SaveGame.write(1, HEADER.merged({"saved_at": "02.01.2027 08:00"}, true), {"wood": 1})
