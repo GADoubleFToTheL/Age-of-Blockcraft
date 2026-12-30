@@ -19,11 +19,11 @@ class Driver extends "res://_schau/film.gd":
 		for s: Villager in fremd: s.order_attack(v.buildings[0])
 		await _f(12); print("* Los, Leben ", p.health, " Maus gefangen ", Input.mouse_mode == Input.MOUSE_MODE_CAPTURED)
 		await an("kampf"); var bi: BlockInteraction = p._interaction; var t: float = 0.0; var hinten: bool = false
-		while t < 9.5:
+		while t < 8.0:  # danach stünde die Kamera im Getümmel zwischen den Gefallenen
 			t += 1.0 / FPS; await _f(1)
 			var da: Array = fremd.filter(func(u: Variant) -> bool: return Combat.is_alive(u))
 			if da.is_empty():
-				_lauf(Vector2.ZERO); if t > 8.0: break
+				_lauf(Vector2.ZERO)
 				continue
 			var ziel: Villager = Combat.nearest(Array(da, TYPE_OBJECT, "Node3D", null), p.global_position, INF); var weit: float = Vector2(ziel.global_position.x - p.global_position.x, ziel.global_position.z - p.global_position.z).length()
 			sieh(ziel.global_position + Vector3(0, 1.75 if hinten else 1.25, 0), 0.16, 7.0)
