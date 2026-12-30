@@ -791,10 +791,15 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
   Gegen Schwertkämpfer heißt das eigene Schwertkämpfer, oder fast so viele Speerträger, wie er Leute schickt.
 - In der Pulverzeit bleiben die Eberleute dabei, von nah zu kämpfen: Die einzige Schusswaffe in ihrem Plan sind zwei, später drei Raketenschützen. Danach wählen sie
   „Rekruten“ und halten sechs statt vier Speerträger. Einen Geschützturm baut keines der Völker.
-- Probekämpfe zu den Trupps ab Minute 90, der Krieger (Stufe 7 bis 8, Eisenschwert, Rüstung) kämpft mit: Ein Dorf mit zwei Wachtürmen, Burg und sechs Soldaten (Schwert
-  und Bogen) hält gegen Eberleute und Falkenleute in 6 von 6 Kämpfen, verliert aber meist alle sechs. Gegen die Köhlerleute mit zwei Raketenschützen ist es zu schwach
-  (0 von 3). Darum bringen sie bis Minute 100 nur einen mit: Den halten vierzehn gemischte Soldaten auf (4 von 4), zwei dann sechzehn mit Plattenrüstung (4 von 4)
-  oder acht und ein Geschützturm (3 von 3). Mit Geschützturm und zehn modernen Soldaten schafft es das Dorf auch ohne Figur in jedem Kampf. Eine Ringmauer mit Tor hält sie kaum auf, sie schlagen das Tor ein.
+- Probekämpfe zu den Trupps ab Minute 90, der Krieger (Stufe 7 bis 8, Eisenschwert, Rüstung) kämpft mit, wo nichts anderes steht. Das Dorf hat zwei Wachtürme und
+  eine Burg. Gegen Eberleute und Falkenleute halten sechs Soldaten mit Schwert und Bogen in 6 von 6 Kämpfen, verlieren aber meist alle sechs. Die Köhlerleute sind
+  härter. „Gemischt“ heißt hier zu gleichen Teilen Keule, Speer, Schleuder, Schwert, Bogen, Ritter und Armbrust:
+  - Ihr erstes Maschinengewehr mit einer Rakete (ab Minute 85) halten vierzehn gemischte und zwei Pistolen auch ohne Figur auf (3 von 3), zwei Maschinengewehre (ab
+    Minute 100) mit Figur (3 von 3).
+  - Den vollen Trupp nach Minute 120 (fünf Maschinengewehre, vier Raketen, acht Pistolen, Keulen, Speere) schlagen zwölf moderne Soldaten und ein Geschützturm in
+    3 von 3 Kämpfen. Sechzehn gemischte schaffen ihn nie (0 von 3), vierundzwanzig in einem von zwei. **Es zählt, womit deine Leute kämpfen, nicht wie viele es sind.**
+  - Mit vier Rittern dazu war er nicht zu halten (0 von 3), hinter ihrer Rüstung schossen die anderen in Ruhe. Darum bilden die Köhlerleute keine aus.
+  - Eine Ringmauer mit Tor hält keinen Trupp lange auf, sie schlagen das Tor ein.
 - Stellschrauben: `attack` (`size` erster Angriff, `growth` Zuwachs je Angriff, `guard`, `pause`, `newest_from_age`), die Stückzahlen und `after`
   im `plan`, `help_per_minute` (Geschenke) – alles in `data/ai.json`.
 - Warnung: Zieht ein Angriff los, läutet einmal die Alarmglocke. Dazu steht oben in Rot, wie viele Angreifer noch leben und wo der
