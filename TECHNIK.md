@@ -513,6 +513,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     (`Enchanting.value_text`, Name des Werts aus `"measure"`, `"percent"` = als Prozent): nur das Stück, ohne Forschung und Klasse. Den Preis zeigt die Karte (`ActionCard`) immer, der Grund steht kurz neben dem Namen (`Research.short_problem`, die Taste als `KeyText`). Eine passende Verzauberung bekommt die ganze
     Fläche, zwei teilen sie sich, ab der dritten rollt es. Ist für mehrere neue zu wenig Platz am Stück, steht zwischen ihren Zeilen das Schild „oder“ (`ResearchTree.or_sign`).
   - **Kristallschrein** (`convert_window.gd`): Auch der Stein mit den zwei Schalen ist ein Bild, in den Farben von Kristall und Mana. Ein anderes Gebäude, das etwas umwandelt (`"convert"`), braucht sein eigenes.
+    Der zweite Knopf rechnet vor, was herauskommt (`Building.convert_times`); Zahlen und Pfeil liegen als Reihe auf ihm.
   - Das Lager ist ein Regal, je Art ein Fach (`StockWindow.kinds`), links ihr Name: Rohstoffe zuerst, dann die Gruppen der Rezepte wie die Reiter der Werkbank; eine eigene `"group"` in `items.json` geht vor.
     Mehr als `ABREAST` Sorten einer Art stehen auf einem zweiten Boden desselben Regals. Was ausgeht, bleibt blass stehen, bis es zugeht: Sonst nähme der nächste Klick die Sorte daneben.
   - **Forschung, Magie, Klasse** (`research_tree.gd`) und **Ziele** (`goals_window.gd`) sind Seiten eines Fensters, alle 1128 × 624, sonst sprängen die Reiter (`ResearchTree.tabs`)

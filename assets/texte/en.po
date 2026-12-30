@@ -6009,11 +6009,6 @@ msgstr "%s always uses %s. Pick another key."
 msgid "Umwandeln"
 msgstr "Convert"
 
-#. Knopf
-#. scripts/ui/convert_window.gd: setup
-msgid "Alle umwandeln"
-msgstr "Convert All"
-
 #. Satz
 #. scripts/ui/convert_window.gd: open
 #. scripts/ui/enchant_window.gd: _refresh
@@ -6025,6 +6020,16 @@ msgstr "{interact} or {release_mouse}: close"
 #. scripts/ui/convert_window.gd: _refresh
 msgid "Du hast %d"
 msgstr "You have %d"
+
+#. Wort
+#. scripts/ui/convert_window.gd: _refresh
+msgid "Alle umwandeln"
+msgstr "Convert All"
+
+#. Wort
+#. scripts/ui/convert_window.gd: _refresh
+msgid "Alle: %d"
+msgstr "All: %d"
 
 #. Wort
 #. scripts/ui/enchant_window.gd: _add_card

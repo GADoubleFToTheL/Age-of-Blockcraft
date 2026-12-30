@@ -395,10 +395,8 @@ func convert_items(times: int, village: Village, inventory: Inventory) -> int:
 	var input: Dictionary = recipe.get("input", {})
 	if not is_finished() or input.is_empty():
 		return 0  # ohne Eingabe hätte „so oft es geht“ keine Grenze
-	for item_id: String in input:
-		var there: int = village.get_stock(item_id) + (0 if inventory == null else inventory.count(item_id))
-		var most: int = there / int(input[item_id])
-		times = most if times < 0 else mini(times, most)
+	var most: int = convert_times(village, inventory)
+	times = most if times < 0 else mini(times, most)
 	if times > 0:  # in einem Rutsch: Jedes Bezahlen und jedes Einlagern frischt die Anzeige auf, bei 1000 Kristallen stand das Spiel eine Sekunde
 		var cost: Dictionary = {}
 		for item_id: String in input:
@@ -407,6 +405,13 @@ func convert_items(times: int, village: Village, inventory: Inventory) -> int:
 		for item_id: String in recipe.get("output", {}):
 			village.add_stock(item_id, int(recipe["output"][item_id]) * times)
 	return times
+
+
+## Wie oft hintereinander das ginge, mit allem aus Dorf und Inventar.
+func convert_times(village: Village, inventory: Inventory) -> int:
+	var input: Dictionary = data["convert"]["input"]
+	return input.keys().map(func(item_id: String) -> int:
+		return (village.get_stock(item_id) + (0 if inventory == null else inventory.count(item_id))) / int(input[item_id])).min()
 
 
 ## Warum diese Einheit hier (noch) nicht ausgebildet werden kann; leer = es geht.
