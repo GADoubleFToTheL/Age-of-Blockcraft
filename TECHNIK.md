@@ -18,7 +18,10 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   `GameSession.world_seed` über 0 ist. Das Menü setzt immer eine (`_start` in `main_menu.gd`), 0 gibt es nur ohne Menü, also in Tests. Nach dem Laden steht
   dort die Zahl der Partie. Zahl, Richtung und Volk des Gegners und eine Kopie von `"land"` stehen als
   `"world"` in den Kopfdaten des Spielstands; ohne diesen Eintrag ist es Fassung 1. Neue Werte in `"land"` gelten also nur für neue Spiele, eine
-  andere Rechnung braucht eine Fassung 3. Jeder Bereich hat eigenen Zufall (`seed_of`): Ein neues Erz verschiebt keinen Hügel.
+  andere Rechnung darf nur greifen, wenn ein neuer Wert dasteht. So bei den Bäumen: `"crown"` sind feste Lagen (alte Stände), `"clumps"` runde Ballen
+  `[Abstand vom Stamm, Höhe über dem obersten Stammblock, Radius, Höhe : Breite]`, daraus rechnet `_clumps` beim Start je Art und Stammhöhe acht verschiedene Kronen.
+  `tests/test_land.gd` hält beide Welten aus `tests/saves/` fest und die neue mit einer Summe (`NEW_WORLD`): Wer Zahlen in `"land"` ändert, trägt dort die neue ein.
+  Jeder Bereich hat eigenen Zufall (`seed_of`): Ein neues Erz verschiebt keinen Hügel.
 - **Wasser** liegt immer auf `WorldGenerator.water` (y −5), einen Block tief. Für `is_solid`, `raycast` und die Wegsuche ist es Luft, wie eine Fackel. Wer Blöcke
   wegnimmt, fragt vorher `WorldAccess.flood_of`: welche Zellen laufen voll (`[]` = keine), `null` = das Wasser fände keinen Halt, also stehen lassen. `remove`
   füllt danach von selbst. Wer dort gar nicht graben soll (Sammler), fragt `holds_water`. Notfall-Graben fragt bewusst nicht, sonst wäre man hinter einem See sicher.

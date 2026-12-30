@@ -4,7 +4,7 @@ extends WorldGenerator
 ## data/world.json. Rund um beide Dörfer ist das Land zahm und der Wald überall gleich dicht, und der Gegner wohnt, wo er alles findet. Darum
 ## taugt jede Zahl.
 ## Jeder Spielstand hat seine Kopie von "land", neue Werte dort gelten also nur für neue Spiele. Eine andere Rechnung hier verschöbe den Boden
-## unter bestehenden Dörfern: Dafür braucht es eine Fassung 3.
+## unter bestehenden Dörfern: Sie darf nur greifen, wenn ein neuer Wert in den Daten steht (so wie "clumps" statt "crown" bei den Bäumen).
 
 enum {MEADOW, FOREST, SAND, ROCK, SNOW}  ## Platz in "lands"
 
@@ -16,6 +16,7 @@ const WILD: float = 96.0  ## … und ab hier sind sie so hoch und tief wie über
 const GROVE: float = 50.0  ## so weit um jedes Dorf stehen Bäume so dicht wie "village_trees"
 const TREE_LINE: int = 33  ## höher wächst kein Baum …
 const CLAY_LINE: int = 7  ## … und liegt kein Lehm
+const CROWNS: int = 8  ## so viele verschiedene Kronen hat eine Baumart je Stammhöhe, wenn sie aus "clumps" besteht
 const CLAY_NEEDED: int = 20  ## so viele Säulen mit Lehm braucht der Gegner nah am Dorf (gezählt wird jede vierte): Ohne kommt er nie zur Schmelze
 
 
@@ -49,7 +50,7 @@ var _tree_share := PackedFloat64Array()
 var _tree_kinds: Array[Array] = []  ## Namen der Baumarten, jeder so oft, wie sein Anteil zählt
 var _plants: Array[Array] = []  ## [Nummer, Anteil der 8×8-Beete, Chance je Säule darin]
 var _shore_plants: Array = []
-var _kinds: Dictionary = {}  ## Baumart -> {"leaves", "number", "reach", "rise" (Krone über dem obersten Stammblock), "crowns" (je Stammhöhe)}
+var _kinds: Dictionary = {}  ## Baumart -> {"leaves", "number", "crowns" (je Stammhöhe eine Liste, siehe _crowns)}
 var _most_trees: float  ## dichter steht der Wald nirgends
 var _tallest: int = 0  ## so hoch ragt ein Baum höchstens über den Boden
 var _deepest: int  ## tiefer unter dem Boden ist alles Stein
@@ -97,13 +98,11 @@ func configure(record: Dictionary, library: VoxelBlockyLibrary) -> void:
 	_deepest += Array(_depth).max() + 1
 	_shore_plants = _plant_list(_land.get("shore_plants", {}), library)
 	for kind: String in _land["tree_kinds"]:
-		var leaves: String = _land["tree_kinds"][kind]["leaves"]
-		var layers: Array = _land["tree_kinds"][kind]["crown"]
-		var rise: int = layers.map(func(layer: Array) -> int: return int(layer[0])).max()
-		_kinds[kind] = {"leaves": leaves, "number": number_of(leaves, library), "rise": rise,
-			"reach": layers.map(func(layer: Array) -> int: return int(layer[1])).max(),
-			"crowns": range(TREE_MAX_HEIGHT + 1).map(func(height: int) -> Array[Vector3i]: return _crown(layers, height))}
-		_tallest = maxi(_tallest, TREE_MAX_HEIGHT + rise)
+		var look: Dictionary = _land["tree_kinds"][kind]
+		var crowns: Array = range(TREE_MAX_HEIGHT + 1).map(func(height: int) -> Array: return _crowns(look, height) if height >= TREE_MIN_HEIGHT else [])
+		_kinds[kind] = {"leaves": look["leaves"], "number": number_of(look["leaves"], library), "crowns": crowns}
+		for crown: Dictionary in crowns.reduce(func(all: Array, some: Array) -> Array: return all + some, []):
+			_tallest = maxi(_tallest, crown["top"] + 1)
 	if record.has("enemy"):
 		settle(record["distance"], record["enemy"])
 	else:
@@ -134,7 +133,48 @@ static func _plant_list(plants: Dictionary, library: VoxelBlockyLibrary) -> Arra
 	return plants.keys().map(func(plant: String) -> Array: return [number_of(plant, library), plants[plant][0], plants[plant][1]])
 
 
-## Kronen-Zellen vom Fußpunkt des Stamms aus. Lagen: [Höhe über dem obersten Stammblock, Radius, so viel fehlt an den Ecken]
+## Alle Kronen einer Baumart auf einem so hohen Stamm: {"cells" (vom Fußpunkt des Stamms aus), "low" und "high" (so weit reichen sie zur Seite),
+## "top" (oberster Block)}. In Welten von früher gibt es je Höhe nur eine, aus festen Lagen ("crown").
+static func _crowns(look: Dictionary, height: int) -> Array[Dictionary]:
+	if look.has("crown"):
+		var layers: Array = look["crown"]
+		var reach: int = layers.map(func(layer: Array) -> int: return int(layer[1])).max()
+		return [{"cells": _crown(layers, height), "low": Vector2i(-reach, -reach), "high": Vector2i(reach, reach),
+			"top": height - 1 + int(layers.map(func(layer: Array) -> int: return int(layer[0])).max())}]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(look["leaves"]) + height
+	var result: Array[Dictionary] = []
+	for n: int in CROWNS:
+		var crown: Dictionary = {"cells": _clumps(look["clumps"], height, rng), "low": Vector2i.ZERO, "high": Vector2i.ZERO, "top": 0}
+		for cell: Vector3i in crown["cells"]:
+			crown["low"] = (crown["low"] as Vector2i).min(Vector2i(cell.x, cell.z))
+			crown["high"] = (crown["high"] as Vector2i).max(Vector2i(cell.x, cell.z))
+			crown["top"] = maxi(crown["top"], cell.y)
+		result.append(crown)
+	return result
+
+
+## Eine Krone aus Ballen, jede ein wenig anders. Ein Ballen ist [Abstand vom Stamm, Höhe über dem obersten Stammblock, Radius, Höhe im
+## Verhältnis zur Breite]. Die abseits vom Stamm stehen rundherum verteilt.
+static func _clumps(clumps: Array, height: int, rng: RandomNumberGenerator) -> Array[Vector3i]:
+	var cells: Dictionary[Vector3i, bool] = {Vector3i(0, height, 0): true}  # oben schaut nie der nackte Stamm heraus
+	var aside: int = maxi(clumps.filter(func(clump: Array) -> bool: return clump[0] > 0.0).size(), 1)
+	var way: float = rng.randf() * TAU
+	for clump: Array in clumps:
+		way += TAU / aside + rng.randf_range(-0.6, 0.6)
+		var wide: float = clump[2] * rng.randf_range(0.94, 1.06)
+		var middle: Vector3 = Vector3(0.0, height - 1 + clump[1] + (rng.randf_range(-0.35, 0.35) if clump[0] > 0.0 else 0.0), 0.0) \
+			+ Vector3.RIGHT.rotated(Vector3.UP, way) * (clump[0] + rng.randf() * 0.12 * wide)
+		var size := Vector3(wide, wide * clump[3], wide)
+		for x: int in range(maxi(ceili(middle.x - wide), -3), mini(floori(middle.x + wide), 3) + 1):
+			for z: int in range(maxi(ceili(middle.z - wide), -3), mini(floori(middle.z + wide), 3) + 1):
+				for y: int in range(maxi(ceili(middle.y - size.y), 2), floori(middle.y + size.y) + 1):  # darunter gehen Leute durch
+					if ((Vector3(x, y, z) - middle) / size).length_squared() <= 1.0:
+						cells[Vector3i(x, y, z)] = true
+	return cells.keys()
+
+
+## Eine Krone aus Lagen: [Höhe über dem obersten Stammblock, Radius, so viel fehlt an den Ecken]
 static func _crown(layers: Array, height: int) -> Array[Vector3i]:
 	var cells: Array[Vector3i] = []
 	for layer: Array in layers:
@@ -388,15 +428,18 @@ func tree_in_cell(cell_x: int, cell_z: int) -> Dictionary:
 		return {}
 	var kind: String = _tree_kinds[land][rng.randi() % _tree_kinds[land].size()]
 	var height: int = rng.randi_range(TREE_MIN_HEIGHT, TREE_MAX_HEIGHT)
-	var reach: int = _kinds[kind]["reach"]
-	x = clampi(x, cell_x * TREE_CELL + reach, cell_x * TREE_CELL + TREE_CELL - 1 - reach)  # auch eine breite Krone bleibt in ihrem Feld
-	z = clampi(z, cell_z * TREE_CELL + reach, cell_z * TREE_CELL + TREE_CELL - 1 - reach)
+	var crowns: Array = _kinds[kind]["crowns"][height]
+	var shape: int = hash(Vector3i(cell_x, cell_z, _tree_seed + 1)) % crowns.size()
+	var low: Vector2i = crowns[shape]["low"]
+	var high: Vector2i = crowns[shape]["high"]
+	x = clampi(x, cell_x * TREE_CELL - low.x, cell_x * TREE_CELL + TREE_CELL - 1 - high.x)  # auch eine breite Krone bleibt in ihrem Feld
+	z = clampi(z, cell_z * TREE_CELL - low.y, cell_z * TREE_CELL + TREE_CELL - 1 - high.y)
 	var part: Part = part_at(x >> 4, z >> 4)
 	var i: int = (z & 15) << 4 | (x & 15)
 	if part.wet[i] == 1 or part.grounds[i] != _ground[land] or part.heights[i] > TREE_LINE:
 		return {}
-	return {"base": Vector3i(x, part.heights[i] + 1, z), "height": height, "kind": kind, "leaves": _kinds[kind]["leaves"], "reach": reach,
-		"top": height - 1 + int(_kinds[kind]["rise"])}
+	return {"base": Vector3i(x, part.heights[i] + 1, z), "height": height, "kind": kind, "shape": shape, "leaves": _kinds[kind]["leaves"],
+		"reach": maxi(maxi(-low.x, -low.y), maxi(high.x, high.y)), "top": crowns[shape]["top"]}
 
 
 func _leaves_of(tree: Dictionary) -> int:
@@ -404,7 +447,7 @@ func _leaves_of(tree: Dictionary) -> int:
 
 
 func crown_of(tree: Dictionary) -> Array[Vector3i]:
-	return _kinds[tree["kind"]]["crowns"][tree["height"]]
+	return _kinds[tree["kind"]]["crowns"][tree["height"]][tree["shape"]]["cells"]
 
 
 ## buffer ist immer 16 × 16 × 16, so verlangt es VoxelTerrain.

@@ -5,11 +5,15 @@ extends GdUnitTestSuite
 ## Prüfsumme der Welt von früher, ausgerechnet, bevor es eine zweite gab. Ist sie anders, stehen in alten Spielständen Gruben und Häuser in
 ## fremdem Boden: dann den Generator wieder richten, nie diese Zahl ändern.
 const OLD_WORLD: String = "e63d70b88a22b149790e6a5bb10300d4"
-## Prüfsumme der Welt mit der Zahl 1. Ihre Werte liegen im Spielstand, die Rechnung in land_generator.gd: Ändert die sich, stehen Häuser und
-## Gruben im Fremden. Dann bekommt SaveGame.WORLD_VERSION eine neue Nummer, und die alte Rechnung bleibt für alte Stände da.
-const FIRST_WORLD: String = "dca3cc10b555062940fdcfd5096e3d62"
-## Dieselbe Welt, als es noch keine Pflanzen gab: So bleibt sie in Ständen aus dieser Zeit (tests/saves/welt_ohne_pflanzen.sav).
-const BARE_WORLD: String = "2387f2f1d81203032b3a85dad023ac14"
+## Prüfsummen der Welt mit der Zahl 1, wie sie aus den Werten alter Stände entsteht (Stand -> Summe). Die Werte liegen im Spielstand, die
+## Rechnung in land_generator.gd: Ändert die sich, stehen Häuser und Gruben im Fremden. Eine neue Rechnung greift darum nur bei einem neuen
+## Wert in den Daten (wie "clumps" statt "crown"). Geht das nicht, bekommt SaveGame.WORLD_VERSION eine neue Nummer.
+const SAVED_WORLDS: Dictionary[String, String] = {
+	"welt_ohne_pflanzen": "2387f2f1d81203032b3a85dad023ac14",
+	"welt_mit_pflanzen": "dca3cc10b555062940fdcfd5096e3d62",
+}
+## Dieselbe Welt mit den Werten von heute. Wer etwas an "land" in data/world.json ändert, trägt hier die neue Summe ein.
+const NEW_WORLD: String = "7771d4e14f821d9be7a83d4827e963b7"
 const TYPE: int = VoxelBuffer.CHANNEL_TYPE
 
 var _blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
@@ -90,13 +94,11 @@ func test_every_block_of_the_land_exists() -> void:
 	assert_int(numbers.count(BlockLibrary.AIR_ID)).is_equal(0)
 
 
-func test_the_first_world_stays_as_it_was() -> void:
-	assert_str(_checksum(_world(1))).is_equal(FIRST_WORLD)
-	var bare: Dictionary = _land.duplicate(true)
-	bare.erase("shore_plants")
-	for land: Dictionary in bare["lands"]:
-		land.erase("plants")
-	assert_str(_checksum(_world_from({"seed": 1, "distance": 160.0, "land": bare}))).is_equal(BARE_WORLD)
+func test_saved_worlds_stay_as_they_were() -> void:
+	for save: String in SAVED_WORLDS:
+		var land: Dictionary = FileAccess.open("res://tests/saves/%s.sav" % save, FileAccess.READ).get_var()["world"]["land"]
+		assert_str(_checksum(_world_from({"seed": 1, "distance": 160.0, "land": land}))).override_failure_message(save).is_equal(SAVED_WORLDS[save])
+	assert_str(_checksum(_world(1))).is_equal(NEW_WORLD)
 
 
 ## Beim Laden steht die Richtung des Gegners schon im Stand, und die Werte kommen aus der Kopie dort.
@@ -214,9 +216,10 @@ func test_every_world_has_all_landscapes() -> void:
 
 
 ## Eine Krone, die über ihr 8×8-Feld ragt, wäre an der Grenze zum nächsten Abschnitt abgeschnitten. "top" stimmt für jeden Baum, "reach" für
-## den breitesten seiner Art.
+## den breitesten seiner Art. Unter jeder Krone kommt man durch, und in neuen Welten sind die Bäume einer Art verschieden.
 func test_crowns_stay_in_their_own_cell() -> void:
 	var widest: Dictionary = {}  # Baumart -> so viel fehlt der breitesten Krone bis "reach"
+	var looks: Dictionary = {}  # Baumart -> verschiedene Kronen
 	var count: int = 0
 	for world: WorldGenerator in [_old_world(), _world(1), _world(2), _world(3), _world(4), _world(5)]:
 		for x: int in range(-32, 32):
@@ -228,18 +231,21 @@ func test_crowns_stay_in_their_own_cell() -> void:
 				var base: Vector3i = tree["base"]
 				var width: int = 0
 				var top: int = 0
+				var wrong: bool = Vector2i(base.x >> 3, base.z >> 3) != Vector2i(x, z)
 				for offset: Vector3i in world.crown_of(tree):
 					width = maxi(width, maxi(absi(offset.x), absi(offset.z)))
 					top = maxi(top, offset.y)
-				var left: int = mini(posmod(base.x, 8), posmod(base.z, 8))
-				var right: int = 7 - maxi(posmod(base.x, 8), posmod(base.z, 8))
-				if width > mini(left, right) or top != tree["top"] or Vector2i(base.x >> 3, base.z >> 3) != Vector2i(x, z):
+					wrong = wrong or offset.y < 2 and tree.has("kind") or Vector2i(base.x + offset.x >> 3, base.z + offset.z >> 3) != Vector2i(x, z)
+				if wrong or width > int(tree["reach"]) or top != tree["top"]:
 					fail("Feld %s: Krone %d breit, %d hoch, an %s" % [Vector2i(x, z), width, top, tree])
 					return
 				widest[tree.get("kind")] = mini(widest.get(tree.get("kind"), 99), int(tree["reach"]) - width)
+				looks.get_or_add(tree.get("kind"), {})[hash(world.crown_of(tree))] = true
 	assert_int(count).is_greater_equal(2000)
-	assert_int(widest.size()).is_greater_equal(5)  # die von früher und mindestens vier neue
+	assert_int(widest.size()).is_greater_equal(8)  # die von früher und sieben neue
 	assert_array(widest.values().filter(func(missing: int) -> bool: return missing != 0)).is_empty()
+	looks.erase(null)  # die von früher sind alle gleich
+	assert_int(looks.values().map(func(crowns: Dictionary) -> int: return crowns.size()).min()).is_greater_equal(12)
 
 
 ## Ein See ist einen Block tief und hat rundum Ufer. Pflanzen stehen auf ihrem Boden, Schilf nur am Wasser.

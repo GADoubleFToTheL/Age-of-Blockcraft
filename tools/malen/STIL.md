@@ -89,6 +89,23 @@ Schindeln in Reihen statt Maserung. Glas steht vor gemaltem Himmelblau (`window`
 - Kronen mit mehr als 0,10 Kontrast: Aus zehn Blöcken Entfernung wird aus den Blättern Körnung.
 - Nur das einzelne Bild ansehen. Entscheidend ist die Wand aus gemischten Fassungen: nah, aus der Ferne, in Graustufen, in der Karte.
 
+## Baumkronen
+
+Die Form steht als `"clumps"` in `data/world.json`: eine Krone ist ein bis vier runde Ballen, jeder Ballen ein Ellipsoid aus Blöcken. Jede Landschaft hat ihren eigenen Umriss, man erkennt sie am Horizont:
+
+| Landschaft | Bäume | Umriss |
+|---|---|---|
+| Wiese | `round`, `broad`, `slim` gemischt | rund mit angesetztem Ballen, ausladend mit mehreren Ballen, schlank wie eine Flamme aus hellem Laub |
+| Nadelwald | `fir` | Tanne in Stufen: breite Lage, schmale Lage, breite Lage, oben genau ein Block |
+| Sandland | `umbrella` | flacher Schirm, oft mit einem zweiten, tieferen Schirm daneben |
+| Fels | `pine` | Kiefer: Nadelpolster an einem sichtbaren Stamm |
+| Schnee | `snow_fir` | schmaler, hoher Spitzturm |
+
+- **Verboten:** zwei Lagen 5×5 und darauf eine 3×3 (der Kasten-Baum eines anderen Spiels), eine Spitze aus zwei Blöcken übereinander (Schornstein), zwei gleiche Kronen nebeneinander.
+- Ein Ballen mit Radius 2,83 bis 2,99 ist ein volles Quadrat aus 5×5 Blöcken, darunter fehlen die Ecken: Bei runden Kronen darum unter 2,8 bleiben, bei Schirmen über 3 gehen. Radius 1 gibt ein Plus, 1,42 ein 3×3.
+- Tannen brauchen den Wechsel von breiter und schmaler Lage. Ein glatter Kegel hat in der Mitte drei Blöcke hohe Wände und sieht aus wie ein grünes Haus.
+- Erst in Python viele Kronen nebeneinander zeichnen und die besten nehmen, dann im Spiel aus Augenhöhe und in der Karte ansehen.
+
 ## Figuren
 
 Gemalt mit `figuren.py` (was jeder trägt) und `huellen.py` (Werkbank), Werkstoffe zum Teil aus `werkstoffe.py`. Kleidung, Haar und Gesicht entstehen als genaue Formen und
