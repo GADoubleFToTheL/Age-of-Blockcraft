@@ -24,7 +24,7 @@ void vertex() {
 		vec3 luck = fract(sin(dot(middle + side * 0.31, vec3(12.9898, 78.233, 37.719))) * vec3(43758.5453, 22578.1459, 19642.3490));
 		float turn = (upright ? (luck.x - 0.5) * 0.3 : luck.x * TAU) + sin(TIME * (1.1 + luck.y) + luck.z * TAU) * 0.03;
 		vec3 to_eye = CAMERA_POSITION_WORLD - middle;
-		float seen = dot(normalize(to_eye), side);
+		float seen = dot(normalize(to_eye - side * 0.5), side); // wie steil man auf seine Fläche schaut
 		float open = smoothstep(0.05, 0.30, abs(seen)); // von der Kante gesehen wäre er ein schwebender Strich
 		float far = smoothstep(48.0, 60.0, length(to_eye)); // in der Ferne zieht er sich in den Würfel zurück
 		vec3 at = VERTEX - middle - side * 0.5;
@@ -63,7 +63,7 @@ void fragment() {
 		vec4 paint = texture(painting, UV);
 		ALBEDO = by_night(paint.rgb * tint.rgb);
 		ALPHA = clamp((paint.a - 0.5) / max(fwidth(paint.a), 0.01) + 0.5, 0.0, 1.0); // Löcher hat nur das Laub, sein Rand bleibt auch von nahem scharf
-		if (ALPHA < 0.1) {
+		if (ALPHA < 0.5) { // sonst scheint am Rand eines Blatts der Himmel durch, obwohl dahinter noch eins liegt
 			discard;
 		}
 	}
