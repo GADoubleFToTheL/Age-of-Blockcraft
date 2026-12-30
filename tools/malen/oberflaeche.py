@@ -16,10 +16,10 @@ TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht ge
     **{n: (48, 44, 12, 10, 12, 14) for n in ("board", "board_hover", "board_pressed", "board_disabled", "board_chosen")},
     **{n: (48, 48, 8, 8, 8, 8) for n in ("field", "field_hover", "field_chosen", "field_done", "field_disabled", "field_magic")},
     "groove": (48, 16, 5, 5, 5, 5), "fill": (48, 16, 5, 5, 5, 5), "thumb": (16, 48, 5, 5, 5, 5),
-    "banner": (560, 200), "ornament": (520, 28),
+    "banner": (560, 200), "ornament": (440, 28),
     "panel": (64, 64, 18, 18, 18, 18), "tie": (24, 64), "band": (180, 36, 76, 10, 76, 10), "key": (28, 26, 8, 7, 8, 10),  # ab hier: was beim Spielen auf dem Bild liegt
     "warning": (112, 44, 36, 14, 36, 12), "warning_gold": (112, 44, 36, 14, 36, 12), "fill_life": (48, 16, 5, 5, 5, 5), "fill_gold": (48, 16, 5, 5, 5, 5),
-    "flag": (28, 30), "flag_cloth": (28, 30), "mouse_left": (20, 26), "mouse_right": (20, 26), "mouse_middle": (20, 26), "mouse_wheel": (30, 26), "needle": (16, 12), "close": (28, 28),
+    "flag": (28, 30), "flag_cloth": (28, 30), "mouse_left": (20, 26), "mouse_right": (20, 26), "mouse_middle": (20, 26), "mouse_wheel": (30, 26), "needle": (16, 12), "close": (28, 28), "nobody": (64, 64), "ribbon": (72, 30, 16, 8, 20, 12),
 }
 TAFEL, FELD, RAND, SCHRIFT, BLAU, TINTE = (ink(c) for c in ("#2b1f17", "#1c140e", "#8f6a49", "#f4ead6", "#2f57a2", "#1b100b"))
 RUND, BRETT, KNIFF, SEILRAND = ink("#7f5434"), ink("#c99d66"), ink("#0f1730"), ink("#2a180d")  # KNIFF: Umriss von Tuch
@@ -272,10 +272,11 @@ def banner(b):
 
 
 def ornament(b):
-    bei = np.s_[:, :]; y = b.Y - 14 - 0.8 * np.sin(b.X / 31) - 0.4 * np.sin(b.X / 13 + 1); zotteln(b, 15, 14.6, 182, 10.5, 5.0, 48, 7, 1.7); zotteln(b, 505, 13.6, -3, 10.5, 5.0, 48, 7, 1.7); seil(b, bei, b.X - 260, y, 494, 7.0, -y / 3.5, 4.4)
-    for x, s in ((14.5, 1), (505.5, 1)): windung(b, x - 1.2, 19.4, x + 1.2, 8.4, 3.0, 0, 2.0, 1.5)
-    for x, s in ((146, 1), (374, -1)): windung(b, x - 8.5 * s, 9.0, x + 3 * s, 19.8, 7.0, 0, 4.0); windung(b, x - 2.0 * s, 8.4, x + 9 * s, 18.4, 7.0, 0, 4.0); windung(b, x - 6.0 * s, 20.6, x + 6.5 * s, 7.4, 7.2, 0.8 * s, 4.2)
-    X, Y = b.X - 260, b.Y - 14; q = np.hypot(X, Y); w = np.arctan2(Y, X); rand = 12.5 + 0.25 * np.sin(3 * w + 1) + 0.18 * np.sin(7 * w); d = b.d = q - rand; b.auf(np.hypot(X - 0.8, Y - 1.4) - 12.8, TINTE, 0.5, 9, nur=True); b.auf(d - 0.95, TINTE); b.auf(d, RUND); fase(b, d, 1.7, 1.6, -2.0); holz = ink("#c08f58"); i = d + 1.9; b.auf(i - 0.4, S(RUND, -3.2)); b.auf(i, holz)
+    """Zierseil unter dem Schriftzug, so breit wie er (MainMenu.LETTERING): in der Mitte eine Sonne, dazwischen zwei Knoten."""
+    bei = np.s_[:, :]; m = b.b / 2; y = b.Y - 14 - 0.8 * np.sin(b.X / 31) - 0.4 * np.sin(b.X / 13 + 1); zotteln(b, 15, 14.6, 182, 10.5, 5.0, 48, 7, 1.7); zotteln(b, b.b - 15, 13.6, -3, 10.5, 5.0, 48, 7, 1.7); seil(b, bei, b.X - m, y, b.b - 26, 7.0, -y / 3.5, 4.4)
+    for x, s in ((14.5, 1), (b.b - 14.5, 1)): windung(b, x - 1.2, 19.4, x + 1.2, 8.4, 3.0, 0, 2.0, 1.5)
+    for x, s in ((b.b * 0.27, 1), (b.b * 0.73, -1)): windung(b, x - 8.5 * s, 9.0, x + 3 * s, 19.8, 7.0, 0, 4.0); windung(b, x - 2.0 * s, 8.4, x + 9 * s, 18.4, 7.0, 0, 4.0); windung(b, x - 6.0 * s, 20.6, x + 6.5 * s, 7.4, 7.2, 0.8 * s, 4.2)
+    X, Y = b.X - m, b.Y - 14; q = np.hypot(X, Y); w = np.arctan2(Y, X); rand = 12.5 + 0.25 * np.sin(3 * w + 1) + 0.18 * np.sin(7 * w); d = b.d = q - rand; b.auf(np.hypot(X - 0.8, Y - 1.4) - 12.8, TINTE, 0.5, 9, nur=True); b.auf(d - 0.95, TINTE); b.auf(d, RUND); fase(b, d, 1.7, 1.6, -2.0); holz = ink("#c08f58"); i = d + 1.9; b.auf(i - 0.4, S(RUND, -3.2)); b.auf(i, holz)
     b.ton(np.clip(0.5 - (np.abs(np.hypot(X + 0.5, Y - 0.4) - 9.2 + 0.2 * np.sin(4 * w)) - 0.22) * K, 0, 1) * (i < 0), -1.3); fase(b, i, 0.8, -1.6, 1.2)
     p = (w / (2 * np.pi) * 8 + 0.25) % 1 - 0.5; strahl = np.maximum(np.abs(p) * 2 * np.pi / 8 * q - np.interp(q, [5.4, 9.3], [1.6, 0.35]), np.maximum(5.4 - q, q - 9.3)); sonne = np.minimum(q - 4.2, strahl); b.auf(sonne - 0.7, ink("#5b3418")); b.auf(sonne, ink("#ffd76a")); b.ton((sonne < 0) * step(X * SUN[0] + Y * SUN[1], -1.2, -0.6) * -1 + (sonne < 0), -1.6)
 
@@ -395,15 +396,20 @@ def points():
     return _studio([(w.engrave(stein, linie, 0.12, 0.045), w.mit(w.STEIN_GRAU, second=w.Material(["#5a2a08", "#b8700f", "#ffc23c", "#ffe38a", "#fff8d8"]).labs, where=lambda p: w.stufe(0.088 - linie(p[:, 0], p[:, 1]), -0.012, 0.012) * (p[:, 2] > 0)))])
 
 
-def energy():
-    blitz = w.plate([(0.24, 1.04), (-0.66, -0.16), (-0.12, -0.12), (-0.34, -1.04), (0.68, 0.24), (0.12, 0.20), (0.66, 1.04)], 0.40, 0.15)
-    return _studio([(blitz, w.Material(["#0c1c58", "#1f4cb4", "#3f86f0", "#a4d6ff", "#f6fdff"], gloss=0.3, tight=16, edge=0.8, glow=0.25))])
+def blitz():
+    return [(w.plate([(0.24, 1.04), (-0.66, -0.16), (-0.12, -0.12), (-0.34, -1.04), (0.68, 0.24), (0.12, 0.20), (0.66, 1.04)], 0.40, 0.15), w.Material(["#0c1c58", "#1f4cb4", "#3f86f0", "#a4d6ff", "#f6fdff"], gloss=0.3, tight=16, edge=0.8, glow=0.25))]
 
 
-def heart():
+def energy(): return _studio(blitz())
+
+
+def herz():
     """Prall und glatt wie aus Holz geschnitzt, nicht geschliffen wie ein Edelstein. Die Kerbe endet oben: Bis zur Spitze durchgezogen wird ein Pfirsich daraus."""
     s = np.linspace(0, 1, 9); halb = lambda k: w.melt(0.30, *[w.ball((k * (0.46 - 0.44 * a ** 1.4), 0.42 - 1.18 * a, 0), 0.08 + 0.42 * np.cos(a * np.pi / 2)) for a in s]); herz = w.melt(0.16, halb(-1), halb(1), w.ball((0, -0.10, 0.02), 0.47))
-    return _studio([(lambda p: herz(p * w._vec3((1, 1, 1.5))) * 0.62, w.Material(["#3c0610", "#8e1622", "#d5302c", "#f27a62", "#fff0e2"], gloss=0.5, tight=16, edge=0.6))])
+    return [(lambda p: herz(p * w._vec3((1, 1, 1.5))) * 0.62, w.Material(["#3c0610", "#8e1622", "#d5302c", "#f27a62", "#fff0e2"], gloss=0.5, tight=16, edge=0.6))]
+
+
+def heart(): return _studio(herz())
 
 
 def shield():
@@ -463,8 +469,27 @@ def close(b):
     windung(b, 10.2, 14.6, 17.8, 13.4, 3.1, 0.3, 2.0, 1.8); windung(b, 13.4, 10.0, 14.6, 18.0, 3.3, -0.3, 2.0, 1.8)
 
 
+def nobody(b):
+    """Leerer Speicherplatz: Kopf und Schultern einer Figur, in das dunkle Feld geschnitzt wie ein Fach, in dem noch niemand sitzt."""
+    kopf = vieleck(b, [(16.5, 11), (20.5, 6), (43, 5.4), (47.4, 10), (47.8, 33), (43.5, 40.5), (32, 43), (21, 41), (16.8, 34.5)], 2.0)
+    rumpf = vieleck(b, [(5, 57), (6.4, 48), (12, 42.4), (21, 38.5), (43, 38), (52, 41.6), (57.4, 47.4), (59, 57), (46, 60.2), (32, 61), (18, 60.4)], 1.6); d = np.minimum(kopf, rumpf)
+    b.auf(np.roll(d, (round(0.9 * K), round(0.7 * K)), (0, 1)) - 0.5, ink("#7a5738"), 0.8, 2); b.auf(d - 0.7, TINTE); b.auf(d, ink("#3b2d21")); b.d = d
+    for dx, dy, k in ((1.2, 1.5, -1.6), (2.6, 3.2, -0.9)): b.ton(np.clip(0.5 + np.roll(d, (round(dy * K), round(dx * K)), (0, 1)) * K / 3, 0, 1) * (d < 0), k)
+    b.ton((rumpf < 0) * step(kopf, -0.3, 0.3) * np.clip(1 - kopf / 5.0, 0, 1), -1.7)  # der Kopf wirft seinen Schatten auf die Schultern
+
+
+def ribbon(b):
+    """Fähnchen an einer Kachel („Empfohlen“): ein Tuchstreifen, links um ihren Rand geschlagen, rechts eingeschnitten. Derselbe Stoff wie das Tuch über den Fenstern."""
+    b.achsen = (1,); r = b.b; falz = vieleck(b, [(2.2, 19), (8.8, 19), (8.4, 27.0)]); b.auf(falz - 0.95, KNIFF); b.auf(falz, S(BLAU, -3.4))
+    pts = [(2.0, 2.6), (9, 1.9), (16, 2.1), (r - 20, 2.1), (r - 11, 1.8), (r - 2.4, 2.5), (r - 8.8, 12.2), (r - 2.9, 21.7), (r - 11, 22.4), (r - 20, 22.0), (16, 22.0), (9, 22.3), (1.8, 21.5)]
+    d = vieleck(b, pts); b.auf(vieleck(b, pts, 0, 0.6, 1.7), TINTE, 0.55, 10); b.auf(d - 0.95, KNIFF); b.auf(d, BLAU); b.d = d
+    for y, k in ((4.7, 1), (19.5, -1)): b.auf(np.abs(b.Y - y) - 0.95, S(BLAU, -2.4), nur=True); b.auf(np.abs(b.Y - y) - 0.5, SCHRIFT, nur=True)
+    for x, y0, y1, w, n, k in ((5.2, 22, 7, 3.2, -3, 1.0), (11.8, 2, 12, 2.4, 4, 0.7), (r - 13.5, 22, 9, 3.0, 3, 0.9), (r - 9.2, 2, 11, 2.2, -4, 0.7)): falte(b, x, y0, y1, w, n, k)
+    fase(b, d, 0.7, 1.6, -1.6)
+
+
 MALER = {f.__name__: f for f in (frame, head, board, board_hover, board_pressed, board_disabled, board_chosen, field, field_hover, field_chosen, field_done, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
-                                    panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle, close)}
+                                    panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle, close, nobody, ribbon)}
 
 
 def kontrast(name, bild):
@@ -477,7 +502,7 @@ def malen(ordner, namen=()):
     for name in namen or [*MALER, *ZEICHEN]:
         if name in ZEICHEN: bild = ZEICHEN[name]()
         else: b = Blatt(name); MALER[name](b); bild = b.strecken().bild()
-        if name.startswith(("frame", "head", "board", "field", "banner", "panel", "key", "warning")): k = kontrast(name, bild); assert k >= 4.5, f"{name}: Schrift nur {k:.1f} : 1"; print(f"Schrift {k:.1f} : 1", end="  ")
+        if name.startswith(("frame", "head", "board", "field", "banner", "panel", "key", "warning", "ribbon")): k = kontrast(name, bild); assert k >= 4.5, f"{name}: Schrift nur {k:.1f} : 1"; print(f"Schrift {k:.1f} : 1", end="  ")
         bild.save(os.path.join(ordner, name + ".png"), optimize=True); print(name)
         if name == "thumb": bild.transpose(Image.Transpose.TRANSPOSE).save(os.path.join(ordner, "thumb_wide.png"), optimize=True)  # für waagerechte Rollbalken, Licht von oben
 

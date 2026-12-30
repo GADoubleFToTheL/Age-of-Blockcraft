@@ -9,6 +9,11 @@ msgstr ""
 msgid "Leicht"
 msgstr "Easy"
 
+#. Satz · höchstens 30 Zeichen
+#. data/difficulties.json: easy.brief
+msgid "Greift spät und mit wenigen an"
+msgstr "Late, small attacks"
+
 #. Satz
 #. data/difficulties.json: easy.description
 msgid "Kein Angriff in den ersten {attack} Minuten, danach seltener und mit weniger Soldaten. Die Bronzezeit erreicht der Gegner frühestens nach {bronze} Minuten."
@@ -20,6 +25,11 @@ msgstr "No attacks for the first {attack} minutes, then fewer and smaller ones. 
 msgid "Mittel"
 msgstr "Medium"
 
+#. Satz · höchstens 30 Zeichen
+#. data/difficulties.json: medium.brief
+msgid "Lässt dir etwas Zeit"
+msgstr "Gives you some time"
+
 #. Satz
 #. data/difficulties.json: medium.description
 msgid "Kein Angriff in den ersten {attack} Minuten. Für den ersten reichen ein paar Soldaten, später brauchst du mehr. Die Bronzezeit erreicht der Gegner frühestens nach {bronze} Minuten."
@@ -30,6 +40,11 @@ msgstr "No attacks for the first {attack} minutes. A few soldiers can handle the
 msgid "Schwer"
 msgstr "Hard"
 
+#. Satz · höchstens 30 Zeichen
+#. data/difficulties.json: hard.brief
+msgid "Greift früh und mit vielen an"
+msgstr "Early, large attacks"
+
 #. Satz
 #. data/difficulties.json: hard.description
 msgid "Kein Angriff in den ersten {attack} Minuten, danach in größeren Trupps. Bilde früh Soldaten aus. Die Bronzezeit erreicht der Gegner frühestens nach {bronze} Minuten."
@@ -39,6 +54,11 @@ msgstr "No attacks for the first {attack} minutes, then bigger ones. Train soldi
 #. data/modes.json: fast.name
 msgid "Schnell"
 msgstr "Quick"
+
+#. Satz · höchstens 36 Zeichen
+#. data/modes.json: fast.brief
+msgid "Doppeltes Tempo\nZiel: die Bronzezeit"
+msgstr "Double speed\nGoal: the Bronze Age"
 
 #. Satz
 #. data/modes.json: fast.description
@@ -55,6 +75,11 @@ msgstr "Goal: Be the first to reach the Bronze Age, or destroy the enemy’s mai
 msgid "Normal"
 msgstr "Normal"
 
+#. Satz · höchstens 36 Zeichen
+#. data/modes.json: normal.brief
+msgid "Normales Tempo\nZiel: das Hauptlager"
+msgstr "Normal speed\nGoal: the storehouse"
+
 #. Satz
 #. data/modes.json: normal.description
 msgid "Normales Tempo. Gewonnen hast du, wenn das Hauptlager des Gegners zerstört ist oder dein Großes Portal fünf Minuten steht."
@@ -69,6 +94,11 @@ msgstr "Goal: Destroy the enemy’s main storehouse, guarded by their chief. Or 
 #. data/modes.json: long.name
 msgid "Lang"
 msgstr "Long"
+
+#. Satz · höchstens 36 Zeichen
+#. data/modes.json: long.brief
+msgid "Ruhiges Tempo\nZiel: das ganze Dorf"
+msgstr "Relaxed pace\nGoal: the whole village"
 
 #. Satz
 #. data/modes.json: long.description
@@ -85,6 +115,11 @@ msgstr "Goal: Destroy all enemy buildings, guarded by the enemy chief. Or build 
 msgid "Endlose Welt"
 msgstr "Endless World"
 
+#. Satz · höchstens 36 Zeichen
+#. data/modes.json: endless.brief
+msgid "Kein Spielende\nmit Gegner"
+msgstr "No end\nWith an enemy"
+
 #. Satz
 #. data/modes.json: endless.description
 msgid "Kein Sieg, keine Niederlage: Deine Welt läuft einfach weiter. Der Gegner ist da und greift an."
@@ -99,6 +134,11 @@ msgstr "Endless World: The game never ends."
 #. data/modes.json: endless_peaceful.name
 msgid "Endlose Welt, friedlich"
 msgstr "Endless World, Peaceful"
+
+#. Satz · höchstens 36 Zeichen
+#. data/modes.json: endless_peaceful.brief
+msgid "Kein Spielende\nohne Gegner"
+msgstr "No end\nNo enemy"
 
 #. Satz
 #. data/modes.json: endless_peaceful.description
@@ -302,6 +342,7 @@ msgstr "{release_mouse}: keep playing"
 #. scripts/ui/end_window.gd: _ready
 #. scripts/ui/main_menu.gd: _show_home
 #. scripts/ui/main_menu.gd: _show_slots
+#. scripts/ui/main_menu.gd: _add_card
 #. scripts/ui/overwrite_window.gd: _build
 #. scripts/ui/pause_menu.gd: _ready
 msgid "Weiterspielen"
@@ -399,16 +440,6 @@ msgstr "That didn’t work. Restart your PC and try again."
 msgid "Auf dem Platz hat sich gerade etwas geändert. Oben steht, was jetzt da ist."
 msgstr "This slot just changed. The list above shows what’s there now."
 
-#. Satz
-#. scripts/ui/main_menu.gd: slot_text
-msgid "Platz %d – leer"
-msgstr "Slot %d – empty"
-
-#. Satz
-#. scripts/ui/main_menu.gd: slot_text
-msgid "Platz %d – %s"
-msgstr "Slot %d – %s"
-
 #. Wort
 #. scripts/ui/main_menu.gd: _incomplete
 msgid " · unvollständig"
@@ -418,16 +449,6 @@ msgstr " · incomplete"
 #. scripts/ui/main_menu.gd: save_text
 msgid "nicht ladbar: %s"
 msgstr "can’t be loaded: %s"
-
-#. Wort
-#. scripts/ui/main_menu.gd: save_text
-msgid " · Gegner: %s"
-msgstr " · Difficulty: %s"
-
-#. Satz
-#. scripts/ui/main_menu.gd: save_text
-msgid " · %s, Stufe %d"
-msgstr " · %s, Level %d"
 
 #. Satz
 #. scripts/ui/main_menu.gd: displaced_text
@@ -442,6 +463,7 @@ msgstr "Earlier save – %s"
 #. Knopf
 #. scripts/ui/main_menu.gd: _show_home
 #. scripts/ui/main_menu.gd: _show_slots
+#. scripts/ui/main_menu.gd: _add_card
 msgid "Neues Spiel"
 msgstr "New Game"
 
@@ -508,53 +530,55 @@ msgstr "All three slots are in use. Choose one for your new game."
 
 #. Wort
 #. scripts/ui/main_menu.gd: _open_page
-msgid "{release_mouse}: zurück"
-msgstr "{release_mouse}: back"
-
-#. Knopf
-#. scripts/ui/main_menu.gd: _show_slots
-msgid "Vorigen Stand laden"
-msgstr "Load Earlier Save"
-
-#. Knopf
-#. scripts/ui/main_menu.gd: _show_slots
-msgid "Voriges Spiel laden"
-msgstr "Load Previous Game"
-
-#. Knopf
-#. scripts/ui/main_menu.gd: _show_slots
-msgid "Löschen"
-msgstr "Delete"
+#. scripts/ui/window_frame.gd: show_help
+msgid "Zurück"
+msgstr "Back"
 
 #. Satz
-#. scripts/ui/main_menu.gd: _lines_of
-msgid "Platz %d – %s. %s:"
-msgstr "Slot %d – %s. %s:"
-
-#. Satz
-#. scripts/ui/main_menu.gd: _lines_of
+#. scripts/ui/main_menu.gd: _add_card
 msgid "Der letzte Spielstand ist beschädigt oder fehlt"
 msgstr "The latest saved game is damaged or missing"
 
 #. Satz
-#. scripts/ui/main_menu.gd: _lines_of
+#. scripts/ui/main_menu.gd: _add_card
 msgid "Der letzte Spielstand ist nicht ladbar: %s"
 msgstr "The latest saved game can’t be loaded: %s"
 
 #. Satz
-#. scripts/ui/main_menu.gd: _lines_of
+#. scripts/ui/main_menu.gd: _add_card
 msgid "Er steht nicht mehr hier, sobald du den vorigen lädst"
 msgstr "It won’t be listed here once you load the earlier one"
 
 #. Satz
-#. scripts/ui/main_menu.gd: _lines_of
+#. scripts/ui/main_menu.gd: _add_card
 msgid "Der vorige ist noch da"
 msgstr "The earlier one is still here"
 
-#. Satz
-#. scripts/ui/main_menu.gd: _lines_of
-msgid "Platz %d, voriges Spiel – %s"
-msgstr "Slot %d, previous game – %s"
+#. Wort
+#. scripts/ui/main_menu.gd: _add_card
+#. scripts/ui/overwrite_window.gd: _build
+msgid "Platz %d"
+msgstr "Slot %d"
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _add_card
+msgid "Löschen"
+msgstr "Delete"
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _add_card
+msgid "Vorigen Stand laden"
+msgstr "Load Earlier Save"
+
+#. Wort
+#. scripts/ui/main_menu.gd: _add_card
+msgid "Voriges Spiel"
+msgstr "Previous game"
+
+#. Knopf
+#. scripts/ui/main_menu.gd: _add_card
+msgid "Voriges Spiel laden"
+msgstr "Load Previous Game"
 
 #. Titel
 #. scripts/ui/main_menu.gd: _show_delete
@@ -563,23 +587,29 @@ msgstr "Delete Slot %d?"
 
 #. Satz
 #. scripts/ui/main_menu.gd: _show_delete
-msgid "Danach ist der Platz leer. Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen,\ndas Spiel zeigt sie nur nicht mehr."
-msgstr "This will empty the slot. Just in case, the files stay in your saved games folder,\nbut the game won’t show them anymore."
+msgid "Danach ist der Platz leer. Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen, das Spiel zeigt sie nur nicht mehr."
+msgstr "This will empty the slot. Just in case, the files stay in your saved games folder, but the game won’t show them anymore."
 
-#. Knopf
-#. scripts/ui/main_menu.gd: _show_delete
-msgid "Nein, behalten"
-msgstr "No, Keep It"
-
-#. Knopf
+#. Wort
 #. scripts/ui/main_menu.gd: _show_delete
 msgid "Ja, löschen"
 msgstr "Yes, Delete"
+
+#. Wort
+#. scripts/ui/main_menu.gd: _show_delete
+msgid "Nein, behalten"
+msgstr "No, Keep It"
 
 #. Satz
 #. scripts/ui/main_menu.gd: _delete
 msgid "Platz %d ist jetzt leer."
 msgstr "Slot %d is now empty."
+
+#. Wort
+#. scripts/ui/main_menu.gd: _say
+#. scripts/ui/window_frame.gd: ask
+msgid "{release_mouse}: zurück"
+msgstr "{release_mouse}: back"
 
 #. Titel
 #. scripts/ui/main_menu.gd: _show_modes
@@ -608,8 +638,8 @@ msgstr "Same number, same world. Leave blank for a new one."
 
 #. Satz
 #. scripts/ui/main_menu.gd: _add_displaced
-msgid "Achtung: Auf einen Platz passen nur zwei Spiele. Sobald das neue gespeichert ist, verschwindet aus deiner Liste:\n%s"
-msgstr "Warning: A slot only holds two games. Once the new one is saved, this will disappear from your list:\n%s"
+msgid "Achtung: Auf einen Platz passen nur zwei Spiele. Sobald das neue gespeichert ist, verschwindet aus deiner Liste:"
+msgstr "Warning: A slot only holds two games. Once the new one is saved, this will disappear from your list:"
 
 #. Satz
 #. scripts/ui/main_menu.gd: _add_displaced
@@ -628,8 +658,13 @@ msgstr "New game in Slot %d, “%s” mode – choose a difficulty"
 
 #. Satz
 #. scripts/ui/main_menu.gd: _show_difficulties
-msgid "Er ändert nur den Gegner, nicht dein eigenes Dorf. Umstellen kannst du ihn auch später im Menü (Esc)."
-msgstr "This only affects the enemy, not your own village. You can change it later in the menu (Esc)."
+msgid "Er ändert nur den Gegner, nicht dein eigenes Dorf. Umstellen kannst du ihn auch später im Menü ({release_mouse})."
+msgstr "This only affects the enemy, not your own village. You can change it later in the menu ({release_mouse})."
+
+#. Wort
+#. scripts/ui/main_menu.gd: _add_choices
+msgid "Empfohlen"
+msgstr "Recommended"
 
 #. Titel
 #. scripts/ui/main_menu.gd: _show_classes
@@ -673,27 +708,27 @@ msgstr "An even newer saved game just showed up in your slot.\nThe game may stil
 msgid "Auf deinem Platz liegt inzwischen ein anderer Spielstand.\nVielleicht läuft das Spiel noch in einem zweiten Fenster."
 msgstr "Your slot now holds a different saved game.\nThe game may still be running in another window."
 
-#. Satz
+#. Wort
 #. scripts/ui/overwrite_window.gd: _build
-msgid "Dieses Spiel – %s"
-msgstr "This game – %s"
+msgid "Dieses Spiel"
+msgstr "This game"
 
 #. Satz
 #. scripts/ui/overwrite_window.gd: _build
-msgid "Auf einen Platz passen nur zwei Spiele. Überschreibst du, verschwindet aus deiner Liste:\n%s"
-msgstr "A slot only holds two games. Overwriting will remove this from your list:\n%s"
+msgid "Auf einen Platz passen nur zwei Spiele. Überschreibst du, verschwindet aus deiner Liste:"
+msgstr "A slot only holds two games. Overwriting will remove this from your list:"
 
 #. Knopf
 #. scripts/ui/overwrite_window.gd: _build
 msgid "Überschreiben"
 msgstr "Overwrite"
 
-#. Knopf
+#. Wort
 #. scripts/ui/overwrite_window.gd: _build
 msgid "Ohne Speichern gehen"
 msgstr "Leave Without Saving"
 
-#. Knopf
+#. Wort
 #. scripts/ui/overwrite_window.gd: _build
 msgid "Nicht speichern"
 msgstr "Don’t Save"
@@ -727,6 +762,27 @@ msgstr "This game isn’t being saved"
 #. scripts/ui/pause_menu.gd: _show_difficulty
 msgid "Schwierigkeitsgrad: %s"
 msgstr "Difficulty: %s"
+
+#. Wort
+#. scripts/ui/save_card.gd: facts
+msgid "Gegner: %s"
+msgstr "Difficulty: %s"
+
+#. Wort
+#. scripts/ui/save_card.gd: facts
+#. scripts/world/world.gd: _summary
+msgid "%s, Stufe %d"
+msgstr "%s, Level %d"
+
+#. Wort
+#. scripts/ui/save_card.gd: add_save
+msgid "Leer"
+msgstr "Empty"
+
+#. Wort
+#. scripts/ui/save_card.gd: add_save
+msgid "Nicht ladbar"
+msgstr "Can’t be loaded"
 
 #. Wort
 #. scripts/ui/settings_window.gd: oben
@@ -1042,11 +1098,6 @@ msgstr "%d waiting for room"
 #. scripts/ui/window_frame.gd: _init
 msgid "Schließen"
 msgstr "Close"
-
-#. Wort
-#. scripts/ui/window_frame.gd: show_help
-msgid "Zurück"
-msgstr "Back"
 
 #. Satz
 #. scripts/world/benchmark.gd: _ready
@@ -1366,11 +1417,6 @@ msgstr "Enemies Defeated"
 msgid "Abgebaute Blöcke"
 msgstr "Blocks Gathered"
 
-#. Wort
-#. scripts/world/world.gd: _summary
-msgid "%s, Stufe %d"
-msgstr "%s, Level %d"
-
 #. Wort · keine Klasse
 #. scripts/world/world.gd: _summary
 msgid "keine"
@@ -1516,6 +1562,11 @@ msgstr "The %s held their Great Portal for five minutes."
 msgid "Magier"
 msgstr "Mage"
 
+#. Satz · höchstens 32 Zeichen
+#. data/classes.json: classes.mage.brief
+msgid "Feuer und Frost\naus der Ferne"
+msgstr "Fire and frost\nfrom afar"
+
 #. Satz
 #. data/classes.json: classes.mage.description
 msgid "Kämpft aus der Ferne mit Feuer und Frost. Seine Energie lädt schneller, dafür hält er wenig aus."
@@ -1625,6 +1676,11 @@ msgstr "50 more energy, and it recharges 30% faster."
 #. data/classes.json: classes.healer.name
 msgid "Heiler"
 msgstr "Healer"
+
+#. Satz · höchstens 32 Zeichen
+#. data/classes.json: classes.healer.brief
+msgid "Heilt und stärkt\ndas Dorf"
+msgstr "Heals and helps\nthe village"
 
 #. Satz
 #. data/classes.json: classes.healer.description
@@ -1737,6 +1793,11 @@ msgstr "Your energy recharges 50% faster."
 msgid "Krieger"
 msgstr "Warrior"
 
+#. Satz · höchstens 32 Zeichen
+#. data/classes.json: classes.warrior.brief
+msgid "Hält viel aus und\nschlägt rundum"
+msgstr "Tough, and hits\nall around"
+
 #. Satz
 #. data/classes.json: classes.warrior.description
 msgid "Hält viel aus und schlägt rundum zu. Treffer geben ihm Energie. Macht eigene Soldaten stärker."
@@ -1847,6 +1908,11 @@ msgstr "Your energy recharges twice as fast, and you have 24 more health."
 msgid "Baumeister"
 msgstr "Builder"
 
+#. Satz · höchstens 32 Zeichen
+#. data/classes.json: classes.builder.brief
+msgid "Baut doppelt\nso schnell"
+msgstr "Builds twice\nas fast"
+
 #. Satz
 #. data/classes.json: classes.builder.description
 msgid "Baut doppelt so schnell und sprengt Gestein ins Inventar. Treibt seine Leute an. Abbauen gibt ihm Energie."
@@ -1951,6 +2017,11 @@ msgstr "Hidden Reserves"
 #. data/classes.json: classes.archer.name
 msgid "Schütze"
 msgstr "Marksman"
+
+#. Satz · höchstens 32 Zeichen
+#. data/classes.json: classes.archer.brief
+msgid "Schießt weit und\nweicht aus"
+msgstr "Shoots far and\ndodges"
 
 #. Satz
 #. data/classes.json: classes.archer.description

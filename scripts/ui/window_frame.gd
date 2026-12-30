@@ -6,6 +6,7 @@ extends PanelContainer
 ## show_tabs, Leben oder Punkte rechts in head. Kreuz und „Zurück“ tun, was Esc tut: Das Fenster muss nur auf „release_mouse“ hören.
 ## Er muss der erste PanelContainer im Fenster sein: Daran erkennt ihn der Kasten „Nächster Schritt“ (GuideCard).
 
+const GROUND := Color("#2b1f17")  ## die Fläche im Rahmen (assets/ui/frame.png)
 const TEXT := Color("f4ead6")
 const QUIET := Color("c9b79c")  ## Erklärung; nie auf dem Tuch
 const MISSING := Color("ffb060")  ## fehlt oder Warnung, immer mit Worten; nie auf dem Tuch oder einem hellen Brett
@@ -157,6 +158,19 @@ func show_help(text: String, leave: String = "Zurück") -> void:
 	back.text = leave
 	back.visible = not leave.is_empty()
 	_foot_row.show()
+
+
+## Eine Frage, die sich nicht zurücknehmen lässt: ganz rechts in Blau die sichere Antwort no, sie tut dasselbe wie Esc, links daneben dunkel
+## und in Warnfarbe yes. Ergebnis: der Knopf für yes.
+func ask(yes: String, no: String, help: String = "{release_mouse}: zurück") -> Button:
+	show_help(help, no)
+	back.theme_type_variation = &"BlueButton"
+	var button := Button.new()
+	button.text = yes
+	button.theme_type_variation = &"DangerButton"
+	button.custom_minimum_size.x = BACK
+	actions.add_child(button)
+	return button
 
 
 ## Reiter stehen immer links im Tuch, anstelle des Titels. names: Kennung -> Aufschrift; choose(Kennung) kommt beim Klick auf einen anderen.

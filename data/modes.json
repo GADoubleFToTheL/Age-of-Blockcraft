@@ -2,6 +2,7 @@
 	"fast": {
 		"name": "Schnell",
 		"icon": "icons/modes/fast",
+		"brief": "Doppeltes Tempo\nZiel: die Bronzezeit",
 		"description": "Kurze Partie: Bauen, Ausbilden und Forschen gehen doppelt so schnell, der Gegner greift früher an. Gewonnen hast du, wenn du vor ihm die Bronzezeit erreichst oder sein Hauptlager zerstört ist.",
 		"goal": "age",
 		"goal_age": 2,
@@ -21,6 +22,8 @@
 	"normal": {
 		"name": "Normal",
 		"icon": "icons/modes/normal",
+		"recommended": true,
+		"brief": "Normales Tempo\nZiel: das Hauptlager",
 		"description": "Normales Tempo. Gewonnen hast du, wenn das Hauptlager des Gegners zerstört ist oder dein Großes Portal fünf Minuten steht.",
 		"goal": "main_building",
 		"goal_text": "Ziel: Zerstöre das Hauptlager des Gegners. Sein Anführer bewacht es. Oder halte später das Große Portal fünf Minuten.",
@@ -29,6 +32,7 @@
 	"long": {
 		"name": "Lang",
 		"icon": "icons/modes/long",
+		"brief": "Ruhiges Tempo\nZiel: das ganze Dorf",
 		"description": "Lange Partie: Bauen, Ausbilden und Forschen dauern länger, der Gegner lässt dir mehr Zeit. Gewonnen hast du, wenn alle seine Gebäude zerstört sind oder dein Großes Portal fünf Minuten steht.",
 		"goal": "all_buildings",
 		"goal_text": "Ziel: Zerstöre alle Gebäude des Gegners. Sein Anführer bewacht sie. Oder halte später das Große Portal fünf Minuten.",
@@ -44,6 +48,7 @@
 	"endless": {
 		"name": "Endlose Welt",
 		"icon": "icons/modes/endless",
+		"brief": "Kein Spielende\nmit Gegner",
 		"description": "Kein Sieg, keine Niederlage: Deine Welt läuft einfach weiter. Der Gegner ist da und greift an.",
 		"goal": "none",
 		"goal_text": "Endlose Welt: Es gibt kein Spielende.",
@@ -52,6 +57,7 @@
 	"endless_peaceful": {
 		"name": "Endlose Welt, friedlich",
 		"icon": "icons/modes/endless_peaceful",
+		"brief": "Kein Spielende\nohne Gegner",
 		"description": "Kein Gegner, kein Spielende: in Ruhe bauen, forschen und ausprobieren.",
 		"goal": "none",
 		"goal_text": "Friedliche Welt: kein Gegner, kein Spielende.",

@@ -11,6 +11,7 @@
 		"mage": {
 			"name": "Magier",
 			"icon": "icons/classes/mage",
+			"brief": "Feuer und Frost\naus der Ferne",
 			"description": "Kämpft aus der Ferne mit Feuer und Frost. Seine Energie lädt schneller, dafür hält er wenig aus.",
 			"model": "mage",
 			"effects": [
@@ -131,6 +132,7 @@
 		"healer": {
 			"name": "Heiler",
 			"icon": "icons/classes/healer",
+			"brief": "Heilt und stärkt\ndas Dorf",
 			"description": "Heilt sich, seine Leute und Gebäude und lässt das Dorf schneller arbeiten. Erholt sich dreimal so schnell.",
 			"model": "healer",
 			"effects": [
@@ -255,6 +257,7 @@
 		"warrior": {
 			"name": "Krieger",
 			"icon": "icons/classes/warrior",
+			"brief": "Hält viel aus und\nschlägt rundum",
 			"description": "Hält viel aus und schlägt rundum zu. Treffer geben ihm Energie. Macht eigene Soldaten stärker.",
 			"model": "warrior",
 			"combat": true,
@@ -382,6 +385,7 @@
 		"builder": {
 			"name": "Baumeister",
 			"icon": "icons/classes/builder",
+			"brief": "Baut doppelt\nso schnell",
 			"description": "Baut doppelt so schnell und sprengt Gestein ins Inventar. Treibt seine Leute an. Abbauen gibt ihm Energie.",
 			"model": "builder",
 			"effects": [
@@ -503,6 +507,7 @@
 		"archer": {
 			"name": "Schütze",
 			"icon": "icons/classes/archer",
+			"brief": "Schießt weit und\nweicht aus",
 			"description": "Macht mit Bogen und Schusswaffen mehr Schaden und weicht aus. Startet mit Bogen und Pfeilen.",
 			"start_items": { "bow": 1, "arrow": 32 },
 			"weapon": "bow",

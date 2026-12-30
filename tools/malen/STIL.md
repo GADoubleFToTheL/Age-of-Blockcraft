@@ -330,6 +330,12 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 - **Löschen** (`DangerButton`): dunkle Kachel, Schrift in Warnfarbe `#ff8f78`. Nie der helle oder blaue Knopf, der gehört der sicheren Antwort.
 - **Kacheln** (`PictureButton`) stehen da, wo viel zur Wahl steht, **Karten** (`ActionCard`: großes Bild, Satz, Preis, heller Knopf) da, wo es höchstens zwei Dinge gibt. Nie eine kleine Kachel in einem großen, leeren Fenster.
   Reihenfolge überall: was geht, dann wofür etwas fehlt, zuletzt das Gesperrte. Gesperrt = blasses Bild, Schloss **auf** dem Bild und ein Wort warum. Je Karte ist ein Knopf hell, sonst keiner. Zwischen Name und sichtbarem Rand bleibt Luft.
+- **Karte** (Spielstände): links das Bild, 64 Punkte, daneben leise der Platz, groß wer es ist, leise der Rest. Rechts die Knöpfe, alle gleich breit, der wichtigste blau und bei jeder Karte an derselben Stelle ganz rechts.
+  Ein leerer Platz zeigt eine ins Feld geschnitzte Figur (`nobody`), damit alle Karten denselben Aufbau haben.
+- **Bildkachel** (Modus, Schwierigkeitsgrad, Klasse): oben das Bild von Rand zu Rand, darunter der Name (17) und leise (14) ein oder zwei kurze Zeilen, alle Kacheln einer Reihe gleich lang. Der ganze Satz
+  steht in einem Feld unter der Reihe und gehört zu der Kachel mit dem hellen Rand.
+- **Fähnchen** (`ribbon`, „Empfohlen“): schmales Tuch über dem linken Rand der Kachel, die Spitze eingeschnitten. Höchstens eines je Reihe.
+- **Erste Seite:** Schriftzug, Zierseil und Knöpfe sind genau gleich breit (440 Punkte), sonst wirkt die Spalte schief.
 - **Häufige Fehler:** weiche Flecken auf dem Tuch (sieht aus wie Tarnmuster, lange ruhige Bahnen nehmen) · Schatten auf Blau mit der Farbtreppe für Holz (leuchtet, `ton()` rechnet Blau anders) ·
   Strähnen eines Seilendes aus einem einzigen Punkt (wird ein Fischschwanz) · Grate im Herz (wird ein Edelstein).
 

@@ -52,13 +52,13 @@ KEYS = {"^", "´", "N,"}  # Zeichen auf deutschen Tasten, für die es auf Englis
 
 # data/*.json: Feld -> Art. Ein Feld, das nach Text aussieht und hier fehlt, meldet --pruefen.
 FIELDS = {"name": "Name", "counted": "Name", "title": "Titel", "group": "Titel", "goal_text": "Satz", "description": "Satz", "text": "Satz", "calm_text": "Satz",
-	"hello": "Satz", "source": "Satz", "status": "Satz", "done": "Satz", "amount": "Satz", "lacks": "Satz", "site": "Satz", "ready": "Satz", "short": "Taste", "on": "Taste",
+	"hello": "Satz", "brief": "Satz", "source": "Satz", "status": "Satz", "done": "Satz", "amount": "Satz", "lacks": "Satz", "site": "Satz", "ready": "Satz", "short": "Taste", "on": "Taste",
 	"together": "Taste"}
 UNSEEN = re.compile(r"data/(daylight\.json: times|world\.json: land)\.")  # Namen nur für uns
 OWN_CONTEXT = {"controls"}  # diese Dateien haben alles für sich: „Ende“, „Punkt“, „Rollen“ sind dort Tasten
 TIGHT = {("controls", "short"), ("controls", "name"), ("buildings", "name"), ("buildings", "description"), ("units", "name"), ("units", "description"), ("techs", "name"),
-	("classes", "name"), ("ages", "name"), ("ages", "text"), ("milestones", "name"), ("milestones", "description"), ("guide", "name"), ("guide", "text"), ("modes", "name"),
-	("difficulties", "name"), ("items", "name"), ("settings", "name")}  # größte Länge = der längste deutsche Text an derselben Stelle: Der passt nachweislich
+	("classes", "name"), ("classes", "brief"), ("ages", "name"), ("ages", "text"), ("milestones", "name"), ("milestones", "description"), ("guide", "name"), ("guide", "text"), ("modes", "name"),
+	("modes", "brief"), ("difficulties", "name"), ("difficulties", "brief"), ("items", "name"), ("settings", "name")}  # größte Länge = der längste deutsche Text an derselben Stelle: Der passt nachweislich
 
 # scripts/**/*.gd: Was in diesen Aufrufen steht, sieht der Spieler nie.
 LOG_CALLS = {"note", "print", "printerr", "push_error", "push_warning", "assert"}

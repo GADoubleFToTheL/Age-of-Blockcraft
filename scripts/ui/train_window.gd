@@ -36,7 +36,7 @@ var _frame: WindowFrame
 var _state: Label  ## Leben oder Baufortschritt, rechts im Kopf
 var _about: Label
 var _repair: Label
-var _on_site: Label
+var _on_site := KeyText.new()
 var _cards: VBoxContainer  ## eine Karte je Einheit, wo es wenige gibt …
 var _grid: GridContainer  ## … sonst eine Kachel, darunter ein Feld für die Worte dazu
 var _words: PanelContainer
@@ -67,7 +67,8 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	var box: VBoxContainer = _frame.body
 	_about = _add_text(box)
 	_repair = _add_text(box)
-	_on_site = _add_text(box)
+	_on_site.wraps = true
+	box.add_child(_on_site)
 	_cards = VBoxContainer.new()
 	_cards.add_theme_constant_override("separation", int(GAP))
 	box.add_child(_cards)
@@ -270,12 +271,12 @@ func _refresh() -> void:
 			_switch.visible = use == "portal"
 			_switch_text.visible = _switch.visible
 		_on_site.visible = _from_map and ON_SITE.has(use)
-		_on_site.text = Controls.fill(GameData.say("%s geht nur vor Ort: Geh mit der Figur hin und drück {interact}.") % GameData.say(ON_SITE.get(use, "")))
+		_on_site.say(GameData.say("%s geht nur vor Ort: Geh mit der Figur hin und drück {interact}.") % GameData.say(ON_SITE.get(use, "")))
 		var problem: String = _building.demolish_problem()
 		var back: String = GameData.say("Du bekommst %s zurück.") % BuildMode.cost_text(_building.refund(), _items)
 		_asking = _asking and problem.is_empty() and _building.is_finished()
 		_demolish.text = "Bau abbrechen" if not _building.is_finished() else "Nein" if _asking else "Abreißen"
-		_demolish.theme_type_variation = &"TileButton" if _asking else &"DangerButton"
+		_demolish.theme_type_variation = &"BlueButton" if _asking else &"DangerButton"  # hell ist die Antwort, mit der nichts verloren geht
 		_demolish.disabled = not problem.is_empty()
 		_yes.visible = _asking
 		foot = back if not _building.is_finished() else GameData.say("Wirklich abreißen? %s") % back if _asking else foot if problem.is_empty() else problem

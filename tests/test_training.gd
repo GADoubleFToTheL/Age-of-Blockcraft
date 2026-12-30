@@ -215,7 +215,7 @@ func test_few_units_get_a_card_with_a_button(language: String, _test_parameters 
 		for i: int in 2:
 			await await_idle_frame()
 		assert_bool(window._yes.visible).is_true()
-		assert_that(window._demolish.get_global_rect()).is_equal(place)
+		assert_bool(window._demolish.get_global_rect().encloses(place)).is_true()  # „Nein“ liegt, wo eben noch „Abreißen“ stand
 		assert_vector(window._frame.size).override_failure_message("„%s“ ist zu lang" % window._frame.foot.text).is_equal(before)
 
 
