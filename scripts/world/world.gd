@@ -130,6 +130,10 @@ func _ready() -> void:
 	sky_map.name = "SkyMap"
 	add_child(sky_map)
 	sky_map.setup(_world_access)
+	var land_picture := LandPicture.new()
+	land_picture.name = "LandPicture"
+	add_child(land_picture)
+	land_picture.setup(generator)
 	_lights = Lights.new()
 	_lights.name = "Lights"
 	add_child(_lights)

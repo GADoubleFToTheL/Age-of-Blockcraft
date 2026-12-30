@@ -149,6 +149,10 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   es nachts heller als am Tag. Was ein Drehbuch mit `_tool` an `WorldAccess` vorbei gräbt, sieht `SkyMap` nicht: Dort bleibt es hell.
   Das Gelände wirft seine Schatten von beiden Seiten (`cast_shadow` in `world.gd`), sonst scheint die tiefe Abendsonne durch Stollenwände, die man nur von hinten sieht.
   Reicht ihr Strahl im Fels bis an den Rand der gezeichneten Welt, verdeckt sie dort nichts mehr. `Daylight._apply` blendet sie für die Figur dann ganz aus (`in_rock`).
+- **Land von oben:** `LandPicture` (`land_picture.gd`) malt ein Bild mit einem Punkt je Blocksäule: rot = hier liegt ein See, grün = Höhe des obersten
+  Blocks. Das rechnet ein eigener Faden, immer wenn die Kamera 32 Säulen weiter ist. `assets/land.gdshaderinc` macht daraus zusammen mit `SkyMap` die
+  Oberseite des Bodens (`ground_at`), also auch in Gruben. Daran findet das Wasser sein Ufer. Was jemand aufschüttet, steht nicht darin, und die Welt von früher
+  hat keins (`on_land_map` ist dann überall falsch).
 - **Ausgetretener Boden:** `WornGround` (`worn_ground.gd`) führt ein Bild mit einem Punkt je Blocksäule: wie ausgetreten es dort ist. `BlockLibrary.show_worn` gibt
   es den Shadern von Blöcken und Pflanzen. Das ist nur Farbe, kein Block ändert sich. Welches Bild eine Oberseite dort zeigt, nennt `"worn"` in
   `data/blocks.json`; ohne läuft sich dort nichts ab (Gebautes, Fels, Schnee). Die Ringe um die Häuser ergeben sich aus `all_buildings` (auch beim Gegner und in
@@ -389,7 +393,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Ein Block mit `"material"` in `data/blocks.json` bekommt diesen Shader aus `assets/blocks/` statt des gemeinsamen, `"height"` macht ihn niedriger. Glas
   (`glass.gdshader`) zeigt auf jeder Seite sein ganzes Bild und spiegelt schräg den Himmel.
   Wasser (`water.gdshader`): Der Grund scheint durch, je flacher der Blick, desto mehr Himmel spiegelt sich. Von oben und ab rund zehn Blöcken (`above`) zählt
-  die Tiefe fünffach, sonst sähe der See in der Karte aus wie nasser Boden. Die Farbe des Himmels setzt `Daylight` als `sky_top` und
+  die Tiefe achtfach, sonst sähe der See in der Karte aus wie nasser Boden. Der See ist überall gleich tief gebaut, am Ufer tut der Shader nur so, als wäre er
+  flach, und legt dort den Schaumsaum hin (`shore`, aus `LandPicture`). Die Farbe des Himmels setzt `Daylight` als `sky_top` und
   `sky_horizon` für alle Shader. Was hinter Durchsichtigem gezeichnet bleibt, regelt `transparency_index`: 0 fest, 1 Laub, 2 Wasser (`CLEAR` in
   `block_library.gd`), 3 Glas, 4 Pflanzen. Gezeichnet wird erst das Wasser, dann das Glas (`render_priority`), beide werfen keinen Schatten. Glas im
   gewachsenen Boden zählt für `SkyMap` als offen, darunter ist es also hell. Eine Scheibe steht nicht in der Tiefe des Bildes: Risse zeigt sie beim Abbauen

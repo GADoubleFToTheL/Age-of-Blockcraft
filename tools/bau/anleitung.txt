@@ -489,6 +489,8 @@ FESTER BODEN UM DIE HÄUSER (neu)
   Spielständen bekommen die Häuser ihren Boden sofort, die Pfade mit der Zeit.
 - Gras, Moos und Schnee hängen über jede Kante. Ein Hang ist jetzt grün statt
   braun gestreift.
+- Seen haben ein Ufer: helles, flaches Wasser, Schaum an der Kante und kleine
+  Wellen, die ans Land laufen.
 
 JEDES HAUS ZEIGT, WAS ES IST (neu)
 ----------------------------------

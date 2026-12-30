@@ -74,6 +74,9 @@ Ränder unter 2,0, bei Bild und Relief (Test `block_pictures`). Zusammen höchst
 **Wasser** (`water.png`, 512 Punkte, läuft in alle Richtungen um) ist kein Bild, sondern Maß für einen Shader: Rot und Grün Neigung runder Wellen, Blau das Netz aus Lichtlinien,
 das die Sonne auf den Grund wirft, Alpha weiche Flecken für den Schaum am Ufer. Von oben klar und türkis, flach gesehen spiegelt es den Himmel. Beim Einlesen muss `process/fix_alpha_border` aus sein,
 sonst ändert Godot die Farben dort, wo Alpha klein ist. Der Shader dazu: `assets/blocks/water.gdshader`, von oben und von weitem mit Absicht kräftiger.
+**Ufer:** Kein See endet mit einer glatten Kante, sonst sieht er von oben aus wie ausgestanzt. An jedem Ufer liegt ein weißer Schaumsaum von rund 0,15 Block, der mit den Wellen mal
+schmaler, mal breiter wird. Dahinter ist das Wasser anderthalb Blöcke weit hell und türkis, man sieht den Sand, dann wird es in weiten Bögen tief und blau. Dünne Wellen laufen durch das Flache ans Land und
+verebben dort, nie alle zugleich. Aus Augenhöhe erkennt man daran das Ufer, denn der Saum liegt hinter der Kante.
 
 **Würfel fürs Inventar** (`CUBES`, `wuerfel.py`): Block-Bild und gemalte Höhe liegen auf einem echten Würfel im Studio der Gegenstände (`STIL_BILDER.md`).
 Jede Seite zeigt nur gut die Hälfte des Block-Bilds, sonst sind Krumen und Platten in 40 Punkten zu klein. Der Würfel muss in 24 Punkten neben Brettern, Stock und Holz
