@@ -1,6 +1,6 @@
 """Bilder der Gebäude, Einheiten und Klassen für die Fenster, aufgenommen aus ihren eigenen Modellen.
 
-aufnahme.py [buildings/hut units/leader march/leader …]   ohne Namen alle. march/ sind ganze Leute für karten.py, sie bleiben in der Vorschau. Nach jedem neuen Modell laufen lassen, danach einmal in Godot einlesen (--import).
+aufnahme.py [buildings/hut units/leader …]   ohne Namen alle. Nach jedem neuen Modell laufen lassen, danach einmal in Godot einlesen (--import).
 aufnahme.gd fotografiert, hier bekommt jedes Foto dieselbe Lichtkante, denselben Umriss und Schatten wie die Gegenstände (STIL_BILDER.md).
 """
 import os, subprocess, sys
@@ -10,7 +10,6 @@ from werkstoffe import PROBE, ZIEL, entwickeln, finish
 
 GROESSE, FEIN = 256, 3  # fertiges Bild, so viel feiner wird gerechnet
 FOTOS = os.path.join(PROBE, "aufnahme")
-MARSCH = os.path.join(PROBE, "march")
 FUELLE = 0.92  # so viel vom Bild füllt das Motiv
 
 
@@ -36,9 +35,7 @@ def fotografieren(namen):
 
 def ausarbeiten():
     for datei in sorted(os.listdir(FOTOS)):
-        art, name = datei.split("_", 1)
-        if art == "march": os.makedirs(MARSCH, exist_ok=True); finish(*entwickeln(Image.open(os.path.join(FOTOS, datei)).convert("RGBA")), os.path.join(MARSCH, name), 1024, 0.004, 0.0); print(art, name); continue
-        ziel = os.path.join(ZIEL, "icons", art, name); os.makedirs(os.path.dirname(ziel), exist_ok=True)
+        art, name = datei.split("_", 1); ziel = os.path.join(ZIEL, "icons", art, name); os.makedirs(os.path.dirname(ziel), exist_ok=True)
         finish(*entwickeln(zuschneiden(Image.open(os.path.join(FOTOS, datei)).convert("RGBA"), art != "buildings")), ziel, GROESSE); print(art, name)
         if not os.path.exists(ziel + ".import"): open(ziel + ".import", "w").write('[remap]\n\nimporter="texture"\n\n[params]\n\nmipmaps/generate=true\n')  # sonst flimmern sie verkleinert
 
