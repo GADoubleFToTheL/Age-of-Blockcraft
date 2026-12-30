@@ -13,7 +13,7 @@ const SAVED_WORLDS: Dictionary[String, String] = {
 	"welt_mit_pflanzen": "dca3cc10b555062940fdcfd5096e3d62",
 }
 ## Dieselbe Welt mit den Werten von heute. Wer etwas an "land" in data/world.json ändert, trägt hier die neue Summe ein.
-const NEW_WORLD: String = "ef2a4c11a87cc298130fa60a22034846"
+const NEW_WORLD: String = "b6f3e3a490cfc737b2ceaa81309e6853"
 const TYPE: int = VoxelBuffer.CHANNEL_TYPE
 
 var _blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
@@ -250,6 +250,21 @@ func test_crowns_stay_in_their_own_cell() -> void:
 	assert_array(widest.values().filter(func(missing: int) -> bool: return missing != 0)).is_empty()
 	looks.erase(null)  # die von früher sind alle gleich
 	assert_int(looks.values().map(func(crowns: Dictionary) -> int: return crowns.size()).min()).is_greater_equal(12)
+
+
+## Ein Baum, der von der Seite ein Kasten ist, sieht aus wie der aus einem anderen Spiel. Jede Krone lässt in ihrem Rahmen darum Luft.
+func test_no_crown_looks_like_a_box() -> void:
+	var kinds: Dictionary = GameData.load_json(GameData.WORLD_PATH)["land"]["tree_kinds"]
+	for kind: String in kinds:
+		for height: int in range(WorldGenerator.TREE_MIN_HEIGHT, WorldGenerator.TREE_MAX_HEIGHT + 1):
+			for crown: Dictionary in LandGenerator.crowns_of(kinds[kind], height):
+				for side: int in [Vector3i.AXIS_X, Vector3i.AXIS_Z]:
+					var seen: Dictionary[Vector2i, bool] = {}
+					for cell: Vector3i in crown["cells"]:
+						seen[Vector2i(cell[side], cell.y)] = true
+					var low: Vector2i = seen.keys().reduce(func(a: Vector2i, b: Vector2i) -> Vector2i: return a.min(b))
+					var size: Vector2i = seen.keys().reduce(func(a: Vector2i, b: Vector2i) -> Vector2i: return a.max(b)) - low + Vector2i.ONE
+					assert_float(seen.size() / float(size.x * size.y)).override_failure_message("%s, Stamm %d hoch" % [kind, height]).is_less(0.9)
 
 
 ## Ein See ist einen Block tief und hat rundum Ufer. Pflanzen stehen auf ihrem Boden, Schilf nur am Wasser.
