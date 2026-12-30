@@ -40,8 +40,8 @@ INHALT
   So siehst du es: Starte Spiele mit der Zahl der Welt 1, 2 und 3.
 - Deine eigene Hand ist neu gemalt, mit Fingern, Nähten und Falten.
   So siehst du es: Wähle in der Schnellleiste ein leeres Feld.
-- Abends gehen schon die Laternen an. Nachts behalten deine Leute ihre Farbe,
-  und die Schatten sind heller.
+- Abends gehen schon die Laternen an, nachts leuchten die Fenster. Deine Leute
+  behalten im Dunkeln ihre Farbe, und die Schatten sind heller.
   So siehst du es: Zehn Minuten nach dem Start ist Abend, nach zwölf ist Nacht.
 - Jeder Treffer leuchtet dort auf, wo er sitzt. Über Gegnern schwebt ein rotes
   Dreieck, einen Balken haben nur noch Verletzte.
