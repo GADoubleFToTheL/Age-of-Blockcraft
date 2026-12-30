@@ -209,6 +209,22 @@ func test_the_window_keeps_its_size(language: String, _test_parameters := [["de"
 					assert_int(card.reason.get_line_count()).override_failure_message("%s: %s" % [title, card.reason.text]).is_less_equal(2)
 
 
+## Weitere Verzauberungen sind nur neue Daten: Auch mit vieren am selben Gegenstand bleibt das Fenster gleich groß, sie rollen.
+func test_more_enchantments_do_not_burst_the_window() -> void:
+	_inventory.add("iron_pickaxe", 1)
+	var today: EnchantWindow = _window()
+	_enchantments = _enchantments.duplicate()
+	for id: String in ["a", "b"]:
+		_enchantments[id] = _enchantments["luck"]
+	var window: EnchantWindow = _window()
+	await await_idle_frame()
+	assert_vector(window._frame.size).is_equal(today._frame.size)
+	var last: Button = window.get_button("b")
+	last.grab_focus()
+	await await_idle_frame()
+	assert_bool(window._frame.body.get_global_rect().encloses(last.get_global_rect())).is_true()
+
+
 ## Hat man nichts dabei, was sich verzaubern lässt, stehen alle Verzauberungen zum Ansehen da.
 func test_without_gear_the_window_shows_what_there_is() -> void:
 	_inventory.add("wood_pickaxe", 1)

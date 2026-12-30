@@ -62,15 +62,23 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, enchantmen
 	var room := MarginContainer.new()
 	for side: String in ["margin_left", "margin_top", "margin_right", "margin_bottom"]:
 		room.add_theme_constant_override(side, 4)
-	room.add_child(FittedScroll.new(_item_list))
+	var items_scroll := FittedScroll.new(_item_list)
+	items_scroll.follow_focus = true
+	room.add_child(items_scroll)
 	_list.add_child(room)
 	columns.add_child(_list)
 	var right := VBoxContainer.new()
 	columns.add_child(right)
 	_build_slab(right)
+	var cards_scroll := ScrollContainer.new()  # passen einmal mehr als zwei zu einem Gegenstand, rollen sie
+	cards_scroll.custom_minimum_size = CARDS
+	cards_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cards_scroll.follow_focus = true
+	right.add_child(cards_scroll)
 	var cards := VBoxContainer.new()
-	cards.custom_minimum_size = CARDS
-	right.add_child(cards)
+	cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	cards.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	cards_scroll.add_child(cards)
 	for id: String in enchantments:
 		_add_card(cards, id)
 	_overview = GridContainer.new()
@@ -109,6 +117,7 @@ func _add_card(parent: Control, id: String) -> void:
 	var card := ActionCard.new(ItemSlot.icon_of(_enchantments[id]), PICTURE, "", "", "Verzaubern")
 	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	card.about.theme_type_variation = &"QuietLabel"
+	card.lines.add_theme_constant_override("separation", 2)  # vier Zeilen: Auch mit einem langen Grund bleibt unten Luft
 	card.button.pressed.connect(func() -> void:
 		if Enchanting.enchant(_selected, id, _items, _enchantments, _village, _inventory):
 			Sounds.ui("enchant"))

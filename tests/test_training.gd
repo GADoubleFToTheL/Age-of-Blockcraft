@@ -164,7 +164,7 @@ func test_every_unit_says_what_it_is_good_for(language: String, _test_parameters
 			window._tiles[unit_id].mouse_entered.emit()
 			await await_idle_frame()
 			assert_str(window._use.text).override_failure_message("'%s': \"description\" fehlt" % unit_id).ends_with(".")
-			assert_float(window._use.get_minimum_size().x).override_failure_message("„%s“ ist zu lang" % window._use.text).is_less_equal(TrainWindow.TEXT_WIDTH)
+			assert_float(window._words.get_combined_minimum_size().x).override_failure_message("„%s“ ist zu lang" % window._use.text).is_less_equal(TrainWindow.TEXT_WIDTH)
 			assert_vector(window._frame.size).is_equal(before)
 			window._tiles[unit_id].mouse_exited.emit()
 			checked += 1
@@ -196,7 +196,7 @@ func test_few_units_get_a_card_with_a_button(language: String, _test_parameters 
 			var id: String = {"hut": "gatherer", "castle": "knight"}[building_id]
 			var button: Button = window.get_button(id)
 			assert_array([window._tiles.size(), window._card_of.size(), button.text]).is_equal([0, 1 if building_id == "hut" else 2, "Ausbilden"])
-			assert_bool(button.disabled or window._grid.visible or window._use.visible).is_false()
+			assert_bool(button.disabled or window._grid.visible or window._words.visible).is_false()
 			village.stock = {}
 			village.changed.emit()
 			await await_idle_frame()

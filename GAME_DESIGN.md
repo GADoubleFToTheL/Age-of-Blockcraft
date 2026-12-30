@@ -118,7 +118,8 @@ Gilt für dich und das Gegner-Volk gleich:
 - Oben links stehen Zeitalter, Forschungspunkte (ihr Bild mit Zahl) und „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten auf eine Hütte)“, darunter der Vorrat: je Rohstoff ein
   Bild mit Zahl, höchstens zwei Reihen, Leeres fehlt. Reichte das bis zum Kasten „Nächster Schritt“, werden es mehr.
 - In der Karte steht unten je Gebäude eine Kachel mit Bild, Name und Preis, was fehlt, ist orange. Beim Zeigen steht darüber, was das Gebäude
-  bringt und in Worten, was noch fehlt. In Kaserne und Hütte ist jede Einheit so eine Kachel: Ein Klick bildet sie aus.
+  bringt und in Worten, was noch fehlt. In der Kaserne ist jede Einheit so eine Kachel: Ein Klick bildet sie aus.
+  Wo es nur eine oder zwei Einheiten gibt (Hütte, Burg), ist jede eine große Karte: Bild, wofür sie gut ist, Preis und der helle Knopf „Ausbilden“. „Abreißen“ steht überall leise in der Fußzeile.
 - Das Gegner-Volk verzichtet auf Wartende, wenn es für jedes Lager schon zwei Sammler hat. Sonst könnten die Sammler immer neu
   gebauter Lager seinen Soldaten mit der Zeit alle Plätze wegnehmen, und es griffe nicht mehr an.
 - Fehlen ihm Sammler, bildet es sie in seiner Hütte nach, bevor es weiterplant: nur so viele, wie seine Lager mitgebracht haben. Seine
@@ -197,7 +198,8 @@ kein Mana. Der Magie-Baum bleibt Sache des Dorfes (Gebäude, Einheiten, Verzaube
 ### Verzauberungen
 
 Am **Runentisch** werden Werkzeuge, Waffen und Rüstungen verzaubert. Kosten: Mana + Kristall
-(+ höhere Stufen brauchen Forschung). Links wählt man den Gegenstand, rechts kostet jede Verzauberung einen Klick auf ihre Kachel.
+(+ höhere Stufen brauchen Forschung). Links wählt man den Gegenstand. Rechts liegt er in der Schale einer Steinplatte, daneben seine Plätze als Fassungen, frei oder mit Rune. Darunter steht jede
+passende Verzauberung mit Bild, der Wirkung jeder Stufe („I +20 %“), Preis oder Grund und dem Knopf „Verzaubern“. Wer nichts Passendes dabei hat, sieht alle Verzauberungen zum Nachlesen.
 Jeder Gegenstand hat **Slots** (Bronze 1, Eisen 2, Stahl 3, …). Solange es für Waffen und Rüstungen nur je eine Verzauberung gibt, haben sie höchstens einen: Ein Platz, der
 nie voll wird, sieht aus wie ein Fehler. Kommen aus der Tabelle weitere dazu, wachsen die Plätze mit (`"enchant_slots"` in `data/items.json`, ein Test zählt nach).
 
@@ -268,13 +270,15 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 (Taste E) eines mit 3×3. Man legt Rohstoffe in einem Muster hinein und nimmt das Ergebnis heraus.
 - Linksklick nimmt einen Stapel an den Mauszeiger oder legt ihn ab; Rechtsklick legt ein Stück ab oder nimmt die Hälfte. Ziehen mit
   gehaltener Taste geht auch: Losgelassen wird über dem Feld, in das der Stapel soll.
-- Rechts im Fenster stehen alle Rezepte als Bilder (`data/recipes.json`, eigene Rezepte), jede Gruppe in eigenen Reihen: Grundlagen, Holz,
-  Stein, Bronze, Eisen, Mittelalter, Pulver, Bauen. Was hier nicht geht, ist blass. Zeigen nennt Namen, Zutaten und den Grund oder was fehlt, bei einer
+- Das Raster ist eine Platte aus Bohlen mit ausgestochenen Mulden, unterwegs mit vieren. Das Ergebnis liegt auf einem blauen Tuch daneben, auf der Schiefertafel steht alles in Worten.
+  Darunter Rucksack, die eigene Figur mit ihrer Rüstung und die Schnellleiste.
+- Rechts im Fenster stehen alle Rezepte (`data/recipes.json`, eigene Rezepte) auf fünf Reitern: Alltag, Werkzeuge, Waffen, Rüstung, Bauen. Jedes hat Bild, Namen und Zutaten. Was gerade geht, steht vorn
+  und hell, dann, wofür Zutaten fehlen, zuletzt das Gesperrte mit Schloss und einem Wort warum. Zeigen nennt auf der Tafel Namen, Zutaten und den Grund oder was fehlt, bei einer
   Forschung auch die Taste dorthin. Es zählt nur, was man bei sich hat; liegt Fehlendes im Dorf-Vorrat, steht dabei, dass man es am Lager holt. Ein Klick legt das Rezept blass ins Raster, das Hinlegen bleibt beim Spieler. Was von etwas anderem noch dort
   liegt, geht dabei zurück ins Inventar; passt es nicht hinein, bleibt alles, wie es ist. Ein Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Stein-Werkzeug braucht die Forschung Steinwerkzeug. Bronze und Eisen gehen nur an der Schmiede und nach der
   passenden Forschung.
-- Bezahlt wird nur aus dem Inventar. Am **Lager** (Taste E) nimmt man Rohstoffe aus dem Dorf-Vorrat heraus: je Sorte ein Feld mit Zahl,
+- Bezahlt wird nur aus dem Inventar. Am **Lager** (Taste E) nimmt man Rohstoffe aus dem Dorf-Vorrat heraus: je Sorte ein Feld, die Zahl steht unter dem Bild,
   Linksklick ein Stapel, Rechtsklick ein Stück.
 - Reihenfolge am Anfang: Holz mit der Hand → Bretter → Stöcke → Werkbank → Holz-Spitzhacke → Stein.
 

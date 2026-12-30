@@ -16,7 +16,9 @@ const FOOT_HEIGHT: float = 44.0  ## … und die Fußzeile ist so hoch wie die Fr
 const TEXT_WIDTH: float = 660.0  ## Punkte: So passt jeder Satz aus buildings.json und units.json in eine Zeile, und der Kasten „Nächster Schritt“ daneben
 const COLUMNS: int = 4
 const GAP: float = 8.0  ## zwischen zwei Kacheln
-const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 146)  ## So füllen vier die Breite, und ein Grund hat zwei Zeilen Platz
+## So füllen vier die Breite, und ein Grund hat zwei Zeilen Platz.
+## shortcut: Zwei Reihen passen auf den kleinsten Bildschirm, ab der neunten Einheit in einem Gebäude muss das Raster rollen (Test screen meldet es).
+const TILE := Vector2((TEXT_WIDTH - (COLUMNS - 1) * GAP) / COLUMNS, 146)
 const PORTRAIT: float = 80.0
 const FEW: int = 2  ## bis zu so viele Einheiten bekommen eine Karte statt einer Kachel …
 const LARGE: float = 132.0  ## … mit so großem Bild
@@ -36,7 +38,8 @@ var _about: Label
 var _repair: Label
 var _on_site: Label
 var _cards: VBoxContainer  ## eine Karte je Einheit, wo es wenige gibt …
-var _grid: GridContainer  ## … sonst eine Kachel
+var _grid: GridContainer  ## … sonst eine Kachel, darunter ein Feld für die Worte dazu
+var _words: PanelContainer
 var _use: Label  ## wofür die Einheit unter der Maus gut ist, sonst was zu tun ist
 var _reason: Label  ## warum gerade niemand ausgebildet werden kann, sonst was zu der Einheit unter der Maus fehlt
 var _queue: Label
@@ -73,8 +76,14 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, units: Dic
 	for direction: String in ["h_separation", "v_separation"]:
 		_grid.add_theme_constant_override(direction, int(GAP))
 	box.add_child(_grid)
-	_use = _add_line(box)
-	_reason = _add_line(box)
+	_words = PanelContainer.new()
+	_words.theme_type_variation = &"Slot"
+	box.add_child(_words)
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 0)
+	_words.add_child(lines)
+	_use = _add_line(lines)
+	_reason = _add_line(lines)
 	_reason.add_theme_color_override("font_color", WindowFrame.MISSING)
 	_queue = _add_line(box)
 	_switch = _add_button(box, func() -> void:
@@ -160,7 +169,7 @@ func _rebuild(trains: bool) -> void:
 	if trains:
 		ids = units_at(_building.building_id, _units)
 	_cards.visible = trains and ids.size() <= FEW
-	for part: Control in [_grid, _use, _reason]:
+	for part: Control in [_grid, _words]:
 		part.visible = trains and not _cards.visible
 	_queue.visible = trains
 	for unit_id: String in ids:
