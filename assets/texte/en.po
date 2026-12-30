@@ -78,7 +78,7 @@ msgstr "Normal"
 #. Satz · höchstens 36 Zeichen
 #. data/modes.json: normal.brief
 msgid "Normales Tempo\nZiel: das Hauptlager"
-msgstr "Normal speed\nGoal: the storehouse"
+msgstr "Normal speed\nGoal: main storehouse"
 
 #. Satz
 #. data/modes.json: normal.description

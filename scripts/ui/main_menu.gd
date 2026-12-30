@@ -534,6 +534,7 @@ func _show_credits() -> void:
 	var end := TextureRect.new()  # unten läuft der Text aus, statt mitten durch eine Zeile geschnitten zu sein
 	var fade := GradientTexture2D.new()
 	fade.gradient = Gradient.new()
+	fade.gradient.offsets = [0.0, 0.7]  # ganz unten ist nichts mehr zu sehen, auch kein Rest einer Zeile
 	fade.gradient.colors = [Color(WindowFrame.GROUND, 0.0), WindowFrame.GROUND]
 	fade.fill_to = Vector2(0.0, 1.0)
 	end.texture = fade
