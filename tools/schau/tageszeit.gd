@@ -53,6 +53,10 @@ class Driver extends "res://_schau/helfer.gd":
 		for entry: Array in VILLAGE:
 			var data: Dictionary = _w._buildings_data[entry[0]].duplicate(); data.erase("cost"); data.erase("spawns")
 			BuildMode.place(entry[0], data, at + Vector3i(entry[1], 1, entry[2]), _w._village, null, world, _w.get_node("Buildings"), false)
+		seed(4)
+		for i: int in 60:  # Bewuchs wie auf jeder Wiese, nur nicht im Haus
+			var cell := Vector3i(randi_range(-15, 15), 1, randi_range(-15, 7))
+			if VILLAGE.all(func(entry: Array) -> bool: return Vector2(cell.x - entry[1] - 1.5, cell.z - entry[2] - 1.5).length() > 4.2): world.set_block(at + cell, ["tall_grass", "tall_grass", "tall_grass", "flower_white", "flower_red", "bush", "pebbles"][i % 7])
 		var settings: Dictionary = GameData.load_game(GameData.SETTINGS_PATH); var enemy: Village = _w._new_village(settings, GameData.load_game(GameData.ITEMS_PATH))
 		enemy.is_foe = true; enemy.cloth = Color.html(GameData.load_game(GameData.AI_PATH)["cloth"]); var own: Array = []; var foes: Array = []
 		for entry: Array in PEOPLE: own.append(_put(_w, _w._village, entry[0], Vector3(at) + Vector3(entry[1], 1, entry[2])))
@@ -78,6 +82,7 @@ class Driver extends "res://_schau/helfer.gd":
 				_w._daylight._lamp.light_cull_mask = -1; await _shoot("feind_mit_lampe"); foes[0].hide()
 				camera.look_at_from_position(head, head + Vector3(0.0, -1.7, -3.2)); _w._daylight._lamp.light_cull_mask = 0; var ground: Image = await _picture(); _w._daylight._lamp.light_cull_mask = -1
 				ground = ground.get_region(Rect2i(ground.get_size() * 2 / 5, ground.get_size() / 5)); ground.resize(1, 1, Image.INTERPOLATE_TRILINEAR); print("* Weg vor den Füßen, Lampe aus: %.0f von 255" % (255.0 * (0.2126 * ground.get_pixel(0, 0).r + 0.7152 * ground.get_pixel(0, 0).g + 0.0722 * ground.get_pixel(0, 0).b)))
+		player.global_position = Vector3(at) + Vector3(-1.5, 1.0, -5.5); player.reset_physics_interpolation()  # vors Lager, sonst leuchtet ihre Lampe ohne sie unter einem Baum
 		player._set_map_view(true); await _sec(2.0); await _settled(300.0)
 		for row: Dictionary in rows:
 			_w._daylight.hold(row["at"]); shown["karte_" + row["name"]] = await _shoot("karte_" + row["name"])

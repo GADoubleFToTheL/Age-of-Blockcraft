@@ -350,6 +350,27 @@ func test_a_house_on_a_mound_is_within_reach() -> void:
 	village.enemies.clear()
 
 
+## Zwischen zwei Schlägen steht ein Kämpfer mit erhobener Waffe da. Er holt erst kurz vor dem nächsten aus: Jeder Hieb, den man sieht, trifft auch.
+func test_a_fighter_stands_ready_between_two_blows() -> void:
+	var village := Village.new(5)
+	var enemy := Village.new(5)
+	village.enemies = [enemy]
+	var hut: Building = _hut(enemy, Vector3i(1, 0, -1))
+	var fighter: Villager = _unit(village, FIGHTER.merged({"model": "swordsman"}), Vector3.ZERO, WallWorld.new(auto_free(VoxelTerrain.new())))
+	fighter._gravity = 0.0  # hier gibt es keinen Boden
+	fighter.rotation.y = -PI / 2.0  # schaut schon hin
+	fighter._heading = fighter.rotation.y
+	fighter.order_attack(hut)
+	var seen: Array[String] = []
+	for i: int in 65:  # zwei Schläge, einer je Sekunde
+		fighter._physics_process(0.02)
+		if seen.is_empty() or seen.back() != fighter._figure._shown:
+			seen.append(fighter._figure._shown)
+	assert_array(seen).is_equal([Figure.STRIKE, "guard", Figure.STRIKE, "guard"] as Array[String])
+	assert_float(hut.health).is_equal(192.0)
+	village.enemies.clear()
+
+
 ## Mit "min_range" (Rakete) schießt er auf niemanden, der näher ist. Er nimmt den nächsten weiter weg, und ist da keiner, wartet er.
 ## An einem Gebäude darf er auch direkt danebenstehen.
 func test_too_close_to_shoot() -> void:

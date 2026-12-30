@@ -33,7 +33,7 @@ bool in_the_way(vec3 cube, vec3 eye) {
 // Sand und Schnee nehmen nur wenig davon an und liegen silbern im Mondlicht: Blau sähen sie aus wie Wasser, und Leute davor fielen nicht auf
 vec3 blue_of(vec3 paint) {
 	vec3 silver = pow(map_ground, vec3(0.3));
-	vec3 warm = mix(vec3(1.0), vec3(1.6, 1.0, 0.4), smoothstep(0.42, 0.55, night_grey)) * (1.0 - 0.2 * smoothstep(0.1, 0.4, night_grey)); // grau läse man Sand als Schnee, in der Dämmerung färbt ihn schon die Sonne
+	vec3 warm = mix(vec3(1.0), vec3(1.5, 1.0, 0.5), smoothstep(0.42, 0.55, night_grey)) * (1.0 - 0.45 * smoothstep(0.1, 0.4, night_grey)); // grau läse man Sand als Schnee, in der Dämmerung färbt ihn schon die Sonne
 	silver = mix(silver, dot(silver, vec3(0.2126, 0.7152, 0.0722)) * warm, sandiness(paint));
 	return mix(map_ground, silver, paleness(paint));
 }

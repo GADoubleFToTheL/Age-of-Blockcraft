@@ -8,6 +8,7 @@ func test_walking_wins_over_working_and_fighting() -> void:
 	assert_str(Figure.animation_for(true, true, true)).is_equal("walk")
 	assert_str(Figure.animation_for(false, true, false)).is_equal("interact-right")
 	assert_str(Figure.animation_for(false, true, true)).is_equal("attack-melee-right")
+	assert_str(Figure.animation_for(false, true, true, false, 0, false)).is_equal("guard")
 
 
 func test_missing_model_keeps_the_plain_shape() -> void:

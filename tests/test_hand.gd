@@ -54,6 +54,17 @@ func test_there_is_always_a_hand_and_never_a_shoulder() -> void:
 			player.free()
 
 
+## Das ruhende Schwert verdeckt nicht, was man ansieht: Es bleibt unter dem Fadenkreuz und weit rechts davon.
+func test_a_sword_at_rest_leaves_the_view_free() -> void:
+	for id: String in ["wood_sword", "stone_sword", "bronze_sword", "iron_sword"]:
+		var player: Player = _player_with("knight", id)
+		for part: MeshInstance3D in player._held.find_children("*", "MeshInstance3D", true, false):
+			for at: Vector3 in part.mesh.get_faces():
+				var eye: Vector3 = player._camera.to_local(part.to_global(at))
+				assert_bool(eye.y / -eye.z < 0.0 and eye.x / -eye.z > 0.4).override_failure_message("%s ragt ins Blickfeld: %.2f, %.2f" % [id, eye.x / -eye.z, eye.y / -eye.z]).is_true()
+		player.free()
+
+
 ## Eine neue Klasse kann jedes Modell nehmen, auch eins ohne eigens gemalten Arm: Dann zeigt die Ich-Sicht den der Figur.
 func test_a_model_without_its_own_arm_shows_that_of_the_figure() -> void:
 	var player: Player = _player_with("knight", "")
@@ -119,7 +130,7 @@ func test_every_model_can_jump_and_stands_straight_again() -> void:
 		var figure: Figure = auto_free(Figure.create(file.get_basename(), 1.8, Color.WHITE))
 		add_child(figure)
 		for pose: String in Figure.POSES:
-			assert_int(Figure.POSES[pose].size()).is_equal(7 if pose == "slump" else 6)  # wer zusammensinkt, kommt auch tiefer
+			assert_int(Figure.POSES[pose].size()).is_equal(7 if pose in ["slump", "guard"] else 6)  # wer zusammensinkt oder in die Knie geht, kommt auch tiefer
 			figure.play(pose)
 			for i: int in 8:
 				figure._animations.advance(0.05)

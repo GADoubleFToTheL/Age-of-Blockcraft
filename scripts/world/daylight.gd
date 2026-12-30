@@ -15,6 +15,7 @@ const MAP_LAMP := Vector3(0.0, 3.0, 0.3)  ## … und in der Karte: hoch darüber
 
 var time: float = 0.0  ## Anteil des Tages, 0 = Morgen
 var night: float = 0.0  ## 0 = Tag, 0.5 = Dämmerung, 1 = Nacht
+var lamps: float = 0.0  ## So hell sind Laternen, Feuer und Fackeln, 1 = wie nachts: Am Tag aus, abends heller als nachts, sonst sähe man sie neben dem Abendlicht nicht
 
 var _data: Dictionary
 var _sun: DirectionalLight3D
@@ -151,6 +152,7 @@ func _share(key: String, color: Color) -> void:
 func _apply() -> void:
 	var now: Dictionary = at(_data["times"], time)
 	night = now["night"]
+	lamps = now["lamps"]
 	# Ein Licht für beide: An den zwei Wechseln leuchtet es nicht, man sieht keinen Sprung
 	var place: Vector2 = now["sun"] if night < 0.5 else angles(_data["moon"])
 	_sun.basis = Basis.looking_at(-direction(place.snappedf(STEP)))
@@ -182,7 +184,7 @@ func _apply() -> void:
 	RenderingServer.global_shader_parameter_set("haze_range", Vector2(seen.fog_depth_begin, seen.fog_depth_end) if seen.fog_enabled else Vector2(1e6, 2e6))
 	_share("sky_top", now["sky"])  # der Himmel, den man im Wasser sieht
 	_share("sky_horizon", now["horizon"])
-	_smoke.albedo_color = Color.WHITE.lerp(Color.html(_data["night_smoke"]), night)
+	_smoke.albedo_color = (now["cloud"] as Color).lerp(Color.html(_data["night_smoke"]), night)  # im Abendrot so warm wie die Wolken
 	# In der Karte muss man nachts führen können. In der Dämmerung sind Sonne und Mond aus, trotzdem wird sie nie dunkler als in der Nacht
 	var map_night: float = _brightness * float(_data["map_night"])
 	var lack: float = _night_light / ground_light(now, place, _sun.shadow_opacity)

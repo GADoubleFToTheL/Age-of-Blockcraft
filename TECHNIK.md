@@ -136,7 +136,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Dunst und Belichtung (in der Karte nachts heller und in der Dämmerung nie dunkler als nachts, dazu der Regler „Helligkeit“), elfmal je Sekunde auch den Himmel (`assets/sky/sky.gdshader`),
   nach der Tabelle in `data/daylight.json`. Zwischen zwei Zeilen wird überblendet. `hold(0.35)` hält die Uhr mittags an: So machen es die
   Leistungs-Probe und alle Drehbücher, sonst wären Bilder und Messungen nicht vergleichbar.
-  Wer wissen will, wie dunkel es draußen ist, fragt `night` (0 = Tag, 1 = Nacht).
+  Wer wissen will, wie dunkel es draußen ist, fragt `night` (0 = Tag, 1 = Nacht), wie hell Laternen und Feuer brennen, sagt `lamps`.
   Ab 0,5 ist Nacht: `World._process` stellt dann `Village.night_reach` um, und danach richten sich die freien Leute (`_find_work` in `villager.gd`: zuerst nur
   nahe am Lager, sonst wie am Tag).
 - **Ein neuer Shader für etwas in der Welt** (Pflanze, Glas, Waffe) bindet `assets/skylight.gdshaderinc` und `assets/sky/haze.gdshaderinc` ein und braucht drei
@@ -154,7 +154,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   nimmt `Daylight` aus der Umgebung der Kamera, in der Karte also aus ihrer eigenen.
 - **Nacht in der Karte:** `map_ground` ist dort nachts das Blau, in dem Boden, Seen und Dunst liegen, sonst überall weiß. Häuser und Leute behalten ihre Farben
   und heben sich deshalb ab. Beim Boden bekommt der Schatten die Farbe ganz, das Mondlicht nur halb, und im Schein einer Lampe ist sie weg. Sand und Schnee
-  nehmen nur wenig davon an, sonst sähen sie aus wie Wasser. Helles und Warmes wird nachts auch kaum grauer (`block_by_night` in `skylight.gdshaderinc`, in beiden Ansichten und in der Hand),
+  nehmen nur wenig davon an, sonst sähen sie aus wie Wasser, Sand wird dafür dunkler. Gemessen wird die Farbe ohne den Schatten der Ecken, sonst bekäme Sand dort blaue Flecken. Helles und Warmes wird nachts auch kaum grauer (`block_by_night` in `skylight.gdshaderinc`, in beiden Ansichten und in der Hand),
   sonst läse man Sand als Schnee. In der Dämmerung sind Sonne und Mond aus oder werfen lange Schatten: `Daylight.ground_light` rechnet
   aus, wie viel Licht dem Land gegen die Nacht fehlt, die Belichtung der Karte gleicht es aus, und `map_lamp` dämpft die Lampen am Boden um dasselbe.
 - **Dunkel unter der Erde:** `SkyMap` (`sky_map.gd`) merkt sich jede Blocksäule, deren oberster gewachsener Block fehlt, und rechnet daraus ein Bild von
@@ -469,7 +469,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   liegt: Wer das Modell ändert, sieht dort nach. `Models.show_site` blendet am Ende der Baustelle jeden Knoten wieder ein, darum ruft `Building` danach `Portal.refresh`.
   Ein eigener Shader am Haus braucht `set_meta("own", Material aus dem Modell)`, sonst weiß `show_site` nicht, wie er als Gerüst aussieht.
 - `"light"` in `data/buildings.json` ist die Laterne oder das Feuer des Hauses: `at` wie bei `"smoke"`, dazu Farbe, Stärke und Reichweite in Blöcken. `Lights.create` (`lights.gd`) baut daraus ein Licht ohne
-  Schatten, `world.gd` dreht es über `Building.shine` in der Dämmerung auf. Weiter weg als `"light_distance"` (`"graphics"` in `data/settings.json`, bei „Niedrig“ die Hälfte) ist jedes Licht aus.
+  Schatten, `world.gd` dreht es über `Building.shine` auf, sobald es Abend wird: Wie hell, steht als `"lamps"` je Tageszeit in `data/daylight.json`. Weiter weg als `"light_distance"` (`"graphics"` in `data/settings.json`, bei „Niedrig“ die Hälfte) ist jedes Licht aus.
 - **Fackel und Laterne:** ein Block mit `"model"` (aus `assets/blocks/`), `"solid": false` und `"light"`. Im Gelände ist er leer und hat nur einen Zielkasten so groß wie sein
   Modell, denn das Netz des Geländes wirft die gemalten Farben der Ecken weg. Modell und Licht stellt `Lights` auf und räumt sie ab, sobald `WorldAccess.changed`
   die Zelle meldet. Im Spielstand stehen sie als `"lights"`: Das Gelände lädt nur in der Nähe, ihr Licht sieht man weiter. Für `is_solid`, `is_ground` und `raycast` ist sie Luft,
@@ -559,7 +559,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Das Spiel startet im Vollbild (`window/size/mode` in `project.godot`), die Werkzeuge starten es mit `--windowed`.
 - Das Blickfeld ist einstellbar, vorgegeben sind 70 Grad von oben nach unten (`"fov"` in `data/settings.json`), auf einem Breitbild rund 102 von links nach rechts. Was der Spieler in der Hand hält, hängt an `HandLens` vor der Kamera: Es streckt sich so, dass die Hand bei jedem
   Blickfeld gleich aussieht. Neues in der Ich-Sicht gehört auch dorthin.
-- Die Hand der Ich-Sicht ist der rechte Arm der eigenen Figur, eigens dicht gemalt (`assets/units/arms/<Modell>.glb`, `Figure.copy_hand`), die Haltung je Art steht als `GRIPS` in `player.gd`. Eine neue
+- Die Hand der Ich-Sicht ist der rechte Arm der eigenen Figur, eigens dicht gemalt (`assets/units/arms/<Modell>.glb`, `Figure.copy_hand`), die Haltung je Art steht als `GRIPS` in `player.gd`. Ein Schwert ruht dazu tiefer und weiter rechts (`SWORD_MOVE`, `SWORD_TURN`), sonst steht die Klinge vor dem Ziel. Eine neue
   Klasse hat ihre Hand von selbst: Gibt es für ihr Modell keinen eigenen Arm, nimmt das Spiel den der Figur. Beim Gehen, Springen und Landen bewegt sich nur `Sway`, nie die Kamera.
 - Sprung und Fall sind zwei Haltungen aus `Figure.POSES`, keine Bewegungen aus dem Modell. Ein neues Modell braucht dafür dieselben sechs Glieder.
 - Kanten glättet SMAA (`"smooth"` bei `"graphics"` in `data/settings.json`): ein Filter über das fertige Bild der Welt, Schrift und Fenster bleiben

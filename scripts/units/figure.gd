@@ -28,6 +28,8 @@ const POSES: Dictionary[String, Dictionary] = {  ## Haltungen, für die Modelle 
 		"arm-left": Vector3(-62, 0, 14), "arm-right": Vector3(28, 0, -14), "head": Vector3(-8, 0, 0)},
 	"fall": {"leg-left": Vector3(-14, 0, 8), "leg-right": Vector3(12, 0, -8), "torso": Vector3(10, 0, 0),
 		"arm-left": Vector3(-20, 0, 52), "arm-right": Vector3(-20, 0, -52), "head": Vector3(12, 0, 0)},
+	"guard": {"root": Vector3(0, -0.06, 0.05), "leg-left": Vector3(-24, 0, 0), "leg-right": Vector3(22, 0, 0), "torso": Vector3(9, -14, 0),
+		"arm-left": Vector3(-52, 0, 8), "arm-right": Vector3(-86, 0, 12), "head": Vector3(-6, 14, 0)},  # kampfbereit: Waffe oben, ein Bein vor
 	"slump": {"root": Vector3(0, -0.8, 0), "leg-left": Vector3(-88, 12, 0), "leg-right": Vector3(-88, -12, 0), "torso": Vector3(14, 0, 0),
 		"arm-left": Vector3(-52, 0, 10), "arm-right": Vector3(-46, 0, -12), "head": Vector3(38, 0, 6)}}
 
@@ -37,6 +39,7 @@ const FLINCH: float = 0.18  ## so lange zuckt er vom Angreifer weg …
 const FLINCH_DEGREES: float = 12.0  ## … und so weit
 const STRIKE: String = "attack-melee-right"
 const OVERHEAD: float = 0.25  ## bei dieser Sekunde von STRIKE saust die Klinge gerade von oben herunter, nach vier Bildern ist sie am Gegner
+const FOLLOW: float = 0.17  ## … und so lange schwingt der Arm danach noch aus
 const TRAIL: float = deg_to_rad(75.0)  ## so weit zieht die Klinge dabei einen hellen Bogen nach
 
 static var white: StandardMaterial3D = _flare()  ## liegt beim Aufblitzen über der Gestalt, eins für alle
@@ -191,13 +194,14 @@ static func pauses(figure: Node3D, camera: Camera3D, idle: bool) -> int:
 
 
 ## Welche Bewegung zu sehen ist. Laufen geht vor, damit niemand im Stehen über den Boden rutscht.
-static func animation_for(moving: bool, working: bool, attacking: bool, armed: bool = false, air: int = 0) -> String:
+## strikes: der Hieb selbst, davor und danach steht er mit erhobener Waffe da.
+static func animation_for(moving: bool, working: bool, attacking: bool, armed: bool = false, air: int = 0, strikes: bool = true) -> String:
 	if air != 0:
 		return "jump" if air > 0 else "fall"
 	if moving:
 		return "walk"
 	if attacking:
-		return "holding-right-shoot" if armed else STRIKE
+		return "holding-right-shoot" if armed else STRIKE if strikes else "guard"
 	if working:
 		return "interact-right"
 	return "holding-right" if armed else "idle"  # die Schusswaffe bleibt im Anschlag

@@ -117,6 +117,7 @@ func dorf_bauen(liste: Array = DORF) -> void:
 	v.research.age = 4; v.research.points = 142.0
 	for id: String in GameData.load_json(GameData.TECHS_PATH):
 		if int(GameData.load_json(GameData.TECHS_PATH)[id]["age"]) <= 4: v.research.researched[id] = true
+	for id: String in GameData.load_json(GameData.MILESTONES_PATH): v.research.reached[id] = true  # längst geschafft, sonst meldet sich jeder Vorrat als neues Ziel
 	v.research.changed.emit()
 	for zeile: Array in [["wood", 310], ["stone", 420], ["clay", 96], ["bronze", 38], ["iron", 44], ["flint", 60], ["mana", 24]]: v.add_stock(zeile[0], zeile[1])
 	for e: Array in liste: stelle(e[0], e[1], e[2], e[3])

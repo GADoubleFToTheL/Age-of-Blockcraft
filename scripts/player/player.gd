@@ -17,12 +17,14 @@ const HARD_LANDING: float = 9.0  ## … und so schnell ist es ein schwerer: ab e
 const HELD_POSITION := Vector3(0.32, -0.28, -0.55)  ## Gegenstand in der Hand, unten rechts vor der Kamera …
 const HELD_FOV: float = 80.0  ## … bei diesem Blickfeld (Grad), siehe _apply_options
 const GRIPS: Dictionary[String, Array] = {  ## Art -> Ort des Gegenstands, Drehung (Grad), Faust daneben, wohin der Unterarm zeigt, Rollen (Grad)
-	"empty": [Vector3.ZERO, Vector3.ZERO, Vector3(0.33, -0.05, -0.02), Vector3(-0.38, 0.42, -0.82), 10.0],  # rechts neben den Fähigkeiten, weiter links steckte sie hinter der Leiste
+	"empty": [Vector3.ZERO, Vector3.ZERO, Vector3(0.33, -0.05, -0.02), Vector3(-0.32, 0.48, -0.82), 10.0],  # rechts neben den Fähigkeiten, weiter links steckte sie hinter der Leiste
 	"thing": [Vector3(0.0, 0.045, 0.0), Vector3.ZERO, Vector3(0.03, -0.08, 0.03), Vector3(-0.38, 0.42, -0.82), 10.0],
 	"torch": [Vector3.ZERO, Vector3.ZERO, HeldItem.MODEL_PLACE, Vector3(-0.38, 0.42, -0.82), 10.0],
 	"tool": [Vector3(0.09, -0.09, -0.10), Vector3(-25.0, 50.0, 0.0), Vector3(-0.013, 0.012, 0.021), Vector3(-0.42, 0.42, -0.80), 15.0],
 	"bow": [Vector3(0.06, 0.0, -0.28), Vector3(-10.0, 55.0, -5.0), Vector3(0.10, 0.0, 0.09), Vector3(-0.22, 0.55, -0.80), 0.0],
 	"gun": [Vector3(0.0, 0.0, -0.20), Vector3.ZERO, Vector3(0.0, -0.05, 0.17), Vector3(-0.25, 0.42, -0.87), 0.0]}
+const SWORD_MOVE := Vector3(0.20, -0.035, -0.125)  ## ein Schwert ruht so viel weiter rechts unten …
+const SWORD_TURN := Vector3(-31.0, -12.0, -26.0)  ## … und nach vorn und außen gekippt (Grad), sonst verdeckt die Klinge, was man ansieht
 const SWING_MOVE := Vector3(-0.2, 0.07, -0.08)  ## ein Hieb bewegt die Hand so weit zum Fadenkreuz hin …
 const SWING_TURN := Vector3(-60.0, 30.0, 0.0)  ## … und kippt sie dabei nach vorn (Grad)
 const LEAP_SECONDS: float = 0.4  ## so lange trägt ein Ausweichsprung
@@ -87,6 +89,7 @@ var _hand: Node3D  ## Hand in der Ich-Sicht, darin _held; sie schwingt beim Abba
 var _swing: Tween
 var _arm: MeshInstance3D  ## der rechte Arm der Figur; null = Klasse ohne Modell
 var _fist: Vector3  ## so weit neben _hand liegt die Faust
+var _rest := Transform3D(Basis.IDENTITY, HELD_POSITION)  ## die Hand in Ruhe, hier beginnt und endet jeder Hieb
 var _foot: float = 1.0  ## welcher Fuß gerade vorn ist, 1 oder -1
 var _dip: float = 0.0  ## so tief drückt die Landung die Hand noch hinunter
 var _held: Node3D  ## der gewählte Gegenstand in der Ich-Sicht: Modell von Waffe oder Werkzeug, sonst HeldItem; null = leere Hand
@@ -664,6 +667,11 @@ func _update_held() -> void:
 			_held.position += GRIPS[kind][0]
 			_hand.add_child(_held)
 		_fist = GRIPS[kind][0] + GRIPS[kind][2]
+		_rest = Transform3D(Basis.IDENTITY, HELD_POSITION)
+		if kind == "tool" and equipment["slot"] == "weapon":
+			_rest = Transform3D(Basis.from_euler(SWORD_TURN * PI / 180.0), HELD_POSITION + SWORD_MOVE)
+		if _swing == null or not _swing.is_running():
+			_hand.transform = _rest
 		if _arm != null:
 			_arm.basis = Figure.arm_basis(GRIPS[kind][3], GRIPS[kind][4])
 		_place_arm()
@@ -708,8 +716,8 @@ func _swing_to(part: float) -> void:
 	_place_arm()
 
 
-static func _swung(part: float) -> Transform3D:
-	return Transform3D(Basis.IDENTITY, HELD_POSITION).interpolate_with(
+func _swung(part: float) -> Transform3D:
+	return _rest.interpolate_with(
 		Transform3D(Basis.from_euler(SWING_TURN * PI / 180.0), HELD_POSITION + SWING_MOVE), part)
 
 

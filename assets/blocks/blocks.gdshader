@@ -108,7 +108,8 @@ void fragment() {
 		paint *= 1.0 + mix(0.45, 0.25, max(paleness(paint), clamp(wear, 0.0, 1.0))) * max(rim.x, rim.y);
 	}
 #endif
-	ALBEDO = block_by_night(paint) * trodden;
+	vec3 clean = first == 0 ? paint : paint / max(corner, 0.1); // ohne den Schatten der Ecken: Sonst zählte Sand dort nicht mehr als hell und läge nachts blau
+	ALBEDO = mix(by_night(paint), paint, sandiness(clean)) * trodden;
 	// Jede Seite hat ihre feste Helligkeit, aber nur im Umgebungslicht: Sonne und Lampen zeichnen ihre Kanten selbst
 	AO = (abs(side.x) > 0.5 ? 0.74 : abs(side.z) > 0.5 ? 0.90 : 1.0) * skylight(place + side * 0.5);
 	NORMAL_MAP = vec3(relief.rg, 1.0);
@@ -116,7 +117,7 @@ void fragment() {
 	SPECULAR = 0.3;
 	FOG = haze(place - CAMERA_POSITION_WORLD);
 #ifdef MAP
-	ground = blue_of(paint);
+	ground = blue_of(clean);
 	ALBEDO *= ground;
 	ground *= pow(trodden, vec3(0.4)); // im Schein der Lampen nur halb: ganz ohne Rot wäre die Erde dort so grün wie das Gras
 #endif

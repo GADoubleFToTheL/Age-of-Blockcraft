@@ -211,7 +211,7 @@ func test_the_time_of_day_is_saved() -> void:
 	world.free()
 
 
-## In den Dörfern gehen abends die Lichter an, im Hellen aus. Ist das Haus weg, ist auch sein Licht weg.
+## In den Dörfern gehen die Lichter an, bevor die Sonne weg ist, und im Hellen aus. Ist das Haus weg, ist auch sein Licht weg.
 func test_the_village_lights_up_at_night() -> void:
 	GameSession.load_save = false
 	var world: Node = auto_free(WORLD.instantiate())
@@ -221,7 +221,7 @@ func test_the_village_lights_up_at_night() -> void:
 	world.add_child(house)
 	house.setup("hut", world._buildings_data["hut"], Vector3i.ZERO, false, world._village)
 	world._village.buildings.append(house)
-	for case: Array in [[0.35, false], [0.7, true], [0.86, true], [0.0, false]]:
+	for case: Array in [[0.35, false], [0.67, true], [0.86, true], [0.1, false]]:
 		world._daylight.hold(case[0])
 		world._process(0.0)
 		assert_bool(house._light.visible).override_failure_message("Uhrzeit %.2f" % case[0]).is_equal(case[1])

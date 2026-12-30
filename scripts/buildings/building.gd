@@ -5,7 +5,7 @@ extends StaticBody3D
 ## "scale" (Zahl oder [x, y, z]), "turn" (Grad)}. Ohne "model" bleibt der einfarbige Kasten.
 ## Als Baustelle (as_site) wächst es mit dem Baufortschritt Schicht für Schicht von unten nach oben und trägt ein Gerüst.
 ## "smoke" (Blöcke ab Mitte der Grundfläche): dort steigt Rauch auf, mit "recipe" nur, solange gearbeitet wird, sonst immer.
-## "light": Laterne oder Feuer, "at" ebenso gemessen. Es leuchtet nachts, sobald das Gebäude fertig ist.
+## "light": Laterne oder Feuer, "at" ebenso gemessen. Es leuchtet vom Abend bis zum Morgen, sobald das Gebäude fertig ist.
 ## "ranged": Es schießt auf Angreifer, mit "damage", "attack_range" (Blöcke ab der Mitte) und "attack_cooldown" (Sekunden). Das Geschoss startet
 ## bei "at", ebenso gemessen. Wer näher steht als "min_range", ist ihm zu nah.
 ## Heißt ein Teil des Modells "barrel", dreht es sich zum Ziel, und "at" ist seine Mündung, wenn es nach vorn zeigt. Mit "flash" (Größe in

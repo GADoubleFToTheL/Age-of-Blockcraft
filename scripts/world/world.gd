@@ -341,12 +341,11 @@ func _process(delta: float) -> void:
 	else:
 		_night = _daylight.night
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
-	var glow: float = smoothstep(0.15, 0.6, _daylight.night)  # in der Dämmerung gehen in den Dörfern die Lichter an
-	_lights.shine(glow)
+	_lights.shine(_daylight.lamps)
 	_pits.tick(_play_time)
 	if _finds != null:
 		_finds.tick(delta, _play_time)
-		_finds.shine(glow)
+		_finds.shine(_daylight.lamps)
 	var drawing: bool = false  # an seiner Karte der Wege rechnet höchstens ein Tor je Bild
 	for village: Village in _villages:
 		village.night_reach = 1.0 if _daylight.night < 0.5 else float(village.planner.config["night_reach"])  # die Sonne ist weg
@@ -358,7 +357,7 @@ func _process(delta: float) -> void:
 			if (building as Building).tick_recipe(delta * (oven_speed if village == _village else 1.0), village,
 					_player.inventory if village == _village else null):
 				Sounds.at(String((building as Building).data.get("sound", "")), building.global_position)
-			(building as Building).shine(glow)
+			(building as Building).shine(_daylight.lamps)
 			(building as Building).tick_tower(delta, _world_access)
 			drawing = (building as Building).tick_gate(delta, drawing) or drawing
 			_move_in(building as Building)  # seit dem letzten Bild kann ein Platz frei geworden sein
