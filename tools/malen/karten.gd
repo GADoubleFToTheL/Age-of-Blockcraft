@@ -124,7 +124,7 @@ class Driver extends "res://_schau/film.gd":
 	func fast() -> void:
 		await platz_da(-14.0, 26.0, 215.0); faelle(Vector2i(-46, 10), Vector2i(-2, 60)); haus_hin("hut", v, -19, -1, 34, 2, 0.7)
 		mensch("gatherer", v, 7.7, -2.9, 165.0, "interact-right", 0.15)._figure.hold("stone_axe"); mensch("gatherer", v, 9.6, -0.8, 95.0, "attack-melee-right", 0.1)._figure.hold("wood_axe")
-		mensch("gatherer", v, 4.7, 1.3, 65.0, "sprint", 0.15)._figure.hold("bronze_pickaxe")
+		mensch("gatherer", v, 5.2, 1.3, 65.0, "sprint", 0.2, {"torso": Vector3(10, 0, 0), "head": Vector3(-10, 0, 0), "arm-right": Vector3(-30, 0, 0), "arm-left": Vector3(34, 0, 0)})._figure.hold("bronze_pickaxe")  # weiter ausgeschritten sticht das Bein durch den Kittel
 		await himmel(0.035, 0.36); await foto_von("fast", 1.1, 3.6, 31.0, 16.0)
 	## Normal: zwei von uns vor dem Hauptlager der Gegner, davor ihr Anführer
 	func normal() -> void:
