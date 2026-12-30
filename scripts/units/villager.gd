@@ -368,7 +368,7 @@ func _start_quarry() -> bool:
 			if (node as Building).is_dropoff():
 				centers.append(Vector3i((node as Building).get_aabb().get_center().floor()))
 	var place: Array[Vector3i] = WorkPlanner.stair_place(centers, global_position, _stair_steps + _tunnel_steps, village.stairs,
-		_world.has_collision, func(start: Vector3i, direction: Vector3i) -> bool: return _fits_quarry(_quarry_start(start), direction))
+		_houses_and_yards(), _world.has_collision, func(start: Vector3i, direction: Vector3i) -> bool: return _fits_quarry(_quarry_start(start), direction))
 	if place.is_empty():
 		return false
 	village.stairs[WorkPlanner.stair_key(place[0], place[1])] = true
@@ -376,7 +376,33 @@ func _start_quarry() -> bool:
 	_quarry_direction = place[1]
 	_quarry_step = 1
 	_quarry_fails = 0
+	var stairs: int = _stair_steps if _tunnel_steps > 0 else _stair_limit()  # ohne Stollen gräbt er sie für einen anderen Rohstoff auch einmal tiefer
+	village.pits.append([_quarry_origin, _quarry_direction, stairs, stairs + _tunnel_steps, 0.0])
 	return true
+
+
+## Ist das seine Treppe (Village.pits)? now: Daran gräbt er gerade, sonst zählt auch eine, zu der er später zurückkommt.
+func has_pit(pit: Array, now: bool = false) -> bool:
+	if _quarry_step > 0 and _quarry_origin == pit[Pits.START] and _quarry_direction == pit[Pits.WAY]:
+		return not now or (_method == "quarry" and (not _ordered or _has_work_center))
+	return not now and _other_quarry[2] > 0 and _other_quarry[0] == pit[Pits.START] and _other_quarry[1] == pit[Pits.WAY]
+
+
+## Sie ist inzwischen zugefallen: Kommt er zurück, gräbt er sie von oben her wieder auf. Weiter unten ist sie noch hohl.
+func reopen_pit(pit: Array) -> void:
+	if _quarry_origin == pit[Pits.START] and _quarry_direction == pit[Pits.WAY]:
+		_quarry_step = mini(_quarry_step, 1)
+	else:
+		_other_quarry[2] = 1
+
+
+## Die Häuser von oben gesehen, mit dem Platz ringsum, in dem niemand von sich aus eine Treppe beginnt ("yard" in work.json).
+func _houses_and_yards() -> Array[Rect2i]:
+	var yard: int = 0 if village.planner == null else int(village.planner.config.get("yard", 0))
+	var result: Array[Rect2i] = []
+	for building: Building in village.all_buildings():
+		result.append(Rect2i(building.origin.x, building.origin.z, building.size.x, building.size.z).grow(yard))
+	return result
 
 
 ## Der erste freie Block über dem Boden an dieser Stelle.

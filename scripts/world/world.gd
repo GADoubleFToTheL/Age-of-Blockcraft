@@ -31,6 +31,7 @@ var _block_names: Array  ## Blöcke in der Reihenfolge ihrer Nummern im Gelände
 var _record: Dictionary  ## woraus diese Welt entsteht (LandGenerator.configure), steht als "world" in den Kopfdaten; {} = die Welt von früher
 var _forest: Forest
 var _worn: WornGround
+var _pits: Pits
 var _finds: Finds  ## null in der Welt von früher
 var _lights: Lights
 var _daylight: Daylight
@@ -179,6 +180,7 @@ func _ready() -> void:
 	_worn.name = "WornGround"
 	add_child(_worn)
 	_worn.setup(_world_access, func() -> Array[Node]: return _units_root.get_children() + [_player as Node], _village.all_buildings, saved.get("paths", PackedInt32Array()))
+	_pits = Pits.new(_world_access, _villages, _player)
 	_forest = Forest.new()
 	_forest.name = "Forest"
 	add_child(_forest)
@@ -342,6 +344,7 @@ func _process(delta: float) -> void:
 	var oven_speed: float = _player.stat("recipe_speed", 1.0)
 	var glow: float = smoothstep(0.15, 0.6, _daylight.night)  # in der Dämmerung gehen in den Dörfern die Lichter an
 	_lights.shine(glow)
+	_pits.tick(_play_time)
 	if _finds != null:
 		_finds.tick(delta, _play_time)
 		_finds.shine(glow)
@@ -661,7 +664,7 @@ func _may_overwrite(header: Dictionary, cause: String) -> bool:
 ## Ein Dorf für den Spielstand. Das Hauptlager als Platz in der Gebäude-Liste (-1 = keins).
 func _village_state(village: Village) -> Dictionary:
 	return {"stock": village.stock.duplicate(), "counts": village.counts.duplicate(), "research": village.research.save_state(),
-		"main": village.buildings.find(village.main_building),
+		"main": village.buildings.find(village.main_building), "pits": village.pits,
 		"buildings": village.buildings.map(func(building: Building) -> Dictionary: return building.save_state()),
 		"units": village.people().map(func(unit: Villager) -> Dictionary: return unit.save_state())}
 
@@ -721,6 +724,7 @@ func _missing(saved: Dictionary, items: Dictionary) -> String:
 func _restore_village(village: Village, state: Dictionary) -> void:
 	village.stock = (state.get("stock", {}) as Dictionary).duplicate()
 	village.counts = (state.get("counts", {"incomplete": 1}) as Dictionary).duplicate()  # früher wurde nicht gezählt
+	village.pits.assign(state.get("pits", []))
 	village.research.load_state(state.get("research", {}))
 	var buildings: Array = state.get("buildings", [])
 	for i: int in buildings.size():
