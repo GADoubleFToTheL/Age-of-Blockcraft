@@ -6,10 +6,10 @@ extends Control
 
 signal page_chosen(id: String)  ## Klick auf einen anderen Reiter (ResearchTree.PAGES)
 
-const COLUMN: float = 340.0
-const FIELD: int = 5  ## Rand des dunklen Felds hinter einer Spalte („Slot“ in theme.tres)
-const GAP: int = 15  ## zwischen den Spalten: So stehen die Felder genau da, wo sie auf den anderen drei Seiten stehen
-const ROW: float = 38.0  ## je Ziel: Zehn passen unter die Zeilen zum Zeitalter
+const COLUMN: float = 328.0
+const FIELD: int = 11  ## so weit reicht das dunkle Feld einer Spalte links und rechts über sie hinaus
+const GAP: int = 27  ## zwischen den Spalten: So stehen die Felder genau da, wo sie auf den anderen drei Seiten stehen
+const ROW: float = 37.0  ## je Ziel: Zehn passen unter die Zeilen zum Zeitalter
 const BOX := Vector2(24, 24)  ## Kästchen für den Haken
 
 var _village: Village
@@ -36,7 +36,7 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 	_news = VBoxContainer.new()
 	_news.add_theme_constant_override("separation", 0)
 	_frame.body.add_child(_news)
-	_frame.body.add_theme_constant_override("separation", FIELD)  # sonst passen zehn Ziele mit den Zeilen zum Zeitalter nicht darunter
+	_frame.body.add_theme_constant_override("separation", 5)  # sonst passen zehn Ziele mit den Zeilen zum Zeitalter nicht darunter
 	var groups: HBoxContainer = _add_row(_frame.body)
 	groups.add_theme_constant_override("separation", GAP - 2 * FIELD)
 	var columns: Dictionary[String, VBoxContainer] = {}
@@ -50,9 +50,11 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 		if not columns.has(group):
 			columns[group] = VBoxContainer.new()
 			columns[group].custom_minimum_size.x = COLUMN
+			columns[group].size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			columns[group].add_theme_constant_override("separation", 0)
 			var field := PanelContainer.new()
 			field.theme_type_variation = &"Slot"
+			field.custom_minimum_size.x = COLUMN + 2 * FIELD
 			groups.add_child(field)
 			field.add_child(columns[group])
 			_add_text(columns[group], &"ColumnLabel").text = group
@@ -64,6 +66,7 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 func open() -> void:
 	visible = true
 	_frame.show_help("{release_mouse}: schließen")
+	_frame.foot.custom_minimum_size.y = ResearchTree.EXPLAIN  # sonst springt „Zurück“ beim Wechsel der Reiter
 	_refresh()
 
 
@@ -95,11 +98,13 @@ func _add_goal(column: VBoxContainer, id: String) -> void:
 	lines.add_child(first)
 	var title: Label = _add_text(first, &"")
 	title.text = _goals[id]["name"]
+	title.add_theme_font_size_override("font_size", 16)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_counts[id] = _add_text(first, &"HelpLabel")
 	first.add_child(WindowFrame.image(load("res://assets/ui/points.png"), 16.0))
 	_points[id] = _add_text(first, &"")
 	_points[id].text = "+%d" % ceili(float(_goals[id]["points"]))  # aufgerundet wie bei der Gutschrift (Research.notice)
+	_points[id].add_theme_font_size_override("font_size", 16)
 	_points[id].custom_minimum_size.x = 34.0  # sonst stehen die Bilder davor nicht untereinander
 	_points[id].horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_add_text(lines, &"HelpLabel").text = _goals[id]["description"]

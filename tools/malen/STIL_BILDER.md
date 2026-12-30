@@ -46,6 +46,7 @@ Tiere (Wolf, Hase, Schwalbe, Kopf der Schildkröte) mit gezeichnetem Umriss und 
 Geht es um einen Gegenstand oder die Energie, liegt sein fertiges Bild (`aus()`) oder der Blitz auf demselben Feld in der Farbe der Klasse, dazu genau ein Zeichen, was sich ändert: Funken = heißer, Schlagstriche =
 härter, Sicheln = schneller, Glanz = hält länger, Wellen = weiter, Plus = mehr, Stern = Meister. Beim Blitz sagt das Drumherum, wem er gehört: Kristallkugel (Magier), Blätter (Heiler), Wind (Krieger), zwei weitere Blitze
 (Baumeister). Kein Kästchen im Klassenbaum zeigt ein nacktes Bild ohne Feld.
+In der Forschung ist es umgekehrt, dort hat keines ein Feld: `FREI` in `faehigkeiten.py` legt das Motiv einer Fähigkeit nur mit seinem dunklen Saum nach `assets/icons/techs/`.
 
 ## Runensteine
 Verzauberungen (`verzauberungen.py`) sind Steine ohne Feld: grauer Stein wie am Runentisch, darin eine leuchtende Einlage aus geraden Stücken mit dunklem Rand. Gleich ist der Stein, verschieden sind Einlage, Steinkante und Licht (Türkis, Grün, Violett, Glutrot).

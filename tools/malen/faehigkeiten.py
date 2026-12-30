@@ -4,7 +4,7 @@ Jedes Bild: grund() in der Klassenfarbe, davor Schichten (Farbe linear, Deckung)
 Feste Dinge sind Modelle (ding), Feuer, Wind und Schall sind flach gemalte Zungen (glut, streif). Alles rechnet in der Endgröße.
 """
 from werkstoffe import *
-from werkstoffe import _vec3
+from werkstoffe import _vec3, _ziel
 import oberflaeche, werkzeug
 
 GR, AA = 256, 3  # Bildgröße und Unterteilung; Vorschau setzt 128 und 1
@@ -77,6 +77,19 @@ def bogen(mitte, r, von, bis, dick, n=26, platt=1.0, dreh=0.0, form=lambda t: np
     return np.stack([mitte[0] + u * c - v * s, mitte[1] + u * s + v * c, dick * np.maximum(form(t), 0.02)], 1)
 
 
+FREI = {"storm_run": "paths", "horn_call": "warlords", "work_rush": "overseers"}  # dieselben Motive ohne Feld für die Forschung: Dort hat kein anderes Bild eines
+
+
+def frei(ziel, dunkel, schichten, saum):
+    """Die Schichten ohne Feld, nur mit ihrem dunklen Saum. Der Hintergrund bleibt durchsichtig."""
+    c = np.broadcast_to(dunkel, (GR, GR, 3)); a = np.zeros((GR, GR))
+    for s in schichten:
+        b = s[2] if len(s) > 2 else saum
+        if b: rand = np.clip(weich(s[1], GR * b * 0.6) * 2.6 - 0.12, 0, 0.96); c = auflegen(c, dunkel, rand); a = np.maximum(a, rand)
+        c = auflegen(c, s[0], s[1]); a = np.maximum(a, s[1])
+    Image.fromarray((np.concatenate([to_srgb(np.clip(c, 0, 1)), a[..., None]], -1) * 255 + 0.5).astype(np.uint8), "RGBA").save(_ziel(ziel), optimize=True)
+
+
 def fertig(name, klasse, licht, *schichten, mitte=(0, 0), saum=0.026):
     """Schichten von hinten nach vorn auf das Feld legen, um jede ein dunkler Saum, dann speichern. (Farbe, Deckung) oder (Farbe, Deckung, Saumbreite)."""
     c, a = grund(klasse, licht, mitte); dunkel = to_linear(np.array(rgb(SAUM[klasse])))
@@ -85,6 +98,7 @@ def fertig(name, klasse, licht, *schichten, mitte=(0, 0), saum=0.026):
         if b: c = auflegen(c, dunkel, np.clip(weich(d, GR * b) * 2.6 - 0.12, 0, 0.96))
         c = auflegen(c, f, d)
     motiv = np.max([s[1] for s in schichten], 0) > 0.6; g = to_srgb(c) @ (0.299, 0.587, 0.114) * 255
+    if name in FREI and GR == 256: frei(f"icons/techs/{FREI[name]}", dunkel, schichten, saum)
     print(f"{name}: Motiv im Mittel {g[motiv].mean():.0f} (Soll > 140), Feld höchstens {g[~(weich(motiv * 1.0, GR * 0.02) > 0.02) & (a > 0.9)].max():.0f} (Soll < {sum(HELL.get(klasse, (26, 44)))}), Deckung {motiv.mean():.2f}")
     return fertig_flach(c, a, f"abilities/{name}" if GR == 256 else None, GR)
 

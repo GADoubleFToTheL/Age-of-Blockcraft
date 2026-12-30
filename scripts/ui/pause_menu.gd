@@ -22,7 +22,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_frame = WindowFrame.open_in(self, "Menü")
 	var box: VBoxContainer = _frame.body
-	_add_button(box, "Weiterspielen", chosen.emit.bind("resume"))
+	_add_button(box, "Weiterspielen", chosen.emit.bind("resume")).theme_type_variation = &"MainButton"
 	_add_button(box, "Einstellungen", SettingsWindow.open_over.bind(self, _frame))
 	if bool(GameData.mode().get("enemy", true)):
 		_difficulty = _add_button(box, "", _next_difficulty)
