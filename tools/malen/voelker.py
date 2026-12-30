@@ -86,17 +86,17 @@ def fellstola(g, weg, seed=3, ringe=26, hell=0.34):
     weg: linke Hälfte von der Spitze auf der Brust über die Schulter bis zur Mitte des Rückens, je Punkt (x, y, z, halbe Breite, halbe Dicke, Neigung in Grad: 0 = hängt senkrecht, 90 = liegt flach). hell: so viel heller wird das Fell zum Saum hin."""
     l = weich(weg, ringe // 2); q = np.concatenate([l, l[-2::-1] * [-1, 1, 1, 1, 1, 1]]); n = len(q); b = Bahn(q[:, :3], (0, 1, 0)); lang = float(np.sqrt((np.diff(q[:, :3], axis=0) ** 2).sum(1)).sum())
     c, s = np.cos(np.radians(q[:, 5]))[:, None], np.sin(np.radians(q[:, 5]))[:, None]; weg_, hals = b.A[:, :, 0].copy(), b.A[:, :, 2].copy(); b.A[:, :, 0], b.A[:, :, 2] = c * weg_ + s * hals, c * hals - s * weg_  # x zeigt vom Körper weg, z zum Hals
-    franse = np.where(np.arange(n) % 2, 0.26, -0.05) * np.random.default_rng(seed).uniform(0.6, 1.3, n) * q[:, 3]; halb, dick = q[:, 3] + franse / 2, q[:, 4]; bei = lambda t, a: np.interp(t, np.linspace(0, 1, n), a)
+    franse = np.where(np.arange(n) % 2, 0.15, 0.0) * np.random.default_rng(seed).uniform(0.4, 1.5, n) * q[:, 3]; halb, dick = q[:, 3] + franse / 2, q[:, 4]; bei = lambda t, a: np.interp(t, np.linspace(0, 1, n), a)
     duenn = lambda t, w: 0.30 + 0.70 * np.clip((w + bei(t, halb + franse / 2)) / (1.5 * bei(t, halb)), 0, 1)  # am Hals dick, am Saum dünn und eng am Körper: überall gleich dick wäre es eine Wurst
     def flach(p): x, t, w = p[..., 0], p[..., 1], p[..., 2]; d = bei(t, dick); return b(np.stack([(x + d) * duenn(t, w) - d, t, w], -1))
     g.huelle([(i / (n - 1), dick[i], halb[i], 0.95 * dick[i], 0, -franse[i] / 2) for i in range(n)], ecke=2, biegen=flach, unten=True)
     lage = merken(lambda p: np.stack(b.zurueck(p), -1).astype(F))
     def koerper(p): x, t, w = lage(p).T; d, o = bei(t, dick), bei(t, halb); return ((np.sqrt((((x + d) / duenn(t, w) - d) / d) ** 2 + ((w + bei(t, franse) / 2) / o) ** 2) - 1) * np.minimum(d, o) * 0.75 * duenn(t, w)).astype(F)
     k = type("Fell", (), {"rund": staticmethod(lambda p: ((lage(p)[:, 1] - 0.5) * lang, lage(p)[:, 2])), "halb": lang / 2, "von": -0.45, "bis": 0.45})
-    grob, fein = bueschel(k.halb, 0.105, 0.150, 2.2, seed - 1, 1.15, 0.95, 0.60), bueschel(k.halb, 0.042, 0.11, 3.0, seed + 2, 1.2, 1.0, 0.6)
+    haar_ = pelz(k.halb, 0.165, 0.050, seed - 1, 2.1, 0.80, 0.80)  # große klare Büschel wie beim Haar: kleine, wirre liest man aus der Nähe als Rinde
     def zotten(s, y):  # die Zotten fallen vom Hals zum Saum, auf der Brust dazu nach unten
-        t = s / lang + 0.5; o = bei(t, halb); s = s + np.interp(t, [0, 0.22, 0.40, 0.60, 0.78, 1], [0.9, 0.7, 0, 0, -0.7, -0.9]) * (o - y); (p, u), (m, v) = grob(s, y), fein(s, y)
-        return p * 0.78 + m * 0.22, 0.26 * u + 0.12 * v + hell * np.maximum(stufe(-y / o, 0.15, 0.95), stufe(np.abs(t - 0.5), 0.40, 0.49))
+        t = s / lang + 0.5; o = bei(t, halb); s = s + np.interp(t, [0, 0.22, 0.40, 0.60, 0.78, 1], [0.9, 0.7, 0, 0, -0.7, -0.9]) * (o - y); h, u = haar_(s, y)
+        return h, 0.95 * u - 0.10 + 0.6 * hell * np.maximum(stufe(-y / o, 0.15, 0.95), stufe(np.abs(t - 0.5), 0.40, 0.49))
     g.form(*zotteln(koerper, auf(k, zotten), 0.022, KEILER, 0.90, edge=0.16, dirt=0.22))
 
 
@@ -110,7 +110,7 @@ def halslatz(g, unten=0.80):
 
 def lappen(g, x, breit, unten, schraeg, seed, ab=0.0):
     """Ein abgerissener Streifen Stoff in der Volksfarbe, hängt unter dem Fell auf dem Rücken: So sieht man das Rot auch von hinten. Er bleibt zwischen den Armen und über den Beinen. ab: so weit liegt er über seinen Nachbarn, in derselben Ebene flimmerten sie."""
-    r = [(unten, breit * 0.94, 0.020, 0.015, x * 1.12, -0.555 - ab), (0.75, breit, 0.022, 0.015, x, -0.500 - ab), (HALS - 0.02, breit * 0.92, 0.022, 0.015, x * 0.92, -0.440 - ab)]
+    r = [(unten, breit * 0.94, 0.020, 0.015, x * 1.12, -0.555 - ab), (0.75, breit, 0.022, 0.015, x, -0.500 - ab), (1.05, breit * 0.94, 0.022, 0.015, x * 0.94, -0.458 - ab)]  # endet, wo das Fell noch dick genug ist: höher stach es als roter Balken durch
     reisst = lambda p: p + np.stack([0 * p[..., 0], schraeg * (p[..., 0] - x) * np.clip(1 - (p[..., 1] - unten) / 0.3, 0, 1), 0 * p[..., 0]], -1)
     t = stueck(g, r, VOLK, lambda k: falten(k, HALS, unten - 0.05, 9, 0.050, 0.04, seed, 1.0), 0.014, ecke=0, oben=False, biegen=reisst); g.huellen[-1].nur = [t]
 
