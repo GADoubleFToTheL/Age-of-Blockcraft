@@ -706,11 +706,14 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
   dieses Volk an.
 - 90 Sekunden nach Beginn stellt es sich einmal vor (`"hello"`), für zehn Sekunden und nie neben einer anderen großen Meldung. Nach dem Laden nur, wenn davor gespeichert wurde.
   Sein Name steht auf dem Kompass, wenn man zu ihm hinsieht, und in den Meldungen zum Großen Portal. Überall sonst heißt es „der Gegner“, das passt für alle.
-- Die Regeln sind für alle gleich, und geschenkt bekommt keines etwas. Anders sind nur Farbe, Plan und die Angriffe:
+- Die Regeln sind für alle gleich, und geschenkt bekommt keines etwas. Anders sind nur Aussehen, Plan und die Angriffe:
 
 | | Eberleute | Falkenleute | Köhlerleute |
 |---|---|---|---|
 | Farbe | Rot | Gelb | Kohlschwarz |
+| Fahnenzeichen | Eberkopf | Falkenkopf | Meiler mit Flamme |
+| Leute | Fellkragen mit zwei Hauern | Schwingen auf dem Rücken | Lederhaube und Umhang |
+| Lager, Hütte, Kaserne, Burg | Hauer, Borsten und Fell auf dem Dach | hohe Stangen mit Wimpeln, Schwingen | verkohlte Stämme, qualmende Meiler |
 | Art | kommen früh und kämpfen von nah | Schützen und Türme | lange ruhig, dann Schusswaffen |
 | Was dagegen hilft | Türme und Schützen | Rüstung und schnelle Leute | früh angreifen oder sich rüsten |
 | Erster Angriff auf „Mittel“ | 20 min, 4 Leute | 26 min, 5 Leute | 30 min, 4 Leute |
@@ -731,7 +734,9 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
     mit der neuen Waffe weit vorn im Plan: Sonst griffen alle drei von Minute 60 bis 150 mit demselben Trupp an.
 - Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch Lebensbalken und Dreieck (`"color"`): Kohlschwarz wäre dort nachts nicht zu sehen. Das
   sichere Zeichen für einen Gegner bleibt das hell umrandete Dreieck. Grün und Lila fielen durch, sie sehen bei Farbschwäche aus wie das Blau des Spielers.
-- Der Anführer ist bei allen derselbe, in der Farbe seines Volks. Stände von früher und Welten ohne Zahl: Eberleute, rot wie bisher.
+- Jedes Volk erkennt man schon am Umriss, auch nachts und aus der Karte. Das Fahnenzeichen steht auf den Fahnen, neben der Begrüßung, auf dem Tuch „Angriff!“ und auf dem Kompass.
+  Die Teile sind nur zum Ansehen: Treffen kann man sie nicht, und Werte ändern sie nicht.
+- Der Anführer ist bei allen derselbe, in der Farbe seines Volks und mit der größeren Fassung ihrer Tracht. Stände von früher und Welten ohne Zahl: Eberleute, rot wie bisher.
 
 **Stand Version 0.1 (Etappe 8):**
 - Ein Gegner-Volk (`data/ai.json`) mit denselben Regeln wie der Spieler: Eigene Dorfbewohner sammeln und bauen,

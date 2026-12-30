@@ -265,7 +265,7 @@ static func collapse(model: Node3D, box: AABB) -> void:
 		return
 	model.reparent(_node)
 	var sink: Tween = _node.create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	sink.tween_property(model, "position:y", model.position.y - box.size.y - 0.3, SINKING)
+	sink.tween_property(model, "position:y", model.position.y - maxf(box.size.y, Models.bounds_of(model).end.y) - 0.3, SINKING)
 	sink.tween_property(model, "rotation", model.rotation + Vector3(deg_to_rad(5.0), 0.0, deg_to_rad(-7.0)), SINKING / 2.0).set_ease(Tween.EASE_OUT)  # der Ruck
 	sink.chain().tween_callback(model.queue_free)
 

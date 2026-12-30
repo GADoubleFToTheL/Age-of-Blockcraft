@@ -347,6 +347,7 @@ func _hut(village: Village, as_site: bool) -> Building:
 ## Ein Haus ist im selben Bild weg, ob zerstört oder abgerissen, fertig oder nicht. Was versinkt, ist nur noch sein Modell.
 func test_a_house_sinks_into_its_dust() -> void:
 	var village := Village.new(2)
+	village.nation = GameData.load_json(GameData.AI_PATH)["nations"]["boar"]  # auch die Hauer auf dem Dach gehen ganz unter
 	for way: String in ["destroyed", "site destroyed", "site torn down"]:
 		var hut: Building = _hut(village, way != "destroyed")
 		var model: Node3D = hut._model
@@ -364,7 +365,7 @@ func test_a_house_sinks_into_its_dust() -> void:
 		assert_array(_effects._next).is_equal([24, 24] as Array[int])
 		for tween: Tween in get_tree().get_processed_tweens():
 			tween.custom_step(Effects.SINKING - 0.01)
-		assert_float(model.global_position.y).is_less(stood - hut._top + 0.1)  # gleich ist es ganz unter der Erde
+		assert_float(model.global_position.y).is_less(stood - Models.bounds_of(model).end.y + 0.1)  # gleich ist es ganz unter der Erde
 		assert_bool(model.is_queued_for_deletion()).is_false()
 		for tween: Tween in get_tree().get_processed_tweens():
 			tween.custom_step(0.02)

@@ -584,6 +584,27 @@ func test_ai_data() -> void:
 	GameSession.nation = GameSession.DEFAULT_NATION
 
 
+## Jedes Volk erkennt man am Umriss und nicht nur an der Farbe: Seine Leute, sein Anführer und die vier wichtigsten Häuser tragen ein Teil, das
+## kein anderes Volk trägt, und es hat ein Fahnenzeichen.
+func test_every_nation_has_a_shape_of_its_own() -> void:
+	var known: Dictionary = GameData.load_json(GameData.UNITS_PATH)
+	var nations: Dictionary = GameData.load_json(GameData.AI_PATH)["nations"]
+	var owner_of: Dictionary[String, String] = {}
+	for id: String in nations:
+		var people: Dictionary = nations[id]["people"]
+		var houses: Dictionary = nations[id]["houses"]
+		assert_array(people.keys()).contains(["default", "leader"])
+		assert_str(people["leader"]).override_failure_message("'%s': der Anführer trägt nichts Größeres" % id).is_not_equal(people["default"])
+		assert_array(houses.keys()).contains(["storehouse", "hut", "barracks", "castle"])
+		assert_array(people.keys().filter(func(unit: String) -> bool: return unit != "default" and not known.has(unit))).is_empty()
+		var files: Array = [ItemSlot.ICON_DIR + nations[id]["icon"] + ".png"]
+		files.append_array(people.values().map(func(part: String) -> String: return Figure.PART_DIR + part + ".glb"))
+		files.append_array(houses.values().map(func(house: Dictionary) -> String: return Building.PART_DIR + house["part"] + ".glb"))
+		for file: String in files:
+			assert_bool(ResourceLoader.exists(file)).override_failure_message("'%s': %s fehlt" % [id, file]).is_true()
+			assert_str(owner_of.get_or_add(file, id)).override_failure_message("%s gehört zwei Völkern" % file).is_equal(id)
+
+
 func _check_ai(ai: Dictionary) -> void:
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
 	var settings: Dictionary = GameData.load_json(GameData.SETTINGS_PATH)

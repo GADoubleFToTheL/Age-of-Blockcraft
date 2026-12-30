@@ -126,11 +126,11 @@ func set_attack_charge(charge: float) -> void:
 
 
 ## Hinweis unten einblenden; seconds = INF bleibt stehen, leerer Text blendet aus. Tasten stehen darin als Platzhalter ({interact}).
-func show_hint(text: String, seconds: float = HINT_SECONDS) -> void:
+func show_hint(text: String, seconds: float = HINT_SECONDS, picture: Texture2D = null) -> void:
 	if text.is_empty() or seconds == INF:
 		_standing_hint = text
 	var before: String = _hint.text
-	_hint.say(text)
+	_hint.say(text, picture)
 	# In den Bericht: jede Meldung einmal. Manche kommen in jedem Bild neu, der Bau-Hinweis (INF) ändert sich mit jedem Blick.
 	if not text.is_empty() and seconds < INF and (_hint.text != before or not _hint.visible):
 		Program.note(_hint.text)
@@ -145,7 +145,7 @@ func _say_hello() -> void:
 		if _hint_time_left < HELLO_SECONDS / 2.0:
 			hello = ""
 	elif _is_clear and _banner == null and not (_hint.visible or _level_cloth.visible or _raid_cloth.visible):
-		show_hint(hello, HELLO_SECONDS)
+		show_hint(hello, HELLO_SECONDS, _village.enemies[0].icon)
 
 
 ## Was ein offenes Fenster oder das Banner zum neuen Zeitalter anschneidet, ist so lange unsichtbar: Sonst schauten halbe Buchstaben und Bilder
@@ -330,6 +330,8 @@ func _look_around(here: Vector3, forward: Vector3) -> void:
 	var marks: Array[Dictionary] = []
 	var foe: Village = null if _village == null or _village.enemies.is_empty() else _village.enemies[0]
 	if foe != null:
+		if foe.icon != null:
+			_raid_cloth.image.texture = foe.icon
 		_warn_of_raid(foe.raid, here)
 		if _raid_cloth.visible:
 			marks.append({"name": GameData.say("Angriff"), "at": _nearest_raider(foe.raid, here).global_position, "picture": preload("res://assets/ui/raid.png")})
@@ -337,8 +339,9 @@ func _look_around(here: Vector3, forward: Vector3) -> void:
 	var home: Building = _home_of(foe)
 	if home != null:
 		var beaten: bool = foe.leader == null and _village.counts.has("leader")  # ohne Lager und nach dem Sieg geht er von selbst
-		marks.append({"name": foe.name + (GameData.say(" · Anführer besiegt") if beaten else ""), "at": home.global_position, "picture": Compass.FLAG,
-			"cloth": foe.cloth, "done": beaten})
+		marks.append({"name": foe.name + (GameData.say(" · Anführer besiegt") if beaten else ""), "at": home.global_position, "picture": foe.icon, "done": beaten})
+		if foe.icon == null:
+			marks[-1].merge({"picture": Compass.FLAG, "cloth": foe.cloth}, true)
 	var find: Building = null if finds == null else finds.nearest(here)
 	if find != null:
 		marks.append({"name": find.data["name"], "at": find.global_position, "picture": preload("res://assets/ui/chest.png")})
