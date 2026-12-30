@@ -1,7 +1,7 @@
 """Der eigene Arm in der Ich-Sicht: dieselbe Kleidung wie der rechte Arm der Figur (figuren.py), aber ein Blatt nur für ihn, rund viermal so dicht, und eine Hand
 mit einzelnen Fingern. Gemalt wird wie dort, die Maße sind dieselben: Die Faust sitzt bei (-0,2 | -0,9 | 0), die Schulter bei y = 0.
 
-python3 eigener_arm.py                 alle sechs, nach assets/units/arms/ (etwa vier Minuten je Arm)
+python3 eigener_arm.py                 alle sechs, nach assets/units/arms/ (rund anderthalb Minuten je Arm)
 python3 eigener_arm.py warrior mage    nur diese
 """
 from figuren import *
