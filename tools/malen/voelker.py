@@ -193,8 +193,9 @@ def charcoal_cape(gross=1.0, lang=0.0, lehne=False):
         h = HALS; linie = weich([(0.60, h - 0.02, 0.10), (0.63, h + 0.02, -0.22), (0.42, h + 0.05, -0.60), (0, h + 0.07, -0.70), (-0.42, h + 0.05, -0.60), (-0.63, h + 0.02, -0.22), (-0.60, h - 0.02, 0.10)], 14); b = Bahn(linie, (0, 1, 0)); hoch = lambda t: np.interp(t, np.linspace(0, 1, 7), [0.16, 0.40, 0.54, 0.58, 0.54, 0.40, 0.16])
         aus = lambda q: b(np.asarray(q) + np.stack([0.16 * q[..., 2], 0 * q[..., 0], 0 * q[..., 0]], -1)); g.huelle([(i / 14, 0.032, hoch(i / 14) / 2 + 0.05, 0.01, 0, hoch(i / 14) / 2 - 0.05) for i in range(15)], ecke=0, biegen=aus, unten=True)  # nach oben etwas nach außen gestellt
         def lehne_(p): x, t, w = b.zurueck(p); return x - 0.16 * w, t, w, hoch(t).astype(F)
-        def platte(p): x, t, w, o = lehne_(p); return np.maximum(np.abs(x) - 0.030, w - o) * 0.8 - 0.004
-        naht_ = lambda t: np.abs((t * 8 + 0.5) % 1 - 0.5) * 0.27; g.form(lambda p: platte(p) + 0.010 * np.exp(-(naht_(lehne_(p)[1]) / 0.014) ** 2), leder(h + 0.05, h + 0.75, 3)); g.form(lambda p: (lambda x, t, w, o: np.maximum(np.abs(x) - 0.044, np.abs(w - o + 0.045) - 0.045) * 0.8)(*lehne_(p)), VOLK)
+        ende = lambda p: p[:, 2] - 0.10  # vorn ist Schluss: Bahn verlängert jede Linie ins Unendliche, das malte zwei dunkle Streifen auf die Brust
+        def platte(p): x, t, w, o = lehne_(p); return np.maximum(np.maximum(np.abs(x) - 0.030, ende(p)), np.maximum(w - o, -w - 0.06)) * 0.8 - 0.004
+        naht_ = lambda t: np.abs((t * 8 + 0.5) % 1 - 0.5) * 0.27; g.form(lambda p: platte(p) + 0.010 * np.exp(-(naht_(lehne_(p)[1]) / 0.014) ** 2), leder(h + 0.05, h + 0.75, 3)); g.form(lambda p: (lambda x, t, w, o: np.maximum(np.maximum(np.abs(x) - 0.044, ende(p)), np.abs(w - o + 0.045) - 0.045) * 0.8)(*lehne_(p)), VOLK)
     return g
 
 
