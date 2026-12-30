@@ -60,6 +60,7 @@ class Driver extends "res://_schau/helfer.gd":
 		var hud: Hud = player._hud
 		var windows: Dictionary = {"06_inventar": hud.inventory_window, "08_forschung": hud.research_tree, "09_magie": hud.magic_tree,
 			"10_klasse": hud.class_tree, "10_ziele": player._goals, "11_runentisch": hud.enchant_window, "12_lager": hud.stock_window, "15_menue": hud.pause_menu}
+		world._village.counts = {"block": 312, "enemy": 9}  # damit die Balken der Ziele etwas zeigen
 		for name: String in windows:
 			player._set_window(windows[name]); await _page(name)
 			if windows[name] == hud.class_tree:  # die Figur steht auf Stufe 1, da ist fast alles blass: dazu jede Klasse auf der höchsten Stufe
@@ -75,6 +76,10 @@ class Driver extends "res://_schau/helfer.gd":
 					tree.show_tabs(true); tree.open(); await _page("%s_%s" % [name, class_id])
 					tree.free()
 		await _settings("15")  # das Esc-Menü ist noch offen
+		var researched: Dictionary = world._village.research.researched
+		world._village.research.researched = researched.merged({"stone_tools": true, "fire": true, "baskets": true})  # jetzt geht „Aufsteigen“
+		player._set_window(hud.research_tree); await _page("08_aufsteigen")
+		world._village.research.researched = researched
 		get_tree().paused = false
 		hud.inventory_window.show_station("workbench"); player._set_window(hud.inventory_window); await _page("07_werkbank")
 		for id: String in world._buildings_data:

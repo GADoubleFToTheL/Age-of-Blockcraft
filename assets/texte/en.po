@@ -6100,8 +6100,8 @@ msgstr "No room in your inventory for what’s still in the grid"
 
 #. Wort
 #. scripts/ui/inventory_window.gd: _build_bench
-msgid "alle neun Mulden"
-msgstr "all nine hollows"
+msgid "alle 9 Mulden"
+msgstr "all 9 hollows"
 
 #. Satz
 #. scripts/ui/inventory_window.gd: _refresh

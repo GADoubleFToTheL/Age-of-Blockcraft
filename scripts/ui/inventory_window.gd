@@ -244,7 +244,7 @@ func _build_bench(parent: Control) -> void:
 		_grid_slots[i].size = ItemSlot.SLOT_SIZE
 	_sign = _add_line(_bench, &"QuietLabel")
 	_sign.autowrap_mode = TextServer.AUTOWRAP_OFF  # vor dem Text: Sonst bricht er ohne Breite nach jedem Buchstaben um, und das Schild bleibt so hoch
-	_sign.text = "alle neun Mulden"
+	_sign.text = "alle 9 Mulden"
 	_sign.add_theme_color_override("font_color", WarningCloth.INK)
 	_sign.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sign.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
