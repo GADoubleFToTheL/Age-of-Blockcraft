@@ -427,11 +427,14 @@ func _watch_enemy(village: Village, fallen: Signal, kind: String, health: float)
 
 
 ## Fällt ein Haus, kommt der Preis aller zurück, die dort noch auf ihre Ausbildung warteten: Bezahlt waren sie schon. Das gilt für beide Völker.
+## Ist es deins, steht es da, denn vielleicht bist du weit weg. Das letzte Lager und das Portal haben ihre eigene Meldung.
 func _watch_building(building: Building) -> void:
 	_watch_enemy(building.village, building.destroyed, "enemy_building", building.worth())
 	building.destroyed.connect(func() -> void:
 		for unit_id: String in building.train_queue:
-			building.village.give_back(_units_data[unit_id].get("cost", {})))
+			building.village.give_back(_units_data[unit_id].get("cost", {}))
+		if building.village == _village and building.portal == null and not (building.is_dropoff() and _village.main_building == null):
+			_tell(GameData.say("%s zerstört!") % building.data["name"]))
 	if building.portal != null:
 		building.portal.started.connect(_on_portal_started.bind(building.village))
 		building.portal.held.connect(_on_portal_held.bind(building.village))

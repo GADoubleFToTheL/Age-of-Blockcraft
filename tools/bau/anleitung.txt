@@ -271,6 +271,8 @@ WENN DER NACHBAR ANGREIFT
 - Eine Glocke läutet, oben hängt ein rotes Tuch mit der Zahl der Angreifer, der
   Kompass zeigt, woher sie kommen. Sie wollen zum nächsten Haus: Stell deine
   Soldaten dazwischen und kämpfe mit. Zum Ausbilden ist es dann oft zu spät.
+- Läutet die Glocke noch einmal, schlagen sie auf dein Hauptlager ein. Fällt
+  dein letztes Lager, hast du verloren.
 - Halte die Maustaste, dann sitzt jeder Schlag mit voller Kraft. Schnelles
   Klicken ist schwächer.
 - Wirst du besiegt, stehst du mit vollem Leben wieder am Lager. Werkzeug, Waffen

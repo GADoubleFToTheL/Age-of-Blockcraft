@@ -239,6 +239,8 @@ WHEN YOUR NEIGHBORS ATTACK
   compass shows where they're coming from. They head for the nearest building:
   Put your soldiers in between and join the fight. By then, it's often too late
   to train more.
+- If the bell rings again, they are striking your main storehouse. If your last
+  storehouse falls, you lose.
 - Hold the mouse button down, and every strike lands with full force. Clicking
   fast is weaker.
 - If you're defeated, you're back at your storehouse with full health. You keep

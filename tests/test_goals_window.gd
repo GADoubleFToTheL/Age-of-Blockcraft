@@ -268,9 +268,11 @@ func test_the_raid_cloth_does_not_cover_the_bar(language: String, _test_paramete
 	var cloth: WarningCloth = auto_free(WarningCloth.new(load("res://assets/ui/raid.png")))
 	cloth.theme = WindowFrame.look()
 	add_child(cloth)
-	cloth.say(GameData.say("Angriff! %d %s") % [28, GameData.say("Soldaten")], "188 " + GameData.say("Blöcke"))
-	await await_idle_frame()
-	assert_float(page._bar.get_global_rect().position.x - page._frame.get_global_rect().get_center().x).is_greater(cloth.get_combined_minimum_size().x / 2.0 + 8.0)
+	for text: String in [GameData.say("Angriff! %d %s") % [28, GameData.say("Soldaten")], GameData.say("Hauptlager in Gefahr!")]:
+		cloth.say(text, "188 " + GameData.say("Blöcke"))
+		await await_idle_frame()
+		assert_float(page._bar.get_global_rect().position.x - page._frame.get_global_rect().get_center().x).override_failure_message(text) \
+			.is_greater(cloth.get_combined_minimum_size().x / 2.0 + 8.0)
 
 
 ## Höchstens so viele Zeilen, und kein Wort ist breiter als sein Platz.

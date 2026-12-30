@@ -1117,6 +1117,22 @@ func test_a_fallen_barracks_returns_what_its_recruits_cost() -> void:
 	loaded.free()
 
 
+## Fällt eines deiner Häuser, steht es da: Vielleicht bist du weit weg. Häuser des Gegners nicht, und das letzte Lager meldet das Spielende.
+func test_a_lost_house_is_reported() -> void:
+	GameSession.load_save = false
+	var world: Node = auto_free(WORLD.instantiate())
+	add_child(world)
+	world._last_look = 0.0
+	var hud: Hud = world._player._hud
+	for case: Array in [[0, "hut", "Hütte zerstört!"], [1, "hut", ""], [0, "storehouse", ""]]:
+		var house: Building = _place(world, world._villages[case[0]], case[1], Vector3i(30 + 130 * case[0], 20, 10), true)
+		hud._hint.say("")
+		hud._waiting.clear()
+		house.take_damage(99999.0)
+		assert_str(hud._hint.text).is_equal(case[2])
+		assert_int(hud._waiting.size()).is_equal(0 if case[2] == "" else 1)  # die gezeigte steht noch darin, sonst wartet nichts
+
+
 func _press(action: String) -> void:
 	for pressed: bool in [true, false]:
 		var event := InputEventAction.new()

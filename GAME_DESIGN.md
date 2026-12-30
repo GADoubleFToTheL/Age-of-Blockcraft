@@ -832,7 +832,8 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
   im `plan`, `help_per_minute` (Geschenke) – alles in `data/ai.json`.
 - Warnung: Zieht ein Angriff los, läutet einmal die Alarmglocke. Dazu hängt oben ein rotes Tuch mit dem Zeichen seines Volks: wie viele Angreifer noch
   leben und wie weit der nächste weg ist („Angriff! 9 Soldaten  153 Blöcke“), auch über offenen Fenstern und in der Karte (dort ab der
-  Bildmitte gemessen). Die Richtung zeigt der Kompass. Das Tuch bleibt, bis der letzte besiegt ist oder sie umkehren. Ist der Gegner besiegt, kehren sie sofort um.
+  Bildmitte gemessen). Schlagen sie auf dein Hauptlager ein, steht dort „Hauptlager in Gefahr!“, und die Glocke läutet noch einmal.
+  Fällt eines deiner Häuser, steht auch das da („Werkbank zerstört!“). Die Richtung zeigt der Kompass. Das Tuch bleibt, bis der letzte besiegt ist oder sie umkehren. Ist der Gegner besiegt, kehren sie sofort um.
 
 **Stand Etappe 17 (Schwierigkeitsgrad, umgesetzt):**
 - Beim neuen Spiel kommt nach dem Modus die Wahl „Leicht“, „Mittel“ oder „Schwer“ (`data/difficulties.json`), außer in der

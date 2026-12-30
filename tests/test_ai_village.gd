@@ -374,6 +374,15 @@ func test_player_is_warned_while_a_raid_is_on() -> void:
 	hud._process(0.0)
 	assert_bool(warning.visible).is_true()
 	assert_bool(Sounds._get_node()._last.has(bell)).is_false()  # kein zweites Läuten im selben Angriff
+	var camp: Building = player_village.buildings[0]
+	player_village.main_building = camp
+	for hit: bool in [true, false, true]:  # Sie schlagen auf das Hauptlager ein: Das steht da, solange es Treffer gibt, und die Glocke läutet dazu einmal
+		camp.calm = 99.0
+		if hit:
+			camp.take_damage(1.0)
+		hud._process(0.0)
+		assert_str(says.call()).is_equal("Hauptlager in Gefahr!, 140 Blöcke" if hit else "Angriff! 1 Soldat, 140 Blöcke")
+		assert_bool(Sounds._get_node()._last.erase(bell)).is_equal(hit and camp.max_health - camp.health < 1.5)
 	far.take_damage(999.0)
 	hud._process(0.0)
 	assert_bool(warning.visible).is_false()

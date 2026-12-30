@@ -11,6 +11,7 @@ const HINT_SECONDS: float = 2.0
 const NEWS_SECONDS: float = 4.0  ## ab so lang ist eine Meldung eine Nachricht und geht nicht verloren; kürzer antwortet sie auf einen Klick
 const HELLO_SECONDS: float = 10.0  ## so lange steht die Begrüßung des Volks nebenan
 const LEVEL_SECONDS: float = 5.0  ## so lange hängt das Tuch zum Aufstieg, dann blendet es aus
+const CAMP_SECONDS: float = 3.0  ## so lange nach einem Treffer gilt dein Hauptlager als angegriffen
 const CLOCK_SIZE: int = 20  ## Schrift der Uhr eines Portals …
 const CLOCK_GROWS: Array[int] = [36, 28]  ## … und so groß wird sie zum Schluss, die eigene und die des Gegners
 const CLOTHS_TOP: float = 63.0  ## die Tücher hängen am Kompass; ist er hinter einem Fenster weg, rückt die Warnung an den Bildrand
@@ -29,6 +30,7 @@ var _ages: Array[Dictionary] = []  ## Zeitalter, die danach noch gefeiert werden
 var _hero: Hero  ## null: ohne Klasse
 var _tells_point: bool = false  ## auf dem Tuch zur neuen Stufe steht auch der freie Klassenpunkt
 var _is_clear: bool = true  ## kein Fenster ist offen, alles ist zu sehen (_clear_behind_windows)
+var _camp_was_hit: bool = false  ## in diesem Angriff haben sie dein Hauptlager schon getroffen
 var hello: String = ""  ## Begrüßung des Volks nebenan, bis sonst nichts Großes dasteht
 var finds: Finds  ## setzt die Welt; null in der Welt von früher
 var stock_window: StockWindow  ## Dorf-Vorrat am Lager; baut sich selbst auf
@@ -401,18 +403,25 @@ static func _nearest_raider(raid: Array[Node3D], from: Vector3) -> Node3D:
 	return Combat.nearest(raid.filter(func(soldier: Variant) -> bool: return Combat.is_alive(soldier)), from, INF)
 
 
-## Hängt da, solange Angreifer unterwegs sind: wie viele noch leben und wie weit der nächste weg ist. Die Alarmglocke läutet nur,
-## wenn das Tuch erscheint (auch nach dem Laden mitten in einem Angriff).
+## Hängt da, solange Angreifer unterwegs sind: wie viele noch leben und wie weit der nächste weg ist. Schlagen sie auf dein Hauptlager ein, steht
+## statt der Zahl das da, denn fällt es, ist oft das Spiel verloren. Die Alarmglocke läutet, wenn das Tuch erscheint (auch nach dem Laden mitten in
+## einem Angriff), und noch einmal beim ersten Treffer am Hauptlager.
 func _warn_of_raid(raid: Array[Node3D], from: Vector3) -> void:
 	var count: int = raid.filter(func(soldier: Variant) -> bool: return Combat.is_alive(soldier)).size()
 	if count > 0:
 		var offset: Vector3 = _nearest_raider(raid, from).global_position - from
 		var blocks: int = roundi(Vector2(offset.x, offset.z).length())
-		_raid_cloth.say(GameData.say("Angriff! %d %s") % [count, GameData.say("Soldat" if count == 1 else "Soldaten")],
+		var camp: Building = null if _village == null else _village.main_building
+		var is_hit: bool = is_instance_valid(camp) and camp.health < camp.max_health and camp.calm < CAMP_SECONDS
+		_raid_cloth.say(GameData.say("Hauptlager in Gefahr!") if is_hit
+			else GameData.say("Angriff! %d %s") % [count, GameData.say("Soldat" if count == 1 else "Soldaten")],
 			"%d %s" % [blocks, GameData.say("Block" if blocks == 1 else "Blöcke")])
-		if not _raid_cloth.visible:
+		if not _raid_cloth.visible or is_hit and not _camp_was_hit:
 			Sounds.ui("raid")
 			Program.note("%s, %s" % [_raid_cloth.text, _raid_cloth.number.text])
+		_camp_was_hit = _camp_was_hit or is_hit
+	else:
+		_camp_was_hit = false
 	_raid_cloth.visible = count > 0
 
 
