@@ -116,9 +116,11 @@ func test_a_tile_trains_and_says_why_not() -> void:
 	assert_array([window._use.text, window._reason.text]).is_equal(["Zum Ausbilden auf ein Bild klicken.", ""])
 	club.mouse_entered.emit()
 	assert_array([window._use.text, window._reason.text]).is_equal([units["clubman"]["description"], "Es fehlen: 25 Holz"])
+	assert_bool(window._price.is_visible_in_tree()).is_false()  # er steht auf der Kachel
 	club.mouse_exited.emit()
 	spear.mouse_entered.emit()
-	assert_array([window._use.text, window._reason.text]).is_equal([units["spearman"]["description"], ""])  # der Grund steht schon auf der Kachel
+	assert_array([window._use.text, window._reason.text]).is_equal([units["spearman"]["description"], ""])  # der Grund steht schon auf der Kachel …
+	assert_bool(window._price.is_visible_in_tree()).is_true()  # … und der Preis darum hier
 	spear.mouse_exited.emit()
 	inventory.add("wood", 5)
 	village.add_stock("wood", 30)
@@ -211,11 +213,16 @@ func test_few_units_get_a_card_with_a_button(language: String, _test_parameters 
 		if not building.demolish_problem().is_empty():
 			continue  # das letzte Lager
 		var place: Rect2 = window._demolish.get_global_rect()
+		assert_float(place.position.x).is_equal(window._frame.body.global_position.x)  # ganz links, weit weg von allem anderen
+		assert_float(window._frame.foot.global_position.x - place.end.x).is_greater_equal(WindowFrame.APART)
 		window._on_demolish(false)
 		for i: int in 2:
 			await await_idle_frame()
-		assert_bool(window._yes.visible).is_true()
-		assert_bool(window._demolish.get_global_rect().encloses(place)).is_true()  # „Nein“ liegt, wo eben noch „Abreißen“ stand
+		assert_bool(window._demolish.is_visible_in_tree()).is_false()
+		for button: Button in [window._yes, window._no]:  # wo eben noch „Abreißen“ stand, liegt jetzt nichts zum Drücken
+			assert_bool(button.is_visible_in_tree()).is_true()
+			assert_bool(button.get_global_rect().intersects(place)).is_false()
+		assert_float(window._no.global_position.x - window._yes.get_global_rect().end.x).is_greater_equal(WindowFrame.APART)
 		assert_vector(window._frame.size).override_failure_message("„%s“ ist zu lang" % window._frame.foot.text).is_equal(before)
 
 
@@ -250,7 +257,7 @@ func test_every_reason_fits_its_tile(language: String, _test_parameters := [["de
 	for age: int in [1, 4]:
 		research.age = age
 		for unit_id: String in units:
-			var tile: PictureButton = auto_free(PictureButton.new(null, "", TrainWindow.TILE, TrainWindow.PORTRAIT))
+			var tile: PictureButton = auto_free(TrainWindow.tile_for(units[unit_id]))
 			tile.theme = WindowFrame.look()
 			add_child(tile)
 			tile.show_note(research.building_problem(units[unit_id]), true)

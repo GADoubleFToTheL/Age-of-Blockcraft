@@ -279,7 +279,7 @@ func test_shrine_converts_one_or_all_crystal() -> void:
 	assert_int(village.get_stock("mana")).is_equal(30)
 
 
-## Das Fenster dazu: ein Feld je Rohstoff, darin, was im Dorf und im Inventar zusammen davon da ist.
+## Das Fenster dazu: je Rohstoff eine Schale, darunter, was im Dorf und im Inventar zusammen davon da ist. Jeder Knopf liegt genau unter einer.
 func test_the_shrine_window_counts_along() -> void:
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	var village := Village.new(5)
@@ -292,12 +292,21 @@ func test_the_shrine_window_counts_along() -> void:
 	for i: int in 2:  # ein zweiter Besuch hängt nichts doppelt hin
 		window.show_building(_shrine(false))
 	window.open()
-	var lines := func() -> Array: return window._fields.find_children("*", "Label", true, false).map(func(line: Label) -> String: return line.text)
+	var lines := func() -> Array:
+		return (window._into.find_children("*", "Label", true, false) + window._out.find_children("*", "Label", true, false)) \
+			.map(func(line: Label) -> String: return line.text)
 	assert_array(lines.call()).is_equal(["1 Kristall", "Du hast 3", "10 Mana", "Du hast 0"])
 	window._all.pressed.emit()
 	await await_idle_frame()
 	assert_array(lines.call()).is_equal(["1 Kristall", "Du hast 0", "10 Mana", "Du hast 30"])
 	assert_bool(window._once.disabled and window._all.disabled).is_true()
+	assert_float(window._owned["crystal"].get_parent().get_child(0).modulate.a).is_equal_approx(PictureButton.PALE, 0.001)
+	for pair: Array in [[window._once, window._into], [window._all, window._out]]:
+		var button: Rect2 = pair[0].get_global_rect()
+		var side: Rect2 = pair[1].get_global_rect()
+		assert_array([button.position.x, button.size.x]).is_equal([side.position.x, side.size.x])
+		assert_float(button.position.y).is_greater(side.end.y)
+		assert_that(side.size).is_equal(Vector2(ConvertWindow.SIDE, ConvertWindow.SLAB.y))  # Bild und Text haben auf dem Stein Platz
 
 
 func test_shrine_without_crystal_or_unfinished_does_nothing() -> void:

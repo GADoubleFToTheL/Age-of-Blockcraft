@@ -77,16 +77,16 @@ static func problem(recipe: Dictionary, station: String, research: Research, bui
 	if not at.is_empty() and at != station:
 		return GameData.say("Geht nur hier: %s") % String(buildings.get(at, {}).get("name", at))
 	if station.is_empty() and not fits(recipe, SMALL):
-		return Controls.fill(GameData.say("Braucht neun Mulden: %s. Bauen: {map_view}, öffnen: {interact}") % bench_name(buildings))
+		return Controls.fill(GameData.say("Braucht neun Mulden: %s. Bauen: {map_view}, öffnen: {interact}") % String(bench(buildings).get("name", "?")))
 	return ""
 
 
-## Name des ersten Gebäudes mit großem Raster ("opens": "crafting" in buildings.json), z. B. „Werkbank“.
-static func bench_name(buildings: Dictionary) -> String:
-	for building_id: String in buildings:
-		if String(buildings[building_id].get("opens", "")) == "crafting":
-			return String(buildings[building_id].get("name", building_id))
-	return "?"
+## Das erste Gebäude mit großem Raster ("opens": "crafting" in buildings.json), also die Werkbank; leer = es gibt keins.
+static func bench(buildings: Dictionary) -> Dictionary:
+	for building: Dictionary in buildings.values():
+		if String(building.get("opens", "")) == "crafting":
+			return building
+	return {}
 
 
 ## Stellt her, was im Raster des Inventars liegt: Ergebnis in die Hand, aus jedem Feld ein Stück weg.

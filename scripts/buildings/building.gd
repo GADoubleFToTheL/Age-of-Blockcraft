@@ -438,12 +438,14 @@ func tick_training(delta: float, units: Dictionary) -> String:
 	return train_queue.pop_front()
 
 
+## So viele Sekunden dauert es, diese Einheit hier auszubilden.
+func train_seconds(unit_id: String, units: Dictionary) -> float:
+	return float(units.get(unit_id, {}).get("train_time", 10.0)) / (1.0 if village == null else village.stat("train_speed", 1.0))
+
+
 ## Sekunden, bis die vorderste Einheit fertig ist (0 ohne Warteschlange).
 func train_seconds_left(units: Dictionary) -> float:
-	if train_queue.is_empty():
-		return 0.0
-	var speed: float = 1.0 if village == null else village.stat("train_speed", 1.0)
-	return maxf(0.0, float(units.get(train_queue[0], {}).get("train_time", 10.0)) / speed - _train_time)
+	return 0.0 if train_queue.is_empty() else maxf(0.0, train_seconds(train_queue[0], units) - _train_time)
 
 
 ## Liegt target in Reichweite dieses Turms? Andere Häuser und Baustellen erreichen nichts.

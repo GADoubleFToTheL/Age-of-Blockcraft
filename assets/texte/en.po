@@ -326,6 +326,30 @@ msgstr "Aim at an enemy first"
 msgid "Dieses Gebäude wurde gerade zerstört"
 msgstr "This building was just destroyed"
 
+#. Wort
+#. scripts/ui/action_card.gd: show_facts
+#. scripts/ui/train_window.gd: setup
+msgid "Dauer"
+msgstr "Time"
+
+#. Wort
+#. scripts/ui/action_card.gd: show_facts
+#. scripts/ui/enchant_window.gd: setup
+#. scripts/ui/train_window.gd: setup
+msgid "Du hast"
+msgstr "You have"
+
+#. Wort
+#. scripts/ui/action_card.gd: show_facts
+msgid "Preis"
+msgstr "Cost"
+
+#. Wort
+#. scripts/ui/action_card.gd: show_facts
+#. scripts/ui/train_window.gd: _show_facts
+msgid "%d s"
+msgstr "%d s"
+
 #. Satz · Himmelsrichtungen auf dem Kompass, durch Leerzeichen getrennt
 #. scripts/ui/compass.gd: _draw
 msgid "N O S W"
@@ -3984,6 +4008,7 @@ msgid "Braucht die Forschung „%s“ ({research})"
 msgstr "Research “%s” first ({research})"
 
 #. Wort
+#. scripts/research/research.gd: short_problem
 #. scripts/research/research.gd: _requires_problem
 msgid "Braucht %s"
 msgstr "Needs %s"
@@ -4038,11 +4063,6 @@ msgstr "Every goal earns research points"
 #. scripts/ui/goals_window.gd: _describe
 msgid "Golden umrandet ist, was du als Nächstes schaffen kannst. Zeig auf ein Bild, dann liest du hier, was zu tun ist."
 msgstr "What you can do next is framed in gold. Point at any picture to read what to do."
-
-#. Wort
-#. scripts/ui/research_tree.gd: oben
-msgid "Forschung"
-msgstr "Research"
 
 #. Wort
 #. scripts/ui/research_tree.gd: oben
@@ -4276,6 +4296,11 @@ msgid "Ja, abreißen"
 msgstr "Yes, Demolish"
 
 #. Wort
+#. scripts/ui/train_window.gd: setup
+msgid "Nein"
+msgstr "No"
+
+#. Wort
 #. scripts/ui/train_window.gd: queue_text
 msgid "Niemand in Ausbildung"
 msgstr "No one in training"
@@ -4357,18 +4382,13 @@ msgstr "You’ll get %s back."
 
 #. Wort
 #. scripts/ui/train_window.gd: _refresh
-msgid "Bau abbrechen"
-msgstr "Cancel Build"
-
-#. Wort
-#. scripts/ui/train_window.gd: _refresh
-msgid "Nein"
-msgstr "No"
-
-#. Wort
-#. scripts/ui/train_window.gd: _refresh
 msgid "Abreißen"
 msgstr "Demolish"
+
+#. Wort
+#. scripts/ui/train_window.gd: _refresh
+msgid "Bau abbrechen"
+msgstr "Cancel Build"
 
 #. Wort
 #. scripts/ui/train_window.gd: _refresh
@@ -5482,6 +5502,11 @@ msgstr "Quick Work"
 msgid "Schneller abbauen, solange das Werkzeug in der Hand ist."
 msgstr "Gather faster while holding this tool."
 
+#. Name
+#. data/enchantments.json: efficiency.measure
+msgid "Abbau-Tempo"
+msgstr "Gathering speed"
+
 #. Name · Verzauberung: mehr Ausbeute
 #. data/enchantments.json: luck.name
 msgid "Glück"
@@ -5491,6 +5516,11 @@ msgstr "Rich Yield"
 #. data/enchantments.json: luck.description
 msgid "Chance auf doppelten Ertrag beim Abbauen."
 msgstr "Each block has a chance to yield double."
+
+#. Name
+#. data/enchantments.json: luck.measure
+msgid "Doppelter Ertrag"
+msgstr "Double yield"
 
 #. Name
 #. data/enchantments.json: light_foot.name
@@ -5503,6 +5533,11 @@ msgid "Schneller laufen, solange die Rüstung angezogen ist."
 msgstr "Move faster while wearing this armor."
 
 #. Name
+#. data/enchantments.json: light_foot.measure
+msgid "Lauf-Tempo"
+msgstr "Movement speed"
+
+#. Name
 #. data/enchantments.json: sharpness.name
 msgid "Schärfe"
 msgstr "Keen Edge"
@@ -5511,6 +5546,11 @@ msgstr "Keen Edge"
 #. data/enchantments.json: sharpness.description
 msgid "Mehr Schaden mit Schlägen und Schüssen."
 msgstr "Strikes and shots deal more damage."
+
+#. Name
+#. data/enchantments.json: sharpness.measure
+msgid "Schaden"
+msgstr "Damage"
 
 #. Name · höchstens 17 Zeichen
 #. data/items.json: wood.name
@@ -5537,6 +5577,16 @@ msgstr "Sticks"
 #. data/items.json: leather_pouch.name
 msgid "Lederbeutel"
 msgstr "Leather Pouch"
+
+#. Titel · Überschrift über den Rezepten für Bretter, Stöcke, Fackeln und Laternen
+#. data/items.json: leather_pouch.group
+#. data/items.json: backpack.group
+#. data/recipes.json: planks.group
+#. data/recipes.json: stick.group
+#. data/recipes.json: torch.group
+#. data/recipes.json: lantern.group
+msgid "Alltag"
+msgstr "Basics"
 
 #. Name · höchstens 17 Zeichen
 #. data/items.json: backpack.name
@@ -5754,14 +5804,6 @@ msgstr "Crossbow"
 msgid "Plattenrüstung"
 msgstr "Plate Armor"
 
-#. Titel · Überschrift über den Rezepten für Bretter, Stöcke, Fackeln und Laternen
-#. data/recipes.json: planks.group
-#. data/recipes.json: stick.group
-#. data/recipes.json: torch.group
-#. data/recipes.json: lantern.group
-msgid "Alltag"
-msgstr "Basics"
-
 #. Titel
 #. data/recipes.json: wood_pickaxe.group
 #. data/recipes.json: wood_axe.group
@@ -5808,6 +5850,7 @@ msgstr "%+d%%"
 
 #. Wort
 #. scripts/magic/enchanting.gd: effect_text
+#. scripts/magic/enchanting.gd: value_text
 #. scripts/ui/settings_window.gd: _build_general
 msgid "%d %%"
 msgstr "%d%%"
@@ -5964,11 +6007,6 @@ msgid "Du hast %d"
 msgstr "You have %d"
 
 #. Wort
-#. scripts/ui/enchant_window.gd: setup
-msgid "Du hast"
-msgstr "You have"
-
-#. Wort
 #. scripts/ui/enchant_window.gd: _add_card
 #. scripts/ui/train_window.gd: oben
 msgid "Verzaubern"
@@ -5988,11 +6026,6 @@ msgstr "You’re not carrying anything to enchant. Wood and stone gear can’t h
 #. scripts/ui/enchant_window.gd: _rebuild_item_list
 msgid "angezogen"
 msgstr "Equipped"
-
-#. Wort
-#. scripts/ui/enchant_window.gd: _show_places
-msgid "frei"
-msgstr "free"
 
 #. Satz
 #. scripts/ui/inventory_window.gd: oben
@@ -6052,9 +6085,15 @@ msgid " – Vorrat erst am Lager holen"
 msgstr " – get some at the storehouse"
 
 #. Wort
-#. scripts/ui/inventory_window.gd: _short_problem
-msgid "Forschung fehlt"
-msgstr "Needs research"
+#. scripts/ui/inventory_window.gd: _show_lock
+msgid "Gebäude"
+msgstr "Building"
+
+#. Wort
+#. scripts/ui/inventory_window.gd: _show_lock
+#. scripts/ui/research_tree.gd: oben
+msgid "Forschung"
+msgstr "Research"
 
 #. Satz
 #. scripts/ui/item_slot.gd: tooltip

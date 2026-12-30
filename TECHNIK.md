@@ -96,7 +96,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   wählt es mit eigenem Zufall aus der Zahl der Welt, `World` merkt es sich als `"nation"` neben der Richtung. Fehlt es (Stände von früher, die Welt ohne
   Zahl), sind es die Eberleute (`DEFAULT_NATION`). Mit einem vierten Volk wohnt in vielen Welten ein anderes, gespeicherte Spiele behalten ihres. Der
   Startbildschirm nennt immer die Zahlen der Eberleute: Sie kommen am frühesten, „kein Angriff vor …“ stimmt also für alle. Ihre Begrüßung gibt `World` nach
-  90 Sekunden an `Hud.hello`, `_say_hello` wartet, bis sonst nichts Großes dasteht.
+  90 Sekunden an `Hud.hello`, dort wartet sie, bis sonst nichts Großes dasteht.
 - **Woran man ein Volk am Umriss erkennt**, steht ebenfalls dort. `"people"` nennt je Einheit ihr Teil aus `assets/units/nations/` (`"default"` für alle übrigen),
   `"houses"` je Gebäude eines aus `assets/buildings/` (`"part"`), dazu auf Wunsch eine andere Stelle für den Rauch (`"smoke"`), `"icon"` sein Fahnenzeichen. Fehlt etwas davon, sieht es
   dort aus wie bei allen. `World` legt alles als `Village.nation` und `Village.icon` ab, der Spieler und die Räuber haben nichts davon. Das Zeichen steht neben der Begrüßung, auf dem Tuch
@@ -294,7 +294,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `tools/film/aufnehmen.sh <szene> [klein\|ohne]` | eine Szene aus `tools/film/dreh/` filmen, Full HD mit Ton. `klein` = schnelle Vorschau mit Bildtafel, `ohne` = nur auf Fehler prüfen. Jedes Bild wird einzeln gerechnet, der Film läuft trotzdem in normalem Tempo |
 | `tools/film/schneiden.py <ziel.mp4>` | die aufgenommenen Szenen überblenden, Musik aus dem Spiel darunterlegen, Lautstärke angleichen. Reihenfolge und Musik stehen oben in der Datei |
 | `python3 tools/malen/oberflaeche.py [namen]` | Rahmen, Knöpfe, Felder und Zeichen der Fenster nach `assets/ui/` malen, alle zusammen in rund zwei Minuten. Feste Ränder je Bild in `TEILE`. Stil in `tools/malen/STIL.md`, „Bedienteile“ |
-| `python3 tools/malen/werkbank.py [ordner/] [namen]` | Platte zum Herstellen, Nische der Figur, Bühne der Klassen, Runenplatte und Fassung nach `assets/ui/` malen. Maße in `MASSE`, dieselben Zahlen stehen in `inventory_window.gd` und `enchant_window.gd` |
+| `python3 tools/malen/werkbank.py [ordner/] [namen]` | Platte zum Herstellen, Regal im Lager, Nische der Figur, Bühne der Klassen, Runenplatte, Fassung, den Stein des Kristallschreins, Tafel und Brett der Ziele nach `assets/ui/` malen. Maße in `MASSE`, dieselben Zahlen stehen in `inventory_window.gd`, `enchant_window.gd` und `convert_window.gd` |
 | `python3 tools/malen/aufnahme.py [buildings/hut units/leader …]` | Bilder der Gebäude, Einheiten und Klassen für die Fenster nach `assets/icons/`, aufgenommen aus ihren Modellen. Ohne Namen alle. Nach jedem neuen Modell laufen lassen, danach `--import` |
 | `python3 tools/malen/karten.py [vorschau] [namen]` | Querbilder der Spielmodi und Schwierigkeitsgrade nach `assets/icons/`, einige Minuten je Bild, `vorschau` zehn Sekunden. Nimmt Block-Bilder und Häuser, wie sie gerade sind: Nach großen Änderungen daran neu starten. Die Leute im Schritt nimmt es beim ersten Mal selbst auf und behält sie in der Vorschau; nach neuen Modellen vorher `aufnahme.py march/clubman …` |
 | `python3 tools/bau/welt/karten.py 1 2 3` | Landkarten der Welten 1, 2 und 3 ohne das Spiel, dieselbe Rechnung wie `LandGenerator`, nur ohne Fels am steilen Hang, ausgefranste Stufen und zugeschüttete Pfützen. Rot ist die erste Richtung des Gegners. Taugt sie nicht, wohnt er im Spiel woanders (`find_enemy`) |
@@ -495,7 +495,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     `assets/ui/stage_<kennung>.png` über der rechten Hand schwebt, `"aims"` hält die Waffe im Anschlag, `"nocks"` ein Geschoss in der linken Hand. `live(false)` macht daraus ein stehendes Bild.
   - Die Farben stehen in `WindowFrame` als Konstanten (`TEXT`, `QUIET`, `MISSING`, `DONE`, `GOLD`, Fläche des Fensters `GROUND`), das gemeinsame Aussehen gibt `WindowFrame.look()`: Es macht aus dem 96er Bild den kleinen Knauf der Regler, für den gewählten einen helleren.
   - `CostRow`: ein Preis als Bilder mit Zahlen. `show_cost(preis, wie_viel_ist_da, punkte)`, was fehlt, ist orange. Auf einem hellen Brett braucht er dunkle Zahlen (`ink`). `show_stock(ids, have)` zeigt damit, wie viel man hat. `PictureButton`: Kachel mit Bild, Name und Preis oder Grund, stehend oder liegend. Sie braucht ihre Breite (`custom_minimum_size`), sonst verkleinert `CostRow.fit` die Bilder im Preis. `explain` meldet, sobald Maus oder Pfeiltasten darauf zeigen,
-    `show_locked` macht sie blass mit Schloss, aber drückbar. `ActionCard`: große Karte mit Satz, Preis und hellem Knopf, für bis zu zwei Einheiten (`TrainWindow.FEW`) und jede Verzauberung.
+    `show_locked` macht sie blass mit Schloss, aber drückbar. `ActionCard`: große Karte mit Satz, Preis und hellem Knopf, für bis zu zwei Einheiten (`TrainWindow.FEW`) und jede Verzauberung. `show_facts` stellt Dauer und Bestand davor, wo beides sonst nirgends steht.
     Kacheln nur neu bauen, wenn andere da sein müssen (`BuildBoard.rebuild`, `TrainWindow._rebuild`): Ein Neubau mitten im Klick verschluckt ihn. Was fehlt, steht daneben immer auch in Worten.
   - `SharpBox` zeichnet die dreifach feinen Bilder aus `assets/ui/` als Neun-Felder-Rahmen, scharf bis 4K. Innenabstände stehen immer in `theme.tres`. Weitere Typen dort: `BigButton` (dazu `BigButton2` und `BigButton3`, dasselbe Brett mit anderen Kerben, `WindowFrame.mix_boards` verteilt sie auf eine Spalte), `ChoiceButton` (gewählt =
     blau), `TabButton` (auf dem Tuch), `CloseButton`, `TileButton`, `DoneTile`, `LockedTile` (blass, aber drückbar), `ChosenTile` (gewählt aus einer Reihe, siehe `PictureButton.show_chosen`), `DangerButton` (rot, zerstört etwas), `BlueButton` (die eine Hauptsache einer Seite), `QuietButton` (dunkles Holz, Nebensache), `KeyButton`, `Slot…` für Felder, `SaveCard` (Feld mit mehr Rand), `Ribbon` (Label als Fähnchen, „Empfohlen“), `TitleLabel`, `ColumnLabel`, `QuietLabel`, `HelpLabel` und `HudLabel` (mit Umriss, nur über dem 3D-Bild).
@@ -503,11 +503,14 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   - `ItemSlot`: ein Feld mit Bild und Zahl. `show_ghost(id, items)` zeigt den Gegenstand nur blass, ohne Zahl: So liegt ein angeklicktes Rezept im Raster. `choosable` macht es mit Maus und Pfeiltasten wählbar,
     `count_below` stellt die Zahl unter das Bild. Losgelassen meldet Godot die Maustaste dem Feld, auf dem gedrückt wurde: `InventoryWindow._drop` sucht das Feld darunter selbst.
   - **Herstellen** (`inventory_window.gd`): Die Platte ist ein Bild, die Felder darüber haben keinen Rahmen. Wo Mulden, Tuch und Tafel liegen, steht zweimal: in `MASSE` (`werkbank.py`) und in den Konstanten des Fensters.
-    Die Reiter macht `"group"` in `recipes.json`, Reihenfolge = erstes Auftreten in der Datei, das Bild gibt das erste Rezept. Höchstens zwölf Rezepte je Reiter (Test `inventory_window`), die Kacheln füllen die Seite. Was geht, steht vorn;
+    Die Reiter macht `"group"` in `recipes.json`, Reihenfolge = erstes Auftreten in der Datei, das Bild gibt das erste Rezept. Höchstens zwölf Rezepte je Reiter (Test `inventory_window`): Sechs stehen untereinander (`ROWS`), dann ist rechts Platz für große Zutaten, mehr stehen in zwei Spalten. Ein gesperrtes nennt dort die Forschung (`Research.missing_tech`) oder das Gebäude. Was geht, steht vorn;
     neu geordnet wird nur beim Öffnen und beim Wechsel des Reiters, sonst spränge die Kachel unter der Maus weg. Ergeben zwei Rezepte dasselbe (Glas), nennt jedes mit `"icon"` sein eigenes Bild, sonst gilt das des Gegenstands.
-  - **Runentisch** (`enchant_window.gd`): Die Fassungen kommen aus `"enchant_slots"`, der Text auf den Stufen aus den `"effects"` der Verzauberung (`Enchanting.effect_text`), ihr Bild aus `"icon"`. Eine passende Verzauberung bekommt die ganze
+  - **Runentisch** (`enchant_window.gd`): Die Fassungen kommen aus `"enchant_slots"`, der Text auf den Stufen aus den `"effects"` der Verzauberung (`Enchanting.effect_text`), ihr Bild aus `"icon"`. Auf dem Stein steht, was das Stück jetzt kann und mit der nächsten Stufe kann
+    (`Enchanting.value_text`, Name des Werts aus `"measure"`, `"percent"` = als Prozent): nur das Stück, ohne Forschung und Klasse. Den Preis zeigt die Karte (`ActionCard`) immer, der Grund steht kurz neben dem Namen (`Research.short_problem`, die Taste als `KeyText`). Eine passende Verzauberung bekommt die ganze
     Fläche, zwei teilen sie sich, ab der dritten rollt es.
-  - Das Lager zeigt seine Sorten in der Reihenfolge von `items.json`, zwölf je Reihe. Was ausgeht, bleibt blass stehen, bis es zugeht: Sonst nähme der nächste Klick die Sorte daneben.
+  - **Kristallschrein** (`convert_window.gd`): Auch der Stein mit den zwei Schalen ist ein Bild, in den Farben von Kristall und Mana. Ein anderes Gebäude, das etwas umwandelt (`"convert"`), braucht sein eigenes.
+  - Das Lager ist ein Regal, je Art ein Fach (`StockWindow.kinds`): Rohstoffe zuerst, dann die Gruppen der Rezepte wie die Reiter der Werkbank; eine eigene `"group"` in `items.json` geht vor.
+    Mehr als `ABREAST` Sorten einer Art stehen in einem weiteren Fach. Was ausgeht, bleibt blass stehen, bis es zugeht: Sonst nähme der nächste Klick die Sorte daneben.
   - **Forschung, Magie, Klasse** (`research_tree.gd`) und **Ziele** (`goals_window.gd`) sind Seiten eines Fensters, alle 1128 × 624, sonst sprängen die Reiter (`ResearchTree.tabs`)
     unter der Maus weg. Die Seite wechselt `Player._show_page`. `layout` stellt je Zeitalter (Klasse: Stufe) eine Spalte auf, Folgen direkt unter ihrer Voraussetzung, sonst in der Reihenfolge der Datei; nur in der ersten
     Spalte steht oben, was in der zweiten zuerst weitergeht (`_leads_to`), sonst kreuzten sich die Linien. Es passen fünf Spalten mit je sechs Forschungen und „Aufsteigen“ darüber. Linien (`lines`) gehen nur innerhalb
@@ -527,8 +530,8 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   - Ein Fenster misst höchstens 1128 × 624, mit Bild im Kopf 604 hoch (es ragt 22 hinaus). `→` haben die Schriften nicht, dafür gibt es `assets/ui/arrow.png` (Test `theme`).
 - **Feier zum neuen Zeitalter:** `Hud.show_age(eintrag aus ages.json)` lässt `AgeBanner` oben in der Mitte aufrollen, `"news"` sind genau drei Zeilen mit
   Bild. `Player` ruft es nach `ResearchTree.advanced`, aber nur, wenn die Forschung noch offen ist: Endet das Spiel mit dem Aufstieg, steht da schon
-  „Gewonnen!“. Es hängt hinter den Fenstern und lässt Klicks durch. Bis zu seinem Signal `gone` wartet „Stufe N erreicht!“, und was es berührt, ist
-  ausgeblendet (bei Oberfläche 110 % die Dorf-Tafel). Eine Funktion `close` darf es nicht haben, sonst hält `GuideCard` es für ein Fenster.
+  „Gewonnen!“. Es lässt Klicks durch, hinter einem Fenster ist es weg und steht so lange still. Bis zu seinem Signal `gone` wartet „Stufe N erreicht!“,
+  und was es berührt, ist ausgeblendet (bei Oberfläche 110 % die Dorf-Tafel).
 - **Anzeige im Spiel:** `hud.gd` verteilt nur, gezeichnet wird in Teilen: `VillagePanel` (oben links), `Compass` (oben Mitte), `WarningCloth` (Tücher darunter,
   `new(bild, golden)`), `HeroBar` (unten: Bild, Balken, Gürtel, Fähigkeiten), `BuildBoard` (Karte), `HintBand` (Hinweise). Jedes bekommt seine Werte mit einem
   `show_…` oder `say` und rührt nur an, was sich geändert hat: Labels vergleichen selbst, wer selbst zeichnet, vergleicht vor `queue_redraw`.
@@ -539,10 +542,12 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     Zeichen kommen dort dazu. Es steht nur da, was der Spieler schon weiß. In der Karte zählt die Blickrichtung der Karte, und zwar ab der Bildmitte.
 - Soll ein Klick neben ein Fenster ankommen (Karte, Bau-Brett), braucht auch sein Wurzelknoten `MOUSE_FILTER_IGNORE`: Ab Werk schluckt er
   jeden Klick auf dem ganzen Bildschirm. Das Gebäude-Fenster (`train_window.gd`) macht es so, `map_view.gd` schließt es beim Klick daneben und bei allem, was in der Karte befiehlt (`COMMANDS`, Zahlen 1–9), und führt es gleich aus.
-  Solange es offen ist, ist das Bau-Brett weg.
-- Was ein offenes Fenster anschneidet, macht `Hud._clear_behind_windows` unsichtbar, was frei daneben steht, bleibt. Es findet die Fenster über die
-  Gruppe `WindowFrame.GROUP` und nimmt `visibility_layer`: So springt nichts, und wer sich mit `modulate` selbst ausblendet, merkt nichts davon.
-  Dabei ist, was `Hud._parts` nennt, jeder Teil als Ganzes: Ein halbes Brett neben einem Fenster sähe kaputt aus. Nur das Tuch zum Angriff liegt mit Absicht darüber.
+- **Ist ein Fenster offen, gehört ihm der Bildschirm** (`Hud._clear_behind_windows`, die einzige Stelle dafür): Alles aus `Hud._parts` ist weg, auch hinter
+  Esc-Menü, Einstellungen und Rückfragen. Zwei Ausnahmen: Das Tuch „Angriff!“ hängt immer da, und der Kasten „Nächster Schritt“ bleibt neben den Fenstern, in denen man
+  ihn ausführt (`GuideCard.stays_beside`), dort rückt das Fenster zur Seite. Ein neues Fenster muss dafür nichts tun, sein `WindowFrame` steht in der Gruppe `GROUP`. Ausgeblendet wird mit
+  `visibility_layer`: So springt nichts, und wer sich mit `modulate` selbst ausblendet, merkt nichts davon.
+- **Keine Meldung geht hinter einem Fenster verloren:** `Hud.show_hint` stellt sie samt Ton an (`_waiting`), danach kommt eine nach der anderen. „Stufe N erreicht!“ wartet auf
+  `_cleared`. Was auf einen Klick in einem Fenster antwortet, das offen bleibt, gehört darum nicht in `show_hint`, sondern in dessen Fußzeile.
 - Entfernung bis zu einem getroffenen Block: `VoxelRaycastResult.distance`. Der Abstand zu `position` misst bis zur Ecke des Blocks, bis zu 1,7 daneben:
   Ein Klick auf den Fuß einer Wand träfe dann den Boden davor.
 - Das Spiel startet im Vollbild (`window/size/mode` in `project.godot`), die Werkzeuge starten es mit `--windowed`.

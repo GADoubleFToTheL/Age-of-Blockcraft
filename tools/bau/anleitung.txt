@@ -249,8 +249,10 @@ an den Ecken mit Seil gebunden, oben ein blaues Tuch mit dem Namen.
   die nächsten Ziele: was zu tun ist, wie viele Forschungspunkte es bringt und
   bei großen auch, wie weit du bist ("12/50"). Zeig auf ein Bild, dann liest du
   unten mehr. Dort steht sonst, was in deinem Zeitalter neu ist.
-- Im Lager hat jede Sorte ein Feld, die Zahl steht unter dem Bild. Linksklick
-  nimmt einen Stapel, Rechtsklick ein Stück.
+- Das Lager ist ein Regal: Rohstoffe, Alltag, Werkzeuge, Waffen, Rüstung und
+  Baublöcke haben je ein Fach, die Zahl steht auf dem Brett. Linksklick nimmt
+  einen Stapel, Rechtsklick ein Stück. Zeig darauf, dann steht unten, was es ist
+  und wie viel du davon bei dir hast.
 - Auf dem Startbildschirm geht alles auch ohne Maus: Pfeiltasten und Enter.
   Der goldene Rand zeigt, welcher Knopf dran ist, ein gewählter Regler wird
   golden. "Mitwirkende" rollst du mit den Pfeiltasten oder Bild auf und ab.
@@ -265,13 +267,16 @@ GEBÄUDE UND SOLDATEN ALS BILDER (neu)
 - Kaserne: Ein Klick auf das Bild bildet einen aus. Blasse Bilder mit Schloss
   kommen später, ab wann, steht darauf. In Hütte und Burg ist jeder groß zu
   sehen, der blaue Knopf "Ausbilden" steht daneben.
-- Zeig auf eine Einheit: Darunter steht, wofür sie gut ist, auch wenn du sie
-  noch nicht ausbilden kannst.
+- Zeig auf eine Einheit: Darunter steht, wofür sie gut ist, wie lange die
+  Ausbildung dauert und wie viel du von dem hast, was sie kostet. Ist sie noch
+  gesperrt, steht dort auch ihr Preis.
 - Runentisch: links wählst du den Gegenstand. Rechts liegt er in der Steinschale,
-  daneben seine Plätze: ein leerer Ring ist frei. Darunter steht, was jede
-  Stufe bringt und kostet. Der blaue Knopf verzaubert.
-- Kristallschrein: Bilder zeigen, was hineinkommt und was herauskommt, darunter
-  steht, wie viel du davon hast.
+  daneben seine Plätze: ein leerer Ring ist frei. Auf dem Stein steht, was er
+  kann und was die nächste Stufe daraus macht (Schaden 6 -> 7,2). Der Preis steht
+  immer neben dem blauen Knopf, der verzaubert.
+- Kristallschrein: Im Stein liegt links der Kristall, sein Licht läuft nach
+  rechts und wird zu Mana. Darunter steht, wie viel du davon hast, und gleich
+  darunter liegen die beiden Knöpfe.
 
 FORSCHUNGSPUNKTE SIND KNAPP (neu)
 ---------------------------------
@@ -496,8 +501,8 @@ verletzt war, wurde ohne Heiler nie wieder gesund.
 ABREISSEN UND BAU ABBRECHEN (neu)
 ---------------------------------
 Bisher blieb ein falsch gesetztes Haus für immer stehen.
-- Klick in der Karte (Tab) auf das Haus oder die Baustelle. Ganz unten im
-  Fenster ist der Knopf.
+- Klick in der Karte (Tab) auf das Haus oder die Baustelle. Ganz unten links im
+  Fenster ist der rote Knopf.
 - "Bau abbrechen": ein Klick genügt, du bekommst alles zurück.
 - "Abreißen" fragt erst nach. Danach bekommst du die Hälfte zurück.
 - Dein letztes Lager bleibt stehen, denn ohne Lager hast du verloren. Ein Haus,
@@ -1202,9 +1207,9 @@ DAS FENSTER:
 - Klick es an: Die Zutaten liegen blass im Raster, genau dort, wo sie
   hingehören. Leg deine darauf. Noch ein Klick nimmt das Rezept wieder weg.
   Lag dort noch etwas anderes, kommt es zurück ins Inventar.
-- Rezepte mit Schloss gehen hier (noch) nicht. Zeig darauf, dann steht der Grund
-  in Orange auf der Tafel. Fehlt eine Forschung, steht die Taste dabei, die
-  dorthin führt.
+- Rezepte mit Schloss gehen hier (noch) nicht. Statt der Zutaten steht dort, welche
+  Forschung oder welches Gebäude fehlt. Zeig darauf, dann steht auf der Tafel in
+  Orange auch die Taste, die dorthin führt.
 - Das Muster darf im Raster verschoben oder seitlich gespiegelt liegen.
 - Beim Schließen wandert alles aus dem Raster zurück ins Inventar.
 

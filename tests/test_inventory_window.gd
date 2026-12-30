@@ -116,7 +116,7 @@ func test_crafting_refuses_when_the_hand_holds_something_else() -> void:
 	assert_str(_window._problem.text).is_empty()
 
 
-## Was im Dorf-Vorrat liegt, zählt beim Herstellen nicht. Oben links steht es aber: Dann sagt der Grund, wo man es holt.
+## Was im Dorf-Vorrat liegt, zählt beim Herstellen nicht. Dann sagt der Grund, wo man es holt.
 func test_missing_things_from_the_stock_must_be_fetched() -> void:
 	var village := Village.new(10)
 	var window: InventoryWindow = auto_free(InventoryWindow.new())
@@ -272,8 +272,10 @@ func test_every_recipe_is_in_sight_on_the_tab_of_its_group(language: String, _te
 			assert_bool(tile.is_visible_in_tree()).override_failure_message(id).is_equal(recipes[id]["group"] == group)
 			if tile.is_visible_in_tree():
 				assert_bool(window._frame.body.get_global_rect().encloses(tile.get_global_rect())).override_failure_message("Rezept %s liegt außerhalb" % id).is_true()
-				assert_bool(tile.get_global_rect().grow(-PictureButton.INSET).encloses(tile.title.get_global_rect())).override_failure_message(
-					"„%s“ stößt an den Rand seiner Kachel" % tile.title.text).is_true()
+				assert_float(tile.size.y).is_equal(floorf((InventoryWindow.PAGE.y - 5.0 * InventoryWindow.GAP) / 6.0))  # sechs stehen untereinander, auf jeder Seite
+				for part: Control in [tile.title, tile.cost, tile.note]:
+					assert_bool(not part.is_visible_in_tree() or tile.get_global_rect().grow(-PictureButton.INSET).encloses(part.get_global_rect())).override_failure_message(
+						"„%s“: %s stößt an den Rand seiner Kachel" % [tile.title.text, part.get_global_rect()]).is_true()
 	var about: Control = window._name.get_parent()
 	for station: String in ["", "workbench", "smithy"]:
 		window._station = station
@@ -282,6 +284,27 @@ func test_every_recipe_is_in_sight_on_the_tab_of_its_group(language: String, _te
 			await get_tree().process_frame
 			assert_float(about.get_combined_minimum_size().y).override_failure_message("%s an „%s“: der Text ist zu lang" % [id, station]) \
 				.is_less_equal(InventoryWindow.SLATE.size.y)
+
+
+## Steht ein Rezept in einer eigenen Zeile, ist rechts Platz: für große Zutaten oder das Bild und den Namen dessen, was noch fehlt. Und auf dem Tuch
+## ist die Stickerei nur zu sehen, solange dort nichts liegt.
+func test_a_wide_row_shows_what_is_missing_with_its_picture() -> void:
+	var window: InventoryWindow = await _open_real("", ["bronze_tools"])
+	var techs: Dictionary = window._research.get_techs()
+	var shown := func(id: String) -> Array:
+		var lock: Control = window._locks[id]
+		var tile: PictureButton = window._tiles[id]
+		return [lock.is_visible_in_tree(), tile.cost.is_visible_in_tree(), (lock.get_child(0) as TextureRect).texture, (lock.get_child(1).get_child(0) as Label).text, tile.note.text]
+	assert_array(shown.call("torch")).is_equal([true, false, ItemSlot.icon_of(techs["fire"]), "Forschung", "Feuer"])
+	await _turn_to(window, "Rüstung")
+	assert_array(shown.call("bronze_armor")).is_equal([true, false, ItemSlot.icon_of(window._buildings["smithy"]), "Gebäude", "Schmiede"])
+	window._research.researched["fire"] = true
+	window._refresh()
+	await _turn_to(window, "Alltag")
+	assert_array(shown.call("torch").slice(0, 2)).is_equal([false, true])
+	assert_bool(window._mark.visible).is_true()
+	window.choose("torch")
+	assert_bool(window._mark.visible).is_false()
 
 
 ## Vorn steht, was gerade geht, dann, wofür nur Zutaten fehlen, zuletzt das Gesperrte: Es trägt ein Schloss und sagt kurz, was fehlt. Was sich beim
@@ -299,7 +322,7 @@ func test_what_can_be_made_comes_first() -> void:
 	assert_that(window._tiles["planks"].cost._numbers["wood"].get_theme_color("font_color")).is_equal(WindowFrame.MISSING)
 	await _turn_to(window, "Alltag")
 	assert_array(order.call()).is_equal(["stick", "planks", "torch", "lantern"])
-	for entry: Array in [["planks", "", false], ["iron_axe", "Forschung fehlt", true], ["wood_axe", "Werkbank", true]]:
+	for entry: Array in [["planks", "", false], ["iron_axe", "Eisenwerkzeug", true], ["wood_axe", "Werkbank", true]]:
 		var tile: PictureButton = window._tiles[entry[0]]
 		assert_array([tile.note.text, tile._badge.texture != null, tile.disabled]).override_failure_message(entry[0]).is_equal([entry[1], entry[2], false])
 	window._station = "workbench"

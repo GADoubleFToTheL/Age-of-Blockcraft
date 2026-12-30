@@ -4,7 +4,6 @@ extends PanelContainer
 ## „Zurück“ und Hilfe links und dem, was weiterführt, rechts. Dazu die Farben der Oberfläche.
 ## open_in(self, "Titel") baut ihn auf. Der Inhalt kommt in body, die Fußzeile über show_help, weitere Knöpfe dort in actions, Reiter über
 ## show_tabs, Leben oder Punkte rechts in head. Kreuz und „Zurück“ tun, was Esc tut: Das Fenster muss nur auf „release_mouse“ hören.
-## Er muss der erste PanelContainer im Fenster sein: Daran erkennt ihn der Kasten „Nächster Schritt“ (GuideCard).
 
 const GROUND := Color("#2b1f17")  ## die Fläche im Rahmen (assets/ui/frame.png)
 const TEXT := Color("f4ead6")
@@ -22,7 +21,7 @@ const BACK: float = 136.0  ## so breit ist „Zurück“ mindestens
 const APART: float = 60.0  ## so weit steht ein roter Knopf vom nächsten weg
 const EDGE: float = 12.0  ## näher rückt das Fenster nicht an den Rand
 const GAP: float = 10.0  ## so viel bleibt bis zum Kasten „Nächster Schritt“ frei
-const GROUP: StringName = &"window_frame"  ## so findet ihn die Anzeige und räumt weg, was er anschneidet
+const GROUP: StringName = &"window_frame"  ## so findet ihn die Anzeige (Hud) und macht ihm Platz
 
 var shade := ColorRect.new()  ## dunkler Grund; lässt Klicks durch
 var title := Label.new()
@@ -152,12 +151,9 @@ func show_title(text: String, picture: Texture2D = null) -> void:
 	theme_type_variation = &"WindowFrame" if _cloth.visible else &""
 
 
-## Was er auf dem Bildschirm bedeckt: er selbst und das Bild, das oben hinausragt.
-func areas() -> Array[Rect2]:
-	var result: Array[Rect2] = [get_global_rect()]
-	if _picture_place.is_visible_in_tree():
-		result.append(_picture.get_global_rect())
-	return result
+## Das Fenster, dessen Rahmen er ist.
+func window() -> Node:
+	return _center.get_parent()
 
 
 ## Die Fußzeile: leise, welche Taste was tut (Platzhalter wie {interact}). leave: Führt Esc auf eine andere Seite, steht links davor ein
@@ -262,12 +258,12 @@ func _process(_delta: float) -> void:
 		_make_room()
 
 
-## Rückt nach links, bis der Kasten „Nächster Schritt“ daneben frei ist. Reicht der Platz nicht, bleibt es in der Mitte, und der Kasten geht.
+## Rückt nach links, bis der Kasten „Nächster Schritt“ daneben frei ist, falls er hier stehen bleibt. Reicht der Platz nicht, bleibt es in der Mitte, und der Kasten geht.
 ## Die Mitte ist die des Fensters: _center bleibt zu hoch hängen, wenn Inhalt und Bildgröße im selben Bild wechseln (test_screen).
 func _make_room() -> void:
 	var at: Vector2 = ((_center.get_parent_area_size() - size) / 2.0).floor()
 	var card := get_tree().get_first_node_in_group(GuideCard.GROUP) as GuideCard
-	if card != null and card.is_due() and card.area().intersects(Rect2(at.x - GAP, at.y, size.x + 2.0 * GAP, size.y)):
+	if card != null and card.stays_beside(window()) and card.area().intersects(Rect2(at.x - GAP, at.y, size.x + 2.0 * GAP, size.y)):
 		var beside: float = card.area().position.x - GAP - size.x
 		at.x = beside if beside >= EDGE else at.x
 	position = at

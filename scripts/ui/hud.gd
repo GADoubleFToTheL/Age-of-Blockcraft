@@ -5,13 +5,14 @@ extends CanvasLayer
 ## steht, wann was zu sehen ist.
 
 signal building_chosen(id: String)
+signal _cleared  ## das letzte offene Fenster ist zu
 
 const HINT_SECONDS: float = 2.0
 const HELLO_SECONDS: float = 10.0  ## so lange steht die Begrüßung des Volks nebenan
 const LEVEL_SECONDS: float = 5.0  ## so lange hängt das Tuch zum Aufstieg, dann blendet es aus
 const CLOCK_SIZE: int = 20  ## Schrift der Uhr eines Portals …
 const CLOCK_GROWS: Array[int] = [36, 28]  ## … und so groß wird sie zum Schluss, die eigene und die des Gegners
-const CLOTHS_TOP: float = 63.0  ## die Tücher hängen am Kompass; verdeckt ihn ein Fenster, rückt die Warnung an den Bildrand
+const CLOTHS_TOP: float = 63.0  ## die Tücher hängen am Kompass; ist er hinter einem Fenster weg, rückt die Warnung an den Bildrand
 
 var _inventory: Inventory
 var _items: Dictionary
@@ -20,10 +21,11 @@ var _buildings: Dictionary
 var _village: Village
 var _hint_time_left: float = 0.0
 var _standing_hint: String = ""  ## der Hinweis, der stehen bleibt (beim Bauen); eine kurze Meldung verdrängt ihn nur für ihre Zeit
+var _waiting: Array[Dictionary] = []  ## Meldungen, die noch gelesen werden müssen, meist hinter einem Fenster gekommen (_say_waiting)
 var _level_fade: Tween  ## blendet die Meldung über den Aufstieg wieder aus
 var _banner: AgeBanner  ## Feier zum neuen Zeitalter, solange sie läuft
 var _is_clear: bool = true  ## kein Fenster ist offen, alles ist zu sehen (_clear_behind_windows)
-var hello: String = ""  ## Begrüßung des Volks nebenan, solange sie noch aussteht (_say_hello)
+var hello: String = ""  ## Begrüßung des Volks nebenan, bis sonst nichts Großes dasteht
 var finds: Finds  ## setzt die Welt; null in der Welt von früher
 var stock_window: StockWindow  ## Dorf-Vorrat am Lager; baut sich selbst auf
 var end_window: EndWindow  ## Spielende; baut sich selbst auf
@@ -126,7 +128,14 @@ func set_attack_charge(charge: float) -> void:
 
 
 ## Hinweis unten einblenden; seconds = INF bleibt stehen, leerer Text blendet aus. Tasten stehen darin als Platzhalter ({interact}).
-func show_hint(text: String, seconds: float = HINT_SECONDS, picture: Texture2D = null) -> void:
+## Ist ein Fenster offen, wartet er samt Ton, bis es zu ist. Was auf einen Klick im Fenster antwortet, gehört darum in dessen Fußzeile.
+func show_hint(text: String, seconds: float = HINT_SECONDS, picture: Texture2D = null, sound: String = "") -> void:
+	if not text.is_empty() and seconds < INF and _is_window_open():
+		if not _waiting.any(func(other: Dictionary) -> bool: return other["text"] == text):
+			_waiting.append({"text": text, "seconds": seconds, "picture": picture, "sound": sound})
+		return
+	if not sound.is_empty():
+		Sounds.ui(sound)
 	if text.is_empty() or seconds == INF:
 		_standing_hint = text
 	var before: String = _hint.text
@@ -138,52 +147,52 @@ func show_hint(text: String, seconds: float = HINT_SECONDS, picture: Texture2D =
 	_hint_time_left = seconds if _hint.visible else 0.0
 
 
-## Die Begrüßung wartet, bis sonst nichts Großes dasteht. Verdrängt eine andere Meldung sie gleich wieder, kommt sie danach noch einmal:
-## Als gelesen gilt sie nach der halben Zeit.
-func _say_hello() -> void:
-	if _hint.visible and _hint.text == hello:
-		if _hint_time_left < HELLO_SECONDS / 2.0:
-			hello = ""
-	elif _is_clear and _banner == null and not (_hint.visible or _level_cloth.visible or _raid_cloth.visible):
-		show_hint(hello, HELLO_SECONDS, _village.enemies[0].icon)
+## Eine wartende Meldung nach der anderen. Verdrängt etwas anderes sie gleich wieder, kommt sie danach noch einmal: Als gelesen gilt sie nach
+## der halben Zeit.
+func _say_waiting() -> void:
+	var next: Dictionary = _waiting[0]
+	if not _hint.visible:
+		show_hint(next["text"], next["seconds"], next["picture"], next["sound"])
+		next["shown"] = _hint.text
+	elif _hint.text == next.get("shown") and _hint_time_left < next["seconds"] / 2.0:
+		_waiting.pop_front()
 
 
-## Was ein offenes Fenster oder das Banner zum neuen Zeitalter anschneidet, ist so lange unsichtbar: Sonst schauten halbe Buchstaben und Bilder
-## dahinter hervor. Was frei daneben steht, bleibt, und alles behält seinen Platz. Nicht mit modulate: Damit blenden sich manche Teile selbst aus.
+## Auch Esc-Menü, Einstellungen, Spielende oder eine Rückfrage.
+func _is_window_open() -> bool:
+	return get_tree().get_nodes_in_group(WindowFrame.GROUP).any(func(frame: WindowFrame) -> bool: return frame.is_visible_in_tree())
+
+
+## Die eine Regel für alles am Bildrand: Ist ein Fenster offen, gehört ihm der Bildschirm. Danach ist alles wieder an seinem Platz. Nur die
+## Warnung vor einem Angriff hängt immer da, und der Kasten „Nächster Schritt“ richtet sich nach dem Fenster (GuideCard). Ohne Fenster ist
+## nur weg, was das Banner zum neuen Zeitalter anschneidet. Nicht mit modulate: Damit blenden sich manche Teile selbst aus.
 func _clear_behind_windows() -> void:
-	var areas: Array[Rect2] = []
-	for frame: WindowFrame in get_tree().get_nodes_in_group(WindowFrame.GROUP):
-		if frame.is_visible_in_tree():
-			areas.append_array(frame.areas())
-	var open: bool = not areas.is_empty()
-	if open and _is_clear:
+	var was_clear: bool = _is_clear
+	_is_clear = not _is_window_open()
+	if was_clear and not _is_clear:
 		_build_board.point_at("")  # der Kasten zur Baukachel stünde sonst nach dem Schließen wieder da, auch wenn die Maus längst woanders ist
-	_is_clear = not open
+	_cloths.offset_top = CLOTHS_TOP if _is_clear else 2.0
+	var taken := Rect2()
 	if _banner != null:
-		_show_part(_banner, not _is_touched(_banner, areas))
-		if _banner.visibility_layer > 0:
-			areas.append(_banner.get_global_rect())
-	_cloths.offset_top = 2.0 if _is_touched(_compass, areas) else CLOTHS_TOP  # zuerst: Davon hängt ab, was die Tücher berühren
+		_show_part(_banner, _is_clear)
+		taken = _banner.get_global_rect()
 	for part: Control in _parts():
-		_show_part(part, not _is_touched(part, areas))
-	_show_part(_build_board, not (train_window.visible or _is_touched(_build_board, areas)))  # dem Gebäude-Fenster macht es ganz Platz
+		_show_part(part, _is_clear and not taken.intersects(part.get_global_rect()))
+	if _is_clear and not was_clear:
+		_cleared.emit()
 
 
-## Alles, was für sich verschwindet, wenn ein Fenster davor liegt. Die Warnung vor einem Angriff gehört nicht dazu: Sie liegt über allem.
+## Alles, was hinter einem Fenster verschwindet. Die Warnung vor einem Angriff gehört nicht dazu.
 func _parts() -> Array[Control]:
-	return [_village_panel, _compass, _foe_cloth, _portal_cloth, _level_cloth, _interact_hint, _hint, _build_board.about, _hero_bar.bars, _hero_bar.belt,
-		_hero_bar.portrait, _hero_bar.skills]
+	return [_village_panel, _compass, _foe_cloth, _portal_cloth, _level_cloth, $Crosshair/Plus, _interact_hint, _hint, _build_board, _build_board.about,
+		_hero_bar.bars, _hero_bar.belt, _hero_bar.portrait, _hero_bar.skills]
 
 
-static func _is_touched(part: Control, areas: Array[Rect2]) -> bool:
-	var place: Rect2 = part.get_global_rect()
-	return areas.any(func(area: Rect2) -> bool: return area.intersects(place))
-
-
-## Unsichtbar heißt auch: Klicks gehen hindurch.
+## Unsichtbar heißt auch: Klicks gehen hindurch, und was sich von selbst ausblendet, wartet damit.
 func _show_part(part: Control, on: bool) -> void:
 	part.visibility_layer = int(on)
 	part.mouse_behavior_recursive = Control.MOUSE_BEHAVIOR_INHERITED if on else Control.MOUSE_BEHAVIOR_DISABLED
+	part.process_mode = Node.PROCESS_MODE_INHERIT if on else Node.PROCESS_MODE_DISABLED
 
 
 ## Kleiner Hinweis unter dem Fadenkreuz, z. B. „E: Schmiede benutzen“; leer blendet ihn aus.
@@ -235,16 +244,16 @@ func show_village(village: Village) -> void:
 		research_tree.setup(village, _inventory, _items)
 		magic_tree.setup(village, _inventory, _items)
 		village.research.milestone.connect(func(title: String, points: int) -> void:
-			Sounds.ui("milestone")
-			show_hint(GameData.say("Ziel geschafft: %s! +%d Forschungspunkte") % [title, points], 4.0))
-	inventory_window.setup_crafting(GameData.load_game(GameData.RECIPES_PATH), _buildings, village.research, village)
+			show_hint(GameData.say("Ziel geschafft: %s! +%d Forschungspunkte") % [title, points], 4.0, null, "milestone"))
+	var recipes: Dictionary = GameData.load_game(GameData.RECIPES_PATH)
+	inventory_window.setup_crafting(recipes, _buildings, village.research, village)
 	inventory_window.hint.connect(show_hint)
 	convert_window.setup(village, _inventory, _items)
 	enchant_window.setup(village, _inventory, _items, _enchantments, _picture_of("enchanting"))
 	train_window.setup(village, _inventory, _items, GameData.load_game(GameData.UNITS_PATH))
 	stock_window = StockWindow.new()
 	add_child(stock_window)
-	stock_window.setup(village, _inventory, _items, _picture_of("stock"))
+	stock_window.setup(village, _inventory, _items, recipes, _picture_of("stock"))
 	end_window = EndWindow.new()
 	add_child(end_window)
 	pause_menu = PauseMenu.new()
@@ -286,10 +295,11 @@ func show_age(age: Dictionary) -> void:
 
 
 ## Eigenes Tuch statt show_hint: ein Meilenstein bringt oft Meldung und Aufstieg im selben Augenblick. Es hinge mitten auf dem Banner zum
-## neuen Zeitalter und wartet samt Ton, bis es weg ist.
+## neuen Zeitalter und wartet samt Ton, bis es weg ist, hinter einem Fenster auch.
 func _show_level_up(level: int) -> void:
-	if _banner != null:
-		_banner.gone.connect(func() -> void: _show_level_up(level))  # nicht mit bind: Eine zweite Stufe hielte Godot für dieselbe Verbindung
+	if _banner != null or _is_window_open():
+		var free: Signal = _cleared if _banner == null else _banner.gone
+		free.connect(func() -> void: _show_level_up(level), CONNECT_ONE_SHOT)  # nicht mit bind: Eine zweite Stufe hielte Godot für dieselbe Verbindung
 		return
 	Sounds.ui("level_up")
 	_level_cloth.say(GameData.say("Stufe %d erreicht! Neuer Klassenpunkt ({class_tree})") % level)
@@ -298,7 +308,7 @@ func _show_level_up(level: int) -> void:
 	_level_cloth.visible = true
 	if _level_fade != null:
 		_level_fade.kill()
-	_level_fade = create_tween()
+	_level_fade = _level_cloth.create_tween()
 	_level_fade.tween_property(_level_cloth, "modulate:a", 0.0, 1.0).set_delay(LEVEL_SECONDS)
 	_level_fade.tween_callback(_level_cloth.hide)
 
@@ -318,8 +328,12 @@ func _process(delta: float) -> void:
 		_hint.visible = _hint_time_left > 0.0
 		if not _hint.visible and not _standing_hint.is_empty():
 			show_hint(_standing_hint, INF)
-	if not hello.is_empty():
-		_say_hello()
+	if not hello.is_empty() and _is_clear and _banner == null and _waiting.is_empty() \
+			and not (_hint.visible or _level_cloth.visible or _raid_cloth.visible):
+		_waiting.append({"text": hello, "seconds": HELLO_SECONDS, "picture": _village.enemies[0].icon, "sound": ""})
+		hello = ""
+	if _is_clear and not _waiting.is_empty():
+		_say_waiting()
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera != null:
 		_look_around(camera.get_parent_node_3d().global_position, -camera.global_basis.z)  # bei der Figur; in der Karte die Bildmitte

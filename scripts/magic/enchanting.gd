@@ -24,12 +24,29 @@ static func effect_text(step: Dictionary) -> String:
 	return ", ".join(parts)
 
 
+## Was das Stück mit dieser Stufe kann (0 = ohne sie): „240 %“ so schnell wie die bloße Hand oder „7,2“ Schaden. Forschung und Klasse kommen im
+## Spiel noch dazu. figure: die Werte der bloßen Hand (player.json); wo keiner steht, ist es das Übliche, also 1 oder bei einer Chance 0.
+static func value_text(slot: Dictionary, enchantment_id: String, level: int, items: Dictionary, enchantments: Dictionary, figure: Dictionary) -> String:
+	var enchantment: Dictionary = enchantments[enchantment_id]
+	var effect: Dictionary = enchantment["levels"][0]["effects"][0]
+	var stat: String = effect["stat"]
+	var bare: float = float(Equipment.ranged_of(slot, items).get(stat, figure.get(stat, 1.0 if effect["op"] == "mul" else 0.0)))
+	var on_item: Dictionary = slot.get("enchantments", {}).merged({enchantment_id: level}, true)
+	var value: float = Research.apply_effects(Equipment.effects_of(slot.merged({"enchantments": on_item}, true), items, enchantments), stat, bare)
+	return GameData.say("%d %%") % roundi(value * 100.0) if enchantment.get("percent", false) else GameData.decimal("%.1f" % value)
+
+
+## So viele Plätze für eine neue Verzauberung sind an diesem Stück noch frei.
+static func free_places(slot: Dictionary, items: Dictionary) -> int:
+	return int(items[slot["item"]]["equipment"].get("enchant_slots", 0)) - slot.get("enchantments", {}).size()
+
+
 ## Welche Stufe als Nächstes käme (1 = noch nicht verzaubert).
 static func next_level(slot: Dictionary, enchantment_id: String) -> int:
 	return int(slot.get("enchantments", {}).get(enchantment_id, 0)) + 1
 
 
-## Warum dieses Feld (noch) nicht so verzaubert werden kann; leer = es geht.
+## Warum dieses Feld (noch) nicht so verzaubert werden kann; leer = es geht. Eine Taste darin ist ein Platzhalter ({magic}), für KeyText.
 static func problem(slot: Dictionary, enchantment_id: String, items: Dictionary, enchantments: Dictionary,
 		village: Village, inventory: Inventory) -> String:
 	if slot.is_empty():
@@ -41,13 +58,12 @@ static func problem(slot: Dictionary, enchantment_id: String, items: Dictionary,
 	var level: int = next_level(slot, enchantment_id)
 	if level > levels.size():
 		return "Höchste Stufe erreicht"
-	var on_item: Dictionary = slot.get("enchantments", {})
-	var places: int = int(items[slot["item"]]["equipment"].get("enchant_slots", 0))
-	if level == 1 and on_item.size() >= places:
-		return GameData.say("Keine freien Plätze (%d von %d belegt)") % [on_item.size(), places]
+	var taken: int = slot.get("enchantments", {}).size()
+	if level == 1 and free_places(slot, items) <= 0:
+		return GameData.say("Keine freien Plätze (%d von %d belegt)") % [taken, taken + free_places(slot, items)]
 	var step: Dictionary = levels[level - 1]
 	if village.research != null:
-		var locked: String = village.research.building_problem({"requires_tech": step.get("requires_tech", "")})
+		var locked: String = village.research.short_problem(step)
 		if not locked.is_empty():
 			return locked
 	return BuildMode.missing_text(village.missing(step.get("cost", {}), inventory), items)

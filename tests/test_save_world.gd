@@ -1036,12 +1036,21 @@ func test_only_yes_tears_a_house_down() -> void:
 	var barracks: Building = await open.call("barracks", true)
 	assert_str(_text_of(window)).not_contains("bekommst")
 	var button: Rect2 = window._demolish.get_global_rect()
-	for asked: bool in [true, false, true]:
-		await _click(button.end - Vector2.ONE)  # ganz am Rand: Auch dort liegt danach „Nein“ und nicht „Ja, abreißen“
+	for i: int in 3:
+		await _click(button.end - Vector2.ONE)  # ganz am Rand: Auch dort liegt danach kein „Ja, abreißen“
 		await get_tree().process_frame
-		assert_str(window._demolish.text).is_equal("Nein" if asked else "Abreißen")
-		assert_bool(_text_of(window).contains("Wirklich abreißen? Du bekommst 20 Holz, 10 Stein zurück.")).is_equal(asked)
-		assert_bool(window._demolish.get_global_rect().encloses(button)).is_true()
+		assert_str(_text_of(window)).contains("Wirklich abreißen? Du bekommst 20 Holz, 10 Stein zurück.")
+		assert_array([window._demolish.is_visible_in_tree(), window._yes.is_visible_in_tree()]).is_equal([false, true])
+	await _click(window._no.get_global_rect().get_center())
+	await get_tree().process_frame
+	assert_str(_text_of(window)).not_contains("Wirklich")
+	assert_that(window._demolish.get_global_rect()).is_equal(button)
+	assert_bool(window._yes.is_visible_in_tree()).is_false()
+	window._demolish.grab_focus()  # nur mit der Tastatur: Enter fragt, noch einmal Enter ist „Nein“
+	for asked: bool in [true, false, true]:
+		await _press("ui_accept")
+		await get_tree().process_frame
+		assert_bool((window._no if asked else window._demolish).has_focus()).is_true()
 	await _press("release_mouse")
 	assert_object(player._window).is_null()
 	assert_bool(Combat.is_alive(barracks)).is_true()
@@ -1394,7 +1403,7 @@ func test_a_new_age_is_celebrated_unless_it_ends_the_game() -> void:
 		assert_bool(hud.research_tree.visible).is_false()
 		assert_bool(hud.end_window.visible).is_equal(wins)
 		assert_bool(hud._banner == null).is_equal(wins)
-		assert_bool(hud._level_cloth.visible).is_equal(wins)
+		assert_bool(hud._level_cloth.visible).is_false()
 		assert_bool(player._map_view.active).is_equal(case[1])
 		if not wins:
 			assert_object(player._window).is_null()
@@ -1402,7 +1411,10 @@ func test_a_new_age_is_celebrated_unless_it_ends_the_game() -> void:
 				.starts_with("Ein neues Zeitalter\nBronzezeit\nKupfer und Zinn abbauen.")
 			hud._banner._tween.custom_step(AgeBanner.SECONDS + 1.0)
 			assert_object(hud._banner).is_null()
-			assert_bool(hud._level_cloth.visible).is_true()
+		else:  # die Stufe wartet hinter „Gewonnen!“
+			player._set_window(null)
+			await get_tree().process_frame
+		assert_bool(hud._level_cloth.visible).is_true()
 	GameSession.mode_id = "normal"
 	GameSession.class_id = ""
 

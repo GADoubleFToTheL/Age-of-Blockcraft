@@ -68,6 +68,7 @@
 		"stack_size": 1,
 		"color": "#8b5a2b",
 		"icon": "items/leather_pouch",
+		"group": "Alltag",
 		"extra_slots": 9
 	},
 	"backpack": {
@@ -75,6 +76,7 @@
 		"stack_size": 1,
 		"color": "#6b4423",
 		"icon": "items/backpack",
+		"group": "Alltag",
 		"extra_slots": 18
 	},
 	"copper_ore": {

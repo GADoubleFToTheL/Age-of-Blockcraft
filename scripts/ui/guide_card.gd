@@ -1,9 +1,9 @@
 class_name GuideCard
 extends VBoxContainer
 ## Kasten „Nächster Schritt“ oben rechts. Welcher Schritt dran ist, weiß Guide, Texte und Sekunden stehen in data/guide.json.
-## Klicks gehen hindurch. Hinter Menü, Spielende und jedem Fenster, das ihn berühren würde, ist er weg, nach dem letzten Schritt für immer.
+## Klicks gehen hindurch. Neben einem Fenster steht er nur, wenn man den Schritt darin ausführt (stays_beside), nach dem letzten ist er für immer weg.
 
-const AREA := Vector2(236, 260)  ## so groß wird er höchstens (test_guide); reicht ein Fenster hinein, ist er weg
+const AREA := Vector2(236, 260)  ## so groß wird er höchstens (test_guide)
 const TOP: float = 12.0
 const MARGIN: float = 12.0
 const FADE: float = 0.4
@@ -65,9 +65,10 @@ func _apply_options(settings: Dictionary) -> void:
 	_update_in = 0.0  # auch die Tasten können andere sein
 
 
-## Steht gerade ein Schritt an? Dann macht ein Fenster ihm Platz.
-func is_due() -> bool:
-	return _on and _wait <= 0.0 and not get_tree().paused
+## Bleibt er neben diesem Fenster stehen? Dann macht es ihm Platz (WindowFrame). Herstellen, ausbilden, Rohstoffe holen: Das steht in den Schritten.
+func stays_beside(window: Node) -> bool:
+	return _on and _wait <= 0.0 and not get_tree().paused and (window is InventoryWindow or window is StockWindow \
+		or (window is TrainWindow and (window as TrainWindow).trains()))
 
 
 func area() -> Rect2:
@@ -120,10 +121,7 @@ func _write() -> void:
 	_status.visible = not _status.text.is_empty()
 
 
-## Das Spielende verdeckt ihn immer, ein Fenster nur, wenn es bis in seine Ecke reicht.
+## Jedes andere Fenster räumt ihn weg, und auch eins, das trotz Rücken bis in seine Ecke reicht.
 func _is_covered() -> bool:
-	for window: Node in get_parent().get_children():
-		if window.has_method("close") and (window as Control).visible and (window is EndWindow or (
-				window.find_children("*", "PanelContainer", true, false)[0] as Control).get_global_rect().intersects(area())):
-			return true
-	return false
+	return get_tree().get_nodes_in_group(WindowFrame.GROUP).any(func(frame: WindowFrame) -> bool:
+		return frame.is_visible_in_tree() and not (stays_beside(frame.window()) and not frame.get_global_rect().intersects(area())))

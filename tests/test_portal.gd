@@ -181,7 +181,7 @@ func test_the_player_switches_it_on_and_wins() -> void:
 	assert_dict(Wins.all()).is_equal({"mage": ["medium"]})
 
 
-## Auch wenn sein Fenster gerade offen ist, bleibt die Meldung stehen.
+## Auch wenn sein Fenster gerade offen ist, geht die Meldung nicht verloren.
 func test_a_destroyed_portal_wins_nothing_and_can_be_built_again() -> void:
 	_start()
 	var portal: Portal = _place(_own)
@@ -193,6 +193,7 @@ func test_a_destroyed_portal_wins_nothing_and_can_be_built_again() -> void:
 	_world._player._ground_loaded = true
 	_world._player._physics_process(0.1)
 	assert_object(_world._player._window).is_null()
+	_hud()._process(6.1)  # so lange steht noch „Das Portal läuft“ von eben da
 	assert_str(_hud()._hint.text).is_equal("Dein Portal ist zerstört. Du kannst ein neues bauen.")
 	assert_str(BuildMode.limit_problem("great_portal", _world._buildings_data["great_portal"], _own)).is_empty()
 	portal._process(20.0)

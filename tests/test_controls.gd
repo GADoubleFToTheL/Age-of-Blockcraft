@@ -271,6 +271,7 @@ func test_drawn_keys_are_cut_out_of_the_text() -> void:
 
 ## Mitten im Spiel umgelegt: Die neue Taste wirkt, die alte nicht, und alles, was gerade dasteht oder danach aufgeht, nennt die neue.
 func test_the_running_game_follows() -> void:
+	_window.hide()  # hinter einem Fenster wartete die Meldung
 	GameSession.load_save = false
 	GameSession.class_id = "mage"
 	var world: Node = auto_free((load("res://scenes/world.tscn") as PackedScene).instantiate())

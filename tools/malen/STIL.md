@@ -441,12 +441,13 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 - **Drei Zustände einer Kachel, überall dieselben:** *Geht jetzt* = blauer Rand, drei Punkte breit mit heller Kante, alles in voller Kraft (`field_ready`). *Fertig* = dunkler Grund, grüner Rand,
   Haken, das Bild auf 80 % (`field_done`). *Gesperrt* = Bild 60 %, Schrift leise, ein einziges Schloss; hängt es schon über der Spalte, trägt die Kachel keins. Fehlen nur Rohstoffe, bleibt der Rand
   blau, und die Zahl im Preis ist orange. Grüne Flächen gibt es nicht: Gegen Ende ist das meiste fertig, dann leuchtete das Falsche.
-- **Zeichen** kommen aus dem Studio der Gegenstände (`STIL_BILDER.md`), aber mit doppelt so dickem Umriss: Man sieht sie in 14 bis 36 Punkten.
+- **Zeichen** kommen aus dem Studio der Gegenstände (`STIL_BILDER.md`), aber mit doppelt so dickem Umriss: Man sieht sie in 14 bis 36 Punkten. Leute (`people`) sind
+  keine neu erfundenen Köpfe, sondern zwei aus den eigenen Bildern der Einheiten ausgeschnitten: vorn ein ganzes, freundliches Gesicht, dahinter im Schatten eine blaue Mütze.
 - **Jedes Fenster ist gleich gebaut** (`WindowFrame`): innen ringsum 34 Punkte Rand, oben 56 unter dem Tuch. Reiter immer links im Tuch, Zahlen rechts, ganz rechts das Kreuz: zwei geschälte Zweige, in der Mitte mit
   Seil gebunden wie die Ecken des Rahmens (`close`, 28 Punkte). Unten links die Hilfe mit gezeichneten Tasten. Führt Esc auf eine andere Seite, steht davor ein dunkles
   „Zurück“; schließt es nur, reichen Kreuz und Taste. Unten rechts steht nur, was weiterführt.
 - **Vier Knöpfe, sonst keine:** Blau (`BlueButton`) die eine Hauptsache einer Seite, helles Holz (`Button`) alles Gewöhnliche, dunkles Holz (`QuietButton`, `#705236`) die Nebensache,
-  Rotbraun (`DangerButton`, `#8c3428`) was etwas zerstört. Ein roter Knopf steht 60 Punkte vom nächsten weg, die sichere Antwort daneben ist blau. Ein vertieftes Feld ist nie ein Knopf.
+  Rotbraun (`DangerButton`, `#8c3428`) was etwas zerstört. Ein roter Knopf steht 60 Punkte vom nächsten weg (bei Gebäuden „Abreißen“ ganz links unten), die sichere Antwort ist blau. Ein vertieftes Feld ist nie ein Knopf.
 - **Große Knöpfe übereinander** (Startseite, Menü) sind reihum drei verschieden gesägte Bretter (`SAEGE`), sonst sitzt jede Kerbe an derselben Stelle. Was hinausführt oder Nebensache ist (Mitwirkende, Beenden), steht nach
   einer Lücke, dunkel und kleiner.
 - **Kacheln** (`PictureButton`) stehen da, wo viel zur Wahl steht, **Karten** (`ActionCard`: großes Bild, Satz, Preis, heller Knopf) da, wo es höchstens zwei Dinge gibt. Nie eine kleine Kachel in einem großen, leeren Fenster.
@@ -474,8 +475,8 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 
 | Teil | Farbe | Merkmal |
 |---|---|---|
-| Werkbank-Platte (`bench`, unterwegs `bench_small`) | Holz `#a1744a`, Kante `#5d3a22` | drei Bohlen, genagelt. Mulden, mit dem Hohleisen ausgestochen: links oben Schatten, rechts unten Licht, jede anders rund. Unterwegs vier, die übrigen fünf nur angerissen |
-| Darauf | Tuch `#2f57a2`, Eisen `#6d7787`, Späne `#e6c48e` | Das Ergebnis liegt auf einem blauen Tuch mit hellem Saum, der Hammer daneben zeigt, was hier geschieht (statt eines Pfeils). Wenige Späne, nur am Rand |
+| Werkbank-Platte (`bench`, unterwegs `bench_small`) | Holz `#a1744a`, Kante `#5d3a22` | drei Bohlen, genagelt. Mulden, mit dem Hohleisen ausgestochen: links oben Schatten, rechts unten Licht, jede anders rund. Unterwegs vier, die übrigen fünf blank geschabt und mit Zimmermannsblei angezeichnet (Kreis und Kreuz, deutlich, sonst sieht es aus wie Kratzer) |
+| Darauf | Tuch `#2f57a2`, Eisen `#6d7787`, Späne `#e6c48e` | Das Ergebnis liegt auf einem blauen Tuch mit hellem Saum. Ist es leer, sieht man den gestickten Umriss einer Spitzhacke (`cloth_mark`): Eine leere blaue Fläche mit hellem Rand hielte man für einen Knopf. Der Hammer daneben zeigt, was hier geschieht (statt eines Pfeils). Wenige Späne, nur am Rand |
 | Schiefertafel | `#2a303a`, Leiste `#b98d5a` | hier steht alles in Worten: Name, Zutaten, Grund. Wischspuren ganz leise, die Schrift hat Vorrang |
 | Nische (`niche`) | Bretter `#3a2a20` | dunkel, damit die Figur davor leuchtet. Sie steht auf einer Baumscheibe |
 | Bühne der Klassen (`stage`, darüber `stage_light`) | Bretter `#33241b`, Licht je Klasse | dieselben Bretter und dieselbe Baumscheibe, größer und mit Dielen. Von hinten kommt Licht in der Farbe der Klasse: Es liegt auf den Brettern, am Boden und als Kante auf der Figur. So kennt man die fünf schon an der Farbe. Jede hat eine eigene Haltung und zeigt mit einer Hand, was sie kann: Waffe, Werkzeug oder ihre Fähigkeit. Das Gesicht bleibt frei, und bei zweien, die ähnlich dastehen, ist eine gedreht. Vor der erhobenen Faust hängt ein kleines, kühles Fülllicht: Ihre Unterseite ist dunkel gemalt, sonst hätte die Figur zwei verschiedene Hände |
@@ -483,6 +484,8 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 | Zieltafel (`goal_card`) | Bretter `#3a2a20`, Beschlag golden | dieselbe Nische mit Baumscheibe, darauf steht das Bild der Sache wie eine Trophäe. Rechts daneben ruhiges, dunkles Holz für die Schrift |
 | Regalbrett (`shelf`) | oben `#b58550`, vorn `#77502c` | die Bilder stehen auf der hellen Oberkante, nie davor. Jedes zweite Brett gespiegelt, sonst zählt man Äste und Nägel |
 | Noch nicht erreicht (`carved.gdshader`) | `#17100b` bis `#99794f` | dasselbe Bild wie aus dunklem Holz geschnitzt, nur hell und dunkel. So ist das Regal auch am Anfang voll, und jede Farbe darauf ist ein Erfolg |
+| Stein des Kristallschreins (`shrine_slab`) | Stein `#86817f`, links `#3fdbe6`, rechts `#a06cf5` | dieselbe Platte wie am Runentisch, mit zwei Schalen im Kerbenring. Das Licht läuft durch eine breite Rinne von der einen in die andere und wird dabei violett: ein Pfeil, den es dort wirklich gibt. Unter jeder Schale ein dunkles Schriftfeld, darunter ihr Knopf, genauso breit |
+| Regalfach (`rack`) | Rückwand `#1f1810`, Brett `#754a2c`, Kante `#c08f58` | ein Fach je Art, zwischen zwei Pfosten. Die Dinge stehen auf der hellen Vorderkante, die Zahl steht darunter auf dem Brett, mit zwei Nägeln fest. Oben links ihr Name, klein und leise |
 | Fassung (`socket`) | Bronze `#b97b38` | Ring mit vier Krallen, leer ein dunkles Loch mit Raute, voll sitzt ein Runenstein darin. So zählt man freie Plätze ohne Zahl |
 
 - **Zahl unter dem Bild**, wo man nur entnimmt (Vorrat): Dort steht auch „1“ und „0“. Auf dem Bild nur in den Feldern, die man trägt.
@@ -498,6 +501,8 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 | Tuch (`warning`, `warning_gold`) | `#a42e27` oder `#dba63a` | an einer Stange unter dem Kompass, Saum hell. Rot = Gefahr, golden = etwas Gutes. Eines unter dem anderen, das Dringendste zuerst |
 | Kappe (`key`) | `#dcb780`, Kante `#7f4f2d` | jede Taste in jedem Text. Maustasten sind eine Maus, die gemeinte Taste leuchtet orange |
 
+- **Ist ein Fenster offen, gehört ihm der Bildschirm:** Die ganze Anzeige ist so lange weg, auch hinter dem Esc-Menü. Es bleiben nur das rote Tuch „Angriff!“ und, neben Herstellen,
+  Ausbilden und Vorrat, der Kasten „Nächster Schritt“. Meldungen und goldene Tücher warten, bis es zu ist.
 - **Maße in Punkten (1280 × 720):** Rand zum Bildschirm 12, alles im Raster von 4. Schrift: Titel 20 bis 23, Zahlen und Meldungen 17, Balken und Namen 14, klein 13, kleiner nichts.
 - **Eins leuchtet je Gruppe:** im Gürtel das gewählte Fach (größer, Tuch mit Naht), auf dem Kompass der Keil aus Messing, unter dem Kompass das Tuch. Leuchtet alles, leuchtet nichts.
 - **Nichts nur durch Farbe:** Leben hat ein Herz, Energie einen Blitz, Fehlendes ein blasses Bild und einen Satz, ein besiegter Anführer den Haken.

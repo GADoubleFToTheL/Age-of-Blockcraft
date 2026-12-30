@@ -30,14 +30,14 @@ func test_take_is_limited_by_stock_and_free_space() -> void:
 	assert_int(StockWindow.take("stone", 1, _village, _inventory)).is_equal(0)  # nichts mehr da
 
 
-func _open() -> StockWindow:
+func _open(items: Dictionary = ITEMS, recipes: Dictionary = {}) -> StockWindow:
 	var screen: SubViewport = auto_free(SubViewport.new())
 	screen.size = Vector2i(1152, 648)
 	add_child(screen)
 	var window := StockWindow.new()
 	window.theme = WindowFrame.look()
 	screen.add_child(window)
-	window.setup(_village, _inventory, ITEMS)
+	window.setup(_village, _inventory, items, recipes, load("res://assets/icons/buildings/storehouse.png"))
 	window.open()
 	await _settle()
 	return window
@@ -94,11 +94,44 @@ func test_an_emptied_item_keeps_its_place_until_the_window_closes() -> void:
 	window.close()
 	window.open()
 	await _settle()
-	assert_int(window._grid.get_child_count()).is_equal(0)
+	assert_array(window._slots.keys()).is_empty()
+	assert_int(window._rack.get_child_count()).is_equal(1)  # ein leeres Brett
 	assert_str(window._info.text).is_equal("Der Vorrat ist leer.")
 	_village.add_stock("stone", 1)  # neue Sorte bei offenem Fenster: Feld kommt dazu
 	await _settle()
 	assert_array(window._slots.keys()).is_equal(["stone"])
+
+
+## Gleiches steht beisammen, jedes Ding genau einmal: Rohstoffe zuerst, dann wie die Reiter an der Werkbank.
+func test_the_rack_keeps_like_with_like() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var kinds: Dictionary[String, Array] = StockWindow.kinds(items, GameData.load_json(GameData.RECIPES_PATH))
+	assert_array(kinds.keys()).is_equal(["Rohstoffe", "Alltag", "Werkzeuge", "Waffen", "Rüstung", "Bauen"])
+	var all: Array = kinds.values().reduce(func(sum: Array, some: Array) -> Array: return sum + some, [])
+	assert_array(all).contains_exactly_in_any_order(items.keys())
+	assert_array(kinds["Rohstoffe"]).contains(["wood", "bronze", "crystal"]).not_contains(["planks", "backpack"])
+	assert_array(kinds["Alltag"]).contains(["planks", "backpack"])
+	assert_array(kinds["Werkzeuge"].slice(0, 4)).is_equal(["wood_pickaxe", "wood_axe", "wood_shovel", "stone_pickaxe"])  # wie an der Werkbank
+
+
+## Jedes Fach nennt seine Art. Auch wenn alles da ist, passt es bei der größten Oberfläche ohne Rollbalken auf den Bildschirm.
+func test_the_whole_rack_fits_the_smallest_screen() -> void:
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	for item_id: String in items:
+		_village.add_stock(item_id, 1000)
+	var window: StockWindow = await _open(items, GameData.load_json(GameData.RECIPES_PATH))
+	assert_array(window._slots.keys()).has_size(items.size())
+	var titles: Array = window._rack.get_children().map(func(shelf: Node) -> String: return shelf.get_child(0).text)
+	assert_array(titles).is_equal(["Rohstoffe", "Rohstoffe", "Alltag", "Werkzeuge", "Waffen", "Rüstung", "Bauen"])
+	var scroll := window._rack.get_parent() as ScrollContainer
+	assert_bool(scroll.get_v_scroll_bar().visible or scroll.get_h_scroll_bar().visible).is_false()
+	assert_float(window._frame.size.x).is_less_equal(882.0)  # sonst schöbe der Kasten „Nächster Schritt“ es zur Seite
+	assert_float(window._frame.size.y).is_less_equal(648.0 - 2.0 * WindowFrame.EDGE - WindowFrame.PICTURE_UP)
+	for shelf: Control in window._rack.get_children():
+		assert_float(shelf.size.y).is_equal(StockWindow.SHELF)
+		assert_bool(scroll.get_global_rect().encloses(shelf.get_global_rect())).is_true()
+	for last: int in [0, 2, 3, 4, 6]:  # jede Reihe reicht bis an denselben Rand
+		assert_float((window._rack.get_child(last) as Control).get_rect().end.x).is_equal(window._rack.size.x)
 
 
 func test_four_digits_fit_the_field() -> void:
