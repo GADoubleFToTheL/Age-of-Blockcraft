@@ -264,6 +264,9 @@ func test_drawn_keys_are_cut_out_of_the_text() -> void:
 	words.say("Ein Hinweis, der nur um ein einziges kurzes Wort zu lang ist für eine Zeile")
 	assert_int(words._lines.get_line_count()).is_equal(2)
 	assert_float(words._lines.get_line_width(1)).is_greater(words._lines.get_line_width(0) * 0.6)  # die Zeilen sind etwa gleich lang
+	words.say("Donaudampfschifffahrtsgesellschaft".repeat(3))  # ein Wort, das nirgends umbricht: Es steht auf einer Zeile, und es geht weiter
+	assert_int(words._lines.get_line_count()).is_equal(1)
+	assert_float(words._lines.width).is_greater(0.0)
 
 
 ## Mitten im Spiel umgelegt: Die neue Taste wirkt, die alte nicht, und alles, was gerade dasteht oder danach aufgeht, nennt die neue.

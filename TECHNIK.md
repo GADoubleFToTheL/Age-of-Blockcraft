@@ -462,7 +462,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   - **Tasten als Kappen:** `Controls.fill(text, true)` setzt statt „E“ ein Zeichen aus dem freien Bereich von Unicode, `KeyText` zeichnet daraus die Kappe. Maustasten
     haben ein Bild (`"pictures"` in `data/controls.json`). Ein Text, der im Spiel eine Taste nennt, geht darum an `HintBand.say`, `WarningCloth.say` oder `KeyText.say`,
     mit Platzhalter und ungefüllt. Wer den fertigen Satz braucht (Test, Vorleser), liest `.text`.
-  - **Kompass:** Norden ist −z, Osten +x. `Hud._look_around` stellt die Zeichen zusammen (`{picture, name, spot, …}`), `Compass` rechnet Lage, Pfeil und Entfernung. Neue
+  - **Kompass:** Norden ist −z, Osten +x. `Hud._look_around` stellt die Zeichen zusammen (`{name, at, picture, …}`, das Wichtigste zuerst), `Compass` rechnet Lage, Pfeil und Entfernung. Neue
     Zeichen kommen dort dazu. Es steht nur da, was der Spieler schon weiß. In der Karte zählt die Blickrichtung der Karte, und zwar ab der Bildmitte.
 - Soll ein Klick neben ein Fenster ankommen (Karte, Bau-Brett), braucht auch sein Wurzelknoten `MOUSE_FILTER_IGNORE`: Ab Werk schluckt er
   jeden Klick auf dem ganzen Bildschirm. Das Gebäude-Fenster (`train_window.gd`) macht es so, `map_view.gd` schließt es beim Klick daneben und bei allem, was in der Karte befiehlt (`COMMANDS`, Zahlen 1–9), und führt es gleich aus.

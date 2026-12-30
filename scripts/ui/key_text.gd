@@ -80,7 +80,9 @@ func _build() -> void:
 	if max_width > 0.0 and _lines.get_size().x > max_width:
 		_lines.width = max_width
 		var count: int = _lines.get_line_count()
-		while centered and _lines.get_line_count() == count:  # schmaler, solange es nicht mehr Zeilen werden: Sonst bliebe unten oft ein Wort allein
+		# Schmaler, solange es nicht mehr Zeilen werden: Sonst bliebe unten oft ein Wort allein. Unter der Hälfte ist nichts zu holen, und ein
+		# einzelnes überlanges Wort bekäme nie eine zweite Zeile.
+		while centered and _lines.width > max_width / 2.0 and _lines.get_line_count() == count:
 			_lines.width -= 12.0
 		if centered:
 			_lines.width += 12.0
