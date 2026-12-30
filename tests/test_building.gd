@@ -277,6 +277,19 @@ func test_shrine_converts_one_or_all_crystal() -> void:
 	assert_int(shrine.convert_items(-1, village, inventory)).is_equal(2)  # „Alle umwandeln“
 	assert_int(inventory.count("crystal")).is_equal(0)
 	assert_int(village.get_stock("mana")).is_equal(30)
+	# Viele auf einmal: Das Dorf meldet sich nur beim Bezahlen und beim Einlagern, nicht für jeden Kristall. Sonst steht das Spiel so lange.
+	village.stock = {"crystal": 1000, "wood": 20}
+	inventory.add("crystal", 5)
+	var news: Array[int] = [0]
+	village.changed.connect(func() -> void: news[0] += 1)
+	assert_int(shrine.convert_items(-1, village, inventory)).is_equal(1005)
+	assert_array([village.get_stock("crystal"), inventory.count("crystal"), village.get_stock("mana")]).is_equal([0, 0, 10050])
+	assert_int(news[0]).is_equal(2)
+	# Was zuerst ausgeht, bestimmt, wie oft es reicht; ein Rest bleibt liegen. Ohne Figur (Gegner) zählt nur der Vorrat.
+	shrine.data = {"convert": {"input": {"crystal": 2, "wood": 3}, "output": {"mana": 1}}}
+	village.stock = {"crystal": 7, "wood": 20}
+	assert_int(shrine.convert_items(5, village, null)).is_equal(3)
+	assert_dict(village.stock).is_equal({"crystal": 1, "wood": 11, "mana": 3})
 
 
 ## Das Fenster dazu: je Rohstoff eine Schale, darunter, was im Dorf und im Inventar zusammen davon da ist. Jeder Knopf liegt genau unter einer.
