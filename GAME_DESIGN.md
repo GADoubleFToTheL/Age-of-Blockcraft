@@ -727,7 +727,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 |---|---|---|---|
 | Farbe | Rot | Gelb | Glut-Orange |
 | Fahnenzeichen | Eberkopf | Falkenkopf | Meiler mit Flamme |
-| Leute | Fellkragen mit zwei Hauern | Schwingen auf dem Rücken | Lederhaube und Umhang mit glühendem Saum |
+| Leute | Eberfell über den Schultern, zwei Hauer | Schwingen auf dem Rücken | Lederhaube und Umhang mit glühendem Saum |
 | Lager, Hütte, Kaserne, Burg | Hauer, Borsten und Fell auf dem Dach | hohe Stangen mit Wimpeln, Schwingen | verkohlte Stämme, qualmende Meiler |
 | Art | kommen früh und kämpfen von nah | Schützen und Türme | lange ruhig, dann Schusswaffen |
 | Was dagegen hilft | Türme und Schützen | Rüstung und schnelle Leute | früh angreifen oder sich rüsten |

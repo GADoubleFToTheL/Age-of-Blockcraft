@@ -118,6 +118,21 @@ class Rohr:
         return out
 
 
+class Bahn:
+    """Gebogener Weg für eine Hülle: y = 0..1 läuft die Linie entlang, z zeigt nach „vorn“ (wird mitgedreht), x zur Seite."""
+    def __init__(self, linie, vorn=(0, 0, 1)):
+        p = self.p = np.asarray(linie, float); T = np.gradient(p, axis=0); T /= np.sqrt((T * T).sum(1, keepdims=True)); v = np.array(vorn, float); A = []
+        for t in T: z = v - t * (v @ t); z /= np.sqrt(z @ z); A.append(np.stack([np.cross(t, z), t, z], 1)); v = z
+        self.A = np.array(A)
+    def __call__(self, q):
+        s = np.shape(q); q = np.asarray(q, float).reshape(-1, 3); n = len(self.p); w = np.clip(q[:, 1] * (n - 1), 0, n - 1.0001); i = w.astype(int); f = (w - i)[:, None]; m = lambda a: a[i] * (1 - f) + a[i + 1] * f
+        return (m(self.p) + m(self.A[:, :, 0]) * q[:, :1] + m(self.A[:, :, 2]) * q[:, 2:]).reshape(s)
+    def zurueck(self, p):
+        """(zur Seite, Anteil des Wegs, nach vorn) für Punkte im Raum."""
+        a = self.p[:-1].astype(F); b = (self.p[1:] - self.p[:-1]).astype(F); h = np.clip(((p[:, None] - a) * b).sum(-1) / (b * b).sum(1), 0, 1); i = ((p[:, None] - a - h[..., None] * b) ** 2).sum(-1).argmin(1); t = h[np.arange(len(p)), i]; q = p - a[i] - b[i] * t[:, None]; A = self.A.astype(F)[i]
+        return (q * A[:, :, 0]).sum(-1), (i + t) / len(b), (q * A[:, :, 2]).sum(-1)
+
+
 # --- Genaue Formen für Kleidung ---------------------------------------------------------------------------------------
 
 def merken(f):
