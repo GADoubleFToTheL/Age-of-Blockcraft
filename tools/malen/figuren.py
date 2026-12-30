@@ -484,25 +484,39 @@ def koecher(f, koerper, leder=GURT, federn=(FEDER, GOLDBORTE), x=0.10, kipp=-0.3
 
 
 def kapuze(f, stoff=VOLK, seed=0):
-    """Kapuze über dem Kopf, vorn weich umgeschlagen und über der Stirn spitz. Eine Naht läuft von der Stirn über den Scheitel in den Nacken, hinten hängt ein langer Zipfel mit Quaste herunter. Das Gesicht bleibt frei."""
-    g = f["head"]; l = stelle((0, 0, 0), (0, 0, 1), (0, 1, 0)); m = l[0]
-    aussen = [(-0.60, 0.20, 0.20, 0.14, 0, 0.56), (-0.55, 0.35, 0.38, 0.20, 0, 0.47), (-0.44, 0.446, 0.478, 0.22, 0, 0.430), (-0.10, 0.458, 0.492, 0.22, 0, 0.425), (0.33, 0.460, 0.492, 0.21, 0, 0.420)]
+    """Kapuze über dem Kopf, vorn weich umgeschlagen und über der Stirn spitz. Hinten biegt sich der ganze Stoff nach unten und läuft in einen Zipfel aus, der spitz im Nacken hängt: ein Stück ohne Ansatz. Eine Naht läuft von der Stirn bis in die Spitze, der Saum ist dunkler. Das Gesicht bleibt frei.
+    Von hinten sieht man sie im Kampf am häufigsten: Als glatte Kugel mit dünnem Zipfel darauf sah sie aus wie ein Kürbis. Darum laufen große Falten auf die Spitze zu, und sie ist feiner gemalt als der Rest."""
+    g = f["head"]; l = stelle((0, 0, 0), (0, 0, 1), (0, 1, 0)); m = l[0]; hinten, mitte, bogen = -0.45, 0.42, 0.22  # hinter -0,45 biegt sich die Hülle um einen Bogen von 0,22 nach unten
+    aussen = [(-1.066, 0.012, 0.012, 0.01, 0, 0.415), (-0.926, 0.090, 0.078, 0.07, 0, 0.420), (-0.796, 0.165, 0.135, 0.12, 0, 0.420), (-0.719, 0.235, 0.190, 0.16, 0, 0.436), (-0.642, 0.315, 0.245, 0.18, 0, 0.470), (-0.573, 0.385, 0.297, 0.20, 0, 0.508), (-0.504, 0.435, 0.335, 0.20, 0, 0.540),
+        (-0.45, 0.455, 0.492, 0.20, 0, 0.402), (-0.10, 0.460, 0.500, 0.21, 0, 0.410), (0.33, 0.460, 0.492, 0.21, 0, 0.420)]
     lippe = [(0.38, 0.474, 0.506, 0.22, 0, 0.420), (0.425, 0.468, 0.500, 0.21, 0, 0.420), (0.450, 0.436, 0.466, 0.19, 0, 0.420)]
     innen = [(0.430, 0.398, 0.420, 0.17, 0, 0.415), (0.22, 0.376, 0.300, 0.14, 0, 0.345)]  # innen bis in den Kopf hinein, sonst sieht man neben der Wange ins Freie
     def spitz(p, k=1):
         u = np.clip((p[..., 2] - 0.45) / 0.42, 0, 1); v = np.clip((p[..., 1] + 0.35) / 0.75, 0, 1)
         return p + (k * np.stack([0 * u, 0.075 * u * v * v, (0.06 + 0.09 * v) * u * (np.clip(1 - np.abs(p[..., 0]) / 0.42, 0, 1) - 0.25)], -1)).astype(p.dtype)
-    k = rohrform(aussen + lippe, kappe=0.02, weich=0.04)
+    def krumm(p):
+        x, t, h = p[..., 0], p[..., 1], p[..., 2]; a = np.maximum(hinten - t, 0); w = np.minimum(a / bogen, np.pi / 2); r = bogen + h - mitte
+        return np.stack([x, np.where(a > 0, hinten - r * np.sin(w), t), np.where(a > 0, mitte - bogen + r * np.cos(w) - np.maximum(a - bogen * np.pi / 2, 0), h)], -1)
+    def gerade(p):
+        x, t, h = p[..., 0], p[..., 1], p[..., 2]; a, y = hinten - t, h - mitte + bogen; oben = y > 0; w = np.where(oben, np.arctan2(np.maximum(a, 0), np.maximum(y, 1e-6)), np.pi / 2)
+        return np.stack([x, np.where(a > 0, hinten - bogen * w - np.where(oben, 0, -y), t), np.where(a > 0, mitte - bogen + np.where(oben, np.sqrt(a * a + y * y), a), h)], -1).astype(p.dtype)
+    lok = merken(lambda p: spitz(gerade((p @ m).astype(F)), -1)); T = np.array([r[0] for r in aussen]); breite, kern = (lambda t, i=i: np.interp(t, T, [r[i] for r in aussen]).astype(F) for i in (1, 5))
+    oben = np.array([r[5] + r[2] for r in aussen]); weite = np.where(T < hinten - 1e-6, np.where(T < hinten - bogen * 1.571, 1.0, (bogen + oben - mitte) / bogen), 1.0); laenge = np.concatenate([[0], np.cumsum(np.diff(T) * (weite[1:] + weite[:-1]) / 2)])  # Länge außen am Bogen, sonst würden die Stiche dort lang
+    k = rohrform(aussen[7:] + lippe, kappe=0.02, weich=0.04); zipfel = rohrform(aussen[:7] + [(-0.45, 0.452, 0.345, 0.20, 0, 0.547), (-0.20, 0.455, 0.350, 0.20, 0, 0.552)], kappe=0.005, weich=0.04)  # getrennt: in einem Stück spränge die Unterkante, und das Bild hielte die Stelle für eine Ritze
     loch = rohrform([(-0.1, 0.372, 0.385, 0.15, 0, 0.415), (0.36, 0.372, 0.385, 0.15, 0, 0.415), (0.46, 0.43, 0.46, 0.18, 0, 0.420), (0.56, 0.47, 0.50, 0.20, 0, 0.420)])
-    a, b = falten(k.halb, 0.40, -0.5, 11, 0.075, 0.16, seed, 0.9), stauch(k.halb, 0.30, 0.47, 1.1, seed)
-    t = cut(uneven(k, auf(k, lambda s, y: np.where(y > 0.34, 0.45 * b(s, y) + 0.30, a(s, y))), 0.020), loch); lok = lambda p: spitz((p @ m).astype(F), -1); bahn = lambda q: np.where(q[:, 2] > 0.3, np.abs(q[:, 0]), 9.0)
-    tuch = g.form(lambda p: (lambda q: (t(q) + 0.016 * np.exp(-(bahn(q) / 0.013) ** 2)) * 0.9)(lok(p)), stoff)
-    stich = lambda p: (lambda q: np.maximum(np.maximum(t(q) - 0.005, np.abs(bahn(q) - 0.036) - 0.0065), np.maximum(np.abs(((q[:, 1] - q[:, 2]) / 0.062) % 1 - 0.5) * 0.062 - 0.019, np.maximum(q[:, 1] - 0.33, 0.62 - p[:, 1]))) * 0.8)(lok(p)); faden = g.form(stich, FADEN)
-    g.huelle(aussen + lippe + innen, lage=l, oben=False, biegen=spitz, grat=True, nur=[tuch, faden])
-    l = np.array([(0.0, 0.70, -0.40), (0.0, 0.735, -0.56), (-0.02, 0.70, -0.685), (-0.05, 0.56, -0.735), (-0.075, 0.38, -0.725), (-0.095, 0.20, -0.700), (-0.105, 0.05, -0.680)]); dick = np.array([0.20, 0.165, 0.125, 0.098, 0.080, 0.064, 0.050]); schlauch = tube(curve([tuple(q) for q in l], False, 5), np.interp(np.linspace(0, 1, 31), np.linspace(0, 1, 7), dick))
-    knick = lambda p: 0.5 + 0.5 * np.sin(p[:, 1] * 46 + p[:, 0] * 22 + 1.6 * np.sin(p[:, 1] * 17)); z = g.form(uneven(schlauch, knick, 0.012), stoff); quaste = g.form(uneven(rod((-0.107, 0.045, -0.679), (-0.112, -0.075, -0.668), 0.040, 0.060), lambda p: 0.5 + 0.5 * np.sin(np.arctan2(p[:, 0] + 0.11, p[:, 2] + 0.673) * 9), 0.012), FADEN); ring_ = g.form(ball((-0.107, 0.040, -0.679), (0.060, 0.030, 0.060)), GURT)
-    def weg(p): t = np.clip(p[..., 1], 0, 6); c = np.stack([np.interp(t, np.arange(7), l[:, i]) for i in range(3)], -1); v = np.gradient(l, axis=0); v /= np.sqrt((v * v).sum(1, keepdims=True)); auf_ = np.cross((1.0, 0, 0), v); n = np.stack([np.interp(t, np.arange(7), auf_[:, i]) for i in range(3)], -1); return c + p[..., :1] * np.array([1.0, 0, 0]) + p[..., 2:] * n
-    g.huelle([(i, d, d, 0.9 * d) for i, d in enumerate(dick)], biegen=weg, unten=False, nur=[z]); g.huelle([(-0.085, 0.052, 0.052, 0.03, -0.112, -0.668), (0.010, 0.050, 0.050, 0.03, -0.108, -0.677), (0.040, 0.062, 0.062, 0.05, -0.107, -0.679), (0.075, 0.045, 0.045, 0.04, -0.106, -0.681)], nur=[quaste, ring_], dichte=0.8)
+    b = stauch(k.halb, 0.30, 0.47, 1.1, seed); glatt = cut(union(grow(zipfel, 0.0104), uneven(k, auf(k, lambda s, y: np.where(y > 0.34, 0.45 * b(s, y) + 0.30, 0.52)), 0.020)), loch); welle = lambda u, w: 0.55 * np.exp(-((u - 1.7 * w) / (1.5 * w)) ** 2) - np.exp(-(u / w) ** 2)  # Rille mit Wulst daneben
+    seiten = {1: [[(0.28, 0.80), (-0.20, 0.72), (-0.55, 0.62), (-0.80, 0.46)], [(0.10, 0.36), (-0.25, 0.42), (-0.58, 0.46), (-0.86, 0.42)], [(0.06, 0.06), (-0.12, 0.10), (-0.28, 0.17), (-0.42, 0.27)]], -1: [[(0.22, 0.74), (-0.25, 0.68), (-0.56, 0.60), (-0.82, 0.45)], [(0.16, 0.26), (-0.20, 0.33), (-0.50, 0.42), (-0.80, 0.42)], [(-0.02, 0.02), (-0.18, 0.07), (-0.30, 0.13), (-0.42, 0.22)]]}
+    def wurf(q):
+        x, t, h = q[:, 0], q[:, 1], q[:, 2]; out = np.zeros(len(q), F); auf_ = stufe(h - kern(t), -0.02, 0.08)
+        for s, linien in seiten.items():
+            for z in linien: a, y = np.array(z[::-1]).T; out += welle(h - np.interp(t, a, y), 0.030) * stufe(t, a[0] - 0.04, a[0] + 0.10) * (1 - stufe(t, a[-1] - 0.16, a[-1])) * (x * s > 0) * (1 - 0.8 * auf_ * (t < -0.55))
+        for o, w in ((-0.560, 0.017), (-0.665, 0.020), (-0.800, 0.022)): out += welle(t + 0.085 * np.clip(np.abs(x) / breite(t), 0, 1) ** 2 - o, w) * auf_ * 0.75
+        return out
+    bahn = lambda q: np.where(q[:, 2] > kern(q[:, 1]), np.abs(q[:, 0]), 9.0); eng = lambda q: np.clip(breite(q[:, 1]) / 0.12, 0.25, 1)
+    tuch = g.form(lambda p: (lambda q: (glatt(q) - 0.030 * wurf(q) + 0.016 * np.exp(-(bahn(q) / 0.013) ** 2)) * 0.75)(lok(p)), stoff)
+    rand = g.form(lambda p: np.maximum(tuch(p) - 0.010, (lambda q: np.maximum(q[:, 2] + 0.010, q[:, 1] - 0.30) * 0.8)(lok(p))), mit(stoff, labs=stoff.labs * [0.68, 1, 1]))
+    faden = g.form(lambda p: (lambda q: np.maximum(np.maximum(tuch(p) - 0.005, np.abs(bahn(q) - 0.036 * eng(q)) - 0.0065), np.maximum(np.abs(((np.interp(q[:, 1], np.append(T, 1.0), np.append(laenge, laenge[-1] + 0.67)) - q[:, 2] * (q[:, 1] > 0)) / 0.062) % 1 - 0.5) * 0.062 - 0.019, q[:, 1] - 0.33)) * 0.8)(lok(p)), FADEN)
+    g.huelle(aussen + lippe + innen, lage=l, oben=False, biegen=lambda p: krumm(spitz(p)), grat=True, nur=[tuch, rand, faden], dichte=1.5)
 
 
 def umhang(f, stoff=VOLK, unten=0.80, zipfel=True, seed=0):
@@ -1011,8 +1025,8 @@ def archer():
     g = f["torso"]; ringe, t = rumpf(f, wams, seed=21); g.form(auflage(t, Flaeche([(-0.055, 1.2), (0.055, 1.2), (0.030, 0.62), (-0.030, 0.62)]), 0.005), LEIN)
     g.form(naht(grow(t, 0.004), [[(x * k, y), (-x * k, y - 0.07)] for y, x in ((1.0, 0.075), (0.92, 0.070), (0.84, 0.065), (0.76, 0.060)) for k in (1, -1)], dick=0.008, stich=None), FADEN)
     g.formen(gurt(t, 0.42, 0.085, vorn=0.292)); beutel(g, (-0.33, 0.33, 0.16), WILDLEDER)
-    rock(g, (0.385, 0.408, 0.298, 0.09), (0.465, 0.404, 0.294, 0.09), (0.466, 0.386, 0.280, 0.08), *BRUST, seed=5); koecher(f, t, GURT); umhang(f, VOLK, 0.866, seed=4)
-    stueck(g, [(1.12, 0.400, 0.300, 0.10, 0, -0.11), (1.20, 0.425, 0.315, 0.10, 0, -0.11), (1.33, 0.425, 0.315, 0.10, 0, -0.11), (1.345, 0.390, 0.280, 0.09, 0, -0.11)], VOLK, unten=False)  # Halsstück der Gugel: unter der Kapuze soll keine Haut hervorschauen, darum ist auch der Kopf unten in Stoff gemalt
+    rock(g, (0.385, 0.408, 0.298, 0.09), (0.465, 0.404, 0.294, 0.09), (0.466, 0.386, 0.280, 0.08), *BRUST, seed=5); koecher(f, t, GURT, x=0.06, kipp=-0.72); umhang(f, VOLK, 0.866, seed=4)
+    stueck(g, [(1.12, 0.400, 0.300, 0.10, 0, -0.11), (1.20, 0.425, 0.315, 0.10, 0, -0.11), (1.40, 0.425, 0.315, 0.10, 0, -0.11), (1.415, 0.390, 0.280, 0.09, 0, -0.11)], VOLK, unten=False)  # Halsstück der Gugel: unter der Kapuze soll keine Haut hervorschauen, darum ist auch der Kopf unten in Stoff gemalt
     kopf = gesicht(f, "hell", "#5b7a3a", "rot", sommer=True, nase=0.95, brauenlage=-0.2, ohren=False, hut=None)
     f["head"].form(strap(kopf, (0, 0, 0), (0, 1, 0), 0.10, 0.012, 0.005), VOLK); frisur_kurz(f, "rot", seed=8, stirn=0.60, kotelett=0.14, bis=0.82)
     kapuze(f, VOLK, seed=6); return f
