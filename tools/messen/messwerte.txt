@@ -448,6 +448,7 @@ Im Stollen 8 / 0, größtes Fenster 36 / 16 % voll. Bei Nacht vor einer Wand 8 /
 Handgemenge am Mittag, drei Gegner und drei eigene Leute bis 3 Blöcke vor den Augen, acht Treffer je Sekunde und dazu der eigene Hieb alle 0,5 s (30.12.2026): Treffer, die
 aufleuchten, vorher alle / jetzt höchstens drei je Sekunde, zwei davon eigene. Große Blitze gezählt 6 / 7: Was bleibt, ist Bewegung dicht vor der Kamera (ein Kopf beim
 Ausfallschritt, Speerspitze und Keule quer durchs Bild), Bild für Bild nachgesehen. Die Zählung trennt das nicht vom Licht
+Mit dem kleinen Stern an jedem Treffer (30.12.2026): 7 am Mittag, 6 bei Nacht, also unverändert. Größter Sprung der mittleren Helligkeit eines Fensters 0,27 / 0,28 statt 0,24 / 0,25
 ## Schwarz nach einer Niederlage, Sichtweite 128: Sekunden, bis es aufzugehen beginnt. Vorher immer im zweiten Bild
 165 Blöcke vom Lager: bei festen 60 Bildern je Sekunde 1,8 und 1,95, dann ist alles gezeichnet (das Land in der Nähe nach 0,7). Auf vollem Rechner mit 20
 bis 30 Bildern je Sekunde 3,0, das ist die Grenze. 60 Blöcke: 0,30. 32 Blöcke: 0,22
