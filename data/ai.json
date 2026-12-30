@@ -247,7 +247,6 @@
 				{ "research": "rocketry", "after": 4800 },
 				{ "train": "rocketeer", "after": 4800 },
 				{ "train": "machine_gunner", "after": 5100 },
-				{ "train": "rocketeer", "count": 2, "after": 6000 },
 				{ "train": "machine_gunner", "count": 2, "after": 6000 },
 				{ "train": "pistoleer", "count": 4 },
 				{ "train": "pistoleer", "count": 8, "after": 3300 },

@@ -445,6 +445,9 @@ Vorführung hinter dem Ladebild (Effects.rehearse) überall 0. Neue Programme be
 ## Flackern nach WCAG 2.3.1, große Blitze je Sekunde, erlaubt sind 3 (Leuchtdichte springt um mindestens 0,1 auf mehr als einem Viertel eines Fensters, das
 ## ein Drittel mal ein Drittel des Bildes misst). Eigenes Maschinengewehr im Dauerfeuer: vorher jeder Schuss ein Licht / jetzt eins je Waffe, das durchbrennt
 Im Stollen 8 / 0, größtes Fenster 36 / 16 % voll. Bei Nacht vor einer Wand 8 / 0. Großkampf bei Nacht 7 / 1
+Handgemenge am Mittag, drei Gegner und drei eigene Leute bis 3 Blöcke vor den Augen, acht Treffer je Sekunde und dazu der eigene Hieb alle 0,5 s (30.12.2026): Treffer, die
+aufleuchten, vorher alle / jetzt höchstens drei je Sekunde, zwei davon eigene. Große Blitze gezählt 6 / 7: Was bleibt, ist Bewegung dicht vor der Kamera (ein Kopf beim
+Ausfallschritt, Speerspitze und Keule quer durchs Bild), Bild für Bild nachgesehen. Die Zählung trennt das nicht vom Licht
 ## Schwarz nach einer Niederlage, Sichtweite 128: Sekunden, bis es aufzugehen beginnt. Vorher immer im zweiten Bild
 165 Blöcke vom Lager: bei festen 60 Bildern je Sekunde 1,8 und 1,95, dann ist alles gezeichnet (das Land in der Nähe nach 0,7). Auf vollem Rechner mit 20
 bis 30 Bildern je Sekunde 3,0, das ist die Grenze. 60 Blöcke: 0,30. 32 Blöcke: 0,22
