@@ -26,6 +26,8 @@ const DAZZLING: float = 10.0  ## näher als so viele Umkreise füllt eine Explos
 const SINKING: float = 0.7  ## so viele Sekunden versinkt ein Haus in seinem Staub
 const WOOD: Dictionary = {"color": "#b3865a", "texture": "log_top"}  ## Splitter eines Hauses sehen aus wie frisches Holz …
 const DUST := Color("#b9aa92")  ## … und das ist sein Staub
+const SPARKS: int = 7  ## so viele helle Splitter fliegen von einem Getroffenen …
+const CHEST: float = 1.15  ## … aus dieser Höhe über seinen Füßen
 
 static var _node: Effects
 
@@ -130,6 +132,7 @@ static func rehearse(units: Dictionary) -> void:
 	_node.get_viewport().get_camera_3d().add_child(figure)
 	figure.position = Vector3(0.0, -1.0, -3.0)
 	figure.strike(Vector3.ZERO)
+	figure.slash()
 	figure.fade(0.5)
 	AbilityRing.spread(figure, figure.global_position, 1.0, Color.WHITE)
 	var fallen := Fallen.new()
@@ -138,10 +141,20 @@ static func rehearse(units: Dictionary) -> void:
 	_node._fallen.append(fallen)
 
 
-## Getroffen: Die Gestalt blitzt auf und zuckt vom Angreifer weg.
+## Getroffen: Die Gestalt hellt kurz auf und zuckt vom Angreifer weg. Auf dessen Seite fliegen helle Splitter und etwas Staub.
 static func hit(figure: Figure, attacker: Node3D) -> void:
-	if _node != null and figure != null:
-		figure.strike(figure.global_position - figure.global_basis.z if attacker == null else attacker.global_position)
+	if _node == null or figure == null:
+		return
+	var from: Vector3 = figure.global_position - figure.global_basis.z if attacker == null else attacker.global_position
+	figure.strike(from)
+	var out: Vector3 = ((from - figure.global_position) * Vector3(1.0, 0.0, 1.0)).normalized()
+	var at: Vector3 = figure.global_position + Vector3.UP * CHEST + out * 0.35
+	if not figure.is_visible_in_tree() or not _node._is_near(at):  # unsichtbar ist die eigene Gestalt in der Ich-Sicht
+		return
+	for i: int in SPARKS:
+		_node._throw(CHIP, at + _any(0.1), out * randf_range(0.4, 1.8) + _any(randf_range(1.6, 3.2)) + Vector3.UP * randf_range(0.6, 1.8),
+			randf_range(0.10, 0.17), randf_range(0.25, 0.4), CHEST, Color(1.0, 0.88, 0.62, 0.6), 0.0, 0.0, 1.0)
+	_node._throw(PUFF, at + out * 0.1, out * 0.7 + _any(0.4), 0.8, 0.4, 0.55, _shade(DUST, 0.08), 0.0, figure.global_position.y)
 
 
 ## Besiegt: Die Einheit ist sofort weg, ihre Gestalt fällt um, bleibt einen Augenblick liegen und verblasst.
@@ -375,11 +388,13 @@ func _splinter(block: Dictionary, at: Vector3, speed: Vector3, size: float, life
 ## Schickt ein Teilchen los; was die Zahlen bedeuten, lesen die beiden Shader genau so wieder heraus. size in Blöcken, life in Sekunden.
 ## last: beim Splitter, wie viele Blöcke tiefer er liegen bleibt, bei der Wolke ihre Deckkraft. color.a: 0 = matt, ab 1 = glüht.
 ## more: beim Splitter der Platz seines Bildes (BlockLibrary.any_side), bei der Wolke die Höhe des Bodens, zu dem hin sie ausläuft.
-func _throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0, more: float = 0.0) -> void:
+## slim: 0 = Würfel, 1 = Span, viermal so lang wie dick.
+func _throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0, more: float = 0.0,
+		slim: float = 0.0) -> void:
 	var i: int = _next[kind]
 	_next[kind] = (i + 1) % MOST[kind]
 	# Die Startzeit steht hier und nicht unten: Auf PCs ohne Vulkan merkt sich Godot die Zahlen dort nur grob, nach einer halben Stunde auf 1 bis 2 Sekunden
-	_pools[kind].set_instance_transform(i, Transform3D(Vector3(size, more, 0.0), Vector3(0.0, life, _now + delay), Vector3(0.0, 0.0, maxf(last, 0.01)), at))
+	_pools[kind].set_instance_transform(i, Transform3D(Vector3(size, more, slim), Vector3(0.0, life, _now + delay), Vector3(0.0, 0.0, maxf(last, 0.01)), at))
 	_pools[kind].set_instance_color(i, color.srgb_to_linear())
 	_pools[kind].set_instance_custom_data(i, Color(speed.x, speed.y, speed.z))
 	_until[kind] = maxf(_until[kind], _now + delay + life)

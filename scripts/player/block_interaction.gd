@@ -186,6 +186,8 @@ func _process(delta: float) -> void:
 			_player.swing()
 			var strength: float = attack_strength(_charge, pause, attack_min_strength)
 			foe.call("take_damage", _stat("damage", attack_damage), _player, strength)
+			if held.has("model"):
+				_player.slash()
 			_player.abilities.gain(_stat("energy_on_hit", 0.0) * strength)
 			_charge = 0.0
 			_show_charge(pause)

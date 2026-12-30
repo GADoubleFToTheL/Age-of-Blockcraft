@@ -463,6 +463,8 @@ func _physics_process(delta: float) -> void:
 						if _ranged.is_empty():
 							Sounds.at(String(_data.get("strike", "strike")), eye)
 							_foe.call("take_damage", _stat("damage", _damage), self)
+							if _figure != null:
+								_figure.slash()
 						else:
 							Arrow.shoot(get_parent(), eye, _foe, _stat("damage", _damage), _ranged, self, _world)
 							if _figure != null:

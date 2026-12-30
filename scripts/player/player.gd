@@ -706,9 +706,23 @@ func swing() -> void:
 
 ## Der Hieb von 0 (Ruhe) bis 1 (ganz vorn).
 func _swing_to(part: float) -> void:
-	_hand.transform = Transform3D(Basis.IDENTITY, HELD_POSITION).interpolate_with(
-		Transform3D(Basis.from_euler(SWING_TURN * PI / 180.0), HELD_POSITION + SWING_MOVE), part)
+	_hand.transform = _swung(part)
 	_place_arm()
+
+
+static func _swung(part: float) -> Transform3D:
+	return Transform3D(Basis.IDENTITY, HELD_POSITION).interpolate_with(
+		Transform3D(Basis.from_euler(SWING_TURN * PI / 180.0), HELD_POSITION + SWING_MOVE), part)
+
+
+## Der Hieb mit Werkzeug oder Waffe trifft jemanden: Die Klinge zieht einen hellen Bogen nach, in der Ich-Sicht oder an der Figur.
+func slash() -> void:
+	var way: Array[Transform3D] = []
+	for i: int in 9:
+		way.append((_swung(1.0) * _held.transform).affine_inverse() * _swung(1.0 - i / 8.0) * _held.transform)
+	SwingArc.trail(_held, way, true)
+	if _figure != null:
+		_figure.slash()
 
 
 ## Ein Schuss: Die Hand ruckt zurück, und Schusswaffen (size über 0, der Bogen nicht) zeigen Mündungsfeuer, in der Ich-Sicht oder an der Figur.

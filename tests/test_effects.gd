@@ -352,6 +352,42 @@ func test_a_house_splinters_where_it_was_hit() -> void:
 	assert_array(_effects._next).is_equal([3, 1] as Array[int])
 
 
+## Ein Treffer hellt nur auf und übermalt nicht. Splitter und Staub fliegen auf der Seite des Angreifers, von einer unsichtbaren Gestalt keine.
+func test_a_hit_brightens_and_throws_sparks() -> void:
+	_camera(Vector3(0, 2, 8))
+	assert_int(Figure.white.blend_mode).is_equal(BaseMaterial3D.BLEND_MODE_ADD)
+	assert_float(Figure.white.albedo_color.a).is_less_equal(0.3)
+	var figure: Figure = _figure()
+	Effects.hit(figure, _figure(Vector3(0.0, 0.0, 2.0)))
+	assert_array(_effects._next).is_equal([Effects.SPARKS, 1] as Array[int])
+	figure.hide()
+	Effects.hit(figure, null)
+	assert_array(_effects._next).is_equal([Effects.SPARKS, 1] as Array[int])
+
+
+## Wer mit der Klinge trifft, zieht kurz einen hellen Bogen nach, egal wie schnell er schlägt höchstens dreimal in der Sekunde. Die leere Hand zieht keinen.
+func test_a_blade_that_hits_leaves_an_arc() -> void:
+	var figure: Figure = _figure()
+	var arcs: Callable = func() -> Array[Node]: return figure.find_children("*", "SwingArc", true, false)
+	figure.slash()
+	assert_array(arcs.call()).is_empty()
+	figure.hold("iron_sword", false)
+	figure.slash()
+	figure.slash()
+	assert_int(arcs.call().size()).is_equal(1)
+	var arc: SwingArc = arcs.call()[0]
+	figure.strike(Vector3.BACK)
+	assert_object(arc.material_overlay).is_null()  # sonst leuchtete die ganze Fläche mit auf
+	arc._process(SwingArc.SECONDS / 2.0)
+	assert_bool(arc.visible).is_true()
+	arc._process(SwingArc.SECONDS / 2.0)
+	assert_bool(arc.visible).is_false()
+	figure.slash()
+	assert_int(arcs.call().size()).is_equal(1)
+	arc._process(Figure.FLASH_PAUSE)
+	assert_bool(arc.is_queued_for_deletion()).is_true()
+
+
 ## Ein Krater nimmt bis zu 65 Blöcke auf einmal weg. Es entsteht trotzdem kein Knoten und kein Teilchen mehr, als es geben darf.
 func test_splinters_and_dust_come_from_one_fixed_store() -> void:
 	_camera(Vector3(0, 2, 8))
@@ -437,9 +473,10 @@ func test_explosions_do_not_flicker() -> void:
 class Watched extends Effects:
 	var glow: Array[float] = []
 
-	func _throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0, more: float = 0.0) -> void:
+	func _throw(kind: int, at: Vector3, speed: Vector3, size: float, life: float, last: float, color: Color, delay: float = 0.0, more: float = 0.0,
+			slim: float = 0.0) -> void:
 		glow.append(color.a)
-		super(kind, at, speed, size, life, last, color, delay, more)
+		super(kind, at, speed, size, life, last, color, delay, more, slim)
 
 
 ## Nahe Explosionen dicht nacheinander: Nur die erste leuchtet, die nächste raucht bloß. Weit weg füllt keine genug vom Bild, dort leuchtet jede.
