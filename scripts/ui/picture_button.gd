@@ -53,6 +53,17 @@ func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: 
 	_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 4)
 
 
+## Zum Wählen auch mit den Pfeiltasten: show(true), sobald die Maus darauf zeigt oder sie gewählt ist, danach show(false).
+func explain(show: Callable) -> void:
+	focus_mode = Control.FOCUS_ALL
+	for entered: Signal in [mouse_entered, focus_entered]:
+		entered.connect(show.bind(true))
+	mouse_exited.connect(show.bind(false))
+	focus_exited.connect(func() -> void:
+		if not is_hovered():  # nach einem Klick nimmt die Maus die Auswahl weg, zeigt aber weiter darauf
+			show.call(false))
+
+
 ## Ein Klick auf etwas, das gerade nicht geht, klopft wie überall im Spiel. Fertiges bleibt still.
 func _gui_input(event: InputEvent) -> void:
 	if disabled and theme_type_variation != &"DoneTile" and event.is_action_pressed("inventory_select"):

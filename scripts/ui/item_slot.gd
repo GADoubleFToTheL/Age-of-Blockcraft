@@ -74,15 +74,14 @@ func choosable(corner: int = 6) -> void:
 	_ring.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ring.visible = false
 	add_child(_ring)
-	mouse_entered.connect(_show_ring.bind(true))
-	mouse_exited.connect(_show_ring.bind(false))
-	focus_entered.connect(_show_ring.bind(true))
-	focus_exited.connect(_show_ring.bind(false))
+	for moved: Signal in [mouse_entered, mouse_exited, focus_entered, focus_exited]:
+		moved.connect(_show_ring)
 
 
-func _show_ring(on: bool) -> void:
-	_ring.visible = on or has_focus()
-	_ring.modulate = WindowFrame.GOLD if has_focus() else WindowFrame.TEXT
+## Golden, wenn es mit den Pfeiltasten gewählt ist (true: ein Klick zählt nicht), hell unter der Maus.
+func _show_ring() -> void:
+	_ring.visible = has_focus(true) or get_global_rect().has_point(get_global_mouse_position())
+	_ring.modulate = WindowFrame.GOLD if has_focus(true) else WindowFrame.TEXT
 
 
 func show_slot(slot: Dictionary, items: Dictionary, enchantments: Dictionary = {}) -> void:

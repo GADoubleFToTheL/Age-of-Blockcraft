@@ -3855,6 +3855,11 @@ msgstr "Craft"
 msgid "Verzaubern"
 msgstr "Enchant"
 
+#. Knopf
+#. scripts/ui/train_window.gd: _init
+msgid "Ausbilden"
+msgstr "Train"
+
 #. Wort
 #. scripts/ui/train_window.gd: setup
 msgid "Ja, abreißen"
@@ -3879,11 +3884,6 @@ msgstr " · 1 more waiting"
 #. scripts/ui/train_window.gd: queue_text
 msgid " · %d weitere warten"
 msgstr " · %d more waiting"
-
-#. Satz
-#. scripts/ui/train_window.gd: open
-msgid "Esc: zurück zur Karte"
-msgstr "Esc: back to the map"
 
 #. Wort
 #. scripts/ui/train_window.gd: _on_demolish
@@ -3924,6 +3924,16 @@ msgstr "Repairs cost %s. Free villagers take care of them."
 #. scripts/ui/train_window.gd: _repair_text
 msgid "nichts"
 msgstr "nothing"
+
+#. Satz
+#. scripts/ui/train_window.gd: _refresh
+msgid "{release_mouse}: zurück zur Karte"
+msgstr "{release_mouse}: back to the map"
+
+#. Satz
+#. scripts/ui/train_window.gd: _refresh
+msgid "{interact} oder {release_mouse}: schließen"
+msgstr "{interact} or {release_mouse}: close"
 
 #. Satz
 #. scripts/ui/train_window.gd: _refresh
@@ -5502,7 +5512,6 @@ msgstr "Convert All"
 
 #. Satz
 #. scripts/ui/convert_window.gd: open
-#. scripts/ui/train_window.gd: open
 msgid "{interact} oder Esc: schließen"
 msgstr "{interact} or Esc: close"
 

@@ -294,15 +294,11 @@ func _add_recipe(page: GridContainer, recipe_id: String, of: int) -> void:
 	if large:
 		tile.title.theme_type_variation = &"ColumnLabel"
 	tile.toggle_mode = true
-	tile.focus_mode = Control.FOCUS_ALL
+	tile.explain(func(on: bool) -> void: _point_at(recipe_id if on else ""))
 	tile.pressed.connect(choose.bind(recipe_id))
 	tile.gui_input.connect(func(event: InputEvent) -> void:
 		if event is InputEventMouseButton and (event as InputEventMouseButton).double_click:  # der zweite Druck nähme die Wahl gleich wieder weg
 			tile.accept_event())
-	for entered: Signal in [tile.mouse_entered, tile.focus_entered]:
-		entered.connect(_point_at.bind(recipe_id))
-	for left: Signal in [tile.mouse_exited, tile.focus_exited]:
-		left.connect(_point_at.bind(""))
 	page.add_child(tile)
 	_tiles[recipe_id] = tile
 
@@ -347,7 +343,8 @@ func _drop(at: Vector2) -> void:
 func _process(_delta: float) -> void:
 	if _hand != null and _hand.visible:
 		var chosen := get_viewport().gui_get_focus_owner() as ItemSlot
-		_hand.position = get_local_mouse_position() - ItemSlot.SLOT_SIZE / 2.0 if chosen == null else chosen.global_position - global_position + Vector2(14, -18)
+		_hand.position = chosen.global_position - global_position + Vector2(14, -18) if chosen != null and chosen.has_focus(true) \
+			else get_local_mouse_position() - ItemSlot.SLOT_SIZE / 2.0
 
 
 ## Nur solange man es sieht: Beim Abbauen ändert sich das Inventar oft, und es sind über sechzig Felder.
