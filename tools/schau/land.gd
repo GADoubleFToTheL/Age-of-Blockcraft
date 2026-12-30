@@ -23,7 +23,7 @@ class Driver extends "res://_schau/helfer.gd":
 		RenderingServer.directional_shadow_atlas_set_size(4096, true)
 		var daylight := Daylight.new(); add_child(daylight); daylight.setup(GameData.load_json(GameData.DAYLIGHT_PATH), sun, we.environment, 0.35)
 		RenderingServer.global_shader_parameter_set("sky_map_corner", Vector2(1e6, 1e6))
-		var cam := Camera3D.new(); cam.fov = 80.0 if _env("FOV", "") == "" else float(_env("FOV", "")); cam.far = 600.0; add_child(cam); cam.current = true
+		var cam := Camera3D.new(); cam.fov = 70.0 if _env("FOV", "") == "" else float(_env("FOV", "")); cam.far = 600.0; add_child(cam); cam.current = true
 		print("* bereit nach %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
 		for entry: String in _env("ORTE", "wiese,-144,-160,120,-8").split(" "):
 			var part: PackedStringArray = entry.split(","); var x: int = int(part[1]); var z: int = int(part[2])

@@ -73,10 +73,10 @@ class Driver extends "res://_schau/helfer.gd":
 		_wear("gatherer")
 		if _wants("weit"):
 			var images: Array = []
-			for fov: float in [60.0, 90.0]:
+			for fov: float in [60.0, 70.0, 80.0, 90.0]:
 				Options.set_value("display", "fov", fov); await _f(2)
 				for id: String in HELD: await _take(id); images.append(_photo())
-			Options.set_value("display", "fov", 80.0); _sheet("weit", images, HELD.size(), 0.42)
+			Options.set_value("display", "fov", 70.0); _sheet("weit", images, HELD.size(), 0.42)
 		if _wants("gehen"):
 			await _take("iron_pickaxe"); var images: Array = await _film(range(40, 112, 6), func() -> void: Input.action_press("move_forward"))
 			Input.action_release("move_forward"); _sheet("gehen", images, 4); await _stand(here)

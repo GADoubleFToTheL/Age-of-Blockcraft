@@ -464,7 +464,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Entfernung bis zu einem getroffenen Block: `VoxelRaycastResult.distance`. Der Abstand zu `position` misst bis zur Ecke des Blocks, bis zu 1,7 daneben:
   Ein Klick auf den Fuß einer Wand träfe dann den Boden davor.
 - Das Spiel startet im Vollbild (`window/size/mode` in `project.godot`), die Werkzeuge starten es mit `--windowed`.
-- Das Blickfeld ist einstellbar. Was der Spieler in der Hand hält, hängt an `HandLens` vor der Kamera: Es streckt sich so, dass die Hand bei jedem
+- Das Blickfeld ist einstellbar, vorgegeben sind 70 Grad von oben nach unten (`"fov"` in `data/settings.json`), auf einem Breitbild rund 102 von links nach rechts. Was der Spieler in der Hand hält, hängt an `HandLens` vor der Kamera: Es streckt sich so, dass die Hand bei jedem
   Blickfeld gleich aussieht. Neues in der Ich-Sicht gehört auch dorthin.
 - Die Hand der Ich-Sicht ist der rechte Arm der eigenen Figur (`Figure.copy_hand`), die Haltung je Art steht als `GRIPS` in `player.gd`: Eine neue
   Klasse hat ihre Hand von selbst. Beim Gehen, Springen und Landen bewegt sich nur `Sway`, nie die Kamera.

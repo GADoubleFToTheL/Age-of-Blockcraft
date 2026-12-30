@@ -87,7 +87,7 @@ func test_a_damaged_file_loses_only_what_is_damaged() -> void:
 		"musi&%\nmaster=2.0\n[mouse]\nsensitivity=nan\ninvert=true\n[graphics]\npreset=5\nshadows=[\nview_distance=160\n[keys]\njump=\"Strg+x=y\"")
 	for again: bool in [false, true]:
 		var settings: Dictionary = await _restart()
-		assert_float(settings["display"]["fov"]).is_equal(80.0 if not again else 65.0)
+		assert_float(settings["display"]["fov"]).is_equal(70.0 if not again else 65.0)
 		assert_float(settings["display"]["ui_scale"]).is_equal(1.0)
 		assert_bool(settings["display"]["fullscreen"]).is_true()
 		assert_float(settings["sound"]["effects"]).is_equal(0.4)
