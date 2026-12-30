@@ -166,17 +166,21 @@ func show_help(text: String, leave: String = "") -> void:
 	_foot_row.show()
 
 
-## Eine Frage, die sich nicht zurücknehmen lässt: ganz rechts in Blau die sichere Antwort no, sie tut dasselbe wie Esc, mit Abstand links
-## davon in Rot yes. Ergebnis: der Knopf für yes.
-func ask(yes: String, no: String, help: String = "{release_mouse}: zurück") -> Button:
+## Eine Frage, die sich nicht zurücknehmen lässt: ganz rechts in Blau die sichere Antwort no, direkt davor die Taste, die dasselbe tut (Esc),
+## und mit Abstand links davon in Rot yes. Ergebnis: der Knopf für yes.
+func ask(yes: String, no: String) -> Button:
 	back.theme_type_variation = &"BlueButton"
-	show_help(help, no)
+	show_help("", no)
 	var button := Button.new()
 	button.text = yes
 	button.theme_type_variation = &"DangerButton"
 	button.custom_minimum_size.x = BACK
 	actions.add_child(button)
 	keep_apart(actions)
+	var key := KeyText.new()
+	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	actions.add_child(key)
+	key.say("{release_mouse}")
 	return button
 
 

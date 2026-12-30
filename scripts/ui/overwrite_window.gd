@@ -58,20 +58,21 @@ func _build(header: Dictionary, leaving: bool, again: bool) -> void:
 		_add_line(box, "Auf einen Platz passen nur zwei Spiele. Überschreibst du, verschwindet aus deiner Liste:") \
 			.add_theme_color_override("font_color", WindowFrame.MISSING)
 		_add_line(box, displaced).add_theme_font_size_override("font_size", 14)
-	var yes: Button = _frame.ask("Überschreiben", "Weiterspielen", "{release_mouse}: weiterspielen")
+	var yes: Button = _frame.ask("Überschreiben", "Weiterspielen")
 	yes.pressed.connect(answered.emit.bind("overwrite"))
 	var skip := Button.new()
 	skip.text = "Ohne Speichern gehen" if leaving else "Nicht speichern"
 	skip.pressed.connect(answered.emit.bind("skip"))
 	_frame.actions.add_child(skip)
+	_frame.actions.move_child(skip, -2)  # vor die Taste: Sie gehört zu „Weiterspielen“
 	_buttons = [yes, skip, _frame.back]
 	for button: Button in _buttons:
 		button.disabled = true
-	_frame.foot.modulate.a = 0.4
+	_frame.actions.get_child(-1).modulate.a = 0.4
 
 
 func _unlock() -> void:
-	_frame.foot.modulate.a = 1.0
+	_frame.actions.get_child(-1).modulate.a = 1.0
 	for button: Button in _buttons:
 		button.disabled = false
 

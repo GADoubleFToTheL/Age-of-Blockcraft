@@ -530,7 +530,7 @@ func _show_delete(slot: int) -> void:
 	_open_page(GameData.say("Platz %d löschen?") % slot, _came_from)
 	_add_card(slot, QUESTION_WIDTH)
 	_add_line("Danach ist der Platz leer.").theme_type_variation = &"ColumnLabel"
-	_add_line("Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen, das Spiel zeigt sie nur nicht mehr.", WindowFrame.QUIET)
+	_add_line("Eine Sicherung bleibt im Spielstand-Ordner.", WindowFrame.QUIET)
 	_panel.ask("Ja, löschen", "Nein, behalten").pressed.connect(_delete.bind(slot, _headers(slot)))
 	_focus_first(_page)
 

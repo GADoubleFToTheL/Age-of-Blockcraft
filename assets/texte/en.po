@@ -638,8 +638,8 @@ msgstr "This will empty the slot."
 
 #. Satz
 #. scripts/ui/main_menu.gd: _show_delete
-msgid "Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen, das Spiel zeigt sie nur nicht mehr."
-msgstr "Just in case, the files stay in your saved games folder, but the game won’t show them anymore."
+msgid "Eine Sicherung bleibt im Spielstand-Ordner."
+msgstr "A backup stays in your saved games folder."
 
 #. Wort
 #. scripts/ui/main_menu.gd: _show_delete
@@ -777,12 +777,6 @@ msgstr "A slot only holds two games. Overwriting will remove this from your list
 msgid "Überschreiben"
 msgstr "Overwrite"
 
-#. Knopf
-#. scripts/ui/overwrite_window.gd: _build
-#. scripts/ui/pause_menu.gd: _show_saving
-msgid "{release_mouse}: weiterspielen"
-msgstr "{release_mouse}: keep playing"
-
 #. Wort
 #. scripts/ui/overwrite_window.gd: _build
 msgid "Ohne Speichern gehen"
@@ -812,6 +806,11 @@ msgstr "Save and Quit"
 #. scripts/ui/pause_menu.gd: _show_saving
 msgid "Welt %d"
 msgstr "World %d"
+
+#. Wort
+#. scripts/ui/pause_menu.gd: _show_saving
+msgid "{release_mouse}: weiterspielen"
+msgstr "{release_mouse}: keep playing"
 
 #. Satz
 #. scripts/ui/pause_menu.gd: _show_saving
@@ -1166,8 +1165,8 @@ msgstr "Close"
 
 #. Wort
 #. scripts/ui/window_frame.gd: ask
-msgid "{release_mouse}: zurück"
-msgstr "{release_mouse}: back"
+msgid "{release_mouse}"
+msgstr "{release_mouse}"
 
 #. Satz
 #. scripts/world/benchmark.gd: _ready
@@ -4196,6 +4195,11 @@ msgid "noch einmal klicken"
 msgstr "click again"
 
 #. Wort
+#. scripts/ui/research_tree.gd: _refresh_advance
+msgid "Erst %s"
+msgstr "%s first"
+
+#. Wort
 #. scripts/ui/research_tree.gd: _describe
 msgid "Alles erforscht"
 msgstr "Everything researched"
@@ -6093,6 +6097,11 @@ msgstr "First put everything into the grid where it’s shown faded"
 #. scripts/ui/inventory_window.gd: choose
 msgid "Kein Platz im Inventar für das, was noch im Raster liegt"
 msgstr "No room in your inventory for what’s still in the grid"
+
+#. Wort
+#. scripts/ui/inventory_window.gd: _build_bench
+msgid "alle neun Mulden"
+msgstr "all nine hollows"
 
 #. Satz
 #. scripts/ui/inventory_window.gd: _refresh
