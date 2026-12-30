@@ -166,6 +166,8 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   über der Figur (`map_energy`, `map_range`). Was man in der Hand hält, liegt auf einer eigenen Ebene (`HAND_LAYER`) und bekommt weniger davon, sonst wäre
   es nachts heller als am Tag. Was ein Drehbuch mit `_tool` an `WorldAccess` vorbei gräbt, sieht `SkyMap` nicht: Dort bleibt es hell.
   Das Gelände wirft seine Schatten von beiden Seiten (`cast_shadow` in `world.gd`), sonst scheint die tiefe Abendsonne durch Stollenwände, die man nur von hinten sieht.
+  Zwei Werte gehören zusammen: die Weichzeichnung (`soft_shadow_filter_quality` 3 in `project.godot`, darunter liegt ein Punktmuster auf Gesichtern) und der Abstand
+  (`shadow_bias` 0.05 in `world.tscn`; mehr, und der Schatten einer Hutkrempe beginnt erst auf der Nase, weniger, und Hänge bekommen bei tiefer Sonne Streifen).
   Reicht ihr Strahl im Fels bis an den Rand der gezeichneten Welt, verdeckt sie dort nichts mehr. `Daylight._apply` blendet sie für die Figur dann ganz aus (`in_rock`).
 - **Land von oben:** `LandPicture` (`land_picture.gd`) malt ein Bild mit einem Punkt je Blocksäule: rot = hier liegt ein See, grün = Höhe des obersten
   Blocks. Das rechnet ein eigener Faden, immer wenn die Kamera 32 Säulen weiter ist. `assets/land.gdshaderinc` macht daraus zusammen mit `SkyMap` die
@@ -561,7 +563,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   Blickfeld gleich aussieht. Neues in der Ich-Sicht gehört auch dorthin.
 - Die Hand der Ich-Sicht ist der rechte Arm der eigenen Figur, eigens dicht gemalt (`assets/units/arms/<Modell>.glb`, `Figure.copy_hand`), die Haltung je Art steht als `GRIPS` in `player.gd`. Ein Schwert ruht dazu tiefer und weiter rechts (`SWORD_MOVE`, `SWORD_TURN`), sonst steht die Klinge vor dem Ziel. Eine neue
   Klasse hat ihre Hand von selbst: Gibt es für ihr Modell keinen eigenen Arm, nimmt das Spiel den der Figur. Beim Gehen, Springen und Landen bewegt sich nur `Sway`, nie die Kamera.
-- Sprung und Fall sind zwei Haltungen aus `Figure.POSES`, keine Bewegungen aus dem Modell. Ein neues Modell braucht dafür dieselben sechs Glieder.
+- Sprung, Fall und die Kampfhaltung zwischen zwei Schlägen (`"guard"`) sind Haltungen aus `Figure.POSES`, keine Bewegungen aus dem Modell. Ein neues Modell braucht dafür dieselben sechs Glieder.
 - Kanten glättet SMAA (`"smooth"` bei `"graphics"` in `data/settings.json`): ein Filter über das fertige Bild der Welt, Schrift und Fenster bleiben
   unberührt. Kein MSAA in der Welt, es zeichnet helle Linien an Blockkanten (gemessen: rund 200 zu helle Bildpunkte je Bild, bei SMAA keiner).
 - `PATCH=<ordner>` bei `schauen.sh` probiert andere Bilder oder Daten aus, ohne das Projekt zu ändern.
