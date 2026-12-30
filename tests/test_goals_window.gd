@@ -247,6 +247,21 @@ func test_every_goal_fits_its_shelf(language: String, _test_parameters := [["de"
 		assert_vector(page._frame.size).is_equal(ResearchTree.WINDOW)
 
 
+## Bei einem Angriff hängt das rote Tuch über der Mitte jeder Seite. Den Balken im Kopf verdeckt es nicht, auch nicht mit den breitesten Zahlen.
+func test_the_raid_cloth_does_not_cover_the_bar(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+	Pseudo.speak(language)
+	before_test()
+	for id: String in _goals:
+		_village.research.reached[id] = true
+	var page: GoalsWindow = _open()
+	var cloth: WarningCloth = auto_free(WarningCloth.new(load("res://assets/ui/raid.png")))
+	cloth.theme = WindowFrame.look()
+	add_child(cloth)
+	cloth.say(GameData.say("Angriff! %d %s") % [28, GameData.say("Soldaten")], "188 " + GameData.say("Blöcke"))
+	await await_idle_frame()
+	assert_float(page._bar.get_global_rect().position.x - page._frame.get_global_rect().get_center().x).is_greater(cloth.get_combined_minimum_size().x / 2.0 + 8.0)
+
+
 ## Höchstens so viele Zeilen, und kein Wort ist breiter als sein Platz.
 func _check_text(line: Label, most: int) -> void:
 	assert_int(line.get_line_count()).override_failure_message("„%s“ braucht %d Zeilen" % [line.text, line.get_line_count()]).is_less_equal(most)
