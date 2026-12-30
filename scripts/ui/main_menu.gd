@@ -543,6 +543,7 @@ func _show_credits() -> void:
 	text.add_child(end)
 	end.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 	end.offset_top = -36.0
+	end.offset_bottom = 2.0  # über den Rand hinaus, sonst bleibt bei 1920 darunter eine helle Bildzeile frei
 	end.offset_right = -14.0  # neben dem Rollbalken
 	_focus_first(_page)
 
