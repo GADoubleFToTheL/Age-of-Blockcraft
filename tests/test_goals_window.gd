@@ -120,6 +120,13 @@ func test_pointing_and_arrows_explain_a_goal() -> void:
 		assert_str(page._explain.title.text).is_equal(step[1])
 
 
+## Die Auswahl der Pfeiltasten läuft außen um die goldene Tafel: Deren Bild liegt über dem Knopf und verdeckte sie sonst.
+func test_the_frame_of_the_arrow_keys_shows_around_the_card() -> void:
+	for card: GoalsWindow.Place in _open()._cards.values():
+		var frame: StyleBoxFlat = card.get_theme_stylebox("focus")
+		assert_float(frame.expand_margin_top).is_greater_equal(float(frame.border_width_top))
+
+
 ## Ohne Gegner fehlen Angriff, Anführer und besiegte Gegner. Sonst wären dort nie alle Ziele zu schaffen.
 func test_a_peaceful_world_has_no_goals_against_an_enemy() -> void:
 	var hostile: Array = _goals.keys().filter(func(id: String) -> bool: return _goals[id].get("enemy", false))

@@ -251,7 +251,7 @@ class Place extends Button:
 
 
 	func _init(place_size: Vector2, golden: bool) -> void:
-		theme_type_variation = &"GoalPlace"
+		theme_type_variation = &"GoalCard" if golden else &"GoalPlace"
 		mouse_default_cursor_shape = Control.CURSOR_ARROW
 		size = place_size
 		_foot = Vector2(53, 90) if golden else Vector2(place_size.x / 2.0, 54)
