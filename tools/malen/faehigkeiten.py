@@ -5,7 +5,7 @@ Feste Dinge sind Modelle (ding), Feuer, Wind und Schall sind flach gemalte Zunge
 """
 from werkstoffe import *
 from werkstoffe import _vec3
-import werkzeug
+import oberflaeche, werkzeug
 
 GR, AA = 256, 3  # Bildgröße und Unterteilung; Vorschau setzt 128 und 1
 WERTE = dict(kante=0.32, schaerfe=0.25, kontrast=0.10)  # gemeinsame Entwicklung, für alle Bilder gleich
@@ -602,7 +602,97 @@ def cloudburst():
     return fertig("cloudburst", "schuetze", "#c9b0ff", (*streif(regen, ["#4f9ab4", "#9fd8ea", "#e8fbff"]), 0.012), ding([*teile, (move(wolke, (0, 0.06, 0.34)), grau)], 0.92, yaw=0, pitch=0))
 
 
-ALLE = ["fireball", "frost_ring", "fire_chunk", "molten_rock", "wildfire", "fire_lance", "deep_frost", "great_impact", "healing_ring", "blessing", "great_healing", "long_blessing", "wide_ring", "burning_light", "steady_blessing", "new_dawn", "storm_run", "whirl", "horn_call", "light_legs", "wide_whirl", "far_call", "work_rush", "blast_charge", "all_hands", "second_shift", "foreman", "big_charge", "overtime", "dodge", "arrow_fan", "arrow_rain", "wind_runner", "dense_fan", "cloudburst"]
+# --- Verbesserungen, die einen Gegenstand oder die Energie betreffen: sein Bild auf dem Feld der Klasse, dazu ein Zeichen, was sich ändert ---------
+
+def aus(name, fuelle=0.84, mitte=(0, 0), hell=1.0):
+    """Ein fertiges Bild aus assets/ als Schicht: Sein Motiv füllt fuelle des Felds und sitzt um mitte (-1..1). hell: für dunkles Eisen auf dunklem Feld."""
+    q = Image.open(os.path.join(ZIEL, name + ".png")).convert("RGBA"); q = q.crop(q.getchannel("A").point(lambda a: 255 * (a > 60)).getbbox()); k = fuelle * GR / max(q.size); q = q.resize([max(1, round(s * k)) for s in q.size], Image.LANCZOS)
+    t = Image.new("RGBA", (GR, GR)); t.paste(q, (round(GR / 2 * (1 + mitte[0]) - q.width / 2), round(GR / 2 * (1 - mitte[1]) - q.height / 2))); a = np.asarray(t, float) / 255; return np.clip(to_linear(a[..., :3]) * hell, 0, 1), a[..., 3]
+
+
+def glanz(*orte, farben=("#ffc84a", "#fff0b0", "#ffffff")):
+    """Glanzlichter mit vier Spitzen: (x, y, Größe)."""
+    return streif([l for x, y, g in orte for l in ([(x - g, y, 0.003), (x, y, g * 0.20), (x + g, y, 0.003)], [(x, y - g * 1.3, 0.003), (x, y, g * 0.20), (x, y + g * 1.3, 0.003)])], list(farben))
+
+
+def mehr(ort, gross=0.30):
+    """Ein kleines goldenes Plus."""
+    return ding([(union(box((0, 0, 0), (1.0, 0.34, 0.30), 0.10), box((0, 0, 0), (0.34, 1.0, 0.30), 0.10)), LICHTGOLD)], gross, ort, yaw=-14, pitch=10)
+
+
+def hot_ovens(): return fertig("hot_ovens", "magier", "#ff8a2b", aus("icons/buildings/smelter", 0.88, (-0.02, -0.04), 1.5), funken([(0.42, 0.80, 0.040), (0.66, 0.52, 0.030), (0.18, 0.88, 0.026)], 262))
+
+
+def wide_mind():
+    """Eine Kristallkugel, in der der Blitz steht: mehr Platz für Energie."""
+    glas = Material(["#1a0f52", "#3a2a9c", "#6a5ad8", "#a9a4f6", "#f2f0ff"], gloss=0.9, tight=40, edge=1.0, dirt=0.2, glow=0.10); fuss = turn(lathe([(0.0, 0.10), (0.44, 0.10), (0.52, 0.02), (0.60, -0.16), (0.66, -0.26), (0.0, -0.26)])); g = np.linspace(-0.5, 0.5, 24)
+    licht = [(np.cos(a) * 0.60, np.sin(a) * 0.60 + 0.12, 0.045 * np.cos(np.pi * t)) for t, a in zip(g, np.radians(np.linspace(108, 162, 24)))]
+    return fertig("wide_mind", "magier", "#8fb4ff", ding([(move(ball((0, 0, 0), 0.84), (0, 0.14, 0)), glas), (move(fuss, (0, -0.74, 0)), GOLD)], 0.92, (0, 0), yaw=-10, pitch=8), ding(oberflaeche.blitz(), 0.58, (0, 0.14), yaw=-10, pitch=8), streif([licht], ["#a9a4f6", "#e8e6ff", "#ffffff"]))
+
+
+def inner_calm():
+    """Der Blitz ruht zwischen zwei Blättern."""
+    b = laub(0.62); return fertig("inner_calm", "heiler", "#9fd8ff", ding(oberflaeche.blitz(), 0.72, (0, 0.16), yaw=-10, pitch=8), ding([(union(setzen(b, (-0.02, 0, 0), 62, 1.0, -14, -8), setzen(b, (0.02, 0, 0.04), -60, 0.96, 14, -8)), BLATT)], 0.82, (0, -0.60), yaw=-6, pitch=6))
+
+
+def tough_heart(): return fertig("tough_heart", "heiler", "#ff9a8a", ding(oberflaeche.herz(), 0.80, (-0.06, 0.04), yaw=-10, pitch=8), mehr((0.60, -0.58)))
+
+
+def strong_arms():
+    """Die Axt schlägt ein: kurze Striche springen von der Schneide weg."""
+    o = np.array((-0.02, 0.26)); schlag = [[(*(o + r0 * np.array((np.cos(a), np.sin(a)))), 0.004), (*(o + (r0 + l) * np.array((np.cos(a), np.sin(a)))), 0.045)] for a, r0, l in ((np.radians(w), 0.50, l) for w, l in ((112, 0.17), (137, 0.24), (162, 0.27), (187, 0.24), (212, 0.17)))]
+    return fertig("strong_arms", "krieger", "#ffb08a", aus("items/stone_axe", 0.80, (0.12, -0.08), 1.3), streif(schlag, ["#e88a4a", "#ffd9a0", "#fffbe8"]))
+
+
+def rock(): return fertig("rock", "krieger", "#ffb8a0", aus("items/iron_armor", 0.86, (0, 0), 1.45))
+
+
+def quick_blade():
+    """Die Klinge ist schon weiter: Zwei Sicheln zeigen, woher sie kam."""
+    m = (-0.62, -0.66); spur = [bogen(m, r, von, bis, d, form=lambda t: (1 - t) ** 0.8 * stufe(t, -0.01, 0.12)) for r, von, bis, d in ((1.42, 56, 98, 0.085), (1.08, 58, 96, 0.060), (0.78, 60, 92, 0.040))]
+    return fertig("quick_blade", "krieger", "#ff9a8a", streif(spur, ["#e0644e", "#ffb79c", "#fff4e4"]), aus("items/iron_sword", 0.84, (0.06, -0.04), 1.3))
+
+
+def second_wind():
+    """Hinter dem Blitz weht Wind, jede Bö rollt sich am Ende ein."""
+    def boe(x0, x1, y, r, d, s=1):
+        t = np.linspace(0, 1, 14); w = np.radians(np.linspace(-90, 190, 26)); k = np.linspace(1, 0.55, 26); return [(x0 + (x1 - x0) * a, y + 0.04 * np.sin(a * 5), d * max(a, 0.05) ** 0.7) for a in t] + [(x1 + np.cos(b) * r * q, y + s * (r + np.sin(b) * r * q), d * (0.35 + 0.65 * q) * (1 - i / 34)) for i, (b, q) in enumerate(zip(w, k))]
+    return fertig("second_wind", "krieger", "#bcd8ff", streif([boe(-0.92, 0.50, 0.22, 0.24, 0.055), boe(-0.80, 0.62, -0.10, 0.17, 0.045, -1), boe(-0.90, 0.16, -0.40, 0.19, 0.050, -1)], ["#c98a94", "#f4d3d0", "#fffaf4"]), ding(oberflaeche.blitz(), 0.78, (-0.06, 0), yaw=-10, pitch=8))
+
+
+def tool_care(): return fertig("tool_care", "baumeister", "#ffe2a0", aus("items/iron_pickaxe", 0.86, (0, 0), 1.2), glanz((0.58, 0.08, 0.20), (-0.10, 0.70, 0.17), (0.74, -0.44, 0.10)))
+
+
+def long_arm():
+    """Der Spaten reicht weiter: Wellen gehen von seinem Blatt aus."""
+    return fertig("long_arm", "baumeister", "#ffd9a0", streif([bogen((0.22, 0.26), r, 10, 80, d) for r, d in ((0.42, 0.055), (0.60, 0.040))], ["#c8791e", "#ffc864", "#fff4d0"]), aus("items/bronze_shovel", 0.80, (-0.12, -0.12), 1.25))
+
+
+def reserves():
+    """Drei Blitze: einer in Gebrauch, zwei in Reserve."""
+    b = oberflaeche.blitz(); return fertig("reserves", "baumeister", "#ffe2a0", ding(b, 0.54, (-0.50, 0.12), yaw=-10, pitch=8, roll=10), ding(b, 0.54, (0.50, 0.12), yaw=-10, pitch=8, roll=-8), ding(b, 0.76, (0, -0.06), yaw=-10, pitch=8))
+
+
+def thrifty(): return fertig("thrifty", "schuetze", "#e8d8a8", aus("items/arrow", 0.88, (0, 0), 1.35), glanz((0.60, 0.16, 0.17), (-0.02, 0.70, 0.13)))
+
+
+def sharp_eye(): return fertig("sharp_eye", "schuetze", "#a8f0ff", aus("items/crystal", 0.84, (0, -0.05), 1.15), glanz((-0.12, 0.62, 0.24), (0.62, 0.28, 0.15), (-0.66, 0.02, 0.11), farben=("#7fdcf4", "#e4fbff", "#ffffff")))
+
+
+def quick_hands():
+    """Die Pistole ist schon wieder oben: Zwei Sicheln zeigen, woher ihr Lauf kam."""
+    m = (0.10, -0.62); spur = [bogen(m, r, von, bis, d, form=lambda t: (1 - t) ** 0.8 * stufe(t, -0.01, 0.12)) for r, von, bis, d in ((1.38, 88, 134, 0.080), (1.08, 92, 134, 0.058), (0.80, 98, 134, 0.040))]
+    return fertig("quick_hands", "schuetze", "#e8d8a8", streif(spur, ["#4f9ab4", "#a9dcec", "#f4fdff"]), aus("items/pistol", 0.84, (0.12, 0), 1.4))
+
+
+def master_archer():
+    """Der Bogen des Meisters, daneben ein goldener Stern."""
+    zacken = [(np.sin(np.pi * i / 5) * r, np.cos(np.pi * i / 5) * r) for i, r in enumerate((1.0, 0.46) * 5)]
+    return fertig("master_archer", "schuetze", "#ffe0a0", aus("items/bow", 0.86, (-0.06, 0.02), 1.3), ding([(plate(zacken, 0.34, 0.14), LICHTGOLD)], 0.42, (0.50, -0.50), yaw=-12, pitch=8))
+
+
+ALLE = ["fireball", "frost_ring", "fire_chunk", "molten_rock", "wildfire", "fire_lance", "deep_frost", "great_impact", "healing_ring", "blessing", "great_healing", "long_blessing", "wide_ring", "burning_light", "steady_blessing", "new_dawn", "storm_run", "whirl", "horn_call", "light_legs", "wide_whirl", "far_call", "work_rush", "blast_charge", "all_hands", "second_shift", "foreman", "big_charge", "overtime", "dodge", "arrow_fan", "arrow_rain", "wind_runner", "dense_fan", "cloudburst",
+        "hot_ovens", "wide_mind", "inner_calm", "tough_heart", "strong_arms", "rock", "quick_blade", "second_wind", "tool_care", "long_arm", "reserves", "thrifty", "sharp_eye", "quick_hands", "master_archer"]
 
 
 if __name__ == "__main__":  # python3 faehigkeiten.py [vorschau] [name …]

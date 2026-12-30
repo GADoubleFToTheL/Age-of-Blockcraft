@@ -461,6 +461,9 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
     Eins von beiden (`"choice"`): Auf der Fuge zwischen den Kacheln sitzt das Schild „oder“ (`SignLabel`, seine Farbe gibt `self_modulate`). Der erste Klick fragt nur nach (`_asked`), auf der
     Kachel und in der Zeile unten. Ein Doppelklick zählt als einer, und zeigt die Maus woandershin, ist die Frage vergessen.
     Was eine Forschung freischaltet („Neu: …“), liest `news_of` aus `"requires_tech"` der Gebäude, Einheiten und Rezepte: In `"description"` steht nur, was sie sonst noch bewirkt.
+    Wie groß die Kacheln einer Seite sind, steht in `TILES`: Klasse und Magie haben nur drei Spalten und darum große Bilder. Im Klassenbaum steht unter dem Namen `"brief"` (eine Zeile, höchstens
+    36 Zeichen; jede Zahl darin muss auch in `"description"` stehen, das prüft `test_data`), bei Fähigkeiten dazu Taste und Energie. Unter den Magie-Forschungen zeigt `_add_enchantments` jede
+    Verzauberung mit ihren Stufen, direkt aus `enchantments.json`.
     Bild: `"icon"` in `techs.json`, `ages.json` und an jeder Verbesserung in `classes.json`; eine Fähigkeit bekommt es von selbst. Ohne `"icon"` zeigt eine Verbesserung das Bild ihrer Fähigkeit, das meldet `tests/test_data.gd`: Kein Bild steht zweimal in einem Baum. Nach dem
     Klick auf „Aufsteigen“ kommt das Signal `advanced`, später als `Research.changed`.
   - Ein Fenster misst höchstens 1128 × 624, mit Bild im Kopf 604 hoch (es ragt 22 hinaus). `→` haben die Schriften nicht, dafür gibt es `assets/ui/arrow.png` (Test `theme`).

@@ -333,6 +333,8 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 - **Bildkachel** (Modus, Schwierigkeitsgrad, Klasse): oben das Bild von Rand zu Rand, darunter der Name (17) und leise (14) ein oder zwei kurze Zeilen, alle Kacheln einer Reihe gleich lang. Der ganze Satz
   steht in einem Feld unter der Reihe und gehört zu der Kachel mit dem hellen Rand.
 - **Fähnchen** (`ribbon`, „Empfohlen“): schmales Tuch über dem linken Rand der Kachel, die Spitze eingeschnitten. Höchstens eines je Reihe.
+- **Liegende Kachel** (Forschung, Magie, Klasse): links das Bild, so hoch wie die Kachel ohne Rand, daneben der Name und darunter leise, was es bringt. Je weniger Spalten, desto größer das Bild. Gesperrt = Bild 60 %,
+  Schrift 75 % (noch 4,5 : 1). Auf Grün (erledigt) ist auch der zweite Satz hell, leise wäre dort nicht zu lesen. Die Spalten der vier Seiten haben dasselbe dunkle Feld an derselben Stelle.
 - **Erste Seite:** Schriftzug, Zierseil und Knöpfe sind genau gleich breit (440 Punkte), sonst wirkt die Spalte schief.
 - **Häufige Fehler:** weiche Flecken auf dem Tuch (sieht aus wie Tarnmuster, lange ruhige Bahnen nehmen) · Schatten auf Blau mit der Farbtreppe für Holz (leuchtet, `ton()` rechnet Blau anders) ·
   Strähnen eines Seilendes aus einem einzigen Punkt (wird ein Fischschwanz) · Grate im Herz (wird ein Edelstein).

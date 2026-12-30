@@ -6,8 +6,9 @@ extends Control
 
 signal page_chosen(id: String)  ## Klick auf einen anderen Reiter (ResearchTree.PAGES)
 
-const COLUMN: float = 342.0
-const GAP: int = 17  ## zwischen den Spalten: Drei passen genau ins Fenster
+const COLUMN: float = 340.0
+const FIELD: int = 5  ## Rand des dunklen Felds hinter einer Spalte („Slot“ in theme.tres)
+const GAP: int = 15  ## zwischen den Spalten: So stehen die Felder genau da, wo sie auf den anderen drei Seiten stehen
 const ROW: float = 38.0  ## je Ziel: Zehn passen unter die Zeilen zum Zeitalter
 const BOX := Vector2(24, 24)  ## Kästchen für den Haken
 
@@ -35,7 +36,9 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 	_news = VBoxContainer.new()
 	_news.add_theme_constant_override("separation", 0)
 	_frame.body.add_child(_news)
+	_frame.body.add_theme_constant_override("separation", FIELD)  # sonst passen zehn Ziele mit den Zeilen zum Zeitalter nicht darunter
 	var groups: HBoxContainer = _add_row(_frame.body)
+	groups.add_theme_constant_override("separation", GAP - 2 * FIELD)
 	var columns: Dictionary[String, VBoxContainer] = {}
 	for id: String in goals:
 		if goals[id].get("enemy", false) and village.enemies.is_empty():
@@ -48,7 +51,10 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 			columns[group] = VBoxContainer.new()
 			columns[group].custom_minimum_size.x = COLUMN
 			columns[group].add_theme_constant_override("separation", 0)
-			groups.add_child(columns[group])
+			var field := PanelContainer.new()
+			field.theme_type_variation = &"Slot"
+			groups.add_child(field)
+			field.add_child(columns[group])
 			_add_text(columns[group], &"ColumnLabel").text = group
 		_add_goal(columns[group], id)
 	village.changed.connect(_refresh)

@@ -786,7 +786,8 @@ ERFAHRUNG UND KLASSENBAUM (Taste K):
   100 Minuten (gerechnet, nicht im echten Spiel gestoppt).
 - Im Klassenbaum gibst du die Punkte aus. Du hast am Ende 7 Punkte für neun
   Felder - du musst dich also entscheiden.
-- Jedes Kästchen hat ein eigenes Bild, auch jede Verbesserung (neu).
+- Jedes Kästchen hat ein eigenes Bild und sagt in einer Zeile, was es
+  bringt (neu). Zeig darauf, dann steht unten die ganze Erklärung.
 - UMLERNEN: "Punkte neu verteilen" unten rechts gibt alle Punkte zurück. Das
   kostet 10 Holz und 10 Stein je gelerntem Feld.
 
@@ -984,7 +985,8 @@ X                ausgewählte Leute freigeben: sie entscheiden wieder selbst
 Q / C / T        Fähigkeiten deiner Klasse
 K                Klassenbaum öffnen/schließen
 R                Forschungsbaum öffnen/schließen (auch Esc schließt)
-M                Magie-Fenster öffnen/schließen (ab Eisenzeit sinnvoll)
+M                Magie-Fenster öffnen/schließen (ab Eisenzeit sinnvoll).
+                 Unten siehst du, was die Verzauberungen bringen
                  (K, R und M springen auch von einer Seite zur anderen)
 E                auf ein fertiges Gebäude zielen und E drücken = benutzen
                  (Werkbank, Lager, Schmiede, Kristallschrein, Runentisch,
