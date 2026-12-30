@@ -15,6 +15,7 @@ var _count: Label
 var _wear: ProgressBar  ## Haltbarkeit; nur sichtbar, wenn das Stück schon benutzt ist
 var _wear_fill: StyleBoxFlat
 var _ring: Panel  ## heller Rand, wo gerade die Maus oder die Auswahl mit den Pfeiltasten steht; erst nach choosable()
+var _counts_all: bool = false  ## auch „1“ und „0“ stehen da; siehe count_below
 var _enchanted: bool = false
 var _highlighted: bool = false
 
@@ -57,6 +58,16 @@ func _init() -> void:
 	_wear_fill = StyleBoxFlat.new()
 	_wear.add_theme_stylebox_override("fill", _wear_fill)
 	add_child(_wear)
+
+
+## Die Zahl steht unter dem Bild statt darauf: Im Vorrat wird sie vierstellig und verdeckte es.
+func count_below(picture: float) -> void:
+	for shown: Control in [_icon, _swatch]:
+		shown.custom_minimum_size.y = picture
+		shown.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	_count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_count.theme_type_variation = &"TileLabel"
+	_counts_all = true
 
 
 ## In einem Fenster: Das Feld nimmt Klicks an und lässt sich mit den Pfeiltasten wählen. corner: so rund ist sein Rand.
@@ -102,13 +113,13 @@ func show_slot(slot: Dictionary, items: Dictionary, enchantments: Dictionary = {
 		return
 	var data: Dictionary = items.get(slot["item"], {})
 	_swatch.color = Color.html(String(data.get("color", "#ff00ff")))
-	_count.text = str(int(slot["count"])) if int(slot["count"]) > 1 else ""
+	_count.text = str(int(slot["count"])) if int(slot["count"]) > 1 or _counts_all else ""
 	tooltip_text = tooltip(slot, items, enchantments)
 
 
-## Nur angedeutet: blasses Bild ohne Zahl, was hier liegen könnte. Das nächste show_slot zeigt wieder volle Farbe.
+## Nur angedeutet: blasses Bild ohne Zahl (im Vorrat mit „0“), was hier liegen könnte. Das nächste show_slot zeigt wieder volle Farbe.
 func show_ghost(item_id: String, items: Dictionary, strength: float = GHOST) -> void:
-	show_slot({"item": item_id, "count": 1}, items)
+	show_slot({"item": item_id, "count": 0}, items)
 	_fade(strength)
 
 
