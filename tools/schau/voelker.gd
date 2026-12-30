@@ -125,7 +125,7 @@ class Driver extends "res://_schau/helfer.gd":
 		if _wants("fall"):
 			await _build(1.0); get_tree().root.disable_3d = false; await _f(3); _blind()
 			for i: int in 3:
-				var x: float = APART * (i - 1); _cam.fov = VILLAGE_FOV; _cam.look_at_from_position(_ground + VILLAGE_FROM + Vector3(x, 0, 0), _ground + VILLAGE_TO + Vector3(x, 0, 0)); _cam.current = true; _photo(3)
+				var x: float = APART * (i - 1); _cam.fov = VILLAGE_FOV; _cam.look_at_from_position(_ground + VILLAGE_FROM + Vector3(x, 0, 0), _ground + VILLAGE_TO + Vector3(x, 0, 0)); _cam.current = true; await _f(2); _photo(3)  # erst nach einem Schritt steht sie auch für den Zeichner dort
 				var images: Array = await _film([0, 8, 16, 24, 32, 44], func() -> void:
 					for house: Building in _sides[i].buildings.duplicate(): house.take_damage(99999.0))
 				_sheet("fall_%s" % _id(i), images, 3, 0.5)

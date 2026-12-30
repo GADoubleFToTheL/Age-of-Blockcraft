@@ -70,9 +70,11 @@ def saum(zahl, tief, unten, hoehe, seed, mitte=-0.09):
 
 
 def fallen(hinten, vorn, y0):
-    """Ein Kragen hängt hinten tiefer als vorn, und sein Halsausschnitt senkt sich vorn unter das Kinn. y0 = Höhe des Halses. k = -1 macht es rückgängig."""
+    """Ein Kragen hängt hinten tiefer als vorn, und sein Halsausschnitt senkt sich vorn unter das Kinn. y0 = Höhe des Halses. k = -1 macht es rückgängig.
+    Unter dem Kinn eine Mulde, damit das Halstuch der Figur frei liegt: Sonst sticht beim Vorbeugen nur dessen Vorderkante heraus, als loses Rechteck."""
     def f(p, k=1):
-        z, y = p[..., 2], p[..., 1]; d = hinten * np.clip(-z / 0.6, 0, 1.2) * np.clip((y0 + 0.05 - y) / 0.35, 0, 1) + vorn * np.clip((z - 0.05) / 0.35, 0, 1) * np.clip((y - y0 + 0.16) / 0.26, 0, 1)
+        z = p[..., 2]; mulde = 0.15 * np.clip((0.50 - np.abs(p[..., 0])) / 0.15, 0, 1) * np.clip(np.minimum((z - 0.05) / 0.20, (0.42 - z) / 0.06), 0, 1); y = p[..., 1] + (mulde if k < 0 else 0)
+        d = hinten * np.clip(-z / 0.6, 0, 1.2) * np.clip((y0 + 0.05 - y) / 0.35, 0, 1) + vorn * np.clip((z - 0.05) / 0.35, 0, 1) * np.clip((y - y0 + 0.16) / 0.26, 0, 1) + mulde
         return p - np.stack([0 * d, k * d, 0 * d], -1).astype(np.asarray(p).dtype)
     return f
 
