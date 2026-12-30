@@ -258,8 +258,9 @@ GEBÄUDE UND SOLDATEN ALS BILDER (neu)
 - Kaserne: Ein Klick auf das Bild bildet einen aus. Blasse Bilder mit Schloss
   kommen später, ab wann, steht darauf. In Hütte und Burg ist jeder groß zu
   sehen, der blaue Knopf "Ausbilden" steht daneben.
-- Zeig auf eine Einheit: Darunter steht, wofür sie gut ist, auch wenn du sie
-  noch nicht ausbilden kannst.
+- Zeig auf eine Einheit: Darunter steht, wofür sie gut ist, wie lange die
+  Ausbildung dauert und wie viel du von dem hast, was sie kostet. Ist sie noch
+  gesperrt, steht dort auch ihr Preis.
 - Runentisch: links wählst du den Gegenstand. Rechts liegt er in der Steinschale,
   daneben seine Plätze: ein leerer Ring ist frei. Auf dem Stein steht, was er
   kann und was die nächste Stufe daraus macht (Schaden 6 -> 7,2). Der Preis steht
@@ -490,8 +491,8 @@ verletzt war, wurde ohne Heiler nie wieder gesund.
 ABREISSEN UND BAU ABBRECHEN (neu)
 ---------------------------------
 Bisher blieb ein falsch gesetztes Haus für immer stehen.
-- Klick in der Karte (Tab) auf das Haus oder die Baustelle. Ganz unten im
-  Fenster ist der Knopf.
+- Klick in der Karte (Tab) auf das Haus oder die Baustelle. Ganz unten links im
+  Fenster ist der rote Knopf.
 - "Bau abbrechen": ein Klick genügt, du bekommst alles zurück.
 - "Abreißen" fragt erst nach. Danach bekommst du die Hälfte zurück.
 - Dein letztes Lager bleibt stehen, denn ohne Lager hast du verloren. Ein Haus,

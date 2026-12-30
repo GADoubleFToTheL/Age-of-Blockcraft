@@ -441,7 +441,7 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
   Seil gebunden wie die Ecken des Rahmens (`close`, 28 Punkte). Unten links die Hilfe mit gezeichneten Tasten. Führt Esc auf eine andere Seite, steht davor ein dunkles
   „Zurück“; schließt es nur, reichen Kreuz und Taste. Unten rechts steht nur, was weiterführt.
 - **Vier Knöpfe, sonst keine:** Blau (`BlueButton`) die eine Hauptsache einer Seite, helles Holz (`Button`) alles Gewöhnliche, dunkles Holz (`QuietButton`, `#705236`) die Nebensache,
-  Rotbraun (`DangerButton`, `#8c3428`) was etwas zerstört. Ein roter Knopf steht 60 Punkte vom nächsten weg, die sichere Antwort daneben ist blau. Ein vertieftes Feld ist nie ein Knopf.
+  Rotbraun (`DangerButton`, `#8c3428`) was etwas zerstört. Ein roter Knopf steht 60 Punkte vom nächsten weg (bei Gebäuden „Abreißen“ ganz links unten), die sichere Antwort ist blau. Ein vertieftes Feld ist nie ein Knopf.
 - **Kacheln** (`PictureButton`) stehen da, wo viel zur Wahl steht, **Karten** (`ActionCard`: großes Bild, Satz, Preis, heller Knopf) da, wo es höchstens zwei Dinge gibt. Nie eine kleine Kachel in einem großen, leeren Fenster.
   Reihenfolge überall: was geht, dann wofür etwas fehlt, zuletzt das Gesperrte. Gesperrt = blasses Bild, Schloss **auf** dem Bild und ein Wort warum. Je Karte ist ein Knopf hell, sonst keiner. Zwischen Name und sichtbarem Rand bleibt Luft.
 - **Karte** (Spielstände): links das Bild, 64 Punkte, daneben leise der Platz, groß wer es ist, leise der Rest. Rechts die Knöpfe, alle gleich breit, der wichtigste blau und bei jeder Karte an derselben Stelle ganz rechts.

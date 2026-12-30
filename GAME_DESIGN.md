@@ -119,8 +119,9 @@ Gilt für dich und das Gegner-Volk gleich:
 - Oben links stehen Zeitalter, Forschungspunkte (ihr Bild mit Zahl) und „Leute 4/9“, mit Wartenden „Leute 4/4 (2 warten auf eine Hütte)“, darunter der Vorrat: je Rohstoff ein
   Bild mit Zahl, höchstens zwei Reihen, Leeres fehlt. Reichte das bis zum Kasten „Nächster Schritt“, werden es mehr.
 - In der Karte steht unten je Gebäude eine Kachel mit Bild, Name und Preis, was fehlt, ist orange. Beim Zeigen steht darüber, was das Gebäude
-  bringt und in Worten, was noch fehlt. In der Kaserne ist jede Einheit so eine Kachel: Ein Klick bildet sie aus.
-  Wo es nur eine oder zwei Einheiten gibt (Hütte, Burg), ist jede eine große Karte: Bild, wofür sie gut ist, Preis und der helle Knopf „Ausbilden“. „Abreißen“ steht überall leise in der Fußzeile.
+  bringt und in Worten, was noch fehlt. In der Kaserne ist jede Einheit so eine Kachel: Ein Klick bildet sie aus, beim Zeigen steht darunter, wofür
+  sie gut ist, wie lange es dauert und was man von dem hat, was sie kostet (bei einer noch gesperrten auch der Preis). Wo es nur eine oder zwei Einheiten gibt (Hütte, Burg), ist jede eine große Karte mit denselben Angaben und dem hellen Knopf „Ausbilden“.
+  „Abreißen“ steht überall ganz links unten, weit weg von allem anderen, und fragt nach; die Antworten liegen am anderen Ende.
 - Das Gegner-Volk verzichtet auf Wartende, wenn es für jedes Lager schon zwei Sammler hat. Sonst könnten die Sammler immer neu
   gebauter Lager seinen Soldaten mit der Zeit alle Plätze wegnehmen, und es griffe nicht mehr an.
 - Fehlen ihm Sammler, bildet es sie in seiner Hütte nach, bevor es weiterplant: nur so viele, wie seine Lager mitgebracht haben. Seine

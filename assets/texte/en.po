@@ -326,6 +326,30 @@ msgstr "Aim at an enemy first"
 msgid "Dieses Gebäude wurde gerade zerstört"
 msgstr "This building was just destroyed"
 
+#. Wort
+#. scripts/ui/action_card.gd: show_facts
+#. scripts/ui/train_window.gd: setup
+msgid "Dauer"
+msgstr "Time"
+
+#. Wort
+#. scripts/ui/action_card.gd: show_facts
+#. scripts/ui/enchant_window.gd: setup
+#. scripts/ui/train_window.gd: setup
+msgid "Du hast"
+msgstr "You have"
+
+#. Wort
+#. scripts/ui/action_card.gd: show_facts
+msgid "Preis"
+msgstr "Cost"
+
+#. Wort
+#. scripts/ui/action_card.gd: show_facts
+#. scripts/ui/train_window.gd: _show_facts
+msgid "%d s"
+msgstr "%d s"
+
 #. Satz · Himmelsrichtungen auf dem Kompass, durch Leerzeichen getrennt
 #. scripts/ui/compass.gd: _draw
 msgid "N O S W"
@@ -4182,6 +4206,11 @@ msgid "Ja, abreißen"
 msgstr "Yes, Demolish"
 
 #. Wort
+#. scripts/ui/train_window.gd: setup
+msgid "Nein"
+msgstr "No"
+
+#. Wort
 #. scripts/ui/train_window.gd: queue_text
 msgid "Niemand in Ausbildung"
 msgstr "No one in training"
@@ -4263,18 +4292,13 @@ msgstr "You’ll get %s back."
 
 #. Wort
 #. scripts/ui/train_window.gd: _refresh
-msgid "Bau abbrechen"
-msgstr "Cancel Build"
-
-#. Wort
-#. scripts/ui/train_window.gd: _refresh
-msgid "Nein"
-msgstr "No"
-
-#. Wort
-#. scripts/ui/train_window.gd: _refresh
 msgid "Abreißen"
 msgstr "Demolish"
+
+#. Wort
+#. scripts/ui/train_window.gd: _refresh
+msgid "Bau abbrechen"
+msgstr "Cancel Build"
 
 #. Wort
 #. scripts/ui/train_window.gd: _refresh
@@ -5464,6 +5488,16 @@ msgstr "Sticks"
 msgid "Lederbeutel"
 msgstr "Leather Pouch"
 
+#. Titel · Überschrift über den Rezepten für Bretter, Stöcke, Fackeln und Laternen
+#. data/items.json: leather_pouch.group
+#. data/items.json: backpack.group
+#. data/recipes.json: planks.group
+#. data/recipes.json: stick.group
+#. data/recipes.json: torch.group
+#. data/recipes.json: lantern.group
+msgid "Alltag"
+msgstr "Basics"
+
 #. Name · höchstens 17 Zeichen
 #. data/items.json: backpack.name
 #. scripts/ui/inventory_window.gd: setup
@@ -5680,14 +5714,6 @@ msgstr "Crossbow"
 msgid "Plattenrüstung"
 msgstr "Plate Armor"
 
-#. Titel · Überschrift über den Rezepten für Bretter, Stöcke, Fackeln und Laternen
-#. data/recipes.json: planks.group
-#. data/recipes.json: stick.group
-#. data/recipes.json: torch.group
-#. data/recipes.json: lantern.group
-msgid "Alltag"
-msgstr "Basics"
-
 #. Titel
 #. data/recipes.json: wood_pickaxe.group
 #. data/recipes.json: wood_axe.group
@@ -5889,11 +5915,6 @@ msgstr "{interact} or {release_mouse}: close"
 #. scripts/ui/convert_window.gd: _refresh
 msgid "Du hast %d"
 msgstr "You have %d"
-
-#. Wort
-#. scripts/ui/enchant_window.gd: setup
-msgid "Du hast"
-msgstr "You have"
 
 #. Wort
 #. scripts/ui/enchant_window.gd: _add_card

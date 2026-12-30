@@ -14,6 +14,8 @@ var lines := VBoxContainer.new()  ## Name, Erklärung, Preis; dazwischen passt n
 var last := HBoxContainer.new()  ## Preis und Knopf
 var cost := CostRow.new(24.0, 17, true)
 var button := Button.new()
+var time: Label  ## wie lange es dauert, und …
+var stock: CostRow  ## … wie viel von dem da ist, was es kostet: beide erst nach show_facts
 
 
 func _init(shown: Texture2D, side: float, title_text: String, about_text: String, action: String) -> void:
@@ -41,6 +43,7 @@ func _init(shown: Texture2D, side: float, title_text: String, about_text: String
 	button.text = action
 	button.theme_type_variation = &"MainButton"
 	button.custom_minimum_size = BUTTON
+	button.size_flags_vertical = Control.SIZE_SHRINK_END
 	for part: Control in [title, reason]:
 		head.add_child(part)
 	for part: Control in [cost, button]:
@@ -56,3 +59,36 @@ func show_state(costs: Dictionary, have: Callable, why: String) -> void:
 	reason.visible = not why.is_empty()
 	button.disabled = reason.visible
 	picture.modulate.a = PictureButton.PALE if button.disabled else 1.0
+
+
+## Vor dem Preis steht, wie lange es dauert und was man davon hat, jedes mit seinem Namen darüber und in festen Spalten: In zwei Karten untereinander
+## liegen sie in einer Flucht. Wo der Bestand schon im Fensterkopf steht, braucht es das nicht.
+func show_facts(seconds: float, costs: Dictionary, have: Callable) -> void:
+	if time == null:
+		time = Label.new()
+		stock = CostRow.new(24.0, 17)
+		cost.free()
+		cost = CostRow.new(24.0, 17)  # „0/12“ sagte noch einmal, was daneben steht
+		for entry: Array in [["Dauer", time, 48.0], ["Du hast", stock, 132.0], ["Preis", cost, 0.0]]:
+			var column: BoxContainer = fact(entry[0], entry[1])
+			column.custom_minimum_size.x = entry[2]
+			last.add_child(column)
+		(cost.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		last.move_child(button, -1)
+		lines.add_theme_constant_override("separation", 8)  # sonst läsen sich die Namen wie noch eine Zeile des Satzes
+	time.text = GameData.say("%d s") % ceili(seconds)
+	stock.show_stock(costs.keys(), have)
+
+
+## Eine Angabe mit ihrem Namen, darüber oder davor.
+static func fact(name_text: String, value: Control, above: bool = true) -> BoxContainer:
+	var box := BoxContainer.new()
+	box.vertical = above
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 0 if above else 6)
+	var caption := Label.new()
+	caption.text = name_text
+	caption.theme_type_variation = &"HelpLabel" if above else &"QuietLabel"
+	box.add_child(caption)
+	box.add_child(value)
+	return box
