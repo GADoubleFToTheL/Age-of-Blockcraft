@@ -109,8 +109,8 @@ Die Form steht als `"clumps"` in `data/world.json`: eine Krone ist ein bis vier 
 - **Blattballen** machen den Umriss weich: Vor jeder freien Seite eines Laub-Blocks liegt eine Fläche, 1,5 Blöcke breit, mit gemaltem Laub, das ringsum ausgeschnitten ist (`laub()` in `pflanzen.py`,
   sechs Felder in `plants.png`). Gemalt wird sie mit den Büscheln des Blocks aus `bloecke.py`, in seinen Tönen und seiner Größe: So sieht man nicht, wo der Würfel aufhört. Außen zeigen alle Büschel nach außen.
   Der Ballen ist überall gleich hell, sonst hat jeder Block einen hellen Fleck in der Mitte und man zählt sie. Der Shader dreht, hebt und kippt jeden anders. Schnee dreht sich nicht, er liegt immer oben.
-  Im Mittel ist ein Ballen genau so hell und so gefärbt wie der Würfel dahinter, auch je Himmelsrichtung (`tint` im Shader): Schon ein Zehntel mehr zeichnet ein Gitter. Von der Kante gesehen zieht er sich zurück,
-  sonst schwebt dort ein heller Strich.
+  Im Mittel ist ein Ballen genau so hell und so gefärbt wie der Würfel dahinter, auch je Himmelsrichtung (`tint` im Shader): Schon ein Zehntel mehr zeichnet ein Gitter. Von der Kante gesehen steckt er im Würfel,
+  sonst schwebt dort ein heller Strich. Randpunkte, die ihn nicht mindestens halb decken, fallen weg, sonst scheint zwischen zwei Blättern der Himmel durch.
 - Einzelne spitze Blätter aus Dreiecken sehen an einer Krone aus wie Stacheln, auch zu dritt. Das ist ausprobiert.
 - Erst in Python viele Kronen nebeneinander zeichnen und die besten nehmen, dann im Spiel aus Augenhöhe und in der Karte ansehen.
 
@@ -284,7 +284,7 @@ hat höchstens 44 Dreiecke (Schilf 60, Gras 28, Findling 130, Stumpf 160, dürre
   daran wenige spitze Blätter, unten welk und oben noch grünlich. Jedes sitzt mit dem Fuß am Zweig, sonst schweben Schnipsel.
 - **Gras steht in Nestern**: wenige Beete, darin dicht, dazwischen kurze Wiese. Überall gleich verstreut sieht es aus wie ausgesät.
 - Beleuchtet wird jede Pflanze wie der Boden darunter (Normale nach oben) und sie dreht sich zufällig. Licht ist darum so gemalt, dass es aus jeder Richtung stimmt: Fuß dunkel und kühl, Spitze hell und warm,
-  eine Hälfte des Blatts dunkler. Eine Blüte liest man als Schale, weil ihre Mitte dunkel ist und zwei ihrer Blätter tiefer liegen. Ihr Stiel sind zwei gekreuzte Streifen: Ein einzelner verschwindet von der Seite, und rote Fetzen schweben im Gras.
+  eine Hälfte des Blatts dunkler. Eine Blüte liest man als Schale, weil ihre Mitte dunkel ist und zwei ihrer Blätter tiefer liegen. Auch die Margerite ist eine flache Schale: Eine Scheibe ist von der Seite nur ein Strich. Ihr Stiel sind zwei gekreuzte Streifen: Ein einzelner verschwindet von der Seite, und rote Fetzen schweben im Gras.
 - **Merkmale:** Mohn vier runde Blätter um eine dunkle Mitte, Glockenblume hängt am Bogen und hat drei helle Zipfel, Margerite gelber Knopf, Farn Wedel aus kleinen Wedeln, Steinpilz dicker Stiel unter braunem Hut
   (nie rot mit Punkten), Schilf mit samtigen Kolben, dürres Gras struppig und strohfarben.
 - Halme verschieden weit um ihre Achse drehen, sonst sind von einer Seite alle dünn wie ein Strich.
