@@ -675,8 +675,8 @@ def muetze(f, stoff=VOLK, seed=0):
 def scheiteltuch(g, t, ab, seed=0, saum_=True, frei=0.0):
     """Tuch in der Volksfarbe über dem Scheitel, ab dieser Höhe auf dem Teil t: In der Karte sieht man von einem Soldaten vor allem den Kopf von oben, und dort war sonst nur Haar, Leder oder Eisen. frei: so breit bleiben Bügel über Kreuz unbedeckt."""
     def wurf(p): w = np.arctan2(p[:, 0], p[:, 2]); return (0.5 + 0.5 * np.sin(7 * w + 1.4 * np.sin(3 * w + seed) + seed)) * np.clip(np.sqrt(p[:, 0] ** 2 + p[:, 2] ** 2) / 0.35, 0, 1)  # Falten vom Saum zum Scheitel
-    g.form(common(uneven(grow(t, 0.022), wurf, 0.013), lambda p: np.maximum(ab - p[:, 1], frei - np.minimum(np.abs(p[:, 0]), np.abs(p[:, 2])))), VOLK)
-    if saum_: g.form(common(grow(t, 0.030), lambda p: np.abs(p[:, 1] - ab - 0.018) - 0.020), mit(VOLK, labs=VOLK.labs * [0.86, 1, 1]))
+    g.form(common(uneven(grow(t, 0.030), wurf, 0.013), lambda p: np.maximum(ab - p[:, 1], frei - np.minimum(np.abs(p[:, 0]), np.abs(p[:, 2])))), VOLK)
+    if saum_: g.form(common(grow(t, 0.038), lambda p: np.abs(p[:, 1] - ab - 0.018) - 0.020), mit(VOLK, labs=VOLK.labs * [0.86, 1, 1]))
 
 
 def clubman():
@@ -1093,7 +1093,7 @@ def slinger():
     for (a, y, c), r, ton in (((x - 0.090, 0.636, z + 0.014), 0.078, [0.86, 1, 1]), ((x + 0.082, 0.632, z + 0.020), 0.074, [0.66, 1, 1]), ((x + 0.006, 0.668, z - 0.030), 0.076, [0.76, 3.0, 3.4])):  # Kiesel, einer davon rötlich
         stein = g.form(uneven(ball((a, y, c), (r * 1.08, r, r)), lambda p: facets(p, 0.10, 3), 0.006), mit(KIESEL, labs=KIESEL.labs * ton)); g.huelle([(y - r * 0.55, r * 0.92, r * 0.84, r * 0.5, a, c), (y + r * 0.12, r * 1.10, r * 1.02, r * 0.6, a, c), (y + r * 0.72, r * 0.76, r * 0.70, r * 0.4, a, c), (y + r * 1.0, r * 0.28, r * 0.26, r * 0.15, a, c)], ecke=1, unten=False, nur=[stein])
     stueck(g, [(1.05, 0.300, 0.250, 0.12, 0, 0.02), (1.10, 0.330, 0.300, 0.13, 0, 0.012), (1.205, 0.335, 0.310, 0.14, 0, 0.008), (1.225, 0.310, 0.285, 0.13, 0, 0.008)], LEIN, lambda h: stauch(h, 1.08, 1.24, 1.6, 3), 0.008)
-    gesicht(f, "warm", "#5d7a4a", "braun", sommer=True, nase=0.95, brauenlage=0.05, ohr=0.095); frisur_kurz(f, "braun", stirn=0.62, kotelett=0.21, seed=16, bis=0.66, ohr=0.095); scheiteltuch(f["head"], maehne(f, "braun", 13, unten=0.02, stirn=0.635, scheitel=-0.15), 0.60, 5, False); g = f["head"]
+    gesicht(f, "warm", "#5d7a4a", "braun", sommer=True, nase=0.95, brauenlage=0.05, ohr=0.095); frisur_kurz(f, "braun", stirn=0.62, kotelett=0.21, seed=16, bis=0.66, ohr=0.095); scheiteltuch(f["head"], maehne(f, "braun", 13, unten=0.02, stirn=0.635, scheitel=-0.15), 0.665, 5, False); g = f["head"]
     b = [(0.545, 0.428, 0.428, 0.12), (0.557, 0.450, 0.450, 0.13), (0.655, 0.456, 0.456, 0.13), (0.667, 0.438, 0.438, 0.12)]; k = rohrform(b, kappe=0.008); g.form(uneven(k, auf(k, stauch(k.halb, 0.53, 0.69, 1.5, 5)), 0.006), VOLK); g.huelle(b, oben=False)
     schief(g, [(-0.055, 0.035, 0.028, 0.02), (-0.03, 0.058, 0.044, 0.03), (0.03, 0.058, 0.044, 0.03), (0.055, 0.035, 0.028, 0.02)], stelle((0.10, 0.605, -0.485), (1, 0.15, 0), (0, 0, -1)), VOLK, ecke=1)  # Knoten hinten, etwas neben der Mitte
     for a, weg, lang in () if FEIND else ((0.13, (0.42, -0.80, -0.40), 0.40), (0.07, (-0.22, -0.88, -0.34), 0.33)):  # beim Feind stächen sie durch die Haube der Köhlerleute
