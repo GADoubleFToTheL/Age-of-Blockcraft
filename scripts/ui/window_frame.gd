@@ -17,6 +17,7 @@ const HEAD := Rect2(14, 0, -28, 44)  ## das Tuch: links, oben, so viel schmaler 
 const PICTURE := Vector2(64, 64)
 const PICTURE_UP: float = 22.0  ## so weit ragt das Bild oben über den Rahmen
 const CROSS := Vector2(28, 28)
+const TAB_GAP: float = 16.0  ## Luft zwischen Titel und Reitern
 const BACK: float = 136.0  ## so breit ist „Zurück“ mindestens
 const APART: float = 60.0  ## so weit steht ein roter Knopf vom nächsten weg
 const EDGE: float = 12.0  ## näher rückt das Fenster nicht an den Rand
@@ -65,6 +66,13 @@ static func look() -> Theme:
 			knob.set_size_override(Vector2i(24, 24))
 			theme_of_all.set_icon(state, "HSlider", knob)
 	return theme_of_all
+
+
+## Große Knöpfe, die in column übereinander hängen, sind reihum drei verschiedene Bretter: Sonst säße jede Kerbe an derselben Stelle.
+static func mix_boards(column: Control) -> void:
+	var boards: Array = column.find_children("*", "Button", true, false).filter(func(button: Button) -> bool: return button.theme_type_variation == &"BigButton")
+	for i: int in boards.size():
+		boards[i].theme_type_variation = [&"BigButton", &"BigButton2", &"BigButton3"][i % 3]
 
 
 ## Ein Bild in fester Größe, das keine Klicks abfängt.
@@ -172,16 +180,23 @@ func ask(yes: String, no: String, help: String = "{release_mouse}: zurück") -> 
 	button.theme_type_variation = &"DangerButton"
 	button.custom_minimum_size.x = BACK
 	actions.add_child(button)
-	var gap := Control.new()
-	gap.custom_minimum_size.x = APART - 2.0 * actions.get_theme_constant("separation")
-	actions.add_child(gap)
+	keep_apart(actions)
 	return button
 
 
-## Reiter stehen immer links im Tuch, anstelle des Titels. names: Kennung -> Aufschrift; choose(Kennung) kommt beim Klick auf einen anderen.
-## Welcher das helle Brett ist, sagt choose_tab.
-func show_tabs(names: Dictionary, choose: Callable) -> void:
-	title.hide()
+## Lücke hinter einem roten Knopf: So trifft ihn niemand aus Versehen.
+static func keep_apart(row: BoxContainer) -> void:
+	var gap := Control.new()
+	gap.custom_minimum_size.x = APART - 2.0 * row.get_theme_constant("separation")
+	row.add_child(gap)
+
+
+## Reiter stehen immer links im Tuch, anstelle des Titels, mit keep_title rechts neben ihm. names: Kennung -> Aufschrift; choose(Kennung)
+## kommt beim Klick auf einen anderen. Welcher das helle Brett ist, sagt choose_tab.
+func show_tabs(names: Dictionary, choose: Callable, keep_title: bool = false) -> void:
+	title.visible = keep_title
+	title.size_flags_horizontal = Control.SIZE_FILL
+	title.custom_minimum_size.x = title.get_minimum_size().x + TAB_GAP if keep_title else 0.0
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var row := HBoxContainer.new()
 	row.size_flags_horizontal = Control.SIZE_EXPAND_FILL

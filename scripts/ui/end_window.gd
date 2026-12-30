@@ -45,7 +45,7 @@ func _ready() -> void:
 	_again.theme_type_variation = &"MainButton"
 	_again_line = _add_line(pair, &"QuietLabel")
 	_to_menu = _add_button(_frame.body, "menu")
-	_frame.show_help("{release_mouse}: weiterspielen", "Weiterspielen")
+	_frame.show_help("{release_mouse}", "Weiterspielen")
 
 
 ## result: "won" oder "lost" (GameMode.outcome); text: ein Satz, warum; rows: linke und rechte Spalte der Bilanz, je Zeile [Name, Wert];

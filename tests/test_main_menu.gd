@@ -117,7 +117,7 @@ func test_esc_and_back_lead_to_the_page_before() -> void:
 	SaveGame.write(1, HEADER.duplicate(), {"wood": 1})
 	_open()
 	await get_tree().process_frame
-	for way: Array in [["Spielstände", "Löschen"], ["Spielstände", "Neues Spiel", "Weiter mit Normal", "Weiter mit Mittel"], ["Mitwirkende und Lizenzen"],
+	for way: Array in [["Spielstände", "Löschen"], ["Spielstände", "Neues Spiel", "Weiter mit Normal", "Weiter mit Mittel"], ["Mitwirkende"],
 			["Neues Spiel", "Weiter mit Normal", "Weiter mit Mittel"], ["Neues Spiel", "Endlose Welt, friedlich", "Weiter mit Endlose Welt, friedlich"]]:
 		for by_key: bool in [false, true]:
 			var pages: Array = [_texts()]
@@ -201,6 +201,22 @@ func test_a_double_click_stops_at_the_new_page() -> void:
 	assert_str(_menu._panel.title.text).is_equal("Schwierigkeitsgrad")
 
 
+## Nur die gewählte Figur lebt, dazu die, auf die man zeigt: Fünf Bühnen in jedem Bild neu zu zeichnen kostete zu viel.
+func test_only_the_chosen_figure_moves() -> void:
+	_open()
+	_menu._show_classes(1, "normal", false)
+	var stages: Array = _menu._page.find_children("*", "SubViewport", true, false)
+	var moving := func() -> Array:
+		return stages.map(func(stage: SubViewport) -> bool: return stage.render_target_update_mode == SubViewport.UPDATE_WHEN_VISIBLE and stage.can_process())
+	assert_array(moving.call()).is_equal([true, false, false, false, false])
+	var tiles: Array = _buttons().filter(func(button: Button) -> bool: return button is PictureButton)
+	tiles[2].mouse_entered.emit()
+	assert_array(moving.call()).is_equal([true, false, true, false, false])
+	tiles[2].mouse_exited.emit()
+	tiles[4].pressed.emit()
+	assert_array(moving.call()).is_equal([false, false, false, false, true])
+
+
 ## Unter den Figuren stehen genau die Fähigkeiten der Klasse, auf die man zeigt.
 func test_the_class_page_shows_what_the_class_can_do() -> void:
 	_open()
@@ -262,7 +278,7 @@ func test_the_line_under_continue_breaks_between_two_facts() -> void:
 ## Die Mitwirkenden sind lang: Pfeile, Bild auf und ab, Pos1 und Ende rollen. „Zurück“ bleibt dabei gewählt.
 func test_keys_roll_a_long_page() -> void:
 	_open()
-	_click("Mitwirkende und Lizenzen")
+	_click("Mitwirkende")
 	var text: RichTextLabel = _menu.find_children("*", "RichTextLabel", true, false)[0]
 	while not text.is_finished():
 		await get_tree().process_frame

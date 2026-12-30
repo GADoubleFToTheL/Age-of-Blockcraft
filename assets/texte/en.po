@@ -333,13 +333,6 @@ msgstr "N E S W"
 
 #. Wort
 #. scripts/ui/end_window.gd: _ready
-#. scripts/ui/overwrite_window.gd: _build
-#. scripts/ui/pause_menu.gd: _show_saving
-msgid "{release_mouse}: weiterspielen"
-msgstr "{release_mouse}: keep playing"
-
-#. Wort
-#. scripts/ui/end_window.gd: _ready
 #. scripts/ui/main_menu.gd: _show_home
 #. scripts/ui/main_menu.gd: _show_slots
 #. scripts/ui/main_menu.gd: _add_card
@@ -480,13 +473,12 @@ msgstr "Saved Games"
 msgid "Einstellungen"
 msgstr "Settings"
 
-#. Knopf
+#. Wort
 #. scripts/ui/main_menu.gd: _show_home
-#. scripts/ui/main_menu.gd: _show_credits
-msgid "Mitwirkende und Lizenzen"
-msgstr "Credits and Licenses"
+msgid "Mitwirkende"
+msgstr "Credits"
 
-#. Knopf
+#. Wort
 #. scripts/ui/main_menu.gd: _show_home
 #. scripts/ui/pause_menu.gd: _show_saving
 msgid "Beenden"
@@ -590,8 +582,13 @@ msgstr "Delete Slot %d?"
 
 #. Satz
 #. scripts/ui/main_menu.gd: _show_delete
-msgid "Danach ist der Platz leer. Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen, das Spiel zeigt sie nur nicht mehr."
-msgstr "This will empty the slot. Just in case, the files stay in your saved games folder, but the game won’t show them anymore."
+msgid "Danach ist der Platz leer."
+msgstr "This will empty the slot."
+
+#. Satz
+#. scripts/ui/main_menu.gd: _show_delete
+msgid "Zur Sicherheit bleiben die Dateien im Ordner der Spielstände liegen, das Spiel zeigt sie nur nicht mehr."
+msgstr "Just in case, the files stay in your saved games folder, but the game won’t show them anymore."
 
 #. Wort
 #. scripts/ui/main_menu.gd: _show_delete
@@ -607,6 +604,11 @@ msgstr "No, Keep It"
 #. scripts/ui/main_menu.gd: _delete
 msgid "Platz %d ist jetzt leer."
 msgstr "Slot %d is now empty."
+
+#. Titel
+#. scripts/ui/main_menu.gd: _show_credits
+msgid "Mitwirkende und Lizenzen"
+msgstr "Credits and Licenses"
 
 #. Titel
 #. scripts/ui/main_menu.gd: _show_modes
@@ -741,6 +743,12 @@ msgstr "A slot only holds two games. Overwriting will remove this from your list
 msgid "Überschreiben"
 msgstr "Overwrite"
 
+#. Knopf
+#. scripts/ui/overwrite_window.gd: _build
+#. scripts/ui/pause_menu.gd: _show_saving
+msgid "{release_mouse}: weiterspielen"
+msgstr "{release_mouse}: keep playing"
+
 #. Wort
 #. scripts/ui/overwrite_window.gd: _build
 msgid "Ohne Speichern gehen"
@@ -843,7 +851,7 @@ msgstr "Restore Defaults"
 msgid "Alle Tasten sind wieder wie am Anfang."
 msgstr "All keys are back to their defaults."
 
-#. Wort · steht im laufenden Spiel neben der gesperrten Sprachwahl, zwei Zeilen zu je etwa 15 Zeichen
+#. Wort · steht im laufenden Spiel klein unter „Sprache / Language“, höchstens etwa 28 Zeichen
 #. scripts/ui/settings_window.gd: _build_general
 msgid "Umstellen im Startbildschirm"
 msgstr "Change it in the main menu"
@@ -946,10 +954,15 @@ msgstr "Music"
 msgid "Nacht"
 msgstr "Night"
 
+#. Wort
+#. scripts/ui/settings_window.gd: _build_general
+msgid "Helligkeit"
+msgstr "Brightness"
+
 #. Satz
 #. scripts/ui/settings_window.gd: _build_general
-msgid "Helligkeit\nauch unter der Erde"
-msgstr "Brightness\nunderground too"
+msgid "auch unter der Erde"
+msgstr "underground too"
 
 #. Titel · Überschrift, darunter: der Kasten „Nächster Schritt“
 #. scripts/ui/settings_window.gd: _build_general
@@ -1054,8 +1067,8 @@ msgstr "Unlimited"
 
 #. Satz
 #. scripts/ui/settings_window.gd: _build_graphics
-msgid "Weniger Bilder: leiser Lüfter,\nweniger Strom."
-msgstr "Fewer frames: quieter fan,\nless power."
+msgid "Weniger Bilder: leiser Lüfter, weniger Strom."
+msgstr "Fewer frames: quieter fan, less power."
 
 #. Titel · die Figur des Spielers
 #. scripts/ui/settings_window.gd: _build_controls

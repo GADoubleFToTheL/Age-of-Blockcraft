@@ -222,7 +222,7 @@ Hinter dem Menü lebt jetzt ein Dorf im Abendlicht.
 - Esc geht auf jeder Seite einen Schritt zurück.
 - Nach deinem ersten Sieg zeigt unten rechts eine Tafel, mit welcher Klasse
   du auf welchem Schwierigkeitsgrad schon gewonnen hast.
-- "Mitwirkende und Lizenzen" nennt alle, deren freie Arbeit im Spiel steckt.
+- "Mitwirkende" (klein, ganz unten) nennt alle, deren freie Arbeit im Spiel steckt.
 - Kommt dein PC mit dem Dorf nicht mit oder steht die Grafik auf "Niedrig",
   ist es ein stehendes Bild.
 

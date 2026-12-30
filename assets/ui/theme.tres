@@ -32,6 +32,12 @@
 [ext_resource type="Texture2D" path="res://assets/ui/fill_life.png" id="fill_life"]
 [ext_resource type="Texture2D" path="res://assets/ui/fill_gold.png" id="fill_gold"]
 [ext_resource type="Texture2D" path="res://assets/ui/ribbon.png" id="ribbon"]
+[ext_resource type="Texture2D" path="res://assets/ui/board_b.png" id="board_b"]
+[ext_resource type="Texture2D" path="res://assets/ui/board_b_hover.png" id="board_b_hover"]
+[ext_resource type="Texture2D" path="res://assets/ui/board_b_pressed.png" id="board_b_pressed"]
+[ext_resource type="Texture2D" path="res://assets/ui/board_c.png" id="board_c"]
+[ext_resource type="Texture2D" path="res://assets/ui/board_c_hover.png" id="board_c_hover"]
+[ext_resource type="Texture2D" path="res://assets/ui/board_c_pressed.png" id="board_c_pressed"]
 
 [sub_resource type="StyleBox" id="board"]
 content_margin_left = 14.0
@@ -58,6 +64,60 @@ content_margin_right = 14.0
 content_margin_bottom = 8.0
 script = ExtResource("sharp_box")
 texture = ExtResource("board_pressed")
+edge = Vector4(12, 10, 12, 14)
+
+[sub_resource type="StyleBox" id="board_b"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_b")
+edge = Vector4(12, 10, 12, 14)
+
+[sub_resource type="StyleBox" id="board_b_hover"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_b_hover")
+edge = Vector4(12, 10, 12, 14)
+
+[sub_resource type="StyleBox" id="board_b_pressed"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_b_pressed")
+edge = Vector4(12, 10, 12, 14)
+
+[sub_resource type="StyleBox" id="board_c"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_c")
+edge = Vector4(12, 10, 12, 14)
+
+[sub_resource type="StyleBox" id="board_c_hover"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_c_hover")
+edge = Vector4(12, 10, 12, 14)
+
+[sub_resource type="StyleBox" id="board_c_pressed"]
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+script = ExtResource("sharp_box")
+texture = ExtResource("board_c_pressed")
 edge = Vector4(12, 10, 12, 14)
 
 [sub_resource type="StyleBox" id="board_disabled"]
@@ -678,6 +738,14 @@ BarLabel/font_sizes/font_size = 14
 BarLabel/fonts/font = ExtResource("bold")
 BigButton/base_type = &"Button"
 BigButton/font_sizes/font_size = 19
+BigButton2/base_type = &"BigButton"
+BigButton2/styles/hover = SubResource("board_b_hover")
+BigButton2/styles/normal = SubResource("board_b")
+BigButton2/styles/pressed = SubResource("board_b_pressed")
+BigButton3/base_type = &"BigButton"
+BigButton3/styles/hover = SubResource("board_c_hover")
+BigButton3/styles/normal = SubResource("board_c")
+BigButton3/styles/pressed = SubResource("board_c_pressed")
 BlueButton/base_type = &"MainButton"
 BlueButton/font_sizes/font_size = 17
 Button/colors/font_color = Color(0.1647, 0.0941, 0.0471, 1)

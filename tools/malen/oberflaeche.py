@@ -13,7 +13,7 @@ from malkasten import from_oklab, polygon, rgb, spindle, step, to_linear, tone, 
 K = 6  # so fein wird gemalt, je Punkt der Grundgröße; gespeichert wird halb so fein, also dreifach
 TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht gestreckt wird (alles in Punkten der Grundgröße)
     "frame": (96, 96, 36, 36, 36, 36), "head": (96, 44, 28, 6, 28, 10),
-    **{n: (48, 44, 12, 10, 12, 14) for n in ("board", "board_hover", "board_pressed", "board_disabled", "board_chosen", "board_quiet", "board_danger")},
+    **{n: (48, 44, 12, 10, 12, 14) for n in ("board", "board_hover", "board_pressed", "board_disabled", "board_chosen", "board_quiet", "board_danger", *(f"board_{a}{z}" for a in "bc" for z in ("", "_hover", "_pressed")))},
     **{n: (48, 48, 8, 8, 8, 8) for n in ("field", "field_hover", "field_chosen", "field_done", "field_disabled", "field_magic")},
     "groove": (48, 16, 5, 5, 5, 5), "fill": (48, 16, 5, 5, 5, 5), "thumb": (16, 48, 5, 5, 5, 5),
     "banner": (560, 200), "ornament": (440, 28),
@@ -187,24 +187,28 @@ def faser(b, y, dick, stufe, seed):
     r = np.random.default_rng(seed); w, p = krumm(r, b.b, b.fest[::2], 0.35), krumm(r, b.b, b.fest[::2], 0.45); b.ton(np.clip(0.5 - (np.abs(b.Y - y - w(b.X)) - dick / 2 * (1 + p(b.X))) * K / 2, 0, 1) * (b.d < 0), stufe)
 
 
-def brett(b, farbe=BRETT, oben=1.0, dicke=3.4, hell=1.9, dunkel=-1.7, maser=1.0, kante=ink("#7f4f2d")):
-    """Knopf: ein Brett mit Fase, unten sieht man seine Kante. oben: so weit liegt es unter dem Bildrand, dicke: so viel Kante."""
-    unten = b.h - 1.1; ganz = schnitt(b, 1, oben, 47, unten, 2.3, 11); d = b.d = schnitt(b, 1, oben, 47, unten - dicke, 2.3, 11); o = oben - 1
+SAEGE = (  # drei Bretter für Knöpfe, die übereinander hängen: je Startwert für die gekappten Ecken, für die Fasern und die Risse (x, y, lang, dick, Winkel), ganz in den Ecken (strecken)
+    (11, 40, ((43.6, 5.8, 8.0, 1.0, 182), (5.0, 33.4, 9.0, 1.2, 1.5))), (17, 60, ((4.8, 6.4, 8.6, 1.1, -2), (43.2, 32.8, 7.0, 0.9, 178))), (23, 80, ((3.8, 35.0, 6.0, 1.0, 2),)))
+
+
+def brett(b, farbe=BRETT, oben=1.0, dicke=3.4, hell=1.9, dunkel=-1.7, maser=1.0, kante=ink("#7f4f2d"), art=0):
+    """Knopf: ein Brett mit Fase, unten sieht man seine Kante. oben: so weit liegt es unter dem Bildrand, dicke: so viel Kante, art: welches aus SAEGE."""
+    ecken, fasern, risse = SAEGE[art]; unten = b.h - 1.1; ganz = schnitt(b, 1, oben, 47, unten, 2.3, ecken); d = b.d = schnitt(b, 1, oben, 47, unten - dicke, 2.3, ecken); o = oben - 1
     b.auf(ganz - 0.95, TINTE); b.auf(ganz, kante); b.ton(step(b.Y, unten - dicke * 0.55 - 0.2, unten - dicke * 0.55 + 0.2) * (ganz < 0), -1.8); b.auf(d - 0.4, S(kante, -3.0), nur=True); b.auf(d, farbe); b.ton((d < 0) * np.clip(0.55 - b.Y / 40, -0.5, 0.5), 0.7)
-    for k, (y, dick, stufe) in enumerate(((4.6, 0.9, -1.1), (6.0, 0.6, 0.8), (8.2, 0.6, -0.8), (32.0, 0.6, -0.8), (33.5, 0.6, 0.8), (35.3, 1.0, -1.2))): faser(b, y + o, dick, stufe * maser, 40 + k)
-    for x, y, lang, dick, w in ((43.6, 5.8, 8.0, 1.0, 182), (5.0, 33.4, 9.0, 1.2, 1.5)): b.riss(x, y + o, lang, dick, w, farbe, root=0.8, belly=0.2, tip=1.4)
+    for k, (y, dick, stufe) in enumerate(((4.6, 0.9, -1.1), (6.0, 0.6, 0.8), (8.2, 0.6, -0.8), (32.0, 0.6, -0.8), (33.5, 0.6, 0.8), (35.3, 1.0, -1.2))): faser(b, y + o, dick, stufe * maser, fasern + k)
+    for x, y, lang, dick, w in risse: b.riss(x, y + o, lang, dick, w, farbe, root=0.8, belly=0.2, tip=1.4)
     fase(b, d, 1.7, hell, dunkel); return d
 
 
-def board(b): brett(b)
+def board(b, art=0): brett(b, art=art)
 
 
-def board_hover(b):
-    d = brett(b, ink("#e0bb86")); b.auf(np.abs(d + 1.0) - 0.8, ink("#fff3dc")); fase(b, d, 1.8, 0.0, -0.9)
+def board_hover(b, art=0):
+    d = brett(b, ink("#e0bb86"), art=art); b.auf(np.abs(d + 1.0) - 0.8, ink("#fff3dc")); fase(b, d, 1.8, 0.0, -0.9)
 
 
-def board_pressed(b):
-    b.auf(schnitt(b, 1, 1, 47, 42.9, 2.3, 11) - 0.95, TINTE, 0.85); d = brett(b, ink("#a97f4e"), 3.2, 1.5, -1.4, 1.0)
+def board_pressed(b, art=0):
+    b.auf(schnitt(b, 1, 1, 47, 42.9, 2.3, SAEGE[art][0]) - 0.95, TINTE, 0.85); d = brett(b, ink("#a97f4e"), 3.2, 1.5, -1.4, 1.0, art=art)
     b.ton((d < 0) * (1 - step(b.Y, 5.4, 6.4)), -1.7); b.ton((d < 0) * (1 - step(b.X, 2.6, 3.4)), -1.0)
 
 
@@ -496,11 +500,12 @@ def ribbon(b):
 
 MALER = {f.__name__: f for f in (frame, head, board, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
                                     panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle, close, nobody, ribbon)}
+MALER |= {f"board_{a}{f.__name__[5:]}": functools.partial(f, art=k) for k, a in enumerate("bc", 1) for f in (board, board_hover, board_pressed)}
 
 
 def kontrast(name, bild):
     """Schwächster Kontrast zwischen der Mitte eines Bedienteils und der Schrift, die das Spiel daraufsetzt."""
-    l, o, r, u = TEILE[name][2:] or (44, 20, 44, 34); schrift = {"board_disabled": "#d2c5b2", "field_disabled": "#c9b79c"}.get(name, "#2a180c" if name in ("board", "board_hover", "board_pressed", "key", "warning_gold", "ribbon") else "#f4ead6")
+    l, o, r, u = TEILE[name][2:] or (44, 20, 44, 34); schrift = {"board_disabled": "#d2c5b2", "field_disabled": "#c9b79c"}.get(name, "#2a180c" if name in ("key", "warning_gold", "ribbon") or name.startswith("board") and name[6:] in ("", "hover", "pressed", "b", "b_hover", "b_pressed", "c", "c_hover", "c_pressed") else "#f4ead6")
     hell = lambda c: to_linear(c) @ (0.2126, 0.7152, 0.0722) + 0.05; a, b = hell(np.array(rgb(schrift))), hell(np.asarray(bild)[o * 3:-u * 3, l * 3:-r * 3, :3] / 255); return float((np.maximum(a, b) / np.minimum(a, b)).min())
 
 

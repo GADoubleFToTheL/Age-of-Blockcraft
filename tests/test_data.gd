@@ -388,7 +388,15 @@ func test_classes_reference_known_things() -> void:
 		assert_bool(ResourceLoader.exists(Figure.MODEL_DIR + String(entry["model"]) + ".glb")).override_failure_message("'%s': Modell fehlt" % class_id).is_true()
 		for item_id: String in entry.get("start_items", {}):
 			assert_bool(_items.has(item_id)).override_failure_message("'%s' startet mit unbekanntem '%s'" % [class_id, item_id]).is_true()
-		assert_bool(not entry.has("weapon") or ResourceLoader.exists(Models.WEAPON_DIR + String(entry["weapon"]) + ".glb")).is_true()
+		var stage: Dictionary = entry["stage"]
+		for weapon: String in [entry.get("weapon", ""), stage.get("nocks", "")]:
+			assert_bool(weapon.is_empty() or ResourceLoader.exists(Models.WEAPON_DIR + weapon + ".glb")).override_failure_message("'%s': '%s' fehlt" % [class_id, weapon]).is_true()
+		assert_bool(Color.html_is_valid(String(stage["light"]))).is_true()
+		assert_bool(not stage.has("shows") or tree[stage["shows"]].has("ability") and ResourceLoader.exists("res://assets/ui/stage_%s.png" % stage["shows"])).is_true()
+		assert_bool(entry.has("weapon") or stage.has("shows")).override_failure_message("'%s' steht mit leeren Händen da" % class_id).is_true()
+		var figure: Figure = auto_free(Figure.create(entry["model"], 1.8, Color.WHITE))
+		for part: String in stage["pose"]:
+			assert_object(figure.find_child(part, true, false)).override_failure_message("'%s': Teil '%s' gibt es nicht" % [class_id, part]).is_not_null()
 		var hero := Hero.new(config, class_id, _items)
 		var slots: Array = []
 		var effects: Array = entry["effects"].duplicate()

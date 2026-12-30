@@ -441,9 +441,11 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
   „Zurück“; schließt es nur, reichen Kreuz und Taste. Unten rechts steht nur, was weiterführt.
 - **Vier Knöpfe, sonst keine:** Blau (`BlueButton`) die eine Hauptsache einer Seite, helles Holz (`Button`) alles Gewöhnliche, dunkles Holz (`QuietButton`, `#705236`) die Nebensache,
   Rotbraun (`DangerButton`, `#8c3428`) was etwas zerstört. Ein roter Knopf steht 60 Punkte vom nächsten weg, die sichere Antwort daneben ist blau. Ein vertieftes Feld ist nie ein Knopf.
+- **Große Knöpfe übereinander** (Startseite, Menü) sind reihum drei verschieden gesägte Bretter (`SAEGE`), sonst sitzt jede Kerbe an derselben Stelle. Was hinausführt oder Nebensache ist (Mitwirkende, Beenden), steht nach
+  einer Lücke, dunkel und kleiner.
 - **Kacheln** (`PictureButton`) stehen da, wo viel zur Wahl steht, **Karten** (`ActionCard`: großes Bild, Satz, Preis, heller Knopf) da, wo es höchstens zwei Dinge gibt. Nie eine kleine Kachel in einem großen, leeren Fenster.
   Reihenfolge überall: was geht, dann wofür etwas fehlt, zuletzt das Gesperrte. Gesperrt = blasses Bild, Schloss **auf** dem Bild und ein Wort warum. Je Karte ist ein Knopf hell, sonst keiner. Zwischen Name und sichtbarem Rand bleibt Luft.
-- **Karte** (Spielstände): links das Bild, 64 Punkte, daneben leise der Platz, groß wer es ist, leise der Rest. Rechts die Knöpfe, alle gleich breit, der wichtigste blau und bei jeder Karte an derselben Stelle ganz rechts.
+- **Karte** (Spielstände): links das Bild, 64 Punkte, daneben leise der Platz, groß wer es ist, leise der Rest. Rechts die Knöpfe, alle gleich breit, der wichtigste blau und bei jeder Karte an derselben Stelle ganz rechts. Nur „Löschen“ ist schmaler, rot und steht für sich.
   Ein leerer Platz zeigt eine ins Feld geschnitzte Figur (`nobody`), damit alle Karten denselben Aufbau haben.
 - **Bildkachel** (Modus, Schwierigkeitsgrad, Klasse): oben das Bild von Rand zu Rand, darunter der Name (17) und leise (14) ein oder zwei kurze Zeilen, alle Kacheln einer Reihe gleich lang. Der ganze Satz
   steht in einem Feld unter der Reihe und gehört zur gewählten. **Gewählt** heißt: Die ganze Kachel ist blaues Tuch, die Bilder der anderen sind ein Viertel dunkler, bis die Maus auf sie zeigt. Ein Klick wählt nur,
@@ -463,6 +465,7 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 | Darauf | Tuch `#2f57a2`, Eisen `#6d7787`, Späne `#e6c48e` | Das Ergebnis liegt auf einem blauen Tuch mit hellem Saum, der Hammer daneben zeigt, was hier geschieht (statt eines Pfeils). Wenige Späne, nur am Rand |
 | Schiefertafel | `#2a303a`, Leiste `#b98d5a` | hier steht alles in Worten: Name, Zutaten, Grund. Wischspuren ganz leise, die Schrift hat Vorrang |
 | Nische (`niche`) | Bretter `#3a2a20` | dunkel, damit die Figur davor leuchtet. Sie steht auf einer Baumscheibe |
+| Bühne der Klassen (`stage`, darüber `stage_light`) | Bretter `#33241b`, Licht je Klasse | dieselben Bretter und dieselbe Baumscheibe, größer und mit Dielen. Von hinten kommt Licht in der Farbe der Klasse: Es liegt auf den Brettern, am Boden und als Kante auf der Figur. So kennt man die fünf schon an der Farbe |
 | Runenplatte (`rune_slab`) | Stein `#86817f`, Zeichen `#3fdbe6` | graue Platte mit abgeschlagenem Rand, warm genug, dass sie neben dem Holz nicht lila wirkt. Schale im Ring aus vierzehn eigenen Zeichen, sie leuchten nur schwach; eines weist zum Feld mit dem Namen |
 | Fassung (`socket`) | Bronze `#b97b38` | Ring mit vier Krallen, leer ein dunkles Loch mit Raute, voll sitzt ein Runenstein darin. So zählt man freie Plätze ohne Zahl |
 

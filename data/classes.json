@@ -14,6 +14,10 @@
 			"brief": "Feuer und Frost\naus der Ferne",
 			"description": "Kämpft aus der Ferne mit Feuer und Frost. Seine Energie lädt schneller, dafür hält er wenig aus.",
 			"model": "mage",
+			"stage": {
+				"light": "#7c5cff", "turn": 10, "right": 0.08, "shows": "fireball",
+				"pose": { "arm-right": [-80, -38, 0], "arm-left": [-45, 25, 15], "head": [0, -8, 0], "leg-left": [-8, 0, 4], "leg-right": [8, 0, -4] }
+			},
 			"effects": [
 				{ "stat": "max_health", "op": "mul", "value": 0.8 },
 				{ "stat": "energy_regen", "op": "mul", "value": 1.4 }
@@ -145,6 +149,10 @@
 			"brief": "Heilt und stärkt\ndas Dorf",
 			"description": "Heilt sich, seine Leute und Gebäude und lässt das Dorf schneller arbeiten. Erholt sich dreimal so schnell.",
 			"model": "healer",
+			"stage": {
+				"light": "#3fd07a", "turn": 10, "right": 0.05, "shows": "healing_ring",
+				"pose": { "arm-right": [-70, -40, 0], "arm-left": [-35, 35, 10], "head": [-2, 0, 0] }
+			},
 			"effects": [
 				{ "stat": "health_regen", "op": "mul", "value": 3.0 }
 			],
@@ -280,6 +288,11 @@
 			"brief": "Hält viel aus und\nschlägt rundum",
 			"description": "Hält viel aus und schlägt rundum zu. Treffer geben ihm Energie. Macht eigene Soldaten stärker.",
 			"model": "warrior",
+			"weapon": "iron_sword",
+			"stage": {
+				"light": "#ff5a3c", "turn": -20, "right": 0.1,
+				"pose": { "arm-right": [-115, -40, 0], "arm-left": [15, 0, 28], "head": [0, 10, 0], "leg-left": [-16, 0, 12], "leg-right": [12, 0, -12] }
+			},
 			"combat": true,
 			"effects": [
 				{ "stat": "max_health", "op": "mul", "value": 1.2 },
@@ -418,6 +431,11 @@
 			"brief": "Baut doppelt\nso schnell",
 			"description": "Baut doppelt so schnell und sprengt Gestein ins Inventar. Treibt seine Leute an. Abbauen gibt ihm Energie.",
 			"model": "builder",
+			"weapon": "iron_pickaxe",
+			"stage": {
+				"light": "#ffb04a", "turn": 20, "right": 0.18,
+				"pose": { "arm-right": [-85, -45, 0], "arm-left": [10, 0, 34], "leg-left": [0, 0, 9], "leg-right": [0, 0, -9] }
+			},
 			"effects": [
 				{ "stat": "build_speed", "op": "mul", "value": 2.0 },
 				{ "stat": "energy_on_block", "op": "add", "value": 2 }
@@ -552,6 +570,10 @@
 			"start_items": { "bow": 1, "arrow": 32 },
 			"weapon": "bow",
 			"model": "marksman",
+			"stage": {
+				"light": "#3fc4e0", "turn": -55, "right": 0.2, "aims": true, "nocks": "arrow",
+				"pose": { "arm-right": [-88, -10, 0], "arm-left": [-88, -14, 0], "head": [0, 40, 0], "leg-left": [16, 0, 5], "leg-right": [-16, 0, -5] }
+			},
 			"combat": true,
 			"effects": [
 				{ "stat": "max_health", "op": "mul", "value": 0.9 },
