@@ -53,20 +53,12 @@ def stoff(name, fassung, breit, hoch):
     return oklab(np.asarray(Image.open(os.path.join(ZIEL, name + ".png")).convert("RGB").crop((0, 256 * fassung, breit, 256 * fassung + hoch)), float) / 255)
 
 
-def polster(u, v, seed, n, r):
-    """Runde Moospolster, die vorderen liegen über den hinteren: (Helligkeit -1..1, Rand 0..1)."""
-    z = rng(seed); hell = np.zeros_like(u); rand = np.zeros_like(u)
-    for x, y in sorted(z.uniform(-1.15, 1.15, (n, 2)), key=lambda p: -p[1]):
-        q = r * z.uniform(0.7, 1.25); d = np.hypot(u - x, (v - y) * 1.15) / q; m = 1 - step(d, 0.94, 1.02); h = 0.9 - 1.5 * np.hypot(u - x + q * 0.30, v - y - q * 0.35) / q; hell = hell * (1 - m) + np.clip(h, -1, 1) * m; rand = rand * (1 - m) + step(d, 0.72, 1.0) * m
-    return hell, rand
-
-
 def wildwuchs(a):
     """Die Felder für Busch, Findling und Stumpf. Das Licht macht hier der Shader, gemalt ist nur: Fuß dunkel und kühl, oben hell und warm."""
     at, u, v = feld("busch"); a[at] = stoff("leaves", 0, 256, 256) + treppe(v, np.array([-0.115, 0.012, -0.030]), np.array([-0.030, 0.0, -0.004]), np.array([0.030, -0.006, 0.014]), np.array([0.075, -0.012, 0.030]))
     halmfarbe(a, "blatt", "#3f7d35", "#86b540", 0.034); halmfarbe(a, "zweig", "#5c4434", "#a98d6a", 0.030)
-    at, u, v = feld("rinde"); c = stoff("log_side", 0, 256, 256); c = (c - farbe("#755440")) * [0.9, 0.7, 0.7] + farbe("#6f5f52") + treppe(v, np.array([-0.100, 0.004, -0.012]), np.zeros(3), np.array([0.035, 0, 0.006])); hell, rand = polster(u, v * 2 - 1, 5, 110, 0.19)
-    m = (1 - step(v - 0.24 - 0.14 * np.sin(u * 7.0) - 0.07 * np.sin(u * 17 + 1), -0.02, 0.03))[..., None]; a[at] = c * (1 - m) + (farbe("#5f7d38") + hell[..., None] * [0.055, -0.004, 0.022] - rand[..., None] * [0.070, 0.0, 0.020]) * m
+    at, u, v = feld("rinde"); c = stoff("log_side", 0, 256, 256); c = (c - farbe("#755440")) * [0.9, 0.7, 0.7] + farbe("#6f5f52") + treppe(v, np.array([-0.100, 0.004, -0.012]), np.zeros(3), np.array([0.035, 0, 0.006]))
+    m = (1 - step(v - 0.24 - 0.14 * np.sin(u * 7.0) - 0.07 * np.sin(u * 17 + 1), -0.02, 0.03))[..., None]; a[at] = c * (1 - m) + (a[feld("moos")[0]][np.arange(256) - 80][:, np.abs(np.arange(256) * 1.6 % 454 - 227).astype(int) + 14] - [0.030, 0, 0.008]) * m  # Mitte der Moosdecke, breiter als hoch, weil das Feld am Stamm schmal liegt
     at, u, v = feld("fels"); a[at] = stoff("stone", 1, 192, 256) + treppe(v, np.array([-0.120, 0.004, -0.018]), np.array([-0.020, 0, -0.002]), np.array([0.025, 0, 0.006]))
     at, u, v = feld("schnee"); a[at] = treppe(v, farbe("#aebfd3"), farbe("#cfdbe7"), farbe("#e6edf3"), farbe("#f0f4f7")) - (np.exp(-((v - 0.55 - 0.05 * np.sin(u * 3)) / 0.04) ** 2) * 0.020)[..., None] * [1, 0, 0.2]
     at, u, v = feld("bruch"); q = (u * 5.5 + 0.35 * np.sin(v * 5)) % 1; a[at] = treppe(v + 0.06 * np.sin(u * 23), farbe("#2e1f1a"), farbe("#5e402c"), farbe("#9a7348"), farbe("#cfae78")) + ((1 - step(q, 0.05, 0.40)) * -0.050 + step(q, 0.75, 0.95) * 0.022)[..., None] * [1, 0, 0.1]
@@ -135,7 +127,7 @@ def moos(a):
 
 
 def blatt():
-    a = np.zeros((HOCH, BREIT, 3)); a[:] = farbe("#5b8a3e"); deckung = np.ones((HOCH, BREIT)); wildwuchs(a); moos(a); laub(a, deckung)
+    a = np.zeros((HOCH, BREIT, 3)); a[:] = farbe("#5b8a3e"); deckung = np.ones((HOCH, BREIT)); moos(a); wildwuchs(a); laub(a, deckung)
     halmfarbe(a, "gras", "#4f8a3a", "#a3cb62"); halmfarbe(a, "gras2", "#457f3c", "#8dbd58"); halmfarbe(a, "duerr", "#b08e4a", "#e6d08a"); halmfarbe(a, "duerr2", "#997740", "#d3b972"); halmfarbe(a, "schilf", "#6d8a45", "#b7bd74"); halmfarbe(a, "stiel", "#4d7a38", "#6f9b48", 0.02)
     at, u, v = feld("kolben"); c = treppe(v, *(farbe(t) for t in ("#5a3825", "#7a4f30", "#7a4f30", "#8d613c"))); c += ((1 - step(np.abs(u + 0.35), 0.10, 0.45)) * 0.050 - step(u, 0.30, 0.85) * 0.045)[..., None] * [1, 0, 0.1]; a[at] = c  # Rohrkolben: samtig, links ein breites Licht
     # Mohn: vier runde Blätter, jedes liegt über dem nächsten, dunkle Mitte mit Staubfäden
@@ -231,7 +223,7 @@ class Pflanze:
     # Wildwuchs: Körper mit echten Flächen, die das Licht selbst zeichnet
 
     def facette(self, name, ecken, licht, breit, hoch=None, schub=0.0, auf=None):
-        """Ebene Fläche als Fächer. Das Bild liegt unverzerrt auf ihr, breit: so viele Blöcke deckt das Feld. hoch: dann richtet sich v nach der Höhe über dem Boden (dunkler Fuß). auf: eigene Lage des Bilds."""
+        """Ebene Fläche als Fächer. Das Bild liegt unverzerrt auf ihr, breit: so viele Blöcke deckt das Feld. hoch: dann richtet sich v nach der Höhe über dem Boden (dunkler Fuß). auf: eigene Lage des Bilds und eigenes Licht."""
         n = np.asarray(licht, float); t = np.cross([0, 1, 0], n) if abs(n[1]) < 0.95 else np.array([1.0, 0, 0]); t = t / np.linalg.norm(t); b = np.cross(n, t); m = np.mean(ecken, 0)
         auf = auf or (lambda p: (p, (p - m) @ t / breit * 2 + schub, p[1] / hoch if hoch else 0.5 + (p - m) @ b / breit))
         for i in range(1, len(ecken) - 1): self.dreieck(name, auf(ecken[0]), auf(ecken[i]), auf(ecken[i + 1]), licht=licht)
@@ -246,10 +238,11 @@ class Pflanze:
         dick = [(n, w + dicke) for n, w in ebenen[:-1]]; gipfel = max(p[1] for i in range(len(dick)) for p in schneiden(dick + ebenen[-1:], i))
         def haut(p):  # das Moos liegt wie ein Tuch über dem Stein, von oben nach außen abgewickelt: keine Naht zwischen den Flächen, und das Licht läuft weich darüber
             q = p - mitte; r = np.hypot(q[0], q[2]); s = (r + 0.9 * (gipfel - q[1])) / max(r, 1e-6) / 0.88; return p, q[0] * s, 0.5 + q[2] * s / 2, q * [1, 0.7, 1] + [0, 0.05, 0]
+        def schnee(p): q = p - mitte; return p, np.sin(3 * np.arctan2(q[2], q[0])) * 0.6, 0.12 + 0.88 * (q[1] / gipfel) ** 1.4, q * [0.55, 0.3, 0.55] + [0, 0.28, 0]  # hängt über die Kanten, am Saum bläulich
         for i, (n, w) in enumerate(dick):
             flaeche = schneiden(dick + [(-schief / np.linalg.norm(schief), -ab[2] / np.linalg.norm(schief))], i)
             if len(flaeche) < 3: continue
-            self.facette(kappe, [mitte + p for p in flaeche], n * 0.7 + [0, 0.5, 0] if kappe == "moos" else n * 0.4 + [0, 0.9, 0], 0.80, None, z.uniform(-0.2, 0.2), haut if kappe == "moos" else None); runter = np.cross(n, np.cross(n, [0, 1.0, 0])); runter /= max(np.linalg.norm(runter), 1e-6)
+            self.facette(kappe, [mitte + p for p in flaeche], n, 0.80, auf=haut if kappe == "moos" else schnee); runter = np.cross(n, np.cross(n, [0, 1.0, 0])); runter /= max(np.linalg.norm(runter), 1e-6)
             for a, b in zip(flaeche, np.roll(flaeche, -1, 0)):
                 if max(abs(a @ schief - ab[2]), abs(b @ schief - ab[2])) > 1e-4: continue
                 if kappe == "schnee":  # Schnee hängt als eine Decke in weiten Bögen, überall gleich weit vor dem Stein
@@ -258,7 +251,7 @@ class Pflanze:
                         for m, v in ebenen[:-1]: t = q @ m - v; q = q + m * max(0.0, dicke * 1.6 * min(1.0, 1 + t / 0.12) - max(t, 0.0))  # auch um die Kante herum, sonst schaut dort der Stein heraus
                         return np.maximum(q, [-9, 0.004, -9])
                     stufen = max(1, round(np.linalg.norm(b - a) / 0.09)); oben = [a + (b - a) * k / stufen for k in range(stufen + 1)]
-                    for c, d in zip(oben, oben[1:]): e, f = saum(c), saum(d); w = n * 0.5 + [0, 0.7, 0]; self.dreieck(kappe, (mitte + c, -0.4, 0.52), (mitte + d, 0.4, 0.52), (mitte + f, 0.4, 0.12), licht=w); self.dreieck(kappe, (mitte + c, -0.4, 0.52), (mitte + f, 0.4, 0.12), (mitte + e, -0.4, 0.12), licht=w)
+                    for c, d in zip(oben, oben[1:]): e, f = saum(c), saum(d); self.dreieck(kappe, *(schnee(mitte + q) for q in (c, d, f))); self.dreieck(kappe, *(schnee(mitte + q) for q in (c, f, e)))
                     continue
                 if np.linalg.norm(b - a) < 0.03: continue
                 n_lappen = max(1, round(np.linalg.norm(b - a) / lappen))

@@ -95,13 +95,15 @@ Die Form steht als `"clumps"` in `data/world.json`: eine Krone ist ein bis vier 
 
 | Landschaft | Bäume | Umriss |
 |---|---|---|
-| Wiese | `round`, `broad`, `slim` gemischt | rund mit angesetztem Ballen, ausladend mit mehreren Ballen, schlank wie eine Flamme aus hellem Laub |
+| Wiese | `round`, `broad`, `slim` gemischt | rund mit gewölbter Kuppe, ausladend und flach mit einem Buckel, schlank wie eine Flamme aus hellem Laub |
 | Nadelwald | `fir` | Tanne in Stufen: breite Lage, schmale Lage, breite Lage, oben genau ein Block |
 | Sandland | `umbrella` | flacher Schirm, oft mit einem zweiten, tieferen Schirm daneben |
 | Fels | `pine` | Kiefer: Nadelpolster an einem sichtbaren Stamm |
 | Schnee | `snow_fir` | schmaler, hoher Spitzturm |
 
 - **Verboten:** zwei Lagen 5×5 und darauf eine 3×3 (der Kasten-Baum eines anderen Spiels), eine Spitze aus zwei Blöcken übereinander (Schornstein), zwei gleiche Kronen nebeneinander.
+- **Kein Kasten, von keiner Seite.** Sieht man eine Krone von vorn, füllt sie ihren Rahmen höchstens zu neun Zehnteln (`test_land.gd`), gut sind sieben. Eine Säule aus 3×3 füllt ihn ganz. Rund wirkt ein breiter,
+  flacher Ballen mit einem kleineren obendrauf; ein kugelrunder hat bei fünf Blöcken Breite schon gerade Wände, und ein zweiter daneben füllt ihm die Ecken.
 - Ein Ballen mit Radius 2,83 bis 2,99 ist ein volles Quadrat aus 5×5 Blöcken, darunter fehlen die Ecken: Bei runden Kronen darum unter 2,8 bleiben, bei Schirmen über 3 gehen. Radius 1 gibt ein Plus, 1,42 ein 3×3.
 - Tannen brauchen den Wechsel von breiter und schmaler Lage. Ein glatter Kegel hat in der Mitte drei Blöcke hohe Wände und sieht aus wie ein grünes Haus.
 - **Blattballen** machen den Umriss weich: Vor jeder freien Seite eines Laub-Blocks liegt eine Fläche, 1,5 Blöcke breit, mit gemaltem Laub, das ringsum ausgeschnitten ist (`laub()` in `pflanzen.py`,
@@ -276,8 +278,10 @@ hat höchstens 44 Dreiecke (Schilf 60, Gras 28, Findling 130, Stumpf 160, dürre
   Nur das Laub der Kronen ist ausgeschnitten (siehe „Baumkronen“).
 - **Wildwuchs** füllt die Lücke zwischen Grasbüschel und Baum und ist höchstens hüfthoch: Man geht hindurch, darum ragt nichts über die Zelle. Er hat echte Flächen, das Licht macht der Shader. Gemalt ist nur: Fuß
   dunkel und kühl, oben hell und warm, darunter ein weicher Schatten, sonst schwebt er. Fels, Rinde und Laub sind Ausschnitte aus den Block-Bildern daneben.
-  Moos liegt als eine Decke auf dem Stein, von oben nach außen abgewickelt (`haut()`). Je Fläche einzeln gemalt zerfällt es von nah in Dreiecke.
-  Merkmale: Findling mit schiefer Moosmütze in runden Lappen, Stumpf hohl und schief abgebrochen mit drei orangen Porlingen, Busch aus drei ungleichen Ballen, dürrer Busch aus krummen Ruten mit wenigen gelben Blättchen.
+  Moos liegt als eine Decke auf dem Stein, von oben nach außen abgewickelt (`haut()`), und das Licht läuft weich darüber. Je Fläche einzeln gemalt zerfällt es von nah in Dreiecke. Es besteht aus denselben Polstern
+  wie auf dem Waldboden (`moss_lump`), jedes hell zur Mitte und dunkel nach außen. Lauter gleiche Ovale mit dunklem Rand sind Schuppen.
+  Merkmale: Findling mit schiefer Moosmütze in runden Lappen, Stumpf hohl und schief abgebrochen mit drei orangen Porlingen, Busch aus drei ungleichen Ballen, dürrer Busch aus krummen Ruten,
+  daran wenige spitze Blätter, unten welk und oben noch grünlich. Jedes sitzt mit dem Fuß am Zweig, sonst schweben Schnipsel.
 - **Gras steht in Nestern**: wenige Beete, darin dicht, dazwischen kurze Wiese. Überall gleich verstreut sieht es aus wie ausgesät.
 - Beleuchtet wird jede Pflanze wie der Boden darunter (Normale nach oben) und sie dreht sich zufällig. Licht ist darum so gemalt, dass es aus jeder Richtung stimmt: Fuß dunkel und kühl, Spitze hell und warm,
   eine Hälfte des Blatts dunkler. Eine Blüte liest man als Schale, weil ihre Mitte dunkel ist und zwei ihrer Blätter tiefer liegen. Ihr Stiel sind zwei gekreuzte Streifen: Ein einzelner verschwindet von der Seite, und rote Fetzen schweben im Gras.

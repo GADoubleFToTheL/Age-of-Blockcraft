@@ -24,13 +24,14 @@ void vertex() {
 		vec3 luck = fract(sin(dot(middle + side * 0.31, vec3(12.9898, 78.233, 37.719))) * vec3(43758.5453, 22578.1459, 19642.3490));
 		float turn = (upright ? (luck.x - 0.5) * 0.3 : luck.x * TAU) + sin(TIME * (1.1 + luck.y) + luck.z * TAU) * 0.03;
 		vec3 to_eye = CAMERA_POSITION_WORLD - middle;
-		float open = smoothstep(0.05, 0.30, abs(dot(normalize(to_eye), side))); // von der Kante gesehen wäre er ein schwebender Strich
+		float seen = dot(normalize(to_eye), side);
+		float open = smoothstep(0.05, 0.30, abs(seen)); // von der Kante gesehen wäre er ein schwebender Strich
 		float far = smoothstep(48.0, 60.0, length(to_eye)); // in der Ferne zieht er sich in den Würfel zurück
 		vec3 at = VERTEX - middle - side * 0.5;
 		at = at * cos(turn) + cross(side, at) * sin(turn);
 		at = at * mix(0.6, 1.0, open) * (1.0 - 0.4 * far) + (luck.zxy - 0.5) * 0.14;
 		at -= side * dot(at, side);
-		at += side * (0.03 + 0.12 * luck.y) * mix(0.4, 1.0, open) * (1.0 + (luck.z * 2.0 - 1.0) * 0.85 * (at.x + at.y + at.z)); // verschieden hoch und schief, sonst schneiden sich Nachbarn in einer geraden Linie
+		at += side * (0.03 + 0.12 * luck.y) * mix(0.4, 1.0, smoothstep(0.05, 0.30, seen)) * (1.0 + (luck.z * 2.0 - 1.0) * 0.85 * (at.x + at.y + at.z)); // verschieden hoch und schief, sonst schneiden sich Nachbarn in einer geraden Linie; von hinten liegt er an
 		place = far < 1.0 ? middle + side * (0.5 - 0.16 * far) + at : vec3(0.0);
 		NORMAL = normalize(side + vec3(0.0, 0.12, 0.0) + (luck - 0.5) * 0.18);
 		// Farbe und Helligkeit wie der Würfel dahinter, siehe blocks.gdshader
