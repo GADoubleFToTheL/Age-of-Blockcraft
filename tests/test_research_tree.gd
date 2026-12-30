@@ -571,7 +571,7 @@ func test_tabs_choose_the_page() -> void:
 ## „Eins von beiden“: Der erste Klick fragt nach, ein Doppelklick zählt nur als einer, der nächste gilt für immer. Zeigt die Maus woandershin,
 ## ist die Frage vergessen. Das Schild auf der Fuge verdeckt nichts.
 func test_a_choice_asks_before_it_is_final() -> void:
-	const QUESTION: String = "Noch einmal klicken: Vorarbeiter gilt für immer, Schreiber fällt weg."
+	const QUESTION: String = "Noch einmal klicken: „Vorarbeiter“ gilt für immer, „Schreiber“ fällt weg."
 	var research: Research = _village.research
 	var tree: ResearchTree = await _open()
 	var upper: PictureButton = tree._tiles["scribes"]
@@ -598,6 +598,7 @@ func test_a_choice_asks_before_it_is_final() -> void:
 		await click.call()
 		assert_dict(research.researched).is_empty()
 		assert_str(tree._explain.state.text).is_equal(QUESTION)
+		_check_line_below(tree)
 		assert_that(tree._explain.state.get_theme_color("font_color")).is_equal(WindowFrame.MISSING)
 		assert_str(lower.note.text).is_equal("noch einmal klicken")
 		assert_bool(lower.note.visible and not lower.disabled).is_true()

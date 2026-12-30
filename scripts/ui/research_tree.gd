@@ -675,7 +675,7 @@ func _describe() -> void:
 		problem = GameData.say("erforscht" if _hero == null else "gelernt")
 		color = WindowFrame.DONE
 	elif not _asked.is_empty() and problem.is_empty():
-		problem = GameData.say("Noch einmal klicken: %s gilt für immer, %s fällt weg.") % [_techs[_asked]["name"], _techs[_research.rivals(_asked)[0]]["name"]]
+		problem = GameData.say("Noch einmal klicken: „%s“ gilt für immer, „%s“ fällt weg.") % [_techs[_asked]["name"], _techs[_research.rivals(_asked)[0]]["name"]]
 	elif at.is_empty():
 		problem = "" if _hero == null else _hero.advance_problem(_village, _inventory)
 		color = WindowFrame.QUIET

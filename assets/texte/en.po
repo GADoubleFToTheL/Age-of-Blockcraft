@@ -4189,8 +4189,8 @@ msgstr "learned"
 
 #. Satz
 #. scripts/ui/research_tree.gd: _describe
-msgid "Noch einmal klicken: %s gilt für immer, %s fällt weg."
-msgstr "Click again to choose %s for good. You’ll give up %s."
+msgid "Noch einmal klicken: „%s“ gilt für immer, „%s“ fällt weg."
+msgstr "Click again to choose “%s” for good. You’ll give up “%s”."
 
 #. Wort
 #. scripts/ui/research_tree.gd: _describe
