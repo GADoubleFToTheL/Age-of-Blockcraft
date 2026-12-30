@@ -1120,8 +1120,7 @@ def crossbowman():
     for i, (a, c, h, w) in enumerate(((-0.108, 0.010, 0.215, 24), (-0.040, -0.030, 0.265, 68), (0.034, 0.034, 0.225, -18), (0.105, -0.008, 0.245, 40))):  # Bolzen stecken mit den Federn nach oben darin
         q = m @ np.array([np.cos(np.radians(w)), 0, np.sin(np.radians(w))]); schief(g, [(0.0, 0.017, 0.017, 0.012), (h - 0.150, 0.017, 0.017, 0.012), (h - 0.130, 0.058, 0.017, 0.007), (h - 0.035, 0.064, 0.017, 0.007), (h, 0.036, 0.013, 0.006)], stelle(o + m @ np.array([a, 0.48, c]), m[:, 1], np.cross(q, m[:, 1])), (FEDER, GOLDBORTE)[i % 2], ecke=0, unten=False)
     gesicht(f, "hell", "#6b7a86", "kastanie", mund="", nase=1.1, offen=0.92, brauenlage=0.10, ohren=False); frisur_kurz(f, "kastanie", nacken=0.04, kotelett=0.14, seed=22); schnurrbart(f, "kastanie", 0.19, 0.055, 0.030)
-    mundstrich(f["head"], 0.055, 0.103, tief=0.015); scheiteltuch(f["head"], eisenhut(f, mit(BLECH, labs=BLECH.labs * [0.80, 1.2, 1.2])), 0.70, 4, False); g = f["head"]; g.form(ball((0, 0.985, 0), (0.050, 0.030, 0.050)), GURT)
-    stueck(f["head"], [(0.640, 0.456, 0.456, 0.21), (0.652, 0.474, 0.474, 0.23), (0.730, 0.460, 0.460, 0.25), (0.745, 0.436, 0.436, 0.24)], VOLK, lambda h: stauch(h, 0.62, 0.76, 1.6, 4), 0.008, unten=False, oben=False); return f
+    mundstrich(f["head"], 0.055, 0.103, tief=0.015); scheiteltuch(f["head"], eisenhut(f, mit(BLECH, labs=BLECH.labs * [0.80, 1.2, 1.2])), 0.655, 4); f["head"].form(ball((0, 0.985, 0), (0.050, 0.030, 0.050)), GURT); return f
 
 
 def knight():
