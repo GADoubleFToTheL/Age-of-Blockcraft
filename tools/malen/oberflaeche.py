@@ -16,7 +16,7 @@ TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht ge
     **{n: (48, 44, 12, 10, 12, 14) for n in ("board", "board_hover", "board_pressed", "board_disabled", "board_chosen", "board_quiet", "board_danger", *(f"board_{a}{z}" for a in "bc" for z in ("", "_hover", "_pressed")))},
     **{n: (48, 48, 8, 8, 8, 8) for n in ("field", "field_hover", "field_chosen", "field_done", "field_disabled", "field_magic")},
     **{n: (48, 48, 8, 8, 8, 8) for n in ("field_ready", "field_column", "field_empty", "goal_edge")}, "board_goal": (48, 44, 12, 10, 12, 14),
-    "groove": (48, 16, 5, 5, 5, 5), "fill": (48, 16, 5, 5, 5, 5), "thumb": (16, 48, 5, 5, 5, 5),
+    "groove": (48, 16, 5, 5, 5, 5), "groove_gold": (48, 16, 5, 5, 5, 5), "fill": (48, 16, 5, 5, 5, 5), "thumb": (16, 48, 5, 5, 5, 5),
     "banner": (560, 200), "ornament": (440, 28),
     "panel": (64, 64, 18, 18, 18, 18), "tie": (24, 64), "band": (180, 36, 76, 10, 76, 10), "key": (28, 26, 8, 7, 8, 10),  # ab hier: was beim Spielen auf dem Bild liegt
     "warning": (112, 44, 36, 14, 36, 12), "warning_gold": (112, 44, 36, 14, 36, 12), "fill_life": (48, 16, 5, 5, 5, 5), "fill_gold": (48, 16, 5, 5, 5, 5),
@@ -305,7 +305,8 @@ def field_magic(b):
     i = fach(b, FELD, ink("#a666ff"), 1.6, -2.2); b.auf(np.abs(i + 1.9) - 0.45, ink("#7a48c4"))
 
 
-def groove(b): fach(b, ink("#17100b"), ink("#6b4c33"), 0.6, 1.6, 1.0, 1.2, 3.0, 0.7)
+def groove(b, grund=ink("#17100b"), rand=ink("#6b4c33")): fach(b, grund, rand, 0.6, 1.6, 1.0, 1.2, 3.0, 0.7)
+def groove_gold(b): groove(b, ink("#46320f"), ink("#b98a34"))  # Stand eines Ziels: Auch leer ist es ein goldener Balken und kein schwarzer Schlitz
 
 
 def fill(b, farbe=BLAU, umriss=KNIFF):
@@ -557,7 +558,7 @@ def ribbon(b, stoff=ink("#dba63a"), rand=ink("#33200c"), naht=None):
 def ribbon_blue(b): ribbon(b, BLAU, KNIFF, SCHRIFT)  # „1 Punkt“, „bereit“: Blau heißt „geht jetzt“, mit dem hellen Saum vom Tuch im Fensterkopf
 
 
-MALER = {f.__name__: f for f in (frame, frame_ground, head, board, board_goal, goal_edge, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_ready, field_column, field_empty, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
+MALER = {f.__name__: f for f in (frame, frame_ground, head, board, board_goal, goal_edge, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_ready, field_column, field_empty, field_disabled, field_magic, groove, groove_gold, fill, thumb, banner, ornament,
                                     panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle, close, nobody, ribbon, ribbon_blue)}
 MALER |= {f"board_{a}{f.__name__[5:]}": functools.partial(f, art=k) for k, a in enumerate("bc", 1) for f in (board, board_hover, board_pressed)}
 

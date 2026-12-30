@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/frame_ground.png" id="frame_ground"]
 [ext_resource type="Texture2D" path="res://assets/ui/head.png" id="head"]
 [ext_resource type="Texture2D" path="res://assets/ui/groove.png" id="groove"]
+[ext_resource type="Texture2D" path="res://assets/ui/groove_gold.png" id="groove_gold"]
 [ext_resource type="Texture2D" path="res://assets/ui/fill.png" id="fill"]
 [ext_resource type="Texture2D" path="res://assets/ui/thumb.png" id="thumb"]
 [ext_resource type="Texture2D" path="res://assets/ui/thumb_wide.png" id="thumb_wide"]
@@ -517,6 +518,15 @@ script = ExtResource("sharp_box")
 texture = ExtResource("groove")
 edge = Vector4(5, 5, 5, 5)
 
+[sub_resource type="StyleBox" id="groove_gold"]
+content_margin_left = 5.0
+content_margin_top = 0.0
+content_margin_right = 5.0
+content_margin_bottom = 0.0
+script = ExtResource("sharp_box")
+texture = ExtResource("groove_gold")
+edge = Vector4(5, 5, 5, 5)
+
 [sub_resource type="StyleBoxFlat" id="thin"]
 bg_color = Color(0.0784, 0.051, 0.0392, 0.85)
 border_width_left = 1
@@ -922,6 +932,8 @@ CloseButton/styles/pressed = SubResource("close_hover")
 ColumnLabel/base_type = &"Label"
 ColumnLabel/font_sizes/font_size = 20
 ColumnLabel/fonts/font = SubResource("title")
+CountBar/base_type = &"GoldBar"
+CountBar/styles/background = SubResource("groove_gold")
 DangerButton/base_type = &"Button"
 DangerButton/colors/font_color = Color(0.9569, 0.9176, 0.8392, 1)
 DangerButton/colors/font_focus_color = Color(0.9569, 0.9176, 0.8392, 1)

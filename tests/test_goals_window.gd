@@ -105,7 +105,7 @@ func test_pointing_and_arrows_explain_a_goal() -> void:
 	page._places["first_tin"].mouse_exited.emit()
 	assert_object(page._places["first_tin"].picture.material).is_same(page._carved)
 	page._places["blocks_1000"].mouse_entered.emit()
-	assert_str(page._explain.state.text).is_equal("312/1000 · bringt 20 Forschungspunkte")
+	assert_str(page._explain.state.text).is_equal("312 von 1000 · bringt 20 Forschungspunkte")
 	page._places["blocks_1000"].mouse_exited.emit()
 	_village.research.reached["first_tin"] = true
 	page._places["first_tin"].mouse_entered.emit()
@@ -164,17 +164,19 @@ func test_counted_goals_show_how_far_they_are() -> void:
 		page._show(page._cards["Dorf"], id)
 		assert_bool(page._cards["Dorf"].bar.visible).is_false()
 		assert_str(page._cards["Dorf"].count.text).is_empty()
-	for counted: Array in [["people_10", "%d/10" % PEOPLE, PEOPLE / 10.0], ["blocks_1000", "312/1000", 0.312], ["enemies_50", "0/50", 0.0]]:
+	for counted: Array in [["people_10", "%d von 10" % PEOPLE, PEOPLE / 10.0], ["blocks_1000", "312 von 1000", 0.312], ["enemies_50", "0 von 50", 0.0]]:
 		page._show(page._cards["Dorf"], counted[0])
 		assert_bool(page._cards["Dorf"].bar.visible).is_true()
 		assert_str(page._cards["Dorf"].count.text).is_equal(counted[1])
 		assert_float(page._cards["Dorf"].bar.value / page._cards["Dorf"].bar.max_value).is_equal_approx(counted[2], 0.001)
-	assert_bool(page._places["blocks_1000"].bar.visible).is_true()  # auf dem Regal steht nur der Balken
+	assert_bool(page._places["blocks_1000"].bar.visible).is_true()  # genauso auf dem Regal
 	assert_float(page._places["blocks_1000"].bar.value).is_equal(312.0)
+	assert_str(page._places["blocks_1000"].count.text).is_equal("312 von 1000")
 	_village.counts["block"] = 1200
 	_village.count("block")
 	_village.changed.emit()
 	assert_bool(page._places["blocks_1000"].check.visible and not page._places["blocks_1000"].bar.visible).is_true()
+	assert_str(page._places["blocks_1000"].count.text).is_empty()  # Haken und Farbe sagen genug
 
 
 ## Zeigt man auf nichts, steht unten, was im laufenden Zeitalter neu ist. In der Steinzeit erklärt die Zeile die Seite.
@@ -241,7 +243,9 @@ func test_every_goal_fits_its_shelf(language: String, _test_parameters := [["de"
 		_check_text(card.title, 1)
 		_check_text(card.sentence, 2)
 		var row: Control = card.points.get_parent()
-		assert_float(row.get_combined_minimum_size().x).override_failure_message("%s: Punkte und Stand sind zu breit" % id).is_less_equal(card.size.x - row.position.x - 10.0)
+		assert_float(row.get_combined_minimum_size().x).override_failure_message("%s: Die Punkte stoßen an den Balken" % id).is_less_equal(card.bar.position.x - row.position.x - 6.0)
+		for one: GoalsWindow.Place in [place, card]:  # wäre der Text breiter, wüchse sein Feld über den Balken hinaus
+			assert_float(one.count.size.x).override_failure_message("„%s“ passt nicht auf den Balken" % one.count.text).is_equal(one.bar.size.x)
 		page._point_at(place)
 		assert_float(page._explain.get_combined_minimum_size().x).is_less_equal(page._explain.size.x)
 		assert_int(page._explain.text.get_line_count()).is_equal(1)

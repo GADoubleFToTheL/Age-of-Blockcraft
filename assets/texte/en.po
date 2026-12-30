@@ -4039,6 +4039,7 @@ msgstr "{release_mouse}: close"
 
 #. Wort
 #. scripts/ui/goals_window.gd: _refresh
+#. scripts/ui/goals_window.gd: count_text
 msgid "%d von %d"
 msgstr "%d of %d"
 

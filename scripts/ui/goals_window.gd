@@ -215,7 +215,7 @@ func _describe() -> void:
 		var goal: Dictionary = _goals[at]
 		var gain: String = GameData.say("bringt %d Forschungspunkte") % Place.points_of(goal)
 		if _count(goal["trigger"]) >= 0:
-			gain = "%d/%d · %s" % [_count(goal["trigger"]), int(goal["trigger"]["count"]), gain]
+			gain = "%s · %s" % [Place.count_text(goal, _count(goal["trigger"])), gain]
 		_explain.tell(ItemSlot.icon_of(goal), goal["name"], goal["description"], GameData.say("geschafft") if _is_reached(at) else gain,
 			WindowFrame.DONE if _is_reached(at) else WindowFrame.GOLD)
 	elif age.has("news"):
@@ -235,17 +235,17 @@ func _draw_shelves() -> void:
 			_canvas.draw_texture_rect(SHELF, board, false)
 
 
-## Ein Ziel zum Zeigen: auf dem Regal Bild und Name, auf der goldenen Tafel auch Satz und Punkte. Was gezählt wird, hat dazu einen Balken: auf
-## der Tafel mit Zahl, auf dem Regal vorn am Brett. Ein Knopf ist es nur, damit die Pfeiltasten hinkommen; zu drücken gibt es nichts.
+## Ein Ziel zum Zeigen: auf dem Regal Bild und Name, auf der goldenen Tafel auch Satz und Punkte. Was gezählt wird, hat dazu einen goldenen
+## Balken mit Zahl, auf dem Regal vorn am Brett. Ein Knopf ist es nur, damit die Pfeiltasten hinkommen; zu drücken gibt es nichts.
 class Place extends Button:
 	var id: String = ""  ## dieses Ziel steht gerade da
 	var picture := TextureRect.new()
 	var check: TextureRect = WindowFrame.image(load("res://assets/ui/check.png"), 20.0)
 	var title := Label.new()
 	var bar: ProgressBar = gold_bar()
+	var count := Label.new()  ## auf dem Balken: „0 von 10“
 	var sentence: Label  ## ab hier nur auf der Tafel
 	var points: Label
-	var count: Label
 	var _foot: Vector2  ## hier steht das Bild: Mitte und Unterkante
 	var _side: float  ## so groß ist es höchstens
 
@@ -268,9 +268,7 @@ class Place extends Button:
 		if not golden:
 			_add_line(title, &"TileLabel", Rect2(5, 64, place_size.x - 10, 36))  # schmaler als der Platz: Sonst lesen sich zwei Namen nebeneinander wie einer
 			title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			add_child(bar)
-			bar.size = Vector2(64, 10)
-			bar.position = Vector2((place_size.x - bar.size.x) / 2.0, 55)
+			_add_bar(Rect2((place_size.x - 88.0) / 2.0, 49, 88, 14))
 			return
 		_add_line(title, &"ColumnLabel", Rect2(108, 5, 206, 29))
 		title.add_theme_font_size_override("font_size", 19)
@@ -280,19 +278,28 @@ class Place extends Button:
 		var row := HBoxContainer.new()
 		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		row.position = Vector2(106, 76)
-		row.size = Vector2(202, 26)
+		row.size = Vector2(70, 26)
 		add_child(row)
 		row.add_child(WindowFrame.image(load("res://assets/ui/points.png"), 22.0))
 		points = Label.new()
 		points.add_theme_font_size_override("font_size", 18)
 		points.add_theme_color_override("font_color", WindowFrame.GOLD)
-		points.custom_minimum_size.x = 40.0
 		row.add_child(points)
-		bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		row.add_child(bar)
-		count = Label.new()
-		count.add_theme_font_size_override("font_size", 15)
-		row.add_child(count)
+		_add_bar(Rect2(182, 80, 126, 18))
+
+
+	func _add_bar(place: Rect2) -> void:
+		bar.theme_type_variation = &"CountBar"
+		add_child(bar)
+		bar.position = place.position
+		bar.size = place.size
+		count.autowrap_mode = TextServer.AUTOWRAP_OFF
+		count.theme_type_variation = &"BarLabel"
+		count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		count.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		add_child(count)
+		count.position = place.position - Vector2(0, 3)  # höher als der Balken: Eine Zeile braucht mehr als seine 14 Punkte
+		count.size = place.size + Vector2(0, 6)
 
 
 	func _add_line(line: Label, type: StringName, place: Rect2) -> void:
@@ -315,12 +322,16 @@ class Place extends Button:
 		bar.visible = how_far >= 0 and not reached
 		bar.max_value = float(goal["trigger"].get("count", 1))
 		bar.value = how_far
+		count.text = count_text(goal, how_far) if bar.visible else GameData.say("geschafft") if reached and sentence != null else ""
+		PictureButton.ink(count, WindowFrame.DONE if reached else WindowFrame.TEXT)
 		if sentence == null:
 			return
 		sentence.text = goal["description"]
 		points.text = "+%d" % points_of(goal)
-		count.text = GameData.say("geschafft") if reached else "" if how_far < 0 else "%d/%d" % [how_far, int(goal["trigger"]["count"])]
-		PictureButton.ink(count, WindowFrame.DONE if reached else WindowFrame.TEXT)
+
+
+	static func count_text(goal: Dictionary, how_far: int) -> String:
+		return GameData.say("%d von %d") % [how_far, int(goal["trigger"]["count"])]
 
 
 	## Aufgerundet wie bei der Gutschrift (Research.notice).
