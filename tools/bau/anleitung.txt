@@ -40,8 +40,9 @@ INHALT
   So siehst du es: Starte Spiele mit der Zahl der Welt 1, 2 und 3.
 - Deine eigene Hand ist neu gemalt, mit Fingern, Nähten und Falten.
   So siehst du es: Wähle in der Schnellleiste ein leeres Feld.
-- Nachts behalten deine Leute ihre Farbe, und die Schatten sind heller.
-  So siehst du es: Knapp zwölf Minuten nach dem Start wird es Nacht.
+- Abends gehen schon die Laternen an. Nachts behalten deine Leute ihre Farbe,
+  und die Schatten sind heller.
+  So siehst du es: Zehn Minuten nach dem Start ist Abend, nach zwölf ist Nacht.
 - Jeder Treffer leuchtet dort auf, wo er sitzt. Über Gegnern schwebt ein rotes
   Dreieck, einen Balken haben nur noch Verletzte.
   So siehst du es: Greif ab Minute 11 das Räuberlager an (Abschnitt 11).
