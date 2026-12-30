@@ -6,8 +6,8 @@ R=$(mktemp -d "$T/pruefen_XXXX"); rot=0; davor=$(stand)
 timeout 120 "$GODOT_PATH" --headless --path . --import > "$R/einlesen.log" 2>&1 || rot=1
 n=$(fehler_in "$R/einlesen.log"); echo "Einlesen: $n Fehler"; [ "$n" = 0 ] || { rot=1; grep -aE '^ERROR|SCRIPT ERROR|Parse Error' -A2 "$R/einlesen.log" | head -20; }
 i=0; for f in $(ls -S tests/test_*.gd); do echo "-a res://$f" >> "$R/gruppe$((i++ % 3))"; done; echo "Testreihen: $i"
-for g in 0 1 2; do
-	(XDG_DATA_HOME=$R/nutzer$g timeout 240 bash addons/gdUnit4/runtest.sh --godot_binary "$GODOT_PATH" --headless --ignoreHeadlessMode -c -rd "$R/bericht$g" $(cat "$R/gruppe$g") > "$R/test$g.log" 2>&1
+for g in 0 1 2; do  # das Zeitlimit fängt nur ab, was hängt: Eine Gruppe braucht auf ruhigem Rechner eine Minute, auf vollem mehr als vier
+	(XDG_DATA_HOME=$R/nutzer$g timeout 480 bash addons/gdUnit4/runtest.sh --godot_binary "$GODOT_PATH" --headless --ignoreHeadlessMode -c -rd "$R/bericht$g" $(cat "$R/gruppe$g") > "$R/test$g.log" 2>&1
 	echo $? > "$R/ende$g"; sed -i 's/\x1b\[[0-9;]*m//g' "$R/test$g.log") &
 done
 (timeout 100 xvfb-run -a node "$P/tools/mcp_start.mjs" "$P" > "$R/start.log" 2>&1) &
