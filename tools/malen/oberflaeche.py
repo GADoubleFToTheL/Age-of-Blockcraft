@@ -16,7 +16,7 @@ TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht ge
     **{n: (48, 44, 12, 10, 12, 14) for n in ("board", "board_hover", "board_pressed", "board_disabled", "board_chosen")},
     **{n: (48, 48, 8, 8, 8, 8) for n in ("field", "field_hover", "field_chosen", "field_done", "field_disabled", "field_magic")},
     "groove": (48, 16, 5, 5, 5, 5), "fill": (48, 16, 5, 5, 5, 5), "thumb": (16, 48, 5, 5, 5, 5),
-    "banner": (560, 200), "ornament": (520, 28),
+    "banner": (560, 200), "ornament": (440, 28),
     "panel": (64, 64, 18, 18, 18, 18), "tie": (24, 64), "band": (180, 36, 76, 10, 76, 10), "key": (28, 26, 8, 7, 8, 10),  # ab hier: was beim Spielen auf dem Bild liegt
     "warning": (112, 44, 36, 14, 36, 12), "warning_gold": (112, 44, 36, 14, 36, 12), "fill_life": (48, 16, 5, 5, 5, 5), "fill_gold": (48, 16, 5, 5, 5, 5),
     "flag": (28, 30), "flag_cloth": (28, 30), "mouse_left": (20, 26), "mouse_right": (20, 26), "mouse_middle": (20, 26), "mouse_wheel": (30, 26), "needle": (16, 12), "close": (28, 28), "nobody": (64, 64), "ribbon": (72, 30, 16, 8, 20, 12),
@@ -272,10 +272,11 @@ def banner(b):
 
 
 def ornament(b):
-    bei = np.s_[:, :]; y = b.Y - 14 - 0.8 * np.sin(b.X / 31) - 0.4 * np.sin(b.X / 13 + 1); zotteln(b, 15, 14.6, 182, 10.5, 5.0, 48, 7, 1.7); zotteln(b, 505, 13.6, -3, 10.5, 5.0, 48, 7, 1.7); seil(b, bei, b.X - 260, y, 494, 7.0, -y / 3.5, 4.4)
-    for x, s in ((14.5, 1), (505.5, 1)): windung(b, x - 1.2, 19.4, x + 1.2, 8.4, 3.0, 0, 2.0, 1.5)
-    for x, s in ((146, 1), (374, -1)): windung(b, x - 8.5 * s, 9.0, x + 3 * s, 19.8, 7.0, 0, 4.0); windung(b, x - 2.0 * s, 8.4, x + 9 * s, 18.4, 7.0, 0, 4.0); windung(b, x - 6.0 * s, 20.6, x + 6.5 * s, 7.4, 7.2, 0.8 * s, 4.2)
-    X, Y = b.X - 260, b.Y - 14; q = np.hypot(X, Y); w = np.arctan2(Y, X); rand = 12.5 + 0.25 * np.sin(3 * w + 1) + 0.18 * np.sin(7 * w); d = b.d = q - rand; b.auf(np.hypot(X - 0.8, Y - 1.4) - 12.8, TINTE, 0.5, 9, nur=True); b.auf(d - 0.95, TINTE); b.auf(d, RUND); fase(b, d, 1.7, 1.6, -2.0); holz = ink("#c08f58"); i = d + 1.9; b.auf(i - 0.4, S(RUND, -3.2)); b.auf(i, holz)
+    """Zierseil unter dem Schriftzug, so breit wie er (MainMenu.LETTERING): in der Mitte eine Sonne, dazwischen zwei Knoten."""
+    bei = np.s_[:, :]; m = b.b / 2; y = b.Y - 14 - 0.8 * np.sin(b.X / 31) - 0.4 * np.sin(b.X / 13 + 1); zotteln(b, 15, 14.6, 182, 10.5, 5.0, 48, 7, 1.7); zotteln(b, b.b - 15, 13.6, -3, 10.5, 5.0, 48, 7, 1.7); seil(b, bei, b.X - m, y, b.b - 26, 7.0, -y / 3.5, 4.4)
+    for x, s in ((14.5, 1), (b.b - 14.5, 1)): windung(b, x - 1.2, 19.4, x + 1.2, 8.4, 3.0, 0, 2.0, 1.5)
+    for x, s in ((b.b * 0.27, 1), (b.b * 0.73, -1)): windung(b, x - 8.5 * s, 9.0, x + 3 * s, 19.8, 7.0, 0, 4.0); windung(b, x - 2.0 * s, 8.4, x + 9 * s, 18.4, 7.0, 0, 4.0); windung(b, x - 6.0 * s, 20.6, x + 6.5 * s, 7.4, 7.2, 0.8 * s, 4.2)
+    X, Y = b.X - m, b.Y - 14; q = np.hypot(X, Y); w = np.arctan2(Y, X); rand = 12.5 + 0.25 * np.sin(3 * w + 1) + 0.18 * np.sin(7 * w); d = b.d = q - rand; b.auf(np.hypot(X - 0.8, Y - 1.4) - 12.8, TINTE, 0.5, 9, nur=True); b.auf(d - 0.95, TINTE); b.auf(d, RUND); fase(b, d, 1.7, 1.6, -2.0); holz = ink("#c08f58"); i = d + 1.9; b.auf(i - 0.4, S(RUND, -3.2)); b.auf(i, holz)
     b.ton(np.clip(0.5 - (np.abs(np.hypot(X + 0.5, Y - 0.4) - 9.2 + 0.2 * np.sin(4 * w)) - 0.22) * K, 0, 1) * (i < 0), -1.3); fase(b, i, 0.8, -1.6, 1.2)
     p = (w / (2 * np.pi) * 8 + 0.25) % 1 - 0.5; strahl = np.maximum(np.abs(p) * 2 * np.pi / 8 * q - np.interp(q, [5.4, 9.3], [1.6, 0.35]), np.maximum(5.4 - q, q - 9.3)); sonne = np.minimum(q - 4.2, strahl); b.auf(sonne - 0.7, ink("#5b3418")); b.auf(sonne, ink("#ffd76a")); b.ton((sonne < 0) * step(X * SUN[0] + Y * SUN[1], -1.2, -0.6) * -1 + (sonne < 0), -1.6)
 
@@ -395,15 +396,20 @@ def points():
     return _studio([(w.engrave(stein, linie, 0.12, 0.045), w.mit(w.STEIN_GRAU, second=w.Material(["#5a2a08", "#b8700f", "#ffc23c", "#ffe38a", "#fff8d8"]).labs, where=lambda p: w.stufe(0.088 - linie(p[:, 0], p[:, 1]), -0.012, 0.012) * (p[:, 2] > 0)))])
 
 
-def energy():
-    blitz = w.plate([(0.24, 1.04), (-0.66, -0.16), (-0.12, -0.12), (-0.34, -1.04), (0.68, 0.24), (0.12, 0.20), (0.66, 1.04)], 0.40, 0.15)
-    return _studio([(blitz, w.Material(["#0c1c58", "#1f4cb4", "#3f86f0", "#a4d6ff", "#f6fdff"], gloss=0.3, tight=16, edge=0.8, glow=0.25))])
+def blitz():
+    return [(w.plate([(0.24, 1.04), (-0.66, -0.16), (-0.12, -0.12), (-0.34, -1.04), (0.68, 0.24), (0.12, 0.20), (0.66, 1.04)], 0.40, 0.15), w.Material(["#0c1c58", "#1f4cb4", "#3f86f0", "#a4d6ff", "#f6fdff"], gloss=0.3, tight=16, edge=0.8, glow=0.25))]
 
 
-def heart():
+def energy(): return _studio(blitz())
+
+
+def herz():
     """Prall und glatt wie aus Holz geschnitzt, nicht geschliffen wie ein Edelstein. Die Kerbe endet oben: Bis zur Spitze durchgezogen wird ein Pfirsich daraus."""
     s = np.linspace(0, 1, 9); halb = lambda k: w.melt(0.30, *[w.ball((k * (0.46 - 0.44 * a ** 1.4), 0.42 - 1.18 * a, 0), 0.08 + 0.42 * np.cos(a * np.pi / 2)) for a in s]); herz = w.melt(0.16, halb(-1), halb(1), w.ball((0, -0.10, 0.02), 0.47))
-    return _studio([(lambda p: herz(p * w._vec3((1, 1, 1.5))) * 0.62, w.Material(["#3c0610", "#8e1622", "#d5302c", "#f27a62", "#fff0e2"], gloss=0.5, tight=16, edge=0.6))])
+    return [(lambda p: herz(p * w._vec3((1, 1, 1.5))) * 0.62, w.Material(["#3c0610", "#8e1622", "#d5302c", "#f27a62", "#fff0e2"], gloss=0.5, tight=16, edge=0.6))]
+
+
+def heart(): return _studio(herz())
 
 
 def shield():

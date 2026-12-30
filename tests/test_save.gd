@@ -557,7 +557,7 @@ func test_menu_offers_the_game_from_before_a_new_one() -> void:
 	assert_str(_texts(menu, "Label")[1]).starts_with("Achtung: ")
 	assert_str(_texts(menu, "Label")[2]).is_equal("Voriges Spiel – Normal · Gegner: Mittel · Krieger, Stufe 1 · 0 min · heute")
 	menu._show_modes(2)  # auf einem leeren Platz gibt es nichts zu warnen und nichts zu versprechen
-	assert_str(_texts(menu, "Label")[1]).is_equal(GameData.load_json(GameData.MODES_PATH).values()[0]["description"])  # gleich der erste Modus
+	assert_str(_texts(menu, "Label")[1]).is_equal(GameData.load_json(GameData.MODES_PATH).values()[0]["name"])  # gleich der erste Modus
 
 
 ## Kopfdaten eines Stands. newer: Eine neuere Fassung hat ihn gespeichert, sie kennt einen Block mehr.

@@ -23,7 +23,7 @@ func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: 
 	custom_minimum_size = tile
 	var box := BoxContainer.new()
 	box.vertical = not lying
-	box.add_theme_constant_override("separation", 8 if lying else 2)
+	box.add_theme_constant_override("separation", 5 if lying else 2)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	box.grow_horizontal = Control.GROW_DIRECTION_BOTH  # ist der Inhalt größer, fehlt auf beiden Seiten gleich viel Rand
 	box.grow_vertical = Control.GROW_DIRECTION_BOTH
@@ -51,6 +51,17 @@ func _init(picture: Texture2D, title_text: String, tile: Vector2, picture_size: 
 	add_child(_badge)
 	_badge.size = Vector2(BADGE, BADGE)
 	_badge.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 4)
+
+
+## Zum Wählen auch mit den Pfeiltasten: show(true), sobald die Maus darauf zeigt oder sie gewählt ist, danach show(false).
+func explain(show: Callable) -> void:
+	focus_mode = Control.FOCUS_ALL
+	for entered: Signal in [mouse_entered, focus_entered]:
+		entered.connect(show.bind(true))
+	mouse_exited.connect(show.bind(false))
+	focus_exited.connect(func() -> void:
+		if not is_hovered():  # nach einem Klick nimmt die Maus die Auswahl weg, zeigt aber weiter darauf
+			show.call(false))
 
 
 ## Ein Klick auf etwas, das gerade nicht geht, klopft wie überall im Spiel. Fertiges bleibt still.
@@ -83,6 +94,15 @@ func show_lacking(on: bool) -> void:
 ## Zeichen in der Ecke: "check", "lock" oder "" = keins.
 func show_badge(picture: String) -> void:
 	_badge.texture = null if picture.is_empty() else load("res://assets/ui/%s.png" % picture)
+
+
+## Gesperrt, aber zum Anklicken: blass, flach und mit Schloss. Für eine liegende Kachel, die sich beim Klick oder Zeigen erklärt (Rezepte).
+func show_locked(on: bool) -> void:
+	theme_type_variation = &"LockedTile" if on else &"TileButton"
+	show_badge("lock" if on else "")
+	_badge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_KEEP_SIZE, 4)  # auf dem Bild: Oben rechts steht der Name
+	show_lacking(on)
+	title.add_theme_color_override("font_color", WindowFrame.QUIET if on else WindowFrame.TEXT)
 
 
 ## LOCKED: blass, mit Schloss. DONE: grün, mit Haken. Beide lassen sich nicht drücken. badge = false lässt das Zeichen weg, wenn schon über

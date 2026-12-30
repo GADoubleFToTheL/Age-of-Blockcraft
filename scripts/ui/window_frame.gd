@@ -6,6 +6,7 @@ extends PanelContainer
 ## show_tabs, Leben oder Punkte rechts in head. Kreuz und „Zurück“ tun, was Esc tut: Das Fenster muss nur auf „release_mouse“ hören.
 ## Er muss der erste PanelContainer im Fenster sein: Daran erkennt ihn der Kasten „Nächster Schritt“ (GuideCard).
 
+const GROUND := Color("#2b1f17")  ## die Fläche im Rahmen (assets/ui/frame.png)
 const TEXT := Color("f4ead6")
 const QUIET := Color("c9b79c")  ## Erklärung; nie auf dem Tuch
 const MISSING := Color("ffb060")  ## fehlt oder Warnung, immer mit Worten; nie auf dem Tuch oder einem hellen Brett

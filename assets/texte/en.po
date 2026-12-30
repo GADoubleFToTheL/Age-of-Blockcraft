@@ -9,6 +9,11 @@ msgstr ""
 msgid "Leicht"
 msgstr "Easy"
 
+#. Satz · höchstens 30 Zeichen
+#. data/difficulties.json: easy.brief
+msgid "Greift spät und mit wenigen an"
+msgstr "Late, small attacks"
+
 #. Satz
 #. data/difficulties.json: easy.description
 msgid "Kein Angriff in den ersten {attack} Minuten, danach seltener und mit weniger Soldaten. Die Bronzezeit erreicht der Gegner frühestens nach {bronze} Minuten."
@@ -20,6 +25,11 @@ msgstr "No attacks for the first {attack} minutes, then fewer and smaller ones. 
 msgid "Mittel"
 msgstr "Medium"
 
+#. Satz · höchstens 30 Zeichen
+#. data/difficulties.json: medium.brief
+msgid "Lässt dir etwas Zeit"
+msgstr "Gives you some time"
+
 #. Satz
 #. data/difficulties.json: medium.description
 msgid "Kein Angriff in den ersten {attack} Minuten. Für den ersten reichen ein paar Soldaten, später brauchst du mehr. Die Bronzezeit erreicht der Gegner frühestens nach {bronze} Minuten."
@@ -30,6 +40,11 @@ msgstr "No attacks for the first {attack} minutes. A few soldiers can handle the
 msgid "Schwer"
 msgstr "Hard"
 
+#. Satz · höchstens 30 Zeichen
+#. data/difficulties.json: hard.brief
+msgid "Greift früh und mit vielen an"
+msgstr "Early, large attacks"
+
 #. Satz
 #. data/difficulties.json: hard.description
 msgid "Kein Angriff in den ersten {attack} Minuten, danach in größeren Trupps. Bilde früh Soldaten aus. Die Bronzezeit erreicht der Gegner frühestens nach {bronze} Minuten."
@@ -39,6 +54,11 @@ msgstr "No attacks for the first {attack} minutes, then bigger ones. Train soldi
 #. data/modes.json: fast.name
 msgid "Schnell"
 msgstr "Quick"
+
+#. Satz · höchstens 36 Zeichen
+#. data/modes.json: fast.brief
+msgid "Doppeltes Tempo\nZiel: die Bronzezeit"
+msgstr "Double speed\nGoal: the Bronze Age"
 
 #. Satz
 #. data/modes.json: fast.description
@@ -55,6 +75,11 @@ msgstr "Goal: Be the first to reach the Bronze Age, or destroy the enemy’s mai
 msgid "Normal"
 msgstr "Normal"
 
+#. Satz · höchstens 36 Zeichen
+#. data/modes.json: normal.brief
+msgid "Normales Tempo\nZiel: das Hauptlager"
+msgstr "Normal speed\nGoal: the storehouse"
+
 #. Satz
 #. data/modes.json: normal.description
 msgid "Normales Tempo. Gewonnen hast du, wenn das Hauptlager des Gegners zerstört ist oder dein Großes Portal fünf Minuten steht."
@@ -69,6 +94,11 @@ msgstr "Goal: Destroy the enemy’s main storehouse, guarded by their chief. Or 
 #. data/modes.json: long.name
 msgid "Lang"
 msgstr "Long"
+
+#. Satz · höchstens 36 Zeichen
+#. data/modes.json: long.brief
+msgid "Ruhiges Tempo\nZiel: das ganze Dorf"
+msgstr "Relaxed pace\nGoal: the whole village"
 
 #. Satz
 #. data/modes.json: long.description
@@ -85,6 +115,11 @@ msgstr "Goal: Destroy all enemy buildings, guarded by the enemy chief. Or build 
 msgid "Endlose Welt"
 msgstr "Endless World"
 
+#. Satz · höchstens 36 Zeichen
+#. data/modes.json: endless.brief
+msgid "Kein Spielende\nmit Gegner"
+msgstr "No end\nWith an enemy"
+
 #. Satz
 #. data/modes.json: endless.description
 msgid "Kein Sieg, keine Niederlage: Deine Welt läuft einfach weiter. Der Gegner ist da und greift an."
@@ -99,6 +134,11 @@ msgstr "Endless World: The game never ends."
 #. data/modes.json: endless_peaceful.name
 msgid "Endlose Welt, friedlich"
 msgstr "Endless World, Peaceful"
+
+#. Satz · höchstens 36 Zeichen
+#. data/modes.json: endless_peaceful.brief
+msgid "Kein Spielende\nohne Gegner"
+msgstr "No end\nNo enemy"
 
 #. Satz
 #. data/modes.json: endless_peaceful.description
@@ -618,8 +658,13 @@ msgstr "New game in Slot %d, “%s” mode – choose a difficulty"
 
 #. Satz
 #. scripts/ui/main_menu.gd: _show_difficulties
-msgid "Er ändert nur den Gegner, nicht dein eigenes Dorf. Umstellen kannst du ihn auch später im Menü (Esc)."
-msgstr "This only affects the enemy, not your own village. You can change it later in the menu (Esc)."
+msgid "Er ändert nur den Gegner, nicht dein eigenes Dorf. Umstellen kannst du ihn auch später im Menü ({release_mouse})."
+msgstr "This only affects the enemy, not your own village. You can change it later in the menu ({release_mouse})."
+
+#. Wort
+#. scripts/ui/main_menu.gd: _add_choices
+msgid "Empfohlen"
+msgstr "Recommended"
 
 #. Titel
 #. scripts/ui/main_menu.gd: _show_classes
@@ -1522,6 +1567,11 @@ msgstr "The %s held their Great Portal for five minutes."
 msgid "Magier"
 msgstr "Mage"
 
+#. Satz · höchstens 32 Zeichen
+#. data/classes.json: classes.mage.brief
+msgid "Feuer und Frost\naus der Ferne"
+msgstr "Fire and frost\nfrom afar"
+
 #. Satz
 #. data/classes.json: classes.mage.description
 msgid "Kämpft aus der Ferne mit Feuer und Frost. Seine Energie lädt schneller, dafür hält er wenig aus."
@@ -1631,6 +1681,11 @@ msgstr "50 more energy, and it recharges 30% faster."
 #. data/classes.json: classes.healer.name
 msgid "Heiler"
 msgstr "Healer"
+
+#. Satz · höchstens 32 Zeichen
+#. data/classes.json: classes.healer.brief
+msgid "Heilt und stärkt\ndas Dorf"
+msgstr "Heals and helps\nthe village"
 
 #. Satz
 #. data/classes.json: classes.healer.description
@@ -1743,6 +1798,11 @@ msgstr "Your energy recharges 50% faster."
 msgid "Krieger"
 msgstr "Warrior"
 
+#. Satz · höchstens 32 Zeichen
+#. data/classes.json: classes.warrior.brief
+msgid "Hält viel aus und\nschlägt rundum"
+msgstr "Tough, and hits\nall around"
+
 #. Satz
 #. data/classes.json: classes.warrior.description
 msgid "Hält viel aus und schlägt rundum zu. Treffer geben ihm Energie. Macht eigene Soldaten stärker."
@@ -1853,6 +1913,11 @@ msgstr "Your energy recharges twice as fast, and you have 24 more health."
 msgid "Baumeister"
 msgstr "Builder"
 
+#. Satz · höchstens 32 Zeichen
+#. data/classes.json: classes.builder.brief
+msgid "Baut doppelt\nso schnell"
+msgstr "Builds twice\nas fast"
+
 #. Satz
 #. data/classes.json: classes.builder.description
 msgid "Baut doppelt so schnell und sprengt Gestein ins Inventar. Treibt seine Leute an. Abbauen gibt ihm Energie."
@@ -1957,6 +2022,11 @@ msgstr "Hidden Reserves"
 #. data/classes.json: classes.archer.name
 msgid "Schütze"
 msgstr "Marksman"
+
+#. Satz · höchstens 32 Zeichen
+#. data/classes.json: classes.archer.brief
+msgid "Schießt weit und\nweicht aus"
+msgstr "Shoots far and\ndodges"
 
 #. Satz
 #. data/classes.json: classes.archer.description

@@ -7,13 +7,16 @@ extends Control
 const WORLD_SCENE: String = "res://scenes/world.tscn"
 const SMALLEST_WINDOW := Vector2i(960, 540)  ## dort ist die Schrift noch 12 Bildpunkte hoch
 const DIMMED: float = 0.45  ## so hell ist das Dorf hinter dem Ladebild noch
-const CARD_SIZE := Vector2i(190, 190)  ## Bild einer Klasse; fünf nebeneinander passen in die kleinste Bildbreite
 const LICENSES: Dictionary[String, String] = {"de": "res://assets/lizenzen.txt", "en": "res://assets/texte/lizenzen_en.txt"}
 const LEFT: float = 56.0  ## dort beginnen Schriftzug und Knöpfe der ersten Seite
-const LETTERING := Vector2(520, 96)  ## größer wird der Schriftzug nicht
-const BUTTON := Vector2(320, 44)
+const LETTERING := Vector2(440, 96)  ## größer wird der Schriftzug nicht
+const BUTTON := Vector2(440, 44)  ## so breit wie Schriftzug und Zierseil
+const PORTRAIT: float = 44.0  ## Bild der Klasse unter „Weiterspielen“ …
+const ABOUT_GAP: float = 10.0  ## … und so weit daneben, was in dem Stand steckt
 const FRESH: int = 400  ## Millisekunden: So lange nimmt eine eben aufgegangene Seite keinen Klick an, sonst trifft sie der zweite eines Doppelklicks
-const CHOICE_WIDTH: float = 230.0  ## linke Spalte der Seiten mit Spielmodus und Schwierigkeitsgrad
+const MODE_PICTURE := Vector2(184, 104)  ## Bild eines Spielmodus; fünf Kacheln passen in die kleinste Bildbreite
+const GRADE_PICTURE := Vector2(300, 169)  ## … eines Schwierigkeitsgrads
+const CLASS_PICTURE := Vector2(184, 196)  ## … einer Klasse
 const CARD_WIDTH: float = 968.0  ## Karte eines Speicherplatzes mit drei Knöpfen
 const QUESTION_WIDTH: float = 640.0  ## … ohne Knöpfe, in der Frage vor dem Löschen und Überschreiben
 const FAILED: String = "Das hat nicht geklappt. Starte den PC neu und versuch es noch einmal."
@@ -105,12 +108,13 @@ func _process(_delta: float) -> void:
 		_open_from = Time.get_ticks_msec() + FRESH
 
 
-## Eine neue Seite ist da: Ab ihrem blauen Knopf, sonst ab dem ersten, gehen Pfeiltasten und Enter. Hat sie keinen, ist „Zurück“ gewählt.
+## Eine neue Seite ist da: Ab ihrem blauen Knopf oder der empfohlenen Wahl, sonst ab dem ersten, gehen Pfeiltasten und Enter. Hat sie
+## keinen, ist „Zurück“ gewählt.
 func _focus_first(page: Node) -> void:
 	_unseen = 2
 	var buttons: Array = page.find_children("*", "Button", true, false) + [_panel.back]
-	var blue: Array = buttons.filter(func(button: Button) -> bool: return button.theme_type_variation == &"BlueButton")
-	((blue + buttons)[0] as Button).grab_focus(not _keys)
+	var best: Array = buttons.filter(func(button: Button) -> bool: return button.theme_type_variation == &"BlueButton" or button.has_node("Recommended"))
+	((best + buttons)[0] as Button).grab_focus(not _keys)
 
 
 ## Esc führt dorthin, wohin auch „Zurück“ führt. Die Einstellungen schließen sich selbst. Lange Texte rollen mit Pfeilen, Bild auf und ab,
@@ -239,11 +243,21 @@ func _show_home() -> void:
 	var slot: int = _newest()
 	if slot > 0:
 		var header: Dictionary = SaveGame.read_header(slot)
-		var pair := VBoxContainer.new()  # die Zeile steht dicht unter ihrem Knopf, aber nicht unter dessen goldenem Rand
+		var pair := VBoxContainer.new()  # was darin steckt, steht dicht unter dem Knopf, aber nicht unter dessen goldenem Rand
 		pair.add_theme_constant_override("separation", 4)
 		column.add_child(pair)
 		_add_home_button(pair, "Weiterspielen", _play.bind(slot, SaveGame.LAST, header))
-		_add_note(pair, _in_lines(save_text(header, _modes, _classes, _difficulties)), WindowFrame.QUIET)
+		var facts: PackedStringArray = SaveCard.facts(header, _modes, _classes, _difficulties)
+		var about := HBoxContainer.new()
+		about.add_theme_constant_override("separation", int(ABOUT_GAP))
+		pair.add_child(about)
+		var lines := VBoxContainer.new()
+		lines.add_theme_constant_override("separation", 0)
+		if not facts[1].is_empty():  # ein Stand von früher hat keine Klasse
+			about.add_child(WindowFrame.image(ItemSlot.icon_of(_classes[header["class"]]), PORTRAIT))
+			_add_note(lines, facts[1], WindowFrame.TEXT)
+		about.add_child(lines)
+		_add_note(lines, _in_lines(" · ".join([facts[0], facts[2], facts[3]])), WindowFrame.QUIET)
 	_add_home_button(column, "Neues Spiel", _new_game)
 	_add_home_button(column, "Spielstände", _show_slots)
 	_add_home_button(column, "Einstellungen", func() -> void:
@@ -262,6 +276,7 @@ func _show_home() -> void:
 	var version := Label.new()
 	version.text = GameData.say("Version %s") % Program.shown_version()
 	version.theme_type_variation = &"HudLabel"
+	version.add_theme_font_size_override("font_size", 13)
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	corner.add_child(version)
 	corner.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
@@ -277,13 +292,14 @@ func _add_home_button(column: Control, text: String, action: Callable) -> void:
 	button.custom_minimum_size = BUTTON
 
 
-## So breit wie ein Knopf und nur zwischen zwei Angaben umbrochen, dort ohne den Punkt: Sonst stünde „42“ über „min“ oder ein „·“ am Ende.
+## So breit, dass es neben das Bild der Klasse passt, und nur zwischen zwei Angaben umbrochen, dort ohne den Punkt: Sonst stünde „42“ über
+## „min“ oder ein „·“ am Ende.
 func _in_lines(text: String) -> String:
 	var lines: PackedStringArray = [""]
 	for part: String in text.split(" · "):
 		var longer: String = part if lines[-1].is_empty() else lines[-1] + " · " + part
 		if get_theme_font("font", "QuietLabel").get_string_size(longer, HORIZONTAL_ALIGNMENT_LEFT, -1,
-				get_theme_font_size("font_size", "QuietLabel")).x <= BUTTON.x:
+				get_theme_font_size("font_size", "QuietLabel")).x <= BUTTON.x - PORTRAIT - ABOUT_GAP:
 			lines[-1] = longer
 		else:
 			lines.append(part)
@@ -297,7 +313,7 @@ func _add_note(column: Control, text: String, color: Color) -> void:
 	note.theme_type_variation = &"QuietLabel"
 	note.add_theme_color_override("font_color", color)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.custom_minimum_size.x = BUTTON.x
+	note.custom_minimum_size.x = BUTTON.x - PORTRAIT - ABOUT_GAP
 	column.add_child(note)
 
 
@@ -412,6 +428,7 @@ func _open_page(title_text: String, back: Callable) -> void:
 	_clear(_panel.actions)
 	_panel.back.theme_type_variation = &""
 	_panel.back.text = "Zurück"
+	_panel.back.focus_neighbor_top = NodePath()
 	_say("")
 	_panel.show_title(title_text)
 	_panel.cross.focus_mode = Control.FOCUS_ALL
@@ -506,7 +523,7 @@ func _show_credits() -> void:
 	text.threaded = true  # es sind über 2000 Zeilen
 	text.bbcode_enabled = true  # nur für die Überschriften; eckige Klammern im Wortlaut der Lizenzen bleiben Klammern
 	text.text = RegEx.create_from_string("(?m)^=== (.+) ===$").sub(FileAccess.get_file_as_string(LICENSES[Options.language_of(_language)])
-		.replace("[", "[lb]"), "[b]$1[/b]", true)
+		.replace("[", "[lb]"), "[b]$1[/b]", true) + "\n"  # die letzte Zeile bleibt über dem Verlauf
 	text.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED  # der ganze Text wäre sonst ein Schlüssel
 	text.custom_minimum_size = Vector2(910, 430)
 	text.add_theme_font_size_override("normal_font_size", 14)
@@ -514,6 +531,17 @@ func _show_credits() -> void:
 	text.add_theme_font_override("bold_font", get_theme_font("font", "TitleLabel"))
 	text.add_theme_color_override("default_color", WindowFrame.TEXT)
 	_page.add_child(text)
+	var end := TextureRect.new()  # unten läuft der Text aus, statt mitten durch eine Zeile geschnitten zu sein
+	var fade := GradientTexture2D.new()
+	fade.gradient = Gradient.new()
+	fade.gradient.colors = [Color(WindowFrame.GROUND, 0.0), WindowFrame.GROUND]
+	fade.fill_to = Vector2(0.0, 1.0)
+	end.texture = fade
+	end.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	text.add_child(end)
+	end.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	end.offset_top = -36.0
+	end.offset_right = -14.0  # neben dem Rollbalken
 	_focus_first(_page)
 
 
@@ -527,9 +555,12 @@ func _show_modes(slot: int) -> void:
 	_open_page("Spielmodus", _came_from)
 	_add_line(GameData.say("Neues Spiel auf Platz %d – wähle einen Spielmodus") % slot)
 	_add_displaced(slot)
-	for mode_id: String in _modes:
-		_add_choice(String(_modes[mode_id].get("name", mode_id)), String(_modes[mode_id].get("description", "")),
-			_show_difficulties.bind(slot, mode_id) if _has_enemy(_modes[mode_id]) else _show_classes.bind(slot, mode_id, false))
+	_add_choices(_modes, MODE_PICTURE, func(mode_id: String) -> String: return String(_modes[mode_id].get("description", "")),
+		func(mode_id: String) -> void:
+			if _has_enemy(_modes[mode_id]):
+				_show_difficulties(slot, mode_id)
+			else:
+				_show_classes(slot, mode_id, false))
 	_add_number()
 	_focus_first(_page)
 
@@ -539,7 +570,7 @@ static func _digits(text: String) -> String:
 	return "".join(Array(text.split("")).filter(func(letter: String) -> bool: return letter.is_valid_int())).lstrip("0").left(6)
 
 
-## Das Feld „Zahl der Welt“, ausgerichtet wie die Modi darüber. Enter führt zu ihnen zurück.
+## Das Feld „Zahl der Welt“ unter den Modi. Enter führt zu ihnen zurück.
 func _add_number() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
@@ -568,9 +599,10 @@ func _add_number() -> void:
 		var label := Label.new()
 		label.text = text
 		row.add_child(label)
-	(row.get_child(0) as Label).custom_minimum_size.x = CHOICE_WIDTH
+	(row.get_child(1) as Label).theme_type_variation = &"QuietLabel"
 	row.add_child(field)
 	row.move_child(field, 1)
+	_panel.back.focus_neighbor_top = _panel.back.get_path_to(field)  # sonst springt „hoch“ über das Feld hinweg zur Kachel über „Zurück“
 
 
 ## Was ein neues Spiel auf diesem Platz mit denen macht, die schon da liegen.
@@ -581,32 +613,69 @@ func _add_displaced(slot: int) -> void:
 		_add_line("Achtung: Auf einen Platz passen nur zwei Spiele. Sobald das neue gespeichert ist, verschwindet aus deiner Liste:", WindowFrame.MISSING)
 		_add_line(displaced)
 	elif [SaveGame.LAST, SaveGame.PREVIOUS, SaveGame.OTHER_GAME].any(func(which: int) -> bool: return not SaveGame.read_header(slot, which).is_empty()):
-		_add_line("Das Spiel, das hier schon liegt, bleibt erhalten: Es steht dann als „voriges Spiel“ unter „Spielstände“.")
+		_add_line("Das Spiel, das hier schon liegt, bleibt erhalten: Es steht dann als „voriges Spiel“ unter „Spielstände“.", WindowFrame.QUIET)
 
 
 ## Schwierigkeitsgrad wählen (nur in Modi mit Gegner).
 func _show_difficulties(slot: int, mode_id: String) -> void:
 	_open_page("Schwierigkeitsgrad", _show_modes.bind(slot))
 	_add_line(GameData.say("Neues Spiel auf Platz %d, Modus „%s“ – wähle den Schwierigkeitsgrad") % [slot, String(_modes[mode_id].get("name", mode_id))])
-	_add_line("Er ändert nur den Gegner, nicht dein eigenes Dorf. Umstellen kannst du ihn auch später im Menü (Esc).")
-	for id: String in _difficulties:
-		_add_choice(String(_difficulties[id].get("name", id)), GameMode.difficulty_text(mode_id, id), _show_classes.bind(slot, mode_id, false, id))
+	_add_choices(_difficulties, GRADE_PICTURE, func(id: String) -> String: return GameMode.difficulty_text(mode_id, id),
+		func(id: String) -> void: _show_classes(slot, mode_id, false, id))
+	_add_line(Controls.fill(GameData.say("Er ändert nur den Gegner, nicht dein eigenes Dorf. Umstellen kannst du ihn auch später im Menü ({release_mouse}).")), WindowFrame.QUIET)
 	_focus_first(_page)
 
 
-## Eine Wahl: links der Knopf, rechts die Beschreibung.
-func _add_choice(text: String, description: String, action: Callable) -> void:
+## Kacheln mit Bild nebeneinander, eine je Wahl. Darunter steht mehr über die, auf die der Spieler zeigt, anfangs über die empfohlene.
+## Ergebnis: die Kachel jeder Wahl.
+func _add_choices(choices: Dictionary, picture: Vector2, description: Callable, action: Callable) -> Dictionary[String, PictureButton]:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	_page.add_child(row)
-	var button: Button = _add_button(row, text, action)
-	button.custom_minimum_size.x = CHOICE_WIDTH
-	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var label := Label.new()
-	label.text = Controls.fill(description)
-	label.custom_minimum_size.x = 520
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	row.add_child(label)
+	var card := PanelContainer.new()
+	card.theme_type_variation = &"SaveCard"
+	_page.add_child(card)
+	var lines := VBoxContainer.new()
+	lines.add_theme_constant_override("separation", 0)
+	card.add_child(lines)
+	var title_of := Label.new()
+	title_of.theme_type_variation = &"ColumnLabel"
+	lines.add_child(title_of)
+	var text := Label.new()
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var width: float = choices.size() * (picture.x + 22.0) - 34.0  # Kacheln und Lücken ohne den Rand der Karte
+	for id: String in choices:  # so hoch wie der längste Text: Sonst springt die Seite, wenn einer kürzer ist
+		var rows: int = roundi(get_theme_font("font", "Label").get_multiline_string_size(Controls.fill(description.call(id)), HORIZONTAL_ALIGNMENT_LEFT,
+			width, 17).y / get_theme_font("font", "Label").get_height(17))
+		text.custom_minimum_size.y = maxf(text.custom_minimum_size.y, rows * 24.0)
+	lines.add_child(text)
+	var tiles: Dictionary[String, PictureButton] = {}
+	var words: float = 76.0 if choices.size() > 3 else 58.0  # auf einer schmalen Kachel braucht der kurze Text zwei Zeilen
+	for id: String in choices:
+		var tile := PictureButton.new(ItemSlot.icon_of(choices[id]), String(choices[id].get("name", id)), picture + Vector2(12, words), 0.0)
+		tiles[id] = tile
+		tile._picture.custom_minimum_size = picture
+		tile.title.add_theme_font_size_override("font_size", 17)
+		tile.note.add_theme_font_size_override("font_size", 14)
+		tile.show_note(String(choices[id].get("brief", "")))
+		tile.pressed.connect(action.bind(id))
+		tile.explain(func(on: bool) -> void:
+			if not on:
+				return
+			title_of.text = tile.title.text
+			text.text = Controls.fill(description.call(id))
+			for other: Control in row.get_children():
+				other.remove_theme_stylebox_override("normal")
+			tile.add_theme_stylebox_override("normal", tile.get_theme_stylebox("hover")))
+		row.add_child(tile)
+		if bool(choices[id].get("recommended", false)):
+			var ribbon := Label.new()
+			ribbon.name = "Recommended"
+			ribbon.text = "Empfohlen"
+			ribbon.theme_type_variation = &"Ribbon"
+			tile.add_child(ribbon)
+			ribbon.position = Vector2(-5, 12)
+	return tiles
 
 
 ## Klasse wählen: bei einem neuen Spiel als Letztes, sonst einmalig beim Weiterspielen eines Stands ohne Klasse. again: „Noch eine Partie“,
@@ -620,33 +689,20 @@ func _show_classes(slot: int, mode_id: String, load_save: bool, difficulty_id: S
 		else "Wähle deine Klasse – sie bleibt für die ganze Partie.")
 	if again:
 		_add_displaced(slot)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	_page.add_child(row)
-	for class_id: String in _classes:
-		var card := VBoxContainer.new()
-		row.add_child(card)
-		var figure := FigureView.new(String(_classes[class_id].get("model", "")), String(_classes[class_id].get("weapon", "")), _cloth)
-		figure.custom_minimum_size = CARD_SIZE
-		card.add_child(figure)
-		_add_button(card, String(_classes[class_id].get("name", class_id)), _start.bind(slot, mode_id, load_save, class_id, difficulty_id))
-		_add_text(card, String(_classes[class_id].get("description", "")))
-		if bool(_classes[class_id].get("combat", false)) and not _has_enemy(_modes[mode_id]):
-			_add_text(card, "Ohne Gegner bringt diese Klasse wenig.").add_theme_color_override("font_color", WindowFrame.MISSING)
+	var tiles: Dictionary[String, PictureButton] = _add_choices(_classes, CLASS_PICTURE, func(id: String) -> String: return String(_classes[id].get("description", "")),
+		func(id: String) -> void: _start(slot, mode_id, load_save, id, difficulty_id))
+	for id: String in tiles:
+		tiles[id]._picture.texture = null  # hier steht statt des Kopfs die ganze Figur
+		var figure := FigureView.new(String(_classes[id].get("model", "")), String(_classes[id].get("weapon", "")), _cloth)
+		tiles[id]._picture.add_child(figure)
+		figure.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		if bool(_classes[id].get("combat", false)) and not _has_enemy(_modes[mode_id]):
+			tiles[id].show_note("Ohne Gegner bringt diese Klasse wenig.", true)
 	_focus_first(_page)
 
 
 static func _has_enemy(mode: Dictionary) -> bool:
 	return bool(mode.get("enemy", true))
-
-
-func _add_text(card: Control, content: String) -> Label:
-	var text := Label.new()
-	text.text = Controls.fill(content)
-	text.custom_minimum_size.x = CARD_SIZE.x
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	card.add_child(text)
-	return text
 
 
 ## Beim Weiterspielen (load_save) holt sich die Welt den Schwierigkeitsgrad aus dem Spielstand.
@@ -674,6 +730,8 @@ func _add_line(text: String, color: Color = WindowFrame.TEXT) -> void:
 	var line := Label.new()
 	line.text = text
 	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if color == WindowFrame.QUIET:
+		line.theme_type_variation = &"QuietLabel"
 	line.add_theme_color_override("font_color", color)
 	_page.add_child(line)
 
