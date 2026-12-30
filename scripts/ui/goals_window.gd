@@ -27,7 +27,7 @@ var _cards: Dictionary[String, Place] = {}  ## Gruppe -> ihre goldene Tafel
 var _places: Dictionary[String, Place] = {}  ## Ziel -> sein Platz auf dem Regal; frei, solange es auf der Tafel steht
 var _explain: ExplainRow
 var _carved := ShaderMaterial.new()  ## so sieht aus, was noch fehlt
-var _pointed: String = ""  ## Ziel unter der Maus
+var _pointed: Place  ## Platz unter der Maus. Auf der Tafel wechselt sein Ziel, sobald es geschafft ist
 
 
 ## goals: milestones.json mit den Punkten dieses Spielmodus (GameData.load_game).
@@ -73,7 +73,7 @@ func setup(village: Village, goals: Dictionary, has_class: bool) -> void:
 
 func open() -> void:
 	visible = true
-	_pointed = ""
+	_pointed = null
 	_refresh()
 
 
@@ -141,11 +141,11 @@ func _add_shelf(group: String) -> void:
 func _add_place(place_size: Vector2, golden: bool) -> Place:
 	var place := Place.new(place_size, golden)
 	for entered: Signal in [place.mouse_entered, place.focus_entered]:
-		entered.connect(func() -> void: _point_at(place.id))
-	place.mouse_exited.connect(_point_at.bind(""))
+		entered.connect(_point_at.bind(place))
+	place.mouse_exited.connect(_point_at.bind(null))
 	place.focus_exited.connect(func() -> void:
 		if not place.is_hovered():
-			_point_at(""))
+			_point_at(null))
 	_canvas.add_child(place)
 	return place
 
@@ -198,25 +198,26 @@ func _count(trigger: Dictionary) -> int:
 	return mini(_village.head_count() if type == "people" else int(_village.counts.get(type, 0)), int(trigger["count"]))
 
 
-func _point_at(id: String) -> void:
-	_pointed = id
+func _point_at(place: Place) -> void:
+	_pointed = place
 	_refresh()
 
 
 ## Zeile unten. Zeigt man auf nichts, steht dort dasselbe wie auf dem Banner zum neuen Zeitalter; die Steinzeit hat nichts Neues.
 func _describe() -> void:
+	var at: String = "" if _pointed == null else _pointed.id
 	for id: String in _places:
-		var shown: bool = _is_reached(id) or id == _pointed
+		var shown: bool = _is_reached(id) or id == at
 		_places[id].picture.material = null if shown else _carved
 		PictureButton.ink(_places[id].title, WindowFrame.TEXT if shown else WindowFrame.QUIET)
 	var age: Dictionary = _village.research.age_data(_village.research.age)
-	if not _pointed.is_empty():
-		var goal: Dictionary = _goals[_pointed]
+	if not at.is_empty():
+		var goal: Dictionary = _goals[at]
 		var gain: String = GameData.say("bringt %d Forschungspunkte") % Place.points_of(goal)
 		if _count(goal["trigger"]) >= 0:
 			gain = "%d/%d · %s" % [_count(goal["trigger"]), int(goal["trigger"]["count"]), gain]
-		_explain.tell(ItemSlot.icon_of(goal), goal["name"], goal["description"], GameData.say("geschafft") if _is_reached(_pointed) else gain,
-			WindowFrame.DONE if _is_reached(_pointed) else WindowFrame.GOLD)
+		_explain.tell(ItemSlot.icon_of(goal), goal["name"], goal["description"], GameData.say("geschafft") if _is_reached(at) else gain,
+			WindowFrame.DONE if _is_reached(at) else WindowFrame.GOLD)
 	elif age.has("news"):
 		_explain.tell(ItemSlot.icon_of(age), GameData.say("%s – das ist neu:") % age["name"],
 			" ".join(age["news"].map(func(entry: Dictionary) -> String: return entry["text"])))

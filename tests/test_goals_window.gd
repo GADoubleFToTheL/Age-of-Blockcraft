@@ -51,7 +51,10 @@ func test_a_reached_goal_gets_its_check_while_the_page_is_open() -> void:
 	assert_str(page._total.text).is_equal("0 von %d geschafft" % _goals.size())
 	assert_str(page._cards["Rohstoffe"].id).is_equal("first_flint")
 	assert_bool(page._places["first_flint"].visible).is_false()  # nie doppelt
+	page._cards["Rohstoffe"].mouse_entered.emit()
+	assert_str(page._explain.title.text).is_equal("Erster Feuerstein")
 	_village.add_stock("flint", 1)
+	assert_str(page._explain.title.text).is_equal(_goals["first_find"]["name"])  # auf der Tafel unter der Maus steht schon das nächste
 	assert_str(page._total.text).is_equal("1 von %d geschafft" % _goals.size())
 	assert_float(page._bar.value / page._bar.max_value).is_equal_approx(1.0 / _goals.size(), 0.001)
 	assert_array(page._reached.values().map(func(label: Label) -> String: return label.text)).is_equal(["0 von 9", "1 von 10", "0 von 10"])
@@ -188,10 +191,10 @@ func test_no_text_slips_past_the_table() -> void:
 	var page: GoalsWindow = _open()
 	for age: int in [1, 5]:  # in der Steinzeit gibt es nichts Neues, da steht etwas anderes in der Zeile unten
 		_village.research.age = age
-		page._point_at("")
+		page._point_at(null)
 		assert_array(Pseudo.leaks(page)).is_empty()
 		for id: String in _goals:
-			page._point_at(id)
+			page._point_at(page._places[id])
 			assert_array(Pseudo.leaks(page._explain)).is_empty()
 		for id: String in _goals:
 			_village.research.reached[id] = true
@@ -232,10 +235,10 @@ func test_every_goal_fits_its_shelf(language: String, _test_parameters := [["de"
 		_check_text(card.sentence, 2)
 		var row: Control = card.points.get_parent()
 		assert_float(row.get_combined_minimum_size().x).override_failure_message("%s: Punkte und Stand sind zu breit" % id).is_less_equal(card.size.x - row.position.x - 10.0)
-		page._point_at(id)
+		page._point_at(place)
 		assert_float(page._explain.get_combined_minimum_size().x).is_less_equal(page._explain.size.x)
 		assert_int(page._explain.text.get_line_count()).is_equal(1)
-	page._point_at("")
+	page._point_at(null)
 	for number: int in [1, 2, 3, 4, 5]:
 		_village.research.age = number
 		page._refresh()
