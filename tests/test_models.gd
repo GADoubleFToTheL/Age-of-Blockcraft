@@ -201,6 +201,21 @@ func test_seams_stay_closed_on_the_map() -> void:
 	assert_int(models.size()).is_greater(10)
 	for model: String in models:
 		assert_float(_seam_gap(auto_free(Models.open(model)))).override_failure_message(model + ": Naht ist von weitem zu sehen").is_between(0.0, 0.03)
+	var heads: Node3D = auto_free(Node3D.new())  # alle zusammen: Ein Kopf allein hat zu wenige Nähte für einen Mittelwert
+	for file: String in ResourceLoader.list_directory(Figure.FOE_DIR):
+		if file.ends_with(".glb"):
+			heads.add_child(Models.open(Figure.FOE_DIR + file))
+	assert_float(_seam_gap(heads)).override_failure_message(Figure.FOE_DIR + ": Naht ist von weitem zu sehen").is_between(0.0, 0.03)
+
+
+## Ohne Verkleinerungsstufen flimmert das Bild eines Modells, sobald es weiter weg ist. Godot liest neue Bilder ohne sie ein.
+func test_pictures_on_models_stay_calm_from_afar() -> void:
+	for dir_path: String in [Building.PART_DIR, Models.WEAPON_DIR, Figure.MODEL_DIR, Figure.MODEL_DIR + "arms/", Figure.MODEL_DIR + "nations/", Figure.FOE_DIR]:
+		var pictures: Array = Array(ResourceLoader.list_directory(dir_path)).filter(func(file: String) -> bool: return file.ends_with(".png"))
+		assert_array(pictures).override_failure_message(dir_path + ": kein Bild gefunden").is_not_empty()
+		for file: String in pictures:
+			assert_bool((load(dir_path + file) as Texture2D).get_image().has_mipmaps()).override_failure_message(
+				dir_path + file + ": mipmaps/generate=true fehlt in der .import-Datei").is_true()
 
 
 ## Wie verschieden die beiden Seiten aller Nähte im Mittel sind, wenn das Bild auf ein Achtel verkleinert ist (0..1, Farbe und Färbewert).
