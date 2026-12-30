@@ -388,7 +388,7 @@ def fransen(g, unten, z, farbe, seed=0, zahl=5, halb=0.31, lang=(0.07, 0.18)):
 
 
 def maehne(f, farbe, seed=0, unten=-0.13, stirn=0.60, schopf=True, scheitel=0.0, oben=0.58):
-    """Langes wildes Haar: voller Schopf bis zur Stirn und Mähne bis auf die Schultern."""
+    """Langes wildes Haar: voller Schopf bis zur Stirn und Mähne bis auf die Schultern. Ergibt die glatte Form des Schopfs."""
     g = f["head"]
     h = [(unten, 0.35, 0.16, 0.10, 0, -0.25), (unten + 0.07, 0.42, 0.215, 0.12, 0, -0.238), (0.20, 0.448, 0.245, 0.12, 0, -0.215), (oben - 0.06, 0.445, 0.245, 0.12, 0, -0.210), (oben, 0.425, 0.225, 0.12, 0, -0.210)]
     k = rohrform([(unten - 0.09, *h[0][1:])] + h[1:], kappe=0.03, bogen=True)  # die Form reicht tiefer als die Hülle, deren Rand franst selbst aus
@@ -396,7 +396,7 @@ def maehne(f, farbe, seed=0, unten=-0.13, stirn=0.60, schopf=True, scheitel=0.0,
     if not schopf: return
     r = [(stirn, 0.428, 0.428, 0.13), (stirn + 0.08, 0.462, 0.460, 0.16), (0.78, 0.462, 0.458, 0.19), (0.88, 0.405, 0.400, 0.20), (0.94, 0.30, 0.30, 0.18)]
     k = rohrform(r, kappe=0.05, weich=0.05, bogen=True, scheitel=scheitel); t, w = haar(k, farbe, seed + 5, 0.20, 2.6, 0.015, 0.68)
-    g.form(common(t, zacken(k, k.von + 0.02, 0.09, 0.14, seed + 2)), w); g.huelle(r, unten=False)
+    g.form(common(t, zacken(k, k.von + 0.02, 0.09, 0.14, seed + 2)), w); g.huelle(r, unten=False); return k
 
 
 def stiefel(f, seite, leder=STIEFELLEDER, oben=-0.42, fellrand=False, schnur=False):
@@ -672,6 +672,13 @@ def muetze(f, stoff=VOLK, seed=0):
     g.form(uneven(a, auf(a, lambda s, y: 0.7 * c(s, y) + 0.3 * d(s, y)), 0.013), mit(stoff, labs=stoff.labs * [0.90, 1, 1])); g.huelle(rand + oben)
 
 
+def scheiteltuch(g, t, ab, seed=0, saum_=True, frei=0.0):
+    """Tuch in der Volksfarbe über dem Scheitel, ab dieser Höhe auf dem Teil t: In der Karte sieht man von einem Soldaten vor allem den Kopf von oben, und dort war sonst nur Haar, Leder oder Eisen. frei: so breit bleiben Bügel über Kreuz unbedeckt."""
+    def wurf(p): w = np.arctan2(p[:, 0], p[:, 2]); return (0.5 + 0.5 * np.sin(7 * w + 1.4 * np.sin(3 * w + seed) + seed)) * np.clip(np.sqrt(p[:, 0] ** 2 + p[:, 2] ** 2) / 0.35, 0, 1)  # Falten vom Saum zum Scheitel
+    g.form(common(uneven(grow(t, 0.022), wurf, 0.013), lambda p: np.maximum(ab - p[:, 1], frei - np.minimum(np.abs(p[:, 0]), np.abs(p[:, 2])))), VOLK)
+    if saum_: g.form(common(grow(t, 0.030), lambda p: np.abs(p[:, 1] - ab - 0.018) - 0.020), mit(VOLK, labs=VOLK.labs * [0.86, 1, 1]))
+
+
 def clubman():
     """Keulenkämpfer: dicker Fellkragen, darunter eine Kette aus großen Zähnen, wilde rote Mähne. Stirnband, Schärpe und Ärmel in der Volksfarbe."""
     f = neu(); h = haut("warm")
@@ -708,7 +715,7 @@ def clubman():
     kragen = [(0.93, 0.400, 0.310, 0.12, 0, 0.012), (0.97, 0.440, 0.375, 0.14, 0, 0.026), (1.08, 0.468, 0.428, 0.17, 0, 0.032), (1.19, 0.462, 0.436, 0.18, 0, 0.030), (1.255, 0.42, 0.405, 0.16, 0, 0.022)]
     k = rohrform(kragen, kappe=0.03, bogen=True); g.formen([fell(k, seed=4, unten=k.von + 0.02, tief=0.09)]); g.huelle(kragen)
     # Kopf
-    gesicht(f, "warm", "#4d6b3a", "rot", mund="", nase=1.2, brauenlage=0.0, buschig=1.35, ohr=0.095); frisur_kurz(f, "rot", stirn=0.62, kotelett=0.22, seed=6, bis=0.66, ohr=0.095); maehne(f, "rot", 3, stirn=0.635, scheitel=0.3)
+    gesicht(f, "warm", "#4d6b3a", "rot", mund="", nase=1.2, brauenlage=0.0, buschig=1.35, ohr=0.095); frisur_kurz(f, "rot", stirn=0.62, kotelett=0.22, seed=6, bis=0.66, ohr=0.095); scheiteltuch(f["head"], maehne(f, "rot", 3, stirn=0.635, scheitel=0.3), 0.80, 3)
     bart(f, "rot", -0.13, 0.29, 0.12, 2)
     g = f["head"]; b = [(0.550, 0.425, 0.425, 0.12), (0.560, 0.446, 0.446, 0.13), (0.650, 0.450, 0.450, 0.13), (0.660, 0.434, 0.434, 0.12)]; k = rohrform(b, kappe=0.008)
     g.form(uneven(k, auf(k, stauch(k.halb, 0.54, 0.68, 1.5, 3)), 0.006), VOLK); g.huelle(b, oben=False); return f
@@ -1014,7 +1021,7 @@ def spearman():
         for x in (-0.265, -0.1325, 0.0, 0.1325, 0.265): g.form(niete((x, 0.125, 0.352 * achse[2]) if achse[2] else (0.448 * achse[0], 0.125, x), achse, 0.019), bronze)
     rock(g, (0.30, 0.416, 0.312, 0.09), *lagen[:-1], (1.08, 0.38, 0.27, 0.10), seed=3); halstuch(f, knoten=False)
     gesicht(f, "braun", "#3a2417", "schwarz", nase=1.1, brauenlage=0.0, ohren=False); leder = mit(WILDLEDER, labs=WILDLEDER.labs * [0.72, 1, 1])
-    haube(f, leder, dick=0.020, offen=(0.33, -0.2, 0.60)); helm(f, leder, spangen=bronze); wangenklappen(f, leder, rand=bronze); g = f["head"]
+    haube(f, leder, dick=0.020, offen=(0.33, -0.2, 0.60)); scheiteltuch(f["head"], helm(f, leder, spangen=bronze), 0.66, 2, False, 0.040); wangenklappen(f, leder, rand=bronze); g = f["head"]
     g.form(naht(grow(rohrform(KOPF), 0.020), [[(0.352 * s, 0.03), (0.352 * s, 0.53)] for s in (1, -1)]), FADEN); g.form(ball((0, 1.0, 0), (0.060, 0.042, 0.060)), bronze)
     wulst = [(0.548, 0.425, 0.425, 0.14), (0.570, 0.466, 0.466, 0.16), (0.650, 0.470, 0.470, 0.17), (0.685, 0.425, 0.425, 0.17)]  # gedrehtes Tuch um den Helm, damit man das Volk auch von oben sieht
     stueck(g, wulst, VOLK, lambda h: lambda s, y: np.abs(np.sin(np.pi * (s * 8 / h + y * 8))) ** 0.7, 0.016, 0.03, weich=0.03, oben=False, unten=False); rundschild(f); return f
@@ -1086,7 +1093,7 @@ def slinger():
     for (a, y, c), r, ton in (((x - 0.090, 0.636, z + 0.014), 0.078, [0.86, 1, 1]), ((x + 0.082, 0.632, z + 0.020), 0.074, [0.66, 1, 1]), ((x + 0.006, 0.668, z - 0.030), 0.076, [0.76, 3.0, 3.4])):  # Kiesel, einer davon rötlich
         stein = g.form(uneven(ball((a, y, c), (r * 1.08, r, r)), lambda p: facets(p, 0.10, 3), 0.006), mit(KIESEL, labs=KIESEL.labs * ton)); g.huelle([(y - r * 0.55, r * 0.92, r * 0.84, r * 0.5, a, c), (y + r * 0.12, r * 1.10, r * 1.02, r * 0.6, a, c), (y + r * 0.72, r * 0.76, r * 0.70, r * 0.4, a, c), (y + r * 1.0, r * 0.28, r * 0.26, r * 0.15, a, c)], ecke=1, unten=False, nur=[stein])
     stueck(g, [(1.05, 0.300, 0.250, 0.12, 0, 0.02), (1.10, 0.330, 0.300, 0.13, 0, 0.012), (1.205, 0.335, 0.310, 0.14, 0, 0.008), (1.225, 0.310, 0.285, 0.13, 0, 0.008)], LEIN, lambda h: stauch(h, 1.08, 1.24, 1.6, 3), 0.008)
-    gesicht(f, "warm", "#5d7a4a", "braun", sommer=True, nase=0.95, brauenlage=0.05, ohr=0.095); frisur_kurz(f, "braun", stirn=0.62, kotelett=0.21, seed=16, bis=0.66, ohr=0.095); maehne(f, "braun", 13, unten=0.02, stirn=0.635, scheitel=-0.15); g = f["head"]
+    gesicht(f, "warm", "#5d7a4a", "braun", sommer=True, nase=0.95, brauenlage=0.05, ohr=0.095); frisur_kurz(f, "braun", stirn=0.62, kotelett=0.21, seed=16, bis=0.66, ohr=0.095); scheiteltuch(f["head"], maehne(f, "braun", 13, unten=0.02, stirn=0.635, scheitel=-0.15), 0.60, 5, False); g = f["head"]
     b = [(0.545, 0.428, 0.428, 0.12), (0.557, 0.450, 0.450, 0.13), (0.655, 0.456, 0.456, 0.13), (0.667, 0.438, 0.438, 0.12)]; k = rohrform(b, kappe=0.008); g.form(uneven(k, auf(k, stauch(k.halb, 0.53, 0.69, 1.5, 5)), 0.006), VOLK); g.huelle(b, oben=False)
     schief(g, [(-0.055, 0.035, 0.028, 0.02), (-0.03, 0.058, 0.044, 0.03), (0.03, 0.058, 0.044, 0.03), (0.055, 0.035, 0.028, 0.02)], stelle((0.10, 0.605, -0.485), (1, 0.15, 0), (0, 0, -1)), VOLK, ecke=1)  # Knoten hinten, etwas neben der Mitte
     for a, weg, lang in () if FEIND else ((0.13, (0.42, -0.80, -0.40), 0.40), (0.07, (-0.22, -0.88, -0.34), 0.33)):  # beim Feind stächen sie durch die Haube der Köhlerleute
@@ -1113,7 +1120,7 @@ def crossbowman():
     for i, (a, c, h, w) in enumerate(((-0.108, 0.010, 0.215, 24), (-0.040, -0.030, 0.265, 68), (0.034, 0.034, 0.225, -18), (0.105, -0.008, 0.245, 40))):  # Bolzen stecken mit den Federn nach oben darin
         q = m @ np.array([np.cos(np.radians(w)), 0, np.sin(np.radians(w))]); schief(g, [(0.0, 0.017, 0.017, 0.012), (h - 0.150, 0.017, 0.017, 0.012), (h - 0.130, 0.058, 0.017, 0.007), (h - 0.035, 0.064, 0.017, 0.007), (h, 0.036, 0.013, 0.006)], stelle(o + m @ np.array([a, 0.48, c]), m[:, 1], np.cross(q, m[:, 1])), (FEDER, GOLDBORTE)[i % 2], ecke=0, unten=False)
     gesicht(f, "hell", "#6b7a86", "kastanie", mund="", nase=1.1, offen=0.92, brauenlage=0.10, ohren=False); frisur_kurz(f, "kastanie", nacken=0.04, kotelett=0.14, seed=22); schnurrbart(f, "kastanie", 0.19, 0.055, 0.030)
-    mundstrich(f["head"], 0.055, 0.103, tief=0.015); eisenhut(f, mit(BLECH, labs=BLECH.labs * [0.80, 1.2, 1.2]))
+    mundstrich(f["head"], 0.055, 0.103, tief=0.015); scheiteltuch(f["head"], eisenhut(f, mit(BLECH, labs=BLECH.labs * [0.80, 1.2, 1.2])), 0.70, 4, False); g = f["head"]; g.form(ball((0, 0.985, 0), (0.050, 0.030, 0.050)), GURT)
     stueck(f["head"], [(0.640, 0.456, 0.456, 0.21), (0.652, 0.474, 0.474, 0.23), (0.730, 0.460, 0.460, 0.25), (0.745, 0.436, 0.436, 0.24)], VOLK, lambda h: stauch(h, 0.62, 0.76, 1.6, 4), 0.008, unten=False, oben=False); return f
 
 
@@ -1294,7 +1301,7 @@ def healer():
     g.form(rille(auflage(u, Flaeche(blatt), 0.016), [[(0, 0.985), (0, 0.64)]] + [[(0, y), (0.065 * k, y + 0.055)] for y in (0.70, 0.765, 0.83, 0.89) for k in (1, -1)], breit=0.011, tief=0.009), mit(GRUEN, labs=GRUEN.labs * [1.12, 1.1, 1.1]))
     g.form(tube([(0, 0.66, 0.300), (0.012, 0.60, 0.300)], 0.010), GRUEN)
     rock(g, (0.335, 0.404, 0.300, 0.08), *schaerpe(f, x=-0.21, seed=18, lang=0.62, vor=0.040), (0.525, 0.390, 0.296, 0.08), (0.90, 0.392, 0.294, 0.09), (1.08, 0.392, 0.288, 0.10), seed=13); borte(g, common(t, lambda p: np.minimum(0.262 - np.abs(p[:, 0]), p[:, 2])), 0.105, 0.050, LEIN)
-    vorher = len(g.teile); q, kante = behang(g, [(-0.385, 0.302, 0.016, 0.008, 0, 0.388), (-0.12, 0.290, 0.016, 0.008, 0, 0.380), (0.05, 0.274, 0.016, 0.008, 0, 0.366), (0.21, 0.257, 0.015, 0.008, 0, 0.334), (0.37, 0.243, 0.013, 0.008, 0, 0.298)], LEIN, 5)
+    vorher = len(g.teile); q, kante = behang(g, [(-0.385, 0.302, 0.016, 0.008, 0, 0.388), (-0.12, 0.290, 0.016, 0.008, 0, 0.380), (0.05, 0.274, 0.016, 0.008, 0, 0.366), (0.21, 0.257, 0.015, 0.008, 0, 0.334), (0.37, 0.243, 0.013, 0.008, 0, 0.298)], mit(LEIN, dirt=0.35), 5, 6, 0.0055)
     x = np.linspace(-0.268, 0.268, 9); g.form(naht(q, [np.concatenate([[(-0.246, 0.20)], np.stack([x, kante(x) + 0.048], 1), [(0.246, 0.20)]])], dick=0.008), GRUEN); g.huellen[-1].nur = g.teile[vorher:]
     beutel(g, (0.34, 0.33, 0.17), WILDLEDER)
     for x, h, w in ((0.0, 0.10, 0.02), (0.05, 0.13, -0.03), (-0.045, 0.085, 0.05)):
