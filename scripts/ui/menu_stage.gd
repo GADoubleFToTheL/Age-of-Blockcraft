@@ -52,6 +52,7 @@ class Ground extends WorldGenerator:
 	var center: Vector2i
 	var _data: Dictionary
 	var _trees: Array
+	var _crowns: Dictionary[int, Array] = {}  ## Stammhöhe -> Kronen der Wiese in neuen Welten
 
 	func _init(data: Dictionary) -> void:
 		super()
@@ -59,6 +60,9 @@ class Ground extends WorldGenerator:
 		center = Vector2i(data["center"][0], data["center"][1])
 		_trees = (data["trees"] as Array).map(func(cell: Array) -> Vector2i: return Vector2i(cell[0], cell[1]))
 		tree_chance = 1.0  # rundum Wald: Er verdeckt den Rand
+		var kinds: Dictionary = GameData.load_json(GameData.WORLD_PATH)["land"]["tree_kinds"]
+		for height: int in range(TREE_MIN_HEIGHT, TREE_MAX_HEIGHT + 1):
+			_crowns[height] = LandGenerator.crowns_of(kinds["round"], height) + LandGenerator.crowns_of(kinds["broad"], height)
 
 	func get_height(x: int, z: int) -> int:
 		return roundi(lerpf(_data["level"], super(x, z), smoothstep(_data["flat"], _data["blend"], Vector2(center).distance_to(Vector2(x, z)))))
@@ -66,7 +70,14 @@ class Ground extends WorldGenerator:
 	func tree_in_cell(cell_x: int, cell_z: int) -> Dictionary:
 		var tree: Dictionary = super(cell_x, cell_z)
 		var near: bool = Vector2(center).distance_to(Vector2(tree["base"].x, tree["base"].z)) <= float(_data["blend"])
-		return {} if near and not _trees.has(Vector2i(cell_x, cell_z)) else tree
+		if near and not _trees.has(Vector2i(cell_x, cell_z)):
+			return {}
+		var crowns: Array = _crowns[tree["height"]]
+		tree.merge(crowns[hash(tree["base"]) % crowns.size()], true)
+		return tree
+
+	func crown_of(tree: Dictionary) -> Array[Vector3i]:
+		return tree["cells"]
 
 	func _add_flint(_buffer: VoxelBuffer, _origin: Vector3i, _x: int, _z: int, _stone_top: int) -> void:
 		pass  # sieht man hier nie

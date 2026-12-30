@@ -286,6 +286,15 @@ func test_cracks_stay_on_the_last_block() -> void:
 	_access.remove(cell + Vector3i.RIGHT)
 
 
+## Die Blattballen stehen über den Würfel hinaus: Der Rahmen um den angezielten Block geht außen herum, sonst sähe man ihn nicht.
+func test_the_frame_goes_around_the_foliage() -> void:
+	var cell: Vector3i = _feet + Vector3i(0, 1, -2)
+	for case: Array in [["dirt", 1.0], ["leaves", 1.3]]:
+		_access.set_block(cell, case[0])
+		assert_vector(_world._player._interaction._frame_of(cell).size).override_failure_message(case[0]).is_equal_approx(Vector3.ONE * float(case[1]), Vector3.ONE * 0.001)
+	_access.remove(cell)
+
+
 ## Gras hält niemanden auf: weder wer geht, noch wer schießt, noch wer auf einen Gegner dahinter zielt.
 func test_grass_is_in_nobodys_way() -> void:
 	var cell: Vector3i = _feet + Vector3i(0, 0, -2)

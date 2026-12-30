@@ -11,6 +11,7 @@ extends RefCounted
 ## Ohne "texture" – oder wenn ein genanntes Bild fehlt – bleibt der Block einfarbig ("color").
 ## "model" (z. B. die Fackel) nennt stattdessen ein Modell aus demselben Ordner: Ihn zeichnet Lights, hier ist er leer.
 ## "mesh" (Gras, Blumen, Steinchen) nennt auch ein Modell, das zeichnet aber das Gelände mit: So kosten Tausende davon wenig.
+## "twigs" (Laub) nennt ein Modell mit Blattballen, die über die Kanten des Würfels hinausstehen, siehe _leafy.
 ## "worn" nennt das Bild, das die Oberseite zeigt, wo der Boden ausgetreten ist (WornGround). Ohne läuft sich dort nichts ab.
 ## "material" (Wasser, Glas) nennt einen eigenen Shader und das Bild dazu, durch so einen Block sieht man hindurch. "height": er ist niedriger als ein Block.
 ## Gezeichnet wird mit assets/blocks/blocks.gdshader. Die Bilder malt tools/malen/bloecke.py.
@@ -158,7 +159,7 @@ static func build(blocks: Dictionary) -> VoxelBlockyLibrary:
 				face = 2
 			cube.set_tile(side, Vector2i(_places[faces[face]] if textured else 0, 0))  # Feld 0 ist weiß
 		cube.set_material_override(0, material)
-		models.append(cube)
+		models.append(_leafy(cube, _mesh_of(blocks[block_id]["twigs"])) if blocks[block_id].has("twigs") else cube)
 
 	var library := VoxelBlockyLibrary.new()
 	library.models = models
@@ -178,6 +179,39 @@ static func _small_mesh(block_id: String, block: Dictionary) -> VoxelBlockyModel
 	small.set_material_override(0, _meshes)
 	small.set_mesh_collision_enabled(0, false)
 	return small
+
+
+## Laub: derselbe Würfel, dazu vor jeder Seite ein Blattballen, der über die Kanten hinaussteht. Er liegt genau in ihrer Ebene, darum lässt das
+## Gelände ihn mit ihr weg, wenn dort ein Block steht. Erst der Shader hebt ihn an.
+static func _leafy(cube: VoxelBlockyModelCube, twigs: Mesh) -> VoxelBlockyModelMesh:
+	var library := VoxelBlockyLibrary.new()
+	library.models = [VoxelBlockyModelEmpty.new(), cube]
+	library.bake()
+	var mesher := VoxelMesherBlocky.new()
+	mesher.library = library
+	var alone := VoxelBuffer.new()  # der Block liegt darin genau zwischen 0 und 1
+	alone.create(3, 3, 3)
+	alone.set_voxel(1, 1, 1, 1, VoxelBuffer.CHANNEL_TYPE)
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mesher.build_mesh(alone, []).surface_get_arrays(0))
+	var leaves: Array = twigs.surface_get_arrays(0)
+	var inward := PackedFloat32Array()  # Zur Mitte des Blocks. Die Tangente sagt es dem Shader, denn die Normale setzt das Gelände selbst
+	for corner: Vector3 in leaves[Mesh.ARRAY_VERTEX]:
+		var way: Vector3 = (Vector3.ONE * 0.5 - corner).normalized()
+		inward.append_array([way.x, way.y, way.z, 1.0])
+	leaves[Mesh.ARRAY_TANGENT] = inward
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, leaves)
+	var leafy := VoxelBlockyModelMesh.new()
+	leafy.resource_name = cube.resource_name
+	leafy.mesh = mesh
+	leafy.color = cube.color
+	leafy.transparency_index = cube.transparency_index
+	leafy.collision_mask = cube.collision_mask
+	leafy.collision_aabbs = [AABB(Vector3.ZERO, Vector3.ONE)]
+	leafy.set_material_override(0, cube.get_material_override(0))
+	leafy.set_material_override(1, _meshes)
+	leafy.set_mesh_collision_enabled(1, false)
+	return leafy
 
 
 static func _mesh_of(model: String) -> Mesh:

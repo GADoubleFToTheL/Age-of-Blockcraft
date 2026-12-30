@@ -57,7 +57,7 @@ Eigene, mit KI-Hilfe berechnete Arbeit, ohne fremde Bilder und ohne Bildgenerato
 - `assets/units/` (Körper, Kleidung, Gesichter und Bilder aller Einheiten und Klassen) und `assets/weapons/` (alle Waffen, Werkzeuge und Geschosse):
   `figuren.py` mit `huellen.py`, Waffen und Werkzeug aus denselben Formen wie ihre Bilder in der Leiste. `assets/units/arms/`: der eigene Arm in der Ich-Sicht, `eigener_arm.py`.
   Fremd ist daran nur das Gerüst mit den Bewegungen, siehe „Blocky Characters“ unten.
-- Pflanzen und Steinchen in `assets/blocks/` (`tall_grass` bis `pebbles`, `plants.png`): `pflanzen.py`.
+- Pflanzen, Steinchen, Busch, Findling, Stumpf und das Laub an den Kronen in `assets/blocks/` (`tall_grass` bis `pebbles`, `bush` bis `snowy_rock`, `*_twigs`, `plants.png`): `pflanzen.py`.
 - `assets/sky/`: Wolken und Mond, `himmel.py`. `assets/blocks/torch.glb` und `lantern.glb`: Fackel und Laterne, `fackel.py` und `laterne.py` mit Bauteilen und Bild der Häuser.
 - `assets/buildings/`: alle Gebäude, Modelle aus `haeuser.py` mit `zimmerei.py`, ihr gemeinsames Bild aus `hausblatt.py`. `assets/effects/smoke.png` aus `rauch.py`,
   `cracks.png`, `notch.png` und `crumbs.png` daneben (so bricht ein Block auf) aus `risse.py`, `swing.png` (Bogen an der Klinge) aus `hieb.py`.

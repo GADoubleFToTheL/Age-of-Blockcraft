@@ -93,7 +93,6 @@ func setup(terrain: VoxelTerrain, library: VoxelBlockyLibrary, blocks: Dictionar
 	_cracks.mesh = BoxMesh.new()
 	_cracks.material_override = look
 	_cracks.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_cracks.scale = Vector3.ONE * 1.004  # knapp über der Oberfläche des Blocks
 	_cracks.visible = false
 	terrain.add_child(_cracks)
 
@@ -162,7 +161,8 @@ func _process(delta: float) -> void:
 			Sounds.ui(draw)
 	_show_charge(pause if gun.is_empty() else gun["cooldown"])
 	if hit != null:
-		var box: AABB = _library.get_model(_terrain_tool.get_voxel(hit.position)).collision_aabbs[0]  # bei einer Fackel schmal
+		var box: AABB = _frame_of(hit.position)
+		_cracks.scale = box.size * 1.004  # knapp über der Oberfläche des Blocks
 		_cursor.transform = Transform3D(Basis.from_scale(box.size), Vector3(hit.position) + box.position)
 
 	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED or _player.is_building():
@@ -508,6 +508,12 @@ func _wear_held() -> void:
 ## Grundwert der Figur, mit Forschung und Ausrüstung verrechnet (wirkt sofort).
 func _stat(stat_name: String, base: float) -> float:
 	return _player.stat(stat_name, base)
+
+
+## So groß ist der Rahmen um einen Block: bei einer Fackel schmal, und um das Laub geht er außen herum. Es steht über den Würfel hinaus und verdeckte ihn.
+func _frame_of(position: Vector3i) -> AABB:
+	var box: AABB = _library.get_model(_terrain_tool.get_voxel(position)).collision_aabbs[0]
+	return box.grow(0.15) if (_blocks.get(_block_name_at(position), {}) as Dictionary).has("twigs") else box
 
 
 func _block_name_at(position: Vector3i) -> String:

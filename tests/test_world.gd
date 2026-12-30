@@ -131,14 +131,41 @@ func test_blocks_point_at_their_own_picture() -> void:
 		var count: int = sheet.get_height() / sheet.get_width()
 		for block_id: String in blocks:
 			var faces: Array[String] = BlockLibrary.faces_of(blocks[block_id])
-			var cube := library.models[library.get_model_index_from_resource_name(block_id)] as VoxelBlockyModelCube
-			for face: Array in [[0, VoxelBlockyModel.SIDE_POSITIVE_Y], [1, VoxelBlockyModel.SIDE_POSITIVE_X], [2, VoxelBlockyModel.SIDE_NEGATIVE_Y]]:
+			var model: VoxelBlockyModel = library.models[library.get_model_index_from_resource_name(block_id)]
+			for face: Array in [[0, VoxelBlockyModel.SIDE_POSITIVE_Y, Vector3.UP], [1, VoxelBlockyModel.SIDE_POSITIVE_X, Vector3.RIGHT], [2, VoxelBlockyModel.SIDE_NEGATIVE_Y, Vector3.DOWN]]:
 				if faces[face[0]] == tile_name:
-					assert_int(cube.get_tile(face[1]).x).override_failure_message("%s zeigt nicht %s" % [block_id, tile_name]).is_equal(expected)
+					var place: int = (model as VoxelBlockyModelCube).get_tile(face[1]).x if model is VoxelBlockyModelCube else _place_in_mesh(model, face[2], variants.size())
+					assert_int(place).override_failure_message("%s zeigt nicht %s" % [block_id, tile_name]).is_equal(expected)
 		for index: int in count:
 			assert_int(variants[expected + index]).is_equal(count)
 		expected += count
 	assert_int(expected).is_equal(variants.size())
+
+
+## Platz im Stapel, den ein Laub-Block auf dieser Seite zeigt: Er ist kein Würfel, sondern ein Netz (BlockLibrary._leafy).
+func _place_in_mesh(model: VoxelBlockyModelMesh, way: Vector3, count: int) -> int:
+	var cube: Array = model.mesh.surface_get_arrays(0)
+	var middle: float = 0.0
+	for corner: int in cube[Mesh.ARRAY_VERTEX].size():
+		if way.dot(cube[Mesh.ARRAY_NORMAL][corner]) > 0.99:
+			middle += cube[Mesh.ARRAY_TEX_UV][corner].x / 4.0
+	return int(middle * count)
+
+
+## Ein Blattballen steht nur vor den freien Seiten des Laubs. Im Inneren der Krone sieht ihn niemand, dort kostete er nur Zeit.
+func test_leaves_hang_out_only_where_the_crown_ends() -> void:
+	var library: VoxelBlockyLibrary = BlockLibrary.build(GameData.load_json(GameData.BLOCKS_PATH))
+	var leaves: int = library.get_model_index_from_resource_name("leaves")
+	var mesher := VoxelMesherBlocky.new()
+	mesher.library = library
+	var voxels := VoxelBuffer.new()
+	voxels.create(5, 5, 5)
+	for x: int in [1, 2]:
+		voxels.set_voxel(leaves, x, 1, 1, VoxelBuffer.CHANNEL_TYPE)
+	var mesh: Mesh = mesher.build_mesh(voxels, [])
+	assert_int(mesh.get_surface_count()).is_equal(2)  # die Würfel und die Ballen davor
+	for i: int in 2:
+		assert_int((mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3).is_equal(2 * 10)
 
 
 func test_generator_layers() -> void:
