@@ -131,7 +131,7 @@ class Driver extends "res://_schau/helfer.gd":
 		if OS.get_environment("SPIELER") != "":
 			ai = _spieler(wa); en = ai.village
 			if laden:  # weiter ab der gespeicherten Minute; was bis dahin zu holen war, ist geholt
-				ai._time = w._ai._time
+				ai._time = w._ai._time; ai._started = true  # sein Start-Lager steht schon: sonst wartet es ewig auf den Bauplatz, ohne Uhr und ohne Befehle
 				geholt.assign(w._finds._finds.keys().filter(func(id: String) -> bool: return ai._time >= 60.0 * (float(w._finds._finds[id]["minute"]) + float(OS.get_environment("FUNDE")))))
 		elif laden:
 			b = w._village.buildings[0]; print("* geladen: Minute %.1f, Dorf %s" % [ai._time / 60.0, _kurz(_count(en.units, "unit_id"))])
@@ -155,7 +155,7 @@ class Driver extends "res://_schau/helfer.gd":
 		var alter: int = 1; var verlust: float = float(OS.get_environment("VERLUST")) * 60.0; var soll: int = 0
 		var zeit_je: Dictionary = {}; var heim: Dictionary = {}; var vorher: Dictionary = {}; var letzte: float = ai._time; var n_bild: int = 0
 		var wo: Dictionary = {}  # Tag, Nacht 1, Nacht 2 … -> [Personen-Minuten, davon weit draußen beim Holz, weit draußen sonst, ohne Arbeit]
-		var minute: float = 60.0
+		var minute: float = ai._time if laden else 60.0
 		while ai._time < dauer * 60.0:
 			await get_tree().process_frame
 			n_bild += 1
