@@ -548,6 +548,8 @@ Zum Schluss alles einmal mit der Verkaufsfassung bedienen (`tools/bauen.sh verka
 Der Agent bereitet vor, entscheiden und unterschreiben musst du.
 
 - [ ] **A Neuer Name.** Der jetzige erinnert an zwei Spielreihen desselben Konzerns. Vor der Verkaufsseite ändern, jetzt kostet es fast nichts.
+  Vorschläge vom 30.12.2026, auf Deutsch und Englisch gut zu sprechen: **Flintfolk** (mein Favorit: „Flint“ ist der Feuerstein vom Anfang des Spiels, „Folk“ sind die Leute im Dorf), **Flintheim** (klingt allerdings nach „Valheim“), **Hewnhold** (aus dem Stein gehauene Festung, schwerer auszusprechen), **Quaderland** (Land aus Quadern, sagt Englischsprachigen nichts).
+  Eine erste Suche im Netz fand zu keinem davon ein Spiel. Das ist keine Markenprüfung, die kommt nach deiner Wahl. Verworfen: „Wallburg“ (zu nah am Spiel „Wanderburg“), „Loamhold“ (zu nah am Spiel „Loamward“), „Klotzburg“ (kommt in Videos über eine Spielzeugbahn vor).
 - [ ] **B Dein Claude-Tarif.** Die Bedingungen für Privatkunden in Europa erlauben nur nicht-geschäftliche Nutzung, überlassen dir aber die Rechte an den Ergebnissen. Beim Anbieter schriftlich nachfragen, was für dich gilt, möglichst bald.
 - [ ] **C Gewerbe, Steuer, Sozialversicherung.** Wirtschaftskammer, SVS und Steuerberater fragen, bevor der erste Euro kommt. Im selben Gespräch: Produkthaftung für Software (in Österreich ab April 2027 geplant) und das EU-Cybergesetz.
 - [ ] **D Verkaufskonto.** 100 Dollar je Spiel, dazu Mehrwertsteuer. Ab Zahlung mindestens 21 Tage Wartezeit, die Steuerprüfung dauert bis zu 30 Tage, die Vorschau-Seite muss mindestens zwei Wochen online sein. Erst zahlen, wenn der Name feststeht.
