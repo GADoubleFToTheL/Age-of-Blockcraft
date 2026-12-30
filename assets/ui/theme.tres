@@ -868,9 +868,8 @@ content_margin_top = 6.0
 content_margin_right = 10.0
 content_margin_bottom = 7.0
 script = ExtResource("sharp_box")
-texture = ExtResource("board_goal")
+texture = ExtResource("board_disabled")
 edge = Vector4(12, 10, 12, 14)
-tint = Color(0.84, 0.82, 0.8, 1)
 
 [sub_resource type="StyleBox" id="ribbon"]
 content_margin_left = 18.0
@@ -1117,7 +1116,7 @@ WindowHead/styles/panel = SubResource("head")
 ColumnField/base_type = &"PanelContainer"
 ColumnField/styles/panel = SubResource("column_field")
 GoalBoard/base_type = &"Button"
-GoalBoard/colors/font_disabled_color = Color(0.1647, 0.0941, 0.0471, 1)
+GoalBoard/colors/font_disabled_color = Color(0.8235, 0.7725, 0.698, 1)
 GoalBoard/styles/disabled = SubResource("goal_board_locked")
 GoalBoard/styles/hover = SubResource("goal_board_hover")
 GoalBoard/styles/normal = SubResource("goal_board")

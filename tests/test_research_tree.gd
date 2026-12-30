@@ -188,7 +188,7 @@ func test_every_tile_and_every_text_fits(language: String, _test_parameters := [
 			var sign: Rect2 = tree._ready_signs[age].get_rect()
 			var column: Rect2 = ResearchTree.column_rect(tree._ages.find(age), tree._ages.size(), tree._tile)
 			assert_bool(sign.size.x > 20.0 and sign.position.x > tree._headers[tree._ages.find(age)].get_rect().end.x and sign.end.x <= column.end.x) \
-				.override_failure_message("„bereit“ steht nicht rechts neben dem Zeitalter %d: %s" % [age, sign]).is_true()
+				.override_failure_message("„bereit“ steht nicht rechts neben dem Zeitalter %d: %s, %s" % [age, sign, tree._headers[tree._ages.find(age)].get_rect()]).is_true()
 		for age: int in tree._advances:  # ohne eine Forschung und ohne Rohstoffe: der längste Grund
 			research.age = age - 1
 			tree._refresh()
@@ -334,8 +334,9 @@ func test_no_text_slips_past_the_table() -> void:
 	Pseudo.stop()
 
 
-## „Aufsteigen“ steht oben in der nächsten Spalte, breiter als eine Forschung und immer mit dem Preis. Fehlt eine Forschung, hängt ein Schloss
-## daran, und die Zeile unten nennt alle. Geht es, steht über der Spalte „bereit“ statt des Schlosses. Der Klick rückt es eine Spalte weiter.
+## „Aufsteigen“ steht oben in der nächsten Spalte, breiter als eine Forschung. Fehlt eine Forschung, hängt ein Schloss daran, darauf steht, welche
+## zuerst, und die Zeile unten nennt alle. Sind sie da, steht dort der Preis. Golden ist es erst, wenn der Klick etwas tut; dann steht über der
+## Spalte „bereit“ statt des Schlosses. Der Klick rückt es eine Spalte weiter.
 func test_advancing_is_the_board_over_the_next_column() -> void:
 	var research: Research = _village.research
 	var tree: ResearchTree = await _open()
@@ -344,9 +345,16 @@ func test_advancing_is_the_board_over_the_next_column() -> void:
 	var board: PictureButton = tree._advances[2]
 	var place: Rect2 = ResearchTree.node_rect(Vector3i(1, 0, 0), 5)
 	assert_bool(board.get_rect().encloses(place) and board.size.x > place.size.x + 10.0).is_true()
+	var gold := func() -> bool: return board.get_theme_stylebox("disabled" if board.disabled else "normal").texture.resource_path.ends_with("board_goal.png")
 	assert_bool(board.disabled).is_true()
-	assert_array(_numbers(board.cost)).is_equal(["100", "60", "5"])
+	assert_bool(gold.call()).is_false()
+	assert_str(board.note.text).is_equal("Erst Steinwerkzeug")
+	assert_bool(board.note.visible and not board.cost.visible).is_true()
 	assert_str(board._badge.texture.resource_path).ends_with("lock.png")
+	research.researched = {"stone_tools": true}
+	tree._refresh()
+	assert_str(board.note.text).is_equal("Erst Feuer")
+	research.researched = {}
 	_village.stock = {"wood": 60, "stone": 60, "flint": 5}
 	tree._refresh()
 	board.mouse_entered.emit()
@@ -358,9 +366,17 @@ func test_advancing_is_the_board_over_the_next_column() -> void:
 	assert_object(tree._marks[1].texture).is_not_null()
 	assert_object(board._badge.texture).is_null()
 	assert_array(_numbers(board.cost)).is_equal(["100", "60", "5"])
+	assert_bool(board.cost.visible and not board.note.visible).is_true()
 	assert_that(board.cost._numbers["wood"].get_theme_color("font_color")).is_equal(WindowFrame.MISSING)
+	assert_bool(gold.call()).is_false()  # noch fehlt Holz
+	assert_float(board.title.get_theme_color("font_color").get_luminance()).is_greater(0.5)  # auf dem dunklen Brett hell
+	await get_tree().process_frame
+	for part: Control in [board._badge, board.cost, board.title]:  # samt dunklem Feld ganz auf dem Brett, nicht auf dem Beschlag
+		assert_bool(board.get_global_rect().grow_individual(-8, -5, -8, -10).encloses(part.get_global_rect())).override_failure_message(
+			"%s ragt über den Rand von %s" % [part.get_global_rect(), board.get_global_rect()]).is_true()
 	_village.stock["wood"] = 100
 	tree._refresh()
+	assert_bool(gold.call()).is_true()
 	assert_str(tree._explain.state.text).is_equal("bereit zum Aufstieg")
 	assert_array(tree._ready_signs.values().filter(func(sign: Label) -> bool: return sign.visible)).is_equal([tree._ready_signs[2]])
 	assert_object(tree._marks[1].texture).is_null()
@@ -390,6 +406,23 @@ func test_advancing_is_the_board_over_the_next_column() -> void:
 	research.age = 5
 	tree._refresh()
 	assert_array(shown.call()).is_empty()
+
+
+## Hell ist nur der Weg, der gerade offen ist, gegangene sind grün, zu Gesperrtem führt Dunkelbraun. In der Klasse zählt, wo der Weg anfängt.
+func test_a_way_shows_whether_it_is_open() -> void:
+	var research: Research = _village.research
+	var tree: ResearchTree = await _open()
+	var colors := func() -> Array: return [tree.way_color("stone_tools", "baskets"), tree.way_color("stone_tools", "bronze_tools"), tree.way_color("fire", "community")]
+	assert_array(colors.call()).is_equal([ResearchTree.SHUT, ResearchTree.SHUT, ResearchTree.SHUT])
+	research.researched = {"stone_tools": true}
+	assert_array(colors.call()).is_equal([ResearchTree.LINE, ResearchTree.SHUT, ResearchTree.SHUT])  # die Bronzezeit kommt erst noch
+	research.researched["baskets"] = true
+	assert_array(colors.call()).is_equal([WindowFrame.DONE, ResearchTree.SHUT, ResearchTree.SHUT])
+	var hero: Hero = _heroes()["mage"]
+	var tree_of_class: ResearchTree = await _open(false, hero)
+	assert_that(tree_of_class.way_color("fireball", "wildfire")).is_equal(WindowFrame.DONE)  # die Feuerkugel kann er von Anfang an
+	assert_that(tree_of_class.way_color("frost_ring", "deep_frost")).is_equal(ResearchTree.LINE)
+	assert_that(tree_of_class.way_color("fire_chunk", "great_impact")).is_equal(ResearchTree.SHUT)  # erst ab Stufe 4
 
 
 ## Was eine Forschung freischaltet, steht in den Daten der Gebäude, Einheiten und Rezepte. Ab fünf Rezepten wird nur das erste genannt.
