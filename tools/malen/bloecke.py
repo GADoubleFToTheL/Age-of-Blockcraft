@@ -72,28 +72,66 @@ def grass_top(v):
     s = grass_sheets()[v]; return s.image, relief(s.height, 0.14, 1.0)
 
 
-def hang(s, turf, mask, line, under=tone(DIRT, -0.13, 1.0, -18)):
-    """Den Saum einer Blockseite (Gras, Moos) mit seinem Schatten auf den Grund legen. mask: wo er etwas deckt."""
-    shadow = np.maximum(mask, np.maximum(np.roll(mask, 5, 0), np.roll(np.roll(mask, 14, 0), 5, 1))); shadow[:14] = 1; s.lay(ALL, shadow * 0.55, under)
-    edge = np.maximum.reduce([mask, np.roll(mask, 2, 0), np.roll(mask, 2, 1), np.roll(mask, -1, 1)]); edge[:3] = 1; s.lay(ALL, edge, line); s.lay(ALL, mask, turf.lab, height=turf.height)
-    beside = np.pad(np.pad(mask, ((0, 0), (RIM, RIM)), "wrap"), ((RIM, RIM), (0, 0))); s.frame = np.where(beside > 0, np.pad(s.height, RIM, "wrap"), s.frame); bumps = s.bumps(0.3); bumps[:4] = bumps[4]  # links und rechts geht der Saum weiter, unten der Grund, oben kommt die Kante
-    return s.image, bumps
+def hang(v, turf, mask, line):
+    """Was über die Blockkante hängt (Gras, Moos), auf die Erde legen: Tuschelinie, dicht darunter ein harter, tiefer ein weicher Schatten, unten bleibt ein
+    schmaler Streifen Erde. turf und mask sind ein Doppelblatt. Ergebnis: seine zwei Fassungen als (Bild, Relief)."""
+    roll = lambda down, right: np.roll(np.roll(mask, down, 0), right, 1); deep = np.maximum(mask, roll(18, 7)); deep[:18] = 1; over = np.concatenate([np.ones(mask.shape), deep, np.zeros(mask.shape)]); out = []  # kein Umlauf: oben liegt Gras, unten nichts
+    f = np.fft.fftfreq(3 * N)[:, None] ** 2 + np.fft.rfftfreq(2 * N)[None, :] ** 2; smear = lambda a, px: np.clip(np.fft.irfft2(np.fft.rfft2(a) * np.exp(-2 * (np.pi * px) ** 2 * f), s=a.shape)[N:2 * N], 0, 1)
+    near, far = smear(over, 5), smear(np.roll(over, 22, 0), 20) * (1 - step(np.tile(Y, (1, 2)), 0.78, 1.0)); edge = np.maximum.reduce([mask, roll(2, 0), roll(2, 1), roll(0, 1), roll(0, -1)]); edge[:3] = 1
+    for k in range(2):
+        s = copy.deepcopy(dirt_sheets()[2 * v + k]); at = np.s_[:, k * N:(k + 1) * N]; s.lab += far[at][..., None] * [-0.060, 0.001, -0.010]; s.lay(ALL, near[at] * 0.60, tone(DIRT, -0.155, 0.90, -8)); s.lay(ALL, edge[at], line); s.lay(ALL, mask[at], turf.lab[at], height=turf.height[at])
+        beside = lambda a: np.pad(a.take(range(k * N - RIM, (k + 1) * N + RIM), 1, mode="wrap"), ((RIM, RIM), (0, 0))); s.frame = np.where(beside(mask) > 0, beside(turf.height), s.frame); bumps = s.bumps(0.3); bumps[:4] = bumps[4]  # links und rechts geht der Saum weiter, unten der Grund, oben kommt die Kante
+        out.append((s.image, bumps))
+    return out
 
 
-def grass_side(v):
-    """Erde, darüber die Grasnarbe: drei Lagen hängender Büschel, darunter ihr Schatten."""
-    s = copy.deepcopy(dirt_sheets()[v]); turf = Sheet(GRASS, wobble=0.004, seed=11); turf.round = False
-    tones = [tone(GRASS, -0.045, 1.0, 7), tone(GRASS, -0.018, 1.0, 3), tone(GRASS, 0.004), tone(GRASS, 0.024, 1.02, -4)]; line = tone(GRASS, -0.135, 0.95, 14)
-    mask = 1 - step(Y + turf.wy, 0.075, 0.080); turf.lay(ALL, mask, height=0.7)
-    for layer, (count, low, high, wide) in enumerate(((9, 0.21, 0.33, 0.115), (13, 0.13, 0.26, 0.085), (9, 0.09, 0.17, 0.06))):
-        for i in range(count):
-            r = rng([82, layer, i] if i == 0 or i == count - 1 else [82, layer, i, v]); x = (i + 0.25 + 0.5 * r.random()) / count
-            length = low + (high - low) * r.random() + 0.06; angle = -90 + r.normal() * 7; bend = r.normal() * 0.12
-            at, a, b = turf.window(x, length / 2 - 0.06, 0.09 + abs(bend) * length, length / 2 + 0.03); c = tones[min(layer + int(r.random() < 0.4), 3)]
-            d = turned(spindle(length, wide * (0.8 + 0.4 * r.random()), bend=bend, belly=0.25, root=0.8, tip=1.8), angle, 0, -length / 2)(a, b)
-            body, _ = turf.piece(at, d, c, line if layer < 2 else tones[0], line=(0.0025, 0.007), light=(c + [0.028, -0.002, 0.012], 0.014, 0.9))
-            mask[at] = np.maximum(mask[at], body); turf.lay(at, body, height=0.55 + 0.15 * layer + 0.25 * step(-d, 0, 0.03))
-    return hang(s, turf, mask, line)
+def drape(x, lobes, base, soft=0.0):
+    """Unterkante einer Decke, die in breiten Lappen (Mitte, halbe Breite, Tiefe) über die Kante hängt: Tiefe an der Stelle x (0..2). soft: so weit fließen die Lappen ineinander."""
+    at = np.arange(2 * N) / N; lobe = lambda middle, half, deep: (deep - base) * (0.5 + 0.5 * np.cos(np.pi * np.clip(np.abs((at - middle + 1) % 2 - 1) / half, 0, 1))) ** 0.5
+    line = base + np.maximum.reduce([lobe(*l) for l in lobes]); f = np.fft.rfftfreq(2 * N, 1 / N)
+    return np.interp(x, at, np.fft.irfft(np.fft.rfft(line) * np.exp(-2 * (np.pi * soft * f) ** 2)), period=2)
+
+
+def rimmed(kind, i, x, v, far=0.10): return [kind, i] if abs(x - round(x)) < far else [kind, i, v + 1]  # Zufallszahl einer Form: nahe am Blockrand in allen Fassungen dieselbe
+
+
+def strand(turf, mask, x, length, width, lean, bend, colour, line, height, ink=(0.0014, 0.0050), cast=(0.018, 0.35), glow=0.024, belly=0.45, tip=1.7):
+    """Ein Halm, der über die Kante hängt: Fuß knapp über dem Bild, links im Licht."""
+    far = np.sin(np.radians(lean)) * length / 2; at, a, b = turf.window(x + far, length / 2 - 0.06, 0.07 + abs(bend) * length + abs(far), length / 2 + 0.03)
+    d = turned(spindle(length, width, bend=bend, belly=belly, root=0.8, tip=tip), lean - 90, -far, -length / 2)(a, b)
+    body, _ = turf.piece(at, d, colour, line, line=ink, light=(colour + [glow, -0.001, glow * 0.4], 0.010, 0.9), cast=(tone(GRASS, -0.17, 0.80, 8), *cast))
+    mask[at] = np.maximum(mask[at], body); turf.lay(at, body, height=height + 0.25 * step(-d, 0, 0.03))
+
+
+LOBES = [(1.015, 0.165, 0.82, 1), (1.985, 0.145, 0.74, 2)], [  # Lappen der Grasnarbe (Mitte, halbe Breite, Länge, Zufallszahl): die beiden auf den Blockrändern, dann je Doppelblatt die inneren
+    [(0.31, 0.150, 0.74, 11), (0.65, 0.180, 0.92, 12), (1.33, 0.150, 0.90, 13), (1.64, 0.160, 0.72, 14)], [(0.28, 0.130, 0.88, 21), (0.62, 0.190, 0.74, 22), (1.37, 0.175, 0.78, 23), (1.70, 0.125, 0.92, 24)],
+    [(0.35, 0.180, 0.86, 31), (0.70, 0.140, 0.72, 32), (1.31, 0.115, 0.70, 33), (1.61, 0.190, 0.88, 34)]]
+FRONT = [(1.03, 4, 1), (1.93, 3, 2)], [[(0.24, 3, 11), (0.55, 5, 12), (1.30, 6, 13), (1.66, 3, 14)], [(0.34, 6, 21), (0.74, 3, 22), (1.24, 3, 23), (1.55, 5, 24)], [(0.22, 4, 31), (0.62, 4, 32), (1.40, 5, 33), (1.72, 4, 34)]]  # kurze Halme an der Kante (Mitte, Anzahl, Zufallszahl)
+
+
+@lru_cache
+def turf_sides():
+    """Gras hängt über die Kante: hinten ein dunkler Vorhang, davor ungleich lange Lappen aus Halmen, deren Spitzen den Umriss bilden, oben ein paar kurze Halme im Licht."""
+    out = []; back = tone(GRASS, -0.120, 0.90, 9); line, inner, fine = tone(GRASS, -0.150, 0.88, 10), tone(GRASS, -0.105, 0.92, 8), tone(GRASS, -0.070, 0.95, 7)
+    for v in range(3):
+        turf = Sheet(back, wobble=0.005, seed=11, wide=2); turf.round = False; mask = 1 - step(np.tile(Y, (1, 2)) + turf.wy, 0.30, 0.31); turf.lay(ALL, mask, height=0.3)
+        for row, (low, high) in enumerate(((0.50, 0.60), (0.56, 0.70))):
+            for i in range(48):
+                x = (i + 0.25 + 0.5 * row) / 24; r = rng(rimmed(821 + 10 * row, i, x, v)); strand(turf, mask, x + 0.010 * r.normal(), r.uniform(low, high), 0.080, r.normal() * 3, r.normal() * 0.04, back + [0.010 * r.normal(), 0, 0], line, 0.30, cast=(0.015, 0.2), glow=0.012)
+        for x, half, length, own in sorted(LOBES[0] + LOBES[1][v], key=lambda l: l[3] % 7):
+            r = rng([822, own]); n = int(half / 0.020); peak = r.uniform(-0.4, 0.4); sway = r.uniform(-8, 8); mood = own % 3 - 1; colour = tone(GRASS, -0.016 + 0.013 * mood, 1.0, 3 - 3 * mood)
+            for j in sorted(range(n), key=lambda j: -abs(2 * j / (n - 1) - 1 - peak) + 0.5 * r.random()):  # die mittleren liegen vorn und reichen am tiefsten
+                p = 2 * j / (n - 1) - 1; q = abs(p - peak) / (1 + abs(peak)); L = length * (1 - 0.40 * q ** 1.9) * r.uniform(0.88, 1.04); w = r.uniform(0.046, 0.088); lean = p * 5 + sway + r.normal() * 3.5; root = x + p * (half - 0.03) + 0.006 * r.normal(); bend = np.clip(-p * 0.05 + sway / 120 + r.normal() * 0.035, -0.10, 0.10)
+                strand(turf, mask, root, L + 0.06, w, lean, bend, colour + [0.012 * r.normal() - 0.010 * q, 0.001 * r.normal(), 0.003 * r.normal()], inner if r.random() < 0.6 else line, 0.65 - 0.1 * q, belly=r.uniform(0.35, 0.6), tip=r.uniform(1.3, 2.3))
+        for x, n, own in FRONT[0] + FRONT[1][v]:
+            r = rng([823, own])
+            for j in range(n): p = j - (n - 1) / 2; strand(turf, mask, x + p * 0.038 + 0.01 * r.normal(), r.uniform(0.20, 0.40), r.uniform(0.036, 0.054), p * 5 + r.normal() * 5, r.normal() * 0.09, tone(GRASS, *((0.0,), (0.020, 1.02, -3))[int(r.random() < 0.5)]), fine, 0.8, cast=(0.012, 0.18), glow=0.016)
+        turf.lab += (1 - step(np.tile(Y, (1, 2)), 0.0, 0.34))[..., None] * [0.030, -0.002, 0.008]  # oben kommt Licht von der Wiese herunter: Die Kante bleibt weich
+        out += hang(v, turf, mask, line)
+    return out
+
+
+def grass_side(v): return turf_sides()[v]
 
 
 # --- Erde, Lehm ---------------------------------------------------------------------------------------------------------
@@ -291,14 +329,61 @@ def forest_floor_top(v):
     s = forest_sheets()[v]; return s.image, s.bumps(0.24)
 
 
-def forest_floor_side(v):
-    """Erde, darüber hängen runde Moospolster, dazwischen ein paar Nadelbüschel."""
-    s = copy.deepcopy(dirt_sheets()[v]); turf = Sheet(MOSS, wobble=0.004, seed=11); turf.round = False; line = tone(MOSS, -0.15, 0.9, 14); mask = 1 - step(Y + turf.wy, 0.062, 0.068); turf.lab[:] = tone(MOSS, -0.03, 1.0, 6); turf.lay(ALL, mask, height=0.6)
-    for layer, (count, low, high, size) in enumerate(((6, 0.075, 0.125, 0.085), (5, 0.030, 0.085, 0.110), (4, -0.03, 0.02, 0.100))):
-        for i in range(count):
-            r = rng([193, layer, i] if i == 0 or i == count - 1 else [193, layer, i, v]); x = (i + 0.2 + 0.6 * r.random()) / count; q = size * r.uniform(0.7, 1.35); at, body = moss_lump(turf, x, low + (high - low) * r.random(), q, int(r.integers(1 << 20)), tone(MOSS, (-0.030, -0.006, 0.014)[layer] + 0.005 * r.normal(), 1.0, (6, 1, -4)[layer]), 1.2, 0.78)
-            mask[at] = np.maximum(mask[at], body)
-    return hang(s, turf, mask, line)
+PADS = [(1.02, 0.34, 0.74), (2.03, 0.26, 0.64)], [  # Lappen der Moosdecke (Mitte, halbe Breite, Tiefe): die beiden auf den Blockrändern, dann je Doppelblatt die inneren
+    [(0.42, 0.36, 0.83), (0.74, 0.16, 0.62), (1.56, 0.38, 0.79)], [(0.52, 0.44, 0.71), (1.38, 0.18, 0.66), (1.67, 0.32, 0.84)], [(0.29, 0.22, 0.65), (0.62, 0.34, 0.82), (1.46, 0.36, 0.69), (1.75, 0.18, 0.76)]]
+THREADS = [[(0.52, 0.80, 1), (1.25, 0.76, 2)], [(0.80, 0.82, 3)], [(0.45, 0.84, 4), (1.60, 0.86, 5)]]  # Wurzelfäden zwischen den Lappen (x, bis zu dieser Tiefe, Zufallszahl)
+
+
+@lru_cache
+def moss_sides():
+    """Moos quillt über die Kante: eine Decke aus runden Polstern, die in breiten, ungleich tiefen Lappen herunterhängt. Darauf Nadelstreu, darunter ein paar Wurzelfäden."""
+    out = []; line = tone(MOSS, -0.15, 0.9, 14)
+    for v in range(3):
+        turf = Sheet(tone(MOSS, -0.030, 1.0, 5), wobble=0.004, seed=11, wide=2); turf.round = False; x2, y2 = np.tile(X, (1, 2)) + np.repeat([[0, 1]], N, 1), np.tile(Y, (1, 2)); mask = np.zeros(x2.shape)
+        for x, deep, own in THREADS[v]: r = rng([194, own]); strand(turf, mask, x, deep + 0.06, 0.013, r.normal() * 5, r.choice([-1, 1]) * r.uniform(0.05, 0.10), tone(LITTER, 0.02), tone(LITTER, -0.10, 1.0, -8), 0.2, cast=(0.012, 0.3), glow=0.02, tip=3.0)
+        deep = drape(x2 + turf.wx, PADS[0] + PADS[1][v], 0.52); base = cover(y2 + turf.wy - deep + 0.05); turf.lay(ALL, base, tone(MOSS, -0.030, 1.0, 5), height=0.3); mask = np.maximum(mask, base)
+        items = [p for p in scatter([(9, 0.125), (14, 0.088), (16, 0.055)], 193, v, gap=0.62, reach=lambda q, own: (q * 1.2, -1, q * 1.2, -1), wide=2, where=lambda x, y, inner: y < drape(np.array(x), PADS[0] + (PADS[1][v] if inner else []), 0.52) - 0.045) if p[1] < 0.95]
+        for x, y, q, own, *_ in sorted(items, key=lambda p: -p[1]):  # von unten nach oben, jedes Polster liegt auf denen darunter
+            r = rng([own, 3]); part = step(y, 0.0, 0.8); at, body = moss_lump(turf, x, y, q, own, tone(MOSS, 0.030 - 0.036 * part + 0.007 * r.normal(), 1.03, -4 + 6 * part), 0.7, 0.78); mask[at] = np.maximum(mask[at], body)
+        for i, x in enumerate((0.16, 0.48, 0.86, 1.20, 1.52, 1.84)): r = rng([192, i, v]); needle_bundle(turf, x + 0.02 * r.normal(), 0.08 + 0.26 * r.random(), r, 2 + i % 2, 1.0)
+        out += hang(v, turf, mask, line)
+    return out
+
+
+def forest_floor_side(v): return moss_sides()[v]
+
+
+# --- Festgetretene Erde -------------------------------------------------------------------------------------------------
+
+TRODDEN = "#ae8b64"
+
+
+@lru_cache
+def trodden_sheets():
+    """Festgetretene Erde rund um Häuser und auf Pfaden: glatt gelaufen und heller als frische, darin flache Mulden von Schritten, blanke Kiesel, von denen nur die Kuppe
+    herausschaut, und ein paar verlorene Strohhalme. Keine Krumen: Daran erkennt man, dass hier jeden Tag jemand geht."""
+    sheets = []; tones = [tone(TRODDEN, -0.020, 1.0, -3), tone(TRODDEN, 0.0), tone(TRODDEN, 0.018, 1.0, 3)]; under = tone(TRODDEN, -0.105, 1.0, -9)
+    for v in range(3):
+        s = Sheet(TRODDEN, wobble=0.006, seed=17, wide=2); s.height[:] = 0.5
+        items = scatter([(8, 0.150), (16, 0.085)], 231, v, gap=0.72, reach=1.5, wide=2); marks = balance(items, 5, 3, wide=2)
+        for i in shuffled(items):  # blank gelaufene Flächen, weich ineinander
+            x, y, q, own, *_ = items[i]; r = rng(own); at, a, b = s.window(x, y, q * 1.5 + 0.02); d = turned(lump(q * r.uniform(1.0, 1.4), q * r.uniform(0.6, 0.85), own, 0.16, 5), r.uniform(0, 180))(a, b); s.lay(at, cover(d, 10) * 0.60, tones[marks[i]] + [0.003 * r.normal(), 0, 0])
+        for x, y, q, own, *_ in scatter([(4, 0.095)], 232, v, gap=1.35, rim=1, reach=1.35, wide=2):  # Schritte: Ballen und Absatz, links oben liegt der Rand im Schatten, rechts unten fängt er Licht
+            r = rng(own); way = r.uniform(0, 360); at, a, b = s.window(x, y, q * 1.35 + 0.02); ball, heel = turned(lump(q * 0.62, q * 0.44, own, 0.08, 3), way, 0.42 * q * np.cos(np.radians(way)), -0.42 * q * np.sin(np.radians(way))), turned(lump(q * 0.36, q * 0.34, own + 1, 0.06, 3), way, -0.66 * q * np.cos(np.radians(way)), 0.66 * q * np.sin(np.radians(way)))
+            for form in (ball, heel):
+                d = form(a, b); gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); body = cover(d, 3); s.lab[at] += (body * 0.5)[..., None] * [-0.020, 0.001, -0.002] + (body * cover(-d - 0.012 * np.clip(sun, 0, 1), 4))[..., None] * [-0.034, 0.002, -0.005] + (cover(d - 0.007, 3) * (1 - body) * np.clip(-sun, 0, 1))[..., None] * [0.024, -0.001, 0.004]; s.lay(at, body, height=0.5 - 0.16 * step(-d, 0, q * 0.25))
+        for x, y, q, own, size, crosses in scatter([(2, 0.034), (5, 0.021), (6, 0.013)], 233, v, gap=1.6, rim=1, reach=1.5, wide=2):
+            r = rng(own); at, a, b = s.window(x, y, q * 1.6 + 0.03); d = turned(lump(q * 1.1, q * 0.85, own, 0.12, 4), r.uniform(0, 180))(a, b); gy, gx = np.gradient(d); sun = (gx * SUN[0] + gy * SUN[1]) / (np.hypot(gx, gy) + 1e-9); dark = np.clip(-sun, 0, 1); body = cover(d, 1.5)
+            s.lay(at, cover(d - 0.30 * q * dark, 5) * 0.30, under); s.lay(at, body, tone(PEBBLE, 0.02 + 0.02 * r.normal()) if own % 3 == 0 else tones[2] + [0.018, 0, 0.002]); s.lab[at] += (body * cover(-d - q * 0.45 * step(dark, 0.05, 0.9), 2))[..., None] * [-0.034, 0.001, -0.004]; s.lay(at, body, height=0.52 + 0.14 * step(-d, 0, q * 0.8))
+        for x, y, q, own, *_ in scatter([(2, 0.055)], 234, v, gap=1.6, rim=9, reach=1.4, wide=2):  # Stroh
+            r = rng(own); L = q * r.uniform(1.4, 2.2); way = r.uniform(0, 180); at, a, b = s.window(x, y, L * 0.6 + 0.015); f = turned(spindle(L, 0.010, bend=r.normal() * 0.06, belly=0.5, root=0.8, tip=3.0), way, -L / 2 * np.cos(np.radians(way)), L / 2 * np.sin(np.radians(way)))
+            s.lay(at, cover(f(a - 0.004, b - 0.006), 3) * 0.35, under); s.lay(at, cover(f(a, b)), STRAW[3], height=0.60)
+        sheets.append(s)
+    return calm(flatten(sheets, rows=True), 0.016)
+
+
+def trodden(v):
+    s = trodden_sheets()[v]; return s.image, s.bumps(0.22)
 
 
 # --- Stein ------------------------------------------------------------------------------------------------------------
@@ -386,9 +471,7 @@ def water():
 # --- Schnee -------------------------------------------------------------------------------------------------------
 
 SNOW = "#dfe8ee"; SHADE, BRIGHT = ink("#c0d1e1") - ink(SNOW), ink("#eff4f6") - ink(SNOW)  # so weit gehen Schatten und Licht
-DRIFTS = [(0.06, 0.34, 0.34, 0.13, 5, 0.10, 1.0), (1.05, 0.70, 0.36, 0.15, -8, 0.12, 0.9), (0.62, 0.11, 0.27, 0.09, 6, 0.12, 0.8), (1.52, 0.84, 0.29, 0.11, -5, 0.10, 0.9)]  # Wehen über die Blockränder, in allen Fassungen
-OWN_DRIFTS = [[(0.52, 0.60, 0.25, 0.14, -9, 0.16, 1.0), (1.50, 0.42, 0.28, 0.16, 7, 0.10, 1.0), (1.60, 0.70, 0.16, 0.08, -6, 0.18, 0.7)], [(0.50, 0.44, 0.22, 0.11, 8, 0.18, 0.9), (0.42, 0.74, 0.18, 0.09, -5, 0.10, 0.7), (1.46, 0.58, 0.26, 0.13, -12, 0.14, 1.0)]]
-SNOW_ROCK = [[(0.38, 0.275, 0.260)], [(0.29, 0.205, 0.190), (0.71, 0.310, 0.175)], [(0.60, 0.240, 0.290)], [(0.27, 0.295, 0.165), (0.67, 0.195, 0.220)]]  # Wülste je Fassung: Mitte, Tiefe, halbe Breite. Breit und ungleich, viele schmale sehen aus wie Spitzendeckchen
+DRIFTS = [(0.93, 0.52, 0.72), (1.92, 0.34, 0.60)], [[(0.36, 0.34, 0.58), (1.50, 0.40, 0.68)], [(0.42, 0.44, 0.76), (1.52, 0.30, 0.59)]]  # Wülste der Schneewechte (Mitte, halbe Breite, Tiefe): die auf den Blockrändern, dann je Doppelblatt die inneren. Breit und ungleich, viele schmale sehen aus wie Spitzendeckchen
 SNOW_TWIG = [[(0.36, 0.560, 0.270)], [(0.28, 0.500, 0.190), (0.72, 0.625, 0.190)], [(0.60, 0.600, 0.290)], [(0.25, 0.610, 0.165), (0.67, 0.510, 0.230)]]
 
 
@@ -420,15 +503,34 @@ def snow_load(s, base, tongues, melt):
     for middle, deep, half in tongues:
         u = (x - middle + 0.5) % 1 - 0.5 + 0.10 * (y - base); end = min(half * 0.95, deep - base * 0.55); e = (np.hypot(u / half, np.maximum(y - deep + end, 0) / end) - 1) * half; m = np.clip(0.5 + 0.5 * (e - d) / melt, 0, 1); d = e * (1 - m) + d * m - melt * m * (1 - m)
         shine = np.maximum(shine, cover(turned(lump(half * 0.55, half * 0.34, int(1000 * middle), 0.12, 3), 12)(u + half * 0.22, y - deep + end * 0.95), 22))
+    return snow_coat(s, d, shine)
+
+
+def snow_coat(s, d, shine):
+    """Die Decke mit dem Umriss d malen: Schatten auf dem Grund, blaue Unterkante, runder Bauch."""
     gy, gx = np.gradient(d); dark = np.clip((gx * 0.42 + gy * 0.91) / (np.hypot(gx, gy) + 1e-9), 0, 1); body = cover(d, 1.5)
     s.lay(ALL, (1 - step(np.roll(d, 9, 0), -0.005, 0.065)) * 0.45, ink("#53658a")); s.lay(ALL, cover(d - 0.005 * dark * (0.5 + 0.8 * s.pen)), ink("#8298b7")); s.lay(ALL, body, ink(SNOW) + 0.5 * BRIGHT)
     s.lab += (body * dark * (0.75 * (1 - step(-d, 0.010, 0.080)) + 0.65 * cover(-d - 0.017 * dark * (0.5 + 0.9 * s.pen), 2)))[..., None] * SHADE + (body * shine)[..., None] * BRIGHT * 0.45
     s.lay(ALL, body, height=0.72 + 0.28 * step(-d, 0, 0.07)); return body
 
 
-def snow_side(v):
-    s = copy.deepcopy(stone_sheets()[v]); mask = snow_load(s, 0.14, SNOW_ROCK[v], 0.050); beside = np.pad(np.pad(mask, ((0, 0), (RIM, RIM)), "wrap"), ((RIM, RIM), (0, 0))); s.frame = np.where(beside > 0.01, np.pad(s.height, RIM, "wrap"), s.frame)
-    bumps = s.bumps(0.26); bumps[:4] = bumps[4]; return s.image, bumps
+@lru_cache
+def snow_sides():
+    """Wechte: eine dicke Schneedecke, die in weiten Bögen über die Felskante quillt."""
+    out = []
+    for v in range(2):
+        lobes = DRIFTS[0] + DRIFTS[1][v]; pair = [copy.deepcopy(s) for s in stone_sheets()[2 * v:2 * v + 2]]; masks = []
+        for k, s in enumerate(pair):
+            x = X + k + s.wx; line = drape(x, lobes, 0.50, 0.045); d = (Y + s.wy - line) / np.hypot(1, np.gradient(line, 1 / N, axis=1)); shine = np.zeros((N, N))
+            for middle, half, deep in lobes: shine = np.maximum(shine, (deep > 0.65) * cover(turned(lump(half * 0.42, 0.075, int(1000 * middle), 0.12, 3), 6)((x - middle + 1.05) % 2 - 1, Y - deep + 0.20), 22))
+            masks.append(snow_coat(s, d, shine))
+            for far, strong in ((0.17, 0.22), (0.31, 0.14)): e = d + far + 0.05 * (s.pen - 0.5) + 0.03 * np.sin(2 * np.pi * (x + 3 * far)); s.lab += (masks[-1] * step(e, -0.004, 0.004) * (1 - step(e, 0.0, 0.075)) * strong)[..., None] * SHADE  # der Schnee liegt in Schichten, wie der Wind sie gebracht hat
+        beside = lambda a: np.pad(np.concatenate([a[1 - k][:, -RIM:], a[k], a[1 - k][:, :RIM]], 1), ((RIM, RIM), (0, 0)))
+        for k, s in enumerate(pair): s.frame = np.where(beside(masks) > 0.01, beside([p.height for p in pair]), s.frame); bumps = s.bumps(0.26); bumps[:4] = bumps[4]; out.append((s.image, bumps))
+    return out
+
+
+def snow_side(v): return snow_sides()[v]
 
 
 # --- Holz und Laub ------------------------------------------------------------------------------------------------------
@@ -1229,10 +1331,10 @@ def sulfur_ore(v):
 
 # --- Alles malen ----------------------------------------------------------------------------------------------------------
 
-BLOCKS = {"grass_top": (grass_top, 6), "grass_side": (grass_side, 6), "dirt": (dirt, 6), "stone": (stone, 6), "log_side": (log_side, 4), "log_top": (log_top, 2), "leaves": (leaves, 6), "clay": (clay, 6), "sand": (sand, 6), "forest_floor_top": (forest_floor_top, 6), "forest_floor_side": (forest_floor_side, 4),
+BLOCKS = {"grass_top": (grass_top, 6), "grass_side": (grass_side, 6), "dirt": (dirt, 6), "trodden": (trodden, 6), "stone": (stone, 6), "log_side": (log_side, 4), "log_top": (log_top, 2), "leaves": (leaves, 6), "clay": (clay, 6), "sand": (sand, 6), "forest_floor_top": (forest_floor_top, 6), "forest_floor_side": (forest_floor_side, 6),
           "snow_top": (snow_top, 4), "snow_side": (snow_side, 4), "needles": (needles, 6), "snowy_needles": (snowy_needles, 4), "snowy_needles_top": (snow_top, 2), "dry_leaves": (dry_leaves, 4), "light_leaves": (light_leaves, 4), "planks": (planks, 4), "plaster": (plaster, 4), "half_timber": (half_timber, 4), "bricks": (bricks, 4), "rubble": (rubble, 6), "thatch": (thatch, 4), "thatch_top": (thatch_top, 4), "shingles": (shingles, 4), "cobbles": (cobbles, 4),
           "flint": (flint, 4), "copper_ore": (copper_ore, 4), "tin_ore": (tin_ore, 4), "iron_ore": (iron_ore, 4), "crystal_ore": (crystal_ore, 4), "sulfur_ore": (sulfur_ore, 4)}  # Zahl der Fassungen, immer gerade
-JOBS = [["stone", "snow_side", "flint", "copper_ore", "tin_ore", "iron_ore", "crystal_ore", "sulfur_ore"], ["dirt", "grass_side", "forest_floor_side"], ["leaves"], ["grass_top"], ["log_side", "log_top"], ["clay"], ["sand"], ["forest_floor_top"], ["snow_top", "snowy_needles_top"], ["needles", "snowy_needles"], ["dry_leaves"], ["light_leaves"], ["planks"], ["plaster"], ["half_timber"], ["bricks"], ["rubble"], ["thatch", "thatch_top"], ["shingles"], ["cobbles"]]  # was sich Zwischenstände teilt, malt derselbe Prozess
+JOBS = [["stone", "snow_side", "flint", "copper_ore", "tin_ore", "iron_ore", "crystal_ore", "sulfur_ore"], ["dirt", "grass_side", "forest_floor_side"], ["trodden"], ["leaves"], ["grass_top"], ["log_side", "log_top"], ["clay"], ["sand"], ["forest_floor_top"], ["snow_top", "snowy_needles_top"], ["needles", "snowy_needles"], ["dry_leaves"], ["light_leaves"], ["planks"], ["plaster"], ["half_timber"], ["bricks"], ["rubble"], ["thatch", "thatch_top"], ["shingles"], ["cobbles"]]  # was sich Zwischenstände teilt, malt derselbe Prozess
 
 
 SHEETS = {"water": water, "glass": glass}  # Bilder mit Durchsicht für eigene Shader: eine Fassung, kein Relief

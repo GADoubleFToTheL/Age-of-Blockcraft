@@ -23,7 +23,7 @@ Es füllt ein Fünftel bis ein Drittel des Blocks mit zwei bis vier Stücken, ni
 | Erde | `#855e46` | 0,04 | runde Krumen in ungleichen Nestern, dazwischen Ruhe, breite feuchte Stellen, höchstens ein Kiesel |
 | Sand | `#dfc58f` | 0,02 | drei lange Windwellen je Block, die sich gabeln, enden und stellenweise ganz verlaufen |
 | Waldboden | `#66653f` | 0,04 | braune Nadelstreu, darauf Inseln aus runden Moospolstern. Beide sind gleich hell, sie trennt nur der Farbton |
-| Schnee | `#dee8ee` | 0,01 | wenige flache Wehen mit hellem Kamm und bläulichem Schatten, kein Glitzer. An Kanten hängen ein, zwei breite Wülste |
+| Schnee | `#dee8ee` | 0,01 | wenige flache Wehen mit hellem Kamm und bläulichem Schatten, kein Glitzer. An Kanten eine Wechte (siehe Geländekanten) |
 | Stein | `#928d88` | 0,06 | kantige Platten übereinander, große laufen über die Blockecken, Fugen am Rand halb so dunkel |
 | Laub, Rinde | `#417938`, `#755440` | 0,08 und 0,15 | Blätter in drei Lagen, nur ein Büschel je Block voll im Licht, die Tiefe nie fast schwarz: sonst stehen die Kronen als harte dunkle Klötze auf der Wiese; senkrechte Risse |
 | Tanne, verschneit | `#2c5f4d` | 0,10 | gezackte Zweige an brauner Rippe, der Schnee liegt auf dem oberen Drittel |
@@ -45,6 +45,13 @@ und die obere Strohlage laufen darüber hinweg. Balken liegen mittig auf der Kan
 **Glas** (`glass.png`, 256 Punkte, durchsichtig, eine Fassung, kein Relief): vier Rauten in Blei, rundum ein schmaler Holzrahmen. Rahmen und Blei decken ganz, jede Scheibe ist ein wenig anders gefärbt und bricht die zwei Lichtstreifen
 an ihrer Bleirute. Vorschlag für den Shader: `tools/bau/welt/neu/glass.gdshader`.
 
+**Geländekanten** (`turf_sides`, `moss_sides`, `snow_sides`): Der Bewuchs hängt über die Kante und deckt gut die halbe Seite, seine Spitzen reichen 0,55 bis 0,90 Block herunter. Darunter bleibt
+ein schmaler Streifen Erde oder Fels im weichen Schatten. Eine Erdwand mit dünnem grünem Saum liest jeder als den Grasblock eines anderen Spiels, und ferne Hänge wären braune Terrassen.
+- **Länge in großen Wellen,** zwei bis vier Lappen je Block, ungleich breit und tief, auf den Blockrändern eigene (`LOBES`, `PADS`, `DRIFTS`). Gleich lange Halme sehen aus wie ein Baströckchen, viele schmale Zungen wie ein Spitzendeckchen.
+- **Gras:** hinten ein dunkler Vorhang, der jede Lücke schließt, davor die Lappen aus schmalen Halmen, oben kurze Halme im Licht. Schatten nur 6 bis 10 Grad kühler als das Gras, sonst wird es smaragdgrün.
+- **Moos:** eine Decke aus großen runden Polstern, die kleinen dazwischen. Nur kleine sehen aus wie Kieselsteine. **Schnee:** eine Wechte in weiten Bögen mit zwei blassen Schichtlinien.
+- Der Schatten auf der Erde ist weich und kommt aus dem Umriss des Bewuchses. Ein harter zweiter Zackenrand flimmert von weitem.
+
 Zwei Materialien, die nebeneinander vorkommen, unterscheiden sich in Graustufen um mindestens 15 von 255 oder deutlich im Farbton.
 
 **Fassungen:** zwei bis sechs je Bild, immer eine gerade Zahl oder genau eine. Der Shader verteilt gerade und ungerade wie ein Schachbrett: Kein Bild liegt neben sich selbst,
@@ -57,7 +64,7 @@ Am Rand ist das Bild genauso hell, dicht und scharf wie in der Mitte. Keine Rand
 Über den Rand ragen mittelgroße Formen, große nur von Hand gesetzt (`BROAD`): Kleine an den Ecken zählt man in jeder Reihe mit. Formen genau umfahren (`reach`).
 Von weitem zählt das Auge alles, was als Ganzes heller, dunkler oder bunter ist als der Rest. Solche Ausreißer stauchen (`calm`, `tanh` in `grass_sheets`).
 Wiederholung (`messen.py`: rechts, unten, schräg) bei Böden und Wänden unter 0,3, 0,3 und 0,65, im Foto unter 0,45. Rinde, Grasseite und Erze haben eine feste Ordnung und liegen höher.
-Ränder unter 2,0, bei Bild und Relief (Test `block_pictures`). Zusammen höchstens 256 Fassungen (belegt 110, mit den Baublöcken 149), sonst `variants[256]` in `blocks.gdshader` und den Test in `test_world.gd` anheben.
+Ränder unter 2,0, bei Bild und Relief (Test `block_pictures`). Zusammen höchstens 256 Fassungen (belegt 151), sonst `variants[256]` in `blocks.gdshader` und den Test in `test_world.gd` anheben.
 
 **Wasser** (`water.png`, 512 Punkte, läuft in alle Richtungen um) ist kein Bild, sondern Maß für einen Shader: Rot und Grün Neigung runder Wellen, Blau das Netz aus Lichtlinien,
 das die Sonne auf den Grund wirft, Alpha weiche Flecken für den Schaum am Ufer. Von oben klar und türkis, flach gesehen spiegelt es den Himmel. Beim Einlesen muss `process/fix_alpha_border` aus sein,
