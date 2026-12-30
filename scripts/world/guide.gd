@@ -61,11 +61,11 @@ func count(index: int) -> int:
 	return int(steps[index]["trigger"].get("count", 1))
 
 
-## "name" oder "text" eines Schritts, steps.size() ist die Zeile am Ende. Zahl, Ziel des Spielmodus und Tasten sind eingesetzt.
+## "name" oder "text" eines Schritts, steps.size() ist die Zeile am Ende. Zahl und Ziel des Spielmodus sind eingesetzt, die Tasten noch nicht.
 func line(index: int, key: String) -> String:
 	var ended: bool = index == steps.size()
-	return Controls.fill(String((data["end"] if ended else steps[index])[key]).format({
-		"count": 0 if ended else count(index), "goal": String(GameData.mode().get("goal_text", ""))}))
+	return String((data["end"] if ended else steps[index])[key]).format({
+		"count": 0 if ended else count(index), "goal": String(GameData.mode().get("goal_text", ""))})
 
 
 ## Wie weit der offene Schritt ist und was dafür noch fehlt; "" = dazu gibt es nichts zu sagen.

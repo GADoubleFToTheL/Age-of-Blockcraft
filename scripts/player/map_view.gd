@@ -371,12 +371,12 @@ func _finish_selection() -> void:
 	_select(found if fighters.is_empty() else fighters)
 	if not fighters.is_empty():
 		Sounds.ui("selected")
-		hint.emit(GameData.say("%s ausgewählt – Rechtsklick: hingehen oder angreifen, {attack_target}: vorrücken, {store_group}: Gruppe merken") % (
+		hint.emit(GameData.say("%s ausgewählt – {map_command}: hingehen oder angreifen, {attack_target}: vorrücken, {store_group}: Gruppe merken") % (
 			GameData.say("1 Soldat") if fighters.size() == 1 else GameData.say("%d Soldaten") % fighters.size()), 3.0)
 	elif not selected.is_empty():
 		Sounds.ui("selected")
 		var ordered: int = selected.filter(func(v: Villager) -> bool: return v.is_ordered()).size()
-		hint.emit(GameData.say("%d ausgewählt (%d frei, %d mit Befehl) – Rechtsklick: Befehl, {release_units}: freigeben") % [
+		hint.emit(GameData.say("%d ausgewählt (%d frei, %d mit Befehl) – {map_command}: Befehl, {release_units}: freigeben") % [
 			selected.size(), selected.size() - ordered, ordered], 3.0)
 	elif house != null:
 		building_clicked.emit(house)  # das Fenster hat seinen eigenen Ton

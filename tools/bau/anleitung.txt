@@ -10,6 +10,24 @@ STARTEN
    Das kommt, weil die Datei nicht signiert ist. Dann auf "Weitere Informationen"
    und danach auf "Trotzdem ausführen" klicken.
 
+DIE ANZEIGE IM SPIEL (neu)
+--------------------------
+Zahlen und Meldungen liegen jetzt auf Brettern und Tüchern. So liest du sie vor
+jedem Hintergrund, auch nachts.
+- OBEN LINKS dein Dorf: Zeitalter, Forschungspunkte (Stein mit Spirale), Leute
+  ("12/20" heißt: zwölf von zwanzig Plätzen sind vergeben), darunter der Vorrat.
+- OBEN IN DER MITTE der Kompass. Er zeigt, wo das Dorf des Gegners liegt (Fahne
+  in seiner Farbe), wo eine Kiste auf dich wartet, wo ein Portal läuft und woher
+  Angreifer kommen. Die Zahl darunter sagt, wie viele Blöcke es noch sind. Schau
+  hin, dann steht auch der Name da. Ein Pfeil am Rand heißt: Dreh dich weiter.
+- Darunter hängen Tücher: rot bei Gefahr, golden bei etwas Gutem.
+- UNTEN deine Figur: Leben, Energie, der goldene Streifen für die Erfahrung und
+  deine Stufe im Schild. Leuchtet darüber ein Blatt mit einer Zahl, hast du
+  Klassenpunkte frei. Die Taste steht daneben.
+- IN DER KARTE (Tab) stehen die Gebäude auf vier Reitern: "Wohnen und Lager",
+  "Werkstätten", "Wissen und Magie" und "Wehr". Ist ein Bild blass, fehlt dir
+  dafür noch etwas.
+
 DEUTSCH ODER ENGLISCH (neu)
 ---------------------------
 In den Einstellungen steht jetzt ganz oben "Sprache / Language".
@@ -23,8 +41,8 @@ In den Einstellungen steht jetzt ganz oben "Sprache / Language".
 DREI NACHBARN (neu)
 -------------------
 Nebenan wohnt nicht mehr immer dasselbe Volk, sondern eines von dreien. Welches
-es ist, hängt an der Zahl der Welt. Nach eineinhalb Minuten stellt es sich vor,
-und oben links steht sein Name mit Entfernung und Richtung.
+es ist, hängt an der Zahl der Welt. Nach eineinhalb Minuten stellt es sich vor.
+Seine Fahne auf dem Kompass zeigt, wo es wohnt und wie weit es ist.
 - Die EBERLEUTE (rot) kommen früh und kämpfen von nah: mit Keulen, Speeren und
   Schwertern, später mit Rittern. Türme und Schützen halten sie auf.
   Zum Ansehen: Zahl der Welt 1.
@@ -127,8 +145,8 @@ egal womit. Stärker als Stein ist keiner davon, sie sind nur schöner.
 RAUCH AM HIMMEL (neu)
 ---------------------
 Ab und zu taucht draußen etwas auf, was du dir holen kannst.
-- Nach fünf Minuten steigt irgendwo eine Rauchsäule auf. Oben links steht, wie
-  weit es ist und wohin: "Verlassenes Lager: 72 Blöcke, links".
+- Nach fünf Minuten steigt irgendwo eine Rauchsäule auf. Eine Kiste auf dem
+  Kompass zeigt, wohin du musst, und die Zahl darunter, wie weit es ist.
 - Dort steht ein Zelt mit einer Kiste. Geh nah heran, schau sie an und drück E.
   Was darin war, liegt sofort in deinem Vorrat.
 - Später kommen noch vier, jeder mit besserer Beute. Holen musst du nichts
@@ -291,20 +309,21 @@ ersten Mal eine Mauer ums Dorf.
 GROSSES PORTAL (neu)
 --------------------
 Du kannst jetzt auch gewinnen, ohne das Lager des Gegners zu zerstören.
-- Erforsche im Pulverzeitalter "Portalkunde" (M). Dann steht das Große Portal
-  unten in der Karte (Tab): 800 Stein, 60 Eisen und 200 Mana. Schick mehrere
-  Leute hin, allein baut einer vier Minuten daran. Es darf höchstens 60 Blöcke
-  von deinem ersten Lager entfernt stehen.
+- Erforsche im Pulverzeitalter "Portalkunde" (M). Dann steht das Große Portal in
+  der Karte (Tab) unter "Wissen und Magie": 800 Stein, 60 Eisen und 200 Mana.
+  Schick mehrere Leute hin, allein baut einer vier Minuten daran. Es darf
+  höchstens 60 Blöcke von deinem ersten Lager entfernt stehen.
 - Steht es, geh hin, drück E und klick auf "Einschalten". Eine Säule aus Licht
-  schießt in den Himmel, und oben links läuft die Uhr. Bleibt das Portal fünf
-  Minuten stehen, hast du gewonnen.
+  schießt in den Himmel, und oben zeigt ein goldenes Tuch die Uhr. Bleibt das
+  Portal fünf Minuten stehen, hast du gewonnen.
 - Sobald es läuft, kommt der Gegner mit allen seinen Soldaten. Stell deine
   Leute und ein paar Wachtürme davor, ehe du klickst.
 - Wird es vorher zerstört, darfst du ein neues bauen, und die Uhr beginnt von
   vorn.
 - Der Gegner kann das auch, auf "Mittel" frühestens nach zwei Stunden. Läutet
   die Glocke und steht am Himmel eine Säule aus Licht, dann zerstöre sein
-  Portal, ehe die Uhr oben links abläuft. Seine Leute sind dann alle daheim.
+  Portal, ehe die Uhr auf dem roten Tuch abläuft. Seine Leute sind dann alle
+  daheim.
 - In der Endlosen Welt gibt es kein Ende. Dort bringt es dir 50 Forschungspunkte
   und leuchtet weiter.
 
@@ -507,8 +526,8 @@ GRÖSSERE SCHRIFT, WEICHERE BEWEGUNG (neu)
 -----------------------------------------
 - Beim Laden siehst du einen Balken und dein Ziel. Danach steht die Landschaft
   schon da. Bisher sah man erst leeren Himmel, der sich nach und nach füllte.
-- Der Vorrat des Dorfes steht oben links als Bilder mit Zahl, in höchstens
-  zwei Reihen. Bisher war er eine lange Textzeile, die aus dem Bild lief.
+- Der Vorrat des Dorfes steht oben links als Bilder mit Zahl. Bisher war er
+  eine lange Textzeile, die aus dem Bild lief.
 - Schrift, Knöpfe und Fenster wachsen mit dem Bildschirm mit. Bisher waren sie
   auf einem 4K-Bildschirm winzig, und auf einem kleinen ragten manche Fenster
   hinaus.
@@ -591,10 +610,9 @@ bekam die zwei Sammler dieses Lagers nie. Jetzt warten sie.
   unten "Kein Platz (4 von 4) – bau eine Hütte für die neuen Leute" (nicht,
   solange du gerade einen Bauplatz wählst). Sobald die Hütte fertig ist,
   kommen sie von selbst.
-- Oben links steht jetzt, wie viele Plätze im Dorf vergeben sind und wie viele
-  es gibt: "Leute 4/9". Soldaten zählen mit, auch die in Ausbildung. Wer noch
-  keinen Platz hat, steht dahinter: "Leute 4/4 (2 warten auf eine Hütte)".
-  Darunter steht der Vorrat des Dorfes.
+- Oben links steht neben den zwei Köpfen, wie viele Plätze im Dorf vergeben sind
+  und wie viele es gibt: "4/9". Soldaten zählen mit, auch die in Ausbildung. Wer
+  noch keinen Platz hat, steht darunter: "2 warten auf eine Hütte".
 - Fällt jemand im Kampf, rückt gleich ein Wartender nach. Wird ein Lager
   zerstört, kommen seine Wartenden nicht mehr.
 - Eine Hütte allein bringt niemanden mit, aber sie bildet Sammler aus.
@@ -689,14 +707,15 @@ So viele Eberleute kamen beim Messen auf einmal (Modus "Normal"):
 
 WARNUNG VOR ANGRIFFEN
 ---------------------
-Sobald der Gegner loszieht, läutet eine Alarmglocke. Oben erscheint in
-roter Schrift zum Beispiel:
-    Angriff! 9 Soldaten, 153 Blöcke, vorne
+Sobald der Gegner loszieht, läutet eine Alarmglocke. Oben hängt dann ein rotes
+Tuch, zum Beispiel:
+    Angriff! 9 Soldaten   153 Blöcke
 - Das heißt: Neun Angreifer leben noch. Der nächste ist 153 Blöcke von dir
-  weg, und zwar vor dir. Die Zeile zählt laufend mit.
+  weg. Beides zählt laufend mit.
+- Aus welcher Richtung er kommt, zeigen die gekreuzten Klingen auf dem Kompass.
 - Vom Läuten bis zur Ankunft hast du etwa eine Dreiviertelminute.
-- Die Zeile bleibt stehen, bis alle besiegt sind oder umkehren.
-- Du siehst sie auch in der Karte (Tab) und wenn ein Fenster offen ist. In der
+- Das Tuch bleibt hängen, bis alle besiegt sind oder umkehren.
+- Du siehst es auch in der Karte (Tab) und wenn ein Fenster offen ist. In der
   Karte zählt die Entfernung ab der Bildmitte.
 - Besiegst du den Gegner mitten in einem Angriff, kehren die Angreifer um.
 - Die Glocke wird mit dem Regler "Geräusche" in den Einstellungen lauter und
@@ -752,7 +771,7 @@ Ein ALTER SPIELSTAND fragt beim Weiterspielen einmal nach der Klasse und
 beginnt dann bei Stufe 1. Alles andere darin bleibt, wie es war.
 
 FÄHIGKEITEN: Tasten Q, C und T.
-- Sie kosten Energie (blaue Leiste unter dem Leben) und brauchen danach eine
+- Sie kosten Energie (blauer Balken neben dem Leben) und brauchen danach eine
   kurze Pause. Die drei Felder rechts neben der Schnellleiste zeigen, was
   bereit ist.
 - Q kannst du von Anfang an. C und T lernst du im Klassenbaum.
@@ -1005,15 +1024,20 @@ G                ausgewählte Soldaten rücken bis zur Maus vor und greifen
 Strg + 1 bis 9   Auswahl als Gruppe merken
 1 bis 9          Gruppe auswählen
 X                Ausgewählte freigeben (sie entscheiden wieder selbst)
-Leiste unten     Gebäude anklicken (Lager, Werkbank, Hütte, Denkerhütte, Kaserne, ab Bronzezeit
-                 Schmelze, Schmiede, Wachturm und Tor, ab Eisenzeit Steinhaus, Rennofen,
-                 Kristallschrein und Runentisch, ab Mittelalter Burg,
-                 Schreibstube und Markt, ab Pulverzeit Pulvermühle,
-                 Geschützturm und Großes Portal), dann
-                 Platz wählen und Linksklick; Y dreht es, Rechtsklick oder Esc
-                 bricht ab. Mit der Maus darauf zeigen: was das Gebäude
-                 bringt und was dir dafür noch fehlt (orange). Solange das
-                 Fenster eines Gebäudes offen ist, ist die Leiste weg
+Brett unten      Reiter wählen, dann das Gebäude anklicken.
+                 "Wohnen und Lager": Hütte, Lager, ab Eisenzeit Steinhaus, ab
+                 Mittelalter Markt.
+                 "Werkstätten": Werkbank, ab Bronzezeit Schmelze und Schmiede,
+                 ab Eisenzeit Rennofen, ab Pulverzeit Pulvermühle.
+                 "Wissen und Magie": Denkerhütte, ab Eisenzeit Kristallschrein
+                 und Runentisch, ab Mittelalter Schreibstube, ab Pulverzeit
+                 Großes Portal.
+                 "Wehr": Kaserne, ab Bronzezeit Wachturm und Tor, ab
+                 Mittelalter Burg, ab Pulverzeit Geschützturm.
+                 Danach Platz wählen und Linksklick; Y dreht es, Rechtsklick
+                 oder Esc bricht ab. Mit der Maus darauf zeigen: was das
+                 Gebäude bringt und was dir dafür noch fehlt (orange). Solange
+                 das Fenster eines Gebäudes offen ist, ist das Brett weg
 
 NEU: PULVERZEIT UND SCHUSSWAFFEN
 --------------------------------
@@ -1036,8 +1060,8 @@ DER WEG DAHIN:
 
 SCHIESSEN:
 - Waffe in der Schnellleiste wählen, zielen, linke Maustaste.
-- Munition muss im Inventar liegen. Über der Schnellleiste steht, wie viel
-  du noch hast (z. B. "Kugeln: 34").
+- Munition muss im Inventar liegen. Wie viel du noch hast, steht mit Bild und
+  Zahl über den Fähigkeiten, rechts neben der Schnellleiste.
 - Der kleine Balken am Fadenkreuz zeigt, wann die Waffe wieder bereit ist.
 - Pistole: ein Schuss je Klick (Schaden 14, hält 200 Schuss).
 - Maschinengewehr: halten = Dauerfeuer, streut etwas (Schaden 8, hält 600 Schuss).
@@ -1130,7 +1154,7 @@ WERKZEUG IN DER HAND:
 HALTBARKEIT:
 - Jeder abgebaute Block und jeder Schlag nutzt das Stück in der Hand ab.
   Holz hält 60, Stein 130, Bronze 200, Eisen 300 Einsätze.
-- Ein kleiner Balken am Feld zeigt, wie viel übrig ist (grün bis rot).
+- Ein kleiner Balken am Feld zeigt, wie viel übrig ist (erst grün, dann orange, zuletzt rot).
   Die Maus auf dem Feld zeigt die genaue Zahl.
 - Am Ende zerbricht das Stück (unten steht dann "... ist zerbrochen").
   Weiter geht es erst, wenn du die Maustaste einmal loslässt.
@@ -1415,8 +1439,6 @@ Am Spielablauf hat sich nichts geändert, nur am Aussehen:
 - Weicheres Licht und Dunst in der Ferne (in der Kartenansicht nur
   dort, wo der Boden aufhört).
 - Schräge Kanten sind glatt, vorher waren sie kleine Treppen.
-- Die Gebäude-Leiste der Kartenansicht bricht in eine zweite Zeile um,
-  wenn nicht alle Gebäude nebeneinander passen.
 Das Mündungsfeuer und die Bewegungen der Figuren stammen von Kenney
 (www.kenney.nl), Lizenz CC0. Alle übrigen Grafiken sind selbst gemacht.
 
@@ -1432,8 +1454,8 @@ NEU: MEHR WALD, UND BÄUME WACHSEN NACH
 
 NEU IN ETAPPE 8: GEGNER, KAMPF UND KLUGE DORFBEWOHNER
 -----------------------------------------------------
-- DER GEGNER: Etwa 160 Blöcke entfernt lebt ein anderes Volk (oben links
-  steht, welches, wie weit und in welcher Richtung). Es sammelt, baut, forscht
+- DER GEGNER: Etwa 160 Blöcke entfernt lebt ein anderes Volk (seine Fahne auf
+  dem Kompass zeigt die Richtung und wie weit es ist). Es sammelt, baut, forscht
   und bildet Soldaten aus wie du. Sein Dorf bewacht der Anführer mit der Krone.
   Wann der erste Angriff kommt, hängt von Volk, Modus und Schwierigkeitsgrad ab
   (Tabelle bei SCHWIERIGKEITSGRAD). Mit der Zeit werden die Angriffe größer.
@@ -1532,7 +1554,8 @@ AUS ETAPPE 6: FORSCHUNG UND BRONZEZEIT
 - Unter der Erde liegen Kupfer- und Zinnerz. Abbauen geht erst in der
   Bronzezeit: du mit einer Stein-Spitzhacke, die Dorfbewohner (Steinhauer)
   nach der Forschung "Steinwerkzeug".
-- Nach der Forschung "Schmelzen" erscheint die Schmelze in der Gebäudeleiste.
+- Nach der Forschung "Schmelzen" gibt es in der Karte die Schmelze (Reiter
+  "Werkstätten").
   Sie macht alle 10 Sekunden aus 1 Kupfererz + 1 Zinnerz + 1 Holz
   2 Bronze. Erz nimmt sie aus dem Dorf-Vorrat und aus deinem Inventar.
 - Mit Bronze lässt sich "Bronzewerkzeug" erforschen (noch schneller abbauen,

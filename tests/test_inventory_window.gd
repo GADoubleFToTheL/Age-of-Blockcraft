@@ -450,17 +450,15 @@ func test_all_windows_share_one_look() -> void:
 	assert_object(later.theme).is_same(look)
 
 
-## Alle Kacheln stehen in höchstens zwei gleich langen Reihen, auch bei der größten Oberfläche (1152). Beim Zeigen steht darüber, was das Gebäude bringt
-## und was dafür fehlt, auch das passt ins Bild.
-func test_build_bar_wraps_instead_of_leaving_the_screen(language: String, _test_parameters := [["de"], ["en"]]) -> void:
+## Jeder Reiter zeigt seine Gebäude in einer Reihe, auch bei der größten Oberfläche (1152). Beim Zeigen steht darüber, was das Gebäude bringt und
+## was dafür fehlt, auch das passt ins Bild.
+func test_the_build_board_fits_the_screen(language: String, _test_parameters := [["de"], ["en"]]) -> void:
 	Pseudo.speak(language)
 	var window: SubViewport = auto_free(SubViewport.new())
 	add_child(window)
 	var hud: Hud = (load("res://scenes/ui/hud.tscn") as PackedScene).instantiate()
 	window.add_child(hud)
 	var buildings: Dictionary = GameData.load_json(GameData.BUILDINGS_PATH)
-	while buildings.size() < 19:  # so viele werden es bis zum Ende des Fahrplans
-		buildings["later_%d" % buildings.size()] = buildings["stone_house"]
 	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
 	var village := Village.new(50)
 	village.research = Research.new(GameData.load_json(GameData.TECHS_PATH), GameData.load_json(GameData.AGES_PATH), items)
@@ -473,57 +471,62 @@ func test_build_bar_wraps_instead_of_leaving_the_screen(language: String, _test_
 	hud.setup(inventory, items, buildings)
 	hud.show_village(village)
 	hud.set_map_mode(true)
-	var about: Control = hud._about
-	assert_array(hud._tiles.keys()).is_equal(buildings.keys())
+	var board: BuildBoard = hud._build_board
+	var about: Control = board.about
+	var groups: Dictionary[String, Array] = BuildBoard.groups(buildings)
+	assert_array(board._tiles.keys()).is_equal(buildings.keys())
+	assert_int(groups.size()).is_equal(4)
 	for size: Vector2i in [Vector2i(1280, 720), Vector2i(1152, 648)]:
 		window.size = size
-		await await_idle_frame()
-		await await_idle_frame()
-		var rows: Dictionary = {}
-		for id: String in hud._tiles:
-			var tile: PictureButton = hud._tiles[id]
-			rows[tile.global_position.y] = int(rows.get(tile.global_position.y, 0)) + 1
-			assert_bool(window.get_visible_rect().encloses(tile.get_global_rect())).override_failure_message(
-				"Kachel %s liegt außerhalb des Fensters: %s" % [id, tile.get_global_rect()]).is_true()
-			tile.mouse_entered.emit()
+		for group: String in groups:
+			board._tabs[group].button_pressed = true
 			await await_idle_frame()
 			await await_idle_frame()
-			assert_bool(about.visible and window.get_visible_rect().encloses(about.get_global_rect())).override_failure_message(
-				"Kasten zu %s fehlt oder ragt hinaus: %s" % [id, about.get_global_rect()]).is_true()
-			assert_str((about.get_node("Lines/Text") as Label).text).is_equal(Hud.about_text(buildings[id], items, village))
-			tile.mouse_exited.emit()
-			assert_bool(about.visible).is_false()
-		assert_int(rows.size()).is_less_equal(2)
-		assert_int(rows.values().max() - rows.values().min()).is_less_equal(1)  # keine Kachel steht allein
+			assert_array(board._tiles.keys().filter(func(id: String) -> bool: return board._tiles[id].is_visible_in_tree())).is_equal(groups[group])
+			for id: String in groups[group]:
+				var tile: PictureButton = board._tiles[id]
+				assert_float(tile.global_position.y).is_equal(board._tiles[groups[group][0]].global_position.y)
+				assert_bool(window.get_visible_rect().encloses(tile.get_global_rect())).override_failure_message(
+					"Kachel %s liegt außerhalb des Fensters: %s" % [id, tile.get_global_rect()]).is_true()
+				tile.mouse_entered.emit()
+				await await_idle_frame()
+				await await_idle_frame()
+				assert_bool(about.visible and window.get_visible_rect().encloses(about.get_global_rect())).override_failure_message(
+					"Kasten zu %s fehlt oder ragt hinaus: %s" % [id, about.get_global_rect()]).is_true()
+				assert_str(board._about_text.text).is_equal(Controls.fill(Hud.about_text(buildings[id], items, village)))
+				tile.mouse_exited.emit()
+				assert_bool(about.visible).is_false()
 	if language != "de":
 		return  # ab hier geht es um den Wortlaut
 	# Schmiede: 30 Stein, 20 Holz, 5 Bronze. Kommt etwas dazu, ändern sich nur die Zahlen, sonst verschluckt die Leiste den Klick.
-	var smithy: PictureButton = hud._tiles["smithy"]
-	var missing: Label = about.get_node("Lines/Missing")
+	var smithy: PictureButton = board._tiles["smithy"]
+	var missing: Label = board._about_missing
 	smithy.mouse_entered.emit()
-	assert_str((about.get_node("Lines/Head/Name") as Label).text).is_equal("Schmiede")
-	assert_array(hud._about_cost._numbers.values().map(func(number: Label) -> String: return number.text)).is_equal(["30", "20", "2/5"])
+	assert_str(board._about_name.text).is_equal("Schmiede")
+	assert_array(board._about_cost._numbers.values().map(func(number: Label) -> String: return number.text)).is_equal(["30", "20", "2/5"])
 	assert_str(missing.text).is_equal("Es fehlen: 3 Bronze")
 	assert_that(smithy.cost._numbers["bronze"].get_theme_color("font_color")).is_equal(WindowFrame.MISSING)
+	assert_float(smithy._picture.modulate.a).is_equal_approx(PictureButton.PALE, 0.01)  # man sieht es auch ohne die Farbe
 	assert_that(smithy.cost._numbers["wood"].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
 	village.add_stock("bronze", 3)
 	assert_bool(missing.visible).is_false()
+	assert_float(smithy._picture.modulate.a).is_equal(1.0)
 	assert_that(smithy.cost._numbers["bronze"].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
 	inventory.remove_item("wood", 1)
 	assert_str(missing.text).is_equal("Es fehlt: 1 Holz")
 	village.research.changed.emit()
-	assert_object(hud._tiles["smithy"]).is_same(smithy)
+	assert_object(board._tiles["smithy"]).is_same(smithy)
 	# Eine Denkerhütte je Dorf: Schon mit der Baustelle ist die Kachel blass und sagt es statt des Preises, im Kasten auch. Abgebrochen geht es wieder.
 	village.stock = {"wood": 40, "stone": 10}
 	var root: Node3D = auto_free(Node3D.new())
 	add_child(root)
-	var tile: PictureButton = hud._tiles["study"]
+	var tile: PictureButton = board._tiles["study"]
 	tile.mouse_entered.emit()
 	var site: Building = BuildMode.place("study", buildings["study"], Vector3i.ZERO, village, null, null, root)
 	for there: bool in [true, false]:
 		assert_bool(tile.disabled).is_equal(there)
 		assert_bool(tile.cost.visible).is_equal(not there)
-		assert_bool(hud._about_cost.visible).is_equal(not there)
+		assert_bool(board._about_cost.visible).is_equal(not there)
 		assert_bool(missing.visible).is_equal(there)
 		if there:
 			assert_array([tile.note.text, missing.text]).is_equal(["Im Bau", "Im Bau"])
@@ -532,8 +535,27 @@ func test_build_bar_wraps_instead_of_leaving_the_screen(language: String, _test_
 	while village.has_room_for_unit():
 		village.units.append(auto_free(Node3D.new()))
 	village.changed.emit()
-	var tower: PictureButton = hud._tiles["watchtower"]
+	var tower: PictureButton = board._tiles["watchtower"]
 	tower.mouse_entered.emit()
 	assert_bool(tower.disabled).is_true()
 	assert_str(tower.note.text).is_equal("Kein Platz")
 	assert_str(missing.text).is_equal("Kein Platz (19 von 19) – bau eine Hütte")
+
+
+## Ein neues Gebäude ohne "group" geht nicht verloren: Es steht auf dem ersten Reiter. Aus einer Gruppe, die noch gesperrt ist, steht keiner da.
+func test_buildings_find_their_tab() -> void:
+	var buildings: Dictionary = {"hut": {"group": "Wohnen"}, "tower": {"group": "Wehr", "age": 3}, "new": {}, "wall": {"group": "Wehr", "age": 2}}
+	assert_dict(BuildBoard.groups(buildings)).is_equal({"Wohnen": ["hut", "new"], "Wehr": ["tower", "wall"]})
+	assert_dict(BuildBoard.groups({"new": {}})).is_equal({"": ["new"]})
+	var items: Dictionary = GameData.load_json(GameData.ITEMS_PATH)
+	var village := Village.new(4)
+	village.research = Research.new({}, GameData.load_json(GameData.AGES_PATH), items)
+	var board: BuildBoard = auto_free(BuildBoard.new())
+	auto_free(board.about)
+	add_child(board)
+	board.setup(buildings, items, Inventory.new(items, 9, 27))
+	board.show_village(village)
+	assert_array([board._tiles.keys(), board._tab_row.visible]).is_equal([["hut", "new"], false])  # ein Reiter allein wäre nur im Weg
+	village.research.age = 2
+	village.research.changed.emit()
+	assert_array([board._tiles.keys(), board._tab_row.visible, board._tabs["Wohnen"].button_pressed]).is_equal([["hut", "new", "wall"], true, true])

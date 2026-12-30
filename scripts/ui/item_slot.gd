@@ -7,6 +7,7 @@ extends PanelContainer
 const SLOT_SIZE: Vector2 = Vector2(48, 48)
 const ICON_DIR: String = "res://assets/"
 const GHOST: float = 0.35
+const WORN := Color("d8392c")  ## Haltbarkeit unter einem Fünftel
 
 var _swatch: ColorRect
 var _icon: TextureRect
@@ -68,7 +69,7 @@ func show_slot(slot: Dictionary, items: Dictionary, enchantments: Dictionary = {
 	if _wear.visible:
 		_wear.max_value = full
 		_wear.value = int(slot["durability"])
-		_wear_fill.bg_color = Color.RED.lerp(Color.GREEN, _wear.value / full)  # voll = grün, fast kaputt = rot
+		_wear_fill.bg_color = WindowFrame.DONE if _wear.ratio > 0.5 else WindowFrame.MISSING if _wear.ratio > 0.2 else WORN
 	if slot.is_empty():
 		_count.text = ""
 		tooltip_text = ""

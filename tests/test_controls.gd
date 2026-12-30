@@ -246,6 +246,29 @@ func test_fill_puts_the_keys_in() -> void:
 	assert_str(Controls.fill("{move_forward}/{move_left}/{move_back}/{move_right}: verschieben")).is_equal("Pfeiltasten: verschieben")
 
 
+## Auf dem Bild sind Tasten gezeichnet. Was sie sonst hervorhebt, fällt dabei weg: Klammern, der Doppelpunkt und der Strich dazwischen.
+func test_drawn_keys_are_cut_out_of_the_text() -> void:
+	for case: Array in [["{interact}: öffnen", [["", "E"], " öffnen"]], ["Klassenpunkt ({class_tree})", ["Klassenpunkt ", ["", "K"]]],
+			["Baue etwas [{build}].", ["Baue etwas ", ["", "B"], "."]], ["{move_forward}/{move_left}: gehen", [["", "W"], ["", "A"], " gehen"]],
+			["Lauf mit [{move_forward}] [{move_left}].", ["Lauf mit ", ["", "W"], ["", "A"], "."]],
+			["{map_zoom_in}/{map_zoom_out}: zoomen", [["mouse_wheel", "Mausrad"], " zoomen"]], ["{mine}: schlagen", [["mouse_left", "Linke Maustaste"], " schlagen"]],
+			["Nichts (gar nichts): hier", ["Nichts (gar nichts): hier"]]]:
+		var pieces: Array = KeyText.pieces(Controls.fill(case[0], true)).map(func(piece: Variant) -> Variant: return piece if piece is String else Array(piece))
+		assert_array(pieces).is_equal(case[1])
+	var words: KeyText = auto_free(KeyText.new())
+	add_child(words)
+	words.say("Gebaut mit [{build}]\nund weiter")  # Meldungen der Welt brechen manchmal selbst um
+	assert_int(words._lines.get_line_count()).is_equal(2)
+	words.centered = true
+	words.max_width = 400.0
+	words.say("Ein Hinweis, der nur um ein einziges kurzes Wort zu lang ist für eine Zeile")
+	assert_int(words._lines.get_line_count()).is_equal(2)
+	assert_float(words._lines.get_line_width(1)).is_greater(words._lines.get_line_width(0) * 0.6)  # die Zeilen sind etwa gleich lang
+	words.say("Donaudampfschifffahrtsgesellschaft".repeat(3))  # ein Wort, das nirgends umbricht: Es steht auf einer Zeile, und es geht weiter
+	assert_int(words._lines.get_line_count()).is_equal(1)
+	assert_float(words._lines.width).is_greater(0.0)
+
+
 ## Mitten im Spiel umgelegt: Die neue Taste wirkt, die alte nicht, und alles, was gerade dasteht oder danach aufgeht, nennt die neue.
 func test_the_running_game_follows() -> void:
 	GameSession.load_save = false
@@ -265,9 +288,9 @@ func test_the_running_game_follows() -> void:
 		assert_str(Controls.rebind(change[0], change[1])).contains(" liegt jetzt auf ")
 	assert_str(hud._interact_hint.text).is_equal("J: Werkbank benutzen")
 	assert_str(hud._hint.text).is_equal("Niemand ausgewählt – in der Kartenansicht (O) auswählen")
-	assert_str(hud._level_label.text).ends_with("Klassenpunkt (U)")
-	assert_str(hud._hero_label.text).ends_with("frei (U)")
-	assert_array(hud._hotbar.find_children("*", "AbilitySlot", true, false).map(func(slot: AbilitySlot) -> String: return slot._key.text)).is_equal(["Q", "M3", "T"])
+	assert_str(hud._level_cloth.text).ends_with("Klassenpunkt (U)")
+	assert_str(hud._hero_bar._free_key.text).is_equal("U")
+	assert_array(hud._hero_bar.skills.find_children("*", "AbilitySlot", true, false).map(func(slot: AbilitySlot) -> String: return slot._key.text)).is_equal(["Q", "M3", "T"])
 	hud.show_hint(player.abilities.use(2))
 	assert_str(hud._hint.text).ends_with("(U)")
 	var recipes: Dictionary = GameData.load_json(GameData.RECIPES_PATH)

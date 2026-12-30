@@ -577,7 +577,7 @@ func _on_leader_fallen() -> void:
 		else GameData.say("Anführer des Gegners besiegt! In %d Sekunden ist er wieder da, solange ein Lager von ihm steht.") % seconds)
 
 
-## Meldung, die oben links auch steht. Der Bau-Hinweis und „Du wurdest besiegt“ gehen deshalb vor: dann false.
+## Meldung, die auch auf dem Kompass oder der Dorf-Tafel steht. Der Bau-Hinweis und „Du wurdest besiegt“ gehen deshalb vor: dann false.
 func _tell(text: String) -> bool:
 	if _player.is_building() or _player.untargetable:
 		return false
@@ -599,7 +599,7 @@ func save_game(cause: String = "") -> bool:
 	var ok: bool = await _write_save(cause) == true  # nach einem Skriptfehler darin kommt null: Das Spiel bleibt trotzdem bedienbar
 	_saving = false
 	_last_save_ok = ok
-	_player.get_node("HUD/TopLeft/Unsaved").visible = not ok
+	(_player.get_node("HUD") as Hud).show_unsaved(not ok)
 	if ok:
 		_leave_unsaved = false  # der nächste Fehlschlag beim Verlassen warnt wieder
 	if not ok or not _player.is_building():  # im Bau-Modus steht dort der Bau-Hinweis: den lässt das automatische Speichern stehen
@@ -787,7 +787,7 @@ func _warn_of(site: Building) -> void:
 		await get_tree().create_timer(1.0, false).timeout
 
 
-## Ein Portal ist eingeschaltet. Wie lange es noch stehen muss, steht oben links (Hud).
+## Ein Portal ist eingeschaltet. Wie lange es noch stehen muss, steht oben auf dem Tuch (Hud).
 func _on_portal_started(village: Village) -> void:
 	Sounds.ui("portal_start")
 	while Portal.running(village) != null and not _tell("Das Portal läuft. Halte es fünf Minuten!" if village == _village

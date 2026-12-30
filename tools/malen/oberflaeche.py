@@ -17,6 +17,9 @@ TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht ge
     **{n: (48, 48, 8, 8, 8, 8) for n in ("field", "field_hover", "field_chosen", "field_done", "field_disabled", "field_magic")},
     "groove": (48, 16, 5, 5, 5, 5), "fill": (48, 16, 5, 5, 5, 5), "thumb": (16, 48, 5, 5, 5, 5),
     "banner": (560, 200), "ornament": (520, 28),
+    "panel": (64, 64, 18, 18, 18, 18), "tie": (24, 64), "band": (180, 36, 76, 10, 76, 10), "key": (28, 26, 8, 7, 8, 10),  # ab hier: was beim Spielen auf dem Bild liegt
+    "warning": (112, 44, 36, 14, 36, 12), "warning_gold": (112, 44, 36, 14, 36, 12), "fill_life": (48, 16, 5, 5, 5, 5), "fill_gold": (48, 16, 5, 5, 5, 5),
+    "flag": (28, 30), "flag_cloth": (28, 30), "mouse_left": (20, 26), "mouse_right": (20, 26), "mouse_middle": (20, 26), "mouse_wheel": (30, 26), "needle": (16, 12),
 }
 TAFEL, FELD, RAND, SCHRIFT, BLAU, TINTE = (ink(c) for c in ("#2b1f17", "#1c140e", "#8f6a49", "#f4ead6", "#2f57a2", "#1b100b"))
 RUND, BRETT, KNIFF, SEILRAND = ink("#7f5434"), ink("#c99d66"), ink("#0f1730"), ink("#2a180d")  # KNIFF: Umriss von Tuch
@@ -229,7 +232,8 @@ def field_disabled(b): fach(b, ink("#211912"), ink("#574433"), 0.5, -0.9, 0.0, 1
 def field_done(b): fach(b, ink("#3f6b33"), ink("#8fbf6b"), 1.2, -2.2)
 
 
-def field_chosen(b): fach(b, ink("#264a8c"), SCHRIFT, 0.4, -1.4)
+def field_chosen(b):
+    i = fach(b, ink("#264a8c"), SCHRIFT, 0.4, -1.4); b.auf(np.abs(i + 2.5) - 0.4, ink("#7d9bd6"), 0.75)  # Naht: Auch leer sieht man, dass es Tuch ist
 
 
 def field_magic(b):
@@ -239,8 +243,12 @@ def field_magic(b):
 def groove(b): fach(b, ink("#17100b"), ink("#6b4c33"), 0.6, 1.6, 1.0, 1.2, 3.0, 0.7)
 
 
-def fill(b):
-    d = schnitt(b, 2.5, 2.5, 45.5, 13.5, 2.2, 22); b.auf(d - 0.3, KNIFF); b.auf(d, BLAU); b.ton((d < 0) * (1 - step(b.Y, 4.6, 5.0)), 2.4); b.ton((d < 0) * step(b.Y, 10.9, 11.3), -1.7)
+def fill(b, farbe=BLAU, umriss=KNIFF):
+    d = schnitt(b, 2.5, 2.5, 45.5, 13.5, 2.2, 22); b.auf(d - 0.3, umriss); b.auf(d, farbe); b.ton((d < 0) * (1 - step(b.Y, 4.6, 5.0)), 2.4); b.ton((d < 0) * step(b.Y, 10.9, 11.3), -1.7)
+
+
+def fill_life(b): fill(b, ink("#c23a2c"), ink("#2a0b0c"))
+def fill_gold(b): fill(b, ink("#e0a02c"), ink("#2b1708"))
 
 
 def thumb(b):
@@ -270,6 +278,85 @@ def ornament(b):
     X, Y = b.X - 260, b.Y - 14; q = np.hypot(X, Y); w = np.arctan2(Y, X); rand = 12.5 + 0.25 * np.sin(3 * w + 1) + 0.18 * np.sin(7 * w); d = b.d = q - rand; b.auf(np.hypot(X - 0.8, Y - 1.4) - 12.8, TINTE, 0.5, 9, nur=True); b.auf(d - 0.95, TINTE); b.auf(d, RUND); fase(b, d, 1.7, 1.6, -2.0); holz = ink("#c08f58"); i = d + 1.9; b.auf(i - 0.4, S(RUND, -3.2)); b.auf(i, holz)
     b.ton(np.clip(0.5 - (np.abs(np.hypot(X + 0.5, Y - 0.4) - 9.2 + 0.2 * np.sin(4 * w)) - 0.22) * K, 0, 1) * (i < 0), -1.3); fase(b, i, 0.8, -1.6, 1.2)
     p = (w / (2 * np.pi) * 8 + 0.25) % 1 - 0.5; strahl = np.maximum(np.abs(p) * 2 * np.pi / 8 * q - np.interp(q, [5.4, 9.3], [1.6, 0.35]), np.maximum(5.4 - q, q - 9.3)); sonne = np.minimum(q - 4.2, strahl); b.auf(sonne - 0.7, ink("#5b3418")); b.auf(sonne, ink("#ffd76a")); b.ton((sonne < 0) * step(X * SUN[0] + Y * SUN[1], -1.2, -0.6) * -1 + (sonne < 0), -1.6)
+
+
+# --- Beim Spielen auf dem Bild: leiser als die Fenster, dieselben Stoffe -------------------------------------------------
+
+def panel(b):
+    """Tafel: der kleine Bruder des Fensterrahmens. Dünne Stangen, an jeder Ecke zwei Windungen, dazwischen dunkles Holz, durch das man die Welt gerade noch ahnt."""
+    x, y = b.X, b.Y; innen = np.maximum(np.maximum(4 - x, x - b.b + 4), np.maximum(4 - y, y - b.h + 4)); b.auf(innen, TAFEL, 0.9)
+    b.ton(np.clip(1 - np.minimum((x - 7.2) / 4.5, (y - 7.2) / 5.5), 0, 1) ** 1.6 * (innen < 0), -1.5); m, e = 4.6, b.b - 4.6
+    for mitte, seed, ab, um in ((m, 51, 240, 0.30), (e, 52, 820, 0.62)): rundholz(b, 1, mitte, 2.9, tone(RUND, 0.02), seed, ab, um=um)
+    for mitte, seed, ab, um in ((m, 53, 1400, 0.40), (e, 54, 610, 0.75)): rundholz(b, 0, mitte, 2.9, tone(RUND, 0.03), seed, ab, um=um)
+    r = np.random.default_rng(55)
+    for mx, my, s in ((m, m, 1), (e, m, -1), (m, e, -1), (e, e, 1)):
+        for k in (-1, 1):
+            a, l = 1.75 * k + r.normal() * 0.15, 4.9 + r.normal() * 0.2; w = np.pi / 4 + r.normal() * 0.06; cx, cy = mx + a * 0.707, my + a * 0.707 * s
+            windung(b, cx - l * np.cos(w), cy + l * np.sin(w) * s, cx + l * np.cos(w), cy - l * np.sin(w) * s, 2.9, 0.3 * k, 2.1, 2.4)
+
+
+def tie(b):
+    """Seil, das zwei Tafeln nebeneinander zusammenbindet: vier Windungen in der Mitte, die Ecken haben ihre eigenen."""
+    for k, dx in ((-3, 0.5), (3, -0.4), (-1, -0.2), (1, 0.3)): windung(b, 3.4 + dx, 32 + k * 1.75 + 0.8, 20.6 + dx, 32 + k * 1.75 - 0.8, 3.9, -0.4, 2.4, 3.2)
+
+
+def band(b):
+    """Streifen unter Text: ein Strich mit dem breiten Pinsel. Die Borsten laufen an beiden Enden verschieden weit aus."""
+    b.achsen = (1,); d = np.maximum(np.abs(b.X - 90) - 26, np.abs(b.Y - 18) - 16.8)
+    for seite, x0 in ((180, 72), (0, 108)):
+        r = np.random.default_rng(61 + seite)
+        for k in range(10):
+            y = 3.5 + k * 3.2; lang = 40 + 28 * np.sin(np.pi * (k + 1.1) / 11) * r.uniform(0.55, 1.15); d = np.minimum(d, turned(spindle(lang, 4.7, bend=r.normal() * 0.012, belly=0.3, root=1.0, tip=2.8), seite + r.normal() * 0.8, x0, y)(b.X, b.Y))
+    b.auf(d, ink("#17100b"), 0.76, 3); b.a *= 0.30 + 0.70 * step(np.minimum(b.X, b.b - b.X), 0, 76)
+
+
+def key(b):
+    """Tastenkappe: ein Klötzchen helles Holz, unten sieht man seine Kante."""
+    kante = ink("#7f4f2d"); ganz = schnitt(b, 1, 1, 27, 25, 2.6, 71); d = b.d = schnitt(b, 1, 1, 27, 21.2, 2.6, 71); b.auf(ganz - 0.95, TINTE); b.auf(ganz, kante); b.ton(step(b.Y, 23.0, 23.4) * (ganz < 0), -1.8)
+    b.auf(d - 0.4, S(kante, -3.0), nur=True); b.auf(d, ink("#dcb780")); fase(b, d, 1.7, 1.7, -1.5)
+
+
+def warning(b, farbe=ink("#a42e27"), umriss=ink("#2a0c0d"), saum=SCHRIFT):
+    """Warnung: Tuch an einer Stange, der kleine Bruder des Banners. Steht unter dem Kompass."""
+    b.achsen = (1,); rundholz(b, 0, 6.2, 3.3, RUND, 81, 400, 1.2, um=0.45)
+    links = [(9.4, 1.4), (8.8, 8), (9.6, 18), (8.9, 30), (9.8, 41.2)]; unten = [(17, 42.2), (26, 41.0), (36, 41.6), (76, 41.6), (86, 41.0), (95, 42.3)]; rechts = [(102.4, 41.0), (103.2, 30), (102.5, 18), (103.3, 8), (102.6, 1.4)]
+    pts = links + unten + rechts; d = vieleck(b, pts); b.auf(vieleck(b, pts, 0, 0.6, 1.6), TINTE, 0.5, 10); b.auf(d - 0.95, umriss); b.auf(d, farbe); b.d = d; tief = np.interp(b.X[0], *np.array([(-9, 41.2)] + unten + [(122, 41.0)]).T)[None, :] - b.Y
+    b.auf(np.abs(tief - 3.6) - 1.7, S(farbe, -2.4), nur=True); b.auf(np.abs(tief - 3.6) - 1.15, saum, nur=True); y = b.Y; glatt = lambda a, e, w=0.35: step(y, a - w, a + w) * (1 - step(y, e - w, e + w)); b.ton(glatt(2.4, 4.6), 1.5); b.ton(glatt(8.6, 11.4, 0.6), -1.1); b.ton(glatt(9.2, 10.6), -1.4)
+    for x, y0, y1, w, n, k in ((14.6, 41, 12, 4.0, -2, 1.0), (22.6, 41, 22, 3.0, 4, 0.8), (19.0, 11, 22, 2.2, -4, 0.7), (97.6, 41, 13, 4.0, 2, 1.0), (89.4, 41, 24, 3.0, -4, 0.8), (93.2, 11, 21, 2.0, 5, 0.7)): falte(b, x, y0, y1, w, n, k)
+    fase(b, d, 0.7, 1.6, -1.6)
+    for x, w in ((5.4, 0.4), (106.6, -0.4)): windung(b, x - w, 10.6, x + w, 1.8, 3.0, 0, 2.2, 2.0)
+
+
+def warning_gold(b): warning(b, ink("#dba63a"), ink("#33200c"), ink("#fff3d2"))
+
+
+FAHNE = [(7.0, 4.6), (13, 3.2), (19, 5.2), (26.4, 3.8), (22.6, 10.0), (26.4, 16.6), (19, 17.8), (13, 15.8), (7.0, 17.0)]
+
+
+def flag(b):
+    """Fahne eines Volks: Stange und heller Saum. Das Tuch selbst (flag_cloth) färbt das Spiel in der Farbe des Volks."""
+    b.auf(np.maximum(np.abs(b.X - 5.6) - 1.5, np.abs(b.Y - 15.6) - 12.4) - 1.2, TINTE); d = vieleck(b, FAHNE, 0.6); b.auf(d - 1.2, TINTE); b.auf(np.maximum(np.abs(b.X - 5.6) - 1.5, np.abs(b.Y - 15.6) - 12.4), ink("#a9784a")); b.ton((np.abs(b.X - 6.6) < 0.5) * (np.abs(b.Y - 15.6) < 12.4), -1.8)
+    b.auf(np.hypot(b.X - 5.6, b.Y - 3.2) - 3.3, TINTE); b.auf(np.hypot(b.X - 5.6, b.Y - 3.2) - 2.2, ink("#e9c07c")); b.auf(d, SCHRIFT)
+
+
+def flag_cloth(b):
+    d = b.d = vieleck(b, FAHNE, 0.6) + 1.5; b.auf(d, ink("#e9e6e2")); b.ton((d < 0) * step(np.sin(b.X * 0.52 - 0.6), 0.1, 0.5), -2.2); b.ton((d < 0) * step(np.sin(b.X * 0.52 + 1.9), 0.72, 0.9), 1.2)
+
+
+def maus(b, an):
+    """Maus von oben, die gemeinte Taste leuchtet. an: 0 links, 1 rechts, 2 Mitte, 3 Rad drehen."""
+    x, y = b.X - 10, b.Y - 13; d = b.d = ((np.abs(x) / 8.0) ** 2.5 + (np.abs(y) / 11.6) ** 2.5) ** 0.4 * 8.0 - 8.0; gold, holz, naht = ink("#ffd76a"), ink("#94704e"), ink("#2a1a10"); b.auf(d - 1.0, TINTE); b.auf(d, holz)
+    if an < 2: b.auf(np.maximum(d, np.maximum(y + 1.6, x if an == 0 else -x)), gold)
+    b.auf(np.maximum(d, np.abs(y + 1.6) - 0.6), naht); b.auf(np.maximum(np.maximum(d, np.abs(x) - 0.6), y + 1.6), naht); fase(b, d, 1.2, 1.4, -1.8)
+    rad = np.maximum(np.hypot(x, np.maximum(np.abs(y + 6.4) - 1.7, 0)) - (2.6 if an > 1 else 1.7), 0 * x - 9); b.auf(rad - 0.7, naht); b.auf(rad, gold if an > 1 else holz)
+    if an == 3:
+        for s in (-1, 1): b.auf(vieleck(b, [(24.5, 13 + s * 9.6), (20.4, 13 + s * 4.6), (28.6, 13 + s * 4.6)], 0.4) - 1.0, TINTE); b.auf(vieleck(b, [(24.5, 13 + s * 9.6), (20.4, 13 + s * 4.6), (28.6, 13 + s * 4.6)], 0.4), gold)
+
+
+def mouse_left(b): maus(b, 0)
+def mouse_right(b): maus(b, 1)
+def mouse_middle(b): maus(b, 2)
+def mouse_wheel(b): maus(b, 3)
 
 
 # --- Zeichen: kleine Körper aus dem Studio der Gegenstände --------------------------------------------------------------
@@ -314,18 +401,60 @@ def energy():
 
 
 def heart():
-    """Prall und glatt wie aus Holz geschnitzt, nicht geschliffen wie ein Edelstein."""
-    s = np.linspace(0, 1, 9); halb = lambda k: w.melt(0.30, *[w.ball((k * (0.46 - 0.44 * a ** 1.4), 0.42 - 1.18 * a, 0), 0.08 + 0.42 * np.cos(a * np.pi / 2)) for a in s]); herz = w.melt(0.05, halb(-1), halb(1))
+    """Prall und glatt wie aus Holz geschnitzt, nicht geschliffen wie ein Edelstein. Die Kerbe endet oben: Bis zur Spitze durchgezogen wird ein Pfirsich daraus."""
+    s = np.linspace(0, 1, 9); halb = lambda k: w.melt(0.30, *[w.ball((k * (0.46 - 0.44 * a ** 1.4), 0.42 - 1.18 * a, 0), 0.08 + 0.42 * np.cos(a * np.pi / 2)) for a in s]); herz = w.melt(0.16, halb(-1), halb(1), w.ball((0, -0.10, 0.02), 0.47))
     return _studio([(lambda p: herz(p * w._vec3((1, 1, 1.5))) * 0.62, w.Material(["#3c0610", "#8e1622", "#d5302c", "#f27a62", "#fff0e2"], gloss=0.5, tight=16, edge=0.6))])
 
 
-ZEICHEN = {f.__name__: f for f in (knob, check, lock, arrow, points, energy, heart)}
-MALER = {f.__name__: f for f in (frame, head, board, board_hover, board_pressed, board_disabled, board_chosen, field, field_hover, field_chosen, field_done, field_disabled, field_magic, groove, fill, thumb, banner, ornament)}
+def shield():
+    """Schild für die Stufe: Messingrand, innen dunkles Holz, damit die Zahl darauf zu lesen ist."""
+    form = lambda k: [(x * k, y * k - 0.02) for x, y in ((-0.84, 0.80), (-0.40, 0.88), (0.0, 1.0), (0.42, 0.87), (0.84, 0.79), (0.80, 0.02), (0.55, -0.54), (0.02, -1.02), (-0.54, -0.56), (-0.80, 0.0))]
+    return _studio([(w.cut(w.plate(form(1.0), 0.42, 0.12), w.common(w.plate(form(0.74), 2, 0.0), lambda p: 0.10 - p[:, 2])), w.mit(w.MESSING, metal=0.4, grain_by=0.0)), (w.plate(form(0.80), 0.24, 0.02), w.Material(["#120a08", "#20130d", "#38241a", "#563a2a"], gloss=0, edge=0.1))], yaw=-4, pitch=4)
+
+
+def bud():
+    """Freier Punkt für den Klassenbaum: ein goldener Trieb, der leuchtet."""
+    gold = w.Material(["#7a3f06", "#cf8a10", "#ffcb38", "#ffec9c", "#fffdea"], gloss=0.25, tight=14, edge=0.7, glow=0.35); blatt = lambda a, l, b, x, y: w.move(w.turn(w.plate([(0, 0), (0.42 * b, 0.26 * l), (0.50 * b, 0.55 * l), (0.24 * b, 0.86 * l), (0, 1.08 * l), (-0.24 * b, 0.84 * l), (-0.46 * b, 0.52 * l), (-0.36 * b, 0.22 * l)], 0.30, 0.13), roll=a), (x, y, 0))
+    return w.leuchten(_studio([(blatt(0, 1.05, 0.78, 0.02, -0.06), gold), (blatt(58, 0.98, 0.72, -0.04, -0.42), gold), (blatt(-60, 0.90, 0.68, 0.06, -0.50), gold), (w.rod((0.0, 0.1, -0.05), (0.04, -0.98, 0), 0.085), w.mit(gold, glow=0.1))], 0.80), "#ffb52e", 0.07, 0.8)
+
+
+def people():
+    """Leute: zwei Köpfe mit Schultern, kantig wie die Figuren."""
+    haut, blau = w.Material(["#4a1f16", "#9a5636", "#dc9a68", "#f7c999", "#fff0d8"], gloss=0.05), w.Material(["#101d44", "#1f3f86", "#3a68bf", "#7fa6ea", "#dfeaff"], gloss=0.05); haar = lambda c: w.Material(c, gloss=0.1, tight=10); teile = []
+    auge = w.Material(["#0c0a10", "#1c161c", "#2c2226"], gloss=0)
+    for x, y, z, k, c in ((-0.42, 0.20, -0.5, 0.92, ["#1d0e0a", "#41230f", "#74421e", "#a8713c", "#e0b27c"]), (0.34, 0.0, 0.2, 1.0, ["#3a1206", "#7a2e0c", "#c05a1c", "#ea9448", "#ffdca4"])):
+        kopf = lambda dx, dy, dz, a, b, d, r=0.08: w.box((x + dx * k, y + dy * k, z + dz * k), (a * k, b * k, d * k), r * k)
+        teile += [(kopf(0, 0.26, 0, 0.40, 0.42, 0.36), haut), (w.union(kopf(0, 0.64, -0.03, 0.46, 0.19, 0.42, 0.10), kopf(0, 0.36, -0.22, 0.46, 0.40, 0.26, 0.10)), haar(c)), (w.union(kopf(-0.18, 0.26, 0.36, 0.065, 0.10, 0.03, 0.03), kopf(0.18, 0.26, 0.36, 0.065, 0.10, 0.03, 0.03)), auge),
+                  (w.melt(0.12, kopf(0, -0.62, 0, 0.40, 0.44, 0.34, 0.12), kopf(0, -0.52, 0, 0.62, 0.26, 0.30, 0.14)), blau)]
+    return _studio(teile, 0.94, yaw=-16, pitch=4)
+
+
+def chest():
+    """Kiste, wie sie an jedem Fund steht."""
+    deckel = w.common(w.cylinder((-0.92, 0.10, 0), (0.92, 0.10, 0), 0.62), lambda p: 0.13 - p[:, 1]); band = lambda x: w.union(w.box((x, -0.40, 0), (0.11, 0.50, 0.66), 0.03), w.common(w.cylinder((x - 0.11, 0.10, 0), (x + 0.11, 0.10, 0), 0.68), lambda p: 0.10 - p[:, 1])); messing = w.mit(w.MESSING, metal=0.4)
+    return _studio([(w.box((0, -0.40, 0), (0.92, 0.48, 0.60), 0.05), w.mit(w.HOLZ_GESCHNITZT, grain=w.maser(0, 0.09), grain_by=0.35)), (deckel, w.mit(w.HOLZ_HELL, grain=w.maser(0, 0.09), grain_by=0.35)), (band(-0.62), messing), (band(0.62), messing), (w.box((0, 0.06, 0.62), (0.17, 0.22, 0.10), 0.05), messing)], yaw=-24, pitch=16)
+
+
+def raid():
+    """Angriff: Keule und Speer gekreuzt, die ersten Waffen, die ein Gegner trägt."""
+    keule = w.melt(0.05, w.rod((0, -1.0, 0), (0, -0.1, 0), 0.095, 0.13), w.rod((0, -0.1, 0), (0.02, 0.60, 0), 0.14, 0.33)); dorn = lambda x, y, dx, dy: w.rod((x, y, 0.05), (x + dx, y + dy, 0.10), 0.10, 0.015); dornen = w.union(dorn(-0.24, 0.72, -0.30, 0.12), dorn(-0.22, 0.34, -0.28, 0.0), dorn(0.02, 0.86, 0.0, 0.30), dorn(0.28, 0.70, 0.26, 0.12), w.rod((0.02, 0.56, 0.28), (0.02, 0.58, 0.46), 0.11, 0.05))
+    schaft = w.rod((0, -1.0, 0.30), (0, 0.5, 0.30), 0.075); spitze = w.plate([(0, 1.12), (0.24, 0.66), (0.13, 0.42), (-0.13, 0.42), (-0.24, 0.66)], 0.20, 0.09, 0.30); schnur = w.cylinder((0, 0.34, 0.30), (0, 0.50, 0.30), 0.115)
+    return _studio([(w.turn(keule, roll=42), w.mit(w.HOLZ_GESCHNITZT, grain_by=0.2)), (w.turn(dornen, roll=42), w.mit(w.EISEN, metal=0.2, grain_by=0.0)), *[(w.turn(teil, roll=-42), stoff) for teil, stoff in ((schaft, w.mit(w.HOLZ_HELL, grain_by=0.2)), (spitze, w.mit(w.EISEN, metal=0.3, grain_by=0.0)), (schnur, w.SCHNUR))]], yaw=0, pitch=0)
+
+
+ZEICHEN = {f.__name__: f for f in (knob, check, lock, arrow, points, energy, heart, shield, bud, people, chest, raid)}
+def needle(b):
+    """Keil aus Messing in der Mitte des Kompasses: Hierhin schaut man gerade."""
+    d = vieleck(b, [(2.2, 2.0), (13.8, 2.0), (8.0, 10.4)], 0.6); b.auf(d - 0.9, ink("#2b1708")); b.auf(d, ink("#e0a02c")); fase(b, d, 1.6, 2.4, -1.8)
+
+
+MALER = {f.__name__: f for f in (frame, head, board, board_hover, board_pressed, board_disabled, board_chosen, field, field_hover, field_chosen, field_done, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
+                                    panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle)}
 
 
 def kontrast(name, bild):
     """Schwächster Kontrast zwischen der Mitte eines Bedienteils und der Schrift, die das Spiel daraufsetzt."""
-    l, o, r, u = TEILE[name][2:] or (44, 20, 44, 34); schrift = {"board_disabled": "#d2c5b2", "field_disabled": "#c9b79c"}.get(name, "#2a180c" if name in ("board", "board_hover", "board_pressed") else "#f4ead6")
+    l, o, r, u = TEILE[name][2:] or (44, 20, 44, 34); schrift = {"board_disabled": "#d2c5b2", "field_disabled": "#c9b79c"}.get(name, "#2a180c" if name in ("board", "board_hover", "board_pressed", "key", "warning_gold") else "#f4ead6")
     hell = lambda c: to_linear(c) @ (0.2126, 0.7152, 0.0722) + 0.05; a, b = hell(np.array(rgb(schrift))), hell(np.asarray(bild)[o * 3:-u * 3, l * 3:-r * 3, :3] / 255); return float((np.maximum(a, b) / np.minimum(a, b)).min())
 
 
@@ -333,7 +462,7 @@ def malen(ordner, namen=()):
     for name in namen or [*MALER, *ZEICHEN]:
         if name in ZEICHEN: bild = ZEICHEN[name]()
         else: b = Blatt(name); MALER[name](b); bild = b.strecken().bild()
-        if name.startswith(("frame", "head", "board", "field", "banner")): k = kontrast(name, bild); assert k >= 4.5, f"{name}: Schrift nur {k:.1f} : 1"; print(f"Schrift {k:.1f} : 1", end="  ")
+        if name.startswith(("frame", "head", "board", "field", "banner", "panel", "key", "warning")): k = kontrast(name, bild); assert k >= 4.5, f"{name}: Schrift nur {k:.1f} : 1"; print(f"Schrift {k:.1f} : 1", end="  ")
         bild.save(os.path.join(ordner, name + ".png"), optimize=True); print(name)
         if name == "thumb": bild.transpose(Image.Transpose.TRANSPOSE).save(os.path.join(ordner, "thumb_wide.png"), optimize=True)  # für waagerechte Rollbalken, Licht von oben
 

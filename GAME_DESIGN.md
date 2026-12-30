@@ -19,7 +19,9 @@ Alle Tasten hier sind Vorgaben. Der Spieler kann sie umlegen (siehe 6f).
   man auch von hier aus, bezahlt wird wie beim Bauen erst aus dem Dorf-Vorrat, dann aus dem Inventar. Was die Figur in die Hand nehmen muss
   (Rohstoffe herausnehmen, herstellen, verzaubern, umwandeln), geht nur vor Ort, und das steht dann im Fenster. Es soll im Kampf nicht stören:
   Wer vor dem Haus steht, geht beim Klick vor, Ziehen öffnet nie ein Fenster, und ein Klick daneben schließt es und gilt gleich.
-  Solange es offen ist, ist die Gebäude-Leiste weg.
+  Solange es offen ist, ist das Bau-Brett weg.
+  Die Gebäude stehen unten auf einem Brett mit vier Reitern: Wohnen und Lager, Werkstätten, Wissen und Magie, Wehr. Ein Reiter erscheint mit seinem
+  ersten baubaren Gebäude. Name und Preis stehen auf der Kachel, was fehlt, ist an drei Dingen zu sehen: blasses Bild, orange Zahl, Satz beim Daraufzeigen.
   Ganz unten im Fenster bricht man einen Bau ab (ein Klick, alles kommt zurück) oder reißt ein fertiges Haus ab: Nach einer Rückfrage kommt
   die Hälfte zurück, je Rohstoff abgerundet, auch bei einem beschädigten (`"demolish_share"` in `data/work.json`). Beides geht in den
   Dorf-Vorrat und zählt nicht als gesammelt, bringt also keine Forschungspunkte. Stehen bleiben das letzte fertige Lager, sonst wäre das
@@ -361,7 +363,7 @@ Teilen.
   aus der Liste, steht auch das da. Die erste Sekunde sind die Knöpfe grau, damit kein Klick aus dem Kampf antwortet. Kommt während der Frage
   noch ein neuerer Stand auf den Platz, fragt das Spiel mit den neuen Angaben noch einmal. Der überschriebene Stand bleibt liegen: als voriger, wenn er
   aus demselben Spiel ist, sonst als voriges Spiel. Das automatische Speichern fragt wegen desselben Stands nur einmal.
-- **Solange nicht gespeichert wird** (abgelehnt oder fehlgeschlagen), steht oben links: „Wird gerade nicht gespeichert! Zum Speichern: Esc, dann
+- **Solange nicht gespeichert wird** (abgelehnt oder fehlgeschlagen), steht oben links in der Dorf-Tafel: „Wird gerade nicht gespeichert! Zum Speichern: Esc, dann
   „Speichern““. Lässt sich eine Datei nicht umbenennen, meldet das Spiel „Speichern fehlgeschlagen!“, und die älteren Stände bleiben, wie sie waren.
 - **Fehler hinterlassen eine Spur:** Die Versionsnummer, z. B. „Version 0.1 vom 24.12.2026 (9de1bfc)“, steht auf dem Startbildschirm unten rechts,
   unten im Menü (Esc) und in jedem Spielstand. Jeder Start schreibt einen Bericht auf den PC: Version, Windows, Grafikkarte, dann mit Uhrzeit die
@@ -457,7 +459,7 @@ Weiterspielen einmal nach und beginnen bei Stufe 1.
 - **Klassenbaum (Taste K):** je Klasse drei Fähigkeiten und sieben Verbesserungen auf den Stufen 1, 4 und 6. Q ist von Anfang an
   gelernt; für die übrigen neun Felder gibt es nur sieben Punkte, man muss sich also entscheiden.
 - **Umlernen:** „Punkte neu verteilen“ unter dem Klassenbaum gibt alle Punkte zurück, kostet aber Holz und Stein je gelerntem Feld.
-- **Energie und Wartezeit:** Fähigkeiten kosten Energie (blaue Leiste unter dem Leben, lädt von selbst nach) und brauchen danach
+- **Energie und Wartezeit:** Fähigkeiten kosten Energie (blauer Balken neben dem Leben, lädt von selbst nach) und brauchen danach
   eine Pause. Fähigkeiten gehen nicht in der Kartenansicht und nicht im Bau-Modus.
 - **Bogen und Pfeile** kann jede Klasse herstellen (Bogen nach der Forschung Steinwerkzeug, Pfeile sofort).
 - **Kein Freund-Beschuss:** Fähigkeiten treffen nur Gegner und deren Gebäude; heilen und stärken nur die eigenen Leute.
@@ -613,7 +615,7 @@ Es soll sich lohnen, das eigene Dorf auch einmal zu verlassen. Zur festen Minute
 Alle Werte stehen in `data/world.json` unter `"finds"`, ein neuer Fund ist nur ein weiterer Eintrag.
 
 - **So merkt man es:** Eine dunkle Rauchsäule steigt gut 40 Blöcke hoch auf, höher als Bäume und Hügel, nachts von der Glut beleuchtet. Dazu ein leiser Ton, eine
-  Meldung und oben links eine Zeile: „Verlassenes Lager: 72 Blöcke, links“. Die Zeile bleibt, bis die Kiste offen ist. Bei mehreren zeigt sie den nächsten.
+  Meldung und auf dem Kompass eine Kiste mit der Entfernung. Sie bleibt, bis die Kiste offen ist. Bei mehreren zeigt sie die nächste.
 - **Dort steht** ein Zelt mit Feuerstelle und Kiste. Wer davorsteht und die Kiste ansieht, öffnet sie mit `E`: Der Deckel klappt auf, der Rauch verweht, und
   was darin war, liegt sofort im Vorrat des Dorfs. Jede Kiste gibt genau einmal etwas. Das Lager bleibt stehen, abreißen kann man es nicht.
 - **Beute zählt nicht als gesammelt:** Für Bronze aus der Kiste gibt es also keine Forschungspunkte und kein Ziel „Erste Bronze“. Das erste Öffnen selbst
@@ -685,7 +687,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - Nur im Modus „Schnell“ sind es immer die Eberleute (`"nation"` in `data/modes.json`): Er endet nach einer Viertelstunde, und so früh greift von den dreien nur
   dieses Volk an.
 - 90 Sekunden nach Beginn stellt es sich einmal vor (`"hello"`), für zehn Sekunden und nie neben einer anderen großen Meldung. Nach dem Laden nur, wenn davor gespeichert wurde.
-  Sein Name steht oben links bei der Entfernung und in den Meldungen zum Großen Portal. Überall sonst heißt es „der Gegner“, das passt für alle.
+  Sein Name steht auf dem Kompass, wenn man zu ihm hinsieht, und in den Meldungen zum Großen Portal. Überall sonst heißt es „der Gegner“, das passt für alle.
 - Die Regeln sind für alle gleich, und geschenkt bekommt keines etwas. Anders sind nur Farbe, Plan und die Angriffe:
 
 | | Eberleute | Falkenleute | Köhlerleute |
@@ -823,7 +825,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - Der Spieler hat eine Figur, die nach einer Niederlage wieder am Lager steht. Jetzt hat auch der Gegner so jemanden: den Anführer mit
   der goldenen Krone. 30 Sekunden nach einer Niederlage (`return_seconds` bei `leader` in `data/ai.json`) steht er wieder da, angekündigt
   von drei Trommelschlägen, solange noch ein Lager steht. Fällt das letzte Lager oder ist die Partie gewonnen, verschwindet er; sonst liefe
-  er der Figur bis nach Hause nach. „Anführer besiegt“ steht oben links nur, wenn ihn wirklich schon einmal jemand besiegt hat. Er braucht wie die Figur keinen Platz im Dorf.
+  er der Figur bis nach Hause nach. „Anführer besiegt“ steht auf dem Kompass bei seinem Dorf nur, wenn ihn wirklich schon einmal jemand besiegt hat. Er braucht wie die Figur keinen Platz im Dorf.
 - Er wirft Speere, 5 Blöcke weit: Mit bloßer Faust wäre jeder vor ihm sicher, der auf das Dach oder auf drei Blöcke Erde steigt.
   150 Leben, 6 Schaden alle 1,2 Sekunden, auf jeder Stufe gleich (`leader` in `data/units.json`).
 - Wände halten seinen Speer nicht auf, und wie hoch oder tief das Ziel ist, zählt nicht, nur die Entfernung am Boden. Sonst wäre man neben

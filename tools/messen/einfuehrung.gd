@@ -201,9 +201,11 @@ class Driver extends "res://_schau/helfer.gd":
 		if p._window != null: await _tippe(_taste("release_mouse"))
 		if not p._map_view.active: await _tippe(_taste("map_view"))
 
-	## Klickt unten auf das Gebäude und dann auf den ersten Fleck, an dem der Kasten grün ist, von der Bildmitte nach außen.
+	## Klickt unten auf den Reiter und das Gebäude und dann auf den ersten Fleck, an dem der Kasten grün ist, von der Bildmitte nach außen.
 	func _baue_auf_der_karte(gebaeude: String) -> bool:
 		await _zur_karte(); await _warte(1.0)
+		for data: Dictionary in w._buildings_data.values():
+			if data["name"] == gebaeude: await _knopf(data["group"])  # der einzige Reiter ist nicht zu sehen
 		if not await _knopf(gebaeude): print("* Kein Knopf für ", gebaeude); return false
 		var mitte: Vector2 = get_viewport().get_visible_rect().size / 2.0
 		for r: int in range(0, 7):
@@ -318,8 +320,12 @@ class Driver extends "res://_schau/helfer.gd":
 		for b: Building in w._village.buildings:
 			if b.building_id != "barracks" or not b.is_finished(): continue
 			var haus: AABB = b.get_aim_aabb()
-			await _klicke(get_viewport().get_camera_3d().unproject_position(haus.get_center() + Vector3.UP * haus.size.y * 0.4))
-			if p._window != hud.train_window: print("* Die Kaserne ging nicht auf"); continue
+			var dach: Vector2 = get_viewport().get_camera_3d().unproject_position(haus.get_center() + Vector3.UP * haus.size.y * 0.4)
+			if not get_viewport().get_visible_rect().has_point(dach) or hud._build_board.get_global_rect().has_point(dach):  # nicht zu sehen: Er schiebt die Karte hin
+				p._map_view.global_position = Vector3(haus.get_center().x, p._map_view.global_position.y, haus.get_center().z); await _warte(2.0)
+				dach = get_viewport().get_camera_3d().unproject_position(haus.get_center() + Vector3.UP * haus.size.y * 0.4)
+			await _klicke(dach)
+			if p._window != hud.train_window: print("* Die Kaserne ging nicht auf: geklickt bei %s auf %s" % [dach, get_viewport().gui_get_hovered_control()]); continue
 			await _klicke(_mitte(hud.train_window.get_button("clubman")))
 		await _warte(1.0)
 

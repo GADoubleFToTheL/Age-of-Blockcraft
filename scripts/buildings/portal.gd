@@ -3,7 +3,7 @@ extends Node3D
 ## Das Große Portal ("portal" in buildings.json) hängt an seinem Gebäude. Einschalten kann man es einmal, danach muss das Gebäude "seconds"
 ## lang stehen bleiben (held). Die Uhr läuft nur, solange die Welt läuft, im Esc-Menü also nicht. Hier steht auch, was man davon sieht: der
 ## Wirbel im Ring, die Lichtsäule darüber und das Licht am Boden.
-## Was darauf folgt (Meldungen, Töne, Sieg, Niederlage), steht in world.gd, die Zeile mit der Uhr in hud.gd.
+## Was darauf folgt (Meldungen, Töne, Sieg, Niederlage), steht in world.gd, das Tuch mit der Uhr in hud.gd.
 
 signal started
 signal held
@@ -75,7 +75,7 @@ static func clock(seconds: float) -> String:
 	return "%d:%02d" % [floori(whole / 60.0), whole % 60]
 
 
-## So weit sind die letzten Sekunden schon: 0 = davor, 1 = gleich geschafft. Die Zahl oben links wächst danach.
+## So weit sind die letzten Sekunden schon: 0 = davor, 1 = gleich geschafft. Die Uhr auf dem Tuch wächst danach.
 static func close(seconds: float) -> float:
 	return clampf(1.0 - seconds / LAST, 0.0, 1.0)
 

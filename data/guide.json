@@ -32,7 +32,7 @@
 		},
 		{
 			"name": "Werkbank bauen",
-			"text": "[{release_mouse}] schließt jedes Fenster. Öffne mit [{map_view}] die Karte, klick unten auf Werkbank, dann auf freien Boden. Deine Leute bauen sie.",
+			"text": "[{release_mouse}] schließt jedes Fenster. Öffne mit [{map_view}] die Karte, klick unten auf Werkstätten, dann auf Werkbank und auf freien Boden. Deine Leute bauen sie.",
 			"trigger": {"type": "building", "id": "workbench"}
 		},
 		{
@@ -43,7 +43,7 @@
 		},
 		{
 			"name": "Denkerhütte bauen",
-			"text": "Sie bringt Forschungspunkte. Bau sie auf der Karte. Stein liegt unter der Erde: Nimm mit [{hotbar_next}] die Spitzhacke und grab.",
+			"text": "Sie bringt Forschungspunkte. Bau sie auf der Karte unter Wissen und Magie. Stein liegt unter der Erde: Nimm mit [{hotbar_next}] die Spitzhacke und grab.",
 			"trigger": {"type": "building", "id": "study"}
 		},
 		{
@@ -53,7 +53,7 @@
 		},
 		{
 			"name": "Kaserne bauen",
-			"text": "Auch auf der Karte [{map_view}]. Hier bildest du Soldaten aus. Irgendwann greift der Gegner an.",
+			"text": "Auf der Karte [{map_view}] steht sie unter Wehr. Hier bildest du Soldaten aus. Irgendwann greift der Gegner an.",
 			"trigger": {"type": "building", "id": "barracks"},
 			"enemy": true
 		},
@@ -66,7 +66,7 @@
 		},
 		{
 			"name": "Hütte bauen",
-			"text": "Auch auf der Karte [{map_view}]. Sie schafft Platz für weitere Leute.",
+			"text": "Auf der Karte [{map_view}] steht sie unter Wohnen und Lager. Sie schafft Platz für weitere Leute.",
 			"trigger": {"type": "building", "id": "hut"}
 		}
 	]

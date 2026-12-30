@@ -4,7 +4,7 @@ extends VBoxContainer
 ## Klicks gehen hindurch. Hinter Menü, Spielende und jedem Fenster, das ihn berühren würde, ist er weg, nach dem letzten Schritt für immer.
 
 const AREA := Vector2(236, 260)  ## so groß wird er höchstens (test_guide); reicht ein Fenster hinein, ist er weg
-const TOP: float = 40.0  ## darüber steht die Warnung vor einem Angriff
+const TOP: float = 12.0
 const MARGIN: float = 12.0
 const FADE: float = 0.4
 const GROUP: StringName = &"guide_card"  ## so findet ihn WindowFrame und rückt zur Seite
@@ -19,7 +19,7 @@ var _update_in: float = 0.0  ## Sekunden, bis neu gerechnet wird
 var _panel := PanelContainer.new()  ## so hoch wie sein Text; der Behälter darum würde nur wachsen
 var _number := Label.new()
 var _name := Label.new()
-var _text := Label.new()
+var _text := KeyText.new()
 var _status := Label.new()
 
 
@@ -33,7 +33,7 @@ func setup(guide: Guide, village: Village, inventory: Inventory) -> void:
 	offset_left = -MARGIN - AREA.x
 	offset_right = -MARGIN
 	offset_top = TOP
-	_panel.theme_type_variation = &"TooltipPanel"
+	_panel.theme_type_variation = &"HudBoard"
 	add_child(_panel)
 	var box := VBoxContainer.new()
 	_panel.add_child(box)
@@ -45,10 +45,13 @@ func setup(guide: Guide, village: Village, inventory: Inventory) -> void:
 	for label: Label in [title, _number]:
 		label.theme_type_variation = &"QuietLabel"
 		head.add_child(label)
+	_name.theme_type_variation = &"ColumnLabel"
 	_name.add_theme_color_override("font_color", WindowFrame.GOLD)
-	for label: Label in [_name, _text, _status]:
+	_text.max_width = AREA.x - WindowFrame.look().get_stylebox(&"panel", &"HudBoard").get_minimum_size().x
+	for part: Control in [_name, _text, _status]:
+		box.add_child(part)
+	for label: Label in [_name, _status]:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		box.add_child(label)
 	for part: Control in [self, _panel, box, head]:  # Schrift lässt Klicks von selbst durch
 		part.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for source: Signal in [village.changed, inventory.changed, village.research.changed]:
@@ -108,10 +111,12 @@ func _write() -> void:
 	var ended: bool = _shown == _guide.steps.size()
 	_number.text = "" if ended else "%d/%d" % [_shown + 1, _guide.steps.size()]
 	_name.text = _guide.line(_shown, "name")
-	_text.text = String(_guide.data["done"]) if _praising else _guide.line(_shown, "text")
-	_text.add_theme_color_override("font_color", WindowFrame.DONE if _praising else WindowFrame.TEXT)
+	_text.ink = WindowFrame.DONE if _praising else WindowFrame.TEXT
+	_text.say(String(_guide.data["done"]) if _praising else _guide.line(_shown, "text"))
 	_status.text = "" if _praising or ended else _guide.status()
-	_status.add_theme_color_override("font_color", WindowFrame.DONE if _status.text == _guide.data["ready"] else WindowFrame.MISSING)
+	var is_note: bool = not ended and _status.text == _guide.steps[_shown].get("status", "")  # sagt nur, wie es geht: Nichts fehlt
+	_status.add_theme_color_override("font_color",
+		WindowFrame.DONE if _status.text == _guide.data["ready"] else WindowFrame.QUIET if is_note else WindowFrame.MISSING)
 	_status.visible = not _status.text.is_empty()
 
 

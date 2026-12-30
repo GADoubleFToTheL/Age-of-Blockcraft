@@ -327,3 +327,17 @@ Es sind Werkzeuge, keine Deko: Die Mitte bleibt ruhig, der Text darauf hat minde
 - **Zeichen** kommen aus dem Studio der Gegenstände (`STIL_BILDER.md`), aber mit doppelt so dickem Umriss: Man sieht sie in 14 bis 36 Punkten.
 - **Häufige Fehler:** weiche Flecken auf dem Tuch (sieht aus wie Tarnmuster, lange ruhige Bahnen nehmen) · Schatten auf Blau mit der Farbtreppe für Holz (leuchtet, `ton()` rechnet Blau anders) ·
   Strähnen eines Seilendes aus einem einzigen Punkt (wird ein Fischschwanz) · Grate im Herz (wird ein Edelstein).
+
+**Beim Spielen auf dem Bild** liegt der kleine Bruder dieser Fenster: dieselben Stoffe, aber dünner und leiser, am Rand, damit die Welt der Star bleibt. Nichts steht nackt auf der Welt.
+
+| Teil | Farbe | Merkmal |
+|---|---|---|
+| Tafel (`panel`) | `#2b1f17`, Deckung 90 % | dünne Stangen, an jeder Ecke zwei Windungen Seil. Dorf-Tafel, Bild der Klasse, Gürtel, Fähigkeiten, Bau-Brett, „Nächster Schritt“ |
+| Gürtel | drei Tafeln, dazwischen `tie` | dreimal drei Fächer, mit Seil zusammengebunden: das eine Merkmal, an dem man die Anzeige erkennt |
+| Streifen (`band`) | `#17100b`, Deckung 76 % | ein Strich mit dem breiten Pinsel, die Enden laufen aus. Für alles, was nur kurz dasteht, und für den Kompass |
+| Tuch (`warning`, `warning_gold`) | `#a42e27` oder `#dba63a` | an einer Stange unter dem Kompass, Saum hell. Rot = Gefahr, golden = etwas Gutes. Eines unter dem anderen, das Dringendste zuerst |
+| Kappe (`key`) | `#dcb780`, Kante `#7f4f2d` | jede Taste in jedem Text. Maustasten sind eine Maus, die gemeinte Taste leuchtet orange |
+
+- **Maße in Punkten (1280 × 720):** Rand zum Bildschirm 12, alles im Raster von 4. Schrift: Titel 20 bis 23, Zahlen und Meldungen 17, Balken und Namen 14, klein 13, kleiner nichts.
+- **Eins leuchtet je Gruppe:** im Gürtel das gewählte Fach (größer, Tuch mit Naht), auf dem Kompass der Keil aus Messing, unter dem Kompass das Tuch. Leuchtet alles, leuchtet nichts.
+- **Nichts nur durch Farbe:** Leben hat ein Herz, Energie einen Blitz, Fehlendes ein blasses Bild und einen Satz, ein besiegter Anführer den Haken.

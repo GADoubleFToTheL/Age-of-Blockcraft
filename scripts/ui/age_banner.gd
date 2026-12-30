@@ -8,7 +8,7 @@ signal gone
 
 const CLOTH: Texture2D = preload("res://assets/ui/banner.png")  ## gleich beim Start geladen: Erst beim Klick kostete es rund 50 ms
 const AREA := Vector2(560, 200)
-const TOP: float = 104.0  ## endet bei 304, das Fadenkreuz bleibt frei
+const TOP: float = 108.0  ## unter Kompass und Warnung; endet bei 308, das Fadenkreuz bleibt frei
 const TEXT := Rect2(40, 20, 480, 148)  ## zwischen Rundholz und Saum; breiter darf eine Zeile samt Bild nicht sein (test_data)
 const PICTURE: float = 24.0
 const UNROLL: float = 0.45

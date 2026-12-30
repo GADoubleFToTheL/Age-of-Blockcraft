@@ -23,16 +23,17 @@ func before_test() -> void:
 		assert_bool(items.has(item_id)).is_true()
 		village.stock[item_id] = 230
 	_hud.show_village(village)
-	_hud._hero_label.text = "Baumeister · Stufe 7 · Erfahrung 3888/4000 · 2 Punkte frei (K)"
-	_hud._hero_label.show()
+	for cloth: WarningCloth in _hud._cloths.get_children():  # mehr hängt nie unter dem Kompass
+		cloth.say("Portal", "4:12")
+		cloth.visible = cloth != _hud._level_cloth
 
 
 func after_test() -> void:
 	Pseudo.speak("de")
 
 
-## Aufgerollt liegt es zwischen Vorrat und Fadenkreuz und lässt den Kasten „Nächster Schritt“ frei. Alles darauf liegt auf dem Tuch, und nichts
-## von oben links läuft dahinter.
+## Aufgerollt liegt es zwischen Kompass und Fadenkreuz und lässt den Kasten „Nächster Schritt“ frei. Alles darauf liegt auf dem Tuch. Was von der
+## Anzeige dahinter läge, ist so lange weg; Kompass und Warnung bleiben zu sehen, bei der üblichen Größe auch die Dorf-Tafel.
 func test_the_banner_leaves_crosshair_and_card_free(language: String, _test_parameters := [["de"], ["en"]]) -> void:
 	Pseudo.speak(language)
 	before_test()
@@ -50,10 +51,11 @@ func test_the_banner_leaves_crosshair_and_card_free(language: String, _test_para
 			assert_vector(area.size).is_equal_approx(AgeBanner.AREA, Vector2.ONE)
 			assert_bool(area.intersects((_hud.get_node("Crosshair/Plus") as Control).get_global_rect())).is_false()
 			assert_float(area.end.x).is_less(size.x - GuideCard.MARGIN - GuideCard.AREA.x)
-			for line: Label in _hud.get_node("TopLeft").find_children("*", "Label", true, false):
-				if line.is_visible_in_tree() and line.modulate.a > 0.0:
-					assert_bool(area.intersects(Rect2(line.global_position, line.get_minimum_size()))).override_failure_message(
-						"„%s“ läuft hinter das Banner (%s)" % [line.text, size]).is_false()
+			for part: Control in _hud._parts() + [_hud._raid_cloth]:
+				assert_bool(part.visibility_layer > 0 and area.intersects(part.get_global_rect())).override_failure_message(
+					"%s läuft hinter das Banner (%s)" % [part, size]).is_false()
+			assert_array([_hud._compass.visibility_layer, _hud._raid_cloth.visibility_layer, _hud._village_panel.visibility_layer]) \
+				.is_equal([1, 1, 0 if size == SMALLEST else 1])
 			var free := Rect2(area.position + AgeBanner.TEXT.position, AgeBanner.TEXT.size)
 			for part: Control in banner.find_children("*", "Label", true, false) + banner.find_children("*", "HBoxContainer", true, false):
 				assert_bool(free.encloses(part.get_global_rect())).override_failure_message(
@@ -75,9 +77,9 @@ func test_the_banner_stands_still_with_the_game() -> void:
 	assert_bool(_hud._banner.has_method("close")).is_false()
 
 
-## Ein Aufstieg bringt oft eine Stufe mit, noch bevor das Banner da ist. Ihre Zeile samt Ton kommt erst, wenn es weg ist.
-func test_the_level_line_waits_for_the_banner() -> void:
-	var line: Label = _hud._level_label
+## Ein Aufstieg bringt oft eine Stufe mit, noch bevor das Banner da ist. Ihr Tuch samt Ton kommt erst, wenn es weg ist.
+func test_the_level_cloth_waits_for_the_banner() -> void:
+	var line: WarningCloth = _hud._level_cloth
 	_hud._show_level_up.call_deferred(2)  # wie hero.level_up verbunden ist
 	_hud.show_age(_ages["bronze_age"])
 	await get_tree().process_frame
@@ -90,7 +92,6 @@ func test_the_level_line_waits_for_the_banner() -> void:
 	assert_bool(line.visible).is_true()
 	assert_str(line.text).starts_with("Stufe 3 erreicht!")
 	assert_object(_hud._banner).is_null()
-	assert_float(_hud._hero_label.modulate.a).is_equal(1.0)
 	await get_tree().process_frame
 	assert_bool(is_instance_valid(banner)).is_false()
 	_hud._show_level_up(4)  # ohne Banner wie immer
