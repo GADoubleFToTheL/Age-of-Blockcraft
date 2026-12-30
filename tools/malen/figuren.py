@@ -124,6 +124,31 @@ def traeger(g, teil, leder):
         g.form(niete((0.172 * s, 0.985, 0.312), radius=0.024), GOLDEN)
 
 
+def behang(g, ringe, stoff, seed=0, zahl=13, falte=0.012, rund=0.05):
+    """Schürze: ein Stück vom Gürtel bis zum Saum, am Oberkörper fest, hängt frei vor den Beinen. Halb auf den Rumpf und halb auf die Beine gemalt, brach der Stoff an der Hüfte. rund: so viel höher hängen die Ecken. Ergibt (Teil, Höhe des Saums über x)."""
+    y, b = ringe[0][:2]; k = rohrform(ringe, kappe=0.006, weich=0.03); bogen = lambda x: rund * np.clip(np.abs(x) / b, 0, 1.1) ** 3; hebt = lambda p, w: p + np.stack([0 * p[..., 0], w * bogen(p[..., 0]) * np.clip(1 - (p[..., 1] - y) / 0.2, 0, 1), 0 * p[..., 0]], -1).astype(p.dtype)
+    u = uneven(k, auf(k, falten(k.halb, ringe[-1][0] + 0.05, y - 0.25, zahl, 0.045, 0.04, seed, 1.0)), falte); g.huelle(ringe, ecke=0, grat=True, oben=False, biegen=lambda p: hebt(p, 1)); return g.form(lambda p: u(hebt(p, -1)), stoff), lambda x: y + bogen(np.asarray(x))
+
+
+def schuerze(g, leder, saum_, breit, gurt_=0.37, seed=0):
+    """Lederschürze unter dem Gürtel, rundum gesteppt. Der Latz darüber ist auf den Rumpf gemalt."""
+    vorher = len(g.teile); q, kante = behang(g, [(saum_, breit + 0.010, 0.020, 0.010, 0, 0.388), (0.05, breit + 0.006, 0.020, 0.010, 0, 0.369), (0.21, breit, 0.019, 0.010, 0, 0.338), (gurt_, breit - 0.004, 0.014, 0.010, 0, 0.297)], leder, seed, 4, 0.006, 0.04)
+    x = np.linspace(0.024 - breit, breit - 0.024, 9); g.form(naht(q, [np.concatenate([[(0.024 - breit, 0.30)], np.stack([x, kante(x) + 0.036], 1), [(breit - 0.024, 0.30)]])]), FADEN); g.huellen[-1].nur = g.teile[vorher:]
+
+
+def rockschoss(g, stoff, rand, oben, unten, offen, seed=0):
+    """Langer Schoß eines Rocks: ein Stück vom Gürtel bis zum Saum, am Oberkörper fest und um ihn herum, vorn keilförmig offen (offen = halbe Breite oben und unten), die Kante in der Farbe rand."""
+    h, m = (oben - unten) / 2, (oben + unten) / 2; l = np.array([(sum(offen) / 2, m, 0.342), (0.24, m, 0.345), (0.345, m, 0.336), (0.424, m, 0.255), (0.436, m, 0.12), (0.436, m, -0.10), (0.424, m, -0.245), (0.345, m, -0.334), (0.18, m, -0.350), (0.0, m, -0.352)])
+    l = np.concatenate([l, l[-2::-1] * [-1, 1, 1]]); n = len(l); l = np.array(curve([tuple(z) for z in l], False, 5)); b = Bahn(l, (0, 1, 0)); weg = np.concatenate([[0], np.cumsum(np.sqrt((np.diff(l, axis=0) ** 2).sum(1)))]); lang = weg[-1]; dick = 0.015; t_ = np.linspace(0, 1, n)
+    absteht = np.array([0.040, 0.040, 0.038, 0.030, 0.026, 0.026, 0.032, 0.040, 0.044, 0.044, 0.044, 0.040, 0.032, 0.026, 0.026, 0.030, 0.038, 0.040, 0.040])
+    keil = (offen[1] - offen[0]) / 2 / lang; enden = lambda t: np.clip(1 - t * lang / 0.10, 0, 1) - np.clip(1 - (1 - t) * lang / 0.10, 0, 1); wellen = lambda t: 0.014 * np.sin(t * 6.283 * 5 + seed)
+    def biegen(p, k=1):  # unten steht er ab, die vordere Kante läuft schräg, der Saum schwingt
+        x, t, y = p[..., 0], p[..., 1], p[..., 2]; u = np.clip(-y / h, -1, 1.1); return np.stack([x + k * np.interp(t, t_, absteht) * u, t + k * keil * u * enden(t), y - k * wellen(t) * np.clip(u, 0, 1)], -1).astype(np.asarray(p).dtype)
+    lage = merken(lambda p: biegen(np.stack(b.zurueck(p), -1).astype(F), -1)); a = falten(lang / 2, h, -h * 1.3, 17, 0.050, 0.05, seed, 1.0)
+    def koerper(p): x, t, y = lage(p).T; s = (t - 0.5) * lang; d = np.stack([np.abs(x) - dick, np.abs(s) - lang / 2, np.abs(y) - h], -1); return (np.sqrt((np.maximum(d, 0) ** 2).sum(-1)) + np.minimum(d.max(-1), 0) - 0.014 * a(s, y) * (np.abs(s) < lang / 2 - 0.02)) * 0.85
+    t = g.form(koerper, stoff); g.form(lambda p: np.maximum(t(p) - 0.006, np.minimum(np.minimum(lage(p)[:, 1], 1 - lage(p)[:, 1]) * lang - 0.050, lage(p)[:, 0] + 0.004)), rand); g.huelle([(i / (n - 1), dick, h, 0.004) for i in range(n)], ecke=0, biegen=lambda p: b(biegen(p))); return t
+
+
 def gurt(teil, y, breit=0.085, dick=0.022, leder=GURT, schnalle_=GOLDEN, x=0.0, vorn=0.30):
     """Gürtel mit Schnalle. vorn = Tiefe des Teils dort, wo die Schnalle sitzt."""
     paare = [(strap(teil, (0, y, 0), (0, 1, 0), breit, dick, 0.008), leder)]
@@ -211,11 +236,11 @@ def saum(zahl, tief, unten, hoehe, seed, mitte=-0.09):
     return f
 
 
-def rock(g, *ringe, tief=0.024, seed=0):
+def rock(g, *ringe, tief=0.024, seed=0, saum=SAUM):
     """Hülle des Oberkörpers mit SAUM. Seine Unterkante schwingt ungleich auf und ab: Eine gerade Kante sah aus wie ein Kasten auf zwei Klötzen."""
     a, b = np.random.default_rng(seed + 40).random(2) * 6.3
     def schwung(p): w = np.arctan2(p[..., 0], p[..., 2]); k = np.clip((0.19 - p[..., 1]) / 0.14, 0, 1); return p - np.stack([0 * w, k * tief * (0.6 * np.sin(3 * w + a) + 0.5 * np.sin(5 * w + b)), 0 * w], -1)
-    return g.huelle(_schlank(_voll(SAUM + list(ringe))), grat=True, biegen=schwung)
+    return g.huelle(_schlank(_voll(saum + list(ringe))), grat=True, biegen=schwung)
 
 
 def rumpf(f, stoff, ringe=None, falte=0.013, gurt_y=0.42, seed=0, zahl=16):
@@ -427,13 +452,13 @@ def streifen(g, x, z, oben, lang, breit, stoff, kipp=0.0, vor=0.055, ende=None, 
     g.huelle(r, ecke=0, biegen=schraeg, oben=False, nur=eigen); return t
 
 
-def schaerpe(f, stoff=VOLK, x=-0.20, seed=6, ende=None, lang=0.50):
+def schaerpe(f, stoff=VOLK, x=-0.20, seed=6, ende=None, lang=0.50, vor=0.0):
     """Breite Stoffbinde um den Bauch mit Knoten und zwei herabhängenden Enden. Ergibt die Ringe der Hülle (kommen in die des Oberkörpers)."""
     g = f["torso"]; r = [(0.335, 0.402, 0.290, 0.08), (0.36, 0.420, 0.308, 0.09), (0.50, 0.416, 0.304, 0.09), (0.525, 0.398, 0.286, 0.08)]
     def m(h): a, b = stauch(h, 0.32, 0.54, 3.4, seed), falten(h, 0.33, 0.55, 15, 0.05, 0.12, seed, 0.9); return lambda s, y: 0.7 * a(s, y) + 0.3 * b(s, y)
     stueck(g, r, stoff, m, 0.014, huelle=False)
     stueck(g, [(0.36, 0.045, 0.028, 0.025, x, 0.312), (0.40, 0.070, 0.042, 0.035, x, 0.316), (0.47, 0.070, 0.042, 0.035, x, 0.316), (0.51, 0.045, 0.028, 0.025, x, 0.312)], stoff, lambda h: falten(h, 0.34, 0.54, 6, 0.02, 0.03, 2, 0.95), 0.008, 0.015)
-    a = np.sign(x); streifen(g, x + 0.035 * a, 0.322, 0.43, lang * 0.74, 0.066, stoff, 0.16 * a, 0.048, ende, seed + 1); streifen(g, x - 0.010 * a, 0.336, 0.43, lang, 0.078, stoff, -0.05 * a, 0.052, ende, seed + 2); return r
+    a = np.sign(x); streifen(g, x + 0.035 * a, 0.322, 0.43, lang * 0.74, 0.066, stoff, 0.16 * a, 0.048 + vor, ende, seed + 1); streifen(g, x - 0.010 * a, 0.336, 0.43, lang, 0.078, stoff, -0.05 * a, 0.052 + vor, ende, seed + 2); return r
 
 
 def armbinde(f, seite, stoff=VOLK, y=-0.36, dick=0.018):
@@ -565,8 +590,7 @@ def gatherer():
     f = neu()
     for seite, s in SEITEN.items():
         schuh = schuh_weich(f, seite); ringe, k = bein(f, seite, WOLLE, seed=4); g = f["leg-" + seite]
-        latz = auflage(k, rechteck(0.03 * s, -0.10, 0.20, 0.36, 0.05), 0.024); g.form(latz, SCHUERZE)
-        g.form(naht(grow(k, 0.024), [[(-0.13 * s, 0.05), (-0.13 * s, -0.40), (-0.10 * s, -0.425), (0.30 * s, -0.425)]], "vorn"), FADEN)
+        g.form(auflage(k, rechteck(-0.075 * s, -0.10, 0.12, 0.32, 0.03), 0.024), SCHUERZE)  # im Stehen verdeckt, siehe Heilerin
         bein_huelle(f, seite, schuh, ringe[1:2], [(-0.47, 0.172, 0.182, 0.06), (-0.465, 0.176, 0.195, 0.05, 0.004 * s, 0.012), (0.0, 0.184, 0.205, 0.05, 0, 0.010)])
         if seite == "left":
             ecken = [(-0.10, -0.585), (0.09, -0.575), (0.10, -0.475), (-0.08, -0.48)]; g.form(auflage(k, Flaeche(ecken), 0.012), WOLLE_GRAU)
@@ -574,10 +598,10 @@ def gatherer():
         a = arm(f, seite, LEIN, seed=2); f["arm-" + seite].huelle(a)
     # Oberkörper: Hemd, Schürze mit Trägern, Gürtel, Tasche
     g = f["torso"]; ringe, hemd = rumpf(f, LEIN, seed=3)
-    form = [(-0.20, 1.03), (0.20, 1.03), (0.235, 0.88), (0.30, 0.66), (0.33, 0.44), (0.345, -0.1), (-0.345, -0.1), (-0.33, 0.44), (-0.30, 0.66), (-0.235, 0.88)]
+    form = [(-0.20, 1.03), (0.20, 1.03), (0.235, 0.88), (0.30, 0.66), (0.33, 0.44), (0.333, 0.32), (-0.333, 0.32), (-0.33, 0.44), (-0.30, 0.66), (-0.235, 0.88)]
     latz = auflage(hemd, Flaeche(form), 0.024); g.form(latz, SCHUERZE)
-    g.form(naht(grow(hemd, 0.024), [[(-0.325, 0.40), (-0.325, 0.082), (0.325, 0.082), (0.325, 0.40)], [(0.305, 0.44), (0.275, 0.66), (0.21, 0.88), (0.175, 1.005), (-0.175, 1.005), (-0.21, 0.88), (-0.275, 0.66), (-0.305, 0.44)]], "vorn"), FADEN)
-    traeger(g, hemd, SCHUERZE)
+    g.form(naht(grow(hemd, 0.024), [[(0.305, 0.44), (0.275, 0.66), (0.21, 0.88), (0.175, 1.005), (-0.175, 1.005), (-0.21, 0.88), (-0.275, 0.66), (-0.305, 0.44)]], "vorn"), FADEN)
+    traeger(g, hemd, SCHUERZE); schuerze(g, SCHUERZE, -0.170, 0.334, seed=6)
     tasche = grow(hemd, 0.024)
     g.form(auflage(tasche, Flaeche(curve([(-0.15, 0.80), (0.15, 0.80), (0.16, 0.62), (0.11, 0.56), (-0.11, 0.56), (-0.16, 0.62)], steps=3)), 0.024), mit(SCHUERZE, labs=SCHUERZE.labs * [0.93, 1, 1]))
     g.form(auflage(tasche, rechteck(0, 0.785, 0.165, 0.030, 0.012), 0.034), SCHUERZE)
@@ -1124,8 +1148,7 @@ def pistoleer():
     f = neu(); riemen = werk(["#6a5a58", "#a89a8c", "#dcd0ba", "#f7efdd", "#fffdf4"], grain_by=0.06)
     for seite, s in SEITEN.items():
         g = f["leg-" + seite]; schuh = stiefel(f, seite, STIEFELLEDER, -0.38); hose, _ = bein(f, seite, LEIN, seed=42, bund=-0.38)
-        r2, t = schoss(f, seite, VOLK, -0.60, 0.028, seed=28, offen=0.20)
-        g.form(common(band(rohrform(r2), [((-0.19 + 0.20 * 0.35) * s, 0.05), ((-0.19 + 0.20) * s, -0.62)], 0.055, 0.012), lambda p: -0.592 - p[:, 1]), LEIN)
+        r2, t = schoss(f, seite, VOLK, -0.52, 0.004, seed=28, offen=0.20)  # im Stehen unter dem Rockschoß verdeckt, siehe Heilerin
         bein_huelle(f, seite, schuh[:5], [(-0.62, 0.172, 0.190, 0.08)], r2); a = arm(f, seite, VOLK, kurz=-0.76, rolle=False, seed=16); g = f["arm-" + seite]; m = 0.205 * s
         stulpe = [(-0.80, 0.176, 0.186, 0.08, m), (-0.785, 0.192, 0.202, 0.09, m), (-0.62, 0.198, 0.208, 0.09, m), (-0.605, 0.184, 0.194, 0.08, m)]
         stueck(g, stulpe, LEIN, lambda h: stauch(h, -0.82, -0.6, 1.4, 3), 0.007, huelle=False)
@@ -1140,7 +1163,9 @@ def pistoleer():
     g.formen(riemenband(t, [(0.34, 1.10), (0.0, 0.70), (-0.36, 0.34)], 0.085, riemen, 0.034, bis=1.05) + riemenband(t, [(-0.34, 1.10), (0.0, 0.70), (0.36, 0.34)], 0.085, riemen, 0.034, "hinten", bis=1.05))
     g.form(auflage(t, rechteck(0.02, 0.725, 0.058, 0.050, 0.012), 0.046), GOLDEN); g.formen(gurt(t, 0.36, 0.080, 0.026, STIEFELLEDER, vorn=0.292))
     beutel(g, (-0.32, 0.27, 0.17), STIEFELLEDER)
-    rock(g, (0.32, 0.410, 0.302, 0.09), (0.405, 0.406, 0.300, 0.09), (0.45, 0.392, 0.292, 0.08), *BRUST, seed=15)
+    rock(g, (0.32, 0.410, 0.302, 0.09), (0.405, 0.406, 0.300, 0.09), (0.45, 0.392, 0.292, 0.08), *BRUST, seed=15, saum=[(0.05, 0.408, 0.304, 0.11), (0.21, 0.406, 0.300, 0.10)])
+    g.form(auflage(t, rechteck(0, 0.12, 0.24, 0.20), 0.006), mit(LEIN, glow=0.40))  # zwischen den Schößen läge die helle Weste sonst in braunem Schatten
+    vorher = len(g.teile); rockschoss(g, VOLK, LEIN, 0.335, -0.31, (0.085, 0.215), 4); g.huellen[-1].nur = g.teile[vorher:]
     kragen = [(1.05, 0.300, 0.250, 0.12, 0, 0.03), (1.10, 0.330, 0.330, 0.13, 0, 0.02), (1.215, 0.345, 0.352, 0.14, 0, 0.010), (1.24, 0.325, 0.332, 0.13, 0, 0.010)]
     stueck(g, kragen, VOLK)
     tuch = rohrform([(0.985, 0.045, 0.012, 0.01, 0, 0.325), (1.03, 0.080, 0.024, 0.02, 0, 0.345), (1.10, 0.060, 0.034, 0.02, 0, 0.362), (1.21, 0.105, 0.040, 0.03, 0, 0.355)], kappe=0.01)
@@ -1179,16 +1204,15 @@ def rocketeer():
     f = neu()
     for seite, s in SEITEN.items():
         schuh = stiefel(f, seite, GURT, -0.56); ringe, k = bein(f, seite, mit(WOLLE_GRAU, labs=WOLLE_GRAU.labs * [0.86, 1, 1]), seed=64, bund=-0.56); g = f["leg-" + seite]
-        g.form(uneven(auflage(k, rechteck(0.05 * s, -0.10, 0.215, 0.32, 0.04), 0.026), lambda p: noise(p, 0.13, 2, seed=3), 0.006), STIEFELLEDER)
-        g.form(naht(grow(k, 0.026), [[(-0.13 * s, 0.05), (-0.13 * s, -0.385), (0.3 * s, -0.385)]], "vorn"), FADEN)
+        g.form(auflage(k, rechteck(-0.075 * s, -0.10, 0.12, 0.29, 0.03), 0.026), STIEFELLEDER)  # im Stehen verdeckt, siehe Heilerin
         bein_huelle(f, seite, schuh, [(-0.54, 0.170, 0.180, 0.06), (-0.425, 0.172, 0.182, 0.06), (-0.42, 0.176, 0.197, 0.05, 0.004 * s, 0.012), (0.0, 0.184, 0.207, 0.05, 0, 0.010)])
         a = arm(f, seite, VOLK, GURT, kurz=-0.44, rolle=False, seed=36); g = f["arm-" + seite]; m = 0.205 * s
         stulpe = [(-0.80, 0.150, 0.160, 0.07, m), (-0.60, 0.176, 0.186, 0.08, m), (-0.44, 0.200, 0.210, 0.09, m), (-0.40, 0.204, 0.214, 0.09, m), (-0.39, 0.188, 0.198, 0.08, m)]
         q = stueck(g, stulpe, GURT, lambda h: stauch(h, -0.82, -0.50, 2.4, 4 + s), 0.009, huelle=False); g.form(strap(q, (m, -0.425, 0), (0, 1, 0), 0.055, 0.012, 0.005), SCHUERZE)
         g.huelle(a[:4] + stulpe + a[-5:])
-    g = f["torso"]; _, t = rumpf(f, VOLK, seed=53); form = [(-0.215, 1.02), (0.215, 1.02), (0.25, 0.88), (0.325, 0.64), (0.350, -0.1), (-0.350, -0.1), (-0.325, 0.64), (-0.25, 0.88)]
+    g = f["torso"]; _, t = rumpf(f, VOLK, seed=53); form = [(-0.215, 1.02), (0.215, 1.02), (0.25, 0.88), (0.325, 0.64), (0.338, 0.32), (-0.338, 0.32), (-0.325, 0.64), (-0.25, 0.88)]
     g.form(auflage(t, Flaeche(form), 0.026), STIEFELLEDER)
-    g.form(naht(grow(t, 0.026), [[(0.322, 0.082), (0.295, 0.64), (0.222, 0.875), (0.185, 0.992), (-0.185, 0.992), (-0.222, 0.875), (-0.295, 0.64), (-0.322, 0.082), (0.322, 0.082)]]), FADEN)
+    g.form(naht(grow(t, 0.026), [[(0.306, 0.44), (0.295, 0.64), (0.222, 0.875), (0.185, 0.992), (-0.185, 0.992), (-0.222, 0.875), (-0.295, 0.64), (-0.306, 0.44)]]), FADEN); schuerze(g, STIEFELLEDER, -0.145, 0.340, seed=7)
     for s in (1, -1):
         g.formen(riemenband(t, [(0.18 * s, 0.98), (0.215 * s, 1.10), (0.25 * s, 1.25)], 0.090, GURT, 0.034)); g.form(schulterband(t, 0.25 * s, 0.090, 0.024), GURT)
         g.form(band(t, [(0.25 * s, 1.2), (0.25 * s, 0.86)], 0.090, 0.024, "hinten"), GURT); g.form(auflage(t, rechteck(0.183 * s, 0.965, 0.052, 0.040, 0.010), 0.046), GOLDEN)
@@ -1254,15 +1278,16 @@ def healer():
     """Heilerin: Blätterkranz mit Blüten im kastanienbraunen Haar, langer Zopf, grüne Robe mit heller Schürze und großem Blatt. Schärpe in der Volksfarbe."""
     f = neu(); teile = robe(f, GRUEN, "warm", mit(LEIN, labs=LEIN.labs * [0.97, 1, 1]), 15)
     for seite, s in SEITEN.items():
-        t = auflage(teile["leg-" + seite], Flaeche([(-0.30 * s, 0.05), (0.066 * s, 0.05), (0.115 * s, -0.66), (0.08 * s, -0.70), (-0.30 * s, -0.70)]), 0.016)
+        t = auflage(teile["leg-" + seite], Flaeche([(-0.30 * s, 0.05), (0.030 * s, 0.05), (0.055 * s, -0.58), (-0.30 * s, -0.58)]), 0.016)  # im Stehen verdeckt: Hebt sich beim Laufen der Schenkel durch die Schürze, trägt er denselben Stoff
         f["leg-" + seite].form(uneven(t, auf(rohrform([(-1.0, 0.23, 0.25, 0.08), (0.06, 0.19, 0.20, 0.08)]), falten(0.9, 0.05, -0.8, 11, 0.05, 0.03, 5 + s, 1.0)), 0.010), LEIN)
-        f["leg-" + seite].form(naht(grow(teile["leg-" + seite], 0.016), [[(-0.3 * s, -0.655), (0.092 * s, -0.655)]], dick=0.007), GRUEN)
-    g = f["torso"]; t = teile["torso"]; q = auflage(t, Flaeche([(-0.19, 1.22), (0.19, 1.22), (0.225, 0.80), (0.240, 0.36), (0.272, 0.05), (-0.272, 0.05), (-0.240, 0.36), (-0.225, 0.80)]), 0.012); g.form(q, LEIN)
+    g = f["torso"]; t = teile["torso"]; q = auflage(t, Flaeche([(-0.19, 1.22), (0.19, 1.22), (0.225, 0.80), (0.243, 0.33), (-0.243, 0.33), (-0.225, 0.80)]), 0.012); g.form(q, LEIN)
     u = grow(t, 0.012)
     blatt = curve([(0.0, 1.000), (0.075, 0.910), (0.088, 0.800), (0.050, 0.700), (0.0, 0.655), (-0.050, 0.700), (-0.088, 0.800), (-0.075, 0.910)], True, 4)
     g.form(rille(auflage(u, Flaeche(blatt), 0.016), [[(0, 0.985), (0, 0.64)]] + [[(0, y), (0.065 * k, y + 0.055)] for y in (0.70, 0.765, 0.83, 0.89) for k in (1, -1)], breit=0.011, tief=0.009), mit(GRUEN, labs=GRUEN.labs * [1.12, 1.1, 1.1]))
     g.form(tube([(0, 0.66, 0.300), (0.012, 0.60, 0.300)], 0.010), GRUEN)
-    rock(g, (0.335, 0.404, 0.300, 0.08), *schaerpe(f, x=-0.21, seed=18, lang=0.62), (0.525, 0.390, 0.296, 0.08), (0.90, 0.392, 0.294, 0.09), (1.08, 0.392, 0.288, 0.10), seed=13); borte(g, common(t, lambda p: np.minimum(0.262 - np.abs(p[:, 0]), p[:, 2])), 0.105, 0.050, LEIN)
+    rock(g, (0.335, 0.404, 0.300, 0.08), *schaerpe(f, x=-0.21, seed=18, lang=0.62, vor=0.040), (0.525, 0.390, 0.296, 0.08), (0.90, 0.392, 0.294, 0.09), (1.08, 0.392, 0.288, 0.10), seed=13); borte(g, common(t, lambda p: np.minimum(0.262 - np.abs(p[:, 0]), p[:, 2])), 0.105, 0.050, LEIN)
+    vorher = len(g.teile); q, kante = behang(g, [(-0.385, 0.302, 0.016, 0.008, 0, 0.388), (-0.12, 0.290, 0.016, 0.008, 0, 0.380), (0.05, 0.274, 0.016, 0.008, 0, 0.366), (0.21, 0.257, 0.015, 0.008, 0, 0.334), (0.37, 0.243, 0.013, 0.008, 0, 0.298)], LEIN, 5)
+    x = np.linspace(-0.268, 0.268, 9); g.form(naht(q, [np.concatenate([[(-0.246, 0.20)], np.stack([x, kante(x) + 0.048], 1), [(0.246, 0.20)]])], dick=0.008), GRUEN); g.huellen[-1].nur = g.teile[vorher:]
     beutel(g, (0.34, 0.33, 0.17), WILDLEDER)
     for x, h, w in ((0.0, 0.10, 0.02), (0.05, 0.13, -0.03), (-0.045, 0.085, 0.05)):
         g.form(rod((0.44, 0.42, 0.17 + x), (0.44 + w * 0.4, 0.42 + h, 0.17 + x + w), 0.020, 0.010), GRUEN)
@@ -1325,20 +1350,19 @@ def builder():
     f = neu(); leder = mit(OCKER, grain=flecken(0.35, 0.06), grain_by=0.16, edge=0.6, gloss=0.12)
     for seite, s in SEITEN.items():
         schuh = stiefel(f, seite, GURT, -0.62, schnur=True); ringe, k = bein(f, seite, WOLLE_GRAU, seed=94, bund=-0.62); g = f["leg-" + seite]
-        g.form(auflage(k, rechteck(0.03 * s, -0.09, 0.205, 0.30, 0.05), 0.026), leder)
-        g.form(naht(grow(k, 0.026), [[(-0.13 * s, 0.05), (-0.13 * s, -0.32), (-0.10 * s, -0.355), (0.30 * s, -0.355)]], "vorn"), FADEN)
+        g.form(auflage(k, rechteck(-0.075 * s, -0.09, 0.12, 0.29, 0.03), 0.026), leder)  # im Stehen verdeckt, siehe Heilerin
         knie = Flaeche([(-0.105, -0.60), (0.105, -0.60), (0.115, -0.42), (-0.115, -0.42)]); g.form(auflage(k, knie, 0.016), GURT)
         g.form(naht(grow(k, 0.016), [[(-0.088, -0.585), (0.088, -0.585), (0.096, -0.435), (-0.096, -0.435), (-0.088, -0.585)]], dick=0.005), FADEN)
         bein_huelle(f, seite, schuh, [(-0.60, 0.168, 0.178, 0.06), (-0.41, 0.174, 0.186, 0.06), (-0.405, 0.180, 0.200, 0.05, 0.004 * s, 0.012), (0.0, 0.184, 0.207, 0.05, 0, 0.010)])
         f["arm-" + seite].huelle(arm(f, seite, LEIN, kurz=-0.42, seed=56, ton="hell"))
-    g = f["leg-right"]; vorher = len(g.teile); l = stelle((-0.075, -0.32, 0.262), (-0.10, 1.0, 0.0), (0, 0, 1))
+    g = f["torso"]; _, t = rumpf(f, LEIN, seed=83)
+    form = [(-0.20, 1.03), (0.20, 1.03), (0.235, 0.88), (0.31, 0.66), (0.335, 0.44), (0.338, 0.26), (-0.338, 0.26), (-0.335, 0.44), (-0.31, 0.66), (-0.235, 0.88)]
+    g.form(auflage(t, Flaeche(form), 0.024), leder); schuerze(g, leder, -0.150, 0.340, 0.30, 8)
+    vorher = len(g.teile); l = stelle((-0.262, 0.0, 0.428), (-0.10, 1.0, -0.06), (0, 0, 1))  # der Hammer hängt vor der Schürze
     schief(g, [(-0.24, 0.020, 0.018, 0.012), (0.10, 0.017, 0.015, 0.010)], l, HOLZ)
     schief(g, [(-0.062, 0.115, 0.045, 0.02, 0, 0), (-0.055, 0.122, 0.052, 0.025), (0.055, 0.122, 0.052, 0.025), (0.062, 0.115, 0.045, 0.02)], (l[0], l[1] + l[0] @ np.array([0, 0.145, 0])), HOLZ)
-    g.form(auflage(rohrform([(-0.4, 0.19, 0.225, 0.06, 0, 0.01), (0.05, 0.19, 0.225, 0.06, 0, 0.01)]), rechteck(-0.080, -0.275, 0.055, 0.024, 0.008), 0.062), GURT)
-    for h in g.huellen[-2:]: h.nur = g.teile[vorher:]  # der Hammer
-    g = f["torso"]; _, t = rumpf(f, LEIN, seed=83)
-    form = [(-0.20, 1.03), (0.20, 1.03), (0.235, 0.88), (0.31, 0.66), (0.335, 0.44), (0.350, -0.1), (-0.350, -0.1), (-0.335, 0.44), (-0.31, 0.66), (-0.235, 0.88)]
-    g.form(auflage(t, Flaeche(form), 0.024), leder); g.form(naht(grow(t, 0.024), [[(-0.325, 0.40), (-0.325, 0.082), (0.325, 0.082), (0.325, 0.40)]], "vorn"), FADEN)
+    g.form(box((-0.262, 0.045, 0.440), (0.050, 0.024, 0.014), 0.006), GURT)
+    for h in g.huellen[-2:]: h.nur = g.teile[vorher:]
     g.form(naht(grow(t, 0.024), [[(0.305, 0.44), (0.28, 0.66), (0.21, 0.88), (0.175, 1.005), (-0.175, 1.005), (-0.21, 0.88), (-0.28, 0.66), (-0.305, 0.44)]], "vorn"), FADEN)
     traeger(g, t, leder)
     u = grow(t, 0.024); g.form(auflage(u, rechteck(-0.075, 0.755, 0.115, 0.085, 0.02), 0.020), mit(leder, labs=leder.labs * [0.92, 1, 1]))
