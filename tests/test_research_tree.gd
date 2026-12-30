@@ -258,6 +258,7 @@ func test_refresh_updates_tiles_in_place() -> void:
 	var tree: ResearchTree = await _open()
 	assert_str(tree._explain.keys.text).is_equal("R oder Esc: schließen")
 	assert_str(_said(tree)).starts_with("Als Nächstes: Steinwerkzeug | Du und deine Leute").ends_with(" | Es fehlen: 10 Forschungspunkte, 10 Holz, 5 Stein")
+	assert_that(tree._next_mark.get_rect()).is_equal(tree._tiles["stone_tools"].get_rect())  # derselbe Goldrand wie beim nächsten Ziel
 	var tile: PictureButton = tree._tiles["stone_tools"]
 	tile.mouse_entered.emit()
 	assert_bool(tile.disabled).is_true()  # noch keine Punkte
@@ -293,6 +294,7 @@ func test_refresh_updates_tiles_in_place() -> void:
 	assert_str(tree._tiles["baskets"].theme_type_variation).is_equal("ReadyTile")
 	assert_object(tree._tiles["baskets"]._badge.texture).is_null()
 	assert_str(tree._points.text).is_equal("40")
+	assert_that(tree._next_mark.get_rect()).is_not_equal(tile.get_rect())
 
 
 ## Ohne Maus: Die Pfeiltasten wählen eine Kachel, unten steht, was sie bringt, Enter erforscht.
@@ -424,7 +426,7 @@ func test_magic_window_shows_only_magic() -> void:
 	trees[1]._refresh()
 	assert_array([trees[1]._points.text, trees[1]._amounts["mana"].text, trees[1]._amounts["crystal"].text]).is_equal(["0", "7", "2"])
 	trees[1]._point_at("rune_lore")
-	assert_str(trees[1]._explain.state.text).is_equal("Ab Eisenzeit")
+	assert_str(_said(trees[1])).is_equal("Runenkunde |  | Ab Eisenzeit")  # was sie bringt, steht schon auf der Karte
 
 
 ## Unter den Magie-Forschungen steht, was sie bringen: jede Verzauberung mit Bild und Stufen. Ein Haken hängt nur an dem, was erforscht ist.
@@ -437,20 +439,19 @@ func test_magic_page_shows_what_enchantments_bring() -> void:
 	for i: int in enchantments.size():
 		assert_array(texts).contains([enchantments[i]["name"], enchantments[i]["description"]])
 		var stone: Array = tree._stones[i]
-		assert_int(stone[3].size()).is_equal(enchantments[i]["levels"].size())
-		for level: int in stone[3].size():
+		assert_int(stone[2].size()).is_equal(enchantments[i]["levels"].size())
+		for level: int in stone[2].size():
 			var step: Dictionary = enchantments[i]["levels"][level]
 			assert_array(texts).contains([Enchanting.effect_text(step), tree._techs[step["requires_tech"]]["name"]])
-			assert_bool(stone[3][level][1].texture != null).is_equal(step["requires_tech"] == "rune_lore")
-			assert_that(stone[3][level][3].get_theme_color("font_color")).is_equal(WindowFrame.DONE if step["requires_tech"] == "rune_lore" else WindowFrame.QUIET)
+			assert_bool(stone[2][level][1].visible).is_equal(step["requires_tech"] == "rune_lore")
+			assert_that(stone[2][level][3].get_theme_color("font_color")).is_equal(WindowFrame.DONE if step["requires_tech"] == "rune_lore" else WindowFrame.QUIET)
 		assert_bool(stone[1].visible).is_false()
-		assert_that(stone[0].self_modulate).is_equal(Color.WHITE)
 	_village.research.researched.clear()
 	tree._refresh()
-	for stone: Array in tree._stones:  # ohne eine Stufe: der Stein gedämpft und ein einziges Schloss
+	for stone: Array in tree._stones:  # ohne eine Stufe: ein einziges Schloss, die Rune leuchtet trotzdem
 		assert_bool(stone[1].visible).is_true()
-		assert_that(stone[0].self_modulate).is_equal(PictureButton.PALE)
-		assert_bool(stone[3].any(func(level: Array) -> bool: return level[1].texture != null)).is_false()
+		assert_that(stone[0].modulate * stone[0].self_modulate).is_equal(Color.WHITE)
+		assert_bool(stone[2].any(func(level: Array) -> bool: return level[1].visible)).is_false()
 
 
 ## Vier Magie-Forschungen stehen nebeneinander, jede mit einem Satz, was sie bringt; zwei eines Zeitalters teilen sich Feld, Überschrift und
@@ -469,11 +470,8 @@ func test_magic_stands_side_by_side() -> void:
 	assert_array(ids.map(func(id: String) -> int: return tree._abouts[id].get_child(0).get_child_count())).is_equal([4, 3, 3, 0])  # Leichtfuß hat nur eine Stufe
 	for stone: Array in tree._stones:
 		assert_bool(Rect2(Vector2.ZERO, stone[0].size).encloses(stone[1].get_rect())).is_true()
-	assert_that(tree._abouts["rune_lore"].get_theme_color("font_color")).is_equal(WindowFrame.QUIET)
-	_village.research.age = 3
-	_village.research.researched["iron_tools"] = true
-	tree._refresh()
-	assert_that(tree._abouts["rune_lore"].get_theme_color("font_color")).is_equal(WindowFrame.TEXT)
+	for id: String in ids:  # der Name ist heller als der Satz darunter, auch gesperrt
+		assert_float(tree._tiles[id].title.get_theme_color("font_color").get_luminance()).is_greater(tree._abouts[id].get_theme_color("font_color").get_luminance() + 0.1)
 	var techs: Dictionary = tree._techs.duplicate()
 	techs["fifth"] = {"name": "Fünfte", "category": "magic", "age": 5, "requires": ["rune_mastery"]}
 	_village.research = Research.new(techs, GameData.load_json(GameData.AGES_PATH), _items)

@@ -10,7 +10,7 @@ const STYLES: Dictionary = {  ## Typ -> Kästen, die er selbst mitbringt
 	"DoneTile": ["disabled"], "ReadyTile": ["normal", "hover", "pressed", "disabled"], "OpenTile": ["disabled"], "GoalBoard": ["normal", "hover", "pressed", "disabled"], "GoalPlace": ["normal", "hover", "pressed", "focus"], "LockedTile": ["normal"],
 	"ChosenTile": ["normal", "hover"], "ColumnField": ["panel"], "NeededRing": ["panel"], "RuneField": ["panel"], "PointSign": ["normal"], "CloseButton": ["normal", "hover", "pressed", "focus"],
 	"TabButton": ["normal", "hover", "pressed", "hover_pressed", "focus"],
-	"GoalCard": ["focus"],
+	"GoalCard": ["focus"], "GoalEdge": ["panel"],
 	"HSlider": ["slider", "grabber_area", "grabber_area_highlight"], "ProgressBar": ["background", "fill"], "ThinBar": ["background", "fill"],
 	"VScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"], "HScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"],
 	"ItemList": ["panel", "selected", "hovered", "hovered_selected"], "HSeparator": ["separator"], "VSeparator": ["separator"],

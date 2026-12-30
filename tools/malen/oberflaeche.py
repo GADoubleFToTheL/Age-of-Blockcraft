@@ -15,7 +15,7 @@ TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht ge
     "frame": (96, 96, 36, 36, 36, 36), "frame_ground": (576, 336), "head": (96, 44, 28, 6, 28, 10),
     **{n: (48, 44, 12, 10, 12, 14) for n in ("board", "board_hover", "board_pressed", "board_disabled", "board_chosen", "board_quiet", "board_danger", *(f"board_{a}{z}" for a in "bc" for z in ("", "_hover", "_pressed")))},
     **{n: (48, 48, 8, 8, 8, 8) for n in ("field", "field_hover", "field_chosen", "field_done", "field_disabled", "field_magic")},
-    **{n: (48, 48, 8, 8, 8, 8) for n in ("field_ready", "field_column")}, "board_goal": (48, 44, 12, 10, 12, 14),
+    **{n: (48, 48, 8, 8, 8, 8) for n in ("field_ready", "field_column", "goal_edge")}, "board_goal": (48, 44, 12, 10, 12, 14),
     "groove": (48, 16, 5, 5, 5, 5), "fill": (48, 16, 5, 5, 5, 5), "thumb": (16, 48, 5, 5, 5, 5),
     "banner": (560, 200), "ornament": (440, 28),
     "panel": (64, 64, 18, 18, 18, 18), "tie": (24, 64), "band": (180, 36, 76, 10, 76, 10), "key": (28, 26, 8, 7, 8, 10),  # ab hier: was beim Spielen auf dem Bild liegt
@@ -254,6 +254,12 @@ def beschlag(b, d, unten=4.5):
 
 
 def board_goal(b): beschlag(b, brett(b, ink("#d8b27c"), hell=0.0, dunkel=0.0, maser=1.3))  # „Aufsteigen“, das Ziel einer Spalte
+
+
+def goal_edge(b):
+    """Derselbe Beschlag ohne Fläche: Er liegt über der Kachel, die als Nächstes dran ist."""
+    d = schnitt(b, 1, 1, b.b - 1, b.h - 1, 1.8, 21); b.auf(d - 0.95, TINTE); beschlag(b, d, 0.0)
+    nagel = np.hypot(np.minimum(b.X, b.b - b.X) - 3.6, np.minimum(b.Y, b.h - b.Y) - 3.6) - 2.4; b.a *= np.maximum(np.clip(0.5 - np.minimum(-3.45 - d, nagel) * K, 0, 1), 0.45 * np.clip(1 + (d + 3.4) / 2.2, 0, 1))
 
 
 def board_chosen(b):
@@ -543,7 +549,7 @@ def ribbon(b):
     fase(b, d, 0.8, 1.7, -1.7)
 
 
-MALER = {f.__name__: f for f in (frame, frame_ground, head, board, board_goal, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_ready, field_column, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
+MALER = {f.__name__: f for f in (frame, frame_ground, head, board, board_goal, goal_edge, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_ready, field_column, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
                                     panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle, close, nobody, ribbon)}
 MALER |= {f"board_{a}{f.__name__[5:]}": functools.partial(f, art=k) for k, a in enumerate("bc", 1) for f in (board, board_hover, board_pressed)}
 

@@ -42,6 +42,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/field_ready.png" id="field_ready"]
 [ext_resource type="Texture2D" path="res://assets/ui/field_column.png" id="field_column"]
 [ext_resource type="Texture2D" path="res://assets/ui/board_goal.png" id="board_goal"]
+[ext_resource type="Texture2D" path="res://assets/ui/goal_edge.png" id="goal_edge"]
 
 [sub_resource type="StyleBox" id="board"]
 content_margin_left = 14.0
@@ -826,6 +827,11 @@ script = ExtResource("sharp_box")
 texture = ExtResource("board_goal")
 edge = Vector4(12, 10, 12, 14)
 
+[sub_resource type="StyleBox" id="goal_edge"]
+script = ExtResource("sharp_box")
+texture = ExtResource("goal_edge")
+edge = Vector4(8, 8, 8, 8)
+
 [sub_resource type="StyleBox" id="goal_board_hover"]
 content_margin_left = 10.0
 content_margin_top = 6.0
@@ -1108,6 +1114,8 @@ GoalBoard/styles/normal = SubResource("goal_board")
 GoalBoard/styles/pressed = SubResource("goal_board_pressed")
 GoalCard/base_type = &"GoalPlace"
 GoalCard/styles/focus = SubResource("focus")
+GoalEdge/base_type = &"Panel"
+GoalEdge/styles/panel = SubResource("goal_edge")
 GoalPlace/base_type = &"Button"
 GoalPlace/styles/focus = SubResource("focus_tight")
 GoalPlace/styles/hover = SubResource("goal_place")

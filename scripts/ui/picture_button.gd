@@ -15,6 +15,7 @@ var lines := VBoxContainer.new()  ## Name, Preis oder Satz; darunter passt noch 
 var title := Label.new()
 var cost: CostRow
 var note := Label.new()  ## Grund oder Zusatz statt des Preises
+var faded: Color = WindowFrame.QUIET  ## Farbe des Namens, solange es gesperrt ist (set_state)
 var _picture: TextureRect
 var _badge: TextureRect = WindowFrame.image(null, BADGE)
 var _ink: Color = WindowFrame.QUIET  ## Farbe des Satzes
@@ -135,7 +136,7 @@ func set_state(state: State, badge: bool = true) -> void:
 	show_badge("check" if state == State.DONE else "lock" if state == State.LOCKED else "")
 	_badge.visible = badge
 	_picture.modulate = PALE if state == State.LOCKED else PAST if state == State.DONE else Color.WHITE
-	ink(title, WindowFrame.QUIET if state == State.LOCKED else WindowFrame.TEXT)
+	ink(title, faded if state == State.LOCKED else WindowFrame.TEXT)
 
 
 ## Schriftfarbe eines Texts. Die Seiten fragen bei jeder Änderung im Dorf, und das Setzen ist teuer, auch wenn sie gleich bleibt.

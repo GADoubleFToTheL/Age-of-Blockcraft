@@ -61,7 +61,8 @@ var _buys: Dictionary[String, Label] = {}  ## nur auf der Seite „Klasse“: Fe
 var _advances: Dictionary[int, PictureButton] = {}  ## Zeitalter -> „Aufsteigen“ in seiner Spalte; zu sehen ist nur das nächste
 var _ready_signs: Dictionary[int, Label] = {}  ## Zeitalter -> das Schild „bereit“ über seiner Spalte, dort, wo sonst das Schloss hängt
 var _abouts: Dictionary[String, Label] = {}  ## nur auf der Seite „Magie“: Forschung -> der Satz auf ihrer Kachel, was sie bringt
-var _stones: Array[Array] = []  ## nur dort: je Verzauberung [Runenstein, Schloss darauf, Name, Stufen], je Stufe [nötige Forschung, Haken, Nummer, Wirkung]
+var _stones: Array[Array] = []  ## nur dort: je Verzauberung [Runenstein, Schloss darauf, Stufen], je Stufe [nötige Forschung, Haken, Nummer, Wirkung]
+var _next_mark := Panel.new()  ## goldener Beschlag auf der Kachel, die unten „Als Nächstes“ heißt
 var _explain: ExplainRow
 var _respec: PictureButton
 var _news: Dictionary[String, String] = {}  ## Forschung -> news_of
@@ -374,6 +375,10 @@ func _refresh() -> void:
 		_refresh_hero()
 	_refresh_stones()
 	_up = _next_up()
+	_next_mark.visible = _hero == null and _tiles.has(_up)
+	if _next_mark.visible:
+		_next_mark.position = _tiles[_up].position
+		_next_mark.size = _tiles[_up].size
 	_frame.first = _advances[_next] if _up == ADVANCE else _tiles.get(_up)
 	_describe()
 	_canvas.queue_redraw()
@@ -412,6 +417,7 @@ func _build() -> void:
 			(tile._picture.get_parent() as BoxContainer).add_theme_constant_override("separation", 10)  # ein großes Bild braucht mehr Abstand
 		if _tile.y > TILES[page()].y:
 			_abouts[id] = _add_about(tile, _techs[id].get("description", "") + _news[id])
+			tile.faded = WindowFrame.TEXT  # sonst wäre der Name so leise wie der Satz darunter
 		_explain_at(tile, id)
 		tile.pressed.connect(_choose.bind(id))
 		_canvas.add_child(tile)
@@ -428,6 +434,9 @@ func _build() -> void:
 				_keys[id] = _add_text(tile.cost, 0, &"KeyCap")
 				tile.cost.add_child(WindowFrame.image(load("res://assets/ui/energy.png"), 18.0))
 				_energies[id] = _add_text(tile.cost, 14)
+	_next_mark.theme_type_variation = &"GoalEdge"
+	_next_mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_canvas.add_child(_next_mark)
 	for id: String in _techs:
 		if _research.rivals(id).any(func(rival: String) -> bool: return _tiles.has(rival) and not _signs.has(rival)):
 			var board: Label = _add_text(_canvas)
@@ -446,7 +455,7 @@ func _add_about(tile: PictureButton, text: String) -> Label:
 	top.offset_bottom = TILES[page()].y - PictureButton.INSET
 	tile._badge.set_anchor_and_offset(SIDE_TOP, 0.0, top.offset_bottom - PictureButton.BADGE + 1.0)
 	tile._badge.set_anchor_and_offset(SIDE_BOTTOM, 0.0, top.offset_bottom + 1.0)
-	var about: Label = _add_text(tile, 14, &"", text)
+	var about: Label = _add_text(tile, 14, &"QuietLabel", text)
 	about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	about.add_theme_constant_override("line_spacing", -1)
 	about.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 9)
@@ -506,9 +515,6 @@ func _refresh_tile(id: String) -> void:
 	tile.disabled = not _research.research_problem(id, _village, _inventory).is_empty()
 	tile.cost.modulate = PictureButton.PALE if closed else Color.WHITE
 	tile.note.modulate = tile.cost.modulate
-	if _abouts.has(id):
-		PictureButton.ink(_abouts[id], WindowFrame.QUIET if closed else WindowFrame.TEXT)
-		_abouts[id].get_child(0).modulate = tile.cost.modulate
 	if _hero == null:
 		if done:  # bezahlt ist bezahlt
 			tile.cost.visible = false
@@ -554,15 +560,13 @@ func _is_way_open() -> bool:
 	return _next > 0 and _research.next_age().get("required_techs", []).all(func(needed: String) -> bool: return _research.researched.has(needed))
 
 
-## Eine Verzauberung, die noch keine Stufe hat, ist gedämpft und trägt ein einziges Schloss, wie am Runentisch.
+## Eine Verzauberung, die noch keine Stufe hat, trägt ein einziges Schloss, wie am Runentisch. Ihre Rune leuchtet trotzdem: Hier soll man Magie sehen.
 func _refresh_stones() -> void:
 	for stone: Array in _stones:
-		var known: Array = stone[3].filter(func(level: Array) -> bool: return _research.researched.has(level[0]))
-		stone[0].self_modulate = PictureButton.PALE if known.is_empty() else Color.WHITE
+		var known: Array = stone[2].filter(func(level: Array) -> bool: return _research.researched.has(level[0]))
 		stone[1].visible = known.is_empty()
-		PictureButton.ink(stone[2], WindowFrame.QUIET if known.is_empty() else WindowFrame.TEXT)
-		for level: Array in stone[3]:
-			level[1].texture = load("res://assets/ui/check.png") if level in known else null
+		for level: Array in stone[2]:
+			level[1].visible = level in known
 			for text: Label in level.slice(2):
 				PictureButton.ink(text, WindowFrame.DONE if level in known else WindowFrame.QUIET)
 
@@ -658,7 +662,7 @@ func _describe() -> void:
 		var tech: Dictionary = _techs[at]
 		picture = picture_of(tech, _techs)
 		named = tech.get("name", at)
-		text = tech.get("description", "") + _news[at] if _hero == null else _hero.description(at)
+		text = "" if _abouts.has(at) else tech.get("description", "") + _news[at] if _hero == null else _hero.description(at)  # sonst stünde es zweimal da
 		var rivals: Array = _research.rivals(at)
 		var sides: Array = _techs.keys().filter(func(id: String) -> bool: return id == at or id in rivals)  # von oben nach unten
 		if sides.size() > 1 and not sides.any(func(id: String) -> bool: return _research.researched.has(id)):
@@ -770,10 +774,10 @@ func _add_enchantments(enchantments: Dictionary) -> void:
 		names.alignment = BoxContainer.ALIGNMENT_CENTER
 		names.add_theme_constant_override("separation", 0)
 		top.add_child(names)
-		var title: Label = _add_text(names, 19, &"ColumnLabel", enchantment["name"])
+		_add_text(names, 19, &"ColumnLabel", enchantment["name"])
 		_add_text(names, 14, &"QuietLabel", GameData.say("passt auf: %s") % ", ".join(
 			enchantment["applies_to"].map(func(kind: String) -> String: return GameData.say(Equipment.SLOT_NAMES[kind]))))
-		var about: Label = _add_text(lines_box, 14, &"", enchantment["description"])
+		var about: Label = _add_text(lines_box, 14, &"QuietLabel", enchantment["description"])
 		about.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		about.custom_minimum_size.y = 42.0  # zwei Zeilen: So fangen die Stufen auf jeder Karte gleich hoch an
 		var levels: Array = []
@@ -781,15 +785,15 @@ func _add_enchantments(enchantments: Dictionary) -> void:
 			var step: Dictionary = enchantment["levels"][level]
 			var line := HBoxContainer.new()
 			lines_box.add_child(line)
-			var mark: TextureRect = WindowFrame.image(null, 18.0)
-			line.add_child(mark)
 			var number: Label = _add_text(line, 14, &"", Enchanting.NUMERALS[level])
 			number.custom_minimum_size.x = 20.0
 			var effect: Label = _add_text(line, 14, &"", Enchanting.effect_text(step))
 			effect.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var mark: TextureRect = WindowFrame.image(load("res://assets/ui/check.png"), 18.0)
+			line.add_child(mark)
 			_add_text(line, 14, &"QuietLabel", _techs.get(step["requires_tech"], {}).get("name", ""))
 			levels.append([step["requires_tech"], mark, number, effect])
-		_stones.append([stone, lock, title, levels])
+		_stones.append([stone, lock, levels])
 
 
 ## Eine Kachel, die wie ein Brett aussieht.
