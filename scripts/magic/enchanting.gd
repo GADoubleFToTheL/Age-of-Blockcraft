@@ -14,6 +14,16 @@ static func level_name(enchantment: Dictionary, level: int) -> String:
 	return "%s %s" % [name, NUMERALS[clampi(level, 1, NUMERALS.size()) - 1]]
 
 
+## Was eine Stufe bringt, kurz genug für eine Kachel: „+20 %“ (mehr davon) oder „15 %“ (eine Chance, z. B. Glück).
+## shortcut: jedes "add" gilt als Anteil; gäbe eine Verzauberung ganze Punkte dazu (z. B. 2 Leben), muss das hier unterschieden werden.
+static func effect_text(step: Dictionary) -> String:
+	var parts: PackedStringArray = []
+	for effect: Dictionary in step.get("effects", []):
+		var times: bool = effect["op"] == "mul"
+		parts.append(GameData.say("%+d %%" if times else "%d %%") % roundi((float(effect["value"]) - (1.0 if times else 0.0)) * 100.0))
+	return ", ".join(parts)
+
+
 ## Welche Stufe als Nächstes käme (1 = noch nicht verzaubert).
 static func next_level(slot: Dictionary, enchantment_id: String) -> int:
 	return int(slot.get("enchantments", {}).get(enchantment_id, 0)) + 1

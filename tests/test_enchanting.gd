@@ -115,6 +115,13 @@ func test_names_and_summary() -> void:
 	assert_str(ItemSlot.tooltip(slot, _items, _enchantments)).is_equal("Eisen-Spitzhacke (Werkzeug, 2 Plätze)\nHaltbarkeit: 300 von 300\nVerzaubert: Effizienz II, Glück I")
 
 
+func test_each_level_says_what_it_brings() -> void:
+	var of := func(id: String) -> Array: return _enchantments[id]["levels"].map(Enchanting.effect_text)
+	assert_array(of.call("efficiency")).is_equal(["+20 %", "+40 %", "+60 %"])
+	assert_array(of.call("luck")).is_equal(["15 %", "30 %", "45 %"])
+	assert_array(of.call("light_foot")).is_equal(["+20 %"])
+
+
 func test_window_lists_only_enchantable_items() -> void:
 	_inventory.add("dirt", 5)
 	_inventory.add("bronze_pickaxe", 1)
