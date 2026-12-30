@@ -7,10 +7,16 @@ fehlt Der letzte Lauf endete nicht normal
 klick 276 198
 warte 5
 klick 434 289
+warte 1
+klick 1012 560
 warte 5
-klick 962 294
+klick 962 299
+warte 1
+klick 1036 577
 warte 5
 klick 1052 294
+warte 1
+klick 1044 619
 steht Welt bereit: Platz 1, neues Spiel
 steht Ladebild zu
 warte 12
@@ -18,7 +24,7 @@ taste Escape
 steht Fenster: PauseMenu
 warte 2
 bild 1_menue
-klick 640 354
+klick 640 346
 steht Gespeichert
 taste i
 steht Fenster: InventoryWindow
@@ -32,7 +38,7 @@ bild 2_hinweis
 klick 1068 178
 warte 2
 bild 3_ordner
-klick 276 506
+klick 388 472
 ende
 start
 steht Startbildschirm
@@ -55,7 +61,7 @@ steht Ladebild zu
 warte 12
 taste Escape
 steht Fenster: PauseMenu
-klick 640 404
+klick 640 416
 steht Gespeichert
 steht Startbildschirm
 steht Das Dorf ist nach
@@ -67,5 +73,5 @@ start
 steht Startbildschirm
 steht Das Dorf ist nach
 fehlt Der letzte Lauf endete nicht normal
-klick 276 506
+klick 388 472
 ende

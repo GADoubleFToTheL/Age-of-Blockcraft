@@ -15,5 +15,5 @@ taste Tab
 taste Escape
 steht Fenster: PauseMenu
 warte 2
-klick 640 454
+klick 640 463
 ende
