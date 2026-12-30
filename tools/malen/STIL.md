@@ -166,14 +166,14 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
 | Schützin | Hut mit langer Feder, Schulterkragen | Petrol, Gold |
 
 - **Volksfarbe** nur auf Stoff (`VOLK`), nie auf Haut, Haar, Metall oder Waffe. Das Skript malt den Stoff hellgrau und schreibt in den Alpha-Kanal, wo gefärbt wird (1 = nie, 0,2 = ganz).
-  Aus der Karte sieht man nur Kopf und Schultern: Jede Einheit trägt die Farbe an mindestens einer dieser Stellen. Wer oben nur Haar, Leder oder Eisen zeigte, bekommt ein Tuch über den Scheitel (`scheiteltuch()`). Klassen zeigen sie an Schärpe, Armbinde oder Ärmelband, ihre Hauptfarbe ist die ihrer Fähigkeitenbilder.
+  Aus der Karte sieht man nur Kopf und Schultern: Jede Einheit trägt die Farbe an mindestens einer dieser Stellen. Wer oben nur Haar, Leder oder Eisen zeigte, bekommt ein Tuch über den Scheitel (`scheiteltuch()`), eng anliegend und ohne Haar darunter: Dick über Haar gelegt bekam es dunkle Flecken. Klassen zeigen sie an Schärpe, Armbinde oder Ärmelband, ihre Hauptfarbe ist die ihrer Fähigkeitenbilder.
   Ausnahme Krieger: Leuchtendes Rot heißt auf der Karte Gegner (Eberleute). Darum ist sein Rock dunkles Weinrot, und mindestens ein Fünftel von ihm trägt dort die Volksfarbe.
   Immer auch bei größtem Zoom (80, eine Figur ist dort 13 Punkte hoch) Blau neben Rot, Gelb und Glut-Orange (die drei Völker) ansehen: Braunes Leder und Rot verschwimmen dort zuerst.
 - **Stoff** hat große ruhige Flächen und wenige tiefe Falten, die an Gürtel, Ellbogen und Saum entstehen. **Fell** steht nur an Rändern. **Metall** ist auf runden Flächen matt (`BLECH`, `HELMSTAHL`),
   sonst sieht es nach Chrom aus. **Haar** fällt von einem Scheitel, Strähnen aus einem Punkt sehen aus wie ein Strohdach. Enden die Strähnen oben auf dem Kopf in einem Ring, sieht er aus wie eine Baumscheibe.
   Bei Busch und Bürste folgen die Strähnen dem Umriss und stehen auch vorn aufrecht, waagerechte Linien sehen aus wie gestapelte Scheiben.
 - **Das Gesicht ist die hellste ruhige Fläche am Kopf.** Kappen, Lederhelme und Haar bleiben dunkler, sonst ziehen sie im Dorf jeden Blick auf sich. In der Karte ist das Tuch in der Volksfarbe das Auffälligste.
-  Ausnahmen: blanke Stahlhelme (Schwertkämpfer, Ritter, Armbrustschütze, Krieger, MG-Schütze) und das graue Haar der Alten, beide matt und mit breitem dunklem Rand.
+  Ausnahmen: blanke Stahlhelme (Schwertkämpfer, Ritter, Krieger, MG-Schütze) und das graue Haar der Alten, beide matt und mit breitem dunklem Rand.
 - **Gesichter** sind freundlich: große Augen, ein Lächeln. Verschieden werden sie durch Hautton, Augenfarbe, Brauen, Nase, Bart und Frisur.
   Nur Feinde schauen grimmig (`FEIND`, `figuren.py --feinde`): dicke Brauen, die zur Nase hin fallen, darunter ein schräges Oberlid, der Mund gerade mit hängenden Winkeln, und quer über Nase und Wangen ein Streifen
   Kriegsbemalung in ihrer Farbe. Es ist derselbe Mensch, kein Ungeheuer: keine roten Augen, keine Reißzähne.
@@ -184,7 +184,7 @@ Ansehen: `figuren.py --probe <name>`, danach im Spiel mit `tools/schauen.sh <nam
   Leder bis in den Nacken bleibt eine Truhe, auch mit Naht und Nieten (die wurden zu Türen und Beschlägen): Der Nackenschutz endet auf halber Höhe, die untere Hälfte ist Haar.
   Eine Kapuze ist ein einziges Stück, das hinten im Bogen in einen spitzen, hängenden Zipfel übergeht. Kurz und schräg abstehend war er ein Horn, angesetzt mit einem dunklen Spalt darüber ein angeschnittener Kürbis.
   Eine Naht läuft über den Scheitel bis in die Spitze, je Seite führen drei große Falten auf sie zu, der Saum ist dunkler, und der Kragen reicht so hoch, dass auch beim Nicken kein Nacken frei wird.
-  Langes Haar endet in einzelnen Strähnen (`fransen()`), nie an einer geraden Kante. Helle Strähnen bleiben auch im Schatten der Mähne hell, dunkelgrau gehören sie zu jemand anderem.
+  Langes Haar endet in einzelnen Strähnen (`fransen()`), nie an einer geraden Kante. Über einem dicken Kragen biegen sich die Spitzen nach außen (`aus=`), sonst stecken sie darin. Helle Strähnen bleiben auch im Schatten der Mähne hell, dunkelgrau gehören sie zu jemand anderem.
 - **Maße:** von der Sohle bis zum Scheitel 2,7. Hüte und Helme enden höchstens 1,35 über dem Hals: Darüber sitzt der Lebensbalken, und die Klassenauswahl schneidet ab.
   Nie zwei Flächen genau aufeinander.
 - **Hüfte:** Kittel, Panzer, Robe und Rock enden unter der Hüfte am Rumpf, mit einem ausgestellten Saum, der ungleich auf und ab schwingt (`rock()`). Eine gerade Kante sieht aus wie ein Kasten auf zwei Klötzen. Eine Robe

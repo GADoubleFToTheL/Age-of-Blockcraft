@@ -376,23 +376,23 @@ def bart(f, farbe, spitze=-0.20, weit=0.27, dick=0.12, seed=0, breit=0.21, **sch
     if not FEIND: g.form(common(grow(mund, 0.003), lambda p: 0.156 - p[:, 1] + 1.6 * p[:, 0] ** 2), ZAHN)  # offenes Lachen, oben die Zähne
 
 
-def fransen(g, unten, z, farbe, seed=0, zahl=5, halb=0.31, lang=(0.07, 0.18)):
-    """Einzelne Strähnen am unteren Rand von langem Haar, jede anders lang, breit und schief: Ohne sie endet es wie abgesägt."""
+def fransen(g, unten, z, farbe, seed=0, zahl=5, halb=0.31, lang=(0.07, 0.18), aus=0.0):
+    """Einzelne Strähnen am unteren Rand von langem Haar, jede anders lang, breit und schief: Ohne sie endet es wie abgesägt. aus: so weit biegen sich die Spitzen nach hinten über einen dicken Kragen, sonst stecken sie darin."""
     r = np.random.default_rng(seed + 70)
     for i, x in enumerate(np.linspace(-halb, halb, zahl)):
         x, b, l, w = x + r.uniform(-0.03, 0.03), r.uniform(0.070, 0.100), lang[0] + (lang[1] - lang[0]) * r.random(), r.uniform(-0.05, 0.05)
-        t = [(unten - l, 0.012, 0.010, 0.006, x + w, z + 0.015), (unten - 0.35 * l, 0.62 * b, 0.034, 0.020, x + 0.5 * w, z - 0.012), (unten + 0.13, b, 0.040, 0.025, x, z + 0.012 * (i % 2))]
+        t = [(unten - l, 0.012, 0.010, 0.006, x + w, z + 0.015 - aus), (unten - 0.35 * l, 0.62 * b, 0.034, 0.020, x + 0.5 * w, z - 0.012 - 0.7 * aus), (unten + 0.13, b, 0.040, 0.025, x, z + 0.012 * (i % 2))]
         k = rohrform(t, kappe=0.02, bogen=True); teil, w = haar(k, farbe, seed + i, 0.10, 2.6, 0.010, 0.68)
         if farbe in ("grau", "weiss"): w = mit(w, glow=0.35, dirt=0.15)  # im Schatten der Mähne standen sie sonst als dunkle Zacken unter dem hellen Haar
         g.huelle(t, ecke=0, oben=False, unten=False, nur=[g.form(teil, w)])
 
 
-def maehne(f, farbe, seed=0, unten=-0.13, stirn=0.60, schopf=True, scheitel=0.0, oben=0.58, bis=9.0):
+def maehne(f, farbe, seed=0, unten=-0.13, stirn=0.60, schopf=True, scheitel=0.0, oben=0.58, bis=9.0, aus=0.0):
     """Langes wildes Haar: voller Schopf bis zur Stirn und Mähne bis auf die Schultern. bis: darüber liegt ein Tuch, dort kein Haar. Ergibt die glatte Form des Schopfs."""
     g = f["head"]
     h = [(unten, 0.35, 0.16, 0.10, 0, -0.25), (unten + 0.07, 0.42, 0.215, 0.12, 0, -0.238), (0.20, 0.448, 0.245, 0.12, 0, -0.215), (oben - 0.06, 0.445, 0.245, 0.12, 0, -0.210), (oben, 0.425, 0.225, 0.12, 0, -0.210)]
     k = rohrform([(unten - 0.09, *h[0][1:])] + h[1:], kappe=0.03, bogen=True)  # die Form reicht tiefer als die Hülle, deren Rand franst selbst aus
-    t, w = haar(k, farbe, seed, 0.20, 2.8, 0.015, 0.68); g.form(t, w); g.huelle(_schlank(_voll(h)), ecke=2, oben=False, grat=True, biegen=saum(13, 0.055, unten, 0.17, seed, -0.24)); fransen(g, unten, -0.405, farbe, seed)
+    t, w = haar(k, farbe, seed, 0.20, 2.8, 0.015, 0.68); g.form(t, w); g.huelle(_schlank(_voll(h)), ecke=2, oben=False, grat=True, biegen=saum(13, 0.055, unten, 0.17, seed, -0.24)); fransen(g, unten, -0.405, farbe, seed, aus=aus)
     if not schopf: return
     r = [(stirn, 0.428, 0.428, 0.13), (stirn + 0.08, 0.462, 0.460, 0.16), (0.78, 0.462, 0.458, 0.19), (0.88, 0.405, 0.400, 0.20), (0.94, 0.30, 0.30, 0.18)]
     k = rohrform(r, kappe=0.05, weich=0.05, bogen=True, scheitel=scheitel); t, w = haar(k, farbe, seed + 5, 0.20, 2.6, 0.015, 0.68)
@@ -1283,7 +1283,7 @@ def leader():
         m = 0.605 * s; q = [(0.95, 0.208, 0.222, 0.09, m + 0.010 * s, -0.10), (0.99, 0.232, 0.246, 0.10, m + 0.014 * s, -0.10), (1.09, 0.226, 0.238, 0.11, m + 0.012 * s, -0.10), (1.18, 0.184, 0.194, 0.12, m, -0.10), (1.23, 0.115, 0.125, 0.10, m, -0.10)]
         k = rohrform(q, kappe=0.03, bogen=True); g.huelle(q, nur=[g.form(*fell(k, HERMELIN, 31 + s, k.von, 0.07, 0.17, 0.016, 0.5))])
     gesicht(f, "warm", "#4a5a6a", "grau", mund="", nase=1.25, offen=0.90, brauenlage=0.0, buschig=1.4, ohren=False, hut=0.64)
-    maehne(f, "grau", 9, unten=-0.006, schopf=False, oben=0.66)
+    maehne(f, "grau", 9, unten=-0.006, schopf=False, oben=0.66, aus=0.04)
     bart(f, "grau", -0.22, 0.28, 0.12, 12); krone(f); return f
 
 
