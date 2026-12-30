@@ -1,6 +1,7 @@
 """Bilder der Gebäude, Einheiten und Klassen für die Fenster, aufgenommen aus ihren eigenen Modellen.
 
 aufnahme.py [buildings/hut units/leader …]   ohne Namen alle. Nach jedem neuen Modell laufen lassen, danach einmal in Godot einlesen (--import).
+Hat sich gatherer oder slinger geändert, danach auch `oberflaeche.py people`: Das Leute-Zeichen ist aus ihren Köpfen geschnitten.
 aufnahme.gd fotografiert, hier bekommt jedes Foto dieselbe Lichtkante, denselben Umriss und Schatten wie die Gegenstände (STIL_BILDER.md).
 """
 import os, subprocess, sys
