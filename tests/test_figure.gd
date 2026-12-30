@@ -34,6 +34,23 @@ func test_a_hat_does_not_shrink_the_body() -> void:
 		assert_float(bounds.end.y).override_failure_message("%s ist %.2f hoch" % [id, bounds.end.y]).is_between(1.7, 2.05)
 
 
+## Der weiche Fleck unter den Füßen liegt nur auf dem Gelände, nie auf Schuhen oder Häusern. Wer besiegt am Boden liegt, hat keinen mehr.
+func test_a_soft_shade_lies_under_everybody() -> void:
+	var figure: Figure = auto_free(Figure.create("gatherer", 1.7, Color.WHITE))
+	var scene: SceneState = (load("res://scenes/world.tscn") as PackedScene).get_state()
+	var ground: int = 0
+	for i: int in scene.get_node_count():
+		for property: int in scene.get_node_property_count(i):
+			if scene.get_node_property_name(i, property) == &"render_layers_mask":
+				ground = scene.get_node_property_value(i, property)
+	assert_int(ground & figure._shade.cull_mask).is_equal(Figure.GROUND_LAYER)
+	for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
+		assert_int(mesh.layers & figure._shade.cull_mask).is_equal(0)
+	assert_bool(figure._shade.visible).is_true()
+	figure.collapse("die")
+	assert_bool(figure._shade.visible).is_false()
+
+
 func test_folk_colour_is_shared_but_never_mixed_up() -> void:
 	var cloth := func(color: Color) -> ShaderMaterial:
 		var figure: Figure = auto_free(Figure.create("gatherer", 1.7, color))

@@ -384,16 +384,16 @@ func test_a_house_splinters_where_it_was_hit() -> void:
 	assert_array(_effects._next).is_equal([3, 1] as Array[int])
 
 
-## Ein Treffer hellt nur auf und übermalt nicht. Splitter und Staub fliegen auf der Seite des Angreifers, von einer unsichtbaren Gestalt keine.
+## Ein Treffer hellt nur auf und übermalt nicht. Stern, Funken und Staub kommen auf der Seite des Angreifers, bei einer unsichtbaren Gestalt nichts.
 func test_a_hit_brightens_and_throws_sparks() -> void:
 	_camera(Vector3(0, 2, 8))
 	assert_int(Figure.white.blend_mode).is_equal(BaseMaterial3D.BLEND_MODE_MUL)
 	var figure: Figure = _figure()
 	Effects.hit(figure, _figure(Vector3(0.0, 0.0, 2.0)))
-	assert_array(_effects._next).is_equal([Effects.SPARKS, 1] as Array[int])
+	assert_array(_effects._next).is_equal([Effects.SPARKS, Effects.EMBERS + 2] as Array[int])
 	figure.hide()
 	Effects.hit(figure, null)
-	assert_array(_effects._next).is_equal([Effects.SPARKS, 1] as Array[int])
+	assert_array(_effects._next).is_equal([Effects.SPARKS, Effects.EMBERS + 2] as Array[int])
 
 
 ## Wer mit der Klinge trifft, zieht kurz einen hellen Bogen nach, egal wie schnell er schlägt höchstens dreimal in der Sekunde. Die leere Hand zieht keinen.

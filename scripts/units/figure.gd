@@ -8,6 +8,10 @@ const PART_DIR: String = MODEL_DIR + "nations/"  ## woran man ein fremdes Volk a
 const ARM_DIR: String = MODEL_DIR + "arms/"  ## derselbe rechte Arm noch einmal, nur für die Ich-Sicht: viel dichter gemalt, die Finger einzeln
 const MODEL_HEIGHT: float = 2.7  ## so hoch ist jedes Modell von der Sohle bis zum Scheitel; Hut, Helm oder Krone ragen darüber hinaus
 const SHADER: Shader = preload("res://assets/units/figure.gdshader")
+const SHADE: Texture2D = preload("res://assets/effects/shade.tres")  ## runder Fleck unter den Füßen …
+const SHADE_SIZE := Vector3(1.1, 0.7, 1.1)  ## … so groß, am Rand ganz weich. Er reicht kaum unter die Füße: Wer springt, hat keinen …
+const SHADE_DARK: float = 0.45  ## … und in der Mitte so dunkel
+const GROUND_LAYER: int = 4  ## Ebene des Geländes (scenes/world.tscn): Nur dort ist er zu sehen, nicht auf Schuhen und Häusern
 
 const HAND := Vector3(-0.2, -1.2, 0.0)  ## Hand am rechten Arm des Modells (dessen Maße), Arm hängt nach -Y
 const FIST := Vector3(-0.2, -0.9, 0.0)  ## Werkzeug und Schwert sind dünn: ihr Stiel steckt in der Faust
@@ -48,6 +52,7 @@ var _muzzle: Vector3  ## Mündung der Schusswaffe in ihren Maßen
 var _aims: bool = false  ## die Hand hält eine Schusswaffe
 var _fade: Tween  ## lässt den Schein (glow) wieder verschwinden
 var _glow: Material  ## der Schein einer Fähigkeit, null = keiner
+var _shade := Decal.new()  ## dunkelt den Boden auch dort ab, wo keine Sonne hinkommt: Sonst wirkt die Gestalt aufgeklebt
 var _rest: Transform3D  ## so steht das Modell, wenn es nicht zuckt
 var _away: Vector3  ## um diese Achse kippt es vom Angreifer weg
 var _since_hit: float = INF  ## Sekunden seit dem letzten Treffer
@@ -69,6 +74,12 @@ static func create(model: String, height: float, cloth: Color, part: String = ""
 	figure._model = model
 	figure.add_child(scene)
 	figure._rest = scene.transform
+	figure._shade.texture_albedo = SHADE
+	figure._shade.size = SHADE_SIZE
+	figure._shade.modulate.a = SHADE_DARK
+	figure._shade.cull_mask = GROUND_LAYER
+	figure._shade.distance_fade_enabled = true  # ab 40 Blöcken wäre er nur noch wenige Bildpunkte groß
+	figure.add_child(figure._shade)
 	figure._animations = scene.get_node_or_null("AnimationPlayer") as AnimationPlayer
 	if figure._animations != null:
 		figure._animations.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL  # siehe _process
@@ -268,6 +279,7 @@ func _react(delta: float) -> void:
 
 ## Besiegt: "die" = sie fällt auf den Rücken, "slump" = sie sinkt in sich zusammen. So bleibt sie.
 func collapse(how: String) -> void:
+	_shade.hide()  # wo die Füße standen, liegt niemand
 	play(how)
 	_animations.speed_scale = 0.7
 	_animations.animation_finished.connect(func(_name: StringName) -> void: set_process(false))
