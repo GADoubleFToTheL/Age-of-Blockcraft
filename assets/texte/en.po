@@ -2222,7 +2222,7 @@ msgstr "Marksman"
 #. Satz · höchstens 35 Zeichen
 #. data/classes.json: classes.archer.brief
 msgid "Schießt weit und\nweicht aus"
-msgstr "Shoots far and\ndodges"
+msgstr "Shoots far\nand dodges"
 
 #. Satz
 #. data/classes.json: classes.archer.description
@@ -4162,7 +4162,7 @@ msgstr "Enchantments"
 #. Titel
 #. scripts/ui/research_tree.gd: _add_enchantments
 msgid "Damit verzauberst du deine Ausrüstung am Runentisch."
-msgstr "Use these to enchant your gear at the Rune Table."
+msgstr "Use these to enchant your gear at the rune table."
 
 #. Wort
 #. scripts/ui/research_tree.gd: _add_enchantments
