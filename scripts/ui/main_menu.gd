@@ -491,10 +491,14 @@ func _add_card(slot: int, width: float, wanted: String = "") -> void:
 	var other: Dictionary = SaveGame.read_header(slot, SaveGame.OTHER_GAME)
 	var loads: bool = problem.is_empty()
 	var row: HBoxContainer = card.add_save(GameData.say("Platz %d") % slot, header, problem, _incomplete(header, other))
+	var taken: bool = SaveGame.exists(slot)
+	if not taken:
+		card.theme_type_variation = &"EmptyCard"
 	if not wanted.is_empty():
-		if SaveGame.exists(slot):
+		if taken:
 			SaveCard.add_button(row, "Löschen", _show_delete.bind(slot), &"DangerButton")
-		SaveCard.add_button(row, "Neues Spiel", _show_modes.bind(slot), &"BlueButton" if wanted == "Neues Spiel" else &"")
+		# auf einem belegten Platz leise: Neben „Weiterspielen“ darf nichts heller sein
+		SaveCard.add_button(row, "Neues Spiel", _show_modes.bind(slot), &"BlueButton" if wanted == "Neues Spiel" else &"QuietButton" if taken else &"")
 		if loads:
 			SaveCard.add_button(row, "Weiterspielen" if which == SaveGame.LAST else "Vorigen Stand laden", _play.bind(slot, which, header),
 				&"BlueButton" if wanted == "Weiterspielen" else &"QuietButton")

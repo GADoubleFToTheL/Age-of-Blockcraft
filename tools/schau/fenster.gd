@@ -33,7 +33,7 @@ class Driver extends "res://_schau/helfer.gd":
 		get_viewport().disable_3d = true
 		if OS.get_environment("OBERFLAECHE") != "":
 			Options.set_value("display", "ui_scale", float(OS.get_environment("OBERFLAECHE")))
-		var header: Dictionary = {"mode": "normal", "block_names": [], "class": "builder", "level": 8, "play_time": 36000.0, "saved_at": "24.12.2026 14:03"}
+		var header: Dictionary = {"mode": "normal", "block_names": [], "class": "builder", "level": 8, "age": 4, "play_time": 36000.0, "saved_at": "24.12.2026 14:03"}
 		for game: int in [1, 2]:
 			SaveGame.write(1, header.merged({"game": game}), {"wood": 1})
 		await _f(20)

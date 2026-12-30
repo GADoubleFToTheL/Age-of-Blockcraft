@@ -15,7 +15,7 @@ const STYLES: Dictionary = {  ## Typ -> Kästen, die er selbst mitbringt
 	"VScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"], "HScrollBar": ["scroll", "grabber", "grabber_highlight", "grabber_pressed"],
 	"ItemList": ["panel", "selected", "hovered", "hovered_selected"], "HSeparator": ["separator"], "VSeparator": ["separator"],
 	"LineEdit": ["normal", "focus"], "PanelContainer": ["panel"], "WindowFrame": ["panel"], "WindowHead": ["panel"], "TooltipPanel": ["panel"],
-	"Slot": ["panel"], "SlotChosen": ["panel"], "SlotMagic": ["panel"], "SaveCard": ["panel"],
+	"Slot": ["panel"], "SlotChosen": ["panel"], "SlotMagic": ["panel"], "SaveCard": ["panel"], "EmptyCard": ["panel"],
 	"HudBoard": ["panel"], "HudCell": ["panel"], "HudNote": ["panel"], "HintBand": ["panel"], "RedCloth": ["panel"], "GoldCloth": ["panel"], "LifeBar": ["fill"], "GoldBar": ["fill"],
 	"KeyCap": ["normal"], "Ribbon": ["normal"],
 }

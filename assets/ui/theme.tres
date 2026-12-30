@@ -41,6 +41,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/board_c_pressed.png" id="board_c_pressed"]
 [ext_resource type="Texture2D" path="res://assets/ui/field_ready.png" id="field_ready"]
 [ext_resource type="Texture2D" path="res://assets/ui/field_column.png" id="field_column"]
+[ext_resource type="Texture2D" path="res://assets/ui/field_empty.png" id="field_empty"]
 [ext_resource type="Texture2D" path="res://assets/ui/board_goal.png" id="board_goal"]
 [ext_resource type="Texture2D" path="res://assets/ui/goal_edge.png" id="goal_edge"]
 
@@ -384,6 +385,15 @@ content_margin_right = 12.0
 content_margin_bottom = 8.0
 script = ExtResource("sharp_box")
 texture = ExtResource("field")
+edge = Vector4(8, 8, 8, 8)
+
+[sub_resource type="StyleBox" id="empty_card"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+script = ExtResource("sharp_box")
+texture = ExtResource("field_empty")
 edge = Vector4(8, 8, 8, 8)
 
 [sub_resource type="StyleBox" id="input"]
@@ -1114,6 +1124,8 @@ GoalBoard/styles/normal = SubResource("goal_board")
 GoalBoard/styles/pressed = SubResource("goal_board_pressed")
 GoalCard/base_type = &"GoalPlace"
 GoalCard/styles/focus = SubResource("focus")
+EmptyCard/base_type = &"SaveCard"
+EmptyCard/styles/panel = SubResource("empty_card")
 GoalEdge/base_type = &"Panel"
 GoalEdge/styles/panel = SubResource("goal_edge")
 GoalPlace/base_type = &"Button"

@@ -15,7 +15,7 @@ TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht ge
     "frame": (96, 96, 36, 36, 36, 36), "frame_ground": (576, 336), "head": (96, 44, 28, 6, 28, 10),
     **{n: (48, 44, 12, 10, 12, 14) for n in ("board", "board_hover", "board_pressed", "board_disabled", "board_chosen", "board_quiet", "board_danger", *(f"board_{a}{z}" for a in "bc" for z in ("", "_hover", "_pressed")))},
     **{n: (48, 48, 8, 8, 8, 8) for n in ("field", "field_hover", "field_chosen", "field_done", "field_disabled", "field_magic")},
-    **{n: (48, 48, 8, 8, 8, 8) for n in ("field_ready", "field_column", "goal_edge")}, "board_goal": (48, 44, 12, 10, 12, 14),
+    **{n: (48, 48, 8, 8, 8, 8) for n in ("field_ready", "field_column", "field_empty", "goal_edge")}, "board_goal": (48, 44, 12, 10, 12, 14),
     "groove": (48, 16, 5, 5, 5, 5), "fill": (48, 16, 5, 5, 5, 5), "thumb": (16, 48, 5, 5, 5, 5),
     "banner": (560, 200), "ornament": (440, 28),
     "panel": (64, 64, 18, 18, 18, 18), "tie": (24, 64), "band": (180, 36, 76, 10, 76, 10), "key": (28, 26, 8, 7, 8, 10),  # ab hier: was beim Spielen auf dem Bild liegt
@@ -292,6 +292,11 @@ def field_ready(b):
 def field_column(b): fach(b, ink("#1a120c"), ink("#4f3a29"), 0.7, -1.0, 0.6, 1.3)  # Grund einer ganzen Spalte: halb so hell wie der Rand einer Kachel, sonst sieht man die Linien davor nicht
 
 
+def field_empty(b):
+    """Leerer Speicherplatz: ein heller Rand, darin nur ein Schatten auf der Bretterwand. Ein dunkles Feld ohne Inhalt sähe aus wie ein schwarzer Balken."""
+    i = fach(b, FELD, ink("#a07a58"), 1.4, -1.7, 0.6); b.a *= 1 - 0.68 * step(-i, 0.0, 1.2)
+
+
 def field_chosen(b):
     i = fach(b, ink("#264a8c"), SCHRIFT, 0.4, -1.4); b.auf(np.abs(i + 2.5) - 0.4, ink("#7d9bd6"), 0.75)  # Naht: Auch leer sieht man, dass es Tuch ist
 
@@ -534,7 +539,7 @@ def nobody(b):
     """Leerer Speicherplatz: Kopf und Schultern einer Figur, in das dunkle Feld geschnitzt wie ein Fach, in dem noch niemand sitzt."""
     kopf = vieleck(b, [(16.5, 11), (20.5, 6), (43, 5.4), (47.4, 10), (47.8, 33), (43.5, 40.5), (32, 43), (21, 41), (16.8, 34.5)], 2.0)
     rumpf = vieleck(b, [(5, 57), (6.4, 48), (12, 42.4), (21, 38.5), (43, 38), (52, 41.6), (57.4, 47.4), (59, 57), (46, 60.2), (32, 61), (18, 60.4)], 1.6); d = np.minimum(kopf, rumpf)
-    b.auf(np.roll(d, (round(0.9 * K), round(0.7 * K)), (0, 1)) - 0.5, ink("#7a5738"), 0.8, 2); b.auf(d - 0.7, TINTE); b.auf(d, ink("#3b2d21")); b.d = d
+    b.auf(np.roll(d, (round(0.9 * K), round(0.7 * K)), (0, 1)) - 0.5, ink("#8f6a49"), 0.8, 2); b.auf(d - 0.7, TINTE); b.auf(d, ink("#574331")); b.d = d
     for dx, dy, k in ((1.2, 1.5, -1.6), (2.6, 3.2, -0.9)): b.ton(np.clip(0.5 + np.roll(d, (round(dy * K), round(dx * K)), (0, 1)) * K / 3, 0, 1) * (d < 0), k)
     b.ton((rumpf < 0) * step(kopf, -0.3, 0.3) * np.clip(1 - kopf / 5.0, 0, 1), -1.7)  # der Kopf wirft seinen Schatten auf die Schultern
 
@@ -549,7 +554,7 @@ def ribbon(b):
     fase(b, d, 0.8, 1.7, -1.7)
 
 
-MALER = {f.__name__: f for f in (frame, frame_ground, head, board, board_goal, goal_edge, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_ready, field_column, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
+MALER = {f.__name__: f for f in (frame, frame_ground, head, board, board_goal, goal_edge, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_ready, field_column, field_empty, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
                                     panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle, close, nobody, ribbon)}
 MALER |= {f"board_{a}{f.__name__[5:]}": functools.partial(f, art=k) for k, a in enumerate("bc", 1) for f in (board, board_hover, board_pressed)}
 
