@@ -15,6 +15,7 @@ Für alle, die am Code arbeiten. Was das Spiel können soll, steht in `GAME_DESI
   Jede neue Seite geht durch `_focus_first` und nimmt danach 0,4 Sekunden keinen Klick an (`FRESH`): Sonst trifft sie der zweite eines Doppelklicks.
   Modus, Schwierigkeitsgrad und Klasse baut `_add_choices` als Kacheln mit Bild: `"brief"` (höchstens zwei kurze Zeilen, `\n` trennt sie) steht auf der Kachel,
   `"description"` darunter im Feld, sobald man auf die Kachel zeigt oder sie mit den Pfeiltasten wählt. `"recommended": true` gibt ihr das Fähnchen „Empfohlen“ und die erste Wahl.
+  Bei der Klasse stehen im Feld auch ihre Fähigkeiten mit Bild und `"brief"` (`_abilities_of`, alles aus dem Klassenbaum mit `"ability"`).
 - **Welt:** Es gibt zwei Rechnungen. `WorldGenerator` (Fassung 1) baut die eine Welt von früher und ändert sich nie, das prüft `tests/test_land.gd`.
   `LandGenerator` (Fassung 2) baut aus einer Zahl und `"land"` in `data/world.json` jedes Mal eine andere: bei einem neuen Spiel, wenn
   `GameSession.world_seed` über 0 ist. Das Menü setzt immer eine (`_start` in `main_menu.gd`), 0 gibt es nur ohne Menü, also in Tests. Nach dem Laden steht
