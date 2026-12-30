@@ -534,6 +534,20 @@ func _check_words(window: Node) -> void:
 		assert_array(Pseudo.leaks(window)).override_failure_message("%s: Das geht am Übersetzen vorbei: %s" % [window.name, Pseudo.leaks(window)]).is_empty()
 
 
+## Mit den Pfeiltasten kommt man von der ersten Wahl zu allem, was sich drücken lässt.
+func _check_arrows(window: Control) -> void:
+	var able: Array = window.find_children("*", "Control", true, false).filter(func(part: Control) -> bool:
+		return part.focus_mode == Control.FOCUS_ALL and part.is_visible_in_tree())
+	var reached: Array = able.slice(0, 1)
+	for part: Control in reached:  # wächst unterwegs
+		for side: Side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			var next: Control = part.find_valid_focus_neighbor(side)
+			if next != null and not next in reached:
+				reached.append(next)
+	var lost: Array = able.filter(func(part: Control) -> bool: return not part in reached)
+	assert_array(lost).override_failure_message("%s: Mit den Pfeiltasten nicht zu erreichen: %s" % [window.name, lost]).is_empty()
+
+
 ## still: Hier ist alles auf einmal zu sehen, nichts rollt.
 func _check(window: Control, open: String = "open", still: bool = false) -> void:
 	if not open.is_empty():
@@ -542,6 +556,7 @@ func _check(window: Control, open: String = "open", still: bool = false) -> void
 		await get_tree().process_frame
 	if not window is EndWindow:  # was darin steht, setzt dieser Test selbst ein; das echte prüft test_language
 		_check_words(window)
+	_check_arrows(window)
 	var panel: PanelContainer = window.find_children("*", "PanelContainer", true, false)[0]
 	var up: float = WindowFrame.PICTURE_UP if panel is WindowFrame and (panel as WindowFrame)._picture_place.is_visible_in_tree() else 0.0
 	assert_bool(_pseudo or _screen.get_visible_rect().encloses(panel.get_global_rect().grow_side(SIDE_TOP, up))).override_failure_message(
