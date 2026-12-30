@@ -15,6 +15,7 @@ TEILE = {  # Name -> Breite, Höhe, dann was links, oben, rechts, unten nicht ge
     "frame": (96, 96, 36, 36, 36, 36), "head": (96, 44, 28, 6, 28, 10),
     **{n: (48, 44, 12, 10, 12, 14) for n in ("board", "board_hover", "board_pressed", "board_disabled", "board_chosen", "board_quiet", "board_danger")},
     **{n: (48, 48, 8, 8, 8, 8) for n in ("field", "field_hover", "field_chosen", "field_done", "field_disabled", "field_magic")},
+    "field_ready": (48, 48, 8, 8, 8, 8),
     "groove": (48, 16, 5, 5, 5, 5), "fill": (48, 16, 5, 5, 5, 5), "thumb": (16, 48, 5, 5, 5, 5),
     "banner": (560, 200), "ornament": (440, 28),
     "panel": (64, 64, 18, 18, 18, 18), "tie": (24, 64), "band": (180, 36, 76, 10, 76, 10), "key": (28, 26, 8, 7, 8, 10),  # ab hier: was beim Spielen auf dem Bild liegt
@@ -235,7 +236,12 @@ def fach(b, grund, rand, hell=1.5, dunkel=-1.9, tief=1.0, breite=2.0, ecke=1.8, 
 def field(b): fach(b, FELD, RAND)
 def field_hover(b): i = fach(b, ink("#2b2018"), ink("#f1d9b0"), 1.2, -1.6)
 def field_disabled(b): fach(b, ink("#211912"), ink("#574433"), 0.5, -0.9, 0.0, 1.3)
-def field_done(b): fach(b, ink("#3f6b33"), ink("#8fbf6b"), 1.2, -2.2)
+def field_done(b): fach(b, ink("#1f2417"), ink("#6d984e"), 1.0, -1.6, 0.7, 1.7)  # erledigt: tritt zurück, nur Rand und Haken sind grün
+
+
+def field_ready(b):
+    """Geht jetzt: ein Rand aus blauem Tuch, drei Punkte breit, mit heller Kante. Derselbe Stoff wie das Tuch über den Fenstern und der Hauptknopf."""
+    fach(b, ink("#20273a"), ink("#3b6cc4"), 1.0, -1.5, 0.8, 3.1); d = schnitt(b, 0.9, 0.9, b.b - 0.9, b.h - 0.9, 1.8, 21); b.auf(np.abs(d + 0.75) - 0.45, ink("#c6d8fb"))
 
 
 def field_chosen(b):
@@ -494,7 +500,7 @@ def ribbon(b):
     fase(b, d, 0.7, 1.6, -1.6)
 
 
-MALER = {f.__name__: f for f in (frame, head, board, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
+MALER = {f.__name__: f for f in (frame, head, board, board_hover, board_pressed, board_disabled, board_chosen, board_quiet, board_danger, field, field_hover, field_chosen, field_done, field_ready, field_disabled, field_magic, groove, fill, thumb, banner, ornament,
                                     panel, tie, band, key, warning, warning_gold, fill_life, fill_gold, flag, flag_cloth, mouse_left, mouse_right, mouse_middle, mouse_wheel, needle, close, nobody, ribbon)}
 
 

@@ -208,6 +208,7 @@ func test_refresh_updates_tiles_in_place() -> void:
 	var tile: PictureButton = tree._tiles["stone_tools"]
 	tile.mouse_entered.emit()
 	assert_bool(tile.disabled).is_true()  # noch keine Punkte
+	assert_str(tile.theme_type_variation).is_equal("ReadyTile")  # blau heißt: Der Weg ist frei. Was am Preis fehlt, sagt die orange Zahl
 	assert_str(tree._frame.foot.text).is_equal("Steinwerkzeug: Figur und Dorfbewohner bauen 25 % schneller ab. "
 		+ "Neu: Stein-Spitzhacke und vier weitere Rezepte. (Es fehlen: 10 Forschungspunkte, 10 Holz, 5 Stein)")
 	research.points = 50.0
@@ -224,6 +225,7 @@ func test_refresh_updates_tiles_in_place() -> void:
 	assert_bool(tile.disabled).is_false()
 	assert_str(tree._tiles["baskets"]._badge.texture.resource_path).ends_with("lock.png")  # erst Steinwerkzeug
 	assert_bool(tree._tiles["baskets"]._badge.visible).is_true()
+	assert_str(tree._tiles["baskets"].theme_type_variation).is_equal("TileButton")
 	assert_bool(tree._tiles["smelting"]._badge.visible).is_false()  # sein Schloss steht über der ganzen Spalte
 	await _click(tile.get_global_rect().get_center(), tree.get_viewport())
 	assert_bool(research.researched.has("stone_tools")).is_true()
@@ -231,8 +233,9 @@ func test_refresh_updates_tiles_in_place() -> void:
 	assert_str(tile.theme_type_variation).is_equal("DoneTile")  # grün, und der Haken sagt es auch ohne Farbe
 	assert_str(tile._badge.texture.resource_path).ends_with("check.png")
 	assert_bool(tile.disabled).is_true()
+	assert_bool(tile.cost.visible).is_false()  # bezahlt ist bezahlt
 	assert_str(tree._frame.foot.text).ends_with("(erforscht)")
-	assert_str(tree._tiles["baskets"].theme_type_variation).is_equal("TileButton")
+	assert_str(tree._tiles["baskets"].theme_type_variation).is_equal("ReadyTile")
 	assert_object(tree._tiles["baskets"]._badge.texture).is_null()
 	assert_str(tree._points.text).is_equal("40")
 
@@ -373,12 +376,14 @@ func test_class_window_learns_and_resets() -> void:
 		assert_str(tree._status.text).ends_with(", Stufe 8 · höchste Stufe erreicht")
 		assert_str(tree._points.text).is_equal("Freie Klassenpunkte: 7")
 		var upgrade: String = hero.get_techs().keys().filter(func(id: String) -> bool: return hero.ability(id).is_empty())[0]
+		_check_buys(tree)
 		for id: String in tree._tiles:
 			assert_str(tree._tiles[id].note.text).is_equal(hero.get_techs()[id]["brief"])
 			assert_bool(tree._tiles[id].note.is_visible_in_tree()).is_true()
 		tree._tiles[upgrade].pressed.emit()
 		tree._refresh()
 		assert_bool(hero.researched.has(upgrade)).is_true()
+		_check_buys(tree)
 		tree._point_at(upgrade)
 		assert_str(tree._frame.foot.text).ends_with("gelernt)")
 		assert_bool(tree._respec.note.visible).is_false()
@@ -401,6 +406,22 @@ func test_class_window_learns_and_resets() -> void:
 			assert_str(tree._energies[id].text).is_equal(str(roundi(hero.ability(id)["energy"])))
 			assert_str(tree._keys[id].text).is_equal(Controls.text_of("ability_%d" % hero.ability(id)["slot"], "short"))
 			assert_bool(tree._keys[id].is_visible_in_tree()).is_true()
+
+
+## Blau mit dem Schild „1 Punkt“ ist genau das, was man jetzt lernen kann. Ohne freie Punkte leuchtet nichts.
+func _check_buys(tree: ResearchTree) -> void:
+	for points: float in [tree._hero.points, 0.0]:
+		var before: float = tree._hero.points
+		tree._hero.points = points
+		tree._refresh()
+		for id: String in tree._tiles:
+			var now: bool = tree._hero.research_problem(id, _village, _inventory).is_empty()
+			assert_bool(tree._buys[id].visible).override_failure_message("%s, %d frei" % [id, points]).is_equal(now)
+			assert_bool(tree._tiles[id].theme_type_variation == &"ReadyTile").override_failure_message("%s, %d frei" % [id, points]).is_equal(now)
+			for part: Control in [tree._tiles[id].title, tree._tiles[id].note]:
+				assert_bool(now and part.get_global_rect().intersects(tree._buys[id].get_global_rect())).override_failure_message("Das Schild verdeckt „%s“" % part.text).is_false()
+		tree._hero.points = before
+	tree._refresh()
 
 
 ## Reiter im Tuch: Ein echter Klick auf einen anderen meldet die Seite, der eigene ist gedrückt und tut nichts. Ohne Klasse fehlt „Klasse“.

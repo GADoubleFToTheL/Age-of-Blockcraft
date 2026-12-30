@@ -32,6 +32,7 @@
 [ext_resource type="Texture2D" path="res://assets/ui/fill_life.png" id="fill_life"]
 [ext_resource type="Texture2D" path="res://assets/ui/fill_gold.png" id="fill_gold"]
 [ext_resource type="Texture2D" path="res://assets/ui/ribbon.png" id="ribbon"]
+[ext_resource type="Texture2D" path="res://assets/ui/field_ready.png" id="field_ready"]
 
 [sub_resource type="StyleBox" id="board"]
 content_margin_left = 14.0
@@ -659,6 +660,61 @@ script = ExtResource("sharp_box")
 texture = ExtResource("keycap")
 edge = Vector4(8, 7, 8, 10)
 
+[sub_resource type="StyleBox" id="tile_ready"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+script = ExtResource("sharp_box")
+texture = ExtResource("field_ready")
+edge = Vector4(8, 8, 8, 8)
+
+[sub_resource type="StyleBox" id="tile_ready_hover"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+script = ExtResource("sharp_box")
+texture = ExtResource("field_ready")
+edge = Vector4(8, 8, 8, 8)
+tint = Color(1.3, 1.3, 1.3, 1)
+
+[sub_resource type="StyleBox" id="tile_ready_pressed"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+script = ExtResource("sharp_box")
+texture = ExtResource("field_ready")
+edge = Vector4(8, 8, 8, 8)
+tint = Color(0.75, 0.75, 0.75, 1)
+
+[sub_resource type="StyleBox" id="tile_ready_lacking"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 7.0
+script = ExtResource("sharp_box")
+texture = ExtResource("field_ready")
+edge = Vector4(8, 8, 8, 8)
+tint = Color(0.8, 0.8, 0.8, 1)
+
+[sub_resource type="StyleBoxFlat" id="point_sign"]
+content_margin_left = 8.0
+content_margin_top = 1.0
+content_margin_right = 8.0
+content_margin_bottom = 1.0
+bg_color = Color(0.1843, 0.3412, 0.6353, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7765, 0.8471, 0.9843, 1)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [sub_resource type="StyleBox" id="ribbon"]
 content_margin_left = 11.0
 content_margin_top = 3.0
@@ -889,3 +945,13 @@ WindowFrame/base_type = &"PanelContainer"
 WindowFrame/styles/panel = SubResource("frame_cloth")
 WindowHead/base_type = &"PanelContainer"
 WindowHead/styles/panel = SubResource("head")
+PointSign/base_type = &"Label"
+PointSign/font_sizes/font_size = 14
+PointSign/fonts/font = ExtResource("bold")
+PointSign/styles/normal = SubResource("point_sign")
+ReadyTile/base_type = &"TileButton"
+ReadyTile/colors/font_disabled_color = Color(0.9569, 0.9176, 0.8392, 1)
+ReadyTile/styles/disabled = SubResource("tile_ready_lacking")
+ReadyTile/styles/hover = SubResource("tile_ready_hover")
+ReadyTile/styles/normal = SubResource("tile_ready")
+ReadyTile/styles/pressed = SubResource("tile_ready_pressed")

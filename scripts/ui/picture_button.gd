@@ -3,11 +3,12 @@ extends Button
 ## Kachel zum Drücken: Bild, Name und darunter der Preis oder ein Satz. Stehend (Bau-Brett, Ausbilden) oder liegend (Forschung, Runentisch).
 ## Neu bauen nur, wenn sich ändert, welche Kacheln es gibt: Ein Neubau verschluckt den Klick. Preis, Satz und Zustand lassen sich ändern.
 
-enum State { OPEN, LOCKED, DONE }
+enum State { OPEN, LOCKED, DONE, READY }
 
 const INSET: float = 6.0
 const BADGE: float = 20.0  ## Haken oder Schloss in der Ecke
 const PALE: float = 0.6
+const PAST: float = 0.8  ## Bild von etwas Erledigtem: Es tritt hinter das zurück, was jetzt geht
 
 var lines := VBoxContainer.new()  ## Name, Preis oder Satz; darunter passt noch mehr
 var title := Label.new()
@@ -105,12 +106,13 @@ func show_locked(on: bool) -> void:
 	title.add_theme_color_override("font_color", WindowFrame.QUIET if on else WindowFrame.TEXT)
 
 
-## LOCKED: blass, mit Schloss. DONE: grün, mit Haken. Beide lassen sich nicht drücken. badge = false lässt das Zeichen weg, wenn schon über
-## der ganzen Reihe eins steht.
+## LOCKED: blass, mit Schloss. DONE: grüner Rand, mit Haken, etwas zurückgenommen. Beide lassen sich nicht drücken. READY: blauer Rand, das geht
+## jetzt; fehlen nur Rohstoffe, setzt der Aufrufer disabled, und er bleibt blau. badge = false lässt das Zeichen weg, wenn schon über der ganzen
+## Reihe eins steht.
 func set_state(state: State, badge: bool = true) -> void:
-	disabled = state != State.OPEN
-	theme_type_variation = &"DoneTile" if state == State.DONE else &"TileButton"
-	show_badge("" if state == State.OPEN else "check" if state == State.DONE else "lock")
+	disabled = state == State.LOCKED or state == State.DONE
+	theme_type_variation = &"DoneTile" if state == State.DONE else &"ReadyTile" if state == State.READY else &"TileButton"
+	show_badge("check" if state == State.DONE else "lock" if state == State.LOCKED else "")
 	_badge.visible = badge
-	_picture.modulate.a = PALE if state == State.LOCKED else 1.0
+	_picture.modulate.a = PALE if state == State.LOCKED else PAST if state == State.DONE else 1.0
 	title.add_theme_color_override("font_color", WindowFrame.QUIET if state == State.LOCKED else WindowFrame.TEXT)

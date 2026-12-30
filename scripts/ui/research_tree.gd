@@ -54,6 +54,7 @@ var _tiles: Dictionary[String, PictureButton] = {}
 var _keys: Dictionary[String, Label] = {}  ## Fähigkeit -> ihre Taste, auf der Kachel
 var _energies: Dictionary[String, Label] = {}  ## Fähigkeit -> ihre Energie, dahinter
 var _signs: Dictionary[String, Label] = {}  ## obere Seite einer Wahl -> ihr Schild „oder“
+var _buys: Dictionary[String, Label] = {}  ## nur auf der Seite „Klasse“: Feld -> sein Schild „1 Punkt“, zu sehen, solange man es lernen kann
 var _advances: Dictionary[int, PictureButton] = {}  ## Zeitalter -> „Aufsteigen“ in seiner Spalte; zu sehen ist nur das nächste
 var _levels: Array[Array] = []  ## nur auf der Seite „Magie“: je Stufe einer Verzauberung [nötige Forschung, Zeichen, Wirkung]
 var _status: Label  ## Klasse, Stufe und Erfahrung
@@ -117,6 +118,7 @@ func setup(village: Village, inventory: Inventory, items: Dictionary, hero: Hero
 		_respec.pressed.connect(func() -> void:
 			if hero.respec(village, inventory):
 				Sounds.ui("enchant"))
+		_respec.theme_type_variation = &"QuietButton"
 	_frame.show_help("")
 	_frame.foot.custom_minimum_size.y = EXPLAIN
 	_research.changed.connect(_queue_refresh)
@@ -357,6 +359,9 @@ func _build() -> void:
 		if _hero != null:
 			tile.note.add_theme_font_size_override("font_size", 14)
 			tile.show_note(_techs[id].get("brief", ""))
+			_buys[id] = _add_text(tile, 0, &"PointSign")
+			_buys[id].text = "1 Punkt"
+			_buys[id].set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
 			if _techs[id].has("ability"):  # darunter: mit welcher Taste und wie viel Energie
 				tile.cost.visible = true
 				tile.cost.get_parent().move_child(tile.cost, -1)
@@ -405,8 +410,8 @@ func _is_done(age: int) -> bool:
 		return int(_techs[id].get("age", 1)) != age or _research.researched.has(id) or _research.rivals(id).any(func(rival: String) -> bool: return _research.researched.has(rival)))
 
 
-## Erforscht: grün mit Haken. Fehlt eine Voraussetzung oder ist die andere Seite der Wahl erforscht: blass mit Schloss, fehlt das Zeitalter:
-## blass, dann steht das Schloss über der Spalte. Sonst hell, und was am Preis fehlt, ist orange.
+## Drei Zustände (PictureButton.set_state): fertig, gesperrt, und was jetzt geht. Das bleibt auch blau, wenn nur am Preis etwas fehlt, die Zahl
+## ist dann orange. Fehlt das Zeitalter, steht das Schloss über der Spalte. In der Klasse geht nur etwas, solange Punkte frei sind.
 func _refresh_tile(id: String) -> void:
 	var tile: PictureButton = _tiles[id]
 	var tech: Dictionary = _techs[id]
@@ -414,13 +419,15 @@ func _refresh_tile(id: String) -> void:
 	var later: bool = int(tech.get("age", 1)) > _research.age
 	var lost: bool = not done and _research.rivals(id).any(func(rival: String) -> bool: return _research.researched.has(rival))
 	var closed: bool = lost or not done and (later or not _requires(tech).all(func(needed: String) -> bool: return _research.researched.has(needed)))
-	tile.set_state(PictureButton.State.DONE if done else PictureButton.State.LOCKED if closed else PictureButton.State.OPEN, done or not later)
+	var now: bool = _hero == null or _hero.points >= 1.0
+	tile.set_state(PictureButton.State.DONE if done else PictureButton.State.LOCKED if closed else PictureButton.State.READY if now else PictureButton.State.OPEN,
+		done or not later)
 	tile.disabled = not _research.research_problem(id, _village, _inventory).is_empty()
 	tile.cost.modulate.a = FADED if closed else 1.0
 	tile.note.modulate.a = tile.cost.modulate.a
 	if _hero == null:
-		var have: Callable = func(item_id: String) -> int: return 1 << 30 if done or closed else _have(item_id)
-		tile.show_cost(tech.get("cost", {}), have, int(tech.get("points", 0)))
+		tile.show_cost(tech.get("cost", {}), func(item_id: String) -> int: return 1 << 30 if done or closed else _have(item_id), int(tech.get("points", 0)))
+		tile.cost.visible = not done  # bezahlt ist bezahlt
 		if lost:
 			tile.show_note("nicht gewählt")
 			tile.note.modulate.a = 1.0  # der Grund, kein blasser Preis
@@ -429,7 +436,7 @@ func _refresh_tile(id: String) -> void:
 		if _signs.has(id):
 			_signs[id].self_modulate = WindowFrame.QUIET if done or closed else WindowFrame.GOLD
 	else:
-		tile.note.add_theme_color_override("font_color", WindowFrame.TEXT if done else WindowFrame.QUIET)  # leise ist auf Grün nicht zu lesen
+		_buys[id].visible = now and not done and not closed
 	if _keys.has(id):  # Verbesserungen ändern die Energie, die Einstellungen die Taste
 		var ability: Dictionary = _hero.ability(id)
 		_keys[id].text = Controls.text_of("ability_%d" % int(ability["slot"]), "short")
@@ -455,10 +462,10 @@ func _refresh_hero() -> void:
 		_respec.show_note(problem)
 
 
-## Auf dem hellen Brett ist die Schrift dunkel, auf dem gesperrten hell.
+## Auf dem hellen Brett ist die Schrift dunkel, auf dem dunklen und dem gesperrten hell.
 func _enable_board(board: PictureButton, on: bool) -> void:
 	board.disabled = not on
-	board.cost.ink = get_theme_color("font_color" if on else "font_disabled_color", "Button")
+	board.cost.ink = board.get_theme_color("font_color" if on else "font_disabled_color")
 	board.title.add_theme_color_override("font_color", board.cost.ink)
 
 
