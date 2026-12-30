@@ -553,9 +553,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 - Den Signalen `died` und `destroyed` keine Parameter hinzufügen: Viele Stellen binden eigene Werte daran.
 - **Wonach freie Leute graben,** entscheidet `WorkPlanner.pick_item` nach `data/work.json`: gesucht wird, wovon im Verhältnis zum Wunsch am wenigsten da ist,
   Verarbeitetes eingerechnet (`"made_into"`, `with_products`). Liegt nichts offen da, gräbt `Villager` eine Treppe (`_start_quarry`). Sie beginnt auf dem
-  nächsten freien Platz neben einem Lager (`WorkPlanner.stair_place`), höchstens drei graben an derselben (`STAIR_DIGGERS`), und `Village.stairs` merkt sich, wo nichts mehr zu
-  holen ist. Zählte jeder für sich, lägen die Gruben nach einer Stunde 26 bis 38 Blöcke weit draußen. Steht das Gesuchte unter
-  `"tunnel_steps"`, geht sie am Fuß waagrecht weiter, und `planner.tunnels` zählt durchs ganze Dorf, damit jeder eine andere Richtung bekommt. Nach unten führt die Wegsuche
+  nächsten freien Platz rund um ein Lager (`WorkPlanner.stair_place`, Raster `STAIR_GAP` = 5 × 5), jeder gräbt seine eigene, und `Village.stairs` merkt sich, was vergeben ist
+  oder nicht taugt. Taugen heißt auch: Ringsum müssen drei Viertel des Gesteins noch stehen (`FRESH`, `_fits_quarry`). **Darauf nicht verzichten:** Neben alten Treppen ist das
+  Erz aus den Wänden schon geholt. Als die Plätze enger lagen, stimmte der Ertrag an Stein, aber ab Minute 75 kam nur noch halb so viel Eisen heim. Steht das Gesuchte unter
+  `"tunnel_steps"`, geht die Treppe am Fuß waagrecht weiter. Nach unten führt die Wegsuche
   nur über den Eingang (`_way_in`), sie sieht höchstens 300 Felder. Beide Grabungen eines Sammlers bleiben gemerkt (`_other_quarry`): Sonst fände er nach einem Wechsel nicht zurück.
 
 - Schon Bezahltes kommt mit `Village.give_back` zurück, nie mit `add_stock`: Das zählt als gesammelt und gäbe Forschungspunkte und Meilensteine.

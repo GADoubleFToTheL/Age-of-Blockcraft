@@ -12,7 +12,7 @@ const STAIR_START: int = 6  ## so weit vom Lager beginnen die ersten Treppen
 const STAIR_GAP: int = 5  ## so weit liegt die nächste weg, daneben wie dahinter: So sieht man an ihren Wänden Erz, das man von keiner anderen sieht
 const STAIR_ROWS: int = 13  ## so viele Reihen passen um ein Lager, die letzte beginnt 66 Blöcke weit weg: Dahinter trägt der Boden nicht mehr
 const STAIR_WALK_SHARE: float = 0.2  ## so viel zählt der Weg dorthin gegenüber dem zum Lager
-const STAIR_TRIES: int = 12  ## so viele untaugliche Plätze sieht sich einer auf einmal an, damit es nicht ruckelt
+const STAIR_TRIES: int = 4  ## so viele Plätze prüft einer auf einmal genau (je gut eine halbe Millisekunde), damit es nicht ruckelt
 const REPAIR_LATER: float = 1.0e5  ## Blöcke, um die ein beschädigtes Haus weiter weg zählt: Jede Baustelle geht vor
 
 var config: Dictionary
@@ -152,27 +152,29 @@ static func stair_spots() -> Array[Array]:
 ## hinausliefe, bliebe für immer stehen. fits(Anfang, Richtung): Taugt der Platz? Wenn nicht, kommt er zu used, dann sieht dort keiner mehr nach.
 static func stair_place(centers: Array[Vector3i], from: Vector3, steps: int, used: Dictionary[Vector3i, bool], is_firm: Callable,
 		fits: Callable) -> Array[Vector3i]:
-	var best: Array[Vector3i] = []
-	var best_cost: float = INF
-	var tries: int = STAIR_TRIES
+	var places: Array[Array] = []  # die günstigsten: [Kosten, laufende Nummer, Anfang, Richtung]
+	var limit: float = INF
 	for center: Vector3i in centers:
 		for spot: Array in stair_spots():
-			if float(spot[0]) >= best_cost:
+			if float(spot[0]) >= limit:
 				break  # weiter draußen wird es nur schlechter
 			var start: Vector3i = center + (spot[2] as Vector3i)
 			var direction: Vector3i = spot[3]
+			if used.has(stair_key(start, direction)):
+				continue
 			var cost: float = float(spot[0]) + Vector2(start.x - from.x, start.z - from.z).length() * STAIR_WALK_SHARE
-			if cost >= best_cost or used.has(stair_key(start, direction)) or not is_firm.call(start) or not is_firm.call(start + direction * steps):
-				continue
-			if fits.call(start, direction):
-				best = [start, direction]
-				best_cost = cost
-				continue
-			used[stair_key(start, direction)] = true
-			tries -= 1
-			if tries == 0:
-				return best
-	return best
+			if cost < limit and is_firm.call(start) and is_firm.call(start + direction * steps):
+				places.append([cost, spot[1], start, direction])
+				if places.size() > STAIR_TRIES:
+					places.sort()
+					places.pop_back()
+					limit = places[-1][0]
+	places.sort()
+	for place: Array in places:
+		if fits.call(place[2], place[3]):
+			return [place[2], place[3]]
+		used[stair_key(place[2], place[3])] = true
+	return []
 
 
 ## Baustelle, die noch Arbeiter braucht und from am nächsten liegt, sonst (nur mit repair) das nächste beschädigte Haus; null = nichts zu tun.
