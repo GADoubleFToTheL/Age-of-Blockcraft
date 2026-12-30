@@ -730,7 +730,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - Gemessen auf „Mittel“ (Modus Normal, Angreifer jedes Mal besiegt; Minute: Angreifer):
   - Eberleute 20: 4, 25: 5, 29: 5, 34: 10, 39: 10, 43: 12, 49: 14, 54: 18, 59: 15, 63: 7, 72: 21, 77: 12, 83: 12, 91: 19, 100: 23, 108: 21, 113: 10, 128: 25. Gut die Hälfte sind Keulenkämpfer, die ersten zwei Ritter kommen in Minute 54, die ersten Raketen in Minute 91.
   - Falkenleute 26: 5, 31: 7, 36: 9, 41: 11, 47: 13, 52: 15, 57: 17, 64: 19, 74: 20, 80: 21, 90: 23, 100: 25, 109: 25, 114: 9, 125: 25. Vier von fünf sind Schützen: erst Schleuderer, ab Minute 31 Bogen, ab 52 Armbrust, ab 90 Maschinengewehre.
-  - Köhlerleute 30: 4, 36: 6, 41: 6, 47: 6, 58: 8, 64: 16, 71: 16, 80: 18, 88: 14, 99: 20, 114: 6, 130: 23, 141: 19. Bis Minute 47 Keulen und Speere, ab 58 das erste Maschinengewehr, ab 64 Pistolen, ab 88 Raketen.
+  - Köhlerleute 30: 4, 36: 6, 41: 6, 47: 6, 53: 10, 59: 14, 65: 14, 71: 14, 76: 14, 82: 15, 89: 16, 95: 16, 101: 17, 107: 17, 116: 17, 123: 23. Bis Minute 47 Keulen und Speere, ab 53 vier und ab 59 acht Pistolen, ab 82 eine Rakete, ab 89 das erste Maschinengewehr, in Minute 123 fünf davon und vier Raketen.
   - Das Eisen bremst alle drei (aus Erz kommen rund 30 je fünf Minuten, dazu etwas vom Markt), und ein großer Teil davon ersetzt Gefallene. Darum stehen die ersten Schützen
     mit der neuen Waffe weit vorn im Plan: Sonst griffen alle drei von Minute 60 bis 150 mit demselben Trupp an.
 - Die Farbe tragen Kleidung, Fahnen, Planen und Schilde (`"cloth"`), heller auch Lebensbalken und Dreieck (`"color"`): Kohlschwarz wäre dort nachts nicht zu sehen. Das
@@ -770,7 +770,7 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 - Einheiten kosten Holz, Bronze, Eisen und Schießpulver. Nahrung gibt es nicht.
 - Die KI nutzt Magie nur für das Große Portal (siehe 5), verzaubert also nichts.
 - Die KI bekommt nichts geschenkt (`help_per_minute` ist leer). Erze findet sie nur mit Glück beim Graben. Die Eisenzeit erreicht
-  sie im Modus Normal auf „Mittel“ nach 20 bis 28 Minuten, auf „Schwer“ nach 19 bis 28, auf „Leicht“ nach 39 bis 51.
+  sie im Modus Normal auf „Mittel“ nach 20 bis 23 Minuten, auf „Schwer“ nach 18 bis 25, auf „Leicht“ nach rund 35.
 
 **Stand Etappe 16 (stärkeres Gegner-Volk, umgesetzt; alle Zahlen gelten für „Mittel“ und die Eberleute, bis Etappe 7 das einzige Volk):**
 - Vorher kamen immer nur drei Keulenkämpfer, denn die Sammler standen sich im Weg und der Bauplan wartete stur auf jeden
@@ -833,9 +833,9 @@ Dieser Abschnitt beschreibt das Volk nebenan. Die Räuber, die manche Funde bewa
 | Ruhe nach einem Angriff | 6 min | 4 min | 6 min |
 | Bronzezeit frühestens nach | 30 min | 15 min | 12 min |
 | Gewollte Angreifer beim ersten Mal, dann jedes Mal mehr | 2, +1 | 4, +2 | 6, +3 |
-| Wirklich gekommen nach 30 / 45 / 60 min (er schickt nur, wen er übrig hat) | 2 / 4 / 5 | 6 / 14 / 15 | 12 / 20 / 26 |
+| Wirklich gekommen um Minute 30 / 45 / 60 (er schickt nur, wen er übrig hat) | 2 / 4 / 7 | 5 / 12 / 15 | 12 / 21 / 27 |
 
-- Später: auf „Mittel“ bis Minute 150 höchstens 23 Angreifer, meist 14 bis 22. Während er fürs Große Portal spart (Minute 108 bis 120), sind es weniger.
+- Später: auf „Mittel“ bis Minute 130 höchstens 25 Angreifer, meist 12 bis 23. Während er fürs Große Portal spart (um Minute 110), sind es weniger.
   „Leicht“ und „Schwer“ sind mit den neuen Plänen nur bis Minute 65 nachgemessen.
 - Probekämpfe auf „Schwer“: Den ersten Angriff (6 Keulenkämpfer) schaffen Magier, Schütze und Heiler allein. Krieger und Baumeister fallen dabei allein
   immer einmal, seit sich Angreifer wehren, mit zwei bis vier eigenen Keulenkämpfern in etwa jedem zweiten Kampf. Das Dorf hält trotzdem. (Das

@@ -711,8 +711,8 @@ wie stark der Gegner ist (außer bei "Endlose Welt, friedlich", dort gibt es
 keinen Gegner):
 - LEICHT: Er greift später und seltener an, mit wenigen Leuten.
 - MITTEL: die normale Stärke.
-- SCHWER: Er greift früher an, mit rund eineinhalbmal so vielen Leuten, nach
-  einer Stunde mit doppelt so vielen. Dafür ist etwas länger Ruhe dazwischen.
+- SCHWER: Er greift früher an, mit eineinhalbmal bis doppelt so vielen Leuten.
+  Dafür ist etwas länger Ruhe dazwischen.
 
 So lange schickt er keinen Angriff los (gehst du selbst zu seinem Dorf, wehrt
 er sich aber). Die Zahlen gelten für die Eberleute, im Modus "Schnell" wohnen
@@ -726,9 +726,12 @@ Köhlerleute um die Hälfte länger:
 
 So viele Eberleute kamen beim Messen auf einmal (Modus "Normal"):
                   Leicht    Mittel    Schwer
-  nach 30 min        2         6        12
-  nach 45 min        4        14        20
-  nach 60 min        5        15        26
+  um Minute 30       2         5        12
+  um Minute 45       4        12        21
+  um Minute 60       7        15        27
+Von den Falkenleuten kamen auf "Mittel" um Minute 60 siebzehn, fast alles
+Schützen. Von den Köhlerleuten vierzehn, acht davon mit Pistolen, und ab
+Minute 90 bringen sie Maschinengewehre mit.
 
 - UMSTELLEN: Im Spiel Esc drücken und auf "Schwierigkeitsgrad" klicken. Jeder
   Klick schaltet eine Stufe weiter, das gilt sofort. Was der Gegner schon
