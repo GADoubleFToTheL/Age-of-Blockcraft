@@ -153,10 +153,10 @@ def boar_hut(h):
 
 
 def boar_barracks(h):
-    """Borstenkamm über den ganzen First, an jedem Giebel ein Hauer."""
+    """Borstenkamm über den ganzen First, an jedem Giebel ein Hauer. Das Fell liegt darunter wie ein Sattel und endet über den Schilden: Sie sagen, was das Haus ist."""
     borsten(h, (-1.60, 3.52, -0.18), (1.70, 3.54, -0.18), 0.62, 0.060, 0.044)
     for x, s in ((-1.80, -1), (1.90, 1)): zahn(h, [(x - s * 0.34, 3.36, -0.12), (x + s * 0.06, 3.22, -0.06), (x + s * 0.40, 3.60, 0.0), (x + s * 0.42, 4.30, -0.02), (x + s * 0.12, 4.98, -0.08), (x - s * 0.22, 5.26, -0.12)], 0.19)
-    for x in (-0.95, 1.05): [pelz(h, [(x, 3.56, -0.18 + z * 0.08), (x, 3.10, -0.18 + z * 0.42), (x, 2.60, -0.18 + z * 0.78)], 0.62, reihen=3) for z in (1, -1)]
+    for x in (-0.95, 1.05): [pelz(h, [(x, 3.56, -0.18 + z * 0.08), (x, 3.25, -0.18 + z * 0.31), (x, 2.95, -0.18 + z * 0.52)], 0.95, reihen=2) for z in (1, -1)]
 
 
 def boar_castle(h):
