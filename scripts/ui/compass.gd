@@ -78,7 +78,8 @@ func _free_place(x: float, side: int, taken: Array[Dictionary]) -> float:
 	var room: float = BESIDE_IT if side == 0 else WITH_ARROW
 	var way: float = -side
 	while true:
-		var near: Array[Dictionary] = taken.filter(func(place: Dictionary) -> bool: return absf(place["x"] - x) < room)
+		# ein Hauch weniger als room: Sonst hielte ein Rundungsfehler den neuen Platz für besetzt, und die Suche endete nie
+		var near: Array[Dictionary] = taken.filter(func(place: Dictionary) -> bool: return absf(place["x"] - x) < room - 0.1)
 		if near.is_empty():
 			break
 		if way == 0.0:

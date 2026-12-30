@@ -113,4 +113,8 @@ func test_the_compass_points_where_you_look() -> void:
 	assert_float(places.max() + Compass.SIGN / 2.0).is_less_equal(compass.size.x)
 	places.sort()
 	for i: int in 3:
-		assert_float(places[i + 1] - places[i]).is_greater_equal(Compass.BESIDE_IT)
+		assert_float(places[i + 1] - places[i]).is_greater(Compass.SIGN)
+	for i: int in 720:  # einmal rundherum: Der Platz rechts daneben findet sich überall, auch wo beim Rechnen gerundet wird
+		var goal: Vector3 = north.rotated(Vector3.UP, i * PI / 360.0) * 80.0
+		at.call(Vector3.ZERO, north, [goal, goal.rotated(Vector3.UP, -0.01)])
+		assert_float(absf(compass.places()[1]["x"] - compass.places()[0]["x"])).is_greater(Compass.SIGN)
