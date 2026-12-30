@@ -279,7 +279,7 @@ sich erst danach. Endet das Spiel mit dem Aufstieg (Modus „Schnell“), steht 
 **Baublöcke** machen ein selbst gebautes Haus schön, stärker als Stein ist keiner. Alle gehen im Inventar, ohne Werkbank (Gruppe „Bauen“):
 - Aus Lehm und dem, was man ohnehin hat: Fachwerk (Bretter, Lehm), Lehmputz (Lehm, Erde), Bruchstein (Stein, Lehm). Pflaster aus Stein, Holzschindeln aus
   Brettern. Ziegel aus Lehm brauchen die Forschung „Feuer“. Bretter lassen sich jetzt auch setzen.
-- Strohdach aus Stroh: Das gibt jedes Gras, das man wegschlägt, auch Farn und Schilf. In einer Welt von früher wächst keins, dort geht nur dieses Dach nicht.
+- Strohdach aus Stroh: Das gibt jedes Gras, das man wegschlägt, auch Farn, Schilf und Büsche. In einer Welt von früher wächst keins, dort geht nur dieses Dach nicht.
 - Glas aus Sand, in Welten ohne Sand aus Feuerstein, beides nach „Feuer“. Man sieht hindurch, und die Sonne scheint durchs Fenster ins Zimmer. Für alle
   anderen ist es ein fester Block.
 - Laternen, zwei aus Eisen, Glas und Fackel: Sie leuchten einen Block weiter als eine Fackel und verhalten sich sonst wie sie (6g).
@@ -555,8 +555,10 @@ Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behal
 - **Jedes neue Spiel ist eine andere Gegend.** Sie entsteht aus einer Zahl von 1 bis 999999. Auf der Seite mit den Spielmodi lässt sie sich eintippen,
   leer heißt: irgendeine. Dieselbe Zahl gibt immer dieselbe Welt, auch mit anderem Modus oder Schwierigkeitsgrad. „Noch eine Partie“ nimmt eine neue. Das
   Menü (Esc) zeigt sie unten an, so kann man eine schöne Welt weitergeben.
-- **Vier Landschaften**, jede mit eigenem Boden und eigenen Bäumen: Wiese mit runden und schlanken Laubbäumen, Nadelwald auf braunem Waldboden, Sandland mit
-  flachen Schirmkronen, Gebirge mit nacktem Fels an den steilen Hängen, oben Schnee und weiße Tannen. Fels und Schnee geben Stein, Waldboden gibt Erde, Sand gibt Sand.
+- **Vier Landschaften**, jede mit eigenem Boden und eigenen Bäumen, die man schon am Horizont am Umriss erkennt: Wiese mit runden, breiten und schlanken Laubbäumen,
+  Nadelwald aus gestuften Tannen auf braunem Waldboden, Sandland mit flachen Schirmkronen, Gebirge mit nacktem Fels und Kiefern an den steilen Hängen, oben Schnee und
+  schmale weiße Tannen. Von jeder Art gibt es viele Formen, keine ist ein Kasten. Fels und Schnee geben Stein, Waldboden gibt Erde, Sand gibt Sand.
+- **Laub ist weich.** Von nah hängen Blattbüschel über die Kanten der Kronen und bewegen sich im Wind, auch in Welten von früher. Das ist nur gemalt: Man klickt, schießt und steht wie am Block.
 - **Beide Dörfer haben es gleich gut:** ebener Platz, genug Bäume, jedes Erz in der Nähe, Seen frühestens nach 24 Blöcken. Der Gegner wohnt immer 160 Blöcke
   weit weg, aber jedes Mal in einer anderen Richtung. Gemessen auf „Mittel“: Ob im Sand oder im Wald, er greift gleich oft an, mit höchstens einem Mann Unterschied.
   Nur in die Eisenzeit kommt er mal nach 21, mal erst nach 29 Minuten, denn er stößt verschieden früh auf Zinn.
@@ -568,6 +570,8 @@ Alle Werte stehen in `data/world.json` unter `"land"`. Stände von früher behal
 - **Gras, Blumen und Steinchen** wachsen, wo sie hingehören: auf der Wiese Gras und Beete aus Mohn, Glockenblumen und Margeriten, im Nadelwald Farn und
   Pilze, im Sandland dürres Gras, am Ufer Schilf, überall ein paar Steinchen (`"plants"` und `"shore_plants"`). Sie stehen niemandem im Weg: Man geht, schießt
   und zielt hindurch, ein Klick nimmt sie weg, und was man darauf setzt oder baut, ersetzt sie. In der Karte fehlen sie, von so weit oben flimmerten sie nur.
+  Gras wächst in Nestern, dazwischen ist die Wiese kurz. Für Hüfthohes sorgt Wildwuchs nach denselben Regeln: Büsche und Findlinge mit Moos, im Nadelwald morsche Stümpfe mit Pilzen,
+  im Sandland dürre Büsche, im Schnee verschneite Findlinge. Ein Busch gibt Stroh wie Gras, Stein und Stumpf geben nichts.
   Eine Welt aus der Zeit davor bleibt ohne.
 - **Im und direkt am Wasser steht kein Haus,** und eine Fackel geht darin aus. Sammler graben weder am Ufer noch unter einem See.
 

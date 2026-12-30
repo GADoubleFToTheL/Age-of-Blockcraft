@@ -104,6 +104,12 @@ Die Form steht als `"clumps"` in `data/world.json`: eine Krone ist ein bis vier 
 - **Verboten:** zwei Lagen 5×5 und darauf eine 3×3 (der Kasten-Baum eines anderen Spiels), eine Spitze aus zwei Blöcken übereinander (Schornstein), zwei gleiche Kronen nebeneinander.
 - Ein Ballen mit Radius 2,83 bis 2,99 ist ein volles Quadrat aus 5×5 Blöcken, darunter fehlen die Ecken: Bei runden Kronen darum unter 2,8 bleiben, bei Schirmen über 3 gehen. Radius 1 gibt ein Plus, 1,42 ein 3×3.
 - Tannen brauchen den Wechsel von breiter und schmaler Lage. Ein glatter Kegel hat in der Mitte drei Blöcke hohe Wände und sieht aus wie ein grünes Haus.
+- **Blattballen** machen den Umriss weich: Vor jeder freien Seite eines Laub-Blocks liegt eine Fläche, 1,5 Blöcke breit, mit gemaltem Laub, das ringsum ausgeschnitten ist (`laub()` in `pflanzen.py`,
+  sechs Felder in `plants.png`). Gemalt wird sie mit den Büscheln des Blocks aus `bloecke.py`, in seinen Tönen und seiner Größe: So sieht man nicht, wo der Würfel aufhört. Außen zeigen alle Büschel nach außen.
+  Der Ballen ist überall gleich hell, sonst hat jeder Block einen hellen Fleck in der Mitte und man zählt sie. Der Shader dreht, hebt und kippt jeden anders. Schnee dreht sich nicht, er liegt immer oben.
+  Im Mittel ist ein Ballen genau so hell und so gefärbt wie der Würfel dahinter, auch je Himmelsrichtung (`tint` im Shader): Schon ein Zehntel mehr zeichnet ein Gitter. Von der Kante gesehen zieht er sich zurück,
+  sonst schwebt dort ein heller Strich.
+- Einzelne spitze Blätter aus Dreiecken sehen an einer Krone aus wie Stacheln, auch zu dritt. Das ist ausprobiert.
 - Erst in Python viele Kronen nebeneinander zeichnen und die besten nehmen, dann im Spiel aus Augenhöhe und in der Karte ansehen.
 
 ## Figuren
@@ -262,12 +268,19 @@ Stein-, Bronze- und Pulverzeit erkennt man am Material: erst Stroh, Häute, Lehm
 
 ## Pflanzen
 
-`pflanzen.py` baut Gras, Blumen, Farn, Pilze, Schilf und Steinchen als kleine Modelle (`assets/blocks/<name>.glb`) mit einem gemeinsamen Bild (`plants.png`, 512 Punkte, Felder mit 12 Punkten Rand).
-Jede Pflanze steht im Umkreis 0,44 um die Mitte ihrer Zelle, ist niedriger als 0,95 und hat höchstens 40 Dreiecke (Schilf 60, Gras 28), das prüft das Skript.
+`pflanzen.py` baut Gras, Blumen, Farn, Pilze, Schilf und Steinchen, dazu den Wildwuchs (Busch, dürrer Busch, Findling mit Moos oder Schnee, morscher Stumpf), als kleine Modelle
+(`assets/blocks/<name>.glb`) mit einem gemeinsamen Bild (`plants.png`, 1024 Punkte, Felder mit 12 Punkten Rand). Jede Pflanze steht im Umkreis 0,44 um die Mitte ihrer Zelle, ist niedriger als 0,95 und
+hat höchstens 44 Dreiecke (Schilf 60, Gras 28, Findling 130, Stumpf 160, dürrer Busch 170, Busch 260), das prüft das Skript.
 
 - **Halme und Blätter sind gebogene, spitze Flächen**, die von der Mitte nach außen fallen. Nie zwei gekreuzte Bilder, nie durchsichtige Löcher im Bild: Der Umriss ist gebaut, die Feinheit gemalt.
+  Nur das Laub der Kronen ist ausgeschnitten (siehe „Baumkronen“).
+- **Wildwuchs** füllt die Lücke zwischen Grasbüschel und Baum und ist höchstens hüfthoch: Man geht hindurch, darum ragt nichts über die Zelle. Er hat echte Flächen, das Licht macht der Shader. Gemalt ist nur: Fuß
+  dunkel und kühl, oben hell und warm, darunter ein weicher Schatten, sonst schwebt er. Fels, Rinde und Laub sind Ausschnitte aus den Block-Bildern daneben.
+  Moos liegt als eine Decke auf dem Stein, von oben nach außen abgewickelt (`haut()`). Je Fläche einzeln gemalt zerfällt es von nah in Dreiecke.
+  Merkmale: Findling mit schiefer Moosmütze in runden Lappen, Stumpf hohl und schief abgebrochen mit drei orangen Porlingen, Busch aus drei ungleichen Ballen, dürrer Busch aus krummen Ruten mit wenigen gelben Blättchen.
+- **Gras steht in Nestern**: wenige Beete, darin dicht, dazwischen kurze Wiese. Überall gleich verstreut sieht es aus wie ausgesät.
 - Beleuchtet wird jede Pflanze wie der Boden darunter (Normale nach oben) und sie dreht sich zufällig. Licht ist darum so gemalt, dass es aus jeder Richtung stimmt: Fuß dunkel und kühl, Spitze hell und warm,
-  eine Hälfte des Blatts dunkler. Eine Blüte liest man als Schale, weil ihre Mitte dunkel ist und zwei ihrer Blätter tiefer liegen.
+  eine Hälfte des Blatts dunkler. Eine Blüte liest man als Schale, weil ihre Mitte dunkel ist und zwei ihrer Blätter tiefer liegen. Ihr Stiel sind zwei gekreuzte Streifen: Ein einzelner verschwindet von der Seite, und rote Fetzen schweben im Gras.
 - **Merkmale:** Mohn vier runde Blätter um eine dunkle Mitte, Glockenblume hängt am Bogen und hat drei helle Zipfel, Margerite gelber Knopf, Farn Wedel aus kleinen Wedeln, Steinpilz dicker Stiel unter braunem Hut
   (nie rot mit Punkten), Schilf mit samtigen Kolben, dürres Gras struppig und strohfarben.
 - Halme verschieden weit um ihre Achse drehen, sonst sind von einer Seite alle dünn wie ein Strich.

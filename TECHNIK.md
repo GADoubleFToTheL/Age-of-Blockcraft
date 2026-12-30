@@ -253,7 +253,7 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
 | `python3 tools/malen/{rohstoffe,werkzeug,ausruestung,faehigkeiten}.py [namen]` | Bilder der Gegenstände und Fähigkeiten: als Körper gerechnet und beleuchtet, rund eine Minute je Bild. Stil in `tools/malen/STIL_BILDER.md`, Übersicht danach in `/tmp/aob/malen/` |
 | `python3 tools/malen/figuren.py [namen]` | Einheiten, Klassen, Waffen und Werkzeug malen: Modell und Bild, zwei bis vier Minuten je Figur, `--probe` in einer Minute nur zum Ansehen. Werkbank dazu: `huellen.py`, Stil in `tools/malen/STIL.md` |
 | `python3 tools/malen/himmel.py` | Wolken und Mond malen, wenige Sekunden. Das Wolkenbild trägt Umriss und Neigung statt Farben, das Licht rechnet `sky.gdshader`. Stil in `tools/malen/STIL.md` |
-| `python3 tools/malen/pflanzen.py` | Pflanzen und Steinchen: neun Modelle und ihr gemeinsames Bild `plants.png`, zwei Sekunden. Prüft dabei Größe und Zahl der Dreiecke. Stil in `tools/malen/STIL.md`, „Pflanzen“ |
+| `python3 tools/malen/pflanzen.py` | Pflanzen, Büsche, Findlinge und die Blattballen der Kronen: ihre Modelle und ihr gemeinsames Bild `plants.png`, eine halbe Minute. Prüft dabei Größe und Zahl der Dreiecke. Stil in `tools/malen/STIL.md`, „Pflanzen“ |
 | `python3 tools/malen/{fackel,laterne}.py` | Modell der Fackel und der Laterne, je eine Sekunde. Sie nutzen Bauteile und Bild der Häuser: nach jeder Änderung an `hausblatt.py` neu starten, sonst sitzen Holz, Stein und Eisen falsch |
 | `tools/schauen.sh <name> tools/schau/figuren.gd 400` | alle Einheiten (blau und rot) und Klassen in acht festen Blicken, dazu gemessen, wie viel dunkler sie im Schatten sind. Einzelne Blicke mit `BLICKE="1 7"`, einzelne Figuren groß mit `ATELIER="clubman mage*"` |
 | `tools/schauen.sh <name> tools/schau/hand.gd 1500` | die Hand der Ich-Sicht bei jeder Klasse und jeder Art von Gegenstand, im Gehen, Springen, Fallen und Schießen, neben demselben Block in der Welt bei Tag, bei Nacht und unter Tage, dazu Sprung und Fall von außen. Mit `EXTRA="--fixed-fps 60"`, einzelne Blicke mit `BLICKE="tafel sprung"` |
@@ -397,6 +397,10 @@ Arbeitsdateien liegen außerhalb des Projekts in `$AOB_ARBEIT` (Vorgabe `/tmp/ao
   (`ALPHA = 1.0`, `render_priority` −1): Dann wirft sie keinen Schatten, und Godot zeichnet sie einmal statt mit Tiefe und Schatten bis zu sechsmal. Fürs Gehen,
   Schießen und Klicken in der Karte ist sie Luft wie die Fackel. `WorldAccess.is_flora` fragt danach: Was man auf sie setzt oder baut, ersetzt sie, und `remove` nimmt die Pflanze
   auf dem Block mit. `"plant"` heißt dagegen Baum. Wo was wächst, steht in `data/world.json` bei jeder Landschaft unter `"plants"`: [Anteil der 8×8-Beete, Chance je Säule darin].
+  Was oben steht, sucht sich zuerst einen Platz, darum stehen Büsche und Findlinge vor dem Gras.
+- **Laub** (`"twigs"` in `data/blocks.json`): Der Block ist ein Netz aus seinem Würfel und einem Blattballen vor jeder Seite (`_leafy` in `block_library.gd`). Ein Ballen liegt genau in der Ebene seiner
+  Seite, darum lässt das Gelände ihn mit ihr weg, sobald dort ein Block steht, und er kostet nur am Rand der Krone etwas. Gezeichnet wird er mit `plants.gdshader`: Daran, dass sein Bild um 4 verschoben ist
+  (8 = Schnee, bleibt aufrecht), erkennt der ihn, dreht, hebt und kippt ihn und zieht ihn zwischen 48 und 60 Blöcken in den Würfel zurück. Schatten wirft nur der Würfel.
 - In der Karte fehlt jeder Baum, der ein Gebäude verdeckt, samt seinem Schatten: `map_view.gd` malt Boden- und Dachhöhe jedes Gebäudes und die Bäume
   rundum in zwei Bilder (`roof_image` und `tree_image` in `block_library.gd`), und eine zweite Fassung des Block-Shaders (`#ifdef MAP`) sieht nach, ob
   hinter dem Baum eines steht. Entschieden wird je Baum und nicht je Bildpunkt, sonst bleiben Fetzen und Stummel stehen. Das geht, weil jeder Baum der

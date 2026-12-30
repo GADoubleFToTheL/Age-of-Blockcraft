@@ -13,7 +13,7 @@ const SAVED_WORLDS: Dictionary[String, String] = {
 	"welt_mit_pflanzen": "dca3cc10b555062940fdcfd5096e3d62",
 }
 ## Dieselbe Welt mit den Werten von heute. Wer etwas an "land" in data/world.json ändert, trägt hier die neue Summe ein.
-const NEW_WORLD: String = "7771d4e14f821d9be7a83d4827e963b7"
+const NEW_WORLD: String = "ef2a4c11a87cc298130fa60a22034846"
 const TYPE: int = VoxelBuffer.CHANNEL_TYPE
 
 var _blocks: Dictionary = GameData.load_json(GameData.BLOCKS_PATH)
@@ -92,6 +92,10 @@ func test_every_block_of_the_land_exists() -> void:
 		assert_array(plants).is_not_empty()
 		numbers.append_array(plants.map(func(plant: Array) -> int: return plant[0]))
 	assert_int(numbers.count(BlockLibrary.AIR_ID)).is_equal(0)
+	for lands: Array in [_land["lands"].map(func(kind: Dictionary) -> Dictionary: return kind["plants"]), [_land["shore_plants"]]]:
+		for plants: Dictionary in lands:
+			for plant: String in plants:  # auch durch Busch und Findling geht man hindurch, sonst bleiben Leute daran hängen
+				assert_bool(_blocks[plant].get("solid", true)).override_failure_message(plant).is_false()
 
 
 func test_saved_worlds_stay_as_they_were() -> void:

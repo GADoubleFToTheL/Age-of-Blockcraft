@@ -77,6 +77,7 @@
 		"plant": true,
 		"color": "#2f6b26",
 		"texture": "leaves",
+		"twigs": "leaves_twigs",
 		"sound": "leaves"
 	},
 	"clay": {
@@ -233,10 +234,10 @@
 	"forest_floor": {"name": "Waldboden", "age": 1, "hardness": 0.6, "required_tool": "none", "tool": "shovel", "tool_level": 0, "drop": {"item": "dirt", "amount": 1}, "color": "#64683d", "texture": {"top": "forest_floor_top", "side": "forest_floor_side", "bottom": "dirt"}, "sound": "earth"},
 	"snow": {"name": "Verschneiter Fels", "age": 1, "hardness": 2.0, "required_tool": "none", "tool": "pickaxe", "tool_level": 1, "drop": {"item": "stone", "amount": 1}, "color": "#dfe8ee", "texture": {"top": "snow_top", "side": "snow_side", "bottom": "stone"}, "sound": "snow"},
 	"water": {"name": "Wasser", "age": 1, "hardness": 0.0, "required_tool": "none", "drop": null, "material": "water", "solid": false, "height": 0.85, "speed": 0.7, "color": "#3f8294"},
-	"needles": {"name": "Nadeln", "age": 1, "hardness": 0.2, "required_tool": "none", "drop": null, "plant": true, "color": "#2f6550", "texture": "needles", "sound": "leaves"},
-	"snowy_needles": {"name": "Verschneite Nadeln", "age": 1, "hardness": 0.2, "required_tool": "none", "drop": null, "plant": true, "color": "#9fb9bb", "texture": {"top": "snowy_needles_top", "side": "snowy_needles", "bottom": "needles"}, "sound": "leaves"},
-	"dry_leaves": {"name": "Laub", "age": 1, "hardness": 0.2, "required_tool": "none", "drop": null, "plant": true, "color": "#7f8a45", "texture": "dry_leaves", "sound": "leaves"},
-	"light_leaves": {"name": "Laub", "age": 1, "hardness": 0.2, "required_tool": "none", "drop": null, "plant": true, "color": "#5f9440", "texture": "light_leaves", "sound": "leaves"},
+	"needles": {"name": "Nadeln", "age": 1, "hardness": 0.2, "required_tool": "none", "drop": null, "plant": true, "color": "#2f6550", "texture": "needles", "twigs": "needles_twigs", "sound": "leaves"},
+	"snowy_needles": {"name": "Verschneite Nadeln", "age": 1, "hardness": 0.2, "required_tool": "none", "drop": null, "plant": true, "color": "#9fb9bb", "texture": {"top": "snowy_needles_top", "side": "snowy_needles", "bottom": "needles"}, "twigs": "snowy_needles_twigs", "sound": "leaves"},
+	"dry_leaves": {"name": "Laub", "age": 1, "hardness": 0.2, "required_tool": "none", "drop": null, "plant": true, "color": "#7f8a45", "texture": "dry_leaves", "twigs": "dry_leaves_twigs", "sound": "leaves"},
+	"light_leaves": {"name": "Laub", "age": 1, "hardness": 0.2, "required_tool": "none", "drop": null, "plant": true, "color": "#5f9440", "texture": "light_leaves", "twigs": "light_leaves_twigs", "sound": "leaves"},
 	"tall_grass": {"name": "Hohes Gras", "age": 1, "hardness": 0.05, "required_tool": "none", "drop": {"item": "straw", "amount": 1}, "mesh": "tall_grass", "solid": false, "color": "#7dab52", "sound": "leaves"},
 	"flower_red": {"name": "Mohn", "age": 1, "hardness": 0.05, "required_tool": "none", "drop": null, "mesh": "flower_red", "solid": false, "color": "#d2472f", "sound": "leaves"},
 	"flower_blue": {"name": "Glockenblume", "age": 1, "hardness": 0.05, "required_tool": "none", "drop": null, "mesh": "flower_blue", "solid": false, "color": "#5a74cf", "sound": "leaves"},
@@ -255,5 +256,10 @@
 	"shingles": {"name": "Holzschindeln", "age": 1, "hardness": 1.0, "required_tool": "none", "tool": "axe", "tool_level": 0, "drop": {"item": "shingles", "amount": 1}, "color": "#7d5138", "texture": "shingles", "sound": "wood", "made": true},
 	"cobbles": {"name": "Pflaster", "age": 1, "hardness": 2.0, "required_tool": "none", "tool": "pickaxe", "tool_level": 0, "drop": {"item": "cobbles", "amount": 1}, "color": "#a09a90", "texture": "cobbles", "sound": "stone", "made": true},
 	"glass": {"name": "Glas", "age": 1, "hardness": 0.3, "required_tool": "none", "drop": {"item": "glass", "amount": 1}, "material": "glass", "color": "#cfe6e4", "sound": "glass", "made": true},
-	"lantern": {"name": "Laterne", "age": 1, "hardness": 0.1, "required_tool": "none", "drop": {"item": "lantern", "amount": 1}, "model": "lantern", "solid": false, "light": {"at": [0.5, 0.4, 0.5], "color": "#ffd08a", "energy": 1.7, "day": 0.33, "range": 6.5}, "color": "#ffd08a", "sound": "glass"}
+	"lantern": {"name": "Laterne", "age": 1, "hardness": 0.1, "required_tool": "none", "drop": {"item": "lantern", "amount": 1}, "model": "lantern", "solid": false, "light": {"at": [0.5, 0.4, 0.5], "color": "#ffd08a", "energy": 1.7, "day": 0.33, "range": 6.5}, "color": "#ffd08a", "sound": "glass"},
+	"bush": {"name": "Busch", "age": 1, "hardness": 0.1, "required_tool": "none", "drop": {"item": "straw", "amount": 1}, "mesh": "bush", "solid": false, "color": "#4f8a3a", "sound": "leaves"},
+	"mossy_rock": {"name": "Findling", "age": 1, "hardness": 0.3, "required_tool": "none", "drop": null, "mesh": "mossy_rock", "solid": false, "color": "#84896f", "sound": "stone"},
+	"rotten_stump": {"name": "Morscher Stumpf", "age": 1, "hardness": 0.2, "required_tool": "none", "drop": null, "mesh": "rotten_stump", "solid": false, "color": "#6f5f52", "sound": "wood"},
+	"dry_bush": {"name": "Dürrer Busch", "age": 1, "hardness": 0.1, "required_tool": "none", "drop": {"item": "straw", "amount": 1}, "mesh": "dry_bush", "solid": false, "color": "#a4814f", "sound": "leaves"},
+	"snowy_rock": {"name": "Verschneiter Findling", "age": 1, "hardness": 0.3, "required_tool": "none", "drop": null, "mesh": "snowy_rock", "solid": false, "color": "#b9c0c6", "sound": "stone"}
 }

@@ -4241,6 +4241,31 @@ msgstr "Glass"
 msgid "Laterne"
 msgstr "Lantern"
 
+#. Name
+#. data/blocks.json: bush.name
+msgid "Busch"
+msgstr "Bush"
+
+#. Name
+#. data/blocks.json: mossy_rock.name
+msgid "Findling"
+msgstr "Boulder"
+
+#. Name
+#. data/blocks.json: rotten_stump.name
+msgid "Morscher Stumpf"
+msgstr "Rotten Stump"
+
+#. Name
+#. data/blocks.json: dry_bush.name
+msgid "Dürrer Busch"
+msgstr "Withered Bush"
+
+#. Name
+#. data/blocks.json: snowy_rock.name
+msgid "Verschneiter Findling"
+msgstr "Snowy Boulder"
+
 #. Name · Taste oder Eingabe, Seite „Steuerung“ · höchstens 20 Zeichen
 #. data/controls.json: actions.move_forward.name
 msgctxt "controls"

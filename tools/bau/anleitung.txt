@@ -140,6 +140,18 @@ Ab und zu taucht draußen etwas auf, was du dir holen kannst.
   (Tab) auswählen, zurück zur Figur, dann folgen sie dir mit F.
 - In Welten von früher, ohne Zahl, gibt es das nicht.
 
+BÄUME MIT EIGENER FORM (neu)
+----------------------------
+- Jede Landschaft hat ihre eigenen Bäume, du erkennst sie schon von weitem:
+  runde und breite Kronen auf der Wiese, gestufte Tannen im Nadelwald, flache
+  Schirme im Sandland, Kiefern am Fels und schmale weiße Tannen im Schnee.
+- Das Laub hängt in Büscheln über die Kanten und bewegt sich im Wind.
+- Dazwischen wachsen jetzt Büsche, Findlinge mit Moos, morsche Stümpfe und im
+  Sand dürre Büsche. Du läufst hindurch, ein Klick nimmt sie weg, und was du
+  baust, ersetzt sie. Büsche geben Stroh.
+- Die neuen Baumformen und den Wildwuchs gibt es in neuen Spielen. Weiches Laub
+  bekommen auch deine alten Spielstände.
+
 JEDES SPIEL EINE NEUE WELT (neu)
 --------------------------------
 Jedes neue Spiel beginnt in einer anderen Gegend. Es gibt Wiesen, Nadelwald,
